@@ -2,6 +2,7 @@ import { WK_ACCOUNT_DEV_PORT } from '@rediacc/shared/config/well-known.generated
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import type { MachineConfig } from '../../types/index.js';
+import { planMachine, planMachines } from '../account/__tests__/plan-machines-fixture.js';
 import { readMachineActivationStatus, refreshRepoLicenseIdentity } from '../account/license.js';
 
 const MACHINE_ID = '3a62c0cf8d150bed7ca40e9d6de237eb26b96dee26d7a20eb866e09bd1aca09b';
@@ -307,11 +308,11 @@ describe('license sharedSftp plumb-through', () => {
       subscriptionId: 'sub_1',
       planCode: 'COMMUNITY',
       status: 'active',
-      machineSlots: {
-        active: 1,
-        max: 2,
-        machines: [{ machineId: MACHINE_ID, lastSeenAt: '2026-03-12T00:00:00Z' }],
-      },
+      machines: planMachines({
+        counted: 1,
+        covered: 2,
+        machines: [planMachine(MACHINE_ID, { lastSeenAt: '2026-03-12T00:00:00Z' })],
+      }),
       repoLicenseIssuances: {
         used: 1,
         limit: 500,

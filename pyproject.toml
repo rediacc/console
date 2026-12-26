@@ -300,6 +300,8 @@ ignore = [
 ".claude/rediacc_hooks/hookio.py" = [
     # BLOCKER: a guard chain loads on every tool call and the git-level hooks load commit_policy by file, so a module only one branch needs (the Bash lexer for a command payload, a Stop-hook module for a push, a merge or a plan edit) is imported inside that branch, where the other chains never pay for it or depend on it, and the Stop directory is on sys.path only inside that window
     "PLC0415",
+    # BLOCKER: `Event.result` is the one place every refusal passes through, and the refusal is already decided when its unrun-writes preamble is built, so a walk failure of any type must leave the guard's own text and exit code in place (naming itself on stderr) instead of a traceback that loses the refusal
+    "BLE001",
 ]
 ".claude/rediacc_hooks/dispatch.py" = [
     # BLOCKER: a guard has to reach a verdict, so an unexpected exception becomes the guard's own stated answer (allow and say so where the surface is advisory or a registry is unreadable, refuse by name where an unverifiable state must not pass) instead of a traceback that bricks every later tool call
@@ -413,35 +415,31 @@ ignore = [
     # BLOCKER: pytest is an optional dependency of the interpreter this script starts under (main() catches ModuleNotFoundError and re-executes under the bootstrap pytest), and `differential` builds its BASE_ENV at import after REDIACC_CI_REGOLDEN is set, so both imports follow statements in main()
     "PLC0415",
 ]
-".ci/scripts/quality/check_tree_shape.py" = [
+".ci/rediacc_ci/quality/tree_shape_gate.py" = [
     # BLOCKER: this gate reads a Stop-hook or rediacc_hooks module through a sys.path hop to a directory it computes at run time (a fixture root in the tests) and turns a failed import into a named refusal, so the import cannot sit at the top where the hop has not run; `python3 -c 'import wl_store'` from .ci fails with ModuleNotFoundError, and a top-level hop statement would make every later import E402
     "PLC0415",
 ]
-".ci/scripts/quality/check_hint_corpus.py" = [
+".ci/rediacc_ci/quality/hint_corpus.py" = [
     # BLOCKER: this gate reads a Stop-hook or rediacc_hooks module through a sys.path hop to a directory it computes at run time (a fixture root in the tests) and turns a failed import into a named refusal, so the import cannot sit at the top where the hop has not run; `python3 -c 'import wl_hints'` from .ci fails with ModuleNotFoundError, and a top-level hop statement would make every later import E402
     "PLC0415",
 ]
-".ci/scripts/quality/check_gate_reachability_coverage.py" = [
+".ci/rediacc_ci/quality/gate_reachability_coverage.py" = [
     # BLOCKER: this gate reads a Stop-hook or rediacc_hooks module through a sys.path hop to a directory it computes at run time (a fixture root in the tests) and turns a failed import into a named refusal, so the import cannot sit at the top where the hop has not run; `python3 -c 'import wl_reggate'` from .ci fails with ModuleNotFoundError, and a top-level hop statement would make every later import E402
     "PLC0415",
 ]
-".ci/scripts/quality/check_agent_hint_liveness.py" = [
+".ci/rediacc_ci/quality/agent_hint_liveness.py" = [
     # BLOCKER: this gate reads a Stop-hook or rediacc_hooks module through a sys.path hop to a directory it computes at run time (a fixture root in the tests) and turns a failed import into a named refusal, so the import cannot sit at the top where the hop has not run; `python3 -c 'import wl_agents'` from .ci fails with ModuleNotFoundError, and a top-level hop statement would make every later import E402
     "PLC0415",
 ]
-".ci/scripts/quality/check_agent_session_archival.py" = [
+".ci/rediacc_ci/quality/agent_session_archival_gate.py" = [
     # BLOCKER: this gate reads a Stop-hook or rediacc_hooks module through a sys.path hop to a directory it computes at run time (a fixture root in the tests) and turns a failed import into a named refusal, so the import cannot sit at the top where the hop has not run; `python3 -c 'import wl_store'` from .ci fails with ModuleNotFoundError, and a top-level hop statement would make every later import E402
     "PLC0415",
 ]
-".ci/scripts/quality/check_plan_implementation.py" = [
+".ci/rediacc_ci/quality/plan_implementation.py" = [
     # BLOCKER: this gate reads a Stop-hook or rediacc_hooks module through a sys.path hop to a directory it computes at run time (a fixture root in the tests) and turns a failed import into a named refusal, so the import cannot sit at the top where the hop has not run; `python3 -c 'import wl_planrec'` from .ci fails with ModuleNotFoundError, and a top-level hop statement would make every later import E402
     "PLC0415",
     # BLOCKER: queue_head() and pr_plan_set() are calls into Stop-hook code whose failure modes are not enumerable from here (file reads, plan parsing, git), and the gate must FAIL CLOSED with a named problem rather than crash or pass, so those two handlers catch any Exception and report it; the two import handlers beside them are narrowed
     "BLE001",
-]
-".ci/scripts/quality/check_resprofile.py" = [
-    # BLOCKER: RESPROFILE_ROOT picks the root whose .claude/hooks/stop is hopped onto sys.path (test_gate_resprofile.py points it at a fixture root), so wl_profile can be imported only after ROOT is computed and the canonical resolver `paths.on_sys_path` has run; test_canonical_sys_path_hop.py forbids a hand-written sys.path.insert as the alternative
-    "E402",
 ]
 ".ci/rediacc_ci/deploy/turnstile_drift.py" = [
     # BLOCKER: main() is the exit-code boundary of the drift check, and its docstring contract is that an unexpected exception is exit 2 (no verdict), never Python's default 1, which a workflow reads as drift; any narrower handler would turn an unknown crash back into exit 1

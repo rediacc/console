@@ -8,19 +8,17 @@ EVERY CASE GOES THROUGH THE PATH `main()` TAKES: `open_offenders`, `clock_scope`
 """
 
 import importlib.util
+import inspect
 import io
 import json
-import pathlib
 import types
 
 import pytest
 import wl_planrec
 
-from rediacc_ci import log, paths
+from rediacc_ci import log
 from rediacc_ci.ci import gate_ledger
-from rediacc_ci.core import ghx
 
-GATE_PATH = paths.repo_root() / ".ci" / "scripts" / "quality" / "check_plan_implementation.py"
 FINISHED = frozenset({"done"})
 HEAD = "agent/plans/PLAN-head.md"
 SIDE = "agent/plans/PLAN-side.md"
@@ -29,14 +27,7 @@ THIRD = "agent/plans/PLAN-third.md"
 
 @pytest.fixture(scope="module")
 def gate():
-    assert GATE_PATH.is_file(), "the gate moved: %s" % GATE_PATH
-    paths.on_sys_path(pathlib.Path(GATE_PATH).parent)
-    spec = importlib.util.spec_from_file_location("check_plan_implementation_under_test", GATE_PATH)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return importlib.import_module("rediacc_ci.quality.plan_implementation")
 
 
 def _row(open_sigs, done_sigs=(), status="draft"):
@@ -120,79 +111,32 @@ def test_a_path_outside_the_key_alphabet_is_still_keyed_per_plan(gate):
 
 
 def test_the_orphan_controls_run_when_the_gate_is_loaded_by_file(gate) -> None:
-    """The gate is loaded here with no sys.modules entry, the way an importlib caller loads it; the root swap must not look the module up by name (435ef88e.1)."""
+    """The gate is imported here as `rediacc_ci.quality.plan_implementation`, not as `__main__`, the way a test or a hook loads it; the root swap must not look the module up by the name the gate runs under (435ef88e.1)."""
     orphan_ok, ancestor_ok = gate._orphan_commit_controls(wl_planrec)
     assert orphan_ok is False, "a commit that is not an ancestor of HEAD must not resolve"
     assert ancestor_ok is True, "an ancestor must resolve"
 
 
-# ---- the PR body a LOCAL run judges P-A1 against (PR-TASK 8ed364fe). Before the fix only GITHUB_EVENT_PATH was read, so `npm run ci:quick` was red on a PR whose Operational-Reason line CI admits.
+# A body carrying the retired admission line, which no verdict may read as one.
 REASON_BODY = "Plan: agent/plans/PLAN-x.md\nOperational-Reason: the last box is the merge\n"
 
 
-def _gh_runner(calls, stdout="", returncode=0):
-    def run(args, **kwargs):
-        calls.append((list(args), kwargs))
-        return ghx.GhResult(["gh", *args], returncode, stdout, "no pull requests found")
-
-    return run
-
-
-def test_local_run_reads_the_open_prs_body_and_admits(gate):
-    calls: list = []
-    body, note = gate.pr_body({}, runner=_gh_runner(calls, REASON_BODY + "\n"), branch="1008-1")
-    assert calls, "no gh lookup was attempted outside CI"
-    assert calls[0][0][:3] == ["pr", "view", "1008-1"]
-    assert body == REASON_BODY.rstrip("\n")
-    assert note == ""
-    assert gate.pr_admits_open_boxes(gate.load_plan_gate()[0], body)
-
-
-def test_local_run_without_a_readable_pr_says_so(gate):
-    calls: list = []
-    body, note = gate.pr_body({}, runner=_gh_runner(calls, "", returncode=1), branch="1008-1")
-    assert calls
-    assert body is None
-    assert "judged without a PR body" in note
-    assert not gate.pr_admits_open_boxes(gate.load_plan_gate()[0], body)
-
-
-def test_the_body_is_read_only_when_a_plan_has_open_boxes(gate):
-    reads: list = []
-
-    def reader():
-        reads.append(1)
-        return REASON_BODY, ""
-
-    assert gate.pr_body_for([], reader) == (None, "")
-    assert reads == [], "a run with every box ticked made the PR body lookup"
-    assert gate.pr_body_for([("agent/plans/PLAN-x.md", 2)], reader) == (REASON_BODY, "")
-    assert reads == [1]
-
-
-def test_github_actions_never_attempts_the_local_lookup(gate, tmp_path):
-    calls: list = []
-    event = tmp_path / "event.json"
-    event.write_text('{"pull_request": {"body": "from the event"}}', encoding="utf-8")
-    env = {"GITHUB_ACTIONS": "true", "GITHUB_EVENT_PATH": str(event)}
-    body, note = gate.pr_body(env, runner=_gh_runner(calls, REASON_BODY), branch="b")
-    assert calls == []
-    assert body == "from the event"
-    assert note == ""
-    # No payload under Actions (a push or cron run) stays None and silent: the event file is the only source there.
-    body, note = gate.pr_body({"GITHUB_ACTIONS": "true"}, runner=_gh_runner(calls, REASON_BODY))
-    assert calls == []
-    assert body is None
-    assert note == ""
+# R1 (LG1): the gate reads no PR body. This control fails while any body reader returns.
+def test_the_gate_reads_no_pr_body(gate):
+    for name in ("pr_body", "pr_body_for", "pr_event_body", "pr_admits_open_boxes"):
+        assert not hasattr(gate, name), name + " reads a PR body"
+    assert "gh_retry" not in inspect.getsource(gate).replace("gh_retry.py", ""), (
+        "a gh lookup came back"
+    )
 
 
 # ---- PUSH VERSUS MERGE (agent/plans/PLAN-ciquick-green-then-batch.md G1). Open boxes are backlog at push and a finding at the merge; a ticked box whose evidence does not resolve is red at push all the same. Every case runs the functions main() runs: clock_scope, split_by_scope, run_context, clock_verdict, tick_findings, key_of.
 
 
-def _verdict_keys(gate, context, base, head_rows, admitted=False):
+def _verdict_keys(gate, context, base, head_rows):
     scope, _notes, problem = gate.clock_scope(_plan_gate(HEAD), "/nonexistent", base, head_rows)
     on, _off = gate.split_by_scope(gate.open_offenders(head_rows, FINISHED), scope)
-    findings, info = gate.clock_verdict(context, problem, on, admitted)
+    findings, info = gate.clock_verdict(context, problem, on)
     return {gate.key_of(f) for f in findings}, info
 
 
@@ -211,14 +155,24 @@ def test_open_boxes_still_refuse_in_the_merge_context(gate):
     assert info == []
 
 
-def test_an_operational_reason_admits_at_the_merge(gate):
-    keys, info = _verdict_keys(gate, gate.CONTEXT_MERGE, BASE, TWO, admitted=True)
-    assert keys == set()
-    assert "Operational-Reason" in info[0]
+def test_no_pr_body_line_admits_open_boxes_at_the_merge(gate):
+    """Merge groups R7 (2026-12-05): the `Operational-Reason:` admission is retired, so the merge verdict takes no admission at all and a body carrying the line changes nothing."""
+    assert not hasattr(gate, "pr_admits_open_boxes")
+    assert list(inspect.signature(gate.clock_verdict).parameters) == [
+        "context",
+        "scope_problem",
+        "on_clock",
+    ]
+    scope, _notes, problem = gate.clock_scope(
+        _plan_gate(HEAD), "/nonexistent", BASE, TWO, body=REASON_BODY
+    )
+    on, _off = gate.split_by_scope(gate.open_offenders(TWO, FINISHED), scope)
+    findings, _info = gate.clock_verdict(gate.CONTEXT_MERGE, problem, on)
+    assert findings, "a body with an Operational-Reason line admitted open boxes at the merge"
 
 
 def test_a_scope_problem_refuses_a_push(gate):
-    findings, _info = gate.clock_verdict(gate.CONTEXT_PUSH, "a planted Depends-On cycle", [], False)
+    findings, _info = gate.clock_verdict(gate.CONTEXT_PUSH, "a planted Depends-On cycle", [])
     assert [f.split(":", 1)[0] for f in findings] == ["P-A1 NO SCOPE"]
 
 
@@ -301,7 +255,6 @@ def _drive_main(gate, monkeypatch, capsys, argv):
     monkeypatch.setattr(gate, "prefetch_partial_clone", lambda _root: "")
     monkeypatch.setattr(gate, "open_offenders", lambda _plans, _fin: [(HEAD, 2)])
     monkeypatch.setattr(gate, "load_plan_gate", lambda: (_plan_gate(HEAD), ""))
-    monkeypatch.setattr(gate, "pr_body_for", lambda _o, _r=None: (None, ""))
     monkeypatch.setattr(gate, "clock_scope", lambda *_a, **_k: ({HEAD: "queue head"}, [], ""))
     # NO MERGE-BASE, SO THE FORWARD-ONLY PROOF IS NOT RUN (PLAN-ciquick-cpu W9). With the real base every box this branch ticked is judged through `done_commit` over the whole ledger history: a quadratic walk that took 862 s for these two `main()` calls (CPU-bound, stack-sampled in `wl_planrec._fingerprint`). This test asserts the P-A1 context and findings only, and the scope that decides them is the stand-in above, so the proof's inputs were never read by an assertion here. The proof runs on the real tree in `check:ci-plan-implementation` itself and under its own cases (`test_a_ticked_box_whose_evidence_does_not_resolve_still_refuses_at_push`).
     real_load_modules = gate.load_modules
@@ -408,6 +361,22 @@ def test_memo_git_reads_caches_read_verbs_only(gate):
     )
 
 
+@pytest.mark.parametrize(
+    ("args", "remembered"),
+    [
+        (("worktree", "list", "--porcelain"), True),
+        (("worktree", "repair"), False),
+        (("symbolic-ref", "-q", "HEAD"), True),
+        (("symbolic-ref", "HEAD", "refs/heads/x"), False),
+        (("symbolic-ref", "--delete", "HEAD"), False),
+        (("log", "-1"), True),
+        (("commit",), False),
+    ],
+)
+def test_only_the_reading_form_of_a_git_verb_is_remembered(gate, args, remembered):
+    assert gate._memo_reads(args) is remembered
+
+
 def test_the_memo_is_dropped_when_main_returns(gate):
     calls = []
 
@@ -455,12 +424,3 @@ def test_the_memo_is_dropped_when_main_raises(gate):
 
 def test_main_is_wrapped_so_its_memo_never_outlives_it(gate):
     assert getattr(gate.main, "__wrapped__", None) is not None, "main must carry drops_git_memo"
-
-
-def test_prefetch_follow_matches_the_serial_walk(gate):
-    rels = ["agent/plans/PLAN-two-track-merge-dev.md", "agent/plans/QUEUE.md", "agent/INDEX.md"]
-    gate._FOLLOW.clear()
-    serial = {r: gate.follow_names(r) for r in rels}
-    gate._FOLLOW.clear()
-    gate.prefetch_follow(rels)
-    assert {r: gate._FOLLOW[r] for r in rels} == serial

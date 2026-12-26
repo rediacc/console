@@ -1,6 +1,6 @@
 ---
 title: Ajarändel põhinev taastamine
-description: "Taasta nädala tagasi kustutatud andmed btrfs hetktõmmiste abil, isegi kui tavapärased varukoopiad on sellest ajast juba edasi liikunud."
+description: "Taasta nädalate eest kustutatud andmed hoidla hetktõmmistest, isegi kui tavapärased varukoopiad on sellest ajast juba edasi liikunud."
 category: Use Cases
 tags:
   - backup
@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 2
 language: et
-sourceHash: "2fce69fb1631f640"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "e627d20115d988d3"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **Kui teised kaotavad andmed igaveseks, saad sina ajas tagasi rännata.**
 
-**Märkus:** See on **kasutusjuhtumi näide**, mis näitab, kuidas Rediacc seda tüüpi probleeme lahendab. Oleme idufirma. Need on realistlikud stsenaariumid, mille jaoks toode on loodud, mitte klientide juhtumiuuringud, mida oleme juba ellu viinud.
+**Märkus:** See on **kasutusjuhtumi näide**, mis näitab, kuidas Rediacc seda tüüpi probleeme lahendab. Rediacc on idufirma. Need on realistlikud stsenaariumid, mille jaoks toode on loodud, mitte lõpetatud juhtumiuuringud.
 
 **Kriisistsenaarium:** Uus töötaja **kustutas kogemata** kriitilised read otseandmebaasist 3 nädalat tagasi. Varundussüsteem hoiab alles ainult 2 nädala ajalugu. Tavapärases seadistuses on need andmed kadunud.
 
@@ -26,19 +26,19 @@ Mehmet haldab suure e-kaubanduse platvormi andmebaasi. Ühel hommikul hakkavad k
 * Täisvarukoopiad tehakse kord nädalas
 * **Inkrementaalsed varukoopiad** salvestatakse iga päev
 
-**Dilemma:** kustutamine toimus **enne täisvarukoopiate kuupäeva**, seega pole kadunud andmeid üheski varukoopiafailis. Igapäevased varukoopiad **salvestavad ainult uusimad andmed**, seega **kustutatud kirjeid ei saa taastada**.
+**Dilemma:** kustutamine toimus **enne vanimat veel alles olevat varukoopiat**, seega pole kadunud andmeid üheski varukoopiafailis. Igapäevased varukoopiad sisaldavad **ainult viimase 2 nädala muudatusi**, seega **kustutatud ridu ei saa taastada**.
 
 ## Kriisi mõju
 
 Kadunud andmete tõttu:
-* Kliendid **ei saa hüvitistaotlusi töödelda**
+* Ettevõte **ei saa oma klientide hüvitistaotlusi töödelda**
 * Maksesüsteemis tekivad ebajärjepidevused
 * Kaebused levivad kiiresti sotsiaalmeedias
 
 **Tulemused:**
 * Klienditeenindusmeeskond on **tugeva surve all**
 * Organisatsiooni maine **kahjustub kiiresti**
-* Käsitsi andmete taastamine saavutab **ainult 15% edu**
+* Käsitsi andmetaaste toob tagasi **ainult osa andmetest**
 
 **Lisakomistuskivi:**
 * Salvestuskulude vähendamiseks hoiab organisatsioon alles **ainult viimase 2 nädala varukoopiad**
@@ -51,18 +51,19 @@ Siin on ajamasina lahendus, mille Mehmet Rediacciga üles ehitab:
 ![Time Travel Recovery](/img/time-travel-recovery.svg)
 
 ### 1. **Hetktõmmised**
-* Rediacc teeb süsteemist automaatselt hetktõmmiseid iga tund
+* Varundusstrateegia teeb hoidlast iga tund hetktõmmise ja säilituspoliitika hoiab hetktõmmiseid alles kauem kui 3 nädalat
 * Need hetktõmmised katavad ka hetki vahetult enne andmete kustutamist
 
 ### 2. **Ajas tagasi minek**
-* Mehmet valib Rediacc liideses kuupäeva ja kellaaja, mil kustutamine toimus
-* Taastab 3 nädala taguse süsteemi hetktõmmise uuele eksemplarile 1 minutiga
+* Mehmet valib käsuga `rdc backup restore --at` hetke vahetult enne kustutamist
+* 3 nädala tagune hetktõmmis taastatakse uue nimega töötava andmebaasi kõrvale. Kestus sõltub selle suurusest
 
 ### 3. **Täielik taastamine**
-* Kadunud andmed taastatakse täielikult ja järjepidevalt
+* Taastatud koopias on kustutatud read alles. Mehmet kopeerib need tagasi töötavasse andmebaasi
+* Taastamine ei too tagasi Rediaccis hoitud saladusi. Mehmet seab koopiale vajalikud uuesti käsuga `rdc repo secret set`
 
 ## Tulemus
 
-* Organisatsiooni maine taastati **24 tunni jooksul**
-* Rahaline kahju hoiti ära **95% ulatuses**
-* Rediacc tõestas, et sagedasi varukoopiad saab teha **salvestuskulusid suurendamata**
+* Kustutatud read on **tagasi töötavas andmebaasis**
+* Töötav andmebaas **töötas taastamise ajal edasi**
+* Iga tunnine hetktõmmis salvestas **ainult muutunud andmed**

@@ -22,6 +22,8 @@ export interface Fetchers {
   commitOf(repo: string, tag: string): Promise<string>;
   /** Body of a text URL (a published checksum file). */
   text(url: string): Promise<string>;
+  /** The sha256 of the bytes at a URL (the mirrored source archive, which no listing carries a digest for). */
+  sha256(url: string): Promise<string>;
 }
 
 export interface UpgradeFiles {
@@ -41,8 +43,7 @@ export interface Bump {
 }
 
 export type UpgradeResult =
-  | { ok: true; files: UpgradeFiles; changes: string[] }
-  | { ok: false; reason: string };
+  { ok: true; files: UpgradeFiles; changes: string[] } | { ok: false; reason: string };
 
 /** Where a published checksum for a downloaded release binary lives. Absent base = no published checksum, so its sha256 pin cannot be resolved here. */
 const SHA256_SOURCES: Record<
@@ -134,7 +135,8 @@ export function digestFor(listing: string, file: string): string | null {
 interface LockComponent {
   version?: string;
   upstreamSourceUrl?: string;
-  plannedMirrorUrl?: string;
+  mirrorUrl?: string;
+  sourceSha256?: string;
   source?: {
     tag?: string;
     url?: string;
@@ -284,7 +286,7 @@ export async function upgradeComponent(
   // ---- lockfile version strings (URLs, tag), never the free-text fields ----------
   comp.version = latest;
   comp.upstreamSourceUrl = swap(comp.upstreamSourceUrl, pinned, latest);
-  comp.plannedMirrorUrl = swap(comp.plannedMirrorUrl, pinned, latest);
+  comp.mirrorUrl = swap(comp.mirrorUrl, pinned, latest);
   if (comp.source) {
     comp.source.url = swap(comp.source.url, pinned, latest);
     if (comp.source.tag !== undefined) comp.source.tag = `v${latest}`;
@@ -293,6 +295,22 @@ export async function upgradeComponent(
   }
   for (const entry of Object.values(comp.arches ?? {})) entry.url = swap(entry.url, pinned, latest);
   changes.push(`lockfile components.${base}: version, tag and URLs moved`);
+  // `sourceSha256` digests the mirrored source archive, and no listing carries the new one, so the archive is downloaded and hashed: a digest left at the old version would make mirror_third_party_src refuse the new archive.
+  if (comp.sourceSha256 !== undefined) {
+    const url = comp.upstreamSourceUrl;
+    if (!url)
+      return fail('the lockfile has a sourceSha256 but no upstreamSourceUrl to re-pin it from');
+    let digest: string;
+    try {
+      digest = (await fetchers.sha256(url)).trim().toLowerCase();
+    } catch (err) {
+      return fail(`cannot digest the source archive ${url} (${(err as Error).message})`);
+    }
+    if (!/^[0-9a-f]{64}$/.test(digest))
+      return fail(`${url} digested to '${digest}', not a 64-hex sha256`);
+    comp.sourceSha256 = digest;
+    changes.push(`lockfile components.${base}.sourceSha256 = ${digest}`);
+  }
 
   // ---- Go constants and goldens ---------------------------------------------------
   const consts = { ...files.consts };

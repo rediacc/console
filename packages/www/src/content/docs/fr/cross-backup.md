@@ -8,11 +8,11 @@ tags:
 subcategory: resilience
 order: 5
 language: fr
-sourceHash: "a565990a48aa0593"
+sourceHash: "f117f85c835ef55c"
 sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 ---
 
-> **En cas de catastrophe, vos données survivront-elles ? Avec Rediacc, c'est toujours le cas.**
+> **En cas de sinistre, vos données survivront-elles ? Gardez une copie sur une autre machine.**
 
 **Remarque :** Il s'agit d'un **exemple de cas d'utilisation** montrant comment Rediacc peut résoudre ce problème. Ces scénarios représentent des applications potentielles, pas des études de cas finalisées.
 
@@ -20,15 +20,15 @@ sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 
 ## Le problème
 
-L'entreprise prend conscience des risques liés à la sauvegarde des données **uniquement sur la même machine** : 
+Conserver la seule sauvegarde sur la même machine que les données qu'elle protège n'est pas une stratégie. Un seul événement peut détruire les deux :
 * Pannes matérielles 
 * Cyberattaques 
 * Catastrophes physiques comme la guerre, les tremblements de terre, les incendies, les inondations 
-* Protection insuffisante contre la perte de données
+* Une erreur qui efface toute la machine
 
 **Rechercher une solution :** 
 * Il est décidé de sauvegarder 20 To de données sur **un serveur distant** 
-* Cependant, avec les méthodes traditionnelles, cette sauvegarde prend **2 semaines** et occupe **99,99 % (en fonction du taux de mise à jour des données totales entre les instantanés)** de la bande passante.
+* Cependant, une copie complète avec les méthodes traditionnelles prend **2 semaines** et sature la connexion
 
 ## Impact de la crise
 
@@ -50,20 +50,20 @@ Après un appel client :
 * La première fois que 20 To de données sont transférés vers un serveur distant, cela prend 2 semaines
 
 ### 2. **Sauvegardes croisées horaires** 
-* Toutes les heures, une perception de sauvegarde complète est créée, mais **seules les données modifiées** sont transférées
+* Toutes les heures, la copie sur l'autre machine est **mise à jour**, mais **seules les données modifiées** sont transférées
 
 ### 3. **Préparation aux scénarios de catastrophe** 
 * Les données peuvent être sauvegardées même sur des serveurs **intercontinentaux** 
-* Même si la machine principale tombe en panne, les données datant d'il y a à peine 1 heure sont **activées en quelques minutes**
+* Si la machine principale tombe en panne, la copie du dernier passage horaire peut être démarrée sur l'autre machine
 
 ## Résultat
 
 **Gain de temps :** 
-* Le temps de sauvegarde a été réduit de **2 semaines à une moyenne de 4 minutes** 
-* Le risque de perte de données a été réduit à **1 heure**
+* Après le premier transfert, chaque passage n'envoie **que les données modifiées**, et non les 20 To à nouveau
+* Une panne peut faire perdre les modifications depuis le dernier passage, **jusqu'à 1 heure** si les passages se terminent à temps
 
 **Optimisation des coûts :** 
-* La consommation de bande passante a diminué de **98 %**
+* Chaque passage horaire n'utilise que la bande passante nécessaire à ses modifications
 
 **Continuité ininterrompue des activités :** 
-* Lorsque le serveur principal tombait en panne, la sauvegarde à distance était activée en **7 minutes**
+* Si le serveur principal tombe en panne, la copie démarre sur le second serveur. La durée dépend de l'application

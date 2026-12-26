@@ -1,0 +1,1561 @@
+{
+  "language": "fi",
+  "name": "Finnish",
+  "sourceLanguage": "en",
+  "read": "2026-12-24",
+  "note": "Written from English. No native speaker has read this list. \"uncertain\": true marks a word to confirm before it is relied on. EUR-Lex texts were read through publications.europa.eu (same CELEX number); the VAT and consumer rights directives in their consolidated form. Finnish statutes were read on finlex.fi.",
+  "address": {
+    "ui": "Second person singular (sinä, lowercase); buttons in the imperative singular.",
+    "legalAndOrderMail": "\"Asiakas\" in contract terms; direct address \"sinä\" lowercase in order mail. \"te\" only for a company addressed as a group.",
+    "never": [
+      "\"Te\" capitalized in the interface",
+      "case endings glued to a placeholder (use a postposition or a carrier noun, see docs/i18n/CONVENTIONS.md)"
+    ]
+  },
+  "terms": {
+    "product": [
+      {
+        "en": "license",
+        "term": "lisenssi"
+      },
+      {
+        "en": "license key",
+        "term": "lisenssiavain"
+      },
+      {
+        "en": "activation",
+        "term": "aktivointi"
+      },
+      {
+        "en": "machine",
+        "term": "kone"
+      },
+      {
+        "en": "server",
+        "term": "palvelin"
+      },
+      {
+        "en": "repository",
+        "term": "säilö",
+        "uncertain": true,
+        "note": "Microsoft and Git tools use \"säilö\" or \"repositorio\"; pick one and keep it."
+      },
+      {
+        "en": "backup (noun)",
+        "term": "varmuuskopio"
+      },
+      {
+        "en": "back up (verb)",
+        "term": "varmuuskopioida"
+      },
+      {
+        "en": "restore (verb)",
+        "term": "palauttaa"
+      },
+      {
+        "en": "restore (noun)",
+        "term": "palautus"
+      },
+      {
+        "en": "clone",
+        "term": "klooni"
+      },
+      {
+        "en": "fork (of a repository)",
+        "term": "haarauma",
+        "uncertain": true,
+        "note": "Rediacc meaning: a copy-on-write copy of a repository."
+      },
+      {
+        "en": "snapshot",
+        "term": "tilannevedos"
+      },
+      {
+        "en": "storage",
+        "term": "tallennustila"
+      },
+      {
+        "en": "encryption",
+        "term": "salaus"
+      },
+      {
+        "en": "deployment",
+        "term": "käyttöönotto"
+      },
+      {
+        "en": "container",
+        "term": "kontti"
+      },
+      {
+        "en": "update",
+        "term": "päivitys"
+      },
+      {
+        "en": "account",
+        "term": "tili"
+      },
+      {
+        "en": "portal",
+        "term": "portaali"
+      },
+      {
+        "en": "team",
+        "term": "tiimi"
+      },
+      {
+        "en": "user",
+        "term": "käyttäjä"
+      },
+      {
+        "en": "organization",
+        "term": "organisaatio"
+      },
+      {
+        "en": "plan (price plan)",
+        "term": "paketti",
+        "uncertain": true
+      },
+      {
+        "en": "subscription",
+        "term": "tilaus",
+        "uncertain": true,
+        "note": "Same word as \"order\"; where both occur, write \"jatkuva tilaus\" for the subscription."
+      },
+      {
+        "en": "free plan",
+        "term": "maksuton paketti"
+      },
+      {
+        "en": "upgrade",
+        "term": "päivittää laajempaan pakettiin"
+      },
+      {
+        "en": "downgrade",
+        "term": "vaihtaa suppeampaan pakettiin"
+      },
+      {
+        "en": "renewal",
+        "term": "uusiminen"
+      },
+      {
+        "en": "trial",
+        "term": "kokeilujakso"
+      },
+      {
+        "en": "order (noun)",
+        "term": "tilaus"
+      },
+      {
+        "en": "quote (price offer)",
+        "term": "tarjous"
+      },
+      {
+        "en": "invoice",
+        "term": "lasku"
+      },
+      {
+        "en": "reseller",
+        "term": "jälleenmyyjä"
+      },
+      {
+        "en": "partner",
+        "term": "kumppani"
+      },
+      {
+        "en": "partner program",
+        "term": "kumppaniohjelma"
+      },
+      {
+        "en": "end customer",
+        "term": "loppuasiakas"
+      },
+      {
+        "en": "customer",
+        "term": "asiakas"
+      },
+      {
+        "en": "invitation",
+        "term": "kutsu"
+      },
+      {
+        "en": "commission",
+        "term": "provisio"
+      },
+      {
+        "en": "data location",
+        "term": "tietojen sijainti"
+      },
+      {
+        "en": "seat of the data",
+        "term": "tietojen säilytyspaikka",
+        "uncertain": true
+      },
+      {
+        "en": "country",
+        "term": "maa"
+      },
+      {
+        "en": "language",
+        "term": "kieli"
+      },
+      {
+        "en": "support",
+        "term": "tuki"
+      },
+      {
+        "en": "documentation",
+        "term": "dokumentaatio"
+      },
+      {
+        "en": "command line",
+        "term": "komentorivi"
+      },
+      {
+        "en": "backup store",
+        "term": "varmuuskopiovarasto",
+        "note": "Short: varasto. Never \"säilö\" (repository) or \"säilytyspaikka\"."
+      },
+      {
+        "en": "backup storage (space)",
+        "term": "varmuuskopiotila",
+        "note": "Not \"varmuuskopiotallennustila\". The status of a backup is \"varmuuskopioinnin tila\"."
+      },
+      {
+        "en": "Rediacc-hosted",
+        "term": "Rediaccin ylläpitämä",
+        "note": "Short for the storage: \"Rediaccin varmuuskopiotila\". \"isännöity\" only for hosted services of others in general."
+      },
+      {
+        "en": "self-hosted",
+        "term": "itse ylläpidettävä",
+        "note": "For software; a server that already runs is \"itse ylläpidetty\"."
+      },
+      {
+        "en": "disaster recovery",
+        "term": "katastrofipalautus"
+      },
+      {
+        "en": "recovery (from an attack or outage)",
+        "term": "toipuminen",
+        "note": "The restore of data is \"palautus\"."
+      },
+      {
+        "en": "recovery plan",
+        "term": "palautussuunnitelma"
+      },
+      {
+        "en": "restore drill",
+        "term": "palautusharjoitus"
+      },
+      {
+        "en": "test restore",
+        "term": "testipalautus"
+      },
+      {
+        "en": "managed recovery",
+        "term": "hallinnoitu palautus"
+      },
+      {
+        "en": "failover",
+        "term": "varalle siirtyminen"
+      },
+      {
+        "en": "recovery kit",
+        "term": "palautussarja"
+      },
+      {
+        "en": "fork (verb)",
+        "term": "haarauttaa"
+      },
+      {
+        "en": "volume",
+        "term": "taltio"
+      },
+      {
+        "en": "disk image, container image",
+        "term": "levykuva"
+      },
+      {
+        "en": "datastore",
+        "term": "tietovarasto"
+      },
+      {
+        "en": "config",
+        "term": "konfiguraatio",
+        "note": "\"määritys\" only for a setting outside the Rediacc config, such as a proxy."
+      },
+      {
+        "en": "config storage",
+        "term": "konfiguraatiovarasto"
+      },
+      {
+        "en": "vault",
+        "term": "holvi"
+      },
+      {
+        "en": "CLI",
+        "term": "CLI",
+        "note": "With a colon and front vowels: CLI:n, CLI:llä, CLI:hin. Not \"komentorivityökalu\"."
+      },
+      {
+        "en": "command",
+        "term": "komento"
+      },
+      {
+        "en": "health check",
+        "term": "kuntotarkistus",
+        "note": "Not \"terveystarkistus\"."
+      },
+      {
+        "en": "cluster node",
+        "term": "klusterisolmu",
+        "note": "Alone: solmu."
+      },
+      {
+        "en": "bucket",
+        "term": "bucket",
+        "note": "Inflected: bucketiin, bucketeja."
+      },
+      {
+        "en": "ransomware",
+        "term": "kiristysohjelma"
+      },
+      {
+        "en": "downtime",
+        "term": "käyttökatko",
+        "note": "Short: katko."
+      },
+      {
+        "en": "outage",
+        "term": "katko"
+      },
+      {
+        "en": "uptime commitment",
+        "term": "käytettävyyssitoumus"
+      },
+      {
+        "en": "service credit",
+        "term": "palveluhyvitys"
+      },
+      {
+        "en": "workload",
+        "term": "työkuorma"
+      },
+      {
+        "en": "executor",
+        "term": "suorittaja"
+      },
+      {
+        "en": "developer",
+        "term": "kehittäjä"
+      },
+      {
+        "en": "approval",
+        "term": "hyväksyntä"
+      },
+      {
+        "en": "approval key",
+        "term": "hyväksyntäavain"
+      },
+      {
+        "en": "unlock key",
+        "term": "avausavain"
+      },
+      {
+        "en": "key slot",
+        "term": "avainpaikka"
+      },
+      {
+        "en": "passkey",
+        "term": "pääsyavain"
+      },
+      {
+        "en": "token (API)",
+        "term": "tunnus",
+        "note": "Not \"tunniste\"."
+      },
+      {
+        "en": "two-factor authentication",
+        "term": "kaksivaiheinen todennus",
+        "note": "Not \"tunnistautuminen\"."
+      },
+      {
+        "en": "step-up",
+        "term": "lisävahvistus"
+      },
+      {
+        "en": "verify",
+        "term": "todentaa",
+        "note": "For a person or an address that confirms: vahvistaa."
+      },
+      {
+        "en": "grant (of an agent)",
+        "term": "valtuutus"
+      },
+      {
+        "en": "revoke (token, license)",
+        "term": "mitätöidä",
+        "note": "For an access or a grant also \"perua\"."
+      },
+      {
+        "en": "policy",
+        "term": "käytäntö"
+      },
+      {
+        "en": "guardrails",
+        "term": "suojakaiteet"
+      },
+      {
+        "en": "unattended window",
+        "term": "valvomaton aikaikkuna"
+      },
+      {
+        "en": "SSH pass",
+        "term": "kulkulupa"
+      },
+      {
+        "en": "large-machine pass",
+        "term": "suuren koneen lisälupa"
+      },
+      {
+        "en": "block (of machines)",
+        "term": "lohko"
+      },
+      {
+        "en": "audit log",
+        "term": "auditointiloki"
+      },
+      {
+        "en": "audit trail",
+        "term": "kirjausketju"
+      },
+      {
+        "en": "security advisory",
+        "term": "tietoturvatiedote"
+      },
+      {
+        "en": "security incident",
+        "term": "tietoturvapoikkeama",
+        "note": "An operational incident is \"häiriö\"."
+      },
+      {
+        "en": "finding",
+        "term": "löydös",
+        "note": "Of a security scan. Of a machine health check or an audit: \"havainto\"."
+      },
+      {
+        "en": "security contact",
+        "term": "tietoturvayhteyshenkilö"
+      },
+      {
+        "en": "air-gapped",
+        "term": "verkosta eristetty"
+      },
+      {
+        "en": "member",
+        "term": "jäsen"
+      },
+      {
+        "en": "admin",
+        "term": "ylläpitäjä"
+      },
+      {
+        "en": "owner",
+        "term": "omistaja"
+      },
+      {
+        "en": "AI",
+        "term": "tekoäly"
+      },
+      {
+        "en": "AI chat",
+        "term": "tekoälychat"
+      },
+      {
+        "en": "server setup (count)",
+        "term": "pystytys"
+      },
+      {
+        "en": "Free plan (by name)",
+        "term": "Free-paketti",
+        "note": "When the English writes the name with a capital. The plan described: \"maksuton paketti\"."
+      },
+      {
+        "en": "Free license",
+        "term": "maksuton lisenssi"
+      },
+      {
+        "en": "Free account",
+        "term": "Free-tili",
+        "note": "As the name of the tier; \"Create free account\" is \"Luo maksuton tili\"."
+      },
+      {
+        "en": "offer (beside a quote)",
+        "term": "myyntitarjous",
+        "note": "Only where quote and offer stand in one text; else \"tarjous\"."
+      },
+      {
+        "en": "sales agent",
+        "term": "myyntiedustaja",
+        "note": "The legal \"commercial agent\" is \"kauppaedustaja\"."
+      },
+      {
+        "en": "referral partner",
+        "term": "suosittelukumppani"
+      },
+      {
+        "en": "fee (of a partner)",
+        "term": "palkkio"
+      },
+      {
+        "en": "reward (Refer and earn)",
+        "term": "palkinto"
+      },
+      {
+        "en": "Refer and earn",
+        "term": "Suosittele ja ansaitse"
+      },
+      {
+        "en": "statement (of a partner)",
+        "term": "tilitys"
+      },
+      {
+        "en": "deal",
+        "term": "kauppa"
+      },
+      {
+        "en": "Standard support",
+        "term": "perustason tuki"
+      },
+      {
+        "en": "business hours",
+        "term": "toimistoaika"
+      },
+      {
+        "en": "business day",
+        "term": "työpäivä",
+        "note": "Not \"arkipäivä\"."
+      },
+      {
+        "en": "grace period (payment)",
+        "term": "lisäaika"
+      },
+      {
+        "en": "eligibility",
+        "term": "kelpoisuus"
+      },
+      {
+        "en": "tutorial",
+        "term": "opetusohjelma"
+      },
+      {
+        "en": "GB, TB",
+        "term": "Gt, Tt"
+      },
+      {
+        "en": "catalog version",
+        "term": "hinnastoversio"
+      },
+      {
+        "en": "daemon",
+        "term": "daemon",
+        "note": "Docker-daemon. Not \"taustaprosessi\"."
+      },
+      {
+        "en": "checkpoint",
+        "term": "tarkistuspiste",
+        "note": "The flag --checkpoint and the CRIU label stay in English."
+      },
+      {
+        "en": "flag, option (CLI)",
+        "term": "valitsin",
+        "note": "Not \"valinta\" or \"lippu\"."
+      },
+      {
+        "en": "label (Docker, Traefik)",
+        "term": "label",
+        "note": "Inflected: labelit, labelilla. \"tunniste\" is an id."
+      },
+      {
+        "en": "id",
+        "term": "tunniste"
+      },
+      {
+        "en": "stack labels",
+        "term": "kokonaisuuden tunnisteet"
+      },
+      {
+        "en": "scope (of a token)",
+        "term": "käyttöalue"
+      },
+      {
+        "en": "parent repository",
+        "term": "emosäilö",
+        "note": "Short: emo. The parent of a commit is \"edeltäjä\"."
+      },
+      {
+        "en": "grand repository",
+        "term": "alkuperäinen säilö"
+      },
+      {
+        "en": "lineage",
+        "term": "sukulinja"
+      },
+      {
+        "en": "pool",
+        "term": "varanto",
+        "note": "Also Ceph-varanto and solmuvaranto. A connection pool in code stays \"pooli\"."
+      },
+      {
+        "en": "chunk",
+        "term": "lohko"
+      },
+      {
+        "en": "chunk store",
+        "term": "lohkovarasto"
+      },
+      {
+        "en": "cell",
+        "term": "solu"
+      },
+      {
+        "en": "ledger",
+        "term": "kirjanpito"
+      },
+      {
+        "en": "ciphertext",
+        "term": "salateksti"
+      },
+      {
+        "en": "passphrase",
+        "term": "salalause"
+      },
+      {
+        "en": "credential",
+        "term": "tunnistetieto"
+      },
+      {
+        "en": "machine secret",
+        "term": "konesalaisuus"
+      },
+      {
+        "en": "wildcard certificate",
+        "term": "jokerimerkkivarmenne"
+      },
+      {
+        "en": "verification code",
+        "term": "vahvistuskoodi"
+      },
+      {
+        "en": "pairing code",
+        "term": "parituskoodi"
+      },
+      {
+        "en": "crash-consistent",
+        "term": "kaatumisen suhteen eheä"
+      },
+      {
+        "en": "application-consistent",
+        "term": "sovelluksen kannalta eheä"
+      },
+      {
+        "en": "dry run",
+        "term": "koeajo"
+      },
+      {
+        "en": "exit code",
+        "term": "paluukoodi"
+      },
+      {
+        "en": "script",
+        "term": "skripti",
+        "note": "Not \"komentosarja\"."
+      },
+      {
+        "en": "scheduled",
+        "term": "ajastettu",
+        "note": "Not \"ajoitettu\"."
+      },
+      {
+        "en": "autostart",
+        "term": "automaattikäynnistys"
+      },
+      {
+        "en": "reconciler",
+        "term": "valvontaprosessi"
+      },
+      {
+        "en": "watchdog",
+        "term": "vahtikoira"
+      },
+      {
+        "en": "prune",
+        "term": "siivota"
+      },
+      {
+        "en": "prune (noun)",
+        "term": "siivous"
+      },
+      {
+        "en": "scrub",
+        "term": "eheystarkistus"
+      },
+      {
+        "en": "delta transfer",
+        "term": "erotussiirto",
+        "note": "Not \"deltasiirto\"."
+      },
+      {
+        "en": "push / pull",
+        "term": "lähettää / hakea"
+      },
+      {
+        "en": "migrate (a repository)",
+        "term": "siirtää",
+        "note": "\"live-migraatio\" only for live migration."
+      },
+      {
+        "en": "cutover",
+        "term": "vaihto"
+      },
+      {
+        "en": "promote",
+        "term": "ylentää"
+      },
+      {
+        "en": "commit",
+        "term": "commit"
+      },
+      {
+        "en": "branch",
+        "term": "haara"
+      },
+      {
+        "en": "override (a value)",
+        "term": "korvata",
+        "note": "Not \"ohittaa\" (skip)."
+      },
+      {
+        "en": "hook",
+        "term": "koukku"
+      },
+      {
+        "en": "template (of an app or container)",
+        "term": "mallipohja",
+        "note": "AGENTS.md-malli keeps \"malli\"."
+      },
+      {
+        "en": "ticket (of a job)",
+        "term": "tiketti"
+      },
+      {
+        "en": "upstream (account server)",
+        "term": "ylemmän tason (tilipalvelin)"
+      },
+      {
+        "en": "on-premise",
+        "term": "on-premise-",
+        "note": "On the website for buyers: \"omilla palvelimilla\"."
+      },
+      {
+        "en": "activity (page, log)",
+        "term": "tapahtumat, tapahtumaloki",
+        "note": "Not \"toiminta\"."
+      },
+      {
+        "en": "Notices (page)",
+        "term": "Ilmoitukset"
+      },
+      {
+        "en": "Notifications (page)",
+        "term": "Ilmoitusasetukset",
+        "note": "Kept apart from the page \"Ilmoitukset\" (Notices)."
+      },
+      {
+        "en": "Dangerously allow",
+        "term": "Dangerously allow",
+        "note": "Stays in English: \"Dangerously allow -tila\"."
+      },
+      {
+        "en": "elevated session",
+        "term": "korotettu istunto"
+      },
+      {
+        "en": "re-authentication",
+        "term": "uudelleentodennus"
+      },
+      {
+        "en": "flow record",
+        "term": "liikennetietue"
+      },
+      {
+        "en": "incident response",
+        "term": "poikkeamiin reagointi"
+      },
+      {
+        "en": "early warning",
+        "term": "ennakkovaroitus"
+      },
+      {
+        "en": "protection target",
+        "term": "suojaustavoite"
+      },
+      {
+        "en": "team babysitter",
+        "term": "tiimivahti"
+      },
+      {
+        "en": "effort (AI)",
+        "term": "panostus"
+      },
+      {
+        "en": "data region",
+        "term": "data-alue"
+      },
+      {
+        "en": "banner",
+        "term": "ilmoituspalkki"
+      },
+      {
+        "en": "security model",
+        "term": "turvallisuusmalli"
+      },
+      {
+        "en": "client (software)",
+        "term": "asiakasohjelma",
+        "note": "Never \"asiakas\" alone."
+      },
+      {
+        "en": "staging",
+        "term": "testiympäristö"
+      },
+      {
+        "en": "idle timeout",
+        "term": "toimettomuuden aikakatkaisu"
+      },
+      {
+        "en": "headless machine",
+        "term": "näytötön kone"
+      },
+      {
+        "en": "Quick Start",
+        "term": "Pika-aloitus"
+      },
+      {
+        "en": "cheat sheet",
+        "term": "pikaohje",
+        "note": "\"Pikaopas\" is not used."
+      },
+      {
+        "en": "grace period (two-factor)",
+        "term": "siirtymäaika",
+        "note": "\"lisäaika\" is for payment and licenses."
+      },
+      {
+        "en": "titles of tutorials",
+        "term": "nouns, not commands",
+        "note": "\"Säilön haarauttaminen\", \"Ensimmäisen palvelimen lisääminen\"; steps are \"Vaihe 1: Rekisteröi palvelin\"; the last list is \"Aiheeseen liittyvää\"."
+      }
+    ],
+    "interface": [
+      {
+        "en": "Sign in",
+        "term": "Kirjaudu sisään"
+      },
+      {
+        "en": "Sign out",
+        "term": "Kirjaudu ulos"
+      },
+      {
+        "en": "Sign up",
+        "term": "Rekisteröidy"
+      },
+      {
+        "en": "Save",
+        "term": "Tallenna"
+      },
+      {
+        "en": "Cancel",
+        "term": "Peruuta",
+        "note": "Cancel button only; withdrawal from a contract is a longer phrase (see legal)."
+      },
+      {
+        "en": "Delete",
+        "term": "Poista"
+      },
+      {
+        "en": "Edit",
+        "term": "Muokkaa"
+      },
+      {
+        "en": "Add",
+        "term": "Lisää"
+      },
+      {
+        "en": "Remove",
+        "term": "Poista"
+      },
+      {
+        "en": "Create",
+        "term": "Luo"
+      },
+      {
+        "en": "Continue",
+        "term": "Jatka"
+      },
+      {
+        "en": "Back",
+        "term": "Takaisin"
+      },
+      {
+        "en": "Next",
+        "term": "Seuraava"
+      },
+      {
+        "en": "Close",
+        "term": "Sulje"
+      },
+      {
+        "en": "Confirm",
+        "term": "Vahvista"
+      },
+      {
+        "en": "Submit",
+        "term": "Lähetä"
+      },
+      {
+        "en": "Search",
+        "term": "Hae"
+      },
+      {
+        "en": "Settings",
+        "term": "Asetukset"
+      },
+      {
+        "en": "Download",
+        "term": "Lataa"
+      },
+      {
+        "en": "Upload",
+        "term": "Lähetä tiedosto",
+        "uncertain": true
+      },
+      {
+        "en": "Copy",
+        "term": "Kopioi"
+      },
+      {
+        "en": "Home",
+        "term": "Etusivu"
+      },
+      {
+        "en": "Menu",
+        "term": "Valikko"
+      },
+      {
+        "en": "Help",
+        "term": "Ohje"
+      },
+      {
+        "en": "Pricing",
+        "term": "Hinnat"
+      },
+      {
+        "en": "Dashboard",
+        "term": "Koontinäyttö"
+      },
+      {
+        "en": "Profile",
+        "term": "Profiili"
+      },
+      {
+        "en": "Password",
+        "term": "Salasana"
+      },
+      {
+        "en": "Email address",
+        "term": "Sähköpostiosoite"
+      },
+      {
+        "en": "Privacy",
+        "term": "Tietosuoja"
+      },
+      {
+        "en": "Learn more",
+        "term": "Lue lisää"
+      },
+      {
+        "en": "Get started",
+        "term": "Aloita"
+      },
+      {
+        "en": "Contact us",
+        "term": "Ota yhteyttä"
+      },
+      {
+        "en": "Error",
+        "term": "Virhe"
+      },
+      {
+        "en": "Loading",
+        "term": "Ladataan"
+      },
+      {
+        "en": "Dismiss",
+        "term": "Ohita"
+      }
+    ],
+    "money": [
+      {
+        "en": "price",
+        "term": "hinta"
+      },
+      {
+        "en": "total",
+        "term": "yhteensä"
+      },
+      {
+        "en": "net amount (without VAT)",
+        "term": "veroton summa"
+      },
+      {
+        "en": "gross amount (with VAT)",
+        "term": "verollinen summa"
+      },
+      {
+        "en": "VAT rate",
+        "term": "arvonlisäverokanta"
+      },
+      {
+        "en": "tax base",
+        "term": "veron peruste"
+      },
+      {
+        "en": "tax",
+        "term": "vero"
+      },
+      {
+        "en": "value added tax",
+        "term": "arvonlisävero"
+      },
+      {
+        "en": "VAT identification number",
+        "term": "arvonlisäverotunniste"
+      },
+      {
+        "en": "company registration number",
+        "term": "Y-tunnus",
+        "note": "Finnish business ID; for another country write \"yritystunnus\"."
+      },
+      {
+        "en": "payment",
+        "term": "maksu"
+      },
+      {
+        "en": "bank transfer",
+        "term": "tilisiirto"
+      },
+      {
+        "en": "payment card",
+        "term": "maksukortti"
+      },
+      {
+        "en": "due date",
+        "term": "eräpäivä"
+      },
+      {
+        "en": "paid",
+        "term": "maksettu"
+      },
+      {
+        "en": "unpaid",
+        "term": "maksamatta"
+      },
+      {
+        "en": "overdue",
+        "term": "erääntynyt"
+      },
+      {
+        "en": "refund",
+        "term": "maksun palautus",
+        "note": "Money paid back. \"hyvitys\" is a credit or a price reduction; \"palautus\" alone means restore."
+      },
+      {
+        "en": "discount",
+        "term": "alennus"
+      },
+      {
+        "en": "currency",
+        "term": "valuutta"
+      },
+      {
+        "en": "exchange rate",
+        "term": "valuuttakurssi"
+      },
+      {
+        "en": "per month",
+        "term": "kuukaudessa"
+      },
+      {
+        "en": "per year",
+        "term": "vuodessa"
+      },
+      {
+        "en": "monthly payment",
+        "term": "kuukausimaksu"
+      },
+      {
+        "en": "yearly payment",
+        "term": "vuosimaksu"
+      },
+      {
+        "en": "billing details",
+        "term": "laskutustiedot"
+      },
+      {
+        "en": "account statement",
+        "term": "tiliote"
+      },
+      {
+        "en": "balance",
+        "term": "saldo"
+      },
+      {
+        "en": "proforma invoice",
+        "term": "proformalasku"
+      },
+      {
+        "en": "payment reference number",
+        "term": "viitenumero",
+        "note": "Finnish bank transfers carry it; do not translate as \"viite\" alone on a payment page."
+      },
+      {
+        "en": "currency (form)",
+        "term": "500 000 USD, 100 euroa",
+        "note": "Codes after the number with a space; \"Yhdysvaltain dollari\" in running text; decimals with a comma; percent with a space."
+      }
+    ],
+    "legal": [
+      {
+        "en": "order with obligation to pay (button)",
+        "term": "tilaukseen liittyy maksuvelvollisuus",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 8(2)"
+        },
+        "note": "Words of the Finnish Directive text (capital first letter on the button). Kuluttajansuojalaki 6 luku requires that the consumer expressly accepts the obligation to pay, but prescribes no button words.",
+        "avoid": [
+          "Osta",
+          "Tilaa",
+          "Lähetä tilaus"
+        ]
+      },
+      {
+        "en": "withdraw from contract here (online function)",
+        "term": "Peruuta sopimus tästä",
+        "source": {
+          "law": "Directive (EU) 2023/2673",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32023L2673",
+          "day": "2026-12-24",
+          "place": "Art. 11a(1) as inserted into Directive 2011/83"
+        },
+        "note": "Directive wording; Kuluttajansuojalaki 6 luku asks only that the function is labelled clearly and legibly."
+      },
+      {
+        "en": "right of withdrawal",
+        "term": "peruuttamisoikeus",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "withdraw from the contract",
+        "term": "peruuttaa sopimus",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        },
+        "avoid": [
+          "irtisanoa sopimus (means giving notice)"
+        ]
+      },
+      {
+        "en": "withdrawal period",
+        "term": "peruuttamisaika",
+        "source": {
+          "law": "Kuluttajansuojalaki 38/1978",
+          "link": "https://www.finlex.fi/fi/lainsaadanto/1978/38",
+          "day": "2026-12-24",
+          "place": "6 luku"
+        },
+        "note": "The Directive says \"peruuttamisen määräaika\"."
+      },
+      {
+        "en": "model withdrawal form",
+        "term": "malliperuuttamislomake",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Annex I(B)"
+        },
+        "note": "Kuluttajansuojalaki calls the form \"peruuttamislomake\" and the instructions \"peruuttamisohje\"."
+      },
+      {
+        "en": "distance contract",
+        "term": "etäsopimus",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(7)"
+        }
+      },
+      {
+        "en": "durable medium",
+        "term": "pysyvä väline",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(10)"
+        },
+        "note": "Kuluttajansuojalaki says \"pysyvällä tavalla\" (in a durable manner)."
+      },
+      {
+        "en": "digital content",
+        "term": "digitaalinen sisältö",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(11)"
+        }
+      },
+      {
+        "en": "digital service",
+        "term": "digitaalinen palvelu",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(16)"
+        }
+      },
+      {
+        "en": "trader",
+        "term": "elinkeinonharjoittaja",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(2)"
+        },
+        "note": "In contract texts \"myyjä\" or \"palveluntarjoaja\" is usual."
+      },
+      {
+        "en": "consumer",
+        "term": "kuluttaja",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(1)"
+        }
+      },
+      {
+        "en": "commercial guarantee",
+        "term": "kaupallinen takuu",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(14)"
+        },
+        "note": "Kuluttajansuojalaki says only \"takuu\"."
+      },
+      {
+        "en": "conformity with the contract",
+        "term": "sopimuksenmukaisuus",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 5(1)(e)"
+        },
+        "note": "Kuluttajansuojalaki speaks of the opposite, \"virhe\" (a defect)."
+      },
+      {
+        "en": "contract terms",
+        "term": "sopimusehdot",
+        "source": {
+          "law": "Council Directive 93/13/EEC",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "title"
+        }
+      },
+      {
+        "en": "terms of service (document title)",
+        "term": "Käyttöehdot",
+        "note": "Customary title."
+      },
+      {
+        "en": "general terms and conditions",
+        "term": "yleiset sopimusehdot"
+      },
+      {
+        "en": "unfair terms",
+        "term": "kohtuuttomat ehdot",
+        "source": {
+          "law": "Council Directive 93/13/EEC",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "title"
+        }
+      },
+      {
+        "en": "liability",
+        "term": "vastuu",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 82"
+        }
+      },
+      {
+        "en": "notice (ending a contract)",
+        "term": "irtisanominen",
+        "note": "Ending a continuing contract by notice; not the same as \"peruuttaminen\" or \"purkaminen\".",
+        "source": {
+          "law": "Kuluttajansuojalaki 38/1978",
+          "link": "https://www.finlex.fi/fi/lainsaadanto/1978/38",
+          "day": "2026-12-24",
+          "place": "7 luku, 30 § (ending a continuing credit agreement)"
+        }
+      },
+      {
+        "en": "notice period",
+        "term": "irtisanomisaika",
+        "source": {
+          "law": "Kuluttajansuojalaki 38/1978",
+          "link": "https://www.finlex.fi/fi/lainsaadanto/1978/38",
+          "day": "2026-12-24",
+          "place": "7 luku, 30 § (ending a continuing credit agreement)"
+        }
+      },
+      {
+        "en": "VAT",
+        "term": "arvonlisävero (ALV)",
+        "source": {
+          "law": "Directive 2006/112/EC",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "title"
+        },
+        "note": "Abbreviation \"ALV\" is usual in prices: \"ALV 0 %\"."
+      },
+      {
+        "en": "reverse charge (words on the invoice)",
+        "term": "käännetty verovelvollisuus",
+        "source": {
+          "law": "Arvonlisäverolaki 1501/1993",
+          "link": "https://www.finlex.fi/fi/lainsaadanto/1993/1501",
+          "day": "2026-12-24",
+          "place": "209 e § 1 mom. 12 kohta"
+        },
+        "note": "Mandatory invoice words; same in Directive 2006/112/EC Art. 226(11a).",
+        "avoid": [
+          "reverse charge",
+          "käännetty ALV"
+        ]
+      },
+      {
+        "en": "reverse charge (name of the procedure)",
+        "term": "käännetty verovelvollisuus",
+        "source": {
+          "law": "Directive 2006/112/EC",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "Art. 226(11a)"
+        }
+      },
+      {
+        "en": "self-billing (words on the invoice)",
+        "term": "itselaskutus",
+        "source": {
+          "law": "Arvonlisäverolaki 1501/1993",
+          "link": "https://www.finlex.fi/fi/lainsaadanto/1993/1501",
+          "day": "2026-12-24",
+          "place": "209 e § 1 mom. 13 kohta"
+        },
+        "note": "Mandatory invoice words; same in Directive 2006/112/EC Art. 226(10a)."
+      },
+      {
+        "en": "credit note",
+        "term": "hyvityslasku",
+        "source": {
+          "law": "Verohallinto guidance (administrative use, not statute)",
+          "link": "https://www.vero.fi/syventavat-vero-ohjeet/ohje-hakusivu/48656/arvonlisaverollisen-liiketoiminnan-lopettaminen-ja-konkurssi/",
+          "day": "2026-12-24"
+        },
+        "note": "From Finnish tax administration use; the Directive Art. 219 describes it only as a document that amends an invoice."
+      },
+      {
+        "en": "tax document (invoice for VAT)",
+        "term": "lasku",
+        "source": {
+          "law": "Directive 2006/112/EC",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "Art. 226"
+        }
+      },
+      {
+        "en": "taxable person",
+        "term": "verovelvollinen",
+        "source": {
+          "law": "Directive 2006/112/EC",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "privacy policy",
+        "term": "tietosuojaseloste"
+      },
+      {
+        "en": "personal data",
+        "term": "henkilötiedot",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(1)"
+        }
+      },
+      {
+        "en": "consent",
+        "term": "suostumus",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(11)"
+        }
+      },
+      {
+        "en": "confirmation of the order",
+        "term": "tilausvahvistus"
+      },
+      {
+        "en": "binding language version",
+        "uncertain": true,
+        "term": "sitova kieliversio"
+      },
+      {
+        "en": "confirm withdrawal (online function)",
+        "term": "Vahvista peruuttaminen",
+        "source": {
+          "law": "Directive (EU) 2023/2673",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32023L2673",
+          "day": "2026-12-24",
+          "place": "Art. 11a(3)"
+        }
+      },
+      {
+        "en": "data controller",
+        "term": "rekisterinpitäjä",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(7)"
+        }
+      },
+      {
+        "en": "data processor",
+        "term": "henkilötietojen käsittelijä",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/FI/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(8)"
+        }
+      },
+      {
+        "en": "cancel (a plan or contract)",
+        "term": "irtisanoa",
+        "note": "\"Peruuta\" is only the button Cancel and the withdrawal from a contract."
+      },
+      {
+        "en": "void or cancelled (invoice)",
+        "term": "mitätöity"
+      }
+    ]
+  },
+  "keepEnglish": [
+    "Rediacc",
+    "Docker",
+    "Linux",
+    "btrfs",
+    "LUKS",
+    "Git",
+    "GitLab",
+    "GitHub",
+    "Kubernetes",
+    "SSH",
+    "API",
+    "CLI",
+    "NIS2",
+    "DORA",
+    "JSON",
+    "URL",
+    "Renet",
+    "Community",
+    "Professional",
+    "Business",
+    "Enterprise",
+    "Free",
+    "MCP",
+    "rdc"
+  ],
+  "keepEnglishNote": "Product, technology and plan names stay as written; a case ending is never glued to a placeholder (add a noun that carries the case).",
+  "sameInEnglish": [
+    "Acme Labs",
+    "Bonus",
+    "Client ID",
+    "Client ID: {{clientId}}",
+    "Client secret",
+    "Dangerously allow",
+    "Free",
+    "Gold",
+    "Pro",
+    "SHA-256",
+    "{{rate}}/s"
+  ],
+  "sameInEnglishNote": "Whole texts that are right in this language although they read as in English. Each was looked at; a new one is a finding first.",
+  "examples": [
+    {
+      "en": "Your backup is ready. You can restore the repository on any machine.",
+      "text": "Varmuuskopiosi on valmis. Voit palauttaa säilön mille tahansa koneelle."
+    },
+    {
+      "en": "Choose a plan and review the order before you pay.",
+      "text": "Valitse paketti ja tarkista tilaus ennen maksamista."
+    },
+    {
+      "en": "You have the right to withdraw from this contract within 14 days without giving any reason.",
+      "text": "Sinulla on oikeus peruuttaa tämä sopimus 14 päivän kuluessa syytä ilmoittamatta."
+    }
+  ]
+}

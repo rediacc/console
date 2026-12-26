@@ -1,6 +1,6 @@
 ---
 title: "Veri Bölgeleri"
-description: "Verilerinizin nerede saklandığı ve bölgesel veri yerleşiminin nasıl çalıştığı."
+description: "Hesap verilerinin nerede saklandığı, bölge başına nelerin garanti edildiği ve bölgesel veri ikametinin nasıl işlediği."
 category: "Concepts"
 tags:
   - compliance
@@ -8,88 +8,66 @@ tags:
 subcategory: platform
 order: 3
 language: tr
-sourceHash: "5f395e4ab150a0bd"
-sourceCommit: "c477e296238c19495f4a07ef6c5a62f15e942f90"
+sourceHash: "5f34880b7a0065fa"
+sourceCommit: "2b5621aa9cf3a073908565597158f5d76ffa6097"
 ---
 
-Bir Rediacc hesabı oluşturduğunuzda bir veri bölgesi seçersiniz. Tüm verileriniz o bölgede kalır. Bu seçim kalıcıdır ve kayıt sonrasında değiştirilemez. Geçiş yolu yoktur. Verilerinizin yasal olarak nerede bulunması gerektiğine göre seçin, bugün sunucularınızın nerede olduğuna göre değil.
+# Veri Bölgeleri
 
-## Mevcut Bölgeler
+Bir hesap tek bir veri bölgesinde oluşturulur ve verisi o bölgenin depolamasında tutulur. Seçim kalıcıdır: bir hesap başka bir bölgeye taşınamaz ve hiçbir taşıma yolu yoktur. Bölge, bugün sunucuların nerede olduğuna değil, verinin yasal olarak nerede bulunması gerektiğine göre seçilmelidir.
 
-| Bölge | Konum | Alan Adı |
+## Bölgeler
+
+| Bölge | Alan adı | Konum |
 |---|---|---|
-| **Avrupa (EU)** | Avrupa Birliği | `eu.rediacc.cloud` |
-| **Amerika Birleşik Devletleri (US)** | Doğu Kuzey Amerika | `us.rediacc.cloud` |
-| **Asya Pasifik** | Asya Pasifik | `asia.rediacc.cloud` |
+| Avrupa (EU) | `eu.rediacc.cloud` | Avrupa Birliği |
+| Amerika Birleşik Devletleri (US) | `us.rediacc.cloud` | Kuzey Amerika'nın doğusu |
+| Asya Pasifik | `asia.rediacc.cloud` | Asya Pasifik |
 
-Konum sütunu bir veri merkezi şehrini değil, bir Cloudflare bölgesini gösterir. Cloudflare herhangi bir şehir vaat etmez.
+Konum bir Cloudflare bölgesidir, veri merkezi şehri değildir ve bir ABD şirketi olan Cloudflare bir şehir vaat etmez.
 
-Ürün bu `rediacc.cloud` etki alanlarında çalışır. Tüm dokümantasyon ve pazarlama sitesi `www.rediacc.com` üzerindedir; site, bölge seçicisiyle sizi doğru bölgeye yönlendirir.
+Ürün `rediacc.cloud` alan adlarında çalışır. Dokümantasyon ve tanıtım sitesi `www.rediacc.com` adresindedir; bölge seçicisi kayıt sırasında ziyaretçinin konumuna göre bir bölge önerir ve oturum açılırken kısa, iptal edilebilir bir geri sayımdan sonra hesabın bölgesine yönlendirir. Kendi kurulumu olan şirketler seçicideki "Enterprise customer?" seçeneğini kullanır. Bölgeyi bulmak için yalnızca e-postanın alan adı gönderilir ve adres yalnızca oturum açma sayfasını önceden doldurur.
 
-Kayıt sırasında seçici, konumunuza göre bir bölge önerir; onaylayabilir veya değiştirebilirsiniz. Girişte ise iptal edebileceğiniz ya da değiştirebileceğiniz kısa bir geri sayımın ardından sizi bölgenize yönlendirir. Şirketinizin kendi dağıtımı varsa seçicideki "Enterprise müşterisi misiniz?" seçeneği sizi iş e-posta adresinizden yola çıkarak oraya götürür. Bölgeyi bulmak için yalnızca etki alanı gönderilir; e-posta adresi yalnızca oturum açma sayfasını önceden doldurur.
+## Bölgede kalanlar
 
-## Bölgenizde Kalan Veriler
+- **Hesap verileri:** e-posta, ad, kuruluş, ekip üyelikleri, makine adları ve denetim günlüğü. Cloudflare'de okunabilir.
+- **Faturalandırma ve abonelik kayıtları:** plan, etkinleştirmeler ve lisans düzenlemeleri.
+- **Şifreli yapılandırma blobları:** istemcide şifrelenir, sunucu tarafından okunamaz.
+- **Barındırılan yedekler:** yüklenmeden önce müşterinin tuttuğu anahtarlarla şifrelenir.
+- **İşlemsel e-posta:** parola sıfırlamaları, magic link'ler ve bildirimler, bölgesel bir uç noktadan gönderilir. Asya Pasifik, EU uç noktasını kullanır.
 
-Bu veri türleri seçtiğiniz bölgede depolanır ve işlenir; yalnızca Asya Pasifik işlem e-postaları AB uç noktası üzerinden gönderilir (nelerin garanti edildiği için aşağıdaki bölgesel altyapı bölümüne bakın):
+## Küresel olanlar
 
-- **Hesap verileri**: e-posta, ad, organizasyon, takım üyelikleri
-- **Faturalama ve abonelik kayıtları**: plan, aktivasyonlar, lisans düzenlemeleri
-- **Şifreli yapılandırma blob'ları**: sıfır bilgi şifrelenmiş, istemci tarafında. Sunucu bunların şifresini çözemez.
-- **İşlemsel e-postalar**: parola sıfırlama, magic link'ler, bildirimler. Bölgesel e-posta uç noktasından gönderilir; yalnızca Asya Pasifik bunun yerine AB uç noktasını kullanır.
+- **CLI sürüm yapıtları:** küresel bir CDN üzerindeki herkese açık ikili dosyalar.
+- **Tanıtım sitesi ve dokümantasyon:** dünya genelinde uç konumlardan sunulur.
 
-## Global Olanlar
+## Bölge başına altyapı
 
-Bunlar bölgeye özgü değildir:
-
-- **CLI sürüm artefaktları**: global CDN üzerinde barındırılan genel ikili dosyalar
-- **Pazarlama sitesi ve dokümantasyon**: `www.rediacc.com`, edge konumlarından global olarak sunulur
-- **Stripe ödeme işleme**: Stripe'ın kendi veri işleme anlaşması kapsamındaki altyapısı tarafından yönetilir
-
-## Bölgesel Altyapı
-
-| Bileşen | EU | US | Asya |
+| Bileşen | EU | US | Asya Pasifik |
 |---|---|---|---|
-| Veritabanı (D1) | Doğu Avrupa ipucu (EEUR) | Doğu Kuzey Amerika ipucu (ENAM) | Asya Pasifik ipucu (APAC) |
-| Yapılandırma depolama (R2) | AB yetki alanı (garantili) | Yetki alanı yok (elinden gelenin en iyisi) | Yetki alanı yok (elinden gelenin en iyisi) |
-| E-posta (SES) | Frankfurt (eu-central-1) | Virginia (us-east-1) | Frankfurt (eu-central-1) |
+| Veritabanı | Doğu Avrupa ipucu | Kuzey Amerika doğusu ipucu | Asya Pasifik ipucu |
+| Yapılandırma, yedek ve denetim depolaması | EU yargı yetkisi (garantili) | Yargı yetkisi yok (elinden gelenin en iyisi) | Yargı yetkisi yok (elinden gelenin en iyisi) |
+| E-posta | Frankfurt | Virginia | Frankfurt |
 
-Yalnızca AB yapılandırma depolaması garanti edilen bir yetki alanına bağlıdır: Cloudflare, AB yetki alanındaki R2 nesnelerini AB içinde tutar. D1 veritabanının yerleşimi ile US ve Asya Pasifik depolaması konum ipuçlarını kullanır ve bunlar elinden gelenin en iyisi esasıyla uygulanır. Cloudflare, bunların ipucu verilen bölgede çalışacağını garanti etmez.
+EU bölgesinde yapılandırmaların, yedeklerin ve denetim günlüğünün depolaması garantili bir yargı yetkisine bağlıdır ve Cloudflare bunu katı bir kısıtlama olarak uygular. Veritabanı yerleşimi ile US ve Asya Pasifik depolaması, elinden gelenin en iyisi olan konum ipuçları kullanır. Cloudflare bunların ipucu verilen bölgede çalışacağını garanti etmez.
 
-Her bölge bağımsız altyapı üzerinde çalışır. Bölgeler arasında çapraz bölge sorguları veya veri akışları yoktur.
+Cloudflare ABD yasalarına tabi bir ABD şirketi olarak kalır. Hesabı olan her plan, hesap servisini kendi sunucusunda da çalıştırabilir: bkz. [Şirket İçi Kurulum](/tr/docs/on-premise).
 
-## AB Veri Güvenceleri
+Her bölgenin kendi veritabanı ve kendi depolaması vardır ve bölgeler arası sorgu yoktur. Üç veri akışı bölgeleri aşar. Asya Pasifik e-postaları AB uç noktasından çıkar. Tüm bölgelerin telemetrisi AB'deki tek bir uç noktaya gider. Bir kuruluş Rediacc AI hakkındaki metni kabul ettiyse sohbetleri Cloudflare'in dünya çapındaki ağı üzerinden Anthropic'e gider. Anthropic bunları Amerika Birleşik Devletleri, Avrupa, Asya ve Avustralya'da işleyebilir ve verileri Amerika Birleşik Devletleri'nde saklar. Ayrıntılar [Veri İşleme Sözleşmesi](/tr/data-processing-agreement)'ndedir.
 
-Avrupa veri yerleşimi gereksinimlerine tabiyseniz AB bölgesi tek bir kesin güvence ve elinden gelenin en iyisi esasıyla bir yerleşim sunar:
+## Yapılandırmanın şifrelenmesi
 
-- **D1 veritabanı**: EEUR (Doğu Avrupa) konum ipucuyla yerleştirilir; bu elinden gelenin en iyisi esasıdır, garanti değildir
-- **R2 yapılandırma depolaması**: AB yetki alanına bağlıdır ve Cloudflare bunu garanti eder (yalnızca konum ipucu değil, kesin bir kısıtlama)
-- **E-posta**: Frankfurt'tan gönderilir (eu-central-1)
+Yapılandırma blobları yüklenmeden önce istemcide şifrelenir; bu yüzden sunucu yalnızca şifreli veri tutar. Tek bir kuruluş anahtarı her yapılandırmayı şifreler ve her üye onu bir passkey veya kurtarma koduyla açar. Sunucu bu anahtarı asla tutmaz. Bkz. [Yapılandırma Depolama](/tr/docs/config-storage).
 
-Ayrıntılı GDPR eşlemesi için [GDPR Uyumluluğu](/tr/docs/legal-gdpr) sayfasına bakın.
+## Uyumluluk incelemesi için
 
-## Sıfır Bilgi Şifreleme
+- Bir kullanıcı hesabı tam olarak bir bölgede bulunur.
+- Her bölgenin kendi veritabanı ve depolama kovası vardır.
+- Rediacc kuruluş anahtarını yalnızca mühürlü biçimde saklar ve onu açamaz. Barındırılan komut hizmeti, açtığı yapılandırma bölümlerinin anahtarlarını alır ([hangi bölümler ve ne kadar süreyle](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
 
-R2'de depolanan yapılandırma blob'ları, yüklenmeden önce X25519 anahtar değişimi ve AES-256-GCM kullanılarak istemci tarafında şifrelenir. Sunucu yalnızca şifreli metni tutar. Ne Rediacc ne de herhangi bir altyapı sağlayıcısı yapılandırma verilerinizi okuyabilir.
+## İlgili sayfalar
 
-Anahtarlar, PRF uzantılı bir geçiş anahtarından türetilir. Sunucu, anahtar türetmeye katılan sunucu tarafı bir sır saklar; ancak geçiş anahtarı tek başına veya sunucu sırrı tek başına verilerin şifresini çözemez.
-
-Şifreleme mimarisinin ayrıntıları için [Yapılandırma Depolama](/tr/docs/config-storage) sayfasına bakın.
-
-## Nasıl Seçilir
-
-- **En düşük gecikme için size en yakın bölgeyi seçin.**
-- **Uyumluluk için organizasyonunuzun gerektirdiği bölgeyi seçin.** Şirketiniz AB veri yerleşimi zorunlu kılıyorsa, AB'yi seçin.
-- **Seçim kalıcıdır.** Kayıt sonrasında hesabınızı farklı bir bölgeye taşıyamazsınız.
-
-## Uyum Görevlileri İçin
-
-Bölgesel mimarinin teknik özellikleri:
-
-- **Bölge başına ayrı veritabanları**: her bölgenin kendi Cloudflare D1 veritabanı vardır. Çapraz bölge sorgusu yoktur.
-- **Bölge başına ayrı depolama**: her bölgenin kendi R2 bucket'ı vardır. Yalnızca AB bucket'ı bir yetki alanına bağlıdır; US ve Asya Pasifik elinden gelenin en iyisi esasıyla yerleştirilir.
-- **AWS SES aracılığıyla e-posta teslimi**: işlemsel e-postalar AWS SES aracılığıyla gönderilir. AB ve US, özel bölgesel uç noktalar kullanır; Asya Pasifik, AB uç noktası (eu-central-1) üzerinden yönlendirilir.
-- **Bir kullanıcı, bir bölge**: kullanıcı hesabı tam olarak bir bölgede bulunur. Birden fazla bölgeye yayılamaz.
-- **Webhook izolasyonu**: Stripe webhook olayları tüm bölgesel worker'lar tarafından alınır ancak yalnızca müşteri kaydına sahip olan bölge tarafından işlenir.
-- **Sıfır bilgi yapılandırma şifreleme**: sunucu yapılandırma verilerini okuyamaz. Şifreleme anahtarları asla istemci cihazından çıkmaz.
-
-Veri egemenliği uyumluluğuna daha geniş bir bakış için [Veri Egemenliği](/tr/docs/legal-data-sovereignty) sayfasına bakın.
+- [GDPR Uyumluluğu](/tr/docs/legal-gdpr)
+- [Veri Egemenliği](/tr/docs/legal-data-sovereignty)
+- [Yapılandırma Depolama](/tr/docs/config-storage)
+- [Hesap Yönetimi](/tr/docs/account-management)

@@ -1,0 +1,30 @@
+{
+  "description": [
+    "Account portal routes and docs the page-docs gate excuses, each with its reason. Read by scripts/gates/check-account-page-docs.ts.",
+    "Shrink-only: the gate holds a ceiling equal to the entry count, so a new entry also needs that ceiling raised in the gate's code, where review sees it.",
+    "Kinds: redirect (the element is <Navigate>), fallback (the catch-all /*), no-header (DEBT: the page has a row but renders no PageHeader yet; box names the plan box that adopts it), pending-doc (DEBT: the doc is not yet in every locale; box names the box that writes the rest).",
+    "A page with UI is never exempted from having a row and a doc; a debt entry whose debt is paid fails as STALE until deleted."
+  ],
+  "entries": [
+    {
+      "route": "/account/partner/enablement/product",
+      "kind": "redirect",
+      "reason": "A legacy alias: its element is a Navigate to /account/partner/enablement/what-rediacc-is, which has its own row and docs link."
+    },
+    {
+      "route": "/account/partner/enablement/capabilities",
+      "kind": "redirect",
+      "reason": "A legacy alias: its element is a Navigate to /account/partner/enablement/core-capabilities, which has its own row and docs link."
+    },
+    {
+      "route": "/account/partner/enablement/pricing",
+      "kind": "redirect",
+      "reason": "A legacy alias: its element is a Navigate to /account/partner/enablement/pricing-explainer, which has its own row and docs link."
+    },
+    {
+      "route": "/*",
+      "kind": "fallback",
+      "reason": "The catch-all not-found page (and the development-only crawler control pages); it documents nothing and renders no PageHeader."
+    }
+  ]
+}

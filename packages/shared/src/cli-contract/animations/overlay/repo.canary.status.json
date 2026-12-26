@@ -1,0 +1,56 @@
+{
+  "command": "repo canary status",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "resolve-ref",
+      "titleKey": "console.animations.cmd.repo-canary-status.steps.resolve-ref.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "read-canary-set",
+      "titleKey": "console.animations.cmd.repo-canary-status.steps.read-canary-set.title",
+      "detailKey": "console.animations.cmd.repo-canary-status.steps.read-canary-set.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "ref": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "canarySet": {
+      "from": "config",
+      "path": "canaries.<repo>-canary",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.repo-canary-status.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-canary-status.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Config-only read: no machine, SSH or renet call, so no step events and no executor legs exist.",
+    "It reports the recorded canary set, not live traffic split; there is no event for what the cluster says."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-canary.ts:278",
+      "packages/cli/src/commands/repo-canary.ts:284",
+      "packages/cli/src/commands/repo-canary.ts:285"
+    ]
+  }
+}

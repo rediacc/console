@@ -1,0 +1,55 @@
+---
+title: "Szczegóły uruchomienia w portalu"
+description: "Strona jednego uruchomienia: stan, autor, czas trwania, kroki i wyniki oraz przyciski Uruchom ponownie i Uruchom teraz."
+category: Guides
+tags:
+  - account
+subcategory: account
+order: 15.3
+language: pl
+sourceHash: "b631255504a41703"
+---
+
+# Szczegóły uruchomienia w portalu
+
+Każde zapisane uruchomienie ma stronę pod adresem **/account/console/runs/:runId**, do której prowadzi odnośnik **Szczegóły** w wierszu listy [Uruchomienia](/pl/docs/portal-runs). Jej tytuł ma postać „polecenie na maszynie”, a pod nim małym drukiem jest identyfikator uruchomienia.
+
+## Zablokowana konfiguracja
+<!-- proof: run-facts -->
+
+Wyniki uruchomienia są zaszyfrowane kluczem konfiguracji organizacji. Dopóki konfiguracja jest zablokowana, strona pokazuje tylko kłódkę i napis **Odblokuj, aby zobaczyć to uruchomienie** wraz z oknem odblokowania. Nic o uruchomieniu nie jest odczytywane ani wyświetlane, dopóki konfiguracja nie zostanie odblokowana, bo nawet polecenie i stan ujawniłyby, co zostało uruchomione.
+
+## Dane i kroki
+<!-- proof: run-facts -->
+
+Po odblokowaniu karta pokazuje:
+
+- **Stan**, jako tekst i plakietkę.
+- **Uruchomione przez**: zalogowany użytkownik lub osoba z zespołu.
+- **Rozpoczęto**, w czasie lokalnym przeglądarki.
+- **Czas trwania** albo **W toku**, dopóki uruchomienie trwa.
+- **Kod błędu**, dla nieudanego uruchomienia.
+
+Uruchomienie, które zgłosiło kroki z czasami, ma dodatkowo kartę **Kroki** z czasem każdego kroku.
+
+## Wyniki
+<!-- proof: run-output -->
+
+Karta **Wyniki** pokazuje ostatnie 8 KB tego, co wypisało uruchomienie. Gdy wyników było więcej, widnieje linia **Widoczne ostatnie 8 KB wyników**. Uruchomienie, które nic nie wypisało, pokazuje **Nie zapisano żadnych wyników.**, a gdy wyników nie da się otworzyć obecnym kluczem, informuje o tym czerwony tekst.
+
+## Zadanie na żywo
+<!-- proof: run-live -->
+
+Odłączone uruchomienie, które wciąż trwa, ma sekcję **Zadanie na żywo**, która śledzi zadanie na jego maszynie, z krokami i dziennikiem. Zakończone uruchomienie nigdy nie odpytuje modułu wykonawczego, więc maszyna, która już nie zna zadania, nie zamieni zapisanej odpowiedzi w błąd.
+
+## Uruchom ponownie i Uruchom teraz
+<!-- proof: run-again -->
+
+**Uruchom ponownie** wpisuje zapisane polecenie do terminala i niczego nie uruchamia, więc po naciśnięciu Enter nadal działają wszystkie zwykłe kontrole. Opcje usunięte przez maskowanie sekretów zostają puste i są wymienione pod napisem **Wpisz ponownie**, a opcje, których ta wersja już nie ma, są pomijane i wymienione. Przycisk czeka, aż uruchomienie odpowie, i jest nieaktywny, z podaną przyczyną, gdy polecenie już nie istnieje.
+
+**Uruchom teraz** widzi tylko autor uruchomienia i tylko dla polecenia, które nie jest destrukcyjne i nie miało zamaskowanego argumentu. Jedno kliknięcie wysyła zapisane argumenty i otwiera stronę nowego uruchomienia. Uruchomienie rozpoczęte przez asystenta ma zamiast tego przycisk **Otwórz rozmowę**.
+
+## Niedostępne uruchomienia
+<!-- proof: run-facts -->
+
+Uruchomienie usunięte po 30 dniach, nigdy nieistniejące lub należące do zespołu, którego przeglądający nie widzi, otrzymuje tę samą neutralną stronę: **To uruchomienie nie jest dostępne. Uruchomienia są przechowywane przez 30 dni.** z odnośnikiem z powrotem do listy uruchomień. Odpowiedź jest taka sama w każdym przypadku, więc nie ujawnia nic o uruchomieniach innych zespołów. Odczyt, który nie powiódł się z innego powodu, pokazuje komunikat i przycisk **Odśwież**, który tylko czyta ponownie.

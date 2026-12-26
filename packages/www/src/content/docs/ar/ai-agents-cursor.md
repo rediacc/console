@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 32
 language: ar
-sourceHash: "e0fb319a9e477324"
+sourceHash: "edd35d6dee0db98a"
 sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
 ---
 
@@ -31,7 +31,6 @@ sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
 - اسم أداة CLI (`rdc`) والتثبيت
 - الأوامر الشائعة مع علم `--output json`
 - نظرة عامة على البنية (عزل المستودعات، Docker daemons)
-- قواعد المصطلحات (محولات، وليس أوضاع)
 
 ## تكامل الطرفية
 

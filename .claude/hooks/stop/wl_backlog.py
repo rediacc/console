@@ -1,8 +1,8 @@
-"""wl_backlog: the next plan the one-plan-per-PR loop starts, read off agent/plans/QUEUE.md (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 5, box SC7).
+"""wl_backlog: the next plan the PR loop starts, read off agent/plans/QUEUE.md (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 5, box SC7).
 
 WHY THE QUEUE AND NOTHING ELSE. Operator ruling 3 (2026-10-03): "Next plan" reads QUEUE.md, Promoted first, then Generated. The plan this advisory names is `wl_prscope.next_queued`'s answer, the reader the merge gate and P-A1 share through `plan_gate.queue`, so the hook, CI and the merge can never disagree about what comes next. The earlier nomination ranked every plan this session owned by Priority and file mtime and capped itself per session; a dry run on PR #592 showed it naming PLAN-config-passkey-optional.md, a plan the queue did not hold. That ranking, the ownership filter and the cap are gone (clean break).
 
-WHAT IT RENDERS. The next plan's queue position ("Promoted 2", "Generated 1", or "prerequisite of <plan>" when the queue entry waits on an unfinished plan), its open box count, its first open box with the box signature, and its rank tag from `wl_planorder`. The PR's own plan set is never named: `next_queued` excludes it.
+WHAT IT RENDERS. The next plan's queue position ("Promoted 2", "Generated 1", or "prerequisite of <plan>" when the queue entry waits on an unfinished plan), its open box count, its first open box with the box signature, and its rank tag from `wl_planorder`. The live plan set is never named: `next_queued` excludes it, so in the development tree the next plan is a Generated entry that starts once promoted.
 
 ADVISORY, never a `vadd`. NEVER blocks, NEVER writes a plan file, NEVER flips `Status:`, NEVER starts an implementation. The loop's own continuation after a merge is `loop-next` in wl_checks, which blocks; this line only says what is queued.
 
@@ -87,15 +87,18 @@ def next_plan(root, nxt=None, exclude=(), order_ctx=None):
         position = "prerequisite of %s" % needs if needs else "prerequisite"
     if order_ctx is None:
         order_ctx = PO.context(root)[0]
+    count_problem = ""
     try:
         n_open = len(R.open_boxes(text))
-    except Exception:
+    except Exception as exc:
         n_open = 0
+        count_problem = "%s: %s" % (type(exc).__name__, exc)
     return (
         {
             "rel": nxt,
             "status": status.group(1) if status else "",
             "open": n_open,
+            "count_problem": count_problem,
             "position": position,
             "first": E.first_box(root, nxt),
             "tag": PO.plan_tag(order_ctx, nxt),
@@ -124,8 +127,13 @@ def render(candidate, reason, stats):
             candidate["open"],
         ),
         "  First box: %s" % box,
-        "  It starts after the live PR merges (one plan per PR); loop-next names the commands then.",
+        "  It starts once it is promoted into QUEUE.md ## Promoted, beside the plans already in flight.",
     ]
+    if candidate.get("count_problem"):
+        lines.append(
+            "  Its open boxes could not be counted (%s), so the 0 above is unknown."
+            % candidate["count_problem"]
+        )
     if candidate.get("problem"):
         lines.append("  Its dependencies: %s" % candidate["problem"])
     lines.append(

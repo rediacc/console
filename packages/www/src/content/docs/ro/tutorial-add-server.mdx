@@ -1,0 +1,57 @@
+---
+title: "Adăugarea primului server"
+description: "Înregistrați primul server cu rdc, pregătiți-l și aflați cum lucrează rdc cu agentul Rediacc de pe server."
+category: "Tutorials"
+tags:
+  - getting-started
+  - operations
+subcategory: essentials
+order: 3
+language: ro
+sourceHash: "9564a3394dd46ae9"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Adăugarea primului server](/assets/tutorials/tutorial-add-server.cast)
+
+# Adăugarea primului server
+
+Două instrumente: `rdc` pe laptop și agentul Rediacc pe server. Aceasta este toată arhitectura Rediacc. Iată cum se conectează, înainte să adăugați un server.
+
+## De ce două instrumente?
+
+![rdc pe laptop, agentul Rediacc pe server, SSH între ele](/img/tutorials/tutorial-add-server/slide-1.svg)
+
+- **`rdc`** este CLI-ul de pe laptop. Aici tastați comenzile.
+- **Agentul Rediacc** rulează pe server. El se ocupă de criptare, Docker și izolare.
+
+Când rulați o comandă local, `rdc` se conectează prin SSH și execută operațiunea corespunzătoare pe server. Nu vă conectați niciodată manual prin SSH la servere. `rdc` o face pentru dumneavoastră.
+
+## Pasul 1: înregistrați serverul
+
+<TutorialStep number={1} />
+
+Nu este nevoie de `rdc config init`. Fișierul de configurație este creat automat la prima utilizare, iar `rdc` folosește cheia standard din `~/.ssh`. Alegerea cheii este intenționat minimală: dacă aveți nevoie de agent forwarding sau de un jump host, configurați-le ca de obicei în `~/.ssh/config`; `rdc` le va prelua.
+
+## Pasul 2: pregătiți-l
+
+<TutorialStep number={2} />
+
+Serverul este gata să găzduiască depozite.
+
+## Unde se află configurația
+
+CLI-ul păstrează totul în `~/.config/rediacc/rediacc.json`, un singur fișier JSON simplu:
+
+<TutorialStep number={3} />
+
+Acest fișier conține sistemele, cheia SSH și datele de autentificare pentru criptare. Copiați-l pe alt laptop și puteți comanda de acolo aceleași servere.
+
+## Configurații multiple
+
+Puteți păstra mai multe configurații, câte una pentru fiecare mediu (producție, staging, dev), și puteți trece de la una la alta cu opțiunea `--config` la orice comandă. Vedeți [configurarea mai multor configurații](/ro/docs/setup#multiple-configs).
+
+---
+
+Mai departe: [Crearea primului depozit](/ro/docs/tutorial-create-repo).

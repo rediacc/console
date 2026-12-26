@@ -46,7 +46,9 @@ import pathlib
 import re
 
 from rediacc_hooks import commit_policy, hookio, shellscan
-from rediacc_hooks.wellknown import ACCOUNT_REPO, ELITE_REPO, GH_REPO, RENET_REPO
+from rediacc_hooks.guards import tables
+
+__getattr__ = tables("block_raw_pr_body_edit", "EDGE_CASES")
 
 CHAIN = "pre-bash"
 ORDER = 36
@@ -88,7 +90,7 @@ To change the narrative part of the description, keep EVERY marker in the body
 you write -- a body that already carries them all is not refused, because it
 cannot be the thing that drops them. Read the current body, change your prose,
 leave the marker sections alone, and send it with the PATCH form (`gh pr edit
---body` is refused by block-adhoc-sanctioned.sh: it exits 1 on a deprecated
+--body` is refused by block_adhoc_sanctioned.py: it exits 1 on a deprecated
 GraphQL field and leaves the body unchanged). Give the file by its LITERAL path;
 a path behind a shell variable is unreadable here and is refused, not trusted:
 
@@ -98,138 +100,6 @@ a path behind a shell variable is unreadable here and is refused, not trusted:
 
 `gh pr edit --title`, `--add-label` and friends are not affected by this guard.
 """
-
-EDGE_CASES = [
-    ("the sanctioned tool", "PYTHONPATH=.ci python3 -m rediacc_ci.pr.sync_epic_block 42 0831-1"),
-    ("an edit with no body flag", "gh pr edit 42 --add-label ci"),
-    ("an edit dropping every block", 'gh pr edit 42 --body "prose with no block at all"'),
-    # The 2026-09-03 correction: the epic block ALONE is not enough.
-    (
-        "an edit carrying ONLY the epic block still drops pushed-head",
-        'gh pr edit 42 --body "x <!-- worklist-epics:begin --> y"',
-    ),
-    (
-        "an edit carrying EVERY generated marker passes",
-        'gh pr edit 42 --body "x <!-- worklist-epics:begin --> y <!-- pushed-head:begin --> z"',
-    ),
-    # The 2026-09-04 arm: the door this guard's own message points at.
-    (
-        "a PATCH with no readable body file",
-        "gh api repos/o/r/pulls/42 -X PATCH -F body=@/nonexistent-body.md",
-    ),
-    (
-        "a PATCH carrying every marker inline",
-        (
-            "gh api repos/o/r/pulls/42 -X PATCH -f body='<!-- worklist-epics:begin --> "
-            "<!-- pushed-head:begin -->'"
-        ),
-    ),
-    ("a PATCH with no body field at all", "gh api repos/o/r/pulls/42 -X PATCH -f title=x"),
-    ("a GET is not a PATCH", "gh api repos/o/r/pulls/42"),
-    # create: the hole measured 2026-08-27.
-    ("a create with no body flag", "gh pr create --draft --title t --fill"),
-    ("a create whose body drops the block", 'gh pr create --draft --body "x"'),
-    (
-        "a create whose body carries the block",
-        'gh pr create --draft --body "x <!-- worklist-epics:begin --> y"',
-    ),
-    ("a create with an unreadable body file", "gh pr create --draft --body-file /nonexistent.md"),
-    # 2026-10-07 (#09c80388): the verdict followed the flag's SPELLING, not the body. File-based halves are in test_pr_body_reader.py.
-    ("a create by -b with no block", 'gh pr create --draft -b "prose only"'),
-    (
-        "a create by -b carrying the block",
-        'gh pr create --draft -b "x <!-- worklist-epics:begin --> y"',
-    ),
-    (
-        "a create reading a heredoc on stdin with no block",
-        "gh pr create --draft --body-file - <<'EOF'\nprose only\nEOF",
-    ),
-    (
-        "a create reading a heredoc on stdin carrying the block",
-        "gh pr create --draft -F - <<'EOF'\nx\n<!-- worklist-epics:begin -->\nEOF",
-    ),
-    (
-        "a create whose body file an earlier clause writes",
-        (
-            "printf '%s' '<!-- worklist-epics:begin -->' > /nonexistent-pr-body.md && "
-            "gh pr create --draft --body-file /nonexistent-pr-body.md"
-        ),
-    ),
-    (
-        "a write AFTER the create cannot change what it read",
-        (
-            "gh pr create --draft --body-file /nonexistent-pr-body.md && "
-            "echo x > /nonexistent-pr-body.md"
-        ),
-    ),
-    ("an edit by -F", "gh pr edit 42 -F /nonexistent.md"),
-    ("an edit by -b", 'gh pr edit 42 -b "prose only"'),
-    (
-        "a PATCH whose body file an earlier clause writes",
-        (
-            "printf x > /nonexistent-pr-body.md && "
-            "gh api repos/o/r/pulls/42 -X PATCH -F body=@/nonexistent-pr-body.md"
-        ),
-    ),
-    # ORDER MATTERS: the edit arm runs FIRST.
-    (
-        "a create that passes, then an edit that does not",
-        'gh pr create --draft --body "x <!-- worklist-epics:begin --> y" && gh pr edit 5 --body "z"',
-    ),
-    # THE FLAG BELONGS TO ITS OWN INVOCATION.
-    (
-        "a body on create and a label on edit",
-        (
-            'gh pr create --draft --body "x <!-- worklist-epics:begin --> y '
-            '<!-- pushed-head:begin --> z" && gh pr edit 5 --add-label ci'
-        ),
-    ),
-    # Prose about the rule is not the rule being broken.
-    ("prose naming the flag", "echo 'never use gh pr edit --body by hand'"),
-    # 2026-09-30: a submodule PR carries no generated block, so there is none to drop.
-    (
-        "a submodule PATCH with a blockless body",
-        ("gh api repos/" + RENET_REPO + "/pulls/113 -X PATCH -f body='prose only'"),
-    ),
-    (
-        "a console PATCH with the same blockless body is still refused",
-        ("gh api repos/" + GH_REPO + "/pulls/591 -X PATCH -f body='prose only'"),
-    ),
-    (
-        "a submodule PATCH beside a console one: the console one is judged",
-        (
-            "gh api repos/"
-            + RENET_REPO
-            + "/pulls/113 -X PATCH -f body=x; "
-            + "gh api repos/"
-            + GH_REPO
-            + "/pulls/591 -X PATCH -f body=y"
-        ),
-    ),
-    (
-        "a submodule edit by --repo",
-        ("gh pr edit 113 --repo " + RENET_REPO + ' --body "prose only"'),
-    ),
-    ("a submodule edit by -R", ("gh pr edit 89 -R " + ACCOUNT_REPO + ' --body "prose only"')),
-    # 2026-10-07 (#8ed364fe): every spelling gh accepts means what gh makes of it.
-    ("a submodule edit by -R=", ("gh pr edit 89 -R=" + ACCOUNT_REPO + ' -b "prose only"')),
-    ("a PATCH spelled -XPATCH", "gh api repos/o/r/pulls/42 -XPATCH -f body='prose only'"),
-    ("a PATCH spelled --method=PATCH", "gh api repos/o/r/pulls/42 --method=PATCH -fbody=x"),
-    ("a PATCH by --raw-field=body=", "gh api repos/o/r/pulls/42 -X PATCH --raw-field=body=x"),
-    (
-        "a PATCH of a review's own body is not the PR body",
-        "gh api repos/o/r/pulls/42/reviews/9 -X PATCH -f body=x",
-    ),
-    ("a console edit by --repo", ("gh pr edit 591 --repo " + GH_REPO + ' --body "prose only"')),
-    (
-        "a submodule create",
-        ("gh pr create --repo " + ELITE_REPO + ' --title t --body "prose only"'),
-    ),
-    (
-        "a submodule create does not excuse a console edit beside it",
-        ("gh pr create --repo " + RENET_REPO + ' --body "x" && gh pr edit 5 --body "y"'),
-    ),
-]
 
 
 def _root(ev):
@@ -373,7 +243,7 @@ def _written_by_earlier(cmd, verb, name, path, base):
         if name in (m.target, target):
             return m
         full = target if target.startswith("/") else os.path.join(base, target)
-        if os.path.normpath(full) == path:
+        if os.path.normpath(full) == path or shellscan.may_open(m.target, path):
             return m
     # A `tee`, which `earlier_mutators` does not model, counted only BEFORE the verb: `shellscan.writes_file` reads the whole line, so a write after the call (which cannot change what it reads) would be refused too.
     words = verb.split()
@@ -595,7 +465,7 @@ def run(ev):
     # ANCHORED AT COMMAND POSITION, not matched anywhere on the line.
     #
     # The first version grepped the raw string and blocked `echo "never use gh pr edit --body by hand"`, which is prose ABOUT the rule, not a violation of it. block-commit-meta.sh's header names that failure exactly: "a guard whose only failure mode is refusing CORRECT input teaches people to reword honest messages until it stops complaining." lib/command-scan.sh already solves
-    # this, and block-second-open-pr.sh uses the same two calls for `gh pr create`.
+    # this, and block_second_open_pr.py uses the same two calls for `gh pr create`.
     scan = shellscan._command_substitution(shellscan.scan_target(cmd))
 
     # The sanctioned tool is allowed to do exactly what it exists to do.
@@ -663,7 +533,7 @@ def run(ev):
             ev.warn_raw(REFUSE_WHOLE_BODY)
             return hookio.DENY
 
-    # ---- the SANCTIONED body write is a whole-body write too --------------- block-adhoc-sanctioned.sh refuses `gh pr edit --body` (it exits 1 on the deprecated projectCards GraphQL field with the body UNCHANGED) and prescribes
+    # ---- the SANCTIONED body write is a whole-body write too --------------- block_adhoc_sanctioned.py refuses `gh pr edit --body` (it exits 1 on the deprecated projectCards GraphQL field with the body UNCHANGED) and prescribes
     # `gh api repos/<o>/<r>/pulls/<n> -X PATCH -F body=@<file>` instead. That form
     # replaces the whole body exactly as `gh pr edit --body` does, and until 2026-09-04 it walked past this guard unread: this file's own message pointed at `gh pr edit --body-file`, the sanctioned guard refused that, and the door it pointed to instead had no marker check at all. Same rule as the edit arm: every generated marker must be visible in the body this call writes, and an
     # unreadable body is refused, because it can silently replace one that exists.
@@ -689,7 +559,7 @@ def run(ev):
         readable = not (need and not saw) and written is None
         patch_ok = readable and _has_every_marker(patch_body)
         # THE LIVE BODY IS CONSULTED ONLY FOR THIS ARM, and only once the static rule has already said no, which is what keeps the lookup off the common path and out of every case that never needed it. Two reasons it is this arm rather than both: this is the door the message above prescribes, and the `gh pr edit --body`/`--body-file` door is refused one guard earlier by
-        # block-adhoc-sanctioned.sh (ORDER 32 against this file's 36) on the deprecated projectCards field, so its copy of the over-block is unreachable.
+        # block_adhoc_sanctioned.py (ORDER 32 against this file's 36) on the deprecated projectCards field, so its copy of the over-block is unreachable.
         #
         # A WRITE CARRYING NO GENERATED MARKER AT ALL IS STILL REFUSED WITHOUT ASKING GitHub. That is a hand-written body, the thing this guard exists for, and it is also every negative case in the suite: making the verdict depend on a network read there would trade a deterministic refusal for one that answers differently depending on what a PR looks like today.
         if not patch_ok and readable and any(_carries(m, patch_body) for m in GENERATED_MARKERS):

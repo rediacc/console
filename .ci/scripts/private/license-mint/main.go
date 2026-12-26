@@ -216,7 +216,6 @@ func mint(cfg config) error {
 		Version:              1,
 		SubscriptionID:       cfg.subscription,
 		MachineID:            machineID,
-		ClientMachineID:      machineID,
 		RepositoryGuid:       cfg.repo,
 		Kind:                 cfg.kind,
 		PlanCode:             cfg.plan,
@@ -231,8 +230,6 @@ func mint(cfg config) error {
 		HardExpiresAt:        hardExpires,
 		Sequence:             cfg.sequence,
 		PrevChainHash:        cfg.prevChainHash,
-		IssuedByEmail:        "license-e2e@rediacc.invalid",
-		CompanyName:          "license-e2e",
 	})
 	if err != nil {
 		return err

@@ -1,0 +1,65 @@
+---
+title: "Livemigrering"
+description: "Flytta ett repository som körs, med containrar och databas, till en annan maskin med ett enda kommando och ett kort driftstopp."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: sv
+sourceHash: "02d49a06a05cba6a"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Handledning: livemigrering](/assets/tutorials/tutorial-live-migration.cast)
+
+# Livemigrering
+
+> `--checkpoint` accepteras inte i den här versionen. Appen startar från sin disk. Videon visar en tidigare version och säger att minnet följer med: numera startar appen om på den nya maskinen och dess minne flyttas inte med.
+
+Servrar byts ut: hårdvara åldras, leverantörer byts, driften flyttas till andra regioner. `rdc repo migrate` flyttar ett repository till en annan maskin med ett enda kommando. Demoappen `pulse` har en räknare i RAM och skriver sina slag till en databas.
+
+## Så går flytten till
+
+![Två faser, minimalt driftstopp](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+Den första kopian görs medan appen körs. Sedan stoppas appen, ändringarna sedan dess följer efter och appen startar på den nya maskinen. Driftstoppet omfattar nedstängningen av appen, den sista kopian och starten på den nya maskinen, vanligtvis några sekunder till några minuter. Den första kopian ingår inte.
+
+## Steg 1: En räknare i RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
+
+<TutorialStep number={1} />
+
+I inspelningen stiger räknaren till 5, ett slag var femte sekund. Den finns bara i processminnet: när processen startas om börjar den på ett.
+
+## Steg 2: Migrera det
+{/* proof: move-cutover, move-start */}
+
+<TutorialStep number={2} />
+
+Utdata visar den första kopian på 2 GB medan källan är online, sedan driftstoppet: appen stängs ned, ändringarna sedan dess följer efter och appen startar på den nya maskinen. Raden `Downtime` i slutet räknar tills de sista data har förts över, inte tills appen körs igen.
+
+## Steg 3: Verifiera det nya hemmet
+
+<TutorialStep number={3} />
+
+På målet är `pulse` monterat, Docker är igång och containrarna körs.
+
+## Steg 4: Källan är stoppad
+
+<TutorialStep number={4} />
+
+Ingenting körs längre på källan: inte monterat, ingen Docker, noll containrar. Raden som finns kvar, med ett GUID som namn, är inte appen. Den är basen för nästa [deltaöverföring](/sv/docs/tutorial-delta-transfer), så att en senare push tillbaka blir billig.
+
+## Steg 5: Appen på den nya maskinen
+{/* proof: memory-counter, heartbeat-beat */}
+
+<TutorialStep number={5} />
+
+I inspelningen fortsätter räknaren från 17, eftersom den versionen även flyttade minnet. Nu startar appen från sin disk: räknaren börjar på ett igen, och databasen har varje slag från före flytten.
+
+---
+
+Nästa: [Deltaöverföring](/sv/docs/tutorial-delta-transfer).

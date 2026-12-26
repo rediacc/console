@@ -40,6 +40,15 @@
  * Only a translation the base ledger vouches for, against the English it still
  * shows, is one a pipeline has no business rewriting on its own.
  *
+ * ONE MORE ALLOWANCE IS A FACT CHECK (operator ruling ASKED:2026-12-21T11:58Z). Some rewrites
+ * are wanted with no English change behind them: on 2026-12-17 Portuguese became European
+ * Portuguese and the Turkish Terms 6.4 title kept its plan name in English ("6.4 Enterprise
+ * Planı"), 119 values the repair rules below cannot describe. A rewrite of a vouched key passes
+ * when it states the same facts as the ENGLISH value: the same ordered digits, currency,
+ * placeholders, URLs, e-mail addresses, code spans, HTML tags and product names (factDrift).
+ * Every 2026-07-28 fabrication moved one of those, so each stays refused. The comparison is
+ * against English, never the previous translation, which may itself carry an invented fact.
+ *
  * Usage:
  *   npx tsx scripts/gates/check-locale-only-edits.ts [--base <ref>]
  *
@@ -49,8 +58,7 @@
  *   2 - usage error
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
+ * step: Locale-only edits
  * needs: node
  * id: check:ci-i18n-locale-only
  * run: tsx scripts/gates/check-locale-only-edits.ts --selftest
@@ -62,8 +70,11 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { WK_SITE_ORIGIN } from '../../packages/shared/src/config/well-known.generated.js';
+import { type ControlCase, runControls } from '../lib/controls.js';
 import { flattenAndHash } from '../lib/crc32.js';
 import { exitWithMainIfEntryPoint } from '../lib/entry-point.js';
+import { rangeArgs, resolveBase } from '../lib/git-base.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..');
@@ -97,22 +108,6 @@ function gitShow(ref: string, rel: string): string | null {
   } catch {
     return null;
   }
-}
-
-function resolveBase(explicit: string | null): string | null {
-  const candidates = explicit ? [explicit] : ['origin/main', 'HEAD'];
-  for (const ref of candidates) {
-    try {
-      execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], {
-        cwd: REPO,
-        stdio: 'ignore',
-      });
-      return ref;
-    } catch {
-      /* try the next candidate */
-    }
-  }
-  return null;
 }
 
 /**
@@ -214,44 +209,49 @@ function isRefMarkerRepair(was: string, now: string, en: string): boolean {
  * anyone can reason about. These drive the SAME function the real scan calls; a control
  * that re-implements the rule proves only that the reimplementation agrees with itself.
  */
-const REF_MARKER_CONTROLS: { name: string; was: string; now: string; en: string; want: boolean }[] =
-  [
-    {
-      name: 'the real case: two markers English never carried are dropped',
-      was: 'Flexera 2024 [1] / Thales 2025 [2]',
-      now: 'Flexera 2024 / Thales 2025',
-      en: 'Flexera 2024 / Thales 2025',
-      want: true,
-    },
-    {
-      name: 'CONTROL: a marker removed AND the wording changed is NOT exempt',
-      was: 'Flexera 2024 [1] / Thales 2025',
-      now: 'Flexera 2025 / Thales 2025',
-      en: 'Flexera 2024 / Thales 2025',
-      want: false,
-    },
-    {
-      name: 'CONTROL: a rewrite with no marker at all is NOT exempt',
-      was: '1 Floating-Lizenz',
-      now: '10 Floating-Lizenzen',
-      en: '1 Floating license',
-      want: false,
-    },
-    {
-      name: 'CONTROL: a marker ENGLISH also carries is protected, not exempt',
-      was: 'IBM 2024 [3]',
-      now: 'IBM 2024',
-      en: 'IBM 2024 [3]',
-      want: false,
-    },
-    {
-      name: 'CONTROL: dropping a marker AND a whole clause is NOT exempt',
-      was: 'Cloud provider pricing [4], as of June',
-      now: 'Cloud provider pricing',
-      en: 'Cloud provider pricing',
-      want: false,
-    },
-  ];
+const REF_MARKER_CONTROLS: {
+  name: string;
+  was: string;
+  now: string;
+  en: string;
+  want: boolean;
+}[] = [
+  {
+    name: 'the real case: two markers English never carried are dropped',
+    was: 'Flexera 2024 [1] / Thales 2025 [2]',
+    now: 'Flexera 2024 / Thales 2025',
+    en: 'Flexera 2024 / Thales 2025',
+    want: true,
+  },
+  {
+    name: 'CONTROL: a marker removed AND the wording changed is NOT exempt',
+    was: 'Flexera 2024 [1] / Thales 2025',
+    now: 'Flexera 2025 / Thales 2025',
+    en: 'Flexera 2024 / Thales 2025',
+    want: false,
+  },
+  {
+    name: 'CONTROL: a rewrite with no marker at all is NOT exempt',
+    was: '1 Floating-Lizenz',
+    now: '10 Floating-Lizenzen',
+    en: '1 Floating license',
+    want: false,
+  },
+  {
+    name: 'CONTROL: a marker ENGLISH also carries is protected, not exempt',
+    was: 'IBM 2024 [3]',
+    now: 'IBM 2024',
+    en: 'IBM 2024 [3]',
+    want: false,
+  },
+  {
+    name: 'CONTROL: dropping a marker AND a whole clause is NOT exempt',
+    was: 'Cloud provider pricing [4], as of June',
+    now: 'Cloud provider pricing',
+    en: 'Cloud provider pricing',
+    want: false,
+  },
+];
 
 /** A naturalization mask sentinel, `⟦0⟧`, as private/growth/i18n_pipeline/mask.py writes it. */
 const SENTINEL = /\u27e6\d+\u27e7/g;
@@ -290,7 +290,7 @@ const SENTINEL_REPLACEMENT_MAX = 40;
  * not know survived the restore and shipped. ja
  * `pages.solutionPages.migrationSafety.techDiff.description` read "⟦0⟧は復号しません" and
  * tr `pages.resourcesBrief.verifiedBackups.toc.items.5` read "⟦0⟧ vs rakipler", each a
- * literal `⟦0⟧` on the page. check:ci-i18n-placeholders now refuses them, and the repair
+ * literal `⟦0⟧` on the page. check:ci-locale-values now refuses them, and the repair
  * is a locale-only edit to a key the base ledger vouches for, which this gate refuses: the
  * two gates were mutually unsatisfiable, exactly as with the em dash.
  *
@@ -385,7 +385,13 @@ const RESTORE_CONTROLS: {
 ];
 
 /** Controls for the sentinel exemption, run with `--selftest` through the same function. */
-const SENTINEL_CONTROLS: { name: string; was: string; now: string; en: string; want: boolean }[] = [
+const SENTINEL_CONTROLS: {
+  name: string;
+  was: string;
+  now: string;
+  en: string;
+  want: boolean;
+}[] = [
   {
     name: 'the real tr case: ⟦0⟧ restored to the product name, nothing else moved',
     was: '\u27e60\u27e7 vs rakipler: teknik bazında (fiyat değil)',
@@ -514,6 +520,433 @@ const SENTINEL_CONTROLS: { name: string; was: string; now: string; en: string; w
   },
 ];
 
+/** The ordered ASCII digit runs of a value: "Save 15%, 2 months" -> "15,2". Other digit scripts are not read, so a value written in them never qualifies (the safe direction). */
+function digitSequence(t: string): string {
+  return (t.match(/[0-9]+/g) ?? []).join(',');
+}
+
+/** A character a word boundary may not cut. Han and kana are excluded: those scripts write no spaces, so widening over them would swallow the sentence. */
+function isSpacedWordChar(c: string | undefined): boolean {
+  return (
+    c !== undefined &&
+    /[\p{L}\p{M}\p{Nd}]/u.test(c) &&
+    !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(c)
+  );
+}
+
+/** At most this many UTF-16 code units (`.length`, so an astral character such as an emoji counts as two) on either side of the one edited span. */
+const NUMERIC_SPAN_MAX_UNITS = 24;
+/** At most this many words on either side of it: letter-holding digit-free spaced tokens, counting each hyphen-joined segment of one ("so-so-so-so" is four), plus one per NUMERIC_UNSPACED_CHARS_PER_WORD Han or kana characters. */
+const NUMERIC_SPAN_MAX_WORDS = 3;
+/** Han and kana write no spaces, so their words are counted by length: two characters to a word, rounded up over the whole side. */
+const NUMERIC_UNSPACED_CHARS_PER_WORD = 2;
+const UNSPACED_CHAR = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu;
+
+/** The letter runs glued to a token's digits in spaced scripts: "14-day" -> 1, "14-free-unlimited-day" -> 3, "15%" -> 0. Han and kana separate runs ("14-free天day" -> 2), as spanWords reads them. */
+function gluedWords(token: string): number {
+  return (token.replace(UNSPACED_CHAR, ' ').match(/[\p{L}\p{M}]+/gu) ?? []).length;
+}
+
+/** English's glued-word count per digit token ("14" -> 1 for "14-day"), the most any locale token carrying the same digits may glue. */
+function englishGlue(en: string): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const t of en.split(/\s+/)) {
+    const d = digitSequence(t);
+    if (d !== '') out.set(d, Math.max(out.get(d) ?? 0, gluedWords(t)));
+  }
+  return out;
+}
+
+/** The whole whitespace tokens of `t` that overlap [from, to): a span cut at a hyphen still judges the full "14-free-day". */
+function overlappingTokens(t: string, from: number, to: number): string[] {
+  let a = from;
+  while (a > 0 && !/\s/.test(t[a - 1])) a--;
+  let b = to;
+  while (b < t.length && !/\s/.test(t[b])) b++;
+  return t
+    .slice(a, b)
+    .split(/\s+/)
+    .filter((w) => w !== '');
+}
+
+/** The word count of one side of the span, or null when a digit token there glues more words than English glues to the same number. */
+function spanWords(side: string, tokens: string[], glue: Map<string, number>): number | null {
+  for (const t of tokens) {
+    const d = digitSequence(t);
+    if (d !== '' && gluedWords(t) > (glue.get(d) ?? 0)) return null;
+  }
+  const unspaced = (side.match(UNSPACED_CHAR) ?? []).length;
+  // A digit-free token counts one word per hyphen-joined segment ("free-unlimited-x" is three), as gluedWords counts a digit token's.
+  const spaced = side
+    .replace(UNSPACED_CHAR, ' ')
+    .split(/\s+/)
+    .filter((w) => /\p{L}/u.test(w) && !/[0-9]/.test(w))
+    .reduce(
+      (n, w) => n + w.split(/[-\u2010-\u2015]+/).filter((seg) => /\p{L}/u.test(seg)).length,
+      0
+    );
+  return spaced + Math.ceil(unspaced / NUMERIC_UNSPACED_CHARS_PER_WORD);
+}
+
+/**
+ * The one edited span of `was` -> `now`: strip the longest common prefix and suffix, then
+ * widen a cut that splits a word out to the whole word in spaced scripts, so "Säästa 1|7%" edits "17%", not "7%".
+ */
+function editedSpan(
+  was: string,
+  now: string
+): { was: string; now: string; p: number; wasEnd: number; nowEnd: number } {
+  const min = Math.min(was.length, now.length);
+  let p = 0;
+  while (p < min && was.charCodeAt(p) === now.charCodeAt(p)) p++;
+  let s = 0;
+  while (s < min - p && was.charCodeAt(was.length - 1 - s) === now.charCodeAt(now.length - 1 - s))
+    s++;
+  // Widen only a cut that splits a word: a word character on the kept side AND on either edited side.
+  while (
+    p > 0 &&
+    isSpacedWordChar(was[p - 1]) &&
+    (isSpacedWordChar(was[p]) || isSpacedWordChar(now[p]))
+  )
+    p--;
+  while (
+    s > 0 &&
+    isSpacedWordChar(was[was.length - s]) &&
+    (isSpacedWordChar(was[was.length - s - 1]) || isSpacedWordChar(now[now.length - s - 1]))
+  )
+    s--;
+  return {
+    was: was.slice(p, was.length - s),
+    now: now.slice(p, now.length - s),
+    p,
+    wasEnd: was.length - s,
+    nowEnd: now.length - s,
+  };
+}
+
+/**
+ * True when the edit ONLY corrects a number the locale got wrong against English.
+ *
+ * THE CASE, found 2026-12-04 (commit 1dd93bb719). Four pricing values said something English
+ * does not: et `pages.pricing.ui.billingToggle.annualSavings` read "Säästa 17% - 2 kuud tasuta"
+ * against English "Save 15%", and et, ru and zh `pages.pricing.faq.items.5.answer` dropped the
+ * "14-day" of English's "14-day trial". The fixes are pinned by pricing-numeric-parity.test.ts,
+ * the keys are vouched for at base, and the gate's remedy (a translation-only commit, re-run
+ * with --base past it) cannot apply inside a PR, so without this the wrong facts are the only
+ * shippable ones.
+ *
+ * NARROW BY CONSTRUCTION. All four must hold:
+ *   1. the NEW value's ordered digit runs EQUAL English's ("15", "14"),
+ *   2. the OLD value's differ from English's, so this only ever moves numbers TOWARD English,
+ *   3. the whole edit is ONE contiguous span (common prefix and suffix stripped, cuts widened
+ *      to whole words in spaced scripts), and that span changes the digits,
+ *   4. each side of the span is small: at most NUMERIC_SPAN_MAX_UNITS UTF-16 code units and at
+ *      most NUMERIC_SPAN_MAX_WORDS words, where a word is a digit-free spaced token holding a
+ *      letter, and Han or kana (which write no spaces) count one word per
+ *      NUMERIC_UNSPACED_CHARS_PER_WORD characters over the side. That admits the words that
+ *      carry the number ("14-päevase", "в течение 14-дневного", "在 14 天试用期内", the dropped
+ *      "- 2 kuud tasuta" clause whose "2" is itself a number English does not state),
+ *   5. no whole token the span touches glues more letter runs to its digits than English glues
+ *      to the same number: English "14-day" admits "14-päevase" (one) and refuses
+ *      "14-free-unlimited-day" (three), whose glued words would otherwise escape the word count
+ *      of (4) because a token holding a digit is not counted as a word.
+ *
+ * So "1" -> "10" against English "1" fails (1), a prose rewrite with English's digits already
+ * in place fails (2), a move away from English fails (1), and a number fix that also rewrites
+ * a far sentence or smuggles a clause in beside it fails (3), (4) or (5). WHAT IT DOES WIDEN,
+ * stated: up to three words next to a corrected number may change with it (one per
+ * spaced or hyphen-joined word, one per two Han or kana characters, rounded up over the side, so six Han
+ * or kana characters only when no spaced word is present), plus as many words glued to the number as English glues to it; every use is printed.
+ */
+export function isNumericParityRepair(was: string, now: string, en: string): boolean {
+  if (was === now) return false;
+  const want = digitSequence(en);
+  if (want === '' || digitSequence(now) !== want || digitSequence(was) === want) return false;
+  const span = editedSpan(was, now);
+  if (digitSequence(span.was) === digitSequence(span.now)) return false;
+  const glue = englishGlue(en);
+  const sides: [string, string[]][] = [
+    [span.was, overlappingTokens(was, span.p, span.wasEnd)],
+    [span.now, overlappingTokens(now, span.p, span.nowEnd)],
+  ];
+  return sides.every(([side, tokens]) => {
+    if (side.length > NUMERIC_SPAN_MAX_UNITS) return false;
+    const words = spanWords(side, tokens, glue);
+    return words !== null && words <= NUMERIC_SPAN_MAX_WORDS;
+  });
+}
+
+/**
+ * True when the edit ONLY replaces a bare count cell with the word English states there.
+ *
+ * THE CASE, found 2026-12-07 (commit 2b74171238). The Enterprise row of the pricing technical
+ * summary (`pages.pricing.technicalSummary.values.enterprise.floatingLicenses`) says "Custom"
+ * in English, and ten locales still showed an invented count ("25+" in ar, de, et, fr, ja, ru,
+ * tr and zh, "50+" in it and ko). The repair puts the word back, the keys are vouched for at
+ * base, and the gate's remedy (a translation-only commit, re-run with --base past it) cannot
+ * apply inside a PR, so without this the invented counts are the only shippable value.
+ * isNumericParityRepair cannot take it: English carries no digits, so there is no sequence to
+ * move toward.
+ *
+ * NARROW BY CONSTRUCTION. All four must hold:
+ *   1. English carries no digit, so the old count states something English does not,
+ *   2. the OLD value is a bare count and nothing else ("25+", "1,000", "3.5"),
+ *   3. the NEW value carries no digit, so no number can enter,
+ *   4. the NEW value is a short label: at most BARE_COUNT_LABEL_MAX_UNITS UTF-16 code units, at most
+ *      three spaced words, no sentence or clause punctuation and no line break.
+ *
+ * So "25+" -> "10" fails (3), a prose value fails (2), a key whose English states a number fails (1),
+ * and a sentence written into the cell fails (4). WHAT IT DOES WIDEN, stated: a bare count cell
+ * may become any short digit-free label, which is why every use is printed.
+ */
+const BARE_COUNT_LABEL_MAX_UNITS = 30;
+export function isBareCountRepair(was: string, now: string, en: string): boolean {
+  if (/\d/u.test(en) || en === '') return false;
+  if (!/^\d+(?:[.,]\d+)?\+?$/u.test(was.trim())) return false;
+  if (/\d/u.test(now)) return false;
+  const label = now.trim();
+  if (label === '' || label.length > BARE_COUNT_LABEL_MAX_UNITS) return false;
+  if (/[.!?;:,\u3002\uff01\uff1f\uff1b\uff1a\uff0c\u3001\n\r\u2028\u2029]/u.test(label))
+    return false;
+  return label.split(/\s+/u).length <= 3;
+}
+
+/** Controls for the bare-count exemption, run with `--selftest` through the same function. */
+const BARE_COUNT_CONTROLS: {
+  name: string;
+  was: string;
+  now: string;
+  en: string;
+  want: boolean;
+}[] = [
+  {
+    name: 'the real de case: "25+" -> "Individuell" (English "Custom")',
+    was: '25+',
+    now: 'Individuell',
+    en: 'Custom',
+    want: true,
+  },
+  {
+    name: 'the real ko case: "50+" -> "맞춤" (English "Custom")',
+    was: '50+',
+    now: '맞춤',
+    en: 'Custom',
+    want: true,
+  },
+  {
+    name: 'CONTROL: a count swapped for another count ("25+" -> "10") is NOT exempt',
+    was: '25+',
+    now: '10',
+    en: 'Custom',
+    want: false,
+  },
+  {
+    name: 'CONTROL: a count swapped for a count with a word ("25+" -> "10 Lizenzen") is NOT exempt',
+    was: '25+',
+    now: '10 Lizenzen',
+    en: 'Custom',
+    want: false,
+  },
+  {
+    name: 'CONTROL: English that states a number is NOT exempt',
+    was: '25+',
+    now: 'Individuell',
+    en: '5+',
+    want: false,
+  },
+  {
+    name: 'CONTROL: an old value that is prose, not a bare count, is NOT exempt',
+    was: 'Bis zu 25 Lizenzen',
+    now: 'Individuell',
+    en: 'Custom',
+    want: false,
+  },
+  {
+    name: 'CONTROL: a sentence written into the cell is NOT exempt',
+    was: '25+',
+    now: 'Nach Absprache, je nach Bedarf',
+    en: 'Custom',
+    want: false,
+  },
+  {
+    name: 'CONTROL: a four-word label is NOT exempt',
+    was: '25+',
+    now: 'Ganz nach deinem Bedarf',
+    en: 'Custom',
+    want: false,
+  },
+  {
+    name: 'CONTROL: an empty new value is NOT exempt',
+    was: '25+',
+    now: '',
+    en: 'Custom',
+    want: false,
+  },
+];
+
+/** Controls for the numeric-parity exemption, run with `--selftest` through the same function. */
+const FAQ_EN =
+  'Cancel during the 14-day trial and no charge ever lands. Cancel a paid plan later and its features stay until the end of the billing period, then the account falls back to the free Community plan. Repositories keep running the whole time.';
+const NUMERIC_PARITY_CONTROLS: {
+  name: string;
+  was: string;
+  now: string;
+  en: string;
+  want: boolean;
+}[] = [
+  {
+    name: 'the real et case: "Säästa 17% - 2 kuud tasuta" -> "Säästa 15%" (English "Save 15%")',
+    was: 'Säästa 17% - 2 kuud tasuta',
+    now: 'Säästa 15%',
+    en: 'Save 15%',
+    want: true,
+  },
+  {
+    name: 'the real et case: "14-päevase" inserted before prooviperioodi',
+    was: 'Tühista prooviperioodi ajal - sinult ei võeta kunagi tasu. Tühista hiljem maksavat plaani - funktsioonid kehtivad kuni arveldusperioodi lõpuni, siis langeb konto tagasi tasuta Community versioonile. Hoidlad töötavad kogu aja katkematult.',
+    now: 'Tühista 14-päevase prooviperioodi ajal - sinult ei võeta kunagi tasu. Tühista hiljem maksavat plaani - funktsioonid kehtivad kuni arveldusperioodi lõpuni, siis langeb konto tagasi tasuta Community versioonile. Hoidlad töötavad kogu aja katkematult.',
+    en: FAQ_EN,
+    want: true,
+  },
+  {
+    name: 'the real ru case: "во время" -> "в течение 14-дневного"',
+    was: 'Отмена во время пробного периода не приводит к списанию. При отмене платного плана функции остаются до конца цикла, потом переход на Community. Репозитории работают всё это время.',
+    now: 'Отмена в течение 14-дневного пробного периода не приводит к списанию. При отмене платного плана функции остаются до конца цикла, потом переход на Community. Репозитории работают всё это время.',
+    en: FAQ_EN,
+    want: true,
+  },
+  {
+    name: 'the real zh case: "试用期间" -> "在 14 天试用期内"',
+    was: '试用期间取消，完全免费。之后取消付费方案的话，功能可以继续使用到计费周期结束，然后账户会降到免费的 Community 方案。你的仓库全程都在运行。',
+    now: '在 14 天试用期内取消，完全免费。之后取消付费方案的话，功能可以继续使用到计费周期结束，然后账户会降到免费的 Community 方案。你的仓库全程都在运行。',
+    en: FAQ_EN,
+    want: true,
+  },
+  {
+    name: 'CONTROL: the 2026-07-28 shape, "1" became "10" against English "1", is NOT exempt',
+    was: '1 플로팅 라이선스',
+    now: '10 플로팅 라이선스',
+    en: '1 Floating license',
+    want: false,
+  },
+  {
+    name: 'CONTROL: a prose rewrite with unchanged digits is NOT exempt',
+    was: 'Säästa 15% aastase maksega',
+    now: 'Aastamaksega hoiad kokku 15%',
+    en: 'Save 15%',
+    want: false,
+  },
+  {
+    name: 'CONTROL: digits moved AWAY from English (15% -> 17%) are NOT exempt',
+    was: 'Säästa 15%',
+    now: 'Säästa 17%',
+    en: 'Save 15%',
+    want: false,
+  },
+  {
+    name: 'CONTROL: digits moved to a DIFFERENT wrong value (17% -> 20%) are NOT exempt',
+    was: 'Säästa 17%',
+    now: 'Säästa 20%',
+    en: 'Save 15%',
+    want: false,
+  },
+  {
+    name: 'CONTROL: the number fixed AND a far clause rewritten (two edits) is NOT exempt',
+    was: 'Tühista prooviperioodi ajal - sinult ei võeta kunagi tasu. Hoidlad töötavad kogu aja katkematult.',
+    now: 'Tühista 14-päevase prooviperioodi ajal - sinult ei võeta kunagi tasu. Hoidlad seisavad.',
+    en: FAQ_EN,
+    want: false,
+  },
+  {
+    name: 'CONTROL: the number fixed AND words smuggled in beside it is NOT exempt',
+    was: 'Tühista prooviperioodi ajal - sinult ei võeta kunagi tasu.',
+    now: 'Tühista 14-päevase tasuta ja piiramatu Enterprise prooviperioodi ajal - sinult ei võeta kunagi tasu.',
+    en: FAQ_EN,
+    want: false,
+  },
+  {
+    name: 'CONTROL: words glued into the number ("14-free-unlimited-day" against English "14-day") are NOT exempt',
+    was: 'Cancel during trial',
+    now: 'Cancel during 14-free-unlimited-day trial',
+    en: FAQ_EN,
+    want: false,
+  },
+  {
+    name: 'CONTROL: one word glued in before a kept word ("day" -> "14-free-day") is NOT exempt',
+    was: 'Cancel during day trial',
+    now: 'Cancel during 14-free-day trial',
+    en: FAQ_EN,
+    want: false,
+  },
+  {
+    name: 'CONTROL: an unspaced zh clause smuggled beside the number ("在 14 天免费无限企业版试用期内") is NOT exempt',
+    was: '试用期间取消，完全免费。',
+    now: '在 14 天免费无限企业版试用期内取消，完全免费。',
+    en: FAQ_EN,
+    want: false,
+  },
+  {
+    name: 'CONTROL: a Han character between glued letter runs ("14-free天day" against English "14-day") is NOT exempt',
+    was: 'Cancel during trial',
+    now: 'Cancel during 14-free\u5929day trial',
+    en: FAQ_EN,
+    want: false,
+  },
+  {
+    name: 'CONTROL: a digit-free hyphenated run ("so-so-so-so") beside the corrected number is NOT exempt',
+    was: 'Cancel during trial',
+    now: 'Cancel during 14-day so-so-so-so trial',
+    en: FAQ_EN,
+    want: false,
+  },
+  {
+    name: 'a short hyphenated word ("well-known") beside the corrected number is still exempt',
+    was: 'Cancel during trial',
+    now: 'Cancel during 14-day well-known trial',
+    en: FAQ_EN,
+    want: true,
+  },
+  {
+    name: 'CONTROL: an unchanged value is NOT exempt',
+    was: 'Säästa 15%',
+    now: 'Säästa 15%',
+    en: 'Save 15%',
+    want: false,
+  },
+];
+
+/** A misplaced English value must be at least this long and carry a space: a short token (`API`, `Rediacc`) can be a correct translation that happens to equal some English value. */
+const MISPLACED_ENGLISH_MIN = 40;
+
+const englishValueSets = new WeakMap<Flat, Set<string>>();
+
+/**
+ * True when the BASE locale value is byte-identical to the base English value at some
+ * OTHER key: a citation or sentence that landed under the wrong key, never a translation.
+ *
+ * THE CASE, found 2026-12-16. Eight locales held, at
+ * `pages.solutionPages.safeOsTesting.references.items.3.text`, the English IBM "Cost of a
+ * Data Breach Report 2024" citation, which English carries at
+ * `migrationSafety.references.items.2.text` and `retentionCompliance.references.items.0.text`;
+ * English at this key has always been the Veeam Virtual Lab source. The page cited IBM for
+ * a Veeam claim. The ledger vouched for the key, so the repair was refused.
+ *
+ * This is the existing "base value equals base English" allowance above, widened from
+ * "English at this key" to "English at any key", for the same reason: a fabricated rewrite
+ * replaces a REAL translation, and a real translation is not byte-identical to a long
+ * English sentence stored elsewhere in en.json. Bounded by MISPLACED_ENGLISH_MIN so a short
+ * shared token cannot qualify. Every use is printed as an advisory.
+ */
+export function isMisplacedEnglish(was: string, enBase: Flat): boolean {
+  if (was.length < MISPLACED_ENGLISH_MIN || !/\s/.test(was)) return false;
+  let values = englishValueSets.get(enBase);
+  if (!values) {
+    values = new Set(Object.values(enBase));
+    englishValueSets.set(enBase, values);
+  }
+  return values.has(was);
+}
+
 /**
  * True when the base ledger vouches for this (locale, key) against the base English.
  *
@@ -532,6 +965,125 @@ export function isProtectedAtBase(
   return typeof recorded === 'string' && want !== undefined && recorded === want;
 }
 
+/**
+ * The product and brand names a translation must carry exactly as English does: the naturalization pipeline's
+ * `PROPER_NOUNS` (private/growth/www_pipeline/adapters/json_adapter.py), which it masks and restores byte for byte.
+ * A closed list rather than a shape, because a capitalised word such as "Save" or "Enterprise" is translated freely.
+ */
+const PRODUCT_NAMES = [
+  'Rediacc',
+  'Rediaccfile',
+  'btrfs',
+  'BTRFS',
+  'LUKS',
+  'ext4',
+  'FIEMAP',
+  'aes-xts',
+  'dm-crypt',
+  'Docker',
+  'Linux',
+  'Astro',
+  'Remotion',
+  'Traefik',
+  'GitLab',
+  'GitHub',
+  'Veeam',
+  'Rubrik',
+  'Cohesity',
+  'Delphix',
+  'Drata',
+  'Vanta',
+  'Commvault',
+  'NIS2',
+  'GDPR',
+  'SOC 2',
+  'ISO 27001',
+  'HIPAA',
+  'DORA',
+  'AWS',
+  'Azure',
+  'GCP',
+  'Cloudflare',
+  'Hetzner',
+  'Hostinger',
+  'rdc',
+  'renet',
+  'Homebrew',
+];
+/**
+ * Every name is written in Latin letters, so only a Latin letter, a digit, `_` or `-` beside it makes another word of it.
+ * Japanese, Chinese, Korean and Thai write a particle straight against the name ("Rediaccが"): with any letter as the
+ * border the name counted as dropped there, and a name that English does not carry was not seen.
+ */
+const PRODUCT_NAME_RES = PRODUCT_NAMES.map(
+  (name) =>
+    [
+      name,
+      new RegExp(
+        `(?<![\\p{Script=Latin}\\p{N}_-])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{Script=Latin}\\p{N}_-])`,
+        'u'
+      ),
+    ] as const
+);
+
+/** The invariant spans a fact-preserving rewrite carries exactly as English does, each compared as a sorted multiset. */
+const FACT_SPANS: [string, RegExp][] = [
+  ['placeholders', /\{\{?\s*[\w.]+\s*\}?\}/g],
+  ['urls', /(?:https?:\/\/|www\.)[\w\-./#?=&%~:+@]+/giu],
+  ['emails', /[\w.+-]+@[\w-]+\.[\w.-]+/g],
+  ['code', /`[^`]+`/g],
+  ['markup', /<\/?[a-zA-Z][^>]*>/g],
+  ['currency', /[$€£¥₺₹]|\b(?:USD|EUR|GBP|JPY|CNY|TRY|CHF)\b/g],
+];
+
+function spanMultiset(t: string, re: RegExp): string {
+  return (t.match(re) ?? [])
+    .map((m) => m.replace(/\s+/g, ''))
+    .sort()
+    .join('\u0000');
+}
+
+/**
+ * The facts a locale value states differently from its English value, empty when it keeps them all.
+ *
+ * THE RULING (operator, ASKED:2026-12-21T11:58Z). A translation-only rewrite of a vouched key is wanted now and then with
+ * no English change behind it: on 2026-12-17 Portuguese became European Portuguese and the Turkish Terms 6.4 title kept its
+ * plan name in English ("6.4 Enterprise Planı"), 119 values. Pinning each one by a per-value operator ruling cost an ask
+ * per rewrite; the fact check replaces those rulings. The question the gate exists to ask was never "did the wording
+ * move" but "did a fact move", and the 2026-07-28 fabrications each moved one: Korean "1 Floating license" became "10",
+ * "Multi-machine floating licenses" became "25 or more", and "Geo-redundant storage (3 regions)" lost its 3.
+ *
+ * WHAT IS COMPARED, always against the ENGLISH value and never the previous translation (ten locales carried an invented
+ * "25+" for years, see isBareCountRepair, so the old value is no witness):
+ *   - the ordered ASCII digit runs (digitSequence): no number added that English lacks, none dropped, none reordered,
+ *   - currency symbols and codes, so an amount keeps its currency as well as its digits,
+ *   - `{{var}}` placeholders, URLs, e-mail addresses, backtick code spans and HTML tags, each as a multiset,
+ *   - the closed PRODUCT_NAMES list, present in the value exactly when English carries it.
+ *
+ * WHAT IT DOES WIDEN, stated: any rewording that keeps those facts passes, including a worse one. A fact the English states
+ * only in words ("unlimited", "launch offer") is not compared, which is why every use is printed.
+ */
+export function factDrift(en: string, now: string): string[] {
+  const out: string[] = [];
+  const enDigits = digitSequence(en);
+  const nowDigits = digitSequence(now);
+  if (enDigits !== nowDigits)
+    out.push(`digits ${enDigits || '(none)'} -> ${nowDigits || '(none)'}`);
+  for (const [label, re] of FACT_SPANS) {
+    if (spanMultiset(en, re) !== spanMultiset(now, re)) out.push(label);
+  }
+  for (const [name, re] of PRODUCT_NAME_RES) {
+    const inEn = re.test(en);
+    if (inEn !== re.test(now)) out.push(inEn ? `name "${name}" dropped` : `name "${name}" added`);
+  }
+  return out;
+}
+
+/** True when a rewrite keeps every fact factDrift compares against English. An empty value is never a fact-preserving rewrite. */
+export function isFactPreservingRewrite(now: string, en: string | undefined): boolean {
+  return en !== undefined && now.trim() !== '' && factDrift(en, now).length === 0;
+}
+
 export interface LocaleScan {
   findings: string[];
   emDashRepairs: string[];
@@ -539,6 +1091,10 @@ export interface LocaleScan {
   diacriticRepairs: string[];
   sentinelRepairs: string[];
   englishRestores: string[];
+  numericParityRepairs: string[];
+  misplacedEnglishRepairs: string[];
+  /** Locale-only rewrites that keep every fact factDrift compares against English. */
+  factPreservingRewrites: string[];
   checkedKeys: number;
 }
 
@@ -559,6 +1115,9 @@ export function scanLocale(
     diacriticRepairs: [],
     sentinelRepairs: [],
     englishRestores: [],
+    numericParityRepairs: [],
+    misplacedEnglishRepairs: [],
+    factPreservingRewrites: [],
     checkedKeys: 0,
   };
   for (const key of Object.keys(now)) {
@@ -574,6 +1133,12 @@ export function scanLocale(
     // This cannot hide a fabrication. A fabricated rewrite replaces a REAL translation, so its base value is not English and this check does not apply to it. Proven on the run that motivated it: 411 genuine rewrites were still reported and reverted
     // while these passed.
     if (was[key] === enBase[key]) continue;
+
+    // Same reasoning, one step wider: the base value is ANOTHER key's English, misplaced here. See isMisplacedEnglish.
+    if (isMisplacedEnglish(was[key], enBase)) {
+      out.misplacedEnglishRepairs.push(`  ${loc}  ${key}`);
+      continue;
+    }
 
     // An edit that ONLY removes an em dash is required by check:ci-em-dash-surfaces, which is a blocking gate in the same chain. Without this the two gates are mutually unsatisfiable: one demands the dash go, the other calls its removal an unjustified rewrite. Deliberately narrow -- the values must be identical once the dash and its surrounding spaces are normalised away, so a
     // rewrite that also changes wording is still reported.
@@ -597,15 +1162,31 @@ export function scanLocale(
       continue;
     }
 
+    if (
+      isNumericParityRepair(was[key], now[key], enNow[key] ?? '') ||
+      isBareCountRepair(was[key], now[key], enNow[key] ?? '')
+    ) {
+      out.numericParityRepairs.push(`  ${loc}  ${key}`);
+      continue;
+    }
+
     if (isEmDashRepair(was[key], now[key])) {
       out.emDashRepairs.push(`  ${loc}  ${key}`);
       continue;
     }
+
+    // A rewording that keeps every fact English states (operator ruling ASKED:2026-12-21T11:58Z), the last exemption and the widest: compared against English, never the previous translation. See factDrift.
+    if (isFactPreservingRewrite(now[key], enNow[key])) {
+      out.factPreservingRewrites.push(`  ${loc}  ${key}`);
+      continue;
+    }
+
     out.findings.push(
       `  ${loc}  ${key}\n` +
         `      en (unchanged): ${JSON.stringify(enNow[key] ?? '<absent>').slice(0, 100)}\n` +
         `      was:            ${JSON.stringify(was[key]).slice(0, 100)}\n` +
-        `      now:            ${JSON.stringify(now[key]).slice(0, 100)}`
+        `      now:            ${JSON.stringify(now[key]).slice(0, 100)}\n` +
+        `      facts:          ${factDrift(enNow[key] ?? '', now[key]).join('; ') || '(none moved)'}`
     );
   }
   return out;
@@ -644,7 +1225,9 @@ const LEDGER_PROBES: {
   },
   {
     name: 'ledger STALE at base (English moved in an earlier PR) + locale resync -> silent',
-    was: { [FAILOVER]: 'Rediacc nutzt btrfs Copy-on-Write-Snapshots, um in Sekunden zu klonen.' },
+    was: {
+      [FAILOVER]: 'Rediacc nutzt btrfs Copy-on-Write-Snapshots, um in Sekunden zu klonen.',
+    },
     now: {
       [FAILOVER]: 'Rediacc klont ein ganzes Setup in Sekunden. Der Test läuft auf der Kopie.',
     },
@@ -653,7 +1236,9 @@ const LEDGER_PROBES: {
   },
   {
     name: 'ledger ABSENT at base (never naturalized) + locale change -> silent',
-    was: { [FAILOVER]: 'Rediacc nutzt btrfs Copy-on-Write-Snapshots, um in Sekunden zu klonen.' },
+    was: {
+      [FAILOVER]: 'Rediacc nutzt btrfs Copy-on-Write-Snapshots, um in Sekunden zu klonen.',
+    },
     now: {
       [FAILOVER]: 'Rediacc klont ein ganzes Setup in Sekunden. Der Test läuft auf der Kopie.',
     },
@@ -675,7 +1260,12 @@ const LEDGER_PROBES: {
   },
 ];
 
-const DIACRITIC_CONTROLS: { name: string; was: string; now: string; want: boolean }[] = [
+const DIACRITIC_CONTROLS: {
+  name: string;
+  was: string;
+  now: string;
+  want: boolean;
+}[] = [
   {
     name: 'diacritic: Gewaehrleistungen -> Gewährleistungen is a repair',
     was: 'Keine Gewaehrleistungen fuer Ausfaelle.',
@@ -714,31 +1304,198 @@ const DIACRITIC_CONTROLS: { name: string; was: string; now: string; want: boolea
   },
 ];
 
+/**
+ * Controls for the fact check, run with `--selftest` through `scanLocale` itself on keys the base ledger vouches for,
+ * with English unchanged: each planted value is a locale-only edit the earlier exemptions do not take, so the fact check
+ * alone decides it. The three 2026-07-28 fabrications must stay RED; a rewording that keeps every fact must pass.
+ */
+const FACT_EN: Flat = {
+  'pricing.license': '1 Floating license',
+  'pricing.multi': 'Multi-machine floating licenses',
+  'pricing.geo': 'Geo-redundant storage (3 regions)',
+  'terms.enterprise': '6.4 Enterprise',
+  'newsletter.description': `Get new posts about {{topic}} from Rediacc. Details at ${WK_SITE_ORIGIN}/blog.`,
+  'pricing.price': 'From $29 per month, billed by Rediacc',
+  'docs.command': 'Run `rdc repo up` to start the repository on Docker.',
+};
+const FACT_EN_HASH = flattenAndHash(FACT_EN);
+
+const FACT_CONTROLS: { name: string; key: string; was: string; now: string; pass: boolean }[] = [
+  {
+    name: 'CONTROL: the 2026-07-28 ko fabrication, "1 Floating license" rewritten with "10", is RED',
+    key: 'pricing.license',
+    was: '1 플로팅 라이선스',
+    now: '10 플로팅 라이선스 포함',
+    pass: false,
+  },
+  {
+    name: 'CONTROL: the 2026-07-28 fabrication, "Multi-machine floating licenses" rewritten as "25 or more", is RED',
+    key: 'pricing.multi',
+    was: '다중 머신 플로팅 라이선스',
+    now: '25개 이상의 플로팅 라이선스',
+    pass: false,
+  },
+  {
+    name: 'CONTROL: the 2026-07-28 fabrication that dropped the 3 of "Geo-redundant storage (3 regions)" is RED',
+    key: 'pricing.geo',
+    was: '지역 중복 스토리지 (3개 리전)',
+    now: '구현 지원 포함 (출시 기념 혜택)',
+    pass: false,
+  },
+  {
+    name: 'a pt-BR -> pt-PT rewording that keeps the placeholder, the URL, the name and no digit moved passes',
+    key: 'newsletter.description',
+    was: `Receba novos posts sobre {{topic}} da Rediacc. Detalhes em ${WK_SITE_ORIGIN}/blog.`,
+    now: `Receba novas publicações sobre {{topic}} da Rediacc. Pormenores em ${WK_SITE_ORIGIN}/blog.`,
+    pass: true,
+  },
+  {
+    name: 'the tr Terms 6.4 title, "6.4 Kurumsal" -> "6.4 Enterprise Planı" (same number), passes',
+    key: 'terms.enterprise',
+    was: '6.4 Kurumsal',
+    now: '6.4 Enterprise Planı',
+    pass: true,
+  },
+  {
+    name: 'a rewording that keeps an amount, its currency and the name passes',
+    key: 'pricing.price',
+    was: 'A partir de $29 por mês, faturado pela Rediacc',
+    now: 'Desde $29 por mês, faturação pela Rediacc',
+    pass: true,
+  },
+  {
+    name: 'CONTROL: a rewrite that renames the {{topic}} placeholder is RED',
+    key: 'newsletter.description',
+    was: `Receba novos posts sobre {{topic}} da Rediacc. Detalhes em ${WK_SITE_ORIGIN}/blog.`,
+    now: `Receba novas publicações sobre {{tema}} da Rediacc. Pormenores em ${WK_SITE_ORIGIN}/blog.`,
+    pass: false,
+  },
+  {
+    name: 'CONTROL: a rewrite that changes the URL is RED',
+    key: 'newsletter.description',
+    was: `Receba novos posts sobre {{topic}} da Rediacc. Detalhes em ${WK_SITE_ORIGIN}/blog.`,
+    now: 'Receba novas publicações sobre {{topic}} da Rediacc. Pormenores em https://www.rediacc.pt/blog.',
+    pass: false,
+  },
+  {
+    name: 'CONTROL: a rewrite that drops the product name is RED',
+    key: 'newsletter.description',
+    was: `Receba novos posts sobre {{topic}} da Rediacc. Detalhes em ${WK_SITE_ORIGIN}/blog.`,
+    now: `Receba novas publicações sobre {{topic}} da empresa. Pormenores em ${WK_SITE_ORIGIN}/blog.`,
+    pass: false,
+  },
+  {
+    name: 'CONTROL: a rewrite that adds a product name English does not carry is RED',
+    key: 'pricing.multi',
+    was: 'Licenças flutuantes multi-máquina',
+    now: 'Licenças flutuantes multi-máquina, como na Veeam',
+    pass: false,
+  },
+  {
+    name: 'a Japanese rewording that keeps the product name against a particle passes',
+    key: 'pricing.price',
+    was: '月額$29から、Rediaccが請求します',
+    now: '月$29から、Rediaccが請求いたします',
+    pass: true,
+  },
+  {
+    name: 'CONTROL: a Japanese rewrite that drops the product name is RED',
+    key: 'pricing.price',
+    was: '月額$29から、Rediaccが請求します',
+    now: '月額$29から、当社が請求します',
+    pass: false,
+  },
+  {
+    name: 'CONTROL: a Japanese rewrite that adds a product name against a particle is RED',
+    key: 'pricing.multi',
+    was: '複数マシンのフローティングライセンス',
+    now: 'Veeamの複数マシンのフローティングライセンス',
+    pass: false,
+  },
+  {
+    name: 'CONTROL: a rewrite that changes the currency of an amount is RED',
+    key: 'pricing.price',
+    was: 'A partir de $29 por mês, faturado pela Rediacc',
+    now: 'Desde 29 € por mês, faturação pela Rediacc',
+    pass: false,
+  },
+  {
+    name: 'CONTROL: a rewrite that changes the amount is RED',
+    key: 'pricing.price',
+    was: 'A partir de $29 por mês, faturado pela Rediacc',
+    now: 'Desde $19 por mês, faturação pela Rediacc',
+    pass: false,
+  },
+  {
+    name: 'CONTROL: a rewrite that changes a code span is RED',
+    key: 'docs.command',
+    was: 'Execute `rdc repo up` para iniciar o repositório no Docker.',
+    now: 'Execute `rdc repo start` para arrancar o repositório no Docker.',
+    pass: false,
+  },
+  {
+    name: 'CONTROL: a rewrite whose digits are those of English in another order is RED',
+    key: 'terms.enterprise',
+    was: '6.4 Kurumsal',
+    now: '4.6 Enterprise Planı',
+    pass: false,
+  },
+  {
+    name: 'CONTROL: a rewrite to an empty value is RED',
+    key: 'pricing.multi',
+    was: 'Licenças flutuantes multi-máquina',
+    now: '',
+    pass: false,
+  },
+];
+
+function factControls(): ControlCase[] {
+  return FACT_CONTROLS.map((c) => {
+    const r = scanLocale(
+      'xx',
+      { [c.key]: c.was },
+      { [c.key]: c.now },
+      FACT_EN,
+      FACT_EN,
+      { [c.key]: FACT_EN_HASH[c.key] },
+      FACT_EN_HASH
+    );
+    const ok = c.pass
+      ? r.findings.length === 0 && r.factPreservingRewrites.length === 1
+      : r.findings.length === 1 && r.factPreservingRewrites.length === 0;
+    return {
+      name: c.name,
+      ok,
+      detail: `findings ${r.findings.length}, fact-preserving ${r.factPreservingRewrites.length}, drift ${JSON.stringify(factDrift(FACT_EN[c.key], c.now))}`,
+    };
+  });
+}
+
 function selftest(): number {
-  let bad = 0;
+  const cases: ControlCase[] = [...factControls()];
   for (const c of DIACRITIC_CONTROLS) {
     const got = isDiacriticRepair(c.was, c.now);
-    const ok = got === c.want;
-    if (!ok) bad++;
-    process.stdout.write(`  ${ok ? 'PASS' : 'FAIL'}  ${c.name}\n`);
+    cases.push({ name: c.name, ok: got === c.want });
   }
   for (const c of REF_MARKER_CONTROLS) {
     const got = isRefMarkerRepair(c.was, c.now, c.en);
-    const ok = got === c.want;
-    if (!ok) bad++;
-    process.stdout.write(`  ${ok ? 'PASS' : 'FAIL'}  ${c.name}\n`);
+    cases.push({ name: c.name, ok: got === c.want });
   }
   for (const c of SENTINEL_CONTROLS) {
     const got = isSentinelRepair(c.was, c.now, c.en);
-    const ok = got === c.want;
-    if (!ok) bad++;
-    process.stdout.write(`  ${ok ? 'PASS' : 'FAIL'}  ${c.name}\n`);
+    cases.push({ name: c.name, ok: got === c.want });
+  }
+  for (const c of NUMERIC_PARITY_CONTROLS) {
+    const got = isNumericParityRepair(c.was, c.now, c.en);
+    cases.push({ name: c.name, ok: got === c.want });
+  }
+  for (const c of BARE_COUNT_CONTROLS) {
+    const got = isBareCountRepair(c.was, c.now, c.en);
+    cases.push({ name: c.name, ok: got === c.want });
   }
   for (const c of RESTORE_CONTROLS) {
     const got = isRestoredToEnglish(c.now, c.enBase, c.enNow);
-    const ok = got === c.want;
-    if (!ok) bad++;
-    process.stdout.write(`  ${ok ? 'PASS' : 'FAIL'}  ${c.name}\n`);
+    cases.push({ name: c.name, ok: got === c.want });
   }
   {
     const key = 'pricing.license';
@@ -753,10 +1510,10 @@ function selftest(): number {
       EN_HASH
     );
     const ok = restore.findings.length === 0 && restore.englishRestores.length === 1;
-    if (!ok) bad++;
-    process.stdout.write(
-      `  ${ok ? 'PASS' : 'FAIL'}  restore-to-English on a vouched key is exempted by scanLocale\n`
-    );
+    cases.push({
+      name: 'restore-to-English on a vouched key is exempted by scanLocale',
+      ok,
+    });
     const near = scanLocale(
       'xx',
       { [key]: '1 플로팅 라이선스' },
@@ -767,10 +1524,10 @@ function selftest(): number {
       EN_HASH
     );
     const red = near.findings.length === 1 && near.englishRestores.length === 0;
-    if (!red) bad++;
-    process.stdout.write(
-      `  ${red ? 'PASS' : 'FAIL'}  CONTROL: a near-English rewrite is still RED through scanLocale\n`
-    );
+    cases.push({
+      name: 'CONTROL: a near-English rewrite is still RED through scanLocale',
+      ok: red,
+    });
   }
   // Through scanLocale too: the exemption must be WIRED, not merely correct in isolation.
   {
@@ -785,10 +1542,10 @@ function selftest(): number {
       EN_HASH
     );
     const ok = wired.findings.length === 0 && wired.sentinelRepairs.length === 1;
-    if (!ok) bad++;
-    process.stdout.write(
-      `  ${ok ? 'PASS' : 'FAIL'}  sentinel repair on a key the base ledger vouches for is exempted by scanLocale\n`
-    );
+    cases.push({
+      name: 'sentinel repair on a key the base ledger vouches for is exempted by scanLocale',
+      ok,
+    });
     const rewrite = scanLocale(
       'xx',
       { [key]: '\u27e60\u27e7 1 플로팅 라이선스' },
@@ -799,10 +1556,99 @@ function selftest(): number {
       EN_HASH
     );
     const red = rewrite.findings.length === 1 && rewrite.sentinelRepairs.length === 0;
-    if (!red) bad++;
-    process.stdout.write(
-      `  ${red ? 'PASS' : 'FAIL'}  CONTROL: sentinel restored plus a rewrite is still RED through scanLocale\n`
+    cases.push({
+      name: 'CONTROL: sentinel restored plus a rewrite is still RED through scanLocale',
+      ok: red,
+    });
+  }
+  // Numeric parity through scanLocale, on a vouched key: the real et shape exempts, 1 -> 10 stays RED.
+  {
+    const key = 'pricing.savings';
+    const en = { [key]: 'Save 15%' };
+    const enHash = flattenAndHash(en);
+    const vouched = { [key]: enHash[key] };
+    const fix = scanLocale(
+      'xx',
+      { [key]: 'Säästa 17% - 2 kuud tasuta' },
+      { [key]: 'Säästa 15%' },
+      en,
+      en,
+      vouched,
+      enHash
     );
+    const ok = fix.findings.length === 0 && fix.numericParityRepairs.length === 1;
+    cases.push({
+      name: 'numeric-parity repair on a vouched key is exempted by scanLocale',
+      ok,
+    });
+    const lic = 'pricing.license';
+    const away = scanLocale(
+      'xx',
+      { [lic]: '1 플로팅 라이선스' },
+      { [lic]: '10 플로팅 라이선스' },
+      EN,
+      EN,
+      { [lic]: EN_HASH[lic] },
+      EN_HASH
+    );
+    const red = away.findings.length === 1 && away.numericParityRepairs.length === 0;
+    cases.push({
+      name: 'CONTROL: "1" -> "10" against English "1" is still RED through scanLocale',
+      ok: red,
+    });
+  }
+  // Misplaced English through scanLocale, on a vouched key.
+  {
+    const key = 'refs.items.3.text';
+    const other = 'refs.items.0.text';
+    const en = {
+      [key]: 'Veeam Virtual Lab creates isolated network environments for testing.',
+      [other]: 'IBM Security, Cost of a Data Breach Report 2024, July 2024.',
+    };
+    const enHash = flattenAndHash(en);
+    const vouched = { [key]: enHash[key] };
+    const fix = scanLocale(
+      'xx',
+      { [key]: en[other] },
+      { [key]: 'Veeam Virtual Lab erstellt isolierte Netzwerkumgebungen für Tests.' },
+      en,
+      en,
+      vouched,
+      enHash
+    );
+    cases.push({
+      name: "a base value that is ANOTHER key's English, replaced on a vouched key, is exempted",
+      ok: fix.findings.length === 0 && fix.misplacedEnglishRepairs.length === 1,
+    });
+    const real = scanLocale(
+      'xx',
+      { [key]: 'Veeam Virtual Lab erstellt isolierte Netzwerkumgebungen für Tests.' },
+      { [key]: 'Veeam Virtual Lab erstellt 25 isolierte Netzwerkumgebungen für Tests.' },
+      en,
+      en,
+      vouched,
+      enHash
+    );
+    cases.push({
+      name: 'CONTROL: rewriting a real translation is still RED (not misplaced English)',
+      ok: real.findings.length === 1 && real.misplacedEnglishRepairs.length === 0,
+    });
+    // English at the key states a number the new value drops, so the fact check does not take the edit and only the misplaced-English rule could.
+    const shortEn = { [key]: 'Capability 2', [other]: 'Feature' };
+    const shortHash = flattenAndHash(shortEn);
+    const short = scanLocale(
+      'xx',
+      { [key]: 'Feature' },
+      { [key]: 'Fähigkeit' },
+      shortEn,
+      shortEn,
+      { [key]: shortHash[key] },
+      shortHash
+    );
+    cases.push({
+      name: 'CONTROL: a short value that equals some English word is NOT misplaced English',
+      ok: short.findings.length === 1 && short.misplacedEnglishRepairs.length === 0,
+    });
   }
   for (const p of LEDGER_PROBES) {
     const r = scanLocale('xx', p.was, p.now, EN, EN, p.ledger, EN_HASH);
@@ -812,14 +1658,16 @@ function selftest(): number {
     const ok =
       JSON.stringify(got) ===
       JSON.stringify([...p.want].sort((a, b) => Number(a > b) - Number(a < b)));
-    if (!ok) bad++;
-    process.stdout.write(
-      `  ${ok ? 'PASS' : 'FAIL'}  ${p.name}${ok ? '' : ` (reported ${JSON.stringify(got)})`}\n`
-    );
+    cases.push({
+      name: p.name,
+      ok,
+      detail: `reported ${JSON.stringify(got)}`,
+    });
   }
-  if (bad > 0) {
+  const failed = runControls(cases);
+  if (failed > 0) {
     process.stderr.write(
-      `check-locale-only-edits: ${bad} control(s) failed; an exemption (marker, sentinel, restore-to-English) or the base-ledger rule cannot be trusted\n`
+      `check-locale-only-edits: ${failed} control(s) failed; an exemption (marker, sentinel, restore-to-English, numeric parity, misplaced English, fact check) or the base-ledger rule cannot be trusted\n`
     );
     return 1;
   }
@@ -827,19 +1675,10 @@ function selftest(): number {
 }
 
 function main(argv: string[]): number {
-  let explicitBase: string | null = null;
-  for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--base') explicitBase = argv[++i] ?? null;
-    else if (argv[i] === '--selftest') {
-      const rc = selftest();
-      if (rc !== 0) return rc;
-    } else {
-      process.stderr.write(`unknown argument: ${argv[i]}\n`);
-      return 2;
-    }
-  }
+  const args = rangeArgs(argv, selftest);
+  if (typeof args === 'number') return args;
 
-  const base = resolveBase(explicitBase);
+  const base = resolveBase(REPO, args.base);
   if (!base) {
     // Fail rather than skip. A diff gate with no baseline measures nothing, and "measured nothing" must never be reported as "found nothing".
     process.stderr.write(
@@ -915,11 +1754,14 @@ function main(argv: string[]): number {
     .map((f) => f.replace(/\.json$/, ''));
 
   const findings: string[] = [];
+  const factPreservingRewrites: string[] = [];
   const emDashRepairs: string[] = [];
   const refMarkerRepairs: string[] = [];
   const diacriticRepairs: string[] = [];
   const sentinelRepairs: string[] = [];
   const englishRestores: string[] = [];
+  const numericParityRepairs: string[] = [];
+  const misplacedEnglishRepairs: string[] = [];
   let checkedKeys = 0;
 
   for (const loc of locales) {
@@ -930,12 +1772,25 @@ function main(argv: string[]): number {
     const was = flatten(JSON.parse(baseRaw));
     const r = scanLocale(loc, was, now, enBase, enNow, ledger[loc] ?? {}, enBaseHash);
     findings.push(...r.findings);
+    factPreservingRewrites.push(...r.factPreservingRewrites);
     emDashRepairs.push(...r.emDashRepairs);
     refMarkerRepairs.push(...r.refMarkerRepairs);
     diacriticRepairs.push(...r.diacriticRepairs);
     sentinelRepairs.push(...r.sentinelRepairs);
     englishRestores.push(...r.englishRestores);
+    numericParityRepairs.push(...r.numericParityRepairs);
+    misplacedEnglishRepairs.push(...r.misplacedEnglishRepairs);
     checkedKeys += r.checkedKeys;
+  }
+
+  if (factPreservingRewrites.length > 0) {
+    // Printed: the fact check is the widest exemption here, since any rewording that keeps the compared facts passes, so every use stays countable.
+    process.stdout.write(
+      `check-locale-only-edits: ${factPreservingRewrites.length} locale value(s) exempted as ` +
+        'fact-preserving rewrites\n(the same digits, currency, placeholders, URLs, e-mail addresses, code spans, ' +
+        'HTML tags and product names as the English value):\n' +
+        `${factPreservingRewrites.join('\n')}\n\n`
+    );
   }
 
   if (refMarkerRepairs.length > 0) {
@@ -968,6 +1823,24 @@ function main(argv: string[]): number {
     );
   }
 
+  if (numericParityRepairs.length > 0) {
+    // Printed: up to three words (spaced, hyphen-joined, or two Han or kana characters each) beside a corrected number move with it, so every use stays countable.
+    process.stdout.write(
+      `check-locale-only-edits: ${numericParityRepairs.length} locale value(s) exempted as ` +
+        'numeric-parity repairs\n(digits moved from a sequence English does not state to the one it ' +
+        'does, in one small span; or a bare count cell replaced by the short digit-free word English states):\n' +
+        `${numericParityRepairs.join('\n')}\n\n`
+    );
+  }
+
+  if (misplacedEnglishRepairs.length > 0) {
+    process.stdout.write(
+      `check-locale-only-edits: ${misplacedEnglishRepairs.length} locale value(s) exempted as ` +
+        "misplaced-English repairs\n(the base value was another key's English sentence, not a " +
+        'translation of this key):\n' +
+        `${misplacedEnglishRepairs.join('\n')}\n\n`
+    );
+  }
   if (sentinelRepairs.length > 0) {
     // Printed for the same reason as the two advisories around it.
     process.stdout.write(
@@ -993,19 +1866,20 @@ function main(argv: string[]): number {
       `check-locale-only-edits: ${findings.length} locale value(s) changed while their English did not.\n\n` +
         `${findings.join('\n')}\n\n` +
         'Each of these rewrote an already-naturalized translation with no English change\n' +
-        'to justify it. That is the signature of an over-scoped naturalization run: on\n' +
+        'to justify it, and the rewrite states a fact differently from English (the "facts"\n' +
+        'line names which). That is the signature of an over-scoped naturalization run: on\n' +
         '2026-07-28 exactly this rewrote correct Korean pricing facts into invented ones\n' +
         '("1 Floating license" became "10"), and every other i18n gate passed it.\n\n' +
-        'If the rewrite is genuinely wanted (a quality fix to awkward phrasing), make it\n' +
-        'in a commit that touches only translations and say so in the message, then\n' +
-        're-run with --base pointing past it.\n'
+        "A wanted rewording passes on its own when it keeps the English value's digits,\n" +
+        'currency, placeholders, URLs, e-mail addresses, code spans, HTML tags and product\n' +
+        'names. Make the translation carry those facts as English states them.\n'
     );
     return 1;
   }
 
   process.stdout.write(
     `check-locale-only-edits: OK - ${checkedKeys} changed locale value(s) vs ${base}, ` +
-      'each backed by an English change or catch-up on a key the base ledger did not vouch for ' +
+      'each backed by an English change, a repair or fact-preserving rewrite, or catch-up on a key the base ledger did not vouch for ' +
       `(${protectedAtBase} (locale, key) pairs protected at base, ${staleAtBase} stale there).\n`
   );
   return 0;

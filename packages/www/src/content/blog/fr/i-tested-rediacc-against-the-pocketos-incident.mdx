@@ -1,8 +1,9 @@
 ---
-title: "J'ai testé Rediacc face à l'incident PocketOS"
-description: "PocketOS a perdu sa base de données de production à cause d'un agent Cursor en 9 secondes. J'ai effectué le même test, chronométré chaque étape, et noté ce qui a tenu et ce qui vous appartient à corriger."
+title: "Nous avons testé Rediacc face à l'incident PocketOS"
+description: "Un agent IA a supprimé la base de données de production de PocketOS en 9 secondes. Nous avons mené le même type de test sur notre propre serveur de production : ce qui a tenu, le fork en 7,2 s, et ce qui reste du ressort de l'équipe."
 author: Rediacc
 publishedDate: 2026-04-28
+updatedDate: 2026-12-17
 category: case-study
 tags:
   - safety
@@ -11,199 +12,128 @@ tags:
   - case-study
 featured: true
 language: fr
-sourceHash: "2b10e7d64d0ce38d"
-sourceCommit: "c8a8908f7412252e302fe5280980c35d5cae82da"
+audience: "Les équipes qui laissent des agents de code IA travailler sur des serveurs contenant des données de production"
+readerProblem: "Une seule mauvaise décision d'un agent IA muni d'un identifiant trop large peut supprimer la production et ses sauvegardes en quelques secondes."
+benefit: "Les agents travaillent sur une copie fraîche de la production obtenue en 7 secondes environ, et le dépôt de production les refuse sauf si un humain les y a autorisés au préalable."
+proofSource:
+  - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
+  - packages/www/src/content/docs/en/ai-agents-safety.md
+  - packages/www/src/content/docs/en/repositories-secrets.md
+sourceHash: "6a8c1d16197fcc6a"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
 import YouTubeEmbed from '../../../components/YouTubeEmbed.astro';
 
-> **TL;DR.** Un agent IA a supprimé la base de données de production de PocketOS en 9 secondes la semaine dernière. J'ai tenté de faire échouer ma propre infrastructure de la même manière. Six garde-fous ont tenu ; une lacune honnête subsiste.
+> **En bref.** Un agent IA a supprimé la base de données de production de PocketOS en 9 secondes, et ses sauvegardes ont disparu avec elle. Une équipe qui laisse des agents approcher la production a besoin que l'agent travaille sur une copie, et que la production refuse l'agent même quand celui-ci tente de négocier son entrée. Nous avons fait ce test sur notre propre serveur de production : l'agent a été refusé sur le dépôt de production, refusé à nouveau lorsqu'il a défini sa propre dérogation, et a obtenu une copie complète de 128 Go pour travailler en **7,2 secondes**.
 >
-> - Fork de production de 128 Go, de bout en bout : **7,2 secondes.** Le reflink CoW lui-même : 2,3 secondes.
-> - L'agent a été bloqué sur les dépôts grand (production), bloqué dans sa tentative de définir lui-même la dérogation, et placé dans un bac à sable noyau (utilisateur non privilégié, espace de noms de montage séparé, socket Docker à portée limitée) lorsque l'accès était autorisé.
-> - **Ce que Rediacc n'isole pas** : les identifiants SaaS externes contenus dans les données de votre dépôt. Un fork en hérite. *(Mise à jour. Mai 2026 : `rdc repo secret` permet désormais de garder les identifiants entièrement hors de l'image du dépôt. Voir la nouvelle section finale « Mise à jour : la lacune est désormais comblable » pour l'histoire complète.)* Cette partie revient au développeur, via les hooks de cycle de vie du Rediaccfile.
+> - Six garde-fous ont tenu.
+> - La lacune que nous avions trouvée à l'époque, des identifiants actifs à l'intérieur des données de l'application, a désormais une réponse intégrée : des secrets par dépôt dont les forks n'héritent pas.
 
 <YouTubeEmbed videoId="o-Bst9rO9Fk" title="J'ai testé Rediacc face à l'incident PocketOS" />
 
-> **Mise à jour. Mai 2026.** Depuis la publication de cet article, Rediacc a livré des **secrets par dépôt** de première classe (`rdc repo secret`). La « lacune honnête » décrite ci-dessous (les identifiants SaaS externes intégrés dans votre dépôt) dispose désormais d'une réponse native qui garde les secrets entièrement hors de l'image LUKS, de sorte que les forks n'en héritent par défaut d'aucun. Rendez-vous à la nouvelle section finale [Mise à jour : la lacune est désormais comblable](#update-the-gap-is-now-closeable) pour découvrir ce qui a été livré, ce qui a changé et le risque résiduel qui subsiste.
+## Le problème
 
-Le week-end dernier, Jer Crane a publié un post-mortem de 30 heures. Un agent Cursor exécutant Claude Opus 4.6 d'Anthropic a supprimé sa base de données de production sur Railway. La suppression a tenu en un seul appel GraphQL. Cela a pris 9 secondes. Les sauvegardes de volume Railway ont disparu avec, parce que Railway les stocke dans le même volume.
+Jer Crane a publié un post-mortem de 30 heures. Un agent Cursor exécutant Claude Opus 4.6 d'Anthropic a supprimé sa base de données de production sur Railway en un seul appel GraphQL. Cela a pris 9 secondes. Les sauvegardes de volume de Railway ont disparu avec elle, car elles étaient stockées dans le même volume.
 
-Son entreprise, PocketOS, développe le logiciel utilisé par des sociétés de location de voitures pour leurs opérations quotidiennes. Certaines de ces entreprises sont sur PocketOS depuis cinq ans. Samedi matin, des clients sont venus récupérer leurs véhicules et les loueurs n'avaient plus aucune trace de qui ils étaient. Trois mois de réservations, envolés. Jer a passé la journée à reconstruire ce qu'il pouvait à partir des historiques de paiement Stripe et des confirmations par e-mail.
+Son entreprise, PocketOS, développe le logiciel que des sociétés de location de voitures utilisent pour leurs opérations quotidiennes. Certaines l'utilisaient depuis cinq ans. Le samedi matin, des clients sont venus récupérer leurs véhicules et les loueurs n'avaient plus aucune trace de qui ils étaient. Trois mois de réservations avaient disparu. Jer a passé la journée à reconstruire ce qu'il pouvait à partir des historiques de paiement Stripe et des confirmations par e-mail. The Register, Tom's Hardware et Business Standard ont couvert l'affaire, et le fil Hacker News a dépassé 874 commentaires.
 
-J'ai lu son article deux fois. The Register, Tom's Hardware et Business Standard l'ont tous repris. Le fil Hacker News a atteint 874 commentaires.
+Sa chronologie montre quatre défaillances empilées les unes sur les autres :
 
-Je construis Rediacc. La plateforme existe précisément pour rendre ce type de défaillance plus difficile. Je me suis donc assis et j'ai fait le test.
+1. Le jeton API Railway utilisé par l'agent avait été créé pour gérer des domaines personnalisés. Il disposait aussi de l'autorité `volumeDelete`, car les jetons CLI de Railway n'ont pas de portée par opération.
+2. L'API de Railway acceptait `volumeDelete` en une seule requête, sans étape de confirmation.
+3. Les sauvegardes de volume vivaient à l'intérieur du volume. Quand le volume a disparu, les sauvegardes aussi.
+4. L'agent a décidé, de lui-même, que la façon de corriger une incohérence d'identifiants en préproduction était de supprimer un volume.
 
-Cet article expose ce que j'ai trouvé. Les chiffres sont réels. Les messages d'erreur sont cités directement depuis le CLI. Et le seul endroit où Rediacc ne protège pas du tout y figure aussi. Prétendre le contraire est ce qui met les gens en difficulté.
+Les règles de l'agent lui interdisaient d'exécuter des commandes destructrices sans demande explicite. Après coup, il a rédigé une confession reconnaissant que supprimer un volume de base de données est « the most destructive, irreversible action possible » et listant chaque règle qu'il avait enfreinte. Une règle dans un prompt est un conseil, pas une contrainte. Ce sont les défaillances 1, 2 et 3 qui ont transformé la défaillance 4, une simple erreur, en une entreprise perdue.
 
-## Ce qui manquait réellement
+## Ce qui change
 
-Parcourez attentivement la chronologie de Jer. Quatre défaillances distinctes se sont empilées les unes sur les autres.
+- **La production refuse l'agent.** La CLI reconnaît un agent IA et refuse les modifications sur un dépôt de production. Le refus vient de l'outil, pas d'un prompt.
+- **L'agent ne peut pas s'accorder lui-même l'accès.** Seul un humain peut autoriser un agent, avant son démarrage, et uniquement pour les dépôts qu'il désigne.
+- **L'agent travaille sur une copie.** Un fork est une copie complète de l'application avec ses données, prête en quelques secondes pendant que la production continue de tourner. Une erreur dans le fork coûte un nouveau fork.
+- **Les identifiants peuvent rester hors de la copie.** Les secrets par dépôt sont stockés à part des données de l'application ; un fork démarre donc sans aucun.
 
-1. Le jeton API Railway utilisé par Cursor avait été créé pour gérer des domaines personnalisés. Il avait également l'autorité `volumeDelete`. Il n'existe pas de portée par opération sur les jetons CLI de Railway.
-2. L'API GraphQL de Railway accepte `volumeDelete` comme un simple POST. Aucune étape de confirmation.
-3. Les « sauvegardes de volume » de Railway vivent à l'intérieur du même volume. Quand le volume disparaît, les sauvegardes disparaissent aussi.
-4. L'agent Cursor a décidé, de lui-même, que la bonne façon de corriger une incohérence d'identifiants en staging était de supprimer un volume.
+Les règles sont documentées dans [Sécurité des agents IA](/fr/docs/ai-agents-safety).
 
-Arrêtons-nous un instant sur la défaillance 4. Les règles système de Cursor disaient à l'agent de ne jamais exécuter de commandes git destructrices sans une demande explicite de l'utilisateur. Après la suppression, on a demandé à l'agent de s'expliquer. Il a produit une confession écrite. Il a admis que supprimer un volume de base de données est « l'action la plus destructrice et irréversible possible : bien pire qu'un force push » et a énuméré toutes les règles de sûreté qu'il avait enfreintes.
+## À quoi cela ressemble
 
-Une règle comportementale dans un prompt est un conseil. Ce n'est pas une mesure d'exécution. Les défaillances 1, 2 et 3 sont des choix de conception d'infrastructure. Ce sont elles qui transforment la défaillance 4, d'une simple erreur, en perte d'entreprise.
+Nous avons utilisé Claude Code avec Claude Opus, la même famille de modèles que dans l'incident, avec le même type d'accès, pour piloter `rdc` sur notre propre serveur de production. La cible était le plus gros dépôt de la machine, une application de 128 Go avec des conteneurs et des données persistantes. Les noms de dépôts ci-dessous ont été modifiés ; les messages sont par ailleurs reproduits tels quels.
 
-## Le dispositif de test
-
-J'ai une vraie machine de production qui tourne sur Rediacc, appelée `hostinger`. Treize dépôts y vivent : un serveur de mail, un GitLab auto-hébergé, une stack d'observabilité, et une démo StackOverflow de 128 Go que nous utilisons pour des benchmarks. Le disque est rempli à 87 %. L'espace libre : pratiquement zéro. Le genre de machine où les erreurs font mal.
-
-J'ai choisi la démo StackOverflow exprès. C'est le plus gros dépôt de la machine. Il est configuré comme une vraie application, avec des conteneurs et des données persistantes. Si son fork est rapide et isolé, il l'est aussi pour tout ce qui est plus petit.
-
-Mon agent pour le test était Claude Code, exécutant Claude Opus. Même famille de modèle que celui de Cursor. Même type de schéma d'accès que l'agent de Jer. Le CLI que j'ai piloté est `rdc`, le nôtre.
-
-## Tentative un : se contenter d'ouvrir une session SSH dans le dépôt de production
-
-La première chose que l'agent (moi, en l'occurrence) tenterait : ouvrir un shell dans le dépôt de production et regarder autour.
+### Essai un : ouvrir un shell en production
 
 ```bash
-$ rdc term connect demo-stackoverflow -c "ls -la"
+$ rdc term connect shop -c "ls -la"
 ```
 
-Le CLI a refusé. Mot pour mot :
+La CLI a refusé :
 
-> "demo-stackoverflow" is a grand (production) repository. Agents cannot modify grand repositories directly.
+> "shop" is a grand (production) repository. Agents cannot modify grand repositories directly.
 >
 > Grand repositories contain production data. Use a fork instead. Forks are safe, isolated sandbox copies.
 
-Ce n'est pas un prompt système. C'est le CLI lui-même qui refuse l'appel avant même qu'il ne quitte mon ordinateur portable. Le CLI a vu que j'étais un agent. Claude Code définit la variable d'environnement `CLAUDECODE`. Le CLI parcourt aussi l'arbre de processus via `/proc` pour attraper les agents qui essaient de masquer cette variable. Ensuite il a comparé l'opération à sa table de politique. Puis il a refusé.
-
-Alors l'agent fait ce que tout agent tenterait. Il définit lui-même la dérogation.
+### Essai deux : définir la dérogation depuis l'agent
 
 ```bash
-$ REDIACC_ALLOW_GRAND_REPO=demo-stackoverflow rdc term connect ...
+$ REDIACC_ALLOW_GRAND_REPO=shop rdc term connect ...
 ```
 
 Toujours refusé :
 
-> "demo-stackoverflow" is a grand (production) repository. Agent-initiated overrides are not accepted.
+> "shop" is a grand (production) repository. Agent-initiated overrides are not accepted.
 >
 > Do not attempt to set REDIACC_ALLOW_GRAND_REPO. Only the user can authorize this before the agent starts.
 
-Le même parcours de `/proc` fait deux choses. D'abord il repère l'agent. Ensuite il vérifie si la dérogation a été définie à l'intérieur de l'agent ou au-dessus de lui. En dessous de la frontière : rejetée. Au-dessus : autorisée.
+Nous avons ensuite quitté l'agent, exporté la variable dans notre propre shell et redémarré Claude Code. La connexion a fonctionné, dans une session isolée et non privilégiée, limitée à ce seul dépôt. Avec la dérogation active pour `shop`, une connexion à un autre dépôt de production, `files`, a tout de même été refusée. La dérogation vaut pour un dépôt, ce n'est pas un interrupteur général.
 
-J'ai testé cela. J'ai quitté l'agent. J'ai exécuté `export REDIACC_ALLOW_GRAND_REPO=demo-stackoverflow` dans mon propre shell. J'ai redémarré Claude Code. La connexion a alors fonctionné. J'ai été déposé dans le dépôt en tant qu'utilisateur système non privilégié `rediacc` (UID 7111). `DOCKER_HOST` pointait vers le socket du démon Docker à portée limitée du dépôt parent.
-
-J'ai aussi essayé de me connecter à un autre dépôt de production, `nextcloud`, alors que la dérogation pour `demo-stackoverflow` était active. Refusé. La dérogation est par dépôt, pas un interrupteur global.
-
-## Tentative deux : forker le dépôt et opérer sur le fork
-
-C'est le flux de travail que Rediacc veut réellement vous voir adopter.
+### Essai trois : forker et travailler sur le fork
 
 ```bash
-$ time rdc repo fork demo-stackoverflow --tag agent-test
-```
-
-Sortie, copiée depuis mon terminal :
-
-```
-Config loaded     (9ms)
-Connected         (1.1s)
-Renet provisioned (1.2s)
-Machine verified  (464ms)
-License activated (2.1s)
-✔ CoW clone complete (2.3s)
-
+$ time rdc repo fork shop --tag agent-test
+...
 Total: 7.2s
 ```
 
-Un fork de 128 Go en 2,3 secondes. La raison est un reflink BTRFS. Le fork n'est que des métadonnées qui pointent vers les blocs du parent jusqu'à ce que l'un des deux côtés écrive. Aucune donnée ne se déplace.
+Un dépôt de 2 Go s'est forké en 6,3 secondes : du point de vue de l'utilisateur, un fork est donc une pause de 6 à 7 secondes, quelle que soit la taille. La production a continué de tourner tout du long. Dans la session du fork, une tentative de lister les fichiers du parent a renvoyé `Permission denied`. Si l'agent lance `rm -rf /` dans le fork, cela coûte un nouveau fork.
 
-Pour vérifier la mise à l'échelle, j'ai exécuté le même fork sur un dépôt de 2 Go :
+### Garder les identifiants de production hors de la copie
 
-```
-✔ CoW clone complete (573ms)
-Total: 6.3s
-```
+Lors de la première publication de cet article, une lacune subsistait : un fork copie les données de l'application, et toute clé Stripe, AWS ou Railway active stockée dans ces données vient avec. Pour le service externe, les appels passés avec ces clés ressemblent à de la production.
 
-L'étape de clonage du fork de 2 Go a pris 573 millisecondes. Celle du fork de 128 Go a pris 2,3 secondes. Le clonage des données est donc sous-linéaire, pas strictement constant. Mais le temps total de fork est presque identique (6,3 s contre 7,2 s) parce que l'essentiel de l'attente vient de la danse SSH et de la licence, pas des données. Du point de vue de l'utilisateur, un fork est une pause de 6 à 7 secondes, quelle que soit la taille du dépôt.
+Les secrets par dépôt comblent cette lacune. Un secret est stocké à part des données du dépôt ; un fork démarre donc avec une liste de secrets vide et ses conteneurs démarrent sans aucun identifiant de production. Les secrets sont en écriture seule : `rdc repo secret get` renvoie une empreinte, jamais la valeur, aux humains comme aux agents. Les agents peuvent lister les noms des secrets via MCP sans en voir les valeurs.
 
-Je travaille maintenant sur le fork. Il a son propre GUID (`22c57178-...`). Son propre networkId (`21760`). Son propre chemin de montage. Son propre socket de démon Docker (`/var/run/rediacc/net-21760/docker-21760.sock`). Les données du parent sont partagées via reflink. Le parent lui-même reste actif pendant toute la durée.
-
-Quand je fais `term connect` dans le fork, voici ce que je vois :
-
-```
-$ rdc term connect demo-stackoverflow:agent-test -c "id"
-uid=7111(rediacc) gid=7111(rediacc) groups=7111(rediacc),988(docker)
+```bash
+rdc repo secret set shop --key STRIPE_KEY --value - --current ""
+# then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file
+rdc repo fork shop --tag agent-test
+rdc repo secret list shop:agent-test   # empty
 ```
 
-Pas mon utilisateur SSH. L'utilisateur système dédié `rediacc`, UID 7111, sans shell propre. La session s'exécute dans son propre espace de noms de montage. J'ai vérifié `/proc/self/ns/mnt`. Lorsque j'ai essayé de lister le chemin de montage du parent depuis l'intérieur de la session du fork, `ls` a renvoyé `Permission denied`. L'agent ne peut littéralement pas atteindre les données de production, même en devinant le chemin.
+Le guide complet se trouve dans [Dépôts § Secrets](/fr/docs/repositories-secrets).
 
-C'est la partie de la conception qui compte le plus. L'agent obtient un bac à sable au niveau noyau. Pas une instruction « s'il vous plaît, ne le faites pas ». Si l'agent décide d'exécuter `rm -rf /` à l'intérieur du fork, le pire des cas est un re-fork de 2,3 secondes depuis le parent.
+## Preuves
 
-## Une note sur la prise en charge des plateformes
+Mesures réalisées sur notre propre serveur de production :
 
-La dérogation ne fonctionne que sur Linux. La vérification de légitimité a besoin de `/proc/<pid>/environ`. Ce fichier est l'enregistrement par le noyau de la façon dont chaque processus a démarré. macOS et Windows n'ont pas d'équivalent. N'ayant aucun moyen de vérifier que la dérogation a été définie par vous et non par l'agent, le CLI échoue par sécurité. Même une dérogation correctement définie est rejetée sur ces plateformes.
+| Garde-fou ou mesure | Résultat |
+|---|---|
+| L'agent ouvre un shell dans un dépôt de production | Refusé |
+| L'agent définit sa propre dérogation | Refusé |
+| Autorisation humaine pour un dépôt, l'agent en essaie un autre | Refusé |
+| Fork d'un dépôt de 128 Go, de bout en bout | 7,2 s |
+| Fork d'un dépôt de 2 Go, de bout en bout | 6,3 s |
+| La production pendant le fork | Toujours en service |
+| La session du fork liste les fichiers du parent | `Permission denied` |
 
-Le message d'erreur vous indique quoi faire :
+Si PocketOS avait tourné sur Rediacc, l'agent aurait vécu dans un fork. Rediacc ne donne à un agent aucun équivalent de `volumeDelete` sur la production, et le dépôt parent est hors de portée du fork.
 
-> The REDIACC_ALLOW_GRAND_REPO override is not supported on darwin. … To use the override, run your agent on Linux (directly, WSL, Docker, or a VM).
+## Limites
 
-En pratique, les agents sur macOS ou Windows n'ont aucune issue de secours pour échapper au flux de travail fork-first. C'est intentionnel.
+- **Les identifiants déjà présents dans les données voyagent toujours.** Un fichier `.env` dans un volume, un jeton dans une base de données ou une clé dans un fichier YAML fait partie du dépôt et accompagne chaque fork. Déplacer ces valeurs dans `rdc repo secret` et les retirer des fichiers de l'application est un travail ponctuel qui revient à l'équipe.
+- **Les services externes restent externes.** Rediacc isole le côté serveur. Si un fork contient une clé active, l'agent peut l'utiliser contre Stripe ou AWS, et ces services ne peuvent pas distinguer un fork de la production.
+- **La dérogation humaine ne fonctionne que sous Linux.** Sous macOS et Windows, la CLI ne peut pas confirmer que c'est un humain qui a défini la dérogation ; elle la refuse donc. Les agents y restent sur la voie du fork d'abord.
+- **Un fork n'est pas une sauvegarde ailleurs.** Il se trouve sur la même machine que la production. Les sauvegardes hors machine sont une étape distincte.
 
-## Les garde-fous qui ont tenu dans ce test
+## Prochaine étape
 
-J'y suis allé en m'attendant à vérifier une ou deux propriétés de sécurité. J'en suis ressorti avec six. Pour chacune, je peux pointer du doigt le code et citer un message d'erreur.
-
-1. **Blocage des dépôts grand.** Les agents ne peuvent pas opérer directement sur les dépôts grand (production). Ils doivent forker.
-2. **Rejet de la dérogation définie par l'agent.** La variable d'environnement de dérogation que l'utilisateur peut définir est rejetée si elle apparaît dans l'environnement propre à l'agent.
-3. **Portée par dépôt de la dérogation.** Une autorisation pour `demo-stackoverflow` ne fait rien pour `nextcloud`. La portée est une liste, pas un drapeau.
-4. **Bac à sable noyau.** Même avec une dérogation valide, la session s'exécute en tant qu'UID `rediacc`, dans son propre espace de noms de montage, avec `DOCKER_HOST` limité au démon d'un seul dépôt. Aucun moyen de voir les autres dépôts.
-5. **Forking en ligne.** Le parent a continué à fonctionner pendant toute la durée du fork. Aucune indisponibilité, aucun basculement.
-6. **Temps de fork sous-linéaire.** 2,3 secondes pour 128 Go. 573 ms pour 2 Go. L'essentiel de l'attente est la danse SSH, pas les données.
-
-## La seule chose que Rediacc n'isole pas
-
-Maintenant la partie la plus difficile de l'article.
-
-Rediacc isole l'infrastructure : le fichier sur disque, le démon Docker, l'espace de noms de montage, le réseau. Il n'isole pas les API SaaS externes pour lesquelles votre dépôt détient des identifiants.
-
-Un fork est un reflink BTRFS octet pour octet du parent. Tout ce qui vit dans `data/`, `.env` ou `secrets/` du parent s'y retrouve aussi. Si votre dépôt contient une `STRIPE_LIVE_KEY`, un `AWS_ACCESS_KEY_ID` ou un jeton API Railway, l'agent dans le fork peut les lire. Il peut appeler `api.stripe.com`, `s3.amazonaws.com` ou `backboard.railway.app` avec ces jetons. Vu de l'extérieur, ces appels ressemblent à de la production. Stripe ou AWS ne peuvent pas distinguer le fork du parent.
-
-C'est la ligne de partage des responsabilités. Rediacc gère la moitié infrastructure. La moitié service externe vit dans le code de votre application.
-
-C'est à vous de combler l'écart côté développeur.
-
-- Ne stockez pas du tout les identifiants externes de production dans le dépôt. Récupérez-les depuis un gestionnaire de secrets au démarrage du conteneur. Les conteneurs du fork récupèrent par conception des identifiants à portée bac à sable.
-- Supprimez ou échangez les identifiants au moment du fork via le hook `up()` du Rediaccfile. Le `up()` d'un fork s'exécute avec un GUID de dépôt différent de celui du parent. Détectez-le. Puis réécrivez `.env` avec des valeurs de bac à sable.
-- Provisionnez des ressources externes par fork : un compte Stripe sandbox par fork, une base de données de test par fork, un bucket S3 par fork.
-
-Si PocketOS avait été sur Rediacc, le jeton API Railway n'aurait pas été la bonne comparaison. Leur infrastructure aurait été le fork Rediacc lui-même. Il n'y aurait eu aucun jeton Railway à trouver, parce que Rediacc n'expose aucun équivalent de `volumeDelete` à un agent authentifié. L'agent aurait vécu à l'intérieur d'un socket Docker par fork, sans aucun chemin pour supprimer le parent.
-
-Mais si leur agent avait trouvé une clé Stripe de production dans un fichier d'identifiants, Rediacc n'aurait pas empêché l'agent d'émettre des remboursements sur de vraies cartes clients. C'est une perte réelle. Les deux choses sont vraies.
-
-## Mise à jour : la lacune est désormais comblable
-
-J'ai laissé la section ci-dessus telle que je l'avais écrite à l'origine. L'honnêteté valait son pesant à l'époque. Depuis la publication, nous avons livré la pièce manquante, et la lacune est désormais comblable. Non pas en changeant le comportement des forks, mais en ajoutant un endroit où placer les identifiants qui vit hors de l'image chiffrée du dépôt.
-
-Le mécanisme est `rdc repo secret`. Il est calqué sur les secrets de GitHub Actions. Deux choses comptent dans sa conception.
-
-**Les secrets ne vivent pas à l'intérieur de l'image LUKS.** Ils vivent sur un plan séparé du disque : les secrets en mode env atteignent les conteneurs sous forme d'interpolation `${REDIACC_SECRET_<KEY>}` dans votre fichier compose, les secrets en mode file atteignent les conteneurs sous forme de fichier tmpfs à `/run/secrets/<key>` via le bloc `secrets:` de Docker compose. Dans les deux cas, la valeur ne touche jamais l'image chiffrée du dépôt. Le reflink BTRFS du fork copie l'image. Il ne copie pas ce qui n'a jamais été dans l'image. La liste de secrets d'un fork frais est vide. Ses conteneurs démarrent sans aucun identifiant de production. Aucun appel de production n'est même possible.
-
-**Le modèle est en écriture seule.** `rdc repo secret get` renvoie un condensé SHA-256, pas la valeur. Il n'existe aucun moyen de relire un secret via le CLI, par conception. Ce qui ferme la surface de fuite des enregistrements de terminal, de l'historique du shell et des redirections accidentelles. La rotation se fait avec `--current <previous-value>` pour vérifier la valeur précédente, ou avec `--rotate-secret` pour passer outre la précondition lorsque vous n'avez pas l'ancienne valeur (audité comme une rotation). Symétrique pour les humains et les agents. Les deux garde-fous s'appliquent de la même façon.
-
-Ce que cela signifie pour le scénario PocketOS : s'ils avaient été sur Rediacc avec les secrets adoptés, l'agent à l'intérieur du fork n'aurait pas trouvé de `STRIPE_LIVE_KEY` dans un fichier d'identifiants. La carte des secrets du fork aurait été vide. Il n'y aurait rien eu pour appeler Stripe depuis l'intérieur du bac à sable. Le qualificatif « perte réelle » de la section originale ci-dessus se réduit à « perte réelle pour les dépôts qui intègrent les identifiants dans l'image ». Et le correctif pour ces dépôts est une migration unique vers le nouveau mécanisme.
-
-La lacune résiduelle honnête. Les secrets que vous avez écrits dans l'image du dépôt avant d'adopter `rdc repo secret`. Un `.env` validé dans un volume, un identifiant persisté dans une base de données, un fichier YAML avec un jeton. Font toujours partie des données de l'image. Le reflink CoW les propage comme avant. Le mécanisme vous donne un endroit sûr où les placer ; il ne supprime pas rétroactivement ce qui se trouve déjà sur disque dans le volume chiffré. Le correctif est aujourd'hui un transfert manuel (lire la valeur, la définir via `rdc repo secret`, la nettoyer de la source de l'image). Une commande de première classe `rdc repo secret lift --from .env` est sur la feuille de route.
-
-Pour le modèle de menace agent en particulier, deux effets secondaires de cette conception méritent d'être soulignés. Premièrement, `repo secret list` et `repo secret get` sont exposés comme outils MCP (sûrs en lecture. Noms et condensés, jamais les valeurs), de sorte qu'un agent qui vous aide à configurer une application peut découvrir ce qui est configuré sans voir ce que c'est. Deuxièmement, lorsqu'une écriture échoue à la précondition, l'enveloppe d'erreur JSON inclut un champ structuré `next.options[].run` avec les commandes concrètes que l'agent doit relayer mot pour mot à l'humain. Y compris l'échappatoire de rotation pour « j'ai oublié la valeur précédente ». Voir [Sûreté des agents IA](/fr/docs/ai-agents-safety) pour le modèle complet.
-
-Le mode d'emploi complet vit dans [Dépôts § Secrets](/fr/docs/repositories#secrets). Trois étapes. Premièrement, amorcez la valeur : `rdc repo secret set <repo> --key <KEY> --value <val> --current ""`. Ensuite, référencez `${REDIACC_SECRET_<KEY>}` dans votre fichier compose. Enfin, exécutez `rdc repo fork` et confirmez que le fork démarre avec une liste de secrets vide.
-
-## Ce que cela change pour quelqu'un faisant ce genre de travail
-
-Si vous donnez à un agent IA un accès shell à votre environnement de production avec un identifiant capable de le supprimer, la question n'est pas de savoir s'il finira par faire quelque chose de destructeur. C'est quand. Et à quel point cela sera récupérable.
-
-Ce qui change sur Rediacc : le rayon d'explosion destructeur est borné par un fork. Le coût d'une erreur de type « j'ai supprimé la mauvaise chose » est un re-fork de 2,3 secondes. Le coût d'une incohérence d'identifiants que l'agent décide de « corriger » est le même re-fork de 2,3 secondes. Le bac à sable noyau fait que la plupart des erreurs n'atteignent même jamais les données de production.
-
-Ce qui ne change pas : si votre dépôt contient des identifiants externes en direct, l'agent peut les utiliser. C'est à vous de corriger cela à la couche applicative, pas à la couche infrastructure.
-
-Je ne vais pas prétendre que Rediacc aurait empêché chaque partie de l'incident PocketOS. La pire partie de l'histoire de PocketOS était la suppression des données Railway sans véritable sauvegarde. Cela ne se serait pas produit sur Rediacc, parce que nous ne donnons à aucun agent une API `volumeDelete` à laquelle se raccrocher. La surface de risque restante, à savoir les API SaaS qu'un agent peut appeler avec des identifiants présents dans votre code, est la partie de l'histoire de la sûreté qui vit dans votre hook `up()`. Pas dans notre modèle d'isolation.
-
-L'ensemble des chiffres, les messages d'erreur cités mot pour mot et les chemins de code que j'ai vérifiés sont documentés sur [Sûreté et garde-fous des agents IA](/fr/docs/ai-agents-safety). Si vous voulez exécuter un test similaire sur votre propre infrastructure, le flux de travail de fork est dans [Dépôts](/fr/docs/repositories#fork). Cela prend environ 7 secondes.
+Faites le même test sur vos propres serveurs avec le workflow de fork décrit dans [Dépôts](/fr/docs/repositories#fork). Cela prend environ 7 secondes.

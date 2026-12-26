@@ -1,0 +1,52 @@
+{
+  "command": "job status",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-status",
+      "titleKey": "console.animations.cmd.job-status.steps.read-status.title",
+      "detailKey": "console.animations.cmd.job-status.steps.read-status.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "jobId": {
+      "from": "args",
+      "path": "job-id",
+      "required": true
+    },
+    "machine": {
+      "from": "args",
+      "path": "machine"
+    },
+    "status": {
+      "from": "output",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.job-status.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.job-status.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events: the machine is resolved from -m or the local ticket, then one renet job status call returns the whole status."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/job.ts:235",
+      "packages/cli/src/services/executor/job-remote.ts:133",
+      "packages/cli/src/services/executor/job-remote.ts:168"
+    ]
+  }
+}

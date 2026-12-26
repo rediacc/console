@@ -1,6 +1,6 @@
 ---
 title: "Temizleme"
-description: "Sahipsiz yedekleri, eski anlık görüntüleri, depo görüntülerini ve yerel yapılandırma artıklarını kaldırarak disk alanı kazanın ve durumu tutarlı tutun."
+description: "Disk alanını geri kazanmak ve durumu tutarlı tutmak için yetim veri deposu yapıtlarını, bilinmeyen depo imajlarını ve yerel yapılandırma kalıntılarını kaldırın."
 category: "Guides"
 tags:
   - storage
@@ -8,233 +8,89 @@ tags:
 subcategory: data-protection
 order: 12
 language: tr
-sourceHash: "7f1821cd35a53d7b"
-sourceCommit: "3bd4b6e7faf8cd6cb396d19e31b222cbc97d1ff4"
+sourceHash: "a63464e9e3a3cc7c"
+sourceCommit: "ef975d74822133e39fbc895373b1091e5d4bf30c"
 ---
 
 # Temizleme
 
-Temizleme, artık canlı bir kaynağa karşılık gelmeyen durumu tarar. İki komut iki farklı kapsamı kapsar. Chunk deposundaki anlık görüntüler bunların dışındadır: sunucu onları bir [saklama ilkesine](#backup-snapshots) göre, soy hattı ve yedek akışı bazında temizler.
+Temizleme, artık canlı bir kaynakla eşleşmeyen durumu kaldırır. İki komut iki kapsamı kapsar ve biri diğeri olmadan çalışır. İkisi de varsayılan olarak değişiklikleri uygular; bu yüzden önce `--dry-run` çalıştırın. Deneme çalıştırması ne makineye ne de yapılandırmaya bir şey yazar.
 
-| Komut | Neyi temizler | Doğruluk kaynağı nerede yaşar |
-|---|---|---|
-| `rdc machine prune <machine>` | Makine üzerindeki veri deposu yapıtaşları (her zaman); sahipsiz veya unknown depo görüntüleri (isteğe bağlı) | Yerel CLI yapılandırması + makinenin `.interim/state` aynası |
-| `rdc config prune` | Yerel yapılandırma artıkları (sertifika önbelleği, süresi dolmuş arşivler, askıdaki çapraz referanslar) | Yalnızca yerel CLI yapılandırması |
+| Komut | Temizlediği |
+|---|---|
+| `rdc machine prune <machine>` | Makinedeki veri deposu yapıtları ve isteğe bağlı olarak yetim veya bilinmeyen depo imajları |
+| `rdc config prune` | Yerel yapılandırmadaki kalıntılar: sertifika önbelleği, süresi dolmuş arşivler, sarkan başvurular |
 
-İkisi birbirinden bağımsızdır. Birini diğeri olmadan çalıştırabilirsiniz. Aşağıdaki [Güvenlik Modeli](#safety-model) altında açıklanan ortak bir güvenlik modelini paylaşırlar.
+Parça deposundaki anlık görüntüler burada temizlenmez. Sunucu bunları bir [saklama politikası](/tr/docs/backup-restore-retention) altında temizler. Canlı depoların içindeki alanı geri kazanmak için [`rdc repo trim`](/tr/docs/repositories-storage#reclaim-space-with-trim) kullanın.
 
-Temizleme, silinen kaynakların geride bıraktığı durumu kaldırır. *Canlı* depoların kapladığı alanı geri kazanmak için (dosya sistemlerinin serbest bıraktığı ancak havuzun hâlâ tuttuğu bloklar) bunun yerine [`rdc repo trim`](/tr/docs/repositories#reclaim-space-trim) kullanın; ikisi birbirini tamamlar.
-
-## Bağlama güvenliği ön denetimi
-
-`machine prune --prune-unknown`, herhangi bir şey silmeden önce bir **bağlama güvenliği ön denetimi** çalıştırır: makineyi şu anda bağlı veya çalışan depolar için sorgular, silme adaylarıyla kesişimini alır ve **makinede hâlâ canlı olan bir adayı silmeyi reddeder**. Canlı bir depo görüntüsünü silmek gerçek bir veri kaybı tuzağıdır. Ön denetim bunu kazara yapmayı imkânsız kılar.
-
-Geçersiz kılmak için (nadir; yalnızca canlı durumun yanlış olduğundan gerçekten emin olduğunuzda) `--force-delete-mounted` geçirin. Bu, `--force` bayrağından (arşiv ek süresini kontrol eder) ayrı bir bayraktır, böylece iki kaçış noktası ayrı kalır.
-
-## Yedek Anlık Görüntüleri
-
-`rdc backup snapshot` ile yüklenen anlık görüntüler chunk deposunda durur ve onları sunucu temizler. İstemci tarafında bir prune komutu yoktur: ne kadar geçmişin tutulacağını belirtin, gerisini sunucu siler.
-
-Bir politika, deponun soy hattına aittir; böylece bir depo ve fork'ları onu paylaşır ve tek bir yedek akışı (bir makinedeki bir depo) için geçersiz kılınabilir. Her akış ayrıca politika ne derse desin en yeni anlık görüntülerini ve güncel çapasını korur; böylece bir tarama hiçbir akışı çaresiz bırakmaz.
+## Makine temizliği
 
 ```bash
-# Geçerli politikayı ve nereden geldiğini göster
-rdc backup retention my-app
-
-# Bir sonraki taramanın neyi sileceğini ve ne kadar yer açacağını silmeden gör
-rdc backup retention preview my-app
-
-# 7 günlük, 4 haftalık ve 6 aylık anlık görüntü tut
-rdc backup retention set my-app --keep-daily 7 --keep-weekly 4 --keep-monthly 6
-
-# Yalnızca tek bir akışı geçersiz kıl
-rdc backup retention set my-app --stream <stream-id> --keep-last 3
-
-# Tüm anlık görüntüleri yeniden tut
-rdc backup retention clear my-app
-
-# Tek bir anlık görüntüyü hemen sil; sonraki çöp toplama onun özel verisini boşaltır
-rdc backup snapshots delete my-app <snapshot-id>
-```
-
-İlke kuralları için [Yedekleme ve Geri Yükleme](/tr/docs/backup-restore#retention) bölümüne, deponun şu anda neleri barındırdığı için `rdc backup usage` komutuna bakın.
-
-## Machine Prune
-
-Makine üzerindeki kaynakları üç aşamada temizler. 1. Aşama her zaman çalışır; 2. ve 3. aşamalar isteğe bağlı olup birlikte kullanılabilir.
-
-### 1. Aşama: Veri deposu temizliği (her zaman çalışır)
-
-Bir depo silindiğinde veya makine düzeyinde bir yeniden düzenleme bir adlandırma kuralını geri çektiğinde geride kalabilecek her tür kaynağı kaldırır. Her kategori bağımsız olarak taranır ve temizleme tek bir idempotent geçiştir, bu nedenle prune'u tekrar tekrar çalıştırmak güvenlidir ve temiz bir veri deposunda yakınsar.
-
-| Kategori | Neyi kaldırır |
-|----------|---------------|
-| Boş bağlama dizinleri | Destekleyen depo görüntüsü olmayan `mounts/<guid>/` dizinleri |
-| Sahipsiz immovable dizinleri | Destekleyen depo görüntüsü olmayan `immovable/<guid>/` dizinleri |
-| Eski kilit dosyaları | Silinen depolar için `repositories/.lock-<guid>` |
-| Eski yedek anlık görüntüleri | Sonlandırılan yedekleme çalıştırmalarından geriye kalan `.snapshot-*` ve `.backup-*` |
-| Sahipsiz VS Code sandbox dizinleri | Makinede artık aktif olmayan depolar için `.interim/sandbox/<name>` |
-| Sahipsiz iptables zincirleri | Silinen ağlar için `REDIACC_WILDCARD_<N>` ve `DOCKER_ISOLATED_NET_<N>` zincirleri |
-| Sahipsiz authorized_keys girdileri | `--guid` değeri artık aktif bir bağlama dizinine eşlenmeyen `sandbox-gateway <repo> --guid <uuid>` satırları |
-
-authorized_keys taraması `/home/*/.ssh/authorized_keys` ve `/root/.ssh/authorized_keys` dosyalarına bakar. Bir girdi yalnızca `--guid` etiketi canlı bir bağlama dizini GUID'ine eşlenirse korunur, bu nedenle şu anda makinede dağıtılmış depolar, adları diskte herhangi bir yerde görünse de görünmese de her zaman korunur. renet `--guid` etiketini eklemeye başlamadan önce yazılan eski girdiler doğrulanamaz ve her zaman sahipsiz olarak raporlanır.
-
-```bash
-# Dry-run, neyin kaldırılacağını gösterir (değişiklik uygulanmaz)
 rdc machine prune server-1 --dry-run
-
-# Temizliği yürüt
 rdc machine prune server-1
 ```
 
-> **Zincirleme temizlik.** Bazı kategoriler öncekilere bağlıdır. Örneğin, boş bağlama dizinlerini silmek, destekleyen bağlaması az önce kaybolan ek sandbox sahipsizlerini ortaya çıkarabilir. `rdc machine prune` komutunu ikinci kez çalıştırmak zinciri yakalar ve temizliği bitirir. Yapılacak bir şey kalmadığında son dry-run `No orphaned resources found. Datastore is clean.` mesajıyla sonlanır.
+Temel çalıştırma, silinen depoların geride bıraktıklarını temizler: boş bağlama dizinleri, eski kilit dosyaları, sonlandırılmış yedek çalıştırmalarından kalan anlık görüntüler, yetim VS Code sandbox'ları, yetim güvenlik duvarı zincirleri ve artık etkin olmayan depoların yetim SSH `authorized_keys` girdileri. Bazı kategoriler diğerlerini açığa çıkarır; bu yüzden ikinci bir çalıştırma art arda gelenleri yakalar. Temiz bir veri deposu, deneme çalıştırmasını `No orphaned resources found. Datastore is clean.` ile bitirir.
 
-### 2. Aşama: `--orphaned-repos` (kaba)
+### Depo imajlarını silme
 
-`--orphaned-repos` ile CLI, makinedeki **herhangi bir** yerel yapılandırma dosyasında görünmeyen depo görüntülerini de siler.
+İsteğe bağlı iki bayrak ayrıca depo imajlarını siler. İkisi de önce denetler: makinede bağlı veya çalışan bir depo bildirilir ve atlanır; `--force-delete-mounted` bunu geçersiz kılar.
 
-```bash
-rdc machine prune server-1 --orphaned-repos --dry-run
-rdc machine prune server-1 --orphaned-repos
-```
+- `--orphaned-repos` kabadır. `~/.config/rediacc/` içindeki hiçbir yapılandırma dosyasının adını vermediği her imajı siler; başka araçlarla yapılan fork'lar dahil.
+- `--prune-unknown` cerrahidir ve rutin temizlik için seçimdir. Yalnızca bu yapılandırma dosyalarının hiçbirinde bulunmayan ve makinenin durum aynasında fork işareti taşımayan imajları siler.
 
-Bu **kabadır**. Yerel yapılandırmanızda olmayan her şeyi siler; başka araçların yönettiği meşru çatallar veya başka bir operatörün CLI checkout'u dahil. renet `.interim/state` aynası bir depoyu doğru şekilde çatal olarak tanımlasa bile, yerel yapılandırma onu hiç görmediyse bu aşama yine de onu kaldırır. Muhafazakâr olmak istediğinizde 3. Aşama (`--prune-unknown`) tercih edin.
+Bir yapılandırmanın adını verdiği imaj asla silinmez; yapılandırmada kayıtlı bir fork'un türediği imaj da silinmez. Böyle bir üst imajı kaldırmak için önce fork'larını silin: çalıştırma onların adlarını verir. `--force` yalnızca arşivlenmiş imajların ek süresini sona erdirir. Hiçbir soruyu atlamaz. Hesap sunucusunda saklanan bir yapılandırmanın hem sunucudaki kopyası hem de yerel dosyası okunur; bu yüzden henüz yüklenmemiş yerel bir değişiklik de sayılır. Okunamayan bir yapılandırma, `--force` ile bile çalıştırmanın reddedilmesine yol açar ve komut sıfırdan farklı bir kodla çıkar.
 
-### 3. Aşama: `--prune-unknown` (cerrahi)
+Her silmeden hemen önce makine ve tüm yapılandırmalar yeniden okunur. Bu arada bağlanan, geri yüklenen veya kaydedilen bir imaj atlanır ve çalıştırma nedenini belirtir. Bir yapılandırma işlemin ortasında artık okunamaz hale gelirse çalıştırma durur, neyi sildiğini ve neyi bıraktığını JSON çıktısında da bildirir ve 1 koduyla çıkar.
 
-`--prune-unknown` ile CLI yalnızca **her iki** sinyalin de sınıflandıramadığı depoları siler: herhangi bir yerel yapılandırmada olmayan **ve** makinenin `.interim/state` aynasında çatal işaretli girişi olmayan (bkz. [Depolar. `Type` sütunu](/tr/docs/repositories#type-column-and-the-state-mirror)).
+Web konsolunda ve `rdc serve` üzerinden bir çalıştırma yalnızca tek bir yapılandırmayı okur. O yapılandırmanın kendisinin arşivlediği imajları listeler ve hiçbirini silmez. Onları silmek için komutu bir bilgisayarda `rdc` ile çalıştırın.
+
+### Bilinmeyen imajları `--prune-unknown` ile silme
 
 ```bash
 rdc machine prune server-1 --prune-unknown --dry-run
 rdc machine prune server-1 --prune-unknown
 ```
 
-Pratikte rutin temizlik için istediğiniz `--prune-unknown`'dur; `--orphaned-repos` yalnızca yerel yapılandırmanızın makinedeki her deponun eksiksiz ve yetkili envanteri olduğundan emin olduğunuzda doğrudur. Ayna öncesi eski sahipsiz girişler ve yapılandırma girişi yanlışlıkla silinmiş depolar her ikisi de "unknown" kovasına düşer. Gerçekten belirsizdirler ve cerrahi bayrak operatörden bunu açıkça onaylamasını ister.
+Durum aynası var olmadan önce oluşturulan ve o zamandan beri yeniden bağlanmayan depolar, ne olurlarsa olsunlar `rdc repo list -m` çıktısında `unknown` olarak görünür. Silmeden önce deneme çalıştırmasını gözden geçirin.
 
-Bağlama güvenliği ön denetimi bu aşamada da çalışır: `--machine` üzerinde şu anda bağlı olan bir depo, `--force-delete-mounted` geçirilmedikçe raporlanır ve atlanır.
+Bir fork'u `rdc repo up` ile başlatmak onun fork olduğunu kaydeder ve `--prune-unknown`, kayıtlı bir fork'u asla silmez. Yalnızca bir yapılandırmanın adlandırdığı bir depo bu şekilde başlatılabilir. Asıl bir depo ancak bu bilgisayarın okuyabildiği bir yapılandırmayla korunur. Listedeki bir imaj başka bir bilgisayardaki bir yapılandırmaya aitse komutu burada `--dry-run` olmadan çalıştırmayın: çalıştırma o imajı silebilir.
 
-```bash
-# Birleşik: cerrahi çatal-farkındalıklı yol ile tam makine temizliği
-rdc machine prune server-1 --prune-unknown
-```
+Çalıştırma, her imajın GUID'ini, boyutunu ve yaşını, ayrıca okuduğu yapılandırmaları listeler. Başka bilgisayarlardaki yapılandırmalar bunların arasında değildir; bu yüzden onlardan birinin kullandığı bir imaj listede olabilir.
 
-## Config Prune
+## Yapılandırma temizliği
 
-`~/.config/rediacc/<config>.json` adresindeki **yerel yapılandırma dosyasının içindeki** eski artıkları tarar. Tamamen yereldir. SSH yok, renet çağrısı yok. Üç kova temizlenir:
+`rdc config prune` yalnızca yerel yapılandırma dosyası üzerinde, SSH olmadan çalışır. Üç kovayı temizler:
 
-1. **ACME sertifika önbelleği girişleri**. Bağlantı noktaları (GUID, depo adı veya makine adı) artık aktif yapılandırmada olmayanlar. Sertifika joker karakterleri hiçbir yere yönlendiremez, bu nedenle ölü ağırlıktırlar.
-2. **Süresi dolmuş arşivlenmiş depolar**. `resources.deletedRepositories[]` içindeki, `deletedAt` değeri `defaults.pruneGraceDays`'tan (varsayılan 7 gün) eski olan girişler. Ek süre içindeki girişler raporlanır (kalan günlerle birlikte) ve korunur.
-3. **Yapılandırma kovaları arasındaki askıdaki çapraz referanslar:**
-   - `resources.machines.<m>.backupStrategies[]` içinde artık var olmayan bir stratejiyi adlandıran girişler.
-   - `resources.backupStrategies.<s>.exclude[]` ve `include[]` içinde artık var olmayan bir depoyu adlandıran girişler.
+1. Deposu, makinesi veya GUID'i artık yapılandırmada olmayan **sertifika önbelleği girdileri**.
+2. Yapılandırmadaki başka bir girdide aynı disk anahtarı varsa, 90 günden uzun süre önce silinmiş **süresi dolmuş arşivlenmiş depolar**. Bir disk anahtarının tek kopyasını içeren girdi ne kadar eski olursa olsun kalır ve komut onun adını bildirir. Daha yeni girdiler kalan günlerle bildirilir.
+3. **Sarkan başvurular**: artık var olmayan bir stratejiye bağlı bir makine ve artık var olmayan bir depoyu adlandıran strateji filtreleri. Bir yedek stratejisinin `--include` listesindeki bir depo yalnızca silinmişse ya da bir soru sorulduktan sonra listeden çıkarılır, çünkü adı değiştirilen bir uygulama yedeğini kaybederdi. Yeni adı kesin olarak belliyse liste bu adı izler. Bir listedeki son ad her zaman kalır, çünkü boş bir liste tüm özgün depolar anlamına gelir.
 
 ```bash
-# Yalnızca önizleme
 rdc config prune --dry-run
-
-# Uygula (varsayılan davranış)
 rdc config prune
-
-# Tek bir kovaya kısıtla
 rdc config prune --certs-only
 rdc config prune --archives-only
 rdc config prune --refs-only
-
-# Ek süreden bağımsız olarak TÜM arşivlenmiş depoları sil
-rdc config prune --purge-archived
-
-# Bu çağrı için arşiv ek süresini geçersiz kıl
-rdc config prune --grace-days 30
 ```
 
-### Neye dokunmaz
+| Bayrak | Etki |
+|------|--------|
+| `--purge-archived` | Ne kadar eski olduğuna bakmadan arşivlenmiş her depoyu disk anahtarıyla birlikte siler. Bu depoların yedekleri artık açılamaz. Komut her birini listeler, bir anahtarın tek kopyalarını işaretler ve bir kişiden kayıt sayısını yazmasını ister. Ajanlar reddedilir |
+| `--orphan-repos` | Hiçbir makineye yerleştirilmemiş depo girdilerini arşive taşır. Her biri disk anahtarını ve depo gizli değerlerini korur. Bir yapay zekâ bunu yalnızca bir kişinin onayıyla yapar. Önce `rdc config reconcile` çalıştırın |
+| `--gone-machine-repos` | Artık yapılandırmada olmayan bir makineye yerleştirilmiş girdileri arşivler. Yalnızca bu kovayı seçer |
 
-- Aktif kaynaklar (machines, repositories, backup strategies, bulut sağlayıcıları).
-- Kimlik bilgileri, hesap bloğu, şifreleme bloğu, defaults.
-- `knownHosts` girişleri (otomatik yenileme yolu `rdc machine scan-keys`'tir).
-- Sıkıştırılmış sertifika blob dizisi (`infra.acmeCertCache.<base>.data[]`) temizlenmiş sertifika listesinden otomatik olarak yeniden oluşturulur; korunan bir adı kapsayan herhangi bir zinciri kaybetmezsiniz.
+Etkin kaynaklara, kimlik bilgilerine, hesap bloğuna ve bilinen ana makinelere asla dokunulmaz.
 
-### İşlenmiş örnek
+## Güvenlik
 
-Dört sahipsiz GUID joker karakteri ve iki eski makine adı joker karakteri olan bir makinede gerçek bir çalıştırmanın çıktısı:
+- **Birden fazla yapılandırma.** Her iki bayrak da bilgisayardaki her yapılandırma dosyasını okur; bu yüzden `production.json` içindeki bir depo, `staging.json` karşısında yapılan bir temizlikte korunur. Eski bir yapılandırma bu korumayı kaybeder.
+- **Arşivlenmiş girdiler.** `--archive-config` ile kaldırılan bir depo `rdc repo admin archive restore <guid>` ile geri yüklenebilir. 90 gün sonra her iki temizleme komutu da girdiyi siler; ancak girdi disk anahtarının tek kopyasını içeriyorsa silmez. Böyle bir girdi yalnızca bir kişi onu `rdc repo admin archive purge <guid>` ile kalıcı olarak sildiğinde kaybolur.
+- **İmajlar için ek süre.** `--force` verilmedikçe her iki bayrak da arşivlenmiş bir deponun imajını makinede 7 gün bırakır. `--grace-days`, `defaults.pruneGraceDays` değerinden, o da 7'den önceliklidir. Varsayılanı `rdc config field set --pointer /defaults/pruneGraceDays --new 14` ile ayarlayın. Bu, 90 günü kısaltmaz. Bilgisayarın ve makinenin saatleri farklıysa daha geride olan saat esas alınır.
+- **Bütün makineler ve veri depoları.** `rdc machine deprovision` ve `rdc datastore delete`, içindeki bir imajın adı mevcut yapılandırmada yoksa ya da imajlar listelenemiyorsa reddedilir. `--force` bunu değiştirmez. Artık var olmayan veya yanıt vermeyen bir makine yapılandırmadan `rdc machine remove` ile çıkarılır; bu komut hiçbir şeyi yok etmez.
 
-```text
-Scanning local config for stale leftovers...
-6 cert cache entry/entries would be removed:
-  *.linode-1.rediacc.io  (unknown machine linode-1)
-  *.marketing.linode-1.rediacc.io  (unknown machine linode-1)
-  *.5b749533-99be-446c-9fe3-e6d0eec905a6.hostinger.rediacc.io  (unknown GUID 5b749533-…)
-  *.5d09f3a6-9558-4df1-8a6e-b63140a6a7a6.hostinger.rediacc.io  (unknown GUID 5d09f3a6-…)
-  *.e18d8c0f-367e-43c7-919e-2dbc59db4b5e.hostinger.rediacc.io  (unknown GUID e18d8c0f-…)
-  *.9806c9b8-6bfb-4a87-9eaa-4b757ce1daca.hostinger.rediacc.io  (unknown GUID 9806c9b8-…)
-Dry run: 6 change(s) would be applied. Re-run without --dry-run to commit.
-```
+## İlgili sayfalar
 
-Bağlantı noktası canlı bir makine, depo veya GUID olan sertifika adları yalnız bırakılır; tek etiketli `<service>.<base>` veya kök `*.<base>` joker karakterleri de aynı şekilde dokunulmaz bırakılır.
-
-## Taşıma: durum aynası doldurma
-
-`--prune-unknown` ve `rdc repo list -m` çıktısındaki `Type` sütununu besleyen `.interim/state/<guid>/.rediacc.json` aynası şu zamanlarda yazılır:
-
-- **Çatallama anında** (`rdc repo fork`). Çatal hiç bağlanmamış olsa bile anında.
-- **Her durum kaydında** (`rdc repo up` ve depo durumunu güncelleyen herhangi bir işlem). Ayna kodu yayınlanmadan önce oluşturulmuş depolar için.
-
-**Ayna var olmadan önce oluşturulmuş ve yükseltmeden bu yana yeniden bağlanmamış** depoların ayna dosyası yoktur. `rdc repo list -m` çıktısında bazıları meşru çatal olsa bile `unknown` olarak görünürler. Bunu eski sahipsiz girişler için düzeltmek için makinede tek seferlik doldurma işlemini çalıştırın:
-
-```bash
-sudo /usr/local/bin/renet repository backfill-state-mirror \
-    --datastore /mnt/rediacc \
-    --mark-as-fork <guid1>,<guid2>,<guid3>
-```
-
-Doldurma, şu anda bağlı depolar için canlı birim içi durumu aynaya kopyalar ve `--mark-as-fork` altında listelediğiniz GUID'ler için sentetik bir çatal işaretli ayna yazar. Doldurma sonrası, zamanlanmış yedeklemeler listelenen çatalları yüklemeyi durdurur (yükleme hattı aynayı `is_fork: true` için kontrol eder).
-
-## Güvenlik Modeli
-
-Temizleme, çoklu yapılandırma kurulumlarında varsayılan olarak güvenli olacak şekilde tasarlanmıştır.
-
-### Çoklu yapılandırma farkındalığı
-
-`machine prune --orphaned-repos`, yalnızca aktif olanı değil, `~/.config/rediacc/` içindeki **tüm** yapılandırma dosyalarını tarar. `production.json` tarafından referans verilen bir depo, `staging.json` dosyasında bulunmasa bile silinmez. Bu, yapılandırmalar farklı ortamlara yönelik olduğunda yanlışlıkla silmeyi önler.
-
-### Ek süre
-
-Bir depo `--archive-config` ile yapılandırmadan kaldırıldığında, kimlik bilgisi girişi `deletedAt` zaman damgasıyla `resources.deletedRepositories[]` listesine taşınır. Temizleme komutları, yakın zamanda arşivlenen depoların silinmeden korunduğu bir ek süreye (varsayılan 7 gün) saygı gösterir. Bu, yanlışlıkla kaldırılan bir depoyu geri yüklemek (`rdc repo admin archive restore <guid>`) için size zaman tanır. Ek süre dolduğunda, `machine prune` ve `config prune` girişi otomatik olarak siler.
-
-### Bağlama güvenliği ön denetimi
-
-Yukarıda kapsanmıştır. `machine prune --prune-unknown`, makinede şu anda bağlı veya çalışan depoları silmeyi reddeder. Yalnızca `--force-delete-mounted` ile geçersiz kılın.
-
-### Varsayılan olarak uygula; önizleme için `--dry-run`
-
-İki temizleme komutu da varsayılan olarak değişiklikleri **uygular**. Yazmadan önizlemek için `--dry-run` geçirin. Bu, fiile uyar: "prune" tek başına yıkıcıdır ve bir dry-run bayrağı açık devre dışı bırakma yoludur.
-
-## Yapılandırma
-
-### `pruneGraceDays`
-
-Her seferinde `--grace-days` geçmek zorunda kalmamak için yapılandırma dosyanızda özel bir varsayılan ek süre belirleyin:
-
-```bash
-# Aktif yapılandırmada ek süreyi 14 güne ayarla
-rdc config field set --pointer /defaults/pruneGraceDays --new 14
-```
-
-CLI bayrağı `--grace-days` sağlandığında bu değeri geçersiz kılar.
-
-### Öncelik sırası
-
-1. `--grace-days <N>` bayrağı (en yüksek öncelik)
-2. Yapılandırma dosyasındaki `pruneGraceDays`
-3. Yerleşik varsayılan: 7 gün
-
-## En İyi Uygulamalar
-
-- **Üretimde önce dry-run çalıştırın.** Yıkıcı bir temizleme yürütmeden önce her zaman önizleme yapın.
-- **Birden fazla yapılandırmayı güncel tutun.** Machine prune, yapılandırma dizinindeki tüm yapılandırmaları kontrol eder. Bir yapılandırma dosyası eskimişse veya silinmişse, depoları korumalarını kaybeder. Yapılandırma dosyalarını doğru tutun.
-- **`--prune-unknown`'u `--orphaned-repos`'a tercih edin.** Cerrahi bayrak renet aynasına saygı gösterir; kaba bayrak başka araçların oluşturduğu çatalları memnuniyetle siler.
-- **Üretim için cömert ek süreler kullanın.** Varsayılan 7 günlük ek süre çoğu iş akışı için uygundur. Seyrek bakım pencerelerine sahip üretim ortamları için 14 veya 30 günü düşünün.
-- **Bir saklama ilkesi belirleyin.** `rdc backup retention set`, anlık görüntü depolama maliyetlerini manuel müdahale olmadan kontrol altında tutar.
-- **Machine prune'u backup schedule ile birleştirin.** Yedekleme planlarını dağıttıktan sonra (`rdc backup schedule`), eski anlık görüntüleri ve sahipsiz veri deposu yapıtaşlarını temizlemek için periyodik bir makine temizlemesi ekleyin.
-- **`config prune`'u periyodik olarak çalıştırın.** Yerel yapılandırma şişmesi (özellikle sertifika önbelleği) sessizce birikir; üç ayda bir `config prune --dry-run` yakalamak için yeterlidir.
-- **`--force` veya `--force-delete-mounted` kullanmadan önce denetleyin.** Her iki bayrak da güvenlik kontrollerini atlar. `--force`'u yalnızca söz konusu depolara başka hiçbir yapılandırmanın referans vermediğinden emin olduğunuzda kullanın; `--force-delete-mounted`'ı yalnızca makinedeki canlı durumun yanlış olduğundan emin olduğunuzda kullanın.
+- [Saklama ve depolama](/tr/docs/backup-restore-retention)
+- [Depolar](/tr/docs/repositories)
+- [Yedek İndirme](/tr/docs/backup-download)

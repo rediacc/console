@@ -1,8 +1,9 @@
 import { Turnstile } from '@marsidev/react-turnstile';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { EXTERNAL_LINKS } from '../../config/links';
 import { captchaMessage, useCaptchaGuard } from '../../hooks/useCaptchaGuard';
-import { useLanguage } from '../../hooks/useLanguage';
 import { useTranslation } from '../../i18n/react';
+import type { Language } from '../../i18n/types';
 import {
   ADVANCED_SLIDERS,
   type CompanySize,
@@ -67,6 +68,7 @@ interface RoiCalculatorContent {
 }
 
 interface Props {
+  lang: Language;
   content: RoiCalculatorContent;
 }
 
@@ -95,7 +97,7 @@ async function requestRoiReport(email: string, turnstileToken: string | null): P
 
 function trackRoiEmailSubmit(): void {
   const utm = window.__pa_get_utm?.() ?? {};
-  const lastSolution = sessionStorage.getItem('__pa_last_solution') ?? undefined;
+  const lastSolution = window.__pa_get_last_solution?.();
   window.plausible?.('calculator_email_submit', {
     props: {
       source: 'roi-calculator',
@@ -105,7 +107,30 @@ function trackRoiEmailSubmit(): void {
   });
 }
 
-const SPRoiCalculator: React.FC<Props> = ({ content }) => {
+function moneyOrDash(value: number | null): string {
+  return value === null ? '–' : formatCurrency(value);
+}
+
+/** Shown in place of Rediacc cost and the figures built on it, for fleets that need an Enterprise quote. */
+export const RoiContactSales: React.FC<{ label: string; visible?: boolean }> = ({
+  label,
+  visible = true,
+}) =>
+  visible ? (
+    <p className="sp-roi-contact-sales">
+      <a
+        href={EXTERNAL_LINKS.SCHEDULE_CONSULTATION}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track="cta_click"
+        data-track-label="roi-contact-sales"
+      >
+        {label}
+      </a>
+    </p>
+  ) : null;
+
+const SPRoiCalculator: React.FC<Props> = ({ lang, content }) => {
   const [activeSize, setActiveSize] = useState<CompanySize | null>('mid');
   const [values, setValues] = useState<RoiInputs>({ ...ROI_DEFAULTS.mid });
   const [detailsUnlocked, setDetailsUnlocked] = useState(false);
@@ -116,8 +141,7 @@ const SPRoiCalculator: React.FC<Props> = ({ content }) => {
   const captcha = useCaptchaGuard();
   const gateInputRef = useRef<HTMLInputElement>(null);
   const gateViewedRef = useRef(false);
-  const currentLang = useLanguage();
-  const { t } = useTranslation(currentLang);
+  const { t } = useTranslation(lang);
 
   const handleSizeSelect = useCallback((size: CompanySize) => {
     setActiveSize(size);
@@ -176,13 +200,19 @@ const SPRoiCalculator: React.FC<Props> = ({ content }) => {
     label: string
   ) => {
     const val = values[slider.id as keyof RoiInputs];
+    const shown = formatSliderValue(val, slider.format);
+    // The label names the slider; the figure in it is the slider's value, which `aria-valuetext` already says.
     return (
       <div className="sp-roi-slider" key={slider.id}>
-        <label>
+        <label htmlFor={`roi-${slider.id}`}>
           {label}
-          <span className="sp-roi-slider-value">{formatSliderValue(val, slider.format)}</span>
+          <span className="sp-roi-slider-value" aria-hidden="true">
+            {shown}
+          </span>
         </label>
         <input
+          id={`roi-${slider.id}`}
+          aria-valuetext={shown}
           type="range"
           min={slider.min}
           max={slider.max}
@@ -249,7 +279,7 @@ const SPRoiCalculator: React.FC<Props> = ({ content }) => {
             <div className="sp-roi-summary-item">
               <span className="sp-roi-summary-label">{content.summary.annualSavings}</span>
               <span className="sp-roi-summary-value sp-roi-green">
-                {formatCurrency(output.annualSavings)}
+                {moneyOrDash(output.annualSavings)}
               </span>
             </div>
             <div className="sp-roi-summary-item">
@@ -257,23 +287,28 @@ const SPRoiCalculator: React.FC<Props> = ({ content }) => {
               <span className="sp-roi-summary-value">
                 {output.paybackMonths > 0
                   ? `${output.paybackMonths} ${output.paybackMonths === 1 ? content.summary.paybackUnit.replace(/s$/, '') : content.summary.paybackUnit}`
-                  : '—'}
+                  : '–'}
               </span>
             </div>
             <div className="sp-roi-summary-item">
               <span className="sp-roi-summary-label">{content.summary.threeYearRoi}</span>
               <span className="sp-roi-summary-value sp-roi-green">
-                {output.threeYearRoiPct > 0 ? `${output.threeYearRoiPct}%` : '—'}
+                {output.threeYearRoiPct > 0 ? `${output.threeYearRoiPct}%` : '–'}
               </span>
             </div>
           </div>
 
-          {/* Detail cards — gated behind email */}
+          <RoiContactSales
+            visible={output.contactSales}
+            label={t('pages.pricing.finalCta.buttons.talkToSales')}
+          />
+
+          {/* Detail cards, gated behind email */}
           <div className={`sp-roi-details-wrapper${detailsUnlocked ? '' : ' sp-roi-gated'}`}>
             {!detailsUnlocked && (
               <div className="sp-roi-gate-overlay">
                 <div className="sp-roi-gate-content">
-                  <h4>{t('newsletter.roiGate.title')}</h4>
+                  <h3>{t('newsletter.roiGate.title')}</h3>
                   <p>{t('newsletter.roiGate.description')}</p>
                   <form className="sp-roi-gate-form" onSubmit={handleGateSubmit}>
                     <input
@@ -320,24 +355,24 @@ const SPRoiCalculator: React.FC<Props> = ({ content }) => {
             <div className="sp-roi-details">
               {/* TCO Savings */}
               <div className="sp-roi-card">
-                <h4>{content.categories.tco.title}</h4>
+                <h3>{content.categories.tco.title}</h3>
                 <div className="sp-roi-card-row">
                   <span>{content.categories.tco.currentTco}</span>
                   <span className="sp-roi-red">{formatCurrency(output.currentAnnualTco)}</span>
                 </div>
                 <div className="sp-roi-card-row">
                   <span>{content.categories.tco.rediaccTco}</span>
-                  <span className="sp-roi-green">{formatCurrency(output.rediaccAnnualTco)}</span>
+                  <span className="sp-roi-green">{moneyOrDash(output.rediaccAnnualTco)}</span>
                 </div>
                 <div className="sp-roi-card-row sp-roi-card-total">
                   <span>{content.categories.tco.savings}</span>
-                  <span className="sp-roi-green">{formatCurrency(output.tcoSavings)}</span>
+                  <span className="sp-roi-green">{moneyOrDash(output.tcoSavings)}</span>
                 </div>
               </div>
 
               {/* Dev Productivity */}
               <div className="sp-roi-card">
-                <h4>{content.categories.devProductivity.title}</h4>
+                <h3>{content.categories.devProductivity.title}</h3>
                 <div className="sp-roi-card-row">
                   <span>{content.categories.devProductivity.hoursSaved}</span>
                   <span>{Math.round(output.devProductivityHours).toLocaleString('en-US')} hrs</span>
@@ -356,7 +391,7 @@ const SPRoiCalculator: React.FC<Props> = ({ content }) => {
 
               {/* DR & Availability */}
               <div className="sp-roi-card">
-                <h4>{content.categories.drAvailability.title}</h4>
+                <h3>{content.categories.drAvailability.title}</h3>
                 <div className="sp-roi-card-row">
                   <span>{content.categories.drAvailability.currentRisk}</span>
                   <span className="sp-roi-red">{formatCurrency(output.currentDowntimeRisk)}</span>
@@ -377,7 +412,7 @@ const SPRoiCalculator: React.FC<Props> = ({ content }) => {
 
               {/* Compliance & Insurance */}
               <div className="sp-roi-card">
-                <h4>{content.categories.compliance.title}</h4>
+                <h3>{content.categories.compliance.title}</h3>
                 <div className="sp-roi-card-row">
                   <span>{content.categories.compliance.storageSavings}</span>
                   <span className="sp-roi-green">{formatCurrency(output.storageSavings)}</span>

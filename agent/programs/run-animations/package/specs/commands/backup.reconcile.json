@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schema/command-animation.schema.json",
+  "command": "backup reconcile",
+  "status": "predicted",
+  "family": "storage",
+  "priority": "P3",
+  "destructive": false,
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "summary": "Reset the stored-bytes ledger",
+  "animationIdea": "Ledger number snaps to the store's real figure.",
+  "docs": "§10.12",
+  "steps": [],
+  "data": {},
+  "endStates": {},
+  "decisions": [],
+  "backendGaps": [],
+  "source": {
+    "files": []
+  },
+  "tests": {
+    "fixtures": [],
+    "snapshots": []
+  },
+  "notes": [
+    "Predicted from outside the codebase. Verify the command name, steps, data and end states against the real code before implementing."
+  ]
+}

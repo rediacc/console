@@ -1,0 +1,81 @@
+{
+  "command": "backup toc-key sync",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.backup-toc-key-sync.steps.connect.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "compare-key",
+      "titleKey": "console.animations.cmd.backup-toc-key-sync.steps.compare-key.title",
+      "detailKey": "console.animations.cmd.backup-toc-key-sync.steps.compare-key.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "install-key",
+      "titleKey": "console.animations.cmd.backup-toc-key-sync.steps.install-key.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "repo-ref",
+      "required": true
+    },
+    "replace": {
+      "from": "args",
+      "path": "--replace"
+    },
+    "dryRun": {
+      "from": "args",
+      "path": "--dry-run"
+    },
+    "outcome": {
+      "from": "output",
+      "path": "results[].outcome",
+      "required": true
+    },
+    "machineKeyEqual": {
+      "from": "output",
+      "path": "results[].machineKeyEqual"
+    },
+    "listingSource": {
+      "from": "output",
+      "path": "results[].listingSource"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.backup-toc-key-sync.badge.synced",
+      "summaryKey": "console.animations.cmd.backup-toc-key-sync.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-toc-key-sync.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Runs renet backup toc-key status and install over a direct SSH exec, not through the executor, so neither executor legs nor renet step events exist.",
+    "Only the public key line travels; the credential rides stdin for --replace only. A renderer must never show either.",
+    "The outcome (installed, replaced, unchanged, differs, refused, unreadable) is a JSON field; no error_code."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/backup-toc-key.ts:69",
+      "packages/cli/src/commands/backup-toc-key.ts:78",
+      "packages/cli/src/services/backup/backup-schedule-toc-key.ts:155",
+      "packages/cli/src/services/backup/backup-schedule-toc-key.ts:217"
+    ]
+  }
+}

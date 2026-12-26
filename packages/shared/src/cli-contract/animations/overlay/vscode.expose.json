@@ -1,0 +1,59 @@
+{
+  "command": "vscode expose",
+  "family": "traffic",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "start-editor",
+      "titleKey": "console.animations.cmd.vscode-expose.steps.start-editor.title",
+      "emits": ["renet_run"],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "print-url",
+      "titleKey": "console.animations.cmd.vscode-expose.steps.print-url.title",
+      "emits": [],
+      "internal": ["printVscodeExpose"]
+    }
+  ],
+  "data": {
+    "repo": { "from": "args", "path": "ref", "required": true },
+    "machine": { "from": "machine-state", "path": "placement.machine", "required": true },
+    "url": { "from": "output", "path": "url", "required": true },
+    "hostname": { "from": "output", "path": "hostname", "required": false },
+    "serviceIp": { "from": "output", "path": "serviceIp", "required": false }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.vscode-expose.badge.exposed",
+      "summaryKey": "console.animations.cmd.vscode-expose.end.succeeded",
+      "next": "vscode unexpose {name}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.vscode-expose.end.failed",
+      "leftBehind": "backend-check",
+      "cleanup": "vscode unexpose {name}"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet repository_vscode_expose has no StepTimer: it picks a service IP, writes the compose file and runs compose up in one silent job, so the start-editor step has no emitter.",
+    "The only real emit is the client plan step printVscodeExpose, which prints the URL after the job.",
+    "No job-level cancel is wired; a failed compose up can leave the editor container behind.",
+    "The editor URL is gated by the route server portal token; the renderer must not build a link that skips the web console."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/executor/command-kind-session.ts:46",
+      "packages/cli/src/commands/vscode-expose.ts:35",
+      "packages/cli/src/commands/vscode-expose.ts:75",
+      "packages/cli/src/commands/vscode-expose.ts:87",
+      "private/renet/pkg/functions/commands/repository.go:67",
+      "private/renet/cmd/renet/repository_vscode.go:249",
+      "private/renet/cmd/renet/repository_vscode.go:309"
+    ]
+  }
+}

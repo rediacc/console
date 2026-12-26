@@ -1,99 +1,89 @@
 ---
 title: Requisitos
-description: Requisitos de sistema e plataformas suportadas para executar o Rediacc.
+description: Plataformas de estação de trabalho e de servidor suportadas para executar o Rediacc.
 category: Guides
 tags:
   - getting-started
 subcategory: setup
 order: 0
 language: pt
-sourceHash: "6f8d0e423a4f4171"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "d5b45fda77dda0a1"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Requisitos
 
-A maior parte disto é configuração padrão de servidor Linux. Alguns detalhes são específicos de como o Rediacc funciona, portanto, verifique-os antes de começar.
+Estão envolvidas duas máquinas: uma estação de trabalho que executa a CLI `rdc` e um ou mais servidores que alojam repositórios. A estação de trabalho controla os servidores por SSH, pelo que os requisitos de cada lado são diferentes.
 
-## Computador de Trabalho (Plano de Controlo)
+## Estação de trabalho
 
-O CLI `rdc` é executado no seu computador de trabalho e orquestra servidores remotos via SSH.
+| Plataforma | Mínimo |
+|----------|---------|
+| macOS | 12 (Monterey), Intel ou Apple Silicon |
+| Linux x86_64 | glibc 2.31 ou posterior (Ubuntu 20.04, Debian 11, Fedora 34 ou mais recentes) |
+| Windows | 10, através do instalador PowerShell |
 
-| Plataforma | Versão Mínima | Notas |
-|------------|---------------|-------|
-| macOS | 12 (Monterey)+ | Intel e Apple Silicon suportados |
-| Linux (x86_64) | Qualquer distribuição moderna | glibc 2.31+ (Ubuntu 20.04+, Debian 11+, Fedora 34+) |
-| Windows | 10+ | Suporte nativo via instalador PowerShell |
+A estação de trabalho precisa também de um par de chaves SSH e de acesso de rede à porta SSH de cada servidor (22 por omissão). O Alpine 3.19+ e o Arch Linux também podem instalar a CLI, mas não como servidores. Consulte [Instalação](/pt/docs/installation).
 
-**Requisitos adicionais:**
-- Um par de chaves SSH (por exemplo, `~/.ssh/id_ed25519` ou `~/.ssh/id_rsa`)
-- Acesso de rede aos servidores remotos na porta SSH (padrão: 22)
+## Servidor
 
-## Servidor Remoto (Plano de Dados)
+O servidor executa o agente Rediacc como root. Mantém cada repositório encriptado e dá a cada um o seu próprio daemon Docker isolado. Para saber que ferramenta corre onde, consulte [A CLI e o agente do servidor](/pt/docs/cli-and-server-agent).
 
-O binário `renet` é executado em servidores remotos com privilégios de raiz. Gerencia imagens de disco encriptadas, daemons Docker isolados e orquestração de serviços.
+### Sistemas operativos suportados
 
-Se não tiver a certeza de qual binário usar, consulte [rdc vs renet](/pt/docs/rdc-vs-renet). Em resumo: use `rdc` para operações normais e use `renet` diretamente apenas para tarefas avançadas do lado do servidor.
+Cinco distribuições são testadas em cada pull request e são as únicas suportadas. Todas correm em `x86_64`.
 
-### Sistemas Operativos Suportados
+| SO | Versão | Kernel | Controlo de acesso obrigatório |
+|----|---------|--------|--------------------------|
+| Ubuntu | 24.04 LTS (recomendado) | 6.8 | AppArmor |
+| Debian | 13 | 6.12 | AppArmor disponível |
+| Fedora | 43 | 6.12 | SELinux enforcing |
+| openSUSE Leap | 16.0 | 6.4+ | AppArmor |
+| Oracle Linux | 10, com UEK | UEK | SELinux enforcing |
 
-Os servidores remotos executam o binário `renet` e alojam os daemons Docker encriptados por repositório. As cinco distribuições seguintes são exercidas pela matriz Bridge Workers em CI em cada pull request e são as únicas com suporte oficial:
+Outras distribuições com systemd e Docker podem funcionar, mas podem falhar numa atualização sem aviso.
 
-| SO | Versão | Kernel Padrão | Notas |
-|----|--------|---------------|-------|
-| Ubuntu | 24.04 LTS | 6.8 | Recomendado. AppArmor ativado por padrão. |
-| Debian | 13 (Trixie) | 6.12 | Debian 12 também funciona (kernel 6.1 mínimo). |
-| Fedora | 43 | 6.12 | SELinux em modo enforcing por padrão. |
-| openSUSE Leap | 16.0 | 6.4+ | AppArmor ativado por padrão. |
-| Oracle Linux | 10 | UEK 7+ | Usa UEK, que mantém o módulo btrfs. SELinux em modo enforcing por padrão. Consulte "Por que UEK?" abaixo. |
+O armazenamento encriptado do Rediacc precisa de um módulo de armazenamento do kernel que o kernel de origem do RHEL 10 não inclui, pelo que o Rocky Linux 10, o AlmaLinux 10 e o RHEL 10 não podem ser servidores. O Oracle Linux 10 pode, porque o seu Unbreakable Enterprise Kernel (UEK) o inclui.
 
-Todas as entradas são `x86_64`. `arm64` é compilado mas não continuamente testado para todos os SOs de servidor; abra uma issue se precisar dele numa distribuição específica. Outras distribuições Linux com systemd, suporte a Docker e cryptsetup podem funcionar, mas não têm suporte oficial e podem falhar em atualizações sem aviso.
+### Oracle Linux 10: ativar o Landlock
 
-#### Por que UEK? (e por que Rocky 10 / RHEL 10 de série não têm suporte)
-
-O backend de armazenamento encriptado do Rediacc requer o módulo de kernel `btrfs` em árvore. **O kernel de série do RHEL 10 não o inclui**: `modprobe btrfs` falha com "Module btrfs not found" e `dnf search btrfs` não devolve nada. Rocky Linux 10 e AlmaLinux 10 herdam o mesmo kernel e, portanto, não podem funcionar como servidores Rediacc.
-
-Oracle Linux 10 usa o **Unbreakable Enterprise Kernel (UEK)** por padrão, que mantém o btrfs integrado. É o único alvo compatível com RHEL na lista suportada. Se precisar de um servidor da família RHEL, use Oracle Linux 10 com UEK. (A fonte de verdade para esta decisão está em `.github/workflows/ct-tests.yml` como a matriz CI Bridge Workers.)
-
-No Oracle Linux 10, o Landlock está integrado ao UEK, mas não consta da lista de LSM padrão do arranque. Shells e transferências com chave de repositório precisam dele, então ative-o no arranque e reinicie:
+O Landlock está incorporado no UEK mas falta na lista de arranque predefinida, e as shells e transferências dos repositórios precisam dele. Acrescente-o e reinicie:
 
 ```bash
 sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),landlock"
 ```
 
-Depois de reiniciar, `renet sandbox-exec --detect` indica AVAILABLE.
+### Políticas de segurança
 
-#### Apenas para o computador de trabalho (alvos de instalação do CLI)
+O setup não instala nenhuma política SELinux nem perfil AppArmor personalizados. Os contentores dos repositórios correm sob a política de contentores predefinida do anfitrião em todos os sistemas operativos suportados. A única exceção é um contentor com etiqueta para checkpoint e restauro, que corre sem confinamento AppArmor. Os anfitriões que precisem de um confinamento de contentores mais estrito têm de o configurar antes de implementar. Consulte [Regras do Rediacc](/pt/docs/rules-of-rediacc) e [Resolução de Problemas](/pt/docs/troubleshooting) para as recusas durante o setup.
 
-O CLI `rdc` instala-se também sem problemas em Alpine 3.19+ (APK com a camada de compatibilidade `gcompat`, instalada automaticamente) e Arch Linux (rolling, via pacman). Estes são apenas caminhos de instalação do lado do cliente (consulte [Instalação](/pt/docs/installation)) e não têm suporte como alvos de servidor `renet`.
+### Conta e recursos
 
-### Políticas de Segurança por SO
+- Um utilizador com direitos de `sudo`, de preferência sem palavra-passe
+- A chave pública da estação de trabalho em `~/.ssh/authorized_keys`
+- Pelo menos 20 GB de disco livre, mais para cargas de trabalho maiores
+- Acesso à internet para obter imagens Docker, ou um registo privado
 
-O daemon Docker por repositório e os próprios contentores do repositório correm com **labels de contentor padrão** em todos os SOs suportados. `rdc machine setup` não instala políticas SELinux personalizadas nem perfis AppArmor. Comportamento por SO:
+### Instalado pelo setup
 
-- **Ubuntu 24.04, openSUSE Leap 16.0**: AppArmor está ativado por padrão. O perfil docker-container padrão aplica-se; não é necessária configuração adicional.
-- **Fedora 43, Oracle Linux 10**: SELinux corre em modo enforcing. O daemon por repositório atribui aos contentores o contexto `container_t` padrão. Não é necessária uma política SELinux personalizada.
-- **CRIU** (checkpoint/restore) é o único caso que contorna o perfil AppArmor com `apparmor=unconfined`, uma vez que o suporte AppArmor do CRIU upstream ainda não é estável. Consulte as notas do CRIU em [Regras do Rediacc](/pt/docs/rules-of-rediacc).
+O `rdc machine setup` instala o Docker, o containerd, as ferramentas de encriptação de disco e o agente Rediacc. Nenhum deles precisa de instalação manual. Com `--offline`, o Docker e as suas ferramentas já têm de estar presentes.
 
-Se um passo de configuração falhar com negações AVC do SELinux ou rejeições do AppArmor, consulte [Resolução de Problemas](/pt/docs/troubleshooting) -> Problemas de Configuração Específicos da Distribuição.
+**Mais do que uma máquina.** Um servidor basta para começar. Crescer para além dele dá até quatro passos, todos opcionais:
 
-### Pré-requisitos do Servidor
+1. **Um servidor.** O `rdc machine setup` cria um datastore local no disco do próprio servidor. Consulte [Datastores](/pt/docs/setup-datastore).
+2. **Vários servidores.** O `rdc repo push <repo> --to <machine>` copia um repositório para outro servidor, e o `rdc repo migrate <repo> --to <machine>` move-o para lá com apenas uma breve paragem. Consulte [Cópias de Máquina para Máquina](/pt/docs/backup-restore-machine-copy) e [Migrar um repositório](/pt/docs/repositories-migrate).
+3. **Armazenamento partilhado.** Um datastore num cluster Ceph externo distribui os seus dados por muitos discos e máquinas. Uma máquina de cada vez detém-no, e o `rdc datastore attach <datastore> --to <machine>` passa-o para outra, de modo que o armazenamento de uma máquina avariada possa ser assumido (o `--force` isola um detentor que não o largou de forma limpa). Consulte [Usar o Ceph para armazenamento partilhado](/pt/docs/setup-datastore#use-ceph-for-shared-storage).
+4. **Cluster.** O `rdc cluster create` constrói um cluster Kubernetes (k3s). Com os volumes no Ceph, o `rdc cluster fork` e o `rdc cluster migrate` copiam ou movem um cluster inteiro em execução para outras máquinas no mesmo armazenamento Ceph. Consulte [Kubernetes](/pt/docs/kubernetes) e [Clusters Kubernetes](/pt/docs/kubernetes-clusters).
 
-- Uma conta de utilizador com privilégios `sudo` (sudo sem palavra-passe recomendado)
-- A sua chave pública SSH adicionada a `~/.ssh/authorized_keys`
-- Pelo menos 20 GB de espaço em disco livre (mais consoante as suas cargas de trabalho)
-- Acesso a Internet para obter imagens Docker (ou um registry privado)
+Cada nó de um cluster conta como uma máquina. Consulte [Máquinas e Clusters](/pt/docs/subscription-licensing-slots#clusters).
 
-### Instalado Automaticamente
+## Máquinas virtuais locais
 
-O comando `rdc machine setup` instala o seguinte no servidor remoto:
+Testar implementações localmente com `rdc ops` precisa de KVM em Linux ou QEMU em macOS. Consulte [VMs Experimentais](/pt/docs/experimental-vms).
 
-- **Docker** e **containerd** (runtime de contentores)
-- **cryptsetup** (encriptação de disco LUKS)
-- Binário **renet** (carregado via SFTP)
+## Relacionado
 
-Não precisa de instalar estes componentes manualmente.
-
-## Máquinas Virtuais Locais (Opcional)
-
-Se pretender testar deployments localmente usando `rdc ops`, o seu computador de trabalho necessita de suporte a virtualização: KVM no Linux ou QEMU no macOS. Consulte o guia [VMs Experimentais](/pt/docs/experimental-vms) para passos de configuração e detalhes de plataforma.
+- [Instalação](/pt/docs/installation)
+- [Configuração da Máquina](/pt/docs/setup)
+- [Início Rápido](/pt/docs/quick-start)
+- [Limites e Quotas](/pt/docs/limits) e [Subscrição e Licenciamento](/pt/docs/subscription-licensing) para os limites de máquinas do plano

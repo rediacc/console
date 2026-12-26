@@ -22,15 +22,19 @@ from __future__ import annotations
 import argparse
 import contextlib
 import dataclasses
+import datetime
 import functools
 import importlib
+import os
 import pathlib
 import re
 import sys
 import time
 from typing import TYPE_CHECKING, Protocol
 
+from rediacc_ci import paths
 from rediacc_ci.core import resource_lock, toolchain
+from rediacc_ci.ops import bench_production
 from rediacc_ci.well_known import INFRA_DOMAIN
 
 if TYPE_CHECKING:
@@ -107,9 +111,32 @@ GONE_SKIP = (
 # Why `signer` asks a company Worker nothing when it does not run the version edge runs: a company Worker keeps the code it was first deployed with until `enterprise release` redeploys it (`deploy_bench` redeploys account-bench only), so an older one answers for an older signer contract.
 STALE_SKIP = (
     "its Worker runs %s, not the %s edge runs, so its answers describe older code; redeploy it with "
-    "`./run.sh enterprise release --bench --company <id>` and run the proof again; when the answer is "
+    "`./run.sh enterprise release --version %s --bench --company <id>` and run the proof again; when the answer is "
     "still SIGNER_FOREIGN_SUBSCRIPTION, its subscription id differs from the one onboarding now binds, "
     "so remove it with --delete-data and add it again"
+)
+# Why a company Worker is stale by build: the release label can be current while the deployed code was built from a commit that lacks a fix that is not released yet (bench company acme, release 4.0.1, uploaded after the signer fix commit but from an edge build without it), so neither a label nor an upload time proves the code. The proof reads the commit the Worker was built from and asks whether the fix commit is an ancestor of it; a build commit it cannot read is refused, never passed on upload time.
+# The signer fix is a commit of the private/account submodule, so ancestry is asked in that repository.
+SIGNER_FIX_REPO = "private/account"
+SIGNER_FIX_COMMIT = "1a83aded"
+REAPPLY_LINE = "`./run.sh enterprise reapply <id> --deploy --bao-path enterprise/<company> --bench` (the company already runs the edge version, so `enterprise release` has nothing to roll)"
+STALE_BY_UPLOAD_SKIP = (
+    "its Worker was built from %s, which lacks signer fix %s, so its answers describe "
+    "older code even though it reports %s; redeploy it with "
+    + REAPPLY_LINE
+    + " and run the proof again"
+)
+BUILD_UNREADABLE_SKIP = (
+    "the commit its Worker was built from cannot be read, so the proof cannot tell whether it holds signer fix %s "
+    "(it reports %s, and an upload time proves nothing about the build); redeploy it with "
+    + REAPPLY_LINE
+    + " and run the proof again"
+)
+# Why a company Worker is stale by its binding: the props the signer's whoami sees lack a key its template requires (`hosts`, added after some Workers were deployed), so the upload time cannot clear it. The props decide before the upload time.
+STALE_BY_PROPS_SKIP = (
+    "its LICENSE_SIGNER binding lacks the prop(s) %s that the signer sees for a current company Worker, so "
+    "it was deployed before they were required, whatever its upload time (basis: binding props); "
+    "redeploy it with `./run.sh enterprise release --version %s --bench --company <id>` and run the proof again"
 )
 # The bench region every bench company sits in, and the other bench signer region the bench form cuts first.
 BENCH_COMPANY_REGION = "eu"
@@ -127,6 +154,12 @@ KILL_AFTER = "d1"
 def proof_owner(label: str) -> str:
     """The owner address of proof company `label`. It sits on the infra domain the bench drills mail: an account Worker drops mail to a reserved test domain (`.example`, RFC 2606) before it takes the bench capture copy (private/account email.service.ts `isReservedTestAddress`), so an owner there never has a captured mail."""
     return "%s+%s@%s" % (PROOF_OWNER_LOCAL, label, INFRA_DOMAIN)
+
+
+def is_proof_owner(address: str) -> bool:
+    """Whether `address` is an owner `proof_owner` makes, that is, nobody's own: only for such a one does a proof accept a legal text."""
+    shape = r"%s\+[a-z0-9][a-z0-9-]*@%s" % (re.escape(PROOF_OWNER_LOCAL), re.escape(INFRA_DOMAIN))
+    return re.fullmatch(shape, address) is not None
 
 
 def proof_lookup_domain(label: str) -> str:
@@ -198,10 +231,10 @@ class Lab(Protocol):
     def signer_of(self, caller: str) -> str: ...
     def expected_props(self, caller: str) -> dict[str, str]: ...
     def certificate_audited(self, signer: str, certificate_id: str) -> bool: ...
-    def stop_refusal(self, signer: str) -> str: ...
-    def stop_signer(self, signer: str) -> None: ...
+    def stop_refusal(self, signer: str, *, asked: str = "") -> str: ...
+    def stop_signer(self, signer: str, *, asked: str = "") -> None: ...
     def start_signer(self, signer: str) -> None: ...
-    def cut_region(self, region: str) -> None: ...
+    def cut_region(self, region: str, *, asked: str = "") -> None: ...
     def restore_region(self, region: str) -> None: ...
 
     # Companies.
@@ -237,6 +270,10 @@ class Lab(Protocol):
     def target_version(self) -> str: ...
     def versions(self, targets: Sequence[str]) -> dict[str, str]: ...
     def caller_version(self, caller: str) -> str: ...
+    def caller_uploaded_at(self, caller: str) -> str: ...
+    def caller_build_commit(self, caller: str) -> str: ...
+    def commit_contains(self, repo: str, ancestor: str, commit: str) -> bool: ...
+    def commit_time(self, repo: str, commit: str) -> str: ...
     def release(
         self,
         *,
@@ -245,6 +282,7 @@ class Lab(Protocol):
         plant_failure: str = "",
         resume: str = "",
     ) -> ReleaseResult: ...
+    def reset_release(self, version: str) -> list[str]: ...
 
     # Tokens, proxy and executor.
     def mint(self, company: str, kind: str) -> str: ...
@@ -289,7 +327,13 @@ class Proof:
 
     outcomes: list[Outcome] = dataclasses.field(default_factory=list)
     notes: list[str] = dataclasses.field(default_factory=list)
+    # The protected signers `_may_stop` admitted under `asked`; each gets its note once its stop held (`_stop`).
+    overridden: set[str] = dataclasses.field(default_factory=set)
     hidden: list[str] = dataclasses.field(default_factory=list)
+    # The operator answer (`ASKED:<YYYY-MM-DDTHH:MM>Z`) that admits stopping a protected bench signer, or "" (`asked_refusal`).
+    asked: str = ""
+    # Seconds a live step took, keyed by what it measured (`_region_loss_bench_placed`: per cut, detect and restore); kept in the result record beside the claims.
+    timings: dict[str, float] = dataclasses.field(default_factory=dict)
 
     def hide(self, *words: str) -> None:
         """Mask each word (case-insensitively) in every claim and detail recorded from now on."""
@@ -380,6 +424,82 @@ def _start_and_settle(start: Callable[[], object], probe: Callable[[], Answer]) 
     return settle(asked, lambda a: a.ok)
 
 
+BENCH_SIGNER_PREFIX = "signer-bench-"
+ASKED_FORM = "ASKED:<YYYY-MM-DDTHH:MM>Z"
+_ASKED_RE = re.compile(r"ASKED:(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})Z")
+
+
+def asked_shape_refusal(asked: str) -> str:
+    """Why `asked` is not an operator answer of the form `ASKED_FORM` naming a real UTC minute, or "" when it is."""
+    m = _ASKED_RE.fullmatch(asked)
+    if m:
+        try:
+            datetime.datetime.strptime(m.group(1) + "+0000", "%Y-%m-%dT%H:%M%z")
+        except ValueError:
+            m = None
+    return "" if m else f"the override {asked!r} is not an operator answer {ASKED_FORM}"
+
+
+# The harness's id for this session (`wl_core.resolve_session_id` reads the same variable); its transcript is the one record of an operator answer the session cannot write by describing it.
+SESSION_ENV = "CLAUDE_CODE_SESSION_ID"
+_SESSION_ID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
+def session_transcript() -> str | None:
+    """This session's transcript, `<projects>/*/<$CLAUDE_CODE_SESSION_ID>.jsonl` under `$CLAUDE_CONFIG_DIR` (else `~/.claude`), or None when the id is unset or not a session id, or no single transcript carries it. Read across every project directory, because a proof runs from the proof tree while the session's transcript lives under the checkout it started in."""
+    sid = os.environ.get(SESSION_ENV, "").strip()
+    if not _SESSION_ID_RE.fullmatch(sid):
+        return None
+    base = os.environ.get("CLAUDE_CONFIG_DIR")
+    projects = (pathlib.Path(base) if base else pathlib.Path.home() / ".claude") / "projects"
+    hits = sorted(projects.glob(f"*/{sid}.jsonl"))
+    return str(hits[0]) if len(hits) == 1 else None
+
+
+def asked_proof_refusal(asked: str) -> str:
+    """Why the minute in `asked` is not proven an operator answer, or "" when it is: it must match an AskUserQuestion answer in this session's transcript (`session_transcript`) within the window of `wl_checks._asked_in_transcript`, the proof the push guards and `release.local_gates --force-asked` share (review 646208e7.1: a minute of the right form alone admitted a stop the operator never answered)."""
+    transcript = session_transcript()
+    if not transcript:
+        return (
+            f"the override {asked} is not proven: no transcript of this session was found "
+            f"(${SESSION_ENV} names none), and only an operator answer the harness recorded admits the stop"
+        )
+    paths.on_sys_path(paths.hooks_stop_dir())
+    try:
+        wl_checks = importlib.import_module("wl_checks")
+    except ImportError as exc:
+        return f"the override {asked} is not proven: wl_checks does not import ({exc})"
+    if wl_checks._asked_in_transcript(asked, transcript):
+        return ""
+    window = getattr(wl_checks, "ASKED_WINDOW_S", "?")
+    return (
+        f"the override {asked} is not proven: no AskUserQuestion answer within {window} s of that "
+        f"minute in this session's transcript {transcript}"
+    )
+
+
+def asked_refusal(signer: str, asked: str) -> str:
+    """Why the operator answer `asked` cannot admit stopping the protected signer `signer`, or "" when it can: `signer` must be a bench signer (`signer-bench-*`), `asked` well formed (`asked_shape_refusal`) and its minute either a standing ruling for that signer recorded in the bench-production declaration (`bench_production.standing_ruling`) or proven an operator answer in this session's transcript (`asked_proof_refusal`); an unreadable declaration refuses; a production signer is never stopped, whatever the answer. It lifts only a declared-subscription refusal: the lab keeps an empty or unreadable declaration's refusal (`deploy_signer.stop_refusal`)."""
+    if not signer.startswith(BENCH_SIGNER_PREFIX):
+        return f"the override admits only a bench signer ({BENCH_SIGNER_PREFIX}*), not {signer}"
+    shape = asked_shape_refusal(asked)
+    if shape:
+        return shape
+    # A standing ruling recorded in the bench-production declaration is its own proof: a later session's transcript never holds the earlier answer (bench_production STANDING RULINGS). The lab, asked again with the answer, still applies the backup-window check and every other refusal.
+    try:
+        standing = bench_production.load_standing()
+    except bench_production.ProductionRefusalError as exc:
+        return f"the standing rulings cannot be read: {exc}"
+    if bench_production.standing_ruling(signer, asked, standing) is not None:
+        return ""
+    return asked_proof_refusal(asked)
+
+
+def _asked_kw(p: Proof) -> dict[str, str]:
+    """The `asked` keyword for a stop or cut: passed only when the run names an operator answer."""
+    return {"asked": p.asked} if p.asked else {}
+
+
 def _restore(lab: Lab, p: Proof, signer: str, caller: str, *, region: str = "") -> bool:
     """Put bench signing back after a stop (or, with `region`, a cut): start, settle until `caller` is issued a licence (renewed, for a region), start once more if not, and claim the result, which is returned."""
     if region:
@@ -409,15 +529,34 @@ def _restore(lab: Lab, p: Proof, signer: str, caller: str, *, region: str = "") 
 
 
 def _may_stop(lab: Lab, p: Proof, *signers: str) -> bool:
-    """Ask before any of `signers` is stopped or cut: bench carries production licences once `.ci/config/bench-production.json` declares a subscription (`rediacc_ci.ops.bench_production`), and a stopped bench signer stops their renewals. Each refusal is a broken claim, and the caller then stops nothing; a lab error is a refusal too."""
+    """Ask before any of `signers` is stopped or cut. The lab's `stop_refusal` is asked for every signer, whatever its name, and a reason it gives refuses the stop: the name prefix never short-circuits that read (review 72da208f.1). A refused bench signer is admitted only when the run names an operator answer (`Proof.asked`, `--protected-stop-asked`) that `asked_refusal` accepts (well formed, and its minute an operator answer in this session's transcript) and the lab, asked again with it, lifts its refusal; the admission is printed as a note once that signer's stop or cut held (`_stop`, review 646208e7.3).
+    With no reason given, a bench signer (`signer-bench-*`) may be stopped briefly (operator ruling ASKED:2026-12-08T11:36Z), and any other signer is a production signer and is refused, because the lab never stops one. Each refusal is a broken claim, and the caller then stops nothing; a lab error is a refusal too."""
     allowed = True
     for signer in signers:
         try:
             refusal = lab.stop_refusal(signer)
+            if refusal and p.asked:
+                why = asked_refusal(signer, p.asked)
+                if why:
+                    refusal = f"{refusal}; {why}"
+                else:
+                    refusal = lab.stop_refusal(signer, asked=p.asked)
+                    if not refusal:
+                        p.overridden.add(signer)
         except LAB_ERRORS as exc:
             refusal = f"{type(exc).__name__}: {exc}"
+        if not refusal and not signer.startswith(BENCH_SIGNER_PREFIX):
+            refusal = f"{signer} is a production signer"
         allowed &= p.check(f"{signer} may be stopped", ok=not refusal, detail=refusal)
     return allowed
+
+
+def _stop(p: Proof, claim: str, signer: str, action: Callable[[], object]) -> bool:
+    """`p.attempt` for a stop or cut of `signer`; only once it held does a signer `_may_stop` admitted under the operator answer get its note (review 646208e7.3), so a failed stop never reads as a stopped signer."""
+    held = p.attempt(claim, action)
+    if held and signer in p.overridden:
+        p.notes.append(f"{signer} is protected and was stopped under the operator answer {p.asked}")
+    return held
 
 
 # -- the verbs --------------------------------------------------------------------
@@ -445,6 +584,17 @@ def _no_key_on_account(lab: Lab, p: Proof, *, bench: bool) -> None:
         p.check(f"{s} holds {PRIVATE_KEY}", ok=PRIVATE_KEY in held, detail="absent")
 
 
+def _parse_time(text: str) -> datetime.datetime | None:
+    """A UTC-aware time from an ISO-8601 string, or None when it is empty or unparseable."""
+    try:
+        when = datetime.datetime.fromisoformat(text) if text else None
+    except ValueError:
+        return None
+    if when is not None and when.tzinfo is None:
+        when = when.replace(tzinfo=datetime.UTC)
+    return when
+
+
 def _runs(running: str, target: str) -> bool:
     """Whether a Worker's recorded version is at least `target`; an empty or unparseable one is not."""
     try:
@@ -454,9 +604,12 @@ def _runs(running: str, target: str) -> bool:
 
 
 def verb_signer(lab: Lab, p: Proof, *, bench: bool) -> None:
-    """V1: the binding across Workers, props honoured, a licence issued and renewed per caller, scope refused (a company caller is asked `COMPANY_SCOPE_CODES`), no key on any account Worker, certificates through the signer, a stopped signer named (settled) while a current licence works, and signing restored. A company Worker whose company no longer exists is skipped by name (`GONE_SKIP`), one whose company has no control scope row is skipped by name (`UNSCOPED_SKIP`), and nothing is stopped while bench carries production data (`_may_stop`)."""
-    _no_key_on_account(lab, p, bench=bench)
+    """V1: the binding across Workers, props honoured, a licence issued and renewed per caller, scope refused (a company caller is asked `COMPANY_SCOPE_CODES`), no key on any account Worker, certificates through the signer, a stopped signer named (settled) while a current licence works, and signing restored. A company Worker whose company no longer exists is skipped by name (`GONE_SKIP`), one whose company has no control scope row is skipped by name (`UNSCOPED_SKIP`), and a signer the lab refuses to stop, and every production signer, is never stopped (`_may_stop`, which runs first; a refusal ends the verb before the no-key claim and every other claim)."""
     callers = lab.callers(bench=bench)
+    # The stop guard runs first: the only lab calls before it are the caller lookup and the guard's own signer_of and stop_refusal reads, so a refused stop ends the verb in seconds rather than after the whole probe.
+    if callers and not _may_stop(lab, p, *dict.fromkeys(lab.signer_of(c) for c in callers)):
+        return
+    _no_key_on_account(lab, p, bench=bench)
     for gone in lab.gone_callers(bench=bench):
         p.skip(f"{gone}: signing", GONE_SKIP)
     for unscoped in lab.unscoped_callers(bench=bench):
@@ -468,19 +621,44 @@ def verb_signer(lab: Lab, p: Proof, *, bench: bool) -> None:
     for caller in callers:
         want = lab.expected_props(caller)
         if want.get("tier") == "enterprise":
+            missing = sorted(set(want) - set(lab.signer_props(caller)))
+            if missing:
+                p.skip(f"{caller}: signing", STALE_BY_PROPS_SKIP % (", ".join(missing), target))
+                continue
             running = lab.caller_version(caller)
+            # Both must hold: the label and the build commit; a late upload clears neither.
             if not _runs(running, target):
                 p.skip(
-                    f"{caller}: signing", STALE_SKIP % (running or "no recorded version", target)
+                    f"{caller}: signing",
+                    STALE_SKIP % (running or "no recorded version", target, target)
+                    + " (basis: release label)",
                 )
                 continue
+            build = lab.caller_build_commit(caller)
+            if not build:
+                p.skip(f"{caller}: signing", BUILD_UNREADABLE_SKIP % (SIGNER_FIX_COMMIT, running))
+                continue
+            if not lab.commit_contains(SIGNER_FIX_REPO, SIGNER_FIX_COMMIT, build):
+                p.skip(
+                    f"{caller}: signing",
+                    STALE_BY_UPLOAD_SKIP % (build, SIGNER_FIX_COMMIT, running),
+                )
+                continue
+            p.check(
+                f"{caller}: its Worker is current (basis: build commit {build} holds the fix, and release label)",
+                ok=True,
+            )
         judged.append(caller)
     callers = judged
     if not p.check("a signer caller is current", ok=callers, detail="every caller is stale"):
         return
     for caller in callers:
         want, seen = lab.expected_props(caller), lab.signer_props(caller)
-        p.check(f"{caller}: the signer sees its binding props", ok=seen == want, detail=f"{seen}")
+        p.check(
+            f"{caller}: the signer sees its binding props",
+            ok=seen == want,
+            detail=f"seen {seen}, expected {want}",
+        )
         p.admitted(f"{caller}: a legitimate licence is issued", lab.issue(caller, "licence"))
         p.admitted(f"{caller}: the licence is renewed", lab.renew(caller))
         codes = COMPANY_SCOPE_CODES if want.get("tier") == "enterprise" else SCOPE_CODES
@@ -494,10 +672,8 @@ def verb_signer(lab: Lab, p: Proof, *, bench: bool) -> None:
 
     caller = callers[0]
     signer = lab.signer_of(caller)
-    if not _may_stop(lab, p, signer):
-        return
     try:
-        if not p.attempt(f"{signer} stops", lambda: lab.stop_signer(signer)):
+        if not _stop(p, f"{signer} stops", signer, lambda: lab.stop_signer(signer, **_asked_kw(p))):
             return
         p.refused(
             f"{caller}: a stopped signer is named",
@@ -539,6 +715,25 @@ def _restore_uncalled_region(lab: Lab, p: Proof, region: str) -> bool:
     )
 
 
+def _timed_settle(probe: Callable[[], Answer], since: float) -> tuple[Answer, float | None]:
+    """`settle` the cut company's renewal until it names the signer unavailable; returns the last answer and the seconds from `since` to the first such answer (None when none came)."""
+    first: list[float] = []
+
+    def timed() -> Answer:
+        answer = probe()
+        if not first and _names_unavailable(answer):
+            first.append(clock())
+        return answer
+
+    answer = settle(timed, _names_unavailable)
+    return answer, (first[0] - since if first else None)
+
+
+def _record_time(p: Proof, key: str, claim: str, seconds: float) -> None:
+    p.timings[key] = seconds
+    p.check(f"{claim} in {seconds:.1f} s", ok=True)
+
+
 def _region_loss_bench(lab: Lab, p: Proof) -> None:
     """The bench form of V2. Bench places companies in eu only, so a us company cannot exist; the property is proven at the signer, in both directions, with one eu company.
 
@@ -548,7 +743,7 @@ def _region_loss_bench(lab: Lab, p: Proof) -> None:
     4. With us still cut, the eu company issues and renews again. Sampled once, after step 3's settles, so the us cut has had at least that long to propagate (step 2's sample may precede it); skipped if eu did not come back, because a refusal then would be eu's, not us's.
     5. us is restored, read from its secret list (no bench caller binds it).
 
-    Nothing is cut while either bench signer is refused a stop (`_may_stop`: bench carries production data).
+    A bench signer may be stopped unless the lab refuses it (`_may_stop`).
 
     NOT PROVEN HERE (BENCH_REGION_LOSS_GAPS): cross-region placement, a company placed in us surviving the loss of eu, because bench has no second deploy region."""
     region, other = BENCH_COMPANY_REGION, BENCH_OTHER_REGION
@@ -564,13 +759,23 @@ def _region_loss_bench(lab: Lab, p: Proof) -> None:
     p.admitted(f"{region} company renews before the cut", lab.renew(caller))
     # Every cut sits inside a try whose finally restores it, so a non-LAB error from `cut_region` itself still puts the signer back.
     try:
-        if not p.attempt(f"{other} signer is cut", lambda: lab.cut_region(other)):
+        if not _stop(
+            p,
+            f"{other} signer is cut",
+            f"signer-bench-{other}",
+            lambda: lab.cut_region(other, **_asked_kw(p)),
+        ):
             return
         p.admitted(f"{region} company issues with {other} cut", lab.issue(caller, "licence"))
         p.admitted(f"{region} company renews with {other} cut", lab.renew(caller))
         restored = False
         try:
-            if not p.attempt(f"{region} signer is cut", lambda: lab.cut_region(region)):
+            if not _stop(
+                p,
+                f"{region} signer is cut",
+                signer,
+                lambda: lab.cut_region(region, **_asked_kw(p)),
+            ):
                 return
             p.refused(
                 f"{region} company gets the named error",
@@ -607,7 +812,7 @@ def _region_loss_bench_placed(lab: Lab, p: Proof, regions: Sequence[str]) -> Non
     1. Every region's company signs through its own region's bench signer (else a cut proves nothing about it), and renews before any cut.
     2. For each region R in order: signer-bench-R is cut; every other region's company issues and renews at once; R's company gets the named error (settled) and keeps its current licence; R is restored (settled renewal, started again once if needed). The restore sits in a `finally`, so a cut that raises still puts its signer back.
 
-    Nothing is cut while any region's bench signer is refused a stop (`_may_stop`: bench carries production data), which checks every signer before the first cut."""
+    `_may_stop` checks every signer before the first cut."""
     signers = {r: f"signer-bench-{r}" for r in regions}
     if not _may_stop(lab, p, *signers.values()):
         return
@@ -628,8 +833,15 @@ def _region_loss_bench_placed(lab: Lab, p: Proof, regions: Sequence[str]) -> Non
         survivors = [r for r in regions if r != cut]
         # The cut sits inside a try whose finally restores it, so a non-LAB error from `cut_region` itself still puts the signer back. A failed cut (a lab error) may have half-applied, so it is restored too; restoring a signer that never stopped holds and adds no broken claim.
         try:
-            if not p.attempt(f"{cut} signer is cut", functools.partial(lab.cut_region, cut)):
+            if not _stop(
+                p,
+                f"{cut} signer is cut",
+                signers[cut],
+                functools.partial(lab.cut_region, cut, **_asked_kw(p)),
+            ):
                 return
+            cut_at = clock()
+            answer, detect_s = _timed_settle(functools.partial(lab.renew, callers[cut]), cut_at)
             for region in survivors:
                 p.admitted(
                     f"{region} company issues with {cut} cut",
@@ -638,17 +850,21 @@ def _region_loss_bench_placed(lab: Lab, p: Proof, regions: Sequence[str]) -> Non
                 p.admitted(f"{region} company renews with {cut} cut", lab.renew(callers[region]))
             p.refused(
                 f"{cut} company gets the named error",
-                settle(functools.partial(lab.renew, callers[cut]), _names_unavailable),
+                answer,
                 naming=SIGNER_UNAVAILABLE,
                 waited=SETTLE_S,
             )
+            if detect_s is not None:
+                _record_time(p, f"{cut}.detect", f"{cut} cut detected", detect_s)
             p.check(
                 f"{cut} company's current licence works with {cut} cut",
                 ok=lab.current_licence_works(callers[cut]),
                 detail="current licence refused",
             )
         finally:
-            _restore(lab, p, signers[cut], callers[cut], region=cut)
+            restore_at = clock()
+            if _restore(lab, p, signers[cut], callers[cut], region=cut):
+                _record_time(p, f"{cut}.restore", f"{cut} restored", clock() - restore_at)
 
 
 def verb_region_loss(lab: Lab, p: Proof, *, bench: bool) -> None:
@@ -673,7 +889,9 @@ def verb_region_loss(lab: Lab, p: Proof, *, bench: bool) -> None:
         return
     p.admitted("eu company renews before the cut", lab.renew(eu))
     try:
-        if not p.attempt("eu signer is cut", lambda: lab.cut_region("eu")):
+        if not _stop(
+            p, "eu signer is cut", eu_signer, lambda: lab.cut_region("eu", **_asked_kw(p))
+        ):
             return
         p.admitted("us company issues with eu cut", lab.issue(us, "licence"))
         p.admitted("us company renews with eu cut", lab.renew(us))
@@ -806,14 +1024,27 @@ def _role(host: str) -> str:
 
 
 def verb_release(lab: Lab, p: Proof, *, bench: bool) -> None:
-    """V5: four companies across the rings; a planted failure stops and names one, the later ring and the fast tier are unchanged, `--skip-pauses` without `--order` is refused, and a resume finishes."""
+    """V5: four companies across the rings; a planted failure stops and names one, the later ring and the fast tier are unchanged, `--skip-pauses` without `--order` is refused, and a resume finishes.
+
+    The rehearsal rolls out the version edge runs, which an earlier rehearsal may have rolled out or stopped on, so the target version's progress is reset first (`Lab.reset_release`) and no ring company may run it before the release starts; either failing ends the verb, since every later claim would read the earlier rehearsal."""
     del bench
     ids = {
         ring: lab.ensure_company(f"proof-ring-{ring}", "eu", ring=ring) for ring in RELEASE_RINGS
     }
     targets = [*ids.values(), "fast"]
     target = lab.target_version()
+    if not p.attempt(
+        f"an earlier rehearsal's progress on {target} is reset",
+        lambda: lab.reset_release(target),
+    ):
+        return
     before = lab.versions(targets)
+    if not p.check(
+        f"no ring company runs {target} before the release",
+        ok=all(before.get(c) != target for c in ids.values()),
+        detail=f"{ {c: before.get(c) for c in ids.values()} }",
+    ):
+        return
 
     bare = lab.release(skip_pauses=True)
     p.check("--skip-pauses without --order is refused", ok=bare.rc != 0, detail="rc 0")
@@ -825,11 +1056,17 @@ def verb_release(lab: Lab, p: Proof, *, bench: bool) -> None:
 
     planted = ids["medium"]
     run = lab.release(plant_failure=planted)
-    p.check("a planted failure stops the release", ok=run.rc != 0, detail="rc 0")
+    # A stop is a non-zero exit that names a stopped company: an rc 1 from anything else (the settle bound, an unreachable region) reached no planted step, and the 2026-11-25 bench run passed this claim on one.
+    said = run.error or "no error line"
+    p.check(
+        "a planted failure stops the release",
+        ok=run.rc != 0 and bool(run.stopped),
+        detail=f"rc {run.rc}, stopped on {run.stopped!r}: {said}",
+    )
     p.check(
         "the stop names the failed company",
         ok=run.stopped == planted,
-        detail=f"named {run.stopped!r}",
+        detail=f"named {run.stopped!r}: {said}",
     )
     after = lab.versions(targets)
     for ring in ("canary", "small"):
@@ -846,7 +1083,11 @@ def verb_release(lab: Lab, p: Proof, *, bench: bool) -> None:
         )
 
     resumed = lab.release(resume=planted)
-    p.check("the resume finishes", ok=resumed.rc == 0, detail=resumed.error)
+    p.check(
+        "the resume finishes",
+        ok=resumed.rc == 0,
+        detail=f"rc {resumed.rc}, stopped on {resumed.stopped!r}: {resumed.error or 'no error line'}",
+    )
     final = lab.versions(list(ids.values()))
     p.check(
         f"every ring runs {target} after the resume",
@@ -1126,9 +1367,11 @@ VERBS: dict[str, Callable[..., None]] = {
 PRODUCTION_VERBS: frozenset[str] = frozenset({"keys"})
 
 
-def run_verb(verb: str, lab: Lab, *, bench: bool, out: Callable[[str], None] = print) -> int:
-    """Run one verb and print its claims. 0 at least one held and none broken, 1 any broken or none held."""
-    p = Proof()
+def run_verb(
+    verb: str, lab: Lab, *, bench: bool, asked: str = "", out: Callable[[str], None] = print
+) -> int:
+    """Run one verb and print its claims. 0 at least one held and none broken, 1 any broken or none held. `asked` is the operator answer that admits stopping a protected bench signer (`_may_stop`)."""
+    p = Proof(asked=asked)
     try:
         VERBS[verb](lab, p, bench=bench)
     except LAB_ERRORS as exc:
@@ -1163,13 +1406,44 @@ def load_lab(*, bench: bool) -> Lab | None:
     return lab
 
 
+# The verbs that stop or cut a signer, and so the only ones `--protected-stop-asked` applies to.
+STOPPING_VERBS = frozenset({"signer", "region-loss"})
+# The environment spelling of `--protected-stop-asked`: the proof cycle's registry argv is fixed (no passthrough), so `proof_cycle --protected-stop-asked` carries the answer to the signer step here. The flag wins; the same shape and transcript proofs apply (`asked_refusal`), so the answer stays time-boxed to the minute the operator gave it.
+PROTECTED_STOP_ASKED_ENV = "ENTERPRISE_PROOF_PROTECTED_STOP_ASKED"
+
+
 def parse(argv: Sequence[str]) -> argparse.Namespace:
     ap = argparse.ArgumentParser(
         prog="./run.sh enterprise proof", description=__doc__.split("\n")[0]
     )
     ap.add_argument("verb", choices=sorted(VERBS))
     ap.add_argument("--bench", action="store_true", help="run against bench with fake companies")
-    return ap.parse_args(list(argv))
+    ap.add_argument(
+        "--protected-stop-asked",
+        default=None,
+        metavar=ASKED_FORM,
+        type=_asked_arg,
+        help="the operator answer that admits stopping a bench signer the bench-production "
+        f"declaration protects ({', '.join(sorted(STOPPING_VERBS))} only; never a production signer)",
+    )
+    args = ap.parse_args(list(argv))
+    if args.protected_stop_asked is None and args.bench and args.verb in STOPPING_VERBS:
+        env_asked = os.environ.get(PROTECTED_STOP_ASKED_ENV, "").strip()
+        if env_asked:
+            try:
+                args.protected_stop_asked = _asked_arg(env_asked)
+            except argparse.ArgumentTypeError as exc:
+                ap.error(f"{PROTECTED_STOP_ASKED_ENV}: {exc}")
+    if args.protected_stop_asked and args.verb not in STOPPING_VERBS:
+        ap.error(f"--protected-stop-asked applies to {', '.join(sorted(STOPPING_VERBS))} only")
+    return args
+
+
+def _asked_arg(value: str) -> str:
+    why = asked_shape_refusal(value)
+    if why:
+        raise argparse.ArgumentTypeError(why)
+    return value
 
 
 def main(argv: Sequence[str], *, lab: Lab | None = None) -> int:
@@ -1211,8 +1485,9 @@ def _run_bound(args: argparse.Namespace, lab: Lab | None) -> int:
             file=sys.stderr,
         )
         return 2
-    return run_verb(args.verb, bound, bench=args.bench)
+    return run_verb(args.verb, bound, bench=args.bench, asked=args.protected_stop_asked or "")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    # Run as `-m`, this module is `__main__` and the lab and deploy modules import `rediacc_ci.enterprise.proof` as a second module, so their `LabError` is not this one's and `LAB_ERRORS` would miss it. One module object serves the run: call the `main` of the imported module.
+    raise SystemExit(importlib.import_module("rediacc_ci.enterprise.proof").main(sys.argv[1:]))

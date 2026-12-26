@@ -1,0 +1,21 @@
+{
+  "title": "Choose a server",
+  "explain": "Pick the Rediacc server this account lives on. Example: a company running Rediacc itself enters https://rediacc.example.com.",
+  "cloudHeading": "Rediacc cloud",
+  "savedHeading": "Saved servers",
+  "customHeading": "Another server",
+  "customLabel": "Server address",
+  "connect": "Connect",
+  "checking": "Checking the server…",
+  "remove": "Remove",
+  "errEmpty": "Enter the server's address.",
+  "errInvalid": "This is not a valid web address.",
+  "errInsecure": "The server must use https.",
+  "errUnreachable": "The server could not be reached. Check the address and the network.",
+  "errNotRediacc": "No Rediacc server answered at this address.",
+  "errApiVersion": "This server runs a version the app does not support. Update the app or the server.",
+  "offlineTitle": "No connection",
+  "offlineBody": "The server could not be loaded. Check the network and try again.",
+  "retry": "Try again",
+  "changeServer": "Choose another server"
+}

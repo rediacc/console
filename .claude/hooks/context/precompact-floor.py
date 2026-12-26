@@ -28,6 +28,7 @@ from scratch, so silence is the correct default rather than a missed
 opportunity. Note that Claude Code folds STDERR into the same string, so this hook must never write to stderr either; failures go to state/errors.log.
 """
 
+import importlib.util
 import os
 import re
 import subprocess
@@ -84,7 +85,7 @@ def open_items(project, slug):
 def facts(project, event, slug):
 
     def git(*a):
-        return run(["git", *a], project).strip()
+        return run(["git", "--no-optional-locks", *a], project).strip()
 
     branch = git("rev-parse", "--abbrev-ref", "HEAD") or "(detached or unknown)"
     head = git("log", "-1", "--format=%h %s")
@@ -130,6 +131,22 @@ def main():
         session_id = event.get("session_id") or ""
         slug = B.session_slug(session_id)
         project = B.project_dir(event)
+
+        # Rail 3: refresh ONLY the generated `## Delegated` / `## Waiting to land` regions inside this session's own section. The hand-written rest of the document is untouched, so the floor still cannot demolish it.
+        try:
+            _sp = importlib.util.spec_from_file_location(
+                "syspath", Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
+            )
+            if _sp is None or _sp.loader is None:
+                raise ImportError("cannot load the bootstrap module")
+            syspath = importlib.util.module_from_spec(_sp)
+            _sp.loader.exec_module(syspath)
+            syspath.on_sys_path(Path(project) / ".claude" / "hooks" / "stop")
+            import wl_stategen as G
+
+            G.refresh_state_file(project, session_id)
+        except Exception as exc:
+            B.log_error("precompact-floor/stategen", exc)
 
         text, ids, state_md = facts(project, event, slug)
         snapshot = B.state_dir() / ("%s-precompact-facts.md" % slug)

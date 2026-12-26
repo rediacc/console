@@ -32,8 +32,11 @@
  * after it.
  */
 
-import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
+import path from 'node:path';
+import { localeStage, NON_ENGLISH_LOCALES } from '@rediacc/locales';
 import { minimatch } from 'minimatch';
+import { OPERATOR_FILES } from '../lib/english-for-now.ts';
+import { readGlossary } from '../lib/glossary.ts';
 
 export interface RuleInstance {
   /** `<namespace>/<rule-name>`, exactly as ESLint reports it in `message.ruleId`. */
@@ -143,6 +146,14 @@ export function isGloballyIgnored(posixPath: string): boolean {
 }
 
 const CLI_EN_LOCALE_DIR = 'packages/cli/src/i18n/locales/en';
+const ACCOUNT_WEB_LOCALES = 'private/account/web/src/i18n/locales';
+/** The files of the operator in the languages that leave them to English (scripts/lib/english-for-now.ts). */
+const OPERATOR_FILES_IN_ENGLISH = Object.fromEntries(
+  NON_ENGLISH_LOCALES.filter((lang) => localeStage(lang, 'operator') !== 'open').map((lang) => [
+    lang,
+    [...OPERATOR_FILES],
+  ])
+);
 const ACCOUNT_WEB_EN_LOCALE_DIR = 'private/account/web/src/i18n/locales/en';
 
 /** Verbatim from `eslint.config/i18n.js`'s `UNTRANSLATED_BASE_PATTERNS`: shared across every locale tree, before each tree's own `extraUntranslatedPatterns`. */
@@ -170,21 +181,6 @@ const UNTRANSLATED_BASE_PATTERNS = [
   '^[A-Z]{2,}([ /|,+-]+[A-Z]{2,})+$',
 ];
 
-const CLI_EXTRA_UNTRANSLATED_PATTERNS = [
-  '^[A-Za-z]+\\d+$',
-  '^(Docker|Renet|Go|Node\\.js|Status|Version|Machines|Configuration)$',
-  // Product names that no locale translates: the doctor check labels for OpenTofu and rsync.
-  '^(OpenTofu|rsync)$',
-  '^rdc\\s',
-  '^(Installation|Description|Note|Error|Reference|Infrastructure)$',
-  '^(Rename|Create|Delete|Show)\\s',
-  'vault management',
-  'vault status',
-  'dedicated TLS cert',
-  'Generate command reference',
-  '^Activation failed$',
-];
-
 const ACCOUNT_WEB_EXTRA_UNTRANSLATED_PATTERNS = [
   '^[A-Za-z]+\\d+$',
   '^(Rediacc|Stripe|Docker|Kubernetes|rdc|rediacc)$',
@@ -198,8 +194,10 @@ const ACCOUNT_WEB_EXTRA_UNTRANSLATED_PATTERNS = [
   '^RC1-X{8}-X{8}-X{8}-X{8}$',
   '^Passkey$',
   '^Tag$',
+  '^VS Code$',
   '^(Business|Community|Enterprise|Professional)$',
   '^Pro$',
+  '^Standard$', // the same word in de, et, fr and it (forensicsLevelStandard)
   '^Clustering$',
   '^(Plan|Type|Newsletter|Name|Limit|Source|Admin|Total|Team|Status|Magnet|Machines|Code|Permissions|General|Description|Date|Dashboard|Contact|Activations|Actions)$',
   '^Commit$',
@@ -212,13 +210,68 @@ const ACCOUNT_WEB_EXTRA_UNTRANSLATED_PATTERNS = [
   '^Pools$',
   '^(Region|Image|Cluster|Datastore)$',
   '^[KMGTPE]iB$',
+  '^Rediacc CLI$', // the product name of the CLI, kept in every locale (signIns.cliClient)
+  '^(Machine|Assistant|Notifications)$', // the same words in French (machine labels, the assistant and notifications nav items)
+  '^(Model|Form)$', // the same words in Turkish (the model picker and column, the form view)
+  '^2FA$', // the international abbreviation for two-factor authentication, kept as is by de, es, et, fr, it, ja, ko, pt, ru and tr (team.twoFactorColumn)
 ];
+
+/** Same-as-English values a single locale genuinely shares with English, keyed by locale. Each applies to that locale's files only, so the same word left untranslated in another locale is still refused. */
+export const ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> = {
+  de: [
+    '^(Terminal|Repositories)$', // the same words in German (the console terminal pill; the plural German uses for repositories, statements.metric.repositories)
+    '^(Version|Website|Bank|Partner|Bonus)$', // ordinary German words, spelled as in English
+    '^BIC \\(optional\\)$', // the bank code and the German word for "optional" (earnings tax.bic)
+    '^(Tallinn|Berlin)$', // names of cities in German (offers.hours)
+  ],
+  es: [
+    '^Terminal$', // the same word in Spanish (the console terminal pill)
+    '^Partners?$', // the loanword the Spanish portal uses for our partners in every text
+    '^Asia$', // the Spanish name of the continent
+  ],
+  et: [
+    '^Terminal$', // the same word in Estonian (the console terminal pill)
+    '^(Number|Agent|Partner)$', // ordinary Estonian words, spelled as in English
+    '^Tallinn$', // the Estonian name of the city
+  ],
+  fr: [
+    '^Terminal$', // the same word in French (the console terminal pill)
+    '^(Agents|Note|Version|Corrections?|Net|Document|Direct|Conversation|Sources|Bonus)$', // ordinary French words, spelled as in English
+    '^(Europe|Tallinn|Berlin)$', // the continent and names of cities in French
+  ],
+  it: [
+    '^(Job|Account|Home)$', // the loanwords Italian uses for the job column (its jobs subtitle says job too) and the account and home nav items
+    '^(Email|Partner|Bonus)$', // the loanwords the Italian portal uses in every text
+    '^(Asia|Tallinn)$', // the Italian names of the continent and the city
+  ],
+  pt: [
+    '^Terminal$', // the same word in Portuguese (the console terminal pill)
+    '^Tallinn$', // the name of the city in the Portuguese portal
+  ],
+  tr: [
+    '^Terminal$', // the same word in Turkish (the console terminal pill)
+    '^(Net|Bonus)$', // ordinary Turkish words, spelled as in English
+    '^(Tallinn|Berlin)$', // names of cities in Turkish
+  ],
+};
+
+/** Same-as-English values one locale of the account server's email catalog shares with English (the account server's counterpart of ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS). */
+const ACCOUNT_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> = {
+  // 'Partner' is the word these languages use too; it is the name a partner without a shown name has on the leaderboard (partnerProgram.standings_announced.partner).
+  it: ['^(Account|Partner)$'], // 'Account' is the loanword Italian uses for an account (security.newDeviceLogin.labels.account)
+  es: ['^(Partner|Plan)$'], // 'Plan' is the Spanish word too (orderConfirmation.plan, offerRequest.labels.plan)
+  fr: ['^Contact$'], // the French word for a contact (offerRequest.labels.contact)
+  tr: ['^Plan$'], // the Turkish word for a plan (orderConfirmation.plan, offerRequest.labels.plan)
+  et: ['^Partner$'],
+  de: ['^(Bank|Partner|Repositories)$'], // the German word for the bank in the payment details (billingNotice.payment.bank), and the plural German uses for repositories (valueStatement.repositories)
+};
 
 const ACCOUNT_EXTRA_UNTRANSLATED_PATTERNS = [
   '^(Rediacc|Stripe|rediacc)$',
   'Rediacc$',
   '^rdc\\s',
   '^(Name|Source|Status)$',
+  '^(Professional|Business|Enterprise)$', // the plan names are product tier names, kept in English in every locale (planNames.*)
 ];
 
 // A single non-scripts JS/JSX/TS/TSX source file, matching typescript.js's
@@ -437,6 +490,15 @@ const CLI_I18N: RuleInstance[] = [
     ignores: ['packages/cli/src/__tests__/**'],
     options: [{ allow: ['src/services/machine/machine-connection.ts'] }],
   },
+  {
+    // PLAN-rmcp-decide.md D5: no retired guard import, no policy evaluation beside decide(), and enforce() only at the decision step (utils/command-policy.ts) and the executor (services/serve/policy.ts), the rule's defaults.
+    ruleId: 'custom/no-direct-guard-call',
+    kind: 'source',
+    modulePath: 'eslint-rules/no-direct-guard-call.js',
+    exportName: 'noDirectGuardCall',
+    files: ['packages/cli/src/**/*.ts'],
+    ignores: ['packages/cli/src/**/__tests__/**'],
+  },
 ];
 
 /** i18n.js:194-215's account-web i18n enforcement block. */
@@ -462,6 +524,8 @@ const ACCOUNT_WEB_I18N: RuleInstance[] = [
     ignores: [
       'private/account/web/src/**/__tests__/**',
       'private/account/web/src/components/ui/**',
+      // BLOCKER: the UI crawler's planted-defect pages are test fixtures, rendered only when import.meta.env.DEV (router.tsx) and absent from every production bundle; their strings are what e2e/tests/30-crawl/30-00-controls.test.ts asserts on, not product copy, so a translation key per fixture string would put test data into every locale.
+      'private/account/web/src/pages/__crawl-controls/**',
     ],
   },
   {
@@ -612,13 +676,25 @@ const CUSTOM_SOURCE_RULES: RuleInstance[] = [
 ];
 
 /** The three `i18nLocaleConfigs()` blocks (i18n.js:59-134), instantiated per locale tree. */
-function i18nJsonInstances(cfg: {
+export function i18nJsonInstances(cfg: {
   localesDir: string;
   cliSyntax?: { exemptCommandPrefixes: string[] };
+  /** The texts name rdc flags: a translation carries the flags of its English unchanged. */
   cliFlags?: boolean;
   extraUntranslatedPatterns?: string[];
+  /** Allowed patterns that apply to one locale only (locale code to patterns). */
+  localeUntranslatedPatterns?: Record<string, string[]>;
 }): RuleInstance[] {
+  const scopedLocales = Object.keys(cfg.localeUntranslatedPatterns ?? {});
+  for (const lang of scopedLocales)
+    if (!(NON_ENGLISH_LOCALES as readonly string[]).includes(lang))
+      throw new Error(
+        `localeUntranslatedPatterns names '${lang}', which is not a non-English locale in @rediacc/locales`
+      );
   const nonEnglishFiles = NON_ENGLISH_LOCALES.map((lang) => `${cfg.localesDir}/${lang}/**/*.json`);
+  const sharedLangFiles = NON_ENGLISH_LOCALES.filter((lang) => !scopedLocales.includes(lang)).map(
+    (lang) => `${cfg.localesDir}/${lang}/**/*.json`
+  );
   const localesDirAbs = cfg.localesDir;
   const out: RuleInstance[] = [];
   if (cfg.cliSyntax) {
@@ -640,14 +716,6 @@ function i18nJsonInstances(cfg: {
       files: [`${cfg.localesDir}/**/*.json`],
       options: [{ localesDir: localesDirAbs }],
     });
-    out.push({
-      ruleId: 'i18n/no-undefined-cli-flags',
-      kind: 'json',
-      modulePath: 'eslint-rules/i18n/no-undefined-cli-flags.js',
-      exportName: 'noUndefinedCliFlags',
-      files: [`${cfg.localesDir}/en/**/*.json`],
-      options: [{ exemptFlags: [], exemptKeyPrefixes: [] }],
-    });
   }
   out.push(
     {
@@ -664,14 +732,21 @@ function i18nJsonInstances(cfg: {
       modulePath: 'eslint-rules/i18n/translation-coverage.js',
       exportName: 'translationCoverage',
       files: [`${cfg.localesDir}/en/**/*.json`],
-      options: [{ localesDir: localesDirAbs, sourceLanguage: 'en', minimumCoverage: 100 }],
+      options: [
+        {
+          localesDir: localesDirAbs,
+          sourceLanguage: 'en',
+          minimumCoverage: 100,
+          englishForNow: cfg.localesDir === ACCOUNT_WEB_LOCALES ? OPERATOR_FILES_IN_ENGLISH : {},
+        },
+      ],
     },
     {
       ruleId: 'i18n/no-untranslated-values',
       kind: 'json',
       modulePath: 'eslint-rules/i18n/no-untranslated-values.js',
       exportName: 'noUntranslatedValues',
-      files: nonEnglishFiles,
+      files: sharedLangFiles,
       options: [
         {
           localesDir: localesDirAbs,
@@ -683,6 +758,26 @@ function i18nJsonInstances(cfg: {
         },
       ],
     },
+    ...scopedLocales.map(
+      (lang): RuleInstance => ({
+        ruleId: 'i18n/no-untranslated-values',
+        kind: 'json',
+        modulePath: 'eslint-rules/i18n/no-untranslated-values.js',
+        exportName: 'noUntranslatedValues',
+        files: [`${cfg.localesDir}/${lang}/**/*.json`],
+        options: [
+          {
+            localesDir: localesDirAbs,
+            minLength: 3,
+            allowedPatterns: [
+              ...UNTRANSLATED_BASE_PATTERNS,
+              ...(cfg.extraUntranslatedPatterns ?? []),
+              ...(cfg.localeUntranslatedPatterns?.[lang] ?? []),
+            ],
+          },
+        ],
+      })
+    ),
     {
       ruleId: 'i18n/interpolation-consistency',
       kind: 'json',
@@ -713,20 +808,47 @@ const ACCOUNT_WEB_EXEMPT_PREFIXES = [
   'rdc ceph',
 ];
 
-const CLI_JSON = i18nJsonInstances({
-  localesDir: 'packages/cli/src/i18n/locales',
-  cliSyntax: { exemptCommandPrefixes: [] },
-  cliFlags: true,
-  extraUntranslatedPatterns: CLI_EXTRA_UNTRANSLATED_PATTERNS,
-});
+/** The texts of rdc are English only, so its catalog is held to the live command tree and has no translation to compare. */
+const CLI_JSON: RuleInstance[] = [
+  {
+    ruleId: 'i18n/no-positional-cli-syntax',
+    kind: 'json',
+    modulePath: 'eslint-rules/i18n/no-positional-cli-syntax.js',
+    exportName: 'noPositionalCliSyntax',
+    files: [`${CLI_EN_LOCALE_DIR}/**/*.json`],
+    options: [{ autoDerive: true, exemptCommandPrefixes: [] }],
+  },
+  {
+    ruleId: 'i18n/no-undefined-cli-flags',
+    kind: 'json',
+    modulePath: 'eslint-rules/i18n/no-undefined-cli-flags.js',
+    exportName: 'noUndefinedCliFlags',
+    files: [`${CLI_EN_LOCALE_DIR}/**/*.json`],
+    // Two texts of `rdc cluster` quote the exact `sudo virsh undefine` command for a VM that no config records.
+    options: [{ exemptFlags: [], exemptKeyPrefixes: [], foreignCommands: ['sudo virsh'] }],
+  },
+];
+/** The languages with a word list name their own texts that read as in English and are right (docs/i18n/glossary). */
+const LISTED_PATTERNS: Record<string, string[]> = Object.fromEntries(
+  NON_ENGLISH_LOCALES.flatMap((lang) => {
+    const same = readGlossary(path.join(import.meta.dirname, '../..'), lang)?.sameInEnglish;
+    return same
+      ? [[lang, same.map((text) => `^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)]]
+      : [];
+  })
+);
 const ACCOUNT_WEB_JSON = i18nJsonInstances({
   localesDir: 'private/account/web/src/i18n/locales',
   cliSyntax: { exemptCommandPrefixes: ACCOUNT_WEB_EXEMPT_PREFIXES },
+  // commandTexts.json holds the command summaries of the console, and other pages quote rdc commands.
+  cliFlags: true,
   extraUntranslatedPatterns: ACCOUNT_WEB_EXTRA_UNTRANSLATED_PATTERNS,
+  localeUntranslatedPatterns: { ...LISTED_PATTERNS, ...ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS },
 });
 const ACCOUNT_JSON = i18nJsonInstances({
   localesDir: 'private/account/src/i18n/locales',
   extraUntranslatedPatterns: ACCOUNT_EXTRA_UNTRANSLATED_PATTERNS,
+  localeUntranslatedPatterns: { ...LISTED_PATTERNS, ...ACCOUNT_LOCALE_UNTRANSLATED_PATTERNS },
 });
 
 /** packages.js:186-233's www translation and tutorial-transcript SEO checks. */

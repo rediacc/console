@@ -218,7 +218,7 @@ export const AccessKeySchema = z.object({
   /** Replaces `access.sourceRanges` whole for this key. */
   sourceRanges: SourceRangesSchema.optional(),
   /** Machines (resources.machines names) this key is installed on. */
-  machines: z.record(resourceName, AccessKeyBindingSchema).optional(),
+  machines: z.record(resourceName.meta({ ref: 'machines' }), AccessKeyBindingSchema).optional(),
 });
 
 type SourceRanges = z.infer<typeof SourceRangesSchema>;

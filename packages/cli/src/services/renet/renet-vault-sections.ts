@@ -30,17 +30,22 @@ function findGrandByBareName(
   return family.length === 1 && family[0][0] === `${bareName}:latest` ? family[0][1] : undefined;
 }
 
-/** A repo ref resolves to its config entry by key, then by GUID; a ref that is itself a GUID needs no entry. */
+/**
+ * A repo ref resolves to its config entry by key, then by GUID; a ref that is itself a GUID needs no entry. A bare name
+ * that has an entry takes `judgedKey`, the one the command was judged by, so that no other repository is run.
+ */
 function findRepoConfig(
   repoRef: string,
-  repositoryConfigs?: Record<string, RepoEntryConfig>
+  repositoryConfigs?: Record<string, RepoEntryConfig>,
+  judgedKey?: string
 ): RepoEntryConfig | undefined {
   if (!repositoryConfigs) return undefined;
-  return (
+  const named =
     repositoryConfigs[repoRef] ??
-    Object.values(repositoryConfigs).find((config) => config.guid === repoRef) ??
-    findGrandByBareName(repoRef, repositoryConfigs)
-  );
+    Object.values(repositoryConfigs).find((config) => config.guid === repoRef);
+  if (named) return named;
+  const byName = findGrandByBareName(repoRef, repositoryConfigs);
+  return byName && judgedKey !== undefined ? repositoryConfigs[judgedKey] : byName;
 }
 
 /** The GUID a single-repo verb addresses: config entry, else the caller's guid param, else a ref that is itself a GUID. A bare name is never promoted to a GUID. */
@@ -104,12 +109,13 @@ function buildAllRepoEntries(
  */
 export function buildRepositories(
   params: Record<string, unknown>,
-  repositoryConfigs?: Record<string, RepoEntryConfig>
+  repositoryConfigs?: Record<string, RepoEntryConfig>,
+  judgedKey?: string
 ): { repoGuid: string; repoName: string; repositories: Record<string, unknown> } {
   const repoRef = (params.repository ?? '') as string;
 
   if (repoRef) {
-    const repoConfig = findRepoConfig(repoRef, repositoryConfigs);
+    const repoConfig = findRepoConfig(repoRef, repositoryConfigs, judgedKey);
     const repoGuid = resolveRepoGuid(repoRef, params, repoConfig);
     const repoName = repoConfig?.name ?? repoRef;
     return {

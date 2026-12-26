@@ -50,8 +50,8 @@
  * ---- end gate ----
  */
 
-import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { joinReport } from '../lib/console.js';

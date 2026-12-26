@@ -5,7 +5,6 @@ import { Command } from 'commander';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCli } from '../cli.js';
 import { registerAuditCommands } from '../commands/config/audit.js';
-import { initI18n } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
 import { setOutputFormat } from '../utils/errors.js';
 
@@ -17,8 +16,7 @@ class ExitCalled extends Error {
 }
 
 describe('global -o validation', () => {
-  beforeEach(async () => {
-    await initI18n();
+  beforeEach(() => {
     vi.spyOn(process, 'exit').mockImplementation(((code?: number) => {
       throw new ExitCalled(code ?? 0);
     }) as never);
@@ -62,8 +60,7 @@ describe('config audit log honours the output format', () => {
   const dir = mkdtempSync(join(tmpdir(), 'audit-fmt-'));
   const prev = process.env.XDG_CONFIG_HOME;
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
-  beforeEach(async () => {
-    await initI18n();
+  beforeEach(() => {
     process.env.XDG_CONFIG_HOME = dir;
   });
   afterEach(() => {

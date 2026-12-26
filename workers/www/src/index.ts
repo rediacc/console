@@ -1,23 +1,27 @@
 import { drizzle } from 'drizzle-orm/d1';
+import { previewWorkerLabel } from '../../../packages/shared/src/config/preview-host.js';
 import { createApp } from '../../../private/account/src/app.js';
 import type { Database } from '../../../private/account/src/db/index.js';
 import * as schema from '../../../private/account/src/db/schema.js';
 import { envSchema } from '../../../private/account/src/types/env.js';
+import { refuseClosedDownload } from './closed-places';
+import { handleConsent } from './consent';
 import { handleEnterpriseLookup, type LookupEnv } from './enterprise-lookup';
-import { handleGeo } from './geo';
+import { handleGeo, withPlace } from './geo';
 import { applyRedirect } from './redirect-aliases';
+import { handleSessionHint, SESSION_HINT_PATH } from './session-hint';
 import { findSmartRedirect } from './smart-redirect';
 
 interface Env extends LookupEnv {
   ASSETS: Fetcher;
-  // Only bound in PR previews (deploy-www.sh mints account-db-pr-N and injects the binding via wrangler.preview.toml). On www.rediacc.com, /account/api/* is served by the regional workers, so DB is absent here and the branch below 410s.
+  // Only bound in PR previews (rediacc_ci.deploy.deploy_www mints the D1 account-pr-<n> and binds it through the generated wrangler.preview.toml). On www.rediacc.com, /account/api/* is served by the regional workers, so DB is absent here and the branch below 410s.
   DB?: D1Database;
-  // Service binding to the EU regional account worker. Used to forward the public marketing endpoints (contact submit, newsletter subscribe) so the forms on www.rediacc.com can reach a DB-bound backend without cross-origin CORS. Bound in workers/www/wrangler.toml (the one www config, www.rediacc.com). PR previews bind it too, to account-bench (rediacc_ci.deploy.deploy_www PREVIEW_TOML), next to their own env.DB and an ENTERPRISE_LOOKUP namespace. A preview binds no LICENSE_SIGNER: its SIGNERLESS_PREVIEW = "true" var lets envSchema admit the env, and every signing route answers 503 SIGNER_NOT_CONFIGURED.
+  // Service binding to the EU regional account worker. Used to forward the public marketing endpoints (contact submit, newsletter subscribe) so the forms on www.rediacc.com can reach a DB-bound backend without cross-origin CORS. Bound in workers/www/wrangler.toml (the one www config, www.rediacc.com). PR previews bind it too, to account-bench (rediacc_ci.deploy.deploy_www PREVIEW_TOML), next to their own env.DB and an ENTERPRISE_LOOKUP namespace. A word-named preview (pv-<w>-<w>-<w>, PLAN-preview-signer D1) binds LICENSE_SIGNER to its own <name>-signer Worker (rediacc_ci.deploy.preview_signer), which signs with a delegated key, never the production one. A pr-<n> preview binds no LICENSE_SIGNER: its SIGNERLESS_PREVIEW = "true" var lets envSchema admit the env, and every signing route answers 503 SIGNER_NOT_CONFIGURED.
   ACCOUNT?: Fetcher;
   [key: string]: unknown;
 }
 
-// --------------------------------------------------------------------------- Preview origin rewriting --------------------------------------------------------------------------- On non-stable hostnames (a PR preview such as pr-397.rediacc.workers.dev), rewrite https://www.rediacc.com → the current origin in all text responses so that install commands, canonical URLs, sitemaps, etc.
+// --------------------------------------------------------------------------- Preview origin rewriting --------------------------------------------------------------------------- On non-stable hostnames (a PR preview such as pv-able-baker-charlie on the preview account's workers.dev host), rewrite https://www.rediacc.com → the current origin in all text responses so that install commands, canonical URLs, sitemaps, etc.
 // reflect the preview domain. Stable (www.rediacc.com) traffic is unaffected — on that hostname isPreview is false and rewriteOrigin() is skipped. ---------------------------------------------------------------------------
 
 const WWW_ORIGIN = WK_SITE_ORIGIN;
@@ -47,8 +51,10 @@ export function shouldRewrite(contentType: string | null, pathname: string): boo
   return REWRITABLE_TYPES.some((t) => contentType.startsWith(t));
 }
 
-/** Extract release channel from hostname (pr-420 | edge | stable). */
+/** Extract release channel from hostname (pv-able-baker-charlie | pr-420 | edge | stable). */
 export function getChannel(hostname: string): string {
+  const preview = previewWorkerLabel(hostname);
+  if (preview) return preview;
   const match = /^([^.]+)\.rediacc\./.exec(hostname);
   return match ? match[1] : 'stable';
 }
@@ -120,18 +126,19 @@ const accountApp = createApp(
 // redirect-aliases.ts.
 
 // Relative, not a bare specifier: workers/www has its own package.json and is not a root workspace, so `@rediacc/locales` would not resolve. wrangler/esbuild inlines this the same way it already inlines ../../../private/account/src/app.js.
-import { SITE_LOCALES } from '../../../packages/locales/index.js';
+import { KNOWN_LOCALES, SITE_LOCALES } from '../../../packages/locales/index.js';
 import {
   WK_RELEASES_ORIGIN,
   WK_SITE_ORIGIN,
 } from '../../../packages/shared/src/config/well-known.generated.js';
+import { CONSENT_PATH } from '../../../packages/www/src/utils/consent.js';
 
 const SUPPORTED_LANGUAGES = SITE_LOCALES;
 const DEFAULT_LANG = 'en';
 
 /**
  * Normalize a URL pathname to the canonical form we emit in static builds:
- * no trailing slash, no .html/.md suffix, lowercase. Returns the normalized
+ * no trailing slash, no .html/.md suffix, lowercase but for the code of the language. Returns the normalized
  * path and a flag indicating whether anything changed (so the caller can 301
  * to the canonical URL).
  *
@@ -163,6 +170,12 @@ export function normalizePath(pathname: string): { path: string; changed: boolea
     (_, enc, plain) => (enc as string | undefined) ?? (plain as string).toLowerCase()
   );
 
+  // The pages of a language stand under the spelling of the list (`zh-Hant`), and assets are found by the exact name.
+  p = p.replace(/^\/(search-index-)?([a-z-]+)(?=$|\/|\.json$)/, (whole, index = '', code) => {
+    const lang = KNOWN_LOCALES.find((known) => known.toLowerCase() === code);
+    return lang ? `/${index}${lang}` : whole;
+  });
+
   return { path: p, changed: p !== pathname };
 }
 
@@ -171,7 +184,7 @@ export function normalizePath(pathname: string): { path: string; changed: boolea
  * If no language prefix, returns { lang: null, pathWithoutLang: path }.
  */
 export function detectLanguage(path: string): { lang: string | null; pathWithoutLang: string } {
-  const m = /^\/([a-z]{2})(\/.*|$)/.exec(path);
+  const m = /^\/([^/]+)(\/.*|$)/.exec(path);
   if (m && (SUPPORTED_LANGUAGES as readonly string[]).includes(m[1])) {
     return { lang: m[1], pathWithoutLang: m[2] || '/' };
   }
@@ -219,7 +232,42 @@ function isAccountApiPath(pathname: string): boolean {
   return pathname.startsWith('/account/api/') || pathname === '/account/api';
 }
 
-// Account API: served here only on PR previews (env.DB bound by deploy-www.sh). On stable / edge the regional workers serve it. Public marketing endpoints (contact submit, newsletter subscribe) are forwarded via the ACCOUNT service binding so the forms on
+/** The public endpoints the website's own pages call, each by its exact path: `/partner/` also holds the signed-in partner routes, which stay with the regional workers. */
+const PUBLIC_SITE_ENDPOINTS = new Set([
+  '/account/api/v1/partner/apply',
+  '/account/api/v1/partners/directory',
+  '/account/api/v1/pricing/estimate',
+  '/account/api/v1/pricing/quote',
+  '/account/api/v1/pricing/vat',
+]);
+
+/** A public quote's number and its PDF token, in the exact shape private/account/src/routes/pricing-public.ts issues. */
+const QUOTE_PDF_PATH = /^\/account\/api\/v1\/pricing\/quotes\/PQ-\d{8}-[0-9A-HJKMNP-TV-Z]{8}\/pdf$/;
+const QUOTE_PDF_TOKEN = /^[0-9a-f]{64}$/;
+
+/**
+ * The PDF link of a public quote, or null for any other request. The account Worker builds the link on the host the
+ * quote was asked on, so a quote made on this site links and mails this site, and it is read back through the same
+ * binding that stored it. GET only, one well-formed token; any other parameter (a mail client's click tag) is dropped.
+ */
+function quotePdfRequest(request: Request, url: URL): Request | null {
+  if (request.method !== 'GET' || !QUOTE_PDF_PATH.test(url.pathname)) return null;
+  const tokens = url.searchParams.getAll('token');
+  if (tokens.length !== 1 || !QUOTE_PDF_TOKEN.test(tokens[0])) return null;
+  return new Request(`${url.origin}${url.pathname}?token=${tokens[0]}`, request);
+}
+
+/** The address is the key to the document: no cache keeps an answer, no page learns the address, no index lists it. */
+async function forwardQuotePdf(request: Request, account: Fetcher): Promise<Response> {
+  const answer = await account.fetch(request);
+  const response = new Response(answer.body, answer);
+  response.headers.set('cache-control', 'private, no-store');
+  response.headers.set('referrer-policy', 'no-referrer');
+  response.headers.set('x-robots-tag', 'noindex, nofollow');
+  return response;
+}
+
+// Account API: served here only on PR previews (env.DB bound by deploy-www.sh). On stable / edge the regional workers serve it. Public marketing endpoints (contact submit, newsletter subscribe, the exact paths of PUBLIC_SITE_ENDPOINTS and a quote's PDF link) are forwarded via the ACCOUNT service binding so the forms on
 // www.rediacc.com keep working; everything else 410s so the SPA
 // region picker routes authenticated traffic to the right region.
 function handleAccountApi(request: Request, env: Env, url: URL): Response | Promise<Response> {
@@ -227,11 +275,14 @@ function handleAccountApi(request: Request, env: Env, url: URL): Response | Prom
     return accountApp.fetch(request, env);
   }
   const isPublicMarketingEndpoint =
+    PUBLIC_SITE_ENDPOINTS.has(url.pathname) ||
     url.pathname.startsWith('/account/api/v1/contact/') ||
     url.pathname.startsWith('/account/api/v1/newsletter/');
   if (isPublicMarketingEndpoint && env.ACCOUNT) {
     return env.ACCOUNT.fetch(request);
   }
+  const quotePdf = env.ACCOUNT && quotePdfRequest(request, url);
+  if (env.ACCOUNT && quotePdf) return forwardQuotePdf(quotePdf, env.ACCOUNT);
   return new Response(
     JSON.stringify({
       error: 'gone',
@@ -239,6 +290,30 @@ function handleAccountApi(request: Request, env: Env, url: URL): Response | Prom
     }),
     { status: 410, headers: { 'content-type': 'application/json; charset=utf-8' } }
   );
+}
+
+/** The store app's association files, built by the account app (private/account/src/routes/well-known-apps.ts). */
+const APP_ASSOCIATION_PATHS = new Set([
+  '/.well-known/assetlinks.json',
+  '/.well-known/apple-app-site-association',
+]);
+
+// Where the WebAuthn RP ID is this bare host (a PR preview serving its own account app, or www through the ACCOUNT binding), the app reads its association files here: forwarded the way the public marketing endpoints are, and 404 with no account backend.
+function handleAppAssociation(request: Request, env: Env): Response | Promise<Response> {
+  if (env.DB) return accountApp.fetch(request, env);
+  if (env.ACCOUNT) return env.ACCOUNT.fetch(request);
+  return new Response('Not Found', { status: 404 });
+}
+
+/** The account API and the app association files, both answered by the account backend; null for any other path. */
+function routeAccountBackend(
+  request: Request,
+  env: Env,
+  url: URL
+): Response | Promise<Response> | null {
+  if (APP_ASSOCIATION_PATHS.has(url.pathname)) return handleAppAssociation(request, env);
+  if (isAccountApiPath(url.pathname)) return handleAccountApi(request, env, url);
+  return null;
 }
 
 /** Serve the account SPA for /account/* routes. */
@@ -350,27 +425,35 @@ async function serveWithSmartRedirect(
   return isPreview ? rewriteOrigin(response, url, channel) : response;
 }
 
+/** The www Worker's own small endpoints under /api/; null when the path is not one of them. */
+function routeSiteApi(request: Request, env: Env, url: URL): Promise<Response> | null {
+  if (url.pathname === '/api/geo' && request.method === 'GET') {
+    return Promise.resolve(handleGeo(request));
+  }
+  if (url.pathname === '/api/enterprise-lookup') return handleEnterpriseLookup(request, env);
+  if (url.pathname === CONSENT_PATH) return handleConsent(request);
+  if (url.pathname === SESSION_HINT_PATH) return Promise.resolve(handleSessionHint(request));
+  return null;
+}
+
 export default {
   fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const isPreview = url.hostname !== WWW_HOST;
     const channel = getChannel(url.hostname);
 
+    const refused = refuseClosedDownload(request, url.pathname);
+    if (refused !== null) return Promise.resolve(refused);
+
     if (url.pathname === '/robots.txt' && isPreview) {
       return Promise.resolve(buildDisallowRobots());
     }
 
-    if (url.pathname === '/api/geo' && request.method === 'GET') {
-      return Promise.resolve(handleGeo(request));
-    }
+    const api = routeSiteApi(request, env, url);
+    if (api !== null) return api;
 
-    if (url.pathname === '/api/enterprise-lookup') {
-      return handleEnterpriseLookup(request, env);
-    }
-
-    if (isAccountApiPath(url.pathname)) {
-      return Promise.resolve(handleAccountApi(request, env, url));
-    }
+    const backend = routeAccountBackend(request, env, url);
+    if (backend !== null) return Promise.resolve(backend);
 
     if (url.pathname === '/account' || url.pathname.startsWith('/account/')) {
       return handleAccountSpa(request, env, url, isPreview, channel);
@@ -384,6 +467,8 @@ export default {
     const curated = resolveCuratedRedirect(url);
     if (curated) return Promise.resolve(curated);
 
-    return serveWithSmartRedirect(request, env, url, isPreview, channel);
+    return serveWithSmartRedirect(request, env, url, isPreview, channel).then((response) =>
+      withPlace(request, response)
+    );
   },
 };

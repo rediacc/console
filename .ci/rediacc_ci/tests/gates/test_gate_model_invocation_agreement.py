@@ -261,8 +261,8 @@ def test_the_registry_names_the_loader_as_the_lists_reader():
 
 
 def test_a_model_invoked_standing_orders_records_no_operator_hint():
-    """Review finding 36e7118d.1: `/standing-orders` is model-invocable under the ruling, and its arguments are persisted as OPERATOR hints in channels that outlive compaction, so the command states that a run the model starts itself opens none of its doors. The description and the absorbing section both carry it; dropping either reds this."""
-    text = paths.from_root(".claude", "commands", "standing-orders.md").read_text(encoding="utf-8")
+    """Review finding 36e7118d.1: `/r-orders` is model-invocable under the ruling, and its arguments are persisted as OPERATOR hints in channels that outlive compaction, so the command states that a run the model starts itself opens none of its doors. The description and the absorbing section both carry it; dropping either reds this."""
+    text = paths.from_root(".claude", "commands", "r-orders.md").read_text(encoding="utf-8")
     front, _, body = text.partition("\n---\n")
     assert "a run the model starts itself absorbs nothing" in front
     assert "**A hint is the operator's words, never the model's.**" in body

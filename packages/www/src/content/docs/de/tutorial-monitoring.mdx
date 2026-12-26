@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 14
 language: de
-sourceHash: "7c50de2cdb61c8df"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "836439802a3ccefd"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -46,11 +46,11 @@ Das zeigt jedes Repo mit seiner Größe, Einhängestatus, Docker-Status und Fest
 
 <TutorialStep number={4} />
 
-`query` ohne Flags gibt Ihnen das vollständige Bild: Systeminformationen, Repos und Container. Fügen Sie `--system`, `--containers`, `--repositories`, `--services`, `--network` oder `--block-devices` hinzu, um es auf genau diesen Bereich einzugrenzen.
+`rdc machine status` ohne Flags gibt Ihnen das vollständige Bild: Systeminformationen, Repos und Container. Fügen Sie `--system`, `--containers`, `--repositories`, `--services`, `--network` oder `--block-devices` hinzu, um es auf genau diesen Bereich einzugrenzen.
 
 ## Lokale Plausibilitätsprüfung
 
-`rdc doctor` prüft Ihr lokales Setup (Node, SSH-Schlüssel, `renet`, Docker), unabhängig von einem bestimmten Server:
+`rdc doctor` prüft Ihr lokales Setup (Node, SSH-Schlüssel, Rediacc-Agent, Docker), unabhängig von einem bestimmten Server:
 
 <TutorialStep number={5} />
 

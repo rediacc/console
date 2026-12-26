@@ -1,0 +1,76 @@
+{
+  "command": "repo exec",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-exec.steps.connect.title",
+      "detailKey": "console.animations.cmd.repo-exec.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "run-in-container",
+      "titleKey": "console.animations.cmd.repo-exec.steps.run-in-container.title",
+      "detailKey": "console.animations.cmd.repo-exec.steps.run-in-container.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    }
+  ],
+  "data": {
+    "repository": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "command": {
+      "from": "args",
+      "path": "cmd",
+      "required": true
+    },
+    "container": {
+      "from": "args",
+      "path": "--container"
+    },
+    "exitCode": {
+      "from": "output",
+      "path": "exitCode"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-exec.badge.exited",
+      "summaryKey": "console.animations.cmd.repo-exec.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-exec.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.cmd.repo-exec.end.cancelled",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "the verb dispatches container_exec, not repository_exec (packages/cli/src/commands/repo-container.ts:253), and renet emits no step events for it",
+    "a non-zero exit of the remote command is the answer, not a failure, so the failed frame must tell the two apart (packages/cli/src/commands/repo-container.ts:276)",
+    "the command line is untrusted free text and must stay masked in the run row",
+    "the interactive form (-i) is a plain attached call with no job"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-container.ts:253",
+      "packages/cli/src/commands/repo-container.ts:271",
+      "packages/cli/src/commands/repo-container.ts:151",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/command-kind-session.ts:46"
+    ]
+  }
+}

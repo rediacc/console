@@ -1,0 +1,652 @@
+{
+  "austria": {
+    "register": [
+      "Sie brauchen eine Gewerbeberechtigung, wenn Sie selbstständig, regelmäßig und mit Gewinnabsicht tätig sind.",
+      "Schon eine einzige Handlung gilt als regelmäßig, wenn Sie sie wiederholen wollen."
+    ],
+    "where": [
+      "Sie melden sich bei der Bezirksverwaltungsbehörde Ihres Standorts an, persönlich oder online über GISA.",
+      "Mit vollständigen Unterlagen dürfen Sie in der Regel noch am selben Tag beginnen.",
+      "Innerhalb eines Monats melden Sie sich auch beim Finanzamt."
+    ],
+    "cost": [
+      "Die Anmeldung selbst ist kostenlos (Dezember 2026).",
+      "Sie werden Mitglied der Wirtschaftskammer (WKO) und zahlen ihr einen jährlichen Beitrag, dessen Höhe unterschiedlich ist."
+    ],
+    "tax": [
+      "Angestellte zahlen auf Nebeneinkünfte Einkommensteuer, wenn diese über 730 Euro im Jahr liegen.",
+      "Sie berechnen keine Umsatzsteuer, wenn Ihr Umsatz weder im letzten noch in diesem Jahr über 55.000 Euro lag.",
+      "Kleinunternehmer können eine UID-Nummer beantragen, wenn sie diese für Geschäfte mit Unternehmen in anderen EU-Ländern brauchen."
+    ],
+    "think": [
+      "Sie müssen 18 sein, und die meisten Bürger von Nicht-EU-Ländern brauchen einen Aufenthaltstitel, der ein Gewerbe erlaubt.",
+      "Die Sozialversicherung (SVS) kann viele Menschen mit einem Gewinn bis 6.613,20 Euro im Jahr 2026 befreien, nur nicht von der Unfallversicherung.",
+      "Seit dem 1. Januar 2026 ist eine geringfügige selbstständige Arbeit neben dem Arbeitslosengeld nur noch in fünf Ausnahmefällen erlaubt."
+    ]
+  },
+  "belgium": {
+    "register": [
+      "Sie melden Ihr Unternehmen an, bevor Sie beginnen.",
+      "Vor dem Start treten Sie auch einer Sozialversicherungskasse bei, selbst wenn Sie angestellt sind."
+    ],
+    "where": [
+      "Die Anmeldung läuft immer über einen Unternehmensschalter (guichet d'entreprises, ondernemingsloket), auch online."
+    ],
+    "cost": [
+      "Die Anmeldung kostet 111,50 Euro (Dezember 2026).",
+      "Ihre USt-IdNr. können Sie kostenlos online aktivieren, oder ein Unternehmensschalter macht es für 60 bis 80 Euro."
+    ],
+    "tax": [
+      "Das Finanzamt rechnet Ihre selbstständigen Einkünfte zu Ihrem Gehalt hinzu, und der Steuersatz steigt mit der Summe.",
+      "Sie können eine Befreiung von der Umsatzsteuer beantragen, wenn Ihr Jahresumsatz unter 25.000 Euro liegt (Dezember 2026).",
+      "Die EU-Regeln verlangen auch dann eine USt-IdNr., wenn Ihr Geschäftskunde in einem anderen EU-Land die Umsatzsteuer auf Ihre Leistung schuldet."
+    ],
+    "think": [
+      "Sie müssen 18 sein oder rechtlich als volljährig gelten.",
+      "Bürger von Ländern außerhalb des Europäischen Wirtschaftsraums und der Schweiz brauchen eine Berufskarte.",
+      "Neben einer Hauptbeschäftigung zahlen Sie keine Sozialbeiträge, wenn Ihr Jahreseinkommen unter 1.922,16 Euro liegt (Dezember 2026).",
+      "Wenn Sie Arbeitslosengeld bekommen, melden Sie die Tätigkeit Ihrer Auszahlungsstelle, bevor Sie beginnen."
+    ]
+  },
+  "bulgaria": {
+    "register": [
+      "Wenn Sie freiberuflich für sich selbst arbeiten (свободна професия), müssen Sie sich anmelden.",
+      "Das tun Sie innerhalb von 7 Tagen nach dem Start."
+    ],
+    "where": [
+      "Zuerst melden Sie sich im BULSTAT-Register der Registeragentur (Агенция по вписванията) an, auf Papier oder online.",
+      "Online brauchen Sie eine qualifizierte elektronische Signatur.",
+      "Danach schicken Sie eine Erklärung an das Finanzamt (НАП), ebenfalls innerhalb von 7 Tagen nach dem Start.",
+      "Die Registeragentur entscheidet bis zum Ende des nächsten Arbeitstags."
+    ],
+    "cost": ["Im Dezember 2026 kostet die Anmeldung im BULSTAT 5,11 Euro."],
+    "tax": [
+      "Freiberufler ziehen in der Regel 25 Prozent ihrer Einnahmen als Kosten ab und zahlen auf den Rest nach den Versicherungsbeiträgen 10 Prozent Einkommensteuer.",
+      "Die Umsatzsteuergrenze liegt 2026 bei 51.130 Euro im Jahr und ab dem 1. Januar 2027 bei 60.000 Euro.",
+      "Auch darunter melden Sie sich in der Regel für die Umsatzsteuer an, wenn Sie Leistungen an ein Unternehmen in einem anderen EU-Land verkaufen."
+    ],
+    "think": [
+      "Selbstständige zahlen ihre Sozialversicherungsbeiträge jeden Monat selbst.",
+      "Seit dem 1. August 2026 beträgt die Mindestbemessungsgrundlage für sie 620,20 Euro im Monat.",
+      "Sind Sie auch angestellt, fallen Beiträge auf beide Einkommen zusammen an, bis zu einer Höchstgrenze.",
+      "Das Arbeitslosengeld endet, wenn Sie eine sozialversicherungspflichtige Arbeit beginnen."
+    ]
+  },
+  "croatia": {
+    "register": [
+      "Selbstständige, dauerhafte Arbeit gegen Einkommen ist ein Gewerbe (obrt), das Sie ins Gewerberegister (Obrtni registar) eintragen lassen.",
+      "Leistungen, die Sie nur mit Ihrer eigenen Arbeit erbringen, können stattdessen eine Nebentätigkeit (sporedno zanimanje) sein. Dafür brauchen Sie eine Genehmigung."
+    ],
+    "where": [
+      "Ein Gewerbe melden Sie online über e-Obrt oder START an, oder persönlich beim Amt der Gespanschaft oder der Stadt Zagreb.",
+      "Innerhalb von 8 Tagen nach der Eintragung melden Sie sich beim Finanzamt (Porezna uprava)."
+    ],
+    "cost": [
+      "Die Eröffnung eines Gewerbes ist kostenlos.",
+      "Der Kammerbeitrag (komorski doprinos) beträgt 11,40 Euro im Monat, aber ein erstes Gewerbe ist zwei Jahre lang davon befreit."
+    ],
+    "tax": [
+      "Bei Einnahmen bis 60.000 Euro im Jahr kann ein Gewerbe eine pauschale Einkommensteuer zahlen (2026: 203,40 bis 1.080 Euro).",
+      "Auch die Umsatzsteuergrenze für kleine Unternehmen liegt bei 60.000 Euro im Jahr.",
+      "Auch darunter müssen Sie eine USt-IdNr. beantragen, wenn Sie Leistungen an Unternehmen in anderen EU-Ländern verkaufen."
+    ],
+    "think": [
+      "Sie können ein Gewerbe neben einer Anstellung betreiben, zahlen dann aber für beides Renten- und Krankenversicherungsbeiträge.",
+      "Bürger von Ländern außerhalb der EU und des Europäischen Wirtschaftsraums brauchen eine Arbeitserlaubnis und eine gültige Aufenthaltsbescheinigung."
+    ]
+  },
+  "cyprus": {
+    "register": [
+      "Ab dem Steuerjahr 2026 müssen Sie sich für die Einkommensteuer anmelden, wenn Sie Bruttoeinnahmen aus einem Unternehmen haben.",
+      "Die amtliche Seite nennt dafür keinen Mindestbetrag.",
+      "Sie melden sich auch als selbstständig bei den Social Insurance Services an."
+    ],
+    "where": [
+      "Für die Einkommensteuer melden Sie sich nur online an, im Portal Tax For All.",
+      "Für die Sozialversicherung geben Sie ein Formular bei Ihrem District Social Insurance Office ab oder schicken es per Post.",
+      "Sie legen eine Kopie Ihres Personalausweises oder Reisepasses bei.",
+      "Ihre Sozialversicherungsnummer bekommen Sie in der Regel innerhalb von 1 bis 2 Wochen."
+    ],
+    "cost": [],
+    "tax": [
+      "Ab 2026 beträgt die Einkommensteuer auf die ersten 22.000 Euro des steuerpflichtigen Einkommens 0 %.",
+      "Sie müssen sich für die Umsatzsteuer anmelden, wenn Ihr Umsatz in 12 Monaten höher als 15.600 Euro ist.",
+      "Nach EU-Regeln brauchen Sie auch dann eine USt-IdNr., wenn Sie Leistungen verkaufen, für die Ihr Kunde im Ausland die Umsatzsteuer schuldet."
+    ],
+    "think": [
+      "Als Selbstständiger zahlen Sie alle drei Monate 16,6 % Ihres geschätzten Einkommens für die Sozialversicherung.",
+      "Sie können beantragen, stattdessen nach Ihrem tatsächlichen Einkommen zu zahlen.",
+      "Selbstständige ohne zyprische Staatsangehörigkeit bekommen ihren Aufenthaltstitel vom Migration Department."
+    ]
+  },
+  "czechia": {
+    "register": [
+      "Dauerhafte Arbeit auf eigene Rechnung und mit Gewinnabsicht ist ein Gewerbe (živnost).",
+      "Dafür brauchen Sie eine Gewerbeberechtigung (živnostenské oprávnění).",
+      "Für ein freies Gewerbe (živnost volná) müssen Sie keine Qualifikation nachweisen."
+    ],
+    "where": [
+      "Sie melden das Gewerbe beim Gewerbeamt (živnostenský úřad) an: persönlich, per Post oder online mit dem Formular JRF.",
+      "Mit demselben Formular können Sie auch die Sozialversicherung informieren.",
+      "Das Amt nimmt die Eintragung innerhalb von 5 Arbeitstagen vor."
+    ],
+    "cost": [
+      "Im Dezember 2026 kostet die erste Anmeldung 1.000 Kronen auf Papier oder 800 Kronen online."
+    ],
+    "tax": [
+      "Statt Ihrer tatsächlichen Kosten können Sie 60 Prozent Ihrer Gewerbeeinnahmen abziehen, bis zu 1.200.000 Kronen.",
+      "Die Umsatzsteuergrenze liegt bei 2.000.000 Kronen Umsatz im Kalenderjahr.",
+      "Auch darunter macht Sie eine Leistung an ein Unternehmen in einem anderen EU-Land in der Regel zur identifizierten Person (identifikovaná osoba).",
+      "Dann müssen Sie sich innerhalb von 15 Tagen für die Umsatzsteuer anmelden."
+    ],
+    "think": [
+      "Neben einer Anstellung kann Ihr Geschäft in der Sozialversicherung als Nebentätigkeit (vedlejší činnost) gelten.",
+      "Sie teilen Ihrer Krankenkasse innerhalb von 8 Tagen mit, dass Sie begonnen haben.",
+      "Solange Sie selbstständig sind, können Sie nicht als arbeitsuchend gemeldet sein."
+    ]
+  },
+  "denmark": {
+    "register": [
+      "Wenn Sie eine Tätigkeit ausüben, um Geld zu verdienen, melden Sie sie als Einzelunternehmen (enkeltmandsvirksomhed) an.",
+      "Ein reines Hobby müssen Sie nicht anmelden.",
+      "Welches von beiden es ist, entscheidet die Steuerbehörde (Skattestyrelsen)."
+    ],
+    "where": [
+      "Sie melden sich online auf virk.dk mit Ihrer persönlichen MitID an.",
+      "Danach bekommen Sie eine Unternehmensnummer (CVR-nummer), oft innerhalb weniger Stunden."
+    ],
+    "cost": ["2026 zahlt ein Einzelunternehmen keine Anmeldegebühr."],
+    "tax": [
+      "Sie tragen Ihren erwarteten Gewinn in die vorläufige Steuerberechnung (forskudsopgørelse) ein und zahlen die Steuer im Laufe des Jahres.",
+      "Sie müssen sich für die Umsatzsteuer anmelden, wenn Ihre steuerpflichtigen Umsätze im Kalenderjahr über 50.000 Kronen liegen.",
+      "Unter dieser Grenze müssen Sie sich trotzdem anmelden, wenn Sie Leistungen an Unternehmen in anderen EU-Ländern verkaufen, die die Umsatzsteuer selbst schulden."
+    ],
+    "think": [
+      "Wenn Sie Arbeitslosengeld (dagpenge) bekommen, brauchen Sie für ein Nebengewerbe die Erlaubnis Ihrer Arbeitslosenkasse (a-kasse).",
+      "Wenn Sie Studienförderung (SU) bekommen, zählt der Gewinn aus Ihrem Unternehmen in der Regel als eigenes Einkommen.",
+      "Gilt Ihre Aufenthaltserlaubnis für einen bestimmten Arbeitgeber, können Sie eine Erlaubnis für ein Nebengewerbe beantragen."
+    ]
+  },
+  "estonia": {
+    "register": [
+      "Einzelunternehmer (FIE) müssen die Eintragung ins Unternehmensregister beantragen, bevor die Tätigkeit beginnt.",
+      "Sie können auch über ein Unternehmerkonto (ettevõtluskonto) bei einer Bank arbeiten.",
+      "Gehen auf diesem Konto in einem Kalenderjahr mehr als 40.000 Euro ein, müssen Sie sich anmelden."
+    ],
+    "where": [
+      "Sie stellen den Antrag online im Unternehmensregister und unterschreiben mit einer digitalen Signatur.",
+      "Im Schnellverfahren erfolgt die Eintragung innerhalb eines Arbeitstags."
+    ],
+    "cost": [
+      "2026 beträgt die staatliche Gebühr für Einzelunternehmer 20 Euro.",
+      "Ein Unternehmerkonto zu eröffnen ist kostenlos."
+    ],
+    "tax": [
+      "Vom Unternehmerkonto behält die Bank mindestens 20 % Steuer ein, und Sie können keine Kosten abziehen.",
+      "2026 zahlen Einzelunternehmer 22 % Einkommensteuer.",
+      "Sie müssen sich für die Umsatzsteuer anmelden, wenn Ihr Umsatz in Estland 40.000 Euro im Jahr übersteigt.",
+      "Nach EU-Regeln brauchen Sie auch eine USt-IdNr., um Leistungen zu verkaufen, für die der Kunde die Umsatzsteuer schuldet."
+    ],
+    "think": [
+      "Einzelunternehmer zahlen in der Regel Sozialsteuer im Voraus: 877,14 Euro pro Quartal im Jahr 2026 und 936,54 Euro im Jahr 2027.",
+      "Sie zahlen sie nicht, wenn Ihr Arbeitgeber schon mindestens so viel Sozialsteuer für Sie zahlt.",
+      "Mit einem Unternehmerkonto oder als aktiver Einzelunternehmer können Sie sich nicht arbeitslos melden."
+    ]
+  },
+  "finland": {
+    "register": [
+      "Mit einer Gründungsanmeldung werden Sie Einzelunternehmer (toiminimi) und bekommen eine Unternehmensnummer (Business ID).",
+      "Die meisten Einzelunternehmer, die im Europäischen Wirtschaftsraum leben, müssen nicht ins Handelsregister.",
+      "Mit einem Rechnungsdienst (kevytyrittäjä) können Sie ohne eigene Unternehmensnummer arbeiten."
+    ],
+    "where": [
+      "Sie schicken die Anmeldung online über MyTax, den Dienst des Finanzamts, oder auf Papier.",
+      "Online bekommen Sie die Unternehmensnummer sofort.",
+      "Für das Handelsregister nutzen Sie den Dienst auf ytj.fi."
+    ],
+    "cost": ["2026 kostet die Gründungsanmeldung beim Handelsregister 75 Euro."],
+    "tax": [
+      "Sie zahlen die Steuer im Voraus oder beantragen einen höheren Steuersatz auf Ihrer persönlichen Steuerkarte.",
+      "Sie müssen sich für die Umsatzsteuer anmelden, wenn Ihr Umsatz im Kalenderjahr über 20.000 Euro steigt.",
+      "Unter dieser Grenze müssen Sie sich trotzdem anmelden, wenn Sie Leistungen an Unternehmen in anderen EU-Ländern verkaufen, die die Umsatzsteuer selbst schulden."
+    ],
+    "think": [
+      "Ab 18 Jahren brauchen Sie eine Rentenversicherung (YEL), auch neben einer Anstellung, wenn zwei Bedingungen erfüllt sind.",
+      "Die Arbeit dauert vier Monate, und Ihr Arbeitseinkommen beträgt mindestens 9.423,09 Euro im Jahr (2026).",
+      "Wenn Sie in Vollzeit für den Staat oder eine Gemeinde arbeiten, müssen Sie es immer Ihrem Arbeitgeber melden.",
+      "Sind Sie arbeitslos, prüft die Behörde nach vier Monaten, ob Sie Ihr Unternehmen nur nebenberuflich führen."
+    ]
+  },
+  "france": {
+    "register": [
+      "Sie müssen Ihr Unternehmen anmelden (immatriculation), auch wenn Sie es neben einer Anstellung betreiben.",
+      "Die vereinfachte Form für eine Person ist das Kleinstunternehmen (micro-entreprise)."
+    ],
+    "where": [
+      "Sie melden sich online beim zentralen Portal für Unternehmensformalitäten (Guichet unique) an.",
+      "Sie brauchen einen Ausweis, einen Adressnachweis und eine unterschriebene Erklärung über strafrechtliche Verurteilungen."
+    ],
+    "cost": [
+      "Die Anmeldung einer micro-entreprise ist kostenlos (Dezember 2026).",
+      "Nur Handelsvertreter (agents commerciaux) zahlen eine Gebühr. Sie beträgt 23,21 Euro."
+    ],
+    "tax": [
+      "Die Steuerregeln der micro-entreprise gelten für Dienstleistungen bis zu einem Jahresumsatz von 83.600 Euro (2026).",
+      "Das Finanzamt zieht einen festen Anteil für Kosten ab, und auf den Rest zahlen Sie Einkommensteuer.",
+      "Auf Dienstleistungen berechnen Sie keine Umsatzsteuer, wenn Ihr Umsatz im letzten Jahr nicht über 37.500 Euro lag.",
+      "Auch dann brauchen Sie für Geschäfte mit Unternehmen in anderen EU-Ländern eine USt-IdNr."
+    ],
+    "think": [
+      "Sie müssen volljährig sein, und für Bürger von Nicht-EU-Ländern gelten besondere Bedingungen.",
+      "Ein Arbeitsvertrag in Vollzeit kann eine zweite Tätigkeit verbieten.",
+      "Beschäftigte im öffentlichen Dienst brauchen vor dem Start die Erlaubnis ihrer Vorgesetzten.",
+      "Arbeitslosengeld kann unter bestimmten Bedingungen teilweise weiterlaufen."
+    ]
+  },
+  "germany": {
+    "register": [
+      "Sie melden ein Gewerbe an, wenn Sie damit beginnen, auch wenn Sie es neben einer Anstellung betreiben."
+    ],
+    "where": [
+      "Sie melden sich beim Gewerbeamt Ihrer Gemeinde an, und viele Gemeinden bieten das online an.",
+      "Innerhalb eines Monats schicken Sie außerdem online einen Fragebogen zur Steuer an das Finanzamt."
+    ],
+    "cost": [
+      "Die Anmeldung kostet zwischen 20 und 60 Euro (Dezember 2026).",
+      "Die Industrie- und Handelskammer (IHK) verlangt von Einzelunternehmen mit einem Jahresgewinn bis 5.200 Euro normalerweise keinen Beitrag."
+    ],
+    "tax": [
+      "2026 beginnt die Einkommensteuer, wenn Ihr zu versteuerndes Einkommen aus allen Quellen über 12.348 Euro liegt.",
+      "Sie berechnen keine Umsatzsteuer, wenn der Umsatz im letzten Jahr höchstens 25.000 Euro betrug und in diesem Jahr höchstens 100.000 Euro beträgt.",
+      "Sie brauchen eine USt-IdNr., wenn Sie für Unternehmen in anderen EU-Ländern arbeiten."
+    ],
+    "think": [
+      "Bundesbeamte brauchen für fast jede bezahlte Nebentätigkeit vorher eine Genehmigung.",
+      "Wenn Sie Arbeitslosengeld bekommen, müssen Sie die Tätigkeit spätestens am ersten Tag melden und unter 15 Stunden pro Woche bleiben.",
+      "Eine Aufenthaltserlaubnis zum Studium erlaubt nur Arbeit als Arbeitnehmer. Für selbstständige Arbeit brauchen Sie also eine zusätzliche Erlaubnis."
+    ]
+  },
+  "greece": {
+    "register": [
+      "Sie melden den Beginn Ihres Unternehmens der Steuerbehörde (ΑΑΔΕ), bevor Sie Ihr erstes Geschäft machen.",
+      "Sie lassen sich auch ins Handelsregister (Γ.Ε.ΜΗ.) eintragen, wenn mindestens einer Ihrer Tätigkeitscodes kaufmännisch ist."
+    ],
+    "where": [
+      "Volljährige EU-Bürger, die in Griechenland leben, können beide Schritte online auf gov.gr erledigen.",
+      "Sie brauchen Ihre Taxisnet-Zugangsdaten, aber keine Unterlagen.",
+      "Alle anderen wenden sich an das Finanzamt und das Handelsregister."
+    ],
+    "cost": [
+      "Ein Einzelunternehmen auf gov.gr zu gründen kostet nichts.",
+      "Das Handelsregister verlangt danach von Einzelunternehmen eine Jahresgebühr von 30 Euro."
+    ],
+    "tax": [
+      "Der Gewinn aus dem Unternehmen wird zu Ihrem Lohn addiert und nach demselben Tarif besteuert.",
+      "Das Gesetz nimmt einen jährlichen Mindestgewinn an, auch wenn Ihr tatsächlicher Gewinn niedriger ist.",
+      "Sie können die Umsatzsteuerbefreiung für kleine Unternehmen wählen, wenn Sie neu anfangen oder letztes Jahr höchstens 10.000 Euro Umsatz hatten.",
+      "Nach EU-Regeln brauchen Sie trotzdem eine USt-IdNr., um Leistungen zu verkaufen, für die Ihr Kunde im Ausland die Umsatzsteuer schuldet."
+    ],
+    "think": [
+      "Beiträge aus einer Anstellung können von den Beiträgen abgezogen werden, die Sie als neuer Selbstständiger schulden.",
+      "Solange Sie selbstständig sind, können Sie das Arbeitslosengeld für Arbeitnehmer nicht beantragen.",
+      "Wenn Sie von außerhalb der EU kommen, muss Ihr Aufenthaltstitel eine Geschäftstätigkeit erlauben."
+    ]
+  },
+  "hungary": {
+    "register": [
+      "Für regelmäßige Arbeit mit Gewinnabsicht und auf eigenes Risiko melden Sie sich als Einzelunternehmer (egyéni vállalkozó) an.",
+      "Sie können an dem Tag beginnen, an dem Sie ins Register eingetragen werden.",
+      "Sie müssen volljährig sein."
+    ],
+    "where": [
+      "Sie melden sich beim Finanzamt (NAV) an, online mit Ihrem staatlichen Zugang (ügyfélkapu) oder persönlich beim Kundendienst.",
+      "Innerhalb von 5 Arbeitstagen melden Sie sich auch bei Ihrer regionalen Wirtschaftskammer an."
+    ],
+    "cost": [
+      "Die Anmeldung als Einzelunternehmer ist kostenlos.",
+      "Der jährliche Kammerbeitrag (kamarai hozzájárulás) beträgt 5.000 Forint."
+    ],
+    "tax": [
+      "Mit der Pauschalbesteuerung (átalányadózás) können Sie in der Regel 45 Prozent der Einnahmen als Kosten abziehen, 2026 bei Einnahmen bis 38.736.000 Forint.",
+      "Die Umsatzsteuergrenze liegt 2026 bei 20 Millionen Forint im Jahr und 2027 bei 22 Millionen.",
+      "Auch darunter brauchen Sie eine EU-USt-IdNr. (közösségi adószám), um Leistungen an ein Unternehmen in einem anderen EU-Land zu verkaufen."
+    ],
+    "think": [
+      "Neben einer Anstellung von mindestens 36 Stunden pro Woche zahlen Sie Sozialversicherung nur auf das Einkommen, das Sie wirklich haben.",
+      "2026 endet die kleine Pauschalsteuer (kata), wenn ein Unternehmen Sie bezahlt, auch eines im Ausland.",
+      "Das Arbeitslosengeld endet normalerweise, wenn Sie Einzelunternehmer werden."
+    ]
+  },
+  "ireland": {
+    "register": [
+      "Sie müssen sich bei der Steuerbehörde Revenue als selbstständig anmelden, wenn Ihr Nettoeinkommen aus dem Geschäft über 5.000 Euro liegt.",
+      "Angestellte mit geringeren Nebeneinkünften geben diese im Form 12 an."
+    ],
+    "where": [
+      "Sie melden sich online über den Revenue Online Service (ROS) an und brauchen dafür eine Personal Public Service Number (PPS).",
+      "Wenn Sie einen Geschäftsnamen verwenden, lassen Sie ihn innerhalb eines Monats beim Companies Registration Office eintragen."
+    ],
+    "cost": ["Ein Geschäftsname kostet 20 Euro online oder 40 Euro auf Papier (Dezember 2026)."],
+    "tax": [
+      "Auf Ihren Gewinn zahlen Sie Einkommensteuer, Sozialversicherung (PRSI) und die Universal Social Charge.",
+      "Sie müssen sich für die Umsatzsteuer anmelden, wenn Ihr Umsatz aus Dienstleistungen über 42.500 Euro im Jahr liegt.",
+      "Für Geschäfte mit Unternehmen in anderen EU-Ländern beantragen Sie den Umsatzsteuerstatus „Intra-EU“.",
+      "Die EU-Regeln verlangen das, wenn der Kunde die Umsatzsteuer auf Ihre Leistung schuldet."
+    ],
+    "think": [
+      "Ab 5.000 Euro Einkommen aus selbstständiger Arbeit im Jahr 2026 zahlen Sie mindestens 650 Euro Sozialversicherung (PRSI).",
+      "Bürger des Europäischen Wirtschaftsraums, der Schweiz und des Vereinigten Königreichs brauchen keine Erlaubnis, um ein Unternehmen zu gründen.",
+      "Studierende aus anderen Ländern mit der Erlaubnis „Stamp 2“ dürfen in begrenztem Stundenumfang Gelegenheitsarbeit als Arbeitnehmer annehmen."
+    ]
+  },
+  "italy": {
+    "register": [
+      "Wenn Sie regelmäßig Kunden vermitteln (procacciatore d'affari), lassen Sie sich ins Unternehmensregister (Registro delle Imprese) eintragen.",
+      "Wenn Sie es nur ab und zu tun, können Sie sich nicht eintragen lassen.",
+      "Für ständige Verkaufsförderung gelten die besonderen Regeln für Handelsvertreter."
+    ],
+    "where": [
+      "Ein Online-Formular (Comunicazione Unica) an das Unternehmensregister deckt auch Ihre USt-IdNr. (partita IVA) und die Sozialversicherung (INPS) ab.",
+      "Sie müssen den Beginn innerhalb von 30 Tagen melden."
+    ],
+    "cost": [
+      "In Rom kostet die Eintragung 18 Euro Gebühren und 17,50 Euro Stempelsteuer.",
+      "Der jährliche Kammerbeitrag beträgt 2026 für ein kleines Einzelunternehmen 53 Euro."
+    ],
+    "tax": [
+      "Bei Einnahmen bis 85.000 Euro im Jahr können Sie die Pauschalregelung (regime forfetario) nutzen.",
+      "Die Steuer beträgt 15 % auf einen Teil Ihrer Einnahmen, für manche neuen Unternehmen fünf Jahre lang 5 %.",
+      "Sie können sie 2026 nicht nutzen, wenn Ihr Lohn 2025 über 35.000 Euro lag, es sei denn, dieses Arbeitsverhältnis ist beendet.",
+      "Die Umsatzsteuergrenze ist dieselbe, aber für Leistungen an Unternehmen in anderen EU-Ländern müssen Sie in der VIES-Liste stehen."
+    ],
+    "think": [
+      "Beschäftigte im öffentlichen Dienst dürfen in der Regel kein Gewerbe betreiben.",
+      "Ist das Geschäft Ihre regelmäßige und wichtigste Arbeit, müssen Sie der INPS-Kasse für Händler beitreten.",
+      "Beziehen Sie Arbeitslosengeld (NASpI), melden Sie der INPS innerhalb eines Monats Ihr erwartetes Einkommen.",
+      "Bürger von Nicht-EU-Ländern brauchen einen Aufenthaltstitel, der selbstständige Arbeit erlaubt."
+    ]
+  },
+  "latvia": {
+    "register": [
+      "Sie müssen Ihre wirtschaftliche Tätigkeit (saimnieciskā darbība) beim Finanzamt anmelden, bevor Sie beginnen.",
+      "Manche Arbeiten stehen Personen, die nur dort angemeldet sind, nicht offen.",
+      "Handelsvertreter müssen zum Beispiel im Unternehmensregister (Uzņēmumu reģistrs) stehen."
+    ],
+    "where": [
+      "Sie melden sich online im System EDS des Finanzamts an oder persönlich in einem Kundenzentrum.",
+      "Das Finanzamt trägt Sie innerhalb von drei Arbeitstagen ein."
+    ],
+    "cost": ["2026 ist die Anmeldung beim Finanzamt kostenlos."],
+    "tax": [
+      "2026 zahlen Sie 25,5 % Einkommensteuer auf Gewinne bis 105.300 Euro.",
+      "Der andere Weg ist die Kleinstunternehmenssteuer von 25 % des Umsatzes, aber nicht mit einer normalen Umsatzsteueranmeldung.",
+      "Sie müssen sich für die Umsatzsteuer anmelden, wenn Ihr Umsatz in 12 Monaten über 50.000 Euro steigt.",
+      "Bevor Sie eine Leistung an ein Unternehmen in einem anderen EU-Land verkaufen, müssen Sie sich für die Umsatzsteuer anmelden, egal wie hoch Ihr Umsatz ist."
+    ],
+    "think": [
+      "Bei der allgemeinen Einkommensteuer zahlen Sie auch die Sozialversicherung selbst.",
+      "2026 beträgt sie 10 % Ihres Einkommens, wenn es unter 780 Euro im Monat liegt, und ab 780 Euro viel mehr.",
+      "In einem Monat, in dem Sie Einkünfte aus dem Geschäft haben, können Sie nicht als arbeitslos anerkannt werden."
+    ]
+  },
+  "lithuania": {
+    "register": [
+      "Sie müssen dem Finanzamt (VMI) mindestens einen Arbeitstag vorher melden, dass Sie eine individuelle Tätigkeit (individuali veikla) beginnen.",
+      "Das bedeutet: Sie arbeiten selbstständig und immer wieder und wollen damit Geld verdienen.",
+      "Ein zufälliges Geschäft ohne gewerblichen Charakter zählt nicht."
+    ],
+    "where": [
+      "Sie stellen den Antrag online im Portal des Finanzamts (VMI Savitarna), telefonisch oder mit Termin in einem Amt.",
+      "Die Bescheinigung (pažyma) ist innerhalb von fünf Arbeitstagen fertig."
+    ],
+    "cost": [],
+    "tax": [
+      "2026 beträgt die Einkommensteuer effektiv 5 % auf einen Jahresgewinn bis 20.000 Euro und steigt danach bis auf 20 %.",
+      "Sie können Ihre tatsächlichen Kosten abziehen oder einfach 30 % Ihrer Einnahmen.",
+      "Sie müssen sich für die Umsatzsteuer anmelden, wenn Ihr Umsatz in Litauen in diesem oder im letzten Kalenderjahr über 45.000 Euro steigt.",
+      "Auch Leistungen in einem anderen EU-Land können diese Pflicht auslösen, egal wie hoch Ihr Umsatz ist."
+    ],
+    "think": [
+      "Auf dieses Einkommen zahlen Sie auch Sozialversicherung und Krankenversicherung.",
+      "Ohne Anstellung oder staatliche Versicherung zahlen Sie jeden Monat Krankenversicherung, 2026 sind das 80,48 Euro.",
+      "Wenn Sie nicht aus einem EU- oder EFTA-Land kommen, brauchen Sie für die Anmeldung einen gültigen litauischen Aufenthaltstitel."
+    ]
+  },
+  "luxembourg": {
+    "register": [
+      "Bevor Sie eine regelmäßige wirtschaftliche Tätigkeit beginnen, brauchen Sie in fast allen Fällen eine Niederlassungsgenehmigung (autorisation d'établissement)."
+    ],
+    "where": [
+      "Sie stellen den Antrag online auf MyGuichet.lu mit einem LuxTrust-Zertifikat oder mit Termin im House of Entrepreneurship.",
+      "Das Amt entscheidet in der Regel innerhalb von drei Monaten, nachdem es alle Unterlagen hat.",
+      "Danach melden Sie sich bei der Sozialversicherung (CCSS) und, falls nötig, für die Umsatzsteuer an."
+    ],
+    "cost": ["Die Stempelgebühr für die Genehmigung beträgt 50 Euro (Dezember 2026)."],
+    "tax": [
+      "Angestellte müssen eine Einkommensteuererklärung abgeben, wenn ihre Nebeneinkünfte über 600 Euro netto im Jahr liegen.",
+      "Sie berechnen keine Umsatzsteuer, solange Ihr Jahresumsatz nicht über 50.000 Euro liegt.",
+      "Sie müssen sich trotzdem für die Umsatzsteuer anmelden, bevor Sie eine Leistung an ein Unternehmen in einem anderen EU-Land verkaufen."
+    ],
+    "think": [
+      "Verdienen Sie höchstens ein Drittel des jährlichen Mindestlohns, können Sie eine Befreiung von den Sozialbeiträgen beantragen.",
+      "Die befreite Tätigkeit gibt Ihnen dann keinen Schutz in der Kranken-, Unfall- und Rentenversicherung.",
+      "Wenn Sie Arbeitslosengeld bekommen, müssen Sie alle Einkünfte aus bezahlter Arbeit angeben, auch aus gelegentlicher.",
+      "Bürger von Nicht-EU-Ländern brauchen zuerst einen Aufenthaltstitel für Selbstständige."
+    ]
+  },
+  "malta": {
+    "register": [
+      "Sie melden sich bei Jobsplus als selbstständig und außerdem für die Umsatzsteuer an.",
+      "Die amtliche Seite nennt dafür keinen Mindestbetrag."
+    ],
+    "where": [
+      "Sie melden sich mit dem Online-Formular von Business 1st an oder gehen in das Büro dort.",
+      "Sie bringen einen gültigen Personalausweis oder Reisepass mit und, falls bekannt, Ihre Sozialversicherungs- und Ihre Einkommensteuernummer.",
+      "Maltesische Staatsbürger verwenden ihre Ausweisnummer als Steuernummer."
+    ],
+    "cost": [],
+    "tax": [
+      "Die Umsatzsteuergrenze für kleine Unternehmen liegt bei 35.000 Euro im Jahr (Anmeldung nach Artikel 11).",
+      "Darunter müssen Sie sich zusätzlich nach Artikel 12 anmelden, bevor Sie Leistungen an Unternehmen in anderen EU-Ländern verkaufen.",
+      "Für Teilzeitarbeit neben einer Vollzeitstelle gibt es besondere Regeln zur Einkommensteuer, bis 12.000 Euro im Jahr."
+    ],
+    "think": [
+      "Die besonderen Steuerregeln gelten auch für Rentner und Vollzeitstudierende und setzen eine Anmeldung bei Jobsplus voraus.",
+      "Bringt Ihre eigene Tätigkeit mehr als 910 Euro im Jahr ein, gelten Sie im Sozialversicherungsrecht als „self-occupied“.",
+      "Wer „self-occupied“ ist, zahlt Beiträge der Klasse „Class Two“, wenn keine Befreiung gilt.",
+      "Bürger von Nicht-EU-Ländern brauchen eine Arbeitserlaubnis (employment licence), die nur in Ausnahmefällen erteilt wird."
+    ]
+  },
+  "netherlands": {
+    "register": [
+      "Sie müssen sich anmelden, wenn Sie selbstständig arbeiten, damit Geld verdienen und regelmäßig für andere Menschen als Familie und Freunde tätig sind.",
+      "Sie melden sich spätestens eine Woche nach dem Start an."
+    ],
+    "where": [
+      "Sie füllen das Online-Formular der Handelskammer (KVK) aus und gehen danach mit Ihrem Ausweis in eine Geschäftsstelle.",
+      "Die KVK gibt Ihre Daten an das Finanzamt (Belastingdienst) weiter, das Ihnen innerhalb von etwa zwei Wochen schreibt."
+    ],
+    "cost": ["Sie zahlen einmal 85,15 Euro (2026)."],
+    "tax": [
+      "Sieht das Finanzamt Sie als Unternehmer, erklären Sie Ihren Gewinn vor dem 1. Mai für die Einkommensteuer.",
+      "Mit der Regelung für kleine Unternehmen (KOR) berechnen Sie bis zu einem Umsatz von 20.000 Euro im Jahr keine Umsatzsteuer.",
+      "Mit ausländischen Kunden kann trotzdem eine einzelne Umsatzsteuererklärung nötig sein.",
+      "Die EU-Regeln verlangen auch dann eine USt-IdNr., wenn Ihr Geschäftskunde in einem anderen EU-Land die Umsatzsteuer auf Ihre Leistung schuldet."
+    ],
+    "think": [
+      "Auf Ihren Gewinn zahlen Sie auch einen einkommensabhängigen Beitrag zur Krankenversicherung (Zvw).",
+      "Mit Arbeitslosengeld (WW) melden Sie jeden Monat alle Stunden für Ihr Unternehmen, und diese können Ihre Leistung senken."
+    ]
+  },
+  "poland": {
+    "register": [
+      "Eine kleine Tätigkeit kann ohne Anmeldung bleiben (działalność nierejestrowana), 2026 bis zu Einnahmen von 10.813,50 Zloty im Quartal.",
+      "Wenn Sie über diese Grenze kommen, melden Sie innerhalb von 7 Tagen ein Unternehmen an.",
+      "Sie dürfen außerdem in den letzten 60 Monaten kein Unternehmen geführt haben."
+    ],
+    "where": [
+      "Sie melden sich im Unternehmensregister CEIDG an, nur online, auf Biznes.gov.pl.",
+      "Sie unterschreiben elektronisch, zum Beispiel mit einem vertrauenswürdigen Profil (profil zaufany).",
+      "Ihr Eintrag erscheint bis zum nächsten Arbeitstag."
+    ],
+    "cost": ["Die Anmeldung im CEIDG ist kostenlos."],
+    "tax": [
+      "Ein angemeldetes Unternehmen kann bis 2 Millionen Euro im Jahr eine pauschale Steuer auf die Einnahmen (ryczałt) wählen, ohne Kosten abzuziehen.",
+      "Die Umsatzsteuergrenze für kleine Unternehmen liegt 2026 bei 240.000 Zloty im Jahr.",
+      "Bevor Sie Leistungen an ein Unternehmen in einem anderen EU-Land verkaufen, brauchen Sie eine EU-USt-IdNr. (VAT UE).",
+      "Ihre Umsatzsteuerbefreiung endet dadurch nicht."
+    ],
+    "think": [
+      "Verdienen Sie in Ihrer Anstellung mindestens den Mindestlohn, müssen Sie für ein angemeldetes Unternehmen keine Sozialversicherung (ZUS) zahlen.",
+      "Krankenversicherung zahlen Sie normalerweise für beides.",
+      "Arbeit mit einem Dienstleistungsvertrag beendet den Status als arbeitslos, auch wenn Ihre Tätigkeit nicht angemeldet ist.",
+      "Für Ausländer ist das Recht auf eine Tätigkeit ohne Anmeldung eingeschränkt."
+    ]
+  },
+  "portugal": {
+    "register": [
+      "Sie melden eine Tätigkeit beim Finanzamt an (abrir atividade nas Finanças), bevor Sie beginnen, auch neben einer Anstellung.",
+      "Nur ein einzelner Auftrag (ato isolado) ist davon ausgenommen."
+    ],
+    "where": [
+      "Sie melden sich online im Portal das Finanças an oder persönlich in einem Finanzamt.",
+      "Sie geben Ihren Tätigkeitscode, den erwarteten Umsatz und Ihr Bankkonto an.",
+      "Das Finanzamt informiert die Sozialversicherung (Segurança Social) für Sie."
+    ],
+    "cost": ["Selbstständige müssen eine Versicherung gegen Arbeitsunfälle haben."],
+    "tax": [
+      "Bis 200.000 Euro im Jahr besteuert die vereinfachte Regelung (regime simplificado) nur einen Prozentsatz Ihrer Einnahmen.",
+      "Die Umsatzsteuergrenze für kleine Unternehmen liegt 2026 bei 15.000 Euro im Jahr.",
+      "Auch darunter brauchen Sie für Leistungen an Unternehmen in anderen EU-Ländern eine USt-IdNr. und eine besondere Meldung (declaração recapitulativa)."
+    ],
+    "think": [
+      "In den ersten 12 Monaten müssen Sie keine Sozialversicherungsbeiträge zahlen.",
+      "2026 können Sie befreit bleiben, wenn Sie bei einem anderen Unternehmen angestellt sind und dort mindestens 537,13 Euro im Monat verdienen.",
+      "Dafür muss Ihr maßgebliches Einkommen aus selbstständiger Arbeit im Durchschnitt unter 2.148,52 Euro im Monat liegen.",
+      "Bürger von Nicht-EU-Ländern brauchen ein Visum oder einen Aufenthaltstitel für selbstständige Arbeit."
+    ]
+  },
+  "romania": {
+    "register": [
+      "Sie müssen sich anmelden, bevor Sie beginnen, zum Beispiel als zugelassene Einzelperson (persoană fizică autorizată, PFA).",
+      "Das gilt für dauerhafte, gelegentliche und vorübergehende Geschäftstätigkeit."
+    ],
+    "where": [
+      "Sie stellen den Antrag beim Handelsregisteramt (oficiul registrului comerțului), am Schalter, per Post oder online.",
+      "Online brauchen Sie eine qualifizierte elektronische Signatur.",
+      "Die Bescheinigung kommt innerhalb von 3 Arbeitstagen."
+    ],
+    "cost": ["Nach dem Gesetz verlangt das Handelsregister für diese Anmeldung keine Gebühr."],
+    "tax": [
+      "Sie zahlen 10 Prozent Einkommensteuer auf Ihr jährliches Nettoeinkommen.",
+      "Für manche Tätigkeiten ist ein festes Einkommen (normă de venit) als Grundlage möglich, wenn die Einnahmen im letzten Jahr nicht über 25.000 Euro lagen.",
+      "Die Umsatzsteuergrenze liegt bei 395.000 Lei im Jahr.",
+      "Auch darunter melden Sie sich in der Regel für die Umsatzsteuer an, bevor Sie für ein Unternehmen in einem anderen EU-Land arbeiten."
+    ],
+    "think": [
+      "Sie können gleichzeitig eine PFA haben und angestellt sein.",
+      "2026 zahlen Sie auf ein Nettoeinkommen mindestens 2.430 Lei Krankenversicherungsbeitrag, es sei denn, Ihr Gehalt war hoch genug.",
+      "Das Arbeitslosengeld endet, wenn Ihr monatliches Einkommen aus dem Geschäft über dem Referenzwert (indicator social de referință) liegt."
+    ]
+  },
+  "slovakia": {
+    "register": [
+      "Dauerhafte Arbeit auf eigene Rechnung, im eigenen Namen und mit Gewinnabsicht ist ein Gewerbe (živnosť).",
+      "Sie müssen 18 Jahre alt sein, um ein Gewerbe zu gründen."
+    ],
+    "where": [
+      "Sie melden es beim Gewerbeamt (živnostenský úrad) an, auf Papier oder online auf slovensko.sk.",
+      "Online brauchen Sie eine qualifizierte elektronische Signatur.",
+      "Das Amt gibt Ihnen die Bescheinigung innerhalb von 3 Arbeitstagen."
+    ],
+    "cost": [
+      "Im Dezember 2026 kostet ein freies Gewerbe (voľná živnosť) online nichts und auf Papier 7 Euro."
+    ],
+    "tax": [
+      "Ohne Anmeldung zur Umsatzsteuer können Sie 60 Prozent Ihrer Einnahmen als Kosten abziehen, bis zu 20.000 Euro im Jahr.",
+      "2026 beträgt der Einkommensteuersatz 15 Prozent für Einnahmen aus dem Geschäft bis 100.000 Euro.",
+      "Die Umsatzsteuergrenze liegt bei 50.000 Euro Umsatz im Kalenderjahr.",
+      "Auch darunter melden Sie sich in der Regel für die Umsatzsteuer an, bevor Sie eine Leistung an ein Unternehmen in einem anderen EU-Land verkaufen."
+    ],
+    "think": [
+      "Die Sozialversicherung für neue Selbstständige beginnt etwa sechs Monate nach dem Start.",
+      "Danach zahlen Sie zunächst 131,34 Euro im Monat (139,61 Euro im Jahr 2027).",
+      "Das gilt auch neben einer Anstellung.",
+      "Selbstständige Arbeit beendet Ihre Meldung als arbeitsuchend."
+    ]
+  },
+  "slovenia": {
+    "register": [
+      "Wer selbstständig Geschäfte betreibt, ist Einzelunternehmer (samostojni podjetnik, s.p.).",
+      "Sie dürfen erst beginnen, wenn Sie im Unternehmensregister (Poslovni register Slovenije) stehen."
+    ],
+    "where": [
+      "Sie melden sich online im Portal SPOT mit einem digitalen Zertifikat an oder in einer SPOT-Stelle.",
+      "Innerhalb von 8 Tagen nach der Eintragung schicken Sie Ihre Angaben an das Finanzamt (FURS) und melden sich zur Sozialversicherung an."
+    ],
+    "cost": [
+      "Die Anmeldung ist kostenlos.",
+      "Neben einer Vollzeitstelle zahlen Sie pauschale Beiträge von etwa 113 Euro im Monat (ab April 2026)."
+    ],
+    "tax": [
+      "Sie können Pauschalkosten (normirani odhodki) nutzen, wenn Ihre Geschäftseinnahmen in den letzten zwei Jahren im Durchschnitt höchstens 50.000 Euro betrugen.",
+      "Neben einer Anstellung sind das 80 Prozent der Einnahmen bis 12.500 Euro, danach 40 Prozent bis 30.000 Euro.",
+      "Die Umsatzsteuergrenze liegt bei 60.000 Euro Umsatz im Jahr.",
+      "Auch darunter brauchen Sie in der Regel eine USt-IdNr., bevor Sie Leistungen an ein Unternehmen in einem anderen EU-Land verkaufen."
+    ],
+    "think": [
+      "Neben einer Vollzeitstelle bleibt Ihre Hauptsozialversicherung bei der Anstellung (popoldanski s.p.).",
+      "Wenn Sie sich selbstständig machen, scheiden Sie aus dem Register der Arbeitslosen aus.",
+      "Bürger von Ländern außerhalb der EU, des Europäischen Wirtschaftsraums und der Schweiz brauchen eine Genehmigung."
+    ]
+  },
+  "spain": {
+    "register": [
+      "Bevor Sie eine Geschäftstätigkeit beginnen, melden Sie sich beim Finanzamt (Agencia Tributaria) an.",
+      "Arbeiten Sie regelmäßig auf eigene Rechnung, melden Sie sich auch bei der Sozialversicherung als selbstständig (autónomo) an, selbst mit einer Anstellung."
+    ],
+    "where": [
+      "Beim Finanzamt reichen Sie das Formular 036 online oder persönlich ein.",
+      "Für die Sozialversicherung nutzen Sie das Portal Importass.",
+      "Dort melden Sie sich am Tag des Starts an oder bis zu 60 Tage vorher."
+    ],
+    "cost": [
+      "Melden Sie sich zum ersten Mal als selbstständig an, können die Beiträge 12 Monate lang 80 Euro im Monat betragen."
+    ],
+    "tax": [
+      "Bei einem Umsatz bis 600.000 Euro im Jahr können Sie Ihren Gewinn vereinfacht berechnen (estimación directa simplificada).",
+      "Spanien hat keine Umsatzsteuerbefreiung für kleine Unternehmen.",
+      "Um Leistungen an Unternehmen in anderen EU-Ländern zu verkaufen, brauchen Sie eine USt-IdNr. (NIF-IVA) aus dem Register ROI."
+    ],
+    "think": [
+      "Sind Sie zugleich angestellt und selbstständig, können Sie 50 % der zu viel gezahlten Beiträge für allgemeine Risiken zurückbekommen.",
+      "Beschäftigte im öffentlichen Dienst brauchen eine amtliche Genehmigung (compatibilidad), bevor sie eine private Tätigkeit beginnen.",
+      "Wenn Sie Arbeitslosengeld bekommen, fragen Sie innerhalb von 15 Tagen nach dem Start, ob Sie es behalten können.",
+      "Bürger von Nicht-EU-Ländern brauchen eine Arbeits- und Aufenthaltserlaubnis."
+    ]
+  },
+  "sweden": {
+    "register": [
+      "Sie betreiben ein Unternehmen (näringsverksamhet), wenn Sie selbstständig, regelmäßig und mit Gewinnabsicht arbeiten.",
+      "Einige wenige einzelne Aufträge zählen nicht als Unternehmen.",
+      "Einzelunternehmer sollen normalerweise für die F-Steuer (F-skatt) zugelassen sein."
+    ],
+    "where": [
+      "Sie melden sich bei der Steuerbehörde (Skatteverket) auf verksamt.se an. Dafür brauchen Sie eine elektronische ID.",
+      "Sind Sie auch angestellt, können Sie die FA-Steuer (FA-skatt) beantragen, die beides abdeckt."
+    ],
+    "cost": [
+      "2026 kostet es nichts, die F-Steuer zu beantragen oder sich für die Umsatzsteuer anzumelden."
+    ],
+    "tax": [
+      "Auf den Gewinn zahlen Sie Einkommensteuer und eigene Sozialabgaben (egenavgifter). 2026 betragen die vollen Abgaben 28,97 %.",
+      "Bis zu einem Umsatz von 120.000 Kronen im Kalenderjahr müssen Sie sich in der Regel nicht für die Umsatzsteuer anmelden.",
+      "Sie müssen sich anmelden, wenn Sie Leistungen in andere EU-Länder verkaufen und diese melden müssen (periodisk sammanställning)."
+    ],
+    "think": [
+      "Unternehmer bekommen normalerweise kein Arbeitslosengeld. Eine Ausnahme ist ein kleines Unternehmen, das Sie mindestens sechs Monate lang neben einer Anstellung geführt haben.",
+      "Gewinn aus einem Unternehmen zählt bei der Studienförderung (CSN) als Einkommen.",
+      "Mit einer Arbeitserlaubnis dürfen Sie neben Ihrer Anstellung ein Unternehmen führen, aber die Anstellung muss der Hauptgrund für Ihren Aufenthalt bleiben."
+    ]
+  }
+}

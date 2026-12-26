@@ -100,7 +100,7 @@ class Plane:
             sub = BEARERS[headers["Authorization"].removeprefix("Bearer ")]
             guid = str(data["repositoryGuid"])
             if self.owner.setdefault(guid, sub) != sub and self.bug != "guid-shared":
-                return self.refused("REPO_GUID_OWNERSHIP_CONFLICT")
+                return self.refused("REPOSITORY_BOUND_ELSEWHERE")
             return 200, {"license": {"payload": "%s|%s" % (guid, sub)}}
         if url.endswith("/backups/session"):
             guid, sub = str(data["license"]["payload"]).split("|")

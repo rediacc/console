@@ -1,0 +1,57 @@
+---
+title: "Pirmojo serverio pridėjimas"
+description: "Užregistruokite pirmąjį serverį su rdc, paruoškite jį ir sužinokite, kaip rdc veikia su Rediacc agentu serveryje."
+category: "Tutorials"
+tags:
+  - getting-started
+  - operations
+subcategory: essentials
+order: 3
+language: lt
+sourceHash: "9564a3394dd46ae9"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: pirmojo serverio pridėjimas](/assets/tutorials/tutorial-add-server.cast)
+
+# Pirmojo serverio pridėjimas
+
+Du įrankiai: `rdc` jūsų nešiojamajame kompiuteryje ir Rediacc agentas serveryje. Tai visa Rediacc architektūra. Prieš pridėdami serverį, pažiūrėkite, kaip jie susijungia.
+
+## Kodėl du įrankiai?
+
+![rdc nešiojamajame kompiuteryje, Rediacc agentas serveryje, tarp jų SSH](/img/tutorials/tutorial-add-server/slide-1.svg)
+
+- **`rdc`** yra CLI jūsų nešiojamajame kompiuteryje. Čia rašote komandas.
+- **Rediacc agentas** veikia serveryje. Jis pasirūpina šifravimu, Docker ir izoliavimu.
+
+Kai komandą paleidžiate vietoje, `rdc` prisijungia per SSH ir serveryje atlieka atitinkamą operaciją. Jums niekada nereikia rankiniu būdu jungtis prie serverių per SSH. `rdc` tai padaro už jus.
+
+## 1 žingsnis: užregistruokite serverį
+
+<TutorialStep number={1} />
+
+`rdc config init` nereikalinga. Konfigūracijos failas sukuriamas automatiškai pirmą kartą naudojant, o `rdc` pasitelkia jūsų standartinį `~/.ssh` raktą. Rakto parinkimas sąmoningai paprastas: jei reikia agento persiuntimo ar tarpinio serverio (jump host), kaip įprasta nustatykite juos faile `~/.ssh/config`; `rdc` juos panaudos.
+
+## 2 žingsnis: paruoškite serverį
+
+<TutorialStep number={2} />
+
+Serveris paruoštas saugykloms.
+
+## Kur laikoma konfigūracija
+
+CLI viską laiko faile `~/.config/rediacc/rediacc.json`, viename paprasto JSON faile:
+
+<TutorialStep number={3} />
+
+Šiame viename faile yra jūsų įrenginiai, SSH raktas ir šifravimo prisijungimo duomenys. Nukopijuokite jį į kitą nešiojamąjį kompiuterį ir galėsite iš ten valdyti tuos pačius serverius.
+
+## Kelios konfigūracijos
+
+Galite turėti kelias konfigūracijas, po vieną kiekvienai aplinkai (gamybinei, bandomajai, kūrimo), ir bet kurioje komandoje tarp jų perjungti parametru `--config`. Žr. [kelių konfigūracijų sąranka](/lt/docs/setup#multiple-configs).
+
+---
+
+Toliau: [Pirmosios saugyklos sukūrimas](/lt/docs/tutorial-create-repo).

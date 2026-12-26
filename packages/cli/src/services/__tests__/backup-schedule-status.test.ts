@@ -361,3 +361,36 @@ describe('status from a folded job output', () => {
     expect(scheduleStatusExitCode(rows)).toBe(1);
   });
 });
+
+describe('the order of systemctl itself, without its blank lines', () => {
+  // As the VMs printed it on 2026-12-25: what belongs to a timer or a service alone comes before `Id`.
+  const timer = (unit: string, next: string, last: string) =>
+    `NextElapseUSecRealtime=Fri ${next} UTC\nLastTriggerUSec=Fri ${last} UTC\nResult=success\nId=rediacc-backup-${unit}.timer\nLoadState=loaded\nActiveState=active\nSubState=waiting`;
+  const service = (unit: string, end: string) =>
+    `Result=success\nExecMainExitTimestamp=Fri ${end} UTC\nId=rediacc-backup-${unit}.service\nLoadState=loaded\nActiveState=inactive\nSubState=dead`;
+  const show = [
+    timer('b', '2026-12-25 10:00:48', '2026-12-25 09:00:49'),
+    service('b', '2026-12-25 09:00:51'),
+    timer('e', '2026-12-25 10:00:45', '2026-12-20 09:00:46'),
+    service('e', '2026-12-20 09:00:48'),
+  ];
+
+  it.each([
+    ['folded', '\n'],
+    ['as printed', '\n\n'],
+  ])('%s: every timer keeps its next and its last run', (_name, between) => {
+    const expected = ['b', 'e'].map((unitName) => ({
+      ...{ unitName, strategyName: unitName, schedule: '0 * * * *' },
+    }));
+    const rows = buildScheduleStatusRows(
+      expected,
+      parseFoldedSystemctlShow(show.join(between)),
+      Date.parse('2026-12-25T09:30:00Z')
+    );
+    expect(rows).toMatchObject([
+      { nextRun: '2026-12-25T10:00:48Z', lastRun: '2026-12-25T09:00:49Z', missed: false },
+      // It has not run for five days, and that must not be lost with its times.
+      { nextRun: '2026-12-25T10:00:45Z', lastRun: '2026-12-20T09:00:46Z', missed: true },
+    ]);
+  });
+});

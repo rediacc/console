@@ -14,7 +14,7 @@
   "always": [
     {
       "package": "pkg/i18n",
-      "why": "extract_baseline_test.go reads every Go source under pkg/ and cmd/ as text, so any Go change can turn it red"
+      "why": "catalog_keys_test.go and format_contract_test.go parse every Go source under pkg/ and cmd/, so any Go change can turn them red"
     }
   ],
   "console": [
@@ -59,11 +59,50 @@
   ],
   "entries": [
     {
+      "glob": "cmd/detectwasm/**",
+      "packages": [
+        "cmd/detectwasm"
+      ],
+      "dependents": []
+    },
+    {
+      "glob": "cmd/modelsign/**",
+      "packages": [
+        "cmd/modelsign"
+      ],
+      "dependents": []
+    },
+    {
       "glob": "cmd/renet/**",
       "packages": [
         "cmd/renet"
       ],
       "dependents": []
+    },
+    {
+      "glob": "pkg/ageflag/**",
+      "packages": [
+        "pkg/ageflag"
+      ],
+      "dependents": [
+        "cmd/renet"
+      ]
+    },
+    {
+      "glob": "pkg/apply/kube/**",
+      "packages": [
+        "pkg/apply/kube"
+      ],
+      "dependents": []
+    },
+    {
+      "glob": "pkg/approval/**",
+      "packages": [
+        "pkg/approval"
+      ],
+      "dependents": [
+        "cmd/renet"
+      ]
     },
     {
       "glob": "pkg/atomicjson/**",
@@ -72,13 +111,37 @@
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/approval",
         "pkg/backuphook",
         "pkg/backupstate",
         "pkg/certexport",
         "pkg/chunkstore",
         "pkg/functions",
+        "pkg/hostcatalog",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
         "pkg/list",
-        "pkg/restorepath"
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
+        "pkg/orchestration",
+        "pkg/orgpolicy",
+        "pkg/prune",
+        "pkg/recipe",
+        "pkg/repomerge",
+        "pkg/reporuntime",
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/schedule",
+        "pkg/sshca",
+        "pkg/trim",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
       ]
     },
     {
@@ -131,15 +194,29 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
         "pkg/router",
         "pkg/trim"
       ]
+    },
+    {
+      "glob": "pkg/changeresult/**",
+      "packages": [
+        "pkg/changeresult"
+      ],
+      "dependents": []
     },
     {
       "glob": "pkg/chunkstore/**",
@@ -152,14 +229,19 @@
         "pkg/backuphook",
         "pkg/credentials",
         "pkg/functions",
+        "pkg/hub",
         "pkg/kube/csidriver",
         "pkg/kube/distro",
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
         "pkg/orchestration",
+        "pkg/prune",
+        "pkg/recipe",
         "pkg/repodiff",
+        "pkg/repomerge",
         "pkg/reporuntime",
+        "pkg/repository",
         "pkg/restorepath",
         "pkg/trim"
       ]
@@ -185,9 +267,16 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -241,6 +330,7 @@
         "pkg/functions/compatibility",
         "pkg/functions/progress",
         "pkg/functions/provider",
+        "pkg/hostcatalog",
         "pkg/hostmetrics",
         "pkg/hub",
         "pkg/infra/bridgesvc",
@@ -249,6 +339,7 @@
         "pkg/infra/image",
         "pkg/infra/mesh",
         "pkg/infra/opsconfig",
+        "pkg/infra/renetsource",
         "pkg/infra/vm/hyperv",
         "pkg/infra/vm/kvm",
         "pkg/infra/vm/qemu",
@@ -265,15 +356,24 @@
         "pkg/list",
         "pkg/locking",
         "pkg/luks",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/nodeteardown",
         "pkg/orchestration",
+        "pkg/orgpolicy",
         "pkg/output",
         "pkg/proxy",
+        "pkg/proxy/routeswitch",
         "pkg/prune",
         "pkg/ps",
         "pkg/ramvolume",
         "pkg/rbd",
+        "pkg/recipe",
         "pkg/repodiff",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -285,7 +385,9 @@
         "pkg/toolexec",
         "pkg/toolexec/ceph",
         "pkg/toolexec/devicemapper",
-        "pkg/trim"
+        "pkg/trim",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
       ]
     },
     {
@@ -315,14 +417,19 @@
         "pkg/backuphook",
         "pkg/chunkstore",
         "pkg/functions",
+        "pkg/hub",
         "pkg/kube/csidriver",
         "pkg/kube/distro",
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
         "pkg/orchestration",
+        "pkg/prune",
+        "pkg/recipe",
         "pkg/repodiff",
+        "pkg/repomerge",
         "pkg/reporuntime",
+        "pkg/repository",
         "pkg/restorepath",
         "pkg/trim"
       ]
@@ -346,9 +453,16 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -371,8 +485,15 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -386,10 +507,158 @@
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/backuphook",
         "pkg/chunkstore",
         "pkg/functions",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/list",
+        "pkg/orchestration",
+        "pkg/prune",
+        "pkg/recipe",
         "pkg/repodiff",
-        "pkg/restorepath"
+        "pkg/repomerge",
+        "pkg/reporuntime",
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/trim"
+      ]
+    },
+    {
+      "glob": "pkg/detect/**",
+      "packages": [
+        "pkg/detect"
+      ],
+      "dependents": [
+        "cmd/detectwasm",
+        "cmd/modelsign",
+        "cmd/renet",
+        "pkg/detect/errtext",
+        "pkg/hostcatalog",
+        "pkg/models",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
+      ]
+    },
+    {
+      "glob": "pkg/detect/errcode/**",
+      "packages": [
+        "pkg/detect/errcode"
+      ],
+      "dependents": [
+        "cmd/detectwasm",
+        "cmd/modelsign",
+        "cmd/renet",
+        "pkg/backuphook",
+        "pkg/certexport",
+        "pkg/chunkstore",
+        "pkg/compose",
+        "pkg/convergeguard",
+        "pkg/daemon",
+        "pkg/detect",
+        "pkg/detect/errtext",
+        "pkg/detect/kernels",
+        "pkg/functions",
+        "pkg/hostcatalog",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/license",
+        "pkg/license/pqsig",
+        "pkg/list",
+        "pkg/models",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
+        "pkg/orchestration",
+        "pkg/orgpolicy",
+        "pkg/prune",
+        "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
+        "pkg/reporuntime",
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/router",
+        "pkg/subscription",
+        "pkg/trim",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
+      ]
+    },
+    {
+      "glob": "pkg/detect/errtext/**",
+      "packages": [
+        "pkg/detect/errtext"
+      ],
+      "dependents": [
+        "cmd/modelsign",
+        "cmd/renet",
+        "pkg/backuphook",
+        "pkg/certexport",
+        "pkg/chunkstore",
+        "pkg/compose",
+        "pkg/convergeguard",
+        "pkg/daemon",
+        "pkg/functions",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/license",
+        "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
+        "pkg/orchestration",
+        "pkg/orgpolicy",
+        "pkg/prune",
+        "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
+        "pkg/reporuntime",
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/router",
+        "pkg/subscription",
+        "pkg/trim"
+      ]
+    },
+    {
+      "glob": "pkg/detect/kernels/**",
+      "packages": [
+        "pkg/detect/kernels"
+      ],
+      "dependents": [
+        "cmd/detectwasm",
+        "cmd/modelsign",
+        "cmd/renet",
+        "pkg/detect",
+        "pkg/detect/errtext",
+        "pkg/hostcatalog",
+        "pkg/models",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
       ]
     },
     {
@@ -422,15 +691,59 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/proxy",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
         "pkg/repolimits",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
         "pkg/router",
+        "pkg/trim"
+      ]
+    },
+    {
+      "glob": "pkg/dockerhostcfg/**",
+      "packages": [
+        "pkg/dockerhostcfg"
+      ],
+      "dependents": [
+        "cmd/renet",
+        "pkg/backuphook",
+        "pkg/certexport",
+        "pkg/chunkstore",
+        "pkg/compose",
+        "pkg/convergeguard",
+        "pkg/daemon",
+        "pkg/egress",
+        "pkg/functions",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
+        "pkg/orchestration",
+        "pkg/prune",
+        "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
+        "pkg/reporuntime",
+        "pkg/repository",
+        "pkg/restorepath",
         "pkg/trim"
       ]
     },
@@ -458,11 +771,18 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/proxy",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
         "pkg/repolimits",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -509,9 +829,16 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -538,13 +865,30 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
         "pkg/trim"
+      ]
+    },
+    {
+      "glob": "pkg/egress/**",
+      "packages": [
+        "pkg/egress"
+      ],
+      "dependents": [
+        "cmd/renet",
+        "pkg/netaudit/collector"
       ]
     },
     {
@@ -570,11 +914,25 @@
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/backuphook",
         "pkg/chunkstore",
         "pkg/delta",
         "pkg/functions",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/list",
+        "pkg/orchestration",
+        "pkg/prune",
+        "pkg/recipe",
         "pkg/repodiff",
-        "pkg/restorepath"
+        "pkg/repomerge",
+        "pkg/reporuntime",
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/trim"
       ]
     },
     {
@@ -598,13 +956,21 @@
         "pkg/kubevolume",
         "pkg/license",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
         "pkg/repodiff",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
+        "pkg/router",
         "pkg/storage",
         "pkg/subscription",
         "pkg/trim"
@@ -645,9 +1011,16 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -674,15 +1047,29 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
         "pkg/router",
         "pkg/trim"
       ]
+    },
+    {
+      "glob": "pkg/hostcatalog/**",
+      "packages": [
+        "pkg/hostcatalog"
+      ],
+      "dependents": []
     },
     {
       "glob": "pkg/hostmetrics/**",
@@ -704,10 +1091,17 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/proxy",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -731,12 +1125,18 @@
         "pkg/i18n/locales"
       ],
       "dependents": [
+        "cmd/detectwasm",
+        "cmd/modelsign",
         "cmd/renet",
+        "pkg/ageflag",
+        "pkg/apply/kube",
+        "pkg/approval",
         "pkg/atomicjson",
         "pkg/backuphook",
         "pkg/backupstate",
         "pkg/bwrate",
         "pkg/certexport",
+        "pkg/changeresult",
         "pkg/chunkstore",
         "pkg/chunkstore/toccrypt",
         "pkg/coldbackup",
@@ -747,18 +1147,26 @@
         "pkg/daemon",
         "pkg/datastore",
         "pkg/delta",
+        "pkg/detect/errtext",
         "pkg/dns",
         "pkg/dockergrant",
+        "pkg/dockerpolicy",
         "pkg/dockerproxy",
         "pkg/dockerstore",
         "pkg/ebpf",
+        "pkg/egress",
+        "pkg/embed",
+        "pkg/fiemap",
         "pkg/filesystem",
         "pkg/functions",
         "pkg/functions/commands",
         "pkg/functions/compatibility",
         "pkg/functions/progress",
         "pkg/functions/provider",
+        "pkg/functions/vault",
         "pkg/gpu",
+        "pkg/health",
+        "pkg/hostcatalog",
         "pkg/hostmetrics",
         "pkg/hub",
         "pkg/infra/bridgesvc",
@@ -768,11 +1176,18 @@
         "pkg/infra/image",
         "pkg/infra/mesh",
         "pkg/infra/opsconfig",
+        "pkg/infra/renetsource",
+        "pkg/infra/sshexec",
+        "pkg/infra/vm",
+        "pkg/infra/vm/cloudinit",
         "pkg/infra/vm/hyperv",
+        "pkg/infra/vm/imagedl",
         "pkg/infra/vm/kvm",
         "pkg/infra/vm/qemu",
         "pkg/infra/vm/terraform",
+        "pkg/infra/vm/windows",
         "pkg/infra/worker",
+        "pkg/inventory",
         "pkg/jobs",
         "pkg/kernel",
         "pkg/kube",
@@ -784,31 +1199,51 @@
         "pkg/license",
         "pkg/list",
         "pkg/locking",
+        "pkg/loop",
         "pkg/luks",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/internal/atomicfile",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/nodeteardown",
         "pkg/orchestration",
+        "pkg/orgpolicy",
         "pkg/output",
+        "pkg/procwalk",
         "pkg/proxy",
+        "pkg/proxy/routeswitch",
         "pkg/prune",
         "pkg/ps",
         "pkg/ramvolume",
         "pkg/rbd",
+        "pkg/recipe",
         "pkg/rediaccfile",
+        "pkg/rehearse/kube",
         "pkg/repodiff",
         "pkg/repolimits",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
         "pkg/router",
         "pkg/sandbox",
+        "pkg/schedule",
+        "pkg/snapshot",
         "pkg/ssh",
+        "pkg/sshca",
         "pkg/storage",
         "pkg/subscription",
+        "pkg/systemctl",
         "pkg/thinpool",
         "pkg/toolexec",
         "pkg/toolexec/ceph",
         "pkg/toolexec/devicemapper",
-        "pkg/trim"
+        "pkg/trim",
+        "pkg/vaultcrypto",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
       ]
     },
     {
@@ -818,21 +1253,70 @@
         "pkg/infra/aptsources",
         "pkg/infra/bridgesvc",
         "pkg/infra/docker",
+        "pkg/infra/hostcmd",
+        "pkg/infra/hostcmd/hosttest",
         "pkg/infra/image",
         "pkg/infra/opsconfig",
         "pkg/infra/pkgset",
+        "pkg/infra/qemuimg",
+        "pkg/infra/renetsource",
+        "pkg/infra/sshexec",
         "pkg/infra/worker"
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/approval",
+        "pkg/backuphook",
+        "pkg/certexport",
+        "pkg/chunkstore",
+        "pkg/compose",
+        "pkg/convergeguard",
+        "pkg/daemon",
+        "pkg/datastore",
         "pkg/functions",
         "pkg/functions/commands",
+        "pkg/functions/compatibility",
+        "pkg/hub",
         "pkg/infra/ceph",
         "pkg/infra/mesh",
+        "pkg/infra/vm",
         "pkg/infra/vm/hyperv",
         "pkg/infra/vm/kvm",
         "pkg/infra/vm/qemu",
-        "pkg/infra/vm/terraform"
+        "pkg/infra/vm/terraform",
+        "pkg/infra/vm/windows",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kube/registry",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
+        "pkg/nodeteardown",
+        "pkg/orchestration",
+        "pkg/prune",
+        "pkg/ps",
+        "pkg/rbd",
+        "pkg/recipe",
+        "pkg/repodiff",
+        "pkg/repomerge",
+        "pkg/reporuntime",
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/router",
+        "pkg/schedule",
+        "pkg/ssh",
+        "pkg/sshca",
+        "pkg/systemctl",
+        "pkg/thinpool",
+        "pkg/toolexec",
+        "pkg/toolexec/ceph",
+        "pkg/toolexec/devicemapper",
+        "pkg/trim"
       ]
     },
     {
@@ -872,7 +1356,8 @@
         "pkg/infra/vm/imagedl",
         "pkg/infra/vm/kvm",
         "pkg/infra/vm/qemu",
-        "pkg/infra/vm/terraform"
+        "pkg/infra/vm/terraform",
+        "pkg/infra/vm/windows"
       ],
       "dependents": [
         "cmd/renet",
@@ -883,6 +1368,15 @@
         "pkg/infra/image",
         "pkg/infra/mesh",
         "pkg/infra/worker"
+      ]
+    },
+    {
+      "glob": "pkg/inventory/**",
+      "packages": [
+        "pkg/inventory"
+      ],
+      "dependents": [
+        "cmd/renet"
       ]
     },
     {
@@ -902,11 +1396,25 @@
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/backuphook",
         "pkg/chunkstore",
         "pkg/delta",
         "pkg/functions",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/list",
+        "pkg/orchestration",
+        "pkg/prune",
+        "pkg/recipe",
         "pkg/repodiff",
-        "pkg/restorepath"
+        "pkg/repomerge",
+        "pkg/reporuntime",
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/trim"
       ]
     },
     {
@@ -956,21 +1464,48 @@
       "glob": "pkg/license/**",
       "packages": [
         "pkg/license",
-        "pkg/license/keys"
+        "pkg/license/keys",
+        "pkg/license/pqsig"
       ],
       "dependents": [
+        "cmd/detectwasm",
+        "cmd/modelsign",
         "cmd/renet",
         "pkg/backuphook",
+        "pkg/certexport",
         "pkg/chunkstore",
+        "pkg/compose",
+        "pkg/convergeguard",
+        "pkg/daemon",
+        "pkg/detect/errtext",
         "pkg/functions",
+        "pkg/hostcatalog",
+        "pkg/hub",
         "pkg/kube/csidriver",
         "pkg/kube/distro",
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/models",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
+        "pkg/orgpolicy",
+        "pkg/prune",
+        "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
-        "pkg/restorepath"
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/router",
+        "pkg/subscription",
+        "pkg/trim",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
       ]
     },
     {
@@ -997,6 +1532,7 @@
         "pkg/convergeguard",
         "pkg/daemon",
         "pkg/functions",
+        "pkg/hostcatalog",
         "pkg/hub",
         "pkg/jobs",
         "pkg/kube/csidriver",
@@ -1004,13 +1540,23 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
+        "pkg/orgpolicy",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
-        "pkg/trim"
+        "pkg/trim",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
       ]
     },
     {
@@ -1038,8 +1584,12 @@
       "dependents": [
         "cmd/renet",
         "pkg/backuphook",
+        "pkg/certexport",
         "pkg/chunkstore",
+        "pkg/compose",
+        "pkg/convergeguard",
         "pkg/credentials",
+        "pkg/daemon",
         "pkg/functions",
         "pkg/hub",
         "pkg/kube/csidriver",
@@ -1048,15 +1598,113 @@
         "pkg/kubevolume",
         "pkg/license",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
+        "pkg/ps",
+        "pkg/recipe",
         "pkg/repodiff",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
+        "pkg/router",
         "pkg/storage",
         "pkg/subscription",
         "pkg/trim"
+      ]
+    },
+    {
+      "glob": "pkg/models/**",
+      "packages": [
+        "pkg/models"
+      ],
+      "dependents": [
+        "cmd/detectwasm",
+        "cmd/modelsign",
+        "cmd/renet",
+        "pkg/hostcatalog",
+        "pkg/netaudit/collector",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
+      ]
+    },
+    {
+      "glob": "pkg/models/keys/**",
+      "packages": [
+        "pkg/models/keys"
+      ],
+      "dependents": [
+        "cmd/detectwasm",
+        "cmd/modelsign",
+        "cmd/renet",
+        "pkg/hostcatalog",
+        "pkg/license/pqsig",
+        "pkg/models",
+        "pkg/netaudit/collector",
+        "pkg/vulndb",
+        "pkg/vulndb/feed"
+      ]
+    },
+    {
+      "glob": "pkg/netaudit/**",
+      "packages": [
+        "pkg/netaudit",
+        "pkg/netaudit/ship"
+      ],
+      "dependents": [
+        "cmd/renet",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger"
+      ]
+    },
+    {
+      "glob": "pkg/netaudit/collector/**",
+      "packages": [
+        "pkg/netaudit/collector"
+      ],
+      "dependents": [
+        "cmd/renet"
+      ]
+    },
+    {
+      "glob": "pkg/netaudit/internal/atomicfile/**",
+      "packages": [
+        "pkg/netaudit/internal/atomicfile"
+      ],
+      "dependents": [
+        "cmd/renet",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger"
+      ]
+    },
+    {
+      "glob": "pkg/netaudit/spool/**",
+      "packages": [
+        "pkg/netaudit/spool"
+      ],
+      "dependents": [
+        "cmd/renet",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship"
+      ]
+    },
+    {
+      "glob": "pkg/netaudit/trigger/**",
+      "packages": [
+        "pkg/netaudit/trigger"
+      ],
+      "dependents": [
+        "cmd/renet",
+        "pkg/netaudit/collector"
       ]
     },
     {
@@ -1076,9 +1724,16 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
         "pkg/rbd",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1102,6 +1757,13 @@
       ]
     },
     {
+      "glob": "pkg/orgpolicy/**",
+      "packages": [
+        "pkg/orgpolicy"
+      ],
+      "dependents": []
+    },
+    {
       "glob": "pkg/output/**",
       "packages": [
         "pkg/output"
@@ -1112,14 +1774,23 @@
         "pkg/compose",
         "pkg/convergeguard",
         "pkg/functions",
+        "pkg/jobs",
         "pkg/kube",
         "pkg/kube/csidriver",
         "pkg/kube/distro",
         "pkg/kubecsi",
         "pkg/kubevolume",
+        "pkg/list",
         "pkg/orchestration",
         "pkg/reporuntime"
       ]
+    },
+    {
+      "glob": "pkg/pqkat/**",
+      "packages": [
+        "pkg/pqkat"
+      ],
+      "dependents": []
     },
     {
       "glob": "pkg/procwalk/**",
@@ -1133,7 +1804,8 @@
     {
       "glob": "pkg/proxy/**",
       "packages": [
-        "pkg/proxy"
+        "pkg/proxy",
+        "pkg/proxy/routeswitch"
       ],
       "dependents": [
         "cmd/renet",
@@ -1150,9 +1822,16 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1211,9 +1890,16 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1237,13 +1923,27 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
         "pkg/trim"
       ]
+    },
+    {
+      "glob": "pkg/recipe/**",
+      "packages": [
+        "pkg/recipe"
+      ],
+      "dependents": []
     },
     {
       "glob": "pkg/rediaccfile/**",
@@ -1264,14 +1964,38 @@
       ]
     },
     {
+      "glob": "pkg/rehearse/kube/**",
+      "packages": [
+        "pkg/rehearse/kube"
+      ],
+      "dependents": [
+        "cmd/renet"
+      ]
+    },
+    {
       "glob": "pkg/repodiff/**",
       "packages": [
         "pkg/repodiff"
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/backuphook",
         "pkg/chunkstore",
-        "pkg/restorepath"
+        "pkg/functions",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/list",
+        "pkg/orchestration",
+        "pkg/prune",
+        "pkg/recipe",
+        "pkg/repomerge",
+        "pkg/reporuntime",
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/trim"
       ]
     },
     {
@@ -1282,9 +2006,11 @@
       "dependents": [
         "cmd/renet",
         "pkg/backuphook",
+        "pkg/certexport",
         "pkg/chunkstore",
         "pkg/compose",
         "pkg/convergeguard",
+        "pkg/daemon",
         "pkg/functions",
         "pkg/functions/commands",
         "pkg/functions/provider",
@@ -1295,11 +2021,23 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
+        "pkg/proxy",
         "pkg/prune",
+        "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
+        "pkg/repository",
         "pkg/restorepath",
+        "pkg/router",
         "pkg/sandbox",
+        "pkg/schedule",
         "pkg/trim"
       ]
     },
@@ -1323,9 +2061,16 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1374,6 +2119,8 @@
         "pkg/list",
         "pkg/orchestration",
         "pkg/prune",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/restorepath",
         "pkg/trim"
@@ -1408,9 +2155,16 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1444,11 +2198,18 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/proxy",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
         "pkg/repolimits",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1483,6 +2244,32 @@
       ]
     },
     {
+      "glob": "pkg/schedule/**",
+      "packages": [
+        "pkg/schedule"
+      ],
+      "dependents": [
+        "cmd/renet",
+        "pkg/backuphook",
+        "pkg/chunkstore",
+        "pkg/functions",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/list",
+        "pkg/orchestration",
+        "pkg/prune",
+        "pkg/recipe",
+        "pkg/repomerge",
+        "pkg/reporuntime",
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/trim"
+      ]
+    },
+    {
       "glob": "pkg/snapshot/**",
       "packages": [
         "pkg/snapshot"
@@ -1512,6 +2299,30 @@
       ]
     },
     {
+      "glob": "pkg/sshca/**",
+      "packages": [
+        "pkg/sshca"
+      ],
+      "dependents": [
+        "cmd/renet",
+        "pkg/approval",
+        "pkg/backuphook",
+        "pkg/chunkstore",
+        "pkg/functions",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/list",
+        "pkg/orchestration",
+        "pkg/prune",
+        "pkg/reporuntime",
+        "pkg/restorepath",
+        "pkg/trim"
+      ]
+    },
+    {
       "glob": "pkg/statfs/**",
       "packages": [
         "pkg/statfs"
@@ -1531,10 +2342,17 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
         "pkg/ramvolume",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1566,7 +2384,11 @@
       "dependents": [
         "cmd/renet",
         "pkg/backuphook",
+        "pkg/certexport",
         "pkg/chunkstore",
+        "pkg/compose",
+        "pkg/convergeguard",
+        "pkg/daemon",
         "pkg/functions",
         "pkg/hub",
         "pkg/kube/csidriver",
@@ -1575,11 +2397,20 @@
         "pkg/kubevolume",
         "pkg/license",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
+        "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
+        "pkg/router",
         "pkg/subscription",
         "pkg/trim"
       ]
@@ -1592,17 +2423,34 @@
       "dependents": [
         "cmd/renet",
         "pkg/backuphook",
+        "pkg/certexport",
         "pkg/chunkstore",
+        "pkg/compose",
+        "pkg/convergeguard",
+        "pkg/daemon",
         "pkg/functions",
+        "pkg/hub",
         "pkg/kube/csidriver",
         "pkg/kube/distro",
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/license",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
+        "pkg/prune",
+        "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
-        "pkg/restorepath"
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/router",
+        "pkg/trim"
       ]
     },
     {
@@ -1629,9 +2477,16 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1692,11 +2547,19 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/nodeteardown",
         "pkg/orchestration",
         "pkg/prune",
         "pkg/ps",
         "pkg/rbd",
+        "pkg/recipe",
+        "pkg/repodiff",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1723,9 +2586,16 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
         "pkg/prune",
         "pkg/rbd",
+        "pkg/recipe",
+        "pkg/repomerge",
         "pkg/reporuntime",
         "pkg/repository",
         "pkg/restorepath",
@@ -1750,6 +2620,23 @@
       "dependents": [
         "cmd/renet",
         "pkg/functions"
+      ]
+    },
+    {
+      "glob": "pkg/vulndb/**",
+      "packages": [
+        "pkg/vulndb"
+      ],
+      "dependents": []
+    },
+    {
+      "glob": "pkg/vulndb/feed/**",
+      "packages": [
+        "pkg/vulndb/feed"
+      ],
+      "dependents": [
+        "pkg/hostcatalog",
+        "pkg/vulndb"
       ]
     },
     {

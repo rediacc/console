@@ -17,7 +17,7 @@
  *
  *   ORPHAN (dead keys): every leaf in en/cli.json should be reachable from some
  *   t('literal') in the source. Leaves that no literal call references are dead
- *   weight — they cost 13-locale translation effort and mask copy-paste debt
+ *   weight that masks copy-paste debt
  *   (the migrate command inherited pull's `optionFrom` even though migrate has
  *   no --from flag; the machine is derived from the ref).
  *
@@ -40,9 +40,7 @@
  * allowlist enumerates their prefixes so the orphan report never guesses.
  *
  * Scope note: packages/shared/src was surveyed and calls no t() against this
- * catalogue (its own translations live under the `shared` namespace, accessed
- * via getSharedTranslations, never t('literal')). So only packages/cli/src is
- * scanned. Revisit if shared ever imports the CLI's t().
+ * catalogue. So only packages/cli/src is scanned. Revisit if shared ever imports the CLI's t().
  *
  * Usage:
  *   npx tsx scripts/gates/check-cli-i18n-key-usage.ts
@@ -52,14 +50,21 @@
  *   0 - All statically-resolvable keys exist AND no unbaselined orphan leaves
  *   1 - Some keys are missing from en/cli.json, OR orphan leaves exist, OR the
  *       allowlist has an invalid BLOCKER
+ *
+ * ---- gate ----
+ * step: CLI i18n key usage
+ * needs: node
+ * id: check:ci-i18n-cli-key-usage
+ * lane: quality-i18n
+ * ---- end gate ----
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { globSync } from 'glob';
 import { parseBlockeredList, verifyAllBlockers } from '../lib/blocker-validator.js';
 import { policyPath } from '../lib/policy-paths.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.join(__dirname, '..', '..');
@@ -88,16 +93,19 @@ function getNestedValue(obj: Record<string, JsonValue>, dotPath: string): JsonVa
  * its `{{t:cli.<key>}}` template mechanism. The CLI's English catalogue is a
  * SECOND consumer surface: packages/www/src/content/docs/<locale>/cli-application.md
  * renders help text and the error-meanings table straight out of cli.json via
- * this templating (see the `docs.*` namespace, authored purely for the website,
- * and the `errors.*` meanings table). A key used ONLY by www is NOT a CLI t()
- * literal, so leaving www out would report the entire `docs.*` namespace (and
- * doc-only error rows) as false orphans. Locales carry identical keys, so one
- * pass over the whole www/src tree covers them all.
+ * this templating, in English on every page. A key used ONLY by www is NOT a CLI
+ * t() literal, so leaving www out would report doc-only error rows as false
+ * orphans. The pages of all languages name the same keys, so one pass over the
+ * whole www/src tree covers them all.
  */
 function collectWwwCliRefs(): Set<string> {
   const refs = new Set<string>();
   if (!fs.existsSync(WWW_SRC)) return refs;
-  const files = globSync('**/*.{md,mdx,astro,ts,tsx,json}', { cwd: WWW_SRC, absolute: true });
+  const files = trackedGlob('**/*.{md,mdx,astro,ts,tsx,json}', {
+    root: REPO_ROOT,
+    cwd: WWW_SRC,
+    absolute: true,
+  });
   const re = /\{\{t:cli\.([a-zA-Z0-9_.]+)\}\}/g;
   for (const file of files) {
     const content = fs.readFileSync(file, 'utf-8');
@@ -285,7 +293,8 @@ function main(): void {
 
   const enJson = JSON.parse(fs.readFileSync(EN_CLI_JSON, 'utf-8')) as Record<string, JsonValue>;
 
-  const files = globSync('**/*.ts', {
+  const files = trackedGlob('**/*.ts', {
+    root: REPO_ROOT,
     cwd: CLI_SRC,
     absolute: true,
     ignore: ['**/__tests__/**', 'i18n/locales/**'],
@@ -345,8 +354,7 @@ function main(): void {
       console.log('');
     }
 
-    console.log('Fix: add the key to packages/cli/src/i18n/locales/en/cli.json (English),');
-    console.log('then run the 12-locale naturalization pass so the other locales carry it.\n');
+    console.log('Fix: add the key to packages/cli/src/i18n/locales/en/cli.json.\n');
   }
 
   // ── ORPHAN direction: catalogue leaves no literal call references ──────────
@@ -402,7 +410,7 @@ function reportOrphans(
   }
   console.log('');
   console.log('Fix (pick one):');
-  console.log('  • DELETE the key from en/cli.json AND all 12 locale cli.json files (parity).');
+  console.log('  • DELETE the key from packages/cli/src/i18n/locales/en/cli.json.');
   console.log('  • If the key IS used via a dynamic t() call (template literal / variable),');
   console.log(`    add its PREFIX to ${relPath(ORPHAN_ALLOWLIST)} with a '# BLOCKER: <reason>'.`);
   console.log('');

@@ -1,0 +1,49 @@
+{
+  "command": "config set",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "write-default",
+      "titleKey": "console.animations.cmd.config-set.steps.write-default.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "key": {
+      "from": "args",
+      "path": "key",
+      "required": true
+    },
+    "value": {
+      "from": "args",
+      "path": "value",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.config-set.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.config-set.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Local config write of one default; no step events.",
+    "An unknown key fails in resolveDefaultKey with a plain error and no error_code."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/config.ts:458",
+      "packages/cli/src/commands/config.ts:468",
+      "packages/cli/src/commands/config.ts:469"
+    ]
+  }
+}

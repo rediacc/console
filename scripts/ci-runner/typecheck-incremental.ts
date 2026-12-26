@@ -9,7 +9,7 @@
  * HOW EACH CLAUSE IS MIRRORED:
  *   - `tsc -b <dirs>` runs verbatim. Build mode is already incremental; its tsbuildinfo lives in each package's dist.
  *   - `tsc --noEmit -p <config>` gains `--incremental --tsBuildInfoFile <CACHE_DIR>/<slug>.tsbuildinfo`. The cache sits outside the repository (see CACHE_DIR), so no tsconfig changes and nothing lands in the tree.
- *   - `npm run typecheck --workspace packages/www` becomes the `tsc --noEmit` half of that script over packages/www/tsconfig.json. `astro sync` is SKIPPED and printed as skipped on every run: it rewrites packages/www/.astro while other quick gates run, and costs 7.8 s (measured 2026-10-01). The types it generates are read as last synced; the full `check:types` re-syncs.
+ *   - `npm run typecheck --workspace packages/www` becomes the `tsc --noEmit` half of that script over packages/www/tsconfig.json. `astro sync` runs only when packages/www/.astro is absent or older than src/content.config.ts (7.8 s, measured 2026-10-01); a warm tree reads the types as last synced.
  *   - the workers clause (`rediacc_ci.quality.typecheck_workers`) becomes one incremental project per `workers/<x>/tsconfig.json`, discovered at the same depth the Python gate uses. A worker with no node_modules is a loud failure naming the install command, because its types resolve from its own node_modules.
  *
  * Measured 2026-10-01 on 24 cores, one project at a time: cold 2.1-20.7 s per project, warm 1.6-5.0 s.
@@ -33,18 +33,13 @@ import { fileURLToPath } from 'node:url';
 import { evaluate, parse as momoaParse } from '@humanwhocodes/momoa';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { grantedCores } from './lease-client';
+import { CACHE_DIR, cacheFile } from './typecheck-cache-dir';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-/**
- * tsbuildinfo files and stamps, one directory per checkout, OUTSIDE the repository: check:ci-gate-tree-writes counts even the gitignored .ci/cache as the shared tree, and a cache nothing else reads has no reason to sit beside the gates that read the tree.
- */
-export const CACHE_DIR = path.join(
-  os.homedir(),
-  '.cache',
-  'rediacc-typecheck',
-  REPO_ROOT.replace(/^\/+/, '').replace(/\//g, '-')
-);
+
 const WORKERS_CLAUSE = 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.typecheck_workers';
+const MOBILE_INSTALL_CLAUSE = 'npm ci --prefix packages/mobile';
+const PKG_FX = 'packages';
 const WWW_CLAUSE = 'npm run typecheck --workspace packages/www';
 const WWW_EXPECTED = 'astro sync && tsc --noEmit';
 const WORKERS_INSTALL = 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.typecheck_workers --install';
@@ -69,11 +64,6 @@ export interface Plan {
 }
 
 export class PlanRefusal extends Error {}
-
-/** `packages/cli/tsconfig.test.json` -> `packages_cli_tsconfig.test.json.tsbuildinfo`. */
-export function cacheFile(config: string, dir: string = CACHE_DIR): string {
-  return path.join(dir, `${config.replace(/[^A-Za-z0-9_.-]/g, '_')}.tsbuildinfo`);
-}
 
 function checkStep(label: string, config: string, dir: string = CACHE_DIR): TscStep {
   return {
@@ -377,7 +367,14 @@ export function planFrom(
         );
       }
       steps.push(checkStep('packages/www/tsconfig.json', 'packages/www/tsconfig.json'));
-      skipped.push('astro sync for packages/www (generated content types read as last synced)');
+      skipped.push(
+        'astro sync for packages/www (run only when .astro is absent or older than the content config)'
+      );
+      continue;
+    }
+    // The install is not a tsc project: the mirror reads node_modules as last installed, like the astro sync above.
+    if (clause === MOBILE_INSTALL_CLAUSE) {
+      skipped.push('npm ci for packages/mobile (its node_modules read as last installed)');
       continue;
     }
     if (clause === WORKERS_CLAUSE) {
@@ -528,6 +525,12 @@ function tscPath(root: string): string | undefined {
   return fs.existsSync(p) ? p : undefined;
 }
 
+/** Whether `dir` lies outside `root`: its relative path is `..` itself, climbs by a `..` SEGMENT, or is absolute (another drive). A first segment merely spelled `..cache` is inside. */
+function isOutside(root: string, dir: string): boolean {
+  const rel = path.relative(root, dir);
+  return rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel);
+}
+
 async function selftest(): Promise<number> {
   const failures: string[] = [];
   const require_ = (cond: boolean, message: string): void => {
@@ -561,6 +564,18 @@ async function selftest(): Promise<number> {
   );
   const labels = real.steps.map((s) => s.label);
   check(
+    isOutside('/r', '/x/y') &&
+      isOutside('/r/a', '/r/b') &&
+      !isOutside('/r', '/r/..cache') &&
+      !isOutside('/r', '/r'),
+    "CONTROL: isOutside reads a first segment spelled '..cache' as inside, and a sibling or foreign path as outside"
+  );
+  // The `tree-write: safe` pragmas cite CACHE_DIR as outside every tree; this is the assertion they lean on.
+  check(
+    CACHE_DIR.startsWith(`${os.homedir()}${path.sep}`) && isOutside(REPO_ROOT, CACHE_DIR),
+    `CACHE_DIR (${CACHE_DIR}) must sit under the home directory and outside the repository, or the tree-write pragmas are false`
+  );
+  check(
     labels.includes('packages/cli/tsconfig.test.json'),
     'the real plan must include packages/cli/tsconfig.test.json, the project the 2026-10-01 TS2322 lived in'
   );
@@ -585,6 +600,19 @@ async function selftest(): Promise<number> {
   }
   check(vacuous.startsWith('VACUOUS'), 'a plan below MIN_PROJECTS must be refused as VACUOUS');
 
+  check(
+    wwwSyncReason({}, undefined) !== undefined,
+    'absent generated types must trigger astro sync'
+  );
+  check(
+    wwwSyncReason({ types: 1, content: 1 }, 2) !== undefined,
+    'a content config newer than content.d.ts must trigger astro sync'
+  );
+  check(
+    wwwSyncReason({ types: 2, content: 2 }, 1) === undefined,
+    'fresh generated types must not trigger astro sync'
+  );
+
   // Both directions on the parser: a known clause becomes a step, an unknown one is REFUSED rather than skipped.
   const one = planFrom('tsc --noEmit -p a/tsconfig.json', undefined, []);
   check(
@@ -598,6 +626,23 @@ async function selftest(): Promise<number> {
   check(
     refuses(() => planFrom('', undefined, [])),
     'an empty script must be refused'
+  );
+  const withInstall = planFrom(
+    `${MOBILE_INSTALL_CLAUSE} && tsc --noEmit -p packages/mobile/tsconfig.json`,
+    undefined,
+    []
+  );
+  check(
+    withInstall.steps.length === 1 &&
+      withInstall.steps[0].label === 'packages/mobile/tsconfig.json' &&
+      withInstall.skipped.some((x) => x.startsWith('npm ci for packages/mobile')),
+    'the packages/mobile install clause must be skipped with a note and its tsc clause kept as a step'
+  );
+  check(
+    refuses(() =>
+      planFrom(`npm ci --prefix ${PKG_FX}/other && tsc --noEmit -p a/tsconfig.json`, undefined, [])
+    ),
+    'an install clause for another prefix must still be refused'
   );
   check(
     refuses(() => planFrom(WORKERS_CLAUSE, undefined, [])),
@@ -914,6 +959,50 @@ async function selftest(): Promise<number> {
   return 0;
 }
 
+/** Why packages/www/.astro needs an `astro sync`, or undefined when the generated types exist and are newer than the content config. Pure over the file times, so the selftest drives it. */
+export function wwwSyncReason(
+  generated: { readonly types?: number; readonly content?: number },
+  configMtime: number | undefined
+): string | undefined {
+  if (generated.types === undefined || generated.content === undefined) {
+    return 'packages/www/.astro/types.d.ts or content.d.ts is absent';
+  }
+  if (configMtime !== undefined && configMtime > generated.content) {
+    return 'src/content.config.ts is newer than .astro/content.d.ts';
+  }
+  return undefined;
+}
+
+function mtime(file: string): number | undefined {
+  try {
+    return fs.statSync(file).mtimeMs;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Runs `astro sync` for packages/www only when its generated types are absent or stale; a warm tree pays three stat calls. Returns an error text on failure. */
+function syncWwwIfNeeded(root: string): string | undefined {
+  const www = path.join(root, 'packages', 'www');
+  const reason = wwwSyncReason(
+    {
+      types: mtime(path.join(www, '.astro', 'types.d.ts')),
+      content: mtime(path.join(www, '.astro', 'content.d.ts')),
+    },
+    mtime(path.join(www, 'src', 'content.config.ts'))
+  );
+  if (reason === undefined) return undefined;
+  process.stdout.write(`  astro sync for packages/www (${reason})\n`);
+  const bin = path.join(root, 'node_modules', 'astro', 'bin', 'astro.mjs');
+  const r = spawnSync(process.execPath, [bin, 'sync'], {
+    cwd: www,
+    encoding: 'utf-8',
+    env: process.env,
+  });
+  if (r.status !== 0) return `astro sync failed (exit ${r.status}): ${r.stderr}${r.stdout}`;
+  return undefined;
+}
+
 async function main(argv: readonly string[]): Promise<number> {
   if (argv.includes('--selftest')) return selftest();
   const tsc = tscPath(REPO_ROOT);
@@ -951,6 +1040,15 @@ async function main(argv: readonly string[]): Promise<number> {
     .map((s) => s.label)
     .filter((l) => l.startsWith('workers/'))
     .filter((l) => !fs.existsSync(path.join(REPO_ROOT, path.dirname(l), 'node_modules')));
+  const mobileMissing =
+    plan.steps.some((s) => s.label === 'packages/mobile/tsconfig.json') &&
+    !fs.existsSync(path.join(REPO_ROOT, 'packages', 'mobile', 'node_modules'));
+  if (mobileMissing) {
+    process.stderr.write(
+      `typecheck-incremental: packages/mobile has no node_modules, so its types cannot resolve and it would be UNCHECKED. The step this mirror skips is '${MOBILE_INSTALL_CLAUSE}'.\n  fix: ${MOBILE_INSTALL_CLAUSE} (a lease or ci:quick clone gets it from the seeder, REQUIRED_INSTALL_DIRS in scripts/ci-runner/quick-clone.ts)\n`
+    );
+    return 1;
+  }
   if (missingDeps.length > 0) {
     process.stderr.write(
       `typecheck-incremental: ${missingDeps.length} worker project(s) have no node_modules, so their types cannot resolve and they would be UNCHECKED: ${missingDeps.join(', ')}\n  fix: ${WORKERS_INSTALL}\n`
@@ -958,6 +1056,11 @@ async function main(argv: readonly string[]): Promise<number> {
     return 1;
   }
 
+  const syncError = syncWwwIfNeeded(REPO_ROOT);
+  if (syncError !== undefined) {
+    process.stderr.write(`typecheck-incremental: ${syncError}\n`);
+    return 1;
+  }
   const started = Date.now();
   // The grant the ci-runner sized at launch (CI_RUNNER_CORES), else every core this process may run on; no cap of its own (agent/plans/PLAN-prepush-full-cpu.md PF3, operator ruling 2026-10-05).
   const width = grantedCores();

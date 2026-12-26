@@ -10,97 +10,68 @@ order: 31
 language: en
 ---
 
-Claude Code works natively with Rediacc through the `rdc` CLI. This guide covers setup, permissions, and common workflows.
+Claude Code works with Rediacc through the `rdc` CLI. A project file gives it the commands and rules once, and the CLI recognizes Claude Code as an agent and applies the [agent guardrails](/en/docs/ai-agents-safety): sensitive changes need `--current`, `rdc config edit` is refused, and grand repositories stay closed unless a human opts in.
 
-> **Safety first**: Before wiring an agent into anything that touches secrets, read [AI Agent Safety & Guardrails](/en/docs/ai-agents-safety). Claude Code running under `rdc` is detected as an agent. Sensitive mutations require either `--current <previous-value>` (passwd-style precondition) or `--rotate-secret` (acknowledged rotation, audited). Symmetric for humans and agents. Interactive editor, `--reveal`, and direct machine SSH are refused by default unless you explicitly open them via `REDIACC_ALLOW_CONFIG_EDIT`. When a precondition fails, the JSON envelope's `errors[].next.options[].run` field tells the agent the exact CLI command to suggest the user run. Relay it verbatim.
+## Set up
 
-## Quick Setup
+1. Install the CLI: `curl -fsSL https://www.rediacc.com/install.sh | bash`.
+2. Copy the [AGENTS.md template](/en/docs/agents-md-template) to the project root as `CLAUDE.md`.
+3. Start Claude Code in the project directory. It reads `CLAUDE.md` on startup and keeps it as context.
 
-1. Install the CLI: `curl -fsSL https://www.rediacc.com/install.sh | bash`
-2. Copy the [AGENTS.md template](/en/docs/agents-md-template) to your project root as `CLAUDE.md`
-3. Start Claude Code in the project directory
-
-Claude Code reads `CLAUDE.md` on startup and uses it as persistent context for all interactions.
-
-## CLAUDE.md Configuration
-
-Place this at your project root. See the full [AGENTS.md template](/en/docs/agents-md-template) for a complete version. Key sections:
+A minimal `CLAUDE.md` needs the common operations and three rules:
 
 ```markdown
 # Rediacc Infrastructure
 
 ## CLI Tool: rdc
-
-### Common Operations
 - Status: rdc machine status <machine> -o json
-- Deploy: rdc repo up <repo>@<machine> --yes
 - Containers: rdc machine status <machine> --containers -o json
 - Health: rdc machine health <machine> -o json
-- SSH: rdc term connect <machine|repo-ref>
+- Deploy: rdc repo up <repo>@<machine> --yes
+- Shell: rdc term connect <repo>@<machine>
 
-### Rules
-- Always use --output json when parsing output
-- Always use --yes for automated confirmations
+## Rules
+- Use --output json when parsing output
+- Use --yes for automated confirmations
 - Use --dry-run before destructive operations
 ```
 
-## Tool Permissions
+## Pre-authorize read-only commands
 
-Claude Code will request permission to run `rdc` commands. You can pre-authorize common operations by adding to your Claude Code settings:
+Claude Code asks permission before running `rdc`. To skip the prompt for read-only checks, allow these patterns in the Claude Code settings:
 
-- Allow `rdc machine status *`, read-only status checks
-- Allow `rdc machine status * --containers`, container listing
-- Allow `rdc machine health *`, health checks
-- Allow `rdc repo list`, repository listing
+- `rdc machine status *`
+- `rdc machine health *`
+- `rdc repo list`
 
-For destructive operations (`rdc repo up`, `rdc repo delete`), Claude Code will always ask for confirmation unless you explicitly authorize them.
+Leave `rdc repo up` and `rdc repo delete` unlisted so that Claude Code asks every time.
 
-## Example Workflows
+## Example tasks
 
-### Check Infrastructure Status
+Check a machine: ask for the status of `prod-1`. Claude Code runs `rdc machine status prod-1 -o json` and reads the machine, repositories, containers and services.
 
-```
-You: "What's the status of prod-1?"
+Deploy a repository:
 
-Claude Code runs: rdc machine status prod-1 -o json
-→ Shows machine status, repositories, containers, services
-```
+1. Ask to deploy `mail` to `prod-1`.
+2. Claude Code previews with `rdc repo up mail@prod-1 --dry-run -o json`.
+3. After approval it runs `rdc repo up mail@prod-1 --yes`.
 
-### Deploy a Repository
+Diagnose an unhealthy container:
 
-```
-You: "Deploy the mail repo to prod-1"
+1. Claude Code lists container states with `rdc machine status prod-1 --containers -o json --fields name,status,repository`.
+2. It reads recent logs with `rdc repo logs nextcloud@prod-1 -c nextcloud-app --lines 50`.
 
-Claude Code runs: rdc repo up mail@prod-1 --dry-run -o json
-→ Shows what would happen
-Claude Code runs: rdc repo up mail@prod-1 --yes
-→ Deploys the repository
-```
-
-### Diagnose Container Issues
-
-```
-You: "Why is the nextcloud container unhealthy?"
-
-Claude Code runs: rdc machine status prod-1 --containers -o json --fields name,status,repository
-→ Lists container states
-Claude Code runs: rdc repo logs nextcloud@prod-1 -c nextcloud-app --lines 50
-→ Checks recent logs
-```
-
-### File Sync
-
-```
-You: "Upload the local config to the mail repo"
-
-Claude Code runs: rdc repo sync upload mail@prod-1 --local ./config --dry-run
-→ Shows files that would be synced
-Claude Code runs: rdc repo sync upload mail@prod-1 --local ./config
-→ Syncs the files
-```
+Sync files: `rdc repo sync upload mail@prod-1 --local ./config --dry-run` previews, and the same command without `--dry-run` transfers.
 
 ## Tips
 
-- Claude Code auto-detects non-TTY and switches to JSON output, no need to specify `-o json` in most cases
-- Run `rdc --help-all` to let Claude Code discover all available commands
-- The `--fields` flag helps keep context window usage low when you only need specific data
+- Claude Code runs without a terminal, so output is JSON already and `-o json` is optional.
+- `rdc --help-all` lets Claude Code discover every command.
+- `--fields` keeps context usage low when only some keys matter.
+- When a precondition fails, Claude Code relays the command in the error's `next.options[].run` field to the user.
+
+## Related
+
+- [AI Agent Safety](/en/docs/ai-agents-safety)
+- [MCP server setup](/en/docs/ai-agents-mcp)
+- [JSON output reference](/en/docs/ai-agents-json-output)

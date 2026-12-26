@@ -1,0 +1,96 @@
+name: Auto Merge
+
+# GitHub runs the landing loop (merge groups MG8, design D5, ruling R1): when the one
+# non-draft MMDD-N console PR has CI Complete, Review Complete and VM Receipt green, each
+# submodule main fast-forwards to the head gitlink, auto-merge (rebase) is enabled while
+# the PR is still blocked on the required status, then `Submodules Landed` is posted. The judge is `rediacc_ci.ci.auto_merge`; its docstring
+# carries the order and every refusal.
+#
+# `Submodules Landed` IS POSTED WHATEVER THE SWITCH SAYS, so making it a required check
+# never blocks a merge. While `.ci/config/merge-loop.json` holds `"auto_merge": false` the
+# judge posts the status and moves nothing: no submodule fast-forward and no auto-merge.
+# Switching the flag on is the group's wire step (MG10).
+#
+# DEFAULT-BRANCH CODE ONLY. Every trigger below runs the default branch's copy of this
+# file, and the checkout is pinned to the default branch: the PR head is fetched as an
+# object to read its gitlinks, never checked out or executed, because this job holds a
+# token that can push submodule mains and merge.
+#
+# THE MERGE TOKEN IS THE rediacc-ci-cd APP TOKEN, NOT GITHUB_TOKEN: a merge made with
+# GITHUB_TOKEN raises no push event, so the release workflows on main would never run. That
+# App is a bypass actor on the main ruleset, so the judge NEVER runs `gh pr merge` (on a
+# CLEAN PR it merges at once, skipping the checks); it only calls the GraphQL
+# enablePullRequestAutoMerge mutation. The commit status is posted with GITHUB_TOKEN
+# (STATUS_TOKEN), whose events trigger no workflow.
+#
+# NO PR-SCOPED TRIGGER. The design named a PR-target trigger on opened/ready_for_review;
+# check:ci-workflows bans it (it hands secrets to fork PRs), and it adds nothing: a PR
+# flipped ready is reviewed, and the Review Status run that follows re-runs this judge.
+# workflow_dispatch is the manual nudge.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Console CI", "Review Status"]
+    types: [completed]
+  # The VM Receipt commit status (posted by `PYTHONPATH=.ci python3 -m rediacc_ci.proof.vm_status`). Only that context
+  # re-runs the judge: every other status event is noise, and filtering by context keeps
+  # a future poster of `Submodules Landed` with an App token from looping back here.
+  status:
+
+# Every job declares its own permissions.
+permissions: {}
+
+# Latest event wins: each run re-reads the live PR state, so a superseded run loses nothing.
+concurrency:
+  group: auto-merge
+  cancel-in-progress: true
+
+jobs:
+  auto-merge:
+    name: Auto Merge
+    # A dispatch runs the file from the branch the dispatcher picks; only the default
+    # branch's copy may hold the write token (check:ci-workflow-invariants).
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name != 'status' || github.event.context == 'VM Receipt')
+    runs-on: ubuntu-slim
+    timeout-minutes: 10 # CHECK 3: slim jobs must declare <= 14
+    # statuses: write is for GITHUB_TOKEN, which posts `Submodules Landed`; every other
+    # write (submodule refs, the auto-merge mutation) rides the App token.
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch || 'main' }}
+          persist-credentials: false
+          # The head must be fetchable and origin/main must be an ancestor candidate.
+          fetch-depth: 0
+
+      - uses: ./.github/actions/profiler
+        with:
+          runner-label: ubuntu-slim
+
+      - name: Fetch secrets from Bitwarden
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
+            GITHUB_APP_ID > BWS_APP_ID
+
+      - uses: ./.github/actions/app-token
+        id: app-token
+        with:
+          client-id: ${{ env.BWS_APP_ID }}
+          private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
+          preset: cd
+          repositories: console,renet,account,homebrew-tap,elite
+
+      - name: Post Submodules Landed, fast-forward submodules and enable auto-merge
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          STATUS_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.ci.auto_merge

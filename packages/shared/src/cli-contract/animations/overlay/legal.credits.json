@@ -1,0 +1,48 @@
+{
+  "command": "legal credits",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-credits",
+      "titleKey": "console.animations.cmd.legal-credits.steps.read-credits.title",
+      "detailKey": "console.animations.cmd.legal-credits.steps.read-credits.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "licenses": {
+      "from": "args",
+      "path": "licenses"
+    },
+    "credits": {
+      "from": "output",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.legal-credits.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.legal-credits.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events: the command is a local read of bundled credits data, with no network call, so the animation cannot follow progress."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/credits.ts:22",
+      "packages/cli/src/commands/credits.ts:27",
+      "packages/cli/src/services/core/credits.ts:52",
+      "packages/cli/src/services/core/credits.ts:89"
+    ]
+  }
+}

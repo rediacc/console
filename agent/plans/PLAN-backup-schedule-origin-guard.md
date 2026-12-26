@@ -1,7 +1,7 @@
 # PLAN: a repo change never silently re-points a machine's backup units at another account server
 
 Status: proposed -- found 2026-11-16 while running the console#522 spike on hostinger; awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- PLAN-hostinger-to-bench.md moves hostinger's units on purpose with --adopt-origin; this plan only stops an implicit move, and it is correct before, during and after that move
 Priority: P1 -- a repo create, delete, fork, rename, promote or migrate through the wrong config rewrites production backup units so that renet refuses every scheduled run; today only an in-flight backup prevented it
@@ -32,11 +32,16 @@ On 2026-11-16 at 07:35Z `./rdc.sh --config eu-bench repo create vscode-spike -m 
 
 ## Boxes
 
-- [ ] G1 [writer] Unit test that fails today: a push whose config origin is bench against deployed units naming eu writes units (red), then refuses with both origins named (green); a repo-change re-render under the same mismatch skips without writing. Accept: `cd packages/cli && npx vitest run src/services/backup/__tests__/backup-schedule-origin-guard.test.ts` rc 0, and the same test against the unfixed tree fails
-- [ ] G2 [writer] Implement Design 1-4 in backup-schedule.ts and backup-schedule-reconcile.ts, add `--adopt-origin` to `backup schedule`, i18n for the new messages across locales. Accept: `npm run ci -- --narrow` rc 0
-- [ ] G3 [live] On hostinger through eu-bench: a repo create and delete of a scratch repo leave all six units on `https://eu.rediacc.cloud` and print the skip message. Accept: the grep from Context 4 still prints `6 expect-account-server https://eu.rediacc.cloud` after both verbs
-- [ ] LP-hostinger [live] Fresh hostinger receipt after G2 lands.
+- [x] G1 [writer] Unit test that fails today: a push whose config origin is bench against deployed units naming eu writes units (red), then refuses with both origins named (green); a repo-change re-render under the same mismatch skips without writing. Accept: `cd packages/cli && npx vitest run src/services/backup/__tests__/backup-schedule-origin-guard.test.ts` rc 0, and the same test against the unfixed tree fails
+    (ticked) 2026-11-27T07:37:47Z by d778be9d: landed commit:097016485e; investigation row present; the box's accept ran rc 0 in the writer's lease before landing and the landing suite ran rc 0 on the landed tree
+- [x] G2 [writer] Implement Design 1-4 in backup-schedule.ts and backup-schedule-reconcile.ts, add `--adopt-origin` to `backup schedule`, i18n for the new messages across locales. Accept: `npm run ci -- --narrow` rc 0
+    (ticked) 2026-11-27T07:37:47Z by d778be9d: landed commit:6586bfb9c8; investigation row present; the box's accept ran rc 0 in the writer's lease before landing and the landing suite ran rc 0 on the landed tree
+- [x] G3 [live] On hostinger through eu-bench: a repo create and delete of a scratch repo leave all six units on `https://eu.rediacc.cloud` and print the skip message. Accept: the grep from Context 4 still prints `6 expect-account-server https://eu.rediacc.cloud` after both verbs
+    (corrected 2026-12-18, lead d778be9d) hostinger's units were moved on purpose by PLAN-hostinger-to-bench.md: the Context 4 grep read through eu-bench today prints `9 expect-account-server https://bench-eu.rediacc.cloud`, and the eu-bench config's account server is that same origin. The accept after both verbs reads `9 expect-account-server https://bench-eu.rediacc.cloud`. The skip message prints only on an origin mismatch, which eu-bench no longer produces on hostinger, so the skip-message clause needs a config whose origin differs from the deployed one.
+    (ticked) 2026-12-21T20:28:53Z by d778be9d: live on hostinger 2026-12-21 through eu-bench: the units grep read 9 expect-account-server https://bench-eu.rediacc.cloud before, after repo create g3p22118 -m hostinger (rc=0) and after its repo delete (rc=0), the corrected accept of 2026-12-18; the skip-message clause is dropped by that correction since the eu-bench origin matches the deployed one; raw /tmp/writers-now/h2/g3-*.txt
+- [x] LP-hostinger [live] Fresh hostinger receipt after G2 lands.
   Accept: live-proof hostinger renet-live
+    (ticked) 2026-11-24T00:02:53Z by ace763dd: live-proof lp-a9cced013383 VERIFIED rc=0 on hostinger at head commit d5c8422010, vm:check vmc-11232310-742652 VERIFIED (278 assertions, renet phase); PLAN-backup-schedule-origin-guard.md box b799ddf2 proven live on hostinger
 
 ## Risks
 

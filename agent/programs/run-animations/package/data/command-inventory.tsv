@@ -1,0 +1,101 @@
+command	family	priority	destructive	docs	what_it_does	animation_idea
+repo fork	cow-clone	P1	no	§6.17	Near-instant CoW fork (new GUID, networkId, IP range)	Source card on its machine; fork card branches off and links to the same block row. GUID and IP range settle on real values, auto-route URL appears, counter stays at "0 B copied".
+repo replicate	cow-clone	P1	no	§6.18	Instant read replicas from datastore forks	One snapshot flash, then N read-only cards fan out across cluster nodes; {repo}-rw points at the primary and {repo}-ro at the replicas.
+repo checkout	history	P1	no	§6.13	Reflink-clone a commit/branch into a writable working fork	A commit node on a small graph is pulled out into a writable card named after the branch or commit (reflink, no copy).
+repo commit	history	P1	no	§6.11	Freeze a working fork into a new immutable commit	Working card freezes (lock), shrinks into a new node on the commit graph with its id.
+repo branch	history	P2	no	§6.12	Create a branch ref at the current commit	A flag labeled {branch} is pinned on the current commit node.
+repo merge	history	P2	no	§6.15	Lifecycle-safe merge of a commit/fork into a working fork	Two lanes of the graph converge into the working fork; conflicting files flash amber.
+repo log	history	P3	no	§6.14	Walk the commit history of a fork or commit	Result view: the commit graph draws itself newest to oldest.
+repo diff	inspect	P2	no	§6.7	File-level diff between two forked repos (A/M/D/R)	Two cards side by side; changed files slide out tagged A/M/D/R.
+repo gc	storage	P2	yes	§6.16	Garbage-collect unreachable immutable commits on a machine	Unreachable commit nodes gray out and dissolve; reclaimed-bytes counter.
+repo promote	traffic	P1	yes	§6.32	Make a validated fork the production repo under its parent name	Validated fork card slides into the production slot under the parent name; old production steps back; route arrow follows.
+repo push	transfer	P1	no	§6.25	Push repository to another machine	A copy rides the wire {src} → {dst} with real bytes; original stays; lands as "image only".
+repo pull	transfer	P2	no	§6.26	Pull repository from another machine	Mirror of push: the target machine pulls the card in.
+repo migrate	transfer	P1	no	§6.27	Live-migrate a repository between machines	Phase 1 bulk sync while the source keeps serving, phase 2 short pause and delta; route arrow swings to the new machine; source removed unless --keep-source.
+repo sync upload	transfer	P2	no	§6.28	Upload files to a repository via rsync	Files move from a local folder into the card; count and bytes.
+repo sync download	transfer	P2	no	§6.28	Download files from a repository via rsync	Files move from the card to a local folder.
+repo sync status	inspect	P3	no	§6.28	Compare local and remote files (dry-run)	Result view: local vs remote file list.
+repo tunnel	transfer	P2	no	§6.29	SSH tunnel to a container port	A pipe links the local machine to container port {port}; localhost URL appears at the end.
+repo create	lifecycle	P1	no	§6.9	Create a new repository	Empty dashed card outline on {machine} fills in; size bar appears.
+repo up	lifecycle	P1	no	§6.1	Deploy or update a repository	Card mounts, container dots light one by one, health tick at the end; service count shown.
+repo down	lifecycle	P1	yes	§6.2	Stop repository Docker containers	Container dots go dark one by one, card dims.
+repo freeze	lifecycle	P1	no	not in public docs	Freeze writes behind a 503 maintenance answer	Frost over the card; a "503 maintenance" badge hangs on the route arrow.
+repo thaw	lifecycle	P2	no	not in public docs	Thaw a frozen repository	Frost melts, 503 badge drops, traffic flows again.
+repo delete	destructive	P1	yes	§6.10	Delete a repository and its data	Card outlined red, breaks apart and leaves the machine.
+repo status	inspect	P3	no	§6.3	Get repository status	Result view: mount, daemon, container count, disk bar.
+repo health	health-check	P2	no	§6.4	Run the repo's health() checks	Rediaccfile health() checks tick green/amber/red; exit-code badge 0/1/2.
+repo repair	health-check	P2	no	§6.5	Run allowed repair() functions, then re-check health	Failing checks get a wrench, re-run, turn green.
+repo list	inspect	P3	no	§6.8	List repositories on a machine	Result view: the machine box fills with repo cards.
+repo exec	inspect	P3	no	§6.34	Run a command inside a repo container	A terminal pops out of the chosen container dot with the command.
+repo logs	inspect	P3	no	§6.33	Show a repo's container logs	Result view: log lines stream out of the card.
+repo cat	inspect	P3	no	§6.6	Read a bounded window of a file	Result view: a file page slides out of the card.
+repo flows	inspect	P3	no	§6.37	List recorded network flows	Result view: arrows from the card to remote hosts.
+repo opens	inspect	P3	no	§6.38	List recorded file opens	Result view: list of opened file paths.
+repo expand	storage	P2	no	§6.21	Expand a mounted repo online (grow-only)	Disk bar grows {old} → {new} while containers keep running.
+repo resize	storage	P2	yes	§6.20	Resize a repository offline	Card goes offline (dim), disk bar grows or shrinks, card comes back.
+repo trim	storage	P2	no	§6.22	Reclaim free space back to the pool	Free blocks return from the card to the machine pool; reclaimed counter.
+repo prune	storage	P2	yes	§6.23	Report and reclaim Docker storage	Docker layers peel off the card; reclaimed counter.
+repo policy get	inspect	P3	no	§6.24	Show size policy	Result view: machine default, repo override, effective limit.
+repo policy set	storage	P3	no	§6.24	Set size policy fields	Limit line on the disk bar moves to the new value.
+repo canary create	traffic	P1	no	§6.19	Run a new image on a share of live traffic	New image card beside production; the traffic stream splits {weight}% to the canary.
+repo canary weight	traffic	P2	no	§6.19	Change a canary's traffic percentage	The split animates {old}% → {new}%.
+repo canary remove	traffic	P2	yes	§6.19	Tear down a canary	Canary stream closes, card dissolves, 100% back to production.
+repo canary status	inspect	P3	no	§6.19	Show managed canary sets	Result view: canary sets with their split.
+repo route switch	traffic	P1	no	not in public docs	Point a grand repo's routes at one of its forks	Route arrow swings from the grand repo's containers to fork {tag}.
+repo route reset	traffic	P2	no	not in public docs	Point routes back at its own containers	Route arrow swings back to the repo's own containers.
+repo secret set	access	P2	no	§6.30	Set or overwrite a per-repo secret	A key drops into the card's vault; value never shown, digest shown.
+repo secret get	access	P3	no	§6.30	Show digest of a secret	Digest only, value never returned.
+repo secret list	inspect	P3	no	§6.30	List per-repo secret keys	Result view: keys and modes.
+repo secret unset	access	P3	yes	§6.30	Delete a per-repo secret	The key leaves the vault and dissolves.
+repo gpu grant	access	P2	no	§6.35	Grant a CDI device to a repository	A GPU chip moves from the machine into the card.
+repo gpu revoke	access	P3	no	§6.35	Revoke a CDI device	The chip moves back to the machine.
+repo privilege grant	access	P2	no	§6.36 (as permission)	Give up()/down() more reach	The card's boundary widens to include the granted path or root.
+repo privilege revoke	access	P3	no	§6.36 (as permission)	Withdraw a path or root grant	The boundary shrinks back.
+repo privilege show	inspect	P3	no	§6.36 (as permission)	Show a repo's lifecycle grant	Result view: the current grant.
+repo admin fsck	health-check	P3	no	§6.31	Check config refs against machine objects	Config refs tick against machine objects.
+repo admin ownership	access	P3	no	§6.31	Change repo directory ownership UID	Owner badge changes UID.
+repo admin validate	health-check	P3	no	§6.31	Validate repository integrity	Integrity checklist ticks.
+machine provision	machine-lifecycle	P1	no	§3.4	Provision a new machine on a cloud provider	A server box assembles out of the {provider} cloud, gets its IP, joins the fleet row.
+machine deprovision	machine-lifecycle	P1	yes	§3.5	Destroy a cloud-provisioned machine	Red frame; the server box comes apart back into the cloud.
+machine setup	machine-lifecycle	P1	no	§3.14	Provision a remote machine for repositories	Runtime layers (storage pool, Docker, renet) stack into the empty box.
+machine add	machine-lifecycle	P2	no	§3.8	Add a machine to the current config	Machine box slides into the fleet row with name and IP.
+machine remove	machine-lifecycle	P2	yes	§3.11	Remove a machine from the config	Box slides out of the fleet row (machine itself untouched).
+machine converge	lifecycle	P2	no	§3.7	Move stale repo daemons onto the current runtime layout	Stale repo daemons hop from the old runtime layout to the new one.
+machine restart-services	lifecycle	P3	no	§3.12	Restart renet daemons onto the installed binary	Daemons blink off and on with the new version tag.
+machine health	health-check	P2	no	§3.2	Check machine health for CI/CD	Health findings tick down the machine's side.
+machine repair	health-check	P2	no	§3.3	Run safe fixes for health findings	Findings get a wrench, re-check, turn green.
+machine prune	storage	P3	yes	§3.6	Prune orphaned resources and stale snapshots	Orphaned resources peel off; reclaimed counter.
+machine list	inspect	P3	no	§3.1	List machines	Result view: fleet row of machine boxes.
+machine status	inspect	P3	no	§3.15	Show machine status	Result view: machine box with its repos and resources.
+machine scan-keys	access	P3	no	§3.13	Scan SSH host keys	Host-key fingerprints appear on each machine.
+machine access set	access	P3	no	§3.17	Bind an access key to a machine	A key binds to the machine box.
+machine access push	access	P2	no	§3.17	Write access keys into authorized_keys	Keys travel into the machine's authorized_keys.
+machine access remove	access	P3	no	§3.17	Unbind an access key	The key unbinds and fades.
+machine access show	inspect	P3	no	§3.17	Show bound access keys	Result view: keys and their ranges.
+machine infra set	machine-lifecycle	P3	no	§3.9	Set infrastructure configuration	Config sheet fills in beside the machine.
+machine infra push	machine-lifecycle	P2	no	§3.9	Push infrastructure config to machine	The config sheet travels onto the machine.
+machine infra show	inspect	P3	no	§3.9	Show infrastructure configuration	Result view: infra config.
+machine gpu list	inspect	P3	no	§3.16	List GPUs, CDI devices and grants	Result view: GPU chips and which repos hold them.
+backup run	backup-vault	P1	no	§10.7	Run a backup now	Snapshot flash; chunks stream to the vault; already-stored chunks skip with a tick. Counter: new vs reused bytes.
+backup restore	backup-vault	P1	no	§10.5	Turn a backup artifact into a live repository	Vault chunks assemble into a live card on {machine}; with --up the containers light.
+backup schedule	backup-vault	P2	no	§10.8	Deploy backup schedule (systemd timers)	A clock attaches to the card; next-run ticks appear on a small timeline.
+backup snapshot	backup-vault	P2	no	§10.9	Upload a chunk-store snapshot	Full inventory pass first, then only changed chunks move.
+backup verify	health-check	P2	no	§10.14	Verify backup anchor against the chunk store	The repo's anchor is matched against the chunk store; ticks.
+backup check	health-check	P2	no	§10.19	Prove a snapshot opens with the passphrase	Test restore with the passphrase: the lock opens.
+backup repair	health-check	P3	no	§10.20	Re-upload chunks the store lost	Lost chunks are re-sent into gaps in the vault.
+backup cancel	lifecycle	P3	no	§10.2	Cancel a running backup	The chunk stream halts.
+backup purge	destructive	P2	yes	§10.18	Delete every stored snapshot of a repo	Every snapshot of the repo dissolves in the vault.
+backup snapshots delete	destructive	P2	yes	§10.15	Delete one stored snapshot	One snapshot fades; with immutability on, a countdown shows instead.
+backup undelete	backup-vault	P3	no	§10.24	Cancel a delayed snapshot delete	The countdown is cancelled and the snapshot comes back.
+backup immutability set	access	P3	no	§10.23	Set the delayed-deletion window	Lock with a {days}-day counter on the vault.
+backup immutability show	inspect	P3	no	§10.23	Show the delayed-deletion window	Result view: the window in force.
+backup download	transfer	P2	no	§10.16	Copy repo images to a local directory	Repo images move from the machine to a local drive.
+backup upload	transfer	P2	no	§10.17	Send a downloaded image to a machine	A downloaded image travels to a machine.
+backup browse	inspect	P3	no	§10.1	List files of a repo or snapshot	Result view: file tree of a repo or snapshot.
+backup list	inspect	P3	no	§10.3	List backup artifacts on a machine	Result view.
+backup manifests	inspect	P3	no	§10.4	List snapshot manifests on the server	Result view.
+backup retention	inspect	P3	no	§10.6	Show the retention policy enforced	Result view: retention ladder.
+backup status	inspect	P3	no	§10.10	Show backup status and timers	Result view: last run, timer state.
+backup usage	inspect	P3	no	§10.13	Show quota, stored bytes, per-repo usage	Result view: quota bar with per-repo slices.
+backup reconcile	storage	P3	no	§10.12	Reset the stored-bytes ledger	Ledger number snaps to the store's real figure.
+backup churn	inspect	P3	no	§10.22	Measure churn and recommend a cell size	Result view: churn chart with the recommended cell size.

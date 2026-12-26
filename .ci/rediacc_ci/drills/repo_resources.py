@@ -19,10 +19,13 @@ from __future__ import annotations
 import json
 import re
 import shlex
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from rediacc_ci.drills import vm_ssh
+from rediacc_ci.drills import lib, vm_ssh
 from rediacc_ci.well_known import DATASTORE_PATH, RUNTIME_DIR
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 K2_ID = "K2"
 K3_ID = "K3"
@@ -476,8 +479,15 @@ class _Live:
         )
         return self.ctx.host_run(argv, env=self.ctx.environ, timeout=timeout)
 
-    def shell(self, tag: str, command: str) -> Any:
-        return self.ctx.rdc("term", "connect", self.ctx.ref(tag), "-c", command, refuse=False)
+    def shell(self, tag: str, command: str, extra_env: Mapping[str, str] | None = None) -> Any:
+        return self.ctx.rdc(
+            "term", "connect", self.ctx.ref(tag), "-c", command, refuse=False, extra_env=extra_env
+        )
+
+    def cat(self, tag: str, name: str) -> str:
+        """A file in the repository's mount through `rdc repo cat`, the dedicated read the CLI's agent guard names for `cat <file>` in `term connect -c`; "" when the read fails."""
+        res = self.ctx.rdc("repo", "cat", self.ctx.ref(tag), "--remote-file", name, refuse=False)
+        return res.out if res.rc == 0 else ""
 
     def policy(self, tag: str, *flags: str) -> Any:
         return self.ctx.rdc("repo", "policy", "set", self.ctx.ref(tag), *flags, refuse=False)
@@ -489,7 +499,9 @@ class _Live:
         return section_value(self.readout(tag), "memory.max")
 
     def starts(self, tag: str) -> dict[str, str]:
-        return started_at(self.shell(tag, started_at_command()).out)
+        # Every container's StartedAt is the point of K2, and no rdc command reports it, so the raw read names itself (lib.raw_read_env).
+        command = started_at_command()
+        return started_at(self.shell(tag, command, lib.raw_read_env(command)).out)
 
     def fork(self, tag: str, source: str = "") -> bool:
         entry: dict[str, Any] = {"tag": tag, "guid": "", "created": True, "deleted": False}
@@ -678,7 +690,7 @@ class _Live:
         if not self.fork(e) or not self.k3_0_setup(e):
             return
         target = ram_dir(self.mount[e])
-        up_log = self.shell(e, "cat %s" % PROBE_UP_LOG).out
+        up_log = self.cat(e, PROBE_UP_LOG)
         ok, why = probe_up_verdict(up_log, target)
         self.check("K3.1 the tmpfs is at %s, size 512M, before up() runs" % target, ok, None, why)
         w = self.root(writer_command(self.mount[e], self.nid[e]))
@@ -734,13 +746,11 @@ class _Live:
 
     def k3_5_unmount(self, e: str, target: str) -> None:
         before = marker_mounted_at(self.root("cat %s/%s" % (target, RAM_MARKER_FILE)).out)
-        logged_before = len(self.shell(e, "cat %s" % PROBE_DOWN_LOG).out.splitlines())
+        logged_before = len(self.cat(e, PROBE_DOWN_LOG).splitlines())
         down = self.ctx.rdc("repo", "down", self.ctx.ref(e), "--unmount", timeout=900, refuse=False)
         ok_u, why_u = unmounted_verdict(self.root(findmnt_script(self.mount[e])).out, target)
         up = self.ctx.rdc("repo", "up", self.ctx.ref(e), timeout=900, refuse=False)
-        ok_d, why_d = down_line_verdict(
-            self.shell(e, "cat %s" % PROBE_DOWN_LOG).out, skip=logged_before
-        )
+        ok_d, why_d = down_line_verdict(self.cat(e, PROBE_DOWN_LOG), skip=logged_before)
         gone = self.root("test ! -e %s/data/%s" % (target, MARKER))
         now = marker_mounted_at(self.root("cat %s/%s" % (target, RAM_MARKER_FILE)).out)
         self.check(

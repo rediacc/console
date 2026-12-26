@@ -1,0 +1,10 @@
+{
+  "source": "documented",
+  "from": "code.claude.com/docs/en/errors#credit-balance-is-too-low, read 2026-12-24",
+  "status": 400,
+  "headers": {
+    "content-type": "application/json",
+    "request-id": "req_documented"
+  },
+  "body": "{\"type\": \"error\", \"error\": {\"type\": \"invalid_request_error\", \"message\": \"Credit balance is too low\"}, \"request_id\": \"req_documented\"}"
+}

@@ -1,0 +1,57 @@
+---
+title: "Dodawanie pierwszego serwera"
+description: "Zarejestruj pierwszy serwer w rdc, przygotuj go i poznaj, jak rdc współpracuje z agentem Rediacc na serwerze."
+category: "Tutorials"
+tags:
+  - getting-started
+  - operations
+subcategory: essentials
+order: 3
+language: pl
+sourceHash: "9564a3394dd46ae9"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Samouczek: dodawanie pierwszego serwera](/assets/tutorials/tutorial-add-server.cast)
+
+# Dodawanie pierwszego serwera
+
+Dwa narzędzia: `rdc` na twoim laptopie i agent Rediacc na serwerze. To cała architektura Rediacc. Zanim dodasz serwer, zobacz, jak się ze sobą łączą.
+
+## Dlaczego dwa narzędzia?
+
+![rdc na laptopie, agent Rediacc na serwerze, pomiędzy nimi SSH](/img/tutorials/tutorial-add-server/slide-1.svg)
+
+- **`rdc`** to CLI na twoim laptopie. Tutaj wpisujesz polecenia.
+- **Agent Rediacc** działa na serwerze. Odpowiada za szyfrowanie, Dockera i izolację.
+
+Gdy uruchamiasz polecenie lokalnie, `rdc` łączy się przez SSH i wykonuje odpowiednią operację na serwerze. Nigdy nie logujesz się na serwery przez SSH ręcznie. Robi to za ciebie `rdc`.
+
+## Krok 1: Zarejestruj serwer
+
+<TutorialStep number={1} />
+
+Polecenie `rdc config init` nie jest potrzebne. Plik konfiguracji powstaje automatycznie przy pierwszym użyciu, a `rdc` korzysta domyślnie z twojego standardowego klucza `~/.ssh`. Wybór klucza jest celowo minimalny: jeśli potrzebujesz przekazywania agenta lub hosta pośredniczącego, ustaw je jak zwykle w `~/.ssh/config`, a `rdc` z nich skorzysta.
+
+## Krok 2: Przygotuj serwer
+
+<TutorialStep number={2} />
+
+Serwer jest gotowy na repozytoria.
+
+## Gdzie jest konfiguracja
+
+CLI przechowuje wszystko w `~/.config/rediacc/rediacc.json`, pojedynczym pliku w zwykłym formacie JSON:
+
+<TutorialStep number={3} />
+
+Ten jeden plik zawiera twoje maszyny, klucz SSH i dane uwierzytelniające do szyfrowania. Skopiuj go na inny laptop i możesz stamtąd obsługiwać te same serwery.
+
+## Wiele konfiguracji
+
+Możesz mieć kilka konfiguracji, po jednej dla każdego środowiska (produkcyjnego, testowego, deweloperskiego), i przełączać się między nimi opcją `--config` w dowolnym poleceniu. Zobacz [Wiele konfiguracji](/pl/docs/setup#multiple-configs).
+
+---
+
+Dalej: [Tworzenie pierwszego repozytorium](/pl/docs/tutorial-create-repo).

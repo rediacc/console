@@ -5,6 +5,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const mockInfo = vi.hoisted(() => vi.fn());
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key} ${JSON.stringify(params)}` : key,
@@ -34,6 +35,8 @@ vi.mock('../../services/config/config-resources.js', () => ({
       return Promise.resolve();
     },
     getRepository: () => Promise.resolve({}),
+    getLocalConfig: () =>
+      Promise.resolve({ machines: { m1: { backupStrategies: ['s'] }, m2: {} } }),
   },
 }));
 vi.mock('../../services/backup/backup-retention.js', async () => ({
@@ -50,7 +53,7 @@ vi.mock('../../services/config/config-strategy-binding.js', async () => ({
   machinesBoundToStrategy: () => Promise.resolve(['m1']),
 }));
 vi.mock('../../services/core/output.js', () => ({
-  outputService: { info: vi.fn(), success: vi.fn(), warn: vi.fn() },
+  outputService: { info: mockInfo, success: vi.fn(), warn: vi.fn() },
 }));
 
 const { applyBackupStrategyOptions } = await import('../backup-strategy.js');
@@ -88,6 +91,14 @@ describe('switching a whole strategy off and on', () => {
     await applyBackupStrategyOptions('s', { disable: true });
     expect(removedTargets()).toEqual(['eu-west']);
     expect(rules.register).not.toHaveBeenCalled();
+  });
+
+  it('says on --disable that the timers run on, and the command that stops them', async () => {
+    mockInfo.mockClear();
+    await applyBackupStrategyOptions('s', { disable: true });
+    expect(mockInfo).toHaveBeenCalledWith(
+      expect.stringMatching(/run on until.*: rdc backup schedule -m m1$/)
+    );
   });
 
   it('registers the rules again on --enable', async () => {

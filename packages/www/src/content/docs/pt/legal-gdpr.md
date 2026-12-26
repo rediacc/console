@@ -1,60 +1,55 @@
 ---
 title: "Conformidade com o RGPD"
-description: "Como a arquitetura self-hosted da Rediacc se mapeia com os requisitos do RGPD em matéria de proteção de dados e privacidade."
+description: "Como a arquitetura autoalojada do Rediacc se relaciona com os requisitos do RGPD em matéria de proteção de dados e privacidade."
 category: "Legal"
 tags:
   - compliance
 subcategory: regulations
 order: 1
 language: pt
-sourceHash: "85a342068d855709"
-sourceCommit: "43aec6b89a55f69f994476d3a124e749d4d2223f"
+sourceHash: "4e6639f4d91efa43"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
-O Regulamento Geral sobre a Proteção de Dados (RGPD) é a lei de proteção de dados da União Europeia, em vigor desde maio de 2018. Rege a forma como as organizações recolhem, processam e armazenam dados pessoais de pessoas singulares na UE.
+O Regulamento Geral sobre a Proteção de Dados (RGPD) rege a forma como os dados pessoais de indivíduos na UE são recolhidos, tratados e conservados. Texto integral: [Regulamento (UE) 2016/679](https://gdpr-info.eu/).
 
-Texto integral: [Regulamento (UE) 2016/679](https://gdpr-info.eu/)
+O Rediacc é autoalojado, pelo que os dados dos repositórios ficam nas máquinas do cliente e é o cliente que decide o que contêm. Esta página relaciona os artigos relevantes com o comportamento do produto. A responsabilidade jurídica continua a ser do responsável pelo tratamento.
 
-## Mapeamento por Artigo
+## Correspondência com os artigos
 
-A tabela seguinte mapeia artigos específicos do RGPD com as capacidades técnicas da Rediacc.
+| Artigo | Requisito | Capacidade do Rediacc |
+|---------|-------------|--------------------|
+| [Art. 5.º](https://gdpr-info.eu/art-5-gdpr/), princípios | Minimização, integridade, confidencialidade | Os forks são feitos na mesma máquina, sem transferência pela rede. Cada repositório é encriptado em repouso com a sua própria chave. |
+| [Art. 17.º](https://gdpr-info.eu/art-17-gdpr/), apagamento | Eliminar dados pessoais a pedido | O `rdc repo delete` remove um repositório e os seus dados da máquina. Consulte Apagamento abaixo para os backups. |
+| [Art. 25.º](https://gdpr-info.eu/art-25-gdpr/), desde a conceção | Privacidade por defeito | A encriptação está sempre ativa. Os repositórios estão isolados uns dos outros. O armazenamento de configuração é encriptado no cliente. |
+| [Art. 28.º](https://gdpr-info.eu/art-28-gdpr/), subcontratante | Tratamento por terceiros | Os forks e clones ficam nas máquinas do cliente. Os backups vão para destinos que o cliente escolhe; o armazenamento alojado da Rediacc corre na Cloudflare, uma empresa norte-americana, e recebe-os encriptados. A Rediacc é o subcontratante do que o serviço de comandos alojado e o chat com IA leem. |
+| [Art. 30.º](https://gdpr-info.eu/art-30-gdpr/), registos | Registos de tratamento | O registo de auditoria abrange a autenticação, os tokens de API, as operações do armazenamento de configuração, o licenciamento e as operações de máquinas, com exportação JSON a partir da página de atividade do portal. |
+| [Art. 32.º](https://gdpr-info.eu/art-32-gdpr/), segurança | Medidas técnicas adequadas | Encriptação em repouso, isolamento por repositório, acesso às máquinas apenas por SSH, tokens de API com âmbito e autenticação de dois fatores opcional. |
+| [Art. 33.º](https://gdpr-info.eu/art-33-gdpr/), notificação de violações | Notificação em 72 horas | Os relógios dos incidentes contam 72 horas desde o conhecimento, e os relatórios por fases mapeiam os seus campos para o art. 33.º, n.º 3. |
 
-| Artigo | Requisito | Capacidade da Rediacc |
-|---------|-------------|-------------------|
-| [Art. 5](https://gdpr-info.eu/art-5-gdpr/), Princípios | Minimização de dados, integridade, confidencialidade | Os clones CoW (`cp --reflink=always`) duplicam os dados na mesma máquina sem transferência de rede. O LUKS2 AES-256 encripta todos os dados em repouso. |
-| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), Direito ao apagamento | Apagar dados pessoais mediante pedido | `rdc repo delete` apaga criptograficamente o volume LUKS. A eliminação de um fork remove a cópia clonada na totalidade. |
-| [Art. 25](https://gdpr-info.eu/art-25-gdpr/), Proteção de dados desde a conceção | Privacidade por defeito | A encriptação é obrigatória, não opcional. Cada repositório dispõe de um daemon Docker e de uma rede isolados. Não existe partilha de dados entre repositórios. O arquivo de configuração utiliza encriptação de conhecimento zero: as configurações são encriptadas do lado do cliente com AES-256-GCM antes do carregamento, pelo que o servidor não consegue ler nenhum dado em texto simples. |
-| [Art. 28](https://gdpr-info.eu/art-28-gdpr/), Subcontratante | Obrigações de processamento de dados por terceiros | Self-hosted: a Rediacc funciona na sua infraestrutura. Nenhum dado sai da sua máquina durante operações de fork, clone ou backup. Nenhum componente SaaS processa dados pessoais. |
-| [Art. 30](https://gdpr-info.eu/art-30-gdpr/), Registos das atividades de tratamento | Manter registos das atividades de processamento | O registo de auditoria acompanha mais de 70 tipos de eventos: autenticação, tokens de API, operações no arquivo de configuração, licenciamento e operações CLI em máquinas (ciclo de vida de repositórios, backup, sincronização, terminal). Exportação via painel de administração ou página de atividade do portal (exportação JSON disponível). |
-| [Art. 32](https://gdpr-info.eu/art-32-gdpr/), Segurança do tratamento | Medidas técnicas adequadas | Encriptação LUKS2 AES-256 em repouso, isolamento de rede via iptables e daemons Docker separados, sub-redes IP de loopback (/26) por repositório. O arquivo de configuração utiliza encriptação de três camadas: chaves SDK com janela temporal, derivação de CEK com chave dividida (passkey e segredo do servidor) e encriptação com frase-passe da organização. |
-| [Art. 33](https://gdpr-info.eu/art-33-gdpr/), Notificação de violação | Notificação em 72 horas com trilha forense | Os registos de auditoria fornecem uma trilha forense de todas as operações. A arquitetura self-hosted limita o raio de explosão a repositórios individuais. |
+## Apagamento
 
-## Residência de Dados
+O `rdc repo delete` remove o volume do repositório na máquina. Duas coisas sobrevivem-lhe, a menos que sejam tratadas:
 
-Os clones CoW nunca saem da máquina de origem. O comando `rdc repo fork` cria uma cópia ao nível do sistema de ficheiros utilizando reflinks. Nenhum dado é transferido pela rede.
+- **Os backups na nuvem** expiram pela sua própria agenda. Acrescente `--purge-backups` para que sejam eliminados mais cedo: a eliminação começa quando termina o [atraso das eliminações](/pt/docs/backup-restore-retention#delayed-destruction) definido na conta, por omissão após 7 dias. Com um atraso de 0, começa de imediato.
+- **As entradas de configuração arquivadas.** A entrada de configuração de um fork eliminado continua restaurável até ser purgada com `rdc repo admin archive purge <name>`, que elimina também a sua chave de disco.
 
-Para operações entre máquinas, `rdc repo push/pull` transfere dados via SSH. O destino do backup recebe volumes encriptados com LUKS que não podem ser lidos sem as credenciais do operador.
+As cópias noutras máquinas, os backups noutros destinos e as exportações continuam a ser do cliente para remover.
 
-## Clonagem de Ambientes e Mascaramento de Dados
+## Notificação de violações
 
-Ao clonar ambientes de produção para desenvolvimento ou testes, o hook de ciclo de vida `up()` do Rediaccfile executa scripts de sanitização após a criação de um fork: elimina dados pessoais das bases de dados, substitui endereços de correio eletrónico reais por endereços de teste, remove tokens de API e dados de sessão, e anonimiza ficheiros de registo. O ambiente de desenvolvimento obtém a estrutura de produção sem as identidades de produção, satisfazendo o princípio da minimização de dados ([Art. 5(1)(c)](https://gdpr-info.eu/art-5-gdpr/)).
+Nos planos pagos, a Resposta a Incidentes inicia os relógios de 24 horas e 72 horas quando um incidente é declarado. O mês para o relatório final conta a partir da notificação. Os registos de fluxos de rede dos repositórios escolhidos estão planeados e ainda não estão disponíveis nas contas alojadas pela Rediacc. Mostram o volume e o destino, não o conteúdo. Saber se uma violação é notificável, e o que se apresenta, continua a ser uma avaliação do responsável pelo tratamento. Consulte [Relatórios de Incidentes](/pt/docs/incident-reports).
 
-## Arquivo de Configuração de Conhecimento Zero
+## Cópias fora de produção
 
-O arquivo de configuração opcional permite sincronizar configurações CLI entre dispositivos. Foi concebido de forma a que o servidor não tenha qualquer conhecimento do conteúdo das configurações:
+Um fork da produção leva os dados de produção. O hook `up()` do Rediaccfile pode executar scripts de sanitização depois de um fork, como remover dados pessoais das bases de dados e tokens das sessões, para que as cópias de desenvolvimento tenham a estrutura sem identidades. O Rediacc não executa esses scripts automaticamente; são do próprio cliente.
 
-- **Encriptação do lado do cliente**: as configurações são encriptadas com AES-256-GCM antes do carregamento. A chave de encriptação (CEK) é derivada de um segredo PRF de passkey e de um segredo guardado no servidor, utilizando HKDF com separação de domínio. Nenhuma das partes consegue derivar a chave sozinha.
-- **O servidor vê apenas blobs opacos**: chaves SSH, credenciais, endereços IP, topologia de rede. Nada disto é visível para o servidor. Apenas os metadados (IDs de configuração, versões, timestamps) são armazenados em texto simples.
-- **Acesso de membros via X25519**: quando um membro da equipa é adicionado, a CEK é encriptada com a sua chave pública X25519 e retransmitida pelo servidor. O servidor nunca vê a CEK em texto simples.
-- **Revogação imediata**: a remoção de um membro elimina a CEK encapsulada e revoga os seus tokens. As configurações futuras utilizam novas épocas SDK inacessíveis ao membro removido.
-- **Tokens rotativos**: a autenticação CLI utiliza tokens rotativos de utilização única (janela de tolerância de 3 pedidos), vinculados ao IP na primeira utilização, com expiração automática ao fim de 24 horas.
+## Responsável pelo tratamento e subcontratante
 
-Mesmo uma comprometimento total do servidor não consegue expor o conteúdo das configurações. O servidor nunca possui a chave.
+Quanto aos dados dos repositórios, o cliente é responsável pelo tratamento e subcontratante. Quanto àquilo que [o serviço de comandos alojado](/pt/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) e o chat com IA leem dos repositórios, o Rediacc é o subcontratante. Se a organização tiver aceitado o texto sobre a Rediacc AI, a Anthropic Ireland, Limited responde ao chat como subcontratante ulterior da Rediacc, e a Cloudflare, Inc. transmite-o. O Rediacc opera o serviço de conta, que trata dados da conta, como e-mails de membros, registos de licenciamento e eventos de auditoria, e guarda configurações e backups alojados que são encriptados com chaves detidas pelo cliente. O serviço corre na Cloudflare, uma empresa norte-americana, a menos que o cliente o execute no seu próprio servidor. A escolha da região é permanente: consulte [Regiões de Dados](/pt/docs/data-regions).
 
-Para mais detalhes, consulte [Armazenamento de Configuração](/pt/docs/config-storage).
+## Relacionado
 
-## Responsável pelo Tratamento e Subcontratante
-
-Uma vez que a Rediacc é software self-hosted, a sua organização é simultaneamente responsável pelo tratamento e subcontratante. A Rediacc (a empresa) não acede, processa nem armazena os seus dados. Não é necessário qualquer acordo de processamento de dados com a Rediacc para o produto self-hosted, dado que nenhum dado pessoal flui para a infraestrutura da Rediacc.
-
-O arquivo de configuração é o único componente que contacta os servidores da Rediacc (para sincronização), mas o seu design de conhecimento zero significa que o servidor armazena apenas blobs encriptados que não consegue desencriptar.
+- [Visão geral da conformidade](/pt/docs/legal-overview)
+- [Soberania dos Dados](/pt/docs/legal-data-sovereignty)
+- [Armazenamento de Configuração](/pt/docs/config-storage)

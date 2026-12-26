@@ -1,0 +1,9 @@
+{
+  "allowed_policies": [
+    "pr-safe"
+  ],
+  "orphan": true,
+  "renewable": false,
+  "token_explicit_max_ttl": 7200,
+  "token_type": "service"
+}

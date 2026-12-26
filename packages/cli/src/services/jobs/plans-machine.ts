@@ -42,7 +42,7 @@ export const MACHINE_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'machine-exclusive',
     timeout: '10m',
     box: 'J17',
-    steps: ['seedStrategyRetention', 'warnIfConfigStorageUnenrolled'],
+    steps: ['seedStrategyRetention', 'warnIfConfigStorageUnenrolled', 'reportBackupExpectations'],
     note: 'the plan is computed from a read of the machine before the job and rides it as a stdin payload; the license refresh before it is HTTP between two machine phases (J0b finding 3) and stays client-driven',
   },
   'backup status': {
@@ -223,7 +223,7 @@ export const MACHINE_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     box: 'J19',
     steps: ['updateClusterRecord', 'removeClusterMembers', 'recordClusterAudit'],
     exception: 'the tofu or KVM legs stay local (section 24)',
-    note: 'shrink runs kube_prep_fork and kube_node_remove',
+    note: 'shrink runs kube_node_remove on the control plane, then kube_uninstall on each removed machine',
   },
   'cluster snapshot create': {
     form: 'precondition',
@@ -317,7 +317,7 @@ export const MACHINE_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
   },
 
   // J20: subscription verbs.
-  'subscription refresh': {
+  'plan refresh': {
     form: 'compound',
     lock: 'machine-exclusive',
     lockGap: { runs: 'license-refresh', overlap: 'read' },
@@ -326,7 +326,7 @@ export const MACHINE_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     steps: ['renderSubscriptionRefresh'],
     note: 'a machine read, an account HTTP issue, then a machine write: a job, a client step and a successor job (J0b finding 3); --repo is repo-exclusive',
   },
-  'subscription status': {
+  'plan status': {
     form: 'command-kind',
     lock: 'read',
     lockFrom: 'license-status',

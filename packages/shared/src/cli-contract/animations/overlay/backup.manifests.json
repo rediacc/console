@@ -1,0 +1,65 @@
+{
+  "command": "backup manifests",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-index",
+      "titleKey": "console.animations.cmd.backup-manifests.steps.read-index.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "repo-ref"
+    },
+    "limit": {
+      "from": "args",
+      "path": "--limit"
+    },
+    "before": {
+      "from": "args",
+      "path": "--before"
+    },
+    "includeDeleted": {
+      "from": "args",
+      "path": "--include-deleted"
+    },
+    "manifests": {
+      "from": "output",
+      "path": "manifests",
+      "required": true
+    },
+    "nextBefore": {
+      "from": "output",
+      "path": "nextBefore"
+    },
+    "total": {
+      "from": "output",
+      "path": "total"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.backup-manifests.badge.snapshots",
+      "summaryKey": "console.animations.cmd.backup-manifests.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-manifests.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "One GET to the account server (/backups/manifests); no step events and no machine leg.",
+    "Paging is by the nextBefore cursor, one call per page; no progress events."
+  ],
+  "source": {
+    "files": ["packages/cli/src/commands/backup-storage.ts:266"]
+  }
+}

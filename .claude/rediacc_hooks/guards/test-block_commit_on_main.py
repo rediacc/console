@@ -15,6 +15,11 @@ import subprocess
 import sys
 import tempfile
 
+import _hookpath
+
+from rediacc_hooks.guards import _harness
+from rediacc_hooks.tests.fixtures.guards.loader import load_table
+
 HERE = pathlib.Path(__file__).resolve().parent
 DISPATCH = str(HERE.parent / "dispatch.py")
 STEM = "block_commit_on_main"
@@ -256,7 +261,7 @@ def run(command, root, broken=False, mutant=False, agent=None, defect=None):
         argv = [sys.executable, "-c", code]
     else:
         argv = [sys.executable, DISPATCH, STEM]
-    proc = subprocess.run(argv, input=payload, capture_output=True, text=True, check=False, env=env)
+    proc = _harness.run(argv, input=payload, capture_output=True, text=True, check=False, env=env)
     if (broken or mutant) and proc.returncode not in (0, 2):
         raise SystemExit("broken-copy runner crashed: %s" % proc.stderr[-800:])
     return proc.returncode != 0, proc.stderr
@@ -374,6 +379,29 @@ AGENT_CASES = [
     ("a writer reads the log through an alias", "git lg -n 3", FEATURE, "general-purpose", False),
     ("a writer aborts a cherry-pick", "git cherry-pick --abort", FEATURE, "general-purpose", False),
     ("a writer reads the log", "git log -n 3", FEATURE, "general-purpose", False),
+    # Guard misfire 2026-12-10 (#d997f61d): a redirect into a pid-named file is no redefinition, and `patch-id` is a read; the alias defined earlier is the control that still fires.
+    (
+        "a writer pipes show into patch-id after a pid-named redirect",
+        "head -1 a > /tmp/pid_$$.txt; git show HEAD | git patch-id --stable",
+        FEATURE,
+        "general-purpose",
+        False,
+    ),
+    (
+        "a writer defines an alias, then cherry-picks through it",
+        "head -1 a > /tmp/pid_$$.txt; git config alias.zp cherry-pick && git zp -x 0123abc",
+        FEATURE,
+        "general-purpose",
+        True,
+    ),
+    # Review 54d05483.1: a link to the config made earlier in the same command, then written through.
+    (
+        "a writer links the config, writes through it, then commits",
+        "ln -s .git/config x; echo foo > x; git commit -m x -- a",
+        FEATURE,
+        "general-purpose",
+        True,
+    ),
     (
         "a writer commits outside the checkout",
         'git -C %s commit -m "feat: x" -- a' % OUTSIDE,
@@ -420,6 +448,28 @@ AGENT_CASES.append(
         False,
     )
 )
+# An alias's own `-C` is a chdir(2) too (`_git_target.compose`, review 8c57cd96.1): `<link>/..` is the link target's parent, so a link into the main checkout's store climbs into the checkout, while read as text it named the run directory beside the link, no repository at all.
+for _link, _target in (("link-feature", FEATURE), ("link-outside", OUTSIDE)):
+    os.symlink(os.path.join(str(_target), ".git"), os.path.join(RUN_TMP, _link))
+AGENT_CASES.append(
+    (
+        "a writer cherry-picks through an alias whose -C climbs a link into the checkout",
+        "git -C %s -c 'alias.lp=-C %s/link-feature/.. cherry-pick' lp -x 0123abc"
+        % (OUTSIDE, RUN_TMP),
+        FEATURE,
+        "general-purpose",
+        True,
+    )
+)
+AGENT_CASES.append(
+    (
+        "a writer's alias whose -C climbs a link out of the checkout",
+        "git -c 'alias.lp=-C %s/link-outside/.. cherry-pick' lp -x 0123abc" % RUN_TMP,
+        FEATURE,
+        "general-purpose",
+        False,
+    )
+)
 print()
 for name, command, root, agent, want in AGENT_CASES:
     got, err = run(command, root, agent=agent)
@@ -456,51 +506,7 @@ else:
 
 # commit_message_text, driven directly (#64c3e990): a heredoc is a commit's message only when it feeds THAT commit's stdin -- attached to it, or on a `cat` piped into it -- and the commit reads stdin. Before the fix every heredoc in the command was read as the message, so a `python3 - <<EOF` edit chained first became part of it.
 (MAIN / "msgfile").write_text("feat: from the file\n", encoding="utf-8")
-MESSAGE_CASES = [
-    (
-        "a python heredoc chained before -F - yields only the commit's own body",
-        "python3 - <<'EOF'\nprint('PR-TASK: deadbeef')\nEOF\ngit commit -F - -- a <<'EOF'\nfeat: x\nEOF",
-        "feat: x",
-    ),
-    (
-        "a cat heredoc piped into -F - is the message",
-        "cat <<'EOF' | git commit -F -\nfeat: y\nEOF",
-        "feat: y",
-    ),
-    (
-        "-F <file> with an unrelated heredoc earlier yields the file",
-        "cat > other.md <<'EOF'\nnot the message\nEOF\ngit commit -F msgfile -- a",
-        "feat: from the file",
-    ),
-    (
-        "-F /dev/stdin is stdin, never the hook's own",
-        "git commit -F /dev/stdin <<'EOF'\nfeat: d\nEOF",
-        "feat: d",
-    ),
-    ("a here-string on -F -", "git commit -F - <<< 'feat: hs'", "feat: hs"),
-    (
-        "-F <file> ignores its own stray heredoc",
-        "git commit -F msgfile <<'EOF'\nnoise\nEOF",
-        "feat: from the file",
-    ),
-    (
-        "CONTROL: the plain -F - heredoc shape",
-        "git commit -F - -- a <<'EOF'\nfeat: x\nEOF",
-        "feat: x",
-    ),
-    ("CONTROL: a piped stdin stays opaque", "printf 'feat: p' | git commit -F -", ""),
-    # #9888de00: the bytes on disk are an earlier command's, so the file is never read.
-    (
-        "-F <file> this same command writes first is not read",
-        "printf 'feat: new' > msgfile && git commit -F msgfile -- a",
-        "",
-    ),
-    (
-        "CONTROL: -F <file> after a write to another file is read",
-        "printf 'x' > other.md && git commit -F msgfile -- a",
-        "feat: from the file",
-    ),
-]
+MESSAGE_CASES = load_table("block_commit_on_main", "MESSAGE_CASES")
 for name, command, expect in MESSAGE_CASES:
     text = commit_policy.commit_message_text(command, str(MAIN))
     ok = text == expect

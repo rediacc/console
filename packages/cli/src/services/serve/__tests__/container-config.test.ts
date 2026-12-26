@@ -1,15 +1,17 @@
 /**
- * Container tier: a session-granted key, a config pulled encrypted, a command run.
+ * Container tier: a sealed session, a config pulled encrypted, a command run on its slice.
  *
  * This is the test that proves the convenience tier is actually functional. It
- * boots the real serve app in container mode, does a genuine X25519 CEK grant
- * over the real HTTP surface, and serves REAL ciphertext from a fake account
+ * boots the real serve app in container mode, does a genuine X25519 v3 channel
+ * grant over the real HTTP surface, sends each command as a sealed frame
+ * carrying its run slice, and serves REAL ciphertext from a fake account
  * server, ciphertext produced by the same buildConfigPushPayload the CLI pushes
- * with. Nothing about the crypto is stubbed.
+ * with. Nothing about the crypto is stubbed. The executor holds no CEK
+ * (PLAN-config-modes D1): it opens only the leaves the slice carries.
  *
- * What that buys: if the executor could not truly decrypt, it would hold an
- * opaque blob and every assertion here would fail. A test that fed it plaintext
- * would prove nothing about the tier that matters.
+ * What that buys: if the executor could not truly open the slice, it would hold
+ * an opaque blob and every assertion here would fail. A test that fed it
+ * plaintext would prove nothing about the tier that matters.
  *
  * Lives in its own file rather than loopback.test.ts because that file is being
  * edited concurrently for /v1/command.
@@ -20,48 +22,60 @@ import { tmpdir } from 'node:os';
 import { serve } from '@hono/node-server';
 import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
+import { WK_OPENAI_API_BASE } from '@rediacc/shared/config/well-known.generated';
 import {
-  cekHandoffEncrypt,
   ENVELOPE_VERSION,
+  type ExecChannelClient,
+  encodeFrameHeader,
+  encryptPolicyRecord,
   exportAesKey,
-  fromBase64,
   generateCek,
+  generateConfigKey,
   generateSdkMaster,
+  openResponseStream,
+  type RunSlice,
+  SEALED_REQUEST_HEADER,
+  type SignedSessionOffer,
   sdkDerive,
+  sealRequest,
+  selectiveEncrypt,
   toBase64,
 } from '@rediacc/shared/config-crypto';
-import { buildConfigPushPayload, type RdcConfig } from '@rediacc/shared/config-schema';
+import {
+  buildCommitEntries,
+  buildConfigPushPayload,
+  envelopeConfigKeyWrap,
+  type RdcConfig,
+  storedLeavesOf,
+  toFullConfig,
+} from '@rediacc/shared/config-schema';
 import type { PolicyDocument } from '@rediacc/shared/policy';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { configFileStorage } from '../../../adapters/config-file-storage.js';
 import { createCli } from '../../../cli.js';
 import { configService } from '../../config/config-resources.js';
+import { boundEffectivePolicy } from '../../config/policy-record.js';
 import {
   createOutputState,
   DispatchExit,
   runInRequestContext,
 } from '../../core/request-context.js';
 import { resetProxySessions } from '../../executor/proxy-client.js';
+import type { SliceStore } from '../../executor/proxy-slice.js';
 import type { ExecuteOptions, ExecuteResult } from '../../executor/types.js';
 import { AuthVerifier } from '../auth.js';
-import { createContainerConfigLoader, createExecutorGrantRecorder } from '../container-config.js';
+import {
+  createContainerConfigLoaders,
+  createExecutorGrantRecorder,
+  teamOverSharedAiConfigs,
+} from '../container-config.js';
 import { serveCrypto } from '../crypto.js';
 import type { ServeDeps } from '../deps.js';
 import { authorize } from '../policy.js';
 import { createServeApp } from '../server.js';
-import { SessionStore } from '../sessions.js';
-
-/**
- * Extract an ArrayBuffer for the Web Crypto API, exactly as config-crypto's own
- * private `buf()` does. `Uint8Array` is `Uint8Array<ArrayBufferLike>`, which is
- * not a `BufferSource` (that wants `ArrayBufferView<ArrayBuffer>`).
- */
-function buf(data: Uint8Array): ArrayBuffer {
-  if (data.byteOffset === 0 && data.byteLength === data.buffer.byteLength) {
-    return data.buffer as ArrayBuffer;
-  }
-  return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
-}
+import { NO_SESSION_MESSAGE, SessionStore } from '../sessions.js';
+import { sealToOfferWithChannel } from './grant-fixture.js';
+import { cutDocumentSlice, grantSealedSession, postSealed } from './writeback-harness.js';
 
 // NO configService mock. The dispatched command reads its config through the REAL configService and configFileStorage, which in container mode must serve the config decrypted for the session (B3). The config dir points at an empty scratch directory, so a dispatch that fell through to the disk would find no machine and no repo, and the developer's own config is never read.
 await vi.hoisted(async () => {
@@ -93,7 +107,10 @@ const { enrolledCek } = vi.hoisted(() => ({
 }));
 vi.mock('../../account/subscription-auth.js', async (original) => ({
   ...(await original<Record<string, unknown>>()),
-  getSubscriptionTokenState: () => ({ kind: 'ready', token: { token: 'rdt_owner' } }),
+  getSubscriptionTokenState: () => ({
+    kind: 'ready',
+    token: { token: 'rdt_owner', orgId: 'org-1' },
+  }),
 }));
 // The adapter below never reads the slot secret, and the OS secure storage is never real in a test: selecting it proves the keyring with a round trip, which a CI runner's session keyring refuses.
 vi.mock('../../../utils/secure-storage.js', () => ({
@@ -125,6 +142,18 @@ vi.mock('../../../adapters/remote-config-adapter.js', async (original) => ({
       });
     }
   },
+}));
+
+// A container session holds no key, so the real `rdc --proxy` cuts each run's slice from the config it holds in config storage (executor/proxy-slice-store.ts). The store it reads is the one boot() sealed for the executor: the same blob, the same content-key wrap. Every key the slice carries is then derived by production code.
+const { sliceSource } = vi.hoisted(() => ({
+  sliceSource: { store: undefined as SliceStore | undefined },
+}));
+vi.mock('../../executor/proxy-slice-store.js', async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  activeSliceStore: () =>
+    sliceSource.store
+      ? Promise.resolve(sliceSource.store)
+      : Promise.reject(new Error('no slice store in this test')),
 }));
 
 // Telemetry would otherwise try the network on every dispatched command.
@@ -173,11 +202,12 @@ const PRINCIPALS: Record<string, unknown> = {
 /**
  * The config that only ever exists encrypted, until the executor opens it.
  *
- * The optional policy document is the point of the deny test below: the RULES
- * ride inside the ciphertext, so if the executor cannot decrypt them it silently
- * falls back to the missing-document default and enforces nothing.
+ * The optional `forgedPolicy` is a policy field written INTO the config document,
+ * the way a member with push access could forge one; the real rules ride in the
+ * policy record beside the config (boot's second argument), and the forged
+ * field must decide nothing.
  */
-function secretConfig(policy?: PolicyDocument): RdcConfig {
+function secretConfig(forgedPolicy?: PolicyDocument): RdcConfig {
   const config: RdcConfig = {
     schemaVersion: 3,
     id: CONFIG_ID,
@@ -197,7 +227,7 @@ function secretConfig(policy?: PolicyDocument): RdcConfig {
     // A recorded network ID: a repo without one asks its machine first, and the fake executor is no machine.
     state: { repos: { demo: { latest: { networkId: 2816 } } } },
     encryption: { mode: 'plaintext' },
-    ...(policy === undefined ? {} : { policy }),
+    ...(forgedPolicy === undefined ? {} : { policy: forgedPolicy }),
   };
   return config;
 }
@@ -220,8 +250,25 @@ describe('container-tier config loading', () => {
   let mintBodies: { userId: string; sessionId: string }[];
   /** When set, the fake account server refuses to record grants. */
   let refuseGrants: boolean;
+  /** The envelope version of the payload the fake pull serves. */
+  let servedEnvelopeVersion: number;
+  /** The slice of every leaf of the booted config, cut the way the console cuts a run's. */
+  let fullSlice: () => Promise<RunSlice>;
+  /** sessionId -> the client half of its sealed channel. */
+  let channels: Map<string, ExecChannelClient>;
+  /** The session the last grant opened, per bearer. */
+  let latestOf: Map<string, string>;
 
-  async function boot(config: RdcConfig): Promise<void> {
+  /**
+   * Boot the executor against `config`, with `policy` (when given) sealed as the
+   * config's policy record, which the fake pull serves beside the blob exactly as
+   * the account server does; null when there is none.
+   */
+  async function boot(
+    config: RdcConfig,
+    policy?: PolicyDocument,
+    sealedFor: string = CONFIG_ID
+  ): Promise<void> {
     cek = await generateCek();
     executed = [];
     resolvedAtExecution = [];
@@ -232,17 +279,68 @@ describe('container-tier config loading', () => {
     mintBodies = [];
     refuseGrants = false;
 
-    // Real ciphertext, built exactly as a CLI push builds it.
     const sdkEpoch = 12345;
     const sdkDerived = await sdkDerive(generateSdkMaster(), sdkEpoch);
-    const payload = await buildConfigPushPayload(config, {
+    // Real ciphertext, built exactly as a CLI push builds it; a forged policy field is sealed by hand, past the builder that refuses it, as a member forging one would.
+    const payload =
+      config.policy === undefined
+        ? await buildConfigPushPayload(config, {
+            storeId: 'store-1',
+            version: 4,
+            sdkEpoch,
+            sdkDerived,
+            cek,
+            cekGeneration: 1,
+          })
+        : await selectiveEncrypt(toFullConfig(config, { version: 4, sdkEpoch }), sdkDerived, cek, {
+            sdkEpoch,
+            storeId: 'store-1',
+            commitEntries: buildCommitEntries(config),
+            configKey: { key: await generateConfigKey(), version: 1, cekGeneration: 1 },
+          });
+    servedEnvelopeVersion = payload.envelope.envelopeVersion;
+    channels = new Map();
+    latestOf = new Map();
+    fullSlice = () =>
+      cutDocumentSlice({
+        cek,
+        envelope: payload.envelope,
+        document: config,
+        storeId: 'store-1',
+        configId: CONFIG_ID,
+        teamId: null,
+        cekGeneration: 1,
+        baseVersion: 4,
+      });
+    // What the client's config storage holds: this blob's document and content-key wrap (see sliceSource).
+    const wrap = envelopeConfigKeyWrap(payload.envelope);
+    sliceSource.store = {
       storeId: 'store-1',
-      version: 4,
-      sdkEpoch,
-      sdkDerived,
-      cek,
-    });
+      configId: CONFIG_ID,
+      teamId: null,
+      pull: () =>
+        Promise.resolve({
+          config: structuredClone(config),
+          version: 4,
+          leaves: storedLeavesOf(toFullConfig(config, { version: 4, sdkEpoch: 1 })),
+          wrap,
+          cekGeneration: 1,
+        }),
+      orgConfigId: () => Promise.resolve(undefined),
+      push: () =>
+        Promise.resolve({ ok: false, conflict: 'other', message: 'this test saves no change' }),
+    };
     const sdkDerivedB64 = toBase64(await exportAesKey(sdkDerived));
+    const policyRecord =
+      policy === undefined
+        ? null
+        : await encryptPolicyRecord(policy, cek, {
+            storeId: 'store-1',
+            configId: sealedFor,
+            teamId: null,
+            version: 1,
+            cekGeneration: 1,
+          });
 
     /** The fake /configs/executor-grant. Mirrors the server: the grantor is the presented bearer's creator. */
     const recordGrantCall = (init?: RequestInit): Response => {
@@ -274,6 +372,20 @@ describe('container-tier config loading', () => {
       });
     };
 
+    /** GET /configs: the one config at the version it was sealed under. */
+    const listingAnswer = (): Response =>
+      json({
+        newServerToken: 'rct_rotated',
+        configs: [
+          {
+            configId: CONFIG_ID,
+            teamId: null,
+            version: payload.envelope.version,
+            lastModified: '',
+          },
+        ],
+      });
+
     /** Every account call but the grant record, which stays out of accountCalls so the pull/mint counts below measure what they say. */
     const countedCall = (href: string, init?: RequestInit): Response => {
       accountCalls.push(href);
@@ -287,11 +399,11 @@ describe('container-tier config loading', () => {
       if (href.includes('/configs/executor-token')) return mintCall(init);
 
       if (href.includes('/configs/')) {
-        // The executor must present the token it was just minted, not its own.
-        expect((init?.headers as Record<string, string>)['X-Config-Token']).toBe(
-          'rct_executor_scoped'
+        // The executor must present the token it was minted (or the one the store rotated it to), never its own.
+        expect(['rct_executor_scoped', 'rct_rotated']).toContain(
+          (init?.headers as Record<string, string>)['X-Config-Token']
         );
-        // A pull without the envelope header gets 426 against a v3 store (the R1 clean break).
+        // A pull that declares less than v5 (or no header) gets 426 (the R1 and Design 8 clean breaks).
         expect((init?.headers as Record<string, string>)['x-config-envelope']).toBe(
           String(ENVELOPE_VERSION)
         );
@@ -301,6 +413,7 @@ describe('container-tier config loading', () => {
           configData: payload.encryptedBlob,
           envelope: payload.envelope,
           hmac: payload.hmac,
+          policy: policyRecord,
         });
       }
 
@@ -309,6 +422,11 @@ describe('container-tier config loading', () => {
 
     const accountFetch = vi.fn((url: string | URL, init?: RequestInit) => {
       const href = String(url);
+      // The version check a warm session makes before each later command (Design 5 of PLAN-rmcp-executor-hardening). The stored version never moves here, so it never re-pulls; the counts below filter on '/configs/' and leave it out.
+      if (href.endsWith('/configs')) {
+        accountCalls.push(href);
+        return listingAnswer();
+      }
       return href.includes('/configs/executor-grant')
         ? recordGrantCall(init)
         : countedCall(href, init);
@@ -339,7 +457,8 @@ describe('container-tier config loading', () => {
           return { success: true, exitCode: 0, durationMs: 1, stdout: 'ok' };
         },
       },
-      loadConfig: createContainerConfigLoader({
+      // Both container-tier loaders, as the executor wires them: a sealed run opens its slice.
+      ...createContainerConfigLoaders({
         accountUrl: 'https://account.test',
         executorToken: EXECUTOR_TOKEN,
         sessions,
@@ -377,46 +496,42 @@ describe('container-tier config loading', () => {
     });
   }
 
-  /** Open a session and seal the CEK to the executor's ephemeral key, for real. */
+  /** Open a session and grant it a v3 sealed channel, for real. */
   async function grantKey(token = OWNER_TOKEN): Promise<string> {
-    const opened = await fetch(`${baseUrl}/v1/session`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${token}` },
-    });
-    const { sessionId, publicKey } = (await opened.json()) as {
-      sessionId: string;
-      publicKey: string;
-    };
-
-    const executorPublicKey = await crypto.subtle.importKey(
-      'spki',
-      buf(fromBase64(publicKey)),
-      { name: 'X25519' },
-      false,
-      []
-    );
-    const blob = await cekHandoffEncrypt(await exportAesKey(cek), executorPublicKey);
-
-    const granted = await fetch(`${baseUrl}/v1/session/${sessionId}/cek`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify(blob),
-    });
-    expect(granted.status).toBe(200);
+    const { sessionId, client } = await grantSealedSession(baseUrl, token);
+    channels.set(sessionId, client);
+    latestOf.set(token, sessionId);
     return sessionId;
   }
 
-  function runCommand(
+  /**
+   * Run the command as the console does: a sealed frame carrying its slice, on the session the
+   * X-Config-Session header names (else `token`'s last grant), under `token`.
+   */
+  async function runCommand(
     token = OWNER_TOKEN,
-    extraHeaders: Record<string, string> = {}
+    extraHeaders: { 'X-Config-Session'?: string } = {}
   ): Promise<Response> {
+    const own = latestOf.get(token) ?? latestOf.get(OWNER_TOKEN);
+    const sessionId = extraHeaders['X-Config-Session'] ?? own;
+    // Sealed under the named session's own channel; a session this test never granted borrows the caller's.
+    const client = (sessionId && channels.get(sessionId)) || (own && channels.get(own));
+    if (!sessionId || !client) throw new Error('no granted session to seal under');
+    return postSealed({
+      baseUrl,
+      client,
+      sessionId,
+      bearer: token,
+      body: { pathKey: COMMAND_PATH, params: {}, positionals: { ref: 'demo' } },
+      slice: await fullSlice(),
+    });
+  }
+
+  /** The same command in clear, naming no session: what a request without a sealed session sends. */
+  function runClear(token = OWNER_TOKEN): Promise<Response> {
     return fetch(`${baseUrl}${PROXY_ROUTES.command}`, {
       method: 'POST',
-      headers: {
-        authorization: `Bearer ${token}`,
-        'content-type': 'application/json',
-        ...extraHeaders,
-      },
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
       body: JSON.stringify({
         contractVersion: CLI_CONTRACT_VERSION,
         pathKey: COMMAND_PATH,
@@ -435,6 +550,8 @@ describe('container-tier config loading', () => {
     await response.text();
 
     expect(executed).toHaveLength(1);
+    // The blob it opened is an envelope v5, sealed leaf by leaf under the config's content key.
+    expect(servedEnvelopeVersion).toBe(5);
 
     // The config policy ran against is the DECRYPTED one. If the executor had failed to open the blob, these fields could not exist.
     expect(authorizedAgainst).toHaveLength(1);
@@ -451,19 +568,26 @@ describe('container-tier config loading', () => {
     ]);
   });
 
-  it('polls a job against the decrypted config too', async () => {
+  it('polls a job against the decrypted slice too', async () => {
     reattachResolved.length = 0;
-    await grantKey();
+    const sessionId = await grantKey();
+    const client = channels.get(sessionId) as ExecChannelClient;
+    const path = `${PROXY_ROUTES.jobPoll('j1a2b-0123abcd')}?machine=prod-1&sinceLine=0`;
+    const frame = await sealRequest(client, { method: 'GET', path, slice: await fullSlice() });
 
-    const response = await fetch(
-      `${baseUrl}${PROXY_ROUTES.jobPoll('j1a2b-0123abcd')}?machine=prod-1&sinceLine=0`,
-      { headers: { authorization: `Bearer ${OWNER_TOKEN}` } }
-    );
+    const sealed = await fetch(`${baseUrl}${PROXY_ROUTES.jobPoll('j1a2b-0123abcd')}`, {
+      headers: {
+        authorization: `Bearer ${OWNER_TOKEN}`,
+        'x-config-session': sessionId,
+        [SEALED_REQUEST_HEADER]: encodeFrameHeader(frame),
+      },
+    });
+    const opened = await openResponseStream(client, frame.n, sealed.body as ReadableStream);
     // The mocked connect throws before SSH, which the poll route answers as a 500 carrying the message.
-    expect(response.status).toBe(500);
-    const body = await response.text();
+    expect(opened.head.status).toBe(500);
+    const body = await new Response(opened.body).text();
 
-    // B3, poll route: the machine was looked up in the session's decrypted config (10.9.9.9). Before the fix the lookup read the empty container disk and failed with "has no machines configured".
+    // B3, poll route: the machine was looked up in the run's decrypted slice (10.9.9.9). Before the fix the lookup read the empty container disk and failed with "has no machines configured".
     expect(reattachResolved).toEqual(['10.9.9.9']);
     expect(body).toContain('stopped before SSH');
   });
@@ -516,15 +640,13 @@ describe('container-tier config loading', () => {
 
   // ── The rules must actually reach the executor ───────────────────────
 
-  it('enforces a deny rule that exists ONLY inside the encrypted config', async () => {
-    // The policy document rides in the ciphertext and nowhere else. The account server cannot read it, the wire does not carry it, and the executor has no local copy: the ONLY way this rule can bind is if the executor genuinely decrypted the config it was handed.
+  it('enforces a deny rule that exists ONLY inside the encrypted policy record', async () => {
+    // The policy rides in its own record, sealed under the CEK, and nowhere else. The account server cannot read it and the executor has no local copy: the ONLY way this rule can bind is if the executor genuinely opened the record it was handed.
     server.close();
-    await boot(
-      secretConfig({
-        version: 1,
-        defaults: { commands: { allow: ['*'], deny: [COMMAND_PATH] } },
-      })
-    );
+    await boot(secretConfig(), {
+      version: 1,
+      defaults: { commands: { allow: ['*'], deny: [COMMAND_PATH] } },
+    });
 
     await grantKey(OWNER_TOKEN);
     const response = await runCommand(OWNER_TOKEN);
@@ -534,22 +656,47 @@ describe('container-tier config loading', () => {
     expect(((await response.json()) as { error: string }).error).toMatch(/denies/);
     expect(executed).toHaveLength(0);
 
-    // And the rule really came out of the blob: policy reached authorize().
+    // And the rule really came out of the record: the policy bound to the config authorize() saw.
     expect(authorizedAgainst).toHaveLength(1);
-    expect(authorizedAgainst[0].policy).toEqual({
+    expect(boundEffectivePolicy(authorizedAgainst[0])?.org).toEqual({
       version: 1,
       defaults: { commands: { allow: ['*'], deny: [COMMAND_PATH] } },
     });
   });
 
+  it('a policy field forged into the config document decides nothing', async () => {
+    // A member who may push the config writes a deny-all policy into the document. The executor reads the policy from the record only, and there is none, so the owner is allowed by the missing-policy default.
+    server.close();
+    await boot(secretConfig({ version: 1, defaults: { commands: { allow: ['*'], deny: ['*'] } } }));
+
+    await grantKey(OWNER_TOKEN);
+    const response = await runCommand(OWNER_TOKEN);
+
+    expect(response.status).toBe(200);
+    await response.text();
+    expect(executed).toHaveLength(1);
+    expect(boundEffectivePolicy(authorizedAgainst[0])).toEqual({ locked: [], ignoredLocked: [] });
+  });
+
+  it('refuses the session when the policy record does not open for this config', async () => {
+    server.close();
+    // A record sealed for another config, served beside this one (a swapped record): the tag fails, and the executor runs nothing rather than falling back to the missing-policy default.
+    await boot(secretConfig(), { version: 1, defaults: { commands: { allow: ['*'] } } }, 'cfg-x');
+
+    await grantKey(OWNER_TOKEN);
+    const response = await runCommand(OWNER_TOKEN);
+
+    expect(response.status).not.toBe(200);
+    expect(((await response.json()) as { error: string }).error).toMatch(/policy record/i);
+    expect(executed).toHaveLength(0);
+  });
+
   it('still allows what the encrypted rules permit', async () => {
     server.close();
-    await boot(
-      secretConfig({
-        version: 1,
-        defaults: { commands: { allow: ['repo *'], deny: ['repo delete'] } },
-      })
-    );
+    await boot(secretConfig(), {
+      version: 1,
+      defaults: { commands: { allow: ['repo *'], deny: ['repo delete'] } },
+    });
 
     await grantKey(OWNER_TOKEN);
     const response = await runCommand(OWNER_TOKEN);
@@ -576,6 +723,7 @@ describe('container-tier config loading', () => {
     expect(grantBodies).toEqual([{ sessionId, token: OWNER_TOKEN }]);
 
     await (await runCommand()).text();
+    // Minted read-only: the executor holds no CEK, so it never pushes (PLAN-config-modes D1).
     expect(mintBodies).toEqual([{ userId: 'user-owner', sessionId }]);
     expect(executed).toHaveLength(1);
   });
@@ -594,18 +742,11 @@ describe('container-tier config loading', () => {
       method: 'POST',
       headers: { authorization: `Bearer ${OWNER_TOKEN}` },
     });
-    const { sessionId, publicKey } = (await opened.json()) as {
+    const { sessionId, offer } = (await opened.json()) as {
       sessionId: string;
-      publicKey: string;
+      offer: SignedSessionOffer;
     };
-    const executorPublicKey = await crypto.subtle.importKey(
-      'spki',
-      buf(fromBase64(publicKey)),
-      { name: 'X25519' },
-      false,
-      []
-    );
-    const blob = await cekHandoffEncrypt(await exportAesKey(cek), executorPublicKey);
+    const { blob } = await sealToOfferWithChannel(offer);
     const granted = await fetch(`${baseUrl}/v1/session/${sessionId}/cek`, {
       method: 'POST',
       headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },
@@ -613,72 +754,70 @@ describe('container-tier config loading', () => {
     });
 
     expect(granted.status).toBe(403);
-    // The key the server will not serve a config under is not held.
+    // The session the server will not serve a config under is not held.
     expect(sessions.size()).toBe(0);
-    const response = await runCommand();
+    const response = await runClear();
     expect(response.status).toBeGreaterThanOrEqual(400);
     expect(executed).toHaveLength(0);
   });
 
   // ── Without a grant there is nothing to run against ──────────────────
 
-  it('refuses to run before the key grant, naming the fix', async () => {
-    const response = await runCommand();
+  it('refuses a request that names no session, naming the fix', async () => {
+    const response = await runClear();
 
     expect(response.status).toBeGreaterThanOrEqual(400);
     const body = (await response.json()) as { error: string };
-    expect(body.error).toMatch(/Complete the key grant before running commands/);
+    expect(body.error).toBe(NO_SESSION_MESSAGE);
     expect(executed).toHaveLength(0);
 
     // And it never even tried to fetch a config it could not have opened.
     expect(accountCalls.some((u) => u.includes('/configs/'))).toBe(false);
   });
 
-  it('does not lend one user the key another user granted', async () => {
+  it('does not lend one user the session another user granted', async () => {
     await grantKey(OWNER_TOKEN);
 
-    // A different real user in the same org, with no grant of their own.
-    const response = await runCommand(OTHER_TOKEN);
+    // A different real user in the same org, with no grant of their own: there is no lookup by principal to fall back on.
+    const response = await runClear(OTHER_TOKEN);
 
     expect(response.status).toBeGreaterThanOrEqual(400);
     const body = (await response.json()) as { error: string };
-    expect(body.error).toMatch(/Complete the key grant before running commands/);
+    expect(body.error).toBe(NO_SESSION_MESSAGE);
     expect(executed).toHaveLength(0);
   });
 
   // ── Warm-container economics ─────────────────────────────────────────
 
-  it('caches the decrypted config per session: the second command pulls nothing', async () => {
+  it('keeps the grant per session and opens each run fresh: one mint, one pull per command', async () => {
     await grantKey();
 
     await (await runCommand()).text();
-    const afterFirst = accountCalls.filter((u) => u.includes('/configs/')).length;
-
     await (await runCommand()).text();
-    const afterSecond = accountCalls.filter((u) => u.includes('/configs/')).length;
 
     expect(executed).toHaveLength(2);
-    // Exactly one mint + one pull, for two commands.
-    expect(afterFirst).toBe(2);
-    expect(afterSecond).toBe(2);
+    // One mint for the session, then each run pulls the blob and opens only its own slice: no decrypted config is kept between runs.
+    expect(accountCalls.filter((u) => u.includes('/configs/executor-token'))).toHaveLength(1);
+    expect(accountCalls.filter((u) => u.endsWith(`/configs/${CONFIG_ID}`))).toHaveLength(2);
   });
 
-  it('drops the decrypted config when the session goes, so it never outlives its key', async () => {
+  it('drops the grant when the session goes: a run on it is refused, and a fresh grant mints again', async () => {
     const sessionId = await grantKey();
     await (await runCommand()).text();
-    expect(accountCalls.filter((u) => u.includes('/configs/'))).toHaveLength(2);
+    expect(accountCalls.filter((u) => u.includes('/configs/executor-token'))).toHaveLength(1);
 
-    // The session dies. The config it decrypted must die with it.
+    // The session dies, and what its grant named with it.
     sessions.close(sessionId);
 
-    const response = await runCommand();
-    expect(response.status).toBeGreaterThanOrEqual(400);
-    expect(((await response.json()) as { error: string }).error).toMatch(/Complete the key grant/);
+    const response = await runCommand(OWNER_TOKEN, { 'X-Config-Session': sessionId });
+    expect(response.status).toBe(404);
+    expect(((await response.json()) as { error: string }).error).toMatch(/unknown or expired/i);
 
-    // A fresh grant re-pulls rather than serving the dead session's plaintext.
+    // A fresh grant mints under the new session rather than reusing the dead one's.
     await grantKey();
     await (await runCommand()).text();
-    expect(accountCalls.filter((u) => u.includes('/configs/'))).toHaveLength(4);
+    expect(accountCalls.filter((u) => u.includes('/configs/executor-token'))).toHaveLength(2);
+    expect(executed).toHaveLength(2);
   });
 
   // ── X-Config-Session: the console names the session it granted through ──
@@ -693,21 +832,6 @@ describe('container-tier config loading', () => {
     // The command genuinely ran against the config that session's key opened.
     expect(executed).toHaveLength(1);
     expect(authorizedAgainst[0].credentials?.ssh?.privateKey).toBe('THE-SSH-KEY');
-  });
-
-  it('draws the key from the NAMED session, not the latest-grant index', async () => {
-    // Two live grants by the same user: the index points at the second, but the request names the first. The per-session config cache makes the selection observable: repeating the named-session request must pull NOTHING new,
-    // while the headerless fallback (the second session) pays its own pull.
-    const first = await grantKey();
-    await grantKey();
-
-    await (await runCommand(OWNER_TOKEN, { 'X-Config-Session': first })).text();
-    await (await runCommand(OWNER_TOKEN, { 'X-Config-Session': first })).text();
-    expect(accountCalls.filter((u) => u.includes('/configs/'))).toHaveLength(2);
-
-    await (await runCommand(OWNER_TOKEN)).text();
-    expect(accountCalls.filter((u) => u.includes('/configs/'))).toHaveLength(4);
-    expect(executed).toHaveLength(3);
   });
 
   it('refuses a header naming a session someone ELSE granted (principal mismatch)', async () => {
@@ -731,16 +855,6 @@ describe('container-tier config loading', () => {
     expect(response.status).toBe(404);
     expect(executed).toHaveLength(0);
   });
-
-  it('keeps the headerless CLI fallback intact alongside header-named sessions', async () => {
-    await grantKey(OWNER_TOKEN);
-
-    // No header: exactly the pre-header behavior, found via sessionFor().
-    const response = await runCommand(OWNER_TOKEN);
-    expect(response.status).toBe(200);
-    await response.text();
-    expect(executed).toHaveLength(1);
-  });
 });
 
 describe('createExecutorGrantRecorder status mapping', () => {
@@ -762,5 +876,57 @@ describe('createExecutorGrantRecorder status mapping', () => {
       expect(error).toBeInstanceOf(Error);
       expect((error as Error).name).not.toBe('AuthError');
     }
+  });
+});
+
+describe('teamOverSharedAiConfigs', () => {
+  const profile = (model: string) => ({
+    providers: {
+      main: {
+        format: 'openai-chat' as const,
+        baseURL: WK_OPENAI_API_BASE,
+        key: 'sk-test',
+        authScheme: 'bearer' as const,
+        model,
+        capabilities: { tools: true, streaming: true, parallelToolCalls: false, vision: false },
+      },
+    },
+    default: 'main',
+  });
+  const configWith = (model: string) =>
+    ({ schemaVersion: 3, id: 'cfg', version: 1, ai: profile(model) }) as unknown as RdcConfig;
+  const member = {
+    orgId: 'org-1',
+    teamId: 'team-a',
+    userId: 'user-1',
+    userEmail: 'u@example.com',
+    orgRole: 'member' as const,
+  };
+
+  it("opens the org's shared config beside a team member's config, under the same session", async () => {
+    const asked: { teamId: string | null; session: string | undefined }[] = [];
+    const sources = teamOverSharedAiConfigs((principal, session) => {
+      asked.push({ teamId: principal.teamId, session });
+      return Promise.resolve(configWith('shared-model'));
+    });
+    const team = configWith('team-model');
+    const answer = await sources(member, team, 'sess-1');
+    expect(asked).toEqual([{ teamId: null, session: 'sess-1' }]);
+    expect(answer.team?.providers.main?.model).toBe('team-model');
+    expect(answer.shared?.providers.main?.model).toBe('shared-model');
+  });
+
+  it('gives a principal with no team, and an agent grant, the one config they run against', async () => {
+    const loader = vi.fn(() => Promise.resolve(configWith('never')));
+    const sources = teamOverSharedAiConfigs(loader);
+    const own = configWith('own-model');
+    expect(await sources({ ...member, teamId: null }, own)).toEqual({ team: own.ai });
+    expect(await sources({ ...member, agentGrantId: 'g1' }, own)).toEqual({ team: own.ai });
+    expect(loader).not.toHaveBeenCalled();
+  });
+
+  it('fails the request when the shared config cannot be opened', async () => {
+    const sources = teamOverSharedAiConfigs(() => Promise.reject(new Error('pull refused')));
+    await expect(sources(member, configWith('team-model'))).rejects.toThrow('pull refused');
   });
 });

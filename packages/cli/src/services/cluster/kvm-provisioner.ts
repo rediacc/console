@@ -7,17 +7,27 @@
  * produces, so createCluster stays provider-agnostic downstream.
  */
 
-import { dirname } from 'node:path';
-import { buildGroupEnv, OpsManager } from '@rediacc/provisioning';
+import { userInfo } from 'node:os';
 import { DEFAULTS } from '@rediacc/shared/config';
+import { t } from '../../i18n/index.js';
 import type { ClusterConfig, ClusterKvm } from '../../types/index.js';
+import { stateMismatch } from '../../utils/cli-exit-error.js';
 import {
   getClusterMemberIdsFromConfig,
   setClusterMemberIdsInStore,
 } from '../config/config-cluster-logic.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
-import { opsExecutorService } from '../executor/ops-executor.js';
+import {
+  foreignVms,
+  type KvmGroup,
+  kvmDomain,
+  kvmGroup,
+  markKvmGroup,
+  noteKvmFinished,
+  opsManagerFor,
+  unmarkKvmGroup,
+} from './kvm-group.js';
 import { type KvmTopology, resolveKvmTopology } from './kvm-topology.js';
 
 interface ProvisionedMember {
@@ -35,26 +45,15 @@ export interface KvmProvisionResult {
 /** How long a freshly booted fleet gets to answer SSH before we give up. */
 const VM_READY_TIMEOUT_MS = 300_000;
 
+/** renet's promise to create no VM that exists. A renet that does not know the flag changes nothing. */
+const KEEP_EXISTING = '--keep-existing';
+
+/** The budget of `ops up`, a Ceph bootstrap included; the same knob as OpsVMLifecycle. */
+const UP_TIMEOUT_MS = Number(process.env.OPS_RESET_TIMEOUT_MS) || 1_800_000;
+
 /** renet writes its diagnostics to stderr, falling back to stdout when it is quiet. */
 function failureDetail(result: { stdout: string; stderr: string }): string {
   return result.stderr.trim() === '' ? result.stdout : result.stderr;
-}
-
-/**
- * Resolve renet the way every other CLI command does. The provisioning package's
- * own resolver walks up from __dirname, which is meaningless once the CLI is a
- * bundled single-file executable.
- */
-async function opsManagerFor(topology: KvmTopology, cephPool?: string): Promise<OpsManager> {
-  const binaryPath = await opsExecutorService.getRenetPath();
-  const groupEnv = buildGroupEnv(topology.network);
-  // Finding #17: make the ops phase create the SAME pool the cluster/datastore path uses (default `rbd`) instead of its own `rediacc_rbd_pool`. Otherwise ops makes `rediacc_rbd_pool` and installCeph makes `rbd`, a non-idempotent double pool that also blows the pg budget on small topologies. One pool named what downstream references keeps create/install idempotent and pg-safe.
-  if (cephPool) groupEnv.CEPH_POOL_NAME = cephPool;
-  return new OpsManager({
-    network: topology.network,
-    renet: { binaryPath, rootPath: dirname(binaryPath) },
-    groupEnv,
-  });
 }
 
 /**
@@ -68,23 +67,142 @@ export function clusterCephPool(config: ClusterConfig): string | undefined {
 }
 
 /**
- * Boot a cluster's pool members on local KVM and return their private IPs.
+ * The account renet's cloud-init creates on a KVM VM and authorizes the host's key for (renet `opsconfig.VMUser`):
+ * SUDO_USER, then USER, then the OS account, else root. A cloud image does not accept root over SSH, so the
+ * machines materialized for a KVM cluster log in as this account.
+ */
+export function kvmVmUser(env: NodeJS.ProcessEnv = process.env): string {
+  const named = env.SUDO_USER || env.USER;
+  if (named) return named;
+  try {
+    return userInfo().username || DEFAULTS.CLOUD.SSH_USER;
+  } catch {
+    return DEFAULTS.CLOUD.SSH_USER;
+  }
+}
+
+/** The members a growing pool gets: those above its present count. */
+export interface KvmGrowth {
+  pool: string;
+  above: number;
+}
+
+const messageOf = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
+
+/**
+ * The VMs of the cluster that do not exist yet: the only ones `renet ops up` is given, beside the control VM. renet wipes
+ * the disks of the Ceph VMs it sets up, so a Ceph that is partly there is refused. Where `group` is not proven a VM can
+ * exist all the same; KEEP_EXISTING, without which nothing is ever handed over, makes renet refuse it.
+ */
+function newVms(
+  clusterName: string,
+  topology: KvmTopology,
+  group: KvmGroup,
+  growth: KvmGrowth | undefined
+): KvmTopology {
+  const { network } = topology;
+  const workerIds: number[] = network.workerIds;
+  const cephIds: number[] = network.cephIds;
+  const isWanted = (m: KvmTopology['members'][number]): boolean =>
+    !growth || (m.pool === growth.pool && m.index > growth.above);
+  const wanted = topology.members.filter(isWanted).map((m) => m.vmId);
+
+  if (growth && !topology.members.some((m) => !isWanted(m) && group.vms.has(m.vmId))) {
+    throw stateMismatch(t('commands.cluster.scale.notHere', { cluster: clusterName }));
+  }
+  const stopped = [topology.kvm.controlId, ...wanted].filter(
+    (id) => group.vms.get(id)?.running === false
+  );
+  if (stopped.length > 0) {
+    const names = stopped.map((id) => kvmDomain(topology, id)).join(', ');
+    throw stateMismatch(t('commands.cluster.create.vmsStopped', { cluster: clusterName, names }));
+  }
+  const ceph = cephIds.filter((id) => wanted.includes(id));
+  const missing = ceph.filter((id) => !group.vms.has(id));
+  if (missing.length > 0 && missing.length < ceph.length) {
+    const names = missing.map((id) => kvmDomain(topology, id)).join(', ');
+    throw stateMismatch(t('commands.cluster.create.cephPartial', { cluster: clusterName, names }));
+  }
+  return {
+    ...topology,
+    network: {
+      ...network,
+      workerIds: workerIds.filter((id) => wanted.includes(id) && !group.vms.has(id)),
+      cephIds: missing,
+    },
+  };
+}
+
+/** The ids each pool ever had: a VM a scale-down took out of the cluster still exists, and stays this config's. */
+function keptIds(
+  persisted: Record<string, number[]>,
+  now: Record<string, number[]>
+): Record<string, number[]> {
+  const ledger = { ...persisted };
+  for (const [pool, ids] of Object.entries(now)) {
+    ledger[pool] = [...ids, ...(persisted[pool] ?? []).slice(ids.length)];
+  }
+  return ledger;
+}
+
+/**
+ * Boot a cluster's pool members on local KVM and return their private IPs. A VM that exists is never made anew: a
+ * repeated create goes on with it, and a growing pool (`growth`) boots its new members only.
  */
 export async function provisionKvmCluster(
   clusterName: string,
-  config: ClusterConfig
+  config: ClusterConfig,
+  growth?: KvmGrowth
 ): Promise<KvmProvisionResult> {
+  const current = await configService.getCurrent();
+  if (!current) throw new Error('No active config');
   // Reuse the persisted id ledger so growing a pool never renumbers running VMs.
-  const persisted = getClusterMemberIdsFromConfig(await configService.getCurrent(), clusterName);
+  const persisted = getClusterMemberIdsFromConfig(current, clusterName);
   const topology = resolveKvmTopology(clusterName, config, persisted);
-  const ops = await opsManagerFor(topology, clusterCephPool(config));
+
+  let group: KvmGroup;
+  try {
+    group = await kvmGroup(topology);
+  } catch (error) {
+    throw stateMismatch(
+      t('commands.cluster.create.hypervisorSilent', {
+        cluster: clusterName,
+        error: messageOf(error),
+      })
+    );
+  }
+  const known = new Set(Object.values(persisted).flat());
+  if (known.size > 0) known.add(topology.network.bridgeId);
+  const foreign = await foreignVms(topology, group, current.id, known);
+  if (foreign.length > 0) {
+    throw stateMismatch(
+      t('commands.cluster.create.foreignVms', { cluster: clusterName, names: foreign.join(', ') })
+    );
+  }
+  const fresh = newVms(clusterName, topology, group, growth);
+  const ops = await opsManagerFor(fresh, clusterCephPool(config));
+
+  // Both before the first VM exists: a run that stops halfway leaves VMs only these two records can place.
+  await markKvmGroup(topology, current.id, group.proven && group.vms.size === 0);
+  // The id ledger lives in state.clusters[*].memberIds (Carry-in 5) so `ops down` and later scale-ups address the SAME VMs.
+  await setClusterMemberIdsInStore(
+    configService.getEffectiveConfigName(),
+    clusterName,
+    keptIds(persisted, topology.memberIds)
+  );
 
   outputService.info(
-    `Provisioning ${topology.members.length} KVM VM(s) for "${clusterName}" on ${topology.network.netName}...`
+    `Provisioning ${fresh.network.workerIds.length + fresh.network.cephIds.length} new KVM VM(s) for "${clusterName}" on ${topology.network.netName}...`
   );
-  const started = await ops.startVMs({ force: true, parallel: true });
-  if (!started.success) {
-    throw new Error(`renet ops up failed for cluster "${clusterName}": ${failureDetail(started)}`);
+  // renet judges again under a lock of the group: a VM that exists by now ends its run before the first change.
+  const started = await ops.runOpsCommand(['up'], [KEEP_EXISTING, '--parallel'], UP_TIMEOUT_MS);
+  if (started.code !== 0) {
+    const detail = failureDetail(started);
+    if (detail.includes(`unknown flag: ${KEEP_EXISTING}`)) {
+      throw stateMismatch(t('commands.cluster.create.renetTooOld', { cluster: clusterName }));
+    }
+    throw new Error(`renet ops up failed for cluster "${clusterName}": ${detail}`);
   }
 
   if (!(await ops.waitForAllVMs(VM_READY_TIMEOUT_MS))) {
@@ -93,17 +211,17 @@ export async function provisionKvmCluster(
     );
   }
 
-  // Persist the id ledger to state.clusters[*].memberIds (Carry-in 5) so `ops down` and later scale-ups address the SAME VMs.
-  await setClusterMemberIdsInStore(
-    configService.getEffectiveConfigName(),
-    clusterName,
-    topology.memberIds
-  );
-
+  await noteKvmFinished(topology);
   return {
     members: topology.members.map((m) => ({ pool: m.pool, index: m.index, ip: m.ip })),
     kvm: topology.kvm,
   };
+}
+
+/** The topology of a cluster as it was booted. */
+async function bootedTopology(clusterName: string, config: ClusterConfig): Promise<KvmTopology> {
+  const persisted = getClusterMemberIdsFromConfig(await configService.getCurrent(), clusterName);
+  return resolveKvmTopology(clusterName, config, persisted);
 }
 
 /**
@@ -114,14 +232,17 @@ export async function teardownKvmCluster(
   clusterName: string,
   config: ClusterConfig
 ): Promise<void> {
-  const persisted = getClusterMemberIdsFromConfig(await configService.getCurrent(), clusterName);
-  const topology = resolveKvmTopology(clusterName, config, persisted);
-  const ops = await opsManagerFor(topology);
-
-  const stopped = await ops.stopVMs();
+  const topology = await bootedTopology(clusterName, config);
+  const stopped = await (await opsManagerFor(topology)).stopVMs();
   if (!stopped.success) {
     throw new Error(
       `renet ops down failed for cluster "${clusterName}": ${failureDetail(stopped)}`
     );
   }
+  await unmarkKvmGroup(topology);
+}
+
+/** Forget whose the VMs of a cluster were, once none exists. */
+export async function forgetKvmCluster(clusterName: string, config: ClusterConfig): Promise<void> {
+  await unmarkKvmGroup(await bootedTopology(clusterName, config));
 }

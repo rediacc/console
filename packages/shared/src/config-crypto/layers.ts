@@ -20,7 +20,7 @@ const decoder = new TextDecoder();
  * @param plaintext - JSON string of sensitive config data
  * @param sdkDerived - Time-windowed SDK key from server
  * @param cek - Client Encryption Key
- * @param aad - Envelope v3 binding (selective.ts `envelopeAad`), authenticated by both layers
+ * @param aad - The binding (an envelope v5 leaf AAD, selective.ts `leafAad`), authenticated by both layers
  * @returns Base64-encoded doubly-encrypted blob
  */
 export async function configEncrypt(
@@ -62,10 +62,15 @@ export async function configDecrypt(
     throw new ConfigIntegrityError();
   }
   const sdkEncrypted = decoder.decode(sdkEncryptedBytes);
+  sdkEncryptedBytes.fill(0);
 
-  // Layer 1: Decrypt SDK layer (inner)
+  // Layer 1: Decrypt SDK layer (inner). The decoded plaintext bytes are zeroed once read.
   const plaintextBytes = await aesDecryptFromString(sdkDerived, sdkEncrypted, aad);
-  return decoder.decode(plaintextBytes);
+  try {
+    return decoder.decode(plaintextBytes);
+  } finally {
+    plaintextBytes.fill(0);
+  }
 }
 
 /**

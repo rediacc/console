@@ -1,0 +1,60 @@
+---
+title: "Darbas su saugykla"
+description: "Nukreipkite prievadą į naršyklę tuneliu, vykdykite komandas smėliadėžėje ir sinchronizuokite failus tarp nešiojamojo kompiuterio ir saugyklos."
+category: "Tutorials"
+tags:
+  - repositories
+  - cli
+subcategory: essentials
+order: 6
+language: lt
+sourceHash: "9402fb39d5435a36"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: darbas su saugykla](/assets/tutorials/tutorial-work-with-repo.cast)
+
+# Darbas su saugykla
+
+Jūsų programa veikia, bet iki šiol ją matėte tik per `docker ps`. Kasdienį darbą apima trys komandos: **tunnel** programai pamatyti naršyklėje, **term** komandoms vykdyti smėliadėžėje, **sync** failams perkelti tarp nešiojamojo kompiuterio ir saugyklos.
+
+## Trys kasdienės komandos
+
+![Tunnel, term, sync](/img/tutorials/tutorial-work-with-repo/slide-1.svg)
+
+1. **Tunnel**: atverkite programą naršyklėje.
+2. **Term**: įvykdykite komandą smėliadėžėje.
+3. **Sync**: perkelkite failus į abi puses.
+
+## Tunnel: pamatykite programą naršyklėje
+
+Programa veikia serveryje, o ne jūsų nešiojamajame kompiuteryje. Nukreipkite konteinerio prievadą per SSH:
+
+<TutorialStep number={1} />
+
+Naršyklėje atverkite komandos parodytą adresą, pavyzdžiui, `localhost:3000`. Ten yra jūsų programa. Kai baigsite, paspauskite `Ctrl+C`.
+
+## Term: vykdykite komandas saugykloje
+
+Kai reikia tik apvalkalo, apsieikite be VS Code. Įeikite į saugyklos smėliadėžę ir vykdykite bet ką su jos Docker demonu:
+
+<TutorialStep number={2} />
+
+Matote tik `my-app` konteinerius, tą patį vaizdą, kurį matytumėte VS Code.
+
+## Sync: perkelkite failus tarp nešiojamojo kompiuterio ir saugyklos
+
+Jei abejojate, pirmiausia peržiūrėkite. `--dry-run` parodo, kas pasikeistų, nieko nekopijuodamas:
+
+<TutorialStep number={3} />
+
+Kai peržiūra atrodo teisinga, įkelkite iš tikrųjų:
+
+<TutorialStep number={4} />
+
+Tunnel, term, sync. Trys komandos apima kasdienį darbo ciklą.
+
+---
+
+Toliau: [VS Code naršyklėje](/lt/docs/tutorial-vscode-browser).

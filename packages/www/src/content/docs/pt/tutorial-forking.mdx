@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: pt
-sourceHash: "db861b6140dc5bd9"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "6811b8679315bca8"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -48,17 +48,17 @@ Um comando. Clonou tudo (a aplicação, a base de dados, os ficheiros de configu
 
 ![Sharing a folder link is the same speed regardless of the folder's size](/img/tutorials/tutorial-forking/slide-2.svg)
 
-A razão é btrfs reflinks. Um fork cria uma nova árvore de sistema de ficheiros apontando para os mesmos blocos de dados que o pai. Nenhum dado é copiado no momento do fork. É tudo metadados, por isso o tamanho do pai nunca influencia quanto tempo o fork demora.
+Um fork partilha com o pai os dados não alterados em vez de os copiar, por isso o tamanho do pai nunca influencia quanto tempo o fork demora. O fork só ocupa disco extra à medida que muda.
 
 ![1 GB, 100 GB, 1 TB. Same time, every time.](/img/tutorials/tutorial-forking/slide-3.svg)
 
-O fork funciona da mesma forma. 1 GB, 100 GB, 1 TB. O mesmo tempo, sempre.
+É como partilhar uma ligação para uma pasta: o tamanho não importa. 1 GB, 100 GB, 1 TB. O mesmo tempo, sempre.
 
 ## O que é partilhado, o que é seu
 
 ![Many mirrors, one sun: shared base, your changes are yours](/img/tutorials/tutorial-forking/slide-4.svg)
 
-Pense no repositório pai como uma fonte fixa. O seu fork é uma vista copy-on-write sobre ele. Escreva no fork e as escritas ficam no fork. O pai não se move, independentemente de quantos forks apontem para ele.
+Pense no repositório pai como uma fonte fixa. O seu fork começa como uma vista idêntica sobre ele. Escreva no fork e as escritas ficam no fork. O pai não se move, independentemente de quantos forks apontem para ele.
 
 > Não pode segurar o sol, mas pode segurá-lo num espelho.
 
@@ -80,9 +80,9 @@ Se o repositório pai mudar mais tarde, o seu fork fica onde estava.
 
 > Faça fork cinco vezes se quiser. O seu disco nem vai dar conta.
 
-## O que os forks *não* herdam: segredos
+## O que os forks *não* herdam: segredos por repositório
 
-Há uma coisa que o fork deliberadamente não segue: segredos. Um fork começa sem chaves de API, sem palavras-passe de bases de dados, sem tokens Stripe. É por isso que "clone production, break nothing" funciona de verdade. O seu sandbox não pode faturar clientes reais porque não consegue fazer-se passar por si. Configuramos isto corretamente no tutorial [Gerir Segredos](/pt/docs/tutorial-managing-secrets).
+Um fork é uma cópia do disco do parent, pelo que tudo o que a produção guarda em disco está também no fork: um ficheiro `.env`, uma chave num ficheiro de configuração, uma palavra-passe num volume de base de dados. O que o fork não herda são os [segredos por repositório](/pt/docs/repositories-secrets) (`rdc repo secret`): vivem separados do disco, pelo que um fork arranca com um mapa de segredos vazio. As credenciais de produção guardadas aí ficam com a produção, e a rede de saída de um novo fork começa com a [política de saída](/pt/docs/repositories-limits#fork-egress) `registry`. O tutorial [Gerir Segredos](/pt/docs/tutorial-managing-secrets) tira as credenciais do disco.
 
 ## Verificar o isolamento
 

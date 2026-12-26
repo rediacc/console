@@ -1,0 +1,95 @@
+{
+  "command": "backup schedule",
+  "family": "backup-vault",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "reach",
+      "titleKey": "console.animations.cmd.backup-schedule.step.reach.title",
+      "detailKey": "console.animations.cmd.backup-schedule.step.reach.detail",
+      "emits": [],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "plan",
+      "titleKey": "console.animations.cmd.backup-schedule.step.plan.title",
+      "detailKey": "console.animations.cmd.backup-schedule.step.plan.detail",
+      "emits": [],
+      "internal": ["assertOriginUnchanged", "readRemoteState", "license-refresh"]
+    },
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.backup-schedule.step.connect.title",
+      "detailKey": "console.animations.cmd.backup-schedule.step.connect.detail",
+      "emits": ["config", "ssh_connect", "renet_provision"],
+      "internal": []
+    },
+    {
+      "id": "apply",
+      "titleKey": "console.animations.cmd.backup-schedule.step.apply.title",
+      "detailKey": "console.animations.cmd.backup-schedule.step.apply.detail",
+      "emits": [],
+      "internal": ["renet_run", "backup-schedule"]
+    },
+    {
+      "id": "seed",
+      "titleKey": "console.animations.cmd.backup-schedule.step.seed.title",
+      "detailKey": "console.animations.cmd.backup-schedule.step.seed.detail",
+      "emits": ["step_claim"],
+      "internal": ["seedStrategyRetention", "warnIfConfigStorageUnenrolled"]
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "machine",
+      "required": true
+    },
+    "strategies": {
+      "from": "config",
+      "path": "machine.backupStrategies"
+    },
+    "timers": {
+      "from": "output",
+      "path": "job output lines: wrote <unit>, enabled <timer>"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.backup-schedule.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-schedule.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "the plan step has no emitter: the strategy load, the origin check, the remote state read and the license refresh run over SFTP and HTTP before the job (backup-schedule.ts:491-543) and emit no step event.",
+    "the apply job prints `wrote <file>` and `enabled <timer>` as output events (private/renet/cmd/renet/job_backup_schedule.go:207,221), not step events, so per-unit progress needs step_start or run_data from renet.",
+    "a --dry-run returns before any job (backup-schedule.ts:527) and plans no record steps, so it draws only reach and plan.",
+    "a failed apply may leave some unit files written (the `wrote` lines name them, job_backup_schedule.go:207); no left_behind event reports them.",
+    "cancel is none: a partial apply is not rolled back, so aborting mid-write is not offered."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/command-kind-session.ts:88",
+      "packages/cli/src/services/executor/command-kind-session.ts:46",
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "packages/cli/src/services/backup/backup-schedule.ts:517",
+      "packages/cli/src/services/backup/backup-schedule.ts:552",
+      "packages/cli/src/services/jobs/plans-machine.ts:39",
+      "private/renet/cmd/renet/job_backup_schedule.go:207",
+      "private/renet/cmd/renet/job_backup_schedule.go:221"
+    ]
+  }
+}

@@ -13,12 +13,12 @@
     <circle cx="165" cy="260" r="8"/>
     <circle cx="230" cy="260" r="8"/>
   </g>
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
+  <g style="stroke:var(--illustration-accent,#526822)">
     <circle cx="295" cy="260" r="14"/>
     <path d="M289 260 L294 265 L303 254"/>
   </g>
   <!-- Retention window -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)" stroke-width="4">
+  <g style="stroke:var(--illustration-accent,#526822)" stroke-width="4">
     <path d="M470 148 A75 75 0 1 1 395 223"/>
     <path d="M452 126 L474 150 L448 166"/>
   </g>
@@ -32,8 +32,8 @@
     <line x1="588" y1="215" x2="672" y2="215"/>
     <line x1="588" y1="252" x2="672" y2="252"/>
   </g>
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
-    <circle cx="692" cy="318" r="30" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#4a7c3f)"/>
+  <g style="stroke:var(--illustration-accent,#526822)">
+    <circle cx="692" cy="318" r="30" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#526822)"/>
     <path d="M678 318 L689 329 L708 306" stroke-width="4"/>
   </g>
 </svg>

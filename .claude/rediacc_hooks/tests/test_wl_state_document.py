@@ -125,7 +125,7 @@ def state_call(fix, argv, body, timeout=15, env_extra=None):
 
     read_end, write_end = os.pipe()
     try:
-        proc = subprocess.Popen(
+        popen = subprocess.Popen(
             command,
             stdin=read_end,
             stdout=subprocess.PIPE,
@@ -136,12 +136,12 @@ def state_call(fix, argv, body, timeout=15, env_extra=None):
         os.close(read_end)
         read_end = -1
         try:
-            out = proc.communicate(timeout=timeout)[0]
+            out = popen.communicate(timeout=timeout)[0]
         except subprocess.TimeoutExpired:
-            proc.kill()
-            proc.communicate()
+            popen.kill()
+            popen.communicate()
             return 124, ""
-        return proc.returncode, out
+        return popen.returncode, out
     finally:
         if read_end != -1:
             os.close(read_end)

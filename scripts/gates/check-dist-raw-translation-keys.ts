@@ -44,15 +44,15 @@ import path from 'node:path';
 import process from 'node:process';
 import { globSync } from 'glob';
 import { GREEN, NC, RED } from '../lib/console.js';
-import { isEntryPoint } from '../lib/entry-point.js';
 import { type ControlCase, summarizeControls } from '../lib/controls.js';
-import { refuseFindings } from '../lib/findings-report.js';
+import { isEntryPoint } from '../lib/entry-point.js';
+import { refuseAny } from '../lib/findings-report.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 // THE SEAM, driven by controls() below (distControls): RAW_KEYS_DIST points the scan at a
 // scratch dist so a planted leak never touches the real build output.
 const DIST = process.env.RAW_KEYS_DIST ?? path.join(ROOT, 'packages/www/dist');
-// VACUITY FLOOR. Every one of the 13 locales builds at least its own home page, so a dist holding fewer html pages than that is a build that lost locales, not a small site. A lower bound, not a measurement: the real dist holds far more.
+// VACUITY FLOOR. Every locale builds at least its own home page, so a dist holding fewer html pages than that is a build that lost locales, not a small site. A lower bound, not a measurement: the real dist holds far more.
 const MIN_PAGES = 13;
 const EN_JSON = path.join(ROOT, 'packages/www/src/i18n/translations/en.json');
 
@@ -123,8 +123,8 @@ function controls(): ControlCase[] {
     ],
     [
       'CONTROL: an unresolved docs placeholder fires',
-      '<p>{{t:cli.docs.sectionTitles.backup}}</p>',
-      '{{t:cli.docs.sectionTitles.backup}}',
+      '<p>{{t:cliReference.sectionTitles.backup}}</p>',
+      '{{t:cliReference.sectionTitles.backup}}',
     ],
     ['SILENT: a correct page has no finding', '<h3>Pro</h3><a>Get started</a>', ''],
     [
@@ -231,18 +231,15 @@ function main(): void {
       findings.push(`${path.relative(DIST, page)}: ${key}`);
     }
   }
-  if (findings.length > 0) {
-    refuseFindings({
-      header: `\n${RED}✗${NC} ${findings.length} raw translation key(s) rendered in built pages:\n`,
-      items: findings,
-      limit: 40,
-      remedy: [
-        '\nEach is a key t() could not resolve, shown to the reader in place of copy. Add the',
-        'key to packages/www/src/i18n/translations/en.json and the 12 locales, or stop asking',
-        'for it (a dynamic `${...}` key whose varying part gained a value nobody translated).',
-      ],
-    });
-  }
+  refuseAny(findings, {
+    what: 'raw translation key(s) rendered in built pages',
+    limit: 40,
+    remedy: [
+      '\nEach is a key t() could not resolve, shown to the reader in place of copy. Add the',
+      'key to packages/www/src/i18n/translations/en.json and the other locales, or stop asking',
+      'for it (a dynamic `${...}` key whose varying part gained a value nobody translated).',
+    ],
+  });
   console.log(`${GREEN}✓${NC} ${pages.length} built page(s): no raw translation key rendered.`);
 }
 

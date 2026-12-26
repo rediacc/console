@@ -1,7 +1,7 @@
-"""`wisdom-due`: near compaction the Stop hook orders /wisdom (operator 2026-10-21).
+"""`wisdom-due`: near compaction the Stop hook orders /r-wisdom (operator 2026-10-21).
 
 The operator asked by hand, at 935,224 of 967,000 tokens, for the session to hand its in-flight work to sub-agents before compaction, because nothing in the hook ever asked: the near-compaction duties were the effort tuner's request at 85% and the STATE.md demand in the late band (98%, 19,340 tokens of headroom on a 1M window). Each case drives the real Stop hook against a planted band state (ctx_budget.state_file under
-CTX_BAND_STATE_DIR) at the `low` effort level the queue runs at, and each block case has its clearing twin.
+CTX_BAND_STATE_DIR) at the `smart` effort level, and each block case has its clearing twin.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from rediacc_hooks.tests.test_wl_cap_wait import CONTINUE, saturated
 from rediacc_hooks.tests.test_wl_judge_fixset_scope import capturing_judge
 
 ME = wlfix.ME
-NEEDLE = "run /wisdom now"
+NEEDLE = "run /r-wisdom now"
 THRESHOLD = 967_000
 DELEGATED = (
     "# STATE\n\nBranch 1020-1, three writers out.\n\n"
@@ -31,7 +31,7 @@ UNDELEGATED = "# STATE\n\nBranch 1020-1.\n\n## Next action\nKeep going on the pl
 def wl(tmp_path):
     fixture = wlfix.Fixture(tmp_path / "hookfix")
     fixture.setup()
-    fixture.settings(effort="low")
+    fixture.settings(effort="on")
     return fixture
 
 
@@ -51,7 +51,7 @@ def stop(fix, env, text="still working"):
     return fix.run(env)
 
 
-def test_w1_past_the_fraction_the_hook_orders_wisdom_at_effort_low(wl):
+def test_w1_past_the_fraction_the_hook_orders_wisdom_at_effort_on(wl):
     wl.plant_state(UNDELEGATED)
     got = stop(wl, band(wl, 920_000))
     assert got.decision == "block", wl.why("w1", "block", got, NEEDLE)
@@ -96,7 +96,7 @@ def test_w3_a_delegated_section_from_an_earlier_context_does_not_clear_a_new_one
 
 
 def test_w3_twin_a_wisdom_run_before_the_first_stop_past_the_line_counts(wl):
-    """/wisdom ran at 93% and the first stop came after it: band-notice saw the rewrite at that usage."""
+    """/r-wisdom ran at 93% and the first stop came after it: band-notice saw the rewrite at that usage."""
     wl.plant_state(DELEGATED)
     old = time.time() - 600
     os.utime(wl.state_file(), (old, old))
@@ -135,12 +135,12 @@ def test_w6_a_rewrite_past_the_line_carrying_the_earlier_section_does_not_clear_
     assert NEEDLE not in got.out, got.out[:1500]
 
 
-def test_w5_the_cap_saturated_wait_keeps_it(wl):
-    """Every writer slot live and the rest queued stands the battery down (test_wl_cap_wait c1); wisdom-due is in wl_standdown.CORE, so it still blocks."""
+def test_w5_the_concurrency_saturated_wait_keeps_it(wl):
+    """Every queued item held by a live plan stands the battery down (test_wl_cap_wait c1); wisdom-due is in wl_standdown.CORE, so it still blocks."""
     saturated(wl)
     capturing_judge(wl, CONTINUE)
     wl.plant_state(UNDELEGATED)
-    wl.say("all four writer slots are live; the rest is queued\n\n## Remaining\n- queued")
+    wl.say("every queued item waits on PLAN-e.md\n\n## Remaining\n- queued")
     got = wl.runj(band(wl, 920_000))
     assert got.decision == "block", wl.why("w5", "block", got, NEEDLE)
     assert NEEDLE in got.out, got.out[:1500]

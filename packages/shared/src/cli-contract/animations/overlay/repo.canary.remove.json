@@ -1,0 +1,81 @@
+{
+  "command": "repo canary remove",
+  "family": "traffic",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.steps.connect.title",
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "delete",
+      "titleKey": "console.animations.steps.canaryDelete.title",
+      "emits": [],
+      "internal": ["kube_delete", "renet_run"]
+    },
+    {
+      "id": "forget",
+      "titleKey": "console.animations.steps.forget.title",
+      "emits": ["step_claim"],
+      "internal": ["forgetCanary"]
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "cluster": {
+      "from": "config",
+      "path": "state.canaries.<repo>.cluster",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.end.canaryRemoved.badge",
+      "summaryKey": "console.animations.end.canaryRemoved.summary",
+      "next": "repo canary create {repo}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.end.canaryRemoveFailed.summary",
+      "leftBehind": "backend-check",
+      "cleanup": "repo canary remove {repo}"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.end.canaryRemoveCancelled.summary",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "run_planned is not emitted yet (D3): the CLI fallback plan from this overlay is used until renet announces its step keys",
+    "executor legs `account`, `routing`, `executor_start` exist only on a served run (request-timing.ts), not in a local `rdc` run",
+    "renet `kube delete` of the label-scoped overlay emits no step events: the synthesized `renet_run` is its only step",
+    "a repo with no canary succeeds immediately with no job at all (removeCanary prints \"nothing to remove\"): such a run has no steps and no machine call"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "packages/cli/src/services/executor/command-kind-session.ts:46",
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/local-executor.ts:409",
+      "packages/cli/src/services/executor/command-kind-session.ts:60",
+      "packages/cli/src/services/jobs/step-timing.ts:44",
+      "packages/cli/src/commands/repo-canary.ts:109",
+      "packages/cli/src/commands/repo-canary.ts:179"
+    ]
+  }
+}

@@ -3,11 +3,13 @@
 
 HERMETIC BY CONSTRUCTION. Every case runs against a scratch repo with its own CLAUDE_PROJECT_DIR, so this never reads or writes the real .ci/cache/prepush-receipt.json. An earlier draft backed the real one up and restored it, which works right up until the process is killed between the two and leaves the session unable to push for a reason nothing explains.
 
-The refusal arms need a receipt planted at a specific tree sha, which is why they live here rather than in test-hooks.sh: that suite's `check` helper drives a guard against the live tree with no env or cwd control.
+The refusal arms need a receipt planted at a specific tree sha, which is why they live here rather than in `.claude/rediacc_hooks/tests/hookcases.py`: the `check` helper those cases use drives a guard against the live tree with no env or cwd control.
 """
 
+import contextlib
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import pathlib
@@ -15,7 +17,30 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from typing import Any
+import time
+import types
+from typing import Any, NoReturn
+from unittest import mock
+
+# EVERY NON-ZERO EXIT NAMES ITS CAUSE ON STDOUT (#fa8772e4). On 2026-12-03 a run ended rc=1 with both streams discarded, and the worklist item recorded it as "no FAIL line": a fixture abort (a `git` fixture's CalledProcessError, a `SystemExit("...")`) ends the run with no FAILURES line and its cause on stderr alone, which reads exactly like a case-free failure. `_abort` and the excepthook print an `ABORTED` line on stdout as well, so even a caller that keeps only stdout sees why.
+ABORTED = "SUITE ABORTED before its verdict, so no FAILURES line follows: "
+
+
+def _abort(why: str) -> NoReturn:
+    print(ABORTED + why, flush=True)
+    print(ABORTED + why, file=sys.stderr, flush=True)
+    raise SystemExit(1)
+
+
+def _excepthook(kind, exc, tb):
+    detail = "an uncaught %s: %s" % (kind.__name__, exc)
+    if isinstance(exc, subprocess.CalledProcessError):
+        detail += " (stderr: %s)" % str(exc.stderr or "").strip()[-400:]
+    print(ABORTED + detail + "; the traceback is on stderr", flush=True)
+    sys.__excepthook__(kind, exc, tb)
+
+
+sys.excepthook = _excepthook
 
 # THIS HARNESS SITS BESIDE ITS GUARD, which is what .ci/scripts/quality/check-hook-integrity.sh means by a dedicated test file: `test-<stem>.py` next to `<stem>.py` credits the guard with BOTH directions, and it is the only credit these four have because their block direction needs fixture work `test-hooks.sh`'s one-line `check` helper cannot express.
 #
@@ -28,23 +53,78 @@ _SYSPATH = importlib.util.spec_from_file_location(
     "syspath", pathlib.Path(__file__).resolve().parents[1] / "syspath.py"
 )
 if _SYSPATH is None or _SYSPATH.loader is None:
-    raise SystemExit("%s: rediacc_hooks/syspath.py is missing" % __file__)
+    _abort("%s: rediacc_hooks/syspath.py is missing" % __file__)
 syspath = importlib.util.module_from_spec(_SYSPATH)
 _SYSPATH.loader.exec_module(syspath)
 syspath.on_sys_path(syspath.CLAUDE_DIR)
-GM = importlib.import_module("rediacc_hooks.guards.block_unverified_push")
+GM: Any = importlib.import_module("rediacc_hooks.guards.block_unverified_push")
+# The shared AskUserQuestion transcript builder the push and release suites use, for the whole-gate ruling cases.
+_edit_suite: Any = importlib.import_module("rediacc_hooks.guards._edit_suite")
 
 # `rediacc_ci.runtmp`, loaded BY FILE rather than through a `sys.path` hop (test_canonical_sys_path_hop.py freezes those): a pid-stamped run directory, removed at exit and swept by the next run when this one was killed before `atexit` could fire, which is how /tmp hit its inode cap on 2026-09-24.
 _RUNTMP = importlib.util.spec_from_file_location(
     "runtmp", pathlib.Path(__file__).resolve().parents[3] / ".ci" / "rediacc_ci" / "runtmp.py"
 )
 if _RUNTMP is None or _RUNTMP.loader is None:
-    raise SystemExit(
-        "%s: .ci/rediacc_ci/runtmp.py is missing; this suite cannot make its run dir" % __file__
-    )
+    _abort("%s: .ci/rediacc_ci/runtmp.py is missing; this suite cannot make its run dir" % __file__)
 runtmp = importlib.util.module_from_spec(_RUNTMP)
 _RUNTMP.loader.exec_module(runtmp)
 RUN_TMP = runtmp.run_dir("unverified-push-test-")
+# THE SUITE'S OWN TEMP, FOR ITSELF AND EVERY CHILD (#fa8772e4). The guard makes temp entries of its own (`ci-receipt-verify-*` while it verifies a CI receipt, and mkdtemp scratch), and an strace of one run found them in the INHERITED TMPDIR: the session's or lease's shared directory, where a concurrent ci:quick's gates and the Stop hook's host_temp sweeper work too. Pointed at a directory under RUN_TMP, nothing this run makes is shared, and the atexit removal (or the next run's sweep) reclaims it with the rest.
+SCRATCH_TMP = os.path.join(RUN_TMP, "tmp")
+os.makedirs(SCRATCH_TMP, exist_ok=True)
+os.environ["TMPDIR"] = SCRATCH_TMP
+tempfile.tempdir = SCRATCH_TMP
+# A guard child that exits outside (0, 2) crashed, which no case wants: `_guard_run` prints it on stdout as it happens and the verdict counts it, so a crash fails the run under a name even where a case only compares text.
+CRASHED: list[str] = []
+
+
+def _guard_run(argv, **kw):
+    """`subprocess.run` for a guard child, never `check`ed; a crash is named, never only a wrong return code."""
+    kw.pop("check", None)
+    proc = subprocess.run(argv, check=False, **kw)
+    if proc.returncode not in (0, 2):
+        err = (proc.stderr or "").strip()
+        # The last stderr line is a traceback's exception line; the summary keeps that one, the CRASH line the tail.
+        line = "guard child crashed rc=%d (%s) on %s" % (
+            proc.returncode,
+            err.splitlines()[-1] if err else "no stderr",
+            str(kw.get("input", ""))[:200],
+        )
+        CRASHED.append(line)
+        print("  CRASH %s\n%s" % (line, err[-1200:]), flush=True)
+    return proc
+
+
+def _verdict(case_rows, crashed):
+    """The run's failure count and verdict lines; an empty run aborts, because a green over zero cases judges nothing."""
+    if not case_rows:
+        _abort("zero cases were collected; a green here would judge nothing")
+    lines: list[str] = []
+    count = 0
+    for want, got, label in case_rows:
+        if want != got:
+            count += 1
+            lines.append(f"  FAIL [{want}] {label} (got {got})")
+    for line in crashed:
+        count += 1
+        lines.append(f"  FAIL [crash] {line}")
+    return count, lines
+
+
+def _report(case_rows, crashed):
+    """Print the verdict lines and the FAILURES tally; the process exit code (1 on any failure, else 0)."""
+    bad, verdict_lines = _verdict(case_rows, crashed)
+    for line in verdict_lines:
+        print(line)
+    print(
+        f"FAILURES: {bad}  ({len(case_rows)} case(s), {sum(1 for w, _, _ in case_rows if w == 2)} block / "
+        f"{sum(1 for w, _, _ in case_rows if w == 0)} allow / "
+        f"{sum(1 for w, _, _ in case_rows if w is True)} message)"
+    )
+    return 1 if bad else 0
+
+
 # Inside RUN_TMP: the rmtree at the bottom runs only when the suite reaches it.
 d = tempfile.mkdtemp(dir=RUN_TMP)
 
@@ -102,12 +182,15 @@ GOOD_REASON = (
     "so it belongs to the operator rather than this session."
 )
 
-# The stricter bar a `"*"` (whole-gate) carry must clear: at least 160 characters.
-STAR_REASON = GOOD_REASON + (
+# The stricter bar a `"*"` (whole-gate) carry must clear: at least 160 characters AND an operator ruling, `ASKED:<YYYY-MM-DDTHH:MM>Z` (STAR_ASKED_RE, operator ruling 2026-11-29). STAR_REASON_UNASKED clears the length bar alone, so case 5b proves the ruling is what decides.
+STAR_REASON_UNASKED = GOOD_REASON + (
     " It emits no finding keys yet, so the whole gate is carried until it does."
 )
-if not (80 <= len(GOOD_REASON) < 160 <= len(STAR_REASON)):
-    raise SystemExit("fixture reasons no longer straddle the 80/160 bars the cases below test")
+STAR_REASON = STAR_REASON_UNASKED + " Operator ruling ASKED:2026-11-27T15:26Z."
+if not (80 <= len(GOOD_REASON) < 160 <= len(STAR_REASON_UNASKED)):
+    _abort("fixture reasons no longer straddle the 80/160 bars the cases below test")
+if "ASKED:" in STAR_REASON_UNASKED or "ASKED:" not in STAR_REASON:
+    _abort("fixture reasons no longer split on the operator-ruling token case 5b tests")
 TRAILERS = "check:ci-pr-task-trailers"
 K1 = "P-A2:no-row:agent/plans/PLAN-a.md#0a1b2c3d"
 K2 = "P-A2:no-row:agent/plans/_done/PLAN-b.md#4e5f6a7b"
@@ -162,7 +245,7 @@ def drop():
 
 def run(cmd):
     env = dict(os.environ, CLAUDE_PROJECT_DIR=d)
-    return subprocess.run(
+    return _guard_run(
         GUARD_ARGV,
         input=json.dumps({"tool_input": {"command": cmd}}),
         capture_output=True,
@@ -180,7 +263,7 @@ cases: list[tuple[Any, Any, str]] = []
 def run_err(cmd):
     """The guard's stderr, for the cases that assert what a refusal NAMES."""
     env = dict(os.environ, CLAUDE_PROJECT_DIR=d)
-    return subprocess.run(
+    return _guard_run(
         GUARD_ARGV,
         input=json.dumps({"tool_input": {"command": cmd}}),
         capture_output=True,
@@ -345,7 +428,7 @@ cases.append((0, run("git push origin :0914-1"), "CONTROL: a colon refspec is a 
 def run_from(cmd, payload_cwd):
     """`run`, with the tool's working directory in the payload the way the harness sends it."""
     env = dict(os.environ, CLAUDE_PROJECT_DIR=d)
-    return subprocess.run(
+    return _guard_run(
         GUARD_ARGV,
         input=json.dumps({"tool_input": {"command": cmd}, "cwd": payload_cwd}),
         capture_output=True,
@@ -364,6 +447,24 @@ cases.append(
     (0, run_from(PUSH, _sub), "CONTROL: a plain push from a submodule cwd is that repo's push")
 )
 cases.append((2, run_from(PUSH, d), "the same push from this tree's own cwd is still judged"))
+# A RELATIVE `-C` OR `cd` COMPOSES FROM THE CWD, as git and bash compose it (class sweep of 2026-12-02): joined onto the toplevel instead, `..` from `<tree>/plain` named the tree's parent, which is no repository, and the push went unjudged.
+_plain = os.path.join(d, "plain")
+os.makedirs(_plain, exist_ok=True)
+cases.append(
+    (2, run_from("git -C .. " + PUSH[4:], _plain), "-C .. from a subdirectory is this tree")
+)
+cases.append((2, run_from("cd .. && " + PUSH, _plain), "cd .. from a subdirectory is this tree"))
+cases.append(
+    (0, run_from("git -C .. " + PUSH[4:], d), "CONTROL: -C .. from the root names no repository")
+)
+# A DOUBT KEEPS THE CWD'S OWN TREE (review 3a8acae5.1): a `-C` word not known before the command runs places nothing, so the push is judged in the tree the cwd is in; "" (another repository's push) is only ever a directory naming no repository.
+cases.append(
+    (
+        2,
+        run_from('git -C "$D" ' + PUSH[4:], _plain),
+        "an unknown -C from a subdirectory is this tree",
+    )
+)
 cases.append(
     (
         2,
@@ -399,9 +500,7 @@ _rekey()
 cases.append((2, run(PUSH), "a corrupt committed carry file refuses"))
 _corrupt = run_err(PUSH)
 if "does not parse as JSON" not in _corrupt:
-    sys.exit(
-        "FAIL: the corrupt carry refusal does not name the parse failure: %r" % _corrupt[-400:]
-    )
+    _abort("the corrupt carry refusal does not name the parse failure: %r" % _corrupt[-400:])
 carry(keyed(K1))
 cases.append((0, run(PUSH), "CONTROL: the same red with the carry repaired is allowed again"))
 
@@ -496,10 +595,85 @@ cases.append((True, K2 in run_err(PUSH), "1: the refusal names the new key"))
 carry(keyed(K1, K2))
 cases.append((0, run(PUSH), "1/2 CONTROL: every emitted key carried, none stale"))
 
-# 2. STALE FINDING: K2 is carried and the gate no longer emits it.
+# 2. STALE FINDING: K2 is carried and the gate did not report it this run. A WARNING, not a refusal (PLAN-ciquick-gate-contract R3): flapping keys refused push after push with nothing new red.
 put(exitCode=1, failed=[TRAILERS], findings={TRAILERS: [K1]})
-cases.append((2, run(PUSH), "2: a carried key the gate no longer emits refuses"))
-cases.append((True, K2 in run_err(PUSH), "2: the refusal names the stale key"))
+cases.append((0, run(PUSH), "2/R3: a carried key the run did not report warns, it does not refuse"))
+_stale_err = run_err(PUSH)
+cases.append(
+    (
+        True,
+        "WARNING:" in _stale_err and K2 in _stale_err,
+        "2/R3: the warning is printed and names the unreported key",
+    )
+)
+
+# R3. FINDING PATTERNS: a keyed gate whose keys flap may carry a glob, with a reason and an `expires` date.
+K3 = "pytest-slow:.ci/rediacc_ci/tests/test_x.py::test_slow_one"
+K4 = "pytest-slow:.ci/rediacc_ci/tests/test_y.py::test_slow_two"
+KNEW = "P-A2:no-row:agent/plans/PLAN-new.md#99999999"
+
+
+def pattern(*globs, expires="2999-12-31", gate=TRAILERS, reason=GOOD_REASON):
+    """One v2 pattern entry; `expires=None` leaves the date out."""
+    entry = {"gate": gate, "patterns": list(globs), "reason": reason}
+    if expires is not None:
+        entry["expires"] = expires
+    return entry
+
+
+put(exitCode=1, failed=[TRAILERS], findings={TRAILERS: [K1, K3, K4]})
+carry(keyed(K1), pattern("pytest-slow:*"))
+cases.append((0, run(PUSH), "R3: keys a live pattern matches are carried"))
+put(exitCode=1, failed=[TRAILERS], findings={TRAILERS: [K1, K3, KNEW]})
+cases.append((2, run(PUSH), "R3: a NEW red no key or pattern covers still refuses"))
+cases.append((True, KNEW in run_err(PUSH), "R3: the refusal names the new key"))
+put(exitCode=1, failed=[TRAILERS], findings={TRAILERS: [K1, K3]})
+carry(keyed(K1), pattern("pytest-slow:*", expires="2020-01-01"))
+cases.append((2, run(PUSH), "R3: a pattern past its expiry refuses"))
+cases.append(
+    (True, "past their `expires`" in run_err(PUSH), "R3: the refusal names the expired pattern")
+)
+carry(keyed(K1), pattern("pytest-slow:*", expires=None))
+cases.append((2, run(PUSH), "R3: a pattern with no expiry is refused"))
+cases.append((True, "no `expires`" in run_err(PUSH), "R3: the refusal names the missing expiry"))
+carry(keyed(K1), pattern("pytest-slow:*"))
+put(exitCode=1, failed=[TRAILERS], findings={TRAILERS: [K1, K3]})
+cases.append((0, run(PUSH), "R3 CONTROL: the same pattern with a live expiry is admitted"))
+# Review f3d07ec8.1: a RED gate that names no finding ([]) is not carried by keys or patterns; before this it only warned per carried key and admitted the red.
+put(exitCode=1, failed=[TRAILERS], findings={TRAILERS: []})
+cases.append(
+    (2, run(PUSH), "f3d07ec8.1: a keyed+pattern carry of a red gate with NO finding key refuses")
+)
+cases.append(
+    (
+        True,
+        "reported no finding key" in run_err(PUSH),
+        "f3d07ec8.1: the refusal says the red names no key",
+    )
+)
+carry(keyed(K1))
+cases.append((2, run(PUSH), "f3d07ec8.1: a keyed carry of a red gate with NO finding key refuses"))
+carry(pattern("pytest-slow:*"))
+cases.append(
+    (2, run(PUSH), "f3d07ec8.1: a pattern carry of a red gate with NO finding key refuses")
+)
+# Review f3d07ec8.2: a pattern that matches every key is a whole-gate carry in disguise.
+put(exitCode=1, failed=[TRAILERS], findings={TRAILERS: [K1, K3]})
+carry(keyed(K1), pattern("*"))
+cases.append((2, run(PUSH), "f3d07ec8.2: a match-all pattern '*' is refused"))
+cases.append(
+    (
+        True,
+        "matches every finding key" in run_err(PUSH),
+        "f3d07ec8.2: the refusal names the match-all pattern",
+    )
+)
+carry(keyed(K1), pattern("**"))
+cases.append((2, run(PUSH), "f3d07ec8.2: a match-all pattern '**' is refused"))
+carry(keyed(K1), pattern("pytest-slow:*"))
+cases.append((0, run(PUSH), "f3d07ec8.2 CONTROL: a prefix pattern over the same keys is admitted"))
+carry(keyed(K1, K2))
+put(exitCode=1, failed=[TRAILERS], findings={TRAILERS: [K1]})
 
 # 3. KEYED CARRY OF A GATE THAT EMITS NOTHING: the receipt has null, so the keys cannot be checked.
 put(exitCode=1, failed=[TRAILERS], findings={TRAILERS: None})
@@ -518,6 +692,30 @@ carry(keyed("*", reason=GOOD_REASON))
 cases.append((2, run(PUSH), "5: '*' with a reason under 160 characters carries nothing"))
 carry(keyed("*", reason=STAR_REASON))
 cases.append((0, run(PUSH), "5 CONTROL: the same '*' with 160+ characters is allowed"))
+
+# 5b. "*" WITHOUT AN OPERATOR RULING: 160+ characters with no ASKED:<minute> carries nothing (operator ruling 2026-11-29, #aa29e6ca).
+carry(keyed("*", reason=STAR_REASON_UNASKED))
+cases.append((2, run(PUSH), "5b: '*' with 160+ characters but no ASKED: ruling carries nothing"))
+cases.append(
+    (
+        True,
+        GM.parse_carried({"version": 2, "carried": [keyed("*", reason=STAR_REASON_UNASKED)]})
+        == ({}, None),
+        "5b PURE: parse_carried reads an unasked '*' as well-formed and carrying nothing",
+    )
+)
+carry(keyed("*", reason=STAR_REASON_UNASKED.replace("yet,", "yet (ASKED:2026-11-2T15:26Z),")))
+cases.append((2, run(PUSH), "5b: a malformed ASKED token (one-digit day) is no ruling"))
+carry(keyed("*", reason=STAR_REASON))
+cases.append((0, run(PUSH), "5b CONTROL: the same '*' with an ASKED: ruling carries"))
+cases.append(
+    (
+        True,
+        GM.parse_carried({"version": 2, "carried": [keyed("*", reason=STAR_REASON)]})
+        == ({TRAILERS: "*"}, None),
+        "5b PURE CONTROL: parse_carried reads an asked '*' as the whole gate",
+    )
+)
 
 # 6. OLD RECEIPT: no `findings` field at all reads as null for every gate, so a keyed carry fails closed.
 put(exitCode=1, failed=[TRAILERS])
@@ -681,7 +879,7 @@ def plant_green(where):
 
 
 def drive(where, cmd):
-    proc = subprocess.run(
+    proc = _guard_run(
         GUARD_ARGV,
         input=json.dumps({"tool_input": {"command": cmd}}),
         capture_output=True,
@@ -868,7 +1066,7 @@ def drive_broken(where, cmd):
         "sys.stderr.write(ev.result(rc)[2])\n"
         "sys.exit(rc)\n"
     ) % (str(GUARD.parents[2]), str(GUARD), namespace["DEFECT"], str(GUARD))
-    proc = subprocess.run(
+    proc = _guard_run(
         [sys.executable, "-c", runner],
         input=json.dumps({"tool_input": {"command": cmd}}),
         capture_output=True,
@@ -877,8 +1075,6 @@ def drive_broken(where, cmd):
         env=dict(os.environ, CLAUDE_PROJECT_DIR=str(where)),
         check=False,
     )
-    if proc.returncode not in (0, 2):
-        raise SystemExit("broken-copy runner crashed: %s" % proc.stderr[-800:])
     return proc.returncode, proc.stderr
 
 
@@ -931,6 +1127,81 @@ cases.append(
         "the gate run judged a different tree (%s), not this one (%s)." % (t0, t1)
         in drive(w, ADV_PUSH)[1],
         "ADVANCE: with no advance the refusal is today's text, unchanged",
+    )
+)
+
+# 5b. R20261123.5 (agent/plans/PLAN-stop-hook-retro-20261123.md, D5): with no advance the refusal also names what voided the receipt and the run ci:quick will do. A review-record-only diff advances.
+_err5 = drive(w, ADV_PUSH)[1]
+cases.append(
+    (
+        True,
+        "Every path changed since the receipt is a record" in _err5
+        and "ci:quick will advance (record-only)." in _err5
+        and "whole lane" not in _err5,
+        "R20261123.5: a review-record-only diff says ci:quick will advance (record-only)",
+    )
+)
+# A STATE.md-only diff under a record set that does not hold agent/*/STATE.md (before R20261123.4) names the path and says whole lane.
+STATE_MD = "agent/ace763dd/STATE.md"
+w, t0 = adv_world("state-md-no-advance")
+t1 = adv_commit(w, STATE_MD)
+adv_receipt(w, t0, None)
+_err = drive(w, ADV_PUSH)[1]
+cases.append(
+    (
+        True,
+        "outside the record set (.ci/policy/record-paths.json): %s." % STATE_MD in _err
+        and "ci:quick will run the whole lane." in _err
+        and "record-only" not in _err,
+        "R20261123.5: a STATE.md-only diff outside the record set names the path and says whole lane",
+    )
+)
+# Its control: the record set is READ from the pushed tree's record-paths.json, never restated, so the same diff under a policy holding agent/*/STATE.md advances.
+STATE_POLICY = dict(
+    ADV_POLICY,
+    records=ADV_POLICY["records"]
+    + [
+        {
+            "glob": "agent/*/STATE.md",
+            "except": [],
+            "readers": [{"id": R_TREE, "evidence": "fixture:5"}],
+        }
+    ],
+)
+w, t0 = adv_world("state-md-record", policy=STATE_POLICY)
+t1 = adv_commit(w, STATE_MD)
+adv_receipt(w, t0, None)
+_err = drive(w, ADV_PUSH)[1]
+cases.append(
+    (
+        True,
+        "ci:quick will advance (record-only)." in _err and STATE_MD not in _err,
+        "R20261123.5 CONTROL: the same STATE.md diff under a record set holding agent/*/STATE.md says advance",
+    )
+)
+# A red receipt whose failed gate reads a touched record runs the lane (the runner's red rule).
+w, t0 = adv_world("red-reader-no-advance")
+t1 = adv_commit(w, REVIEW)
+adv_receipt(w, t0, None, exitCode=1, failed=[R_PLAN], findings={R_PLAN: None})
+_err = drive(w, ADV_PUSH)[1]
+cases.append(
+    (
+        True,
+        "The receipt is red on %s, which read(s) the changed record path(s)." % R_PLAN in _err
+        and "ci:quick will run the whole lane." in _err,
+        "R20261123.5: a red receipt whose failed gate reads the changed record says whole lane",
+    )
+)
+# A refusal WITH advances keeps its own text: no hint is appended (the golden for a receipt with advances stays byte for byte).
+w, t0 = adv_world("hint-not-on-advances")
+t1 = adv_commit(w, "code.txt")
+adv_receipt(w, t0, [step(t0, t1, BOTH_REVIEW_READERS)])
+_err = drive(w, ADV_PUSH)[1]
+cases.append(
+    (
+        True,
+        "the receipt's advances do not reach it" in _err and "ci:quick will" not in _err,
+        "R20261123.5 CONTROL: a receipt with advances gets no run hint",
     )
 )
 
@@ -1148,10 +1419,19 @@ w, t0, t1 = carry_world(
     carry_doc(keyed(K1)),
 )
 CARRY_WORLDS.append(("G3: a removal-only carry commit advances the receipt", 0, w))
-# Its control: the same receipt at the base tree, before the shrink, is refused as stale. Without this the admitted world could be admitted for a reason that has nothing to do with the advance.
+# Its counterpart: the same receipt at the base tree, before the shrink, is admitted with a WARNING naming the unreported K2 (PLAN-ciquick-gate-contract R3: an unreported carried key warns, it no longer refuses).
 w, t0 = adv_world("carry-remove-stale-key-base", carry_doc(keyed(K1, K2)), policy=CARRY_POLICY)
 adv_receipt(w, t0, None, exitCode=1, failed=[TRAILERS], findings={TRAILERS: [K1]})
-CARRY_WORLDS.append(("G3 CONTROL: the same receipt before the shrink is refused (stale K2)", 2, w))
+CARRY_WORLDS.append(
+    ("G3/R3: the same receipt before the shrink is admitted (stale K2 warns)", 0, w)
+)
+cases.append(
+    (
+        True,
+        "WARNING:" in drive(w, ADV_PUSH)[1] and K2 in drive(w, ADV_PUSH)[1],
+        "G3/R3: before the shrink the unreported K2 is printed as a warning",
+    )
+)
 
 # G3-2. ADMITTED: a whole entry removed for a gate that is not red in the receipt.
 w, t0, t1 = carry_world(
@@ -1176,6 +1456,44 @@ cases.append(
         True,
         "WIDENS" in added_out and "adds a carry for %s" % OTHER_GATE in added_out,
         "G3: the added-entry refusal says WIDENS and names the gate",
+    )
+)
+# R20261123.5: the same added entry with NO advance names the widening and says whole lane.
+w, t0 = adv_world(
+    "carry-add-entry-no-advance", carried_doc=carry_doc(keyed(K1)), policy=CARRY_POLICY
+)
+t1 = carry_commit(w, carry_doc(keyed(K1), keyed(K2, gate=OTHER_GATE)))
+adv_receipt(
+    w,
+    t0,
+    None,
+    exitCode=1,
+    failed=[OTHER_GATE, TRAILERS],
+    findings={TRAILERS: [K1], OTHER_GATE: [K2]},
+)
+_err = drive(w, ADV_PUSH)[1]
+cases.append(
+    (
+        True,
+        "carried-reds.json widened: adds a carry for %s." % OTHER_GATE in _err
+        and "ci:quick will run the whole lane." in _err,
+        "R20261123.5: an added carried entry with no advance names the widening",
+    )
+)
+# Its control: a removal-only carry edit with no advance is a shrink, so it advances.
+w, t0 = adv_world(
+    "carry-remove-no-advance",
+    carried_doc=carry_doc(keyed(K1), keyed(K2, gate=OTHER_GATE)),
+    policy=CARRY_POLICY,
+)
+t1 = carry_commit(w, carry_doc(keyed(K1)))
+adv_receipt(w, t0, None, exitCode=1, failed=[TRAILERS], findings={TRAILERS: [K1]})
+_err = drive(w, ADV_PUSH)[1]
+cases.append(
+    (
+        True,
+        "ci:quick will advance (record-only)." in _err and "widened" not in _err,
+        "R20261123.5 CONTROL: a removal-only carry edit with no advance says advance",
     )
 )
 
@@ -1229,6 +1547,63 @@ cases.append(
         "must touch that file alone" in drive(w, ADV_PUSH)[1] and REVIEW in drive(w, ADV_PUSH)[1],
         "G3: the combined refusal names the other path",
     )
+)
+
+# G3-7b. ADMITTED (worklist #9b7a2e2d): the same two halves as G3-7 in TWO commits, the carry shrink first and the review record after, behind ONE advance step over both. Each commit is judged on its own diff (`carry_range_problem`), so the step is a shrink of the carry file alone followed by a record-only commit; G3-7 above is the control that one commit touching both still refuses.
+w, t0 = adv_world("carry-then-review", carried_doc=carry_doc(keyed(K1, K2)), policy=CARRY_POLICY)
+carry_commit(w, carry_doc(keyed(K1)))
+t2 = adv_commit(w, REVIEW)
+adv_receipt(
+    w,
+    t0,
+    [step(t0, t2, dict(CARRY_READER, **BOTH_REVIEW_READERS), paths=(GM.CARRIED_REL, REVIEW))],
+    exitCode=1,
+    failed=[TRAILERS],
+    findings={TRAILERS: [K1]},
+)
+CARRY_WORLDS.append(("G3: a carry-shrink commit then a review commit advance as one step", 0, w))
+# The hint (no advance recorded yet) is the same predicate: it must say the runner will advance, not run the lane.
+w, t0 = adv_world(
+    "carry-then-review-no-advance", carried_doc=carry_doc(keyed(K1, K2)), policy=CARRY_POLICY
+)
+carry_commit(w, carry_doc(keyed(K1)))
+adv_commit(w, REVIEW)
+adv_receipt(w, t0, None, exitCode=1, failed=[TRAILERS], findings={TRAILERS: [K1]})
+_err = drive(w, ADV_PUSH)[1]
+cases.append(
+    (
+        True,
+        "ci:quick will advance (record-only)." in _err and "changed together" not in _err,
+        "#9b7a2e2d: a carry-shrink commit then a review commit, with no advance, says advance",
+    )
+)
+cases.extend(
+    [
+        (
+            ["a", "b", "c"],
+            GM.tree_chain_between(["c", "c", "b", "a", "z"], "a", "c"),
+            "chain: oldest first, an empty commit collapses",
+        ),
+        (None, GM.tree_chain_between(["c", "b"], "a", "c"), "chain: no `from` below `to` is None"),
+        (None, GM.tree_chain_between(["b", "a"], "a", "c"), "chain: no `to` is None"),
+        # 004b0e11.1: S is the start tree, W widens the carry file, the second S reverts W, T is the head. The chain
+        # starts at the OLDEST S so W is judged; the newest S gave [S, T] and the range passed as one shrink step.
+        (
+            ["S", "W", "S", "T"],
+            GM.tree_chain_between(["T", "S", "W", "S"], "S", "T"),
+            "chain: a revert to the start tree keeps the widening commit (004b0e11.1)",
+        ),
+        (
+            ["S", "B", "T"],
+            GM.tree_chain_between(["T", "B", "S", "Z"], "S", "T"),
+            "chain: a start tree seen once gives the plain chain",
+        ),
+        (
+            None,
+            GM.tree_chain_between(["S", "T"], "S", "T"),
+            "chain: a start tree only above `to` is None",
+        ),
+    ]
 )
 
 # G3-8. REFUSED: K2 removed while the receipt still emits it. carried_verdict would refuse too (a NEW finding); the message proves the step rule named it first.
@@ -1319,7 +1694,7 @@ def drive_shrink_off(where, cmd):
         "ev = hookio.Event(sys.stdin.read())\n"
         "sys.exit(ns['run'](ev))\n"
     ) % (str(GUARD.parents[2]), str(GUARD), str(GUARD))
-    proc = subprocess.run(
+    proc = _guard_run(
         [sys.executable, "-c", runner],
         input=json.dumps({"tool_input": {"command": cmd}}),
         capture_output=True,
@@ -1442,7 +1817,7 @@ def drive_keyed_off(where, cmd):
         "ev = hookio.Event(sys.stdin.read())\n"
         "sys.exit(ns['run'](ev))\n"
     ) % (str(GUARD.parents[2]), str(GUARD), str(GUARD))
-    proc = subprocess.run(
+    proc = _guard_run(
         [sys.executable, "-c", runner],
         input=json.dumps({"tool_input": {"command": cmd}}),
         capture_output=True,
@@ -1482,7 +1857,7 @@ def drive_v2_off(where, cmd):
         "ev = hookio.Event(sys.stdin.read())\n"
         "sys.exit(ns['run'](ev))\n"
     ) % (str(GUARD.parents[2]), str(GUARD), str(GUARD))
-    proc = subprocess.run(
+    proc = _guard_run(
         [sys.executable, "-c", runner],
         input=json.dumps({"tool_input": {"command": cmd}}),
         capture_output=True,
@@ -1572,7 +1947,7 @@ def drive_unjudged_off(where, cmd):
         "ev = hookio.Event(sys.stdin.read())\n"
         "sys.exit(ns['run'](ev))\n"
     ) % (str(GUARD.parents[2]), str(GUARD), str(GUARD))
-    proc = subprocess.run(
+    proc = _guard_run(
         [sys.executable, "-c", runner],
         input=json.dumps({"tool_input": {"command": cmd}}),
         capture_output=True,
@@ -1841,7 +2216,9 @@ def test_v2_whole_tree_carry():
         )
         for gid, e in gates.items()
     }
-    receipt = dict(origin, schema=GM.RECEIPT_SCHEMA, gates=carried_gates, droppedTouched=[])
+    receipt: dict[str, Any] = dict(
+        origin, schema=GM.RECEIPT_SCHEMA, gates=carried_gates, droppedTouched=[]
+    )
     cases.append(
         (True, GM.v2_verdict(str(root), tree, receipt) == "", "WHOLE TREE: identical tree carries")
     )
@@ -1857,7 +2234,9 @@ def test_v2_whole_tree_carry():
             "WHOLE TREE: any tracked change voids the carry and names the gate: %s" % why,
         )
     )
-    alone = dict(receipt, gates={k: v for k, v in carried_gates.items() if k != "check:whole"})
+    alone: dict[str, Any] = dict(
+        receipt, gates={k: v for k, v in carried_gates.items() if k != "check:whole"}
+    )
     alone["gates"]["check:whole"] = GM._gate_entry("ok")
     cases.append(
         (
@@ -2466,6 +2845,346 @@ test_v2_name_inputs()
 test_v2_helpers()
 
 
+# --- a gate carried from a SIGNED CI RECEIPT (PLAN-two-track-merge-dev R4) ---------------------
+# The v2 "ok" world, re-pointed: the pushed receipt carries check:fx from `ci-<tree A>`, the CI prior scripts/ci-runner/ci-receipt.ts writes, and the local archived origin is removed so only the CI arm can admit it. Driven IN-PROCESS through GM so the stub verifier stands in for gh, and so check:ci-guard-mutations, which swaps GM for a planted copy, sees these cases go red.
+CI_SIGNER = GM.CI_ATTESTATION_SPEC["signer_workflow"]
+
+
+def ci_world(name, verdict="pass"):
+    """(root, pushed tree, pushed receipt, raw bytes, raw rel path, attestation map). The map is the stub's view of GitHub: sha256 of the bytes -> (signer workflow, source digest)."""
+    root = v2_world(name, "ok")
+    cache = root / ".ci" / "cache"
+    pushed = json.loads((cache / "prepush-receipt.json").read_text(encoding="utf-8"))
+    entry = pushed["gates"][GM.V2_FX]
+    tree_a = entry["carriedFrom"]["headTree"]
+    sha_a = git_in(root, "rev-parse", "HEAD~1")
+    (cache / "receipts" / (tree_a + ".json")).unlink()
+    raw = {
+        "schema": 1,
+        "repo": GM.CI_ATTESTATION_SPEC["repo"],
+        "run": {"id": "1", "attempt": "1"},
+        "lane": "quality-content",
+        "sha": sha_a,
+        "tree": tree_a,
+        "salt": "fixture-salt",
+        "gates": {GM.V2_FX: {"inputHash": entry["inputHash"], "verdict": verdict}},
+        "omitted": {},
+    }
+    data = (json.dumps(raw, indent=2) + "\n").encode("utf-8")
+    rel = write_ci_raw(root, tree_a, data)
+    entry["carriedFrom"] = {"headTree": "ci-" + tree_a, "head": sha_a, "finishedAt": ""}
+    entry["findings"] = []
+    (cache / "prepush-receipt.json").write_text(json.dumps(pushed), encoding="utf-8")
+    attestations = {hashlib.sha256(data).hexdigest(): (CI_SIGNER, sha_a)}
+    return root, pushed["headTree"], pushed, data, rel, attestations
+
+
+def git_in(root, *a):
+    return subprocess.run(
+        ["git", *a], cwd=str(root), check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+
+def write_ci_raw(root, tree, data):
+    """Stores `data` content-addressed and (re)writes the prior `ci-<tree>.json` to point at it, as `ci-receipt fetch` does."""
+    digest = hashlib.sha256(data).hexdigest()
+    rel = ".ci/cache/ci-receipts/%s.json" % digest
+    (root / rel).parent.mkdir(parents=True, exist_ok=True)
+    (root / rel).write_bytes(data)
+    prior = {
+        "schema": 2,
+        "whole": True,
+        "origin": "ci",
+        "headTree": "ci-" + tree,
+        "tree": tree,
+        "ciReceipts": [{"lane": "quality-content", "path": rel, "sha256": digest}],
+        "gates": {},
+    }
+    (root / ".ci" / "cache" / "receipts" / ("ci-%s.json" % tree)).write_text(
+        json.dumps(prior), encoding="utf-8"
+    )
+    return rel
+
+
+def stub_verifier(attestations, calls):
+    def verify(data, digest, spec):
+        calls.append(digest)
+        known = attestations.get(hashlib.sha256(data).hexdigest())
+        if known is None:
+            return "stub: no attestation covers these bytes"
+        if known[0] != spec["signer_workflow"]:
+            return "stub: signed by %s" % known[0]
+        return "" if known[1] == digest else "stub: source digest differs"
+
+    return verify
+
+
+def judge(root, tree, receipt, attestations, module=None):
+    """`v2_verdict` with the stub verifier in place, on `module` (the guard by default)."""
+    mod = GM if module is None else module
+    calls: list[Any] = []
+    saved = mod.ATTESTATION_VERIFIER
+    mod.ATTESTATION_VERIFIER = stub_verifier(attestations, calls)
+    try:
+        return mod.v2_verdict(str(root), tree, receipt), calls
+    finally:
+        mod.ATTESTATION_VERIFIER = saved
+
+
+def planted(mutant):
+    """A module object running the guard's source with one MUTANTS entry planted, for the suite's own red-once control."""
+    src = GUARD.read_text(encoding="utf-8")
+    old, new = GM.MUTANTS[mutant]
+    mod = types.ModuleType("broken_" + mutant.replace("-", "_"))
+    mod.__file__ = str(GUARD)
+    exec(compile(src.replace(old, new), "broken", "exec"), mod.__dict__)
+    return mod
+
+
+def test_ci_receipt_origin():
+    root, tree, receipt, data, _rel, att = ci_world("ci-ok")
+    why, calls = judge(root, tree, receipt, att)
+    cases.append(("", why, "CI ORIGIN: a carry from a verified CI receipt is admitted"))
+    cases.append((1, len(calls), "CI ORIGIN: and the receipt was verified exactly once"))
+    memo: dict[Any, Any] = {}
+    stub_calls: list[Any] = []
+    saved = GM.ATTESTATION_VERIFIER
+    GM.ATTESTATION_VERIFIER = stub_verifier(att, stub_calls)
+    try:
+        first = GM.attested(data, receipt["gates"][GM.V2_FX]["carriedFrom"]["head"], memo)
+        second = GM.attested(data, receipt["gates"][GM.V2_FX]["carriedFrom"]["head"], memo)
+    finally:
+        GM.ATTESTATION_VERIFIER = saved
+    cases.append(
+        (
+            ("", "", 1),
+            (first, second, len(stub_calls)),
+            "CI ORIGIN: verification is memoized per sha256",
+        )
+    )
+
+    # Byte-altered in place: the file no longer hashes to its own name.
+    root2, tree2, receipt2, data2, rel2, att2 = ci_world("ci-altered-in-place")
+    (root2 / rel2).write_bytes(data2.replace(b'"attempt": "1"', b'"attempt": "2"'))
+    why, _ = judge(root2, tree2, receipt2, att2)
+    cases.append(
+        (
+            True,
+            "check:fx" in why and "field sha256" in why,
+            "CI ORIGIN: a byte-altered receipt is refused, field sha256 (got %r)" % why,
+        )
+    )
+
+    # Byte-altered and re-filed consistently under its new hash: only the attestation can tell.
+    root3, tree3, receipt3, data3, _rel3, att3 = ci_world("ci-altered-refiled")
+    tree_a = receipt3["gates"][GM.V2_FX]["carriedFrom"]["headTree"][3:]
+    write_ci_raw(root3, tree_a, data3.replace(b'"attempt": "1"', b'"attempt": "2"'))
+    why, _ = judge(root3, tree3, receipt3, att3)
+    cases.append(
+        (
+            True,
+            "field attestation" in why and "no attestation" in why,
+            "CI ORIGIN: a re-filed altered receipt is refused, field attestation (got %r)" % why,
+        )
+    )
+
+    # Signed by another workflow.
+    root4, tree4, receipt4, data4, _rel4, att4 = ci_world("ci-other-signer")
+    digest4 = hashlib.sha256(data4).hexdigest()
+    att4[digest4] = (GM.GH_REPO + "/.github/workflows/other.yml", att4[digest4][1])
+    why, _ = judge(root4, tree4, receipt4, att4)
+    cases.append(
+        (
+            True,
+            "field attestation" in why and "other.yml" in why,
+            "CI ORIGIN: a receipt signed by another workflow is refused (got %r)" % why,
+        )
+    )
+
+    # Attested, but the CI verdict is fail.
+    root5, tree5, receipt5, _data5, _rel5, att5 = ci_world("ci-fail", verdict="fail")
+    why, _ = judge(root5, tree5, receipt5, att5)
+    cases.append(
+        (
+            True,
+            "field verdict" in why,
+            "CI ORIGIN: a CI origin whose verdict is fail is refused (got %r)" % why,
+        )
+    )
+
+    # No prior at all, and a prior naming a gate no receipt holds.
+    root6, tree6, receipt6, _d6, _r6, att6 = ci_world("ci-no-prior")
+    (root6 / ".ci" / "cache" / "receipts" / ("ci-%s.json" % tree_of(receipt6))).unlink()
+    why, _ = judge(root6, tree6, receipt6, att6)
+    cases.append(
+        (True, "field ciReceipts" in why, "CI ORIGIN: a missing CI prior is refused (got %r)" % why)
+    )
+    root7, tree7, receipt7, data7, _r7, att7 = ci_world("ci-other-gate")
+    other = data7.replace(b'"check:fx"', b'"check:not-fx"')
+    write_ci_raw(root7, tree_of(receipt7), other)
+    att7[hashlib.sha256(other).hexdigest()] = att7[hashlib.sha256(data7).hexdigest()]
+    why, _ = judge(root7, tree7, receipt7, att7)
+    cases.append(
+        (
+            True,
+            "field gates" in why,
+            "CI ORIGIN: a carry no attested CI receipt holds is refused (got %r)" % why,
+        )
+    )
+
+    # The real verifier with no gh on PATH: unknown is a refusal, not a pass.
+    saved_path = os.environ.get("PATH", "")
+    os.environ["PATH"] = str(root)
+    try:
+        real = GM.gh_attestation_verifier(
+            data, receipt["gates"][GM.V2_FX]["carriedFrom"]["head"], GM.CI_ATTESTATION_SPEC
+        )
+    finally:
+        os.environ["PATH"] = saved_path
+    cases.append(
+        (
+            True,
+            "gh is not installed" in real,
+            "CI ORIGIN: the real verifier with no gh refuses with the install line (got %r)" % real,
+        )
+    )
+
+    # A receipt for another tree, another repository, and a prior naming a path outside the content-addressed store: each refused by its own field. Each altered receipt is re-filed under its new hash and attested, so only the named check can refuse it.
+    def refiled(name, edit):
+        r, t, rcpt, d, _rl, at = ci_world(name)
+        doc = json.loads(d.decode("utf-8"))
+        edit(doc)
+        altered = (json.dumps(doc, indent=2) + "\n").encode("utf-8")
+        write_ci_raw(r, tree_of(rcpt), altered)
+        at[hashlib.sha256(altered).hexdigest()] = at[hashlib.sha256(d).hexdigest()]
+        return judge(r, t, rcpt, at)[0], (r, t, rcpt, at)
+
+    why, _w = refiled("ci-other-tree", lambda doc: doc.update(tree="0" * 40))
+    cases.append(
+        (
+            True,
+            "field tree" in why,
+            "CI ORIGIN: a receipt judging another tree is refused (got %r)" % why,
+        )
+    )
+    why, _w = refiled("ci-other-repo", lambda doc: doc.update(repo="someone/else"))
+    cases.append(
+        (
+            True,
+            "field repo" in why,
+            "CI ORIGIN: a receipt for another repository is refused (got %r)" % why,
+        )
+    )
+    root8, tree8, receipt8, _d8, _r8, att8 = ci_world("ci-foreign-path")
+    prior8 = root8 / ".ci" / "cache" / "receipts" / ("ci-%s.json" % tree_of(receipt8))
+    doc8 = json.loads(prior8.read_text(encoding="utf-8"))
+    doc8["ciReceipts"][0]["path"] = "../../../etc/passwd"
+    prior8.write_text(json.dumps(doc8), encoding="utf-8")
+    why, _ = judge(root8, tree8, receipt8, att8)
+    cases.append(
+        (
+            True,
+            "field ciReceipts.path" in why,
+            "CI ORIGIN: a receipt path outside .ci/cache/ci-receipts is refused (got %r)" % why,
+        )
+    )
+
+    # The real verifier's retry: a 5xx is retried and then admitted, a 4xx answers at once, a missing import is a refusal and not a raise.
+    sha_head = receipt["gates"][GM.V2_FX]["carriedFrom"]["head"]
+
+    def verifier_with(answers):
+        runs: list[Any] = []
+
+        def fake_run(argv, **_kw):
+            runs.append(argv)
+            code, err = answers[min(len(runs), len(answers)) - 1]
+            return subprocess.CompletedProcess(argv, code, "", err)
+
+        with (
+            mock.patch.object(subprocess, "run", fake_run),
+            mock.patch.object(time, "sleep", return_value=None),
+        ):
+            return GM.gh_attestation_verifier(data, sha_head, GM.CI_ATTESTATION_SPEC), len(runs)
+
+    cases.append(
+        (
+            ("", 2),
+            verifier_with([(1, "gh: Server Error (HTTP 502)"), (0, "")]),
+            "CI ORIGIN: the real verifier retries a 5xx and admits the second answer",
+        )
+    )
+    got, ran = verifier_with([(1, "gh: Not Found (HTTP 404)"), (0, "")])
+    cases.append(
+        (
+            (True, 1),
+            ("exited 1" in got, ran),
+            "CI ORIGIN: the real verifier does not retry a 4xx (got %r)" % got,
+        )
+    )
+    saved_retry = GM._gh_retry
+
+    def no_import():
+        raise ImportError("planted")
+
+    GM._gh_retry = no_import
+    try:
+        got = GM.gh_attestation_verifier(data, sha_head, GM.CI_ATTESTATION_SPEC)
+    except ImportError as exc:
+        got = "RAISED %s" % exc
+    finally:
+        GM._gh_retry = saved_retry
+    cases.append(
+        (
+            True,
+            "could not be imported" in got,
+            "CI ORIGIN: a missing gh_retry is a refusal, not a raise (got %r)" % got,
+        )
+    )
+
+    # THE MUTANT, red once: with the verification arm off, the re-filed and the other-signer receipts are admitted.
+    broken = planted("ci-verification-off")
+    cases.append(
+        (
+            "",
+            judge(root3, tree3, receipt3, att3, broken)[0],
+            "CI MUTANT ci-verification-off: the re-filed altered receipt is admitted",
+        )
+    )
+    cases.append(
+        (
+            "",
+            judge(root4, tree4, receipt4, att4, broken)[0],
+            "CI MUTANT ci-verification-off: the other signer is admitted",
+        )
+    )
+    cases.append(
+        (
+            "",
+            judge(root, tree, receipt, att, broken)[0],
+            "CI MUTANT CONTROL: the verified world stays admitted",
+        )
+    )
+
+    # The writer and the guard name one signer: ci-receipt.ts ATTESTATION_SPEC holds both strings.
+    writer = (REPO / "scripts" / "ci-runner" / "ci-receipt.ts").read_text(encoding="utf-8")
+    cases.append(
+        (
+            True,
+            "repo: WK_GH_REPO," in writer
+            and "signerWorkflow: `${WK_GH_REPO}%s`" % CI_SIGNER[len(GM.GH_REPO) :] in writer
+            and CI_SIGNER.startswith(GM.GH_REPO + "/"),
+            "CI ORIGIN: scripts/ci-runner/ci-receipt.ts ATTESTATION_SPEC names the guard's repo and signer",
+        )
+    )
+
+
+def tree_of(receipt):
+    return receipt["gates"][GM.V2_FX]["carriedFrom"]["headTree"][3:]
+
+
+test_ci_receipt_origin()
+
+
 def test_backup_refs():
     """BOX G5 OF PLAN-local-first-delivery: the shared backup-ref cases (`_backup_push.CASES`), each in a console-shaped checkout with no receipt, so every push the predicate does not admit is refused here."""
     bp = importlib.import_module("rediacc_hooks.guards._backup_push")
@@ -2482,7 +3201,7 @@ def test_backup_refs():
         worlds[pinned] = bp.plant(root, pinned=pinned)
     for label, command, pinned, admitted in bp.CASES:
         root = worlds[pinned]
-        rc = subprocess.run(
+        rc = _guard_run(
             GUARD_ARGV,
             input=json.dumps({"tool_input": {"command": command}}),
             capture_output=True,
@@ -2529,7 +3248,7 @@ def drive_tree(project, tree, cmd, mutant=None):
             "-c",
             MUTANT_RUNNER % (str(GUARD.parents[2]), str(GUARD), GM.MUTANTS[mutant], str(GUARD)),
         ]
-    proc = subprocess.run(
+    proc = _guard_run(
         argv,
         input=json.dumps({"tool_input": {"command": cmd}, "cwd": str(tree)}),
         capture_output=True,
@@ -2538,8 +3257,6 @@ def drive_tree(project, tree, cmd, mutant=None):
         env=dict(os.environ, CLAUDE_PROJECT_DIR=str(project)),
         check=False,
     )
-    if proc.returncode not in (0, 2):
-        raise SystemExit("guard runner crashed (rc %d): %s" % (proc.returncode, proc.stderr[-800:]))
     return proc.returncode, proc.stderr
 
 
@@ -2669,7 +3386,7 @@ _WL_REBASE = importlib.util.spec_from_file_location(
     "wl_rebase", REPO / ".claude" / "hooks" / "stop" / "wl_rebase.py"
 )
 if _WL_REBASE is None or _WL_REBASE.loader is None:
-    raise SystemExit("%s: .claude/hooks/stop/wl_rebase.py is missing" % __file__)
+    _abort("%s: .claude/hooks/stop/wl_rebase.py is missing" % __file__)
 wl_rebase = importlib.util.module_from_spec(_WL_REBASE)
 # Registered before it runs: its frozen dataclass looks its own module up in sys.modules.
 sys.modules["wl_rebase"] = wl_rebase
@@ -2845,16 +3562,483 @@ def both_tree_behind_cases():
 
 both_tree_behind_cases()
 
+
+# --- lease branches against the lease's base (PLAN-two-track-merge-dev RB3) -------------------------------
+# A bare origin, a main checkout on the live branch, and a lease below its `.claude/worktrees/` cut detached at the live tip with the record the lease verb writes (`cut_from` names the live branch). A mover clone moves the live branch on origin after the cut, so the lease is behind its base while it still contains main.
+def lease_branch_cases():
+    """RB3: a push typed in a lease tree is judged against RB1's base, the branch the lease was cut from while origin carries it, else main."""
+    lb = pathlib.Path(os.path.realpath(tempfile.mkdtemp(dir=RUN_TMP)))
+    origin_git = lb / "origin.git"
+    main = lb / "console"
+    mover_tree = lb / "mover"
+    live = "1121-9"
+    subprocess.run(
+        ["git", "init", "-q", "--bare", "-b", "main", str(origin_git)],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(["git", "init", "-q", "-b", "main", str(main)], check=True, capture_output=True)
+    g(main, "config", "user.email", "p@example.invalid")
+    g(main, "config", "user.name", "p")
+    g(main, "remote", "add", "origin", str(origin_git))
+    (main / "base.txt").write_text("base\n", encoding="utf-8")
+    GM._write_fixture_lock(main)
+    g(main, "add", "-A")
+    g(main, "commit", "-qm", "base")
+    g(main, "push", "-q", "origin", "main")
+    g(main, "checkout", "-qb", live)
+    (main / "live.txt").write_text("live\n", encoding="utf-8")
+    g(main, "add", "--", "live.txt")
+    g(main, "commit", "-qm", "live work")
+    g(main, "push", "-q", "origin", live)
+    tip = g(main, "rev-parse", "HEAD")
+    lease = main / ".claude" / "worktrees" / "lease-rb3"
+    g(main, "worktree", "add", "-q", "--detach", str(lease), tip)
+    records = main / ".git" / GM.LEASE_RECORD_DIR
+    records.mkdir(parents=True, exist_ok=True)
+    record = {"id": "lease-rb3", "path": str(lease), "cut_from": live, "base": {".": tip}}
+    (records / "lease-rb3.json").write_text(json.dumps(record), encoding="utf-8")
+    g(lease, "config", "user.email", "w@example.invalid")
+    g(lease, "config", "user.name", "w")
+    (lease / "lease.txt").write_text("lease\n", encoding="utf-8")
+    g(lease, "add", "--", "lease.txt")
+    g(lease, "commit", "-qm", "lease work")
+    got = GM.lease_of(str(lease))
+    cases.append(
+        (
+            True,
+            got is not None and got[0] == "lease-rb3" and (got[1] or {}).get("cut_from") == live,
+            "LEASE: lease_of reads the lease tree's record",
+        )
+    )
+    cases.append((None, GM.lease_of(str(main)), "LEASE CONTROL: the main checkout is no lease"))
+    # The live branch moves on origin after the cut.
+    subprocess.run(
+        ["git", "clone", "-q", "-b", live, str(origin_git), str(mover_tree)],
+        check=True,
+        capture_output=True,
+    )
+    g(mover_tree, "config", "user.email", "q@example.invalid")
+    g(mover_tree, "config", "user.name", "q")
+    (mover_tree / "moved.txt").write_text("moved\n", encoding="utf-8")
+    g(mover_tree, "add", "-A")
+    g(mover_tree, "commit", "-qm", "live branch moves")
+    g(mover_tree, "push", "-q", "origin", live)
+    cases.append(
+        (
+            (live, ""),
+            GM.lease_base(str(lease), record),
+            "LEASE: the base is the branch the lease was cut from while origin carries it",
+        )
+    )
+    plant_green(lease)
+    to_live = "git push origin HEAD:%s" % live
+    rc, err = drive_tree(main, lease, to_live)
+    cases.append((2, rc, "LEASE: a lease behind the branch it was cut from is refused"))
+    cases.append(
+        (
+            True,
+            "lease lease-rb3" in err and "1 commit(s) behind origin/%s" % live in err,
+            "LEASE: the refusal names the lease and counts it behind its own base",
+        )
+    )
+    cases.append(
+        (
+            True,
+            "/r-rebase %s" % live in err and "rebase-proof <that snapshot> origin/%s" % live in err,
+            "LEASE: the recipe and the proof name the lease's base, not main",
+        )
+    )
+    cases.append(
+        (
+            True,
+            "(branch: %s)" % live in err and "(branch: %s (lease" % live not in err,
+            "LEASE: the recipe names the pushed branch, not the decorated label",
+        )
+    )
+    cases.append(
+        (
+            True,
+            "CI's Quality / Branch step refuses exactly this" not in err,
+            "LEASE: the refusal does not claim CI judges the lease against its own base",
+        )
+    )
+    cases.append(
+        (
+            0,
+            drive_tree(main, lease, to_live, mutant="lease-branch-dropped")[0],
+            "LEASE MUTANT lease-branch-dropped: judged against main alone, the trailing lease is admitted",
+        )
+    )
+    # A branch of any name pushed from a lease is judged, not only MMDD-N.
+    scratch = "git push origin HEAD:scratch-rb3"
+    cases.append(
+        (
+            2,
+            drive_tree(main, lease, scratch)[0],
+            "LEASE: a non-MMDD-N branch pushed from a lease is judged too",
+        )
+    )
+    cases.append(
+        (
+            0,
+            drive_tree(main, lease, scratch, mutant="lease-branch-dropped")[0],
+            "LEASE MUTANT lease-branch-dropped: the non-MMDD-N lease branch goes unjudged",
+        )
+    )
+    # CONTROL: the same lease rebased onto its base is admitted.
+    g(lease, "fetch", "-q", "origin", live)
+    g(lease, "rebase", "-q", "FETCH_HEAD")
+    plant_green(lease)
+    rc, err = drive_tree(main, lease, to_live)
+    cases.append((0, rc, "LEASE CONTROL: the lease at its base is admitted"))
+    cases.append((False, "REBASE LOCALLY" in err, "LEASE CONTROL: and prints no recipe"))
+    # Once the live branch is merged and deleted on origin, the base is main.
+    g(mover_tree, "push", "-q", "origin", "--delete", live)
+    cases.append(
+        (
+            (GM.BASE, ""),
+            GM.lease_base(str(lease), record),
+            "LEASE: once origin no longer carries the cut-from branch, the base is main",
+        )
+    )
+    cases.append(
+        (
+            0,
+            drive_tree(main, lease, to_live)[0],
+            "LEASE CONTROL: after the merge, the lease containing main is admitted",
+        )
+    )
+    g(mover_tree, "checkout", "-q", "-b", "m2", "origin/main")
+    (mover_tree / "main-moved.txt").write_text("m\n", encoding="utf-8")
+    g(mover_tree, "add", "-A")
+    g(mover_tree, "commit", "-qm", "main moves")
+    g(mover_tree, "push", "-q", "origin", "HEAD:main")
+    rc, err = drive_tree(main, lease, to_live)
+    cases.append((2, rc, "LEASE: after the merge, a lease behind main is refused"))
+    cases.append((True, "behind origin/main" in err, "LEASE: and names origin/main as its base"))
+    # A lease tree with no record is judged against main.
+    (records / "lease-rb3.json").unlink()
+    cases.append(
+        (
+            True,
+            GM.lease_of(str(lease)) == ("lease-rb3", None)
+            and GM.lease_base(str(lease), None) == (GM.BASE, ""),
+            "LEASE: a lease without a record is judged against main",
+        )
+    )
+    # CANNOT JUDGE: origin unreachable, so whether it still carries the cut-from branch is unknown; warn and allow.
+    (records / "lease-rb3.json").write_text(json.dumps(record), encoding="utf-8")
+    g(lease, "remote", "set-url", "origin", str(lb / "gone.git"))
+    rc, err = drive_tree(main, lease, to_live)
+    cases.append((0, rc, "LEASE: an unreachable origin cannot judge and allows"))
+    cases.append((True, "cannot judge whether lease lease-rb3" in err, "LEASE: and says so"))
+    shutil.rmtree(lb, ignore_errors=True)
+
+
+lease_branch_cases()
+
+
+# --- THE RECORD-ONLY ADVANCE PARITY (PLAN-ciquick-gate-contract R1) -------------------------------- plan_advance is driven against scripts/ci-runner/advance-parity.json, the corpus run.ts planAdvance is driven against in its --selftest, so this guard's "ci:quick will advance (record-only)" and the runner's own decision cannot part again: on 2026-11-28 the guard said advance and the runner ran the whole lane four times over three carried verdicts no record lists as a reader. Two plants show the comparison can fail.
+def parity_cases():
+    # `<carried-reds>` stands for the carry file path in the corpus, so the json inventory does not read the corpus as wiring of that file.
+    corpus = json.loads(
+        (GUARD.parents[3] / GM.ADVANCE_PARITY_REL)
+        .read_text(encoding="utf-8")
+        .replace("<carried-reds>", GM.CARRIED_REL)
+    )["cases"]
+
+    def verdict(case, plan=None):
+        policy = case["policy"]
+        records = None
+        if policy is not None:
+            parsed, error = GM.parse_record_policy(policy)
+            records = error if error is not None else parsed
+        entries = case.get("entries", {})
+        carried = case.get("carried", {})
+
+        def carried_at(tree):
+            raw = carried.get(tree)
+            return raw if raw is None or isinstance(raw, str) else json.dumps(raw)
+
+        got = (plan or GM.plan_advance)(
+            case["receipt"],
+            case["headTree"],
+            records,
+            lambda a, b: case.get("diffs", {}).get("%s..%s" % (a, b), case["paths"]),
+            known=set(case["known"]) if "known" in case else None,
+            entries_at=lambda t: [tuple(e) for e in entries[t]] if t in entries else None,
+            carried_at=carried_at,
+            chain_at=lambda _a, _b: case.get("chain"),
+        )
+        if got["kind"] == "full":
+            return {"kind": "full", "code": got["code"]}
+        return {"kind": "advance", "readers": got["readers"], "refresh": got["refresh"]}
+
+    codes = {c["expect"].get("code") for c in corpus if c["expect"]["kind"] == "full"}
+    cases.append((13, len(codes - {None}), "PARITY: the corpus covers all 13 refusal codes"))
+    cases.extend((c["expect"], verdict(c), "PARITY: %s" % c["name"]) for c in corpus)
+
+    def old_rule(receipt, head_tree, records, diff, **kw):
+        got = GM.plan_advance(receipt, head_tree, records, diff, **kw)
+        if got["kind"] == "advance" and set(got["refresh"]) - set(got["readers"]):
+            return {"kind": "full", "code": "unread-carried", "why": ""}
+        return got
+
+    incident = next(c for c in corpus if c["name"].startswith("THE 2026-11-28 INCIDENT"))
+    cases.append(
+        (
+            True,
+            verdict(incident, old_rule) != incident["expect"],
+            "PARITY CONTROL: the pre-R1 lane rule (a carried non-reader runs the lane) fails the incident case",
+        )
+    )
+    real = GM.carry_step_problem
+    GM.carry_step_problem = lambda *_a, **_k: None
+    try:
+        red = {c["name"] for c in corpus if verdict(c) != c["expect"]}
+    finally:
+        GM.carry_step_problem = real
+    cases.append(
+        (
+            True,
+            {
+                "a carry-file step touching another path runs the lane",
+                "a carry-file removal of a key still red runs the lane",
+            }
+            <= red,
+            "PARITY CONTROL: dropping carry_step_problem (the pre-R1 hint) turns carry-file cases red",
+        )
+    )
+
+
+# --- a whole-gate ruling must be a real operator answer (review d9aed0b5.1) -------------------------------------------- STAR_ASKED_RE checks a shape, so a made-up `ASKED:<YYYY-MM-DDTHH:MM>Z` passed it. A `"*"` carry whose ruling minute origin does not carry yet is admitted only when that minute matches an AskUserQuestion answer in this session's transcript. A bare origin on local paths, so no case touches the network.
+def star_ruling_cases():
+    sw = pathlib.Path(tempfile.mkdtemp(dir=RUN_TMP))
+    sorigin, swork, branch = sw / "origin.git", sw / "work", "1129-1"
+    subprocess.run(
+        ["git", "init", "-q", "--bare", "-b", "main", str(sorigin)], check=True, capture_output=True
+    )
+    subprocess.run(["git", "init", "-q", "-b", "main", str(swork)], check=True, capture_output=True)
+    g(swork, "config", "user.email", "p@example.invalid")
+    g(swork, "config", "user.name", "p")
+    g(swork, "remote", "add", "origin", str(sorigin))
+    (swork / "base.txt").write_text("base\n", encoding="utf-8")
+    GM._write_fixture_lock(swork)
+    g(swork, "add", "-A")
+    g(swork, "commit", "-qm", "base")
+    g(swork, "push", "-q", "origin", "main")
+    g(swork, "fetch", "-q", "origin")
+    g(swork, "checkout", "-qb", branch)
+    carried_path = swork / ".ci" / "config" / "carried-reds.json"
+
+    def star_carry(reason):
+        carried_path.parent.mkdir(parents=True, exist_ok=True)
+        carried_path.write_text(
+            json.dumps({"version": 2, "carried": [keyed("*", reason=reason)]}), encoding="utf-8"
+        )
+        g(swork, "add", "--", str(carried_path))
+        g(swork, "commit", "-q", "--allow-empty", "-m", "carry")
+        receipt = swork / ".ci" / "cache" / "prepush-receipt.json"
+        receipt.parent.mkdir(parents=True, exist_ok=True)
+        receipt.write_text(
+            json.dumps(
+                GM._v2_body(
+                    {
+                        "headTree": g(swork, "rev-parse", "HEAD^{tree}"),
+                        "whole": True,
+                        "exitCode": 1,
+                        "failed": [TRAILERS],
+                        "findings": {TRAILERS: None},
+                        "droppedTouched": [],
+                    }
+                )
+            ),
+            encoding="utf-8",
+        )
+
+    def push(transcript=None):
+        doc: dict[str, Any] = {"tool_input": {"command": "git push origin %s" % branch}}
+        if transcript:
+            doc["transcript_path"] = transcript
+        proc = _guard_run(
+            GUARD_ARGV,
+            input=json.dumps(doc),
+            capture_output=True,
+            text=True,
+            cwd=str(swork),
+            env=dict(os.environ, CLAUDE_PROJECT_DIR=str(swork)),
+            check=False,
+        )
+        return proc.returncode, proc.stderr
+
+    # STAR_REASON names ASKED:2026-11-27T15:26Z.
+    answered = _edit_suite.transcript("2026-11-27T15:26:30Z", RUN_TMP)
+    elsewhere = _edit_suite.transcript("2026-11-27T17:26:30Z", RUN_TMP)
+    star_carry(STAR_REASON)
+    rc, err = push()
+    cases.append(
+        (2, rc, "RULING: a new '*' carry with no transcript to prove its minute is refused")
+    )
+    cases.append(
+        (
+            True,
+            "%s  ASKED:2026-11-27T15:26Z" % TRAILERS in err and "does not prove" in err,
+            "RULING: the refusal names the gate and the unproven minute",
+        )
+    )
+    rc, _err = push(elsewhere)
+    cases.append((2, rc, "RULING: a transcript whose only answer is two hours off proves nothing"))
+    rc, err = push(answered)
+    cases.append(
+        (
+            0,
+            rc,
+            "RULING CONTROL: the same carry with the operator's answer at that minute is admitted",
+        )
+    )
+    cases.append((True, "CARRIED reds" in err, "RULING CONTROL: and is noted as a carried push"))
+    # Once origin carries the entry, a later push (another session, no such answer in its transcript) is not asked to re-prove it.
+    g(swork, "push", "-q", "origin", branch)
+    rc, _err = push()
+    cases.append((0, rc, "RULING: a '*' carry origin's branch already holds needs no new proof"))
+    star_carry(STAR_REASON.replace("It emits", "The gate emits"))
+    rc, _err = push()
+    cases.append((0, rc, "RULING: a reworded reason keeping origin's minute needs no new proof"))
+    star_carry(STAR_REASON.replace("2026-11-27T15:26Z", "2026-11-28T09:00Z"))
+    rc, _err = push(answered)
+    cases.append((2, rc, "RULING: a new minute on an already-carried gate must be proven again"))
+
+    # PURE: the decision, with the proof injected.
+    head = {"version": 2, "carried": [keyed("*", reason=STAR_REASON)]}
+    cases.append(
+        (
+            [(TRAILERS, ["2026-11-27T15:26"])],
+            GM.unproven_star_rulings(head, [], lambda _r: False),
+            "RULING PURE: a '*' carry new to origin with no proof is unproven",
+        )
+    )
+    cases.append(
+        (
+            [],
+            GM.unproven_star_rulings(head, [head], lambda _r: False),
+            "RULING PURE: one origin carries is admitted",
+        )
+    )
+    cases.append(
+        (
+            [],
+            GM.unproven_star_rulings(head, [], lambda _r: True),
+            "RULING PURE CONTROL: a proven minute is admitted",
+        )
+    )
+    other_gate = {"version": 2, "carried": [keyed("*", gate="check:other", reason=STAR_REASON)]}
+    cases.append(
+        (
+            [(TRAILERS, ["2026-11-27T15:26"])],
+            GM.unproven_star_rulings(head, [other_gate], lambda _r: False),
+            "RULING PURE: the same minute on ANOTHER gate admits nothing here",
+        )
+    )
+    # Review 47a87f86.1: an origin-held minute must not carry a fabricated new minute in the same reason.
+    mixed = {
+        "version": 2,
+        "carried": [keyed("*", reason=STAR_REASON + " Also ASKED:2026-11-28T09:00Z.")],
+    }
+    cases.append(
+        (
+            [(TRAILERS, ["2026-11-28T09:00"])],
+            GM.unproven_star_rulings(mixed, [head], lambda _r: False),
+            "RULING PURE: a fabricated new minute beside an origin-held one is unproven",
+        )
+    )
+    cases.append(
+        (
+            [],
+            GM.unproven_star_rulings(mixed, [head], lambda r: "2026-11-28T09:00" in r),
+            "RULING PURE CONTROL: the new minute, proven on its own, is admitted",
+        )
+    )
+    # Review ba5e3593.1: Python's \d matches every Unicode digit, the TypeScript twins' only ASCII.
+    arabic = STAR_REASON.replace("2026-11-27T15:26Z", "\u0662\u0660\u0662\u0666-11-27T15:26Z")
+    cases.append(
+        (
+            ({}, None),
+            GM.parse_carried({"version": 2, "carried": [keyed("*", reason=arabic)]}),
+            "RULING: a ruling written in non-ASCII digits is no ruling, as in the TypeScript twins",
+        )
+    )
+
+
+star_ruling_cases()
+
+parity_cases()
+
+
+def verdict_controls():
+    """Controls for the crash count, the crash summary line and the zero-cases abort (reviews c64fb608.1, 9a81fea9.1)."""
+
+    n, out = _verdict([(0, 0, "ok")], ["guard child crashed rc=1 (boom) on x"])
+    cases.append(
+        (
+            True,
+            n == 1 and out == ["  FAIL [crash] guard child crashed rc=1 (boom) on x"],
+            "VERDICT: a crashed child fails the run under a crash line",
+        )
+    )
+    n, out = _verdict([(0, 0, "ok")], [])
+    cases.append(
+        (True, n == 0 and out == [], "VERDICT CONTROL: no crash and no mismatch is a clean run")
+    )
+    sink = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(sink), contextlib.redirect_stderr(io.StringIO()):
+            _verdict([], [])
+        aborted = False
+    except SystemExit as exc:
+        aborted = exc.code == 1 and ABORTED in sink.getvalue()
+    cases.append((True, aborted, "VERDICT: zero cases abort the run with the ABORTED line"))
+    before = len(CRASHED)
+    sink = io.StringIO()
+    with contextlib.redirect_stdout(sink):
+        _guard_run(
+            [sys.executable, "-c", "raise ValueError('marker-exc')"], capture_output=True, text=True
+        )
+    mine = CRASHED[before:]
+    del CRASHED[before:]
+    cases.append(
+        (
+            True,
+            len(mine) == 1
+            and "ValueError: marker-exc" in mine[0]
+            and "rc=1" in mine[0]
+            and "CRASH " in sink.getvalue(),
+            "CRASH: a guard child's summary names the exception line and is counted",
+        )
+    )
+    _guard_run([sys.executable, "-c", "raise SystemExit(2)"], capture_output=True, text=True)
+    cases.append((True, len(CRASHED) == before, "CRASH CONTROL: exit 2 is a block, never a crash"))
+    # The tally and exit code of the final report: one mismatch or one crash is exit 1 with the FAILURES line; a clean run is exit 0.
+    sink = io.StringIO()
+    with contextlib.redirect_stdout(sink):
+        rc_bad = _report([(0, 2, "planted")], [])
+        rc_crash = _report([(0, 0, "ok")], ["guard child crashed rc=1 (boom) on x"])
+        rc_ok = _report([(0, 0, "ok"), (True, True, "ok")], [])
+    text = sink.getvalue()
+    cases.append(
+        (
+            True,
+            (rc_bad, rc_crash, rc_ok) == (1, 1, 0)
+            and "FAILURES: 1  (1 case(s), 0 block / 1 allow / 0 message)" in text
+            and "FAILURES: 0  (2 case(s), 0 block / 1 allow / 1 message)" in text
+            and "FAIL [0] planted (got 2)" in text,
+            "REPORT: a mismatch or a crash exits 1 with its tally line, a clean run exits 0",
+        )
+    )
+
+
+verdict_controls()
+
 shutil.rmtree(d, ignore_errors=True)
 
-bad = 0
-for want, got, label in cases:
-    if want != got:
-        bad += 1
-        print(f"  FAIL [{want}] {label} (got {got})")
-print(
-    f"FAILURES: {bad}  ({len(cases)} case(s), {sum(1 for w, _, _ in cases if w == 2)} block / "
-    f"{sum(1 for w, _, _ in cases if w == 0)} allow / "
-    f"{sum(1 for w, _, _ in cases if w is True)} message)"
-)
-sys.exit(1 if bad else 0)
+sys.exit(_report(cases, CRASHED))

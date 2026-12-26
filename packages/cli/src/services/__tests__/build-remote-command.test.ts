@@ -11,7 +11,7 @@
  * Covers the two bug classes from renet#51 follow-up:
  *   1. Credential-leak-despite-disable: when the user sets
  *      `REDIACC_TELEMETRY_DISABLED=1`, we must NOT inject
- *      `REDIACC_OTLP_USER`/`REDIACC_OTLP_PASS` into the remote env, even
+ *      `REDIACC_OTLP_CONSENT_USER`/`REDIACC_OTLP_CONSENT_PASS` into the remote env, even
  *      if the caller provides credentials.
  *   2. Disable-not-propagated: when telemetry is disabled, we must
  *      inject `REDIACC_TELEMETRY_DISABLED=1` so the remote renet also
@@ -24,8 +24,9 @@ import { DATA_TRANSFER_TIMEOUT_MS, resolveRenetTimeoutMs } from '../executor/ren
 import { STDIN_ENV_READER } from '../executor/renet-launch.js';
 
 const RENET = '/usr/bin/renet';
-const CREDS = { user: 'otlp-eu-abc123', pass: 'base64url-pass_-_' };
-const CREDS_STDIN = 'REDIACC_OTLP_USER=otlp-eu-abc123\0REDIACC_OTLP_PASS=base64url-pass_-_\0\0';
+const CREDS = { user: 'otlp-eu-abc123', pass: 'base64url-pass_-_', orgId: 'org-1' };
+const CREDS_STDIN =
+  'REDIACC_OTLP_CONSENT_USER=otlp-eu-abc123\0REDIACC_OTLP_CONSENT_PASS=base64url-pass_-_\0REDIACC_OTLP_CONSENT_ORG=org-1\0\0';
 
 /** The secret-carrying form: root bash reads the stdin records, then execs renet. */
 function stdinLaunch(invocation: string): string {
@@ -35,12 +36,11 @@ function stdinLaunch(invocation: string): string {
 
 describe('buildRemoteRenetCommand', () => {
   describe('telemetry enabled', () => {
-    it('with creds: REDIACC_OTLP_USER/PASS ride stdin, never the command', () => {
+    it('with creds: REDIACC_OTLP_CONSENT_USER/PASS ride stdin, never the command', () => {
       const launch = buildRemoteRenetCommand({
         remoteRenetPath: RENET,
         isDevelopment: false,
-        telemetryDisabled: false,
-        otlpCreds: CREDS,
+        telemetry: CREDS,
       });
       expect(launch.command).toBe(stdinLaunch(`'/usr/bin/renet' execute --executor local`));
       expect(launch.stdinPrefix).toBe(CREDS_STDIN);
@@ -48,24 +48,24 @@ describe('buildRemoteRenetCommand', () => {
       expect(launch.command).not.toContain('base64url-pass');
     });
 
-    it('without creds: no OTLP env vars, no REDIACC_TELEMETRY_DISABLED', () => {
+    it('without the yes of the organization: the off signal and no login', () => {
       const launch = buildRemoteRenetCommand({
         remoteRenetPath: RENET,
         isDevelopment: false,
-        telemetryDisabled: false,
-        otlpCreds: null,
+        telemetry: null,
       });
-      expect(launch.command).toBe(`sudo '/usr/bin/renet' execute --executor local`);
+      expect(launch.command).toBe(
+        `sudo env REDIACC_TELEMETRY_DISABLED=1 '/usr/bin/renet' execute --executor local`
+      );
       expect(launch.stdinPrefix).toBe('');
-      expect(launch.command).not.toContain('REDIACC_TELEMETRY_DISABLED');
+      expect(launch.command).not.toContain('REDIACC_OTLP');
     });
 
     it('with creds + dev mode: REDIACC_ENVIRONMENT on the command, creds on stdin', () => {
       const launch = buildRemoteRenetCommand({
         remoteRenetPath: RENET,
         isDevelopment: true,
-        telemetryDisabled: false,
-        otlpCreds: CREDS,
+        telemetry: CREDS,
       });
       expect(launch.command).toBe(
         stdinLaunch(`env REDIACC_ENVIRONMENT=development '/usr/bin/renet' execute --executor local`)
@@ -79,8 +79,7 @@ describe('buildRemoteRenetCommand', () => {
       const launch = buildRemoteRenetCommand({
         remoteRenetPath: RENET,
         isDevelopment: false,
-        telemetryDisabled: true,
-        otlpCreds: CREDS,
+        telemetry: null,
       });
       expect(launch.command).toBe(
         `sudo env REDIACC_TELEMETRY_DISABLED=1 '/usr/bin/renet' execute --executor local`
@@ -96,8 +95,7 @@ describe('buildRemoteRenetCommand', () => {
       const launch = buildRemoteRenetCommand({
         remoteRenetPath: RENET,
         isDevelopment: false,
-        telemetryDisabled: true,
-        otlpCreds: null,
+        telemetry: null,
       });
       expect(launch.command).toBe(
         `sudo env REDIACC_TELEMETRY_DISABLED=1 '/usr/bin/renet' execute --executor local`
@@ -108,8 +106,7 @@ describe('buildRemoteRenetCommand', () => {
       const launch = buildRemoteRenetCommand({
         remoteRenetPath: RENET,
         isDevelopment: true,
-        telemetryDisabled: true,
-        otlpCreds: CREDS,
+        telemetry: null,
       });
       expect(launch.command).toBe(
         `sudo env REDIACC_ENVIRONMENT=development REDIACC_TELEMETRY_DISABLED=1 '/usr/bin/renet' execute --executor local`
@@ -124,10 +121,11 @@ describe('buildRemoteRenetCommand', () => {
         remoteRenetPath: RENET,
         eventsMode: true,
         isDevelopment: false,
-        telemetryDisabled: false,
-        otlpCreds: null,
+        telemetry: null,
       });
-      expect(launch.command).toBe(`sudo '/usr/bin/renet' execute --executor local --events`);
+      expect(launch.command).toBe(
+        `sudo env REDIACC_TELEMETRY_DISABLED=1 '/usr/bin/renet' execute --executor local --events`
+      );
     });
 
     it('combines with other flags correctly', () => {
@@ -135,8 +133,7 @@ describe('buildRemoteRenetCommand', () => {
         remoteRenetPath: RENET,
         eventsMode: true,
         isDevelopment: true,
-        telemetryDisabled: true,
-        otlpCreds: CREDS,
+        telemetry: null,
       });
       expect(launch.command).toBe(
         `sudo env REDIACC_ENVIRONMENT=development REDIACC_TELEMETRY_DISABLED=1 '/usr/bin/renet' execute --executor local --events`
@@ -149,11 +146,10 @@ describe('buildRemoteRenetCommand', () => {
       const launch = buildRemoteRenetCommand({
         remoteRenetPath: RENET,
         isDevelopment: false,
-        telemetryDisabled: false,
-        otlpCreds: { user: "has'quote", pass: 'p$ss&word;rm -rf' },
+        telemetry: { user: "has'quote", pass: 'p$ss&word;rm -rf', orgId: 'org-1' },
       });
       expect(launch.stdinPrefix).toBe(
-        "REDIACC_OTLP_USER=has'quote\0REDIACC_OTLP_PASS=p$ss&word;rm -rf\0\0"
+        "REDIACC_OTLP_CONSENT_USER=has'quote\0REDIACC_OTLP_CONSENT_PASS=p$ss&word;rm -rf\0REDIACC_OTLP_CONSENT_ORG=org-1\0\0"
       );
       expect(launch.command).not.toContain('quote');
       expect(launch.command).not.toContain('p$ss');
@@ -166,7 +162,7 @@ describe('a renet path with shell metacharacters stays one word', () => {
     const launch = buildRemoteRenetCommand({
       remoteRenetPath: "/opt/my renet/o'brien;rm -rf x/renet",
       isDevelopment: false,
-      telemetryDisabled: true,
+      telemetry: null,
     });
     expect(launch.command).toBe(
       `sudo env REDIACC_TELEMETRY_DISABLED=1 '/opt/my renet/o'\\''brien;rm -rf x/renet' execute --executor local`
@@ -179,7 +175,7 @@ describe('renet run timeout', () => {
     const launch = buildRemoteRenetCommand({
       remoteRenetPath: RENET,
       isDevelopment: false,
-      telemetryDisabled: true,
+      telemetry: null,
       timeoutMs: 90_000,
     });
     expect(launch.command).toContain(`'/usr/bin/renet' execute --executor local --timeout 90000ms`);

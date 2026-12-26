@@ -1,0 +1,83 @@
+{
+  "command": "repo trim",
+  "family": "storage",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-trim.steps.connect.title",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "docker-reclaim",
+      "titleKey": "console.animations.cmd.repo-trim.steps.docker-reclaim.title",
+      "detailKey": "console.animations.cmd.repo-trim.steps.docker-reclaim.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "fstrim",
+      "titleKey": "console.animations.cmd.repo-trim.steps.fstrim.title",
+      "detailKey": "console.animations.cmd.repo-trim.steps.fstrim.detail",
+      "emits": [],
+      "internal": ["renet_run"],
+      "progress": "bytes"
+    }
+  ],
+  "data": {
+    "ref": {
+      "from": "args",
+      "path": "ref"
+    },
+    "machine": {
+      "from": "args",
+      "path": "--machine"
+    },
+    "docker": {
+      "from": "args",
+      "path": "--docker"
+    },
+    "reportOnly": {
+      "from": "args",
+      "path": "--report-only"
+    },
+    "repos": {
+      "from": "output",
+      "path": "repos",
+      "required": true
+    },
+    "totalTrimmedBytes": {
+      "from": "output",
+      "path": "total_trimmed_bytes"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-trim.badge.reclaimed",
+      "summaryKey": "console.animations.cmd.repo-trim.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-trim.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet repository trim (trim.Run) emits no step events: the optional Docker reclaim and the per-repository and datastore fstrim all run inside one renet_run leg.",
+    "No progress event: reclaimed bytes arrive only in the final JSON result (per repo trimmed_bytes and total_trimmed_bytes).",
+    "Per-repo skips and errors are rows inside a successful result, not step failures with an error_code."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-trim.ts:69",
+      "packages/cli/src/commands/repo-trim.ts:100",
+      "packages/cli/src/commands/repo-trim.ts:107",
+      "private/renet/pkg/functions/commands/repository.go:1461",
+      "private/renet/cmd/renet/repository_trim.go:78"
+    ]
+  }
+}

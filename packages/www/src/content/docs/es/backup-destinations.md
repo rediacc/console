@@ -1,121 +1,70 @@
 ---
-title: "Destinos de backup"
-description: "Envía cada estrategia de backup a más de un almacén, restaura desde el almacén que tiene el mejor snapshot y consulta una fila de estado por destino."
-category: "Guides"
+title: Destinos de copia de seguridad
+description: Envía cada estrategia de copia de seguridad a más de un almacén, restaura desde el almacén que tenga la mejor instantánea y lee una fila de estado por destino.
+category: Guides
 tags:
   - backup
   - storage
 subcategory: data-protection
 order: 8
 language: es
-sourceHash: "10ded4035f1e9641"
-sourceCommit: "7264926d04c36ba68ec76946fc14565405acd340"
+sourceHash: "b01b885de3164b32"
+sourceCommit: "ca087e2d584b89f26a36ed19fba9705c57671b42"
 ---
 
-# Destinos de backup
+# Destinos de copia de seguridad
 
-Una estrategia de backup puede escribir en más de un almacén. Cada destino es un punto de recuperación independiente: tiene su propio snapshot, su propio commit y su propia fila de estado, así que un almacén que falla no estropea a otro.
-
-Todos los almacenes pertenecen a una misma cuenta. Una config, una licencia y una factura los cubren a todos. Una máquina con sesión iniciada en dos cuentas sigue siendo rechazada, porque varios destinos significan varios almacenes dentro de una misma cuenta.
+Una estrategia de copia de seguridad puede escribir en más de un almacén. Cada destino es un punto de recuperación independiente, con su propia instantánea y su propia fila de estado, de modo que un almacén que falla nunca estropea a otro. Todos los almacenes pertenecen a una misma cuenta.
 
 ## Almacenes
 
-Un almacén es un bucket en el que el servidor de cuentas escribe en nombre de la máquina. Toda suscripción tiene uno desde el primer día, llamado `home`: el almacén alojado que los comandos de backup han usado siempre. Un destino que no indica almacén escribe en `home`.
+Cada suscripción tiene un almacén llamado `home`, en el que escribe un destino que no nombra ningún almacén. Se pueden registrar otros dos tipos.
 
-Además se pueden registrar dos tipos.
+- `hosted-r2`: una segunda región alojada. El registro requiere un id y la región.
+- `customer-s3`: un bucket en S3, RustFS o cualquier servicio compatible con S3. El registro requiere un id, el endpoint HTTPS, el bucket, la región de firma (por defecto `us-east-1`) y un par de claves de acceso.
 
-| Tipo | Qué es | Qué requiere el registro |
-|------|--------|--------------------------|
-| `hosted-r2` | Una segunda región alojada, elegida entre las que ofrece el despliegue | Un id y la región. Sin credenciales |
-| `customer-s3` | Un bucket que gestiona el cliente, en S3, RustFS o cualquier servicio compatible con S3 | Un id, el endpoint HTTPS, el bucket, la región de firma (por defecto `us-east-1`), un endpoint público opcional y un par de claves de acceso |
+Una máquina nunca guarda las claves de un bucket del cliente, solo URL de corta duración para un almacén.
 
-Una máquina nunca guarda las claves de un bucket de cliente. Las claves viven selladas en el servidor de cuentas, y la máquina recibe URLs prefirmadas de corta duración para el único almacén que nombra su sesión.
+El registro es una llamada a la API de la cuenta, no un comando de `rdc`: `POST /backups/stores` registra, `GET /backups/stores` lista y `DELETE /backups/stores/<id>` da de baja. Los cambios necesitan un token de API con el ámbito `backup:manage`, creado por un propietario o administrador actual de la organización, y para listar hace falta `backup:read`. Cada cambio se audita, y ningún listado muestra un secreto.
 
-### Registrar un almacén
+El servidor comprueba un almacén antes de aceptarlo. Se rechazan los almacenes que no aplican sumas de verificación, un endpoint debe usar HTTPS en el puerto 443 y no puede estar en una red interna, y un almacén que rechaza un borrado se registra con la limpieza desactivada. Registrar un id existente rota sus credenciales. Un almacén no se puede dar de baja mientras un destino activado lo nombre, y `home` no se puede dar de baja.
 
-El registro es una llamada a la API de la cuenta, no un comando de `rdc`. `POST /backups/stores` registra un almacén, `GET /backups/stores` lista los registrados y `DELETE /backups/stores/<id>` retira uno. Registrar, rotar y retirar requieren un token de API con el scope `backup:manage` creado por un propietario o administrador actual de la organización, y cada operación queda auditada. Listar requiere `backup:read`.
+El plan limita el número de almacenes, `home` incluido: 1 con la licencia gratuita, 2 en el plan Gratis, 3 en Professional, 5 en Business y 10 en Enterprise.
 
-El servidor comprueba un almacén antes de aceptarlo.
-
-- **Sonda de conformidad.** El servidor ejecuta las mismas comprobaciones que supera un almacén alojado. Un almacén que no aplica checksums se rechaza al registrarlo, en lugar de descubrirlo en el primer backup.
-- **Sonda de borrado.** La sonda también intenta borrar. Si el almacén lo rechaza, se registra con la limpieza desactivada (véase más abajo).
-- **Reglas de endpoint.** Solo HTTPS, puerto 443 y ningún endpoint en una red interna.
-- **Límite de almacenes.** El número de almacenes por suscripción depende del plan, incluido `home` y sin contar los almacenes retirados.
-
-| Plan | Almacenes |
-|------|-----------|
-| Free | 1 |
-| Community | 2 |
-| Professional | 3 |
-| Business | 5 |
-| Enterprise | 10 |
-
-Registrar un id que ya existe solo rota sus credenciales y nada más, y la sonda se ejecuta de nuevo. Un almacén cuyas credenciales dejan de funcionar queda marcado como suspendido por la primera concesión rechazada. `GET /backups/stores` muestra el endpoint, el bucket y los últimos caracteres del id de la clave, nunca un secreto.
-
-Un almacén no se puede retirar mientras un destino activado todavía lo nombre, y `home` no se puede retirar.
-
-## Indicar el almacén de un destino
-
-Un destino indica su almacén con `--target`, que se usa junto con `--destination`:
+## Nombrar el almacén de un destino
 
 ```bash
-# Write to the home store (the default).
 rdc backup strategy set daily --destination primary
-
-# Write to a registered store.
 rdc backup strategy set daily --destination offsite --target office-rustfs
 ```
 
-| Opción | Descripción |
-|--------|-------------|
-| `--destination <name>` | El destino que se crea o se modifica |
-| `--target <storeId>` | Id del almacén registrado en el que escribe el destino (por defecto `home`). Requiere `--destination` |
+`--target <storeId>` necesita `--destination` y por defecto vale `home`. Dos destinos activados de una misma estrategia no pueden nombrar el mismo almacén, y un almacén no registrado se rechaza mostrando la lista de ids registrados.
 
-Dos destinos activados de una misma estrategia no pueden nombrar el mismo almacén, y un almacén que no está registrado se rechaza mostrando la lista de ids registrados.
-
-Cada ejecución programada toma un snapshot por destino activado, en el orden en que se declararon los destinos, cada uno con su propio límite de ancho de banda. Cada snapshot es un reflink copy-on-write nuevo, así que cada uno es un punto en el tiempo consistente por sí mismo. Un destino que falla no hace que se salte el siguiente. La unidad sigue terminando con código distinto de cero cuando algún destino ha fallado, de modo que systemd y la comprobación de ejecuciones perdidas ven el fallo.
+Cada ejecución programada toma una instantánea por destino activado, en el orden de declaración. Un destino que falla no omite el siguiente, y la ejecución termina igualmente con un código distinto de cero. `--replicate-from <storeId>` convierte un destino en una réplica que el servidor de cuentas rellena desde otro almacén, de modo que la máquina no sube nada a él.
 
 ## Restaurar desde un almacén
 
-`rdc backup restore`, `rdc backup restore --path`, `rdc backup browse --at` y `rdc backup download --store` aceptan `--from <storeId>`:
+`backup restore`, `backup browse --at` y `backup download --store` aceptan `--from <storeId>`.
 
 ```bash
-# The best store, chosen automatically.
-rdc backup restore my-app --as my-app-copy --at <snapshot-id>
-
-# One named store.
-rdc backup restore my-app --as my-app-copy --at <snapshot-id> --from office-rustfs
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id>
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id> --from office-rustfs
 ```
 
-Sin `--from`, la CLI pregunta al servidor de cuentas qué almacenes contienen el linaje del repositorio, ordenados con primero el almacén cuyo snapshot más reciente superó su última verificación, y los prueba en ese orden. Un almacén sin snapshots se omite. Si no se puede leer el ranking, la restauración usa `home` y lo indica.
-
-Sin `--from`, `backup restore`, `restore --path`, `browse --at` y `download --store` empiezan por el primer almacén de ese ranking y pasan al siguiente cuando el fallo es del almacén: un error del servidor, una concesión o sesión rechazada, o un endpoint que no responde. Cada uno indica qué almacén lo atendió. Ninguno recurre a otro almacén por un fallo del propio snapshot. Un snapshot ausente, caducado o dañado se ve igual en todos los almacenes, así que se muestra el error. Un comando con `--from` lee solo ese almacén y nunca recurre a otro.
-
-Un id de snapshot indicado sin `--from` se busca en todos los almacenes del linaje.
+Sin `--from`, el servidor de cuentas ordena los almacenes que contienen el linaje, empezando por aquel cuya instantánea más reciente superó su última verificación. El comando empieza por ahí y pasa al siguiente cuando el fallo pertenece al almacén: un error del servidor, una concesión rechazada o un endpoint que no responde. Una instantánea que falta, caducada o dañada se ve igual en todas partes, así que en ese caso se muestra ese error. Con `--from`, solo se lee ese almacén. Si no se puede leer el orden, se usa `home`.
 
 ## Estado por destino
 
-`rdc backup status` imprime una fila por destino junto a la tabla de programación:
+`rdc backup status` imprime una fila por destino: el almacén, su última ejecución y resultado, su instantánea más reciente, el resultado de la última verificación y si la limpieza está activada. La instantánea más reciente es la de cualquier repositorio de la máquina, así que dos columnas más nombran repositorios concretos: `stopped` enumera los que tienen atrasada su propia copia de seguridad, y `noBackup` los que no tienen ninguna propia. Una copia detenida hace que el comando termine con código de salida 1. Que falte una copia no lo hace, porque una programación puede dejar fuera un repositorio a propósito. Un almacén sobre el que la cuenta no puede informar muestra `-`, y la comprobación de ejecuciones omitidas se hace por almacén.
 
-| Columna | Significado |
-|---------|-------------|
-| Store | El id del almacén en el que escribe el destino |
-| Last run | Cuándo terminó la última ejecución para ese almacén |
-| Result | El resultado de esa ejecución |
-| Newest snapshot | El snapshot más reciente que contiene el almacén |
-| Verify | El resultado de la última verificación del almacén |
-| Clean-up | `enabled`, o desactivada con el motivo |
+## Cuota y limpieza
 
-Un almacén sobre el que la cuenta no puede informar muestra `-` en sus columnas. La comprobación de ejecuciones perdidas se hace por almacén, así que un almacén que dejó de recibir backups lanza su propia alarma mientras los demás siguen en verde.
+Los almacenes alojados cuentan para la cuota del plan según los bytes únicos físicos almacenados, que muestra `rdc backup usage`. Los bytes de un bucket del cliente no se cuentan, pero los metadatos que se guardan para él se miden igual que los de un almacén alojado.
 
-## Qué cuenta para la cuota
+Un almacén con la limpieza desactivada conserva todos los objetos. Las instantáneas caducadas dejan de ofrecerse para restaurar, y el bucket crece hasta que se vuelva a registrar el mismo id con claves que puedan borrar.
 
-Los almacenes alojados, `home` y cualquier segunda región, se miden por bytes únicos almacenados físicamente, y sus bytes cuentan para la misma cuota del plan. `rdc backup usage` los muestra.
+## Relacionado
 
-Rediacc no almacena los bytes de un bucket de cliente y no cuentan para la cuota. Los metadatos que la cuenta guarda para él (filas de manifiesto, ejecuciones de verificación y objetos de índice) se miden igual que los de un almacén alojado.
-
-## Almacenes con la limpieza desactivada
-
-Un almacén cuyo borrado se rechaza conserva todos los objetos. La retención y la recolección de basura nunca borran de él. Cuando un snapshot caduca, el barrido lo marca como caducado en la cuenta, deja de ofrecerlo para restaurar y deja sus objetos en el bucket.
-
-`rdc backup status` y el resumen de salud de los backups informan del almacén como limpieza desactivada. El bucket sigue creciendo hasta que se añaden credenciales de borrado registrando de nuevo el mismo id con claves que puedan borrar.
+- [Copia de seguridad y restauración](/es/docs/backup-restore)
+- [Retención y almacenamiento](/es/docs/backup-restore-retention)
+- [Copias de seguridad programadas](/es/docs/backup-restore-schedules)

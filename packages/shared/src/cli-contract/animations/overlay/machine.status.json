@@ -1,0 +1,71 @@
+{
+  "command": "machine status",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-listing",
+      "titleKey": "console.animations.cmd.machine-status.steps.read-listing.title",
+      "detailKey": "console.animations.cmd.machine-status.steps.read-listing.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "renet_run"]
+    },
+    {
+      "id": "render-status",
+      "titleKey": "console.animations.cmd.machine-status.steps.render-status.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "name"
+    },
+    "sections": {
+      "from": "args",
+      "path": "system"
+    },
+    "repositories": {
+      "from": "output",
+      "path": "repositories"
+    },
+    "containers": {
+      "from": "output",
+      "path": "containers"
+    },
+    "jobs": {
+      "from": "output",
+      "path": "jobs"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.machine-status.badge.listed",
+      "summaryKey": "console.animations.cmd.machine-status.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.machine-status.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "`renet list all --json` (list-all) emits no step events; the machine time shows only as the executor's renet_run leg.",
+    "Only the client ticket step renderMachineStatus is named, and it runs after the job ends.",
+    "--strict exits 2 on health drift while the run itself succeeded: no event separates the two."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/machine/status.ts:1099",
+      "packages/cli/src/commands/machine/status.ts:1152",
+      "packages/cli/src/commands/machine/status.ts:1020",
+      "packages/cli/src/services/machine/machine-status.ts:69",
+      "packages/cli/src/services/executor/command-kind-session.ts:60",
+      "packages/cli/src/services/executor/command-kind-session.ts:88"
+    ]
+  }
+}

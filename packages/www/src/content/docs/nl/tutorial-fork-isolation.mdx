@@ -1,0 +1,52 @@
+---
+title: "Fork-isolatie in actie"
+description: "Fork een live PostgreSQL- en pgAdmin-app en bewerk die naast het origineel: het zichtbare bewijs dat forks onafhankelijk zijn."
+category: "Tutorials"
+tags:
+  - forking
+  - containers
+subcategory: advanced
+order: 9
+language: nl
+sourceHash: "3d9e0c6fc14cf243"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: fork-isolatie in actie](/assets/tutorials/tutorial-fork-isolation.cast)
+
+# Fork-isolatie in actie
+
+De [tutorial over forken](/nl/docs/tutorial-forking) liet de opdrachten zien. Deze laat zien wat ze betekenen: een live database-app, binnen seconden gekopieerd, vrij te bewerken in de browser, terwijl het origineel er niets van merkt.
+
+## De opzet
+
+![Een live database en zijn tweeling](/img/tutorials/tutorial-fork-isolation/slide-1.svg)
+
+Een echte PostgreSQL met een pgAdmin-interface, live op de server. Een fork is een directe tweeling van dat alles: dezelfde gegevens bij het ontstaan, daarna volledig gescheiden levens.
+
+## Stap 1: de live app
+
+<TutorialStep number={1} />
+
+## Stap 2: fork de app
+
+<TutorialStep number={2} />
+
+De video opent beide pgAdmins in de browser. Het origineel vraagt om een login, want productie blijft beveiligd. De fork opent meteen in de werkomgeving: forks zijn wegwerpsandboxes, dus de poort gaat opzij (de repository beslist dit zelf, op basis van of het een fork is).
+
+## Stap 3: twee werelden, één server
+
+<TutorialStep number={3} />
+
+Bewerk, verwijder of breek wat u wilt in de fork. Het origineel blijft gewoon werken. Dezelfde tabellen op het moment van forken, daarna voor altijd onafhankelijk.
+
+## Stap 4: gooi de fork weg
+
+<TutorialStep number={4} />
+
+Seconden om te maken, seconden om weg te gooien. Daardoor wordt “productie klonen, niets kapotmaken” een dagelijkse gewoonte in plaats van een bijzondere gebeurtenis.
+
+---
+
+Volgende: [Geheimen beheren](/nl/docs/tutorial-managing-secrets).

@@ -2,63 +2,54 @@
  * Container-tier config loading.
  *
  * The daemon tier reads an enrolled config off its own disk. The container tier
- * has no disk worth the name and no enrollment: it starts with nothing, and the
- * only key it will ever see is the one a client grants for a session. So the
- * config has to come down the wire, encrypted, and be opened in RAM with that
- * granted key.
+ * has no disk worth the name and no enrollment: it starts with nothing, and it
+ * never holds a key that opens a whole config. The config comes down the wire,
+ * encrypted, and a run opens only the slice of it its request carries.
  *
  * TWO SECRETS, TWO SOURCES, ON PURPOSE:
  *
  *   the config TOKEN , "may fetch the bytes". Minted by the account server for
  *                       the executor, against the executor's OWN credential.
- *   the config KEY   , "may open the bytes". Granted by the USER, per session,
- *                       over X25519, held in RAM only.
+ *   the slice KEYS   , "may open these leaves". Sealed by the USER beside each
+ *                       request on a granted session, held for that request only.
  *
- * Neither half is sufficient. An executor holding a config token and no grant
+ * Neither half is sufficient. An executor holding a config token and no slice
  * has an opaque blob. That split is the whole reason this tier can be defended:
- * the container never holds a durable secret, and the key dies with the session.
+ * the container never holds a durable secret, and no key outlives its request.
  *
  * WHY THE EXECUTOR MINTS ITS OWN TOKEN rather than the client handing one over:
  * config tokens ROTATE on use (three uses, then exhausted). Two holders of one
  * chain race each other and the loser's copy dies. A browser could absorb that
  * and re-bootstrap silently, but the CLI could not, bootstrap-session is
  * 2FA-gated, so a CLI whose config token died would need a human at a browser to
- * get its own `config remote` access back. Lending the executor the client's
+ * get its own `vault` access back. Lending the executor the client's
  * token would break the client as a side effect of using --proxy. Separate,
  * independently-rotating tokens keep the two apart.
  */
 
-import type { EncryptedConfigPayload } from '@rediacc/shared/config-crypto';
-import { ENVELOPE_VERSION, fromBase64, importAesKey } from '@rediacc/shared/config-crypto';
-import { fullConfigToRdcConfig } from '@rediacc/shared/config-crypto/rotation';
+import type { AiConfigs } from '@rediacc/shared/ai';
+import type { RunSlice } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
-import { decryptConfigPullPayload } from '@rediacc/shared/config-schema';
+import { memoryPolicyHighWater } from '../config/policy-record.js';
 import { deadlineFetch } from './account-fetch.js';
+import type { AgentGrantSessions } from './agent-grant-session.js';
 import { AuthError } from './auth.js';
-import { SessionError, type SessionPrincipal, SessionStore } from './sessions.js';
-
-/** What the account server hands an executor so it can fetch a member's config. */
-interface ExecutorGrant {
-  token: string;
-  storeId: string;
-  serverSecret: string;
-  configs: { configId: string; teamId: string | null; version: number }[];
-}
-
-interface PullResponse {
-  newServerToken: string;
-  sdk_derived: string;
-  configData: string;
-  envelope: EncryptedConfigPayload['envelope'];
-  hmac: string | null;
-}
+import { ConfigChain, type ExecutorGrant } from './config-writeback.js';
+import {
+  NO_SESSION_MESSAGE,
+  SessionError,
+  type SessionPrincipal,
+  SessionStore,
+  SliceRequiredError,
+} from './sessions.js';
+import { openSlicedConfig, sharedConfigOf, sliceRecorderOf } from './sliced-config.js';
 
 export interface ContainerConfigLoaderOptions {
   /** Account server base URL, e.g. https://eu.rediacc.cloud */
   accountUrl: string;
   /** The executor's own account token. Must carry proxy:exec. */
   executorToken: string;
-  /** The store holding the granted keys. Answers sessionFor(principal). */
+  /** The store holding the granted sessions. */
   sessions: SessionStore;
   fetchImpl?: typeof fetch;
 }
@@ -66,109 +57,215 @@ export interface ContainerConfigLoaderOptions {
 /**
  * Build the `loadConfig` the container tier injects into ServeDeps.
  *
- * The decrypted config is cached PER SESSION, which is the entire economic
- * argument for a warm container: the second command in a session pays no pull,
- * no decrypt, and no round trip. It is dropped when the session is, so a config
- * never outlives the key that opened it.
+ * The container tier holds no CEK (PLAN-config-modes D1), so this loader never
+ * opens a whole config: it refuses a request that names no session, and one on
+ * a sealed session that carries no slice (SliceRequiredError). A run reads its
+ * config through `loadSlicedConfig`.
  */
 export function createContainerConfigLoader(
   options: ContainerConfigLoaderOptions
-): (principal: SessionPrincipal) => Promise<RdcConfig> {
-  const accountUrl = options.accountUrl.replace(/\/+$/, '');
-  const doFetch = deadlineFetch(options.fetchImpl ?? globalThis.fetch);
+): (principal: SessionPrincipal, configSessionId?: string) => Promise<RdcConfig> {
+  return createContainerConfigLoaders(options).loadConfig;
+}
+
+/** The two loaders of the container tier: the session config, and a run's config slice. */
+export interface ContainerConfigLoaders {
+  loadConfig: (principal: SessionPrincipal, configSessionId?: string) => Promise<RdcConfig>;
+  /**
+   * The document of one run cut to its slice (sliced-config.ts, PLAN-config-unlock-security E12):
+   * pulled with the session's chain, opened with the slice's leaf keys only, and bound to a write
+   * recorder instead of a push. The session must be the principal's and still granted.
+   */
+  loadSlicedConfig: (
+    principal: SessionPrincipal,
+    configSessionId: string,
+    slice: RunSlice
+  ) => Promise<RdcConfig>;
+}
+
+/** Both container-tier loaders over one set of chains (see `createContainerConfigLoader`). */
+export function createContainerConfigLoaders(
+  options: ContainerConfigLoaderOptions
+): ContainerConfigLoaders {
+  const fetchImpl = options.fetchImpl ?? globalThis.fetch;
   const { sessions, executorToken } = options;
 
-  /** sessionId -> decrypted config. RAM only; never serialized, never written. */
-  const cache = new Map<string, RdcConfig>();
+  /** The cache key of what a session's grant names for one team (`grants` below). */
+  const storeKey = (sessionId: string, teamId: string | null): string =>
+    `${sessionId}\u0000${teamId ?? ''}`;
+  /** `${userId}\0${teamId}` -> the one config-token chain this container holds for that user and team. */
+  const chains = new Map<string, ConfigChain>();
+  /** The newest version of each policy record this container opened: an older one is a replay. */
+  const policyHighWater = memoryPolicyHighWater();
 
-  /** Drop cached configs whose session has gone. Nothing decrypted outlives its key. */
+  /** Drop cached grants whose session has gone. Nothing outlives its session. */
   const pruneDeadSessions = (): void => {
-    for (const sessionId of cache.keys()) {
+    for (const key of grants.keys()) {
+      const sessionId = key.slice(0, key.indexOf('\u0000'));
       try {
         sessions.principal(sessionId);
       } catch {
-        cache.delete(sessionId);
+        grants.delete(key);
       }
     }
   };
 
-  return async function loadConfig(
-    principal: SessionPrincipal,
-    configSessionId?: string
-  ): Promise<RdcConfig> {
-    pruneDeadSessions();
+  const chainFor = (principal: SessionPrincipal): ConfigChain => {
+    const key = `${principal.userId}\u0000${principal.teamId ?? ''}`;
+    let chain = chains.get(key);
+    if (!chain) {
+      chain = new ConfigChain({
+        accountUrl: options.accountUrl,
+        executorToken,
+        userId: principal.userId,
+        fetchImpl,
+      });
+      chains.set(key, chain);
+    }
+    return chain;
+  };
 
-    // A request that names its session (the console's X-Config-Session) gets THAT session's key, ownership-checked; one that does not falls back to the principal's latest grant (the CLI proxy path).
+  /** `${sessionId}\0${teamId}` -> what the session's grant names: the store, the target and the org config. */
+  const grants = new Map<
+    string,
+    Promise<{
+      storeId: string;
+      target: { configId: string; teamId: string | null };
+      orgConfigId: string | null;
+    }>
+  >();
+
+  const grantFor = (principal: SessionPrincipal, sessionId: string) => {
+    const key = storeKey(sessionId, principal.teamId);
+    let grant = grants.get(key);
+    if (!grant) {
+      grant = chainFor(principal)
+        .mint(sessionId)
+        .then((minted) => ({
+          storeId: minted.storeId,
+          target: pickConfig(minted.configs, principal.teamId),
+          orgConfigId: minted.configs.find((entry) => entry.teamId === null)?.configId ?? null,
+        }));
+      grants.set(key, grant);
+      grant.catch(() => {
+        if (grants.get(key) === grant) grants.delete(key);
+      });
+    }
+    return grant;
+  };
+
+  const loadSlicedConfig = async (
+    principal: SessionPrincipal,
+    configSessionId: string,
+    slice: RunSlice
+  ): Promise<RdcConfig> => {
+    pruneDeadSessions();
+    // Ownership first, as for the session config: a session another user opened is unknown here.
     const sessionId = sessions.sessionForExec(principal, configSessionId);
-    if (!sessionId) {
-      // Same message the store itself produces, so the client is told the one thing that will fix this rather than shown a stack trace.
+    if (!sessions.isSealed(sessionId)) {
       throw new SessionError(
-        'This session has no config key yet. Complete the key grant before running commands.'
+        'This session is not granted. Complete the key grant before running commands.'
       );
     }
-
-    // Touches the session (keeping it alive) and fails loudly if the key is gone.
-    const cek = sessions.requireCek(sessionId);
-
-    const cached = cache.get(sessionId);
-    if (cached) return cached;
-
-    // Minted for THIS principal under THIS session. The account server checks they are in the executor's org, an active config-store member, and the recorded grantor of the session (recordGrant below) before answering.
-    const grant = await mintExecutorGrant(principal.userId, sessionId);
-    const target = pickConfig(grant.configs, principal.teamId);
-
-    const pull = await pullConfig(grant.token, target.configId, target.teamId);
-
-    const payload: EncryptedConfigPayload = {
-      envelope: pull.envelope,
-      encryptedBlob: pull.configData,
-      hmac: pull.hmac,
-    };
-
-    // The key is the SESSION's, never the executor's, it has none of its own. The binding is the config the executor asked for: a blob the server serves for another store, config or team does not open (envelope v3 AAD).
-    const decrypted = await decryptConfigPullPayload(payload, {
-      cek,
-      sdkDerived: await importAesKey(fromBase64(pull.sdk_derived)),
-      binding: { storeId: grant.storeId, configId: target.configId, teamId: target.teamId },
-    });
-
-    const config = fullConfigToRdcConfig(decrypted);
-    cache.set(sessionId, config);
-    return config;
+    try {
+      const grant = await grantFor(principal, sessionId);
+      const recorder = await openSlicedConfig({
+        chain: chainFor(principal),
+        sessionId,
+        target: { storeId: grant.storeId, ...grant.target },
+        orgConfigId: grant.orgConfigId,
+        policyHighWater,
+        slice,
+      });
+      return recorder.config;
+    } catch (error) {
+      // The account no longer grants this session (its grant lapsed or its grantor was revoked): it is closed with its cached grant, and the coded 404 sends the client to grant a new session.
+      if (error instanceof SessionError && error.code) {
+        sessions.close(sessionId);
+        pruneDeadSessions();
+      }
+      throw error;
+    }
   };
 
-  async function mintExecutorGrant(userId: string, sessionId: string): Promise<ExecutorGrant> {
-    const response = await doFetch(`${accountUrl}/account/api/v1/configs/executor-token`, {
-      method: 'POST',
-      headers: {
-        authorization: `Bearer ${executorToken}`,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({ userId, sessionId }),
-    });
-    if (!response.ok) {
-      throw new SessionError(await describe(response, 'could not obtain a config token'));
-    }
-    return (await response.json()) as ExecutorGrant;
-  }
-
-  async function pullConfig(
-    configToken: string,
-    configId: string,
-    teamId: string | null
-  ): Promise<PullResponse> {
-    const query = teamId ? `?teamId=${encodeURIComponent(teamId)}` : '';
-    const response = await doFetch(
-      `${accountUrl}/account/api/v1/configs/${encodeURIComponent(configId)}${query}`,
-      {
-        headers: { 'X-Config-Token': configToken, 'x-config-envelope': String(ENVELOPE_VERSION) },
-      }
+  /**
+   * The executor holds no CEK (PLAN-config-modes D1): a session is granted only through a sealed
+   * channel, so the whole config never opens here. A request that reads the config carries its
+   * slice (`loadSlicedConfig`); one that does not is refused, naming the fix.
+   */
+  const refuseWholeConfig = (principal: SessionPrincipal, configSessionId?: string): never => {
+    pruneDeadSessions();
+    if (!configSessionId) throw new SessionError(NO_SESSION_MESSAGE);
+    // Ownership first: a session another user opened is unknown here, with the store's own message.
+    const sessionId = sessions.sessionForExec(principal, configSessionId);
+    if (sessions.isSealed(sessionId)) throw new SliceRequiredError();
+    throw new SessionError(
+      'This session is not granted. Complete the key grant before running commands.'
     );
-    if (!response.ok) {
-      throw new SessionError(await describe(response, 'could not fetch the config'));
-    }
-    return (await response.json()) as PullResponse;
+  };
+  const loadConfig = (principal: SessionPrincipal, configSessionId?: string): Promise<RdcConfig> =>
+    new Promise<RdcConfig>(() => refuseWholeConfig(principal, configSessionId));
+  return { loadConfig, loadSlicedConfig };
+}
+
+/**
+ * Route an agent-grant principal to its own grant session instead of the user-keyed `loadConfig`
+ * (PLAN-rmcp-agent-grants.md Design 4). The principal of a grant (`agentGrantId` set) names a session of
+ * `agentSessions`, which holds the one config the grant opens; every other principal goes to `userLoader`.
+ * A grant principal never reaches the user-keyed loader, even when the grant sessions are absent: it is
+ * refused, because that loader would look up the grant's synthetic user and say nothing useful.
+ */
+export function routeAgentPrincipals(
+  userLoader: (principal: SessionPrincipal, configSessionId?: string) => Promise<RdcConfig>,
+  agentSessions: AgentGrantSessions | undefined
+): (principal: SessionPrincipal, configSessionId?: string) => Promise<RdcConfig> {
+  return async (principal, configSessionId) => {
+    if (!principal.agentGrantId) return await userLoader(principal, configSessionId);
+    if (!agentSessions) throw new SessionError('This executor does not serve agent grants.');
+    return agentSessions.currentConfig(principal);
+  };
+}
+
+/**
+ * The AI profile sources of a chat, team over shared (D3 of PLAN-console-ai-providers): the config
+ * the request runs against, and the org's shared config beside it, opened through the same loader
+ * under the same session. A principal with no team runs against the shared config already, and an
+ * agent grant's principal has only its grant's config, so both get the one source. A team with no
+ * config of its own falls back to the shared one in `pickConfig`, which makes both sources the same
+ * document and changes nothing. A shared config that cannot be opened fails the request, as the
+ * team config would: a profile is never resolved against half of what the store holds.
+ */
+export function teamOverSharedAiConfigs(
+  loadConfig: (principal: SessionPrincipal, configSessionId?: string) => Promise<RdcConfig>
+): (
+  principal: SessionPrincipal,
+  config: RdcConfig,
+  configSessionId?: string
+) => Promise<AiConfigs> {
+  return async (principal, config, configSessionId) => {
+    if (principal.agentGrantId || !principal.teamId) return { team: config.ai };
+    const sliced = slicedAiSources(config);
+    if (sliced) return sliced;
+    const shared = await loadConfig({ ...principal, teamId: null }, configSessionId);
+    return { team: config.ai, shared: shared.ai };
+  };
+}
+
+/**
+ * The AI profile sources of a turn on a slice, or undefined for a turn on no slice: the shared
+ * profiles come from the shared slice sealed beside it, and a slice of the shared config itself (a
+ * team with no config of its own) is both sources. A team slice with no shared slice is refused.
+ */
+function slicedAiSources(config: RdcConfig): AiConfigs | undefined {
+  const sliced = sliceRecorderOf(config);
+  if (!sliced) return undefined;
+  const shared = sharedConfigOf(config) ?? (sliced.target.teamId === null ? config : undefined);
+  if (!shared) {
+    throw new SliceRequiredError(
+      "This AI turn runs on a team config's slice and carries no slice of the shared config, whose AI profiles it reads. Send the turn again from an unlocked console."
+    );
   }
+  return { team: config.ai, shared: shared.ai };
 }
 
 export interface ExecutorGrantRecorderOptions {

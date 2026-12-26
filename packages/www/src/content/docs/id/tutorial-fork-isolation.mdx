@@ -1,0 +1,52 @@
+---
+title: "Isolasi Fork dalam Praktik"
+description: "Fork aplikasi PostgreSQL + pgAdmin yang sedang berjalan dan edit berdampingan dengan aslinya: bukti visual bahwa fork berdiri sendiri."
+category: "Tutorials"
+tags:
+  - forking
+  - containers
+subcategory: advanced
+order: 9
+language: id
+sourceHash: "3d9e0c6fc14cf243"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Isolasi fork dalam praktik](/assets/tutorials/tutorial-fork-isolation.cast)
+
+# Isolasi Fork dalam Praktik
+
+[Tutorial forking](/id/docs/tutorial-forking) menunjukkan perintahnya. Tutorial ini menunjukkan artinya: aplikasi database yang sedang berjalan, disalin dalam hitungan detik, diedit bebas di browser, sementara aslinya tidak terpengaruh sama sekali.
+
+## Persiapan
+
+![Database yang berjalan dan kembarannya](/img/tutorials/tutorial-fork-isolation/slide-1.svg)
+
+PostgreSQL sungguhan dengan antarmuka pgAdmin, berjalan di server. Fork adalah kembaran instan dari semuanya: data yang sama saat dibuat, lalu hidup yang sepenuhnya terpisah sesudahnya.
+
+## Langkah 1: Aplikasi yang berjalan
+
+<TutorialStep number={1} />
+
+## Langkah 2: Buat fork
+
+<TutorialStep number={2} />
+
+Video membuka kedua pgAdmin di browser. Yang asli meminta login, karena produksi tetap dijaga. Fork langsung terbuka ke area kerja: fork adalah sandbox sekali pakai, jadi login dilewati (repositori sendiri yang memutuskan hal ini, berdasarkan apakah ia sebuah fork).
+
+## Langkah 3: Dua dunia, satu server
+
+<TutorialStep number={3} />
+
+Edit, hapus, rusak apa saja di fork. Yang asli tetap melayani. Tabelnya sama pada saat fork dibuat, lalu sepenuhnya terpisah sesudahnya.
+
+## Langkah 4: Buang
+
+<TutorialStep number={4} />
+
+Hitungan detik untuk membuat, hitungan detik untuk membuang. Itulah yang menjadikan "kloning produksi, tanpa merusak apa pun" kebiasaan harian, bukan peristiwa khusus.
+
+---
+
+Berikutnya: [Mengelola Rahasia](/id/docs/tutorial-managing-secrets).

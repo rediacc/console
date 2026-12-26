@@ -63,7 +63,7 @@ def _world(monkeypatch, events):
     monkeypatch.setattr(
         deploy_bench,
         "_remove_retired_secrets",
-        lambda _d, _run=None, region="eu": events.append(["retired", region]) or [],
+        lambda _d, _run=None, region="eu", **_k: events.append(["retired", region]) or [],
     )
     monkeypatch.setattr(
         deploy_bench,
@@ -157,6 +157,8 @@ def test_seeding_a_region_posts_to_that_regions_host(monkeypatch):
 def _main_world(monkeypatch, root, children=None):
     """`children` collects the region of each re-exec; the stub returns None (profile bound) so a single-region run proceeds in process."""
     monkeypatch.setattr(deploy_bench.shutil, "which", lambda _c: "/usr/bin/true")
+    # The scratch root has no secret-store.json.
+    monkeypatch.setenv("REDIACC_PROFILE_STORE", "bitwarden")
 
     def reexec(_argv, region="eu"):
         if children is not None:
@@ -167,7 +169,9 @@ def _main_world(monkeypatch, root, children=None):
     monkeypatch.setattr(deploy_bench.cf_auth, "resolve", lambda _a: deploy_bench.cf_auth.Auth("t"))
     monkeypatch.setattr(deploy_bench.cf_auth, "self_destruct", lambda _a: None)
     ran: list[str] = []
-    monkeypatch.setattr(deploy_bench, "_deploy", lambda _a, _r, region="eu": ran.append(region))
+    monkeypatch.setattr(
+        deploy_bench, "_deploy", lambda _a, _r, region="eu", **_kw: ran.append(region)
+    )
     return ran
 
 

@@ -58,6 +58,11 @@ export interface TestFunctionOptions {
   state?: 'online' | 'offline';
   checkpoint?: boolean;
   override?: boolean;
+  /**
+   * The grand (lineage root) GUID: a backup_push param, and for a fork's mount and up the `grand`
+   * param the CLI passes on every start (renet re-reads fork lineage from it each time, and a start
+   * without it records the fork as a grand repository).
+   */
   grand?: string;
   // backup_pull parameters
   sourceType?: 'machine' | 'storage';

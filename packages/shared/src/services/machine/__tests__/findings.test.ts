@@ -89,7 +89,10 @@ const FIXTURES: Record<string, Machine> = {
       },
     ],
     backup_coverage: {
-      repos: [{ age_days: 12 }, { age_days: -1, last_skipped_at: '2026-11-01T00:00:00Z' }],
+      repos: [
+        { guid: 'g1', age_days: 12 },
+        { guid: 'g2', age_days: -1, last_skipped_at: '2026-11-01T00:00:00Z' },
+      ],
     },
     license_statuses: [
       ...lic('valid', 1, { refreshRecommendedAt: '2020-01-01T00:00:00Z' }),
@@ -132,7 +135,7 @@ const PRODUCERS: [RegExp, string][] = [
   [/^Storage temperature high/, 'storage.temperature.high'],
   [/repository\(ies\) not mounted$/, 'repo.unmounted'],
   [/not backed up in over/, 'backup.stale'],
-  [/have never been backed up$/, 'backup.never'],
+  [/have never been backed up: /, 'backup.never'],
   [/due for refresh$/, 'license.refresh-due'],
   [/license\(s\) expired$/, 'license.expired'],
   [/machine ID mismatch$/, 'license.machine-mismatch'],
@@ -168,7 +171,7 @@ describe('findings table (X1)', () => {
 
   it('keeps the issue strings exactly as before', () => {
     const health = getMachineHealth(FIXTURES.everything);
-    expect(health.issues).toContain('1 repository(ies) not backed up in over 10 days');
+    expect(health.issues).toContain('1 repository(ies) not backed up in over 10 days: g1');
     expect(health.issues).toContain('1 container(s) in restart loop');
     expect(health.issues).toContain('Datastore usage high: 86%');
   });

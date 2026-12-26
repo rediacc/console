@@ -1,6 +1,6 @@
 ---
 title: Sécurité du compte et API
-description: Authentification, tokens API, gestion des sessions et modèle de permissions.
+description: Méthodes de connexion, tokens d'API, sessions, modèle de permissions et authentification de la CLI.
 category: Guides
 tags:
   - account
@@ -8,115 +8,88 @@ tags:
 subcategory: account
 order: 13
 language: fr
-sourceHash: "55c979711279a92e"
-sourceCommit: "b39f3ac8c45abda7c2352e34ec9c3305eda9e946"
+sourceHash: "a28aac8898e51ee2"
+sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
-### Authentification
+# Sécurité du compte et API
 
-Rediacc prend en charge plusieurs méthodes d'authentification :
+Rediacc authentifie les personnes dans le portail, ainsi que les scripts et les agents par des tokens d'API, et la CLI par un flux de code d'appareil. Trois couches de permissions déterminent ce que chacun peut faire.
 
-![Auth Flow](/img/account-auth-flow.svg)
+## Méthodes de connexion
 
-- **Mot de passe** : Connexion traditionnelle avec e-mail et mot de passe
-- **Magic Link** : Connexion sans mot de passe via un lien envoyé par e-mail (expire après 15 minutes)
-- **Authentification à deux facteurs (2FA)** : Basée sur TOTP avec codes de secours
+![Flux d'authentification](/img/account-auth-flow.svg)
 
-Lorsque la 2FA est activée, la connexion nécessite à la fois votre mot de passe (ou magic link) et un code TOTP à 6 chiffres.
+- **Mot de passe.** Adresse e-mail et mot de passe.
+- **Lien magique.** Un lien de connexion sans mot de passe envoyé par e-mail, valable 15 minutes.
+- **Authentification à deux facteurs.** Une application d'authentification (TOTP) avec des codes de secours. Lorsque la 2FA est activée, la connexion exige le mot de passe ou le lien magique, plus un code à 6 chiffres.
+- **Comptes liés.** Un compte Google, GitHub, Microsoft ou GitLab lié dans **Paramètres** permet de se connecter sans mot de passe. Une session ouverte ainsi doit prouver un facteur local, comme un code de l'application d'authentification, avant de modifier des identifiants. Voir [Authentification unique et comptes liés](/fr/docs/single-sign-on).
 
-### Tokens API
+Gérez le profil, le mot de passe et la 2FA dans [Activité, sessions et paramètres](/fr/docs/account-security-activity).
 
-Les tokens API authentifient les opérations de machine à machine (activation de licence CLI, vérifications d'état).
+Une fois que la configuration de la 2FA a affiché les codes de secours, le bouton `J'ai enregistré mes codes` note qu'ils sont conservés. Le bouton **Confirmer les codes de secours** des paramètres du compte fait la même chose plus tard. Régénérer les codes efface la confirmation, et la ligne Les codes de secours sont enregistrés de la liste de contrôle de sécurité la suit. Les propriétaires et les admins d'une organisation voient l'état à deux facteurs des membres dans [Sécurité de l'organisation](/fr/docs/organization-security).
 
-![API Token Lifecycle](/img/account-api-token-lifecycle.svg)
+## Tokens d'API
 
-**Portées :**
-- `license:read` -- Consulter l'état de l'abonnement et de la licence
-- `license:activate` -- Activer des machines et émettre des licences de dépôt
-- `subscription:read` -- Lire les détails de l'abonnement
+Les tokens d'API authentifient les opérations de machine à machine, comme l'activation de licence et les vérifications d'état.
 
-**Fonctionnalités de sécurité :**
-- Liaison IP : un token ne vaut que pour l'adresse IP de sa première requête ; une nouvelle adresse demande une vérification TOTP ou une nouvelle connexion (voir ci-dessous)
-- Portée par équipe : les tokens peuvent être restreints à une équipe spécifique
-- Révocation automatique : les tokens sont révoqués lorsque le créateur est supprimé de l'organisation
+![Cycle de vie d'un token d'API](/img/account-api-token-lifecycle.svg)
 
-Créer un token :
-```bash
-# Via le portail : API Tokens > Create
-# La valeur du token est affichée une seule fois -- conservez-la en sécurité
-```
+1. Ouvrez **Jetons** dans le portail et sélectionnez **+ Créer un jeton**.
+2. Choisissez les portées et, si vous le souhaitez, une équipe.
+3. Copiez le token. La valeur n'est affichée qu'une seule fois.
 
-#### Quand l'adresse IP change
+Un token est lié à l'adresse IP de sa première requête, peut être restreint à une équipe et est révoqué lorsque son créateur quitte l'organisation.
 
-Un token lié à une adresse IP est refusé depuis toute autre adresse, par exemple quand le fournisseur d'accès attribue une nouvelle adresse. La CLI se charge du transfert :
+### Lorsque l'adresse IP change
 
-- **Terminal interactif, 2FA activée** : la CLI demande le code à 6 chiffres de l'application d'authentification, transfère le token vers la nouvelle adresse et relance la commande. Les codes de secours ne sont pas acceptés pour un transfert.
-- **Scripts et CI (sans terminal)** : la commande échoue et indique les deux solutions : lancer une fois n'importe quelle commande `rdc` dans un terminal interactif (par exemple `rdc subscription status`) et saisir le code, ou lancer `rdc subscription login`.
-- **2FA désactivée** : le token ne peut pas être transféré. `rdc subscription login` en émet un nouveau et, avec la 2FA activée, le prochain transfert ne demande qu'un code.
-- **Codes erronés** : 5 codes erronés en 15 minutes bloquent le transfert, d'abord pendant 5 minutes, puis deux fois plus longtemps à chaque fois, jusqu'à 1 heure. Après 4 blocages, le transfert est désactivé pour ce token jusqu'au prochain `rdc subscription login`.
-- **Les tokens d'executor** avec une liaison IP `unbound` ou `cloudflare` ne sont pas concernés.
+Un token est refusé depuis toute adresse autre que la sienne, par exemple après l'attribution d'une nouvelle adresse par un fournisseur d'accès.
 
-Chaque transfert apparaît dans le journal d'activité du portail, avec l'ancienne et la nouvelle adresse.
+- **Terminal interactif avec 2FA activée.** La CLI demande le code à 6 chiffres, déplace le token vers la nouvelle adresse et relance la commande. Les codes de secours ne sont pas acceptés pour un déplacement.
+- **Scripts et CI.** La commande échoue et propose deux solutions : exécuter une fois une commande `rdc` quelconque dans un terminal interactif, par exemple `rdc auth status`, puis saisir le code, ou exécuter `rdc auth login`.
+- **2FA désactivée.** Le token ne peut pas être déplacé. `rdc auth login` en émet un nouveau.
+- **Codes erronés.** 5 codes erronés en 15 minutes verrouillent le déplacement, d'abord pendant 5 minutes, puis deux fois plus longtemps à chaque verrouillage, jusqu'à 1 heure. Après 4 verrouillages, le token ne peut plus être déplacé avant le prochain `rdc auth login`.
 
-### Flux de code d'appareil
+Chaque déplacement apparaît dans le journal d'activité du portail avec l'ancienne et la nouvelle adresse.
 
-La CLI peut s'authentifier sur les machines sans écran en utilisant le flux de code d'appareil :
-
-![Device Code Flow](/img/account-device-code-flow.svg)
+## Se connecter à la CLI
 
 ```bash
-rdc subscription login
-# Affiche : Entrez le code XXXX-XXXX-XX sur https://www.rediacc.com/account/authorize
-# Après approbation, la CLI reçoit automatiquement les identifiants
+rdc auth login
 ```
 
-Le rattachement d'une configuration à [Config Storage](/fr/docs/config-storage) passe par une demande distincte, qui transite elle aussi par le serveur de compte. Elle est liée au compte avec lequel le CLI est connecté, le lien garde ses secrets après le `#` pour qu'ils restent hors des journaux du serveur, et l'utilisateur saisit sur la page d'approbation un code d'appairage affiché dans le terminal. La demande expire au bout de 10 minutes.
+La commande affiche un code et une adresse comme `/account/authorize`. L'approbation du code dans un navigateur termine la connexion, ce qui fonctionne aussi sur les machines sans écran. Pour l'automatisation, transmettez un token avec `rdc auth login --token -` ou définissez `REDIACC_TOKEN`.
 
-### Config Storage
+Le [stockage de configuration](/fr/docs/config-storage) utilise une approbation distincte, liée au compte connecté et qui expire après 10 minutes. Le [modèle de sécurité](/fr/docs/security-model) explique qui peut voir quoi.
 
-Pour une configuration chiffrée et synchronisée avec le serveur, consultez [Config Storage](/fr/docs/config-storage) pour le guide complet. Config storage utilise :
-- Chiffrement zéro-knowledge (le serveur ne voit jamais le texte en clair)
-- Dérivation de clés basée sur passkey (WebAuthn + PRF)
-- Tokens rotatifs avec rotation par requête
+## Sessions
 
-### Sécurité des sessions
+| Session | Durée de vie | Renouvellement |
+|---|---|---|
+| Accès | 15 minutes | Automatique via la session d'actualisation |
+| Actualisation | 7 jours | Renouvelée à chaque utilisation |
+| Élevée | 10 minutes | Exige une nouvelle authentification |
 
-| Type de token | Durée de vie | Stockage | Rafraîchissement |
-|---------------|-------------|----------|------------------|
-| Access Token (JWT) | 15 minutes | Cookie HttpOnly | Automatique via refresh token |
-| Refresh Token | 7 jours | Cookie HttpOnly | Rotation à chaque utilisation |
-| Session élevée | 10 minutes | Côté serveur | Déclenché par réauthentification |
+Les sessions élevées protègent les actions sensibles : changement de mot de passe et d'e-mail, configuration de la 2FA, transferts de propriété et actions d'administration destructrices.
 
-Les sessions élevées sont requises pour les opérations sensibles : changements de mot de passe, changements d'e-mail, configuration 2FA, transferts de propriété et actions administratives destructives.
+## Couches de permissions
 
-### Modèle de permissions
+![Flux des permissions](/img/account-permission-flow.svg)
 
-Rediacc utilise trois couches de permissions indépendantes :
+1. **Rôle système.** Accès à l'administration du système.
+2. **Rôle d'organisation.** Propriétaire, administrateur ou membre.
+3. **Rôle d'équipe.** Administrateur d'équipe ou membre. Les propriétaires et administrateurs de l'organisation ne sont pas soumis aux contrôles d'équipe.
 
-![Permission Flow](/img/account-permission-flow.svg)
+Une requête vers une ressource d'équipe doit passer toutes les couches qui s'appliquent.
 
-**Couche 1 : Rôle système** -- Détermine l'accès aux endpoints d'administration système.
+## Agents IA
 
-**Couche 2 : Rôle d'organisation** -- Contrôle ce qu'un utilisateur peut faire au sein de son organisation (owner, admin, member).
+`rdc` classe chaque invocation comme humaine ou comme agent à partir des signaux d'environnement et de la filiation des processus. Les agents reçoivent un jeu de permissions réduit, et chaque décision est écrite dans le journal d'audit local de la CLI, un fichier sur la machine où `rdc` s'exécute. Vérifiez le journal avec `rdc config audit verify`. La matrice complète se trouve dans [Sécurité et garde-fous des agents IA](/fr/docs/ai-agents-safety).
 
-**Couche 3 : Rôle d'équipe** -- Limite l'accès aux ressources spécifiques de l'équipe (team_admin, member). Les propriétaires et administrateurs de l'organisation contournent les vérifications de rôle d'équipe.
+## Voir aussi
 
-Chaque requête API passe par toutes les couches applicables en séquence. Une requête vers un endpoint de portée équipe doit satisfaire l'authentification de session, l'appartenance à l'organisation et l'accès à l'équipe.
-
-### Canaux de mise à jour
-
-La CLI prend en charge deux canaux de publication :
-- **edge** (par défaut) : Dernières fonctionnalités, mis à jour à chaque publication
-- **stable** : Promu depuis edge après une période de stabilisation de 7 jours ; choisissez ce canal pour une cadence de mise à jour conservatrice
-
-```bash
-rdc update --channel stable    # Passer à stable
-rdc update --channel edge      # Revenir à edge
-rdc update --status            # Afficher le canal actuel
-```
-
-### Posture de sécurité CLI pour les agents IA
-
-Les agents de codage qui invoquent `rdc` constituent une vraie surface d'attaque, et nous les traitons donc comme un principal distinct. Chaque invocation de `rdc` est classée au démarrage comme **humaine** ou **agent** sur la base de signaux d'environnement (CLAUDECODE, GEMINI_CLI, COPILOT_CLI, CURSOR_TRACE_ID, REDIACC_AGENT) et d'un parcours de l'arborescence `/proc` sous Linux. La détection est au mieux-effort. Un wrapper déterminé peut usurper les variables d'environnement, d'où l'importance du parcours de l'arborescence. Les agents bénéficient d'un ensemble de permissions réduit : les mutations de configuration sensibles nécessitent la barrière de connaissance (`--current <ancienne-valeur>`), l'éditeur interactif est refusé sans une dérogation `REDIACC_ALLOW_CONFIG_EDIT` vérifiée par l'arborescence, et `--reveal` sur toute commande d'affichage est bloqué. Chaque décision (autoriser, refuser ou accorder `--reveal`) écrit une ligne JSONL chaînée par hachage dans `~/.config/rediacc/audit.log.jsonl`. Exécutez `rdc config audit verify` pour vérifier l'intégrité de la chaîne.
-
-Voir [Sûreté et garde-fous des agents IA](/fr/docs/ai-agents-safety) pour la matrice complète de ce que les agents peuvent et ne peuvent pas faire, des exemples de la barrière de connaissance et la mécanique de dérogation de portée.
+- [Gestion des comptes](/fr/docs/account-management)
+- [Activité, sessions et paramètres](/fr/docs/account-security-activity)
+- [Authentification unique et comptes liés](/fr/docs/single-sign-on)
+- [Modèle de sécurité](/fr/docs/security-model)
+- [Canaux de publication](/fr/docs/release-channels)

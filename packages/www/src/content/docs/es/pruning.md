@@ -1,240 +1,96 @@
 ---
-title: "Limpieza"
-description: "Eliminar copias de seguridad huérfanas, snapshots obsoletos, imágenes de repositorio y restos de configuración local para recuperar espacio en disco y mantener el estado coherente."
-category: "Guides"
+title: Limpieza
+description: "Elimina los artefactos huérfanos del datastore, las imágenes de repositorios desconocidos y los restos de la configuración local para recuperar espacio en disco y mantener el estado coherente."
+category: Guides
 tags:
   - storage
   - operations
 subcategory: data-protection
 order: 12
 language: es
-sourceHash: "7f1821cd35a53d7b"
-sourceCommit: "3bd4b6e7faf8cd6cb396d19e31b222cbc97d1ff4"
+sourceHash: "a63464e9e3a3cc7c"
+sourceCommit: "ef975d74822133e39fbc895373b1091e5d4bf30c"
 ---
 
 # Limpieza
 
-La limpieza barre el estado que ya no corresponde a un recurso vivo. Dos comandos cubren dos ámbitos diferentes. Los snapshots del almacenamiento fragmentado no son uno de ellos: el servidor los poda según una [política de retención](#backup-snapshots), por linaje y flujo de backup.
+La limpieza elimina el estado que ya no corresponde a ningún recurso activo. Dos comandos cubren dos ámbitos, y cada uno funciona sin el otro. Ambos aplican los cambios por defecto, así que ejecuta antes `--dry-run`. Una simulación no escribe nada, ni en la máquina ni en la configuración.
 
-| Comando | Qué limpia | Dónde reside la fuente de verdad |
-|---|---|---|
-| `rdc machine prune <machine>` | Artefactos del datastore en la máquina (siempre); imágenes de repositorio huérfanas o desconocidas (opt-in) | Configuración local del CLI + el espejo `.interim/state` de la máquina |
-| `rdc config prune` | Restos en la configuración local (caché de certificados, archivos expirados, referencias cruzadas colgantes) | Solo la configuración local del CLI |
+| Comando | Limpia |
+|---|---|
+| `rdc machine prune <machine>` | Artefactos del datastore en la máquina y, opcionalmente, las imágenes de repositorios huérfanos o desconocidos |
+| `rdc config prune` | Restos en la configuración local: caché de certificados, archivos caducados, referencias colgantes |
 
-Los dos son independientes. Puedes ejecutar cualquiera sin el otro. Comparten un modelo de seguridad común descrito en [Modelo de seguridad](#safety-model) más abajo.
+Las instantáneas del almacén de fragmentos no se limpian aquí. El servidor las poda según una [política de retención](/es/docs/backup-restore-retention). Para recuperar espacio dentro de repositorios activos, usa [`rdc repo trim`](/es/docs/repositories-storage#reclaim-space-with-trim).
 
-La limpieza elimina el estado que dejaron atrás los recursos eliminados. Para recuperar el espacio ocupado por repositorios *activos* (bloques que sus sistemas de archivos han liberado pero el pool sigue reteniendo), use [`rdc repo trim`](/es/docs/repositories#reclaim-space-trim) en su lugar; los dos son complementarios.
-
-## Verificación previa de seguridad de montaje
-
-`machine prune --prune-unknown` ejecuta una **verificación previa de seguridad de montaje** antes de eliminar cualquier cosa: consulta a la máquina por los repositorios actualmente montados o en ejecución, los intersecta con los candidatos a eliminación y **se niega a eliminar un candidato que sigue vivo en la máquina**. Eliminar la imagen de un repositorio vivo es un peligro real de pérdida de datos. La verificación previa hace imposible que ocurra por accidente.
-
-Para anular esto (raro; solo cuando genuinamente sabes que el estado vivo es incorrecto), pasa `--force-delete-mounted`. Esta es una bandera independiente de `--force` (que controla el período de gracia del archivo) por lo que ambas vías de escape se mantienen distintas.
-
-## Snapshots de respaldo
-
-Los snapshots subidos con `rdc backup snapshot` viven en el almacenamiento fragmentado, y el servidor los poda. No existe un comando de prune en el cliente: declara cuánto historial conservar y el servidor elimina el resto.
-
-Una política pertenece al linaje de un repositorio, así que un repositorio y sus forks la comparten, y se puede sobrescribir para un flujo de backup (un repositorio en una máquina). Además, cada flujo conserva sus snapshots más recientes y su ancla actual diga lo que diga la política, así que una pasada nunca deja un flujo varado.
+## Limpieza de la máquina
 
 ```bash
-# Mostrar la política actual y de dónde procede
-rdc backup retention my-app
-
-# Ver qué borraría la próxima pasada y cuánto espacio liberaría, sin borrar
-rdc backup retention preview my-app
-
-# Conservar 7 snapshots diarios, 4 semanales y 6 mensuales
-rdc backup retention set my-app --keep-daily 7 --keep-weekly 4 --keep-monthly 6
-
-# Sobrescribir un solo flujo
-rdc backup retention set my-app --stream <stream-id> --keep-last 3
-
-# Volver a conservar todos los snapshots
-rdc backup retention clear my-app
-
-# Borrar un único snapshot ahora; la siguiente recolección de basura libera sus datos exclusivos
-rdc backup snapshots delete my-app <snapshot-id>
-```
-
-Las reglas de la política están en [Respaldo y restauración](/es/docs/backup-restore#retention); `rdc backup usage` muestra lo que contiene el almacén ahora mismo.
-
-## Machine Prune
-
-Limpia recursos en la máquina en tres fases. La fase 1 siempre se ejecuta; las fases 2 y 3 son opt-in y pueden combinarse.
-
-### Fase 1: Limpieza del datastore (siempre se ejecuta)
-
-Elimina todo lo que queda cuando se borra un repositorio o se retira una convención de nomenclatura. Cada categoría se escanea de forma independiente. Ejecutar prune de forma repetida es seguro: es una única pasada idempotente, por lo que los huérfanos que la última ejecución pasó por alto se capturan en la siguiente.
-
-| Categoría | Qué elimina |
-|-----------|-------------|
-| Directorios de montaje vacíos | Directorios `mounts/<guid>/` sin una imagen de repositorio que los respalde |
-| Directorios inmóviles huérfanos | Directorios `immovable/<guid>/` sin una imagen de repositorio que los respalde |
-| Archivos de bloqueo obsoletos | `repositories/.lock-<guid>` de repos eliminados |
-| Snapshots de respaldo obsoletos | `.snapshot-*` y `.backup-*` dejados por ejecuciones de respaldo interrumpidas |
-| Directorios sandbox de VS Code huérfanos | `.interim/sandbox/<name>` de repos que ya no están activos en la máquina |
-| Cadenas iptables huérfanas | Cadenas `REDIACC_WILDCARD_<N>` y `DOCKER_ISOLATED_NET_<N>` de redes eliminadas |
-| Entradas huérfanas en authorized_keys | Líneas `sandbox-gateway <repo> --guid <uuid>` cuyo `--guid` ya no corresponde a un directorio de montaje activo |
-
-El escaneo de authorized_keys revisa `/home/*/.ssh/authorized_keys` y `/root/.ssh/authorized_keys`. Una entrada se conserva solo si su etiqueta `--guid` se corresponde con el GUID de un directorio de montaje vivo, por lo que los repos actualmente desplegados en la máquina siempre se preservan independientemente de si su nombre aparece en algún lugar del disco. Las entradas heredadas, escritas antes de que renet empezara a añadir la etiqueta `--guid`, no se pueden validar y siempre se reportan como huérfanas.
-
-```bash
-# Dry-run, muestra qué se eliminaría (sin cambios aplicados)
 rdc machine prune server-1 --dry-run
-
-# Ejecutar limpieza
 rdc machine prune server-1
 ```
 
-> **Limpieza en cascada.** Algunas categorías dependen de otras anteriores. Por ejemplo, eliminar directorios de montaje vacíos puede dejar expuestos sandbox huérfanos adicionales cuyo montaje de respaldo acaba de desaparecer. Ejecutar `rdc machine prune` una segunda vez captura la cascada y completa la limpieza. El último dry-run termina con `No orphaned resources found. Datastore is clean.` cuando ya no queda nada por hacer.
+La ejecución básica limpia lo que dejan los repositorios eliminados: directorios de montaje vacíos, archivos de bloqueo obsoletos, instantáneas de ejecuciones de copia interrumpidas, sandboxes huérfanos de VS Code, cadenas de cortafuegos huérfanas y entradas huérfanas de `authorized_keys` de SSH de repositorios que ya no están activos. Algunas categorías dejan al descubierto otras, así que una segunda ejecución recoge la cascada. Un datastore limpio termina la simulación con `No orphaned resources found. Datastore is clean.`
 
-### Fase 2: `--orphaned-repos` (gruesa)
+### Eliminar imágenes de repositorios
 
-Con `--orphaned-repos`, el CLI también elimina imágenes de repositorios en la máquina que no aparecen en **ningún** archivo de configuración local.
+Dos opciones explícitas eliminan también imágenes de repositorios. Ambas comprueban antes: un repositorio montado o en ejecución en la máquina se notifica y se omite, y `--force-delete-mounted` lo anula.
 
-```bash
-rdc machine prune server-1 --orphaned-repos --dry-run
-rdc machine prune server-1 --orphaned-repos
-```
+- `--orphaned-repos` es tosca. Elimina todas las imágenes que ningún archivo de configuración de `~/.config/rediacc/` nombre, incluidos los forks hechos con otras herramientas.
+- `--prune-unknown` es quirúrgica, y la opción para la limpieza rutinaria. Elimina solo las imágenes que no están en ninguno de esos archivos de configuración y no llevan marca de fork en el espejo de estado de la máquina.
 
-Esto es **grueso**. Elimina todo lo que no esté en tu configuración local, incluyendo bifurcaciones legítimas gestionadas por otras herramientas o por la copia del CLI de otro operador. Si el espejo `.interim/state` de renet identifica correctamente un repositorio como una bifurcación pero la configuración local nunca lo ha visto, esta fase aun así lo elimina. Prefiere la fase 3 (`--prune-unknown`) cuando quieras ser conservador.
+Una imagen que una configuración nombra nunca se elimina, y tampoco la imagen de la que desciende un fork configurado. Para quitar una imagen padre así, elimina primero sus forks: la ejecución los nombra. `--force` solo pone fin al periodo de gracia de las imágenes archivadas. No omite ninguna pregunta. De una configuración almacenada en el servidor de cuentas se leen tanto la copia del servidor como el archivo local, así que un cambio local aún no subido también cuenta. Si una configuración no se puede leer, la ejecución se rechaza, también con `--force`, y el comando termina con un código distinto de cero.
 
-### Fase 3: `--prune-unknown` (quirúrgico)
+Justo antes de cada eliminación se vuelven a leer la máquina y todas las configuraciones. Una imagen que entretanto se haya montado, restaurado o registrado se omite, y la ejecución indica por qué. Cuando una configuración deja de poder leerse a mitad del proceso, la ejecución se detiene, informa de lo que eliminó y de lo que dejó, también en JSON, y termina con 1.
 
-Con `--prune-unknown`, el CLI elimina solo repos que **ambas** señales no logran clasificar: no están en ninguna configuración local **y** no tienen entrada marcada como bifurcación en el espejo `.interim/state` de la máquina (consulta [Repositorios. Columna `Type`](/es/docs/repositories#type-column-and-the-state-mirror)).
+En la consola web, y a través de `rdc serve`, una ejecución lee una sola configuración. Lista las imágenes que esa misma configuración archivó y no elimina ninguna. Ejecuta el comando con `rdc` en un ordenador para eliminarlas.
+
+### Eliminar imágenes desconocidas con `--prune-unknown`
 
 ```bash
 rdc machine prune server-1 --prune-unknown --dry-run
 rdc machine prune server-1 --prune-unknown
 ```
 
-En la práctica `--prune-unknown` es lo que quieres para la limpieza rutinaria; `--orphaned-repos` solo es correcto cuando estás seguro de que tu configuración local es el inventario completo y autoritativo de cada repo en la máquina. Tanto los huérfanos heredados previos al espejo como los repos cuya entrada de configuración fue eliminada por error caen en el grupo "unknown". Son genuinamente inciertos, y la bandera quirúrgica le pide al operador que reconozca eso explícitamente.
+Los repositorios creados antes de que existiera el espejo de estado y no vueltos a montar desde entonces aparecen como `unknown` en `rdc repo list -m`, sean lo que sean. Revisa la simulación antes de eliminar.
 
-La verificación previa de seguridad de montaje también se ejecuta en esta fase: un repo actualmente montado en `--machine` se reporta y se omite a menos que se pase `--force-delete-mounted`.
+Al iniciar un fork con `rdc repo up` queda registrado que es un fork, y `--prune-unknown` nunca elimina un fork registrado. Solo se puede iniciar así un repositorio que una configuración nombre. Un repositorio original solo está protegido por una configuración que este equipo pueda leer. Cuando una imagen de la lista pertenezca a una configuración de otro equipo, no ejecutes aquí el comando sin `--dry-run`: la ejecución puede eliminar esa imagen.
 
-```bash
-# Combinado: limpieza completa de la máquina con la ruta quirúrgica consciente de bifurcaciones
-rdc machine prune server-1 --prune-unknown
-```
+La ejecución enumera el GUID, el tamaño y la antigüedad de cada imagen y las configuraciones que ha leído. Las configuraciones de otros ordenadores no están entre ellas, así que en la lista puede haber una imagen que alguna de ellas use.
 
-## Config Prune
+## Limpieza de la configuración
 
-Barre los restos obsoletos **dentro del archivo de configuración local** en `~/.config/rediacc/<config>.json`. Puramente local. Sin SSH, sin llamadas a renet. Se limpian tres categorías:
+`rdc config prune` trabaja solo sobre el archivo de configuración local, sin SSH. Limpia tres grupos:
 
-1. **Entradas de la caché de certificados ACME** cuyo anclaje (GUID, nombre de repositorio o nombre de máquina) ya no está en la configuración activa. Los comodines de certificado nunca pueden enrutar a ninguna parte, por lo que son peso muerto.
-2. **Repositorios archivados expirados** en `resources.deletedRepositories[]`. Entradas cuyo `deletedAt` es más antiguo que `defaults.pruneGraceDays` (por defecto 7 días). Las entradas dentro del período de gracia se reportan (con días restantes) y se conservan.
-3. **Referencias cruzadas colgantes** entre categorías de configuración:
-   - Entradas en `resources.machines.<m>.backupStrategies[]` que nombran una estrategia que ya no existe.
-   - Entradas en `resources.backupStrategies.<s>.exclude[]` e `include[]` que nombran un repositorio que ya no existe.
+1. **Entradas de la caché de certificados** cuyo repositorio, máquina o GUID ya no está en la configuración.
+2. **Repositorios archivados caducados**, eliminados hace más de 90 días, cuando otra entrada de la configuración tiene la misma clave de disco. Una entrada que contiene la única copia de una clave de disco se conserva, por antigua que sea, y el comando la nombra. Las entradas más recientes se notifican con los días restantes.
+3. **Referencias colgantes**: una máquina vinculada a una estrategia que ya no existe, y filtros de estrategia que nombran un repositorio que ya no existe. Un repositorio de la lista `--include` de una estrategia de copia de seguridad solo se quita cuando se ha eliminado, o después de una pregunta, porque una aplicación a la que se cambió el nombre perdería su copia de seguridad. Cuando se sabe con certeza su nombre nuevo, la lista lo adopta. El último nombre de una lista siempre se queda, ya que una lista vacía significa todos los originales.
 
 ```bash
-# Solo previsualizar
 rdc config prune --dry-run
-
-# Aplicar (comportamiento por defecto)
 rdc config prune
-
-# Restringir a una categoría
 rdc config prune --certs-only
 rdc config prune --archives-only
 rdc config prune --refs-only
-
-# Eliminar TODOS los repositorios archivados independientemente del período de gracia
-rdc config prune --purge-archived
-
-# Anular la ventana de gracia del archivo para esta invocación
-rdc config prune --grace-days 30
 ```
 
-### Lo que NO toca
+| Opción | Efecto |
+|------|--------|
+| `--purge-archived` | Elimina todos los repositorios archivados con su clave de disco, sin tener en cuenta la antigüedad. Las copias de seguridad de estos repositorios ya no se podrán abrir. El comando muestra cada uno, marca las únicas copias de una clave y pide a una persona que escriba el número de registros. Se rechaza a los agentes |
+| `--orphan-repos` | Mueve al archivo las entradas de repositorios que no están en ninguna máquina. Cada una conserva su clave de disco y los secretos del repositorio. Una IA solo hace esto con la aprobación de una persona. Ejecuta antes `rdc config reconcile` |
+| `--gone-machine-repos` | Archiva las entradas situadas en una máquina que ya no está en la configuración. Selecciona solo este grupo |
 
-- Recursos activos (máquinas, repositorios, estrategias de respaldo, proveedores de la nube).
-- Credenciales, el bloque de cuenta, el bloque de cifrado, defaults.
-- Entradas en `knownHosts` (la ruta de auto-actualización es `rdc machine scan-keys`).
-- El array de blob de certificado comprimido (`infra.acmeCertCache.<base>.data[]`) se reconstruye automáticamente desde la lista de certificados limpiada; no pierdes ninguna cadena que aún cubra un nombre conservado.
+Los recursos activos, las credenciales, el bloque de cuenta y los hosts conocidos nunca se tocan.
 
-### Ejemplo trabajado
+## Seguridad
 
-Salida de una ejecución real en una máquina con cuatro comodines de GUID huérfano y dos comodines de nombre de máquina obsoletos:
+- **Varias configuraciones.** Las dos opciones leen todos los archivos de configuración del ordenador, así que un repositorio en `production.json` sobrevive a una limpieza contra `staging.json`. Una configuración obsoleta pierde esa protección.
+- **Entradas archivadas.** Un repositorio eliminado con `--archive-config` se puede restaurar con `rdc repo admin archive restore <guid>`. Pasados 90 días, ambos comandos de limpieza eliminan la entrada, salvo que contenga la única copia de su clave de disco. Una entrada así solo desaparece cuando una persona la elimina definitivamente con `rdc repo admin archive purge <guid>`.
+- **Periodo de gracia de las imágenes.** Las dos opciones dejan la imagen de un repositorio archivado en la máquina durante 7 días, salvo que se indique `--force`. `--grace-days` prevalece sobre `defaults.pruneGraceDays`, que prevalece sobre 7. Define el valor predeterminado con `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. No acorta los 90 días. Cuando los relojes del ordenador y de la máquina difieren, cuenta el más atrasado.
+- **Máquinas y datastores completos.** `rdc machine deprovision` y `rdc datastore delete` se rechazan mientras la configuración actual no nombre alguna imagen que hay dentro, o cuando no se pueden listar las imágenes. `--force` no cambia eso. Una máquina que ya no existe o que ya no responde se quita de la configuración con `rdc machine remove`, que no destruye nada.
 
-```text
-Scanning local config for stale leftovers...
-6 cert cache entry/entries would be removed:
-  *.linode-1.rediacc.io  (unknown machine linode-1)
-  *.marketing.linode-1.rediacc.io  (unknown machine linode-1)
-  *.5b749533-99be-446c-9fe3-e6d0eec905a6.hostinger.rediacc.io  (unknown GUID 5b749533-…)
-  *.5d09f3a6-9558-4df1-8a6e-b63140a6a7a6.hostinger.rediacc.io  (unknown GUID 5d09f3a6-…)
-  *.e18d8c0f-367e-43c7-919e-2dbc59db4b5e.hostinger.rediacc.io  (unknown GUID e18d8c0f-…)
-  *.9806c9b8-6bfb-4a87-9eaa-4b757ce1daca.hostinger.rediacc.io  (unknown GUID 9806c9b8-…)
-Dry run: 6 change(s) would be applied. Re-run without --dry-run to commit.
-```
+## Relacionado
 
-Los nombres de certificado cuyo anclaje es una máquina, repositorio o GUID vivo se dejan en paz, al igual que los comodines de etiqueta única `<service>.<base>` o raíz `*.<base>`.
-
-## Backfill del espejo de estado de migración
-
-El espejo `.interim/state/<guid>/.rediacc.json` que alimenta `--prune-unknown` y la columna `Type` en `rdc repo list -m` se escribe:
-
-- **En el momento de la bifurcación** (`rdc repo fork`). Inmediatamente, incluso antes de que la bifurcación se monte alguna vez.
-- **En cada guardado de estado** (`rdc repo up` y cualquier operación que actualice el estado del repositorio). Para repos que se crearon antes de que se desplegara el código del espejo.
-
-Los repositorios que se crearon **antes de que existiera el espejo y no se han remontado desde la actualización** no tienen archivo de espejo. Aparecen como `unknown` en `rdc repo list -m` aunque algunos sean legítimamente bifurcaciones. Para corregir esto en huérfanos heredados, ejecuta el backfill de una sola vez en la máquina:
-
-```bash
-sudo /usr/local/bin/renet repository backfill-state-mirror \
-    --datastore /mnt/rediacc \
-    --mark-as-fork <guid1>,<guid2>,<guid3>
-```
-
-El backfill copia el estado vivo dentro del volumen al espejo para los repos actualmente montados y escribe un espejo sintético marcado como bifurcación para cualquier GUID que enumeres bajo `--mark-as-fork`. Tras el backfill, los respaldos programados dejan de cargar las bifurcaciones listadas (la canalización de carga comprueba el espejo en busca de `is_fork: true`).
-
-## Modelo de seguridad
-
-Ambos comandos adoptan un enfoque seguro por defecto en configuraciones múltiples.
-
-### Reconocimiento de múltiples configuraciones
-
-`machine prune --orphaned-repos` escanea **todos** los archivos de configuración en `~/.config/rediacc/`, no solo el activo. Un repositorio referenciado por `production.json` no será eliminado aunque esté ausente en `staging.json`. Esto previene eliminaciones accidentales cuando las configuraciones están dirigidas a diferentes entornos.
-
-### Período de gracia
-
-Cuando un repositorio se elimina de una configuración con `--archive-config`, su entrada de credencial se mueve a `resources.deletedRepositories[]` con una marca de tiempo `deletedAt`. Los comandos de prune respetan un período de gracia (7 días por defecto) durante el cual los repositorios archivados recientemente están protegidos contra eliminación. Esto te da tiempo para restaurar un repositorio (`rdc repo admin archive restore <guid>`) si fue eliminado por accidente. Una vez que la gracia expira, `machine prune` y `config prune` purgan automáticamente la entrada.
-
-### Verificación previa de seguridad de montaje
-
-Cubierto más arriba. `machine prune --prune-unknown` se niega a eliminar repos que están actualmente montados o en ejecución en la máquina. Anula solo con `--force-delete-mounted`.
-
-### Aplicar por defecto; `--dry-run` para previsualizar
-
-Los dos comandos de prune por defecto **aplican** los cambios. Pasa `--dry-run` para previsualizar sin escribir. Esto coincide con el verbo: "prune" es destructivo por sí solo, y la bandera de dry-run es la opción explícita de no aplicar.
-
-## Configuración
-
-### `pruneGraceDays`
-
-Establece un período de gracia predeterminado personalizado en tu archivo de configuración para no tener que pasar `--grace-days` cada vez:
-
-```bash
-# Establecer el período de gracia a 14 días en la configuración activa
-rdc config field set --pointer /defaults/pruneGraceDays --new 14
-```
-
-La bandera CLI `--grace-days` anula este valor cuando se proporciona.
-
-### Precedencia
-
-1. Bandera `--grace-days <N>` (prioridad más alta)
-2. `pruneGraceDays` en el archivo de configuración
-3. Valor predeterminado incorporado: 7 días
-
-## Mejores prácticas
-
-- **Ejecuta dry-run primero en producción.** Siempre previsualiza antes de ejecutar una limpieza destructiva.
-- **Mantén múltiples configuraciones actualizadas.** La limpieza de máquina verifica todas las configuraciones en el directorio de configuración. Si un archivo de configuración está obsoleto o eliminado, sus repos pierden protección. Mantén los archivos de configuración precisos.
-- **Prefiere `--prune-unknown` sobre `--orphaned-repos`.** La bandera quirúrgica respeta el espejo de renet; la bandera gruesa eliminará felizmente bifurcaciones que otras herramientas crearon.
-- **Usa períodos de gracia generosos para producción.** El período de gracia predeterminado de 7 días es adecuado para la mayoría de los flujos de trabajo. Para entornos de producción con ventanas de mantenimiento poco frecuentes, considera 14 o 30 días.
-- **Declara una política de retención.** `rdc backup retention set` mantiene bajo control el costo de almacenamiento de los snapshots sin intervención manual.
-- **Combina machine prune con la programación de respaldos.** Después de desplegar programaciones de respaldo (`rdc backup schedule`), añade un machine prune periódico para limpiar snapshots obsoletos y artefactos huérfanos del datastore.
-- **Ejecuta `config prune` periódicamente.** El abultamiento de la configuración local (especialmente la caché de certificados) se acumula silenciosamente; un `config prune --dry-run` trimestral es suficiente para detectarlo.
-- **Audita antes de usar `--force` o `--force-delete-mounted`.** Ambas banderas omiten verificaciones de seguridad. Usa `--force` solo cuando estés seguro de que ninguna otra configuración referencia los repos en cuestión; usa `--force-delete-mounted` solo cuando estés seguro de que el estado vivo en la máquina es incorrecto.
+- [Retención y almacenamiento](/es/docs/backup-restore-retention)
+- [Repositorios](/es/docs/repositories)
+- [Descarga de copias de seguridad](/es/docs/backup-download)

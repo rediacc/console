@@ -1,198 +1,92 @@
 ---
 title: "トラブルシューティング"
-description: "SSH、セットアップ、リポジトリ、サービス、Dockerに関する一般的な問題の修正方法。"
+description: "SSH、セットアップ、リポジトリ、サービス、Docker、ターミナルのよくある問題の対処と、サポートへの連絡方法。"
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10
 language: ja
-sourceHash: "5ffc0205fecd8950"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "872f870150eec9b2"
+sourceCommit: "79992ed9c5402e9ca4182f9e7c3652c1d3f7b50d"
 ---
 
 # トラブルシューティング
 
-一般的な問題とその修正方法です。迷った場合は、まず `rdc doctor` を実行して完全な診断チェックを行ってください。
+ほとんどの問題は、SSH接続、マシンのセットアップ、リポジトリのサービス、またはそのDockerデーモンの、いくつかの場所のどれかで起こります。まず`rdc doctor`を実行してください。CLI、Rediaccエージェント、Docker、有効なconfigを確認し、終了コード`0`、`1`（警告）、`2`（エラー）で終了します。
 
-## SSH接続の失敗
+## SSH接続が失敗する
 
-- 手動で接続できるか確認してください: `ssh -i ~/.ssh/id_ed25519 deploy@203.0.113.50`
-- `rdc machine scan-keys server-1` を実行してホストキーを更新してください
-- SSHポートが一致しているか確認してください: `--port 22`
-- 簡単なコマンドでテストしてください: `rdc term connect server-1 -c "hostname"`
+1. `rdc term connect server-1 -c "hostname"`で、接続をテストします。DNS、SSHポート、キー認証を一度に確認します。
+2. `rdc machine list`で、アドレス、ユーザー、ポートを確認します。
+3. `ssh -i ~/.ssh/id_ed25519 deploy@203.0.113.50`で手動で接続し、CLIの問題とネットワークの問題を切り分けます。
+4. `rdc machine scan-keys server-1`で、ホストキーを更新します。
 
 ## ホストキーの不一致
 
-サーバーが再インストールされた場合やSSHキーが変更された場合、「host key verification failed」というエラーが表示されます:
+サーバーを再インストールした、またはSSHキーを変更すると、「host key verification failed」が表示されます。新しいキーを取得して、configを更新します。
 
 ```bash
 rdc machine scan-keys server-1
 ```
 
-このコマンドは新しいホストキーを取得し、設定を更新します。
+## マシンのセットアップが失敗する
 
-## マシンセットアップの失敗
+- SSHユーザーには、パスワードなしの`sudo`が必要です。
+- サーバーには、空きディスク容量が必要です。
+- `--debug`を付けて再実行すると、詳細な出力が得られます：`rdc machine setup server-1 --debug`
 
-- SSHユーザーがパスワードなしのsudoアクセスを持っているか確認するか、必要なコマンドに `NOPASSWD` を設定してください
-- サーバーの空きディスク容量を確認してください
-- `--debug` を付けて詳細な出力を取得してください: `rdc machine setup server-1 --debug`
+ディストリビューション固有の原因（SELinux、AppArmor、パッケージマネージャー、カーネルモジュールの不足）は、[トラブルシューティング：ディストリビューション](/ja/docs/troubleshooting-distributions)にあります。
 
-## ディストリビューション固有のセットアップ問題
+## リポジトリの作成が失敗する
 
-公式サポートされている5つのサーバーOS（Ubuntu 24.04、Debian 13、Fedora 43、openSUSE Leap 16.0、Oracle Linux 10）はそれぞれ異なるセキュリティポリシーとパッケージマネージャーを持っています。ほとんどのセットアップは問題なく動作します。以下は動作しないケースを扱っています。
-
-### SELinuxの拒否 (Fedora 43、Oracle Linux 10)
-
-どちらもSELinuxをenforcing（強制）モードで実行します。rdc setupはカスタムSELinuxポリシーをインストールしません。リポジトリごとのdocker daemonは標準の `container_t` コンテキストで動作します。AVC拒否によりセットアップが失敗した場合は、auditログを確認してドメインを特定してください:
-
-```bash
-sudo ausearch -m AVC -ts recent | head -40
-# または:
-sudo tail -f /var/log/audit/audit.log | grep AVC
-```
-
-拒否がrenetバイナリや特定のファイルパスを指している場合、SELinuxを無効化するのではなく、ラベルの再設定（`restorecon -v /path`）で解決できることがほとんどです。調査中の一時的な回避策として、`sudo setenforce 0` でシステムをpermissive（許容）モードにできます。ラベルの再設定が定着したことを確認したら `sudo setenforce 1` で再度有効にしてください。
-
-### AppArmorの拒否 (Ubuntu 24.04、openSUSE Leap 16.0)
-
-どちらもデフォルトでAppArmorを使用しています。リポジトリごとのdocker daemonはデフォルトのコンテナプロファイルを使用します。リポジトリ内のコンテナがブロックされている場合:
-
-```bash
-dmesg | grep -i apparmor
-sudo aa-status
-```
-
-CRIUがAppArmorに引っかかる既知のケースです。Renetは `rediacc.checkpoint=true` とラベル付けされたコンテナに対して自動的に `security_opt: apparmor=unconfined` を設定します。それ以外についてはAppArmorプロファイルを手動で設定する必要はないはずです。CRIUに関する注意事項は [Rediaccのルール](/ja/docs/rules-of-rediacc) を参照してください。
-
-### パッケージマネージャーのエラーシグネチャ
-
-| OS | パッケージマネージャー | 典型的なエラー | 解決策 |
-|---|---|---|---|
-| Ubuntu / Debian | apt-get | `File has unexpected size (N != M). Mirror sync in progress?` | Cloudflareエッジキャッシュが原因です。約15秒後に `apt-get update` を再試行してください。次のポーリングで整合性チェックが通過します。 |
-| Fedora / Oracle | dnf | `Problem: nothing provides rediacc-cli` | ディスクにキャッシュされているRPMリポジトリのメタデータが古くなっています。`sudo dnf clean all && sudo dnf makecache` を実行してください。 |
-| openSUSE | zypper | `Repository 'rediacc' needs to be refreshed.` | `sudo zypper refresh rediacc` を一度実行してください。それ以降のインストールは成功するはずです。 |
-
-### btrfsモジュールが見つからない (RHEL 10 / Rocky Linux 10 / AlmaLinux 10)
-
-`rdc machine setup` または `renet system check-btrfs` が次のエラーで失敗する場合:
-
-```
-Module btrfs not found
-```
-
-...サーバーはRHEL 10の標準カーネルで動作しており、これにはツリー内のbtrfsモジュールが含まれていません。これはRediaccのバグではありません。RHEL 10はbtrfsを意図的に削除しました。修正方法は **代わりにOracle Linux 10を使用すること** です。Oracle 10はデフォルトでUnbreakable Enterprise Kernel（UEK）を使用しており、btrfsが維持されています。詳細については [要件 - なぜUEKなのか?](/ja/docs/requirements) を参照してください。
-
-## リポジトリの作成失敗
-
-- セットアップが完了しているか確認してください: データストアディレクトリが存在する必要があります
-- サーバーのディスク容量を確認してください
-- renetバイナリがインストールされているか確認してください（必要に応じてセットアップを再実行してください）
+- マシンのセットアップが完了し、データストアが存在することを確認します。
+- 空きディスク容量を確認します。
+- Rediaccエージェントがない場合は、セットアップをもう一度実行して、再インストールします。
 
 ## サービスが起動しない
 
-- Rediaccfileの構文を確認してください: 有効なBashである必要があります
-- Rediaccfileが `renet compose --` を使用しているか確認してください（`docker compose` ではなく）
-- Dockerイメージにアクセスできるか確認してください（`up()` 内で `renet compose -- pull` の実行を検討してください）
-- リポジトリのDockerソケットを使用してコンテナログを確認してください:
+1. Rediaccfileが、有効なBashであることを確認します。
+2. `docker compose`ではなく、`renet compose --`を呼び出していることを確認します（[サービス](/ja/docs/services)）。
+3. イメージをプルできることを確認します。たとえば、`up()`で`renet compose -- pull`を実行します。
+4. コンテナーのログを読みます。
 
 ```bash
-rdc repo logs my-app -c <container-name>
-```
-
-または全てのコンテナを表示:
-
-```bash
+rdc repo logs my-app@server-1 -c <container-name>
 rdc machine status server-1 --containers
 ```
 
-## 権限拒否エラー
+## Permission denied
 
-- リポジトリ操作にはサーバーでのroot権限が必要です（renetは `sudo` で実行されます）
-- SSHユーザーが `sudo` グループに所属しているか確認してください
-- データストアディレクトリに正しいパーミッションが設定されているか確認してください
+- リポジトリの操作は、サーバー上で`sudo`を通じて実行されるため、SSHユーザーが、それを使える必要があります。
+- データストアのディレクトリの権限を確認します。
 
-## Dockerソケットの問題
+## Dockerの問題
 
-各リポジトリには独自のDocker daemonがあります。Dockerコマンドを手動で実行する場合、正しいソケットを指定する必要があります:
+リポジトリのDockerではなく、ホストのDockerにコンテナーがある、`docker run`の中にネットワークがない、Rediaccエージェントのアップグレード後にデーモンが失敗する、という問題は、[トラブルシューティング：Docker](/ja/docs/troubleshooting-docker)で扱っています。
 
-```bash
-# rdc termを使用（自動設定済み）:
-rdc term connect my-app -c "docker ps"
+## VS Codeの権限エラー
 
-# またはソケットを手動で指定:
-docker -H unix:///var/run/rediacc/net-2816/docker-2816.sock ps
-```
+`rdc vscode connect`での`scp: ... Permission denied`のようなエラーは、古いバージョンのRediaccエージェントのセッションが残したファイルが原因です。現在のバージョンは、接続時に所有者を修復します。エラーが続く場合は、[リポジトリのデーモンを再起動](/ja/docs/troubleshooting-docker)して、もう一度接続してください。
 
-`2816` をリポジトリのネットワークIDに置き換えてください（`rediacc.json` または `rdc repo status` で確認できます）。
+## ターミナルが開かない
 
-## `docker run` にネットワークがない、`apt update` が失敗する、`curl` がハングする
+- `rdc term connect server-1 -c "ls -la"`で、コマンドをインラインで実行します。
+- `--external`を追加すると、別のターミナルウィンドウが強制的に開きます。
+- Linuxでは、`gnome-terminal`、`xterm`、またはそのほかのターミナルエミュレーターをインストールします。
 
-リポジトリシェル内で `--network host` を付けずにコンテナを実行すると、ループバックインターフェースしか持たず、DNSも外向きの接続性もない分離されたコンテナが得られます。`apt update`、`pip install`、`curl https://...` のようなコマンドや、ネットワーク取得を行うあらゆる処理は、DNSエラーで即座に失敗します。
+## サポートに連絡する
 
-これは意図的な仕様です。Rediaccのネットワーキングモデルは**すべてのサービスでホストネットワーキングを使用する**というものであり、`renet compose` によって強制されています。NATが付いた標準的なDockerブリッジは、あるリポジトリが別のリポジトリのサービスに到達することを防ぐカーネルレベルのループバック分離を迂回してしまうため、リポジトリごとのDocker daemon（`FlavorRediacc`）は `"bridge": "none"` と `"iptables": false` で構成されており、単純な `docker run` コンテナが接続できるルーティング可能なブリッジは存在しません。（開発環境で使用されるユーザーごとのHubデーモン（`FlavorHub`）は例外であり、ブリッジとiptablesを有効にすることでユーザーが実行するコンテナに外向きのネットワーク接続を提供します。）
+これらの対処で解決しない場合は、ポータルのSupportページ（`/account/support`）から、Rediaccのチームにメッセージを送れます。返信は48時間以内を見込んでいます。
 
-**アドホックなコンテナでネットワークアクセスを得るには、ホストネットワーキングを使用してください:**
+1. `rdc doctor`を実行し、その出力を保管します。
+2. 件名を選びます：General Inquiry、Technical Support、Partnership、Disaster Recovery、Other。
+3. コマンド、エラーのテキスト、関係するマシンとともに、問題を説明します。
+4. **Send Message**を選びます。
 
-```bash
-# リポジトリシェル内で（rdc term connect <repo>）
-docker run --rm --network host -it ubuntu bash
-# これで apt update、curl、pip install はすべて動作します。
-```
+## 関連ページ
 
-**本番サービスでは、生の `docker run` の代わりに Rediaccfile で `renet compose` を使用してください。** `renet compose` は `network_mode: host`、サービスIPラベル、Traefikのルーティングラベルを自動的に注入します。詳細は [サービス](/ja/docs/services) を参照してください。
-
-## VS Code でサンドボックスファイルに Permission Denied が出る
-
-以前のVS Codeセッションの後に `rdc vscode connect <repo>` で接続すると、古いバージョンのrenetでは `scp: .../.vscode-server/vscode-cli-*.tar.gz: Permission denied` のようなエラーが発生していました。原因はサンドボックスディレクトリ内のファイル所有権の混在で、SSHユーザーと内部の `rediacc` ユーザーの両方がファイルを書き込んでいました。
-
-最近のバージョンのrenetは、以下の方法でこれを修正しています:
-
-- リポジトリごとのサンドボックスワークスペース（`/mnt/rediacc/.interim/sandbox/<repo>/`）を、グループ `rediacc` とset-group-IDビット（モード `2775`）付きで作成するため、配下に書かれるすべてのファイルは正しいグループを継承します。
-- サンドボックスランタイム内でumask `002` を適用し、新しいファイルがグループ書き込み可能（`0664`/`0775`）で作成されるようにします。
-- 起動時に既存の `.vscode-server/` サブツリーを正規化するため、修正前からある古いファイルが自動的に修復されます。
-
-それでもパーミッションエラーが発生する場合は、マシン上のシェルから一度 `sudo systemctl restart rediacc-docker-<network-id>` でリポジトリのDocker daemonを再起動して正規化パスを走らせてから、再度 `rdc vscode connect` を試してください。
-
-## renetのアップグレード後にデーモンが起動しない
-
-`renet daemon start-foreground` は起動のたびに、リポジトリの設定ディレクトリ内の `daemon.json` と `containerd.toml` を現在のテンプレートから書き換えるため、古いバージョンのrenetで生成された設定を持つリポジトリも新しいフォーマットを自動的に取り込みます。マイグレーションコマンドを実行する必要はなく、systemdユニットを手動で再生成する必要もありません。サービスを再起動するだけです:
-
-```bash
-sudo systemctl restart rediacc-docker-<network-id>
-```
-
-それでもユニットが起動に失敗する場合は、ジャーナルで具体的なエラーを確認してください:
-
-```bash
-sudo journalctl -u rediacc-docker-<network-id> --no-pager -n 50
-```
-
-## 間違ったDocker daemonにコンテナが作成される
-
-コンテナがリポジトリの分離されたdaemonではなくホストシステムのDocker daemonに表示される場合、最も一般的な原因はRediaccfile内での `sudo docker` の使用です。
-
-`sudo` は環境変数をリセットするため、`DOCKER_HOST` が失われ、Dockerはシステムソケット（`/var/run/docker.sock`）をデフォルトで使用します。Rediaccはこれを自動的にブロックしますが、発生した場合:
-
-- **`docker` を直接使用してください**。Rediaccfileの関数は既に十分な権限で実行されています
-- sudoを使用する必要がある場合は、`sudo -E docker` を使用して環境変数を保持してください
-- Rediaccfileで `sudo docker` コマンドがないか確認し、`sudo` を削除してください
-
-## ターミナルが動作しない
-
-`rdc term` がターミナルウィンドウを開けない場合:
-
-- `-c` を使用してインラインモードでコマンドを直接実行してください:
-  ```bash
-  rdc term connect server-1 -c "ls -la"
-  ```
-- インラインモードに問題がある場合は `--external` で外部ターミナルを強制してください
-- Linuxでは、`gnome-terminal`、`xterm`、またはその他のターミナルエミュレータがインストールされていることを確認してください
-
-## 診断の実行
-
-```bash
-rdc doctor
-```
-
-このコマンドは環境、renetのインストール状況、設定、および認証ステータスをチェックします。各チェックはOK、Warning、またはErrorを簡潔な説明付きで報告します。
+- [監視](/ja/docs/monitoring)
+- [トラブルシューティング：Docker](/ja/docs/troubleshooting-docker)
+- [サービス](/ja/docs/services)
+- [要件](/ja/docs/requirements)

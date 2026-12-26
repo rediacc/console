@@ -19,6 +19,7 @@ import type { SFTPClient } from '../../remote/sftp/index.js';
 import type { RepositoryConfig } from '../../types/index.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { configService } from '../config/config-resources.js';
+import { notify } from '../core/notices.js';
 import { outputService } from '../core/output.js';
 import { isRenetFlagUnsupported, renetOlderThanCliMessage } from '../executor/job-client.js';
 import { parseCapturedJson } from '../executor/renet-output.js';
@@ -311,6 +312,8 @@ function denialText(d: ConvergeDenial): string {
     : t('commands.machine.converge.denialLine', { service, field: d.field, message: d.message });
 }
 
+const sayWarning = (text: string): void => notify({ level: 'warn', text });
+
 /**
  * Print the plan line, one line per repository (a skipped repo with its
  * reason and each preflight denial), the error that stopped the pass early,
@@ -331,19 +334,19 @@ export function renderConvergeReport(report: ConvergeReport, machineName: string
     let detail = r.status;
     if (r.reason) detail += ` (${r.reason})`;
     if (r.error) detail += `: ${r.error}`;
-    outputService.info(
-      t('commands.machine.converge.repoLine', {
-        index: i + 1,
-        count: report.results.length,
-        name: r.name ?? r.guid,
-        networkId: r.network_id,
-        detail,
-      })
-    );
+    const text = t('commands.machine.converge.repoLine', {
+      index: i + 1,
+      count: report.results.length,
+      name: r.name ?? r.guid,
+      networkId: r.network_id,
+      detail,
+    });
+    if (r.status === 'failed') notify({ level: 'info', text });
+    else outputService.info(text);
     for (const d of r.denials ?? []) outputService.info(denialText(d));
   });
   if (report.error) {
-    outputService.warn(t('commands.machine.converge.passError', { error: report.error }));
+    sayWarning(t('commands.machine.converge.passError', { error: report.error }));
   }
   const c = countConvergeResults(report);
   const counts = { skipped: c.skipped, failed: c.failed, pending: c.pending };
@@ -355,7 +358,7 @@ export function renderConvergeReport(report: ConvergeReport, machineName: string
   // A manual-only stale_unhandled pass (hub, immutable) has nothing a resume could fix.
   const resumable = c.staleUnhandled > c.manual && !report.dry_run;
   if (report.aborted || report.error || c.failed > 0 || resumable) {
-    outputService.warn(
+    sayWarning(
       t('commands.machine.converge.resume', { command: convergeResumeCommand(machineName) })
     );
   }
@@ -406,8 +409,8 @@ export interface AutoConvergeDeps {
   buildBaseVault: (params: Record<string, unknown>) => string;
   /** Runs the converge vault on the machine with output captured. */
   run: (vault: string, params: Record<string, unknown>) => Promise<ConvergeRunResult>;
-  /** Refreshes the router; returns whether it restarted. */
-  refreshRouter: () => Promise<boolean>;
+  /** Refreshes the router, or with `onlyIfOlder` one on an older engine; returns whether it restarted. */
+  refreshRouter: (onlyIfOlder: boolean) => Promise<boolean>;
   debug?: boolean;
 }
 
@@ -441,11 +444,11 @@ export async function convergeIfStale(
   });
   let routerRefreshed = false;
   if (refresh) {
-    routerRefreshed = await deps.refreshRouter();
+    // Repos that moved need the router's unit rendered anew; a refresh that is only owed can be done by now.
+    routerRefreshed = await deps.refreshRouter((report?.summary.converged ?? 0) === 0);
     if (routerRefreshed) {
-      outputService.info(
-        t('commands.machine.converge.routerRefreshed', { machine: deps.machineName })
-      );
+      const text = t('commands.machine.converge.routerRefreshed', { machine: deps.machineName });
+      notify({ level: 'info', text });
     }
   }
   return { converged: ran, report, routerRefreshed };
@@ -464,7 +467,7 @@ async function runStalePass(
       deps.machineName
     );
   } catch (error) {
-    outputService.warn(
+    sayWarning(
       t('commands.machine.converge.statusUnreadable', {
         machine: deps.machineName,
         error: error instanceof Error ? error.message : String(error),
@@ -495,7 +498,7 @@ async function runStalePass(
   if (report) renderConvergeReport(report, deps.machineName);
   // A report already named each failed repo and the resume command.
   if (!result.success && !report) {
-    outputService.warn(
+    sayWarning(
       t('commands.machine.converge.autoFailed', {
         machine: deps.machineName,
         error: result.error ?? '',

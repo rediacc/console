@@ -12,7 +12,7 @@ Sentinels are written LAST, after every gate has passed. A prefix that is non-em
 THE DUPLICATE THAT ALREADY EXISTS, NAMED RATHER THAN LEFT TO BE FOUND
 --------------------------------------------------------------------------
 `.ci/rediacc_ci/quality/release_state.py` ALREADY carries a port of the ASSERTION half of this library, inlined into one gate because that gate was ported (W7 P2) before the library was. REPOINTING IT IS NOT DONE HERE and is not this module's licence to grant: that gate has its own recorded shadow ledger
-(`.ci/shadow/w7p2-release-state.observations.jsonl`, K=5), and a body swap under
+(the ledger (deleted in commit:936280cd35), K=5), and a body swap under
 a ledger is a separate change with its own evidence. What the two hold, so that whoever collapses them knows exactly what moves:
 
   * SHARED, and byte-identical in their emitted lines: `pre_contract_floor`,
@@ -66,7 +66,7 @@ BLAST RADIUS, MEASURED RATHER THAN GUESSED: 1 of the 11 sourcers does not source
 `check_docker` finding from this workstream's first wave. This port defines its own `_log_error` and therefore cannot inherit the defect; a test pins that the twin still has it, so the pin goes red the day the twin is fixed.
 
 --------------------------------------------------------------------------
-DEFECT 2, REPRODUCED NOT FIXED: THE ONE PROBE THAT STILL CONFLATES "EMPTY" WITH "UNREACHABLE" IS THE ONE THE BLOCKER GATE'S VERDICT RESTS ON
+DEFECT 2, IN THE TWIN, AND REPAIRED IN THIS PORT (`list_sentinels` raises `ListingError` on a failed listing; the text below is the twin's behaviour): THE ONE PROBE THAT STILL CONFLATES "EMPTY" WITH "UNREACHABLE" IS THE ONE THE BLOCKER GATE'S VERDICT RESTS ON
 --------------------------------------------------------------------------
 `rsv_list_sentinels:101-112` wraps its whole pipeline in `{ ... } || true`, and
 `aws ... 2>/dev/null` inside it. An expired credential, a 5xx and a genuinely empty bucket therefore all produce the same thing: empty stdout, exit 0.
@@ -234,16 +234,28 @@ def _run(argv: list[str], *, cwd: str | None = None) -> subprocess.CompletedProc
 # --------------------------------------------------------------------------- Live probes (AWS + git) ---------------------------------------------------------------------------
 
 
+class ListingError(RuntimeError):
+    """The `aws` listing of the sentinels failed, so the bucket's contents are UNKNOWN (not empty). Carries aws's own stderr and exit status."""
+
+    def __init__(self, product: str, returncode: int, stderr: str) -> None:
+        self.returncode = returncode
+        self.stderr = stderr
+        super().__init__(
+            "listing the %s sentinels failed (aws exit %d): %s"
+            % (product, returncode, stderr.strip() or "no stderr")
+        )
+
+
 def list_sentinels(product: str, endpoint: str | None = None) -> list[str]:
     """Every `.released` sentinel under `<product>/v*/`, semver-sorted.
 
-    `rsv_list_sentinels` (:97-113). Empty stdout when there are none.
+    `rsv_list_sentinels` (:97-113). An empty list means the listing succeeded and found none. A failed listing (non-zero `aws` exit, `aws` missing included) raises `ListingError` with aws's stderr: it is NOT an empty bucket, and a caller that let it read as one would take a dead probe for a scrub.
 
     THE AWS_ACCESS_KEY_ID CHECK IS AT CALL TIME, matching the twin's
     `: "${AWS_ACCESS_KEY_ID:?...}"` at :100 and the comment beside it. In bash
     that `:?` EXITS a non-interactive shell; here it raises, because a module that calls `sys.exit` from a library function takes the decision away from the one caller (`cleanup-versions.sh`) that loops over products.
 
-    SEE DEFECT 2: a failed probe is indistinguishable from an empty bucket, and that is carried unchanged rather than improved, because improving it here would make this port disagree with the twin about a live gate's verdict.
+    DEFECT 2 below describes the twin, which swallowed the failure; this port raises instead (clean break, no caller depends on the swallowed answer).
     """
     if not os.environ.get("AWS_ACCESS_KEY_ID"):
         raise RuntimeError(
@@ -267,6 +279,8 @@ def list_sentinels(product: str, endpoint: str | None = None) -> list[str]:
             "text",
         ]
     )
+    if proc.returncode != 0:
+        raise ListingError(product, proc.returncode, proc.stderr)
     pattern = re.compile(SENTINEL_LINE % (re.escape(product), re.escape(SENTINEL_KEY)))
     found: list[str] = []
     # `tr '\t' '\n'`: `--output text` packs the whole array onto one tab-joined line, so the tab split is not cosmetic, it is what makes there be records.
@@ -711,7 +725,13 @@ def main(argv: list[str]) -> int:
         if not rest:
             print("sentinels needs a product", file=sys.stderr)
             return 2
-        for version in list_sentinels(rest[0], endpoint):
+        try:
+            versions = list_sentinels(rest[0], endpoint)
+        except ListingError as exc:
+            print(exc.stderr, end="", file=sys.stderr)
+            log.error(str(exc))
+            return 1
+        for version in versions:
             print(version)
         return 0
 
@@ -762,6 +782,7 @@ __all__ = [
     "SENTINEL_KEY",
     "SENTINEL_LINE",
     "STRICT_SEMVER",
+    "ListingError",
     "Probe",
     "assert_bijection",
     "assert_channel_pointer_tagged",

@@ -1,0 +1,21 @@
+{
+  "title": "Elige un servidor",
+  "explain": "Elige el servidor de Rediacc donde está esta cuenta. Por ejemplo, una empresa que aloja Rediacc por su cuenta escribiría https://rediacc.example.com.",
+  "cloudHeading": "Nube de Rediacc",
+  "savedHeading": "Servidores guardados",
+  "customHeading": "Otro servidor",
+  "customLabel": "Dirección del servidor",
+  "connect": "Conectar",
+  "checking": "Comprobando el servidor…",
+  "remove": "Quitar",
+  "errEmpty": "Escribe la dirección del servidor.",
+  "errInvalid": "No es una dirección web válida.",
+  "errInsecure": "El servidor tiene que usar https.",
+  "errUnreachable": "No se pudo contactar con el servidor. Revisa la dirección y la conexión.",
+  "errNotRediacc": "En esta dirección no responde ningún servidor de Rediacc.",
+  "errApiVersion": "Este servidor usa una versión que la app no admite. Actualiza la app o el servidor.",
+  "offlineTitle": "Sin conexión",
+  "offlineBody": "No se pudo cargar el servidor. Revisa la conexión e inténtalo de nuevo.",
+  "retry": "Reintentar",
+  "changeServer": "Elegir otro servidor"
+}

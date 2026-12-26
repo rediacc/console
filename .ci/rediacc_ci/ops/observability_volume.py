@@ -76,23 +76,28 @@ def real_transport(
 
 
 def cf_headers(env: Mapping[str, str]) -> dict[str, str]:
-    """Bearer token when `CLOUDFLARE_API_TOKEN` is set, else the Global API Key pair; VolumeError when neither is."""
-    token = env.get("CLOUDFLARE_API_TOKEN") or env.get("CF_API_TOKEN")
+    """Bearer token when `CF_JOB_TOKEN` or `CLOUDFLARE_API_TOKEN` is set, else the Global API Key pair; VolumeError when none is.
+
+    `CF_JOB_TOKEN` is preferred over `CLOUDFLARE_API_TOKEN`, so the GraphQL requests of a profile that binds both (usage-report) ride the per-job token; its scope must cover the GraphQL analytics datasets those requests read.
+    """
+    token = env.get("CF_JOB_TOKEN") or env.get("CLOUDFLARE_API_TOKEN") or env.get("CF_API_TOKEN")
     if token:
         return {"Authorization": "Bearer %s" % token}
     key, email = env.get("CF_GLOBAL_API_KEY"), env.get("CF_EMAIL")
     if key and email:
         return {"X-Auth-Key": key, "X-Auth-Email": email}
     raise VolumeError(
-        "no Cloudflare credential: set CLOUDFLARE_API_TOKEN (or CF_GLOBAL_API_KEY and CF_EMAIL)"
+        "no Cloudflare credential: set CF_JOB_TOKEN or CLOUDFLARE_API_TOKEN (or CF_GLOBAL_API_KEY and CF_EMAIL)"
     )
 
 
 def telemetry_headers(env: Mapping[str, str]) -> dict[str, str]:
-    """Headers for the Workers Observability telemetry query: the Global API Key pair when it is set, else `cf_headers`.
+    """Headers for the Workers Observability telemetry query: the per-job `CF_JOB_TOKEN` when set, else the Global API Key pair when it is set, else `cf_headers`.
 
-    The long-lived scoped `CLOUDFLARE_API_TOKEN` carries no Workers Observability Write and answers this query 403, so preferring it (as `cf_headers` does, rightly, for GraphQL) made the Global-key route that secret-supply.json describes unreachable whenever both were bound.
+    The per-job token is the credential the Cloudflare jobs are bound to, so it wins over the Global pair when both are bound (the Global pair is then never sent). The long-lived scoped `CLOUDFLARE_API_TOKEN` carries no Workers Observability Write and answers this query 403, so without a job token the Global pair is tried before it, which keeps the Global-key route that secret-supply.json describes reachable whenever both are bound.
     """
+    if env.get("CF_JOB_TOKEN"):
+        return cf_headers(env)
     key, email = env.get("CF_GLOBAL_API_KEY"), env.get("CF_EMAIL")
     if key and email:
         return {"X-Auth-Key": key, "X-Auth-Email": email}

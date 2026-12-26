@@ -1,0 +1,53 @@
+{
+  "$schema": "../../schema/command-animation.schema.json",
+  "command": "repo push",
+  "status": "predicted",
+  "family": "transfer",
+  "priority": "P1",
+  "destructive": false,
+  "preview": "cross-machine",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "summary": "Push repository to another machine",
+  "animationIdea": "Two machine boxes with a wire; the target copy fills from left to right with real bytes; source untouched; target ends as 'image only'.",
+  "docs": "§6.25",
+  "steps": [
+    { "id": "connect", "title": "Connect to {source} and {target}", "detail": "SSH to both machines", "internal": ["Config", "SSH connect", "Machine verify"], "progress": "none" },
+    { "id": "room", "title": "Check room on {target}", "detail": "Needs {onDisk} on disk", "internal": ["Disk check"], "progress": "none" },
+    { "id": "send", "title": "Send {repo}", "detail": "Read-only point first, then the used blocks", "internal": ["CoW snapshot", "rsync transfer"], "beats": ["read-only point badge on the source"], "progress": "bytes" },
+    { "id": "verify", "title": "Verify on {target}", "detail": "Checksums match the source", "internal": ["Checksum", "Step claim"], "progress": "none" }
+  ],
+  "data": {
+    "repo": { "from": "args", "path": "<ref>", "required": true },
+    "source": { "from": "args", "path": "<ref>@machine", "required": true },
+    "target": { "from": "args", "path": "--to", "required": true },
+    "sourceIp": { "from": "config", "path": "machines[source].ip", "required": false },
+    "targetIp": { "from": "config", "path": "machines[target].ip", "required": false },
+    "imageSize": { "from": "machine-state", "path": "repo size_human", "required": false },
+    "onDisk": { "from": "machine-state", "path": "repo used bytes", "required": false },
+    "targetFree": { "from": "event", "path": "run.data targetFree", "required": false },
+    "bytes": { "from": "event", "path": "step.progress bytesDone/bytesTotal/rateBps", "required": false }
+  },
+  "endStates": {
+    "succeeded": { "badge": "image only", "summary": "{repo} image on {target} · {onDisk} sent · {elapsed}", "next": "backup restore {repo} --as {repo} -m {target} --up", "nextNote": "A push alone leaves only the image (docs §6.17)" },
+    "failed": { "leftBehind": "backend-check", "examples": ["Partial image on {target}, {bytesDone} on disk"], "cleanup": "repo delete {repo} -m {target}", "retryLabel": "Retry (whole push) unless the transfer can resume" },
+    "cancelled": { "leftBehind": "backend-check", "examples": ["Partial image removed from {target}"] }
+  },
+  "task": { "partOf": ["cross-machine fork: repo fork → repo push → backup restore"] },
+  "decisions": [
+    { "id": "Q3", "choice": "Read-only point is a beat of 'send', not its own step", "why": "Too short to stand alone in the prototype; verify against real timings" }
+  ],
+  "backendGaps": [
+    "Byte progress (bytesDone, bytesTotal, rateBps) during the transfer; without it the UI stays indeterminate",
+    "Free space on the target as run.data",
+    "Can the transfer be aborted, and can it resume? Decides Cancel and 'Retry from here'",
+    "Post-failure check of what is left on the target (run.leftBehind)"
+  ],
+  "source": { "files": [] },
+  "tests": { "fixtures": [], "snapshots": [] },
+  "notes": [
+    "Worked example. Prototype with all scored options and four scenarios: reference/prototypes/push-v2.js.",
+    "All numbers in the prototype (4.2 GB sent, 112 MB/s, 38 s, 18 GB free) were simulated.",
+    "Predicted from outside the codebase. Verify names, steps and data against the real code."
+  ]
+}

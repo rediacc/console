@@ -1,6 +1,6 @@
 ---
 title: Web Konsolu
-description: Formlar, kaynak seçiciler ve çalıştırma geçmişiyle tüm rdc CLI'ını tarayıcınızdan yönetin
+description: rdc CLI'ın tamamını tarayıcıdan formlar, kaynak seçiciler, onaylar ve çalıştırma geçmişiyle çalıştırın
 category: Guides
 tags:
   - cli
@@ -8,50 +8,57 @@ tags:
 subcategory: cli-tools
 order: 8
 language: tr
-sourceHash: "972ed654ae294102"
-sourceCommit: "5197d1c0349438c2bff2442377a5166d0b8214b6"
+sourceHash: "ce58fbd1a08359b1"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Web Konsolu
 
-Web konsolu, tüm `rdc` CLI'ının üzerine kurulu bir tarayıcı arayüzüdür. Her CLI komutu, konsolda bir form, doğrulama, kaynak seçiciler ve bir Çalıştır düğmesiyle görünür. Ayrı bir "web özellik seti" yoktur: konsol CLI sözleşmesinden üretilir, dolayısıyla CLI'da olan her komut konsolda da vardır ve yeni komutlar otomatik olarak ortaya çıkar.
+Web konsolu, `/account/console` adresindeki `rdc` CLI'ın üzerinde bir tarayıcı arayüzüdür. CLI sözleşmesinden üretilir; bu yüzden her komutun doğrulamalı ve kaynak seçicili bir formu vardır ve yeni komutlar otomatik olarak görünür. [Vekil üzerinden çalışabilen](/tr/docs/proxy-and-executor#what-can-run-through-a-proxy) her komutun ayrıca bir **Çalıştır** düğmesi vardır.
 
-Web portalında `/account/console` adresinde bulunur.
+Konsol ücretli bir özelliktir, Ücretsiz planda gizlidir ve rol denetimlidir; böylece bir kuruluş yöneticisi onu kimin göreceğini denetler.
 
-## Erişilebilirlik
+## Yapılandırmanın kilidini açma
 
-Web konsolu ücretli bir özelliktir. Ücretli planlara dahildir ve Community planında gizlidir. Erişim ayrıca rol bazlı kısıtlanmıştır, böylece bir organizasyon yöneticisi kimlerin gördüğünü kontrol edebilir.
+Konsol makineleri, depoları ve diğer kaynakları şifreli [yapılandırma deposundan](/tr/docs/config-storage) okur ve tarayıcıda çözer.
 
-## Yapılandırma deposuyla ilişkisi
+- **Kilitliyken** komut kataloğu ve her form gezilebilir.
+- **Kilit açıkken** komutlar çalışır ve seçiciler yapılandırmadan dolar. Bir kilit açma anahtarı veya kurtarma koduyla kilidi açın.
 
-Konsol, kaynaklarınızı (makineler, depolar ve benzerleri) şifreli yapılandırma deponuzdan okur ve bu yapılandırmanın şifresini yalnızca tarayıcıda çözer. Bu şu anlama gelir:
+Tek bir kilit açma, açık her sekmeye hizmet eder ve yeniden yükleme kilidi açık tutar. Gizli değerler maskeli görünür ve bir seferde bir değer 2 dakika boyunca gösterilir. Yapılandırma, istek üzerine, oturum kapatıldığında veya üyenin seçtiği boşta kalma süresinden sonra (5 dakika ile 4 saat arası, varsayılan 30 dakika) kilitlenir; bu süre kuruluş tarafından sınırlanır. Bir ekip birden fazla yapılandırma tuttuğunda konsol ekibin varsayılanını açar. Bkz. [Ekip başına yapılandırmalar](/tr/docs/config-storage#configs-per-team).
 
-- **Kilitliyken** bile, komut kataloğunun tamamına göz atabilir, herhangi bir komutun formunu açabilir ve parametrelerini okuyabilirsiniz. Bu, herhangi bir kurulum gerektirmeden çalışır.
-- **Komut çalıştırmak ve seçicileri kullanmak için** önce yapılandırma deponuzun kilidini açmanız gerekir (passkey, ana parola veya kurtarma kodu, bkz. [Yapılandırma Depolama](/tr/docs/config-storage)). Çalıştır düğmeleri, kaynak sayfaları ve kaynak seçicilerinin hepsi açık oturuma bağlıdır.
+## Komut çalıştırma
 
-Şifresi çözülmüş anahtar yalnızca tarayıcı belleğinde kalır. Sayfayı yenilemek konsolu yeniden kilitler ve 30 dakikalık hareketsizlik onu otomatik olarak kilitler.
+1. Komutu katalogda ya da komut paletiyle (Cmd-K veya Ctrl-K) bulun.
+2. Formu doldurun. Seçiciler makineleri, depoları, veri depolarını, depolamaları, kümeleri, bulut sağlayıcılarını ve yedekleme stratejilerini listeler ve elle yazılan bir değer de kabul edilir.
+3. **Çalıştır** öğesine tıklayın. Komut ve hizmetin o komut için açtığı yapılandırma bölümlerinin anahtarları komut hizmetine şifreli olarak gider ve çıktı geri akar. [Barındırılan komut hizmetinin neyi açtığına ve ne kadar süreyle açtığına](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) bakın.
+4. Formda gösterilen eşdeğer CLI komut satırını bir terminale veya betiğe kopyalayın.
 
-## Kaynak seçiciler
+Seçiciler bağımlı olarak filtrelenir: bir makine seçmek depo seçicisini ona daraltır ve bir başvuru oluşturucu `name:tag@machine` biçimini oluşturur. Bazı seçiciler, örneğin bir makinedeki konteynerler için, bir komutu canlı çalıştırır.
 
-Kilit açıldıktan sonra, komut formları serbest metin alanlarını şifresi çözülmüş yapılandırmanızdan beslenen seçicilerle değiştirir: makineler, depolar, veri depoları, storage'lar, kümeler, bulut sağlayıcıları ve yedekleme stratejileri. Bazı seçiciler bunun yerine canlı olarak çözülür, bir komut çalıştırılarak; örneğin bir makinedeki container'lar veya bir veri deposundaki anlık görüntüler gibi.
+`config set` veya `machine add` gibi, yapılandırmayı değiştiren birçok komut da komut hizmetinde çalışır. Hizmet değişikliği geri döndürür; tarayıcı onu denetleyip kaydeder. `config edit` gibi orada çalışamayan komutlar, değişikliğin şifrelenip push edildiği, konsolun yapılandırma düzenleyicisine gider. Hangi komutların uzaktan çalıştığı için bkz. [Vekil ve Yürütücü](/tr/docs/proxy-and-executor).
 
-Seçiciler birbirine bağımlı olarak filtrelenir: bir makine seçin, depo seçici o makineye daralır. Depo referansları için bir ref oluşturucu, tek tek seçimlerden tam `name:tag@machine` biçimini oluşturur. Seçiciler ipucudur, kısıtlama değildir; her zaman bir değeri elle yazabilirsiniz.
+## Onaylar
 
-## Komutları çalıştırma
+Tehlikeli bir komut, bir makinedeki veya depodaki veriyi değiştirir ya da siler ve bir onay gerektirir.
 
-Tarayıcı hiçbir zaman bir SSH anahtarı veya makine adresi tutmaz. Çalıştır'a tıkladığınızda, konsol yalnızca komut niyetini gönderir (hangi komut ve hangi parametreler) ve bir executor geri kalan her şeyi çözüp çalıştırır. Bunun nasıl çalıştığını ve hangi komutların bu şekilde çalışabileceğini görmek için [Proxy ve Executor](/tr/docs/proxy-and-executor) sayfasına bakın.
+- **Güvenli mod (varsayılan).** Konsol tam komutu gösterir ve onay anahtarına bir dokunuş ister; bu yalnızca o komut için bir kez geçerlidir.
+- **Riskli izin.** Kuruluş etkinleştirdiğinde bir üye onu 15 dakika ile 8 saat arasında açar. Bir başlık bitiş zamanını gösterir ve yapılandırma kilitlendiğinde erken biter.
+- **Kapsam dışı.** Grand depolar ve tüm depo silmeleri, Riskli izin açıkken de sorar; Riskli izin, bir yapay zekânın önerdiği komutları kapsamaz. Yapay zekâ bazı adımlardan önce size sorar, diğer adımlar ise soru sorulmadan çalışabilir.
 
-Yalnızca yapılandırmanızı düzenleyen komutlar (örneğin bir makine girdisi oluşturmak) uzaktan hiç çalışmaz. Konsol bunları, değişikliğin şifrelenip diğer her yapılandırma düzenlemesi gibi gönderildiği yerleşik yapılandırma düzenleyicisine yönlendirir.
+Varsayılan olarak kilit açma passkey'i aynı zamanda onaylar. Bkz. [Kilit açma anahtarları ve onay anahtarları](/tr/docs/config-storage#unlock-keys-and-approval-keys).
 
-Her form ayrıca eşdeğer CLI komut satırını gösterir, böylece konsolda kurduğunuz her şeyi doğrudan bir terminale veya betiğe kopyalayabilirsiniz.
+## Makine ekleme
 
-## Yolunuzu bulma
+Komut servisi yalnızca kayıtlı ana makine kimliği olan makinelere bağlanır. Yeni bir makine için konsol parmak izini gösterir ve bir yönetici bunu bir kez onaylar. Değişen bir ana makine anahtarı, bir yönetici yenisini onaylayana kadar reddedilir.
 
-- **Kaynak sayfaları**: makineler, depolar ve işler, ilgili komutları eylem olarak eklenmiş liste ve ayrıntı sayfalarına sahiptir.
-- **Komut paleti**: herhangi bir komuta veya kaynağa adıyla atlamak için Cmd-K (Ctrl-K) tuşlarına basın.
-- **Çalıştırma geçmişi**: geçmiş çalıştırmalar oturum başına saklanır, böylece çıktıyı inceleyebilir ve aynı parametrelerle yeniden çalıştırabilirsiniz.
+## Gezinme
 
-## İlgili
+- **Kaynak sayfaları** makineleri, depoları ve işleri, eylem olarak eklenmiş komutlarla listeler.
+- **Çalıştırma geçmişi** geçmiş çalıştırmaları oturum başına saklar; çıktıyı incelemek ve aynı parametrelerle yeniden çalıştırmak için.
 
-- [Yapılandırma Depolama](/tr/docs/config-storage), şifreli yapılandırma deposunu kurma ve kilidini açma
-- [Proxy ve Executor](/tr/docs/proxy-and-executor), Çalıştır düğmesinin arkasındaki çalıştırma modeli
+## İlgili sayfalar
+
+- [Yapılandırma Depolama](/tr/docs/config-storage)
+- [Vekil ve Yürütücü](/tr/docs/proxy-and-executor)
+- [Güvenlik Modeli](/tr/docs/security-model)

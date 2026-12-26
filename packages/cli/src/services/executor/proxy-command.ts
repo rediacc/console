@@ -16,21 +16,39 @@
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import type { Command } from 'commander';
+import { t } from '../../i18n/index.js';
 import { getOutputFormat } from '../../utils/errors.js';
-import { formatStepDuration, getActiveLabel, getDoneLine } from '../../utils/timeline.js';
-import { exitProcess, writeStderr, writeStdout } from '../core/request-context.js';
+import {
+  formatStepDuration,
+  formatStepProgressLine,
+  formatStepRetryLine,
+  getActiveLabel,
+  getDoneLine,
+  type StepProgressFields,
+  type StepRetryFields,
+} from '../../utils/timeline.js';
+import { outputService } from '../core/output.js';
+import { exitProcess, writeStderr, writeStdout, yesGiven } from '../core/request-context.js';
 import { backgroundEnvelope, backgroundStartedHint } from './job-client.js';
 import { ProxyClient, type ProxyCommandOutcome } from './proxy-client.js';
+import { ProxySessionCache } from './proxy-session-cache.js';
+import { lazyProxySlicer, type ProxySlicer } from './proxy-slice.js';
+import { activeSliceStore, openActiveRemote } from './proxy-slice-store.js';
 import type { RenetEvent } from './types.js';
 
 /**
- * Commands that talk to the account server directly and never take the proxy branch, whatever
- * `--proxy` or REDIACC_PROXY_URL say. `subscription proxy-token` mints the credential the proxy
- * itself needs: with REDIACC_PROXY_URL exported, `REDIACC_TOKEN=$(rdc subscription proxy-token)`
+ * Commands that always run here and never take the proxy branch, whatever `--proxy` or REDIACC_PROXY_URL say. The
+ * `telemetry` verbs switch the usage data of THIS device, also for somebody who works through a proxy. `auth token` mints the credential the proxy
+ * itself needs, from the account server: with REDIACC_PROXY_URL exported, `REDIACC_TOKEN=$(rdc auth token)`
  * used to hit the proxy branch, print its refusal envelope on stdout, and hand that JSON to the next
  * call as a token (bench, 2026-11-05).
  */
-const ACCOUNT_DIRECT_COMMANDS: ReadonlySet<string> = new Set(['subscription proxy-token']);
+const NEVER_PROXIED_COMMANDS: ReadonlySet<string> = new Set([
+  'auth token',
+  'telemetry off',
+  'telemetry on',
+  'telemetry status',
+]);
 
 /** The proxy URL a command runs through, or undefined when it runs here. */
 export function proxyUrlFor(
@@ -38,7 +56,7 @@ export function proxyUrlFor(
   flag: string | undefined,
   env: string | undefined
 ): string | undefined {
-  if (ACCOUNT_DIRECT_COMMANDS.has(commandPath)) return undefined;
+  if (NEVER_PROXIED_COMMANDS.has(commandPath)) return undefined;
   return flag ?? env;
 }
 
@@ -149,6 +167,11 @@ export function paramsFromCommand(
   const params: Record<string, unknown> = {};
 
   for (const option of entry.options) {
+    if (!option.valueTaking && option.long.startsWith('no-')) {
+      // Commander stores `--no-start` as `start: false`, so the flag is read there: under its own name it never existed, and a proxied `repo up --no-start` started the services.
+      if (opts[optionKey(option.long.slice(3))] === false) params[option.long] = true;
+      continue;
+    }
     const value = opts[optionKey(option.long)];
     if (value === undefined) continue;
     // A switch the operator did not pass is absent, not false. Sending `false` would be harmless but noisy in the audit record of what was asked for.
@@ -210,16 +233,24 @@ function targetMachine(
  * steps ticking over in the same shapes as `rdc repo up`; the only difference is
  * where the SSH happened.
  */
-function renderEvent(event: RenetEvent): void {
+export function renderEvent(event: RenetEvent): void {
+  // Under `-o json` stdout is the one envelope, so the step timeline goes to stderr.
+  const writeStep = getOutputFormat() === 'json' ? writeStderr : writeStdout;
   switch (event.type) {
     case 'step_start':
-      writeStdout(`⠋ ${getActiveLabel(event.name ?? '')}...`);
+      writeStep(`⠋ ${getActiveLabel(event.name ?? '')}...`);
       break;
     case 'step_done':
       if (!event.name || event.duration_ms === undefined) break;
-      writeStdout(
+      writeStep(
         `\r✔ ${getDoneLine(event.name, event.detail)} (${formatStepDuration(event.duration_ms)})\n`
       );
+      break;
+    case 'step_progress':
+      writeStep(`\r${formatStepProgressLine(event as RenetEvent & StepProgressFields)}`);
+      break;
+    case 'step_retry':
+      writeStep(`\r${formatStepRetryLine(event as RenetEvent & StepRetryFields)}\n`);
       break;
     case 'log':
       if (event.level === 'error' || event.level === 'fatal' || event.level === 'warning') {
@@ -235,42 +266,29 @@ function renderEvent(event: RenetEvent): void {
 export interface ProxyRunContext {
   baseUrl: string;
   getToken: () => Promise<string>;
+  /** The organization of this login; see ProxyClientOptions.getOrgId. */
+  getOrgId?: () => Promise<string | undefined>;
   contractVersion: string;
   fetchImpl?: typeof fetch;
-  /** The config key to grant a container executor. Defaults to the enrolled one. */
+  /** The config key a container run's slices and tail keys derive from. Defaults to the enrolled one. */
   getCek?: () => Promise<CryptoKey>;
+  /** Cuts each sealed request's config slice and saves a run's write intents. Defaults to the active config's store. */
+  slicer?: ProxySlicer;
   /** `-b` / `--background`: ask the executor for the job's ticket at once instead of following the job. */
   background?: boolean;
+  /** Where the granted session is kept between runs. Defaults to the file cache beside the config tokens. */
+  sessionCache?: ProxySessionCache;
 }
 
 /**
- * This device's config key, unwrapped from its `config remote` enrollment.
+ * This device's config key, unwrapped from its `vault` enrollment.
  *
- * Only a container executor asks for it (ProxyClient.ensureSession), and it is
- * sealed to that executor's session key before it leaves this process. Reads
- * the local config POINTER only: the config itself is never pulled here.
+ * Only a container executor's run reads it, and it never leaves this process:
+ * the slices and run tail keys of each sealed request derive from it here.
+ * Reads the local config POINTER only: the config itself is not pulled here.
  */
 async function loadEnrolledCek(): Promise<CryptoKey> {
-  const { configFileStorage } = await import('../../adapters/config-file-storage.js');
-  const { configService } = await import('../config/config-resources.js');
-  const { hasRemoteConfig } = await import('../../types/index.js');
-  const name = configService.getEffectiveConfigName();
-  const config = await configFileStorage.load(name);
-  if (!hasRemoteConfig(config)) {
-    throw new Error(
-      `This executor runs in a container, and it can open your config only with the config key from config storage. ` +
-        `Config "${name}" is not in config storage yet: run "rdc config remote enable", then retry.`
-    );
-  }
-  const { RemoteConfigAdapter } = await import('../../adapters/remote-config-adapter.js');
-  const { remoteTokenStorage } = await import('../../adapters/remote-token-storage.js');
-  const { getSecureStorage } = await import('../../utils/secure-storage.js');
-  return new RemoteConfigAdapter(
-    config.remote,
-    name,
-    remoteTokenStorage,
-    getSecureStorage()
-  ).unwrapCek();
+  return (await openActiveRemote()).adapter.unwrapCek();
 }
 
 /** The CEK provider for a run: the injected one, else the enrolled key. */
@@ -302,20 +320,24 @@ export async function runCommandThroughProxy(
     contractVersion: context.contractVersion,
     ...(context.fetchImpl ? { fetchImpl: context.fetchImpl } : {}),
     getCek: cekProviderFor(context),
+    // Opened only when a container run first cuts a slice, so a daemon run never reads config storage.
+    slicer: context.slicer ?? lazyProxySlicer(activeSliceStore),
+    ...(context.getOrgId ? { getOrgId: context.getOrgId } : {}),
+    // Consecutive runs reuse the session granted by the last one (PLAN-rmcp-executor-hardening Design 7).
+    sessionCache: context.sessionCache ?? new ProxySessionCache(),
   });
 
   const params = paramsFromCommand(entry, actionCommand);
   const positionals = positionalsFromCommand(entry, actionCommand);
   const machine = targetMachine(entry, params, positionals);
 
-  const outcome = await client.run(
-    commandPath,
-    params,
-    positionals,
-    renderEvent,
-    machine ? { machine } : undefined,
-    { background: context.background === true }
-  );
+  const run = (confirmed: boolean) =>
+    client.run(commandPath, params, positionals, renderEvent, machine ? { machine } : undefined, {
+      background: context.background === true,
+      confirmed,
+    });
+  const outcome = await runConfirmed(run);
+  if (!outcome) return exitProcess(0);
 
   const ticketed = Boolean(outcome.running && outcome.jobId && outcome.machine);
   writeOutcome(ticketed && getOutputFormat() === 'json' ? withoutCapturedOutput(outcome) : outcome);
@@ -323,6 +345,22 @@ export async function runCommandThroughProxy(
     writeTicket(outcome.jobId, outcome.machine, commandPath);
   }
   return exitProcess(outcome.exitCode);
+}
+
+/**
+ * Run the command, and put the question it was refused at to this terminal: a yes sends it again as
+ * confirmed, a no ends it here (undefined). With no terminal the refusal is the answer, as it is for
+ * a run without `--proxy`.
+ */
+export async function runConfirmed(
+  run: (confirmed: boolean) => Promise<ProxyCommandOutcome>
+): Promise<ProxyCommandOutcome | undefined> {
+  const outcome = await run(yesGiven());
+  if (outcome.confirmQuestion === undefined || process.stdin.isTTY !== true) return outcome;
+  const { askConfirm } = await import('../../utils/prompt.js');
+  if (await askConfirm(outcome.confirmQuestion)) return run(true);
+  outputService.info(t('status.cancelled'));
+  return undefined;
 }
 
 /** Under `-o json` a `-b` ticket is the one envelope on stdout, so the output the starting result line carried is not printed beside it. */

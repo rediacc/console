@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: tr
-sourceHash: "db861b6140dc5bd9"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "6811b8679315bca8"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -48,17 +48,17 @@ Tek komut. Her şeyi (uygulama, veritabanı, yapılandırma dosyaları) klonlad�
 
 ![Sharing a folder link is the same speed regardless of the folder's size](/img/tutorials/tutorial-forking/slide-2.svg)
 
-Bunun nedeni btrfs reflink'leridir. Bir fork, ana deponun aynı veri bloklarına işaret eden yeni bir dosya sistemi ağacı oluşturur. Fork alınırken hiçbir veri kopyalanmaz. Her şey meta verisidir, bu nedenle ana deponun boyutu fork'un ne kadar süreceğini hiçbir zaman etkilemez.
+Bir fork, değişmeyen veriyi kopyalamak yerine ana depoyla paylaşır; bu nedenle ana deponun boyutu fork'un ne kadar süreceğini hiçbir zaman etkilemez. Fork yalnızca değiştikçe ek disk alanı kullanır.
 
 ![1 GB, 100 GB, 1 TB. Same time, every time.](/img/tutorials/tutorial-forking/slide-3.svg)
 
-Fork'lama da aynı şekilde çalışır. 1 GB, 100 GB, 1 TB. Her seferinde aynı süre.
+Bir klasörün bağlantısını paylaşmak gibidir: boyut önemli değildir. 1 GB, 100 GB, 1 TB. Her seferinde aynı süre.
 
 ## Neler paylaşılır, neler size aittir
 
 ![Many mirrors, one sun: shared base, your changes are yours](/img/tutorials/tutorial-forking/slide-4.svg)
 
-Üst depoyu sabit bir kaynak olarak düşünün. Fork'unuz, ona yazma sırasında kopyalayan bir görünümdür. Fork'a yazın; yazılar fork içinde kalır. Kaç fork olursa olsun üst depo değişmez.
+Üst depoyu sabit bir kaynak olarak düşünün. Fork'unuz, onun birebir aynı bir görünümü olarak başlar. Fork'a yazın; yazılar fork içinde kalır. Kaç fork olursa olsun üst depo değişmez.
 
 > Güneşi tutamazsınız, ama onu aynada tutabilirsiniz.
 
@@ -80,9 +80,9 @@ Fork'lama da aynı şekilde çalışır. 1 GB, 100 GB, 1 TB. Her seferinde aynı
 
 > İstediğiniz kadar fork alın. Diskiniz fark bile etmez.
 
-## Fork'ların *devralmadığı* şey: gizli bilgiler
+## Fork'ların *devralmadığı* şey: depo başına gizli değerler
 
-Fork'un kasıtlı olarak takip etmediği bir şey vardır: gizli bilgiler. Bir fork; API anahtarı, veritabanı parolası, Stripe token'ı olmadan başlar. "Üretimi klonlayın, hiçbir şeyi bozmayın" sloganının gerçekten işe yaramasının nedeni budur. Sandbox'ınız sizi taklit edemeyeceği için gerçek müşterilere fatura kesamaz. Bunu [Gizli Bilgileri Yönetme](/tr/docs/tutorial-managing-secrets) öğreticisinde düzgünce ayarlıyoruz.
+Fork, ebeveynin diskinin bir kopyasıdır; bu yüzden üretimin diskte tuttuğu her şey fork'ta da bulunur: bir `.env` dosyası, bir yapılandırma dosyasındaki anahtar, bir veritabanı biriminin içindeki parola. Fork'un devralmadığı şey [depo başına gizli değerlerdir](/tr/docs/repositories-secrets) (`rdc repo secret`): bunlar diskten ayrı durur, dolayısıyla fork boş bir gizli değer haritasıyla başlar. Orada tutulan üretim kimlik bilgileri üretimde kalır ve yeni bir fork'un giden ağı `registry` [çıkış politikasıyla](/tr/docs/repositories-limits#fork-egress) başlar. [Gizli Bilgileri Yönetme](/tr/docs/tutorial-managing-secrets) öğreticisi kimlik bilgilerini diskten çıkarır.
 
 ## İzolasyonu doğrulayın
 

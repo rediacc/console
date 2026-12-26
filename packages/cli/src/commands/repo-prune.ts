@@ -2,13 +2,13 @@ import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
-import { setExitCode } from '../services/core/request-context.js';
+import { setExitCode, yesGiven } from '../services/core/request-context.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
 import { requireStepOutput } from '../services/jobs/step-output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
-import { assertCommandPolicy, CMD } from '../utils/command-policy.js';
+import { excludes, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { createRepoNameResolver, loadGuidMap } from '../utils/guid-resolver.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
@@ -87,12 +87,12 @@ function validateFlags(ref: string | undefined, options: PruneOptions): void {
 
 /**
  * The root program owns `-y, --yes` and consumes it wherever it appears on the
- * line; cli.ts preAction hands it down as `options.yes` and sets REDIACC_YES=1.
- * An exported REDIACC_YES=1 confirms too, as it confirms every prompt
+ * line; cli.ts preAction hands it down as `options.yes` and records it
+ * (`noteYes`). An exported REDIACC_YES=1 confirms too, as it confirms every prompt
  * (utils/prompt.ts askConfirm).
  */
 function assumeYes(options: PruneOptions): boolean {
-  return options.yes === true || process.env.REDIACC_YES === '1';
+  return options.yes === true || yesGiven();
 }
 
 function buildParams(guid: string, options: PruneOptions): Record<string, unknown> {
@@ -212,7 +212,6 @@ async function pruneOne(
 async function handleRefPrune(ref: string, options: PruneOptions): Promise<void> {
   // Gate A read-only resolution: the prune run is itself the verification.
   const resolved = await resolveRepoRef(ref, { readOnly: true });
-  await assertCommandPolicy(CMD.REPO_PRUNE, resolved.repoKey);
   const repo = await configService.getRepository(resolved.repoKey);
   if (!repo) {
     throw new Error(t('commands.repo.prune.repoNotFound', { name: resolved.name }));
@@ -313,4 +312,9 @@ export function registerRepoPruneCommand(repo: Command): void {
         handleError(error);
       }
     });
+  rulesOn(repo, 'prune', [
+    requires('offline', 'apply'),
+    requires('apply', 'ref'),
+    excludes('ref', 'machine'),
+  ]);
 }

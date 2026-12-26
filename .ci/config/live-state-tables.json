@@ -1,0 +1,111 @@
+{
+  "entries": [
+    {
+      "table": "name_change_requests",
+      "column": "status",
+      "kind": "human",
+      "reason": "BLOCKER: a name change request waits on root approving or rejecting it in the admin queue; no process holds it, so a lapsed writer cannot strand it and nothing shows it as working"
+    },
+    {
+      "table": "org_invitations",
+      "column": "status",
+      "kind": "human",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: an organization invitation waits on the invitee clicking the emailed link, and expires_at ends the wait for every reader of the invitation"
+    },
+    {
+      "table": "partner_invitations",
+      "column": "status",
+      "kind": "human",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: a partner invitation waits on the invitee clicking the emailed link, and expires_at ends the wait for every reader of the invitation"
+    },
+    {
+      "table": "device_codes",
+      "column": "status",
+      "kind": "human",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: a device code waits on the user approving it in the portal while the CLI polls, and expires_at ends the wait for the poll and every reader"
+    },
+    {
+      "table": "newsletter_subscribers",
+      "column": "status",
+      "kind": "human",
+      "reason": "BLOCKER: a newsletter subscription waits on the subscriber clicking the double opt-in link; a pending subscriber is simply never mailed, so no reader shows it as working"
+    },
+    {
+      "table": "config_cek_rotations",
+      "column": "status",
+      "kind": "expiry",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: a CEK rotation is a two-phase client job, and ConfigService.getLiveRotation aborts a pending rotation past expires_at on read, so a client that died mid-rotation never holds the store"
+    },
+    {
+      "table": "fix_approvals",
+      "column": "status",
+      "kind": "human",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: a fix approval waits on a team admin approving or declining the plan; every reader gates a pending row on expires_at (fix-case.service.ts views, fix-approval.service.ts request and decidable, which marks it expired), and a stale approving claim is taken over after APPROVING_STALE_MS"
+    },
+    {
+      "table": "startup_applications",
+      "column": "status",
+      "kind": "human",
+      "reason": "BLOCKER: a startup application waits on root approving or rejecting it in the admin queue (eligibility.service.ts decideStartup); no process holds it, so a lapsed writer cannot strand it and nothing shows it as working"
+    },
+    {
+      "table": "billing_profiles",
+      "column": "vat_status",
+      "kind": "retry",
+      "retriedBy": "BillingProfileService.retryPending",
+      "reason": "BLOCKER: a pending VAT status means VIES did not answer; no writer claims the row, and the hourly cron re-checks every pending profile through BillingProfileService.retryPending until VIES answers valid or invalid"
+    },
+    {
+      "table": "action_requests",
+      "column": "status",
+      "kind": "human",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: an action request waits on its approver tapping a passkey on a second device; ActionRequestService.settleExpiry turns a pending row past expires_at into expired on every read (action-request.service.ts), so no process holds it and a stale row never shows as working"
+    },
+    {
+      "table": "org_ownership_transfers",
+      "column": "status",
+      "kind": "human",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: an ownership transfer waits on the outgoing owner confirming the emailed code and then on an owner or admin cancelling within the 24 hour delay; the scheduled run executes a due pending row and the retention sweep deletes the row at expires_at, so no writer holds it and nothing shows it as working"
+    },
+    {
+      "table": "org_security_changes",
+      "column": "state",
+      "kind": "human",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: a security level change waits on a second owner or admin approving it or on its 24 hour apply time; OrgSecurityGovernanceService.runDue applies a due row and expires one past expires_at, so no writer holds it and nothing shows it as working"
+    },
+    {
+      "table": "eligibility_applications",
+      "column": "status",
+      "kind": "human",
+      "boundedBy": "auto_approve_at",
+      "reason": "BLOCKER: a free Professional application waits on root approving or rejecting it in the admin queue, or on the applicant withdrawing it; EligibilityService.autoApproveDue approves an unheld row past auto_approve_at on the five-minute tick and settleDue does the same whenever the org's state is read, so no writer holds the row and nothing shows it as working"
+    },
+    {
+      "table": "repository_binding_transfers",
+      "column": "status",
+      "kind": "human",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: a repository transfer request waits on the bound org's owner or root approving or rejecting it, or on the requesting org cancelling it; RepositoryBindingService.expireDue turns a pending row past expires_at into expired before every request, cancel and listing, so no writer holds the row and nothing shows it as working"
+    },
+    {
+      "table": "program_partners",
+      "column": "email_check",
+      "kind": "human",
+      "reason": "BLOCKER: pending from the start of an application until the applicant proves an address of the company; no writer holds the row and nothing shows it as working, each visit of the applicant and the daily run (PartnerJoinService.retryWaiting) judge it again"
+    },
+    {
+      "table": "program_partners",
+      "column": "company_check",
+      "kind": "human",
+      "reason": "BLOCKER: pending from the start of an application until the applicant signs it; when the VAT service does not answer then, the daily run (PartnerJoinService.retryWaiting) and each visit of the applicant ask again, and with any doubt a person decides the review case, so no writer holds the row and nothing shows it as working"
+    }
+  ]
+}

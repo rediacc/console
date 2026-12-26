@@ -1,0 +1,75 @@
+Refund Policy
+Effective Date: January 28, 2027
+
+1. Overview
+
+This Refund Policy outlines the terms and conditions for refunds related to Rediacc platform subscriptions and professional services. We want you to be satisfied with our services, and we handle refund requests fairly and transparently. This policy does not limit any right that the law gives you.
+
+If you bought through a reseller, please ask the reseller for a refund of the price, because you paid it there. Your rights against us under the law remain.
+
+2. Platform Subscriptions
+
+Rediacc offers multiple subscription tiers for our infrastructure automation platform. The following terms apply to paid subscriptions:
+
+2.1 Free Tier
+
+The Free plan has no charge and does not require payment information, so no refund applies. It is the fallback plan your account returns to after a paid subscription ends.
+
+2.2 Paid Tiers
+
+Paid subscriptions (Professional and Business) are billed in advance on a monthly or annual basis. Our pricing page <https://www.rediacc.com/en/pricing> shows the prices. Enterprise plans are arranged separately, through an authorized partner or directly with Rediacc. Because these services are delivered digitally and resources are provisioned when a paid subscription begins, subscriptions are generally non-refundable. This does not limit a refund that the law of your country gives you, for example because of a defect.
+
+However, the following rules apply:
+
+- Invoiced in advance: Professional and Business are invoiced monthly or annually in advance. The Free plan needs no payment, so a team can try the product before buying.
+- Service outage: If the platform experiences extended downtime (more than 48 consecutive hours) not caused by scheduled maintenance, you may request a credit for the days of the outage. Like a Service Credit, it lowers your next invoices and is not paid in money. If the subscription ends before it is used up, we extend the subscription by the days that the rest pays for. If the same outage also gives you a Service Credit under the Service Level Agreement <https://www.rediacc.com/en/service-level-agreement>, you receive the higher of the two, not both.
+- Billing errors: If you were charged incorrectly (e.g., duplicate charges, wrong tier), we will issue a full refund for the erroneous charge.
+- Withdrawal by a consumer: If you are a consumer and withdraw from your order within fourteen (14) days, we refund as the withdrawal notice in the Terms of Service <https://www.rediacc.com/en/terms-of-service> says.
+- Credits for Rediacc AI: As a rule, we do not refund unused credits. We refund credits that you paid for and have not used only if (a) we stop Rediacc AI, (b) we end your Enterprise Subscription and you are not at fault, (c) you end it for a serious reason that we caused, (d) it ends because you do not agree to a change by us for which the Terms of Service or the Data Processing Agreement let you end it (a move of the contract to another company, a new Subprocessor or new Terms), or (e) the law requires it. In these cases we refund them without a request. We never refund credits that we gave you without payment. Section 7.1 of the Terms of Service <https://www.rediacc.com/en/terms-of-service> has the details.
+
+2.3 Annual Subscriptions
+
+Annual subscriptions may be canceled at any time. Upon cancellation, you keep access until the end of your current billing period, then your account returns to the Free plan. No partial refunds are issued for the remaining months of an annual subscription, unless the Terms of Service or the law give you a refund. An annual subscription of a business renews after its year unless it is canceled before or Section 7.3 of the Terms of Service says that it ends. That of a consumer ends after its year and does not renew by itself.
+
+3. Professional Services
+
+Professional services are offered to businesses only. Rediacc offers professional services including architecture reviews, migration assistance, custom integration development, and dedicated support, billed at the hourly rate stated in the quote or order form. The following refund terms apply:
+
+- Before work begins: Full refund if you cancel before any work has been performed
+- During engagement: You will be billed only for hours worked. Any unused prepaid hours will be refunded
+- Quality disputes: Please tell us soon if you are not satisfied, so that we can put it right. Your rights under the law remain.
+- Minimum engagement: Some service packages have a minimum commitment. Cancellation before the minimum period ends may incur a cancellation fee as specified in your service agreement
+
+4. How to Request a Refund
+
+To request a refund, email contact@rediacc.com <mailto:contact@rediacc.com> with the following information:
+
+- Your account email address
+- The subscription or service for which you are requesting a refund
+- The reason for your refund request
+- Any relevant order or invoice numbers
+
+We aim to respond to all refund requests within 5 business days.
+
+5. Refund Processing
+
+We decide on a refund request without undue delay. We pay an approved refund within fourteen (14) days after we confirm the refund. A refund that the law gives a consumer after a withdrawal, a reduction of the price or the end of the contract is paid within fourteen (14) days after the declaration reaches us. We pay a refund by bank transfer to the account from which the payment came, in the currency of the invoice. We pay the costs of our own bank. A refund that the law gives a consumer costs the consumer nothing. You get a credit note. You agree that this payment settles the refund, also if somebody else paid for you. If that account no longer exists, we pay to another account in your own name after you have shown us that it is yours. We do not pay refunds to other persons, unless the law requires it.
+
+How soon the amount appears on your statement after that depends on your bank or payment provider.
+
+6. Non-Refundable Items
+
+Unless the law or the Terms of Service give you a refund, the following are not refunded:
+
+- Billing periods already invoiced that have started, except in the cases of Section 2.2
+- Professional services hours that have already been delivered and accepted
+- Charges resulting from your violation of the Terms of Service <https://www.rediacc.com/en/terms-of-service>
+- Unused credits for Rediacc AI, except in the cases of Section 2.2
+
+7. Changes to This Policy
+
+We may update this Refund Policy from time to time. Changes will be posted on this page with an updated effective date. The policy in effect at the time of your purchase applies to that transaction.
+
+Questions?
+
+If you have questions about refunds or need assistance, contact us at contact@rediacc.com <mailto:contact@rediacc.com>.

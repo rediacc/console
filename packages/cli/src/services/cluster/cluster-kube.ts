@@ -17,6 +17,7 @@
 
 import { DEFAULTS } from '@rediacc/shared/config';
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
+import { t } from '../../i18n/index.js';
 import type { ClusterConfig, ClusterPool } from '../../types/index.js';
 import { getCluster } from '../config/config-cluster-ops.js';
 import { configService } from '../config/config-resources.js';
@@ -284,7 +285,8 @@ async function installControlPlane(
   cluster: ClusterConfig,
   control: K8sMember,
   controlDs: ControlDatastoreOptions,
-  debug?: boolean
+  debug?: boolean,
+  embeddedRegistry?: boolean
 ): Promise<string> {
   const dsName = controlDatastore(clusterName);
   const backend = resolveControlDsBackend(cluster, controlDs);
@@ -315,7 +317,13 @@ async function installControlPlane(
   await dispatch(
     'kube_install',
     control.name,
-    { mount_path: mount, network_id: serverNet, role: 'server', bind_ip: control.ip },
+    {
+      mount_path: mount,
+      network_id: serverNet,
+      role: 'server',
+      bind_ip: control.ip,
+      ...(embeddedRegistry ? { embedded_registry: true } : {}),
+    },
     { debug }
   );
   return mount;
@@ -331,7 +339,7 @@ export async function installK8s(
   clusterName: string,
   cluster: ClusterConfig,
   k8sPools: ClusterPool[],
-  options: { debug?: boolean; controlDs?: ControlDatastoreOptions } = {}
+  options: { debug?: boolean; controlDs?: ControlDatastoreOptions; embeddedRegistry?: boolean } = {}
 ): Promise<void> {
   const { debug } = options;
   const members = await resolveK8sMembers(clusterName, k8sPools);
@@ -348,7 +356,8 @@ export async function installK8s(
     cluster,
     control,
     options.controlDs ?? {},
-    debug
+    debug,
+    options.embeddedRegistry
   );
 
   // The CA-derived join token new nodes present. The agents' data-dir mount is a
@@ -387,7 +396,9 @@ export async function installK8s(
 }
 
 /**
- * Scale a k8s pool: add agents (join) or remove agents (drain + node remove).
+ * Scale a k8s pool: add agents (join) or remove agents from the control plane (which drains them). Returns the removed
+ * members; the caller uninstalls them (cluster-cleanup.ts) once the new pool count is recorded. A machine of the pool's
+ * range that is no member of this cluster is named and left alone.
  * Ceph pool scaling is reported as a follow-up (cephadm orch host add/OSD).
  */
 export async function scaleK8sPool(
@@ -396,10 +407,11 @@ export async function scaleK8sPool(
   targetCount: number,
   currentCount: number,
   debug?: boolean
-): Promise<void> {
+): Promise<string[]> {
   const cluster = await getCluster(clusterName);
-  const members = await resolveK8sMembers(clusterName, k8sPoolsOf(cluster));
-  const control = members.find((m) => K8S_SERVER_ROLES.has(m.role));
+  // The server pools only: an agent without a config record must not stop the scale.
+  const servers = cluster.pools.filter((p) => K8S_SERVER_ROLES.has(p.role));
+  const [control] = await resolveK8sMembers(clusterName, servers);
   if (!control) throw new Error(`Cluster "${clusterName}" has no control plane to scale against.`);
   const mount = clusterMount(clusterName);
 
@@ -407,7 +419,8 @@ export async function scaleK8sPool(
     const tokenRes = await dispatch(
       'kube_join_token',
       control.name,
-      { mount_path: mount, network_id: 0 },
+      // The control plane's own install lives in its datastore, never under the agents' path.
+      { mount_path: controlDatastoreMount(clusterName), network_id: 0 },
       { debug, capture: true }
     );
     const token = /K10[^"\s]+/.exec(tokenRes.stdout ?? '')?.[0];
@@ -430,16 +443,63 @@ export async function scaleK8sPool(
         { debug }
       );
     }
-  } else {
-    for (let i = currentCount; i > targetCount; i--) {
-      const name = `${clusterName}-${pool.name}-${i}`;
-      await dispatch('kube_prep_fork', name, { mount_path: mount, node: name }, { debug });
-      await dispatch(
-        'kube_node_remove',
-        control.name,
-        { mount_path: mount, node: name },
-        { debug }
-      );
-    }
+    return [];
   }
+
+  const { members, others } = await leavingMachines(
+    clusterName,
+    pool.name,
+    targetCount,
+    currentCount
+  );
+  for (const machine of others) {
+    outputService.warn(t('commands.cluster.cleanup.notMember', { cluster: clusterName, machine }));
+  }
+  const removed: string[] = [];
+  for (const { name, ip } of members) {
+    await removeAgentNode(clusterName, ip, control.name, debug);
+    removed.push(name);
+  }
+  return removed;
+}
+
+/**
+ * The machines a scale-down takes out of a pool, highest number first. `others` are the names in that range the config does
+ * not hold as members of this cluster: no record, or one that names another cluster or none.
+ */
+export async function leavingMachines(
+  clusterName: string,
+  poolName: string,
+  targetCount: number,
+  currentCount: number
+): Promise<{ members: { name: string; ip: string }[]; others: string[] }> {
+  const machines = new Map((await configService.listMachines()).map((m) => [m.name, m.config]));
+  const members: { name: string; ip: string }[] = [];
+  const others: string[] = [];
+  for (let i = currentCount; i > targetCount; i--) {
+    const name = `${clusterName}-${poolName}-${i}`;
+    const machine = machines.get(name);
+    if (machine?.cluster?.cluster === clusterName) members.push({ name, ip: machine.ip });
+    else others.push(name);
+  }
+  return { members, others };
+}
+
+/**
+ * Drain and delete one member's node on the control plane. The same
+ * call as `cluster evict`: it needs no answer from the leaving machine, and it finds the node by address, since k3s names
+ * nodes by hostname.
+ */
+async function removeAgentNode(
+  clusterName: string,
+  ip: string,
+  controlName: string,
+  debug?: boolean
+): Promise<void> {
+  await dispatch(
+    'kube_node_remove',
+    controlName,
+    { mount_path: controlDatastoreMount(clusterName), node_ip: ip },
+    { debug }
+  );
 }

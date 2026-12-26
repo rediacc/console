@@ -1,0 +1,166 @@
+---
+/**
+ * The consent window. Rendered only when at least one tool that needs consent is on
+ * (config/consent-tools.json); without one there is nothing to agree to and nothing is asked.
+ *
+ * It stands first in <body>, so it is first in the tab order, and lies over the foot of the page without taking
+ * room in it. It is no modal: the page stays readable and usable. The three answers of the first level have the same
+ * size, colour and font, and no box is ticked in advance (section 25 TDDDG, GDPR Article 7, OLG Köln 6 U 80/23).
+ * Behaviour: scripts/consent.ts.
+ */
+import { WK_SITE_ORIGIN } from '@rediacc/shared/config/well-known.generated';
+import { CONSENT_VERSION, type ConsentCategory, type ConsentTool, toolCodes } from '../config/consent-tools';
+import Sentences from './Sentences.astro';
+import { createTranslator, legalLanguage } from '../i18n/utils';
+import type { Language } from '../i18n/types';
+
+interface Props {
+  lang: Language;
+  tools: readonly ConsentTool[];
+}
+
+const { lang, tools } = Astro.props;
+const { t } = createTranslator(lang);
+// The language of the question itself; the links under it stay in the one of the page.
+const textLang = legalLanguage('consent', lang);
+const of = (category: ConsentCategory) => tools.filter((tool) => tool.category === category);
+const list = (names: string[]) =>
+  new Intl.ListFormat(textLang, { type: 'conjunction' }).format([...new Set(names)]);
+const providers = list(tools.map((tool) => tool.provider));
+
+const statistics = of('statistics');
+const advertising = of('advertising');
+const purpose =
+  statistics.length > 0 && advertising.length > 0
+    ? t('consent.text.both', { providers })
+    : statistics.length > 0
+      ? t('consent.text.statistics', { providers })
+      : t('consent.text.advertising', { providers });
+const categories = [
+  { name: 'statistics', tools: statistics, title: t('consent.statistics.title'), text: t('consent.statistics.text') },
+  { name: 'advertising', tools: advertising, title: t('consent.advertising.title'), text: t('consent.advertising.text') },
+].filter((category) => category.tools.length > 0);
+---
+
+<div
+  id="consent"
+  class="consent"
+  role="dialog"
+  aria-labelledby="consent-title"
+  aria-describedby="consent-text"
+  data-nosnippet
+  data-tools={toolCodes(tools)}
+  data-lang={lang}
+  data-version={CONSENT_VERSION}
+  data-host={new URL(WK_SITE_ORIGIN).hostname}
+  hidden
+>
+  <div class="consent-inner" lang={textLang === lang ? undefined : textLang} dir={textLang === lang ? undefined : 'ltr'}>
+    <h2 id="consent-title" class="consent-title" tabindex="-1">{t('consent.title')}</h2>
+    <div id="consent-text">
+      <p>{purpose} {t('consent.withdraw')}</p>
+      <p data-consent-signal hidden><Sentences text={t('consent.signal')} lang={textLang} /></p>
+    </div>
+    <p class="consent-links" lang={textLang === lang ? undefined : lang}>
+      <a href={`/${lang}/cookie-policy`}>{t('footer.legalLinks.cookiePolicy')}</a>
+      <a href={`/${lang}/privacy-policy`}>{t('footer.legalLinks.privacyPolicy')}</a>
+      <a href={`/${lang}/legal-information`}>{t('footer.legalLinks.legalInformation')}</a>
+    </p>
+    <div data-consent-details hidden>
+      {categories.map((category) => (
+        <label class="consent-category">
+          <input type="checkbox" name={category.name} />
+          <span>
+            <strong>{category.title}</strong> ({list(category.tools.map((tool) => tool.name))})
+            <span class="consent-category-text">{category.text}</span>
+          </span>
+        </label>
+      ))}
+    </div>
+    <div class="consent-actions">
+      <button type="button" class="btn btn--secondary btn--sm" data-consent="accept">{t('consent.accept')}</button>
+      <button type="button" class="btn btn--secondary btn--sm" data-consent="reject">{t('consent.reject')}</button>
+      <button type="button" class="btn btn--secondary btn--sm" data-consent="choose">{t('consent.choose')}</button>
+      <button type="button" class="btn btn--secondary btn--sm" data-consent="save" hidden>{t('consent.save')}</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/consent';
+</script>
+
+<style>
+  .consent {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    /* Under every dialog of the site, over the header and the bars at the foot. */
+    z-index: calc(var(--z-modal) - 1);
+    max-height: 75dvh;
+    overflow-y: auto;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-bg-alt);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
+  }
+  .consent [hidden],
+  .consent[hidden] {
+    display: none;
+  }
+  .consent-inner {
+    max-width: var(--container-lg);
+    margin-inline: auto;
+    padding: var(--space-4);
+  }
+  .consent-title {
+    margin: 0 0 var(--space-1);
+    font-size: var(--font-size-base);
+    text-align: start;
+  }
+  .consent-title:focus {
+    outline: none;
+  }
+  .consent p {
+    margin: 0 0 var(--space-2);
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .consent-links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-4);
+  }
+  .consent-links a {
+    color: inherit;
+    text-decoration: underline;
+  }
+  .consent-category {
+    display: flex;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    cursor: pointer;
+  }
+  .consent-category input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--color-brand-primary);
+  }
+  .consent-category-text {
+    display: block;
+  }
+  .consent-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .consent-actions .btn {
+    padding-inline: var(--space-2);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    --btn-border: var(--color-text-secondary);
+  }
+</style>

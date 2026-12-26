@@ -23,6 +23,8 @@ services:
       - ACCOUNT_BACKUP_S3_ACCESS_KEY_ID=${ACCOUNT_BACKUP_S3_ACCESS_KEY_ID:-${RUSTFS_ACCESS_KEY:?set in secrets.env}}
       - ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY=${ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY:-${RUSTFS_SECRET_KEY:?set in secrets.env}}
       - PUBLIC_SITE_URL=${PUBLIC_SITE_URL:-https://${ELITE_DOMAIN}}
+      - WEBAUTHN_RP_ID=${WEBAUTHN_RP_ID:-}
+      - WEBAUTHN_ORIGIN=${WEBAUTHN_ORIGIN:-}
       - ACCOUNT_BACKUP_S3_PUBLIC_ENDPOINT=${ACCOUNT_BACKUP_S3_PUBLIC_ENDPOINT:-https://${ELITE_STORE_DOMAIN}}
       - BACKUP_MAINTENANCE_INTERVAL_MS=${BACKUP_MAINTENANCE_INTERVAL_MS:-21600000}
       - ACCOUNT_ED25519_PRIVATE_KEY=${ACCOUNT_ED25519_PRIVATE_KEY:-}
@@ -117,3 +119,97 @@ services:
     restart: "no"
     labels:
       - "rediacc.service_name=rustfs-init"
+
+  # The on-prem AI services (PLAN-sma-onprem-ai OP7, Design D). Both sit behind the `ai` profile, which the
+  # Rediaccfile switches on only when AI_MODE is not off. The chat server is told its sizing explicitly
+  # (`--fit off`, `-c` as slots x context per slot, `-ngl 999`), so a misfit fails loudly instead of moving
+  # layers to the CPU. The servers listen on the compose network only: no published port, no router label,
+  # and a generated bearer key (AI_API_KEY, written to secrets.env) as a second lock. The GPU is the CDI
+  # grant `rdc repo gpu grant <repo> --device <cdi-name>` made. The model files are data/ai/models/chat.gguf and embed.gguf.
+  ai-chat:
+    profiles: ["ai"]
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13024@sha256:7f8c400f41fee1d7599f54a3a1a81d5b52043de14b4809ae6c10dac1e75ffd41
+    container_name: elite-ai-chat
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    devices:
+      - nvidia.com/gpu=all
+    environment:
+      - LLAMA_API_KEY=${AI_API_KEY:-}
+    volumes:
+      - ./data/ai/models:/models:ro
+    command:
+      - --model
+      - /models/chat.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --fit
+      - "off"
+      - -c
+      - "${AI_CTX_TOTAL:-0}"
+      - --parallel
+      - "${AI_SLOTS:-1}"
+      - -ngl
+      - "999"
+      - --flash-attn
+      - "on"
+      - --cache-type-k
+      - "${AI_KV:-f16}"
+      - --cache-type-v
+      - "${AI_KV:-f16}"
+      - --jinja
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 180s
+    labels:
+      - "rediacc.service_name=ai-chat"
+
+  ai-embed:
+    profiles: ["ai"]
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda-b13024@sha256:7f8c400f41fee1d7599f54a3a1a81d5b52043de14b4809ae6c10dac1e75ffd41
+    container_name: elite-ai-embed
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    devices:
+      - nvidia.com/gpu=all
+    environment:
+      - LLAMA_API_KEY=${AI_API_KEY:-}
+    volumes:
+      - ./data/ai/models:/models:ro
+    command:
+      - --model
+      - /models/embed.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --fit
+      - "off"
+      - --embeddings
+      - --pooling
+      - cls
+      - -c
+      - "8192"
+      - -ngl
+      - "999"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 120s
+    labels:
+      - "rediacc.service_name=ai-embed"

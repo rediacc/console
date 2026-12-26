@@ -1,0 +1,51 @@
+---
+title: "SSH-kulcs beállítása"
+description: "Állítsa be az SSH-kulcsát, hogy az rdc jelszó nélkül csatlakozhasson a kiszolgálóihoz."
+category: "Tutorials"
+tags:
+  - getting-started
+  - security
+subcategory: essentials
+order: 2
+language: hu
+sourceHash: "b1c8c8eec1b48d87"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Oktatóanyag: SSH-kulcs beállítása](/assets/tutorials/tutorial-ssh-keys.cast)
+
+# SSH-kulcs beállítása
+
+Az SSH-kulcsokkal jelszó nélkül érheti el a kiszolgálóit. Ez egyszerű SSH, az `rdc` programtól függetlenül: a laptopján létrehoz egy kulcsot, majd minden kiszolgálón engedélyezi.
+
+## Hogyan működik
+
+![Kulcs létrehozása, majd engedélyezése minden kiszolgálón](/img/tutorials/tutorial-ssh-keys/slide-1.svg)
+
+1. **Hozzon létre** egy SSH-kulcsot a laptopján. Erre csak egyszer van szükség.
+2. **Engedélyezze** minden kiszolgálón az `ssh-copy-id` paranccsal. Ismételje meg minden kiszolgálónál.
+
+## 1. lépés: kulcs létrehozása
+
+Ha már van használni kívánt kulcsa, ezt a lépést kihagyhatja. Ha nincs:
+
+<TutorialStep number={1} />
+
+Az `ed25519` a mai alapértelmezés: kicsi, gyors és széles körben támogatott.
+
+## 2. lépés: a kulcs engedélyezése az első kiszolgálón
+
+<TutorialStep number={2} />
+
+A `<user>` és a `<server-ip>` helyére írja be a kiszolgálója SSH-felhasználóját és IP-címét. A rendszer még egyszer, utoljára kéri a kiszolgáló jelszavát. Ezután nincs többé szükség jelszavas hitelesítésre.
+
+## 3. lépés: a kulcs engedélyezése a többi kiszolgálón
+
+<TutorialStep number={3} />
+
+Ismételje meg az `ssh-copy-id` parancsot minden kezelt géphez. Az SSH-hoz ennyi elég. A következő oktatóanyagban az `rdc` automatikusan ezt a kulcsot használja.
+
+---
+
+Következő: [Az első kiszolgáló hozzáadása](/hu/docs/tutorial-add-server).

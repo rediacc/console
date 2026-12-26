@@ -1,0 +1,68 @@
+{
+  "command": "backup list",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.backup-list.steps.connect.title",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "license"]
+    },
+    {
+      "id": "enumerate",
+      "titleKey": "console.animations.cmd.backup-list.steps.enumerate.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "render",
+      "titleKey": "console.animations.cmd.backup-list.steps.render.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "--machine",
+      "required": true
+    },
+    "artifact": {
+      "from": "args",
+      "path": "artifact-ref"
+    },
+    "entries": {
+      "from": "output",
+      "path": "entries",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.backup-list.badge.listed",
+      "summaryKey": "console.animations.cmd.backup-list.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-list.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet backup_list emits no step events; the datastore walk has no step of its own.",
+    "Only the CLI job step renderBackupList and the executor legs are real."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-backup-list.ts:126",
+      "packages/cli/src/commands/repo-backup-list.ts:136",
+      "packages/cli/src/services/jobs/plans-machine.ts:25",
+      "packages/cli/src/services/jobs/steps-conversions-repo.ts:300",
+      "packages/cli/src/services/executor/local-executor.ts:478"
+    ]
+  }
+}

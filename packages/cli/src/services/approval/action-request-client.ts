@@ -1,0 +1,49 @@
+/**
+ * The account routes an action request travels (PLAN-cli-approval-tap D2): raise one, then poll it with the poll
+ * secret only this process holds. `ActionRequestServer` is the seam the tap flow and its tests use; the default
+ * goes through the account client, so the request rides the same E2E tunnel and login token as every other call.
+ */
+
+import type {
+  ActionRequestStatus,
+  ActionRequestView,
+  RaiseActionRequest,
+} from '@rediacc/shared/approval';
+import { accountServerFetch } from '../account/account-client.js';
+
+export const ACTION_REQUESTS_PATH = '/account/api/v1/action-requests';
+
+/** What a raise answers: the request as the approve page draws it, and that page's URL. */
+export interface RaisedActionRequest {
+  request: ActionRequestView;
+  approveUrl: string;
+}
+
+/**
+ * What a poll answers; `receipt` rides only the one redeem of an approved request, and beside it, for a raise that
+ * named a `prfSealKey`, the PRF half the approve page sealed to that key and the approver's window in minutes.
+ */
+export interface ActionRequestPoll {
+  status: ActionRequestStatus;
+  receipt?: unknown;
+  sealedPrfHalf?: unknown;
+  windowMinutes?: unknown;
+}
+
+export interface ActionRequestServer {
+  raise(body: RaiseActionRequest): Promise<RaisedActionRequest>;
+  poll(id: string, pollSecret: string): Promise<ActionRequestPoll>;
+}
+
+/** The account server's action-request routes, through the account client. */
+export function accountActionRequestServer(): ActionRequestServer {
+  return {
+    raise: (body) =>
+      accountServerFetch<RaisedActionRequest>(ACTION_REQUESTS_PATH, { method: 'POST', body }),
+    poll: (id, pollSecret) =>
+      accountServerFetch<ActionRequestPoll>(
+        `${ACTION_REQUESTS_PATH}/${encodeURIComponent(id)}/poll`,
+        { method: 'POST', body: { pollSecret } }
+      ),
+  };
+}

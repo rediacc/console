@@ -1,0 +1,76 @@
+---
+title: "Elágaztatás: commit és visszagörgetés"
+description: "Fagyassza be az adattár állapotait nem módosítható commitokba, nevezze el őket ágakkal, és vegyen ki bármely commitot írható forkként."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 15
+language: hu
+sourceHash: "da37382942bcc63d"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Oktatóanyag: elágaztatás, commit és visszagörgetés](/assets/tutorials/tutorial-branching.cast)
+
+# Elágaztatás: commit és visszagörgetés
+
+Kezelje az adattárak verzióit úgy, mint a kódéit. A **commit** egy forkot nem módosítható lemezképbe fagyaszt; az **ág** (branch) nevet ad neki; a **checkout** pedig bármely commitot visszaalakít friss, írható forkká. Ebben az oktatóanyagban commitolunk egy bizonyítottan jó állapotot, eldobunk egy valódi PostgreSQL-táblát, és másodpercek alatt minden sort visszakapunk.
+
+## A modell
+
+![Commitok, ágak, checkout](/img/tutorials/tutorial-branching/slide-1.svg)
+
+A commitok soha nem változnak: még csatolni sem engedik magukat. A forkokra soha nem kell várni: a checkout szinte azonnali, mert az új fork a változatlan adatokon osztozik a forrásával. A teljes modell leírása az [elágaztatási útmutatóban](/hu/docs/repo-branching) olvasható.
+
+## Ellenőrzőpont készítése
+
+Egy jelölőfájl láthatóvá teszi a verziót, egy valódi adatbázis pedig értelmet ad a visszagörgetésnek: a `customers` tábla három sort tartalmaz.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+<TutorialStep number={4} />
+
+A commit mindent rögzít: a fájlokat *és* a PostgreSQL adatkönyvtárát. A `stable` ág mostantól ezt a befagyasztott állapotot nevezi meg.
+
+## A munka folytatása
+
+<TutorialStep number={5} />
+
+## Katasztrófa
+
+Egy kockázatos módosítás eldobja a táblát. A lekérdezés pedig megerősíti, hogy a kár valódi.
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+`ERROR: relation "customers" does not exist`. Három sor, eltűnt. A való életben ez az a pillanat, amikor összeszorul a gyomra; itt ez vezeti be a megoldást.
+
+<TutorialStep number={8} />
+
+<TutorialStep number={9} />
+
+Az előzmények azt rögzítik, ami valóban történt, a hibás állapotot is beleértve: felül a `v2 risky change`, alatta a `v1 baseline`.
+
+## Visszagörgetés másodpercek alatt
+
+<TutorialStep number={10} />
+
+<TutorialStep number={11} />
+
+<TutorialStep number={12} />
+
+<TutorialStep number={13} />
+
+A visszagörgetett fork a `v1` értéket olvassa, és a `customers` tábla mindhárom sorával visszatért. A visszagörgetés az adatbázist is visszaállította, nem csak a fájlokat. Semmi nem íródott felül: a munkafork továbbra is a kettes verziót tartalmazza, és a videó bizonyításul mindkettőt megnyitja a VS Code-ban.
+
+---
+
+Következő: [Élő átköltöztetés](/hu/docs/tutorial-live-migration).

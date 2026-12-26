@@ -17,52 +17,71 @@ docker users never type `--datastore`.
 5. Gating carries over by verb class (grandGuard on mutating repo verbs; cluster family
 behind `REDIACC_ALLOW_CLUSTER_OPS`; hidden `run` unchanged, absolutely agent-blocked).
 
-## 1. The tree — AS BUILT (verified against the live CLI, 2026-07-13)
+## 1. The tree — AS BUILT (shape verified against the live CLI, 2026-07-13; counts re-pinned by plane-coverage.test.ts)
 
-This is no longer a target. It is a transcript of the shipped tree, generated from `packages/cli/scripts/command-tree.json` and checked in BOTH directions: every leaf below exists in the CLI, and every leaf in the CLI appears below. **228 contract commands** (123 machine-plane, 58 config-plane, 47 other; the counts `plane-coverage.test.ts` pins). `run` is hidden and held out of the contract.
+This is no longer a target. It is a transcript of the shipped tree, generated from `packages/cli/scripts/command-tree.json` and checked in BOTH directions: every leaf below exists in the CLI, and every leaf in the CLI appears below. **273 contract commands** (139 machine-plane, 64 config-plane, 70 other; the counts `plane-coverage.test.ts` pins): every runnable command, the leaves plus the parents that also run on their own. The tree below lists the 271 leaves `check-design-tree.ts` counts in `command-tree.json`, so the two parents that also run (`repo replicate` and `backup retention`) add no rows of their own. `run` is hidden and held out of the contract.
 
 ```
-rdc config:     init list show current delete set clear recover prune edit reconcile rotate-cek import-machine
+rdc config:     init list show current delete set clear recover prune edit reconcile import-machine
                 access {add remove ranges list}
                 field {get set unset rotate list}    audit {log tail verify}
-                remote {enable disable status refresh versions restore master-password {change}}    ssh {set show remove}
-rdc machine:    add remove list status setup scan-keys health repair prune converge restart-services
+                ssh {set show remove}
+                master-password {set change remove}    seal {status on off}
+rdc machine:    add remove list status setup scan-keys health repair prune converge restart-services enrol fingerprint
                 provision deprovision
                 access {set remove show push}
-                provider {add remove list}    gpu {list}
-                infra {set show push  cert {pull push status clear}}
+                gpu {list}
+                infra {set show push  tls {pull push status clear}}
 rdc datastore:  create list status attach detach fork snapshot {create list} resize delete
 rdc repo:       create up down status list delete fork push pull migrate promote prune
                 secret {get list set unset}    sync {upload download status}
-                cat diff logs exec tunnel health repair
+                cat diff logs exec tunnel health repair flows opens import-check
                 replicate {status remove refresh}          (the parent also runs: `replicate <ref>`)
                 commit branch checkout log merge gc
                 resize expand trim policy {set get}
                 admin {validate fsck ownership autostart {enable disable list}
-                       template {list apply}  archive {list restore purge}  orphan {list delete}}
+                       template {list apply}  archive {list restore purge}  orphan {list delete adopt}}
                 canary {create status weight remove}
                 gpu {grant revoke}
-                permission {grant revoke show}
+                exact-browse {enable disable status}
+                privilege {grant revoke show}
+                freeze thaw    route {switch reset}
 rdc cluster:    create scale join evict destroy status kubeconfig snapshot {create list}
                 fork migrate rehearse
 rdc backup:     strategy {set remove list show bind unbind}  retention {set clear preview}  snapshots {delete}  schedule  run  status  cancel  list  snapshot  restore  verify  manifests  usage  browse  download  upload  purge  reconcile  check  repair  toc-key {sync}  immutability {show set}  undelete  churn
-rdc server:     install status upgrade backup licence {mint} bundle
+rdc server:     install status upgrade backup cert {apply mint} bundle
 rdc term:       connect
-rdc vscode:     connect list cleanup check serve {status stop}
+rdc vscode:     connect list cleanup check expose unexpose serve {status stop}
 rdc ops:        up down status ssh setup check
-rdc subscription: login register logout status notices retire refresh proxy-token
+rdc preview:    use leave status
+rdc auth:         login register logout status token
+rdc plan:         status refresh retire redeem upgrade  machines {list remove undo extra}
+rdc vault:        enable disable status refresh versions restore rotate-key
+rdc provider:     add remove list
+rdc telemetry:    on off status
 rdc job:        list status logs cancel gc wait dismiss   (see §9)
 rdc tools:      install list
 rdc feedback:   report list show
-rdc doctor | credits | update | version | legal | serve | mcp serve | run (hidden)
+rdc advisory:   list show check import
+rdc stack:      propose
+rdc incident:   status export declare close
+rdc forensics:  verify level
+rdc doctor | notices | update | version | legal credits | legal terms | completion | serve | mcp serve | run (hidden)
 ```
 
 ### 1.1 Where the shipped tree differs from the tree this section used to draw
 
-Thirty-four differences. The first six are deliberate and each is traceable to a ruling. The seventh IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
+Sixty differences. The first thirteen are deliberate and each is traceable to a ruling: the first seven are the vocabulary renames of fe8578c51b, the next six are individual rulings. The fourteenth (`backup strategy`) IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
 
 | Was drawn as | Shipped as | Why |
 |---|---|---|
+| `subscription {login register logout status notices retire refresh proxy-token}` | `auth {login register logout status token}` + `plan {status refresh retire}` + top-level `notices` | Commit fe8578c51b made the nouns follow the portal vocabulary. Signing in is identity (`auth`, and `proxy-token` became `auth token`), what a repository's licence is doing is the plan (`plan`), and the account's notices are a leaf of their own. The `subscription` noun is gone. |
+| `config remote {enable disable status refresh versions restore}` + `config rotate-cek` | `vault {enable disable status refresh versions restore rotate-key}` | Same rename (fe8578c51b): the encrypted config store is called the vault in the portal and the CLI. The CEK rotation moved under it as `rotate-key`, so `config` no longer carries either. |
+| `machine provider {add remove list}` | `provider {add remove list}` | Same rename: a provider is an account-level resource, not a property of one machine. |
+| `machine infra cert {pull push status clear}` | `machine infra tls {pull push status clear}` | Same rename: the leaves move certificates of the machine's TLS endpoint, and the portal calls them TLS. |
+| `repo permission {grant revoke show}` | `repo privilege {grant revoke show}` | Same rename: the grant is about what the repository's unprivileged user may reach, which the vocabulary calls a privilege. |
+| `server licence {mint}` | `server cert {apply mint}` | Same rename: `cert mint` issues the certificate for an offline install's request and `cert apply` applies one, replacing the bare `licence <domain>` form. |
+| top-level `credits` | `legal credits` (and `legal terms`) | `legal` became a noun with two leaves, the document URLs and the third-party credits. |
 | `config` with no `current` | `config current` | The config-universe refactor (server.json folded into per-config `account.*`, dev/prod/bench as named configs) added a "where am I connected" surface: active config, resolved account server with winning source, channel, token state, remote-store status. `show` dumps the config document; `current` answers the runtime resolution question `show` cannot. |
 | `storage create \| delete` | no `storage` noun | Gate ruling R3 first renamed the pair `storage add \| remove`, since a storage entry REGISTERED an existing external endpoint rather than creating one. PLAN-backup-program H1 then deleted the whole noun (`add remove list import browse prune`): backups have one destination kind, the S3-compatible chunk store behind the account server, so a registry of external endpoints, and the rclone that reached them, had nothing left to serve. |
 | `machine` with no `infra` | `machine infra {set show push}` + `machine infra cert {pull push status clear}` | The config exodus (§5.2 / w2a) moved `config infra *` and `config cert-cache *` onto the machine noun. Seven leaves this section simply never listed. |
@@ -80,12 +99,14 @@ Thirty-four differences. The first six are deliberate and each is traceable to a
 | `backup` with no critical-tier verbs | `backup {churn undelete}` + `backup immutability {show set}` | PLAN-backup-critical-tier: `churn` measures a repository before a target is set, and the other three manage delayed deletion. |
 | `backup` with no integrity verbs | `backup {check repair}` + `backup toc-key sync` | PLAN-backup-integrity: `check` proves a snapshot opens with the passphrase, `repair` re-uploads a corrupt chunk from the machine's anchor, and `toc-key sync` installs the browse-listing public key. |
 | `machine` with no `restart-services` | `machine restart-services` | PLAN-renet-runtime-converge: restarts the renet daemons that still run a replaced binary, one unit at a time, each confirmed live on the installed binary before the next, and with `--include-docker` also each repository's supervisor. This transcript postdates it. |
+| `machine` with no `enrol` | `machine enrol <machine>` | PLAN-machine-access-approvals MA15: first contact with a machine. One password login (from `--password-env` or a hidden prompt, never argv) installs the org's trust line through renet and pins the host key. The password is taken once and written nowhere. It reaches the machine, so it is machine-plane. This transcript postdates it. |
 | `config` with no `access` | `config access {add remove ranges list}` | PLAN-ssh-key-source-ranges: the config-wide registry of SSH keys and their allowed IPv4 and IPv6 source ranges. `add --hosted-executor` attaches the ranges of the hosted executor; `ranges` edits a key's ranges and `list` reads them. |
 | `machine` with no `access` | `machine access {set remove show push}` | PLAN-ssh-key-source-ranges: assigns a key to a machine with per-machine range overrides, shows the access lines in effect, and `push` writes them to the machine (`--dry-run` previews; a push that would lock out the current session is refused). All four run on the machine side or edit the config, so they are machine-plane. |
 | `repo` with no `prune` | `repo prune` | PLAN-repo-docker-storage-prune: classifies a repository's Docker storage (unused images, build cache, stopped containers, orphan overlay2 directories) and reclaims it. It is a dry run unless `--apply`, and `--apply --offline` also stops the repository's daemon for the run. It runs on the machine, so it is machine-plane and proxy-capable. |
 | no `server` noun | `server {install status upgrade backup licence {mint} bundle}` | Installs the self-hosted account server (Elite) as a repository on a machine, then checks, upgrades (forking a rollback point first), backs up and licenses it. `bundle` builds the offline bundle on a connected machine, `licence mint` issues the certificate for an offline install's request (`licence <domain>` still applies one), and `install --offline` and `machine setup --offline` consume the bundle, so they are flags rather than leaves. A whole program landing after this transcript was drawn; `rdc serve` (the executor) is a different thing. |
 | `repo` with no `permission` | `repo permission {grant revoke show}` | A repository's Rediaccfile `up()` and `down()` run as the unprivileged universal user; `grant` widens what they may reach (a path with `--path`, or root with `--root`), `revoke` narrows it and `show` prints the grant in effect. Each runs a repository_permission_* renet function on the machine holding the repository, so all three are machine-plane and proxy-capable. |
-| `config remote` with no `master-password` | `config remote master-password change` | Config storage: re-wraps the config key from the device's enrollment under a new password slot, after a re-authentication step, and verifies that the new password unlocks the store. |
+| `config remote` with a `master-password change` verb | `config remote` without it | The password slot of the config key was removed (migration 0095 deleted the password rows), so the verb that re-wrapped the key under a new password has nothing left to change. |
+| no `preview` noun | `preview {use leave status}` | Tests a pull request's build on the operator's own machines: `use` switches this config to a preview's CLI and server, `leave` returns to the published builds, and `status` shows which preview the config is on. |
 | `backup` with no image transfer | `backup {download upload purge reconcile}` | The backup-local-image work: `download` copies a repository's image from a machine to a local directory or external drive (rsync delta, resumable, sha256-verified) and `upload` sends such an image to a machine and registers it as a new repository. `purge` deletes every stored snapshot of a repository from the chunk store while keeping the repository, and `reconcile` resets the repository's stored-bytes ledger to what the store holds, never deleting a chunk. All four postdate this transcript. |
 | `job {list,status,logs,cancel,gc}` | `job {list,status,logs,cancel,gc,wait}` | `job wait` resumes following a job from its ticket, acknowledges it and exits with the job's own exit code, so a script can follow a `--background` job without polling `job status`. |
 | no `tools` noun | `tools {install list}` | PLAN-cli-tofu-toolchain: `install` downloads the pinned OpenTofu release, checks its SHA-256 against the checksum built into the CLI and places the binary in the CLI's tools directory; `list` shows the provisioning engine the CLI would run and each OpenTofu version found, with its source. A tool is neither a machine, a repository nor a job, so the verbs get a noun of their own. |
@@ -97,6 +118,24 @@ Thirty-four differences. The first six are deliberate and each is traceable to a
 | no `config import-machine` | `config import-machine <machine> --from <config> [--dry-run] [--strategy-from-source]` | PLAN-hostinger-to-bench Design 5: moving a machine between named configs by hand-editing JSON dropped its datastores, repositories and backup bindings, and a name clash silently overwrote the target's entry. The verb plans the whole import first (machine, datastores, strategies, bindings, repositories, tags), refuses a clash on a different identity, and writes nothing under `--dry-run`. |
 | `repo admin` with no orphan verbs | `repo admin orphan {list delete}` | Worklist #48d790e1: a repository image whose GUID left every config could not be removed, because `repo delete` resolves only config refs and `machine prune --orphaned-repos` deletes every orphan on the machine at once. `list <machine>` judges each image with the verdict `machine prune --orphaned-repos` reaches, and `delete <guid>@<machine>` removes exactly one orphan through renet `repository_delete`, refusing a GUID any readable config names. Both judge against the caller's configs, so neither is proxy-capable, and `machine prune` joins them because its `--orphaned-repos` and `--prune-unknown` flags decide at runtime. |
 | no `feedback` noun | `feedback {report list show}` | PLAN-rdc-feedback C3/C4: `report` files a redacted report of a failed command (the last one with `--last`) with the account service, and `list` and `show` read the reports the caller filed. All three talk to the account service only and reach no machine, so they are other-plane. A report is neither a machine, a repository nor a job, so the verbs get a noun of their own. |
+| no shell completion | `completion <bash\|zsh\|fish\|pwsh>` | Prints the completion script for the named shell; the script asks the hidden `__complete` entry for candidates, so names of machines, repositories and configs complete from the active config. A leaf with no noun of its own, like `version` and `legal`. Not drift: it postdates this transcript. |
+| `repo` with no forensic reads | `repo {flows opens}` | PLAN-forensics-investigation: `flows` lists a repository's recorded network flows and `opens` its recorded file opens over a time window, each with gap rows where no evidence exists. Both read the account server only (the `forensics:read` scope on a paid plan) and reach no machine. |
+| no `incident` noun | `incident {status export declare close}` | PLAN-forensics-investigation D4, D7: incidents are declared in the web console or by `declare` (FI8), which writes the account record and its eviction hold first, then runs the forensic fork and the switch to full capture as child rdc commands, and `close` ends the hold; `status` lists them or shows one with its deadline clocks, and `export` writes the incident's window, raw chain files and their verification to a directory. An incident is neither a machine, a repository nor a job, so the verbs get a noun of their own. |
+| no `forensics` noun | `forensics {verify level}` | PLAN-forensics-investigation D5: `verify` recomputes the audit day-file chain and the signed batch chains of an evidence directory on the workstation, under machine keys from outside the directory (`--machine-key`, or the keys the account server pinned for the incident the directory names). `level` (FI8) sets a machine's capture level (basic, standard or full) as one forensics_level job on the machine plane. |
+| no web-exposed editor | `vscode {expose unexpose}` | PLAN-vscode-browser-exposure V3: `expose` runs the repository's pinned code-server container on its own Docker daemon behind the route server's portal-token gate as one repository_vscode_expose job and prints the editor's URL; `unexpose` removes the container as one repository_vscode_unexpose job. Both are machine-plane. The editor is opened from the web console, which mints the token, so no SSH tunnel is held. |
+| `config` with no `master-password` | `config master-password {set change remove}` | The master password stacks a second slot on top of the keyring seal of a remote-enabled config: `set` adds it from a prompt (entered twice), `--password-file` or stdin, `change` re-wraps the key under a new one, and `remove` returns the config to the keyring seal alone. |
+| `config` with no `seal` | `config seal {status on off}` | A remote-enabled config is sealed by default, its secrets encrypted on disk under a random key held in the OS keyring. `status` shows the mode, `on` seals a config again and `off` opts one out and keeps its secrets in plaintext. |
+| `plan {status refresh retire}` | `plan {status refresh retire redeem upgrade}` | Two leaves of the account's plan that the portal already offered. `redeem <code>` redeems a campaign code for the organization of the current sign-in: it shows the campaign terms, asks for the global `--yes` confirmation, and needs a login that carries the `campaign:redeem` scope. `upgrade` opens the portal Subscription page, where the owner changes the plan, and prints the URL under `--no-open`. Both belong under `plan` because they change what the plan allows. |
+| `plan` with no `machines` | `plan machines {list remove undo extra}` | PLAN-license-machines LM6: a license covers a number of machines, so the plan has to say which. `list` prints the machines with their state, `remove` frees the place of one, `undo` takes a removal back within its 24 hours, and `extra` chooses which machine counts as an extra one (`--off` takes the choice back). All four ask the account server and reach no machine, so they are other-plane and sit under `plan` and not under `machine`. |
+| `repo` with no `freeze` or `thaw` | `repo {freeze thaw}` | `freeze` answers 503 on the repository's hosts and pauses its write-capable containers until `thaw` or the `--max` self-thaw, so a maintenance window never serves a half-written state. `thaw` resumes what `freeze` paused and restores the routes, and leaves a repository that is not frozen as it is. |
+| `repo` with no `route` | `repo route {switch reset}` | A blue-green switch: `switch` points a grand repository's public routes at the matching containers of one of its forks with no data swap, and `reset` points them back. Both repositories keep running on their own data. |
+| no `advisory` or `stack` noun | `advisory {list show check import}` + `stack propose` | The curated-advisory program: `advisory` lists, shows and imports the signed feed (every entry verified under the signing keys shipped with the CLI) and `check` runs an advisory's probe spec over a repository's running containers. `stack propose` reads a repository's containers and proposes the stack labels the evidence supports, calling no model and storing nothing. |
+| `repo` with no `import-check` | `repo import-check` | PLAN-comparison-import CM4: looks at an existing machine, source tree or this computer without changing it, says which applications can move into a repository, and prints the changes and commands in order. It lives under `repo` because that is where the result lands; `config import-machine` copies config records and is a different job. |
+| `plan` with no `machines` | `plan machines {list remove undo extra}` | PLAN-license-machines LM6: a license covers up to 5 machines at the same time, so the plan needs a view of them. `list` shows which machines are new, covered, over the plan or removed; `remove` frees a machine's place at once while what runs on it keeps running; `undo` takes a removal back for a short time; `extra` chooses which machine counts as the extra one while more run than the plan covers. |
+| `machine` with no `fingerprint` | `machine fingerprint --ip <address> [--port <port>]` | Shows the SSH host key fingerprints of a server before it is added, for a person to compare with the ones the provider shows. It logs in nowhere, changes nothing and needs no entry in the config, so it is other-plane, and an AI cannot run it. |
+| `repo` with no `exact-browse` | `repo exact-browse {enable disable status}` | PLAN-backup-toc-exact-opt-in X2: the file list of a backup is exact only while a second copy of the repository's encryption key stays in the machine's kernel memory, so it is off by default and a choice per repository. `enable` shows what that means and asks, `disable` turns it off and removes the key at once (for every repository of a machine with `-m` and no repository), and `status` shows the setting, the key and where the next file list will come from. |
+| `repo admin orphan {list delete}` | `repo admin orphan {list delete adopt}` | `adopt <guid>@<machine> --key-of <repository>` makes a config entry for a disk that no config names any more, with the disk key of another repository, for an app that lost its entry while a fork still has the same key. Only a person at a terminal can run it, and it leaves the machine as it is. |
+| no `telemetry` noun | `telemetry {on off status}` | Usage data leaves a device only after a yes, so the answer needs a command that gives it, takes it back and shows it. |
 
 Four families were built by operator commits AFTER this tree was drawn. They exist in the live CLI today, so P4 recontracts them; it does not invent them. **All four were ruled on 2026-07-13** (spec/03 §9) and are folded into the §1 tree above:
 

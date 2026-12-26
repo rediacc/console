@@ -30,7 +30,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { globSync } from 'glob';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 
@@ -51,7 +51,7 @@ interface Found {
 
 function exportsIn(globs: string[]): Found[] {
   const out: Found[] = [];
-  for (const file of globSync(globs, { cwd: ROOT, absolute: false })) {
+  for (const file of trackedGlob(globs, { root: ROOT, cwd: ROOT, absolute: false })) {
     if (file.includes('node_modules') || file.includes('/dist/')) continue;
     if (/\.(test|spec)\.ts$/.test(file)) continue;
     const text = readFileSync(join(ROOT, file), 'utf8');

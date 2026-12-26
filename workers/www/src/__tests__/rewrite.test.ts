@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PREVIEW_WORKERS_HOST } from '../../../../packages/shared/src/config/preview-host.js';
 import {
   WK_APEX_DOMAIN,
   WK_IMAGE_REGISTRY,
@@ -164,6 +165,13 @@ describe('host→channel contract (www → portal handoff)', () => {
 
   it('PR preview hosts map to their own pr-N channel', () => {
     expect(getChannel('pr-420.rediacc.workers.dev')).toBe('pr-420');
+  });
+
+  it('a preview in the preview account maps to its word-name channel', () => {
+    expect(getChannel(`pv-amber-river-stone.${PREVIEW_WORKERS_HOST}`)).toBe('pv-amber-river-stone');
+    // Controls: another account's workers.dev host and an empty first label are no preview channel.
+    expect(getChannel('pv-amber-river-stone.someone-else.workers.dev')).toBe('stable');
+    expect(getChannel(`.${PREVIEW_WORKERS_HOST}`)).toBe('stable');
   });
 
   it('www is NOT a preview: responses are served unrewritten, keeping the baked edge defaults', () => {

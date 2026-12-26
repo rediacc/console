@@ -1,0 +1,64 @@
+---
+title: "Megfigyelés"
+description: "Lássa élőben a kiszolgálói állapotát és az adattárak helyzetét a laptopjáról az rdc machine parancsokkal."
+category: "Tutorials"
+tags:
+  - operations
+  - cli
+subcategory: advanced
+order: 14
+language: hu
+sourceHash: "836439802a3ccefd"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Oktatóanyag: megfigyelés](/assets/tutorials/tutorial-monitoring.cast)
+
+# Megfigyelés
+
+Az alkalmazás telepítve van, és mentés is készült róla. Most tartsa rendben működő állapotban. Erre való az `rdc`. Az `rdc` a laptopjáról teljes képet ad bármelyik kiszolgálóról (állapot, konténerek, adattárak).
+
+## Három ellenőrizhető terület
+
+![Állapot, konténerek, adattárak](/img/tutorials/tutorial-monitoring/slide-1.svg)
+
+## Állapot: rendszeradatok
+
+<TutorialStep number={1} />
+
+Látja a rendszer futási idejét, a lemezhasználatot és a tárhely állapotát. Ha valami nincs rendben, észreveszi.
+
+## Konténerek
+
+<TutorialStep number={2} />
+
+Minden konténerhez megkapja a nevet, az állapotot, az állapotellenőrzés eredményét, a CPU- és memóriahasználatot, valamint hogy melyik adattárhoz tartozik.
+
+## Adattárak
+
+<TutorialStep number={3} />
+
+Minden adattárat lát: a méretét, a csatolási állapotát, a Docker állapotát és a lemezhasználatát.
+
+## Minden egyben
+
+<TutorialStep number={4} />
+
+Az `rdc machine status` kapcsolók nélkül a teljes képet adja: rendszeradatok, adattárak és konténerek. A `--system`, `--containers`, `--repositories`, `--services`, `--network` vagy `--block-devices` hozzáadásával egyetlen részre szűkítheti.
+
+## Helyi ellenőrzés
+
+Az `rdc doctor` a helyi beállítást ellenőrzi (Node, SSH-kulcs, a Rediacc-ügynök, Docker), egyetlen kiszolgálótól sem függően:
+
+<TutorialStep number={5} />
+
+## Az alapok megvannak
+
+Most már tud telepíteni, konfigurálni, alkalmazást telepíteni, forkolni, élesíteni, automatikusan indítani, menteni és megfigyelni: mindezt a saját terminálján, a saját kiszolgálóin.
+
+Ezután a haladó rész következik: kezelje az adattárai verzióit úgy, mint a kódot.
+
+---
+
+Következő: [Elágaztatás: commit és visszagörgetés](/hu/docs/tutorial-branching).

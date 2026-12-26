@@ -1,9 +1,9 @@
-import readline from 'node:readline';
 import { getMachineContainers } from '@rediacc/shared/services/machine';
 import { t } from '../i18n/index.js';
 import { namedDatastoreMount } from '../services/cluster/cluster-target.js';
 import { getDatastore, requireDatastoreHost } from '../services/config/config-datastores.js';
 import { configService } from '../services/config/config-resources.js';
+import { isPrePromote, prePromoteAgeDays } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { type ExecuteResult, getExecutor } from '../services/executor/executor-factory.js';
@@ -15,20 +15,11 @@ import { telemetryService } from '../services/telemetry/telemetry.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { createRepoNameResolver, loadGuidMap } from '../utils/guid-resolver.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
+import { askConfirm } from '../utils/prompt.js';
 import { resolveRepoTarget } from '../utils/repo-target.js';
 import { recordTimelineStep, type TimelineStep } from '../utils/timeline.js';
 import { parseRepositoryListOutput } from './repo-list-parser.js';
-
-/** Prompt the user for batch confirmation. Returns true if confirmed. */
-function confirmBatch(action: string, count: number, machine: string): Promise<boolean> {
-  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  return new Promise((resolve) => {
-    rl.question(`${t('commands.repo.batchConfirm', { action, count, machine })} `, (answer) => {
-      rl.close();
-      resolve(answer.toLowerCase() === 'y');
-    });
-  });
-}
+import { reportUpAll } from './repo-up-all-result.js';
 
 /**
  * Ensure DNS records exist for a repo's auto-route domain. Pure HTTP, needs
@@ -150,10 +141,14 @@ export async function postRepoUpTasks(
 // alias avoids leaking through @rediacc/shared types we don't need to depend on here.
 type LabeledContainer = { name: string; labels?: Record<string, string> };
 
+// "latest" is the default tag of a grand repo, never a fork (renet extractForkTag).
+function isForkTag(tag: string | undefined): tag is string {
+  return tag !== undefined && tag !== '' && tag !== 'latest';
+}
+
 function autoRouteHost(
   c: LabeledContainer,
   parentName: string,
-  repoName: string,
   tag: string | undefined,
   machineDomain: string
 ): string {
@@ -161,9 +156,9 @@ function autoRouteHost(
   const rediaccName = labels['rediacc.service_name'] as string | undefined;
   const composeName = labels['com.docker.compose.service'] as string | undefined;
   const serviceName = rediaccName ?? composeName ?? c.name;
-  return tag
+  return isForkTag(tag)
     ? `${serviceName}-fork-${tag}.${parentName}.${machineDomain}`
-    : `${serviceName}.${repoName}.${machineDomain}`;
+    : `${serviceName}.${parentName}.${machineDomain}`;
 }
 
 const TRAEFIK_RULE_KEY_RE = /^traefik\.http\.routers\..+\.rule$/;
@@ -200,14 +195,13 @@ function extractCustomHosts(matched: LabeledContainer[]): Set<string> {
 // anything (so the caller can decide whether to fall back to the template).
 function emitResolvedLines(
   matched: LabeledContainer[],
-  repoName: string,
   parentName: string,
   tag: string | undefined,
   machineDomain: string
 ): boolean {
   const serviceContainers = matched.filter((c) => c.labels?.['rediacc.service_port'] !== undefined);
   for (const c of serviceContainers) {
-    const host = autoRouteHost(c, parentName, repoName, tag, machineDomain);
+    const host = autoRouteHost(c, parentName, tag, machineDomain);
     outputService.info(`Exposed: https://${host}`);
   }
   const customHosts = extractCustomHosts(matched);
@@ -235,7 +229,7 @@ export async function printResolvedServiceUrls(
       (c) => c.labels?.['rediacc.repo_name'] === repoName
     );
 
-    const emitted = emitResolvedLines(matched, repoName, parentName, tag, machineDomain);
+    const emitted = emitResolvedLines(matched, parentName, tag, machineDomain);
     if (!emitted) {
       printServiceUrlPattern(repoName, machineDomain);
     }
@@ -246,14 +240,14 @@ export async function printResolvedServiceUrls(
 
 export function printServiceUrlPattern(repoName: string, machineDomain: string): void {
   try {
-    if (repoName.includes(':')) {
-      const [parentName, tag] = repoName.split(':');
+    const [parentName, tag] = repoName.split(':');
+    if (isForkTag(tag)) {
       outputService.info(
         `Exposed services (rediacc.service_port): https://{service}-fork-${tag}.${parentName}.${machineDomain}`
       );
     } else {
       outputService.info(
-        `Exposed services (rediacc.service_port): https://{service}.${repoName}.${machineDomain}`
+        `Exposed services (rediacc.service_port): https://{service}.${parentName}.${machineDomain}`
       );
     }
   } catch {
@@ -310,7 +304,8 @@ export async function handleUpAll(options: {
 
   if (settleHandedBack(result)) return;
   if (result.success) {
-    outputService.success(t('commands.repo.upAll.completed'));
+    if (await reportUpAll(result.stdout)) return;
+    outputService.warn(t('commands.repo.upAll.completed'));
   } else {
     renderLocalExecutionFailure(result, t('commands.repo.upAll.failed'));
   }
@@ -336,9 +331,12 @@ export async function handleDownAll(options: {
   }
 
   const repos = await configService.listRepositories();
-  if (!options.yes && !(await confirmBatch('Down', repos.length, machineName))) {
-    return;
-  }
+  const question = t('commands.repo.batchConfirm', {
+    action: 'Down',
+    count: repos.length,
+    machine: machineName,
+  });
+  if (!options.yes && !(await askConfirm(question))) return;
 
   outputService.info(t('commands.repo.down.allStarting', { machine: machineName }));
 
@@ -416,6 +414,30 @@ export async function printRepoListTable(resolved: Record<string, unknown>[]): P
   }
 }
 
+/** Longer than this, and what a promote has replaced is likely forgotten. */
+const PRE_PROMOTE_OLD_DAYS = 30;
+
+const prePromoteFields = (name: string) => ({
+  pre_promote_age_days: prePromoteAgeDays(name) ?? null,
+  delete_command: `rdc repo delete ${name}`,
+});
+
+/** Name what promotes have replaced long ago. An entry whose age nobody can tell is named as well. */
+function sayOldPrePromotes(rows: Record<string, unknown>[]): void {
+  const lines = rows.flatMap((row) => {
+    const { pre_promote_age_days: days, delete_command: command, size_human: size } = row;
+    if (command === undefined || (typeof days === 'number' && days <= PRE_PROMOTE_OLD_DAYS)) {
+      return [];
+    }
+    const facts = [typeof days === 'number' ? `${days} days` : undefined, size];
+    return [`  ${String(command)}  (${facts.filter(Boolean).join(', ')})`];
+  });
+  if (lines.length === 0) return;
+  outputService.info(
+    `These hold what production held before a promote. To delete one that is not needed any more:\n${lines.join('\n')}`
+  );
+}
+
 /** The `renderRepoList` step: resolve each repo's display name and print the listing the job produced. */
 async function renderRepoListOutput(output: string | undefined): Promise<void> {
   const format = getOutputFormat();
@@ -425,10 +447,12 @@ async function renderRepoListOutput(output: string | undefined): Promise<void> {
   const resolved: Record<string, unknown>[] = repositories.map((r) => {
     const guid = String(r.name);
     const { name, source } = nameResolver(guid, r.repo_name as string | undefined);
-    return { ...r, name, guid, name_source: source };
+    const isKept = source === 'config' && isPrePromote(name);
+    return { ...r, name, guid, name_source: source, ...(isKept && prePromoteFields(name)) };
   });
   if (format === 'table') {
     await printRepoListTable(resolved);
+    sayOldPrePromotes(resolved);
   } else {
     outputService.print(resolved, format);
   }

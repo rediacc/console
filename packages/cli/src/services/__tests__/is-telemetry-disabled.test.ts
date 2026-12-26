@@ -1,8 +1,7 @@
 /**
  * Tests for the `isTelemetryDisabled()` env-var check.
  *
- * This pure function is the single source of truth for CLI telemetry
- * opt-out. It's consulted from:
+ * This function is the single source of truth for CLI telemetry. It's consulted from:
  *   - `cli.ts` preAction hook (gates the OTLP credential fetch)
  *   - `local-executor.ts:runRemoteExecution` (gates the fetch)
  *   - `local-executor.ts:buildRemoteCommand` (injects the disable flag
@@ -13,8 +12,10 @@
  * the behavior is worth locking down explicitly.
  */
 
+import { rmSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { isTelemetryDisabled } from '../telemetry/telemetry.js';
+import { telemetrySwitchPath, writeTelemetryAnswer } from '../telemetry/telemetry-switch.js';
 
 describe('isTelemetryDisabled', () => {
   const savedCI = process.env.CI;
@@ -23,9 +24,12 @@ describe('isTelemetryDisabled', () => {
   beforeEach(() => {
     delete process.env.CI;
     delete process.env.REDIACC_TELEMETRY_DISABLED;
+    // The environment only matters after a yes: without one everything is off (telemetry-switch.test.ts).
+    writeTelemetryAnswer('on');
   });
 
   afterEach(() => {
+    rmSync(telemetrySwitchPath(), { force: true });
     if (savedCI === undefined) delete process.env.CI;
     else process.env.CI = savedCI;
     if (savedFlag === undefined) delete process.env.REDIACC_TELEMETRY_DISABLED;

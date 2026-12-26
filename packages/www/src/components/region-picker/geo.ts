@@ -1,7 +1,7 @@
 import { WK_PRODUCT_DOMAIN } from '@rediacc/shared/config/well-known.generated';
 import { REGIONS, type Region } from '../../config/regions';
-
-const GEO_TIMEOUT_MS = 1500;
+import { fetchGeoCountry } from '../../utils/geo-country';
+import { placeStore } from '../../utils/place-store';
 
 const EU_COUNTRIES = new Set(
   (
@@ -53,23 +53,19 @@ export function detectLikelyRegion(regions: Region[]): Region {
   }
 }
 
+/** The location that the visitor chose in the menu "Location and language", or null. The region never changes it. */
+const chosenCountry = (): string | null =>
+  typeof window === 'undefined' ? null : (placeStore().state().choice.place?.slice(0, 2) ?? null);
+
 /**
- * Country from the www Worker's /api/geo (request.cf.country, no third party).
- * Resolves to null on any failure or timeout so the caller falls back to the time zone.
+ * The region of the chosen location, else of the country from the www Worker's /api/geo (request.cf.country, no third
+ * party). Resolves to null on any failure or timeout so the caller falls back to the time zone.
  */
-export async function fetchGeoRegion(regions: Region[]): Promise<Region | null> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), GEO_TIMEOUT_MS);
-  try {
-    const res = await fetch('/api/geo', { cache: 'no-store', signal: controller.signal });
-    if (!res.ok) return null;
-    const body = (await res.json()) as { country?: string | null };
-    return regionForCountry(regions, body.country);
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
+export async function fetchGeoRegion(
+  regions: Region[],
+  chosen: string | null = chosenCountry()
+): Promise<Region | null> {
+  return regionForCountry(regions, chosen ?? (await fetchGeoCountry()));
 }
 
 /**

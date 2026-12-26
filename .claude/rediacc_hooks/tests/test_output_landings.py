@@ -2,7 +2,7 @@
 
 THE DEFECT. block_review_file_shell_write read redirects, `tee`, in-place editors, copiers, `truncate`, `dd of=` and interpreter programs, so `sort -o <file>`, `curl -o <file>`, `git diff --output=<file>`, `find -fprint <file>`, `sed 'w <file>'`, `uniq <in> <file>` and `touch <file>` each wrote a review record and were allowed (rc 0, 2026-10-13). The reading is a table of NON-writers: a listed command writes only through the spellings its row names, and an unlisted one is read as writing any word it names.
 
-Each rule below is pinned in both directions: the pair it must yield, and a control beside it that must yield nothing (a plain reader, the same option naming another file, a fed word that is only read). The guard's verdicts over the same shapes are rows of `test-block_review_file_edit.py` and `hookcases.py`.
+Each rule below is pinned in both directions: the pair it must yield, and a control beside it that must yield nothing (a plain reader, the same option naming another file, a fed word that is only read). The guard's verdicts over the same shapes are rows of `_review_file_suite.py` and `hookcases.py`.
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ OPTION_FORMS = [
         "awk",
         [("tee %s" % R, "option"), ("tee", "option"), (R, "option"), A],
     ),
-    # Review fd4eda1a.1: a program that redirects into a literal elsewhere still lands on the operand it reads, since the rule does not follow where a print goes. The guard refuses it over a review file and allows it over any other (rows of test-block_review_file_edit.py).
+    # Review fd4eda1a.1: a program that redirects into a literal elsewhere still lands on the operand it reads, since the rule does not follow where a print goes. The guard refuses it over a review file and allows it over any other (rows of _review_file_suite.py).
     (
         "an awk redirect elsewhere, reading a record",
         "awk '{print > \"x\"}' %s" % R,
@@ -59,9 +59,16 @@ OPTION_FORMS = [
         [("x", "option"), (R, "option")],
     ),
     ("an awk redirect elsewhere", "awk '{print > \"x\"}' /tmp/a", "awk", [("x", "option"), A]),
-    ("an awk comparison beside a print", "awk '$3 > 5 {print}' %s" % R, "awk", [(R, "option")]),
-    # Review fd4eda1a.3, an OVER-READ the lexical rule accepts: this program prints nothing, and the letters `print` beside a `|` are read as a program that may redirect.
-    ("over-read: print inside a regex", "awk '/print|x/' %s" % R, "awk", [(R, "option")]),
+    # #825d9a8d: a comparison beside a print is not a redirect, so the operand is only read.
+    ("an awk comparison beside a print", "awk '$3 > 5 {print}' %s" % R, "awk", []),
+    (
+        "an awk redirect after a comparison",
+        "awk 'NR>5 {print > \"x\"}' %s" % R,
+        "awk",
+        [("x", "option"), (R, "option")],
+    ),
+    # The letters `print` inside a regex are masked, so a program that prints nothing is no redirect (was an over-read, review fd4eda1a.3).
+    ("print inside a regex", "awk '/print|x/' %s" % R, "awk", []),
     (
         "an awk redirect through -v",
         "awk -v out=%s '{print > out}' /tmp/a" % R,
@@ -188,7 +195,7 @@ UNREAD_FORMS = [
     ("an attached value", "curl -o%s https://e.x/a" % R, "curl", (R, "unread")),
     ("a bundle's tail", "tar -cf%s /tmp/a" % R, "tar", (R, "unread")),
     ("after the first =", "pandoc /tmp/a.md --output=%s" % R, "pandoc", (R, "unread")),
-    ("after --", "prettier --write -- %s" % R, "prettier", (R, "unread")),
+    ("after --", "mdformat --write -- %s" % R, "mdformat", (R, "unread")),
 ]
 
 
@@ -206,10 +213,23 @@ MAY_REDIRECT = [
     ('{printf "%s\\n", $1 | "sort"}', True),
     ('{system("date")}', True),
     ('{"date" | getline d}', True),
-    ("$3 > 5 {print}", True),
-    # The lexical over-reads (review fd4eda1a.3): neither program redirects, and each is read as one that may.
-    ("/print|x/", True),
-    ('$1 == "print" || $2 > 3', True),
+    ("NR>5 {print > ARGV[1]}", True),
+    ("{print >> FILENAME}", True),
+    ("{print /;/ > ARGV[1]}", True),
+    ('{print "a" > "x"}', True),
+    ("{print (1 > 2) > ARGV[1]}", True),
+    ('{print $1 | "sort"}', True),
+    ('{print "unterminated > x}', True),
+    # A comparison is not a redirect (#825d9a8d), and print inside a literal is not a print.
+    ("$3 > 5 {print}", False),
+    ("NR>5 {print NR}", False),
+    ("{ if (NR > 5) print $0 }", False),
+    ("{print (1 > 2)}", False),
+    ("{print $1 || $2}", False),
+    ("/print|x/", False),
+    ('$1 == "print" || $2 > 3', False),
+    ('{print "a > b"}', False),
+    ("{print /a>b/}", False),
     ("{print $1}", False),
     ("$3 > 5", False),
     ("/a|b/{p=1} p", False),
@@ -353,8 +373,46 @@ def test_a_command_another_reading_judges_yields_nothing(_label, cmd, name):
 
 def test_what_a_skipped_launcher_starts_is_still_read():
     """The control for the skip above: `npx` yields nothing because the command it starts is a run of its own, and a shell with no `-c` is an unlisted command."""
-    assert (R, "unread") in _landings("npx prettier --write %s" % R, "prettier")
+    assert (R, "unread") in _landings("npx mdformat --write %s" % R, "mdformat")
     assert (R, "unread") in _landings("bash /tmp/s.sh %s" % R, "bash")
+
+
+@pytest.mark.parametrize(
+    ("cmd", "name", "writes"),
+    [
+        ("biome format %s", "biome", False),
+        ("biome check %s", "biome", False),
+        ("biome format --write %s", "biome", True),
+        ("biome check --fix %s", "biome", True),
+        ("biome lint --apply %s", "biome", True),
+        ("prettier --check %s", "prettier", False),
+        ("prettier -w %s", "prettier", True),
+        ("ruff check %s", "ruff", False),
+        ("ruff check --fix %s", "ruff", True),
+        ("ruff format --check %s", "ruff", False),
+        ("ruff format --diff %s", "ruff", False),
+        ("ruff format %s", "ruff", True),
+        ("ruff --config pyproject.toml format %s", "ruff", True),
+        ("ruff --config=pyproject.toml format %s", "ruff", True),
+        ("ruff --config pyproject.toml check %s", "ruff", False),
+        ("ruff --config pyproject.toml format --check %s", "ruff", False),
+    ],
+)
+def test_a_formatter_writes_only_under_its_write_flags(cmd, name, writes):
+    """#bc060130: an unlisted biome read every word of `biome format <file>` as a file it may write."""
+    assert ((R, "option") in _landings(cmd % R, name)) is writes
+
+
+@pytest.mark.parametrize("cmd", ["ruff", "ruff --version", "ruff -h"])
+def test_a_ruff_run_with_no_verb_and_no_operand_lands_nowhere(cmd):
+    """Review e17aea89.1: a verb-less ruff counts as writing (`_ruff_verb` is None, so the verb is undeterminable), which can only matter for a word it is handed; with no operand it names no landing, so `ruff --version` and `ruff -h` stay admitted."""
+    assert _landings(cmd, "ruff") == []
+
+
+def test_a_ruff_run_with_no_verb_but_an_operand_is_read_as_writing():
+    """Review e17aea89.1: the same verb-less shape handed a file is undeterminable and is read as writing it, the side the commit chose; a known read-only verb with the same operand is not."""
+    assert (R, "option") in _landings("ruff %s" % R, "ruff")
+    assert (R, "option") not in _landings("ruff check %s" % R, "ruff")
 
 
 def test_the_table_lists_every_command_the_rows_above_call_a_reader():

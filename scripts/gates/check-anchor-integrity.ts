@@ -46,7 +46,9 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 import { isSiteLocale, SITE_LOCALES } from '@rediacc/locales';
+import { controlRecorder, controlsPass } from '../lib/controls.js';
 import { printTruncated, truncatedLines } from '../lib/findings-report.js';
+import { flagValue } from '../lib/gate-shapes.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DEFAULT_DIST = 'packages/www/dist';
@@ -241,14 +243,7 @@ export function assertLocaleCoverage(dist: string): string[] {
 }
 
 function selftest(): boolean {
-  const failures: string[] = [];
-  const check = (name: string, ok: boolean, detail = '') => {
-    if (ok) console.log(`  PASS  ${name}`);
-    else {
-      console.error(`  FAIL  ${name}${detail ? `\n        ${detail}` : ''}`);
-      failures.push(name);
-    }
-  };
+  const { cases, check } = controlRecorder();
 
   // ---- PLANT 1: an `&` heading. github-slugger keeps one hyphen, stringToSlug leaves a doubled one, so the href misses the id by a single character.
   const AMP = `<h2 id="backup-restore">Backup &amp; Restore</h2>
@@ -332,12 +327,12 @@ function selftest(): boolean {
     throwsWith(() => assertLocaleCoverage(dist)) === null
   );
 
-  fs.mkdirSync(path.join(dist, 'nl'));
+  fs.mkdirSync(path.join(dist, 'xx'));
   check(
     'PLANT 3: an unknown locale directory in the build output is a hard error',
     throwsWith(() => assertLocaleCoverage(dist)) instanceof Error
   );
-  fs.rmSync(path.join(dist, 'nl'), { recursive: true });
+  fs.rmSync(path.join(dist, 'xx'), { recursive: true });
 
   fs.rmSync(path.join(dist, 'ko'), { recursive: true });
   const missing = throwsWith(() => assertLocaleCoverage(dist));
@@ -355,20 +350,14 @@ function selftest(): boolean {
     throwsWith(() => assertLocaleCoverage(dist)) === null
   );
 
+  const ok = controlsPass(cases);
   fs.rmSync(dist, { recursive: true, force: true });
-  if (failures.length > 0) {
-    console.error(`\n✗ ${failures.length} self-test failure(s)`);
-    return false;
-  }
-  return true;
+  return ok;
 }
 
 function main(): void {
   const argv = process.argv.slice(2);
-  const arg = (name: string): string | undefined => {
-    const i = argv.indexOf(name);
-    return i >= 0 ? argv[i + 1] : undefined;
-  };
+  const arg = (name: string): string | undefined => flagValue(argv, name);
 
   if (argv.includes('--selftest')) process.exit(selftest() ? 0 : 1);
   if (!argv.includes('--skip-control') && !selftest()) process.exit(1);

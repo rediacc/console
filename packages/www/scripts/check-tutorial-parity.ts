@@ -14,16 +14,15 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-
-import { markerTimestamps, parseCast } from './lib/cast-splitter.ts';
-import { rdcCommandPath } from './lib/cli-reference-catalog.js';
-import { readStoryboard } from './lib/storyboard.ts';
 import {
   baselineAdditions,
   renderRefusal,
   sharedSelftestCases,
   writeBaselineVerdict,
 } from '../../../scripts/lib/shrink-only-baseline.js';
+import { markerTimestamps, parseCast } from './lib/cast-splitter.ts';
+import { rdcCommandPath } from './lib/cli-reference-catalog.js';
+import { readStoryboard } from './lib/storyboard.ts';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const wwwRoot = path.resolve(scriptDir, '..');

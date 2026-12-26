@@ -1,0 +1,116 @@
+{
+  "command": "repo commit",
+  "family": "history",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.repoCommit.steps.connect.title",
+      "detailKey": "console.animations.repoCommit.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "license"],
+      "progress": "none"
+    },
+    {
+      "id": "stamp",
+      "titleKey": "console.animations.repoCommit.steps.stamp.title",
+      "detailKey": "console.animations.repoCommit.steps.stamp.detail",
+      "emits": ["stamp_metadata"],
+      "internal": ["renet_run"],
+      "progress": "none"
+    },
+    {
+      "id": "freeze",
+      "titleKey": "console.animations.repoCommit.steps.freeze.title",
+      "detailKey": "console.animations.repoCommit.steps.freeze.detail",
+      "emits": ["cow_clone"],
+      "internal": [],
+      "beats": ["console.animations.repoCommit.beats.seal"],
+      "progress": "none"
+    },
+    {
+      "id": "record",
+      "titleKey": "console.animations.repoCommit.steps.record.title",
+      "detailKey": "console.animations.repoCommit.steps.record.detail",
+      "emits": ["step_claim"],
+      "internal": [],
+      "progress": "none"
+    }
+  ],
+  "data": {
+    "working": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "message": {
+      "from": "args",
+      "path": "--message",
+      "required": true
+    },
+    "author": {
+      "from": "args",
+      "path": "--author",
+      "required": false
+    },
+    "commit": {
+      "from": "config",
+      "path": "repositories.<commit guid> (minted by the CLI before the job, params.tag)",
+      "required": true
+    },
+    "parent": {
+      "from": "config",
+      "path": "repositories.<working>.headCommit",
+      "required": false
+    },
+    "steps": {
+      "from": "output",
+      "path": "steps",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.repoCommit.succeeded.badge",
+      "summaryKey": "console.animations.repoCommit.succeeded.summary",
+      "next": "repo log {ref}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.repoCommit.failed.summary",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.repoCommit.cancelled.summary",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "the commit GUID is minted by the CLI (randomUUID before the job) and printed only in the final success line (commands.repo.commit.completed); renet's CommitResult (commit, parent, path, steps) is not relayed to the served result, so no output field or run_data carries the commit id the animation settles on",
+    "a failing cow_clone returns before timer.Done (and the stamped metadata is restored by SaveState), so no step_done with detail failed is emitted for it; the failure frame cannot name the step",
+    "the write of the out-of-volume commit mirror (writeCommitMirror, repository_commit.go:174) is the sealing of the commit and has no step of its own, so the freeze step ends before the commit is actually immutable",
+    "the CLI steps (machine connect legs and the recordRepoCommit ticket step) are recorded after the fact in the result timeline, never streamed as step_start/step_done; the connect step therefore has no streamed emitter and the record step only a claim timing",
+    "preconditions (immutable ref, working fork not mounted: repository_commit.working_fork_must_be_mounted_to) fail before any step event, so a failure before stamp_metadata draws no step as failed",
+    "no run_planned, run_cancellable or left_behind emitters; cancel is the job model's cancel.requested marker (private/renet/pkg/jobs/jobs.go:348)"
+  ],
+  "source": {
+    "files": [
+      "private/renet/cmd/renet/repository_commit.go:127",
+      "private/renet/cmd/renet/repository_commit.go:144",
+      "private/renet/cmd/renet/repository_commit.go:174",
+      "private/renet/pkg/output/steps.go:55",
+      "packages/cli/src/commands/repo-branching.ts:72",
+      "packages/cli/src/commands/repo-branching.ts:91",
+      "packages/cli/src/services/jobs/steps-conversions-repo.ts:36",
+      "packages/cli/src/services/jobs/plans-repo.ts:213",
+      "packages/cli/src/services/jobs/run-job.ts:293",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/command-kind-session.ts:60",
+      "packages/cli/src/services/jobs/step-timing.ts:33"
+    ]
+  }
+}

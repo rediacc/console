@@ -1,6 +1,6 @@
-"""enterprise.lifecycle_adapters: the production Exporter and Teardown, driven over recording fakes of wrangler, the R2 S3 endpoint, the Cloudflare API and bws.
+"""enterprise.lifecycle_adapters: the production Exporter and Teardown, driven over recording fakes of wrangler, the R2 S3 endpoint, the Cloudflare API and OpenBao.
 
-Nothing here reaches Cloudflare, AWS or bws. The fakes keep the state a real account would (Workers, D1 databases, buckets, tokens, store rows), so a rerun after a failure is checked against what the first run already removed.
+Nothing here reaches Cloudflare, AWS or OpenBao. The fakes keep the state a real account would (Workers, D1 databases, buckets, tokens, store paths), so a rerun after a failure is checked against what the first run already removed.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ ACME = "c0123456789abcdef"
 ACCOUNT = "a" * 32
 SECRET_VALUE = "s3cr3t-value-never-shown"
 PEPPER = "pepper-never-shown"
-PROJECT = "proj-enterprise"
+PROJECT = "enterprise"
 DOMAIN = "acme-corp.example"
 
 
@@ -112,13 +112,19 @@ class FakeCloudflare:
         self.queues: dict[str, dict[str, str | None]] = {
             "q-main": {"name": "backup-replicate-acme", "consumer": "account-acme"},
             "q-dlq": {"name": "backup-replicate-acme-dlq", "consumer": None},
+            "q-forensics": {"name": "forensics-compact-acme", "consumer": "account-acme"},
+            "q-forensics-eu": {"name": "forensics-compact-eu", "consumer": "account-eu"},
             "q-eu": {"name": "backup-replicate-eu", "consumer": "account-eu"},
         }
         self.tokens = [
             {"id": "t-own", "name": "enterprise-%s-backups" % ACME},
             {"id": "t-own-cfg", "name": "enterprise-%s-configs" % ACME},
+            {"id": "t-own-audit", "name": "enterprise-%s-audit" % ACME},
+            {"id": "t-own-forensics", "name": "enterprise-%s-forensics" % ACME},
             {"id": "t-other", "name": "enterprise-c1123456789abcdef-backups"},
             {"id": "t-other-cfg", "name": "enterprise-c1123456789abcdef-configs"},
+            {"id": "t-other-audit", "name": "enterprise-c1123456789abcdef-audit"},
+            {"id": "t-other-forensics", "name": "enterprise-c1123456789abcdef-forensics"},
             {"id": "t-mgmt", "name": "auto-rotation-management"},
         ]
         self.calls: list[tuple] = []
@@ -228,33 +234,31 @@ class FakeCloudflare:
         raise AssertionError("unexpected Cloudflare call %s %s" % (method, path))
 
 
-class FakeBws:
+FOREIGN = "enterprise/cfedcba9876543210/ACCOUNT_JWT_SECRET"
+
+
+class FakeBao:
+    """The OpenBao KV space: path -> value. A path of another company is never touched."""
+
     def __init__(self) -> None:
         names = sorted(
             secrets.store_name(ACME, k)
             for k in {*secrets.GENERATED, *secrets.OWNED, *secrets.PAIRS}
         )
-        self.rows = [
-            {"id": "id-%d" % i, "key": n, "value": SECRET_VALUE, "projectId": PROJECT}
-            for i, n in enumerate(names)
-        ]
-        # The same name in another project is never touched.
-        self.rows.append(
-            {"id": "id-foreign", "key": names[0], "value": SECRET_VALUE, "projectId": "shared"}
-        )
+        self.paths = [secrets.bao_path_of(PROJECT, n) for n in names]
+        self.rows = dict.fromkeys(self.paths, SECRET_VALUE)
+        self.rows[FOREIGN] = SECRET_VALUE
         self.deleted: list[str] = []
-        self.listed = 0
         self.rc = 0
 
-    def list_rows(self) -> list[dict]:
-        self.listed += 1
-        return [dict(r) for r in self.rows]
+    def exists(self, path: str) -> bool:
+        return path in self.rows
 
-    def delete(self, secret_id: str) -> int:
+    def delete(self, path: str) -> int:
         if self.rc:
             return self.rc
-        self.deleted.append(secret_id)
-        self.rows = [r for r in self.rows if r["id"] != secret_id]
+        self.deleted.append(path)
+        self.rows.pop(path, None)
         return 0
 
 
@@ -294,11 +298,13 @@ class Rig:
             {
                 "configs-acme": {"a/one": b"1", "two & three": b"22"},
                 "backups-acme": {"snap": b"333"},
+                "audit-acme": {"e1": b"4444"},
+                "audit-globex": {"keep": b"y"},
                 "configs-globex": {"keep": b"x"},
             }
         )
         self.cf = FakeCloudflare(self.s3)
-        self.bws = FakeBws()
+        self.bao = FakeBao()
         self.kv: list[tuple[list[str], dict]] = []
         self.kv_rc = 0
         self.domains = list(domains)
@@ -307,7 +313,7 @@ class Rig:
             http=AccountScoped(self.cf),
             token_http=self.cf,
             s3=self.s3,
-            secrets=la.BwsDeleter(PROJECT, list_rows=self.bws.list_rows, delete=self.bws.delete),
+            secrets=la.BaoDeleter(PROJECT, exists=self.bao.exists, delete=self.bao.delete),
             lookup_domains=lambda _company: self.domains,
             lookup_run=self.kv_run,
             r2_jurisdiction="eu",
@@ -435,7 +441,7 @@ def test_delete_bucket_empties_the_company_bucket_with_the_company_key(monkeypat
         http=rig.cf,
         s3=rig.s3,
         company_s3=lambda _company, _bucket: own,
-        secrets=la.BwsDeleter(PROJECT, list_rows=rig.bws.list_rows, delete=rig.bws.delete),
+        secrets=la.BaoDeleter(PROJECT, exists=rig.bao.exists, delete=rig.bao.delete),
         lookup_domains=lambda _company: rig.domains,
         lookup_run=rig.kv_run,
         r2_jurisdiction="eu",
@@ -524,6 +530,7 @@ def test_export_through_the_adapter_writes_dump_objects_and_a_0600_secrets_file(
     assert (target / lifecycle.DUMP).read_text() == "-- dump\n"
     keys = sorted((o["bucket"], o["key"]) for o in manifest["objects"])
     assert keys == [
+        ("audit-acme", "e1"),
         ("backups-acme", "snap"),
         ("configs-acme", "a/one"),
         ("configs-acme", "two & three"),
@@ -544,6 +551,8 @@ def test_token_name_matches_the_minter():
     company = secrets.Company(id=ACME, name="acme", region="eu", cf_account_id=ACCOUNT)
     assert la.backup_token_name(_company()) == secrets.r2_token_name(company)
     assert la.configs_token_name(_company()) == secrets.configs_token_name(company)
+    assert la.audit_token_name(_company()) == secrets.audit_token_name(company)
+    assert la.forensics_token_name(_company()) == secrets.forensics_token_name(company)
 
 
 def test_undeploy_deletes_proxy_then_account_and_skips_an_absent_worker(monkeypatch):
@@ -653,15 +662,17 @@ def test_undeploy_detaches_the_queue_consumer_before_the_account_worker_and_drop
     assert consumer < worker
     assert base + "/queues/q-main" in deletes[worker:]
     assert base + "/queues/q-dlq" in deletes[worker:]
+    assert base + "/queues/q-forensics" in deletes[worker:]
+    assert base + "/queues/q-forensics/consumers/c-q-forensics" in deletes[:worker]
     assert rig.cf.workers == {"account-eu"}
-    assert sorted(rig.cf.queues) == ["q-eu"]
+    assert sorted(rig.cf.queues) == ["q-eu", "q-forensics-eu"]
     assert rig.cf.queues["q-eu"]["consumer"] == "account-eu"
 
 
 def test_undeploy_without_the_company_queues_still_deletes_the_worker(monkeypatch):
     """Control: no company queue means no queue call, and the Worker delete is the same single call."""
     rig = Rig(monkeypatch)
-    rig.cf.queues = {k: v for k, v in rig.cf.queues.items() if k == "q-eu"}
+    rig.cf.queues = {k: v for k, v in rig.cf.queues.items() if k in ("q-eu", "q-forensics-eu")}
     rig.teardown.undeploy(_company())
     deletes = [c[1] for c in rig.cf.calls if c[0] == "DELETE"]
     assert not any("/queues/" in d for d in deletes)
@@ -673,7 +684,7 @@ def test_a_rerun_after_the_worker_went_still_drops_the_leftover_queues(monkeypat
     rig.cf.workers.discard("account-acme")
     rig.cf.queues["q-main"]["consumer"] = None
     rig.teardown.undeploy(_company())
-    assert sorted(rig.cf.queues) == ["q-eu"]
+    assert sorted(rig.cf.queues) == ["q-eu", "q-forensics-eu"]
     assert "undeploy account worker" in rig.teardown.done
 
 
@@ -717,11 +728,31 @@ def test_revoke_tokens_deletes_only_this_companys_backup_token_across_pages(monk
     rig = Rig(monkeypatch)
     rig.cf.tokens.insert(0, {"id": "t-pad", "name": "unrelated"})
     rig.teardown.revoke_tokens(_company())
-    assert sorted(t["id"] for t in rig.cf.tokens) == ["t-mgmt", "t-other", "t-other-cfg", "t-pad"]
+    assert sorted(t["id"] for t in rig.cf.tokens) == [
+        "t-mgmt",
+        "t-other",
+        "t-other-audit",
+        "t-other-cfg",
+        "t-other-forensics",
+        "t-pad",
+    ]
     assert [c[1] for c in rig.cf.calls if c[0] == "DELETE"] == [
         "/user/tokens/t-own",
         "/user/tokens/t-own-cfg",
+        "/user/tokens/t-own-audit",
+        "/user/tokens/t-own-forensics",
     ]
+
+
+def test_revoke_tokens_revokes_the_forensics_token_so_it_does_not_outlive_the_company(
+    monkeypatch,
+):
+    """The forensics token writes to forensics-<company> in the evidence account; a removed company keeps no key to it."""
+    rig = Rig(monkeypatch)
+    rig.teardown.revoke_tokens(_company())
+    left = {t["name"] for t in rig.cf.tokens}
+    assert "enterprise-%s-forensics" % ACME not in left
+    assert "enterprise-c1123456789abcdef-forensics" in left
 
 
 def test_revoke_tokens_lists_with_the_user_level_credential_not_the_account_one(monkeypatch):
@@ -736,7 +767,7 @@ def test_revoke_tokens_lists_with_the_user_level_credential_not_the_account_one(
         http=AccountScoped(rig.cf),
         token_http=AccountScoped(rig.cf),
         s3=rig.s3,
-        secrets=la.BwsDeleter(PROJECT, list_rows=rig.bws.list_rows, delete=rig.bws.delete),
+        secrets=la.BaoDeleter(PROJECT, exists=rig.bao.exists, delete=rig.bao.delete),
         lookup_domains=lambda _company: rig.domains,
         lookup_run=rig.kv_run,
         r2_jurisdiction="eu",
@@ -833,33 +864,34 @@ def test_delete_d1_follows_a_full_page_when_the_answer_omits_result_info(monkeyp
     assert rig.teardown.done[-1] == "delete d1"
 
 
-def test_delete_secret_deletes_only_rows_in_the_enterprise_project(monkeypatch):
+def test_delete_secret_deletes_only_the_companys_own_path(monkeypatch):
     rig = Rig(monkeypatch)
-    name = rig.bws.rows[0]["key"]
+    path = rig.bao.paths[0]
+    name = "%s_%s" % (ACME, path.rsplit("/", 1)[1])
     rig.teardown.delete_secret(name)
-    assert rig.bws.deleted == ["id-0"]
-    assert any(r["id"] == "id-foreign" for r in rig.bws.rows)
+    assert rig.bao.deleted == [path]
+    assert FOREIGN in rig.bao.rows
     rig.teardown.delete_secret(name)
-    assert rig.bws.deleted == ["id-0"]
+    assert rig.bao.deleted == [path]
     assert rig.teardown.done[-1].endswith("(already gone)")
 
 
-def test_bws_deleter_refuses_a_non_opaque_name_and_an_empty_project():
-    bws = FakeBws()
+def test_bao_deleter_refuses_a_non_opaque_name_and_an_empty_path():
+    bao = FakeBao()
     with pytest.raises(lifecycle.LifecycleError, match="non-opaque"):
-        la.BwsDeleter(PROJECT, list_rows=bws.list_rows, delete=bws.delete).delete("ACME_KEY")
-    with pytest.raises(lifecycle.LifecycleError, match="project"):
-        la.BwsDeleter("", list_rows=bws.list_rows, delete=bws.delete)
+        la.BaoDeleter(PROJECT, exists=bao.exists, delete=bao.delete).delete("ACME_KEY")
+    with pytest.raises(lifecycle.LifecycleError, match="--bao-path"):
+        la.BaoDeleter("", exists=bao.exists, delete=bao.delete)
 
 
-def test_bws_delete_failure_is_value_free(monkeypatch):
+def test_bao_delete_failure_is_value_free(monkeypatch):
     rig = Rig(monkeypatch)
-    rig.bws.rc = 2
-    name = rig.bws.rows[0]["key"]
+    rig.bao.rc = 2
+    name = "%s_%s" % (ACME, rig.bao.paths[0].rsplit("/", 1)[1])
     with pytest.raises(lifecycle.LifecycleError) as caught:
         rig.teardown.delete_secret(name)
     assert SECRET_VALUE not in str(caught.value)
-    assert "exited 2" in str(caught.value)
+    assert "rc 2" in str(caught.value)
 
 
 def test_a_seam_exception_keeps_only_its_type_and_chains_nothing(monkeypatch):
@@ -907,9 +939,15 @@ def test_full_remove_with_delete_data_tears_down_everything(tmp_path, monkeypatc
     assert result.data_deleted
     assert rig.cf.workers == {"account-eu"}
     assert rig.cf.d1 == {"account-eu": "2222-uuid"}
-    assert set(rig.s3.buckets) == {"configs-globex"}
-    assert sorted(t["id"] for t in rig.cf.tokens) == ["t-mgmt", "t-other", "t-other-cfg"]
-    assert [r["id"] for r in rig.bws.rows] == ["id-foreign"]
+    assert set(rig.s3.buckets) == {"configs-globex", "audit-globex"}
+    assert sorted(t["id"] for t in rig.cf.tokens) == [
+        "t-mgmt",
+        "t-other",
+        "t-other-audit",
+        "t-other-cfg",
+        "t-other-forensics",
+    ]
+    assert list(rig.bao.rows) == [FOREIGN]
     assert len(rig.kv) == 1
     assert _state(conn) == "removed"
     assert [r["id"] for r in rig.cf.routes] == ["r-eu", "r-none"]
@@ -933,7 +971,7 @@ def test_remove_without_delete_data_keeps_d1_buckets_tokens_and_secrets(tmp_path
     assert "account-acme" in rig.cf.d1
     assert "configs-acme" in rig.s3.buckets
     assert any(t["id"] == "t-own" for t in rig.cf.tokens)
-    assert rig.bws.deleted == []
+    assert rig.bao.deleted == []
 
 
 def test_unlisted_company_never_touches_the_lookup(tmp_path, monkeypatch):
@@ -962,7 +1000,7 @@ def test_a_failing_step_stops_the_rest_names_what_ran_and_a_rerun_resumes(tmp_pa
         assert done in message
     assert "rerun" in message
     # Nothing after the failed step ran, and the company is not marked removed.
-    assert rig.bws.deleted == []
+    assert rig.bao.deleted == []
     assert "account-acme" in rig.cf.d1
     assert _state(conn) == "active"
 
@@ -972,7 +1010,7 @@ def test_a_failing_step_stops_the_rest_names_what_ran_and_a_rerun_resumes(tmp_pa
         http=rig.cf,
         token_http=rig.cf,
         s3=rig.s3,
-        secrets=la.BwsDeleter(PROJECT, list_rows=rig.bws.list_rows, delete=rig.bws.delete),
+        secrets=la.BaoDeleter(PROJECT, exists=rig.bao.exists, delete=rig.bao.delete),
         lookup_domains=lambda _c: [DOMAIN],
         lookup_run=rig.kv_run,
         r2_jurisdiction="eu",
@@ -992,7 +1030,7 @@ def test_a_failing_step_stops_the_rest_names_what_ran_and_a_rerun_resumes(tmp_pa
     assert "delete d1" in rig2.done
     deletes = [c[1] for c in rig.cf.calls[before:] if c[0] == "DELETE"]
     assert deletes == ["/accounts/%s/d1/database/1111-uuid" % ACCOUNT]
-    assert [r["id"] for r in rig.bws.rows] == ["id-foreign"]
+    assert list(rig.bao.rows) == [FOREIGN]
 
 
 def test_a_failing_bucket_step_stops_before_d1_and_secrets(tmp_path, monkeypatch):
@@ -1005,7 +1043,7 @@ def test_a_failing_bucket_step_stops_before_d1_and_secrets(tmp_path, monkeypatch
     assert "delete configs bucket" in str(caught.value)
     assert "backups-acme" not in str(caught.value)
     assert "account-acme" in rig.cf.d1
-    assert rig.bws.deleted == []
+    assert rig.bao.deleted == []
 
 
 # --- live transports, with their runners injected ---------------------------------------
@@ -1112,3 +1150,75 @@ def test_a_cloudflare_refusal_is_the_type_the_lifecycle_masks():
     with pytest.raises(lifecycle.LifecycleError) as plain:
         la._ok(["not", "an", "object"], "x")
     assert type(plain.value) is lifecycle.LifecycleError
+
+
+def test_delete_bucket_empties_the_audit_bucket_with_the_audit_key_and_leaves_another_company(
+    monkeypatch,
+):
+    """Review a5c0581a.1: the shared pair answers 403 for audit-<name>, so the audit bucket is emptied with the company's audit key."""
+    rig = Rig(monkeypatch)
+    asked: list[str] = []
+    own = FakeS3(rig.s3.buckets)
+
+    def company_s3(_company, bucket):
+        asked.append(bucket)
+        return own
+
+    teardown = la.CloudflareTeardown(
+        account_id=ACCOUNT,
+        http=rig.cf,
+        s3=rig.s3,
+        company_s3=company_s3,
+        secrets=la.BaoDeleter(PROJECT, exists=rig.bao.exists, delete=rig.bao.delete),
+        lookup_domains=lambda _company: rig.domains,
+        lookup_run=rig.kv_run,
+        r2_jurisdiction="eu",
+    )
+    teardown.delete_bucket(_company(), "audit-acme")
+    assert asked == ["audit-acme"]
+    assert [m for m, _p in own.calls if m == "DELETE"] == ["DELETE"]
+    assert not [c for c in rig.s3.calls if c[1].startswith("audit-acme")]
+    assert "audit-acme" not in rig.s3.buckets
+    assert rig.s3.buckets["audit-globex"] == {"keep": b"y"}
+
+
+def test_audit_bucket_is_read_with_the_audit_key_and_not_the_shared_pair():
+    shared = FakeS3({"audit-acme": {"e1": b"4"}})
+    shared.fail.add(("GET", "audit-acme"))
+    audit = FakeS3({"audit-acme": {"e1": b"4"}})
+    asked: list[str] = []
+
+    def company_s3(_target, bucket):
+        asked.append(bucket)
+        return audit
+
+    exporter = la.CloudflareExporter(wrangler=FakeWrangler(), s3=shared, company_s3=company_s3)
+    assert exporter.bucket_keys(_company(), "audit-acme") == ["e1"]
+    assert exporter.get_object(_company(), "audit-acme", "e1") == b"4"
+    assert asked == ["audit-acme"] * 2
+    assert shared.calls == []
+
+
+def test_delete_bucket_refuses_another_companys_audit_bucket(monkeypatch):
+    rig = Rig(monkeypatch)
+    with pytest.raises(lifecycle.LifecycleError, match="not a bucket of company"):
+        rig.teardown.delete_bucket(_company(), "audit-globex")
+    assert rig.s3.buckets["audit-globex"] == {"keep": b"y"}
+
+
+def test_export_refuses_another_companys_audit_bucket():
+    """The exporter reads only the company's own buckets: another company's audit bucket is refused before any credential or read, as the teardown refuses it (test_delete_bucket_refuses_another_companys_audit_bucket)."""
+    shared = FakeS3({"audit-globex": {"e1": b"secret"}})
+    asked: list[str] = []
+
+    def company_s3(_target, bucket):
+        asked.append(bucket)
+        return shared
+
+    exporter = la.CloudflareExporter(wrangler=FakeWrangler(), s3=shared, company_s3=company_s3)
+    with pytest.raises(lifecycle.LifecycleError, match="not a bucket of company"):
+        exporter.bucket_keys(_company(), "audit-globex")
+    with pytest.raises(lifecycle.LifecycleError, match="not a bucket of company"):
+        exporter.get_object(_company(), "audit-globex", "e1")
+    assert asked == []
+    assert shared.calls == []

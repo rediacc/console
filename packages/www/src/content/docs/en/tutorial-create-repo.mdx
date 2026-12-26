@@ -24,11 +24,11 @@ Think of it like a USB drive for production: a file at rest, a server at run.
 
 ![Encrypted file mounts as an isolated folder](/img/tutorials/tutorial-create-repo/slide-1.svg)
 
-So on disk it's a single encrypted image. When it mounts, you get:
+On disk it's encrypted with its own key. When it mounts, you get:
 
 - A dedicated Docker daemon (separate from the host's)
 - Application data inside the encrypted volume
-- Loopback IPs that don't collide with anything else on the box
+- Its own IP addresses that don't collide with anything else on the box
 
 Repositories move. Copy one between machines, back it up, or fork it (forks are near-instant and constant-time, a 100 GB repo forks as fast as a 1 GB one). Each repo is sealed off from every other repo on the same server. That isolation is the whole point.
 

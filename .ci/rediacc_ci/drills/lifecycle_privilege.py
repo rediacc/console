@@ -121,11 +121,6 @@ def clear_probe_state_command() -> str:
     )
 
 
-def read_command(name: str) -> str:
-    """The repository shell's read of one probe output file."""
-    return "cat %s" % shlex.quote(name)
-
-
 def fail_marker_command(on: bool) -> str:
     """The repository shell's switch of the failing-compose mode."""
     return "touch %s" % FAIL_MARKER if on else "rm -f %s" % FAIL_MARKER
@@ -382,7 +377,9 @@ class _LiveL1:
         return self.ctx.rdc("term", "connect", ref or self.ref, "-c", command, refuse=False)
 
     def read_probe(self, name: str, ref: str = "") -> dict[str, str]:
-        return parse_probe(self.shell(read_command(name), ref).out)
+        # `rdc repo cat` is the dedicated read the CLI's agent guard names for `cat <file>` in `term connect -c` (vmc-12071538-d68932 refused every L1 read).
+        res = self.ctx.rdc("repo", "cat", ref or self.ref, "--remote-file", name, refuse=False)
+        return parse_probe(res.out if res.rc == 0 else "")
 
     def upload_probe(self, ref: str) -> Any:
         """The probe files, through `repo sync upload`: `term connect` refuses a redirect."""

@@ -1,0 +1,95 @@
+{
+  "command": "repo thaw",
+  "family": "lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.steps.connect.title",
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "thaw",
+      "titleKey": "console.animations.steps.thaw.title",
+      "emits": [],
+      "internal": ["resume-containers", "restore-routes", "disarm-self-thaw", "renet_run"]
+    },
+    {
+      "id": "report",
+      "titleKey": "console.animations.steps.report.title",
+      "emits": ["step_claim"],
+      "internal": ["renderThawResult"]
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "machine": {
+      "from": "config",
+      "path": "repositories.<ref>.machine",
+      "required": true
+    },
+    "wasFrozen": {
+      "from": "output",
+      "path": "wasFrozen"
+    },
+    "resumed": {
+      "from": "output",
+      "path": "resumed"
+    },
+    "missing": {
+      "from": "output",
+      "path": "missing"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.end.repoThawed.badge",
+      "summaryKey": "console.animations.end.repoThawed.summary",
+      "next": "repo status {repo}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.end.repoThawFailed.summary",
+      "leftBehind": "backend-check",
+      "cleanup": "repo thaw {repo}"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.end.repoThawCancelled.summary",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "run_planned is not emitted yet (D3): the CLI fallback plan from this overlay is used until renet announces its step keys",
+    "executor legs `account`, `routing`, `executor_start` exist only on a served run (request-timing.ts), not in a local `rdc` run",
+    "renet `repository thaw` emits no step_start or step_done (repository.Thaw resumes containers and restores routes silently); the phases are `internal` labels under the synthesized `renet_run` step",
+    "a thaw of a repository that is not frozen succeeds with wasFrozen false (skipped): the animation learns this only from the final JSON result, there is no event",
+    "a partial thaw keeps the record listing what is still paused (freeze.go Thaw) and returns an error: the container names are known only from output.missing"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "packages/cli/src/services/executor/command-kind-session.ts:46",
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/local-executor.ts:409",
+      "packages/cli/src/services/executor/command-kind-session.ts:60",
+      "packages/cli/src/services/jobs/step-timing.ts:44",
+      "private/renet/pkg/repository/freeze.go:325",
+      "private/renet/cmd/renet/repository_freeze.go:221",
+      "packages/cli/src/commands/repo-freeze.ts:113"
+    ]
+  }
+}

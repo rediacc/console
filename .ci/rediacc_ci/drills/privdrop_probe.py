@@ -13,7 +13,7 @@ import sys
 import time
 from pathlib import Path
 
-from rediacc_ci.drills import backup_window
+from rediacc_ci.drills import backup_window, lib
 from rediacc_ci.drills import lifecycle_privilege as lp
 
 CONFIG = "eu-bench"
@@ -57,13 +57,14 @@ def root_retry(repo: str) -> list[list[str]]:
     """H2 step 6, run only when an up failed: the root tier on the fork alone, then up again."""
     ref = fork_ref(repo)
     return [
-        rdc_argv("repo", "permission", "grant", ref, "--root"),
+        rdc_argv("repo", "privilege", "grant", ref, "--root"),
         rdc_argv("repo", "up", ref),
     ]
 
 
 def read_argv(repo: str, name: str) -> list[str]:
-    return rdc_argv("term", "connect", fork_ref(repo), "-c", lp.read_command(name))
+    """`rdc repo cat`: the dedicated read the CLI's agent guard names for `cat <file>` in `term connect -c`."""
+    return rdc_argv("repo", "cat", fork_ref(repo), "--remote-file", name)
 
 
 def delete_argv(repo: str, dry_run: bool) -> list[str]:
@@ -106,7 +107,8 @@ def _echo_tails(res: subprocess.CompletedProcess[str]) -> None:
 
 
 def window_argv(command: str) -> list[str]:
-    return rdc_argv("term", "connect", MACHINE, "-c", command)
+    # The timer schedule is the point of the read and no rdc command reports it, so it names itself to the CLI's dedicated-wrapper guard.
+    return [*lib.raw_read_argv(command), *rdc_argv("term", "connect", MACHINE, "-c", command)]
 
 
 def backup_window_clear(run_s: int = backup_window.RUN_BUDGET_S) -> bool:
@@ -177,7 +179,13 @@ def run(repo: str, collect: bool = False) -> int:
                     _echo_tails(res)
         if collect:
             for cmd in COLLECT:
-                res = _run(rdc_argv("term", "connect", fork_ref(repo), "-c", cmd))
+                # The collected reads are the evidence H2 step 5 asks for (container state, root-owned files, log counts), so each names itself to the CLI's dedicated-wrapper guard.
+                res = _run(
+                    [
+                        *lib.raw_read_argv(cmd),
+                        *rdc_argv("term", "connect", fork_ref(repo), "-c", cmd),
+                    ]
+                )
                 print("$ %s -> rc=%d\n%s" % (cmd, res.returncode, res.stdout.strip()))
     finally:
         # Only a fork this run made is deleted: a failed fork step may have met a fork of the fixed tag that is not ours.

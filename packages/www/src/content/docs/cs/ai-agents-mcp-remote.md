@@ -1,0 +1,71 @@
+---
+title: Vzdálený server MCP
+description: Oprávnění, přihlašovací údaje, přihlášení přes OAuth, platnost tokenů, regiony a limity četnosti volání vzdáleného serveru Rediacc MCP.
+category: Guides
+tags:
+  - ai-agents
+  - cli
+subcategory: ai-agents
+order: 34
+language: cs
+sourceHash: "75974b2e79e5b2be"
+---
+
+Vzdálený server MCP umožňuje agentovi pracovat s jednou konfigurací, aniž by na stroji agenta bylo nainstalované `rdc`. Každý agent se připojuje k URL oprávnění, `https://mcp.<region>.rediacc.cloud/g/<grantId>`. Oprávnění určuje jednu konfiguraci, dobu platnosti a rozsah: příznak jen pro čtení, seznam povolených nástrojů a vzory názvů strojů a repozitářů. Volání nástrojů běží na vykonavateli organizace. Vykonavatel, který hostuje Rediacc, otevírá ve své operační paměti stroje a repozitáře z oprávnění s jejich tajnými údaji a klíč SSH a nastavení konfigurace. Může je mít otevřené mezi voláními, dokud oprávnění neskončí ([podrobnosti](/cs/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)).
+
+## Připojení agenta
+
+1. V portálu účtu vytvořte oprávnění pro danou konfiguraci a zkopírujte jeho URL.
+2. Přidejte URL do klienta MCP.
+3. Přihlaste se, když vás klient vyzve (OAuth), nebo odešlete bearer token agenta patřící k oprávnění.
+
+Oprávnění prokazují obě formy přihlašovacích údajů. ID oprávnění v URL ho jen označuje.
+
+| Forma | Použití | Odesílá se jako |
+|---|---|---|
+| Přístupový token OAuth | Interaktivní klienti, například claude.ai | `Authorization: Bearer <token>` |
+| Bearer token agenta `rmcp_<grantId>.<secret>` | Agenti bez uživatelského rozhraní | `Authorization: Bearer` nebo `x-api-key` |
+
+Přihlašovací údaj v řetězci dotazu je odmítnut s kódem 400. Token OAuth, který chybí, vypršel nebo byl vydán pro jiné oprávnění, dostane kód 401 s hlavičkou `WWW-Authenticate`, která odkazuje na dokument chráněného zdroje daného oprávnění, takže klient token obnoví nebo se přihlásí znovu. Neznámé oprávnění, špatný tajný údaj i bearer token pro jiné oprávnění dostanou stejnou holou odpověď 401.
+
+## OAuth
+
+Server je autorizační server OAuth 2.1 s PKCE (pouze S256). Klienti se registrují pomocí dokumentu Client ID Metadata Document nebo dynamickou registrací klienta. Zjišťování začíná na `/.well-known/oauth-authorization-server` a pro jednotlivá oprávnění na `/.well-known/oauth-protected-resource/g/<grantId>`.
+
+Klient odesílá `resource=https://mcp.<region>.rediacc.cloud/g/<grantId>`. Autorizace se dokončí jen pro oprávnění, které zdroj pojmenovává, a token funguje jen na URL tohoto oprávnění.
+
+| Token | Platnost |
+|---|---|
+| Přístupový token | Kratší z hodnot 1 hodina a zbývající doba platnosti oprávnění |
+| Obnovovací token | Kratší z hodnot 30 dní a zbývající doba platnosti oprávnění |
+
+Token nikdy neplatí déle než jeho oprávnění. Obnovovací tokeny se rotují a předložení jednoho z nich dvakrát odvolá relaci OAuth daného oprávnění.
+
+## Rozsah
+
+Oprávnění platí jen pro jednu konfiguraci, kterou uvádí. Volání nástroje, které uvádí jinou konfiguraci, je odmítnuto s `REDIACC_GRANT_SCOPE` dřív, než se cokoli spustí. Uživatel s více konfiguracemi autorizuje jedno oprávnění pro každou z nich. Nástroj mimo seznam povolených nástrojů nebo zapisující nástroj u oprávnění jen pro čtení v seznamu nástrojů chybí a při volání je odmítnut.
+
+## Regiony
+
+ID oprávnění začíná jeho regionem, například `eu_`. Na požadavek na oprávnění zaslaný serveru v jiném regionu přijde odpověď 421 se správnou URL:
+
+```json
+{
+  "code": "REDIACC_WRONG_REGION",
+  "message": "This grant lives in the us region. Use https://mcp.us.rediacc.cloud/g/us_...",
+  "region": "us",
+  "mcpUrl": "https://mcp.us.rediacc.cloud/g/us_..."
+}
+```
+
+## Vypršelá oprávnění a limity
+
+Oprávnění, které vypršelo, bylo odvoláno nebo přišlo o svůj klíč při rotaci klíče konfigurace, stále odpovídá na `initialize` a na seznam nástrojů. Každé volání nástroje pak vrátí `REDIACC_GRANT_EXPIRED`, `REDIACC_GRANT_REVOKED` nebo `REDIACC_KEY_ROTATED` s adresou `reauthUrl`, kterou uživatel otevře a autorizaci provede znovu.
+
+Každé oprávnění dovoluje 60 volání za minutu a 5 souběžně probíhajících volání. Volání nad kterýkoli z limitů vrátí `REDIACC_RATE_LIMITED` s hodnotou `retryAfterSeconds`.
+
+## Související
+
+- [Nastavení serveru MCP](/cs/docs/ai-agents-mcp)
+- [Referenční popis nástrojů](/cs/docs/ai-agents-mcp-tools)
+- [Bezpečnost AI agentů](/cs/docs/ai-agents-safety)

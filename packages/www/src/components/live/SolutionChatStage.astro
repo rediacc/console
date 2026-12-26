@@ -1,0 +1,70 @@
+---
+/**
+ * A solution page's hero player (the solution page template, SolutionTemplate.astro): the home hero's player
+ * (HomeChatPlayer.tsx) with ONE chat, the page's sample chat (src/data/sample-chats/solutions/<chat>.json, or the
+ * chat it refers to with the page's own intent), ready to drop into a ProductStage's default slot. The chat is
+ * told the way the home tells it (player-chats.ts): with its large run picture when it has one (a home chat's), else
+ * as a story with its run under the command row (environment-cloning's fork of gitlab).
+ *
+ * The fixtures are synthetic: the caption under the chat (solutions.template.illustration) says so, once for the
+ * page: the mechanism's run picture carries no caption of its own, because its popover cites measured figures.
+ */
+import '@rediacc/account-ui/tokens.generated.css';
+import '@rediacc/account-ui/ui.generated.css';
+import { sampleChats } from '../../data/sample-chats';
+import type { Language } from '../../i18n/types';
+import { createTranslator } from '../../i18n/utils';
+import HomeChatPlayer from './HomeChatPlayer';
+import { approvalStrings, chatStrings } from './chat-stage-data';
+import { pickConsoleStrings } from './family-replay-data';
+import { intentLabelsOf } from './intent';
+import { playerChatsOf } from './player-chats';
+import { solutionSampleChat, withWorry } from './solution-sample-chat';
+import { NAV_TEXT, PASSKEY_TEXT } from './step-captions';
+import '../../styles/live.css';
+import './live-cards.css';
+// Every family held for server rendering (replay-families.ts); server only, so the island stays light.
+import './replay-families-server';
+// The question card's player held for server rendering (question-chat-lazy.ts); server only, like the families.
+import './question-chat-server';
+// The story chat held for server rendering (live-chat-lazy.ts); server only, like the question card's player.
+import './live-chat-server';
+
+interface Props {
+  lang: Language;
+  /** The solution chat's slug (a file under src/data/sample-chats/solutions/). */
+  chat: string;
+  /** A persona page's own worry (persona-pages.ts), in place of the chat's worry and its alternates. */
+  worry?: string;
+}
+
+const { lang, chat: slug, worry } = Astro.props;
+const solved = solutionSampleChat(slug, sampleChats);
+if (!solved) throw new Error(`No solution chat ${slug}`);
+const sample = worry && solved.intent ? withWorry(solved, worry) : solved;
+const { t } = createTranslator(lang);
+const { aiChat, aiTimeline, catalog } = await chatStrings(lang);
+const { chats, families } = playerChatsOf([sample], t, catalog);
+const resources = {
+  aiChat,
+  aiTimeline,
+  console: { ...pickConsoleStrings(catalog, families), approvals: approvalStrings(catalog) },
+};
+---
+
+<HomeChatPlayer
+  client:visible
+  lang={lang}
+  resources={resources}
+  chats={chats}
+  placeholder={t('home.stage.ask')}
+  caption={t('solutions.template.illustration')}
+  chatCount={t(...NAV_TEXT.chat)}
+  intentLabels={intentLabelsOf(t)}
+  passkey={{
+    sheet: t(...PASSKEY_TEXT.sheet),
+    note: t(...PASSKEY_TEXT.note),
+    accepted: t(...PASSKEY_TEXT.accepted),
+    approve: t(...PASSKEY_TEXT.approve),
+  }}
+/>

@@ -183,6 +183,55 @@ describe('machine restart-services --repo', () => {
     expect(mocks.setExitCode).not.toHaveBeenCalled();
   });
 
+  describe('a job that succeeded and names an app that does not run', () => {
+    const app = (fields: object) => ({
+      unit: 'rediacc-docker-2880.service',
+      network_id: 2880,
+      containers: [],
+      error: 'shop does not run',
+      ...fields,
+    });
+    const report = (...repos: object[]) => {
+      answer = { ...OK, stdout: JSON.stringify({ processes: [], repos }) };
+    };
+
+    it.each(['table', 'json'])('exits 1 and does not say completed (%s)', async (format) => {
+      mocks.format = format;
+      report(app({ healthy: true, error: undefined }), app({ healthy: false }));
+      await run('--include-docker');
+      expect(mocks.setExitCode).toHaveBeenCalledWith(1);
+      expect(mocks.success).not.toHaveBeenCalled();
+    });
+
+    it('stays 0 when nobody knows whether a person has stopped it, and hands that on as data', async () => {
+      report(app({ healthy: false, unsure: true }));
+      await run('--include-docker');
+      expect(mocks.setExitCode).not.toHaveBeenCalled();
+      expect(mocks.success).toHaveBeenCalledTimes(1);
+
+      mocks.format = 'json';
+      await run('--include-docker');
+      expect(mocks.print.mock.calls[0][0]).toMatchObject({
+        repos: [{ healthy: false, unsure: true }],
+      });
+      expect(mocks.setExitCode).not.toHaveBeenCalled();
+    });
+
+    it('exits 1 for one that is down beside one of which nobody knows', async () => {
+      report(app({ healthy: false, unsure: true }), app({ healthy: false }));
+      await run('--include-docker');
+      expect(mocks.setExitCode).toHaveBeenCalledWith(1);
+      expect(mocks.success).not.toHaveBeenCalled();
+    });
+
+    it('stays 0 when every app runs', async () => {
+      report(app({ healthy: true, error: undefined }));
+      await run('--include-docker');
+      expect(mocks.setExitCode).not.toHaveBeenCalled();
+      expect(mocks.success).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('refuses a successful job whose stdout ends in a progress line (review a3da6bd9.1: renet prints the report last on success, so its absence is an error, never "nothing stale")', async () => {
     const progress = (action: string) =>
       JSON.stringify({ event: 'progress', unit: 'rediacc-hub.service', action, elapsed_ms: 0 });

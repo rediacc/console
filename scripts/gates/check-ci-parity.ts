@@ -46,12 +46,10 @@
  *
  * Usage: npx tsx scripts/gates/check-ci-parity.ts
  *
- * ---- gate ----
- * step: Validate parity between the local gate set and the CI quality surface
- * needs: node
- * id: check:ci-parity
- * lane: quality-content
- * ---- end gate ----
+ * NO `---- gate ----` HEADER: this script is a leg of check:ci-gen-gates
+ * (`npm run gen:gates -- --check`, CHECK_LEGS in scripts/gen/gen-manifest.ts), which
+ * runs it; its controls run first on every invocation, so it has no --selftest mode and
+ * registers no gate of its own.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -78,8 +76,7 @@ const EXEMPT_FILE = path.relative(ROOT, EXEMPT_PATH);
  * That pattern could not see test-write-once-guard.sh or test-install-script.sh,
  * which ran in Quality/Static and nowhere else (plan finding F3).
  */
-// EXTENSION-SHAPED ONCE, AND IT COST A CUTOVER. This read `check-[\w.-]+\.sh`, so the moment W7 P4 repointed a gate at its Python port the leaf stopped being gate-shaped and rules R2/R3 quietly stopped judging it -- the same class as a `paths:` glob of `**/*.sh` that stops selecting its own gate once the leaf is a `.py`. Both spellings are matched now: the bash twins are
-// `check-name.sh`, the ports are `check_name.py`, and a gate is a gate under either.
+// EXTENSION-SHAPED ONCE, AND IT COST A CUTOVER. This read `check-[\w.-]+\.sh`, so the moment W7 P4 repointed a gate at its Python port the leaf stopped being gate-shaped and rules R2/R3 quietly stopped judging it -- the same class as a `paths:` glob of `**/*.sh` that stops selecting its own gate once the leaf is a `.py`. Both spellings are matched now: the bash twins are `check-name.sh`, the ports are `check_name.py`, and a gate is a gate under either.
 const GATE_SHAPED =
   /^(?:\.ci\/scripts\/(?:quality|security)\/check[-_][\w.-]+\.(?:sh|py)|\.ci\/scripts\/test\/test[-_][\w.-]+\.(?:sh|py))$/;
 
@@ -101,6 +98,25 @@ const NOISE = new Set(['sudo', 'time', 'env', 'exec']);
  */
 function stripQuoted(cmd: string): string {
   return cmd.replace(/"(?:[^"\\]|\\.)*"/g, '""').replace(/'[^']*'/g, "''");
+}
+
+/**
+ * The dist-lock wrapper runs the command after its `--` and changes nothing else:
+ * `node scripts/with-dist-lock.mjs [--lock-dir <dir>] -- [sh -c '<body>' | <command>]`
+ * is `<body>` / `<command>`. Unwrapped BEFORE quote neutralisation, because the quoted `sh -c`
+ * body is exactly what the neutraliser erases (packages/www `build` lost its
+ * generate-search-index edge that way). Only this named wrapper is read through: the repo's
+ * `scripts/with-dist-lock.mjs`, reached by its own path with any `./` or `../` hops, never a
+ * same-named file in another folder or a longer name ending in it.
+ */
+const DIST_LOCK_RE =
+  /(?:\bnode\s+)?(?<![\w./-])(?:(?:\.\.?\/)*scripts\/)with-dist-lock\.mjs\s+(?:--lock-dir\s+\S+\s+)?--\s+(?:sh\s+-c\s+(?:'([^']*)'|"((?:[^"\\]|\\.)*)")|)/g;
+
+function unwrapDistLock(cmd: string): string {
+  return cmd.replace(
+    DIST_LOCK_RE,
+    (_m, single?: string, double?: string) => single ?? double ?? ''
+  );
 }
 
 function splitSegments(cmd: string): string[] {
@@ -138,6 +154,9 @@ export interface Invocation {
   argv: string[];
 }
 
+/** The lock wrapper a heavy gate's `run` starts with; the command after its `--` is what the gate runs. */
+export const HEAVY_LOCK_SCRIPT = '.ci/rediacc_ci/core_lease.py';
+
 /**
  * The leaf commands a shell command ultimately executes, each with its argv, with `npm run`
  * expanded transitively through root and workspace manifests.
@@ -156,12 +175,11 @@ export function resolveInvocations(
   const out: Invocation[] = [];
   const leaf = (l: string, argv: string[] = []): Invocation => ({ leaf: l, argv });
   let curScope = scope;
-  for (const rawSeg of splitSegments(stripQuoted(cmd))) {
+  for (const rawSeg of splitSegments(stripQuoted(unwrapDistLock(cmd)))) {
     let toks = rawSeg.split(/\s+/).filter(Boolean);
     while (toks.length > 0) {
       const t = toks[0] ?? '';
-      // `cd X` moves the manifest scope: `cd workers/www && npm run test:unit`
-      // resolves that key in workers/www's manifest, not the root one.
+      // `cd X` moves the manifest scope: `cd workers/www && npm run test:unit` resolves that key in workers/www's manifest, not the root one.
       if (t === 'cd') {
         curScope = path.posix.normalize(path.posix.join(curScope, toks[1] ?? '.'));
         if (curScope === '.') curScope = '';
@@ -179,8 +197,27 @@ export function resolveInvocations(
       break;
     }
     if (toks.length === 0) continue;
-    const prog = toks[0] ?? '';
-    const rest = toks.slice(1);
+    let prog = toks[0] ?? '';
+    let rest = toks.slice(1);
+    // `npx tsx <file>` and `npx node <file>` RUN THE FILE, the way `tsx <file>` does. gate-bind spells a local bin through npx in a workflow step (a step has no node_modules/.bin on PATH), and before this arm the resolver read `tsx` as a bare tool run through npx, so a direct-run .ts gate resolved to the leaf `tsx` and its correct `leaves:` read as a pointer to a step that runs something else. The machine-wide heavy lock wraps a gate's command without changing what it runs: `python3 .ci/rediacc_ci/core_lease.py heavy-lock -- <command>` is `<command>`, so every leaf below `--` is a leaf of the entry. Read as a plain `python3 <script>` it resolved to core_lease.py alone and the gate's own closure went unread.
+    if (
+      (prog === 'python3' || prog === 'python') &&
+      rest[0] === HEAVY_LOCK_SCRIPT &&
+      rest[1] === 'heavy-lock' &&
+      rest[2] === '--' &&
+      rest.length > 3
+    ) {
+      toks = rest.slice(3);
+      prog = toks[0] ?? '';
+      rest = toks.slice(1);
+    }
+    if (prog === 'npx') {
+      const i = rest.findIndex((a) => !a.startsWith('-'));
+      if (i >= 0 && (rest[i] === 'tsx' || rest[i] === 'node')) {
+        prog = rest[i];
+        rest = rest.slice(i + 1);
+      }
+    }
 
     if (prog === 'npm' && (rest[0] === 'run' || rest[0] === 'test')) {
       const key = rest[0] === 'test' ? 'test' : (rest[1] ?? '');
@@ -191,12 +228,7 @@ export function resolveInvocations(
         : wsIdx >= 0
           ? (rest[wsIdx + 1] ?? undefined)
           : undefined;
-      // `--workspace` TAKES A NAME OR A DIRECTORY, and resolving only the name made a
-      // real leaf invisible. `npm run typecheck --workspace packages/www` fell through
-      // `nameToDir` (which has no such key) to `curScope`, so it resolved against the
-      // ROOT manifest and `astro` -- a leaf check:types genuinely executes -- never
-      // reached the parity surface. A silent fallback to the root is the worst answer
-      // available here: it produces a plausible leaf set for the wrong package.
+      // `--workspace` TAKES A NAME OR A DIRECTORY, and resolving only the name made a real leaf invisible. `npm run typecheck --workspace packages/www` fell through `nameToDir` (which has no such key) to `curScope`, so it resolved against the ROOT manifest and `astro` -- a leaf check:types genuinely executes -- never reached the parity surface. A silent fallback to the root is the worst answer available here: it produces a plausible leaf set for the wrong package.
       const nextScope = ws ? (u.nameToDir.get(ws) ?? (u.byDir.has(ws) ? ws : curScope)) : curScope;
       const sig = `${nextScope}\0${key}`;
       if (seen.has(sig)) continue;
@@ -218,20 +250,11 @@ export function resolveInvocations(
 
     // `python3 -m <module>` RESOLVES TO THE MODULE'S FILE, not to `python3`.
     //
-    // Without this arm the tokenizer took the program word and stopped, so every
-    // `-m` invocation resolved to the bare leaf `python3` and its `leaves:` could never
-    // match a tracked path. That is why the whole W7 estate registers gates as bare FILE
-    // paths instead: `scripts/lib/gate-header.ts:derivedRun` records the trap by name.
-    // The registration shape is not being changed here -- this only stops the resolver
-    // lying about a form the repo may legitimately use.
+    // Without this arm the tokenizer took the program word and stopped, so every `-m` invocation resolved to the bare leaf `python3` and its `leaves:` could never match a tracked path. That is why the whole W7 estate registers gates as bare FILE paths instead: `scripts/ci-runner/gate-spec.ts:derivedRun` records the trap by name. The registration shape is not being changed here -- this only stops the resolver lying about a form the repo may legitimately use.
     //
     // A DOTTED MODULE IS A PATH WITH THE DOTS SWAPPED, and the package root has to come
     // from the tree rather than a constant: `rediacc_ci.quality.npmrc` lives under `.ci`,
-    // which no other Python root in this repo shares. Both spellings are tried and the
-    // TRACKED one wins; a module resolving to nothing tracked is reported as
-    // `missing-module:<name>` rather than silently becoming `python3`, because a leaf
-    // nobody can find is the failure this gate exists to catch.
-    // AN ABSOLUTE INTERPRETER PATH IS THE SAME INTERPRETER. `release:local` runs `/usr/bin/python3 -P -s -m rediacc_ci.release.local` on purpose (no venv on the release path), and before this the arm missed it and resolved the leaf to `/usr/bin/python3`, so its honest `leaves:` read as a registration error.
+    // which no other Python root in this repo shares. Both spellings are tried and the TRACKED one wins; a module resolving to nothing tracked is reported as `missing-module:<name>` rather than silently becoming `python3`, because a leaf nobody can find is the failure this gate exists to catch. AN ABSOLUTE INTERPRETER PATH IS THE SAME INTERPRETER. `release:local` runs `/usr/bin/python3 -P -s -m rediacc_ci.release.local` on purpose (no venv on the release path), and before this the arm missed it and resolved the leaf to `/usr/bin/python3`, so its honest `leaves:` read as a registration error.
     if (/^(?:\/usr(?:\/local)?\/bin\/)?python3?$/.test(prog)) {
       const mIdx = rest.findIndex((a) => a === '-m');
       if (mIdx >= 0) {
@@ -712,6 +735,74 @@ function control(): void {
     }
   }
 
+  // --- `npx tsx <file>` resolves to the file, a bare npx tool stays the tool ----
+  {
+    const u = universeOf({ '': {} }, {}, ['scripts/gen/gen-x.ts']);
+    const leaves = (cmd: string): string[] => resolveLeaves(cmd, u);
+    if (leaves('npx tsx scripts/gen/gen-x.ts --gates --check')[0] !== 'scripts/gen/gen-x.ts') {
+      fail('`npx tsx <file>` does not resolve to the file it runs');
+    }
+    if (leaves('npx --yes node scripts/gen/gen-x.ts')[0] !== 'scripts/gen/gen-x.ts') {
+      fail('`npx --yes node <file>` does not resolve to the file it runs');
+    }
+    // CONTROL: a bare tool run through npx is still the tool, so the arm cannot widen to every npx run.
+    if (leaves('npx biome check .')[0] !== 'biome') {
+      fail('a bare tool run through npx stopped resolving to the tool');
+    }
+    // The heavy-lock wrapper is transparent: the command after `--` supplies the leaf, and a wrapper with a different script or verb is still the script it names.
+    if (
+      leaves(
+        'python3 .ci/rediacc_ci/core_lease.py heavy-lock -- npx tsx scripts/gen/gen-x.ts'
+      )[0] !== 'scripts/gen/gen-x.ts'
+    ) {
+      fail('the heavy-lock wrapper hides the command it wraps');
+    }
+    if (
+      leaves(
+        'python3 .ci/rediacc_ci/core_lease.py heavy-lock -- npx tsx scripts/gen/gen-x.ts'
+      ).includes('python3')
+    ) {
+      fail('the heavy-lock wrapper leaves the bare interpreter among the leaves');
+    }
+    if (leaves('python3 scripts/gen/gen-x.ts heavy-lock -- npx biome check .')[0] === 'biome') {
+      fail('a wrapper other than the heavy lock was read through');
+    }
+    // The dist-lock wrapper is transparent too: `node scripts/with-dist-lock.mjs -- sh -c '<body>'` runs the body, so the leaves match the unwrapped script (red before the unwrap existed: the quoted body was neutralised and only the wrapper was a leaf).
+    {
+      const body = 'npx tsx scripts/gen/gen-x.ts && npx biome check .';
+      const bare = leaves(body);
+      const wrapped = leaves(`node scripts/with-dist-lock.mjs -- sh -c '${body}'`);
+      if (bare.length === 0 || JSON.stringify(bare) !== JSON.stringify(wrapped)) {
+        fail(
+          `the dist-lock sh -c wrapper hides its body: [${wrapped.join(', ')}] vs unwrapped [${bare.join(', ')}]`
+        );
+      }
+      const direct = leaves(
+        'node scripts/with-dist-lock.mjs --lock-dir /tmp/l -- npx tsx scripts/gen/gen-x.ts'
+      );
+      if (direct[0] !== 'scripts/gen/gen-x.ts') {
+        fail('the dist-lock wrapper around a direct command hides the command');
+      }
+      // CONTROL: a same-named file outside scripts/ or a longer name ending in the wrapper's is not the wrapper (review 12af1f99.1).
+      for (const impostor of [
+        `node tools/with-dist-lock.mjs -- sh -c '${body}'`,
+        `node scripts/xwith-dist-lock.mjs -- sh -c '${body}'`,
+        `node vendor/scripts/with-dist-lock.mjs -- sh -c '${body}'`,
+      ]) {
+        if (leaves(impostor).includes('biome')) {
+          fail(`a look-alike of the dist-lock wrapper was read through: ${impostor}`);
+        }
+      }
+      if (!leaves(`node ../../scripts/with-dist-lock.mjs -- sh -c '${body}'`).includes('biome')) {
+        fail('the dist-lock wrapper reached by a relative hop is not read through');
+      }
+      // CONTROL: an unknown wrapper is still the wrapper, never read through.
+      if (leaves(`node scripts/other-wrapper.mjs -- sh -c '${body}'`).includes('biome')) {
+        fail('an unknown wrapper was read through like the dist lock');
+      }
+    }
+  }
+
   // --- No `-m` module is transparent ---- A module handed a command as its arguments is still the leaf: the resolver never runs through to the command it is given, so no wrapper can make another gate's step count as CI coverage. The one transparent wrapper this used to admit went when every external gate began running hard on every cadence.
   {
     const u = universeOf({ '': { 'check:x': 'tsx scripts/gates/check-x.ts' } }, {}, [
@@ -940,7 +1031,13 @@ export function loadScripts(root: string = ROOT): ScriptUniverse {
   const byDir = new Map<string, Record<string, string>>();
   const nameToDir = new Map<string, string>();
   const tracked = new Set(
-    execFileSync('git', ['-C', root, 'ls-files'], { encoding: 'utf-8' }).split('\n').filter(Boolean)
+    // maxBuffer: the tracked-path listing passed Node's 1 MiB default on 2026-12-03 (1,048,884 bytes), and the default turned this whole gate into a `spawnSync git ENOBUFS` crash.
+    execFileSync('git', ['-C', root, 'ls-files'], {
+      encoding: 'utf-8',
+      maxBuffer: 256 * 1024 * 1024,
+    })
+      .split('\n')
+      .filter(Boolean)
   );
   const add = (rel: string): void => {
     const p = path.join(root, rel, 'package.json');

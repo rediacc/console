@@ -4,9 +4,10 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { localesOn, NON_ENGLISH_LOCALES } from '@rediacc/locales';
 import matter from 'gray-matter';
-
-import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
+import { helpStaysEnglish } from './lib/english-help.js';
+import { isEnglishOnly } from './lib/english-only.js';
 import {
   detectChangedFiles,
   getFileAtCommit,
@@ -21,16 +22,6 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 export const SUPPORTED_LANGUAGES = NON_ENGLISH_LOCALES;
 const COLLECTIONS = ['docs', 'blog'];
 const SOURCE_PREFIX_RE = /^packages\/www\/src\/content\/(docs|blog)\/en\/.+\.mdx?$/;
-// The cli/ directory is auto-generated from CLI --help output and cannot be translated line-by-line, so it stays excluded. NO other entries belong here: every other English doc must have full translations in all supported languages, enforced by the freshness check below. Adding new entries here is an i18n debt sink and will be rejected in review.
-//
-// The one temporary exception is siem-integration.md — this branch (feat/audit-events-siem) ships the English source first and the translations land in a follow-up via the normal localization pipeline. Remove this entry as soon as the 12 translations are in place.
-const EXCLUDED_EN_PATHS = {
-  docs: ['packages/www/src/content/docs/en/siem-integration.md'],
-  blog: [
-    'packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md', // pending translation; remove after the 12 langs land
-  ],
-};
-
 function normalizeText(input) {
   return (
     String(input ?? '')
@@ -56,13 +47,10 @@ function countPaddingCommentLines(body) {
 }
 
 function isExcludedEnglishPath(relPath) {
-  for (const collection of COLLECTIONS) {
-    const prefixes = EXCLUDED_EN_PATHS[collection] ?? [];
-    if (prefixes.some((p) => relPath.startsWith(p))) {
-      return true;
-    }
-  }
-  return false;
+  return COLLECTIONS.some((collection) => {
+    const prefix = `packages/www/src/content/${collection}/en/`;
+    return relPath.startsWith(prefix) && isEnglishOnly(collection, relPath.slice(prefix.length));
+  });
 }
 
 export function computeSourceHash(frontmatter, body) {
@@ -324,6 +312,12 @@ function findOrphanedTranslations(repoRoot, languages) {
 
 // ─── Main validation ────────────────────────────────────────────────
 
+/** A page that the language shows in English: a post, all help pages, or a generated one. */
+function isEnglishOnPurpose(enRel, lang) {
+  if (enRel.includes('/content/blog/')) return !localesOn('blog').includes(lang);
+  return helpStaysEnglish(path.basename(enRel), lang);
+}
+
 export function validateTranslationFreshness({
   repoRoot = ROOT_DIR,
   changedFiles,
@@ -357,6 +351,7 @@ export function validateTranslationFreshness({
     const latestEnCommit = getLatestCommitForFile(gitRepoRoot, enRel);
 
     for (const lang of languages) {
+      if (isEnglishOnPurpose(enRel, lang)) continue;
       const langRel = enRel.replace('/en/', `/${lang}/`);
       const langAbs = path.join(gitRepoRoot, langRel);
       const langChanged = changedSet.has(langRel);

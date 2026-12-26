@@ -1,5 +1,6 @@
 import { type Command, Option } from 'commander';
 import { t } from '../../i18n/index.js';
+import { confirmLicenseContact } from '../../services/account/license-contact.js';
 import {
   forkCluster,
   migrateCluster,
@@ -23,7 +24,8 @@ import {
 import { getCluster } from '../../services/config/config-cluster-ops.js';
 import { configService } from '../../services/config/config-resources.js';
 import { outputService } from '../../services/core/output.js';
-import { assertCommandPolicy, CMD } from '../../utils/command-policy.js';
+import { CMD, enforceResolvedTarget } from '../../utils/command-policy.js';
+import { requires, rulesOn } from '../../utils/command-rules.js';
 import { getOutputFormat, ValidationError } from '../../utils/errors.js';
 import { askConfirm } from '../../utils/prompt.js';
 
@@ -60,11 +62,13 @@ function registerCreate(cluster: Command): void {
       ).choices(['local', 'ceph'])
     )
     .option('--control-ds-pool <pool>', t('commands.cluster.create.controlDsPoolOption'))
+    .option('--embedded-registry', t('commands.cluster.create.embeddedRegistryOption'))
     .option('--debug', t('options.debug'))
     .action(
       async (
         name: string,
         options: {
+          embeddedRegistry?: boolean;
           provider?: string;
           pool?: string[];
           declareOnly?: boolean;
@@ -83,7 +87,6 @@ function registerCreate(cluster: Command): void {
           controlDsPool?: string;
         } & DebugOpt
       ) => {
-        await assertCommandPolicy(CMD.CLUSTER_CREATE, undefined, name);
         if (
           options.controlDsBackend &&
           options.controlDsBackend !== 'local' &&
@@ -97,6 +100,7 @@ function registerCreate(cluster: Command): void {
           if (!options.pool || options.pool.length === 0) {
             throw new ValidationError(t('errors.cluster.poolRequired'));
           }
+          if (!options.declareOnly) await confirmLicenseContact();
           const { buildClusterConfig } = await import('./declare.js');
           await configService.addCluster(
             name,
@@ -106,6 +110,8 @@ function registerCreate(cluster: Command): void {
           if (options.declareOnly) return;
         } else if (options.declareOnly) {
           throw new ValidationError(t('errors.cluster.declareNeedsProvider'));
+        } else {
+          await confirmLicenseContact();
         }
 
         await withClusterVerb('cluster create', () =>
@@ -117,11 +123,13 @@ function registerCreate(cluster: Command): void {
               backend: options.controlDsBackend as 'local' | 'ceph' | undefined,
               pool: options.controlDsPool,
             },
+            embeddedRegistry: options.embeddedRegistry,
             debug: options.debug,
           })
         );
       }
     );
+  rulesOn(cluster, 'create', [requires('provider', 'pool'), requires('declare-only', 'provider')]);
 }
 
 function registerStatus(cluster: Command): void {
@@ -163,10 +171,9 @@ function registerScale(cluster: Command): void {
     .requiredOption('--count <n>', t('commands.cluster.scale.countOption'))
     .option('--debug', t('options.debug'))
     .action(async (name: string, options: { pool: string; count: string } & DebugOpt) => {
-      await assertCommandPolicy(CMD.CLUSTER_SCALE, undefined, name);
-      // Number() (not parseInt) so "3abc" and "1.5" are rejected, not truncated.
+      // Digits only: "3abc" and "1.5" are rejected, not truncated, and an empty value (an unset variable in a script) is not 0, which empties the pool.
       const count = Number(options.count);
-      if (!Number.isInteger(count) || count < 0) {
+      if (!/^\d+$/.test(options.count) || !Number.isSafeInteger(count)) {
         throw new ValidationError(t('errors.cluster.countInvalid'));
       }
       await withClusterVerb('cluster scale', () =>
@@ -184,7 +191,6 @@ function registerDestroy(cluster: Command): void {
     .option('--force', t('commands.cluster.destroy.forceOption'))
     .option('--debug', t('options.debug'))
     .action(async (name: string, options: { force?: boolean } & DebugOpt) => {
-      await assertCommandPolicy(CMD.CLUSTER_DESTROY, undefined, name);
       if (!options.force) {
         const confirmed = await askConfirm(t('commands.cluster.destroy.confirm', { name }));
         if (!confirmed) {
@@ -192,7 +198,9 @@ function registerDestroy(cluster: Command): void {
           return;
         }
       }
-      await destroyCluster(name, { force: options.force, debug: options.debug });
+      await withClusterVerb('cluster destroy', () =>
+        destroyCluster(name, { force: options.force, debug: options.debug })
+      );
     });
 }
 
@@ -235,7 +243,6 @@ function registerForkMigrate(cluster: Command): void {
           up?: boolean;
         } & DebugOpt
       ) => {
-        await assertCommandPolicy(CMD.CLUSTER_FORK, undefined, name);
         if (options.writes && options.writes !== 'local' && options.writes !== 'ceph') {
           throw new ValidationError(t('errors.cluster.forkWritesInvalid'));
         }
@@ -256,10 +263,9 @@ function registerForkMigrate(cluster: Command): void {
     .summary(t('commands.cluster.migrate.descriptionShort'))
     .description(t('commands.cluster.migrate.description'))
     .argument('<cluster>', t('options.clusterName'))
-    .requiredOption('--to <dest-cluster>', t('commands.cluster.migrate.toOption'))
+    .requiredOption('--to <machine>', t('commands.cluster.migrate.toOption'))
     .option('--debug', t('options.debug'))
     .action(async (name: string, options: { to: string } & DebugOpt) => {
-      await assertCommandPolicy(CMD.CLUSTER_MIGRATE, undefined, name);
       await withClusterVerb('cluster migrate', () =>
         migrateCluster(name, { to: options.to, debug: options.debug })
       );
@@ -274,8 +280,8 @@ function registerForkMigrate(cluster: Command): void {
     .option('--tag <tag>', t('commands.cluster.rehearse.tagOption'))
     .option('--debug', t('options.debug'))
     .action(async (name: string, options: { on: string; tag?: string } & DebugOpt) => {
-      // Rehearse composes a fork; gate it under the same policy as cluster fork.
-      await assertCommandPolicy(CMD.CLUSTER_FORK, undefined, name);
+      // Rehearse composes a fork; ACTION_RESOLVED_TARGETS judges it as cluster fork.
+      await enforceResolvedTarget('cluster rehearse', { subject: name });
       await withClusterVerb('cluster rehearse', () =>
         rehearseCluster(name, {
           cluster: options.on,
@@ -300,7 +306,6 @@ function registerSnapshot(cluster: Command): void {
     .option('--snapshot <label>', t('commands.cluster.snapshot.create.labelOption'))
     .option('--debug', t('options.debug'))
     .action(async (name: string, options: { snapshot?: string } & DebugOpt) => {
-      await assertCommandPolicy(CMD.CLUSTER_SNAPSHOT_CREATE, undefined, name);
       await withClusterVerb('cluster snapshot create', () =>
         createClusterSnapshot(name, { snapshot: options.snapshot, debug: options.debug })
       );
@@ -328,7 +333,14 @@ function registerMembership(cluster: Command): void {
     .requiredOption('--cluster <name>', t('commands.cluster.join.clusterOption'))
     .option('--debug', t('options.debug'))
     .action(async (machine: string, options: { cluster: string } & DebugOpt) => {
-      await assertCommandPolicy(CMD.CLUSTER_JOIN, undefined, options.cluster);
+      await enforceResolvedTarget(CMD.CLUSTER_JOIN, {
+        subject: options.cluster,
+        clusterOp: {
+          pathKey: CMD.CLUSTER_JOIN,
+          params: { cluster: options.cluster },
+          positionals: { machine },
+        },
+      });
       await joinCluster(machine, { cluster: options.cluster, debug: options.debug });
     });
 
@@ -341,7 +353,10 @@ function registerMembership(cluster: Command): void {
     .option('--debug', t('options.debug'))
     .action(async (machine: string, options: { force?: boolean } & DebugOpt) => {
       const target = await configService.getLocalMachine(machine);
-      await assertCommandPolicy(CMD.CLUSTER_EVICT, undefined, target.cluster?.cluster);
+      await enforceResolvedTarget(CMD.CLUSTER_EVICT, {
+        ...(target.cluster?.cluster ? { subject: target.cluster.cluster } : {}),
+        clusterOp: { pathKey: CMD.CLUSTER_EVICT, params: {}, positionals: { machine } },
+      });
       await evictCluster(machine, { force: options.force, debug: options.debug });
     });
 }

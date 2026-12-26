@@ -1,0 +1,10 @@
+{
+  "source": "documented",
+  "from": "platform.claude.com/docs/en/api/errors (the page names status and type, the message is ours), read 2026-12-24",
+  "status": 504,
+  "headers": {
+    "content-type": "application/json",
+    "request-id": "req_documented"
+  },
+  "body": "{\"type\": \"error\", \"error\": {\"type\": \"timeout_error\", \"message\": \"The request timed out while processing.\"}, \"request_id\": \"req_documented\"}"
+}

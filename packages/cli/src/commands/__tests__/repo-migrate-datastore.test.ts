@@ -38,8 +38,10 @@ vi.mock('../../services/config/config-resources.js', () => ({
 }));
 
 const mockExecute = vi.hoisted(() => vi.fn());
+const mockBackground = vi.hoisted(() => vi.fn(() => false));
 vi.mock('../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({ execute: mockExecute }),
+  isBackgroundRequested: mockBackground,
 }));
 
 vi.mock('../../services/repo/repo-key-deployment.js', () => ({
@@ -47,6 +49,7 @@ vi.mock('../../services/repo/repo-key-deployment.js', () => ({
 }));
 
 vi.mock('../../services/repo-migrate-license.js', () => ({
+  assertTargetTakesRepo: vi.fn().mockResolvedValue(undefined),
   ensureTargetRepoLicense: vi.fn().mockResolvedValue(undefined),
 }));
 
@@ -64,14 +67,27 @@ vi.mock('../repo-push-stats.js', () => ({
 
 vi.mock('../repo-backup.js', () => ({
   autoProvisionTarget: vi.fn().mockResolvedValue(undefined),
-  buildPushParams: (repo: string, guid: string, type: string, to: string) => ({
-    params: { repository: repo, dest: guid, destinationType: type, to },
+  // Mirrors the real mapping of the options (repo-backup.ts applyPushFlags: force becomes override).
+  buildPushParams: (
+    repo: string,
+    guid: string,
+    type: string,
+    to: string,
+    options: { force?: boolean } = {}
+  ) => ({
+    params: {
+      repository: repo,
+      dest: guid,
+      destinationType: type,
+      to,
+      ...(options.force ? { override: true } : {}),
+    },
     dest: guid,
   }),
 }));
 
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: { REPO_PUSH: 'repo push' },
 }));
 
@@ -80,8 +96,13 @@ vi.mock('../../utils/remote-resolve.js', () => ({
 }));
 
 vi.mock('../../utils/repo-target.js', () => ({
-  resolveRepoRef: () =>
-    Promise.resolve({ name: 'app', repoKey: 'app', machineName: 'src-machine', tag: 'latest' }),
+  resolveRepoRef: (ref: string) =>
+    Promise.resolve({
+      name: 'app',
+      repoKey: ref,
+      machineName: 'src-machine',
+      tag: ref.includes(':') ? ref.split(':')[1] : 'latest',
+    }),
 }));
 
 vi.mock('../../utils/spinner.js', () => ({
@@ -203,5 +224,88 @@ describe('repo migrate — source datastore declaration (#74)', () => {
     for (const call of calls()) {
       expect(call.datastore).toBeUndefined();
     }
+  });
+});
+
+/** A grand with two forks, one of them a fork of the other: the family the loop moves together. */
+function familyConfig(): void {
+  mockGetCurrent.mockResolvedValue({
+    resources: {
+      repositories: {
+        app: {
+          grand: 'latest',
+          tags: {
+            latest: { repositoryGuid: 'g-grand' },
+            qa: { repositoryGuid: 'g-qa', parentGuid: 'g-grand', grandGuid: 'g-grand' },
+            dev: { repositoryGuid: 'g-dev', parentGuid: 'g-qa', grandGuid: 'g-grand' },
+          },
+        },
+      },
+    },
+  });
+}
+
+describe('repo migrate: a family with forks (PLAN-family-loop-migrate F2)', () => {
+  beforeEach(() => {
+    mockBackground.mockReturnValue(false);
+    familyConfig();
+  });
+
+  it('pre-seeds every member, migrates each in family order, and flips placement once', async () => {
+    await migrateRepo('app', { to: 'dst-machine', skipDns: true });
+
+    const pushes = calls().filter((c) => c.functionName === 'backup_push');
+    expect(
+      pushes.map((c) => (c as { params?: { repository: string } }).params?.repository)
+    ).toEqual(['app', 'app:qa', 'app:dev']);
+    const jobs = calls().filter((c) => c.functionName === 'repository_migrate');
+    expect(jobs.map((c) => (c as { params?: { repository: string } }).params?.repository)).toEqual([
+      'app',
+      'app:qa',
+      'app:dev',
+    ]);
+    expect(mockSetRepositoryPlacement).toHaveBeenCalledTimes(1);
+    expect(mockSetRepositoryPlacement).toHaveBeenCalledWith('app', { machine: 'dst-machine' });
+  });
+
+  it('pre-seeds with override, so a re-run replaces the copies an interrupted run left on the target', async () => {
+    await migrateRepo('app', { to: 'dst-machine', skipDns: true });
+
+    // renet refuses a seeded push onto an existing image unless it is forced (backup_push.go "fork repository already exists on target"), and a killed family migrate leaves every pass-1 copy on the target: without override the re-run that is meant to resume fails on the first fork (vm:check suite 23c test 3, 2026-12-05).
+    const pushes = calls().filter((c) => c.functionName === 'backup_push');
+    expect(pushes).toHaveLength(3);
+    for (const push of pushes) {
+      expect((push as { params?: { override?: boolean } }).params?.override).toBe(true);
+    }
+  });
+
+  it('starts every member on the target before deleting any source image', async () => {
+    await migrateRepo('app', { to: 'dst-machine', skipDns: true });
+
+    const order = calls()
+      .map((c) => c.functionName)
+      .filter((f) => f === 'repository_up' || f === 'repository_delete');
+    expect(order).toEqual([
+      'repository_up',
+      'repository_up',
+      'repository_up',
+      'repository_delete',
+      'repository_delete',
+      'repository_delete',
+    ]);
+  });
+
+  it('refuses --background for a family with forks before any transfer', async () => {
+    mockBackground.mockReturnValue(true);
+
+    await expect(migrateRepo('app', { to: 'dst-machine', skipDns: true })).rejects.toThrow(
+      /familyBackground/
+    );
+    expect(mockExecute).not.toHaveBeenCalled();
+  });
+
+  it('still refuses a fork ref', async () => {
+    await expect(migrateRepo('app:qa', { to: 'dst-machine' })).rejects.toThrow(/forkRefError/);
+    expect(mockExecute).not.toHaveBeenCalled();
   });
 });

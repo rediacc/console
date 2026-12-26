@@ -33,8 +33,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadValidFlags } from './no-undefined-cli-flags.js';
+import { joinPath, memberKey, objectMembers } from './shared/json-ast.js';
 import { resolveRequiredDirOption } from './shared/require-path-option.js';
-import { memberKey, objectMembers, joinPath } from './shared/json-ast.js';
 
 const LEADING_TOKEN_CHARS = /^[('"`[]+/;
 const TRAILING_TOKEN_CHARS = /[)'"`\].,;:!?]+$/;

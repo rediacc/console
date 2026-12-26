@@ -11,7 +11,7 @@ import { resolveRequiredDirOption } from './shared/require-path-option.js';
 const translationCache = new Map();
 
 // i18next option keys that are never interpolation variables.
-const SPECIAL_T_OPTIONS = new Set(['count', 'context', 'defaultValue']);
+const SPECIAL_T_OPTIONS = new Set(['count', 'context', 'defaultValue', 'lng']);
 
 /**
  * The namespace literal from one `const { t } = useTranslation('ns')` binding.

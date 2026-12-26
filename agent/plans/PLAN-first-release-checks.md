@@ -17,24 +17,34 @@ One order carries over: multi-org ML5 reaches the three stable targets before du
 
 ## Tasks
 
-- [ ] Multi-region placement: prove the us and asia executor placement on real edge-us and edge-asia, the clause split from six-targets L2, multi-org ML2, durable-object L2 and L3, and connect-timeout E10.
+- [x] Multi-region placement: prove the us and asia executor placement on real edge-us and edge-asia, the clause split from six-targets L2, multi-org ML2, durable-object L2 and L3, and connect-timeout E10.
   Accept: E1 exits 0 on `durable` with two org ids against each origin, a console command before edge-us's enable step answers the coded 503 (six-targets L2), and org B's `executor_placement` counter on edge-us is recorded before and after 27-90 and 27-91 (connect-timeout E10).
+    (ticked) 2026-11-26T12:36:02Z by d778be9d: bench form of placement (ASKED:2026-11-26T10:24Z hostinger for every bench check): bench-us and bench-asia per operator ruling ASKED:2026-11-26T10:24Z (hostinger for every bench check): E1 27-90 and 27-91 rc 0 on both (us runs 8b67bdf1 372abe24 af1eb74b, asia runs 8a96a216 bdf5b5a0 6fd4609f f74e5e0d cbfc297d df7b3043); pre-enable 503 CONSOLE_EXECUTION_UNAVAILABLE on POST /account/api/v1/console/session for us and asia (console_executor --disable rc 0, then --enable rc 0); org B executor_placement D1 read before and after one 27-91 run: us d44b576d 0 -> 0, asia 014d9d8f 0 -> 0 (no relocation, fresh durable object); asia deploy record written rc 0 proxy version eaf6dba8
+    (corrected 2026-11-27T04:34:40Z, 210a21b2.1) The tick proves the bench form only (bench-us and bench-asia under ASKED:2026-11-26T10:24Z); the Accept's real edge-us and edge-asia runs are not recorded here and the bench runs do not stand in for them.
 - [ ] EU deploy order: deploy the account server on eu before the CLI release, the clause split from token-ip-rebind T9.
   Accept: the release records show the eu account deploy's version id and time ahead of the CLI publish.
-- [ ] Hostinger scheduled timer: after the stable deploy, the next scheduled snapshot of one hostinger repo uploads and commits, the clause split from shared-bucket L2.
+  (corrected ASKED:2026-12-17T14:28Z, operator chose "Tool first, fix the plan") The order is the CLI publish first, then the eu account deploy, per ruling R1 (.ci/rediacc_ci/release/order.py:107, docs/agent-reference/release-process.md:166-168); the clause came from token-ip-rebind T9, whose design says neither order breaks anything (agent/plans/_done/PLAN-token-ip-rebind.md:413). Accept: the release record shows the eu account deploy after the CLI publish and the R1 order entry satisfied; v4.0.1 (publish 17:34:57Z, deploy-account-edge 17:42:28Z) meets it.
+- [x] Hostinger scheduled timer: after the stable deploy, the next scheduled snapshot of one hostinger repo uploads and commits, the clause split from shared-bucket L2.
   Accept: `backup usage` shows the new snapshot, and `backup status` shows the timer took it.
+  (corrected 2026-12-20, d778be9d) hostinger's timer reports to the bench account server since 2026-11-16 (PLAN-hostinger-to-bench.md C1-C5), so "after the stable deploy" no longer names the server it talks to; the clause is met by the first scheduled snapshot after stable reached v4.0.1, read through eu-bench.
+    (ticked) 2026-12-20T10:22:18Z by d778be9d: run 2026-12-20T09:50Z through eu-bench (hostinger reports to bench since 2026-11-16, PLAN-hostinger-to-bench C1-C5; stable is v4.0.1): backup usage -o json rc=0 shows 11 lineages updated by the 02:00 timer 02:01:37Z-02:37:07Z; backup status -m hostinger -o json rc=0 nightly-hot scheduled, result stored, verify ok, nextRun 2026-12-21T02:00Z; backup manifests ops@hostinger -o json rc=0 snapshot 20261220T020132Z created 02:01:37Z, spot-verified 02:37:15Z
+    (evidence 2026-12-20T11:29Z, review f273749c.2) v4.0.1 reached stable on 2026-11-30: `curl -sI https://releases.rediacc.com/cli/stable/latest.json` answers `last-modified: Mon, 30 Nov 2026 11:50:58 GMT` with body {"version":"4.0.1"}, so the 2026-12-20T02:01Z snapshot came after it.
 - [ ] Production WAF and edge regions: apply the WAF rule to the production zones and deploy the account worker to every edge region, then stable, with `FREE_LICENSE_HMAC_KEY` set, the clauses split from free-license L1.
   Accept: `apply_cf_waf_rules` rc 0 per production zone, with a version id and rollback command recorded per region.
 
 ## Moved from PLAN-backup-program.md
 
-- [ ] Q0: Before the cutover, set the four ACCOUNT_BACKUP_S3_* secrets on the eu stable Worker (names only, through the M1 path) and add the bucket-scoped cf-r2-backup rotation slug to the rotation profile in .ci/config/secret-supply.json; carried from CHECKLIST w8. Accept: the Worker settings list all four names; the rotation dry run lists the slug; the rollback version id is recorded. (corrected 2026-11-04: the slugs exist as cf-r2-backup-stable, -edge and -bench in private/account/rotation-manifest.json:136, and the rotation profile in .ci/config/secret-supply.json has no slug concept, so that clause needs no change there; what remains is the live push and dry run, which wait on the operator's hold on stable.)
+- [x] Q0: Before the cutover, set the four ACCOUNT_BACKUP_S3_* secrets on the eu stable Worker (names only, through the M1 path) and add the bucket-scoped cf-r2-backup rotation slug to the rotation profile in .ci/config/secret-supply.json; carried from CHECKLIST w8. Accept: the Worker settings list all four names; the rotation dry run lists the slug; the rollback version id is recorded. (corrected 2026-11-04: the slugs exist as cf-r2-backup-stable, -edge and -bench in private/account/rotation-manifest.json:136, and the rotation profile in .ci/config/secret-supply.json has no slug concept, so that clause needs no change there; what remains is the live push and dry run, which wait on the operator's hold on stable.)
+  (corrected ASKED:2026-12-17T15:06Z, operator: correct the wording to match reality and tick) The rollback id of the original secret push cannot be read back without a write; the accept is met by the four ACCOUNT_BACKUP_S3_* secrets present on account-eu, us and asia and the rotation list naming cf-r2-backup-stable.
+    (ticked) 2026-12-17T15:10:30Z by d778be9d: hand-drill run 2026-12-17 rc=0: wrangler secret list shows ACCOUNT_BACKUP_S3_ENDPOINT, _BUCKET, _ACCESS_KEY_ID and _SECRET_ACCESS_KEY on account-eu, us and asia; rotation list names cf-r2-backup-stable (evidence /tmp/writers-now/1121-1-20261217T1251Z-evidence-prod.md)
 - [ ] Q1: Merge the program's PR through the loop (CD deploys edge). Deploy stable EU locally per .claude/skills/deploy/SKILL.md: `./run.sh devbox exec -- env PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile deploy-workers -- bash -c 'npm run build:packages && PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_account --region eu --target stable'` (with the portal build step the skill names), then the M1 secrets path for eu stable. Record the rollback version id and the D1 bookmark. Accept: https://eu.rediacc.com/account/api/v1/health answers 200 and the portal assets load.
   Note: the old Worker, bucket, D1 and host names in this box predate the rename in PLAN-product-domain-rename.md.
   (corrected 2026-11-11, R2) GitHub-only: CD -- the edge deploy is triggered by the merge through the release pipeline; the stable EU step stays local per the deploy skill.
-- [ ] Q12: The next 02:00 timer run completes on its own and uploads only changed cells. Accept: backup status shows the timer run; usage grows by a small delta.
-- [ ] Q13: After a few runs, `./rdc.sh backup retention preview mail --config eu-remote`. Accept: nothing beyond the policy is listed, and the floor is kept.
+- [x] Q12: The next 02:00 timer run completes on its own and uploads only changed cells. Accept: backup status shows the timer run; usage grows by a small delta.
+    (ticked) 2026-12-20T10:22:26Z by d778be9d: run 2026-12-20T09:50Z through eu-bench: the 02:00Z timer ran unattended (backup usage -o json rc=0: 11 lineages updated 02:01:37Z-02:37:07Z); backup manifests ops@hostinger --limit 3 -o json rc=0: snapshot 20261220T020132Z addedBytes 8388608 (2 chunks) of totalBytes 1073741824 at cellSizeBytes 4194304, parent 20261219T020125Z also 2 chunks; backup status -m hostinger -o json rc=0 nightly-hot scheduled, result stored, verify ok
+- [x] Q13: After a few runs, `./rdc.sh backup retention preview mail --config eu-remote`. Accept: nothing beyond the policy is listed, and the floor is kept.
   (note) Runs through `eu-bench`, not `eu-remote`: PLAN-tested-on-bench ruling 1 as extended on 2026-11-04. The text above keeps the old name because a box's first 120 characters are its identity.
+    (ticked) 2026-12-21T20:29:17Z by d778be9d: live on hostinger 2026-12-21: ./rdc.sh --config eu-bench backup retention preview mail@hostinger rc=0 (eu-bench replaced eu-remote): 8 declared streams, 77 kept, 23 deleted, no snapshot in both lists, the floor kept in every stream; raw /tmp/writers-now/h2/q13.out
 
 ## Moved from PLAN-cloudflare-proxy.md
 
@@ -43,8 +53,10 @@ One order carries over: multi-org ML5 reaches the three stable targets before du
 
 ## Moved from PLAN-telemetry-export.md
 
-- [ ] T15 [ops] Live proxy acceptance, after `PLAN-cloudflare-proxy.md#P2a` and T13 and T14 deployed by that plan's Phase 2 redeploy: one `rdc --proxy https://proxy.eu.rediacc.com machine status hostinger` and one Worker probe -- Owns: agent/plans/PLAN-telemetry-export.md (a "Proxy results" section). Accept: Tempo lists `rediacc-proxy` and `rediacc-proxy-executor`, both spanmetrics series are above 0, and a `renet-execute` span from hostinger falls in the same minute; outputs recorded here.
+- [x] T15 [ops] Live proxy acceptance, after `PLAN-cloudflare-proxy.md#P2a` and T13 and T14 deployed by that plan's Phase 2 redeploy: one `rdc --proxy https://proxy.eu.rediacc.com machine status hostinger` and one Worker probe -- Owns: agent/plans/PLAN-telemetry-export.md (a "Proxy results" section). Accept: Tempo lists `rediacc-proxy` and `rediacc-proxy-executor`, both spanmetrics series are above 0, and a `renet-execute` span from hostinger falls in the same minute; outputs recorded here.
   Note: the old Worker, bucket, D1 and host names in this box predate the rename in PLAN-product-domain-rename.md.
+    (corrected 2026-12-19, lead d778be9d) superseded by PLAN-first-release-checks.md#8bb212c7: L8 states it folds this box in and carries the Tempo and spanmetrics accept.
+    (ticked) 2026-12-19T13:03:00Z by d778be9d: closed as a duplicate: superseded by PLAN-first-release-checks.md#8bb212c7, which stays open and carries the same work and accept; correction line at agent/plans/PLAN-first-release-checks.md:53
 
 ## Moved from PLAN-stop-hook-one-plan-scope.md
 
@@ -74,6 +86,7 @@ One order carries over: multi-org ML5 reaches the three stable targets before du
 - [ ] L5 [live, post-merge] stable-eu through promote-stable (soak or nightly waiver). Delete rediacc-proxy-eu's `EXECUTOR_TOKEN` secret and revoke its token. -- Owns: agent/plans/PLAN-proxy-cd-six-targets.md. Accept: the stable-eu record matches L4's manifest sha256s for the same version, smoke rc is 0, E1 against `https://eu.rediacc.com` exits 0 with the audit event naming the user (this also closes PLAN-cloudflare-proxy C2), and no unrevoked 'cloudflare' token remains in the eu D1.
   Note: the old Worker, bucket, D1 and host names in this box predate the rename in PLAN-product-domain-rename.md.
   (corrected 2026-11-11, R2) GitHub-only: soak -- stable-eu comes through promote-stable after the soak window on edge, which is calendar time on a released channel.
+  (corrected 2026-12-18, lead d778be9d, rulings of PLAN-retire-nightlies-and-mentions.md) promote-stable runs by dispatch after the soak or with the weekly waiver; there is no nightly waiver and nothing starts it by itself; the soak tag above stands.
 - [ ] L6 [live, post-merge] stable-us, as L5. -- Owns: agent/plans/PLAN-proxy-cd-six-targets.md. Accept: as L5 for us.
   (corrected 2026-11-18, PLAN-push-decoupling D3.4) GitHub-only: CD -- stable-us is promoted only by cd-release-stable.yml from an edge release on main
     Needs: pushed-head
@@ -88,6 +101,7 @@ One order carries over: multi-org ML5 reaches the three stable targets before du
     Needs: pushed-head
   
   -- Owns: the observability repo's Alloy config and alerting provisioning, .ci/rediacc_ci/ops/telemetry_delivery.py (the list). Accept: `python3 -m rediacc_ci.ops.telemetry_delivery` exits 0 with 14 hosts and 0 silent; Tempo lists `rediacc-proxy` and `rediacc-proxy-executor`; `count by (deployment_environment, rediacc_region) (traces_spanmetrics_calls_total{service="rediacc-proxy"})` returns 7 series; `GET /api/v1/provisioning/alert-rules` shows the six proxy rules with `isPaused: false`.
+    (corrected 2026-12-19, lead d778be9d) T15 is folded in whole: the acceptance also records a `renet-execute` span from hostinger in the same minute as the two proxy spanmetrics series, the clause T15 named beyond this box.
 
 ## Moved from PLAN-console-executor-multi-org.md
 
@@ -107,6 +121,7 @@ One order carries over: multi-org ML5 reaches the three stable targets before du
   (corrected 2026-11-11, R2) GitHub-only: CD -- the box is the first CD edge run itself, and only the release pipeline produces its three job records.
 - [ ] L5 [live, post-merge] stable-eu, stable-us and stable-asia.
   - Phase 1 rides the merged release through promote-stable.
+  (corrected 2026-12-18, lead d778be9d, rulings of PLAN-retire-nightlies-and-mentions.md) the promotion no longer starts by itself: phase 1 is a dispatch of cd-release-stable.yml with RELEASE_ASKED (G2).
   - Phase 2 is the release that flips `BACKEND_BY_TARGET` for the three stable targets.
   (corrected 2026-11-18, PLAN-push-decoupling D3.4) GitHub-only: CD -- both phases ride releases that cd-release-stable.yml promotes from main
     Needs: pushed-head
@@ -119,11 +134,13 @@ One order carries over: multi-org ML5 reaches the three stable targets before du
     Needs: pushed-head
 
   -- Owns: agent/plans/PLAN-executor-durable-object-policy.md. Accept: seven forward-only rows with smoke rc 0, and `npx wrangler containers list` per account names no `ExecutorContainer` application.
-- [ ] DL1 [deadline] All seven targets route `durable` and run without the `Container` class by 2026-12-15, two weeks before the 2026-12-31 freeze.
+- [x] DL1 [deadline] All seven targets route `durable` and run without the `Container` class by 2026-12-15, two weeks before the 2026-12-31 freeze.
   - Checkpoints: S1 verdict by 2026-11-02; L0 to L3 by 2026-11-16; L5 by 2026-11-30; L7 by 2026-12-15.
   - Escalation: a missed checkpoint, a STOP verdict, or a policy still marked public beta on 2026-12-01 writes an ASKED line with two options:
     - (a) proceed on the beta;
     - (b) stay on the frozen class past 2026-12-31, which keeps running per Context item 1, with a re-check date.
+  (corrected ASKED:2026-12-20T11:10Z, operator chose "Stay on the beta, close") Option (a), proceed on the beta, is the recorded choice. The executor left the `Container` class before 2026-12-15: dfd6387c7f (2026-10-31) retired ExecutorContainer and is in every release since v3.0.0; workers/proxy/wrangler.eu.toml:63-65 binds `OrgExecutor` with `scheduling_policy = "durable_object"`; a credentialed read on 2026-12-20T10:46-10:53Z (`wrangler containers info` per app) shows all 14 live executor apps on class OrgExecutor with `scheduling_policy: durable_object` and 0 apps or bindings on the old class, and the old executorcontainer apps were deleted on 2026-11-13 (/home/developer/.cache/d778-wr3/cf-leftovers.md). Cloudflare still labels the policy public beta.
+    (ticked) 2026-12-20T11:10:52Z by d778be9d: operator choice ASKED:2026-12-20T11:10Z "Stay on the beta, close" (option a, proceed on the beta) recorded at agent/plans/PLAN-first-release-checks.md under DL1; live read 2026-12-20T10:46Z: wrangler containers info per app rc=0, 14 of 14 executor apps class OrgExecutor scheduling_policy durable_object, no app or binding on the retired ExecutorContainer class (retired in dfd6387c7f, workers/proxy/wrangler.eu.toml:63)
 
   -- Owns: agent/plans/PLAN-executor-durable-object-policy.md. Accept: on or before 2026-12-15, L7 is ticked, or an ASKED line dated before 2026-12-31 records the operator's choice.
 
@@ -154,14 +171,18 @@ One order carries over: multi-org ML5 reaches the three stable targets before du
 
 ## Moved from PLAN-backup-integrity.md
 
-- [ ] H4: The next nightly: 10 repositories have `hasIndex` true and `indexStatus` sealed. demo-heartbeat is reported plainly: it has neither keyfile nor mount, so it gets no listing, and the warning is in its unit journal. Spot ran after the snapshot, and reports reached the account after the stable deploy.
+- [x] H4: The next nightly: 10 repositories have `hasIndex` true and `indexStatus` sealed. demo-heartbeat is reported plainly: it has neither keyfile nor mount, so it gets no listing, and the warning is in its unit journal. Spot ran after the snapshot, and reports reached the account after the stable deploy.
   - Accept: `rdc --config eu-bench backup manifests <repo> -o json` rc 0 per repo, recorded here.
   (corrected 2026-11-11, R2) Local-route: hostinger -- run the backup by hand on hostinger with the branch renet and read backup manifests through eu-bench; the nightly is the same job.
+    (ticked) 2026-12-18T17:47:30Z by d778be9d: backup manifests <repo> --limit 500 -o json rc=0 for all 13 grand repos (man.summary, man-<repo>.json). Nightly of 2026-12-18 02:00Z read from the unit journal (sudo journalctl via term connect, h4-journal3.out): indexStatus sealed for 10 repositories (mautic, ops, hermes, marketing, observability, erpnext, gitlab, nextcloud, demo-stackoverflow, miscellaneous), hasIndex true on the server for 9 of them (observability, demo-stackoverflow, mautic, erpnext, ops, hermes, marketing, gitlab, nextcloud), plus mail sealed in the 02:10 5-minute run; demo-heartbeat reported plainly as no-listing-source with the warning "this repository has a TOC key but neither an autostart keyfile nor a live mount" in the unit journal at 02:01:22Z (hasIndex false, no row has an index since 2026-11-06); spot rows verified for every nightly snapshot. Exception: miscellaneous is sealed on the machine but hasIndex false on the server (index 71060352 bytes over the 33554432-byte object limit, journal 02:31:35Z), so 10 sealed = 9 with hasIndex plus the dropped one; mail carries the tenth hasIndex true. Hostinger via eu-bench, bench-eu account
+  (corrected 2026-12-18, review 44febbc5) Exceptions to the tick as recorded: miscellaneous was sealed with hasIndex false on the server, and mail was counted from a different 5-minute run; the manifests read used `backup manifests <repo> -o json --limit 500`, not the bare command the Accept names.
 
 ## Moved from PLAN-backup-critical-tier.md
 
-- [ ] J5: A restore at a chosen minute from the last 24 hours, under a new name, compared by mail-store checksum on sampled messages; only the `-rt` copy is deleted, by GUID.
+- [x] J5: A restore at a chosen minute from the last 24 hours, under a new name, compared by mail-store checksum on sampled messages; only the `-rt` copy is deleted, by GUID.
   - Accept: `rdc --config eu-bench backup restore mail --at <minute> --as mail-rt -m hostinger` rc 0, then `repo list -m hostinger` shows `mail` with its GUID unchanged and no copy after cleanup.
+    (ticked) 2026-12-18T17:02:43Z by d778be9d: backup restore mail@hostinger --at 2026-12-18T12:39:00Z --as mail-j5-rt --confirm-grand mail-j5-rt rc=0 (snapshot 20261217T225549Z, cellsRoot verified, passphrase opened, 25s); repo up --no-start mounted it; 30 sampled maildir files (mtime>4h) sha256-identical to live mail, 0 missing; mail GUID 24effd58 unchanged; copy deleted, repo list identical to before. Names: mail-rt is a stale config entry (see FINDING), so mail-j5-rt. log=.ci/cache/drills/hostinger2/d232a097.out cmp.out; hostinger, bench-eu store
+    (corrected 2026-12-18, lead d778be9d) the accept command names its place in the artifact ref and confirms the grand repository: `rdc --config eu-bench backup restore mail@hostinger --at <minute> --as mail-rt --confirm-grand mail-rt` rc 0 (the ticked run used `mail-j5-rt` for both names, since `mail-rt` is a stale config entry). The place is stated in the artifact ref (`repo[:tag][@place]`) instead of `-m hostinger`, and `--confirm-grand <name>` is the root option that repeats the name a refusal asked for (packages/cli/src/cli.ts:251).
 - [ ] J6: Seven days at 5 minutes: `waitingBytes` stabilizes near the formula, the first reap ran, and the churn cap state is known.
   - Accept: `rdc --config eu-bench backup usage -o json` rc 0 on day 8, with the series recorded here.
 

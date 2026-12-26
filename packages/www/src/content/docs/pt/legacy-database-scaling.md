@@ -1,7 +1,7 @@
 ---
-sourceHash: "7131eacdf2a43da5"
+sourceHash: "2655892f756dd63a"
 title: Escalamento de Bases de Dados Legadas
-description: Escale bases de dados legadas sem migração, aproveitando a replicação de dados em tempo real e a distribuição de consultas.
+description: "Escale bases de dados antigas sem migração: copie os dados regularmente para outros servidores e distribua as consultas de leitura."
 category: Use Cases
 tags:
   - migration
@@ -13,7 +13,7 @@ language: pt
 
 > **A Sua Base de Dados Legada Está a Travar-lhe o Caminho. Liberte-se Sem a Quebrar.**
 
-**Nota:** Este é um **exemplo de caso de uso** que demonstra como a Rediacc pode resolver este problema. Enquanto startup, estes cenários representam aplicações potenciais e não estudos de caso concluídos.
+**Nota:** Este é um **exemplo de caso de uso** que demonstra como a Rediacc pode resolver este problema. A Rediacc é uma startup, e estes cenários são aplicações potenciais, não estudos de caso concluídos.
 
 **Cenário de Crise:** Apesar de escalar os servidores 10 vezes com Kubernetes, o desempenho melhorou apenas 2 vezes. Os clientes queixavam-se de tempos de consulta lentos, os custos aumentaram sem resultados satisfatórios e a reputação estava em risco.
 
@@ -21,7 +21,7 @@ language: pt
 
 Os serviços da organização no ambiente cloud **estavam com dificuldades em responder**. Como solução, a equipa de software:
 * Realizou **escalamento horizontal com Kubernetes** e **aumentou o número de servidores 10 vezes**
-* No entanto, o desempenho melhorou **apenas 2 vezes**
+* Viu o desempenho melhorar **apenas 2 vezes**
 
 **Deteção do Estrangulamento:**
 * Percebeu-se que a origem do problema era uma **base de dados legada que não pode ser escalada**
@@ -39,31 +39,31 @@ Os serviços da organização no ambiente cloud **estavam com dificuldades em re
 
 ## Solução Rediacc
 
-O engenheiro de sistemas Yüksel, usando a funcionalidade de cross-backup da Rediacc:
+O engenheiro de sistemas Yüksel usa a funcionalidade de cross-backup da Rediacc:
 
 ![Escalamento de BD Legada](/img/legacy-scaling.svg)
 
-### 1. **Replicação de Dados em Tempo Real**
+### 1. **Cópias Regulares dos Dados**
 * As alterações na base de dados legada foram transferidas para outros servidores **em intervalos de 10 a 15 minutos**
-* **Apenas os dados alterados** foram sincronizados -- **o consumo de largura de banda foi reduzido em 95%**
+* **Só são transferidos os dados alterados**, não toda a base de dados
 
 ### 2. **Distribuição de Consultas**
-* As consultas de leitura foram **distribuídas por múltiplas máquinas**
+* As consultas de leitura foram **distribuídas por múltiplas máquinas**. Num cluster, é a Rediacc que as distribui. Em servidores individuais, tem de ser a aplicação a enviá-las para lá
 * As operações de escrita foram mantidas **na base de dados principal** para garantir consistência
 
-### 3. **Escalamento Sem Custos Adicionais**
-* O sistema legado foi suportado com servidores adicionais **sem ser alterado**
+### 3. **Escalamento de Baixo Custo**
+* A base de dados legada foi suportada com servidores adicionais **sem ser alterada**
 * Sem necessidade de aquisição de hardware novo -- **os servidores cloud foram alugados à hora** para otimização de custos
 
 ## Resultado
 
 **Aumento de Desempenho:**
-* Os tempos de consulta foram reduzidos de **55 segundos para 7 segundos**
-* A capacidade do sistema aumentou **8 vezes**
+* As consultas de leitura são distribuídas por vários servidores, pelo que a base principal responde a menos
+* Podem ser acrescentados mais servidores para consultas de leitura quando necessário
 
 **Controlo de Custos:**
-* Poupanças ao evitar a reescrita do sistema legado -- **os recursos financeiros foram preservados**
+* Não foi preciso reescrever o sistema legado -- **os recursos financeiros foram preservados**
 
 **Ganho de Tempo:**
-* A solução foi implementada **em 3 semanas**
-* As queixas dos clientes foram resolvidas em **99,99% (dependendo do rácio de atualização dos dados totais entre snapshots)**
+* Não é preciso reescrever nada nem mudar para outra base de dados
+* As cópias têm até 15 minutos de atraso. Servem para relatórios e pesquisas, não para consultas que precisam dos dados mais recentes

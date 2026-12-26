@@ -6,13 +6,16 @@ because the watchdog re-runs a transient failure and bumps run_attempt.
 
 
 NOT ROUTED THROUGH `shellscan`, and that is a decision rather than an oversight. On 2026-08-27 nine sibling guards moved to the shared scanner to stop them matching prose. This one did not: the scanner drops heredoc bodies, and the operator ruled on 2026-08-25 -- four scored options -- that this guard keeps its prose false positive. It fails LOUDLY (a blocked command that names its
-workaround) while every narrowing fails SILENTLY, and a heredoc is exactly where a real one would hide. test-hooks.sh pins that ruling with a case asserting exit 2, and that case is what caught the attempt.
+workaround) while every narrowing fails SILENTLY, and a heredoc is exactly where a real one would hide. a case in `.claude/rediacc_hooks/tests/hookcases.py` pins that ruling with a case asserting exit 2, and that case is what caught the attempt.
 
 PORT NOTE, because two details of the bash are invisible once it is Python. There is no `[ -z "$CMD" ] && exit 0` here, so an event with no command reaches the pattern as the four characters `null` (see `hookio._jq_raw`) and is scanned. And `echo "$CMD" | grep` appends a newline, which is why `grep_q_line` is used rather than `grep_q`: on an empty command the two differ, one giving
 grep a single empty record and the other giving it none.
 """
 
 from rediacc_hooks import hookio
+from rediacc_hooks.guards import tables
+
+__getattr__ = tables("block_ci_reverse_poll", "EDGE_CASES")
 
 CHAIN = "pre-bash"
 ORDER = 12
@@ -30,22 +33,6 @@ MESSAGE = (
     "superseded run are both handled structurally. Do NOT use gh run watch -- it has "
     "dropped silently on terminal runs (observed 4/4)."
 )
-
-EDGE_CASES = [
-    (
-        "the pinned prose ruling: a heredoc still fires",
-        "cat <<EOF\ngh run view 1 --jq .x && sleep 30\nEOF",
-    ),
-    (
-        "quoted prose still fires, by the same ruling",
-        "echo 'gh run view 1 --jq .status && sleep 30'",
-    ),
-    ("a plain run view is not polling", "gh run view 123 --json status"),
-    ("--jq with no wait after it", "gh run view 123 --jq .status"),
-    ("a separator between them is not the && shape", "gh run view 1 --jq .s; sleep 30"),
-    # The case the planted defect needs, and it is a real shape rather than a test-shaped one: reading a run and then doing something that is not a wait. Without it nothing in the whole corpus could tell the pattern with its `sleep` tail from the pattern without it, and the anti-vacuity control said so on the first run rather than at review time.
-    ("--jq then a command that is not a wait", "gh run view 1 --jq .status && echo done"),
-]
 
 
 def run(ev):

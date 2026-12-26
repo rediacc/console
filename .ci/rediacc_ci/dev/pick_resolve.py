@@ -4,6 +4,8 @@
 
 Run it in the repository holding the pick (private/renet for renet commits) after the lead's own first `git cherry-pick -x ...` stopped on a conflict. It never starts a pick: with no `CHERRY_PICK_HEAD` it exits 2 and touches nothing.
 
+KEPT FOR UNLANDED WORK ONLY. renet is English only and holds no hash table, so no new commit touches one. A lease that still carries renet translations from before the removal does; once the last of them is landed or dropped, this file goes together with `test_dev_pick_resolve.py` and its import in `test_dev_git_bounded.py`. A pick that meets the deleted table stops here (a missing stage), and the deletion is kept by hand.
+
 WHY. Landing a lease's renet commits conflicted on `pkg/i18n/locales/hashes.json` every time, because each commit regenerates the same generated table and git sees two edits to neighbouring lines. A throwaway /tmp script settled it by hand each landing. This is that script, tracked: it merges the JSON three-way from the index stages (`:1:` base, `:2:` ours, `:3:` theirs) key by key, stages the result and runs `cherry-pick --continue`, and repeats while the sequencer stops again.
 
 THE MERGE. A key one side changed and the other left stays changed. A key both sides changed to the same value is kept. A key both sides changed to different values is a real conflict, so the script stops and leaves the pick as it was, except `$meta.keyCount`, which the generator derives as the number of hashes and so is set from the merged table. Any other conflicted file, or a missing stage (an add/add or a delete), stops the run: only the hash table is merged here, and the rest is the lead's to read.
@@ -16,10 +18,24 @@ Exit codes: 0 the pick sequence finished, 1 stopped on a conflict or a failed co
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import pathlib
-import subprocess
 import sys
+
+try:
+    from rediacc_ci.dev import git_bounded
+except ImportError:
+    # Run by path from the submodule holding the pick, `.ci` is not on the path: put it there, as lease_pytest.py does.
+    _SPEC = importlib.util.spec_from_file_location(
+        "_rediacc_paths", pathlib.Path(__file__).resolve().parents[1] / "paths.py"
+    )
+    if _SPEC is None or _SPEC.loader is None:
+        raise ImportError("cannot load the bootstrap module") from None
+    _PATHS = importlib.util.module_from_spec(_SPEC)
+    _SPEC.loader.exec_module(_PATHS)
+    _PATHS.on_sys_path(pathlib.Path(__file__).resolve().parents[2])
+    from rediacc_ci.dev import git_bounded
 
 TABLE_SUFFIX = "pkg/i18n/locales/hashes.json"
 MISSING = object()
@@ -31,7 +47,12 @@ class StopError(Exception):
 
 
 def _git(*args, check=False):
-    done = subprocess.run(["git", *args], capture_output=True, text=True, check=False)
+    """The git result, bounded by `git_bounded.bound_for`; raises StopError when `check` is set and git fails, and always when git is stopped at its bound."""
+    done = git_bounded.run(
+        ["git", *args], timeout=git_bounded.bound_for(args), capture_output=True, text=True
+    )
+    if done.timed_out:
+        raise StopError(git_bounded.stderr_text(done))
     if check and done.returncode != 0:
         message = "git %s exited %d: %s" % (" ".join(args), done.returncode, done.stderr.strip())
         raise StopError(message)
@@ -134,17 +155,21 @@ def step():
 
 
 def run(limit):
+    try:
+        return _run(limit)
+    except StopError as err:
+        sys.stderr.write("pick_resolve: STOP %s\n" % err)
+        return 1
+
+
+def _run(limit):
     if not pick_in_progress():
         sys.stderr.write(
             "pick_resolve: no cherry-pick in progress; start it with git cherry-pick first\n"
         )
         return 2
     for n in range(1, limit + 1):
-        try:
-            rc, first = step()
-        except StopError as err:
-            sys.stderr.write("pick_resolve: STOP %s\n" % err)
-            return 1
+        rc, first = step()
         sys.stdout.write("pick_resolve: step %d: continue rc=%d %s\n" % (n, rc, first))
         if not pick_in_progress():
             sys.stdout.write("pick_resolve: done\n")

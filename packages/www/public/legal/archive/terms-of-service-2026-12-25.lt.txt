@@ -1,0 +1,563 @@
+Paslaugų teikimo sąlygos
+Įsigaliojimo data: 2027 m. sausio 28 d.
+
+1. Apibrėžtys
+
+Visose šiose Paslaugų teikimo sąlygose vartojamos šios apibrėžtys:
+
+- „Paskyra“ – naudotojo paskyra, sukurta prieigai prie Platformos ir Prenumeratai valdyti.
+- „Įgaliotasis naudotojas“ – bet kuris fizinis asmuo, kuriam pagal Paskyrą suteikta prieiga prie Paslaugų, įskaitant komandos narius, darbuotojus ir rangovus, veikiančius Kliento vardu.
+- „Darbo valandos“ – laikas nuo 9.00 iki 17.00 darbo dienomis Rediacc buveinės vietos laiku (Vidurio arba Rytų Europos laikas, nurodytas pasiūlyme). Darbo dienos yra nuo pirmadienio iki penktadienio, išskyrus toje buveinėje galiojančias švenčių dienas. Tai taikoma ir kitiems mūsų sutarties dokumentams.
+- „CLI“ – Rediacc komandų eilutės sąsaja (rdc).
+- „Konfigūracija“ – darbo kompiuteryje esantys konfigūracijos failai, kuriuose yra Įrenginių prisijungimo informacija, šifravimui naudojami prisijungimo duomenys ir kiti veikimo nustatymai.
+- „Klientas“ arba „jūs“ – fizinis asmuo, kuris priima šias Sąlygas, arba, kai tas asmuo jas priima organizacijos vardu, ta organizacija.
+- „Kliento duomenys“ – bet kokie duomenys, turinys, failai, konteineriai, konfigūracijos ir programos, naudojantis Paslaugomis įdiegti, saugomi ar tvarkomi Įrenginiuose. Kliento duomenys neapima Paskyros informacijos ir Telemetrijos duomenų.
+- „Dokumentacija“ – naudotojo vadovai ir informacinė medžiaga, paskelbti adresu www.rediacc.com <https://www.rediacc.com/>.
+- „Nemokama licencija“ – saugyklos licencija, kurią bet kuris Įrenginys gali gauti per CLI be Paskyros, kaip aprašyta 6.1 skyriuje.
+- „Įrenginys“ – Klientui priklausantis ar jo valdomas serveris arba virtualioji mašina, kurioje įdiegtas Renet Agent.
+- „Vietinio diegimo programinė įranga“ – Kliento infrastruktūroje įdiegta programinė įranga, įskaitant CLI, Renet Agent ir, jei jį eksploatuojate patys, paskyrų serverį (8.1 skyrius).
+- „Užsakymo forma“ – Enterprise Prenumeratos užsakymo dokumentas, kuriame daroma nuoroda į šias Sąlygas.
+- „Platforma“ – Rediacc paskyros portalas, jo API ir visos paslaugos, kurias Rediacc teikia savo pačios infrastruktūroje.
+- „Renet Agent“ – Įrenginiuose veikiantis Rediacc serverio pusės agentas, skirtas šifruotai duomenų saugyklai, konteinerių orkestravimui ir infrastruktūros operacijoms valdyti.
+- „Saugykla“ – Renet Agent valdomas izoliuotas programos diegimas, kurį sudaro šifruotas disko atvaizdas, atskiras Docker demonas ir su juo susiję konteineriai.
+- „Paslaugos“ – Vietinio diegimo programinė įranga, Platforma, Dokumentacija ir visos susijusios Rediacc teikiamos paslaugos kartu.
+- „Prenumerata“ – Paskyrai pasirinktas planas (Free (anksčiau Community), Professional, Business arba Enterprise), nuo kurio priklauso prieiga prie funkcijų ir išteklių ribos.
+- „Telemetrijos duomenys“ – naudojimo duomenys, kuriuos Paslaugos renka, kaip aprašyta Telemetrijos politikoje <https://www.rediacc.com/lt/telemetry-policy>.
+- „DI asistentas“ – 12 skyriuje aprašytas asistentas.
+- „Rediacc AI“ – DI asistento naudojimas su modeliu, kurį parenka Rediacc ir už kurį mokama Rediacc kreditais.
+
+2. Sutartis ir jos priėmimas
+
+Šios Paslaugų teikimo sąlygos („Sąlygos“) yra teisiškai įpareigojanti jūsų ir Rediacc sutartis. Šias Sąlygas priimate aiškiu veiksmu: pažymėdami priėmimo langelį, kai sukuriate Paskyrą arba kitą kartą ja naudojatės, atsakydami „taip“ į CLI priėmimo užklausą arba, kai CLI veikia be priežiūros, nurodydami --accept-terms ar nustatydami RDC_ACCEPT_TERMS=1. Kiekvienas priėmimas įrašomas kartu su šių Sąlygų versija, laiku ir naudotu būdu.
+
+Jei šias Sąlygas priimate organizacijos vardu, pareiškiate, kad turite įgaliojimus ją įpareigoti, ir tada „jūs“ bei „Klientas“ reiškia tą organizaciją. Jei tokių įgaliojimų neturite arba su šiomis Sąlygomis nesutinkate, jų nepriimkite ir Paslaugomis nesinaudokite.
+
+Šių Sąlygų dalis yra šie dokumentai: Priimtino naudojimo politika <https://www.rediacc.com/lt/acceptable-use-policy>, Pinigų grąžinimo politika <https://www.rediacc.com/lt/refund-policy>, verslininkams Duomenų tvarkymo sutartis <https://www.rediacc.com/lt/data-processing-agreement>, mokamoms Prenumeratoms Paslaugų lygio sutartis <https://www.rediacc.com/lt/service-level-agreement>, o Enterprise klientams Enterprise programinės įrangos licencija <https://www.rediacc.com/lt/enterprise-license> ir Užsakymo forma. Privatumo politikoje <https://www.rediacc.com/lt/privacy-policy> ir Telemetrijos politikoje <https://www.rediacc.com/lt/telemetry-policy> paaiškinta, kaip tvarkomi asmens duomenys ir Telemetrijos duomenys.
+
+Šios Sąlygos parašytos anglų kalba. Vertimai pateikiami tik patogumui. Jei vertimas skiriasi nuo versijos anglų kalba, pirmenybė teikiama versijai anglų kalba. Jei esate vartotojas ir šias Sąlygas priėmėte puslapyje ar užklausoje, rodomoje kita kalba, galite remtis tuo vertimu, kai jis jums palankesnis. Yra viena taisyklės, kad pirmenybė teikiama versijai anglų kalba, išimtis: jei jūsų šalies įstatymas reikalauja, kad tekstas būtų pateiktas tos šalies kalba, to teksto atveju galioja versija ta kalba. Tai visų pirma taikoma informacijai apie jūsų užsakymą ir apie jūsų teisę atsisakyti sutarties. Užsakymo puslapyje parodyta, kuri versija galioja.
+
+3. Šalys ir nuosavybės teisės į programinę įrangą
+
+Paslaugas teikia Rediacc OÜ, įmonė (šalis: Estija), įregistruota registre „Estonian Commercial Register (Äriregister)“, registro kodas 17363830, PVM mokėtojo kodas EE102920091, registruotos buveinės adresas: Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115 („Rediacc“, „mes“, „mus“ arba „mūsų“).
+
+Paslaugos ir jose esanti programinė įranga nuosavybės teise priklauso Rediacc ir jos licencijų davėjams arba jie turi teisę suteikti jų licencijas. Pagal šias Sąlygas Rediacc jums suteikia Vietinio diegimo programinės įrangos licenciją ir prieigą prie Platformos.
+
+4. Kas gali naudotis Paslaugomis
+
+Kad galėtumėte priimti šias Sąlygas ar naudotis Paslaugomis, turite būti bent 18 metų ir galėti sudaryti įpareigojančią sutartį. Paslaugos neskirtos jaunesniems nei 18 metų asmenims. Priimdami šias Sąlygas patvirtinate, kad atitinkate šiuos reikalavimus ir kad pagal 22 skyriuje aprašytus įstatymus jums nedraudžiama gauti Paslaugų.
+
+Paskyros portale užsakomos Professional ir Business Prenumeratos ir kartu su jomis užsakomi didelio įrenginio leidimai siūlomi verslininkams ir vartotojams. Mūsų puslapis Prieinamumas <https://www.rediacc.com/lt/availability> parodo jūsų šaliai, kuriuos mokamus planus gali užsisakyti įmonės ir vartotojai ir kur parduodame tik pagal asmeninį pasiūlymą arba, verslininkams, tik per perpardavėją. Kur parašyta „Dar ne“, to plano ten dar nesiūlome. Galioja tai, ką puslapis rodo jūsų užsakymo dieną. Puslapis yra informacija, o ne pasiūlymas, ir jo pakeitimas neturi įtakos galiojančiai sutarčiai. Jungtinėje Karalystėje ir Turkijoje Paskyra skirta tik darbo reikmėms, įmonėms ir savarankiškai dirbantiems asmenims; Nemokama licencija be Paskyros ten prieinama visiems. Visos kitos mokamos paslaugos siūlomos tik verslininkams: Enterprise Prenumeratos, viskas, kas parduodama pagal komercinį pasiūlymą ar Užsakymo formą, Rediacc AI kreditai, profesionalios paslaugos ir Enterprise bandomoji licencija. Viešosios įstaigos ir kitos organizacijos, kurios nėra vartotojai, čia laikomos verslininkais. Per kiekvieną užsakymą paskyros portale klausiame, ar užsakote kaip verslininkas, ar kaip vartotojas, ir jūsų atsakymą išsaugome. Kur šiose Sąlygose vartotojams nustatyta speciali taisyklė, tai nurodyta; šių Sąlygų pabaigoje esančioje dalyje „Specialios taisyklės vartotojams“ surinktos mokamų Prenumeratų taisyklės.
+
+Po sutarties nutraukimo dėl svarbios priežasties. Jei Rediacc nutraukė sutartį su jumis dėl svarbios priežasties pagal 21 skyriaus (4) dalį, prieš vėl atidarydami Paskyrą ar gaudami licenciją turite gauti mūsų sutikimą tekstine forma. Tai taikoma trejus (3) metus po pabaigos, ir tai nurodyta mūsų pranešime apie sutarties nutraukimą. Tai taip pat taikoma jūsų kontroliuojamai įmonei ir kiekvienam, kuris veikia už jus, kad apeitų šią taisyklę. Tai netaikoma jūsų kolegoms, šeimai ar vėlesniam jūsų įmonės savininkui vien dėl to, kad jie jus pažįsta. Licencijas, kurių reikia savo duomenims atkurti pagal 21 skyrių, gauti vis tiek galima. Dėl jūsų prašymo sprendžia žmogus ir nurodo jums priežastį. Taisyklė baigia galioti anksčiau, jei nutraukimas buvo neteisingas, jei priežastis pašalinta arba jei parodote, kad tai nepasikartos. Jei Paskyrą atidarote be šio sutikimo, Rediacc gali pranešimu pagal 21 skyrių nutraukti naują sutartį, nesuteikdama termino pažeidimui ištaisyti, ir grąžina nepanaudotą mokesčio dalį.
+
+5. Paslaugų aprašymas
+
+Rediacc teikia infrastruktūros automatizavimo platformą, skirtą savo serveriuose veikiančioms serverių aplinkoms valdyti. Paslaugas sudaro:
+
+- Vietinio diegimo programinė įranga: CLI (rdc) ir Renet Agent, įdiegti darbo kompiuteriuose ir Įrenginiuose, skirti šifruotiems, izoliuotiems konteinerių diegimams orkestruoti
+- Platforma: paskyros portalas ir API licencijoms išduoti, prenumeratoms valdyti, komandos bendradarbiavimui, šifruotų konfigūracijų saugojimui ir, kur tai prieinama, Rediacc debesijos atsarginių kopijų duomenų saugyklai
+- Profesionalios paslaugos: neprivalomos konsultacijos, pagalba perkeliant ir diegiant, kurioms taikomos atskiros paslaugų sutartys
+
+Prieinamos funkcijos, išteklių ribos ir galimybės priklauso nuo turimos Prenumeratos ar licencijos. Svetainėje ir Dokumentacijoje pateikti funkcijų aprašymai nusako numatytas kiekvieno plano funkcijas ir nėra įpareigojančios veikimo garantijos, išskyrus tai, ką mokamoms Prenumeratoms numato Paslaugų lygio sutartis.
+
+6. Planai
+
+Paslaugos siūlomos pagal toliau nurodytus planus. Dabartinės kiekvieno plano ribos skelbiamos kainų puslapyje.
+
+6.1 Nemokama licencija
+
+Bet kuris Įrenginys per CLI be Paskyros gali gauti Saugyklos Nemokamą licenciją. Nemokama licencija apima vieną iki 3 GB dydžio Saugyklą, galioja 48 valandas ir gali būti nemokamai pratęsiama. Ji neapima Rediacc debesijos atsarginių kopijų duomenų saugyklos. Siekiant užkirsti kelią piktnaudžiavimui, išdavimas ribojamas kiekvienam Įrenginiui ir kiekvienam tinklo adresui. Nemokama licencija teikiama pagal 10 skyrių ir nesuteikia jokios garantijos ir jokio įsipareigojimo dėl paslaugos.
+
+6.2 Free planas
+
+Free yra nemokamas registruotos Paskyros planas. Jis suteikia jam paskelbtas funkcijas ir ribas, tik bendruomenės pagalbą ir jokių įsipareigojimų dėl paslaugos. Pasibaigus mokamai Prenumeratai, Paskyra grįžta į Free planą.
+
+Kiekvienas asmuo ir kiekviena organizacija kartu su susijusiais subjektais gali turėti vieną Paskyrą su Free planu arba su nemokama Professional Prenumerata pagal 6.6 skyrių („Neatlygintina paskyra“), nebent Rediacc raštu susitaria kitaip. Organizacijos kolegos prisijungia prie tos organizacijos Paskyros. Saugykla priklauso Paskyrai, kuri pirmoji ją licencijavo, ir jos negalima perkelti iš vienos Neatlygintinos paskyros į kitą; Paskyra su mokama Prenumerata gali perimti Saugyklą tik gavusi ją turinčios Paskyros pritarimą.
+
+Draudžiama atidaryti ar naudoti kelias Neatlygintinas paskyras, kad būtų viršytos plano ribos, taip pat draudžiama keisti, klonuoti ar imituoti Įrenginio identifikatorių, kad būtų išvengta ribos. Kai Rediacc pagrįstai nustato tokį naudojimą, ji gali atitinkamas Paskyras laikyti viena Paskyra su vienu ribų rinkiniu, atsisakyti išduoti joms naujas licencijas arba išrašyti sąskaitą faktūrą už plano, kurio ribomis buvo naudotasi, kainoraščio kainą ne daugiau kaip už dvidešimt keturis (24) mėnesius iki jos pranešimo. Prieš išrašydama sąskaitą faktūrą Rediacc praneša el. paštu, ir Klientas gali atsakyti. Sąskaita faktūra Klientui išrašoma tik tuo atveju, jei jis kaltas. Jis gali įrodyti, kad naudojosi mažiau arba visai nesinaudojo, ir tada yra skolingas tik už tai. Sąskaitų faktūrų išrašymas pagal šią pastraipą vartotojui niekada netaikomas.
+
+6.3 Professional ir Business
+
+Professional ir Business Prenumeratos perkamos per paskyros portalą. Jos apima joms paskelbtas funkcijas, ribas ir pagalbą bei Paslaugų lygio sutartį. Business visada mokamas. Professional mokamas, išskyrus Reikalavimus atitinkančią organizaciją, kuri jį gauna atsisakant kainoraščio kainos pagal 6.6 skyrių.
+
+6.4 Enterprise
+
+Enterprise Prenumeratos parduodamos per Rediacc partnerius arba tiesiogiai pagal Užsakymo formą. Enterprise Prenumeratai taikomos šios Sąlygos, Enterprise programinės įrangos licencija ir Užsakymo forma. Užsakymo formoje nustatomas Prenumeratos apimamų Įrenginių skaičius ir gali būti nustatytas kitas naujų Įrenginių skaičius 6.5 skyriaus tikslais; jei skaičius nesutartas, Prenumerata apima du šimtus (200) Įrenginių.
+
+6.5 Įrenginiai, klasteriai ir mazgai
+
+„Klasteris“ – du ar daugiau Įrenginių, kurie naudojantis Paslaugomis eksploatuojami kartu kaip vienas duomenų saugojimo ar skaičiavimo telkinys. „Mazgas“ – vienas Įrenginys, kuris yra Klasterio narys. Visais šių Sąlygų tikslais Mazgas yra Įrenginys: penkių Mazgų Klasteris skaičiuojamas kaip penki Įrenginiai. Klasteriai nėra sujungiami į vieną vienetą ir jiems netaikomos nuolaidos.
+
+Įrenginių skaičius. Kiekviena licencija vienu metu apima iki penkių (5) Įrenginių. Free planas apima du (2) Įrenginius, o nemokamas Professional apima tris (3). Jūsų Prenumeratos apimamas skaičius joje įrašytas, ir jį parodome prieš jums užsakant. Paskelbti planų skaičiai, t. y. Įrenginių skaičius, didžiausias Saugyklos dydis, serverių diegimai per mėnesį ir Rediacc debesijos atsarginių kopijų duomenų saugykla, yra standartinės numatytosios reikšmės; Užsakymo formoje ar partnerio sutartyje sutartas skaičius tai Prenumeratai pakeičia numatytąjį, o Enterprise Užsakymo formoje bet kurį iš jų galima nustatyti didesnį. Klasterizavimas galimas tik pagal Enterprise ir partnerių sutartis.
+
+Kas skaičiuojama. Įrenginys skaičiuojamas nuo aštuntos dienos po to, kai jame esančiai Saugyklai pirmą kartą išduota licencija, ir tol, kol jame esanti Saugykla turi licenciją, kurios pratęsimo data dar nepraėjo. Pirmąsias septynias (7) dienas Įrenginys yra naujas ir neskaičiuojamas. Vienu metu galite turėti tiek naujų Įrenginių, kiek apima jūsų Prenumerata, bet ne daugiau kaip šimtą (100), nebent Užsakymo formoje nurodyta kitaip. Galime atsisakyti priimti dar vieną naują Įrenginį, kol vieno nepašalinsite arba kuris nors nebebus naujas. Ši riba netaikoma, kai atkuriate savo duomenis. Įrenginius skaičiuoja licencijas išduodantis paskyrų serveris. Vien infrastruktūros kūrimas, įskaitant Klasterio sukūrimą ir Mazgų prijungimą prie jo, neskaičiuojamas. Į kitą aparatinę įrangą perkeltas Įrenginys lieka tuo pačiu Įrenginiu, kol po perkėlimo jo licencijos toliau priimamos. Įrenginys, kuriame operacinė sistema įdiegiama iš naujo, yra naujas Įrenginys.
+
+Įrenginio pašalinimas. Paskyros savininkas ar administratorius gali bet kada pašalinti Įrenginį, o tas, kas pridėjo naują Įrenginį, gali jį pašalinti per pirmąsias septynias (7) dienas. Nuo pašalinimo Įrenginys nebeskaičiuojamas. Jame esančios Saugyklos veikia toliau, jų licencijos toliau pratęsiamos, o atsarginės kopijos ir jūsų pačių duomenų atkūrimas vyksta toliau. Neatsisakome pratęsti nė vienos licencijos dėl Įrenginių skaičiaus ar dėl to, kad Įrenginys buvo pašalintas; kitos pratęsimo taisyklės lieka nepakitusios. Tik nauji darbai Įrenginyje laukia, kol nuo jo pašalinimo praeis septynios (7) dienos. Jei tada Įrenginys vis dar naudojamas, jis grįžta savaime ir vėl skaičiuojamas. Pašalinimą galite atšaukti per dvidešimt keturias (24) valandas.
+
+Daugiau Įrenginių, nei apimama. Jei skaičiuojama daugiau Įrenginių, nei apima jūsų Prenumerata, papildomais laikomi vėliausiai pridėti Įrenginiai, nebent pasirenkate kitus. Įrenginių skaičius niekada nėra priežastis mums stabdyti veikiančias Saugyklas, paleidimus iš naujo, licencijų pratęsimą ar atsargines kopijas arba jūsų pačių duomenų atkūrimą ir atsisiuntimą. El. paštu pranešame, kurie Įrenginiai yra papildomi ir nuo kurios dienos nauji darbai lauks visuose Įrenginiuose. Galime atsisakyti leisti naujas Saugyklas, kopijas, perkėlimus į Įrenginį ir bandomuosius atkūrimus: papildomuose Įrenginiuose iš karto, o visuose Įrenginiuose praėjus trisdešimčiai (30) dienų nuo to el. laiško. Prieš tą dieną jums primename. Saugyklą į jau apimamą Įrenginį perkelti galima visada, taip pat ir po tos dienos. Tai baigiasi, kai tik pašalinate pakankamai Įrenginių arba įsigyjate papildomų licencijų. Už papildomus Įrenginius, kurių neužsakėte, nieko neimame. Tas pats taikoma, kai jūsų Prenumerata apima mažiau Įrenginių nei anksčiau.
+
+Jei manote, kad suskaičiuota neteisingai, praneškite mums. Tai patikrina žmogus, ir kol negaunate mūsų atsakymo, trisdešimties (30) dienų terminas neskaičiuojamas ir dėl to Įrenginio nieko neatsisakome.
+
+Jei sumokėjote už laikotarpį dar prieš tai, kai šis skyrius jums pirmą kartą buvo pradėtas taikyti, ankstesnės ribos galioja iki to laikotarpio pabaigos visais atvejais, kai jos jums palankesnės.
+
+6.6 Professional nemokamai Reikalavimus atitinkančioms organizacijoms
+
+„Reikalavimus atitinkanti organizacija“ – fizinis asmuo, nekomercinis projektas, švietimo įstaiga, atvirojo kodo projektas arba organizacija, kuri nėra valdžios įstaiga ir kuri kartu su susijusiais subjektais turi mažiau nei penkiasdešimt (50) darbuotojų (visos darbo dienos ekvivalentu, įskaitant rangovus) ir kurios per paskutinius dvylika (12) mėnesių gautos pajamos kartu su per tą patį laiką pritrauktu išorės finansavimu yra mažesnės nei 500 000 USD.
+
+Dėl šio statuso kreipiamasi ir atitiktis patvirtinama paskyros portale. Rediacc peržiūri kiekvieną paraišką ir atsako per dvidešimt keturias (24) valandas. Paraiškos priėmimas nepatvirtina, kad Klientas yra Reikalavimus atitinkanti organizacija. Professional lieka nemokamas, kol Klientas išlieka Reikalavimus atitinkanti organizacija. Patvirtinimas atnaujinamas kas dvylika (12) mėnesių pateikiant naują paraišką. Kai Klientas nustoja būti Reikalavimus atitinkanti organizacija, jis praneša Rediacc adresu sales@rediacc.com <mailto:sales@rediacc.com> ir pereina į mokamą planą. Kiekvienam asmeniui ir kiekvienai organizacijai kartu su susijusiais subjektais suteikiama viena nemokama Professional Prenumerata; kolegos prisijungia prie organizacijos Paskyros, o švietimo ir atvirojo kodo projektai gali teikti paraišką kiekvienam projektui. Priimta paraiška iš pradžių gali apimti vieną (1) Įrenginį; per keturiolika (14) dienų skaičius padidėja iki paskelbtojo. Kai patvirtinimas nustoja galioti arba atšaukiamas, Paskyra grįžta į Free planą, o veikiančios Saugyklos veikia toliau.
+
+Rediacc gali atlikti organizacijos patvirtinimo auditą ne dažniau kaip kartą per bet kurį dvylikos (12) mėnesių laikotarpį, raštu įspėjusi prieš penkiolika (15) dienų ir paprašiusi pagrįstų jį patvirtinančių dokumentų. Organizacija gali atsakyti, kol Rediacc dar neužfiksavo išvados. Šiuo skyriumi Klientui neperkeliama jokia įrodinėjimo pareiga, kurią įstatymas nustato Rediacc. Jei dokumentais pagrįsti faktai, kuriuos Rediacc nurodo, rodo, kad tyčia pateiktas melagingas pareiškimas, Rediacc gali šių dokumentų paprašyti dar kartą, nesilaikydama šio metinio ritmo, su tokiu pat penkiolikos (15) dienų įspėjimu. Gavusi pagrįstą prašymą, ji šį terminą pratęsia.
+
+Jei auditas parodo, kad organizacija nebuvo Reikalavimus atitinkanti organizacija, Rediacc gali atšaukti nemokamą Professional Prenumeratą. Jei organizacija kalta dėl melagingo pareiškimo arba dėl to, kad nepranešė mums apie pasikeitimą, Rediacc taip pat gali išrašyti sąskaitą faktūrą Professional kainoraščio kaina už laikotarpį, kuriuo ji neatitiko reikalavimų, bet ne daugiau kaip už dvidešimt keturis (24) mėnesius iki pranešimo apie auditą. Organizacija gali įrodyti, kad Rediacc nepatyrė žalos arba patyrė mažesnę, ir tada yra skolinga tik už tai. Jei ji tyčia apgavo Rediacc, lieka teisė reikšti kitus įstatyme numatytus reikalavimus. Auditai ir sąskaitų faktūrų išrašymas už praėjusį laiką taikomi tik organizacijoms ir niekada netaikomi vartotojui. Fizinis asmuo, turintis nemokamą Professional Prenumeratą tikslais, nesusijusiais su jo verslu, amatu ar profesija, yra vartotojas, ir šie auditai bei sąskaitų faktūrų išrašymas už praėjusį laiką tam asmeniui niekada netaikomi.
+
+7. Mokesčiai už Paslaugas, įstatymų nustatyti mokesčiai, pratęsimas ir pinigų grąžinimas
+
+7.1 Mokesčiai už Paslaugas ir atsiskaitymas
+
+Mokamos Prenumeratos įforminamos su Rediacc ar įgaliotu partneriu, ir už jas išrašomos sąskaitos faktūros. Mokamo plano nemokamos bandomosios versijos nėra; Free planas prieinamas be mokėjimo. Sąskaitas faktūras siunčiame elektroniniu būdu: el. paštu arba paskyros portale. Visada gaunate perskaitomą versiją PDF formatu. Verslininkas taip pat gali gauti failą su struktūruotais duomenimis. Užsakydami sutinkate gauti elektronines sąskaitas faktūras. Verslininkas, kuriam sąskaitoje faktūroje reikia jo užsakymo numerio ar kitos nuorodos, ją mums pateikia prieš užsakydamas. Jei grąžiname pinigus, gaunate kreditinę PVM sąskaitą faktūrą.
+
+Už mokamas Prenumeratas sąskaitos faktūros išrašomos iš anksto kas mėnesį arba kasmet. Už metines Prenumeratas mokama kainų puslapyje paskelbta metinė kaina, kuri yra mažesnė nei dvylika (12) mėnesinių mokėjimų. Mokate valiuta, kurią užsakymo metu siūlome jūsų atsiskaitymo šaliai. Ji parodyta užsakymo puslapyje. Europos ekonominėje erdvėje visada galite mokėti eurais. Jūsų Prenumeratos valiuta išlieka, taip pat ją pratęsiant, nebent jūs ir mes vėlesniam laikotarpiui susitariame dėl kitos. Užsakymo formoje ar partnerio pasiūlyme gali būti nurodyta kita valiuta. Kai kurie mokėjimo būdai galimi tik atsiskaitant kasmet; užsakymo puslapyje apie tai pranešama prieš jums užsakant. Enterprise mokesčiai nustatomi Užsakymo formoje.
+
+Rediacc gali keisti savo kainas. Nauja kaina įsigalioja tik atsiskaitymo laikotarpio pradžioje, niekada ne einamuoju laikotarpiu, ir tik jei Rediacc ją jums nurodė el. paštu likus ne mažiau kaip trisdešimt (30) dienų iki to laikotarpio, kai Prenumerata mėnesinė, arba šešiasdešimt (60) dienų iki to laikotarpio, kai Prenumerata metinė. Galite nutraukti Prenumeratą, kol nauja kaina neįsigaliojo.
+
+Jei mokamu laikotarpiu įsigyjate papildomų licencijų arba pereinate į aukštesnį planą, sąskaita faktūra išrašoma už skirtumą už likusias to laikotarpio dienas. Laikotarpio pabaigos data nesikeičia. Jei ta sąskaita faktūra lieka neapmokėta, pakeitimas atšaukiamas, o mokamas laikotarpis tęsiasi. Tada Rediacc anuliuoja sąskaitą faktūrą ir išrašo ją tik už tas dienas, kurias pakeitimas galiojo.
+
+Užsakymai iš šalies, kurioje pirmiausia turime užsiregistruoti. Kai kuriose šalyse, prieš teikdami jums paslaugas, turime užsiregistruoti mokesčių administratoriuje. Apie tai pranešame prieš jums užsakant. Tokiu atveju pirmiausia patvirtiname tik tai, kad jūsų užsakymas gautas; tai dar nėra priėmimas. Sutartis sudaroma, o Prenumerata ir vartotojo sutarties atsisakymo terminas prasideda tą dieną, kurią el. paštu priimame jūsų užsakymą. Iki tol nieko nesate skolingi ir galite bet kada atsiimti užsakymą el. paštu contact@rediacc.com <mailto:contact@rediacc.com>, nenurodydami priežasties. Jei jo nepriėmėme per trisdešimt (30) dienų, jis baigia galioti savaime.
+
+Pasiūlymai verslininkams. Kai paskyros portale verslininkas gali atsisiųsti pasiūlymą, jame nurodytas vienos licencijos kainas užsakymui portale išlaikome iki pasiūlyme nurodytos dienos. Jei užsakymo dieną mūsų kaina yra mažesnė, galioja mažesnė kaina. Pasiūlyme pažadamos tik šios kainos. Sutartis sudaroma pateikus jūsų užsakymą ir mums jį priėmus, ir mes vis dar galime atsisakyti priimti užsakymą.
+
+Rediacc AI kreditai. Kreditus siūlome tik verslininkams, turintiems Enterprise Prenumeratą. Juos į jūsų paskyrą įtraukiame gavę jūsų mokėjimą. Jie galioja dvylika (12) mėnesių, nebent jūsų sąskaitoje faktūroje nurodytas kitas terminas, ir ne ilgiau kaip iki jūsų Enterprise Prenumeratos pabaigos. Pirkite tik tiek kreditų, kiek jums reikia: paprastai už nepanaudotus kreditus pinigų negrąžiname. Pinigus už kreditus, už kuriuos sumokėjote ir kurių nepanaudojote, grąžiname tik tada, jei (a) nutraukiame Rediacc AI teikimą, (b) nutraukiame jūsų Enterprise Prenumeratą ir dėl to nėra jūsų kaltės, (c) jūs ją nutraukiate dėl svarbios priežasties, kurią sukėlėme mes, pavyzdžiui, dėl esminio pažeidimo, kurio laiku nepašalinome, (d) ji baigiasi, nes nesutinkate su mūsų daromu pakeitimu, dėl kurio šios Sąlygos ar Duomenų tvarkymo sutartis leidžia ją nutraukti (sutarties perkėlimas kitai įmonei, naujas Pagalbinis duomenų tvarkytojas ar naujos Sąlygos), arba (e) to reikalauja įstatymas. Šiais atvejais pinigus už juos grąžiname be prašymo. Visais kitais atvejais pinigai negrąžinami, pavyzdžiui, jei uždarote savo Paskyrą, nepratęsiate Enterprise Prenumeratos arba atšaukiate mūsų teksto apie Rediacc AI priėmimą. Už kreditus, kuriuos suteikėme be mokėjimo, pinigų niekada negrąžiname. Rediacc AI veikia tik po to, kai jūsų organizacijos savininkas ar administratorius paskyros portale arba Užsakymo formoje priima mūsų tekstą apie Rediacc AI. Jei šį priėmimą atšaukiate, jūsų kreditai lieka tol, kol baigiasi jų galiojimas, ir po naujo priėmimo galite vėl jais naudotis.
+
+7.2 Įstatymų nustatyti mokesčiai
+
+Verslininkams visi mokesčiai už Paslaugas nurodomi be įstatymų nustatytų mokesčių. Vartotojams užsakant rodoma kaina yra bendra kaina. Į ją įskaičiuotas jų šalies pridėtinės vertės mokestis ar panašus mokestis, kai toks mokėtinas. Verslininkas atsako už visus jo Prenumeratai taikomus mokesčius, muitus ir rinkliavas, išskyrus mokesčius nuo Rediacc grynųjų pajamų. Kai to reikalauja įstatymas, Rediacc surenka ir perveda mokesčius (įskaitant ES PVM), ir jie atskirai nurodomi sąskaitoje faktūroje. Verslininkui už Europos Sąjungos ribų sąskaita faktūra išrašoma be PVM, nebent jo šalies ar valstijos įstatymas įpareigoja mus ten imti mokestį. Toks mokestis parodomas užsakyme prieš jums spustelint.
+
+Mokestis, kurį privalote išskaičiuoti. Ši pastraipa taikoma tik verslininkams. Kaina yra suma, kuri turi mus pasiekti. Jei jūsų šalies įstatymas įpareigoja jus iš mokėjimo išskaičiuoti mokestį nuo mūsų pajamų, tą mokestį sumokate papildomai, kad gautume visą kainą. Kitaip yra, jei prieš mokėjimą mums atsiunčiate formą, leidžiančią mokesčio išvengti arba jį sumažinti. Tada užpildome savo dalį, o tai, ką vis tiek turite išskaičiuoti, laikoma sumokėta, kai atsiunčiate mums mokesčio pažymą.
+
+Banko mokesčiai. Jei mokate iš šalies, nepriklausančios Europos ekonominei erdvei, bankų už tarptautinį pavedimą imamus mokesčius apmokate jūs. Pasirinkite variantą, pagal kurį visus mokesčius apmoka siuntėjas. Apie tai pranešame prieš jums užsakant. Jei esate vartotojas Europos ekonominėje erdvėje ir tarpinis bankas iš jūsų mokėjimo pasiima iki 25 eurų ar tokios pat vertės jūsų valiuta mokestį, skirtumo iš jūsų neprašome.
+
+7.3 Galiojimo laikas ir pratęsimas
+
+Kol Prenumeratos nenutraukiate, mokamos Prenumeratos pratęsiamos kiekvieno atsiskaitymo laikotarpio pabaigoje tokiam pat laikotarpiui ir tuo metu turimam licencijų skaičiui, tuo metu galiojančia kaina. Rediacc pratęsimo sąskaitą faktūrą išrašo prieš pasibaigiant laikotarpiui. Vartotojo metinė Prenumerata po metų baigiasi ir savaime nepratęsiama. Prenumerata, kurią įsigijote per perpardavėją arba pagal asmeninį pasiūlymą, taip pat baigiasi pasibaigus apmokėtam laikui ir savaime nepratęsiama, nebent pasiūlyme ar Užsakymo formoje nurodyta kitaip. Pratęsimo sąskaitos faktūros apmokėjimo terminas yra paskutinė apmokėto laikotarpio diena. Už kiekvieną pratęsimą išrašoma sąskaita faktūra; Rediacc nesaugo mokėjimo priemonės ir automatiškai iš jos nenurašo. Prenumeratą galite nutraukti bet kada: paskyros portale, neprisijungę puslapyje Nutraukti sutartis čia <https://www.rediacc.com/lt/cancel-contract> arba parašę adresu contact@rediacc.com <mailto:contact@rediacc.com>. Nutraukus Prenumeratą, kito pratęsimo nebūna; mokamos funkcijos lieka prieinamos iki einamojo atsiskaitymo laikotarpio pabaigos. Rediacc el. paštu primena likus šešiasdešimt (60) ir trisdešimt (30) dienų iki verslininko metinės Prenumeratos pratęsimo, nurodydama kainą ir kaip ją nutraukti. Vartotojas gauna priminimą likus ne mažiau kaip trisdešimt (30) dienų iki metinės Prenumeratos pabaigos ir tada gali užsakyti iš naujo.
+
+7.4 Pinigų grąžinimas
+
+Už nepilnus atsiskaitymo laikotarpius proporcinga pinigų dalis negrąžinama, išskyrus atvejus, kai teisę ją gauti jums suteikia šios Sąlygos ar Pinigų grąžinimo politika <https://www.rediacc.com/lt/refund-policy> arba kai to reikalauja įstatymas. Pinigai grąžinami į sąskaitą, iš kurios gautas mokėjimas, kaip nurodyta Pinigų grąžinimo politikos 5 skyriuje. Grąžiname sąskaitos faktūros valiuta ir apmokame savo banko išlaidas.
+
+7.5 Licencijų tikrinimas ir neapmokėtos sąskaitos faktūros
+
+Vietinio diegimo programinė įranga savo licencijas tikrina jūsų Įrenginyje. Joms išduoti ir pratęsti ji susisiekia su paskyrų serveriu. Įdiegta licencija veikia be ryšio su Platforma iki joje nurodytos galiojimo pabaigos datos. Naujoms ir pratęsiamoms licencijoms reikia ryšio. Jei sąskaita faktūra vis dar neapmokėta praėjus septynioms (7) dienoms po apmokėjimo termino, Prenumerata ar pakeitimas, dėl kurio ji išrašyta, baigiasi, ir Paskyra grįžta į planą, už kurį jau buvote sumokėję, arba, jei tokio nėra, į Free planą. Prieš tai jums primename el. paštu. Pasibaigus mokamai Prenumeratai, licencijas išduodame tik pagal Free plano taisykles. Veikiančios Saugyklos veikia toliau.
+
+Jei jūsų verslas perka per perpardavėją. Iš pradžių jūsų licencijos pabaigos data gali būti ankstesnė, nei baigiasi jūsų nupirktas laikas. Apie tai pranešame el. paštu prieš priimdami perpardavėjo užsakymą. Licencija gauna visą savo laiką, kai perpardavėjas apmoka pirmąją mūsų sąskaitą faktūrą arba kai parodote mums, kad sumokėjote perpardavėjui. Jei tai parodote tik licencijai jau pasibaigus, licenciją grąžiname, nebent iki tol turite kitą planą. Prieš licencijai anksčiau pasibaigiant įspėjame jus el. paštu. Kol taikoma ankstesnė pabaigos data, portale negalite užsisakyti kito plano ar papildomų licencijų, ir tokio užsakymo nepriimame iš kito perpardavėjo. Tai baigiasi vėliausiai tada, kai baigiasi licencija. Parašykite mums, jei kito plano ar papildomų licencijų reikia anksčiau. Jei perpardavėjas neapmoka vėlesnės mūsų sąskaitos faktūros ir jūs taip pat nesate sumokėję perpardavėjui, įspėję galime licenciją nutraukti.
+
+Pirmoji naujo verslininko licencija. Pirmoji verslininko, kuris paskyros portale užsako metams ir niekada pats ar per perpardavėją nėra apmokėjęs mums sąskaitos faktūros, licencija prasideda su ankstesne pabaigos data. Šią datą nurodome prieš užsakymą. Ji taikoma vietoj pirmiau nurodytų septynių (7) dienų. Sumokėjus licencija gauna visą savo laiką nuo pirmos dienos. Licencija baigiasi anksčiau tik po to, kai jus įspėjame el. paštu ir nuo to įspėjimo praeina bent septynios (7) dienos.
+
+7.6 Neapmokėtos sumos ir pirmalaikė pabaiga
+
+Nauji užsakymai. Kol mokėtina suma neapmokėta ir neturite teisės jos sulaikyti, Rediacc gali atsisakyti priimti naujus mokamus užsakymus ir perėjimus į aukštesnį planą arba juos pradėti vykdyti tik gavusi už juos mokėjimą. Jei paskutinis jūsų užsakymas pasibaigė neapmokėtas ir nuo to laiko mums nieko nesumokėjote, naujas užsakymas prasideda tik gavus už jį mokėjimą. Tai neturi įtakos galiojančiai sutarčiai ar Free planui.
+
+Atšaukti mokėjimai. Jei mokėjimas atšaukiamas, nors neturėjote tam teisės, sumą esate skolingi iš naujo. Rediacc pirmiausia paklausia jūsų priežasties. Jei nurodote priežastį, žmogus ją patikrina ir atsako, kol dar niekas nesustabdyta. Tada Rediacc jums dar kartą atsiunčia sąskaitą faktūrą su nauju apmokėjimo terminu, iki kurio lieka ne mažiau kaip keturiolika (14) dienų. Jei po to ji vis dar neapmokėta, nuo naujo apmokėjimo termino taikomas 7.5 skyrius. Jei esate verslininkas ir esate kaltas, taip pat apmokate mokestį, kurį už tai iš mūsų paėmė bankas. Tai netaikoma, jei atsisakėte užsakymo, arba tiek, kiek įstatymas leidžia jums sumažinti ar sulaikyti kainą.
+
+Pabaiga dėl pažeidimo. Jei Rediacc nutraukia mokamą Prenumeratą dėl jūsų padaryto pažeidimo, esate skolingi mokesčius iki pabaigos. Rediacc grąžina tai, ką sumokėjote už laiką po pabaigos, atėmusi neginčijamas sumas, kurias vis dar esate skolingi. Mokesčiai už likusį galiojimo laiką savaime netampa mokėtini. Jei esate kalti, lieka įstatymo suteikiami reikalavimai atlyginti žalą dėl pirmalaikės pabaigos. Jei sutartį nutraukiate dėl Rediacc padaryto pažeidimo, Rediacc grąžina tai, ką sumokėjote už laiką po pabaigos, o jūsų reikalavimai atlyginti žalą išlieka.
+
+8. Programinės įrangos licencija
+
+8.1 Licencijos suteikimas
+
+Laikantis šių Sąlygų, Rediacc suteikia jums ribotą, neišimtinę, neperleidžiamą ir be teisės sublicencijuoti licenciją, kuri baigiasi tik taip, kaip nurodyta šiose Sąlygose, įdiegti ir naudoti Vietinio diegimo programinę įrangą jūsų kontroliuojamuose Įrenginiuose ir darbo kompiuteriuose, tik jūsų vidaus verslo ar asmeniniais tikslais, neviršijant jūsų Prenumeratos ar Nemokamos licencijos ribų ir tol, kol ji galioja.
+
+Kiekviename plane su Paskyra ši licencija taip pat apima paskyrų serverį, kuris jūsų pačių infrastruktūroje vykdo Platformos funkcijas. Galite jį eksploatuoti sau ir su jumis susijusiems subjektams. Negalite jo eksploatuoti kitiems ar siūlyti jį kaip debesijos ar valdomą paslaugą. Jei Užsakymo formoje nenurodyta kitaip, kiekvienai Prenumeratai vienu metu gali veikti vienas toks serveris; galite jį perkelti į kitą aparatinę įrangą. Prenumeratos ribos taikomos vieną kartą, šiam serveriui ir Platformai kartu.
+
+Paskyrų serveris išduoda licencijas pagal Rediacc pasirašomą sertifikatą. Sertifikatas galioja jame nurodytą laikotarpį. Kol Prenumerata nesibaigia, Rediacc be papildomo mokesčio išduoda kitą sertifikatą, kai to prašo serveris arba jūs. Kurį sertifikatą dar galite gauti sustabdymo metu, nurodyta 21 skyriuje. Kaip tai veikia su ryšiu su Rediacc ir be jo, aprašyta Dokumentacijoje. Sertifikatui nustojus galioti, Įrenginiai nebepriima naujų ar pratęstų licencijų iš šio serverio. Anksčiau pagal tą sertifikatą išduotos licencijos taip pat nebeleidžia daryti atsarginių kopijų, kopijuoti ar keisti dydžio, kol neįsigalioja naujas sertifikatas. Jūsų Įrenginiuose jau esančias Saugyklas vis tiek galima paleisti, naudoti ir sustabdyti, o Įrenginys gali gauti Nemokamas licencijas neviršydamas 6.1 skyriaus ribų.
+
+Šį serverį eksploatuojate jūs. Jūs sprendžiate, kas turi prieigą prie jo, ir atsakote už jo saugumą, atsargines kopijas ir jame esančius duomenis bei už Rediacc pateikiamų atnaujinimų diegimą. Serveris neprašo jo naudotojų priimti šių Sąlygų; jas priimate jūs dėl jo naudojimo ir užtikrinate, kad jo naudotojai jų laikytųsi. Programinės įrangos trūkumams 18 ir 19 skyriai taikomi taip pat, kaip ir likusiai Vietinio diegimo programinei įrangai. Pasibaigus Prenumeratai, serverį galite palikti veikti, kad perskaitytumėte ir eksportuotumėte jo duomenis.
+
+Esminė pareiga. Jūs ir jums dirbantys žmonės neturite tyčia apeiti, išjungti ar klastoti licencijos patikros. Griežtas šios pareigos laikymasis yra sąlyga, kad toliau vykdytume sutartį: jei ji pažeidžiama, Rediacc gali nutraukti licenciją nesuteikdama termino pažeidimui ištaisyti, atsiųsdama pranešimą pagal 21 skyrių. Licencija savaime nesibaigia. Tai, ką įstatymas jums leidžia nepaisant sutarties, ir programinės įrangos ar Rediacc klaida nėra šios pareigos pažeidimas.
+
+8.2 Pirminis kodas
+
+Kai Rediacc paskelbia Paslaugų pirminį kodą, tas pirminis kodas teikiamas pagal Rediacc Source License (RSL) 1.0, kuri leidžia jį peržiūrėti ir nagrinėti tik švietimo, mokslinių tyrimų ir nekomerciniais tikslais. RSL nesuteikia jokios teisės vykdyti, keisti ar platinti programinės įrangos; teisė vykdyti Vietinio diegimo programinę įrangą kyla tik iš 8.1 skyriaus.
+
+8.3 Diegimas ir prieiga prie įrenginių
+
+Renet Agent Įrenginiuose veikia su padidintomis (root) teisėmis, kad valdytų šifruotus tomus, konteinerių vykdymo aplinkas ir sistemos tarnybas. Rediacc nuotoliniu būdu jungiasi prie jūsų Įrenginių tik tada, kai to paprašote dėl pagalbos ar užsakytos paslaugos, arba kai jūs, jūsų automatizavimo priemonės ar jūsų paleistas DI asistentas vykdo komandą per žiniatinklio konsolę ar kitą Platformos debesijos komandų paslaugą.
+
+8.4 Apribojimai
+
+Išskyrus tai, ką šios Sąlygos aiškiai leidžia, jūs nedarysite ir neleisite niekam kitam daryti šių veiksmų:
+
+- atlikti bet kurio nepaskelbto Vietinio diegimo programinės įrangos komponento apgrąžos inžinerijos, jo dekompiliuoti, išardyti ar kitaip mėginti atkurti jo pirminį kodą, išskyrus tiek, kiek taikytina teisė tai aiškiai leidžia nepaisant šio apribojimo
+- kopijuoti, keisti, toliau platinti, sublicencijuoti, nuomoti, išperkamąja nuoma perduoti, skolinti ar parduoti Vietinio diegimo programinę įrangą arba suteikti ją trečiajai šaliai, išskyrus vieną atsarginę kopiją ir kopijas, kurių reikia leidžiamam jos naudojimui
+- šalinti, keisti ar paslėpti bet kurį Paslaugose esantį įrašą apie nuosavybės teises
+- kopijuoti mūsų kodo, dizaino sprendimų ar tekstų arba naudoti mūsų Konfidencialios informacijos kuriant konkuruojantį produktą ar paslaugą
+- apeiti ar išjungti bet kurį Paslaugų licencijos tikrinimą, Įrenginių ribą, užklausų dažnio ribą ar saugumo mechanizmą arba gauti Nemokamas licencijas tokiu būdu, kuriuo siekiama išvengti joms taikomų ribų
+- naudoti Paslaugas pažeidžiant Priimtino naudojimo politiką ar bet kurį įstatymą
+
+8.5 Naudojimas be reikiamos licencijos (tik verslininkams)
+
+Jei esate verslininkas ir naudojate Vietinio diegimo programinę įrangą be licencijos, kurios reikia tokiam naudojimui, pavyzdžiui, su tyčia pakeista licencijos patikra, kitiems neturėdami tam teisės arba daugiau, nei po pabaigos leidžia 21 skyrius, ir tai įvyko dėl jūsų kaltės, turite atlyginti nuostolius, ne mažesnius nei tos licencijos kaina už tikrąją naudojimo apimtį ir laiką. Tai kaina, dėl kurios sutarėme už tokią licenciją, arba, jei dėl jos nesutarėme, naudojimo metu mūsų kainoraštyje nurodyta mažiausio tą naudojimą apimančio plano kaina, skaičiuojama mėnesiais, už kiekvieną mėnesį imant vieną dvyliktąją metinės kainos. Skaičiuojame ne daugiau kaip trisdešimt šešis (36) mėnesius atgal nuo mūsų pranešimo, nebent buvo naudojama tyčia. Galite įrodyti, kad nuostolių nepatyrėme arba kad jie mažesni; tada turite atlyginti tik juos. Mes galime įrodyti, kad mūsų nuostoliai didesni.
+
+Rediacc turi įrodyti naudojimą ir jo apimtį. Tas pats naudojimas skaičiuojamas tik vieną kartą: atimama tai, ką už jį sumokėjote arba už ką išrašėme sąskaitą faktūrą pagal 6.2 ar 6.6 skyrių. Tokiu naudojimu nelaikomi: paleidimas, vykdymas ir stabdymas, kaip leidžia 21 skyrius; daugiau Įrenginių, nei apima jūsų Prenumerata (6.5 skyrius), nebent skaičius ar Įrenginio identifikatorius buvo tyčia suklastoti; naudojimas, kol nagrinėjamas jūsų prieštaravimas ar teismo byla dėl pabaigos, jei prieštaravote sąžiningai; ir programinės įrangos ar Rediacc klaida.
+
+9. Prieiga prie Platformos
+
+Laikantis šių Sąlygų, Rediacc suteikia jums ribotą, neišimtinę, neperleidžiamą teisę prisijungti prie Platformos ir ja naudotis Prenumeratos laikotarpiu. Galite suteikti prieigą Įgaliotiesiems naudotojams ir atsakote už tai, kad jie laikytųsi šių Sąlygų.
+
+Jūs atsakote už Paskyros prisijungimo duomenų, API žetonų, prieigos raktų ir atkūrimo kodų saugumą, už visą veiklą jūsų Paskyroje (DI asistentui taikomas 12 skyrius) ir už tai, kad apie bet kokią įtariamą neteisėtą prieigą nedelsdami praneštumėte adresu contact@rediacc.com <mailto:contact@rediacc.com>. Rediacc gali uždaryti Free plano Paskyrą, kurioje dvidešimt keturis (24) mėnesius nebuvo jokios veiklos. Veikla yra prisijungimas, API žetono naudojimas, Įrenginio kreipimasis į Platformą, licencijos išdavimas ar pratęsimas arba atsarginė kopija. Pirmiausia Rediacc ne vėliau kaip prieš trisdešimt (30) dienų įspėja Paskyros savininką el. paštu, ir bet kokia veikla ar prašymas išlaikyti Paskyrą per tą laiką sustabdo uždarymą. Paskyra su mokama Prenumerata, neapmokėta sąskaita faktūra ar pas Rediacc saugomais atsarginių kopijų duomenimis dėl neveiklumo neuždaroma. Uždarytą Paskyrą galima atkurti trisdešimt (30) dienų, o paskui ji ištrinama pagal 21 skyrių.
+
+Rediacc gali keisti, atnaujinti ar nutraukti Platformos funkcijas. Kai tai praktiškai įmanoma, apie esminius pakeitimus Rediacc įspėja iš anksto, o pakeitimas apmokėtu atsiskaitymo laikotarpiu iš esmės nesumažins mokamos Prenumeratos pagrindinių funkcijų. Išskyrus tai, kas numatyta Paslaugų lygio sutartyje mokamoms Prenumeratoms, Rediacc negarantuoja nepertraukiamos prieigos.
+
+10. Nemokama licencija, nemokami planai, eksperimentinės funkcijos ir ankstyva prieiga
+
+Nemokama licencija, Free planas ir bet kuri funkcija, pažymėta kaip „eksperimentinė“ („experimental“), „beta“ ar „peržiūra“ („preview“) (kartu – „Neatlygintinos paslaugos“), teikiamos įvertinimui ir asmeniniam ar vidiniam naudojimui. Neatlygintinos paslaugos gali būti neužbaigtos, nestabilios ar ribotos ir gali keistis, kaip aprašyta šiame skyriuje.
+
+NEATLYGINTINOS PASLAUGOS TEIKIAMOS „TOKIOS, KOKIOS YRA“, BE JOKIOS GARANTIJOS IR BE JOKIO ĮSIPAREIGOJIMO DĖL PASLAUGŲ TEIKIMO. Laikydamasi kitos pastraipos, Rediacc gali bet kada pakeisti, apriboti ar nutraukti bet kurią Neatlygintiną paslaugą. Kaip Rediacc nutraukia su jumis sudarytą sutartį dėl Free plano, nurodyta 21 skyriuje.
+
+Jei esate vartotojas, Rediacc keičia Neatlygintiną paslaugą ar nemokamą Professional Prenumeratą pagal 6.6 skyrių tik dėl pagrįstos priežasties, pavyzdžiui, saugumo, teisinio reikalavimo ar Paslaugų pakeitimo, be jokių jūsų išlaidų, ir apie pakeitimą praneša jums iš anksto. Kai pakeitimas neigiamai paveikia jūsų prieigą prie paslaugos ar naudojimąsi ja daugiau nei nežymiai, Rediacc praneša jums el. paštu ne vėliau kaip prieš trisdešimt (30) dienų iki jo įsigaliojimo, ir jūs galite nemokamai nutraukti sutartį per trisdešimt (30) dienų po to pranešimo arba po pakeitimo, atsižvelgiant į tai, kas įvyksta vėliau.
+
+„Ankstyvos prieigos funkcija“ yra mokamos Prenumeratos funkcija, kurią Rediacc iki jos bendro išleidimo siūlo Klientui, pasirašiusiam dėl jos ankstyvos prieigos priedą. Ankstyvos prieigos funkcija nėra Neatlygintina paslauga: šios Sąlygos, įskaitant 19 skyrių, jai taikomos taip pat, kaip ir likusiai mokamos Prenumeratos daliai. Priede įvardijama funkcija, nurodoma, kaip Klientas nustoja ją naudoti (tai Klientas gali padaryti bet kada), ir įrašomos visos dėl jos sutartos sąlygos; jei priedas prieštarauja šioms Sąlygoms, tos funkcijos atžvilgiu pirmenybę turi priedas. Rediacc gali pakeisti ar atšaukti Ankstyvos prieigos funkciją iki jos bendro išleidimo, įspėjusi ne vėliau kaip prieš keturiolika (14) dienų, arba nedelsiant, kai to reikalauja saugumas ar įstatymas. Paslaugų lygio sutartis neapima Ankstyvos prieigos funkcijos, nebent tai nurodyta priede.
+
+11. Priimtinas naudojimas
+
+Naudodamiesi Paslaugomis turite laikytis Priimtino naudojimo politikos <https://www.rediacc.com/lt/acceptable-use-policy>, kuri yra šių Sąlygų dalis. Jūs atsakote už turinį ir programas, įdiegtas jūsų Įrenginiuose, ir už savo Įgaliotųjų naudotojų elgesį.
+
+Žala Rediacc (tik verslininkams). Jei esate verslininkas, pažeidžiate 8.4 skyrių ar Priimtino naudojimo politiką ir tai įvyksta dėl jūsų kaltės, atlyginate Rediacc įstatyme numatytą žalą. Ji apima pagrįstas išlaidas žalai nustatyti, sustabdyti ir pašalinti, taip pat mūsų pačių darbo valandas, kurias galime įrodyti. Nemokate tiek, kiek žalą sukėlė Paslaugos, įskaitant DI asistentą ir Rediacc pasirinktą tiekėją. Taip pat nemokate už veiksmus to, kas pateko į jūsų Paskyrą be jūsų kaltės, ar už saugumo tyrimus, atliekamus laikantis Priimtino naudojimo politikos. Dėl lengvo neatsargumo mokate ne daugiau nei suma, kurią 19.3 skyrius nustato Rediacc; ši riba netaikoma nesumokėtiems mokesčiams ir kainai už naudojimą be reikiamos licencijos.
+
+12. Jūsų serveriai, agentai, automatizavimas ir DI asistentas
+
+Jūs atsakote už:
+
+- savo Įrenginių saugumą, veikimą ir priežiūrą, įskaitant SSH prieigą, užkardas, operacinės sistemos atnaujinimus ir fizinę apsaugą
+- kiekvieną scenarijų, CI procesą, savo DI agentą ir kitas automatizavimo priemones, kurios vykdo CLI arba kreipiasi į Platformą su jūsų prisijungimo duomenimis ar jūsų Įrenginiuose, ir už tai, ką jos daro, išskyrus tiek, kiek Paslaugos neveikė taip, kaip reikalauja šios Sąlygos ar įstatymas. Toliau aprašytam DI asistentui taikomos atskiros taisyklės
+- automatizavimo priemonių atliekamą Sąlygų priėmimą: kai naudojama --accept-terms arba RDC_ACCEPT_TERMS=1, šios Sąlygos saisto tą, kas vykdo tas automatizavimo priemones, o jas sukonfigūravęs asmuo ar organizacija laikomi priėmusiais Sąlygas
+- jūsų infrastruktūroje įdiegtos trečiųjų šalių programinės įrangos licencijų laikymąsi
+
+„Priežiūros politika“ yra jūsų organizacijos administratoriaus pasirašyta taisyklė, pagal kurią Renet Agent taiko atvaizdų atnaujinimus taisyklėje nurodytoms Saugykloms, per taisyklėje nustatytą laiko langą ir neviršydamas nustatytos ilgiausios pertraukos, žmogui netvirtinant kiekvieno vykdymo. Kai jūsų planas ją apima, Priežiūros politika yra išjungta, kol jos nesukuriate, ir galite ją bet kada pristabdyti, pakeisti ar atšaukti bei atidėti atskirą vykdymą. Žingsnio, kurį Paslaugos priskiria galintiems ištrinti duomenis, Priežiūros politika niekada neapima, ir jis visada laukia žmogaus patvirtinimo. Priežiūros politikos siūlomos Klientams, veikiantiems prekybos, verslo ar profesijos tikslais, ir ją sukurdami patvirtinate, kad taip veikiate.
+
+Priežiūros politika yra automatizavimo priemonė, kurią konfigūruojate pagal šį 12 skyrių, ir, kai taikoma Duomenų tvarkymo sutartis, jūsų dokumentais įformintas nurodymas Rediacc. Jūs nusprendžiate, ką ji apima ir kada vykdoma, ir atsakote už šiuos sprendimus bei už trečiųjų šalių atvaizdus, kuriuos ji taiko (16 skyrius). Rediacc atsakomybė už Vietinio diegimo programinę įrangą, kuri ją vykdo, yra tokia, kaip nustatyta 18 ir 19 skyriuose.
+
+Prieš tai, kai vykdymas pagal Priežiūros politiką pakeičia Saugyklą, Renet Agent išbando atnaujinimą Saugyklos kopijoje ir įrašo atkūrimo tašką. Jei vykdymas neišlaiko patikrų, kol Saugykla dar neatverta iš naujo, Renet Agent grąžina Saugyklą į tą atkūrimo tašką. Kai Saugykla jau atverta iš naujo, dėl grįžimo į atkūrimo tašką sprendžia žmogus, nes taip atsisakoma to, kas įrašyta po to taško. Atkūrimo taškas nepanaikina padarinių už Saugyklos ribų, pavyzdžiui, išsiųstų pranešimų ar kreipinių į kitas sistemas, o patikras išlaikęs atnaujinimas vis tiek gali būti su trūkumais. Šiuos mechanizmus aprašo Dokumentacija. Nei Dokumentacija, nei šios Sąlygos nežada, kad atnaujinimas ar grįžimas į atkūrimo tašką įvyks be praradimų, ir taikomas 18 skyrius.
+
+Kas yra DI asistentas. „DI asistentas“ yra pokalbių langas, kurį Rediacc portalas rodo pavadinimu „Asistentas“, nesvarbu, ar portalas veikia Rediacc debesijoje, ar jį vykdote savo serveryje. Jame DI modelis jums atsako ir siūlo arba vykdo komandas. Jį atveria mygtukas „Taisyti su DI“. Jis yra Paslaugų dalis, o ne jūsų automatizavimo priemonė. DI agentas, kurį vykdote patys, pavyzdžiui, per CLI ar nuotolinį MCP, nėra DI asistentas.
+
+Sprendžiate jūs. Jūs nusprendžiate, ar paleisti DI asistentą, kokiai užduočiai, su kuriuo iš jums prieinamų modelių ir kuriuos žingsnius patvirtinti. Už šiuos sprendimus atsakote jūs.
+
+Kur baigiasi jūsų atsakomybė. Neatsakote už padarinį tiek, kiek jis kyla dėl to, kad Paslaugos neveikė taip, kaip reikalauja šios Sąlygos ar įstatymas, arba dėl Rediacc ar Rediacc pasitelkto asmens pareigos pažeidimo. Jūsų patvirtinimas leidžia įvykdyti parodytą žingsnį. Tai nėra teisių atsisakymas ir nėra pareiškimas, kad viską patikrinote. Ar jūsų pačių sprendimas arba atsarginės kopijos nebuvimas sumažina reikalavimą, sprendžiama pagal įstatymą. Niekas šiame 12 skyriuje nekeičia to, kas ką turi įrodyti. Jei esate organizacija, atsakote už Įgaliotuosius naudotojus, kuriems leidžiate naudotis DI asistentu. Pagal šias Sąlygas darbuotojas netampa asmeniškai atsakingas Rediacc.
+
+DI gali klysti. DI asistentas yra DI, o ne žmogus. Jis gali jus neteisingai suprasti, pasirinkti netinkamą žingsnį, sustoti pusiaukelėje ar pranešti tai, ko nėra, net kai jo atsakymas skamba užtikrintai. Rezultatas priklauso ir nuo modelio. Prieš pasikliaudami atsakymu, jį patikrinkite. Rediacc nežada, kad atsakymas bus teisingas ar kad žingsnis duos norimą rezultatą.
+
+Tekstas gali nukreipti DI. Faile, žurnale ar tinklalapyje, kurį skaito DI asistentas, gali būti paslėptų nurodymų. Tada DI asistentas gali pabandyti įvykdyti komandą, kurios neprašėte, pavyzdžiui, tokią, kuri išsiunčia duomenis į išorę. Jokia patikra neaptinka visų tokių nurodymų. Būkite atsargūs su kitų žmonių turiniu, ypač jei leidžiate DI asistentui dirbti neklausiant.
+
+Klausimai prieš žingsnį. DI asistentas prieš kai kuriuos žingsnius klausia jūsų. Kiti žingsniai vykdomi be klausimo. Būseną, žurnalus ir failus jis skaito neklausdamas. Taip aprašoma, kaip jis veikia. Tai nėra pažadas, kad jis paklaus prieš tam tikrą žingsnį.
+
+Apvalkalo komandos. Rediacc netikrina, ką daro apvalkalo komanda. Ji gali pakeisti ar ištrinti visus Saugyklos, kurioje vykdoma, duomenis, veikti kitose sistemose, kurias ta Saugykla pasiekia, pavyzdžiui, duomenų bazėje ar pašto serveryje, ir išsiųsti duomenis į išorę. Prieš patvirtindami perskaitykite, kas parodyta. Jei žingsnis jums neaiškus, atmeskite jį arba paklauskite išmanančio žmogaus.
+
+Turėkite atsarginę kopiją. DI asistentas prieš pakeitimą pats atsarginės kopijos nedaro. Turėkite naujausią atsarginę kopiją, kaip nurodyta 13 skyriuje. Patariame ją laikyti kitoje vietoje ir išbandyti. Patys patikrinkite, ar jūsų atsarginės kopijos daromos ir ar jas galima atkurti. Šiuo klausimu nesikliaukite DI asistento atsakymu. Atsarginė kopija nepanaikina padarinių už Saugyklos ribų, pavyzdžiui, išsiųstų pranešimų ar perduotų duomenų. Jei sustabdote pokalbį, jau pradėta komanda gali būti vykdoma toliau. Jei per DI asistentą išsinuomojate serverį, nuomojatės jį iš prieglobos bendrovės, kurioje turite paskyrą. Ta bendrovė ima iš jūsų mokestį, kol nenutraukiate nuomos. Rediacc už tai mokesčio neima.
+
+Modelis: jūsų pačių tiekėjas. Jei jūs ar jūsų organizacija įvedate modelio tiekėjo raktą ar adresą, tą tiekėją pasirenkate jūs. Sutarties su juo šalis yra tas, kam priklauso raktas, o ne Rediacc. Kas gali įvesti tiekėją, sprendžia jūsų organizacija. Jūs duodate Rediacc nurodymą siųsti jam pokalbį ir komandų rezultatus. Rediacc neatsako už tą tiekėją, jo modelį ar kainas.
+
+Modelis: Rediacc AI. Jei naudojate Rediacc kreditus, tiekėją pasirenka Rediacc ir ji turi su juo sutartį. Šis tiekėjas nurodytas Duomenų tvarkymo sutartyje. Jis leidžia naudotis savo modeliais tik tam tikrose šalyse. Tekste apie Rediacc AI, kurį priima jūsų organizacija, yra nuoroda į šių šalių sąrašą ir pasakyta, kas gali naudotis Rediacc AI. Už šį tiekėją Rediacc atsako kaip už savo pačios veiksmus, 19 skyriaus ribose. Vien neteisingas atsakymas nėra pažeidimas.
+
+Modelis: jūsų pačių serveris. Jei vykdote savo Rediacc paskyrų serverį ir modelis taip pat veikia jūsų serveriuose, pokalbis vyksta jūsų serveriuose ir Rediacc jo negauna. Jei naudojatės Rediacc debesijoje veikiančiu portalu su modeliu savo adresu, pokalbis pakeliui į jūsų modelį eina per Rediacc paslaugą. Abiem atvejais už jūsų įdiegtą modelį atsakote jūs.
+
+Kas lieka Rediacc. Rediacc teikia DI asistentą taip, kaip reikalauja šios Sąlygos ir įstatymas. Rediacc atsako už savo programinę įrangą, už žingsnio parodymą ir už parodytos komandos įvykdymą. Jei ekrane rodoma ne tai, kas vykdoma, Paslaugos neveikė taip, kaip žadėta, ir tai nebuvo jūsų sprendimas. Niekas kita šiose Sąlygose ar joms priklausančiuose dokumentuose nepanaikina šios pastraipos. Verslininkui 19 skyrius vis tiek riboja sumą. 19.5 skyriuje nurodyta atsakomybė neribojama.
+
+Jis nestebi jūsų sistemų. DI asistentas pradeda veikti, kai žmogus jį paleidžia ar jam parašo. Po to jis gali atlikti kelis žingsnius. Rediacc nežada DI, kuris pats stebėtų, taisytų ar saugotų jūsų sistemas. DI asistentas nepakeičia jūsų stebėjimo, jūsų atsarginių kopijų ar žmonių, kurie prižiūri jūsų sistemas.
+
+13. Kliento duomenys, šifravimas ir atsarginės kopijos
+
+Kliento duomenys priklauso jums. Jūsų Saugyklose esantys duomenys lieka jūsų valdomuose Įrenginiuose, užšifruoti jūsų pačių prisijungimo duomenimis. Kopijos iš jų išeina tik tada, kai naudojate funkciją, kuri jas siunčia, pavyzdžiui, Rediacc debesijoje laikomas atsargines kopijas, kurias saugome užšifruotas, arba tinklo ekspertizę. Rediacc nesinaudoja prieiga prie Kliento duomenų, jų nenaudoja ir jais nesidalija, išskyrus tiek, kiek būtinai reikia jūsų prašomoms Paslaugoms teikti. Kai naudojatės DI asistentu, žiniatinklio konsole, nuotoliniu MCP ar kita debesijos komandų paslauga Rediacc debesijoje veikiančiame portale, Rediacc, kol ši paslauga dirba, skaitomu pavidalu tvarko pokalbį, komandą, prieigos duomenis, kaip aprašyta kitoje pastraipoje, ir rezultatą, o dalį to kurį laiką saugo. Jei vykdote savo paskyrų serverį, tai vyksta jūsų serveryje ir Rediacc negauna jokių skaitomų jūsų konfigūracijos raktų ar paslapčių. Privatumo politikoje <https://www.rediacc.com/lt/privacy-policy> ir, verslo klientams, Duomenų tvarkymo sutartyje <https://www.rediacc.com/lt/data-processing-agreement> nurodyta, kas siunčiama ir saugoma, kam tai perduodama ir kiek laiko laikoma.
+
+Vietinio diegimo programinė įranga Saugyklų duomenims naudoja LUKS viso disko šifravimą. Šifruota konfigūracijų duomenų saugykla ir Rediacc debesijoje laikomos atsarginės kopijos šifruojamos raktais, kurių Rediacc nesaugo skaitomu pavidalu. Jei naudojatės žiniatinklio konsole, DI asistentu, nuotoliniu MCP ar kita debesijos komandų paslauga Rediacc debesijoje veikiančiame portale, ta paslauga, kad įvykdytų komandą, darbinėje atmintyje atveria jūsų konfigūracijos dalis ir pašalina jas, kai komanda baigiasi: įrenginius ir saugyklas, su kuriais dirba komanda, visada SSH raktą ir bendruosius nustatymus, o kai kurioms komandoms visą konfigūraciją. Nuotolinio MCP ir suplanuotų vykdymų atveju ji atveria įrenginius ir saugyklas, kuriuos jiems patvirtinote, su SSH raktu ir bendraisiais nustatymais, ir gali juos laikyti darbinėje atmintyje iki šio patvirtinimo pabaigos, o nuotolinio MCP atveju ir tarp iškvietimų. Jau pradėtas suplanuotas vykdymas gali būti tęsiamas ir pasibaigus jo laikotarpiui, jei taip pasirenka laikotarpį pradėjęs asmuo, bet ne pasibaigus patvirtinimo galiojimui. DI asistentas yra kitoks: kol jis rengia atsakymą, paslauga darbinėje atmintyje atveria visą konfigūraciją, su kuria dirba pokalbis, įskaitant prieigos duomenis ir jūsų raktus. Iš modelių teikėjų raktų ji atveria tik tą, kurį naudoja pokalbis, jei kurį nors naudoja. Konfigūraciją ji pašalina, kai baigiasi atsakymas ir kiekvienas jo pradėtas darbas ar foninė užduotis. Kai kurios komandos, kol jungiasi, įrašo vieną SSH raktą į laikinąjį failą ir paskui jį ištrina. Išskyrus šį failą, Rediacc nesaugo jūsų raktų skaitomu pavidalu ir negali jų nustatyti iš naujo ar atkurti. Praradus šifravimo prisijungimo duomenis, pagrindinį slaptažodį, prieigos raktus ir atkūrimo kodus, prarandami jais apsaugoti duomenys, ir Rediacc negali jų atkurti.
+
+Už atsargines kopijas atsakote jūs. Jūs atsakote už tai, kad turėtumėte naujausias savo Kliento duomenų ir Konfigūracijos atsargines kopijas, nesvarbu, ar naudojate Rediacc debesijoje esančią atsarginių kopijų duomenų saugyklą, ar ne. Rediacc debesijoje esanti atsarginių kopijų duomenų saugykla, kai ji įeina į jūsų planą, yra priemonė jums tai padaryti, o ne garantija, kad duomenis bus galima atkurti.
+
+Trisdešimt (30) dienų po Paskyros nutraukimo Rediacc pagal prašymą pateikia Paskyros duomenų kopiją; paskui šie duomenys ištrinami iš veikiančių sistemų. Kliento duomenims jūsų Įrenginiuose nutraukimas įtakos neturi.
+
+Perėjimas ir pasitraukimas. Tiek, kiek Platforma yra duomenų tvarkymo paslauga pagal Reglamentą (ES) 2023/2854 (Rediacc debesijoje esanti konfigūracijų duomenų saugykla ir Rediacc debesijoje esanti atsarginių kopijų duomenų saugykla), taikoma toliau išdėstyta tvarka.
+
+a) Galite bet kada tekstine forma paprašyti pereiti pas kitą tiekėją ar į savo infrastruktūrą arba ištrinti savo duomenis. Įspėjimo terminas yra ne ilgesnis kaip du mėnesiai. Galite pasirinkti trumpesnį.
+
+b) Pasibaigus įspėjimo terminui prasideda ne ilgesnis kaip trisdešimties (30) dienų pereinamasis laikotarpis. Per jį sutartis galioja toliau, mes toliau teikiame Paslaugas, teikiame jums ir jūsų nurodytoms trečiosioms šalims pagrįstą pagalbą ir reikiamą informaciją, pranešame apie žinomą riziką paslaugų tęstinumui ir užtikriname duomenų saugumą. Jei trisdešimties dienų termino techniškai neįmanoma laikytis, per keturiolika (14) darbo dienų nuo jūsų prašymo apie tai pranešame, nurodome priežastis ir kitą, ne ilgesnį kaip septynių mėnesių, laikotarpį. Pereinamąjį laikotarpį galite vieną kartą pratęsti tokiam laikui, kurį laikote tinkamu.
+
+c) Eksportuotini duomenys yra jūsų Paskyros duomenys (organizacija, nariai ir vaidmenys, užregistruoti Įrenginiai ir Saugyklos, licencijų įrašai, sąskaitos faktūros), jūsų saugoma konfigūracija ir Rediacc debesijoje saugomos atsarginės kopijos; pastarieji du dalykai pateikiami kaip užšifruoti failai, kuriuos išsaugojote. Juos pateikiame struktūrintu, įprastai naudojamu ir kompiuterio skaitomu formatu. Duomenys apie vidinį mūsų paslaugos veikimą, pavyzdžiui, infrastruktūros žurnalai ir saugumo bei piktnaudžiavimo prevencijos įrašai, nėra eksportuotini.
+
+d) Pasibaigus pereinamajam laikotarpiui turite ne mažiau kaip trisdešimt (30) dienų duomenims pasiimti. Paskui ištriname visus eksportuotinus duomenis ir skaitmeninį turtą, išskyrus įrašus, kuriuos įstatymas įpareigoja saugoti. Jei paliekate Paskyrą, Paskyros duomenis ištriname tik ją uždarius, kaip nurodyta 21 skyriuje.
+
+e) Sutartis dėl Rediacc debesijoje esančios konfigūracijų duomenų saugyklos ir atsarginių kopijų duomenų saugyklos baigiasi, kai baigiamas perėjimas, arba, jei prašėte tik ištrinti duomenis, pasibaigus įspėjimo terminui. Pabaigą jums patvirtiname. Jei ši duomenų saugykla yra mokamos Prenumeratos dalis, likusi Prenumeratos dalis galioja toliau be pakeitimų. Už laiką nuo duomenų saugyklos pabaigos iki jūsų jau apmokėto laikotarpio pabaigos grąžiname 2 JAV centus, arba 2 euro centus, jei mokate eurais, arba, jei mokate kita valiuta, sumą, kuri ta valiuta pagal mūsų kainoraščio kursą atitinka 2 JAV centus, suapvalintą į didesnę pusę iki kito cento, o Vengrijos forintais – iki kito forinto, pridėję jūsų už šią sumą sumokėtą pridėtinės vertės mokestį, per mėnesį už kiekvieną GB Rediacc debesijoje esančios atsarginių kopijų duomenų saugyklos, įeinančios į jūsų planą ar Užsakymo formą, už nepilną mėnesį skaičiuojant dienomis, ir ne daugiau nei mokestis, kurį sumokėjote už tą laiką. Vienas TB yra 1 024 GB. Netaikome jokios baudos už ankstyvą duomenų saugyklos nutraukimą. Po to jūsų plano kaina yra tokia pačia suma mažesnė tol, kol duomenų saugykla lieka išjungta, taip pat ir tada, kai Prenumerata pratęsiama ar pakeičiama. Duomenų saugyklą galite bet kada vėl įjungti. Tada nuo kito atsiskaitymo laikotarpio ji įtraukiama įprasta kaina.
+
+f) Už perėjimą nieko neimame.
+
+g) Vietinio diegimo programinė įranga ir jūsų Kliento duomenys veikia jūsų pačių Įrenginiuose. Perėjimas jiems įtakos neturi.
+
+h) Puslapyje Duomenų regionai <https://www.rediacc.com/lt/docs/data-regions> nurodyta, kokia teisė taikoma šios duomenų saugyklos infrastruktūrai, kaip saugome ne asmens duomenis nuo užsienio valdžios institucijų prieigos ir kaip pereiti, su duomenų formatais ir žinomais apribojimais.
+
+14. Privatumas, duomenų tvarkymas ir telemetrija
+
+Asmens duomenys tvarkomi taip, kaip aprašyta Privatumo politikoje <https://www.rediacc.com/lt/privacy-policy>. Kai naudojatės Paslaugomis kaip verslininkas ir Rediacc tvarko asmens duomenis jūsų vardu, taikoma Duomenų tvarkymo sutartis <https://www.rediacc.com/lt/data-processing-agreement>, kuri yra šių Sąlygų dalis.
+
+Vietinio diegimo programinė įranga ir Platforma renka Telemetrijos duomenis, kaip aprašyta Telemetrijos politikoje <https://www.rediacc.com/lt/telemetry-policy>, kurioje paaiškinta, ką renka kiekvienas produktas ir kur pirmiausia paprašoma jūsų leidimo. CI aplinkose telemetrija išjungiama automatiškai.
+
+15. Intelektinė nuosavybė ir atsiliepimai
+
+Rediacc ir jos licenciarams nuosavybės teise priklauso arba jie turi teisę licencijuoti Paslaugas, įskaitant Vietinio diegimo programinę įrangą, Platformą, Dokumentaciją, API, dizaino sprendimus ir visą Rediacc pateikiamą turinį, kartu su visomis su jomis susijusiomis intelektinės nuosavybės teisėmis. Išskyrus šiose Sąlygose aiškiai suteiktas licencijas, jokia teisė ar licencija nesuteikiama nei numanomai, nei kitaip.
+
+Jums lieka visos teisės į jūsų Kliento duomenis ir į jūsų sukurtą turinį bei programas. Jūs suteikiate Rediacc ribotą, visame pasaulyje galiojančią, neatlygintiną licenciją savo sistemose laikyti, tvarkyti ir rodyti jūsų Paskyros informaciją vien tam, kad jums būtų teikiamos Paslaugos; ši licencija baigiasi, kai jūsų Paskyra ištrinama.
+
+Galite, bet neprivalote, teikti Rediacc atsiliepimus ar pasiūlymus dėl Paslaugų („Atsiliepimai“). Atsiliepimai teikiami „TOKIE, KOKIE YRA“, ir Rediacc gali juos laisvai naudoti be apribojimų ar įsipareigojimų. Rediacc taip pat gali naudoti naudojimo duomenis ir Telemetrijos duomenis anonimine, apibendrinta forma Paslaugoms teikti, tobulinti ir apsaugoti; iš tokių duomenų negalima nustatyti nei jūsų, nei jokio kito asmens tapatybės.
+
+16. Trečiųjų šalių komponentai
+
+Vietinio diegimo programinė įranga apima arba įdiegia trečiųjų šalių atvirojo kodo komponentus, pavyzdžiui, Docker, konteinerių vykdymo aplinkas ir duomenų saugyklų sinchronizavimo įrankius. Šiems komponentams taikomos jų pačių licencijos, kurias išvardija rdc legal credits --licenses, ir jie teikiami „TOKIE, KOKIE YRA“, be Rediacc garantijos. Rediacc neatsako už trečiųjų šalių paslaugas, kurias nusprendžiate prijungti prie Paslaugų.
+
+Konteinerių atvaizdus ir kitą programinę įrangą, kurią diegiate Saugykloje, įskaitant Priežiūros politikos taikomus atvaizdus, skelbia trečiosios šalys arba jūs. Rediacc jų neskelbia, netikrina ir neteikia dėl jų garantijų, o jų skelbėjai neveikia Rediacc vardu.
+
+Vietinio diegimo programinės įrangos vietinė DI funkcija, kai ją įdiegiate, apima NVIDIA CUDA vykdymo bibliotekas, kurios nėra atvirojo kodo. NVIDIA Corporation jas licencijuoja pagal NVIDIA Deep Learning Container License, kuri lieka konteinerio atvaizde kaip /NGC-DL-CONTAINER-LICENSE. Šias bibliotekas galite naudoti tik kaip Vietinio diegimo programinės įrangos dalį, tik sistemose su NVIDIA GPU ir ne kaip atskirą produktą. Negalite jų atskirai toliau platinti, keisti, dekompiliuoti ar atlikti jų apgrąžos inžinerijos, taip pat šalinti ar keisti NVIDIA įrašų ar jos licencijos failo. NVIDIA ir jos licenciarai išsaugo visas teises į šias bibliotekas ir teikia jas „TOKIAS, KOKIOS YRA“, be garantijos ir, kiek leidžia įstatymas, be atsakomybės jums. Jų naudojimui taikomos šios Sąlygos, kurios turi būti aiškinamos kaip saugančios NVIDIA bent tiek, kiek reikalauja NVIDIA licencija, o kai ta licencija šių bibliotekų atžvilgiu yra griežtesnė už šias Sąlygas, pirmenybę turi ji. NVIDIA nepritaria Paslaugoms ir jų neremia.
+
+17. Konfidencialumas
+
+„Konfidenciali informacija“ – tai vienos šalies kitai atskleista neviešai prieinama informacija, kuri pažymėta kaip konfidenciali arba pagrįstai turėtų būti suprantama kaip konfidenciali, įskaitant neviešas kainas, Užsakymo formas ir saugumo informaciją. Ji neapima informacijos, kuri yra arba tampa vieša ne dėl gavėjo kaltės, kurią gavėjas jau žinojo ar sukūrė savarankiškai arba kurią teisėtai gavo iš trečiosios šalies be konfidencialumo pareigos.
+
+Gavėjas atskleidėjo Konfidencialią informaciją naudos tik tam, kad vykdytų šias Sąlygas, saugos ją bent pagrįstai rūpestingai ir atskleis ją tik savo darbuotojams, rangovams ir patarėjams, kuriems ją reikia žinoti ir kurie yra saistomi panašių įsipareigojimų, arba kai to reikalauja įstatymas, prieš tai pranešęs, kai tai teisiškai leidžiama.
+
+18. Garantijų atsisakymas
+
+DIDŽIAUSIU TAIKYTINOS TEISĖS LEIDŽIAMU MASTU, PASLAUGOS TEIKIAMOS „TOKIOS, KOKIOS YRA“ IR „KIEK PRIEINAMOS“. REDIACC IR JOS LICENCIARAI ATSISAKO VISŲ GARANTIJŲ IR GARANTINIŲ SĄLYGŲ, TIEK AIŠKIAI IŠREIKŠTŲ, TIEK NUMANOMŲ AR NUSTATYTŲ ĮSTATYMU, ĮSKAITANT BET KOKIĄ NUMANOMĄ TINKAMUMO PREKIAUTI, TINKAMUMO KONKREČIAM TIKSLUI, NUOSAVYBĖS TEISĖS IR TEISIŲ NEPAŽEIDIMO GARANTIJĄ, TAIP PAT BET KOKIĄ GARANTIJĄ, KYLANČIĄ IŠ DALYKINIŲ SANTYKIŲ PRAKTIKOS AR PREKYBOS PAPROČIŲ.
+
+NERIBOJANT TO, KAS IŠDĖSTYTA PIRMIAU, REDIACC NEGARANTUOJA, KAD: (A) PASLAUGOS ATITIKS JŪSŲ REIKALAVIMUS; (B) PASLAUGOS BUS TEIKIAMOS BE PERTRŪKIŲ, LAIKU, SAUGIAI AR BE KLAIDŲ; (C) KOKIE NORS DUOMENYS BUS IŠSAUGOTI AR GALĖS BŪTI ATKURTI; ARBA (D) KOKS NORS TRŪKUMAS BUS IŠTAISYTAS.
+
+JŪS PRIPAŽĮSTATE, KAD VIETINIO DIEGIMO PROGRAMINĖ ĮRANGA JŪSŲ ĮRENGINIUOSE VEIKIA SU PADIDINTOMIS TEISĖMIS IR KAD PRISIIMATE VISĄ JOS DIEGIMO IR VEIKIMO JŪSŲ INFRASTRUKTŪROJE RIZIKĄ.
+
+Kai kuriose jurisdikcijose neleidžiama atsisakyti tam tikrų garantijų. Jums lieka teisės, kurias suteikia jūsų šalies teisė ir kurių negalima panaikinti sutartimi. Tai galioja vartotojams ir, kai ta teisė taip nustato, taip pat verslininkams.
+
+Jei esate vartotojas, pirmosios trys šio skyriaus pastraipos jums netaikomos. Tai, ką 6.1, 10 ir 16 skyriai sako apie „tokį, koks yra“ teikimą ir apie garantijos nebuvimą, jums taip pat netaikoma, kiek tai susiję su mūsų pačių Paslaugomis. Vietoj to taikomos teisės, kurias įstatymas jums suteikia dėl skaitmeninių produktų.
+
+19. Atsakomybės ribojimas
+
+19.1 Neatlyginami nuostoliai
+
+DIDŽIAUSIU TAIKYTINOS TEISĖS LEIDŽIAMU MASTU, REDIACC, JOS LICENCIARAI, SUSIJĘ SUBJEKTAI, VADOVAI, VALDYMO ORGANŲ NARIAI, DARBUOTOJAI AR ATSTOVAI JOKIU ATVEJU NEATSAKO UŽ JOKIUS NETIESIOGINIUS, ATSITIKTINIUS, SPECIALIUOSIUS, PASEKMINIUS AR BAUDINIUS NUOSTOLIUS ARBA UŽ BET KOKĮ PELNO, PAJAMŲ, NAUDOJIMO GALIMYBĖS AR DALYKINĖS REPUTACIJOS PRARADIMĄ, KYLANTĮ DĖL ŠIŲ SĄLYGŲ AR PASLAUGŲ ARBA SUSIJUSĮ SU JOMIS, NEPAISANT ATSAKOMYBĖS PAGRINDO, NET JEI BUVO PRANEŠTA APIE TOKIŲ NUOSTOLIŲ GALIMYBĘ. DUOMENŲ PRARADIMUI AR SUGADINIMUI TAIKOMAS 19.2 SKYRIUS, O NE ŠIS 19.1 SKYRIUS.
+
+19.2 Duomenų praradimas
+
+KAI REDIACC ATSAKO UŽ KLIENTO DUOMENŲ AR PASKYROS DUOMENŲ PRARADIMĄ AR SUGADINIMĄ, JOS ATSAKOMYBĖ APSIRIBOJA PAGRĮSTOMIS IR DOKUMENTAIS PATVIRTINTOMIS TŲ DUOMENŲ ATKŪRIMO IŠLAIDOMIS, NE DIDESNĖMIS NEI IŠLAIDOS, KURIŲ BŪTŲ PAREIKALAVĘS ATKŪRIMAS, JEI 13 SKYRIUJE APRAŠYTOS ATSARGINĖS KOPIJOS BŪTŲ BUVUSIOS DAROMOS IR SAUGOMOS. ŠIOS IŠLAIDOS ĮSKAIČIUOJAMOS Į 19.3 SKYRIAUS RIBĄ ARBA, KAI TAIKOMAS 19.4 SKYRIUS, Į 19.4 SKYRIAUS RIBĄ.
+
+19.3 Atsakomybės riba
+
+DIDŽIAUSIU TAIKYTINOS TEISĖS LEIDŽIAMU MASTU, BENDRA SUMINĖ REDIACC ATSAKOMYBĖ UŽ VISUS REIKALAVIMUS, KYLANČIUS DĖL ŠIŲ SĄLYGŲ AR PASLAUGŲ ARBA SUSIJUSIUS SU JOMIS, NEVIRŠIJA DIDESNĖS IŠ ŠIŲ SUMŲ: (A) MOKESČIŲ, SUMOKĖTŲ AR MOKĖTINŲ UŽ JŪSŲ PRENUMERATĄ REDIACC AR ĮGALIOTAJAM PARTNERIUI UŽ DVYLIKA (12) MĖNESIŲ IKI ĮVYKIO, DĖL KURIO KILO REIKALAVIMAS; IR (B) VIENO TŪKSTANČIO JAV DOLERIŲ (1 000 USD). JEI UŽ TĄ LAIKOTARPĮ NEBUVO SUMOKĖTA AR MOKĖTINA JOKIŲ MOKESČIŲ, RIBA YRA VIENAS ŠIMTAS JAV DOLERIŲ (100 USD). ŠI RIBA NETAIKOMA PRIVATIEMS ASMENIMS (VARTOTOJAMS).
+
+19.4 Didesnė riba dėl duomenų apsaugos ir saugumo pažeidimų
+
+DĖL REIKALAVIMŲ, KYLANČIŲ DĖL REDIACC ĮSIPAREIGOJIMŲ PAGAL DUOMENŲ TVARKYMO SUTARTĮ AR DUOMENŲ APSAUGOS TEISĘ PAŽEIDIMO ARBA DĖL REDIACC SUKELTO PLATFORMOS SAUGUMO PAŽEIDIMO, DĖL KURIO BUVO NETEISĖTAI PRIEITA PRIE DUOMENŲ, KURIUOS REDIACC SAUGO JUMS, ARBA JIE BUVO ATSKLEISTI, RIBA YRA 19.3 SKYRIUJE NUSTATYTA SUMA, PADAUGINTA IŠ TRIJŲ (3). 19.3 IR 19.4 SKYRIŲ RIBOS NESUMUOJAMOS: BENDRA SUMINĖ REDIACC ATSAKOMYBĖ UŽ VISUS REIKALAVIMUS NIEKADA NEVIRŠIJA SUMOS, KURIĄ NUSTATO ŠIS 19.4 SKYRIUS.
+
+19.5 Neribojama atsakomybė
+
+NIEKAS ŠIOSE SĄLYGOSE NEPANAIKINA IR NERIBOJA: (A) ATSAKOMYBĖS UŽ MIRTĮ AR SVEIKATOS SUŽALOJIMĄ DĖL NEATSARGUMO; (B) ATSAKOMYBĖS UŽ APGAULĘ AR APGAULINGĄ TIKROVĖS NEATITINKANČIOS INFORMACIJOS PATEIKIMĄ; (C) ATSAKOMYBĖS UŽ TYČINIUS NETEISĖTUS VEIKSMUS AR DIDELĮ NEATSARGUMĄ; (D) ATSAKOMYBĖS PAGAL ATSAKOMYBĖS UŽ GAMINIUS TEISĘ, KURIOS NEGALIMA PANAIKINTI AR APRIBOTI SUTARTIMI; ARBA (E) BET KOKIOS KITOS ATSAKOMYBĖS, KURIOS PAGAL TAIKYTINĄ TEISĘ NEGALIMA PANAIKINTI AR APRIBOTI.
+
+19.6 Kaip taikomos šios ribos
+
+Paslaugų kainos atspindi šiame 19 skyriuje nustatytas ribas. Enterprise Prenumeratos atveju suma, kurią kaip atsakomybės ribą nustato Enterprise programinės įrangos licencija ar Užsakymo forma, pakeičia 19.3 skyriuje nurodytą sumą, o 19.4 skyrius taikomas tai sumai, nebent Užsakymo formoje nurodyta kitaip.
+
+Jei esate vartotojas, 19.3 ir 19.4 skyriai ir paskutinis 19.2 skyriaus sakinys jums netaikomi. Likusios 19.1 ir 19.2 skyrių nuostatos taikomos tik tiek, kiek leidžia jūsų gyvenamosios vietos šalies teisės imperatyviosios normos, ir jums lieka kiekviena teisė, kurią ta teisė suteikia ir kurios negalima apriboti sutartimi.
+
+20. Nuostolių atlyginimas
+
+20.1 Jūsų pareiga
+
+Jūs atlyginsite nuostolius, ginsite ir apsaugosite nuo atsakomybės Rediacc ir jos licenciarus, vadovus, valdymo organų narius, darbuotojus ir atstovus dėl bet kokio trečiosios šalies reikalavimo ir dėl jo atsiradusios žalos, nuostolių ir išlaidų (įskaitant pagrįstas teisinių paslaugų išlaidas), kylančių dėl: a) jūsų Kliento duomenų arba turinio ir programų, įdiegtų jūsų Įrenginiuose; b) jūsų naudojimosi Paslaugomis pažeidžiant šias Sąlygas ar Priimtino naudojimo politiką; c) jūsų automatizavimo priemonių, veikiančių su jūsų prisijungimo duomenimis ar jūsų Įrenginiuose, įskaitant Priežiūros politiką; arba d) jūsų padaryto bet kurio įstatymo ar trečiosios šalies teisės pažeidimo. Ši pastraipa netaikoma vartotojams. Visiems kitiems ji taikoma tik tiek, kiek reikalavimas kilo dėl jūsų ar jūsų naudotojų kaltės, ir netaikoma tiek, kiek jį sukėlė Paslaugos, įskaitant DI asistentą ir Rediacc pasirinktą tiekėją.
+
+20.2 Rediacc pareiga
+
+Mokamų Prenumeratų atveju Rediacc gins jus nuo bet kokio trečiosios šalies reikalavimo, kad Rediacc pateikta Vietinio diegimo programinė įranga ar Platforma pažeidžia tos trečiosios šalies intelektinės nuosavybės teisę, ir sumokės galutinai priteistą ar taikos susitarimu sutartą žalos atlyginimą, jeigu jūs: a) nedelsdami pranešate Rediacc apie reikalavimą; b) suteikiate Rediacc išimtinę gynybos ir taikaus susitarimo kontrolę; ir c) pagrįstai bendradarbiaujate Rediacc lėšomis.
+
+Jei Paslaugos tampa tokio reikalavimo objektu arba, Rediacc nuomone, tikėtina, kad juo taps, Rediacc gali: i) užtikrinti jums teisę toliau jomis naudotis; ii) modifikuoti susijusį komponentą ar pakeisti jį kitu, kad jis nepažeistų teisių; arba iii) jei nė vienas iš šių būdų nėra komerciškai įmanomas, nutraukti susijusią Prenumeratą ir grąžinti visus iš anksto sumokėtus, nepanaudotus mokesčius.
+
+Pagal šį skyrių Rediacc neturi įsipareigojimų dėl reikalavimų, kylančių dėl jūsų padarytų pakeitimų, derinimo su ne Rediacc pateikta programine įranga ar duomenimis, Neatlygintinų paslaugų arba naudojimo pažeidžiant šias Sąlygas. Šiame skyriuje išdėstyta visa Rediacc atsakomybė dėl reikalavimų dėl teisių pažeidimo.
+
+21. Galiojimo laikas, sustabdymas ir nutraukimas
+
+Šios Sąlygos taikomos nuo tada, kai jas pirmą kartą priimate, iki tol, kol jūsų Paskyra uždaroma ir nustojate naudotis Paslaugomis. Galite bet kada nutraukti Prenumeratą ir uždaryti Paskyrą paskyros portale arba parašę adresu contact@rediacc.com <mailto:contact@rediacc.com>.
+
+Rediacc gali sustabdyti visas Paslaugas ar jų dalį, kai: a) Rediacc jums išrašytą sąskaitą faktūrą vėluojama apmokėti daugiau kaip trisdešimt (30) dienų ir Prenumerata ar pakeitimas, dėl kurių ji išrašyta, dar nesibaigia pagal 7.5 skyrių; b) dokumentais pagrįsti faktai rodo 8.4 skyriaus, 22 skyriaus ar Priimtino naudojimo politikos pažeidimą, kuris nėra menkas ir tęsiasi ar tikėtina, kad pasikartos, arba rodo, kad jūsų naudojimas kelia grėsmę Rediacc, Paslaugų ar kitų saugumui; arba c) to reikalauja įstatymas. Suma nėra pradelsta, kol turite teisę ją sulaikyti. Jei ją ginčijate tekstine forma, nurodydami suprantamas priežastis, Rediacc dėl jos nestabdo Paslaugų, kol nepraeina keturiolika (14) dienų po jos atsakymo. Rediacc nestabdo Paslaugų, jei trūksta mažiau kaip dešimties procentų (10 %) sąskaitos faktūros sumos. Sustabdoma tik tai, ko reikia. Pagal a punktą tai tik paslauga, už kurią išrašyta sąskaita faktūra. Pagal b punktą tai tik DI asistentas arba tik komandos iš žiniatinklio konsolės, kai to pakanka. Kitu atveju tai ir naujų licencijų išdavimas bei naujos atsarginės kopijos į Rediacc debesijoje esančią duomenų saugyklą, o daugiau sustabdoma tik tada, jei ir to nepakanka. Dėl kiekvieno sustabdymo pagal a ar b punktą sprendžia žmogus. Kai priežastis pašalinama, Rediacc nedelsdama sustabdymą atšaukia. Visiems taikomos techninės ribos ir neapmokėtos Prenumeratos pabaiga pagal 7.5 skyrių nėra sustabdymas.
+
+Kiekviena šalis gali nutraukti šias Sąlygas dėl esminio pažeidimo, kurio kita šalis nepašalino per trisdešimt (30) dienų nuo pranešimo tekstine forma. Kiekviena šalis gali jas nutraukti dėl svarbios priežasties nesuteikdama laiko pažeidimui pašalinti; jei taip daro Rediacc, vis tiek taikoma toliau pateikta (1) dalis. Svarbi priežastis yra, kai, įvertinus abiejų šalių interesus, iš šalies negalima tikėtis, kad ji lauks, kol pažeidimas bus pašalintas ar baigsis apmokėtas laikotarpis. Nutraukimui reikia tekstinės formos. Jei nutraukia Rediacc, ji nurodo faktus ir priežastį. Jei nutraukiate dėl svarbios priežasties, Rediacc jūsų prašymu praneša, ar ją pripažįsta. Rediacc gali nutraukti su jumis sudarytą sutartį dėl Free plano, įspėjusi tekstine forma ne vėliau kaip prieš trisdešimt (30) dienų; vartotojams taikomas ir 10 skyrius. Jei Rediacc ją nutraukia dėl pažeidimo, taikomos šio skyriaus pabaigoje pateiktos (1)–(4) dalys.
+
+Nutraukus sutartį:
+
+- jūsų licencija naudoti Vietinio diegimo programinę įrangą ir prieiga prie mokamų Platformos funkcijų baigiasi einamojo atsiskaitymo laikotarpio pabaigoje arba, jei Rediacc nutraukia dėl pažeidimo, jos pranešime nurodytą dieną, arba, jei dėl pažeidimo nutraukiate jūs, jūsų nurodytą dieną. Po to įdiegtą programinę įrangą vis tiek galite naudoti Saugykloms, jau esančioms jūsų Įrenginiuose, paleisti, vykdyti, stabdyti ir ištrinti, savo duomenims išsikopijuoti, savo atsarginėms kopijoms atkurti ir Saugyklai perkelti į kitą Įrenginį, jei senasis sugedo. Tai nemokama ir neturi galutinės datos. Funkcija, kuriai reikia galiojančios licencijos, veikia iki toje licencijoje nurodytos datos. Šis leidimas neapima programinės įrangos, kurios licencijos patikra buvo tyčia pakeista. Rediacc nuotoliniu būdu neišjungia veikiančių Saugyklų
+- Kliento duomenys jūsų Įrenginiuose lieka jūsų kontroliuojami; pabaiga nesuteikia Rediacc teisės prie jų jungtis ar juos ištrinti
+- Paskyros duomenys saugomi trisdešimt (30) dienų eksportui, paskui ištrinami iš veikiančių sistemų, išskyrus įrašus, kuriuos Rediacc turi saugoti pagal įstatymą ar Privatumo politiką
+- 1, 3, 4, 6.2, 6.6, 7, 8.4, 8.5, 10–13, 15 ir 17–27 skyriai lieka galioti tiek, kiek jie vis dar aktualūs. Reikalavimai dėl laikotarpio iki pabaigos išlieka
+- pas Rediacc saugomas atsargines kopijas galima atsisiųsti ir atkurti, taip pat į kitą Įrenginį, ne trumpiau kaip trisdešimt (30) dienų po pabaigos, taip pat ir tada, kai nutraukia Rediacc. Mūsų pranešime nurodoma ištrynimo diena, ir prieš ją du kartus primename el. paštu. Jei prieštaraujate dėl sutarties nutraukimo, toliau esanti (3) dalis šį laiką pailgina. 13 skyriuje nurodyti ilgesni terminai lieka galioti
+
+(1) Pirmiausia įspėjimas. Prieš sustabdymą ar nutraukimą dėl pažeidimo Rediacc rašo Paskyros el. pašto adresu, taip pat visiems Paskyros savininkams ir administratoriams ir, jei jį mums nurodėte, atsiskaitymo el. pašto adresu. Pranešime nurodomi faktai, atitinkamas skyrius, kas ir kada nustos veikti ir ką galite daryti. Tada turite ne mažiau kaip septynias (7) dienas klausimui išspręsti ar atsakyti, o jei esate vartotojas – keturiolika (14) dienų. Rediacc gali sustabdyti be šio įspėjimo tik trimis atvejais: laukiant kiltų didelė žala Paslaugoms ar kitiems, visų pirma (4) dalies b ir f punktuose nurodytais atvejais; kas nors tyčia suklastojo ar išjungė licencijos patikrą; arba to reikalauja įstatymas. Tada pranešimą gaunate ne vėliau kaip prasidėjus sustabdymui, nebent įstatymas tai draudžia. Ir šiais atvejais Rediacc nutraukia sutartį tik po to, kai turėjote septynias (7) ar keturiolika (14) dienų atsakyti, nebent įstatymas reikalauja ankstesnės pabaigos. Jei Rediacc pagal 6.2 skyrių tik atsisako išduoti naujas licencijas Neatlygintinoms paskyroms, įspėjimo nereikia. Priežastį gaunate tą pačią dieną; vartotojams lieka galioti 10 skyrius.
+
+(2) Kas veikia toliau. Sustabdymo metu veikiančios Saugyklos veikia toliau, ir galite jas paleisti, vykdyti ir stabdyti. Jau įdiegtos licencijos galioja iki jose nurodytos datos. Jei vykdote savo paskyrų serverį, joms taip pat reikia jo sertifikato. Todėl prasidėjus sustabdymui Rediacc pasirūpina, kad galėtumėte gauti sertifikatą, galiojantį dar ne mažiau kaip trisdešimt (30) dienų, nebent šis serveris yra grėsmės dalis. Galite prisijungti, mokėti, mums atsakyti, atsisiųsti savo saugomą konfigūraciją ir atsisiųsti pas Rediacc saugomas atsargines kopijas ar jas atkurti, taip pat į kitą Įrenginį. Dėl sustabdymo Rediacc neištrina nė vienos iš šių atsarginių kopijų. Naujos atsarginės kopijos į Rediacc debesijoje esančią duomenų saugyklą gali būti sustabdytos. Atsarginės kopijos į jūsų pačių duomenų saugyklą daromos toliau ne mažiau kaip trisdešimt (30) dienų nuo pradžios arba iki sutarties pabaigos, jei ji ankstesnė, nebent jos yra grėsmės dalis. Pranešime nurodoma, kas ir kada nustos veikti, kad galėtumėte susikurti kitą atsarginio kopijavimo būdą. Rediacc niekada neriboja jūsų prieigos prie savo duomenų dėl pinigų. Šią prieigą ji riboja tik dėl turinio, kuris pats yra neteisėtas arba kuriuo vykdoma ataka, ir tik tol, kol tai trunka, arba jei to reikalauja įstatymas.
+
+(3) Jei nesutinkate. El. paštu contact@rediacc.com <mailto:contact@rediacc.com> galite pareikšti prieštaravimą dėl sustabdymo, turinio pašalinimo, atsisakymo išduoti naujas licencijas pagal 6.2 skyrių, sutarties nutraukimo dėl pažeidimo ir sąskaitos faktūros, išrašytos pagal 6.2, 6.6 arba 8.5 skyrių. Žmogus iš naujo patikrina faktus ir per penkias (5) darbo dienas pateikia motyvuotą atsakymą. Jei tą patį prieštaravimą atsiunčiate dar kartą be naujų faktų, galime remtis savo pirmuoju atsakymu. Kol nagrinėjamas jūsų prieštaravimas dėl sutarties nutraukimo, trisdešimt (30) dienų po mūsų atsakymo ir kol dėl jo vyksta teismo byla, Rediacc dėl sutarties pabaigos neištrina jokių jūsų atsarginių kopijų ir jokių jūsų Paskyros duomenų. Jei Paskyrą uždarote patys, jos duomenis vis tiek ištriname, kaip prašėte. Jei buvome neteisūs, atkuriame sutartį tokią, kokia ji buvo, prarastas dienas pridedame prie jūsų apmokėto laikotarpio, anuliuojame sąskaitą faktūrą ir ištriname įrašą apie svarbią priežastį (Privatumo politikos 5 skyrius). Užsakymas, kuris sutarties pabaigos metu dar buvo neapmokėtas, neatkuriamas; galite jį pateikti iš naujo. Kitos jūsų teisės ir teisė kreiptis į teismą išlieka.
+
+(4) Svarbios priežastys. Svarbi priežastis Rediacc paprastai yra tai, kad jūs arba jūsų Įgaliotieji naudotojai tyčia padaro vieną iš šių veiksmų:
+a) suklastoja licencijos patikrą ar Įrenginio identifikatorių, išjungia patikrą arba naudoja ar perduoda taip pakeistą programinę įrangą;
+b) atakuoja Paslaugas arba naudoja Paslaugas, įskaitant DI asistentą, kitiems atakuoti, kenkimo programoms, sukčiavimui apsimetant (phishing) ar kitam sunkiam nusikaltimui;
+c) apgauna Rediacc dėl to, kas esate, dėl savo buvimo vietos, dėl savo Įrenginių skaičiaus ar dėl faktų, nuo kurių priklauso nemokamas ar pigesnis planas, arba pateikia užsakymą ar atšaukia mokėjimą, abiem atvejais ketindami nemokėti;
+d) neturėdami tam teisės parduoda, nuomoja ar perduoda licencijas arba teikia Paslaugas kitiems;
+e) pažeidžia 22 skyrių arba pateikia dėl jo melagingą pareiškimą;
+f) grasina mūsų darbuotojams smurtu ar kita didele žala arba po įspėjimo toliau prie jų priekabiauja.
+Vieno naudotojo veiksmas yra svarbi priežastis tik tada, jei jūsų vadovybė apie jį žinojo arba jei po mūsų pranešimo nedelsdami jo nesustabdote. Rediacc įvertina kiekvieno atvejo aplinkybes. Kitos įstatymuose numatytos svarbios priežastys išlieka. Svarbi priežastis nėra: klaida, prieiga, pavogta be jūsų kaltės, vien tik kelios Neatlygintinos paskyros (6.2 skyrius), daugiau Įrenginių, nei apima jūsų Prenumerata (6.5 skyrius), saugumo tyrimai, atliekami laikantis Priimtino naudojimo politikos, skundas, kritika, atsiliepimas ar teisinis reikalavimas.
+
+22. Eksporto kontrolė ir sankcijos
+
+Vietinio diegimo programinėje įrangoje yra šifravimas, kuriame naudojami paskelbti standartiniai algoritmai. Mūsų pačių vertinimu, ji atitinka Reglamento (ES) 2021/821 I priedo 5 kategorijos 2 dalies 3 pastabos (Kriptografijos pastabos, masinės rinkos prekės) sąlygas, todėl pagal to priedo įrašą 5D002 ji nekontroliuojama. Tiek, kiek taikomos JAV eksporto administravimo taisyklės (US Export Administration Regulations), atitinkama klasė yra ECCN 5D992.c. Abu šie vertinimai yra mūsų pačių, o ne institucijos sprendimas. Sankcijos, galutinio naudojimo taisyklės ir jūsų šalies importo taisyklės vis tiek gali būti taikomos.
+
+Uždaros vietos. Europos Sąjungos teisė draudžia mums parduoti, tiekti ar licencijuoti Paslaugas ir Vietinio diegimo programinę įrangą bei teikti su jomis susijusias paslaugas asmenims ir organizacijoms tam tikrose vietose. Šiuo metu tai yra Rusija, Baltarusija ir Šiaurės Korėja. Dabartinis sąrašas pateiktas mūsų dokumentacijoje <https://www.rediacc.com/lt/docs/installation>. Tai taikoma visiems planams, taip pat nemokamoms paskyroms, nemokamoms licencijoms, atsisiuntimams, atnaujinimams ir pagalbai.
+
+Negalite diegti ar naudoti Vietinio diegimo programinės įrangos įrenginiuose, esančiuose uždaroje vietoje, ir negalite jos perduoti niekam, kas yra tokioje vietoje, arba kad ji būtų ten naudojama. Nieko neteikiame asmenims ir organizacijoms, įtrauktiems į Europos Sąjungos ar Jungtinių Tautų sankcijų sąrašą, arba tokiam asmeniui priklausantiems ar jo kontroliuojamiems. Negalite naudoti Paslaugų galutiniam naudojimui, kurį šie įstatymai draudžia, įskaitant susijusį su masinio naikinimo ginklais. Taip pat turite laikytis kitų šalių eksporto įstatymų tiek, kiek jie jums taikomi ir kiek Europos Sąjungos ar jos valstybių narių teisė to nedraudžia.
+
+Tai tikriname pagal jūsų tinklo adreso šalį ir pagal tai, ką mums nurodote. Galime atsisakyti teikti Paslaugas arba jas sustabdyti tiek, kiek to reikalauja įstatymas. Jei klystame, pavyzdžiui, todėl, kad keliaujate ar naudojate VPN, rašykite adresu contact@rediacc.com <mailto:contact@rediacc.com>, ir mes tai patikrinsime.
+
+23. Skundai dėl autorių teisių (DMCA)
+
+Rediacc gerbia intelektinės nuosavybės teises ir reaguoja į pranešimus apie įtariamą pažeidimą pagal JAV Skaitmeninio tūkstantmečio autorių teisių aktą (US Digital Millennium Copyright Act, 17 U.S.C. 512) ir ES Skaitmeninių paslaugų aktą. Pranešimus siųskite adresu contact@rediacc.com <mailto:contact@rediacc.com> su tema „Copyright notice“. Pranešime turi būti:
+
+- autorių teisių savininko arba jo vardu veikti įgalioto asmens fizinis ar elektroninis parašas
+- autorių teisių saugomo kūrinio, kurio teisės, kaip teigiama, pažeistos, identifikavimo duomenys
+- medžiagos, kuri, kaip teigiama, pažeidžia teises, identifikavimo duomenys ir informacija, kurios pagrįstai pakaktų jai rasti
+- jūsų kontaktinė informacija, įskaitant el. pašto adresą
+- pareiškimas, kad sąžiningai manote, jog autorių teisių savininkas, jo atstovas ar įstatymas tokio naudojimo neleidžia
+- pareiškimas, už kurio melagingumą taikoma atsakomybė kaip už melagingą priesaiką, kad pranešime pateikta informacija yra tiksli ir kad esate įgalioti veikti savininko vardu
+
+Asmuo, kurio medžiaga buvo pašalinta, tuo pačiu adresu gali nusiųsti atsakomąjį pranešimą su informacija, kurios reikalauja 17 U.S.C. 512(g)(3). Rediacc atitinkamomis aplinkybėmis panaikina pakartotinai pažeidžiančių asmenų Paskyras. Kadangi Saugyklos veikia Įrenginiuose, kurių Rediacc nekontroliuoja, Rediacc gali neturėti galimybės tiesiogiai ten pašalinti medžiagos ir vietoj to gali persiųsti pranešimą Klientui bei veikti pagal 21 skyrių.
+
+24. Šių Sąlygų pakeitimai
+
+Rediacc gali atnaujinti šias Sąlygas. Kiekviena versija skelbiama su versijos identifikatoriumi, įsigaliojimo data ir kontroline suma, o ankstesnės versijos lieka prieinamos archyve, į kurį pateikta nuoroda šiame puslapyje.
+
+Apie esminį pakeitimą Rediacc praneša jums el. paštu Paskyros adresu ir svetainėje ne vėliau kaip likus trisdešimt (30) dienų iki jo įsigaliojimo. Jei jūsų organizacija turi savo Rediacc paskyrų serverį, esminis pakeitimas jos naudotojams įsigalioja tą dieną arba praėjus trisdešimčiai (30) dienų po to, kai tas serveris išsiuntė el. laišką, atsižvelgiant į tai, kas vėliau. Esminis pakeitimas jus įpareigoja tik tada, kai jį priimate 2 skyriuje aprašytu aiškiu veiksmu. Kol nepriimate, jūsų sutartis tęsiama pagal jūsų priimtą versiją, o mokamą Prenumeratą Rediacc teikia iki laikotarpio, už kurį sumokėjote, pabaigos. Kitam laikotarpiui reikia jūsų priėmimo: iki jo Rediacc nesiunčia pratęsimo sąskaitos faktūros, o be jo Prenumerata baigiasi kartu su apmokėtu laikotarpiu. Jei apie pakeitimą Rediacc jums pranešė likus mažiau nei trisdešimt (30) dienų (mėnesinė Prenumerata) arba šešiasdešimt (60) dienų (metinė Prenumerata) iki tos pabaigos, Prenumerata dar vieną kartą pratęsiama pagal jūsų priimtą versiją. Naudojantis Free planu, tolesnis naudojimasis nuo pakeitimo įsigaliojimo dienos gali priklausyti nuo jūsų priėmimo. Jei nepriimate, galite nustoti naudotis Paslaugomis ir nutraukti savo Prenumeratą.
+
+Neesminis pakeitimas, pavyzdžiui, pataisymas ar patikslinimas, nemažinantis jūsų teisių, įsigalioja jį paskelbus.
+
+25. Taikytina teisė ir teismai
+
+Šioms Sąlygoms ir visiems ginčams, kylantiems iš jų ar su jomis susijusiems, taikoma Estijos Respublikos teisė, išskyrus jos kolizines normas ir Jungtinių Tautų konvenciją dėl tarptautinio prekių pirkimo–pardavimo sutarčių. Atsižvelgiant į 26 skyrių, Harju apygardos teismas (Harju Maakohus) Taline, Estijoje, turi išimtinę jurisdikciją. Šis teismo pasirinkimas netaikomas vartotojams. 26.2 skyriuje nurodyta, kokia teisė taikoma 26 skyriui.
+
+Jei esate vartotojas, šis teisės pasirinkimas neatima iš jūsų apsaugos, kurią suteikia jūsų gyvenamosios vietos šalies teisės imperatyviosios normos. Su vartotojais dėl teismo nesusitariama: sprendžia įstatyme nurodyti teismai. Vartotojas Europos Sąjungoje gali pareikšti ieškinį savo nuolatinės gyvenamosios vietos teisme, o ieškinys jam gali būti pareikštas tik ten. Tas pats galioja vartotojui bet kurioje kitoje šalyje, išskyrus Jungtines Valstijas. Naudotojams Jungtinėse Valstijose taikomas 26 skyrius.
+
+Jei esate vartotojas ir mums nepavyksta su jumis išspręsti ginčo, galite kreiptis į Vartotojų ginčų komisiją (Tarbijavaidluste komisjon) prie Estijos vartotojų apsaugos ir techninio reguliavimo tarnybos: Endla 10a, 10122 Tallinn, Estonia, el. paštas avaldus@komisjon.ee <mailto:avaldus@komisjon.ee>, telefonas +372 620 1707, svetainė www.ttja.ee <https://www.ttja.ee/en/consumer-disputes-committee>. Ginčo nagrinėjimas jums nemokamas. Nagrinėjimo taisykles galite perskaityti Komisijos svetainėje <https://www.ttja.ee/en/about-consumer-disputes-committee> ir Estijos vartotojų apsaugos įstatyme (Tarbijakaitseseadus) <https://www.riigiteataja.ee/akt/TKS>. Jūsų teisė kreiptis į teismą išlieka.
+
+Bet kuri šalis gali bet kuriame kompetentingame teisme prašyti įpareigojimo nutraukti ar neatlikti veiksmų arba kitos teisių gynimo priemonės pagal teisingumo principus (injunctive or equitable relief), kad būtų užkirstas kelias esamam ar gresiančiam intelektinės nuosavybės teisių pažeidimui ar konfidencialumo pažeidimui.
+
+26. Arbitražas ir teisės į grupės ieškinį atsisakymas naudotojams Jungtinėse Valstijose
+
+Šis skyrius taikomas tik tada, jei gyvenate Jungtinėse Valstijose arba jūsų organizacijos pagrindinė veiklos vieta yra Jungtinėse Valstijose. Pagal jį ginčai turi būti sprendžiami individualiu privalomu arbitražu ir atsisakoma teisės į prisiekusiųjų teismą bei teisės dalyvauti grupės ieškinyje. Atidžiai jį perskaitykite. Jis netaikomas naudotojams Europos Sąjungoje ar kitur už Jungtinių Valstijų ribų. Jis taip pat netaikomas sutarčiai, kurią sudarėte kaip vartotojas tuo metu, kai gyvenote už Jungtinių Valstijų ribų.
+
+26.1 Pirmiausia neformalus sprendimas
+
+Prieš pradedant arbitražą ar smulkaus ieškinio bylą, ginčą turinti šalis privalo nusiųsti kitai rašytinį pranešimą, kuriame aprašytas ginčas ir prašoma teisių gynimo priemonė (Rediacc adresu contact@rediacc.com <mailto:contact@rediacc.com>; jums jūsų Paskyros el. paštu). Šalys šešiasdešimt (60) dienų nuo pranešimo gavimo sąžiningai bandys išspręsti ginčą neformaliai, įskaitant, bet kurios šalies prašymu, individualų pokalbį skambučiu. Šiuo laikotarpiu ieškinio senaties terminai sustabdomi.
+
+26.2 Arbitražinis susitarimas
+
+Bet koks jūsų ir Rediacc ginčas, reikalavimas ar nesutarimas, kylantis iš šių Sąlygų ar Paslaugų arba su jomis susijęs ir neišspręstas neformaliai, bus sprendžiamas privalomu individualiu arbitražu, kurį administruoja Amerikos arbitražo asociacija (American Arbitration Association, „AAA“) pagal savo Vartotojų arbitražo taisykles (Consumer Arbitration Rules), jei Paslaugomis naudojatės daugiausia asmeniniais ar namų ūkio tikslais, arba pagal Komercinio arbitražo taisykles (Commercial Arbitration Rules) visais kitais atvejais, su šiame skyriuje nustatytais pakeitimais. Kai tas pats ar koordinuotai veikiantys atstovai pateikia arba padeda pateikti dvidešimt penkis (25) ar daugiau panašių reikalavimų prieš Rediacc, taip pat taikomos AAA Papildomos masinio arbitražo taisyklės (Mass Arbitration Supplementary Rules). AAA taisyklės pateiktos adresu www.adr.org <https://www.adr.org/>.
+
+Visus klausimus, ar ginčas gali būti nagrinėjamas arbitraže, sprendžia arbitras, o ne teismas, išskyrus klausimus dėl 26.4 ir 26.7 skyrių, kuriuos sprendžia teismas. Arbitražas vyksta vaizdo konferencija arba apygardoje (county), kurioje gyvenate, nebent šalys susitaria kitaip. Arbitras gali priteisti tokią pačią individualią teisių gynimo priemonę, kokią galėtų priteisti teismas, tačiau tik jos prašančios atskiros šalies naudai ir tik tiek, kiek reikia tos šalies individualiam reikalavimui. Šiam skyriui, įskaitant jo galiojimą, aiškinimą ir vykdymą, taikomas JAV federalinis arbitražo įstatymas (US Federal Arbitration Act). Kai tas įstatymas palieka klausimą kitai teisei, taikoma tos JAV valstijos, federalinės apygardos ar teritorijos teisė, kurioje bylos iškėlimo metu gyvenate arba kurioje yra jūsų organizacijos pagrindinė veiklos vieta. Ten yra arbitražo vieta. Estijos teisė šiam skyriui netaikoma; likusioms šių Sąlygų dalims toliau taikoma 25 skyriuje nurodyta teisė.
+
+26.3 Mokesčiai
+
+AAA pateikimo, administravimo ir arbitrų mokesčiai mokami pagal AAA taisykles. Kai individualaus vartotojo reikalavimas yra 10 000 USD ar mažesnis, šiuos mokesčius sumoka Rediacc, nebent arbitras nustato, kad reikalavimas yra akivaizdžiai nepagrįstas (frivolous) arba pareikštas netinkamu tikslu. Šis pažadas netaikomas reikalavimams, kuriems taikomos Papildomos masinio arbitražo taisyklės; jų atveju kiekviena pusė sumoka savo dalį pagal AAA taisykles.
+
+Jei AAA atsisako nagrinėti bylą arba nutraukia jos nagrinėjimą, reikalavimą galima pareikšti teisme pagal 25 skyrių. Tokiu atveju 26.4 ir 26.7 skyriai vis tiek taikomi.
+
+26.4 Grupės ieškinio ir prisiekusiųjų teismo atsisakymas
+
+IR JŪS, IR REDIACC ATSISAKOTE TEISĖS Į PRISIEKUSIŲJŲ TEISMĄ IR SUTINKATE, KAD GINČAI BUS SPRENDŽIAMI TIK INDIVIDUALIAI, O NE DALYVAUJANT IEŠKOVU AR GRUPĖS NARIU BET KOKIAME GRUPĖS, KOLEKTYVINIAME, SUJUNGTAME AR ATSTOVAUJAMAJAME PROCESE. Arbitras negali sujungti daugiau nei vieno asmens reikalavimų, išskyrus tiek, kiek Papildomos masinio arbitražo taisyklės tai numato administravimo tikslais. Jei ginčą sprendžia teismas, prisiekusiųjų teismo atsisakymas taikomas tik tada, kai tai leidžia to teismo teisė.
+
+26.5 Smulkių ieškinių išimtis
+
+Bet kuri šalis vietoj to gali pareikšti individualų reikalavimą smulkių ieškinių teisme apygardoje (county), kurioje gyvenate, arba kitame teisme, turinčiame jurisdikciją nagrinėti smulkius ieškinius, jei reikalavimas lieka tame teisme ir nagrinėjamas tik individualiai.
+
+26.6 Teisė atsisakyti arbitražo
+
+Šio arbitražinio susitarimo galite atsisakyti per trisdešimt (30) dienų po to, kai pirmą kartą priimate šias Sąlygas, išsiųsdami el. laišką adresu contact@rediacc.com <mailto:contact@rediacc.com> su tema „Arbitration opt out“ ir nurodydami savo vardą, pavardę, Paskyros el. pašto adresą (arba, Nemokamos licencijos atveju, Įrenginio identifikatorių, kurį parodo rdc legal) ir tai, kad atsisakote arbitražo. Šis atsisakymas neturi įtakos jokiai kitai šių Sąlygų daliai. Jei atsisakote, jūsų ginčams taikomas 25 skyrius.
+
+Jei Rediacc padaro esminį šio skyriaus pakeitimą, galite jį atmesti per trisdešimt (30) dienų po pakeitimo įsigaliojimo išsiųsdami tokį patį pranešimą; tokiu atveju toliau taikoma jūsų paskiausiai priimta šio skyriaus versija.
+
+26.7 Nuostatų atskiriamumas
+
+Jei nustatoma, kad 26.4 skyriuje numatytas grupės ieškinio atsisakymas negali būti vykdomas dėl konkretaus reikalavimo ar prašomos teisių gynimo priemonės, tas reikalavimas ar prašymas atskiriamas ir jį sprendžia teismas pagal 25 skyrių po visų kitų reikalavimų arbitražo, o ne arbitraže. Jei pagal taikytiną teisę (įskaitant McGill v. Citibank, N.A., 2 Cal. 5th 945 (2017)) reikalavimo dėl viešojo pobūdžio įpareigojimo (public injunctive relief) negalima atsisakyti ar perduoti arbitražui, tas reikalavimas atskiriamas, jo nagrinėjimas sustabdomas, kol vyksta individualių reikalavimų arbitražas, ir jį sprendžia teismas. Likusi šio skyriaus dalis lieka galioti.
+
+27. Bendrosios nuostatos
+
+- Visas susitarimas. Šios Sąlygos kartu su 2 skyriuje išvardytais dokumentais ir bet kuria Užsakymo forma yra visas jūsų ir Rediacc susitarimas dėl Paslaugų ir pakeičia bet kokį ankstesnį susitarimą tuo klausimu. Jei Užsakymo forma prieštarauja šioms Sąlygoms, tos Prenumeratos atžvilgiu pirmenybę turi Užsakymo forma.
+- Sutarties perleidimas. (1) Be išankstinio rašytinio Rediacc sutikimo negalite perleisti šių Sąlygų.
+(2) Galime perleisti visą šią sutartį įmonei, kuri iš mūsų perima Rediacc verslą, arba mūsų grupės įmonei, kuri perima mūsų sutartis su klientais jūsų šalyje. Apie tai pranešame jums ne vėliau kaip prieš šešiasdešimt (60) dienų tekstine forma, nurodydami tos įmonės pavadinimą, adresą ir registro įrašą bei perleidimo datą. Jei iki tos datos pareiškiate prieštaravimą tekstine forma, sutartis neperleidžiama; tada galime ją nutraukti nuo perleidimo datos, ir tokiu atveju grąžiname mokesčius, sumokėtus už laikotarpį po jos. Taip pat galite nutraukti sutartį tekstine forma be įspėjimo termino iki šešiasdešimties (60) dienų po perleidimo, ir mes grąžiname mokesčius, sumokėtus už laikotarpį po pabaigos.
+(3) Naujoji įmonė perima visas pareigas. Kartu su ja liekame atsakingi už pareigas, atsiradusias iki perleidimo. Pats perleidimas sutartyje nieko nekeičia: kaina, trukmė, taikytina teisė ir teismai lieka tie patys.
+- Nenugalima jėga (force majeure). Nė viena šalis neatsako už vėlavimą ar neįvykdymą, kurį sukėlė nuo jos pagrįstos kontrolės nepriklausantys įvykiai; ši išimtis netaikoma mokėjimo pareigoms.
+- Pranešimai. Rediacc siunčia pranešimus Paskyros el. paštu arba per paskyros portalą. Pranešimai Rediacc siunčiami adresu contact@rediacc.com <mailto:contact@rediacc.com>.
+- Sutarčių sudarymas elektroniniu būdu. Sutinkate, kad priėmimas aiškiu elektroniniu veiksmu, įskaitant atliktą jūsų sukonfigūruotomis automatizavimo priemonėmis, yra galiojantis parašas ir kad elektroniniai priėmimo įrašai yra leistini įrodymai.
+- Nuostatų atskiriamumas ir teisių neatsisakymas. Jei nustatoma, kad kuri nors nuostata negali būti vykdoma, ji vykdoma tiek, kiek daugiausia leidžiama, o likusi šių Sąlygų dalis lieka galioti. Tai, kad nuostatos vykdymo nepareikalaujama, nereiškia teisės atsisakymo.
+- Nepriklausomos šalys. Šalys veikia savarankiškai ir nepriklausomai viena nuo kitos. Niekas šiose Sąlygose nesukuria partnerystės, atstovavimo ar darbo santykių, ir nėra trečiųjų asmenų, įgyjančių teisių iš šios sutarties.
+
+28. Šių Sąlygų šaltinis
+
+Dalys šių Sąlygų parengtos pritaikius Common Paper Terms of Service ir Common Paper Cloud Service Agreement Standard Terms 2.1 versiją (commonpaper.com/standards/cloud-service-agreement/2.1 <https://commonpaper.com/standards/cloud-service-agreement/2.1>), kurias Common Paper, Inc. paskelbė pagal Creative Commons Attribution 4.0 International licenciją (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Tekstas pakeistas: pertvarkyta jo struktūra, jis sujungtas su Paslaugoms parengtomis nuostatomis (įskaitant arbitražo, eksporto, autorių teisių ir priėmimo skyrius) ir pritaikytas Paslaugoms. Common Paper, Inc. šių Sąlygų nepatvirtina ir neremia.
+
+Specialios taisyklės vartotojams
+
+Ši dalis taikoma, jei esate vartotojas, t. y. fizinis asmuo, sudarantis sutartį tikslais, kurie daugiausia nesusiję su jo prekyba, verslu ar profesija. Ji turi pirmenybę prieš sunumeruotus skyrius.
+
+(1) Užsakymas ir kaina. Mokamą Prenumeratą užsakote mygtuku „Užsakymas su prievole sumokėti“. Prieš pat tai parodome jums planą, licencijų skaičių, atsiskaitymo laikotarpį, bendrą kainą su pridėtinės vertės mokesčiu už kiekvieną atsiskaitymo laikotarpį ir per mėnesį, sutarties trukmę ir kaip ją nutraukti. Į šią kainą įskaičiuotas jūsų šalies pridėtinės vertės mokestis ar panašus mokestis, jei jis mokėtinas. Ji nurodyta ta valiuta, kurią rodo užsakymo puslapis, ir ta valiuta sąskaitą faktūrą apmokate banko pavedimu. Jei įstatymu pakeičiamas pridėtinės vertės mokesčio tarifas, bendra kaina nuo kito atsiskaitymo laikotarpio padidėja arba sumažėja skirtumo suma; tai parodyta to laikotarpio sąskaitoje faktūroje, kurią gaunate prieš prasidedant laikotarpiui.
+
+(2) Trukmė. Mėnesinė Prenumerata pratęsiama kas mėnesį. Ją galite bet kada nutraukti, ir nutraukimas įsigalioja einamojo atsiskaitymo mėnesio pabaigoje. Metinė Prenumerata galioja vienus metus ir tada baigiasi. Ji savaime nepratęsiama. Ne vėliau kaip likus trisdešimt (30) dienų iki jos pabaigos primename jums el. paštu, ir tada galite užsakyti iš naujo.
+
+(3) Nutraukimas ir sutarties atsisakymas. Sutartį galite nutraukti paskyros portale, tekstine forma adresu contact@rediacc.com <mailto:contact@rediacc.com> arba neprisijungę, mygtuku „Nutraukti sutartis čia“ mūsų svetainėje. Per portalą ar mygtuku pateikto nutraukimo gavimą iškart patvirtiname el. paštu, nurodydami datą ir laiką, kada jis mus pasiekė, o bet kokio kito nutraukimo gavimą patvirtiname nepagrįstai nedelsdami. Taip pat el. paštu pranešame dieną, kurią Prenumerata baigiasi. Kiekvieno mokamos Prenumeratos užsakymo, taip pat aukštesnio plano ar didesnio licencijų skaičiaus užsakymo, galite atsisakyti per keturiolika (14) dienų nenurodydami priežasties, pavyzdžiui, mygtuku „Atsisakyti sutarties“ mūsų svetainėje; taikomas šių Sąlygų pabaigoje pateiktas pranešimas. Po jūsų užsakymo sutartį vykdyti pradedame iš karto. Tik tada, jei užsakydami aiškiai paprašėte mūsų pradėti nepasibaigus sutarties atsisakymo terminui, mokate už dienas iki sutarties atsisakymo, t. y. tokią bendros kainos dalį, kokią šios dienos sudaro atsiskaitymo laikotarpyje. Kitu atveju už tą laiką nemokate nieko. Atsisakius sutarties jūsų Paskyroje galioja planas, kurį ji turėjo prieš užsakymą, o planas, už kurį jau buvote sumokėję, tęsiasi taip, tarsi pakeitimo nebūtumėte užsisakę. Jei per pastaruosius trejus (3) metus esate atsisakę kurio nors užsakymo, jei kuri nors mūsų sąskaita faktūra pradelsta arba jei paskutinis jūsų užsakymas pasibaigė neapmokėtas ir nuo tada mums nieko nesumokėjote, kitas jūsų planas prasideda, kai gaunamas jūsų mokėjimas. Jūsų teisė atsisakyti sutarties išlieka. Teisė atsisakyti sutarties taikoma, nepriklausomai nuo to, kurioje šalyje gyvenate. Jei jūsų šalies įstatymas jums suteikia ilgesnį terminą ar daugiau teisių, turite ir jas.
+
+(4) Jūsų teisės pagal įstatymą. Jūsų šalies vartotojų teisės aktų suteiktos teisės išlieka, visų pirma tais atvejais, kai skaitmeninis produktas neatitinka sutarties, ir dėl skaitmeninio produkto atnaujinimų bei pakeitimų. Nė vienas šių Sąlygų skyrius jų neatima.
+
+(5) Pinigų grąžinimas. Jei atsisakote užsakymo, grąžiname viską, ką už jį sumokėjote, atėmę tik tai, ką esate skolingi pagal (3) dalį. Jei dėl trūkumo ar pakeitimo sumažinate kainą arba nutraukiate sutartį, grąžiname tai, ką sumokėjote už laikotarpį po pabaigos, ir tai, ką permokėjote už laiką, kurį skaitmeninis produktas turėjo trūkumų. Sumokame per keturiolika (14) dienų po to, kai mus pasiekia jūsų pareiškimas, banko pavedimu ir nemokamai.
+
+(6) Kas neskirta vartotojams. Priežiūros politikos (12 skyrius), Enterprise Prenumeratos, Enterprise bandomoji licencija, Rediacc AI kreditai ir profesionalios paslaugos siūlomi tik verslininkams; tai jums pasakome ir prieš jums užsakant.
+
+(7) DI asistentas. 12 skyrius jums taikomas su šiais skirtumais. Jei patvirtinate žingsnį, už tai atsakote tik tiek, kiek ekrane paprastais žodžiais buvo pasakyta, kad duomenys gali būti pakeisti ar prarasti. Jūs išlaikote visas įstatyme numatytas teises. Tai, be kita ko, nemokamas trūkumų pašalinimas, mažesnė kaina, sutarties nutraukimas, įstatymo reikalaujami atnaujinimai ir, kai įstatymas tai numato, žalos, pavyzdžiui, prarastų duomenų, atlyginimas.
+
+(8) Automatinės atsarginės kopijos nėra. DI asistentas prieš pakeitimą pats atsarginės kopijos nedaro. Kai užsisakote planą, į kurį jis įeina, apie tai pasakome atskirai ir paprašome atskiro jūsų sutikimo.
+
+(9) Jei pažeidžiate sutartį. Prieš sustabdydami ar nutraukdami jus įspėjame ir išklausome, išskyrus 21 skyriuje nurodytus atvejus. Jei nutraukiame mokamą Prenumeratą, per keturiolika (14) dienų grąžiname mokestį už laikotarpį po pabaigos. Išskaičiuojame tik tai, ką neabejotinai esate mums skolingi arba ką nusprendė teismas. 8.5 skyrius jums netaikomas, ir už nemokamo plano naudojimą vėliau niekada neišrašome sąskaitos faktūros. Dėl žalos atlyginimo ir kitų piniginių reikalavimų dėl pažeidimo turime tik tas teises, kurias mums suteikia įstatymas. Taikomas 21 skyrius su jame vartotojams nurodytais ilgesniais terminais.
+
+Vartotojų teisė atsisakyti sutarties
+
+Sutarties atsisakymo instrukcijos
+
+Teisė atsisakyti sutarties
+
+Turite teisę per 14 dienų atsisakyti šios sutarties nenurodydami jokios priežasties.
+
+Sutarties atsisakymo terminas baigsis po 14 dienų nuo dienos, kurią sudaryta sutartis.
+
+Norėdami pasinaudoti teise atsisakyti sutarties, turite pranešti mums (Rediacc OÜ, Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115, el. paštas contact@rediacc.com <mailto:contact@rediacc.com>) apie savo sprendimą atsisakyti šios sutarties, pateikdami nedviprasmišką pareiškimą (pvz., paštu ar el. paštu išsiųstą laišką). Galite pasinaudoti pridedama pavyzdine sutarties atsisakymo forma, bet tai nėra privaloma. Be to, savo teise atsisakyti sutarties galite pasinaudoti internetu adresu www.rediacc.com/lt/withdraw-contract <https://www.rediacc.com/lt/withdraw-contract>. Jeigu pasinaudosite šia internetine funkcija, nepagrįstai nedelsdami jums patvariojoje laikmenoje (pvz., el. paštu) išsiųsime sutarties atsisakymo gavimo patvirtinimą, įskaitant sutarties atsisakymo turinį ir jo pateikimo datą bei laiką.
+
+Kad būtų laikomasi sutarties atsisakymo termino, pakanka, kad pranešimą apie tai, jog naudojatės teise atsisakyti sutarties, išsiųstumėte prieš pasibaigiant sutarties atsisakymo terminui.
+
+Sutarties atsisakymo pasekmės
+
+Jei atsisakote šios sutarties, nepagrįstai nedelsdami ir bet kuriuo atveju ne vėliau kaip per 14 dienų nuo tos dienos, kai mums pranešama apie jūsų sprendimą atsisakyti šios sutarties, grąžinsime jums visus iš jūsų gautus mokėjimus, įskaitant pristatymo išlaidas (išskyrus papildomas išlaidas, patirtas jums pasirinkus ne mūsų pasiūlytą pigiausią standartinio pristatymo būdą, o kitą pristatymo būdą). Tokį grąžinimą atliksime naudodami tokį patį mokėjimo būdą, kokį naudojote atlikdami pradinę mokėjimo operaciją, nebent aiškiai susitarėte kitaip; bet kuriuo atveju neturėsite mokėti jokių su tokiu grąžinimu susijusių mokesčių.
+
+Jei prašėte, kad paslaugos būtų pradėtos teikti nepasibaigus sutarties atsisakymo terminui, turite sumokėti mums sumą, kuri yra proporcinga tam, kas buvo suteikta iki to momento, kai informavote mus apie tai, kad atsisakote šios sutarties, palyginti su visu tuo, kas numatyta teikti pagal sutartį.
+
+Pavyzdinė sutarties atsisakymo forma
+
+(šią formą užpildykite ir grąžinkite tik tuo atveju, jei norite atsisakyti sutarties)
+
+- Kam: Rediacc OÜ, Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115, contact@rediacc.com <mailto:contact@rediacc.com>:
+- Aš / Mes (*) pranešu (-ame), kad atsisakau (-ome) savo (*) toliau išvardytų prekių pardavimo (*) / toliau nurodytos paslaugos teikimo (*) sutarties,
+- Užsakytos (*) / gautos (*),
+- Vartotojo (-ų) vardas, pavardė (vardai, pavardės),
+- Vartotojo (-ų) adresas (-ai),
+- Vartotojo (-ų) parašas (-ai) (tik jei ši forma pateikiama popieriuje),
+- Data
+
+(*) Išbraukti, kas nereikalinga.
+
+Pirmiau pateiktame pranešime ir formoje naudojamas oficialus pavyzdinis tekstas. Jie taikomi kiekvienai sutarčiai, kurią su mumis sudarote kaip vartotojas: Paskyrai su Free planu, nemokamai Professional Prenumeratai ir kiekvienam mokamos Prenumeratos užsakymui. Mokamos Prenumeratos atveju paskutinis pranešimo sakinys taikomas tik tada, jei užsakydami aiškiai paprašėte mūsų pradėti nepasibaigus sutarties atsisakymo terminui. Nemokamos sutartys nieko nekainuoja, todėl jų atsisakę nesate mums skolingi jokios sumos.
+
+Turite klausimų?
+
+Jei turite klausimų dėl šių Paslaugų teikimo sąlygų, rašykite mums adresu contact@rediacc.com <mailto:contact@rediacc.com>.

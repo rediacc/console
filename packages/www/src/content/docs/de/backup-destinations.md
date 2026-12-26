@@ -1,6 +1,6 @@
 ---
 title: "Backup-Ziele"
-description: "Schicken Sie jede Backup-Strategie an mehr als einen Store, stellen Sie aus dem Store mit dem besten Snapshot wieder her und lesen Sie eine Statuszeile pro Ziel."
+description: "Jede Backup-Strategie an mehr als einen Store senden, aus dem Store mit dem besten Snapshot wiederherstellen und pro Ziel eine Statuszeile lesen."
 category: "Guides"
 tags:
   - backup
@@ -8,114 +8,63 @@ tags:
 subcategory: data-protection
 order: 8
 language: de
-sourceHash: "10ded4035f1e9641"
-sourceCommit: "7264926d04c36ba68ec76946fc14565405acd340"
+sourceHash: "b01b885de3164b32"
+sourceCommit: "ca087e2d584b89f26a36ed19fba9705c57671b42"
 ---
 
 # Backup-Ziele
 
-Eine Backup-Strategie kann in mehr als einen Store schreiben. Jedes Ziel ist ein eigener Wiederherstellungspunkt: Es bekommt seinen eigenen Snapshot, seinen eigenen Commit und seine eigene Statuszeile, sodass ein ausfallender Store keinen anderen beeinträchtigt.
-
-Alle Stores gehören zu einem Account. Eine Config, eine Lizenz und eine Rechnung decken sie ab. Eine Maschine, die an zwei Accounts angemeldet ist, wird weiterhin abgewiesen, denn mehrere Ziele bedeuten mehrere Stores innerhalb eines Accounts.
+Eine Backup-Strategie kann in mehr als einen Store schreiben. Jedes Ziel ist ein eigener Wiederherstellungspunkt mit eigenem Snapshot und eigener Statuszeile, sodass ein ausfallender Store nie einen anderen beeinträchtigt. Alle Stores gehören zu einem Konto.
 
 ## Stores
 
-Ein Store ist ein Bucket, in das der Account-Server im Auftrag der Maschine schreibt. Jedes Abonnement hat von Anfang an einen, namens `home`: den gehosteten Store, den die Backup-Befehle schon immer verwendet haben. Ein Ziel ohne Store-Angabe schreibt nach `home`.
+Jedes Abonnement hat einen Store namens `home`, in den ein Ziel schreibt, das keinen Store nennt. Zwei weitere Arten lassen sich registrieren.
 
-Daneben lassen sich zwei Arten registrieren.
+- `hosted-r2`: eine zweite gehostete Region. Die Registrierung braucht eine ID und die Region.
+- `customer-s3`: ein Bucket bei S3, RustFS oder einem anderen S3-kompatiblen Dienst. Die Registrierung braucht eine ID, den HTTPS-Endpunkt, den Bucket, die Signaturregion (Standard `us-east-1`) und ein Zugriffsschlüsselpaar.
 
-| Art | Was es ist | Was die Registrierung braucht |
-|-----|------------|-------------------------------|
-| `hosted-r2` | Eine zweite gehostete Region, gewählt aus den Regionen, die das Deployment anbietet | Eine ID und die Region. Keine Zugangsdaten |
-| `customer-s3` | Ein Bucket, den der Kunde selbst betreibt, auf S3, RustFS oder einem anderen S3-kompatiblen Dienst | Eine ID, der HTTPS-Endpunkt, der Bucket, die Signaturregion (Standard `us-east-1`), optional ein öffentlicher Endpunkt und ein Zugriffsschlüsselpaar |
+Eine Maschine hält nie die Schlüssel eines Kunden-Buckets, nur kurzlebige URLs für einen Store.
 
-Eine Maschine hält nie die Schlüssel eines Kunden-Buckets. Die Schlüssel liegen versiegelt auf dem Account-Server, und die Maschine erhält kurzlebige vorsignierte URLs für den einen Store, den ihre Sitzung benennt.
+Die Registrierung ist ein Aufruf der Account-API und kein `rdc`-Befehl: `POST /backups/stores` registriert, `GET /backups/stores` listet auf und `DELETE /backups/stores/<id>` nimmt einen Store außer Betrieb. Änderungen brauchen ein API-Token mit dem Scope `backup:manage`, das ein aktueller Owner oder Admin der Organisation erstellt hat, und das Auflisten braucht `backup:read`. Jede Änderung wird protokolliert, und keine Liste zeigt ein Secret.
 
-### Einen Store registrieren
+Der Server prüft einen Store, bevor er ihn annimmt. Stores, die Prüfsummen nicht durchsetzen, werden abgelehnt, ein Endpunkt muss HTTPS auf Port 443 verwenden und darf nicht in einem internen Netz liegen, und ein Store, der ein Löschen verweigert, wird mit deaktivierter Bereinigung registriert. Wer eine vorhandene ID erneut registriert, rotiert deren Zugangsdaten. Ein Store lässt sich nicht außer Betrieb nehmen, solange ein aktiviertes Ziel ihn nennt, und `home` lässt sich nie außer Betrieb nehmen.
 
-Die Registrierung ist ein Aufruf der Account-API, kein `rdc`-Befehl. `POST /backups/stores` registriert einen Store, `GET /backups/stores` listet die registrierten auf, und `DELETE /backups/stores/<id>` nimmt einen außer Dienst. Registrieren, Rotieren und Außerdienststellen erfordern ein API-Token mit dem Scope `backup:manage`, das von einem aktuellen Owner oder Admin der Organisation erstellt wurde, und jede dieser Aktionen wird protokolliert. Das Auflisten braucht `backup:read`.
+Der Tarif begrenzt die Zahl der Stores, `home` eingeschlossen: 1 mit der kostenlosen Lizenz, 2 im Gratis-Tarif, 3 bei Professional, 5 bei Business und 10 bei Enterprise.
 
-Der Server prüft einen Store, bevor er ihn annimmt.
-
-- **Konformitätsprüfung.** Der Server führt dieselben Prüfungen aus, die ein gehosteter Store besteht. Ein Store, der keine Prüfsummen durchsetzt, wird bei der Registrierung abgewiesen, statt erst beim ersten Backup aufzufallen.
-- **Löschprüfung.** Die Prüfung versucht auch ein Löschen. Verweigert der Store es, wird er mit deaktivierter Bereinigung registriert (siehe unten).
-- **Endpunktregeln.** Nur HTTPS, Port 443 und kein Endpunkt in einem internen Netz.
-- **Store-Limit.** Die Zahl der Stores pro Abonnement hängt vom Tarif ab, `home` eingeschlossen, außer Dienst gestellte Stores nicht mitgezählt.
-
-| Tarif | Stores |
-|-------|--------|
-| Free | 1 |
-| Community | 2 |
-| Professional | 3 |
-| Business | 5 |
-| Enterprise | 10 |
-
-Wer eine bereits vorhandene ID registriert, rotiert nur deren Zugangsdaten, und die Prüfung läuft erneut. Ein Store, dessen Zugangsdaten nicht mehr funktionieren, wird durch die erste abgelehnte Freigabe als gesperrt markiert. `GET /backups/stores` zeigt Endpunkt, Bucket und die letzten Zeichen der Schlüssel-ID, nie ein Secret.
-
-Ein Store lässt sich nicht außer Dienst stellen, solange ein aktiviertes Ziel ihn noch nennt, und `home` lässt sich nie außer Dienst stellen.
-
-## Den Store eines Ziels benennen
-
-Ein Ziel benennt seinen Store mit `--target`, zusammen mit `--destination`:
+## Den Store eines Ziels festlegen
 
 ```bash
-# Write to the home store (the default).
 rdc backup strategy set daily --destination primary
-
-# Write to a registered store.
 rdc backup strategy set daily --destination offsite --target office-rustfs
 ```
 
-| Option | Beschreibung |
-|--------|--------------|
-| `--destination <name>` | Das Ziel, das angelegt oder geändert wird |
-| `--target <storeId>` | ID des registrierten Stores, in den das Ziel schreibt (Standard `home`). Erfordert `--destination` |
+`--target <storeId>` setzt `--destination` voraus und steht standardmäßig auf `home`. Zwei aktivierte Ziele einer Strategie dürfen nicht denselben Store nennen, und ein nicht registrierter Store wird mit der Liste der registrierten IDs abgelehnt.
 
-Zwei aktivierte Ziele einer Strategie dürfen nicht denselben Store nennen, und ein nicht registrierter Store wird mit der Liste der registrierten IDs abgewiesen.
-
-Jeder geplante Lauf erstellt einen Snapshot pro aktiviertem Ziel, in der Reihenfolge, in der die Ziele deklariert wurden, jeweils mit eigener Bandbreitenbegrenzung. Jeder Snapshot ist ein frischer Copy-on-Write-Reflink und damit ein in sich konsistenter Zeitpunkt. Ein fehlgeschlagenes Ziel überspringt das nächste nicht. Die Unit endet trotzdem mit einem Fehlercode, wenn ein Ziel fehlgeschlagen ist, sodass systemd und die Prüfung auf verpasste Läufe den Fehler sehen.
+Jeder geplante Lauf erstellt pro aktiviertem Ziel einen Snapshot, in der Reihenfolge der Deklaration. Ein fehlgeschlagenes Ziel überspringt das nächste nicht, und der Lauf endet trotzdem mit einem Wert ungleich null. `--replicate-from <storeId>` macht ein Ziel zu einem Replikat, das der Account-Server aus einem anderen Store füllt, sodass die Maschine nichts dorthin hochlädt.
 
 ## Aus einem Store wiederherstellen
 
-`rdc backup restore`, `rdc backup restore --path`, `rdc backup browse --at` und `rdc backup download --store` akzeptieren `--from <storeId>`:
+`backup restore`, `backup browse --at` und `backup download --store` akzeptieren `--from <storeId>`.
 
 ```bash
-# The best store, chosen automatically.
-rdc backup restore my-app --as my-app-copy --at <snapshot-id>
-
-# One named store.
-rdc backup restore my-app --as my-app-copy --at <snapshot-id> --from office-rustfs
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id>
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id> --from office-rustfs
 ```
 
-Ohne `--from` fragt die CLI den Account-Server, welche Stores die Lineage des Repositorys halten. Die Rangfolge stellt den Store zuerst, dessen neuester Snapshot die letzte Verifizierung bestanden hat, und die CLI probiert die Stores in dieser Reihenfolge. Ein Store ohne Snapshot wird übersprungen. Lässt sich die Rangfolge nicht lesen, verwendet die Wiederherstellung `home` und sagt das.
-
-Ohne `--from` starten `backup restore`, `restore --path`, `browse --at` und `download --store` beim ersten Store dieser Rangfolge und weichen auf den nächsten Store aus, wenn der Fehler beim Store liegt: ein Serverfehler, eine abgelehnte Freigabe oder Sitzung oder ein Endpunkt, der nicht antwortet. Jeder Befehl nennt den Store, der ihn bedient hat. Keiner weicht bei einem Fehler des Snapshots selbst aus. Ein fehlender, abgelaufener oder beschädigter Snapshot sieht in jedem Store gleich aus, daher wird der Fehler angezeigt. Ein Befehl mit `--from` liest nur diesen Store und weicht nie aus.
-
-Eine Snapshot-ID ohne `--from` wird in allen Stores der Lineage gesucht.
+Ohne `--from` ordnet der Account-Server die Stores, die die Abstammungslinie halten, und stellt den zuerst, dessen neuester Snapshot die letzte Verifizierung bestanden hat. Der Befehl beginnt dort und geht weiter, wenn der Fehler beim Store liegt: ein Serverfehler, ein abgelehnter Grant oder ein nicht antwortender Endpunkt. Ein fehlender, abgelaufener oder beschädigter Snapshot sieht überall gleich aus, daher wird in dem Fall dieser Fehler angezeigt. Mit `--from` wird nur dieser Store gelesen. Lässt sich die Rangfolge nicht lesen, wird `home` verwendet.
 
 ## Status pro Ziel
 
-`rdc backup status` gibt neben der Zeitplantabelle eine Zeile pro Ziel aus:
+`rdc backup status` gibt pro Ziel eine Zeile aus: den Store, seinen letzten Lauf und dessen Ergebnis, seinen neuesten Snapshot, das letzte Verifizierungsergebnis und ob die Bereinigung aktiviert ist. Der neueste Snapshot ist der irgendeines Repositorys auf der Maschine, deshalb nennen zwei weitere Spalten einzelne Repositories: `stopped` führt die auf, deren eigenes Backup überfällig ist, und `noBackup` die ohne eigenes Backup. Ein stehengebliebenes Backup beendet den Befehl mit Exit-Code 1. Ein fehlendes tut das nicht, weil ein Zeitplan ein Repository absichtlich auslassen darf. Ein Store, über den das Konto nicht berichten kann, zeigt `-`, und die Prüfung auf verpasste Läufe erfolgt pro Store.
 
-| Spalte | Bedeutung |
-|--------|-----------|
-| Store | Die ID des Stores, in den das Ziel schreibt |
-| Last run | Wann der letzte Lauf für diesen Store endete |
-| Result | Das Ergebnis dieses Laufs |
-| Newest snapshot | Der jüngste Snapshot, den der Store hält |
-| Verify | Das Ergebnis der letzten Verifizierung des Stores |
-| Clean-up | `enabled`, oder deaktiviert mit Begründung |
+## Kontingent und Bereinigung
 
-Ein Store, über den der Account nichts melden kann, zeigt `-` in seinen Spalten. Die Prüfung auf verpasste Läufe läuft pro Store, sodass ein Store, der keine Backups mehr erhält, seinen eigenen Alarm auslöst, während die anderen grün bleiben.
+Gehostete Stores zählen nach den physisch eindeutig gespeicherten Bytes auf das Kontingent des Tarifs, angezeigt von `rdc backup usage`. Die Bytes eines Kunden-Buckets werden nicht gezählt, aber die dafür geführten Metadaten werden wie bei einem gehosteten Store gemessen.
 
-## Was auf die Quote angerechnet wird
+Ein Store mit deaktivierter Bereinigung behält jedes Objekt. Abgelaufene Snapshots werden nicht mehr zur Wiederherstellung angeboten, und der Bucket wächst, bis dieselbe ID erneut mit Schlüsseln registriert wird, die löschen dürfen.
 
-Gehostete Stores, `home` und jede zweite Region, werden nach physisch gespeicherten eindeutigen Bytes gemessen, und ihre Bytes zählen auf dieselbe Tarifquote. `rdc backup usage` zeigt sie.
+## Verwandte Themen
 
-Die Bytes eines Kunden-Buckets speichert Rediacc nicht, und sie zählen nicht auf die Quote. Die Metadaten, die der Account dafür führt (Manifestzeilen, Verifizierungsläufe und Indexobjekte), werden wie bei einem gehosteten Store gemessen.
-
-## Stores mit deaktivierter Bereinigung
-
-Ein Store, dessen Löschen verweigert wird, behält jedes Objekt. Aufbewahrung und Garbage Collection löschen nie daraus. Läuft ein Snapshot ab, markiert der Sweep ihn im Account als abgelaufen, bietet ihn nicht mehr zur Wiederherstellung an und lässt seine Objekte im Bucket.
-
-`rdc backup status` und die Backup-Gesundheitsübersicht melden den Store als Bereinigung deaktiviert. Der Bucket wächst weiter, bis Löschzugangsdaten hinzukommen, indem dieselbe ID erneut mit Schlüsseln registriert wird, die löschen dürfen.
+- [Backup & Wiederherstellung](/de/docs/backup-restore)
+- [Aufbewahrung und Speicher](/de/docs/backup-restore-retention)
+- [Geplante Backups](/de/docs/backup-restore-schedules)

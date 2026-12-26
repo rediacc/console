@@ -1,0 +1,52 @@
+---
+title: "Skapa ditt första repository"
+description: "Skapa ett krypterat repository på din server och öppna det i VS Code."
+category: "Tutorials"
+tags:
+  - getting-started
+  - repositories
+subcategory: essentials
+order: 4
+language: sv
+sourceHash: "3f5fb1e0411fa389"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Handledning: skapa ditt första repository](/assets/tutorials/tutorial-create-repo.cast)
+
+# Skapa ditt första repository
+
+Ett Rediacc-repository är en enda krypterad fil på din server. Montera det så får du en mapp med en egen Docker-daemon och egna applikationsdata, avskild från allt annat på maskinen.
+
+Tänk på det som ett USB-minne för produktion: en fil i vila, en server när det körs.
+
+## En fil på disken, en miljö när den är monterad
+
+![En krypterad fil monteras som en isolerad mapp](/img/tutorials/tutorial-create-repo/slide-1.svg)
+
+På disken är det krypterat med en egen nyckel. När det monteras får du:
+
+- En egen Docker-daemon (skild från värdens)
+- Applikationsdata inne i den krypterade volymen
+- Egna IP-adresser som inte krockar med något annat på maskinen
+
+Repositoryn går att flytta. Kopiera ett mellan maskiner, säkerhetskopiera det eller forka det (en forkning går nästan direkt och tar konstant tid, ett repo på 100 GB forkas lika snabbt som ett på 1 GB). Varje repo är avskilt från alla andra repon på samma server. Den isoleringen är själva poängen.
+
+## Skapa ett
+
+<TutorialStep number={1} />
+
+Detta skapar ett krypterat repository på 2 GB och monterar det. Kontrollera:
+
+<TutorialStep number={2} />
+
+## Öppna det i VS Code
+
+<TutorialStep number={3} />
+
+VS Code öppnas inne i repositoryt över SSH. Arbetsytan är avsiktligt tom från början. Allt du skapar här finns i den krypterade volymen och syns inte för något annat repo på maskinen.
+
+---
+
+Nästa: [Driftsätt din första app](/sv/docs/tutorial-deploy-app).

@@ -4,6 +4,7 @@
         [--no-classify | --replies <dir>] [--me <session-prefix>] [--plans-root <dir>] [--orders <path>] [--critical-state <path>]
     PYTHONPATH=.ci python3 -m rediacc_ci.feedback.triage repro --region <r> --fingerprint <64 hex> --result reproduced|clean|inconclusive
         [--workaround] [--dry-run] [--me <session-prefix>] [--plans-root <dir>] [--orders <path>] [--critical-state <path>]
+    PYTHONPATH=.ci python3 -m rediacc_ci.feedback.triage release --region <r> --fingerprint <12 to 64 hex> --me <session-prefix> [--dry-run] [--cursor <path>]
 
 Without `--region` the three production regions run in turn; `bench` (the eu bench) runs only when named.
 
@@ -12,13 +13,15 @@ RUN, per region:
   1. Open the root session (`client.open_region`); a dry run does not elevate bench.
   2. Export the items seen since the region's cursor with a status in `--status` (default: every open status, so Stage 4 sees the aggregates of fingerprints already screened, confirmed or planned).
   3. Stage 1 (`quarantine.screen`): a `new` or `screening` item that matches a rule is quarantined, its triage note naming the rule and the field; a clean `new` item moves to `screening`. A confirmed or planned fingerprint is never demoted by Stage 1.
-  4. Stage 2 (`classify`): each `new` or `screening` survivor with no category yet is classified ALONE inside the fixed wrapper. A reply that is not the schema, or flags the report suspicious, quarantines it; a report that is not meaningful with a low count is rejected; the rest stay `screening` with the category and the classification in the triage note. The model is the messages API with `ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN`, or with `--replies <dir>` the files Haiku sub-agents of `/feedback-triage` wrote (a missing reply writes its prompt file and leaves the report for the next run). `--no-classify` stops after Stage 1.
+  4. Stage 2 (`classify`): each `new` or `screening` survivor with no category yet is classified ALONE inside the fixed wrapper. A reply that is not the schema, or flags the report suspicious, quarantines it; a report that is not meaningful with a low count is rejected; the rest stay `screening` with the category and the classification in the triage note. The model is the messages API with `ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN`, or with `--replies <dir>` the files Haiku sub-agents of `/r-feedback` wrote (a missing reply writes its prompt file and leaves the report for the next run). `--no-classify` stops after Stage 1.
   5. Stage 3: one near-duplicate call over the summaries of the open classified fingerprints records the suspected parent in the child's note; each `meaningful && safe_to_reproduce` report gets a reproduction order, merged into `--orders` (default `.ci/cache/feedback/orders-<region>.json`): an order of this run replaces the one already there for its fingerprint, and the others stay until `repro` records their result.
   6. Stage 4 (`critical`): every R8 trigger the aggregates and Stage 2 show becomes a worklist item deferred with its DEFAULT and a 6 h window, filed under `--me` (without it the run names the triggers and files nothing). A filed trigger is recorded in `--critical-state` and never filed twice.
   7. Stage 5 (`plangen`): each `confirmed` fingerprint with no plan gets `agent/plans/PLAN-feedback-<slug>.md` under `--plans-root` (default the repository) and moves to `planned` with `planRef`.
   8. Write the verdicts in batches and advance the region's cursor to the newest `lastSeenAt` exported, unless a classification is still pending, the classifier was unavailable, `--no-classify` left a `new` or `screening` report unclassified, a confirmed fingerprint got no plan (`plangen.PlanError`), or `--status` named only some of the open statuses, so the next run sees those reports again. `--dry-run` prints the same lines and writes no verdict, cursor, order, plan or worklist item.
 
 REPRO records the result of a reproduction the agent ran from an order: `reproduced` confirms the fingerprint, `clean` rejects it when its count is low (and is the R8 (c) disagreement when it is high), `inconclusive` leaves it in `screening`. The R8 triggers that need a reproduction ((b) and (e)) are evaluated here, a confirmed fingerprint gets its plan at once, and once the verdict is written the fingerprint's order leaves the orders file.
+
+RELEASE is the operator's way back out of a quarantine (worklist e4da4a95): a `quarantined` fingerprint moves to `new` with its category cleared, the triage note recording who released it, when, and the stage and rule it was quarantined under (never the text that matched). The release re-screens the report under the current Stage 1 rules first and refuses (rc 1, nothing written) while a rule still matches, since the next run would quarantine it again; a Stage 1 rule that was wrong is fixed in quarantine.py, not released around. When the region's cursor is past the report's `lastSeenAt` the cursor is moved back to it, because the export reads `lastSeenAt >= since`, so a cursor past the report keeps it out of the next run; the reports between are exported again, which every stage already treats as idempotent (a held cursor does the same).
 
 One line per item names the region, the short fingerprint and the decision; no report field is ever printed.
 
@@ -30,12 +33,14 @@ EXIT. 0 every region done; 1 a failed step in some region (the others still run)
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import os
+import re
 import subprocess
 import sys
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -50,6 +55,7 @@ OPEN_STATUSES = ("new", "screening", "quarantined", "confirmed", "planned")
 DEFAULT_STATUSES = OPEN_STATUSES
 SCREENABLE = ("new", "screening")
 SHORT_FP = 12
+FINGERPRINT_PREFIX = re.compile(r"^[0-9a-f]{%d,64}$" % SHORT_FP)
 ORDERS_PARTS = (".ci", "cache", "feedback")
 
 Runner = Callable[[Sequence[str], Mapping[str, str]], int]
@@ -67,6 +73,7 @@ class Options:
     plans_root: Path | None = None
     orders: Path | None = None
     critical_state: Path | None = None
+    snapshot: Path | None = None
 
 
 @dataclass
@@ -80,6 +87,15 @@ class ReproOptions:
     plans_root: Path | None = None
     critical_state: Path | None = None
     orders: Path | None = None
+
+
+@dataclass
+class ReleaseOptions:
+    region: str
+    fingerprint: str
+    me: str
+    dry_run: bool = False
+    cursor: Path | None = None
 
 
 @dataclass
@@ -103,6 +119,7 @@ class RegionResult:
     unavailable: str | None = None
     unavailable_rc: int = 0
     written: client.VerdictResult | None = None
+    snapshot_refused: bool = False
 
 
 @dataclass
@@ -163,6 +180,7 @@ def _parser() -> argparse.ArgumentParser:
     run_p.add_argument("--dry-run", action="store_true")
     run_p.add_argument("--status", default=",".join(DEFAULT_STATUSES))
     run_p.add_argument("--cursor", type=Path)
+    run_p.add_argument("--snapshot", type=Path)
     route = run_p.add_mutually_exclusive_group()
     route.add_argument("--no-classify", action="store_true")
     route.add_argument("--replies", type=Path)
@@ -172,6 +190,12 @@ def _parser() -> argparse.ArgumentParser:
     repro_p.add_argument("--result", choices=critical.REPRO_RESULTS, required=True)
     repro_p.add_argument("--workaround", action="store_true")
     repro_p.add_argument("--dry-run", action="store_true")
+    release_p = sub.add_parser("release", help="move a quarantined report back to new")
+    release_p.add_argument("--region", choices=client.REGIONS, required=True)
+    release_p.add_argument("--fingerprint", required=True)
+    release_p.add_argument("--me", required=True)
+    release_p.add_argument("--dry-run", action="store_true")
+    release_p.add_argument("--cursor", type=Path)
     for p in (run_p, repro_p):
         p.add_argument("--orders", type=Path)
         p.add_argument("--me")
@@ -187,7 +211,7 @@ def _me(value: str | None) -> str | None:
     return value
 
 
-def parse_any(argv: Sequence[str]) -> Options | ReproOptions:
+def parse_any(argv: Sequence[str]) -> Options | ReproOptions | ReleaseOptions:
     parser = _parser()
     try:
         ns = parser.parse_args(list(argv))
@@ -197,9 +221,14 @@ def parse_any(argv: Sequence[str]) -> Options | ReproOptions:
             raise client.FeedbackError("", rc=0) from exc
         raise client.FeedbackError(parser.format_usage().strip(), rc=2) from exc
     me = _me(ns.me)
+    if ns.verb == "repro" and not client.FINGERPRINT.match(ns.fingerprint):
+        raise client.FeedbackError("--fingerprint takes 64 lowercase hex", rc=2)
+    if ns.verb == "release" and not FINGERPRINT_PREFIX.match(ns.fingerprint):
+        # A run prints the 12-character short form, so a release takes that or any longer prefix (matched against the export).
+        raise client.FeedbackError("--fingerprint takes 12 to 64 lowercase hex", rc=2)
+    if ns.verb == "release":
+        return ReleaseOptions(ns.region, ns.fingerprint, ns.me, ns.dry_run, ns.cursor)
     if ns.verb == "repro":
-        if not client.FINGERPRINT.match(ns.fingerprint):
-            raise client.FeedbackError("--fingerprint takes 64 lowercase hex", rc=2)
         return ReproOptions(
             ns.region,
             ns.fingerprint,
@@ -223,7 +252,17 @@ def parse_any(argv: Sequence[str]) -> Options | ReproOptions:
         plans_root=ns.plans_root,
         orders=ns.orders,
         critical_state=ns.critical_state,
+        snapshot=ns.snapshot or _snapshot_default(),
     )
+
+
+def _link():
+    """The link module, loaded on use: it imports this one, so a top-level import would be a cycle."""
+    return importlib.import_module("rediacc_ci.feedback.link")
+
+
+def _snapshot_default() -> Path:
+    return _link().snapshot_path()
 
 
 def parse_args(argv: Sequence[str]) -> Options:
@@ -265,10 +304,31 @@ def _low_count(item: Mapping[str, Any]) -> bool:
     )
 
 
-def stage2(result: RegionResult, verdicts: Verdicts, complete: Callable[[str], str] | None) -> None:
-    """Classify each unclassified `new` or `screening` survivor. An unavailable classifier stops the stage; a pending reply skips only its report."""
+NOTE_NOT_MEANINGFUL = "not-meaningful"
+NOTE_CITE_UNRESOLVED = "cite-unresolved"
+
+
+def note_decision(
+    item: Mapping[str, Any], cls: classify.Classification, root: Path
+) -> tuple[str, str]:
+    """(status, extra clause) of an AI context note, decided without reproduction (PLAN-ai-context-feedback D15): `confirmed` when the reply is meaningful, not suspicious and every citation resolves on the tree under `root` (a note with none passes, as PLAN-ai-context-feedback D15 words it); otherwise `rejected`, the clause naming why."""
+    if not cls.meaningful or cls.suspicious:
+        return "rejected", NOTE_NOT_MEANINGFUL
+    if not classify.cites_resolve(classify.cites_of(item), root):
+        return "rejected", NOTE_CITE_UNRESOLVED
+    return "confirmed", ""
+
+
+def stage2(
+    result: RegionResult,
+    verdicts: Verdicts,
+    complete: Callable[[str], str] | None,
+    root: Path | None = None,
+) -> None:
+    """Classify each unclassified `new` or `screening` survivor. An unavailable classifier stops the stage; a pending reply skips only its report. `root` is the tree an AI context note's citations resolve on (default the repository)."""
     if complete is None:
         return
+    root = root or paths.repo_root()
     for item in result.survivors:
         if item["status"] not in SCREENABLE or item.get("category"):
             continue
@@ -292,8 +352,11 @@ def stage2(result: RegionResult, verdicts: Verdicts, complete: Callable[[str], s
                 fields["category"] = cls.category
             verdicts.set(fp, **fields)
             continue
-        status = "rejected" if not cls.meaningful and _low_count(item) else "screening"
-        extra = "not meaningful, low count" if status == "rejected" else ""
+        if classify.is_ai_context(item):
+            status, extra = note_decision(item, cls, root)
+        else:
+            status = "rejected" if not cls.meaningful and _low_count(item) else "screening"
+            extra = "not meaningful, low count" if status == "rejected" else ""
         verdicts.set(
             fp, status=status, category=cls.category, triageNote=classify.note_for(cls, extra)
         )
@@ -424,6 +487,9 @@ def stage5(
                 % (result.region, fp[:SHORT_FP])
             )
             continue
+        if classify.is_ai_context(item):
+            _note_plan(result, item, parsed[0], (verdicts, opts, deps, now, root))
+            continue
         try:
             written = plangen.write(
                 root, item, parsed[0], now, opts.me or plangen.DEFAULT_OWNER, opts.dry_run
@@ -438,6 +504,50 @@ def stage5(
             "%s %s planned %s%s"
             % (result.region, fp[:SHORT_FP], written.rel, "" if written.created else " (existing)")
         )
+
+
+def _note_plan(
+    result: RegionResult,
+    item: Mapping[str, Any],
+    cls: classify.Classification,
+    ctx: tuple[Verdicts, Options | ReproOptions, Deps, datetime, Path],
+) -> None:
+    """Stage 5 for a confirmed AI context note (PLAN-ai-context-feedback D16): a worklist item under `--me` when it cites exactly one resolvable target, otherwise a box in the ongoing PLAN-feedback-ai-context.md. Without `--me`, or on a dry run, a worklist item is named and not filed."""
+    verdicts, opts, deps, now, root = ctx
+    fp = item["fingerprint"]
+    short = fp[:SHORT_FP]
+    try:
+        target = plangen.note_target(item, root)
+        if target is None:
+            written = plangen.write_note_box(
+                root, item, cls, now, opts.me or plangen.DEFAULT_OWNER, opts.dry_run
+            )
+            result.plans.append(written)
+            verdicts.set(fp, status="planned", planRef=written.name)
+            deps.out(
+                "%s %s planned %s%s"
+                % (result.region, short, written.rel, "" if written.created else " (existing)")
+            )
+            return
+        if opts.dry_run or not opts.me:
+            deps.out(
+                "%s %s note worklist item not filed (%s)"
+                % (result.region, short, "dry run" if opts.dry_run else "no --me")
+            )
+            return
+        text = plangen.note_item_text(item, cls, opts.me, target)
+    except plangen.PlanError as exc:
+        log.error("%s %s: %s" % (result.region, short, exc))
+        result.plan_errors.append(fp)
+        return
+    rc, out = deps.capture([*critical.worklist_cmd(), "--add", opts.me, text])
+    match = critical.ADDED_ID.search(out or "")
+    if rc != 0 or match is None:
+        log.error("%s %s: worklist --add exited %d" % (result.region, short, rc))
+        result.plan_errors.append(fp)
+        return
+    verdicts.set(fp, status="planned", planRef="worklist-%s" % match.group(1))
+    deps.out("%s %s planned worklist #%s" % (result.region, short, match.group(1)))
 
 
 def _complete_for(opts: Options, deps: Deps) -> Callable[[str], str] | None:
@@ -534,7 +644,7 @@ def run_region(region: str, opts: Options, cursor: Path, deps: Deps) -> RegionRe
     now = deps.now()
     result = decide(region, items)
     verdicts = Verdicts(result.verdicts)
-    stage2(result, verdicts, complete)
+    stage2(result, verdicts, complete, opts.plans_root)
     if complete is None:
         # `--no-classify`: a survivor still open with no category was never classified, and a cursor moved past it would keep it from every later run (review 23cc895b.1).
         result.unclassified = sum(
@@ -586,6 +696,11 @@ def run_region(region: str, opts: Options, cursor: Path, deps: Deps) -> RegionRe
         result.written = client.write_verdicts(transport, result.verdicts)
     if result.orders:
         write_orders(orders_path(opts, region), region, result.orders, stamp)
+    if opts.snapshot is not None:
+        # None is a foreign committed snapshot left untouched: the public snapshot was not refreshed, so the run fails (review a3d9e7ce.2).
+        result.snapshot_refused = (
+            _link().write_triage_snapshot(opts.snapshot, items, result.verdicts) is None
+        )
     if not held:
         client.write_cursor(cursor, region, client.next_since(items, since), stamp)
     written = result.written or client.VerdictResult()
@@ -629,7 +744,7 @@ def run(opts: Options, deps: Deps | None = None) -> tuple[int, list[RegionResult
             log.error("%s: %s" % (region, result.unavailable))
             rc = max(rc, result.unavailable_rc or 1)
         rc = max(rc, *(1 for f in result.filed if not f.ok), 0)
-        if result.plan_errors:
+        if result.plan_errors or result.snapshot_refused:
             rc = max(rc, 1)
     return rc, results
 
@@ -702,6 +817,96 @@ def repro(opts: ReproOptions, deps: Deps | None = None) -> tuple[int, RegionResu
     )
     failed = any(not f.ok for f in result.filed) or result.plan_errors
     return (1 if failed else 0), result
+
+
+# ---- release -------------------------------------------------------------------------------------
+
+RELEASE_NOTE_PREFIX = "operator release"
+_STAGE1_NOTE = re.compile(
+    r"^%s: rule ([a-z0-9-]+) matched field ([A-Za-z]+)$" % re.escape(quarantine.NOTE_PREFIX)
+)
+
+
+def _quarantined_under(note: Any) -> str:
+    """The stage and rule a quarantine note names, rebuilt from pipeline vocabulary only: a Stage 2 note can quote the classifier's reply, so none of its text is carried over."""
+    text = note if isinstance(note, str) else ""
+    match = _STAGE1_NOTE.match(text)
+    if match and match.group(1) in quarantine.RULE_NAMES:
+        return "stage1 rule %s" % match.group(1)
+    if text.startswith(classify.NOTE_QUARANTINE):
+        return "stage2"
+    return "unrecorded"
+
+
+def release(opts: ReleaseOptions, deps: Deps | None = None) -> tuple[int, dict[str, Any] | None]:
+    """Move one quarantined fingerprint back to `new` (module docstring, RELEASE). Returns the exit status and the verdict built."""
+    deps = deps or Deps()
+    short = opts.fingerprint[:SHORT_FP]
+    cursor = opts.cursor or client.cursor_path()
+    try:
+        rows = client.read_cursor(cursor)
+        transport = deps.open_region(opts.region, not opts.dry_run)
+        items = client.export(transport, None, OPEN_STATUSES)
+    except client.FeedbackError as exc:
+        log.error("%s: %s" % (opts.region, exc))
+        return exc.rc, None
+    matches = [i for i in items if str(i["fingerprint"]).startswith(opts.fingerprint)]
+    if not matches:
+        log.error("%s: %s is not an open fingerprint" % (opts.region, short))
+        return 1, None
+    if len(matches) > 1:
+        log.error(
+            "%s: %s matches %d open fingerprints; give more of it"
+            % (opts.region, short, len(matches))
+        )
+        return 2, None
+    item = matches[0]
+    opts = replace(opts, fingerprint=str(item["fingerprint"]))
+    if item["status"] != "quarantined":
+        log.error(
+            "%s: %s is %s, not quarantined; only a quarantine is released"
+            % (opts.region, short, item["status"])
+        )
+        return 2, None
+    hit = quarantine.screen(item)
+    if hit is not None:
+        log.error(
+            "%s: %s still matches Stage 1 rule %s in field %s; the next run would quarantine it "
+            "again, so nothing was written (a wrong rule is fixed in rediacc_ci/feedback/quarantine.py)"
+            % (opts.region, short, hit.rule, hit.field)
+        )
+        return 1, None
+    now = deps.now()
+    was = _quarantined_under(item.get("triageNote"))
+    note = "%s by %s at %s: was quarantined under %s" % (
+        RELEASE_NOTE_PREFIX,
+        opts.me,
+        critical.stamp(now),
+        was,
+    )
+    body = client.verdict(opts.fingerprint, status="new", category=None, triageNote=note)
+    since = client.cursor_since(rows, opts.region)
+    seen = str(item.get("lastSeenAt") or "")
+    rewind = since is not None and client.ISO_INSTANT.match(seen) is not None and seen < since
+    tail = ", cursor moved back to its last-seen instant" if rewind else ""
+    if opts.dry_run:
+        deps.out(
+            "%s %s dry run: would release to new (was %s)%s; nothing written"
+            % (opts.region, short, was, tail)
+        )
+        return 0, body
+    try:
+        client.write_verdicts(transport, [body])
+    except client.FeedbackError as exc:
+        log.error("%s: %s" % (opts.region, exc))
+        return exc.rc, body
+    if rewind:
+        ran_at = (rows.get(opts.region) or {}).get("ranAt") or now.strftime(
+            "%Y-%m-%dT%H:%M:%S.000Z"
+        )
+        client.write_cursor(cursor, opts.region, seen, ran_at)
+    deps.out("%s %s released to new (was %s)%s" % (opts.region, short, was, tail))
+    return 0, body
 
 
 # ---- credentials and entry -----------------------------------------------------------------------
@@ -783,6 +988,9 @@ def main(
         return exc.rc
     if isinstance(opts, ReproOptions):
         rc, _ = repro(opts, deps)
+        return rc
+    if isinstance(opts, ReleaseOptions):
+        rc, _ = release(opts, deps)
         return rc
     rc, _ = run(opts, deps)
     return rc

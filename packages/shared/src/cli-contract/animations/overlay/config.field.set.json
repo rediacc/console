@@ -1,0 +1,56 @@
+{
+  "command": "config field set",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "check-precondition",
+      "titleKey": "console.animations.cmd.config-field-set.steps.check-precondition.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "write-field",
+      "titleKey": "console.animations.cmd.config-field-set.steps.write-field.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "pointer": {
+      "from": "args",
+      "path": "pointer",
+      "required": true
+    },
+    "configVersion": {
+      "from": "config",
+      "path": "version",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.config-field-set.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.config-field-set.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Local config write (pushed when the config is remote); no step events.",
+    "A precondition mismatch is a ValidationError with no error_code; only the audit emit() line says precondition_failed.",
+    "--new and --current values are secrets and must never reach the renderer."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/config/field.ts:185",
+      "packages/cli/src/commands/config/field.ts:72",
+      "packages/cli/src/commands/config/field.ts:75"
+    ]
+  }
+}

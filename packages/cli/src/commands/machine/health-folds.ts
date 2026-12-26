@@ -201,3 +201,52 @@ export function certificatesOf(listResult: unknown): CertificatesListing | undef
   const section = (listResult as { certificates?: unknown }).certificates;
   return section && typeof section === 'object' ? (section as CertificatesListing) : undefined;
 }
+
+/** A repository GUID anywhere in a finding or issue text. */
+const REPO_GUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
+
+/** What a GUID with no known name reads as. */
+export const NOT_IN_CONFIG = 'not in the config';
+
+/**
+ * Name every repository GUID the verdict's findings and issues carry (worklist 3b7bc3fd): a finding
+ * that named a repo only by its GUID read as noise to the operator and to the assistant. `nameOf`
+ * answers the config's name, else the machine listing's; a GUID neither knows reads
+ * `<guid> (not in the config)`.
+ */
+export function nameRepoGuids(
+  health: MachineHealthResult,
+  nameOf: (guid: string) => string | undefined
+): MachineHealthResult {
+  const named = (text: string): string =>
+    text.replaceAll(
+      REPO_GUID,
+      (guid) => nameOf(guid.toLowerCase()) ?? `${guid} (${NOT_IN_CONFIG})`
+    );
+  return {
+    ...health,
+    issues: health.issues.map(named),
+    findings: health.findings.map((f) => ({
+      ...f,
+      subject: named(f.subject),
+      detail: named(f.detail),
+    })),
+  };
+}
+
+/**
+ * The repository namer of one machine: the config's name of a GUID first, then the name the
+ * machine listing reports (`repo_name`), each without its `:latest` tag.
+ */
+export function repoNamerOf(
+  guidMap: Readonly<Record<string, string>>,
+  listed: readonly { name?: string; repo_name?: string }[] | undefined
+): (guid: string) => string | undefined {
+  const strip = (name: string): string => (name.endsWith(':latest') ? name.slice(0, -7) : name);
+  const byGuid = new Map<string, string>();
+  for (const repo of listed ?? []) {
+    if (repo.name && repo.repo_name) byGuid.set(repo.name.toLowerCase(), strip(repo.repo_name));
+  }
+  for (const [guid, name] of Object.entries(guidMap)) byGuid.set(guid.toLowerCase(), strip(name));
+  return (guid) => byGuid.get(guid.toLowerCase());
+}

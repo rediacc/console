@@ -1,7 +1,7 @@
 # PLAN: Certified Kubernetes conformance for the Rediacc-wrapped k3s -- a reproducible local run and captured artifacts (submission parked)
 
 Status: approved -- converted from console#606 (operator picked this item 2026-11-16); operator ruling ASKED:2026-11-16T08:59Z under Ruling: run conformance locally only
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- the run uses `rdc cluster create --provider kvm` as it is today; PLAN-kubelet-cgroup-rediacc-slice.md changes kubelet args, and a later change there re-runs C3 rather than blocking this plan
 Priority: P3 -- an external mark with no product gap behind it; the run itself is the useful part, since a failing conformance test would be a real defect in the wrapping
@@ -44,8 +44,10 @@ Operator ASKED:2026-11-16T08:59Z, after reviewing cost (non-member fee equal to 
 
 ## Boxes
 
-- [ ] C1 [writer] Pin sonobuoy in `.ci/config/pins.json` at the newest release that has cleared the `release-age.json` window and supports v1.37, recorded with its sha256 per platform. Accept: `npm run pins -- verify` rc 0.
-- [ ] C2 [writer] `k8s_conformance.py` (D1) and `test_ops_k8s_conformance.py`: fake `rdc`, `kubectl` and `sonobuoy` on PATH; tests pin the argv sequence, the refusal on fewer than two Ready nodes, the timeout path, the junit parse (counts from a fixture `junit_01.xml`), exit non-zero on any failed test, and that `sonobuoy delete` runs on every exit path. Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_ops_k8s_conformance.py -q` rc 0.
+- [x] C1 [writer] Pin sonobuoy in `.ci/config/pins.json` at the newest release that has cleared the `release-age.json` window and supports v1.37, recorded with its sha256 per platform. Accept: `npm run pins -- verify` rc 0.
+    (ticked) 2026-12-02T11:47:29Z by d778be9d: writer TICK done: landed fc668cc3efcd; commit:fc668cc3efcd .ci/config/pins.json:1
+- [x] C2 [writer] `k8s_conformance.py` (D1) and `test_ops_k8s_conformance.py`: fake `rdc`, `kubectl` and `sonobuoy` on PATH; tests pin the argv sequence, the refusal on fewer than two Ready nodes, the timeout path, the junit parse (counts from a fixture `junit_01.xml`), exit non-zero on any failed test, and that `sonobuoy delete` runs on every exit path. Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_ops_k8s_conformance.py -q` rc 0.
+    (ticked) 2026-12-02T11:47:31Z by d778be9d: writer TICK done: landed fc668cc3efcd; commit:fc668cc3efcd .ci/config/pins.json:1
 - [ ] C3 [live] Build `cc-lab` (D2) from a shell with `REDIACC_ALLOW_CLUSTER_OPS=cc-lab`: `VM_RAM_WORKER=3072 rdc cluster create cc-lab --provider kvm --net-name renet15 --net-base 192.168.115 --pool s:k8s-server:1 --pool w:k8s-agent:2 --control-ds-backend local`, then `PYTHONPATH=.ci python3 -m rediacc_ci.ops.k8s_conformance cc-lab`. Accept: rc 0, zero failed tests in `docs/conformance/v1.37/rediacc/junit_01.xml`, and the pass, skip and duration figures recorded under this box. A failing test opens a finding (D3) and this box repeats after its fix.
 - [ ] C4 [live] Tear down: `rdc cluster destroy cc-lab`. Accept: `virsh -c qemu:///system list --all` shows no `cc-lab` VM.
 - [ ] C5 [writer] `docs/conformance/v1.37/rediacc/README.md` (D4 reproduction, the k3s version, the renet and rdc versions the run used, and the D5 cadence) and `PRODUCT.yaml` with every field the tree can supply (`name`, `version` from the release tag the run used, `website_url`, `documentation_url`, `type: distribution`, `description`, `repo_url`) and the operator fields left out. Accept: `python3 -c "import yaml,sys; d=yaml.safe_load(open('docs/conformance/v1.37/rediacc/PRODUCT.yaml')); sys.exit(0 if d['type']=='distribution' else 1)"` rc 0 and `npm run check:ci-prose-style` rc 0.

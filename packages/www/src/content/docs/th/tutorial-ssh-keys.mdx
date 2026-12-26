@@ -1,0 +1,51 @@
+---
+title: "กำหนดค่าคีย์ SSH"
+description: "กำหนดค่าคีย์ SSH เพื่อให้ rdc เชื่อมต่อกับเซิร์ฟเวอร์ได้โดยไม่ต้องใช้รหัสผ่าน"
+category: "Tutorials"
+tags:
+  - getting-started
+  - security
+subcategory: essentials
+order: 2
+language: th
+sourceHash: "b1c8c8eec1b48d87"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: SSH key configuration](/assets/tutorials/tutorial-ssh-keys.cast)
+
+# กำหนดค่าคีย์ SSH
+
+คีย์ SSH ช่วยให้เข้าถึงเซิร์ฟเวอร์ได้โดยไม่ต้องใช้รหัสผ่าน นี่คือ SSH ธรรมดาซึ่งไม่ขึ้นกับ `rdc` คุณสร้างคีย์หนึ่งคีย์บนแล็ปท็อป แล้วอนุญาตคีย์นั้นบนเซิร์ฟเวอร์แต่ละเครื่อง
+
+## หลักการทำงาน
+
+![Generate a key, then authorize it on each server](/img/tutorials/tutorial-ssh-keys/slide-1.svg)
+
+1. **สร้าง** คีย์ SSH บนแล็ปท็อป ทำเพียงครั้งเดียว
+2. **อนุญาต** คีย์บนเซิร์ฟเวอร์แต่ละเครื่องด้วย `ssh-copy-id` ทำซ้ำกับทุกเซิร์ฟเวอร์
+
+## ขั้นตอนที่ 1: สร้างคีย์
+
+หากมีคีย์ที่ต้องการใช้อยู่แล้ว ให้ข้ามไปได้เลย หากไม่มี
+
+<TutorialStep number={1} />
+
+`ed25519` เป็นตัวเลือกมาตรฐานในปัจจุบัน มีขนาดเล็ก เร็ว และรองรับอย่างกว้างขวาง
+
+## ขั้นตอนที่ 2: อนุญาตคีย์บนเซิร์ฟเวอร์เครื่องแรก
+
+<TutorialStep number={2} />
+
+แทน `<user>` และ `<server-ip>` ด้วยผู้ใช้ SSH และ IP ของเซิร์ฟเวอร์ ระบบจะขอรหัสผ่านของเซิร์ฟเวอร์เป็นครั้งสุดท้าย หลังจากนี้ไม่ต้องยืนยันตัวตนด้วยรหัสผ่านอีก
+
+## ขั้นตอนที่ 3: อนุญาตคีย์บนเซิร์ฟเวอร์อื่น
+
+<TutorialStep number={3} />
+
+รัน `ssh-copy-id` ซ้ำกับทุกเครื่องที่คุณดูแล เท่านี้ SSH ก็พร้อมแล้ว ในบทช่วยสอนถัดไป `rdc` จะใช้คีย์นี้โดยอัตโนมัติ
+
+---
+
+ถัดไป: [เพิ่มเซิร์ฟเวอร์เครื่องแรกของคุณ](/th/docs/tutorial-add-server)

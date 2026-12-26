@@ -1,0 +1,47 @@
+{
+  "command": "machine infra tls clear",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "clear-cache",
+      "titleKey": "console.animations.cmd.machine-infra-tls-clear.steps.clear-cache.title",
+      "detailKey": "console.animations.cmd.machine-infra-tls-clear.steps.clear-cache.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "cleared": {
+      "from": "config",
+      "path": "state.certCache",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.machine-infra-tls-clear.badge.cleared",
+      "summaryKey": "console.animations.cmd.machine-infra-tls-clear.end.succeeded",
+      "next": "machine infra show {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.machine-infra-tls-clear.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Config-only: the cached acme.json copy leaves the config, nothing on any machine changes. No step events.",
+    "An empty cache prints an info line and exits 0 (clearCertCache returns false): the renderer cannot tell cleared from nothing-to-clear without output."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/machine/infra.ts:258",
+      "packages/cli/src/services/account/cert-cache.ts:750",
+      "packages/cli/src/services/account/cert-cache.ts:758"
+    ]
+  }
+}

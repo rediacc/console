@@ -1,0 +1,60 @@
+---
+title: "使用您的儲存庫"
+description: "透過通道在瀏覽器中開啟連接埠、在沙箱內執行指令，並在筆電與儲存庫之間同步檔案。"
+category: "Tutorials"
+tags:
+  - repositories
+  - cli
+subcategory: essentials
+order: 6
+language: zh-Hant
+sourceHash: "9402fb39d5435a36"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Working with your repo](/assets/tutorials/tutorial-work-with-repo.cast)
+
+# 使用您的儲存庫
+
+您的應用程式正在執行，但目前只透過 `docker ps` 看過它。三個指令涵蓋日常工作流程：**tunnel** 在瀏覽器中看應用程式，**term** 在沙箱內執行指令，**sync** 在筆電與儲存庫之間移動檔案。
+
+## 日常三指令
+
+![Tunnel、term、sync](/img/tutorials/tutorial-work-with-repo/slide-1.svg)
+
+1. **Tunnel**：在瀏覽器中開啟應用程式。
+2. **Term**：在沙箱內執行指令。
+3. **Sync**：傳入與取出檔案。
+
+## Tunnel：在瀏覽器中看應用程式
+
+應用程式在伺服器上執行，不在您的筆電上。透過 SSH 轉送容器的連接埠：
+
+<TutorialStep number={1} />
+
+在瀏覽器中開啟指令印出的位址，例如 `localhost:3000`。您的應用程式就在那裡。用完按 `Ctrl+C`。
+
+## Term：在儲存庫內執行指令
+
+只需要 shell 時，可以不開 VS Code。進入儲存庫沙箱，即可對它的 Docker 常駐程式執行任何指令：
+
+<TutorialStep number={2} />
+
+您只看得到 `my-app` 的容器，和在 VS Code 中看到的一樣。
+
+## Sync：在筆電與儲存庫之間移動檔案
+
+不確定時先預覽。`--dry-run` 會顯示將變更的內容，但不實際複製：
+
+<TutorialStep number={3} />
+
+預覽無誤後，正式執行上傳：
+
+<TutorialStep number={4} />
+
+Tunnel、term、sync。三個指令涵蓋日常循環。
+
+---
+
+下一篇：[在瀏覽器中使用 VS Code](/zh-Hant/docs/tutorial-vscode-browser)。

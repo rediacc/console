@@ -10,7 +10,9 @@
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlannedStep } from '../../services/jobs/steps-support.js';
+import { asked } from './one-line.js';
 
+vi.mock('../../services/backup/backup-lines.js', () => import('./one-line.js'));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key} ${JSON.stringify(params)}` : key,
@@ -46,6 +48,7 @@ const mockAllocateNetworkId = vi.hoisted(() => vi.fn());
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
     getRepository: mockGetRepository,
+    listRepositories: async () => [],
     addRepository: mockAddRepository,
     allocateNetworkId: mockAllocateNetworkId,
     removeRepository: vi.fn(),
@@ -58,7 +61,7 @@ vi.mock('../../utils/remote-resolve.js', () => ({
 }));
 
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn(),
+  enforceResolvedTarget: vi.fn(),
   CMD: { BACKUP_RESTORE: 'backup.restore' },
 }));
 
@@ -139,6 +142,16 @@ afterEach(() => {
 });
 
 describe('backup restore --path', () => {
+  it('names the app a restored one came from', async () => {
+    const restored = { from: 'source-guid', at: '2026-12-25T00:00:00Z' };
+    mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-guid', credential: 'x', restored });
+    await run(['r@m1', '--at', SNAPSHOT, '--path', '/a', '--to', '/b']);
+    expect(mockExecuteRepoFunction.mock.calls[0][3]).toMatchObject({
+      lineage: 'repo-guid',
+      source_lineage: 'source-guid',
+    });
+  });
+
   it('runs backup_restore_path with the lineage and the resolved snapshot, and nothing of the whole-image restore', async () => {
     await run(['r@m1', '--at', SNAPSHOT, '--path', '/a', '--to', '/b']);
 
@@ -198,7 +211,7 @@ describe('backup restore --path', () => {
 
     const call = mockExecuteRepoFunction.mock.calls.find((c) => c[0] === 'backup_restore_path');
     expect(call?.[3]).toMatchObject({ at: SNAPSHOT, to: '' });
-    expect(mockExecuteRepoFunction.mock.calls.map((c) => c[0])).toContain('backup_verify');
+    expect(asked.at(-1)?.named).toMatchObject({ key: 'r', machine: 'm1' });
   });
 
   it.each([
@@ -371,7 +384,7 @@ describe('backup restore --path', () => {
     await run(['r@c1', '--at', '2026-08-14T12:00:00Z', '--path', '/a', '-m', 'm2']);
 
     const machines = mockExecuteRepoFunction.mock.calls.map((c) => [c[0], c[2]]);
-    expect(machines).toContainEqual(['backup_verify', 'm2']);
+    expect(asked.at(-1)?.named.machine).toBe('m2');
     expect(machines).toContainEqual(['backup_restore_path', 'm2']);
   });
 
@@ -403,7 +416,7 @@ describe('backup restore --path', () => {
     await run(['r@m1', '--at', '2026-08-14T12:00:00Z', '--path', '/a', '-m', 'm2']);
 
     const machines = mockExecuteRepoFunction.mock.calls.map((c) => [c[0], c[2]]);
-    expect(machines).toContainEqual(['backup_verify', 'm1']);
+    expect(asked.at(-1)?.named.machine).toBe('m1');
     expect(machines).toContainEqual(['backup_restore_path', 'm2']);
   });
 });
@@ -455,6 +468,22 @@ describe('backup restore --path store fallback', () => {
     expect(mockRenderFailure).not.toHaveBeenCalled();
     expect(mockExecuteRepoFunction.mock.calls.every((c) => c[4].failureIsAnswer === true)).toBe(
       true
+    );
+  });
+
+  it('renders the last store failure when every store is unreachable, after trying each once', async () => {
+    answers(failed('HTTP 502 bad gateway'), failed('connect ECONNREFUSED 10.0.0.1:443'));
+
+    await run(ARGV);
+
+    expect(stores()).toEqual(['eu-west', undefined]);
+    expect(mockWarn).toHaveBeenCalledWith(FALLBACK);
+    expect(mockRenderFailure).toHaveBeenCalledTimes(1);
+    expect(mockRenderFailure.mock.calls[0][0]).toMatchObject({
+      error: 'connect ECONNREFUSED 10.0.0.1:443',
+    });
+    expect(mockInfo).not.toHaveBeenCalledWith(
+      `commands.backup.restore.storeServed ${JSON.stringify({ store: 'home' })}`
     );
   });
 

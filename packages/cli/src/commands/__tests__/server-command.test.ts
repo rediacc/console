@@ -3,8 +3,11 @@
  * flags reach ServerInstall under their names, and `install --help` carries the step list.
  */
 
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Command } from 'commander';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({
   installOpts: undefined as Record<string, unknown> | undefined,
@@ -19,6 +22,7 @@ const m = vi.hoisted(() => ({
   print: vi.fn(),
   report: vi.fn(),
   machine: true,
+  setExitCode: vi.fn(),
 }));
 
 vi.mock('../../i18n/index.js', () => ({
@@ -35,7 +39,7 @@ vi.mock('../../services/core/output.js', () => ({
   },
 }));
 vi.mock('../../services/core/output-format.js', () => ({ isMachineReadable: () => m.machine }));
-vi.mock('../../services/core/request-context.js', () => ({ setExitCode: vi.fn() }));
+vi.mock('../../services/core/request-context.js', () => ({ setExitCode: m.setExitCode }));
 vi.mock('../../services/server/deps.js', () => ({ liveServerDeps: () => ({}) }));
 vi.mock('../../services/server/install.js', () => ({
   ServerInstall: class {
@@ -55,6 +59,7 @@ vi.mock('../../services/server/bundle/build.js', () => ({ serverBundle: m.bundle
 vi.mock('../../services/server/bundle/offline.js', () => ({ licenceMint: m.mint }));
 vi.mock('../../utils/prompt.js', () => ({ askConfirm: m.confirm }));
 vi.mock('../../utils/errors.js', () => ({
+  ValidationError: class ValidationError extends Error {},
   handleError: (error: unknown) => {
     throw error;
   },
@@ -81,14 +86,14 @@ beforeEach(() => {
 });
 
 describe('rdc server', () => {
-  it('registers install, status, upgrade, backup and licence', () => {
+  it('registers install, status, upgrade, backup and cert', () => {
     const server = program().commands.find((c) => c.name() === 'server');
     expect(server?.commands.map((c) => c.name())).toEqual([
       'install',
       'status',
       'upgrade',
       'backup',
-      'licence',
+      'cert',
       'bundle',
     ]);
   });
@@ -173,6 +178,42 @@ describe('rdc server', () => {
     expect(help).toContain('--bws-project');
   });
 
+  it('install --help offers no anonymous path: a registered account or --cert (ruling 2026-11-23)', () => {
+    const en = JSON.parse(
+      readFileSync(new URL('../../i18n/locales/en/cli.json', import.meta.url), 'utf-8')
+    ) as { commands: { server: Record<string, Record<string, string>> } };
+    const { install, licence, errors } = en.commands.server;
+    for (const text of [install.help, install.optionLicence, install.description]) {
+      expect(text).not.toMatch(/free tier|start on the free/i);
+    }
+    expect(install.help).toContain('rdc auth login');
+    expect(install.optionLicence).toMatch(/free is refused/);
+    expect(licence.missingScope).not.toContain('--licence free');
+    for (const gone of ['freeTier', 'offerFree', 'noLogin', 'planDisallows']) {
+      expect(install[gone] ?? licence[gone]).toBeUndefined();
+    }
+    expect(errors.accountRequired).toContain('rdc auth login');
+    expect(errors.licenceFreeRefused).toContain('rdc auth login');
+  });
+
+  it('sets exit 1 BEFORE printing an unhealthy status, so its JSON envelope says success:false', async () => {
+    m.status.mockResolvedValue({ health: 503 });
+    await program().parseAsync(['server', 'status', 'acme.example.com', '-m', 'm1'], {
+      from: 'user',
+    });
+    expect(m.setExitCode).toHaveBeenCalledWith(1);
+    expect(m.setExitCode.mock.invocationCallOrder[0]).toBeLessThan(
+      m.print.mock.invocationCallOrder[0] ?? 0
+    );
+  });
+
+  it('leaves the exit code alone for a healthy status', async () => {
+    await program().parseAsync(['server', 'status', 'acme.example.com', '-m', 'm1'], {
+      from: 'user',
+    });
+    expect(m.setExitCode).not.toHaveBeenCalled();
+  });
+
   it('passes the locator flags to status', async () => {
     await program().parseAsync(['server', 'status', 'acme.example.com', '-m', 'm1'], {
       from: 'user',
@@ -232,10 +273,13 @@ describe('rdc server', () => {
     expect(out).toBe('b.json');
   });
 
-  it('licence hands the domain and --cert to the verb', async () => {
-    await program().parseAsync(['server', 'licence', 'acme.example.com', '--cert', 'c.json'], {
-      from: 'user',
-    });
+  it('cert apply hands the domain and --cert to the verb', async () => {
+    await program().parseAsync(
+      ['server', 'cert', 'apply', 'acme.example.com', '--cert', 'c.json'],
+      {
+        from: 'user',
+      }
+    );
     expect(m.licence).toHaveBeenCalledTimes(1);
     const [, loc, cert] = m.licence.mock.calls[0];
     expect(loc).toMatchObject({ domain: 'acme.example.com' });
@@ -243,20 +287,20 @@ describe('rdc server', () => {
     expect(m.print).toHaveBeenCalledWith({ subscriptionId: 'sub-1' }, 'json');
   });
 
-  it('licence mint is its own word and takes --request and --out', async () => {
+  it('cert mint takes --request and --out', async () => {
     m.mint.mockResolvedValue({ subscriptionId: 'sub-1', validUntil: '2027-11-12T00:00:00Z' });
     await program().parseAsync(
-      ['server', 'licence', 'mint', '--request', 'r.json', '--out', 'c.json'],
+      ['server', 'cert', 'mint', '--request', 'r.json', '--out', 'c.json'],
       { from: 'user' }
     );
     expect(m.mint).toHaveBeenCalledWith(expect.anything(), 'r.json', 'c.json');
     expect(m.licence).not.toHaveBeenCalled();
   });
 
-  it('declares --request and --out of licence mint, and --out of bundle, as required', () => {
+  it('declares --request and --out of cert mint, and --out of bundle, as required', () => {
     const server = program().commands.find((c) => c.name() === 'server');
     const mint = server?.commands
-      .find((c) => c.name() === 'licence')
+      .find((c) => c.name() === 'cert')
       ?.commands.find((c) => c.name() === 'mint');
     const bundle = server?.commands.find((c) => c.name() === 'bundle');
     const required = (cmd: Command | undefined) =>
@@ -370,5 +414,37 @@ describe('rdc server', () => {
       await run();
       expect(lines().find((l) => l.startsWith('cert '))).toContain(`"at":"${shown}"`);
     });
+  });
+});
+
+describe('rdc server and an output that already exists', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'server-out-'));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'keys.env');
+  const manifest = join(dir, 'manifest.json');
+
+  // Each: the command, the file that would be lost, and the engine call that must not have run.
+  it.each([
+    ['backup', ['backup', 'acme.example.com', '--out', file], file, m.backup],
+    ['cert mint', ['cert', 'mint', '--request', 'r.json', '--out', file], file, m.mint],
+    ['bundle', ['bundle', '--out', dir], manifest, m.bundle],
+  ])('%s refuses before any work, and --force goes on', async (_name, args, taken, engine) => {
+    m.mint.mockResolvedValue({ subscriptionId: 's', validUntil: 'x' });
+    writeFileSync(taken, 'old');
+    await expect(program().parseAsync(['server', ...args], { from: 'user' })).rejects.toThrow(
+      /errors\.output\.exists/
+    );
+    expect(engine).not.toHaveBeenCalled();
+    expect(readFileSync(taken, 'utf8')).toBe('old');
+    await program().parseAsync(['server', ...args, '--force'], { from: 'user' });
+    expect(engine).toHaveBeenCalledTimes(1);
+    rmSync(taken);
+  });
+
+  it('goes on with an interrupted bundle, which has files and no manifest', async () => {
+    writeFileSync(join(dir, 'cli.partial'), 'half');
+    expect(existsSync(manifest)).toBe(false);
+    await program().parseAsync(['server', 'bundle', '--out', dir], { from: 'user' });
+    expect(m.bundle).toHaveBeenCalledTimes(1);
   });
 });

@@ -20,7 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from typing import Any
+from typing import Any, cast
 
 import wl_review as R
 
@@ -146,6 +146,16 @@ control(
     "a stop-hook module's test: test-samplerec.py tests wl_samplerec.py",
     R.related_test("fixture/stop/test-samplerec.py", "fixture/stop/wl_samplerec.py"),
     True,
+)
+control(
+    "a CamelCase component's kebab-case test: ai-chat-page.test.tsx tests AiChat.tsx",
+    R.related_test("web/src/pages/__tests__/ai-chat-page.test.tsx", "web/src/pages/AiChat.tsx"),
+    True,
+)
+control(
+    "CONTROL: the CamelCase split stays whole tokens (brai-chatter.test.tsx carries ai_chat inside a word and does not test AiChat.tsx)",
+    R.related_test("web/src/__tests__/brai-chatter.test.tsx", "web/src/pages/AiChat.tsx"),
+    False,
 )
 control(
     "CONTROL: the stem stays a whole token (test_radio.py does not test io.py)",
@@ -408,7 +418,13 @@ def runner_fixture(name):
     )
     (runner / "gates.lock.json").write_text(json.dumps(GATES), encoding="utf-8")
     (repo / "scripts" / "lib").mkdir()
-    for lib_name in ("policy-paths.ts", "entry-point.ts"):
+    for lib_name in (
+        "policy-paths.ts",
+        "entry-point.ts",
+        "runtmp.ts",
+        "host-memory.mjs",
+        "host-memory.d.mts",
+    ):
         shutil.copy(ROOT / "scripts" / "lib" / lib_name, repo / "scripts" / "lib" / lib_name)
     for rel in ("__init__.py", "core/__init__.py", "core/tmp_capacity.py"):
         dest = repo / ".ci" / "rediacc_ci" / rel
@@ -575,7 +591,9 @@ control(
 
 # A receipt red only on carried gates is carried forward the way the push guard admits it (#68452957).
 LONG = "carried because the live state it reads is off-box and cannot be fixed in code; " * 3
-STAR_ENTRIES = [{"gate": "fast:red", "findings": "*", "reason": LONG}]
+# A whole-gate carry needs an operator ruling in its reason as well as the 160-character bar (block_unverified_push.STAR_ASKED_RE, operator ruling 2026-11-29).
+LONG_ASKED = LONG + "Operator ruling ASKED:2026-11-27T15:26Z."
+STAR_ENTRIES = [{"gate": "fast:red", "findings": "*", "reason": LONG_ASKED}]
 CARRY_STAR = {"version": 2, "carried": STAR_ENTRIES}
 RED_CARRIED = dict(GREEN, exitCode=1, failed=["fast:red"])
 rc, text, committed, calls = verb_with("carried-only", RED_CARRIED, CARRY_STAR)
@@ -588,7 +606,7 @@ control(
 rc, text, committed, calls = verb_with(
     "carried-other",
     RED_CARRIED,
-    {"version": 2, "carried": [{"gate": "fast:other", "findings": "*", "reason": LONG}]},
+    {"version": 2, "carried": [{"gate": "fast:other", "findings": "*", "reason": LONG_ASKED}]},
 )
 control("CONTROL: a red the carried-reds file does not cover starts nothing", calls, [])
 
@@ -639,9 +657,11 @@ control(
 KEYED_ENTRIES = [{"gate": "g", "findings": ["k1", "k2"], "reason": LONG}]
 KEYED = {"version": 2, "carried": KEYED_ENTRIES}
 SHORT = {"version": 2, "carried": [{"gate": "fast:red", "findings": "*", "reason": "too short"}]}
+LIVE_PAT_P = {"gate": "p", "patterns": ["slow:*"], "expires": "2999-01-01", "reason": LONG}
 for label, carried_receipt, doc, want in (
     ("keyed exact", {"failed": ["g"], "findings": {"g": ["k1", "k2"]}}, KEYED, True),
-    ("keyed with a stale carried key", {"failed": ["g"], "findings": {"g": ["k1"]}}, KEYED, False),
+    # R3: a carried key the run did not report only warns at the guard, so it carries here too.
+    ("keyed with a stale carried key", {"failed": ["g"], "findings": {"g": ["k1"]}}, KEYED, True),
     (
         "a stale carried gate",
         {"failed": ["fast:red"], "findings": {}},
@@ -659,6 +679,173 @@ for label, carried_receipt, doc, want in (
         True,
     ),
     ("star under the reason bar", {"failed": ["fast:red"], "findings": {}}, SHORT, False),
+    (
+        "star past the length bar with no ASKED: ruling",
+        {"failed": ["fast:red"], "findings": {}},
+        {"version": 2, "carried": [{"gate": "fast:red", "findings": "*", "reason": LONG}]},
+        False,
+    ),
+    (
+        "star with a malformed ASKED: ruling (one-digit day)",
+        {"failed": ["fast:red"], "findings": {}},
+        {
+            "version": 2,
+            "carried": [
+                {"gate": "fast:red", "findings": "*", "reason": LONG + "ASKED:2026-11-2T15:26Z"}
+            ],
+        },
+        False,
+    ),
+    # Review ba5e3593.1: Python's \d matched Arabic-Indic digits, which the TypeScript twins refuse.
+    (
+        "star with an ASKED: ruling in non-ASCII digits",
+        {"failed": ["fast:red"], "findings": {}},
+        {
+            "version": 2,
+            "carried": [
+                {
+                    "gate": "fast:red",
+                    "findings": "*",
+                    "reason": LONG + "ASKED:٢٠٢٦-11-27T15:26Z",
+                }
+            ],
+        },
+        False,
+    ),
+    (
+        "a live pattern covers the recorded keys",
+        {"failed": ["g"], "findings": {"g": ["slow:a", "slow:b"]}},
+        {
+            "version": 2,
+            "carried": [
+                {"gate": "g", "patterns": ["slow:*"], "expires": "2999-01-01", "reason": LONG}
+            ],
+        },
+        True,
+    ),
+    (
+        "an expired pattern",
+        {"failed": ["g"], "findings": {"g": ["slow:a"]}},
+        {
+            "version": 2,
+            "carried": [
+                {"gate": "g", "patterns": ["slow:*"], "expires": "2000-01-01", "reason": LONG}
+            ],
+        },
+        False,
+    ),
+    ("keyed, recorded keys empty", {"failed": ["g"], "findings": {"g": []}}, KEYED, False),
+    # Review cc6e6c0d.4: a match-all pattern is a schema error at the guard.
+    (
+        "a match-all pattern",
+        {"failed": ["g"], "findings": {"g": ["slow:a"]}},
+        {
+            "version": 2,
+            "carried": [{"gate": "g", "patterns": ["**"], "expires": "2999-01-01", "reason": LONG}],
+        },
+        False,
+    ),
+    # Review cc6e6c0d.1/.4: a gate carried only by patterns that is not red is a warning at the guard, not a refusal.
+    (
+        "a live pattern on a gate that is not red",
+        {"failed": ["g"], "findings": {"g": ["k1"]}},
+        {"version": 2, "carried": [*KEYED_ENTRIES, LIVE_PAT_P]},
+        True,
+    ),
+    # Review cc6e6c0d.3: a key that is not a string is dropped as the guard drops it, never a crash.
+    (
+        "a non-string key beside a covered one",
+        {"failed": ["p"], "findings": {"p": ["slow:a", 5]}},
+        {"version": 2, "carried": [LIVE_PAT_P]},
+        True,
+    ),
+    (
+        "only non-string keys",
+        {"failed": ["p"], "findings": {"p": [5]}},
+        {"version": 2, "carried": [LIVE_PAT_P]},
+        False,
+    ),
+    # Only `*` is special in a carried pattern (carry_pattern_re); `[` and `?` are literal.
+    (
+        "a pattern's [ and ? are literal",
+        {"failed": ["p"], "findings": {"p": ["slow:a"]}},
+        {
+            "version": 2,
+            "carried": [
+                {
+                    "gate": "p",
+                    "patterns": ["slow:[ab]", "slow?a"],
+                    "expires": "2999-01-01",
+                    "reason": LONG,
+                }
+            ],
+        },
+        False,
+    ),
+    (
+        "a * carry of a gate that recorded a key list",
+        {"failed": ["fast:red"], "findings": {"fast:red": []}},
+        CARRY_STAR,
+        False,
+    ),
+    (
+        "a keyed carry of a gate that did not run is not stale",
+        {
+            "failed": ["g"],
+            "findings": {"g": ["k1"]},
+            "gates": {"fast:red": {"verdict": "deferred"}},
+        },
+        {"version": 2, "carried": STAR_ENTRIES + KEYED_ENTRIES},
+        True,
+    ),
+    # Review 256ccc52.3: a KEYED carry of a gate that did not run, which the case above does not exercise (it carries the whole gate).
+    (
+        "a keyed carry of another gate that did not run is not stale",
+        {
+            "failed": ["g"],
+            "findings": {"g": ["k1"]},
+            "gates": {"h": {"verdict": "deferred"}},
+        },
+        {
+            "version": 2,
+            "carried": [*KEYED_ENTRIES, {"gate": "h", "findings": ["x"], "reason": LONG}],
+        },
+        True,
+    ),
+    (
+        "a keyed carry of another gate that is neither red nor not-run is stale",
+        {"failed": ["g"], "findings": {"g": ["k1"]}},
+        {
+            "version": 2,
+            "carried": [*KEYED_ENTRIES, {"gate": "h", "findings": ["x"], "reason": LONG}],
+        },
+        False,
+    ),
+    (
+        "two keyed entries for one gate union their keys",
+        {"failed": ["g"], "findings": {"g": ["k1", "k3"]}},
+        {
+            "version": 2,
+            "carried": [*KEYED_ENTRIES, {"gate": "g", "findings": ["k3"], "reason": LONG}],
+        },
+        True,
+    ),
+    ("no version 2", {"failed": ["fast:red"], "findings": {}}, {"carried": STAR_ENTRIES}, False),
+    (
+        "a keyed entry with no keys",
+        {"failed": ["g"], "findings": {"g": ["k1"]}},
+        {"version": 2, "carried": [*KEYED_ENTRIES, {"gate": "g", "findings": [], "reason": LONG}]},
+        False,
+    ),
+    (
+        "one gate carried both by * and by keys",
+        {"failed": ["g"], "findings": {}},
+        {
+            "version": 2,
+            "carried": [*KEYED_ENTRIES, {"gate": "g", "findings": "*", "reason": LONG * 2}],
+        },
+        False,
+    ),
 ):
     full = dict(GREEN, exitCode=1, **carried_receipt)
     refusal, _notes = GUARD.carried_verdict(full, doc)
@@ -667,6 +854,161 @@ for label, carried_receipt, doc, want in (
         (R.carried_only(full, doc), refusal is None),
         (want, want),
     )
+# Review 256ccc52.2: a non-string in `failed` is a damaged receipt (the push guard refuses it before it reads the carry: `failed` must equal the gates with verdict fail), so no carried gate vouches for it.
+_DAMAGED_CARRY = {"version": 2, "carried": KEYED_ENTRIES}
+control(
+    "carried_only: a failed list with a non-string is not carried-only",
+    R.carried_only(
+        dict(GREEN, exitCode=1, failed=["g", 5], findings={"g": ["k1"]}), _DAMAGED_CARRY
+    ),
+    False,
+)
+control(
+    "carried_only CONTROL: the same receipt without the odd item is carried-only",
+    R.carried_only(dict(GREEN, exitCode=1, failed=["g"], findings={"g": ["k1"]}), _DAMAGED_CARRY),
+    True,
+)
+
+# Where carried_only is deliberately STRICTER than the guard (an extra refusal only costs ci:quick a follow, never admits what the guard refuses): every pattern entry's own expiry counts, under the reason bar too and beside a later entry for the same glob, which the guard skips or merges away.
+SLOW_A = dict(GREEN, exitCode=1, failed=["p"], findings={"p": ["slow:a"]})
+for label, entries in (
+    (
+        "an expired pattern under the reason bar",
+        [
+            LIVE_PAT_P,
+            {"gate": "p", "patterns": ["slow:x*"], "expires": "2000-01-01", "reason": "short"},
+        ],
+    ),
+    (
+        "an expired pattern beside a live entry for the same glob",
+        [LIVE_PAT_P, dict(LIVE_PAT_P, expires="2000-01-01")],
+    ),
+):
+    doc = {"version": 2, "carried": entries}
+    control(
+        "carried_only refuses where the guard admits: %s" % label,
+        (R.carried_only(SLOW_A, doc), GUARD.carried_verdict(SLOW_A, doc)[0] is None),
+        (False, True),
+    )
+# `today` is the clock; with none the UTC day is read, so the verdict is a function of (receipt, doc, today).
+DATED = {"version": 2, "carried": [dict(LIVE_PAT_P, expires="2026-11-28")]}
+control(
+    "carried_only reads expiry against the given day: through it, and not after",
+    (
+        R.carried_only(SLOW_A, DATED, today="2026-11-28"),
+        R.carried_only(SLOW_A, DATED, today="2026-11-29"),
+    ),
+    (True, False),
+)
+
+# ---- RE-CUT TWIN: a lease refresh re-cuts the reviewed commit; the mark and the open-finding check agree -
+STAMPS = (
+    "\n(cherry picked from commit "
+    + "9" * 40
+    + ")\nLease: d778be9d-808\nWriter-Agent: a414e89787dfe2d2e\n"
+)
+
+
+def recut_fixture(name, twin, stamps=STAMPS):
+    """The reviewed commit is off the branch (a refresh replaced it). `twin`: the branch carries its re-cut copy, same message plus the landing's stamps, a different patch-id; else an unrelated commit."""
+    repo, reviewed, _fix = fixture(name)
+    message = git(repo, "log", "-1", "--format=%B", reviewed)
+    git(repo, "reset", "-q", "--hard", "HEAD~2")
+    (repo / "a.txt").write_text("two\n", encoding="utf-8")
+    (repo / "b.txt").write_text("extra\n", encoding="utf-8")
+    git(repo, "add", "-A")
+    msg = repo / "twin-msg.txt"
+    msg.write_text((message + stamps) if twin else "something else\n", encoding="utf-8")
+    git(repo, "commit", "-q", "-F", str(msg), "--", "a.txt", "b.txt")
+    msg.unlink()
+    (repo / "a.txt").write_text("three\n", encoding="utf-8")
+    git(repo, "commit", "-q", "-am", "fix")
+    return repo, reviewed, git(repo, "rev-parse", "HEAD")
+
+
+repo, reviewed, fix = recut_fixture("recut-twin", True)
+control(
+    "the reviewed commit is off the branch",
+    subprocess.run(
+        ["git", "-C", str(repo), "merge-base", "--is-ancestor", reviewed, "HEAD"], check=False
+    ).returncode,
+    1,
+)
+control("a re-cut twin: the mark is accepted", mark(repo, reviewed, fix), None)
+control("a re-cut twin: resolution is fixed", resolution(repo, reviewed).split()[1], "fixed")
+
+repo, reviewed, fix = recut_fixture("recut-none", False)
+refused = mark(repo, reviewed, fix)
+control(
+    "CONTROL: no landed copy stays refused",
+    refused is not None and "no fix descends" in refused and "not on this branch" in refused,
+    True,
+)
+control("CONTROL: the refusal marks nothing", resolution(repo, reviewed), "Resolution: open")
+repo, reviewed, fix = recut_fixture("recut-nolease", True, stamps="")
+refused = mark(repo, reviewed, fix)
+control(
+    "CONTROL: a same-message copy with no Lease trailer stays refused",
+    refused is not None and "not on this branch" in refused,
+    True,
+)
+for label, want_twin in (("recut-twin-state", True), ("recut-none-state", False)):
+    repo, reviewed, _fix = recut_fixture(label, want_twin)
+    st = R.branch_state(
+        str(repo),
+        BRANCH,
+        cfg={"block_at": "medium"}
+        | {k: v for k, v in R.load_config(str(repo)).items() if k != "block_at"},
+    )
+    control(
+        "open-finding check agrees with the mark: %s" % label,
+        (len(st["blocking"]), len(st["absent"])),
+        (1, 0) if want_twin else (0, 1),
+    )
+
+# A failed git read is "cannot tell", never "no copy": the finding stays blocking (review a29853a9.1).
+_real_git = R.git
+
+
+def _failing_twin_log(repo_arg, *args, **kw):
+    if any(a.startswith("--grep=") and "cherry picked" not in a for a in args):
+        return 1, ""
+    return _real_git(repo_arg, *args, **kw)
+
+
+R.git = cast("Any", _failing_twin_log)
+try:
+    repo, reviewed, _fix = recut_fixture("recut-gitfail", False)
+    st = R.branch_state(str(repo), BRANCH, cfg=dict(R.load_config(str(repo)), block_at="medium"))
+finally:
+    R.git = _real_git
+control(
+    "a failing git log in the twin lookup keeps the finding blocking",
+    (len(st["blocking"]), len(st["absent"])),
+    (1, 0),
+)
+
+# A review recorded in a lease names `.claude/worktrees/<id>/<repo>`; once gc removes the lease, the label resolves to the main checkout's same repository (findings 5ce8ef5c.1 and 971500d4.1 of lease d778be9d-1682, 2026-12-21).
+_root = _SCRATCH / "label-root"
+(_root / "private" / "account").mkdir(parents=True, exist_ok=True)
+control(
+    "a collected lease's repo label falls back to the main checkout's repository",
+    R.repo_from_label(_root, ".claude/worktrees/d778be9d-1682/private/account"),
+    _root / "private" / "account",
+)
+(_root / ".claude" / "worktrees" / "live-lease" / "private" / "account").mkdir(
+    parents=True, exist_ok=True
+)
+control(
+    "CONTROL: a lease that still exists keeps its own path",
+    R.repo_from_label(_root, ".claude/worktrees/live-lease/private/account"),
+    _root / ".claude" / "worktrees" / "live-lease" / "private" / "account",
+)
+control(
+    "CONTROL: a gone lease whose repository the main checkout lacks keeps the label path",
+    R.repo_from_label(_root, ".claude/worktrees/gone/private/elite"),
+    _root / ".claude" / "worktrees" / "gone" / "private" / "elite",
+)
 
 print("%d control(s), %d failed" % (Tally.count, Tally.fails))
 sys.exit(1 if Tally.fails else 0)

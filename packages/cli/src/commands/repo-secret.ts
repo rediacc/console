@@ -4,7 +4,7 @@
  * **Write-only model (V2).** Mirrors GitHub Actions secrets:
  *   - `set` / `unset` write or delete.
  *   - `list` returns names + modes (never values, never digests).
- *   - `get` returns `{ key, mode, digest }` only, the plaintext value is
+ *   - `get` returns `{ key, mode, digest }` (an agent gets `{ key, mode }`), the plaintext value is
  *     never returned to anyone (human or agent). Use `--current` to verify
  *     a value you already know via passwd-style precondition.
  *
@@ -12,9 +12,19 @@
  * matching the previous value to overwrite or unset. Either can use
  * `--rotate-secret` to skip the precondition (audited as a rotation).
  *
+ * **Per-key audit (PLAN-fu-secrets FK3).** Every set, rotation and unset records a
+ * `console.secret.changed` event: the key name and its change counter, never the
+ * value or a digest, and the audit row of a refused change drops the digest
+ * prefixes the mutation gate's message carries.
+ *
+ * **Per-key fork policy (PLAN-fu-secrets FK4, ruling F8').** `set --fork none|placeholder|test-value`
+ * (`none` when absent) decides what a fork of the repo gets for the key: nothing, a marker value, or the
+ * `--test-value`. The parent's value never reaches a fork; `registerFork` applies the policy.
+ *
  * **No `grandGuard`.** With write-only there's no plaintext read attack to
  * gate. Mutation-gate is the actual safety property; the fork-isolation
- * invariant from V1 (registerFork doesn't copy `secrets`) is unchanged.
+ * invariant from V1 holds: `registerFork` never copies the parent's value, and a fork's `secrets` hold only the
+ * keys whose fork policy opts in (`placeholder` or `test-value`, via `forkSecrets`).
  *
  * **Addressing (reshape P4).** Every verb takes a positional `<ref>` and
  * resolves the repo through `resolveRepoRefLocal`. Secret ops are config-local
@@ -26,12 +36,20 @@
  */
 
 import { createHash } from 'node:crypto';
-import { canonicalJson } from '@rediacc/shared/config-schema';
+import { type ConsoleSecretChangedData, consoleSecretChangedData } from '@rediacc/shared';
+import { POLICY_DEFAULTS } from '@rediacc/shared/config/defaults';
+import {
+  canonicalJson,
+  SECRET_FORK_POLICIES,
+  SecretEntrySchema,
+  type SecretForkPolicy,
+  secretForkPolicy,
+} from '@rediacc/shared/config-schema';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
 import { shortFingerprint } from '../schema/fingerprint.js';
 import { configService } from '../services/config/config-resources.js';
-import { type AuditEventDraft, auditLog } from '../services/core/audit-log.js';
+import { type AuditEventDraft, auditLog, readAuditLog } from '../services/core/audit-log.js';
 import {
   evaluateMutations,
   type MutationEntry,
@@ -46,23 +64,111 @@ import {
 } from '../services/repo/repo-secrets-store.js';
 import type { NextAction } from '../types/errors.js';
 import type { SecretMode } from '../types/index.js';
+import { isAgentEnvironment } from '../utils/agent-guard.js';
+import { isAiAsking } from '../utils/ai-asking.js';
+import { excludes, rulesOn } from '../utils/command-rules.js';
 import {
   getOutputFormat,
   handleError,
   PreconditionValidationError,
   ValidationError,
 } from '../utils/errors.js';
-import { resolveRepoRefLocal } from '../utils/repo-target.js';
+import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
 import { readStdinValue } from '../utils/stdin.js';
+
+function auditDir(): string {
+  const xdg = process.env.XDG_CONFIG_HOME ?? `${process.env.HOME ?? ''}/.config`;
+  return `${xdg}/rediacc`;
+}
 
 function emit(draft: AuditEventDraft): void {
   try {
-    const xdg = process.env.XDG_CONFIG_HOME ?? `${process.env.HOME ?? ''}/.config`;
-    auditLog(`${xdg}/rediacc`, draft);
+    auditLog(auditDir(), draft);
   } catch {
     /* audit-log failure must never block the user */
   }
 }
+
+const SECRET_CHANGE_COMMANDS = new Set(['repo secret set', 'repo secret unset']);
+const SECRET_CHANGE_OUTCOMES = new Set(['ok', 'rotate_no_knowledge']);
+
+/**
+ * The key's change counter for the change about to be recorded: one more than the changes the hash-chained audit log
+ * already holds for this config and pointer (the live file and its one rotation). A refused change is not counted.
+ */
+function nextSecretChange(configId: string | undefined, pointer: string): number {
+  let prior = 0;
+  try {
+    const log = `${auditDir()}/audit.log.jsonl`;
+    for (const entry of [...readAuditLog(`${log}.1`), ...readAuditLog(log)]) {
+      if (
+        entry.configId === configId &&
+        SECRET_CHANGE_COMMANDS.has(entry.command) &&
+        SECRET_CHANGE_OUTCOMES.has(entry.outcome) &&
+        entry.paths.includes(pointer)
+      ) {
+        prior++;
+      }
+    }
+  } catch {
+    /* an unreadable log starts the count again; the counter never blocks the change */
+  }
+  return prior + 1;
+}
+
+/** The timestamp of each key's latest recorded change (set, rotation or unset), by pointer, for one config. */
+function lastChangedByPointer(configId: string | undefined): Map<string, string> {
+  const latest = new Map<string, string>();
+  try {
+    const log = `${auditDir()}/audit.log.jsonl`;
+    for (const entry of [...readAuditLog(`${log}.1`), ...readAuditLog(log)]) {
+      if (
+        entry.configId === configId &&
+        SECRET_CHANGE_COMMANDS.has(entry.command) &&
+        SECRET_CHANGE_OUTCOMES.has(entry.outcome)
+      ) {
+        for (const path of entry.paths) latest.set(path, entry.ts);
+      }
+    }
+  } catch {
+    /* an unreadable log leaves the field out; the listing never fails on it */
+  }
+  return latest;
+}
+
+/**
+ * Record one change of one key (PLAN-fu-secrets FK3, ruling F11): the audit row, then the per-key event with the key
+ * name and its change counter. The event is built through the shared strict schema, so no value or digest can ride
+ * it; JSON and YAML output print it as `{ type: 'console.secret.changed', data }`, the shape the console audit takes.
+ */
+function recordSecretChange(
+  draft: AuditEventDraft,
+  event: Omit<ConsoleSecretChangedData, 'change'>,
+  pointer: string
+): void {
+  const change = nextSecretChange(draft.configId, pointer);
+  emit(draft);
+  const data = consoleSecretChangedData.parse({ ...event, change });
+  const format = getOutputFormat();
+  if (format !== 'table') {
+    outputService.print({ type: 'console.secret.changed', data }, format);
+  }
+}
+
+/** A precondition reason without the digest prefixes the gate puts in its message: audit rows carry no digest. */
+function auditReason(reason: string): string {
+  return reason.replace(/\s*\(expected [^)]*\)/g, '');
+}
+
+/** The repo name and tag of a composite `name:tag` key. */
+function splitRepoKey(repoKey: string): { repository: string; tag: string } {
+  const colon = repoKey.indexOf(':');
+  return colon === -1
+    ? { repository: repoKey, tag: 'latest' }
+    : { repository: repoKey.slice(0, colon), tag: repoKey.slice(colon + 1) };
+}
+
+const TEST_VALUE_POLICY_MESSAGE = 'A test value is only kept under --fork test-value.';
 
 interface SecretGetOptions {
   key: string;
@@ -72,6 +178,10 @@ interface SecretSetOptions {
   key: string;
   value: string;
   mode?: SecretMode;
+  fork?: SecretForkPolicy;
+  /** `--fork` was typed; without a word it is `none`. */
+  isForkGiven?: boolean;
+  testValue?: string;
   current?: string;
   rotateSecret?: boolean;
 }
@@ -107,14 +217,54 @@ async function resolveSecretRepoKey(ref: string): Promise<{ name: string; repoKe
   return { name, repoKey: `${name}:${tag}` };
 }
 
+/** The rest of a refused `set`, without any value. */
+interface SetAgain {
+  args: string;
+  /** The key has a test value for forks, a third value that stdin cannot take. A fork gets nothing then, and the text says so. */
+  losesTestValue: boolean;
+}
+
+/** A refused `set` once more: what a fork gets stays as the command said it, or as the entry has it now. */
+function setAgain(mode: SecretMode, fork: SecretForkPolicy): SetAgain {
+  const forks = fork === 'placeholder' ? ' --fork placeholder' : '';
+  return { args: `--value - --mode ${mode}${forks}`, losesTestValue: fork === 'test-value' };
+}
+
+/** What a refused change was, for the commands that its refusal offers. */
+interface RefusedChange {
+  repoKey: string;
+  key: string;
+  set?: SetAgain;
+  /** The key has a value now. */
+  exists: boolean;
+}
+
 /**
- * Build the structured next-action hint for a precondition failure.
- * Two options: re-read the digest and retry with --current, or skip the
- * precondition via --rotate-secret. The original argv is reconstructed
- * so the agent can relay the exact retry command verbatim.
+ * The structured next-action hint for a precondition failure. A person looks at the digest again, or rotates, which is not
+ * honoured for an agent. An agent states the current value. No offered command has a place for a value: on a command line it
+ * would be in the process list and in the transcript, so each one is read from stdin. That holds one value, so an agent
+ * overwrites in two commands.
  */
-function buildPreconditionNext(repoKey: string, key: string, originalArgs: string[]): NextAction {
-  const rotateCmd = [...originalArgs.filter((a) => a !== '--rotate-secret'), '--rotate-secret'];
+function buildPreconditionNext({ repoKey, key, set, exists }: RefusedChange): NextAction {
+  const target = `${repoKey} --key ${key}`;
+  const unsetRun = `rdc repo secret unset ${target}`;
+  const setRun = `rdc repo secret set ${target} ${set?.args}`;
+  if (isAiAsking()) {
+    const current = {
+      description: t('errors.precondition.next.options.current.description'),
+      run: `${unsetRun} --current -`,
+    };
+    const fresh = {
+      description: set?.losesTestValue
+        ? t('errors.precondition.next.options.freshNoTestValue.description')
+        : t('errors.precondition.next.options.fresh.description'),
+      run: `${setRun} --current ""`,
+    };
+    return {
+      summary: t('errors.precondition.next.agentSummary'),
+      options: [...(exists ? [current] : []), ...(set === undefined ? [] : [fresh])],
+    };
+  }
   return {
     summary: t('errors.precondition.next.summary'),
     options: [
@@ -124,7 +274,7 @@ function buildPreconditionNext(repoKey: string, key: string, originalArgs: strin
       },
       {
         description: t('errors.precondition.next.options.rotate.description'),
-        run: rotateCmd.join(' '),
+        run: `${set === undefined ? unsetRun : setRun} --rotate-secret`,
       },
     ],
   };
@@ -137,18 +287,29 @@ async function handleSecretGet(ref: string, options: SecretGetOptions): Promise<
   const entry = readRepositorySecret(await configService.getRepository(repoKey), options.key);
   if (!entry) {
     throw new ValidationError(
-      t('commands.repo.secret.get.notFound', { key: options.key, repository: name })
+      t('commands.repo.secret.get.notFound', {
+        key: options.key,
+        repository: name,
+      })
     );
   }
 
-  // Write-only model: NEVER return the plaintext value, regardless of caller. Digest lets the user verify "is this still the value I think it is" via the --current ceremony on a subsequent `set`.
+  // Write-only model: NEVER return the plaintext value, regardless of caller. Digest lets a person verify "is this still the expected value" via the --current ceremony on a subsequent `set`. An agent gets mode only: the digest is stable across reads and repos, so it would let an agent correlate secrets.
   const pointer = buildSecretPointer(repoKey, options.key);
-  const digest = shortFingerprint(entry.value);
+  const view = isAgentEnvironment()
+    ? { key: options.key, mode: entry.mode }
+    : {
+        key: options.key,
+        mode: entry.mode,
+        digest: shortFingerprint(entry.value),
+      };
+  // The fork policy is named only when the key opted in; the default `none` keeps the view as it was.
+  if (secretForkPolicy(entry) !== 'none') Object.assign(view, { fork: secretForkPolicy(entry) });
   const format = getOutputFormat();
   if (format === 'table') {
-    outputService.print([{ key: options.key, mode: entry.mode, digest }], 'table');
+    outputService.print([view], 'table');
   } else {
-    outputService.print({ key: options.key, mode: entry.mode, digest }, format);
+    outputService.print(view, format);
   }
   emit({ command: 'repo secret get', paths: [pointer], outcome: 'ok' });
 }
@@ -160,7 +321,14 @@ async function handleSecretList(ref: string): Promise<void> {
   const entries = listRepositorySecretKeyModes(await configService.getRepository(repoKey));
   const format = getOutputFormat();
   if (format !== 'table') {
-    outputService.print({ repository: repoKey, secrets: entries }, format);
+    // `fork` comes from the store, `lastChanged` from the audit log's last change of the key. No source holds which
+    // services read a key (the store has no consumer link), so `usedBy` is not reported rather than invented.
+    const changed = lastChangedByPointer((await configService.getCurrent())?.id);
+    const secrets = entries.map((entry) => {
+      const lastChanged = changed.get(buildSecretPointer(repoKey, entry.key));
+      return lastChanged === undefined ? entry : { ...entry, lastChanged };
+    });
+    outputService.print({ repository: repoKey, secrets }, format);
     return;
   }
   if (entries.length === 0) {
@@ -176,7 +344,7 @@ function runMutationGate(
   options: { current?: string; rotateSecret?: boolean; key: string },
   repoKey: string,
   config: NonNullable<Awaited<ReturnType<typeof configService.getCurrent>>>,
-  originalArgs: string[]
+  set?: SetAgain
 ): void {
   const knowledge: Record<string, string> = {};
   if (options.current !== undefined) {
@@ -196,30 +364,86 @@ function runMutationGate(
         command,
         paths: [entry.pointer],
         outcome: 'precondition_failed',
-        reason: err.failures.map((f) => f.reason).join('; '),
+        reason: err.failures.map((f) => auditReason(f.reason)).join('; '),
       });
       throw new PreconditionValidationError(
         err.message,
-        buildPreconditionNext(repoKey, options.key, originalArgs)
+        buildPreconditionNext({
+          repoKey,
+          key: options.key,
+          set,
+          exists: entry.previousValue !== undefined,
+        })
       );
     }
     throw err;
   }
 }
 
-async function handleSecretSet(ref: string, options: SecretSetOptions): Promise<void> {
+/** `--current -` reads the prior value from stdin, so the old secret stays off argv like the new one. */
+async function currentFromArgs<T extends { current?: string }>(options: T): Promise<T> {
+  return options.current === '-' ? { ...options, current: await readStdinValue() } : options;
+}
+
+/** The entry `set` writes: the policy and test value ride only when given, and the shared schema refuses a mismatch. */
+function secretEntryFromOptions(
+  mode: SecretMode,
+  value: string,
+  options: SecretSetOptions
+): {
+  mode: SecretMode;
+  value: string;
+  fork?: SecretForkPolicy;
+  testValue?: string;
+} {
+  const entry = {
+    mode,
+    value,
+    ...(options.fork === undefined || options.fork === 'none' ? {} : { fork: options.fork }),
+    ...(options.testValue === undefined ? {} : { testValue: options.testValue }),
+  };
+  // A test value is kept only under the test-value policy (the schema leaves it alone, `forkSecrets` ignores it).
+  if (options.testValue !== undefined && options.fork !== 'test-value') {
+    throw new ValidationError(TEST_VALUE_POLICY_MESSAGE);
+  }
+  const parsed = SecretEntrySchema.safeParse(entry);
+  if (!parsed.success)
+    throw new ValidationError(parsed.error.issues[0]?.message ?? POLICY_DEFAULTS.INVALID_SECRET);
+  return entry;
+}
+
+/** The refusals that need no stdin and no config: all run before anything is read. */
+function assertSetOptions(options: SecretSetOptions): void {
   if (options.current !== undefined && options.rotateSecret) {
     throw new ValidationError(t('errors.repo.secret.mutuallyExclusive'));
   }
+  // stdin holds one value: `-` on both --value and --current is refused before anything is read.
+  const stdinUses = [options.value, options.current, options.testValue].filter((v) => v === '-');
+  if (stdinUses.length > 1) {
+    throw new ValidationError(t('errors.repo.secret.stdinTwice'));
+  }
+  // A test value rides only under the test-value policy: refuse before stdin is read for it (ff9781c5.1).
+  if (options.testValue !== undefined && options.fork !== 'test-value') {
+    throw new ValidationError(TEST_VALUE_POLICY_MESSAGE);
+  }
+}
+
+async function handleSecretSet(ref: string, options: SecretSetOptions): Promise<void> {
+  assertSetOptions(options);
 
   // Mutating verb: resolve through the addressing model without readOnly.
   const { repoKey } = await resolveSecretRepoKey(ref);
   const value = options.value === '-' ? await readStdinValue() : options.value;
+  const gateOptions = await currentFromArgs(options);
   if (value.length === 0) {
     throw new ValidationError(t('errors.repo.secret.emptyValue'));
   }
 
   const mode: SecretMode = options.mode as SecretMode;
+  const entry = secretEntryFromOptions(mode, value, {
+    ...options,
+    testValue: options.testValue === '-' ? await readStdinValue() : options.testValue,
+  });
   const pointer = buildSecretPointer(repoKey, options.key);
   const previousEntry = readRepositorySecret(
     await configService.getRepository(repoKey),
@@ -233,33 +457,37 @@ async function handleSecretSet(ref: string, options: SecretSetOptions): Promise<
   runMutationGate(
     'repo secret set',
     { pointer, previousValue: previousEntry?.value, newValue: value },
-    options,
+    gateOptions,
     repoKey,
     config,
-    [
-      'rdc repo secret set',
-      repoKey,
-      `--key ${options.key}`,
-      `--value <new-value>`,
-      `--mode ${mode}`,
-    ]
+    setAgain(mode, (options.isForkGiven && options.fork) || secretForkPolicy(previousEntry ?? {}))
   );
 
-  await writeRepositorySecret(await configService.getResourceState(), repoKey, options.key, {
-    mode,
-    value,
-  });
+  await writeRepositorySecret(await configService.getResourceState(), repoKey, options.key, entry);
 
-  emit({
-    command: 'repo secret set',
-    paths: [pointer],
-    outcome: options.rotateSecret ? 'rotate_no_knowledge' : 'ok',
-    configId: config.id,
-    configVersion: config.version,
-  });
+  recordSecretChange(
+    {
+      command: 'repo secret set',
+      paths: [pointer],
+      outcome: options.rotateSecret ? 'rotate_no_knowledge' : 'ok',
+      configId: config.id,
+      configVersion: config.version,
+    },
+    {
+      ...splitRepoKey(repoKey),
+      key: options.key,
+      action: options.rotateSecret ? 'rotate' : 'set',
+      mode,
+    },
+    pointer
+  );
 
   outputService.success(
-    t('commands.repo.secret.set.success', { key: options.key, mode, repository: repoKey })
+    t('commands.repo.secret.set.success', {
+      key: options.key,
+      mode,
+      repository: repoKey,
+    })
   );
 }
 
@@ -276,7 +504,10 @@ async function handleSecretUnset(ref: string, options: SecretUnsetOptions): Prom
   );
   if (!previousEntry) {
     throw new ValidationError(
-      t('commands.repo.secret.get.notFound', { key: options.key, repository: name })
+      t('commands.repo.secret.get.notFound', {
+        key: options.key,
+        repository: name,
+      })
     );
   }
 
@@ -287,24 +518,30 @@ async function handleSecretUnset(ref: string, options: SecretUnsetOptions): Prom
   runMutationGate(
     'repo secret unset',
     { pointer, previousValue: previousEntry.value, newValue: undefined },
-    options,
+    await currentFromArgs(options),
     repoKey,
-    config,
-    ['rdc repo secret unset', repoKey, `--key ${options.key}`]
+    config
   );
 
   await deleteRepositorySecret(await configService.getResourceState(), name, repoKey, options.key);
 
-  emit({
-    command: 'repo secret unset',
-    paths: [pointer],
-    outcome: options.rotateSecret ? 'rotate_no_knowledge' : 'ok',
-    configId: config.id,
-    configVersion: config.version,
-  });
+  recordSecretChange(
+    {
+      command: 'repo secret unset',
+      paths: [pointer],
+      outcome: options.rotateSecret ? 'rotate_no_knowledge' : 'ok',
+      configId: config.id,
+      configVersion: config.version,
+    },
+    { ...splitRepoKey(repoKey), key: options.key, action: 'unset', mode: null },
+    pointer
+  );
 
   outputService.success(
-    t('commands.repo.secret.unset.success', { key: options.key, repository: repoKey })
+    t('commands.repo.secret.unset.success', {
+      key: options.key,
+      repository: repoKey,
+    })
   );
 }
 
@@ -353,15 +590,24 @@ export function registerRepoSecretCommands(repoCommand: Command): void {
         .choices(['env', 'file'])
         .default('file')
     )
+    .addOption(
+      new Option('--fork <policy>', t('commands.repo.secret.forkOption'))
+        .choices([...SECRET_FORK_POLICIES])
+        .default('none')
+    )
+    .option('--test-value <value>', t('commands.repo.secret.testValueOption'))
     .option('--current <value>', t('commands.repo.secret.currentOption'))
     .option('--rotate-secret', t('commands.repo.secret.rotateOption'))
-    .action(async (ref: string, options: SecretSetOptions) => {
+    .action(async (ref: string, options: SecretSetOptions, command: Command) => {
       try {
         const m = options.mode as string;
         if (m !== 'env' && m !== 'file') {
           throw new ValidationError(t('errors.repo.secret.badMode', { mode: m }));
         }
-        await handleSecretSet(ref, options);
+        await handleSecretSet(ref, {
+          ...options,
+          isForkGiven: command.getOptionValueSource('fork') === 'cli',
+        });
       } catch (error) {
         handleError(error);
       }
@@ -382,4 +628,6 @@ export function registerRepoSecretCommands(repoCommand: Command): void {
         handleError(error);
       }
     });
+  rulesOn(secret, 'set', [excludes('current', 'rotate-secret')]);
+  rulesOn(secret, 'unset', [excludes('current', 'rotate-secret')]);
 }

@@ -1,0 +1,71 @@
+{
+  "command": "backup cancel",
+  "family": "lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.steps.connect.title",
+      "emits": ["config", "ssh_connect", "renet_provision"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "cancel-units",
+      "titleKey": "console.animations.steps.backupCancel.title",
+      "emits": [],
+      "internal": ["stop-backup-units", "renet_run"]
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "--machine",
+      "required": true
+    },
+    "strategy": {
+      "from": "args",
+      "path": "strategy"
+    },
+    "cancelled": {
+      "from": "output"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.end.backupCancelled.badge",
+      "summaryKey": "console.animations.end.backupCancelled.summary",
+      "next": "backup status -m {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.end.backupCancelFailed.summary",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "run_planned is not emitted yet (D3): the CLI fallback plan from this overlay is used until renet announces its step keys",
+    "executor legs `account`, `routing`, `executor_start` exist only on a served run (request-timing.ts), not in a local `rdc` run",
+    "the `backup-cancel` command kind (job_command_kinds.go backupCancelScript) runs `systemctl stop` per unit in one shell and prints `cancelled <unit>` for each that was active: no step events, so `renet_run` is the whole machine leg; the units actually stopped are known only from stdout lines after the run",
+    "a strategy whose units were not running ends as success with a notRunning info line, which is data only after the run (parsed from stdout)",
+    "cancelling a cancel is not offered (cancel none): the command is a single short systemctl call"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/executor/command-kind-session.ts:46",
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/command-kind-session.ts:88",
+      "packages/cli/src/services/executor/command-kind-session.ts:60",
+      "private/renet/cmd/renet/job_command_kinds.go:131",
+      "packages/cli/src/commands/backup-ops.ts:185",
+      "packages/cli/src/commands/backup-ops.ts:213"
+    ]
+  }
+}

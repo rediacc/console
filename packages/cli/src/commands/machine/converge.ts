@@ -59,12 +59,13 @@ function settleConvergeOutcome(
   format: OutputFormat
 ): boolean {
   const report = parseConvergeReport(result.stdout);
+  // A failed pass with a report sets its code before the report prints, so the JSON envelope says success:false.
+  if (report && !result.success) setExitCode(result.exitCode > 0 ? result.exitCode : 1);
   if (report && format === 'table') renderConvergeReport(report, machineName);
   else if (report) outputService.print(report, format);
   if (result.success) return true;
   // Without a report nothing explained the failure yet; with one, its lines named each failed repo.
-  if (report) setExitCode(result.exitCode > 0 ? result.exitCode : 1);
-  else
+  if (!report)
     renderLocalExecutionFailure(
       result,
       t('commands.machine.converge.failed', { machine: machineName })
@@ -168,6 +169,8 @@ export async function convergeAfterSetup(
     remoteRenetPath: string;
     datastore?: string;
     routerRefreshDue: boolean;
+    /** Its host and port. */
+    host: string;
   },
   options: { converge?: boolean; debug?: boolean }
 ): Promise<void> {
@@ -179,7 +182,10 @@ export async function convergeAfterSetup(
   const executorRefreshed = report !== null && countConvergeResults(report).converged > 0;
   const refresh = routerRefreshAfterPass({ due: session.routerRefreshDue, summary: null });
   if (refresh && !executorRefreshed) {
-    if (await renetProvisioner.refreshRouter(session.sftp, session.remoteRenetPath)) {
+    // The job of the setup can have restarted it already, in this process or in another.
+    const { sftp, remoteRenetPath, host } = session;
+    const named = { name: machineName, host };
+    if (await renetProvisioner.refreshRouter(sftp, remoteRenetPath, named, true)) {
       outputService.info(t('commands.machine.converge.routerRefreshed', { machine: machineName }));
     }
   }

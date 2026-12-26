@@ -1,6 +1,7 @@
 ---
 import { createTranslator } from '../i18n/utils';
 import type { Language } from '../i18n/types';
+import Sentences from './Sentences.astro';
 
 interface Props {
   lang: Language;
@@ -11,5 +12,7 @@ const { t } = createTranslator(lang);
 ---
 
 <div class="cf-guarantee-strip">
-  <p class="cf-guarantee-text">{t('pages.pricing.trustSection.corporateGuarantee')}</p>
+  <p class="cf-guarantee-text">
+    <a href={`/${lang}/docs/leaving-rediacc`}><Sentences text={t('pages.pricing.trustSection.corporateGuarantee')} lang={lang} /></a>
+  </p>
 </div>

@@ -1,0 +1,75 @@
+Zásady vrátenia platieb
+Dátum účinnosti: 28. januára 2027
+
+1. Prehľad
+
+Tieto Zásady vrátenia platieb určujú podmienky vrátenia platieb za predplatné platformy Rediacc a za odborné služby. Chceme, aby ste boli s našimi službami spokojní, a žiadosti o vrátenie platby vybavujeme férovo a transparentne. Tieto zásady neobmedzujú žiadne právo, ktoré vám priznáva zákon.
+
+Ak ste nakúpili cez resellera, o vrátenie ceny požiadajte, prosím, resellera, pretože ste zaplatili jemu. Vaše zákonné práva voči nám zostávajú zachované.
+
+2. Predplatné platformy
+
+Rediacc ponúka viacero úrovní predplatného našej platformy na automatizáciu infraštruktúry. Na platené predplatné sa vzťahujú tieto podmienky:
+
+2.1 Bezplatná úroveň
+
+Balík Free je bez poplatku a nevyžaduje platobné údaje, preto sa naň vrátenie platby nevzťahuje. Je to záložný balík, na ktorý sa váš účet vráti po skončení plateného predplatného.
+
+2.2 Platené úrovne
+
+Platené predplatné (Professional a Business) sa účtuje vopred, mesačne alebo ročne. Ceny uvádza náš cenník <https://www.rediacc.com/sk/pricing>. Balíky Enterprise sa dojednávajú osobitne, cez autorizovaného partnera alebo priamo so spoločnosťou Rediacc. Keďže sa tieto služby dodávajú digitálne a zdroje sa prideľujú pri začatí plateného predplatného, platby za predplatné sa spravidla nevracajú. Neobmedzuje to vrátenie platby, na ktoré vám dáva právo zákon vašej krajiny, napríklad pre vadu.
+
+Platia však tieto pravidlá:
+
+- Fakturácia vopred: Professional a Business sa fakturujú vopred, mesačne alebo ročne. Balík Free nevyžaduje žiadnu platbu, takže tím si môže produkt pred kúpou vyskúšať.
+- Výpadok služby: Ak platforma zaznamená dlhší výpadok (viac ako 48 po sebe nasledujúcich hodín), ktorý nespôsobila plánovaná údržba, môžete požiadať o kredit za dni výpadku. Rovnako ako Kredit za služby znižuje vaše ďalšie faktúry a nevypláca sa v peniazoch. Ak sa predplatné skončí skôr, než sa kredit vyčerpá, predĺžime predplatné o dni, ktoré zostatok pokryje. Ak vám ten istý výpadok dáva aj Kredit za služby podľa Dohody o úrovni služieb <https://www.rediacc.com/sk/service-level-agreement>, dostanete vyšší z nich, nie oba.
+- Chyby fakturácie: Ak vám bola účtovaná nesprávna suma (napr. dvojitá platba, nesprávna úroveň), chybne účtovanú sumu vám vrátime v plnej výške.
+- Odstúpenie spotrebiteľa: Ak ste spotrebiteľ a od objednávky odstúpite do štrnástich (14) dní, platbu vrátime tak, ako uvádza poučenie o odstúpení od zmluvy v Obchodných podmienkach <https://www.rediacc.com/sk/terms-of-service>.
+- Kredity pre Rediacc AI: Nevyužité kredity spravidla nevraciame. Peniaze za kredity, ktoré ste zaplatili a nevyužili, vrátime len vtedy, ak (a) zastavíme Rediacc AI, (b) ukončíme vaše Predplatné Enterprise a vy ste to nezavinili, (c) ukončíte ho zo závažného dôvodu, ktorý sme spôsobili, (d) skončí sa, pretože nesúhlasíte s našou zmenou, pri ktorej vám Obchodné podmienky alebo Zmluva o spracúvaní osobných údajov dovoľujú ho ukončiť (prevod zmluvy na inú spoločnosť, nový Ďalší sprostredkovateľ alebo nové Podmienky), alebo (e) to vyžaduje zákon. V týchto prípadoch ich vrátime aj bez žiadosti. Kredity, ktoré sme vám dali bez platby, nikdy nepreplácame. Podrobnosti uvádza bod 7.1 Obchodných podmienok <https://www.rediacc.com/sk/terms-of-service>.
+
+2.3 Ročné predplatné
+
+Ročné predplatné možno kedykoľvek vypovedať. Po výpovedi vám prístup zostáva do konca prebiehajúceho fakturačného obdobia a potom sa váš účet vráti na balík Free. Za zvyšné mesiace ročného predplatného sa nevracia žiadna pomerná časť platby, pokiaľ vám právo na vrátenie nedávajú Obchodné podmienky alebo zákon. Ročné predplatné firmy sa po uplynutí roka predlžuje, okrem prípadov, keď je predtým vypovedané alebo keď bod 7.3 Obchodných podmienok uvádza, že sa skončí. Ročné predplatné spotrebiteľa sa po uplynutí roka končí a samo sa nepredlžuje.
+
+3. Odborné služby
+
+Odborné služby ponúkame len firmám. Rediacc ponúka odborné služby vrátane posúdenia architektúry, pomoci s migráciou, vývoja integrácií na mieru a vyhradenej podpory, účtované hodinovou sadzbou uvedenou v cenovej ponuke alebo v objednávkovom formulári. Na vrátenie platby sa vzťahujú tieto podmienky:
+
+- Pred začatím prác: Vrátenie celej platby, ak objednávku zrušíte skôr, než sa vykoná akákoľvek práca
+- Počas zákazky: Vyfakturujeme vám len odpracované hodiny. Platbu za nevyužité vopred zaplatené hodiny vám vrátime
+- Spory o kvalitu: Ak nie ste spokojní, povedzte nám to, prosím, čo najskôr, aby sme to mohli napraviť. Vaše zákonné práva zostávajú zachované.
+- Minimálny rozsah zákazky: Niektoré balíky služieb majú minimálny záväzok. Zrušenie pred uplynutím minimálneho obdobia môže byť spojené s poplatkom za zrušenie podľa vašej zmluvy o službách
+
+4. Ako požiadať o vrátenie platby
+
+Ak chcete požiadať o vrátenie platby, napíšte na contact@rediacc.com <mailto:contact@rediacc.com> a uveďte tieto údaje:
+
+- e-mailovú adresu svojho účtu
+- predplatné alebo službu, za ktorú žiadate vrátenie platby
+- dôvod žiadosti o vrátenie platby
+- príslušné čísla objednávok alebo faktúr
+
+Snažíme sa odpovedať na všetky žiadosti o vrátenie platby do 5 pracovných dní.
+
+5. Spracovanie vrátenia platby
+
+O žiadosti o vrátenie platby rozhodneme bez zbytočného odkladu. Schválené vrátenie platby vyplatíme do štrnástich (14) dní po tom, čo ho potvrdíme. Vrátenie platby, na ktoré má spotrebiteľ zo zákona právo po odstúpení od zmluvy, uplatnení zľavy z ceny alebo ukončení zmluvy, vyplatíme do štrnástich (14) dní po tom, čo nám vyhlásenie dôjde. Platbu vraciame bankovým prevodom na účet, z ktorého platba prišla, v mene faktúry. Poplatky našej banky znášame my. Vrátenie platby, na ktoré má spotrebiteľ zo zákona právo, ho nič nestojí. Dostanete dobropis. Súhlasíte s tým, že touto platbou je váš nárok na vrátenie platby vyrovnaný, aj keď za vás zaplatil niekto iný. Ak účet, z ktorého platba prišla, už neexistuje, zaplatíme na iný účet vedený na vaše meno po tom, čo nám preukážete, že je váš. Iným osobám platby nevraciame, pokiaľ to nevyžaduje zákon.
+
+To, kedy sa potom suma objaví na vašom výpise, závisí od vašej banky alebo poskytovateľa platobných služieb.
+
+6. Položky, za ktoré sa platba nevracia
+
+Pokiaľ vám právo na vrátenie nedáva zákon alebo Obchodné podmienky, platba sa nevracia za tieto položky:
+
+- už vyfakturované fakturačné obdobia, ktoré sa začali, okrem prípadov podľa bodu 2.2
+- hodiny odborných služieb, ktoré už boli dodané a prijaté
+- poplatky, ktoré vznikli v dôsledku toho, že ste porušili Obchodné podmienky <https://www.rediacc.com/sk/terms-of-service>
+- nevyužité kredity pre Rediacc AI, okrem prípadov podľa bodu 2.2
+
+7. Zmeny týchto zásad
+
+Tieto Zásady vrátenia platieb môžeme priebežne aktualizovať. Zmeny zverejníme na tejto stránke s aktualizovaným dátumom účinnosti. Na transakciu sa vzťahujú zásady platné v čase vášho nákupu.
+
+Máte otázky?
+
+Ak máte otázky k vráteniu platieb alebo potrebujete pomoc, napíšte nám na contact@rediacc.com <mailto:contact@rediacc.com>.

@@ -4,13 +4,16 @@
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.r2_bucket_copy --copy   --from SRC --to DST [--jurisdiction eu] [--dry-run]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.r2_bucket_copy --verify --from SRC --to DST [--jurisdiction eu] [--deep]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.r2_bucket_copy --relocate --from B --from-jurisdiction default --to B --to-jurisdiction eu [--write]
-    PYTHONPATH=.ci python3 -m rediacc_ci.ops.r2_bucket_copy --verify --from B --from-jurisdiction default --to B --to-jurisdiction eu [--deep]
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.r2_bucket_copy --verify --from B --from-jurisdiction default --to B --to-jurisdiction eu [--deep | --stored-md5]
 
 It reuses the `r2_promote` plumbing (listing, retried `aws s3api copy-object`, `check_sizes`) with the bucket made a parameter, so there is one copy path and no rclone.
 
 COPY. Every object moves with one server-side CopyObject and `--metadata-directive COPY`, so content type, cache control and user metadata arrive as the source had them. The run is re-runnable: a key whose destination has the same size and is not older than the source is skipped (`r2_promote.unchanged`), so a second run copies only the delta. That rule sees new keys, size changes and newer sources; a metadata-only change on a source object (same size, same bytes) is NOT detected and is not re-copied. A same-size change of the bytes under an older mtime is caught by the single-part ETag comparison and re-copied. Nothing is deleted from the destination. An object over `COPY_OBJECT_MAX_BYTES` (5 GiB) is refused for the whole run before anything is copied (`check_sizes`); `--inventory` lists each such object so the live inventory shows them first.
 
 VERIFY. Exit 0 only when the destination holds the same key set, the same object count and the same total size as the source, and per key the same size, plus the same ETag where both sides report a single-part one (no `-` in it), which catches same-size content drift. Any difference is printed and exits 1. `--deep` adds a sha256 of every key on both sides (each object is read in full from both endpoints), which catches what a listing cannot: a multipart ETag, or same-size bytes that differ.
+`--stored-md5` compares the MD5 R2 itself keeps for every object (the ETag of a single-part upload) from the two listings alone, with no download. An object without a plain MD5 on both sides has nothing to compare, so the run is refused with exit 2 naming it, and never reads as a pass.
+
+RATE. `--relocate` and `--deep` download at no more than `--max-down-mb-s` megabytes a second (default and most: 5), averaged per object: one object arrives at line speed, then the run waits until the average holds. An upload is not limited.
 
 JURISDICTION. R2 jurisdiction is set when a bucket is created and `.eu.` is the only endpoint that sees an EU bucket: without `--jurisdiction eu` a default-jurisdiction bucket of the same name appears with no error. The flag rewrites the endpoint host to `<account>.eu.r2.cloudflarestorage.com` and applies to BOTH buckets, because one CopyObject goes to one endpoint; `--copy` between jurisdictions is refused by construction.
 
@@ -29,6 +32,8 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
+from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
 from rediacc_ci import log
@@ -39,7 +44,7 @@ from rediacc_ci.ops import observability_volume as ov
 from rediacc_ci.well_known import CF_API_BASE
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Callable, Iterator, Mapping, Sequence
 
 SELF = "r2_bucket_copy"
 RETRY_DELAY_S = 5.0
@@ -60,11 +65,46 @@ PUT_FIELDS = (
     ("Expires", "--expires"),
 )
 HASH_CHUNK = 1 << 20
+EXIT_REFUSED = 2
+MD5_RE = re.compile(r"^[0-9a-f]{32}$")
+# The most a run may download, in megabytes a second: a full-speed copy starved the workstation's line on 2026-12-23.
+MAX_DOWN_MB_S = 5.0
 SETTING_KINDS = ("cors", "lifecycle", "notifications")
 
 
 class CopyError(Exception):
     """A refusal; the message is the whole explanation."""
+
+
+class Pacer:
+    """Holds the average download rate at `mb_s`: each paced block waits until its bytes would have taken that long."""
+
+    def __init__(
+        self,
+        mb_s: float,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self.bytes_s = mb_s * 1_000_000
+        self.clock = clock
+        self.sleep = sleep
+
+    @contextmanager
+    def paced(self) -> Iterator[list[int]]:
+        """Yields a list the block appends its byte counts to."""
+        spent: list[int] = []
+        start = self.clock()
+        yield spent
+        wait = sum(spent) / self.bytes_s - (self.clock() - start)
+        if wait > 0:
+            self.sleep(wait)
+
+
+def down_rate(text: str) -> float:
+    rate = float(text)
+    if not 0 < rate <= MAX_DOWN_MB_S:
+        raise argparse.ArgumentTypeError("must be above 0 and at most %g" % MAX_DOWN_MB_S)
+    return rate
 
 
 def default_endpoint() -> str:
@@ -337,18 +377,25 @@ def file_sha256(path: str) -> str:
     return digest.hexdigest()
 
 
-def object_sha256(endpoint: str, bucket: str, key: str) -> str:
+def paced_fetch(pacer: Pacer, endpoint: str, bucket: str, key: str, path: str) -> dict:
+    with pacer.paced() as spent:
+        head = fetch_object(endpoint, bucket, key, path)
+        spent.append(os.path.getsize(path))
+    return head
+
+
+def object_sha256(pacer: Pacer, endpoint: str, bucket: str, key: str) -> str:
     with tempfile.TemporaryDirectory(prefix="r2-relocate.") as tmp:
         path = os.path.join(tmp, "object")
-        fetch_object(endpoint, bucket, key, path)
+        paced_fetch(pacer, endpoint, bucket, key, path)
         return file_sha256(path)
 
 
-def move_object(src_ep: str, src: str, dst_ep: str, dst: str, key: str) -> None:
+def move_object(pacer: Pacer, src_ep: str, src: str, dst_ep: str, dst: str, key: str) -> None:
     """GetObject from one endpoint, PutObject to the other, through a temporary file."""
     with tempfile.TemporaryDirectory(prefix="r2-relocate.") as tmp:
         path = os.path.join(tmp, "object")
-        store_object(dst_ep, dst, key, path, fetch_object(src_ep, src, key, path))
+        store_object(dst_ep, dst, key, path, paced_fetch(pacer, src_ep, src, key, path))
 
 
 class Settings:
@@ -468,13 +515,23 @@ def settings_differences(src: dict[str, list], dst: dict[str, list]) -> list[str
 
 
 def deep_differences(
-    src_ep: str, src: str, dst_ep: str, dst: str, keys: Sequence[str]
+    pacer: Pacer, src_ep: str, src: str, dst_ep: str, dst: str, keys: Sequence[str]
 ) -> list[str]:
     return [
         "sha256 differs: %s" % key
         for key in keys
-        if object_sha256(src_ep, src, key) != object_sha256(dst_ep, dst, key)
+        if object_sha256(pacer, src_ep, src, key) != object_sha256(pacer, dst_ep, dst, key)
     ]
+
+
+def without_md5(src: Sequence[r2_promote.Obj], dst: Sequence[r2_promote.Obj]) -> list[str]:
+    """The keys both sides hold where either ETag is not a plain MD5: nothing stored compares them."""
+    tags = {o.rel: o.etag for o in dst}
+    return sorted(
+        o.rel
+        for o in src
+        if o.rel in tags and not (MD5_RE.match(o.etag) and MD5_RE.match(tags[o.rel]))
+    )
 
 
 def _sides(
@@ -497,6 +554,7 @@ def relocate(
     jurisdictions: tuple[str | None, str | None],
     *,
     write: bool = False,
+    mb_s: float = MAX_DOWN_MB_S,
 ) -> int:
     """Stream the delta of `src` (at `src_ep`) into `dst` (at `dst_ep`), copy the bucket settings, then verify both. Returns the exit status."""
     src_j, dst_j = jurisdictions
@@ -519,8 +577,9 @@ def relocate(
             print("%s: would copy the bucket settings" % SELF)
         print("%s: dry run, nothing written (pass --write to relocate)" % SELF)
         return 0
+    pacer = Pacer(mb_s)
     for obj in todo:
-        move_object(src_ep, src, dst_ep, dst, obj.rel)
+        move_object(pacer, src_ep, src, dst_ep, dst, obj.rel)
     if changes:
         settings.write(dst, dst_j, wanted)
     return verify_across(src_ep, src, dst_ep, dst, settings, jurisdictions, deep=False)
@@ -535,13 +594,24 @@ def verify_across(
     jurisdictions: tuple[str | None, str | None],
     *,
     deep: bool,
+    stored_md5: bool = False,
+    mb_s: float = MAX_DOWN_MB_S,
 ) -> int:
-    """Listing parity, then (with `deep`) a sha256 per key, then (with `settings`) the bucket settings equal."""
+    """Listing parity, then (with `deep`) a sha256 per key, then (with `settings`) the bucket settings equal. With `stored_md5` every object must carry a plain MD5 on both sides, which parity then compared; one that does not is a refusal (2)."""
     reader, writer = _sides(src_ep, src, dst_ep, dst)
     source, dest = reader.list_tree(""), writer.list_tree("")
     problems = parity(source, dest)
+    bare = without_md5(source, dest) if stored_md5 else []
+    if bare and not problems:
+        for key in bare[:50]:
+            print("%s: no plain MD5 on both sides: %s" % (SELF, key), file=sys.stderr)
+        print(
+            "%s: refused, %d object(s) have no stored checksum to compare" % (SELF, len(bare)),
+            file=sys.stderr,
+        )
+        return EXIT_REFUSED
     if deep and not problems:
-        problems += deep_differences(src_ep, src, dst_ep, dst, [o.rel for o in source])
+        problems += deep_differences(Pacer(mb_s), src_ep, src, dst_ep, dst, [o.rel for o in source])
     if settings is not None:
         problems += settings_differences(
             settings.read(src, jurisdictions[0]), settings.read(dst, jurisdictions[1])
@@ -555,7 +625,7 @@ def verify_across(
         )
         return 1
     print(
-        "%s: parity %s -> %s: %d object(s), %d bytes%s%s"
+        "%s: parity %s -> %s: %d object(s), %d bytes%s%s%s"
         % (
             SELF,
             src,
@@ -563,6 +633,7 @@ def verify_across(
             len(source),
             sum(o.size for o in source),
             ", sha256 equal per key" if deep else "",
+            ", stored MD5 equal for all %d object(s)" % len(source) if stored_md5 else "",
             ", bucket settings equal" if settings is not None else "",
         )
     )
@@ -600,7 +671,17 @@ def main(
     parser.add_argument("--endpoint")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--write", action="store_true", help="--relocate: write (default: print)")
-    parser.add_argument("--deep", action="store_true", help="--verify: sha256 every key")
+    depth = parser.add_mutually_exclusive_group()
+    depth.add_argument("--deep", action="store_true", help="--verify: sha256 every key")
+    depth.add_argument(
+        "--stored-md5", action="store_true", help="--verify: compare the MD5s R2 keeps, no download"
+    )
+    parser.add_argument(
+        "--max-down-mb-s",
+        type=down_rate,
+        default=MAX_DOWN_MB_S,
+        help="--relocate and --deep: the download limit in MB/s (at most %g)" % MAX_DOWN_MB_S,
+    )
     args = parser.parse_args(argv)
     env = os.environ if env is None else env
     if not args.inventory and not (args.src and args.dst):
@@ -614,6 +695,8 @@ def main(
         parser.error("--relocate needs --from-jurisdiction and --to-jurisdiction")
     if across and not (args.relocate or args.verify):
         parser.error("--from-jurisdiction and --to-jurisdiction apply to --relocate and --verify")
+    if args.stored_md5 and not args.verify:
+        parser.error("--stored-md5 applies to --verify")
     try:
         base = args.endpoint or os.environ.get("CLOUDFLARE_R2_ENDPOINT") or default_endpoint()
         if args.inventory:
@@ -627,15 +710,44 @@ def main(
             src_ep, dst_ep = endpoint_for(base, sides[0]), endpoint_for(base, sides[1])
             settings = settings_from_env(env, transport or ov.real_transport)
             if args.relocate:
-                return relocate(src_ep, src, dst_ep, dst, settings, sides, write=args.write)
-            return verify_across(src_ep, src, dst_ep, dst, settings, sides, deep=args.deep)
+                return relocate(
+                    src_ep,
+                    src,
+                    dst_ep,
+                    dst,
+                    settings,
+                    sides,
+                    write=args.write,
+                    mb_s=args.max_down_mb_s,
+                )
+            return verify_across(
+                src_ep,
+                src,
+                dst_ep,
+                dst,
+                settings,
+                sides,
+                deep=args.deep,
+                stored_md5=args.stored_md5,
+                mb_s=args.max_down_mb_s,
+            )
         endpoint = endpoint_for(base, args.jurisdiction)
         if args.copy:
             return copy(endpoint, src, dst, args.dry_run)
-        if args.deep:
+        if args.deep or args.stored_md5:
             if src == dst:
                 raise CopyError("source and destination are the same bucket: %s" % src)
-            return verify_across(endpoint, src, endpoint, dst, None, (None, None), deep=True)
+            return verify_across(
+                endpoint,
+                src,
+                endpoint,
+                dst,
+                None,
+                (None, None),
+                deep=args.deep,
+                stored_md5=args.stored_md5,
+                mb_s=args.max_down_mb_s,
+            )
         return verify(endpoint, src, dst)
     except CopyError as exc:
         log.error(str(exc))

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
+
 /**
  * Generates `packages/www/src/i18n/client/<locale>.json` for every site locale.
  *
  * WHY THIS EXISTS
  *
- * `src/i18n/utils.ts` statically imports all thirteen locale catalogs (9.28 MB on disk).
+ * `src/i18n/utils.ts` statically imports the catalogs of all languages (many megabytes on disk).
  * Until 2026-08 `src/i18n/react.ts` reached that module, so `useTranslation` in eighteen
  * hydrated islands dragged every catalog into the shared React vendor chunk that BaseLayout
  * loads on every route: 6,708,716 bytes of one asset, 89.5% of the homepage's shipped
@@ -23,11 +24,12 @@
  * Run: `npm run i18n:generate-client -w @rediacc/www`
  */
 
-import { SITE_LOCALES, type SiteLocale } from '@rediacc/locales';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { DEFAULT_LOCALE, SITE_LOCALES, type SiteLocale } from '@rediacc/locales';
+import { withEnglishLegal } from '../src/i18n/legal-branches.ts';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const wwwRoot = path.resolve(scriptDir, '..');
@@ -70,10 +72,9 @@ type BundleName = keyof typeof BUNDLES;
  * here and smoke-checked below:
  *   client
  *     contactModal.subjects.${s}                       ContactModal, ContactForm
- *     navigation.${titleKey}                           PersonaMegaMenu
- *     pages.solutionPages.${contentKey}.hero.title     MegaMenu, Sidebar
  *   client-route
  *     hero.install.tabs.${key}                         InstallMethods, DownloadsList
+ *     pages.contractNotice.${kind}, fields, hints      ContractNoticeForm
  *     pages.downloads.architectures.${file.arch}       DownloadsList
  *     pages.downloads.platforms.${activePlatform}      DownloadsList
  *     pages.install.methods.${method.id}.title         InstallMethods
@@ -86,22 +87,49 @@ const CLIENT_KEY_PATHS: Record<BundleName, readonly string[]> = {
     // Its two siblings, added with the captcha recovery path: a widget that fails to mount now says so and offers a retry, and both strings render inside client islands (ContactForm, ContactModal, NewsletterSignup, SPRoiCalculator).
     'captchaUnavailable',
     'captchaRetry',
-    'common',
+    'common.buttons.close',
+    'common.close',
+    'common.search',
     'contactModal',
-    // LearnMenu renders the six docs categories by their translated LABEL while routing on the English identifier. It is a client island, so without this the panel shipped "documentation.categories.tutorials" as visible text -- caught in the browser, not by the type checker, because an unresolved t() key is a perfectly valid string.
-    'documentation.categories',
-    'footer',
-    'navigation',
-    'newsletter',
+    // Only the labels an island still renders: SiteNav.astro and Footer.tsx are server-rendered HTML, so their copy never ships here.
+    // `blog` and `docs` are the names of the two groups of search results.
+    'navigation.blog',
+    'navigation.docs',
+    'navigation.search',
+    'navigation.selectLanguage',
+    'newsletter.description',
+    'newsletter.errorGeneric',
+    'newsletter.errorRequiredEmail',
+    'newsletter.pageDescription',
+    'newsletter.pageTitle',
+    'newsletter.placeholder',
+    'newsletter.privacyNote',
+    'newsletter.returnPopup',
+    'newsletter.roiGate',
+    'newsletter.subscribe',
+    'newsletter.successMessage',
+    'newsletter.title',
+    // The menu "Location and language" (PlaceMenu), in the header and the footer of every page. The names of parts of
+    // countries and the two lines are those of the page on availability.
+    'pages.availability.areas',
+    'pages.availability.choice.guessed',
+    'pages.availability.choice.placeholder',
+    'placeMenu',
+    // The savings calculator's contact-sales line above 40 servers, rendered by SPRoiCalculator through useTranslation.
+    'pages.pricing.finalCta.buttons.talkToSales',
     'pages.solutionPages.leadMagnetButton',
     'pages.solutionPages.leadMagnetModal',
-    'pages.solutionPages.*.hero.title',
     'regionPicker',
-    'solutions.categories',
     // The tutorial player's chapters track label, read by TutorialVideoPlayer through useTranslation. Video.js's own control strings come from its shipped locale packs, not from here.
     'video.player',
   ],
-  'client-route': ['hero.install.tabs', 'pages.downloads', 'pages.install', 'pages.partners.form'],
+  'client-route': [
+    'hero.install.tabs',
+    'pages.contractNotice',
+    'pages.downloads',
+    'pages.install',
+    'pages.partners.form',
+  ],
 };
 
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
@@ -210,7 +238,7 @@ function graft(source: Json, target: { [k: string]: Json }, dotted: string): boo
   return true;
 }
 
-function readCatalog(locale: SiteLocale): Json {
+function readCatalog(locale: SiteLocale): { [k: string]: Json } {
   const file = path.join(translationsDir, `${locale}.json`);
   if (!fs.existsSync(file)) {
     fail(
@@ -221,7 +249,7 @@ function readCatalog(locale: SiteLocale): Json {
     );
   }
   try {
-    return JSON.parse(fs.readFileSync(file, 'utf8')) as Json;
+    return JSON.parse(fs.readFileSync(file, 'utf8')) as { [k: string]: Json };
   } catch (error) {
     fail(`${path.relative(wwwRoot, file)} is not valid JSON: ${(error as Error).message}`);
   }
@@ -275,7 +303,8 @@ if (overlap.length > 0) {
 }
 
 function buildSlice(bundle: BundleName, locale: SiteLocale): string {
-  const catalog = readCatalog(locale);
+  // The browser gets the English legal text where the language has none, as the server shows it.
+  const catalog = withEnglishLegal(readCatalog(locale), readCatalog(DEFAULT_LOCALE));
   const slice: { [k: string]: Json } = {};
   const missing: string[] = [];
   for (const leaf of WANTED[bundle]) {
@@ -315,6 +344,7 @@ export const CLIENT_DIRS: Record<BundleName, string> = {
 };
 
 type ClientBundleName = BundleName;
+
 export type { ClientBundleName };
 
 // ─── The control: the allowlist must cover the islands ────────────────────────

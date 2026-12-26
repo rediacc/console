@@ -49,6 +49,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { nameInputProblem } from '../ci-runner/input-hash';
 import { globToRegExp } from '../ci-runner/run';
+import { controlRecorder, summarizeControls } from '../lib/controls.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LOCK = path.join(REPO_ROOT, 'scripts', 'ci-runner', 'gates.lock.json');
@@ -196,11 +197,7 @@ function pathsOriginFindings(
 }
 
 function selftest(): number {
-  let fail = 0;
-  const check = (name: string, ok: boolean): void => {
-    if (!ok) fail += 1;
-    process.stdout.write(`  ${ok ? 'PASS' : 'FAIL'}  ${name}\n`);
-  };
+  const { cases, check } = controlRecorder();
   const run = (
     entries: LockEntry[],
     tracked: string[],
@@ -393,7 +390,7 @@ function selftest(): number {
     );
   }
 
-  return fail === 0 ? 0 : 1;
+  return summarizeControls(cases);
 }
 
 function main(): number {

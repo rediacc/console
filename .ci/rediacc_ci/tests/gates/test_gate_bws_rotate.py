@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import contextlib
 import importlib.util
+import json
 import os
 import pty as pty_module
 import re
@@ -53,6 +54,7 @@ FIXTURE_CLIENT = "fixture-client-one"
 FIXTURE_TOKEN = "0.%s.fixture-secret:fixture-key" % FIXTURE_CLIENT
 # The token "already installed", so check 3 has two different things to compare.
 INSTALLED_TOKEN = "0.fixture-client-zero.old-secret:old-key"
+RELEASE_PROJECT = "2b5e33f9-b5ae-4ecc-972d-b36f00b0f86a"
 
 
 def _load_module():
@@ -89,8 +91,8 @@ def seed(root: Path, rows: int = 44) -> None:
         'python3 -c "\n'
         "import json,sys\n"
         "n=int(sys.argv[1])\n"
-        "print(json.dumps([{'id':'i%%d'%%i,'key':'K%%d'%%i,'value':'v%%d'%%i} for i in range(n)]))\n"
-        '" "$n"\n' % (FIXTURE_TOKEN, rows, INSTALLED_TOKEN),
+        "print(json.dumps([{'id':'i%%d'%%i,'key':'K%%d'%%i,'value':'v%%d'%%i,'projectId':'%s'} for i in range(n)]))\n"
+        '" "$n"\n' % (FIXTURE_TOKEN, rows, INSTALLED_TOKEN, RELEASE_PROJECT),
         encoding="utf-8",
     )
     fake_bws.chmod(0o755)
@@ -106,7 +108,7 @@ def seed(root: Path, rows: int = 44) -> None:
         '    repo="$4"\n'
         '    printf \'LIST %%s\\n\' "$repo" >>"$log"\n'
         '    grep -qx "$repo" "%s/holders" 2>/dev/null || exit 0\n'
-        "    printf 'BWS_ACCESS_TOKEN\\t2026-09-02T13:43:11Z\\n'\n"
+        "    case \"$*\" in *\"--env \"*) printf 'BWS_RELEASE_ACCESS_TOKEN\\t2026-09-02T13:43:11Z\\n' ;; *) printf 'BWS_ACCESS_TOKEN\\t2026-09-02T13:43:11Z\\n' ;; esac\n"
         "    ;;\n"
         '  "secret set")\n'
         '    body="$(cat)"\n'
@@ -152,19 +154,23 @@ def seed(root: Path, rows: int = 44) -> None:
         (GH_REPO + "\n" + ACCOUNT_REPO + "\n" + RENET_REPO + "\n"), encoding="utf-8"
     )
 
-    real_map = paths.from_root(".ci", "config", "bws-secret-map.json")
+    # The real map, with the `pr-safe` placeholder filled by a fixture id: the ceiling check refuses while it stands, and the fake bws rows are all in `release`.
+    real_map = json.loads(
+        paths.from_root(".ci", "config", "bws-secret-map.json").read_text(encoding="utf-8")
+    )
+    real_map["projects"]["pr-safe"] = "11111111-2222-4333-8444-555555555555"
     (root / ".ci" / "config" / "bws-secret-map.json").write_text(
-        real_map.read_text(encoding="utf-8"), encoding="utf-8"
+        json.dumps(real_map), encoding="utf-8"
     )
     token_dir = root / "xdg" / "rediacc"
     token_dir.mkdir(parents=True, mode=0o700)
-    (token_dir / "bws-access-token").write_text(INSTALLED_TOKEN + "\n", encoding="utf-8")
-    (token_dir / "bws-access-token").chmod(0o600)
+    (token_dir / "bws-release-token").write_text(INSTALLED_TOKEN + "\n", encoding="utf-8")
+    (token_dir / "bws-release-token").chmod(0o600)
 
 
 def token_path(root: Path) -> Path:
     """The fixture's token-only file (PLAN-account-env-to-bws T3), never the operator's real one."""
-    return root / "xdg" / "rediacc" / "bws-access-token"
+    return root / "xdg" / "rediacc" / "bws-release-token"
 
 
 def _seams(root: Path) -> dict[str, str]:
@@ -529,6 +535,25 @@ def test_exactly_the_repositories_that_hold_a_secret_are_written(tmp_path):
     assert ("SKIP     " + HOMEBREW_TAP_REPO) in out, "the second such repository was not named"
 
 
+def test_a_rotation_sets_the_release_token_in_both_environments(tmp_path):
+    root = tmp_path / "t"
+    root.mkdir()
+    seed(root)
+    rc, out = run_full(root, FIXTURE_TOKEN)
+    assert rc == 0, "a valid rotation failed: %s" % out
+    gh_log = (root / "gh.log").read_text(encoding="utf-8")
+    set_lines = [ln for ln in gh_log.splitlines() if ln.startswith("SET")]
+    for env in ("release", "release-stable"):
+        assert any(
+            "BWS_RELEASE_ACCESS_TOKEN" in ln.split(" stdin=")[0]
+            and ("--env %s " % env) in ln.split(" stdin=")[0]
+            for ln in set_lines
+        ), "BWS_RELEASE_ACCESS_TOKEN was not refreshed in the %s environment" % env
+    assert not any("BWS_RELEASE_TOKEN" in ln.split(" stdin=")[0] for ln in set_lines), (
+        "the retired name BWS_RELEASE_TOKEN was written"
+    )
+
+
 def test_a_repository_that_gains_a_secret_is_written_on_the_next_run(tmp_path):
     root = tmp_path / "t"
     root.mkdir()
@@ -542,8 +567,9 @@ def test_a_repository_that_gains_a_secret_is_written_on_the_next_run(tmp_path):
     assert ELITE_REPO in "\n".join(ln for ln in gh_log.splitlines() if ln.startswith("SET")), (
         "a repository that now HOLDS the secret was skipped, so the refresh set is hardcoded"
     )
-    assert ("SKIP     " + ELITE_REPO) not in out, (
-        "the same repository was both written and reported as absent"
+    # Each repository is judged per secret row (the `release` and `release-stable` environments' BWS_RELEASE_ACCESS_TOKEN and the repository's BWS_ACCESS_TOKEN), so only the row it holds must not be reported absent.
+    assert ("SKIP     " + ELITE_REPO + " (carries no BWS_ACCESS_TOKEN;") not in out, (
+        "the same repository secret was both written and reported as absent"
     )
 
 
@@ -674,3 +700,25 @@ def test_a_child_stuck_on_its_pty_fails_the_case_instead_of_hanging():
             proc.kill()
             proc.wait()
         os.close(master_fd)
+
+
+def test_a_token_reading_a_foreign_project_is_refused_before_anything_is_written(tmp_path):
+    """The ceiling: a `release` token that can read a project outside `release` and `pr-safe` (the `admin` project, say) is refused, and nothing is written."""
+    root = tmp_path / "t"
+    root.mkdir()
+    seed(root)
+    fake = root / "bin" / "bws"
+    fake.write_text(
+        fake.read_text(encoding="utf-8").replace(
+            RELEASE_PROJECT, "99999999-0000-4000-8000-000000000000"
+        ),
+        encoding="utf-8",
+    )
+    before = token_path(root).read_text(encoding="utf-8")
+    rc, out = run_full(root, FIXTURE_TOKEN)
+    assert rc != 0, out
+    assert "must not reach" in out
+    assert token_path(root).read_text(encoding="utf-8") == before
+    assert not (root / "gh.log").exists() or "SET" not in (root / "gh.log").read_text(
+        encoding="utf-8"
+    )

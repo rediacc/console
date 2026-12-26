@@ -1,0 +1,5 @@
+{
+  "_comment": "The Cloudflare account that holds pull-request preview Workers (rediacc-pr-preview), read by rediacc_ci.deploy.preview_host and by the preview workflow steps. The account id is not a secret. workers_subdomain is the account's workers.dev subdomain (registered in the account, read from its Cloudflare workers/subdomain endpoint); while it is empty, previews fall back to the main account and the rediacc subdomain, with one notice line. The environment variable CLOUDFLARE_PREVIEW_WORKERS_SUBDOMAIN overrides it (the test suite sets it).",
+  "account_id": "99abe8fb2973d5f6415d99ba0f1baa34",
+  "workers_subdomain": "rediacc-pr-preview"
+}

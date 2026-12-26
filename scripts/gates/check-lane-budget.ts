@@ -113,11 +113,13 @@
  * ---- end gate ----
  */
 
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
+import { emitFinding, receiptFindings } from '../ci-runner/findings.js';
 import {
   laneCapabilities,
   lanePricesMs,
@@ -211,14 +213,54 @@ export interface JobCap {
   p90Minutes: number;
   timeoutMinutes: number;
   ruling: string;
+  /** A provisional cap carries the last day (UTC, YYYY-MM-DD) it stands, at most 14 days after it was written; the gate is red from the next day until the row is measured, ruled on or removed. */
+  expires?: string;
+}
+
+/** The longest a provisional cap may stand: its `expires` day is at most this many days after `now`. */
+export const MAX_PROVISIONAL_DAYS = 14;
+
+/** Findings for every provisional cap whose `expires` day has passed at `now`, lies more than MAX_PROVISIONAL_DAYS ahead, or does not parse. Pure. */
+export function expiredCapFindings(caps: readonly JobCap[], now: Date): string[] {
+  const findings: string[] = [];
+  for (const c of caps) {
+    if (c.expires === undefined) {
+      if (/provisional/i.test(c.ruling)) {
+        findings.push(
+          `JOB_BUDGET_CAPS row ${c.job}: its reason says provisional but the row carries no expires day ` +
+            '(YYYY-MM-DD, at most 14 days out). Add one, or measure the job and rewrite the reason.'
+        );
+      }
+      continue;
+    }
+    const last = /^\d{4}-\d{2}-\d{2}$/.test(c.expires)
+      ? Date.parse(`${c.expires}T23:59:59.999Z`)
+      : Number.NaN;
+    if (Number.isNaN(last)) {
+      findings.push(
+        `JOB_BUDGET_CAPS row ${c.job}: expires "${c.expires}" is not a YYYY-MM-DD day.`
+      );
+    } else if (now.getTime() > last) {
+      findings.push(
+        `JOB_BUDGET_CAPS row ${c.job}: the provisional cap expired on ${c.expires}. Measure the job, ` +
+          'get an operator ruling and drop `expires`, or remove the row.'
+      );
+    } else if (last - now.getTime() > (MAX_PROVISIONAL_DAYS + 1) * 86_400_000) {
+      findings.push(
+        `JOB_BUDGET_CAPS row ${c.job}: expires ${c.expires} is more than ${MAX_PROVISIONAL_DAYS} days out; a provisional cap stands at most ${MAX_PROVISIONAL_DAYS} days.`
+      );
+    }
+  }
+  return findings;
 }
 export const JOB_BUDGET_CAPS: readonly JobCap[] = [
   {
     job: 'test-e2e-backup-browse-at',
     p90Minutes: 40,
     timeoutMinutes: 45,
+    expires: '2026-12-30',
     ruling:
-      '#a74699b5 operator ruling ASKED:2026-10-25T19:08Z ("Cap it at 45 min"): suite 26 holds a 30-minute per-test ceiling, so the job cannot fit 15; timeout 45 (.github/workflows/ct-tests.yml). p90 40 is provisional: .ci/config/lane-durations.json holds no measured row for this full-suite-only job yet, so the cap is revisited after 10 measured runs',
+      '#a74699b5 operator ruling ASKED:2026-10-25T19:08Z ("Cap it at 45 min"): suite 26 holds a 30-minute per-test ceiling, so the job cannot fit 15; timeout 45 (.github/workflows/ct-tests.yml). p90 40 is provisional until 2026-12-30 (expires): .ci/config/lane-durations.json holds no measured row for this full-suite-only job yet, so the cap is revisited after 10 measured runs',
   },
   {
     job: 'validate-promote',
@@ -226,6 +268,14 @@ export const JOB_BUDGET_CAPS: readonly JobCap[] = [
     timeoutMinutes: 20,
     ruling:
       '#641f4f0e (2026-10-06, deferral DEFAULT executed): main promotes the whole edge channel (1,123 objects, growing), main measured 11.2-14.6 min for a month and 15.7 twice (run 37394654719); timeout 20',
+  },
+  {
+    job: 'trace-rotation',
+    p90Minutes: 40,
+    timeoutMinutes: 45,
+    expires: '2026-12-30',
+    ruling:
+      'BLOCKER: tip red repair #9f92c43e (lead d778be9d, 2026-12-16), NOT an operator ruling: the cap is PROVISIONAL and expires 2026-12-30 (review finding 65851242.1), after which the gate is red until the job is measured, ruled on or the row removed. ci.yml job trace-rotation (ebb0fa3303, W3.3 of PLAN-ciquick-cpu) runs only on the weekly schedule and on a dispatch, never on a pull request or push, and traces a third of the estate under strace (trace-honest.ts --rotation auto --mode both --sparse-top 10). It cannot fit 15: the tracked trace ledger prices the costliest of the three buckets at 1192 s (about 20 min) of serial trace time, before the sparse rebuilds, the www and CLI builds and the setup. timeout 45 and p90 40 stay what the commit set; the job has no measured run (no sampled PR run carries it), so the cap is revisited after 10 measured scheduled runs',
   },
   {
     job: 'test-e2e-k8s-ceph',
@@ -298,8 +348,21 @@ export interface JobP90Seed {
   minutes: number;
   derivation: string;
 }
-// Every seed so far is now measured in job_p90_minutes (the 2026-11-15 refresh); a new call site with no measured run adds one here with its derivation and ruling.
-export const JOB_P90_SEEDS: readonly JobP90Seed[] = [];
+// The 2026-11-15 refresh measured every earlier seed; a new call site with no measured run adds one here with its derivation and ruling.
+export const JOB_P90_SEEDS: readonly JobP90Seed[] = [
+  {
+    label: 'Trace rotation',
+    minutes: 40,
+    derivation:
+      'tip red repair #9f92c43e (trace-rotation, ci.yml, added by ebb0fa3303 on 2026-12-11, scheduled and workflow_dispatch only): the job has never run in a sampled run, since no pull request or push carries it and the 2026-12-13 scheduled run (49119701067) was red. The tracked trace ledger prices the costliest rotation bucket at 1192 s (about 20 min) of serial trace time (buckets 1192, 1132 and 1192 s over 98, 98 and 100 gates), before the sparse rebuilds of the ten costliest gates, the CLI and www builds and the setup. The seed is the 40-minute cap of its JOB_BUDGET_CAPS row, an upper bound and not a measurement, under timeout-minutes 45. Replace it with the p90 of the first refresh that samples a scheduled run holding the job.',
+  },
+  {
+    label: 'Windows / Windows lane',
+    minutes: 6.2,
+    derivation:
+      'worklist #75c784a6 (windows-lane, ci.yml calling ci-windows.yml, added 2026-12-07): the job has never run in a sampled run (ci-trace.py --history "Windows / Windows lane" over 5 Console CI runs found none that carries it). It runs on windows-latest, restores the workspace, builds the CLI (npm run build:cli) and runs one vitest config and five short CLI invocations. The measured windows jobs are "Build (CLI) / CLI (win-arm64)" 6.2m (the slowest, and it builds the CLI), "OPS Tests / OPS Check (windows-amd64)" 3.4m and "Build (Renet) / Procwalk (windows-latest)" 1.5m, all in job_p90_minutes. The seed takes the 6.2m ceiling of the CLI-building windows job, an upper bound and not a measurement, under timeout-minutes 15. Replace it with the p90 of the first refresh that samples a run holding the job.',
+  },
+];
 
 /** The samples check 2 judges one call site by: its measured display names, or, when it has none, the seeds its pattern matches. */
 export function samplesWithSeeds(
@@ -345,6 +408,8 @@ export function staleSeedFindings(
 
 export interface LaneDurations {
   refreshed_at: string | null;
+  /** ISO time of the newest completed PR-full run the refresh saw that it could read. Absent until a refresh writes it; the gate reads it offline to tell a stale file with a newer run to refresh from (red) from one with none (warning). */
+  latest_pr_full_run_at?: string | null;
   concurrency: number;
   /** MINUTES: each job's fixed cost, p90, setup through the first runner step. */
   jobs: Record<string, number>;
@@ -501,6 +566,34 @@ export function freshnessFindings(
     ];
   }
   return [];
+}
+
+/** Check 5's two outputs: `findings` fail the gate, `warnings` print and pass. */
+export interface FreshnessVerdict {
+  findings: string[];
+  warnings: string[];
+}
+
+export function freshnessVerdict(
+  durations: Pick<LaneDurations, 'refreshed_at' | 'latest_pr_full_run_at'>,
+  now: Date
+): FreshnessVerdict {
+  const strict = freshnessFindings(durations, now);
+  if (strict.length === 0) return { findings: [], warnings: [] };
+  const refreshed = Date.parse(durations.refreshed_at ?? '');
+  // Never refreshed or unparseable is a real defect. An age alone is not (LG10): the numbers are
+  // only owed a refresh once a completed PR-full run newer than them exists for it to read.
+  if (Number.isNaN(refreshed)) return { findings: strict, warnings: [] };
+  const latest = Date.parse(durations.latest_pr_full_run_at ?? '');
+  if (!Number.isNaN(latest) && latest > refreshed) return { findings: strict, warnings: [] };
+  return {
+    findings: [],
+    warnings: [
+      `${strict[0]} No completed PR-full run newer than it is recorded (latest_pr_full_run_at), so ` +
+        'there is nothing to refresh from yet and the age alone passes. Once a PR-full run exists run ' +
+        '`PYTHONPATH=.ci python3 -m rediacc_ci.ci.budget_report --refresh`.',
+    ],
+  };
 }
 
 // --------------------------------------------------------------------------- Checks 1/2/3/4: leg and unit cost ---------------------------------------------------------------------------
@@ -988,18 +1081,64 @@ export function checkTwoPartition(
   callSites: readonly CallSite[],
   priced: ReadonlySet<string>,
   samplesFor: (site: CallSite) => JobSample[]
-): { judged: JobSample[]; unchecked: string[]; neverRun: string[] } {
+): { judged: JobSample[]; unchecked: string[]; uncheckedSites: CallSite[]; neverRun: string[] } {
   const judged: JobSample[] = [];
   const unchecked: string[] = [];
+  const uncheckedSites: CallSite[] = [];
   const neverRun: string[] = [];
   for (const cs of callSites) {
     if (priced.has(cs.id)) continue;
     const samples = samplesFor(cs);
     if (samples.length > 0) judged.push(...samples);
     else if (cs.neverRuns !== undefined) neverRun.push(`${cs.id} (${cs.site}): ${cs.neverRuns}`);
-    else unchecked.push(`${cs.id} (${cs.site})`);
+    else {
+      unchecked.push(`${cs.id} (${cs.site})`);
+      uncheckedSites.push(cs);
+    }
   }
-  return { judged, unchecked, neverRun };
+  return { judged, unchecked, uncheckedSites, neverRun };
+}
+
+/** One red the gate reports: its prose, and the `::finding::` key(s) it is carried by (scripts/ci-runner/findings.ts). */
+export interface Finding {
+  keys: string[];
+  text: string;
+}
+
+/** The finding-key alphabet (scripts/ci-runner/findings.ts KEY_RE), negated: every run of other characters becomes one `-`. */
+const KEY_OUTSIDE_RE = /[^A-Za-z0-9._:/@#-]+/g;
+const KEY_MAX = 200;
+
+/** A subject (a lane, a call site, a unit path) as key text: ` / ` folds to `/` (and so does a `-` beside a `/`), every run outside the key alphabet to `-`, no leading, trailing or doubled `-`. Pure. */
+export function keySlug(subject: string): string {
+  return subject
+    .replace(/\s*\/\s*/g, '/')
+    .replace(KEY_OUTSIDE_RE, '-')
+    .replace(/-*\/-*/g, '/')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
+ * `<check>:<subject slug>`, the key of a finding with a stable subject. INJECTIVE (review fbdaa1bc.2): `keySlug` is lossy, so `Windows / Windows lane` and `Windows/Windows lane` share a slug, and a carry written for one call site excused the other. So the bare slug is the key only when it IS the subject (nothing folded, nothing dropped) and the subject holds no `#`; any other subject, and one whose key would pass the 200-character bound, gets `#` and 12 hex of sha256 over the whole subject, the slug cut to fit. A bare key then never holds `#` and a hashed one always does, so the two kinds cannot meet, and two hashed keys meet only on a sha256 prefix collision. Pure.
+ */
+export function findingKey(check: string, subject: string): string {
+  const slug = keySlug(subject);
+  const key = `${check}:${slug}`;
+  if (slug === subject && !subject.includes('#') && key.length <= KEY_MAX) return key;
+  const hash = createHash('sha256').update(subject).digest('hex').slice(0, 12);
+  return `${key.slice(0, KEY_MAX - hash.length - 1)}#${hash}`;
+}
+
+/** `<check>:<hash>` for a helper's free-text finding: sha256 of the text with every decimal (a minute figure that moves on each refresh) masked, first 12 hex. Whole numbers stay, since a leg index or a leg count is identity. Pure. */
+export function textFindingKey(check: string, text: string): string {
+  const masked = text.replace(/\d+\.\d+/g, '#');
+  return `${check}:${createHash('sha256').update(masked).digest('hex').slice(0, 12)}`;
+}
+
+/** The key of one UNCHECKED call site: `unchecked:<job id>@<display name slug>#<hash>`, so `windows-lane (Windows / Windows lane)` is `unchecked:windows-lane@Windows/Windows-lane#ae054ca97596`; the hash is `findingKey`'s, there because the slug folded the display name. Pure. */
+export function uncheckedKey(site: Pick<CallSite, 'id' | 'site'>): string {
+  return findingKey('unchecked', `${site.id}@${site.site}`);
 }
 
 /** The matrix leg index a display name carries: "(3/3)", "(ubuntu-24.04, 2/8)", "(1)". 1 when there is none (an unsharded job is a leg of one). */
@@ -1070,6 +1209,130 @@ export function gateStepLanePricing(
 /** A leg's identity: sha256 over its unit ids joined by newlines, first 16 hex. `leg_plan_hash` in `.ci/rediacc_ci/ci/budget_report.py` computes the same, and both selftests pin one literal. Pure. */
 export function legPlanHash(ids: readonly string[]): string {
   return createHash('sha256').update(ids.join('\n')).digest('hex').slice(0, 16);
+}
+
+/**
+ * Today's manifest legs as this gate reads them, from the `.json` files of the shards directory: per display name
+ * `<lane> (i/of)` its `legPlanHash`, and per lane its leg count. A file that is not a shard manifest (no `lane`,
+ * invalid JSON, a shape `parseShardManifest` refuses) is a problem naming the file, never a throw that ends the
+ * whole selftest (review 51b4f554.4). Pure.
+ */
+export function shardDirLegs(files: readonly { name: string; text: string }[]): {
+  mine: Record<string, string>;
+  manifestLegs: Record<string, number>;
+  problems: string[];
+} {
+  const mine: Record<string, string> = {};
+  const manifestLegs: Record<string, number> = {};
+  const problems: string[] = [];
+  for (const { name, text } of files) {
+    try {
+      const lane = (JSON.parse(text) as { lane?: unknown }).lane;
+      if (typeof lane !== 'string' || lane === '') {
+        problems.push(`${name}: not a shard manifest (no "lane")`);
+        continue;
+      }
+      const legs = parseShardManifest(text, lane).legs;
+      manifestLegs[lane] = legs.length;
+      for (const l of legs) mine[`${lane} (${l.index}/${legs.length})`] = legPlanHash(l.ids);
+    } catch (err) {
+      problems.push(`${name}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  return { mine, manifestLegs, problems };
+}
+
+/**
+ * The writer's view of today's legs: `budget_report.traced_leg_samples` (the function `--refresh` builds `job_p90_plans` from) driven over ONE synthetic run whose commit is the working tree, with one successful job per leg and one per manifest-less lane, each named the way the workflow names it (the raw job name with its templates filled, checked against the pattern `br.lane_display_patterns` derives, the one `--refresh` uses). It returns, per `<lane> (i/of)` or `<lane>`, the hash the writer would record for a measurement of that leg today, so the selftest can hold it against `legPlanHash` over the same leg as this gate reads it.
+ *
+ * WHY NOT THE LIVE RECORD. The control this replaces asked whether any hash already in `job_p90_plans` matched a leg committed now. That answer moves with the tree, not with the code: every `shard:place` or rebalance re-hashes the legs it touches, and once quality-code, quality-pytest, test-e2e-workers and test-account-e2e had each been re-packed after the 2026-11-29 refresh (86519890d4, 08665a722c, e83e12b7a7, 1f98b9e71f), it went red with no code wrong, while `budget_report --refresh` refused to run on a sample of zero completed PR runs. This one asks the question the control exists for (do the writer and this reader name the same leg the same way) on the live manifests and lock, so it is red only when they disagree. Python missing returns the spawn error as `error`; the import or the script failing returns its stderr (review 51b4f554.3).
+ */
+export function writerLegHashes(
+  root: string,
+  manifestLegs: Readonly<Record<string, number>>,
+  soloLanes: readonly string[]
+): { plans: Record<string, string[]>; untraced: string[] } | { error: string } {
+  const script = [
+    'import json, pathlib, re, sys',
+    'from rediacc_ci.ci import budget_report as br',
+    'root = pathlib.Path(sys.argv[1])',
+    'spec = json.loads(sys.argv[2])',
+    'ok = {"conclusion": "success", "started_at": "2026-01-01T00:00:00Z", "completed_at": "2026-01-01T00:01:00Z"}',
+    'patterns = br.lane_display_patterns(root, br.DEFAULT_WORKFLOW, spec["solo"])',
+    'raw = {}',
+    'ci_jobs = br.parse_workflow_jobs((root / ".github" / "workflows" / br.DEFAULT_WORKFLOW).read_text(encoding="utf-8"))',
+    'for lane in spec["solo"]:',
+    '    top = ci_jobs.get(lane)',
+    '    if top is not None and not top["uses"]:',
+    '        raw[lane] = (top["name"], top["has_matrix"])',
+    'for rec in ci_jobs.values():',
+    '    if rec["uses"] and (root / rec["uses"].removeprefix("./")).is_file():',
+    '        for cid, crec in br.parse_workflow_jobs((root / rec["uses"].removeprefix("./")).read_text(encoding="utf-8")).items():',
+    '            raw[cid] = ("%s / %s" % (rec["name"], crec["name"]), crec["has_matrix"])',
+    'def real_name(lane, i, of):',
+    '    if lane not in raw:',
+    '        sys.exit("lane %s has no job display name in %s, so the writer cannot be driven over it" % (lane, br.DEFAULT_WORKFLOW))',
+    '    base, has_matrix = raw[lane]',
+    '    parts = br._TEMPLATE_RE.split(base)',
+    '    name = parts[0]',
+    '    counted = False',
+    '    for part in parts[1:]:',
+    '        m = br._LEG_COUNT_RE.match(part)',
+    '        if m and of is not None:',
+    '            name += "%d/%d" % (i, of) + part[m.end():]',
+    '            counted = True',
+    '        else:',
+    '            name += "x" + part',
+    '    if of is not None and not counted:',
+    '        name += " (%d/%d)" % (i, of)',
+    '    if lane not in patterns or not patterns[lane].match(name):',
+    '        sys.exit("derived job name %r does not match the writer pattern for lane %s" % (name, lane))',
+    '    return name',
+    'jobs, keys = [], {}',
+    'for lane, of in spec["manifest"].items():',
+    '    for i in range(1, of + 1):',
+    '        n = real_name(lane, i, of)',
+    '        keys[n] = "%s (%d/%d)" % (lane, i, of)',
+    '        jobs.append(dict(ok, name=n))',
+    'for lane in spec["solo"]:',
+    '    n = real_name(lane, 1, None)',
+    '    keys[n] = lane',
+    '    jobs.append(dict(ok, name=n))',
+    'def show(sha, rel):',
+    '    p = root / rel',
+    '    return p.read_text(encoding="utf-8") if p.is_file() else None',
+    'out, untraced = br.traced_leg_samples([{"head_sha": "LIVE"}], [jobs], patterns, show)',
+    'print(json.dumps({"plans": {keys.get(n, n): [h for h, _ in v] for n, v in out.items()}, "untraced": sorted(keys.get(n, n) for n in untraced)}))',
+  ].join('\n');
+  const done = spawnSync(
+    'python3',
+    ['-c', script, root, JSON.stringify({ manifest: manifestLegs, solo: soloLanes })],
+    {
+      encoding: 'utf-8',
+      env: { ...process.env, PYTHONPATH: path.join(root, '.ci') },
+    }
+  );
+  if (done.error !== undefined || done.status !== 0) {
+    return {
+      error: `python3 budget_report.traced_leg_samples failed (status ${done.status}): ${done.error?.message ?? done.stderr.trim()}`,
+    };
+  }
+  return JSON.parse(done.stdout) as { plans: Record<string, string[]>; untraced: string[] };
+}
+
+/**
+ * The one leg of a quality lane with no committed manifest: its step lock entries, in lock order. Its `legPlanHash` is what `job_p90_plans` names when it traces a whole-job p90 (a lane split re-packs this leg the way a rebalance re-packs a sharded one). Pure.
+ */
+export function shardOfOneLeg(
+  lock: readonly { id: string; ci: { kind: string; job?: string } }[],
+  lane: string
+): { index: number; ids: string[] }[] {
+  return [
+    {
+      index: 1,
+      ids: lock.filter((e) => e.ci.kind === 'step' && e.ci.job === lane).map((e) => e.id),
+    },
+  ];
 }
 
 /**
@@ -1305,11 +1568,11 @@ const SEARCH_EPS_MIN = 1e-4;
 /** Exact branch and bound runs only up to this many blocks (E2E Workers has 20); quality-pytest's ~500 get LPT plus local search. */
 const BNB_MAX_BLOCKS = 40;
 const BNB_NODE_LIMIT = 1_000_000;
-/** Local search stops after the step that takes its candidate count past this, and says so (`capped`). A count, not a clock, so a capped result is reproducible; quality-pytest converges in under 1.5M per run. */
-const LOCAL_SEARCH_MAX_EVALUATIONS = 10_000_000;
+/** Local search stops after the step that takes its candidate count past this, and says so (`capped`). A count, not a clock, so a capped result is reproducible. Raised from 10M on 2026-11-29: at 1,093 quality-pytest blocks one run hit the 10M cap (20 + 1 steps) and reported `capped` instead of a local optimum, so the cap rose to give it room to converge. */
+const LOCAL_SEARCH_MAX_EVALUATIONS = 20_000_000;
 /** The work the live quality-pytest rebalance may spend, both local-search runs together; the BUDGET control holds it. Measured 1,795,571 on 2026-09-29 (516 blocks, 16 + 2 steps), and 4,199,948 on 2026-11-04 (781 blocks, 14 + 1 steps) once the lease tests joined the lane, and 6,166,241 on 2026-11-14 (896 blocks, 15 + 2 steps) with the full-integration suite-list test, and 8,700,617 on 2026-11-20 (947 blocks, 19 + 2 steps) once `shard:place` added the night's new pytest units.
- * The work is superlinear in blocks (blocks x steps x variants), not a leg over its time budget. The budget follows the lane's growth at 12M, with both runs converged (19 + 2 steps, not `capped`); 8,700,617 is the two runs together, so neither run reached the 10M per-run cap at which the search reports `capped`. */
-export const QUALITY_PYTEST_EVALUATION_BUDGET = 12_000_000;
+ * The work is superlinear in blocks (blocks x steps x variants), not a leg over its time budget. The budget follows the lane's growth at 12M, with both runs converged (19 + 2 steps, not `capped`); 8,700,617 is the two runs together, so neither run reached the 10M per-run cap at which the search reports `capped`. 12,716,999 on 2026-11-29 (1,092 blocks, 19 + 4 steps, neither run `capped`) when test_gate_skip_constructs.py joined the lane, so the budget followed it to 15M; on 2026-11-29 test_ops_bench_ai_provider.py made it 1,093 blocks and one run hit the 10M per-run cap, so the per-run cap went to 20M and this budget to 25M. */
+export const QUALITY_PYTEST_EVALUATION_BUDGET = 25_000_000;
 
 /** One lane's pricing inputs, per variant and leg, built from exactly what `priceLegs` reads, so a plan's minutes here are the verdict's minutes. A lane with no `variantCosts` has one variant named ''. */
 export interface LaneModel {
@@ -1694,25 +1957,34 @@ function localSearch(
         pick = { a, to, b };
       }
     };
-    for (let a = 0; a < blocks.length; a++) {
-      const from = assign[a] as number;
-      if ((counts[from] as number) <= 1) continue;
-      for (let to = 0; to < L; to++)
-        if (to !== from && (blocks[a] as Block).allowed[to]) consider(a, to, -1);
-    }
-    for (let a = 0; a < blocks.length; a++) {
-      const ba = blocks[a] as Block;
-      for (let b = a + 1; b < blocks.length; b++) {
-        const la = assign[a] as number;
-        const lb = assign[b] as number;
-        const bb = blocks[b] as Block;
-        if (la === lb || !ba.allowed[lb] || !bb.allowed[la]) continue;
-        let same = true;
-        for (let v = 0; v < V && same; v++)
-          same = ba.ms[v] === bb.ms[v] && ba.groupMs[v] === bb.groupMs[v];
-        if (!same) consider(a, lb, b);
+    // Every move and swap whose two legs pass `wanted`.
+    const scan = (wanted: (x: number, y: number) => boolean): void => {
+      for (let a = 0; a < blocks.length; a++) {
+        const from = assign[a] as number;
+        if ((counts[from] as number) <= 1) continue;
+        for (let to = 0; to < L; to++)
+          if (to !== from && (blocks[a] as Block).allowed[to] && wanted(from, to))
+            consider(a, to, -1);
       }
-    }
+      for (let a = 0; a < blocks.length; a++) {
+        const ba = blocks[a] as Block;
+        for (let b = a + 1; b < blocks.length; b++) {
+          const la = assign[a] as number;
+          const lb = assign[b] as number;
+          const bb = blocks[b] as Block;
+          if (la === lb || !wanted(la, lb) || !ba.allowed[lb] || !bb.allowed[la]) continue;
+          let same = true;
+          for (let v = 0; v < V && same; v++)
+            same = ba.ms[v] === bb.ms[v] && ba.groupMs[v] === bb.groupMs[v];
+          if (!same) consider(a, lb, b);
+        }
+      }
+    };
+    // Only a step that touches the worst leg can lower the worst cost, and the best key is the one with the lowest worst cost. So when such a step lowers it, the best step of all is among them, and the other pairs are not tried.
+    const worst = Math.floor(base.indexOf(Math.max(...base)) / V);
+    const touches = (x: number, y: number): boolean => x === worst || y === worst;
+    scan(touches);
+    if ((bestKey[0] as number) >= (startKey[0] as number)) scan((x, y) => !touches(x, y));
     if (pick === undefined) break;
     steps++;
     const from = assign[pick.a] as number;
@@ -2508,7 +2780,18 @@ async function main(): Promise<number> {
   const qualityLanes = [...laneCapabilities(qualityText).keys()];
   const allLanes = new Set<string>([...qualityLanes, ...Object.keys(TEST_LANE_WORKFLOWS)]);
 
-  const findings: string[] = [...freshnessFindings(durations, new Date())];
+  // Every finding carries its `::finding::` key(s), so a carry names the red it excuses and a NEW red beside it still refuses the push (PLAN-carried-red-finding-keys). `add` keys a helper's free text by `textFindingKey`; a finding with a stable subject is keyed on it.
+  const findings: Finding[] = [];
+  const add = (check: string, texts: readonly string[]): void => {
+    for (const text of texts) findings.push({ keys: [textFindingKey(check, text)], text });
+  };
+  const addKeyed = (key: string, text: string): void => {
+    findings.push({ keys: [key], text });
+  };
+  const freshness = freshnessVerdict(durations, new Date());
+  add('stale-durations', freshness.findings);
+  for (const w of freshness.warnings) console.error(`warning: ${w}`);
+  add('expired-cap', expiredCapFindings(JOB_BUDGET_CAPS, new Date()));
   const worstLegPerLane: number[] = [];
   const priced = new Set<string>();
   const inert: string[] = [];
@@ -2533,8 +2816,9 @@ async function main(): Promise<number> {
     parallel: LegParallelism | undefined,
     units: Readonly<Record<string, number>> = durations.units
   ): number => {
-    findings.push(
-      ...legFindings(lane, index, of, ids, fixedMinutes, units, defaultUnitMs, parallel)
+    add(
+      'leg-over-budget',
+      legFindings(lane, index, of, ids, fixedMinutes, units, defaultUnitMs, parallel)
     );
     const { perUnit } = legCostMs(ids, units, defaultUnitMs);
     legCount += 1;
@@ -2571,7 +2855,8 @@ async function main(): Promise<number> {
     const variants = durations.variantCosts?.[lane];
     if (variants === undefined) {
       if (VARIANT_PRICED_LANES.includes(lane)) {
-        findings.push(
+        addKeyed(
+          findingKey('no-variant-costs', lane),
           `${lane}: ${DURATIONS_PATH} has no variantCosts entry, so its legs are priced with one ` +
             `${fixedMinutes.toFixed(1)}m fixed cost that leaves out the per-variant VM setup. ` +
             'budget_report.py --refresh drops the hand-authored field; restore it from git history ' +
@@ -2585,7 +2870,10 @@ async function main(): Promise<number> {
           priceLeg(lane, leg.index, of, leg.ids, fixedMinutes, defaultUnitMs, parallel, units)
         );
       }
-      findings.push(...indivisibleFindings(lane, allIds, fixedMinutes, units, undefined, parallel));
+      add(
+        'indivisible',
+        indivisibleFindings(lane, allIds, fixedMinutes, units, undefined, parallel)
+      );
       return worst;
     }
     let worst = 0;
@@ -2605,8 +2893,9 @@ async function main(): Promise<number> {
         predictions.push({ lane, job, variant, index: leg.index, of, minutes });
         worst = Math.max(worst, minutes);
       }
-      findings.push(
-        ...indivisibleFindings(
+      add(
+        'indivisible',
+        indivisibleFindings(
           `${lane} (${variant})`,
           allIds,
           cost.fixedMinutes,
@@ -2623,7 +2912,8 @@ async function main(): Promise<number> {
   const measuredLegFindings = (
     lane: string,
     of: number,
-    legs?: readonly { index: number; ids: readonly string[] }[]
+    // Required, not optional: a call that leaves the legs out judges a measurement taken before a lane split as today's, and the compiler refuses that spelling. A lane with no committed legs passes `undefined` on purpose.
+    legs: readonly { index: number; ids: readonly string[] }[] | undefined
   ): number => {
     const byLeg = new Map<number, JobSample[]>();
     for (const sample of samplesFor(lane)) {
@@ -2645,7 +2935,8 @@ async function main(): Promise<number> {
       const top = [...list].sort((x, y) => y.minutes - x.minutes)[0] as JobSample;
       worst = Math.max(worst, top.minutes);
       if (over.length > 0) {
-        findings.push(
+        addKeyed(
+          findingKey('measured-over-budget', `${lane}:${idx}/${of}`),
           `${lane} leg ${idx}/${of}: MEASURED p90 ${top.minutes.toFixed(1)}m ("${top.label}"), ` +
             `over the ${PER_LEG_BUDGET_MIN}m budget` +
             (list.length > 1
@@ -2674,7 +2965,8 @@ async function main(): Promise<number> {
     try {
       parallel = await laneParallelism(lane, durations);
     } catch (e) {
-      findings.push(
+      addKeyed(
+        findingKey('no-parallelism', lane),
         `${lane}: its mutex groups could not be read, so its parallel estimate would be a guess: ${String(e)}`
       );
       continue;
@@ -2695,7 +2987,7 @@ async function main(): Promise<number> {
         );
         priced.add(job);
         if ('error' in pricing) {
-          findings.push(pricing.error);
+          addKeyed(findingKey('unchecked-fixed-cost', lane), pricing.error);
           continue;
         }
         const measuredIds = manifest.legs.flatMap((l) => l.ids.filter((id) => id in stepPrices));
@@ -2735,7 +3027,8 @@ async function main(): Promise<number> {
       const sizesText = readOr(ROOT, contiguous.sizesFile, `${lane}'s shard sizes`);
       const sizes = sizesText === null ? null : parseShardSizes(sizesText);
       if (enumerator === undefined || sizes === null) {
-        findings.push(
+        addKeyed(
+          findingKey('legs-unreadable', lane),
           `${lane}: its legs cannot be read (${enumerator === undefined ? 'no unit enumerator' : `no MEASURED_SHARD_SIZES in ${contiguous.sizesFile}`}), so job ${job} is priced by nothing.`
         );
         continue;
@@ -2744,28 +3037,32 @@ async function main(): Promise<number> {
       const legs = contiguousLegs(ids, sizes, sizes.length);
       const worst = priceLegs(lane, job, legs, sizes.length, fixedMinutes, defaultUnitMs, parallel);
       priced.add(job);
-      worstLegPerLane.push(Math.max(worst, measuredLegFindings(job, sizes.length)));
+      worstLegPerLane.push(Math.max(worst, measuredLegFindings(job, sizes.length, undefined)));
       continue;
     }
     if (Object.prototype.hasOwnProperty.call(SHARD_COUNTS, lane)) {
-      findings.push(
+      addKeyed(
+        findingKey('no-manifest', lane),
         `${lane} is sharded (SHARD_COUNTS) but has no committed manifest at ` +
           `${shardManifestPath(lane)}. Run \`npx tsx scripts/gate-bind.ts --write\` first.`
       );
       continue;
     }
-    const laneIds = lock.filter((e) => e.ci.kind === 'step' && e.ci.job === lane).map((e) => e.id);
+    const soloLeg = shardOfOneLeg(lock, lane);
+    const laneIds = soloLeg[0].ids;
     // A lane with zero lock entries and no manifest (quality-submodule-branches) has no units to price; it falls through to check 2's job-level set below rather than vanishing.
     if (laneIds.length === 0) continue;
     priced.add(lane);
     worstLegPerLane.push(
       Math.max(
         priceLeg(lane, 1, 1, laneIds, fixedMinutes, defaultUnitMs, parallel),
-        measuredLegFindings(lane, 1)
+        // The shard of one is a leg like any other, so a whole-job p90 measured before a lane split (job_p90_plans traced it to a leg that no longer ships) is set aside and printed, never judged as today's.
+        measuredLegFindings(lane, 1, soloLeg)
       )
     );
-    findings.push(
-      ...indivisibleFindings(lane, laneIds, fixedMinutes, durations.units, undefined, parallel)
+    add(
+      'indivisible',
+      indivisibleFindings(lane, laneIds, fixedMinutes, durations.units, undefined, parallel)
     );
   }
 
@@ -2776,14 +3073,17 @@ async function main(): Promise<number> {
     try {
       const { result } = await rebalanceLane(lane, durations);
       for (const v of result.violations)
-        findings.push(`${lane}: the committed plan breaks a rebalanceConstraints rule: ${v}`);
+        add('rebalance-rule', [
+          `${lane}: the committed plan breaks a rebalanceConstraints rule: ${v}`,
+        ]);
       if (result.gainMinutes !== null && result.gainMinutes > REBALANCE_ADVISORY_MIN)
         rebalanceNotes.push(
           `rebalance available: ${lane}, ${result.gainMinutes.toFixed(2)} min (npx tsx scripts/gates/check-lane-budget.ts --rebalance ${lane})`
         );
     } catch (e) {
       if (e instanceof RebalanceError && e.kind === 'unknown') continue;
-      findings.push(
+      addKeyed(
+        findingKey('rebalance-error', lane),
         `${lane}: --rebalance cannot plan it: ${e instanceof Error ? e.message : String(e)}`
       );
     }
@@ -2801,6 +3101,7 @@ async function main(): Promise<number> {
   const {
     judged: judgedSamples,
     unchecked,
+    uncheckedSites,
     neverRun,
   } = checkTwoPartition(sites, priced, samplesForCallSite);
   for (const n of neverRun)
@@ -2808,15 +3109,18 @@ async function main(): Promise<number> {
   const judgedSiteCount = sites.filter(
     (x) => !priced.has(x.id) && judgedSamples.some((j) => x.pattern.test(j.label))
   ).length;
-  findings.push(...judgeJobSamples(judgedSamples));
+  add('job-over-budget', judgeJobSamples(judgedSamples));
   if (unchecked.length > 0) {
     const shown = [...unchecked].sort((a, b) => Number(a > b) - Number(a < b));
-    findings.push(
-      `check 2: ${unchecked.length} call site(s) in ${CI_WORKFLOW} and its callees are UNCHECKED: no ` +
+    // One key per UNCHECKED call site, so carrying one unmeasured site never carries a second one that joins it.
+    findings.push({
+      keys: uncheckedSites.map(uncheckedKey),
+      text:
+        `check 2: ${unchecked.length} call site(s) in ${CI_WORKFLOW} and its callees are UNCHECKED: no ` +
         `job_p90_minutes entry in ${DURATIONS_PATH} matches their display name (judged per call site, so a measured sibling call site of the same job does not cover them). A job that ` +
         'never ran successfully in the sampled runs has no p90, and unknown is not within ' +
-        `budget: ${shown.join(', ')}.`
-    );
+        `budget: ${shown.join(', ')}.`,
+    });
   }
   const unmatched = Object.keys(measured).filter((l) => !matchedLabels.has(l));
 
@@ -2824,24 +3128,30 @@ async function main(): Promise<number> {
   const jobSet = runnerJobSet;
   for (const e of LANE_BUDGET_EXEMPTIONS) {
     if (!existsSync(path.join(ROOT, 'packages', 'e2e-tests', 'tests', e.unit))) {
-      findings.push(
+      addKeyed(
+        findingKey('stale-exemption', e.unit),
         `LANE_BUDGET_EXEMPTIONS names ${e.unit}, which no longer exists under ` +
           'packages/e2e-tests/tests. Delete the entry.'
       );
     }
     if (!jobSet.has(e.job)) {
-      findings.push(
+      addKeyed(
+        findingKey('exemption-no-job', `${e.unit}@${e.job}`),
         `LANE_BUDGET_EXEMPTIONS places ${e.unit} in job ${e.job}, which no workflow defines.`
       );
     }
   }
   for (const c of JOB_BUDGET_CAPS) {
     if (!jobSet.has(c.job)) {
-      findings.push(`JOB_BUDGET_CAPS names job ${c.job}, which no workflow defines. Delete it.`);
+      addKeyed(
+        findingKey('stale-cap', c.job),
+        `JOB_BUDGET_CAPS names job ${c.job}, which no workflow defines. Delete it.`
+      );
     }
   }
-  findings.push(
-    ...staleSeedFindings(
+  add(
+    'stale-seed',
+    staleSeedFindings(
       JOB_P90_SEEDS,
       measured,
       sites.map((x) => x.pattern)
@@ -2849,10 +3159,10 @@ async function main(): Promise<number> {
   );
 
   const timeoutList = [...timeoutSites.values()];
-  if (CHECK7_ENABLED) findings.push(...timeoutFindings(timeoutList));
+  if (CHECK7_ENABLED) add('timeout', timeoutFindings(timeoutList));
 
   const embedSites = [...walkedTexts].flatMap(([file, text]) => embedCacheSites(file, text));
-  findings.push(...embedStagingFindings(embedSites));
+  add('embed-staging', embedStagingFindings(embedSites));
   const embedRestoring = embedSites.filter((s) => s.restores).length;
 
   // The model against reality: each variant leg's prediction beside the p90 measured under the same variant, leg and leg count. Advisory; `--table` prints every row.
@@ -2891,7 +3201,7 @@ async function main(): Promise<number> {
     `pipeline estimate (advisory, worst-leg-per-lane approximation -- see file header): ` +
     `${pipelineMinutes.toFixed(1)}m against a ${PIPELINE_BUDGET_MIN}m target`;
   if (PIPELINE_ENFORCED && pipelineMinutes > PIPELINE_BUDGET_MIN) {
-    findings.push(`${pipelineNote}, over budget`);
+    addKeyed('pipeline-over-budget', `${pipelineNote}, over budget`);
   }
 
   const shape =
@@ -2916,7 +3226,13 @@ async function main(): Promise<number> {
   console.error(
     `${RED}✗${NC} lane-budget: ${findings.length} finding(s); ${shape}. ${pipelineNote}`
   );
-  for (const f of findings) console.error(`  ${f}`);
+  for (const f of findings) console.error(`  ${f.text}`);
+  // The keys after the prose, one `::finding::` line each: the runner records them in the receipt and the push guard compares them with carried-reds.json. Never zero lines on a red: every Finding is built with at least one key.
+  const keys = [...new Set(findings.flatMap((f) => f.keys))].sort((a, b) =>
+    a < b ? -1 : a > b ? 1 : 0
+  );
+  for (const k of keys) emitFinding(k);
+  console.error(`  ${keys.length} finding key(s): ${keys.join(', ')}`);
   return 1;
 }
 
@@ -3386,6 +3702,94 @@ async function selftest(): Promise<number> {
         );
       })(),
     },
+    // --- finding keys: what a carry in .ci/config/carried-reds.json names ---------
+    {
+      name: 'KEYS: each UNCHECKED call site gets its own key (the live Windows lane shape), a measured site gets none, and the keys round-trip through the receipt parser',
+      ok: (() => {
+        const mk = (id: string, chain: string[], name: string): CallSite => ({
+          id,
+          site: [...chain, name].join(' / '),
+          pattern: displayNamePattern(chain, name, false),
+        });
+        const sites = [
+          mk('windows-lane', ['Windows'], 'Windows lane'),
+          mk('mac-lane', ['Mac'], 'Mac lane'),
+          mk('measured', ['Q'], 'Measured'),
+        ];
+        const part = checkTwoPartition(sites, new Set(), (cs) =>
+          samplesForSite(cs, { 'Q / Measured': 1 })
+        );
+        const keys = part.uncheckedSites.map(uncheckedKey);
+        let out = '';
+        for (const k of keys)
+          emitFinding(k, (t) => {
+            out += t;
+          });
+        const parsed = receiptFindings(
+          [{ id: 'check:ci-lane-budget', status: 'fail', stdout: '', stderr: out }],
+          () => {}
+        )['check:ci-lane-budget'];
+        return (
+          keys.length === 2 &&
+          /^unchecked:windows-lane@Windows\/Windows-lane#[0-9a-f]{12}$/.test(keys[0] ?? '') &&
+          /^unchecked:mac-lane@Mac\/Mac-lane#[0-9a-f]{12}$/.test(keys[1] ?? '') &&
+          part.unchecked.length === part.uncheckedSites.length &&
+          JSON.stringify(parsed) ===
+            JSON.stringify([...keys].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)))
+        );
+      })(),
+    },
+    {
+      name: 'KEYS: a free-text key survives a moved minute figure but not a different leg, and a long subject stays inside the 200-character key alphabet',
+      ok: (() => {
+        const a = textFindingKey('leg-over-budget', 'lane-a leg 1/2: estimated 12.1m');
+        const b = textFindingKey('leg-over-budget', 'lane-a leg 1/2: estimated 13.4m');
+        const c = textFindingKey('leg-over-budget', 'lane-a leg 2/2: estimated 12.1m');
+        const long1 = findingKey('stale-exemption', `${'x/'.repeat(150)}a.spec.ts`);
+        const long2 = findingKey('stale-exemption', `${'x/'.repeat(150)}b.spec.ts`);
+        const alphabet = /^[A-Za-z0-9._:/@#-]{1,200}$/;
+        return (
+          a === b &&
+          a !== c &&
+          long1 !== long2 &&
+          [a, c, long1, long2].every((k) => alphabet.test(k)) &&
+          findingKey('no-manifest', 'quality-code') === 'no-manifest:quality-code' &&
+          keySlug('Build (Devcontainer) / Server Docker (${{ matrix.variant }} amd64)') ===
+            'Build-Devcontainer/Server-Docker-matrix.variant-amd64'
+        );
+      })(),
+    },
+    {
+      name: 'KEYS ARE INJECTIVE (review fbdaa1bc.2): two subjects one slug folds together get two keys, so a carry for one call site never excuses another',
+      ok: (() => {
+        // Every pair below shares a slug; keySlug alone handed each pair one key.
+        const pairs: [string, string][] = [
+          ['windows-lane@Windows / Windows lane', 'windows-lane@Windows/Windows lane'],
+          ['lane a', 'lane-a'],
+          ['lane  a', 'lane a'],
+          ['Q (1)', 'Q-1'],
+          ['Q / R', 'Q/R'],
+        ];
+        const folded = pairs.every(([a, b]) => keySlug(a) === keySlug(b));
+        const distinct = pairs.every(
+          ([a, b]) => findingKey('unchecked', a) !== findingKey('unchecked', b)
+        );
+        // A bare key never holds `#`, a hashed one always does, so a subject that spells a hashed key is hashed itself.
+        const hashed = findingKey('unchecked', 'lane a');
+        const spoof = hashed.slice('unchecked:'.length);
+        // Review 65d6a230.2: pinned to the literal key `.ci/config/carried-reds.json` carries, so a changed derivation (the hash input, its length, the slug) fails here instead of silently orphaning the carry. A self-comparison of a deterministic function cannot fail.
+        const stable =
+          findingKey('unchecked', 'windows-lane@Windows / Windows lane') ===
+          'unchecked:windows-lane@Windows/Windows-lane#ae054ca97596';
+        return (
+          folded &&
+          distinct &&
+          stable &&
+          findingKey('unchecked', spoof) !== hashed &&
+          findingKey('no-manifest', 'quality-code') === 'no-manifest:quality-code'
+        );
+      })(),
+    },
     {
       name: 'FIRES: check 2 judges a reusable job per call site; the unmeasured call site is UNCHECKED though a sibling has a p90',
       ok: (() => {
@@ -3525,6 +3929,139 @@ async function selftest(): Promise<number> {
         const fresh = new Date(now.getTime() - 1 * 86_400_000).toISOString();
         return freshnessFindings({ refreshed_at: fresh }, now).length === 0;
       })(),
+    },
+    {
+      name: 'FIRES: a provisional cap expiring more than 14 days out is a finding naming the job',
+      ok: (() => {
+        const row: JobCap = {
+          job: 'j',
+          p90Minutes: 40,
+          timeoutMinutes: 45,
+          ruling: 'provisional',
+          expires: '2027-06-01',
+        };
+        return expiredCapFindings([row], new Date('2026-12-16T12:00:00Z')).some(
+          (f) => f.includes('JOB_BUDGET_CAPS row j:') && f.includes('more than 14 days out')
+        );
+      })(),
+    },
+    {
+      name: 'CONTROL: a provisional cap expiring exactly 14 days out is silent',
+      ok: (() => {
+        const row: JobCap = {
+          job: 'j',
+          p90Minutes: 40,
+          timeoutMinutes: 45,
+          ruling: 'provisional',
+          expires: '2026-12-30',
+        };
+        return expiredCapFindings([row], new Date('2026-12-16T12:00:00Z')).length === 0;
+      })(),
+    },
+    {
+      name: 'FIRES: a provisional cap past its expires day is a finding naming the job',
+      ok: (() => {
+        const row: JobCap = {
+          job: 'j',
+          p90Minutes: 40,
+          timeoutMinutes: 45,
+          ruling: 'r',
+          expires: '2026-12-30',
+        };
+        return expiredCapFindings([row], new Date('2026-12-31T00:00:00Z')).some(
+          (f) => f.includes('JOB_BUDGET_CAPS row j:') && f.includes('expired on 2026-12-30')
+        );
+      })(),
+    },
+    {
+      name: 'MATCH: a provisional cap is silent through its expires day, and a cap without one is not judged',
+      ok: (() => {
+        const row: JobCap = {
+          job: 'j',
+          p90Minutes: 40,
+          timeoutMinutes: 45,
+          ruling: 'r',
+          expires: '2026-12-30',
+        };
+        const plain: JobCap = { job: 'k', p90Minutes: 40, timeoutMinutes: 45, ruling: 'r' };
+        return expiredCapFindings([row, plain], new Date('2026-12-30T23:59:00Z')).length === 0;
+      })(),
+    },
+    {
+      name: 'FIRES: an unparseable expires is a finding, never silence',
+      ok:
+        expiredCapFindings(
+          [{ job: 'j', p90Minutes: 1, timeoutMinutes: 2, ruling: 'r', expires: 'soon' }],
+          new Date()
+        ).length === 1,
+    },
+    {
+      name: 'MATCH: stale with no newer PR-full run recorded warns, names the refresh command and passes',
+      ok: (() => {
+        const v = freshnessVerdict(
+          { refreshed_at: '2026-11-29T00:00:00Z' },
+          new Date('2026-12-16T00:00:00Z')
+        );
+        return (
+          v.findings.length === 0 &&
+          v.warnings.some((w) => w.includes('budget_report') && w.includes('--refresh'))
+        );
+      })(),
+    },
+    {
+      name: 'FIRES: stale with a PR-full run newer than refreshed_at recorded is a finding',
+      ok: (() => {
+        const v = freshnessVerdict(
+          { refreshed_at: '2026-11-29T00:00:00Z', latest_pr_full_run_at: '2026-12-10T00:00:00Z' },
+          new Date('2026-12-16T00:00:00Z')
+        );
+        return v.findings.some((f) => f.includes('17.0 day')) && v.warnings.length === 0;
+      })(),
+    },
+    {
+      name: 'MATCH: stale with the recorded run no newer than refreshed_at warns and passes',
+      ok: (() => {
+        const v = freshnessVerdict(
+          { refreshed_at: '2026-11-29T00:00:00Z', latest_pr_full_run_at: '2026-11-28T00:00:00Z' },
+          new Date('2026-12-16T00:00:00Z')
+        );
+        return v.findings.length === 0 && v.warnings.length === 1;
+      })(),
+    },
+    {
+      name: 'MATCH: a fresh refreshed_at passes with no warning',
+      ok: (() => {
+        const v = freshnessVerdict(
+          { refreshed_at: '2026-12-15T00:00:00Z' },
+          new Date('2026-12-16T00:00:00Z')
+        );
+        return v.findings.length === 0 && v.warnings.length === 0;
+      })(),
+    },
+    {
+      name: 'FIRES: a never-refreshed file stays a finding whatever the clock rule says',
+      ok: freshnessVerdict({ refreshed_at: null }, new Date()).findings.length === 1,
+    },
+    {
+      name: 'FIRES: a cap whose reason says provisional but carries no expires is a finding naming the job',
+      ok: (() => {
+        const row: JobCap = {
+          job: 'jp',
+          p90Minutes: 40,
+          timeoutMinutes: 45,
+          ruling: 'p90 40 is Provisional',
+        };
+        const f = expiredCapFindings([row], new Date('2026-12-16T00:00:00Z'));
+        return (
+          f.length === 1 && f[0].includes('JOB_BUDGET_CAPS row jp:') && f[0].includes('expires')
+        );
+      })(),
+    },
+    {
+      name: 'MATCH: every live provisional cap carries expires',
+      ok: JOB_BUDGET_CAPS.filter((c) => /provisional/i.test(c.ruling)).every(
+        (c) => c.expires !== undefined
+      ),
     },
     // --- check 6: the pipeline estimate ------------------------------------------
     {
@@ -3805,21 +4342,99 @@ async function selftest(): Promise<number> {
         measuredThisLeg('Q / Pytest (3/3)', undefined, { 'Q / Pytest (3/3)': ['x'] }),
     },
     {
-      name: 'CONTROL (live): job_p90_plans traces at least one measured leg to a leg committed today, so the record is not setting every measurement aside',
+      name: 'SETS ASIDE (shard of one): a whole-job p90 traced to the lane before a split moved a gate out is not judged as the lane today',
       ok: (() => {
-        const plans = liveDurations.job_p90_plans ?? {};
-        const committed = ['quality-code', 'quality-pytest', 'test-e2e-workers', 'test-account-e2e']
-          .map((lane) => path.join(ROOT, shardManifestPath(lane)))
-          .filter((f) => existsSync(f))
-          .flatMap(
-            (f) =>
-              parseShardManifest(
-                readFileSync(f, 'utf-8'),
-                JSON.parse(readFileSync(f, 'utf-8')).lane
-              ).legs
-          )
-          .map((l) => legPlanHash(l.ids));
-        return Object.values(plans).some((ran) => ran.some((h) => committed.includes(h)));
+        const before = [
+          { id: 'g:a', ci: { kind: 'step', job: 'q-go' } },
+          { id: 'g:heavy', ci: { kind: 'step', job: 'q-go' } },
+          { id: 'g:other', ci: { kind: 'step', job: 'q-code' } },
+        ];
+        const after = [before[0], { id: 'g:heavy', ci: { kind: 'step', job: 'q-new' } }, before[2]];
+        const traced = { 'Q / Go': [legPlanHash(shardOfOneLeg(before, 'q-go')[0].ids)] };
+        return (
+          shardOfOneLeg(before, 'q-go')[0].ids.join() === 'g:a,g:heavy' &&
+          !measuredThisLeg('Q / Go', shardOfOneLeg(after, 'q-go')[0].ids, traced)
+        );
+      })(),
+    },
+    {
+      name: 'COUNTS (shard of one): the same trace still judges an unsplit lane, and an untraced lane is judged as today',
+      ok: (() => {
+        const lock = [
+          { id: 'g:a', ci: { kind: 'step', job: 'q-go' } },
+          { id: 'g:heavy', ci: { kind: 'step', job: 'q-go' } },
+        ];
+        const ids = shardOfOneLeg(lock, 'q-go')[0].ids;
+        return (
+          measuredThisLeg('Q / Go', ids, { 'Q / Go': [legPlanHash(ids)] }) &&
+          measuredThisLeg('Q / Go', ids, {}) &&
+          shardOfOneLeg(lock, 'q-none')[0].ids.length === 0
+        );
+      })(),
+    },
+    {
+      name: 'NAMES, NEVER THROWS (review 51b4f554.4): a non-manifest JSON beside the shard manifests is a problem naming the file, and the manifests beside it are still read',
+      ok: (() => {
+        const shardsDir = path.dirname(path.join(ROOT, shardManifestPath('x')));
+        const real = readdirSync(shardsDir).filter((f) => f.endsWith('.json'))[0];
+        if (real === undefined) return false;
+        const read = shardDirLegs([
+          { name: real, text: readFileSync(path.join(shardsDir, real), 'utf-8') },
+          { name: 'notes.json', text: '{"comment": "not a manifest"}' },
+          { name: 'broken.json', text: '{' },
+        ]);
+        return (
+          Object.keys(read.manifestLegs).length === 1 &&
+          read.problems.length === 2 &&
+          read.problems.some((p) => p.startsWith('notes.json: not a shard manifest')) &&
+          read.problems.some((p) => p.startsWith('broken.json: '))
+        );
+      })(),
+    },
+    {
+      ...(() => {
+        // Today's legs as this gate reads them: every committed shard manifest, and the one lock leg of every step lane with none.
+        const shardsDir = path.dirname(path.join(ROOT, shardManifestPath('x')));
+        const { mine, manifestLegs, problems } = shardDirLegs(
+          readdirSync(shardsDir)
+            .filter((f) => f.endsWith('.json'))
+            .map((name) => ({ name, text: readFileSync(path.join(shardsDir, name), 'utf-8') }))
+        );
+        const lock = JSON.parse(readFileSync(path.join(ROOT, LOCK_PATH), 'utf-8')) as {
+          id: string;
+          ci: { kind: string; job?: string };
+        }[];
+        const solo = [
+          ...new Set(
+            lock.flatMap((e) =>
+              e.ci.kind === 'step' && e.ci.job !== undefined && !(e.ci.job in manifestLegs)
+                ? [e.ci.job]
+                : []
+            )
+          ),
+        ];
+        for (const lane of solo) mine[lane] = legPlanHash(shardOfOneLeg(lock, lane)[0].ids);
+        const theirs = writerLegHashes(ROOT, manifestLegs, solo);
+        const names = Object.keys(mine);
+        const disagree = [
+          ...problems,
+          ...('error' in theirs
+            ? [theirs.error]
+            : [
+                ...theirs.untraced.map((n) => `${n}: the writer could not trace it`),
+                ...names
+                  .filter((n) => (theirs.plans[n] ?? []).join() !== mine[n])
+                  .map(
+                    (n) =>
+                      `${n}: writer ${JSON.stringify(theirs.plans[n] ?? [])}, reader ${mine[n]}`
+                  ),
+              ]),
+        ];
+        return {
+          name: `CONTROL (live): budget_report's traced_leg_samples records each of today's legs (${Object.keys(manifestLegs).length} shard manifest(s) and ${solo.length} manifest-less lane(s), ${names.length} leg(s)) under the hash this gate reads it by, so a fresh measurement of today's plan is never set aside`,
+          ok: Object.keys(manifestLegs).length >= 4 && solo.length >= 4 && disagree.length === 0,
+          detail: disagree.slice(0, 8).join('\n        ') || `${names.length} leg(s) agree`,
+        };
       })(),
     },
     // --- check 8: one job per workflow stages the embed assets --------------------

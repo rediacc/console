@@ -1,167 +1,124 @@
 ---
-title: "Article 21(2)(d) est une question de fournisseur. L'auto-hébergement est la réponse que vous cessez de devoir."
-description: "Pourquoi le registre des tiers-TIC se réduit lorsque le plan de données ne quitte jamais votre périmètre. Lecture pratique de l'Article 21(2)(d) de NIS2 pour les RSSI et les responsables achats qui renégocient leurs DPA en 2026."
+title: "L'Article 21(2)(d) est une question de fournisseurs. L'auto-hébergement raccourcit la réponse."
+description: "L'Article 21(2)(d) de NIS2 inscrit au registre des fournisseurs chaque prestataire présent sur le chemin des données. Quand les sauvegardes et les copies tournent sur les propres serveurs du client et que la clé reste chez lui, le registre raccourcit et les questions difficiles deviennent plus simples."
 author: Rediacc
 publishedDate: 2026-05-09
+updatedDate: 2026-12-17
 category: guide
 tags:
   - nis2
-  - chaine-approvisionnement
-  - auto-heberge
-  - souverainete
-  - conformite
+  - supply-chain
+  - self-hosted
+  - sovereignty
+  - compliance
 featured: false
 language: fr
-sourceHash: "02a3f195c73de031"
-sourceCommit: "ddf4affc88b6a49d8b23351f99d04e19870444f3"
+audience: "Les RSSI et responsables achats d'entités essentielles ou importantes au sens de NIS2 qui renouvellent des contrats de sauvegarde, de reprise après sinistre ou de traitement de données."
+readerProblem: "Chaque fournisseur SaaS présent sur le chemin des données ajoute quatre entrées au registre des fournisseurs, que l'acheteur doit évaluer, surveiller et être capable de remplacer."
+benefit: "Des sauvegardes, des restaurations et des copies de production qui tournent sur les propres serveurs du client, avec une clé de chiffrement détenue par le client : l'éditeur du logiciel devient une simple entrée de licence et non un sous-traitant de données."
+proofSource:
+  - packages/www/src/content/docs/en/architecture.md
+  - packages/www/src/content/docs/en/architecture-config.md
+  - packages/www/src/content/docs/en/config-storage.md
+  - packages/www/src/content/docs/en/legal-nis2-dora.md
+  - packages/www/src/content/docs/en/legal-data-sovereignty.md
+  - packages/www/src/content/docs/en/ai-agents-safety-audit.md
+sourceHash: "cefb32c79fd02243"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
 
-> **En bref.** L'Article 21(2)(d) de NIS2 fait du risque lié à la chaîne d'approvisionnement une question de niveau conseil d'administration, et non une note de bas de page dans un contrat d'achat. La directive n'impose pas réellement l'auto-hébergement. Elle demande en revanche ce qui se trouve dans votre chemin de données et ce qui vous arrive quand l'un de ces fournisseurs connaît une mauvaise journée. Une infrastructure auto-hébergée effondre trois des quatre couches présentes sur la plupart des chemins de données SaaS. Elle n'effondre pas les quatre, et prétendre le contraire est le geste marketing qui met un RSSI en difficulté face à un auditeur.
+> **En bref.** L'Article 21(2)(d) de NIS2 fait des fournisseurs présents sur le chemin des données un sujet de conseil d'administration, et la plupart des dispositifs de sauvegarde en inscrivent quatre d'un coup au registre des fournisseurs. Quand le plan de données tourne sur les propres serveurs du client et que le client détient la clé, l'éditeur du logiciel sort du chemin des données et le registre se réduit.
 >
-> - Le texte de la directive et les orientations de l'ENISA, expliqués clairement.
-> - Le chemin de données SaaS en quatre couches que la plupart des équipes oublient de schématiser.
-> - Ce que le modèle à deux outils de Rediacc retire de votre registre fournisseurs, et ce qu'il y laisse.
-> - Une liste de contrôle en six questions pour tout fournisseur se réclamant "prêt pour NIS2".
+> - **Pour qui :** les RSSI et responsables achats qui renégocient des contrats de sauvegarde, de reprise après sinistre ou de traitement de données.
+> - **Le problème :** un fournisseur de sauvegarde SaaS fait entrer au registre son application, son cloud, sa garde des clés et ses sous-traitants, et l'acheteur ne peut négocier qu'un seul contrat.
+> - **Le résultat :** la relation avec l'éditeur devient une licence logicielle. Le fournisseur de serveurs reste au registre, comme il y figurait déjà.
+> - **Un chiffre :** dans le registre d'illustration ci-dessous, la section sauvegarde passe d'un fournisseur critique avec quatre sous-traitants à une entrée IaaS critique et une licence non critique.
 
-En juillet 2020, Blackbaud a payé une rançon et en a informé le monde après coup. L'entreprise a notifié plus de 13 000 organisations clientes après les faits, a dû faire face à des actions collectives dans sept juridictions, et a finalement payé 49,5 millions de dollars dans le cadre de règlements avec les procureurs généraux des États américains, ainsi qu'une amende de 3 millions de dollars de la SEC pour des communications trompeuses. Chacune de ces 13 000 organisations disposait d'un accord de traitement des données (DPA) avec Blackbaud. La plupart avaient examiné le rapport SOC 2 de Blackbaud. Beaucoup avaient Blackbaud dans un registre des risques fournisseurs, avec une cote de criticité, une date de renouvellement et un responsable désigné.
+## Le problème
 
-Rien de tout cela n'a arrêté la cascade. Les données se trouvaient du côté de Blackbaud. Lorsque leur environnement de sauvegarde a été compromis, toutes les organisations clientes ont été atteintes simultanément.
+En 2020, Blackbaud, fournisseur SaaS pour les associations et les établissements scolaires, a subi une intrusion dans son environnement de sauvegarde. Plus de 13 000 organisations clientes ont été prévenues après coup. Les règlements qui ont suivi comprenaient 49,5 millions de dollars versés aux procureurs généraux d'États américains et une amende de 3 millions de dollars de la SEC pour communication trompeuse. Chacun de ces clients avait un accord de traitement des données, beaucoup avaient lu le rapport SOC 2, et beaucoup avaient inscrit le fournisseur dans un registre des risques, avec un niveau et un responsable. Rien de tout cela n'a arrêté la cascade, car les données se trouvaient du côté du fournisseur.
 
-L'Article 21(2)(d) de NIS2 pose une question plus difficile que "avez-vous audité votre fournisseur". Il demande ce qui se trouve dans le chemin de données et ce qui vous arrive quand ce fournisseur connaît une mauvaise journée. La réponse, pour la plupart des équipes, est : "nous sommes eux, et nous ne l'avions pas réalisé."
+### Ce que demande le 21(2)(d)
 
-Cet article s'adresse aux RSSI et aux responsables achats qui renégocient leurs DPA en 2026. C'est une lecture axée sur le chemin de données de l'Article 21(2)(d), non sur les certifications. Il est également honnête sur ce que l'infrastructure auto-hébergée ne résout pas, car la section sur les lacunes est ce qu'un auditeur demandera et qu'une brochure commerciale passera sous silence.
+La directive demande aux entités de prendre des mesures qui comprennent « d) la sécurité de la chaîne d'approvisionnement, y compris les aspects liés à la sécurité concernant les relations entre chaque entité et ses fournisseurs ou prestataires de services directs ».
 
-## Ce qu'oblige réellement l'Article 21(2)(d)
+Deux points comptent pour un acheteur. D'abord, l'obligation pèse sur l'entité, pas sur le fournisseur : l'ISO 27001 ou le SOC 2 d'un fournisseur alimente l'évaluation des risques, il ne la remplace pas. Ensuite, la pratique attendue va au-delà du contrat. Le règlement d'exécution (UE) 2024/2690 de la Commission décrit un registre des fournisseurs TIC, classés par criticité, évalués pour le risque qu'ils font peser sur les opérations et les données, et réévalués à intervalles fixes, y compris les propres fournisseurs de ces fournisseurs. En pratique, chaque fournisseur ayant un accès logique aux données de production doit être listé, noté, surveillé et remplaçable. C'est sur « remplaçable » que la plupart des dispositifs achoppent.
 
-Le texte de la directive, légèrement condensé pour la clarté :
+### Les quatre couches derrière un contrat SaaS
 
-> "Les États membres veillent à ce que les entités essentielles et importantes prennent les mesures techniques, opérationnelles et organisationnelles appropriées et proportionnées pour gérer les risques qui menacent la sécurité des réseaux et des systèmes d'information que ces entités utilisent [...] et elles comprennent au moins: [...] d) la sécurité de la chaîne d'approvisionnement, y compris les aspects liés à la sécurité concernant les relations entre chaque entité et ses fournisseurs ou prestataires de services directs"
+Quand un produit de sauvegarde SaaS écrit un enregistrement, quatre couches y touchent :
 
-Deux éléments de ce texte importent pour un acheteur.
+1. **L'application du fournisseur.** Le code qui ingère et achemine les données, exploité et corrigé par le fournisseur.
+2. **Le cloud du fournisseur.** La région hyperscaler ou le datacenter où elle tourne, souvent dans le cadre d'un accord de sous-traitance.
+3. **La garde des clés par le fournisseur.** Les clés qui protègent les données au repos. Généralement détenues par le fournisseur ; les « clés gérées par le client » résident souvent dans un KMS cloud que l'IAM du fournisseur peut appeler.
+4. **Les sous-traitants du fournisseur.** CDN, observabilité, facturation et outils de support, qui peuvent transporter les données ou des métadonnées les concernant.
 
-Premièrement, l'obligation vous incombe, et non au fournisseur. Les certifications du fournisseur, son SOC 2, son ISO 27001 constituent des données d'entrée pour votre évaluation des risques. Ils n'en sont pas un substitut. Si votre fournisseur affiche une posture de conformité parfaite mais est quand même compromis, la question du régulateur portera sur votre gestion du risque fournisseur, pas sur la sienne.
+Chaque couche est une entrée de registre avec son propre historique d'incidents. Renouveler le contrat SaaS renouvelle les quatre, et seule la première est négociable. Les produits de sauvegarde SaaS modernes ont amélioré la séparation des clés et proposent des clés fournies par le client (BYOK) dans leurs forfaits supérieurs, mais la structure à quatre couches reste la même : une intrusion à n'importe quel niveau atteint tous les clients à la fois, car les données de chaque client sont du même côté de la frontière.
 
-Deuxièmement, l'obligation va au-delà du contrat. Les orientations d'exécution 2024 de l'ENISA, à l'Annexe IV du Règlement d'exécution de la Commission (UE) 2024/2690, décrivent la pratique attendue : tenir un registre des fournisseurs TIC, les classer par criticité, évaluer chacun pour le risque qu'il représente pour vos opérations et pour les données qu'il traite, et renouveler l'évaluation à une cadence définie. L'Annexe IV nomme explicitement "les fournisseurs des fournisseurs" comme étant dans le périmètre, ce qui est là où la plupart des équipes découvrent que leur registre fournisseurs n'est pas vraiment un registre -- c'est une liste de contrats avec une étiquette.
+## Ce qui change
 
-Si vous abordez cela du côté des achats, la traduction pratique est la suivante : tout fournisseur disposant d'un accès logique à vos données de production doit être répertorié, évalué, surveillé et remplaçable. "Remplaçable" est la partie qui remet en question la plupart des arrangements existants.
+Avec Rediacc, le plan de données tourne sur des serveurs que le client contrôle. L'outil en ligne de commande tourne sur le poste de l'opérateur et atteint les propres machines du client via SSH ; le composant installé sur le serveur du client y fait le travail. L'opérateur ne se connecte jamais à une infrastructure Rediacc pour sauvegarder, restaurer ou copier un dépôt. L'architecture est décrite dans [Architecture](/fr/docs/architecture).
 
-## Le chemin de données SaaS en quatre couches que la plupart des équipes oublient de schématiser
+Pour le registre, trois conséquences en découlent :
 
-Asseyez-vous avec un responsable achats et examinez ce qui se passe lorsque le produit d'un fournisseur de sauvegarde écrit un seul enregistrement. Le chemin de données honnête ressemble à ceci, de haut en bas :
+- **Aucun cloud Rediacc sur le chemin des données.** Les sauvegardes vont vers une deuxième machine que le client contrôle, ou vers un stockage de sauvegarde hébergé par Rediacc qui ne reçoit que des données chiffrées.
+- **La clé reste chez le client.** L'identifiant de chiffrement de chaque dépôt est conservé dans la configuration de l'opérateur et, avec l'outil en ligne de commande utilisé comme décrit ici, n'est jamais envoyé à Rediacc sous forme lisible ([Fichier de configuration](/fr/docs/architecture-config)). Il n'y a pas de séquestre de clés, ce qui signifie aussi que Rediacc ne peut pas récupérer un identifiant perdu.
+- **Le stockage de configuration ne peut pas lire la configuration.** Quand la configuration est synchronisée via le serveur de compte, elle est chiffrée côté client et le serveur stocke des données qu'il ne peut pas ouvrir ([Stockage de la configuration](/fr/docs/config-storage)).
 
-1. L'**application du fournisseur**. Le code qui ingère vos données, prend des décisions de routage et applique la logique métier. S'exécute sur l'infrastructure du fournisseur. Maintenu, corrigé et surveillé par le fournisseur.
-2. Le **cloud du fournisseur**. La région d'hyperscaler ou le datacentre propre du fournisseur où s'exécute l'application. Volumes de stockage, réseau, IAM. Souvent un hyperscaler avec lequel le fournisseur a conclu un accord de sous-traitant.
-3. La **garde des clés du fournisseur**. Les clés de chiffrement qui protègent les données au repos dans le cloud du fournisseur. Dans la plupart des arrangements SaaS, c'est le fournisseur qui les détient. Les "clés gérées par le client" sont parfois disponibles en option de niveau supérieur ; dans ces arrangements, les clés se trouvent quand même dans un KMS d'hyperscaler que l'IAM du fournisseur peut appeler.
-4. Les **sous-traitants du fournisseur**. Les services tiers qu'utilise le fournisseur (CDN, observabilité, facturation, outils de support client) qui peuvent transiter ou stocker vos données, ou des métadonnées qui en sont dérivées.
+Pour les opérateurs auto-hébergés, la relation avec Rediacc est une licence logicielle, pas un accord de traitement des données. Un fournisseur SaaS peut proposer des clés gérées par le client ; il ne peut pas proposer « nous ne sommes pas sur le chemin des données ».
 
-Chacune de ces quatre couches constitue une entrée dans votre registre fournisseurs au titre de l'Article 21(2)(d). Chacune a son propre historique d'incidents, son propre rayon d'explosion en cas de violation, sa propre surface de négociation contractuelle. Lorsque vous renouvelez avec le fournisseur SaaS, vous renouvelez les quatre implicitement, car le contrat du fournisseur SaaS est le seul que vous pouvez négocier.
+## À quoi cela ressemble
 
-L'incident Blackbaud était une violation de couche 2 (cloud du fournisseur) qui s'est propagée à travers la couche 1 (application du fournisseur) et était visible par tous les clients en raison de la couche 3 (garde des clés du fournisseur -- dans leur cas, des clés côté serveur sans séparation par locataire dans la base de données affectée). Les sous-traitants de Blackbaud n'étaient pas le vecteur de la violation, mais les clients ont découvert trois d'entre eux qu'ils n'avaient pas répertoriés.
+Une ligne de registre d'illustration, rédigée pour montrer la forme du changement. L'entreprise, le fournisseur et les chiffres sont fictifs : un industriel de 280 salariés classé entité importante.
 
-## Blackbaud, la garde des clés façon Druva, et le schéma de cascade
-
-Trois détails des dépôts SEC de Blackbaud sont ceux qui importent pour une lecture NIS2.
-
-Premièrement, Blackbaud détenait les clés de chiffrement des données clients, y compris pour l'environnement de sauvegarde qui était la cible de la violation. Les clés gérées par le client n'étaient pas proposées. Dans le contentieux SEC post-incident, cela a été qualifié de lacune de contrôle, et non de violation, car les contrats de Blackbaud le permettaient. La perspective de NIS2 sur le même arrangement, au titre de l'Article 21(2)(d), est plus sévère, car le client ne peut pas évaluer de manière significative le risque d'un contrôle sur lequel il n'a pas de visibilité.
-
-Deuxièmement, la violation a touché des données de sauvegarde plus anciennes que la base de données en production. Les organisations clientes dont les données en production avaient été supprimées des systèmes primaires de Blackbaud avaient encore des données exposées via l'environnement de sauvegarde. C'est le schéma de cascade : une compromission d'un fournisseur atteint des données historiques que le client pensait déjà hors périmètre.
-
-Troisièmement, plus de 13 000 organisations clientes ont reçu des notifications de violation. Beaucoup d'entre elles étaient de petites associations à but non lucratif et des établissements scolaires qui n'avaient aucune capacité opérationnelle pour répondre, pas de guide de reprise après sinistre, pas de second fournisseur de sauvegarde vers lequel basculer. L'incident du fournisseur est devenu, en ce sens, leur incident.
-
-Pour une sauvegarde SaaS moderne façon Druva, l'architecture est meilleure sur certains points (la séparation des clés par locataire est plus courante, le BYOK est proposé aux niveaux supérieurs) mais le chemin de données en quatre couches est identique. L'application du fournisseur, le cloud du fournisseur (typiquement AWS), la garde des clés (parfois par le fournisseur, parfois BYOK dans le KMS du client, parfois hybride), les sous-traitants. Une violation à n'importe quelle couche atteint simultanément tous les clients, car les données de chaque client se trouvent du même côté de la frontière.
-
-C'est l'argument structurel. Ce n'est pas un réquisitoire contre Druva. Druva gère un navire plus rigoureux que ne le faisait Blackbaud. L'argument est que la structure de tout produit de sauvegarde conçu nativement en SaaS rend les violations de couche 2 et de couche 3 une obligation au titre de l'Article 21(2)(d) que le client ne peut pas s'acquitter de manière significative.
-
-## L'auto-hébergement effondre trois des quatre couches
-
-Rediacc est construit différemment. L'architecture complète est documentée sur la [page Architecture](/fr/docs/architecture), mais la forme pertinente pour la chaîne d'approvisionnement est deux binaires qui communiquent via SSH :
-
-- `rdc` s'exécute sur le poste de travail de l'opérateur. Il lit un fichier de configuration JSON plat (sous `~/.config/rediacc/`), se connecte aux propres machines de l'opérateur via SSH, et distribue des commandes.
-- `renet` s'exécute sur le propre serveur de l'opérateur, avec les droits root, et gère les images disque chiffrées LUKS2, les daemons Docker isolés et le proxy inverse.
-
-L'opérateur ne se connecte jamais à l'infrastructure de Rediacc-en-tant-que-société pour exécuter une sauvegarde, une restauration ou un fork. Il n'y a pas de cloud Rediacc-en-tant-que-société dans le chemin de données. La clé LUKS du dépôt est stockée dans le fichier de configuration local de l'opérateur (mode `0600`), jamais sur le serveur, jamais envoyée à Rediacc. Le chemin de données ressemble à ceci :
-
-1. **Poste de travail de l'opérateur.** Exécute `rdc`. Détient la clé LUKS.
-2. **Propre serveur de l'opérateur.** Exécute `renet`. Détient les dépôts chiffrés LUKS2.
-3. **Cible de sauvegarde.** Soit une seconde machine que l'opérateur contrôle (`rdc repo push`), soit le stockage fragmenté hébergé (`rdc backup snapshot`), qui ne contient que des cellules chiffrées adressées par leur SHA-256. Le credential LUKS n'atteint ni l'une ni l'autre.
-
-Il n'y a pas de couche 4. Rediacc-en-tant-que-société n'est pas un sous-traitant pour tout opérateur qui n'a pas opté pour l'[adaptateur Cloud](/fr/docs/architecture) expérimental. Pour les opérateurs auto-hébergés, la relation avec Rediacc-en-tant-que-société est une licence logicielle, pas un accord de traitement des données.
-
-C'est l'argument du chemin de données, et c'est le bon argument pour ouvrir une conversation sur le registre fournisseurs. Un concurrent SaaS peut proposer des clés gérées par le client (et la plupart des solutions modernes le font). Un concurrent SaaS ne peut pas proposer "nous ne sommes pas un sous-traitant."
-
-Le second point, une fois l'argument du chemin de données posé, est la garde des clés. Avec Rediacc, la clé LUKS se trouve dans le fichier de configuration de l'opérateur, un point c'est tout. Il n'y a pas d'entiercement de clé, pas de service de récupération que Rediacc-en-tant-que-société pourrait exécuter si l'opérateur perd la clé. C'est également l'architecture recommandée pour le [magasin de configuration à connaissance zéro](/fr/docs/config-storage), où la clé de chiffrement est dérivée côté client à partir d'une extension PRF passkey et le serveur stocke des blobs opaques. Le serveur ne peut pas lire les clés SSH, les clés LUKS, les adresses IP ou toute configuration en clair. La rotation du jeton d'accès ne donne pas au serveur une lecture rétroactive.
-
-Pour l'Article 21(2)(h) (chiffrement), cela importe. Pour l'Article 21(2)(d) (chaîne d'approvisionnement), cela importe davantage, car cela supprime le dernier chemin d'accès logique de Rediacc-en-tant-que-société aux données de l'opérateur.
-
-## Ce que l'auto-hébergement n'effondre pas
-
-L'auto-hébergement déplace la liste des fournisseurs, il ne la supprime pas. Trois choses qu'un auditeur demandera encore :
-
-**1. Vous avez toujours des fournisseurs, simplement différents.** Le fournisseur de matériel (Hetzner, Hostinger, OVH, votre colocation, votre propre métal nu). L'hyperviseur (KVM, VMware). Le système d'exploitation (Debian, Ubuntu, RHEL). Le registre de conteneurs (Docker Hub, GHCR, votre registre privé). Les images de base que vos services récupèrent. Chacun de ces éléments est une entrée au titre de l'Article 21(2)(d). L'auto-hébergement déplace la liste des fournisseurs, il ne la supprime pas.
-
-**2. Rediacc ne dispose pas encore d'ISO 27001, de SOC 2 ou de BSI C5.** Ceux-ci sont sur la feuille de route, pas encore obtenus. Pour une équipe achats qui utilise les certifications comme mécanisme de filtrage, c'est une vraie friction. La réponse défendable est celle que cet article développe : l'argument du chemin de données signifie que la majeure partie de ce que ces certifications attestent (contrôles de sécurité du cloud du fournisseur, gestion des accès du personnel du fournisseur, gestion des sous-traitants du fournisseur) n'est pas dans le périmètre, car Rediacc-en-tant-que-société ne se trouve pas dans le chemin de données. Cet argument doit être présenté avec soin et de manière défendable, et non comme substitut aux certifications quand ce sont les certifications dont l'acheteur a besoin.
-
-**3. La couche GRC reste à votre charge.** Rediacc donne à l'opérateur un journal d'audit à chaîne de hachage de plus de 70 événements (`rdc config audit verify` valide la chaîne de bout en bout). Il ne vous fournit pas un registre fournisseurs, un cadre de contrôle ou un flux de collecte de preuves. Ceux-ci proviennent toujours de Drata, Vanta, OneTrust ou de l'un des entrants européens. L'article complémentaire sur [la vraie facture](/fr/blog/nis2-the-real-bill) couvre en détail la structure de coût de cette complémentarité.
-
-## Le DPA que vous n'avez plus à négocier
-
-Pour rendre cela concret, voici une ligne "avant / après" d'un registre issu d'une véritable conversation d'achat, anonymisée. L'acheteur est une entreprise manufacturière allemande de 280 salariés, classée comme "entité importante" au sens de l'Annexe II. Son entrée initiale dans le registre fournisseurs pour la sauvegarde ressemblait à ceci :
-
-| Champ | Avant |
+| Champ | Avant : sauvegarde SaaS |
 |---|---|
 | Fournisseur | Acme Backup SaaS |
-| Criticité | Critique |
-| Données traitées | Base de données de production, données personnelles clients, documents financiers |
+| Niveau | Critique |
+| Données traitées | Base de données de production, données personnelles des clients, données financières |
 | Sous-traitants | AWS (eu-central-1), Datadog, Stripe, Zendesk |
-| Statut contractuel | DPA signé en 2023, CCT annexées, calendrier des mesures revu pour la dernière fois en janvier 2025 |
-| Garde des clés | Géré par le fournisseur (option BYOK non disponible au niveau actuel) |
-| Plan de sortie | "Le fournisseur s'engage à fournir un export de données en CSV dans les 30 jours suivant la résiliation" |
-| Dernière évaluation | T1 2025, lacune notée sur la garde des clés, différée au renouvellement |
+| Garde des clés | Gérée par le fournisseur (clés fournies par le client absentes du forfait actuel) |
+| Plan de sortie | « Export des données en CSV sous 30 jours après la résiliation » |
 
-Après migration vers Rediacc sur Hetzner :
-
-| Champ | Après |
+| Champ | Après : auto-hébergé chez un fournisseur IaaS |
 |---|---|
-| Fournisseurs | (1) [Rediacc](/fr/legal-information), licence logicielle ; (2) Hetzner, IaaS |
-| Criticité | (1) Non critique (pas de plan de données) ; (2) Critique (plan de données, mais contrôlé par le client) |
-| Données traitées | (1) Aucune ; (2) Volumes chiffrés, client détient les clés |
-| Sous-traitants | (1) Aucun pour l'auto-hébergé ; (2) Interne Hetzner uniquement, listé dans leur DPA |
-| Statut contractuel | (1) Licence logicielle, pas de DPA requis ; (2) DPA Hetzner + CCT déjà en place |
-| Garde des clés | Client (clé LUKS dans la configuration de l'opérateur, pas sur le serveur) |
-| Plan de sortie | "rdc repo pull depuis la seconde machine, ou rdc backup restore depuis n'importe quel instantané stocké. Volumes chiffrés LUKS2 ; l'opérateur détient la clé." |
-| Dernière évaluation | (2) couverte par la revue IaaS existante |
+| Fournisseurs | (1) [Rediacc](/fr/legal-information), licence logicielle ; (2) le fournisseur IaaS |
+| Niveau | (1) Non critique, pas de plan de données ; (2) Critique, plan de données sous le contrôle du client |
+| Données traitées | (1) Aucune ; (2) Volumes chiffrés, clés détenues par le client |
+| Sous-traitants | (1) Aucun en usage auto-hébergé ; (2) ceux listés dans le DPA du fournisseur IaaS |
+| Garde des clés | Client |
+| Plan de sortie | `rdc repo pull shop --from-machine backup-1` depuis la deuxième machine, ou `rdc backup restore shop@server-1 -m server-1 --as shop-restored` depuis un snapshot stocké |
 
-Deux entrées dans le registre au lieu d'une. L'entrée de criticité critique est pour le fournisseur IaaS, pour lequel l'acheteur avait déjà un DPA en place et un plan de sortie testé, car l'IaaS est une relation que la plupart des équipes savent gérer. L'entrée Rediacc est non critique car c'est une licence logicielle, pas un processeur de données.
+L'entrée critique passe au fournisseur IaaS, une relation que la plupart des équipes évaluent déjà et pour laquelle elles ont déjà un DPA. L'éditeur du logiciel devient une entrée de licence.
 
-C'est la raison structurelle pour laquelle un RSSI finit par vouloir moins de dépendances SaaS dans le plan de données, même si le coût d'achat semble similaire dans un tableur. L'entrée dans le registre n'a pas la même forme.
+## Preuves
 
-## Liste de contrôle pour les achats
+- **Chemin des données :** dans une installation auto-hébergée, le poste de travail, le serveur du client et la cible de sauvegarde du client sont les seuls endroits par lesquels transitent les données des dépôts ([Architecture](/fr/docs/architecture)).
+- **Garde des clés :** les identifiants des dépôts résident dans la configuration de l'opérateur ; le stockage de configuration synchronisé ne contient que des données chiffrées côté client ([Stockage de la configuration](/fr/docs/config-storage)).
+- **Correspondance article par article :** ce que Rediacc couvre et ne couvre pas pour chaque article de NIS2 et de DORA est public dans [NIS2 et DORA](/fr/docs/legal-nis2-dora).
 
-Pour tout fournisseur se réclamant "prêt pour NIS2" lors d'un cycle de vente 2026, six questions :
+## Limites
 
-**1. Où se trouve la clé de chiffrement de nos données au repos ?** Si la réponse est "dans notre HSM" ou "dans le KMS de notre client que nous pouvons appeler via IAM", le fournisseur se trouve dans votre chaîne de garde des clés. Si c'est "dans votre fichier de configuration local, jamais sur notre infrastructure", ils n'y sont pas.
+L'auto-hébergement change la liste des fournisseurs ; il ne la supprime pas.
 
-**2. Qui dans votre entreprise peut techniquement lire nos données, sans tenir compte des termes juridiques ?** Pas "qui est autorisé à le faire" mais "qui pourrait, s'ils le voulaient et si le journal d'audit était désactivé." Si la réponse est non nulle, c'est votre population pour une évaluation du risque d'initié.
+- **D'autres fournisseurs demeurent.** Le fournisseur de matériel ou d'IaaS, l'hyperviseur, le système d'exploitation, le registre de conteneurs et chaque image de base restent des entrées du registre.
+- **Pas encore de certifications.** Rediacc ne détient aujourd'hui ni ISO 27001, ni SOC 2, ni BSI C5. L'argument du chemin des données réduit ce que ces certifications couvriraient, mais ne les remplace pas pour un acheteur qui les exige.
+- **La GRC reste à l'équipe.** Rediacc tient un journal local chaîné par hachage des changements de configuration, des refus et des révélations effectués via `rdc`, que vérifie `rdc config audit verify` ([Journal d'audit](/fr/docs/ai-agents-safety-audit)). Il ne fournit ni registre des fournisseurs, ni cadre de contrôle, ni collecte de preuves ; ceux-ci viennent toujours d'une plateforme GRC.
+- **Les options hébergées sont un choix.** Les équipes qui optent pour le stockage de sauvegarde hébergé par Rediacc ou pour la console hébergée ajoutent Rediacc comme prestataire de services pour cette partie. Les sauvegardes hébergées restent chiffrées. La console hébergée [ouvre des parties de la configuration](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) et traite les commandes et leurs résultats sous forme lisible pendant qu'elle travaille.
+- **Un identifiant perdu est perdu.** Sans séquestre, la sauvegarde des identifiants revient au client.
 
-**3. La restauration est-elle testée sur un clone de production réel, ou sur des données de test synthétiques ?** Les Articles 21(2)(c) et (e) lus ensemble exigent que la sauvegarde se restaure effectivement. Un fournisseur qui ne valide que sur des données synthétiques ne valide pas la récupération -- il valide l'intégrité du fichier de sauvegarde. (Pour plus d'informations, voir l'article complémentaire sur l'[évaluation continue de l'efficacité](/fr/blog/nis2-effectiveness-without-theatre).)
+### Six questions à poser à tout fournisseur « prêt pour NIS2 »
 
-**4. Votre piste d'audit enregistre-t-elle le type d'acteur, humain ou agent, derrière chaque action ?** L'activité des agents IA est la catégorie du journal d'audit qui croît le plus vite. Un journal d'audit 2026 qui ne distingue pas l'humain de l'agent ressemblera à une lacune en 2027.
+1. **Où se trouve la clé de nos données au repos ?** « Dans notre HSM » ou « dans un KMS que nous pouvons appeler » place le fournisseur dans la chaîne des clés.
+2. **Qui, chez le fournisseur, pourrait techniquement lire nos données, contrat mis à part ?** Pas qui en a le droit ; qui le pourrait, journal d'audit désactivé.
+3. **La restauration est-elle testée sur une vraie copie de production, ou sur des données synthétiques ?** La seconde option teste l'intégrité des fichiers, pas la reprise (voir [l'efficacité continue](/fr/blog/nis2-effectiveness-without-theatre)).
+4. **La piste d'audit indique-t-elle si c'est un humain ou un agent IA qui a agi ?** L'activité des agents croît vite, et un journal incapable de les distinguer sera lu comme une lacune.
+5. **Quels sous-traitants ont un accès logique, métadonnées comprises ?** Les outils de facturation, d'observabilité et de support voient généralement des métadonnées, qui peuvent révéler une structure même quand le contenu est chiffré.
+6. **Qu'advient-il du chemin des données si le fournisseur est racheté par un acquéreur hors UE ?** Une promesse de résidence des données aujourd'hui n'engage pas pour les trois années à venir.
 
-**5. Listez chaque sous-traitant qui a un accès logique à nos données, y compris les métadonnées.** "Accès logique" est la bonne formulation. "Accès logique incluant les métadonnées" est la meilleure, car l'accès aux seules métadonnées est ce que les sous-traitants de facturation, d'observabilité et de support client ont typiquement, et c'est suffisant pour révéler une structure sensible même lorsque la charge utile est chiffrée.
+Un fournisseur qui répond à quatre questions sur six et nomme ouvertement les deux autres est plus crédible qu'un fournisseur qui répond aux six avec assurance.
 
-**6. Quel est votre plan de sortie si vous êtes acquis par un acheteur non-européen en 2027 ?** Le cadre d'adéquation du RGPD, le Cloud Act et la FISA 702 sont tous des cibles mouvantes. La revendication de résidence des données d'un fournisseur aujourd'hui n'est pas une garantie dans trois ans. La question de l'acheteur est de savoir ce qui arrive au chemin de données si la propriété du fournisseur change.
+## Prochaine étape
 
-Un fournisseur qui répond clairement aux six questions sur six est rare. Un fournisseur qui répond à quatre sur six et reconnaît ouvertement les deux autres est plus digne de confiance que celui qui répond à toutes les six avec assurance. Le signal de crédibilité est la volonté de nommer ce qui n'est pas résolu.
-
-## Ce que cela implique pour le prochain cycle de renouvellement
-
-Si vous vous apprêtez à renouveler un contrat de sauvegarde ou de reprise après sinistre dans les douze prochains mois et que l'Article 21(2)(d) figure dans votre grille d'évaluation des achats, trois actions concrètes :
-
-1. Schématisez le chemin de données en quatre couches de votre fournisseur actuel sur un tableau blanc. Si vous ne pouvez pas nommer le troisième sous-traitant, vous avez un problème d'exhaustivité du registre qui prédate NIS2, et le renouvellement est le bon moment pour le corriger.
-2. Appliquez la liste de contrôle en six questions ci-dessus à votre fournisseur en place. Envoyez les réponses à votre DPO et à votre auditeur et demandez si les lacunes sont acceptées. Si les lacunes incluent la couche 3 (garde des clés) ou la couche 4 (sous-traitants que vous n'avez pas répertoriés), c'est le levier.
-3. Examinez à quoi ressemblerait un registre fournisseurs alternatif avec un plan de contrôle auto-hébergé. Comparez les entrées du registre, pas les coûts de licence. Les coûts de licence sont similaires à un facteur deux près ; les entrées du registre ont des formes différentes. (L'article complémentaire sur [le coût structurel de la pile NIS2](/fr/blog/nis2-the-real-bill) détaille ce qui se contracte et ce qui reste.)
-
-Si nous sommes l'alternative dans votre liste restreinte, l'offre est concrète. Envoyez-nous votre questionnaire fournisseur. Nous le remplirons sur la base d'une instance déployée, avec nos réponses réelles à vos questions, y compris les lacunes. Si vous souhaitez parcourir l'architecture avant d'envoyer des documents, nous organiserons une revue d'architecture de 30 minutes avec notre équipe d'ingénieurs. Le chemin vers une entrée défendable dans le registre n'est pas une brochure brillante. Ce sont les réponses, y compris les plus inconfortables.
-
-Vous voulez la carte Rediacc article par article ? Voir [NIS2 et DORA](/fr/docs/legal-nis2-dora). Vous avez besoin du cadre plus large ? Consultez [Vue d'ensemble de la conformité](/fr/docs/legal-overview). Pour la résidence des données, voir [Souveraineté des données](/fr/docs/legal-data-sovereignty). Pour comprendre pourquoi l'auto-hébergement importe, voir [Sur site](/fr/docs/on-premise).
+Dessinez les quatre couches de votre fournisseur de sauvegarde actuel et passez-le au crible des six questions, puis comparez avec la correspondance article par article dans [NIS2 et DORA](/fr/docs/legal-nis2-dora). La résidence des données est traitée dans [Souveraineté des données](/fr/docs/legal-data-sovereignty), et le volet coûts dans [la vraie facture](/fr/blog/nis2-the-real-bill).

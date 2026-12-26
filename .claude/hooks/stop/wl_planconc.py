@@ -16,13 +16,20 @@ FIVE THINGS, each a pure function over parsed headers plus one reader of the liv
                                   priority, then AI priority, then age.
   claim_gate / with_claims        the spawns admitted but not yet on disk as agents: read, decide and append under one
                                   lock, so siblings of one message see each other (#105d59a7).
+  brief_boxes / box_verdict       agent/plans/PLAN-box-lease-binding.md D5: a writer brief naming a box that is IN-FLIGHT in
+                                  a lease or LANDED-AWAITING-TICK is refused with the land or judge command; the states
+                                  come from `wl_boxaudit.bindings`, imported inside `box_reader` only.
+                                  A brief whose `Works-In-Lease:` names exactly the unlanded lease that holds an
+                                  IN-FLIGHT box is admitted: the follow-up finishes the slice there (#9f7d2560).
 
-SEALED. Reads no environment variable and imports only the standard library and `wl_plandeps` at import time; `wl_roster`, `wl_leasehelp` and `wl_core` are imported inside `live_plans`, the one function that reads the live world. `.ci/policy/worklist-env-registry.json` lists this file under `sealed_modules`, so an environment read added here is CI red: a knob that retuned what counts as an overlap would be an escape hatch by another name.
+SEALED. Reads no environment variable and imports only the standard library and `wl_plandeps` at import time; `wl_roster`, `wl_leasehelp` and `wl_core` are imported inside `live_plans`, and `wl_boxaudit` inside `box_reader`, the two functions that read the live world. `.ci/policy/worklist-env-registry.json` lists this file under `sealed_modules`, so an environment read added here is CI red: a knob that retuned what counts as an overlap would be an escape hatch by another name.
 """
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
+import functools
 import json
 import os
 import pathlib
@@ -54,12 +61,29 @@ HELD_STATUS = "held"
 CLAIM_TTL_S = 180
 # The claim file's suffix beside the worklist's per-machine sidecars.
 CLAIMS_SUFFIX = ".spawnclaims"
+# The note `block_writer_brief` leaves for the next claim of the same spawn: the leases it must land after (rail 6).
+DEPENDS_SUFFIX = ".depends"
+DEPENDS_TTL_S = 120
 
 PLAN_LINE_RE = re.compile(r"^Plan:[ \t]*(\S.*?)[ \t]*$", re.MULTILINE)
 # A `Plan: none -- <reason>` value: the spawn serves no plan, so no item ref or plan-link token elsewhere in the brief makes it serve one.
 PLAN_NONE_RE = re.compile(r"^none\b", re.IGNORECASE)
 PROMPT_OWNS_RE = re.compile(r"^Owns:[ \t]*(\S.*?)[ \t]*$", re.MULTILINE)
+# The value of a brief's `Owns: tbd -- <area>` line: files not known at the start (rail 6).
+OWNS_TBD_RE = re.compile(r"^tbd[ \t]+--[ \t]*\S", re.IGNORECASE)
 BASENAME_RE = re.compile(r"^(?:.*/)?(PLAN-[A-Za-z0-9._-]+\.md)$")
+# A box a brief names: `PLAN-x.md#<sig8>` (the `Plan-Box:` trailer form) or `PLAN-x.md [<sig8>]` (the item-link form, `wl_plandeps.LINK_RE`).
+BOX_REF_RE = re.compile(r"(PLAN-[A-Za-z0-9._-]+\.md)(?:#| \[)([0-9a-f]{8})(?![0-9a-z])")
+# The binding states that refuse a writer spawn naming the box (PLAN-box-lease-binding D5); `JUDGED-PARTIAL` and none admit it.
+IN_FLIGHT = "IN-FLIGHT"
+LANDED_AWAITING_TICK = "LANDED-AWAITING-TICK"
+BOUND_STATES = (IN_FLIGHT, LANDED_AWAITING_TICK)
+# A brief's `Works-In-Lease: <id>` line: the writer works inside that lease's tree. The one parser of the line, the same pattern `block_writer_brief` checks the lease with; a box IN-FLIGHT in exactly that lease admits the brief (#9f7d2560: a half-done slice is finished in its own lease, not landed first).
+WORKS_IN_RE = re.compile(r"(?<![\w-])Works-In-Lease:[ \t]*`?([A-Za-z0-9][A-Za-z0-9_.-]*)")
+# A brief's `Supersedes-Lease: <id>` line: the writer redoes the work of a lease held `do not land`; the same pattern `block_writer_brief.SUPERSEDES_RE` checks.
+SUPERSEDES_RE = re.compile(r"(?<![\w-])Supersedes-Lease:[ \t]*`?([A-Za-z0-9][A-Za-z0-9_.-]*)")
+# A hold whose reason starts so marks a lease that never lands (`block_writer_brief.NEVER_LAND_PREFIX`), so no follow-up writer finishes a box inside it.
+NEVER_LAND_PREFIX = "do not land"
 
 
 # ---------------------------------------------------------------- globs: normalisation
@@ -266,6 +290,8 @@ def _meet(a: tuple, b: tuple) -> str | None:
 
 def seg_intersect(p: str, q: str) -> str | None:
     """A string both segment patterns match, or None when they share none. Exact over `*`, `?`, literals and classes; a class-vs-class meet is searched over the classes' own members and a fixed alphabet, which can only err toward "overlap" when a negated class excludes that whole alphabet."""
+    if p and q and not _has_wild(p) and not _has_wild(q):
+        return p if p == q else None
     tp, tq = _tokens(p), _tokens(q)
     memo: dict[tuple[int, int], str | None] = {}
 
@@ -307,10 +333,36 @@ def seg_intersect(p: str, q: str) -> str | None:
     return got
 
 
+_INTERSECT_MEMO: dict[tuple[str, str], str | None] = {}
+
+
 def path_intersect(p: str, q: str) -> str | None:
-    """A concrete path both globs match, or None. `**` spans zero or more whole segments; every other segment is matched by `seg_intersect`."""
+    """A concrete path both globs match, or None. `**` spans zero or more whole segments; every other segment is matched by `seg_intersect`.
+
+    A pure function of its two strings, so each pair is solved once per process: one stop on 2026-12-12 made 253,518 calls (20 s of the survey's box classification) over far fewer distinct pairs."""
+    key = (p, q)
+    if key in _INTERSECT_MEMO:
+        return _INTERSECT_MEMO[key]
+    got = _path_intersect(p, q)
+    _INTERSECT_MEMO[key] = got
+    return got
+
+
+def _apart(sp: list[str], sq: list[str]) -> bool:
+    """True when two segment lists, read in step up to the first `**` of either, hold two different wildcard-free segments: no path can match both. Most pairs a survey asks about differ in their first literal directory, and the search below cost 6 s of one stop on them."""
+    for a, b in zip(sp, sq, strict=False):
+        if a == "**" or b == "**":
+            return False
+        if a != b and not _has_wild(a) and not _has_wild(b):
+            return True
+    return False
+
+
+def _path_intersect(p: str, q: str) -> str | None:
     sp = [s for s in p.split("/") if s]
     sq = [s for s in q.split("/") if s]
+    if _apart(sp, sq) or _apart(sp[::-1], sq[::-1]):
+        return None
     memo: dict[tuple[int, int], list[str] | None] = {}
 
     def go(i: int, j: int) -> list[str] | None:
@@ -353,10 +405,15 @@ def path_intersect(p: str, q: str) -> str | None:
     return "/".join(got) if got else "x"
 
 
+@functools.lru_cache(maxsize=4096)
+def _plain_owns(globs: tuple[str, ...]) -> tuple[str, ...]:
+    """`normalize_owns(globs)`' globs without a root: a pure function of the strings, asked 20,834 times by one stop."""
+    return tuple(normalize_owns(globs)[0])
+
+
 def owns_overlap(a, b) -> list[tuple[str, str, str]]:
     """[(glob of a, glob of b, witness path)] for every pair of normalised globs that share a path, IGNORED_GLOBS excluded. Both sides are normalised first; a refused glob on either side is skipped here (it is D14's finding, not an overlap)."""
-    na, _pa = normalize_owns(a)
-    nb, _pb = normalize_owns(b)
+    na, nb = _plain_owns(tuple(map(str, a or ()))), _plain_owns(tuple(map(str, b or ())))
     out = []
     for ga in na:
         if is_ignored(ga):
@@ -545,7 +602,8 @@ def declared_owns(text: str) -> tuple[str, ...] | None:
 def owns_line_problem(text: str) -> str | None:
     """Why a spawn's `Owns:` line could not be read, or None when it reads or is absent. `declared_owns` reads a malformed line as none, so a refusal built on that None names this reason (#55b1f90b: a prose Owns line was refused as unknown files with no word about the line)."""
     m = PROMPT_OWNS_RE.search(str(text or ""))
-    if not m:
+    # `Owns: tbd -- <area>` says the files are not known yet (rail 6, `block_writer_brief`): it declares nothing, on purpose, and is no unread line.
+    if not m or OWNS_TBD_RE.match(m.group(1)):
         return None
     owns, errors = D.parse_owns(m.group(1))
     if errors:
@@ -553,6 +611,224 @@ def owns_line_problem(text: str) -> str | None:
     if owns is None:
         return "the line parses to nothing"
     return None
+
+
+# ---------------------------------------------------------------- the boxes a brief names, and their binding states
+
+
+class BriefBoxes(set):
+    """The boxes a brief names, a set of (plan basename, sig8), carrying the brief's `Works-In-Lease` id as `works_in` ("" when it names none), so `box_verdict` reads it from what every caller already passes."""
+
+    works_in = ""
+    supersedes = ""
+
+
+def works_in_lease(text: str) -> str:
+    """The lease id of the brief's first `Works-In-Lease:` line, "" when there is none."""
+    m = WORKS_IN_RE.search(str(text or ""))
+    return m.group(1) if m else ""
+
+
+def brief_boxes(text: str) -> BriefBoxes:
+    """{(plan basename, sig8)} of every box the brief names as `PLAN-x.md#<sig8>` or `PLAN-x.md [<sig8>]` (PLAN-box-lease-binding D5), with the brief's `Works-In-Lease` id on `.works_in`."""
+    out = BriefBoxes((m.group(1), m.group(2)) for m in BOX_REF_RE.finditer(str(text or "")))
+    out.works_in = works_in_lease(text)
+    m = SUPERSEDES_RE.search(str(text or ""))
+    out.supersedes = m.group(1) if m else ""
+    return out
+
+
+# A `Plan-Box:` header line of a brief, its value up to the end of the line.
+PLAN_BOX_LINE_RE = re.compile(
+    r"(?mi)^[ \t]*(?:[-*][ \t]*)?`?Plan-Box:(?![ \t]*`?none\b)[ \t]*`?([^\n]*)"
+)
+# Any `Plan-Box:` line, `none` included: its text is a header value, never prose to scan for a serving verb.
+ANY_PLAN_BOX_LINE_RE = re.compile(r"(?i)^[ \t]*(?:[-*][ \t]*)?`?Plan-Box:")
+# Prose that sets out to work a box: a serving verb (serve, implement, tick, finish) right before the reference, optionally through `the`, `box` and a backtick, and not negated by `not`, `never` or `n't` (review 26b19d00.1).
+SERVE_BOX_RE = re.compile(
+    r"(?i)(?<![\w-])(?<!not )(?<!never )(?<!n't )(?:serv(?:e|es|ing)|implement(?:s|ing)?|tick(?:s|ing)?|finish(?:es|ing)?)"
+    r"[ \t]+(?:the[ \t]+)?(?:box[ \t]+)?`?(PLAN-[A-Za-z0-9._-]+\.md)(?:#| \[)([0-9a-f]{8})(?![0-9a-z])"
+)
+
+
+def header_boxes(text: str) -> BriefBoxes:
+    """`brief_boxes` for the spawn guard: the boxes on the `Plan-Box:` header lines, plus a box a prose line sets out to serve (`serve|implement|tick|finish [the] [box] PLAN-x.md#<sig8>`). A `Plan-Box: none -- ...` line, a citation with no serving verb, or a negated verb names none. `.works_in` and `.supersedes` read as in `brief_boxes`."""
+    text = str(text or "")
+    pairs = {
+        (m.group(1), m.group(2))
+        for line in PLAN_BOX_LINE_RE.finditer(text)
+        for m in BOX_REF_RE.finditer(line.group(1))
+    }
+    for line in text.splitlines():
+        if not ANY_PLAN_BOX_LINE_RE.match(line):
+            pairs.update((m.group(1), m.group(2)) for m in SERVE_BOX_RE.finditer(line))
+    out = BriefBoxes(pairs)
+    out.works_in = works_in_lease(text)
+    m = SUPERSEDES_RE.search(text)
+    out.supersedes = m.group(1) if m else ""
+    return out
+
+
+def _field(row, *names):
+    """The first non-empty of `names` on a binding row, a dict or an object."""
+    for name in names:
+        got = row.get(name) if isinstance(row, dict) else getattr(row, name, None)
+        if got not in (None, "", (), []):
+            return got
+    return None
+
+
+def bound_boxes(raw) -> dict[tuple[str, str], dict]:
+    """`wl_boxaudit.bindings`' answer as {(plan basename, sig8): {state, plan, lease, commits, landed, hold, stranded}}, keeping only the states that refuse a spawn. A row is keyed by its `(plan, sig)` key, else by its own `plan` and `sig` fields; a row with no binding state (none, `JUDGED-PARTIAL`) is left out."""
+    rows = raw.items() if isinstance(raw, dict) else ((None, r) for r in (raw or ()))
+    out: dict[tuple[str, str], dict] = {}
+    for key, row in rows:
+        state = str(_field(row, "state", "kind", "status") or "")
+        if state not in BOUND_STATES:
+            continue
+        plan, sig = key if isinstance(key, tuple) and len(key) == 2 else (None, None)
+        plan = str(plan or _field(row, "plan", "rel") or "")
+        sig = str(sig or _field(row, "sig") or "")[:8]
+        base = _base(plan)
+        if not base or len(sig) != 8:
+            continue
+        landed = _field(row, "landed", "shas") or ()
+        if isinstance(landed, str):
+            landed = (landed,)
+        out[(base, sig)] = {
+            "state": state,
+            "plan": plan,
+            "lease": str(_field(row, "lease", "lease_id") or ""),
+            "commits": _field(row, "commits", "count"),
+            "landed": tuple(str(x[0] if isinstance(x, (list, tuple)) else x) for x in landed),
+            "hold": _field(row, "hold"),
+            "stranded": bool(_field(row, "stranded")),
+            "status": str(_field(row, "status") or ""),
+        }
+    return out
+
+
+def _never_land(hold) -> bool:
+    """A hold that marks its lease never-land: a `never` field, or a reason starting NEVER_LAND_PREFIX."""
+    if not hold:
+        return False
+    if not isinstance(hold, dict):
+        return str(hold).strip().lower().startswith(NEVER_LAND_PREFIX)
+    return bool(hold.get("never")) or str(hold.get("reason") or "").strip().lower().startswith(
+        NEVER_LAND_PREFIX
+    )
+
+
+def _finishes_in_lease(row, works_in: str) -> bool:
+    """True when the brief works inside exactly the unlanded lease that holds the box: the box is IN-FLIGHT there, held or not (the writer is sent into the lease to do the work its hold waits on, so landing first is impossible). A LANDED-AWAITING-TICK box, another lease, or no `Works-In-Lease` line is False."""
+    return bool(works_in and row["state"] == IN_FLIGHT and row["lease"] == works_in)
+
+
+def _superseded(row, supersedes: str) -> bool:
+    """True when the box is IN-FLIGHT only in the lease the brief's `Supersedes-Lease:` names and that lease is held never-land: its commits never land, so the box is free for the writer that redoes it."""
+    return bool(
+        supersedes
+        and row["state"] == IN_FLIGHT
+        and row["lease"] == supersedes
+        and _never_land(row["hold"])
+    )
+
+
+def box_reader(root):
+    """The guard's reader of the binding states: one call of `wl_boxaudit.bindings(root)`, its answer or its exception kept, so a read warmed before the claim lock is not paid again inside it."""
+    memo: list = []
+
+    def read():
+        if not memo:
+            try:
+                import wl_boxaudit
+
+                memo.append((wl_boxaudit.bindings(root), None))
+            except Exception as exc:  # the reader fails open in `box_verdict`, loudly
+                memo.append((None, exc))
+        got, held = memo[0]
+        if held is not None:
+            raise held
+        return got
+
+    return read
+
+
+def _box_line(ref, row) -> str:
+    base, sig = ref
+    plan = row["plan"] or base
+    if row["state"] == IN_FLIGHT:
+        lease = row["lease"] or "<id>"
+        line = "%s#%s is in flight in lease %s" % (base, sig, lease)
+        if row["commits"] not in (None, ""):
+            line += ", %s unlanded commit(s)" % row["commits"]
+        if row["hold"]:
+            line += ", held: %s" % row["hold"]
+        line += "; land it first: ./run.sh worktree land %s --all --me <me>" % lease
+        if row["lease"] and not _never_land(row["hold"]):
+            line += ", or finish the slice inside it with `Works-In-Lease: %s` in the brief" % lease
+        if row["stranded"]:
+            line += " (its writer is gone and the tree is dirty: resume it with SendMessage first)"
+        return line
+    shas = ", ".join(s[:12] for s in row["landed"]) or "a landed commit"
+    return (
+        "%s#%s is landed, awaiting tick (%s); judge it first: every clause done: .claude/hooks/stop/worklist.py --plan-tick <me> %s %s <evidence> --investigate present <kind>:<token> <kind>:<token> --write; part still owed: .claude/hooks/stop/worklist.py --plan-investigate <me> %s %s partial --owed code <kind>:<token> <kind>:<token> -- <note> --write"
+        % (base, sig, shas, plan, sig, plan, sig)
+    )
+
+
+def box_verdict(named, serving, read, works_in=None) -> Verdict:
+    """PLAN-box-lease-binding D5 as one decision: refuse (`box-bound`) when a box the brief names is IN-FLIGHT or LANDED-AWAITING-TICK, with the land or the judge command; admit a brief that names only a plan with a note listing that plan's bound boxes; admit with a note when `read` raises (fail open, loudly). `read` is a zero-argument reader of `wl_boxaudit.bindings`.
+
+    `works_in` is the brief's `Works-In-Lease` id, by default `named.works_in` (`brief_boxes`). A box IN-FLIGHT in exactly that lease, not held never-land, is admitted with a note: the follow-up finishes the slice inside the lease that holds it (#9f7d2560). A box held do-not-land and only in the lease the brief's `Supersedes-Lease` names is admitted with a note too (the brief redoes that lease's slice). Any other lease, a landed box or no line refuses as before."""
+    named_in = named
+    if works_in is None:
+        works_in = str(getattr(named, "works_in", "") or "")
+    named = {(b, s[:8]) for b, s in (named or ())}
+    serving = set(serving or ())
+    if not named and not serving:
+        return Verdict(True, "ok")
+    try:
+        bound = bound_boxes(read())
+    except Exception as exc:
+        return Verdict(
+            True,
+            "ok",
+            (),
+            "the box bindings could not be read (%s: %s), so the boxes this brief names were not checked against leases and landed commits"
+            % (type(exc).__name__, str(exc)[:160]),
+        )
+    hits = sorted(ref for ref in named if ref in bound)
+    supersedes = str(getattr(named_in, "supersedes", "") or "")
+    inside = [ref for ref in hits if _finishes_in_lease(bound[ref], works_in)]
+    redone = [ref for ref in hits if _superseded(bound[ref], supersedes)]
+    hits = [ref for ref in hits if ref not in inside and ref not in redone]
+    if hits:
+        return Verdict(False, "box-bound", tuple(_box_line(ref, bound[ref]) for ref in hits))
+    if redone or inside:
+        notes = []
+        if inside:
+            notes.append(
+                "these boxes are in flight in lease %s, which this brief works in, so the slice is finished there before it lands: %s"
+                % (works_in, ", ".join("%s#%s" % ref for ref in sorted(inside)))
+            )
+        if redone:
+            notes.append(
+                "these boxes sit only in lease %s, held do not land, which this brief supersedes: %s"
+                % (supersedes, ", ".join("%s#%s" % ref for ref in sorted(redone)))
+            )
+        return Verdict(True, "ok", (), "; ".join(notes))
+    plans = sorted(p for p in serving if not any(b == p for b, _s in named))
+    lines = ["%s#%s %s" % (b, s, bound[(b, s)]["state"]) for b, s in sorted(bound) if b in plans]
+    if lines:
+        return Verdict(
+            True,
+            "ok",
+            (),
+            "this brief names its plan but no box, and these boxes of it are bound, so no writer takes them: %s"
+            % "; ".join(lines),
+        )
+    return Verdict(True, "ok")
 
 
 # ---------------------------------------------------------------- reading plan headers on the spawn path
@@ -755,9 +1031,19 @@ def narrowed_owns(declared, plan_globs) -> tuple[str, ...] | None:
 
 
 def spawn_verdict(
-    serving, live, xinfo, declared=None, gitlinks=None, root=None, isolated=False
+    serving,
+    live,
+    xinfo,
+    declared=None,
+    gitlinks=None,
+    root=None,
+    isolated=False,
+    boxes=None,
+    bindings=None,
 ) -> Verdict:
-    """Section 5a steps 2-6 as one pure decision.
+    """Section 5a steps 2-6 as one pure decision, behind the box rule of PLAN-box-lease-binding D5.
+
+    `boxes` is the set of (plan basename, sig8) the brief names (`brief_boxes`) and `bindings` a zero-argument reader of `wl_boxaudit.bindings` (`box_reader`). With a reader, a named box that is IN-FLIGHT or LANDED-AWAITING-TICK refuses the spawn first (`box-bound`), isolated or not, and an admitted spawn carries `box_verdict`'s note. With none (the roster's and the queue's calls) the box rule is off.
 
     `serving` is the set of plan basenames the spawn serves; `live` is live_plans' map; `xinfo(base) -> PlanX`; `declared` is the spawn's own Owns globs or None. A missing Owns fails closed as `**`. `gitlinks` is the set of submodule roots whose bare name in an Owns line is a pointer bump (default: read once per call from the `.gitmodules` of `root`, the checkout the caller judges, else the root this file sits in). The root is a parameter, not an environment read: this module is sealed against env knobs (.ci/policy/worklist-env-registry.json), so the guard passes the project root it already resolved.
 
@@ -766,6 +1052,18 @@ def spawn_verdict(
     A planless spawn is judged on `declared`. A spawn serving plans is judged on `declared` as written when it declares one, else on the plans' whole Owns; a live plan likewise on `live.owns[plan]` when `live` is a `LivePlans` whose holders all declared one inside the plan's Owns. The mutex rules never narrow the LIVE side: a live exclusive plan refuses a spawn whose files are unknown or overlap the plan's whole Owns, and an exclusive plan cannot start while any other plan is live.
     """
     serving = set(serving or ())
+    if bindings is not None:
+        boxed = box_verdict(boxes, serving, bindings)
+        if not boxed.allow:
+            return boxed
+        if boxed.note:
+            got = spawn_verdict(
+                serving, live, xinfo, declared, gitlinks=gitlinks, root=root, isolated=isolated
+            )
+            if not got.allow:
+                return got
+            note = "; ".join(n for n in (got.note, boxed.note) if n)
+            return Verdict(got.allow, got.kind, got.lines, note)
     others = {p: h for p, h in (live or {}).items() if p not in serving and h}
     xs = {p: xinfo(p) for p in serving}
     xl = {p: xinfo(p) for p in others}
@@ -904,11 +1202,11 @@ def read_claims(path, now) -> list[dict]:
     return out
 
 
-def claim_gate(path, judge, row, wait, now=None) -> Verdict:
-    """`judge(unexpired claims) -> Verdict` under one exclusive lock, and `row` appended when it allows, so read, decide and append are one step whichever order the harness runs its hooks in. The rewrite drops expired rows. Raises when the lock stays held past `wait` seconds or the file cannot be read or written; the caller fails open, loudly."""
+@contextlib.contextmanager
+def _claims_lock(path, wait):
+    """The exclusive lock of the claim file `path`, `<path>.lock`, waited for at most `wait` seconds. Raises TimeoutError past that."""
     import fcntl
 
-    path = pathlib.Path(path)
     with path.with_name(path.name + ".lock").open("a", encoding="utf-8") as lock:
         deadline = time.monotonic() + wait
         while True:
@@ -919,14 +1217,65 @@ def claim_gate(path, judge, row, wait, now=None) -> Verdict:
                 if time.monotonic() >= deadline:
                     raise TimeoutError("its lock stayed held for %s s" % wait) from None
                 time.sleep(0.02)
+        yield
+
+
+def _rewrite(path, rows):
+    tmp = path.with_name("%s.%d.tmp" % (path.name, os.getpid()))
+    tmp.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def note_depends(path, session_id, desc, leases, wait, now=None) -> None:
+    """Leave the leases a spawn must land after (`Depends-On-Lease`, rail 6) for the claim `claim_gate` appends next for the same session and description. `block_writer_brief` (ORDER 3) writes the note and `block_plan_concurrency` (ORDER 4) writes the claim, so the note lives beside the claim file (`<claims><DEPENDS_SUFFIX>`) for DEPENDS_TTL_S and is taken under the claim lock. Raises as `claim_gate` does."""
+    path = pathlib.Path(path)
+    at = time.time() if now is None else now
+    note = path.with_name(path.name + DEPENDS_SUFFIX)
+    with _claims_lock(path, wait):
+        kept = read_claims(note, at)
+        kept.append(
+            {
+                "session": str(session_id or ""),
+                "desc": str(desc or ""),
+                "leases": sorted({str(x) for x in leases if x}),
+                "at": at,
+                "until": at + DEPENDS_TTL_S,
+            }
+        )
+        _rewrite(note, kept)
+
+
+def _take_depends(path, row, at) -> dict:
+    """`row` with `depends_on_lease` from the newest unexpired note of the same session and description, which is consumed. Called under the claim lock."""
+    note = path.with_name(path.name + DEPENDS_SUFFIX)
+    notes = read_claims(note, at)
+    hit = None
+    for n, got in enumerate(notes):
+        if got.get("session") == row.get("session") and got.get("desc") == row.get("desc"):
+            hit = n
+    if hit is None:
+        if not notes and note.exists():
+            note.unlink()
+        return row
+    leases = list(notes[hit].get("leases") or ())
+    rest = notes[:hit] + notes[hit + 1 :]
+    if rest:
+        _rewrite(note, rest)
+    else:
+        note.unlink()
+    return {**row, "depends_on_lease": leases} if leases else row
+
+
+def claim_gate(path, judge, row, wait, now=None) -> Verdict:
+    """`judge(unexpired claims) -> Verdict` under one exclusive lock, and `row` appended when it allows, so read, decide and append are one step whichever order the harness runs its hooks in. The rewrite drops expired rows. An admitted row carries `depends_on_lease` when `note_depends` left one for its session and description. Raises when the lock stays held past `wait` seconds or the file cannot be read or written; the caller fails open, loudly."""
+    path = pathlib.Path(path)
+    with _claims_lock(path, wait):
         at = time.time() if now is None else now
         claims = read_claims(path, at)
         verdict = judge(claims)
         if verdict.allow:
-            kept = [*claims, {**row, "at": at, "until": at + CLAIM_TTL_S}]
-            tmp = path.with_name("%s.%d.tmp" % (path.name, os.getpid()))
-            tmp.write_text("".join(json.dumps(r) + "\n" for r in kept), encoding="utf-8")
-            os.replace(tmp, path)
+            row = _take_depends(path, row, at)
+            _rewrite(path, [*claims, {**row, "at": at, "until": at + CLAIM_TTL_S}])
         return verdict
 
 
@@ -974,21 +1323,6 @@ def with_claims(live, claims, now=None) -> LivePlans:
             else:
                 out.owns.pop(plan, None)
     return out
-
-
-def cap_verdict(writers, claims, session_id, cap) -> Verdict | None:
-    """The refusal when this session's live writers plus its unstarted claims already fill the cap, else None. Only a claim adds anything here: with none, `block_agent_cap` has judged the same count. Per session, as `wl_roster`'s count is."""
-    mine = sum(1 for c in claims if c.get("session") == session_id)
-    if not mine or writers + mine < cap:
-        return None
-    return Verdict(
-        False,
-        "cap",
-        (
-            "%d live writer(s) and %d same-message spawn(s) fill writer_cap %d, so this would be writer number %d"
-            % (writers, mine, cap, writers + mine + 1),
-        ),
-    )
 
 
 # ---------------------------------------------------------------- ranking

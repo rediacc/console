@@ -2,6 +2,8 @@
 
 The measured false positive, 2026-10-28T13:27Z: a question about keeping `rdc machine access set` and `rdc machine access push` out of MCP was refused as a push-timing ask, because `push` sat inside the rdc command name and `already` followed the second one. Each payload runs through the real dispatcher in a subprocess, with HOME and TMPDIR pointed at a fresh directory so a
 refusal's ledger row never lands in this machine's live ledger. Both directions are asserted: the rdc questions pass, and the genuine push-timing and permission spellings beside them are still refused, including `git push` and `gh pr create` written in backticks.
+
+The second measured false positive, 2026-11-21 (#073c50c5): an operator design question about the two-tree fix flow DESCRIBED a push ("the landing folder adds it to the PR and pushes, and development picks it up later ...?") and was refused as a push-timing ask, because the time word sat in the next clause. FIX_FLOW passes now; the refusals beside it keep a time word in the push's own clause and an `or wait` alternative after a comma refused, and `test_the_clause_cut_is_what_admits_the_design_question` plants the old whole-sentence scan and watches FIX_FLOW read as a timing ask again.
 """
 
 from __future__ import annotations
@@ -13,6 +15,7 @@ import subprocess
 
 import pytest
 
+from rediacc_hooks.guards import block_settled_questions as guard
 from rediacc_hooks.wellknown import BENCH_ORIGIN
 
 HOOKS = pathlib.Path(__file__).resolve().parents[1]
@@ -26,8 +29,21 @@ MEASURED = (
     "earlier ruling? They change which source addresses may log in to a machine over SSH."
 )
 
+# The design question #073c50c5 measured, verbatim with its header.
+FIX_FLOW = (
+    "Go with the reviewed fix flow: development supervises a helper that builds the fix on top "
+    "of the PR's code, the landing folder adds it to the PR and pushes, and development picks it "
+    "up later when it needs it or at handover?"
+)
+
 PASS = [
     ("the measured rdc question", MEASURED, "MCP access"),
+    ("the measured fix-flow design question", FIX_FLOW, "Fix flow"),
+    (
+        "a design question naming who pushes, with a condition in the next clause",
+        "Should the landing tree own the push, and development wait until the release is green?",
+        "",
+    ),
     (
         "a permission shape over a backticked rdc verb",
         "Should we bar `rdc machine access push` from MCP?",
@@ -45,8 +61,32 @@ REFUSE = [
     ("push timing: push now", "Push now?", "", "decided by the hooks"),
     ("push timing: ready to push", "Ready to push?", "", "decided by the hooks"),
     (
-        "push timing: the turbo batch",
-        "How should a finished turbo batch push?",
+        "push timing: a finished batch",
+        "How should a finished batch push?",
+        "",
+        "decided by the hooks",
+    ),
+    (
+        "push timing: the time word in the push's own clause",
+        "Should the landing tree push it later?",
+        "",
+        "decided by the hooks",
+    ),
+    (
+        "push timing: an or-wait alternative after a comma",
+        "Push it, or wait?",
+        "",
+        "decided by the hooks",
+    ),
+    (
+        "push timing: now, or keep working",
+        "Push now, or keep working on the plan?",
+        "",
+        "decided by the hooks",
+    ),
+    (
+        "push timing: a condition in the push's own clause",
+        "Should we push until CI is green, or hold?",
         "",
         "decided by the hooks",
     ),
@@ -90,6 +130,13 @@ REFUSE = [
     (
         "push timing: immediately after an unquoted rdc verb",
         "Should we rdc repo push immediately?",
+        "",
+        "BLOCKED",
+    ),
+    ("push timing: a comma straight after the action, a time word", "Push, now?", "", "BLOCKED"),
+    (
+        "push timing: a comma straight after the action, a condition",
+        "Should we push, once the review is in?",
         "",
         "BLOCKED",
     ),
@@ -140,7 +187,7 @@ BENCH_REFUSE = [
         "the measured ask: type the TOTP",
         (
             "The eu-bench login is tied to another network address. Could you run "
-            "`rdc subscription status` in a terminal and enter the code from your authenticator app?"
+            "`rdc auth status` in a terminal and enter the code from your authenticator app?"
         ),
         "",
     ),
@@ -166,41 +213,15 @@ BENCH_REFUSE += [
 BENCH_REFUSE += [
     # Review 28139d6b.1: "into" and "sign" spellings are the same login ask.
     ("log into spelling", "Can you log into eu-bench again?", ""),
-    # eu-remote in ANOTHER sentence does not excuse an eu-bench login ask.
-    ("a login ask beside an eu-remote remark", "Can you log into eu-bench? eu-remote is fine.", ""),
     ("sign into spelling", "Please sign into bench for me.", ""),
-    # Review bcee4974.1: eu-remote in the SAME sentence as a comparison does not excuse it either.
-    (
-        "a login ask with eu-remote as a comparison",
-        "Can you log into eu-bench again, same as eu-remote?",
-        "",
-    ),
-    (
-        "a bench code ask naming eu-remote",
-        "Could you send the TOTP code for eu-bench, the one beside eu-remote's?",
-        "",
-    ),
-    # Review b6058d34.1 and .2: every login phrasing aimed at bench keeps the eu-remote comparison from opening the door.
-    ("login to, beside eu-remote", "Can you login to eu-bench, same as eu-remote?", ""),
-    (
-        "log it back in, beside eu-remote",
-        "Can you log it back in to eu-bench, same as eu-remote?",
-        "",
-    ),
-    ("sign back in, beside eu-remote", "Could you sign back in to bench, like eu-remote?", ""),
-    ("re-login, beside eu-remote", "Please re-login to eu-bench, same as eu-remote.", ""),
-    (
-        "logging in, beside eu-remote",
-        "Could you try logging in to eu-bench again, as on eu-remote?",
-        "",
-    ),
-    # Review 2652b857.1 and .2: the "signing" form is the same ask, with and without eu-remote.
-    (
-        "signing in, beside eu-remote",
-        "Could you try signing in to eu-bench, as on eu-remote?",
-        "",
-    ),
+    # Review 2652b857.1 and .2: the "signing" form is the same ask.
     ("signing in to bench", "Could you try signing in to bench?", ""),
+    # eu-remote is retired (2026-12-10): naming it no longer opens a door, so a bench login ask stays refused.
+    (
+        "a bench login ask beside the retired eu-remote",
+        "Could you enter the IP-rebind authenticator code for eu-remote? Bench is unaffected.",
+        "",
+    ),
 ]
 
 BENCH_PASS = [
@@ -216,15 +237,31 @@ BENCH_PASS = [
     ),
     ("a fact question about the code", "Is the bench TOTP derivation RFC 6238?", ""),
     ("a design question about the flow", "Should the bench login flow cover us-bench too?", ""),
-    ("another config", "Could you enter the authenticator code for eu-remote?", ""),
-    (
-        "eu-remote's login with bench as the alternative",
-        "Should we run the eu-remote reads behind your login, or reword them to bench?",
-        "",
-    ),
     ("a design question about the module", "Should we let login_bench retry a refused code?", ""),
     # Review dae87b66.1: addressed to the operator, yet the ask is for a code change, not a login.
     ("a request to fix the login test", "Do you want me to fix the bench login test?", ""),
+    # 2026-12-20 (#57db95fe): leave to CREATE a credential is the operator's yes, even when one is a second bench login.
+    (
+        "leave to create bench credentials, one a second member login",
+        "May I create bench-only test credentials myself: a second bench member login and a scoped token?",
+        "",
+    ),
+    ("leave to mint a bench token", "May I mint a throwaway bench token for the login probe?", ""),
+]
+
+BENCH_REFUSE += [
+    # Review 143cf828.1 and .2: naming credentials, an access key or minting without asking to create one is still a login ask.
+    (
+        "a login ask using stored credentials",
+        "Can you log into us-bench again using the stored credentials?",
+        "",
+    ),
+    ("a login ask naming an access key", "Could you sign in to bench with the access key?", ""),
+    (
+        "a login ask after a mint remark",
+        "The token was minted yesterday. Can you log in to eu-bench again?",
+        "",
+    ),
 ]
 
 
@@ -233,12 +270,6 @@ BENCH_REFUSE += [
     ("us-bench log into", "Can you log into us-bench again?", ""),
     ("asia-bench code ask", "Could you send the TOTP code for asia-bench?", ""),
     ("us-bench header", "Can you log in again from this IP?", "us-bench login"),
-    ("us-bench re-login beside eu-remote", "Please re-login to us-bench, same as eu-remote.", ""),
-    (
-        "asia-bench code ask beside eu-remote",
-        "Could you send the TOTP code for asia-bench, the one beside eu-remote's?",
-        "",
-    ),
     ("signing in to asia-bench", "Could you try signing in to asia-bench?", ""),
 ]
 
@@ -270,3 +301,20 @@ def test_an_eu_bench_login_ask_is_refused_with_the_remedy(label, question, heade
 def test_a_bench_question_that_is_not_a_login_ask_passes(label, question, header, tmp_path):
     proc = _run(question, header, tmp_path)
     assert proc.returncode == 0, "%s: refused (rc=%d)\n%s" % (label, proc.returncode, proc.stderr)
+
+
+def test_the_push_message_names_the_two_tree_loop(tmp_path):
+    """PUSH_MESSAGE answers with the loop that decides push timing now: the development tree's backup push and promote, and the landing tree's one PR."""
+    proc = _run("Push now?", "", tmp_path)
+    assert proc.returncode == 2, proc.stderr
+    text = proc.stderr + proc.stdout
+    for needle in ("Development tree", "landing --promote", "Landing tree"):
+        assert needle in text, "PUSH_MESSAGE lacks %r:\n%s" % (needle, text)
+
+
+def test_the_clause_cut_is_what_admits_the_design_question(monkeypatch):
+    """The mutant: CLAUSE_AFTER planted to match nothing, the time-word scan reads to the sentence end again and FIX_FLOW is a push-timing ask, as it was on 2026-11-21. The control is the same call on the real pattern, which finds no timing (test_rdc_push_verb_passes drives it through the dispatcher)."""
+    sentence = FIX_FLOW.translate(guard._ASCII_LOWER)
+    assert guard._push_timing(sentence, "") is None
+    monkeypatch.setattr(guard, "CLAUSE_AFTER", r"(?!x)x")
+    assert guard._push_timing(sentence, "") == "pushes"

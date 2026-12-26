@@ -6,7 +6,7 @@
  * View Transitions since it listens on document (no re-init needed).
  */
 (() => {
-  const CONTACT_RE = /^\/(?:[a-z]{2}\/)?contact(?:\?|$)/;
+  const CONTACT_RE = /^\/(?:[a-z]{2}(?:-[A-Z][a-z]{3})?\/)?contact(?:\?|$)/;
 
   document.addEventListener('click', (e) => {
     if (!window.openContactModal) return;

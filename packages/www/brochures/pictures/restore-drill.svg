@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 172">
+  <rect class="area-plain" x="0" y="0" width="208" height="172" rx="12"/>
+  <rect class="area-plain" x="236" y="0" width="208" height="172" rx="12"/>
+  <rect class="area" x="472" y="0" width="208" height="172" rx="12"/>
+  <text class="strong middle" x="104" y="28">First server</text>
+  <text class="strong middle" x="340" y="28">Backup store</text>
+  <text class="strong middle" x="576" y="28">Second server</text>
+
+  <rect class="box" x="44" y="46" width="120" height="58" rx="6"/>
+  <text class="middle" x="104" y="80">my-app</text>
+  <text class="middle" x="104" y="132">Live application</text>
+  <text class="soft middle" x="104" y="152">Goes on working</text>
+
+  <path class="box" d="M296 58v36c0 8 20 14 44 14s44-6 44-14V58"/>
+  <ellipse class="box" cx="340" cy="58" rx="44" ry="12"/>
+  <text class="middle" x="340" y="132">Encrypted copies</text>
+  <text class="soft middle" x="340" y="152">Stored without the key</text>
+
+  <rect class="box" x="516" y="46" width="120" height="58" rx="6"/>
+  <text class="middle" x="576" y="80">my-app-drill</text>
+  <text class="middle" x="576" y="132">Copy under a new name</text>
+  <text class="soft middle" x="576" y="152">Test it, then delete it</text>
+
+  <path class="line" d="M168 76h120m-9-7 9 7-9 7"/>
+  <path class="key" d="M388 76h120m-9-7 9 7-9 7"/>
+</svg>

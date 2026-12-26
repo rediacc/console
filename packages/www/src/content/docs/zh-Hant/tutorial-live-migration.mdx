@@ -1,0 +1,65 @@
+---
+title: "即時遷移"
+description: "用一個指令將執行中的儲存庫（包含容器與資料庫）移到另一台機器，只需短暫停機。"
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: zh-Hant
+sourceHash: "02d49a06a05cba6a"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![教學：即時遷移](/assets/tutorials/tutorial-live-migration.cast)
+
+# 即時遷移
+
+> 此版本不接受 `--checkpoint`。應用程式會從自己的磁碟啟動。錄影呈現的是較早的版本，其中說記憶體會跟著搬移：現在應用程式會在新機器上重新啟動，其記憶體不會跟著搬移。
+
+伺服器總會需要更換：硬體老化、供應商更換、區域搬移。`rdc repo migrate` 用一個指令將儲存庫移到另一台機器。示範應用程式 `pulse` 在 RAM 中保存一個計數器，並將它的每次跳動寫入資料庫。
+
+## 搬移方式
+
+![兩個階段，停機時間極短](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+第一次複製在應用程式執行期間進行。接著應用程式停止，傳送這段期間的變更，然後它在新機器上啟動。停機時間包含應用程式關閉、這最後一次複製，以及在新機器上啟動，通常為數秒到數分鐘。第一次複製不包含在內。
+
+## 步驟 1：RAM 中的計數器
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
+
+<TutorialStep number={1} />
+
+在錄影中，計數器增加到 5，每五秒跳動一次。它只存在於處理程序記憶體中：處理程序重新啟動時，它會從 1 開始。
+
+## 步驟 2：遷移
+{/* proof: move-cutover, move-start */}
+
+<TutorialStep number={2} />
+
+輸出內容會先顯示來源保持上線時進行的 2 GB 第一次複製，接著是停機：應用程式關閉，傳送這段期間的變更，然後它在新機器上啟動。最後的 `Downtime` 那一行計算到最後一筆資料傳送完成為止，而不是到應用程式重新執行為止。
+
+## 步驟 3：確認新環境
+
+<TutorialStep number={3} />
+
+在目標機器上，`pulse` 已掛載，Docker 已啟動，容器正在執行。
+
+## 步驟 4：來源已停止
+
+<TutorialStep number={4} />
+
+來源上已經沒有任何東西在執行：未掛載、沒有 Docker、零個容器。留下的那一列以 GUID 為名稱，它並不是應用程式。它是下一次[差異傳輸](/zh-Hant/docs/tutorial-delta-transfer)的基準，因此之後推送回來的成本很低。
+
+## 步驟 5：新機器上的應用程式
+{/* proof: memory-counter, heartbeat-beat */}
+
+<TutorialStep number={5} />
+
+在錄影中，計數器從 17 繼續，因為那個版本也搬移了記憶體。現在應用程式從自己的磁碟啟動：計數器重新從 1 開始，而資料庫保有搬移前的每一次跳動。
+
+---
+
+下一篇：[差異傳輸](/zh-Hant/docs/tutorial-delta-transfer)。

@@ -50,7 +50,7 @@ Cancel a running detached job
 
 ### rdc job wait <job-id>
 
-Resume following a job from its ticket, then acknowledge it and exit with the job's exit code
+Resume following a job from its ticket, then acknowledge it and exit with the job's exit code. When the job succeeded and a step after it is still owed, it exits with 1
 
 **Options:**
 
@@ -91,7 +91,6 @@ Open a shell on a machine, or inside a repository with its Docker set up.
 
 - `-c, --command <cmd>`: Execute a command instead of interactive shell
 - `--external`: Force launching in external terminal window
-- `--reset-home`: Reset per-repo home overlay for a fresh start
 
 > agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
 
@@ -99,15 +98,30 @@ Open a shell on a machine, or inside a repository with its Docker set up.
 
 ### rdc machine add <name>
 
-Register an existing machine you can reach over SSH.
+Register an existing machine that is reachable over SSH. For a new server that only has a password, a person gives it once, at a terminal or in the form of the console; it puts the public SSH key of the config on the machine and is not saved.
 
 **Options:**
 
 - `--ip <address>`: Machine IP address or hostname
 - `--user <username>`: SSH username
 - `--port <port>`: SSH port (default: 22)
+- `--ask-password`: Ask for the login password, use it once and put the SSH key of the config on the machine
+- `--password-env <var>`: Read the login password from this environment variable, use it once and put the SSH key of the config on the machine
+- `--password <value>`: Login password of a new server, used once. Only a sealed request may carry it; in a terminal use --ask-password or --password-env
+- `--host-key <fingerprint>`: SSH host key fingerprint of the server (SHA256:...). Every login of this run accepts this key and no other
 
 > MCP tool
+
+### rdc machine fingerprint
+
+Show the SSH host key fingerprints of a server before it is added, to compare them with the ones its provider shows. Changes nothing.
+
+**Options:**
+
+- `--ip <address>`: Address of the server
+- `--port <port>`: SSH port (default: 22)
+
+> MCP excluded: Shows a person the fingerprint they compare with their provider before a first login. The comparison is theirs, and an agent could use the command to find out which addresses answer.
 
 ### rdc machine remove <name>
 
@@ -137,11 +151,15 @@ List machines
 
 Scan SSH host keys for machines in the current config
 
+**Options:**
+
+- `--dry-run`: Show what would be done without making changes
+
 > MCP tool
 
 ### rdc machine setup <name>
 
-Install renet and prepare a registered machine for repositories.
+Install the Rediacc server agent and prepare a registered machine for repositories.
 
 **Options:**
 
@@ -155,7 +173,7 @@ Install renet and prepare a registered machine for repositories.
 
 ### rdc machine status [name]
 
-Show a machine's system, repositories, containers, and services. Read-only: never updates renet on the machine; warns when its version differs.
+Show a machine's system, repositories, containers, and services. Read-only: never updates the Rediacc server agent on the machine; warns when its version differs.
 
 **Options:**
 
@@ -167,7 +185,7 @@ Show a machine's system, repositories, containers, and services. Read-only: neve
 - `--network`: Include network interfaces only
 - `--block-devices`: Include block devices only
 - `--licenses`: Include repository license statuses
-- `--storage-health`: Show BTRFS reflink savings and (informational) image fragmentation per repository
+- `--storage-health`: Show the space forks save by sharing data and (informational) image fragmentation per repository
 - `--datastores`: Show attached datastores (mount, attach, usage)
 - `--health-check`: Health check mode - exits with code 2 if any unhealthy
 - `--stability-check`: Stability check mode - exits with code 2 if any failed/restarting
@@ -203,7 +221,7 @@ Provision a new machine on a cloud provider using OpenTofu
 
 **Options:**
 
-- `--provider <name>`: Cloud provider name (from machine provider add)
+- `--provider <name>`: Cloud provider name (from provider add)
 - `--region <region>`: Override default region
 - `--type <type>`: Override default instance type
 - `--image <image>`: Override default OS image
@@ -216,11 +234,11 @@ Provision a new machine on a cloud provider using OpenTofu
 
 ### rdc machine deprovision <name>
 
-Destroy a cloud-provisioned machine and remove from config
+Destroy a cloud-provisioned machine and remove it from the config. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.
 
 **Options:**
 
-- `--force`: Skip confirmation prompt
+- `--force`: Skip the confirmation prompt, and remove the machine from the config even when the destroy fails. The check of the repository images still runs
 - `--archive-repos`: Archive the config entries of the repositories placed on this machine (credentials kept, restorable)
 - `--debug`: Enable debug output
 
@@ -228,15 +246,15 @@ Destroy a cloud-provisioned machine and remove from config
 
 ### rdc machine prune <name>
 
-Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans renet-internal datastore artifacts (BTRFS subvolumes, lock files, tmpfiles). The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the local CLI config as the only signal, while --prune-unknown additionally consults the renet .interim/state mirror so legitimate forks created by other tools survive even when missing from the local config. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.
+Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the config files on this computer as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when no config names them. Configs on other computers are not read, so check the --dry-run list first. A repository a config names is never deleted, and --force only ends the grace period of archived ones. Each one is judged again right before its delete. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.
 
 **Options:**
 
-- `--dry-run`: Show what would be removed without making changes
-- `--orphaned-repos`: Delete every repo image on the machine that is not in your local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when their renet mirror correctly identifies them as forks. Use --prune-unknown for the narrower behavior that respects the mirror.
-- `--prune-unknown`: Delete only repos the renet .interim/state mirror cannot classify (not in local config AND no fork-marked mirror). Strictly narrower than --orphaned-repos: forks-without-config are preserved when the mirror identifies them. Pre-mirror legacy orphans and stale grands whose config entry was deleted both fall in this bucket.
+- `--dry-run`: Show what would be removed. Nothing is deleted, on the machine or in the config
+- `--orphaned-repos`: Delete every repo image on the machine that no config file on this computer names. Coarse: it also removes forks created by other tools that have no config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them.
+- `--prune-unknown`: Delete only repos that no config file on this computer names AND that the machine does not record as a fork. Strictly narrower than --orphaned-repos. A repo another config names is kept whatever flag is given, and a config that cannot be read stops the run. A recently archived repo is kept for its grace period unless --force is given. The run first lists each repo and the configs it read.
 - `--force-delete-mounted`: Override the mount-safety preflight and delete repos even if they are currently mounted or have running Docker containers. Distinct from --force (which only overrides the archive grace period). Applies to both --orphaned-repos and --prune-unknown.
-- `--force`: Skip confirmation prompts
+- `--force`: End the grace period of archived repository images now. A repository a config names is still kept
 - `--grace-days <days>`: Grace period in days for recently archived repos (default: 7)
 - `--debug`: Enable debug output
 
@@ -254,14 +272,14 @@ List the GPUs detected on a machine, the CDI device names its specs define, and 
 
 ### rdc machine converge <name>
 
-Restart every repository daemon still running on an older runtime layout, one repository at a time, so it moves onto the current one. The CLI runs this on its own after a renet upload; run it by hand to preview the plan, resume a failed pass, or, with --policy always, restart after any renet binary change.
+Restart every repository daemon still running on an older runtime layout, one repository at a time, so it moves onto the current one. The CLI runs this on its own after it updates the Rediacc server agent; run it by hand to preview the plan, resume a failed pass, or, with --policy always, restart after any server agent update.
 
 **Options:**
 
 - `--dry-run`: Print the plan without restarting anything
 - `--json`: Print the converge report as JSON
 - `--include-unknown`: Also restart stale repositories missing from the local config (their env secrets are unknown)
-- `--policy <policy>`: Restart policy: epoch (layout changes only) or always (also any renet binary change) (default: epoch)
+- `--policy <policy>`: Restart policy: epoch (layout changes only) or always (also any server agent update) (default: epoch)
 - `--continue-on-error`: Keep going after a repository fails instead of stopping the pass
 - `--debug`: Enable debug output
 
@@ -269,51 +287,13 @@ Restart every repository daemon still running on an older runtime layout, one re
 
 ### rdc machine restart-services <name>
 
-Roll the renet daemons that still run a replaced binary onto the installed one, one unit at a time, each confirmed active on the new binary before the next. With --include-docker the per-repo rediacc-docker-N supervisors restart too, one repo at a time, which restarts that repo's containers.
+Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. This is not the way to restart an app: stop and start its repository for that (repo down, then repo up).
 
 **Options:**
 
 - `--include-docker`: Also restart each per-repo rediacc-docker-N supervisor (restarts that repo's containers)
 - `--repo <name>`: Limit the restart to one repo's supervisor (needs --include-docker)
 - `--json`: Print the report as JSON
-
-> MCP tool
-
-### rdc machine provider add <name>
-
-Add a cloud provider
-
-**Options:**
-
-- `--provider <source>`: Known provider source (e.g., linode/linode, hetznercloud/hcloud)
-- `--source <source>`: Custom OpenTofu provider source (e.g., vultr/vultr)
-- `--token-env <var>`: Name of the environment variable holding the provider API token; the token itself never goes on the command line
-- `--region <region>`: Default region for new machines
-- `--type <type>`: Default instance type/size
-- `--image <image>`: Default OS image
-- `--ssh-user <user>`: SSH username for new VMs (default: root)
-- `--resource <type>`: Custom: OpenTofu resource type for VM
-- `--label-attr <attr>`: Custom: attribute name for VM label
-- `--region-attr <attr>`: Custom: attribute name for region
-- `--size-attr <attr>`: Custom: attribute name for instance type
-- `--image-attr <attr>`: Custom: attribute name for OS image
-- `--ipv4-output <attr>`: Custom: output attribute for IPv4 address
-- `--ipv6-output <attr>`: Custom: output attribute for IPv6 address
-- `--ssh-key-attr <attr>`: Custom: attribute name for SSH keys
-- `--ssh-key-format <format>`: Custom: SSH key format (inline_list or resource_id)
-- `--ssh-key-resource <type>`: Custom: OpenTofu resource type for SSH keys
-
-> MCP tool
-
-### rdc machine provider remove <name>
-
-Remove a cloud provider configuration
-
-> MCP tool
-
-### rdc machine provider list
-
-List configured cloud providers
 
 > MCP tool
 
@@ -327,11 +307,11 @@ Set infrastructure configuration for a machine (machine-specific: IPs, domain, p
 - `--public-ipv6 <ip>`: Public IPv6 address (per-machine)
 - `--base-domain <domain>`: Base domain for applications (per-machine)
 - `--cert-email <email>`: Email for TLS certificate notifications (shared across machines)
-- `--cf-dns-token <token>`: Cloudflare DNS API token for ACME DNS-01 challenge (shared across machines)
+- `--cf-dns-token <token>`: Cloudflare DNS API token for ACME DNS-01 challenge (shared across machines). Pass `-` to read it from stdin.
 - `--tcp-ports <ports>`: TCP ports to forward (comma-separated, e.g., 25,143,465)
 - `--udp-ports <ports>`: UDP ports to forward (comma-separated, e.g., 53)
 
-> MCP excluded: Sets the infra block that `machine infra push` then acts on, which provisions cloud resources and spends real money. Arming and firing are both operator decisions.
+> MCP excluded: Sets the infra block that `machine infra push` then acts on, which changes the proxy of the machine and its public DNS records. Both are operator decisions.
 
 ### rdc machine infra show <machine>
 
@@ -347,20 +327,20 @@ Push infrastructure config to machine (Traefik proxy, router, Cloudflare DNS). R
 
 - `--debug`: Enable debug output
 
-> MCP excluded: Applies the infra block to the machine: provisions cloud resources, public DNS and TLS. It spends real money and changes what the world can reach.
+> MCP excluded: Applies the infra block to the machine: proxy, router, certificates and public DNS records. It changes what the world can reach.
 
-### rdc machine infra cert pull <machine>
+### rdc machine infra tls pull <machine>
 
 Download and cache TLS certificates from a machine
 
 **Options:**
 
-- `--no-prune`: Skip pruning stale network-ID certificates
+- `--no-prune`: Skip pruning certificates of repositories that no longer exist
 - `--debug`: Enable debug output
 
 > MCP excluded: Moves TLS key material into the local cert cache. Key material is not agent surface.
 
-### rdc machine infra cert push <machine>
+### rdc machine infra tls push <machine>
 
 Upload cached TLS certificates to a machine
 
@@ -370,17 +350,17 @@ Upload cached TLS certificates to a machine
 
 > MCP excluded: Moves TLS key material onto the machine. Key material is not agent surface.
 
-### rdc machine infra cert status
+### rdc machine infra tls status
 
 Show cached certificate inventory
 
 > MCP tool
 
-### rdc machine infra cert clear
+### rdc machine infra tls clear
 
 Remove the certificate cache
 
-> MCP excluded: Destroys cached TLS key material. Irreversible, and it is key material.
+> MCP excluded: Removes the cached TLS key material. Key material is not agent surface.
 
 ### rdc machine access set <machine>
 
@@ -421,13 +401,64 @@ Write the access keys bound to a machine into its authorized_keys, adopting an e
 
 > MCP excluded: Rewrites the machine's authorized_keys from the config's access bindings. Who can log in is an operator decision.
 
+### rdc machine enrol <machine>
+
+First contact with a machine. Logs in once with a password, installs the organization's SSH trust line, pins the host key and forgets the password. For owners and admins; an approval for other members is not available yet.
+
+**Options:**
+
+- `--password-env <var>`: Read the first-contact password from this environment variable instead of prompting for it
+- `--user <user>`: First-contact login user (default: root)
+- `--role <role>`: Organization role of the enrolling user (owner, admin or member) (default: admin)
+- `--notice-file <path>`: Path of the signed SSH notice to install
+
+> MCP excluded: Logs in with a first-contact password and installs the SSH trust line on a machine. Who can log in is an operator decision.
+
+### rdc provider add <name>
+
+Add a cloud provider
+
+**Options:**
+
+- `--provider <source>`: Known provider source (e.g., linode/linode, hetznercloud/hcloud)
+- `--source <source>`: Custom OpenTofu provider source (e.g., vultr/vultr)
+- `--token-env <var>`: Name of the environment variable holding the provider API token; without it the command prompts for the token on a terminal
+- `--region <region>`: Default region for new machines
+- `--type <type>`: Default instance type/size
+- `--image <image>`: Default OS image
+- `--ssh-user <user>`: SSH username for new VMs (default: root)
+- `--resource <type>`: Custom: OpenTofu resource type for VM
+- `--label-attr <attr>`: Custom: attribute name for VM label
+- `--region-attr <attr>`: Custom: attribute name for region
+- `--size-attr <attr>`: Custom: attribute name for instance type
+- `--image-attr <attr>`: Custom: attribute name for OS image
+- `--ipv4-output <attr>`: Custom: output attribute for IPv4 address
+- `--ipv6-output <attr>`: Custom: output attribute for IPv6 address
+- `--ssh-key-attr <attr>`: Custom: attribute name for SSH keys
+- `--ssh-key-format <format>`: Custom: SSH key format (inline_list or resource_id)
+- `--ssh-key-resource <type>`: Custom: OpenTofu resource type for SSH keys
+
+> MCP tool
+
+### rdc provider remove <name>
+
+Remove a cloud provider configuration
+
+> MCP tool
+
+### rdc provider list
+
+List configured cloud providers
+
+> MCP tool
+
 ### rdc backup strategy set <strategy>
 
 Create or update a backup strategy
 
 **Options:**
 
-- `--destination <name>`: Destination name within the strategy. Creates a Rediacc chunk-store destination
+- `--destination <name>`: Destination name within the strategy. Creates a Rediacc backup store destination
 - `--target <storeId>`: Registered store id the destination writes to (default: home). Use with --destination
 - `--replicate-from <storeId>`: Make the destination a replica: the account server copies this store into the destination's target, so the machine uploads nothing to it. Use with --destination and --target
 - `--cron <expression>`: Cron schedule (e.g., "0 * * * *" for hourly)
@@ -435,8 +466,10 @@ Create or update a backup strategy
 - `--bwlimit <limit>`: Upload bandwidth limit in bytes per second, with an optional K/M/G suffix (e.g., "6M", "500K")
 - `--read-bwlimit <limit>`: Read cap for this strategy's snapshots: same units as --bwlimit; none clears it
 - `--cpu-limit <percent>`: CPU ceiling for this strategy's snapshots: percent of all cores, 1-100 (default 50); none clears it
-- `--include <repos>`: Only back up these repos (comma-separated names)
-- `--exclude <repos>`: Exclude these repos from backup (comma-separated names)
+- `--include <repos>`: Only back up these repos (comma-separated): name is the original, name:tag one fork, name:* the original and its forks
+- `--exclude <repos>`: Exclude these repos from backup (comma-separated names; name:* also excludes its forks)
+- `--include-forks`: Also back up the forks of every repository the strategy covers
+- `--no-include-forks`: Back up originals only (the default)
 - `--retention <spec>`: Snapshot retention, for example last=7,daily=7,weekly=4,monthly=6 ("none" removes it)
 - `--rpo <duration>`: Declared protection target, for example 15m (at least 5m; none clears it)
 - `--repo-rpo <ref=duration>`: Per-repo target as <ref>=<duration>, repeatable (none removes it); name:* is the family
@@ -493,7 +526,7 @@ Show backup strategy details
 
 ### rdc backup schedule
 
-Deploy backup schedule to a remote machine (systemd timers)
+Deploy a backup schedule to a remote machine
 
 **Options:**
 
@@ -501,6 +534,7 @@ Deploy backup schedule to a remote machine (systemd timers)
 - `--dry-run`: Preview generated units without deploying
 - `--force`: Proceed even if a backup is currently running (new unit applies on next tick; running invocation keeps its old unit)
 - `--reset-failed`: Clear failed state on touched services after a successful deploy (off by default, preserves failure signal)
+- `--adopt-origin`: Move the deployed units to this config's account server (without it, a push that would change the server the units are held to is refused)
 - `--debug`: Enable debug output
 
 > MCP excluded: Installs systemd backup timers on a machine; use CLI directly.
@@ -512,13 +546,14 @@ Run a backup now.
 **Options:**
 
 - `-m, --machine <name>`: Machine name
+- `--repo <name>`: Back up only this repository (name or name:tag)
 - `--debug`: Enable debug output
 
 > MCP tool
 
 ### rdc backup status [strategy]
 
-Show backup status and timer state on a remote machine
+Show backup status and timer state on a remote machine. Names each repository whose own backup is overdue (exit code 1), and each that has no backup of its own
 
 **Options:**
 
@@ -546,7 +581,7 @@ Show backup storage quota, stored bytes, and per-repo usage
 
 ### rdc backup manifests [repo-ref]
 
-List backup snapshot manifests recorded on the server
+List backup snapshot manifests recorded on the server, each with the repository and the machine it came from. A named repository is listed with its forks and with every machine it was on
 
 **Options:**
 
@@ -558,12 +593,12 @@ List backup snapshot manifests recorded on the server
 
 ### rdc backup verify <repo-ref>
 
-Verify a repository's backup anchor against the chunk store
+Verify a repository's backup anchor against the backup store
 
 **Options:**
 
-- `--deep`: Re-hash every recorded cell (full verification) instead of a sampled check
-- `--store`: Have the server re-hash every stored chunk of this repository and name any missing or corrupt one
+- `--deep`: Re-hash all recorded data (full verification) instead of a sampled check
+- `--store`: Have the server re-hash all stored data of this repository, its forks and its copies on other machines, and name any missing or corrupt part
 - `--restore-test`: Restore the anchor's snapshot under a throwaway name straight from the store, compare it with the anchor, record the result and delete the copy
 - `--restore-to <machine>`: With --restore-test, restore the copy on this machine instead of the source's, for a repository larger than the source's free space; the copy is held to the snapshot's manifest root and deleted afterwards
 - `--debug`: Enable debug output
@@ -572,14 +607,14 @@ Verify a repository's backup anchor against the chunk store
 
 ### rdc backup browse <repo-ref>
 
-List the files a repository contains. By default this is a local read-only walk of the repository image: no account server and no network. An encrypted repository must be mounted, or have its keyfile deployed, before it can be opened; browse says so rather than listing nothing. With --at <time|snapshot>, it lists the file listing stored with a chunk-store snapshot instead, without restoring it.
+List the files a repository contains. By default this is a local read-only walk of the repository image: no account server and no network. An encrypted repository must be mounted, or have its keyfile deployed, before it can be opened; browse says so rather than listing nothing. With --at <time|snapshot>, it lists the file listing stored with a backup snapshot instead, without restoring it.
 
 **Options:**
 
 - `--path <subdir>`: Limit the listing to this subtree
 - `--depth <n>`: Limit descent to N levels (0 for unlimited)
 - `--limit <n>`: Maximum entries to return (0 for unlimited)
-- `--at <time|snapshot>`: List the snapshot taken at or before this time, or this snapshot id (reads the chunk store)
+- `--at <time|snapshot>`: List the snapshot of this repository taken at or before this time, or this snapshot id (reads the backup store). Name a fork as name:tag
 - `--from <storeId>`: With --at, read the snapshot from this backup store instead of the best-ranked one
 - `--debug`: Enable debug output
 
@@ -587,18 +622,18 @@ List the files a repository contains. By default this is a local read-only walk 
 
 ### rdc backup snapshot <repo-ref>
 
-Upload a chunk-store snapshot: full inventory first, changed cells after
+Upload a backup snapshot: everything the first time, only what changed after that
 
 **Options:**
 
 - `--reseed`: Distrust the local anchor and upload a full inventory (re-uploads everything and re-charges quota)
 - `--dry-run`: Plan only: no upload. Reports what would move
 - `--cold`: Stop the containers, freeze, restart, then upload. Costs a short real outage and gives an application-consistent snapshot; cannot be combined with --dry-run
-- `--accept-identity-change`: Take this image as the new baseline when its LUKS identity changed or it shrank; uploads a full snapshot
+- `--accept-identity-change`: Take this image as the new baseline when its encryption identity changed or it shrank; uploads a full snapshot
 - `--bwlimit <rate>`: Upload cap: bytes per second, decimal units (12.5M = 12.5 MB/s), binary units (12Mi) or bits (100Mbps). Unset means unlimited
-- `--parallelism <n>`: Number of chunks uploaded at once (default 4)
-- `--read-bwlimit <rate>`: Read cap for hashing and cell reads: same units as --bwlimit; default 50M, 0 = unlimited
-- `--hash-parallelism <n>`: Cells hashed at once (default 1; 0 = one per CPU, up to 16)
+- `--parallelism <n>`: Number of parallel uploads (default 4)
+- `--read-bwlimit <rate>`: Disk read cap while the snapshot reads the repository: same units as --bwlimit; default 50M, 0 = unlimited
+- `--hash-parallelism <n>`: Parallel hashing workers (default 1; 0 = one per CPU, up to 16)
 - `--cpu-limit <percent>`: CPU ceiling for this snapshot: percent of all cores, 1-100 (default 50; 100 = no ceiling)
 - `--debug`: Enable debug output
 
@@ -669,7 +704,7 @@ Cancel a delayed snapshot delete before it takes effect
 
 ### rdc backup churn <repo-ref>
 
-Measure how much of a repository image changes between runs, project the upload per cell size and recommend one. A reflink base is kept on the machine while it runs and is always removed.
+Measure how much of a repository image changes between runs, project the upload per cell size and recommend one. A temporary baseline is kept on the machine while it runs and is always removed.
 
 **Options:**
 
@@ -681,7 +716,7 @@ Measure how much of a repository image changes between runs, project the upload 
 
 ### rdc backup reconcile [repo-ref]
 
-Reset a repository's stored-bytes ledger to what the store actually holds (never deletes a chunk)
+Reset a repository's stored-bytes ledger to what the store holds (never deletes backup data)
 
 **Options:**
 
@@ -692,7 +727,7 @@ Reset a repository's stored-bytes ledger to what the store actually holds (never
 
 ### rdc backup repair <repo-ref>
 
-Re-upload chunks the store lost or holds wrong, from this machine's anchor
+Re-upload backup data the store lost or holds wrong, from this machine's copy
 
 **Options:**
 
@@ -703,7 +738,7 @@ Re-upload chunks the store lost or holds wrong, from this machine's anchor
 
 ### rdc backup check <repo-ref>
 
-Prove a stored snapshot opens with the passphrase by restoring one file
+Prove that the newest snapshot of this repository from its machine opens with the passphrase, by restoring one file. Forks have snapshots of their own; check one as name:tag
 
 **Options:**
 
@@ -737,28 +772,29 @@ List backup artifacts on a machine.
 
 ### rdc backup download [refs]
 
-Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, updates the local copy in place by rsync delta, resumes after an interruption, and verifies the result by sha256.
+Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, writes a file of its own, resumes after an interruption, and verifies the result by sha256.
 
 **Options:**
 
-- `--to <dir>`: Existing, writable directory that receives <machine>/<name>.<tag>.img (never created)
+- `--to <dir>`: Existing, writable directory that receives <machine>/<name>.<tag>.<time>.img, or <name>.<tag>.<snapshot>.img with --store (never created)
 - `--all`: Copy every grand repository placed on the machine named by -m
 - `-m, --machine <name>`: Machine name
 - `--include-forks`: With --all, also copy forks
 - `--bwlimit <rate>`: Network bandwidth cap such as 100Mbps or 12.5M (default: unlimited)
-- `--checkpoint`: Checkpoint and freeze the repository before the snapshot (hot backup)
+- `--checkpoint`: Not accepted in this version. The app starts from its disk
 - `--retries <n>`: In-run retries after a network failure (default: 3)
 - `--skip-verify`: Skip the sha256 comparison after rsync; rsync's own checksum still runs
 - `--skip-space-check`: Warn instead of refusing when the target may not have enough free space
 - `--store`: Rebuild the encrypted image straight from the backup store, with no machine. Needs an API token with the backup:read and backup:restore scopes in REDIACC_TOKEN
-- `--at <time|snapshot>`: With --store, the snapshot to fetch: a time (ISO 8601) or a snapshot id (default: the newest)
+- `--at <time|snapshot>`: With --store, the snapshot to fetch: a time (ISO 8601) or a snapshot id (default: the newest of the named repository; name a fork as name:tag)
 - `--from <storeId>`: With --store, read from this backup store instead of the best-ranked one; it never falls back to another store
+- `--update [file]`: Turn an older copy in the target into the snapshot fetched: the file named, or the newest one. Saves transfer and space, and the older copy no longer exists afterwards
 
 > agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt) | MCP excluded: Requires local filesystem paths on the MCP host. Run it from the CLI.
 
 ### rdc backup upload <image-file>
 
-Send a local repository image, made by 'rdc backup download', to a machine and register it as a new repository. The transfer resumes after an interruption, and the machine checks the sha256 and the LUKS header before the image is placed.
+Send a local repository image, made by 'rdc backup download', to a machine and register it as a new repository. The transfer resumes after an interruption, and the machine checks the sha256 and that the file is an encrypted repository image before it is placed.
 
 **Options:**
 
@@ -783,12 +819,12 @@ Turn a backup artifact into a live repository. Placement is stated here.
 - `--as <name>`: Name for the restored repository (defaults to the artifact name)
 - `-m, --machine <name>`: Machine name
 - `--datastore <name>`: Restore into this named datastore (its attached machine hosts it)
-- `--at <time>`: Restore a point-in-time: a snapshot id or an RFC3339 time (chunk-store restore)
+- `--at <time>`: Restore a point in time from the backup store: a snapshot id, or an RFC3339 time, which is looked up in the backups of this repository from this machine
 - `--from <storeId>`: Read the snapshot from this backup store (default: the store with the newest verified snapshot, falling back to the next on a store failure)
-- `--any-stream`: With --at, also consider snapshots written by other machines and forks of this lineage (default: only this repo on its source machine)
-- `--no-seed`: Fetch every chunk from the store instead of reusing local anchors or repository images (proves the store is readable)
+- `--any-stream`: With --at, choose from the backups of the whole family: forks and other machines too. Lists each with repository, machine and time, and asks which one; where nobody can be asked it ends with that list. With a snapshot id, a script says with it that the id is meant although it is not of the named repository
+- `--no-seed`: Fetch all data from the backup store instead of reusing data already on the machine (proves the store is readable)
 - `--allow-unopenable`: Place the image even if the repository passphrase does not open it (a snapshot from before a passphrase change)
-- `--salvage`: Continue past lost or corrupt chunks and leave their cells as holes (needs --as)
+- `--salvage`: Continue past lost or corrupt backup data and leave the affected ranges empty (needs --as)
 - `--path <file-or-dir>`: Restore only this file or directory from the snapshot, without restoring the whole repository (needs --at)
 - `--to <dir>`: Directory to place the restored path under (default: the machine's restores folder for the snapshot)
 - `--up`: Deploy the restored repository after the transfer
@@ -801,7 +837,7 @@ Turn a backup artifact into a live repository. Placement is stated here.
 
 ### rdc backup purge [repo-ref]
 
-Delete every stored backup snapshot of a repository from the chunk store at once. The repository itself is kept.
+Delete every stored backup snapshot of a repository from the backup store, after the account's delay for deletions (7 days by default). The repository itself is kept.
 
 **Options:**
 
@@ -824,7 +860,7 @@ Declare and provision a cluster: machines, Ceph pools, and Kubernetes. Pass --pr
 - `--network-cidr <cidr>`: Private network CIDR (e.g. 10.0.0.0/24)
 - `--network-primitive <primitive>`: Network primitive (e.g. vlan, vpc, network)
 - `--control-node <machine>`: Explicit control-node machine (default: first k8s-server member)
-- `--net-name <name>`: KVM: libvirt network for this cluster (e.g. renet12)
+- `--net-name <name>`: KVM: libvirt network for this cluster (e.g. lab-net12)
 - `--net-base <prefix>`: KVM: network prefix, the first three octets (e.g. 192.168.112)
 - `--net-offset <n>`: KVM: offset added to each VM id when deriving its address
 - `--control-id <n>`: KVM: VM id of the control and registry node (default: 1)
@@ -834,6 +870,7 @@ Declare and provision a cluster: machines, Ceph pools, and Kubernetes. Pass --pr
 - `--control-ds-size <size>`: Anchor control datastore size (default 10G)
 - `--control-ds-backend <backend>`: Anchor control datastore backend: local | ceph (default: ceph if the cluster has ceph, else local)
 - `--control-ds-pool <pool>`: Ceph rbd pool for the anchor control datastore (ceph backend)
+- `--embedded-registry`: Enable the k3s embedded (Spegel) registry on the control plane
 - `--debug`: Enable debug output
 
 > agent: BLOCKED | MCP excluded: Provisions cloud/VM infrastructure, not an agent operation
@@ -858,11 +895,11 @@ Change a pool's member count (adds/removes machines and joins/drains nodes). k8s
 
 ### rdc cluster destroy <cluster>
 
-Tear down the provisioned members and remove the cluster and its machines from config.
+Tear down the provisioned members and remove the cluster and its machines from config. It is refused, with --force too, when a machine of the cluster holds a repository image this config does not name, or when its images cannot be listed.
 
 **Options:**
 
-- `--force`: Skip confirmation and continue past teardown errors
+- `--force`: Skip confirmation and continue past teardown errors. The check of the repository images still runs
 - `--debug`: Enable debug output
 
 > agent: BLOCKED | MCP excluded: Destroys cloud/VM infrastructure, not an agent operation
@@ -875,13 +912,13 @@ Fetch the kubeconfig from the cluster control node over SSH and cache it locally
 
 ### rdc cluster fork <cluster>
 
-Clone an entire cluster, including its repos' data, into a new cluster: coordinated copy-on-write of the cluster and PV images, then node-identity rewrite so the fork comes up on new addresses. The parent keeps running.
+Clone an entire cluster, including its repos' data, into a new cluster. The nodes of the fork take new identities so it comes up on new addresses. The parent keeps running.
 
 **Options:**
 
 - `--tag <tag>`: Fork tag
 - `--to <dest-cluster>`: Destination cluster whose nodes host the fork (its control node and agents; a cluster cannot fork onto its own machines, since two k3s cannot share a host network namespace)
-- `--writes <disposition>`: Fork write disposition: local (ephemeral dm-COW overlay, zero Ceph footprint) | ceph (durable clone). Default local
+- `--writes <disposition>`: Fork write disposition: local (temporary writes, no Ceph space used) | ceph (durable clone). Default local
 - `--up`: Bring the forked repos up and gate on cluster health after the fork boots
 - `--debug`: Enable debug output
 
@@ -889,11 +926,11 @@ Clone an entire cluster, including its repos' data, into a new cluster: coordina
 
 ### rdc cluster migrate <cluster>
 
-Move an entire cluster, including its repos' data, to another machine or datacenter with a short cutover (hot pre-copy, then stop-and-restart on the destination).
+Move an entire cluster, including its repos' data, to another machine on the same Ceph storage: the cluster stops, its volumes are attached there, and it starts again. Moving to a cluster on another Ceph storage is experimental.
 
 **Options:**
 
-- `--to <dest-cluster>`: Destination
+- `--to <machine>`: Destination machine
 - `--debug`: Enable debug output
 
 > agent: BLOCKED | MCP excluded: Moves a whole cluster, not an agent operation
@@ -964,8 +1001,11 @@ Provision VM cluster locally
 - `--basic`: Minimal cluster (bridge + 1 worker)
 - `--lite`: Skip VM provisioning (status only)
 - `--skip-orchestration`: Skip cluster orchestration
-- `--backend <backend>`: Virtualization backend (kvm|qemu, auto-detected)
+- `--backend <backend>`: Virtualization backend (kvm|qemu|hyperv, auto-detected)
 - `--os <name>`: VM operating system (e.g., ubuntu-24.04, debian-13)
+- `--windows <ids>`: Windows client VM ids to provision (comma-separated, reserved range 31-39; sets VM_WINDOWS)
+- `--discard-snapshots <vms>`: VMs, such as rediacc11,rediacc12, that may be destroyed although their snapshots are lost with them
+- `--discard-disks <vms>`: VMs, such as rediacc11,rediacc12, that no longer exist and whose disks may be written over
 - `--debug`: Enable debug output
 
 ### rdc ops down
@@ -974,7 +1014,8 @@ Destroy VM cluster
 
 **Options:**
 
-- `--backend <backend>`: Virtualization backend (kvm|qemu, auto-detected)
+- `--backend <backend>`: Virtualization backend (kvm|qemu|hyperv, auto-detected)
+- `--discard-snapshots <vms>`: VMs, such as rediacc11,rediacc12, that may be destroyed although their snapshots are lost with them
 - `--debug`: Enable debug output
 
 ### rdc ops status
@@ -983,7 +1024,7 @@ Show VM cluster status
 
 **Options:**
 
-- `--backend <backend>`: Virtualization backend (kvm|qemu, auto-detected)
+- `--backend <backend>`: Virtualization backend (kvm|qemu|hyperv, auto-detected)
 
 ### rdc ops ssh
 
@@ -993,7 +1034,7 @@ SSH into a VM
 
 - `--vm-id <id>`: Virtual machine ID
 - `-c, --command <cmd>`: Execute a command instead of interactive shell
-- `--backend <backend>`: Virtualization backend (kvm|qemu, auto-detected)
+- `--backend <backend>`: Virtualization backend (kvm|qemu|hyperv, auto-detected)
 - `--user <user>`: SSH username for VM connection
 
 ### rdc ops setup
@@ -1048,7 +1089,7 @@ Attach a datastore to a machine. Exactly one machine holds a datastore at a time
 
 - `--to <machine>`: Machine to attach the datastore to
 - `--writes <disposition>`: Where a fork's writes go: local (instant, ephemeral, lost on detach) or ceph (durable clone in the pool). Required for a fork.
-- `--cow-size <size>`: Overlay size for --writes local
+- `--cow-size <size>`: Space reserved for temporary writes with --writes local
 - `--no-auto`: Do not re-attach this datastore automatically on boot
 - `--force`: Fence a stale holder that did not give the datastore up cleanly
 - `--debug`: Enable debug output
@@ -1057,11 +1098,11 @@ Attach a datastore to a machine. Exactly one machine holds a datastore at a time
 
 ### rdc datastore detach <datastore>
 
-Detach a datastore from its machine. Repositories inside it stop first. A fork attached with --writes local has nowhere to write its overlay back to, so detaching it throws the overlay away and needs --discard.
+Detach a datastore from its machine. Repositories inside it stop first. A fork attached with --writes local keeps its writes only while attached, so detaching it throws those writes away and needs --discard.
 
 **Options:**
 
-- `--discard`: Throw away a local-writes fork and its overlay. The data is not recoverable.
+- `--discard`: Throw away a local-writes fork and its writes. The data is not recoverable.
 - `-y, --yes`: Skip confirmation prompt
 - `--debug`: Enable debug output
 
@@ -1069,14 +1110,14 @@ Detach a datastore from its machine. Repositories inside it stop first. A fork a
 
 ### rdc datastore fork <datastore>
 
-Fork a datastore copy-on-write. The fork is instant and its cost does not grow with the size of the pool. Needs the rbd backend: a local datastore has no block-level clone, so repositories inside it fork one at a time by reflink instead (rdc repo fork).
+Fork a datastore instantly. The fork's cost does not grow with the size of the pool. Needs the rbd backend: a local datastore cannot be forked as a whole, so repositories inside it fork one at a time instead (rdc repo fork).
 
 **Options:**
 
 - `--tag <tag>`: Tag for the fork (the result is name:tag)
 - `--attach-to <machine>`: Attach the fork to this machine right away (needs --writes)
 - `--writes <disposition>`: Where the fork's writes go: local (instant, ephemeral) or ceph (durable clone)
-- `--cow-size <size>`: Overlay size for --writes local
+- `--cow-size <size>`: Space reserved for temporary writes with --writes local
 - `--debug`: Enable debug output
 
 > agent: BLOCKED | MCP excluded: Infrastructure storage operation; operator unlock only.
@@ -1115,17 +1156,30 @@ Grow or shrink a datastore. This is an offline operation: the repositories insid
 
 ### rdc datastore delete <datastore>
 
-Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool.
+Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. A detached datastore is refused as well, since nobody can look into it.
 
 **Options:**
 
 - `-y, --yes`: Skip confirmation prompt
 - `--force`: Delete even though repositories still point at it. Their data goes with it.
+- `--forget-record`: Only take the record of a detached datastore out of this config. Its data stays where it is. Asks a person; --yes does not answer, and an AI agent is refused
 - `--debug`: Enable debug output
 
 > agent: BLOCKED | MCP excluded: Destroys a storage pool.
 
 ## Repositories
+
+### rdc repo import-check
+
+Check an app that runs outside Rediacc and prepare its move into a repository. The source is a Linux machine from the config (-m), a source tree on this computer (--path), or this computer. The report gives a verdict for each app, its images, data sizes, databases, ports and the names of its secrets, then a draft Rediaccfile, the changes its compose file needs and the commands of the move in order. The check only reads: it changes nothing on the source, installs nothing there, runs none of the commands, and never prints a secret value.
+
+**Options:**
+
+- `-m, --machine <name>`: Linux machine to check over SSH (from the config; it needs no setup)
+- `--path <dir>`: Source tree on this computer to check instead of running apps
+- `--to <machine>`: Machine the repository is meant for, filled into the printed commands
+
+> MCP excluded: Reads the caller's own Docker, services or source tree, or a machine that holds no repository. Run it from the CLI.
 
 ### rdc repo create <name>
 
@@ -1144,12 +1198,12 @@ Create a new repository. State its home once: a machine or a datastore.
 
 ### rdc repo delete <ref>
 
-Delete a repository and its data. A fork's config entry moves to deletedRepositories, which frees the name and keeps the GUID restorable via 'repo admin archive restore'; a grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.
+Delete a repository and its data: its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.
 
 **Options:**
 
 - `--archive-config`: Move config entry to deletedRepositories for later recovery
-- `--purge-backups`: Also delete the repository's cloud backups now, instead of letting them expire
+- `--purge-backups`: Also delete the repository's cloud backups after the account's delay for deletions (7 days by default), instead of letting them expire
 - `-y, --yes`: Skip confirmation prompt
 - `--debug`: Enable debug output
 - `--skip-router-restart`: Skip restarting the route server after binary update
@@ -1159,12 +1213,12 @@ Delete a repository and its data. A fork's config entry moves to deletedReposito
 
 ### rdc repo up [ref]
 
-Deploy or update a repository (mount, run Rediaccfile up which calls renet compose). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. CRIU checkpoint restore is auto-detected; use --skip-checkpoint to force fresh start. Use --all --machine <m> to deploy every repository on a machine.
+Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. The app starts from its disk. Use --all --machine <m> to deploy every repository on a machine.
 
 **Options:**
 
-- `--no-start`: Mount and prepare the repository without running its up() steps (folds the retired 'repo mount'; LUKS open and, for cluster repos, PV generation).
-- `--skip-checkpoint`: Skip CRIU checkpoint restore even if checkpoint data exists (force fresh start)
+- `--no-start`: Mount and prepare the repository without running its up() steps (folds the retired 'repo mount'; unlocks the encrypted volume and, for cluster repos, prepares its persistent volumes).
+- `--skip-checkpoint`: No effect in this version: the app always starts from its disk
 - `--tls`: Request dedicated TLS cert for this repo (forks use shared machine cert by default)
 - `--no-wait`: Return once containers are started; health checks continue in the background
 - `--all`: Deploy every repository whose home is --machine (batch form)
@@ -1181,12 +1235,12 @@ Deploy or update a repository (mount, run Rediaccfile up which calls renet compo
 
 ### rdc repo down [ref]
 
-Stop repository Docker containers (runs Rediaccfile down via renet compose). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also close the LUKS container after stopping (folds the retired 'repo unmount'). Use --checkpoint to save CRIU process state before stopping (next 'repo up' auto-restores). Use --all --machine <m> to stop every repository on a machine.
+Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted in this version. Use --all --machine <m> to stop every repository on a machine.
 
 **Options:**
 
-- `--unmount`: Also unmount (close the LUKS container) after stopping. Required before 'repo resize' or to fully secure the volume
-- `--checkpoint`: Create CRIU checkpoint before stopping (save process memory state for later restore via 'repo up')
+- `--unmount`: Also unmount and lock the encrypted volume after stopping. Required before 'repo resize' or to fully secure the volume
+- `--checkpoint`: Not accepted in this version. The app starts from its disk
 - `--all`: Stop every repository whose home is --machine (batch form)
 - `-m, --machine <name>`: With --all: the machine whose repositories to run the batch against
 - `--parallel`: Start repositories concurrently
@@ -1247,6 +1301,40 @@ Run the repository's Rediaccfile repair() functions that their declared class al
 
 > MCP excluded: Runs a repository's own repair() code, operator-only ones after a prompt; use the CLI, where the classes and the prompt apply
 
+### rdc repo exact-browse enable <ref>
+
+Turn exact browse on for a repository. The command first shows what this means for the encryption key and asks to confirm; use --yes in scripts. It takes effect at the next mount.
+
+**Options:**
+
+- `-y, --yes`: Skip confirmation prompt
+- `--debug`: Enable debug output
+- `--skip-router-restart`: Skip restarting the route server after binary update
+
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
+
+### rdc repo exact-browse disable [ref]
+
+Turn exact browse off for a repository and remove its encryption key from kernel memory at once. With -m and no repository, this happens for every repository on the machine. The command fails if a key is still there afterwards.
+
+**Options:**
+
+- `-m, --machine <name>`: Target machine name
+- `--debug`: Enable debug output
+- `--skip-router-restart`: Skip restarting the route server after binary update
+
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
+
+### rdc repo exact-browse status [ref]
+
+Show whether exact browse is on, whether the key is in kernel memory, whether the machine's cryptsetup is new enough, and where the file list of the next backup will come from. With -m and no repository, lists every repository on the machine that has it on.
+
+**Options:**
+
+- `-m, --machine <name>`: Target machine name
+- `--debug`: Enable debug output
+- `--skip-router-restart`: Skip restarting the route server after binary update
+
 ### rdc repo cat <ref>
 
 Read a bounded window of a file in a repository to stdout (diagnostics go to stderr).
@@ -1267,13 +1355,15 @@ Read a bounded window of a file in a repository to stdout (diagnostics go to std
 
 ### rdc repo fork <ref>
 
-Create a CoW (Copy-on-Write) fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size, BTRFS reflink clones the underlying image so a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, networkId, IP range, and auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. Use --checkpoint to capture CRIU process state before forking, the fork will auto-restore on first 'repo up' (in-memory state preserved). CROSS-MACHINE FORK: fork locally first, then transfer: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. WARNING: do NOT use "repo push" alone to fork, it creates a raw copy with the SAME GUID (not an independent fork). Always fork first to get a new identity. Auto-routes use the repo name, so each fork gets a unique domain automatically.
+Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size: a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, its own isolated network, and its own auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. --checkpoint is not accepted in this version: the fork starts from its disk. CROSS-MACHINE FORK: fork locally first, then transfer: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. WARNING: do NOT use "repo push" alone to fork, it creates a raw copy with the SAME GUID (not an independent fork). Always fork first to get a new identity. Auto-routes use the repo name, so each fork gets a unique domain automatically.
 
 **Options:**
 
 - `--tag <name>`: Tag for the fork (creates name:tag)
-- `--checkpoint`: Create CRIU checkpoint on source before forking (capture process memory state for restore on fork)
+- `--checkpoint`: Not accepted in this version. The app starts from its disk
 - `--immutable`: Mark the fork read-only: it refuses to mount, keeping its image byte-stable forever (a frozen commit/base for cross-machine delta push)
+- `--read-only`: Run the fork's containers on a read-only view of its data
+- `--writable <path>`: With --read-only: a path relative to the repository mount, or volume:<name>, that containers may write into temporarily; the writes are discarded when the fork stops (repeatable)
 - `--up`: Mount and start services after forking (fork + mount + up in one command)
 - `--no-wait`: With --up: return once containers are started; health checks continue in the background (ideal for throwaway forks)
 - `--debug`: Enable debug output
@@ -1283,7 +1373,7 @@ Create a CoW (Copy-on-Write) fork of a repository. FORK IS NEAR-INSTANT AND CONS
 
 ### rdc repo diff <ref>
 
-Git-style file-level diff between two copy-on-write forked repositories. Reports Added, Modified, Deleted, and Renamed files. Diffs the repository given by the positional <ref> (the target / new side) against its parent, resolved from local config, or against an explicit --base repository (the base / old side). Metadata-only and size-independent: it diffs the encrypted LUKS images at the block level without decrypting them, so a 1 GB repo and a 100 GB repo diff in the same milliseconds.
+Git-style file-level diff between two forked repositories. Reports Added, Modified, Deleted, and Renamed files. Diffs the repository given by the positional <ref> (the target / new side) against its parent, resolved from local config, or against an explicit --base repository (the base / old side). Fast and size-independent: it compares the encrypted repositories without decrypting them, so a 1 GB repo and a 100 GB repo diff in about the same time.
 
 **Options:**
 
@@ -1294,6 +1384,28 @@ Git-style file-level diff between two copy-on-write forked repositories. Reports
 - `--fast`: Trust the block filter; skip content-hash confirmation (may over-report Modified)
 - `--debug`: Enable debug output
 - `--skip-router-restart`: Skip restarting the route server after binary update
+
+> MCP tool
+
+### rdc repo flows <ref>
+
+List the network flows recorded for a repository in a time window: time, process, destination, bytes out and in, and the destination's ASN and country when known. A stretch with no evidence prints as a gap row. Needs the forensics:read scope and a paid plan.
+
+**Options:**
+
+- `--since <when>`: Start of the window: an ISO 8601 instant or a span back from now such as 90m, 24h or 7d (default: 24h)
+- `--until <when>`: End of the window, in the same forms (default: now)
+
+> MCP tool
+
+### rdc repo opens <ref>
+
+List the file opens recorded for a repository in a time window: time, process and path, with sensitive paths marked. A stretch with no evidence prints as a gap row. Needs the forensics:read scope and a paid plan.
+
+**Options:**
+
+- `--since <when>`: Start of the window: an ISO 8601 instant or a span back from now such as 90m, 24h or 7d (default: 24h)
+- `--until <when>`: End of the window, in the same forms (default: now)
 
 > MCP tool
 
@@ -1321,7 +1433,7 @@ Create a named branch ref pointing at the working fork's current commit (its tip
 
 ### rdc repo checkout <commit-or-branch-ref>
 
-Reflink-clone an immutable commit (or a branch tip) into a fresh writable working fork and point HEAD at it. Near-instant and constant-time (BTRFS reflink).
+Clone an immutable commit (or a branch tip) into a fresh writable working fork and point HEAD at it. Near-instant and constant-time, whatever the repository size.
 
 **Options:**
 
@@ -1344,7 +1456,7 @@ Print the commit history reachable from a working fork's current commit (or a co
 
 ### rdc repo merge <ref>
 
-Merge a source commit or fork into a target working fork. The live target is never mutated in place: the result is built in a reflink clone and atomically swapped in. A mounted or running target is refused unless --force, which cleanly quiesces it first. Without --resolve it is a whole-image take-theirs (the target becomes the source); with --resolve ours|theirs it is a per-file three-way merge against the common ancestor, taking each side's unique changes and resolving two-sided conflicts per the flag.
+Merge a source commit or fork into a target working fork. The live target is never mutated in place: the result is built in a separate copy and atomically swapped in. A mounted or running target is refused unless --force, which cleanly quiesces it first. Without --resolve it is a whole-image take-theirs (the target becomes the source); with --resolve ours|theirs it is a per-file three-way merge against the common ancestor, taking each side's unique changes and resolving two-sided conflicts per the flag.
 
 **Options:**
 
@@ -1370,10 +1482,11 @@ Restore an archived record into the config.
 
 ### rdc repo admin archive purge [name]
 
-Permanently delete archived records.
+Permanently delete the archived record of one repository, named by name, name:tag or GUID, or every record with --all. The record holds the disk key of the repository. Without it, backups of the repository can no longer be opened. Only a person can run this, agents are refused.
 
 **Options:**
 
+- `--all`: Delete every archived record with its disk key
 - `-y, --yes`: Skip confirmation prompt
 
 ### rdc repo admin fsck
@@ -1389,7 +1502,7 @@ Validate the CLI config refs (branches, HEAD) against the objects actually prese
 
 ### rdc repo admin validate <ref>
 
-Validate repository integrity (LUKS container, filesystem consistency, configuration). Use after unexpected shutdowns or to verify backup health
+Validate repository integrity (encrypted volume, filesystem consistency, configuration). Use after unexpected shutdowns or to verify backup health
 
 **Options:**
 
@@ -1432,11 +1545,11 @@ List repositories with autostart enabled
 
 ### rdc repo admin ownership <ref>
 
-Change repository directory ownership UID on the mounted volume (default: 7111). Use when containers need a specific UID to access repo files
+Change repository directory ownership UID on the mounted volume (default: the standard repository owner). Use when containers need a specific UID to access repo files
 
 **Options:**
 
-- `--uid <uid>`: Owner UID (default: 7111)
+- `--uid <uid>`: Owner UID (default: the standard repository owner)
 - `--root-owned`: Hand root-owned files to the owner UID below directories owned by root or that UID, recording each in an undo manifest
 - `--dry-run`: With --root-owned: list the files that would change, and change nothing
 - `--undo`: With --root-owned: return the files in the undo manifest that the owner UID still owns to root
@@ -1451,9 +1564,9 @@ List all embedded deployment templates shipped with the CLI
 
 ### rdc repo admin template apply <ref>
 
-Apply a template to a repository. Use a built-in template name (e.g. app-postgres) or --file for a custom JSON template. Rediaccfile lifecycle: up() starts containers (pull images, generate configs here), down() stops. Minimal Rediaccfile: up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }. IMPORTANT: Rediaccfile MUST use 'renet compose': 'docker compose' is rejected. ENV VARS: two levels: (a) Rediaccfile shell: ${SVCNAME_IP} (e.g. APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Inside containers: renet auto-injects SERVICE_IP and REDIACC_NETWORK_ID env vars. eBPF bind rewriting handles IP isolation transparently, so apps can bind to 0.0.0.0 and the kernel rewrites it to the correct loopback IP.
-Health checks can use localhost. network_mode:host is injected and ports: are ignored. STORAGE: Both ${REDIACC_WORKING_DIR}/... bind mounts and Docker named volumes are safe: Docker data-root is inside the encrypted LUKS mount. RESTART POLICY: Restart policies are safe: renet auto-strips them for CRIU compatibility and the watchdog handles recovery. Compose: do NOT add network_mode or rediacc.* labels (renet injects them). Multi-project: place each sub-project in its own subdirectory with its own Rediaccfile: renet auto-discovers and runs them in order. HTTPS routing: (A) Auto-route (fork-friendly, recommended): do NOT add traefik.enable. Renet auto-generates https://{serviceName}.{repoName}.{machineName}.{baseDomain}.
-Add rediacc.service_port=<port> label for non-80 ports. Each fork gets a unique domain. (B) Traefik labels (custom domain, NOT fork-friendly): traefik.enable=true, traefik.http.routers.<n>.rule=Host(`domain`), traefik.http.routers.<n>.entrypoints=websecure,websecure-v6, traefik.http.routers.<n>.tls.certresolver=letsencrypt, traefik.http.services.<n>.loadbalancer.server.port=<port>. For TCP/UDP: rediacc.tcp_ports=3306 / rediacc.udp_ports=53
+Apply a template to a repository. Use a built-in template name (e.g. app-postgres) or --file for a custom JSON template. Rediaccfile lifecycle: up() starts containers (pull images, generate configs here), down() stops. Minimal Rediaccfile: `up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }`. IMPORTANT: Rediaccfile MUST use `renet compose`: 'docker compose' is rejected. ENV VARS: two levels: (a) Rediaccfile shell: ${SVCNAME_IP} (e.g. APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Inside containers: SERVICE_IP and REDIACC_NETWORK_ID env vars are injected automatically. Network isolation is automatic, so apps can bind to 0.0.0.0. Health checks can use localhost.
+Compose ports: are ignored; use the routing labels below. STORAGE: Both ${REDIACC_WORKING_DIR}/... bind mounts and Docker named volumes are safe: Docker data lives inside the encrypted repository. RESTART POLICY: Restart policies are safe: they are managed for CRIU compatibility and Rediacc recovers stopped services. Compose: do NOT add network_mode or rediacc.* labels (they are added automatically). Multi-project: place each sub-project in its own subdirectory with its own Rediaccfile: they are discovered and run in order. HTTPS routing: (A) Auto-route (fork-friendly, recommended): do NOT add traefik.enable. Rediacc auto-generates https://{serviceName}.{repoName}.{machineName}.{baseDomain}. Add rediacc.service_port=<port> label for non-80 ports.
+Each fork gets a unique domain. (B) Traefik labels (custom domain, NOT fork-friendly): traefik.enable=true, traefik.http.routers.<n>.rule=Host(`domain`), traefik.http.routers.<n>.entrypoints=websecure,websecure-v6, traefik.http.routers.<n>.tls.certresolver=letsencrypt, traefik.http.services.<n>.loadbalancer.server.port=<port>. For TCP/UDP: rediacc.tcp_ports=3306 / rediacc.udp_ports=53
 
 **Options:**
 
@@ -1465,12 +1578,23 @@ Add rediacc.service_port=<port> label for non-80 ports. Each fork gets a unique 
 
 > agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt) | MCP excluded: Requires file upload; use CLI directly.
 
+### rdc repo admin orphan adopt <ref>
+
+Make a config entry for a repository that is on a machine and that no config of this computer names any more, with the disk key of another repository. It is for an app that lost its entry while a fork of it still has the same key. Only a person at a terminal can do this. The machine is not changed, and whether the key opens the disk shows when the app starts.
+
+**Options:**
+
+- `--key-of <repository>`: The repository, live or archived, whose disk key opens the disk
+- `--as <name>`: The name of the new entry; without it, the name that the machine has
+- `--debug`: Enable debug output
+
 ### rdc repo admin orphan list <machine>
 
 List the repository images on a machine and whether each one is an orphan that no config names.
 
 **Options:**
 
+- `--executor-events <file>`: Read the executor's events (JSON lines from the executor_orphans tool) and mark an orphan they name as executor-created
 - `--debug`: Enable debug output
 
 ### rdc repo admin orphan delete <ref>
@@ -1500,7 +1624,7 @@ Delete immutable commit objects on a machine that no branch or HEAD reaches (rea
 
 ### rdc repo promote <fork-ref>
 
-Make a validated fork the production repository under its parent name. The parent keeps its identity (GUID, networkId, domains, autostart, backup chain) and receives the fork's data; the old production data is preserved as a backup fork. Use it to test an upgrade on a fork, verify it, then promote. Pass an explicit <name>:<tag> for the fork; a bare ref resolves to the parent and is rejected with "not a fork". Promote never fetches bytes: use 'repo push' or 'backup restore' for that.
+Make a validated fork the production repository under its parent name. The parent keeps its identity (GUID, network, domains, autostart, backup chain) and receives the fork's data; the old production data is preserved as a backup fork. Use it to test an upgrade on a fork, verify it, then promote. Pass an explicit <name>:<tag> for the fork; a bare ref resolves to the parent and is rejected with "not a fork". Promote never fetches bytes: use 'repo push' or 'backup restore' for that.
 
 **Options:**
 
@@ -1524,7 +1648,7 @@ Resize a repository offline (supports both grow and shrink). Repo must be unmoun
 
 ### rdc repo expand <ref>
 
-Expand a mounted repository online (zero downtime, grow-only). Grows the LUKS container and filesystem while containers keep running. Cannot shrink. Use 'repo resize' for that (requires unmount)
+Expand a mounted repository online (zero downtime, grow-only). Grows the encrypted volume and its filesystem while containers keep running. Cannot shrink. Use 'repo resize' for that (requires unmount)
 
 **Options:**
 
@@ -1536,7 +1660,7 @@ Expand a mounted repository online (zero downtime, grow-only). Grows the LUKS co
 
 ### rdc repo trim [ref]
 
-Reclaim datastore pool space from mounted repositories (online, zero downtime). Frees blocks deleted inside repositories back to the pool via fstrim. Without a ref, trims every mounted repository on -m plus the datastore itself. fstrim is skipped for repositories under an active backup; --docker reclaim still runs
+Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. In a terminal, leaving out the ref trims every mounted repository on -m plus the datastore itself. Repositories under an active backup are skipped for the pool reclaim; --docker reclaim still runs
 
 **Options:**
 
@@ -1557,7 +1681,7 @@ Classify a repository's Docker storage and reclaim it: unused images, build cach
 - `--apply`: Reclaim; without it the run only reports
 - `--offline`: Stop the repository's Docker daemon and quarantine orphan directories (requires --apply)
 - `--all-images`: Also remove tagged images no container uses
-- `--no-trim`: Skip the fstrim after an apply
+- `--no-trim`: Skip returning freed space to the pool after an apply
 - `-y, --yes`: Skip confirmation prompt
 - `-m, --machine <name>`: Target machine name
 - `--debug`: Enable debug output
@@ -1584,6 +1708,8 @@ Set size policy fields. Only the flags you pass are changed; other stored fields
 - `--pids-max <count>`: Process cap of the repository (pids.max), or max to remove
 - `--ram-volume <size>`: Size of the repository's RAM volume at <mount>/.ram (e.g. 8G, or max to remove); the memory cap must stay 1G above it
 - `--clear-limits`: Remove every limit and the RAM volume of the repository
+- `--egress <policy>`: Fork egress policy: none, registry, open, or a comma-separated host list (the registry stays allowed)
+- `--egress-shells <mode>`: Whether the fork's egress policy binds its terminal and VS Code shells: bound (default) or exempt; the containers stay bound either way
 - `--force`: Allow a memory cap below the repository's current memory use
 - `-m, --machine <name>`: Target machine name
 - `--debug`: Enable debug output
@@ -1606,7 +1732,7 @@ Push repository to another machine. Storage destinations are retired; use `rdc b
 - `--to <remote>`: Destination machine name (auto-detected from config)
 - `--to-machine <machine>`: 
 - `--provision <provider>`: Auto-provision target machine via cloud provider if it doesn't exist
-- `--checkpoint`: Create CRIU checkpoint before backup (captures process memory state for live migration)
+- `--checkpoint`: Not accepted in this version. The app starts from its disk
 - `--force`: Force overwrite existing backup
 - `--bwlimit <limit>`: Transfer cap: bytes per second, decimal units (12.5M = 12.5 MB/s), binary units (12Mi) or bits (100Mbps). Unset means unlimited
 - `--delta-base <guid>`: Immutable base GUID present byte-identical on both machines; transfer only changed blocks (machine target). Omit for hands-free auto-base
@@ -1636,14 +1762,14 @@ Pull repository from another machine. Storage sources are retired; use `rdc back
 
 ### rdc repo migrate <ref>
 
-Live-migrate a repository from one machine to another with minimal downtime. Two-phase rsync: bulk transfer while running, then brief stop for delta sync. Moves the whole repository (routing is repointed at the new home) and, once the move succeeds, deletes the source images (use --keep-source to retain them). Supports CRIU checkpoint for process memory migration and auto-provisioning of target machines
+Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Moves the whole repository (routing is repointed at the new home) and, once the move succeeds, deletes the source images (use --keep-source to retain them). Supports auto-provisioning of target machines. --checkpoint is not accepted in this version
 
 **Options:**
 
 - `--to <place>`: Destination machine or cluster
 - `--provision <provider>`: Auto-provision target via cloud provider (e.g., hetzner, linode)
 - `--bwlimit <limit>`: Transfer cap: bytes per second, decimal units (12.5M = 12.5 MB/s), binary units (12Mi) or bits (100Mbps). Unset means unlimited
-- `--checkpoint`: CRIU live migration: capture and restore process memory state
+- `--checkpoint`: Not accepted in this version. The app starts from its disk
 - `--delta-base <guid>`: Immutable base GUID for the cutover delta (advanced; defaults to the Phase-1 base)
 - `--strategy <strategy>`: Block-delta strategy for the cutover: auto, physical, or shared
 - `--skip-dns`: Skip DNS record switching after migration
@@ -1654,7 +1780,7 @@ Live-migrate a repository from one machine to another with minimal downtime. Two
 
 ### rdc repo replicate <ref>
 
-Create N read replicas of a repository in seconds, regardless of database size. Takes ONE datastore snapshot, then makes N constant-time fork-attaches (copy-on-write, throwaway local writes) spread across the cluster's nodes, and applies a generated overlay: one pinned PersistentVolume per replica, a StatefulSet, and two Services ({repo}-rw to the primary, {repo}-ro across the replicas). Replicas are POINT-IN-TIME copies: no replication stream, no read-your-writes; each replica runs one crash-recovery pass before serving. Refresh them with 'repo replicate refresh'. Replica sets are managed state: see 'repo replicate status' and remove with 'repo replicate remove'.
+Create N read replicas of a repository in seconds, regardless of database size. Takes ONE datastore snapshot, then makes N constant-time forks (local writes are discarded) spread across the cluster's nodes, and applies a generated overlay: one pinned PersistentVolume per replica, a StatefulSet, and two Services ({repo}-rw to the primary, {repo}-ro across the replicas). Replicas are POINT-IN-TIME copies: no replication stream, no read-your-writes; each replica runs one crash-recovery pass before serving. Refresh them with 'repo replicate refresh'. Replica sets are managed state: see 'repo replicate status' and remove with 'repo replicate remove'.
 
 **Options:**
 
@@ -1764,6 +1890,7 @@ Download files from a repository via rsync over SSH (delta transfer). Use --mirr
 - `--remote <path>`: Remote subdirectory path within repository
 - `--remote-file <path>`: Remote file path within repository (alternative to --remote for single-file transfers)
 - `--mirror`: Mirror mode - delete local files not present on remote
+- `--force`: With --mirror, delete the local files without a question
 - `--verify`: Verify files using checksums after sync
 - `--confirm`: Preview changes and ask for confirmation before syncing
 - `--exclude <patterns...>`: Patterns to exclude from sync
@@ -1847,8 +1974,10 @@ Set or overwrite a secret. Forks do not inherit; set on the fork explicitly. Und
 
 - `--key <KEY>`: Secret key in UPPER_SNAKE_CASE (max 64 chars). Will be exposed as REDIACC_SECRET_<KEY> for env-mode or /run/secrets/<key> in containers for file-mode.
 - `--value <value>`: Secret value. Pass `-` to read from stdin (avoids shell-history exposure).
-- `--mode <mode>`: Delivery mode: 'env' (visible in container env, docker inspect) or 'file' (tmpfs file, never in env). Default: file. (default: file)
-- `--current <value>`: Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret.
+- `--mode <mode>`: Delivery mode: 'env' (visible in container env, docker inspect) or 'file' (in-memory file, never in env). Default: file. (default: file)
+- `--fork <policy>`: Fork policy for this key: 'none' (a fork gets no value, the default), 'placeholder' (a fork gets a marker value) or 'test-value' (a fork gets the --test-value). (default: none)
+- `--test-value <value>`: Value a fork gets under --fork test-value. Never the parent value. Pass `-` to read it from stdin.
+- `--current <value>`: Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret. Pass `-` to read it from stdin.
 - `--rotate-secret`: Acknowledge rotation; skip --current precondition (audited as rotation). Use when intentionally rotating without verifying the prior value.
 
 ### rdc repo secret unset <ref>
@@ -1858,7 +1987,7 @@ Delete a secret. Under agent context, requires --current digest match.
 **Options:**
 
 - `--key <KEY>`: Secret key in UPPER_SNAKE_CASE (max 64 chars). Will be exposed as REDIACC_SECRET_<KEY> for env-mode or /run/secrets/<key> in containers for file-mode.
-- `--current <value>`: Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret.
+- `--current <value>`: Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret. Pass `-` to read it from stdin.
 - `--rotate-secret`: Acknowledge rotation; skip --current precondition (audited as rotation). Use when intentionally rotating without verifying the prior value.
 
 ### rdc repo gpu grant <ref>
@@ -1880,7 +2009,7 @@ Withdraw a CDI device from the repository's containers. Containers that already 
 - `--device <cdi-name>`: Fully qualified CDI device name (e.g. nvidia.com/gpu=all)
 - `--debug`: Enable debug output
 
-### rdc repo permission grant <ref>
+### rdc repo privilege grant <ref>
 
 Let the repository's Rediaccfile up() and down() reach a path, or run as root. --root is refused to an agent unless the operator set REDIACC_ALLOW_GRAND_REPO before the agent started.
 
@@ -1890,7 +2019,7 @@ Let the repository's Rediaccfile up() and down() reach a path, or run as root. -
 - `--path <path>`: Absolute path up() and down() may reach, PATH[:ro|:rw] (read-only by default)
 - `--debug`: Enable debug output
 
-### rdc repo permission revoke <ref>
+### rdc repo privilege revoke <ref>
 
 Withdraw a lifecycle path grant, or the root grant, from the repository. The next up() and down() run with what remains.
 
@@ -1900,9 +2029,50 @@ Withdraw a lifecycle path grant, or the root grant, from the repository. The nex
 - `--path <path>`: Absolute path to withdraw
 - `--debug`: Enable debug output
 
-### rdc repo permission show <ref>
+### rdc repo privilege show <ref>
 
 Show whether the repository's up() and down() run as root, and which paths they may reach.
+
+**Options:**
+
+- `--debug`: Enable debug output
+
+### rdc repo freeze <ref>
+
+Answer 503 on the repository's hosts and pause its write-capable containers until 'rdc repo thaw' or the --max self-thaw. 'rdc repo status' shows the freeze.
+
+**Options:**
+
+- `--maintenance-page`: Serve an HTML maintenance page with the 503
+- `--max <duration>`: Self-thaw after this duration (for example 45m; default 30m, at most 24h)
+- `--debug`: Enable debug output
+
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt) | MCP excluded: Pauses a repository behind a 503 maintenance answer. Use CLI directly
+
+### rdc repo thaw <ref>
+
+Resume the containers 'rdc repo freeze' paused and restore the repository's routes. A repository that is not frozen is left as it is.
+
+**Options:**
+
+- `--debug`: Enable debug output
+
+> MCP excluded: Undo of the CLI-only repo freeze. Use CLI directly
+
+### rdc repo route switch <parent>
+
+Point every route of the grand repository at the fork's container running the same service. Hostnames and certificates stay the parent's; only the backends change, so switching back with 'rdc repo route reset' is one router refresh. The fork must be a fork of this repository on the same machine, and both must be running.
+
+**Options:**
+
+- `--to <fork>`: Fork that takes over the routes (its ref, for example my-app:blue)
+- `--debug`: Enable debug output
+
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
+
+### rdc repo route reset <parent>
+
+Remove the route switch of the grand repository, so its own containers serve its routes again. A repository with no switch is left as it is.
 
 **Options:**
 
@@ -1917,8 +2087,9 @@ Create a new named config file
 **Options:**
 
 - `--ssh-key <path>`: Path to SSH private key (e.g., ~/.ssh/id_rsa)
-- `--renet-path <path>`: Path to renet binary (default: renet in PATH)
-- `--master-password <password>`: Encrypt resources with a master password
+- `--renet-path <path>`: Path to the Rediacc server agent binary (default: renet in PATH)
+- `--master-password <password>`: Encrypt resources with a master password. Pass `-` to read it from stdin.
+- `--master-password-file <path>`: Read the master password from a file (or - for stdin), which keeps it off the command line
 - `--server <url>`: Account server URL
 
 > MCP excluded: Creates a named config file. The operator decides what configs exist.
@@ -1945,6 +2116,42 @@ Show the active config: name, file, resolved server and channel, token state
 
 > MCP tool
 
+### rdc config master-password set [name]
+
+Set a master password on a config
+
+**Options:**
+
+- `--password-file <path>`: Read the password from a file, or from stdin when the path is -
+
+### rdc config master-password change [name]
+
+Change the master password of a config
+
+**Options:**
+
+- `--password-file <path>`: Read the password from a file, or from stdin when the path is -
+
+### rdc config master-password remove [name]
+
+Remove the master password from a config
+
+**Options:**
+
+- `--yes`: Skip confirmation prompt
+
+### rdc config seal status [name]
+
+Show the seal mode of a config
+
+### rdc config seal on [name]
+
+Seal a remote-enabled config under an OS keyring key
+
+### rdc config seal off [name]
+
+Opt a config out of sealing and keep its secrets in plaintext
+
 ### rdc config delete <name>
 
 Delete a config file
@@ -1953,7 +2160,7 @@ Delete a config file
 
 ### rdc config set <key> <value>
 
-Set a default value (team, region, bridge)
+Set a default value (language, datastore-size, prune-grace-days)
 
 > MCP excluded: Config value mutation: use CLI directly
 
@@ -1975,7 +2182,7 @@ Restore config from backup (.bak) file
 
 ### rdc config prune
 
-Remove dead weight from the local config file at ~/.config/rediacc/<config>.json. Three buckets are cleaned, all pure-local (no SSH/renet calls): (1) ACME cert-cache entries whose anchor GUID/repo/machine is no longer in the active config; (2) archived repositories whose grace period has expired (default 7 days, see defaults.pruneGraceDays); (3) dangling cross-references (machine→strategy, strategy→repo). Resources still in use, credentials, storage tokens, and known-hosts are never touched. Default behavior is to apply changes; pass --dry-run to preview only.
+Remove dead weight from the local config file at ~/.config/rediacc/<config>.json. Three buckets are cleaned, all pure-local (no SSH or server calls): (1) ACME cert-cache entries whose anchor GUID/repo/machine is no longer in the active config; (2) archived repositories deleted more than 90 days ago whose disk key another entry holds as well; one that holds the only copy of its key stays and is named; (3) dangling cross-references (machine→strategy, strategy→repo). Resources still in use, credentials, storage tokens, and known-hosts are never touched. Default behavior is to apply changes; pass --dry-run to preview only.
 
 **Options:**
 
@@ -1983,10 +2190,9 @@ Remove dead weight from the local config file at ~/.config/rediacc/<config>.json
 - `--certs-only`: Restrict to the ACME cert-cache bucket. Skips archive purging and cross-reference cleanup. Mutually exclusive with --archives-only and --refs-only.
 - `--archives-only`: Restrict to expired-archive purging. Skips cert-cache and cross-reference cleanup. Mutually exclusive with --certs-only and --refs-only.
 - `--refs-only`: Restrict to dangling cross-references (machine→strategy, strategy→repo excludes/includes). Skips cert-cache and archives. Mutually exclusive with --certs-only and --archives-only.
-- `--purge-archived`: Drop ALL archived repositories regardless of age, not just those past grace. Equivalent to running 'rdc repo admin archive purge' for every archived repo. Use only when you're sure you don't need any of the stashed credentials for restore.
-- `--orphan-repos`: Remove repository entries that are placed on no machine. Each entry holds that repo's credential and SSH key, so this is unrecoverable. Run 'rdc config reconcile' first so placement reflects the machines.
-- `--gone-machine-repos`: Archive repository entries placed on a machine that is no longer in the config. Archived, not dropped: each keeps its credential and is restorable until the archive grace expires. Selects only this bucket: the cert-cache, archive and cross-reference buckets are skipped unless their own --*-only flag is also given.
-- `--grace-days <days>`: Override the archive grace window (in days) for this invocation. Falls back to defaults.pruneGraceDays in the config, then to 7 if neither is set.
+- `--purge-archived`: Delete ALL archived repositories regardless of age, with their disk keys. Backups of these repositories can then no longer be opened. Same as 'rdc repo admin archive purge --all': only a person can do it, who sees every record and types their number.
+- `--orphan-repos`: Move repository entries that are placed on no machine into the archive. Each keeps its disk key and its deploy secrets there and can be restored with 'rdc repo admin archive restore'. An AI does this only with a person's approval. Run 'rdc config reconcile' first so placement reflects the machines.
+- `--gone-machine-repos`: Archive repository entries placed on a machine that is no longer in the config. Archived, not dropped: each keeps its disk key and its deploy secrets and can be restored. Selects only this bucket: the cert-cache, archive and cross-reference buckets are skipped unless their own --*-only flag is also given.
 
 > MCP tool
 
@@ -2002,16 +2208,6 @@ Rebuild runtime state from machine truth. Fixes stale attach and routing data.
 
 > MCP tool
 
-### rdc config rotate-cek
-
-Rotate the organization config-encryption key
-
-**Options:**
-
-- `--api-url <url>`: Account server URL
-
-> MCP excluded: Rotates the org config-encryption key; destructive and human-driven (portal wizard).
-
 ### rdc config ssh set
 
 Set SSH key for the current config
@@ -2019,7 +2215,6 @@ Set SSH key for the current config
 **Options:**
 
 - `--key <path>`: Path to SSH private key file
-- `--embed`: Embed key content in config instead of storing path
 
 ### rdc config ssh show
 
@@ -2068,59 +2263,6 @@ List the config's access keys
 
 > MCP tool
 
-### rdc config remote enable
-
-Link this config to remote encrypted storage
-
-**Options:**
-
-- `--master-password`: Enroll headlessly with a pre-provisioned password slot (no browser)
-- `--master-password-stdin`: Like --master-password, reading the master password from stdin
-- `--api-url <url>`: Account server URL
-- `--force`: Replace differing local content with the server copy without confirmation
-- `--config-id <id>`: Attach to this existing config of the store instead of creating a new entry
-
-### rdc config remote disable
-
-Disconnect from remote storage and save config locally
-
-**Options:**
-
-- `--local`: Unlink on this device only, from the cached copy, without contacting the server
-- `-y, --yes`: Skip confirmation prompt
-
-### rdc config remote status
-
-Show remote connection status
-
-### rdc config remote versions
-
-List the earlier versions of this config kept on the server
-
-**Options:**
-
-- `--explain`: Show the JSON pointers each version changed, from the versions the server kept
-
-### rdc config remote restore <version>
-
-Publish an earlier version of this config as its newest version
-
-**Options:**
-
-- `-y, --yes`: Skip confirmation prompt
-
-### rdc config remote master-password change
-
-Change the master password: re-wrap the config key from this device's enrollment under a new password slot
-
-**Options:**
-
-- `--new-master-password-stdin`: Read the new master password from stdin (otherwise REDIACC_NEW_STORE_MASTER_PASSWORD, or a prompt on a TTY)
-
-### rdc config remote refresh
-
-Force re-fetch config from remote storage
-
 ### rdc config field get
 
 Read a single config value by JSON Pointer. Sensitive fields redact unless --reveal (humans only).
@@ -2138,8 +2280,8 @@ Write a config value at a JSON Pointer. Sensitive paths require --current (knowl
 **Options:**
 
 - `--pointer <pointer>`: JSON Pointer to the field (e.g. /credentials/cfDnsApiToken)
-- `--new <value>`: New value (parsed as JSON if it looks like JSON: {, [, ", true/false/null/number)
-- `--current <value>`: Current plaintext value, required for sensitive-path mutations (knowledge-gate proof)
+- `--new <value>`: New value (parsed as JSON if it looks like JSON: {, [, ", true/false/null/number). Pass `-` to read it from stdin.
+- `--current <value>`: Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. A console recipe is part of one guarded value: name /console/recipes and the JSON of all recipes. Pass `-` to read it from stdin.
 
 ### rdc config field unset
 
@@ -2148,7 +2290,7 @@ Delete a config value at a JSON Pointer. Sensitive paths require --current.
 **Options:**
 
 - `--pointer <pointer>`: JSON Pointer to the field (e.g. /credentials/cfDnsApiToken)
-- `--current <value>`: Current plaintext value, required for sensitive-path deletions
+- `--current <value>`: Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. A console recipe is part of one guarded value: name /console/recipes and the JSON of all recipes. Pass `-` to read it from stdin.
 
 ### rdc config field rotate
 
@@ -2157,7 +2299,7 @@ Rotate a sensitive value without --current. Interactive TTY only; loudly audited
 **Options:**
 
 - `--pointer <pointer>`: JSON Pointer to the sensitive field (e.g. /credentials/cfDnsApiToken)
-- `--new <value>`: New value
+- `--new <value>`: New value. Pass `-` to read it from stdin.
 
 ### rdc config field list
 
@@ -2176,6 +2318,7 @@ Open the active config in $EDITOR as a redacted JSONC projection. Humans only; a
 
 - `--reveal`: Show plaintext for sensitive values (interactive TTY only; audited)
 - `--dump`: Print current config as JSONC to stdout (read-only; safe for agents when redacted)
+- `--redacted`: Redact sensitive values in --dump output (the default; cannot be combined with --reveal)
 - `--apply <file>`: Apply an edited JSONC file (skips $EDITOR launch)
 - `--current-secrets <file>`: JSON file mapping pointer→old plaintext for knowledge-gate on --apply
 - `--editor <cmd>`: Editor command override (follows git precedence: flag > $GIT_EDITOR > git config core.editor > $VISUAL > $EDITOR)
@@ -2218,9 +2361,65 @@ Copy one machine from another config into the active config: the machine entry w
 
 > MCP excluded: Copies a machine and its repositories between named configs; config mutation, use CLI directly
 
+### rdc vault enable
+
+Link this config to remote encrypted storage
+
+**Options:**
+
+- `--machine-secret <id>`: Enroll headlessly with the machine secret of this id, minted in the portal (no browser); the secret itself comes from REDIACC_MACHINE_SECRET, piped stdin or a hidden terminal prompt, never the command line
+- `--api-url <url>`: Account server URL
+- `--force`: Replace differing local content with the server copy without confirmation
+- `--reseal`: Re-seal this device's copy over an older envelope on the server without confirmation
+- `--config-id <id>`: Attach to this existing config of the store instead of creating a new entry
+- `--name <name>`: Name the config is registered under in the store (default: the local config name). With --config-id, that config gets this name
+
+### rdc vault disable
+
+Disconnect from remote storage and save config locally
+
+**Options:**
+
+- `--local`: Unlink on this device only, from the cached copy, without contacting the server
+- `-y, --yes`: Skip confirmation prompt
+
+### rdc vault status
+
+Show remote connection status
+
+### rdc vault versions
+
+List the earlier versions of this config kept on the server
+
+**Options:**
+
+- `--explain`: Show the JSON pointers each version changed, from the versions the server kept
+
+### rdc vault restore <version>
+
+Publish an earlier version of this config as its newest version
+
+**Options:**
+
+- `-y, --yes`: Skip confirmation prompt
+
+### rdc vault refresh
+
+Force re-fetch config from remote storage
+
+### rdc vault rotate-key
+
+Rotate the organization config-encryption key
+
+**Options:**
+
+- `--api-url <url>`: Account server URL
+
+> MCP excluded: Rotates the org config-encryption key; destructive and human-driven (portal wizard).
+
 ### rdc doctor
 
-Run diagnostic checks on the CLI environment: Node.js version, renet binary availability, config file validity, SSH key status, and network connectivity. Outputs a structured health report with pass/fail indicators.
+Run diagnostic checks on the CLI environment: Node.js version, the Rediacc server agent binary availability, config file validity, SSH key status, and network connectivity. Outputs a structured health report with pass/fail indicators.
 
 **Options:**
 
@@ -2228,24 +2427,24 @@ Run diagnostic checks on the CLI environment: Node.js version, renet binary avai
 
 > MCP excluded: Diagnoses local CLI installation, not a remote operation
 
-### rdc credits
+### rdc legal terms
 
-Print the third-party components bundled with rdc: the binaries renet embeds and conveys (CRIU, rsync), the embedded Node.js runtime, and the bundled npm dependencies. Shows versions, SPDX license identifiers, and the exact-version source archive URLs required for GPL compliance. Use --licenses to print the full THIRD_PARTY_LICENSES text bundled with release builds.
+Print the legal document links in the language of the consent texts with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc legal credits --licenses.
+
+**Options:**
+
+- `--json`: Print machine-readable JSON
+
+> MCP tool
+
+### rdc legal credits
+
+Print the third-party components bundled with rdc: the binaries the Rediacc server agent embeds and conveys (CRIU, rsync), the embedded Node.js runtime, and the bundled npm dependencies. Shows versions, SPDX license identifiers, and the exact-version source archive URLs required for GPL compliance. Use --licenses to print the full THIRD_PARTY_LICENSES text bundled with release builds.
 
 **Options:**
 
 - `--licenses`: Print the full THIRD_PARTY_LICENSES text bundled with release builds
 - `--output <format>`: Output format (json)
-
-> MCP tool
-
-### rdc legal
-
-Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc credits --licenses.
-
-**Options:**
-
-- `--json`: Print machine-readable JSON
 
 > MCP tool
 
@@ -2265,7 +2464,7 @@ Build a report from the newest failed command (--last), a recorded command (--co
 
 ### rdc feedback list
 
-List the feedback reports visible to this machine: id, short fingerprint, status and dates. A fixed report reads fixed-in-v<version>. Uses the stored API token, or an installed Free License when there is none.
+List the feedback reports visible to this machine: id, short fingerprint, status and dates. A fixed report reads fixed-in-v<version>. Uses the stored API token, or an installed Free license when there is none.
 
 **Options:**
 
@@ -2279,6 +2478,95 @@ Show one feedback report by its id (or a unique prefix of it), with its status, 
 
 > MCP tool
 
+### rdc incident status [id]
+
+List the incidents of the organization, or show one with its scope, window, machine steps and the early-warning, notification and final-report deadline clocks.
+
+> MCP tool
+
+### rdc incident declare <ref>
+
+Declare an incident on a repository. The account record goes in first: the incident with its window, an eviction hold over the window and the R2 lock rules, which start the early-warning, notification and final-report clocks. Then the repository is forked as a forensic snapshot (repo fork <ref> --tag incident-<id>) and its capture level is switched to full, and each step's outcome is recorded on the incident. A failed step leaves the record and its hold in place, exits 1 and names the --resume command that runs the failed steps again.
+
+**Options:**
+
+- `--since <when>`: Start of the window: an ISO 8601 instant or a span back from now such as 90m, 24h or 7d (default: 24h)
+- `--until <when>`: End of the window, in the same forms (default: now)
+- `--aware-at <when>`: When the organization became aware, as an ISO 8601 instant; never later than the declaration (default: now)
+- `--resume <id>`: Run the machine steps of this declared incident again, only those whose last outcome is not ok
+
+> MCP excluded: Changes evidence state: needs the incident:manage scope and a step-up of an owner or admin, so an assistant does not run it; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.
+
+### rdc incident close <id>
+
+Close an incident. Nothing is released at once: the eviction hold and the R2 lock rules end 30 days after the close.
+
+> MCP excluded: Changes evidence state: needs the incident:manage scope and a step-up of an owner or admin, so an assistant does not run it; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.
+
+### rdc incident export <id>
+
+Write the incident's window to a directory: the incident record with its clocks, the merged timeline, the bytes-out aggregates, the raw chain manifest and the raw files it lists under their manifest keys. When the manifest lists an audit day file or a forensics headers file, the audit day-file chain and the signed forensics batch chains are verified on the way under the machine keys the server pinned, and the report is written to verification.json. Exits 1 when the evidence shows a gap or an edit. The same check over the directory runs again through rdc forensics verify. With --stage the command writes one signed incident report (a PDF, JSON or STIX file) named by its report id.
+
+**Options:**
+
+- `--out <dir>`: Directory to write (default: incident-<id>)
+- `--stage <stage>`: Write a signed report instead of the evidence window: early-warning, notification or final (the final report follows a notification)
+- `--format <format>`: Report format with --stage: json (default), stix or pdf
+- `--force`: Replace the file or directory when it already exists
+
+> MCP tool
+
+### rdc forensics verify
+
+Recompute the audit day-file hash chain and the signed forensics batch chains of an evidence directory, and print every gap and edit found. The directory holds the raw files under their manifest keys (audit/<org>/days/<day>.ndjson.gz and f/<subscription>/<machine>/days/<day>/...). Exits 1 when any gap or edit is found. Batch signatures verify only under keys from outside the directory: a --machine-key entry, else the key the account server pinned for the incident an rdc incident export directory names. A key written in the directory's raw-manifest.json is never trusted, and a machine with no outside key fails. With --report a signed incident report is checked instead, against the public record of its id and the published report key; it exits 1 when the content or signature does not match.
+
+**Options:**
+
+- `--dir <path>`: Evidence directory to verify
+- `--report <file>`: Signed incident report to verify instead (a JSON file named <report id>.json, as rdc incident export --stage writes it)
+- `--id <report-id>`: Report id, when the file name does not carry it
+- `--since <when>`: Start of the window: an ISO 8601 instant or a span back from now such as 90m, 24h or 7d (default: the first day in the directory)
+- `--until <when>`: End of the window, in the same forms (default: the last day in the directory)
+- `--machine-key <machine=hex>`: Machine spool public key as <machine>=<64 hex characters>, used instead of the key the account server pinned (repeatable)
+
+> MCP tool
+
+### rdc forensics level <ref> <level>
+
+Set the forensic capture level of a repository through the forensics_level function on its machine: basic, standard or full. The collector caps the level at what the plan includes.
+
+> MCP excluded: Switches the forensic capture level of a repository on its machine, the containment step of an incident; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.
+
+### rdc advisory list
+
+List the curated advisories of the account server's signed feed and of the feed files imported with rdc advisory import. Each entry is verified under the shipped signing keys; an entry that does not verify is reported on stderr and left out. A feed that cannot be reached is reported, and the imported advisories still answer.
+
+> MCP tool
+
+### rdc advisory show <advisory-id>
+
+Show one curated advisory: severity, the KEV flag, source ids, components, the probe spec and its publication. The advisory is verified under the shipped signing keys first.
+
+> MCP tool
+
+### rdc advisory check <advisory-id> [repo-ref]
+
+Run an advisory's probe spec over every running container of the named repositories (every repository of the config when none is named) and print one verdict per container: exposed, vulnerable-unreachable, unaffected or unknown. The advisory's signature is verified before any probe runs. Versions are read from the package database first, so a backported distribution build reads as fixed, then from the image environment, then from the binary. No model is called, and an answer the probes cannot read is unknown, never unaffected. Exits 1 when a repository could not be read.
+
+> MCP tool
+
+### rdc advisory import <file>
+
+Verify every entry of an advisory feed file under the shipped signing keys and store the entries for this config, for an install that cannot reach the feed. One entry that does not verify refuses the whole file and nothing is stored. A stored advisory is replaced only by a higher revision.
+
+> MCP excluded: Stores an advisory feed file from the caller's own disk into the caller's local advisory store.
+
+### rdc stack propose <repo-ref>
+
+Read the running containers of a repository (each image, its running processes and its installed packages) and propose the stack labels this evidence supports, one evidence line each. A document that only mentions a technology is not evidence. No model is called and nothing is stored; labels are approved in the portal. Exits 1 when a container could not be read.
+
+> MCP excluded: The label proposal is approved by the user in the portal (Design D3); an assistant tool that proposes labels without that approval panel would skip the approval.
+
 ### rdc version
 
 Print the CLI version, platform, update channel and the active license: the plan when logged in, "anonymous (FREE per repository)" without a login, and "unknown (server unreachable)" when the account server cannot be reached. The --version flag still prints the bare version.
@@ -2288,6 +2576,28 @@ Print the CLI version, platform, update channel and the active license: the plan
 - `--json`: Print machine-readable JSON
 
 > MCP tool
+
+### rdc telemetry off
+
+Stop sending usage data from this device: no reports about commands and errors, and no profiles. This stays until the next yes. A job that already runs on a machine keeps the setting it started with. Other people and other devices have their own switch.
+
+### rdc telemetry on
+
+Show the question about usage data and store the answer. Only a person at a terminal can answer it, not a script, a CI job or an AI agent. The environment variables REDIACC_TELEMETRY_DISABLED=1 and CI keep usage data off even after a yes.
+
+### rdc telemetry status
+
+Show whether usage data is on or off on this device, and what decides it.
+
+**Options:**
+
+- `--json`: Print machine-readable JSON
+
+### rdc completion <shell>
+
+Print a completion script for the named shell. Command, flag and choice words come from the CLI contract and complete without starting the CLI; machine, repository and other config resource names come from the hidden __complete lookup, kept per shell session until the config file changes. Load it with eval "$(rdc completion bash)" or eval "$(rdc completion zsh)", rdc completion fish | source, or rdc completion pwsh | Out-String | Invoke-Expression.
+
+> MCP excluded: Prints a shell completion script for an interactive terminal; an MCP client completes nothing and reads the command list from its own tools.
 
 ### rdc vscode connect <target>
 
@@ -2324,6 +2634,26 @@ Stop the browser VS Code server
 
 - `--server-provider <id>`: Browser VS Code server implementation (openvscode, code-server)
 
+### rdc vscode expose <ref>
+
+Start the repository's browser VS Code as a container on its own Docker daemon, published at vscode.<repo>.<machine>.<domain> behind the portal-token gate. Open it from the web console, which mints the token; it stops after 15 minutes without a heartbeat.
+
+**Options:**
+
+- `--debug`: Enable debug output
+- `--skip-router-restart`: Skip restarting the route server after binary update
+
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
+
+### rdc vscode unexpose <ref>
+
+Stop and remove the repository's exposed VS Code container at once, closing every open editor session.
+
+**Options:**
+
+- `--debug`: Enable debug output
+- `--skip-router-restart`: Skip restarting the route server after binary update
+
 ### rdc vscode list
 
 List configured VS Code SSH connections
@@ -2347,7 +2677,7 @@ Check VS Code installation and configuration
 
 ### rdc tools install <tool>
 
-Download the OpenTofu release pinned in this CLI, verify its SHA-256 checksum, and install it into rdc's tools directory. A checksum mismatch deletes the download and installs nothing. Terraform is never installed; one already on PATH is used as found.
+Download a tool release pinned in this CLI, verify its SHA-256 checksum, and install it into rdc's tools directory. `tofu` installs OpenTofu on any platform. `rsync` installs the MSYS2 rsync and the runtime libraries it loads, on Windows only; elsewhere rsync comes from the system package manager. A checksum mismatch deletes the download and installs nothing. Terraform is never installed; one already on PATH is used as found.
 
 **Options:**
 
@@ -2379,17 +2709,39 @@ Check for new CLI versions and apply updates. Supports --check-only to check wit
 
 > MCP excluded: CLI self-update, not a remote operation
 
-### rdc subscription login
+### rdc preview use <name>
+
+Check the preview's build of the CLI against both of its origins, keep the current CLI as rdc.pre-preview, install the preview's CLI and point this config at the preview server. A server gets the preview's server agent only the first time the CLI provisions it.
+
+**Options:**
+
+- `--accept-format-change`: Accept the warning that this preview changes an on-disk format, without asking
+
+### rdc preview leave
+
+List the servers that run the preview's server agent, ask, and switch exactly those back; then restore the previous rdc and re-license the repositories created on the preview from the real account. A server that cannot be reached stays listed; finish it later with --machine.
+
+**Options:**
+
+- `--machine <name>`: Switch back only this server
+
+### rdc preview status
+
+Show the active preview, its license end date, the servers on its server agent and the way back.
+
+### rdc auth login
 
 Authenticate via browser or API token
 
 **Options:**
 
-- `-t, --token <token>`: API token (rdt_...). Pass `-` to read it from stdin (keeps it out of the process list).
+- `-t, --token <source>`: Read the API token (rdt_...) from stdin: pass `-` (a token value on the command line is refused).
+- `--token-env <var>`: Read the API token from this environment variable instead of stdin
 - `--password-stdin`: Sign in headlessly with the account password read from stdin (REDIACC_LOGIN_EMAIL required)
 - `--server <url>`: Account server URL
+- `--org <id>`: Bind the login to this organization id (default: REDIACC_LOGIN_ORG)
 
-### rdc subscription register
+### rdc auth register
 
 Create an account in the browser (email pre-filled) and log in
 
@@ -2398,11 +2750,11 @@ Create an account in the browser (email pre-filled) and log in
 - `--email <address>`: Email address to pre-fill on the sign-up page
 - `--server <url>`: Account server URL
 
-### rdc subscription logout
+### rdc auth logout
 
-Clear stored subscription token
+Sign out on this device: remove the stored login and revoke it on the account server
 
-### rdc subscription proxy-token
+### rdc auth token
 
 Mint a short-lived proxy:exec token from this device's login, for --proxy
 
@@ -2410,7 +2762,11 @@ Mint a short-lived proxy:exec token from this device's login, for --proxy
 
 - `--json`: Print JSON with the token and its expiresAt
 
-### rdc subscription status
+### rdc auth status
+
+Show who this device is signed in as: the config, the account server, the organization, team and subscription of the token, and where the token comes from. Read locally; the plan and its licenses are under rdc plan status.
+
+### rdc plan status
 
 Show subscription, and license state for a machine.
 
@@ -2419,27 +2775,53 @@ Show subscription, and license state for a machine.
 - `-m, --machine <name>`: Machine name
 - `--all`: Also list the licenses of deleted repositories and of repositories not in this config
 
-### rdc subscription notices
+### rdc plan machines list
 
-List the account's notices: license expiry, backup health, renewals, certificates and Terms.
+List the machines of the plan: which are new, covered, over the plan or removed.
+
+### rdc plan machines remove <machine>
+
+Remove a machine from the plan. Its place is free at once and what runs on it keeps running. The machine stays in the settings. An owner or admin can remove any machine; whoever added one can give it back while it is new.
 
 **Options:**
 
-- `--all`: Include dismissed notices and every page, not only the last 30 days
-- `--unread`: Only notices not yet read
-- `--mark-read`: Mark the listed notices as read
+- `-y, --yes`: Skip confirmation prompt
 
-### rdc subscription retire [guid]
+### rdc plan machines undo <machine>
+
+Undo the removal of a machine. This works for a short time after the removal; the list shows until when.
+
+### rdc plan machines extra <machine>
+
+Choose which machine counts as the extra one while more machines run than the plan covers. New work waits there. Without a choice, the machines added last count as extra.
+
+**Options:**
+
+- `--off`: Take the choice back
+
+### rdc plan retire [guid]
 
 Retire the license of a repository that is gone, so it leaves the license counts and notices.
 
 **Options:**
 
 - `--force`: Retire a license whose repository is still in this config and not hard-expired
-- `--expired`: Retire every hard-expired license of a deleted repository or one not in this config
-- `--dry-run`: With --expired: list what would be retired and change nothing
+- `--expired`: List every hard-expired license of a repository that is gone: deleted, not in this config, or absent from its machine
+- `--apply`: With --expired: retire the listed licenses (without it, --expired only lists them)
 
-### rdc subscription refresh
+### rdc plan redeem <code>
+
+Redeem a campaign code for the organization of the current sign-in. The campaign terms are shown first and the code redeems once per organization and once per verified email. A login made before this command existed needs `rdc auth login` again.
+
+### rdc plan upgrade
+
+Open the portal Subscription page, where the organization owner picks a plan, licenses and a term. The plan switches on at once and an invoice follows, payable by bank transfer.
+
+**Options:**
+
+- `--no-open`: Print the link without opening a browser
+
+### rdc plan refresh
 
 Refresh licenses from the account server.
 
@@ -2448,6 +2830,18 @@ Refresh licenses from the account server.
 - `-m, --machine <name>`: Machine name
 - `--repo <ref>`: Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)
 - `--adopt-origin`: Reissue licenses another account server issued from this config's account server, moving them over. Without it such licenses are left untouched.
+
+### rdc notices
+
+List the account's notices: license expiry, backup health, renewals, certificates and Terms. Covers the last 30 days unless --all is given, and --mark-read marks the listed notices as read.
+
+**Options:**
+
+- `--all`: Include dismissed notices and every page, not only the last 30 days
+- `--unread`: Only notices not yet read
+- `--mark-read`: Mark the listed notices as read
+
+> MCP excluded: Account notices of this sign-in; local concern.
 
 ### rdc mcp serve
 
@@ -2465,14 +2859,18 @@ Run this process as an executor so clients can run commands through it instead o
 **Options:**
 
 - `-p, --port <port>`: Port to listen on (default: 8080)
-- `--host <host>`: Address to bind (default: 0.0.0.0)
+- `--host <host>`: Address to bind (default 127.0.0.1 for a daemon, 0.0.0.0 in a container)
+- `--tls-cert <path>`: PEM certificate file; with --tls-key, serve HTTPS
+- `--tls-key <path>`: PEM private key file for --tls-cert
 - `--mode <mode>`: Placement: daemon (customer host) or container (default: daemon)
+- `--machine-key-init`: Create this machine's key pair for a permanent machine key, print its public key, then exit
+- `--machine-key <key-id>`: Run the unattended checks under the permanent machine key with this id (daemon only)
 
 > MCP excluded: Runs the executor daemon in the foreground until SIGINT; it never returns.
 
 ### rdc server install [machine]
 
-Install the self-hosted account server on an existing machine: check the machine, set up renet when it is missing, wait for DNS, configure TLS, create the repository, generate its keys on the machine, license it, start it and create the owner account. Every value has a flag; on a terminal a missing value is asked for. A rerun skips the steps that are already done.
+Install the self-hosted account server on an existing machine: check the machine, set up the Rediacc server agent when it is missing, size the on-box AI to its GPU, wait for DNS, configure TLS, create the repository, generate its keys on the machine, license it, start it and create the owner account. Every value has a flag; on a terminal a missing value is asked for. A rerun skips the steps that are already done.
 
 **Options:**
 
@@ -2491,7 +2889,7 @@ Install the self-hosted account server on an existing machine: check the machine
 - `--tls-cert <file>`: Certificate file in PEM form (with --tls byo), covering both domains
 - `--tls-key <file>`: Private key file of that certificate (with --tls byo)
 - `--tls-ca <file>`: CA certificate the server's certificate chains to, used for the health check
-- `--licence <mode>`: auto: a certificate from the logged-in account, or the free tier when there is none; free: start on the free tier
+- `--licence <mode>`: auto (the default): a delegation certificate from the logged-in registered account. free is refused: an on-premise server needs a registered account (rdc auth login)
 - `--cert <file>`: Delegation certificate file for an offline install; it must name the key generated on the machine
 - `--image <ref>`: Server image to run (default: ghcr.io/rediacc/server:latest)
 - `--image-file <tar>`: Saved image archive (docker save) to ship instead of pulling
@@ -2499,11 +2897,16 @@ Install the self-hosted account server on an existing machine: check the machine
 - `--no-dns-wait`: Print the DNS records without waiting for them to resolve
 - `--offline`: Install air-gapped from --bundle: no upstream, registry or package call
 - `--bundle <dir>`: Offline bundle directory written by 'rdc server bundle'
+- `--signer <fingerprint>`: Fingerprint printed by 'rdc server bundle'; the bundle must be signed by that key
+- `--ai <choice>`: On-box AI: auto (the default: the largest model that fits the GPU, off with the reason printed when the machine cannot serve one), off, or <model>:<quant> from the catalog
+- `--ai-slots <n>`: With --ai <model>:<quant>, how many chats can run at once (default: 2)
+- `--ai-ctx <tokens>`: With --ai <model>:<quant>, the context in tokens for each chat (default: 65536)
+- `--ai-kv <type>`: With --ai <model>:<quant>, the KV cache type: f16 (default) or q8_0
 - `--bws-project <id>`: Also copy the generated keys to this Bitwarden Secrets Manager project; without it no key leaves the machine
 - `--rotate`: With --bws-project, replace a stored value that differs instead of refusing
 - `-y, --yes`: Ask nothing: take the defaults and refuse a missing value
 
-> MCP excluded: Long interactive install that registers machines, mints a licence and prints a one-time key bundle; use the CLI.
+> MCP excluded: Long interactive install that registers machines, mints a license and prints a one-time key bundle; use the CLI.
 
 ### rdc server status <domain>
 
@@ -2526,6 +2929,7 @@ Upgrade an installed server: fork its repository as a rollback point, place the 
 - `--image-file <tar>`: Saved image archive (docker save) to ship instead of pulling
 - `--local-image`: Save the --image from the local Docker and ship it instead of pulling
 - `--bundle <dir>`: Upgrade from an offline bundle written by 'rdc server bundle'
+- `--signer <fingerprint>`: Fingerprint printed by 'rdc server bundle'; the bundle must be signed by that key
 - `--force`: Apply a newer template even over local edits to the deployed files
 - `-y, --yes`: Ask nothing: take the defaults and refuse a missing value
 - `-m, --machine <name>`: Machine the server runs on, when this device holds no install record for the domain
@@ -2540,12 +2944,13 @@ Print the recovery bundle (the keys) of an installed server, or write it to a fi
 **Options:**
 
 - `--out <file>`: Write the bundle to this file (mode 0600) instead of stdout
+- `--force`: Replace the file or directory when it already exists
 - `-m, --machine <name>`: Machine the server runs on, when this device holds no install record for the domain
 - `--repo <name>`: Repository the server runs in (default: elite)
 
 > MCP excluded: Prints the server's private keys; they must not land in an agent transcript.
 
-### rdc server licence <domain>
+### rdc server cert apply <domain>
 
 Move a free-tier server to a delegation certificate from the logged-in account, or from --cert
 
@@ -2557,20 +2962,21 @@ Move a free-tier server to a delegation certificate from the logged-in account, 
 
 > MCP excluded: Mints a delegation certificate and restarts the account server; use the CLI.
 
-### rdc server licence mint
+### rdc server cert mint
 
-Mint a licence certificate for an offline box's request (run online, logged in)
+Mint a license certificate for an offline box's request (run online, logged in)
 
 **Options:**
 
 - `--request <file>`: The delegation request file the offline install wrote
 - `--out <file>`: File to write the certificate to
+- `--force`: Replace the file or directory when it already exists
 
 > MCP excluded: Mints a delegation certificate under the caller's login for a box's key; use the CLI.
 
 ### rdc server bundle
 
-Build an offline bundle (images, renet, manifest, checksums) for an air-gapped install. Run it on a machine with internet access.
+Build an offline bundle (images, the Rediacc server agent, manifest, checksums) for an air-gapped install. Run it on a machine with internet access.
 
 **Options:**
 
@@ -2579,5 +2985,10 @@ Build an offline bundle (images, renet, manifest, checksums) for an air-gapped i
 - `--tag <tag>`: Server image tag to bundle
 - `--image <ref>`: Bundle this local image instead of pulling a tag
 - `--with-cli <platforms>`: Also download this CLI version's binaries for these platforms, comma-separated: linux-x64, linux-arm64, mac-x64, mac-arm64, win-x64, win-arm64
+- `--no-models`: Leave the detection models out of the bundle
+- `--no-ai`: Leave the on-prem AI models out of the bundle
+- `--ai-model <id:quant>`: Ship one AI model, as <id>:<quant>, instead of every tier
+- `--ai-for-vram <GB>`: Ship the AI model a GPU with this many GB of VRAM serves
+- `--force`: Replace the file or directory when it already exists
 
 > MCP excluded: Pulls and saves several GB of images with the local Docker and writes them to disk; use the CLI.

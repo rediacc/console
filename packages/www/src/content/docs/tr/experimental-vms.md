@@ -1,207 +1,97 @@
 ---
-title: Deneysel VM'ler
-description: rdc ops ile geliştirme ve test için yerel VM kümeleri oluşturma.
-category: Concepts
+title: "Deneysel VM'ler"
+description: "rdc ops ile geliştirme ve test için yerel bir VM kümesi oluşturun."
+category: "Concepts"
 tags:
   - operations
   - containers
 subcategory: platform
 order: 2
 language: tr
-sourceHash: 09ece14d321dbf61
-sourceCommit: c23b70c95203ed4efb97bc26bf4fe289df0d54fb
+sourceHash: "5b77a05c88b42191"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Deneysel VM'ler
 
-İş istasyonunuzda geliştirme ve test için yerel VM kümeleri oluşturun, harici bulut sağlayıcılarına gerek yok.
+`rdc ops`, bir iş istasyonunda küçük bir sanal makine kümesi oluşturur. Bulut sağlayıcısı gerektirmez ve CI'daki entegrasyon testleriyle aynı altyapıyı kullanır. Tipik kullanımlar platformu yalıtılmış olarak denemek, depo yapılandırmasında hata ayıklamak ve testleri yerelde çalıştırmaktır.
 
-## Gereksinimler
+## Platform desteği
 
-`rdc ops`, **yerel adaptör** üzerinden çalışır.
+| Platform | Arka uç | Durum |
+|---|---|---|
+| Linux x86_64 | KVM (libvirt) | CI'da test edilir |
+| macOS Intel | HVF'li QEMU | CI'da test edilir |
+| Linux ARM64 | KVM (libvirt) | Desteklenir, CI'da test edilmez |
+| macOS Apple Silicon | HVF'li QEMU | Desteklenir, CI'da test edilmez |
+| Windows | Hyper-V | Planlanıyor |
 
-```bash
-rdc ops check
-```
+KVM VM'leri köprülü ağ kullanır ve `192.168.111.x` üzerinde doğrudan IP alır. macOS'ta QEMU kullanıcı modu ağı kullanır ve SSH, yönlendirilmiş localhost bağlantı noktalarından geçer.
 
-## Genel Bakış
+## Kurulum
 
-`rdc ops` komutları, deneysel VM kümelerini yerel olarak oluşturmanıza ve yönetmenize olanak tanır. Bu, CI hattı tarafından entegrasyon testleri için kullanılan altyapının aynısıdır ve artık uygulamalı deneyler için kullanılabilir.
+1. Ön koşulları kurun ya da aşağıdaki elle kurulum adımlarını izleyin:
 
-Kullanım senaryoları:
-- Harici VM sağlayıcıları olmadan Rediacc dağıtımlarını test edin (Linode, Vultr, vb.)
-- Depo yapılandırmalarını yerel olarak geliştirin ve hata ayıklayın
-- Tamamen izole bir ortamda platformu öğrenin
-- İş istasyonunuzda entegrasyon testleri çalıştırın
+   ```bash
+   rdc ops setup
+   ```
 
-## Platform Desteği
+   Linux'ta elle: `sudo apt install libvirt-daemon-system virtinst qemu-utils xorriso docker.io`, ardından `sudo systemctl enable --now libvirtd`. macOS'ta: `brew install qemu cdrtools`.
 
-| Platform | Mimari | Arka Uç | Durum |
-|----------|--------|---------|-------|
-| Linux | x86_64 | KVM (libvirt) | CI'da test edildi |
-| macOS | Intel | QEMU + HVF | CI'da test edildi |
-| Linux | ARM64 | KVM (libvirt) | Destekleniyor (CI testi yok) |
-| macOS | ARM (Apple Silicon) | QEMU + HVF | Destekleniyor (CI testi yok) |
-| Windows | x86_64 / ARM64 | Hyper-V | Planlandı |
+2. Doğrulayın. Komut her ön koşul için geçti veya kaldı bildirir:
 
-**Linux (KVM)**, köprülü ağ ile yerel donanım sanallaştırması için libvirt kullanır.
+   ```bash
+   rdc ops check
+   ```
 
-**macOS (QEMU)**, kullanıcı modu ağ ve SSH port yönlendirmesiyle neredeyse yerel performans için Apple'ın Hypervisor Framework (HVF) ile QEMU kullanır.
-
-**Windows (Hyper-V)** desteği planlanmaktadır. Ayrıntılar için [issue #380](https://github.com/rediacc/console/issues/380) sayfasına bakın. Windows Pro/Enterprise gerektirir.
-
-## Ön Koşullar ve Kurulum
-
-### Linux
+## Küme oluşturma ve kullanma
 
 ```bash
-# Ön koşulları otomatik kur
-rdc ops setup
-
-# Veya manuel olarak:
-sudo apt install libvirt-daemon-system virtinst qemu-utils xorriso docker.io
-sudo systemctl enable --now libvirtd
+rdc ops up --basic                 # minimal cluster: bridge + 1 worker
+rdc ops status                     # VM status
+rdc ops ssh --vm-id 1              # shell on the bridge
+rdc ops ssh --vm-id 1 -c hostname  # run one command
+rdc ops down                       # destroy all VMs
 ```
 
-### macOS
+Tam bir `rdc ops up`, köprüyü (kimlik 1) ve iki işçiyi (kimlik 11 ve 12) oluşturur. `--basic` yalnızca köprüyü ve ilk işçiyi oluşturur.
 
-```bash
-# Ön koşulları otomatik kur
-rdc ops setup
+## `rdc ops up` seçenekleri
 
-# Veya manuel olarak:
-brew install qemu cdrtools
-```
-
-### Kurulumu Doğrulama
-
-```bash
-rdc ops check
-```
-
-Bu komut platforma özgü kontroller çalıştırır ve her ön koşul için başarı/başarısızlık raporlar.
-
-## Hızlı Başlangıç
-
-```bash
-# 1. Ön koşulları kontrol et
-rdc ops check
-
-# 2. Minimal küme hazırla (köprü + 1 çalışan)
-rdc ops up --basic
-
-# 3. VM durumunu kontrol et
-rdc ops status
-
-# 4. Köprü VM'ye SSH ile bağlan
-rdc ops ssh --vm-id 1
-
-# 4b. Veya doğrudan bir komut çalıştır
-rdc ops ssh --vm-id 1 -c hostname
-
-# 5. Kapat
-rdc ops down
-```
-
-## Küme Bileşimi
-
-Varsayılan olarak `rdc ops up` şunları hazırlar:
-
-| VM | Kimlik | Rol |
-|----|--------|-----|
-| Köprü | 1 | Birincil düğüm, Rediacc köprü servisini çalıştırır |
-| Çalışan 1 | 11 | Depo dağıtımları için çalışan düğüm |
-| Çalışan 2 | 12 | Depo dağıtımları için çalışan düğüm |
-
-Yalnızca köprüyü ve ilk çalışanı hazırlamak için `--basic` bayrağını kullanın (kimlik 1 ve 11).
-
-Rediacc servislerini başlatmadan VM'leri hazırlamak için `--skip-orchestration` kullanın, VM katmanını izole test etmek için kullanışlıdır.
-
-## Yapılandırma
-
-Köprü VM, çalışan VM'lerden daha küçük varsayılanlar kullanır:
-
-| VM Rolü | CPU | RAM | Disk |
-|---------|-----|-----|------|
-| Köprü | 1 | 1024 MB | 8 GB |
-| Çalışan | 2 | 4096 MB | 16 GB |
-
-Ortam değişkenleri çalışan VM kaynaklarını geçersiz kılar:
-
-| Değişken | Varsayılan | Açıklama |
-|----------|-----------|----------|
-| `VM_CPU` | 2 | Çalışan VM başına CPU çekirdeği |
-| `VM_RAM` | 4096 | Çalışan VM başına MB cinsinden RAM |
-| `VM_DSK` | 16 | Çalışan VM başına GB cinsinden disk boyutu |
-| `VM_NET_BASE` | 192.168.111 | Ağ tabanı (yalnızca KVM) |
-| `RENET_DATA_DIR` | ~/.renet | VM diskleri ve yapılandırma için veri dizini |
-
-## Komut Referansı
-
-| Komut | Açıklama |
-|-------|----------|
-| `rdc ops setup` | Platform ön koşullarını kur (KVM veya QEMU) |
-| `rdc ops check` | Ön koşulların kurulu ve çalışır durumda olduğunu doğrula |
-| `rdc ops up [seçenekler]` | VM kümesi hazırla |
-| `rdc ops down` | Tüm VM'leri yok et ve temizle |
-| `rdc ops status` | Tüm VM'lerin durumunu göster |
-| `rdc ops ssh --vm-id <id> [komut...]` | Bir VM'ye SSH ile bağlan veya üzerinde komut çalıştır |
-
-### `rdc ops up` Seçenekleri
-
-| Seçenek | Açıklama |
-|---------|----------|
-| `--basic` | Minimal küme (köprü + 1 çalışan) |
-| `--lite` | VM hazırlamayı atla (yalnızca SSH anahtarları) |
-| `--force` | Mevcut VM'leri yeniden oluşturmaya zorla |
-| `--parallel` | VM'leri paralel olarak hazırla |
-| `--skip-orchestration` | Yalnızca VM'ler, Rediacc servisleri yok |
-| `--backend <kvm\|qemu>` | Otomatik algılanan arka ucu geçersiz kıl |
-| `--os <name>` | İşletim sistemi imajı (varsayılan: ubuntu-24.04) |
+| Seçenek | Etki |
+|---|---|
+| `--basic` | Köprü ve bir işçi |
+| `--lite` | VM sağlamayı atlar, yalnızca SSH anahtarlarını kurar |
+| `--force` | Mevcut VM'leri yeniden oluşturur |
+| `--parallel` | VM'leri paralel sağlar |
+| `--skip-orchestration` | Rediacc servisleri olmadan yalnızca VM'ler |
+| `--backend <kvm\|qemu>` | Algılanan arka ucu geçersiz kılar |
+| `--os <name>` | İşletim sistemi imajı, varsayılan `ubuntu-24.04` |
 | `--debug` | Ayrıntılı çıktı |
 
-## Platform Farklılıkları
+## VM boyutu
 
-### Linux (KVM)
-- VM yaşam döngüsü yönetimi için libvirt kullanır
-- Köprülü ağ, VM'ler sanal ağda IP alır (192.168.111.x)
-- VM IP'lerine doğrudan SSH
-- `/dev/kvm` ve libvirtd servisi gerektirir
+Köprüde 1 CPU, 1024 MB RAM ve 8 GB disk bulunur. İşçilerin varsayılanı 2 CPU, 4096 MB ve 16 GB'tır. Bu değişkenler işçi boyutunu geçersiz kılar:
 
-### macOS (QEMU + HVF)
-- PID dosyaları aracılığıyla yönetilen QEMU süreçleri kullanır
-- SSH port yönlendirmeli kullanıcı modu ağ (localhost:222XX)
-- Doğrudan IP değil, yönlendirilen portlar üzerinden SSH
-- `mkisofs` ile oluşturulan Cloud-init ISO'ları
+| Değişken | Varsayılan | Anlamı |
+|---|---|---|
+| `VM_CPU` | 2 | İşçi başına CPU çekirdeği |
+| `VM_RAM` | 4096 | İşçi başına MB cinsinden RAM |
+| `VM_DSK` | 16 | İşçi başına GB cinsinden disk |
+| `VM_NET_BASE` | `192.168.111` | Ağ öneki (yalnızca KVM) |
+| `RENET_DATA_DIR` | Ana dizindeki gizli bir klasör | VM disklerinin ve yapılandırmanın konumu |
 
-## Sorun Giderme
+## Sorun giderme
 
-### Hata ayıklama modu
+Ayrıntılı çıktı için herhangi bir komuta `--debug` ekleyin.
 
-Ayrıntılı çıktı için herhangi bir komuta `--debug` ekleyin:
+- **KVM kullanılamıyor:** `/dev/kvm` dosyasının var olduğunu denetleyin, bellenimde sanallaştırmayı etkinleştirin ve `modprobe` ile `kvm_intel` veya `kvm_amd` yükleyin.
+- **libvirtd çalışmıyor:** `sudo systemctl enable --now libvirtd`.
+- **macOS'ta QEMU eksik:** `brew install qemu cdrtools`.
+- **VM'ler başlamıyor:** VM disklerini barındıran diskteki (varsayılan olarak ana dizinin bulunduğu disk) boş alanı denetleyin, `rdc ops check` çalıştırın, ardından `rdc ops down` ve `rdc ops up --force` çalıştırın.
 
-```bash
-rdc ops up --basic --debug
-```
+## İlgili sayfalar
 
-### Yaygın sorunlar
-
-**KVM mevcut değil (Linux)**
-- `/dev/kvm` dosyasının var olduğunu kontrol edin: `ls -la /dev/kvm`
-- BIOS/UEFI'de sanallaştırmayı etkinleştirin
-- Çekirdek modülünü yükleyin: `sudo modprobe kvm_intel` veya `sudo modprobe kvm_amd`
-
-**libvirtd çalışmıyor (Linux)**
-```bash
-sudo systemctl enable --now libvirtd
-```
-
-**QEMU bulunamadı (macOS)**
-```bash
-brew install qemu cdrtools
-```
-
-**VM'ler başlamıyor**
-- `~/.renet/disks/` dizinindeki disk alanını kontrol edin
-- Tüm ön koşulları doğrulamak için `rdc ops check` çalıştırın
-- `rdc ops down` ardından `rdc ops up --force` deneyin
+- [Gereksinimler](/tr/docs/requirements)
+- [CLI ve sunucu ajanı](/tr/docs/cli-and-server-agent)
+- [Kubernetes kümeleri](/tr/docs/kubernetes-clusters)

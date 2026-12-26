@@ -1,0 +1,244 @@
+{
+  "title": "Test with a real copy, not in production",
+  "subtitle": "Test systems in plain words: why teams wait for them, how a full copy helps, and what to ask before you buy.",
+  "audience": "For owners and managers",
+  "date": "2026-12-25",
+  "language": "en",
+  "cover": {
+    "picture": {
+      "file": "production-and-copy.svg",
+      "alt": "Production and its fork, which is the copy, side by side. Each has its own services, its own addresses and its own changes. Production has secrets, the fork starts without them. Both stand on the same shared data, which is stored once: application, files and databases at the moment of the fork."
+    },
+    "heading": "In short",
+    "points": [
+      "Before a change goes to your customers, someone must test it. The best place for this is a copy that is like the real system.",
+      "Rediacc can copy a whole application with its data in seconds. We call this copy a fork. Work in the fork does not change the real system.",
+      "Each developer, or each task, can have a separate copy. Afterwards, your team deletes it.",
+      "The copy also holds the real data of your customers. Your team must remove this data first, or decide who may see it. Rediacc does not do this for you.",
+      "A copy is for testing. It does not replace a backup."
+    ]
+  },
+  "pages": [
+    {
+      "title": "Why test systems are a topic for managers",
+      "lead": "Your team can write a change quickly. To find out if it works, they need a place to try it.",
+      "blocks": [
+        {
+          "type": "text",
+          "title": "Think of a trial kitchen",
+          "text": [
+            "A restaurant wants to try a new menu. In the real kitchen, the guests would wait. In an empty room without a stove, the cooks learn nothing. They need a second kitchen with the same stove and food.",
+            "Software is the same. A test with invented customers does not show what happens with real orders. And in a shared test system, one person can break the test of another."
+          ]
+        },
+        {
+          "type": "text",
+          "title": "AI makes this more important",
+          "text": [
+            "In a survey of 1,155 developers, 87% say that AI helps them ship work faster. [^atlassian] Atlassian sells developer tools itself. Each change needs a test, and each test needs a place."
+          ]
+        },
+        {
+          "type": "cards",
+          "title": "What matters",
+          "items": [
+            {
+              "title": "Like the real system",
+              "text": "Program, settings and data should come from the same moment."
+            },
+            {
+              "title": "Quick to get",
+              "text": "If a copy takes days, people will test without it."
+            },
+            {
+              "title": "Separate",
+              "text": "A test must not send mails to customers or change real orders."
+            },
+            {
+              "title": "Careful with real data",
+              "text": "A copy holds the same names and addresses as the real system."
+            }
+          ]
+        },
+        {
+          "type": "numbers",
+          "title": "Real data in test systems is a risk",
+          "items": [
+            {
+              "value": "84%",
+              "text": "of organizations allow exceptions from their data rules in these systems. [^perforce]"
+            },
+            {
+              "value": "43%",
+              "text": "had problems in an audit that involved sensitive data in these systems. [^perforce]"
+            },
+            {
+              "value": "34%",
+              "text": "had a breach or theft of sensitive data from these systems. [^perforce]"
+            }
+          ],
+          "after": "These systems are for development, tests and analysis. The survey asked 518 leaders in companies with at least 1,000 employees. [^perforce] Perforce sells software that hides sensitive data in copies."
+        },
+        {
+          "type": "table",
+          "title": "What the law says",
+          "caption": "Parts of the GDPR, in plain words",
+          "head": ["Text", "What it says"],
+          "rows": [
+            [
+              "Article 5(1)(b) and (c)",
+              "Use personal data only for a purpose that fits the reason why you collected it. Use only what is necessary. [^gdpr]"
+            ],
+            [
+              "Article 25(2)",
+              "By default, limit how much data you use, how long you keep it, and who can open it. [^gdpr]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "How it works with Rediacc",
+      "lead": "Rediacc runs your applications on servers that you choose. Your team can copy an application there with one command.",
+      "blocks": [
+        {
+          "type": "steps",
+          "title": "From the real system to the test",
+          "items": [
+            "**Copy.** Your team makes a fork of the application. The real system can keep running. At first, the fork needs little extra space.",
+            "**Prepare.** A script from your team removes or changes personal data in this fork.",
+            "**Work.** Each task gets a separate copy of the prepared state. What one person breaks there does not break the copies of others.",
+            "**Decide.** If the change is good, your team brings it to the real system. If not, the real system stays as it is. Then the copy is deleted."
+          ]
+        },
+        {
+          "type": "picture",
+          "file": "prepared-copy.svg",
+          "alt": "Production with real data leads to a first fork, where your script removes personal data. Only a few people use these two. The prepared fork is frozen as a commit that cannot change. From the commit come separate forks for development: feature A, feature B and a bug fix.",
+          "caption": "The prepared state is called a commit. It cannot change."
+        },
+        {
+          "type": "table",
+          "title": "What is in the copy",
+          "caption": "A new fork of an application",
+          "head": ["Part", "In the copy?"],
+          "rows": [
+            [
+              "Program, files and databases",
+              "Yes, with the data of your customers, until your team removes it"
+            ],
+            [
+              "Passwords for payment, mail and other services",
+              "No, if your team keeps them as Rediacc secrets. Yes, if they are in a normal file"
+            ],
+            [
+              "Way out to the internet",
+              "Closed at first, except for downloads of program parts. Your team can open single addresses"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "title": "Three tasks for your company",
+          "items": [
+            "Name one person who decides which data may go into a test copy, and for how long.",
+            "Let your team write the script that removes personal data, and check its result.",
+            "Move all passwords from normal files into secrets before the first copy."
+          ]
+        },
+        {
+          "type": "note",
+          "title": "And AI agents?",
+          "text": "An AI agent that writes code can work in such a copy too. When our program detects an agent, it lets the agent change copies. For the real system, a person must first give permission."
+        }
+      ]
+    },
+    {
+      "title": "Limits, questions and sources",
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What a copy does not do",
+          "items": [
+            "**It does not protect personal data by itself.** Without preparation, everyone who can open the copy sees real people.",
+            "**It copies only what runs in Rediacc.** Data at another provider is not in it.",
+            "**It is not a backup.** The copy starts on the same server and the same disk. If the disk breaks, both are lost.",
+            "**It is not free of cost.** Each running copy needs memory and computing time of your server. Old copies need space. A backup plan leaves out the copies that your team makes, unless your team adds them. A plan from an older version of `rdc`, such as `4.0.1`, still saves copies. So your team must deploy it once more after the update. Data in a backup stays there after the copy is deleted.",
+            "**It is not hidden by itself.** If your server has a public web address, a copy can be opened there too. The application must ask for a login.",
+            "**It does not find errors.** People or automatic tests must do this. We have not measured how much time a team saves, so we give no number."
+          ]
+        },
+        {
+          "type": "note",
+          "title": "Who can open it",
+          "text": "The disk of a copy opens with the same key as the real system. If your team uses the web console that we host, our service opens keys while it works. With our program `rdc` on your own computers, it opens none. [What our service opens](${WK_SITE_ORIGIN}/en/docs/security-model-console). [More about test copies](${WK_SITE_ORIGIN}/en/docs/development-environments)."
+        },
+        {
+          "type": "questions",
+          "title": "Ask every vendor, and us too",
+          "intro": "Ask for a demonstration with your own application.",
+          "items": [
+            {
+              "question": "How long does a full copy of our system take?",
+              "why": "Count the start of the application too."
+            },
+            {
+              "question": "Is the data in the copy, or only the program?",
+              "why": "Many tests need both."
+            },
+            {
+              "question": "Who removes the data of our customers?",
+              "why": "Ask for the name of a person, not of a tool."
+            },
+            {
+              "question": "Can a test send a mail to a customer?",
+              "why": "Let them try it."
+            },
+            {
+              "question": "What do ten copies cost each month?",
+              "why": "Ask for servers, space and fees."
+            },
+            {
+              "question": "How do we see and delete old copies?",
+              "why": "Forgotten copies are a risk."
+            }
+          ]
+        },
+        {
+          "type": "sources",
+          "title": "Sources"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "atlassian",
+      "title": "The State of Developer Experience in 2026",
+      "publisher": "Atlassian",
+      "year": "2026",
+      "place": "pages 6 and 24",
+      "url": "https://dam-cdn.atl.orangelogic.com/CDNLink/AT12P1R5.pdf",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "perforce",
+      "title": "High Confidence, Persistent Risk: Why Data Protection Isn’t Adding Up",
+      "publisher": "Perforce Delphix",
+      "year": "2026",
+      "place": "chapter of its yearly report on sensitive data, 2026 Edition, with the chapters “A Letter from the Authors” and “Respondents Snapshot”",
+      "url": "https://www.perforce.com/resources/pdx/state-of-data-compliance-and-security-report/high-confidence-persistent-risk",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "gdpr",
+      "title": "Regulation (EU) 2016/679, General Data Protection Regulation",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2016",
+      "place": "Articles 5 and 25",
+      "url": "${WK_EUR_LEX_HTML_BASE}/?uri=CELEX:32016R0679",
+      "read": "2026-12-25"
+    }
+  ],
+  "facts": []
+}

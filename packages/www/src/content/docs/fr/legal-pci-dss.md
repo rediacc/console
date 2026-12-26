@@ -1,6 +1,6 @@
 ---
 title: "Conformité PCI DSS"
-description: "Comment Rediacc répond aux exigences PCI DSS : sauvegardes immuables, isolation automatique du réseau et contrôle d'accès au niveau de l'infrastructure."
+description: "Comment le chiffrement, l'isolation par dépôt et le journal d'audit de Rediacc correspondent aux exigences de PCI DSS."
 category: "Legal"
 tags:
   - compliance
@@ -8,52 +8,47 @@ tags:
 subcategory: frameworks
 order: 6
 language: fr
-sourceHash: "d748e8f6b0b7e064"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "9b62d022863d0938"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
-PCI DSS v4.0.1. n'est pas optionnel si tu manipules des données de titulaires de cartes. La version 4.0.1. se résume à une exigence : l'isolement au niveau de l'infrastructure de tout le reste.
+PCI DSS v4.0.1 s'applique à toute organisation qui stocke, traite ou transmet des données de titulaires de cartes. Référence : [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/).
 
-Référence : [PCI Security Standards Council](https://www.pcisecuritystandards.org/document_library/)
+Rediacc est un outillage d'infrastructure et n'est pas un service certifié PCI. L'isolation de ses dépôts et son chiffrement peuvent réduire les systèmes qui détiennent des données de titulaires de cartes. Le périmètre, les preuves et l'évaluation restent le travail de l'organisation avec son évaluateur.
 
-## Correspondance des exigences
+## Correspondance avec les exigences
 
-| Exigence PCI DSS | Description | Capacité Rediacc |
-|------------------|-------------|-----------------|
-| **Exig. 1**, Contrôles de sécurité réseau | Installer et maintenir des contrôles de sécurité réseau | Les règles iptables par dépôt bloquent tout trafic inter-dépôts. Chaque dépôt obtient son propre sous-réseau IP loopback (/26). |
-| **Exig. 2**, Configurations sécurisées | Appliquer des configurations sécurisées à tous les composants système | Les hooks de cycle de vie du Rediaccfile imposent des configurations déterministes et reproductibles. Pas d'identifiants par défaut. Les clés LUKS sont générées par l'opérateur. |
-| **Exig. 3**, Protéger les données stockées | Protéger les données de compte stockées avec le chiffrement | Chiffrement LUKS2 AES-256 sur tous les volumes de dépôts. Le chiffrement est obligatoire, pas optionnel. Effacement cryptographique via destruction de la clé LUKS. |
-| **Exig. 4**, Protéger les données en transit | Protéger les données du titulaire avec une cryptographie forte pendant la transmission | Toutes les opérations distantes via SSH. Transport de sauvegarde chiffré de bout en bout. Aucun chemin de données non chiffré. |
-| **Exig. 6**, Développement sécurisé | Développer et maintenir des systèmes et logiciels sécurisés | Le clonage CoW crée des environnements de test isolés sans exposer les données de cartes de production aux réseaux de développement. Workflow fork-test-promote. |
-| **Exig. 7**, Restreindre l'accès | Restreindre l'accès aux composants système et aux données du titulaire selon le besoin d'en connaître | Sockets Docker daemon par dépôt. L'accès à un dépôt ne donne pas accès à un autre. Authentification par clé SSH. |
-| **Exig. 8**, Identifier et authentifier | Identifier les utilisateurs et authentifier l'accès aux composants système | Authentification par clé SSH. Jetons API avec liaison IP et permissions à portée définie. Authentification à deux facteurs (TOTP). |
-| **Exig. 9**, Restreindre l'accès physique | Restreindre l'accès physique aux données du titulaire | Auto-hébergé : la sécurité physique est sous votre contrôle direct. Le chiffrement LUKS rend les disques volés illisibles. |
-| **Exig. 10**, Journaliser et surveiller | Journaliser et surveiller tous les accès aux composants système et aux données du titulaire | 70+ types d'événements (auth, jetons API, config, licences, opérations machines). Tableau de bord d'administration et portail avec filtrage par utilisateur, équipe, type et date, plus un export JSON pour un usage programmatique. Les opérations machines sont également dans les journaux système pour la défense en profondeur. |
-| **Exig. 12**, Politiques organisationnelles | Soutenir la sécurité de l'information avec des politiques et programmes organisationnels | L'auto-hébergement élimine le périmètre du sous-traitant tiers (Exig. 12.8). Réduit le périmètre de conformité PCI DSS. |
+| Exigence | Capacité de Rediacc |
+|-------------|--------------------|
+| Exig. 1, contrôles de sécurité réseau | Chaque dépôt s'exécute dans son propre daemon Docker et son propre réseau, et les conteneurs de dépôts différents ne communiquent pas. |
+| Exig. 2, configurations sécurisées | Les hooks de cycle de vie du Rediaccfile rendent la configuration reproductible. Les identifiants de chiffrement sont aléatoires. |
+| Exig. 3, protéger les données de compte stockées | Chaque dépôt est chiffré au repos avec sa propre clé. |
+| Exig. 4, protéger les données en transit | Les opérations distantes s'exécutent par SSH, et les sauvegardes transfèrent des volumes chiffrés. |
+| Exig. 6, développement sécurisé | Un fork fournit un environnement de test sans connexion à la production. Un fork contient toujours des données de production : assainissez-le ou traitez-le comme dans le périmètre. |
+| Exig. 7, restreindre l'accès | L'accès à un dépôt n'accorde pas l'accès à un autre. Authentification par clé SSH. |
+| Exig. 8, identifier et authentifier | Clés SSH, tokens d'API limités avec liaison à l'IP, authentification à deux facteurs facultative. |
+| Exig. 9, accès physique | Le client contrôle les machines. Les volumes chiffrés sont illisibles sans les identifiants. |
+| Exig. 10, journaliser et surveiller | Le journal d'audit enregistre l'authentification, les tokens d'API, le stockage de configuration, les licences et les opérations sur les machines, filtrables par utilisateur, équipe, type et date, avec export JSON. |
+| Exig. 12.8, fournisseurs tiers | Rediacc ne traite pas les données des dépôts, à l'exception des sauvegardes hébergées, qu'elle stocke chiffrées, et de ce que lisent [le service de commandes hébergé](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) et le chat IA lorsque l'organisation les utilise. |
 
 ## Segmentation réseau
 
-PCI DSS insiste fortement sur la segmentation. On voit constamment des équipes superposer des règles iptables sur une isolation insuffisante. Ça ne marche pas. Les équipes qui réussissent ont la segmentation construite dans l'architecture. Rediacc te l'offre par défaut :
+L'isolation est la valeur par défaut de chaque dépôt, et non un ensemble de règles de pare-feu à maintenir. Un dépôt de traitement de paiements a son propre daemon Docker et son propre réseau, séparés des autres applications de la même machine.
 
-- Chaque dépôt s'exécute dans son propre Docker daemon à `/var/run/rediacc/net-<networkId>/docker-<networkId>.sock`
-- Les dépôts ont des sous-réseaux IP loopback isolés (127.0.x.x/26, 61 IPs utilisables par réseau)
-- Les règles iptables appliquées par renet bloquent tout trafic inter-daemons
-- Les conteneurs de différents dépôts ne peuvent pas communiquer au niveau réseau
+La question de savoir si cette segmentation satisfait l'exigence 1 pour un environnement de données de titulaires de cartes donné relève de l'évaluateur. Les contrôles au niveau de l'hôte, le pare-feu propre de la machine et l'accès à la machine sont hors de la frontière du dépôt.
 
-Un dépôt de traitement des paiements s'exécute sur son propre daemon Docker et son propre sous-réseau loopback, isolé du réseau de toutes les autres applications sur la même machine. Aucune règle de pare-feu supplémentaire à rédiger.
+## Périmètre
 
-## Réduction du périmètre
+L'auto-hébergement peut réduire le périmètre de ces façons :
 
-Rediacc auto-hébergé réduit le périmètre de conformité PCI DSS. Tu n'as pas besoin de configurer manuellement la segmentation réseau ; c'est automatique par conception. Notre documentation sur cette partie a encore besoin de travail, mais l'isolation est solide.
+- Aucun fournisseur cloud ne figure dans le flux de données de titulaires de cartes passant par Rediacc.
+- Les identifiants de chiffrement sont conservés dans la configuration du client.
+- Le client gère la sécurité physique.
 
-- Aucun fournisseur cloud tiers dans le flux de données du titulaire
-- Aucun fournisseur SaaS à évaluer sous l'Exig. 12.8 (prestataires de services tiers)
-- Contrôles de sécurité physique sous votre gestion directe
-- Clés de chiffrement stockées uniquement dans la configuration locale de l'opérateur
+Le service de comptes de Rediacc traite les données de compte et de licences, pas le contenu des dépôts. Gardez les données de titulaires de cartes hors des entrées du stockage de configuration, des noms de dépôts et des tags.
 
-## Cas d'application
+## Voir aussi
 
-La plupart des échecs d'audit PCI se résument à l'une de ces deux choses : une segmentation qui n'a jamais été correctement isolée, ou un chiffrement qui n'a jamais été testé contre des attaques réelles.
-
-- Heartland Payment Systems (2008) : les attaquants se sont déplacés latéralement à travers 48 bases de données en raison d'une mauvaise segmentation réseau, exposant 130 millions de numéros de cartes. [Le coût total a dépassé 200 millions de dollars.](https://www.philadelphiafed.org/-/media/frbp/assets/consumer-finance/discussion-papers/d-2010-january-heartland-payment-systems.pdf)
-- Target (2013) : les attaquants ont pivoté de l'accès réseau d'un fournisseur HVAC vers les systèmes de point de vente en raison d'une architecture réseau plate, capturant 40 millions de cartes de paiement. [Accord de 18,5 millions de dollars avec 47 procureurs généraux d'États.](https://oag.ca.gov/news/press-releases/attorney-general-becerra-target-settles-record-185-million-credit-card-data)
+- [Vue d'ensemble de la conformité](/fr/docs/legal-overview)
+- [Architecture](/fr/docs/architecture)
+- [Sécurité du compte](/fr/docs/account-security)

@@ -6,8 +6,10 @@
 import { createHash } from 'node:crypto';
 import { existsSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { WK_PUBLIC_DATA_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { delegationCertId } from '@rediacc/shared/subscription';
 import { ServerError } from '../box.js';
+import { fingerprintOf } from '../bundle/signing.js';
 import type {
   BoxReply,
   BwsRow,
@@ -43,16 +45,51 @@ export function certFor(
 }
 
 export const FAKE_RELEASE_BASE = 'https://releases.test/cli';
+const FAKE_MODELS_BASE = `${WK_PUBLIC_DATA_ORIGIN}/models`;
+
+/** The stable models channel the release host serves by default: a pointer, its manifest, two objects, each signed. */
+export const FAKE_MODELS: Record<string, string> = (() => {
+  const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+  const objects = { 'params.json': '{"k":1}', 'priors.json': '{"p":2}' };
+  const manifest = JSON.stringify({
+    schema: 1,
+    version: '7',
+    files: Object.entries(objects).map(([path, body]) => ({
+      path,
+      sha256: sha(body),
+      size: body.length,
+    })),
+  });
+  const served: Record<string, string> = {
+    [`${FAKE_MODELS_BASE}/channels/stable.json`]: JSON.stringify({
+      seq: 1,
+      version: '7',
+      manifest_sha256: sha(manifest),
+    }),
+    [`${FAKE_MODELS_BASE}/channels/stable.json.sig`]: 'sig-channel',
+    [`${FAKE_MODELS_BASE}/manifests/7.json`]: manifest,
+    [`${FAKE_MODELS_BASE}/manifests/7.json.sig`]: 'sig-manifest',
+  };
+  for (const body of Object.values(objects)) {
+    served[`${FAKE_MODELS_BASE}/objects/${sha(body)}`] = body;
+    served[`${FAKE_MODELS_BASE}/objects/${sha(body)}.sig`] = `sig-${sha(body).slice(0, 8)}`;
+  }
+  return served;
+})();
 
 export interface FakeOptions {
   /** What the release host serves, by full URL; any other URL answers like a 404. */
   release?: Record<string, string>;
+  /** The release host ignores `Range`: a partial file is fetched again from the start. */
+  releaseNoRange?: boolean;
   tty?: boolean;
   preflight?: Partial<Record<string, string>>;
   secrets?: Record<string, string>;
   templateVersion?: number;
   resolveSequence?: string[][];
   issue?: IssueOutcome;
+  /** Whether the config holds a registered account's login; by default, unless `issue` is `no-login`. */
+  loggedIn?: boolean;
   health?: number;
   sans?: string[];
   freeProbe?: number;
@@ -62,6 +99,8 @@ export interface FakeOptions {
   zoneToken?: string;
   files?: Record<string, string>;
   rdcFail?: string;
+  /** The stderr a failing `rdcFail` call carries. */
+  rdcStderr?: string;
   /** Per-path-suffix answers that win over the defaults (a refused login, a 404 route). */
   boxReplies?: Record<string, Partial<BoxReply>>;
   /** The box's live `data/web/delegation-cert.json`, as `certFor` gives it (base64 of the JSON). */
@@ -135,6 +174,20 @@ export function makeFake(opts: FakeOptions = {}): Fake {
   const files: Record<string, string> = { ...opts.files };
   const uploads: string[] = [];
   const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+  /** The resumed download of `body` into `dest`; the sha256 of what the file then holds. */
+  const resumeInto = (url: string, dest: string, body: string, expectedSha256: string): string => {
+    const have = files[dest];
+    // The bytes a ranged request continues from; empty when the whole body is asked for.
+    const kept = opts.releaseNoRange ? '' : (have ?? '');
+    calls.push(kept ? `release RANGE ${url} from ${kept.length}` : `release GET ${url}`);
+    files[dest] = kept + body.slice(kept.length);
+    // A continuation that does not hash to the catalog's sum is dropped and fetched whole once.
+    if (kept && sha(files[dest]) !== expectedSha256) {
+      calls.push(`release GET ${url}`);
+      files[dest] = body;
+    }
+    return sha(files[dest]);
+  };
   const resolves = [...(opts.resolveSequence ?? [['203.0.113.10']])];
   const drops: Fake['drops'] = [];
   let live: string | undefined = opts.liveCert
@@ -283,7 +336,7 @@ export function makeFake(opts: FakeOptions = {}): Fake {
     rdc(argv) {
       calls.push(`rdc ${argv.join(' ')}`);
       if (opts.rdcFail && argv.join(' ').startsWith(opts.rdcFail)) {
-        return Promise.resolve({ code: 1, stdout: '', stderr: '' });
+        return Promise.resolve({ code: 1, stdout: '', stderr: opts.rdcStderr ?? '' });
       }
       return Promise.resolve(ok());
     },
@@ -325,6 +378,7 @@ export function makeFake(opts: FakeOptions = {}): Fake {
       bwsWrites.push(request);
       return Promise.resolve();
     },
+    hasAccountLogin: () => opts.loggedIn ?? opts.issue?.kind !== 'no-login',
     issueCert(key) {
       calls.push('issue');
       return Promise.resolve(
@@ -368,19 +422,30 @@ export function makeFake(opts: FakeOptions = {}): Fake {
       baseUrl: () => FAKE_RELEASE_BASE,
       fetchText(url) {
         calls.push(`release GET ${url}`);
-        const body = opts.release?.[url];
+        const body = opts.release?.[url] ?? FAKE_MODELS[url];
         return body === undefined
           ? Promise.reject(new ServerError(`cliDownloadFailed ${url} HTTP 404`))
           : Promise.resolve(body);
       },
-      download(url, dest) {
+      download(url, dest, mode) {
         calls.push(`release GET ${url}`);
-        const body = opts.release?.[url];
+        if (mode !== undefined) calls.push(`release MODE ${dest} ${mode.toString(8)}`);
+        const body = opts.release?.[url] ?? FAKE_MODELS[url];
         if (body === undefined) {
           return Promise.reject(new ServerError(`cliDownloadFailed ${url} HTTP 404`));
         }
         files[dest] = body;
         return Promise.resolve();
+      },
+      downloadResume(url, dest, expectedSha256) {
+        const body = opts.release?.[url] ?? FAKE_MODELS[url];
+        if (body === undefined) {
+          return Promise.reject(new ServerError(`cliDownloadFailed ${url} HTTP 404`));
+        }
+        const have = files[dest];
+        if (have !== undefined && sha(have) === expectedSha256)
+          return Promise.resolve(expectedSha256);
+        return Promise.resolve(resumeInto(url, dest, body, expectedSha256));
       },
     },
     uploadFile(machine, _local, remote) {
@@ -426,4 +491,11 @@ export function makeFake(opts: FakeOptions = {}): Fake {
     uploads,
     live: () => live,
   };
+}
+
+/** The fingerprint `rdc server bundle` printed for the bundle held in `files` under `dir`. */
+export function signerOf(files: Record<string, string>, dir: string): string {
+  const fingerprint = fingerprintOf(files[`${dir}/signer.pub`] ?? '');
+  if (!fingerprint) throw new Error(`no signer.pub under ${dir}`);
+  return fingerprint;
 }

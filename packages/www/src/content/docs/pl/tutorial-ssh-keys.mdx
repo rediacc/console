@@ -1,0 +1,51 @@
+---
+title: "Konfiguracja klucza SSH"
+description: "Skonfiguruj klucz SSH, aby rdc mógł łączyć się z twoimi serwerami bez haseł."
+category: "Tutorials"
+tags:
+  - getting-started
+  - security
+subcategory: essentials
+order: 2
+language: pl
+sourceHash: "b1c8c8eec1b48d87"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Samouczek: konfiguracja klucza SSH](/assets/tutorials/tutorial-ssh-keys.cast)
+
+# Konfiguracja klucza SSH
+
+Klucze SSH pozwalają łączyć się z serwerami bez haseł. To zwykłe SSH, niezależne od `rdc`: generujesz jeden klucz na laptopie, a potem autoryzujesz go na każdym serwerze.
+
+## Jak to działa
+
+![Wygeneruj klucz, a potem autoryzuj go na każdym serwerze](/img/tutorials/tutorial-ssh-keys/slide-1.svg)
+
+1. **Wygeneruj** klucz SSH na laptopie. Raz na zawsze.
+2. **Autoryzuj** go na każdym serwerze poleceniem `ssh-copy-id`. Powtórz dla każdego serwera.
+
+## Krok 1: Wygeneruj klucz
+
+Jeśli masz już klucz, którego chcesz używać, pomiń ten krok. W przeciwnym razie:
+
+<TutorialStep number={1} />
+
+`ed25519` to współczesny standard: mały, szybki i dobrze obsługiwany.
+
+## Krok 2: Autoryzuj pierwszy serwer
+
+<TutorialStep number={2} />
+
+Zastąp `<user>` i `<server-ip>` użytkownikiem SSH i adresem IP swojego serwera. Po raz ostatni pojawi się prośba o hasło do serwera. Potem uwierzytelnianie hasłem nie jest już potrzebne.
+
+## Krok 3: Autoryzuj pozostałe serwery
+
+<TutorialStep number={3} />
+
+Powtórz `ssh-copy-id` dla każdej maszyny, którą zarządzasz. To wszystko, czego potrzebuje SSH. W następnym samouczku `rdc` użyje tego klucza automatycznie.
+
+---
+
+Dalej: [Dodawanie pierwszego serwera](/pl/docs/tutorial-add-server).

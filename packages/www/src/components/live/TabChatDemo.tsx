@@ -1,0 +1,463 @@
+/**
+ * A home player chat (HomeChatPlayer.tsx; the former home tabs Fork, Backup and Migrate) told as a short chat in
+ * the portal's own chat parts (operator feedback, round 2: "Users must
+ * understand it's a chat thing ... someone should trigger them"): the question types into the bar and sends, the
+ * assistant says one short line, the command row appears with the run animation family drawn large under it,
+ * and the reply's closing text follows once the picture has settled. Timeline: tab-sequence.ts.
+ *
+ * The step control under the bar (StepNav.tsx) follows the picture's own captions (each tied to a state of the
+ * picture, step-captions.ts CAPTION_ANCHORS), jumps to any of them, steps and pauses; a step pauses autoplay for
+ * a while (use-autoplay.ts). The row's pill reads Running until the picture settles (running-mark.ts), and the
+ * question stays in view while the picture plays (chat-scroll.ts).
+ *
+ * The Fork tab tells more once its picture settles: two small browser windows take the picture's place (the fork's
+ * own address, the copy upgraded and blocked from email and payments while the live shop keeps serving;
+ * ForkWindows.tsx), with their captions after the picture's in the step control. On a narrow stage the card has
+ * no room for them under the question, so they rise as a sheet over the reply and the idle bar, below the question.
+ *
+ * The bar is a picture of the portal's input: inert and hidden from assistive technology. The player (`host`,
+ * chat-host.ts) owns autoplay, visibility, the chat count and the recents; the chat hands back at its loop's end
+ * and when a step goes past its first or last caption. Under prefers-reduced-motion the finished chat shows and
+ * the control still steps. The fixtures are synthetic: a line says the run is an illustration.
+ *
+ * A chat's intent (IntentCloud.tsx) shows its worry as a talk cloud while the question types and its result on
+ * the caption line in the chat's last 3 s.
+ *
+ * A command that waits for an approval (the move changes a live repo, so it waits for the passkey) shows its held
+ * row with the portal's approve button, then the passkey moment presses it and signs, as in the story chats
+ * (chat-shell.tsx); only then does the row run with its picture (tab-sequence.ts). Under reduced motion a one-line
+ * note says a passkey approved it.
+ */
+import type { ChatStep } from '@rediacc/account-ui/chat/message-steps';
+import {
+  initialTimeline,
+  type RunFrame,
+  reduceTimeline,
+} from '@rediacc/account-ui/run-animations/run-timeline';
+import { useReducedMotion } from '@rediacc/account-ui/run-animations/useReducedMotion';
+import type { AiMessageBody } from '@rediacc/shared/ai/seal';
+import type { WireEvent } from '@rediacc/shared/cli-contract/wire';
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { useTranslation } from 'react-i18next';
+import type { SampleChat } from '../../data/sample-chats';
+import { BackupProof, type BackupProofKind, type BackupProofLabels } from './BackupProof';
+import { firstCallIdOf } from './chat-beats';
+import type { ChatHost } from './chat-host';
+import {
+  ChatBar,
+  ChatNav,
+  ChatView,
+  heldStepOf,
+  passkeyHeldIn,
+  useChatTimeline,
+  useHoldMoment,
+  usePlayPair,
+  useResultStep,
+} from './chat-shell';
+import { FamilyFrame, useStepLabeler } from './FamilyFrame';
+import { ForkWindows } from './ForkWindows';
+import type { ReplayFamily } from './family-replay-data';
+import { FORK_STEP_MS, FORK_STEPS, type ForkAddress, type ForkWindowsLabels } from './fork-windows';
+import type { PasskeyText } from './HomeChatPlayer';
+import { useIntent } from './IntentCloud';
+import { type IntentLabels, resultMsOf } from './intent';
+import { fillEvents, fillMessages, fillRegions, type RegionPair } from './regions';
+import { frameIndexOf, trackOf } from './replay-sequence';
+import { useRunningMark } from './running-mark';
+import type { CaptionAnchor, StepCaptions } from './step-captions';
+import {
+  captionOfTab,
+  delayOfTab,
+  finalHoldMsOf,
+  finalTab,
+  isFinalTab,
+  nextTab,
+  reducedTab,
+  restTab,
+  seekTab,
+  type TabState,
+  tabPlanOf,
+  tabTimeline,
+  viewOfTab,
+} from './tab-sequence';
+import { playKeyOf, usePlayMark } from './use-region-pair';
+
+export interface TabChatProps {
+  lang: string;
+  /** The sample chat's id (the sidebar's recent picks it). */
+  chatId: string;
+  /**
+   * The question and the reply (three model steps: a short line, the command, the closing text); or, for a command
+   * held for an approval, the reply that holds it and the reply that resumes it (tab-sequence.ts).
+   */
+  messages: readonly AiMessageBody[];
+  family: ReplayFamily;
+  events: readonly WireEvent[];
+  /** Plain labels of the run's steps, by step name. */
+  stepLabels: Record<string, string>;
+  /** The steps listed beside the picture. */
+  shownSteps: readonly string[];
+  captions: StepCaptions;
+  anchors: readonly CaptionAnchor[];
+  /** A hint line under the control, for example "4 MiB cell = a piece of the disk". */
+  hint?: string;
+  /** The bar's placeholder. */
+  placeholder: string;
+  /** "An illustration of a run; names and timings are made up." */
+  caption: string;
+  /**
+   * The Fork tab's browser windows, told after the picture settles in its place (ForkWindows.tsx); `captions`
+   * then carries their four captions after the picture's own.
+   */
+  windows?: { labels: ForkWindowsLabels; address?: ForkAddress };
+  /** A caption's own least time by index (step-captions.ts CAPTION_MS). */
+  captionMs?: Readonly<Record<number, number>>;
+  /** The backup tab's closing proofs over its settled picture, by caption index (BackupProof.tsx). */
+  proofs?: { labels: BackupProofLabels; at: Readonly<Record<number, BackupProofKind>> };
+  /** Why the person asks and what the picture drew (intent.ts). */
+  intent?: SampleChat['intent'];
+  /** The caption line's intent labels ("Result", "Why"). */
+  intentLabels?: IntentLabels;
+  /** The passkey moment's lines and the approval click's label, for a held command. */
+  passkey: PasskeyText;
+}
+
+const NO_AFTER: readonly number[] = [];
+const FORK_AFTER = FORK_STEPS.map((step) => FORK_STEP_MS[step]);
+
+/** The frame after each prefix of `events`: entry i has the first i events folded. */
+function framesOf(events: readonly WireEvent[]): RunFrame[] {
+  let timeline = initialTimeline();
+  const frames = [timeline.frame];
+  for (const event of events) {
+    timeline = reduceTimeline(timeline, event);
+    frames.push(timeline.frame);
+  }
+  return frames;
+}
+
+/**
+ * The large picture under the command row, with its steps in plain words beside it; a later step (`beat` 0 or
+ * more) shows the Fork tab's browser windows in its place.
+ */
+function TabPicture({
+  family,
+  frame,
+  running,
+  stepLabels,
+  shownSteps,
+  beat,
+  playing,
+  windows,
+  lang,
+  proof,
+}: {
+  family: ReplayFamily;
+  frame: RunFrame;
+  running: boolean;
+  stepLabels: Record<string, string>;
+  shownSteps: readonly string[];
+  beat: number;
+  playing: boolean;
+  windows?: TabChatProps['windows'];
+  lang: string;
+  proof?: { kind: BackupProofKind; labels: BackupProofLabels };
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation('aiTimeline');
+  // The browser windows come after the run has settled (beat 0 or more), so the row no longer reads Running there.
+  useRunningMark(ref, running && !(windows && beat >= 0), t('commandRunning'));
+  const label = useStepLabeler(stepLabels);
+  const listed = frame.steps.filter((s) => shownSteps.includes(s.id));
+  if (windows && beat >= 0)
+    return (
+      <div ref={ref} className="lv-tabpic lv-tabpic--windows" data-run-picture>
+        <ForkWindows
+          step={beat}
+          playing={playing}
+          labels={windows.labels}
+          address={windows.address}
+          lang={lang}
+        />
+      </div>
+    );
+  return (
+    <div ref={ref} className="lv-tabpic" data-run-picture>
+      <div className="lv-tabpic__art">
+        <FamilyFrame
+          family={family}
+          frame={frame}
+          stepLabels={stepLabels}
+          className="lv-replay__figure"
+        />
+        {proof && <BackupProof kind={proof.kind} labels={proof.labels} />}
+      </div>
+      {listed.length > 0 && (
+        <ol className="lv-replay__steps lv-tabpic__steps" aria-hidden="true">
+          {listed.map((s) => (
+            <li key={s.id} className="lv-replay__step" data-state={s.state}>
+              {label(s.id)}
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+/** The stage is narrow (the live CSS's 760px step): the Fork tab's windows rise as a sheet. */
+const NARROW = '(max-width: 760px)';
+
+function useNarrow(): boolean {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const mql = window.matchMedia(NARROW);
+    const sync = () => setNarrow(mql.matches);
+    sync();
+    mql.addEventListener('change', sync);
+    return () => mql.removeEventListener('change', sync);
+  }, []);
+  return narrow;
+}
+
+/**
+ * The windows as a sheet over the reply and the idle bar on a narrow stage, its top just under the question so
+ * the question stays in view.
+ */
+function ForkSheet({
+  viewRef,
+  fading,
+  children,
+}: {
+  viewRef: RefObject<HTMLDivElement | null>;
+  fading: boolean;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [placed, setPlaced] = useState(false);
+  useLayoutEffect(() => {
+    const sheet = ref.current;
+    const body = sheet?.parentElement;
+    const questions = viewRef.current?.querySelectorAll('[data-role="user"]');
+    const question = questions?.[questions.length - 1];
+    if (!sheet || !body || !question) return;
+    // Computed geometry: the question's bottom, measured once the sheet mounts.
+    const top = question.getBoundingClientRect().bottom - body.getBoundingClientRect().top + 8;
+    sheet.style.top = `${top}px`;
+    setPlaced(true);
+  }, [viewRef]);
+  return (
+    <div
+      ref={ref}
+      className="lv-tabchat__sheet lv-fade"
+      data-fading={fading ? 'true' : 'false'}
+      data-placed={placed ? 'true' : undefined}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** The backup's proof shown over the picture at caption `step`, as TabPicture props (none at most captions). */
+function proofAt(proofs: TabChatProps['proofs'], step: number) {
+  const kind = proofs?.at[step];
+  return kind && proofs ? { proof: { kind, labels: proofs.labels } } : {};
+}
+
+/** The chat's messages, run events and captions with the move's machine pair filled, redrawn at each new play. */
+function useFilledTab(
+  templateMessages: readonly AiMessageBody[],
+  templateEvents: readonly WireEvent[],
+  templateCaptions: StepCaptions,
+  pair: RegionPair
+) {
+  const messages = useMemo(() => fillMessages(templateMessages, pair), [templateMessages, pair]);
+  const events = useMemo(() => fillEvents(templateEvents, pair), [templateEvents, pair]);
+  const captions = useMemo(
+    () => ({ ...templateCaptions, items: templateCaptions.items.map((c) => fillRegions(c, pair)) }),
+    [templateCaptions, pair]
+  );
+  return { messages, events, captions };
+}
+
+export function TabChat({
+  lang,
+  chatId,
+  messages: templateMessages,
+  family,
+  events: templateEvents,
+  stepLabels,
+  shownSteps,
+  captions: templateCaptions,
+  anchors,
+  hint,
+  placeholder,
+  caption,
+  windows,
+  captionMs,
+  proofs,
+  intent,
+  intentLabels,
+  passkey,
+  host,
+}: TabChatProps & { host: ChatHost }) {
+  const viewRef = useRef<HTMLDivElement>(null);
+  const { onScreen, play } = host;
+  const reduced = useReducedMotion();
+  // The move chat names a machine pair (regions.ts): one per play, drawn after mount and at each new play.
+  const [pair, markPlay] = usePlayPair(host.onFill);
+  const { messages, events, captions } = useFilledTab(
+    templateMessages,
+    templateEvents,
+    templateCaptions,
+    pair
+  );
+  const result = intent ? fillRegions(intent.result, pair) : undefined;
+  const plan = useMemo(
+    () =>
+      tabPlanOf(
+        messages,
+        trackOf(events, anchors, captionMs),
+        windows ? FORK_AFTER : NO_AFTER,
+        Boolean(intent),
+        resultMsOf([result])
+      ),
+    [messages, events, anchors, windows, captionMs, intent, result]
+  );
+  const frames = useMemo(() => framesOf(events), [events]);
+  const playing = play.auto && onScreen;
+  const [state, setState] = useChatTimeline<TabState>(
+    {
+      next: (s) => nextTab(s, plan),
+      delay: (s) => delayOfTab(s, plan),
+      fading: (s) => s.phase === 'fade',
+      rest: () => restTab(plan),
+      final: () => finalTab(plan),
+      reducedStart: () => reducedTab(plan),
+    },
+    host,
+    reduced,
+    playing
+  );
+  usePlayMark(markPlay, playKeyOf(state));
+
+  const view = viewOfTab(state, plan);
+  const step = captionOfTab(state, plan);
+  const firstCall = firstCallIdOf(messages);
+  const narrow = useNarrow();
+  const sheet = windows !== undefined && narrow && view.beat >= 0;
+  const finished = isFinalTab(state, plan);
+  const resultStep = useResultStep(state, finished);
+  const intentShown = useIntent({
+    worry: intent ? fillRegions(intent.worry, pair) : undefined,
+    result,
+    labels: intentLabels,
+    viewRef,
+    typing: state.phase === 'typing',
+    final: finished,
+    holdMs: finalHoldMsOf(plan),
+    resultMs: plan.resultMs,
+    playing,
+    reduced,
+    asked: resultStep.asked,
+  });
+  // A command held for an approval (the move): its approve button, the passkey moment, the reduced-motion note.
+  const held = plan.shown.held ?? [];
+  const hold = useHoldMoment(heldStepOf(held), view.approval, viewRef, passkey);
+
+  const frame = frames[frameIndexOf(plan.track, view.pos)];
+  const proof = proofAt(proofs, step);
+  const pictureBeat = narrow ? -1 : view.beat;
+  const renderStep = (row: ChatStep) =>
+    hold.slot(row) ??
+    (row.id === firstCall && frame ? (
+      <TabPicture
+        family={family}
+        frame={frame}
+        running={!reduced}
+        stepLabels={stepLabels}
+        shownSteps={shownSteps}
+        beat={pictureBeat}
+        playing={playing}
+        windows={windows}
+        lang={lang}
+        {...proof}
+      />
+    ) : null);
+  const timeline = useMemo(() => tabTimeline(plan), [plan]);
+  const last = captions.items.length - 1;
+
+  return (
+    <div className="lv-demo__inner" data-tab-chat={family} data-chat={chatId}>
+      {intentShown.srLine}
+      <div className="lv-tabchat__body">
+        <ChatView
+          viewRef={viewRef}
+          fading={view.fading}
+          messages={view.messages}
+          renderStep={renderStep}
+          state={state}
+          reduced={reduced}
+          over={
+            <>
+              {intentShown.cloud}
+              {hold.moment}
+            </>
+          }
+        />
+        <ChatBar value={view.value} placeholder={placeholder} running={view.running} />
+        {sheet && windows && (
+          <ForkSheet viewRef={viewRef} fading={view.fading}>
+            <ForkWindows
+              step={view.beat}
+              playing={playing}
+              labels={windows.labels}
+              address={windows.address}
+              lang={lang}
+            />
+          </ForkSheet>
+        )}
+      </div>
+      {reduced && passkeyHeldIn(held) && <p className="lv-demo__note">{passkey.note}</p>}
+      <ChatNav
+        captions={captions}
+        index={step}
+        host={host}
+        lead={intentShown.lead}
+        playing={playing}
+        reduced={reduced}
+        timeline={timeline}
+        state={state}
+        onState={setState}
+        seek={(i) => seekTab(plan, i)}
+        step={(delta) =>
+          (delta < 0 ? step <= 0 : step >= last) ? null : seekTab(plan, step + delta)
+        }
+        result={{
+          pending: intentShown.hasResult && !intentShown.resultShown,
+          final: () => seekTab(plan, last),
+          ask: resultStep.ask,
+        }}
+      >
+        <p className="lv-replay__caption">
+          {hint && (
+            <>
+              <span className="lv-replay__swatch" aria-hidden="true" />
+              {hint} ·{' '}
+            </>
+          )}
+          {caption}
+        </p>
+      </ChatNav>
+    </div>
+  );
+}

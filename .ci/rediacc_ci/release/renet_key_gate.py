@@ -6,7 +6,8 @@ The expected key is `ACCOUNT_ED25519_PUBLIC_KEY`, supplied by `bws_env exec` (PL
 
   * the `-X github.com/rediacc/renet/pkg/license/keys.ProductionPublicKey=` ldflag. Absent or empty means every licence reads as not installed;
   * a retired key, by fingerprint (`RETIRED_FINGERPRINTS`): the DEV keypair parked by PLAN-production-key-only, so a stale binary baked with it is named as such rather than only as a key mismatch;
-  * `-tags=nolicense`, a build with the licence checks compiled out;
+  * any build tag. `-tags=nolicense` compiled the licence checks out, and a test key would hide behind a tag of its own; no renet build carries one (operator ruling 2026-10-30, PLAN-production-key-only);
+  * a second licence key: any other symbol of `pkg/license/keys` with a value, or `ProductionPublicKey` set to two values. A test stack signs under a one-day certificate of the production key instead (`testrun/onprem_license.py`). The post-quantum cutover has to admit its ML-DSA key here by fingerprint when it starts;
   * any key other than the expected one.
 
 The expected key itself is refused when it is empty, malformed, or retired. Only fingerprints are printed (renet's publicKeyId: the first 8 bytes of SHA-256 over the raw 32-byte key), never a key.
@@ -44,6 +45,11 @@ BAKED_KEY = re.compile(
     + re.escape(RENET_REPO)
     + r"/pkg/license/keys\.ProductionPublicKey=([A-Za-z0-9+/=]*)"
 )
+# Every licence key symbol a build sets, the production one included: (name, value).
+LICENCE_KEYS = re.compile(
+    r"github\.com/" + re.escape(RENET_REPO) + r"/pkg/license/keys\.(\w+)=([A-Za-z0-9+/=]*)"
+)
+PRODUCTION_SYMBOL = "ProductionPublicKey"
 BAKED_VERSION = re.compile(r"-X main\.Version=([^\s\"]*)")
 BUILD_TAGS = re.compile(r"^\s*build\s+-tags=(\S*)\s*$", re.MULTILINE)
 # DER header of an SPKI-wrapped ED25519 public key; the raw 32-byte key follows it.
@@ -59,11 +65,12 @@ class KeyGateError(Exception):
 
 @dataclasses.dataclass(frozen=True)
 class BuildInfo:
-    """What `go version -m` says about a renet binary. `key` is None when no key ldflag is present, "" when it is present and empty."""
+    """What `go version -m` says about a renet binary. `key` is None when no key ldflag is present, "" when it is present and empty. `second_keys` names every licence key symbol that carries another value beside it."""
 
     key: str | None
     version: str | None
     tags: tuple[str, ...]
+    second_keys: tuple[str, ...] = ()
 
 
 def key_fingerprint(public_key: str) -> str:
@@ -107,10 +114,17 @@ def parse_build_info(text: str) -> BuildInfo:
     tags: list[str] = []
     for found in BUILD_TAGS.findall(text):
         tags.extend(t for t in found.split(",") if t)
+    key = keys[-1] if keys else None
+    second = [
+        name
+        for name, value in LICENCE_KEYS.findall(text)
+        if value and not (name == PRODUCTION_SYMBOL and value == key)
+    ]
     return BuildInfo(
-        key=keys[-1] if keys else None,
+        key=key,
         version=versions[-1] if versions else None,
         tags=tuple(tags),
+        second_keys=tuple(dict.fromkeys(second)),
     )
 
 
@@ -141,8 +155,9 @@ def refusals(info: BuildInfo, want: str) -> tuple[list[str], str | None]:
         reasons.append(f"retired key {have}")
     elif have is not None and have != want:
         reasons.append(f"key {have} is not the production key {want}")
-    if "nolicense" in info.tags:
-        reasons.append("tags=nolicense")
+    reasons.extend("second licence key keys.%s" % name for name in info.second_keys)
+    if info.tags:
+        reasons.append("tags=%s" % ",".join(info.tags))
     return reasons, have
 
 

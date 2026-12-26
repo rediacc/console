@@ -12,7 +12,7 @@ language: en
 
 > **Is Your Cloud Architecture Rigid? Build With Limitless Flexibility.**
 
-**Note:** This is a **use case example** demonstrating how Rediacc can solve this problem. As a startup, these scenarios represent potential applications rather than completed case studies.
+**Note:** This is a **use case example** demonstrating how Rediacc can solve this problem. Rediacc is a startup, and these scenarios are potential applications, not completed case studies.
 
 **Crisis Scenario:** AI training times **extended 2-3 times**, causing project delays. Engineers experienced significant productivity loss while waiting for resources, threatening the organization's competitive advantage.
 
@@ -20,7 +20,7 @@ language: en
 
 The organization's software engineers are experiencing performance issues with **on-premise** servers used for **AI model training**:
 * During **office hours** (08:00-17:00), server requests reach 99% capacity
-* Training requiring high processing power causes the hardware to **be insufficient**
+* Training needs much processing power, and the hardware **is not enough** for it
 
 **Search for Solution:**
 * Server upgrade cost is **not considered suitable** due to **6-7 hours of daily use**
@@ -40,26 +40,25 @@ System engineer Yüksel develops **a hybrid model** with Rediacc:
 
 ### 1. **Instant Cloud Migration**
 * During office hours, on-premise services are cloned to the cloud **with all data and configurations**
-* 100 TB of data is synchronized in 9 minutes by transferring **only the changed parts** thanks to Rediacc
 
 ### 2. **Dynamic Scaling**
 * Servers in the cloud environment are rented **as much as needed for AI training**
-* Processing power can be **increased 10 times** according to demand
+* Processing power grows with the number of servers rented
 
 ### 3. **Night Synchronization**
-* At the end of the workday, **all changes in the cloud** are **automatically pulled** to the on-premise environment
+* At the end of the workday, the team **pulls the cloud copy back** to the on-premise environment
 * Engineers working at night continue their operations with **up-to-date data**
 
 ## Result
 
 **Cost Advantage:**
-* By **renting cloud resources hourly**, monthly cost was reduced by **60%**
+* Cloud servers are rented **by the hour**, only while they are needed
 * The need to upgrade on-premise servers **was eliminated**
 
 **Performance Increase:**
-* AI training times were reduced from **8 hours to 1.5 hours**
-* Engineer productivity increased by **40%**
+* Training runs on rented servers and no longer waits for the on-premise ones
+* Engineers no longer wait for a free server during office hours
 
 **Flexible Working:**
-* **Data consistency** between cloud and on-premise environments was ensured seamlessly
-* Teams on the night shift **had instant access to up-to-date data**
+* The pulled copy replaces the on-premise one, so work happens on **one side at a time**
+* The night shift works with **the state of the last pull**

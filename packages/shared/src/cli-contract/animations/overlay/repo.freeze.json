@@ -1,0 +1,109 @@
+{
+  "command": "repo freeze",
+  "family": "lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.steps.connect.title",
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "freeze",
+      "titleKey": "console.animations.steps.freeze.title",
+      "emits": [],
+      "internal": ["route-overlay", "save-record", "pause-writers", "arm-self-thaw", "renet_run"]
+    },
+    {
+      "id": "report",
+      "titleKey": "console.animations.steps.report.title",
+      "emits": ["step_claim"],
+      "internal": ["renderFreezeResult"]
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "machine": {
+      "from": "config",
+      "path": "repositories.<ref>.machine",
+      "required": true
+    },
+    "maintenancePage": {
+      "from": "args",
+      "path": "--maintenance-page"
+    },
+    "max": {
+      "from": "args",
+      "path": "--max"
+    },
+    "frozenAt": {
+      "from": "output",
+      "path": "frozenAt"
+    },
+    "expiresAt": {
+      "from": "output",
+      "path": "expiresAt"
+    },
+    "pausedCount": {
+      "from": "output",
+      "path": "pausedCount"
+    },
+    "hosts": {
+      "from": "output",
+      "path": "hosts"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.end.repoFrozen.badge",
+      "summaryKey": "console.animations.end.repoFrozen.summary",
+      "next": "repo thaw {repo}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.end.repoFreezeFailed.summary",
+      "leftBehind": "backend-check",
+      "cleanup": "repo thaw {repo}"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.end.repoFreezeCancelled.summary",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "run_planned is not emitted yet (D3): the CLI fallback plan from this overlay is used until renet announces its step keys",
+    "executor legs `account`, `routing`, `executor_start` exist only on a served run (request-timing.ts), not in a local `rdc` run",
+    "renet `repository freeze` emits no step_start or step_done: repository.Freeze writes the 503 overlay, saves the record, pauses the write-capable containers and arms the self-thaw timer silently, so the four phases are `internal` labels under one `renet_run` step (the CLI synthesizes renet_run when renet streams no step)",
+    "no step_progress for the pause loop: pausedCount is known only from the final JSON result (output.pausedCount)",
+    "failed freeze rolls the overlay and pauses back (freeze.go rollback) with no event; left-behind needs a backend check against `repo status`"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "packages/cli/src/services/executor/command-kind-session.ts:46",
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/local-executor.ts:409",
+      "packages/cli/src/services/executor/command-kind-session.ts:60",
+      "packages/cli/src/services/jobs/step-timing.ts:44",
+      "private/renet/pkg/repository/freeze.go:207",
+      "private/renet/pkg/repository/freeze.go:146",
+      "private/renet/cmd/renet/repository_freeze.go:98",
+      "packages/cli/src/commands/repo-freeze.ts:100",
+      "packages/cli/src/commands/repo-freeze.ts:182"
+    ]
+  }
+}

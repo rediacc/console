@@ -1,12 +1,12 @@
 """Port of `scripts/drills/backup.sh` (1505 lines): the live chunk-store battery.
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.drills.backup [--legs a,b,c,d,e,f,g,h,j,k,l,m,n,o,p,q,r,s] [--selftest] [--renet] [--no-restart] [--keep-work] [--vm <ip>] [--ssh-user <u>] [--ssh-key <p>]
+    PYTHONPATH=.ci python3 -m rediacc_ci.drills.backup [--legs a,b,c,d,e,f,g,h,j,k,l,m,n,o,p,q,r,s,y] [--selftest] [--renet] [--no-restart] [--keep-work] [--vm <ip>] [--ssh-user <u>] [--ssh-key <p>]
 
 WHAT IT IS FOR. The backup-storage program replaces whole-image pushes with a content-addressed chunk store: a fixed cell grid over the LUKS image, SHA-256 of the ciphertext cell as object key and dedup key, a manifest per snapshot, and a control plane that mints sessions, answers which of a set of hashes are already held, mints delete-free write grants under a byte quota and commits manifests. This drill drives the whole path with real bytes over a real wire.
 
 COST. No virtual machines for the default legs. It runs against `./run.sh account dev` (restarted by the drill) and the RustFS that script starts on :9100, and uploads a few hundred kilobytes. Leg i (`rdc backup verify` on a real repo) is opt-in and refuses itself by name when no machine is there.
 
-LEGS, one claim each. a: a session mints from a license blob alone (with a tampered-blob control). b: seed upload, real PUTs through presigned URLs, a ledger that moved by exactly the bytes that moved. c: incremental upload, one changed cell transfers. d: both snapshots restore byte-identically through a read grant. e: the quota refuses at mint time, with the control that one byte of headroom lets the same request through. f: `rdc backup usage` and `rdc backup manifests` against the live server. g: the real `renet repository prune --output json` through the real CLI parser. h: the shapes renet's session client sends, against the live server. i: opt-in machine leg. j: a write session cannot read and a read session cannot write. k: a lapsed subscription still restores inside the retention window. l: GC and retention through the test-only `/test/backup/maintenance` seam: a keep-last-1 policy waits out the delayed-deletion window, then prunes down to the per-stream floor of 3 exactly as the dry run at that clock said, the freed chunks stay until the grace passes, then the stored bytes go down by exactly the orphaned cells, and the kept snapshots (the collapsed oldest included) restore byte-identically. m: the scheduled verify (levels b and c of `runMaintenance`) against the real store: a control pass reports two checked chunks and nothing missing or corrupt, then one chunk object is deleted and another overwritten straight in RustFS, and the next pass names the first as missing and the second as corrupt. n: a presigned chunk PUT is bound to its declared size and checksum: a body one byte too long and a same-length body with other bytes are both refused by the store, then the exact body through the same URL is accepted (the control, last, because the PUT is create-only). o: a twin tenant on its own subscription cannot reach this one's lineage: not through the license (guid ownership), the session binding, a path rewritten inside a signed URL, an object planted under the shared lineage id in its own prefix, or the manifest list. p: the LUKS identity a commit declares is held to the licence and to the stream's previous row, each refusal by name (uuid-changed, key-digest-changed, identity-undeclared, accepted-change-has-parent, licence-uuid-mismatch), and the manifest body to the commit (`BACKUP_MANIFEST_BODY_MISMATCH`); with `--renet` a swapped image is refused by real renet with a lost journal too, and a wrong passphrase places nothing. q: retention keeps a verified snapshot through a run of bad nights, against a twin lineage with no verdict that loses it. r: a corrupt chunk is named by the store pass, deleted by the repair route, put back, and the next pass is clean with the head's root checked; a live lease refuses the repair and a released one does not; with `--renet` real `renet backup repair` does the re-upload. s: a duplicate create-only PUT answers 412 and a wrong checksum is refused BY THE STORE, printed as one `STORE-PROOF` line so a tier B run (`--legs a,s`) reads as that store's proof.
+LEGS, one claim each. a: a session mints from a license blob alone (with a tampered-blob control). b: seed upload, real PUTs through presigned URLs, a ledger that moved by exactly the bytes that moved. c: incremental upload, one changed cell transfers. d: both snapshots restore byte-identically through a read grant. e: the quota refuses at mint time, with the control that one byte of headroom lets the same request through. f: `rdc backup usage` and `rdc backup manifests` against the live server. g: the real `renet repository prune --output json` through the real CLI parser. h: the shapes renet's session client sends, against the live server. i: opt-in machine leg. j: a write session cannot read and a read session cannot write. k: a lapsed subscription still restores inside the retention window. l: GC and retention through the test-only `/test/backup/maintenance` seam: a keep-last-1 policy waits out the delayed-deletion window, then prunes down to the per-stream floor of 3 exactly as the dry run at that clock said, the freed chunks stay until the grace passes, then the stored bytes go down by exactly the orphaned cells, and the kept snapshots (the collapsed oldest included) restore byte-identically. m: the scheduled verify (levels b and c of `runMaintenance`) against the real store: a control pass reports two checked chunks and nothing missing or corrupt, then one chunk object is deleted and another overwritten straight in RustFS, and the next pass names the first as missing and the second as corrupt. n: a presigned chunk PUT is bound to its declared size and checksum: a body one byte too long and a same-length body with other bytes are both refused by the store, then the exact body through the same URL is accepted (the control, last, because the PUT is create-only). o: a twin tenant on its own subscription cannot reach this one's lineage: not through the license (guid ownership), the session binding, a path rewritten inside a signed URL, an object planted under the shared lineage id in its own prefix, or the manifest list. p: the LUKS identity a commit declares is held to the licence and to the stream's previous row, each refusal by name (uuid-changed, key-digest-changed, identity-undeclared, accepted-change-has-parent, licence-uuid-mismatch), and the manifest body to the commit (`BACKUP_MANIFEST_BODY_MISMATCH`); with `--renet` a swapped image is refused by real renet with a lost journal too, and a wrong passphrase places nothing. q: retention keeps a verified snapshot through a run of bad nights, against a twin lineage with no verdict that loses it. r: a corrupt chunk is named by the store pass, deleted by the repair route, put back, and the next pass is clean with the head's root checked; a live lease refuses the repair and a released one does not; with `--renet` real `renet backup repair` does the re-upload. s: a duplicate create-only PUT answers 412 and a wrong checksum is refused BY THE STORE, printed as one `STORE-PROOF` line so a tier B run (`--legs a,s`) reads as that store's proof. y: an app restored with `backup restore --at` keeps being backed up when its licence stops naming the lineage it was restored from: both snapshots are stored, each restores byte-identically from where it lies, and the stream at rest is still refused to the new licence.
 
 NOT PROVEN HERE, said plainly: by default no machine runs `renet backup snapshot` or `renet backup restore` in this host-only drill, and legs b-d produce their own cells. `--renet` (with `--vm`) swaps legs b-d for the real thing: a repository on the worker is snapshotted, one cell is rewritten, it is snapshotted again, and both are restored by renet and byte-compared (`rediacc_ci.drills.backup_renet`); the FIEMAP/anchor half is still renet's btrfs tier.
 
@@ -43,8 +43,9 @@ import urllib.parse
 import uuid
 from typing import TYPE_CHECKING
 
-from rediacc_ci import log
+from rediacc_ci import log, paths
 from rediacc_ci.core import dockerx
+from rediacc_ci.core.ops_fleet import rdc_ops
 from rediacc_ci.drills import (
     backup_check_trigger,
     backup_local_plane,
@@ -84,9 +85,10 @@ KNOWN_LEGS = [
     "v",
     "w",
     "x",
+    "y",
 ]
 # t to x are opt-in and not in DEFAULT_LEGS: they need --renet and a worker, and t also needs the gateway's session-TTL seam.
-DEFAULT_LEGS = "a,b,c,d,e,f,g,h,j,k,l,m,n,o,p,q,r,s"
+DEFAULT_LEGS = "a,b,c,d,e,f,g,h,j,k,l,m,n,o,p,q,r,s,y"
 CELL_BYTES = 65536
 CELLS = 8
 # Cell 2 and cell 6 are holes: all-zero, elided from the manifest as "" the way FIEMAP-driven ZERO detection elides an unwritten extent.
@@ -115,10 +117,14 @@ CELLS_ROOT_VECTORS = (
     "cells_root_vectors.json",
 )
 # Pages one store pass may take before the drill calls it stuck (the first page of a large lineage can be a building page).
-VERIFY_MAX_PAGES = 10
+VERIFY_MAX_POLLS = 10
 HTTP_OK = "200"
+HTTP_ACCEPTED = "202"
+# How long a drill waits for one background backup job, and the pause between two polls of it.
+JOB_WAIT_SECONDS = 300
+JOB_POLL_SECONDS = 0.5
 USAGE = (
-    "Usage: ./run.sh drill backup [--legs a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x] [--selftest] [--renet] "
+    "Usage: ./run.sh drill backup [--legs a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y] [--selftest] [--renet] "
     "[--no-restart] [--keep-work] [--vm <ip>] [--ssh-user <u>] [--ssh-key <p>]"
 )
 DRILL_PASSWORD = "DrillBackup123!"
@@ -343,7 +349,7 @@ class Options:
 
     def needs_plane(self) -> bool:
         """Any leg that talks to the control plane needs BOTH the dev gateway and a reachable chunk store (g and i do not)."""
-        return any(self.enabled(leg) for leg in "abcdefhjklmnopqrstuvwx")
+        return any(self.enabled(leg) for leg in "abcdefhjklmnopqrstuvwxy")
 
     def using_real_store(self) -> bool:
         return bool(self.store_endpoint)
@@ -550,14 +556,14 @@ class Backup:
         self.d.out.write(
             "\n  This drill runs against ./run.sh account dev and the RustFS it starts on\n"
             "  :%s. It provisions NOTHING and needs NO virtual machines.\n\n"
-            "    legs a,b,c,d,e,f,h,j,k,l,m,n,o,p,q,r,s the dev gateway (restarted by this drill) + Docker for\n"
+            "    legs a,b,c,d,e,f,h,j,k,l,m,n,o,p,q,r,s,y the dev gateway (restarted by this drill) + Docker for\n"
             "                        the RustFS chunk store. A few hundred KB uploaded into\n"
             "                        bucket %s, under this run's own tenant prefix.\n"
             "    leg  g              the LOCAL renet binary and a throwaway datastore\n"
             "                        directory in the work dir. No server, no store.\n"
-            "    leg  i              OPT-IN, needs a machine with a repo (./rdc.sh ops up --basic\n"
+            "    leg  i              OPT-IN, needs a machine with a repo (%s\n"
             "                        plus a licensed repo). Not selected by default.\n\n"
-            "  Selected legs: %s\n\n" % (port, self.bucket, self.o.legs)
+            "  Selected legs: %s\n\n" % (port, self.bucket, rdc_ops("up", "--basic"), self.o.legs)
         )
         self.d.out.flush()
 
@@ -583,7 +589,7 @@ class Backup:
                     "Build it:  (cd private/renet && ./build.sh dev), or run any ./rdc.sh command."
                 )
                 log.error(
-                    "Or drop the leg:  ./run.sh drill backup --legs a,b,c,d,e,f,h,j,k,l,m,n,o,p,q,r,s"
+                    "Or drop the leg:  ./run.sh drill backup --legs a,b,c,d,e,f,h,j,k,l,m,n,o,p,q,r,s,y"
                 )
                 ok = False
             if not shutil.which("npx"):
@@ -608,18 +614,18 @@ class Backup:
             [self.rdc, "ops", "status", "-o", "json"],
             capture_output=True,
             text=True,
-            env=d.cli_env(),
+            env=d.probe_env(),
             check=False,
         )
         if proc.returncode != 0:
             log.error("Could not read ops status, and leg i needs a machine.")
-            log.error("Provision one:  ./rdc.sh ops up --basic     Or drop the leg.")
+            log.error("Provision one:  %s     Or drop the leg." % rdc_ops("up", "--basic"))
             raise SystemExit(1)
         running = lib.running_ips(proc.stdout)
         d.note("running VMs: %s" % (" ".join(running) or "<none>"))
         if o.vm_ip not in running:
             log.error("Leg i needs the worker VM %s, which is not running." % o.vm_ip)
-            log.error("Provision it:  ./rdc.sh ops up --basic")
+            log.error("Provision it:  %s" % rdc_ops("up", "--basic"))
             log.error(
                 "Or run the machine-less legs:  ./run.sh drill backup --legs a,b,c,d,e,f,g,h,j,k"
             )
@@ -1407,7 +1413,7 @@ class Backup:
         d.setup_run([self.rdc, "config", "current", "-o", "json"])
         # `--token -` reads the token from stdin, so it never enters argv (worklist #773eccc5).
         d.setup_run(
-            [self.rdc, "subscription", "login", "--token", "-", "--server", server],
+            [self.rdc, "auth", "login", "--token", "-", "--server", server],
             stdin_text=self.api_token,
         )
 
@@ -1863,6 +1869,40 @@ class Backup:
         self.d.assert_equal("200", self.status, "the dry run at now + %d days answers" % days_ahead)
         return self.named_doomed()
 
+    def backup_job(self, path: str, body: dict, what: str) -> dict:
+        """One background backup job, the way `rdc` runs it: start it, poll GET /backups/jobs/:id until it ends. Returns the finished job; a failed or endless one stops the leg by name."""
+        text = self.api("POST", self.backup_api() + path, body, self.bearer())
+        self.capture("POST /backups%s" % path, text)
+        self.require_status(HTTP_ACCEPTED, what)
+        deadline = time.monotonic() + JOB_WAIT_SECONDS
+        while True:
+            job = self.field("job", text)
+            if not isinstance(job, dict):
+                raise LegStoppedError("%s: the answer names no job" % what)
+            state = wire.jstr(job.get("status"))
+            if state == "done":
+                return job
+            if state not in ("queued", "running"):
+                raise LegStoppedError(
+                    "%s: the job is %s: %s" % (what, state, wire.compact(job.get("error")))
+                )
+            if time.monotonic() >= deadline:
+                raise LegStoppedError("%s: the job did not end in %d s" % (what, JOB_WAIT_SECONDS))
+            time.sleep(JOB_POLL_SECONDS)
+            text = self.api(
+                "GET",
+                "%s/jobs/%s" % (self.backup_api(), wire.jstr(job.get("id"))),
+                None,
+                self.bearer(),
+            )
+            self.capture("GET /backups/jobs/:id (%s)" % what, text)
+            self.require_status(HTTP_OK, what)
+
+    def retention_preview_now(self, lineage: str, label: str) -> None:
+        """Today's retention dry run, through its job; the preview is left as the captured reply."""
+        job = self.backup_job("/retention/preview", {"lineageGuid": lineage}, "the dry run")
+        self.capture(label, wire.compact(job.get("preview")))
+
     def named_doomed(self) -> list[str]:
         """The snapshots the captured dry run names, sorted."""
         return sorted(
@@ -1978,13 +2018,7 @@ class Backup:
         self.av(answer.get("keepLast"), DEFAULT_KEEP_LAST, "and the knobs in force have not moved")
 
         # Today's dry run answers the policy in force, and the wait is the reason nothing is named.
-        preview = self.api(
-            "GET",
-            "%s/retention/preview?lineage=%s" % (self.backup_api(), lineage),
-            None,
-            self.bearer(),
-        )
-        self.capture("GET /backups/retention/preview", preview)
+        self.retention_preview_now(lineage, "the retention preview job")
         d.assert_equal("200", self.status, "the dry run answers")
         self.av(self.named_doomed(), [], "CONTROL: inside the wait the dry run names nothing")
         self.aj("keptSnapshots", L_SNAPSHOTS, "and keeps all five")
@@ -2337,7 +2371,8 @@ class Backup:
         d.assert_equal(
             "403", self.status, "the twin is REFUSED a license for this tenant's lineage"
         )
-        self.aj("code", "REPO_GUID_OWNERSHIP_CONFLICT", "and it is refused BY NAME")
+        # A repository belongs to the organization that first licensed it (account repository-binding.service.ts), and that binding is the only ownership refusal the server raises: REPO_GUID_OWNERSHIP_CONFLICT is still declared in account src/errors.ts but nothing throws it.
+        self.aj("code", "REPOSITORY_BOUND_ELSEWHERE", "and it is refused BY NAME")
 
         # The twin's own lineage, and one committed snapshot under it (its own control for every call below).
         saved_bearer = (self.api_token, self.subscription_id)
@@ -2686,39 +2721,39 @@ class Backup:
         )
 
     def store_pass(self, lineage: str) -> dict:
-        """One whole in-order store pass (`rdc backup verify --store`'s wire): pages until the cursor ends. Returns the findings together with the last page's `roots`."""
+        """One whole in-order store pass (`rdc backup verify --store`'s wire): a background job, then the findings it hands over a poll at a time. Returns the findings together with the walk's `roots`."""
+        what = "the store pass on %s" % lineage
+        job = self.backup_job("/verify", {"level": "chunks", "lineageGuid": lineage}, what)
         missing: list[str] = []
         corrupt: list[str] = []
-        checked = 0
-        roots: object = {}
-        after = ""
-        for _ in range(VERIFY_MAX_PAGES):
-            body = {
-                "level": "chunks",
-                "lineageGuid": lineage,
-                **({"after": after} if after else {}),
-            }
-            text = self.api("POST", "%s/verify" % self.backup_api(), body, self.bearer())
-            self.capture("POST /backups/verify (level chunks)", text)
-            self.require_status(HTTP_OK, "the store pass on %s" % lineage)
-            page = self.field("chunks", text)
-            if not isinstance(page, dict):
-                raise LegStoppedError("the store pass answered no chunks object")
-            missing += _as_list(page.get("missing"))
-            corrupt += _as_list(page.get("corrupt"))
-            checked += _as_number(wire.jstr(page.get("checked")))
-            roots = page.get("roots") or roots
-            after = wire.jstr(page.get("nextAfter"))
-            if not after:
+        for _ in range(VERIFY_MAX_POLLS):
+            pages = [page for page in _as_list(job.get("findings")) if isinstance(page, dict)]
+            for page in pages:
+                missing += _as_list(page.get("missing"))
+                corrupt += _as_list(page.get("corrupt"))
+            if not (pages and job.get("moreFindings")):
+                verdict = job.get("verify")
+                if not isinstance(verdict, dict):
+                    raise LegStoppedError("%s answered no verdict" % what)
+                roots = verdict.get("roots")
                 return {
-                    "checked": checked,
+                    "checked": _as_number(wire.jstr(verdict.get("checked"))),
                     "missing": missing,
                     "corrupt": corrupt,
                     "roots": roots if isinstance(roots, dict) else {},
                 }
-        raise LegStoppedError(
-            "the store pass on %s took over %d pages" % (lineage, VERIFY_MAX_PAGES)
-        )
+            text = self.api(
+                "GET",
+                "%s/jobs/%s?after=%s"
+                % (self.backup_api(), wire.jstr(job.get("id")), wire.jstr(pages[-1].get("step"))),
+                None,
+                self.bearer(),
+            )
+            self.capture("GET /backups/jobs/:id (more findings)", text)
+            self.require_status(HTTP_OK, what)
+            answer = self.field("job", text)
+            job = answer if isinstance(answer, dict) else {}
+        raise LegStoppedError("%s took over %d polls" % (what, VERIFY_MAX_POLLS))
 
     def verification_state(self, lineage: str, snapshot: str) -> str:
         listed = self.api(
@@ -2884,8 +2919,10 @@ class Backup:
             self.assert_refused_identity(
                 text, "licence-uuid-mismatch", "a UUID the licence does not name"
             )
-            text = self.commit_attempt("snap-p-lic2-%d" % stamp, plan, stream_id, identity=licensed)
-            self.capture("POST /backups/commit (the licensed UUID, planted control)", text)
+            # A chunk is kept per lineage, so this one holds none of the first lineage's: the control uploads its own, as a machine does, and what it proves is the identity.
+            self.commit_l_snapshot(
+                0, "snap-p-lic2-%d" % stamp, stream_id, image, None, plan, licensed
+            )
             d.assert_equal("200", self.status, "CONTROL: the UUID the licence names commits")
 
         if self.renet_legs is not None:
@@ -2948,13 +2985,7 @@ class Backup:
 
         # Inside the wait the knobs in force keep every one of them, so today's dry run names nothing, on either lineage.
         for target in (lineage, twin):
-            preview = self.api(
-                "GET",
-                "%s/retention/preview?lineage=%s" % (self.backup_api(), target),
-                None,
-                self.bearer(),
-            )
-            self.capture("GET /backups/retention/preview (inside the wait)", preview)
+            self.retention_preview_now(target, "the retention preview job (inside the wait)")
             d.assert_equal("200", self.status, "the dry run answers")
             self.av(self.named_doomed(), [], "CONTROL: inside the wait it names nothing")
 
@@ -3368,6 +3399,181 @@ class Backup:
             want, got, "byte-identically: retained data is USABLE data, not just stored data"
         )
 
+    # ------------------------------------------------------------------ leg y
+
+    def restored_app_session(self, app: str, source: str) -> tuple[dict, str]:
+        """The licence `rdc backup restore --at` asks for: a new GUID, and the lineage of the source, whose chunks the restore reads. Returns (license blob, token of a backup session on it)."""
+        issued = self.api(
+            "POST",
+            "%s/licenses/activate-repo" % self.d.api_base(),
+            {
+                "machineId": self.integrity_machine_id,
+                "clientMachineId": self.integrity_machine_id,
+                "repositoryGuid": app,
+                "grandGuid": source,
+                "kind": "fork",
+                "requestedSizeGb": 1,
+                "purpose": "restore",
+            },
+            self.bearer(),
+        )
+        self.capture("POST /licenses/activate-repo (the licence of a restore)", issued)
+        self.d.assert_equal("200", self.status, "the restored app gets a licence")
+        blob = self.field("license", issued)
+        license_blob = blob if isinstance(blob, dict) else {}
+        session = self.api(
+            "POST",
+            self.session_mint_url,
+            {"license": license_blob, "machineId": self.integrity_machine_id},
+        )
+        self.capture("POST /backups/session (the licence of a restore)", session)
+        self.require_status(HTTP_OK, "the session of the restored app")
+        return license_blob, wire.jstr(self.field("token"))
+
+    def open_app_stream(self, app: str, what: str) -> str:
+        """The stream of `app` on the lineage in use (`on_lineage`)."""
+        stream = self.session_api(
+            "POST", "/streams", {"repositoryGuid": app, "lineageGuid": self.lineage}
+        )
+        self.capture("POST /backups/streams (%s)" % what, stream)
+        self.d.assert_equal("200", self.status, "a stream opens for %s" % what)
+        self.require_status(HTTP_OK, "the stream for %s" % what)
+        return wire.jstr(self.field("streamId", stream))
+
+    def leg_y_restored_app(self) -> None:
+        d = self.d
+        d.step("Leg y: a restored app keeps being backed up when its licence names the app itself")
+        stamp = int(time.time())
+        source, app = str(uuid.uuid4()), str(uuid.uuid4())
+        image = self.work / "image-y.bin"
+        plan = make_two_cell_image(image)
+        want = _sha_file(image)
+
+        source_blob, machine, token = self.integrity_session(source)
+        with self.on_lineage(source, token):
+            self.commit_l_snapshot(
+                0, "snap-y-source-%d" % stamp, self.open_stream(), image, None, plan
+            )
+
+        # The first backup of the restored app, on the licence the restore left.
+        early = "snap-y-early-%d" % stamp
+        _blob, token = self.restored_app_session(app, source)
+        with self.on_lineage(source, token):
+            early_stream = self.open_app_stream(app, "the app, on the licence of the restore")
+            text = self.commit_attempt(
+                early, plan, early_stream, manifest_patch={"repositoryGuid": app}
+            )
+            self.capture("POST /backups/commit (first backup of the restored app)", text)
+            d.assert_equal("200", self.status, "the first backup of the restored app commits")
+
+        # rdc reissues the licence from the config, where the app is a root of its own.
+        app_blob, _machine, token = self.integrity_session(app)
+        own = ["snap-y-own%d-%d" % (n, stamp) for n in range(2)]
+        with self.on_lineage(app, token):
+            stream = self.open_app_stream(app, "the app, on a licence of its own")
+            d.assert_equal(
+                "True", str(stream != early_stream), "it is a new stream beside the first one"
+            )
+            self.commit_l_snapshot(1, own[0], stream, image, None, plan)
+            text = self.commit_attempt(own[1], plan, stream, parent=(own[0], plan))
+            self.capture("POST /backups/commit (the backup after it)", text)
+            d.assert_equal("200", self.status, "and the one after it commits too")
+            # CONTROL: the check that refused these backups before still refuses a stream that is not the session's.
+            refused = self.session_api(
+                "POST",
+                "/grants",
+                {
+                    "snapshotId": "snap-y-foreign-%d" % stamp,
+                    "lineageGuid": app,
+                    "streamId": early_stream,
+                    "declaredBytes": 0,
+                    "hashes": [],
+                    "manifestBytes": 1,
+                    "chunkBytes": {},
+                },
+            )
+            self.capture("POST /backups/grants (the stream at rest, planted control)", refused)
+            d.assert_equal("403", self.status, "CONTROL: the stream at rest is still refused")
+            self.aj("code", "BACKUP_STREAM_MISMATCH", "by name")
+
+        d.assert_equal(
+            ",".join(sorted(own)),
+            ",".join(sorted(self.lineage_snapshots(app))),
+            "both later backups are listed under the app's own GUID",
+        )
+        listed = self.lineage_snapshots(source)
+        d.assert_equal("True", str(early in listed), "the first one is where it was stored")
+        for snapshot, lineage, blob in ((early, source, source_blob), (own[1], app, app_blob)):
+            restore_token = self.mint_lineage_restore_session(machine, blob)
+            out = self.work / ("restored-%s.bin" % snapshot)
+            self.run_fn(
+                "restore %s" % snapshot,
+                functools.partial(self.restore_snapshot, snapshot, out, lineage, restore_token),
+            )
+            d.assert_exit(0, "%s restores through a read grant" % snapshot)
+            d.assert_equal(want, _sha_file(out), "%s is byte-identical" % snapshot)
+
+        status = self.api("GET", "%s/status" % self.backup_api(), None, self.bearer())
+        self.capture("GET /backups/status", status)
+        replaced = {
+            wire.jstr(s.get("lineageGuid")): s.get("replaced")
+            for s in _as_list(self.field("streams", status))
+            if isinstance(s, dict) and s.get("repositoryGuid") == app
+        }
+        d.assert_equal(
+            str({app: False, source: True}),
+            str({app: replaced.get(app), source: replaced.get(source)}),
+            "the status names the stream at rest as replaced, and the other as the one in use",
+        )
+        self.real_renet_changes_lineage(source)
+
+    def real_renet_changes_lineage(self, source: str) -> None:
+        """The same change with renet's own planner, journal, uploader and restore instead of this drill's stand-in: after it the journal still names an anchor whose chunks lie under the old lineage, and a snapshot that relied on them could not be restored. The test compares every restored image byte for byte."""
+        d = self.d
+        app = str(uuid.uuid4())
+        restored, _token = self.restored_app_session(app, source)
+        own, machine, _token = self.integrity_session(app)
+        given = self.work / "lineage-change.json"
+        given.write_text(
+            json.dumps(
+                {
+                    "sessionUrl": self.session_mint_url,
+                    "machineId": machine,
+                    "app": app,
+                    "source": source,
+                    "restored": restored,
+                    "own": own,
+                }
+            )
+        )
+        ran = subprocess.run(
+            [
+                "go",
+                "test",
+                "-tags",
+                "drill",
+                "-count=1",
+                "-v",
+                "./pkg/chunkstore",
+            ],
+            cwd=paths.repo_root() / "private" / "renet",
+            env={**os.environ, "RENET_DRILL_LINEAGE_CHANGE": str(given), "TMPDIR": str(self.work)},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.capture(
+            "go test TestDrillLineageChange (renet against this server)", ran.stdout + ran.stderr
+        )
+        d.assert_equal(
+            "0", str(ran.returncode), "renet's own code backs up and restores across the change"
+        )
+        d.assert_equal(
+            "True",
+            str("--- PASS: TestDrillLineageChange" in ran.stdout),
+            "and the test really ran",
+        )
+
     # ------------------------------------------------------------------ main
 
     def refuse(self, *lines: str) -> NoReturn:
@@ -3454,10 +3660,15 @@ class Backup:
             ("v", self.leg_v_hook_order),
             ("w", self.leg_w_sample_heals),
             ("x", self.leg_x_restore_at_run),
+            # Leg y licenses and commits, so it runs before k too.
+            ("y", self.leg_y_restored_app),
             ("k", self.leg_k_lapsed_restore),
         ):
             if o.enabled(leg):
                 self.run_leg(leg, fn)
+        if not o.enabled("y"):
+            d.note("SKIPPED: leg y was not selected, so nothing here says that a restored app")
+            d.note("keeps being backed up. Run it with:  --legs %s" % o.legs_with("a", "y"))
         return d.summary()
 
     def run_leg(self, leg: str, fn: Callable[[], None]) -> None:
@@ -3515,22 +3726,29 @@ def main(argv: list[str]) -> int:
         for line in problems:
             log.error(line)
         return 1
+    if opts.commit and not selftest:
+        pinned = backup_check_trigger.pinned_run(paths.repo_root(), "backup", argv, opts.commit)
+        if pinned is not None:
+            return pinned
     drill = BackupDrill("backup", selftest=selftest, keep_work=keep_work)
     drill.commit = opts.commit
-    drill.init()
-    backup = Backup(drill, opts)
-    rc = 1
-    try:
-        rc = backup.run_all()
-    except SystemExit as exc:
-        rc = int(exc.code) if isinstance(exc.code, int) else 1
-    except (lib.GatewayError, OSError) as exc:
-        log.error(str(exc))
+    with lib.exit_on_signals():
+        drill.init()
+        backup = Backup(drill, opts)
         rc = 1
-    finally:
-        with contextlib.suppress(Exception):
-            backup.teardown_hook()
-        drill.teardown()
+        try:
+            rc = backup.run_all()
+        except SystemExit as exc:
+            rc = int(exc.code) if isinstance(exc.code, int) else 1
+            if rc != 0:
+                drill.abort("the drill stopped before its assertions finished (exit %d)" % rc)
+        except (lib.GatewayError, OSError) as exc:
+            log.error(str(exc))
+            rc = drill.abort("the drill stopped before its assertions finished: %s" % exc)
+        finally:
+            with contextlib.suppress(Exception):
+                backup.teardown_hook()
+            drill.teardown()
     # The legs half of the backup receipt (box J4): the legs this run selected, VERIFIED only on a clean, non-empty pass.
     # A refused selection ran nothing and proved nothing, so it records nothing either (the receipt on file stays what it was).
     if not backup.refused:

@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import re
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from rediacc_hooks.tests.test_wl_ci_status import ci_job, ci_run, ci_setup, write_exec
 from rediacc_hooks.tests.test_wl_ci_status import ci_rollup as ci_status_rollup
@@ -212,7 +212,7 @@ def test_160b_own_worklist_activity_resets_the_stuck_counter(wl):
     wl.env["WORKLIST_STUCK_ROUNDS"] = "2"
     wl.task(7, "pending", "long-horizon watch")
     fired = False
-    last = None
+    last: Any = None
     for index in range(1, 5):
         wl.newturn()
         wl.say("answer\n\n## Remaining\n- #7 long-horizon watch (pending)")
@@ -230,7 +230,7 @@ def test_160b_control_with_no_activity_the_detector_still_fires(wl):
     wl.env["WORKLIST_STUCK_ROUNDS"] = "2"
     wl.task(7, "pending", "long-horizon watch")
     fired = False
-    last = None
+    last: Any = None
     for _ in range(4):
         wl.newturn()
         wl.say("answer\n\n## Remaining\n- #7 long-horizon watch (pending)")

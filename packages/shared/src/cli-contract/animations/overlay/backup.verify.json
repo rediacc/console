@@ -1,0 +1,89 @@
+{
+  "command": "backup verify",
+  "family": "health-check",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.backup-verify.steps.connect.title",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "license"]
+    },
+    {
+      "id": "verify-anchor",
+      "titleKey": "console.animations.cmd.backup-verify.steps.verify-anchor.title",
+      "detailKey": "console.animations.cmd.backup-verify.steps.verify-anchor.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "items"
+    },
+    {
+      "id": "report-verdict",
+      "titleKey": "console.animations.cmd.backup-verify.steps.report-verdict.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "record-verdict",
+      "titleKey": "console.animations.cmd.backup-verify.steps.record-verdict.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "repo-ref",
+      "required": true
+    },
+    "deep": {
+      "from": "args",
+      "path": "--deep"
+    },
+    "store": {
+      "from": "args",
+      "path": "--store"
+    },
+    "status": {
+      "from": "output",
+      "path": "status",
+      "required": true
+    },
+    "level": {
+      "from": "output",
+      "path": "level"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.backup-verify.badge.verified",
+      "summaryKey": "console.animations.cmd.backup-verify.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-verify.end.failed",
+      "leftBehind": "none",
+      "cleanup": "backup repair {repo}"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet backup_verify emits no step_start events and no per-cell progress, so the anchor check (spot or full re-hash) has no step key and the --deep read shows no progress.",
+    "Modeled on the default anchor path. --store starts a background job on the server with one POST to /backups/verify and polls GET /backups/jobs/:id (no machine, no job steps) and --restore-test is its own flow; each needs its own spec.",
+    "The verdict (verified, mismatch, no-backup, failed) rides the output tail as JSON; no error_code."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/backup-storage.ts:521",
+      "packages/cli/src/commands/backup-storage.ts:536",
+      "packages/cli/src/commands/backup-storage.ts:538",
+      "packages/cli/src/commands/backup-storage.ts:540",
+      "packages/cli/src/commands/backup-store-verify.ts:40",
+      "packages/cli/src/services/jobs/steps.ts:241",
+      "packages/cli/src/services/jobs/steps.ts:273",
+      "packages/cli/src/services/jobs/steps.ts:292"
+    ]
+  }
+}

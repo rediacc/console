@@ -1,8 +1,8 @@
 import { Turnstile } from '@marsidev/react-turnstile';
 import React, { useRef, useState } from 'react';
-import { useLanguage } from '../hooks/useLanguage';
 import { captchaMessage, useCaptchaGuard } from '../hooks/useCaptchaGuard';
 import { useTranslation } from '../i18n/react';
+import type { Language } from '../i18n/types';
 import { sendContact } from '../utils/contact-submit';
 
 const INTEREST_TO_SUBJECT: Record<string, string> = {
@@ -25,16 +25,16 @@ const captchaEnabled = !!turnstileSiteKey && !ciMode;
 type FormState = 'idle' | 'loading' | 'success' | 'error';
 
 interface Props {
+  lang: Language;
   interest?: string;
 }
 
-const ContactForm: React.FC<Props> = ({ interest }) => {
+const ContactForm: React.FC<Props> = ({ lang, interest }) => {
   const initialSubject = INTEREST_TO_SUBJECT[interest ?? ''] ?? DEFAULT_SUBJECT;
   const [state, setState] = useState<FormState>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [selectedSubject, setSelectedSubject] = useState(initialSubject);
-  const currentLang = useLanguage();
-  const { t } = useTranslation(currentLang);
+  const { t } = useTranslation(lang);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -71,7 +71,7 @@ const ContactForm: React.FC<Props> = ({ interest }) => {
         email,
         subject: selectedSubject,
         message,
-        lang: currentLang,
+        lang,
         honeypot: honeypotRef.current?.value,
         turnstileToken: captcha.token,
       },

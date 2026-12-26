@@ -77,12 +77,12 @@ a `ci: { kind: 'step', workflow, job, step }` pointing at a REAL step name.
 
 Then run both meta-gates and read what they say:
 
-- `npm run check:ci-parity` - asserts the local gate set and the CI surface agree in BOTH
+- `npm run gen:gates -- --check` (check:ci-gen-gates) - asserts the local gate set and the CI surface agree in BOTH
 directions. It will catch a half-wired gate immediately, and it is picky in a useful way: `leaves` must match what package.json actually resolves to. If your npm script points at a shell wrapper, the leaf is the wrapper, not the TypeScript file it calls.
 - `npm run check:ci-gate-reachability-coverage` - asserts every manifest gate is reachable
 from `npm run ci`. A gate defined but never run is the failure mode this exists for.
 
-**Do not add `paths:` to a manifest entry to make it cheaper.** An entry without `paths` is deliberately ALWAYS selected; a half-populated path table makes `--changed` drop gates silently, which is the exact vacuity this design prevents.
+**Every gate carries a contract** (`agent/plans/PLAN-ciquick-gate-contract.md`), and `npm run check:ci-gate-contract` holds the whole lock to it: inputs (`paths`, `lists` or `names`), a reuse kind (`input`, or the `kind` of its `.ci/policy/carry-exempt.json` row, which every `env` gate needs), and a budget (the 10 s fast tier, or `budgetS` beside `slow: true`). A gate with no inputs hashes the whole tree, so every commit re-runs it; the only way to stay whole-tree is a `BLOCKER:` row in the shrink-only `.ci/policy/gate-contract-baseline.json`, and a new id there is refused. Inputs are TRACED, never typed: `npx tsx scripts/ci-runner/path-trace.ts --gate <id> --write` derives them from a strace run and records the verdict in `scripts/ci-runner/trace-ledger.ts`. A hand-typed glob that misses one read carries a green the gate never judged, so the control for a declared set is the trace: `trace-honest.ts` re-runs the gate under strace and reds a read outside its `paths`. The pre-edit guard `block_gate_contract_edit` (and its shell half) refuses a new manifest entry without the three parts, an edit that strips a gate's inputs, and any hand edit to `gates.lock.json`; the Stop hook's `gate-contract` duty owes work when the baseline grew.
 
 ## Suppressions
 

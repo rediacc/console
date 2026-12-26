@@ -487,7 +487,7 @@ describe('localExecutorService first-use onboarding', () => {
 
     expect(result.success).toBe(false);
     expect(result.errorCode).toBe('REPO_LICENSE_ISSUANCE_REQUIRED');
-    expect(result.error).toContain('rdc subscription login');
+    expect(result.error).toContain('rdc auth login');
   });
 
   it('reports no_known_repos guidance when recovery cannot match repos to local config', async () => {
@@ -702,6 +702,62 @@ describe('localExecutorService create/fork licensing flow', () => {
       expect(mockIssueRepoLicense).not.toHaveBeenCalled();
       expect(mockRefreshRepoLicenseIdentity).not.toHaveBeenCalled();
     });
+  });
+
+  // The account server counts one server setup per (machine, repository GUID) in a month, and reuses that slot when the same GUID is issued again on the same machine. So the pre-issue and the post-success identity refresh of one create, fork or commit (`repo checkout` runs as a fork) must name the SAME GUID and lineage: a refresh that drifted to another GUID would cost a second setup.
+  describe('one server setup per new repository: the two issuances name the same GUID', () => {
+    const newGuid = '22222222-3333-4444-8555-666666666666';
+    for (const [verb, functionName, params, expected] of [
+      [
+        'create',
+        'repository_create',
+        { repository: 'myrepo', size: '1G' },
+        { repositoryGuid: 'guid-1', kind: 'grand' },
+      ],
+      [
+        'fork',
+        'repository_fork',
+        { repository: 'myrepo', tag: newGuid, size: '1G' },
+        { repositoryGuid: newGuid, kind: 'fork', grandGuid: 'grand-1' },
+      ],
+      [
+        'commit',
+        'repository_commit',
+        { repository: 'myrepo', tag: newGuid, message: 'freeze', network_id: 3 },
+        { repositoryGuid: newGuid, kind: 'fork', grandGuid: 'grand-1' },
+      ],
+    ] as const) {
+      it(`${verb}: the identity refresh re-issues the GUID the pre-issue licensed`, async () => {
+        // A create names a fresh original (no lineage); fork and commit start from a fork of grand-1.
+        mockGetRepository.mockResolvedValue(
+          verb === 'create'
+            ? { repositoryGuid: 'guid-1' }
+            : { repositoryGuid: 'guid-1', grandGuid: 'grand-1' }
+        );
+        mockExec.mockResolvedValue(`${1024 * 1024 * 1024}\n`);
+
+        const result = await localExecutorService.execute({
+          functionName,
+          machineName: 'hostinger',
+          params,
+          captureOutput: true,
+        });
+
+        expect(result.success).toBe(true);
+        expect(mockIssueRepoLicense).toHaveBeenCalledTimes(1);
+        expect(mockRefreshRepoLicenseIdentity).toHaveBeenCalledTimes(1);
+        const pre = mockIssueRepoLicense.mock.calls[0];
+        const post = mockRefreshRepoLicenseIdentity.mock.calls[0];
+        // Same machine (the server keys the slot on the machine id read from it) and same GUID and lineage.
+        expect(post[0]).toBe(pre[0]);
+        expect(pre[3]).toMatchObject(expected);
+        expect(post[3]).toMatchObject({
+          repositoryGuid: pre[3].repositoryGuid,
+          kind: pre[3].kind,
+          grandGuid: pre[3].grandGuid,
+        });
+      });
+    }
   });
 
   it('refreshIdentityFor acquires a pooled connection and shares it with licensing', async () => {

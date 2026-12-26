@@ -8,6 +8,7 @@ import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js'
 import { requireStepOutput } from '../services/jobs/step-output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
+import { requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { isRepoAllowedByGrandEnv } from '../utils/grand-env.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
@@ -33,6 +34,8 @@ interface PolicySetOptions {
   pidsMax?: string;
   ramVolume?: string;
   clearLimits?: boolean;
+  egress?: string;
+  egressShells?: string;
   force?: boolean;
   debug?: boolean;
 }
@@ -173,11 +176,64 @@ interface PolicyFields {
   trim_interval_hours?: number | null;
 }
 
+/**
+ * The egress lines of a policy payload: `set --egress`/`--egress-shells` reports the stored policy as a string and its
+ * shells setting as `egress_shells`, `get` an object with the effective one and `shells`. The shells line follows the
+ * policy line.
+ */
+export function egressLine(parsed: Record<string, unknown>): string | undefined {
+  const egress = parsed.egress;
+  if (typeof egress === 'string') {
+    const policy =
+      typeof parsed.egress_pending === 'string'
+        ? t('commands.repo.policy.egress.pending', { policy: egress })
+        : t('commands.repo.policy.egress.enforced', { policy: egress });
+    // An open policy binds nothing, so its shells setting says nothing (the same rule as `get`).
+    return egress === 'open' ? policy : withShellsLine(policy, parsed.egress_shells);
+  }
+  if (egress && typeof egress === 'object') return egressStatusLine(egress as EgressStatus);
+  return undefined;
+}
+
+/** The egress status `repo policy get` reports (renet repoEgressStatus). */
+interface EgressStatus {
+  effective?: unknown;
+  shells?: unknown;
+  error?: unknown;
+  enforced?: unknown;
+}
+
+/** Append the shells line (`bound` or `exempt`) to a policy line; any other value adds nothing. */
+function withShellsLine(policyLine: string, shells: unknown): string {
+  if (shells === 'exempt') return `${policyLine}\n${t('commands.repo.policy.egress.shellsExempt')}`;
+  if (shells === 'bound') return `${policyLine}\n${t('commands.repo.policy.egress.shellsBound')}`;
+  return policyLine;
+}
+
+function egressStatusLine(status: EgressStatus): string | undefined {
+  if (typeof status.error === 'string') {
+    return t('commands.repo.policy.egress.unreadable', { error: status.error });
+  }
+  if (typeof status.effective !== 'string') return undefined;
+  const policy =
+    status.enforced === true
+      ? t('commands.repo.policy.egress.enforced', { policy: status.effective })
+      : t('commands.repo.policy.egress.effective', { policy: status.effective });
+  // An open policy binds nothing, so its shells setting says nothing.
+  return status.effective === 'open' ? policy : withShellsLine(policy, status.shells);
+}
+
 /** Render the policy payload as a settings table (effective/override/default). */
 async function renderPolicyResult(parsed: Record<string, unknown>): Promise<void> {
   const format = getOutputFormat();
   if (format !== 'table') {
     outputService.print(parsed, format);
+    return;
+  }
+  const egress = egressLine(parsed);
+  // `set --egress` alone answers with the egress result and no size settings, so there is no table to print.
+  if (typeof parsed.egress === 'string' && parsed.effective === undefined) {
+    if (egress) outputService.info(egress);
     return;
   }
 
@@ -213,6 +269,7 @@ async function renderPolicyResult(parsed: Record<string, unknown>): Promise<void
     machineDefault: cell(machineDefault, f),
   }));
   outputService.print(rows, 'table');
+  if (egress) outputService.info(egress);
 }
 
 /** The limit flags and the repository_limits_set param each maps to (PLAN-repo-resource-limits Decision 2). */
@@ -252,7 +309,7 @@ function hasSizeFlags(options: PolicySetOptions): boolean {
 
 /**
  * Refuse a limit change on a grand repository to an agent unless the operator set REDIACC_ALLOW_GRAND_REPO before the
- * agent started: the ancestry check `repo permission grant --path` makes. A limit decrease can OOM-kill the
+ * agent started: the ancestry check `repo privilege grant --path` makes. A limit decrease can OOM-kill the
  * repository's containers. A fork stays free.
  */
 function assertLimitsChangeAllowed(repo: PolicyRepo): void {
@@ -372,6 +429,35 @@ function addSizeParams(params: Record<string, unknown>, options: PolicySetOption
   if (options.trimInterval) params.trim_interval = options.trimInterval;
 }
 
+/** True when an egress flag (`--egress`, `--egress-shells`) was given. */
+function hasEgressFlags(options: PolicySetOptions): boolean {
+  return options.egress !== undefined || options.egressShells !== undefined;
+}
+
+/** An egress policy belongs to one fork; the machine-wide form has none. */
+function assertEgressRef(ref: string | undefined, options: PolicySetOptions): void {
+  if (ref) return;
+  if (options.egress !== undefined) {
+    throw new ValidationError(t('commands.repo.policy.egressNeedsRef'));
+  }
+  if (options.egressShells !== undefined) {
+    throw new ValidationError(t('commands.repo.policy.egressShellsNeedsRef'));
+  }
+}
+
+/**
+ * Add `--egress` and `--egress-shells` to the policy params; a grand repository is refused before anything runs, as
+ * renet refuses it.
+ */
+function addEgressParam(target: PolicyTarget, options: PolicySetOptions): void {
+  if (!hasEgressFlags(options)) return;
+  if (target.repo?.grand) {
+    throw new ValidationError(t('commands.repo.policy.egressGrand', { name: target.repo.name }));
+  }
+  if (options.egress !== undefined) target.params.egress = options.egress;
+  if (options.egressShells !== undefined) target.params.egress_shells = options.egressShells;
+}
+
 async function handlePolicySet(ref: string | undefined, options: PolicySetOptions): Promise<void> {
   const limitParams = limitParamsOf(options);
   const wantsLimits = Object.keys(limitParams).length > 0;
@@ -379,12 +465,14 @@ async function handlePolicySet(ref: string | undefined, options: PolicySetOption
   if (wantsLimits && !ref) {
     throw new ValidationError(t('commands.repo.policy.limitsNeedRef'));
   }
+  assertEgressRef(ref, options);
   // set is mutating, so resolve without readOnly (like `repo up`).
   const target = await resolvePolicyTarget(ref, options.machine, 'policy set', false);
   if (wantsLimits && target.repo) assertLimitsChangeAllowed(target.repo);
+  addEgressParam(target, options);
   addSizeParams(target.params, options);
 
-  if (hasSizeFlags(options) || !wantsLimits) {
+  if (hasSizeFlags(options) || hasEgressFlags(options) || !wantsLimits) {
     await runPolicyFunction('repository_policy_set', target, options.debug);
   }
   if (wantsLimits && target.repo) {
@@ -437,6 +525,13 @@ export function registerRepoPolicyCommand(repo: Command): void {
     .option('--pids-max <count>', t('commands.repo.policy.set.pidsMaxOption'))
     .option('--ram-volume <size>', t('commands.repo.policy.set.ramVolumeOption'))
     .option('--clear-limits', t('commands.repo.policy.set.clearLimitsOption'))
+    .option('--egress <policy>', t('commands.repo.policy.set.egressOption'))
+    .addOption(
+      new Option(
+        '--egress-shells <mode>',
+        t('commands.repo.policy.set.egressShellsOption')
+      ).choices(['bound', 'exempt'])
+    )
     .option('--force', t('commands.repo.policy.set.forceOption'))
     .option('-m, --machine <name>', t('commands.repo.machineOption'))
     .option('--debug', t('options.debug'))
@@ -447,6 +542,7 @@ export function registerRepoPolicyCommand(repo: Command): void {
         handleError(error);
       }
     });
+  rulesOn(policy, 'set', [requires('egress', 'ref'), requires('egress-shells', 'ref')]);
 
   policy
     .command('get')

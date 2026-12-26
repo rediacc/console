@@ -4,26 +4,487 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'dev';
+export const CLI_CONTRACT_VERSION = 'b21160abbf1ce46c';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "dev",
+  "version": "b21160abbf1ce46c",
   "languages": [
-    "ar",
-    "de",
-    "en",
-    "es",
-    "et",
-    "fr",
-    "it",
-    "ja",
-    "ko",
-    "pt",
-    "ru",
-    "tr",
-    "zh"
+    "en"
   ],
   "commands": [
+    {
+      "path": [
+        "advisory",
+        "check"
+      ],
+      "pathKey": "advisory check",
+      "domain": "advisory",
+      "group": "TOOLS",
+      "plane": "machine",
+      "descriptionKey": "commands.advisory.check.description",
+      "label": "Run an advisory's probe spec over every running container of the named repositories (every repository of the config when none is named) and print one verdict per container: exposed, vulnerable-unreachable, unaffected or unknown. The advisory's signature is verified before any probe runs. Versions are read from the package database first, so a backported distribution build reads as fixed, then from the image environment, then from the binary. No model is called, and an answer the probes cannot read is unknown, never unaffected. Exits 1 when a repository could not be read.",
+      "summaryKey": "commands.advisory.check.descriptionShort",
+      "summary": "Check repositories against an advisory",
+      "severity": "none",
+      "options": [],
+      "positionals": [
+        {
+          "name": "advisory-id",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.advisory.advisoryIdArgument",
+          "label": "Advisory id (RDC-<year>-<number>)"
+        },
+        {
+          "name": "repo-ref",
+          "kind": "repo-ref",
+          "required": false,
+          "variadic": true,
+          "descriptionKey": "commands.advisory.check.repoRefArgument",
+          "label": "Repositories to check (default: every repository of the config)"
+        }
+      ],
+      "hasSubcommands": false,
+      "destructive": false,
+      "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "timeout": "read",
+      "timeoutMs": 120000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs one inspect and up to sixteen probe commands per container across every repository named, from the operator side, so there is no single machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "repo-ref"
+    },
+    {
+      "path": [
+        "advisory",
+        "import"
+      ],
+      "pathKey": "advisory import",
+      "domain": "advisory",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.advisory.import.description",
+      "label": "Verify every entry of an advisory feed file under the shipped signing keys and store the entries for this config, for an install that cannot reach the feed. One entry that does not verify refuses the whole file and nothing is stored. A stored advisory is replaced only by a higher revision.",
+      "summaryKey": "commands.advisory.import.descriptionShort",
+      "summary": "Import a signed advisory feed file",
+      "severity": "caution",
+      "options": [],
+      "positionals": [
+        {
+          "name": "file",
+          "kind": "file",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.advisory.import.fileArgument",
+          "label": "Feed file: a feed page, a list of signed entries, or one signed entry"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "mcpExcludeReason": "Stores an advisory feed file from the caller's own disk into the caller's local advisory store.",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "advisory",
+        "list"
+      ],
+      "pathKey": "advisory list",
+      "domain": "advisory",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.advisory.list.description",
+      "label": "List the curated advisories of the account server's signed feed and of the feed files imported with rdc advisory import. Each entry is verified under the shipped signing keys; an entry that does not verify is reported on stderr and left out. A feed that cannot be reached is reported, and the imported advisories still answer.",
+      "summaryKey": "commands.advisory.list.descriptionShort",
+      "summary": "List curated advisories",
+      "severity": "none",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "destructive": false,
+      "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "timeout": "read",
+      "timeoutMs": 120000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "advisory",
+        "show"
+      ],
+      "pathKey": "advisory show",
+      "domain": "advisory",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.advisory.show.description",
+      "label": "Show one curated advisory: severity, the KEV flag, source ids, components, the probe spec and its publication. The advisory is verified under the shipped signing keys first.",
+      "summaryKey": "commands.advisory.show.descriptionShort",
+      "summary": "Show one curated advisory",
+      "severity": "none",
+      "options": [],
+      "positionals": [
+        {
+          "name": "advisory-id",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.advisory.advisoryIdArgument",
+          "label": "Advisory id (RDC-<year>-<number>)"
+        }
+      ],
+      "hasSubcommands": false,
+      "destructive": false,
+      "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "timeout": "read",
+      "timeoutMs": 120000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "auth",
+        "login"
+      ],
+      "pathKey": "auth login",
+      "domain": "auth",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.auth.login.description",
+      "label": "Authenticate via browser or API token",
+      "summaryKey": "commands.auth.login.descriptionShort",
+      "summary": "Authenticate via browser or API token",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "-t, --token <source>",
+          "long": "token",
+          "short": "t",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "sensitive": true,
+          "descriptionKey": "options.apiToken",
+          "label": "Read the API token (rdt_...) from stdin: pass `-` (a token value on the command line is refused)."
+        },
+        {
+          "flags": "--token-env <var>",
+          "long": "token-env",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.auth.login.optionTokenEnv",
+          "label": "Read the API token from this environment variable instead of stdin"
+        },
+        {
+          "flags": "--password-stdin",
+          "long": "password-stdin",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.auth.login.optionPasswordStdin",
+          "label": "Sign in headlessly with the account password read from stdin (REDIACC_LOGIN_EMAIL required)"
+        },
+        {
+          "flags": "--server <url>",
+          "long": "server",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "url",
+          "tier": "advanced",
+          "descriptionKey": "options.serverUrl",
+          "label": "Account server URL"
+        },
+        {
+          "flags": "--org <id>",
+          "long": "org",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.auth.login.optionOrg",
+          "label": "Bind the login to this organization id (default: REDIACC_LOGIN_ORG)"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "auth",
+        "logout"
+      ],
+      "pathKey": "auth logout",
+      "domain": "auth",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.auth.logout.description",
+      "label": "Sign out on this device: remove the stored login and revoke it on the account server",
+      "summaryKey": "commands.auth.logout.descriptionShort",
+      "summary": "Sign out on this device and revoke its login",
+      "severity": "destructive",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "auth",
+        "register"
+      ],
+      "pathKey": "auth register",
+      "domain": "auth",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.auth.register.description",
+      "label": "Create an account in the browser (email pre-filled) and log in",
+      "summaryKey": "commands.auth.register.descriptionShort",
+      "summary": "Create an account in the browser (email pre-filled) and log in",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--email <address>",
+          "long": "email",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": true,
+          "defaultValue": null,
+          "tier": "common",
+          "descriptionKey": "commands.auth.register.optionEmail",
+          "label": "Email address to pre-fill on the sign-up page"
+        },
+        {
+          "flags": "--server <url>",
+          "long": "server",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "url",
+          "tier": "advanced",
+          "descriptionKey": "options.serverUrl",
+          "label": "Account server URL"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "auth",
+        "status"
+      ],
+      "pathKey": "auth status",
+      "domain": "auth",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.auth.status.description",
+      "label": "Show who this device is signed in as: the config, the account server, the organization, team and subscription of the token, and where the token comes from. Read locally; the plan and its licenses are under rdc plan status.",
+      "summaryKey": "commands.auth.status.descriptionShort",
+      "summary": "Show the identity, account server and token of this device",
+      "severity": "none",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "auth",
+        "token"
+      ],
+      "pathKey": "auth token",
+      "domain": "auth",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.auth.token.description",
+      "label": "Mint a short-lived proxy:exec token from this device's login, for --proxy",
+      "summaryKey": "commands.auth.token.descriptionShort",
+      "summary": "Mint a short-lived proxy:exec token from this device's login, for --proxy",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--json",
+          "long": "json",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.auth.token.jsonOption",
+          "label": "Print JSON with the token and its expiresAt"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
     {
       "path": [
         "backup",
@@ -34,7 +495,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.backup.browse.description",
-      "label": "List the files a repository contains. By default this is a local read-only walk of the repository image: no account server and no network. An encrypted repository must be mounted, or have its keyfile deployed, before it can be opened; browse says so rather than listing nothing. With --at <time|snapshot>, it lists the file listing stored with a chunk-store snapshot instead, without restoring it.",
+      "label": "List the files a repository contains. By default this is a local read-only walk of the repository image: no account server and no network. An encrypted repository must be mounted, or have its keyfile deployed, before it can be opened; browse says so rather than listing nothing. With --at <time|snapshot>, it lists the file listing stored with a backup snapshot instead, without restoring it.",
+      "summaryKey": "commands.backup.browse.descriptionShort",
+      "summary": "List the files a repository, or a stored snapshot with --at, contains",
+      "severity": "none",
       "options": [
         {
           "flags": "--path <subdir>",
@@ -79,7 +543,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.browse.optionAt",
-          "label": "List the snapshot taken at or before this time, or this snapshot id (reads the chunk store)"
+          "label": "List the snapshot of this repository taken at or before this time, or this snapshot id (reads the backup store). Name a fork as name:tag"
         },
         {
           "flags": "--from <storeId>",
@@ -115,8 +579,27 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "from",
+          "needs": [
+            "at"
+          ]
+        }
+      ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -136,8 +619,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "machine",
-      "descriptionKey": "commands.backup.cancel.description",
+      "descriptionKey": "commands.backup.cancel.descriptionShort",
       "label": "Cancel a running backup on a remote machine",
+      "summaryKey": "commands.backup.cancel.descriptionShort",
+      "summary": "Cancel a running backup on a remote machine",
+      "severity": "caution",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -179,6 +665,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -199,7 +695,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.backup.check.description",
-      "label": "Prove a stored snapshot opens with the passphrase by restoring one file",
+      "label": "Prove that the newest snapshot of this repository from its machine opens with the passphrase, by restoring one file. Forks have snapshots of their own; check one as name:tag",
+      "summaryKey": "commands.backup.check.descriptionShort",
+      "summary": "Prove a stored snapshot opens with the passphrase by restoring one file",
+      "severity": "none",
       "options": [
         {
           "flags": "--path <file>",
@@ -238,12 +737,22 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "reads a listing and restores a file with the repository credential, which stays where the config lives",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Drives several renet calls from the operator side with a credential the config holds, so there is no single machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -259,7 +768,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.backup.churn.description",
-      "label": "Measure how much of a repository image changes between runs, project the upload per cell size and recommend one. A reflink base is kept on the machine while it runs and is always removed.",
+      "label": "Measure how much of a repository image changes between runs, project the upload per cell size and recommend one. A temporary baseline is kept on the machine while it runs and is always removed.",
+      "summaryKey": "commands.backup.churn.descriptionShort",
+      "summary": "Measure repository churn and recommend a cell size",
+      "severity": "none",
       "options": [
         {
           "flags": "--samples <n>",
@@ -306,10 +818,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "mcpExcludeReason": "Waits minutes to hours between probes and holds a reflink base on the machine until it ends; run it from a terminal.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "a client-side loop of probes that can run for hours, and it must forget its base when it ends",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.backupChurn",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -326,7 +849,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.backup.download.description",
-      "label": "Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, updates the local copy in place by rsync delta, resumes after an interruption, and verifies the result by sha256.",
+      "label": "Copy repository images from a machine to a local directory or an external drive. Each run takes a fresh snapshot held only while the session lives, writes a file of its own, resumes after an interruption, and verifies the result by sha256.",
+      "summaryKey": "commands.backup.download.descriptionShort",
+      "summary": "Copy repository images to a local directory or drive",
+      "severity": "caution",
       "options": [
         {
           "flags": "--to <dir>",
@@ -337,7 +863,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "common",
           "descriptionKey": "commands.backup.download.optionTo",
-          "label": "Existing, writable directory that receives <machine>/<name>.<tag>.img (never created)"
+          "label": "Existing, writable directory that receives <machine>/<name>.<tag>.<time>.img, or <name>.<tag>.<snapshot>.img with --store (never created)"
         },
         {
           "flags": "--all",
@@ -396,8 +922,8 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.backup.download.optionCheckpoint",
-          "label": "Checkpoint and freeze the repository before the snapshot (hot backup)"
+          "descriptionKey": "commands.repo.down.checkpointOption",
+          "label": "Not accepted in this version. The app starts from its disk"
         },
         {
           "flags": "--retries <n>",
@@ -452,7 +978,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.download.optionAt",
-          "label": "With --store, the snapshot to fetch: a time (ISO 8601) or a snapshot id (default: the newest)"
+          "label": "With --store, the snapshot to fetch: a time (ISO 8601) or a snapshot id (default: the newest of the named repository; name a fork as name:tag)"
         },
         {
           "flags": "--from <storeId>",
@@ -464,6 +990,17 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.backup.download.optionFrom",
           "label": "With --store, read from this backup store instead of the best-ranked one; it never falls back to another store"
+        },
+        {
+          "flags": "--update [file]",
+          "long": "update",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.backup.download.optionUpdate",
+          "label": "Turn an older copy in the target into the snapshot fetched: the file named, or the newest one. Saves transfer and space, and the older copy no longer exists afterwards"
         }
       ],
       "positionals": [
@@ -477,11 +1014,22 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Requires local filesystem paths on the MCP host. Run it from the CLI.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Copies the repository image to a local directory with a client-side rsync; a remote executor would write the image onto its own disk. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.backupDownload",
       "detachable": false,
       "machineOption": "machine",
       "repoOption": null,
@@ -498,8 +1046,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "other",
-      "descriptionKey": "commands.backup.immutability.set.description",
+      "descriptionKey": "commands.backup.immutability.set.descriptionShort",
       "label": "Set the delayed-deletion window in days (0 to 30)",
+      "summaryKey": "commands.backup.immutability.set.descriptionShort",
+      "summary": "Set the delayed-deletion window in days (0 to 30)",
+      "severity": "caution",
       "options": [],
       "positionals": [
         {
@@ -512,10 +1063,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Changes how long a delete waits before it takes effect, which is the operator's safety window and not an agent's to move.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -532,19 +1094,32 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "other",
-      "descriptionKey": "commands.backup.immutability.show.description",
+      "descriptionKey": "commands.backup.immutability.show.descriptionShort",
       "label": "Show the delayed-deletion window in force",
+      "summaryKey": "commands.backup.immutability.show.descriptionShort",
+      "summary": "Show the delayed-deletion window in force",
+      "severity": "none",
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -561,6 +1136,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.backup.list.description",
       "label": "List backup artifacts on a machine.",
+      "summaryKey": "commands.backup.list.descriptionShort",
+      "summary": "List backup artifacts on a machine",
+      "severity": "none",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -612,6 +1190,14 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "anyOf",
+          "names": [
+            "machine"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc backup list -m prod-1",
@@ -649,6 +1235,16 @@ export const CLI_CONTRACT: CliContract = {
       },
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -669,7 +1265,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "other",
       "descriptionKey": "commands.backup.manifests.description",
-      "label": "List backup snapshot manifests recorded on the server",
+      "label": "List backup snapshot manifests recorded on the server, each with the repository and the machine it came from. A named repository is listed with its forks and with every machine it was on",
+      "summaryKey": "commands.backup.manifests.descriptionShort",
+      "summary": "List backup snapshot manifests recorded on the server",
+      "severity": "none",
       "options": [
         {
           "flags": "--limit <n>",
@@ -718,12 +1317,22 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -739,7 +1348,14 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "other",
       "descriptionKey": "commands.backup.purge.description",
-      "label": "Delete every stored backup snapshot of a repository from the chunk store at once. The repository itself is kept.",
+      "label": "Delete every stored backup snapshot of a repository from the backup store, after the account's delay for deletions (7 days by default). The repository itself is kept.",
+      "summaryKey": "commands.backup.purge.descriptionShort",
+      "summary": "Delete every stored backup snapshot of a repository",
+      "severity": "destructive",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--lineage <guid>",
@@ -798,11 +1414,22 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Deletes every stored snapshot of a repository at once; a wrong call discards all of its backups.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -818,8 +1445,15 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "other",
-      "descriptionKey": "commands.backup.reconcile.description",
-      "label": "Reset a repository's stored-bytes ledger to what the store actually holds (never deletes a chunk)",
+      "descriptionKey": "commands.backup.reconcile.descriptionShort",
+      "label": "Reset a repository's stored-bytes ledger to what the store holds (never deletes backup data)",
+      "summaryKey": "commands.backup.reconcile.descriptionShort",
+      "summary": "Reset a repository's stored-bytes ledger to what the store holds (never deletes backup data)",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--dry-run",
@@ -857,12 +1491,22 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -877,8 +1521,15 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "machine",
-      "descriptionKey": "commands.backup.repair.description",
-      "label": "Re-upload chunks the store lost or holds wrong, from this machine's anchor",
+      "descriptionKey": "commands.backup.repair.descriptionShort",
+      "label": "Re-upload backup data the store lost or holds wrong, from this machine's copy",
+      "summaryKey": "commands.backup.repair.descriptionShort",
+      "summary": "Re-upload backup data the store lost or holds wrong, from this machine's copy",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--dry-run",
@@ -916,12 +1567,22 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Deletes bad chunks on the account with the caller's backup:manage token, then re-uploads from the machine; a remote executor holds neither the token nor the caller's config. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Drives several renet calls from the operator side with a token and credential the config holds, so there is no single machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -938,6 +1599,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.backup.restore.description",
       "label": "Turn a backup artifact into a live repository. Placement is stated here.",
+      "summaryKey": "commands.backup.restore.descriptionShort",
+      "summary": "Turn a backup artifact into a live repository",
+      "severity": "caution",
       "options": [
         {
           "flags": "--as <name>",
@@ -988,7 +1652,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.restore.optionAt",
-          "label": "Restore a point-in-time: a snapshot id or an RFC3339 time (chunk-store restore)"
+          "label": "Restore a point in time from the backup store: a snapshot id, or an RFC3339 time, which is looked up in the backups of this repository from this machine"
         },
         {
           "flags": "--from <storeId>",
@@ -1010,7 +1674,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.restore.optionAnyStream",
-          "label": "With --at, also consider snapshots written by other machines and forks of this lineage (default: only this repo on its source machine)"
+          "label": "With --at, choose from the backups of the whole family: forks and other machines too. Lists each with repository, machine and time, and asks which one; where nobody can be asked it ends with that list. With a snapshot id, a script says with it that the id is meant although it is not of the named repository"
         },
         {
           "flags": "--no-seed",
@@ -1021,7 +1685,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.restore.optionNoSeed",
-          "label": "Fetch every chunk from the store instead of reusing local anchors or repository images (proves the store is readable)"
+          "label": "Fetch all data from the backup store instead of reusing data already on the machine (proves the store is readable)"
         },
         {
           "flags": "--allow-unopenable",
@@ -1043,7 +1707,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.restore.optionSalvage",
-          "label": "Continue past lost or corrupt chunks and leave their cells as holes (needs --as)"
+          "label": "Continue past lost or corrupt backup data and leave the affected ranges empty (needs --as)"
         },
         {
           "flags": "--path <file-or-dir>",
@@ -1138,20 +1802,76 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "salvage",
+          "needs": [
+            "as"
+          ]
+        },
+        {
+          "kind": "excludes",
+          "name": "salvage",
+          "conflicts": [
+            "path",
+            "to"
+          ]
+        },
+        {
+          "kind": "requires",
+          "name": "to",
+          "needs": [
+            "path"
+          ]
+        },
+        {
+          "kind": "requires",
+          "name": "path",
+          "needs": [
+            "at"
+          ]
+        },
+        {
+          "kind": "excludes",
+          "name": "path",
+          "conflicts": [
+            "as",
+            "up",
+            "health-window",
+            "health-timeout",
+            "datastore"
+          ]
+        },
+        {
+          "kind": "shape",
+          "name": "artifact-ref",
+          "shape": "place"
+        },
+        {
+          "kind": "oneOf",
+          "names": [
+            "machine",
+            "datastore"
+          ],
+          "required": true,
+          "unless": "path"
+        }
+      ],
       "examples": [
         {
-          "command": "rdc backup restore shop -m prod-1",
+          "command": "rdc backup restore shop@backup-1 -m prod-1",
           "values": {
-            "artifact-ref": "shop",
+            "artifact-ref": "shop@backup-1",
             "machine": "prod-1"
           },
           "descriptionKey": "commands.backup.restore.examples.basic",
           "label": "Restore a backup onto a machine."
         },
         {
-          "command": "rdc backup restore shop --as shop-restored -m prod-1 --up",
+          "command": "rdc backup restore shop@backup-1 --as shop-restored -m prod-1 --up",
           "values": {
-            "artifact-ref": "shop",
+            "artifact-ref": "shop@backup-1",
             "as": "shop-restored",
             "machine": "prod-1",
             "up": "true"
@@ -1167,9 +1887,23 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "grandGuard": true,
+      "createsGrand": {
+        "namePositional": "artifact-ref",
+        "nameOption": "as"
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -1189,6 +1923,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "other",
       "descriptionKey": "commands.backup.retention.description",
       "label": "Show the snapshot retention policy the server is enforcing.",
+      "summaryKey": "commands.backup.retention.descriptionShort",
+      "summary": "Show the snapshot retention policy the server is enforcing",
+      "severity": "none",
       "options": [],
       "positionals": [
         {
@@ -1203,12 +1940,22 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": true,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -1226,6 +1973,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "other",
       "descriptionKey": "commands.backup.retention.clear.description",
       "label": "Remove the declared policy, so the plan or server default applies again.",
+      "summaryKey": "commands.backup.retention.clear.descriptionShort",
+      "summary": "Remove the declared policy, so the plan or server default applies again",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--stream <id>",
@@ -1250,10 +2000,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "mcpExcludeReason": "Removes the policy entirely; the blast radius of getting it wrong is the operator keeping or losing every snapshot of a repository.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -1272,6 +2033,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "other",
       "descriptionKey": "commands.backup.retention.preview.description",
       "label": "Show which snapshots the next sweep would delete and the space it would free.",
+      "summaryKey": "commands.backup.retention.preview.descriptionShort",
+      "summary": "Show which snapshots the next sweep would delete and the space it would free",
+      "severity": "none",
       "options": [],
       "positionals": [
         {
@@ -1286,12 +2050,22 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -1309,6 +2083,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "other",
       "descriptionKey": "commands.backup.retention.set.description",
       "label": "Declare how many snapshots to keep. Every knob is replaced, not merged.",
+      "summaryKey": "commands.backup.retention.set.descriptionShort",
+      "summary": "Declare how many snapshots to keep",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--keep-last <n>",
@@ -1410,10 +2187,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "mcpExcludeReason": "Declares what the server deletes, and replaces every knob rather than merging, so a partial call silently discards retained snapshots.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -1431,6 +2219,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.backup.run.description",
       "label": "Run a backup now.",
+      "summaryKey": "commands.backup.run.descriptionShort",
+      "summary": "Run a backup now",
+      "severity": "caution",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -1446,6 +2237,20 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "common",
           "descriptionKey": "options.machine",
           "label": "Machine name"
+        },
+        {
+          "flags": "--repo <name>",
+          "long": "repo",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "repo"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.backup.run.optionRepo",
+          "label": "Back up only this repository (name or name:tag)"
         },
         {
           "flags": "--debug",
@@ -1489,13 +2294,23 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
       "machineOption": "machine",
-      "repoOption": null,
+      "repoOption": "repo",
       "machinePositional": null,
       "repoPositional": null
     },
@@ -1508,8 +2323,15 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "machine",
-      "descriptionKey": "commands.backup.schedule.description",
-      "label": "Deploy backup schedule to a remote machine (systemd timers)",
+      "descriptionKey": "commands.backup.schedule.descriptionShort",
+      "label": "Deploy a backup schedule to a remote machine",
+      "summaryKey": "commands.backup.schedule.descriptionShort",
+      "summary": "Deploy a backup schedule to a remote machine",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -1560,6 +2382,17 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Clear failed state on touched services after a successful deploy (off by default, preserves failure signal)"
         },
         {
+          "flags": "--adopt-origin",
+          "long": "adopt-origin",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.backup.schedule.optionAdoptOrigin",
+          "label": "Move the deployed units to this config's account server (without it, a push that would change the server the units are held to is refused)"
+        },
+        {
           "flags": "--debug",
           "long": "debug",
           "valueTaking": false,
@@ -1573,6 +2406,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "permit",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Installs systemd backup timers on a machine; use CLI directly.",
       "interactive": false,
       "proxyCapable": true,
@@ -1591,8 +2434,15 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "machine",
-      "descriptionKey": "commands.backup.snapshot.description",
-      "label": "Upload a chunk-store snapshot: full inventory first, changed cells after",
+      "descriptionKey": "commands.backup.snapshot.descriptionShort",
+      "label": "Upload a backup snapshot: everything the first time, only what changed after that",
+      "summaryKey": "commands.backup.snapshot.descriptionShort",
+      "summary": "Upload a backup snapshot: everything the first time, only what changed after that",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--reseed",
@@ -1636,7 +2486,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.snapshot.optionAcceptIdentityChange",
-          "label": "Take this image as the new baseline when its LUKS identity changed or it shrank; uploads a full snapshot"
+          "label": "Take this image as the new baseline when its encryption identity changed or it shrank; uploads a full snapshot"
         },
         {
           "flags": "--bwlimit <rate>",
@@ -1659,7 +2509,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.snapshot.optionParallelism",
-          "label": "Number of chunks uploaded at once (default 4)"
+          "label": "Number of parallel uploads (default 4)"
         },
         {
           "flags": "--read-bwlimit <rate>",
@@ -1670,7 +2520,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.snapshot.optionReadBwlimit",
-          "label": "Read cap for hashing and cell reads: same units as --bwlimit; default 50M, 0 = unlimited"
+          "label": "Disk read cap while the snapshot reads the repository: same units as --bwlimit; default 50M, 0 = unlimited"
         },
         {
           "flags": "--hash-parallelism <n>",
@@ -1681,7 +2531,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.snapshot.optionHashParallelism",
-          "label": "Cells hashed at once (default 1; 0 = one per CPU, up to 16)"
+          "label": "Parallel hashing workers (default 1; 0 = one per CPU, up to 16)"
         },
         {
           "flags": "--cpu-limit <percent>",
@@ -1719,8 +2569,19 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
+      "readsGrandOnly": true,
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -1741,6 +2602,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "other",
       "descriptionKey": "commands.backup.snapshots.delete.description",
       "label": "Delete one stored snapshot; its exclusive data is freed by the next garbage collection.",
+      "summaryKey": "commands.backup.snapshots.delete.descriptionShort",
+      "summary": "Delete one stored snapshot; its exclusive data is freed by the next garbage collection",
+      "severity": "destructive",
       "options": [],
       "positionals": [
         {
@@ -1757,14 +2621,25 @@ export const CLI_CONTRACT: CliContract = {
           "required": true,
           "variadic": false,
           "descriptionKey": "commands.backup.snapshots.snapshotIdArgument",
-          "label": "Snapshot id (see rdc backup manifests)"
+          "label": "Whole snapshot id (see rdc backup manifests -o json)"
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "mcpExcludeReason": "Deletes snapshots outright; like a retention mutation, a wrong call discards backups the operator meant to keep.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -1781,7 +2656,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.backup.status.description",
-      "label": "Show backup status and timer state on a remote machine",
+      "label": "Show backup status and timer state on a remote machine. Names each repository whose own backup is overdue (exit code 1), and each that has no backup of its own",
+      "summaryKey": "commands.backup.status.descriptionShort",
+      "summary": "Show backup status and timer state on a remote machine",
+      "severity": "none",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -1823,6 +2701,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -1843,8 +2731,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "config",
-      "descriptionKey": "commands.backup.strategy.bind.description",
+      "descriptionKey": "commands.backup.strategy.bind.descriptionShort",
       "label": "Bind a backup strategy to a machine so its schedule is deployed there",
+      "summaryKey": "commands.backup.strategy.bind.descriptionShort",
+      "summary": "Bind a backup strategy to a machine so its schedule is deployed there",
+      "severity": "caution",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -1873,11 +2764,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "permit",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Backup policy mutation; use CLI directly.",
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": "machine",
       "repoOption": null,
       "machinePositional": null,
@@ -1893,19 +2794,32 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "config",
-      "descriptionKey": "commands.backup.strategy.list.description",
+      "descriptionKey": "commands.backup.strategy.list.descriptionShort",
       "label": "List all backup strategies",
+      "summaryKey": "commands.backup.strategy.list.descriptionShort",
+      "summary": "List all backup strategies",
+      "severity": "none",
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -1921,8 +2835,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "config",
-      "descriptionKey": "commands.backup.strategy.remove.description",
+      "descriptionKey": "commands.backup.strategy.remove.descriptionShort",
       "label": "Remove a backup strategy or destination",
+      "summaryKey": "commands.backup.strategy.remove.descriptionShort",
+      "summary": "Remove a backup strategy or destination",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--destination <name>",
@@ -1958,11 +2875,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "mcpExcludeReason": "Backup policy mutation; use CLI directly.",
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -1978,8 +2905,15 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "config",
-      "descriptionKey": "commands.backup.strategy.set.description",
+      "descriptionKey": "commands.backup.strategy.set.descriptionShort",
       "label": "Create or update a backup strategy",
+      "summaryKey": "commands.backup.strategy.set.descriptionShort",
+      "summary": "Create or update a backup strategy",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--destination <name>",
@@ -1990,7 +2924,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.strategy.set.optionDestination",
-          "label": "Destination name within the strategy. Creates a Rediacc chunk-store destination"
+          "label": "Destination name within the strategy. Creates a Rediacc backup store destination"
         },
         {
           "flags": "--target <storeId>",
@@ -2084,7 +3018,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.strategy.set.optionInclude",
-          "label": "Only back up these repos (comma-separated names)"
+          "label": "Only back up these repos (comma-separated): name is the original, name:tag one fork, name:* the original and its forks"
         },
         {
           "flags": "--exclude <repos>",
@@ -2095,7 +3029,29 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.strategy.set.optionExclude",
-          "label": "Exclude these repos from backup (comma-separated names)"
+          "label": "Exclude these repos from backup (comma-separated names; name:* also excludes its forks)"
+        },
+        {
+          "flags": "--include-forks",
+          "long": "include-forks",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.backup.strategy.set.optionIncludeForks",
+          "label": "Also back up the forks of every repository the strategy covers"
+        },
+        {
+          "flags": "--no-include-forks",
+          "long": "no-include-forks",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.backup.strategy.set.optionNoIncludeForks",
+          "label": "Back up originals only (the default)"
         },
         {
           "flags": "--retention <spec>",
@@ -2197,6 +3153,29 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "target",
+          "needs": [
+            "destination"
+          ]
+        },
+        {
+          "kind": "requires",
+          "name": "replicate-from",
+          "needs": [
+            "destination"
+          ]
+        },
+        {
+          "kind": "excludes",
+          "name": "destination",
+          "conflicts": [
+            "read-bwlimit"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc backup strategy set nightly --cron \"0 3 * * *\" --mode hot",
@@ -2224,11 +3203,34 @@ export const CLI_CONTRACT: CliContract = {
         "configure",
         "cron"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "permit",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "retention"
+            ],
+            "class": "U",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "click",
+              "fork": "click"
+            }
+          }
+        ]
+      },
       "mcpExcludeReason": "Backup policy mutation; use CLI directly.",
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -2244,8 +3246,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "config",
-      "descriptionKey": "commands.backup.strategy.show.description",
+      "descriptionKey": "commands.backup.strategy.show.descriptionShort",
       "label": "Show backup strategy details",
+      "summaryKey": "commands.backup.strategy.show.descriptionShort",
+      "summary": "Show backup strategy details",
+      "severity": "none",
       "options": [],
       "positionals": [
         {
@@ -2260,12 +3265,22 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -2281,8 +3296,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "config",
-      "descriptionKey": "commands.backup.strategy.unbind.description",
+      "descriptionKey": "commands.backup.strategy.unbind.descriptionShort",
       "label": "Unbind a backup strategy from a machine",
+      "summaryKey": "commands.backup.strategy.unbind.descriptionShort",
+      "summary": "Unbind a backup strategy from a machine",
+      "severity": "caution",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -2311,11 +3329,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "permit",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Backup policy mutation; use CLI directly.",
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": "machine",
       "repoOption": null,
       "machinePositional": null,
@@ -2331,8 +3359,15 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "machine",
-      "descriptionKey": "commands.backup.tocKey.sync.description",
+      "descriptionKey": "commands.backup.tocKey.sync.descriptionShort",
       "label": "Install the repository's listing key on its machine, or replace a different one",
+      "summaryKey": "commands.backup.tocKey.sync.descriptionShort",
+      "summary": "Install the repository's listing key on its machine, or replace a different one",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--replace",
@@ -2368,14 +3403,24 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
-      "destructive": false,
+      "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "derives the public key from the repository credential, which stays where the config lives",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Drives several renet calls from the operator side with a credential the config holds, so there is no single machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -2390,8 +3435,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "other",
-      "descriptionKey": "commands.backup.undelete.description",
+      "descriptionKey": "commands.backup.undelete.descriptionShort",
       "label": "Cancel a delayed snapshot delete before it takes effect",
+      "summaryKey": "commands.backup.undelete.descriptionShort",
+      "summary": "Cancel a delayed snapshot delete before it takes effect",
+      "severity": "caution",
       "options": [],
       "positionals": [
         {
@@ -2400,18 +3448,28 @@ export const CLI_CONTRACT: CliContract = {
           "required": true,
           "variadic": false,
           "descriptionKey": "commands.backup.snapshots.snapshotIdArgument",
-          "label": "Snapshot id (see rdc backup manifests)"
+          "label": "Whole snapshot id (see rdc backup manifests -o json)"
         }
       ],
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -2427,7 +3485,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.backup.upload.description",
-      "label": "Send a local repository image, made by 'rdc backup download', to a machine and register it as a new repository. The transfer resumes after an interruption, and the machine checks the sha256 and the LUKS header before the image is placed.",
+      "label": "Send a local repository image, made by 'rdc backup download', to a machine and register it as a new repository. The transfer resumes after an interruption, and the machine checks the sha256 and that the file is an encrypted repository image before it is placed.",
+      "summaryKey": "commands.backup.upload.descriptionShort",
+      "summary": "Send a downloaded repository image to a machine",
+      "severity": "caution",
       "options": [
         {
           "flags": "--to <machine>",
@@ -2547,11 +3608,22 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Requires local filesystem paths on the MCP host. Run it from the CLI.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Sends a local image file with a client-side rsync and registers the repository in the local config; a remote executor cannot see the file. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.backupUpload",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -2567,19 +3639,32 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "other",
-      "descriptionKey": "commands.backup.usage.description",
+      "descriptionKey": "commands.backup.usage.descriptionShort",
       "label": "Show backup storage quota, stored bytes, and per-repo usage",
+      "summaryKey": "commands.backup.usage.descriptionShort",
+      "summary": "Show backup storage quota, stored bytes, and per-repo usage",
+      "severity": "none",
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -2594,8 +3679,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "backup",
       "group": "INFRASTRUCTURE",
       "plane": "machine",
-      "descriptionKey": "commands.backup.verify.description",
-      "label": "Verify a repository's backup anchor against the chunk store",
+      "descriptionKey": "commands.backup.verify.descriptionShort",
+      "label": "Verify a repository's backup anchor against the backup store",
+      "summaryKey": "commands.backup.verify.descriptionShort",
+      "summary": "Verify a repository's backup anchor against the backup store",
+      "severity": "none",
       "options": [
         {
           "flags": "--deep",
@@ -2606,7 +3694,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.verify.optionDeep",
-          "label": "Re-hash every recorded cell (full verification) instead of a sampled check"
+          "label": "Re-hash all recorded data (full verification) instead of a sampled check"
         },
         {
           "flags": "--store",
@@ -2617,7 +3705,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.backup.verify.optionStore",
-          "label": "Have the server re-hash every stored chunk of this repository and name any missing or corrupt one"
+          "label": "Have the server re-hash all stored data of this repository, its forks and its copies on other machines, and name any missing or corrupt part"
         },
         {
           "flags": "--restore-test",
@@ -2664,8 +3752,56 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "restore-to",
+          "needs": [
+            "restore-test"
+          ]
+        },
+        {
+          "kind": "excludes",
+          "name": "restore-test",
+          "conflicts": [
+            "deep",
+            "store"
+          ]
+        },
+        {
+          "kind": "oneOf",
+          "names": [
+            "deep",
+            "store"
+          ],
+          "required": false
+        }
+      ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "restore-test"
+            ],
+            "class": "R",
+            "severity": "caution",
+            "permitKind": {
+              "grand": "click",
+              "fork": "click"
+            }
+          }
+        ]
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -2687,6 +3823,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.cluster.create.description",
       "label": "Declare and provision a cluster: machines, Ceph pools, and Kubernetes. Pass --provider and --pool to declare in one step; a bare create provisions a cluster already declared.",
+      "summaryKey": "commands.cluster.create.descriptionShort",
+      "summary": "Provision a configured cluster",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--provider <provider>",
@@ -2770,7 +3909,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.cluster.create.netNameOption",
-          "label": "KVM: libvirt network for this cluster (e.g. renet12)"
+          "label": "KVM: libvirt network for this cluster (e.g. lab-net12)"
         },
         {
           "flags": "--net-base <prefix>",
@@ -2880,6 +4019,17 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Ceph rbd pool for the anchor control datastore (ceph backend)"
         },
         {
+          "flags": "--embedded-registry",
+          "long": "embedded-registry",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.cluster.create.embeddedRegistryOption",
+          "label": "Enable the k3s embedded (Spegel) registry on the control plane"
+        },
+        {
           "flags": "--debug",
           "long": "debug",
           "valueTaking": false,
@@ -2902,21 +4052,40 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "provider",
+          "needs": [
+            "pool"
+          ]
+        },
+        {
+          "kind": "requires",
+          "name": "declare-only",
+          "needs": [
+            "provider"
+          ]
+        }
+      ],
       "examples": [
         {
-          "command": "rdc cluster create k8s-main --provider hetzner",
+          "command": "rdc cluster create k8s-main --provider hetzner --pool k8s:k8s-server:3",
           "values": {
             "cluster": "k8s-main",
-            "provider": "hetzner"
+            "provider": "hetzner",
+            "pool": "k8s:k8s-server:3"
           },
           "descriptionKey": "commands.cluster.create.examples.basic",
           "label": "Create a cluster on a provider."
         },
         {
-          "command": "rdc cluster create k8s-main --declare-only --control-node prod-1",
+          "command": "rdc cluster create k8s-main --declare-only --provider hetzner --pool k8s:k8s-server:3 --control-node prod-1",
           "values": {
             "cluster": "k8s-main",
             "declare-only": "true",
+            "provider": "hetzner",
+            "pool": "k8s:k8s-server:3",
             "control-node": "prod-1"
           },
           "descriptionKey": "commands.cluster.create.examples.declareOnly",
@@ -2929,6 +4098,16 @@ export const CLI_CONTRACT: CliContract = {
         "kubernetes",
         "provision"
       ],
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Provisions cloud/VM infrastructure, not an agent operation",
       "interactive": false,
@@ -2949,7 +4128,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.cluster.destroy.description",
-      "label": "Tear down the provisioned members and remove the cluster and its machines from config.",
+      "label": "Tear down the provisioned members and remove the cluster and its machines from config. It is refused, with --force too, when a machine of the cluster holds a repository image this config does not name, or when its images cannot be listed.",
+      "summaryKey": "commands.cluster.destroy.descriptionShort",
+      "summary": "Destroy a cluster and its members",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--force",
@@ -2960,7 +4142,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.cluster.destroy.forceOption",
-          "label": "Skip confirmation and continue past teardown errors"
+          "label": "Skip confirmation and continue past teardown errors. The check of the repository images still runs"
         },
         {
           "flags": "--debug",
@@ -2985,6 +4167,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Destroys cloud/VM infrastructure, not an agent operation",
       "interactive": false,
@@ -3007,6 +4199,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.cluster.evict.description",
       "label": "Drain the node, delete its Node object, and clear its cluster membership. The cluster is derived from the machine; a machine that still mounts a datastore is refused.",
+      "summaryKey": "commands.cluster.evict.descriptionShort",
+      "summary": "Remove a node from its cluster",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--force",
@@ -3042,6 +4237,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Cluster membership mutation, not an agent operation",
       "interactive": false,
@@ -3062,7 +4267,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.cluster.fork.description",
-      "label": "Clone an entire cluster, including its repos' data, into a new cluster: coordinated copy-on-write of the cluster and PV images, then node-identity rewrite so the fork comes up on new addresses. The parent keeps running.",
+      "label": "Clone an entire cluster, including its repos' data, into a new cluster. The nodes of the fork take new identities so it comes up on new addresses. The parent keeps running.",
+      "summaryKey": "commands.cluster.fork.descriptionShort",
+      "summary": "Clone a whole cluster (with data)",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--tag <tag>",
@@ -3102,7 +4310,7 @@ export const CLI_CONTRACT: CliContract = {
           ],
           "tier": "common",
           "descriptionKey": "commands.cluster.fork.writesOption",
-          "label": "Fork write disposition: local (ephemeral dm-COW overlay, zero Ceph footprint) | ceph (durable clone). Default local"
+          "label": "Fork write disposition: local (temporary writes, no Ceph space used) | ceph (durable clone). Default local"
         },
         {
           "flags": "--up",
@@ -3167,6 +4375,16 @@ export const CLI_CONTRACT: CliContract = {
         "copy",
         "k8s"
       ],
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Clones a whole cluster, not an agent operation",
       "interactive": false,
@@ -3188,6 +4406,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.cluster.join.description",
       "label": "Adopt an existing registered machine as a Kubernetes agent node of a cluster, using the same CA-derived join token as anchor and rejoin.",
+      "summaryKey": "commands.cluster.join.descriptionShort",
+      "summary": "Add a machine to a cluster as an agent",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--cluster <name>",
@@ -3244,6 +4465,16 @@ export const CLI_CONTRACT: CliContract = {
         "member",
         "k8s"
       ],
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Cluster membership mutation, not an agent operation",
       "interactive": false,
@@ -3265,6 +4496,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.cluster.kubeconfig.description",
       "label": "Fetch the kubeconfig from the cluster control node over SSH and cache it locally (0600) for kubectl.",
+      "summaryKey": "commands.cluster.kubeconfig.descriptionShort",
+      "summary": "Fetch and cache a cluster kubeconfig",
+      "severity": "none",
       "options": [],
       "positionals": [
         {
@@ -3279,11 +4513,22 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Caches the kubeconfig to a local 0600 file and prints that path; a remote executor would write the file onto its own disk. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.clusterKubeconfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -3300,10 +4545,13 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.cluster.migrate.description",
-      "label": "Move an entire cluster, including its repos' data, to another machine or datacenter with a short cutover (hot pre-copy, then stop-and-restart on the destination).",
+      "label": "Move an entire cluster, including its repos' data, to another machine on the same Ceph storage: the cluster stops, its volumes are attached there, and it starts again. Moving to a cluster on another Ceph storage is experimental.",
+      "summaryKey": "commands.cluster.migrate.descriptionShort",
+      "summary": "Move a whole cluster to another place",
+      "severity": "destructive",
       "options": [
         {
-          "flags": "--to <dest-cluster>",
+          "flags": "--to <machine>",
           "long": "to",
           "valueTaking": true,
           "variadic": false,
@@ -3314,7 +4562,7 @@ export const CLI_CONTRACT: CliContract = {
           ],
           "tier": "common",
           "descriptionKey": "commands.cluster.migrate.toOption",
-          "label": "Destination"
+          "label": "Destination machine"
         },
         {
           "flags": "--debug",
@@ -3339,6 +4587,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Moves a whole cluster, not an agent operation",
       "interactive": false,
@@ -3360,6 +4618,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.cluster.rehearse.description",
       "label": "Rehearse a release/upgrade: fork the cluster onto a destination as an ephemeral throwaway (writes=local, secretless role=rehearsal), bring it up, gate on health, then discard it. The parent is never touched.",
+      "summaryKey": "commands.cluster.rehearse.descriptionShort",
+      "summary": "Boot an ephemeral throwaway fork, health-gate it, then discard",
+      "severity": "caution",
       "options": [
         {
           "flags": "--on <dest-cluster>",
@@ -3409,6 +4670,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Boots an entire throwaway k3s control plane to dry-run a migration; expensive, and gated behind REDIACC_ALLOW_CLUSTER_OPS.",
       "interactive": false,
       "proxyCapable": true,
@@ -3429,6 +4700,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.cluster.scale.description",
       "label": "Change a pool's member count (adds/removes machines and joins/drains nodes). k8s-agent pools scale in place; ceph pool growth is done via cephadm directly.",
+      "summaryKey": "commands.cluster.scale.descriptionShort",
+      "summary": "Scale a cluster pool up or down",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--pool <pool>",
@@ -3476,6 +4750,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Mutates cluster node pools, not an agent operation",
       "interactive": false,
@@ -3498,6 +4782,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.cluster.snapshot.create.description",
       "label": "Snapshot every rbd-backed datastore in the cluster at ONE instant. Nothing is stopped. Any local-backend datastore in the cluster is listed as outside the instant: it is not part of the snapshot. The instant is crash-consistent, not application-consistent: if you need a specific write to be IN the snapshot, sync it first.",
+      "summaryKey": "commands.cluster.snapshot.create.descriptionShort",
+      "summary": "Take a cluster-wide snapshot",
+      "severity": "caution",
       "options": [
         {
           "flags": "--snapshot <label>",
@@ -3533,6 +4820,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Infrastructure snapshot: operator unlock only",
       "interactive": false,
@@ -3555,6 +4852,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.cluster.snapshot.list.description",
       "label": "List the cluster's group snapshots.",
+      "summaryKey": "commands.cluster.snapshot.list.descriptionShort",
+      "summary": "List cluster snapshots",
+      "severity": "none",
       "options": [
         {
           "flags": "--debug",
@@ -3581,6 +4881,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -3602,6 +4912,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.cluster.status.description",
       "label": "List all clusters, or pass a cluster name to show that cluster's full config.",
+      "summaryKey": "commands.cluster.status.descriptionShort",
+      "summary": "Show clusters and their pools",
+      "severity": "none",
       "options": [],
       "positionals": [
         {
@@ -3616,11 +4929,67 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "completion"
+      ],
+      "pathKey": "completion",
+      "domain": "completion",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.completion.description",
+      "label": "Print a completion script for the named shell. Command, flag and choice words come from the CLI contract and complete without starting the CLI; machine, repository and other config resource names come from the hidden __complete lookup, kept per shell session until the config file changes. Load it with eval \"$(rdc completion bash)\" or eval \"$(rdc completion zsh)\", rdc completion fish | source, or rdc completion pwsh | Out-String | Invoke-Expression.",
+      "summaryKey": "commands.completion.descriptionShort",
+      "summary": "Print a shell completion script for bash, zsh, fish or PowerShell",
+      "severity": "none",
+      "options": [],
+      "positionals": [
+        {
+          "name": "shell",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.completion.shellArgument",
+          "label": "Shell to print the script for: bash, zsh, fish or pwsh"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "mcpExcludeReason": "Prints a shell completion script for an interactive terminal; an MCP client completes nothing and reads the command list from its own tools.",
+      "interactive": false,
       "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -3639,6 +5008,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.config.access.add.description",
       "label": "Add an access key, or update an existing one in place while keeping its machine bindings. Ranges given here apply to the key on every machine unless a binding sets its own; without ranges the config-wide ranges apply",
+      "summaryKey": "commands.config.access.add.descriptionShort",
+      "summary": "Add or update an access key",
+      "severity": "caution",
       "options": [
         {
           "flags": "--public-key <key>",
@@ -3707,10 +5079,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "mcpExcludeReason": "Declares an SSH access key and its source ranges, which decides who may log in once bound and pushed. Access changes are an operator decision.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -3727,19 +5110,32 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "config",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.config.access.list.description",
+      "descriptionKey": "commands.config.access.list.descriptionShort",
       "label": "List the config's access keys",
+      "summaryKey": "commands.config.access.list.descriptionShort",
+      "summary": "List the config's access keys",
+      "severity": "none",
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -3757,6 +5153,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.config.access.ranges.description",
       "label": "Set the source ranges every access key uses unless the key or its machine binding sets its own. Without options, show them",
+      "summaryKey": "commands.config.access.ranges.descriptionShort",
+      "summary": "Set the config-wide source ranges",
+      "severity": "caution",
       "options": [
         {
           "flags": "--hosted-executor",
@@ -3805,10 +5204,32 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "excludes",
+          "name": "clear",
+          "conflicts": [
+            "ipv4",
+            "ipv6",
+            "hosted-executor"
+          ]
+        }
+      ],
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Sets the config-wide source ranges access keys may log in from. Access changes are an operator decision.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -3825,8 +5246,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "config",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.config.access.remove.description",
+      "descriptionKey": "commands.config.access.remove.descriptionShort",
       "label": "Remove an access key from the config",
+      "summaryKey": "commands.config.access.remove.descriptionShort",
+      "summary": "Remove an access key from the config",
+      "severity": "destructive",
       "options": [],
       "positionals": [
         {
@@ -3839,10 +5263,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "mcpExcludeReason": "Removes an SSH access key from the config, which changes who may log in once pushed. Access changes are an operator decision.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -3859,8 +5294,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "config",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.config.audit.log.description",
+      "descriptionKey": "commands.config.audit.log.descriptionShort",
       "label": "Print recent audit entries as JSON",
+      "summaryKey": "commands.config.audit.log.descriptionShort",
+      "summary": "Print recent audit entries as JSON",
+      "severity": "none",
       "options": [
         {
           "flags": "--since <spec>",
@@ -3904,11 +5342,22 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -3925,15 +5374,29 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "config",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.config.audit.tail.description",
+      "descriptionKey": "commands.config.audit.tail.descriptionShort",
       "label": "Stream new audit entries as they are written (Ctrl+C to stop)",
+      "summaryKey": "commands.config.audit.tail.descriptionShort",
+      "summary": "Stream new audit entries as they are written (Ctrl+C to stop)",
+      "severity": "none",
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "mcpExcludeReason": "Follows the audit log until Ctrl+C; it never returns on its own.",
       "interactive": true,
       "proxyCapable": false,
       "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.interactive",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -3950,18 +5413,32 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "config",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.config.audit.verify.description",
+      "descriptionKey": "commands.config.audit.verify.descriptionShort",
       "label": "Verify the integrity of the SHA-256 hash chain across all audit entries",
+      "summaryKey": "commands.config.audit.verify.descriptionShort",
+      "summary": "Verify the integrity of the SHA-256 hash chain across all audit entries",
+      "severity": "none",
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -3977,8 +5454,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "config",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.config.clear.description",
+      "descriptionKey": "commands.config.clear.descriptionShort",
       "label": "Clear defaults (all or specific key)",
+      "summaryKey": "commands.config.clear.descriptionShort",
+      "summary": "Clear defaults (all or specific key)",
+      "severity": "destructive",
       "options": [],
       "positionals": [
         {
@@ -3991,11 +5471,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Config value deletion: use CLI directly",
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -4010,18 +5500,32 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "config",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.config.current.description",
+      "descriptionKey": "commands.config.current.descriptionShort",
       "label": "Show the active config: name, file, resolved server and channel, token state",
+      "summaryKey": "commands.config.current.descriptionShort",
+      "summary": "Show the active config: name, file, resolved server and channel, token state",
+      "severity": "none",
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -4037,8 +5541,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "config",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.config.delete.description",
+      "descriptionKey": "commands.config.delete.descriptionShort",
       "label": "Delete a config file",
+      "summaryKey": "commands.config.delete.descriptionShort",
+      "summary": "Delete a config file",
+      "severity": "destructive",
       "options": [],
       "positionals": [
         {
@@ -4051,10 +5558,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "mcpExcludeReason": "Deletes a whole config file, credentials and all. Human decision.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -4072,6 +5590,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.config.edit.description",
       "label": "Open the active config in $EDITOR as a redacted JSONC projection. Humans only; agents refused.",
+      "summaryKey": "commands.config.edit.descriptionShort",
+      "summary": "Open the active config in $EDITOR as a redacted JSONC projection",
+      "severity": "caution",
       "options": [
         {
           "flags": "--reveal",
@@ -4094,6 +5615,17 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.config.edit.optionDump",
           "label": "Print current config as JSONC to stdout (read-only; safe for agents when redacted)"
+        },
+        {
+          "flags": "--redacted",
+          "long": "redacted",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.config.edit.optionRedacted",
+          "label": "Redact sensitive values in --dump output (the default; cannot be combined with --reveal)"
         },
         {
           "flags": "--apply <file>",
@@ -4133,10 +5665,21 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Opens $EDITOR on the decrypted config; it needs a TTY.",
       "interactive": true,
       "proxyCapable": false,
       "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.interactive",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -4155,6 +5698,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.config.field.get.description",
       "label": "Read a single config value by JSON Pointer. Sensitive fields redact unless --reveal (humans only).",
+      "summaryKey": "commands.config.field.get.descriptionShort",
+      "summary": "Read a single config value by JSON Pointer",
+      "severity": "none",
       "options": [
         {
           "flags": "--pointer <pointer>",
@@ -4192,9 +5738,20 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -4213,6 +5770,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.config.field.list.description",
       "label": "List every registered sensitivity pointer template with its kind and commit/encrypt policy.",
+      "summaryKey": "commands.config.field.list.descriptionShort",
+      "summary": "List every registered sensitivity pointer template with its kind and commit/encrypt policy",
+      "severity": "none",
       "options": [
         {
           "flags": "--sensitive",
@@ -4238,10 +5798,20 @@ export const CLI_CONTRACT: CliContract = {
           "encryptAtRest"
         ]
       },
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -4259,6 +5829,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.config.field.rotate.description",
       "label": "Rotate a sensitive value without --current. Interactive TTY only; loudly audited.",
+      "summaryKey": "commands.config.field.rotate.descriptionShort",
+      "summary": "Rotate a sensitive value without --current",
+      "severity": "caution",
       "options": [
         {
           "flags": "--pointer <pointer>",
@@ -4281,14 +5854,25 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "common",
           "sensitive": true,
           "descriptionKey": "commands.config.field.rotate.optionNew",
-          "label": "New value"
+          "label": "New value. Pass `-` to read it from stdin."
         }
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "interactive": true,
       "proxyCapable": false,
       "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.interactive",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -4307,6 +5891,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.config.field.set.description",
       "label": "Write a config value at a JSON Pointer. Sensitive paths require --current (knowledge-gate).",
+      "summaryKey": "commands.config.field.set.descriptionShort",
+      "summary": "Write a config value at a JSON Pointer",
+      "severity": "caution",
       "options": [
         {
           "flags": "--pointer <pointer>",
@@ -4329,7 +5916,7 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "common",
           "sensitive": true,
           "descriptionKey": "commands.config.field.set.optionNew",
-          "label": "New value (parsed as JSON if it looks like JSON: {, [, \", true/false/null/number)"
+          "label": "New value (parsed as JSON if it looks like JSON: {, [, \", true/false/null/number). Pass `-` to read it from stdin."
         },
         {
           "flags": "--current <value>",
@@ -4341,15 +5928,25 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "sensitive": true,
           "descriptionKey": "commands.config.field.set.optionCurrent",
-          "label": "Current plaintext value, required for sensitive-path mutations (knowledge-gate proof)"
+          "label": "Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. A console recipe is part of one guarded value: name /console/recipes and the JSON of all recipes. Pass `-` to read it from stdin."
         }
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -4367,6 +5964,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.config.field.unset.description",
       "label": "Delete a config value at a JSON Pointer. Sensitive paths require --current.",
+      "summaryKey": "commands.config.field.unset.descriptionShort",
+      "summary": "Delete a config value at a JSON Pointer",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--pointer <pointer>",
@@ -4388,16 +5988,26 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "sensitive": true,
-          "descriptionKey": "commands.config.field.unset.optionCurrent",
-          "label": "Current plaintext value, required for sensitive-path deletions"
+          "descriptionKey": "commands.config.field.set.optionCurrent",
+          "label": "Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. A console recipe is part of one guarded value: name /console/recipes and the JSON of all recipes. Pass `-` to read it from stdin."
         }
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -4414,6 +6024,13 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.config.importMachine.description",
       "label": "Copy one machine from another config into the active config: the machine entry when the active config lacks it, every repository placed on the machine with every tag, and each backup strategy bound to the machine. Nothing that already exists is overwritten, except a differing backup strategy under --strategy-from-source. Equal entries are left alone, and a differing entry (a same-name repository with another GUID, a machine at another address) is refused. Any refusal writes nothing. The report names entries only and never prints a credential, key or GUID.",
+      "summaryKey": "commands.config.importMachine.descriptionShort",
+      "summary": "Copy a machine and its repositories from another config",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--from <config>",
@@ -4460,10 +6077,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Copies a machine and its repositories between named configs; config mutation, use CLI directly",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -4479,8 +6107,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "config",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.config.init.description",
+      "descriptionKey": "commands.config.init.descriptionShort",
       "label": "Create a new named config file",
+      "summaryKey": "commands.config.init.descriptionShort",
+      "summary": "Create a new named config file",
+      "severity": "caution",
       "options": [
         {
           "flags": "--ssh-key <path>",
@@ -4504,7 +6135,7 @@ export const CLI_CONTRACT: CliContract = {
           "format": "path",
           "tier": "advanced",
           "descriptionKey": "options.renetPath",
-          "label": "Path to renet binary (default: renet in PATH)"
+          "label": "Path to the Rediacc server agent binary (default: renet in PATH)"
         },
         {
           "flags": "--master-password <password>",
@@ -4516,7 +6147,19 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "sensitive": true,
           "descriptionKey": "commands.config.init.optionMasterPassword",
-          "label": "Encrypt resources with a master password"
+          "label": "Encrypt resources with a master password. Pass `-` to read it from stdin."
+        },
+        {
+          "flags": "--master-password-file <path>",
+          "long": "master-password-file",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "path",
+          "tier": "advanced",
+          "descriptionKey": "commands.config.init.optionMasterPasswordFile",
+          "label": "Read the master password from a file (or - for stdin), which keeps it off the command line"
         },
         {
           "flags": "--server <url>",
@@ -4567,10 +6210,21 @@ export const CLI_CONTRACT: CliContract = {
         "configure",
         "profile"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Creates a named config file. The operator decides what configs exist.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -4586,8 +6240,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "config",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.config.list.description",
+      "descriptionKey": "commands.config.list.descriptionShort",
       "label": "List all config files",
+      "summaryKey": "commands.config.list.descriptionShort",
+      "summary": "List all config files",
+      "severity": "none",
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
@@ -4602,11 +6259,201 @@ export const CLI_CONTRACT: CliContract = {
       },
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "config",
+        "master-password",
+        "change"
+      ],
+      "pathKey": "config master-password change",
+      "domain": "config",
+      "group": "TOOLS",
+      "plane": "config",
+      "descriptionKey": "commands.config.masterPassword.change.descriptionShort",
+      "label": "Change the master password of a config",
+      "summaryKey": "commands.config.masterPassword.change.descriptionShort",
+      "summary": "Change the master password of a config",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--password-file <path>",
+          "long": "password-file",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "path",
+          "tier": "advanced",
+          "descriptionKey": "commands.config.masterPassword.optionPasswordFile",
+          "label": "Read the password from a file, or from stdin when the path is -"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "name",
+          "kind": "plain",
+          "required": false,
+          "variadic": false,
+          "descriptionKey": "options.name",
+          "label": "Resource name"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "config",
+        "master-password",
+        "remove"
+      ],
+      "pathKey": "config master-password remove",
+      "domain": "config",
+      "group": "TOOLS",
+      "plane": "config",
+      "descriptionKey": "commands.config.masterPassword.remove.descriptionShort",
+      "label": "Remove the master password from a config",
+      "summaryKey": "commands.config.masterPassword.remove.descriptionShort",
+      "summary": "Remove the master password from a config",
+      "severity": "destructive",
+      "options": [
+        {
+          "flags": "--yes",
+          "long": "yes",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "name",
+          "kind": "plain",
+          "required": false,
+          "variadic": false,
+          "descriptionKey": "options.name",
+          "label": "Resource name"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "config",
+        "master-password",
+        "set"
+      ],
+      "pathKey": "config master-password set",
+      "domain": "config",
+      "group": "TOOLS",
+      "plane": "config",
+      "descriptionKey": "commands.config.masterPassword.set.descriptionShort",
+      "label": "Set a master password on a config",
+      "summaryKey": "commands.config.masterPassword.set.descriptionShort",
+      "summary": "Set a master password on a config",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--password-file <path>",
+          "long": "password-file",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "path",
+          "tier": "advanced",
+          "descriptionKey": "commands.config.masterPassword.optionPasswordFile",
+          "label": "Read the password from a file, or from stdin when the path is -"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "name",
+          "kind": "plain",
+          "required": false,
+          "variadic": false,
+          "descriptionKey": "options.name",
+          "label": "Resource name"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -4623,7 +6470,14 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "config",
       "descriptionKey": "commands.config.prune.description",
-      "label": "Remove dead weight from the local config file at ~/.config/rediacc/<config>.json. Three buckets are cleaned, all pure-local (no SSH/renet calls): (1) ACME cert-cache entries whose anchor GUID/repo/machine is no longer in the active config; (2) archived repositories whose grace period has expired (default 7 days, see defaults.pruneGraceDays); (3) dangling cross-references (machine→strategy, strategy→repo). Resources still in use, credentials, storage tokens, and known-hosts are never touched. Default behavior is to apply changes; pass --dry-run to preview only.",
+      "label": "Remove dead weight from the local config file at ~/.config/rediacc/<config>.json. Three buckets are cleaned, all pure-local (no SSH or server calls): (1) ACME cert-cache entries whose anchor GUID/repo/machine is no longer in the active config; (2) archived repositories deleted more than 90 days ago whose disk key another entry holds as well; one that holds the only copy of its key stays and is named; (3) dangling cross-references (machine→strategy, strategy→repo). Resources still in use, credentials, storage tokens, and known-hosts are never touched. Default behavior is to apply changes; pass --dry-run to preview only.",
+      "summaryKey": "commands.config.prune.descriptionShort",
+      "summary": "Sweep stale leftovers from the local config file",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--dry-run",
@@ -4678,7 +6532,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.config.prune.purgeArchivedOption",
-          "label": "Drop ALL archived repositories regardless of age, not just those past grace. Equivalent to running 'rdc repo admin archive purge' for every archived repo. Use only when you're sure you don't need any of the stashed credentials for restore."
+          "label": "Delete ALL archived repositories regardless of age, with their disk keys. Backups of these repositories can then no longer be opened. Same as 'rdc repo admin archive purge --all': only a person can do it, who sees every record and types their number."
         },
         {
           "flags": "--orphan-repos",
@@ -4689,7 +6543,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.config.prune.orphanReposOption",
-          "label": "Remove repository entries that are placed on no machine. Each entry holds that repo's credential and SSH key, so this is unrecoverable. Run 'rdc config reconcile' first so placement reflects the machines."
+          "label": "Move repository entries that are placed on no machine into the archive. Each keeps its disk key and its deploy secrets there and can be restored with 'rdc repo admin archive restore'. An AI does this only with a person's approval. Run 'rdc config reconcile' first so placement reflects the machines."
         },
         {
           "flags": "--gone-machine-repos",
@@ -4700,31 +6554,58 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.config.prune.goneMachineReposOption",
-          "label": "Archive repository entries placed on a machine that is no longer in the config. Archived, not dropped: each keeps its credential and is restorable until the archive grace expires. Selects only this bucket: the cert-cache, archive and cross-reference buckets are skipped unless their own --*-only flag is also given."
-        },
-        {
-          "flags": "--grace-days <days>",
-          "long": "grace-days",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "format": "integer",
-          "tier": "advanced",
-          "descriptionKey": "commands.config.prune.graceDaysOption",
-          "label": "Override the archive grace window (in days) for this invocation. Falls back to defaults.pruneGraceDays in the config, then to 7 if neither is set."
+          "label": "Archive repository entries placed on a machine that is no longer in the config. Archived, not dropped: each keeps its disk key and its deploy secrets and can be restored. Selects only this bucket: the cert-cache, archive and cross-reference buckets are skipped unless their own --*-only flag is also given."
         }
       ],
       "positionals": [],
       "hasSubcommands": false,
-      "destructive": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "certs-only",
+            "archives-only",
+            "refs-only"
+          ],
+          "required": false
+        }
+      ],
+      "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap",
+          "when": {
+            "condition": "preview",
+            "tier": "none"
+          }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "purge-archived",
+              "orphan-repos"
+            ],
+            "class": "X",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "tap"
+            }
+          }
+        ]
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -4741,6 +6622,13 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.config.reconcile.description",
       "label": "Rebuild runtime state from machine truth. Fixes stale attach and routing data.",
+      "summaryKey": "commands.config.reconcile.descriptionShort",
+      "summary": "Rebuild runtime state from machine truth",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--machine <m...>",
@@ -4781,14 +6669,32 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
-      "destructive": false,
+      "rules": [
+        {
+          "kind": "excludes",
+          "name": "accept-observed",
+          "conflicts": [
+            "machine"
+          ]
+        }
+      ],
+      "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "It queries every machine but writes the result into the CALLER's local state bucket; a remote executor would rebuild its own state and the caller would be none the wiser. Run it without --proxy.",
-      "detachable": false,
+      "proxyCapable": true,
+      "detachable": true,
       "machineOption": "machine",
       "repoOption": null,
       "machinePositional": null,
@@ -4803,8 +6709,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "config",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.config.recover.description",
+      "descriptionKey": "commands.config.recover.descriptionShort",
       "label": "Restore config from backup (.bak) file",
+      "summaryKey": "commands.config.recover.descriptionShort",
+      "summary": "Restore config from backup (.bak) file",
+      "severity": "destructive",
       "options": [
         {
           "flags": "-y, --yes",
@@ -4830,10 +6739,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "mcpExcludeReason": "Rewrites a damaged config from backup; the operator must see what changed.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -4843,234 +6763,44 @@ export const CLI_CONTRACT: CliContract = {
     {
       "path": [
         "config",
-        "remote",
-        "disable"
+        "seal",
+        "off"
       ],
-      "pathKey": "config remote disable",
+      "pathKey": "config seal off",
       "domain": "config",
       "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.config.remote.disable.description",
-      "label": "Disconnect from remote storage and save config locally",
-      "options": [
-        {
-          "flags": "--local",
-          "long": "local",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.config.remote.disable.optionLocal",
-          "label": "Unlink on this device only, from the cached copy, without contacting the server"
-        },
-        {
-          "flags": "-y, --yes",
-          "long": "yes",
-          "short": "y",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.yes",
-          "label": "Skip confirmation prompt"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "config",
-        "remote",
-        "enable"
-      ],
-      "pathKey": "config remote enable",
-      "domain": "config",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.config.remote.enable.description",
-      "label": "Link this config to remote encrypted storage",
-      "options": [
-        {
-          "flags": "--master-password",
-          "long": "master-password",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "sensitive": true,
-          "descriptionKey": "commands.config.remote.enable.optionMasterPassword",
-          "label": "Enroll headlessly with a pre-provisioned password slot (no browser)"
-        },
-        {
-          "flags": "--master-password-stdin",
-          "long": "master-password-stdin",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.config.remote.enable.optionMasterPasswordStdin",
-          "label": "Like --master-password, reading the master password from stdin"
-        },
-        {
-          "flags": "--api-url <url>",
-          "long": "api-url",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "format": "url",
-          "tier": "advanced",
-          "descriptionKey": "options.serverUrl",
-          "label": "Account server URL"
-        },
-        {
-          "flags": "--force",
-          "long": "force",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.config.remote.enable.optionForce",
-          "label": "Replace differing local content with the server copy without confirmation"
-        },
-        {
-          "flags": "--config-id <id>",
-          "long": "config-id",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.config.remote.enable.optionConfigId",
-          "label": "Attach to this existing config of the store instead of creating a new entry"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": true,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "config",
-        "remote",
-        "master-password",
-        "change"
-      ],
-      "pathKey": "config remote master-password change",
-      "domain": "config",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.config.remote.masterPassword.change.description",
-      "label": "Change the master password: re-wrap the config key from this device's enrollment under a new password slot",
-      "options": [
-        {
-          "flags": "--new-master-password-stdin",
-          "long": "new-master-password-stdin",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.config.remote.masterPassword.change.optionNewMasterPasswordStdin",
-          "label": "Read the new master password from stdin (otherwise REDIACC_NEW_STORE_MASTER_PASSWORD, or a prompt on a TTY)"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "config",
-        "remote",
-        "refresh"
-      ],
-      "pathKey": "config remote refresh",
-      "domain": "config",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.config.remote.refresh.description",
-      "label": "Force re-fetch config from remote storage",
+      "plane": "config",
+      "descriptionKey": "commands.config.seal.off.descriptionShort",
+      "label": "Opt a config out of sealing and keep its secrets in plaintext",
+      "summaryKey": "commands.config.seal.off.descriptionShort",
+      "summary": "Opt a config out of sealing and keep its secrets in plaintext",
+      "severity": "caution",
       "options": [],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "config",
-        "remote",
-        "restore"
-      ],
-      "pathKey": "config remote restore",
-      "domain": "config",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.config.remote.restore.description",
-      "label": "Publish an earlier version of this config as its newest version",
-      "options": [
-        {
-          "flags": "-y, --yes",
-          "long": "yes",
-          "short": "y",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.yes",
-          "label": "Skip confirmation prompt"
-        }
-      ],
       "positionals": [
         {
-          "name": "version",
+          "name": "name",
           "kind": "plain",
-          "required": true,
+          "required": false,
           "variadic": false,
-          "descriptionKey": "commands.config.remote.restore.argVersion",
-          "label": "Version to restore (see rdc config remote versions)"
+          "descriptionKey": "options.name",
+          "label": "Resource name"
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -5080,94 +6810,91 @@ export const CLI_CONTRACT: CliContract = {
     {
       "path": [
         "config",
-        "remote",
+        "seal",
+        "on"
+      ],
+      "pathKey": "config seal on",
+      "domain": "config",
+      "group": "TOOLS",
+      "plane": "config",
+      "descriptionKey": "commands.config.seal.on.descriptionShort",
+      "label": "Seal a remote-enabled config under an OS keyring key",
+      "summaryKey": "commands.config.seal.on.descriptionShort",
+      "summary": "Seal a remote-enabled config under an OS keyring key",
+      "severity": "caution",
+      "options": [],
+      "positionals": [
+        {
+          "name": "name",
+          "kind": "plain",
+          "required": false,
+          "variadic": false,
+          "descriptionKey": "options.name",
+          "label": "Resource name"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "config",
+        "seal",
         "status"
       ],
-      "pathKey": "config remote status",
+      "pathKey": "config seal status",
       "domain": "config",
       "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.config.remote.status.description",
-      "label": "Show remote connection status",
+      "plane": "config",
+      "descriptionKey": "commands.config.seal.status.descriptionShort",
+      "label": "Show the seal mode of a config",
+      "summaryKey": "commands.config.seal.status.descriptionShort",
+      "summary": "Show the seal mode of a config",
+      "severity": "none",
       "options": [],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "config",
-        "remote",
-        "versions"
-      ],
-      "pathKey": "config remote versions",
-      "domain": "config",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.config.remote.versions.description",
-      "label": "List the earlier versions of this config kept on the server",
-      "options": [
+      "positionals": [
         {
-          "flags": "--explain",
-          "long": "explain",
-          "valueTaking": false,
+          "name": "name",
+          "kind": "plain",
+          "required": false,
           "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.config.remote.versions.optionExplain",
-          "label": "Show the JSON pointers each version changed, from the versions the server kept"
+          "descriptionKey": "options.name",
+          "label": "Resource name"
         }
       ],
-      "positionals": [],
       "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "config",
-        "rotate-cek"
-      ],
-      "pathKey": "config rotate-cek",
-      "domain": "config",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.config.rotateCek.description",
-      "label": "Rotate the organization config-encryption key",
-      "options": [
-        {
-          "flags": "--api-url <url>",
-          "long": "api-url",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "format": "url",
-          "tier": "advanced",
-          "descriptionKey": "options.serverUrl",
-          "label": "Account server URL"
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
         }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "mcpExcludeReason": "Rotates the org config-encryption key; destructive and human-driven (portal wizard).",
+      },
       "interactive": false,
       "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -5183,8 +6910,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "config",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.config.set.description",
-      "label": "Set a default value (team, region, bridge)",
+      "descriptionKey": "commands.config.set.descriptionShort",
+      "label": "Set a default value (language, datastore-size, prune-grace-days)",
+      "summaryKey": "commands.config.set.descriptionShort",
+      "summary": "Set a default value (language, datastore-size, prune-grace-days)",
+      "severity": "caution",
       "options": [],
       "positionals": [
         {
@@ -5205,11 +6935,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Config value mutation: use CLI directly",
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -5224,8 +6964,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "config",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.config.show.description",
+      "descriptionKey": "commands.config.show.descriptionShort",
       "label": "Show current config details",
+      "summaryKey": "commands.config.show.descriptionShort",
+      "summary": "Show current config details",
+      "severity": "none",
       "options": [
         {
           "flags": "--reveal",
@@ -5243,12 +6986,22 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -5264,14 +7017,28 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "config",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.config.ssh.remove.description",
+      "descriptionKey": "commands.config.ssh.remove.descriptionShort",
       "label": "Remove SSH key from the current config",
+      "summaryKey": "commands.config.ssh.remove.descriptionShort",
+      "summary": "Remove SSH key from the current config",
+      "severity": "destructive",
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -5288,8 +7055,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "config",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.config.ssh.set.description",
+      "descriptionKey": "commands.config.ssh.set.descriptionShort",
       "label": "Set SSH key for the current config",
+      "summaryKey": "commands.config.ssh.set.descriptionShort",
+      "summary": "Set SSH key for the current config",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--key <path>",
@@ -5302,24 +7072,24 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "common",
           "descriptionKey": "commands.config.ssh.set.optionKey",
           "label": "Path to SSH private key file"
-        },
-        {
-          "flags": "--embed",
-          "long": "embed",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.config.ssh.set.optionEmbed",
-          "label": "Embed key content in config instead of storing path"
         }
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -5336,52 +7106,28 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "config",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.config.ssh.show.description",
+      "descriptionKey": "commands.config.ssh.show.descriptionShort",
       "label": "Show current SSH key configuration",
+      "summaryKey": "commands.config.ssh.show.descriptionShort",
+      "summary": "Show current SSH key configuration",
+      "severity": "none",
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "credits"
-      ],
-      "pathKey": "credits",
-      "domain": "credits",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.credits.description",
-      "label": "Print the third-party components bundled with rdc: the binaries renet embeds and conveys (CRIU, rsync), the embedded Node.js runtime, and the bundled npm dependencies. Shows versions, SPDX license identifiers, and the exact-version source archive URLs required for GPL compliance. Use --licenses to print the full THIRD_PARTY_LICENSES text bundled with release builds.",
-      "options": [
-        {
-          "flags": "--licenses",
-          "long": "licenses",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.licenses",
-          "label": "Print the full THIRD_PARTY_LICENSES text bundled with release builds"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "destructive": false,
-      "idempotent": true,
-      "timeout": "read",
-      "timeoutMs": 120000,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -5399,6 +7145,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.datastore.attach.description",
       "label": "Attach a datastore to a machine. Exactly one machine holds a datastore at a time, so attaching it somewhere else moves it: the old holder gives it up first, and a failed hand-off leaves the original attachment intact. A fork must say where its writes go.",
+      "summaryKey": "commands.datastore.attach.descriptionShort",
+      "summary": "Attach a datastore to a machine",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--to <machine>",
@@ -5439,7 +7188,7 @@ export const CLI_CONTRACT: CliContract = {
           "format": "size",
           "tier": "advanced",
           "descriptionKey": "commands.datastore.fork.cowSizeOption",
-          "label": "Overlay size for --writes local"
+          "label": "Space reserved for temporary writes with --writes local"
         },
         {
           "flags": "--no-auto",
@@ -5512,6 +7261,16 @@ export const CLI_CONTRACT: CliContract = {
         "connect",
         "bind"
       ],
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Moves every repository in the pool; operator unlock only.",
       "interactive": false,
@@ -5533,6 +7292,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.datastore.create.description",
       "label": "Create an additional named datastore on a machine. A local backend is a file-backed pool on that machine and stays there. An rbd backend lives in Ceph, so it can move to any machine that reaches the same cluster. Pass --cluster to make it a kubernetes-world datastore; that backref is fixed at creation.",
+      "summaryKey": "commands.datastore.create.descriptionShort",
+      "summary": "Create a named datastore on a machine",
+      "severity": "destructive",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -5664,6 +7426,16 @@ export const CLI_CONTRACT: CliContract = {
         "volume",
         "storage"
       ],
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Infrastructure storage provisioning; operator unlock only.",
       "interactive": false,
@@ -5684,7 +7456,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.datastore.delete.description",
-      "label": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool.",
+      "label": "Destroy a datastore and everything in it. It detaches first; if it will not detach cleanly, the delete fails rather than orphaning a mounted pool. It is refused, with --force too, when the datastore holds a repository image this config does not name, or when its images cannot be listed. A detached datastore is refused as well, since nobody can look into it.",
+      "summaryKey": "commands.datastore.delete.descriptionShort",
+      "summary": "Destroy a datastore and everything in it",
+      "severity": "destructive",
       "options": [
         {
           "flags": "-y, --yes",
@@ -5710,6 +7485,17 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Delete even though repositories still point at it. Their data goes with it."
         },
         {
+          "flags": "--forget-record",
+          "long": "forget-record",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.datastore.delete.forgetOption",
+          "label": "Only take the record of a detached datastore out of this config. Its data stays where it is. Asks a person; --yes does not answer, and an AI agent is refused"
+        },
+        {
           "flags": "--debug",
           "long": "debug",
           "valueTaking": false,
@@ -5732,6 +7518,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Destroys a storage pool.",
       "interactive": false,
@@ -5752,7 +7548,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.datastore.detach.description",
-      "label": "Detach a datastore from its machine. Repositories inside it stop first. A fork attached with --writes local has nowhere to write its overlay back to, so detaching it throws the overlay away and needs --discard.",
+      "label": "Detach a datastore from its machine. Repositories inside it stop first. A fork attached with --writes local keeps its writes only while attached, so detaching it throws those writes away and needs --discard.",
+      "summaryKey": "commands.datastore.detach.descriptionShort",
+      "summary": "Detach a datastore from its machine",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--discard",
@@ -5763,7 +7562,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.datastore.detach.discardOption",
-          "label": "Throw away a local-writes fork and its overlay. The data is not recoverable."
+          "label": "Throw away a local-writes fork and its writes. The data is not recoverable."
         },
         {
           "flags": "-y, --yes",
@@ -5800,6 +7599,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Stops every repository in the pool; operator unlock only.",
       "interactive": false,
@@ -5820,7 +7629,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.datastore.fork.description",
-      "label": "Fork a datastore copy-on-write. The fork is instant and its cost does not grow with the size of the pool. Needs the rbd backend: a local datastore has no block-level clone, so repositories inside it fork one at a time by reflink instead (rdc repo fork).",
+      "label": "Fork a datastore instantly. The fork's cost does not grow with the size of the pool. Needs the rbd backend: a local datastore cannot be forked as a whole, so repositories inside it fork one at a time instead (rdc repo fork).",
+      "summaryKey": "commands.datastore.fork.descriptionShort",
+      "summary": "Fork a datastore instantly",
+      "severity": "caution",
       "options": [
         {
           "flags": "--tag <tag>",
@@ -5872,7 +7684,7 @@ export const CLI_CONTRACT: CliContract = {
           "format": "size",
           "tier": "advanced",
           "descriptionKey": "commands.datastore.fork.cowSizeOption",
-          "label": "Overlay size for --writes local"
+          "label": "Space reserved for temporary writes with --writes local"
         },
         {
           "flags": "--debug",
@@ -5897,6 +7709,15 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "attach-to",
+          "needs": [
+            "writes"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc datastore fork data-1 --tag test",
@@ -5908,11 +7729,12 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Fork a datastore into a new tag."
         },
         {
-          "command": "rdc datastore fork data-1 --tag test --attach-to prod-1",
+          "command": "rdc datastore fork data-1 --tag test --attach-to prod-1 --writes local",
           "values": {
             "datastore": "data-1",
             "tag": "test",
-            "attach-to": "prod-1"
+            "attach-to": "prod-1",
+            "writes": "local"
           },
           "descriptionKey": "commands.datastore.fork.examples.andAttach",
           "label": "Fork a datastore and attach it to a machine."
@@ -5924,6 +7746,16 @@ export const CLI_CONTRACT: CliContract = {
         "snapshot",
         "copy"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Infrastructure storage operation; operator unlock only.",
       "interactive": false,
@@ -5945,6 +7777,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.datastore.list.description",
       "label": "List named datastores, where they are attached, and what they hold.",
+      "summaryKey": "commands.datastore.list.descriptionShort",
+      "summary": "List named datastores",
+      "severity": "none",
       "options": [],
       "positionals": [
         {
@@ -5993,6 +7828,16 @@ export const CLI_CONTRACT: CliContract = {
       },
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -6015,6 +7860,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.datastore.resize.description",
       "label": "Grow or shrink a datastore. This is an offline operation: the repositories inside it must be stopped.",
+      "summaryKey": "commands.datastore.resize.descriptionShort",
+      "summary": "Grow or shrink a datastore",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--size <size>",
@@ -6051,6 +7899,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Destructive storage geometry change.",
       "interactive": false,
@@ -6073,6 +7931,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.datastore.snapshot.create.description",
       "label": "Take a point-in-time snapshot of a datastore. Nothing stops. The instant is crash-consistent, not application-consistent: if you need a specific write to be IN the snapshot, sync it first.",
+      "summaryKey": "commands.datastore.snapshot.create.descriptionShort",
+      "summary": "Snapshot a datastore",
+      "severity": "caution",
       "options": [
         {
           "flags": "--snapshot <label>",
@@ -6108,6 +7969,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "never",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "agentBlocked": true,
       "mcpExcludeReason": "Infrastructure snapshot; operator unlock only.",
       "interactive": false,
@@ -6130,6 +8001,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.datastore.snapshot.list.description",
       "label": "List a datastore's snapshots.",
+      "summaryKey": "commands.datastore.snapshot.list.descriptionShort",
+      "summary": "List datastore snapshots",
+      "severity": "none",
       "options": [
         {
           "flags": "--debug",
@@ -6156,6 +8030,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -6177,6 +8061,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.datastore.status.description",
       "label": "Show one datastore: its backend, attachment, usage, repositories and snapshots. A detached datastore still reports its record.",
+      "summaryKey": "commands.datastore.status.descriptionShort",
+      "summary": "Show one datastore",
+      "severity": "none",
       "options": [
         {
           "flags": "--debug",
@@ -6203,6 +8090,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -6222,7 +8119,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.doctor.description",
-      "label": "Run diagnostic checks on the CLI environment: Node.js version, renet binary availability, config file validity, SSH key status, and network connectivity. Outputs a structured health report with pass/fail indicators.",
+      "label": "Run diagnostic checks on the CLI environment: Node.js version, the Rediacc server agent binary availability, config file validity, SSH key status, and network connectivity. Outputs a structured health report with pass/fail indicators.",
+      "summaryKey": "commands.doctor.descriptionShort",
+      "summary": "Diagnose the CLI environment and the server agent integration",
+      "severity": "none",
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
@@ -6232,10 +8132,21 @@ export const CLI_CONTRACT: CliContract = {
         "troubleshoot",
         "health"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "mcpExcludeReason": "Diagnoses local CLI installation, not a remote operation",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -6252,7 +8163,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.feedback.list.description",
-      "label": "List the feedback reports visible to this machine: id, short fingerprint, status and dates. A fixed report reads fixed-in-v<version>. Uses the stored API token, or an installed Free License when there is none.",
+      "label": "List the feedback reports visible to this machine: id, short fingerprint, status and dates. A fixed report reads fixed-in-v<version>. Uses the stored API token, or an installed Free license when there is none.",
+      "summaryKey": "commands.feedback.list.descriptionShort",
+      "summary": "List feedback reports and their status",
+      "severity": "none",
       "options": [
         {
           "flags": "--status <list>",
@@ -6270,12 +8184,22 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -6292,6 +8216,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "other",
       "descriptionKey": "commands.feedback.report.description",
       "label": "Build a report from the newest failed command (--last), a recorded command (--command <n>) or a message alone, print exactly what would be sent, and send it after confirmation. An agent without --yes gets the preview and the command to send it, never a hidden send.",
+      "summaryKey": "commands.feedback.report.descriptionShort",
+      "summary": "Preview and send a feedback report",
+      "severity": "caution",
       "options": [
         {
           "flags": "--last",
@@ -6351,14 +8278,43 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "last",
+            "command"
+          ],
+          "required": false
+        },
+        {
+          "kind": "anyOf",
+          "names": [
+            "last",
+            "command",
+            "message",
+            "list-recent"
+          ]
+        }
+      ],
       "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -6375,6 +8331,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "other",
       "descriptionKey": "commands.feedback.show.description",
       "label": "Show one feedback report by its id (or a unique prefix of it), with its status, occurrence count and dates.",
+      "summaryKey": "commands.feedback.show.descriptionShort",
+      "summary": "Show one feedback report",
+      "severity": "none",
       "options": [],
       "positionals": [
         {
@@ -6389,12 +8348,466 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "timeout": "read",
+      "timeoutMs": 120000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "forensics",
+        "level"
+      ],
+      "pathKey": "forensics level",
+      "domain": "forensics",
+      "group": "TOOLS",
+      "plane": "machine",
+      "descriptionKey": "commands.forensics.level.description",
+      "label": "Set the forensic capture level of a repository through the forensics_level function on its machine: basic, standard or full. The collector caps the level at what the plan includes.",
+      "summaryKey": "commands.forensics.level.descriptionShort",
+      "summary": "Set a repository's forensic capture level",
+      "severity": "caution",
+      "options": [],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        },
+        {
+          "name": "level",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.forensics.level.levelArgument",
+          "label": "Capture level: basic, standard or full"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "mcpExcludeReason": "Switches the forensic capture level of a repository on its machine, the containment step of an incident; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.",
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "forensics",
+        "verify"
+      ],
+      "pathKey": "forensics verify",
+      "domain": "forensics",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.forensics.verify.description",
+      "label": "Recompute the audit day-file hash chain and the signed forensics batch chains of an evidence directory, and print every gap and edit found. The directory holds the raw files under their manifest keys (audit/<org>/days/<day>.ndjson.gz and f/<subscription>/<machine>/days/<day>/...). Exits 1 when any gap or edit is found. Batch signatures verify only under keys from outside the directory: a --machine-key entry, else the key the account server pinned for the incident an rdc incident export directory names. A key written in the directory's raw-manifest.json is never trusted, and a machine with no outside key fails. With --report a signed incident report is checked instead, against the public record of its id and the published report key; it exits 1 when the content or signature does not match.",
+      "summaryKey": "commands.forensics.verify.descriptionShort",
+      "summary": "Verify audit and forensics hash chains of an evidence directory",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "--dir <path>",
+          "long": "dir",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.forensics.verify.dirOption",
+          "label": "Evidence directory to verify"
+        },
+        {
+          "flags": "--report <file>",
+          "long": "report",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.forensics.verify.reportOption",
+          "label": "Signed incident report to verify instead (a JSON file named <report id>.json, as rdc incident export --stage writes it)"
+        },
+        {
+          "flags": "--id <report-id>",
+          "long": "id",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.forensics.verify.idOption",
+          "label": "Report id, when the file name does not carry it"
+        },
+        {
+          "flags": "--since <when>",
+          "long": "since",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.forensics.verify.sinceOption",
+          "label": "Start of the window: an ISO 8601 instant or a span back from now such as 90m, 24h or 7d (default: the first day in the directory)"
+        },
+        {
+          "flags": "--until <when>",
+          "long": "until",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.forensics.verify.untilOption",
+          "label": "End of the window, in the same forms (default: the last day in the directory)"
+        },
+        {
+          "flags": "--machine-key <machine=hex>",
+          "long": "machine-key",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.forensics.verify.machineKeyOption",
+          "label": "Machine spool public key as <machine>=<64 hex characters>, used instead of the key the account server pinned (repeatable)"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "destructive": false,
+      "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "incident",
+        "close"
+      ],
+      "pathKey": "incident close",
+      "domain": "incident",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.incident.close.description",
+      "label": "Close an incident. Nothing is released at once: the eviction hold and the R2 lock rules end 30 days after the close.",
+      "summaryKey": "commands.incident.close.descriptionShort",
+      "summary": "Close an incident; its hold ends 30 days later",
+      "severity": "caution",
+      "options": [],
+      "positionals": [
+        {
+          "name": "id",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.incident.idArgument",
+          "label": "Incident id, or a prefix of it that no other incident shares"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "mcpExcludeReason": "Changes evidence state: needs the incident:manage scope and a step-up of an owner or admin, so an assistant does not run it; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "incident",
+        "declare"
+      ],
+      "pathKey": "incident declare",
+      "domain": "incident",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.incident.declare.description",
+      "label": "Declare an incident on a repository. The account record goes in first: the incident with its window, an eviction hold over the window and the R2 lock rules, which start the early-warning, notification and final-report clocks. Then the repository is forked as a forensic snapshot (repo fork <ref> --tag incident-<id>) and its capture level is switched to full, and each step's outcome is recorded on the incident. A failed step leaves the record and its hold in place, exits 1 and names the --resume command that runs the failed steps again.",
+      "summaryKey": "commands.incident.declare.descriptionShort",
+      "summary": "Declare an incident: record, forensic fork and full capture",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--since <when>",
+          "long": "since",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.rowsSinceOption",
+          "label": "Start of the window: an ISO 8601 instant or a span back from now such as 90m, 24h or 7d (default: 24h)"
+        },
+        {
+          "flags": "--until <when>",
+          "long": "until",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.rowsUntilOption",
+          "label": "End of the window, in the same forms (default: now)"
+        },
+        {
+          "flags": "--aware-at <when>",
+          "long": "aware-at",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.incident.declare.awareAtOption",
+          "label": "When the organization became aware, as an ISO 8601 instant; never later than the declaration (default: now)"
+        },
+        {
+          "flags": "--resume <id>",
+          "long": "resume",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.incident.declare.resumeOption",
+          "label": "Run the machine steps of this declared incident again, only those whose last outcome is not ok"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "mcpExcludeReason": "Changes evidence state: needs the incident:manage scope and a step-up of an owner or admin, so an assistant does not run it; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "incident",
+        "export"
+      ],
+      "pathKey": "incident export",
+      "domain": "incident",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.incident.export.description",
+      "label": "Write the incident's window to a directory: the incident record with its clocks, the merged timeline, the bytes-out aggregates, the raw chain manifest and the raw files it lists under their manifest keys. When the manifest lists an audit day file or a forensics headers file, the audit day-file chain and the signed forensics batch chains are verified on the way under the machine keys the server pinned, and the report is written to verification.json. Exits 1 when the evidence shows a gap or an edit. The same check over the directory runs again through rdc forensics verify. With --stage the command writes one signed incident report (a PDF, JSON or STIX file) named by its report id.",
+      "summaryKey": "commands.incident.export.descriptionShort",
+      "summary": "Export and verify an incident's timeline and evidence",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "--out <dir>",
+          "long": "out",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.incident.export.outOption",
+          "label": "Directory to write (default: incident-<id>)"
+        },
+        {
+          "flags": "--stage <stage>",
+          "long": "stage",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.incident.export.stageOption",
+          "label": "Write a signed report instead of the evidence window: early-warning, notification or final (the final report follows a notification)"
+        },
+        {
+          "flags": "--format <format>",
+          "long": "format",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.incident.export.formatOption",
+          "label": "Report format with --stage: json (default), stix or pdf"
+        },
+        {
+          "flags": "--force",
+          "long": "force",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.forceOutput",
+          "label": "Replace the file or directory when it already exists"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "id",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.incident.idArgument",
+          "label": "Incident id, or a prefix of it that no other incident shares"
+        }
+      ],
+      "hasSubcommands": false,
+      "destructive": false,
+      "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "timeout": "write",
+      "timeoutMs": 300000,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "incident",
+        "status"
+      ],
+      "pathKey": "incident status",
+      "domain": "incident",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.incident.status.description",
+      "label": "List the incidents of the organization, or show one with its scope, window, machine steps and the early-warning, notification and final-report deadline clocks.",
+      "summaryKey": "commands.incident.status.descriptionShort",
+      "summary": "List incidents or show one with its deadline clocks",
+      "severity": "none",
+      "options": [],
+      "positionals": [
+        {
+          "name": "id",
+          "kind": "plain",
+          "required": false,
+          "variadic": false,
+          "descriptionKey": "commands.incident.idArgument",
+          "label": "Incident id, or a prefix of it that no other incident shares"
+        }
+      ],
+      "hasSubcommands": false,
+      "destructive": false,
+      "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "timeout": "read",
+      "timeoutMs": 120000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -6409,8 +8822,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "job",
       "group": "EXECUTION",
       "plane": "machine",
-      "descriptionKey": "commands.job.cancel.description",
+      "descriptionKey": "commands.job.cancel.descriptionShort",
       "label": "Cancel a running detached job",
+      "summaryKey": "commands.job.cancel.descriptionShort",
+      "summary": "Cancel a running detached job",
+      "severity": "destructive",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -6470,6 +8886,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -6491,6 +8917,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.job.dismiss.description",
       "label": "Give up on job tickets locally: their owed steps are dropped and the ticket stops showing up. Makes no machine call and does not touch the job itself.",
+      "summaryKey": "commands.job.dismiss.summary",
+      "summary": "Give up on job tickets locally, with no machine call",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--stale",
@@ -6539,8 +8968,35 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "job-id",
+            "stale"
+          ],
+          "required": true
+        },
+        {
+          "kind": "requires",
+          "name": "older-than",
+          "needs": [
+            "stale"
+          ]
+        }
+      ],
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -6560,8 +9016,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "job",
       "group": "EXECUTION",
       "plane": "machine",
-      "descriptionKey": "commands.job.gc.description",
+      "descriptionKey": "commands.job.gc.descriptionShort",
       "label": "Remove finished jobs and their logs",
+      "summaryKey": "commands.job.gc.descriptionShort",
+      "summary": "Remove finished jobs and their logs",
+      "severity": "destructive",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -6607,6 +9066,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -6626,8 +9095,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "job",
       "group": "EXECUTION",
       "plane": "machine",
-      "descriptionKey": "commands.job.list.description",
+      "descriptionKey": "commands.job.list.descriptionShort",
       "label": "List detached jobs on a machine, newest first",
+      "summaryKey": "commands.job.list.descriptionShort",
+      "summary": "List detached jobs on a machine, newest first",
+      "severity": "none",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -6687,6 +9159,16 @@ export const CLI_CONTRACT: CliContract = {
       },
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -6706,8 +9188,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "job",
       "group": "EXECUTION",
       "plane": "machine",
-      "descriptionKey": "commands.job.logs.description",
+      "descriptionKey": "commands.job.logs.descriptionShort",
       "label": "Replay or follow a detached job's event log",
+      "summaryKey": "commands.job.logs.descriptionShort",
+      "summary": "Replay or follow a detached job's event log",
+      "severity": "none",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -6799,6 +9284,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -6818,8 +9313,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "job",
       "group": "EXECUTION",
       "plane": "machine",
-      "descriptionKey": "commands.job.status.description",
+      "descriptionKey": "commands.job.status.descriptionShort",
       "label": "Show a detached job's status",
+      "summaryKey": "commands.job.status.descriptionShort",
+      "summary": "Show a detached job's status",
+      "severity": "none",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -6867,6 +9365,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -6887,7 +9395,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "EXECUTION",
       "plane": "machine",
       "descriptionKey": "commands.job.wait.description",
-      "label": "Resume following a job from its ticket, then acknowledge it and exit with the job's exit code",
+      "label": "Resume following a job from its ticket, then acknowledge it and exit with the job's exit code. When the job succeeded and a step after it is still owed, it exits with 1",
+      "summaryKey": "commands.job.wait.descriptionShort",
+      "summary": "Resume following a job from its ticket, then acknowledge it and exit with the job's exit code",
+      "severity": "none",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -6944,6 +9455,16 @@ export const CLI_CONTRACT: CliContract = {
         "block",
         "attach"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "mcpExcludeReason": "An agent cannot usefully block until the job ends; poll with job_status and job_logs.",
       "interactive": false,
       "proxyCapable": true,
@@ -6955,14 +9476,70 @@ export const CLI_CONTRACT: CliContract = {
     },
     {
       "path": [
-        "legal"
+        "legal",
+        "credits"
       ],
-      "pathKey": "legal",
+      "pathKey": "legal credits",
+      "domain": "legal",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.credits.description",
+      "label": "Print the third-party components bundled with rdc: the binaries the Rediacc server agent embeds and conveys (CRIU, rsync), the embedded Node.js runtime, and the bundled npm dependencies. Shows versions, SPDX license identifiers, and the exact-version source archive URLs required for GPL compliance. Use --licenses to print the full THIRD_PARTY_LICENSES text bundled with release builds.",
+      "summaryKey": "commands.credits.descriptionShort",
+      "summary": "Show third-party attributions and license compliance info",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "--licenses",
+          "long": "licenses",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.licenses",
+          "label": "Print the full THIRD_PARTY_LICENSES text bundled with release builds"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "destructive": false,
+      "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "timeout": "read",
+      "timeoutMs": 120000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "legal",
+        "terms"
+      ],
+      "pathKey": "legal terms",
       "domain": "legal",
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.legal.description",
-      "label": "Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc credits --licenses.",
+      "label": "Print the legal document links in the language of the consent texts with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc legal credits --licenses.",
+      "summaryKey": "commands.legal.descriptionShort",
+      "summary": "Show the legal documents, the Terms version and the acceptance on record",
+      "severity": "none",
       "options": [
         {
           "flags": "--json",
@@ -6980,12 +9557,22 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -7003,6 +9590,13 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.machine.access.push.description",
       "label": "Write the access keys bound to a machine into its authorized_keys, adopting an existing line with the same key, and remove this config's lines for keys no longer bound. Refuses a change that would lock rdc's own session out, and writes nothing when the file changed during the push",
+      "summaryKey": "commands.machine.access.push.descriptionShort",
+      "summary": "Write the machine's access keys into its authorized_keys",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--dry-run",
@@ -7027,10 +9621,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "mcpExcludeReason": "Rewrites the machine's authorized_keys from the config's access bindings. Who can log in is an operator decision.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Rewrites who may log in to the machine from the CALLER's access keys; an executor never rewrites the access it connects with, and it would push its own config's keys. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.machineAccessPush",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -7049,6 +9654,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.machine.access.remove.description",
       "label": "Unbind an access key from a machine. The next 'machine access push' removes its line",
+      "summaryKey": "commands.machine.access.remove.descriptionShort",
+      "summary": "Unbind an access key from a machine",
+      "severity": "caution",
       "options": [
         {
           "flags": "--key <key>",
@@ -7073,11 +9681,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Unbinds an SSH key from a machine, which changes who `machine access push` lets in. Access changes are an operator decision.",
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": "machine",
@@ -7095,6 +9713,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.machine.access.set.description",
       "label": "Bind an access key to a machine. Ranges given here replace the key's ranges on this machine only. Apply with 'machine access push'",
+      "summaryKey": "commands.machine.access.set.descriptionShort",
+      "summary": "Bind an access key to a machine",
+      "severity": "caution",
       "options": [
         {
           "flags": "--key <key>",
@@ -7152,11 +9773,31 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "excludes",
+          "name": "clear-ranges",
+          "conflicts": [
+            "ipv4",
+            "ipv6"
+          ]
+        }
+      ],
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Binds an SSH key to a machine, which decides who `machine access push` lets in. Access changes are an operator decision.",
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": "machine",
@@ -7172,8 +9813,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "machine",
       "group": "INFRASTRUCTURE",
       "plane": "config",
-      "descriptionKey": "commands.machine.access.show.description",
+      "descriptionKey": "commands.machine.access.show.descriptionShort",
       "label": "Show the access keys bound to a machine and the ranges each resolves to there",
+      "summaryKey": "commands.machine.access.show.descriptionShort",
+      "summary": "Show the access keys bound to a machine and the ranges each resolves to there",
+      "severity": "none",
       "options": [],
       "positionals": [
         {
@@ -7188,12 +9832,22 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": "machine",
@@ -7209,7 +9863,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "config",
       "descriptionKey": "commands.machine.add.description",
-      "label": "Register an existing machine you can reach over SSH.",
+      "label": "Register an existing machine that is reachable over SSH. For a new server that only has a password, a person gives it once, at a terminal or in the form of the console; it puts the public SSH key of the config on the machine and is not saved.",
+      "summaryKey": "commands.machine.add.descriptionShort",
+      "summary": "Add a machine to the current config",
+      "severity": "caution",
       "options": [
         {
           "flags": "--ip <address>",
@@ -7219,6 +9876,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": true,
           "defaultValue": null,
           "tier": "common",
+          "display": "readable",
           "descriptionKey": "options.machineIp",
           "label": "Machine IP address or hostname"
         },
@@ -7230,6 +9888,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": true,
           "defaultValue": null,
           "tier": "common",
+          "display": "readable",
           "descriptionKey": "options.sshUser",
           "label": "SSH username"
         },
@@ -7242,8 +9901,57 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": "22",
           "format": "port",
           "tier": "advanced",
+          "display": "readable",
           "descriptionKey": "options.sshPort",
           "label": "SSH port"
+        },
+        {
+          "flags": "--ask-password",
+          "long": "ask-password",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "proxyCapable": false,
+          "descriptionKey": "commands.machine.add.optionAskPassword",
+          "label": "Ask for the login password, use it once and put the SSH key of the config on the machine"
+        },
+        {
+          "flags": "--password-env <var>",
+          "long": "password-env",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "proxyCapable": false,
+          "descriptionKey": "commands.machine.add.optionPasswordEnv",
+          "label": "Read the login password from this environment variable, use it once and put the SSH key of the config on the machine"
+        },
+        {
+          "flags": "--password <value>",
+          "long": "password",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "common",
+          "sensitive": true,
+          "descriptionKey": "commands.machine.add.optionPassword",
+          "label": "Login password of a new server, used once. Only a sealed request may carry it; in a terminal use --ask-password or --password-env"
+        },
+        {
+          "flags": "--host-key <fingerprint>",
+          "long": "host-key",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "common",
+          "display": "readable",
+          "descriptionKey": "commands.machine.add.optionHostKey",
+          "label": "SSH host key fingerprint of the server (SHA256:...). Every login of this run accepts this key and no other"
         }
       ],
       "positionals": [
@@ -7253,10 +9961,22 @@ export const CLI_CONTRACT: CliContract = {
           "required": true,
           "variadic": false,
           "descriptionKey": "options.name",
-          "label": "Resource name"
+          "label": "Resource name",
+          "display": "readable"
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "password",
+            "password-env",
+            "ask-password"
+          ],
+          "required": false
+        }
+      ],
       "examples": [
         {
           "command": "rdc machine add prod-1 --ip 203.0.113.10 --user root",
@@ -7278,6 +9998,17 @@ export const CLI_CONTRACT: CliContract = {
           },
           "descriptionKey": "commands.machine.add.examples.customPort",
           "label": "Register a machine that uses a non-default SSH port."
+        },
+        {
+          "command": "rdc machine add prod-1 --ip 203.0.113.10 --user root --ask-password",
+          "values": {
+            "name": "prod-1",
+            "ip": "203.0.113.10",
+            "user": "root",
+            "ask-password": "true"
+          },
+          "descriptionKey": "commands.machine.add.examples.password",
+          "label": "Register a new server that has only a password."
         }
       ],
       "keywords": [
@@ -7288,12 +10019,26 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click",
+          "when": {
+            "condition": "first-login",
+            "tier": "tap"
+          }
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -7309,7 +10054,14 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.machine.converge.description",
-      "label": "Restart every repository daemon still running on an older runtime layout, one repository at a time, so it moves onto the current one. The CLI runs this on its own after a renet upload; run it by hand to preview the plan, resume a failed pass, or, with --policy always, restart after any renet binary change.",
+      "label": "Restart every repository daemon still running on an older runtime layout, one repository at a time, so it moves onto the current one. The CLI runs this on its own after it updates the Rediacc server agent; run it by hand to preview the plan, resume a failed pass, or, with --policy always, restart after any server agent update.",
+      "summaryKey": "commands.machine.converge.descriptionShort",
+      "summary": "Move stale repository daemons onto the current runtime layout",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--dry-run",
@@ -7357,7 +10109,7 @@ export const CLI_CONTRACT: CliContract = {
           ],
           "tier": "common",
           "descriptionKey": "commands.machine.converge.policyOption",
-          "label": "Restart policy: epoch (layout changes only) or always (also any renet binary change)"
+          "label": "Restart policy: epoch (layout changes only) or always (also any server agent update)"
         },
         {
           "flags": "--continue-on-error",
@@ -7395,12 +10147,21 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Restarts each repo daemon with the env secrets from the CALLER's config; a remote executor would restart them with its own copy, or with none. Run it without --proxy.",
-      "detachable": false,
+      "proxyCapable": true,
+      "detachable": true,
       "machineOption": null,
       "repoOption": null,
       "machinePositional": "name",
@@ -7416,7 +10177,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.machine.deprovision.description",
-      "label": "Destroy a cloud-provisioned machine and remove from config",
+      "label": "Destroy a cloud-provisioned machine and remove it from the config. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.",
+      "summaryKey": "commands.machine.deprovision.descriptionShort",
+      "summary": "Destroy a cloud-provisioned machine and remove from config",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--force",
@@ -7426,8 +10190,8 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "options.yes",
-          "label": "Skip confirmation prompt"
+          "descriptionKey": "commands.machine.deprovision.optionForce",
+          "label": "Skip the confirmation prompt, and remove the machine from the config even when the destroy fails. The check of the repository images still runs"
         },
         {
           "flags": "--archive-repos",
@@ -7465,6 +10229,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -7479,6 +10253,169 @@ export const CLI_CONTRACT: CliContract = {
     {
       "path": [
         "machine",
+        "enrol"
+      ],
+      "pathKey": "machine enrol",
+      "domain": "machine",
+      "group": "INFRASTRUCTURE",
+      "plane": "machine",
+      "descriptionKey": "commands.machine.enrol.description",
+      "label": "First contact with a machine. Logs in once with a password, installs the organization's SSH trust line, pins the host key and forgets the password. For owners and admins; an approval for other members is not available yet.",
+      "summaryKey": "commands.machine.enrol.descriptionShort",
+      "summary": "Enrol a machine: one password login installs the trust line",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--password-env <var>",
+          "long": "password-env",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.enrol.optionPasswordEnv",
+          "label": "Read the first-contact password from this environment variable instead of prompting for it"
+        },
+        {
+          "flags": "--user <user>",
+          "long": "user",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": "root",
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.enrol.optionUser",
+          "label": "First-contact login user"
+        },
+        {
+          "flags": "--role <role>",
+          "long": "role",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": "admin",
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.enrol.optionRole",
+          "label": "Organization role of the enrolling user (owner, admin or member)"
+        },
+        {
+          "flags": "--notice-file <path>",
+          "long": "notice-file",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.enrol.optionNoticeFile",
+          "label": "Path of the signed SSH notice to install"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "machine",
+          "kind": "machine",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.name",
+          "label": "Resource name"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "mcpExcludeReason": "Logs in with a first-contact password and installs the SSH trust line on a machine. Who can log in is an operator decision.",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Logs in with a first-contact password typed at the caller's terminal and pins the host key into the caller's config; an executor holds neither. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.machineEnrol",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": "machine",
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "machine",
+        "fingerprint"
+      ],
+      "pathKey": "machine fingerprint",
+      "domain": "machine",
+      "group": "INFRASTRUCTURE",
+      "plane": "other",
+      "descriptionKey": "commands.machine.fingerprint.description",
+      "label": "Show the SSH host key fingerprints of a server before it is added, to compare them with the ones its provider shows. Changes nothing.",
+      "summaryKey": "commands.machine.fingerprint.descriptionShort",
+      "summary": "Show the SSH host key fingerprints of an address",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "--ip <address>",
+          "long": "ip",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": true,
+          "defaultValue": null,
+          "tier": "common",
+          "descriptionKey": "commands.machine.fingerprint.optionIp",
+          "label": "Address of the server"
+        },
+        {
+          "flags": "--port <port>",
+          "long": "port",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": "22",
+          "format": "port",
+          "tier": "advanced",
+          "descriptionKey": "options.sshPort",
+          "label": "SSH port"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "examples": [
+        {
+          "command": "rdc machine fingerprint --ip 203.0.113.10",
+          "values": {
+            "ip": "203.0.113.10"
+          },
+          "descriptionKey": "commands.machine.fingerprint.examples.basic",
+          "label": "Show the fingerprints of a new server."
+        }
+      ],
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "mcpExcludeReason": "Shows a person the fingerprint they compare with their provider before a first login. The comparison is theirs, and an agent could use the command to find out which addresses answer.",
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "machine",
         "gpu",
         "list"
       ],
@@ -7488,6 +10425,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.machine.gpu.list.description",
       "label": "List the GPUs detected on a machine, the CDI device names its specs define, and the repositories each device is granted to. Grant one with 'rdc repo gpu grant'.",
+      "summaryKey": "commands.machine.gpu.list.descriptionShort",
+      "summary": "List a machine's GPUs, CDI devices and grants",
+      "severity": "none",
       "options": [
         {
           "flags": "--debug",
@@ -7514,6 +10454,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -7533,8 +10483,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "machine",
       "group": "INFRASTRUCTURE",
       "plane": "machine",
-      "descriptionKey": "commands.machine.health.description",
+      "descriptionKey": "commands.machine.health.descriptionShort",
       "label": "Check machine health for CI/CD pipelines",
+      "summaryKey": "commands.machine.health.descriptionShort",
+      "summary": "Check machine health for CI/CD pipelines",
+      "severity": "none",
       "options": [],
       "positionals": [
         {
@@ -7549,6 +10502,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -7563,166 +10526,6 @@ export const CLI_CONTRACT: CliContract = {
       "path": [
         "machine",
         "infra",
-        "cert",
-        "clear"
-      ],
-      "pathKey": "machine infra cert clear",
-      "domain": "machine",
-      "group": "INFRASTRUCTURE",
-      "plane": "config",
-      "descriptionKey": "commands.machine.infra.cert.clear.description",
-      "label": "Remove the certificate cache",
-      "options": [],
-      "positionals": [],
-      "hasSubcommands": false,
-      "mcpExcludeReason": "Destroys cached TLS key material. Irreversible, and it is key material.",
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "machine",
-        "infra",
-        "cert",
-        "pull"
-      ],
-      "pathKey": "machine infra cert pull",
-      "domain": "machine",
-      "group": "INFRASTRUCTURE",
-      "plane": "machine",
-      "descriptionKey": "commands.machine.infra.cert.pull.description",
-      "label": "Download and cache TLS certificates from a machine",
-      "options": [
-        {
-          "flags": "--no-prune",
-          "long": "no-prune",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.infra.cert.pull.optionNoPrune",
-          "label": "Skip pruning stale network-ID certificates"
-        },
-        {
-          "flags": "--debug",
-          "long": "debug",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.debug",
-          "label": "Enable debug output"
-        }
-      ],
-      "positionals": [
-        {
-          "name": "machine",
-          "kind": "machine",
-          "required": true,
-          "variadic": false,
-          "descriptionKey": "options.machine",
-          "label": "Machine name"
-        }
-      ],
-      "hasSubcommands": false,
-      "mcpExcludeReason": "Moves TLS key material into the local cert cache. Key material is not agent surface.",
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Its effect is writing the machine's acme.json into the caller's local config; a remote executor would write it into its own. Run it without --proxy.",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": "machine",
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "machine",
-        "infra",
-        "cert",
-        "push"
-      ],
-      "pathKey": "machine infra cert push",
-      "domain": "machine",
-      "group": "INFRASTRUCTURE",
-      "plane": "machine",
-      "descriptionKey": "commands.machine.infra.cert.push.description",
-      "label": "Upload cached TLS certificates to a machine",
-      "options": [
-        {
-          "flags": "--debug",
-          "long": "debug",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.debug",
-          "label": "Enable debug output"
-        }
-      ],
-      "positionals": [
-        {
-          "name": "machine",
-          "kind": "machine",
-          "required": true,
-          "variadic": false,
-          "descriptionKey": "options.machine",
-          "label": "Machine name"
-        }
-      ],
-      "hasSubcommands": false,
-      "mcpExcludeReason": "Moves TLS key material onto the machine. Key material is not agent surface.",
-      "interactive": false,
-      "proxyCapable": true,
-      "detachable": false,
-      "detachBlockedReason": "Writes the local certificate cache to the machine in one raw file write, with no renet call to run as a job. Run it without --background.",
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": "machine",
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "machine",
-        "infra",
-        "cert",
-        "status"
-      ],
-      "pathKey": "machine infra cert status",
-      "domain": "machine",
-      "group": "INFRASTRUCTURE",
-      "plane": "config",
-      "descriptionKey": "commands.machine.infra.cert.status.description",
-      "label": "Show cached certificate inventory",
-      "options": [],
-      "positionals": [],
-      "hasSubcommands": false,
-      "destructive": false,
-      "idempotent": true,
-      "timeout": "read",
-      "timeoutMs": 120000,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "machine",
-        "infra",
         "push"
       ],
       "pathKey": "machine infra push",
@@ -7731,6 +10534,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.machine.infra.push.description",
       "label": "Push infrastructure config to machine (Traefik proxy, router, Cloudflare DNS). Run 'machine infra set <machine>' first",
+      "summaryKey": "commands.machine.infra.push.descriptionShort",
+      "summary": "Push infrastructure config to machine",
+      "severity": "caution",
       "options": [
         {
           "flags": "--debug",
@@ -7755,7 +10561,17 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
-      "mcpExcludeReason": "Applies the infra block to the machine: provisions cloud resources, public DNS and TLS. It spends real money and changes what the world can reach.",
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "mcpExcludeReason": "Applies the infra block to the machine: proxy, router, certificates and public DNS records. It changes what the world can reach.",
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -7776,6 +10592,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.machine.infra.set.description",
       "label": "Set infrastructure configuration for a machine (machine-specific: IPs, domain, ports; shared: cert email, CF DNS token)",
+      "summaryKey": "commands.machine.infra.set.descriptionShort",
+      "summary": "Set infrastructure configuration for a machine",
+      "severity": "caution",
       "options": [
         {
           "flags": "--public-ipv4 <ip>",
@@ -7834,7 +10653,7 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "sensitive": true,
           "descriptionKey": "commands.machine.infra.set.optionCfDnsToken",
-          "label": "Cloudflare DNS API token for ACME DNS-01 challenge (shared across machines)"
+          "label": "Cloudflare DNS API token for ACME DNS-01 challenge (shared across machines). Pass `-` to read it from stdin."
         },
         {
           "flags": "--tcp-ports <ports>",
@@ -7870,11 +10689,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
-      "mcpExcludeReason": "Sets the infra block that `machine infra push` then acts on, which provisions cloud resources and spends real money. Arming and firing are both operator decisions.",
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "mcpExcludeReason": "Sets the infra block that `machine infra push` then acts on, which changes the proxy of the machine and its public DNS records. Both are operator decisions.",
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": "machine",
@@ -7890,8 +10719,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "machine",
       "group": "INFRASTRUCTURE",
       "plane": "config",
-      "descriptionKey": "commands.machine.infra.show.description",
+      "descriptionKey": "commands.machine.infra.show.descriptionShort",
       "label": "Show infrastructure configuration for a machine",
+      "summaryKey": "commands.machine.infra.show.descriptionShort",
+      "summary": "Show infrastructure configuration for a machine",
+      "severity": "none",
       "options": [],
       "positionals": [
         {
@@ -7906,15 +10738,238 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": "machine",
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "machine",
+        "infra",
+        "tls",
+        "clear"
+      ],
+      "pathKey": "machine infra tls clear",
+      "domain": "machine",
+      "group": "INFRASTRUCTURE",
+      "plane": "config",
+      "descriptionKey": "commands.machine.infra.tls.clear.description",
+      "label": "Remove the certificate cache",
+      "summaryKey": "commands.machine.infra.tls.clear.descriptionShort",
+      "summary": "Remove the certificate cache",
+      "severity": "caution",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "mcpExcludeReason": "Removes the cached TLS key material. Key material is not agent surface.",
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "machine",
+        "infra",
+        "tls",
+        "pull"
+      ],
+      "pathKey": "machine infra tls pull",
+      "domain": "machine",
+      "group": "INFRASTRUCTURE",
+      "plane": "machine",
+      "descriptionKey": "commands.machine.infra.tls.pull.description",
+      "label": "Download and cache TLS certificates from a machine",
+      "summaryKey": "commands.machine.infra.tls.pull.descriptionShort",
+      "summary": "Download and cache TLS certificates from a machine",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--no-prune",
+          "long": "no-prune",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.infra.tls.pull.optionNoPrune",
+          "label": "Skip pruning certificates of repositories that no longer exist"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "machine",
+          "kind": "machine",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.machine",
+          "label": "Machine name"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "mcpExcludeReason": "Moves TLS key material into the local cert cache. Key material is not agent surface.",
+      "interactive": false,
       "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReason": "Its effect is writing the machine's acme.json into the caller's local config; a remote executor would write it into its own. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.machineInfraTlsPull",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
       "machinePositional": "machine",
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "machine",
+        "infra",
+        "tls",
+        "push"
+      ],
+      "pathKey": "machine infra tls push",
+      "domain": "machine",
+      "group": "INFRASTRUCTURE",
+      "plane": "machine",
+      "descriptionKey": "commands.machine.infra.tls.push.description",
+      "label": "Upload cached TLS certificates to a machine",
+      "summaryKey": "commands.machine.infra.tls.push.descriptionShort",
+      "summary": "Upload cached TLS certificates to a machine",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "machine",
+          "kind": "machine",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.machine",
+          "label": "Machine name"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "mcpExcludeReason": "Moves TLS key material onto the machine. Key material is not agent surface.",
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Writes the local certificate cache to the machine in one raw file write, with no renet call to run as a job. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": "machine",
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "machine",
+        "infra",
+        "tls",
+        "status"
+      ],
+      "pathKey": "machine infra tls status",
+      "domain": "machine",
+      "group": "INFRASTRUCTURE",
+      "plane": "config",
+      "descriptionKey": "commands.machine.infra.tls.status.description",
+      "label": "Show cached certificate inventory",
+      "summaryKey": "commands.machine.infra.tls.status.descriptionShort",
+      "summary": "Show cached certificate inventory",
+      "severity": "none",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "destructive": false,
+      "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "timeout": "read",
+      "timeoutMs": 120000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
       "repoPositional": null
     },
     {
@@ -7926,8 +10981,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "machine",
       "group": "INFRASTRUCTURE",
       "plane": "config",
-      "descriptionKey": "commands.machine.list.description",
+      "descriptionKey": "commands.machine.list.descriptionShort",
       "label": "List machines",
+      "summaryKey": "commands.machine.list.descriptionShort",
+      "summary": "List machines",
+      "severity": "none",
       "options": [
         {
           "flags": "--search <text>",
@@ -7937,7 +10995,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "options.searchInField",
+          "descriptionKey": "options.searchInName",
           "label": "Search in name"
         },
         {
@@ -8007,316 +11065,22 @@ export const CLI_CONTRACT: CliContract = {
       },
       "destructive": false,
       "idempotent": true,
-      "timeout": "read",
-      "timeoutMs": 120000,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "machine",
-        "provider",
-        "add"
-      ],
-      "pathKey": "machine provider add",
-      "domain": "machine",
-      "group": "INFRASTRUCTURE",
-      "plane": "config",
-      "descriptionKey": "commands.machine.provider.add.description",
-      "label": "Add a cloud provider",
-      "options": [
-        {
-          "flags": "--provider <source>",
-          "long": "provider",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionProvider",
-          "label": "Known provider source (e.g., linode/linode, hetznercloud/hcloud)"
-        },
-        {
-          "flags": "--source <source>",
-          "long": "source",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionSource",
-          "label": "Custom OpenTofu provider source (e.g., vultr/vultr)"
-        },
-        {
-          "flags": "--token-env <var>",
-          "long": "token-env",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": true,
-          "defaultValue": null,
-          "tier": "common",
-          "descriptionKey": "commands.machine.provider.add.optionTokenEnv",
-          "label": "Name of the environment variable holding the provider API token; the token itself never goes on the command line"
-        },
-        {
-          "flags": "--region <region>",
-          "long": "region",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionRegion",
-          "label": "Default region for new machines"
-        },
-        {
-          "flags": "--type <type>",
-          "long": "type",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionInstanceType",
-          "label": "Default instance type/size"
-        },
-        {
-          "flags": "--image <image>",
-          "long": "image",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionImage",
-          "label": "Default OS image"
-        },
-        {
-          "flags": "--ssh-user <user>",
-          "long": "ssh-user",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionSshUser",
-          "label": "SSH username for new VMs (default: root)"
-        },
-        {
-          "flags": "--resource <type>",
-          "long": "resource",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionResource",
-          "label": "Custom: OpenTofu resource type for VM"
-        },
-        {
-          "flags": "--label-attr <attr>",
-          "long": "label-attr",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionLabelAttr",
-          "label": "Custom: attribute name for VM label"
-        },
-        {
-          "flags": "--region-attr <attr>",
-          "long": "region-attr",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionRegionAttr",
-          "label": "Custom: attribute name for region"
-        },
-        {
-          "flags": "--size-attr <attr>",
-          "long": "size-attr",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionSizeAttr",
-          "label": "Custom: attribute name for instance type"
-        },
-        {
-          "flags": "--image-attr <attr>",
-          "long": "image-attr",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionImageAttr",
-          "label": "Custom: attribute name for OS image"
-        },
-        {
-          "flags": "--ipv4-output <attr>",
-          "long": "ipv4-output",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionIpv4Output",
-          "label": "Custom: output attribute for IPv4 address"
-        },
-        {
-          "flags": "--ipv6-output <attr>",
-          "long": "ipv6-output",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionIpv6Output",
-          "label": "Custom: output attribute for IPv6 address"
-        },
-        {
-          "flags": "--ssh-key-attr <attr>",
-          "long": "ssh-key-attr",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionSshKeyAttr",
-          "label": "Custom: attribute name for SSH keys"
-        },
-        {
-          "flags": "--ssh-key-format <format>",
-          "long": "ssh-key-format",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "choices": [
-            "inline_list",
-            "resource_id"
-          ],
-          "tier": "common",
-          "descriptionKey": "commands.machine.provider.add.optionSshKeyFormat",
-          "label": "Custom: SSH key format (inline_list or resource_id)"
-        },
-        {
-          "flags": "--ssh-key-resource <type>",
-          "long": "ssh-key-resource",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionSshKeyResource",
-          "label": "Custom: OpenTofu resource type for SSH keys"
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
         }
-      ],
-      "positionals": [
-        {
-          "name": "name",
-          "kind": "plain",
-          "required": true,
-          "variadic": false,
-          "descriptionKey": "options.name",
-          "label": "Resource name"
-        }
-      ],
-      "hasSubcommands": false,
-      "destructive": false,
-      "idempotent": true,
-      "timeout": "write",
-      "timeoutMs": 300000,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "machine",
-        "provider",
-        "list"
-      ],
-      "pathKey": "machine provider list",
-      "domain": "machine",
-      "group": "INFRASTRUCTURE",
-      "plane": "config",
-      "descriptionKey": "commands.machine.provider.list.description",
-      "label": "List configured cloud providers",
-      "options": [],
-      "positionals": [],
-      "hasSubcommands": false,
-      "output": {
-        "primaryKey": "name",
-        "columns": [
-          "name",
-          "provider",
-          "region",
-          "instanceType",
-          "sshUser"
-        ]
       },
-      "destructive": false,
-      "idempotent": true,
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "machine",
-        "provider",
-        "remove"
-      ],
-      "pathKey": "machine provider remove",
-      "domain": "machine",
-      "group": "INFRASTRUCTURE",
-      "plane": "config",
-      "descriptionKey": "commands.machine.provider.remove.description",
-      "label": "Remove a cloud provider configuration",
-      "options": [],
-      "positionals": [
-        {
-          "name": "name",
-          "kind": "provider",
-          "required": true,
-          "variadic": false,
-          "descriptionKey": "options.name",
-          "label": "Resource name"
-        }
-      ],
-      "hasSubcommands": false,
-      "destructive": true,
-      "idempotent": true,
-      "timeout": "write",
-      "timeoutMs": 300000,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -8331,8 +11095,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "machine",
       "group": "INFRASTRUCTURE",
       "plane": "machine",
-      "descriptionKey": "commands.machine.provision.description",
+      "descriptionKey": "commands.machine.provision.descriptionShort",
       "label": "Provision a new machine on a cloud provider using OpenTofu",
+      "summaryKey": "commands.machine.provision.descriptionShort",
+      "summary": "Provision a new machine on a cloud provider using OpenTofu",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--provider <name>",
@@ -8346,7 +11113,7 @@ export const CLI_CONTRACT: CliContract = {
           ],
           "tier": "common",
           "descriptionKey": "commands.machine.provision.optionProvider",
-          "label": "Cloud provider name (from machine provider add)"
+          "label": "Cloud provider name (from provider add)"
         },
         {
           "flags": "--region <region>",
@@ -8469,6 +11236,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -8489,7 +11266,14 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.machine.prune.description",
-      "label": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans renet-internal datastore artifacts (BTRFS subvolumes, lock files, tmpfiles). The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the local CLI config as the only signal, while --prune-unknown additionally consults the renet .interim/state mirror so legitimate forks created by other tools survive even when missing from the local config. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.",
+      "label": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the config files on this computer as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when no config names them. Configs on other computers are not read, so check the --dry-run list first. A repository a config names is never deleted, and --force only ends the grace period of archived ones. Each one is judged again right before its delete. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.",
+      "summaryKey": "commands.machine.prune.descriptionShort",
+      "summary": "Prune orphaned resources and stale snapshots",
+      "severity": "destructive",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--dry-run",
@@ -8500,7 +11284,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.machine.prune.dryRunOption",
-          "label": "Show what would be removed without making changes"
+          "label": "Show what would be removed. Nothing is deleted, on the machine or in the config"
         },
         {
           "flags": "--orphaned-repos",
@@ -8511,7 +11295,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.machine.prune.orphanedReposOption",
-          "label": "Delete every repo image on the machine that is not in your local CLI config. Coarse: it also removes forks created by other tools that have no local config entry, even when their renet mirror correctly identifies them as forks. Use --prune-unknown for the narrower behavior that respects the mirror."
+          "label": "Delete every repo image on the machine that no config file on this computer names. Coarse: it also removes forks created by other tools that have no config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them."
         },
         {
           "flags": "--prune-unknown",
@@ -8522,7 +11306,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.machine.prune.pruneUnknownOption",
-          "label": "Delete only repos the renet .interim/state mirror cannot classify (not in local config AND no fork-marked mirror). Strictly narrower than --orphaned-repos: forks-without-config are preserved when the mirror identifies them. Pre-mirror legacy orphans and stale grands whose config entry was deleted both fall in this bucket."
+          "label": "Delete only repos that no config file on this computer names AND that the machine does not record as a fork. Strictly narrower than --orphaned-repos. A repo another config names is kept whatever flag is given, and a config that cannot be read stops the run. A recently archived repo is kept for its grace period unless --force is given. The run first lists each repo and the configs it read."
         },
         {
           "flags": "--force-delete-mounted",
@@ -8544,7 +11328,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "options.force",
-          "label": "Skip confirmation prompts"
+          "label": "End the grace period of archived repository images now. A repository a config names is still kept"
         },
         {
           "flags": "--grace-days <days>",
@@ -8583,12 +11367,21 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "With --orphaned-repos or --prune-unknown it judges each image against every config the CALLER can read; a remote executor would judge against its own configs and delete the caller's repositories. Run it without --proxy.",
-      "detachable": false,
+      "proxyCapable": true,
+      "detachable": true,
       "machineOption": null,
       "repoOption": null,
       "machinePositional": "name",
@@ -8605,6 +11398,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.machine.remove.description",
       "label": "Remove a machine from the config. Does not touch the machine itself.",
+      "summaryKey": "commands.machine.remove.descriptionShort",
+      "summary": "Remove a machine from the config",
+      "severity": "destructive",
       "options": [
         {
           "flags": "-y, --yes",
@@ -8660,12 +11456,22 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": "name",
@@ -8682,6 +11488,13 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.machine.repair.description",
       "label": "Run the safe fixes for a machine's health findings, then re-check (exit 0 nothing left, 1 warnings or operator items left, 2 an error left or a fix failed)",
+      "summaryKey": "commands.machine.repair.descriptionShort",
+      "summary": "Run the safe fixes for a machine's health findings, then re-check",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--dry-run",
@@ -8750,6 +11563,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Runs fixes on a machine (restarts, prune, repository repair()); use the CLI, where the safety classes, the maintenance window and the journal apply",
       "interactive": false,
       "proxyCapable": true,
@@ -8769,7 +11592,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.machine.restartServices.description",
-      "label": "Roll the renet daemons that still run a replaced binary onto the installed one, one unit at a time, each confirmed active on the new binary before the next. With --include-docker the per-repo rediacc-docker-N supervisors restart too, one repo at a time, which restarts that repo's containers.",
+      "label": "Restart the Rediacc services on a machine that still run a replaced version, one at a time, each confirmed running the new version before the next. With --include-docker each repository's Docker environment restarts too, one repo at a time, which restarts that repo's containers. This is not the way to restart an app: stop and start its repository for that (repo down, then repo up).",
+      "summaryKey": "commands.machine.restartServices.descriptionShort",
+      "summary": "Restart the Rediacc services onto the installed version",
+      "severity": "caution",
       "options": [
         {
           "flags": "--include-docker",
@@ -8819,8 +11645,27 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "repo",
+          "needs": [
+            "include-docker"
+          ]
+        }
+      ],
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -8840,9 +11685,28 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "machine",
       "group": "INFRASTRUCTURE",
       "plane": "machine",
-      "descriptionKey": "commands.machine.scanKeys.description",
+      "descriptionKey": "commands.machine.scanKeys.descriptionShort",
       "label": "Scan SSH host keys for machines in the current config",
-      "options": [],
+      "summaryKey": "commands.machine.scanKeys.descriptionShort",
+      "summary": "Scan SSH host keys for machines in the current config",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
+      "options": [
+        {
+          "flags": "--dry-run",
+          "long": "dry-run",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.dryRun",
+          "label": "Show what would be done without making changes"
+        }
+      ],
       "positionals": [
         {
           "name": "name",
@@ -8854,14 +11718,24 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
-      "destructive": false,
+      "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs ssh-keyscan from the caller's network position and stores knownHosts in the caller's local config; a remote executor would scan from its own and keep the result. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs ssh-keyscan locally and writes the config, with no renet call to run as a job. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": "name",
@@ -8877,7 +11751,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.machine.setup.description",
-      "label": "Install renet and prepare a registered machine for repositories.",
+      "label": "Install the Rediacc server agent and prepare a registered machine for repositories.",
+      "summaryKey": "commands.machine.setup.descriptionShort",
+      "summary": "Provision a remote machine for repositories",
+      "severity": "caution",
       "options": [
         {
           "flags": "--datastore-path <path>",
@@ -8947,8 +11824,18 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
-      "destructive": false,
+      "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -8969,7 +11856,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.machine.status.description",
-      "label": "Show a machine's system, repositories, containers, and services. Read-only: never updates renet on the machine; warns when its version differs.",
+      "label": "Show a machine's system, repositories, containers, and services. Read-only: never updates the Rediacc server agent on the machine; warns when its version differs.",
+      "summaryKey": "commands.machine.status.descriptionShort",
+      "summary": "Show machine status",
+      "severity": "none",
       "options": [
         {
           "flags": "--debug",
@@ -9068,7 +11958,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "options.queryStorageHealth",
-          "label": "Show BTRFS reflink savings and (informational) image fragmentation per repository"
+          "label": "Show the space forks save by sharing data and (informational) image fragmentation per repository"
         },
         {
           "flags": "--datastores",
@@ -9175,6 +12065,29 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "sync-certs"
+            ],
+            "class": "R",
+            "severity": "caution",
+            "permitKind": {
+              "grand": "click",
+              "fork": "click"
+            }
+          }
+        ]
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -9194,8 +12107,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "mcp",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.mcp.serve.description",
+      "descriptionKey": "commands.mcp.serve.descriptionShort",
       "label": "Start MCP server (stdio transport)",
+      "summaryKey": "commands.mcp.serve.descriptionShort",
+      "summary": "Start MCP server (stdio transport)",
+      "severity": "caution",
       "options": [
         {
           "flags": "--config <name>",
@@ -9223,9 +12139,91 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "notices"
+      ],
+      "pathKey": "notices",
+      "domain": "notices",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.notices.description",
+      "label": "List the account's notices: license expiry, backup health, renewals, certificates and Terms. Covers the last 30 days unless --all is given, and --mark-read marks the listed notices as read.",
+      "summaryKey": "commands.notices.descriptionShort",
+      "summary": "List the account's notices: license expiry, backup health, renewals, certificates and Terms",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "--all",
+          "long": "all",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.subscription.notices.optionAll",
+          "label": "Include dismissed notices and every page, not only the last 30 days"
+        },
+        {
+          "flags": "--unread",
+          "long": "unread",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.subscription.notices.optionUnread",
+          "label": "Only notices not yet read"
+        },
+        {
+          "flags": "--mark-read",
+          "long": "mark-read",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.subscription.notices.optionMarkRead",
+          "label": "Mark the listed notices as read"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "mcpExcludeReason": "Account notices of this sign-in; local concern.",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -9241,14 +12239,28 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "ops",
       "group": "INFRASTRUCTURE",
       "plane": "other",
-      "descriptionKey": "commands.ops.check.description",
+      "descriptionKey": "commands.ops.check.descriptionShort",
       "label": "Verify virtualization prerequisites",
+      "summaryKey": "commands.ops.check.descriptionShort",
+      "summary": "Verify virtualization prerequisites",
+      "severity": "none",
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -9264,8 +12276,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "ops",
       "group": "INFRASTRUCTURE",
       "plane": "other",
-      "descriptionKey": "commands.ops.down.description",
+      "descriptionKey": "commands.ops.down.descriptionShort",
       "label": "Destroy VM cluster",
+      "summaryKey": "commands.ops.down.descriptionShort",
+      "summary": "Destroy VM cluster",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--backend <backend>",
@@ -9276,11 +12291,23 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "choices": [
             "kvm",
-            "qemu"
+            "qemu",
+            "hyperv"
           ],
           "tier": "common",
           "descriptionKey": "options.opsBackend",
-          "label": "Virtualization backend (kvm|qemu, auto-detected)"
+          "label": "Virtualization backend (kvm|qemu|hyperv, auto-detected)"
+        },
+        {
+          "flags": "--discard-snapshots <vms>",
+          "long": "discard-snapshots",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.opsDiscardSnapshots",
+          "label": "VMs, such as rediacc11,rediacc12, that may be destroyed although their snapshots are lost with them"
         },
         {
           "flags": "--debug",
@@ -9296,9 +12323,20 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -9314,8 +12352,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "ops",
       "group": "INFRASTRUCTURE",
       "plane": "other",
-      "descriptionKey": "commands.ops.setup.description",
+      "descriptionKey": "commands.ops.setup.descriptionShort",
       "label": "Install virtualization prerequisites",
+      "summaryKey": "commands.ops.setup.descriptionShort",
+      "summary": "Install virtualization prerequisites",
+      "severity": "caution",
       "options": [
         {
           "flags": "--debug",
@@ -9331,9 +12372,20 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -9349,8 +12401,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "ops",
       "group": "INFRASTRUCTURE",
       "plane": "other",
-      "descriptionKey": "commands.ops.ssh.description",
+      "descriptionKey": "commands.ops.ssh.descriptionShort",
       "label": "SSH into a VM",
+      "summaryKey": "commands.ops.ssh.descriptionShort",
+      "summary": "SSH into a VM",
+      "severity": "caution",
       "options": [
         {
           "flags": "--vm-id <id>",
@@ -9385,11 +12440,12 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "choices": [
             "kvm",
-            "qemu"
+            "qemu",
+            "hyperv"
           ],
           "tier": "common",
           "descriptionKey": "options.opsBackend",
-          "label": "Virtualization backend (kvm|qemu, auto-detected)"
+          "label": "Virtualization backend (kvm|qemu|hyperv, auto-detected)"
         },
         {
           "flags": "--user <user>",
@@ -9405,9 +12461,20 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": true,
       "proxyCapable": false,
       "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.interactive",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -9423,8 +12490,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "ops",
       "group": "INFRASTRUCTURE",
       "plane": "other",
-      "descriptionKey": "commands.ops.status.description",
+      "descriptionKey": "commands.ops.status.descriptionShort",
       "label": "Show VM cluster status",
+      "summaryKey": "commands.ops.status.descriptionShort",
+      "summary": "Show VM cluster status",
+      "severity": "none",
       "options": [
         {
           "flags": "--backend <backend>",
@@ -9435,18 +12505,30 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "choices": [
             "kvm",
-            "qemu"
+            "qemu",
+            "hyperv"
           ],
           "tier": "common",
           "descriptionKey": "options.opsBackend",
-          "label": "Virtualization backend (kvm|qemu, auto-detected)"
+          "label": "Virtualization backend (kvm|qemu|hyperv, auto-detected)"
         }
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -9462,8 +12544,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "ops",
       "group": "INFRASTRUCTURE",
       "plane": "other",
-      "descriptionKey": "commands.ops.up.description",
+      "descriptionKey": "commands.ops.up.descriptionShort",
       "label": "Provision VM cluster locally",
+      "summaryKey": "commands.ops.up.descriptionShort",
+      "summary": "Provision VM cluster locally",
+      "severity": "caution",
       "options": [
         {
           "flags": "--force",
@@ -9529,11 +12614,12 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "choices": [
             "kvm",
-            "qemu"
+            "qemu",
+            "hyperv"
           ],
           "tier": "common",
           "descriptionKey": "options.opsBackend",
-          "label": "Virtualization backend (kvm|qemu, auto-detected)"
+          "label": "Virtualization backend (kvm|qemu|hyperv, auto-detected)"
         },
         {
           "flags": "--os <name>",
@@ -9545,6 +12631,39 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "options.opsOS",
           "label": "VM operating system (e.g., ubuntu-24.04, debian-13)"
+        },
+        {
+          "flags": "--windows <ids>",
+          "long": "windows",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.opsWindows",
+          "label": "Windows client VM ids to provision (comma-separated, reserved range 31-39; sets VM_WINDOWS)"
+        },
+        {
+          "flags": "--discard-snapshots <vms>",
+          "long": "discard-snapshots",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.opsDiscardSnapshots",
+          "label": "VMs, such as rediacc11,rediacc12, that may be destroyed although their snapshots are lost with them"
+        },
+        {
+          "flags": "--discard-disks <vms>",
+          "long": "discard-disks",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.opsDiscardDisks",
+          "label": "VMs, such as rediacc11,rediacc12, that no longer exist and whose disks may be written over"
         },
         {
           "flags": "--debug",
@@ -9560,10 +12679,1044 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "discard-snapshots",
+              "discard-disks"
+            ],
+            "class": "X",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "tap"
+            }
+          }
+        ]
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "plan",
+        "machines",
+        "extra"
+      ],
+      "pathKey": "plan machines extra",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.plan.machines.extra.description",
+      "label": "Choose which machine counts as the extra one while more machines run than the plan covers. New work waits there. Without a choice, the machines added last count as extra.",
+      "summaryKey": "commands.plan.machines.extra.descriptionShort",
+      "summary": "Choose which machine counts as the extra one",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--off",
+          "long": "off",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.plan.machines.extra.optionOff",
+          "label": "Take the choice back"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "machine",
+          "kind": "machine",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.plan.machines.argMachine",
+          "label": "Machine name, its label on the portal, or the first 8 or more characters of its code"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": "machine",
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "plan",
+        "machines",
+        "list"
+      ],
+      "pathKey": "plan machines list",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.plan.machines.list.description",
+      "label": "List the machines of the plan: which are new, covered, over the plan or removed.",
+      "summaryKey": "commands.plan.machines.list.descriptionShort",
+      "summary": "List the machines of your plan",
+      "severity": "none",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "plan",
+        "machines",
+        "remove"
+      ],
+      "pathKey": "plan machines remove",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.plan.machines.remove.description",
+      "label": "Remove a machine from the plan. Its place is free at once and what runs on it keeps running. The machine stays in the settings. An owner or admin can remove any machine; whoever added one can give it back while it is new.",
+      "summaryKey": "commands.plan.machines.remove.descriptionShort",
+      "summary": "Remove a machine from your plan",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "-y, --yes",
+          "long": "yes",
+          "short": "y",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "machine",
+          "kind": "machine",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.plan.machines.argMachine",
+          "label": "Machine name, its label on the portal, or the first 8 or more characters of its code"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": "machine",
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "plan",
+        "machines",
+        "undo"
+      ],
+      "pathKey": "plan machines undo",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.plan.machines.undo.description",
+      "label": "Undo the removal of a machine. This works for a short time after the removal; the list shows until when.",
+      "summaryKey": "commands.plan.machines.undo.descriptionShort",
+      "summary": "Undo the removal of a machine",
+      "severity": "caution",
+      "options": [],
+      "positionals": [
+        {
+          "name": "machine",
+          "kind": "machine",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.plan.machines.argMachine",
+          "label": "Machine name, its label on the portal, or the first 8 or more characters of its code"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": "machine",
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "plan",
+        "redeem"
+      ],
+      "pathKey": "plan redeem",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.plan.redeem.description",
+      "label": "Redeem a campaign code for the organization of the current sign-in. The campaign terms are shown first and the code redeems once per organization and once per verified email. A login made before this command existed needs `rdc auth login` again.",
+      "summaryKey": "commands.plan.redeem.descriptionShort",
+      "summary": "Redeem a campaign code for the organization",
+      "severity": "caution",
+      "options": [],
+      "positionals": [
+        {
+          "name": "code",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.plan.redeem.argCode",
+          "label": "The campaign code",
+          "sensitive": true
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "plan",
+        "refresh"
+      ],
+      "pathKey": "plan refresh",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "machine",
+      "descriptionKey": "commands.plan.refresh.description",
+      "label": "Refresh licenses from the account server.",
+      "summaryKey": "commands.plan.refresh.descriptionShort",
+      "summary": "Refresh licenses from the account server",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "-m, --machine <name>",
+          "long": "machine",
+          "short": "m",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "machine"
+          ],
+          "tier": "common",
+          "descriptionKey": "options.machine",
+          "label": "Machine name"
+        },
+        {
+          "flags": "--repo <ref>",
+          "long": "repo",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "repo"
+          ],
+          "tier": "common",
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        },
+        {
+          "flags": "--adopt-origin",
+          "long": "adopt-origin",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.plan.refresh.adoptOrigin",
+          "label": "Reissue licenses another account server issued from this config's account server, moving them over. Without it such licenses are left untouched."
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": "machine",
+      "repoOption": "repo",
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "plan",
+        "retire"
+      ],
+      "pathKey": "plan retire",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.plan.retire.description",
+      "label": "Retire the license of a repository that is gone, so it leaves the license counts and notices.",
+      "summaryKey": "commands.plan.retire.descriptionShort",
+      "summary": "Retire the license of a repository that is gone, so it leaves the license counts and notices",
+      "severity": "destructive",
+      "preview": {
+        "flag": "apply",
+        "polarity": "default"
+      },
+      "options": [
+        {
+          "flags": "--force",
+          "long": "force",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.plan.retire.optionForce",
+          "label": "Retire a license whose repository is still in this config and not hard-expired"
+        },
+        {
+          "flags": "--expired",
+          "long": "expired",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.plan.retire.optionExpired",
+          "label": "List every hard-expired license of a repository that is gone: deleted, not in this config, or absent from its machine"
+        },
+        {
+          "flags": "--apply",
+          "long": "apply",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.plan.retire.optionApply",
+          "label": "With --expired: retire the listed licenses (without it, --expired only lists them)"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "guid",
+          "kind": "plain",
+          "required": false,
+          "variadic": false,
+          "descriptionKey": "commands.plan.retire.argGuid",
+          "label": "Repository GUID, or at least 8 characters of one license in the account report"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "plan",
+        "status"
+      ],
+      "pathKey": "plan status",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "machine",
+      "descriptionKey": "commands.plan.status.description",
+      "label": "Show subscription, and license state for a machine.",
+      "summaryKey": "commands.plan.status.descriptionShort",
+      "summary": "Show subscription, and license state for a machine",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "-m, --machine <name>",
+          "long": "machine",
+          "short": "m",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "machine"
+          ],
+          "tier": "common",
+          "descriptionKey": "options.machine",
+          "label": "Machine name"
+        },
+        {
+          "flags": "--all",
+          "long": "all",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.plan.status.optionAll",
+          "label": "Also list the licenses of deleted repositories and of repositories not in this config"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": "machine",
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "plan",
+        "upgrade"
+      ],
+      "pathKey": "plan upgrade",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.plan.upgrade.description",
+      "label": "Open the portal Subscription page, where the organization owner picks a plan, licenses and a term. The plan switches on at once and an invoice follows, payable by bank transfer.",
+      "summaryKey": "commands.plan.upgrade.descriptionShort",
+      "summary": "Open the portal page to upgrade the plan",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "--no-open",
+          "long": "no-open",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.plan.upgrade.optionNoOpen",
+          "label": "Print the link without opening a browser"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "preview",
+        "leave"
+      ],
+      "pathKey": "preview leave",
+      "domain": "preview",
+      "group": "TOOLS",
+      "plane": "machine",
+      "descriptionKey": "commands.preview.leave.description",
+      "label": "List the servers that run the preview's server agent, ask, and switch exactly those back; then restore the previous rdc and re-license the repositories created on the preview from the real account. A server that cannot be reached stays listed; finish it later with --machine.",
+      "summaryKey": "commands.preview.leave.descriptionShort",
+      "summary": "Return to the published rdc and server agent",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--machine <name>",
+          "long": "machine",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "machine"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.preview.leave.machine",
+          "label": "Switch back only this server"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": true,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.interactive",
+      "detachable": false,
+      "machineOption": "machine",
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "preview",
+        "status"
+      ],
+      "pathKey": "preview status",
+      "domain": "preview",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.preview.status.description",
+      "label": "Show the active preview, its license end date, the servers on its server agent and the way back.",
+      "summaryKey": "commands.preview.status.descriptionShort",
+      "summary": "Show the active preview",
+      "severity": "none",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "preview",
+        "use"
+      ],
+      "pathKey": "preview use",
+      "domain": "preview",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.preview.use.description",
+      "label": "Check the preview's build of the CLI against both of its origins, keep the current CLI as rdc.pre-preview, install the preview's CLI and point this config at the preview server. A server gets the preview's server agent only the first time the CLI provisions it.",
+      "summaryKey": "commands.preview.use.descriptionShort",
+      "summary": "Switch to a preview",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--accept-format-change",
+          "long": "accept-format-change",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.preview.use.acceptFormatChange",
+          "label": "Accept the warning that this preview changes an on-disk format, without asking"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "name",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.preview.use.nameArgument",
+          "label": "The preview name, for example pv-amber-river-stone"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "provider",
+        "add"
+      ],
+      "pathKey": "provider add",
+      "domain": "provider",
+      "group": "INFRASTRUCTURE",
+      "plane": "config",
+      "descriptionKey": "commands.provider.add.description",
+      "label": "Add a cloud provider",
+      "summaryKey": "commands.provider.add.descriptionShort",
+      "summary": "Add a cloud provider",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--provider <source>",
+          "long": "provider",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.provider.add.optionProvider",
+          "label": "Known provider source (e.g., linode/linode, hetznercloud/hcloud)"
+        },
+        {
+          "flags": "--source <source>",
+          "long": "source",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.provider.add.optionSource",
+          "label": "Custom OpenTofu provider source (e.g., vultr/vultr)"
+        },
+        {
+          "flags": "--token-env <var>",
+          "long": "token-env",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.provider.add.optionTokenEnv",
+          "label": "Name of the environment variable holding the provider API token; without it the command prompts for the token on a terminal"
+        },
+        {
+          "flags": "--region <region>",
+          "long": "region",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.provider.add.optionRegion",
+          "label": "Default region for new machines"
+        },
+        {
+          "flags": "--type <type>",
+          "long": "type",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.provider.add.optionInstanceType",
+          "label": "Default instance type/size"
+        },
+        {
+          "flags": "--image <image>",
+          "long": "image",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.provider.add.optionImage",
+          "label": "Default OS image"
+        },
+        {
+          "flags": "--ssh-user <user>",
+          "long": "ssh-user",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.provider.add.optionSshUser",
+          "label": "SSH username for new VMs (default: root)"
+        },
+        {
+          "flags": "--resource <type>",
+          "long": "resource",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.provider.add.optionResource",
+          "label": "Custom: OpenTofu resource type for VM"
+        },
+        {
+          "flags": "--label-attr <attr>",
+          "long": "label-attr",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.provider.add.optionLabelAttr",
+          "label": "Custom: attribute name for VM label"
+        },
+        {
+          "flags": "--region-attr <attr>",
+          "long": "region-attr",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.provider.add.optionRegionAttr",
+          "label": "Custom: attribute name for region"
+        },
+        {
+          "flags": "--size-attr <attr>",
+          "long": "size-attr",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.provider.add.optionSizeAttr",
+          "label": "Custom: attribute name for instance type"
+        },
+        {
+          "flags": "--image-attr <attr>",
+          "long": "image-attr",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.provider.add.optionImageAttr",
+          "label": "Custom: attribute name for OS image"
+        },
+        {
+          "flags": "--ipv4-output <attr>",
+          "long": "ipv4-output",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.provider.add.optionIpv4Output",
+          "label": "Custom: output attribute for IPv4 address"
+        },
+        {
+          "flags": "--ipv6-output <attr>",
+          "long": "ipv6-output",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.provider.add.optionIpv6Output",
+          "label": "Custom: output attribute for IPv6 address"
+        },
+        {
+          "flags": "--ssh-key-attr <attr>",
+          "long": "ssh-key-attr",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.provider.add.optionSshKeyAttr",
+          "label": "Custom: attribute name for SSH keys"
+        },
+        {
+          "flags": "--ssh-key-format <format>",
+          "long": "ssh-key-format",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "choices": [
+            "inline_list",
+            "resource_id"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.provider.add.optionSshKeyFormat",
+          "label": "Custom: SSH key format (inline_list or resource_id)"
+        },
+        {
+          "flags": "--ssh-key-resource <type>",
+          "long": "ssh-key-resource",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.provider.add.optionSshKeyResource",
+          "label": "Custom: OpenTofu resource type for SSH keys"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "name",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.name",
+          "label": "Resource name"
+        }
+      ],
+      "hasSubcommands": false,
+      "destructive": false,
+      "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "timeout": "write",
+      "timeoutMs": 300000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "provider",
+        "list"
+      ],
+      "pathKey": "provider list",
+      "domain": "provider",
+      "group": "INFRASTRUCTURE",
+      "plane": "config",
+      "descriptionKey": "commands.provider.list.description",
+      "label": "List configured cloud providers",
+      "summaryKey": "commands.provider.list.descriptionShort",
+      "summary": "List configured cloud providers",
+      "severity": "none",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "output": {
+        "primaryKey": "name",
+        "columns": [
+          "name",
+          "provider",
+          "region",
+          "instanceType",
+          "sshUser"
+        ]
+      },
+      "destructive": false,
+      "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "timeout": "read",
+      "timeoutMs": 120000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "provider",
+        "remove"
+      ],
+      "pathKey": "provider remove",
+      "domain": "provider",
+      "group": "INFRASTRUCTURE",
+      "plane": "config",
+      "descriptionKey": "commands.provider.remove.description",
+      "label": "Remove a cloud provider configuration",
+      "summaryKey": "commands.provider.remove.descriptionShort",
+      "summary": "Remove a cloud provider configuration",
+      "severity": "destructive",
+      "options": [],
+      "positionals": [
+        {
+          "name": "name",
+          "kind": "provider",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.name",
+          "label": "Resource name"
+        }
+      ],
+      "hasSubcommands": false,
+      "destructive": true,
+      "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
+      "timeout": "write",
+      "timeoutMs": 300000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -9582,6 +13735,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.repo.admin.archive.list.description",
       "label": "List archived repository records.",
+      "summaryKey": "commands.repo.admin.archive.list.descriptionShort",
+      "summary": "List archived repository records",
+      "severity": "none",
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
@@ -9595,9 +13751,20 @@ export const CLI_CONTRACT: CliContract = {
           "deletedAt"
         ]
       },
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -9616,8 +13783,22 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "config",
       "descriptionKey": "commands.repo.admin.archive.purge.description",
-      "label": "Permanently delete archived records.",
+      "label": "Permanently delete the archived record of one repository, named by name, name:tag or GUID, or every record with --all. The record holds the disk key of the repository. Without it, backups of the repository can no longer be opened. Only a person can run this, agents are refused.",
+      "summaryKey": "commands.repo.admin.archive.purge.descriptionShort",
+      "summary": "Permanently delete an archived record with its disk key",
+      "severity": "destructive",
       "options": [
+        {
+          "flags": "--all",
+          "long": "all",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.admin.archive.purge.allOption",
+          "label": "Delete every archived record with its disk key"
+        },
         {
           "flags": "-y, --yes",
           "long": "yes",
@@ -9637,14 +13818,25 @@ export const CLI_CONTRACT: CliContract = {
           "kind": "plain",
           "required": false,
           "variadic": false,
-          "descriptionKey": "options.name",
-          "label": "Resource name"
+          "descriptionKey": "commands.repo.admin.archive.purge.refArgument",
+          "label": "Name, name:tag or GUID of the archived repository"
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -9664,6 +13856,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.repo.admin.archive.restore.description",
       "label": "Restore an archived record into the config.",
+      "summaryKey": "commands.repo.admin.archive.restore.descriptionShort",
+      "summary": "Restore an archived record into the config",
+      "severity": "caution",
       "options": [
         {
           "flags": "--new-name <name>",
@@ -9688,9 +13883,20 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -9708,8 +13914,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "repo",
       "group": "REPOSITORIES",
       "plane": "machine",
-      "descriptionKey": "commands.repo.admin.autostart.disable.description",
+      "descriptionKey": "commands.repo.admin.autostart.disable.descriptionShort",
       "label": "Disable autostart for a repository (omit name to disable all)",
+      "summaryKey": "commands.repo.admin.autostart.disable.descriptionShort",
+      "summary": "Disable autostart for a repository (omit name to disable all)",
+      "severity": "caution",
       "options": [
         {
           "flags": "--debug",
@@ -9745,6 +13954,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "forkBlocked": true,
       "interactive": false,
@@ -9766,8 +13985,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "repo",
       "group": "REPOSITORIES",
       "plane": "machine",
-      "descriptionKey": "commands.repo.admin.autostart.enable.description",
+      "descriptionKey": "commands.repo.admin.autostart.enable.descriptionShort",
       "label": "Enable autostart for a repository (omit name to enable all)",
+      "summaryKey": "commands.repo.admin.autostart.enable.descriptionShort",
+      "summary": "Enable autostart for a repository (omit name to enable all)",
+      "severity": "caution",
       "options": [
         {
           "flags": "--debug",
@@ -9803,6 +14025,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "forkBlocked": true,
       "interactive": false,
@@ -9824,8 +14056,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "repo",
       "group": "REPOSITORIES",
       "plane": "machine",
-      "descriptionKey": "commands.repo.admin.autostart.list.description",
+      "descriptionKey": "commands.repo.admin.autostart.list.descriptionShort",
       "label": "List repositories with autostart enabled",
+      "summaryKey": "commands.repo.admin.autostart.list.descriptionShort",
+      "summary": "List repositories with autostart enabled",
+      "severity": "none",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -9876,6 +14111,16 @@ export const CLI_CONTRACT: CliContract = {
           "onDisk"
         ]
       },
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -9896,6 +14141,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.admin.fsck.description",
       "label": "Validate the CLI config refs (branches, HEAD) against the objects actually present on a machine. Reports dangling refs (a ref pointing at a missing object) and orphan commits (an immutable commit no ref reaches). Read-only.",
+      "summaryKey": "commands.repo.admin.fsck.descriptionShort",
+      "summary": "Check config refs against machine objects",
+      "severity": "none",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -9928,12 +14176,104 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
       "machineOption": "machine",
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "repo",
+        "admin",
+        "orphan",
+        "adopt"
+      ],
+      "pathKey": "repo admin orphan adopt",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.admin.orphan.adopt.description",
+      "label": "Make a config entry for a repository that is on a machine and that no config of this computer names any more, with the disk key of another repository. It is for an app that lost its entry while a fork of it still has the same key. Only a person at a terminal can do this. The machine is not changed, and whether the key opens the disk shows when the app starts.",
+      "summaryKey": "commands.repo.admin.orphan.adopt.descriptionShort",
+      "summary": "Make a config entry for a disk that no config names",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--key-of <repository>",
+          "long": "key-of",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": true,
+          "defaultValue": null,
+          "tier": "common",
+          "descriptionKey": "commands.repo.admin.orphan.adopt.keyOfOption",
+          "label": "The repository, live or archived, whose disk key opens the disk"
+        },
+        {
+          "flags": "--as <name>",
+          "long": "as",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.admin.orphan.adopt.asOption",
+          "label": "The name of the new entry; without it, the name that the machine has"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.repo.admin.orphan.adopt.refArgument",
+          "label": "The disk, as <guid>@<machine>"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Gives a disk key of the caller's config to a disk that no config names, which only a person at the caller's terminal may do. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.repoAdminOrphanAdopt",
+      "detachable": false,
+      "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
       "repoPositional": null
@@ -9951,6 +14291,13 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.admin.orphan.delete.description",
       "label": "Delete one orphan repository image by GUID. A GUID that any config names is refused, and so is a mounted or running image unless --force-delete-mounted is passed.",
+      "summaryKey": "commands.repo.admin.orphan.delete.descriptionShort",
+      "summary": "Delete one orphan repository image by GUID",
+      "severity": "destructive",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--force-delete-mounted",
@@ -10001,7 +14348,7 @@ export const CLI_CONTRACT: CliContract = {
       "positionals": [
         {
           "name": "ref",
-          "kind": "repo-ref",
+          "kind": "plain",
           "required": true,
           "variadic": false,
           "descriptionKey": "commands.repo.admin.orphan.delete.refArg",
@@ -10009,15 +14356,26 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "grandGuard": true,
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Refuses a GUID any config the CALLER can read still names; a remote executor would check its own configs and could delete an image the caller's config names. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.repoAdminOrphanDelete",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
-      "repoPositional": "ref"
+      "repoPositional": null
     },
     {
       "path": [
@@ -10032,7 +14390,21 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.admin.orphan.list.description",
       "label": "List the repository images on a machine and whether each one is an orphan that no config names.",
+      "summaryKey": "commands.repo.admin.orphan.list.descriptionShort",
+      "summary": "List the repository images on a machine and whether each one is an orphan that no config names",
+      "severity": "none",
       "options": [
+        {
+          "flags": "--executor-events <file>",
+          "long": "executor-events",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.admin.orphan.list.executorEventsOption",
+          "label": "Read the executor's events (JSON lines from the executor_orphans tool) and mark an orphan they name as executor-created"
+        },
         {
           "flags": "--debug",
           "long": "debug",
@@ -10070,9 +14442,20 @@ export const CLI_CONTRACT: CliContract = {
           "modified"
         ]
       },
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Judges each image against every config the CALLER can read; a remote executor would judge against its own configs and report the caller's repositories as orphans. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.repoAdminOrphanList",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -10090,7 +14473,14 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.admin.ownership.description",
-      "label": "Change repository directory ownership UID on the mounted volume (default: 7111). Use when containers need a specific UID to access repo files",
+      "label": "Change repository directory ownership UID on the mounted volume (default: the standard repository owner). Use when containers need a specific UID to access repo files",
+      "summaryKey": "commands.repo.admin.ownership.descriptionShort",
+      "summary": "Change repository directory ownership UID",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--uid <uid>",
@@ -10102,7 +14492,7 @@ export const CLI_CONTRACT: CliContract = {
           "format": "integer",
           "tier": "advanced",
           "descriptionKey": "commands.repo.admin.ownership.uidOption",
-          "label": "Owner UID (default: 7111)"
+          "label": "Owner UID (default: the standard repository owner)"
         },
         {
           "flags": "--root-owned",
@@ -10171,6 +14561,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Destructive ownership transfer.",
       "interactive": false,
@@ -10193,7 +14593,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.admin.template.apply.description",
-      "label": "Apply a template to a repository. Use a built-in template name (e.g. app-postgres) or --file for a custom JSON template. Rediaccfile lifecycle: up() starts containers (pull images, generate configs here), down() stops. Minimal Rediaccfile: up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }. IMPORTANT: Rediaccfile MUST use 'renet compose': 'docker compose' is rejected. ENV VARS: two levels: (a) Rediaccfile shell: ${SVCNAME_IP} (e.g. APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Inside containers: renet auto-injects SERVICE_IP and REDIACC_NETWORK_ID env vars. eBPF bind rewriting handles IP isolation transparently, so apps can bind to 0.0.0.0 and the kernel rewrites it to the correct loopback IP. Health checks can use localhost. network_mode:host is injected and ports: are ignored. STORAGE: Both ${REDIACC_WORKING_DIR}/... bind mounts and Docker named volumes are safe: Docker data-root is inside the encrypted LUKS mount. RESTART POLICY: Restart policies are safe: renet auto-strips them for CRIU compatibility and the watchdog handles recovery. Compose: do NOT add network_mode or rediacc.* labels (renet injects them). Multi-project: place each sub-project in its own subdirectory with its own Rediaccfile: renet auto-discovers and runs them in order. HTTPS routing: (A) Auto-route (fork-friendly, recommended): do NOT add traefik.enable. Renet auto-generates https://{serviceName}.{repoName}.{machineName}.{baseDomain}. Add rediacc.service_port=<port> label for non-80 ports. Each fork gets a unique domain. (B) Traefik labels (custom domain, NOT fork-friendly): traefik.enable=true, traefik.http.routers.<n>.rule=Host(`domain`), traefik.http.routers.<n>.entrypoints=websecure,websecure-v6, traefik.http.routers.<n>.tls.certresolver=letsencrypt, traefik.http.services.<n>.loadbalancer.server.port=<port>. For TCP/UDP: rediacc.tcp_ports=3306 / rediacc.udp_ports=53",
+      "label": "Apply a template to a repository. Use a built-in template name (e.g. app-postgres) or --file for a custom JSON template. Rediaccfile lifecycle: up() starts containers (pull images, generate configs here), down() stops. Minimal Rediaccfile: `up() { renet compose -- pull; renet compose -- up -d; } down() { renet compose -- down; }`. IMPORTANT: Rediaccfile MUST use `renet compose`: 'docker compose' is rejected. ENV VARS: two levels: (a) Rediaccfile shell: ${SVCNAME_IP} (e.g. APP_IP), ${REDIACC_WORKING_DIR}, ${REDIACC_NETWORK_ID}. (b) Inside containers: SERVICE_IP and REDIACC_NETWORK_ID env vars are injected automatically. Network isolation is automatic, so apps can bind to 0.0.0.0. Health checks can use localhost. Compose ports: are ignored; use the routing labels below. STORAGE: Both ${REDIACC_WORKING_DIR}/... bind mounts and Docker named volumes are safe: Docker data lives inside the encrypted repository. RESTART POLICY: Restart policies are safe: they are managed for CRIU compatibility and Rediacc recovers stopped services. Compose: do NOT add network_mode or rediacc.* labels (they are added automatically). Multi-project: place each sub-project in its own subdirectory with its own Rediaccfile: they are discovered and run in order. HTTPS routing: (A) Auto-route (fork-friendly, recommended): do NOT add traefik.enable. Rediacc auto-generates https://{serviceName}.{repoName}.{machineName}.{baseDomain}. Add rediacc.service_port=<port> label for non-80 ports. Each fork gets a unique domain. (B) Traefik labels (custom domain, NOT fork-friendly): traefik.enable=true, traefik.http.routers.<n>.rule=Host(`domain`), traefik.http.routers.<n>.entrypoints=websecure,websecure-v6, traefik.http.routers.<n>.tls.certresolver=letsencrypt, traefik.http.services.<n>.loadbalancer.server.port=<port>. For TCP/UDP: rediacc.tcp_ports=3306 / rediacc.udp_ports=53",
+      "summaryKey": "commands.repo.admin.template.apply.descriptionShort",
+      "summary": "Apply a template to a repository",
+      "severity": "caution",
       "options": [
         {
           "flags": "--template <name>",
@@ -10269,6 +14672,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Requires file upload; use CLI directly.",
       "interactive": false,
@@ -10292,12 +14705,26 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "other",
       "descriptionKey": "commands.repo.admin.template.list.description",
       "label": "List all embedded deployment templates shipped with the CLI",
+      "summaryKey": "commands.repo.admin.template.list.descriptionShort",
+      "summary": "List available templates",
+      "severity": "none",
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -10315,7 +14742,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.admin.validate.description",
-      "label": "Validate repository integrity (LUKS container, filesystem consistency, configuration). Use after unexpected shutdowns or to verify backup health",
+      "label": "Validate repository integrity (encrypted volume, filesystem consistency, configuration). Use after unexpected shutdowns or to verify backup health",
+      "summaryKey": "commands.repo.admin.validate.descriptionShort",
+      "summary": "Validate repository integrity",
+      "severity": "none",
       "options": [
         {
           "flags": "--debug",
@@ -10351,6 +14781,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Use repo status for MCP.",
       "interactive": false,
@@ -10372,6 +14812,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.repo.branch.description",
       "label": "Create a named branch ref pointing at the working fork's current commit (its tip). Branch refs live in the CLI config (machine = object store, config = ref store).",
+      "summaryKey": "commands.repo.branch.descriptionShort",
+      "summary": "Create a branch ref pointing at the current commit",
+      "severity": "caution",
       "options": [
         {
           "flags": "--branch <branch>",
@@ -10396,11 +14839,22 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Config-only ref operation: use CLI directly",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -10419,6 +14873,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.canary.create.description",
       "label": "Run a NEW image next to the stable one and send it a percentage of live traffic. The canary shares the repository's live data (no fork), so schema compatibility between the two versions is the application's responsibility. A group snapshot of the cluster's datastores is taken first, as the undo.",
+      "summaryKey": "commands.repo.canary.create.descriptionShort",
+      "summary": "Start a canary: run a new image on a share of live traffic",
+      "severity": "caution",
       "options": [
         {
           "flags": "--image <image>",
@@ -10501,6 +14958,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Runs a new image against the primary's SHARED LIVE DATA. The replicate probe validates a different mechanism and says nothing about this one.",
       "interactive": false,
@@ -10523,6 +14990,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.canary.remove.description",
       "label": "Remove a canary's Deployment and Service (label-scoped); the stable Service serves 100% again. Release-undo snapshots are retained; prune them with the datastore snapshot commands.",
+      "summaryKey": "commands.repo.canary.remove.descriptionShort",
+      "summary": "Tear down a canary",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--debug",
@@ -10547,6 +15017,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Tears down a canary that is taking live traffic. Excluded with the family it belongs to.",
       "interactive": false,
@@ -10569,6 +15049,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.repo.canary.status.description",
       "label": "Show managed canary sets: weight, images, stable service, and the latest release-undo snapshot.",
+      "summaryKey": "commands.repo.canary.status.descriptionShort",
+      "summary": "Show managed canary sets",
+      "severity": "none",
       "options": [],
       "positionals": [
         {
@@ -10581,11 +15064,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "mcpExcludeReason": "Excluded with the rest of the canary family: exposing only the read half invites an agent to drive a release it cannot safely complete.",
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -10603,6 +15096,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.canary.weight.description",
       "label": "Change the percent of traffic routed to a canary. Takes a fresh release-undo group snapshot first, then re-applies the overlay; the proxy picks up the new split on its refresh tick. Weight 100 sends all traffic to the new version (the blue/green flip).",
+      "summaryKey": "commands.repo.canary.weight.descriptionShort",
+      "summary": "Change a canary's traffic percentage",
+      "severity": "caution",
       "options": [
         {
           "flags": "--weight <percent>",
@@ -10639,6 +15135,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Shifts REAL PRODUCTION TRAFFIC between versions. A release decision belongs to the operator, and the weighted split has never been observed working on a live machine (bug #42 made it inert until today).",
       "interactive": false,
@@ -10660,6 +15166,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.cat.description",
       "label": "Read a bounded window of a file in a repository to stdout (diagnostics go to stderr).",
+      "summaryKey": "commands.repo.cat.descriptionShort",
+      "summary": "Read a bounded window of a file in a repository to stdout (diagnostics go to stderr)",
+      "severity": "none",
       "options": [
         {
           "flags": "--remote-file <path>",
@@ -10797,6 +15306,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
@@ -10818,7 +15337,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.checkout.description",
-      "label": "Reflink-clone an immutable commit (or a branch tip) into a fresh writable working fork and point HEAD at it. Near-instant and constant-time (BTRFS reflink).",
+      "label": "Clone an immutable commit (or a branch tip) into a fresh writable working fork and point HEAD at it. Near-instant and constant-time, whatever the repository size.",
+      "summaryKey": "commands.repo.checkout.descriptionShort",
+      "summary": "Clone a commit/branch into a writable working fork instantly",
+      "severity": "caution",
       "options": [
         {
           "flags": "--tag <name>",
@@ -10871,7 +15393,7 @@ export const CLI_CONTRACT: CliContract = {
       "positionals": [
         {
           "name": "commit-or-branch-ref",
-          "kind": "repo-ref",
+          "kind": "plain",
           "required": true,
           "variadic": false,
           "descriptionKey": "options.repoRef",
@@ -10879,19 +15401,29 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
-      "destructive": true,
+      "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
-      "repoArg": "commit-or-branch-ref",
+      "repoArg": "from",
       "grandGuard": true,
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
       "machineOption": null,
-      "repoOption": null,
+      "repoOption": "from",
       "machinePositional": null,
-      "repoPositional": "commit-or-branch-ref"
+      "repoPositional": null
     },
     {
       "path": [
@@ -10904,6 +15436,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.commit.description",
       "label": "Freeze the current state of a mounted working fork into a new immutable commit (git-like). The commit records its message, author, timestamp, and parent in-volume (so it travels on push) and is marked read-only, so it refuses to mount. The working fork continues unchanged, like git leaving the working tree intact. Check a commit out with 'rdc repo checkout' to get a writable copy.",
+      "summaryKey": "commands.repo.commit.descriptionShort",
+      "summary": "Freeze a working fork into a new immutable commit",
+      "severity": "caution",
       "options": [
         {
           "flags": "--message <msg>",
@@ -10950,8 +15485,18 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
-      "destructive": true,
+      "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -10975,6 +15520,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.create.description",
       "label": "Create a new repository. State its home once: a machine or a datastore.",
+      "summaryKey": "commands.repo.create.descriptionShort",
+      "summary": "Create a new repository",
+      "severity": "caution",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -11062,12 +15610,30 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "machine",
+            "datastore"
+          ],
+          "required": true
+        },
+        {
+          "kind": "requires",
+          "name": "machine",
+          "needs": [
+            "size"
+          ]
+        }
+      ],
       "examples": [
         {
-          "command": "rdc repo create shop -m prod-1",
+          "command": "rdc repo create shop -m prod-1 --size 2G",
           "values": {
             "name": "shop",
-            "machine": "prod-1"
+            "machine": "prod-1",
+            "size": "2G"
           },
           "descriptionKey": "commands.repo.create.examples.basic",
           "label": "Create a new repository on a machine."
@@ -11088,10 +15654,23 @@ export const CLI_CONTRACT: CliContract = {
         "init",
         "provision"
       ],
-      "destructive": true,
+      "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
+      "createsGrand": {
+        "namePositional": "name"
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -11110,7 +15689,14 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.delete.description",
-      "label": "Delete a repository and its data. A fork's config entry moves to deletedRepositories, which frees the name and keeps the GUID restorable via 'repo admin archive restore'; a grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.",
+      "label": "Delete a repository and its data: its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.",
+      "summaryKey": "commands.repo.delete.descriptionShort",
+      "summary": "Delete a repository and its data",
+      "severity": "destructive",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--archive-config",
@@ -11132,7 +15718,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.delete.purgeBackupsOption",
-          "label": "Also delete the repository's cloud backups now, instead of letting them expire"
+          "label": "Also delete the repository's cloud backups after the account's delay for deletions (7 days by default), instead of letting them expire"
         },
         {
           "flags": "-y, --yes",
@@ -11217,6 +15803,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -11239,7 +15835,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.diff.description",
-      "label": "Git-style file-level diff between two copy-on-write forked repositories. Reports Added, Modified, Deleted, and Renamed files. Diffs the repository given by the positional <ref> (the target / new side) against its parent, resolved from local config, or against an explicit --base repository (the base / old side). Metadata-only and size-independent: it diffs the encrypted LUKS images at the block level without decrypting them, so a 1 GB repo and a 100 GB repo diff in the same milliseconds.",
+      "label": "Git-style file-level diff between two forked repositories. Reports Added, Modified, Deleted, and Renamed files. Diffs the repository given by the positional <ref> (the target / new side) against its parent, resolved from local config, or against an explicit --base repository (the base / old side). Fast and size-independent: it compares the encrypted repositories without decrypting them, so a 1 GB repo and a 100 GB repo diff in about the same time.",
+      "summaryKey": "commands.repo.diff.descriptionShort",
+      "summary": "Git-style file-level diff between two forked repositories (A/M/D/R)",
+      "severity": "none",
       "options": [
         {
           "flags": "--base <ref>",
@@ -11333,6 +15932,17 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "name-only",
+            "stat",
+            "content"
+          ],
+          "required": false
+        }
+      ],
       "keywords": [
         "compare",
         "delta",
@@ -11340,6 +15950,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
@@ -11361,7 +15981,14 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.down.description",
-      "label": "Stop repository Docker containers (runs Rediaccfile down via renet compose). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also close the LUKS container after stopping (folds the retired 'repo unmount'). Use --checkpoint to save CRIU process state before stopping (next 'repo up' auto-restores). Use --all --machine <m> to stop every repository on a machine.",
+      "label": "Stop repository Docker containers (runs the Rediaccfile's down). The machine is derived from the ref placement. Does NOT unmount the encrypted volume. The repo stays mounted and can be restarted with 'repo up'. Use --unmount to also lock the encrypted volume after stopping (folds the retired 'repo unmount'). --checkpoint is not accepted in this version. Use --all --machine <m> to stop every repository on a machine.",
+      "summaryKey": "commands.repo.down.descriptionShort",
+      "summary": "Stop repository Docker containers",
+      "severity": "destructive",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--unmount",
@@ -11372,7 +15999,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.down.unmountOption",
-          "label": "Also unmount (close the LUKS container) after stopping. Required before 'repo resize' or to fully secure the volume"
+          "label": "Also unmount and lock the encrypted volume after stopping. Required before 'repo resize' or to fully secure the volume"
         },
         {
           "flags": "--checkpoint",
@@ -11383,7 +16010,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.down.checkpointOption",
-          "label": "Create CRIU checkpoint before stopping (save process memory state for later restore via 'repo up')"
+          "label": "Not accepted in this version. The app starts from its disk"
         },
         {
           "flags": "--all",
@@ -11518,10 +16145,299 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
       "grandGuard": true,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": "machine",
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "exact-browse",
+        "disable"
+      ],
+      "pathKey": "repo exact-browse disable",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.exactBrowse.disable.description",
+      "label": "Turn exact browse off for a repository and remove its encryption key from kernel memory at once. With -m and no repository, this happens for every repository on the machine. The command fails if a key is still there afterwards.",
+      "summaryKey": "commands.repo.exactBrowse.disable.descriptionShort",
+      "summary": "Turn exact browse off for a repository, or for all with -m",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "-m, --machine <name>",
+          "long": "machine",
+          "short": "m",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "machine"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.repo.machineOption",
+          "label": "Target machine name"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        },
+        {
+          "flags": "--skip-router-restart",
+          "long": "skip-router-restart",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.skipRouterRestart",
+          "label": "Skip restarting the route server after binary update"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": false,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "ref",
+            "machine"
+          ],
+          "required": true
+        }
+      ],
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "grandGuard": true,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": "machine",
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "exact-browse",
+        "enable"
+      ],
+      "pathKey": "repo exact-browse enable",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.exactBrowse.enable.description",
+      "label": "Turn exact browse on for a repository. The command first shows what this means for the encryption key and asks to confirm; use --yes in scripts. It takes effect at the next mount.",
+      "summaryKey": "commands.repo.exactBrowse.enable.descriptionShort",
+      "summary": "Turn exact browse on for a repository",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "-y, --yes",
+          "long": "yes",
+          "short": "y",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        },
+        {
+          "flags": "--skip-router-restart",
+          "long": "skip-router-restart",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.skipRouterRestart",
+          "label": "Skip restarting the route server after binary update"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "grandGuard": true,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "exact-browse",
+        "status"
+      ],
+      "pathKey": "repo exact-browse status",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.exactBrowse.status.description",
+      "label": "Show whether exact browse is on, whether the key is in kernel memory, whether the machine's cryptsetup is new enough, and where the file list of the next backup will come from. With -m and no repository, lists every repository on the machine that has it on.",
+      "summaryKey": "commands.repo.exactBrowse.status.descriptionShort",
+      "summary": "Show whether exact browse is on",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "-m, --machine <name>",
+          "long": "machine",
+          "short": "m",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "machine"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.repo.machineOption",
+          "label": "Target machine name"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        },
+        {
+          "flags": "--skip-router-restart",
+          "long": "skip-router-restart",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.skipRouterRestart",
+          "label": "Skip restarting the route server after binary update"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": false,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "ref",
+            "machine"
+          ],
+          "required": true
+        }
+      ],
+      "output": {
+        "primaryKey": "repository",
+        "columns": [
+          "repository",
+          "guid",
+          "enabled",
+          "keyActive",
+          "cryptsetupOk",
+          "listingSource"
+        ]
+      },
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -11541,6 +16457,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.exec.description",
       "label": "Run a command inside a repository container. The command's own exit code is passed straight through, so this works in scripts and conditionals. Docker repositories run it through the repository's Docker daemon; kubernetes repositories run it in the repository's namespace.",
+      "summaryKey": "commands.repo.exec.descriptionShort",
+      "summary": "Run a command inside a repository container",
+      "severity": "caution",
       "options": [
         {
           "flags": "-c, --container <name>",
@@ -11608,7 +16527,7 @@ export const CLI_CONTRACT: CliContract = {
           "required": true,
           "variadic": true,
           "descriptionKey": "commands.repo.exec.cmdArgument",
-          "label": "Command to run: everything after -- is sent to the container verbatim, so CLI flags (-c, -i, -u, --debug) must come before --"
+          "label": "The command to run in the container, as it is. In a terminal it follows --, and CLI flags (-c, -i, -u, --debug) come before --"
         }
       ],
       "hasSubcommands": false,
@@ -11653,6 +16572,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -11675,7 +16604,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.expand.description",
-      "label": "Expand a mounted repository online (zero downtime, grow-only). Grows the LUKS container and filesystem while containers keep running. Cannot shrink. Use 'repo resize' for that (requires unmount)",
+      "label": "Expand a mounted repository online (zero downtime, grow-only). Grows the encrypted volume and its filesystem while containers keep running. Cannot shrink. Use 'repo resize' for that (requires unmount)",
+      "summaryKey": "commands.repo.expand.descriptionShort",
+      "summary": "Expand a mounted repository online (zero downtime, grow-only)",
+      "severity": "caution",
       "options": [
         {
           "flags": "--size <size>",
@@ -11723,12 +16655,94 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "forkBlocked": true,
       "mcpExcludeReason": "Storage expansion: destructive infrastructure operation, use CLI directly",
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "flows"
+      ],
+      "pathKey": "repo flows",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "other",
+      "descriptionKey": "commands.repo.flows.description",
+      "label": "List the network flows recorded for a repository in a time window: time, process, destination, bytes out and in, and the destination's ASN and country when known. A stretch with no evidence prints as a gap row. Needs the forensics:read scope and a paid plan.",
+      "summaryKey": "commands.repo.flows.descriptionShort",
+      "summary": "List a repository's recorded network flows",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "--since <when>",
+          "long": "since",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.rowsSinceOption",
+          "label": "Start of the window: an ISO 8601 instant or a span back from now such as 90m, 24h or 7d (default: 24h)"
+        },
+        {
+          "flags": "--until <when>",
+          "long": "until",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.rowsUntilOption",
+          "label": "End of the window, in the same forms (default: now)"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "destructive": false,
+      "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "timeout": "read",
+      "timeoutMs": 120000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -11744,7 +16758,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.fork.description",
-      "label": "Create a CoW (Copy-on-Write) fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size, BTRFS reflink clones the underlying image so a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, networkId, IP range, and auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. Use --checkpoint to capture CRIU process state before forking, the fork will auto-restore on first 'repo up' (in-memory state preserved). CROSS-MACHINE FORK: fork locally first, then transfer: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. WARNING: do NOT use \"repo push\" alone to fork, it creates a raw copy with the SAME GUID (not an independent fork). Always fork first to get a new identity. Auto-routes use the repo name, so each fork gets a unique domain automatically.",
+      "label": "Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size: a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, its own isolated network, and its own auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. --checkpoint is not accepted in this version: the fork starts from its disk. CROSS-MACHINE FORK: fork locally first, then transfer: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. WARNING: do NOT use \"repo push\" alone to fork, it creates a raw copy with the SAME GUID (not an independent fork). Always fork first to get a new identity. Auto-routes use the repo name, so each fork gets a unique domain automatically.",
+      "summaryKey": "commands.repo.fork.descriptionShort",
+      "summary": "Near-instant fork of a repository (new GUID, own network and domain)",
+      "severity": "caution",
       "options": [
         {
           "flags": "--tag <name>",
@@ -11765,8 +16782,8 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.repo.fork.checkpointOption",
-          "label": "Create CRIU checkpoint on source before forking (capture process memory state for restore on fork)"
+          "descriptionKey": "commands.repo.down.checkpointOption",
+          "label": "Not accepted in this version. The app starts from its disk"
         },
         {
           "flags": "--immutable",
@@ -11778,6 +16795,28 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.repo.fork.immutableOption",
           "label": "Mark the fork read-only: it refuses to mount, keeping its image byte-stable forever (a frozen commit/base for cross-machine delta push)"
+        },
+        {
+          "flags": "--read-only",
+          "long": "read-only",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.fork.readOnlyOption",
+          "label": "Run the fork's containers on a read-only view of its data"
+        },
+        {
+          "flags": "--writable <path>",
+          "long": "writable",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.fork.writableOption",
+          "label": "With --read-only: a path relative to the repository mount, or volume:<name>, that containers may write into temporarily; the writes are discarded when the fork stops (repeatable)"
         },
         {
           "flags": "--up",
@@ -11835,6 +16874,23 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "excludes",
+          "name": "immutable",
+          "conflicts": [
+            "up",
+            "read-only"
+          ]
+        },
+        {
+          "kind": "requires",
+          "name": "writable",
+          "needs": [
+            "read-only"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc repo fork shop --tag test",
@@ -11854,6 +16910,16 @@ export const CLI_CONTRACT: CliContract = {
           },
           "descriptionKey": "commands.repo.fork.examples.andStart",
           "label": "Fork a repository and start the fork right away."
+        },
+        {
+          "command": "rdc repo fork shop --tag fix --read-only",
+          "values": {
+            "ref": "shop",
+            "tag": "fix",
+            "read-only": "true"
+          },
+          "descriptionKey": "commands.repo.fork.examples.readOnly",
+          "label": "Fork a repository whose containers run on a read-only view of its data."
         }
       ],
       "keywords": [
@@ -11863,11 +16929,120 @@ export const CLI_CONTRACT: CliContract = {
         "copy",
         "snapshot"
       ],
-      "destructive": true,
+      "destructive": false,
       "idempotent": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
+      "readsGrandOnly": true,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "freeze"
+      ],
+      "pathKey": "repo freeze",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.freeze.description",
+      "label": "Answer 503 on the repository's hosts and pause its write-capable containers until 'rdc repo thaw' or the --max self-thaw. 'rdc repo status' shows the freeze.",
+      "summaryKey": "commands.repo.freeze.descriptionShort",
+      "summary": "Freeze a repository's writes behind a 503 maintenance answer",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--maintenance-page",
+          "long": "maintenance-page",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.freeze.maintenancePageOption",
+          "label": "Serve an HTML maintenance page with the 503"
+        },
+        {
+          "flags": "--max <duration>",
+          "long": "max",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.freeze.maxOption",
+          "label": "Self-thaw after this duration (for example 45m; default 30m, at most 24h)"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "examples": [
+        {
+          "command": "rdc repo freeze shop --maintenance-page --max 45m",
+          "values": {
+            "ref": "shop",
+            "maintenance-page": "true",
+            "max": "45m"
+          },
+          "descriptionKey": "commands.repo.freeze.examples.maintenance",
+          "label": "Freeze a repository's writes behind a maintenance page, thawing by itself after 45 minutes."
+        }
+      ],
+      "keywords": [
+        "maintenance",
+        "pause",
+        "downtime",
+        "writes"
+      ],
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "grandGuard": true,
+      "mcpExcludeReason": "Pauses a repository behind a 503 maintenance answer. Use CLI directly",
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -11887,6 +17062,13 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.gc.description",
       "label": "Delete immutable commit objects on a machine that no branch or HEAD reaches (reachability GC). The machine is the object store; the CLI config is the ref store. Dry-run by default: pass --apply to delete. Never touches a mounted object or a working fork.",
+      "summaryKey": "commands.repo.gc.descriptionShort",
+      "summary": "Garbage-collect unreachable immutable commits on a machine",
+      "severity": "destructive",
+      "preview": {
+        "flag": "apply",
+        "polarity": "default"
+      },
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -11930,6 +17112,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "interactive": false,
@@ -11952,6 +17144,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.gpu.grant.description",
       "label": "Allow the repository's containers to request a CDI device. Device names come from 'rdc machine gpu list'.",
+      "summaryKey": "commands.repo.gpu.grant.descriptionShort",
+      "summary": "Grant a CDI device to a repository",
+      "severity": "caution",
       "options": [
         {
           "flags": "--device <cdi-name>",
@@ -11998,6 +17193,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -12018,6 +17223,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.gpu.revoke.description",
       "label": "Withdraw a CDI device from the repository's containers. Containers that already hold it keep it until they restart.",
+      "summaryKey": "commands.repo.gpu.revoke.descriptionShort",
+      "summary": "Revoke a CDI device from a repository",
+      "severity": "caution",
       "options": [
         {
           "flags": "--device <cdi-name>",
@@ -12053,6 +17261,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -12070,8 +17288,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "repo",
       "group": "REPOSITORIES",
       "plane": "machine",
-      "descriptionKey": "commands.repo.health.description",
+      "descriptionKey": "commands.repo.health.descriptionShort",
       "label": "Run the repository's Rediaccfile health() checks and exit 0 (ok), 1 (warning) or 2 (error)",
+      "summaryKey": "commands.repo.health.descriptionShort",
+      "summary": "Run the repository's Rediaccfile health() checks and exit 0 (ok), 1 (warning) or 2 (error)",
+      "severity": "none",
       "options": [
         {
           "flags": "--debug",
@@ -12109,6 +17330,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
@@ -12123,14 +17354,106 @@ export const CLI_CONTRACT: CliContract = {
     {
       "path": [
         "repo",
+        "import-check"
+      ],
+      "pathKey": "repo import-check",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.importCheck.description",
+      "label": "Check an app that runs outside Rediacc and prepare its move into a repository. The source is a Linux machine from the config (-m), a source tree on this computer (--path), or this computer. The report gives a verdict for each app, its images, data sizes, databases, ports and the names of its secrets, then a draft Rediaccfile, the changes its compose file needs and the commands of the move in order. The check only reads: it changes nothing on the source, installs nothing there, runs none of the commands, and never prints a secret value.",
+      "summaryKey": "commands.repo.importCheck.descriptionShort",
+      "summary": "Check an existing app before moving it into a repository",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "-m, --machine <name>",
+          "long": "machine",
+          "short": "m",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "machine"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.repo.importCheck.optionMachine",
+          "label": "Linux machine to check over SSH (from the config; it needs no setup)"
+        },
+        {
+          "flags": "--path <dir>",
+          "long": "path",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "path",
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.importCheck.optionPath",
+          "label": "Source tree on this computer to check instead of running apps"
+        },
+        {
+          "flags": "--to <machine>",
+          "long": "to",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "machine"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.repo.importCheck.optionTo",
+          "label": "Machine the repository is meant for, filled into the printed commands"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "keywords": [
+        "import",
+        "onboard",
+        "existing",
+        "migrate",
+        "move",
+        "inspect",
+        "scan"
+      ],
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "mcpExcludeReason": "Reads the caller's own Docker, services or source tree, or a machine that holds no repository. Run it from the CLI.",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Checks the caller's own computer, source tree or a machine with the caller's local renet; a remote executor would check itself. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.repoImportCheck",
+      "detachable": false,
+      "machineOption": "machine",
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "repo",
         "list"
       ],
       "pathKey": "repo list",
       "domain": "repo",
       "group": "REPOSITORIES",
       "plane": "machine",
-      "descriptionKey": "commands.repo.list.description",
+      "descriptionKey": "commands.repo.list.descriptionShort",
       "label": "List repositories on a machine",
+      "summaryKey": "commands.repo.list.descriptionShort",
+      "summary": "List repositories on a machine",
+      "severity": "none",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -12186,6 +17509,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "machine",
+            "datastore"
+          ],
+          "required": false
+        }
+      ],
       "examples": [
         {
           "command": "rdc repo list -m prod-1",
@@ -12225,6 +17558,16 @@ export const CLI_CONTRACT: CliContract = {
       },
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
@@ -12246,6 +17589,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.log.description",
       "label": "Print the commit history reachable from a working fork's current commit (or a commit reference), walking the parent chain recorded by 'rdc repo commit'. Reads the out-of-volume mirror, so no commit is unlocked.",
+      "summaryKey": "commands.repo.log.descriptionShort",
+      "summary": "Walk the commit history of a fork or commit",
+      "severity": "none",
       "options": [
         {
           "flags": "--debug",
@@ -12272,6 +17618,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
@@ -12294,6 +17650,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.logs.description",
       "label": "Show application logs from a repository's containers. Docker repositories read from the repository's own Docker daemon; kubernetes repositories read the pod logs in the repository's namespace. If the repository runs more than one container, name the one you want with --container.",
+      "summaryKey": "commands.repo.logs.descriptionShort",
+      "summary": "Show a repository's container logs",
+      "severity": "none",
       "options": [
         {
           "flags": "-c, --container <name>",
@@ -12396,6 +17755,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
@@ -12417,7 +17786,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.merge.description",
-      "label": "Merge a source commit or fork into a target working fork. The live target is never mutated in place: the result is built in a reflink clone and atomically swapped in. A mounted or running target is refused unless --force, which cleanly quiesces it first. Without --resolve it is a whole-image take-theirs (the target becomes the source); with --resolve ours|theirs it is a per-file three-way merge against the common ancestor, taking each side's unique changes and resolving two-sided conflicts per the flag.",
+      "label": "Merge a source commit or fork into a target working fork. The live target is never mutated in place: the result is built in a separate copy and atomically swapped in. A mounted or running target is refused unless --force, which cleanly quiesces it first. Without --resolve it is a whole-image take-theirs (the target becomes the source); with --resolve ours|theirs it is a per-file three-way merge against the common ancestor, taking each side's unique changes and resolving two-sided conflicts per the flag.",
+      "summaryKey": "commands.repo.merge.descriptionShort",
+      "summary": "Lifecycle-safe merge of a commit/fork into a working fork",
+      "severity": "caution",
       "options": [
         {
           "flags": "--from <source>",
@@ -12496,6 +17868,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -12518,7 +17900,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.migrate.description",
-      "label": "Live-migrate a repository from one machine to another with minimal downtime. Two-phase rsync: bulk transfer while running, then brief stop for delta sync. Moves the whole repository (routing is repointed at the new home) and, once the move succeeds, deletes the source images (use --keep-source to retain them). Supports CRIU checkpoint for process memory migration and auto-provisioning of target machines",
+      "label": "Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Moves the whole repository (routing is repointed at the new home) and, once the move succeeds, deletes the source images (use --keep-source to retain them). Supports auto-provisioning of target machines. --checkpoint is not accepted in this version",
+      "summaryKey": "commands.repo.migrate.descriptionShort",
+      "summary": "Move a repository to another machine with a short stop",
+      "severity": "caution",
       "options": [
         {
           "flags": "--to <place>",
@@ -12569,8 +17954,8 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.repo.migrate.optionCheckpoint",
-          "label": "CRIU live migration: capture and restore process memory state"
+          "descriptionKey": "commands.repo.down.checkpointOption",
+          "label": "Not accepted in this version. The app starts from its disk"
         },
         {
           "flags": "--delta-base <guid>",
@@ -12674,6 +18059,29 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "none"
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "provision"
+            ],
+            "class": "X",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "tap"
+            }
+          }
+        ]
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -12689,116 +18097,39 @@ export const CLI_CONTRACT: CliContract = {
     {
       "path": [
         "repo",
-        "permission",
-        "grant"
+        "opens"
       ],
-      "pathKey": "repo permission grant",
+      "pathKey": "repo opens",
       "domain": "repo",
       "group": "REPOSITORIES",
-      "plane": "machine",
-      "descriptionKey": "commands.repo.permission.grant.description",
-      "label": "Let the repository's Rediaccfile up() and down() reach a path, or run as root. --root is refused to an agent unless the operator set REDIACC_ALLOW_GRAND_REPO before the agent started.",
+      "plane": "other",
+      "descriptionKey": "commands.repo.opens.description",
+      "label": "List the file opens recorded for a repository in a time window: time, process and path, with sensitive paths marked. A stretch with no evidence prints as a gap row. Needs the forensics:read scope and a paid plan.",
+      "summaryKey": "commands.repo.opens.descriptionShort",
+      "summary": "List a repository's recorded file opens",
+      "severity": "none",
       "options": [
         {
-          "flags": "--root",
-          "long": "root",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.repo.permission.grant.rootOption",
-          "label": "Run up() and down() as root, with no privilege drop"
-        },
-        {
-          "flags": "--path <path>",
-          "long": "path",
+          "flags": "--since <when>",
+          "long": "since",
           "valueTaking": true,
           "variadic": false,
           "mandatory": false,
           "defaultValue": null,
-          "format": "path",
           "tier": "advanced",
-          "descriptionKey": "commands.repo.permission.grant.pathOption",
-          "label": "Absolute path up() and down() may reach, PATH[:ro|:rw] (read-only by default)"
+          "descriptionKey": "commands.repo.rowsSinceOption",
+          "label": "Start of the window: an ISO 8601 instant or a span back from now such as 90m, 24h or 7d (default: 24h)"
         },
         {
-          "flags": "--debug",
-          "long": "debug",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.debug",
-          "label": "Enable debug output"
-        }
-      ],
-      "positionals": [
-        {
-          "name": "ref",
-          "kind": "repo-ref",
-          "required": true,
-          "variadic": false,
-          "descriptionKey": "options.repoRef",
-          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
-        }
-      ],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": true,
-      "detachable": true,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": "ref"
-    },
-    {
-      "path": [
-        "repo",
-        "permission",
-        "revoke"
-      ],
-      "pathKey": "repo permission revoke",
-      "domain": "repo",
-      "group": "REPOSITORIES",
-      "plane": "machine",
-      "descriptionKey": "commands.repo.permission.revoke.description",
-      "label": "Withdraw a lifecycle path grant, or the root grant, from the repository. The next up() and down() run with what remains.",
-      "options": [
-        {
-          "flags": "--root",
-          "long": "root",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.repo.permission.revoke.rootOption",
-          "label": "Withdraw the root grant"
-        },
-        {
-          "flags": "--path <path>",
-          "long": "path",
+          "flags": "--until <when>",
+          "long": "until",
           "valueTaking": true,
           "variadic": false,
           "mandatory": false,
           "defaultValue": null,
-          "format": "path",
           "tier": "advanced",
-          "descriptionKey": "commands.repo.permission.revoke.pathOption",
-          "label": "Absolute path to withdraw"
-        },
-        {
-          "flags": "--debug",
-          "long": "debug",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.debug",
-          "label": "Enable debug output"
+          "descriptionKey": "commands.repo.rowsUntilOption",
+          "label": "End of the window, in the same forms (default: now)"
         }
       ],
       "positionals": [
@@ -12812,53 +18143,24 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "destructive": false,
+      "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "timeout": "read",
+      "timeoutMs": 120000,
       "interactive": false,
       "proxyCapable": true,
-      "detachable": true,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": "ref"
-    },
-    {
-      "path": [
-        "repo",
-        "permission",
-        "show"
-      ],
-      "pathKey": "repo permission show",
-      "domain": "repo",
-      "group": "REPOSITORIES",
-      "plane": "machine",
-      "descriptionKey": "commands.repo.permission.show.description",
-      "label": "Show whether the repository's up() and down() run as root, and which paths they may reach.",
-      "options": [
-        {
-          "flags": "--debug",
-          "long": "debug",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.debug",
-          "label": "Enable debug output"
-        }
-      ],
-      "positionals": [
-        {
-          "name": "ref",
-          "kind": "repo-ref",
-          "required": true,
-          "variadic": false,
-          "descriptionKey": "options.repoRef",
-          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
-        }
-      ],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": true,
-      "detachable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -12876,6 +18178,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.policy.get.description",
       "label": "Show the stored machine default, the repository override (with a ref), and the effective merged policy the maintainer acts on",
+      "summaryKey": "commands.repo.policy.get.descriptionShort",
+      "summary": "Show size policy (machine default, repo override, effective)",
+      "severity": "none",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -12915,6 +18220,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -12935,6 +18250,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.policy.set.description",
       "label": "Set size policy fields. Only the flags you pass are changed; other stored fields keep their values. Enabling auto-grow requires --max-quota: the ceiling is your explicit consent to over-provision the pool",
+      "summaryKey": "commands.repo.policy.set.descriptionShort",
+      "summary": "Set size policy fields (machine default, or one repo by ref)",
+      "severity": "caution",
       "options": [
         {
           "flags": "--auto-grow <bool>",
@@ -13102,6 +18420,32 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Remove every limit and the RAM volume of the repository"
         },
         {
+          "flags": "--egress <policy>",
+          "long": "egress",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.policy.set.egressOption",
+          "label": "Fork egress policy: none, registry, open, or a comma-separated host list (the registry stays allowed)"
+        },
+        {
+          "flags": "--egress-shells <mode>",
+          "long": "egress-shells",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "choices": [
+            "bound",
+            "exempt"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.repo.policy.set.egressShellsOption",
+          "label": "Whether the fork's egress policy binds its terminal and VS Code shells: bound (default) or exempt; the containers stay bound either way"
+        },
+        {
           "flags": "--force",
           "long": "force",
           "valueTaking": false,
@@ -13150,10 +18494,264 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "egress",
+          "needs": [
+            "ref"
+          ]
+        },
+        {
+          "kind": "requires",
+          "name": "egress-shells",
+          "needs": [
+            "ref"
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "command": "rdc repo policy set shop:fix --egress registry",
+          "values": {
+            "ref": "shop:fix",
+            "egress": "registry"
+          },
+          "descriptionKey": "commands.repo.policy.set.examples.egress",
+          "label": "Let a fork reach only the container registry."
+        }
+      ],
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
       "machineOption": "machine",
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "privilege",
+        "grant"
+      ],
+      "pathKey": "repo privilege grant",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.privilege.grant.description",
+      "label": "Let the repository's Rediaccfile up() and down() reach a path, or run as root. --root is refused to an agent unless the operator set REDIACC_ALLOW_GRAND_REPO before the agent started.",
+      "summaryKey": "commands.repo.privilege.grant.descriptionShort",
+      "summary": "Give a repository's up() and down() more reach",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--root",
+          "long": "root",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.privilege.grant.rootOption",
+          "label": "Run up() and down() as root, with no privilege drop"
+        },
+        {
+          "flags": "--path <path>",
+          "long": "path",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "path",
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.privilege.grant.pathOption",
+          "label": "Absolute path up() and down() may reach, PATH[:ro|:rw] (read-only by default)"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "privilege",
+        "revoke"
+      ],
+      "pathKey": "repo privilege revoke",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.privilege.revoke.description",
+      "label": "Withdraw a lifecycle path grant, or the root grant, from the repository. The next up() and down() run with what remains.",
+      "summaryKey": "commands.repo.privilege.revoke.descriptionShort",
+      "summary": "Withdraw a path or root grant from a repository",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--root",
+          "long": "root",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.privilege.revoke.rootOption",
+          "label": "Withdraw the root grant"
+        },
+        {
+          "flags": "--path <path>",
+          "long": "path",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "path",
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.privilege.revoke.pathOption",
+          "label": "Absolute path to withdraw"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "privilege",
+        "show"
+      ],
+      "pathKey": "repo privilege show",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.privilege.show.description",
+      "label": "Show whether the repository's up() and down() run as root, and which paths they may reach.",
+      "summaryKey": "commands.repo.privilege.show.descriptionShort",
+      "summary": "Show a repository's lifecycle grant",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
       "repoPositional": "ref"
@@ -13168,7 +18766,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.promote.description",
-      "label": "Make a validated fork the production repository under its parent name. The parent keeps its identity (GUID, networkId, domains, autostart, backup chain) and receives the fork's data; the old production data is preserved as a backup fork. Use it to test an upgrade on a fork, verify it, then promote. Pass an explicit <name>:<tag> for the fork; a bare ref resolves to the parent and is rejected with \"not a fork\". Promote never fetches bytes: use 'repo push' or 'backup restore' for that.",
+      "label": "Make a validated fork the production repository under its parent name. The parent keeps its identity (GUID, network, domains, autostart, backup chain) and receives the fork's data; the old production data is preserved as a backup fork. Use it to test an upgrade on a fork, verify it, then promote. Pass an explicit <name>:<tag> for the fork; a bare ref resolves to the parent and is rejected with \"not a fork\". Promote never fetches bytes: use 'repo push' or 'backup restore' for that.",
+      "summaryKey": "commands.repo.promote.descriptionShort",
+      "summary": "Make a validated fork the production repository under its parent name",
+      "severity": "destructive",
       "options": [
         {
           "flags": "-y, --yes",
@@ -13241,6 +18842,16 @@ export const CLI_CONTRACT: CliContract = {
         "graduate",
         "merge"
       ],
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Production swap; human decision.",
       "interactive": false,
@@ -13262,6 +18873,13 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.prune.description",
       "label": "Classify a repository's Docker storage and reclaim it: unused images, build cache, stopped containers, and overlay2 directories no image or container references. A dry run unless --apply. --apply reclaims through the Docker API with the repository online; --apply --offline also stops the repository's Docker daemon for the run and quarantines the orphan directories. Without a ref, surveys every mounted repository on -m (dry run only)",
+      "summaryKey": "commands.repo.prune.descriptionShort",
+      "summary": "Report and reclaim a repository's Docker storage",
+      "severity": "destructive",
+      "preview": {
+        "flag": "apply",
+        "polarity": "default"
+      },
       "options": [
         {
           "flags": "--apply",
@@ -13305,7 +18923,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.prune.noTrimOption",
-          "label": "Skip the fstrim after an apply"
+          "label": "Skip returning freed space to the pool after an apply"
         },
         {
           "flags": "-y, --yes",
@@ -13357,6 +18975,39 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "offline",
+          "needs": [
+            "apply"
+          ]
+        },
+        {
+          "kind": "requires",
+          "name": "apply",
+          "needs": [
+            "ref"
+          ]
+        },
+        {
+          "kind": "excludes",
+          "name": "ref",
+          "conflicts": [
+            "machine"
+          ]
+        }
+      ],
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Reclaims Docker storage and, with --offline, stops the repository's Docker daemon. Use the CLI directly.",
       "interactive": false,
@@ -13378,6 +19029,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.pull.description",
       "label": "Pull repository from another machine. Storage sources are retired; use `rdc backup restore` for point-in-time restore. The source type is auto-detected from config. Use --up to deploy after pull",
+      "summaryKey": "commands.repo.pull.descriptionShort",
+      "summary": "Pull repository from another machine",
+      "severity": "caution",
       "options": [
         {
           "flags": "--from <remote>",
@@ -13503,6 +19157,15 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "anyOf",
+          "names": [
+            "from",
+            "from-machine"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc repo pull shop --from-machine server-1",
@@ -13532,6 +19195,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -13555,6 +19228,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.push.description",
       "label": "Push repository to another machine. Storage destinations are retired; use `rdc backup snapshot` for point-in-time backup. For machine-to-machine transfer, the encrypted repo image is copied with the SAME GUID, so this is a backup/migration, not a fork. To create an independent fork, use 'repo fork' first, then push. A pushed copy lands as a backup ARTIFACT: boot it on the target with 'backup restore <ref> --as <name> -m <target> --up'",
+      "summaryKey": "commands.repo.push.descriptionShort",
+      "summary": "Push repository to another machine",
+      "severity": "caution",
       "options": [
         {
           "flags": "--to <remote>",
@@ -13606,8 +19282,8 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.repo.push.optionCheckpoint",
-          "label": "Create CRIU checkpoint before backup (captures process memory state for live migration)"
+          "descriptionKey": "commands.repo.down.checkpointOption",
+          "label": "Not accepted in this version. The app starts from its disk"
         },
         {
           "flags": "--force",
@@ -13694,6 +19370,15 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "anyOf",
+          "names": [
+            "to",
+            "to-machine"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc repo push shop --to-machine server-1",
@@ -13713,6 +19398,33 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "none",
+          "when": {
+            "condition": "overwrites-grand",
+            "tier": "tap"
+          }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "provision"
+            ],
+            "class": "X",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "tap"
+            }
+          }
+        ]
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -13736,6 +19448,13 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.repair.description",
       "label": "Run the repository's Rediaccfile repair() functions that their declared class allows, then health() again (exit 0 ok, 1 warning, 2 error or a failed repair)",
+      "summaryKey": "commands.repo.repair.descriptionShort",
+      "summary": "Run a repository's allowed Rediaccfile repair() functions, then re-check its health",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--dry-run",
@@ -13805,6 +19524,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Runs a repository's own repair() code, operator-only ones after a prompt; use the CLI, where the classes and the prompt apply",
       "interactive": false,
       "proxyCapable": true,
@@ -13824,7 +19553,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.replicate.description",
-      "label": "Create N read replicas of a repository in seconds, regardless of database size. Takes ONE datastore snapshot, then makes N constant-time fork-attaches (copy-on-write, throwaway local writes) spread across the cluster's nodes, and applies a generated overlay: one pinned PersistentVolume per replica, a StatefulSet, and two Services ({repo}-rw to the primary, {repo}-ro across the replicas). Replicas are POINT-IN-TIME copies: no replication stream, no read-your-writes; each replica runs one crash-recovery pass before serving. Refresh them with 'repo replicate refresh'. Replica sets are managed state: see 'repo replicate status' and remove with 'repo replicate remove'.",
+      "label": "Create N read replicas of a repository in seconds, regardless of database size. Takes ONE datastore snapshot, then makes N constant-time forks (local writes are discarded) spread across the cluster's nodes, and applies a generated overlay: one pinned PersistentVolume per replica, a StatefulSet, and two Services ({repo}-rw to the primary, {repo}-ro across the replicas). Replicas are POINT-IN-TIME copies: no replication stream, no read-your-writes; each replica runs one crash-recovery pass before serving. Refresh them with 'repo replicate refresh'. Replica sets are managed state: see 'repo replicate status' and remove with 'repo replicate remove'.",
+      "summaryKey": "commands.repo.replicate.descriptionShort",
+      "summary": "Instant read replicas from datastore forks",
+      "severity": "caution",
       "options": [
         {
           "flags": "--replicas <n>",
@@ -13929,8 +19661,38 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": true,
+      "rules": [
+        {
+          "kind": "anyOf",
+          "names": [
+            "replicas"
+          ]
+        },
+        {
+          "kind": "anyOf",
+          "names": [
+            "image"
+          ]
+        },
+        {
+          "kind": "anyOf",
+          "names": [
+            "port"
+          ]
+        }
+      ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -13955,6 +19717,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.replicate.refresh.description",
       "label": "Roll every replica onto a fresh point-in-time snapshot, ONE at a time: bounce the replica pod, discard and re-fork its datastore under the same path, and let readiness re-admit it. N-1 replicas keep serving throughout.",
+      "summaryKey": "commands.repo.replicate.refresh.descriptionShort",
+      "summary": "Roll replicas onto a fresh snapshot",
+      "severity": "caution",
       "options": [
         {
           "flags": "--debug",
@@ -13979,6 +19744,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Rolling replica re-clone. The re-fork path is where a missing LUKS re-open would empty the whole replica set (bug #49), and it has never been exercised on a live cluster.",
       "interactive": false,
@@ -14001,6 +19776,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.replicate.remove.description",
       "label": "Remove a replica set: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. Infra steps are best-effort so removal converges even on a partially-gone cluster.",
+      "summaryKey": "commands.repo.replicate.remove.descriptionShort",
+      "summary": "Tear down a replica set",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--debug",
@@ -14027,6 +19805,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "click"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -14051,6 +19839,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.repo.replicate.status.description",
       "label": "Show managed replica sets: replicas, hosting nodes, fork datastores, snapshot, and refresh timestamps.",
+      "summaryKey": "commands.repo.replicate.status.descriptionShort",
+      "summary": "Show managed replica sets",
+      "severity": "none",
       "options": [],
       "positionals": [
         {
@@ -14065,13 +19856,23 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -14088,6 +19889,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.resize.description",
       "label": "Resize a repository offline (supports both grow and shrink). Repo must be unmounted first ('repo down --unmount'). For zero-downtime growth without stopping, use 'repo expand' instead",
+      "summaryKey": "commands.repo.resize.descriptionShort",
+      "summary": "Resize a repository offline (grow or shrink)",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--size <size>",
@@ -14135,6 +19939,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "forkBlocked": true,
       "mcpExcludeReason": "Disk resize: destructive infrastructure operation, use CLI directly",
@@ -14149,6 +19963,168 @@ export const CLI_CONTRACT: CliContract = {
     {
       "path": [
         "repo",
+        "route",
+        "reset"
+      ],
+      "pathKey": "repo route reset",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.route.reset.description",
+      "label": "Remove the route switch of the grand repository, so its own containers serve its routes again. A repository with no switch is left as it is.",
+      "summaryKey": "commands.repo.route.reset.descriptionShort",
+      "summary": "Point a grand repository's routes back at its own containers",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "parent",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.repo.route.parentArgument",
+          "label": "Grand repository whose routes move (name, optionally @machine)"
+        }
+      ],
+      "hasSubcommands": false,
+      "examples": [
+        {
+          "command": "rdc repo route reset shop",
+          "values": {
+            "parent": "shop"
+          },
+          "descriptionKey": "commands.repo.route.reset.examples.basic",
+          "label": "Point a repository's routes back at the repository itself."
+        }
+      ],
+      "keywords": [
+        "blue-green",
+        "rollback",
+        "traffic",
+        "revert"
+      ],
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "repo",
+        "route",
+        "switch"
+      ],
+      "pathKey": "repo route switch",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.route.switch.description",
+      "label": "Point every route of the grand repository at the fork's container running the same service. Hostnames and certificates stay the parent's; only the backends change, so switching back with 'rdc repo route reset' is one router refresh. The fork must be a fork of this repository on the same machine, and both must be running.",
+      "summaryKey": "commands.repo.route.switch.descriptionShort",
+      "summary": "Point a grand repository's routes at one of its forks",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--to <fork>",
+          "long": "to",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": true,
+          "defaultValue": null,
+          "kinds": [
+            "repo"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.repo.route.switch.toOption",
+          "label": "Fork that takes over the routes (its ref, for example my-app:blue)"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "parent",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.repo.route.parentArgument",
+          "label": "Grand repository whose routes move (name, optionally @machine)"
+        }
+      ],
+      "hasSubcommands": false,
+      "examples": [
+        {
+          "command": "rdc repo route switch shop --to shop:fix",
+          "values": {
+            "parent": "shop",
+            "to": "shop:fix"
+          },
+          "descriptionKey": "commands.repo.route.switch.examples.basic",
+          "label": "Serve a repository's routes from one of its forks."
+        }
+      ],
+      "keywords": [
+        "blue-green",
+        "cutover",
+        "traffic",
+        "fork"
+      ],
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "grandGuard": true,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "repo",
         "secret",
         "get"
       ],
@@ -14158,6 +20134,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.repo.secret.get.description",
       "label": "Show the SHA-256 digest of a secret. The plaintext value is never returned by design (write-only). Use --current on a subsequent set/unset to verify a value you already know, or rotate via `set --rotate-secret`.",
+      "summaryKey": "commands.repo.secret.get.descriptionShort",
+      "summary": "Show digest of a secret (value never returned)",
+      "severity": "none",
       "options": [
         {
           "flags": "--key <KEY>",
@@ -14201,13 +20180,23 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -14225,6 +20214,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.repo.secret.list.description",
       "label": "List secret keys and modes (never values, never digests).",
+      "summaryKey": "commands.repo.secret.list.descriptionShort",
+      "summary": "List per-repo secret keys and modes",
+      "severity": "none",
       "options": [],
       "positionals": [
         {
@@ -14246,13 +20238,23 @@ export const CLI_CONTRACT: CliContract = {
       },
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -14270,6 +20272,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.repo.secret.set.description",
       "label": "Set or overwrite a secret. Forks do not inherit; set on the fork explicitly. Under agent context, requires --current digest match (passwd-style).",
+      "summaryKey": "commands.repo.secret.set.descriptionShort",
+      "summary": "Set or overwrite a per-repo secret",
+      "severity": "caution",
       "options": [
         {
           "flags": "--key <KEY>",
@@ -14307,7 +20312,34 @@ export const CLI_CONTRACT: CliContract = {
           ],
           "tier": "common",
           "descriptionKey": "commands.repo.secret.modeOption",
-          "label": "Delivery mode: 'env' (visible in container env, docker inspect) or 'file' (tmpfs file, never in env). Default: file."
+          "label": "Delivery mode: 'env' (visible in container env, docker inspect) or 'file' (in-memory file, never in env). Default: file."
+        },
+        {
+          "flags": "--fork <policy>",
+          "long": "fork",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": "none",
+          "choices": [
+            "none",
+            "placeholder",
+            "test-value"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.repo.secret.forkOption",
+          "label": "Fork policy for this key: 'none' (a fork gets no value, the default), 'placeholder' (a fork gets a marker value) or 'test-value' (a fork gets the --test-value)."
+        },
+        {
+          "flags": "--test-value <value>",
+          "long": "test-value",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.secret.testValueOption",
+          "label": "Value a fork gets under --fork test-value. Never the parent value. Pass `-` to read it from stdin."
         },
         {
           "flags": "--current <value>",
@@ -14319,7 +20351,7 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "sensitive": true,
           "descriptionKey": "commands.repo.secret.currentOption",
-          "label": "Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret."
+          "label": "Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret. Pass `-` to read it from stdin."
         },
         {
           "flags": "--rotate-secret",
@@ -14344,23 +20376,32 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "excludes",
+          "name": "current",
+          "conflicts": [
+            "rotate-secret"
+          ]
+        }
+      ],
       "examples": [
         {
-          "command": "rdc repo secret set shop --key API_TOKEN --value s3cr3t",
+          "command": "rdc repo secret set shop --key API_TOKEN --value -",
           "values": {
             "ref": "shop",
             "key": "API_TOKEN",
-            "value": "s3cr3t"
+            "value": "-"
           },
           "descriptionKey": "commands.repo.secret.set.examples.basic",
           "label": "Store a secret for a repository."
         },
         {
-          "command": "rdc repo secret set shop --key DB_PASSWORD --value hunter2 --mode env",
+          "command": "rdc repo secret set shop --key DB_PASSWORD --value - --mode env",
           "values": {
             "ref": "shop",
             "key": "DB_PASSWORD",
-            "value": "hunter2",
+            "value": "-",
             "mode": "env"
           },
           "descriptionKey": "commands.repo.secret.set.examples.envMode",
@@ -14373,9 +20414,20 @@ export const CLI_CONTRACT: CliContract = {
         "password",
         "store"
       ],
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -14394,6 +20446,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "config",
       "descriptionKey": "commands.repo.secret.unset.description",
       "label": "Delete a secret. Under agent context, requires --current digest match.",
+      "summaryKey": "commands.repo.secret.unset.descriptionShort",
+      "summary": "Delete a per-repo secret",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--key <KEY>",
@@ -14416,7 +20471,7 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "sensitive": true,
           "descriptionKey": "commands.repo.secret.currentOption",
-          "label": "Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret."
+          "label": "Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret. Pass `-` to read it from stdin."
         },
         {
           "flags": "--rotate-secret",
@@ -14441,9 +20496,29 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "excludes",
+          "name": "current",
+          "conflicts": [
+            "rotate-secret"
+          ]
+        }
+      ],
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -14459,8 +20534,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "repo",
       "group": "REPOSITORIES",
       "plane": "machine",
-      "descriptionKey": "commands.repo.status.description",
+      "descriptionKey": "commands.repo.status.descriptionShort",
       "label": "Get repository status (mount state, Docker daemon running, container count, disk usage)",
+      "summaryKey": "commands.repo.status.descriptionShort",
+      "summary": "Get repository status (mount state, Docker daemon running, container count, disk usage)",
+      "severity": "none",
       "options": [
         {
           "flags": "--debug",
@@ -14498,6 +20576,16 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "repoArg": "ref",
@@ -14521,6 +20609,13 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.sync.download.description",
       "label": "Download files from a repository via rsync over SSH (delta transfer). Use --mirror to delete extra local files, --dry-run to preview, --exclude to skip patterns",
+      "summaryKey": "commands.sync.download.descriptionShort",
+      "summary": "Download files from a repository via rsync",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--local <path>",
@@ -14568,6 +20663,17 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "options.mirrorDownload",
           "label": "Mirror mode - delete local files not present on remote"
+        },
+        {
+          "flags": "--force",
+          "long": "force",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.forceMirror",
+          "label": "With --mirror, delete the local files without a question"
         },
         {
           "flags": "--verify",
@@ -14652,11 +20758,35 @@ export const CLI_CONTRACT: CliContract = {
         "rsync",
         "files"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "source-only",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "mirror"
+            ],
+            "class": "U",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "click"
+            }
+          }
+        ]
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Requires local filesystem paths on the MCP host. Run it from the CLI.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Downloads to the local filesystem with rsync/SFTP; a remote executor would write the files onto its own disk. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.repoSyncDownload",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -14675,6 +20805,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.sync.status.description",
       "label": "Dry-run comparison of local and remote files (shows what would be transferred without actually transferring)",
+      "summaryKey": "commands.sync.status.descriptionShort",
+      "summary": "Compare local and remote files (dry-run)",
+      "severity": "none",
       "options": [
         {
           "flags": "--local <path>",
@@ -14724,10 +20857,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "mcpExcludeReason": "Requires local filesystem paths on the MCP host. Run it from the CLI.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Diffs the machine against the local filesystem with a client-side rsync; a remote executor has no copy of the local tree. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.repoSyncStatus",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -14746,6 +20890,13 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.sync.upload.description",
       "label": "Upload files to a repository via rsync over SSH (delta transfer). Use --mirror to delete extra remote files, --dry-run to preview, --exclude to skip patterns",
+      "summaryKey": "commands.sync.upload.descriptionShort",
+      "summary": "Upload files to a repository via rsync",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--local <paths...>",
@@ -14877,12 +21028,109 @@ export const CLI_CONTRACT: CliContract = {
         "rsync",
         "files"
       ],
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "mirror"
+            ],
+            "class": "U",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "click"
+            }
+          }
+        ]
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Requires local filesystem paths on the MCP host. Run it from the CLI.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Uploads from the local filesystem with rsync/SFTP; a remote executor cannot see the source paths. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.repoSyncUpload",
       "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "thaw"
+      ],
+      "pathKey": "repo thaw",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.thaw.description",
+      "label": "Resume the containers 'rdc repo freeze' paused and restore the repository's routes. A repository that is not frozen is left as it is.",
+      "summaryKey": "commands.repo.thaw.descriptionShort",
+      "summary": "Thaw a frozen repository",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "examples": [
+        {
+          "command": "rdc repo thaw shop",
+          "values": {
+            "ref": "shop"
+          },
+          "descriptionKey": "commands.repo.thaw.examples.basic",
+          "label": "Thaw a frozen repository."
+        }
+      ],
+      "keywords": [
+        "unfreeze",
+        "resume",
+        "maintenance",
+        "writes"
+      ],
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "mcpExcludeReason": "Undo of the CLI-only repo freeze. Use CLI directly",
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -14898,7 +21146,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.trim.description",
-      "label": "Reclaim datastore pool space from mounted repositories (online, zero downtime). Frees blocks deleted inside repositories back to the pool via fstrim. Without a ref, trims every mounted repository on -m plus the datastore itself. fstrim is skipped for repositories under an active backup; --docker reclaim still runs",
+      "label": "Reclaim datastore pool space from mounted repositories (online, zero downtime). Returns space freed by deletions inside repositories to the pool. In a terminal, leaving out the ref trims every mounted repository on -m plus the datastore itself. Repositories under an active backup are skipped for the pool reclaim; --docker reclaim still runs",
+      "summaryKey": "commands.repo.trim.descriptionShort",
+      "summary": "Reclaim free space from repositories back to the pool",
+      "severity": "caution",
       "options": [
         {
           "flags": "--docker",
@@ -14971,8 +21222,31 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
-      "destructive": false,
+      "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": true,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "docker-volumes"
+            ],
+            "class": "U",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "click"
+            }
+          }
+        ]
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -14995,6 +21269,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.repo.tunnel.description",
       "label": "Create an SSH port-forward tunnel to a container's port on a remote machine. Auto-detects container and port when unambiguous. The tunnel stays open until you press Ctrl+C",
+      "summaryKey": "commands.repo.tunnel.descriptionShort",
+      "summary": "SSH tunnel to a container port",
+      "severity": "caution",
       "options": [
         {
           "flags": "-c, --container <name>",
@@ -15058,11 +21335,22 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "mcpExcludeReason": "Interactive SSH tunnel: blocks until Ctrl+C",
       "interactive": true,
       "proxyCapable": false,
       "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.interactive",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -15079,7 +21367,14 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.up.description",
-      "label": "Deploy or update a repository (mount, run Rediaccfile up which calls renet compose). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. CRIU checkpoint restore is auto-detected; use --skip-checkpoint to force fresh start. Use --all --machine <m> to deploy every repository on a machine.",
+      "label": "Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. The app starts from its disk. Use --all --machine <m> to deploy every repository on a machine.",
+      "summaryKey": "commands.repo.up.descriptionShort",
+      "summary": "Deploy or update a repository",
+      "severity": "caution",
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
       "options": [
         {
           "flags": "--no-start",
@@ -15090,7 +21385,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.up.noStartOption",
-          "label": "Mount and prepare the repository without running its up() steps (folds the retired 'repo mount'; LUKS open and, for cluster repos, PV generation)."
+          "label": "Mount and prepare the repository without running its up() steps (folds the retired 'repo mount'; unlocks the encrypted volume and, for cluster repos, prepares its persistent volumes)."
         },
         {
           "flags": "--skip-checkpoint",
@@ -15101,7 +21396,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.up.skipCheckpointOption",
-          "label": "Skip CRIU checkpoint restore even if checkpoint data exists (force fresh start)"
+          "label": "No effect in this version: the app always starts from its disk"
         },
         {
           "flags": "--tls",
@@ -15270,6 +21565,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "destructive": true,
       "idempotent": true,
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "none"
+        }
+      },
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
@@ -15292,6 +21597,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.serve.description",
       "label": "Run this process as an executor so clients can run commands through it instead of connecting over SSH themselves",
+      "summaryKey": "commands.serve.summary",
+      "summary": "Run as an executor for remote clients",
+      "severity": "caution",
       "options": [
         {
           "flags": "-p, --port <port>",
@@ -15312,10 +21620,32 @@ export const CLI_CONTRACT: CliContract = {
           "valueTaking": true,
           "variadic": false,
           "mandatory": false,
-          "defaultValue": "0.0.0.0",
+          "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.serve.optionHost",
-          "label": "Address to bind"
+          "label": "Address to bind (default 127.0.0.1 for a daemon, 0.0.0.0 in a container)"
+        },
+        {
+          "flags": "--tls-cert <path>",
+          "long": "tls-cert",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.serve.optionTlsCert",
+          "label": "PEM certificate file; with --tls-key, serve HTTPS"
+        },
+        {
+          "flags": "--tls-key <path>",
+          "long": "tls-key",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.serve.optionTlsKey",
+          "label": "PEM private key file for --tls-cert"
         },
         {
           "flags": "--mode <mode>",
@@ -15331,6 +21661,28 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "common",
           "descriptionKey": "commands.serve.optionMode",
           "label": "Placement: daemon (customer host) or container"
+        },
+        {
+          "flags": "--machine-key-init",
+          "long": "machine-key-init",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.serve.optionMachineKeyInit",
+          "label": "Create this machine's key pair for a permanent machine key, print its public key, then exit"
+        },
+        {
+          "flags": "--machine-key <key-id>",
+          "long": "machine-key",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.serve.optionMachineKey",
+          "label": "Run the unattended checks under the permanent machine key with this id (daemon only)"
         }
       ],
       "positionals": [],
@@ -15365,10 +21717,21 @@ export const CLI_CONTRACT: CliContract = {
         "host",
         "api"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Runs the executor daemon in the foreground until SIGINT; it never returns.",
       "interactive": true,
       "proxyCapable": false,
       "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.interactive",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -15384,8 +21747,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "server",
       "group": "TOOLS",
       "plane": "machine",
-      "descriptionKey": "commands.server.backup.description",
+      "descriptionKey": "commands.server.backup.descriptionShort",
       "label": "Print the recovery bundle (the keys) of an installed server, or write it to a file",
+      "summaryKey": "commands.server.backup.descriptionShort",
+      "summary": "Print the recovery bundle (the keys) of an installed server, or write it to a file",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--out <file>",
@@ -15397,6 +21763,17 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.server.backup.optionOut",
           "label": "Write the bundle to this file (mode 0600) instead of stdout"
+        },
+        {
+          "flags": "--force",
+          "long": "force",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.forceOutput",
+          "label": "Replace the file or directory when it already exists"
         },
         {
           "flags": "-m, --machine <name>",
@@ -15450,10 +21827,21 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Save the recovery bundle to a file only its owner can read."
         }
       ],
+      "reversibility": {
+        "class": "X",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "mcpExcludeReason": "Prints the server's private keys; they must not land in an agent transcript.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Writes the recovery bundle (the server's keys) to the caller's terminal or file; through an executor the keys would cross another machine. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.serverBackup",
       "detachable": false,
       "machineOption": "machine",
       "repoOption": "repo",
@@ -15470,7 +21858,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.server.bundle.description",
-      "label": "Build an offline bundle (images, renet, manifest, checksums) for an air-gapped install. Run it on a machine with internet access.",
+      "label": "Build an offline bundle (images, the Rediacc server agent, manifest, checksums) for an air-gapped install. Run it on a machine with internet access.",
+      "summaryKey": "commands.server.bundle.summary",
+      "summary": "Build an offline install bundle",
+      "severity": "caution",
       "options": [
         {
           "flags": "--out <dir>",
@@ -15530,14 +21921,242 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.server.bundle.optionWithCli",
           "label": "Also download this CLI version's binaries for these platforms, comma-separated: linux-x64, linux-arm64, mac-x64, mac-arm64, win-x64, win-arm64"
+        },
+        {
+          "flags": "--no-models",
+          "long": "no-models",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.server.bundle.optionNoModels",
+          "label": "Leave the detection models out of the bundle"
+        },
+        {
+          "flags": "--no-ai",
+          "long": "no-ai",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.server.bundle.optionNoAi",
+          "label": "Leave the on-prem AI models out of the bundle"
+        },
+        {
+          "flags": "--ai-model <id:quant>",
+          "long": "ai-model",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.server.bundle.optionAiModel",
+          "label": "Ship one AI model, as <id>:<quant>, instead of every tier"
+        },
+        {
+          "flags": "--ai-for-vram <GB>",
+          "long": "ai-for-vram",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.server.bundle.optionAiForVram",
+          "label": "Ship the AI model a GPU with this many GB of VRAM serves"
+        },
+        {
+          "flags": "--force",
+          "long": "force",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.forceOutput",
+          "label": "Replace the file or directory when it already exists"
         }
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Pulls and saves several GB of images with the local Docker and writes them to disk; use the CLI.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs the caller's local docker (pull and save) and writes the bundle to the caller's disk; a remote executor would write it to its own. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.serverBundle",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "server",
+        "cert",
+        "apply"
+      ],
+      "pathKey": "server cert apply",
+      "domain": "server",
+      "group": "TOOLS",
+      "plane": "machine",
+      "descriptionKey": "commands.server.licence.descriptionShort",
+      "label": "Move a free-tier server to a delegation certificate from the logged-in account, or from --cert",
+      "summaryKey": "commands.server.licence.descriptionShort",
+      "summary": "Move a free-tier server to a delegation certificate from the logged-in account, or from --cert",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--cert <file>",
+          "long": "cert",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.server.install.optionCert",
+          "label": "Delegation certificate file for an offline install; it must name the key generated on the machine"
+        },
+        {
+          "flags": "-m, --machine <name>",
+          "long": "machine",
+          "short": "m",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "machine"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.server.optionMachine",
+          "label": "Machine the server runs on, when this device holds no install record for the domain"
+        },
+        {
+          "flags": "--repo <name>",
+          "long": "repo",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "repo"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.server.optionRepo",
+          "label": "Repository the server runs in (default: elite)"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "domain",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.server.domainArgument",
+          "label": "Public domain of the installed server"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "mcpExcludeReason": "Mints a delegation certificate and restarts the account server; use the CLI.",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Mints the certificate with the caller's login and records it in the caller's local install record; a remote executor holds neither. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.serverCertApply",
+      "detachable": false,
+      "machineOption": "machine",
+      "repoOption": "repo",
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "server",
+        "cert",
+        "mint"
+      ],
+      "pathKey": "server cert mint",
+      "domain": "server",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.server.licence.mint.descriptionShort",
+      "label": "Mint a license certificate for an offline box's request (run online, logged in)",
+      "summaryKey": "commands.server.licence.mint.descriptionShort",
+      "summary": "Mint a license certificate for an offline box's request (run online, logged in)",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--request <file>",
+          "long": "request",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": true,
+          "defaultValue": null,
+          "tier": "common",
+          "descriptionKey": "commands.server.licence.mint.optionRequest",
+          "label": "The delegation request file the offline install wrote"
+        },
+        {
+          "flags": "--out <file>",
+          "long": "out",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": true,
+          "defaultValue": null,
+          "tier": "common",
+          "descriptionKey": "commands.server.licence.mint.optionOut",
+          "label": "File to write the certificate to"
+        },
+        {
+          "flags": "--force",
+          "long": "force",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.forceOutput",
+          "label": "Replace the file or directory when it already exists"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "mcpExcludeReason": "Mints a delegation certificate under the caller's login for a box's key; use the CLI.",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Mints the certificate with the caller's login and writes it to the caller's file; a remote executor holds neither. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.serverCertMint",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -15554,7 +22173,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "machine",
       "descriptionKey": "commands.server.install.description",
-      "label": "Install the self-hosted account server on an existing machine: check the machine, set up renet when it is missing, wait for DNS, configure TLS, create the repository, generate its keys on the machine, license it, start it and create the owner account. Every value has a flag; on a terminal a missing value is asked for. A rerun skips the steps that are already done.",
+      "label": "Install the self-hosted account server on an existing machine: check the machine, set up the Rediacc server agent when it is missing, size the on-box AI to its GPU, wait for DNS, configure TLS, create the repository, generate its keys on the machine, license it, start it and create the owner account. Every value has a flag; on a terminal a missing value is asked for. A rerun skips the steps that are already done.",
+      "summaryKey": "commands.server.install.summary",
+      "summary": "Install the account server on a machine",
+      "severity": "caution",
       "options": [
         {
           "flags": "--ip <address>",
@@ -15744,7 +22366,7 @@ export const CLI_CONTRACT: CliContract = {
           ],
           "tier": "common",
           "descriptionKey": "commands.server.install.optionLicence",
-          "label": "auto: a certificate from the logged-in account, or the free tier when there is none; free: start on the free tier"
+          "label": "auto (the default): a delegation certificate from the logged-in registered account. free is refused: an on-premise server needs a registered account (rdc auth login)"
         },
         {
           "flags": "--cert <file>",
@@ -15824,6 +22446,65 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Offline bundle directory written by 'rdc server bundle'"
         },
         {
+          "flags": "--signer <fingerprint>",
+          "long": "signer",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.server.install.optionSigner",
+          "label": "Fingerprint printed by 'rdc server bundle'; the bundle must be signed by that key"
+        },
+        {
+          "flags": "--ai <choice>",
+          "long": "ai",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.server.install.optionAi",
+          "label": "On-box AI: auto (the default: the largest model that fits the GPU, off with the reason printed when the machine cannot serve one), off, or <model>:<quant> from the catalog"
+        },
+        {
+          "flags": "--ai-slots <n>",
+          "long": "ai-slots",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.server.install.optionAiSlots",
+          "label": "With --ai <model>:<quant>, how many chats can run at once (default: 2)"
+        },
+        {
+          "flags": "--ai-ctx <tokens>",
+          "long": "ai-ctx",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.server.install.optionAiCtx",
+          "label": "With --ai <model>:<quant>, the context in tokens for each chat (default: 65536)"
+        },
+        {
+          "flags": "--ai-kv <type>",
+          "long": "ai-kv",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "choices": [
+            "f16",
+            "q8_0"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.server.install.optionAiKv",
+          "label": "With --ai <model>:<quant>, the KV cache type: f16 (default) or q8_0"
+        },
+        {
           "flags": "--bws-project <id>",
           "long": "bws-project",
           "valueTaking": true,
@@ -15892,7 +22573,7 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Install on a configured machine without any prompt."
         },
         {
-          "command": "rdc server install lab --domain lab.example.internal --tls byo --tls-cert host.crt --tls-key host.key --tls-ca ca.crt --licence free --no-dns-wait --yes",
+          "command": "rdc server install lab --domain lab.example.internal --tls byo --tls-cert host.crt --tls-key host.key --tls-ca ca.crt --cert licence.cert --no-dns-wait --yes",
           "values": {
             "machine": "lab",
             "domain": "lab.example.internal",
@@ -15900,12 +22581,12 @@ export const CLI_CONTRACT: CliContract = {
             "tls-cert": "host.crt",
             "tls-key": "host.key",
             "tls-ca": "ca.crt",
-            "licence": "free",
+            "cert": "licence.cert",
             "no-dns-wait": "true",
             "yes": "true"
           },
           "descriptionKey": "commands.server.install.examples.lan",
-          "label": "Install on a LAN machine with an existing certificate, on the free tier."
+          "label": "Install on a LAN machine with its own TLS certificate and a license certificate file."
         }
       ],
       "keywords": [
@@ -15914,136 +22595,25 @@ export const CLI_CONTRACT: CliContract = {
         "on-premise",
         "onprem"
       ],
-      "mcpExcludeReason": "Long interactive install that registers machines, mints a licence and prints a one-time key bundle; use the CLI.",
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "mcpExcludeReason": "Long interactive install that registers machines, mints a license and prints a one-time key bundle; use the CLI.",
       "interactive": true,
       "proxyCapable": false,
       "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.interactive",
       "detachable": false,
       "machineOption": null,
       "repoOption": "repo",
       "machinePositional": "machine",
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "server",
-        "licence"
-      ],
-      "pathKey": "server licence",
-      "domain": "server",
-      "group": "TOOLS",
-      "plane": "machine",
-      "descriptionKey": "commands.server.licence.description",
-      "label": "Move a free-tier server to a delegation certificate from the logged-in account, or from --cert",
-      "options": [
-        {
-          "flags": "--cert <file>",
-          "long": "cert",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.server.install.optionCert",
-          "label": "Delegation certificate file for an offline install; it must name the key generated on the machine"
-        },
-        {
-          "flags": "-m, --machine <name>",
-          "long": "machine",
-          "short": "m",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "kinds": [
-            "machine"
-          ],
-          "tier": "common",
-          "descriptionKey": "commands.server.optionMachine",
-          "label": "Machine the server runs on, when this device holds no install record for the domain"
-        },
-        {
-          "flags": "--repo <name>",
-          "long": "repo",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "kinds": [
-            "repo"
-          ],
-          "tier": "common",
-          "descriptionKey": "commands.server.optionRepo",
-          "label": "Repository the server runs in (default: elite)"
-        }
-      ],
-      "positionals": [
-        {
-          "name": "domain",
-          "kind": "plain",
-          "required": true,
-          "variadic": false,
-          "descriptionKey": "commands.server.domainArgument",
-          "label": "Public domain of the installed server"
-        }
-      ],
-      "hasSubcommands": true,
-      "mcpExcludeReason": "Mints a delegation certificate and restarts the account server; use the CLI.",
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Mints the certificate with the caller's login and records it in the caller's local install record; a remote executor holds neither. Run it without --proxy.",
-      "detachable": false,
-      "machineOption": "machine",
-      "repoOption": "repo",
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "server",
-        "licence",
-        "mint"
-      ],
-      "pathKey": "server licence mint",
-      "domain": "server",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.server.licence.mint.description",
-      "label": "Mint a licence certificate for an offline box's request (run online, logged in)",
-      "options": [
-        {
-          "flags": "--request <file>",
-          "long": "request",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": true,
-          "defaultValue": null,
-          "tier": "common",
-          "descriptionKey": "commands.server.licence.mint.optionRequest",
-          "label": "The delegation request file the offline install wrote"
-        },
-        {
-          "flags": "--out <file>",
-          "long": "out",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": true,
-          "defaultValue": null,
-          "tier": "common",
-          "descriptionKey": "commands.server.licence.mint.optionOut",
-          "label": "File to write the certificate to"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "mcpExcludeReason": "Mints a delegation certificate under the caller's login for a box's key; use the CLI.",
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Mints the certificate with the caller's login and writes it to the caller's file; a remote executor holds neither. Run it without --proxy.",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
       "repoPositional": null
     },
     {
@@ -16055,8 +22625,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "server",
       "group": "TOOLS",
       "plane": "machine",
-      "descriptionKey": "commands.server.status.description",
+      "descriptionKey": "commands.server.status.descriptionShort",
       "label": "Show the health, tier, certificate and image of an installed server",
+      "summaryKey": "commands.server.status.descriptionShort",
+      "summary": "Show the health, tier, certificate and image of an installed server",
+      "severity": "none",
       "options": [
         {
           "flags": "-m, --machine <name>",
@@ -16101,11 +22674,22 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Finds the server through the caller's local install record; a remote executor holds none. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.serverStatus",
       "detachable": false,
       "machineOption": "machine",
       "repoOption": "repo",
@@ -16123,6 +22707,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.server.upgrade.description",
       "label": "Upgrade an installed server: fork its repository as a rollback point, place the new image, apply the template again when the built-in one is newer, and restart",
+      "summaryKey": "commands.server.upgrade.descriptionShort",
+      "summary": "Upgrade an installed server, with a rollback fork",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--image <ref>",
@@ -16167,6 +22754,17 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.server.upgrade.optionBundle",
           "label": "Upgrade from an offline bundle written by 'rdc server bundle'"
+        },
+        {
+          "flags": "--signer <fingerprint>",
+          "long": "signer",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.server.install.optionSigner",
+          "label": "Fingerprint printed by 'rdc server bundle'; the bundle must be signed by that key"
         },
         {
           "flags": "--force",
@@ -16232,10 +22830,21 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
       "mcpExcludeReason": "Forks, replaces the image and restarts the account server; use the CLI.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Drives child commands and the caller's local install record (and --local-image, the caller's Docker); a remote executor would act from its own. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.serverUpgrade",
       "detachable": false,
       "machineOption": "machine",
       "repoOption": "repo",
@@ -16244,81 +22853,81 @@ export const CLI_CONTRACT: CliContract = {
     },
     {
       "path": [
-        "subscription",
-        "login"
+        "stack",
+        "propose"
       ],
-      "pathKey": "subscription login",
-      "domain": "subscription",
+      "pathKey": "stack propose",
+      "domain": "stack",
       "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.subscription.login.description",
-      "label": "Authenticate via browser or API token",
-      "options": [
+      "plane": "machine",
+      "descriptionKey": "commands.stack.propose.description",
+      "label": "Read the running containers of a repository (each image, its running processes and its installed packages) and propose the stack labels this evidence supports, one evidence line each. A document that only mentions a technology is not evidence. No model is called and nothing is stored; labels are approved in the portal. Exits 1 when a container could not be read.",
+      "summaryKey": "commands.stack.propose.descriptionShort",
+      "summary": "Propose stack labels from a repository's running containers",
+      "severity": "none",
+      "options": [],
+      "positionals": [
         {
-          "flags": "-t, --token <token>",
-          "long": "token",
-          "short": "t",
-          "valueTaking": true,
+          "name": "repo-ref",
+          "kind": "repo-ref",
+          "required": true,
           "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "sensitive": true,
-          "descriptionKey": "options.apiToken",
-          "label": "API token (rdt_...). Pass `-` to read it from stdin (keeps it out of the process list)."
-        },
-        {
-          "flags": "--password-stdin",
-          "long": "password-stdin",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.login.optionPasswordStdin",
-          "label": "Sign in headlessly with the account password read from stdin (REDIACC_LOGIN_EMAIL required)"
-        },
-        {
-          "flags": "--server <url>",
-          "long": "server",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "format": "url",
-          "tier": "advanced",
-          "descriptionKey": "options.serverUrl",
-          "label": "Account server URL"
+          "descriptionKey": "commands.stack.propose.repoRefArgument",
+          "label": "Repository to read (name, name:tag, optionally @machine)"
         }
       ],
-      "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "mcpExcludeReason": "The label proposal is approved by the user in the portal (Design D3); an assistant tool that proposes labels without that approval panel would skip the approval.",
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs the container listing and two fixed listings per container from the operator side, so there is no single machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
-      "repoPositional": null
+      "repoPositional": "repo-ref"
     },
     {
       "path": [
-        "subscription",
-        "logout"
+        "telemetry",
+        "off"
       ],
-      "pathKey": "subscription logout",
-      "domain": "subscription",
+      "pathKey": "telemetry off",
+      "domain": "telemetry",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.subscription.logout.description",
-      "label": "Clear stored subscription token",
+      "descriptionKey": "commands.telemetry.off.description",
+      "label": "Stop sending usage data from this device: no reports about commands and errors, and no profiles. This stays until the next yes. A job that already runs on a machine keeps the setting it started with. Other people and other devices have their own switch.",
+      "summaryKey": "commands.telemetry.off.descriptionShort",
+      "summary": "Stop sending usage data from this device",
+      "severity": "caution",
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -16327,55 +22936,35 @@ export const CLI_CONTRACT: CliContract = {
     },
     {
       "path": [
-        "subscription",
-        "notices"
+        "telemetry",
+        "on"
       ],
-      "pathKey": "subscription notices",
-      "domain": "subscription",
+      "pathKey": "telemetry on",
+      "domain": "telemetry",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.subscription.notices.description",
-      "label": "List the account's notices: license expiry, backup health, renewals, certificates and Terms.",
-      "options": [
-        {
-          "flags": "--all",
-          "long": "all",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.notices.optionAll",
-          "label": "Include dismissed notices and every page, not only the last 30 days"
-        },
-        {
-          "flags": "--unread",
-          "long": "unread",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.notices.optionUnread",
-          "label": "Only notices not yet read"
-        },
-        {
-          "flags": "--mark-read",
-          "long": "mark-read",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.notices.optionMarkRead",
-          "label": "Mark the listed notices as read"
-        }
-      ],
+      "descriptionKey": "commands.telemetry.on.description",
+      "label": "Show the question about usage data and store the answer. Only a person at a terminal can answer it, not a script, a CI job or an AI agent. The environment variables REDIACC_TELEMETRY_DISABLED=1 and CI keep usage data off even after a yes.",
+      "summaryKey": "commands.telemetry.on.descriptionShort",
+      "summary": "Allow usage data from this device",
+      "severity": "caution",
+      "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -16384,15 +22973,18 @@ export const CLI_CONTRACT: CliContract = {
     },
     {
       "path": [
-        "subscription",
-        "proxy-token"
+        "telemetry",
+        "status"
       ],
-      "pathKey": "subscription proxy-token",
-      "domain": "subscription",
+      "pathKey": "telemetry status",
+      "domain": "telemetry",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.subscription.proxyToken.description",
-      "label": "Mint a short-lived proxy:exec token from this device's login, for --proxy",
+      "descriptionKey": "commands.telemetry.status.description",
+      "label": "Show whether usage data is on or off on this device, and what decides it.",
+      "summaryKey": "commands.telemetry.status.descriptionShort",
+      "summary": "Show whether usage data is sent, and why",
+      "severity": "none",
       "options": [
         {
           "flags": "--json",
@@ -16402,242 +22994,28 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.subscription.proxyToken.jsonOption",
-          "label": "Print JSON with the token and its expiresAt"
+          "descriptionKey": "options.json",
+          "label": "Print machine-readable JSON"
         }
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "subscription",
-        "refresh"
-      ],
-      "pathKey": "subscription refresh",
-      "domain": "subscription",
-      "group": "TOOLS",
-      "plane": "machine",
-      "descriptionKey": "commands.subscription.refresh.description",
-      "label": "Refresh licenses from the account server.",
-      "options": [
-        {
-          "flags": "-m, --machine <name>",
-          "long": "machine",
-          "short": "m",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "kinds": [
-            "machine"
-          ],
-          "tier": "common",
-          "descriptionKey": "options.machine",
-          "label": "Machine name"
-        },
-        {
-          "flags": "--repo <ref>",
-          "long": "repo",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "kinds": [
-            "repo"
-          ],
-          "tier": "common",
-          "descriptionKey": "options.repoRef",
-          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
-        },
-        {
-          "flags": "--adopt-origin",
-          "long": "adopt-origin",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.refresh.adoptOrigin",
-          "label": "Reissue licenses another account server issued from this config's account server, moving them over. Without it such licenses are left untouched."
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": true,
-      "detachable": true,
-      "machineOption": "machine",
-      "repoOption": "repo",
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "subscription",
-        "register"
-      ],
-      "pathKey": "subscription register",
-      "domain": "subscription",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.subscription.register.description",
-      "label": "Create an account in the browser (email pre-filled) and log in",
-      "options": [
-        {
-          "flags": "--email <address>",
-          "long": "email",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": true,
-          "defaultValue": null,
-          "tier": "common",
-          "descriptionKey": "commands.subscription.register.optionEmail",
-          "label": "Email address to pre-fill on the sign-up page"
-        },
-        {
-          "flags": "--server <url>",
-          "long": "server",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "format": "url",
-          "tier": "advanced",
-          "descriptionKey": "options.serverUrl",
-          "label": "Account server URL"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "subscription",
-        "retire"
-      ],
-      "pathKey": "subscription retire",
-      "domain": "subscription",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.subscription.retire.description",
-      "label": "Retire the license of a repository that is gone, so it leaves the license counts and notices.",
-      "options": [
-        {
-          "flags": "--force",
-          "long": "force",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.retire.optionForce",
-          "label": "Retire a license whose repository is still in this config and not hard-expired"
-        },
-        {
-          "flags": "--expired",
-          "long": "expired",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.retire.optionExpired",
-          "label": "Retire every hard-expired license of a deleted repository or one not in this config"
-        },
-        {
-          "flags": "--dry-run",
-          "long": "dry-run",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.retire.optionDryRun",
-          "label": "With --expired: list what would be retired and change nothing"
-        }
-      ],
-      "positionals": [
-        {
-          "name": "guid",
-          "kind": "plain",
-          "required": false,
-          "variadic": false,
-          "descriptionKey": "commands.subscription.retire.argGuid",
-          "label": "Repository GUID, or at least 8 characters of one license in the account report"
-        }
-      ],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "subscription",
-        "status"
-      ],
-      "pathKey": "subscription status",
-      "domain": "subscription",
-      "group": "TOOLS",
-      "plane": "machine",
-      "descriptionKey": "commands.subscription.status.description",
-      "label": "Show subscription, and license state for a machine.",
-      "options": [
-        {
-          "flags": "-m, --machine <name>",
-          "long": "machine",
-          "short": "m",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "kinds": [
-            "machine"
-          ],
-          "tier": "common",
-          "descriptionKey": "options.machine",
-          "label": "Machine name"
-        },
-        {
-          "flags": "--all",
-          "long": "all",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.status.optionAll",
-          "label": "Also list the licenses of deleted repositories and of repositories not in this config"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": true,
-      "detachable": true,
-      "machineOption": "machine",
       "repoOption": null,
       "machinePositional": null,
       "repoPositional": null
@@ -16653,6 +23031,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.term.connect.description",
       "label": "Open a shell on a machine, or inside a repository with its Docker set up.",
+      "summaryKey": "commands.term.connect.descriptionShort",
+      "summary": "Open a shell on a machine, or inside a repository with its Docker set up",
+      "severity": "caution",
       "options": [
         {
           "flags": "-c, --command <cmd>",
@@ -16676,17 +23057,6 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "options.external",
           "label": "Force launching in external terminal window"
-        },
-        {
-          "flags": "--reset-home",
-          "long": "reset-home",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.resetHome",
-          "label": "Reset per-repo home overlay for a fresh start"
         }
       ],
       "positionals": [
@@ -16734,10 +23104,21 @@ export const CLI_CONTRACT: CliContract = {
         "console",
         "login"
       ],
+      "reversibility": {
+        "class": "U",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "interactive": true,
       "proxyCapable": false,
       "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.interactive",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -16754,7 +23135,10 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.tools.install.description",
-      "label": "Download the OpenTofu release pinned in this CLI, verify its SHA-256 checksum, and install it into rdc's tools directory. A checksum mismatch deletes the download and installs nothing. Terraform is never installed; one already on PATH is used as found.",
+      "label": "Download a tool release pinned in this CLI, verify its SHA-256 checksum, and install it into rdc's tools directory. `tofu` installs OpenTofu on any platform. `rsync` installs the MSYS2 rsync and the runtime libraries it loads, on Windows only; elsewhere rsync comes from the system package manager. A checksum mismatch deletes the download and installs nothing. Terraform is never installed; one already on PATH is used as found.",
+      "summaryKey": "commands.tools.install.descriptionShort",
+      "summary": "Install a pinned, checksum-verified tool",
+      "severity": "caution",
       "options": [
         {
           "flags": "--force",
@@ -16775,14 +23159,25 @@ export const CLI_CONTRACT: CliContract = {
           "required": true,
           "variadic": false,
           "descriptionKey": "commands.tools.install.argTool",
-          "label": "Tool to install (tofu)"
+          "label": "Tool to install (tofu, or rsync on Windows)"
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "Installs a local binary on the MCP host. Run it from the CLI.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -16800,13 +23195,27 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "other",
       "descriptionKey": "commands.tools.list.description",
       "label": "List the provisioning engine this CLI would run (OpenTofu or Terraform) and every OpenTofu version in its tools directory, each with its version, where it came from, and its path.",
+      "summaryKey": "commands.tools.list.descriptionShort",
+      "summary": "Show installed tools, their versions and sources",
+      "severity": "none",
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "mcpExcludeReason": "Lists local binaries on the MCP host. Run it from the CLI.",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -16823,6 +23232,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "other",
       "descriptionKey": "commands.update.description",
       "label": "Check for new CLI versions and apply updates. Supports --check-only to check without installing, and --force to update even if already on the latest version.",
+      "summaryKey": "commands.update.descriptionShort",
+      "summary": "Check for and apply CLI updates",
+      "severity": "caution",
       "options": [
         {
           "flags": "--force",
@@ -16887,10 +23299,433 @@ export const CLI_CONTRACT: CliContract = {
         "version",
         "self-update"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "mcpExcludeReason": "CLI self-update, not a remote operation",
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "vault",
+        "disable"
+      ],
+      "pathKey": "vault disable",
+      "domain": "vault",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.vault.disable.description",
+      "label": "Disconnect from remote storage and save config locally",
+      "summaryKey": "commands.vault.disable.descriptionShort",
+      "summary": "Disconnect from remote storage and save config locally",
+      "severity": "destructive",
+      "options": [
+        {
+          "flags": "--local",
+          "long": "local",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.vault.disable.optionLocal",
+          "label": "Unlink on this device only, from the cached copy, without contacting the server"
+        },
+        {
+          "flags": "-y, --yes",
+          "long": "yes",
+          "short": "y",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "vault",
+        "enable"
+      ],
+      "pathKey": "vault enable",
+      "domain": "vault",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.vault.enable.description",
+      "label": "Link this config to remote encrypted storage",
+      "summaryKey": "commands.vault.enable.descriptionShort",
+      "summary": "Link this config to remote encrypted storage",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--machine-secret <id>",
+          "long": "machine-secret",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.vault.enable.optionMachineSecret",
+          "label": "Enroll headlessly with the machine secret of this id, minted in the portal (no browser); the secret itself comes from REDIACC_MACHINE_SECRET, piped stdin or a hidden terminal prompt, never the command line"
+        },
+        {
+          "flags": "--api-url <url>",
+          "long": "api-url",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "url",
+          "tier": "advanced",
+          "descriptionKey": "options.serverUrl",
+          "label": "Account server URL"
+        },
+        {
+          "flags": "--force",
+          "long": "force",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.vault.enable.optionForce",
+          "label": "Replace differing local content with the server copy without confirmation"
+        },
+        {
+          "flags": "--reseal",
+          "long": "reseal",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.vault.enable.optionReseal",
+          "label": "Re-seal this device's copy over an older envelope on the server without confirmation"
+        },
+        {
+          "flags": "--config-id <id>",
+          "long": "config-id",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.vault.enable.optionConfigId",
+          "label": "Attach to this existing config of the store instead of creating a new entry"
+        },
+        {
+          "flags": "--name <name>",
+          "long": "name",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.vault.enable.optionName",
+          "label": "Name the config is registered under in the store (default: the local config name). With --config-id, that config gets this name"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "force"
+            ],
+            "class": "U",
+            "severity": "destructive",
+            "permitKind": {
+              "grand": "click",
+              "fork": "click"
+            }
+          }
+        ]
+      },
+      "interactive": true,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.interactive",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "vault",
+        "refresh"
+      ],
+      "pathKey": "vault refresh",
+      "domain": "vault",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.vault.refresh.description",
+      "label": "Force re-fetch config from remote storage",
+      "summaryKey": "commands.vault.refresh.descriptionShort",
+      "summary": "Force re-fetch config from remote storage",
+      "severity": "caution",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "vault",
+        "restore"
+      ],
+      "pathKey": "vault restore",
+      "domain": "vault",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.vault.restore.description",
+      "label": "Publish an earlier version of this config as its newest version",
+      "summaryKey": "commands.vault.restore.descriptionShort",
+      "summary": "Publish an earlier version of this config as its newest version",
+      "severity": "destructive",
+      "options": [
+        {
+          "flags": "-y, --yes",
+          "long": "yes",
+          "short": "y",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "version",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.vault.restore.argVersion",
+          "label": "Version to restore (see rdc vault versions)"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "vault",
+        "rotate-key"
+      ],
+      "pathKey": "vault rotate-key",
+      "domain": "vault",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.vault.rotateKey.description",
+      "label": "Rotate the organization config-encryption key",
+      "summaryKey": "commands.vault.rotateKey.description",
+      "summary": "Rotate the organization config-encryption key",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--api-url <url>",
+          "long": "api-url",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "url",
+          "tier": "advanced",
+          "descriptionKey": "options.serverUrl",
+          "label": "Account server URL"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "tap",
+          "fork": "tap"
+        }
+      },
+      "mcpExcludeReason": "Rotates the org config-encryption key; destructive and human-driven (portal wizard).",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "vault",
+        "status"
+      ],
+      "pathKey": "vault status",
+      "domain": "vault",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.vault.status.description",
+      "label": "Show remote connection status",
+      "summaryKey": "commands.vault.status.descriptionShort",
+      "summary": "Show remote connection status",
+      "severity": "none",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "vault",
+        "versions"
+      ],
+      "pathKey": "vault versions",
+      "domain": "vault",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.vault.versions.description",
+      "label": "List the earlier versions of this config kept on the server",
+      "summaryKey": "commands.vault.versions.descriptionShort",
+      "summary": "List the earlier versions of this config kept on the server",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "--explain",
+          "long": "explain",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.vault.versions.optionExplain",
+          "label": "Show the JSON pointers each version changed, from the versions the server kept"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -16907,6 +23742,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "other",
       "descriptionKey": "commands.version.description",
       "label": "Print the CLI version, platform, update channel and the active license: the plan when logged in, \"anonymous (FREE per repository)\" without a login, and \"unknown (server unreachable)\" when the account server cannot be reached. The --version flag still prints the bare version.",
+      "summaryKey": "commands.version.descriptionShort",
+      "summary": "Show the CLI version, channel and active license",
+      "severity": "none",
       "options": [
         {
           "flags": "--json",
@@ -16924,11 +23762,22 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "destructive": false,
       "idempotent": true,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "timeout": "read",
       "timeoutMs": 120000,
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -16944,8 +23793,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "vscode",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.vscode.check.description",
+      "descriptionKey": "commands.vscode.check.descriptionShort",
       "label": "Check VS Code installation and configuration",
+      "summaryKey": "commands.vscode.check.descriptionShort",
+      "summary": "Check VS Code installation and configuration",
+      "severity": "none",
       "options": [
         {
           "flags": "--insiders",
@@ -16961,9 +23813,20 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -16979,8 +23842,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "vscode",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.vscode.cleanup.description",
+      "descriptionKey": "commands.vscode.cleanup.descriptionShort",
       "label": "Remove VS Code SSH configurations",
+      "summaryKey": "commands.vscode.cleanup.descriptionShort",
+      "summary": "Remove VS Code SSH configurations",
+      "severity": "destructive",
       "options": [
         {
           "flags": "--all",
@@ -17008,9 +23874,20 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "U",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -17028,6 +23905,9 @@ export const CLI_CONTRACT: CliContract = {
       "plane": "machine",
       "descriptionKey": "commands.vscode.connect.description",
       "label": "Open VS Code on a machine or inside a repository.",
+      "summaryKey": "commands.vscode.connect.descriptionShort",
+      "summary": "Open VS Code on a machine or inside a repository",
+      "severity": "caution",
       "options": [
         {
           "flags": "-f, --folder <path>",
@@ -17186,15 +24066,94 @@ export const CLI_CONTRACT: CliContract = {
         "remote",
         "tunnel"
       ],
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "grandGuard": true,
       "interactive": true,
       "proxyCapable": false,
       "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.interactive",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
       "repoPositional": null
+    },
+    {
+      "path": [
+        "vscode",
+        "expose"
+      ],
+      "pathKey": "vscode expose",
+      "domain": "vscode",
+      "group": "TOOLS",
+      "plane": "machine",
+      "descriptionKey": "commands.vscode.expose.description",
+      "label": "Start the repository's browser VS Code as a container on its own Docker daemon, published at vscode.<repo>.<machine>.<domain> behind the portal-token gate. Open it from the web console, which mints the token; it stops after 15 minutes without a heartbeat.",
+      "summaryKey": "commands.vscode.expose.descriptionShort",
+      "summary": "Expose a repository's VS Code at its public hostname",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        },
+        {
+          "flags": "--skip-router-restart",
+          "long": "skip-router-restart",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.skipRouterRestart",
+          "label": "Skip restarting the route server after binary update"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "tool",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "grandGuard": true,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
     },
     {
       "path": [
@@ -17205,14 +24164,28 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "vscode",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.vscode.list.description",
+      "descriptionKey": "commands.vscode.list.descriptionShort",
       "label": "List configured VS Code SSH connections",
+      "summaryKey": "commands.vscode.list.descriptionShort",
+      "summary": "List configured VS Code SSH connections",
+      "severity": "none",
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "local",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
       "machineOption": null,
       "repoOption": null,
@@ -17229,8 +24202,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "vscode",
       "group": "TOOLS",
       "plane": "machine",
-      "descriptionKey": "commands.vscode.serve.status.description",
+      "descriptionKey": "commands.vscode.serve.status.descriptionShort",
       "label": "Show whether the browser VS Code server is running",
+      "summaryKey": "commands.vscode.serve.status.descriptionShort",
+      "summary": "Show whether the browser VS Code server is running",
+      "severity": "none",
       "options": [
         {
           "flags": "--server-provider <id>",
@@ -17259,6 +24235,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "none",
+          "fork": "none"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": false,
@@ -17278,8 +24264,11 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "vscode",
       "group": "TOOLS",
       "plane": "machine",
-      "descriptionKey": "commands.vscode.serve.stop.description",
+      "descriptionKey": "commands.vscode.serve.stop.descriptionShort",
       "label": "Stop the browser VS Code server",
+      "summaryKey": "commands.vscode.serve.stop.descriptionShort",
+      "summary": "Stop the browser VS Code server",
+      "severity": "caution",
       "options": [
         {
           "flags": "--server-provider <id>",
@@ -17308,6 +24297,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "machine",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
       "interactive": false,
       "proxyCapable": true,
       "detachable": false,
@@ -17316,6 +24315,649 @@ export const CLI_CONTRACT: CliContract = {
       "repoOption": null,
       "machinePositional": null,
       "repoPositional": null
+    },
+    {
+      "path": [
+        "vscode",
+        "unexpose"
+      ],
+      "pathKey": "vscode unexpose",
+      "domain": "vscode",
+      "group": "TOOLS",
+      "plane": "machine",
+      "descriptionKey": "commands.vscode.unexpose.description",
+      "label": "Stop and remove the repository's exposed VS Code container at once, closing every open editor session.",
+      "summaryKey": "commands.vscode.unexpose.descriptionShort",
+      "summary": "Stop a repository's exposed VS Code",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        },
+        {
+          "flags": "--skip-router-restart",
+          "long": "skip-router-restart",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.skipRouterRestart",
+          "label": "Skip restarting the route server after binary update"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "reversibility": {
+        "class": "R",
+        "touches": "target",
+        "needsRecoveryPoint": false,
+        "aiAccess": "handoff",
+        "permitKind": {
+          "grand": "click",
+          "fork": "click"
+        }
+      },
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    }
+  ],
+  "groups": [
+    {
+      "name": "advisory",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.advisory.descriptionShort",
+      "groupDescriptionShort": "Curated security advisories and the exposure check",
+      "groupDescriptionKey": "commands.advisory.description",
+      "groupDescription": "Curated security advisories Rediacc publishes as a signed feed, and the deterministic exposure check that runs an advisory's probe spec over a repository's containers. Every advisory is verified under the signing keys shipped with the CLI before it is shown or probed."
+    },
+    {
+      "name": "auth",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.auth.descriptionShort",
+      "groupDescriptionShort": "Sign this device in to the account server",
+      "groupDescriptionKey": "commands.auth.description",
+      "groupDescription": "Sign this device in to the account server and out again. login and register start the sign-in, status shows the identity, server and token in use, token mints a short-lived proxy token, logout removes the stored token."
+    },
+    {
+      "name": "backup",
+      "group": "INFRASTRUCTURE",
+      "groupDescriptionShortKey": "commands.backup.descriptionShort",
+      "groupDescriptionShort": "Manage backups",
+      "groupDescriptionKey": "commands.backup.description",
+      "groupDescription": "Manage backup strategies, their scheduled runs, and the artifacts they produce: declare a strategy for a repository, run or restore it on demand, and inspect the archives it wrote to a storage endpoint."
+    },
+    {
+      "name": "cluster",
+      "group": "INFRASTRUCTURE",
+      "groupDescriptionShortKey": "commands.cluster.descriptionShort",
+      "groupDescriptionShort": "Create and manage clusters (node pools on a private LAN)",
+      "groupDescriptionKey": "commands.cluster.description",
+      "groupDescription": "Provision and manage clusters: named sets of node pools (ceph, k8s-server, k8s-agent, hyperconverged) on a private network. Pool members materialize into machines, so every -m command works on them."
+    },
+    {
+      "name": "completion",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.completion.descriptionShort",
+      "groupDescriptionShort": "Print a shell completion script for bash, zsh, fish or PowerShell",
+      "groupDescriptionKey": "commands.completion.description",
+      "groupDescription": "Print a completion script for the named shell. Command, flag and choice words come from the CLI contract and complete without starting the CLI; machine, repository and other config resource names come from the hidden __complete lookup, kept per shell session until the config file changes. Load it with eval \"$(rdc completion bash)\" or eval \"$(rdc completion zsh)\", rdc completion fish | source, or rdc completion pwsh | Out-String | Invoke-Expression."
+    },
+    {
+      "name": "config",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.config.descriptionShort",
+      "groupDescriptionShort": "Manage config files",
+      "groupDescriptionKey": "commands.config.description",
+      "groupDescription": "Manage configuration files: create, switch, edit, reconcile state, and cross-cutting facilities (fields, audit, SSH keys, remote sync)."
+    },
+    {
+      "name": "datastore",
+      "group": "INFRASTRUCTURE",
+      "groupDescriptionShortKey": "commands.datastore.descriptionShort",
+      "groupDescriptionShort": "Named, movable storage pools",
+      "groupDescriptionKey": "commands.datastore.description",
+      "groupDescription": "Named storage pools that hold repositories. A datastore is mobile (attach it to a machine, move it to another) and single-mounter (exactly one machine holds it at a time). The implicit default datastore on each machine is not managed here."
+    },
+    {
+      "name": "doctor",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.doctor.descriptionShort",
+      "groupDescriptionShort": "Diagnose the CLI environment and the server agent integration",
+      "groupDescriptionKey": "commands.doctor.description",
+      "groupDescription": "Run diagnostic checks on the CLI environment: Node.js version, the Rediacc server agent binary availability, config file validity, SSH key status, and network connectivity. Outputs a structured health report with pass/fail indicators."
+    },
+    {
+      "name": "feedback",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.feedback.descriptionShort",
+      "groupDescriptionShort": "File a bug or feedback report",
+      "groupDescriptionKey": "commands.feedback.description",
+      "groupDescription": "File structured feedback or a bug report. The payload is built from redacted data only, shown in full, and sent after confirmation (or with --yes) using the stored API token or an installed Free license."
+    },
+    {
+      "name": "forensics",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.forensics.descriptionShort",
+      "groupDescriptionShort": "Verify forensic evidence",
+      "groupDescriptionKey": "commands.forensics.description",
+      "groupDescription": "Verify forensic evidence on this workstation, under machine keys taken from outside the evidence, and set the capture level of a repository."
+    },
+    {
+      "name": "incident",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.incident.descriptionShort",
+      "groupDescriptionShort": "Read an incident and export its evidence window",
+      "groupDescriptionKey": "commands.incident.description",
+      "groupDescription": "Declare, read and close an incident of the organization: the account record with its deadline clocks, the forensic fork and Full capture of the repository, and the evidence window. The reads need the forensics:read scope and declare and close need incident:manage; a CLI login carries both for owners and admins after an elevated browser approval, on a paid plan."
+    },
+    {
+      "name": "job",
+      "group": "EXECUTION",
+      "groupDescriptionShortKey": "commands.job.summary",
+      "groupDescriptionShort": "Manage detached jobs on a machine",
+      "groupDescriptionKey": "commands.job.description",
+      "groupDescription": "Manage detached jobs on a machine: list them, check status, replay or follow their event logs, cancel one, or garbage-collect finished ones. A detached job runs as a background service on the machine, so it survives a dropped connection and can be re-attached to later."
+    },
+    {
+      "name": "legal",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.legal.groupDescriptionShort",
+      "groupDescriptionShort": "Show the legal terms and the third-party credits",
+      "groupDescriptionKey": "commands.legal.groupDescription",
+      "groupDescription": "Show the legal documents and the Terms of Service on record with terms, and the third-party components bundled with rdc with credits."
+    },
+    {
+      "name": "machine",
+      "group": "INFRASTRUCTURE",
+      "groupDescriptionShortKey": "commands.machine.descriptionShort",
+      "groupDescriptionShort": "Manage remote machines (status, health, list, add, remove, setup, prune)",
+      "groupDescriptionKey": "commands.machine.description",
+      "groupDescription": "Inspect remote machine state: system resources, running containers, systemd services, deployed repositories, and health diagnostics. Read-only queries; to modify repos use `repo`. Key subcommands: status (full state, narrowed with --system, --containers, --repositories, --services), health, list, add, remove, setup, prune, provision, deprovision."
+    },
+    {
+      "name": "mcp",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.mcp.descriptionShort",
+      "groupDescriptionShort": "Model Context Protocol server for AI agents",
+      "groupDescriptionKey": "commands.mcp.description",
+      "groupDescription": "Expose the CLI as a Model Context Protocol (MCP) server for integration with AI agents. The server wraps CLI commands as MCP tools with structured JSON input/output. Key subcommand: serve (start stdio-based MCP server)."
+    },
+    {
+      "name": "notices",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.notices.descriptionShort",
+      "groupDescriptionShort": "List the account's notices: license expiry, backup health, renewals, certificates and Terms",
+      "groupDescriptionKey": "commands.notices.description",
+      "groupDescription": "List the account's notices: license expiry, backup health, renewals, certificates and Terms. Covers the last 30 days unless --all is given, and --mark-read marks the listed notices as read."
+    },
+    {
+      "name": "ops",
+      "group": "INFRASTRUCTURE",
+      "groupDescriptionShortKey": "commands.ops.descriptionShort",
+      "groupDescriptionShort": "Local VM operations (provision, manage, destroy)",
+      "groupDescriptionKey": "commands.ops.description",
+      "groupDescription": "Local VM provisioning and management using KVM/QEMU/Hyper-V (platform auto-detected). Not for remote machines. Use `machine` for those. Key subcommands: up (start VMs), down (stop), status (list running VMs), ssh (connect to VM), setup (install prerequisites), check (verify host readiness)."
+    },
+    {
+      "name": "plan",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.plan.descriptionShort",
+      "groupDescriptionShort": "Show the plan and manage machine and repository licenses",
+      "groupDescriptionKey": "commands.plan.description",
+      "groupDescription": "Show the plan, its machines and the repository licenses, reissue licenses with refresh, and retire the licenses of repositories that are gone."
+    },
+    {
+      "name": "preview",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.preview.descriptionShort",
+      "groupDescriptionShort": "Test a PR build on your own machines, and switch back",
+      "groupDescriptionKey": "commands.preview.description",
+      "groupDescription": "Switch this config to a preview of a pull request: rdc and the Rediacc server agent on each server it connects to move to the preview's builds, and `rdc preview leave` returns to the published ones. Run `rdc preview use <name>` with the name you were given."
+    },
+    {
+      "name": "provider",
+      "group": "INFRASTRUCTURE",
+      "groupDescriptionShortKey": "commands.provider.descriptionShort",
+      "groupDescriptionShort": "Manage cloud providers for machine provisioning",
+      "groupDescriptionKey": "commands.provider.description",
+      "groupDescription": "Manage the cloud providers machine provisioning draws on: add one with its API token variable, list them, remove one."
+    },
+    {
+      "name": "repo",
+      "group": "REPOSITORIES",
+      "groupDescriptionShortKey": "commands.repo.descriptionShort",
+      "groupDescriptionShort": "Deploy and manage encrypted repositories on machines",
+      "groupDescriptionKey": "commands.repo.description",
+      "groupDescription": "Deploy and manage encrypted repositories on machines. Key subcommands: create, up (deploy), down (stop), fork (instant clone), delete, push/pull (backup), sync (file transfer). Lifecycle: repo create → repo up → repo down. See Key Concepts in rdc --help for architecture, routing, and environment variable details."
+    },
+    {
+      "name": "serve",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.serve.summary",
+      "groupDescriptionShort": "Run as an executor for remote clients",
+      "groupDescriptionKey": "commands.serve.description",
+      "groupDescription": "Run this process as an executor so clients can run commands through it instead of connecting over SSH themselves"
+    },
+    {
+      "name": "server",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.server.summary",
+      "groupDescriptionShort": "Install and run the self-hosted Rediacc account server",
+      "groupDescriptionKey": "commands.server.description",
+      "groupDescription": "Install the self-hosted Rediacc account server (Elite) as a repository on a machine, then check, upgrade, back up and license it. Not to be confused with `rdc serve`, which runs this CLI as an executor."
+    },
+    {
+      "name": "stack",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.stack.descriptionShort",
+      "groupDescriptionShort": "Stack labels of a repository",
+      "groupDescriptionKey": "commands.stack.description",
+      "groupDescription": "Stack labels tell Rediacc which security advisories concern a repository, so an urgent fix reaches the right team first and the agent starts from the right component. Labels come from a predefined list of advisory components and are stored unencrypted."
+    },
+    {
+      "name": "telemetry",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.telemetry.descriptionShort",
+      "groupDescriptionShort": "Switch the usage data of this device off or on",
+      "groupDescriptionKey": "commands.telemetry.description",
+      "groupDescription": "The switch for usage data (telemetry). Nothing is sent from this device before you said yes. Your answer counts for this whole device: for every config and every command of your user account here. It is stored on this device only and is never synced."
+    },
+    {
+      "name": "term",
+      "group": "EXECUTION",
+      "groupDescriptionShortKey": "commands.term.descriptionShort",
+      "groupDescriptionShort": "SSH terminal access to machines and repositories",
+      "groupDescriptionKey": "commands.term.description",
+      "groupDescription": "Open an SSH terminal to a machine or a repository. The target is a machine name or a repo ref, and the repository context (DOCKER_HOST, working directory, environment) is set up automatically. Use `-c` to run a single command non-interactively. For container logs or a one-shot command in a container, use `repo logs` and `repo exec`. For VS Code, use `vscode`."
+    },
+    {
+      "name": "tools",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.tools.descriptionShort",
+      "groupDescriptionShort": "Install and list the local tools this CLI runs",
+      "groupDescriptionKey": "commands.tools.description",
+      "groupDescription": "Manage the local tools this CLI runs on the workstation. `rdc tools install tofu` downloads the pinned OpenTofu release, checks its SHA-256 against the checksum built into this CLI before extracting it, and places the binary in the CLI's tools directory. `rdc tools list` shows each tool with its version and where it was found."
+    },
+    {
+      "name": "update",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.update.descriptionShort",
+      "groupDescriptionShort": "Check for and apply CLI updates",
+      "groupDescriptionKey": "commands.update.description",
+      "groupDescription": "Check for new CLI versions and apply updates. Supports --check-only to check without installing, and --force to update even if already on the latest version."
+    },
+    {
+      "name": "vault",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.vault.descriptionShort",
+      "groupDescriptionShort": "Sync this config through the encrypted vault",
+      "groupDescriptionKey": "commands.vault.description",
+      "groupDescription": "Store this config in the encrypted vault on the account server and keep it in sync: enable and disable the link, show its status, list and restore versions, refresh the local copy, and rotate the organization key."
+    },
+    {
+      "name": "version",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.version.descriptionShort",
+      "groupDescriptionShort": "Show the CLI version, channel and active license",
+      "groupDescriptionKey": "commands.version.description",
+      "groupDescription": "Print the CLI version, platform, update channel and the active license: the plan when logged in, \"anonymous (FREE per repository)\" without a login, and \"unknown (server unreachable)\" when the account server cannot be reached. The --version flag still prints the bare version."
+    },
+    {
+      "name": "vscode",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.vscode.descriptionShort",
+      "groupDescriptionShort": "Open VS Code Remote SSH to a machine or repository",
+      "groupDescriptionKey": "commands.vscode.description",
+      "groupDescription": "Open VS Code with Remote SSH to a machine or repository with sandboxed per-repo environment. Same SSH connection as `term` but launches VS Code instead. Key subcommands: connect (or positional shorthand), list (show configured connections), cleanup (remove SSH config entries), check (verify VS Code installation)."
+    }
+  ],
+  "errorCodes": [
+    {
+      "code": "ACCESS_FILE_CHANGED",
+      "origin": "environment"
+    },
+    {
+      "code": "ACCESS_KEY_CONFLICT",
+      "origin": "user"
+    },
+    {
+      "code": "ACCESS_KEY_DUPLICATE_BLOB",
+      "origin": "user"
+    },
+    {
+      "code": "ACCESS_LOCKOUT",
+      "origin": "user"
+    },
+    {
+      "code": "AI_TASK_EXISTS",
+      "origin": "user"
+    },
+    {
+      "code": "AI_TASK_FAILED",
+      "origin": "environment"
+    },
+    {
+      "code": "AI_TASK_LIMIT",
+      "origin": "user"
+    },
+    {
+      "code": "AMBIGUOUS",
+      "origin": "user"
+    },
+    {
+      "code": "AUTH_REQUIRED",
+      "origin": "user"
+    },
+    {
+      "code": "BUSY",
+      "origin": "environment"
+    },
+    {
+      "code": "CAMPAIGN_EMAIL_REDEEMED",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_EMAIL_UNVERIFIED",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_ENDED",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_EXHAUSTED",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_IP_LIMIT",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_IP_UNKNOWN",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_NOT_FOUND",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_NOT_STARTED",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_ORG_REDEEMED",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_PAUSED",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_TERMS_CHANGED",
+      "origin": "user"
+    },
+    {
+      "code": "CAMPAIGN_WINDOW_CLOSED",
+      "origin": "user"
+    },
+    {
+      "code": "CONFIG_INTENTS_NOT_SAVED",
+      "origin": "environment"
+    },
+    {
+      "code": "CONFIG_INTENTS_UNKNOWN",
+      "origin": "environment"
+    },
+    {
+      "code": "CONFIRMATION_REQUIRED",
+      "origin": "user"
+    },
+    {
+      "code": "DETACHED",
+      "origin": "environment"
+    },
+    {
+      "code": "EGRESS_UNREACHABLE",
+      "origin": "environment"
+    },
+    {
+      "code": "EXECUTION_ERROR",
+      "origin": "environment"
+    },
+    {
+      "code": "EXECUTOR_FAILED",
+      "origin": "environment"
+    },
+    {
+      "code": "EXECUTOR_SESSION_UNKNOWN",
+      "origin": "environment"
+    },
+    {
+      "code": "EXEC_CHANNEL_CLEAR_REFUSED",
+      "origin": "environment"
+    },
+    {
+      "code": "EXEC_CHANNEL_TRUNCATED",
+      "origin": "environment"
+    },
+    {
+      "code": "EXEC_SLICE_MISSING_LEAF",
+      "origin": "environment"
+    },
+    {
+      "code": "EXEC_SLICE_REQUIRED",
+      "origin": "environment"
+    },
+    {
+      "code": "FEEDBACK_DAILY_LIMIT",
+      "origin": "user"
+    },
+    {
+      "code": "FREE_LICENSE_NO_BACKUP",
+      "origin": "user"
+    },
+    {
+      "code": "GENERAL_ERROR",
+      "origin": "environment"
+    },
+    {
+      "code": "GRAND_REPO_DENIED",
+      "origin": "user"
+    },
+    {
+      "code": "HEALTH_GATE_FAILED",
+      "origin": "environment"
+    },
+    {
+      "code": "HOST_KEY_CHANGED",
+      "origin": "user"
+    },
+    {
+      "code": "INFRA_FAILED",
+      "origin": "environment"
+    },
+    {
+      "code": "INVALID_REQUEST",
+      "origin": "user"
+    },
+    {
+      "code": "KEY_NOT_ACCEPTED",
+      "origin": "user"
+    },
+    {
+      "code": "LICENSE_REQUIRED",
+      "origin": "user"
+    },
+    {
+      "code": "LOCAL_EXECUTION_FAILED",
+      "origin": "environment"
+    },
+    {
+      "code": "NETWORK_ERROR",
+      "origin": "environment"
+    },
+    {
+      "code": "NOT_FOUND",
+      "origin": "user"
+    },
+    {
+      "code": "ORG_TWO_FACTOR_REQUIRED",
+      "origin": "user"
+    },
+    {
+      "code": "PASSWORD_EXPIRED",
+      "origin": "user"
+    },
+    {
+      "code": "PASSWORD_LOGIN_OFF",
+      "origin": "user"
+    },
+    {
+      "code": "PASSWORD_REFUSED",
+      "origin": "user"
+    },
+    {
+      "code": "PERMISSION_DENIED",
+      "origin": "user"
+    },
+    {
+      "code": "PRECONDITION_MISMATCH",
+      "origin": "user"
+    },
+    {
+      "code": "RENET_BUILD_UNVERIFIED",
+      "origin": "environment"
+    },
+    {
+      "code": "RENET_DEV_ON_MACHINE",
+      "origin": "environment"
+    },
+    {
+      "code": "RENET_DOWNGRADE_REFUSED",
+      "origin": "user"
+    },
+    {
+      "code": "RENET_NOT_ON_MACHINE",
+      "origin": "environment"
+    },
+    {
+      "code": "RENET_UPLOAD_REFUSED_IN_EXECUTOR",
+      "origin": "environment"
+    },
+    {
+      "code": "REPO_LICENSE_CLOCK_ROLLBACK",
+      "origin": "environment"
+    },
+    {
+      "code": "REPO_LICENSE_DELEGATION_CERT_EXPIRED",
+      "origin": "user"
+    },
+    {
+      "code": "REPO_LICENSE_DELEGATION_CERT_INVALID",
+      "origin": "environment"
+    },
+    {
+      "code": "REPO_LICENSE_IDENTITY_MISMATCH",
+      "origin": "user"
+    },
+    {
+      "code": "REPO_LICENSE_INTEGRITY_ERROR",
+      "origin": "environment"
+    },
+    {
+      "code": "REPO_LICENSE_ISSUANCE_REQUIRED",
+      "origin": "user"
+    },
+    {
+      "code": "REPO_LICENSE_MACHINE_MISMATCH",
+      "origin": "user"
+    },
+    {
+      "code": "REPO_LICENSE_ORG_MISMATCH",
+      "origin": "user"
+    },
+    {
+      "code": "REPO_LICENSE_REFRESH_REQUIRED",
+      "origin": "user"
+    },
+    {
+      "code": "REPO_LICENSE_REPOSITORY_MISMATCH",
+      "origin": "user"
+    },
+    {
+      "code": "SECOND_FACTOR",
+      "origin": "user"
+    },
+    {
+      "code": "SERVER_ERROR",
+      "origin": "rediacc"
+    },
+    {
+      "code": "SSH_AUTH_FAILED",
+      "origin": "user"
+    },
+    {
+      "code": "SSH_HANDSHAKE_TIMEOUT",
+      "origin": "environment"
+    },
+    {
+      "code": "SSH_HOST_KEY_UNPINNED",
+      "origin": "user"
+    },
+    {
+      "code": "SSH_REFUSED",
+      "origin": "environment"
+    },
+    {
+      "code": "STATE_MISMATCH",
+      "origin": "user"
+    },
+    {
+      "code": "STORED_KEY_CONSENT_REQUIRED",
+      "origin": "user"
+    },
+    {
+      "code": "TIMEOUT",
+      "origin": "environment"
+    },
+    {
+      "code": "UNCAUGHT_EXCEPTION",
+      "origin": "rediacc"
+    },
+    {
+      "code": "UNCONFIRMED",
+      "origin": "user"
+    },
+    {
+      "code": "UNREACHABLE",
+      "origin": "environment"
+    },
+    {
+      "code": "VALIDATION_ERROR",
+      "origin": "user"
     }
   ]
 };

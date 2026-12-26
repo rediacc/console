@@ -1,6 +1,6 @@
 ---
 title: Démarrage rapide
-description: Lancez un service conteneurisé sur votre serveur en quelques minutes.
+description: Installez rdc, ajoutez un serveur et exécutez un service conteneurisé dans un dépôt chiffré.
 category: Guides
 tags:
   - getting-started
@@ -8,283 +8,103 @@ tags:
 subcategory: setup
 order: -1
 language: fr
-sourceHash: "1a57c2ff08008d4e"
-sourceCommit: "c1e4f1e1584c84a89aaa6b606f4195df0d6725b0"
+sourceHash: "4291ab1fa67d8839"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # Démarrage rapide
 
-Déployez un environnement de conteneurs chiffré et isolé sur votre propre serveur. Aucun compte cloud ni dépendance SaaS. Tout fonctionne sur du matériel que vous contrôlez.
+Rediacc exécute des environnements de conteneurs chiffrés et isolés sur des serveurs que le client possède. Un dépôt est un fichier chiffré sur le disque ; une fois monté, il devient un dossier avec son propre daemon Docker et ses données d'application. Cette page va d'un poste de travail neuf à un service en marche et à un fork de celui-ci.
 
----
+Deux outils interviennent. `rdc` est la CLI sur le poste de travail. L'agent Rediacc s'exécute sur le serveur et est installé par `rdc machine setup` : rien n'est donc installé à la main sur le serveur.
 
-## Introduction
-
-### Concepts clés
-
-Un repo est un fichier chiffré unique sur le disque. Déplacez-le, sauvegardez-le, dupliquez-le. C'est juste un fichier. Une fois monté, il devient un dossier avec un démon Docker dédié et les données de votre application à l'intérieur.
-
-Pensez à un repo comme une clé USB : branchez-la dans n'importe quelle machine et les applications et données se montent, prêtes à s'exécuter. Déplacez-la entre machines ou fournisseurs cloud sans tout reconstruire.
-
-**Deux outils, deux rôles :**
-
-- **rdc** = CLI sur votre poste de travail (TypeScript, installé globalement)
-- **renet** = orchestrateur sur le serveur (binaire Go, gère les démons/réseaux/isolation)
-- RDC provisionne renet automatiquement lors de `config machine setup`. Aucune configuration manuelle sur le serveur.
-
-> [Architecture](/fr/docs/architecture) explique le modèle de sécurité. [rdc vs renet](/fr/docs/rdc-vs-renet) explique quel outil utiliser selon le cas.
-
-### 1. Installer le CLI
+## Installer la CLI
 
 ```bash
 curl -fsSL https://www.rediacc.com/install.sh | bash
-rdc doctor     # Vérification : Node, clé SSH, renet, Docker
+rdc doctor
 ```
 
-> Windows, Alpine, Arch : voir [Installation](/fr/docs/installation). Configuration système requise complète : [Prérequis](/fr/docs/requirements).
+`rdc doctor` vérifie la chaîne d'outils et la clé SSH. Windows, les gestionnaires de paquets et Docker sont couverts dans [Installation](/fr/docs/installation) ; les prérequis du serveur figurent dans [Prérequis](/fr/docs/requirements).
 
-### 2. Configuration de la clé SSH
+## Donner une clé SSH à rdc
 
-rdc se connecte via SSH. Le serveur doit approuver votre clé publique avant que rdc puisse l'atteindre.
+Le serveur doit faire confiance à la clé publique du poste de travail.
 
 ```bash
-# Générer une clé (passez cette étape si vous en avez déjà une)
 ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519
-
-# Copier la clé publique sur le serveur (demandera le mot de passe)
 ssh-copy-id -i ~/.ssh/id_ed25519 user@your-server-ip
-
-# Indiquer à rdc quelle clé utiliser
 rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
-Chaque commande rdc s'authentifie désormais avec cette clé. Aucun mot de passe.
-
-### 3. Ajouter votre serveur
+## Ajouter et configurer le serveur
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin
-rdc machine setup my-server  # Provisionne renet + crée le datastore
+rdc machine setup my-server
 ```
 
-**Ce qui se passe :** L'empreinte de la clé SSH de l'hôte est analysée, le binaire renet est téléversé, le datastore chiffré est initialisé sur le serveur. Prêt pour les repos.
+La configuration analyse les clés d'hôte, installe l'agent Rediacc et crée le datastore chiffré. Les options sont décrites dans [Configuration d'une machine](/fr/docs/setup).
 
-> Dimensionnement du datastore, Ceph RBD, fournisseurs cloud : [Configuration du serveur](/fr/docs/setup). Échecs SSH : [Dépannage](/fr/docs/troubleshooting).
+## Créer et démarrer un dépôt
 
-### 4. Fichier de configuration
+1. Créez un dépôt de 2 Go. Il est monté et son daemon Docker démarre :
+
+   ```bash
+   rdc repo create my-app -m my-server --size 2G
+   ```
+
+2. Listez les modèles et appliquez-en un. Un dépôt a besoin d'un `docker-compose.yml` et d'un `Rediaccfile` avant que quoi que ce soit puisse démarrer :
+
+   ```bash
+   rdc repo admin template list
+   rdc repo admin template apply my-app --template app-postgres
+   ```
+
+3. Démarrez les services, puis vérifiez l'état :
+
+   ```bash
+   rdc repo up my-app
+   rdc repo status my-app
+   ```
+
+`repo up` monte le dépôt lorsque c'est nécessaire.
+
+## Travailler dans le dépôt
 
 ```bash
-rdc config show                            # Résumé lisible
-cat ~/.config/rediacc/rediacc.json         # JSON brut : machines, repos, destinations de sauvegarde, clé SSH
+rdc vscode connect my-app
+rdc term connect my-app
+rdc repo tunnel my-app -c app
 ```
 
-**Un fichier = un environnement.** Copiez-le sur un autre poste et vous êtes prêt.
+VS Code et le terminal s'ouvrent dans le bac à sable du dépôt, où `docker ps` ne liste que les conteneurs de ce dépôt. Le tunnel redirige un port de conteneur vers `localhost`. Le transfert de fichiers et d'autres options figurent dans [Outils](/fr/docs/tools).
 
----
-
-## Travailler avec un repo
-
-### 1. Créer un repo
+## Forker le dépôt
 
 ```bash
-rdc repo create my-app -m my-server --size 2G  # Créer un repo chiffré de 2 Go
+rdc repo fork my-app --tag experiment --up
+rdc repo list -m my-server
+rdc repo delete my-app:experiment
 ```
 
-Crée le volume chiffré, le monte et démarre son démon Docker. Le repo est enregistré dans votre configuration et prêt à l'emploi.
+Un fork est une copie isolée qui partage les données inchangées avec l'original : il est donc prêt en quelques secondes, quelle que soit la taille du dépôt. C'est un endroit sûr pour tester une migration ou une mise à niveau. Supprimer le fork laisse l'original intact.
 
-> Redimensionnement, suppression, validation : [Dépôts](/fr/docs/repositories).
-
-### 2. Appliquer un modèle
+## Sauvegarder et déplacer
 
 ```bash
-rdc repo admin template list                                        # Afficher les modèles intégrés
-rdc repo admin template apply my-app --template app-postgres  # Déployer docker-compose.yml + Rediaccfile
-```
-
-Les modèles fournissent un `docker-compose.yml`, un `Rediaccfile` et des fichiers de support. Sans modèle (ou votre propre fichier compose), il n'y a rien à démarrer. Utilisez le modèle intégré pour votre premier repo. C'est le chemin le plus rapide pour voir tout le flux de travail de bout en bout.
-
-### 3. Démarrer le repo
-
-```bash
-rdc repo up my-app  # Exécuter Rediaccfile up()
-rdc repo list -m my-server                           # Voir tous les repos sur la machine
-rdc repo status my-app  # État du montage, Docker, taille, chiffrement
-```
-
-`repo up` monte automatiquement si nécessaire. Aucun paramètre requis.
-
-### 4. VS Code
-
-```bash
-rdc vscode connect my-app              # Ouvre VS Code SSH, atterrit dans le bac à sable du repo
-```
-
-Vous éditez des fichiers *à l'intérieur* du volume chiffré. `docker ps` n'affiche que les conteneurs de ce repo. Enregistrez, compose up, itérez.
-
-### 5. `rdc repo up` vs `renet dev up`
-
-| | `rdc repo up` | `renet dev up` |
-|---|---|---|
-| **Où l'exécuter** | Votre poste de travail (CLI) | Dans le bac à sable VS Code |
-| **Ce que ça fait** | SSH → montage auto → exécute Rediaccfile `up()` | Exécute Rediaccfile `up()` directement |
-| **Cas d'usage** | CI/CD, automatisation, opérations à distance | Boucle de développement interne |
-| **Isolation** | Orchestre depuis l'extérieur | Déjà dans le bac à sable |
-
-**Flux de démonstration :** `rdc repo admin template apply` → `rdc vscode connect my-app` → modifier `docker-compose.yml` → `renet dev up` → voir l'application en cours d'exécution → itérer.
-
-> Structure du Rediaccfile : [Services](/fr/docs/services). Quand utiliser quel outil : [rdc vs renet](/fr/docs/rdc-vs-renet).
-
-### 6. Modèle d'isolation
-
-- **Utilisateur universel** (`rediacc`) : Même UID sur chaque machine. Déplacez un repo vers un autre serveur et les permissions de fichiers fonctionnent directement. Aucun casse-tête avec `chown`.
-- **Démon Docker par repo** : Chaque repo dispose de son propre démon Docker isolé. `docker ps` n'affiche que les conteneurs de CE repo.
-- **Bac à sable Landlock + OverlayFS** : Le shell VS Code est restreint au niveau du système de fichiers. Vous ne pouvez pas lire d'autres repos. Les écritures dans `$HOME` sont des overlays par repo.
-
-> Fonctionnement de l'isolation : [Architecture](/fr/docs/architecture). Cycle de vie du Rediaccfile : [Services](/fr/docs/services).
-
-### 7. Terminal, synchronisation et tunnel
-
-**Terminal :**
-```bash
-rdc term connect my-app                            # SSH dans le bac à sable du repo
-rdc term connect my-app -c "curl localhost:3000"   # Exécuter une commande et quitter
-rdc term connect my-server                                   # SSH vers la machine (sans bac à sable)
-```
-
-**Synchronisation de fichiers (rsync via SSH) :**
-```bash
-rdc repo sync upload my-app --local ./src                                   # Téléverser un répertoire
-rdc repo sync upload my-app --local ./config.yml --remote conf              # Téléverser un fichier
-rdc repo sync download my-app --local ./backup                              # Télécharger un répertoire
-rdc repo sync download my-app --remote-file conf/config.yml --local ./dl    # Télécharger un fichier
-rdc repo sync download my-app --local ./backup --dry-run                    # Aperçu d'abord
-```
-
-**Tunnel (redirection de port SSH vers un conteneur) :**
-```bash
-rdc repo tunnel my-app -c app  # Détection automatique du port pour le conteneur app
-rdc repo tunnel my-app -c db --port 5432  # Tunnel vers Postgres
-rdc repo tunnel my-app -c db --port 5432 --local 15432  # Port local personnalisé
-```
-
-Lancez le tunnel → ouvrez `localhost:3000` dans le navigateur → application en direct depuis le serveur distant.
-
-> Synchronisation, terminal, détails VS Code : [Outils](/fr/docs/tools).
-
----
-
-## Fork et sauvegarde
-
-### 1. Grand et fork de repos
-
-```bash
-rdc repo fork my-app --tag experiment --up  # Clone CoW instantané + démarrage
-rdc repo list -m my-server                                  # Affiche : my-app (grand) + my-app:experiment (fork)
-rdc repo delete my-app:experiment  # Supprimer le fork, grand intact
-```
-
-**Clone instantané, zéro copie.** CoW (copy-on-write). Microsecondes, aucune donnée copiée. Les blocs sont partagés jusqu'à ce qu'un côté écrive.
-
-**Cas d'usage :**
-- **IA / ML :** Fork du jeu de données de production, exécuter une expérience, abandonner ou promouvoir
-- **DevOps :** Fork → tester la migration → supprimer si échec, promouvoir si succès
-- **Sauvegarde :** Fork = instantané immédiat, envoyez-le hors site
-
-> Cycle de vie des forks, forks inter-machines : [Dépôts](/fr/docs/repositories).
-
-### 2. Pousser vers une autre machine
-
-```bash
-# Pousser le repo vers une autre machine
-rdc repo push my-app --to backup-server
-
-# Pousser et déployer automatiquement sur la cible
-rdc backup restore my-app --as my-app -m backup-server --up
-
-# Pousser avec un checkpoint CRIU (migration en direct, préserve l'état mémoire)
-rdc repo push my-app --to new-server --checkpoint
-
-# Pousser vers une nouvelle machine (provisionnement auto via fournisseur cloud)
-rdc repo push my-app --to new-server --provision linode
-```
-
-### 3. Sauvegarder vers le stockage fragmenté
-
-```bash
-# Prendre un instantané à un instant donné
 rdc backup snapshot my-app
-
-# Voir les instantanés existants
-rdc backup manifests my-app
-
-# Vérifier les octets stockés par rapport à votre quota
-rdc backup usage
+rdc repo push my-app --to backup-server
 ```
 
-Les instantanés sont envoyés vers le stockage fragmenté, qui nécessite un serveur de compte et un dépôt sous licence. Seules les données modifiées sont stockées, donc un second instantané du même dépôt ne coûte que la différence plutôt que l'image entière.
+Les instantanés vont vers le magasin de chunks et exigent un serveur de compte et un dépôt sous licence. `repo push` copie un dépôt vers une autre machine. Voir [Sauvegarde et restauration](/fr/docs/backup-restore) pour les planifications, la rétention et les restaurations.
 
-Les sauvegardes vont dans des stores enregistrés : `home`, le store hébergé que possède chaque abonnement, plus une seconde région hébergée ou un bucket client, chacun désigné par le `--target` d'une destination (voir [Destinations de sauvegarde](/fr/docs/backup-destinations)). `--to` sur `repo push` ne désigne qu'une machine. La rétention se déclare par lignée de dépôt avec `rdc backup retention set`, et les exécutions planifiées viennent de `rdc backup strategy set` puis de `rdc backup schedule`. Voir [Sauvegarde et restauration](/fr/docs/backup-restore).
+## Voir aussi
 
-### 4. Récupérer depuis un emplacement distant
-
-```bash
-# Récupérer le repo depuis une machine cloud vers votre serveur local
-rdc repo pull my-app@my-local-server --from cloud-server
-
-# Récupérer et démarrer immédiatement
-rdc repo pull my-app@my-local-server --from cloud-server --up
-
-# Restaurer un instant donné depuis le stockage fragmenté à la place
-rdc backup restore my-app --at <snapshot> --as my-app --up
-```
-
-**Pourquoi récupérer ?** Votre machine locale est derrière un NAT. Le cloud ne peut pas pousser vers vous. Mais vous pouvez atteindre le cloud. Pull ramène le repo chez vous.
-
-**Cycle complet :** Créer en dev → pousser vers le cloud → récupérer en production → `--up`. Un repo, n'importe quelle machine, n'importe quel cloud.
-
-> Planification, sauvegardes automatisées, restauration : [Sauvegarde et restauration](/fr/docs/backup-restore).
-
----
-
-## Proxy et SSL
-
-### 1. Configuration de l'infrastructure
-
-```bash
-rdc machine infra set my-server  # Configurer : domaine de base, IPs publiques, plages de ports
-rdc machine infra show my-server  # Vérifier la configuration
-rdc machine infra push my-server  # Pousser la configuration du proxy vers le serveur distant
-```
-
-**Fonctionnement du routage :**
-- Traefik découvre automatiquement les conteneurs via les labels `rediacc.service_name` et `rediacc.service_port`
-- Routes : `{service}-{networkId}.{baseDomain}` → IP du conteneur:port
-- SSL : Let's Encrypt via le challenge DNS-01 de Cloudflare (renouvellement automatique, certificats wildcard)
-
-### 2. Modèle de proxy
-
-```bash
-rdc repo admin template apply infra --template proxy  # Déployer le proxy dans un repo
-rdc repo up infra  # Démarrer Traefik
-```
-
-Traefik route désormais le trafic externe vers tous les repos sur cette machine. Chaque conteneur obtient automatiquement un point de terminaison HTTPS.
-
-```bash
-# Accédez à https://my-app.example.com → routé vers le conteneur
-# Redirection TCP/UDP pour les bases de données :
-#   rediacc.tcp_ports=3306,5432 → ports externes alloués automatiquement
-```
-
-> Règles de routage, DNS, configuration TLS : [Réseau](/fr/docs/networking).
-
----
-
-## Prochaines étapes
-
-- **[Guide de migration](/fr/docs/migration)** - Intégrer des projets existants dans des dépôts Rediacc
-- **[Surveillance](/fr/docs/monitoring)** - Santé de la machine, conteneurs, services, diagnostics
-- **[Référence CLI](/fr/docs/cli-application)** - Référence complète des commandes
-- **[Aide-mémoire](/fr/docs/rdc-cheat-sheet)** - Recherche rapide de commandes
-- **[Dépannage](/fr/docs/troubleshooting)** - Solutions aux problèmes courants
-- **[Règles de Rediacc](/fr/docs/rules-of-rediacc)** - Bonnes pratiques pour les Rediaccfiles et checklist de déploiement
+- [Dépôts](/fr/docs/repositories) pour le redimensionnement, le fork et la promotion
+- [Services](/fr/docs/services) pour le Rediaccfile
+- [Réseau](/fr/docs/networking) pour les domaines et TLS
+- [Architecture](/fr/docs/architecture) pour le modèle d'isolation
+- [Guide de migration](/fr/docs/migration) pour apporter un projet existant
+- [Règles de Rediacc](/fr/docs/rules-of-rediacc) avant le premier déploiement en production
+- [Dépannage](/fr/docs/troubleshooting)

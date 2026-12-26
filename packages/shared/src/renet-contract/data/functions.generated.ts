@@ -20,6 +20,8 @@ export interface BackupBrowseParams {
 export interface BackupBrowseAtParams {
   /** Lineage (grand) GUID the snapshot belongs to */
   lineage: string;
+  /** For an app restored from another one, the lineage of that app: a listing that does not open with the key of its own lineage is tried with this one */
+  sourceLineage?: string;
   /** Snapshot id to list (a TIME is resolved by the CLI, never here) */
   at: string;
   /** Limit the listing to this subtree */
@@ -170,6 +172,8 @@ export interface BackupRestoreParams {
 export interface BackupRestorePathParams {
   /** Lineage (grand) GUID the snapshot belongs to */
   lineage: string;
+  /** For an app restored from another one, the lineage of that app: a listing that does not open with the key of its own lineage is tried with this one */
+  sourceLineage?: string;
   /** Snapshot id to restore from (a TIME is resolved by the CLI, never here) */
   at: string;
   /** File or directory to restore, relative to the repository root */
@@ -602,6 +606,12 @@ export interface ContainerUnpauseParams {
   container: string;
 }
 
+/** Set the repository's forensic capture level: basic, standard or full */
+export interface ForensicsLevelParams {
+  /** Capture level */
+  level: string;
+}
+
 /** Check whether the API server is ready */
 export interface KubeHealthParams {
   /** Repo/cluster image mount path */
@@ -775,6 +785,18 @@ export interface RepositoryDownAllParams {
   unmount?: boolean;
 }
 
+/** Turn exact browse off for a repository and unlink its volume key */
+export interface RepositoryExactBrowseDisableParams {}
+
+/** Turn exact browse off for every repository on the machine */
+export interface RepositoryExactBrowseDisableAllParams {}
+
+/** Link a password-mounted repository's volume key to the kernel keyring so snapshot listings are exact (cryptsetup >= 2.7) */
+export interface RepositoryExactBrowseEnableParams {}
+
+/** Show the exact-browse opt-in, key and listing source of one or every repository */
+export interface RepositoryExactBrowseStatusParams {}
+
 /** Run a command inside a repository (runtime-generic: docker / kube) */
 export interface RepositoryExecParams {
   /** Container (docker) or pod[/container] (kube); empty = repo default */
@@ -795,6 +817,18 @@ export interface RepositoryForkParams {
   tag: string;
   /** Mark the fork read-only (refuses to mount; frozen commit/base) */
   immutable?: boolean;
+  /** Run the fork's containers on a read-only view of its data */
+  readOnly?: boolean;
+  /** With read_only: comma-separated paths relative to the repository mount, or volume:<name> entries, that take writes into a tmpfs overlay */
+  writable?: string;
+}
+
+/** Freeze writes: answer 503 on the repository's hosts and pause its write-capable containers until thaw or max (JSON result) */
+export interface RepositoryFreezeParams {
+  /** Serve an HTML maintenance page with the 503 */
+  maintenancePage?: boolean;
+  /** Self-thaw after this duration (Go duration, default 30m, at most 24h) */
+  max?: string;
 }
 
 /** Grant a CDI device (GPU) to the repository's containers */
@@ -941,6 +975,10 @@ export interface RepositoryPolicySetParams {
   autoTrim?: string;
   /** Minimum hours between automatic trims */
   trimInterval?: string;
+  /** Fork egress policy: none, registry, open, or a comma-separated host list (registry stays allowed); needs the fork's name */
+  egress?: string;
+  /** Whether the fork's egress policy binds its terminal and VS Code shells: bound (default) or exempt; containers stay bound either way; needs the fork's name */
+  egressShells?: string;
 }
 
 /** Promote a fork over its grand repo (swap their data) */
@@ -973,6 +1011,17 @@ export interface RepositoryResizeParams {
   size: string;
 }
 
+/** Point a grand repository's routes back at its own containers (JSON result) */
+export interface RepositoryRouteResetParams {}
+
+/** Point a grand repository's public routes at the matching containers of one of its forks, with no data swap (JSON result) */
+export interface RepositoryRouteSwitchParams {
+  /** Fork repository GUID that takes over the routes */
+  to: string;
+  /** Network ID of the fork (default: read from its state) */
+  forkNetworkId?: number;
+}
+
 /** Get repository status */
 export interface RepositoryStatusParams {}
 
@@ -983,6 +1032,9 @@ export interface RepositoryTemplateApplyParams {
   /** Grand repository GUID */
   grand: string;
 }
+
+/** Thaw a frozen repository: resume the paused containers and restore its routes (JSON result) */
+export interface RepositoryThawParams {}
 
 /** Reclaim datastore pool space from mounted repositories (fstrim) */
 export interface RepositoryTrimParams {
@@ -1039,6 +1091,12 @@ export interface RepositoryValidateParams {
   /** Validation timeout in seconds */
   timeout?: number;
 }
+
+/** Expose the repository's VS Code (code-server) at its public hostname behind the portal-token gate (JSON result) */
+export interface RepositoryVscodeExposeParams {}
+
+/** Stop and remove the repository's exposed VS Code container */
+export interface RepositoryVscodeUnexposeParams {}
 
 /** Install and configure renet */
 export interface SetupParams {
@@ -1105,6 +1163,7 @@ export const RENET_FUNCTIONS = [
   'container_stats',
   'container_stop',
   'container_unpause',
+  'forensics_level',
   'kube_health',
   'kube_kubeconfig',
   'machine_converge_runtime',
@@ -1129,9 +1188,14 @@ export const RENET_FUNCTIONS = [
   'repository_docker_prune',
   'repository_down',
   'repository_down_all',
+  'repository_exact_browse_disable',
+  'repository_exact_browse_disable_all',
+  'repository_exact_browse_enable',
+  'repository_exact_browse_status',
   'repository_exec',
   'repository_expand',
   'repository_fork',
+  'repository_freeze',
   'repository_gpu_grant',
   'repository_gpu_revoke',
   'repository_health',
@@ -1153,13 +1217,18 @@ export const RENET_FUNCTIONS = [
   'repository_prune',
   'repository_repair',
   'repository_resize',
+  'repository_route_reset',
+  'repository_route_switch',
   'repository_status',
   'repository_template_apply',
+  'repository_thaw',
   'repository_trim',
   'repository_unmount',
   'repository_up',
   'repository_up_all',
   'repository_validate',
+  'repository_vscode_expose',
+  'repository_vscode_unexpose',
   'setup',
 ] as const;
 
@@ -1264,7 +1333,11 @@ export const RENET_BRIDGE_FUNCTIONS = [
   'datastore_validate',
   'datastore_volumes_close',
   'datastore_volumes_open',
+  'forensics_level',
   'kube_apply',
+  'kube_csi_csr',
+  'kube_csi_node_install',
+  'kube_csi_sign',
   'kube_delete',
   'kube_fork_dest_prep',
   'kube_health',
@@ -1324,9 +1397,14 @@ export const RENET_BRIDGE_FUNCTIONS = [
   'repository_docker_prune',
   'repository_down',
   'repository_down_all',
+  'repository_exact_browse_disable',
+  'repository_exact_browse_disable_all',
+  'repository_exact_browse_enable',
+  'repository_exact_browse_status',
   'repository_exec',
   'repository_expand',
   'repository_fork',
+  'repository_freeze',
   'repository_fsck',
   'repository_gc',
   'repository_gpu_grant',
@@ -1351,13 +1429,18 @@ export const RENET_BRIDGE_FUNCTIONS = [
   'repository_prune',
   'repository_repair',
   'repository_resize',
+  'repository_route_reset',
+  'repository_route_switch',
   'repository_status',
   'repository_template_apply',
+  'repository_thaw',
   'repository_trim',
   'repository_unmount',
   'repository_up',
   'repository_up_all',
   'repository_validate',
+  'repository_vscode_expose',
+  'repository_vscode_unexpose',
   'setup',
 ] as const;
 
@@ -1412,6 +1495,7 @@ export type FunctionParamsMap = {
   container_stats: ContainerStatsParams;
   container_stop: ContainerStopParams;
   container_unpause: ContainerUnpauseParams;
+  forensics_level: ForensicsLevelParams;
   kube_health: KubeHealthParams;
   kube_kubeconfig: KubeKubeconfigParams;
   machine_converge_runtime: MachineConvergeRuntimeParams;
@@ -1436,9 +1520,14 @@ export type FunctionParamsMap = {
   repository_docker_prune: RepositoryDockerPruneParams;
   repository_down: RepositoryDownParams;
   repository_down_all: RepositoryDownAllParams;
+  repository_exact_browse_disable: RepositoryExactBrowseDisableParams;
+  repository_exact_browse_disable_all: RepositoryExactBrowseDisableAllParams;
+  repository_exact_browse_enable: RepositoryExactBrowseEnableParams;
+  repository_exact_browse_status: RepositoryExactBrowseStatusParams;
   repository_exec: RepositoryExecParams;
   repository_expand: RepositoryExpandParams;
   repository_fork: RepositoryForkParams;
+  repository_freeze: RepositoryFreezeParams;
   repository_gpu_grant: RepositoryGpuGrantParams;
   repository_gpu_revoke: RepositoryGpuRevokeParams;
   repository_health: RepositoryHealthParams;
@@ -1460,13 +1549,18 @@ export type FunctionParamsMap = {
   repository_prune: RepositoryPruneParams;
   repository_repair: RepositoryRepairParams;
   repository_resize: RepositoryResizeParams;
+  repository_route_reset: RepositoryRouteResetParams;
+  repository_route_switch: RepositoryRouteSwitchParams;
   repository_status: RepositoryStatusParams;
   repository_template_apply: RepositoryTemplateApplyParams;
+  repository_thaw: RepositoryThawParams;
   repository_trim: RepositoryTrimParams;
   repository_unmount: RepositoryUnmountParams;
   repository_up: RepositoryUpParams;
   repository_up_all: RepositoryUpAllParams;
   repository_validate: RepositoryValidateParams;
+  repository_vscode_expose: RepositoryVscodeExposeParams;
+  repository_vscode_unexpose: RepositoryVscodeUnexposeParams;
   setup: SetupParams;
 };
 
@@ -1615,6 +1709,9 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
   'container_unpause': {
     requirements: { machine: true, team: true, repository: true, network_id: true },
   },
+  'forensics_level': {
+    requirements: { machine: true, team: true, repository: true },
+  },
   'kube_health': {
     requirements: { machine: true, team: true },
   },
@@ -1687,6 +1784,18 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
   'repository_down_all': {
     requirements: { machine: true },
   },
+  'repository_exact_browse_disable': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_exact_browse_disable_all': {
+    requirements: { machine: true },
+  },
+  'repository_exact_browse_enable': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_exact_browse_status': {
+    requirements: { machine: true },
+  },
   'repository_exec': {
     requirements: { machine: true, team: true, repository: true },
   },
@@ -1694,6 +1803,9 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
     requirements: { machine: true, team: true, repository: true },
   },
   'repository_fork': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_freeze': {
     requirements: { machine: true, team: true, repository: true },
   },
   'repository_gpu_grant': {
@@ -1759,10 +1871,19 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
   'repository_resize': {
     requirements: { machine: true, team: true, repository: true },
   },
+  'repository_route_reset': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_route_switch': {
+    requirements: { machine: true, team: true, repository: true },
+  },
   'repository_status': {
     requirements: { machine: true, team: true, repository: true },
   },
   'repository_template_apply': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_thaw': {
     requirements: { machine: true, team: true, repository: true },
   },
   'repository_trim': {
@@ -1778,6 +1899,12 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
     requirements: { machine: true },
   },
   'repository_validate': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_vscode_expose': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_vscode_unexpose': {
     requirements: { machine: true, team: true, repository: true },
   },
   'setup': {
@@ -1889,6 +2016,10 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         required: true,
         help: 'Lineage (grand) GUID the snapshot belongs to',
         placeholder: 'the repo\'s grand GUID',
+      },
+      sourceLineage: {
+        type: 'string',
+        help: 'For an app restored from another one, the lineage of that app: a listing that does not open with the key of its own lineage is tried with this one',
       },
       at: {
         type: 'string',
@@ -2260,6 +2391,10 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         required: true,
         help: 'Lineage (grand) GUID the snapshot belongs to',
         placeholder: 'the repo\'s grand GUID',
+      },
+      sourceLineage: {
+        type: 'string',
+        help: 'For an app restored from another one, the lineage of that app: a listing that does not open with the key of its own lineage is tried with this one',
       },
       at: {
         type: 'string',
@@ -3228,6 +3363,21 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
       },
     },
   },
+  'forensics_level': {
+    name: 'forensics_level',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+      level: {
+        type: 'string',
+        required: true,
+        help: 'Capture level',
+        placeholder: 'standard',
+        pattern: '^(basic|standard|full)$',
+      },
+    },
+  },
   'kube_health': {
     name: 'kube_health',
     category: 'kube',
@@ -3626,6 +3776,38 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
       },
     },
   },
+  'repository_exact_browse_disable': {
+    name: 'repository_exact_browse_disable',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+    },
+  },
+  'repository_exact_browse_disable_all': {
+    name: 'repository_exact_browse_disable_all',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true },
+    params: {
+    },
+  },
+  'repository_exact_browse_enable': {
+    name: 'repository_exact_browse_enable',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+    },
+  },
+  'repository_exact_browse_status': {
+    name: 'repository_exact_browse_status',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true },
+    params: {
+    },
+  },
   'repository_exec': {
     name: 'repository_exec',
     category: 'repository',
@@ -3674,6 +3856,35 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         default: 'false',
         help: 'Mark the fork read-only (refuses to mount; frozen commit/base)',
         options: ['true', 'false'],
+      },
+      readOnly: {
+        type: 'bool',
+        default: 'false',
+        help: 'Run the fork\'s containers on a read-only view of its data',
+        options: ['true', 'false'],
+      },
+      writable: {
+        type: 'string',
+        help: 'With read_only: comma-separated paths relative to the repository mount, or volume:<name> entries, that take writes into a tmpfs overlay',
+      },
+    },
+  },
+  'repository_freeze': {
+    name: 'repository_freeze',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+      maintenancePage: {
+        type: 'bool',
+        default: 'false',
+        help: 'Serve an HTML maintenance page with the 503',
+        options: ['true', 'false'],
+      },
+      max: {
+        type: 'string',
+        default: '30m',
+        help: 'Self-thaw after this duration (Go duration, default 30m, at most 24h)',
       },
     },
   },
@@ -4011,6 +4222,15 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         type: 'string',
         help: 'Minimum hours between automatic trims',
       },
+      egress: {
+        type: 'string',
+        help: 'Fork egress policy: none, registry, open, or a comma-separated host list (registry stays allowed); needs the fork\'s name',
+      },
+      egressShells: {
+        type: 'string',
+        help: 'Whether the fork\'s egress policy binds its terminal and VS Code shells: bound (default) or exempt; containers stay bound either way; needs the fork\'s name',
+        options: ['bound', 'exempt'],
+      },
     },
   },
   'repository_promote': {
@@ -4081,6 +4301,31 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
       },
     },
   },
+  'repository_route_reset': {
+    name: 'repository_route_reset',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+    },
+  },
+  'repository_route_switch': {
+    name: 'repository_route_switch',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+      to: {
+        type: 'string',
+        required: true,
+        help: 'Fork repository GUID that takes over the routes',
+      },
+      forkNetworkId: {
+        type: 'int',
+        help: 'Network ID of the fork (default: read from its state)',
+      },
+    },
+  },
   'repository_status': {
     name: 'repository_status',
     category: 'repository',
@@ -4106,6 +4351,14 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         required: true,
         help: 'Grand repository GUID',
       },
+    },
+  },
+  'repository_thaw': {
+    name: 'repository_thaw',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
     },
   },
   'repository_trim': {
@@ -4244,6 +4497,22 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
       },
     },
   },
+  'repository_vscode_expose': {
+    name: 'repository_vscode_expose',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+    },
+  },
+  'repository_vscode_unexpose': {
+    name: 'repository_vscode_unexpose',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+    },
+  },
   'setup': {
     name: 'setup',
     category: 'machine',
@@ -4357,6 +4626,7 @@ export const queueFunctions: QueueFunctionsType = {
   container_stats: (params) => ({ functionName: 'container_stats', params }),
   container_stop: (params) => ({ functionName: 'container_stop', params }),
   container_unpause: (params) => ({ functionName: 'container_unpause', params }),
+  forensics_level: (params) => ({ functionName: 'forensics_level', params }),
   kube_health: (params) => ({ functionName: 'kube_health', params }),
   kube_kubeconfig: (params) => ({ functionName: 'kube_kubeconfig', params }),
   machine_converge_runtime: (params) => ({ functionName: 'machine_converge_runtime', params }),
@@ -4381,9 +4651,14 @@ export const queueFunctions: QueueFunctionsType = {
   repository_docker_prune: (params) => ({ functionName: 'repository_docker_prune', params }),
   repository_down: (params) => ({ functionName: 'repository_down', params }),
   repository_down_all: (params) => ({ functionName: 'repository_down_all', params }),
+  repository_exact_browse_disable: (params) => ({ functionName: 'repository_exact_browse_disable', params }),
+  repository_exact_browse_disable_all: (params) => ({ functionName: 'repository_exact_browse_disable_all', params }),
+  repository_exact_browse_enable: (params) => ({ functionName: 'repository_exact_browse_enable', params }),
+  repository_exact_browse_status: (params) => ({ functionName: 'repository_exact_browse_status', params }),
   repository_exec: (params) => ({ functionName: 'repository_exec', params }),
   repository_expand: (params) => ({ functionName: 'repository_expand', params }),
   repository_fork: (params) => ({ functionName: 'repository_fork', params }),
+  repository_freeze: (params) => ({ functionName: 'repository_freeze', params }),
   repository_gpu_grant: (params) => ({ functionName: 'repository_gpu_grant', params }),
   repository_gpu_revoke: (params) => ({ functionName: 'repository_gpu_revoke', params }),
   repository_health: (params) => ({ functionName: 'repository_health', params }),
@@ -4405,13 +4680,18 @@ export const queueFunctions: QueueFunctionsType = {
   repository_prune: (params) => ({ functionName: 'repository_prune', params }),
   repository_repair: (params) => ({ functionName: 'repository_repair', params }),
   repository_resize: (params) => ({ functionName: 'repository_resize', params }),
+  repository_route_reset: (params) => ({ functionName: 'repository_route_reset', params }),
+  repository_route_switch: (params) => ({ functionName: 'repository_route_switch', params }),
   repository_status: (params) => ({ functionName: 'repository_status', params }),
   repository_template_apply: (params) => ({ functionName: 'repository_template_apply', params }),
+  repository_thaw: (params) => ({ functionName: 'repository_thaw', params }),
   repository_trim: (params) => ({ functionName: 'repository_trim', params }),
   repository_unmount: (params) => ({ functionName: 'repository_unmount', params }),
   repository_up: (params) => ({ functionName: 'repository_up', params }),
   repository_up_all: (params) => ({ functionName: 'repository_up_all', params }),
   repository_validate: (params) => ({ functionName: 'repository_validate', params }),
+  repository_vscode_expose: (params) => ({ functionName: 'repository_vscode_expose', params }),
+  repository_vscode_unexpose: (params) => ({ functionName: 'repository_vscode_unexpose', params }),
   setup: (params) => ({ functionName: 'setup', params }),
 };
 

@@ -1,0 +1,57 @@
+{
+  "command": "backup usage",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-usage",
+      "titleKey": "console.animations.cmd.backup-usage.steps.read-usage.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "usedBytes": {
+      "from": "output",
+      "path": "usedBytes",
+      "required": true
+    },
+    "quotaBytes": {
+      "from": "output",
+      "path": "quotaBytes",
+      "required": true
+    },
+    "liveBytes": {
+      "from": "output",
+      "path": "liveBytes"
+    },
+    "waitingBytes": {
+      "from": "output",
+      "path": "waitingBytes"
+    },
+    "overLimit": {
+      "from": "output",
+      "path": "overLimit"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.backup-usage.badge.usage",
+      "summaryKey": "console.animations.cmd.backup-usage.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-usage.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "One GET to /backups/usage on the account server; no step events and no machine leg."
+  ],
+  "source": {
+    "files": ["packages/cli/src/commands/backup-storage.ts:120"]
+  }
+}

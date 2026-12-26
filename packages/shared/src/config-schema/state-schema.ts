@@ -155,6 +155,10 @@ export const StateSchema = z.object({
       z.object({
         lastSeenAt: z.string().optional(),
         renetVersion: z.string().optional(),
+        /** The code the account server knows this machine by, as of its last license. */
+        machineCode: z.string().optional(),
+        /** Its codes before a reinstall. */
+        earlierCodes: z.array(z.string()).optional(),
       })
     )
     .optional(),
@@ -188,7 +192,7 @@ export const StateSchema = z.object({
           registryPort: z.number().int().min(21000).max(28999).optional(),
           // CDI device names granted to this repository (`rdc repo gpu grant`); a mirror of the machine's grant store, which stays the enforcement point.
           gpuDevices: z.array(z.string()).optional(),
-          // The lifecycle grant of this repository (`rdc repo permission grant`): root, and the paths its Rediaccfile's up() and down() may reach. A mirror of the machine's grant store, which stays the enforcement point.
+          // The lifecycle grant of this repository (`rdc repo privilege grant`): root, and the paths its Rediaccfile's up() and down() may reach. A mirror of the machine's grant store, which stays the enforcement point.
           lifecycleRoot: z.boolean().optional(),
           lifecyclePaths: z.array(z.string()).optional(),
           pushState: PushStateSchema.optional(),
@@ -207,6 +211,9 @@ export const StateSchema = z.object({
   networkIds: z.object({ next: z.number().int().optional() }).optional(),
   certCache: z.record(z.string(), AcmeCertCacheSchema).optional(),
 
+  /** The account server whose license contact the operator confirmed, asked at the first machine setup. */
+  licenseContact: z.object({ server: z.string(), confirmedAt: z.string() }).optional(),
+
   /**
    * The Terms of Service acceptance the CLI gave for the anonymous Free License
    * (PLAN-terms-acceptance Design 5). Host-local like `networkIds`: written via
@@ -219,6 +226,8 @@ export const StateSchema = z.object({
       sha256: z.string(),
       acceptedAt: z.string(),
       method: z.enum(['cli-prompt', 'cli-flag-unattended']),
+      /** The language the consent notice was shown in; absent in a record written before the field. A plain string, so a language this build does not know still reads. */
+      language: z.string().optional(),
     })
     .optional(),
 

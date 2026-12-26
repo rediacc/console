@@ -8,11 +8,11 @@ tags:
 subcategory: resilience
 order: 5
 language: es
-sourceHash: "a565990a48aa0593"
+sourceHash: "f117f85c835ef55c"
 sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 ---
 
-> **Cuando ocurre un desastre, ¿sobrevivirán sus datos? Con Rediacc, siempre lo hace.**
+> **Cuando llega el desastre, ¿sobrevivirán tus datos? Guarda una copia en otra máquina.**
 
 **Nota:** Este es un **ejemplo de caso de uso** que demuestra cómo Rediacc puede resolver este problema. Estos escenarios representan aplicaciones potenciales, no estudios de casos completos.
 
@@ -20,15 +20,15 @@ sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 
 ## El problema
 
-Mantener tu única copia de seguridad en la misma máquina que los datos que protege no es una estrategia. Aquí está lo que confirma esa falla:
+Mantener la única copia de seguridad en la misma máquina que los datos que protege no es una estrategia. Un solo suceso puede destruir ambas cosas:
 * Fallos de hardware
 * Ciberataques
 * Desastres físicos como guerra, terremotos, incendios, inundaciones
-* Protección insuficiente contra la pérdida de datos
+* Un error que borra toda la máquina
 
 **Buscando una solución:**
 * Se decide realizar una copia de seguridad de 20 TB de datos en **un servidor remoto**
-* Sin embargo, con los métodos tradicionales, esta copia de seguridad tarda **2 semanas** y ocupa **99,99% (según la proporción de actualización del total de datos entre instantáneas)** del ancho de banda
+* Sin embargo, una copia completa con métodos tradicionales tarda **2 semanas** y satura la conexión
 
 ## Impacto de la crisis
 
@@ -50,20 +50,20 @@ Después de una llamada de cliente:
 * La primera vez que se transfieren 20 TB de datos a un servidor remoto, tarda 2 semanas
 
 ### 2. **Copias de seguridad cruzadas cada hora**
-* Cada hora, se crea la percepción de una copia de seguridad completa, pero **solo se transfieren los datos modificados**
+* Cada hora, la copia en la otra máquina **se pone al día**, pero **solo se transfieren los datos modificados**
 
 ### 3. **Preparación para escenarios de desastre**
 * Se puede realizar una copia de seguridad de los datos incluso en servidores **intercontinentales**
-* Incluso si la máquina principal falla, los datos de hace tan solo 1 hora se **activan en cuestión de minutos**
+* Si falla la máquina principal, la copia de la última ejecución horaria se puede iniciar en la otra máquina
 
 ## Resultado
 
 **Ahorro de tiempo:**
-* El tiempo de respaldo se redujo de **2 semanas a un promedio de 4 minutos**
-* El riesgo de pérdida de datos se redujo a **1 hora**
+* Tras la primera transferencia, cada ejecución envía **solo los datos modificados**, no los 20 TB de nuevo
+* Un fallo puede perder los cambios desde la última ejecución, **hasta 1 hora** si las ejecuciones terminan a tiempo
 
 **Reducción de costos:**
-* El consumo de ancho de banda disminuyó un **98%**
+* Cada ejecución horaria usa solo el ancho de banda que necesitan sus cambios
 
 **Continuidad del negocio:**
-* Cuando el servidor principal falló, la copia de seguridad remota se activó en **7 minutos**
+* Si falla el servidor principal, la copia se inicia en el segundo servidor. El tiempo depende de la aplicación

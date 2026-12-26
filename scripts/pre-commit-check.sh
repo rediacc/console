@@ -66,25 +66,21 @@ if grep -qE "i18n/(locales|translations)/.*\.json$" <<<"$STAGED_FILES"; then
     echo "→ Translation files modified, ensuring hashes are up-to-date..."
 
     # Run i18n hash check
-    if ! npm run check:i18n > /dev/null 2>&1; then
+    if ! npm run check:ci-i18n-hashes > /dev/null 2>&1; then
         # Hashes are stale - regenerate them
         echo "→ Regenerating translation hashes..."
         npm run fix:i18n > /dev/null 2>&1
 
-        # Stage every manifest fix:i18n regenerates in THIS repo. Staging only a
-        # subset left a www or account regeneration unstaged, so the commit
-        # landed with a stale committed manifest.
+        # Stage the manifest fix:i18n regenerates in THIS repo, the one of the
+        # website. rdc is English only and has none.
         # Source of truth: LOCALE_CONFIGS in scripts/gen/generate-translation-hashes.ts
-        for manifest in \
-            packages/cli/src/i18n/locales/.translation-hashes.json \
-            packages/www/src/i18n/translations/.translation-hashes.json; do
-            if [ -f "$manifest" ]; then
-                git add "$manifest"
-            else
-                echo "⚠️  Expected manifest missing: $manifest"
-                echo "   LOCALE_CONFIGS in scripts/gen/generate-translation-hashes.ts is out of sync."
-            fi
-        done
+        manifest="packages/www/src/i18n/translations/.translation-hashes.json"
+        if [ -f "$manifest" ]; then
+            git add "$manifest"
+        else
+            echo "⚠️  Expected manifest missing: $manifest"
+            echo "   LOCALE_CONFIGS in scripts/gen/generate-translation-hashes.ts is out of sync."
+        fi
 
         # The account manifests live in the private/account submodule and cannot
         # be staged from this repo. Warn so they are not silently left behind.

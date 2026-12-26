@@ -28,6 +28,8 @@ packages/*/src/**/*.d.ts
 # packages/cli/src/types/py-modules.d.ts, so tsc passed locally and would have
 # failed in CI on a file that was never committed.
 !packages/*/src/types/*.d.ts
+# The Astro client reference (`/// <reference types="astro/client" />`) is source too: packages/www/src/env.d.ts was force-added, which left a tracked file the ignore rule still named and made every fixture that stages by the ignore rules drop it.
+!packages/*/src/env.d.ts
 
 # Desktop package compiled config
 packages/desktop/*.js
@@ -148,6 +150,8 @@ reports/
 !agent/reports/
 
 .ci/cache/
+# Local run state of ops tools (cf_retire archives, d1_relocate and region_smoke records): host-only, can hold R2 archives of hundreds of MB.
+.ci/state/
 
 # Git worktrees
 .worktrees/
@@ -190,6 +194,8 @@ agent/reggate/*.lock
 # a blanket sweep once committed one into an unrelated PR, review finding on #546).
 .backup-render-*/
 
+# The root LICENSE, beside the CLI manifest only while a tarball is packed (.ci/rediacc_ci/build/cli_license.py).
+packages/cli/LICENSE
 # Built by .ci/scripts/private/license-e2e.sh; an 11MB Go binary, never committed.
 .ci/scripts/private/license-mint/license-mint
 
@@ -211,3 +217,6 @@ agent/reggate/*.lock
 /www-assets/
 /account-web-assets/
 /cli-npm/
+
+# The on-premise test stack's state: env file, token files, account database and logs (rediacc_ci.testrun.onprem_stack).
+/.onprem/

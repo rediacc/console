@@ -71,12 +71,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { globSync } from 'glob';
 import { minimatch } from 'minimatch';
 import { parseSync } from 'oxc-parser';
 import { GREEN, NC, RED } from '../lib/console.js';
+import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { exitWithMainIfEntryPoint } from '../lib/entry-point.js';
 import { reportFindings } from '../lib/findings-report.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -145,6 +146,8 @@ const MAX_LINES_EXEMPT = [
   // packages.js:22-52 -- the account package's general rules (this one included) are off in eslint; Biome is account's linter for everything but the three i18n rules eslint still carries there.
   'private/account/**/*.ts',
   'private/account/**/*.tsx',
+  // Go's own wasm_exec.js, shipped verbatim beside the forensics detector's WASM build (renet build.sh detect_wasm); generated, never hand-edited. Only this file: a hand-written account .js file stays under the budget.
+  'private/account/src/services/forensics-detect/wasm/wasm_exec.js',
   // tooling.js:46-51 -- a dedicated BLOCKER block turns `max-lines` off for this one file: it is the host-side scope analyzer standing in for `@typescript-eslint/no-unused-vars` during the Biome cutover, and it is deleted at the same cutover that deletes eslint.config itself, so its size is not worth enforcing against. Found live on this HEAD (587 code lines): `npx eslint eslint-rules/no-unused-underscore-var.js --max-warnings 0` exits 0 with `max-lines` resolving to `off` there (`calculateConfigForFile`), while this gate initially had no matching entry and turned red on it -- a real scope-parity gap, not a hypothetical one.
   'eslint-rules/no-unused-underscore-var.js',
 ];
@@ -225,7 +228,8 @@ export function scanScope(): string[] {
     // `.ci/cache/**` into `cache/**` while scanning the `.ci` root, which is
     // exactly the bug this comment is here to stop from coming back.
     const pattern = `${root}/**/*.{${EXTENSIONS.join(',')}}`;
-    for (const f of globSync(pattern, {
+    for (const f of trackedGlob(pattern, {
+      root: REPO_ROOT,
       cwd: REPO_ROOT,
       ignore: GLOBAL_IGNORE,
       nodir: true,
@@ -252,13 +256,9 @@ export function checkFile(relPath: string): Finding | undefined {
 const MIN_SUBJECTS = 500;
 
 function selftest(): boolean {
-  let bad = 0;
+  const cases: ControlCase[] = [];
   const check = (label: string, ok: boolean, detail = '') => {
-    if (ok) console.log(`  PASS  ${label}`);
-    else {
-      console.error(`  FAIL  ${label}${detail ? `\n        ${detail}` : ''}`);
-      bad++;
-    }
+    cases.push({ name: label, ok, detail });
   };
 
   const countText = (source: string, filename = 'x.ts') => countFile(source, filename);
@@ -350,6 +350,15 @@ function selftest(): boolean {
       !isMaxLinesExempt('packages/cli/src/services/account/license.ts') &&
       !isMaxLinesExempt('node_modules/planted-f3/x.ts')
   );
+  // The flagged names are fixtures that must NOT exist; they are spelled through `acct` so the dead-path scan (test_gate_paths_exist) reads them as computed, not as references to real files.
+  const acct = 'private/account';
+  check(
+    'the account .js exemption names Go wasm_exec.js alone: it is exempt, a hand-written account .js or .jsx file is flagged',
+    isMaxLinesExempt('private/account/src/services/forensics-detect/wasm/wasm_exec.js') &&
+      !isMaxLinesExempt(`${acct}/src/services/handwritten.js`) &&
+      !isMaxLinesExempt(`${acct}/src/services/forensics-detect/wasm/other.js`) &&
+      !isMaxLinesExempt(`${acct}/web/src/widget.jsx`)
+  );
   check(
     'private/account sources are out of scope for max-lines',
     ![...scope].some((f) => f.startsWith('private/account/'))
@@ -373,12 +382,7 @@ function selftest(): boolean {
     check(`${certCache} is in the scanned scope`, false, 'selftest fixture assumption changed');
   }
 
-  if (bad > 0) {
-    console.error(`\n${RED}✗ ${bad} self-test failure(s)${NC}`);
-    return false;
-  }
-  console.log(`${GREEN}✓ max-lines detector: self-test passed${NC}`);
-  return true;
+  return summarizeControls(cases) === 0;
 }
 
 function main(argv: string[]): number {

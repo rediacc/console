@@ -1,6 +1,6 @@
 ---
-title: Riferimento output JSON
-description: Riferimento completo per il formato di output JSON della CLI rdc, schema dell'envelope, gestione degli errori e comandi di discovery per agenti.
+title: Riferimento dell'output JSON
+description: Riferimento per l'envelope di output JSON di rdc, i campi di errore, i suggerimenti sulle azioni successive e l'output di dry run.
 category: Reference
 tags:
   - ai-agents
@@ -8,222 +8,125 @@ tags:
 subcategory: ai-agents
 order: 51
 language: it
-sourceHash: "fa5406e6f4dcdd08"
-sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
+sourceHash: "baed6a002b65c46c"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
-Tutti i comandi `rdc` producono JSON strutturato. Passalo via pipe a uno script oppure forniscilo direttamente a un agente.
+Ogni comando `rdc` può stampare il proprio risultato come un unico envelope JSON, così uno script o un agente IA analizza una struttura fissa invece di testo. L'output passa a JSON da solo quando `rdc` gira senza terminale (in pipe, in una subshell o avviato da un agente). Aggiungi `--output json` (o `-o json`) per forzarlo.
 
-## Abilitazione dell'output JSON
-
-### Flag esplicito
-
-```bash
-rdc machine status prod-1 --output json
-rdc machine status prod-1 -o json
-```
-
-### Rilevamento automatico
-
-Quando `rdc` viene eseguito in un ambiente non-TTY (pipe, subshell o avviato da un agente AI), l'output passa automaticamente a JSON. Nessun flag necessario.
-
-```bash
-# Produce JSON automaticamente
-result=$(rdc machine status prod-1)
-```
-
-## Envelope JSON
-
-Ogni risposta JSON utilizza un envelope uniforme:
+## Envelope
 
 ```json
 {
   "success": true,
-  "command": "machine query",
-  "data": {
-    "name": "prod-1",
-    "status": "running",
-    "repositories": []
-  },
+  "command": "machine status",
+  "data": { "name": "prod-1" },
   "errors": null,
   "warnings": [],
-  "metrics": {
-    "duration_ms": 142
-  }
+  "metrics": { "duration_ms": 142 }
 }
 ```
 
 | Campo | Tipo | Descrizione |
 |-------|------|-------------|
-| `success` | `boolean` | Se il comando si è completato con successo |
-| `command` | `string` | Il percorso completo del comando (es. `"machine query"`, `"repo up"`) |
-| `data` | `object \| array \| null` | Payload specifico del comando in caso di successo, `null` in caso di errore |
-| `errors` | `array \| null` | Oggetti errore in caso di fallimento, `null` in caso di successo |
-| `warnings` | `string[]` | Avvisi non fatali raccolti durante l'esecuzione |
-| `metrics` | `object` | Metadati di esecuzione |
+| `success` | boolean | Indica se il comando è stato completato |
+| `command` | string | Percorso completo del comando, come `repo up` |
+| `data` | object, array o null | Payload in caso di successo, `null` in caso di errore |
+| `errors` | array o null | Oggetti di errore in caso di fallimento, `null` in caso di successo |
+| `warnings` | string[] | Avvisi non bloccanti |
+| `metrics` | object | Metadati di esecuzione come `duration_ms` |
 
-## Risposte di errore
+Per ridurre il consumo di token, limita il payload alle chiavi scelte con `--fields`:
 
-I comandi falliti restituiscono errori strutturati con suggerimenti di ripristino:
-
-```json
-{
-  "success": false,
-  "command": "machine query",
-  "data": null,
-  "errors": [
-    {
-      "code": "NOT_FOUND",
-      "message": "Machine \"prod-2\" not found",
-      "retryable": false,
-      "guidance": "Verify the resource name with \"rdc machine status\" or \"rdc repo list\""
-    }
-  ],
-  "warnings": [],
-  "metrics": {
-    "duration_ms": 12
-  }
-}
+```bash
+rdc machine status prod-1 --containers -o json --fields name,status,repository
 ```
 
-### Campi degli errori
+## Errori
+
+Un comando fallito restituisce `success: false`, `data: null` e uno o più oggetti di errore.
 
 | Campo | Tipo | Descrizione |
 |-------|------|-------------|
-| `code` | `string` | Codice di errore leggibile dalla macchina (vedi le costanti `ERROR_CODES` per l'elenco canonico) |
-| `message` | `string` | Descrizione leggibile dall'utente |
-| `retryable` | `boolean` | Se riprovare lo stesso comando potrebbe avere successo |
-| `guidance` | `string` | Suggerimento in formato libero (legacy. Preferire `next` per dati di azione strutturati) |
-| `next` | `object?` | Suggerimento strutturato per l'azione successiva (quando presente). Vedi sotto |
+| `code` | string | Codice stabile leggibile dalle macchine, come `NOT_FOUND` |
+| `message` | string | Descrizione leggibile da una persona |
+| `retryable` | boolean | Indica se lo stesso comando può riuscire se ripetuto |
+| `guidance` | string | Suggerimento in testo libero (legacy; meglio `next`) |
+| `next` | object | Suggerimento strutturato sull'azione successiva, presente solo per gli errori con un recupero definito |
 
-### Suggerimenti di azione strutturati `next`
+Solo `NETWORK_ERROR`, `RATE_LIMITED` e `API_ERROR` sono ripetibili, come anche `REDIACC_RATE_LIMITED` del server MCP ospitato dopo i secondi indicati dal suo messaggio. Gli errori di autenticazione, di risorsa non trovata e di argomento non valido richiedono prima una correzione.
 
-Per i codici di errore ad alto valore come `PRECONDITION_MISMATCH`, l'errore include un campo `next` con i comandi esatti da proporre all'utente. Non tutti i codici di errore espongono questo campo: solo quelli con un percorso di recupero definito. **Gli agenti devono riprodurre `next.options[].run` testualmente all'utente, senza sintetizzare un comando proprio.** Questo evita il caso in cui l'agente inventa un comando inesistente. Succede più spesso di quanto si pensi.
+### Codici delle chiamate agli strumenti MCP
+
+Il risultato di uno strumento MCP riporta lo stesso codice di errore in `structuredContent.code`. Oltre ai codici del contratto della CLI, il livello MCP ne genera cinque propri, e il server ospitato aggiunge `REDIACC_RATE_LIMITED`.
+
+| Codice | Significato |
+|--------|-------------|
+| `REDIACC_GRANT_EXPIRED` | Il grant è scaduto. Il risultato include una `reauthUrl` per ottenerne una nuova. |
+| `REDIACC_GRANT_REVOKED` | Il grant è stato revocato dall'account. |
+| `REDIACC_KEY_ROTATED` | La chiave di configurazione è stata ruotata dopo la creazione del grant, che va quindi autorizzato di nuovo. |
+| `POLICY_DENIED` | L'attivazione volontaria o il limite massimo della policy dell'organizzazione non consente lo strumento. |
+| `NEEDS_CONFIRMATION` | La chiamata richiede la conferma dell'utente prima di essere eseguita. |
+| `REDIACC_RATE_LIMITED` | Più di 60 chiamate al minuto, o più di 5 contemporanee, per uno stesso grant. Il messaggio indica i secondi di attesa. |
+
+Un executor che esegue un comando che modifica la configurazione può anche rispondere `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` o `AUDIT_UNAVAILABLE`, e una sessione che l'executor ha perso risponde `EXECUTOR_SESSION_UNKNOWN`. Vedi [Proxy ed executor](/it/docs/proxy-and-executor).
+
+### Suggerimenti strutturati sull'azione successiva
+
+Per errori come `PRECONDITION_MISMATCH`, `next` elenca i comandi esatti da proporre all'utente. Un agente riporta `next.options[].run` alla lettera e non inventa mai un comando proprio.
 
 ```json
 {
   "errors": [{
     "code": "PRECONDITION_MISMATCH",
-    "message": "--current digest mismatch (expected 3264f8ee…, got 611dfd8a…)",
+    "message": "--current digest mismatch",
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        {
-          "description": "Re-read current digest, then retry with --current",
-          "run": "rdc repo secret get mail --key STRIPE_KEY"
-        },
-        {
-          "description": "Skip the precondition (rotation, audited)",
-          "run": "rdc repo secret set mail --key STRIPE_KEY --value <new> --mode file --rotate-secret"
-        }
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
+          "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }
   }]
 }
 ```
 
-Schema:
+`next.summary` è una decisione in una riga, `next.options[]` contiene le alternative e ogni opzione ha una `description` e un comando `run`.
 
-| Campo | Tipo | Descrizione |
-|-------|------|-------------|
-| `next.summary` | `string` | Descrizione in una riga di ciò che l'utente deve decidere |
-| `next.options[]` | `array` | Azioni concrete; ognuna è un'alternativa che l'utente può scegliere |
-| `next.options[].description` | `string` | Spiegazione leggibile dall'utente di questa opzione |
-| `next.options[].run` | `string` | Comando CLI esatto. Riproducilo testualmente all'utente |
+### Suggerimento dopo un errore e feedback
 
-### Suggerimento in caso di errore e opzione feedback
+Dopo un comando fallito (qualsiasi uscita diversa da zero tranne un errore d'uso), `rdc` stampa su stderr `Unexpected? rdc feedback report --last`. Nell'output JSON lo stesso rimando si aggiunge a `next.options[]`. Il suggerimento è assente per gli errori d'uso e per i comandi `rdc feedback` che falliscono. Impostando `REDIACC_FEEDBACK_HINT=0` lo si disattiva.
 
-Dopo un comando fallito (qualsiasi uscita diversa da zero tranne un errore d'uso), `rdc` stampa `Unexpected? rdc feedback report --last` su stderr. Nell'output JSON lo stesso rimando viene aggiunto a `next.options[]` come opzione che esegue `rdc feedback report --last`; un errore senza `next` ne riceve uno, con un riepilogo che chiede se il fallimento è inatteso. Il suggerimento è assente per gli errori d'uso, per i comandi `rdc feedback` che falliscono e per le richieste servite da `rdc serve`. `REDIACC_FEEDBACK_HINT=0` lo disattiva.
+`rdc feedback report` stampa esattamente ciò che verrebbe inviato. Non viene inviato nulla finché non si passa `--yes` o una persona non conferma.
 
-Il comando report stampa esattamente ciò che verrebbe inviato. Senza `--yes` un agente riceve quell'anteprima e il comando per inviarla; non viene inviato nulla finché non si passa `--yes` o una persona conferma.
+## Dry run
 
-### Errori riprovabili
-
-Questi tipi di errore sono contrassegnati come `retryable: true`:
-
-- **NETWORK_ERROR**, connessione SSH o errore di rete
-- **RATE_LIMITED**, troppe richieste, attendi e riprova
-- **API_ERROR**, errore temporaneo del backend
-
-Gli errori non riprovabili (autenticazione, non trovato, argomenti non validi) richiedono un'azione correttiva prima di riprovare.
-
-## Filtraggio dell'output
-
-Usa `--fields` per limitare l'output a chiavi specifiche e ridurre l'utilizzo dei token:
-
-```bash
-rdc machine status prod-1 --containers -o json --fields name,status,repository
-```
-
-## Output in modalità dry-run
-
-I comandi distruttivi supportano `--dry-run` per visualizzare in anteprima cosa succederebbe:
+Questi comandi accettano `--dry-run` e riportano cosa accadrebbe con `"dryRun": true` in `data`: `repo up`, `repo down`, `repo delete`, `repo sync upload` e `repo sync download`. Gli altri comandi che lo accettano sono elencati in `rdc <command> --help`.
 
 ```bash
 rdc repo delete mail@prod-1 --dry-run -o json
 ```
 
-```json
-{
-  "success": true,
-  "command": "repo delete",
-  "data": {
-    "dryRun": true,
-    "repository": "mail",
-    "machine": "prod-1",
-    "guid": "a1b2c3d4-..."
-  },
-  "errors": null,
-  "warnings": [],
-  "metrics": {
-    "duration_ms": 8
-  }
-}
-```
-
-Comandi con supporto `--dry-run`: `repo up`, `repo down`, `repo delete`, `snapshot delete`, `sync upload`, `sync download`.
-
-## Esempi di parsing
-
-### Shell (jq)
+## Analizzare l'envelope
 
 ```bash
-status=$(rdc machine status prod-1 -o json | jq -r '.data.status')
+status=$(rdc machine status prod-1 -o json | jq -r '.data.name')
 ```
-
-### Python
 
 ```python
 import subprocess, json
 
-result = subprocess.run(
-    ["rdc", "machine", "query", "--name", "prod-1", "-o", "json"],
-    capture_output=True, text=True
-)
-envelope = json.loads(result.stdout)
-
-if envelope["success"]:
-    print(envelope["data"]["status"])
-else:
+out = subprocess.run(["rdc", "machine", "status", "prod-1", "-o", "json"],
+                     capture_output=True, text=True).stdout
+envelope = json.loads(out)
+if not envelope["success"]:
     error = envelope["errors"][0]
-    if error["retryable"]:
-        # logica di ripetizione
-        pass
-    else:
-        print(f"Error: {error['message']}")
-        print(f"Fix: {error['guidance']}")
+    print(error["message"], error["retryable"])
 ```
 
-### Node.js
+## Correlati
 
-```javascript
-import { execFileSync } from 'child_process';
-
-const raw = execFileSync('rdc', ['machine', 'query', '--name', 'prod-1', '-o', 'json'], { encoding: 'utf-8' });
-const { success, data, errors } = JSON.parse(raw);
-
-if (!success) {
-  const { message, retryable, guidance } = errors[0];
-  throw new Error(`${message} (retryable: ${retryable}, fix: ${guidance})`);
-}
-```
+- [Sicurezza degli agenti IA](/it/docs/ai-agents-safety)
+- [Template AGENTS.md](/it/docs/agents-md-template)
+- [Configurazione del server MCP](/it/docs/ai-agents-mcp)
+- [Server MCP remoto](/it/docs/ai-agents-mcp-remote)

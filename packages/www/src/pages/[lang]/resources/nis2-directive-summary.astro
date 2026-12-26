@@ -2,9 +2,10 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { createTranslator } from '../../../i18n/utils';
 import { getLanguagePaths } from '../../../i18n/language-utils';
+import { nis2PdfName } from '../../../config/nis2-pdf';
 import type { Language } from '../../../i18n/types';
 
-// All 13 languages emit. Translation strings live under
+// Every language emits. Translation strings live under
 // pages.resourcesNis2Directive.* in packages/www/src/i18n/translations/<lang>.json.
 // Until non-English values are translated, the runtime falls back to the English
 // value via the i18n utils' default-fallback behaviour.
@@ -15,12 +16,10 @@ const { t, ta } = createTranslator(lang);
 
 const ns = 'pages.resourcesNis2Directive';
 
-// Per-language PDF asset. build-pdfs.sh produces nis2-directive-summary-<lang>.pdf
-// for every locale and copies them into packages/www/public/assets/. The legacy
-// unsuffixed filename is kept for backward compatibility with any existing inbound
-// link.
-const pdfHref = `/assets/nis2-directive-summary-${lang}.pdf`;
-const pdfFilename = `nis2-directive-summary-${lang}.pdf`;
+// The file of the page's language, or the English one (config/nis2-pdf.ts). The legacy unsuffixed filename in
+// public/assets/ is kept for backward compatibility with any existing inbound link.
+const pdfFilename = nis2PdfName(lang);
+const pdfHref = `/assets/${pdfFilename}`;
 
 const toc = ta(`${ns}.toc.items`) as string[];
 const companionGuides = (ta(`${ns}.companions.items`) as Array<{
@@ -112,7 +111,7 @@ const faqs = ta(`${ns}.faq.items`) as Array<{ q: string; a: string }>;
 
 <style>
   .resource-page { --resource-accent: #38BDF8; }
-  .resource-hero { padding: 80px 0 64px; text-align: center; }
+  .resource-hero { padding: calc(var(--nav-top-offset) + var(--space-6)) 0 64px; text-align: center; }
   .resource-hero .container { max-width: 760px; margin: 0 auto; padding: 0 20px; }
   .resource-eyebrow {
     display: inline-block;
@@ -153,7 +152,7 @@ const faqs = ta(`${ns}.faq.items`) as Array<{ q: string; a: string }>;
   .resource-toc-list {
     columns: 2;
     column-gap: 32px;
-    padding-left: 24px;
+    padding-inline-start: 24px;
     margin: 0;
     font-size: var(--font-size-sm);
     line-height: 1.8;
@@ -198,6 +197,7 @@ const faqs = ta(`${ns}.faq.items`) as Array<{ q: string; a: string }>;
   .resource-about .container { max-width: 720px; margin: 0 auto; padding: 0 20px; }
   .resource-about h2 { font-size: var(--font-size-2xl); margin: 0 0 18px; }
   .resource-about p { font-size: var(--font-size-sm); line-height: 1.7; margin: 0 0 18px; opacity: 0.85; }
-  .resource-about p a { color: var(--resource-accent); }
+  /* The link comes in with the translated sentence, so it carries no scope mark of this component. */
+  .resource-about p :global(a) { color: var(--resource-accent); }
   .resource-about-cta { font-style: italic; }
 </style>

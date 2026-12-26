@@ -15,6 +15,8 @@
 import { DEFAULTS } from '@rediacc/shared/config';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
+import { namedDatastoreMount } from '../services/cluster/cluster-target.js';
+import { enableCsiOnWorker, resolveWorkerCsi } from '../services/cluster/csi-worker-enable.js';
 import {
   assertCreatableName,
   at,
@@ -39,11 +41,20 @@ import {
   runCommandJob,
 } from '../services/jobs/command-job.js';
 import { outstandingSteps } from '../services/jobs/run-job.js';
-import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
-import { stateMismatch } from '../utils/cli-exit-error.js';
-import { assertCommandPolicy, CMD } from '../utils/command-policy.js';
+import {
+  bindStepHandler,
+  type PlannedStep,
+  planStep,
+  type StepHandler,
+} from '../services/jobs/steps.js';
+import { assertImagesNamed } from '../services/repo/orphan-repos.js';
+import { ERROR_CODES } from '../types/errors.js';
+import { EXIT_CODES } from '../types/index.js';
+import { isAgentEnvironment } from '../utils/agent-guard.js';
+import { CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
+import { requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
-import { askConfirm } from '../utils/prompt.js';
+import { askConfirm, askInPerson } from '../utils/prompt.js';
 import { assertMachineExists } from './_validate.js';
 
 interface DebugOpt {
@@ -195,6 +206,28 @@ async function ferryDatastoreRecord(
   );
 }
 
+/** True when `machine` needs the client's CSI hops for `cluster`; a datastore of no cluster never does. */
+async function needsClientCsi(
+  ref: string,
+  cluster: string | undefined,
+  machine: string
+): Promise<boolean> {
+  return cluster !== undefined && (await resolveWorkerCsi(ref, cluster, machine));
+}
+
+/** Enable CSI on the worker a cluster datastore was attached to. The attach stands when it fails, and the command ends with an error code. */
+async function enableClientCsi(
+  ref: string,
+  cluster: string,
+  machine: string,
+  debug?: boolean
+): Promise<void> {
+  const result = await enableCsiOnWorker({ datastore: ref, cluster, machine, debug });
+  if (result.enabled || result.reason !== 'failed') return;
+  outputService.warn(t('commands.datastore.attach.csiWorkerRetry', { ref, machine }));
+  setExitCode(EXIT_CODES.INFRA_FAILED);
+}
+
 function boolParam(value: unknown): boolean {
   return value === true;
 }
@@ -205,6 +238,44 @@ function writesParam(value: unknown): 'local' | 'ceph' | undefined {
 
 function strParam(value: unknown): string | undefined {
   return typeof value === 'string' && value !== '' ? value : undefined;
+}
+
+/** Attach `ref` on `to` as a step of another machine's job, record it, and enable CSI when `to` is a cluster's worker. */
+async function attachFromStep(
+  ref: string,
+  to: string,
+  params: Parameters<StepHandler>[0]['params'],
+  lastHolder: string | undefined,
+  finishedAt: string | undefined
+): Promise<void> {
+  const debug = boolParam(params.debug);
+  const writes = writesParam(params.writes);
+  const cowSize = strParam(params.cowSize);
+  const { cluster } = await getDatastore(ref);
+  const csiByClient = await needsClientCsi(ref, cluster, to);
+  await dispatch(
+    'datastore_attach',
+    to,
+    {
+      name: ref,
+      ...(csiByClient && { csi_by_client: true }),
+      ...(writes && { writes }),
+      ...(cowSize && { cow_size: cowSize }),
+      ...(boolParam(params.force) && { force: true }),
+      ...(boolParam(params.noAuto) && { no_auto: true }),
+    },
+    { debug }
+  );
+  await setDatastoreState(ref, {
+    attachedTo: to,
+    ...(writes && { writes }),
+    // Carried, not dropped: the schema's contract is that lastHolder is never cleared, only overwritten by the next detach. Attaching does not make the previous holder's registry row untrue.
+    ...(lastHolder && { lastHolder }),
+    mounted: true,
+    attachedAt: finishedAt ?? new Date().toISOString(),
+  });
+  outputService.success(t('commands.datastore.attach.attached', { ref, machine: to }));
+  if (csiByClient && cluster) await enableClientCsi(ref, cluster, to, debug);
 }
 
 /**
@@ -218,62 +289,39 @@ bindStepHandler('relocateDatastore', async ({ params, machine, output, finishedA
   const ref = String(params.datastore);
   const to = String(params.to);
   const debug = boolParam(params.debug);
-  const writes = writesParam(params.writes);
   await ferryDatastoreRecord(output, machine, to, ref, debug);
   if (boolParam(params.detach)) {
     // Single-mounter relocation (02 §3): the old holder gives it up first, and a failed detach aborts the move with the old attach intact.
     await dispatch('datastore_detach', machine, { name: ref }, { debug });
   }
-  const cowSize = strParam(params.cowSize);
-  await dispatch(
-    'datastore_attach',
-    to,
-    {
-      name: ref,
-      ...(writes && { writes }),
-      ...(cowSize && { cow_size: cowSize }),
-      ...(boolParam(params.force) && { force: true }),
-      ...(boolParam(params.noAuto) && { no_auto: true }),
-    },
-    { debug }
-  );
-  const lastHolder = strParam(params.lastHolder);
-  await setDatastoreState(ref, {
-    attachedTo: to,
-    ...(writes && { writes }),
-    // Carried, not dropped: the schema's contract is that lastHolder is never cleared, only overwritten by the next detach. Attaching does not make the previous holder's registry row untrue.
-    ...(lastHolder && { lastHolder }),
-    mounted: true,
-    attachedAt: finishedAt ?? new Date().toISOString(),
-  });
-  outputService.success(t('commands.datastore.attach.attached', { ref, machine: to }));
+  await attachFromStep(ref, to, params, strParam(params.lastHolder), finishedAt);
 });
 
-/** The attach leg of `datastore fork --attach-to`: the fork is the ticket's job, the attach on the second machine follows it. */
-bindStepHandler('attachForkedDatastore', async ({ params, finishedAt }) => {
+/** The attach leg of `datastore fork --attach-to`: the fork is the ticket's job, the attach follows it. The job wrote the fork's registry row on its own machine only, so another machine gets the row first. */
+bindStepHandler('attachForkedDatastore', async ({ params, machine, finishedAt }) => {
   const ref = String(params.datastore);
   const to = String(params.to);
-  const writes = writesParam(params.writes);
-  const cowSize = strParam(params.cowSize);
-  await dispatch(
-    'datastore_attach',
-    to,
-    { name: ref, writes, ...(cowSize && { cow_size: cowSize }) },
-    { debug: boolParam(params.debug) }
-  );
-  await setDatastoreState(ref, {
-    attachedTo: to,
-    writes,
-    mounted: true,
-    attachedAt: finishedAt ?? new Date().toISOString(),
-  });
-  outputService.success(t('commands.datastore.attach.attached', { ref, machine: to }));
+  if (to !== machine) {
+    const debug = boolParam(params.debug);
+    const rows = await dispatch('datastore_list', machine, {}, { debug, capture: true });
+    await ferryDatastoreRecord(rows, machine, to, ref, debug);
+  }
+  await attachFromStep(ref, to, params, machine, finishedAt);
 });
 
 /** The tail of `datastore delete` on an attached datastore: the detach was the job, the unlink and the record follow it. */
 bindStepHandler('deleteDatastoreTail', async ({ params, machine }) => {
   const ref = String(params.datastore);
-  await dispatch('datastore_delete', machine, { name: ref }, { debug: boolParam(params.debug) });
+  // The id that the guard has compared, for an engine that compares it itself right before it deletes.
+  const { datastoreId } = JSON.parse(typeof params.meant === 'string' ? params.meant : '{}') as {
+    datastoreId?: string;
+  };
+  await dispatch(
+    'datastore_delete',
+    machine,
+    { name: ref, ...(datastoreId ? { datastore_id: datastoreId } : {}) },
+    { debug: boolParam(params.debug) }
+  );
   await forgetDatastore(ref);
   outputService.success(t('commands.datastore.delete.deleted', { ref }));
 });
@@ -308,7 +356,6 @@ function registerCreate(datastore: Command): void {
         } & DebugOpt
       ) => {
         try {
-          await assertCommandPolicy(CMD.DATASTORE_CREATE, undefined, name);
           assertCreatableName(name);
           if (name in (await listDatastores())) {
             throw new ValidationError(`datastore "${name}" already exists.`);
@@ -471,7 +518,6 @@ function registerAttach(datastore: Command): void {
       ) => {
         try {
           const record = await getDatastore(ref);
-          await assertCommandPolicy(CMD.DATASTORE_ATTACH, undefined, ref);
           await assertMachineExists(options.to);
           const isFork = parseDatastoreRef(ref).tag !== undefined || record.parent !== undefined;
 
@@ -490,6 +536,10 @@ function registerAttach(datastore: Command): void {
             outputService.success(
               t('commands.datastore.attach.noop', { ref, machine: options.to })
             );
+            // The command a failed CSI step names is this one, and the steps can be repeated.
+            if (record.cluster && (await needsClientCsi(ref, record.cluster, options.to))) {
+              await enableClientCsi(ref, record.cluster, options.to, options.debug);
+            }
             return;
           }
           if (current === options.to) {
@@ -530,12 +580,15 @@ function registerAttach(datastore: Command): void {
             return;
           }
 
+          // A cluster datastore on a non-control node has no admin kubeconfig to deploy CSI from; the CLI runs the CSR hops after the attach (W4).
+          const csiByClient = await needsClientCsi(ref, record.cluster, options.to);
           const outcome = await dispatchAsJob(
             'datastore attach',
             'datastore_attach',
             options.to,
             {
               name: ref,
+              ...(csiByClient && { csi_by_client: true }),
               ...(options.writes && { writes: options.writes }),
               ...(options.cowSize && { cow_size: options.cowSize }),
               ...(options.force && { force: true }),
@@ -554,10 +607,21 @@ function registerAttach(datastore: Command): void {
             ],
             options.debug
           );
-          if (settledPending(outcome)) return;
+          if (settledPending(outcome)) {
+            // renet was told the client enables CSI and stays quiet about it, so the skipped hops are said here.
+            if (csiByClient) {
+              outputService.warn(
+                t('commands.datastore.attach.csiWorkerPending', { ref, machine: options.to })
+              );
+            }
+            return;
+          }
           outputService.success(
             t('commands.datastore.attach.attached', { ref, machine: options.to })
           );
+          if (csiByClient && record.cluster) {
+            await enableClientCsi(ref, record.cluster, options.to, options.debug);
+          }
         } catch (error) {
           handleError(error);
         }
@@ -575,7 +639,6 @@ function registerAttach(datastore: Command): void {
     .action(async (ref: string, options: { discard?: boolean; yes?: boolean } & DebugOpt) => {
       try {
         await getDatastore(ref);
-        await assertCommandPolicy(CMD.DATASTORE_DETACH, undefined, ref);
         const state = await listDatastoreState();
         const entry = at(state, ref);
         const host = entry?.attachedTo;
@@ -654,7 +717,6 @@ function registerFork(datastore: Command): void {
       ) => {
         try {
           const record = await getDatastore(name);
-          await assertCommandPolicy(CMD.DATASTORE_FORK, undefined, name);
           // Gate ruling C8 (spec 01 wins): there is no block-level clone primitive
           // for the local backend, so a local datastore cannot fork AT ALL, not even
           // on its own machine. Repos inside it fork individually by reflink.
@@ -691,6 +753,11 @@ function registerFork(datastore: Command): void {
                   parent: { datastore: name },
                 }),
               }),
+              // The fork's registry row exists on this machine only: a later attach elsewhere, or a delete, starts from it.
+              planStep('setDatastoreState', {
+                datastore: forkRef,
+                state: JSON.stringify({ lastHolder: host }),
+              }),
               ...(options.attachTo
                 ? [
                     planStep('attachForkedDatastore', {
@@ -712,6 +779,7 @@ function registerFork(datastore: Command): void {
         }
       }
     );
+  rulesOn(datastore, 'fork', [requires('attach-to', 'writes')]);
 }
 
 function registerSnapshot(datastore: Command): void {
@@ -730,7 +798,6 @@ function registerSnapshot(datastore: Command): void {
     .action(async (ref: string, options: { snapshot?: string } & DebugOpt) => {
       try {
         await getDatastore(ref);
-        await assertCommandPolicy(CMD.DATASTORE_SNAPSHOT_CREATE, undefined, ref);
         const label = options.snapshot ?? new Date().toISOString().replaceAll(/[:.]/g, '-');
         const host = await requireDatastoreHost(ref);
         const outcome = await dispatchAsJob(
@@ -774,6 +841,52 @@ function registerSnapshot(datastore: Command): void {
     });
 }
 
+interface DeleteOptions extends DebugOpt {
+  yes?: boolean;
+  force?: boolean;
+  forgetRecord?: boolean;
+}
+
+type Backend = Awaited<ReturnType<typeof getDatastore>>['backend'];
+
+/** Where the data of a datastore is, for a sentence that says it stays. */
+const placeOf = (backend: Backend): string =>
+  backend.kind === 'rbd'
+    ? `${backend.pool}/${backend.image}`
+    : `${backend.machine}:${backend.path}`;
+
+/** A detached datastore cannot be listed, so nobody knows whose repositories a delete would take. */
+function detachedRefusal(ref: string, backend: Backend): string {
+  const place = placeOf(backend);
+  const machine = backend.kind === 'local' ? backend.machine : '<machine>';
+  return [
+    t('services.destroyGuard.nobodyLooked', { what: `datastore "${ref}" (${place})` }),
+    t('errors.datastore.deleteDetached', { ref, place, machine }),
+  ].join(' ');
+}
+
+/** Take the record of a detached datastore out of the config and touch no data. A person decides, never an agent or --yes. */
+async function forgetRecordOnly(
+  ref: string,
+  backend: Backend,
+  host: string | undefined
+): Promise<void> {
+  if (isAgentEnvironment()) {
+    throw new CliExitError(
+      ERROR_CODES.PERMISSION_DENIED,
+      t('errors.datastore.forgetByAgent', { ref })
+    );
+  }
+  if (host) throw stateMismatch(t('errors.datastore.forgetAttached', { ref, machine: host }));
+  const place = placeOf(backend);
+  if (!(await askInPerson(t('commands.datastore.delete.forgetConfirm', { ref, place })))) {
+    outputService.info(t('commands.datastore.delete.aborted'));
+    return;
+  }
+  await forgetDatastore(ref);
+  outputService.success(t('commands.datastore.delete.forgotten', { ref, place }));
+}
+
 function registerMutators(datastore: Command): void {
   datastore
     .command('resize')
@@ -784,7 +897,6 @@ function registerMutators(datastore: Command): void {
     .option('--debug', t('options.debug'))
     .action(async (ref: string, options: { size: string } & DebugOpt) => {
       try {
-        await assertCommandPolicy(CMD.DATASTORE_RESIZE, undefined, ref);
         const host = await requireDatastoreHost(ref);
         const outcome = await dispatchAsJob(
           'datastore resize',
@@ -808,11 +920,11 @@ function registerMutators(datastore: Command): void {
     .argument('<datastore>', t('options.datastoreRef'))
     .option('-y, --yes', t('options.yes'))
     .option('--force', t('commands.datastore.delete.forceOption'))
+    .option('--forget-record', t('commands.datastore.delete.forgetOption'))
     .option('--debug', t('options.debug'))
-    .action(async (ref: string, options: { yes?: boolean; force?: boolean } & DebugOpt) => {
+    .action(async (ref: string, options: DeleteOptions) => {
       try {
-        await getDatastore(ref);
-        await assertCommandPolicy(CMD.DATASTORE_DELETE, undefined, ref);
+        const { backend } = await getDatastore(ref);
 
         // Detach-before-unlink (03 hygiene rule 1): a datastore with repo records still pointing at it is not garbage, it is someone's data.
         const repos = await reposInDatastore(ref);
@@ -829,6 +941,12 @@ function registerMutators(datastore: Command): void {
             { details: children }
           );
         }
+        const host = at(await listDatastoreState(), ref)?.attachedTo;
+        if (options.forgetRecord) {
+          await forgetRecordOnly(ref, backend, host);
+          return;
+        }
+        if (!host) throw stateMismatch(detachedRefusal(ref, backend));
         if (!options.yes) {
           const ok = await askConfirm(t('commands.datastore.delete.confirm', { ref }));
           if (!ok) {
@@ -836,32 +954,34 @@ function registerMutators(datastore: Command): void {
             return;
           }
         }
-
-        const deleteState = at(await listDatastoreState(), ref);
-        const host = deleteState?.attachedTo;
-        if (host) {
-          // A failed detach fails the delete: never unlink a record whose pool is still mounted somewhere (03 rule 1).
-          // The detach is the ticket's job; clearing the routing hint and the unlink (`datastore_delete` on the same host, then the record) are the steps after it, so a ticket handed back early never unlinks a pool whose detach has not happened.
-          const outcome = await dispatchAsJob(
-            'datastore delete',
-            'datastore_detach',
-            host,
-            { name: ref },
-            [
-              planStep('setDatastoreState', { datastore: ref }),
-              planStep('deleteDatastoreTail', {
-                datastore: ref,
-                ...(options.debug && { debug: true }),
-              }),
-            ],
-            options.debug
-          );
-          settledPending(outcome);
-          return;
-        }
-        // Never attached: no machine holds it, so nothing runs as a job; only the record goes.
-        await forgetDatastore(ref);
-        outputService.success(t('commands.datastore.delete.deleted', { ref }));
+        // Before the detach, since a detached datastore cannot be listed. --force does not cover it: renet's own delete checks the attach state and the loop holders, never the repositories inside.
+        await assertImagesNamed(
+          host,
+          {
+            unnamed: (count, images) =>
+              t('errors.datastore.deleteUnnamedImages', { ref, count, images, machine: host }),
+            unlisted: (error) =>
+              t('errors.datastore.deleteImagesUnlisted', { ref, error, machine: host }),
+          },
+          { mount: namedDatastoreMount(ref), debug: options.debug }
+        );
+        // A failed detach fails the delete: never unlink a record whose pool is still mounted somewhere (03 rule 1).
+        // The detach is the ticket's job; clearing the routing hint and the unlink (`datastore_delete` on the same host, then the record) are the steps after it, so a ticket handed back early never unlinks a pool whose detach has not happened.
+        const outcome = await dispatchAsJob(
+          'datastore delete',
+          'datastore_detach',
+          host,
+          { name: ref },
+          [
+            planStep('setDatastoreState', { datastore: ref }),
+            planStep('deleteDatastoreTail', {
+              datastore: ref,
+              ...(options.debug && { debug: true }),
+            }),
+          ],
+          options.debug
+        );
+        settledPending(outcome);
       } catch (error) {
         handleError(error);
       }

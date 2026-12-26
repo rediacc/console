@@ -48,7 +48,10 @@ missing is the registration the header has to agree with, and that is the root d
 """
 
 import ast
+import dataclasses
+import datetime
 import json
+import math
 import os
 import pathlib
 import re
@@ -64,10 +67,10 @@ from collections.abc import Mapping
 # is on sys.path. Everything after this line goes through rediacc_ci.paths.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from rediacc_ci import core_lease, gitx, log, paths, proc, pytest_impact
+from rediacc_ci import core_lease, gitx, log, paths, proc, pytest_impact, pytest_red_names
 from rediacc_ci.controls import Controls
 from rediacc_ci.core import xml_trusted
-from rediacc_ci.quality import pytest_slow_ratchet
+from rediacc_ci.quality import pytest_slow_quiet, pytest_slow_ratchet
 
 # See the module docstring for why this is a constant and floor 2 is not.
 MIN_TESTS = 150
@@ -119,8 +122,26 @@ def shard_min_tests(of: int) -> int:
 RUN_TIMEOUT_S = int(os.environ.get("PYTEST_RUN_TIMEOUT_S") or 840)
 
 # The `of` of `.ci/config/shards/quality-pytest.json`, pinned by a selftest control against the committed manifest so the two cannot drift apart silently.
-WHOLE_CORPUS_LEGS = 6
+WHOLE_CORPUS_LEGS = 8
 QUALITY_PYTEST_MANIFEST = ".ci/config/shards/quality-pytest.json"
+QUALITY_WORKFLOW = ".github/workflows/ci-quality.yml"
+
+
+def workflow_pytest_legs(workflow_text: str) -> tuple[int, int] | None:
+    """The leg counts the `quality-pytest` job declares: its `shard: [1, ..., N]` matrix length and the N of its `(${{ matrix.shard }}/N)` name, or None when the job or either line is missing."""
+    job = re.search(
+        r"^  quality-pytest:\n(.*?)(?=^  [A-Za-z0-9_-]+:\n)",
+        workflow_text,
+        re.MULTILINE | re.DOTALL,
+    )
+    if job is None:
+        return None
+    body = job.group(1)
+    matrix = re.search(r"^\s+shard:\s*\[([^\]]*)\]", body, re.MULTILINE)
+    name = re.search(r"matrix\.shard \}\}/(\d+)\)", body)
+    if matrix is None or name is None:
+        return None
+    return len([x for x in matrix.group(1).split(",") if x.strip()]), int(name.group(1))
 
 
 def whole_corpus_timeout_s() -> int:
@@ -190,6 +211,11 @@ COLLECTED_RE = re.compile(
     re.MULTILINE,
 )
 PASSED_RE = re.compile(r"(\d+) passed")
+# The closing line of a session, `=== 1 failed, 8 passed in 2.10s ===` or the same bare under `-q`.
+SUMMARY_RE = re.compile(
+    r"^(?:=+ )?\d+ (?:failed|passed|skipped|errors?|xfailed|xpassed|deselected)\b.* in \d+\.\d+s\b.*$",
+    re.MULTILINE,
+)
 
 #: A SKIP THIS GATE WILL TOLERATE, and the ONLY one. `-ra` (this repo's
 #: `addopts`) prints one line per distinct skip reason, prefixed with the COUNT
@@ -371,25 +397,27 @@ def phase_args(junit: pathlib.Path) -> list[str]:
     return ["-p", PHASE_PLUGIN, "--phase-timing", str(pytest_slow_ratchet.phases_path(junit))]
 
 
-# Serial re-runs of the tests the parallel run judged slow; the ratchet judges a candidate on its fastest re-time, so it fails only when every re-time is over the threshold (`pytest_slow_ratchet.read_timing` states why the parallel run gets no vote).
-SLOW_CONFIRM_RUNS = 2
+# Serial re-runs of the tests the parallel run judged slow; the ratchet judges a candidate on its fastest re-time, so it fails only when every re-time is over the threshold (`pytest_slow_ratchet.read_timing` states why the parallel run gets no vote). Three, not two (#c48ffcf5): a test whose own cost sits near the threshold read 9.4-11.3 s of CPU in four idle runs, and each further round re-times only the tests still over.
+SLOW_CONFIRM_RUNS = 3
 
 
 def still_open(confirm: pathlib.Path, asked: list[str], root: pathlib.Path) -> list[str]:
     """The node ids of `asked` a further re-time could still decide: those `confirm` read over the threshold, and those it holds no sample for. A test it read at or under the threshold is decided, because the ratchet judges a re-timed test on its FASTEST re-time and no later reading can be faster than the minimum; re-running it would cost a serial run of the test and change nothing (PLAN-ciquick-cpu W7: 38 of 40 candidates on 2026-11-17 were under 10 s alone). Read through the ratchet's own `read_durations`, so the phase file beside `confirm` is honoured exactly as the verdict honours it."""
+    # Read as the verdict reads a re-time, so a round never repeats a test the clock share already clears.
     timed = {
-        nodeid
-        for node in pytest_slow_ratchet.read_durations([confirm])
+        nodeid: seconds
+        for node, seconds in pytest_slow_ratchet.read_timing([], [confirm]).durations.items()
         if (nodeid := pytest_slow_ratchet.nodeid_of(node, root)) is not None
     }
-    over = set(pytest_slow_ratchet.confirm_candidates(confirm, root))
-    return [n for n in asked if n in over or n not in timed]
+    return [n for n in asked if timed.get(n, math.inf) > pytest_slow_ratchet.THRESHOLD_S]
 
 
 def slow_ratchet(junit: pathlib.Path, pytest_bin: str, root: pathlib.Path) -> int:
     """Run the slow-test ratchet over the junit this run just wrote: 0 clean, 1 a test over 10 s that `pytest-slow-allow.json` does not list, 2 no verdict (no test case in the junit). Anything but 0 fails the gate, so a passing run that wrote no readable junit cannot go green past it.
 
-    An unlisted test over the threshold in the parallel run is re-timed in up to `SLOW_CONFIRM_RUNS` serial runs first, and judged on its fastest re-time. Each re-run after the first takes only the tests `still_open` names, since a re-time at or under the threshold already decides a test whatever a later one reads. The re-runs write their junits to a temp directory, never the tree; a re-run that writes none adds no sample, so the parallel time stands."""
+    An unlisted test over the threshold in the parallel run is re-timed in up to `SLOW_CONFIRM_RUNS` serial runs first, and judged on its fastest re-time. Each re-run after the first takes only the tests `still_open` names, since a re-time at or under the threshold already decides a test whatever a later one reads. The re-runs write their junits to a temp directory, never the tree; a re-run that writes none adds no sample, so the parallel time stands.
+
+    Each re-time waits for the machine to go quiet first (`pytest_slow_quiet.wait_for_quiet`, at most `pytest_slow_quiet.WAIT_BUDGET_S` across the rounds) and records the load it ran under beside its junit. A reading over the threshold fails the gate whether or not a re-time was quiet; the finding names the load, so the operator can tell a confirmed reading from one that may be contention (#c48ffcf5)."""
     nodeids = pytest_slow_ratchet.confirm_candidates(junit, root)
     with tempfile.TemporaryDirectory(prefix="pytest-slow-confirm-") as scratch:
         confirms: list[pathlib.Path] = []
@@ -399,15 +427,27 @@ def slow_ratchet(junit: pathlib.Path, pytest_bin: str, root: pathlib.Path) -> in
                 % (len(nodeids), pytest_slow_ratchet.THRESHOLD_S, SLOW_CONFIRM_RUNS)
             )
         pending = nodeids
+        budget_end = time.monotonic() + pytest_slow_quiet.WAIT_BUDGET_S
         for run in range(1, SLOW_CONFIRM_RUNS + 1 if nodeids else 1):
             if not pending:
                 break
             confirm = pathlib.Path(scratch) / ("slow-confirm-%d.xml" % run)
+            wait = pytest_slow_quiet.wait_for_quiet(max(0.0, budget_end - time.monotonic()))
+            print(
+                "info: pytest-slow: re-time %d (%d test(s)): %s"
+                % (run, len(pending), wait.describe())
+            )
+            meter = pytest_slow_quiet.Meter()
+            meter.start()
             run_pytest(
                 pytest_bin,
                 root,
                 ["-n", "0", "--junitxml", str(confirm), *phase_args(confirm), *pending],
+                # The whole-corpus timer: on 2026-12-23 the leg's 840 s killed a re-time of 72 tests on a busy machine, and a killed run writes no junit, so all of its readings were lost.
+                timeout_s=RUN_TIMEOUT_S * WHOLE_CORPUS_LEGS,
             )
+            others, limit = meter.stop()
+            pytest_slow_quiet.write_load(confirm, others, limit, wait, meter.clock_share())
             confirms.append(confirm)
             pending = still_open(confirm, pending, root)
         return pytest_slow_ratchet.main(
@@ -1085,6 +1125,22 @@ def selftest(pytest_bin: str | None, *, verbose: bool = False) -> bool:
         WHOLE_CORPUS_LEGS,
         manifest_of,
     )
+    # The workflow's matrix and job name must carry the same leg count as the manifest: a manifest left at 7 under an 8-leg matrix priced seven overfull legs in check:ci-lane-budget while CI ran eight (review 6bbc423c.1).
+    wf_legs = workflow_pytest_legs(
+        (paths.repo_root() / QUALITY_WORKFLOW).read_text(encoding="utf-8")
+    )
+    c.check(
+        "BUDGET: the ci-quality.yml quality-pytest matrix and job name both carry the manifest's `of`",
+        wf_legs,
+        (manifest_of, manifest_of),
+    )
+    c.check(
+        "BUDGET: workflow_pytest_legs reads a 7-leg fixture as 7 (the control can fail)",
+        workflow_pytest_legs(
+            "jobs:\n  quality-pytest:\n    name: Pytest (${{ matrix.shard }}/7)\n    strategy:\n      matrix:\n        shard: [1, 2, 3, 4, 5, 6, 7]\n  next:\n    name: x\n"
+        ),
+        (7, 7),
+    )
     saved_override = os.environ.pop("PYTEST_RUN_TIMEOUT_S", None)
     try:
         c.check(
@@ -1113,10 +1169,10 @@ def selftest(pytest_bin: str | None, *, verbose: bool = False) -> bool:
         in verdict(corpus=MIN_TESTS, collected=MIN_TESTS, passed=0, returncode=-9, timeout_s=4321),
     )
 
-    # THE KILLER ITSELF, driven against the exact shape that hung: a child whose GRANDCHILD holds the read end open. Killing only the child blocks forever here; `proc.run` kills the GROUP, so it returns. Driven through the shared runner rather than a local copy, because the copy was the first mistake.
+    # THE KILLER ITSELF, driven against the exact shape that hung: a child whose GRANDCHILD holds the read end open. Killing only the child blocks forever here; `proc.run` kills the GROUP, so it returns. Driven through the shared runner rather than a local copy, because the copy was the first mistake. `sleep`, not `tail -f /dev/null`: uutils tail exits 1 at once with "OS file watch limit reached" when the host has no inotify instance left (measured 2026-11-26), so the control stopped hanging and failed.
     t0 = time.monotonic()
     blocked = proc.run(
-        ["bash", "-c", "tail -f /dev/null & echo spawned; tail -f /dev/null"],
+        ["bash", "-c", "sleep 20 & echo spawned; sleep 20"],
         timeout=3,
     )
     elapsed = time.monotonic() - t0
@@ -1234,13 +1290,17 @@ def shard_file_relpaths(ids: list[str]) -> list[str]:
 USAGE = """\
 check:ci-pytest -- run the Python test corpus and refuse a partial pass.
 
-  check_pytest.py              judge the test files the change set since the last
-                                push can reach (pytest_impact.py), or the whole
-                                suite when that answer is unknown; under CI=true
-                                always the whole suite
+  check_pytest.py              judge the test files that the change since the last
+                                green commit or finished red run can reach, or
+                                since the last push with neither on record
+                                (pytest_impact.py), plus every file that red run
+                                left unproven. The whole suite when that answer
+                                is unknown, when it was last judged in one run
+                                over %d h or %d partial runs ago, and always
+                                under CI=true
   check_pytest.py --full       judge the whole suite
   check_pytest.py --base <ref> select by the change set since <ref>'s merge-base
-                                instead of since the last push
+                                alone; the result is no base for a later run
   check_pytest.py --shard-manifest <path> --shard i/N
                                 judge only that leg's files, from a committed
                                 shard manifest (both flags together, or neither)
@@ -1275,17 +1335,131 @@ FLAGS_ALONE = ("--help", "-h", "--selftest", "--full")
 #
 # A local unsharded run judges only the test files the change set can reach (`pytest_impact.select_for_tree`); `--full`, `CI=true`, or any `--shard` leg judges the whole suite. CI passes `--shard` on every leg and sets `CI=true`, so it is the full-suite backstop by two independent routes. Whatever ran, the scope lands in SCOPE_RELPATH and in one `pytest-scope:` line, so the receipt and its reader can tell an impact green from a full one.
 SCOPE_RELPATH = pathlib.PurePosixPath(".ci/cache/quality-pytest/scope.json")
+# THE LAST-GREEN RECORD (PLAN-ciquick-cpu W11) is separate from the scope because the two live different lives. The scope is this run's receipt and is removed at every run start; the last-green record names the commit the suite was last green at, is written only by a green run, and is never removed. While the base lived in scope.json, every red run (48 of the last 100 receipts on 2026-11-21) erased it, and the next run fell back to the push base and printed `pytest-impact: FULL`.
+LAST_GREEN_RELPATH = pathlib.PurePosixPath(".ci/cache/quality-pytest/last-green.json")
+# THE LAST-JUDGED RECORD (operator order of 2026-12-24). A run with one red test used to prove nothing, so ci:quick run 37 repeated 53,648 tests an hour after 53,646 of them had passed with 7 files changed since. A FINISHED red run over a clean tree now writes its commit and every test file with a red, errored, skipped or slow test (`record_red`), and the next run takes that commit as its base and always adds those files. Sound by the same induction as the last-green base: each file is either proven at the commit or in the list. A green run that moves the last-green record removes this one.
+LAST_JUDGED_RELPATH = pathlib.PurePosixPath(".ci/cache/quality-pytest/last-judged.json")
+LAST_JUDGED_SCHEMA = 1
+# THE CHAIN LIMIT. Partial runs build on each other, and a red that only the order of the whole suite provokes hides in every one of them (run 37 was such a red). Past either limit the next run judges every test file.
+COMPLETE_MAX_AGE = datetime.timedelta(hours=24)
+COMPLETE_MAX_PARTIALS = 5
+STAMP_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+# The `dirtyDigest` a ci:quick receipt carries for a clean tree: the first 16 hex digits of sha256 over an empty `git status --porcelain=v1 -z` (scripts/ci-runner/run.ts `dirtyDigest`).
+CLEAN_DIRTY_DIGEST = "e3b0c44298fc1c14"
+# The receipts the ci-runner archives (scripts/ci-runner/run.ts `archiveReceipt`), and the toolchain cache a kept clone links back to its live checkout (scripts/ci-runner/quick-clone.ts `LINKED_CACHES`), which is how a run inside the clone finds the receipts kept beside the live checkout.
+RECEIPTS_DIRNAME = "receipts"
+LINKED_TOOLCHAIN_DIRNAME = "toolchain"
+
+
+def ci_reason(env: Mapping[str, str] | None = None) -> str | None:
+    """`CI=<value>` when this run is a CI run, else None."""
+    ci = (os.environ if env is None else env).get("CI") or ""
+    return "CI=%s" % ci if ci.lower() in ("true", "1") else None
 
 
 def wants_full(argv: list[str], env: Mapping[str, str] | None = None) -> str | None:
     """Why this run must judge the whole suite, or None when an impact selection may be used."""
-    source: Mapping[str, str] = os.environ if env is None else env
     if "--full" in argv:
         return "--full"
-    ci = source.get("CI") or ""
-    if ci.lower() in ("true", "1"):
-        return "CI=%s" % ci
-    return None
+    return ci_reason(env)
+
+
+def utc_now() -> datetime.datetime:
+    """The clock the records are stamped and aged by. A seam for the tests."""
+    return datetime.datetime.now(datetime.UTC)
+
+
+def clean_head(root: pathlib.Path) -> str | None:
+    """HEAD when the tree is exactly HEAD (nothing edited, nothing untracked), else None."""
+    head = gitx.git(["rev-parse", "HEAD"], root=root)
+    dirty = gitx.git(
+        ["--no-optional-locks", "status", "--porcelain", "--untracked-files=normal"], root=root
+    )
+    clean = dirty.returncode == 0 and not dirty.stdout.strip()
+    return head.stdout.strip() if head.returncode == 0 and clean else None
+
+
+@dataclasses.dataclass(frozen=True)
+class Chain:
+    """The partial runs since every test file was last judged in one run. `complete` is that run's commit, None when no record knows one; `since` is when it finished, or when the first partial run of an unknown chain did; `partials` counts the recorded partial runs after it."""
+
+    complete: str | None
+    since: str
+    partials: int
+
+    def expired(self, now: datetime.datetime) -> str | None:
+        """Why the next run must be complete, or None. A stamp in the future is no age at all, so it expires too."""
+        name = short_ref(self.complete) if self.complete else "unknown"
+        if self.partials >= COMPLETE_MAX_PARTIALS:
+            return "last complete run %s is %d partial run(s) ago, limit %d" % (
+                name,
+                self.partials,
+                COMPLETE_MAX_PARTIALS,
+            )
+        age = now - parse_stamp(self.since)
+        if age > COMPLETE_MAX_AGE or age < datetime.timedelta(0):
+            return "last complete run %s: counted since %s, limit %d h" % (
+                name,
+                self.since,
+                COMPLETE_MAX_AGE.total_seconds() // 3600,
+            )
+        return None
+
+
+def parse_stamp(text: str) -> datetime.datetime:
+    return datetime.datetime.strptime(text, STAMP_FORMAT).replace(tzinfo=datetime.UTC)
+
+
+def parse_chain(raw: object) -> Chain | None:
+    """The chain of a record, None when it is not a well-formed one."""
+    if not isinstance(raw, dict):
+        return None
+    complete, since, partials = raw.get("complete"), raw.get("since"), raw.get("partials")
+    if not (complete is None or isinstance(complete, str)) or not isinstance(since, str):
+        return None
+    if not isinstance(partials, int) or isinstance(partials, bool) or partials < 0:
+        return None
+    try:
+        parse_stamp(since)
+    except ValueError:
+        return None
+    return Chain(complete, since, partials)
+
+
+def next_chain(chain: Chain | None, complete_head: str | None, stamp: str) -> Chain:
+    """The chain after a recorded run: a fresh one from a complete run, else one partial run longer. With no chain on record the count starts at this run, so a base no complete run is known for (the push base, a receipt, a record older than this field) is bounded like any other."""
+    if complete_head is not None:
+        return Chain(complete_head, stamp, 0)
+    if chain is None:
+        return Chain(None, stamp, 1)
+    return dataclasses.replace(chain, partials=chain.partials + 1)
+
+
+@dataclasses.dataclass(frozen=True)
+class Basis:
+    """What this run measures its change from, and what its result may claim. `started` is the clean HEAD at the start, None on a dirty tree; `files` are the test files the last finished red run left unproven; `forced` says why every test must run; `claims` is False for `--base <ref>`, whose selection proves nothing about the commits before the named ref."""
+
+    started: str | None
+    base: str | None = None
+    files: tuple[str, ...] = ()
+    chain: Chain | None = None
+    forced: str | None = None
+    claims: bool = True
+
+
+def short_ref(ref: str) -> str:
+    return ref[:12] if re.fullmatch(r"[0-9a-f]{40}", ref) else ref
+
+
+def partial_line(selection: pytest_impact.Selection, basis: Basis) -> str:
+    """The one line that keeps a partial result from reading as a complete one."""
+    complete = basis.chain.complete if basis.chain is not None else None
+    return "partial: %d of %d files, base %s, last complete %s" % (
+        len(selection.files),
+        selection.total,
+        short_ref(basis.base) if basis.base else "the push base",
+        short_ref(complete) if complete else "unknown",
+    )
 
 
 def impact_floor(smoke_corpus: int) -> int:
@@ -1293,19 +1467,29 @@ def impact_floor(smoke_corpus: int) -> int:
     return max(1, smoke_corpus * 2 // 3)
 
 
-def write_scope(root: pathlib.Path, record: dict) -> None:
-    """The scope of this run, for the receipt. Written to the `.ci/cache` scratch root like the junit beside it. Only a GREEN run reaches here (every failure returns first), so `head` and `python` name the last commit this suite was green at (only when the tree held no uncommitted edits), which `last_green_base` reads as the next round's impact base."""
+def write_scope(
+    root: pathlib.Path,
+    record: dict,
+    *,
+    whole: bool = True,
+    basis: Basis | None = None,
+    complete: bool = False,
+) -> None:
+    """The scope of this run, for the receipt, and on a whole-suite or impact green over a clean tree the last-green record too. Both go to the `.ci/cache` scratch root like the junit beside them. Only a GREEN run reaches here (every failure returns first). `whole=False` is a `--shard` leg: it proved its own files, not the suite at HEAD, so it names no green commit. A run over uncommitted edits proved the working tree, not HEAD, so it leaves the previous record as it is.
+
+    `basis` is the run's own start: a HEAD that moved since then, or a `--base <ref>` run, names no green commit either. `complete` says the run judged every test file, which restarts the chain."""
     target = root / ".ci" / "cache" / "quality-pytest" / SCOPE_RELPATH.name
     target.parent.mkdir(parents=True, exist_ok=True)
-    head = gitx.git(["rev-parse", "HEAD"], root=root)
-    # A run over uncommitted edits proved the working tree, not HEAD, so it names no green commit (the base stays the previous one).
-    dirty = gitx.git(["status", "--porcelain", "--untracked-files=normal"], root=root)
-    clean = dirty.returncode == 0 and not dirty.stdout.strip()
-    record = dict(
-        record,
-        python=sys.version,
-        head=head.stdout.strip() if head.returncode == 0 and clean else None,
-    )
+    head = clean_head(root)
+    kept = None
+    if not whole:
+        kept = "a --shard leg proves its leg only"
+    elif basis is not None and not basis.claims:
+        kept = "a --base run proves nothing before its ref"
+    elif head is None or (basis is not None and basis.started != head):
+        kept = "the tree is not a clean HEAD"
+    green_head = head if kept is None else None
+    record = dict(record, python=sys.version, head=green_head)
     target.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
     print(
         "pytest-scope: %s files=%s collected=%s map=%s"
@@ -1316,24 +1500,384 @@ def write_scope(root: pathlib.Path, record: dict) -> None:
             record.get("mapDigest") or "-",
         )
     )
+    if green_head is None:
+        print("pytest-last-green: kept (%s)" % kept)
+        return
+    stamp = utc_now().strftime(STAMP_FORMAT)
+    green = {
+        "head": green_head,
+        "python": sys.version,
+        "mapDigest": record.get("mapDigest"),
+        "pytestScope": record["pytestScope"],
+        "finishedAt": stamp,
+    }
+    if basis is not None:
+        chain = next_chain(basis.chain, green_head if complete else None, stamp)
+        green["chain"] = dataclasses.asdict(chain)
+    (root / ".ci" / "cache" / "quality-pytest" / LAST_GREEN_RELPATH.name).write_text(
+        json.dumps(green, indent=1) + "\n", encoding="utf-8"
+    )
+    if basis is not None:
+        # Every file it listed was selected and passed, so nothing is left unproven. After the write above: a run killed between the two leaves the list, which costs a re-run and never a proof.
+        (root / ".ci" / "cache" / "quality-pytest" / LAST_JUDGED_RELPATH.name).unlink(
+            missing_ok=True
+        )
+    print("pytest-last-green: %s" % green_head[:12])
+
+
+def _is_fixture(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+    for deco in node.decorator_list:
+        target = deco.func if isinstance(deco, ast.Call) else deco
+        name = target.attr if isinstance(target, ast.Attribute) else getattr(target, "id", "")
+        if name == "fixture":
+            return True
+    return False
+
+
+def expected_tests(body: str) -> set[str]:
+    """The tests a test file must have a result for: `test_x` at module level, `TestY::test_x` in a class. A fixture named `test_*` is not one."""
+    try:
+        tree = ast.parse(body)
+    except SyntaxError:
+        return set(TEST_DEF_RE.findall(body))
+
+    def named(nodes: list[ast.stmt], prefix: str) -> set[str]:
+        return {
+            prefix + n.name
+            for n in nodes
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and n.name.startswith("test_")
+            and not _is_fixture(n)
+        }
+
+    out = named(tree.body, "")
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef) and node.name.startswith("Test"):
+            out |= named(node.body, node.name + "::")
+    return out
+
+
+@dataclasses.dataclass
+class Judged:
+    """What one run's junit says per test file. `red` files hold a failed, errored or skipped test; `short` files lack a result for a test they define; `absent` files have no result at all."""
+
+    tests: int
+    passed: int
+    red: set[str]
+    short: set[str]
+    absent: set[str]
+
+
+def read_judged(junit: pathlib.Path, root: pathlib.Path, relpaths: list[str]) -> Judged | str:
+    """The junit's reading over `relpaths`, or why it supports no claim. A result that did not pass and belongs to no file on disk supports none: the file it speaks for could not be recorded."""
+    try:
+        tree = xml_trusted.parse(junit)
+    except (OSError, ET.ParseError):
+        return "the run wrote no readable junit"
+    seen: dict[str, bool] = {}
+    got: dict[str, set[str]] = {}
+    red: set[str] = set()
+    memo: dict[str, str | None] = {}
+    for case in tree.iter("testcase"):
+        node = pytest_slow_ratchet.node_of(case)
+        ok = all(case.find(kind) is None for kind in ("failure", "error", "skipped"))
+        seen[node] = seen.get(node, True) and ok
+        classname, _, name = node.partition("::")
+        # A module that failed to import has an empty classname and its dotted path as the name.
+        module = classname or name
+        if module not in memo:
+            memo[module] = pytest_slow_ratchet.nodeid_of(module + "::", root)
+        nodeid = memo[module]
+        if nodeid is None:
+            if not ok:
+                return "the red %s belongs to no test file on disk" % node
+            continue
+        rel, _, inner = nodeid.partition("::")
+        if classname:
+            got.setdefault(rel, set()).add(inner + name.partition("[")[0])
+        if not ok:
+            red.add(rel)
+    short: set[str] = set()
+    absent: set[str] = set()
+    for rel in relpaths:
+        try:
+            want = expected_tests((root / rel).read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            return "%s is no longer on disk" % rel
+        if want - got.get(rel, set()):
+            short.add(rel)
+            if rel not in got:
+                absent.add(rel)
+    return Judged(len(seen), sum(seen.values()), red, short, absent)
+
+
+def record_red(
+    root: pathlib.Path,
+    basis: Basis | None,
+    *,
+    out: str,
+    returncode: int,
+    collected: int | None,
+    corpus: int,
+    min_tests: int,
+    junit: pathlib.Path,
+    relpaths: list[str],
+    whole: bool,
+    digest: str | None,
+) -> None:
+    """Write the last-judged record of a run that ended red, or print why it proves nothing and keep the previous one. Only a run that got to its end counts: killed, timed out, short of its collection floor, over a dirty tree or a HEAD that moved, each leaves no claim."""
+    if basis is None or ci_reason() is not None:
+        return
+    outcome = _judge_red(
+        root,
+        basis,
+        out=out,
+        returncode=returncode,
+        collected=collected,
+        floors_met=collected is not None and corpus >= min_tests and collected >= corpus,
+        junit=junit,
+        relpaths=relpaths,
+    )
+    if isinstance(outcome, str):
+        print("pytest-last-judged: kept (%s)" % outcome)
+        return
+    head, judged, slow = outcome
+    stamp = utc_now().strftime(STAMP_FORMAT)
+    # A listed file this run did not select stays listed.
+    files = judged.red | judged.short | slow | (set(basis.files) - set(relpaths))
+    chain = next_chain(basis.chain, head if whole and not judged.absent else None, stamp)
+    (root / ".ci" / "cache" / "quality-pytest" / LAST_JUDGED_RELPATH.name).write_text(
+        json.dumps(
+            {
+                "schema": LAST_JUDGED_SCHEMA,
+                "head": head,
+                "python": sys.version,
+                "mapDigest": digest,
+                "pytestScope": "full" if whole else "impact",
+                "finishedAt": stamp,
+                "chain": dataclasses.asdict(chain),
+                "files": sorted(files),
+            },
+            indent=1,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    print(
+        "pytest-last-judged: %s, %d test file(s) stay selected until they pass"
+        % (head[:12], len(files))
+    )
+
+
+def _judge_red(
+    root: pathlib.Path,
+    basis: Basis,
+    *,
+    out: str,
+    returncode: int,
+    collected: int | None,
+    floors_met: bool,
+    junit: pathlib.Path,
+    relpaths: list[str],
+) -> tuple[str, Judged, set[str]] | str:
+    """`(head, reading, files with a slow test)` of a finished red run, or why it supports no record."""
+    if not basis.claims:
+        return "a --base run proves nothing before its ref"
+    head = clean_head(root)
+    if head is None or head != basis.started:
+        return "the tree is not a clean HEAD, or HEAD moved during the run"
+    # pytest's 0 and 1 are the only codes of a session that ran to its end.
+    if returncode not in (0, 1) or not floors_met:
+        return "the run did not finish, or collected fewer tests than exist"
+    # Reds no test file carries, so no list of files could hold them.
+    if "TREE TRIPWIRE" in out:
+        return "the tree tripwire is red, which no test file carries"
+    summaries = SUMMARY_RE.findall(out)
+    if not summaries:
+        return "pytest printed no summary line"
+    # The last one: a failing test that drives pytest itself prints its own summary above.
+    summary = summaries[-1]
+    if "xpassed" in summary:
+        return "a test passed that was expected to fail, which the junit does not show"
+    judged = read_judged(junit, root, relpaths)
+    if isinstance(judged, str):
+        return judged
+    match = PASSED_RE.search(summary)
+    passed = int(match.group(1)) if match else 0
+    if judged.tests < (collected or 0) or judged.passed > passed:
+        return "the junit holds %d result(s), %d passed; pytest collected %s, %d passed" % (
+            judged.tests,
+            judged.passed,
+            collected,
+            passed,
+        )
+    slow = {n.partition("::")[0] for n in pytest_slow_ratchet.confirm_candidates(junit, root)}
+    if not judged.red and not slow:
+        return "no test file explains the red"
+    return head, judged, slow
+
+
+def _is_ancestor(root: pathlib.Path, head: object) -> bool:
+    return (
+        isinstance(head, str)
+        and bool(head)
+        and gitx.git(["merge-base", "--is-ancestor", head, "HEAD"], root=root).returncode == 0
+    )
+
+
+def receipt_dirs(root: pathlib.Path) -> list[pathlib.Path]:
+    """Where ci:quick receipts for `root` can be: its own `.ci/cache/receipts`, and for a kept clone the live checkout's, reached through the toolchain cache link the clone holds."""
+    cache = root / ".ci" / "cache"
+    dirs = [cache / RECEIPTS_DIRNAME]
+    link = cache / LINKED_TOOLCHAIN_DIRNAME
+    if link.is_symlink():
+        dirs.append(link.resolve().parent / RECEIPTS_DIRNAME)
+    out: list[pathlib.Path] = []
+    for d in dirs:
+        if d.is_dir() and d.resolve() not in [o.resolve() for o in out]:
+            out.append(d)
+    return out
+
+
+def green_receipt_heads(root: pathlib.Path) -> list[tuple[str, str, pathlib.Path]]:
+    """`(finishedAt, head, file)` of every receipt that judged THIS root with check:ci-pytest `ok`, over a clean tree that did not move during the run, newest first. A receipt of another root (the live checkout's own `--here` runs, a second clone) proved a different tree path and is not read; neither is a red, dirty or unstable one, nor a file that does not parse."""
+    here = root.resolve()
+    found: list[tuple[str, str, pathlib.Path]] = []
+    for d in receipt_dirs(root):
+        for f in d.glob("*.json"):
+            try:
+                doc = json.loads(f.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(doc, dict):
+                continue
+            judged = doc.get("judgedRoot")
+            gates = doc.get("gates")
+            row = gates.get("check:ci-pytest") if isinstance(gates, dict) else None
+            head = doc.get("head")
+            if (
+                not isinstance(judged, str)
+                or pathlib.Path(judged).resolve() != here
+                or not isinstance(row, dict)
+                or row.get("verdict") != "ok"
+                or doc.get("dirtyDigest") != CLEAN_DIRTY_DIGEST
+                or doc.get("stable") is not True
+                or not isinstance(head, str)
+            ):
+                continue
+            found.append((str(doc.get("finishedAt") or ""), head, f))
+    found.sort(key=lambda t: t[0], reverse=True)
+    return found
 
 
 def last_green_base(root: pathlib.Path) -> str | None:
-    """The commit of the last GREEN run (`write_scope`'s `head`), as the impact base, so a round re-judges only what changed since the suite last passed rather than the whole unpushed batch. Sound by induction: a green full run proves every test at its head, and a green impact run over base B proves every test the B..head diff reaches while the rest were proven at B. None, so the push base stands, when there is no record, the Python that ran it differs (a new interpreter is a new suite), or its head is not an ancestor of HEAD (a rebase or another branch)."""
+    """The commit the suite was last GREEN at, as the impact base, so a round re-judges only what changed since the suite last passed rather than the whole unpushed batch. Sound by induction: a green full run proves every test at its head, and a green impact run over base B proves every test the B..head diff reaches while the rest were proven at B.
+
+    The order: the last-green record (`write_scope`), which survives a red run; with no record, the newest green ci:quick receipt this root judged that HEAD descends from; then None, so the push base stands. A record whose Python differs (a new interpreter is a new suite) or whose head HEAD does not descend from (a rebase, another branch) also gives None and not a receipt, since a receipt cannot say which interpreter ran it."""
     try:
         record = json.loads(
-            (root / ".ci" / "cache" / "quality-pytest" / SCOPE_RELPATH.name).read_text(
+            (root / ".ci" / "cache" / "quality-pytest" / LAST_GREEN_RELPATH.name).read_text(
                 encoding="utf-8"
             )
         )
+    except FileNotFoundError:
+        record = None
     except (OSError, ValueError):
         return None
-    head = record.get("head") if isinstance(record, dict) else None
-    if not isinstance(head, str) or not head or record.get("python") != sys.version:
+    if record is not None:
+        if not isinstance(record, dict) or record.get("python") != sys.version:
+            return None
+        head = record.get("head")
+        return head if isinstance(head, str) and _is_ancestor(root, head) else None
+    for _finished, head, f in green_receipt_heads(root):
+        if _is_ancestor(root, head):
+            print(
+                "pytest-impact: no last-green record; base from the green receipt %s" % f.name,
+                file=sys.stderr,
+            )
+            return head
+    return None
+
+
+def _read_record(root: pathlib.Path, name: str) -> dict | str | None:
+    """The record, None when there is none, or why it cannot be read."""
+    path = root / ".ci" / "cache" / "quality-pytest" / name
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
         return None
-    if gitx.git(["merge-base", "--is-ancestor", head, "HEAD"], root=root).returncode != 0:
-        return None
-    return head
+    except (OSError, ValueError) as exc:
+        return str(exc)
+    return doc if isinstance(doc, dict) else "not an object"
+
+
+@dataclasses.dataclass(frozen=True)
+class Records:
+    """What the two records of this checkout say together: the last-judged record when it is the newer one, the test files it lists (whichever is newer), the chain of the newer one, and why a complete run is due when a part cannot be read."""
+
+    judged: dict | None = None
+    files: tuple[str, ...] = ()
+    chain: Chain | None = None
+    problem: str | None = None
+
+
+def read_records(root: pathlib.Path) -> Records:
+    judged = _read_record(root, LAST_JUDGED_RELPATH.name)
+    green = _read_record(root, LAST_GREEN_RELPATH.name)
+    # An unreadable last-green record is no record, as `last_green_base` reads it.
+    newest = green if isinstance(green, dict) else None
+    files: tuple[str, ...] = ()
+    if judged is not None:
+        listed = judged.get("files") if isinstance(judged, dict) else None
+        if (
+            not isinstance(judged, dict)
+            or judged.get("schema") != LAST_JUDGED_SCHEMA
+            or not isinstance(listed, list)
+            or not all(isinstance(f, str) for f in listed)
+        ):
+            return Records(
+                problem="%s cannot be read, so the files it lists are unknown"
+                % LAST_JUDGED_RELPATH.name
+            )
+        files = tuple(f for f in listed if (root / f).is_file())
+        # One stamp format, so the text order is the time order; a last-green record older than the stamp is the older one.
+        if newest is None or str(judged.get("finishedAt")) >= str(newest.get("finishedAt") or ""):
+            newest = judged
+    chain = parse_chain(newest["chain"]) if newest is not None and "chain" in newest else None
+    if chain is None and newest is not None and ("chain" in newest or newest is judged):
+        return Records(files=files, problem="the chain of partial runs cannot be read")
+    return Records(newest if newest is judged else None, files, chain)
+
+
+def next_basis(root: pathlib.Path, now: datetime.datetime) -> Basis:
+    """The basis of a run that names no `--base`: the newer of the last finished red run and the last green commit, the files the red run left unproven, and the chain both extend.
+
+    The listed files are added whatever the base is, so a rebase or another Python, which take the recorded commit out of use, do not lose them. A record that exists and cannot be read has lost its list, so the run judges every test."""
+    started = clean_head(root)
+    records = read_records(root)
+    forced = records.problem or (records.chain.expired(now) if records.chain else None)
+    if forced is not None:
+        return Basis(started, files=records.files, chain=records.chain, forced=forced)
+    judged = records.judged
+    base: str | None
+    if (
+        judged is not None
+        and judged.get("python") == sys.version
+        and _is_ancestor(root, judged.get("head"))
+    ):
+        base = str(judged["head"])
+        print(
+            "pytest-impact: base = the last finished run %s (red, last-judged.json); %d listed test file(s) stay selected"
+            % (base[:12], len(records.files))
+        )
+    else:
+        base = last_green_base(root)
+        if base is not None:
+            print(
+                "pytest-impact: base = the last green commit %s (last-green.json or a green receipt), not the push base"
+                % base[:12]
+            )
+    return Basis(started, base=base, files=records.files, chain=records.chain)
 
 
 def select_impact(root: pathlib.Path, base: str | None = None):
@@ -1403,7 +1947,15 @@ def help_precedes_resolution() -> bool:
 def main(argv: list[str]) -> int:
     # ANSWERED BEFORE ANY RESOLUTION. `--help` used to fall straight through to `resolve_pytest`, so on a host where the bootstrap hangs, asking this gate how to use it hung too, with no output on either stream. A usage message that depends on a subprocess is not a usage message.
     if wants_help(argv):
-        print(USAGE % (RUN_TIMEOUT_S, whole_corpus_timeout_s()))
+        print(
+            USAGE
+            % (
+                COMPLETE_MAX_AGE.total_seconds() // 3600,
+                COMPLETE_MAX_PARTIALS,
+                RUN_TIMEOUT_S,
+                whole_corpus_timeout_s(),
+            )
+        )
         return EXIT_OK
 
     extra = unknown_args(argv)
@@ -1419,7 +1971,7 @@ def main(argv: list[str]) -> int:
 
     root = paths.repo_root()
 
-    # Once the arguments are accepted, a scope record is this run's or nothing (a usage refusal above judged no suite and leaves the previous record, which still describes that earlier run): a red or killed run, a bad shard manifest, a failed control and an unavailable pytest included, must not leave the receipt reading the previous green's scope. `--selftest` records no scope and judges no suite, so it leaves the last run's record alone.
+    # Once the arguments are accepted, a scope record is this run's or nothing (a usage refusal above judged no suite and leaves the previous record, which still describes that earlier run): a red or killed run, a bad shard manifest, a failed control and an unavailable pytest included, must not leave the receipt reading the previous green's scope. `--selftest` records no scope and judges no suite, so it leaves the last run's record alone. The last-green record (LAST_GREEN_RELPATH) is NOT removed here: it names the last commit the suite was green at, which a red run does not change, and removing it made every run after a red one fall back to the push base.
     if "--selftest" not in argv:
         (root / ".ci" / "cache" / "quality-pytest" / SCOPE_RELPATH.name).unlink(missing_ok=True)
 
@@ -1485,20 +2037,24 @@ def main(argv: list[str]) -> int:
             / "quality-pytest"
             / pytest_slow_ratchet.phases_path(junit_path).name
         ).unlink(missing_ok=True)
-        returncode, out = run_pytest(
-            pytest_bin,
-            root,
-            [
-                "-n",
-                str(jobs()),
-                "--dist",
-                "loadgroup",
-                "--junitxml",
-                str(junit_path),
-                *phase_args(junit_path),
-                *relpaths,
-            ],
-        )
+        red_names = pytest_red_names.red_names_path(junit_path)
+        (root / ".ci" / "cache" / "quality-pytest" / red_names.name).unlink(missing_ok=True)
+        with pytest_red_names.announce(red_names):
+            returncode, out = run_pytest(
+                pytest_bin,
+                root,
+                [
+                    "-n",
+                    str(jobs()),
+                    "--dist",
+                    "loadgroup",
+                    "--junitxml",
+                    str(junit_path),
+                    *phase_args(junit_path),
+                    *pytest_red_names.red_args(junit_path),
+                    *relpaths,
+                ],
+            )
         collected, passed = parse_counts(out)
         contract_skips = parse_contract_skips(out)
         if contract_skips:
@@ -1530,6 +2086,7 @@ def main(argv: list[str]) -> int:
                 "collected": collected,
                 "mapDigest": None,
             },
+            whole=False,
         )
         print(
             "%s✓%s %d test(s) collected and passed (shard %d/%d, corpus %d, floor %d)"
@@ -1564,20 +2121,32 @@ def main(argv: list[str]) -> int:
     full_reason = wants_full(argv)
     selection = None
     if full_reason is None:
-        base = parse_base(argv)
-        if base is None:
-            base = last_green_base(root)
-            if base is not None:
-                print(
-                    "pytest-impact: base = the last green commit %s (scope.json), not the push base"
-                    % base[:12]
-                )
-        selection = select_impact(root, base)
+        explicit = parse_base(argv)
+        if explicit is None:
+            basis = next_basis(root, utc_now())
+        else:
+            basis = Basis(
+                clean_head(root), base=explicit, chain=read_records(root).chain, claims=False
+            )
+        if basis.forced is not None:
+            selection = pytest_impact.full(basis.forced)
+        else:
+            selection = pytest_impact.with_files(select_impact(root, basis.base), basis.files)
         print(selection.line())
         if selection.scope != "impact":
             full_reason = "pytest-impact: %s" % selection.reason
+    else:
+        # CI reads no record: a runner that ever restored one would still judge every test.
+        records = Records() if ci_reason() is not None else read_records(root)
+        basis = Basis(clean_head(root), chain=records.chain)
     if selection is not None and selection.scope == "impact":
-        return run_impact(pytest_bin, root, selection)
+        # First and last line of the run: at the top for a reader who watches it, at the end for one who reads the verdict.
+        print(partial_line(selection, basis), flush=True)
+        code = run_impact(pytest_bin, root, selection, basis)
+        print(partial_line(selection, basis))
+        return code
+    # Every test runs, so a red one is judged whatever the change was measured from.
+    basis = dataclasses.replace(basis, claims=True)
 
     # T1.6: the parent directory is created here rather than left to pytest's junitxml plugin -- some releases refuse to write into a missing directory, and a gate that will not `mkdir -p` its own output path is a worse failure mode than the run it is judging.
     junit_path = junit_xml_path(root)
@@ -1588,20 +2157,24 @@ def main(argv: list[str]) -> int:
     (
         root / ".ci" / "cache" / "quality-pytest" / pytest_slow_ratchet.phases_path(junit_path).name
     ).unlink(missing_ok=True)
-    returncode, out = run_pytest(
-        pytest_bin,
-        root,
-        [
-            "-n",
-            str(jobs()),
-            "--dist",
-            "loadgroup",
-            "--junitxml",
-            str(junit_path),
-            *phase_args(junit_path),
-        ],
-        timeout_s=whole_corpus_timeout_s(),
-    )
+    red_names = pytest_red_names.red_names_path(junit_path)
+    (root / ".ci" / "cache" / "quality-pytest" / red_names.name).unlink(missing_ok=True)
+    with pytest_red_names.announce(red_names):
+        returncode, out = run_pytest(
+            pytest_bin,
+            root,
+            [
+                "-n",
+                str(jobs()),
+                "--dist",
+                "loadgroup",
+                "--junitxml",
+                str(junit_path),
+                *phase_args(junit_path),
+                *pytest_red_names.red_args(junit_path),
+            ],
+            timeout_s=whole_corpus_timeout_s(),
+        )
     collected, passed = parse_counts(out)
     # pytest exit 4 is a USAGE error: this repo's own ini table is wrong. That is a defect in the tree, not an absent tool, so it is a 1 and never a 77.
     contract_skips = parse_contract_skips(out)
@@ -1621,9 +2194,22 @@ def main(argv: list[str]) -> int:
         print(out, file=sys.stderr)
         print("\n%s✗%s %s" % (RED, NC, problem), file=sys.stderr)
         emit_junit_findings(junit_path)
-        return EXIT_FAIL
-
-    if slow_ratchet(junit_path, pytest_bin, root) != 0:
+    if problem or slow_ratchet(junit_path, pytest_bin, root) != 0:
+        record_red(
+            root,
+            basis,
+            out=out,
+            returncode=returncode,
+            collected=collected,
+            corpus=corpus,
+            min_tests=MIN_TESTS,
+            junit=junit_path,
+            relpaths=[
+                str(f.relative_to(root)) for d in test_dirs for f in sorted(d.glob(TEST_GLOB))
+            ],
+            whole=True,
+            digest=selection.digest if selection is not None else None,
+        )
         return EXIT_FAIL
     write_scope(
         root,
@@ -1633,6 +2219,8 @@ def main(argv: list[str]) -> int:
             "collected": collected,
             "mapDigest": selection.digest if selection is not None else None,
         },
+        basis=basis,
+        complete=True,
     )
     print(
         "%s✓%s %d test(s) collected and passed (corpus %d, floor %d)"
@@ -1641,7 +2229,7 @@ def main(argv: list[str]) -> int:
     return EXIT_OK
 
 
-def run_impact(pytest_bin: str, root: pathlib.Path, selection) -> int:
+def run_impact(pytest_bin: str, root: pathlib.Path, selection, basis: Basis | None = None) -> int:
     """Judge an impact selection with the same three floors as a full run, scaled to it: the corpus is the selected files' own test functions, collection must reach it, and floor 1 is `impact_floor` of the smoke files inside it."""
     relpaths = list(selection.files)
     files = [root / rp for rp in relpaths]
@@ -1667,21 +2255,25 @@ def run_impact(pytest_bin: str, root: pathlib.Path, selection) -> int:
     (
         root / ".ci" / "cache" / "quality-pytest" / pytest_slow_ratchet.phases_path(junit_path).name
     ).unlink(missing_ok=True)
-    returncode, out = run_pytest(
-        pytest_bin,
-        root,
-        [
-            "-n",
-            str(jobs()),
-            "--dist",
-            "loadgroup",
-            "--junitxml",
-            str(junit_path),
-            *phase_args(junit_path),
-            *relpaths,
-        ],
-        timeout_s=whole_corpus_timeout_s(),
-    )
+    red_names = pytest_red_names.red_names_path(junit_path)
+    (root / ".ci" / "cache" / "quality-pytest" / red_names.name).unlink(missing_ok=True)
+    with pytest_red_names.announce(red_names):
+        returncode, out = run_pytest(
+            pytest_bin,
+            root,
+            [
+                "-n",
+                str(jobs()),
+                "--dist",
+                "loadgroup",
+                "--junitxml",
+                str(junit_path),
+                *phase_args(junit_path),
+                *pytest_red_names.red_args(junit_path),
+                *relpaths,
+            ],
+            timeout_s=whole_corpus_timeout_s(),
+        )
     collected, passed = parse_counts(out)
     contract_skips = parse_contract_skips(out)
     if contract_skips:
@@ -1701,8 +2293,20 @@ def run_impact(pytest_bin: str, root: pathlib.Path, selection) -> int:
         print(out, file=sys.stderr)
         print("\n%s✗%s %s" % (RED, NC, problem), file=sys.stderr)
         emit_junit_findings(junit_path)
-        return EXIT_FAIL
-    if slow_ratchet(junit_path, pytest_bin, root) != 0:
+    if problem or slow_ratchet(junit_path, pytest_bin, root) != 0:
+        record_red(
+            root,
+            basis,
+            out=out,
+            returncode=returncode,
+            collected=collected,
+            corpus=corpus,
+            min_tests=floor,
+            junit=junit_path,
+            relpaths=relpaths,
+            whole=False,
+            digest=selection.digest,
+        )
         return EXIT_FAIL
     write_scope(
         root,
@@ -1714,6 +2318,7 @@ def run_impact(pytest_bin: str, root: pathlib.Path, selection) -> int:
             "collected": collected,
             "mapDigest": selection.digest,
         },
+        basis=basis,
     )
     print(
         "%s✓%s %d test(s) collected and passed (impact: %d of %d file(s), corpus %d, floor %d)"
@@ -1723,4 +2328,8 @@ def run_impact(pytest_bin: str, root: pathlib.Path, selection) -> int:
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    # The accepted set IS what `unknown_args` accepts (the same two tuples), so the two cannot drift. `main` keeps its own refusal, with the hint for a named test, for in-process callers; this one runs first on the command line and exits 2, the contract's code.
+    gate_args.parse("check_pytest.py", sys.argv[1:], switches=FLAGS_ALONE, valued=FLAGS_WITH_VALUE)
     sys.exit(main(sys.argv[1:]))

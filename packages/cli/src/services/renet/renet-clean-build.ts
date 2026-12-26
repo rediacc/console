@@ -7,6 +7,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import * as fsSync from 'node:fs';
 import * as path from 'node:path';
 import type { MachineConfig } from '../../types/index.js';
+import { childOutput, passOnOutput } from '../core/child-output.js';
 import { outputService } from '../core/output.js';
 import {
   accountKeyId,
@@ -108,8 +109,9 @@ const realCleanBuildDeps: RenetCleanBuildDeps = {
       const child = spawn('bash', ['build.sh', 'dev'], {
         cwd,
         env,
-        stdio: ['ignore', 2, 2],
+        stdio: ['ignore', childOutput('stderr'), childOutput('stderr')],
       });
+      passOnOutput(child, 'stderr');
       child.on('error', reject);
       child.on('close', (code) =>
         code === 0 ? resolve() : reject(new Error(`bash build.sh dev exited ${code} in ${cwd}`))

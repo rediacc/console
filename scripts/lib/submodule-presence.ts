@@ -60,8 +60,7 @@ export function inCi(env: NodeJS.ProcessEnv = process.env): boolean {
 }
 
 export type SubmoduleVerdict =
-  | { state: 'present'; missing: [] }
-  | { state: 'absent-ci' | 'absent-local'; missing: string[] };
+  { state: 'present'; missing: [] } | { state: 'absent-ci' | 'absent-local'; missing: string[] };
 
 /**
  * The pure decision: which of `paths` are absent, and what that means here.

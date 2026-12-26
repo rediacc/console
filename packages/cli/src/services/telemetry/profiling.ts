@@ -2,12 +2,17 @@
  * Profiling Service - Pyroscope continuous profiling for CLI.
  *
  * Lazy-loads @pyroscope/nodejs to avoid loading native modules when not needed.
- * Opt-out: Set REDIACC_TELEMETRY_DISABLED=1 to disable.
+ * Opt-out: telemetry-switch.ts decides, for the start and while the profiler runs.
  */
 
 import { createRequire } from 'node:module';
 import { DEFAULTS } from '@rediacc/shared/config';
 import { isDevBuild } from '../../utils/platform.js';
+import { deviceSwitchedOff, isTelemetryDisabled } from './telemetry-switch.js';
+
+/** How often a running profiler looks at the device's switch. Profiles are sent every 60 seconds. */
+const SWITCH_CHECK_MS = 5000;
+let switchCheck: NodeJS.Timeout | undefined;
 
 /** Minimal interface for @pyroscope/nodejs methods we use. */
 interface PyroscopeModule {
@@ -66,9 +71,15 @@ function detectEnvironment(): string {
 }
 
 /**
- * Start CPU and heap profiling via Pyroscope.
+ * Start CPU and heap profiling via Pyroscope, with the credentials the account server handed out: the
+ * profile store sits behind the same login as the OTLP endpoint. No credential stands in this source.
  */
-export function startProfiling(commandName: string, environment?: string): void {
+export function startProfiling(
+  commandName: string,
+  credentials: { user: string; pass: string },
+  environment?: string
+): void {
+  if (isTelemetryDisabled()) return;
   try {
     const pyroscope = loadPyroscope();
     if (!pyroscope) return;
@@ -78,8 +89,8 @@ export function startProfiling(commandName: string, environment?: string): void 
     pyroscope.init({
       appName: DEFAULTS.TELEMETRY.SERVICE_NAME,
       serverAddress: DEFAULTS.TELEMETRY.PROFILING_ENDPOINT,
-      basicAuthUser: 'otlp',
-      basicAuthPassword: 'J3EPiN69oc1kOF0_KDNT8mUDIoFII9K0e8e1zg4UY3U',
+      basicAuthUser: credentials.user,
+      basicAuthPassword: credentials.pass,
       tags: {
         command: commandName,
         environment: env,
@@ -88,6 +99,11 @@ export function startProfiling(commandName: string, environment?: string): void 
 
     pyroscope.startCpuProfiling();
     pyroscope.startHeapProfiling();
+    // A daemon outlives the command that started it, so the switch is read again while it runs. The library sends the profile it holds when it stops; nothing follows after that.
+    switchCheck = setInterval(() => {
+      if (deviceSwitchedOff()) void stopProfiling();
+    }, SWITCH_CHECK_MS);
+    switchCheck.unref();
   } catch {
     // Fail silently, native module may not be available
   }
@@ -97,6 +113,7 @@ export function startProfiling(commandName: string, environment?: string): void 
  * Stop profiling and flush data.
  */
 export async function stopProfiling(): Promise<void> {
+  clearInterval(switchCheck);
   try {
     const pyroscope = loadPyroscope();
     if (!pyroscope) return;

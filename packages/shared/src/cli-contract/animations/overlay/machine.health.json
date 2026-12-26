@@ -1,0 +1,82 @@
+{
+  "command": "machine health",
+  "family": "health-check",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-listing",
+      "titleKey": "console.animations.cmd.machine-health.steps.read-listing.title",
+      "detailKey": "console.animations.cmd.machine-health.steps.read-listing.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "renet_run"]
+    },
+    {
+      "id": "check-repositories",
+      "titleKey": "console.animations.cmd.machine-health.steps.check-repositories.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "render-verdict",
+      "titleKey": "console.animations.cmd.machine-health.steps.render-verdict.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "name",
+      "required": true
+    },
+    "exitCode": {
+      "from": "output",
+      "path": "exitCode",
+      "required": true
+    },
+    "findings": {
+      "from": "output",
+      "path": "findings",
+      "required": true
+    },
+    "issues": {
+      "from": "output",
+      "path": "issues"
+    },
+    "repoHealth": {
+      "from": "output",
+      "path": "repo_health"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.machine-health.badge.healthy",
+      "summaryKey": "console.animations.cmd.machine-health.end.succeeded",
+      "next": "machine repair {name} --dry-run"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.machine-health.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "`renet list all --json` (list-all) and `repository_health --all --strict` emit no step events; only executor legs and the ticket step renderMachineHealth exist.",
+    "A warning (exit 1) or error (exit 2) verdict is a completed run with a nonzero exit code, not a failed run: no event separates the two, so the end state needs the verdict from output.",
+    "The checklist rows (findings) arrive only in the final output; no run_data events stream them one by one."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/machine/health.ts:280",
+      "packages/cli/src/commands/machine/health.ts:377",
+      "packages/cli/src/commands/machine/health.ts:397",
+      "packages/cli/src/commands/machine/health.ts:413",
+      "packages/cli/src/services/machine/machine-status.ts:69",
+      "packages/cli/src/services/executor/command-kind-session.ts:60",
+      "packages/cli/src/services/executor/command-kind-session.ts:88"
+    ]
+  }
+}

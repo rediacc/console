@@ -1,8 +1,6 @@
 ---
-title: Proxy et executor
-description: >-
-  Comment les commandes du navigateur et du client léger s'exécutent sans que
-  le client ne détienne jamais de clés SSH ni d'adresses machine
+title: Proxy et exécuteur
+description: Comment les commandes du navigateur et des clients légers s'exécutent par un service de commandes qui prouve son identité avant que quoi que ce soit lui soit envoyé
 category: Concepts
 tags:
   - security
@@ -10,75 +8,65 @@ tags:
 subcategory: architecture
 order: 4
 language: fr
-sourceHash: "7230a907205b8c84"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "72d84669efb947f6"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
-# Proxy et executor
+# Proxy et exécuteur
 
-Normalement, `rdc` s'exécute sur votre machine avec votre configuration et vos clés SSH, et se connecte directement à vos serveurs. Le modèle proxy scinde cela en deux : un client léger qui ne détient aucun secret, et un **executor** qui les détient et fait le travail. Le bouton Exécuter de la [console web](/fr/docs/web-console) et le flag `--proxy` du CLI sont tous deux des clients légers, et ils parlent le même protocole.
+Par défaut, `rdc` s'exécute sur la machine de l'opérateur avec sa configuration et ses clés SSH et se connecte directement aux serveurs. Le modèle proxy sépare cela en deux : un client léger et un **service de commandes** (l'exécuteur) qui effectue le travail. Le bouton Exécuter de la [console web](/fr/docs/web-console) et l'option `--proxy` de la CLI sont tous deux des clients légers et parlent le même protocole.
 
-## L'intention de la commande, pas la commande elle-même
+## Intention de commande
 
-Un client léger ne détient jamais de clé SSH, d'adresse machine ni de configuration déchiffrée. Quand il veut exécuter quelque chose, il n'envoie que l'intention de la commande : un identifiant pour la commande (son chemin dans le contrat CLI, par exemple `repo up`) plus les paramètres. L'executor recherche la commande dans le même contrat, la résout vers la fonction côté serveur correspondante, résout la machine cible depuis la configuration déchiffrée, puis l'exécute via sa propre connexion SSH. La sortie est renvoyée en flux au client.
+Un client léger envoie l'identifiant de la commande (son chemin dans le contrat de la CLI, par exemple `repo up`) et ses paramètres. Le service de commandes résout la commande dans le même contrat et l'exécute par sa propre connexion SSH. La sortie est renvoyée au client en flux.
 
-L'executor est le CLI lui-même, démarré en tant que serveur avec `rdc serve`. Le même binaire que les opérateurs utilisent sur un ordinateur portable devient l'outil qui exécute des commandes en leur nom. Il a deux modes de déploiement :
+Le service de commandes est la CLI démarrée comme serveur avec `rdc serve`, selon l'un de deux emplacements :
 
-- **`--mode daemon`** : s'exécute sur un hôte que vous contrôlez, enrôlé sans interface comme n'importe quel CLI (voir [Stockage de configuration](/fr/docs/config-storage)), il peut donc dériver la clé de configuration lui-même et n'a besoin d'aucune autorisation par session. C'est le niveau le plus strict : le SSH ne quitte jamais votre réseau.
-- **`--mode container`** : s'exécute dans un conteneur hébergé pour vous, propre à votre organisation. Il démarre sans aucune clé et ne peut rien faire tant qu'un client ne lui en accorde pas une pour la session. C'est le niveau le plus pratique.
+- **`--mode daemon`** s'exécute sur un hôte que l'organisation contrôle et s'enrôle comme n'importe quelle CLI (voir [Enrôlement et synchronisation](/fr/docs/config-storage-sync)). Le SSH ne quitte jamais le réseau de l'organisation, et aucun système de Rediacc ne voit de secret. Il exige `REDIACC_TOKEN` défini avec un jeton de compte disposant des portées `proxy:exec` et `audit:write`, créé par un propriétaire ou un administrateur, et il écoute sur `127.0.0.1` sauf si `--host` en décide autrement. Une adresse autre que de bouclage est refusée, sauf si `--tls-cert` et `--tls-key` sont fournis : le daemon sert alors du HTTPS, si bien que les jetons porteurs ne traversent jamais un réseau en clair.
+- **`--mode container`** s'exécute dans un conteneur que Rediacc héberge dans chaque région, avec un conteneur distinct pour chaque organisation. Il ne stocke aucune clé de configuration. Il ouvre des parties de la configuration dans sa mémoire vive pendant qu'il travaille : [ce qu'il ouvre, et pendant combien de temps](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
-## L'octroi de la CEK
+## Sessions hébergées
 
-Le stockage de configuration est à connaissance nulle : le serveur ne stocke jamais que des blobs chiffrés, et la clé de chiffrement de contenu (CEK) n'existe en clair que sur un client qui l'a déverrouillée. Un executor en mode conteneur doit donc se voir *accorder* la clé, et cet octroi ne doit à aucun moment l'exposer au serveur.
+Le service de commandes hébergé ne reçoit jamais la clé de l'organisation.
 
-Le déroulement : un navigateur déverrouillé ouvre une session avec l'executor, reçoit la clé publique de cette session, puis scelle la CEK pour cette session via X25519. Le blob scellé transite par le serveur de compte, mais celui-ci ne peut pas l'ouvrir, si bien que la connaissance nulle est préservée de bout en bout. L'executor déchiffre la CEK uniquement en mémoire vive, avec une expiration d'inactivité de 30 minutes ; rien n'est jamais écrit sur disque. Les requêtes de commande suivantes référencent la session accordée via l'en-tête `X-Config-Session`.
+1. **Identité prouvée.** Le service signe son offre de session, et le navigateur ou la CLI vérifie la signature par rapport à des clés intégrées au client. Une offre réécrite échoue à la vérification et rien ne lui est envoyé.
+2. **Session liée.** Le matériel envoyé pour une session, une organisation et une cible ne s'ouvre pas dans une autre.
+3. **Clés pour des parties de la configuration.** Pour chaque commande, le client envoie la commande, son approbation et les clés des parties de la configuration que le service ouvre pour elle. Le service conserve ces parties jusqu'à ce que la commande soit terminée. Le chat IA, les exécutions planifiées et le MCP distant ont [leurs propres règles](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+4. **Sortie scellée.** La sortie revient chiffrée : le serveur de compte et la périphérie ne transportent donc que du texte chiffré.
+5. **Limites.** Une session se termine après 30 minutes d'inactivité, après 8 heures au plus, et lorsque la configuration se verrouille dans le navigateur.
 
-Un détail compte pour l'audit : la même identité d'utilisateur couvre les trois étapes (ouverture de la session, octroi de la clé, exécution des commandes). Le serveur de compte ne transmet jamais son propre identifiant à l'executor. Pour chaque étape, il émet un token de courte durée attribué à l'utilisateur réel, et revérifie l'appartenance de cet utilisateur à chaque fois. L'executor vérifie le token qui lui est présenté avant d'agir. Un octroi effectué par un utilisateur ne peut pas être utilisé par un autre.
+Une session appartient à une autorisation et à une équipe. Un utilisateur présent dans deux équipes obtient deux sessions avec deux configurations, et la configuration d'une équipe n'est jamais servie à l'autre. Une autorisation dure 30 minutes à partir de sa dernière utilisation. Lorsque l'exécuteur ne connaît plus une session (`EXECUTOR_SESSION_UNKNOWN`, par exemple après un redémarrage), la CLI en ouvre une nouvelle et relance la commande une fois.
 
-La moitié « state » d'une configuration (les données d'exécution locales à l'hôte) ne transite jamais dans le blob de configuration, elle n'atteint donc jamais un executor par ce chemin non plus.
+Les commandes dangereuses portent une approbation signée par la clé d'approbation du membre pour exactement cette commande, et le service exécute chaque approbation une seule fois. Le travail sans surveillance, comme les routines planifiées et les autorisations d'agent, reçoit les machines et les dépôts approuvés pour lui, avec la clé SSH, les paramètres et la partie d'état de la configuration.
 
-## Ce qui peut passer par un proxy
+## Modifications de la configuration
 
-Toutes les commandes n'ont pas de sens à distance. Chaque commande du contrat porte un flag `proxyCapable`, que l'executor applique côté serveur, indépendamment de toute configuration de politique :
+Une commande qui ajoute un dépôt à la configuration, comme `repo create` ou `repo fork`, enregistre la modification dans le magasin de configuration avant de toucher à une machine. `repo delete` agit d'abord sur la machine et modifie la configuration ensuite. Si cette modification ne peut pas être enregistrée, l'entrée reste, et un second `rdc repo delete` sans `--proxy` règle la situation. Le service hébergé ne détient aucune clé permettant d'enregistrer une configuration. Il renvoie la modification, et le navigateur ou `rdc` la vérifie et l'enregistre, dans les limites de ce que l'équipe du membre peut modifier. Une modification simultanée depuis un autre appareil est fusionnée puis retentée. Une modification faite par MCP distant attend, scellée, qu'une personne l'approuve dans le navigateur. Lorsqu'un nouveau dépôt ne peut pas être enregistré, la commande s'arrête avant tout travail sur une machine et signale `CONFIG_WRITE_UNAVAILABLE` ou `CONFIG_WRITE_FAILED`, de sorte qu'aucun volume ni fork n'existe sans entrée de configuration. Un délai dépassé ou un flux interrompu ne supprime jamais l'entrée d'un dépôt dont la tâche pourrait encore tourner. Une commande qui écrit échoue aussi avec `AUDIT_UNAVAILABLE` lorsque son événement d'audit ne peut pas être livré.
 
-- Les **commandes du plan machine, non interactives** (déploiement, sauvegarde, statut, logs, etc.) sont compatibles avec le proxy.
-- Les **commandes du plan configuration** ne le sont pas : elles modifient la configuration, ce qui sur ce chemin reste le travail du navigateur (la console web les route plutôt vers son éditeur de configuration).
-- Les **commandes interactives** (terminaux, sessions VS Code) ne le sont pas : il n'y a pas de TTY sur ce fil.
-- Les **commandes de transfert côté client** (`rdc repo sync`) ne le sont pas : elles déplacent des données entre le système de fichiers du *client* et une machine, et l'executor n'a pas accès aux fichiers du client.
+## Ce qui peut s'exécuter par un proxy
 
-La console web lit le même flag pour décider si une commande obtient un bouton Exécuter, mais l'executor refuse les commandes non compatibles quoi que le client envoie.
+Chaque commande du contrat porte un indicateur `proxyCapable`, et le service de commandes l'applique quoi que le client envoie.
 
-## L'executor simulé
+| Type de commande | Compatible proxy |
+|---|:---:|
+| Plan machine, non interactif (déploiement, sauvegarde, état, journaux) | Oui |
+| Plan configuration, marquées dans le contrat pour l'usage à distance (comme `config show`, `config set`, `machine add`) | Oui |
+| Plan configuration, non marquées (comme `config edit` ; la console web les route vers son éditeur de configuration) | Non |
+| Interactif (terminaux, sessions VS Code) | Non, il n'y a pas de TTY |
+| Transferts côté client comme `rdc repo sync` | Non, l'exécuteur n'a pas accès aux fichiers du client |
 
-En développement, quand aucun executor réel n'est configuré, le serveur de compte répond lui-même aux requêtes de commande avec des flux simulés et des données clairement fictives (noms de ressources préfixés par `mock-`). Cela permet d'exercer l'ensemble de la console, formulaires, flux et rendu des résultats compris, sans machine ni déverrouillage. L'exécution réelle nécessite un véritable executor.
+La console web lit le même indicateur pour décider si une commande obtient un bouton Exécuter.
 
-## Restreindre l'origine des connexions de l'executor
+## Machines connues et accès
 
-Le bucket `access` de la configuration contient les plages sources IPv4 et IPv6 autorisées pour les clés SSH. Les plages peuvent être définies pour toute la configuration, par clé et par machine, de sorte qu'une machine n'accepte une clé que depuis les adresses d'où son executor se connecte.
+Le service de commandes refuse une machine sans identité d'hôte enregistrée (`SSH_HOST_KEY_UNPINNED`). Enregistrez-la une fois avec `rdc machine scan-keys <machine>`, ou confirmez l'empreinte dans la console web. Les passes de machine, les restrictions d'adresse source et leurs erreurs sont décrites dans [Accès et passes de machine](/fr/docs/proxy-and-executor-access).
 
-- `rdc config access add <key> --public-key ... --hosted-executor` enregistre une clé et rattache les deux plages de l'executor hébergé : `104.28.0.0/16` et `2a09:bac0::/29`. Ce sont des plages de sortie Cloudflare observées, et non une liste publiée par Cloudflare ; elles peuvent donc changer.
-- `rdc machine access set <machine> --key <key>` affecte une clé à une machine ; `--ipv4`, `--ipv6` et `--clear-ranges` ajustent les plages de cette machine.
-- `rdc machine access push <machine>` écrit les lignes d'accès sur la machine, et `--dry-run` affiche le résultat sans rien modifier.
-- `rdc machine access show <machine>` affiche les lignes d'accès en vigueur.
+## Tâches
 
-`machine setup` réapplique les lignes d'accès, ce qui permet à une machine reconstruite de retrouver ses restrictions.
-
-Un push qui verrouillerait la session SSH en cours, parce que son adresse se situe hors des plages de la clé utilisée, est refusé avec `ACCESS_LOCKOUT`, et rien n'est écrit. Un push est refusé avec `ACCESS_FILE_CHANGED` lorsque le fichier a changé sur la machine entre-temps ; rien n'a été appliqué, le push peut donc être relancé sans risque.
-
-## Jobs, tickets et interrogation
-
-Chaque commande du plan machine s'exécute sur la machine comme un job : une unité systemd que renet gère, avec son statut et son journal d'événements conservés dans un spool sur la machine. Une connexion coupée n'arrête donc jamais le travail, et n'importe quel client peut reprendre le job grâce à son identifiant.
-
-- **La fenêtre d'attachement.** L'exécuteur diffuse les événements d'un job pendant 20 secondes au plus, avec une ligne de pulsation toutes les 10 secondes tant que le flux reste silencieux. Un job qui se termine dans la fenêtre renvoie son résultat dans la même requête. Un job plus long renvoie un résultat avec `state: running` et l'identifiant du job, après une ligne `job` qui porte la machine et les jobs en chevauchement éventuels.
-- **L'interrogation.** Le client demande ensuite à `GET /v1/jobs/<id>/poll` les événements postérieurs à la dernière ligne vue, avec le statut du job, et espace ses requêtes quand les réponses restent vides. `POST /v1/jobs/<id>/cancel` annule le job. Les deux routes appliquent la même politique que la commande qui a lancé le job, et l'interrogation qui voit la première un état terminal écrit l'événement d'audit une seule fois.
-- **Les tickets.** Chaque invocation écrit aussi un ticket dans le dossier de configuration de la CLI (`jobs/<config>.jsonl`). `rdc job wait <id>` attend un job et se termine avec son code de sortie ; `rdc job list`, `status`, `logs`, `cancel` et `gc` gèrent le reste. Ctrl-C pendant un suivi détache sans annuler et sort avec 130. Un suivi dont la connexion n'a pas pu être rétablie sort avec 16 et conserve le ticket.
-- **Les étapes.** Le travail qui suit un job, comme enregistrer un résultat dans la configuration ou afficher une liste, est une étape inscrite dans le ticket et dans le spool. Une étape s'exécute une fois, là où l'on voit le job se terminer en premier : la commande elle-même, `rdc job wait`, l'avis affiché par la commande suivante ou l'interrogation de l'exécuteur. La réclamation se fait sur la machine, si bien que deux observateurs n'exécutent jamais la même étape.
-- **Les chevauchements.** Un démarrage qui chevauche un job actif sur le même dépôt ou la même machine affiche un avertissement avec la commande qui s'attache au job actif. Quand la politique de chevauchement refuse le démarrage, la commande se termine avec 15 (`BUSY`), et le refus indique les jobs en chevauchement dans `overlaps`.
-- **Les étapes pendant l'absence du client.** Une étape de succès ne s'exécute que lorsque le job est `succeeded`, et une étape d'échec, comme un retour arrière, seulement lorsqu'il est `failed` ou annulé. Quand un job se termine dans la fenêtre d'attachement, l'exécuteur garde l'attachement même si son client se déconnecte et exécute les étapes, de sorte qu'une commande courte dont le client a perdu la réponse termine tout de même ses étapes. Les étapes ne s'exécutent que pour un observateur dont la configuration correspond à celle qui a lancé le job (l'exécuteur qui garde l'attachement les exécute sous cette configuration, la condition est donc remplie) ; toute autre configuration affiche `N steps pending for config <name>`. L'avis de la commande suivante exécute les étapes en attente pendant 20 secondes au plus après la sortie de cette commande, et seulement dans une exécution texte interactive. Avec `-o json`, `-q` ou MCP, il n'exécute rien et écrit `steps pending: rdc job wait <id>` sur stderr. Tant qu'aucun observateur n'a vu le job se terminer, le service continue de tourner, mais les étapes attendent : les noms DNS, la synchronisation des certificats et la liste des URL après `repo up`, les plannings de sauvegarde d'un fork, d'une migration ou d'une restauration, et l'enregistrement de base qui fait du prochain push un delta. `rdc job list` affiche `steps pending` jusqu'à leur exécution.
-- **Les exceptions.** Les commandes interactives (`term connect`, `repo tunnel`, `vscode connect`, `repo exec -i` et `repo logs -f`), les transferts côté client (`repo sync upload`, `download` et `status`, ainsi que `backup upload` et `download`), les commandes `job`, `serve`, `vscode serve status` et `stop`, et les commandes qui ne font aucun appel à renet, comme `cluster kubeconfig` et `machine access push`, ne s'exécutent pas comme des jobs. Les tronçons OpenTofu locaux de `machine provision` et `deprovision` s'exécutent sur le client comme avant. Toute autre commande du plan machine est un job.
-- **La rétention.** Un job en lecture seule terminé est gardé une heure, tout autre job terminé sept jours. Un job dont une étape n'a été réclamée par personne est gardé sept jours quelle que soit sa classe, et un job en cours n'est jamais supprimé. Le spool contient au plus 2000 jobs terminés et 256 Mio, les plus anciens partant d'abord ; les plafonds épargnent un job dont une étape n'a pas été prise en charge jusqu'à la fin de ses sept jours. Le nettoyage se déclenche au démarrage d'un job, une fois par heure au plus. L'unité systemd du job est arrêtée à la première lecture d'état ou passe de nettoyage qui le voit terminé.
+Chaque commande du plan machine s'exécute comme une tâche sur la machine : une connexion interrompue n'arrête donc jamais le travail. Les tâches courtes renvoient leur résultat dans la même requête, et les plus longues renvoient un identifiant de tâche à interroger ou à attendre. Voir [Tâches, tickets et interrogation](/fr/docs/proxy-and-executor-jobs).
 
 ## Voir aussi
 
-- [Console Web](/fr/docs/web-console), le client navigateur construit sur ce modèle
-- [Stockage de configuration](/fr/docs/config-storage), le store à connaissance nulle que protège la CEK
+- [Console web](/fr/docs/web-console)
+- [Stockage de configuration](/fr/docs/config-storage)
+- [Modèle de sécurité](/fr/docs/security-model)

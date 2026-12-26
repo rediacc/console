@@ -1,6 +1,6 @@
 """Three more evidence shapes `--tick` accepts, and a log of every refusal (agent/plans/PLAN-stop-hook-retro-20260924.md R.8).
 
-On 2026-09-24, 22 of 94 tick calls were refused. Four spelled the exit code `rc=0`, about eight quoted an operator `/ask` answer by its time, and about eight cited a real file by its bare basename. Each shape is checked, not trusted: a basename must name exactly one tracked file, and `ASKED:<minute>` must match an AskUserQuestion result in the lead's own transcript. The paired inverse keeps "done, works" refused.
+On 2026-09-24, 22 of 94 tick calls were refused. Four spelled the exit code `rc=0`, about eight quoted an operator `/r-ask` answer by its time, and about eight cited a real file by its bare basename. Each shape is checked, not trusted: a basename must name exactly one tracked file, and `ASKED:<minute>` must match an AskUserQuestion result in the lead's own transcript. The paired inverse keeps "done, works" refused.
 """
 
 from __future__ import annotations
@@ -217,7 +217,7 @@ def test_r20_inverse_a_fabricated_sha_is_refused_in_one_call_per_root(wl):
 
 
 def test_r21_the_refusal_names_every_shape_and_the_newest_ask_minute(wl):
-    """CONTROL, tick-refusals rows 1 to 3 (16:05:52Z to 16:07:30Z): the lead wrote "operator /ask 2026-09-24T16:0xZ" three times, because the refusal never named `ASKED:` or `rc=N`."""
+    """CONTROL, tick-refusals rows 1 to 3 (16:05:52Z to 16:07:30Z): the lead wrote "operator /r-ask 2026-09-24T16:0xZ" three times, because the refusal never named `ASKED:` or `rc=N`."""
     older = time.strftime("%Y-%m-%dT%H:%M:05.000Z", time.gmtime(time.time() - 3000))
     newest = time.gmtime(time.time() - 1200)
     plant_ask(wl, older)

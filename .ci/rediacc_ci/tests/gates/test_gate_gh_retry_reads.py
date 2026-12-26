@@ -1,6 +1,6 @@
 """check:ci-gh-retry-reads (PLAN-gh-retry G9): every non-test GitHub read through `gh` retries a transient fault.
 
-WHAT IS PROVED HERE, AND AGAINST WHAT. The gate's own `--selftest` proves its helpers on fixture text. These tests drive the REAL entry point, by path, against (a) the real tree and (b) a scratch COPY of the real `.ci` and `.claude` Python trees (every SCAN_ROOT, G13 widened it to `.claude/hooks` and `.claude/rediacc_hooks`) and the baseline under `tmp_path`, where a one-shot read can be planted into a real module's text without ever writing a tracked file (the hazard `check:ci-gate-test-real-file-plants` exists for). The gate is pointed at the copy with
+WHAT IS PROVED HERE, AND AGAINST WHAT. The gate's own `--selftest` proves its helpers on fixture text. These tests drive the REAL entry point, by path, against (a) the real tree and (b) a scratch COPY of the real modules the detector parses, out of every SCAN_ROOT (G13 widened it to `.claude/hooks` and `.claude/rediacc_hooks`), and the baseline under `tmp_path`, where a one-shot read can be planted into a real module's text without ever writing a tracked file (the hazard `check:ci-gate-test-real-file-plants` exists for). The gate is pointed at the copy with
 `--root`.
 
 Both directions every time: the plant must red, and the same tree without it must be green, so a gate that reds everything and a gate that reds nothing both fail here.
@@ -40,22 +40,37 @@ def _planted_one_shot_read(tag):
 
 
 def _run(*args: str, root: pathlib.Path | None = None) -> harness.RunResult:
-    argv = [sys.executable, SCRIPT, "--quiet-writes", *args]
-    if root is not None:
-        argv += ["--root", str(root)]
-    return harness.run(argv, timeout=180)
+    """PLAN-ciquick-cpu.md W17: a run over a copied tree skips the gate's `controls_first` (`harness.without_controls`); the `--selftest` case and the one real-tree run keep them, as check:ci-gh-retry-reads does.
+
+    A run over a copy drives the Python half's own entry. The driver would add the shell half over the REAL repository, which no case here reads; `_driver` is the one run that proves `--root` passes through it."""
+    if root is None:
+        return harness.run([sys.executable, SCRIPT, "--quiet-writes", *args], timeout=180)
+    argv = [sys.executable, "-m", "rediacc_ci.quality.gh_retry_reads", "--quiet-writes", *args]
+    return harness.run(
+        harness.without_controls([*argv, "--root", str(root)]),
+        cwd=str(paths.from_root(".ci")),
+        timeout=180,
+    )
+
+
+def _driver(root: pathlib.Path) -> harness.RunResult:
+    argv = [sys.executable, SCRIPT, "--quiet-writes", "--root", str(root)]
+    return harness.run(harness.without_controls(argv), timeout=180)
 
 
 def _copy_tree(dst: pathlib.Path) -> pathlib.Path:
-    """The real `.ci/rediacc_ci` and `.ci/scripts` Python files plus the baseline, at the same relative paths."""
+    """The real modules the detector parses, plus the baseline, at the same relative paths. Every other module is dropped before the parse and can hold no site, so the copy yields the sites of the whole tree from a tenth of its files. A root with no such module still sends its first one, because a root that contributes nothing is VACUOUS."""
     real = paths.repo_root()
-    for rel in g.SCAN_ROOTS:
-        for src in (real / rel).rglob("*.py"):
-            if "__pycache__" in src.parts:
-                continue
-            out = dst / src.relative_to(real)
-            out.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src, out)
+    files = g.corpus(real)
+    keep = {rel for rel, text in files.items() if g.may_spawn_gh(text)}
+    for scan in g.SCAN_ROOTS:
+        mine = sorted(rel for rel in files if g.root_of(rel) == scan)
+        if mine and not keep.intersection(mine):
+            keep.add(mine[0])
+    for rel in keep:
+        out = dst / rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(files[rel], encoding="utf-8")
     base = dst / g.BASELINE_REL
     base.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(real / g.BASELINE_REL, base)
@@ -126,6 +141,11 @@ def test_planted_one_shot_read_reds_and_its_removal_greens(gate, tmp_path):
     gate.assert_contains(red.err, "_planted_one_shot_read: a one-shot gh api GET (no retry)")
     gate.assert_contains(red.err, "Do not add it to the baseline")
     gate.ok("a one-shot read planted into %s reds, naming the function and the fix" % PLANT_REL)
+    driven = _driver(root)
+    gate.assert_exit(1, driven, "the same planted copy through the driver")
+    gate.assert_contains(driven.err, "_planted_one_shot_read: a one-shot gh api GET (no retry)")
+    gate.assert_contains(driven.err, "python half rc=1, shell half rc=0")
+    gate.ok("the driver hands --root to the Python half and keeps its red")
 
     target.write_text(
         clean + ONE_SHOT.replace('subprocess.run(["gh", ', "gh_retry.gh(["), encoding="utf-8"
@@ -178,6 +198,27 @@ def test_unhooking_a_claude_hooks_retry_reds_exactly_its_reads(gate, tmp_path):
     verbs = sorted(line.split(": a one-shot gh ", 1)[1].split(" (", 1)[0] for line in found)
     gate.assert_eq(verbs, ["pr list", "pr view", "repo view"], "the unhooked hook's findings")
     gate.ok("unhooking refresh_pr_body's retry reds exactly its three reads, not its PATCH")
+
+
+def test_the_entry_refuses_an_unknown_or_unvalued_flag_and_names_every_accepted_one(gate):
+    """e88766cd.2: the entry's `switches` and `valued` lists decide which argv reaches the gate, so a flag dropped from them (or a bogus one) must be named, not silently ignored."""
+    accepted = (
+        "--selftest",
+        "--quiet-writes",
+        "--init-baseline",
+        "--write-baseline",
+        "--root <value>",
+        "--shell-root <value>",
+    )
+    bogus = _run("--bogus-flag")
+    gate.assert_exit(2, bogus, "an unknown flag")
+    gate.assert_contains(bogus.err, "unknown argument '--bogus-flag'")
+    unvalued = _run("--root")
+    gate.assert_exit(2, unvalued, "--root with no value")
+    gate.assert_contains(unvalued.err, "--root needs a value")
+    for flag in accepted:
+        gate.assert_contains(bogus.err, flag)
+    gate.ok("an unknown flag and a missing value exit 2 naming the six accepted flags")
 
 
 def test_a_scan_root_missing_from_the_tree_is_vacuous(gate, tmp_path):
@@ -239,6 +280,24 @@ def test_missing_baseline_is_refused_not_read_as_empty(gate, tmp_path):
     gate.assert_exit(1, result, "no baseline file")
     gate.assert_contains(result.err, "cannot read the baseline")
     gate.ok("a missing baseline is refused, never read as empty")
+
+
+def test_the_copy_and_the_text_filter_lose_no_site(gate, tmp_path):
+    """What lets the cases above run on a part of the tree: the copy yields exactly the real tree's sites, and the substring test in front of `_MAY_SPAWN_GH` never rejects a module the pattern admits."""
+    real = g.corpus(paths.repo_root())
+    copied = g.corpus(_copy_tree(tmp_path / "tree"))
+    gate.assert_eq(
+        g.judge(copied, g.ALLOWED).sites == g.judge(real, g.ALLOWED).sites,
+        True,
+        "the copy's sites are the real tree's",
+    )
+    assert len(copied) < len(real), "the copy still holds the whole tree"
+    wrong = [r for r, s in real.items() if g.may_spawn_gh(s) != bool(g._MAY_SPAWN_GH.search(s))]
+    gate.assert_eq(wrong, [], "modules the substring test and the pattern disagree on")
+    for text in ('["gh"]', "['gh']", "import ghx", "x.gh_retry"):
+        gate.assert_eq(g.may_spawn_gh(text), True, "a spelling the pattern admits: %s" % text)
+    gate.assert_eq(g.may_spawn_gh('"high"'), False, "a word that only ends in gh")
+    gate.ok("%d of %d modules carry every site" % (len(copied), len(real)))
 
 
 def test_shapes_seen_on_the_real_tree(gate):

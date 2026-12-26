@@ -10,22 +10,22 @@ tags:
 subcategory: resilience
 order: 6
 language: tr
-sourceHash: "8817b7a0a9304cd0"
+sourceHash: "deb68d9e91d5ad5a"
 sourceCommit: "b8e332b73573133a282b5c508bc049af1fbeb581"
 ---
 
 > **Işıklar Söndüğünde İşletmeniz Açık Kalır.**
 
-**Not:** Bu, Rediacc'ın bu sorunu nasıl çözebileceğini gösteren bir **kullanım örneğidir**. Bir startup olarak bu senaryolar, tamamlanmış vaka çalışmalarından ziyade potansiyel uygulamaları temsil ediyor.
+**Not:** Bu, Rediacc'ın bu sorunu nasıl çözebileceğini gösteren bir **kullanım örneğidir**. Rediacc bir startup'tır ve bu senaryolar tamamlanmış vaka çalışmaları değil, potansiyel uygulamalardır.
 
-**Kriz Senaryosu:** 28 Nisan 2025'te İspanya ve Portekiz'i etkileyen, Fransa'daki hasarlı bir iletim hattının tetiklediği büyük bir elektrik kesintisi. Elektrik kesintisi kritik BT altyapısını çökerterek büyük bankaların ve teknoloji şirketlerinin sistemlerine erişimlerini kaybetmelerine neden oldu.
+**Kriz Senaryosu:** 28 Nisan 2025'te İspanya ve Portekiz'i etkileyen, İspanya şebekesindeki gerilimin hızla yükselmesinin ardından yaşanan büyük bir elektrik kesintisi. Elektrik kesintisi kritik BT altyapısını çökerterek büyük bankaların ve teknoloji şirketlerinin sistemlerine erişimlerini kaybetmelerine neden oldu.
 
 ## Sorun
 
 İberya elektrik şebekesi feci bir arıza kademesiyle karşı karşıya kaldı:
 
-* **Fransa'nın güneybatısındaki bir yangın** kritik bir iletim hattına zarar verdi 
-* Sınır ötesi ara bağlantıların **aniden kopmasından** kaynaklanan hasar 
+* **Şebekedeki gerilim** hızla ve kontrolsüz biçimde **yükseldi**
+* Çoğu İspanya'da olan elektrik santralleri **birbiri ardına devre dışı kaldı**
 * İspanya ve Portekiz Avrupa şebekesinden **elektriksel olarak izole edildi**
 
 **İşletmeler Üzerindeki Etkisi:** 
@@ -41,24 +41,24 @@ sourceCommit: "b8e332b73573133a282b5c508bc049af1fbeb581"
 ## Krizin Etkisi
 
 BT hizmetindeki kesinti şunlara yol açtı: 
-* **Finansal sistemin çökmesi** ve tahmini 4,5 milyar Euro işlem gecikmesi 
-* Kritik iş verilerine 14 saatten fazla erişilemez hale geliyor 
+* Ülke genelinde **finansal işlemler gecikti**
+* Kritik iş verilerine saatlerce ulaşılamadı
 * Büyük e-ticaret platformları tamamen kapanıyor 
 * Müşteri hizmetleri sistemleri birden fazla sektörde başarısız oluyor
 
 ## Rediacc Çözümü
 
-Rediacc'ın kıtalar arası kopyalama çözümünü uygulayan büyük bir İspanyol bankacılık grubu, kriz boyunca faaliyetlerini sürdürdü:
+Bir banka, başka bir kıtadaki ikinci bir merkezle şöyle hazırlanabilir:
 
 ![Banking Continuity During Blackout](/img/blackout-continuity.svg)
 
 ### 1. **Kıtalararası Veri Yansıtma** 
-* Temel bankacılık veritabanları ve işlem sistemleri Amerika Birleşik Devletleri'ndeki veri merkezlerine **sürekli olarak kopyalanıyor olurdu** 
-* Müşteri verileri ve işlem kayıtları, bağlantınızın ve veri hacminizin izin verdiği çoğaltma gecikmesi içinde senkronize kalırdı
+* Temel bankacılık veritabanlarının kopyaları **bir takvime göre** Amerika Birleşik Devletleri'ndeki veri merkezlerine gider
+* Her kopya, son çalıştırması kadar eskidir. Sonraki değişiklikler içinde yoktur
 
 ### 2. **Sorunsuz Operasyonel Geçiş** 
-* İspanyol sunucular güç kaybettiğinde trafik **otomatik olarak ABD merkezli sistemlere yönlendirilirdi** 
-* Müşteriler, şebeke arızası kadar uzun süren bir kesinti yerine, yönlendirme tamamlanana kadar yalnızca kısa bir kesinti fark ederdi
+* İspanya'daki sunucular elektriksiz kalınca ekip ABD sunucularında **kopyaları başlatır** ve alan adını oraya yönlendirir
+* Müşteriler, kopyalar çalışana ve alan adı geçene kadar bir kesinti görür
 
 ### 3. **Uzaktan Hizmete Devam Etme** 
 * Etkilenmeyen ülkelerdeki çağrı merkezleri, kopyalanan sistemlere erişip müşteri desteğini sürdürebilirdi 
@@ -67,11 +67,11 @@ Rediacc'ın kıtalar arası kopyalama çözümünü uygulayan büyük bir İspan
 ## Potansiyel Sonuç
 
 **İş Sürekliliği:** 
-* Rakipler 14 saatten fazla çevrimdışı kaldı. Bu mimariyi kullanan bir banka ise aynı süre boyunca hizmet vermeye devam ederdi
+* Başka bir bölgede kopyası olan bir banka, yerelde elektrik hâlâ yokken müşterilerine yeniden hizmet verebilir
 
 **Hizmet Sürekliliği:** 
 * İkinci bir bölgesi olmayan kurumlar bunu yapamazken, o işlemleri işlemeye devam edebilirdi
 
 **Finansal Koruma:** 
 * Bir ödeme sisteminin devre dışı kaldığı her saat için biriken işlem başarısızlığı kayıplarından kaçınılırdı 
-* Hiçbir veri kaybolmaz veya bozulmazdı, dolayısıyla herhangi bir kurtarma işlemine gerek kalmazdı
+* Son kopyadan sonra yapılan değişiklikler, elektrik gelene kadar İspanya'daki sunucularda kalır

@@ -14,7 +14,8 @@
  * Invariant: every primitive leaf in schemas.ts MUST resolve to a template
  * entry here (exact, wildcard, or a registered ancestor container), except the
  * envelope fields the coverage gate explicitly excludes (schemaVersion, id,
- * version, encryption). The CI gate `check:ci-schema-coverage`
+ * version, encryption) and the local-only `policy` ceiling a remote config
+ * refuses (coverage.ts LOCAL_ONLY_EXCLUSIONS). The CI gate `check:ci-schema-coverage`
  * (scripts/gates/check-schema-coverage.ts) walks RdcConfigSchema and fails closed on
  * any Zod leaf introduced without a registry entry — and on any registry entry
  * whose template no longer matches a schema node (stale residue).
@@ -36,7 +37,7 @@ export interface SensitivityMeta {
   redactAs?: string;
   /** Include in server-side field-commitment envelope. Default: true for non-public. */
   commit?: boolean;
-  /** Encrypt this value in the local file when encryption.mode === 'master-password'. Default: true for secret/credential. */
+  /** Seal this value in the local file whenever the config is sealed (any encryption.mode but 'plaintext'). Default: true for secret/credential. */
   encryptAtRest?: boolean;
 }
 
@@ -85,13 +86,30 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   '/credentials/ssh/knownHosts': { kind: 'pii' },
   '/credentials/cfDnsApiToken': { kind: 'secret' },
 
-  // ── Authorization policy (executor-enforced) ───────────────────────────── Registered as a single leaf: the whole document is one committed value, so ANY edit to ANY rule changes the commitment and a push that rewrites the rules without knowing the current value is rejected by the server.
-  //
-  // Not 'public' (public fields are excluded from pathsToCommit, which would leave the rules tamper-able) and not 'secret' either: the threat here is not someone reading the rules, it is someone quietly rewriting them.
-  '/policy': { kind: 'identifier' },
-
-  // ── Access (SSH keys rdc installs on machines, with their source ranges) ── One committed value for the whole subtree, for the reason '/policy' is: the threat is a push that quietly rewrites who may log in from where (adds a key, widens a range), so ANY edit changes the commitment and a push made without knowing the current value is rejected.
+  // ── Access (SSH keys rdc installs on machines, with their source ranges) ── One committed value for the whole subtree: the threat is a push that quietly rewrites who may log in from where (adds a key, widens a range), so ANY edit changes the commitment and a push made without knowing the current value is rejected.
   '/access': { kind: 'identifier' },
+
+  // ── Console recipes (PLAN-console-command-line.md D7) ── One committed value for every recipe: a recipe is a list of commands the console runs, so a push that rewrites one without knowing the current value is rejected, as for /access.
+  '/console/recipes': { kind: 'identifier' },
+
+  // ── AI provider profiles (PLAN-console-ai-providers.md D2) ── The key and every header value are secrets (a header can carry the auth, as `cf-aig-authorization` does on a Cloudflare AI Gateway BYOK profile): encrypted at rest, and each one committed, so a push that rewrites one without knowing its current value is rejected. The rest of a profile and the default's name are public.
+  '/ai/providers/*/key': { kind: 'secret' },
+  '/ai/providers/*/headers/*': { kind: 'secret' },
+  '/ai/providers/*/format': { kind: 'public' },
+  '/ai/providers/*/baseURL': { kind: 'public' },
+  '/ai/providers/*/authScheme': { kind: 'public' },
+  '/ai/providers/*/model': { kind: 'public' },
+  '/ai/providers/*/judgeModel': { kind: 'public' },
+  '/ai/providers/*/maxOutputTokens': { kind: 'public' },
+  '/ai/providers/*/contextTokens': { kind: 'public' },
+  '/ai/providers/*/effort': { kind: 'public' },
+  '/ai/providers/*/capabilities/tools': { kind: 'public' },
+  '/ai/providers/*/capabilities/streaming': { kind: 'public' },
+  '/ai/providers/*/capabilities/parallelToolCalls': { kind: 'public' },
+  '/ai/providers/*/capabilities/vision': { kind: 'public' },
+  '/ai/providers/*/preset': { kind: 'public' },
+  '/ai/providers/*/byokOnly': { kind: 'public' },
+  '/ai/default': { kind: 'public' },
   // The verifier is what the CLI uses to CHECK the master password BEFORE any decryption can happen. Encrypting it under the password it verifies is a bootstrapping deadlock, so it is stored in the clear by explicit override (spec 04 §2.3 [P0-DECIDED]). It is a verifier, not a recoverable secret.
   //
   // commit:false because it is HOST-LOCAL to the master-password at-rest mode and must never enter the remote config envelope. A remote config is stored under the CEK, not a master password, so the verifier is meaningless there — and committing it (without also syncing it, which we must not) would drop a committed pointer on every push/rotation round trip and brick the re-push.
@@ -169,6 +187,7 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   '/resources/backupStrategies/*/cpuLimit': { kind: 'public' },
   '/resources/backupStrategies/*/include': { kind: 'public' },
   '/resources/backupStrategies/*/exclude': { kind: 'public' },
+  '/resources/backupStrategies/*/includeForks': { kind: 'public' },
   // Protection targets: durations, a size and a hook policy; scheduling topology like `schedule`.
   // Removed key, replaced by repoTargets. The schema refuses any value (z.never), so no content can exist; the pointer stays registered so the coverage walker sees a closed schema.
   '/resources/backupStrategies/*/repoSchedules': { kind: 'public' },
@@ -215,18 +234,34 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   '/resources/repositories/*/tags/*/credential': { kind: 'credential' },
   '/resources/repositories/*/tags/*/grandGuid': { kind: 'identifier' },
   '/resources/repositories/*/tags/*/parentGuid': { kind: 'identifier' },
+  '/resources/repositories/*/tags/*/restoredFrom': { kind: 'identifier' },
+  '/resources/repositories/*/tags/*/restored/from': { kind: 'identifier' },
+  '/resources/repositories/*/tags/*/restored/at': { kind: 'public' },
+  '/resources/repositories/*/tags/*/restored/snapshot': { kind: 'identifier' },
+  '/resources/repositories/*/tags/*/restored/lineage': { kind: 'identifier' },
   '/resources/repositories/*/tags/*/immutable': { kind: 'public' },
   '/resources/repositories/*/tags/*/sshPrivateKey': { kind: 'credential' },
   '/resources/repositories/*/tags/*/sshPublicKey': { kind: 'public' },
   '/resources/repositories/*/tags/*/secrets/*/value': { kind: 'secret' },
   '/resources/repositories/*/tags/*/secrets/*/mode': { kind: 'public' },
+  '/resources/repositories/*/tags/*/secrets/*/fork': { kind: 'public' },
+  '/resources/repositories/*/tags/*/secrets/*/testValue': { kind: 'secret' },
 
   // ── Deleted (archived) repositories ──────────────────────────────────────
   '/resources/deletedRepositories/*/repositoryGuid': { kind: 'identifier' },
   '/resources/deletedRepositories/*/credential': { kind: 'credential' },
   '/resources/deletedRepositories/*/grandGuid': { kind: 'identifier' },
   '/resources/deletedRepositories/*/parentGuid': { kind: 'identifier' },
+  '/resources/deletedRepositories/*/restoredFrom': { kind: 'identifier' },
+  '/resources/deletedRepositories/*/restored/from': { kind: 'identifier' },
+  '/resources/deletedRepositories/*/restored/at': { kind: 'public' },
+  '/resources/deletedRepositories/*/restored/snapshot': { kind: 'identifier' },
+  '/resources/deletedRepositories/*/restored/lineage': { kind: 'identifier' },
   '/resources/deletedRepositories/*/sshPrivateKey': { kind: 'credential' },
+  '/resources/deletedRepositories/*/secrets/*/value': { kind: 'secret' },
+  '/resources/deletedRepositories/*/secrets/*/mode': { kind: 'public' },
+  '/resources/deletedRepositories/*/secrets/*/fork': { kind: 'public' },
+  '/resources/deletedRepositories/*/secrets/*/testValue': { kind: 'secret' },
   '/resources/deletedRepositories/*/sshPublicKey': { kind: 'public' },
   '/resources/deletedRepositories/*/immutable': { kind: 'public' },
   '/resources/deletedRepositories/*/name': { kind: 'public' },
@@ -272,6 +307,9 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   '/state/datastores/*/holders/volumes': { kind: 'public' },
   '/state/machines/*/lastSeenAt': { kind: 'public' },
   '/state/machines/*/renetVersion': { kind: 'public' },
+  // A one-way hash of the hardware, by which the account server knows the machine.
+  '/state/machines/*/machineCode': { kind: 'identifier' },
+  '/state/machines/*/earlierCodes/*': { kind: 'identifier' },
   '/state/clusters/*/memberIds': { kind: 'public' },
   '/state/clusters/*/k3sVersion': { kind: 'public' },
   '/state/clusters/*/nodes/*/k3sVersion': { kind: 'public' },
@@ -300,7 +338,10 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   '/state/terms/version': { kind: 'public' },
   '/state/terms/sha256': { kind: 'public' },
   '/state/terms/acceptedAt': { kind: 'public' },
+  '/state/terms/language': { kind: 'public' },
   '/state/terms/method': { kind: 'public' },
+  '/state/licenseContact/server': { kind: 'identifier' },
+  '/state/licenseContact/confirmedAt': { kind: 'public' },
   // Last-backup-activity record per repo (state). All leaves are runtime observations keyed by a repo name the config already lists in the clear — registered public, so nothing here is committed.
   '/state/backupRuns/*/lastRunAt': { kind: 'public' },
   '/state/backupRuns/*/kind': { kind: 'public' },
@@ -370,6 +411,23 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   // ── Local binary override ──────────────────────────────────────────────── renetPath is a user-set filesystem override (e.g. /opt/bin/renet). It is not a secret — marking it public lets `config show` surface the actual value so scripts and tests can verify which binary is in use. A user who embeds their home directory ("/home/alice/bin/renet") accepts that the path surfaces
   // like any other resource path they chose.
   '/renetPath': { kind: 'public' },
+
+  // ── Preview overlay (PLAN-preview-signer.md D8) ─────────────────────────── This device's switch to a PR preview: device-local (DEVICE_LOCAL_POINTERS), so never synced and never committed. The name is the preview's unguessable address (ruling 7), so it and the host and channel derived from it are identifiers, redacted from agents.
+  '/preview/name': { kind: 'identifier', commit: false },
+  '/preview/host': { kind: 'identifier', commit: false },
+  '/preview/channel': { kind: 'identifier', commit: false },
+  '/preview/enteredAt': { kind: 'public' },
+  '/preview/licenceEndsAt': { kind: 'public' },
+  '/preview/formatChange/formats': { kind: 'public' },
+  '/preview/formatChange/reason': { kind: 'public' },
+  '/preview/previous/cliVersion': { kind: 'public' },
+  '/preview/previous/cliSha256': { kind: 'public' },
+  '/preview/previous/updateChannel': { kind: 'public' },
+  '/preview/previous/binaryPath': { kind: 'public' },
+  '/preview/touched/*/slot': { kind: 'public' },
+  '/preview/touched/*/version': { kind: 'public' },
+  '/preview/touched/*/sha256': { kind: 'public' },
+  '/preview/touched/*/touchedAt': { kind: 'public' },
 };
 
 /**
@@ -399,9 +457,12 @@ export const SENSITIVITY_REGISTRY: Map<PointerTemplate, Required<SensitivityMeta
  * - `/encryption`: this file's at-rest mode and its per-field ciphertexts; the push carries the
  *   decrypted values instead.
  * - `/renetPath`: a filesystem override for this device's renet binary.
+ * - `/preview`: this device's switch to a PR preview (PLAN-preview-signer.md D8). The preview CLI
+ *   binary, its token file and the renet slots it records belong to this device; another device
+ *   pulling the config stays on the real server.
  * - `/credentials/masterPasswordVerifier`: meaningful only to this file's at-rest mode (F4).
  * - `/account/accountServer`, `/account/e2ePublicKey`: the login of this device (operator ruling
- *   2026-09-25, "Logout is per device"). `rdc subscription login` writes both and `logout` clears
+ *   2026-09-25, "Logout is per device"). `rdc auth login` writes both and `logout` clears
  *   both; the login token itself already lives beside the config file. `updateChannel` is written by
  *   login too but survives logout and is an update preference, so it syncs (ruling D3), as does
  *   `userEmail`, which login never writes.
@@ -415,14 +476,91 @@ export const DEVICE_LOCAL_POINTERS = [
   '/remote',
   '/encryption',
   '/renetPath',
+  '/preview',
   '/credentials/masterPasswordVerifier',
   '/account/accountServer',
   '/account/e2ePublicKey',
 ] as const satisfies readonly PointerTemplate[];
 
 /**
+ * What only a person may change: the values that decide what an AI agent may do, which servers this
+ * device believes, and what runs with its rights. No proof of the old value lifts this. The CLI refuses
+ * an agent and a served request (packages/cli/src/services/config/field-gate.ts), whichever pointer the
+ * edit is aimed at.
+ *
+ * - `/policy`: the local ceiling itself.
+ * - `/remote`, `/id`: which store and which policy record govern the config. Without `/remote` the
+ *   config is judged as a local one.
+ * - `/account/accountServer`, `/account/e2ePublicKey`, `/preview`: the server that is asked, and the key
+ *   it is believed by.
+ * - `/account/releasesUrl`, `/renetPath`: where the programs come from that run here and, as root, on
+ *   the machines.
+ * - `/access`: who may log in to the machines. An agent uses `config access` and `machine access`, which
+ *   know the development machines.
+ * - `/encryption`, `/schemaVersion`, `/version`: the document's own plumbing.
+ *
+ * Every pointer that coverage.ts leaves out of the registry has to stand here, because nothing else
+ * guards an unregistered value; `__tests__/coverage.test.ts` holds that.
+ */
+export const PERSON_ONLY_POINTERS = [
+  '/policy',
+  '/remote',
+  '/id',
+  '/account/accountServer',
+  '/account/e2ePublicKey',
+  '/preview',
+  '/account/releasesUrl',
+  '/renetPath',
+  '/access',
+  '/encryption',
+  '/schemaVersion',
+  '/version',
+] as const satisfies readonly PointerTemplate[];
+
+/**
+ * The same for values that exist once per entry. `any`: every change. `once-set`: a change or removal; an
+ * agent may still add an entry with its own value.
+ *
+ * - The source of a cloud provider module is code that a later cluster run executes.
+ * - The address of an AI provider is where its stored key is sent.
+ * - Which tag a repository's bare name means, and where it is placed, decide by which rules a command on it is judged.
+ */
+export const PERSON_ONLY_TEMPLATES: ReadonlyMap<PointerTemplate, 'any' | 'once-set'> = new Map([
+  ['/resources/cloudProviders/*/source', 'any'],
+  ['/ai/providers/*/baseURL', 'once-set'],
+  ['/resources/repositories/*/grand', 'once-set'],
+  ['/resources/repositories/*/placement/machine', 'once-set'],
+  ['/resources/repositories/*/placement/datastore', 'once-set'],
+]);
+
+/**
  * Read-only list of all sensitivity templates. Useful for tests and coverage gates.
  */
 export function listSensitivityTemplates(): readonly PointerTemplate[] {
   return [...SENSITIVITY_REGISTRY.keys()];
+}
+
+/** True when `template` is `pointer` or lies under it (`/encryption` covers `/encryption/kdf/salt`). */
+function coveredBy(template: PointerTemplate, pointer: PointerTemplate): boolean {
+  return template === pointer || template.startsWith(`${pointer}/`);
+}
+
+/**
+ * Templates that are both device-local and sealed at rest (PLAN-config-sealed-local.md D7).
+ *
+ * A sealed leaf must be restorable from the store: when a device loses its seal key, the recovery
+ * re-pulls the config and drops every sealed leaf of the old file. A device-local leaf is never
+ * pulled, so sealing one would turn a lost key into lost data. The answer must stay empty;
+ * `__tests__/config-field-crypto-seal.test.ts` in the CLI holds it there. Parameters exist so a test
+ * can prove the check catches an offending fixture.
+ */
+export function deviceLocalSealedTemplates(
+  registry: ReadonlyMap<PointerTemplate, Required<SensitivityMeta>> = SENSITIVITY_REGISTRY,
+  deviceLocal: readonly PointerTemplate[] = DEVICE_LOCAL_POINTERS
+): PointerTemplate[] {
+  return [...registry.entries()]
+    .filter(
+      ([template, meta]) => meta.encryptAtRest && deviceLocal.some((p) => coveredBy(template, p))
+    )
+    .map(([template]) => template);
 }

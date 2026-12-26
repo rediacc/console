@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: zh
-sourceHash: "db861b6140dc5bd9"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "6811b8679315bca8"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -48,17 +48,17 @@ echo "Hello from production" > index.html
 
 ![分享文件夹链接的速度与文件夹大小无关](/img/tutorials/tutorial-forking/slide-2.svg)
 
-原因是 btrfs reflinks。fork 创建了一个新的文件系统树，指向与父仓库相同的数据块。fork 时不复制任何数据，完全是元数据操作，因此父仓库的大小不会影响 fork 耗时。
+fork 与父仓库共享未改动的数据，而不是复制它，因此父仓库的大小不会影响 fork 耗时。fork 只有在发生改动时才占用额外的磁盘空间。
 
 ![1 GB、100 GB、1 TB，每次时间相同。](/img/tutorials/tutorial-forking/slide-3.svg)
 
-Fork 的工作原理相同。1 GB、100 GB、1 TB，每次时间相同。
+这就像分享一个文件夹链接：大小无关紧要。1 GB、100 GB、1 TB，每次时间相同。
 
 ## 什么是共享的，什么是你独有的
 
 ![多面镜子，一个太阳：共享基础，你的改动属于你](/img/tutorials/tutorial-forking/slide-4.svg)
 
-把父仓库想象成一个固定的数据源。你的 fork 是它的写时复制视图。向 fork 写入的数据留在 fork 内，父仓库不会移动，无论有多少个 fork 指向它。
+把父仓库想象成一个固定的数据源。你的 fork 一开始是它的一个完全相同的视图。向 fork 写入的数据留在 fork 内，父仓库不会移动，无论有多少个 fork 指向它。
 
 > 你无法握住太阳，但你可以把它握在镜子里。
 
@@ -80,9 +80,9 @@ Fork 的工作原理相同。1 GB、100 GB、1 TB，每次时间相同。
 
 > Fork 五次也无妨，你的磁盘甚至感觉不到。
 
-## fork 不会继承的内容：密钥
+## fork 不会继承的内容：每仓库密钥
 
-fork 有一件事刻意不继承：密钥。fork 启动时没有 API 密钥、没有数据库密码、没有 Stripe 令牌。这就是"克隆生产环境，万无一失"真正奏效的原因。你的沙盒无法向真实客户收费，因为它无法伪装成你。我们会在[管理密钥](/zh/docs/tutorial-managing-secrets)教程中正式设置这一机制。
+fork 是父级磁盘的一份副本，所以生产环境放在磁盘上的一切也都在 fork 里：`.env` 文件、配置文件中的密钥、数据库卷里的密码。fork 不会继承的是[每仓库密钥](/zh/docs/repositories-secrets)（`rdc repo secret`）：它们与磁盘分开存放，所以 fork 启动时密钥映射为空。存放在那里的生产凭证会留在生产环境，而新 fork 的出站网络从 `registry` [出站策略](/zh/docs/repositories-limits#fork-egress)开始。[管理密钥](/zh/docs/tutorial-managing-secrets)教程会把凭证从磁盘上移走。
 
 ## 验证隔离性
 

@@ -1,56 +1,91 @@
 ---
-title: "Cumplimiento de ISO 27001"
-description: "Cómo Rediacc se ajusta a los controles de seguridad de la información de ISO 27001 para cifrado, gestión de acceso y seguridad operativa."
-category: "Legal"
+title: Cumplimiento de ISO 27001
+description: "Cómo se corresponde Rediacc con los controles del Anexo A de ISO 27001 sobre gestión de activos, criptografía, copias de seguridad, registro y seguridad de red."
+category: Legal
 tags:
   - compliance
   - security
 subcategory: frameworks
 order: 5
 language: es
-sourceHash: "249b81c87ea92b97"
-sourceCommit: "70a4ca883754f1c0a7f4684c9fde02a5a01d3681"
+sourceHash: "28c0b7ed2af46a20"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
-Bien. ISO/IEC 27001:2022 es el estándar internacional para sistemas de gestión de seguridad de la información. Publicado por ISO/IEC, es un documento extenso que enumera controles para cifrado, gestión de acceso, respuesta ante incidentes y decenas de dominios de seguridad. Casi con certeza ya sabes qué es esto. Así que seré directo: Rediacc no aborda todos los controles del estándar, y no vamos a fingir que lo hace. Lo que sigue es un mapa honesto de dónde encaja Rediacc. La versión actual es ISO/IEC 27001:2022.
+ISO/IEC 27001:2022 es la norma internacional para los sistemas de gestión de la seguridad de la información (SGSI). Referencia: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
 
-Referencia: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001)
+Rediacc es un componente de los controles técnicos de un SGSI. No cubre todos los controles ni certifica a una organización. La tabla relaciona los controles que apoya.
 
-Mira, Rediacc es un componente de la capa de controles técnicos dentro de un SGSI. La tabla a continuación mapea las capacidades de Rediacc a los dominios de control del Anexo A relevantes.
+## Correspondencia con el Anexo A
 
-## Mapeo de controles del Anexo A
+La edición de 2022 agrupa el Anexo A en controles organizativos, de personas, físicos y tecnológicos. Las etiquetas siguientes nombran el tema del control.
 
-| Dominio de control | Control | Capacidad de Rediacc |
-|-------------------|---------|---------------------|
-| **A.8**, Gestión de activos | A.8.1 Inventario de activos | Cada repositorio es un activo discreto e identificable con un GUID único. `rdc machine status <machine> --repositories` lista todos los repositorios con tamaño, estado de montaje y cantidad de contenedores. |
-| **A.8**, Gestión de activos | A.8.24 Uso de criptografía | Cifrado LUKS2 AES-256 obligatorio en todos los repositorios. Gestión de claves: credenciales almacenadas solo en la configuración local del operador, nunca en el servidor. |
-| **A.9**, Control de acceso | A.9.2 Gestión de acceso de usuarios | Autenticación por clave SSH. Tokens API con vinculación IP, alcance por equipos y revocación automática al remover del equipo. Autenticación de dos factores (TOTP). |
-| **A.10**, Criptografía | A.10.1 Controles criptográficos | LUKS2 con parámetros de clave configurables. Credenciales de cifrado por repositorio. Todo el transporte remoto por SSH. El almacén de configuración implementa cifrado de conocimiento cero: AES-256-GCM con derivación de clave HKDF, intercambio de claves X25519 para miembros y claves SDK con ventana temporal para revocación inmediata. |
-| **A.12**, Seguridad operativa | A.12.3 Respaldo | `rdc repo push/pull` con almacenamiento cifrado fuera del sitio a múltiples destinos (SSH, S3, B2, Azure, GDrive). Snapshots CoW para recuperación en punto en el tiempo. `rdc repo admin validate` verifica la salud del respaldo y la integridad del repositorio. |
-| **A.12**, Seguridad operativa | A.12.4 Registro y monitoreo | 70+ tipos de eventos (autenticación, tokens API, configuración, licencias, operaciones de máquina). Monitoreo de salud de máquinas vía `rdc machine status`. Monitoreo de estado de contenedores y recursos. |
-| **A.13**, Seguridad de comunicaciones | A.13.1 Gestión de seguridad de red | Aislamiento de Docker daemon por repositorio. Reglas de iptables bloquean tráfico entre repositorios. Subredes de IP loopback (/26) por repositorio. Proxy inverso con terminación TLS para acceso externo. |
-| **A.14**, Desarrollo de sistemas | A.14.2 Seguridad en el desarrollo | Entornos de desarrollo basados en fork proporcionan paridad con producción sin exposición de datos de producción. Los hooks del ciclo de vida de Rediaccfile permiten sanitización automatizada de datos en entornos clonados. |
+| Tema del control | Capacidad de Rediacc |
+|---------------|--------------------|
+| Inventario de activos | Cada repositorio tiene un GUID único. `rdc machine status <machine> --repositories` lista los repositorios de una máquina. |
+| Criptografía | Cada repositorio está cifrado en reposo con su propia clave. Las operaciones remotas se ejecutan por SSH. El almacén de configuración se cifra en el cliente. |
+| Control de acceso | Claves SSH, tokens de API con vinculación a IP y ámbito de equipo, verificación en dos pasos opcional. |
+| Copia de seguridad | `rdc repo push` y `rdc repo pull` a destinos cifrados. `rdc repo admin validate` comprueba la integridad. Consulta [Destinos de copia de seguridad](/es/docs/backup-destinations). |
+| Registro y supervisión | El registro de auditoría anota la autenticación, los tokens de API, el almacén de configuración, las licencias y las operaciones de máquinas. `rdc machine status` muestra la salud de la máquina. |
+| Seguridad de red | Un daemon de Docker y una red por repositorio, de modo que los repositorios no se comunican entre sí. |
+| Desarrollo seguro | Los forks ofrecen entornos de prueba con paridad con producción. Un fork sigue conteniendo datos de producción salvo que se sanee. |
 
 ## Gestión de activos
 
-El modelo de repositorios de Rediacc soporta naturalmente los requisitos de inventario de activos:
+Cada repositorio es un activo diferenciado:
 
-- Cada repositorio tiene un GUID único asignado en la creación
-- Los repositorios son enumerables por máquina (`rdc machine status --repositories`)
-- El estado de cifrado, estado de montaje, cantidad de contenedores y uso de disco de cada repositorio son visibles
-- Las relaciones de fork rastrean el linaje de entornos clonados
+- Tiene un GUID asignado en su creación.
+- `rdc machine status <machine> --repositories` muestra los repositorios de cada máquina.
+- Las relaciones de fork registran de dónde procede un entorno clonado.
 
 ## Gestión de cambios
 
-El flujo de trabajo fork-test-promote se alinea con los requisitos de gestión de cambios de ISO 27001:
+El flujo de trabajo con forks encaja en un proceso de cambios:
 
-1. **Fork**: Crear una copia aislada del entorno de producción
-2. **Test**: Aplicar y validar cambios en el fork
-3. **Promover**: Usar `rdc repo promote` para intercambiar el fork a producción
-4. **Auditoría**: Todas las operaciones se registran con marcas de tiempo e identificación del actor
+1. **Fork.** `rdc repo fork` copia el repositorio de producción.
+2. **Prueba.** Aplica y valida el cambio en el fork.
+3. **Promoción.** `rdc repo promote` intercambia el fork con producción.
+4. **Auditoría.** El registro de auditoría anota cada operación con una marca de tiempo y la identidad que la ejecutó.
 
-## Mejora continua
+El registro de auditoría muestra lo que se hizo, no si el cambio fue aprobado. La aprobación sigue dependiendo del proceso propio de la organización.
 
-- La exportación de registros de auditoría soporta revisiones de seguridad periódicas
-- Las verificaciones de salud de máquinas (`rdc machine status --system`) soportan monitoreo operativo
-- `rdc repo admin validate` verifica la salud del respaldo después de cada operación
+## Supervisión
+
+- La exportación del registro de auditoría permite las revisiones de seguridad periódicas.
+- `rdc machine status <machine> --system` muestra la salud de la máquina.
+- `rdc repo admin validate` verifica la integridad del repositorio tras un apagado inesperado o una copia de seguridad.
+
+## Ajustes de seguridad de la organización
+
+Los propietarios y administradores fijan estos controles para toda la organización en la página Seguridad de la org del portal. La exportación de cumplimiento de esa página recoge cada ajuste con su valor actual, su valor en cada nivel de seguridad y los controles del Anexo A de abajo, de modo que un auditor puede cotejar una muestra de la exportación con esta tabla. Consulta [Seguridad de la organización](/es/docs/organization-security).
+
+| Ajuste | Clave de exportación | Controles del Anexo A |
+|---|---|---|
+| Exigir autenticación de dos factores | `identity.twoFactorRequired` | A.5.17, A.8.5 |
+| Plazo de gracia de dos factores (días) | `identity.twoFactorGraceDays` | A.8.5 |
+| Tiempo de inactividad de la sesión (minutos) | `session.idleMinutes` | A.8.5 |
+| Duración de la sesión (horas) | `session.absoluteHours` | A.8.5 |
+| Máximo de los tokens de API (días) | `token.apiMaxDays` | A.5.17, A.8.5 |
+| Los tokens de API deben caducar | `token.apiExpiryRequired` | A.5.18 |
+| Máximo de las concesiones de agentes (días) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Máximo de la ventana sin supervisión (horas) | `console.unattendedMaxHours` | A.8.2 |
+| Correos de seguridad obligatorios | `notice.mandatorySecurityMails` | A.8.15 |
+| Dominios de invitación | `membership.inviteDomains` | A.5.16 |
+| Máximo del bloqueo por inactividad del almacén (minutos) | `config.maxIdleLockMinutes` | A.8.5 |
+| Máximo de la ventana de aprobación (minutos) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
+| Permitir con riesgo | `config.dangerousAllow` | A.8.2 |
+| Reinvitar tras un cambio de clave | `config.reinviteAfterKeyChange` | A.5.18 |
+| Mínimo de verificación adicional | `config.stepupMinimum` | A.5.17, A.8.5 |
+| Modos de IA desactivados | `console.aiModesDisabled` | A.8.2 |
+| Vigencia del pase SSH (días) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Toma del repositorio por otra organización | `repository.takeover` | A.5.15, A.5.18 |
+| Exigir passkey para desbloquear | `config.requirePasskey` | A.8.5 |
+| Clave de aprobación independiente | `config.requireSeparateApprovalKey` | A.8.2 |
+| Aislamiento por equipo | `config.teamIsolation` | A.5.15 |
+| Contacto de seguridad | `notice.securityContact` | A.5.24 |
+
+## Relacionado
+
+- [Resumen de cumplimiento](/es/docs/legal-overview)
+- [Arquitectura](/es/docs/architecture)
+- [Repositorios](/es/docs/repositories)

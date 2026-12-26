@@ -1,0 +1,101 @@
+{
+  "code": "SK",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Živnostenský úrad (Ministerstvo vnútra SR)",
+      "url": "https://www.minv.sk/?zivnostenske-podnikanie"
+    },
+    {
+      "name": "Finančná správa",
+      "url": "https://www.financnasprava.sk/sk/titulna-stranka"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "Lasting work for yourself, in your own name and for profit, is a trade (živnosť).",
+        "You must be 18 years old to set up a trade."
+      ],
+      "links": [
+        {
+          "name": "Registrácia živnosti",
+          "url": "https://www.slovensko.sk/sk/zivotne-situacie/zivotna-situacia/_registracia-zivnosti"
+        },
+        {
+          "name": "Setting up a trade licence",
+          "url": "https://nove.slovensko.sk/en/zivotne-situacie/zacatie-podnikania/zalozenie-zivnosti"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You notify the trade office (živnostenský úrad) on paper or online on slovensko.sk.",
+        "Online you need a qualified electronic signature.",
+        "The office gives you the certificate within 3 working days."
+      ],
+      "links": [
+        {
+          "name": "Setting up a trade licence",
+          "url": "https://nove.slovensko.sk/en/zivotne-situacie/zacatie-podnikania/zalozenie-zivnosti"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": [
+        "In December 2026 a free trade (voľná živnosť) costs nothing online and 7 euros on paper."
+      ],
+      "links": [
+        {
+          "name": "Setting up a trade licence",
+          "url": "https://nove.slovensko.sk/en/zivotne-situacie/zacatie-podnikania/zalozenie-zivnosti"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "Without VAT registration you can deduct 60 percent of your income as costs, up to 20,000 euros a year.",
+        "In 2026 the income tax rate is 15 percent for business income up to 100,000 euros.",
+        "The VAT limit is 50,000 euros of turnover in a calendar year.",
+        "Even below it, you usually register for VAT before you sell a service to a business in another EU country."
+      ],
+      "links": [
+        {
+          "name": "Daň z príjmov pre živnostníkov",
+          "url": "https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-prijmov/fyzicke-osoby/zivnostnici"
+        },
+        {
+          "name": "Registračná povinnosť pre DPH",
+          "url": "https://www.financnasprava.sk/sk/podnikatelia/dane/dan-z-pridanej-hodnoty/registracna-povinnost-pre-dph"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "Social insurance for new self-employed people starts about six months after they begin.",
+        "You then pay 131.34 euros a month at first (139.61 euros in 2027).",
+        "This is also so next to a job.",
+        "Self-employed work ends your registration as a job seeker."
+      ],
+      "links": [
+        {
+          "name": "Poistné SZČO od 1. júla 2026 a mikroodvod",
+          "url": "https://www.socpoist.sk/socialne-poistenie/platenie-poistneho/poistne-szco-od-1-jula-2026-mikroodvod"
+        },
+        {
+          "name": "Zaplatiť poistné, ak som súčasne zamestnaný",
+          "url": "https://www.socpoist.sk/kto-som/zivnostnik-szco/zaplatit-poistne-ak-som-sucasne-zamestnany"
+        },
+        {
+          "name": "Vyradenie z evidencie",
+          "url": "https://www.upsvr.gov.sk/se/sprostredkovanie-prace/zoznam-sluzieb/vyradenie-z-evidencie.html?page_id=534619"
+        }
+      ]
+    }
+  }
+}

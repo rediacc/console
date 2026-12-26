@@ -185,9 +185,9 @@ Order: S1; then A1 and C1 in parallel; A2-A4 after A1, C2-C4 after C1; P1-P2 aft
     Owns: packages/cli/src/i18n/locales/{ar,de,es,et,fr,it,ja,ko,pt,ru,tr,zh}/cli.json, private/account/web/src/i18n/locales/*/admin.json, private/account/web/src/i18n/locales/*/settings.json, the hash files `i18n:generate-hashes` writes
     Depends on: C4, P1, P2.
     Needs: none
-    Accept: `npm run check:i18n` exits 0, `check-i18n-naturalization` included.
+    Accept: `npm run check:ci-i18n-hashes`, `npm run check:ci-i18n-completeness`, `npm run check:ci-i18n-cli-key-usage`, `npm run check:ci-i18n-account-key-usage` and `npm run check:ci-i18n-naturalization` exit 0.
     (ticked) 2026-11-19T06:32:13Z by d778be9d: commit:49c8b1d0d commit:4b8970cc8 12 CLI + portal locales naturalized; completeness, hashes, command-parity rc 0
-    Note (2026-11-19): the Accept names `npm run check:i18n`; the tick recorded its three component checks only. A re-run on 2026-11-19 exits 1 on keys outside D2 (cli `commands.backup.verify.optionRestoreTo` changed and 10 new account-web `partner.customers.*` keys), so the D2 keys themselves are not among the stale ones.
+    Note (2026-11-19): the Accept named the retired i18n aggregate; the tick recorded its three component checks only. A re-run on 2026-11-19 exits 1 on keys outside D2 (cli `commands.backup.verify.optionRestoreTo` changed and 10 new account-web `partner.customers.*` keys), so the D2 keys themselves are not among the stale ones.
 - [x] D3 [writer] (W-DOCS) www docs: cli-application.md regenerated for every locale, the hint and `next` option described in ai-agents-json-output.md, `rdc feedback` rows in rdc-cheat-sheet.md
     Owns: packages/www/src/content/docs/*/cli-application.md, packages/www/src/content/docs/en/ai-agents-json-output.md, packages/www/src/content/docs/en/rdc-cheat-sheet.md
     Depends on: D2.
@@ -227,5 +227,6 @@ Order: S1; then A1 and C1 in parallel; A2-A4 after A1, C2-C4 after C1; P1-P2 aft
 - [ ] L2 [live] edge: `npm run release:local -- --channel edge --workers-only` ships the account Worker and migration 0089 to eu, us and asia, then the CLI edge release through `npm run release:local -- --channel edge`; one real report filed with the edge CLI against eu and listed by `rdc feedback list`
     Needs: pushed-head
     Accept: both release commands rc 0 with the deploy records and rollback lines written; the edge CLI's `rdc feedback report --yes` and `rdc feedback list -o json` rc 0 against eu, the id recorded in the tick evidence.
-- [ ] LP-bench [live] Fresh bench receipt after L1.
+- [x] LP-bench [live] Fresh bench receipt after L1.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-09T17:13:01Z by d778be9d: tick-proven: live-proof lp-aedae297ef5e bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d

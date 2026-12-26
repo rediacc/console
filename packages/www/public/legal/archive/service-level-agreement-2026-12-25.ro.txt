@@ -1,0 +1,59 @@
+Acord privind nivelul serviciilor
+Data intrării în vigoare: 28 ianuarie 2027
+
+1. Domeniul de aplicare
+
+Acest Acord privind nivelul serviciilor („SLA”) face parte din Termenii și condițiile <https://www.rediacc.com/ro/terms-of-service> dintre Rediacc OÜ („Rediacc”) și Clienții cu un Abonament plătit (Professional, Business sau Enterprise, cu excepția cazului în care Formularul de Comandă stabilește alte condiții). Nu se aplică licenței Free, planului Free, licenței de test Enterprise sau funcțiilor experimentale. Acest SLA este redactat în limba engleză. Traducerile sunt oferite numai pentru comoditate. Dacă o traducere diferă de versiunea în limba engleză, prevalează versiunea în limba engleză.
+
+SLA acoperă disponibilitatea portalului de cont și a API-ului de cont din regiunea Clientului („Serviciul Acoperit”). Nu acoperă niciodată Sistemele, Depozitele sau rețelele Clientului ori Software-ul On-Premise care rulează pe acestea, care funcționează independent de Serviciul Acoperit: Depozitele în funcțiune continuă să ruleze cât timp Serviciul Acoperit este indisponibil. Serviciile Găzduite sunt furnizate cu eforturi rezonabile din punct de vedere comercial, dar nu fac parte din Serviciul Acoperit. Un server de conturi pe care îl găzduiți dumneavoastră nu face parte din Serviciul Acoperit. Dacă folosiți numai un astfel de server, nu există Credite pentru Servicii. Asistentul AI, Rediacc AI și furnizorii de modele AI nu fac parte din Serviciul Acoperit. Acest SLA nu promite nimic despre răspunsurile unui AI: nici că răspunde, nici cât de repede sau cât de corect răspunde. Dacă portalul de cont însuși este indisponibil, aceasta este o Indisponibilitate în sensul definiției din Secțiunea 2.
+
+2. Definiții
+
+- „Program de lucru” și „zile lucrătoare” au înțelesul prevăzut în Secțiunea 1 din Termeni și condiții.
+- „Indisponibilitate” înseamnă o perioadă de cel puțin cinci (5) minute consecutive în care Serviciul Acoperit returnează erori de server la cel puțin cinci la sută din cererile valide sau nu răspunde la acestea, conform măsurătorilor sistemului de monitorizare al Rediacc.
+- „Servicii Găzduite” înseamnă consola și stocarea de backup pe care Rediacc le operează pe propria infrastructură, cu excepția Software-ului On-Premise și a tot ceea ce rulează pe Sistemele Clientului.
+- „Procentul Lunar de Disponibilitate” înseamnă numărul total de minute dintr-o lună calendaristică minus minutele de Indisponibilitate, împărțit la numărul total de minute din luna respectivă, fără a include minutele evenimentelor din Secțiunea 5.
+- „Tarif Lunar” înseamnă tariful plătit pentru Abonament pentru luna afectată (la facturarea anuală, a douăsprezecea parte din tariful anual).
+- „Credit pentru Servicii” înseamnă un credit, calculat ca procent din Tariful Lunar, care se scade din tarifele viitoare.
+
+3. Angajamentul de disponibilitate
+
+Rediacc va depune eforturi rezonabile din punct de vedere comercial pentru ca Serviciul Acoperit să fie disponibil cu un Procent Lunar de Disponibilitate de cel puțin 99,5%.
+
+4. Credite pentru Servicii
+
+Dacă Procentul Lunar de Disponibilitate scade sub acest angajament, Clientul este eligibil pentru următorul Credit pentru Servicii:
+
+- sub 99,5%, dar cel puțin 99,0%: 10% din Tariful Lunar
+- sub 99,0%: 25% din Tariful Lunar
+
+Totalul Creditelor pentru Servicii pentru o lună nu va depăși 25% din Tariful Lunar. Creditele pentru Servicii se aplică facturilor viitoare. Împreună, ele reduc o factură cu cel mult jumătate; restul se reportează la facturile următoare. Ele reprezintă o reducere a tarifelor viitoare, nu au valoare în numerar, nu se plătesc în bani și nu pot fi transferate. Dacă Abonamentul se încheie cât timp există un Credit pentru Servicii neutilizat, prelungim gratuit Abonamentul cu zilele pe care creditul le acoperă la ultimul dumneavoastră preț. Puteți refuza acest lucru. Acest timp face parte din serviciul pe care l-ați plătit.
+
+5. Excluderi
+
+Indisponibilitatea nu include lipsa de disponibilitate cauzată de:
+
+- lucrări de întreținere programate, anunțate cu cel puțin patruzeci și opt (48) de ore în avans, de până la patru (4) ore pe lună
+- lucrări de întreținere de urgență necesare pentru a remedia o vulnerabilitate de securitate sau un atac activ
+- evenimente aflate în afara controlului rezonabil al Rediacc, inclusiv defecțiuni ale internetului sau ale rețelelor terțe și întreruperi ample la furnizorii de infrastructură, de rețea și de cloud pe care rulează Serviciul Acoperit
+- Sistemele, rețelele, software-ul, configurația sau datele de autentificare ale Clientului ori orice acțiune sau omisiune a Clientului sau a Utilizatorilor săi Autorizați
+- suspendarea sau încetarea în temeiul Termenilor și condițiilor ori utilizarea cu încălcarea Politicii de utilizare acceptabilă
+- funcții experimentale sau utilizarea de către Client a unei versiuni fără asistență a Software-ului On-Premise
+
+Aceste excluderi se aplică numai la calculul Procentului Lunar de Disponibilitate și al Creditelor pentru Servicii. Ele nu limitează drepturile dumneavoastră în temeiul Secțiunilor 18 și 19 din Termeni și condiții. Noi trebuie să dovedim că o excludere se aplică.
+
+6. Solicitarea unui Credit pentru Servicii
+
+Pentru a primi un Credit pentru Servicii, Clientul trebuie să trimită o cerere la contact@rediacc.com <mailto:contact@rediacc.com>, cu subiectul „SLA credit”, în termen de șaizeci (60) de zile de la sfârșitul lunii afectate, indicând datele și orele Indisponibilității și cererile afectate. Rediacc confirmă sau respinge cererea, pe baza propriei monitorizări, în termen de treizeci (30) de zile. Putem compensa Creditele pentru Servicii cu tarifele restante. Drepturile din Secțiunea 7 nu depind de această cerere.
+
+7. Alte drepturi
+
+Un Credit pentru Servicii este o reducere fixă a tarifului pentru disponibilitatea nerealizată. El se scade din orice reducere suplimentară și din despăgubirile pentru același eveniment. Celelalte drepturi ale dumneavoastră prevăzute de lege și de Secțiunile 18, 19 și 21 din Termeni și condiții rămân valabile. Dacă Procentul Lunar de Disponibilitate scade sub 99,0% în trei (3) luni consecutive, puteți rezilia Abonamentul în formă de text, iar noi rambursăm tarifele plătite pentru perioada de după încetare. Aceasta nu afectează creditul pentru o întrerupere de peste 48 de ore consecutive prevăzut la Secțiunea 2.2 din Politica de rambursare <https://www.rediacc.com/ro/refund-policy>: pentru aceeași întrerupere, Clientul primește creditul mai mare dintre cele două, nu pe amândouă.
+
+8. Sursa acestui SLA
+
+Părți din acest SLA sunt adaptate din Common Paper Service Level Agreement Standard Terms Version 2.0 (commonpaper.com/standards/service-level-agreement/2.0 <https://commonpaper.com/standards/service-level-agreement/2.0>), publicat de Common Paper, Inc. sub licența Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Textul a fost modificat: este restructurat, scurtat și adaptat la Servicii. Common Paper, Inc. nu aprobă acest SLA.
+
+Aveți întrebări?
+
+Pentru întrebări despre acest Acord privind nivelul serviciilor sau pentru a solicita un Credit pentru Servicii, contactați-ne la contact@rediacc.com <mailto:contact@rediacc.com>.

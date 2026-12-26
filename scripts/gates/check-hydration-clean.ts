@@ -45,6 +45,7 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { controlRecorder, controlsPass } from '../lib/controls.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SOURCE_DIR = 'packages/www/src';
@@ -202,14 +203,7 @@ export function scanSource(src: string, file: string): HydrationFinding[] {
 }
 
 function selftest(): boolean {
-  const failures: string[] = [];
-  const check = (name: string, ok: boolean, detail = '') => {
-    if (ok) console.log(`  PASS  ${name}`);
-    else {
-      console.error(`  FAIL  ${name}${detail ? `\n        ${detail}` : ''}`);
-      failures.push(name);
-    }
-  };
+  const { cases, check } = controlRecorder();
 
   // THE PLANT: the exact shape from InstallMethods.tsx:134.
   const PLANT = `const C = () => {
@@ -332,11 +326,7 @@ const C = () => {
     String(refuseReason('/tmp', true, 0))
   );
 
-  if (failures.length > 0) {
-    console.error(`\n✗ ${failures.length} self-test failure(s)`);
-    return false;
-  }
-  return true;
+  return controlsPass(cases);
 }
 
 /**

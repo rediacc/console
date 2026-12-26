@@ -210,6 +210,71 @@
         "releases.rediacc.com",
         "bench-eu.rediacc.cloud"
       ]
+    },
+    {
+      "id": "community-plan-name",
+      "pattern": "(?<![A-Za-z_-])Community(?:'s)?(?= (?:plan|tier|limits|hosted|account|feature level|fallback|access|or higher|and higher|users?|organi[sz]ations?)\\b)|\\b(?:free|the|on|to|returns to|back on|starts on|run on) Community\\b(?! (?:[Ff]orum|[Ee]dition|[Ss]upport|[Hh]ub|[Gg]uidelines|[Ss]tandards|[Pp]rogram))",
+      "case_sensitive": true,
+      "retired": "2026-12-16",
+      "reason": "Community is retired as a public plan name (operator decision 2026-12-16): the COMMUNITY plan code stays, and people see it as Free (short label Free account) through planDisplayName in packages/shared/src/subscription/plan-display-name.ts.",
+      "retired_by": [
+        "packages/shared/src/subscription/plan-display-name.ts"
+      ],
+      "must_match": [
+        "the free Community plan",
+        "returns to Community when a trial ends",
+        "Community limits apply",
+        "log in (Community or higher)",
+        "Community's hosted backup"
+      ],
+      "must_not_match": [
+        "COMMUNITY",
+        "community support only",
+        "the GitHub Community Forum",
+        "Community Edition",
+        "a community-driven project",
+        "PLAN_LIMITS.COMMUNITY"
+      ],
+      "plan_exempt": [
+        {
+          "glob": "agent/plans/PLAN-free-license.md",
+          "blocker": "BLOCKER: PLAN-free-license.md records the shipped Free license design with the plan names of its day (Community); agent/** is read-only to the plan-names writer, so the lead rewrites its wording or cites plan-display-name.ts when it next edits the plan."
+        }
+      ]
+    },
+    {
+      "id": "custom-plan-name",
+      "pattern": "(?<![A-Za-z_-])Custom(?= (?:plan|tier)s?\\b)|\\b(?:on|and|or) Custom(?= (?:plan|tier)s?\\b|[.,;)]|$)|\\bCustom card\\b",
+      "case_sensitive": true,
+      "retired": "2026-12-16",
+      "reason": "Custom is never a plan name (operator decision 2026-12-16): the top plan is Enterprise, shown through planDisplayName in packages/shared/src/subscription/plan-display-name.ts; custom-priced services keep the word as a price label.",
+      "retired_by": [
+        "packages/shared/src/subscription/plan-display-name.ts"
+      ],
+      "must_match": [
+        "365 days on Custom.",
+        "the Business and Custom plans",
+        "the Custom plan",
+        "the pricing grid's Custom card"
+      ],
+      "must_not_match": [
+        "Custom CI scripts",
+        "priceLabel: 'Custom'",
+        "Custom limits & terms",
+        "Custom (near-zero)",
+        "presetCustom",
+        "custom value on a subscription"
+      ],
+      "plan_exempt": [
+        {
+          "glob": "agent/plans/PLAN-dora-incident-reporting.md",
+          "blocker": "BLOCKER: PLAN-dora-incident-reporting.md names the Enterprise plan by its former card name Custom in its design notes; agent/** is read-only to the plan-names writer, so the lead rewrites it to Enterprise when it next edits the plan."
+        },
+        {
+          "glob": "agent/plans/PLAN-pricing-public-calculator.md",
+          "blocker": "BLOCKER: PLAN-pricing-public-calculator.md describes the pricing page with its former Custom tier; the pricing page rebuild (a separate writer) replaces that tier with Enterprise and agent/** is read-only to the plan-names writer, so the lead updates the plan text."
+        }
+      ]
     }
   ],
   "plan_baseline": [],
@@ -239,12 +304,6 @@
       "blocker": "BLOCKER: rclone code and tests in private/renet/pkg/functions/commands/backup.go are removed by agent/plans/PLAN-backup-program.md H7 with the rclone pull and push paths"
     },
     {
-      "path": "private/renet/pkg/i18n/rules.go",
-      "term": "rclone",
-      "count": 1,
-      "blocker": "BLOCKER: rclone strings in private/renet/pkg/i18n/rules.go are locale catalog entries that agent/plans/PLAN-backup-program.md H11 rewrites with the catalog sweep"
-    },
-    {
       "path": "private/renet/pkg/infra/ceph/provisioner.go",
       "term": "rclone",
       "count": 1,
@@ -261,6 +320,18 @@
       "term": "pre-rename-worker-bucket-names",
       "count": 7,
       "blocker": "BLOCKER: rotation-manifest.json is JSON and cannot carry a retired-term-ok marker, and the old edge-rediacc-account-<r> and rediacc-account-<r> Workers still receive rotated secrets as consumers until agent/plans/PLAN-product-domain-rename.md L11 deletes them"
+    },
+    {
+      "path": "private/account/drizzle/0168_exam_sales_handbook_repoint.sql",
+      "term": "community-plan-name",
+      "count": 2,
+      "blocker": "BLOCKER: 0168_exam_sales_handbook_repoint.sql is an applied, append-only drizzle migration that keeps its Community wording forever; 0222_exam_plan_names.sql supersedes the question text with the public plan names."
+    },
+    {
+      "path": "private/ai-lab/sim/index/chunks.jsonl",
+      "term": "community-plan-name",
+      "count": 5,
+      "blocker": "BLOCKER: sim/index/chunks.jsonl is the docs retrieval index sim/src/docs.ts builds from packages/www/src/content/docs/en with bge-m3 embeddings; it drops its Community chunks when the index is rebuilt on a GPU host against the renamed docs."
     }
   ],
   "file_exclusions": [

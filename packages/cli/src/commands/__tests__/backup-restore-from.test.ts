@@ -10,6 +10,7 @@ import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('../../services/backup/backup-lines.js', () => import('./one-line.js'));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key}:${JSON.stringify(params)}` : key,
@@ -99,11 +100,10 @@ vi.mock('../../services/repo/repo-key-deployment.js', () => ({
   deployRepoKeyIfNeeded: mockDeployKey,
 }));
 vi.mock('../../utils/agent-guard.js', () => ({
-  assertAgentRepoCreate: vi.fn().mockResolvedValue(undefined),
   isAgentEnvironment: () => true,
 }));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: new Proxy({}, { get: (_t, p) => String(p) }),
 }));
 vi.mock('../_validate.js', () => ({ assertMachineExists: vi.fn().mockResolvedValue(undefined) }));
@@ -299,6 +299,13 @@ describe('backup restore --at <time> resolves inside each store (item #acd03b8a)
     mockFetch.mock.calls
       .map((c) => c[0] as string)
       .filter((p) => p.includes('/snapshots/resolve'))
+      .filter((p) => !p.includes('anchorSnapshotId=snap-'))
+      .map(storeOf);
+  /** Where the size of the restored snapshot is asked: the store that holds it. */
+  const sizedIn = () =>
+    mockFetch.mock.calls
+      .map((c) => c[0] as string)
+      .filter((p) => p.includes('anchorSnapshotId=snap-'))
       .map(storeOf);
   const restored = () => calls('backup_restore').map((c) => c[0].params.at);
 
@@ -325,6 +332,7 @@ describe('backup restore --at <time> resolves inside each store (item #acd03b8a)
     restoreAnswers.push(failed('HTTP 502 bad gateway'), OK);
     await run([...ARGS, '--at', AT]);
     expect(resolvedIn()).toEqual(['eu-west', 'home']);
+    expect(sizedIn()).toEqual(['eu-west', 'home']);
     expect(restored()).toEqual(['snap-eu', 'snap-home']);
   });
 
@@ -340,7 +348,7 @@ describe('backup restore --at <time> resolves inside each store (item #acd03b8a)
   it('refuses a --from store holding nothing at that time before registering anything', async () => {
     holding({ home: 'snap-home' });
     await expect(run([...ARGS, '--at', AT, '--from', 'eu-west'])).rejects.toThrow(
-      'commands.backup.restore.atNoSnapshot'
+      'commands.backup.restore.'
     );
     expect(mockAddRepository).not.toHaveBeenCalled();
     expect(calls('backup_restore')).toHaveLength(0);

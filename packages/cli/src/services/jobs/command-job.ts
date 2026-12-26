@@ -15,6 +15,7 @@
  */
 
 import { getEffectiveConfigName } from '../config/config-name.js';
+import { uncut } from '../core/closed-output.js';
 import { currentRequestContext } from '../core/request-context.js';
 import { getExecutor } from '../executor/executor-factory.js';
 import { observedJob } from '../executor/job-call.js';
@@ -23,11 +24,12 @@ import { invocationMinter } from './attach.js';
 import {
   type JobCall,
   type JobStartOutcome,
-  liveStepRunnerDeps,
   runJob,
   type StepRunnerDeps,
   type StepRunReport,
 } from './run-job.js';
+import { liveStepRunnerDeps } from './run-job-live.js';
+import { withIdentities } from './step-guards.js';
 import type { PlannedStep } from './steps.js';
 import { type Ticket, TicketStore } from './ticket-store.js';
 
@@ -35,12 +37,15 @@ export interface CommandJobDeps {
   executor(): Executor;
   store(): TicketStore;
   stepDeps(store: TicketStore): Promise<StepRunnerDeps>;
+  /** Writes down what each step is meant for (step-guards.ts). */
+  identities: typeof withIdentities;
 }
 
 const liveDeps: CommandJobDeps = {
   executor: getExecutor,
   store: () => new TicketStore(getEffectiveConfigName()),
   stepDeps: liveStepRunnerDeps,
+  identities: withIdentities,
 };
 
 let deps: CommandJobDeps = liveDeps;
@@ -86,11 +91,21 @@ export class JobDispatchedError extends Error {
  * the refusal leaves no ticket for the notice to chase. A failure after the executor answered
  * (the job exists) throws {@link JobDispatchedError} instead.
  */
-export async function runCommandJob(
+export function runCommandJob(
   verb: string,
   options: ExecuteOptions,
   steps: PlannedStep[]
 ): Promise<CommandJobOutcome> {
+  // Uncut as a whole, so a refused start still settles its ticket.
+  return uncut(() => startCommandJob(verb, options, steps));
+}
+
+async function startCommandJob(
+  verb: string,
+  options: ExecuteOptions,
+  steps: PlannedStep[]
+): Promise<CommandJobOutcome> {
+  const planned = await deps.identities(steps, options.machineName);
   const store = deps.store();
   const stepDeps = await deps.stepDeps(store);
   const inner = deps.executor();
@@ -105,7 +120,7 @@ export async function runCommandJob(
   });
 
   try {
-    const outcome = await runJob(call, steps, {
+    const outcome = await runJob(call, planned, {
       store,
       steps: stepDeps,
       mintRequestId: mint,

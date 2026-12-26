@@ -21,12 +21,7 @@ import type { ResourceKind } from './types.js';
 
 /** Config families (of `resources`) that back a config-sourced discovery. */
 export type DiscoveryFamily =
-  | 'machines'
-  | 'datastores'
-  | 'repositories'
-  | 'clusters'
-  | 'cloudProviders'
-  | 'backupStrategies';
+  'machines' | 'datastores' | 'repositories' | 'clusters' | 'cloudProviders' | 'backupStrategies';
 
 /** Where the values for a {@link ResourceKind} come from. */
 export type DiscoverySource =

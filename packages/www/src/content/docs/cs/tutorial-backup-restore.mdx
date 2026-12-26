@@ -1,0 +1,98 @@
+---
+title: "Zálohování a obnova"
+description: "Zkopírujte běžící repozitář na druhý stroj, první odstavte a data vraťte zpět."
+category: "Tutorials"
+tags:
+  - backup
+  - migration
+subcategory: advanced
+order: 11
+language: cs
+sourceHash: "bfd0046dcf8f56e7"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: zálohování a obnova](/assets/tutorials/tutorial-backup-restore.cast)
+
+# Zálohování a obnova
+
+Vaše aplikace běží v produkci. Zálohujte ji. `rdc` zkopíruje na druhý stroj celý repozitář, tedy aplikaci, její databázi, soubory i konfiguraci, a vrátí ho zpět, když o první stroj přijdete.
+
+Tento tutoriál to jen nepopisuje. Provede to na dvou skutečných strojích a na konci data přečte zpět.
+
+## Tři kroky
+
+![Zkopírovat, obnovit, ověřit](/img/tutorials/tutorial-backup-restore/slide-1.svg)
+
+1. **Zkopírujte** repozitář na stroj, který máte pod kontrolou.
+2. **Obnovte** tuto kopii do samostatného repozitáře.
+3. **Ověřte** to přečtením svých dat z něj.
+
+## Krok 1: Data, která musí přežít
+
+<TutorialStep number={1} />
+
+Všechno dál se posuzuje podle tohoto jediného řádku. Hledejte ho znovu v kroku 7.
+
+## Krok 2: Zkopírování repozitáře na druhý stroj
+
+<TutorialStep number={2} />
+
+Přírůstkovou část ukazuje živě [tutoriál k delta přenosu](/cs/docs/tutorial-delta-transfer).
+
+Artefakt není běžící repozitář, a právě proto existuje krok 5.
+
+## Krok 3: Záložní stroj ho má
+
+<TutorialStep number={3} />
+
+## Krok 4: Havárie
+
+<TutorialStep number={4} />
+
+## Krok 5: Z artefaktu znovu repozitář
+
+<TutorialStep number={5} />
+
+Udělejte to na každém stroji jednou dřív, než to budete potřebovat. Stroj, na kterém nikdy neproběhla celá cesta tam a zpět, není zálohovaný, ať jeho odesílání vypadá sebelíp, a obnovení pod novým názvem je bezpečné i na stroji, který obsluhuje provoz.
+
+## Krok 6: Připojení
+
+<TutorialStep number={6} />
+
+## Krok 7: Data přežila
+
+<TutorialStep number={7} />
+
+Porovnejte obojí vedle sebe. Krok 1, z původního repozitáře na primárním stroji:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+Krok 7, z repozitáře, který před dvěma příkazy neexistoval, na jiném hardwaru:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+To je celý tutoriál. Ne hlášení, že záloha proběhla úspěšně, ale samotný řádek přečtený z jiného stroje.
+
+## Krok 8: Zálohy, kterými se lze vracet v čase
+
+<TutorialStep number={8} />
+
+Na vlastní instalaci s účtem vypadá celá posloupnost takto:
+
+```bash
+rdc backup snapshot my-app
+rdc backup manifests my-app -o json
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
+```
+
+Snímky, uchovávání a ověřování podrobně popisuje příručka [Zálohování a obnova](/cs/docs/backup-restore).
+
+---
+
+Dále: [Sítě a domény](/cs/docs/tutorial-networking).

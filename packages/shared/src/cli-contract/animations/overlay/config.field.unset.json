@@ -1,0 +1,56 @@
+{
+  "command": "config field unset",
+  "family": "destructive",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "check-precondition",
+      "titleKey": "console.animations.cmd.config-field-unset.steps.check-precondition.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "remove-field",
+      "titleKey": "console.animations.cmd.config-field-unset.steps.remove-field.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "pointer": {
+      "from": "args",
+      "path": "pointer",
+      "required": true
+    },
+    "configVersion": {
+      "from": "config",
+      "path": "version",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.config-field-unset.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.config-field-unset.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Local config write (pushed when the config is remote); no step events.",
+    "The removed value is not reported back, so a preview cannot show what goes; the value may be a secret.",
+    "An unknown pointer is a ValidationError with no error_code."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/config/field.ts:211",
+      "packages/cli/src/commands/config/field.ts:72",
+      "packages/cli/src/commands/config/field.ts:75"
+    ]
+  }
+}

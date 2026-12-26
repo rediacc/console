@@ -1,6 +1,8 @@
 """GLOBAL_INPUTS must reach the ROOT lockfiles, in both readers of the glob grammar.
 
 `**/package-lock.json` needs a `/` before the name, so it never matches `package-lock.json` at the root. A root dependency bump then moved no gate's input hash and receipt carry could reuse a pass across it. The TS list is driven for real (`input-hash.ts` `GLOBAL_INPUTS` and `matchGlob`), and the push guard's Python twin `v2_match_glob` must agree on every case.
+
+Since PLAN-ciquick-gate-contract K8 a NESTED lockfile is no GLOBAL_INPUTS entry: input-hash.ts `workspaceLockfiles` appends the ones a gate's paths or leaves reach to that gate's recorded `inputs.globs` as literal paths, so the guard re-hashes them from the receipt with no rule of its own. The rows below pin both halves.
 """
 
 import json
@@ -19,12 +21,12 @@ needs_node = pytest.mark.skipif(
     reason="npx/node not installed: the TS side of the parity cannot run",
 )
 
-# (path, reached by some GLOBAL_INPUTS entry). The last row is the control.
+# (path, reached by some GLOBAL_INPUTS entry). The nested rows are per-gate since K8; the last row is the control.
 CASES = [
     ("package-lock.json", True),
     ("uv.lock", True),
-    ("packages/cli/package-lock.json", True),
-    ("a/b/uv.lock", True),
+    ("packages/cli/package-lock.json", False),
+    ("a/b/uv.lock", False),
     ("src/unrelated.ts", False),
     ("package-lock.json.bak", False),
 ]
@@ -55,8 +57,10 @@ def test_ts_source_lists_the_bare_root_lockfiles_without_node():
     ]
     assert "package-lock.json" in entries
     assert "uv.lock" in entries
-    # Control: the block parse also reads the `**/` form beside the bare ones, so the two bare entries above came from real lines and not from a parse that returns everything.
-    assert "**/package-lock.json" in entries
+    # Control: the block parse reads more than the two lockfile lines, so the two bare entries above came from real lines and not from a parse that returns everything; and the nested form is gone (K8), so a nested lockfile is a per-gate input.
+    assert "scripts/ci-runner/**" in entries
+    assert "**/package-lock.json" not in entries
+    assert "**/uv.lock" not in entries
 
 
 @needs_node
@@ -79,3 +83,30 @@ def test_global_inputs_ts_equals_python():
     )
     assert r.returncode == 0, f"tsx rc={r.returncode}\nstderr:\n{r.stderr}"
     assert json.loads(r.stdout) == [e for _, e in CASES]
+
+
+@needs_node
+def test_per_gate_lockfile_globs_ts_equals_python():
+    """K8: the literal lockfile globs workspaceLockfiles records are matched alike by both readers, and a gate reaching only .ci/** records none."""
+    script = (
+        "import { workspaceLockfiles, matchGlob } from './scripts/ci-runner/input-hash.ts';"
+        "const entries = ['workers/proxy/package-lock.json', 'workers/www/package-lock.json', '.ci/x.py'].map((path) => ({ path }));"
+        "const www = workspaceLockfiles(entries, ['workers/www/src/**'], []);"
+        "const ci = workspaceLockfiles(entries, ['.ci/**'], ['.ci/x.py']);"
+        "const probe = ['workers/www/package-lock.json', 'workers/www/package-lock.jsonx', 'workers/proxy/package-lock.json'];"
+        "process.stdout.write(JSON.stringify({ www, ci, ts: probe.map((p) => www.some((g) => matchGlob(g, p))) }));"
+    )
+    r = subprocess.run(
+        ["npx", "tsx", "-e", script], cwd=ROOT, capture_output=True, text=True, check=False
+    )
+    assert r.returncode == 0, f"tsx rc={r.returncode}\nstderr:\n{r.stderr}"
+    got = json.loads(r.stdout)
+    assert got["www"] == ["workers/www/package-lock.json"], got
+    assert got["ci"] == [], got
+    probe = [
+        "workers/www/package-lock.json",
+        "workers/www/package-lock.jsonx",
+        "workers/proxy/package-lock.json",
+    ]
+    py = [any(G.v2_match_glob(g, p) for g in got["www"]) for p in probe]
+    assert py == got["ts"] == [True, False, False], (py, got["ts"])

@@ -1,0 +1,1421 @@
+{
+  "language": "hu",
+  "name": "Hungarian",
+  "sourceLanguage": "en",
+  "read": "2026-12-24",
+  "note": "Written from English. No native speaker has read this list. \"uncertain\": true marks a word to confirm before it is relied on.",
+  "address": {
+    "ui": "Formal: \"Ön\" with a capital, third person singular, pronoun left out where the verb is clear; buttons as nouns (Mentés), requests in the formal imperative (Válassza ki).",
+    "legalAndOrderMail": "Ön, capitalized.",
+    "never": [
+      "te",
+      "a case suffix glued to a {{placeholder}} or a name",
+      "a/az directly before a {{placeholder}} of unknown first sound"
+    ],
+    "uncertain": "Some consumer products use \"te\"; \"Ön\" is chosen for a business product with legal texts. Not confirmed by a native speaker."
+  },
+  "terms": {
+    "product": [
+      {
+        "en": "license",
+        "term": "licenc",
+        "avoid": [
+          "licensz"
+        ]
+      },
+      {
+        "en": "license key",
+        "term": "licenckulcs"
+      },
+      {
+        "en": "activation",
+        "term": "aktiválás"
+      },
+      {
+        "en": "machine",
+        "term": "gép"
+      },
+      {
+        "en": "server",
+        "term": "kiszolgáló"
+      },
+      {
+        "en": "repository",
+        "term": "adattár",
+        "uncertain": true,
+        "note": "\"tároló\" is also used for a container and for storage.",
+        "avoid": [
+          "tároló"
+        ]
+      },
+      {
+        "en": "backup (noun)",
+        "term": "biztonsági mentés",
+        "note": "\"mentés\" alone where backups are already the subject, in labels and in compounds (mentési ütemterv)."
+      },
+      {
+        "en": "back up (verb)",
+        "term": "biztonsági mentést készít"
+      },
+      {
+        "en": "restore (verb)",
+        "term": "visszaállít"
+      },
+      {
+        "en": "restore (noun)",
+        "term": "visszaállítás"
+      },
+      {
+        "en": "clone",
+        "term": "klón"
+      },
+      {
+        "en": "fork (of a repository)",
+        "term": "fork",
+        "uncertain": true
+      },
+      {
+        "en": "snapshot",
+        "term": "pillanatkép"
+      },
+      {
+        "en": "storage",
+        "term": "tárhely"
+      },
+      {
+        "en": "encryption",
+        "term": "titkosítás"
+      },
+      {
+        "en": "deployment",
+        "term": "telepítés"
+      },
+      {
+        "en": "container",
+        "term": "konténer"
+      },
+      {
+        "en": "update",
+        "term": "frissítés"
+      },
+      {
+        "en": "account",
+        "term": "fiók"
+      },
+      {
+        "en": "portal",
+        "term": "portál"
+      },
+      {
+        "en": "team",
+        "term": "csapat"
+      },
+      {
+        "en": "user",
+        "term": "felhasználó"
+      },
+      {
+        "en": "organization",
+        "term": "szervezet"
+      },
+      {
+        "en": "plan (price plan)",
+        "term": "csomag"
+      },
+      {
+        "en": "subscription",
+        "term": "előfizetés"
+      },
+      {
+        "en": "free plan",
+        "term": "ingyenes csomag"
+      },
+      {
+        "en": "upgrade",
+        "term": "magasabb csomagra váltás"
+      },
+      {
+        "en": "downgrade",
+        "term": "alacsonyabb csomagra váltás"
+      },
+      {
+        "en": "renewal",
+        "term": "megújítás"
+      },
+      {
+        "en": "trial",
+        "term": "próbaidőszak"
+      },
+      {
+        "en": "order (noun)",
+        "term": "megrendelés"
+      },
+      {
+        "en": "quote (price offer)",
+        "term": "árajánlat"
+      },
+      {
+        "en": "invoice",
+        "term": "számla"
+      },
+      {
+        "en": "reseller",
+        "term": "viszonteladó"
+      },
+      {
+        "en": "partner",
+        "term": "partner"
+      },
+      {
+        "en": "partner program",
+        "term": "partnerprogram"
+      },
+      {
+        "en": "end customer",
+        "term": "végfelhasználó",
+        "uncertain": true,
+        "note": "Usual opposite of \"viszonteladó\"; \"végső ügyfél\" where a user of the software could be meant."
+      },
+      {
+        "en": "customer",
+        "term": "ügyfél"
+      },
+      {
+        "en": "invitation",
+        "term": "meghívó"
+      },
+      {
+        "en": "commission",
+        "term": "jutalék"
+      },
+      {
+        "en": "data location",
+        "term": "az adatok helye"
+      },
+      {
+        "en": "seat of the data",
+        "term": "az adatok tárolási helye",
+        "uncertain": true
+      },
+      {
+        "en": "country",
+        "term": "ország"
+      },
+      {
+        "en": "language",
+        "term": "nyelv"
+      },
+      {
+        "en": "support",
+        "term": "támogatás"
+      },
+      {
+        "en": "documentation",
+        "term": "dokumentáció"
+      },
+      {
+        "en": "command line",
+        "term": "parancssor"
+      },
+      {
+        "en": "backup store",
+        "term": "mentési tár",
+        "note": "The place that receives the backups.",
+        "avoid": [
+          "mentéstár",
+          "mentéstárhely"
+        ]
+      },
+      {
+        "en": "backup storage (service, space)",
+        "term": "mentési tárhely"
+      },
+      {
+        "en": "hosted (by Rediacc)",
+        "term": "üzemeltetett",
+        "note": "Rediacc által üzemeltetett; \"a nálunk tárolt\" for backups in mails.",
+        "avoid": [
+          "hosztolt"
+        ]
+      },
+      {
+        "en": "config store, config storage",
+        "term": "konfigurációtár",
+        "note": "One word for both English forms.",
+        "avoid": [
+          "konfigurációtárhely"
+        ]
+      },
+      {
+        "en": "vault",
+        "term": "széf"
+      },
+      {
+        "en": "cluster",
+        "term": "fürt",
+        "uncertain": true,
+        "avoid": [
+          "klaszter"
+        ]
+      },
+      {
+        "en": "node",
+        "term": "csomópont"
+      },
+      {
+        "en": "bucket",
+        "term": "bucket",
+        "uncertain": true,
+        "avoid": [
+          "vödör"
+        ]
+      },
+      {
+        "en": "disk image",
+        "term": "lemezkép",
+        "avoid": [
+          "képfájl"
+        ]
+      },
+      {
+        "en": "passkey",
+        "term": "passkey",
+        "uncertain": true,
+        "note": "With a hyphen before endings: passkey-t, passkey-vel, passkey-je. Apple, Google and Microsoft each use another Hungarian word.",
+        "avoid": [
+          "jelkulcs",
+          "azonosítókulcs",
+          "hozzáférési kulcs"
+        ]
+      },
+      {
+        "en": "token",
+        "term": "token"
+      },
+      {
+        "en": "secret",
+        "term": "titok",
+        "avoid": [
+          "titkos adat"
+        ]
+      },
+      {
+        "en": "AI",
+        "term": "AI",
+        "note": "AI-val, AI-ügynök, AI-kredit. The high-risk \"MI-rendszer\" is the word of Regulation (EU) 2024/1689.",
+        "avoid": [
+          "MI"
+        ],
+        "right": [
+          "nagy kockázatú MI-rendszerré"
+        ]
+      },
+      {
+        "en": "two-factor",
+        "term": "kétlépcsős hitelesítés",
+        "avoid": [
+          "kétfaktoros"
+        ]
+      },
+      {
+        "en": "admin (role)",
+        "term": "adminisztrátor",
+        "note": "\"rendszergazda\" only for the job outside Rediacc.",
+        "avoid": [
+          "admin",
+          "rendszergazda"
+        ]
+      },
+      {
+        "en": "member",
+        "term": "tag"
+      },
+      {
+        "en": "approval",
+        "term": "jóváhagyás"
+      },
+      {
+        "en": "executor",
+        "term": "végrehajtó"
+      },
+      {
+        "en": "workload",
+        "term": "munkaterhelés"
+      },
+      {
+        "en": "developer",
+        "term": "fejlesztő"
+      },
+      {
+        "en": "command",
+        "term": "parancs"
+      },
+      {
+        "en": "health check",
+        "term": "állapotellenőrzés",
+        "note": "healthy = rendben működik",
+        "avoid": [
+          "egészséges"
+        ]
+      },
+      {
+        "en": "server setup (counted in a plan)",
+        "term": "kiszolgáló-létrehozás",
+        "note": "Creating or copying a server. Repository setup: adattár-létrehozás.",
+        "avoid": [
+          "kiszolgálóbeállítás (reads as server settings)"
+        ]
+      },
+      {
+        "en": "large-machine pass",
+        "term": "bérlet nagy gépekhez",
+        "note": "Label: Bérletek nagy gépekhez.",
+        "avoid": [
+          "nagygépes jegy",
+          "nagygép-bérlet (nagygép is a mainframe)"
+        ]
+      },
+      {
+        "en": "SSH pass",
+        "term": "belépő"
+      },
+      {
+        "en": "host key",
+        "term": "gazdagépkulcs"
+      },
+      {
+        "en": "copy",
+        "term": "másolat"
+      },
+      {
+        "en": "drill copy",
+        "term": "gyakorlómásolat"
+      },
+      {
+        "en": "standby machine, spare machine",
+        "term": "tartalékgép"
+      },
+      {
+        "en": "recovery",
+        "term": "helyreállítás",
+        "note": "Of a business or system after a failure; \"visszaállítás\" is restoring from a backup."
+      },
+      {
+        "en": "disaster recovery",
+        "term": "katasztrófa utáni helyreállítás"
+      },
+      {
+        "en": "managed (service, recovery)",
+        "term": "menedzselt",
+        "avoid": [
+          "felügyelt"
+        ]
+      },
+      {
+        "en": "ransomware",
+        "term": "zsarolóvírus",
+        "avoid": [
+          "ransomware"
+        ]
+      },
+      {
+        "en": "downtime",
+        "term": "leállás"
+      },
+      {
+        "en": "outage",
+        "term": "kiesés, leállás"
+      },
+      {
+        "en": "advisory (security)",
+        "term": "biztonsági közlemény"
+      },
+      {
+        "en": "security incident",
+        "term": "incidens"
+      },
+      {
+        "en": "policy (access rules)",
+        "term": "irányelv"
+      },
+      {
+        "en": "new work (over the plan)",
+        "term": "új műveletek",
+        "avoid": [
+          "új munka"
+        ]
+      },
+      {
+        "en": "uptime commitment",
+        "term": "rendelkezésre állási vállalás"
+      },
+      {
+        "en": "standard support",
+        "term": "normál támogatás"
+      },
+      {
+        "en": "service credit",
+        "term": "szolgáltatási jóváírás"
+      },
+      {
+        "en": "offer",
+        "term": "ajánlat",
+        "note": "The quote is \"árajánlat\"."
+      },
+      {
+        "en": "deal",
+        "term": "ügylet",
+        "avoid": [
+          "üzlet"
+        ]
+      },
+      {
+        "en": "deal registration",
+        "term": "ügyletregisztráció"
+      },
+      {
+        "en": "referral partner",
+        "term": "ajánlópartner",
+        "avoid": [
+          "ajánló partner"
+        ]
+      },
+      {
+        "en": "sales agent",
+        "term": "értékesítési ügynök"
+      },
+      {
+        "en": "agreement (partner)",
+        "term": "megállapodás"
+      },
+      {
+        "en": "link (web)",
+        "term": "link",
+        "note": "Reference numbers: \"hivatkozási szám\".",
+        "avoid": [
+          "hivatkozás"
+        ]
+      },
+      {
+        "en": "Professional, free if you qualify",
+        "term": "Professional ingyen, ha jogosult"
+      },
+      {
+        "en": "monthly statement (usage summary)",
+        "term": "összesítés",
+        "avoid": [
+          "kimutatás"
+        ]
+      },
+      {
+        "en": "datastore",
+        "term": "datastore",
+        "note": "With a hyphen before endings: datastore-t, datastore-ok, datastore-ja, datastore-on.",
+        "avoid": [
+          "adattárterület",
+          "adattároló",
+          "adattárhely"
+        ]
+      },
+      {
+        "en": "sandbox",
+        "term": "sandbox",
+        "note": "First mention may explain it: elszigetelt környezet (sandbox).",
+        "avoid": [
+          "homokozó"
+        ]
+      },
+      {
+        "en": "Docker daemon",
+        "term": "Docker-démon",
+        "avoid": [
+          "Docker démon"
+        ]
+      },
+      {
+        "en": "Compose file",
+        "term": "compose-fájl"
+      },
+      {
+        "en": "container image, server image",
+        "term": "lemezkép"
+      },
+      {
+        "en": "registry (of images)",
+        "term": "registry",
+        "avoid": [
+          "lemezképtár"
+        ]
+      },
+      {
+        "en": "checkpoint",
+        "term": "ellenőrzőpont"
+      },
+      {
+        "en": "chunk store",
+        "term": "darabtár"
+      },
+      {
+        "en": "backup snapshot",
+        "term": "mentési pillanatkép",
+        "avoid": [
+          "biztonsági pillanatkép (reads as a security snapshot)"
+        ]
+      },
+      {
+        "en": "migrate, move (a repository)",
+        "term": "átköltöztet",
+        "note": "Noun: átköltöztetés. \"migráció\" stays for the general word and the paid service; the page \"Migration Guide\" is \"Átállási útmutató\".",
+        "avoid": [
+          "áttelepít"
+        ]
+      },
+      {
+        "en": "live migration",
+        "term": "élő átköltöztetés",
+        "avoid": [
+          "élő migráció"
+        ]
+      },
+      {
+        "en": "delta transfer",
+        "term": "delta-átvitel"
+      },
+      {
+        "en": "merge (commits)",
+        "term": "egyesítés",
+        "avoid": [
+          "összeolvasztás"
+        ]
+      },
+      {
+        "en": "branching",
+        "term": "elágaztatás"
+      },
+      {
+        "en": "prune, clean up",
+        "term": "takarítás"
+      },
+      {
+        "en": "mount / unmount",
+        "term": "csatol / leválaszt",
+        "note": "A drive that is plugged in is also \"csatlakoztat\".",
+        "avoid": [
+          "lecsatol"
+        ]
+      },
+      {
+        "en": "hook",
+        "term": "hook",
+        "avoid": [
+          "horog"
+        ]
+      },
+      {
+        "en": "parent (of a fork)",
+        "term": "szülő"
+      },
+      {
+        "en": "grand repository",
+        "term": "grand adattár"
+      },
+      {
+        "en": "shell",
+        "term": "shell",
+        "avoid": [
+          "parancsértelmező"
+        ]
+      },
+      {
+        "en": "seal, sealed",
+        "term": "lepecsétel, lepecsételt",
+        "avoid": [
+          "lezárt"
+        ]
+      },
+      {
+        "en": "unlock key / approval key",
+        "term": "feloldókulcs / jóváhagyó kulcs"
+      },
+      {
+        "en": "recovery kit",
+        "term": "helyreállítási készlet"
+      },
+      {
+        "en": "team isolation",
+        "term": "csapatelkülönítés"
+      },
+      {
+        "en": "delegation certificate",
+        "term": "delegációs tanúsítvány",
+        "avoid": [
+          "delegálási tanúsítvány"
+        ]
+      },
+      {
+        "en": "grant (agent, support)",
+        "term": "engedély",
+        "avoid": [
+          "felhatalmazás"
+        ]
+      },
+      {
+        "en": "forensics",
+        "term": "forenzika",
+        "avoid": [
+          "igazságügyi elemzés"
+        ]
+      },
+      {
+        "en": "wildcard certificate",
+        "term": "helyettesítő karakteres tanúsítvány"
+      },
+      {
+        "en": "custom domain",
+        "term": "egyéni domain"
+      },
+      {
+        "en": "on-premise installation",
+        "term": "helyszíni telepítés"
+      },
+      {
+        "en": "certified partner",
+        "term": "minősített partner"
+      },
+      {
+        "en": "closed countries",
+        "term": "lezárt országok"
+      },
+      {
+        "en": "Setups per month (column of the plan table)",
+        "term": "Létrehozások havonta",
+        "note": "Short form of \"Kiszolgáló-létrehozások havonta\" on the price page."
+      },
+      {
+        "en": "monitoring",
+        "term": "megfigyelés"
+      }
+    ],
+    "interface": [
+      {
+        "en": "Sign in",
+        "term": "Bejelentkezés"
+      },
+      {
+        "en": "Sign out",
+        "term": "Kijelentkezés"
+      },
+      {
+        "en": "Sign up",
+        "term": "Regisztráció"
+      },
+      {
+        "en": "Save",
+        "term": "Mentés"
+      },
+      {
+        "en": "Cancel",
+        "term": "Mégse"
+      },
+      {
+        "en": "Delete",
+        "term": "Törlés"
+      },
+      {
+        "en": "Edit",
+        "term": "Szerkesztés"
+      },
+      {
+        "en": "Add",
+        "term": "Hozzáadás"
+      },
+      {
+        "en": "Remove",
+        "term": "Eltávolítás"
+      },
+      {
+        "en": "Create",
+        "term": "Létrehozás"
+      },
+      {
+        "en": "Continue",
+        "term": "Folytatás"
+      },
+      {
+        "en": "Back",
+        "term": "Vissza"
+      },
+      {
+        "en": "Next",
+        "term": "Tovább"
+      },
+      {
+        "en": "Close",
+        "term": "Bezárás"
+      },
+      {
+        "en": "Confirm",
+        "term": "Megerősítés"
+      },
+      {
+        "en": "Submit",
+        "term": "Küldés"
+      },
+      {
+        "en": "Search",
+        "term": "Keresés"
+      },
+      {
+        "en": "Settings",
+        "term": "Beállítások"
+      },
+      {
+        "en": "Download",
+        "term": "Letöltés"
+      },
+      {
+        "en": "Upload",
+        "term": "Feltöltés"
+      },
+      {
+        "en": "Copy",
+        "term": "Másolás"
+      },
+      {
+        "en": "Home",
+        "term": "Kezdőlap"
+      },
+      {
+        "en": "Menu",
+        "term": "Menü"
+      },
+      {
+        "en": "Help",
+        "term": "Súgó"
+      },
+      {
+        "en": "Pricing",
+        "term": "Árak"
+      },
+      {
+        "en": "Dashboard",
+        "term": "Irányítópult"
+      },
+      {
+        "en": "Profile",
+        "term": "Profil"
+      },
+      {
+        "en": "Password",
+        "term": "Jelszó"
+      },
+      {
+        "en": "Email address",
+        "term": "E-mail-cím"
+      },
+      {
+        "en": "Privacy",
+        "term": "Adatvédelem"
+      },
+      {
+        "en": "Learn more",
+        "term": "További információ"
+      },
+      {
+        "en": "Get started",
+        "term": "Első lépések"
+      },
+      {
+        "en": "Contact us",
+        "term": "Kapcsolatfelvétel"
+      },
+      {
+        "en": "Error",
+        "term": "Hiba"
+      },
+      {
+        "en": "Loading",
+        "term": "Betöltés"
+      },
+      {
+        "en": "Try again",
+        "term": "Újra"
+      },
+      {
+        "en": "Notifications (settings page)",
+        "term": "Értesítési beállítások"
+      },
+      {
+        "en": "Notices",
+        "term": "Értesítések"
+      },
+      {
+        "en": "Where Rediacc is available (page title)",
+        "term": "Hol érhető el a Rediacc"
+      },
+      {
+        "en": "Cancel (withdraw a pending thing)",
+        "term": "Visszavonás"
+      },
+      {
+        "en": "Vault (page)",
+        "term": "Széf"
+      },
+      {
+        "en": "Vault members (page)",
+        "term": "Széftagok"
+      },
+      {
+        "en": "Tokens (page)",
+        "term": "Tokenek"
+      },
+      {
+        "en": "Runs (page)",
+        "term": "Futások"
+      },
+      {
+        "en": "Related (heading of the help pages)",
+        "term": "Kapcsolódó oldalak"
+      }
+    ],
+    "money": [
+      {
+        "en": "price",
+        "term": "ár"
+      },
+      {
+        "en": "total",
+        "term": "végösszeg"
+      },
+      {
+        "en": "net amount (without VAT)",
+        "term": "nettó összeg"
+      },
+      {
+        "en": "gross amount (with VAT)",
+        "term": "bruttó összeg"
+      },
+      {
+        "en": "VAT rate",
+        "term": "áfakulcs"
+      },
+      {
+        "en": "tax base",
+        "term": "adóalap"
+      },
+      {
+        "en": "tax",
+        "term": "adó"
+      },
+      {
+        "en": "value added tax",
+        "term": "általános forgalmi adó"
+      },
+      {
+        "en": "VAT identification number",
+        "term": "közösségi adószám",
+        "source": {
+          "law": "2007. évi CXXVII. törvény az általános forgalmi adóról (official database njt.jog.gov.hu)",
+          "link": "https://njt.jog.gov.hu/jogszabaly/2007-127-00-00",
+          "day": "2026-12-24",
+          "place": "20. §"
+        }
+      },
+      {
+        "en": "company registration number",
+        "term": "cégjegyzékszám"
+      },
+      {
+        "en": "payment",
+        "term": "fizetés"
+      },
+      {
+        "en": "bank transfer",
+        "term": "banki átutalás"
+      },
+      {
+        "en": "payment card",
+        "term": "bankkártya"
+      },
+      {
+        "en": "due date",
+        "term": "fizetési határidő"
+      },
+      {
+        "en": "paid",
+        "term": "kifizetve"
+      },
+      {
+        "en": "unpaid",
+        "term": "kifizetetlen"
+      },
+      {
+        "en": "overdue",
+        "term": "lejárt",
+        "note": "For an invoice: \"lejárt számla\". An expired license is \"lejárt licenc\", so keep the noun with it."
+      },
+      {
+        "en": "refund",
+        "term": "visszatérítés"
+      },
+      {
+        "en": "discount",
+        "term": "kedvezmény"
+      },
+      {
+        "en": "currency",
+        "term": "pénznem"
+      },
+      {
+        "en": "exchange rate",
+        "term": "árfolyam"
+      },
+      {
+        "en": "per month",
+        "term": "havonta"
+      },
+      {
+        "en": "per year",
+        "term": "évente"
+      },
+      {
+        "en": "monthly payment",
+        "term": "havi díjfizetés",
+        "avoid": [
+          "havi fizetés (reads as a monthly salary)"
+        ]
+      },
+      {
+        "en": "yearly payment",
+        "term": "éves díjfizetés",
+        "avoid": [
+          "éves fizetés (reads as a yearly salary)"
+        ]
+      },
+      {
+        "en": "billing details",
+        "term": "számlázási adatok"
+      },
+      {
+        "en": "account statement",
+        "term": "elszámolás",
+        "uncertain": true,
+        "note": "For a partner or customer settlement; \"számlakivonat\" is the statement of a bank.",
+        "avoid": [
+          "számlakivonat"
+        ]
+      },
+      {
+        "en": "balance",
+        "term": "egyenleg"
+      },
+      {
+        "en": "proforma invoice",
+        "term": "díjbekérő"
+      },
+      {
+        "en": "credit note (one form, in interface and mails)",
+        "term": "módosító számla"
+      },
+      {
+        "en": "invalid, cancelled invoice",
+        "term": "érvénytelenített számla"
+      }
+    ],
+    "legal": [
+      {
+        "en": "order with obligation to pay (button)",
+        "term": "fizetési kötelezettséggel járó megrendelés",
+        "source": {
+          "law": "45/2014. (II. 26.) Korm. rendelet (official database njt.jog.gov.hu)",
+          "link": "https://njt.jog.gov.hu/jogszabaly/2014-45-20-22",
+          "day": "2026-12-24",
+          "place": "15. § (2)"
+        },
+        "note": "Exact words of the order button; do not shorten or paraphrase.",
+        "avoid": [
+          "Megrendelés",
+          "Vásárlás most",
+          "Fizetés"
+        ]
+      },
+      {
+        "en": "withdraw from contract here (online function)",
+        "term": "elállás a szerződéstől",
+        "source": {
+          "law": "45/2014. (II. 26.) Korm. rendelet (official database njt.jog.gov.hu)",
+          "link": "https://njt.jog.gov.hu/jogszabaly/2014-45-20-22",
+          "day": "2026-12-24",
+          "place": "22. § (1b)"
+        },
+        "note": "The confirmation button says \"elállás megerősítése\" (same paragraph)."
+      },
+      {
+        "en": "right of withdrawal",
+        "term": "elállási jog",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "withdraw from the contract",
+        "term": "eláll a szerződéstől",
+        "source": {
+          "law": "45/2014. (II. 26.) Korm. rendelet (official database njt.jog.gov.hu)",
+          "link": "https://njt.jog.gov.hu/jogszabaly/2014-45-20-22",
+          "day": "2026-12-24",
+          "place": "22. §"
+        }
+      },
+      {
+        "en": "withdrawal period",
+        "term": "elállási határidő",
+        "source": {
+          "law": "45/2014. (II. 26.) Korm. rendelet (official database njt.jog.gov.hu)",
+          "link": "https://njt.jog.gov.hu/jogszabaly/2014-45-20-22",
+          "day": "2026-12-24",
+          "place": "20. § (2), 21. § (1)"
+        }
+      },
+      {
+        "en": "model withdrawal form",
+        "term": "elállási/felmondási nyilatkozatminta",
+        "source": {
+          "law": "45/2014. (II. 26.) Korm. rendelet (official database njt.jog.gov.hu)",
+          "link": "https://njt.jog.gov.hu/jogszabaly/2014-45-20-22",
+          "day": "2026-12-24",
+          "place": "2. melléklet"
+        },
+        "note": "Heading of the annex: \"Elállási-/Felmondásinyilatkozat-minta\"."
+      },
+      {
+        "en": "distance contract",
+        "term": "távollevők között kötött szerződés",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(7)"
+        }
+      },
+      {
+        "en": "durable medium",
+        "term": "tartós adathordozó",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(10)"
+        }
+      },
+      {
+        "en": "digital content",
+        "term": "digitális tartalom",
+        "source": {
+          "law": "Directive (EU) 2019/770",
+          "link": "https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:32019L0770",
+          "day": "2026-12-24",
+          "place": "Art. 2(1)"
+        }
+      },
+      {
+        "en": "digital service",
+        "term": "digitális szolgáltatás",
+        "source": {
+          "law": "Directive (EU) 2019/770",
+          "link": "https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:32019L0770",
+          "day": "2026-12-24",
+          "place": "Art. 2(2)"
+        }
+      },
+      {
+        "en": "trader",
+        "term": "vállalkozás",
+        "source": {
+          "law": "45/2014. (II. 26.) Korm. rendelet (official database njt.jog.gov.hu)",
+          "link": "https://njt.jog.gov.hu/jogszabaly/2014-45-20-22",
+          "day": "2026-12-24",
+          "place": "15. §"
+        }
+      },
+      {
+        "en": "consumer",
+        "term": "fogyasztó",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(1)"
+        }
+      },
+      {
+        "en": "commercial guarantee",
+        "term": "jótállás",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(14)"
+        },
+        "note": "\"jótállás\" is the voluntary or statutory guarantee; \"kellékszavatosság\" is the legal liability for defects."
+      },
+      {
+        "en": "conformity with the contract",
+        "term": "szerződésszerűség",
+        "source": {
+          "law": "Directive (EU) 2019/770",
+          "link": "https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:32019L0770",
+          "day": "2026-12-24",
+          "place": "recitals"
+        }
+      },
+      {
+        "en": "contract terms",
+        "term": "szerződési feltételek"
+      },
+      {
+        "en": "terms of service (document title)",
+        "term": "Általános Szerződési Feltételek",
+        "note": "Usual title on Hungarian sites, short form ÁSZF."
+      },
+      {
+        "en": "general terms and conditions",
+        "term": "általános szerződési feltételek",
+        "source": {
+          "law": "2013. évi V. törvény a Polgári Törvénykönyvről (text read in the private database Jogtár)",
+          "link": "https://net.jogtar.hu/jogszabaly?docid=a1300005.tv",
+          "day": "2026-12-24",
+          "place": "6:77. §"
+        }
+      },
+      {
+        "en": "unfair terms",
+        "term": "tisztességtelen feltételek",
+        "source": {
+          "law": "Directive 93/13/EEC",
+          "link": "https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "title"
+        }
+      },
+      {
+        "en": "liability",
+        "term": "felelősség",
+        "source": {
+          "law": "Directive 93/13/EEC",
+          "link": "https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "annex, point 1(a)"
+        }
+      },
+      {
+        "en": "notice (ending a contract)",
+        "term": "felmondás",
+        "source": {
+          "law": "2013. évi V. törvény a Polgári Törvénykönyvről (text read in the private database Jogtár)",
+          "link": "https://net.jogtar.hu/jogszabaly?docid=a1300005.tv",
+          "day": "2026-12-24",
+          "place": "6:213. §"
+        },
+        "note": "Means the declaration that ends the contract."
+      },
+      {
+        "en": "notice period",
+        "term": "felmondási idő",
+        "source": {
+          "law": "Directive 93/13/EEC",
+          "link": "https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "annex, point 1(g)"
+        }
+      },
+      {
+        "en": "VAT",
+        "term": "áfa",
+        "source": {
+          "law": "2007. évi CXXVII. törvény az általános forgalmi adóról (official database njt.jog.gov.hu)",
+          "link": "https://njt.jog.gov.hu/jogszabaly/2007-127-00-00",
+          "day": "2026-12-24",
+          "place": "title of the act, everyday short form"
+        },
+        "avoid": [
+          "héa (the word of Union texts, not of Hungarian shops and invoices)"
+        ]
+      },
+      {
+        "en": "reverse charge (words on the invoice)",
+        "term": "fordított adózás",
+        "source": {
+          "law": "2007. évi CXXVII. törvény az általános forgalmi adóról (official database njt.jog.gov.hu)",
+          "link": "https://njt.jog.gov.hu/jogszabaly/2007-127-00-00",
+          "day": "2026-12-24",
+          "place": "169. § n)"
+        }
+      },
+      {
+        "en": "self-billing (words on the invoice)",
+        "term": "önszámlázás",
+        "source": {
+          "law": "2007. évi CXXVII. törvény az általános forgalmi adóról (official database njt.jog.gov.hu)",
+          "link": "https://njt.jog.gov.hu/jogszabaly/2007-127-00-00",
+          "day": "2026-12-24",
+          "place": "169. § l)"
+        }
+      },
+      {
+        "en": "cash accounting (words on the invoice)",
+        "term": "pénzforgalmi elszámolás",
+        "source": {
+          "law": "2007. évi CXXVII. törvény az általános forgalmi adóról (official database njt.jog.gov.hu)",
+          "link": "https://njt.jog.gov.hu/jogszabaly/2007-127-00-00",
+          "day": "2026-12-24",
+          "place": "169. § h)"
+        }
+      },
+      {
+        "en": "credit note",
+        "term": "érvénytelenítő számla / módosító számla",
+        "source": {
+          "law": "2007. évi CXXVII. törvény az általános forgalmi adóról (official database njt.jog.gov.hu)",
+          "link": "https://njt.jog.gov.hu/jogszabaly/2007-127-00-00",
+          "day": "2026-12-24",
+          "place": "153/B. § (1) a)"
+        }
+      },
+      {
+        "en": "taxable person",
+        "term": "adóalany",
+        "source": {
+          "law": "Directive 2006/112/EC",
+          "link": "https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "privacy policy",
+        "term": "adatkezelési tájékoztató",
+        "note": "Usual Hungarian title of the information under the data protection rules."
+      },
+      {
+        "en": "personal data",
+        "term": "személyes adat",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(1)"
+        }
+      },
+      {
+        "en": "consent",
+        "term": "hozzájárulás",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(11)"
+        }
+      },
+      {
+        "en": "confirmation of the order",
+        "term": "a megrendelés visszaigazolása"
+      },
+      {
+        "en": "binding language version",
+        "term": "irányadó nyelvi változat"
+      },
+      {
+        "en": "cancel (end a plan or subscription)",
+        "term": "felmond",
+        "avoid": [
+          "lemond"
+        ]
+      },
+      {
+        "en": "early warning (NIS2)",
+        "term": "korai előrejelzés",
+        "source": {
+          "law": "Directive (EU) 2022/2555",
+          "link": "https://eur-lex.europa.eu/legal-content/HU/TXT/?uri=CELEX:32022L2555",
+          "day": "2026-12-24",
+          "place": "Art. 23(4)(a)"
+        },
+        "note": "The directive calls an incident \"esemény\"; our own texts say \"incidens\".",
+        "avoid": [
+          "korai figyelmeztetés"
+        ]
+      }
+    ]
+  },
+  "keepEnglish": [
+    "Rediacc",
+    "Docker",
+    "Linux",
+    "btrfs",
+    "LUKS",
+    "Git",
+    "GitLab",
+    "GitHub",
+    "Kubernetes",
+    "SSH",
+    "API",
+    "CLI",
+    "NIS2",
+    "DORA",
+    "JSON",
+    "URL",
+    "Renet",
+    "Community",
+    "Professional",
+    "Business",
+    "Enterprise"
+  ],
+  "keepEnglishNote": "Product, technology and plan names stay as written; family name before given name; quotation marks „ ”; numbers 1 234,56; date 2026. 12. 24.",
+  "sameInEnglish": [
+    "Acme Labs",
+    "Android debug APK",
+    "Audit",
+    "Auto",
+    "Bank",
+    "Berlin",
+    "Blog",
+    "Domain",
+    "Fork",
+    "Free",
+    "Gold",
+    "Offline",
+    "Online",
+    "Partner",
+    "Platform",
+    "Pro",
+    "Program",
+    "SHA-256",
+    "Scrub: {{status}}",
+    "Tallinn",
+    "Webhook URL (https)",
+    "auto",
+    "fork",
+    "grand",
+    "passkey",
+    "{{rate}}/s"
+  ],
+  "sameInEnglishNote": "Whole texts that are right in this language although they read as in English. Each was looked at; a new one is a finding first.",
+  "examples": [
+    {
+      "en": "Your backup is ready. You can restore the repository on any machine.",
+      "text": "A biztonsági mentés elkészült. Az adattárat bármelyik gépen visszaállíthatja."
+    },
+    {
+      "en": "Choose a plan and review the order before you pay.",
+      "text": "Válasszon csomagot, és fizetés előtt ellenőrizze a megrendelést."
+    },
+    {
+      "en": "The invoice has no VAT: the reverse charge applies.",
+      "text": "A számla nem tartalmaz áfát: az ügylet fordított adózás alá esik."
+    }
+  ]
+}

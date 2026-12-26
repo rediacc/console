@@ -1,0 +1,54 @@
+{
+  "$schema": "../../schema/command-animation.schema.json",
+  "command": "repo fork",
+  "status": "predicted",
+  "family": "cow-clone",
+  "priority": "P1",
+  "destructive": false,
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "summary": "Near-instant CoW fork (new GUID, networkId, IP range)",
+  "animationIdea": "Source card on its machine; fork card slides out and links to the same block row; '0 B copied'. The GUID settles on its real value at the end of the reflink step.",
+  "docs": "§6.17",
+  "steps": [
+    { "id": "connect", "title": "Connect to {machine}", "detail": "Config, SSH, runtime check", "internal": ["Config", "SSH connect", "Renet provision", "Machine verify", "Renet run"], "progress": "none" },
+    { "id": "flush", "title": "Flush {parent} to disk", "detail": "Consistent point while {parent} keeps running", "internal": ["Cow sync"], "progress": "none" },
+    { "id": "reflink", "title": "Reflink the {imageSize} image", "detail": "Fork points at the same blocks, nothing copied", "internal": ["Cow reflink"], "beats": ["identity: new GUID, network and IP range settle on real values"], "progress": "none" },
+    { "id": "register", "title": "Register {fork}", "detail": "License, account, routing", "internal": ["License", "Step claim", "Account server", "Routing", "Executor start"], "progress": "none" }
+  ],
+  "data": {
+    "machine": { "from": "args", "path": "<ref>@machine", "required": true },
+    "parent": { "from": "args", "path": "<ref> name", "required": true },
+    "fork": { "from": "output", "path": "data.repository", "required": true },
+    "guid": { "from": "output", "path": "data.repositoryGuid", "required": true },
+    "imageSize": { "from": "machine-state", "path": "repo list → parent.size_human", "required": false },
+    "onDisk": { "from": "machine-state", "path": "repo list → parent.disk_space.used", "required": false },
+    "parentRunning": { "from": "machine-state", "path": "repo list → parent.mounted, container_count", "required": false },
+    "siblings": { "from": "machine-state", "path": "repo list → forks with grand_guid = parent guid", "required": false },
+    "networkId": { "from": "event", "path": "run.data networkId", "required": false },
+    "ipRange": { "from": "event", "path": "run.data ipRange", "required": false },
+    "routeUrl": { "from": "event", "path": "run.data routeUrl", "required": false }
+  },
+  "endStates": {
+    "succeeded": { "badge": "stopped", "summary": "{fork} created on {machine} · stopped · 0 B copied · {elapsed}", "next": "repo up {fork}@{machine}", "extras": ["Forks of {parent} on {machine}: siblings + new chip"] },
+    "failed": { "leftBehind": "backend-check", "examples": ["Fork image created but not registered"], "cleanup": "repo delete {fork} -m {machine}" },
+    "cancelled": null
+  },
+  "task": { "partOf": ["cross-machine fork: repo fork → repo push → backup restore"] },
+  "decisions": [
+    { "id": "Q3", "choice": "Merged 'Give the fork its own identity' into the reflink step as a beat", "why": "No real timing of its own in the bench run" }
+  ],
+  "backendGaps": [
+    "Output lacks networkId, IP range and auto-route URL (docs say the fork gets them)",
+    "No step.* events yet: the timeline is only known per internal step; needs run.planned plus step mapping",
+    "Identity assignment has no internal step of its own (probably inside 'Renet run')"
+  ],
+  "source": { "files": [] },
+  "tests": { "fixtures": ["data/fixtures/repo-fork-real-run.json"], "snapshots": [] },
+  "notes": [
+    "Worked example. Prototype: reference/prototypes/fork-v1.js (v1 had 5 steps; v2 rules merge identity into reflink).",
+    "Registration (License 4.2 s) was slower than the CoW work itself (< 2 s) on bench.",
+    "Predicted from outside the codebase. Verify names, steps and data against the real code."
+  ]
+}

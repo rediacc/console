@@ -94,6 +94,7 @@ SIGNALS_MAX_PAGES = 10
 EXIT_GREEN = 0
 EXIT_RED = 1
 EXIT_NO_VERDICT = 2
+HISTORY_BUDGET_S = 90
 EXIT_HEAD_MOVED = 3
 EXIT_NO_CI = 4
 
@@ -208,55 +209,25 @@ def _run_snapshot(root, run_id):
     """(status, conclusion, jobs, workflow) for ONE run id, or (None, None, err, "").
 
     Reads per-JOB conclusions, not the run-level conclusion alone: a run whose status is `completed` can still carry a failed job, and the run-level field is the same coarse signal ci_classify refuses to treat as a verdict.
+
+    The run object and its jobs come through the REST reader `--jobs` uses (ci_diagnose.run_info and run_jobs: 50-job pages, each read retried on a 5xx by gh_retry). The old `gh run view --json jobs` asked GitHub for one 100-job page, and on run 44938534372 (237 jobs) that page answered HTTP 502 on every attempt, four times on 2026-11-21, while `--jobs` read the same run.
     """
-
-    def _view():
-        return subprocess.run(
-            [
-                "gh",
-                "run",
-                "view",
-                str(run_id),
-                "--repo",
-                _repo(),
-                "--json",
-                "status,conclusion,jobs,workflowName",
-            ],
-            capture_output=True,
-            text=True,
-            timeout=60,
-            check=False,
-            cwd=str(root),
-        )
-
-    try:
-        # A 5xx or dropped connection is retried with gh_retry's backoff; a 4xx or a timeout reads unreadable at once (live 2026-10-06: run 37507913738 gave "HTTP 502" twice).
-        out = _GH_RETRY.retry_transient(
-            _view, lambda r: None if r.returncode == 0 else (r.stderr or "failed")
-        )
-    except (OSError, subprocess.SubprocessError) as exc:
-        return None, None, "could not read run %s: %s" % (run_id, exc), ""
-    if out.returncode != 0:
-        return (
-            None,
-            None,
-            "gh exited %d for run %s: %s"
-            % (
-                out.returncode,
-                run_id,
-                (out.stderr or "").strip()[:200],
-            ),
-            "",
-        )
-    try:
-        d = json.loads(out.stdout)
-    except Exception:
-        return None, None, "unparseable run payload for %s" % run_id, ""
-    return d.get("status"), d.get("conclusion"), d.get("jobs") or [], d.get("workflowName") or ""
+    fetch = _fetcher(root)
+    run, err = D.run_info(fetch, run_id)
+    if run is None:
+        return None, None, "could not read run %s: %s" % (run_id, err), ""
+    jobs, err = D.run_jobs(fetch, run_id)
+    if err:
+        return None, None, "could not read the jobs of run %s: %s" % (run_id, err), ""
+    # The rollup shape downstream (_jobs_as_contexts) reads camel-case names; the REST rows spell them id / html_url.
+    for j in jobs:
+        j.setdefault("databaseId", j.get("id"))
+        j.setdefault("url", j.get("html_url") or "")
+    return run.get("status"), run.get("conclusion"), jobs, run.get("name") or ""
 
 
 def _jobs_as_contexts(jobs):
-    """`gh run view --json jobs` rows in the rollup's CheckRun shape, so ONE green rule (wl_ci.ci_gate) judges both reads."""
+    """REST job rows (`_run_snapshot`, from `D.run_jobs`, with `databaseId` and `url` filled from `id` and `html_url`) in the rollup's CheckRun shape, so ONE green rule (wl_ci.ci_gate) judges both reads."""
     return [
         {
             "__typename": "CheckRun",
@@ -369,6 +340,11 @@ def _trace_run(root, run_id, wait, timeout, as_json, expect_workflow=""):
             if not wait or read_failures >= MAX_READ_FAILURES:
                 _no_verdict(err)
                 return EXIT_NO_VERDICT
+            if not as_json:
+                print(
+                    "  run %s unreadable (%s); retry %d of %d in %ds"
+                    % (run_id, err[:120], read_failures, MAX_READ_FAILURES - 1, POLL_SECONDS)
+                )
             time.sleep(POLL_SECONDS)
             continue
         read_failures = 0
@@ -404,8 +380,18 @@ def _trace_run(root, run_id, wait, timeout, as_json, expect_workflow=""):
                         "run": run_id,
                         "status": status,
                         "conclusion": conclusion,
+                        # The commit the run tested, which every REST job row names.
+                        "head_sha": next((j["head_sha"] for j in jobs if j.get("head_sha")), ""),
                         "failing": failed,
                         "waiting": live,
+                        # Why a run whose jobs all passed is still not green (CI Complete missing or red).
+                        "reason": ""
+                        if failed
+                        else gate["reason"]
+                        if gate["verdict"] != "green"
+                        else ""
+                        if status != "completed" or conclusion in ("success", "skipped")
+                        else "the run ended `%s` with no failed job" % (conclusion or "?"),
                     },
                     indent=2,
                     sort_keys=True,
@@ -414,25 +400,26 @@ def _trace_run(root, run_id, wait, timeout, as_json, expect_workflow=""):
         if status == "completed":
             if failed or conclusion not in ("success", "skipped") or gate["verdict"] != "green":
                 # THE VERDICT IS STDOUT, like GREEN below. RED went to stderr while the poll lines went to stdout, so a reader of stdout alone saw progress and no verdict, and a merged capture printed the verdict ABOVE the progress that preceded it (the watch of main run 37394654719, 2026-10-06).
-                print("RED  run %s -> %s" % (run_id, conclusion or "?"))
-                for concl, name in failed:
-                    print(
-                        "  %-9s %s%s"
-                        % (concl, name, "  [aggregator]" if D._aggregator(name) else "")
-                    )
-                if not failed and gate["verdict"] != "green":
-                    print("  %s" % gate["reason"])
                 if not as_json:
+                    print("RED  run %s -> %s" % (run_id, conclusion or "?"))
+                    for concl, name in failed:
+                        print(
+                            "  %-9s %s%s"
+                            % (concl, name, "  [aggregator]" if D._aggregator(name) else "")
+                        )
+                    if not failed and gate["verdict"] != "green":
+                        print("  %s" % gate["reason"])
                     # THE ROOT CAUSE, from the same diagnosis `--why` prints: the job to read, why it was stopped, its category and the other attempts.
                     for line in _root_cause_lines(root, run_id):
                         print(line)
-                note = _github_note()
-                if note:
-                    print("  %s" % note)
+                    note = _github_note()
+                    if note:
+                        print("  %s" % note)
                 if wait:
                     _gh_transitions(as_json)
                 return EXIT_RED
-            print("GREEN  run %s -> %s" % (run_id, conclusion))
+            if not as_json:
+                print("GREEN  run %s -> %s" % (run_id, conclusion))
             if wait:
                 _gh_transitions(as_json)
             return EXIT_GREEN
@@ -1057,6 +1044,13 @@ def main(argv=None):
         help="with --job: the whole log (ANSI stripped, cached once complete)",
     )
     verbs.add_argument("--history", metavar="JOB_NAME", help="that job's last 5 completed runs")
+    ap.add_argument(
+        "--history-budget",
+        type=int,
+        default=HISTORY_BUDGET_S,
+        metavar="SECONDS",
+        help="stop reading new runs for --history after this long (default %(default)s)",
+    )
     verbs.add_argument(
         "--scheduled",
         action="store_true",
@@ -1168,7 +1162,7 @@ def main(argv=None):
         mode = "log" if args.log else ("steps" if args.steps else "errors")
         return verb_job(root, args.job, mode, args.json)
     if args.history:
-        return verb_history(root, args.history, args.json)
+        return verb_history(root, args.history, args.json, args.history_budget)
     if args.watchdog is not None:
         return verb_watchdog(root, args.watchdog or args.run, args.ref or _branch(root), args.json)
     if args.why:
@@ -1181,7 +1175,7 @@ def main(argv=None):
     # A DISPATCHED RUN IS NOT IN THE BRANCH ROLLUP, and that is why this branch exists. Measured 2026-08-26 on Release run 32968110599 (v1.3.1, head 1c006e53): the REST check-runs API for that exact commit showed `in_progress Tag & Release`, while the GraphQL statusCheckRollup for refs/heads/main returned 81 contexts, state SUCCESS, NONE in flight, and no Tag & Release among them.
     # So `--wait --ref main` printed "GREEN ... every context succeeded or was skipped" and exited 0 while the release was mid-flight -- twice, including with --until-final.
     #
-    # That is the worst shape of wrong: /pr-merge step 5 tells the operator to watch the release land exactly that way, so the documented procedure could certify a release that had not run. The obvious CLI alternative is banned by block-adhoc-sanctioned.sh (it dropped 4/4 in one campaign and has exited 1 mid-run), which left NO working instrument for that step at all.
+    # That is the worst shape of wrong: /r-land step 5 tells the operator to watch the release land exactly that way, so the documented procedure could certify a release that had not run. The obvious CLI alternative is banned by block-adhoc-sanctioned.sh (it dropped 4/4 in one campaign and has exited 1 mid-run), which left NO working instrument for that step at all.
     if args.run:
         return _trace_run(root, args.run, args.wait, args.timeout, args.json)
 
@@ -1643,7 +1637,7 @@ def _branch_name(ref):
 RUNS_EVENTS = ("", "push", "pull_request", "schedule", "workflow_dispatch")
 
 
-#: Every workflow file under this, by stem, file and top-level `name:`, so `--runs --workflow` takes any spelling of any workflow (the Release to Edge dispatch `/pr-merge` step 5 looks up, a pins-soaked dispatch), not only the scheduled ones wl_schedred discovers.
+#: Every workflow file under this, by stem, file and top-level `name:`, so `--runs --workflow` takes any spelling of any workflow (the Release to Edge dispatch `/r-land` step 5 looks up, a pins-soaked dispatch), not only the scheduled ones wl_schedred discovers.
 WORKFLOW_DIR = pathlib.Path(".github") / "workflows"
 _TOP_NAME = re.compile(r"^name:[ \t]*(\S[^\n]*?)[ \t]*$", re.MULTILINE)
 
@@ -1983,10 +1977,25 @@ def _gap_line(g):
     )
 
 
-def verb_history(root, job_name, as_json):
+def _history_row(r):
+    return "  %-10s %7s  run %s a%s  %s %s  job %s" % (
+        r["conclusion"],
+        _mins(r["s"]),
+        r["run_id"],
+        r["attempt"],
+        r["branch"],
+        r["sha"],
+        r["job_id"],
+    )
+
+
+def verb_history(root, job_name, as_json, budget=HISTORY_BUDGET_S):
     passed: dict[str, int] = {}
-    rows = D.history(_fetcher(root), job_name, passed=passed)
+    # Each row is printed as it is found, so a caller limit that kills the scan still leaves the rows read so far.
+    on_row = None if as_json else (lambda r: print(_history_row(r), flush=True))
+    rows = D.history(_fetcher(root), job_name, passed=passed, budget=budget, on_row=on_row)
     p90 = D._p90_table().get(job_name)
+    read, unread = passed.get("read", 0), passed.get("unread", 0)
     lines = [
         "%s: last %d run(s)%s%s"
         % (
@@ -1996,24 +2005,37 @@ def verb_history(root, job_name, as_json):
             "; %d skipped run(s) passed over" % passed["skipped"] if passed.get("skipped") else "",
         )
     ]
-    lines.extend(
-        "  %-10s %7s  run %s a%s  %s %s  job %s"
-        % (
-            r["conclusion"],
-            _mins(r["s"]),
-            r["run_id"],
-            r["attempt"],
-            r["branch"],
-            r["sha"],
-            r["job_id"],
-        )
-        for r in rows
-    )
-    if not rows:
+    if passed.get("expired"):
         lines.append(
-            "  (no completed, non-skipped run of a job with that exact name among the 30 newest Console CI runs)"
+            "  budget of %ds expired: %d run(s) read, %d run(s) not read (raise --history-budget to read them)"
+            % (budget, read, unread)
         )
-    _out(rows, "\n".join(lines), as_json)
+    if not rows:
+        if passed.get("expired"):
+            lines.append("  (no run among the %d read carries job %s)" % (read, job_name))
+        else:
+            lines.append(
+                "  (no completed, non-skipped run among the %d read carries job %s; the 30 newest Console CI runs were searched)"
+                % (read, job_name)
+            )
+    if as_json:
+        # An object, not the bare rows: the budget and the read/unread counts say whether the rows are the whole scan or only the part read before the budget expired.
+        _out(
+            {
+                "job": job_name,
+                "rows": rows,
+                "read": read,
+                "unread": unread,
+                "skipped": passed.get("skipped", 0),
+                "budget_s": budget,
+                "budget_expired": bool(passed.get("expired")),
+                "notes": lines,
+            },
+            "",
+            True,
+        )
+    else:
+        print("\n".join(lines))
     return 0 if rows else EXIT_NO_VERDICT
 
 

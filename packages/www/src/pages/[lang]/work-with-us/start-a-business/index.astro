@@ -1,0 +1,88 @@
+---
+/** The overview of the guide: the notice, what the five points mean, a simple order, and the 27 countries. */
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../../components/Breadcrumb.astro';
+import PartnerCountries from '../../../../components/availability/PartnerCountries.astro';
+import GuideNotice from '../../../../components/guide/GuideNotice.astro';
+import { careersHref } from '../../../../config/careers';
+import { createTranslator } from '../../../../i18n/utils';
+import type { Language } from '../../../../i18n/types';
+import {
+  guideCountryLinks,
+  guideHref,
+  guideOldestCheck,
+  guideStaticPaths,
+} from '../../../../utils/business-guide';
+import '../../../../components/careers/careers.css';
+import '../../../../components/guide/guide.css';
+
+export const getStaticPaths = () => guideStaticPaths();
+
+const { lang } = Astro.params as { lang: Language };
+const { t, ta } = createTranslator(lang);
+const ns = 'pages.businessGuide';
+const steps = ta(`${ns}.overview.steps`);
+const meanings = ta(`${ns}.overview.points`) as unknown as { title: string; body: string }[];
+
+const breadcrumbItems = [
+  { name: t('navigation.home'), url: `/${lang}` },
+  { name: t('pages.workWithUs.breadcrumb'), url: careersHref(lang) },
+  { name: t(`${ns}.breadcrumb`), url: guideHref(lang) },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={t(`${ns}.overview.metaTitle`)}
+  description={t(`${ns}.overview.metaDescription`)}
+  ogType="article"
+>
+  <article class="cw-page">
+    <header class="cw-hero">
+      <div class="container">
+        <Breadcrumb items={breadcrumbItems} class="cw-breadcrumb" />
+        <h1>{t(`${ns}.overview.title`)}</h1>
+        <p class="cw-hero-sub">{t(`${ns}.overview.subtitle`)}</p>
+        <PartnerCountries lang={lang} nameProgram />
+      </div>
+    </header>
+    <div class="cw-section">
+      <div class="container bg-body">
+        <GuideNotice lang={lang} checked={guideOldestCheck()} />
+
+        <h2 class="bg-heading" id="countries">{t(`${ns}.overview.countriesTitle`)}</h2>
+        <ul class="bg-countries" role="list">
+          {
+            guideCountryLinks(lang).map(({ name, href }) => (
+              <li>
+                <a href={href}>{name}</a>
+              </li>
+            ))
+          }
+        </ul>
+
+        <h2 class="bg-heading">{t(`${ns}.overview.stepsTitle`)}</h2>
+        <ol class="bg-general">
+          {steps.map((step) => <li>{step}</li>)}
+        </ol>
+
+        <h2 class="bg-heading">{t(`${ns}.overview.pointsTitle`)}</h2>
+        {
+          meanings.map(({ title, body }) => (
+            <section class="bg-point">
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </section>
+          ))
+        }
+        <ul class="bg-links" role="list">
+          <li>
+            <a href="https://europa.eu/youreurope/business/index_en.htm" rel="noopener">
+              Your Europe (europa.eu)
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

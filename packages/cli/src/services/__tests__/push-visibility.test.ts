@@ -7,7 +7,7 @@ function cfg(machines: Record<string, unknown>, extra: Record<string, unknown> =
   return { schemaVersion: 3, resources: { machines }, ...extra } as unknown as RdcConfig;
 }
 
-describe('config remote versions --explain', () => {
+describe('vault versions --explain', () => {
   it('diffs each kept version against the next older one, newest first', async () => {
     const docs: Record<number, RdcConfig> = {
       1: cfg({ a: { ip: '1' } }),

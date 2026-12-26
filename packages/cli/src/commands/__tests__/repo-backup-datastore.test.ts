@@ -18,6 +18,10 @@
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const contactMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock('../../services/account/license-contact.js', () => ({
+  confirmLicenseContact: contactMock,
+}));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key}:${JSON.stringify(params)}` : key,
@@ -31,6 +35,7 @@ vi.mock('../../services/config/network-id-discovery.js', async (importOriginal) 
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
+    listMachines: () => Promise.resolve([{ name: 'dst-machine' }]),
     getCurrent: mockGetCurrent,
     getRepository: vi
       .fn()
@@ -40,8 +45,9 @@ vi.mock('../../services/config/config-resources.js', () => ({
 }));
 
 // The licence step before `repository_up` is pinned in job-tails-deploy.test.ts; here only the datastore each side declares is under test.
+const licenseMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 vi.mock('../../services/repo-migrate-license.js', () => ({
-  ensureTargetRepoLicense: vi.fn().mockResolvedValue(undefined),
+  ensureTargetRepoLicense: licenseMock,
 }));
 
 const mockExecute = vi.hoisted(() => vi.fn());
@@ -82,7 +88,7 @@ vi.mock('../repo-push-stats.js', () => ({
   extractPushResult: () => undefined,
 }));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: new Proxy({}, { get: (_t, p) => String(p) }),
 }));
 vi.mock('../../utils/local-execution-failures.js', () => ({
@@ -153,6 +159,23 @@ describe('repo push / pull declare the SOURCE datastore (#74)', () => {
     await run(['push', 'app', '--to', 'dst-machine']);
 
     expect(callFor('backup_push')?.datastore).toBe(NAMED_MOUNT);
+  });
+
+  it('push --provision asks about the license contact before it creates the server (N32)', async () => {
+    contactMock.mockRejectedValueOnce(new Error('declined'));
+    await expect(run(['push', 'app', '--to', 'new-server', '--provision', 'p'])).rejects.toThrow(
+      'declined'
+    );
+    expect(callFor('backup_push')).toBeUndefined();
+  });
+
+  it('B28: a pushed copy asks for no license on its machine until it is started', async () => {
+    await run(['push', 'app', '--to', 'dst-machine']);
+    expect(callFor('backup_push')?.machineName).toBe('src-machine');
+    expect(licenseMock).not.toHaveBeenCalled();
+    // Control: the start is what asks.
+    await postPushDeploy('app', 'dst-machine', {});
+    expect(licenseMock).toHaveBeenCalledExactlyOnceWith('app', 'dst-machine');
   });
 
   it('pull writes into the repo own recorded mount', async () => {

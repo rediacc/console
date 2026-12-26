@@ -1,17 +1,31 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import CfPricingCard from '../../components/CfPricingCard.astro';
-import PricingComparison from '../../components/PricingComparison.astro';
+import AccountLink from '../../components/AccountLink.astro';
 import FAQSection from '../../components/FAQSection.astro';
 import { createTranslator } from '../../i18n/utils';
 import { getLanguagePaths } from '../../i18n/language-utils';
 import type { Language } from '../../i18n/types';
 import { EXTERNAL_LINKS } from '../../config/constants';
+import { publishedLists } from '../../config/location-switches';
 import LlmsInlineScript from '../../components/LlmsInlineScript.astro';
 import StructuredData from '../../components/StructuredData.astro';
 import PricingTrustSection from '../../components/PricingTrustSection.astro';
-import BillingToggle from '../../components/BillingToggle.astro';
-import { buildMetricsFor, buildPlans } from '../../components/pricing-plans';
+import PricingCalculator from '../../components/pricing/PricingCalculator.astro';
+import PricingBuyerChoice from '../../components/pricing/PricingBuyerChoice.astro';
+import { fillAmounts } from '../../components/pricing/buyer';
+import type { BuyerTexts } from '../../components/pricing/buyer-prices';
+import PricingListTable from '../../components/pricing/PricingListTable.astro';
+import PricingPlanTable from '../../components/pricing/PricingPlanTable.astro';
+import PricingSizeIt from '../../components/pricing/PricingSizeIt.astro';
+import PricingPayLess from '../../components/pricing/PricingPayLess.astro';
+import PricingWithoutRediacc from '../../components/pricing/PricingWithoutRediacc.astro';
+import PricingMachinesBand from '../../components/pricing/PricingMachinesBand.astro';
+import LicenseContactNote from '../../components/pricing/LicenseContactNote.astro';
+import { faqAnswers } from '../../components/pricing/pricing-faq';
+import { formattersFor } from '../../components/pricing/plan-table-render';
+import { planUpgradeHref } from '../../components/pricing/plan-upgrade';
+import { isComparisonShown } from '../../data/market/restrictions';
+import { buildPlans, listedPlans, pricedPlans } from '../../components/pricing-plans';
 import '../../styles/pricing-page.css';
 
 export const getStaticPaths = getLanguagePaths;
@@ -21,13 +35,81 @@ const { t, to } = createTranslator(lang);
 
 const ns = 'pages.pricing';
 
+/** For a company in a country where it cannot buy from us (not-sold.ts). */
+const notSoldTexts = {
+  reseller: t(`${ns}.notSold.reseller`),
+  not_yet: t(`${ns}.notSold.not_yet`),
+  closed: t(`${ns}.notSold.closed`),
+  button: t(`${ns}.notSold.button`),
+  areas: to('pages.availability.areas'),
+};
+
 const allPlans = buildPlans();
-const buildMetrics = buildMetricsFor(lang);
+const areListsPublished = Object.keys(publishedLists()).length > 0;
+const fmt = formattersFor(lang);
+// What the script needs to show each price as the chosen buyer pays it (buyer-prices.ts).
+const buyerTexts: BuyerTexts = {
+  priceNet: t(`${ns}.ui.buyer.priceNet`),
+  priceGross: t(`${ns}.ui.buyer.priceGross`),
+  noteBusiness: t(`${ns}.ui.taxDisclaimer`),
+  noteBusinessMore: t(`${ns}.ui.buyer.noteBusinessMore`),
+  noteBusinessIn: t(`${ns}.ui.buyer.noteBusinessIn`),
+  noteConsumer: t(`${ns}.ui.buyer.noteConsumer`),
+  noteChoose: t(`${ns}.ui.buyer.noteChoose`),
+  notOutside: t(`${ns}.ui.buyer.notOutside`),
+  notNow: t(`${ns}.ui.buyer.notNow`),
+  failed: t(`${ns}.ui.buyer.failed`),
+  termMonthly: t(`${ns}.ui.buyer.termMonthly`),
+  termAnnual: t(`${ns}.ui.buyer.termAnnual`),
+  businessOnly: t(`${ns}.ui.buyer.businessOnly`),
+  perMonth: t(`${ns}.ui.price.perMonth`),
+  perYear: t(`${ns}.ui.price.perYear`),
+  noteYearly: t(`${ns}.ui.buyer.noteYearly`),
+  noteYearlyEuros: t(`${ns}.ui.buyer.noteYearlyEuros`),
+  about: t(`${ns}.ui.buyer.about`),
+  aboutNote: t(`${ns}.ui.buyer.aboutNote`),
+  aboutLine: t(`${ns}.ui.buyer.aboutLine`),
+};
+// The intro, one paragraph: the three free ways to start, then the "from" price: the lowest published monthly price per
+// license, for businesses and so without VAT (PLAN_PRICING). What a license covers is the "Size it" helper's and the machines section's to
+// say, and the words machine, app and server are explained by the tips beside them.
+const fromMonthly = Math.min(...pricedPlans(allPlans).map((p) => p.monthly));
+const fromYearly = Math.min(...pricedPlans(allPlans).map((p) => p.annual));
+const subtitleTemplate = t(`${ns}.hero.subtitle`, { price: '{0}' });
+const heroSubtitle = fillAmounts(subtitleTemplate, [
+  `${fmt.money(fromMonthly)} (${buyerTexts.priceNet})`,
+]);
+const heroStart = t(`${ns}.hero.start`);
 
-const comparison = to(`${ns}.comparison`);
+// FAQ items; pricing-faq.ts writes the answers with their figures.
+// An item's `id` anchors it (#faq-machines, linked from the machines band); `linkLabel` adds a link to the section that says more.
+const faqRaw = to(`${ns}.faq.items`) as
+  | Array<{ id?: string; question: string; answer: string; linkLabel?: string }>
+  | undefined;
+const enterprise = allPlans.find((p) => p.id === 'enterprise');
+const enterprisePrice = fmt.money(enterprise?.annual ?? 0);
+const answers = faqAnswers(t, fmt);
+const FAQ_LINKS: Record<string, string> = {
+  cancel: '#stop-paying',
+  machines: '#machines-at-work',
+  countries: `/${lang}/availability`,
+};
+const faqItems = faqRaw?.map((item, i) => {
+  const href = item.id ? FAQ_LINKS[item.id] : undefined;
+  return {
+    usd: answers[i]?.usd,
+    id: item.id,
+    question: t(`${ns}.faq.items.${i}.question`),
+    answer: answers[i]?.text ?? '',
+    link: href && item.linkLabel ? { href, label: item.linkLabel } : undefined,
+  };
+});
+// The final call's plan buttons (shown when Size it names a paid plan): a literal t() per name for the key gates.
+const finalPlanNames = {
+  professional: t('pages.pricing.plans.professional.name'),
+  business: t('pages.pricing.plans.business.name'),
+};
 
-// FAQ schema markup for SEO
-const faqItems = to(`${ns}.faq.items`) as Array<{ question: string; answer: string }> | undefined;
 const faqSchema = faqItems ? {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -45,7 +127,7 @@ const faqSchema = faqItems ? {
 <BaseLayout
   lang={lang}
   title={t(`${ns}.meta.title`)}
-  description={t(`${ns}.meta.description`)}
+  description={t(`${ns}.meta.description`, { enterprisePrice })}
   keywords={t(`${ns}.meta.keywords`)}
   ogType="website"
   structuredDataType="organization"
@@ -57,9 +139,12 @@ const faqSchema = faqItems ? {
   <StructuredData
     type="offer"
     data={{
-      plans: allPlans.map((p) => ({
+      // Every plan with a list price per license, Enterprise included; it is sold by the year.
+      plans: listedPlans(allPlans).map((p) => ({
         name: t(`${ns}.plans.${p.id}.name`),
-        price: p.monthly,
+        ...(p.contactOnly
+          ? { price: p.annual, billingDuration: 'P1Y' }
+          : { price: p.monthly, billingDuration: 'P1M', yearlyPrice: p.annual }),
         description: t(`${ns}.plans.${p.id}.description`),
       })),
     }}
@@ -68,82 +153,73 @@ const faqSchema = faqItems ? {
   <article class="pricing-page">
     <!-- Plans. There is no hero: a 900px dark band carrying two lines of text
          pushed the first price to y=1226, so the page opened on everything
-         except the thing it sells. The title is a label above the cards. -->
-    <section id="plans" class="pricing-content section-light" data-pricing-scope>
+         except the thing it sells. The title is a label above the table. -->
+    <section
+      id="plans"
+      class="pricing-content pricing-plans-section section-light"
+      data-pricing-scope
+      data-lang={lang}
+      data-buyer-texts={JSON.stringify(buyerTexts)}
+      data-lists-published={areListsPublished ? '' : undefined}
+    >
       <div class="cf-pricing-container">
         <div class="pricing-intro">
           <h1>{t(`${ns}.hero.title`)}</h1>
-          <p>{t(`${ns}.hero.subtitle`)}</p>
+          <p>{heroStart} <span data-usd-template={subtitleTemplate} data-usd-amounts={fromMonthly} data-usd-template-yearly={t(`${ns}.hero.subtitleYearly`, { price: '{0}' })} data-usd-amounts-yearly={fromYearly} data-usd-label>{heroSubtitle}</span></p>
         </div>
 
-        <BillingToggle lang={lang} />
+        <!-- "Size it" (the result beside the sliders), then the
+             switch Individuals | Teams and companies | All plans, which filters the table's columns. Hidden without
+             script, where the table below shows all five plans. -->
+        <PricingSizeIt lang={lang} />
 
-        <!-- Pricing Cards -->
-        <div class:list={['cf-pricing-grid', allPlans.length === 2 && 'two-up', allPlans.length === 3 && 'three-up']}>
-          {allPlans.map((plan) => (
-            <CfPricingCard plan={plan} metrics={buildMetrics(plan.id)} lang={lang} useCheckout={true} />
-          ))}
+        <!-- Who buys: every price of the block above and of the table below is what that buyer pays. -->
+        <div class="pricing-toggles">
+          <PricingBuyerChoice lang={lang} id="plans" />
         </div>
-
-        <!-- All Plans Include Strip -->
-        <p class="all-plans-strip">{comparison?.allPlansInclude}</p>
-        <p class="pricing-tax-note">{t(`${ns}.ui.taxDisclaimer`)}</p>
-
-      </div>
-    </section>
-
-    <!-- Free License: one repository, no account (agent/plans/PLAN-free-license.md R4, F6) -->
-    <section id="free-license" class="roi-cta-section section-light">
-      <div class="container">
-        <div class="roi-cta-banner">
-          <div class="roi-cta-text">
-            <h3>{t(`${ns}.freeLicense.heading`)}</h3>
-            <p>{t(`${ns}.freeLicense.description`)}</p>
+        <!-- What the prices include, or why there are none for this buyer. -->
+        {areListsPublished ? (
+          // The longest of the texts for a business keeps its room, so the prices stay where they are when the answer comes.
+          <div class="pricing-note-room" data-text={buyerTexts.noteBusinessMore}>
+            <p class="pricing-tax-note" role="status">{buyerTexts.noteBusinessMore}</p>
           </div>
-          <a href={`/${lang}/install`} class="btn btn-secondary" data-track="cta_click" data-track-label="pricing-free-license">
-            {t(`${ns}.freeLicense.cta`)} &rarr;
-          </a>
-        </div>
+        ) : (
+          <p class="pricing-tax-note" role="status">{buyerTexts.noteBusiness}</p>
+        )}
+
+        <p class="pricing-not-sold" data-not-sold-note data-texts={JSON.stringify(notSoldTexts)} role="status" hidden></p>
+
+        {areListsPublished && <PricingListTable lang={lang} />}
+
+        <!-- One table: the Free group (no account, free account) and the Paid group, the trust
+             line, and the "Compare every limit and feature" fold directly under it. -->
+        <PricingPlanTable lang={lang} />
+
+        <p class="all-plans-strip">{t(`${ns}.table.allPlansInclude`)}</p>
+        <LicenseContactNote lang={lang} />
       </div>
     </section>
 
-    <!-- ROI Calculator CTA -->
-    <section class="roi-cta-section section-light">
-      <div class="container">
-        <div class="roi-cta-banner">
-          <div class="roi-cta-text">
-            <h3>{t(`${ns}.roiCta.heading`)}</h3>
-            <p>{t(`${ns}.roiCta.description`)}</p>
-          </div>
-          <a href={`/${lang}/roi-calculator`} class="btn btn-primary">
-            {t('navigation.roiCalculator')} &rarr;
-          </a>
-        </div>
-      </div>
-    </section>
+    <!-- How machines are counted, directly under the table: the machines a license covers (#machines-at-work,
+         linked from the machines slider and the trust line) -->
+    <PricingMachinesBand lang={lang} />
 
-    <!-- No Vendor Lock-In Trust Section -->
+    <!-- What happens if you stop paying (#stop-paying), next to the trust line that links to it -->
     <PricingTrustSection lang={lang} />
 
-    <!-- Feature Comparison Table -->
-    <PricingComparison lang={lang} />
+    <!-- Ways to pay less: free Professional and the Startup programme, side by side -->
+    <PricingPayLess lang={lang} />
+
+    {/* What Rediacc adds (#without-rediacc), from the shared list in data/market; left out in the page languages of
+        COMPARISON_HIDDEN_IN */}
+    {isComparisonShown(lang) && <PricingWithoutRediacc lang={lang} />}
+
+    <!-- "Check the details or get a quote" (R9): prefilled from Size it; eligibility, the details, the offer
+         first and buying direct second -->
+    <PricingCalculator lang={lang} buyerTexts={buyerTexts} />
 
     <!-- FAQ Section -->
-    <FAQSection lang={lang} />
-
-    <!-- Professional Services Teaser -->
-    <section class="ps-teaser-section section-dark">
-      <div class="container">
-        <div class="ps-teaser-content">
-          <h2>{t(`${ns}.professionalServices.cta.heading`)}</h2>
-          <p class="ps-teaser-subtitle">{t(`${ns}.professionalServices.cta.description`)}</p>
-
-          <a href={`/${lang}/professional-services`} class="btn btn-primary btn-large">
-            {t(`${ns}.professionalServices.header.title`)} &rarr;
-          </a>
-        </div>
-      </div>
-    </section>
+    <FAQSection lang={lang} faqs={faqItems} />
 
     <!-- Final CTA -->
     <section id="get-started" class="pricing-cta section-dark">
@@ -151,9 +227,27 @@ const faqSchema = faqItems ? {
         <h2>{t(`${ns}.finalCta.heading`)}</h2>
         <p>{t(`${ns}.finalCta.description`)}</p>
         <div class="cta-actions">
-          <a href={`/${lang}/install`} class="btn btn-primary btn-large">
-            {t(`${ns}.finalCta.buttons.startFree`)}
-          </a>
+          <!-- Where Size it names a paid plan, its button leads (the block shows it and keeps its link current). -->
+          {(['professional', 'business'] as const).map((plan) => (
+            <span class="si-cta" data-si-cta={plan} hidden>
+              <AccountLink
+                href={planUpgradeHref(plan, 1)}
+                label={t(`${ns}.table.cta.paid`, { plan: finalPlanNames[plan] })}
+                className="btn btn-primary btn-large"
+                trackEvent="cta_click"
+                trackLabel="pricing-final-cta-plan"
+                trackDest={plan}
+              />
+            </span>
+          ))}
+          <AccountLink
+            mode="signup"
+            label={t(`${ns}.finalCta.buttons.startFree`)}
+            className="btn btn-primary btn-large"
+            trackEvent="cta_click"
+            trackLabel="pricing-final-cta-account"
+            trackDest="account"
+          />
           <a
             href={EXTERNAL_LINKS.SCHEDULE_CONSULTATION}
             target="_blank"
@@ -164,8 +258,28 @@ const faqSchema = faqItems ? {
             {t(`${ns}.finalCta.buttons.talkToSales`)}
           </a>
         </div>
+        <!-- Secondary paths: help from Rediacc's engineers, or buying through a partner. -->
+        <p class="pricing-cta-links">
+          <a href={`/${lang}/professional-services`} data-track="cta_click" data-track-label="pricing-final-cta-services">{t(`${ns}.professionalServices.header.title`)}</a>
+          <a href={`/${lang}/partners/find`} data-track="cta_click" data-track-label="pricing-final-cta-partners">{t(`${ns}.partnerStrip.cta`)}</a>
+        </p>
       </div>
     </section>
   </article>
   <LlmsInlineScript page="pricing" />
 </BaseLayout>
+
+<script>
+  import { buyerStore } from '../../components/pricing/buyer';
+  import { wireListPrices, wirePlanPrices } from '../../components/pricing/buyer-prices';
+  import { wireNotSold } from '../../components/pricing/not-sold';
+
+  document.querySelectorAll<HTMLElement>('.pricing-page').forEach(wireNotSold);
+
+  document
+    .querySelectorAll<HTMLElement>('[data-buyer-texts]')
+    .forEach((scope) => wirePlanPrices(scope, buyerStore()));
+  document
+    .querySelectorAll<HTMLElement>('[data-list-prices]')
+    .forEach((scope) => wireListPrices(scope, buyerStore()));
+</script>

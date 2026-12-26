@@ -319,12 +319,23 @@ test.describe
     const auditFor = (command: string) =>
       (stub?.audits ?? []).filter((e) => e.data.commandPath === command);
 
-    const expectAudited = (command: string) => {
+    // A command that changes something is recorded before it runs (`started`) and again with its outcome; a read is recorded once.
+    const expectAudited = (command: string, kind: 'read' | 'change') => {
       const events = auditFor(command);
-      expect(events, `exactly one audit event for "${command}"`).toHaveLength(1);
-      expect(events[0].data.success, `the "${command}" audit event records success`).toBe(true);
-      expect(events[0].data.machineName).toBe(MACHINE);
-      expect(events[0].onBehalfOfTokenId, 'attributed to the caller token').toBe(CALLER_TOKEN_ID);
+      const final = events.filter((e) => e.data.outcome !== 'started');
+      expect(final, `exactly one final audit event for "${command}"`).toHaveLength(1);
+      expect(events, `the audit events of "${command}"`).toHaveLength(kind === 'change' ? 2 : 1);
+      if (kind === 'change') {
+        expect(events[0].data.outcome, 'the intent is recorded before the run').toBe('started');
+        expect(events[0].data.requestId, 'both events name one request').toBe(
+          final[0].data.requestId
+        );
+      }
+      expect(final[0].data.success, `the "${command}" audit event records success`).toBe(true);
+      expect(final[0].data.machineName).toBe(MACHINE);
+      for (const event of events) {
+        expect(event.onBehalfOfTokenId, 'attributed to the caller token').toBe(CALLER_TOKEN_ID);
+      }
     };
 
     const writeIntoRepo = async (guid: string, file: string, content: string) => {
@@ -362,7 +373,7 @@ test.describe
       await CliRunner.resetConfig(CONFIG_NAME);
       must('config init', await cli.initConfig(SSH_KEY));
       // renet enforces licensing, so `repo create` and `repo fork` must issue licences: the config logs in to the account server first.
-      must('subscription login', await loginCliToAccount(cli));
+      must('auth login', await loginCliToAccount(cli));
       must('machine add', await cli.addMachine(MACHINE, MACHINE_IP, SSH_USER));
 
       await ensureDatastore();
@@ -428,20 +439,20 @@ test.describe
       const status = await viaProxy(caller, 'repo', 'status', FORK_REF);
       expect(status.code, `repo status exits 0\n${combined(status)}`).toBe(0);
       expect(status.stdout, "the record is the fork's own").toContain(forkGuid);
-      expectAudited('repo status');
+      expectAudited('repo status', 'read');
     });
 
     test("repo up through the proxy starts the fork's service on the machine", async () => {
       const up = await viaProxy(caller, 'repo', 'up', FORK_REF);
       expect(up.code, `repo up exits 0\n${combined(up)}`).toBe(0);
       expect(await forkContainerStatus(), "the fork's daemon runs its service").toMatch(/^Up /);
-      expectAudited('repo up');
+      expectAudited('repo up', 'change');
     });
 
     test("repo down through the proxy stops the fork's service", async () => {
       const down = await viaProxy(caller, 'repo', 'down', FORK_REF);
       expect(down.code, `repo down exits 0\n${combined(down)}`).toBe(0);
       expect(await forkContainerStatus(), 'the service container is gone').toBe('');
-      expectAudited('repo down');
+      expectAudited('repo down', 'change');
     });
   });

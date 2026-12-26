@@ -1,0 +1,98 @@
+---
+title: "Rezerves kopēšana un atjaunošana"
+description: "Nokopējiet strādājošu repozitoriju uz otru ierīci, atslēdziet pirmo un atgūstiet datus."
+category: "Tutorials"
+tags:
+  - backup
+  - migration
+subcategory: advanced
+order: 11
+language: lv
+sourceHash: "bfd0046dcf8f56e7"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamācība: rezerves kopēšana un atjaunošana](/assets/tutorials/tutorial-backup-restore.cast)
+
+# Rezerves kopēšana un atjaunošana
+
+Jūsu lietotne darbojas produkcijas vidē. Izveidojiet tās rezerves kopiju. `rdc` nokopē visu repozitoriju, proti, lietotni, tās datubāzi, failus un konfigurāciju, uz otru ierīci un atgūst to, kad pirmās vairs nav.
+
+Šī pamācība to neapraksta. Tā to izdara divās īstās ierīcēs un beigās nolasa datus atpakaļ.
+
+## Trīs soļi
+
+![Kopēt, atjaunot, pierādīt](/img/tutorials/tutorial-backup-restore/slide-1.svg)
+
+1. **Nokopējiet** repozitoriju uz ierīci, kuru kontrolējat.
+2. **Atjaunojiet** šo kopiju atsevišķā repozitorijā.
+3. **Pierādiet**, nolasot no tā savus datus.
+
+## 1. solis: dati, kam jāizdzīvo
+
+<TutorialStep number={1} />
+
+Visu turpmāko vērtē pēc šīs vienas rindas. Pamaniet to vēlreiz 7. solī.
+
+## 2. solis: nokopējiet repozitoriju uz otru ierīci
+
+<TutorialStep number={2} />
+
+[Delta pārraides pamācība](/lv/docs/tutorial-delta-transfer) rāda inkrementālo daļu darbībā.
+
+Artefakts nav strādājošs repozitorijs, un tieši tāpēc ir 5. solis.
+
+## 3. solis: rezerves ierīcē tas ir
+
+<TutorialStep number={3} />
+
+## 4. solis: katastrofa
+
+<TutorialStep number={4} />
+
+## 5. solis: pārvērtiet artefaktu repozitorijā
+
+<TutorialStep number={5} />
+
+Izdariet to vienreiz katrai ierīcei, pirms tas kļūst vajadzīgs. Ierīcei, kurai pilns cikls (kopēšana un atjaunošana) nekad nav pārbaudīts, rezerves kopijas īstenībā nav, lai cik labi izskatītos nosūtīšanas rezultāti. Atjaunošana ar jaunu nosaukumu ir droša arī ierīcē, kas apkalpo datplūsmu.
+
+## 6. solis: piemontējiet to
+
+<TutorialStep number={6} />
+
+## 7. solis: dati ir izdzīvojuši
+
+<TutorialStep number={7} />
+
+Salieciet abus blakus. 1. solis, no sākotnējā repozitorija galvenajā ierīcē:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+Un 7. solis, no repozitorija, kura pirms divām komandām nebija, uz citas aparatūras:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+Tā arī ir visa pamācība: nevis ziņojums, ka rezerves kopēšana izdevusies, bet pati rinda, nolasīta no citas ierīces.
+
+## 8. solis: rezerves kopijas, pie kurām var atgriezties
+
+<TutorialStep number={8} />
+
+Savā instalācijā ar kontu pilnā secība ir šāda:
+
+```bash
+rdc backup snapshot my-app
+rdc backup manifests my-app -o json
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
+```
+
+[Rezerves kopēšanas un atjaunošanas ceļvedī](/lv/docs/backup-restore) pilnībā aprakstīti momentuzņēmumi, glabāšana un pārbaude.
+
+---
+
+Tālāk: [Tīkls un domēni](/lv/docs/tutorial-networking).

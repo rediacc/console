@@ -22,6 +22,7 @@ import {
   retryUpstream,
   UnreadableListing,
 } from '../../upstream.js';
+import { type FirstSeenLedger, indexedAtMs } from '../first-seen.js';
 
 const USER_AGENT = 'rediacc-pins';
 
@@ -42,34 +43,59 @@ export interface Upstream {
 /** A whole installer is tens of megabytes, so its download gets far more than the 15 s listing budget. */
 const ASSET_TIMEOUT_MS = 300_000;
 
-/** One GET of a binary asset, hashed as it arrives; a non-2xx or a dropped connection is a failed attempt. */
-async function hashOnce(url: string, who: string): Promise<{ value: string } | Failure> {
+/**
+ * One GET of a binary asset, hashed as it arrives; a non-2xx or a dropped connection is a failed attempt. A 5xx, a 408 and a 429
+ * are an outage (`unreachable`: asked again, and a red that names the host), the same class as a listing's: only a definite
+ * answer (404, 401, a refused token) is not.
+ */
+export async function hashOnce(url: string, who: string): Promise<{ value: string } | Failure> {
   try {
     const res = await fetch(url, {
       headers: headersFor(url),
       signal: AbortSignal.timeout(ASSET_TIMEOUT_MS),
     });
-    if (!res.ok || res.body === null)
+    if (!res.ok || res.body === null) {
+      const transient = res.status === 408 || res.status === 429 || res.status >= 500;
       return {
         what: `HTTP ${res.status} for ${who}`,
-        retry: res.status >= 500 || res.status === 429,
+        retry: transient,
         status: res.status,
         retryAfterS: null,
-        unreachable: false,
+        unreachable: transient,
       };
+    }
     const hash = crypto.createHash('sha256');
     for await (const chunk of res.body) hash.update(chunk);
     return { value: hash.digest('hex') };
   } catch (err) {
     const what = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
-    return { what, retry: true, status: null, retryAfterS: null, unreachable: true };
+    return {
+      what,
+      retry: true,
+      status: null,
+      retryAfterS: null,
+      unreachable: true,
+    };
   }
 }
+
+/** ghcr.io answers a public image to the anonymous bearer `QQ==` (base64 of ":"), and serves the index form of a multi-arch tag only to an Accept that names it. */
+const GHCR_HEADERS = {
+  Authorization: 'Bearer QQ==',
+  Accept: [
+    'application/vnd.oci.image.index.v1+json',
+    'application/vnd.docker.distribution.manifest.list.v2+json',
+    'application/vnd.oci.image.manifest.v1+json',
+    'application/vnd.docker.distribution.manifest.v2+json',
+  ].join(', '),
+};
 
 const headersFor = (url: string): Record<string, string> =>
   url.startsWith(`${WK_GH_API_BASE}/`)
     ? githubApiHeaders(USER_AGENT)
-    : { 'User-Agent': USER_AGENT };
+    : url.startsWith('https://ghcr.io/v2/')
+      ? { 'User-Agent': USER_AGENT, ...GHCR_HEADERS }
+      : { 'User-Agent': USER_AGENT };
 
 /** Ask once per URL for the life of the run: inspect and plan read the same listing. */
 function memo<T>(cache: Map<string, Promise<T>>, key: string, make: () => Promise<T>): Promise<T> {
@@ -99,7 +125,12 @@ export function networkUpstream(): Upstream {
     lastModified: (url, who) =>
       memo(dates, url, async () => {
         try {
-          const head = await askUpstream({ url, headers: headersFor(url), who, method: 'HEAD' });
+          const head = await askUpstream({
+            url,
+            headers: headersFor(url),
+            who,
+            method: 'HEAD',
+          });
           const raw = head.headers.get('last-modified');
           const ms = raw === null ? Number.NaN : Date.parse(raw);
           return Number.isNaN(ms) ? null : ms;
@@ -177,6 +208,20 @@ interface RawRelease {
  * tags are read instead, each dated by its commit; only the `current`-newer ones are dated, so
  * the fallback costs a request per candidate rather than per tag.
  */
+/**
+ * THE PAGE SIZE OF A RELEASE LIST, and why it is not 100. GitHub answers 502 or 504 when it cannot build a page in about
+ * 10 s, and a release page costs what its assets cost. MEASURED 2026-12-09: opentofu/opentofu answered per_page=100 with
+ * HTTP 504 on every try (11.2 s, 11.4 s; ci:quick logged it as 502, 504 and a dropped socket on most runs since
+ * 2026-11-29), per_page=30 with 200 (10.3 MB, 4.9 s), and per_page=25 with 200 on each of pages 1 to 4 (8.2 to 8.6 MB,
+ * 4.2 to 4.8 s). The retry in scripts/lib/upstream.ts cannot clear a request the server can never answer in time, so
+ * check:ci-pin-freshness reported cli-tool:opentofu as an upstream outage on most runs (PLAN-local-load-github-feed.md
+ * LG10). The list is read in pages of RELEASES_PER_PAGE up to RELEASES_DEPTH releases, the depth the single per_page=100
+ * read had, stopping at the first short page; no early stop at the pinned release, since a newer major created before a
+ * backport of the pinned line sits on a later page and its line would go undated.
+ */
+const RELEASES_PER_PAGE = 25;
+const RELEASES_DEPTH = 100;
+
 export async function githubReleases(
   up: Upstream,
   repo: string,
@@ -184,8 +229,14 @@ export async function githubReleases(
   who: string,
   current: string | null
 ): Promise<GhRelease[]> {
-  const raw = await up.json(gh(`/repos/${repo}/releases?per_page=100`), who);
-  if (!Array.isArray(raw)) throw new UnreadableListing('the response is not a release list');
+  const raw: unknown[] = [];
+  for (let page = 1; raw.length < RELEASES_DEPTH; page++) {
+    const query = `per_page=${RELEASES_PER_PAGE}${page > 1 ? `&page=${page}` : ''}`;
+    const got = await up.json(gh(`/repos/${repo}/releases?${query}`), who);
+    if (!Array.isArray(got)) throw new UnreadableListing('the response is not a release list');
+    raw.push(...got);
+    if (got.length < RELEASES_PER_PAGE) break;
+  }
   const out: GhRelease[] = [];
   for (const r of raw as Array<RawRelease | null>) {
     if (!r?.tag_name || r.draft || r.prerelease || !r.tag_name.startsWith(prefix)) continue;
@@ -254,7 +305,10 @@ export async function npmVersions(up: Upstream, pkg: string, who: string): Promi
   return byNewest(
     Object.keys(doc.versions)
       .filter((v) => /^\d+\.\d+\.\d+$/.test(v))
-      .map((v) => ({ version: v, publishedMs: doc.time?.[v] ? Date.parse(doc.time[v]) : null }))
+      .map((v) => ({
+        version: v,
+        publishedMs: doc.time?.[v] ? Date.parse(doc.time[v]) : null,
+      }))
   );
 }
 
@@ -273,6 +327,102 @@ export async function pypiVersions(up: Upstream, pkg: string, who: string): Prom
     out.push({ version: v, publishedMs: Math.min(...times) });
   }
   return byNewest(out);
+}
+
+/**
+ * MSYS2 `msys` repository: the one version of binary package `pkg` it serves now, dated by when this repo first saw the index serve it (the later of the build
+ * instant and the first-sight record, scripts/lib/pins/first-seen.ts: a package reaches the index days after its build).
+ * The repository keeps only the current build, so the list has at most one entry; the package
+ * archive publishes no digest beside it, and a `sha256:` site names its full URL so the driver
+ * downloads and hashes it (the awscli path).
+ */
+export async function msys2Versions(
+  up: Upstream,
+  pkg: string,
+  who: string,
+  seen: { ledger: FirstSeenLedger; nowMs: number }
+): Promise<Dated[]> {
+  const doc = (await up.json(
+    `https://packages.msys2.org/api/search?query=${encodeURIComponent(pkg)}&qtype=binpkg`,
+    who
+  )) as {
+    results?: {
+      exact?: {
+        name?: string;
+        version?: string;
+        build_date?: number;
+        repos?: string[];
+      } | null;
+    };
+  } | null;
+  const hit = doc?.results?.exact;
+  // The search answers with the base package a binary was built from (libzstd -> zstd); every split
+  // package of one base shares its version and build, and a wrong base cannot slip through, since
+  // the sha256 step downloads `<pkg>-<version>-x86_64.pkg.tar.zst` and a version that is not pkg's
+  // has no archive there.
+  if (!hit?.repos?.includes('msys') || !hit.version)
+    throw new UnreadableListing(`${pkg}: packages.msys2.org lists no msys package of that name`);
+  if (!/^\d+(?:\.\d+)*-\d+$/.test(hit.version))
+    throw new UnreadableListing(`${pkg}: version ${hit.version} is not <pkgver>-<pkgrel>`);
+  return [
+    {
+      version: hit.version,
+      publishedMs: indexedAtMs(
+        seen.ledger,
+        `msys2:${pkg}@${hit.version}`,
+        typeof hit.build_date === 'number' ? hit.build_date * 1000 : null,
+        seen.nowMs
+      ),
+    },
+  ];
+}
+
+const ANDROID_REPO_BASE = 'https://dl.google.com/android/repository';
+
+/**
+ * The Android SDK repository (Google's repository2-3.xml): the released, non-preview versions of
+ * one sdkmanager package family, newest first, each dated by the Last-Modified of its Linux archive.
+ *
+ *   cmdline-tools   the pinned value is the BUILD NUMBER in `commandlinetools-linux-<build>_latest.zip`,
+ *                   because that is the file the installer downloads and hashes; the `cmdline-tools;N.0`
+ *                   revision names it in sdkmanager.
+ *   build-tools     the pinned value is the `X.Y.Z` of `build-tools;X.Y.Z`, the string `sdkmanager` installs.
+ *
+ * Only the `limit` newest candidates newer than `current` are dated (one HEAD each).
+ */
+export async function androidRepoVersions(
+  up: Upstream,
+  pkg: string,
+  who: string,
+  current: string | null,
+  limit = 5
+): Promise<Dated[]> {
+  if (pkg !== 'cmdline-tools' && pkg !== 'build-tools')
+    throw new UnreadableListing(`android-repo reads cmdline-tools and build-tools, not ${pkg}`);
+  const xml = await up.text(`${ANDROID_REPO_BASE}/repository2-3.xml`, who);
+  const found: Array<{ version: string; url: string }> = [];
+  for (const m of xml.matchAll(/<remotePackage path="([^"]+)"[^>]*>([\s\S]*?)<\/remotePackage>/g)) {
+    const [, id, body] = m;
+    if (!id.startsWith(`${pkg};`) || id === `${pkg};latest` || /<preview>/.test(body)) continue;
+    const urls = [...body.matchAll(/<url>([^<]+)<\/url>/g)].map((u) => u[1]);
+    const linux = urls.find((u) => /linux/i.test(u) && u.endsWith('.zip'));
+    if (!linux) continue;
+    const version =
+      pkg === 'cmdline-tools'
+        ? /^commandlinetools-linux-(\d+)_latest\.zip$/.exec(linux)?.[1]
+        : id.slice(pkg.length + 1);
+    if (version && /^\d+(?:\.\d+)*$/.test(version)) found.push({ version, url: linux });
+  }
+  if (found.length === 0)
+    throw new UnreadableListing(`repository2-3.xml lists no released ${pkg} package`);
+  const candidates = newerThan(byNewest(found), current).slice(0, limit);
+  const out: Dated[] = [];
+  for (const c of candidates)
+    out.push({
+      version: c.version,
+      publishedMs: await up.lastModified(`${ANDROID_REPO_BASE}/${c.url}`, who),
+    });
+  return out;
 }
 
 /** The Go module proxy escapes capitals as `!lower`. */
@@ -297,8 +447,13 @@ export async function goModuleVersions(
     throw new UnreadableListing(`${mod}: the proxy lists no stable version`);
   const out: Dated[] = [];
   for (const c of newerThan(byNewest(versions), current).slice(0, limit)) {
-    const info = (await up.json(`${base}/${c.tag}.info`, who)) as { Time?: string } | null;
-    out.push({ version: c.version, publishedMs: info?.Time ? Date.parse(info.Time) : null });
+    const info = (await up.json(`${base}/${c.tag}.info`, who)) as {
+      Time?: string;
+    } | null;
+    out.push({
+      version: c.version,
+      publishedMs: info?.Time ? Date.parse(info.Time) : null,
+    });
   }
   return out;
 }

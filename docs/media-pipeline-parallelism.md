@@ -4,6 +4,8 @@ Plan for pipelining the two media pipelines so the GPU synthesizes language N+1 
 
 Status: **step 1 (GPU lease) implemented**, remainder sequenced in §9.
 
+> **Update 2026-12-16.** The GPU lock now arbitrates the card for tutorial renders, so forcing `RDC_TUTORIAL_HWENC=0` is no longer needed and `.ci/media/tutorials.sh` no longer does it. A render takes NVENC only when the shared GPU lease (`tutorial_tts/gpu_lock.py`) is free and holds it for the whole render; while narration holds the card it encodes with QSV on the iGPU, and with libx264 when neither works. The switch is `MEDIA_VIDEO_ENCODER=nvenc|qsv|cpu`, the settings live in `.ci/media/encoder.json`, and `RDC_TUTORIAL_HWENC` is a deprecated alias for one release. See `.claude/skills/tutorials/SKILL.md`. The record below is kept as written.
+
 ---
 
 ## 0. Verified on disk, and where the brief was wrong

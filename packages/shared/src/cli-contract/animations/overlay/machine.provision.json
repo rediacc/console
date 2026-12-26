@@ -1,0 +1,136 @@
+{
+  "command": "machine provision",
+  "family": "machine-lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "tofu",
+      "titleKey": "console.animations.machine.provision.steps.tofu.title",
+      "detailKey": "console.animations.machine.provision.steps.tofu.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    },
+    {
+      "id": "wait-ssh",
+      "titleKey": "console.animations.machine.provision.steps.wait-ssh.title",
+      "detailKey": "console.animations.machine.provision.steps.wait-ssh.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    },
+    {
+      "id": "register",
+      "titleKey": "console.animations.machine.provision.steps.register.title",
+      "detailKey": "console.animations.machine.provision.steps.register.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    },
+    {
+      "id": "setup",
+      "titleKey": "console.animations.machine.provision.steps.setup.title",
+      "detailKey": "console.animations.machine.provision.steps.setup.detail",
+      "emits": [],
+      "internal": [
+        "config",
+        "ssh_connect",
+        "renet_provision",
+        "machine_verify",
+        "renet_run",
+        "step_claim"
+      ],
+      "progress": "none"
+    },
+    {
+      "id": "infra",
+      "titleKey": "console.animations.machine.provision.steps.infra.title",
+      "detailKey": "console.animations.machine.provision.steps.infra.detail",
+      "emits": [],
+      "internal": ["step_claim", "setMachineInfra", "pushProvisionedInfra"],
+      "progress": "none"
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "<name>",
+      "required": true
+    },
+    "provider": {
+      "from": "args",
+      "path": "--provider",
+      "required": true
+    },
+    "region": {
+      "from": "args",
+      "path": "--region, else provider default",
+      "required": false
+    },
+    "instanceType": {
+      "from": "args",
+      "path": "--type, else provider default",
+      "required": false
+    },
+    "ip": {
+      "from": "event",
+      "path": "run.data ip",
+      "required": false
+    },
+    "baseDomain": {
+      "from": "args",
+      "path": "--base-domain",
+      "required": false
+    },
+    "setupPhase": {
+      "from": "event",
+      "path": "run.data setupPhase",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.machine.provision.end.succeeded.badge",
+      "summaryKey": "console.animations.machine.provision.end.succeeded.summary",
+      "next": "repo create {repo} -m {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.machine.provision.end.failed.summary",
+      "leftBehind": "backend-check",
+      "cleanup": "machine deprovision {machine}"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "createCloudMachine runs the OpenTofu init and apply, the SSH wait, the config record and the host-key scan inline in the CLI and reports each only as an outputService.info line (packages/cli/src/services/tofu/provision.ts:207-225); none emits step_start or step_done, so the tofu, wait-ssh and register steps have no emitter yet.",
+    "The setup job runs renet setup, which prints `[setup] <phase> start|running|end` marker lines (essentials, docker-repo, docker-install, kernel-modules, gpu, gpu-cdi, criu, total) and no step_start; the phases are not step events, so progress inside the setup step is indeterminate (private/renet/cmd/renet/setup_phase.go:187).",
+    "setMachineInfra and pushProvisionedInfra are ticket steps of the setup job; the stream carries only a step_claim leg for them, not an event named after the step (packages/cli/src/services/jobs/run-job.ts:204).",
+    "The tofu leg runs before the job exists, so run_cancellable (D3) is emitted only once the setup job starts; cancel before that point has no backend path, hence cancel none.",
+    "A failed provision leaves the cloud VM and the config record in place; no left_behind check exists, only the manual `machine deprovision` cleanup (tofu/provision.ts:239-250).",
+    "No planned-step list: the infra step is planned only when an infra source with a base domain resolves (provisionTailSteps), known only at job start, so run_planned must be emitted by the CLI fallback from this overlay, not by renet (tofu/provision.ts:104-120)."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/tofu/provision.ts:222",
+      "packages/cli/src/services/tofu/provision.ts:223",
+      "packages/cli/src/services/tofu/provision.ts:247",
+      "packages/cli/src/services/tofu/provision.ts:250",
+      "packages/cli/src/services/tofu/provision.ts:252",
+      "packages/cli/src/services/tofu/provision.ts:266",
+      "packages/cli/src/services/tofu/provision.ts:108",
+      "packages/cli/src/services/tofu/provision.ts:135",
+      "packages/cli/src/services/jobs/steps-conversions-machine.ts:45",
+      "packages/cli/src/services/jobs/steps-conversions-machine.ts:71",
+      "packages/cli/src/services/provision/infra-provision.ts:317",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/local-executor-provision.ts:98",
+      "packages/cli/src/services/jobs/run-job.ts:204",
+      "private/renet/cmd/renet/setup_command.go:273"
+    ]
+  }
+}

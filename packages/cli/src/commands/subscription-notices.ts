@@ -1,5 +1,5 @@
 /**
- * `subscription notices`: the account's notices store (licence expiry, backup health, renewals,
+ * `notices`: the account's notices store (licence expiry, backup health, renewals,
  * certificates, evaluations, Terms), read through the API-token route every CLI login can use.
  *
  * The server holds GUIDs and dates only. Names are joined here from the local config, and a GUID
@@ -7,17 +7,22 @@
  */
 
 import type { RepoNameEntry } from '@rediacc/shared/config-schema';
+import { forensicsTimelinePath } from '@rediacc/shared/forensics/links';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import { licenceDisplayName, readRepoNames } from '../services/account/license-retire.js';
-import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
+import { planName } from '../services/account/plan-name.js';
+import {
+  getSubscriptionTokenState,
+  normalizeServerUrl,
+} from '../services/account/subscription-auth.js';
 import { outputService } from '../services/core/output.js';
 import { formatAge } from '../services/jobs/duration.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import {
   assertSubscriptionScopeMatchesConfig,
   unreadyTokenDiagnostic,
-} from './subscription-actions.js';
+} from './subscription-token-guard.js';
 
 const NOTICES_PATH = '/account/api/v1/notices';
 const PAGE_LIMIT = 100;
@@ -129,8 +134,109 @@ function licenceSummary(notice: NoticeWire, names: Map<string, RepoNameEntry>): 
   });
 }
 
+/** One literal key per server state, so the CLI key-usage gate sees each one referenced. */
+const FORENSICS_STATE_KEYS = {
+  warning: 'commands.subscription.notices.summary.forensicsQuota.warning',
+  level_capped: 'commands.subscription.notices.summary.forensicsQuota.levelCapped',
+  refused: 'commands.subscription.notices.summary.forensicsQuota.refused',
+} as const;
+
+/** One literal key per incident stage, so the CLI key-usage gate sees each one referenced. */
+const SECURITY_INCIDENT_STAGE_KEYS = {
+  early_warning: 'commands.subscription.notices.summary.securityIncident.earlyWarning',
+  notification: 'commands.subscription.notices.summary.securityIncident.notification',
+  final: 'commands.subscription.notices.summary.securityIncident.final',
+} as const;
+
+const SERVICE_INCIDENT_STAGE_KEYS = {
+  early_warning: 'commands.subscription.notices.summary.serviceIncident.earlyWarning',
+  notification: 'commands.subscription.notices.summary.serviceIncident.notification',
+  final: 'commands.subscription.notices.summary.serviceIncident.final',
+} as const;
+
+const PROVIDER_NOTICE_KEYS = new Map([
+  [
+    'material_development',
+    'commands.subscription.notices.summary.providerNotice.materialDevelopment',
+  ],
+  ['location_change', 'commands.subscription.notices.summary.providerNotice.locationChange'],
+  ['maintenance', 'commands.subscription.notices.summary.providerNotice.maintenance'],
+]);
+
+/**
+ * One anomaly finding: the detector, the short repository GUID, the detection date and the
+ * timeline path. A finding imported late says so, since its date is the original detection time.
+ */
+function forensicsAnomalySummary(p: Record<string, unknown>): string {
+  const guid = text(p.repoGuid);
+  const detectedAt = text(p.detectedAt);
+  const key =
+    p.delayed === true
+      ? 'commands.subscription.notices.summary.forensicsAnomaly.delayed'
+      : 'commands.subscription.notices.summary.forensicsAnomaly.live';
+  return t(key, {
+    detector: text(p.detector),
+    repo: guid.slice(0, 8),
+    date: day(p.detectedAt),
+    path: guid === '-' || detectedAt === '-' ? '-' : forensicsTimelinePath(guid, detectedAt),
+  });
+}
+
+/** Bytes as decimal gigabytes with one fractional digit, the unit the quota is sold in. */
+function gb(value: unknown): string {
+  return typeof value === 'number' ? (value / 1e9).toFixed(1) : '-';
+}
+
+/** The state is the server's three-way enum; a state this CLI does not know prints as the bare kind. */
+function forensicsQuotaSummary(p: Record<string, unknown>): string {
+  const state = p.state;
+  if (state !== 'warning' && state !== 'level_capped' && state !== 'refused') {
+    return 'forensics_quota';
+  }
+  return t(FORENSICS_STATE_KEYS[state], {
+    used: gb(p.usedBytes),
+    quota: gb(p.quotaBytes),
+    locked: gb(p.lockedBytes),
+  });
+}
+
+/**
+ * The stage is the server's three-way enum; a stage this CLI does not know prints as the bare kind.
+ * The same notice kind carries an outage and the mandatory notices, which are no security incident.
+ */
+function securityIncidentSummary(p: Record<string, unknown>): string {
+  const providerNotice = PROVIDER_NOTICE_KEYS.get(text(p.incidentKind));
+  if (providerNotice) return t(providerNotice, { date: day(p.publishedAt) });
+  const stage = p.stage;
+  if (stage !== 'early_warning' && stage !== 'notification' && stage !== 'final') {
+    return 'security_incident';
+  }
+  const keys =
+    p.incidentKind === 'service' ? SERVICE_INCIDENT_STAGE_KEYS : SECURITY_INCIDENT_STAGE_KEYS;
+  return t(keys[stage], { date: day(p.publishedAt) });
+}
+
+/**
+ * A recovery-code unlock of the config store (worklist #59196015). Every member's copy names who
+ * and when; the `self` copy says the code still works and names the portal page that replaces it,
+ * for a reader whose unlock this was not. Replacing a recovery code needs the browser: the new slot is
+ * written by a 2FA, elevated portal session, so the CLI points there rather than doing it.
+ */
+function configRecoveryUnlockSummary(p: Record<string, unknown>, portal: string): string {
+  if (p.self === true) {
+    return t('commands.subscription.notices.summary.configRecoveryUnlock.self', {
+      date: day(p.startedAt),
+      url: `${portal}/account/config-storage/keys`,
+    });
+  }
+  return t('commands.subscription.notices.summary.configRecoveryUnlock.other', {
+    who: text(p.actorEmail),
+    date: day(p.startedAt),
+  });
+}
+
 /** The one line a table row carries for a notice. A kind this CLI does not know prints as its own name. */
-function summarize(notice: NoticeWire, names: Map<string, RepoNameEntry>): string {
+function summarize(notice: NoticeWire, names: Map<string, RepoNameEntry>, portal: string): string {
   const p = notice.payload;
   switch (notice.kind) {
     case 'repo_licence':
@@ -141,7 +247,7 @@ function summarize(notice: NoticeWire, names: Map<string, RepoNameEntry>): strin
       });
     case 'licence_renewal':
       return t('commands.subscription.notices.summary.licenceRenewal', {
-        planCode: text(p.planCode),
+        planCode: planName(text(p.planCode)),
         date: day(p.renewsAt),
       });
     case 'cert_expiry':
@@ -152,7 +258,7 @@ function summarize(notice: NoticeWire, names: Map<string, RepoNameEntry>): strin
       });
     case 'eval_expiry':
       return t('commands.subscription.notices.summary.evalExpiry', {
-        planCode: text(p.planCode),
+        planCode: planName(text(p.planCode)),
         date: day(p.expiresAt),
       });
     case 'terms_notice':
@@ -160,6 +266,14 @@ function summarize(notice: NoticeWire, names: Map<string, RepoNameEntry>): strin
         version: text(p.version),
         date: day(p.effective),
       });
+    case 'forensics_quota':
+      return forensicsQuotaSummary(p);
+    case 'security_incident':
+      return securityIncidentSummary(p);
+    case 'forensics_anomaly':
+      return forensicsAnomalySummary(p);
+    case 'config_recovery_unlock':
+      return configRecoveryUnlockSummary(p, portal);
     default:
       return notice.kind;
   }
@@ -190,6 +304,7 @@ export async function executeSubscriptionNotices(
   const listed = options.unread ? all.filter((n) => n.readAt === null) : all;
   const names = await readRepoNames();
   const format = getOutputFormat();
+  const portal = normalizeServerUrl(tokenState.serverUrl);
 
   if (format !== 'table') {
     outputService.print(
@@ -204,7 +319,7 @@ export async function executeSubscriptionNotices(
         age: formatAge(n.updatedAt, now),
         kind: n.kind,
         severity: n.severity,
-        summary: summarize(n, names),
+        summary: summarize(n, names, portal),
       })),
       format
     );

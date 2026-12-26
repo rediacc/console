@@ -1,0 +1,184 @@
+{
+  "job cancel": {
+    "purpose": "Cancels a running detached job.",
+    "for": ["cancel a job", "stop a detached job"],
+    "notFor": [],
+    "questions": [
+      "cancel a job",
+      "stop a detached job",
+      "kill the running job",
+      "abort a background job",
+      "terminate the job"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Cancels a running detached job.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/job.ts",
+        "symbol": "commands.job.cancel.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "rdc-set-1226",
+      "at": "2026-12-26",
+      "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
+    }
+  },
+  "job dismiss": {
+    "purpose": "Gives up on job tickets locally without calling the machine. Follow-up steps still owed never run, and the job itself is not touched.",
+    "for": ["dismiss a job ticket", "forget a job locally"],
+    "notFor": [],
+    "questions": [
+      "dismiss a job ticket",
+      "forget a job locally",
+      "give up on a lost job",
+      "drop a ticket for a job that vanished",
+      "clear job tickets from the local side"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Gives up on job tickets locally without calling the machine. Steps still owed never run; the job itself is not touched.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/job.ts",
+        "symbol": "commands.job.dismiss.description"
+      }
+    ],
+    "review": {
+      "by": "rdc-set-1226",
+      "at": "2026-12-26",
+      "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
+    }
+  },
+  "job gc": {
+    "purpose": "Removes finished jobs and their logs.",
+    "for": ["clean up old jobs", "remove finished jobs"],
+    "notFor": [],
+    "questions": [
+      "clean up old jobs",
+      "remove finished jobs",
+      "delete job logs",
+      "garbage collect jobs",
+      "free space from finished jobs"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Removes finished jobs and their logs.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/job.ts",
+        "symbol": "commands.job.gc.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "rdc-set-1226",
+      "at": "2026-12-26",
+      "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
+    }
+  },
+  "job list": {
+    "purpose": "Lists the detached jobs on a machine, newest first. Without a machine, lists the pending job tickets of this config.",
+    "for": ["what jobs are running", "list jobs"],
+    "notFor": [],
+    "questions": [
+      "what jobs are running",
+      "list jobs",
+      "show background jobs",
+      "which detached jobs exist",
+      "latest jobs on a machine"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the detached jobs on a machine, newest first. Without machine, lists the pending job tickets of this config.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/job.ts",
+        "symbol": "commands.job.list.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "rdc-set-1226",
+      "at": "2026-12-26",
+      "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
+    }
+  },
+  "job logs": {
+    "purpose": "Replays or follows the event log of a detached job.",
+    "for": ["show job logs", "follow a job log"],
+    "notFor": [],
+    "questions": [
+      "show job logs",
+      "follow a job log",
+      "what did the job print",
+      "replay job output",
+      "tail a background job"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Replays or follows the event log of a detached job.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/job.ts",
+        "symbol": "commands.job.logs.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "rdc-set-1226",
+      "at": "2026-12-26",
+      "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
+    }
+  },
+  "job status": {
+    "purpose": "Shows the status of a detached job.",
+    "for": ["is the job done", "job status"],
+    "notFor": [],
+    "questions": [
+      "is the job done",
+      "job status",
+      "show a job's state",
+      "did the job finish",
+      "check a background job"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the status of a detached job.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/job.ts",
+        "symbol": "commands.job.status.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "rdc-set-1226",
+      "at": "2026-12-26",
+      "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
+    }
+  },
+  "job wait": {
+    "purpose": "Resumes following a job from its ticket, runs the follow-up steps it owes and exits with the job's exit code, or with an error code when the job succeeded but a step is still left.",
+    "for": ["wait for a job", "resume following a job"],
+    "notFor": [],
+    "questions": [
+      "wait for a job",
+      "resume following a job",
+      "block until the job finishes",
+      "get the exit code of a job",
+      "reattach to a detached job"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Follows a job to its end, runs the steps owed after it and exits with the job's exit code, or an error code if a step is still left. timeout stops only the wait.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/job.ts",
+        "symbol": "commands.job.wait.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "rdc-set-1226",
+      "at": "2026-12-26",
+      "sourceHash": "9499383fc82ee80d37c03c4b966207382998255c339f2ce57960b944c8b24855"
+    }
+  }
+}

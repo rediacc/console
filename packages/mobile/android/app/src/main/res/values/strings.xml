@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Rediacc</string>
+    <string name="title_activity_main">Rediacc</string>
+    <string name="package_name">com.rediacc.app</string>
+    <string name="custom_url_scheme">com.rediacc.app</string>
+</resources>

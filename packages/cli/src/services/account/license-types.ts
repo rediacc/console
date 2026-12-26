@@ -3,6 +3,8 @@
  * account server's license report carries. Re-exported from `license.ts`.
  */
 
+import type { MachinesOverPlan, PlanMachines } from './machine-view.js';
+
 export interface RemoteRepoLicenseScanEntry {
   repositoryGuid: string;
   /**
@@ -22,6 +24,14 @@ export interface RemoteRepoLicenseScanEntry {
   currentRenewalUrl?: string;
   /** The subscription id of the installed licence; `free:<hash>` marks a FREE licence. Absent when the scan does not report it. */
   currentSubscriptionId?: string;
+  /** The machine's online logical CPUs, forwarded in the issuance request for the plan's CPU ceiling. Absent from an older renet. */
+  cpuCount?: number;
+  /** The repository is mounted, so in use on this machine now. Absent when it is not, and from an older renet. */
+  mounted?: boolean;
+  /** The repository is registered to start with this machine. Absent when it is not, and from an older renet. */
+  autostart?: boolean;
+  /** Why `mounted` or `autostart` could not be read; their absence then proves nothing. */
+  useUnknown?: string;
 }
 
 /** The persistent marker renet's backup gate writes when licensing refuses a backup. */
@@ -47,10 +57,7 @@ interface RepoLicenseRenewal {
 }
 
 export type RepoBatchRecoveryFailureMode =
-  | 'token_not_ready'
-  | 'no_known_repos'
-  | 'server_rejected_all'
-  | null; // null = success or partial success (valid > 0)
+  'token_not_ready' | 'no_known_repos' | 'server_rejected_all' | null; // null = success or partial success (valid > 0)
 
 export interface RepoBatchRefreshResult {
   scanned: number;
@@ -63,6 +70,8 @@ export interface RepoBatchRefreshResult {
   failures: { repositoryGuid: string; error: string }[];
   recoveryFailureMode: RepoBatchRecoveryFailureMode;
   serverErrorSample?: string;
+  /** The subscription is over its machines. The notice is printed already. */
+  overPlan?: MachinesOverPlan;
 }
 
 interface RepoLicenseIssuancesUsage {
@@ -79,19 +88,10 @@ export interface SubscriptionLicenseReport {
   teamId?: string;
   teamName?: string;
   planCode: string;
+  /** 'paid' or 'free-eligible'; absent from an older account server. Display only. */
+  pricingBasis?: string;
   status: string;
-  machineSlots: {
-    active: number;
-    max: number;
-    machines: {
-      machineId: string;
-      lastSeenAt: string;
-      activatedAt?: string;
-      /** A renewal soft-claimed this slot beyond the machine-slot limit. */
-      overLimit?: boolean;
-      clusterId?: string;
-    }[];
-  };
+  machines: PlanMachines;
   repoLicenseIssuances: RepoLicenseIssuancesUsage;
   repoLicenses: {
     totalTrackedRepos: number;
@@ -130,6 +130,8 @@ export interface RuntimeRepoLicenseStatus {
     | 'identity_mismatch'
     | 'cert_expired'
     | 'cert_invalid'
+    | 'org_bound'
+    | 'clock_rollback'
     | 'unknown';
   message?: string;
   runtimeValid: boolean;

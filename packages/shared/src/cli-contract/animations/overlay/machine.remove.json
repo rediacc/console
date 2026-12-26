@@ -1,0 +1,83 @@
+{
+  "command": "machine remove",
+  "family": "machine-lifecycle",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "none",
+  "steps": [
+    {
+      "id": "guard",
+      "titleKey": "console.animations.machine.remove.steps.guard.title",
+      "detailKey": "console.animations.machine.remove.steps.guard.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    },
+    {
+      "id": "remove",
+      "titleKey": "console.animations.machine.remove.steps.remove.title",
+      "detailKey": "console.animations.machine.remove.steps.remove.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    },
+    {
+      "id": "repos",
+      "titleKey": "console.animations.machine.remove.steps.repos.title",
+      "detailKey": "console.animations.machine.remove.steps.repos.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "<name>",
+      "required": true
+    },
+    "placedRepos": {
+      "from": "config",
+      "path": "repo keys placed on the machine",
+      "required": false
+    },
+    "strategies": {
+      "from": "config",
+      "path": "machines[name].backupStrategies",
+      "required": false
+    },
+    "archiveRepos": {
+      "from": "args",
+      "path": "--archive-repos",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.machine.remove.end.succeeded.badge",
+      "summaryKey": "console.animations.machine.remove.end.succeeded.summary"
+    },
+    "failed": {
+      "summaryKey": "console.animations.machine.remove.end.failed.summary",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "guardMachineRemoval refuses with exit 12 while repos, a cluster, an attached datastore or backup strategies still reference the machine; the refusal is a thrown CliExitError, not a step_done with detail failed and an error_code (packages/cli/src/services/machine/machine-remove-guard.ts:158).",
+    "Without -y the command prompts on stdin (packages/cli/src/commands/machine/register.ts:293); a served run must pass --yes after the console preview.",
+    "The command only edits the local config; the machine itself, its renet install and its repos' data are untouched, and no step event or left_behind report says so."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/machine/register.ts:259",
+      "packages/cli/src/commands/machine/register.ts:272",
+      "packages/cli/src/commands/machine/register.ts:275",
+      "packages/cli/src/commands/machine/register.ts:281",
+      "packages/cli/src/commands/machine/register.ts:284",
+      "packages/cli/src/services/machine/machine-remove-guard.ts:158",
+      "packages/cli/src/commands/machine/provision.ts:25"
+    ]
+  }
+}

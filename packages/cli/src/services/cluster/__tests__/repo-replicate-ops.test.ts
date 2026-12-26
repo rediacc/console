@@ -62,10 +62,6 @@ vi.mock('../../account/license.js', () => ({
     )
   ),
 }));
-vi.mock('../../account/license-preflight.js', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../account/license-preflight.js')>()),
-  assertMachineSlotsAvailable: vi.fn().mockResolvedValue(undefined),
-}));
 vi.mock('../../account/subscription-device-auth.js', () => ({
   authorizeSubscriptionViaDeviceCode: vi.fn(),
 }));
@@ -345,7 +341,8 @@ afterEach(() => {
 function settleOwed(requestId: string, output?: string) {
   const ticket = store.find(requestId);
   if (!ticket) throw new Error('no such ticket');
-  return runTicketSteps(store, ticket, { state: 'succeeded', output }, stepDeps);
+  // By the client that still waits: whoever comes later is asked first (step-guards-records.test.ts).
+  return runTicketSteps(store, ticket, { state: 'succeeded', output }, stepDeps, { own: true });
 }
 
 /** The handler itself, past the claim: what a retake of a stale claim runs. */
@@ -463,7 +460,7 @@ describe('replicateRepo (create)', () => {
     answer = undefined;
     const fork = replicaFork(model, calls[0]);
     const report = await settleOwed(
-      ticketOwing('replicateTail').requestId,
+      ticketOwing('replicateTail-guarded').requestId,
       'stdout' in fork ? fork.stdout : undefined
     );
 
@@ -478,7 +475,7 @@ describe('replicateRepo (create)', () => {
     answer = undefined;
     replicaFork(model, calls[0]);
 
-    await settleOwed(ticketOwing('replicateTail').requestId, undefined);
+    await settleOwed(ticketOwing('replicateTail-guarded').requestId, undefined);
 
     expect(names().filter((n) => n === 'replica_fork')).toHaveLength(2);
     expectSettledCreate();
@@ -504,7 +501,7 @@ describe('replicateRepo (create)', () => {
     expect(warnings.join('\n')).toContain('rdc repo replicate sqldb --replicas 2');
 
     // The owed step retaken on its own ticket issues nothing, and neither does a rerun.
-    const report = await settleOwed(ticketOwing('replicateTail').requestId);
+    const report = await settleOwed(ticketOwing('replicateTail-guarded').requestId);
     expect(report.failed).toEqual([]);
     expectSettledCreate();
     expect(lic.issued).toEqual(['id-1', 'id-2']);
@@ -527,7 +524,7 @@ describe('replicateRepo (create)', () => {
   it('a stale retake of the tail after the set is ready does nothing', async () => {
     await replicateRepo(CREATE);
     const before = calls.length;
-    const { params } = ticketOwing('replicateTail').steps?.[0] ?? {};
+    const { params } = ticketOwing('replicateTail-guarded').steps?.[0] ?? {};
     await runHandler('replicateTail', params);
     expect(calls.length).toBe(before);
   });
@@ -710,7 +707,7 @@ describe('removeReplicaSet', () => {
     expect(stored?.[SET]).toEqual(seededSet);
 
     answer = undefined;
-    await settleOwed(ticketOwing('removeTail').requestId, 'deleted');
+    await settleOwed(ticketOwing('removeTail-guarded').requestId, 'deleted');
     expect(stored).toEqual({});
   });
 
@@ -786,7 +783,7 @@ describe('refreshReplicaSet (rolling one-at-a-time)', () => {
 
     answer = undefined;
     replicaFork(model, calls[0]);
-    await settleOwed(ticketOwing('refreshTail').requestId);
+    await settleOwed(ticketOwing('refreshTail-guarded').requestId);
     expectSettledRefresh();
   });
 
@@ -821,7 +818,7 @@ describe('refreshReplicaSet (rolling one-at-a-time)', () => {
     seedPlaced();
     await refreshReplicaSet('sqldb');
     const before = calls.length;
-    const { params } = ticketOwing('refreshTail').steps?.[0] ?? {};
+    const { params } = ticketOwing('refreshTail-guarded').steps?.[0] ?? {};
     await runHandler('refreshTail', params);
     expect(calls.length).toBe(before);
   });

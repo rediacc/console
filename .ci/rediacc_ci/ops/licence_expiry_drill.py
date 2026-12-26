@@ -2,7 +2,7 @@
 
     PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile deploy-bench-eu --profile bench-login-eu -- env PYTHONPATH=.ci python3 -m rediacc_ci.ops.licence_expiry_drill [--dry-run]
 
-BENCH ONLY. The target is `BENCH_ORIGIN`; no other server is accepted. The run re-executes itself under the `deploy-bench-eu` and `bench-login-eu` Bitwarden profiles (it needs `CF_GLOBAL_API_KEY` and `CF_EMAIL` for the D1 queries, `ROOT_EMAIL` plus `BENCH_ROOT_PASSWORD` for the root session and `SALES_NOTIFY_EMAIL` for the sales inbox the digest goes to) unless both are already bound. The `bench-login-eu` profile binds `BENCH_ROOT_TOTP_SEED`, which answers the bench root's two-factor challenge (`POST /auth/2fa/verify`, one retry with the next window's code); the seed is never printed. Plan: agent/plans/PLAN-licence-expiry-notices.md, box L1.
+BENCH ONLY. The target is `BENCH_ORIGIN`; no other server is accepted. The run re-executes itself under the `deploy-bench-eu` and `bench-login-eu` Bitwarden profiles (it needs `CLOUDFLARE_API_TOKEN`, or `CF_GLOBAL_API_KEY` and `CF_EMAIL` when no token is set, for the D1 queries, `ROOT_EMAIL` plus `BENCH_ROOT_PASSWORD` for the root session and `SALES_NOTIFY_EMAIL` for the sales inbox the digest goes to) unless both are already bound. The `bench-login-eu` profile binds `BENCH_ROOT_TOTP_SEED`, which answers the bench root's two-factor challenge (`POST /auth/2fa/verify`, one retry with the next window's code); the seed is never printed. Plan: agent/plans/PLAN-licence-expiry-notices.md, box L1.
 
 THE STEPS, each printing one evidence line `STEP <n> <name> rc=<rc> <detail>`:
 
@@ -37,6 +37,7 @@ from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 from rediacc_ci import paths
+from rediacc_ci.core import terms_notice
 from rediacc_ci.ops import bench_production, deploy_bench
 from rediacc_ci.ops import free_to_registered as ftr
 from rediacc_ci.ops.free_to_registered import (
@@ -339,7 +340,7 @@ def _accept_terms(d: Deps, jar: str) -> str:
     _, state = d.call("GET", API + "/portal/terms", None, {}, jar)
     if state.get("satisfied") is True:
         return "already"
-    manifest = ftr.terms_manifest()
+    manifest = ftr.offered_terms(state)
     status, _ = d.call(
         "POST",
         API + "/portal/terms/accept",
@@ -348,6 +349,9 @@ def _accept_terms(d: Deps, jar: str) -> str:
             "sha256": manifest["sha256"],
             "locale": "en",
             "method": "web-checkbox",
+            "shownNoticeSha256": terms_notice.shown_notice_sha256(
+                state.get("consentVariant") or ""
+            ),
         },
         {},
         jar,

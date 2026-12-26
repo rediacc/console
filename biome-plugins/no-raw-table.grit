@@ -1,0 +1,13 @@
+// PLAN-settings-ui-gates.md SU8b, ruling R1 (agent/programs/settings-ui/02-decisions.md): a raw `<table>` in the account portal outside components/ui/** is a duplicated primitive. Matches the element NAME on both the opening and the self-closing form, so attributes and children do not matter; a component named Table is a different name and is not matched. Scoped in biome.json to private/account/web/src/** minus components/ui/** and tests; the still-unmigrated files are listed there as exclusions with their BLOCKER: reason in docs/agent-reference/suppressions.md, and the settings-ui migration batches drain that list.
+language js
+
+or {
+    jsx_opening_element(name=$n),
+    jsx_self_closing_element(name=$n)
+} where {
+    $n <: r"^table$",
+    register_diagnostic(
+        span = $n,
+        message = "Raw <table> in the account portal. Use DataTable (components/data-table/DataTable.tsx) or Table from components/ui/table.tsx."
+    )
+}

@@ -1,56 +1,90 @@
 ---
 title: "Conformità SOC 2"
-description: "Dove Rediacc ti fornisce evidenze SOC 2: i log, la traccia di change management e i controlli su cui gli auditor fanno domande."
+description: "Come il registro di audit, il flusso di modifica e i controlli di accesso di Rediacc supportano le prove per i Trust Services Criteria SOC 2."
 category: "Legal"
 tags:
   - compliance
 subcategory: frameworks
 order: 2
 language: it
-sourceHash: "8ccd82a1265e268e"
-sourceCommit: "5fab1177d6ceae5211c25cf8fa0176d67259d40e"
+sourceHash: "7f531fdad77fda7b"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
-Conosco SOC 2 perché ho partecipato a riunioni di audit. Gli auditor usano il framework AICPA per verificare che i tuoi controlli funzionino davvero, non solo che tu dica che funzionano. Cinque Trust Service Criteria: sicurezza, disponibilità, integrità del trattamento, riservatezza e privacy.
+SOC 2 è un framework di attestazione dell'AICPA. Un revisore verifica se i controlli di un'organizzazione funzionano rispetto a cinque Trust Services Criteria: sicurezza, disponibilità, integrità dell'elaborazione, riservatezza e privacy. Riferimento: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
 
-Riferimento: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
+Rediacc non possiede un report SOC 2 per gli strumenti self-hosted e non può rendere conforme un'organizzazione. Fornisce controlli tecnici e prove che un revisore può campionare.
 
-## Mappatura dei Trust Service Criteria
+## Corrispondenza con i criteri
 
-| Principio di Fiducia | Criteri | Capacità di Rediacc |
-|----------------|----------|-------------------|
-| **Sicurezza** (CC6) | Controlli di accesso logico, crittografia | Crittografia LUKS2 AES-256 a riposo. Le credenziali sono conservate solo nella configurazione locale dell'operatore (`~/.config/rediacc/`), mai sul server. Accesso basato su chiave SSH. Daemon Docker isolati per repository. |
-| **Disponibilità** (A1) | Ripristino del sistema e resilienza | `rdc repo push/pull` con copie offsite cifrate verso SSH, S3, B2, Azure o GDrive. Snapshot CoW per rollback istantaneo. Aggiornamenti basati su fork per modifiche senza downtime. |
-| **Integrità del Trattamento** (PI1) | Trattamento accurato e completo | Gli hook deterministici del ciclo di vita del Rediaccfile (`up`/`down`) garantiscono deployment coerenti. `rdc repo admin validate` verifica l'integrità del repository e lo stato dei backup dopo spegnimenti imprevisti o operazioni di backup. |
-| **Riservatezza** (C1) | Protezione dei dati da accessi non autorizzati | Crittografia per repository con credenziali LUKS univoche. Isolamento di rete tramite iptables, daemon Docker separati e sottoreti IP di loopback. I container di repository diversi non si vedono tra loro. Il config store zero-knowledge cifra le configurazioni lato client prima del caricamento. Il server conserva solo blob opachi che non può decifrare. |
-| **Privacy** (P1-P8) | Gestione dei dati personali | Self-hosted: nessun egress di dati durante le operazioni. Audit trail per tutti gli accessi ai dati. Gestione delle chiavi di crittografia sotto il controllo del cliente. Il config store utilizza la derivazione a chiave divisa (passkey PRF + segreto del server) in modo che nessuna delle due parti da sola possa accedere ai dati. |
+| Criterio | Funzionalità di Rediacc |
+|----------|--------------------|
+| Sicurezza (CC6) | Cifratura a riposo per repository, accesso alle macchine con chiavi SSH, un daemon Docker e una rete per repository. Le credenziali sono conservate nella configurazione del cliente. |
+| Disponibilità (A1) | Backup cifrati con `rdc repo push` e `rdc repo pull`, e fork per il rollback. Vedi [Destinazioni di backup](/it/docs/backup-destinations). |
+| Integrità dell'elaborazione (PI1) | Gli hook `up` e `down` del Rediaccfile rendono ripetibili le distribuzioni. `rdc repo admin validate` controlla l'integrità del repository. |
+| Riservatezza (C1) | Cifratura e isolamento per repository. L'archivio di configurazione è cifrato sul client, e il server conserva solo testo cifrato. |
+| Privacy (P1-P8) | Ogni dato dei repository resta sulle macchine del cliente, tranne i backup ospitati, che sono cifrati, e ciò che leggono [il servizio di comandi ospitato](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) e la chat IA. Le credenziali di cifratura sono conservate nella configurazione del cliente. |
 
-## Audit Trail
+## Traccia di audit
 
-Rediacc registra oltre 70 tipi di evento diversi. Azioni dell'utente, modifiche di sistema, aggiornamenti di configurazione, modifiche al controllo degli accessi, eventi di sicurezza, operazioni di fork, trail di audit. So che può sembrare moltissimo, ma gli auditor in realtà vogliono vedere queste cose.
+Il registro di audit registra:
 
-- **Autenticazione**: login, logout, cambio password, abilitazione/disabilitazione 2FA, revoca sessione
-- **Autorizzazione**: creazione/revoca token API, cambio ruolo, appartenenza al team
-- **Configurazione**: push/pull del config store, gestione dei membri, accessi falliti (IP non corrispondente, SDK negato)
-- **Licenze**: emissione licenza repository, tracciamento slot macchina, modifiche all'abbonamento
-- **Operazioni macchina**: creazione/avvio/arresto/eliminazione repository, fork, backup push/pull, sincronizzazione file, sessioni terminale
+- **Autenticazione.** Accesso, uscita, cambi di password, cambi dell'autenticazione a due fattori e revoca delle sessioni.
+- **Autorizzazione.** Creazione e revoca dei token API, cambi di ruolo e appartenenza ai team.
+- **Configurazione.** Push e pull dell'archivio di configurazione, gestione dei membri e accessi falliti.
+- **Licenze.** Emissione delle licenze e modifiche degli abbonamenti.
+- **Operazioni sulle macchine.** Creazione, avvio, arresto ed eliminazione dei repository, fork, push e pull dei backup, sincronizzazione dei file e sessioni di terminale.
 
-Ci sono due modi per ottenere questi log. Dashboard amministrativa con filtri per utente, team e data. Pagina attività del portale per gli amministratori dell'organizzazione, con filtri per tipo e data e un'esportazione JSON che puoi collegare ai tuoi strumenti. Le operazioni macchina vengono registrate anche nei log di sistema, quindi hai una difesa in profondità.
+Gli admin dell'organizzazione filtrano per tipo e data nella pagina delle attività del portale ed esportano JSON per i propri strumenti. Vedi [Sicurezza dell'account](/it/docs/account-security).
 
-## Gestione dei Cambiamenti
+## Gestione delle modifiche
 
-I fork rendono la gestione dei cambiamenti verificabile. Fai un fork della produzione, ottieni una copia dello stato live. Testalo. Revisionalo. Promuovilo o scartalo. Ogni passaggio timestampato e collegato a una persona. Questo è quello che gli auditor vogliono vedere: niente modifiche anonime.
+Un fork offre un percorso di modifica verificabile a partire dallo stato di produzione.
 
-1. Fork di un repository di produzione (`rdc repo fork`)
-2. Applicazione e test delle modifiche sul fork
-3. Validazione indipendente del fork
-4. Promozione del fork in produzione (`rdc repo promote`)
+1. Crea il fork del repository di produzione con `rdc repo fork`.
+2. Applica e testa la modifica sul fork.
+3. Promuovi il fork con `rdc repo promote`.
 
-Ogni passaggio: registrato. Timestampato. Associato a una persona. Niente "non so chi ha cambiato questo" momenti.
+Le operazioni sulle macchine sono registrate nel registro di audit con un timestamp e l'identità di chi le ha eseguite. Approvazione e revisione sono il processo proprio dell'organizzazione, perché il registro mostra cosa è stato fatto e non se sia stato approvato.
 
-## Controllo degli Accessi
+## Controllo degli accessi
 
-- **Accesso alla macchina**: solo autenticazione con chiave SSH. Nessun SSH basato su password.
-- **Token API**: permessi limitati, binding IP opzionale, revoca automatica alla rimozione dal team.
-- **Isolamento del repository**: ogni repository ha il proprio socket del daemon Docker. L'accesso a un repository non garantisce l'accesso a un altro sulla stessa macchina.
-- **Token del config store**: token rotativi a uso singolo con binding IP al primo utilizzo, scadenza automatica in 24 ore e finestra di grazia da 3 richieste per la concorrenza. L'accesso dei membri è gestito tramite scambio di chiavi X25519 con revoca immediata.
+- **Macchine.** Autenticazione con chiavi SSH.
+- **Token API.** Permessi con ambito e vincolo all'IP facoltativo. Un token viene revocato quando un membro lascia il team.
+- **Repository.** L'accesso a un repository non concede l'accesso a un altro sulla stessa macchina.
+- **Archivio di configurazione.** Token a rotazione e revoca immediata dei membri. Vedi [Archivio di configurazione](/it/docs/config-storage).
+
+## Impostazioni di sicurezza dell'organizzazione
+
+Proprietari e amministratori impostano questi controlli per l'intera organizzazione nella pagina Sicurezza org del portale. L'esportazione per la conformità di quella pagina elenca ogni impostazione con il valore attuale, il valore a ciascun livello di sicurezza e i criteri qui sotto, così un auditor può confrontare un campione dell'esportazione con questa tabella. Vedi [Sicurezza dell'organizzazione](/it/docs/organization-security).
+
+| Impostazione | Chiave di esportazione | Criteri SOC 2 |
+|---|---|---|
+| Richiedi l'autenticazione a due fattori | `identity.twoFactorRequired` | CC6.1, CC6.2 |
+| Periodo di tolleranza per i due fattori (giorni) | `identity.twoFactorGraceDays` | CC6.1 |
+| Timeout di inattività della sessione (minuti) | `session.idleMinutes` | CC6.1 |
+| Durata della sessione (ore) | `session.absoluteHours` | CC6.1 |
+| Durata massima dei token API (giorni) | `token.apiMaxDays` | CC6.1, CC6.2 |
+| I token API devono scadere | `token.apiExpiryRequired` | CC6.1, CC6.2 |
+| Durata massima delle autorizzazioni degli agenti (giorni) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Durata massima della finestra non presidiata (ore) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
+| Email di sicurezza obbligatorie | `notice.mandatorySecurityMails` | CC7.2 |
+| Domini di invito | `membership.inviteDomains` | CC6.2 |
+| Blocco per inattività dell'archivio, massimo (minuti) | `config.maxIdleLockMinutes` | CC6.1 |
+| Finestra di approvazione, massimo (minuti) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
+| Consenti a proprio rischio | `config.dangerousAllow` | CC6.3, CC8.1 |
+| Reinvita dopo un cambio di chiave | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
+| Livello minimo di verifica aggiuntiva | `config.stepupMinimum` | CC6.1 |
+| Modalità IA disattivate | `console.aiModesDisabled` | CC6.3, CC8.1 |
+| Validità del pass SSH (giorni) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| Rilevamento del repository da parte di un'altra organizzazione | `repository.takeover` | CC6.2, CC6.3 |
+| Richiedi la passkey per sbloccare | `config.requirePasskey` | CC6.1 |
+| Chiave di approvazione separata | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Isolamento dei team | `config.teamIsolation` | CC6.1, CC6.3 |
+| Contatto per la sicurezza | `notice.securityContact` | CC7.3 |
+
+## Correlati
+
+- [Panoramica della conformità](/it/docs/legal-overview)
+- [Modello di sicurezza](/it/docs/security-model)
+- [Repository](/it/docs/repositories)

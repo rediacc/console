@@ -1,5 +1,6 @@
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
+import { confirmLicenseContact } from '../services/account/license-contact.js';
 import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
 import { resolveControlNode } from '../services/config/config-cluster-ops.js';
 import { configService } from '../services/config/config-resources.js';
@@ -10,9 +11,10 @@ import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js'
 import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { ensureTargetRepoLicense } from '../services/repo-migrate-license.js';
-import { assertCommandPolicy, CMD } from '../utils/command-policy.js';
+import { anyOf, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
+import { assertNoCheckpoint } from '../utils/no-checkpoint.js';
 import { type ResolvedRemote, resolveRemoteName } from '../utils/remote-resolve.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
@@ -126,6 +128,12 @@ export function buildPushParams(
   return { params, dest };
 }
 
+/** Tell and ask about the license contact when `--provision` is about to create the target; before any spinner. */
+export async function confirmContactOfNewTarget(targetName: string): Promise<void> {
+  const machines = await configService.listMachines();
+  if (!machines.some((m) => m.name === targetName)) await confirmLicenseContact();
+}
+
 /**
  * Auto-provision target machine if it doesn't exist and --provider is given.
  */
@@ -235,6 +243,7 @@ async function preparePush(
   targetName: string
 ): Promise<{ params: Record<string, unknown>; dest: string; retainBase?: string }> {
   if (options.provision) {
+    await confirmContactOfNewTarget(targetName);
     await autoProvisionTarget(
       targetName,
       options.provision as string,
@@ -273,8 +282,8 @@ async function preparePush(
  * `backup restore --up` is the verb that boots one.
  */
 async function pushRepo(ref: string, options: Record<string, unknown>): Promise<void> {
+  assertNoCheckpoint(options.checkpoint);
   const { name, repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
-  await assertCommandPolicy(CMD.REPO_PUSH, repoKey);
   const repoConfig = await configService.getRepository(repoKey);
   if (!repoConfig) {
     throw new ValidationError(t('errors.repositoryNotFound', { name }));
@@ -409,7 +418,6 @@ export async function postPullDeploy(
  */
 async function pullRepo(ref: string, options: Record<string, unknown>): Promise<void> {
   const { repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
-  await assertCommandPolicy(CMD.REPO_PULL, repoKey);
   const params: Record<string, unknown> = { repository: repoKey };
 
   const execOptions: Record<string, unknown> = {
@@ -495,6 +503,7 @@ export function registerRepoBackupCommands(repoCommand: Command): void {
         handleError(error);
       }
     });
+  rulesOn(repoCommand, 'push', [anyOf(['to', 'to-machine'])]);
 
   // repo pull <ref> --from <place>
   repoCommand
@@ -524,4 +533,5 @@ export function registerRepoBackupCommands(repoCommand: Command): void {
         handleError(error);
       }
     });
+  rulesOn(repoCommand, 'pull', [anyOf(['from', 'from-machine'])]);
 }

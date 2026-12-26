@@ -1,4 +1,19 @@
 """Merge discipline for `gh pr merge`:
+  0. Who adds the `operational-reason` label (review f4b0e9f3.2). The label
+     admits a merge the plan gate (arm 4) refused, so the session the gate
+     refused cannot grant it: an agent command that adds it is refused
+     unless it carries an `ASKED:<YYYY-MM-DDTHH:MM>Z` minute matching an
+     AskUserQuestion answer in the payload's transcript within 300 s
+     (`wl_checks._asked_in_transcript`, the proof block_unasked_release
+     uses). The adds read: `gh pr|issue edit|create` with `--add-label`,
+     `--label` or `-l`; `gh label create|edit`; `gh api` POST, PUT or PATCH
+     to `issues|pulls/<n>/labels` or `repos/<o>/<r>/labels[/<name>]` whose
+     fields name it or whose body comes from `--input` or `@file`; a
+     `gh api graphql` label mutation (labels go by node id there, so every
+     one asks, a removal by `labelIds` included); `curl`/`wget` sending to
+     those endpoints a body that names it or that the text does not show.
+     REST and CLI removals, reads and other labels pass. The plan gate's refusal names the operator as
+     the label's source, never the REST call that adds it.
   1. --admin is banned OUTRIGHT (no green-escape, operator ruling 2026-07-22).
      The old flow admin-merged over a still-pending pointer-bump CI run and
      left every merged PR permanently red; the pointer-bump fast path makes
@@ -19,16 +34,27 @@
      since the PR-level review was retired on 2026-10-02.
   4. The plan gate, console PR only (box L2 of PLAN-plan-per-pr-loop,
      `plan_gate.plan_merge_refusal`, shared with the fast-forward fallback in
-     block_push_to_protected_branch): the body's `Plan:` line names one plan
-     whose boxes are all ticked at `origin/<head>`, or, with `turbo: on` in
-     agent/plans/QUEUE.md at that same head (agent/plans/PLAN-stop-hook-turbo.md
-     D6), any number of plans that are all ticked, every unfinished
-     prerequisite included; or the body carries an `Operational-Reason:` line.
-     Both --auto and immediate merges; a body that cannot be read is refused.
-  5. An immediate merge (no --auto) must additionally prove CI green NOW.
+     block_push_to_protected_branch): the plan-group verdict between the
+     merge base with `origin/main` and `origin/<head>` (merge groups R2, R6,
+     operator rulings #9ad8fc32). A group lit with an open box the PR
+     touches, or a shipped group the PR reopens, refuses in block mode; a
+     dark group merges freely. Any number of plans rides one PR (operator
+     ruling #48709b8c), and no body line admits a merge (R7). The
+     `operational-reason` PR label (`gh pr view --json labels`, ruling
+     ASKED:2026-12-09T11:13Z) admits a refused or reopened group, never a
+     shape row; labels that cannot be read refuse.
+     Both --auto and immediate merges.
+  5. The preview smoke, console PR only (box M1 of PLAN-preprod-simulation, D-merge): the PR head
+     needs a `success` Smoke Test Preview job in the head's check rollup (the rollup ci-trace reads),
+     or a matching receipt of the landing tree's local run (`wl_previewsmoke`); `skipped`,
+     `cancelled`, an absent job and a receipt for another sha each refuse. Both --auto and immediate.
+  6. The VM receipt, console PR only (ruling ASKED:2026-12-05, #c5ade565): a VERIFIED vm:check
+     receipt on the PR head covering every VM side that `origin/main..head` touches,
+     `_vm_receipt.pr_vm_deny`; a head touching no VM trigger path needs none. Both --auto and immediate.
+  7. An immediate merge (no --auto) must additionally prove CI green NOW.
      Console gets all checks; other rediacc repos get the hygiene checks
      (their thread state feeds console's Submodule Branches gate).
-     Network paths are NOT covered by test-hooks.sh; verification
+     Network paths are NOT covered by the cases in `.claude/rediacc_hooks/tests/hookcases.py`; verification
      failures fail CLOSED.
 
 PORT NOTE ON WHAT THE DIFFERENTIAL CAN AND CANNOT REACH. Under the harness's default `gh` stub (exit 1, nothing on stdout) every merge resolves to an empty `PRDATA`, so the corpus exercises arms 1 and 2 and stops at "could not resolve the PR". The review-record arm is covered instead by `tests/test_wl_review_check.py`, which drives `review_refusals` against a fixture branch; the thread
@@ -40,7 +66,11 @@ import pathlib
 import re
 
 from rediacc_hooks import commit_policy, hookio, plan_gate, shellscan, syspath
-from rediacc_hooks.wellknown import ACCOUNT_REPO, GH_REPO, RENET_REPO
+from rediacc_hooks.guards import _vm_receipt as RECEIPT
+from rediacc_hooks.guards import tables
+from rediacc_hooks.wellknown import GH_REPO
+
+__getattr__ = tables("block_admin_merge", "EDGE_CASES")
 
 CHAIN = "pre-bash"
 ORDER = 26
@@ -83,12 +113,30 @@ REVIEWS_MESSAGE = (
 
 PLAN_MESSAGE = (
     "❌ BLOCKED: console PR #%s fails the plan gate (box L2 of agent/plans/PLAN-plan-per-pr-loop.md): "
-    "%s. A console PR merges when its body names its plan (`Plan: agent/plans/PLAN-<slug>.md`, "
-    "written by the post-push PR-body refresh from agent/plans/QUEUE.md) and every box of that plan is "
-    "ticked; with `turbo: on` in agent/plans/QUEUE.md at the PR head the line may name several plans, "
-    "and every box of each is ticked. Otherwise the body carries an `Operational-Reason:` line saying "
-    "why it merges anyway (a multi-plan PR without turbo included). Tick the boxes with their commits, or add the reason with "
-    "`gh api repos/%s/pulls/%s -X PATCH -F body=@<file>`."
+    "%s. A console PR merges when no plan group it lights or reopens still has an open box "
+    "(`npm run check:ci-plan-groups` prints every row); no body line admits a merge. Tick the boxes "
+    "with their commits, keep the half-built group dark, or put new work in a new phase. A merge "
+    "with the group open carries the `operational-reason` label, which is the operator's to "
+    "add on %s#%s, never this session's: ask the operator, and add it only on their answer, "
+    "with that answer's minute on the command (`OPERATIONAL_REASON_ASKED=ASKED:<YYYY-MM-DDTHH:MM>Z`), "
+    "its reason a row of agent/ledgers/operational-reasons.jsonl."
+)
+
+LABEL_MESSAGE = (
+    "❌ BLOCKED: %s adds the `operational-reason` label, which admits a merge the plan gate "
+    "refused (CLAUDE.md pr.merge-condition, ruling ASKED:2026-12-09T11:13Z). The session the "
+    "gate refused cannot grant its own exception (review f4b0e9f3.2): the label is the "
+    "operator's to add. Ask the operator; on their answer, carry its minute on the command, "
+    "`OPERATIONAL_REASON_ASKED=ASKED:<YYYY-MM-DDTHH:MM>Z <the command>`, matched against an "
+    "AskUserQuestion answer in this session's transcript within 300 s, and record the reason as "
+    "a row of agent/ledgers/operational-reasons.jsonl."
+)
+
+PREVIEW_MESSAGE = (
+    "❌ BLOCKED: console PR #%s has no green preview smoke on its head: %s. CI Complete treats a skipped "
+    "Smoke Test Preview as passing, so the merge reads the job itself (agent/plans/PLAN-preprod-simulation.md "
+    "D-merge). Wait for the job to succeed, or run `PYTHONPATH=.ci python3 -m rediacc_ci.ops.preview_smoke_local` "
+    "from the landing tree: its receipt for this head counts."
 )
 
 THREADS_MESSAGE = (
@@ -122,44 +170,6 @@ REST_MERGE_MESSAGE = (
     "verify any of that against a raw REST call. The sanctioned path: 'gh pr ready' "
     "once CI Complete is green, then 'gh pr merge --rebase --auto'."
 )
-
-EDGE_CASES = [
-    ("the banned flag", "gh pr merge 42 --admin"),
-    # Over-blocking is the safe direction, so every flag SHAPE counts.
-    ("the flag with a value", "gh pr merge 42 --admin=true"),
-    ("the flag inside a wrapper payload", "sh -c 'gh pr merge --admin'"),
-    ("the flag inside an assignment", 'X="--admin"; gh pr merge 42 $X'),
-    # A commit message MENTIONING the banned command must not trip the ban.
-    ("prose naming the banned command", "git commit -m '...gh pr merge --admin...'"),
-    ("an ordinary merge", "gh pr merge 42 --rebase --auto"),
-    ("an immediate merge with no selector", "gh pr merge --rebase"),
-    ("a merge on a submodule repo", ("gh pr merge 7 --repo " + RENET_REPO + " --rebase")),
-    # The round-46 cross-attribution: fields belong to ONE invocation.
-    (
-        "a sibling view must not donate its repo",
-        ("gh pr view 94 --repo " + RENET_REPO + "; gh pr merge 66 --repo " + ACCOUNT_REPO),
-    ),
-    ("a foreign repo is not policed", "gh pr merge 42 --repo someone/other"),
-    # 2026-10-07 (#8ed364fe): every spelling gh accepts means what gh makes of it.
-    ("-R=<foreign> is not policed either", "gh pr merge 42 -R=someone/other"),
-    ("the REST merge spelled -XPUT", "gh api repos/o/r/pulls/5/merge -XPUT"),
-    ("the REST merge spelled --method=PUT", "gh api repos/o/r/pulls/5/merge --method=PUT"),
-    ("a different pr subcommand", "gh pr view 42"),
-    # REST parity: the same mutation reached through `gh api` instead of `gh pr merge`.
-    (
-        "the REST merge bypass",
-        "gh api repos/o/r/pulls/589/merge -X PUT -f merge_method=squash",
-    ),
-    (
-        "the REST merge bypass with flags reordered",
-        "gh api repos/o/r/pulls/589/merge -f merge_method=squash -X PUT",
-    ),
-    ("a GET on the merge endpoint is not a merge", "gh api repos/o/r/pulls/589/merge"),
-    (
-        "prose naming the REST bypass",
-        "git commit -m '...gh api repos/o/r/pulls/589/merge -X PUT...'",
-    ),
-]
 
 
 # THE PR'S OWN TREE (agent/plans/PLAN-two-track-merge-dev.md, box LT12). Review records stay with the branch's tree, so with a landing record the review precondition and the plan gate read the tree that holds the PR's head branch (`_pr_tree`), not the session root: a merge of the landing PR typed in the development tree read the development tree's `agent/reviews/<head>/`, which never holds them. Planted, every head is judged in the root again.
@@ -244,14 +254,35 @@ def _jq_head_oid(text):
     return value if isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value) else ""
 
 
-def _jq_body(text):
-    """`.body` over PRDATA as a string, None when it is absent or not a string (an unreadable body)."""
+def _jq_rollup(text):
+    """`.statusCheckRollup` over PRDATA, None when absent or not a list."""
     try:
         doc = json.loads(text) if text else None
     except ValueError:
         return None
-    value = doc.get("body") if isinstance(doc, dict) else None
-    return value if isinstance(value, str) else None
+    value = doc.get("statusCheckRollup") if isinstance(doc, dict) else None
+    return value if isinstance(value, list) else None
+
+
+def preview_refusal(rollup, tree, head_oid):
+    """ "" when the head has a green preview smoke or a matching receipt, else the reason. Fails CLOSED: a reader that does not import is a refusal."""
+    try:
+        syspath.on_sys_path(STOP_DIR)
+        import wl_previewsmoke
+
+        return wl_previewsmoke.refusal(rollup, tree, head_oid)
+    except Exception as exc:
+        return "the preview smoke check could not run (%s: %s)" % (type(exc).__name__, exc)
+
+
+def _jq_labels(text):
+    """`.labels` over PRDATA, None when it is absent or not a list (unreadable labels)."""
+    try:
+        doc = json.loads(text) if text else None
+    except ValueError:
+        return None
+    value = doc.get("labels") if isinstance(doc, dict) else None
+    return value if isinstance(value, list) else None
 
 
 def _jq_conclusion(text):
@@ -302,8 +333,185 @@ def _rest_merge(scan, cmd):
     return bool(api_segs and hookio.grep_q(API_PUT_METHOD, api_segs))
 
 
+# --------------------------------------------------------------------------- arm 0: who adds the label (review f4b0e9f3.2)
+
+# Labels are case-insensitive on GitHub, so `Operational-Reason` is the same label.
+_LABEL = re.compile(re.escape(plan_gate.OPERATIONAL_LABEL), re.IGNORECASE)
+# The REST endpoints that put a label on a PR or create or rename one: `repos/<o>/<r>/issues|pulls/<n>/labels` and `repos/<o>/<r>/labels[/<name>]`, as `shellscan.gh_api_endpoint` returns them.
+_LABELS_PATH = re.compile(
+    r"^(?:api/v3/)?repos/[^/]+/[^/]+/(?:(?:issues|pulls)/[^/]+/labels|labels(?:/[^/]+)?)$"
+)
+_LABELS_URL = re.compile(
+    r"^(?:https?://)?api\.github\.com/repos/[^/?#]+/[^/?#]+/"
+    r"(?:(?:issues|pulls)/[^/?#]+/labels|labels(?:/[^/?#]+)?)/?(?:[?#].*)?$",
+    re.IGNORECASE,
+)
+# GraphQL names a label by its node id, which no text read can resolve, so every label-setting mutation is judged as an add.
+_LABEL_MUTATION = re.compile(r"\baddLabelsToLabelable\b|\blabelIds\b|\b(?:create|update)Label\b")
+# The `gh pr|issue edit|create` and `gh label create|edit` flags whose values name a label.
+_LABEL_FLAGS = {"--add-label": True, "--label": True, "-l": True, "--name": True, "-n": True}
+_CURL_SENDS = ("-d", "--data", "--json", "-F", "--form", "-T", "--upload-file", "--post", "--body")
+_FILE_BODIES = ("-T", "--upload-file", "--post-file", "--body-file")
+
+
+def _names_label(value):
+    """Whether one flag value or operand names the label: a comma list (`bug,operational-reason`), or a value the walk could not evaluate, which may."""
+    if shellscan.unresolved(value):
+        return True
+    return any(_LABEL.fullmatch(part.strip().strip("'\"")) for part in re.split(r"[,=]", value))
+
+
+def _flag_values(words):
+    """The values of every label-naming flag in `words`: `--flag v`, `--flag=v`, and pflag's attached shorthand `-lv` and `-l=v` (review e587bc74.1)."""
+    out = []
+    for i, word in enumerate(words):
+        name, eq, value = word.partition("=")
+        if not eq and len(word) > 2 and word[:2] in _LABEL_FLAGS and word[1] != "-":
+            name, eq, value = word[:2], "=", word[2:]
+        if name in _LABEL_FLAGS:
+            if eq:
+                out.append(value)
+            elif i + 1 < len(words):
+                out.append(words[i + 1])
+    return out
+
+
+def _verb(words):
+    """The verb of `gh <group> ...` (`words` after the group), skipping `-R/--repo <x>` as gh does."""
+    i = 0
+    while i < len(words):
+        word = words[i]
+        if word in ("-R", "--repo"):
+            i += 2
+            continue
+        if word.startswith("-"):
+            i += 1
+            continue
+        return word, words[i + 1 :]
+    return "", []
+
+
+def _gh_label_add(words, text):
+    """Which label-adding shape a walked `gh` call is (`words` after `gh`), or ""."""
+    if not words:
+        return ""
+    group = words[0]
+    if group in ("pr", "issue"):
+        verb, rest = _verb(words[1:])
+        if verb in ("edit", "create", "new") and any(_names_label(v) for v in _flag_values(rest)):
+            return "`gh %s %s`" % (group, verb)
+        return ""
+    if group == "label":
+        verb, rest = _verb(words[1:])
+        if verb == "create" and rest and _names_label(rest[0]):
+            return "`gh label create`"
+        if verb == "edit" and any(_names_label(v) for v in _flag_values(rest)):
+            return "`gh label edit`"
+        return ""
+    if group != "api":
+        return ""
+    parsed = shellscan.gh_args(words)
+    endpoint = shellscan.gh_api_endpoint(parsed)
+    if endpoint == "graphql":
+        return "a `gh api graphql` label mutation" if _LABEL_MUTATION.search(text) else ""
+    if not _LABELS_PATH.match(endpoint) or shellscan.gh_api_method(parsed) not in (
+        "POST",
+        "PUT",
+        "PATCH",
+    ):
+        return ""
+    fields = [*parsed.values("field"), *parsed.values("raw-field")]
+    # A body read from a file or stdin is not judged by its text: an `--input` add of any label asks.
+    if parsed.values("input") or any(
+        _LABEL.search(f) or shellscan.unresolved(f) or f.partition("=")[2].startswith("@")
+        for f in fields
+    ):
+        return "`gh api` %s to `%s`" % (shellscan.gh_api_method(parsed), endpoint)
+    return ""
+
+
+def _curl_method(words):
+    """The method a `curl -X/--request` or `wget --method` names, upper-cased, or "" when none is named."""
+    method = ""
+    for i, word in enumerate(words):
+        nxt = words[i + 1] if i + 1 < len(words) else ""
+        if word in ("-X", "--request", "--method"):
+            method = nxt
+        elif word.startswith(("--request=", "--method=")):
+            method = word.partition("=")[2]
+        elif word.startswith("-X") and len(word) > 2:
+            method = word[2:]
+    return method.upper()
+
+
+def _curl_label_add(words, text):
+    """Whether a walked `curl`/`wget` sends to a GitHub labels endpoint a body that names the label or that the text does not show.
+
+    A call that sends no body and names no method, or DELETE, GET or HEAD, is a removal or a read and passes; a body flag makes it a send whatever method a word names. Any other send asks when the label is in the text, when a non-URL word holds an `@` (curl's `-d @f`, `-F labels=@f`, `--data-urlencode labels@f`, stdin's `@-`) or a value the walk could not evaluate (`-d "$(cat f)"`), or when a flag sends a file (`-T`, `--upload-file`, `--post-file`, `--body-file`), reviews e587bc74.2 and 885bd931.1.
+    """
+    urls = [w for w in words if _LABELS_URL.match(w)]
+    if not urls:
+        return False
+    # A word that sends a body makes the call a send whatever method a word names: `-d -XDELETE` is a data value, and curl still POSTs (review 12dc132a.1).
+    if not any(w.startswith((*_CURL_SENDS, *_FILE_BODIES)) for w in words) and (
+        _curl_method(words) in ("", "DELETE", "GET", "HEAD")
+    ):
+        return False
+    rest = [w for w in words if w not in urls]
+    return (
+        bool(_LABEL.search(text))
+        or any("@" in w or shellscan.unresolved(w) for w in rest)
+        or any(w.startswith(_FILE_BODIES) for w in rest)
+    )
+
+
+def label_add(cmd):
+    """The label-adding shape `cmd` runs, or "": each walked call is read from its typed and its expanded words, a `sh -c` payload included."""
+    if not re.search(r"gh|curl|wget", cmd):
+        return ""
+    runs = shellscan.every_run(cmd)
+    for run_ in runs:
+        name = shellscan._base(run_.name)
+        if name not in ("gh", "curl", "wget"):
+            continue
+        views = [list(run_.argv)]
+        if run_.xargv is not None:
+            views.append(list(run_.xargv))
+        text = "\n".join([*(w for v in views for w in v), run_.feed or ""])
+        for words in views:
+            if name == "gh":
+                found = _gh_label_add(words, text)
+                if found:
+                    return found
+            elif _curl_label_add(words, text):
+                return "`%s` to a GitHub labels endpoint" % name
+    return ""
+
+
+def _operator_answered(ev, cmd):
+    """True when an `ASKED:` minute on `cmd` matches an AskUserQuestion answer in the payload's transcript (`wl_checks._asked_in_transcript`, imported, never copied)."""
+    transcript = ev.field("transcript_path")
+    if not transcript:
+        return False
+    syspath.on_sys_path(STOP_DIR)
+    try:
+        import wl_checks
+    except ImportError as exc:
+        ev.warn(
+            "block-admin-merge: wl_checks could not import (%s), so no ASKED: minute can be "
+            "proven." % exc
+        )
+        return False
+    return bool(wl_checks._asked_in_transcript(cmd, transcript))
+
+
 def run(ev):
     cmd = ev.field("tool_input", "command")
+    # Arm 0, before every merge anchor: a label add is no merge, and the label it adds admits one.
+    found = label_add(cmd)
+    if found and not _operator_answered(ev, cmd):
+        ev.warn(LABEL_MESSAGE % found)
+        return hookio.DENY
     # Bypass-resistant command scanning (unwraps sh -c/eval payloads, strips
     # heredocs+prose, matches --flag=value forms). A commit message MENTIONING
     # "gh pr merge --admin" must not trip the ban, but `sh -c 'gh pr merge
@@ -371,7 +579,7 @@ def run(ev):
         view = ["timeout", "20", "gh", "pr", "view"]
         if sel != "":
             view.append(sel)
-        view += ["--repo", repo, "--json", "number,statusCheckRollup,headRefName,headRefOid,body"]
+        view += ["--repo", repo, "--json", "number,statusCheckRollup,headRefName,headRefOid,labels"]
         prdata = hookio.run_out(view)
         num = _jq_number(prdata)
         if num == "":
@@ -387,7 +595,7 @@ def run(ev):
                 )
                 return hookio.DENY
 
-        # The plan gate (box L2), console only: the PR's plan read at the PR head's remote-tracking ref when this checkout has it, else the working tree. An absent or unreadable body refuses.
+        # The plan gate (box L2), console only: the PR's plan read at the PR head's remote-tracking ref when this checkout has it, else the working tree. Unreadable labels refuse when a row needs the `operational-reason` label.
         head = _jq_head_ref(prdata)
         tree = _pr_tree(root, head)
         if repo == GH_REPO:
@@ -396,10 +604,23 @@ def run(ev):
                 ["rev-parse", "--verify", "-q", "refs/remotes/origin/%s^{commit}" % head], cwd=tree
             ):
                 rev = "refs/remotes/origin/%s" % head
-            refusal = plan_gate.plan_merge_refusal(tree, _jq_body(prdata), rev=rev)
+            refusal = plan_gate.plan_merge_refusal(tree, _jq_labels(prdata), rev=rev, pr=num)
             if refusal:
                 ev.warn(PLAN_MESSAGE % (num, refusal, repo, num))
                 return hookio.DENY
+
+        # The preview smoke (box M1), console only: a `success` job on the head, or the landing tree's receipt for it.
+        if repo == GH_REPO:
+            why = preview_refusal(_jq_rollup(prdata), tree, _jq_head_oid(prdata))
+            if why:
+                ev.warn(PREVIEW_MESSAGE % (num, why))
+                return hookio.DENY
+
+        # The VM receipt (ruling #c5ade565), console only, --auto and immediate: `_vm_receipt.pr_vm_deny`.
+        if repo == GH_REPO and RECEIPT.pr_vm_deny(
+            ev, "gh pr merge", num, tree, _jq_head_oid(prdata)
+        ):
+            return hookio.DENY
 
         # The per-commit review precondition (both --auto and immediate), judged on the PR's head branch from the local tree. An unreadable head branch or a reviewer module that does not import refuses: the precondition is unverifiable, and unverifiable never merges.
         reasons, lines = review_refusals(tree, head, repo, _jq_head_oid(prdata))

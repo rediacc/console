@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 1
 language: ko
-sourceHash: "c64a66a4ac73c751"
-sourceCommit: "b3a23cc367115224b37a5eb572f3cd011a334a87"
+sourceHash: "8334c6fcdc1b42d4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -38,8 +38,6 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 iwr -useb https://www.rediacc.com/install.ps1 | iex
 ```
 
-> `time` 접두사는 명령이 얼마나 걸렸는지 출력하는 셸 트릭입니다. 이 시리즈 전체에서 각 단계의 실제 속도를 확인할 수 있도록 사용합니다. 선택 사항입니다. 원하지 않으면 생략해도 됩니다.
-
 ## 2단계: 설치 확인
 
 <TutorialStep number={2} />
@@ -48,13 +46,15 @@ iwr -useb https://www.rediacc.com/install.ps1 | iex
 
 ## `rdc`가 노트북에 있는 이유
 
-![rdc on your laptop, renet on the server](/img/tutorials/tutorial-installation/slide-2.svg)
+![rdc on your laptop, the Rediacc agent on the server](/img/tutorials/tutorial-installation/slide-2.svg)
 
-`rdc`는 노트북의 CLI입니다. 서버는 `renet`이라는 별도의 구성 요소를 실행하며, `rdc`가 SSH를 통해 프로비저닝하고 구동합니다. 서버에 직접 SSH로 접속할 필요가 없습니다. `rdc`가 대신 처리합니다. 이것이 모델입니다: 머신에 하나의 도구, 서버에서 직접 관리할 것이 없습니다.
+`rdc`는 노트북의 CLI입니다. 서버는 Rediacc 에이전트를 실행하며, `rdc`가 SSH를 통해 설치하고 구동합니다. 서버에 직접 SSH로 접속할 필요가 없습니다. `rdc`가 대신 처리합니다. 이것이 모델입니다: 머신에 하나의 도구, 서버에서 직접 관리할 것이 없습니다.
 
-다음 두 튜토리얼에서 renet 구성을 다룰 것입니다. CLI 설치보다 더 복잡하지만, 머신당 한 번만 수행하면 됩니다.
+다음 두 튜토리얼에서 서버 설정을 다룰 것입니다. CLI 설치보다 더 복잡하지만, 머신당 한 번만 수행하면 됩니다.
 
-각 튜토리얼은 독립적입니다. 사용하는 머신, 구성, 저장소를 그 튜토리얼 안에서 준비하며, 한 튜토리얼이 남긴 것은 다음 튜토리얼로 이어지지 않습니다.
+각 튜토리얼은 독립적입니다. 사용하는 머신, 구성, 리포지터리를 스스로 준비하며, 한 튜토리얼이 남긴 것은 다음 튜토리얼로 이어지지 않습니다.
+
+각 튜토리얼은 독립적입니다. 사용하는 머신, 구성, 리포지터리를 그 튜토리얼 안에서 준비하며, 한 튜토리얼이 남긴 것은 다음 튜토리얼로 이어지지 않습니다.
 
 ---
 

@@ -25,6 +25,7 @@ import { machineConnections } from '../services/machine/machine-connection.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
+import { assertNamesTheApp } from './backup-named.js';
 
 /** Outcomes that leave the machine without the key this credential derives. */
 const FAILING = new Set<TocKeyResult['outcome']>([
@@ -60,6 +61,7 @@ async function runTocKeySync(
   repoRef: string,
   options: { replace?: boolean; dryRun?: boolean }
 ): Promise<TocKeyResult[]> {
+  await assertNamesTheApp(repoRef);
   const { repoKey, machineName } = await resolveRepoRef(repoRef);
   const repo = await configService.getRepository(repoKey);
   if (!repo) throw new ValidationError(`Repository "${repoKey}" not found in this config.`);
@@ -89,6 +91,7 @@ export function registerBackupTocKey(backup: Command): void {
   tocKey
     .command('sync')
     .argument('<repo-ref>', t('options.repoRef'))
+    .summary(t('commands.backup.tocKey.sync.descriptionShort'))
     .description(t('commands.backup.tocKey.sync.description'))
     .option('--replace', t('commands.backup.tocKey.sync.optionReplace'))
     .option('--dry-run', t('commands.backup.tocKey.sync.optionDryRun'))
@@ -96,9 +99,9 @@ export function registerBackupTocKey(backup: Command): void {
       try {
         const results = await runTocKeySync(repoRef, options);
         const format = getOutputFormat();
+        if (results.some((r) => FAILING.has(r.outcome))) setExitCode(1);
         outputService.print({ results }, format === 'table' ? 'json' : format);
         for (const warning of tocKeyWarnings(results)) outputService.warn(warning);
-        if (results.some((r) => FAILING.has(r.outcome))) setExitCode(1);
       } catch (error) {
         handleError(error);
       }

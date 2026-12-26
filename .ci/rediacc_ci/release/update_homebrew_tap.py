@@ -41,7 +41,7 @@ WHAT SOURCING constants.sh COSTS, reproduced because it fires before any argumen
 checkout with no toolchain.env, and so does this. The two `${VAR:?}` refusals
 further down constants.sh are NOT reproduced: they need a toolchain.env that exists but is incomplete, which nothing in this repository can produce, and a divergence nobody can reach is worse documented than implemented.
 
-K=5 LEDGER: `.ci/shadow/w7p6-update-homebrew-tap.observations.jsonl`.
+K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 """
 
 from __future__ import annotations
@@ -56,10 +56,15 @@ import tempfile
 
 from rediacc_ci import log
 from rediacc_ci.core import common
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.well_known import RELEASES_ORIGIN
 
 # `.ci/config/constants.sh:288`, verbatim. Relative to the tap submodule root.
 HOMEBREW_FORMULA_PATH = "Formula/rediacc-cli.rb"
+
+# The formula said "MIT" for software under the Rediacc Source License. Homebrew's word for a licence that has no SPDX name; not in the twin.
+LICENSE_LINE = "license :cannot_represent"
+LICENSE_SED = "s/^( *)license .*$/\\1%s/" % LICENSE_LINE
 
 # `.ci/config/constants.sh:200`: `${RELEASES_BASE_URL:-https://releases.rediacc.com}`,
 # so the environment still wins.
@@ -242,18 +247,22 @@ def _git(args: list[str], *, quiet: bool = False, capture: bool = False, cwd=Non
     `quiet` is `>/dev/null 2>&1`; `capture` is `$(...)`, which takes stdout and leaves stderr on the caller's own stderr.
     """
     if quiet:
-        return subprocess.run(
+        return git_bounded.run(
             ["git", *args],
+            timeout=git_bounded.bound_for(args),
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             cwd=cwd,
-            check=False,
         )
     if capture:
-        return subprocess.run(
-            ["git", *args], stdout=subprocess.PIPE, text=True, cwd=cwd, check=False
+        return git_bounded.run(
+            ["git", *args],
+            timeout=git_bounded.bound_for(args),
+            stdout=subprocess.PIPE,
+            text=True,
+            cwd=cwd,
         )
-    return subprocess.run(["git", *args], cwd=cwd, check=False)
+    return git_bounded.run(["git", *args], timeout=git_bounded.bound_for(args), cwd=cwd)
 
 
 #: The twin's helper value, verbatim. It carries no secret: `$GITHUB_PAT` is read from the git child's environment when git asks, so neither argv nor any config file ever holds the token.
@@ -410,7 +419,9 @@ def update_formula(
     for var, _filename, label in FORMULA_SLOTS:
         log.info("  %s %s" % (label, shas[var]))
 
-    rc = common.sed_in_place(["-E", 's/version "[^"]*"/version "%s"/' % version, str(formula)])
+    rc = common.sed_in_place(
+        ["-E", "-e", 's/version "[^"]*"/version "%s"/' % version, "-e", LICENSE_SED, str(formula)]
+    )
     if rc != 0:
         return rc
 

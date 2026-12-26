@@ -6,9 +6,6 @@ vi.mock('../../i18n/index.js', () => ({
     if (key === 'errors.agent.machineGuard' && params?.machine) {
       return `Cannot access machine "${params.machine}" directly in agent mode.`;
     }
-    if (key === 'errors.agent.createGuard' && params?.name) {
-      return `Cannot create repository "${params.name}" in agent mode.`;
-    }
     return key;
   },
 }));
@@ -25,7 +22,6 @@ vi.mock('../process-ancestry.js', () => ({
   isAncestryVerificationAvailable: mockIsAncestryAvailable,
   _resetAncestryCache: mockResetAncestryCache,
   OVERRIDE_VAR_GRAND: 'REDIACC_ALLOW_GRAND_REPO',
-  OVERRIDE_VAR_CONFIG_EDIT: 'REDIACC_ALLOW_CONFIG_EDIT',
 }));
 
 // The active config the ops VM predicate (ops-vm.ts) reads machine addresses from.
@@ -64,13 +60,8 @@ vi.mock('../../services/config/config-resources.js', () => ({
   configService: { getCurrent: vi.fn(() => Promise.resolve(OPS_CONFIG)) },
 }));
 
-import {
-  _resetCache,
-  assertAgentMachineAccess,
-  assertAgentRepoCreate,
-  configEditOverrideScope,
-  isAgentEnvironment,
-} from '../agent-guard.js';
+import * as agentGuard from '../agent-guard.js';
+import { _resetCache, assertAgentMachineAccess, isAgentEnvironment } from '../agent-guard.js';
 
 // All env vars that affect agent detection
 const ALL_AGENT_KEYS = [
@@ -80,7 +71,6 @@ const ALL_AGENT_KEYS = [
   'COPILOT_CLI',
   'CURSOR_TRACE_ID',
   'REDIACC_ALLOW_GRAND_REPO',
-  'REDIACC_ALLOW_CONFIG_EDIT',
 ] as const;
 
 function backupAndClearEnv(backup: Record<string, string | undefined>) {
@@ -239,93 +229,6 @@ describe('assertAgentMachineAccess', () => {
   });
 });
 
-describe('assertAgentRepoCreate', () => {
-  const envBackup: Record<string, string | undefined> = {};
-
-  beforeEach(() => {
-    _resetCache();
-    vi.clearAllMocks();
-    mockIsAgentByAncestry.mockReturnValue(false);
-    mockIsOverrideLegitimate.mockReturnValue(true);
-    mockIsAncestryAvailable.mockReturnValue(true);
-    backupAndClearEnv(envBackup);
-  });
-
-  afterEach(() => {
-    restoreEnv(envBackup);
-  });
-
-  it('does nothing when not in agent environment', async () => {
-    await expect(assertAgentRepoCreate('my-app', { machine: 'prod-1' })).resolves.toBeUndefined();
-  });
-
-  it('throws in agent mode', async () => {
-    process.env.REDIACC_AGENT = '1';
-    await expect(assertAgentRepoCreate('my-app', { machine: 'prod-1' })).rejects.toThrow();
-  });
-
-  it('respects legitimate wildcard override', async () => {
-    process.env.REDIACC_AGENT = '1';
-    process.env.REDIACC_ALLOW_GRAND_REPO = '*';
-    mockIsOverrideLegitimate.mockReturnValue(true);
-    await expect(assertAgentRepoCreate('my-app', { machine: 'prod-1' })).resolves.toBeUndefined();
-  });
-
-  it('blocks illegitimate override', async () => {
-    process.env.REDIACC_AGENT = '1';
-    process.env.REDIACC_ALLOW_GRAND_REPO = '*';
-    mockIsOverrideLegitimate.mockReturnValue(false);
-    await expect(assertAgentRepoCreate('my-app', { machine: 'prod-1' })).rejects.toThrow();
-  });
-
-  it('allows when the exact repo name is set (ancestry-legitimate)', async () => {
-    process.env.REDIACC_AGENT = '1';
-    process.env.REDIACC_ALLOW_GRAND_REPO = 'my-app';
-    mockIsOverrideLegitimate.mockReturnValue(true);
-    await expect(assertAgentRepoCreate('my-app', { machine: 'prod-1' })).resolves.toBeUndefined();
-  });
-
-  it('allows when a comma list contains the exact name (ancestry-legitimate)', async () => {
-    process.env.REDIACC_AGENT = '1';
-    process.env.REDIACC_ALLOW_GRAND_REPO = 'my-app,other';
-    mockIsOverrideLegitimate.mockReturnValue(true);
-    await expect(assertAgentRepoCreate('my-app', { machine: 'prod-1' })).resolves.toBeUndefined();
-  });
-
-  it('blocks when a different repo name is set', async () => {
-    process.env.REDIACC_AGENT = '1';
-    process.env.REDIACC_ALLOW_GRAND_REPO = 'other';
-    await expect(assertAgentRepoCreate('my-app', { machine: 'prod-1' })).rejects.toThrow(
-      'Cannot create repository "my-app"'
-    );
-  });
-
-  it('blocks when a comma list does not contain the target name', async () => {
-    process.env.REDIACC_AGENT = '1';
-    process.env.REDIACC_ALLOW_GRAND_REPO = 'other,web';
-    await expect(assertAgentRepoCreate('my-app', { machine: 'prod-1' })).rejects.toThrow(
-      'Cannot create repository "my-app"'
-    );
-  });
-
-  it('throws the override error when the exact name is set but ancestry is illegitimate', async () => {
-    process.env.REDIACC_AGENT = '1';
-    process.env.REDIACC_ALLOW_GRAND_REPO = 'my-app';
-    mockIsOverrideLegitimate.mockReturnValue(false);
-    mockIsAncestryAvailable.mockReturnValue(true);
-    await expect(assertAgentRepoCreate('my-app', { machine: 'prod-1' })).rejects.toThrow(
-      /errors\.agent\.createGuardOverride$/
-    );
-  });
-
-  it('allows when `*` appears inside a comma list', async () => {
-    process.env.REDIACC_AGENT = '1';
-    process.env.REDIACC_ALLOW_GRAND_REPO = 'my-app,*';
-    mockIsOverrideLegitimate.mockReturnValue(true);
-    await expect(assertAgentRepoCreate('my-app', { machine: 'prod-1' })).resolves.toBeUndefined();
-  });
-});
-
 describe('ops VM exemption (operator ruling 2026-10-15)', () => {
   const envBackup: Record<string, string | undefined> = {};
 
@@ -376,89 +279,17 @@ describe('ops VM exemption (operator ruling 2026-10-15)', () => {
       'Cannot access machine "ghost" directly in agent mode.'
     );
   });
-
-  it('allows creating a grand on an ops VM machine', async () => {
-    await expect(
-      assertAgentRepoCreate('vmcheck-base', { machine: 'ops-worker' })
-    ).resolves.toBeUndefined();
-  });
-
-  it('allows creating a grand on a datastore attached to an ops VM', async () => {
-    await expect(
-      assertAgentRepoCreate('vmcheck-base', { datastore: 'ops-pool' })
-    ).resolves.toBeUndefined();
-  });
-
-  it('still refuses creating a grand on a non-ops machine with the same message', async () => {
-    await expect(assertAgentRepoCreate('my-app', { machine: 'prod-1' })).rejects.toThrow(
-      'Cannot create repository "my-app" in agent mode.'
-    );
-  });
-
-  it('still refuses creating a grand on a datastore attached to a non-ops machine', async () => {
-    await expect(assertAgentRepoCreate('my-app', { datastore: 'prod-pool' })).rejects.toThrow(
-      'Cannot create repository "my-app" in agent mode.'
-    );
-  });
-
-  it('keeps a cluster datastore protected even when attached to an ops VM', async () => {
-    await expect(assertAgentRepoCreate('my-app', { datastore: 'ops-ceph' })).rejects.toThrow(
-      'Cannot create repository "my-app" in agent mode.'
-    );
-  });
-
-  it('refuses create on an ops-looking name, an address just outside the range, and no placement', async () => {
-    for (const placement of [
-      { machine: 'ops-worker-prod' },
-      { machine: 'edge-112' },
-      { machine: 'ops-hostname' },
-      undefined,
-    ]) {
-      await expect(assertAgentRepoCreate('my-app', placement)).rejects.toThrow(
-        'Cannot create repository "my-app" in agent mode.'
-      );
-    }
-  });
 });
 
-describe('configEditOverrideScope', () => {
-  const envBackup: Record<string, string | undefined> = {};
-
-  beforeEach(() => {
-    _resetCache();
-    vi.clearAllMocks();
-    mockIsAgentByAncestry.mockReturnValue(false);
-    mockIsOverrideLegitimate.mockReturnValue(true);
-    mockIsAncestryAvailable.mockReturnValue(true);
-    backupAndClearEnv(envBackup);
+describe('config-edit override removal', () => {
+  it('exports no config-edit override scope or pointer-glob matcher', () => {
+    // The override and its scope matcher were deleted (PLAN-rmcp-config-edit-removal.md, Design 3); no guard may consult them again.
+    expect(Object.keys(agentGuard)).not.toContain('configEditOverrideScope');
+    expect(Object.keys(agentGuard)).not.toContain('scopeAllows');
   });
 
-  afterEach(() => {
-    restoreEnv(envBackup);
-  });
-
-  it('returns null when the env var is not set', () => {
-    expect(configEditOverrideScope()).toBeNull();
-  });
-
-  it('returns the scope outside agent environments without ancestry checks', () => {
-    process.env.REDIACC_ALLOW_CONFIG_EDIT = '/credentials/*';
-    expect(configEditOverrideScope()).toBe('/credentials/*');
-    expect(mockIsOverrideLegitimate).not.toHaveBeenCalled();
-  });
-
-  it('verifies REDIACC_ALLOW_CONFIG_EDIT itself, not the grand-repo override', () => {
-    process.env.REDIACC_AGENT = '1';
-    process.env.REDIACC_ALLOW_CONFIG_EDIT = '*';
-    mockIsOverrideLegitimate.mockReturnValue(true);
-    expect(configEditOverrideScope()).toBe('*');
-    expect(mockIsOverrideLegitimate).toHaveBeenCalledWith('REDIACC_ALLOW_CONFIG_EDIT');
-  });
-
-  it('rejects an agent-injected config-edit override', () => {
-    process.env.REDIACC_AGENT = '1';
-    process.env.REDIACC_ALLOW_CONFIG_EDIT = '*';
-    mockIsOverrideLegitimate.mockReturnValue(false);
-    expect(configEditOverrideScope()).toBeNull();
+  it('exports no repo create-gate: decide() judges an agent creating a grand on every path', () => {
+    // The create rule lives in decide() (rule 7, `createsGrand`); a second, ancestry-keyed gate would bind only the local CLI.
+    expect(Object.keys(agentGuard)).not.toContain('assertAgentRepoCreate');
   });
 });

@@ -4,13 +4,13 @@
 // equal to the recorded scripts/pins/data/opentofu/SHA256SUMS. Template: scripts/pins/opentofu-pin.ts.
 
 export const OPENTOFU_PIN = {
-  version: '1.13.9',
+  version: '1.13.13',
   assets: {
-    'linux-amd64': { url: 'https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_linux_amd64.zip', sha256: 'bc44eb6b06446ba83bd4072114891987f590f66cca712737a7f1147c50c539ce' },
-    'linux-arm64': { url: 'https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_linux_arm64.zip', sha256: '04f7c93828b859d420269ed30f923ffebf09157b5d7fb95bf8d88a4d208b7fa3' },
-    'darwin-amd64': { url: 'https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_darwin_amd64.zip', sha256: 'ac5505dd19d896f327d0ab727d4b853413c694931a7602b31f93c3a3e9d46d00' },
-    'darwin-arm64': { url: 'https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_darwin_arm64.zip', sha256: '29ba2f4c78556a8d25476e5070fe4745495ef649c4a3b827170eb7436d23feb3' },
-    'windows-amd64': { url: 'https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_windows_amd64.zip', sha256: 'b23a811741911baa829aa7d3d3718626c549e8934546822b0e9b99b9fba75e4e' },
-    'windows-arm64': { url: 'https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_windows_arm64.zip', sha256: 'e5ff898e17c455fc099a46f02e3f5002d13efeb6d8e72449f7446f2a81ac9e04' },
+    'linux-amd64': { url: 'https://github.com/opentofu/opentofu/releases/download/v1.13.13/tofu_1.13.13_linux_amd64.zip', sha256: 'fd5382d25a14f19fd03c6190407bd1e940492b81cbf72c00a6d0743a0eba7068' },
+    'linux-arm64': { url: 'https://github.com/opentofu/opentofu/releases/download/v1.13.13/tofu_1.13.13_linux_arm64.zip', sha256: '166c14e6ac6f13425a17f6167a2871f319ce6064c010d80b20138cc9047da235' },
+    'darwin-amd64': { url: 'https://github.com/opentofu/opentofu/releases/download/v1.13.13/tofu_1.13.13_darwin_amd64.zip', sha256: '29af1ac8edae4e0a2ec9d04a115de371bde4fa03f104d31992547c0507c13e49' },
+    'darwin-arm64': { url: 'https://github.com/opentofu/opentofu/releases/download/v1.13.13/tofu_1.13.13_darwin_arm64.zip', sha256: 'd39cfabd01ff768439b70e4fe8b69f10ae4dd79f8ef97d4c05f0023a43e93588' },
+    'windows-amd64': { url: 'https://github.com/opentofu/opentofu/releases/download/v1.13.13/tofu_1.13.13_windows_amd64.zip', sha256: '3ce26749607c2068d12be62b618bd725284884c81f5a2ef76332c00b652bf950' },
+    'windows-arm64': { url: 'https://github.com/opentofu/opentofu/releases/download/v1.13.13/tofu_1.13.13_windows_arm64.zip', sha256: 'dad92985c81a87c8f8a31efdf88b3051bbdc59f1f72b7bb4f393d428ba911f55' },
   },
 } as const;

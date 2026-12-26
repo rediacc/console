@@ -1,9 +1,9 @@
 /**
- * Re-enrollment of THIS device for a config that is already linked (`config remote enable` on a
+ * Re-enrollment of THIS device for a config that is already linked (`vault enable` on a
  * linked config).
  *
  * A linked config whose device credentials stopped working had no way back: every error of that
- * family names `rdc config remote enable`, which refused a linked config and named `disable`, and
+ * family names `rdc vault enable`, which refused a linked config and named `disable`, and
  * `disable` is server-only, so it needs the very credentials that are gone. The slot secret is the
  * usual casualty: the Linux kernel keyring that holds it does not outlive a reboot.
  *
@@ -37,11 +37,21 @@ import {
 } from '../adapters/remote-config-errors.js';
 import { t } from '../i18n/index.js';
 import { normalizeServerUrl } from '../services/account/subscription-auth.js';
+import {
+  clearDeviceHalfStore,
+  deleteSlotSecret,
+  isDeviceHalfSlot,
+} from '../services/approval/device-half-store.js';
 import { RemoteTokenRefreshError } from '../services/config/device-token-refresh.js';
 import { outputService } from '../services/core/output.js';
 import type { RemoteConfig } from '../types/index.js';
 import { ValidationError } from '../utils/errors.js';
-import { checkEnablePrerequisites, storageKeyInUseElsewhere } from './config-remote-enable.js';
+import {
+  checkEnablePrerequisites,
+  keyringValueOf,
+  storageKeyInUseElsewhere,
+  storeHandoffStepKey,
+} from './config-remote-enable.js';
 import type { DeviceCredentials } from './config-remote-handoff.js';
 import { runRelayHandoff } from './config-remote-relay.js';
 import { isStoreCopyGone, storeCopyGone } from './config-remote-unlink.js';
@@ -140,7 +150,7 @@ function assertSameTarget(
 ): void {
   if (credentials.storeId !== linked.storeId) {
     throw new ValidationError(
-      t('commands.config.remote.enable.reenrollStoreMismatch', {
+      t('commands.vault.enable.reenrollStoreMismatch', {
         name: configName,
         linkedStore: linked.storeId,
         offeredStore: credentials.storeId,
@@ -149,7 +159,7 @@ function assertSameTarget(
   }
   if (credentials.configId !== undefined && credentials.configId !== linked.configId) {
     throw new ValidationError(
-      t('commands.config.remote.enable.reenrollConfigMismatch', {
+      t('commands.vault.enable.reenrollConfigMismatch', {
         name: configName,
         linkedConfig: linked.configId,
         offeredConfig: credentials.configId,
@@ -188,13 +198,20 @@ async function reenrollDevice(
     if (previousSecret !== null) {
       await secureStorage.set(credentials.storageKeyId, previousSecret);
     } else if (!(await storageKeyInUseElsewhere(credentials.storageKeyId, configName))) {
-      await secureStorage.delete(credentials.storageKeyId);
+      await deleteSlotSecret(credentials.storageKeyId, secureStorage);
     }
   };
 
+  const keyringValue = keyringValueOf(credentials);
   let version: number;
   try {
-    await secureStorage.set(credentials.storageKeyId, credentials.passkey_secret);
+    // A PRF half or step key kept for the enrollment this one replaces never outlives it.
+    if (isDeviceHalfSlot(previousSecret) || isDeviceHalfSlot(keyringValue)) {
+      await clearDeviceHalfStore(credentials.storageKeyId, secureStorage);
+    }
+    // A split handoff stores its tagged device half, never a whole secret (keyringValueOf).
+    await secureStorage.set(credentials.storageKeyId, keyringValue);
+    await storeHandoffStepKey(secureStorage, credentials);
     // `set` keeps the token file's sync record, so the versions this device already saw still guard the pull below.
     await remoteTokenStorage.set(configName, {
       token: credentials.token,
@@ -208,7 +225,7 @@ async function reenrollDevice(
     // The sync record lives in the token file; when that file was lost with the secret, the cache stamp is what this device last saw.
     if (linked.cachedVersion !== undefined && pulled.version < linked.cachedVersion) {
       throw new RemoteRollbackError(
-        t('commands.config.remote.rollback', {
+        t('commands.vault.rollback', {
           configId: linked.configId,
           version: String(pulled.version),
           highWater: String(linked.cachedVersion),
@@ -225,12 +242,15 @@ async function reenrollDevice(
     throw error;
   }
 
+  // This device enrolled the config now (best effort: the enrollment itself succeeded).
+  await remoteTokenStorage.recordEnrollment(configName).catch(() => {});
+
   // The secret under the old key id is no longer named by this config; it goes unless another local config still uses it.
   if (
     linked.storageKeyId !== credentials.storageKeyId &&
     !(await storageKeyInUseElsewhere(linked.storageKeyId, configName).catch(() => true))
   ) {
-    await secureStorage.delete(linked.storageKeyId).catch(() => {});
+    await deleteSlotSecret(linked.storageKeyId, secureStorage).catch(() => {});
   }
   return version;
 }
@@ -252,7 +272,7 @@ function linkedApiUrl(linked: RemoteConfig, configName: string, requested?: stri
     normalizeServerUrl(requested) !== normalizeServerUrl(linked.apiUrl)
   ) {
     throw new ValidationError(
-      t('commands.config.remote.enable.reenrollServerMismatch', {
+      t('commands.vault.enable.reenrollServerMismatch', {
         name: configName,
         linkedUrl: linked.apiUrl,
         requestedUrl: requested,
@@ -263,16 +283,16 @@ function linkedApiUrl(linked: RemoteConfig, configName: string, requested?: stri
 }
 
 /**
- * `config remote enable` on a linked config whose enrollment is lost: obtain fresh credentials
- * the way a first enable does (the portal handoff, or the master password's slot with `--master-password`) and
+ * `vault enable` on a linked config whose enrollment is lost: obtain fresh credentials
+ * the way a first enable does (the portal handoff, or a machine secret with `--machine-secret`) and
  * apply them with `reenrollDevice`.
  */
 export async function reenroll(
   configName: string,
   linked: RemoteConfig,
   options: {
-    masterPassword?: boolean;
-    masterPasswordValue?: string;
+    /** The machine secret's id (`--machine-secret`); the secret itself comes from env or stdin. */
+    machineSecret?: string;
     apiUrl?: string;
     configId?: string;
   }
@@ -281,28 +301,24 @@ export async function reenroll(
   // A re-enrollment is for the config this one is linked to; naming another is refused up front.
   if (options.configId !== undefined && options.configId !== linked.configId) {
     throw new ValidationError(
-      t('commands.config.remote.enable.reenrollConfigIdMismatch', {
+      t('commands.vault.enable.reenrollConfigIdMismatch', {
         name: configName,
         linkedConfig: linked.configId,
         requestedConfig: options.configId,
       })
     );
   }
-  outputService.info(t('commands.config.remote.enable.reenrolling', { name: configName }));
+  outputService.info(t('commands.vault.enable.reenrolling', { name: configName }));
 
   let version: number;
-  if (options.masterPassword) {
-    const { masterPasswordCredentials, masterPasswordFailure } = await import(
-      './config-remote-master-password.js'
+  if (options.machineSecret) {
+    const { machineSecretCredentials, machineSecretFailure } = await import(
+      './config-remote-machine-secret.js'
     );
-    const credentials = await masterPasswordCredentials(
-      apiUrl,
-      options.configId,
-      options.masterPasswordValue
-    );
+    const credentials = await machineSecretCredentials(apiUrl, options.machineSecret);
     version = await reenrollDevice(credentials, configName, linked).catch(
       async (error: unknown) => {
-        throw await masterPasswordFailure(error);
+        throw await machineSecretFailure(error);
       }
     );
   } else {
@@ -312,7 +328,7 @@ export async function reenroll(
   }
 
   outputService.success(
-    t('commands.config.remote.enable.reenrollSuccess', {
+    t('commands.vault.enable.reenrollSuccess', {
       name: configName,
       version: String(version),
     })

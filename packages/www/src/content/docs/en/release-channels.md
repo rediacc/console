@@ -10,66 +10,49 @@ order: 2
 language: en
 ---
 
-Rediacc ships CLI updates through two channels: **Stable** and **Edge**. Both connect to the same product, so an account, its plan and its limits are identical on either one. The channels differ only in how soon a release reaches an installation.
+Rediacc ships CLI updates through two channels, **Stable** and **Edge**. Both connect to the same product, so an account, its plan and its limits are identical on either one. The channels differ only in how soon a release reaches an installation.
 
-## Stable Channel
-
-Stable is the default. A release reaches it only after sitting on Edge for 7 days with no reported issues.
-
-- Recommended when a conservative upgrade cadence is preferred
-- Deployed after 7 days of testing on Edge
-- Hotfixes can be pushed directly when critical
-
-## Edge Channel
-
-Edge picks up every change the moment it merges to main. It is the live version of the software, deployed continuously.
-
-- Released on every merge to main
-- Same accounts, plans and limits as Stable
-- Best for trying new features early
-
-## One Product, Two Channels
-
-An account lives in its data region on `eu.rediacc.cloud`, `us.rediacc.cloud` or `asia.rediacc.cloud`, whichever channel runs. Switching channels never touches the account, its data or its subscription. For regions, see [Data Regions](/en/docs/data-regions).
-
-## Comparison
+## Compare the channels
 
 | | Stable | Edge |
 |---|---|---|
-| **Deploy cadence** | After 7-day soak | Every merge to main |
-| **Stability** | Tested for 7 days | Production, continuously deployed |
-| **Plans and limits** | Same | Same |
-| **Account and data** | Shared | Shared |
-| **Best for** | Production, paid workloads | Early access, evaluation |
+| **Deploy cadence** | After a 7-day soak on Edge | Every merge to main |
+| **Best for** | Production and paid workloads | Early access and evaluation |
+| **Trade-off** | Newest features arrive up to 7 days later | Newer, less-tested code |
+| **Plans, limits, account and data** | Same | Same |
 
-## How Promotions Work
+Edge is the default: the install scripts and `rdc update` use it unless a channel is chosen or already stored in the config. Production and paid workloads select Stable. Critical hotfixes can be released to Stable without waiting for the soak.
 
-1. Every merge to the main branch is released to Edge immediately.
-2. After 7 days without issues, Edge is promoted to Stable automatically.
-3. Critical hotfixes can be pushed to both channels simultaneously.
+## How promotion works
 
-So Stable trails Edge by at most 7 days. The soak window catches regressions on Edge before they ever reach Stable.
+1. Every merge to main is released to Edge immediately.
+2. After 7 days on Edge, the release is promoted to Stable.
+3. A critical hotfix can go to both channels at once.
 
-## Which Channel Should I Choose?
+Stable therefore trails Edge by at most 7 days, and the soak catches regressions before they reach it.
 
-**Choose Stable if:**
-- You prefer a conservative upgrade cadence with a 7-day soak window
-- You prefer maximum reliability over latest features
+## One product, two channels
 
-**Choose Edge if:**
-- You want to try new features early
-- You are evaluating the platform
-- You are comfortable with newer, less-tested code
+An account lives in its data region (`eu.rediacc.cloud`, `us.rediacc.cloud` or `asia.rediacc.cloud`) whichever channel runs. Switching channels never touches the account, its data or its subscription. See [Data Regions](/en/docs/data-regions).
 
-## Installation
+## Switch channels
 
-See [Installation](/en/docs/installation) for the install commands, package manager configuration, and Docker tags for each channel.
-
-## CLI Channel Management
-
-The CLI uses whichever channel was configured at install. To switch:
+The CLI uses the channel chosen at install. Install commands, package manager setup and Docker tags per channel are in [Installation](/en/docs/installation). To switch an installed CLI:
 
 ```bash
-rdc update --channel edge      # Switch to Edge
-rdc update --channel stable    # Switch to Stable
+rdc update --channel edge
+rdc update --channel stable
 ```
+
+## Version policy
+
+The root administrator of a deployment sets the oldest client versions the service accepts at **/account/admin/version-policy**, so a release can be retired without waiting for every installation to update. Each client type (CLI, desktop and web) has its own row.
+
+1. **Add** with the name of the client type, beside **Add policy for:**, opens a new row for a client type that has none.
+2. **Edit** sets the **Min Version**, below which the service refuses the client, and the **Warn Version**, below which the client is told to update.
+3. **Save**, or **Add** in a new row, records the change with the time and the administrator who made it.
+
+## Related
+
+- [Installation](/en/docs/installation)
+- [Data Regions](/en/docs/data-regions)

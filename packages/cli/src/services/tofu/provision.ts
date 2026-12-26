@@ -12,9 +12,11 @@ import { DEFAULTS, NETWORK_DEFAULTS } from '@rediacc/shared/config';
 import { getConfigDir } from '@rediacc/shared/paths';
 import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
-import { CliExitError } from '../../utils/cli-exit-error.js';
-import { accountServerFetch } from '../account/account-client.js';
+import { CliExitError, stateMismatch } from '../../utils/cli-exit-error.js';
+import { askConfirm } from '../../utils/prompt.js';
 import { readRemoteMachineId } from '../account/license-machine.js';
+import { removeMachineAndPlace } from '../account/licensed-machines.js';
+import { recordTrustedIdentityReported } from '../account/machine-identity.js';
 import { getSubscriptionTokenState } from '../account/subscription-auth.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
@@ -25,8 +27,11 @@ import { machineConnections } from '../machine/machine-connection.js';
 import { removeMachineDnsRecords } from '../provision/infra-provision.js';
 import { scanHostKeys, waitForSSH } from '../renet/machine-bootstrap.js';
 import { acquireRemoteRenet, readSSHKey } from '../renet/renet-execution.js';
+import { assertImagesNamed } from '../repo/orphan-repos.js';
 import { TofuExecutor } from './executor.js';
+import { assertPlanKeepsServers } from './plan-judge.js';
 import { resolveProviderMapping } from './provider-resolver.js';
+import { assertStateFolderOwn, recordStateOwner } from './state-owner.js';
 import { generateTfJson } from './tf-generator.js';
 
 const TOFU_BASE_DIR = join(getConfigDir(), 'tofu');
@@ -139,6 +144,7 @@ async function runProvisionSetupJob(
   await acquireRemoteRenet('provision', localConfig, machine, sshPrivateKey, {
     debug: options.debug,
     explicitSetup: true,
+    machineName,
   });
   return runCommandJob(
     'machine provision',
@@ -176,6 +182,15 @@ export async function createCloudMachine(
     throw new Error(t('commands.machine.provision.providerRequired', { name: providerName }));
   }
 
+  const tofuDir = getTofuDir(machineName);
+  const known = config.resources?.machines?.[machineName];
+  await assertStateFolderOwn(
+    tofuDir,
+    { configId: config.id, addresses: known ? [known.ip] : [] },
+    (found) =>
+      t('commands.machine.provision.foreignState', { name: machineName, found, folder: tofuDir })
+  );
+
   const mapping = resolveProviderMapping(providerConfig);
   const { sshPublicKey } = await loadSSHPublicKey();
 
@@ -189,8 +204,9 @@ export async function createCloudMachine(
     overrides: { region: options.region, instanceType: options.instanceType, image: options.image },
   });
 
-  const executor = new TofuExecutor(getTofuDir(machineName));
+  const executor = new TofuExecutor(tofuDir);
   await executor.writeConfig(tfConfig);
+  await recordStateOwner(tofuDir, config.id);
 
   const providerLabel =
     providerConfig.provider ?? providerConfig.source ?? DEFAULTS.CLOUD.UNKNOWN_PROVIDER;
@@ -204,7 +220,19 @@ export async function createCloudMachine(
   );
 
   await executor.init({ debug: options.debug });
-  await executor.apply({ debug: options.debug });
+  await executor.apply(
+    (changes) =>
+      assertPlanKeepsServers(changes, {
+        mapping,
+        lost: (resources) =>
+          t('commands.machine.provision.wouldReplace', { name: machineName, resources }),
+        unknown: (resources) =>
+          t('services.planGuard.unknownProvider', { provider: mapping.source, resources }),
+        ask: (resources) => askConfirm(t('services.planGuard.confirm', { resources })),
+        declined: t('services.planGuard.declined'),
+      }),
+    { debug: options.debug }
+  );
 
   const outputs: Partial<Record<string, { value: unknown }>> = await executor.getOutputs();
   const ipv4 = String(outputs.ipv4?.value ?? '');
@@ -220,8 +248,18 @@ export async function createCloudMachine(
   outputService.info(t('commands.machine.provision.sshReady'));
 
   await configService.addMachine(machineName, { ip: ipv4, user: sshUser, port: sshPort });
-  const keyscan = scanHostKeys(ipv4, sshPort);
-  if (keyscan) await configService.updateMachine(machineName, { knownHosts: keyscan });
+  try {
+    const keyscan = await scanHostKeys(ipv4, sshPort);
+    await configService.updateMachine(machineName, { knownHosts: keyscan });
+    // rdc created this VM and read its key on first contact: a trusted path, so the console needs no admin confirmation (PLAN-config-unlock-security Design F3).
+    await recordTrustedIdentityReported(machineName, keyscan, 'rdc-provision', (message) =>
+      outputService.warn(message)
+    );
+  } catch (error) {
+    outputService.warn(
+      `${t('commands.machine.scanKeys.noKeys', { name: machineName })}: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
 
   outputService.info(t('commands.machine.provision.settingUp'));
   const steps = await provisionTailSteps(machineName, options, { ipv4, ipv6 });
@@ -245,7 +283,10 @@ export async function createCloudMachine(
  * Clean up DNS records and remove machine from config.
  * Best-effort: failures don't block the deprovision flow.
  */
-async function cleanupMachineResources(machineName: string): Promise<void> {
+async function cleanupMachineResources(
+  machineName: string,
+  activatedMachineId?: string
+): Promise<void> {
   try {
     const localConfig = await configService.getLocalConfig();
     const machine = localConfig.machines[machineName];
@@ -255,21 +296,22 @@ async function cleanupMachineResources(machineName: string): Promise<void> {
         outputService.info(t('commands.machine.deprovision.dnsCleanedUp', { count: deleted }));
       }
     }
-  } catch {
-    // DNS cleanup is best-effort
+  } catch (error) {
+    // Best-effort, and said: the records may still be there.
+    const message = error instanceof Error ? error.message : String(error);
+    outputService.warn(t('commands.machine.deprovision.dnsCleanupFailed', { message }));
   }
 
   try {
-    await configService.removeMachine(machineName);
+    await removeMachineAndPlace(machineName, activatedMachineId);
   } catch {
     // Machine may not exist in config if only partially created
   }
 }
 
 /**
- * Read the machine id the account server activated, while the machine still answers over SSH.
- * Returns undefined when there is no account token (no activation was made from this config) or
- * the id cannot be read; the destroy proceeds either way.
+ * Read the machine code the plan counts, while the machine still answers over SSH. Undefined when there is no login or
+ * the code cannot be read; the codes in the settings are used then.
  */
 async function readActivatedMachineId(machineName: string): Promise<string | undefined> {
   if (getSubscriptionTokenState().kind !== 'ready') return undefined;
@@ -291,28 +333,42 @@ async function readActivatedMachineId(machineName: string): Promise<string | und
 }
 
 /**
- * Free the machine's activation slot on the account server. Best effort: the machine is already
- * destroyed, so a failure warns and never fails the deprovision. The route's own 404 means no
- * activation held the slot, which is the state wanted.
+ * Refuse a destroy that could take a repository of another config. The state folder is found by the machine's name
+ * alone, so the server it destroys must be the one this config has under that name, and each image there must be one
+ * this config names. `--force` changes nothing here.
  */
-async function releaseActivationSlot(machineName: string, machineId: string): Promise<void> {
+async function assertDestroysOwnMachine(
+  name: string,
+  executor: TofuExecutor,
+  debug: boolean | undefined
+): Promise<void> {
+  const unlisted = (error: string): string =>
+    t('commands.machine.deprovision.imagesUnlisted', { name, error });
+  const machine = (await configService.getLocalConfig()).machines[name];
+  if (!machine) throw stateMismatch(t('commands.machine.deprovision.notInConfig', { name }));
+  const { ip } = machine;
+  let outputs: Partial<Record<string, { value: unknown }>>;
   try {
-    await accountServerFetch(
-      `/account/api/v1/licenses/machines/${encodeURIComponent(machineId)}/deactivate`,
-      { method: 'POST' }
-    );
+    outputs = await executor.getOutputs();
   } catch (error) {
-    // Only the route's own JSON 404 (it carries a code) means no activation held the slot; a
-    // plain-text router 404 means the server lacks the route and the slot stays held.
-    const failure = error as { status?: number; code?: string } | null;
-    if (failure?.status === 404 && failure.code) return;
-    outputService.warn(
-      t('commands.machine.deprovision.deactivateFailed', {
-        name: machineName,
-        reason: error instanceof Error ? error.message : String(error),
-      })
-    );
+    throw stateMismatch(unlisted(error instanceof Error ? error.message : String(error)));
   }
+  const addresses = [outputs.ipv4, outputs.ipv6]
+    .filter((output) => output?.value)
+    .map((output) => String(output?.value).split('/')[0]);
+  if (!addresses.includes(ip)) {
+    const found = addresses.join(', ') || '-';
+    throw stateMismatch(t('commands.machine.deprovision.otherServer', { name, ip, found }));
+  }
+  await assertImagesNamed(
+    name,
+    {
+      unnamed: (count, images) =>
+        t('commands.machine.deprovision.unnamedImages', { name, count, images }),
+      unlisted,
+    },
+    { debug }
+  );
 }
 
 /**
@@ -328,9 +384,10 @@ export async function destroyCloudMachine(
     throw new Error(t('commands.machine.deprovision.noState', { name: machineName }));
   }
 
-  outputService.info(t('commands.machine.deprovision.destroying', { name: machineName }));
-
   const executor = new TofuExecutor(tofuDir);
+  await assertDestroysOwnMachine(machineName, executor, options.debug);
+
+  outputService.info(t('commands.machine.deprovision.destroying', { name: machineName }));
   const activatedMachineId = await readActivatedMachineId(machineName);
 
   try {
@@ -346,9 +403,7 @@ export async function destroyCloudMachine(
     );
   }
 
-  if (activatedMachineId) await releaseActivationSlot(machineName, activatedMachineId);
-
-  await cleanupMachineResources(machineName);
+  await cleanupMachineResources(machineName, activatedMachineId);
 
   // Clean up tofu state
   await executor.cleanup();

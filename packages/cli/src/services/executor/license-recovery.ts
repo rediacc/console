@@ -21,11 +21,6 @@ import {
   refreshRepoLicenseIdentity,
   refreshRepoLicensesBatch,
 } from '../account/license.js';
-import {
-  isMachineSlotLimitError,
-  machineSlotLimitMessage,
-  readMachineSlotStatus,
-} from '../account/license-preflight.js';
 import { isRefreshDue, markRefreshAttempted } from '../account/license-refresh-state.js';
 import { getSubscriptionTokenState } from '../account/subscription-auth.js';
 import { authorizeSubscriptionViaDeviceCode } from '../account/subscription-device-auth.js';
@@ -43,6 +38,7 @@ import { renetHold } from '../renet/renet-upload-decision.js';
 import { telemetryService } from '../telemetry/telemetry.js';
 import { resolveLicenseRecoveryGuidance } from './license-recovery-guidance.js';
 import {
+  RESTORE_TEST_PREFIX,
   type RepoLicenseContext,
   resolveRepoLicenseContext,
   resolveRestoreLicenseContext,
@@ -273,6 +269,9 @@ async function renewWithoutToken(
  * path, but it can only run where the operator's subscription token lives,
  * and it stays silent when there is none.
  *
+ * It keeps what is in use here licensed and nothing else: a repository that holds a licence on this machine, or is
+ * mounted on it. A copy that was only pushed here gets its first licence when somebody starts it or runs `plan refresh`.
+ *
  * REDIACC_NO_PROVISION=1 skips it whole, the same explicit hold that keeps the machine's renet in place
  * ({@link renetHold}): a run under that hold (ops health reads, a pinned machine) never writes the machine,
  * licences included. The development-build default hold does not skip it: only the explicit setting does.
@@ -302,7 +301,10 @@ export async function maybeRefreshRepoLicenses(
       machine,
       sshPrivateKey,
       remoteRenetPath,
-      sftp
+      sftp,
+      undefined,
+      undefined,
+      { inUseOnly: true }
     );
     if (result.invalidSignatureDetected > 0) {
       const refreshed = result.issued + result.refreshed;
@@ -382,7 +384,8 @@ export async function ensureRepoLicenseForProvisioning(
     sshPrivateKey,
     repoLicenseCtx,
     remoteRenetPath,
-    sftp
+    sftp,
+    'new'
   );
   if (!issued) {
     throw new Error(t('errors.subscription.activationFailed'));
@@ -453,7 +456,9 @@ export async function ensureRepoLicenseForRestore(
       requestedSizeGb: await resolveRestoreSizeGb(base.grandGuid ?? base.repositoryGuid, params.at),
     },
     remoteRenetPath,
-    sftp
+    sftp,
+    // Own data comes back whatever the machines count; the throwaway copy of a test restore is new work.
+    String(params.repository ?? '').startsWith(RESTORE_TEST_PREFIX) ? 'new' : 'restore'
   );
   if (!issued) {
     throw new Error(t('errors.subscription.activationFailed'));
@@ -476,14 +481,23 @@ async function issueFor(
   sshPrivateKey: string,
   repoLicenseCtx: RepoLicenseContext,
   remoteRenetPath: string,
-  sftp?: SFTPClient
+  sftp: SFTPClient | undefined,
+  purpose: 'new' | 'restore'
 ): Promise<boolean> {
   if (authority === 'token') {
-    return issueOrExplainSlotLimit(
+    return issueRepoLicense(
       machineName,
       machine,
       sshPrivateKey,
-      repoLicenseCtx,
+      {
+        repositoryGuid: repoLicenseCtx.repositoryGuid,
+        grandGuid: repoLicenseCtx.grandGuid,
+        kind: repoLicenseCtx.kind,
+        requestedSizeGb: repoLicenseCtx.requestedSizeGb,
+        // Both halves of the scope, from one resolution: the server embeds it in the signed payload and the writer puts the blob on the path renet reads for this datastore. Sending one without the other is how the license ends up somewhere nothing looks.
+        datastoreId: repoLicenseCtx.datastoreId,
+        purpose,
+      },
       remoteRenetPath,
       sftp
     );
@@ -503,54 +517,6 @@ async function issueFor(
     sftp
   );
   return true;
-}
-
-/**
- * Issue, and answer the server's machine-slot refusal in the same words the
- * pre-flight uses.
- *
- * A single-machine `repo create` never reaches the multi-machine pre-flight,
- * so this is where the wall is first seen for it. The raw server message says
- * the limit was reached; what the operator needs on top of that is that the
- * repository was NOT created and that a slot frees itself on the 5-hour
- * float, which is often the whole remedy.
- */
-async function issueOrExplainSlotLimit(
-  machineName: string,
-  machine: Awaited<ReturnType<typeof configService.getLocalMachine>>,
-  sshPrivateKey: string,
-  repoLicenseCtx: RepoLicenseContext,
-  remoteRenetPath: string,
-  sftp?: SFTPClient
-): Promise<boolean> {
-  try {
-    return await issueRepoLicense(
-      machineName,
-      machine,
-      sshPrivateKey,
-      {
-        repositoryGuid: repoLicenseCtx.repositoryGuid,
-        grandGuid: repoLicenseCtx.grandGuid,
-        kind: repoLicenseCtx.kind,
-        requestedSizeGb: repoLicenseCtx.requestedSizeGb,
-        // Both halves of the scope, from one resolution: the server embeds it in the signed payload and the writer puts the blob on the path renet reads for this datastore. Sending one without the other is how the license ends up somewhere nothing looks.
-        datastoreId: repoLicenseCtx.datastoreId,
-      },
-      remoteRenetPath,
-      sftp
-    );
-  } catch (error) {
-    if (!isMachineSlotLimitError(error)) throw error;
-    const slots = await readMachineSlotStatus();
-    const detail = slots
-      ? machineSlotLimitMessage({
-          needed: 1,
-          active: slots.activeMachineCount,
-          max: slots.maxMachines,
-        })
-      : (error as Error).message;
-    throw new ValidationError(`${detail} ${t('errors.license.nothingProvisioned')}`);
-  }
 }
 
 export async function maybeRefreshRepoIdentity(

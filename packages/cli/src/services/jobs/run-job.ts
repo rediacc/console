@@ -19,20 +19,25 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { hostname } from 'node:os';
 import { t } from '../../i18n/index.js';
-import { shellQuote } from '../../utils/shell-quote.js';
-import { assertJobId } from '../executor/job-client.js';
+import { CliExitError } from '../../utils/cli-exit-error.js';
+import { uncut } from '../core/closed-output.js';
+import { currentRequestContext } from '../core/request-context.js';
 import type { RenetEvent } from '../executor/types.js';
+import { judgeStep, type Verdict } from './step-guards.js';
+import { CLAIM_TIMING, reportClaimLeg, type StepTiming, timed } from './step-timing.js';
 import {
   dueSteps,
+  getStepDefinition,
   type PlannedStep,
   resolveStepHandler,
   type SpoolStep,
+  type StepContext,
   type StepHandler,
   toSpoolSteps,
   toTicketSteps,
 } from './steps.js';
+import { stepNameOf } from './steps-support.js';
 import type {
   ExpiredReason,
   Ticket,
@@ -41,6 +46,7 @@ import type {
   TicketStore,
   TicketVia,
 } from './ticket-store.js';
+import { isTerminalTicketState } from './ticket-store.js';
 
 // --- the observation ---------------------------------------------------------
 
@@ -76,7 +82,7 @@ export function configMatches(origin: ConfigIdentity, observer: ConfigIdentity):
 
 // --- the claim seam ----------------------------------------------------------
 
-type ClaimResultKind = 'claimed' | 'reclaimed' | 'already-claimed' | 'done';
+export type ClaimResultKind = 'claimed' | 'reclaimed' | 'already-claimed' | 'done';
 
 export interface ClaimAnswer {
   name: string;
@@ -92,7 +98,7 @@ interface ClaimRequest {
 }
 
 /** `renet job claim` exits with this when the job is not in the spool: the steps it owes can never run. */
-const JOB_NOT_FOUND_EXIT = 16;
+export const JOB_NOT_FOUND_EXIT = 16;
 
 /** Each expiry reason's text, spelled as literal keys so the orphan check sees every one of them. */
 const REASON_TEXT: Record<ExpiredReason, () => string> = {
@@ -118,14 +124,30 @@ export class JobGoneError extends Error {
 /** `renet job claim --id <jobId> --steps a,b [--done]`, run on the job's machine. */
 export type ClaimExec = (request: ClaimRequest) => Promise<ClaimAnswer[]>;
 
+/** What a job's log says to its steps. */
+export interface JobLog {
+  markers: string[];
+  output: string;
+}
+
 export interface StepRunnerDeps {
   claim: ClaimExec;
   /** The observing config. */
   observer: ConfigIdentity;
   /** stderr only. */
   warn(line: string): void;
+  /**
+   * Keep the machine's pooled SSH session open until the returned release is called, so claims and the job's own
+   * session share one connection instead of each reopening it (about 3 s apiece). Optional: without it each claim
+   * connects on its own. A hold never replaces a claim.
+   */
+  hold?: (machine: string) => Promise<() => void>;
   /** Handler lookup; the registry by default. */
   resolve?: (name: string) => Promise<StepHandler>;
+  /** The finished job's log, for a due step that cannot do without; undefined when it cannot be read. */
+  readLog?: (machine: string, jobId: string) => Promise<JobLog | undefined>;
+  /** Whether a step may run; the guards by default. */
+  judge?: typeof judgeStep;
   now?: () => number;
 }
 
@@ -138,26 +160,22 @@ export interface StepRunReport {
   heldElsewhere: string[];
   /** Claimed here, but the handler or the claim failed. The claim goes stale and is retaken later. */
   failed: string[];
+  /** The exit code of the first failed step that named one, for the command that waited for the job. */
+  exitCode?: number;
   /** Due, but owned by another config. */
   gated: string[];
   /** Due, but not started before the budget ran out. */
   deferred: string[];
+  /** Due, but nobody could be asked or a machine did not say, and the steps behind such a one. Not claimed. */
+  open: string[];
+  /** The job is gone from its machine, so what was still owed never runs. */
+  abandoned?: true;
   /**
    * Wall time of the work done here, in run order: `claim` for each claim exec, then each step that ran (its handler
    * and its machine-side done marker), so a command can account for the time its steps took.
    */
   timings?: StepTiming[];
 }
-
-/** One timed piece of step work: a step's name, or `claim` for a claim exec. */
-interface StepTiming {
-  name: string;
-  duration_ms: number;
-  startedAtMs: number;
-}
-
-/** The name a claim exec is timed under in {@link StepRunReport.timings}. */
-export const CLAIM_TIMING = 'claim';
 
 export function emptyStepReport(): StepRunReport {
   return {
@@ -167,28 +185,60 @@ export function emptyStepReport(): StepRunReport {
     failed: [],
     gated: [],
     deferred: [],
+    open: [],
     timings: [],
   };
 }
 
-/** Run `fn`, recording its wall time under `name` in the report, even when it throws. */
-async function timed<T>(report: StepRunReport, name: string, fn: () => Promise<T>): Promise<T> {
-  const startedAtMs = Date.now();
-  try {
-    return await fn();
-  } finally {
-    (report.timings ??= []).push({ name, duration_ms: Date.now() - startedAtMs, startedAtMs });
-  }
-}
-
 /** Steps still owed after a run: whatever another observer of this config may pick up. */
 export function outstandingSteps(report: StepRunReport): string[] {
-  return [...report.heldElsewhere, ...report.failed, ...report.deferred];
+  return [...report.heldElsewhere, ...report.failed, ...report.deferred, ...report.open];
 }
 
 export interface StepRunOptions {
   /** Absolute deadline (ms since epoch). Steps not claimed by then are deferred, never abandoned mid-run. */
   deadline?: number;
+  /** The command that planned these steps is running them. */
+  own?: boolean;
+  /** Why a step stays open is not said again. */
+  brief?: boolean;
+}
+
+function stepContext(
+  at: { jobId: string; machine: string },
+  step: TicketStep,
+  job: ObservedJob,
+  by: Pick<StepContext, 'own' | 'retried'>
+): StepContext {
+  return {
+    ...at,
+    params: step.params ?? {},
+    state: job.state,
+    output: job.output,
+    finishedAt: job.finishedAt,
+    ...by,
+    ...(job.exitCode === undefined ? {} : { exitCode: job.exitCode }),
+    ...(job.markers === undefined ? {} : { markers: job.markers }),
+  };
+}
+
+/** Run one step, or say why not (step-guards.ts). False when it is not decided and stays on its ticket. */
+async function runStep(
+  name: string,
+  ctx: StepContext,
+  deps: StepRunnerDeps,
+  before: Verdict = {}
+): Promise<boolean> {
+  const verdict = before.refusal
+    ? before
+    : await (deps.judge ?? judgeStep)(name, ctx, before.answered);
+  if (verdict.refusal) {
+    deps.warn(verdict.refusal);
+    return !verdict.open;
+  }
+  const handler = await (deps.resolve ?? resolveStepHandler)(name);
+  await handler(ctx);
+  return true;
 }
 
 function errorText(error: unknown): string {
@@ -196,10 +246,12 @@ function errorText(error: unknown): string {
 }
 
 interface StepSession {
+  /** Whether the guard lets the step run, before the claim; undefined when it is not decided, which has been said. */
+  judge(step: TicketStep): Promise<Verdict | undefined>;
   /** Claim steps; undefined when the claim exec failed (the steps are reported failed). */
   claim(names: string[]): Promise<ClaimAnswer[] | undefined>;
   /** Act on one claim answer: run what was claimed, mirror what is done, skip what is held. */
-  settle(step: TicketStep, answer: ClaimAnswer | undefined): Promise<void>;
+  settle(step: TicketStep, answer: ClaimAnswer | undefined, before?: Verdict): Promise<void>;
 }
 
 function openStepSession(
@@ -207,67 +259,75 @@ function openStepSession(
   ticket: Ticket & { jobId: string; machine: string },
   job: ObservedJob,
   deps: StepRunnerDeps,
-  report: StepRunReport
+  report: StepRunReport,
+  { own, brief }: StepRunOptions
 ): StepSession {
   const { jobId, machine } = ticket;
-  const resolve = deps.resolve ?? resolveStepHandler;
   let gone = false;
   const recordDone = (name: string) => store.append('step-done', ticket.requestId, { step: name });
 
-  const run = async (step: TicketStep): Promise<boolean> => {
+  const context = (step: TicketStep, retried = false) =>
+    stepContext({ jobId, machine }, step, job, {
+      ...(own ? { own } : {}),
+      ...(retried ? { retried } : {}),
+    });
+  const run = async (step: TicketStep, retried: boolean, before?: Verdict): Promise<boolean> => {
     try {
-      const handler = await resolve(step.name);
-      await handler({
-        jobId,
-        machine,
-        params: step.params ?? {},
-        state: job.state,
-        output: job.output,
-        finishedAt: job.finishedAt,
-        ...(job.exitCode === undefined ? {} : { exitCode: job.exitCode }),
-        ...(job.markers === undefined ? {} : { markers: job.markers }),
-      });
-      return true;
+      if (await runStep(step.name, context(step, retried), deps, before)) return true;
+      report.open.push(stepNameOf(step.name));
+      return false;
     } catch (error) {
       deps.warn(errorText(error));
-      report.failed.push(step.name);
+      report.failed.push(stepNameOf(step.name));
+      if (error instanceof CliExitError) report.exitCode ??= error.exitCode;
       return false;
     }
   };
 
   return {
+    async judge(step) {
+      const verdict = await (deps.judge ?? judgeStep)(step.name, context(step));
+      if (!verdict.open) return verdict;
+      if (verdict.refusal && !brief) deps.warn(verdict.refusal);
+      store.append('step-open', ticket.requestId, { step: step.name, open: verdict.open });
+      return undefined;
+    },
     async claim(names) {
       if (gone) return undefined;
       try {
-        return await timed(report, CLAIM_TIMING, () =>
-          deps.claim({ machine, jobId, steps: names })
+        return await timed(
+          report,
+          CLAIM_TIMING,
+          () => deps.claim({ machine, jobId, steps: names }),
+          reportClaimLeg
         );
       } catch (error) {
         if (error instanceof JobGoneError) {
           // The job left the spool, so no observer can ever claim its steps: close the ticket instead of retrying forever.
           gone = true;
+          report.abandoned = true;
           store.append('expired', ticket.requestId, { reason: 'gone' });
           deps.warn(abandonedLine(jobId, 'gone'));
           return undefined;
         }
         deps.warn(errorText(error));
-        report.failed.push(...names);
+        report.failed.push(...names.map(stepNameOf));
         return undefined;
       }
     },
-    async settle(step, answer) {
+    async settle(step, answer, before) {
       if (!answer) return;
       if (answer.result === 'done') {
         recordDone(step.name);
-        report.doneElsewhere.push(step.name);
+        report.doneElsewhere.push(stepNameOf(step.name));
         return;
       }
       if (answer.result === 'already-claimed') {
-        report.heldElsewhere.push(step.name);
+        report.heldElsewhere.push(stepNameOf(step.name));
         return;
       }
-      const ran = await timed(report, step.name, async () => {
-        if (!(await run(step))) return false;
+      const ran = await timed(report, stepNameOf(step.name), async () => {
+        if (!(await run(step, answer.result === 'reclaimed', before))) return false;
         // The step ran: record it here even if the machine-side done marker fails, since every step is idempotent or keyed by job id and a stale-claim rerun changes nothing.
         try {
           await deps.claim({ machine, jobId, steps: [step.name], done: true });
@@ -278,7 +338,7 @@ function openStepSession(
       });
       if (!ran) return;
       recordDone(step.name);
-      report.ran.push(step.name);
+      report.ran.push(stepNameOf(step.name));
     },
   };
 }
@@ -296,19 +356,50 @@ export async function runTicketSteps(
   options: StepRunOptions = {}
 ): Promise<StepRunReport> {
   const report = emptyStepReport();
+  job = await withLog(ticket, job, deps);
   const due = dueSteps(ticket, job.state, job.markers);
   const { jobId, machine } = ticket;
   if (due.length === 0 || !jobId || !machine) return report;
 
   if (!configMatches(job.origin ?? { configName: ticket.config }, deps.observer)) {
-    report.gated = due.map((s) => s.name);
+    report.gated = due.map((s) => stepNameOf(s.name));
     return report;
   }
 
-  const session = openStepSession(store, { ...ticket, jobId, machine }, job, deps, report);
-  if (options.deadline === undefined) await settleAll(session, due);
-  else await settleWithin(session, due, options.deadline, deps.now ?? Date.now, report);
+  const session = openStepSession(store, { ...ticket, jobId, machine }, job, deps, report, options);
+  const held = holdSession(deps, ticket.via?.kind === 'proxy' ? undefined : machine);
+  try {
+    if (options.own && options.deadline === undefined) await settleAll(session, due);
+    else await settleEach(session, due, options.deadline, deps.now ?? Date.now, report);
+  } finally {
+    // Not awaited: a hold whose connect hangs must not carry the call past its deadline. It releases whenever it settles.
+    void held.then((release) => release());
+  }
   return report;
+}
+
+/**
+ * The observation, with the job's log when a step needs it and this observer has not seen it. A job that failed or was
+ * cancelled may have passed the marker of a step, and only the log tells. Unread, the observation stays as it is, and the
+ * step says that it cannot tell.
+ */
+async function withLog(
+  ticket: Ticket,
+  job: ObservedJob,
+  deps: StepRunnerDeps
+): Promise<ObservedJob> {
+  const { jobId, machine } = ticket;
+  if (!deps.readLog || !jobId || !machine || ticket.via?.kind === 'proxy') return job;
+  if (!isTerminalTicketState(job.state) || (job.markers && job.output)) return job;
+  const open = ticket.steps.filter((step) => !ticket.stepsDone.includes(step.name));
+  if (!open.some((step) => getStepDefinition(step.name)?.needsLog)) return job;
+  const log = await deps.readLog(machine, jobId).catch(() => undefined);
+  if (!log) return job;
+  return {
+    ...job,
+    markers: job.markers ?? log.markers,
+    output: job.output ? job.output : log.output,
+  };
 }
 
 /** Claim every due step in one exec, then settle each. */
@@ -323,23 +414,33 @@ async function settleAll(session: StepSession, due: TicketStep[]): Promise<void>
   }
 }
 
-/** Under a budget, claim one step at a time, so nothing is claimed that will not be run. */
-async function settleWithin(
+/**
+ * One step at a time: under a budget, so nothing is claimed that will not be run, and for a late observer, since a guard
+ * judges by what the step before has left. It judges before the claim, which cannot be given back. Behind a step that stays
+ * open everything waits: what follows was planned for the time after it.
+ */
+async function settleEach(
   session: StepSession,
   due: TicketStep[],
-  deadline: number,
+  deadline: number | undefined,
   now: () => number,
   report: StepRunReport
 ): Promise<void> {
   for (const step of due) {
-    if (now() >= deadline) {
-      report.deferred.push(step.name);
+    if (deadline !== undefined && now() >= deadline) {
+      report.deferred.push(stepNameOf(step.name));
+      continue;
+    }
+    const verdict = report.open.length > 0 ? undefined : await session.judge(step);
+    if (!verdict) {
+      report.open.push(stepNameOf(step.name));
       continue;
     }
     const answers = await session.claim([step.name]);
     await session.settle(
       step,
-      answers?.find((a) => a.name === step.name)
+      answers?.find((a) => a.name === step.name),
+      verdict
     );
   }
 }
@@ -368,6 +469,33 @@ export function createStepObservationCollector(): {
       return output;
     },
   };
+}
+
+/**
+ * The jobs a served command of this process has handed back as a ticket. Its client goes on waiting by polls, so the poll
+ * that sees the end is still that command (executor-observation.ts).
+ */
+const servedPlans = new Map<string, string>();
+/** How long after the job's end a poll still counts as the waiting client. */
+const SERVED_WAIT_MS = 15 * 60_000;
+
+function keepServedPlan(requestId: string): void {
+  const caller = currentRequestContext()?.caller;
+  if (caller !== undefined) servedPlans.set(requestId, caller);
+}
+
+/**
+ * Whether a poll of this process carries on the command that planned the ticket's steps: it is the caller of that command who
+ * polls, not somebody else who may read the job's log. Answers true once.
+ */
+export function continuesServedPlan(
+  requestId: string,
+  finishedAt: string | undefined,
+  caller: string | undefined
+): boolean {
+  if (caller === undefined || servedPlans.get(requestId) !== caller) return false;
+  servedPlans.delete(requestId);
+  return Date.now() - Date.parse(finishedAt ?? '') < SERVED_WAIT_MS;
 }
 
 // --- runJob ------------------------------------------------------------------
@@ -425,27 +553,16 @@ async function runUnspooledSteps(
   deps: RunJobDeps
 ): Promise<StepRunReport> {
   const report = emptyStepReport();
-  const resolve = deps.steps.resolve ?? resolveStepHandler;
   for (const step of dueSteps(ticket, job.state, job.markers)) {
     try {
-      const handler = await resolve(step.name);
-      await timed(report, step.name, () =>
-        handler({
-          jobId: '',
-          machine: ticket.machine ?? '',
-          params: step.params ?? {},
-          state: job.state,
-          output: job.output,
-          finishedAt: job.finishedAt,
-          ...(job.exitCode === undefined ? {} : { exitCode: job.exitCode }),
-          ...(job.markers === undefined ? {} : { markers: job.markers }),
-        })
-      );
+      const at = { jobId: '', machine: ticket.machine ?? '' };
+      const ctx = stepContext(at, step, job, { own: true });
+      await timed(report, stepNameOf(step.name), () => runStep(step.name, ctx, deps.steps));
       store.append('step-done', ticket.requestId, { step: step.name });
-      report.ran.push(step.name);
+      report.ran.push(stepNameOf(step.name));
     } catch (error) {
       deps.steps.warn(errorText(error));
-      report.failed.push(step.name);
+      report.failed.push(stepNameOf(step.name));
     }
   }
   return report;
@@ -461,7 +578,38 @@ function keepsFirstPlan(store: TicketStore, requestId: string): boolean {
   return prior !== undefined && (prior.jobId !== undefined || !prior.acknowledged);
 }
 
-export async function runJob<R>(
+const NO_RELEASE = (): void => undefined;
+
+/**
+ * Start holding the machine's pooled session. Not awaited by the caller, so the connect overlaps the call's own and
+ * shares its pool entry. A failed hold is no hold: the call and each claim connect and report for themselves.
+ */
+function holdSession(deps: StepRunnerDeps, machine: string | undefined): Promise<() => void> {
+  if (!(deps.hold && machine)) return Promise.resolve(NO_RELEASE);
+  return deps.hold(machine).catch(() => NO_RELEASE);
+}
+
+/**
+ * Run a job and its due steps. The machine's SSH session is held from before the start until the steps are settled,
+ * so the claims that follow a finished job reuse it. Only an SSH-reached job holds one: a proxied job's machine is
+ * not ours to connect to. It is uncut: a command that ended with its reader would leave a ticket nobody owes anything.
+ */
+export function runJob<R>(
+  call: JobCall<R>,
+  steps: PlannedStep[],
+  deps: RunJobDeps
+): Promise<RunJobResult<R>> {
+  return uncut(async () => {
+    const held = holdSession(deps.steps, call.via?.kind === 'proxy' ? undefined : call.machine);
+    try {
+      return await runJobHeld(call, steps, deps);
+    } finally {
+      (await held)();
+    }
+  });
+}
+
+async function runJobHeld<R>(
   call: JobCall<R>,
   steps: PlannedStep[],
   deps: RunJobDeps
@@ -498,9 +646,11 @@ export async function runJob<R>(
         store,
         requireTicket(store, requestId),
         outcome.job,
-        deps.steps
+        deps.steps,
+        { own: true }
       );
     }
+    keepServedPlan(requestId);
     return { kind: 'pending', ticket: requireTicket(store, requestId), steps: report };
   }
 
@@ -512,7 +662,7 @@ export async function runJob<R>(
   const finishedTicket = requireTicket(store, requestId);
   // A call that ran outside a job (a section 24 exemption) has no spool to claim against and no other observer: its steps run here, once.
   const report = outcome.jobId
-    ? await runTicketSteps(store, finishedTicket, outcome.job, deps.steps)
+    ? await runTicketSteps(store, finishedTicket, outcome.job, deps.steps, { own: true })
     : await runUnspooledSteps(store, finishedTicket, outcome.job, deps);
   // The command reports its own result, so the notice has nothing to announce; a step another observer still holds keeps the ticket visible.
   if (outstandingSteps(report).length === 0) store.append('acknowledged', requestId);
@@ -522,121 +672,5 @@ export async function runJob<R>(
     jobId: outcome.jobId,
     ticket: requireTicket(store, requestId),
     steps: report,
-  };
-}
-
-// --- the live claim ----------------------------------------------------------
-
-/** The claim command. Step names are validated by the registry pattern before they reach a shell. */
-export function buildJobClaimCommand(params: {
-  remoteRenetPath: string;
-  jobId: string;
-  steps: string[];
-  done?: boolean;
-  origin: ConfigIdentity;
-  host: string;
-  pid: number;
-}): string {
-  for (const name of params.steps) {
-    if (!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(name)) throw new Error(`Invalid step name: ${name}`);
-  }
-  const origin = JSON.stringify({
-    client: 'rdc',
-    ...(params.origin.configName || params.origin.configId
-      ? {
-          config: {
-            ...(params.origin.configName ? { name: params.origin.configName } : {}),
-            ...(params.origin.configId ? { id: params.origin.configId } : {}),
-          },
-        }
-      : {}),
-  });
-  return [
-    'sudo',
-    shellQuote(params.remoteRenetPath),
-    'job claim',
-    `--id ${assertJobId(params.jobId)}`,
-    `--steps ${params.steps.join(',')}`,
-    params.done ? '--done' : '',
-    `--origin ${shellQuote(origin)}`,
-    `--host ${shellQuote(params.host)}`,
-    `--pid ${Math.trunc(params.pid)}`,
-  ]
-    .filter(Boolean)
-    .join(' ');
-}
-
-/** Parse `renet job claim` JSON: `{ job_id, steps: [{ name, result }] }`. */
-export function parseClaimOutput(stdout: string): ClaimAnswer[] {
-  const start = stdout.indexOf('{');
-  const parsed = JSON.parse(start >= 0 ? stdout.slice(start) : stdout) as {
-    steps?: { name?: unknown; result?: unknown }[];
-  };
-  const kinds: ClaimResultKind[] = ['claimed', 'reclaimed', 'already-claimed', 'done'];
-  return (parsed.steps ?? [])
-    .filter(
-      (s): s is { name: string; result: ClaimResultKind } =>
-        typeof s.name === 'string' && kinds.includes(s.result as ClaimResultKind)
-    )
-    .map((s) => ({ name: s.name, result: s.result }));
-}
-
-/** The real claim: one SSH exec of `renet job claim` per call, on a pooled connection. */
-function liveClaimExec(observer: ConfigIdentity): ClaimExec {
-  return async (request) => {
-    const { connectForJobs } = await import('../executor/job-remote.js');
-    const conn = await connectForJobs(request.machine, 'read-only');
-    try {
-      const sftp = await conn.lease.ensure();
-      const command = buildJobClaimCommand({
-        remoteRenetPath: conn.remoteRenetPath,
-        jobId: request.jobId,
-        steps: request.steps,
-        done: request.done,
-        origin: observer,
-        host: hostname(),
-        pid: process.pid,
-      });
-      let stdout = '';
-      let stderr = '';
-      const exitCode = await sftp.execStreaming(command, {
-        onStdout: (data) => {
-          stdout += data.toString();
-        },
-        onStderr: (data) => {
-          stderr += data.toString();
-        },
-      });
-      if (exitCode === JOB_NOT_FOUND_EXIT) throw new JobGoneError(request.jobId);
-      if (exitCode !== 0) {
-        const detail = (stderr || stdout).trim().split('\n')[0] ?? '';
-        throw new Error(
-          `Failed to claim steps ${request.steps.join(',')} of job ${request.jobId}: ${detail || `renet exited ${exitCode}`}`
-        );
-      }
-      return parseClaimOutput(stdout);
-    } finally {
-      conn.lease.release();
-    }
-  };
-}
-
-/** The live step-runner deps for this process's config. */
-export async function liveStepRunnerDeps(store: TicketStore): Promise<StepRunnerDeps> {
-  const [{ configService }, { writeStderr }] = await Promise.all([
-    import('../config/config-resources.js'),
-    import('../core/request-context.js'),
-  ]);
-  let configId: string | undefined;
-  try {
-    configId = (await configService.getCurrent())?.id;
-  } catch {
-    configId = undefined;
-  }
-  const observer: ConfigIdentity = { configName: store.config, configId };
-  return {
-    claim: liveClaimExec(observer),
-    observer,
-    warn: (line) => writeStderr(`${line}\n`),
   };
 }

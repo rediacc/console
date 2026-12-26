@@ -1,0 +1,45 @@
+{
+  "command": "datastore list",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "none",
+  "steps": [
+    {
+      "id": "read-config",
+      "titleKey": "console.animations.cmd.datastore-list.steps.read-config.title",
+      "detailKey": "console.animations.cmd.datastore-list.steps.read-config.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "datastores": {
+      "from": "config",
+      "path": "datastores",
+      "required": true
+    },
+    "place": {
+      "from": "args",
+      "path": "place"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.datastore-list.badge.listed",
+      "summaryKey": "console.animations.cmd.datastore-list.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.datastore-list.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "read-only: lists the local config records and routing state, no job, no step events at all"
+  ],
+  "source": {
+    "files": ["packages/cli/src/commands/datastore.ts:378"]
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "rendered": [
+    {
+      "kind": "field",
+      "name": "role",
+      "reason": "user and assistant bubbles are the replay's basic unit"
+    },
+    {
+      "kind": "field",
+      "name": "text",
+      "reason": "the message text is the transcript's prose"
+    },
+    {
+      "kind": "field",
+      "name": "runs",
+      "reason": "each run reference becomes a command row with its real command line and result summary"
+    },
+    {
+      "kind": "field",
+      "name": "steps",
+      "reason": "model steps and their tool calls render as the step-by-step command rows"
+    },
+    {
+      "kind": "field",
+      "name": "question",
+      "reason": "a question card renders in its answered state"
+    },
+    {
+      "kind": "field",
+      "name": "questionAnswer",
+      "reason": "the answer renders with the card it answers"
+    },
+    {
+      "kind": "field",
+      "name": "form",
+      "reason": "a form card renders in its answered state with masked values"
+    },
+    {
+      "kind": "field",
+      "name": "formAnswer",
+      "reason": "the masked answer renders with the form it answers"
+    },
+    {
+      "kind": "outcome",
+      "name": "ok",
+      "reason": "a command row that ran cleanly shows its result summary"
+    },
+    {
+      "kind": "outcome",
+      "name": "warnings",
+      "reason": "a command row that ran with warnings shows them"
+    },
+    {
+      "kind": "outcome",
+      "name": "failed",
+      "reason": "a failed command row shows its exit code, the recovery-point line follows"
+    }
+  ],
+  "notShown": [
+    {
+      "kind": "field",
+      "name": "model",
+      "reason": "the model is printed once in the envelope caption, not per message"
+    },
+    {
+      "kind": "field",
+      "name": "error",
+      "reason": "a published transcript is a completed verified run, so no failed reply is shown"
+    },
+    {
+      "kind": "field",
+      "name": "unverified",
+      "reason": "a published transcript passed its verifier, so the unverified marker never appears"
+    },
+    {
+      "kind": "field",
+      "name": "cutShort",
+      "reason": "a published transcript is a completed verified run, so no reply that stopped at its length limit is shown"
+    },
+    {
+      "kind": "field",
+      "name": "suggestions",
+      "reason": "next-command suggestions are live chat actions and mean nothing in a recorded replay"
+    },
+    {
+      "kind": "field",
+      "name": "author",
+      "reason": "the recorded run has one user, so a per-message author adds nothing to the page"
+    },
+    {
+      "kind": "field",
+      "name": "userRuns",
+      "reason": "console-prompt runs carry no output and are not part of the recorded conversation"
+    },
+    {
+      "kind": "outcome",
+      "name": "refused",
+      "reason": "a refused call never ran, and the replay shows only what ran"
+    },
+    {
+      "kind": "outcome",
+      "name": "held",
+      "reason": "an approval wait is a live state; a published run has resolved every hold"
+    },
+    {
+      "kind": "outcome",
+      "name": "rejected",
+      "reason": "a declined approval ends a run the page does not publish"
+    }
+  ]
+}

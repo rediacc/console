@@ -1,0 +1,118 @@
+Datu apstrādes līgums
+Spēkā stāšanās datums: 2027. gada 28. janvāris
+
+1. Darbības joma un lomas
+
+Šis Datu apstrādes līgums („DPA”) ir daļa no Pakalpojumu sniegšanas noteikumiem <https://www.rediacc.com/lv/terms-of-service> starp Rediacc OÜ („Rediacc”, „Apstrādātājs”) un Klientu, ja Klients izmanto Pakalpojumus kā uzņēmums un Rediacc apstrādā Klienta personas datus Klienta vārdā. Pakalpojumu sniegšanas noteikumos definētajiem terminiem šeit ir tāda pati nozīme. Šis DPA ir sagatavots angļu valodā. Tulkojumi ir paredzēti tikai ērtībai. Ja tulkojums atšķiras no versijas angļu valodā, noteicošā ir versija angļu valodā.
+
+Attiecībā uz Klienta personas datiem Klients ir pārzinis (vai apstrādātājs, kas rīkojas sava pārziņa uzdevumā), un Rediacc ir apstrādātājs (vai apakšapstrādātājs). Attiecībā uz paša Klienta Kontu, norēķinu, pieņemšanas un drošības ierakstiem, kā arī telemetriju, ko persona vai organizācijas īpašnieks ir piekritis sūtīt no ierīces vai servera, Rediacc ir neatkarīgs pārzinis, kā aprakstīts Privātuma politikā <https://www.rediacc.com/lv/privacy-policy>, un šo DPA uz minēto apstrādi nepiemēro. Komandas, argumenti, ierīču un repozitoriju nosaukumi, kļūdu ziņojumi un izvade, ko apstrādā mitinātais komandu pakalpojums, ir Klienta personas dati, ja tie satur personas datus. Rediacc tos apstrādā tikai Klienta vārdā.
+
+Neskaitot atbalstu un pakalpojumus, ko Klients pasūta, Rediacc apstrādā Klienta datus no Klienta Ierīcēm lasāmā veidā šādos gadījumos, kas aprakstīti 4. sadaļā: tīkla kriminālistikas pierādījumi, ja Klients repozitorijam ieslēdz kriminālistiku; mitinātais komandu pakalpojums, kas ir tīmekļa konsoles, ieplānoto izpilžu un attālā MCP pamatā esošais pakalpojums; un MI asistents. Šifrētā konfigurāciju krātuve un Rediacc mitinātās rezerves kopijas ir šifrētas ar atslēgām, ko Rediacc neglabā lasāmā veidā. Kad mitinātais komandu pakalpojums izpilda komandu, tas darba atmiņā atver konfigurācijas daļas un atmet tās, kad komanda beidzas. Tās ir ierīces un repozitoriji, ar kuriem komanda strādā, un vienmēr konfigurācijas SSH atslēga un vispārīgie iestatījumi. Komanda visām ierīcēm atver visas ierīces un repozitorijus un mākoņa pakalpojumu sniedzēju pilnvaras, un komanda pašā konfigurācijā var atvērt visu konfigurāciju. Attālajam MCP un ieplānotajām izpildēm pakalpojums atver ierīces un repozitorijus, ko Klients tām apstiprinājis, kopā ar SSH atslēgu un vispārīgajiem iestatījumiem, un var tos paturēt darba atmiņā, līdz šis apstiprinājums beidzas, attālajam MCP arī starp izsaukumiem. Ieplānota izpilde, kas ir sākta, var turpināties pēc sava laika loga, ja tā izvēlas cilvēks, kurš logu atvēra, bet ne pēc tam, kad apstiprinājuma termiņš ir beidzies. MI asistents ir atšķirīgs: kamēr tas strādā pie atbildes, mitinātais komandu pakalpojums darba atmiņā atver visu konfigurāciju, ar kuru strādā tērzēšana, ieskaitot piekļuves datus. Viens no iemesliem ir tāds, ka pirms teksta nosūtīšanas modelim tas var maskēt tikai tos noslēpumus, kurus tas zina. No modeļu sniedzēju atslēgām tas atver tikai to, ko izmanto tērzēšana, ja tāda ir. Dažas komandas savienošanās laikā ieraksta vienu SSH atslēgu pagaidu failā un pēc tam to izdzēš.
+
+Šis DPA neattiecas uz kontu serveri, ko Klients darbina savā infrastruktūrā. Par tajā esošajiem datiem atbild tikai Klients, un Rediacc nav ne pārzinis, ne apstrādātājs. Privātuma politikas <https://www.rediacc.com/lv/privacy-policy> 2.5. sadaļā uzskaitīts, ko šāds serveris sūta Rediacc. Ja Rediacc atbalsta laikā redz Klienta personas datus šajā serverī, šis DPA attiecas uz šo atbalstu.
+
+2. Definīcijas
+
+- „Datu aizsardzības tiesību akti” ir ES Vispārīgā datu aizsardzības regula (Regula (ES) 2016/679, „VDAR”), Apvienotās Karalistes VDAR un jebkuri citi datu aizsardzības tiesību akti, kas attiecas uz apstrādi saskaņā ar šo DPA.
+- „Klienta personas dati” ir personas dati, ko Rediacc apstrādā Klienta vārdā, nodrošinot Platformu, piemēram, Pilnvaroto lietotāju un Klienta uzaicināto komandas dalībnieku vārdi un e-pasta adreses, šifrēti dati, ko Klients glabā Platformā, un personas dati mitinātā komandu pakalpojuma un MI asistenta tērzēšanā, komandās un rezultātos.
+- Jēdzieniem „Personas datu aizsardzības pārkāpums”, „apstrāde”, „pārzinis”, „apstrādātājs” un „datu subjekts” ir VDAR noteiktā nozīme.
+- „SCC” ir līguma standartklauzulas, kas apstiprinātas ar Eiropas Komisijas Īstenošanas lēmumu (ES) 2021/914.
+- „Apakšapstrādātājs” ir trešā persona, ko Rediacc piesaista Klienta personas datu apstrādei.
+
+3. Apstrāde pēc norādījumiem
+
+Rediacc apstrādā Klienta personas datus tikai pēc Klienta dokumentētiem norādījumiem, kas ir Pakalpojumu sniegšanas noteikumi, šis DPA un tas, kā Klients izmanto un konfigurē Pakalpojumus, ja vien tiesību akti neprasa citādi; tādā gadījumā Rediacc informē Klientu pirms apstrādes, ja vien tiesību akti to neaizliedz. Rediacc informē Klientu, ja uzskata, ka norādījums pārkāpj Datu aizsardzības tiesību aktus.
+
+Klients uzdod Rediacc, kad darbojas mitinātais komandu pakalpojums, reģistrēt komandas nosaukumu, opciju nosaukumus, ilgumu, rezultātu, attīrītus kļūdu ziņojumus un organizācijas ID, lai darbinātu un aizsargātu šo pakalpojumu un atrastu un labotu tajā kļūdas. Rediacc šos ierakstus dzēš vēlākais pēc 40 dienām. Tas neattiecas uz darbību pārskatiem. Klients arī uzdod Rediacc saglabāt pārskatu par katru komandu, ko rdc vai mitinātais komandu pakalpojums izpilda Klientam: personas, organizācijas un API pilnvaras ID, komanda, ierīces un repozitorija nosaukumi, rezultāts, ilgums, versija un attīrīts kļūdas ziņojums. Klients šos pārskatus redz savā darbību žurnālā. Tos dzēš pēc trim mēnešiem.
+
+Klients atļauj Rediacc no iepriekš minētajiem ierakstiem atvasināt kopsummas, proti, katras komandas izpildes reižu skaitu, ilgumu un kļūdu īpatsvaru katrā produkta versijā, un izmantot tās, lai uzlabotu mitināto komandu pakalpojumu un Rediacc CLI. Kopsummās nav vārdu un nosaukumu, identifikatoru, argumentu, kļūdu ziņojumu vai izvades, un Rediacc nemēģina tās sasaistīt ar personu vai klientu. Šajā solī pārzinis ir Rediacc. Klients šo atļauju drīkst jebkurā laikā atsaukt organizācijas iestatījumos ar spēku uz priekšu. Pakalpojumi bez šīs atļaujas darbojas tāpat.
+
+Klients dod Rediacc norādījumus, izmantojot MI asistentu: ar pieprasījumiem, apstiprinājumiem un politiku, ko tas nosaka, tostarp soļiem, kas izpildās bez jautājuma. Ja Klienta īpašnieks vai administrators pieslēdz modeļa pakalpojumu sniedzēju, tas ir norādījums sūtīt tērzēšanu, komandu rezultātus, portāla valodu un lietotāja lomu šim sniedzējam. Ja īpašnieks vai administrators ieslēdz to, ka tiek sūtīts lietotāja vārds un uzvārds, to lietotāju komandu nosaukumi, kurās lietotājs ietilpst, un organizācijas nosaukums, tas ir norādījums sūtīt tos izmantotajam modelim. Apstiprinājuma ierakstā ir persona un komandas nosaukums. Pārējās ziņas glabā tikai 4. sadaļā minētās 30 dienas.
+
+4. Apstrādes apraksts
+
+- Priekšmets un nolūks: Platformas nodrošināšana, tostarp Konta un komandu pārvaldība, licenču izsniegšana, šifrēta konfigurāciju krātuve, Rediacc mitināta rezerves kopiju krātuve un atbalsts, kā arī maksas plānos, ja Klients to ieslēdz repozitorijam, tīkla kriminālistikas pierādījumi, kas kalpo šī repozitorija drošībai un incidentu izmeklēšanai
+- Ilgums: Pakalpojumu sniegšanas noteikumu darbības laiks un 11. sadaļā noteiktais dzēšanas periods
+- Apstrādes raksturs: vākšana, glabāšana, pārsūtīšana, atgūšana un dzēšana
+- Datu subjektu kategorijas: Klienta Pilnvarotie lietotāji, uzaicinātie komandas dalībnieki un partneru kontaktpersonas, kā arī cilvēki, kuru tīkla adreses parādās repozitorija tīkla plūsmu ierakstos, piemēram, klienti, kas pieslēdzas Klienta darbinātam pakalpojumam
+- Personas datu kategorijas: vārdi, e-pasta adreses, organizācija un loma, autentifikācijas dati (paroļu jaucējvērtības, piekļuves atslēgu publiskās atslēgas), sesiju tīkla adreses un lietotāja aģenti, kā arī jebkuri personas dati šifrētajos datos, ko Klients glabā Platformā; kriminālistikas pierādījumiem tīkla plūsmu metadati (adreses, porti, baitu un pakešu skaits, laiki), DNS nosaukumi un atbildes, procesu nosaukumi un procesu identifikatori un to sensitīvo failu ceļi, ko process atvēris
+- Īpašās kategorijas: nav paredzētas; Klients nedrīkst Platformā glabāt īpašu kategoriju datus nešifrētā veidā. Klients neizmanto MI asistentu repozitorijā, kura žurnālos vai failos ir īpašu kategoriju personas dati (piemēram, veselības dati) vai informācija, uz kuru attiecas profesionālais noslēpums, ja vien par to nav rakstiskas vienošanās. Rediacc AI gadījumā izņēmuma nav
+- Kriminālistikas pierādījumi, adreses: izejošo plūsmu galamērķa adreses saglabā pilnībā, jo tās ir pierādījums. Ienākošas plūsmas klienta adresi ierakstā ieraksta saīsinātu līdz tās tīkla daļai (/24 IPv4 gadījumā, /48 IPv6 gadījumā), un visa adrese tiek pārsūtīta tās pašas paketes atsevišķā daļā
+- Kriminālistikas pierādījumi, glabāšana: pierādījumus glabā līdz Klienta plāna krātuves kvotai, un, kad kvota ir pilna, vispirms noņem vecāko dienu failus. Pakete 7 dienas ir bloķēta pret noņemšanu, un Klienta pieteikta incidenta pierādījumus patur līdz 30 dienām pēc incidenta slēgšanas
+- Kriminālistikas pierādījumi, pamats: Rediacc tos apstrādā tikai pēc Klienta dokumentēta norādījuma, proti, Klientam ieslēdzot kriminālistiku repozitorijam
+- MI asistents un mitinātais komandu pakalpojums: lai atbildētu uz Klienta pieprasījumiem un izpildītu tā komandas, Rediacc apstrādā tērzēšanu, komandas, piekļuves datus, kas aprakstīti 1. sadaļā, komandu rezultātus un ierīču un repozitoriju nosaukumus kopā ar visiem tajos esošajiem personas datiem. Attiecīgās personas ir Klienta lietotāji un visi, kuru dati ir lasītajos žurnālos, failos vai datubāzēs. MI asistentā tērzēšana, komandas un to rezultāti nonāk izmantotajā modelī. Modelis saņem arī portāla valodu un tā lietotāja lomu, kurš raksta. Tikai tad, ja Klienta īpašnieks vai administrators to ieslēdz, tas saņem arī šī lietotāja vārdu un uzvārdu, to lietotāju komandu nosaukumus, kurās šis lietotājs ietilpst, un organizācijas nosaukumu. Rediacc nepievieno e-pasta adreses. Atbilde var atkārtot šīs ziņas, un tā tiek glabāta kopā ar sarunu. Piekļuves datus atmet, kad komanda beidzas, attālajam MCP un ieplānotajām izpildēm vēlākais tad, kad beidzas apstiprinājums, vai MI asistentā tad, kad ir beigušies atbilde un visi darbi vai fona uzdevumi, ko tā sākusi. Sarunas glabā šifrētas un dzēš 30 dienas pēc to pēdējās izmaiņas. Rezultātus glabā šifrētus 30 dienas. Ziņas par katru izpildi, piemēram, personu, komandu, ierīci, repozitoriju un rezultāta stāvokli, 30 dienas glabā tādā veidā, ko Rediacc var izlasīt. Darbību pārskatus, kas minēti 3. sadaļā, glabā trīs mēnešus. Tīmekļa konsoles lietotāja pēdējās 200 komandas, maskējot vērtības noslēpumiem paredzētajos laukos, glabā, līdz lietotājs pamet organizāciju vai tā tiek dzēsta
+
+5. Konfidencialitāte
+
+Rediacc nodrošina, ka katrai personai, kas pilnvarota apstrādāt Klienta personas datus, ir saistošs konfidencialitātes pienākums.
+
+6. Drošība
+
+Rediacc īsteno atbilstošus tehniskos un organizatoriskos pasākumus saskaņā ar VDAR 32. pantu, tostarp:
+
+- šifrēšanu pārraidē (TLS 1.2 vai jaunāka) un glabāšanā, kā arī konfigurāciju krātuves un Rediacc mitināto rezerves kopiju šifrēšanu klienta pusē ar atslēgām, ko Rediacc neglabā lasāmā veidā
+- piekļuvi produkcijas vides sistēmām tikai pilnvarotiem darbiniekiem ar vairāku faktoru autentifikāciju
+- klientu datu loģisku nodalīšanu un glabāšanu pa reģioniem; kontu datubāzei reģions ir vēlamā atrašanās vieta, nevis garantija
+- notikumu reģistrēšanu produkcijas vides sistēmās un šo sistēmu uzraudzību, kā arī regulāru drošības pasākumu testēšanu
+- Pakalpojumiem zināmo noslēpumu maskēšanu pirms teksta nosūtīšanas MI modelim; nezināmi noslēpumi un personas dati netiek maskēti, un noslēpumi, kuros ir mazāk par sešām rakstzīmēm, ne vienmēr tiek maskēti
+
+7. Apakšapstrādātāji
+
+Klients pilnvaro Rediacc piesaistīt Apakšapstrādātājus. Rediacc ar līgumu katram Apakšapstrādātājam uzliek datu aizsardzības pienākumus, ko prasa VDAR 28. panta 4. punkts, un paliek atbildīgs par savu Apakšapstrādātāju pienākumu izpildi. Pašreizējie Apakšapstrādātāji ir:
+
+- Cloudflare, Inc. (ASV; globāls tīkls): konta portāla un API mitināšana (Workers), kontu datubāze (D1), Rediacc mitināta rezerves kopiju krātuve un objektu krātuve (R2), satura piegāde un DNS, veidlapu aizsardzība pret botiem (Turnstile), konteineri, kuros darbojas mitinātais komandu pakalpojums un MI asistents, un darbību pārskatu glabāšana (Analytics Engine). Tikai tad, ja Klients ir pieņēmis tekstu par Rediacc AI: visa, ko saņem Anthropic, nodošana uzņēmumam Anthropic (AI Gateway) un šo pieprasījumu žurnāls bez jautājumiem un atbildēm
+- Amazon Web Services, Inc. (Amazon Simple Email Service, AWS reģionā, kas apkalpo Klienta konta reģionu): darījumu e-pastu, piemēram, pierakstīšanās saišu, paziņojumu un rēķinu, piegāde
+- Hostinger (virtuālie serveri Eiropas Savienībā): telemetrijas un novērojamības galapunkta (otlp.rediacc.io), kas saņem Telemetrijas datus un pakalpojumu žurnālus, mitināšana
+- Anthropic Ireland, Limited (Īrija; apstrāde Amerikas Savienotajās Valstīs, Eiropā, Āzijā un Austrālijā, glabāšana Amerikas Savienotajās Valstīs; drošuma pārbaužu, atbalsta un drošības incidentu vajadzībām arī citās valstīs, kur darbojas Anthropic vai tā uzņēmumu grupa), tikai tad, ja Klients ir pieņēmis tekstu par Rediacc AI: atbildēšana tērzēšanā ar MI modeli. Pēc 6. sadaļā aprakstītās maskēšanas tas saņem tērzēšanu, komandu rezultātus, ierīču un repozitoriju nosaukumus un 4. sadaļā minētās ziņas par lietotāju
+
+Rediacc vismaz trīsdesmit (30) dienas iepriekš paziņo par Apakšapstrādātāja pievienošanu vai aizstāšanu, atjauninot šo lapu un nosūtot paziņojumu uz Konta e-pasta adresi. Klients šajā termiņā drīkst iebilst ar pamatotiem datu aizsardzības iemesliem. Ja puses nevar atrisināt iebildumu, Klients drīkst izbeigt skartos Pakalpojumus un saņemt iepriekš samaksātās maksas atmaksu par periodu pēc izbeigšanas.
+
+Tīmekļa vietnes analītika (Plausible) neapstrādā Klienta personas datus, un uz to attiecas Privātuma politika.
+
+Modeļa pakalpojumu sniedzējs, ko Klients ar savu atslēgu pieslēdz MI asistentam vai savam MI aģentam, nav Apakšapstrādātājs, jo Klients to izvēlas, tam ir līgums ar to un Klients uzdod Rediacc sūtīt tekstu uz turieni. Uz šim sniedzējam nosūtīto tērzēšanu un rīku izvadi attiecas paša Klienta līgums ar to. Rediacc paliek atbildīgs par savu apstrādi pirms teksta nosūtīšanas un pēc atbildes saņemšanas. Ar Rediacc AI pakalpojumu sniedzējiem ir citādi: tos izvēlas Rediacc, un līgums ar tiem ir Rediacc. Tie ir Apakšapstrādātāji un ir iekļauti iepriekš esošajā sarakstā, arī tad, ja Klientam ir savs līgums ar to pašu uzņēmumu. Tie ir nosaukti tekstā par Rediacc AI, ko Klients pieņem. Rediacc līgums ar Anthropic neļauj Anthropic apmācīt savus modeļus ar Rediacc AI tekstu. Ja modelis ir paša Klienta serverī, modeļa pakalpojumu sniedzējs nav iesaistīts.
+
+Ja Klienta īpašnieks vai administrators konta portālā vai Pasūtījuma veidlapā ir pieņēmis tekstu par Rediacc AI, tajā minētie uzņēmumi no tā brīža ir pilnvaroti Rediacc AI vajadzībām. Iepriekš minētais paziņošanas termiņš šai funkcijai uz tiem neattiecas. Tas attiecas uz ikvienu citu uzņēmumu, ko Rediacc pievieno vēlāk. Bez šīs pieņemšanas Rediacc AI Klientam nedarbojas, un Rediacc nenosūta uzņēmumam Anthropic nekādu tekstu Rediacc AI vajadzībām.
+
+8. Starptautiska nosūtīšana
+
+Ja Klienta personas datus nosūta uz valsti ārpus Eiropas Ekonomikas zonas, par kuru nav lēmuma par aizsardzības līmeņa pietiekamību, SCC ar atsauci tiek iekļautas šajā DPA: otrais modulis (no pārziņa apstrādātājam), ja Klients ir pārzinis, un trešais modulis (no apstrādātāja apstrādātājam), ja Klients ir apstrādātājs. Attiecībā uz SCC: piemēro neobligāto pievienošanās klauzulu (7. klauzula); piemēro 9. klauzulas a) punkta 2. izvēli (vispārēja atļauja) ar 7. sadaļā noteikto paziņošanas termiņu; 11. klauzulas neobligāto formulējumu nepiemēro; 17. un 18. klauzulā izvēlēti šādas valsts tiesību akti un tiesas: Igaunija; I un II pielikumu aizpilda šī DPA 1., 4. un 6. sadaļa, bet III pielikumu 7. sadaļa.
+
+Nosūtīšanai, uz ko attiecas Apvienotās Karalistes VDAR, kopā ar SCC piemēro Apvienotās Karalistes informācijas komisāra izdoto Starptautiskās datu nosūtīšanas papildinājumu (International Data Transfer Addendum). Attiecībā uz Apakšapstrādātājiem, kas sertificēti saskaņā ar ES un ASV datu privātuma regulējumu, Rediacc balstās uz šo regulējumu.
+
+Ja Klients pieslēdz savu modeļa pakalpojumu sniedzēju valstī ārpus Eiropas Ekonomikas zonas, Klients dod norādījumu veikt šo nosūtīšanu un nodrošina tiesisko pamatu ar savu pakalpojumu sniedzēju. Rediacc saglabā savus pienākumus saskaņā ar VDAR V nodaļu.
+
+Rediacc AI gadījumā Apakšapstrādātājs, kas atbild, ir Anthropic Ireland, Limited, uzņēmums Eiropas Savienībā. Anthropic var apstrādāt tekstu Amerikas Savienotajās Valstīs, Eiropā, Āzijā un Austrālijā un glabā datus Amerikas Savienotajās Valstīs. Drošuma pārbaužu, atbalsta un drošības incidentu vajadzībām tas var apstrādāt tekstu arī citās valstīs, kur darbojas Anthropic vai tā uzņēmumu grupa. Anthropic līgums ar Rediacc uzliek par pienākumu visiem tā izmantotajiem uzņēmumiem ievērot datu aizsardzības pienākumus, kas pēc būtības ir tādi paši kā tā paša pienākumi. Šajā līgumā ir iekļautas SCC gadījumiem, kuros tiesību akti tās prasa. Cloudflare pārsūta tērzēšanu pasaules mēroga tīklā. Rediacc līgumā ar Cloudflare ir iekļautas SCC.
+
+9. Datu subjektu pieprasījumi un palīdzība
+
+Rediacc nekavējoties pārsūta Klientam ikvienu datu subjekta pieprasījumu par Klienta personas datiem un pats uz to neatbild, izņemot pēc Klienta norādījumiem. Ņemot vērā apstrādes veidu, Rediacc palīdz Klientam atbildēt uz šādiem pieprasījumiem un izpildīt Klienta pienākumus saskaņā ar VDAR 32.–36. pantu, tostarp attiecībā uz novērtējumiem par ietekmi uz datu aizsardzību un iepriekšēju apspriešanos.
+
+10. Personas datu aizsardzības pārkāpums
+
+Rediacc bez nepamatotas kavēšanās un jebkurā gadījumā septiņdesmit divu (72) stundu laikā pēc tam, kad uzzinājis par Personas datu aizsardzības pārkāpumu, kas skar Klienta personas datus, paziņo par to Klientam. Paziņojumā, ciktāl tas zināms, apraksta pārkāpuma raksturu, attiecīgo datu subjektu un ierakstu kategorijas un aptuveno skaitu, iespējamās sekas un veiktos vai ierosinātos pasākumus. Rediacc veic saprātīgus pasākumus, lai ierobežotu un novērstu pārkāpumu.
+
+11. Dzēšana vai atdošana
+
+Beidzoties Pakalpojumiem, Klients trīsdesmit (30) dienu laikā drīkst eksportēt Klienta personas datus. Pēc tam Rediacc dzēš Klienta personas datus no aktīvajām sistēmām, bet no rezerves kopijām deviņdesmit (90) dienu laikā pēc tam, ja vien tiesību akti neprasa Rediacc tos glabāt vai Pakalpojumu sniegšanas noteikumu 21. sadaļa šo laiku nepagarina.
+
+3. sadaļā minētos darbību pārskatus automātiski dzēš vēlākais trīs mēnešus pēc komandas, ko tie apraksta.
+
+Ja Klients dzēš Rediacc mitinātu rezerves kopiju, Rediacc sāk to noņemt pēc septiņu (7) dienu gaidīšanas laika, ja vien Klients nav iestatījis citu. Parasti noņemšana tiek pabeigta nākamo septiņu (7) dienu laikā. Ja Klients dzēš repozitoriju, bet ne tā Rediacc mitinātās rezerves kopijas, un programmatūra par to paziņo Rediacc, Rediacc glabā jaunākās no šīm rezerves kopijām deviņdesmit (90) dienas un pēc tam sāk tās dzēst. Šīs deviņdesmit (90) dienas sākas pēc tā paša gaidīšanas laika vai vēlāk, ja programmatūra izdzēsto repozitoriju vispirms kādu laiku patur Klienta Ierīcē vai vēl mēģina izveidot tā rezerves kopiju. Klients var šīs rezerves kopijas izdzēst agrāk; tad piemēro šīs daļas pirmos divus teikumus. Ja šāda paziņojuma nav, repozitorija jaunākās rezerves kopijas paliek, līdz Klients tās izdzēš vai beidzas Pakalpojumi. Izdzēstas repozitorija kopijas (atzarojuma) jaunākās rezerves kopijas paliek, līdz Klients kopā izdzēš oriģināla un tā kopiju rezerves kopijas vai līdz beidzas Pakalpojumi. Rediacc šifrētā veidā glabā pie Rediacc saglabātas konfigurācijas agrākās versijas. Kad konfigurāciju saglabā atkārtoti, Rediacc noņem versijas, kas vecākas par deviņiem (9) mēnešiem, izņemot jaunākās simt (100). Agrākā versijā var būt Klienta izdzēsta repozitorija nosaukums un atslēga.
+
+Ja Klients izmantoja Rediacc AI, Anthropic parasti dzēš tekstu trīsdesmit (30) dienu laikā. Ja tā drošuma pārbaude atzīmē tekstu kā tā noteikumu pārkāpumu, tas var glabāt šo tekstu līdz diviem (2) gadiem un pārbaudes rezultātu līdz septiņiem (7) gadiem, un ilgāk, ja to prasa tiesību akti. Cloudflare pieprasījumu žurnālā nav jautājumu un atbilžu, un to dzēš vēlākais pēc trīsdesmit (30) dienām.
+
+12. Revīzijas
+
+Rediacc dara pieejamu Klientam informāciju, kas vajadzīga, lai apliecinātu atbilstību VDAR 28. pantam, galvenokārt ar rakstiskām atbildēm uz saprātīgām drošības anketām un ar pieejamajiem Rediacc un tā Apakšapstrādātāju revīzijas ziņojumiem un sertifikātiem. Ja ar šo informāciju nepietiek vai to prasa uzraudzības iestāde, Klients drīkst veikt revīziju par saviem līdzekļiem, brīdinot trīsdesmit (30) dienas iepriekš, darba laikā, ne biežāk kā reizi gadā, ievērojot konfidencialitātes pienākumus un tā, lai netraucētu Pakalpojumus vai citus klientus.
+
+13. Atbildība un noteicošie dokumenti
+
+Uz katras puses atbildību saskaņā ar šo DPA attiecas Pakalpojumu sniegšanas noteikumos paredzētie ierobežojumi, izņemot gadījumus, kad Datu aizsardzības tiesību akti to neļauj. Ja šis DPA ir pretrunā ar Pakalpojumu sniegšanas noteikumiem, attiecībā uz Klienta personas datu apstrādi noteicošais ir šis DPA; ja SCC ir pretrunā ar šo DPA, noteicošās ir SCC.
+
+14. Šī DPA avots
+
+Šī DPA daļas ir pārņemtas no dokumenta Common Paper Data Processing Agreement Standard Terms Version 1.1 (commonpaper.com/standards/data-processing-agreement/1.1 <https://commonpaper.com/standards/data-processing-agreement/1.1>), ko publicējis Common Paper, Inc. saskaņā ar licenci Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Teksts ir mainīts: tā uzbūve ir pārveidota, tas ir saīsināts un pielāgots Pakalpojumiem. Common Paper, Inc. neapstiprina un neatbalsta šo DPA.
+
+Jautājumi?
+
+Ja jums ir jautājumi par šo Datu apstrādes līgumu vai vēlaties iebilst pret kādu Apakšapstrādātāju, rakstiet mums uz contact@rediacc.com <mailto:contact@rediacc.com>.

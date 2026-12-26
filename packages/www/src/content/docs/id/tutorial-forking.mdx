@@ -1,0 +1,116 @@
+---
+title: "Membuat Fork Repositori"
+description: "Kloning seluruh repositori (aplikasi, database, file) dalam hitungan detik. Ukuran berapa pun. Tanpa disk tambahan."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 8
+language: id
+sourceHash: "6811b8679315bca8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Membuat fork repositori](/assets/tutorials/tutorial-forking.cast)
+
+# Membuat Fork Repositori
+
+Buat fork seluruh lingkungan produksi (aplikasi, database, file konfigurasi) dalam hitungan detik. Ukuran berapa pun. Tanpa disk tambahan. Buat fork sebanyak yang Anda mau.
+
+Semboyannya: **kloning produksi, tanpa merusak apa pun.**
+
+## Siapkan sesuatu yang bisa hilang
+
+Pertama, beri aplikasi yang berjalan sebuah file agar Anda bisa membuktikan isolasi fork. Buka repo di VS Code, lalu di dalam repo buat file penanda:
+
+```bash
+rdc vscode connect my-app
+```
+
+```bash
+echo "Hello from production" > index.html
+```
+
+Sekarang buat fork-nya.
+
+## Fork
+
+<TutorialStep number={1} />
+
+![Induk bercabang menjadi klon-klon yang mandiri](/img/tutorials/tutorial-forking/slide-1.svg)
+
+Satu perintah. Semuanya dikloning (aplikasi, database, file konfigurasi) dan selesai dalam hitungan detik. Jalankan lagi dan Anda mendapat klon mandiri lainnya.
+
+## Mengapa bisa secepat itu?
+
+![Membagikan tautan folder sama cepatnya, berapa pun ukuran foldernya](/img/tutorials/tutorial-forking/slide-2.svg)
+
+Fork berbagi data yang tidak berubah dengan induknya alih-alih menyalinnya, sehingga ukuran induk tidak memengaruhi lamanya pembuatan fork. Fork baru memakai disk tambahan saat isinya berubah.
+
+![1 GB, 100 GB, 1 TB. Waktunya sama, setiap kali.](/img/tutorials/tutorial-forking/slide-3.svg)
+
+Ini seperti membagikan tautan ke sebuah folder: ukurannya tidak berpengaruh. 1 GB, 100 GB, 1 TB. Waktunya sama, setiap kali.
+
+## Mana yang dipakai bersama, mana yang milik Anda
+
+![Banyak cermin, satu matahari: dasar bersama, perubahan Anda milik Anda](/img/tutorials/tutorial-forking/slide-4.svg)
+
+Anggap repo induk sebagai sumber yang tetap. Fork Anda berawal sebagai tampilan yang sama persis dengannya. Yang Anda tulis ke fork tetap berada di fork. Induk tidak berubah, berapa pun banyaknya fork yang merujuk ke sana.
+
+> Anda tidak bisa memegang matahari, tetapi Anda bisa memegangnya di dalam cermin.
+
+## Bagaimana jika induk berubah kemudian?
+
+![Fork adalah foto yang membeku; induk terus mengalir seperti sungai](/img/tutorials/tutorial-forking/slide-5.svg)
+
+Sekarang bayangkan snapshot. Saat membuat fork, Anda membekukan induk pada saat itu juga. Induk terus bergerak. Fork Anda tidak.
+
+Jika repo induk berubah kemudian, fork Anda tetap seperti semula.
+
+> Anda tidak bisa memegang sungai, tetapi Anda bisa memegangnya dalam sebuah foto.
+
+## Pemakaian disk tetap stabil
+
+![Lima fork dari repo 100 GB, totalnya tetap sekitar 100 GB](/img/tutorials/tutorial-forking/slide-6.svg)
+
+Itu sebabnya disk Anda tidak membengkak. Lima fork dari repo 100 GB? Totalnya tetap sekitar 100 GB. Disk hanya terpakai untuk apa yang Anda ubah di tiap fork.
+
+> Buat lima fork kalau mau. Disk Anda bahkan tidak akan merasakannya.
+
+## Yang *tidak* diwarisi fork: rahasia per repo
+
+Fork adalah salinan disk induk, sehingga apa pun yang disimpan produksi di disk juga ada di fork: file `.env`, kunci di file konfigurasi, kata sandi di volume database. Yang tidak diwarisi fork adalah [rahasia per repo](/id/docs/repositories-secrets) (`rdc repo secret`): rahasia itu tersimpan terpisah dari disk, sehingga fork dimulai dengan daftar rahasia yang kosong. Kredensial produksi yang disimpan di sana tetap di produksi, dan jaringan keluar sebuah fork baru dimulai dengan [kebijakan egress](/id/docs/repositories-limits#fork-egress) `registry`. Tutorial [Mengelola Rahasia](/id/docs/tutorial-managing-secrets) memindahkan kredensial keluar dari disk.
+
+## Verifikasi isolasinya
+
+Tampilkan kedua repo berdampingan:
+
+<TutorialStep number={2} />
+
+Anda akan melihat `my-app` dan `my-app:experiment` berjalan bersamaan. Di repo asli, file penanda masih persis di tempat Anda meninggalkannya:
+
+<TutorialStep number={3} />
+
+Sekarang lakukan perubahan yang merusak, tetapi hanya di dalam fork:
+
+<TutorialStep number={4} />
+
+Kembali ke repo asli dan periksa:
+
+<TutorialStep number={5} />
+
+File penanda masih ada di sini, tidak tersentuh. Perubahan fork tetap di fork. Image yang sama, daemon Docker terpisah, sistem file terpisah.
+
+## Bersihkan
+
+Setelah selesai, cukup hapus fork-nya:
+
+<TutorialStep number={6} />
+
+Repo asli tetap persis seperti semula. **Buat fork, bereksperimen, rusakkan, hapus.** Tanpa risiko.
+
+---
+
+Berikutnya: [Isolasi Fork dalam Praktik](/id/docs/tutorial-fork-isolation).

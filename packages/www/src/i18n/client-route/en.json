@@ -9,6 +9,62 @@
     }
   },
   "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Cancel contracts here",
+        "intro": "Here you can cancel a paid plan without signing in. The plan then runs until the end of the time you have already paid for. You get an email with the date and time at once.",
+        "button": "Cancel now",
+        "declaration": "I cancel the contract named below.",
+        "doneTitle": "Your cancellation has arrived",
+        "otherAsk": "Did you order as a private person in the last 14 days?"
+      },
+      "withdraw": {
+        "title": "Withdraw from contract",
+        "intro": "If you ordered as a private person, you can withdraw within 14 days, without a reason. If the last day is a weekend or a holiday, the next working day counts. You get an email with the date and time at once.",
+        "button": "Confirm withdrawal",
+        "declaration": "I withdraw from the contract named below.",
+        "doneTitle": "Your withdrawal has arrived",
+        "otherAsk": "Would you like to end a plan that has been running for longer?"
+      },
+      "fields": {
+        "name": "Name",
+        "accountEmail": "Email address of your account",
+        "contractRef": "Invoice or contract number (optional)",
+        "cause": "Kind of cancellation",
+        "reason": "Reason",
+        "when": "End of the contract",
+        "day": "Day",
+        "receiptEmail": "Another email address for the confirmation (optional)"
+      },
+      "hints": {
+        "accountEmail": "With it we find your contract.",
+        "contractRef": "It is on your invoice. We find the contract without it too.",
+        "receiptEmail": "Otherwise the confirmation goes to the address of your account."
+      },
+      "cause": {
+        "ordinary": "Ordinary cancellation",
+        "forCause": "Cancellation for good cause"
+      },
+      "when": {
+        "earliest": "As early as possible",
+        "day": "On a certain day"
+      },
+      "sending": "Sending...",
+      "errors": {
+        "required": "Please enter your name and the email address of your account.",
+        "day": "Please choose the day.",
+        "failed": "That did not arrive. Please try again, or send us an email."
+      },
+      "done": {
+        "mail": "We have sent you a confirmation by email. You can also save it here.",
+        "noMail": "We have received it, but the email has not left yet. Please save the confirmation here.",
+        "save": "Save confirmation",
+        "received": "Received",
+        "reference": "Reference",
+        "next": "The owner of the account also gets an email with a button that carries it out at once. If the button is not used, one of us does it. In both cases your declaration counts from the time shown above."
+      },
+      "byMail": "You can also write to us:"
+    },
     "downloads": {
       "meta": {
         "title": "Download Rediacc CLI for All Platforms | Rediacc",
@@ -47,13 +103,32 @@
       },
       "installation": {
         "title": "Installation Instructions",
-        "cli": "CLI: Download the file for your system. On Linux/macOS, open a terminal and run chmod+x filename to make it runnable. Then move it to /usr/local/bin."
+        "cli": "CLI: Download the file for your system. On Linux/macOS, open a terminal and run 'chmod +x filename' to make it runnable. Then move it to /usr/local/bin."
       },
+      "closedPlaces": "This software contains encryption. European Union law forbids its supply to, and its use in, Russia, Belarus and North Korea. Licenses are not issued there.",
       "requirements": {
         "title": "System Requirements",
         "windows": "Windows 10 or later (64-bit)",
         "macos": "macOS 11 (Big Sur) or later",
         "linux": "Modern Linux distribution with glibc 2.28+"
+      },
+      "mobile": {
+        "title": "Unsigned test builds",
+        "description": "Test builds of the Rediacc mobile app, built from the latest main branch. They are not signed and not in the App Store or Google Play yet, so compare the SHA-256 checksum before installing.",
+        "checksum": "SHA-256 checksum",
+        "pending": "Not published yet",
+        "androidApk": {
+          "name": "Android debug APK",
+          "note": "Installs directly on an Android phone or emulator."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (unsigned)",
+          "note": "The format Google Play takes. For testing, use it with bundletool."
+        },
+        "iosSimulator": {
+          "name": "iOS Simulator build",
+          "note": "A zipped .app for the Simulator in Xcode. It does not run on an iPhone."
+        }
       }
     },
     "install": {

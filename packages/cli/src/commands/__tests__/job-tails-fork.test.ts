@@ -34,6 +34,7 @@ const mockAddRepository = vi.hoisted(() => vi.fn());
 const mockRemoveRepository = vi.hoisted(() => vi.fn());
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
+    listRepositories: vi.fn(() => Promise.resolve([])),
     getCurrent: vi.fn().mockResolvedValue({ resources: { repositories: { app: {} } } }),
     getRepository: mockGetRepository,
     getRepositoryKey: (ref: string) => Promise.resolve(ref),
@@ -51,11 +52,13 @@ vi.mock('../../services/config/network-id-discovery.js', async (importOriginal) 
 vi.mock('../../utils/repo-target.js', () => ({
   resolveRepoRef: () =>
     Promise.resolve({ name: 'app', repoKey: 'app', machineName: 'm1', tag: 'latest' }),
+}));
+vi.mock('../../utils/repo-ref-local.js', () => ({
   resolveRepoRefLocal: () =>
     Promise.resolve({ name: 'app', repoKey: 'app', machineName: 'm1', tag: 'latest' }),
 }));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: new Proxy({}, { get: (_t, p) => String(p) }),
 }));
 vi.mock('../../services/machine/machine-connection.js', () => ({
@@ -117,7 +120,7 @@ const { setCommandJobDeps } = await import('../../services/jobs/command-job.js')
 const { TicketStore } = await import('../../services/jobs/ticket-store.js');
 const executorFactory = await import('../../services/executor/executor-factory.js');
 const outputModule = await import('../../services/core/output.js');
-const { registerRepoForkCommand } = await import('../repo-fork.js');
+const { handleForkAction, registerRepoForkCommand } = await import('../repo-fork.js');
 const { registerRepoBranchingCommands } = await import('../repo-branching.js');
 
 type Executed = Record<string, unknown> & { functionName: string; jobSteps?: { name: string }[] };
@@ -221,7 +224,11 @@ describe('repo fork --up (the compound class: one repository_fork job carries th
     expect(jobCalls.map((o) => o.functionName)).toEqual(['repository_fork']);
     expect(jobCalls[0].params).toMatchObject({ up: true, grand: 'g-app', repo_name: 'app:w' });
     expect(upCalls).toEqual([]);
-    expect(stepNames(jobCalls[0])).toEqual(['rollbackFork', 'identityRefresh', 'postRepoUpTasks']);
+    expect(stepNames(jobCalls[0])).toEqual([
+      'rollbackFork',
+      'identityRefresh',
+      'postRepoUpTasks-guarded',
+    ]);
     expect(onlyTicket().steps.map((s) => s.name)).toEqual(stepNames(jobCalls[0]));
     expect(onlyTicket().stepsDone).toEqual([]);
     expect(mockRefreshIdentityFor).not.toHaveBeenCalled();
@@ -238,7 +245,7 @@ describe('repo fork --up (the compound class: one repository_fork job carries th
     expect(mockRefreshIdentityFor).toHaveBeenCalledTimes(1);
     expect(mockPostRepoUpTasks).toHaveBeenCalledTimes(1);
     expect(mockReconcile).not.toHaveBeenCalled();
-    expect(onlyTicket().stepsDone).toEqual(['identityRefresh', 'postRepoUpTasks']);
+    expect(onlyTicket().stepsDone).toEqual(['identityRefresh', 'postRepoUpTasks-guarded']);
   });
 
   it('a failed fork runs no success tail', async () => {
@@ -255,7 +262,7 @@ describe('repo fork --up (the compound class: one repository_fork job carries th
 describe('repo fork --checkpoint --up (the successor class: forkUp is a step, not a client second leg)', () => {
   it('under --background plans forkUp on the ticket and starts no repository_up', async () => {
     answer = BACKGROUND;
-    await runFork(['--tag', 'w', '--checkpoint', '--up']);
+    await handleForkAction('app', 'w', { machine: 'm1', checkpoint: true, up: true });
 
     expect(jobCalls.map((o) => o.functionName)).toEqual(['repository_fork']);
     expect(jobCalls[0].params).toMatchObject({ checkpoint: true });
@@ -263,19 +270,19 @@ describe('repo fork --checkpoint --up (the successor class: forkUp is a step, no
     expect(stepNames(jobCalls[0])).toEqual([
       'rollbackFork',
       'identityRefresh',
-      'forkUp',
-      'postRepoUpTasks',
+      'forkUp-guarded',
+      'postRepoUpTasks-guarded',
     ]);
     expect(upCalls).toEqual([]);
     expect(onlyTicket().stepsDone).toEqual([]);
   });
 
   it('control: followed, the successor starts exactly one repository_up for the fork', async () => {
-    await runFork(['--tag', 'w', '--checkpoint', '--up']);
+    await handleForkAction('app', 'w', { machine: 'm1', checkpoint: true, up: true });
 
     expect(upCalls.map((o) => o.functionName)).toEqual(['repository_up']);
     expect(upCalls[0].params).toMatchObject({ repository: 'app:w', mount: true, grand: 'g-app' });
-    expect(onlyTicket().stepsDone).toContain('forkUp');
+    expect(onlyTicket().stepsDone).toContain('forkUp-guarded');
   });
 });
 
@@ -317,10 +324,10 @@ describe('repo checkout (one repository_fork job, with advanceHeadCommit as a st
     expect(stepNames(jobCalls[0])).toEqual([
       'rollbackFork',
       'identityRefresh',
-      'advanceHeadCommit',
+      'advanceHeadCommit-guarded',
     ]);
     const ticket = onlyTicket();
-    expect(ticket.steps.map((s) => s.name)).toContain('advanceHeadCommit');
+    expect(ticket.steps.map((s) => s.name)).toContain('advanceHeadCommit-guarded');
     expect(ticket.stepsDone).toEqual([]);
     // Only the registration of the new fork was written; the tip is not.
     expect(mockAddRepository).toHaveBeenCalledTimes(1);
@@ -335,7 +342,7 @@ describe('repo checkout (one repository_fork job, with advanceHeadCommit as a st
     );
     expect(tips).toHaveLength(1);
     expect(tips[0][0]).toBe('app:w');
-    expect(onlyTicket().stepsDone).toContain('advanceHeadCommit');
+    expect(onlyTicket().stepsDone).toContain('advanceHeadCommit-guarded');
   });
 });
 

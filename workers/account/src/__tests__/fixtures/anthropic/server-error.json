@@ -1,0 +1,10 @@
+{
+  "source": "documented",
+  "from": "platform.claude.com/docs/en/api/errors (the page names status and type, the message is ours), read 2026-12-24",
+  "status": 500,
+  "headers": {
+    "content-type": "application/json",
+    "request-id": "req_documented"
+  },
+  "body": "{\"type\": \"error\", \"error\": {\"type\": \"api_error\", \"message\": \"An unexpected error has occurred internal to Anthropic's systems.\"}, \"request_id\": \"req_documented\"}"
+}

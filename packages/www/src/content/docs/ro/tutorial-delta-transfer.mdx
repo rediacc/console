@@ -1,0 +1,54 @@
+---
+title: "Transfer delta"
+description: "Prima trimitere către alt sistem copiază totul; fiecare trimitere ulterioară transferă numai blocurile modificate, automat."
+category: "Tutorials"
+tags:
+  - backup
+  - storage
+subcategory: advanced
+order: 17
+language: ro
+sourceHash: "ce0065704f6c7d18"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: transfer delta](/assets/tutorials/tutorial-delta-transfer.cast)
+
+# Transfer delta
+
+Trimiteți un depozit pe alt sistem de două ori. Prima trimitere transferă totul. A doua transferă numai ce s-a schimbat: aceeași comandă, fără opțiuni, fără evidențe de ținut. Și nu trebuie să ne credeți pe cuvânt, deoarece rezultatul trimiterii arată exact cât a transferat.
+
+## Blocuri, nu octeți
+
+![Blocuri, nu octeți](/img/tutorials/tutorial-delta-transfer/slide-1.svg)
+
+După prima trimitere, CLI-ul păstrează pe ambele sisteme o imagine de bază identică și nemodificabilă. Trimiterea următoare compară blocurile cu această bază și trimite numai diferența.
+
+## Pasul 1: trimiterea de referință
+
+<TutorialStep number={1} />
+
+Rezultatul o spune clar: `2.0 GB transferred in 44.4s (full)`. A fost transferată întreaga imagine, iar pe ambele părți a fost păstrată o bază delta identică.
+
+## Pasul 2: faceți o mică modificare
+
+<TutorialStep number={2} />
+
+## Pasul 3: trimiteți diferența
+
+<TutorialStep number={3} />
+
+Aceeași comandă, un rând foarte diferit: `50.8 MB transferred in 5.7s (delta vs base ..., image 2.0 GB)`. S-au modificat cincizeci de megaocteți, deci s-au transferat cam cincizeci de megaocteți dintr-o imagine de doi gigaocteți.
+
+## Pasul 4: sincronizate, în câteva secunde
+
+<TutorialStep number={4} />
+
+Ambele sisteme conțin același depozit, actualizat cu un cost care depinde de modificare, nu de dimensiune. Backupurile orare de la un sistem la altul nu mai sunt scumpe.
+
+> Aveți nevoie de control explicit? `--delta-base <guid>` fixează baza de comparație, iar `--strategy` alege algoritmul delta pe blocuri. Implicit, ambele sunt stabilite automat.
+
+---
+
+Mai departe: [Gestionarea stocării](/ro/docs/tutorial-storage-management).

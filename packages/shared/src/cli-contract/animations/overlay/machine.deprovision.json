@@ -1,0 +1,111 @@
+{
+  "command": "machine deprovision",
+  "family": "machine-lifecycle",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "none",
+  "steps": [
+    {
+      "id": "inspect",
+      "titleKey": "console.animations.machine.deprovision.steps.inspect.title",
+      "detailKey": "console.animations.machine.deprovision.steps.inspect.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    },
+    {
+      "id": "destroy",
+      "titleKey": "console.animations.machine.deprovision.steps.destroy.title",
+      "detailKey": "console.animations.machine.deprovision.steps.destroy.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    },
+    {
+      "id": "release-slot",
+      "titleKey": "console.animations.machine.deprovision.steps.release-slot.title",
+      "detailKey": "console.animations.machine.deprovision.steps.release-slot.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    },
+    {
+      "id": "cleanup",
+      "titleKey": "console.animations.machine.deprovision.steps.cleanup.title",
+      "detailKey": "console.animations.machine.deprovision.steps.cleanup.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    },
+    {
+      "id": "repos",
+      "titleKey": "console.animations.machine.deprovision.steps.repos.title",
+      "detailKey": "console.animations.machine.deprovision.steps.repos.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "<name>",
+      "required": true
+    },
+    "repos": {
+      "from": "config",
+      "path": "repo keys placed on the machine (repoKeysPlacedOn)",
+      "required": false
+    },
+    "archiveRepos": {
+      "from": "args",
+      "path": "--archive-repos",
+      "required": false
+    },
+    "force": {
+      "from": "args",
+      "path": "--force",
+      "required": false
+    },
+    "activatedMachineId": {
+      "from": "machine-state",
+      "path": "machine id read over SFTP before the destroy",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.machine.deprovision.end.succeeded.badge",
+      "summaryKey": "console.animations.machine.deprovision.end.succeeded.summary"
+    },
+    "failed": {
+      "summaryKey": "console.animations.machine.deprovision.end.failed.summary",
+      "leftBehind": "backend-check",
+      "cleanup": "machine deprovision {machine} --force"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "destroyCloudMachine runs readActivatedMachineId, the OpenTofu destroy, the DNS and config cleanup, the call that takes the machine off the plan and the tofu state cleanup inline in the CLI; each reports through outputService only and none emits step_start or step_done (packages/cli/src/services/tofu/provision.ts:322-340).",
+    "Without --force the command asks `(y/N)` on stdin (packages/cli/src/commands/machine/provision.ts:95), so a served run cannot answer the prompt; the console must pass --force after its own destructive preview.",
+    "release-slot is best effort: POST /account/api/v1/licenses/machines/<id>/remove (private/account/src/routes/machine-actions.ts:133); a failure warns and the run still ends succeeded, which the end state cannot yet express without a step_retry or warning event.",
+    "With --force a failed tofu destroy only warns and the config record is still removed, so a run can end succeeded while the cloud VM remains; no left_behind check reports it.",
+    "There is no abort path for the inline tofu destroy (no job), so cancel none; run_cancellable is never emitted."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/tofu/provision.ts:381",
+      "packages/cli/src/services/tofu/provision.ts:389",
+      "packages/cli/src/services/tofu/provision.ts:392",
+      "packages/cli/src/services/tofu/provision.ts:404",
+      "packages/cli/src/services/tofu/provision.ts:407",
+      "packages/cli/src/services/tofu/provision.ts:314",
+      "packages/cli/src/services/account/licensed-machines.ts:206",
+      "private/account/src/routes/machine-actions.ts:133",
+      "packages/cli/src/commands/machine/provision.ts:93",
+      "packages/cli/src/commands/machine/provision.ts:99",
+      "packages/cli/src/commands/machine/provision.ts:26"
+    ]
+  }
+}

@@ -42,6 +42,21 @@ export interface ConfigServerResponse<T> {
   newServerToken?: string;
 }
 
+/** The server's head of a config as a version 409 reports it. */
+export interface ConfigConflictHead {
+  currentVersion: number;
+  lastModified: string;
+  updatedBy: string | null;
+}
+
+/** A 409 `config_moved`: where the isolation ceremony moved the config, and whether this account holds a passkey slot there. */
+export interface ConfigMovedTarget {
+  storeId: string;
+  configId: string;
+  teamId: string | null;
+  slot: boolean;
+}
+
 export class ConfigServerError extends Error {
   constructor(
     message: string,
@@ -54,23 +69,82 @@ export class ConfigServerError extends Error {
      */
     public readonly newServerToken?: string,
     /** A 409 `precondition_failed`: the commitment keys the server refused (blinded in envelope v3). */
-    public readonly mismatchedPaths?: string[]
+    public readonly mismatchedPaths?: string[],
+    /** A 409 `config_exists_for_team` or `config_name_taken`: the config the team already holds, or the one holding the name. */
+    public readonly existingConfigId?: string,
+    /** A 409 version conflict: the server's current version, its time and its author. */
+    public readonly head?: ConfigConflictHead,
+    /** A 409 `config_moved`: the store the config now lives in. */
+    public readonly moved?: ConfigMovedTarget
   ) {
     super(message);
     this.name = 'ConfigServerError';
   }
 }
 
+/** The head a 409 body names, or undefined when it names none or a malformed one. */
+function conflictHeadFrom(parsed: {
+  currentVersion?: unknown;
+  lastModified?: unknown;
+  updatedBy?: unknown;
+}): ConfigConflictHead | undefined {
+  if (typeof parsed.currentVersion !== 'number' || typeof parsed.lastModified !== 'string') {
+    return undefined;
+  }
+  return {
+    currentVersion: parsed.currentVersion,
+    lastModified: parsed.lastModified,
+    updatedBy: typeof parsed.updatedBy === 'string' ? parsed.updatedBy : null,
+  };
+}
+
 /** The ConfigServerError for an inner status of 400 or more, carrying what the error body names. */
 function serverErrorFrom(
   status: number,
-  parsed: { error?: string; code?: string; newServerToken?: string; mismatchedPaths?: unknown }
+  parsed: {
+    error?: string;
+    code?: string;
+    newServerToken?: string;
+    mismatchedPaths?: unknown;
+    configId?: unknown;
+    storeId?: unknown;
+    teamId?: unknown;
+    slot?: unknown;
+    currentVersion?: unknown;
+    lastModified?: unknown;
+    updatedBy?: unknown;
+  }
 ): ConfigServerError {
   const msg = parsed.error ?? `Config server returned HTTP ${status}`;
   const paths = Array.isArray(parsed.mismatchedPaths)
     ? parsed.mismatchedPaths.filter((p): p is string => typeof p === 'string')
     : undefined;
-  return new ConfigServerError(msg, status, parsed.code, parsed.newServerToken, paths);
+  const existingConfigId =
+    (parsed.code === 'config_exists_for_team' || parsed.code === 'config_name_taken') &&
+    typeof parsed.configId === 'string'
+      ? parsed.configId
+      : undefined;
+  const moved =
+    parsed.code === 'config_moved' &&
+    typeof parsed.storeId === 'string' &&
+    typeof parsed.configId === 'string'
+      ? {
+          storeId: parsed.storeId,
+          configId: parsed.configId,
+          teamId: typeof parsed.teamId === 'string' ? parsed.teamId : null,
+          slot: parsed.slot === true,
+        }
+      : undefined;
+  return new ConfigServerError(
+    msg,
+    status,
+    parsed.code,
+    parsed.newServerToken,
+    paths,
+    existingConfigId,
+    conflictHeadFrom(parsed),
+    moved
+  );
 }
 
 /** Default HTTP method for config server requests. */
@@ -137,6 +211,10 @@ export async function configServerFetch<T = unknown>(
     code?: string;
     newServerToken?: string;
     mismatchedPaths?: unknown;
+    configId?: unknown;
+    currentVersion?: unknown;
+    lastModified?: unknown;
+    updatedBy?: unknown;
   };
 
   // Check the inner HTTP status

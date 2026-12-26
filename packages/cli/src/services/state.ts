@@ -8,7 +8,9 @@
 import { DEFAULTS, NETWORK_DEFAULTS } from '@rediacc/shared/config';
 import { repoDockerHost, repoDockerSocketPath } from '@rediacc/shared/config/runtime-paths';
 import { configService } from './config/config-resources.js';
+import { machineNotFoundError } from './config/machine-lookup.js';
 import { readSSHKey } from './renet/renet-execution.js';
+import { repoDatastorePath } from './repo/repo-location.js';
 
 /** Generic mutation result */
 interface MutationResult {
@@ -99,8 +101,7 @@ class LocalVaultProvider implements VaultProvider {
     const localConfig = await configService.getLocalConfig();
     const machine = localConfig.machines[machineName];
     if (!machine) {
-      const available = Object.keys(localConfig.machines).join(', ');
-      throw new Error(`Machine "${machineName}" not found. Available: ${available}`);
+      throw await machineNotFoundError(machineName, localConfig.machines);
     }
 
     const sshPrivateKey =
@@ -131,7 +132,9 @@ class LocalVaultProvider implements VaultProvider {
           `Repository "${repositoryName}" not found. Available: ${available || '(none)'}`
         );
       }
-      const datastore = machine.datastore ?? NETWORK_DEFAULTS.DATASTORE_PATH;
+      // The session opens in the datastore the repo lives on: its folder, its environment and the key line on the machine all name that one.
+      const datastore = await repoDatastorePath(repositoryName, machine.datastore);
+      machineVault.datastore = datastore;
       // A repo with no network id gets no socket here; getSSHConnectionDetails refuses it rather than aim the session at the host's system Docker.
       if (repoConfig.networkId !== undefined) {
         machineVault.dockerHost = repoDockerHost(repoConfig.networkId);

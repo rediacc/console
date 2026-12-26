@@ -1,0 +1,46 @@
+{
+  "command": "vscode unexpose",
+  "family": "traffic",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "remove-editor",
+      "titleKey": "console.animations.cmd.vscode-unexpose.steps.remove-editor.title",
+      "emits": ["renet_run"],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    }
+  ],
+  "data": {
+    "repo": { "from": "args", "path": "ref", "required": true },
+    "machine": { "from": "machine-state", "path": "placement.machine", "required": true }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.vscode-unexpose.badge.unexposed",
+      "summaryKey": "console.animations.cmd.vscode-unexpose.end.succeeded",
+      "next": "vscode expose {name}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.vscode-unexpose.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet repository_vscode_unexpose is one `docker rm -f` with no StepTimer, so the step has no emitter.",
+    "No client plan step runs for unexpose (the plan is empty), and the success line is printed by the CLI after the job."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/executor/command-kind-session.ts:46",
+      "packages/cli/src/commands/vscode-expose.ts:75",
+      "packages/cli/src/commands/vscode-expose.ts:87",
+      "packages/cli/src/commands/vscode-expose.ts:93",
+      "private/renet/pkg/functions/commands/repository.go:74",
+      "private/renet/cmd/renet/repository_vscode.go:345"
+    ]
+  }
+}

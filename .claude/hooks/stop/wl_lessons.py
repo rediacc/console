@@ -17,9 +17,11 @@ POINTERS. One grammar, `<kind>:<token>`, for `worklist.py --hint-resolve` and fo
 
 from __future__ import annotations
 
+import contextlib
 import importlib
 import pathlib
 import re
+import sys
 
 import wl_planrec as PR
 
@@ -88,13 +90,23 @@ def pointer_problem(root, pointer, registry=None, memory_dir=None):
             tr, reg = registry or shared_registry(root, memory_dir)
             why = tr.pointer_problem(reg, "%s:%s" % (kind, token))
         except Exception as exc:  # an unloadable resolver is a dead pointer, never a crash
-            return "%s:%s could not be resolved (%s)" % (kind, token, exc)
+            return "%s:%s could not be resolved (%s: %s)" % (
+                kind,
+                token,
+                type(exc).__name__,
+                exc,
+            )
         return "the pointer %s" % why.rstrip(".") if why else None
     if kind in ("trap", "commit"):
         try:
             ok, detail = PR.resolve(root, kind, token)
         except Exception as exc:  # a resolver failure is a dead pointer, never a crash
-            return "%s:%s could not be resolved (%s)" % (kind, token, exc)
+            return "%s:%s could not be resolved (%s: %s)" % (
+                kind,
+                token,
+                type(exc).__name__,
+                exc,
+            )
         return None if ok else "%s:%s does not resolve -- %s" % (kind, token, detail)
     # test: no TRAPS counterpart
     rel, _sep, name = token.partition("::")
@@ -152,7 +164,7 @@ class Ctx:
         self._trapguard = None
 
     def registry(self):
-        """The shared resolver pair, built once per sweep. Raises when it cannot be loaded; `pointer_problem` turns that into a dead pointer."""
+        """The shared resolver pair, built once per sweep. Raises when it cannot be loaded; `enforcer_state` names that failure and `pointer_problem` turns its own into a dead pointer."""
         if self._registry is None:
             self._registry = shared_registry(self.root, self.memory_dir)
         return self._registry
@@ -189,13 +201,17 @@ def _commit_touches_a_test(root, token):
     return any(is_test_path(n) for n in names.splitlines())
 
 
-def _loads(ctx):
-    """True when the shared resolver loads, so `enforcer_state` can reuse its registry; a failure falls back to `pointer_problem`, which reports it as the dead pointer's reason."""
-    try:
-        ctx.registry()
-    except Exception:
-        return False
-    return True
+def _say_registry_failed(ctx, pointer, exc):
+    """One stderr line per sweep naming why the shared resolver did not load. Never raises: a closed or missing stderr cannot carry the line, and a ctx that refuses the marker only means the line repeats."""
+    if getattr(ctx, "_registry_failure_said", False):
+        return
+    with contextlib.suppress(AttributeError, TypeError):
+        ctx._registry_failure_said = True
+    with contextlib.suppress(OSError, ValueError, AttributeError):
+        sys.stderr.write(
+            "wl_lessons: shared resolver did not load for %s, resolving without the sweep's copy (%s: %s)\n"
+            % (pointer, type(exc).__name__, exc)
+        )
 
 
 def enforcer_state(root, pointer, ctx, _trail=frozenset()):
@@ -203,12 +219,14 @@ def enforcer_state(root, pointer, ctx, _trail=frozenset()):
     kind, _sep, token = pointer.partition(":")
     kind, token = kind.strip(), token.strip()
     if kind in POINTER_KINDS and token:
-        why = pointer_problem(
-            root,
-            pointer,
-            registry=ctx.registry() if kind in SHARED_KINDS and _loads(ctx) else None,
-            memory_dir=ctx.memory_dir,
-        )
+        registry = None
+        if kind in SHARED_KINDS:
+            # The sweep's cached resolver, when it loads. When it does not, `pointer_problem` loads its own and its answer is the verdict: a dead pointer whose reason names that failure, or a live one after a failure that did not repeat. The failure seen HERE is named on stderr either way, once per sweep, because the second outcome would otherwise leave no trace of it.
+            try:
+                registry = ctx.registry()
+            except Exception as exc:
+                _say_registry_failed(ctx, pointer, exc)
+        why = pointer_problem(root, pointer, registry=registry, memory_dir=ctx.memory_dir)
     else:
         return False, False, "%r is not one of %s" % (pointer, ", ".join(ENFORCED_KINDS))
     if why:
@@ -227,8 +245,12 @@ def enforcer_state(root, pointer, ctx, _trail=frozenset()):
         # The guard's own test rule, the one `guard:` is judged by: a sibling test-<stem>.py that names it, or both hook-case directions. A `file:` pointer reaches here without it, so it is asked again; a mention in some other test proves nothing.
         try:
             tested = not ctx.registry()[1].guard_liveness(stem)
-        except Exception:
-            tested = False
+        except Exception as exc:
+            return (
+                True,
+                False,
+                "guard %s test state unreadable (%s: %s)" % (stem, type(exc).__name__, exc),
+            )
         return True, tested, "guard %s %s" % (stem, "has a test" if tested else "has no test")
     if kind == "hook":
         suite = ctx.trapguard_text()
@@ -249,8 +271,12 @@ def enforcer_state(root, pointer, ctx, _trail=frozenset()):
             import wl_reggate as RG
 
             tested = bool(RG.gate_reachable(PR._package_scripts(root), token, root))
-        except Exception:
-            tested = False
+        except Exception as exc:
+            return (
+                True,
+                False,
+                "gate %s reachability unreadable (%s: %s)" % (token, type(exc).__name__, exc),
+            )
         state = "runs in npm run ci" if tested else "is not reachable from npm run ci"
         return True, tested, "gate %s %s" % (token, state)
     if kind == "test":

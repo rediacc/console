@@ -2,14 +2,15 @@
 """Control harness for block_push_with_unrecorded_reviews.
 
 Each case is a REAL repository with an `origin/main` and a branch, in a state the guard has to judge: an unreviewed commit, a review that is not committed, an open high finding, a hand-edited record, a reviewer in flight, a review that failed once and twice, and the clean branch the guard must let through. The guard runs through dispatch.py exactly as settings.json runs it. The model is never called: review files are written by `wl_review.run_review` with
-an in-process fake reviewer, and the hand edit is a byte change of the kind `block_review_file_edit` exists to refuse.
+an in-process fake reviewer, and the hand edit is a byte change of the kind `block_guarded_path_edit` exists to refuse.
 
 Then the guard's DEFECT is planted in-process and the refusal cases MUST fail, which is the proof they can.
+
+THE DRAFT PUSH (operator ruling #48709b8c, 2026-12-05, F3). A push of the development branch carried by an open DRAFT console PR, sent to the console's GitHub remote, is admitted with an open blocking finding when every commit has a well-formed, committed review; one stderr line names the admitted findings. It is still refused for an uncovered commit, a malformed record or an uncommitted review, and an open finding still refuses when the PR is ready or absent, on another remote, or when the push targets `main`. A `gh` stub on PATH answers `pr list --head <branch>` from `$FX_GH_PRS` and exits 1 for any other call, so no case reaches GitHub. DRAFT_DEFECT (the admission dropped) must flip the admit case, and the controls show `wl_review.check_state`, which `wl_review.py --check` (the ready-flip precondition) and block_admin_merge read, still refuses the open finding.
 
     test-block_push_with_unrecorded_reviews.py
 """
 
-import ast
 import importlib
 import importlib.util
 import json
@@ -20,6 +21,11 @@ import subprocess
 import sys
 import tempfile
 import typing
+
+import _hookpath
+
+from rediacc_hooks.guards import _edit_suite
+from rediacc_hooks.wellknown import GH_ORIGIN, GH_REPO
 
 HERE = pathlib.Path(__file__).resolve()
 DISPATCH = str(HERE.parents[1] / "dispatch.py")
@@ -262,6 +268,195 @@ CASES = [
 ]
 
 
+# ---- the draft push (operator ruling #48709b8c, F3) --------------------------------------
+GH_ORIGIN_URL = "%s/%s.git" % (GH_ORIGIN, GH_REPO)
+GH_STUB = r"""#!/usr/bin/env python3
+import json, os, pathlib, sys
+a = sys.argv[1:]
+if a[:2] == ["pr", "list"] and "--head" in a:
+    head = a[a.index("--head") + 1]
+    store = pathlib.Path(os.environ.get("FX_GH_PRS", "/nonexistent"))
+    rows = json.loads(store.read_text()) if store.is_file() else []
+    print(json.dumps([r for r in rows if r["headRefName"] == head]))
+    sys.exit(0)
+sys.exit(1)
+"""
+ADMITTED = "admitted on the draft push"
+FLIP_NEEDLE = "--review-mark <me>"
+
+
+def world_high_unrecorded(rv, repo, sha):
+    """An open high finding whose review file is finished but not committed."""
+    rv.run_review(repo, "console", sha, BRANCH, reviewer=fake(HIGH), log=lambda _m: None)
+
+
+DRAFT_CASES = [
+    # (name, world, open PRs {branch: isDraft}, origin on the console's GitHub, command, refusal needle or None, stderr needle or None)
+    (
+        "draft: an open high finding, every review committed",
+        world_high,
+        {BRANCH: True},
+        True,
+        "git push origin %s" % BRANCH,
+        None,
+        ADMITTED,
+    ),
+    (
+        "draft: a later refused push voids the admission line",
+        world_high,
+        {BRANCH: True, "main": True},
+        True,
+        "git push origin %s && git push origin %s:main" % (BRANCH, BRANCH),
+        "--review-mark <me>",
+        None,
+    ),
+    (
+        "draft: HEAD of the dev branch with an open finding",
+        world_high,
+        {BRANCH: True},
+        True,
+        "git push origin HEAD",
+        None,
+        ADMITTED,
+    ),
+    (
+        "draft: a clean branch pushes with no admission line",
+        world_clean,
+        {BRANCH: True},
+        True,
+        "git push origin %s" % BRANCH,
+        None,
+        None,
+    ),
+    (
+        "draft: the PR is ready, not a draft",
+        world_high,
+        {BRANCH: False},
+        True,
+        "git push origin %s" % BRANCH,
+        "--review-mark <me>",
+        None,
+    ),
+    (
+        "draft: no open PR for the branch",
+        world_high,
+        {},
+        True,
+        "git push origin %s" % BRANCH,
+        "--review-mark <me>",
+        None,
+    ),
+    (
+        "draft: another remote than the console",
+        world_high,
+        {BRANCH: True},
+        False,
+        "git push origin %s" % BRANCH,
+        "--review-mark <me>",
+        None,
+    ),
+    (
+        "draft: a push to main",
+        world_high,
+        {BRANCH: True, "main": True},
+        True,
+        "git push origin %s:main" % BRANCH,
+        "--review-mark <me>",
+        None,
+    ),
+    (
+        "draft: an uncovered commit",
+        world_unreviewed,
+        {BRANCH: True},
+        True,
+        "git push origin %s" % BRANCH,
+        "UNREVIEWED console",
+        None,
+    ),
+    (
+        "draft: an uncommitted review with an open finding",
+        world_high_unrecorded,
+        {BRANCH: True},
+        True,
+        "git push origin %s" % BRANCH,
+        "UNRECORDED 1",
+        None,
+    ),
+    (
+        "draft: a hand-edited record",
+        world_hand_edited,
+        {BRANCH: True},
+        True,
+        "git push origin %s" % BRANCH,
+        "MALFORMED",
+        None,
+    ),
+]
+
+
+def draft_world(base, world, prs, console_origin, store, rv):
+    repo, sha = make_repo(base, "repo")
+    world(rv, repo, sha)
+    if console_origin:
+        git(repo, "remote", "set-url", "origin", GH_ORIGIN_URL)
+    rows = [
+        {"number": 40 + n, "isDraft": d, "headRefName": b} for n, (b, d) in enumerate(prs.items())
+    ]
+    store.write_text(json.dumps(rows), encoding="utf-8")
+    return repo
+
+
+def run_drafts(base, rv, runner, store, flips_only=False):
+    """Failures over DRAFT_CASES; with `flips_only` only the admit cases run, and each must now be refused."""
+    fails = 0
+    for n, (name, world, prs, console_origin, cmd, want, note) in enumerate(DRAFT_CASES):
+        if flips_only and not (want is None and note):
+            continue
+        case_dir = base / ("draft%02d" % n)
+        case_dir.mkdir()
+        repo = draft_world(case_dir, world, prs, console_origin, store, rv)
+        rc, text = runner(repo, cmd)
+        blocked = rc != 0
+        if flips_only:
+            # Refused for the reason the admission exists to lift, never by a crash that happens to exit nonzero.
+            ok = blocked and FLIP_NEEDLE in text
+        elif want is None:
+            # The admission line names the findings and destinations, never the push argv (a remote URL in it can carry a credential).
+            ok = not blocked and (
+                (note in text and "git push" not in text) if note else ADMITTED not in text
+            )
+        else:
+            ok = blocked and want in text and ADMITTED not in text
+        fails += not ok
+        print(
+            "%-58s want=%-8s %s"
+            % (
+                ("planted: " if flips_only else "") + name,
+                "BLOCKED" if flips_only or want is not None else "allowed",
+                "ok" if ok else "*** FAIL *** " + text[:400],
+            )
+        )
+    return fails
+
+
+def draft_controls(base, rv, store):
+    """The ready flip (`wl_review.py --check`) and the merge (block_admin_merge) read `check_state`: the open finding the draft push admits still refuses there."""
+    case_dir = base / "control"
+    case_dir.mkdir()
+    repo = draft_world(case_dir, world_high, {BRANCH: True}, True, store, rv)
+    reasons, _lines = rv.check_state(repo, BRANCH)
+    ok = "blocking" in reasons
+    print(
+        "%-58s want=%-8s %s"
+        % (
+            "control: check_state refuses the admitted finding",
+            "BLOCKED",
+            "ok" if ok else "*** FAIL *** %r" % reasons,
+        )
+    )
+    return 0 if ok else 1
+
+
 def payload(repo, cmd):
     return json.dumps({"tool_name": "Bash", "cwd": str(repo), "tool_input": {"command": cmd}})
 
@@ -280,23 +475,7 @@ def via_dispatch(repo, cmd):
     return p.returncode, p.stdout + p.stderr
 
 
-def _outside_defect(src: str, *names: str) -> str:
-    """`src` with every top-level `DEFECT` (or named) assignment removed, so a needle search cannot be satisfied by the declaration that names it.
-
-    `old in src` alone stays true after the guarded line is deleted, because the declaration itself contains the text it plants (measured 2026-10-05).
-    """
-    wanted = names or ("DEFECT",)
-    cut = [
-        n
-        for n in ast.parse(src).body
-        if isinstance(n, ast.Assign)
-        and any(isinstance(t, ast.Name) and t.id in wanted for t in n.targets)
-    ]
-    return "\n".join(
-        line
-        for i, line in enumerate(src.split("\n"), 1)
-        if not any(n.lineno <= i <= (n.end_lineno or n.lineno) for n in cut)
-    )
+_outside_defect = _edit_suite.outside_defect
 
 
 def defect_runner(name="DEFECT"):
@@ -305,7 +484,7 @@ def defect_runner(name="DEFECT"):
     good = importlib.import_module("rediacc_hooks.guards." + STEM)
     old, new = getattr(good, name)
     src = pathlib.Path(str(good.__file__)).read_text(encoding="utf-8")
-    if old not in _outside_defect(src, "DEFECT", "TWO_TREE_DEFECT"):
+    if old not in _outside_defect(src, "DEFECT", "TWO_TREE_DEFECT", "DRAFT_DEFECT"):
         raise SystemExit("the DEFECT no longer applies to the guard outside its own declaration")
     ns: dict[str, typing.Any] = {"__name__": "broken_" + STEM, "__file__": good.__file__}
     exec(compile(src.replace(old, new), str(good.__file__), "exec"), ns)
@@ -451,6 +630,7 @@ def run_two_trees(base, runner, flips_only=False):
 def main():
     scratch = tempfile.mkdtemp(prefix="push-reviews-")
     old_tmp = os.environ.get("TMPDIR")
+    old_path = os.environ.get("PATH", "")
     try:
         # The reviewer's locks, slots and logs live under TMPDIR; give the whole run its own, removed afterwards.
         os.environ["TMPDIR"] = os.path.join(scratch, "tmp")
@@ -480,7 +660,25 @@ def main():
             % ("every flipping case moved" if not unmoved else "%d case(s) did not move" % unmoved)
         )
         fails += unmoved
+        stub_dir = pathlib.Path(scratch, "stub")
+        stub_dir.mkdir()
+        (stub_dir / "gh").write_text(GH_STUB, encoding="utf-8")
+        (stub_dir / "gh").chmod(0o755)
+        os.environ["PATH"] = "%s:%s" % (stub_dir, old_path)
+        store = pathlib.Path(scratch, "fx-gh-prs.json")
+        os.environ["FX_GH_PRS"] = str(store)
+        draft_dir = pathlib.Path(scratch, "draft")
+        draft_dir.mkdir()
+        fails += run_drafts(draft_dir, rv, via_dispatch, store)
+        fails += draft_controls(draft_dir, rv, store)
+        draft_planted = pathlib.Path(scratch, "draft-planted")
+        draft_planted.mkdir()
+        fails += run_drafts(
+            draft_planted, rv, defect_runner("DRAFT_DEFECT"), store, flips_only=True
+        )
     finally:
+        os.environ["PATH"] = old_path
+        os.environ.pop("FX_GH_PRS", None)
         if old_tmp is None:
             os.environ.pop("TMPDIR", None)
         else:

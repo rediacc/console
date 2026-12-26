@@ -1,0 +1,57 @@
+{
+  "command": "cluster snapshot list",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-snapshots",
+      "titleKey": "console.animations.cmd.cluster-snapshot-list.steps.read-snapshots.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "print",
+      "titleKey": "console.animations.cmd.cluster-snapshot-list.steps.print.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "cluster": {
+      "from": "args",
+      "path": "cluster",
+      "required": true
+    },
+    "snapshots": {
+      "from": "output",
+      "path": "datastore_snapshot_list",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.cluster-snapshot-list.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.cluster-snapshot-list.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "The datastore_snapshot_list job emits no step events; only the printCapturedJson ticket step is a real key.",
+    "No error_code in the failure; the CLI throws a plain Error naming the failed function and machine (cluster-job.ts:103)."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/cluster/cluster-snapshot.ts:141",
+      "packages/cli/src/services/cluster/cluster-snapshot.ts:146",
+      "packages/cli/src/services/cluster/cluster-snapshot.ts:154",
+      "packages/cli/src/services/jobs/steps-conversions-machine.ts:259",
+      "private/renet/pkg/functions/commands/datastore.go:207"
+    ]
+  }
+}

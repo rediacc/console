@@ -6,7 +6,7 @@
  *
  * - Commands with `mcp` field are auto-derived as MCP tools from the Commander tree.
  * - Commands with `mcpExcludeReason` are explicitly excluded from MCP.
- * - Commands with `grandGuard`/`forkBlocked` are enforced by assertCommandPolicy().
+ * - Commands with `grandGuard`/`forkBlocked`/`agentBlocked` are judged by the CLI decision step (utils/command-policy.ts enforceRootCommand) through decide().
  */
 
 interface McpMeta {
@@ -21,19 +21,50 @@ interface McpMeta {
   excludeOptions?: string[];
   /** Commander positional args, or options by long name, that are optional in CLI but required in MCP. */
   requiredArgs?: string[];
-  /** Always append these raw argv fragments to the command (e.g., ['--force']). */
+  /** Always append these raw argv fragments to the command (e.g., ['--yes']). */
   appendArgs?: string[];
+  /** The stdio server runs the tool only after the person at the client confirmed that call; the yes of the model does not count. */
+  asksPerson?: true;
 }
+
+/**
+ * Where an MCP tool is served (PLAN-rmcp-local-mcp Design 2-3, decision D57).
+ *
+ * - `proxy`: served by the hosted MCP Worker through the executor today. Exactly the tools whose contract command is `proxyCapable`; scripts/generate-mcp-registry.ts refuses a disagreement either way.
+ * - `executor`: not proxy-capable yet, and made to run on the executor against the session config by LM10 of that plan.
+ * - `in-memory`: not proxy-capable yet, and re-implemented by LM10 against the granted config the executor already holds.
+ * - `local`: never served remotely. Admitted only on one of the two bases D57 allows: the tool reads or writes the caller's own disk, or it needs a terminal.
+ *
+ * `reason` is the written verdict; .ci/config/mcp-surface.json records the same verdict per tool, and the coverage test holds the two equal.
+ */
+export type McpSurface =
+  | { kind: 'proxy' }
+  | { kind: 'executor' | 'in-memory'; reason: string }
+  | { kind: 'local'; basis: 'caller-disk' | 'terminal'; reason: string };
+
+const PROXY: McpSurface = { kind: 'proxy' };
 
 export interface CommandMeta {
   /** Block grand (non-fork) repos in agent mode. Override: REDIACC_ALLOW_GRAND_REPO */
   grandGuard?: boolean;
+  /**
+   * The command makes a new grand repo named by `namePositional`, so an agent needs a grand-repo
+   * opt-in naming it (decide.ts rule 7). Override: REDIACC_ALLOW_GRAND_REPO, or a grant's
+   * `allowGrandRepos`; an ops-VM placement is exempt.
+   */
+  createsGrand?: { namePositional: string; nameOption?: string };
   /** Block fork repos, command is nonsensical on interim fork environments */
   forkBlocked?: boolean;
   /** Absolute agent block, command is fundamentally incompatible with agent usage. No override. */
   agentBlocked?: boolean;
+  /**
+   * Only reads the repo it names and writes a new one (a fork); the named repo is never changed, so the AI chat's grand-repo hold does not apply and the command runs without an approval card.
+   */
+  readsGrandOnly?: boolean;
   /** MCP tool metadata. If present, auto-derive an MCP tool from Commander. */
   mcp?: McpMeta;
+  /** Where the MCP tool is served; required beside every `mcp` entry (the coverage test refuses one without it). */
+  mcpSurface?: McpSurface;
   /** If set, this command is explicitly excluded from MCP with this reason. */
   mcpExcludeReason?: string;
 }
@@ -47,12 +78,15 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   // ── Detached jobs (they survive the connection that started them) ────── Reading a job's spool is safe. Cancelling stops real work and gc destroys logs, so both are destructive and both auto-confirm via --yes. `job logs --follow` only ends when the job does, which an agent cannot usefully block on, so it is hidden: an agent polls `job status` instead.
 
   'job list': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   'job status': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   'job logs': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: false,
       idempotent: true,
@@ -66,23 +100,27 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       'An agent cannot usefully block until the job ends; poll with job_status and job_logs.',
   },
   'job cancel': {
+    mcpSurface: PROXY,
     mcp: { destructive: true, idempotent: true, timeout: 'write', appendArgs: ['--yes'] },
   },
   'job gc': {
+    mcpSurface: PROXY,
     mcp: { destructive: true, idempotent: true, timeout: 'write', appendArgs: ['--yes'] },
   },
   // Dismissing drops this config's local ticket records (it never touches the machine's spool), so it is destructive to that record only and auto-confirms like gc.
   'job dismiss': {
+    mcpSurface: PROXY,
     mcp: { destructive: true, idempotent: true, timeout: 'write', appendArgs: ['--yes'] },
   },
 
   'machine status': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: false,
       idempotent: true,
       timeout: 'read',
       descriptionOverride:
-        'Get connection details (ip, user, port, datastore), system info, containers (repository resolved to name, original in repository_guid, domain, autoRoute), services (repository resolved to name), repositories (name resolved from GUID, original in guid), and resource usage for a machine',
+        'Get connection details (ip, user, port, datastore), system info, containers (repository resolved to name, original in repository_guid, domain, autoRoute), services (repository resolved to name), repositories (name resolved from GUID, original in guid), and resource usage for a machine. How full the disk is, in percent, comes with storage_health=true',
       excludeOptions: [
         'debug',
         'system',
@@ -101,6 +139,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
 
   // A read-only probe. It was the one leaf with no classification at all, which fails closed (no MCP exposure) but leaves the question open rather than answered.
   'machine health': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   // The repair verbs act on findings (restarts, prune, a repository's own repair() code); they run through the CLI, where the safety classes, the maintenance window and the journal apply, and the local ops refresher calls the CLI the same way.
@@ -109,53 +148,79 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       'Runs fixes on a machine (restarts, prune, repository repair()); use the CLI, where the safety classes, the maintenance window and the journal apply',
   },
   'machine list': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   'machine gpu list': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read', excludeOptions: ['debug'] },
   },
+  // A tool call has no place for a password, so the options of the first login are not in the tool.
   'machine add': {
-    mcp: { destructive: false, idempotent: false, timeout: 'write' },
+    mcpSurface: PROXY,
+    mcp: {
+      destructive: false,
+      idempotent: false,
+      timeout: 'write',
+      excludeOptions: ['password', 'password-env', 'ask-password', 'host-key'],
+    },
+  },
+  'machine fingerprint': {
+    mcpExcludeReason:
+      'Shows a person the fingerprint they compare with their provider before a first login. The comparison is theirs, and an agent could use the command to find out which addresses answer.',
   },
   'machine remove': {
+    mcpSurface: PROXY,
     mcp: { destructive: true, idempotent: false, timeout: 'write', excludeOptions: ['yes'] },
   },
 
   // ── Backup noun (strategies, machine-scoped runs, artifacts) ────────────
   'backup strategy list': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   'backup strategy show': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   'backup run': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: false, timeout: 'write', excludeOptions: ['debug'] },
   },
   'backup status': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read', excludeOptions: ['debug'] },
   },
   'backup cancel': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'write', excludeOptions: ['debug'] },
   },
   'backup list': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read', excludeOptions: ['debug'] },
   },
   'backup restore': {
+    mcpSurface: PROXY,
     grandGuard: true,
+    createsGrand: { namePositional: 'artifact-ref', nameOption: 'as' },
     mcp: { destructive: true, idempotent: false, timeout: 'write', excludeOptions: ['debug'] },
   },
   'backup usage': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   // Applying rewrites the ledger that feeds quota (never deletes data); re-running converges.
   // A dry run or --check changes nothing.
   'backup reconcile': {
+    mcpSurface: PROXY,
     mcp: { destructive: true, idempotent: true, timeout: 'read' },
   },
   'backup manifests': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   'backup retention': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   // The two MUTATIONS opt OUT of MCP. A retention policy decides what the server DELETES, and an agent that narrows one silently discards snapshots the operator meant to keep; `set` also REPLACES every knob rather than merging, so a partial call is a data-loss shape. The read above is fine.
@@ -171,6 +236,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   },
   // A dry run of the policy against the live manifests: it reports which snapshots a prune would delete and deletes nothing.
   'backup retention preview': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   'backup snapshots delete': {
@@ -187,6 +253,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   },
   // The delayed-deletion window (D-immutable). `show` is a read. `set` changes how long a delete waits, so it opts OUT like a retention mutation: a shortening is itself delayed by the server, but an agent should not move the safety window.
   'backup immutability show': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   'backup immutability set': {
@@ -196,6 +263,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   },
   // Cancels a delayed delete: it only keeps data, and repeating it is harmless.
   'backup undelete': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'write' },
   },
   // Samples run for minutes to hours, with a reflink base held on the machine until the verb ends, which no MCP timeout covers.
@@ -206,25 +274,33 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   },
   // Opts IN as a write: it asks the server to delete a corrupt chunk and re-uploads from the machine's anchor.
   'backup repair': {
+    mcpSurface: PROXY,
     mcp: { destructive: true, idempotent: false, timeout: 'write', excludeOptions: ['debug'] },
   },
   // Opts IN as a write: it restores one file to scratch and records the verdict on the server.
   'backup check': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: false, timeout: 'write', excludeOptions: ['debug'] },
   },
-  // Opts IN as a write: it installs a public key, and only --replace ever sends the credential, on stdin.
+  // Opts IN as a write: it installs a public key, and only --replace ever sends the credential, on stdin. Destructive because --replace overwrites the key already installed on the machine, and the previous key is not kept; idempotent because the same key installed twice leaves the same state.
   'backup toc-key sync': {
-    mcp: { destructive: false, idempotent: true, timeout: 'write', excludeOptions: ['debug'] },
+    mcpSurface: PROXY,
+    mcp: { destructive: true, idempotent: true, timeout: 'write' },
   },
   'backup verify': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read', excludeOptions: ['debug'] },
   },
   // Opts IN as a read, like its `verify` sibling: it opens the repository image read-only and lists it, mutating nothing. Idempotent because the same repository yields the same listing until somebody changes the repository, and the walk itself never writes.
   'backup browse': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read', excludeOptions: ['debug'] },
   },
   // Opts IN, unlike the strategy mutations: it is a machine-plane, non-interactive command an agent legitimately runs. NOT idempotent, because each run mints a new snapshot id and charges quota for whatever it uploads; not destructive, because it only ever adds objects (machine grants carry no delete).
+  // Reads the live repo and only adds objects to the store, so it runs without a passkey like a fork (operator ruling ASKED:2026-12-14T08:59Z).
   'backup snapshot': {
+    readsGrandOnly: true,
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: false, timeout: 'write', excludeOptions: ['debug'] },
   },
   'backup strategy set': {
@@ -244,6 +320,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   },
 
   'machine infra show': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: false,
       idempotent: true,
@@ -256,6 +333,8 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   // ══════════════════════════════════════════════════════════════════════ Auto-derived MCP tools (write) ══════════════════════════════════════════════════════════════════════
 
   'repo create': {
+    mcpSurface: PROXY,
+    createsGrand: { namePositional: 'name' },
     mcp: {
       destructive: true,
       idempotent: false,
@@ -265,6 +344,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   },
 
   'repo up': {
+    mcpSurface: PROXY,
     grandGuard: true,
     mcp: {
       destructive: true,
@@ -272,7 +352,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       timeout: 'write',
       repoArg: 'ref',
       descriptionOverride:
-        'Deploy/update a repository (runs Rediaccfile up via renet compose, starts containers). The machine is derived from the ref placement. Use no-start=true to mount/prepare only (first deploy, after backup pull, or after down --unmount) without running up()',
+        'Deploy/update a repository (runs the Rediaccfile up() steps, starts what is not running). Containers that already run unchanged are normally left alone, so this is no restart: for one, call repo_down and then repo_up. The machine is derived from the ref placement. Use no-start=true to mount/prepare only (first deploy, after backup pull, or after down --unmount) without running up()',
       requiredArgs: ['ref'],
       excludeOptions: [
         'all',
@@ -290,6 +370,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   },
 
   'repo down': {
+    mcpSurface: PROXY,
     grandGuard: true,
     mcp: {
       destructive: true,
@@ -297,7 +378,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       timeout: 'write',
       repoArg: 'ref',
       descriptionOverride:
-        'Stop repository Docker containers (runs Rediaccfile down). Does NOT unmount the encrypted volume by default -- repo stays mounted and can be restarted with repo_up. Use unmount=true to also close the LUKS container',
+        'Stop repository Docker containers (runs Rediaccfile down). Does NOT unmount the encrypted volume by default -- repo stays mounted and can be restarted with repo_up. Use unmount=true to also lock the encrypted volume',
       requiredArgs: ['ref'],
       excludeOptions: [
         'all',
@@ -313,6 +394,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   },
 
   'repo delete': {
+    mcpSurface: PROXY,
     grandGuard: true,
     mcp: {
       destructive: true,
@@ -324,7 +406,10 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     },
   },
 
+  // Reads the parent and writes a new fork; the parent is never changed (operator ruling 2026-11-30: forking a grand repo needs no approval).
   'repo fork': {
+    readsGrandOnly: true,
+    mcpSurface: PROXY,
     mcp: {
       destructive: true,
       idempotent: false,
@@ -332,11 +417,12 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       repoArg: 'ref',
       requiredArgs: ['ref'],
       descriptionOverride:
-        'Create a near-instant CoW fork of a repository with a NEW GUID and networkId (fully independent copy). FORK IS CONSTANT-TIME regardless of repo size: BTRFS reflink clones the image so 100 GB and 1 GB repos fork in the same ~seconds, never proportional to repo size. Fork shares the parent name with a different tag (name:tag model, like Docker images). Online forking supported (parent can stay running). Fork gets new auto-route domain. After fork, deploy with repo_up. Fork-of-fork allowed (same base name, different tag). CROSS-MACHINE: fork locally first, then use repo_push to transfer fork to target machine, then repo_up on target.',
+        'Create a near-instant fork of a repository with a NEW GUID and its own network (fully independent copy). It takes seconds at any repo size. Fork shares the parent name with a different tag (name:tag model, like Docker images). Online forking supported (parent can stay running). Fork gets new auto-route domain. After fork, deploy with repo_up. Fork-of-fork allowed (same base name, different tag). CROSS-MACHINE: fork locally first, then use repo_push to transfer fork to target machine, then backup_restore to start it there.',
       excludeOptions: ['debug', 'skip-router-restart'],
     },
   },
   'repo migrate': {
+    mcpSurface: PROXY,
     grandGuard: true,
     mcp: {
       destructive: true,
@@ -346,11 +432,12 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       requiredArgs: ['ref'],
       descriptionOverride:
         'Move a repository to another machine with minimal downtime: a two-phase copy (bulk sync while running, then a short stop + delta sync + start on the destination) with DNS cutover. The repo keeps its identity and secrets. Use repo_push for a backup copy that stays on both machines.',
-      excludeOptions: ['debug', 'skip-router-restart'],
+      excludeOptions: ['debug'],
     },
   },
 
   'repo push': {
+    mcpSurface: PROXY,
     grandGuard: true,
     mcp: {
       destructive: true,
@@ -365,6 +452,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   },
 
   'repo pull': {
+    mcpSurface: PROXY,
     grandGuard: true,
     mcp: {
       destructive: true,
@@ -377,6 +465,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   },
 
   'machine prune': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: true,
       idempotent: true,
@@ -386,6 +475,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   },
   // Restarts every stale repo daemon on the machine (a short outage per repo), destroys no data, and a second run finds nothing stale.
   'machine converge': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: true,
       idempotent: true,
@@ -396,10 +486,12 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
 
   // Restarts renet daemons still running a replaced binary (and with --include-docker each repo's supervisor, a short outage per repo); destroys no data, and a second run finds nothing stale.
   'machine restart-services': {
+    mcpSurface: PROXY,
     mcp: { destructive: true, idempotent: true, timeout: 'write', excludeOptions: ['json'] },
   },
 
   'machine provision': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: true,
       idempotent: false,
@@ -409,16 +501,18 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   },
 
   'machine deprovision': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: true,
       idempotent: false,
       timeout: 'write',
-      excludeOptions: ['debug'],
-      appendArgs: ['--force'],
+      excludeOptions: ['debug', 'force'],
+      asksPerson: true,
     },
   },
 
-  'machine provider add': {
+  'provider add': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: false,
       idempotent: true,
@@ -426,7 +520,8 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     },
   },
 
-  'machine provider remove': {
+  'provider remove': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: true,
       idempotent: true,
@@ -434,7 +529,8 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     },
   },
 
-  'machine provider list': {
+  'provider list': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: false,
       idempotent: true,
@@ -449,33 +545,34 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   // backup restore all are); exclusions are for what an agent must not drive, an interactive TTY, key material, a file upload, or a judgment call a human owes. ══════════════════════════════════════════════════════════════════════
 
   'machine setup': {
+    mcpSurface: PROXY,
     mcp: {
-      destructive: false,
+      destructive: true,
       idempotent: true,
       timeout: 'write',
       descriptionOverride:
-        'Finish onboarding a machine: install renet and prepare it to host repositories.',
+        'Finish onboarding a machine: install the Rediacc server agent and prepare it to host repositories. On a machine already set up it brings an old agent to the current version, and a repository whose Docker daemon still runs an older layout is restarted, which stops its containers for a moment.',
       excludeOptions: ['debug'],
     },
   },
   'machine scan-keys': {
+    mcpSurface: PROXY,
     mcp: {
-      destructive: false,
+      destructive: true,
       idempotent: true,
       timeout: 'write',
       descriptionOverride:
-        "Record the machine's SSH host keys in the local config. Required before any command can reach it.",
-      excludeOptions: ['debug'],
+        "Record the machine's SSH host keys in the config, in place of the ones it holds. Required before any command can reach the machine; dry_run only shows them.",
     },
   },
-  // ★ OPERATOR-RULED (unmapped by spec §5; ruled 2026-07-13): EXCLUDE both. `infra push` PROVISIONS CLOUD VMs AND SPENDS REAL MONEY. `infra set` is the loaded gun that `push` fires. An agent must not be able to both arm and pull.
+  // ★ OPERATOR-RULED (unmapped by spec §5; ruled 2026-07-13): EXCLUDE both. `infra push` changes the machine's proxy and the public DNS records, and `infra set` writes what `push` applies, so an agent must not be able to do either.
   'machine infra set': {
     mcpExcludeReason:
-      'Sets the infra block that `machine infra push` then acts on, which provisions cloud resources and spends real money. Arming and firing are both operator decisions.',
+      'Sets the infra block that `machine infra push` then acts on, which changes the proxy of the machine and its public DNS records. Both are operator decisions.',
   },
   'machine infra push': {
     mcpExcludeReason:
-      'Applies the infra block to the machine: provisions cloud resources, public DNS and TLS. It spends real money and changes what the world can reach.',
+      'Applies the infra block to the machine: proxy, router, certificates and public DNS records. It changes what the world can reach.',
   },
   // ★ OPERATOR-RULED (ASKED:2026-10-28T13:29Z, "Bar both from MCP"): EXCLUDE both. `access set` binds a key to a machine and `access push` writes that binding into the machine's authorized_keys, so an agent must not be able to widen or apply who can log in. `access show` stays callable.
   'machine access set': {
@@ -491,22 +588,30 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcpExcludeReason:
       'Unbinds an SSH key from a machine, which changes who `machine access push` lets in. Access changes are an operator decision.',
   },
+  // First contact takes a root password and installs the organization's SSH trust line; an agent must not hold either.
+  'machine enrol': {
+    mcpExcludeReason:
+      'Logs in with a first-contact password and installs the SSH trust line on a machine. Who can log in is an operator decision.',
+  },
   'machine access show': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   // ★ OPERATOR-RULED: the cert cache is KEY MATERIAL. `clear` DESTROYS it. Only `status`, which returns no material, is agent surface. (These are #61's trio: they were declared destructive precisely so the console would confirm them; that is not a licence to also hand them to an agent.)
-  'machine infra cert pull': {
+  'machine infra tls pull': {
     mcpExcludeReason:
       'Moves TLS key material into the local cert cache. Key material is not agent surface.',
   },
-  'machine infra cert push': {
+  'machine infra tls push': {
     mcpExcludeReason: 'Moves TLS key material onto the machine. Key material is not agent surface.',
   },
-  'machine infra cert status': {
+  // The cache is `state.certCache` of the config itself, which syncs, so the executor holding the session config reads the same cache (EXECUTOR_SERVED).
+  'machine infra tls status': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
-  'machine infra cert clear': {
-    mcpExcludeReason: 'Destroys cached TLS key material. Irreversible, and it is key material.',
+  'machine infra tls clear': {
+    mcpExcludeReason: 'Removes the cached TLS key material. Key material is not agent surface.',
   },
 
   // Archived-record bookkeeping (config-plane; see COMMAND_PLANES).
@@ -538,6 +643,10 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     grandGuard: true,
     mcpExcludeReason: 'Requires local filesystem paths on the MCP host. Run it from the CLI.',
   },
+  'repo import-check': {
+    mcpExcludeReason:
+      "Reads the caller's own Docker, services or source tree, or a machine that holds no repository. Run it from the CLI.",
+  },
   'repo sync status': {
     mcpExcludeReason: 'Requires local filesystem paths on the MCP host. Run it from the CLI.',
   },
@@ -559,12 +668,26 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   },
 
   'config list': {
+    mcpSurface: {
+      kind: 'local',
+      basis: 'caller-disk',
+      reason:
+        "Lists the config files on the caller's own disk; a session holds exactly one granted config.",
+    },
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
+  // `--reveal` prints decrypted secrets and the handler refuses it to an agent at run time (config.ts applyRevealGate), so the tool does not advertise it.
   'config show': {
-    mcp: { destructive: false, idempotent: true, timeout: 'read' },
+    mcpSurface: PROXY,
+    mcp: { destructive: false, idempotent: true, timeout: 'read', excludeOptions: ['reveal'] },
   },
   'config current': {
+    mcpSurface: {
+      kind: 'local',
+      basis: 'caller-disk',
+      reason:
+        "Names the config file the caller's own install selects, with its file path and token file state.",
+    },
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   // Same intent as the ASKED:2026-10-28T13:29Z ruling on `machine access set|push`: the config access writers declare the keys and source ranges every machine binding installs, so they change who may log in. `list` reads them and stays callable.
@@ -581,9 +704,15 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       'Sets the config-wide source ranges access keys may log in from. Access changes are an operator decision.',
   },
   'config access list': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   'config audit log': {
+    mcpSurface: {
+      kind: 'local',
+      basis: 'caller-disk',
+      reason: "Reads the audit log file on the caller's own disk.",
+    },
     mcp: {
       destructive: false,
       idempotent: true,
@@ -592,6 +721,11 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     },
   },
   'config audit verify': {
+    mcpSurface: {
+      kind: 'local',
+      basis: 'caller-disk',
+      reason: "Verifies the hash chain of the audit log file on the caller's own disk.",
+    },
     mcp: {
       destructive: false,
       idempotent: true,
@@ -612,9 +746,10 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcpExcludeReason: 'Rewrites a damaged config from backup; the operator must see what changed.',
   },
   'config prune': {
-    // ★ SPEC-MANDATED: spec/03 §5 grants mcp(write, idempotent) and withholds only --purge-archived (which drops EVERY archived record regardless of grace). I had excluded the whole leaf by inference; the spec is narrower and better, prune is a safe, idempotent cleanup, and only its nuclear option is agent-inappropriate.
+    mcpSurface: PROXY,
+    // Idempotent: a second run finds nothing left to remove. Destructive, because a run deletes expired certificates, archives and dangling refs from the config file and none of that is recoverable by the tool. Only --purge-archived is withheld from agents: it drops EVERY archived record regardless of grace (spec/03 section 5.1).
     mcp: {
-      destructive: false,
+      destructive: true,
       idempotent: true,
       timeout: 'write',
       excludeOptions: ['purge-archived'],
@@ -628,30 +763,125 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcpExcludeReason: 'Reads and rewraps secret field values: key material, not agent surface.',
   },
 
-  credits: {
+  'legal credits': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: false,
       idempotent: true,
       timeout: 'read',
-      descriptionOverride: 'Show the remaining credit balance for this account.',
+      descriptionOverride:
+        'Show the third-party components bundled with rdc, with their versions, licenses and source archive URLs.',
     },
   },
 
   version: {
+    mcpSurface: {
+      kind: 'local',
+      basis: 'caller-disk',
+      reason: "Reports the CLI build installed on the caller's own machine and its update channel.",
+    },
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
-  legal: {
+  'legal terms': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
+  },
+  completion: {
+    mcpExcludeReason:
+      'Prints a shell completion script for an interactive terminal; an MCP client completes nothing and reads the command list from its own tools.',
   },
   // Files a report with the account service: a write, and never idempotent (each send can consume the daily limit).
   'feedback report': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: false, timeout: 'write' },
   },
   'feedback list': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   'feedback show': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
+  },
+  // Forensics (PLAN-forensics-investigation D7, D8): the two reads of the caller's disk are local tools, the three account reads run on the executor with the single-use read ticket an open investigation mints (FI11) and refuse without one, the three writes stay out.
+  'incident status': {
+    mcpSurface: PROXY,
+    mcp: { destructive: false, idempotent: true, timeout: 'read' },
+  },
+  'incident export': {
+    mcpSurface: {
+      kind: 'local',
+      basis: 'caller-disk',
+      reason: "Writes the incident's evidence directory to the caller's own disk.",
+    },
+    mcp: { destructive: false, idempotent: true, timeout: 'write' },
+  },
+  'forensics verify': {
+    mcpSurface: {
+      kind: 'local',
+      basis: 'caller-disk',
+      reason: "Verifies the hash chains of an evidence directory on the caller's own disk.",
+    },
+    mcp: {
+      destructive: false,
+      idempotent: true,
+      timeout: 'read',
+      descriptionOverride:
+        'Recompute the audit day-file hash chain and the signed forensics batch chains of an evidence directory (an rdc incident export directory) and list every gap and edit. Batch signatures verify only under machine keys from outside the directory: machine-key entries, else the keys the account server pinned for the incident the directory names. Exits 1 on any gap or edit.',
+    },
+  },
+  'repo flows': {
+    mcpSurface: PROXY,
+    mcp: { destructive: false, idempotent: true, timeout: 'read' },
+  },
+  'repo opens': {
+    mcpSurface: PROXY,
+    mcp: { destructive: false, idempotent: true, timeout: 'read' },
+  },
+  'incident declare': {
+    mcpExcludeReason:
+      'Changes evidence state: needs the incident:manage scope and a step-up of an owner or admin, so an assistant does not run it; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.',
+  },
+  'incident close': {
+    mcpExcludeReason:
+      'Changes evidence state: needs the incident:manage scope and a step-up of an owner or admin, so an assistant does not run it; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.',
+  },
+  'forensics level': {
+    mcpExcludeReason:
+      'Switches the forensic capture level of a repository on its machine, the containment step of an incident; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.',
+  },
+
+  // Curated advisories (PLAN-ai-security-fixes-mobile CL1). The three read verbs are assistant tools: the chat answers "which advisories apply, and is this repository exposed" from their output (Design F8 runs `advisory check` in an unlocked session), and none of them changes a machine, a repository or the advisory store. `advisory import` stays out (below).
+  'advisory list': {
+    mcpSurface: PROXY,
+    mcp: { destructive: false, idempotent: true, timeout: 'read' },
+  },
+  'advisory show': {
+    mcpSurface: PROXY,
+    mcp: {
+      destructive: false,
+      idempotent: true,
+      timeout: 'read',
+      requiredArgs: ['advisory-id'],
+    },
+  },
+  'advisory check': {
+    mcpSurface: PROXY,
+    mcp: {
+      destructive: false,
+      idempotent: true,
+      timeout: 'read',
+      requiredArgs: ['advisory-id'],
+    },
+  },
+  // Stack labels (PLAN-ai-security-fixes-mobile SL2).
+  'stack propose': {
+    mcpExcludeReason:
+      'The label proposal is approved by the user in the portal (Design D3); an assistant tool that proposes labels without that approval panel would skip the approval.',
+  },
+  'advisory import': {
+    mcpExcludeReason:
+      "Stores an advisory feed file from the caller's own disk into the caller's local advisory store.",
   },
 
   'cluster rehearse': {
@@ -665,11 +895,16 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
 
   // rdc server (PLAN-enterprise-tenants C7): status is a read; the rest install, restart or print the server's keys.
   'server status': {
+    mcpSurface: {
+      kind: 'local',
+      basis: 'caller-disk',
+      reason: "Finds the server through the caller's own local install record.",
+    },
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   'server install': {
     mcpExcludeReason:
-      'Long interactive install that registers machines, mints a licence and prints a one-time key bundle; use the CLI.',
+      'Long interactive install that registers machines, mints a license and prints a one-time key bundle; use the CLI.',
   },
   'server upgrade': {
     mcpExcludeReason: 'Forks, replaces the image and restarts the account server; use the CLI.',
@@ -682,11 +917,11 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcpExcludeReason:
       'Pulls and saves several GB of images with the local Docker and writes them to disk; use the CLI.',
   },
-  'server licence mint': {
+  'server cert mint': {
     mcpExcludeReason:
       "Mints a delegation certificate under the caller's login for a box's key; use the CLI.",
   },
-  'server licence': {
+  'server cert apply': {
     mcpExcludeReason:
       'Mints a delegation certificate and restarts the account server; use the CLI.',
   },
@@ -698,33 +933,42 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcpExcludeReason: 'Config value deletion: use CLI directly',
   },
   'config reconcile': {
+    mcpSurface: PROXY,
     mcp: {
-      destructive: false,
+      destructive: true,
       idempotent: true,
       timeout: 'write',
       descriptionOverride:
-        'Rebuild the local state bucket from machine truth (renet list all). Fixes stale datastore-attach and routing data; run this when a derived-machine op reports a state mismatch (exit 12).',
+        'Rebuild the local state bucket from what the machine reports. Fixes stale datastore-attach and routing data; run this when a derived-machine op reports a state mismatch (exit 12).',
       // --accept-observed rewrites a DECLARATION (promote-class human decision);
       // an agent hitting a placement conflict should surface it, not resolve it.
-      excludeOptions: ['debug', 'accept-observed'],
+      excludeOptions: ['accept-observed'],
     },
   },
   'config import-machine': {
     mcpExcludeReason:
       'Copies a machine and its repositories between named configs; config mutation, use CLI directly',
   },
-  'config rotate-cek': {
+  'vault rotate-key': {
     mcpExcludeReason:
       'Rotates the org config-encryption key; destructive and human-driven (portal wizard).',
   },
   'config ssh': {
     mcpExcludeReason: 'SSH key management: writes key material to config, use CLI directly',
   },
-  'config remote': {
+  'config master-password': {
+    mcpExcludeReason:
+      'Sets the master password of a config: the password comes from a prompt or a file, never from a tool call, use CLI directly',
+  },
+  'config seal': {
+    mcpExcludeReason:
+      'Changes how a config is sealed on disk: a device-local storage choice, use CLI directly',
+  },
+  vault: {
     mcpExcludeReason: 'Remote config management: interactive browser flow, use CLI directly',
   },
 
-  // ══════════════════════════════════════════════════════════════════════ Policy-only entries (no MCP tools, enforced by assertCommandPolicy) ══════════════════════════════════════════════════════════════════════
+  // ══════════════════════════════════════════════════════════════════════ Policy-only entries (no MCP tools, judged by the CLI decision step) ══════════════════════════════════════════════════════════════════════
 
   'repo admin template apply': {
     grandGuard: true,
@@ -745,12 +989,19 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   },
   'repo admin autostart enable': { grandGuard: true, forkBlocked: true },
   'repo admin autostart disable': { grandGuard: true, forkBlocked: true },
+  'repo exact-browse': {
+    mcpExcludeReason:
+      'Keeps a disk key usable by root while the repository is mounted; human decision.',
+  },
+  'repo exact-browse enable': { grandGuard: true },
+  'repo exact-browse disable': { grandGuard: true },
   // Promote swaps a validated fork into production under the parent's name. Spec §5.4 [P0-DECIDED] makes it an MCP exclusion: it is exactly the verb an agent should hand back to the operator.
   'repo promote': {
     grandGuard: true,
     mcpExcludeReason: 'Production swap; human decision.',
   },
   'repo health': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: false,
       idempotent: true,
@@ -765,6 +1016,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       "Runs a repository's own repair() code, operator-only ones after a prompt; use the CLI, where the classes and the prompt apply",
   },
   'repo status': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: false,
       idempotent: true,
@@ -776,6 +1028,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   },
 
   'repo list': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: false,
       idempotent: true,
@@ -784,6 +1037,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     },
   },
   'repo cat': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: false,
       idempotent: true,
@@ -793,7 +1047,10 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       excludeOptions: ['debug', 'skip-router-restart'],
     },
   },
+  // The MCP tools the Checkpoints and history docs page names.
+  // docs-proof: checkpoint-mcp-tools
   'repo diff': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: false,
       idempotent: true,
@@ -804,6 +1061,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     },
   },
   'repo commit': {
+    mcpSurface: PROXY,
     grandGuard: true,
     mcp: {
       destructive: true,
@@ -812,7 +1070,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       repoArg: 'ref',
       requiredArgs: ['ref', 'message'],
       descriptionOverride:
-        'Freeze a mounted working fork into a new immutable commit (git-like). Records message/author/parent in the commit and advances the working fork tip. The commit refuses to mount; check it out to get a writable copy.',
+        'Freeze a mounted working fork into a new immutable commit (git-like). Records message/author/parent in the commit and advances the working fork tip. The commit refuses to mount; check it out to get a writable copy. It only saves the data as it is now: the message is a label and nothing in it is carried out, so a commit never resizes, promotes, upgrades or restores anything.',
       excludeOptions: ['debug'],
     },
   },
@@ -821,19 +1079,21 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcpExcludeReason: 'Config-only ref operation: use CLI directly',
   },
   'repo checkout': {
+    mcpSurface: PROXY,
     grandGuard: true,
     mcp: {
       destructive: true,
       idempotent: false,
       timeout: 'write' as const,
-      repoArg: 'commit-or-branch-ref',
+      repoArg: 'from',
       requiredArgs: ['commit-or-branch-ref', 'tag'],
       descriptionOverride:
-        'Reflink-clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it.',
+        'Instantly clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it.',
       excludeOptions: ['debug', 'skip-router-restart'],
     },
   },
   'repo log': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: false,
       idempotent: true,
@@ -843,7 +1103,9 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       excludeOptions: ['debug'],
     },
   },
+  // docs-proof-end: checkpoint-mcp-tools
   'repo merge': {
+    mcpSurface: PROXY,
     grandGuard: true,
     mcp: {
       destructive: true,
@@ -852,11 +1114,12 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       repoArg: 'ref',
       requiredArgs: ['ref', 'from'],
       descriptionOverride:
-        'Lifecycle-safe merge of a source commit/fork into a target working fork. Refuses a mounted/running target unless --force (which quiesces it first); never mutates a live mount; builds the result in a reflink clone and atomically swaps it in.',
+        'Lifecycle-safe merge of a source commit/fork into a target working fork. Refuses a mounted/running target unless --force (which quiesces it first); never mutates a live mount; builds the result in a separate copy and atomically swaps it in.',
       excludeOptions: ['debug'],
     },
   },
   'repo gc': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: true,
       idempotent: false,
@@ -867,6 +1130,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     },
   },
   'repo admin fsck': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: false,
       idempotent: true,
@@ -895,8 +1159,9 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   // No grandGuard: trim only releases blocks the filesystem already freed (fstrim + dangling-image prune); repo data is untouched, safe on grands. --docker-volumes IS data-destructive (deletes unused volumes), so it is excluded from the MCP surface, CLI only. `ref` is REQUIRED for the MCP tool even though the CLI positional is optional: the no-ref form trims every mounted
   // repository on the machine, and `repoArg` is what the grand guard resolves. Leaving ref omittable (and `machine` exposed) would let an agent run the machine-wide form unguarded across grands. The machine-wide trim stays CLI-only.
   'repo trim': {
+    mcpSurface: PROXY,
     mcp: {
-      destructive: false,
+      destructive: true,
       idempotent: true,
       timeout: 'write',
       repoArg: 'ref',
@@ -914,12 +1179,24 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   'repo policy': {
     mcpExcludeReason: 'Size-policy management changes machine auto-grow behavior. Use CLI directly',
   },
+  // A write freeze answers 503 on a repository's hosts and pauses its write-capable containers, and a route switch serves a grand repository's public routes from a fork (PLAN-ai-security-fixes-mobile RV3, RV4). Both change what the repository's users reach, so they are the operator's call, CLI-only, and an agent is refused on a grand repository unless the operator set REDIACC_ALLOW_GRAND_REPO before the agent started. Thaw and route reset are the undo, left open to an agent like the licence tier leaves them open to a lapsed licence.
+  'repo freeze': {
+    grandGuard: true,
+    mcpExcludeReason: 'Pauses a repository behind a 503 maintenance answer. Use CLI directly',
+  },
+  'repo thaw': {
+    mcpExcludeReason: 'Undo of the CLI-only repo freeze. Use CLI directly',
+  },
+  'repo route': {
+    mcpExcludeReason: "Moves a grand repository's public routes to a fork. Use CLI directly",
+  },
+  'repo route switch': { grandGuard: true },
   // A device grant widens what a repository's containers may reach on the host, so granting and revoking are the operator's call, CLI-only; the read-only `machine gpu list` is exposed.
   'repo gpu': {
     mcpExcludeReason: 'Device grants widen host access for a repository. Use CLI directly',
   },
   // A lifecycle grant widens what a repository's Rediaccfile may reach on the host (a path, or root with no privilege drop), so it is the operator's call, CLI-only; `--root`, and `--path` on a grand repository, are further refused to an agent unless the operator set REDIACC_ALLOW_GRAND_REPO before the agent started.
-  'repo permission': {
+  'repo privilege': {
     mcpExcludeReason: 'Lifecycle grants widen host access for a repository. Use CLI directly',
   },
   // Gate B on the REPO arm of each connect leaf (the place arm is a machine shell,
@@ -927,6 +1204,8 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   // existed in the command tree, so the policy layer and the tree disagreed on the string. Keyed to the real leaves now.
   'term connect': { grandGuard: true },
   'vscode connect': { grandGuard: true },
+  // Exposing the editor exposes a shell in the repo sandbox, so a grand repo is guarded like `vscode connect`; stopping it is always safe.
+  'vscode expose': { grandGuard: true },
 
   // Per-repo secrets, V2 write-only model.
   //
@@ -939,23 +1218,23 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       'Writes (set/unset) require --current/--rotate-secret ceremony, so they stay CLI-only. Reads (list/get) ARE exposed as repo_secret_list and repo_secret_get MCP tools.',
   },
   'repo secret list': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: false,
       idempotent: true,
       timeout: 'read' as const,
       repoArg: 'ref',
       requiredArgs: ['ref'],
-      excludeOptions: ['debug'],
     },
   },
   'repo secret get': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: false,
       idempotent: true,
       timeout: 'read' as const,
       repoArg: 'ref',
       requiredArgs: ['ref'],
-      excludeOptions: ['debug'],
     },
   },
 
@@ -970,7 +1249,17 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   ops: { mcpExcludeReason: 'Local VM provisioning: requires host KVM/QEMU, not remote-operable' },
   doctor: { mcpExcludeReason: 'Diagnoses local CLI installation, not a remote operation' },
   update: { mcpExcludeReason: 'CLI self-update, not a remote operation' },
-  subscription: { mcpExcludeReason: 'License management; local concern.' },
+  preview: {
+    mcpExcludeReason:
+      "Replaces the installed CLI and the machines' renet; an operator switch, not an agent operation",
+  },
+  telemetry: {
+    mcpExcludeReason:
+      "A person's own choice about the usage data of this device; not an agent operation",
+  },
+  auth: { mcpExcludeReason: 'Sign-in of this device; local concern.' },
+  plan: { mcpExcludeReason: 'License management; local concern.' },
+  notices: { mcpExcludeReason: 'Account notices of this sign-in; local concern.' },
   mcp: { mcpExcludeReason: 'The MCP server itself, which cannot recurse' },
 
   // ── Sync requires local filesystem ────────────────────────────────
@@ -983,6 +1272,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
 
   // ── repo logs / repo exec (R2-F14): the first-class replacements for the container side door `term connect` used to carry. These are what make the `term` MCP exclusion honest: an agent that wants a log line or a command run asks for exactly that, instead of asking for an interactive shell.
   'repo logs': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: false,
       idempotent: true,
@@ -992,6 +1282,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     },
   },
   'repo exec': {
+    mcpSurface: PROXY,
     grandGuard: true,
     mcp: {
       destructive: true,
@@ -1006,6 +1297,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   // 2026-07-13 on a GREEN #49 live probe. The data path is proven END TO END on the shipping binary, red-then-green, one variable apart: before the fix the replica's PV resolved to an EMPTY directory and the pod came up `1/1 Running` with NO FailedMount and no error of any kind (a broken replica does not crashloop, it serves nothing, silently). After one `datastore volumes-open`,
   // the same directory held the nonce THE PRIMARY'S POD WROTE BEFORE THE FORK EXISTED, byte-identical. No empty volume, no fresh LUKS format and no default image can produce that value, which is why the nonce was the assertion. spec/03 §5.4 authorizes exactly these three.
   'repo replicate': {
+    mcpSurface: PROXY,
     grandGuard: true,
     mcp: {
       destructive: false,
@@ -1015,10 +1307,11 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       requiredArgs: ['ref'],
       descriptionOverride:
         'Provision read replicas of a repository. Declarative: the replica count is the desired state, so re-running with the same count is a no-op.',
-      excludeOptions: ['debug', 'skip-router-restart'],
+      excludeOptions: ['debug'],
     },
   },
   'repo replicate status': {
+    mcpSurface: PROXY,
     mcp: {
       destructive: false,
       idempotent: true,
@@ -1028,6 +1321,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     },
   },
   'repo replicate remove': {
+    mcpSurface: PROXY,
     grandGuard: true,
     mcp: {
       destructive: true,
@@ -1035,7 +1329,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       timeout: 'write',
       repoArg: 'ref',
       requiredArgs: ['ref'],
-      excludeOptions: ['debug', 'skip-router-restart'],
+      excludeOptions: ['debug'],
     },
   },
   // ★ HELD, and the reason is stated honestly rather than deferred. `refresh` re-forks every replica, which makes it the exact site of #49's back-door hole: a re-fork WITHOUT the LUKS re-open would roll the ENTIRE replica set to empty, on the one command whose whole job is to refresh data. The fix is in and unit-pinned, but the refresh path itself has never been exercised on a
@@ -1071,9 +1365,15 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
 
   // ── Cluster group ──────────────────────────────────────────────────────
   'cluster status': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   'cluster kubeconfig': {
+    mcpSurface: {
+      kind: 'local',
+      basis: 'caller-disk',
+      reason: "Writes the kubeconfig to a 0600 file on the caller's own disk and prints that path.",
+    },
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   // Provisioning/teardown are host-mutating and long-running; keep them out of agent hands by default. Unlike `run`, this family is NOT an absolute block: the operator can deliberately unlock specific clusters (or all, via `*`)
@@ -1140,12 +1440,15 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcpExcludeReason: 'Group; its leaves carry their own dispositions.',
   },
   'datastore list': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   'datastore status': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read', excludeOptions: ['debug'] },
   },
   'datastore snapshot list': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read', excludeOptions: ['debug'] },
   },
 
@@ -1155,6 +1458,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcpExcludeReason: 'Infrastructure snapshot: operator unlock only',
   },
   'cluster snapshot list': {
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
 };

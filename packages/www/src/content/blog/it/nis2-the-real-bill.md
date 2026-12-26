@@ -1,176 +1,125 @@
 ---
-title: Cosa ci hanno detto gli acquirenti nel primo ciclo di audit NIS2
-description: >-
-  Lo stack di conformità a cinque strumenti che le entità mid-market essenziali
-  stanno silenziosamente assemblando nel 2026, cosa consolida un control plane
-  self-hosted, e le voci di costo che restano comunque a carico
-  dell'organizzazione.
+title: "Cosa ci hanno detto gli acquirenti nel primo ciclo di audit NIS2"
+description: "I soggetti NIS2 di fascia media pagano spesso cinque strumenti sovrapposti e non riescono comunque a mostrare test di patch o di ripristino sulla produzione attuale. Una mappa delle voci di spesa che un unico piano di controllo self-hosted può sostituire, e di quelle che restano a budget."
 author: Rediacc
 publishedDate: 2026-05-09T00:00:00.000Z
+updatedDate: 2026-12-17
 category: guide
 tags:
   - nis2
-  - guida-acquisto
-  - conformita
-  - costi
+  - buyer-guide
+  - compliance
+  - cost
   - mid-market
 featured: false
 language: it
-sourceHash: "b1569f9c0bab2b54"
-sourceCommit: 8062f196566d6ba5f90b084e5484cf722b4bdf16
+audience: "CFO, CISO e buyer di soggetti NIS2 di fascia media che rinnovano contratti di backup, DR, dati di test o conformità."
+readerProblem: "Il budget per la conformità paga cinque strumenti sovrapposti, tre contratti e due log di audit, e le lacune su cui un auditor fa domande restano aperte."
+benefit: "Backup, DR, copie della produzione per i test e ripristino in un unico prodotto self-hosted, con meno voci nel registro e un elenco chiaro di ciò che resta a budget."
+proofSource:
+  - packages/www/src/content/docs/en/backup-restore.md
+  - packages/www/src/content/docs/en/backup-restore-verify.md
+  - packages/www/src/content/docs/en/cross-backup.md
+  - packages/www/src/content/docs/en/legal-nis2-dora.md
+  - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
+sourceHash: "bd7593b2502f9cac"
+sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
 
-**Sintesi.** Il primo ciclo di audit NIS2 è ormai alle spalle per l'ondata tedesca. Gli acquirenti con cui abbiamo parlato da dicembre descrivono tutti una variante dello stesso stack: cinque strumenti, tre contratti, due audit log sovrapposti e un gap che non riescono a chiudere. Questo articolo è la versione strutturale di quelle conversazioni. Cosa consolida un control plane self-hosted, cosa rimane comunque nel budget e perché la domanda giusta per il ciclo di rinnovo 2026 non è "costa meno di Veeam?" ma "meno voci nel registro, meno sovrapposizioni, gli stessi gap nominati onestamente."
+> **In breve.** I soggetti NIS2 di fascia media pagano spesso cinque strumenti di sicurezza e di gestione dei dati che si sovrappongono, e non riescono comunque a mostrare a un auditor un test di patch o di ripristino sulla produzione attuale. Sostituire con un unico prodotto self-hosted la parte di quello stack che riguarda il piano dei dati elimina fino a quattro voci di spesa e le relative voci di registro, mentre i costi di GRC, certificazione, formazione, pen test e SOC restano.
+>
+> - **Per chi è:** CFO, CISO e buyer che rinegoziano contratti di backup, DR, dati di test o conformità.
+> - **Il problema:** backup, DR, dati di test, pen test e GRC si acquistano separatamente, si sovrappongono e lasciano aperte le stesse lacune.
+> - **Il risultato:** un solo prodotto per backup, DR, copie della produzione e ripristino, una sola voce di registro per esso e un elenco chiaro di ciò che resta a budget.
+> - **Un numero:** un repository di produzione da 128 GB è stato copiato in 7,2 secondi end to end nel [nostro test PocketOS](/it/blog/i-tested-rediacc-against-the-pocketos-incident), ed è questo che rende sostenibili test settimanali su dati reali.
 
-- Frontier Economics stima il costo annuo della conformità NIS2 a livello UE in EUR 31,2 miliardi. La realtà per organizzazione, nel mid-market, è: "avevamo già uno stack di sicurezza; NIS2 ha reso visibile ciò che mancava."
-- Lo stack a cinque strumenti: backup, DR, mascheramento o dati di test, contratto di pen test, GRC. Ognuno fa una parte del lavoro. Nessuno copre l'intero.
-- Rediacc consolida backup, DR, fork-as-test-data e ripristino istantaneo in un unico control plane con un unico audit log. Non consolida GRC, certificazioni, formazione, MFA aziendale, pen testing, SIEM o SOC.
-- La tabella onesta "resta a tuo carico" è il punto centrale di questo articolo. Un acquirente che la legge e conclude che Rediacc sostituisce Drata deluderà il proprio auditor.
+## Il problema
 
-A dicembre 2025, il BSI tedesco ha emesso 47 diffide formali a entità ritenute in scope per NIS2 ma non registrate. ANSSI in Francia ha avviato un esercizio parallelo. ACN in Italia ha cominciato a contattare circa 2.000 entità che riteneva non registrate. La prima ondata di entità essenziali e importanti mid-market è entrata nel primo ciclo di audit NIS2.
+Nel dicembre 2025 il BSI tedesco ha inviato 47 diffide formali a soggetti che riteneva rientrare nell'ambito di NIS2 ma che non si erano registrati, e l'ANSSI in Francia e l'ACN in Italia hanno avviato iniziative simili. La prima ondata di soggetti di fascia media è entrata nel suo primo ciclo di audit NIS2 con uno stack di sicurezza acquistato quando NIS2 non compariva ancora nelle slide di nessuno.
 
-Da allora abbiamo parlato con circa trenta di loro. Settori diversi, dimensioni diverse, per lo più Germania e Italia con qualche caso nei Paesi Bassi e in Estonia. Le conversazioni si somigliano tutte. Ogni team ha un vendor di backup, un piano DR che potrebbe o non potrebbe essere stato testato, una storia sull'ambiente di staging che è solo parzialmente vera, e un budget procurement approvato prima che NIS2 comparisse su qualsiasi slide.
+### Il numero macro
 
-Questo articolo è la versione strutturale di quelle conversazioni. Cosa viene effettivamente chiesto di firmare a un CFO o a un responsabile acquisti nel 2026, cosa cambia nella fattura un control plane self-hosted, e quale sia l'onesto costo residuo. Non è intenzionalmente un calcolatore TCO. Gli acquirenti con cui parliamo non hanno bisogno di un altro foglio di calcolo; hanno bisogno di una mappa strutturale di dove va il denaro e quali voci si sovrappongono.
+Lo studio 2024 di Frontier Economics per la Commissione europea ha stimato il costo annuo diretto della conformità a NIS2 nell'UE in 31,2 miliardi di euro, distribuiti su circa 160.000 soggetti. Per singola organizzazione si arriva nella fascia tra 150.000 e 250.000 euro, con settore e dimensione a determinare la variazione. Tra il 35 e il 45 percento circa va in strumenti; personale, formazione, certificazione e audit si prendono quasi tutto il resto. Nessun fornitore di strumenti riduce la quota di personale e certificazione, quindi una proposta che promette di dimezzare i costi di NIS2 di solito fa i conti solo sulla voce degli strumenti.
 
-Per l'argomento sul rischio della supply chain dietro l'affermazione "il self-hosted conta", vedere il [post di approfondimento sull'Articolo 21(2)(d)](/it/blog/nis2-supply-chain-self-hosted). Per l'argomento a livello SRE su perché i pen test annuali non bastano più, vedere il [post sull'efficacia continua](/it/blog/nis2-effectiveness-without-theatre). Questo articolo si colloca tra i due, nella conversazione sul budget.
+### Lo stack dei cinque strumenti
 
-## Il numero macro, e cosa significa e non significa
+Uno stack tipico di fascia media comprende cinque categorie. Fasce annuali tipiche per la fascia media:
 
-Lo studio 2024 di Frontier Economics per la Commissione Europea ha quantificato il costo diretto annuo della conformità NIS2 nell'UE in EUR 31,2 miliardi. Il dato è ampiamente citato; è anche ampiamente frainteso.
+1. **Backup.** Da 15.000 a 60.000 euro. Di solito la voce di spesa più vecchia.
+2. **Sito di DR o DR-as-a-service.** Da 8.000 a 35.000 euro. Testato di rado; il runbook è più speranza che abitudine.
+3. **Dati di test o mascheramento.** Da 25.000 a 90.000 euro per gli strumenti con licenza. Molti team ci rinunciano e si affidano allo staging.
+4. **Pen test.** Da 15.000 a 80.000 euro, automatizzato o condotto da persone. La maggior parte dei team lo fa una o due volte all'anno.
+5. **Piattaforma GRC.** Da 12.000 a 60.000 euro, per il registro dei fornitori, l'attestazione dei controlli e la raccolta delle evidenze.
 
-EUR 31,2 miliardi sono distribuiti su circa 160.000 entità essenziali e importanti. Per organizzazione, la media si colloca tra EUR 150.000 e EUR 250.000, con il settore e le dimensioni che spiegano la maggior parte della varianza. Un'entità mid-market essenziale con 250 dipendenti nel manifatturiero o nella sanità si trova verso il limite superiore di quel range. Un'entità importante con 60 dipendenti in un settore meno data-intensive si trova verso il limite inferiore.
+I cinque contratti raramente dialogano tra loro. I log di audit sono separati, i piani di uscita sono scritti separatamente e le revisioni dei fornitori le fanno persone diverse.
 
-La stessa guida ENISA sui costi di implementazione (Allegato IV del Regolamento di esecuzione (UE) 2024/2690) è coerente con il dato Frontier ma lo articola diversamente: circa il 35-45 percento sugli strumenti, il 30-40 percento su personale e formazione, il 15-20 percento su certificazione e audit, il 5-10 percento su retainer per incident response e managed services.
+### Dove si sovrappone e dove lascia lacune
 
-Cosa significa per un CFO che firma il budget 2026: lo strato di tooling vale circa EUR 50.000-120.000 all'anno per il mid-market, a seconda di ciò che è già in essere. Questo strato di tooling è quello che analizzeremo.
+Il backup si sovrappone al DR (la maggior parte dei fornitori di backup vende anche il DR) e ai dati di test (le funzioni di montaggio istantaneo coprono parte del fabbisogno di dati di test). Pen test e test automatizzati vengono venduti sia come alternative sia come complementi. La GRC si integra con tutto, con profondità variabile, e questo solleva la domanda su quale evidenza faccia fede.
 
-Cosa non significa: che acquistare un bundle NIS2-ready risolva il problema. I budget per la formazione del personale e per le certificazioni sono più grandi del budget di tooling per la maggior parte dei team, e nessun vendor di tooling li riduce. Un pitch commerciale che afferma una riduzione del 50 percento dei costi NIS2 quasi sempre fa i calcoli sulla sola voce tooling, non sull'intero programma.
+Le lacune contano di più, perché sono proprio quello che NIS2 porta alla luce:
 
-## Lo stack a cinque strumenti che i team mid-market hanno silenziosamente assemblato
+- **Validazione delle patch su dati di produzione reali.** Gli strumenti di backup testano su un backup recuperato; gli strumenti di mascheramento perdono la configurazione; i pen test di solito puntano allo staging.
+- **Evidenza continua di efficacia.** L'articolo 21(2)(f) si aspetta più di un test annuale, e nessuna delle cinque categorie produce di default evidenze settimanali (vedi [efficacia continua](/it/blog/nis2-effectiveness-without-theatre)).
+- **Proliferazione del registro.** Ogni fornitore porta il proprio DPA, i propri sub-responsabili e il proprio piano di uscita (vedi il [post sulla supply chain](/it/blog/nis2-supply-chain-self-hosted)).
+- **Notifiche ai sensi dell'articolo 23.** Le relazioni a 24 ore, 72 ore e un mese richiedono un SIEM, un SOC e una persona che sappia come presentarle.
 
-Nelle trenta conversazioni con acquirenti, lo stack è lo stesso nel 90 percento dei casi. Cinque categorie, con uno o due vendor nominati per categoria. Le etichette delle categorie sono stabili; le scelte dei vendor variano.
+## Cosa cambia
 
-**1. Vendor di backup.** Veeam Data Platform Foundation o Premium è la risposta prevalente. Cohesity DataProtect, Rubrik Security Cloud, Commvault, Acronis Cyber Protect nelle realtà più piccole. Costo annuo tra EUR 15.000 e EUR 60.000 per il mid-market. Di solito la voce di costo più longeva; precede NIS2 di anni.
+Rediacc copre le categorie del piano dei dati con un unico prodotto che gira sui server del cliente:
 
-**2. Sito DR o DR-as-a-service.** Una regione cloud secondaria con un runbook, una tenancy Veeam Cloud Connect o Rubrik Cloud Vault, oppure un contratto con un provider DR gestito. Costo annuo EUR 8.000-35.000. Raramente testato in pratica; il runbook è solitamente più aspirazionale che operativo.
+- **Backup.** Snapshot pianificati, a caldo o a freddo, verso una seconda macchina o verso lo storage ospitato da Rediacc, che riceve solo dati cifrati. Dopo la prima esecuzione vengono caricati solo i dati modificati, e la conservazione si imposta per repository ([Backup e ripristino](/it/docs/backup-restore)).
+- **DR.** Gli stessi backup si ripristinano su qualsiasi macchina con un Linux supportato raggiungibile via SSH, e `rdc repo migrate shop --to spare` sposta un repository tra macchine. Il sito di DR può essere un altro server a noleggio o un rack on-premise, senza il cloud di un fornitore di DR nel percorso dei dati ([Strategia di backup incrociato](/it/docs/cross-backup)).
+- **Copie della produzione per i test.** Un fork è una copia completa di un repository (dati, configurazioni, container) creata in pochi secondi e isolata dall'originale ([Aggiornamenti senza rischi](/it/docs/risk-free-upgrades)).
+- **Un ripristino dimostrato.** `rdc backup verify shop --restore-test` ripristina uno snapshot con un nome usa e getta e lo confronta, così l'evidenza è un ripristino che ha funzionato, non un file che è stato caricato ([Verificare e riparare i backup](/it/docs/backup-restore-verify)).
 
-**3. Strumento per test data o data masking.** Delphix (ora Perforce DevOps Data) è il riferimento enterprise. Tonic.ai, Redgate Test Data Manager, occasionalmente uno script rsync-and-mask fatto in casa. Costo annuo EUR 25.000-90.000 per le opzioni con licenza. La maggior parte dei team nelle nostre chiamate non ha questa voce; ha quello che spera sia un ambiente di staging sufficientemente buono. La conversazione di audit sull'Articolo 21(2)(e) è ciò che la porta nel budget.
+Sono quattro categorie (backup, DR, dati di test, ripristino istantaneo) in una sola licenza, un solo insieme di decisioni di aggiornamento e una sola voce di registro.
 
-**4. Contratto di pen test.** Un retainer con una società di security testing o una piattaforma autonoma come Pentera o Horizon3.ai. Costo annuo EUR 15.000-50.000 per gli strumenti autonomi, EUR 20.000-80.000 per gli engagement condotti da esperti. La maggior parte dei team ce l'ha. La maggior parte lo fa una o due volte all'anno.
+## Come si presenta
 
-**5. Piattaforma GRC.** Drata, Vanta, OneTrust, AuditBoard, Hyperproof, DataGuard, Kertos. Talvolta un foglio di calcolo artigianale per i team più piccoli. Costo annuo EUR 12.000-60.000. Usata per il registro dei fornitori, l'attestazione del framework di controllo, la raccolta delle evidenze, e (sempre più) il supporto agli audit SOC 2 o ISO 27001.
+Uno scenario di esempio. L'azienda e tutte le cifre sono inventate per mostrare la forma del cambiamento, non sono risultati misurati: un'impresa manifatturiera di 250 dipendenti classificata come soggetto importante, produzione su 4-6 server, un team di sicurezza di tre persone.
 
-Cinque voci, da tre a cinque vendor nominati, tipicamente EUR 75.000-295.000 all'anno prima di personale e formazione. La varianza è ampia ma la struttura è consistente.
+**Prima:**
 
-I cinque contratti spesso non comunicano tra loro. Gli audit log non sono unificati. I piani di uscita sono redatti separatamente. Le revisioni dei vendor vengono condotte separatamente, a volte da responsabili acquisti diversi. Questa è la forma strutturale che NIS2 rende scomoda.
+- Licenza di backup, 24.000 euro all'anno
+- DR-as-a-service dallo stesso fornitore, 12.000 euro all'anno
+- Uno script fatto in casa di dump e copia per i dati di test, senza costi di licenza ma con mezza giornata di un ingegnere ogni due settimane
+- Pen test annuale, 22.000 euro
+- Piattaforma GRC, 18.000 euro all'anno
 
-## Dove si trovano le sovrapposizioni
+**Dopo:**
 
-Ogni categoria nello stack si sovrappone ad almeno un'altra.
+- Un solo abbonamento Rediacc per i workload self-hosted (i piani sono nella [pagina dei prezzi](/it/pricing))
+- I server IaaS esistenti per primario e secondario, già a budget
+- Il pen test e la piattaforma GRC restano com'erano
+- Lo script per i dati di test va in pensione, e la mezza giornata quindicinale dell'ingegnere passa a un'esercitazione settimanale su una copia fresca della produzione
 
-**Backup si sovrappone a DR.** I vendor di backup moderni affermano tutti di supportare il DR. Veeam Data Platform con Cloud Connect è un prodotto DR. Rubrik con Cloud Vault è un prodotto DR. Le due voci di costo spesso pagano capacità adiacenti presso lo stesso vendor. Gli acquirenti che storicamente non hanno consolidato le voci avevano ragioni operative (team separati, SLA separati); sotto l'aspettativa NIS2 di "singola fonte di verità per il ripristino", la motivazione si indebolisce.
+In questo scenario la sezione del registro dei fornitori relativa al piano dei dati scende da cinque voci a due (la licenza software e il provider IaaS), e la gestione del ripristino passa da un test annuale a ripristini settimanali marcati `proven`. Ogni insieme di contratti è diverso; vale la pena fare l'esercizio sui contratti reali prima di qualsiasi decisione.
 
-**Backup si sovrappone ai test data.** Veeam Instant Recovery, Rubrik Live Mount, Cohesity SmartFiles offrono tutti una forma di backup montabile per il testing. Non sono sostituti completi di Delphix (lo strato di mascheramento è separato, l'integrazione con i database è più superficiale), ma per molti casi d'uso di test data lo strumento di backup è metà della risposta. La maggior parte dei team non se ne rende conto.
+## Prove
 
-**Pen test si sovrappone al testing autonomo.** Il pen test human-led basato su retainer e il testing continuo in stile Pentera vengono a volte presentati come alternative, a volte come complementi. In pratica, un acquirente con entrambi paga due volte per capacità adiacenti. Un acquirente senza nessuno dei due ha un gap sull'Articolo 21(2)(f).
+- **Velocità della copia:** 7,2 secondi end to end per un repository di produzione da 128 GB ([test PocketOS](/it/blog/i-tested-rediacc-against-the-pocketos-incident)). Hardware e struttura cambiano il dato.
+- **Prova del ripristino:** lo stato `proven` viene impostato solo da una verifica che ha aperto contenuto reale con la passphrase ([Verificare e riparare i backup](/it/docs/backup-restore-verify)).
+- **Copertura per articolo:** la mappa pubblica di ciò che Rediacc fa per ogni articolo di NIS2 e DORA è in [NIS2 e DORA](/it/docs/legal-nis2-dora).
 
-**GRC si sovrappone a tutto.** Drata afferma di integrarsi con backup, DR, identity, vulnerability management, formazione e incident response. Le integrazioni variano in profondità. Una piattaforma GRC con un'integrazione superficiale a uno strumento di backup produce evidenze di conformità che non equivalgono alle evidenze dello strumento di backup stesso; gli auditor stanno iniziando a chiedere quale sia quella canonica.
+## Limiti
 
-Le sovrapposizioni non sono uno spreco. Sono la conseguenza di uno stack assemblato nell'arco di un decennio, prima che NIS2 rendesse strutturale la domanda di consolidamento.
+La colonna di destra è più lunga di quella di sinistra. È la forma onesta di ciò che NIS2 costa.
 
-## Dove si trovano i gap
-
-I gap sono più interessanti delle sovrapposizioni, perché sono ciò che NIS2 porta alla luce.
-
-**Validazione delle patch rispetto ai dati reali di produzione.** Nessuna delle cinque categorie lo fa bene. Gli strumenti di backup montano il backup; l'ambiente montato è il backup ripristinato, non la produzione corrente. Gli strumenti di test data mascherano i dati di produzione; l'ambiente mascherato è realistico nella forma ma perde i delta di configurazione. I contratti di pen test testano ciò a cui vengono puntati, che nell'90 percento dei casi è lo staging. Il gap tra "abbiamo gli strumenti" e "possiamo testare una patch CVE contro un ambiente equivalente alla produzione corrente in meno di un'ora" è reale e strutturale.
-
-**Valutazione continua dell'efficacia.** La cadenza annuale è quella della maggior parte dei team. L'Articolo 21(2)(f) vuole qualcosa di più frequente. Nessuna delle cinque categorie produce evidenze settimanali o bisettimanali per impostazione predefinita. L'acquirente o esegue esercitazioni personalizzate (rare, costose) oppure accetta la cadenza annuale e spera che l'auditor la accetti (sempre più spesso, non è così).
-
-**Compressione del registro della supply chain.** Ciascuno dei cinque vendor è una propria voce nel registro. Ciascuno porta il proprio DPA, le proprie SCC, la lista dei sub-processor e il piano di uscita. Il registro ha cinque voci di primo livello prima che vengano aggiunti gli strumenti di formazione del personale, gli strumenti di identity, gli strumenti di osservabilità e l'IaaS. La conversazione sulla supply chain, in termini NIS2, è tanto una conversazione di gestione del registro quanto una conversazione di sicurezza. Vedere il [post sulla supply chain](/it/blog/nis2-supply-chain-self-hosted) per l'argomentazione strutturale.
-
-**Workflow di notifica dell'Articolo 23.** L'early warning a 24 ore, la notifica a 72 ore e il report a un mese non vengono prodotti automaticamente da nessuna delle cinque categorie. Richiedono un SIEM, un SOC (interno o in outsourcing), e una persona che sappia come presentare la comunicazione al CSIRT nazionale. I team più piccoli spesso non hanno questo. Il primo incidente diventa la dolorosa esperienza di apprendimento.
-
-## Cosa consolida Rediacc
-
-Rediacc è un unico control plane con un audit log unificato, che sostituisce la capacità core di quattro delle cinque categorie per le infrastrutture self-hosted.
-
-**Il backup** gira in due modalita'. La modalita' hot e' uno snapshot BTRFS crash-consistent. Nessun downtime. La modalita' cold esegue un ciclo stop, snapshot, start. Entrambe si schedulano su systemd timer. Entrambe scrivono in uno storage a chunk indirizzato per contenuto in cui vengono caricate solo le celle modificate, e la retention si dichiara per lignaggio del repository. I volumi sono cifrati con LUKS. L'operatore detiene la chiave. Rediacc-the-company non vede mai il testo in chiaro. Vedi [Backup & Restore](/it/docs/backup-restore) e [Cross Backup Strategy](/it/docs/cross-backup).
-
-**DR**: stessa primitiva del backup, più `rdc repo migrate` per il trasferimento dati tra macchine, più la primitiva di fork per il rapido avvio dello stato ripristinato su una macchina parallela. Il sito DR può essere un'altra macchina Hetzner, una macchina OVH, un rack on-prem, ovunque SSH sia raggiungibile. Nessun cloud del vendor DR nel percorso dei dati.
-
-**Il test data e il full-stack cloning** girano su BTRFS reflink. Il fork e' a tempo costante, indipendentemente dalla dimensione del repo. Full-stack significa dati, configurazioni, container e servizi. Abbiamo forkato un repo da 128 GB in 7,2 secondi nel nostro [test PocketOS](/it/blog/i-tested-rediacc-against-the-pocketos-incident). Il fork e' la produzione corrente, non una copia di staging semplificata. Vedi [Risk-Free Upgrades](/it/docs/risk-free-upgrades).
-
-**Ripristino istantaneo**: `rdc backup restore --at <snapshot>` dallo storage a chunk, oppure `rdc repo pull` da una seconda macchina, in un fork fresco, avviato su un sottodominio specifico del fork coperto dal certificato wildcard del repository padre. Nessun rimescolamento DNS, nessuna complessità con i certificati.
-
-**Audit log unificato.** Oltre 70 tipi di eventi sull'intero control plane. Coprono accessi, API token, scritture di configurazione, ciclo di vita dei repo, backup, sync, sessioni terminale e operazioni sulle macchine. La catena e' hash-linked sulla workstation dell'operatore. `rdc config audit verify` la controlla da un capo all'altro.
-
-Per un'entità essenziale mid-market con 250 dipendenti, il consolidamento passa da quattro vendor nominati (backup, DR, test-data, ripristino istantaneo) a uno. Una licenza, un audit log, un insieme di decisioni di aggiornamento, una voce nel registro.
-
-La quinta categoria, GRC, non viene consolidata. Ne riparliamo tra poco.
-
-## Cosa resta comunque nel vostro budget
-
-Questa è la sezione che determina se il resto dell'articolo è onesto. La tabella a due colonne:
-
-| Rimosso da Rediacc | Ancora a vostro carico, voce per voce |
+| Eliminato da Rediacc | Ancora a budget, voce per voce |
 |---|---|
-| Licenza del vendor di backup | Piattaforma GRC (Drata, Vanta, OneTrust, AuditBoard, DataGuard) per il registro dei fornitori, l'attestazione del framework di controllo, la raccolta delle evidenze e il supporto agli audit SOC 2 o ISO 27001 |
-| Contratto del sito DR o tenancy DR-as-a-service | Costi di audit per le certificazioni (ISO 27001, SOC 2, BSI C5 se necessari; Rediacc stessa non è ancora certificata, quindi questo costo resta a vostro carico nel frattempo) |
-| Licenza dello strumento di test data o masking | Budget per la formazione del personale e la sensibilizzazione alla sicurezza (Articolo 21(2)(g) NIS2) |
-| Licenza di instant-recovery presso il vendor di backup | Soluzione MFA aziendale più ampia; Rediacc ha TOTP sul portale, non una piattaforma MFA aziendale |
-| | Contratto di pen testing o piattaforma di testing autonomo; Rediacc fornisce l'ambiente di destinazione, non la capacità di testing |
-| | SIEM e SOC per il rilevamento e la reportistica dell'Articolo 23; Rediacc fornisce artefatti di grado forense, non il livello di reportistica operativa |
-| | Provider IaaS (Hetzner, OVH, il vostro colo, il vostro bare metal); Rediacc gira sopra l'infrastruttura, non al suo posto |
-| | Personale che gestisce il programma. Rediacc è uno strato di tooling, non un team di sicurezza |
+| Licenza del fornitore di backup | Piattaforma GRC per registro dei fornitori, attestazione dei controlli, raccolta delle evidenze e supporto agli audit SOC 2 o ISO 27001 |
+| Contratto per il sito di DR o DR-as-a-service | Audit di certificazione (ISO 27001, SOC 2, BSI C5); Rediacc stessa non è ancora certificata |
+| Licenza per dati di test o mascheramento | Formazione e sensibilizzazione del personale (articolo 21(2)(g)) |
+| Licenza di recupero istantaneo presso il fornitore di backup | MFA a livello aziendale; Rediacc offre la 2FA con app di autenticazione per il proprio portale, non una piattaforma MFA aziendale |
+| | Pen test; Rediacc fornisce l'ambiente da testare, non i test |
+| | SIEM e SOC per l'articolo 23; nei piani a pagamento Rediacc aggiunge una cronologia dell'incidente (i record dei flussi e le bozze firmate delle relazioni a fasi sono in progetto), non il livello operativo delle notifiche |
+| | Il provider IaaS; Rediacc gira sull'infrastruttura, non al suo posto |
+| | Le persone che gestiscono il programma |
 
-Il lato destro della tabella è più lungo del lato sinistro. Questa è la forma onesta di ciò che NIS2 costa. Eliminare la sovrapposizione backup-DR-test-data fa risparmiare denaro reale e voci reali nel registro; non trasforma un programma di sicurezza in un abbonamento SaaS.
+Il mascheramento non viene sostituito nemmeno quando un team ha bisogno di dati anonimizzati per sviluppatori al di fuori del perimetro di fiducia della produzione: un fork è una copia della produzione, con i dati della produzione. Un acquirente che concluda che Rediacc sostituisce la piattaforma GRC deluderà l'auditor; le due cose fanno lavori diversi.
 
-Un acquirente che legge questo e conclude "posso sostituire Drata con Rediacc" deluderà il proprio auditor. La lettura corretta è: il consolidamento dei vendor del data plane che Rediacc rende possibile è la cosa che gli strumenti GRC non possono fare, e il lavoro di gestione del registro e delle evidenze che gli strumenti GRC fanno è la cosa che Rediacc non fa. I due sono complementari.
+## Prossimo passo
 
-Altri tre link se vuoi andare in profondita'. La mappatura pubblica e' su [NIS2 e DORA](/it/docs/legal-nis2-dora). Il quadro piu' ampio e' su [Panoramica sulla Conformità](/it/docs/legal-overview). Il lato commerciale di Rediacc e' su [Abbonamento e Licenze](/it/docs/subscription-licensing).
-
-## Uno scenario di riferimento, strutturale e non numerico
-
-Si consideri un'azienda manifatturiera tedesca con 250 dipendenti. Classificazione Allegato II "entità importante". Dati di produzione su 4-6 server, prevalentemente self-hosted con uno o due strumenti SaaS (CRM, paghe). EUR 80M di fatturato annuo. Team di sicurezza esistente di 3 persone.
-
-**Prima**, il loro stack di data plane:
-
-- Veeam Data Platform Foundation, EUR 24.000/anno
-- Veeam Cloud Connect per DR, EUR 12.000/anno
-- Uno schema rsync-plus-pg_dump fatto in casa per i dati di test, gratuito in licenza ma costa a un SRE mezza giornata ogni due settimane
-- Pen test annuale, EUR 22.000
-- Drata per GRC, EUR 18.000/anno
-
-Cinque contratti. Due di essi (Veeam, Veeam Cloud Connect) sono con lo stesso vendor ma con SKU diversi. Le voci di data plane totalizzano EUR 36.000/anno prima di contare pen test o GRC. Il team produce un test di ripristino annuale, nessuna evidenza di efficacia continua e un registro dei fornitori con cinque voci solo sul lato data plane.
-
-**Dopo**, con Rediacc su Hetzner per i workload self-hosted:
-
-- Rediacc tier Business, EUR 8.400/anno (copre la dimensione dei loro repo)
-- Hetzner IaaS per primario e secondario, EUR 9.600/anno combinati (già nel budget; nessuna nuova voce)
-- Il contratto di pen test rimane (EUR 22.000)
-- Drata rimane (EUR 18.000)
-- Lo schema di test data fatto in casa viene ritirato; la mezza giornata bisettimanale dell'SRE viene destinata all'esecuzione della routine settimanale di efficacia
-
-Consolidamento del data plane: da 5 voci a 1 (Rediacc) più la linea IaaS esistente. La sezione data plane del registro dei fornitori scende da 5 voci a 2. La storia dell'efficacia continua è ora costituita da esercitazioni settimanali con evidenze dell'audit log con hash chain; la storia del test di ripristino è ora supportata dall'output di `rdc backup status` e da un'esercitazione di ripristino settimanale.
-
-I numeri sono illustrativi, non promesse. Il vostro stack è diverso. La forma, da quattro a cinque voci che collassano in una più l'IaaS esistente, è quella di una conversazione reale con un acquirente.
-
-## Una nota su cosa non è questo articolo
-
-Questo articolo non è un attacco a Veeam né un calcolatore TCO. Veeam detiene la quota di mercato più grande nel VM-backup in Europa per buone ragioni: il prodotto è maturo, la rete di partner è ampia, il marketing NIS2 è forte, e un acquirente che sceglie Veeam nel 2026 non sta commettendo un errore. I numeri nello scenario di riferimento sono illustrativi, tratti da conversazioni reali con acquirenti, non da benchmark. Eseguite l'analisi strutturale rispetto ai vostri contratti.
-
-Cos'è questo articolo: un inquadramento dal lato acquirente per un CFO che sta rinegoziando un contratto di backup, DR o conformità nei prossimi dodici mesi e vuole sapere cosa cambia nelle voci di costo un control plane self-hosted.
-
-## Cosa fare adesso
-
-Se state entrando in un ciclo di rinnovo con il budget aperto, tre mosse concrete:
-
-1. **Estraete le tre voci di spesa più significative dell'anno scorso per sicurezza e infrastruttura.** Inviatele al vostro DPO, al vostro CISO e al vostro auditor. Chiedete quali erano già ridondanti prima che NIS2 lo rendesse visibile. La maggior parte dei team trova almeno una sovrapposizione che sta pagando da tempo.
-2. **Mappate il vostro stack di data plane attuale rispetto all'elenco delle cinque categorie sopra.** Annotate per quali categorie avete un vendor, per quali due, e per quali nessuno. Le celle "nessuno" sono i gap che NIS2 porterà alla luce.
-3. **Eseguite l'esercizio sul registro dei fornitori del [post sulla supply chain](/it/blog/nis2-supply-chain-self-hosted)** per ciascun vendor di data plane. Contate le voci nel registro. Il numero è di solito più alto di quanto il team si aspettasse.
-
-Se siamo nella vostra shortlist, l'offerta è concreta. Inviateci le tre voci di spesa più significative dell'anno scorso per sicurezza e infrastruttura. Vi diremo quali possono essere consolidate e quali no, per iscritto, entro una settimana. La risposta includerà i gap, perché nominare i gap è ciò che rende attendibile il resto della risposta.
-
-Altri tre documenti se vuoi approfondire. [Backup a costo zero](/it/docs/zero-cost-backup) spiega perche' siamo piu' leggeri dei vendor tradizionali sullo storage. [Cross Backup Strategy](/it/docs/cross-backup) copre il DR intercontinentale. [Abbonamento e Licenze](/it/docs/subscription-licensing) e' il lato commerciale.
+Elenca le tre voci di spesa più grandi dell'anno scorso per sicurezza e infrastruttura, collocale nelle cinque categorie qui sopra e verifica quali di quelle del piano dei dati coprirebbero [Backup e ripristino](/it/docs/backup-restore) e [Strategia di backup incrociato](/it/docs/cross-backup). Le condizioni commerciali sono in [Abbonamento e licenze](/it/docs/subscription-licensing).

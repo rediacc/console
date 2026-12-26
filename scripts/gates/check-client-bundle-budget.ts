@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * How much JavaScript the homepage makes a visitor download and parse.
+ * How much JavaScript the homepage (and, since 2026-12-13, a solution page) makes a visitor download and parse.
  *
  * THE NUMBER TODAY: 576,294 decoded bytes, 1.15x the budget. Wave 1's locale chunking
  * brought this down from 7,043,755 B, so the header's old "red by a factor of fourteen"
@@ -27,8 +27,16 @@
  * gate over the exact defect it was written for.
  *
  * EVERY LOCALE IS BUDGETED, not just English. The locale set comes from `@rediacc/locales`,
- * and a homepage missing for a declared locale is a hard error rather than a locale that
+ * and a page missing for a declared locale is a hard error rather than a locale that
  * quietly scores zero.
+ *
+ * NOT ONLY THE HOMEPAGE SINCE 2026-12-13. `/<locale>/solutions/environment-cloning` is
+ * budgeted beside each homepage under the SAME two ceilings, because solution pages are
+ * getting live React islands (the portal's chat bar and run animations from
+ * `@rediacc/account-ui`), and a gate that reads only homepages would leave that weight
+ * unmeasured. `/<locale>/pricing` is budgeted too, under its own lower ceiling that also counts
+ * inline scripts (`PRICING_CEILING`). See `budgetedPages`; the page list is one function so the selftest walks the
+ * list main walks.
  *
  * Usage:
  *   tsx scripts/gates/check-client-bundle-budget.ts [--dist <dir>] [--budget <bytes>] [--selftest]
@@ -48,6 +56,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 import { SITE_LOCALES } from '@rediacc/locales';
+import { controlRecorder, controlsPass } from '../lib/controls.js';
 import { printTruncated } from '../lib/findings-report.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -90,11 +99,69 @@ const DEFAULT_BUDGET = 500_000;
  * Tailwind 4.3 toolchain this site does not have.
  *
  * VIDEO.JS 10.4.0, 2026-11-15: the player chunk grew 278,082 -> 291,366 B plus two new lazy sub-chunks (`text-cues`, `parse-vtt`, 3,802 B), and the gate read 316,291 B (the two figures sum to 295,168 B; the other 5,237 B of the 300,405 B left after the catalog slice was not itemised in that measurement). 15,886 B of that was never the player: the site's own catalog slice, a locale choice the EAGER React chunk makes at load, which phase 3 used to charge here. It is charged eager now (see phase 3), and astro.config.mjs aliases `react-compiler-runtime` to React 19's own, which drops the polyfill's unreachable fallback from the player chunk.
+ *
+ * 350,000 B SINCE 2026-12-13, by the main session's recommendation the operator read before
+ * stepping away (logged as decision D4 in the side session's handover, open to the operator's veto).
+ * The Video.js player with its locale pack and caption chunks is 297,642 B of the deferred total
+ * by itself, so 300,000 B left no room for anything lazy. The product player's run families that
+ * load as a chat is shown (26,996 B) are what pushes the total to 328,044 B on the budgeted pages,
+ * after the showcase work was cut from 617,420 B (i18next replaced by a tested stand-in, the
+ * constellation chats resolved on the server, unused families dropped). The ceiling keeps about
+ * 22 KB of headroom, not room for a second heavy dependency.
+ *
+ * 370,000 B SINCE 2026-12-16, by operator ruling. Video.js 10.8 -> 10.9 (commit 1a6f649da0) grew the player
+ * with its locale pack and caption chunks from 297,642 B to 315,916 B (player chunk 306,777 B, the largest of 53
+ * locale packs 5,279 B, text-cues and parse-vtt 3,860 B), and the gate read 366,927 B on en/. The site's own chat
+ * code in that total (51,011 B: QuestionChat, LiveChatDemo, the run families, the constellation mount) is
+ * already behind import() and only fetched as a chat that needs it is shown, so loading it later changes when
+ * it downloads, not this figure. The remaining cuts measured were patches of Video.js internals (stubbing the
+ * hidden quality and audio-track menus, about 12 KB; a site-only locale loader, about 3.5 KB), ruled out by the
+ * operator. The ceiling keeps about 3 KB of headroom over the measured page.
  */
-const DEFERRED_CEILING = 300_000;
+const DEFERRED_CEILING = 370_000;
 
-/** A homepage that pulls in less than this is not a lean page, it is an unresolved graph. */
+/**
+ * The pricing page's own ceiling: its eager files AND its inline scripts. Astro inlines a small page script instead of
+ * emitting a file (the comparison section's 798 B, say), so a figure of files alone would never see those grow. Measured on the 2026-12-22 build (c14b0b91b4), the same in all 13 locales: 391,878 B of files + 34,027 B
+ * inline = 425,905 B. The ceiling keeps about 14 KB of headroom. The deferred ceiling is the shared one (0 B today).
+ */
+const PRICING_CEILING = 440_000;
+
+/** A budgeted page that pulls in less than this is not a lean page, it is an unresolved graph. */
 const MIN_BYTES = 5_000;
+
+/**
+ * Solution pages held to the homepage's ceilings, by slug. environment-cloning since
+ * 2026-12-13: the first solution page to carry live islands (chat bar, run animation).
+ */
+const BUDGETED_SOLUTIONS = ['environment-cloning'] as const;
+
+export interface BudgetedPage {
+  locale: string;
+  kind: 'home' | 'solution' | 'pricing';
+  /** Relative to the dist root. Astro's default `build.format: 'directory'` (astro.config.mjs sets none), so a route is `<route>/index.html`. */
+  rel: string;
+}
+
+/** Every page this gate budgets, for every declared locale. A page missing from the build is a hard error in main. */
+export function budgetedPages(locales: readonly string[]): BudgetedPage[] {
+  return locales.flatMap((locale): BudgetedPage[] => [
+    { locale, kind: 'home', rel: path.posix.join(locale, 'index.html') },
+    ...BUDGETED_SOLUTIONS.map(
+      (slug): BudgetedPage => ({
+        locale,
+        kind: 'solution',
+        rel: path.posix.join(locale, 'solutions', slug, 'index.html'),
+      })
+    ),
+    { locale, kind: 'pricing', rel: path.posix.join(locale, 'pricing', 'index.html') },
+  ]);
+}
+
+/** The page as a visitor addresses it: `/en/` for a homepage, `/en/solutions/<slug>` otherwise. */
+export function pageLabel(p: BudgetedPage): string {
+  return p.kind === 'home' ? `/${p.locale}/` : `/${path.posix.dirname(p.rel)}`;
+}
 
 export interface BundleMeasurement {
   page: string;
@@ -102,6 +169,8 @@ export interface BundleMeasurement {
   bytes: number;
   /** What a visitor downloads before interacting. THIS is what the budget applies to. */
   eagerBytes: number;
+  /** JavaScript written into the HTML itself. Charged on the pricing page only, see `chargedBytes`. */
+  inlineBytes: number;
   /** Behind a dynamic import: fetched only if the visitor asks. Has its own ceiling. */
   deferredBytes: number;
   files: { url: string; bytes: number; deferred: boolean; alternative?: string }[];
@@ -211,6 +280,46 @@ function resolveSpecifier(spec: string, fromUrl: string): string | null {
   return null;
 }
 
+/** The types a browser runs (the JavaScript MIME types of the HTML standard, and modules), in any letter case. */
+const RUNS_AS_SCRIPT =
+  /^(?:module|(?:text|application)\/(?:x-)?(?:java|ecma)script|text\/(?:javascript1\.[0-5]|jscript|livescript))$/i;
+
+interface ScriptTag {
+  /** Undefined for an inline script. */
+  src?: string;
+  /** Lower case, `''` where the tag has none. */
+  type: string;
+  body: string;
+}
+
+/**
+ * The page's scripts a browser runs. Tag and attribute names count in any letter case and with any quotes, and `data-src`
+ * is no `src`. A `type` that is not JavaScript (JSON-LD, llms.txt) makes the element data, so it is left out.
+ */
+function runningScripts(html: string): ScriptTag[] {
+  return [...html.matchAll(/<script\b((?:"[^"]*"|'[^']*'|[^>"'])*)>([\s\S]*?)<\/script\s*>/gi)]
+    .map(([, attributes, body]) => {
+      const pairs = attributes.matchAll(
+        /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g
+      );
+      const read = new Map(
+        [...pairs].map(([, name, ...values]) => [
+          name.toLowerCase(),
+          values.find((v) => v !== undefined) ?? '',
+        ])
+      );
+      return { src: read.get('src'), type: (read.get('type') ?? '').trim().toLowerCase(), body };
+    })
+    .filter(({ type }) => type === '' || RUNS_AS_SCRIPT.test(type));
+}
+
+/** Bytes of the page's inline scripts. */
+function inlineScriptBytes(html: string): number {
+  return runningScripts(html)
+    .filter((s) => s.src === undefined)
+    .reduce((total, s) => total + Buffer.byteLength(s.body), 0);
+}
+
 export function measurePage(dist: string, pageRel: string): BundleMeasurement {
   const html = fs.readFileSync(path.join(dist, pageRel), 'utf-8');
   const entries = new Set<string>();
@@ -219,14 +328,16 @@ export function measurePage(dist: string, pageRel: string): BundleMeasurement {
   //   `src="..."`            classic scripts
   //   `component-url="..."`  the island's component chunk
   //   `renderer-url="..."`   the client renderer (React) the island boots with
-  for (const m of html.matchAll(/(?:src|component-url|renderer-url)\s*=\s*"([^"]+\.m?js)"/g)) {
-    if (m[1].startsWith('/')) entries.add(m[1]);
+  const scripts = runningScripts(html);
+  const islands = html.matchAll(/(?<![\w-])(?:component-url|renderer-url)\s*=\s*"([^"]+)"/gi);
+  for (const url of [...scripts.map((s) => s.src ?? ''), ...[...islands].map((m) => m[1])]) {
+    if (url.startsWith('/') && /\.m?js$/.test(url)) entries.add(url);
   }
   // Inline module scripts import their chunks by URL. An inline `import()` is a deferred
   // entry, not an eager one -- the same distinction the two-phase walk below makes.
   const deferredEntries = new Set<string>();
-  for (const m of html.matchAll(/<script[^>]*type="module"[^>]*>([\s\S]*?)<\/script>/g)) {
-    for (const e of importSpecifiers(m[1])) {
+  for (const s of scripts.filter((one) => one.type === 'module' && one.src === undefined)) {
+    for (const e of importSpecifiers(s.body)) {
       if (!e.spec.startsWith('/')) continue;
       (e.dynamic ? deferredEntries : entries).add(e.spec);
     }
@@ -369,6 +480,7 @@ export function measurePage(dist: string, pageRel: string): BundleMeasurement {
     page: pageRel,
     bytes: files.reduce((a, f) => a + f.bytes, 0),
     eagerBytes: sum(false),
+    inlineBytes: inlineScriptBytes(html),
     deferredBytes: sum(true),
     files: files.sort((a, b) => b.bytes - a.bytes),
     missing,
@@ -377,15 +489,45 @@ export function measurePage(dist: string, pageRel: string): BundleMeasurement {
   };
 }
 
-function selftest(): boolean {
-  const failures: string[] = [];
-  const check = (name: string, ok: boolean, detail = '') => {
-    if (ok) console.log(`  PASS  ${name}`);
-    else {
-      console.error(`  FAIL  ${name}${detail ? `\n        ${detail}` : ''}`);
-      failures.push(name);
-    }
+export type MeasuredPage = BudgetedPage & BundleMeasurement & { label: string };
+
+/** Measure every budgeted page that exists; `absent` lists the declared ones the build lacks. */
+export function measureBudgetedPages(
+  dist: string,
+  locales: readonly string[]
+): { absent: BudgetedPage[]; measured: MeasuredPage[] } {
+  const pages = budgetedPages(locales);
+  const absent = pages.filter((p) => !fs.existsSync(path.join(dist, p.rel)));
+  const measured = pages
+    .filter((p) => !absent.includes(p))
+    .map((p) => ({ ...measurePage(dist, p.rel), ...p, label: pageLabel(p) }));
+  return { absent, measured };
+}
+
+/** What a page is charged against its eager ceiling: its eager files, and on the pricing page its inline scripts too. */
+function chargedBytes(m: MeasuredPage): number {
+  return m.kind === 'pricing' ? m.eagerBytes + m.inlineBytes : m.eagerBytes;
+}
+
+function eagerCeiling(m: MeasuredPage, budget: number): number {
+  return m.kind === 'pricing' ? PRICING_CEILING : budget;
+}
+
+/** The verdict main acts on: pages that starved (unresolved graph), and pages over either ceiling. */
+export function evaluateBudgets(
+  measured: MeasuredPage[],
+  budget: number,
+  deferredCeiling: number = DEFERRED_CEILING
+): { starved: MeasuredPage[]; over: MeasuredPage[]; overDeferred: MeasuredPage[] } {
+  return {
+    starved: measured.filter((m) => m.eagerBytes < MIN_BYTES),
+    over: measured.filter((m) => chargedBytes(m) > eagerCeiling(m, budget)),
+    overDeferred: measured.filter((m) => m.deferredBytes > deferredCeiling),
   };
+}
+
+function selftest(): boolean {
+  const { cases, check } = controlRecorder();
 
   const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'bundle-budget-'));
   fs.mkdirSync(path.join(dist, 'assets'), { recursive: true });
@@ -637,12 +779,98 @@ function selftest(): boolean {
     measurePage(dist, 'en/interp.html').unresolvable.length === 1
   );
 
+  // THE SOLUTION PAGE IS BUDGETED (2026-12-13), proven through the path main takes: the page list, the measurement and the verdict. An under-budget homepage beside an over-budget solution page at the REAL dist path; a gate that lists homepages only reports nothing over and passes.
+  const sdist = path.join(dist, 'solution-control');
+  const swrite = (rel: string, body: string) => {
+    fs.mkdirSync(path.dirname(path.join(sdist, rel)), { recursive: true });
+    fs.writeFileSync(path.join(sdist, rel), body);
+  };
+  swrite('assets/home.js', `export const h = "${'h'.repeat(6_000)}";`);
+  swrite('assets/island-heavy.js', `export const s = "${'s'.repeat(60_000)}";`);
+  swrite('en/index.html', '<html><body><script src="/assets/home.js"></script></body></html>');
+  swrite(
+    'en/solutions/environment-cloning/index.html',
+    '<html><body><astro-island component-url="/assets/island-heavy.js"></astro-island></body></html>'
+  );
+  // The pricing page: its files alone are under its ceiling, and only its inline script puts it over.
+  swrite('assets/pricing.js', `export const p = "${'p'.repeat(PRICING_CEILING - 1_000)}";`);
+  const pricingPage = (inline: number) =>
+    swrite(
+      'en/pricing/index.html',
+      `<html><body><script type="application/ld+json">{"d":"${'d'.repeat(5_000)}"}</script>` +
+        `<script src="/assets/pricing.js"></script><script type="module">var i="${'i'.repeat(inline)}";</script></body></html>`
+    );
+  pricingPage(100);
+  const sol = measureBudgetedPages(sdist, ['en']);
+  const verdict = evaluateBudgets(sol.measured, 40_000, 300_000);
+  check(
+    'CONTROL: an over-budget /en/solutions/environment-cloning is reported over the ceiling beside an under-budget homepage',
+    sol.absent.length === 0 &&
+      verdict.starved.length === 0 &&
+      verdict.over.length === 1 &&
+      verdict.over[0].label === '/en/solutions/environment-cloning' &&
+      verdict.over[0].rel === 'en/solutions/environment-cloning/index.html',
+    JSON.stringify({
+      absent: sol.absent,
+      measured: sol.measured.map((p) => [p.label, p.eagerBytes]),
+      over: verdict.over.map((p) => p.label),
+    })
+  );
+  const inline = (attributes: string) => inlineScriptBytes(`<script${attributes}>12345</script>`);
+  const counted = ['', ' type=""', ' type="Module"', ' TYPE=text/ECMAScript', ' data-src="/a.js"'];
+  const skipped = [
+    ' src="/a.js"',
+    ' SRC=/a.js',
+    ' type="application/ld+json"',
+    ' type="text/plain"',
+  ];
+  check(
+    'CONTROL: an inline script counts in every spelling a browser runs, data-src included; an external one and data do not',
+    counted.every((a) => inline(a) === 5) && skipped.every((a) => inline(a) === 0),
+    JSON.stringify([...counted, ...skipped].map((a) => [a, inline(a)]))
+  );
+  // The entry walk reads the same tags: every spelling of an external and a module script, and no `data-src`.
+  const entriesOf = (tag: string) => {
+    swrite('en/spelling.html', `<html><body>${tag}</body></html>`);
+    const { eagerBytes, deferredBytes } = measurePage(sdist, 'en/spelling.html');
+    return [eagerBytes > 0, deferredBytes > 0].join();
+  };
+  const spelled: [string, string][] = [
+    ['<script src="/assets/home.js"></script>', 'true,false'],
+    ["<SCRIPT defer SRC='/assets/home.js'></SCRIPT>", 'true,false'],
+    ['<script src=/assets/home.js></script>', 'true,false'],
+    ['<script data-src="/assets/home.js"></script>', 'false,false'],
+    ['<img data-src="/assets/home.js">', 'false,false'],
+    ['<script type="module">import "/assets/home.js";</script>', 'true,false'],
+    ["<script TYPE='Module'>import('/assets/home.js');</script>", 'false,true'],
+    ['<script type="application/json">import "/assets/home.js";</script>', 'false,false'],
+  ];
+  check(
+    'CONTROL: an entry is found in every spelling of its tag, eager or deferred, and data-src is none',
+    spelled.every(([tag, expected]) => entriesOf(tag) === expected),
+    JSON.stringify(spelled.map(([tag]) => [tag, entriesOf(tag)]))
+  );
+  pricingPage(2_000);
+  const pricingOver = evaluateBudgets(measureBudgetedPages(sdist, ['en']).measured, 100_000).over;
+  check(
+    'CONTROL: a pricing page over its ceiling only by its inline script is reported over, and passed before it grew',
+    !verdict.over.some((p) => p.kind === 'pricing') &&
+      pricingOver.length === 1 &&
+      pricingOver[0].label === '/en/pricing' &&
+      pricingOver[0].eagerBytes < PRICING_CEILING,
+    JSON.stringify(pricingOver.map((p) => [p.label, p.eagerBytes, p.inlineBytes]))
+  );
+  // A declared locale whose solution page was never built is ABSENT, not a page that scores zero.
+  const gone = measureBudgetedPages(sdist, ['en', 'de']);
+  check(
+    'CONTROL: a declared locale missing its solution or pricing page is listed absent, like a missing homepage',
+    gone.absent.map(pageLabel).join(',') === '/de/,/de/solutions/environment-cloning,/de/pricing',
+    JSON.stringify(gone.absent)
+  );
+
+  const passed = controlsPass(cases);
   fs.rmSync(dist, { recursive: true, force: true });
-  if (failures.length > 0) {
-    console.error(`\n✗ ${failures.length} self-test failure(s)`);
-    return false;
-  }
-  return true;
+  return passed;
 }
 
 function main(): void {
@@ -666,37 +894,28 @@ function main(): void {
     process.exit(1);
   }
 
-  // The locale universe is @rediacc/locales. A homepage missing for a declared locale is a hard error: scoring zero for a locale nobody built reads exactly like scoring well.
-  const pages = SITE_LOCALES.map((l) => ({
-    locale: l,
-    rel: path.join(l, 'index.html'),
-  }));
-  const absent = pages.filter((p) => !fs.existsSync(path.join(dist, p.rel)));
+  // The locale universe is @rediacc/locales. A budgeted page (homepage, solution page or pricing page) missing for a declared locale is a hard error: scoring zero for a locale nobody built reads exactly like scoring well.
+  const { absent, measured } = measureBudgetedPages(dist, SITE_LOCALES);
   if (absent.length > 0) {
     console.error(
-      `✗ Refusing to run: ${absent.length} declared locale(s) have no homepage in the build: ` +
-        `${absent.map((a) => a.locale).join(', ')}.`
+      `✗ Refusing to run: ${absent.length} declared page(s) are missing from the build: ` +
+        `${absent.map((a) => `${pageLabel(a)} (${a.rel})`).join(', ')}.`
     );
     process.exit(1);
   }
 
-  const measured = pages.map((p) => ({
-    locale: p.locale,
-    ...measurePage(dist, p.rel),
-  }));
-
-  const starved = measured.filter((m) => m.eagerBytes < MIN_BYTES);
+  const { starved, over, overDeferred } = evaluateBudgets(measured, budget);
   if (starved.length > 0) {
     console.error(
-      `✗ Refusing to run: ${starved.length} homepage(s) resolved to under ${MIN_BYTES} bytes of ` +
-        `JavaScript (${starved.map((s) => `${s.locale}=${s.eagerBytes}`).join(', ')}).\n` +
+      `✗ Refusing to run: ${starved.length} page(s) resolved to under ${MIN_BYTES} bytes of ` +
+        `JavaScript (${starved.map((s) => `${s.label}=${s.eagerBytes}`).join(', ')}).\n` +
         `  The import graph did not resolve; a near-zero figure is a broken measurement, not ` +
         `a lean page.`
     );
     process.exit(1);
   }
 
-  const missing = measured.flatMap((m) => m.missing.map((u) => `${m.locale}: ${u}`));
+  const missing = measured.flatMap((m) => m.missing.map((u) => `${m.label}: ${u}`));
   // A dynamic import whose target is a `${...}` template has unknown bytes, and unknown is not light.
   const unresolvable = [...new Set(measured.flatMap((m) => m.unresolvable))];
   if (unresolvable.length > 0) {
@@ -709,22 +928,27 @@ function main(): void {
     );
     process.exit(1);
   }
-  const over = measured.filter((m) => m.eagerBytes > budget);
-  const overDeferred = measured.filter((m) => m.deferredBytes > DEFERRED_CEILING);
-
   if (over.length === 0 && overDeferred.length === 0 && missing.length === 0) {
-    const worst = measured.reduce((a, b) => (a.eagerBytes > b.eagerBytes ? a : b));
+    const heaviest = (pages: MeasuredPage[]) =>
+      pages.reduce((a, b) => (chargedBytes(a) > chargedBytes(b) ? a : b));
+    const worst = heaviest(measured.filter((m) => m.kind !== 'pricing'));
+    const pricing = heaviest(measured.filter((m) => m.kind === 'pricing'));
     const worstDef = measured.reduce((a, b) => (a.deferredBytes > b.deferredBytes ? a : b));
     console.log(
-      `✓ Every locale homepage is within the ${budget.toLocaleString()} B eager budget ` +
-        `(worst: ${worst.locale} at ${worst.eagerBytes.toLocaleString()} B across ` +
+      `✓ Every budgeted page (homepage and solution page, every locale) is within the ${budget.toLocaleString()} B eager budget ` +
+        `(worst: ${worst.label} at ${worst.eagerBytes.toLocaleString()} B across ` +
         `${worst.files.filter((f) => !f.deferred && !f.alternative).length} file(s) ` +
         `plus ${worst.alternatives.filter((a) => a.eager).length} eager locale choice(s)).`
+    );
+    console.log(
+      `✓ The pricing page, every locale, is within its ${PRICING_CEILING.toLocaleString()} B ceiling ` +
+        `(worst: ${pricing.label} at ${chargedBytes(pricing).toLocaleString()} B = ` +
+        `${pricing.eagerBytes.toLocaleString()} B of eager files + ${pricing.inlineBytes.toLocaleString()} B inline).`
     );
     const defFiles = worstDef.files.filter((f) => f.deferred && !f.alternative);
     console.log(
       `✓ Deferred (behind an import(), fetched only on interaction): worst is ` +
-        `${worstDef.locale} at ${worstDef.deferredBytes.toLocaleString()} B ` +
+        `${worstDef.label} at ${worstDef.deferredBytes.toLocaleString()} B ` +
         `(${defFiles.length} file(s), largest ${defFiles[0]?.url ?? 'none'}), ceiling ` +
         `${DEFERRED_CEILING.toLocaleString()} B. Full closure ` +
         `${worstDef.bytes.toLocaleString()} B -- reported, not budgeted.`
@@ -751,13 +975,13 @@ function main(): void {
 
   if (overDeferred.length > 0) {
     console.error(
-      `✗ ${overDeferred.length} of ${measured.length} locale homepage(s) exceed the ` +
+      `✗ ${overDeferred.length} of ${measured.length} budgeted page(s) exceed the ` +
         `${DEFERRED_CEILING.toLocaleString()} B DEFERRED ceiling:\n`
     );
     for (const m of overDeferred.sort((a, b) => b.deferredBytes - a.deferredBytes)) {
       const chunks = m.files.filter((f) => f.deferred && !f.alternative);
       console.error(
-        `  /${m.locale}/  ${m.deferredBytes.toLocaleString()} B = ${chunks.length} chunk(s)` +
+        `  ${m.label}  ${m.deferredBytes.toLocaleString()} B = ${chunks.length} chunk(s)` +
           m.alternatives
             .filter((a) => !a.eager)
             .map(
@@ -780,19 +1004,19 @@ function main(): void {
 
   if (over.length > 0) {
     console.error(
-      `✗ ${over.length} of ${measured.length} locale homepage(s) exceed the ` +
-        `${budget.toLocaleString()} B EAGER decoded-JavaScript budget:\n`
+      `✗ ${over.length} of ${measured.length} budgeted page(s) exceed the ` +
+        `EAGER decoded-JavaScript budget (${budget.toLocaleString()} B; pricing ${PRICING_CEILING.toLocaleString()} B):\n`
     );
-    for (const m of over.sort((a, b) => b.eagerBytes - a.eagerBytes)) {
+    for (const m of over.sort((a, b) => chargedBytes(b) - chargedBytes(a))) {
       console.error(
-        `  /${m.locale}/  ${m.eagerBytes.toLocaleString()} B eager  ` +
-          `(${(m.eagerBytes / budget).toFixed(1)}x budget, ` +
+        `  ${m.label}  ${chargedBytes(m).toLocaleString()} B eager${m.kind === 'pricing' ? ` (${m.inlineBytes.toLocaleString()} B of it inline)` : ''}  ` +
+          `(${(chargedBytes(m) / eagerCeiling(m, budget)).toFixed(2)}x budget, ` +
           `${m.files.filter((f) => !f.deferred && !f.alternative).length} file(s); ` +
           `+${m.deferredBytes.toLocaleString()} B deferred)`
       );
     }
-    const worst = over.reduce((a, b) => (a.eagerBytes > b.eagerBytes ? a : b));
-    console.error(`\n  Largest EAGER chunks on /${worst.locale}/:`);
+    const worst = over.reduce((a, b) => (chargedBytes(a) > chargedBytes(b) ? a : b));
+    console.error(`\n  Largest EAGER chunks on ${worst.label}:`);
     for (const f of worst.files.filter((f) => !f.deferred && !f.alternative).slice(0, 5)) {
       console.error(`    ${f.bytes.toLocaleString()} B  ${f.url}`);
     }

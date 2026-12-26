@@ -1,6 +1,6 @@
 r"""`agent-browser open`'s exit status must never decide control flow.
 
-Ported from `.ci/scripts/quality/check-agent-browser-exit.sh`, which W7 P5 batch C1 retired once `.ci/shadow/w7p2-agent-browser-exit.observations.jsonl` asserted equivalence over five distinct trees.
+Ported from `.ci/scripts/quality/check-agent-browser-exit.sh`, which W7 P5 batch C1 retired once the ledger (deleted in commit:936280cd35) asserted equivalence over five distinct trees.
 
 THE TWIN'S OWN HEADER, carried over because the measurement IS the gate and a paraphrase of it would be a different gate:
 
@@ -72,6 +72,16 @@ SELF-EXCLUSION IS BY EXACT FILENAME AND APPLIES ONLY TO THE SHELL HALF. The twin
 FILE IS LIKEWISE INVISIBLE TO BOTH HALVES, being `.py`, which is worth stating because a reader who notices the literal `execFileSync('agent-browser', ...)` in the selftest below will otherwise wonder whether the gate reads itself.
 
 ORDER MATTERS AND IS PRESERVED: the JS half runs FIRST and exits before the shell half is reached. A tree with both defects reports only the JavaScript one, which is a property of the twin's control flow and would silently change if the two scans were merged into one report.
+
+---- gate ----
+needs-not: submodules
+blocker: BLOCKER: it lists tracked files with `gitx.tracked_cached` (`git ls-files` into every unrestricted submodule) and runs in quality-static, which checks out no submodule, so its corpus there is the console tree alone. That held while its header sat on the entry shim, whose source carried no such call to infer from; placing it in a submodule lane is its own change.
+lane: quality-static
+step: agent-browser exit status
+needs: none
+selftest: true
+slow: true
+---- end gate ----
 """
 
 import itertools
@@ -134,7 +144,7 @@ class TrackedListingError(RuntimeError):
 def tracked_files(root: str) -> list[str]:
     """Repo-relative `/` paths git TRACKS under `root`, submodules included.
 
-    THE CORPUS IS THE INDEX, NOT THE DISK. A raw walk entered `private/bin`, `packages/shared/dist` and `.ci/cache/pytest`, which are untracked build output, so the verdict depended on what a previous build had left behind and the walk paid to read it (strace, PLAN-push-decoupling F3). `git ls-files --cached --recurse-submodules` is what CI's checkout holds, so the same verdict now holds on every machine.
+    THE CORPUS IS THE INDEX, NOT THE DISK. A raw walk entered `private/bin`, `packages/shared/dist` and `.ci/cache/pytest`, which are untracked build output, so the verdict depended on what a previous build had left behind and the walk paid to read it (strace, PLAN-push-decoupling F3). `git ls-files --cached --recurse-submodules`, less the restricted submodules (`gitx.tracked_cached`), is what CI's checkout holds, so the same verdict now holds on every machine.
 
     A MISSING ROOT IS AN EMPTY CORPUS, as it was under the walk. A root that EXISTS but is not itself a git toplevel RAISES: `git -C` on such a directory would otherwise answer from an enclosing repository (or fail), and an empty listing read as "nothing to scan" is the green-without-running this gate is written against. A fixture directory is made scannable with `stage`.
     """
@@ -146,12 +156,11 @@ def tracked_files(root: str) -> list[str]:
             "%s is not a git work tree root, so there is no tracked listing to scan. "
             "Run the gate from a checkout; a test fixture is staged with stage()." % root
         )
-    result = gitx.git(["ls-files", "-z", "--cached", "--recurse-submodules"], root=root)
-    if not result.ok:
-        raise TrackedListingError(
-            "git ls-files failed under %s: %s" % (root, result.stderr.strip() or "no stderr")
-        )
-    return sorted({p for p in result.stdout.split("\0") if p})
+    # The restricted submodules (gitx.RESTRICTED_SUBMODULES) stay out: CI checks them out only in an allow-list of jobs, so a local read of one is a verdict CI never reaches and a traced input the allow-list rule refuses.
+    listed = gitx.tracked_cached(root)
+    if listed is None:
+        raise TrackedListingError("git ls-files failed under %s" % root)
+    return listed
 
 
 def stage(directory: pathlib.Path | str) -> None:
@@ -682,4 +691,7 @@ def selftest() -> int:
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse("check_agent_browser_exit.py", sys.argv[1:], switches=("--selftest",))
     raise SystemExit(main(sys.argv[1:]))

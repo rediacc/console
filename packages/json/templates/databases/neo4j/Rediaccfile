@@ -5,8 +5,7 @@ up() {
         source .env
     fi
 
-    mkdir -p ./data ./logs ./conf ./plugins
-    chmod 755 ./data ./logs ./conf ./plugins 2>/dev/null || true
+    mkdir -p -m 755 ./data ./logs ./conf ./plugins
 
     echo "Starting Neo4j server..."
     renet compose -- up -d

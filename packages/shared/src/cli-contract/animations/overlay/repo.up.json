@@ -1,0 +1,103 @@
+{
+  "command": "repo up",
+  "family": "lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.steps.connect.title",
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "mount",
+      "titleKey": "console.animations.steps.mount.title",
+      "emits": ["luks_mount"],
+      "internal": []
+    },
+    {
+      "id": "docker",
+      "titleKey": "console.animations.steps.docker.title",
+      "emits": ["docker_daemon"],
+      "internal": []
+    },
+    {
+      "id": "services",
+      "titleKey": "console.animations.steps.composeUp.title",
+      "emits": ["compose_up"],
+      "internal": []
+    },
+    {
+      "id": "finish",
+      "titleKey": "console.animations.steps.finish.title",
+      "emits": ["step_claim"],
+      "internal": ["postRepoUpTasks"]
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "machine": {
+      "from": "config",
+      "path": "repositories.<ref>.machine",
+      "required": true
+    },
+    "noStart": {
+      "from": "args",
+      "path": "--no-start"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.end.repoUp.badge",
+      "summaryKey": "console.animations.end.repoUp.summary",
+      "next": "repo status {repo}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.end.repoUpFailed.summary",
+      "leftBehind": "backend-check",
+      "cleanup": "repo down {repo}"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.end.repoUpCancelled.summary",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "run_planned is not emitted yet (D3): the CLI fallback plan from this overlay is used until renet announces its step keys",
+    "step_progress is not emitted: no bytes or item counters exist for this command (D3 progress events do not exist yet)",
+    "executor legs `account`, `routing`, `executor_start` exist only on a served run (request-timing.ts), not in a local `rdc` run",
+    "`luks_mount` is emitted only when the repo is not already mounted and `--no-start` runs repository_mount instead of repository_up, so skipped steps are known only from machine state: renet announces no plan",
+    "the services step has no per-container events: `compose_up` is one step_start and one step_done (failure ends with detail `failed`), so the container dots of the animation have no data",
+    "the kube runtime arm has no step emitter (only the docker orchestrator calls Timer.Start); a kube up draws one indeterminate machine step (renet_run)",
+    "postRepoUpTasks (DNS, certificates, URL) is a CLI step claimed after the job: its legs appear only as `step_claim`"
+  ],
+  "source": {
+    "files": [
+      "private/renet/pkg/orchestration/up_down_workflows.go:257",
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "private/renet/pkg/orchestration/workflows.go:80",
+      "private/renet/pkg/orchestration/workflows.go:176",
+      "private/renet/pkg/orchestration/up_down_workflows.go:245",
+      "private/renet/pkg/orchestration/up_down_workflows.go:257",
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "packages/cli/src/services/jobs/step-timing.ts:44",
+      "packages/cli/src/commands/repo.ts:127",
+      "private/renet/pkg/orchestration/up_down_workflows.go:135"
+    ]
+  }
+}

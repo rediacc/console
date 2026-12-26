@@ -5,7 +5,7 @@
  * WHY THIS IS ITS OWN GATE. Every other i18n check is a STAR: each locale is compared
  * only against English — `no-untranslated-values` (`strValue === englishValue`),
  * `cross-language-consistency` and `translation-coverage` (`sourceLanguage: 'en'`),
- * `interpolation-consistency` (`englishFile`), `scripts/gates/check-i18n-untranslated.ts`
+ * `interpolation-consistency` (`englishFile`), `scripts/gates/check-locale-values.ts`
  * (`const SOURCE = 'en'`). Nothing ever compares two non-English locales.
  *
  * So German sitting in the French file is invisible BY CONSTRUCTION: it differs from
@@ -47,7 +47,6 @@
  *   tsx scripts/gates/check-i18n-cross-locale.ts [--root <dir>] [--selftest]
  *
  * ---- gate ----
- * kind: shared-step
  * step: i18n cross-locale
  * needs: node, submodules
  * id: check:ci-i18n-cross-locale-core
@@ -60,29 +59,33 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_LOCALE, isSiteLocale, SITE_LOCALES } from '@rediacc/locales';
+import { equalityRecorder, summarizeControls } from '../lib/controls.js';
 import { printTruncated } from '../lib/findings-report.js';
 import {
   assertDetectionCoverage,
   DISCRIMINATIVE,
   flatten,
   identify,
+  LETTERS_OF_A_NEIGHBOR,
   NATIVE_SCRIPT,
   norm,
   STOPWORDS,
   stripNonLanguage,
   UnmodelledLocaleError,
 } from '../lib/language-detect.js';
+import { withLaterLanguages } from '../lib/language-samples.js';
+import { aHiddenLocale, isHiddenLocale } from '../lib/locale-list.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /**
  * Locale roots to scan, each with the shape its tree actually has.
  *
- * `dir`  -- one DIRECTORY per locale, holding several .json files. Three of the four.
+ * `dir`  -- one DIRECTORY per locale, holding several .json files. The two account trees.
  * `flat` -- one FILE per locale (`en.json`, `de.json`, ...). This is packages/www.
  *
  * WHY packages/www WAS MISSING, AND WHY THAT WAS INVISIBLE. This table used to name the
- * cli and account trees only, so the single largest locale tree in the repo -- 13 catalogs
+ * other trees only, so the single largest locale tree in the repo -- 13 catalogs
  * of roughly 6,600 leaves each -- was never cross-checked at all. Nothing reported that:
  * the gate walked the roots it was given, found them clean, and printed a checkmark. A
  * root that is not in the table is indistinguishable in the output from a root that is
@@ -91,7 +94,6 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
  * modelled rather than worked around.
  */
 const LOCALE_ROOTS: readonly { root: string; layout: 'dir' | 'flat' }[] = [
-  { root: 'packages/cli/src/i18n/locales', layout: 'dir' },
   { root: 'private/account/web/src/i18n/locales', layout: 'dir' },
   { root: 'private/account/src/i18n/locales', layout: 'dir' },
   { root: 'packages/www/src/i18n/translations', layout: 'flat' },
@@ -126,7 +128,7 @@ class UnknownLocaleDirError extends Error {
     super(
       `Directory "${locale}" under ${root} is not a site locale.\n` +
         `Site locales come from @rediacc/locales: ${SITE_LOCALES.join(', ')}.\n` +
-        `If this is a new locale, declare it in packages/locales/index.js (and index.d.ts) ` +
+        `If this is a new locale, declare it in packages/locales/site-locales.json ` +
         `and give it detection data here. If it is not a locale, it does not belong in a ` +
         `locale root.`
     );
@@ -157,7 +159,7 @@ class MissingLocaleDirError extends Error {
  */
 function localeFiles(root: string, layout: 'dir' | 'flat'): Map<string, string[]> {
   const out = new Map<string, string[]>();
-  // Dotfiles are sidecars, never locales: packages/www/src/i18n/translations carries `.translation-hashes.json`, `.naturalized-hashes.json` and a `.lock` beside the 13 catalogs. The exclusion is narrow ON PURPOSE -- a locale code is two letters and can never begin with a dot, so this cannot hide one, while a blanket "ignore what I do not recognise" would defeat the
+  // Dotfiles are sidecars, never locales: packages/www/src/i18n/translations carries `.translation-hashes.json`, `.naturalized-hashes.json` and a `.lock` beside the catalogs. The exclusion is narrow ON PURPOSE -- a locale code starts with two letters and can never begin with a dot, so this cannot hide one, while a blanket "ignore what I do not recognise" would defeat the
   // UnknownLocaleDirError below.
   const isSidecar = (entry: string) => entry.startsWith('.');
   if (layout === 'flat') {
@@ -180,12 +182,48 @@ function localeFiles(root: string, layout: 'dir' | 'flat'): Map<string, string[]
   return out;
 }
 
+const finding = (
+  root: string,
+  locale: string,
+  detected: string,
+  file: string,
+  key: string,
+  value: string
+): Finding => ({
+  root,
+  locale,
+  detected,
+  file,
+  key,
+  value: value.length > 60 ? `${value.slice(0, 57)}...` : value,
+});
+
+/** The English texts beside a file of a language; none where English has no such file. */
+function englishTexts(
+  byLocale: ReadonlyMap<string, string[]>,
+  layout: 'dir' | 'flat',
+  file: string
+): Record<string, string> {
+  const files = byLocale.get(SOURCE_LOCALE) ?? [];
+  const abs = layout === 'flat' ? files[0] : files.find((f) => path.basename(f) === file);
+  return abs ? flatten(JSON.parse(fs.readFileSync(abs, 'utf-8'))) : {};
+}
+
+/** The text without the words that the English one puts between quotation marks: they are named, not said (`"you" is yourself`). */
+const withoutQuoted = (value: string, english = ''): string =>
+  [...english.matchAll(/"([^"]+)"/g)].reduce((text, [, words]) => text.replace(words, ' '), value);
+
 export function findCrossLocaleContamination(
   root: string,
-  layout: 'dir' | 'flat' = 'dir'
+  layout: 'dir' | 'flat' = 'dir',
+  wanted: readonly string[] = SITE_LOCALES
 ): Finding[] {
   if (!fs.existsSync(root)) return [];
   const byLocale = localeFiles(root, layout);
+  // A language of the list that is still hidden may have files already; its texts are judged once it opens.
+  for (const locale of [...byLocale.keys()]) {
+    if (isHiddenLocale(locale)) byLocale.delete(locale);
+  }
   const locales = [...byLocale.keys()];
 
   // Cross-check the tree against the DECLARED locale set, in both directions. Deriving the universe from readdirSync alone is how a gate ends up quietly scanning whatever happens to be on disk: a stray directory gets judged with no detection data, and a declared locale with no directory gets scanned zero times and reports nothing.
@@ -193,7 +231,7 @@ export function findCrossLocaleContamination(
     if (!isSiteLocale(locale)) throw new UnknownLocaleDirError(locale, root);
   }
   const present = new Set(locales);
-  const absent = SITE_LOCALES.filter((l) => !present.has(l));
+  const absent = wanted.filter((l) => !present.has(l));
   if (absent.length > 0) throw new MissingLocaleDirError([...absent], root);
 
   const findings: Finding[] = [];
@@ -211,11 +249,17 @@ export function findCrossLocaleContamination(
         if (e instanceof SyntaxError) continue;
         throw e;
       }
+      const source = englishTexts(byLocale, layout, file);
       for (const [key, value] of Object.entries(flat)) {
         if (value.length < MIN_LENGTH) continue;
         // A bibliographic citation is a VERBATIM quotation of a source document, and scholarly convention keeps the title in the language it was published in. "Verizon, \"2024 Data Breach Investigations Report\"" sitting in zh.json is correct, not contamination, and translating it would make the source unfindable. 1,047 of this gate's 1,060 findings were exactly this, which is
         // enough noise to get the whole gate suppressed by the next session that meets it. The exemption is deliberately structural (the citation branch) rather than heuristic, and it withdraws ONLY the identical-to-English signal: a citation carrying a THIRD language's function words still fires, which the control below pins.
-        const text = stripNonLanguage(value);
+        const text = stripNonLanguage(withoutQuoted(value, source[key]));
+        const neighbor = LETTERS_OF_A_NEIGHBOR[locale];
+        if (neighbor?.letters.test(text) && !isCitationKey(key)) {
+          findings.push(finding(root, locale, neighbor.lang, file, key, value));
+          continue;
+        }
         const id = identify(text);
         // Narrowed to the ENGLISH case only: an English-language source quoted in a reference list is correct. A citation that has picked up GERMAN function words in the French file is still contamination and still fires, which is what keeps this from being a blanket hole in the citation branch.
         if (id && id.lang === 'en' && isCitationKey(key)) continue;
@@ -230,14 +274,7 @@ export function findCrossLocaleContamination(
           const own = [...(DISCRIMINATIVE[locale] ?? [])].filter((w) => words.has(norm(w))).length;
           if (own > 0) continue;
         }
-        findings.push({
-          root,
-          locale,
-          detected: id.lang,
-          file,
-          key,
-          value: value.length > 60 ? `${value.slice(0, 57)}...` : value,
-        });
+        findings.push(finding(root, locale, id.lang, file, key, value));
       }
     }
   }
@@ -254,16 +291,7 @@ export function isCitationKey(key: string): boolean {
 }
 
 function selftest(): void {
-  const failures: string[] = [];
-  const check = (name: string, actual: unknown, expected: unknown) => {
-    if (JSON.stringify(actual) === JSON.stringify(expected)) console.log(`  PASS  ${name}`);
-    else {
-      console.error(
-        `  FAIL  ${name}\n        expected ${JSON.stringify(expected)}\n        got      ${JSON.stringify(actual)}`
-      );
-      failures.push(name);
-    }
-  };
+  const { cases, check } = equalityRecorder();
 
   const GERMAN = 'Bitte wählen Sie eine Option aus der Liste';
   const FRENCH = 'Veuillez choisir une option dans la liste pour vous';
@@ -272,15 +300,15 @@ function selftest(): void {
   const ENGLISH = 'Please choose an option from the list of machines';
 
   /**
-   * One fixture carrying ALL THIRTEEN site locales, correctly translated.
+   * One fixture carrying every open site locale, correctly translated.
    *
-   * It has to be all thirteen: the gate now cross-checks the tree against
+   * It has to be every one: the gate now cross-checks the tree against
    * `@rediacc/locales` in both directions, so a fixture holding five locales is a
    * MissingLocaleDirError rather than a scan. That is the property under test, not an
    * inconvenience — a partial tree is exactly the shape that used to scan nothing and
    * report a checkmark.
    */
-  const CLEAN: Record<string, string> = {
+  const CLEAN = withLaterLanguages('choose', {
     en: ENGLISH,
     de: GERMAN,
     es: SPANISH,
@@ -294,7 +322,7 @@ function selftest(): void {
     ko: '목록에서 시스템을 선택하십시오',
     pt: PORTUGUESE,
     it: 'Si prega di scegliere una delle opzioni per questo cliente',
-  };
+  });
 
   /** `throwsWith`, bound to the flat fixture. Declared here because the flat cases run
    *  before the generic helper below it. */
@@ -320,7 +348,7 @@ function selftest(): void {
 
   reseed();
   check(
-    'all thirteen site locales, correctly translated, report nothing (control)',
+    'every site locale, correctly translated, reports nothing (control)',
     findCrossLocaleContamination(root).length,
     0
   );
@@ -368,6 +396,13 @@ function selftest(): void {
   write('fr', { pick: ENGLISH });
   check('English mash in the French file is reported', pairs(), ['fr<-en']);
   reseed();
+  const quoting = (text: string) => `${text} "${ENGLISH}"`;
+  write('en', { pick: ENGLISH, named: quoting('The files say') });
+  write('fr', { pick: CLEAN.fr, named: `Les fichiers disent « ${ENGLISH} »` });
+  check('words that English names in quotation marks may stand in French', pairs(), []);
+  write('fr', { pick: CLEAN.fr, named: ENGLISH.replace(/\w+$/, 'and with what you have') });
+  check('other English words under the same key are reported', pairs(), ['fr<-en']);
+  reseed();
 
   // --------------------------------------------------------------------------------- Script-evidence detection: the six locales the old `!STOPWORDS[locale] continue` walked past in silence. Every planted defect below was UNDETECTABLE before this file grew a second instrument. ---------------------------------------------------------------------------------
   write('ja', { pick: GERMAN });
@@ -390,7 +425,20 @@ function selftest(): void {
   );
   reseed();
 
-  // --------------------------------------------------------------------------------- THE FLAT LAYOUT: one FILE per locale, which is what packages/www uses. This root was absent from LOCALE_ROOTS entirely, so the largest locale tree in the repo -- 13 catalogs of roughly 6,600 leaves -- was never cross-checked. The cases below drive the SAME detector through the flat reader, and
+  // The neighbor in the same script, for the languages that are open: Russian in the Bulgarian file, and simplified characters in the traditional one. The script signal is satisfied in both, so only the letters tell.
+  for (const [locale, planted] of [
+    ['bg', CLEAN.ru],
+    ['zh-Hant', CLEAN.zh],
+  ] as const) {
+    if (!isSiteLocale(locale)) continue;
+    write(locale, { pick: planted });
+    check(`the neighbor's text planted in the ${locale} file is reported`, pairs(), [
+      `${locale}<-${LETTERS_OF_A_NEIGHBOR[locale].lang}`,
+    ]);
+    reseed();
+  }
+
+  // --------------------------------------------------------------------------------- THE FLAT LAYOUT: one FILE per locale, which is what packages/www uses. This root was absent from LOCALE_ROOTS entirely, so the largest locale tree in the repo was never cross-checked. The cases below drive the SAME detector through the flat reader, and
   // the locale-set cross-check with it, so "we added the root" and "the root is actually scanned" are not the same claim. ---------------------------------------------------------------------------------
   const flatRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'i18n-cross-flat-'));
   flatRootForThrow = flatRoot;
@@ -404,7 +452,7 @@ function selftest(): void {
 
   reseedFlat();
   check(
-    'flat layout: thirteen correct catalogs report nothing (control)',
+    'flat layout: correct catalogs of every site locale report nothing (control)',
     findCrossLocaleContamination(flatRoot, 'flat').length,
     0
   );
@@ -418,13 +466,13 @@ function selftest(): void {
   reseedFlat();
 
   // The locale-set cross-check must apply to files exactly as it applies to directories, or the flat root would silently accept a stray catalog or a deleted locale.
-  fs.writeFileSync(path.join(flatRoot, 'nl.json'), JSON.stringify({ pick: 'Kies een optie' }));
+  fs.writeFileSync(path.join(flatRoot, 'xx.json'), JSON.stringify({ pick: 'Kies een optie' }));
   check(
     'flat layout: a catalog that is not a site locale is a hard error',
     throwsWithFlat() instanceof UnknownLocaleDirError,
     true
   );
-  fs.rmSync(path.join(flatRoot, 'nl.json'));
+  fs.rmSync(path.join(flatRoot, 'xx.json'));
 
   fs.rmSync(path.join(flatRoot, 'ko.json'));
   const flatMissing = throwsWithFlat();
@@ -446,13 +494,24 @@ function selftest(): void {
     }
   };
 
-  write('nl', { pick: 'Kies een optie uit de lijst met machines' });
+  write('xx', { pick: 'Kies een optie uit de lijst met machines' });
   check(
     'a directory that is not a site locale is a hard error',
     throwsWith(() => findCrossLocaleContamination(root)) instanceof UnknownLocaleDirError,
     true
   );
-  fs.rmSync(path.join(root, 'nl'), { recursive: true, force: true });
+  fs.rmSync(path.join(root, 'xx'), { recursive: true, force: true });
+
+  const hidden = aHiddenLocale();
+  if (hidden) {
+    write(hidden, { pick: ENGLISH });
+    check(
+      'a hidden language of the list is not judged and not refused',
+      throwsWith(() => findCrossLocaleContamination(root)),
+      null
+    );
+    fs.rmSync(path.join(root, hidden), { recursive: true, force: true });
+  }
 
   fs.rmSync(path.join(root, 'it'), { recursive: true, force: true });
   const missing = throwsWith(() => findCrossLocaleContamination(root));
@@ -474,11 +533,17 @@ function selftest(): void {
     true
   );
 
+  check(
+    'a tree with languages of its own is held to those',
+    throwsWith(() => findCrossLocaleContamination(root, 'dir', ['en', 'ko'])),
+    null
+  );
+
   // A typo in a detection key is silent otherwise: NATIVE_SCRIPT.jp would never match the `ja` directory, and `ja` would read as covered while being skipped.
   check(
     'detection data naming a non-site locale is a hard error at startup',
     throwsWith(() =>
-      assertDetectionCoverage({ ...STOPWORDS, nl: ['de', 'het'] }, NATIVE_SCRIPT)
+      assertDetectionCoverage({ ...STOPWORDS, xx: ['de', 'het'] }, NATIVE_SCRIPT)
     ) instanceof Error,
     true
   );
@@ -491,18 +556,14 @@ function selftest(): void {
   );
 
   fs.rmSync(root, { recursive: true, force: true });
-  if (failures.length) {
-    console.error(`\n✗ ${failures.length} self-test failure(s)`);
-    process.exit(1);
-  }
-  console.log('\n✓ check-i18n-cross-locale self-test passed');
+  if (summarizeControls(cases) !== 0) process.exit(1);
 }
 
 function main(): void {
   const argv = process.argv.slice(2);
   if (argv.includes('--selftest')) return selftest();
 
-  // CONTROL FIRST, ALWAYS. This selftest plants German inside a French file and requires the detector to report it. It used to run only behind --selftest, and NOTHING invoked that flag: `check:ci-i18n-cross-locale` runs this file bare, so the one proof that this gate can FIRE was dead code. A gate whose fire-proof never runs is indistinguishable from a gate that always passes,
+  // CONTROL FIRST, ALWAYS. This selftest plants German inside a French file and requires the detector to report it. It used to run only behind --selftest, and NOTHING invoked that flag: the gate's CI step ran this file bare, so the one proof that this gate can FIRE was dead code. A gate whose fire-proof never runs is indistinguishable from a gate that always passes,
   // which is exactly the defect class this file was written to catch.
   //
   // Running it inline turns "did the control fire" into "did the gate exit 0", which CI already checks. Same shape as scripts/gates/check-schema-coverage.ts. Cost is a few temp files and milliseconds.

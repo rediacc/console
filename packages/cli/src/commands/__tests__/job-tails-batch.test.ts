@@ -84,7 +84,7 @@ describe.each(VERBS)('repo $name under --background', ({ run, fn }) => {
   });
 
   it('control: a finished job prints its completion line', async () => {
-    mockExecute.mockResolvedValue(FINISHED);
+    mockExecute.mockResolvedValue({ ...FINISHED, stdout: '{"results":[]}' });
     await run();
 
     expect(mockSuccess).toHaveBeenCalledTimes(1);

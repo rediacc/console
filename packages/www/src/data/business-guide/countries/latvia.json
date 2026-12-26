@@ -1,0 +1,86 @@
+{
+  "code": "LV",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Valsts ieņēmumu dienests",
+      "url": "https://www.vid.gov.lv/en/self-employed-persons-individual-entrepreneurs"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "You must register your economic activity (saimnieciskā darbība) with the tax office before you start.",
+        "Some work is not open to people registered only there.",
+        "Commercial agents, for example, must be in the Register of Enterprises (Uzņēmumu reģistrs)."
+      ],
+      "links": [
+        {
+          "name": "Self employed persons, individual entrepreneurs",
+          "url": "https://www.vid.gov.lv/en/self-employed-persons-individual-entrepreneurs"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You register online in the tax office's system EDS, or in person at a client service centre.",
+        "The tax office registers you within three working days."
+      ],
+      "links": [
+        {
+          "name": "Saimnieciskās darbības veicēja reģistrācija",
+          "url": "https://latvija.gov.lv/Services/11899"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": ["In 2026 registration with the tax office is free."],
+      "links": [
+        {
+          "name": "Self employed persons, individual entrepreneurs",
+          "url": "https://www.vid.gov.lv/en/self-employed-persons-individual-entrepreneurs"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "In 2026 you pay 25.5% income tax on profit up to 105,300 euros.",
+        "The other way is the micro-enterprise tax of 25% of turnover, but not with a normal VAT registration.",
+        "You must register for VAT when your sales in 12 months go above 50,000 euros.",
+        "Before you sell a service to a business in another EU country, you must register for VAT, whatever your sales."
+      ],
+      "links": [
+        {
+          "name": "Microenterprise Tax",
+          "url": "https://www.vid.gov.lv/en/microenterprise-tax"
+        },
+        {
+          "name": "Reģistrācija PVN maksātāju reģistrā",
+          "url": "https://www.vid.gov.lv/lv/media/31106/download?attachment="
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "Under the general income tax you also pay social insurance yourself.",
+        "In 2026 it is 10% of your income below 780 euros a month, and much more from 780 euros.",
+        "You cannot get unemployed status in a month in which you have business income."
+      ],
+      "links": [
+        {
+          "name": "Pašnodarbinātā sociālās apdrošināšanas iemaksas",
+          "url": "https://www.vid.gov.lv/lv/pasnodarbinata-socialas-apdrosinasanas-iemaksas"
+        },
+        {
+          "name": "No 2026. gada 1. aprīļa būs izmaiņas bezdarbnieka statusa iegūšanas un saglabāšanas nosacījumos",
+          "url": "https://www.nva.gov.lv/lv/jaunums/no-2026-gada-1-aprila-bus-izmainas-bezdarbnieka-statusa-iegusanas-un-saglabasanas"
+        }
+      ]
+    }
+  }
+}

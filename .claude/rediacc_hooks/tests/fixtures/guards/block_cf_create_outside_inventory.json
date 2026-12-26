@@ -1,0 +1,90 @@
+{
+  "EDGE_CASES": [
+    {
+      "//": "Write calls judged against this checkout: each diffprobe path is a drill file outside the helper and the production deploy files, so a create form there is refused."
+    },
+    [
+      "a wrangler d1 create in a drill file",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": ".ci/rediacc_ci/drills/diffprobe.py",
+          "content": "def go(run):\n    run(\"npx wrangler d1 create diffprobe-db\")\n"
+        }
+      }
+    ],
+    [
+      "an r2 bucket create in a workflow",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": ".github/workflows/diffprobe-lab.yml",
+          "content": "jobs:\n  lab:\n    steps:\n      - run: npx wrangler r2 bucket create diffprobe-bucket\n"
+        }
+      }
+    ],
+    [
+      "a Cloudflare create API call in a script",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "scripts/diffprobe-api.sh",
+          "content": "curl -X POST https://api.cloudflare.com/client/v4/accounts/$ACCT/d1/database -d '{}'\n"
+        }
+      }
+    ],
+    [
+      "a new Worker name in a scratch wrangler config",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": ".ci/rediacc_ci/drills/fixtures/diffprobe/wrangler.toml",
+          "content": "name = \"diffprobe\"\n"
+        }
+      }
+    ],
+    {
+      "//": "The helper, a test, prose, a production wrangler config and unrelated files are not judged."
+    },
+    [
+      "the same create in the helper",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": ".ci/rediacc_ci/housekeeping/cf_inventory.py",
+          "content": "def create(run):\n    run(\"npx wrangler d1 create diffprobe-db\")\n"
+        }
+      }
+    ],
+    [
+      "the same create in a test",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": ".ci/rediacc_ci/tests/test_diffprobe.py",
+          "content": "CMD = \"npx wrangler d1 create diffprobe-db\"\n"
+        }
+      }
+    ],
+    [
+      "a production wrangler config",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "workers/account/wrangler.toml",
+          "content": "name = \"account\"\n"
+        }
+      }
+    ],
+    [
+      "an unrelated file",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "tools/diffprobe-notes.md",
+          "content": "wrangler d1 create is documented here\n"
+        }
+      }
+    ]
+  ]
+}

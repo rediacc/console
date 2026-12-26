@@ -7,6 +7,10 @@ const { executed } = vi.hoisted(() => ({
 }));
 
 vi.mock('../../i18n/index.js', () => ({ t: (k: string) => k }));
+const contactMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock('../../services/account/license-contact.js', () => ({
+  confirmLicenseContact: contactMock,
+}));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
     getLocalConfig: vi.fn().mockResolvedValue({ sshPrivateKey: 'key', ssh: {} }),

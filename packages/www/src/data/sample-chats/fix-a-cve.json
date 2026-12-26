@@ -1,0 +1,2232 @@
+{
+  "id": "fix-a-cve",
+  "title": "Known exploited vulnerabilities",
+  "family": "health-check",
+  "fixture": "synthetic",
+  "source": "The strategy card mirrors packages/cli/src/services/ai/fix-questions.ts strategyQuestion over packages/shared/src/advisory/strategies.ts eligibleStrategies with a fixed image: S1 (recommended), S2, S3, S3a, in plain words (cards fix 2026-12-14: no \"Also possible\" line, it named options the card does not offer); the skip is the own answer (S8, a reason). After the strategy the approval scope card (scopeQuestion, \"This step only\" recommended) and, before a fork starts, the egress card (egressQuestions, registry only recommended) follow, each its own card (fix-prompt.ts order). The scope answered is the scope honoured: one approval per step in S1, S2 and S3; the whole plan in S3a, whose click steps one approval covers while every change to shop still taps its own passkey (GR8 approval table, operator 2026-12-18: a pre-approval never skips a tap; the hosted chat asks a tap for every grand approval). A fork and the before-fix saved copy (an immutable fork) run on their own (autonomy.ts readsGrandOnly; operator correction 2026-12-14: a snapshot is a safe step). Starting the test copy runs on its own: all work on a fork needs no prompt (GR8 approval table, operator 2026-12-18). A change to shop waits for the passkey (planned flow, operator decision 2026-12-14 a; PLAN-sma-chat-loop CL13/CL14). S3 promote is data loss certain: its own data-loss card when it runs (dataLossQuestion). The image update is told in words: no single rdc verb applies it. repo promote keeps the old data as a backup fork (contract.json).",
+  "intent": {
+    "worry": "I read about an exploited bug today. Are my servers exposed?",
+    "result": "Fix tested on a copy, then shop fixed after one passkey."
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Is anything exposed to a known exploited vulnerability?"
+    },
+    {
+      "role": "assistant",
+      "text": "Two questions before the copy starts.",
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "advisory_check",
+              "input": {
+                "advisory-id": "RDC-2026-0001",
+                "refs": ["shop@fra-1", "accounting@fra-1"]
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c1",
+              "output": "shop@fra-1        exposed (listed in CISA KEV)\naccounting@fra-1  unaffected"
+            }
+          ]
+        },
+        {
+          "textChars": 37
+        }
+      ],
+      "question": {
+        "toolCallId": "q2",
+        "questions": [
+          {
+            "header": "Approval scope",
+            "question": "What should one approval cover? A change to a live app needs its own passkey.",
+            "options": [
+              {
+                "label": "This step only",
+                "description": "The approval covers this one step.",
+                "recommended": true
+              },
+              {
+                "label": "The whole plan on shop",
+                "description": "Covers its click steps. A change to shop needs its own passkey."
+              },
+              {
+                "label": "This fix on every affected app",
+                "description": "The same plan on each exposed app."
+              },
+              {
+                "label": "Always allow its safe steps",
+                "description": "A standing allowance, until withdrawn."
+              }
+            ],
+            "approver": true
+          }
+        ]
+      },
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-cve-c1",
+          "pathKey": "advisory check",
+          "commandLine": "rdc advisory check RDC-2026-0001 shop@fra-1 accounting@fra-1",
+          "ok": true,
+          "summary": "shop@fra-1        exposed (listed in CISA KEV); accounting@fra-1  unaffected"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "text": "Approval scope: This step only",
+      "questionAnswer": {
+        "toolCallId": "q2",
+        "questions": [
+          {
+            "header": "Approval scope",
+            "question": "What should one approval cover? A change to a live app needs its own passkey.",
+            "options": [
+              {
+                "label": "This step only",
+                "description": "The approval covers this one step.",
+                "recommended": true
+              },
+              {
+                "label": "The whole plan on shop",
+                "description": "Covers its click steps. A change to shop needs its own passkey."
+              },
+              {
+                "label": "This fix on every affected app",
+                "description": "The same plan on each exposed app."
+              },
+              {
+                "label": "Always allow its safe steps",
+                "description": "A standing allowance, until withdrawn."
+              }
+            ],
+            "approver": true
+          }
+        ],
+        "answers": [
+          {
+            "selected": ["This step only"]
+          }
+        ]
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "And one about the copy's network.",
+      "steps": [
+        {
+          "textChars": 33
+        }
+      ],
+      "question": {
+        "toolCallId": "q3",
+        "questions": [
+          {
+            "header": "Network access",
+            "question": "Which network access should the copy get?",
+            "options": [
+              {
+                "label": "Registry only",
+                "description": "It can pull app images and reach nothing else.",
+                "recommended": true
+              },
+              {
+                "label": "Open internet",
+                "description": "It can reach any site."
+              },
+              {
+                "label": "No network",
+                "description": "Images are loaded on the server first."
+              }
+            ],
+            "approver": true
+          }
+        ]
+      }
+    },
+    {
+      "role": "user",
+      "text": "Network access: Registry only",
+      "questionAnswer": {
+        "toolCallId": "q3",
+        "questions": [
+          {
+            "header": "Network access",
+            "question": "Which network access should the copy get?",
+            "options": [
+              {
+                "label": "Registry only",
+                "description": "It can pull app images and reach nothing else.",
+                "recommended": true
+              },
+              {
+                "label": "Open internet",
+                "description": "It can reach any site."
+              },
+              {
+                "label": "No network",
+                "description": "Images are loaded on the server first."
+              }
+            ],
+            "approver": true
+          }
+        ],
+        "answers": [
+          {
+            "selected": ["Registry only"]
+          }
+        ]
+      }
+    },
+    {
+      "role": "assistant",
+      "text": "The copy can reach the image registry only. A copy needs no approval, so it started on the fixed version (v2.4.1) and is not exposed.",
+      "runs": [
+        {
+          "toolCallId": "c2",
+          "runId": "run-cve-c2",
+          "pathKey": "repo fork",
+          "commandLine": "rdc repo fork shop@fra-1 --tag fix",
+          "ok": true,
+          "summary": "forked shop@fra-1 -> shop:fix (registry-only egress, no stored secrets)"
+        },
+        {
+          "toolCallId": "c3",
+          "runId": "run-cve-c3",
+          "pathKey": "repo up",
+          "commandLine": "rdc repo up shop:fix@fra-1",
+          "ok": true,
+          "summary": "shop:fix@fra-1  started on the fixed image (v2.4.1)"
+        },
+        {
+          "toolCallId": "c4",
+          "runId": "run-cve-c4",
+          "pathKey": "repo health",
+          "commandLine": "rdc repo health shop:fix@fra-1",
+          "ok": true,
+          "summary": "shop:fix@fra-1  healthy, 4 containers running"
+        },
+        {
+          "toolCallId": "c5",
+          "runId": "run-cve-c5",
+          "pathKey": "advisory check",
+          "commandLine": "rdc advisory check RDC-2026-0001 shop:fix@fra-1",
+          "ok": true,
+          "summary": "shop:fix@fra-1  unaffected (fixed image)"
+        }
+      ],
+      "steps": [
+        {
+          "textChars": 44,
+          "calls": [
+            {
+              "toolCallId": "c2",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "shop@fra-1",
+                "tag": "fix"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c2",
+              "output": "forked shop@fra-1 -> shop:fix (registry-only egress, no stored secrets)"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "toolCallId": "c3",
+              "toolName": "repo_up",
+              "input": {
+                "ref": "shop:fix@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c3",
+              "output": "shop:fix@fra-1  started on the fixed image (v2.4.1)"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "toolCallId": "c4",
+              "toolName": "repo_health",
+              "input": {
+                "ref": "shop:fix@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c4",
+              "output": "shop:fix@fra-1  healthy, 4 containers running"
+            },
+            {
+              "toolCallId": "c5",
+              "toolName": "advisory_check",
+              "input": {
+                "advisory-id": "RDC-2026-0001",
+                "refs": ["shop:fix@fra-1"]
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c5",
+              "output": "shop:fix@fra-1  unaffected (fixed image)"
+            }
+          ]
+        },
+        {
+          "textChars": 89
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "A saved copy, shop:before-fix, comes first. Starting shop on the fixed version needs your passkey.",
+      "runs": [
+        {
+          "toolCallId": "c6",
+          "runId": "run-cve-c6",
+          "pathKey": "repo fork",
+          "commandLine": "rdc repo fork shop@fra-1 --immutable --tag before-fix",
+          "ok": true,
+          "summary": "forked shop@fra-1 -> shop:before-fix (read-only saved copy)"
+        }
+      ],
+      "steps": [
+        {
+          "textChars": 44,
+          "calls": [
+            {
+              "toolCallId": "c6",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "shop@fra-1",
+                "immutable": true,
+                "tag": "before-fix"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c6",
+              "output": "forked shop@fra-1 -> shop:before-fix (read-only saved copy)"
+            }
+          ]
+        },
+        {
+          "textChars": 54,
+          "calls": [
+            {
+              "toolCallId": "c7",
+              "toolName": "repo_up",
+              "input": {
+                "ref": "shop@fra-1"
+              },
+              "outcome": "held",
+              "reason": "Waiting for your passkey"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "repo up",
+          "params": {},
+          "positionals": {
+            "ref": "shop@fra-1"
+          },
+          "commandLine": "rdc repo up shop@fra-1",
+          "label": "Start shop on the fixed image"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "shop now runs the fixed version and is no longer exposed. Going back to the saved copy would lose orders placed after it.",
+      "runs": [
+        {
+          "toolCallId": "c7",
+          "runId": "run-cve-c7",
+          "pathKey": "repo up",
+          "commandLine": "rdc repo up shop@fra-1",
+          "ok": true,
+          "summary": "shop@fra-1  started on the fixed image (v2.4.1)"
+        },
+        {
+          "toolCallId": "c8",
+          "runId": "run-cve-c8",
+          "pathKey": "repo health",
+          "commandLine": "rdc repo health shop@fra-1",
+          "ok": true,
+          "summary": "shop@fra-1  healthy, 4 containers running"
+        },
+        {
+          "toolCallId": "c9",
+          "runId": "run-cve-c9",
+          "pathKey": "advisory check",
+          "commandLine": "rdc advisory check RDC-2026-0001 shop@fra-1",
+          "ok": true,
+          "summary": "shop@fra-1  unaffected (fixed image)"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c7",
+              "toolName": "repo_up",
+              "input": {
+                "ref": "shop@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c7",
+              "output": "shop@fra-1  started on the fixed image (v2.4.1)"
+            }
+          ]
+        },
+        {
+          "calls": [
+            {
+              "toolCallId": "c8",
+              "toolName": "repo_health",
+              "input": {
+                "ref": "shop@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c8",
+              "output": "shop@fra-1  healthy, 4 containers running"
+            },
+            {
+              "toolCallId": "c9",
+              "toolName": "advisory_check",
+              "input": {
+                "advisory-id": "RDC-2026-0001",
+                "refs": ["shop@fra-1"]
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c9",
+              "output": "shop@fra-1  unaffected (fixed image)"
+            }
+          ]
+        },
+        {
+          "textChars": 121
+        }
+      ]
+    }
+  ],
+  "trunk": [
+    {
+      "role": "user",
+      "text": "Is anything exposed to a known exploited vulnerability?"
+    },
+    {
+      "role": "assistant",
+      "text": "shop is exposed, and accounting is not.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-cve-c1",
+          "pathKey": "advisory check",
+          "commandLine": "rdc advisory check RDC-2026-0001 shop@fra-1 accounting@fra-1",
+          "ok": true,
+          "summary": "shop@fra-1        exposed (listed in CISA KEV); accounting@fra-1  unaffected"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "advisory_check",
+              "input": {
+                "advisory-id": "RDC-2026-0001",
+                "refs": ["shop@fra-1", "accounting@fra-1"]
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-cve-c1",
+              "output": "shop@fra-1        exposed (listed in CISA KEV)\naccounting@fra-1  unaffected"
+            }
+          ]
+        },
+        {
+          "textChars": 39
+        }
+      ],
+      "question": {
+        "toolCallId": "q1",
+        "questions": [
+          {
+            "header": "Strategy",
+            "question": "How should shop get the fix?",
+            "options": [
+              {
+                "label": "Test the fix on a copy first",
+                "description": "Safest while orders keep coming: a copy proves the fix first. Going back to the saved copy later loses newer orders.",
+                "recommended": true
+              },
+              {
+                "label": "Fix the live app, after a saved copy",
+                "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
+              },
+              {
+                "label": "Fix a copy, then switch shop to it",
+                "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
+              },
+              {
+                "label": "Pause orders, then switch to a fixed copy",
+                "description": "No orders are lost, but shop takes no orders until the switch is done. A maintenance page shows."
+              }
+            ],
+            "approver": true
+          }
+        ]
+      }
+    }
+  ],
+  "branches": {
+    "rehearse": {
+      "result": "Fix tested on a copy, then shop fixed after one passkey.",
+      "family": "health-check",
+      "fixture": "synthetic",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Strategy: Test the fix on a copy first",
+          "questionAnswer": {
+            "toolCallId": "q1",
+            "questions": [
+              {
+                "header": "Strategy",
+                "question": "How should shop get the fix?",
+                "options": [
+                  {
+                    "label": "Test the fix on a copy first",
+                    "description": "Safest while orders keep coming: a copy proves the fix first. Going back to the saved copy later loses newer orders.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Fix the live app, after a saved copy",
+                    "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
+                  },
+                  {
+                    "label": "Fix a copy, then switch shop to it",
+                    "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
+                  },
+                  {
+                    "label": "Pause orders, then switch to a fixed copy",
+                    "description": "No orders are lost, but shop takes no orders until the switch is done. A maintenance page shows."
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Test the fix on a copy first"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "Two questions before the copy starts.",
+          "steps": [
+            {
+              "textChars": 37
+            }
+          ],
+          "question": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Approval scope",
+                "question": "What should one approval cover? A change to a live app needs its own passkey.",
+                "options": [
+                  {
+                    "label": "This step only",
+                    "description": "The approval covers this one step.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "The whole plan on shop",
+                    "description": "Covers its click steps. A change to shop needs its own passkey."
+                  },
+                  {
+                    "label": "This fix on every affected app",
+                    "description": "The same plan on each exposed app."
+                  },
+                  {
+                    "label": "Always allow its safe steps",
+                    "description": "A standing allowance, until withdrawn."
+                  }
+                ],
+                "approver": true
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Approval scope: This step only",
+          "questionAnswer": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Approval scope",
+                "question": "What should one approval cover? A change to a live app needs its own passkey.",
+                "options": [
+                  {
+                    "label": "This step only",
+                    "description": "The approval covers this one step.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "The whole plan on shop",
+                    "description": "Covers its click steps. A change to shop needs its own passkey."
+                  },
+                  {
+                    "label": "This fix on every affected app",
+                    "description": "The same plan on each exposed app."
+                  },
+                  {
+                    "label": "Always allow its safe steps",
+                    "description": "A standing allowance, until withdrawn."
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["This step only"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "And one about the copy's network.",
+          "steps": [
+            {
+              "textChars": 33
+            }
+          ],
+          "question": {
+            "toolCallId": "q3",
+            "questions": [
+              {
+                "header": "Network access",
+                "question": "Which network access should the copy get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "description": "It can pull app images and reach nothing else.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet",
+                    "description": "It can reach any site."
+                  },
+                  {
+                    "label": "No network",
+                    "description": "Images are loaded on the server first."
+                  }
+                ],
+                "approver": true
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Network access: Registry only",
+          "questionAnswer": {
+            "toolCallId": "q3",
+            "questions": [
+              {
+                "header": "Network access",
+                "question": "Which network access should the copy get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "description": "It can pull app images and reach nothing else.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet",
+                    "description": "It can reach any site."
+                  },
+                  {
+                    "label": "No network",
+                    "description": "Images are loaded on the server first."
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Registry only"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "The copy can reach the image registry only. A copy needs no approval, so it started on the fixed version (v2.4.1) and is not exposed.",
+          "runs": [
+            {
+              "toolCallId": "c2",
+              "runId": "run-cve-c2",
+              "pathKey": "repo fork",
+              "commandLine": "rdc repo fork shop@fra-1 --tag fix",
+              "ok": true,
+              "summary": "forked shop@fra-1 -> shop:fix (registry-only egress, no stored secrets)"
+            },
+            {
+              "toolCallId": "c3",
+              "runId": "run-cve-c3",
+              "pathKey": "repo up",
+              "commandLine": "rdc repo up shop:fix@fra-1",
+              "ok": true,
+              "summary": "shop:fix@fra-1  started on the fixed image (v2.4.1)"
+            },
+            {
+              "toolCallId": "c4",
+              "runId": "run-cve-c4",
+              "pathKey": "repo health",
+              "commandLine": "rdc repo health shop:fix@fra-1",
+              "ok": true,
+              "summary": "shop:fix@fra-1  healthy, 4 containers running"
+            },
+            {
+              "toolCallId": "c5",
+              "runId": "run-cve-c5",
+              "pathKey": "advisory check",
+              "commandLine": "rdc advisory check RDC-2026-0001 shop:fix@fra-1",
+              "ok": true,
+              "summary": "shop:fix@fra-1  unaffected (fixed image)"
+            }
+          ],
+          "steps": [
+            {
+              "textChars": 44,
+              "calls": [
+                {
+                  "toolCallId": "c2",
+                  "toolName": "repo_fork",
+                  "input": {
+                    "ref": "shop@fra-1",
+                    "tag": "fix"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c2",
+                  "output": "forked shop@fra-1 -> shop:fix (registry-only egress, no stored secrets)"
+                }
+              ]
+            },
+            {
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_up",
+                  "input": {
+                    "ref": "shop:fix@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c3",
+                  "output": "shop:fix@fra-1  started on the fixed image (v2.4.1)"
+                }
+              ]
+            },
+            {
+              "calls": [
+                {
+                  "toolCallId": "c4",
+                  "toolName": "repo_health",
+                  "input": {
+                    "ref": "shop:fix@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c4",
+                  "output": "shop:fix@fra-1  healthy, 4 containers running"
+                },
+                {
+                  "toolCallId": "c5",
+                  "toolName": "advisory_check",
+                  "input": {
+                    "advisory-id": "RDC-2026-0001",
+                    "refs": ["shop:fix@fra-1"]
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c5",
+                  "output": "shop:fix@fra-1  unaffected (fixed image)"
+                }
+              ]
+            },
+            {
+              "textChars": 89
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "A saved copy, shop:before-fix, comes first. Starting shop on the fixed version needs your passkey.",
+          "runs": [
+            {
+              "toolCallId": "c6",
+              "runId": "run-cve-c6",
+              "pathKey": "repo fork",
+              "commandLine": "rdc repo fork shop@fra-1 --immutable --tag before-fix",
+              "ok": true,
+              "summary": "forked shop@fra-1 -> shop:before-fix (read-only saved copy)"
+            }
+          ],
+          "steps": [
+            {
+              "textChars": 44,
+              "calls": [
+                {
+                  "toolCallId": "c6",
+                  "toolName": "repo_fork",
+                  "input": {
+                    "ref": "shop@fra-1",
+                    "immutable": true,
+                    "tag": "before-fix"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c6",
+                  "output": "forked shop@fra-1 -> shop:before-fix (read-only saved copy)"
+                }
+              ]
+            },
+            {
+              "textChars": 54,
+              "calls": [
+                {
+                  "toolCallId": "c7",
+                  "toolName": "repo_up",
+                  "input": {
+                    "ref": "shop@fra-1"
+                  },
+                  "outcome": "held",
+                  "reason": "Waiting for your passkey"
+                }
+              ]
+            }
+          ],
+          "suggestions": [
+            {
+              "pathKey": "repo up",
+              "params": {},
+              "positionals": {
+                "ref": "shop@fra-1"
+              },
+              "commandLine": "rdc repo up shop@fra-1",
+              "label": "Start shop on the fixed image"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "shop now runs the fixed version and is no longer exposed. Going back to the saved copy would lose orders placed after it.",
+          "runs": [
+            {
+              "toolCallId": "c7",
+              "runId": "run-cve-c7",
+              "pathKey": "repo up",
+              "commandLine": "rdc repo up shop@fra-1",
+              "ok": true,
+              "summary": "shop@fra-1  started on the fixed image (v2.4.1)"
+            },
+            {
+              "toolCallId": "c8",
+              "runId": "run-cve-c8",
+              "pathKey": "repo health",
+              "commandLine": "rdc repo health shop@fra-1",
+              "ok": true,
+              "summary": "shop@fra-1  healthy, 4 containers running"
+            },
+            {
+              "toolCallId": "c9",
+              "runId": "run-cve-c9",
+              "pathKey": "advisory check",
+              "commandLine": "rdc advisory check RDC-2026-0001 shop@fra-1",
+              "ok": true,
+              "summary": "shop@fra-1  unaffected (fixed image)"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "toolCallId": "c7",
+                  "toolName": "repo_up",
+                  "input": {
+                    "ref": "shop@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c7",
+                  "output": "shop@fra-1  started on the fixed image (v2.4.1)"
+                }
+              ]
+            },
+            {
+              "calls": [
+                {
+                  "toolCallId": "c8",
+                  "toolName": "repo_health",
+                  "input": {
+                    "ref": "shop@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c8",
+                  "output": "shop@fra-1  healthy, 4 containers running"
+                },
+                {
+                  "toolCallId": "c9",
+                  "toolName": "advisory_check",
+                  "input": {
+                    "advisory-id": "RDC-2026-0001",
+                    "refs": ["shop@fra-1"]
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c9",
+                  "output": "shop@fra-1  unaffected (fixed image)"
+                }
+              ]
+            },
+            {
+              "textChars": 121
+            }
+          ]
+        }
+      ]
+    },
+    "in-place": {
+      "result": "shop fixed in place after a saved copy and one passkey.",
+      "family": "health-check",
+      "fixture": "synthetic",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Strategy: Fix the live app, after a saved copy",
+          "questionAnswer": {
+            "toolCallId": "q1",
+            "questions": [
+              {
+                "header": "Strategy",
+                "question": "How should shop get the fix?",
+                "options": [
+                  {
+                    "label": "Test the fix on a copy first",
+                    "description": "Safest while orders keep coming: a copy proves the fix first. Going back to the saved copy later loses newer orders.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Fix the live app, after a saved copy",
+                    "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
+                  },
+                  {
+                    "label": "Fix a copy, then switch shop to it",
+                    "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
+                  },
+                  {
+                    "label": "Pause orders, then switch to a fixed copy",
+                    "description": "No orders are lost, but shop takes no orders until the switch is done. A maintenance page shows."
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Fix the live app, after a saved copy"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "One question before anything changes.",
+          "steps": [
+            {
+              "textChars": 37
+            }
+          ],
+          "question": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Approval scope",
+                "question": "What should one approval cover? A change to a live app needs its own passkey.",
+                "options": [
+                  {
+                    "label": "This step only",
+                    "description": "The approval covers this one step.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "The whole plan on shop",
+                    "description": "Covers its click steps. A change to shop needs its own passkey."
+                  },
+                  {
+                    "label": "This fix on every affected app",
+                    "description": "The same plan on each exposed app."
+                  },
+                  {
+                    "label": "Always allow its safe steps",
+                    "description": "A standing allowance, until withdrawn."
+                  }
+                ],
+                "approver": true
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Approval scope: This step only",
+          "questionAnswer": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Approval scope",
+                "question": "What should one approval cover? A change to a live app needs its own passkey.",
+                "options": [
+                  {
+                    "label": "This step only",
+                    "description": "The approval covers this one step.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "The whole plan on shop",
+                    "description": "Covers its click steps. A change to shop needs its own passkey."
+                  },
+                  {
+                    "label": "This fix on every affected app",
+                    "description": "The same plan on each exposed app."
+                  },
+                  {
+                    "label": "Always allow its safe steps",
+                    "description": "A standing allowance, until withdrawn."
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["This step only"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "A saved copy, shop:before-fix, comes first. Starting shop on the fixed version needs your passkey.",
+          "runs": [
+            {
+              "toolCallId": "c2",
+              "runId": "run-cve-c2",
+              "pathKey": "repo fork",
+              "commandLine": "rdc repo fork shop@fra-1 --immutable --tag before-fix",
+              "ok": true,
+              "summary": "forked shop@fra-1 -> shop:before-fix (read-only saved copy)"
+            }
+          ],
+          "steps": [
+            {
+              "textChars": 44,
+              "calls": [
+                {
+                  "toolCallId": "c2",
+                  "toolName": "repo_fork",
+                  "input": {
+                    "ref": "shop@fra-1",
+                    "immutable": true,
+                    "tag": "before-fix"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c2",
+                  "output": "forked shop@fra-1 -> shop:before-fix (read-only saved copy)"
+                }
+              ]
+            },
+            {
+              "textChars": 54,
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_up",
+                  "input": {
+                    "ref": "shop@fra-1"
+                  },
+                  "outcome": "held",
+                  "reason": "Waiting for your passkey"
+                }
+              ]
+            }
+          ],
+          "suggestions": [
+            {
+              "pathKey": "repo up",
+              "params": {},
+              "positionals": {
+                "ref": "shop@fra-1"
+              },
+              "commandLine": "rdc repo up shop@fra-1",
+              "label": "Start shop on the fixed image"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "shop now runs the fixed version and is no longer exposed. Going back to the saved copy would lose orders placed after it.",
+          "runs": [
+            {
+              "toolCallId": "c3",
+              "runId": "run-cve-c3",
+              "pathKey": "repo up",
+              "commandLine": "rdc repo up shop@fra-1",
+              "ok": true,
+              "summary": "shop@fra-1  started on the fixed image (v2.4.1)"
+            },
+            {
+              "toolCallId": "c4",
+              "runId": "run-cve-c4",
+              "pathKey": "repo health",
+              "commandLine": "rdc repo health shop@fra-1",
+              "ok": true,
+              "summary": "shop@fra-1  healthy, 4 containers running"
+            },
+            {
+              "toolCallId": "c5",
+              "runId": "run-cve-c5",
+              "pathKey": "advisory check",
+              "commandLine": "rdc advisory check RDC-2026-0001 shop@fra-1",
+              "ok": true,
+              "summary": "shop@fra-1  unaffected (fixed image)"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_up",
+                  "input": {
+                    "ref": "shop@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c3",
+                  "output": "shop@fra-1  started on the fixed image (v2.4.1)"
+                }
+              ]
+            },
+            {
+              "calls": [
+                {
+                  "toolCallId": "c4",
+                  "toolName": "repo_health",
+                  "input": {
+                    "ref": "shop@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c4",
+                  "output": "shop@fra-1  healthy, 4 containers running"
+                },
+                {
+                  "toolCallId": "c5",
+                  "toolName": "advisory_check",
+                  "input": {
+                    "advisory-id": "RDC-2026-0001",
+                    "refs": ["shop@fra-1"]
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c5",
+                  "output": "shop@fra-1  unaffected (fixed image)"
+                }
+              ]
+            },
+            {
+              "textChars": 121
+            }
+          ]
+        }
+      ]
+    },
+    "promote-copy": {
+      "result": "The copy with the fix is live. Orders after 14:02 are only in the kept old copy.",
+      "family": "traffic",
+      "fixture": "repo-promote",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Strategy: Fix a copy, then switch shop to it",
+          "questionAnswer": {
+            "toolCallId": "q1",
+            "questions": [
+              {
+                "header": "Strategy",
+                "question": "How should shop get the fix?",
+                "options": [
+                  {
+                    "label": "Test the fix on a copy first",
+                    "description": "Safest while orders keep coming: a copy proves the fix first. Going back to the saved copy later loses newer orders.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Fix the live app, after a saved copy",
+                    "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
+                  },
+                  {
+                    "label": "Fix a copy, then switch shop to it",
+                    "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
+                  },
+                  {
+                    "label": "Pause orders, then switch to a fixed copy",
+                    "description": "No orders are lost, but shop takes no orders until the switch is done. A maintenance page shows."
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Fix a copy, then switch shop to it"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "Two questions before the copy starts.",
+          "steps": [
+            {
+              "textChars": 37
+            }
+          ],
+          "question": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Approval scope",
+                "question": "What should one approval cover? A change to a live app needs its own passkey.",
+                "options": [
+                  {
+                    "label": "This step only",
+                    "description": "The approval covers this one step.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "The whole plan on shop",
+                    "description": "Covers its click steps. A change to shop needs its own passkey."
+                  },
+                  {
+                    "label": "This fix on every affected app",
+                    "description": "The same plan on each exposed app."
+                  },
+                  {
+                    "label": "Always allow its safe steps",
+                    "description": "A standing allowance, until withdrawn."
+                  }
+                ],
+                "approver": true
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Approval scope: This step only",
+          "questionAnswer": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Approval scope",
+                "question": "What should one approval cover? A change to a live app needs its own passkey.",
+                "options": [
+                  {
+                    "label": "This step only",
+                    "description": "The approval covers this one step.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "The whole plan on shop",
+                    "description": "Covers its click steps. A change to shop needs its own passkey."
+                  },
+                  {
+                    "label": "This fix on every affected app",
+                    "description": "The same plan on each exposed app."
+                  },
+                  {
+                    "label": "Always allow its safe steps",
+                    "description": "A standing allowance, until withdrawn."
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["This step only"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "And one about the copy's network.",
+          "steps": [
+            {
+              "textChars": 33
+            }
+          ],
+          "question": {
+            "toolCallId": "q3",
+            "questions": [
+              {
+                "header": "Network access",
+                "question": "Which network access should the copy get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "description": "It can pull app images and reach nothing else.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet",
+                    "description": "It can reach any site."
+                  },
+                  {
+                    "label": "No network",
+                    "description": "Images are loaded on the server first."
+                  }
+                ],
+                "approver": true
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Network access: Registry only",
+          "questionAnswer": {
+            "toolCallId": "q3",
+            "questions": [
+              {
+                "header": "Network access",
+                "question": "Which network access should the copy get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "description": "It can pull app images and reach nothing else.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet",
+                    "description": "It can reach any site."
+                  },
+                  {
+                    "label": "No network",
+                    "description": "Images are loaded on the server first."
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Registry only"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "The copy can reach the image registry only. A copy needs no approval, so it started on the fixed version (v2.4.1) and is not exposed.",
+          "runs": [
+            {
+              "toolCallId": "c2",
+              "runId": "run-cve-c2",
+              "pathKey": "repo fork",
+              "commandLine": "rdc repo fork shop@fra-1 --tag fix",
+              "ok": true,
+              "summary": "forked shop@fra-1 -> shop:fix (registry-only egress, no stored secrets)"
+            },
+            {
+              "toolCallId": "c3",
+              "runId": "run-cve-c3",
+              "pathKey": "repo up",
+              "commandLine": "rdc repo up shop:fix@fra-1",
+              "ok": true,
+              "summary": "shop:fix@fra-1  started on the fixed image (v2.4.1)"
+            },
+            {
+              "toolCallId": "c4",
+              "runId": "run-cve-c4",
+              "pathKey": "repo health",
+              "commandLine": "rdc repo health shop:fix@fra-1",
+              "ok": true,
+              "summary": "shop:fix@fra-1  healthy, 4 containers running"
+            },
+            {
+              "toolCallId": "c5",
+              "runId": "run-cve-c5",
+              "pathKey": "advisory check",
+              "commandLine": "rdc advisory check RDC-2026-0001 shop:fix@fra-1",
+              "ok": true,
+              "summary": "shop:fix@fra-1  unaffected (fixed image)"
+            }
+          ],
+          "steps": [
+            {
+              "textChars": 44,
+              "calls": [
+                {
+                  "toolCallId": "c2",
+                  "toolName": "repo_fork",
+                  "input": {
+                    "ref": "shop@fra-1",
+                    "tag": "fix"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c2",
+                  "output": "forked shop@fra-1 -> shop:fix (registry-only egress, no stored secrets)"
+                }
+              ]
+            },
+            {
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_up",
+                  "input": {
+                    "ref": "shop:fix@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c3",
+                  "output": "shop:fix@fra-1  started on the fixed image (v2.4.1)"
+                }
+              ]
+            },
+            {
+              "calls": [
+                {
+                  "toolCallId": "c4",
+                  "toolName": "repo_health",
+                  "input": {
+                    "ref": "shop:fix@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c4",
+                  "output": "shop:fix@fra-1  healthy, 4 containers running"
+                },
+                {
+                  "toolCallId": "c5",
+                  "toolName": "advisory_check",
+                  "input": {
+                    "advisory-id": "RDC-2026-0001",
+                    "refs": ["shop:fix@fra-1"]
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c5",
+                  "output": "shop:fix@fra-1  unaffected (fixed image)"
+                }
+              ]
+            },
+            {
+              "textChars": 89
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "Switching shop to the copy leaves out orders placed since 14:02.",
+          "steps": [
+            {
+              "textChars": 64
+            }
+          ],
+          "question": {
+            "toolCallId": "q4",
+            "questions": [
+              {
+                "header": "Data loss",
+                "question": "Switching to the copy leaves out orders placed on shop after 14:02. Pause orders first?",
+                "options": [
+                  {
+                    "label": "Switch now, accept the loss",
+                    "description": "Orders after 14:02 stay only in the kept old copy.",
+                    "proceed": true
+                  },
+                  {
+                    "label": "Pause orders first",
+                    "description": "A maintenance page stops new orders, so none are left out.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Stop here",
+                    "description": "shop is not changed."
+                  }
+                ],
+                "approver": true
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Data loss: Switch now, accept the loss",
+          "questionAnswer": {
+            "toolCallId": "q4",
+            "questions": [
+              {
+                "header": "Data loss",
+                "question": "Switching to the copy leaves out orders placed on shop after 14:02. Pause orders first?",
+                "options": [
+                  {
+                    "label": "Switch now, accept the loss",
+                    "description": "Orders after 14:02 stay only in the kept old copy.",
+                    "proceed": true
+                  },
+                  {
+                    "label": "Pause orders first",
+                    "description": "A maintenance page stops new orders, so none are left out.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Stop here",
+                    "description": "shop is not changed."
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Switch now, accept the loss"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "A saved copy, shop:before-switch, comes first. Switching shop to the copy keeps the old data as a backup copy, so it needs your passkey.",
+          "steps": [
+            {
+              "textChars": 47,
+              "calls": [
+                {
+                  "toolCallId": "c6",
+                  "toolName": "repo_fork",
+                  "input": {
+                    "ref": "shop@fra-1",
+                    "tag": "before-switch"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c6",
+                  "output": "forked shop@fra-1 -> shop:before-switch (saved copy)"
+                }
+              ]
+            },
+            {
+              "textChars": 89,
+              "calls": [
+                {
+                  "toolCallId": "c7",
+                  "toolName": "repo_promote",
+                  "input": {
+                    "fork-ref": "shop:fix@fra-1"
+                  },
+                  "outcome": "held",
+                  "reason": "Waiting for your passkey"
+                }
+              ]
+            }
+          ],
+          "suggestions": [
+            {
+              "pathKey": "repo promote",
+              "params": {},
+              "positionals": {
+                "fork-ref": "shop:fix@fra-1"
+              },
+              "commandLine": "rdc repo promote shop:fix@fra-1",
+              "label": "Switch shop to the copy with the fix"
+            }
+          ],
+          "runs": [
+            {
+              "toolCallId": "c6",
+              "runId": "run-cve-c6",
+              "pathKey": "repo fork",
+              "commandLine": "rdc repo fork shop@fra-1 --tag before-switch",
+              "ok": true,
+              "summary": "forked shop@fra-1 -> shop:before-switch (saved copy)"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "shop now runs the copy with the fix. Orders placed after 14:02 stay only in the kept old copy.",
+          "runs": [
+            {
+              "toolCallId": "c7",
+              "runId": "run-cve-c8",
+              "pathKey": "repo promote",
+              "commandLine": "rdc repo promote shop:fix@fra-1",
+              "ok": true,
+              "summary": "shop:fix promoted to shop@fra-1; old data kept as a backup fork"
+            },
+            {
+              "toolCallId": "c8",
+              "runId": "run-cve-c9",
+              "pathKey": "advisory check",
+              "commandLine": "rdc advisory check RDC-2026-0001 shop@fra-1",
+              "ok": true,
+              "summary": "shop@fra-1  unaffected (fixed image)"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "toolCallId": "c7",
+                  "toolName": "repo_promote",
+                  "input": {
+                    "fork-ref": "shop:fix@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c8",
+                  "output": "shop:fix promoted to shop@fra-1; old data kept as a backup fork"
+                }
+              ]
+            },
+            {
+              "calls": [
+                {
+                  "toolCallId": "c8",
+                  "toolName": "advisory_check",
+                  "input": {
+                    "advisory-id": "RDC-2026-0001",
+                    "refs": ["shop@fra-1"]
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c9",
+                  "output": "shop@fra-1  unaffected (fixed image)"
+                }
+              ]
+            },
+            {
+              "textChars": 94
+            }
+          ]
+        }
+      ]
+    },
+    "pause-and-promote": {
+      "result": "Orders paused, none lost. shop runs the copy with the fix.",
+      "family": "traffic",
+      "fixture": "repo-promote",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Strategy: Pause orders, then switch to a fixed copy",
+          "questionAnswer": {
+            "toolCallId": "q1",
+            "questions": [
+              {
+                "header": "Strategy",
+                "question": "How should shop get the fix?",
+                "options": [
+                  {
+                    "label": "Test the fix on a copy first",
+                    "description": "Safest while orders keep coming: a copy proves the fix first. Going back to the saved copy later loses newer orders.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Fix the live app, after a saved copy",
+                    "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
+                  },
+                  {
+                    "label": "Fix a copy, then switch shop to it",
+                    "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
+                  },
+                  {
+                    "label": "Pause orders, then switch to a fixed copy",
+                    "description": "No orders are lost, but shop takes no orders until the switch is done. A maintenance page shows."
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Pause orders, then switch to a fixed copy"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "Two questions before anything changes.",
+          "steps": [
+            {
+              "textChars": 38
+            }
+          ],
+          "question": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Approval scope",
+                "question": "What should one approval cover? A change to a live app needs its own passkey.",
+                "options": [
+                  {
+                    "label": "This step only",
+                    "description": "The approval covers this one step.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "The whole plan on shop",
+                    "description": "Covers its click steps. A change to shop needs its own passkey."
+                  },
+                  {
+                    "label": "This fix on every affected app",
+                    "description": "The same plan on each exposed app."
+                  },
+                  {
+                    "label": "Always allow its safe steps",
+                    "description": "A standing allowance, until withdrawn."
+                  }
+                ],
+                "approver": true
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Approval scope: The whole plan on shop",
+          "questionAnswer": {
+            "toolCallId": "q2",
+            "questions": [
+              {
+                "header": "Approval scope",
+                "question": "What should one approval cover? A change to a live app needs its own passkey.",
+                "options": [
+                  {
+                    "label": "This step only",
+                    "description": "The approval covers this one step.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "The whole plan on shop",
+                    "description": "Covers its click steps. A change to shop needs its own passkey."
+                  },
+                  {
+                    "label": "This fix on every affected app",
+                    "description": "The same plan on each exposed app."
+                  },
+                  {
+                    "label": "Always allow its safe steps",
+                    "description": "A standing allowance, until withdrawn."
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["The whole plan on shop"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "And one about the copy's network.",
+          "steps": [
+            {
+              "textChars": 33
+            }
+          ],
+          "question": {
+            "toolCallId": "q3",
+            "questions": [
+              {
+                "header": "Network access",
+                "question": "Which network access should the copy get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "description": "It can pull app images and reach nothing else.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet",
+                    "description": "It can reach any site."
+                  },
+                  {
+                    "label": "No network",
+                    "description": "Images are loaded on the server first."
+                  }
+                ],
+                "approver": true
+              }
+            ]
+          }
+        },
+        {
+          "role": "user",
+          "text": "Network access: Registry only",
+          "questionAnswer": {
+            "toolCallId": "q3",
+            "questions": [
+              {
+                "header": "Network access",
+                "question": "Which network access should the copy get?",
+                "options": [
+                  {
+                    "label": "Registry only",
+                    "description": "It can pull app images and reach nothing else.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Open internet",
+                    "description": "It can reach any site."
+                  },
+                  {
+                    "label": "No network",
+                    "description": "Images are loaded on the server first."
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": ["Registry only"]
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "A saved copy, shop:before-fix, comes first. The changes to shop need your passkey, starting with pausing orders.",
+          "steps": [
+            {
+              "textChars": 44,
+              "calls": [
+                {
+                  "toolCallId": "c2",
+                  "toolName": "repo_fork",
+                  "input": {
+                    "ref": "shop@fra-1",
+                    "immutable": true,
+                    "tag": "before-fix"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c2",
+                  "output": "forked shop@fra-1 -> shop:before-fix (read-only saved copy)"
+                }
+              ]
+            },
+            {
+              "textChars": 68,
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_freeze",
+                  "input": {
+                    "ref": "shop@fra-1",
+                    "maintenance-page": true
+                  },
+                  "outcome": "held",
+                  "reason": "Waiting for your passkey"
+                }
+              ]
+            }
+          ],
+          "suggestions": [
+            {
+              "pathKey": "repo freeze",
+              "params": {
+                "maintenance-page": true
+              },
+              "positionals": {
+                "ref": "shop@fra-1"
+              },
+              "commandLine": "rdc repo freeze shop@fra-1 --maintenance-page",
+              "label": "Pause orders on shop behind a maintenance page"
+            }
+          ],
+          "runs": [
+            {
+              "toolCallId": "c2",
+              "runId": "run-cve-c2",
+              "pathKey": "repo fork",
+              "commandLine": "rdc repo fork shop@fra-1 --immutable --tag before-fix",
+              "ok": true,
+              "summary": "forked shop@fra-1 -> shop:before-fix (read-only saved copy)"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "shop shows a maintenance page while a final copy gets the fix.",
+          "runs": [
+            {
+              "toolCallId": "c3",
+              "runId": "run-cve-c4",
+              "pathKey": "repo freeze",
+              "commandLine": "rdc repo freeze shop@fra-1 --maintenance-page",
+              "ok": true,
+              "summary": "shop@fra-1  frozen, maintenance page on (self-thaw in 30m)"
+            },
+            {
+              "toolCallId": "c4",
+              "runId": "run-cve-c5",
+              "pathKey": "repo fork",
+              "commandLine": "rdc repo fork shop@fra-1 --tag fix",
+              "ok": true,
+              "summary": "forked shop@fra-1 -> shop:fix (registry-only egress, no stored secrets)"
+            },
+            {
+              "toolCallId": "c5",
+              "runId": "run-cve-c6",
+              "pathKey": "repo up",
+              "commandLine": "rdc repo up shop:fix@fra-1",
+              "ok": true,
+              "summary": "shop:fix@fra-1  started on the fixed image (v2.4.1)"
+            },
+            {
+              "toolCallId": "c6",
+              "runId": "run-cve-c7",
+              "pathKey": "repo health",
+              "commandLine": "rdc repo health shop:fix@fra-1",
+              "ok": true,
+              "summary": "shop:fix@fra-1  healthy, 4 containers running"
+            },
+            {
+              "toolCallId": "c7",
+              "runId": "run-cve-c8",
+              "pathKey": "advisory check",
+              "commandLine": "rdc advisory check RDC-2026-0001 shop:fix@fra-1",
+              "ok": true,
+              "summary": "shop:fix@fra-1  unaffected (fixed image)"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "toolCallId": "c3",
+                  "toolName": "repo_freeze",
+                  "input": {
+                    "ref": "shop@fra-1",
+                    "maintenance-page": true
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c4",
+                  "output": "shop@fra-1  frozen, maintenance page on (self-thaw in 30m)"
+                }
+              ]
+            },
+            {
+              "textChars": 62,
+              "calls": [
+                {
+                  "toolCallId": "c4",
+                  "toolName": "repo_fork",
+                  "input": {
+                    "ref": "shop@fra-1",
+                    "tag": "fix"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c5",
+                  "output": "forked shop@fra-1 -> shop:fix (registry-only egress, no stored secrets)"
+                },
+                {
+                  "toolCallId": "c5",
+                  "toolName": "repo_up",
+                  "input": {
+                    "ref": "shop:fix@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c6",
+                  "output": "shop:fix@fra-1  started on the fixed image (v2.4.1)"
+                }
+              ]
+            },
+            {
+              "calls": [
+                {
+                  "toolCallId": "c6",
+                  "toolName": "repo_health",
+                  "input": {
+                    "ref": "shop:fix@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c7",
+                  "output": "shop:fix@fra-1  healthy, 4 containers running"
+                },
+                {
+                  "toolCallId": "c7",
+                  "toolName": "advisory_check",
+                  "input": {
+                    "advisory-id": "RDC-2026-0001",
+                    "refs": ["shop:fix@fra-1"]
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c8",
+                  "output": "shop:fix@fra-1  unaffected (fixed image)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "The copy is not exposed, so switching shop to it needs your passkey.",
+          "steps": [
+            {
+              "textChars": 68,
+              "calls": [
+                {
+                  "toolCallId": "c8",
+                  "toolName": "repo_promote",
+                  "input": {
+                    "fork-ref": "shop:fix@fra-1"
+                  },
+                  "outcome": "held",
+                  "reason": "Waiting for your passkey"
+                }
+              ]
+            }
+          ],
+          "suggestions": [
+            {
+              "pathKey": "repo promote",
+              "params": {},
+              "positionals": {
+                "fork-ref": "shop:fix@fra-1"
+              },
+              "commandLine": "rdc repo promote shop:fix@fra-1",
+              "label": "Switch shop to the copy with the fix"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "shop now runs the copy with the fix. Reopening orders needs your passkey too.",
+          "runs": [
+            {
+              "toolCallId": "c8",
+              "runId": "run-cve-c9",
+              "pathKey": "repo promote",
+              "commandLine": "rdc repo promote shop:fix@fra-1",
+              "ok": true,
+              "summary": "shop:fix promoted to shop@fra-1; old data kept as a backup fork"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "toolCallId": "c8",
+                  "toolName": "repo_promote",
+                  "input": {
+                    "fork-ref": "shop:fix@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c9",
+                  "output": "shop:fix promoted to shop@fra-1; old data kept as a backup fork"
+                }
+              ]
+            },
+            {
+              "textChars": 77,
+              "calls": [
+                {
+                  "toolCallId": "c9",
+                  "toolName": "repo_thaw",
+                  "input": {
+                    "ref": "shop@fra-1"
+                  },
+                  "outcome": "held",
+                  "reason": "Waiting for your passkey"
+                }
+              ]
+            }
+          ],
+          "suggestions": [
+            {
+              "pathKey": "repo thaw",
+              "params": {},
+              "positionals": {
+                "ref": "shop@fra-1"
+              },
+              "commandLine": "rdc repo thaw shop@fra-1",
+              "label": "Reopen orders on shop"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "text": "Orders open again, and the old data is kept as a copy.",
+          "runs": [
+            {
+              "toolCallId": "c9",
+              "runId": "run-cve-c10",
+              "pathKey": "repo thaw",
+              "commandLine": "rdc repo thaw shop@fra-1",
+              "ok": true,
+              "summary": "shop@fra-1  thawed, routes restored"
+            },
+            {
+              "toolCallId": "c10",
+              "runId": "run-cve-c11",
+              "pathKey": "advisory check",
+              "commandLine": "rdc advisory check RDC-2026-0001 shop@fra-1",
+              "ok": true,
+              "summary": "shop@fra-1  unaffected (fixed image)"
+            }
+          ],
+          "steps": [
+            {
+              "calls": [
+                {
+                  "toolCallId": "c9",
+                  "toolName": "repo_thaw",
+                  "input": {
+                    "ref": "shop@fra-1"
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c10",
+                  "output": "shop@fra-1  thawed, routes restored"
+                }
+              ]
+            },
+            {
+              "calls": [
+                {
+                  "toolCallId": "c10",
+                  "toolName": "advisory_check",
+                  "input": {
+                    "advisory-id": "RDC-2026-0001",
+                    "refs": ["shop@fra-1"]
+                  },
+                  "outcome": "ok",
+                  "exitCode": 0,
+                  "handle": "run-cve-c11",
+                  "output": "shop@fra-1  unaffected (fixed image)"
+                }
+              ]
+            },
+            {
+              "textChars": 54
+            }
+          ]
+        }
+      ]
+    },
+    "skip": {
+      "result": "Skipped with a reason. Nothing changed, shop stays exposed.",
+      "family": null,
+      "fixture": null,
+      "messages": [
+        {
+          "role": "user",
+          "text": "Strategy: Skip for now, we patch at the weekend",
+          "questionAnswer": {
+            "toolCallId": "q1",
+            "questions": [
+              {
+                "header": "Strategy",
+                "question": "How should shop get the fix?",
+                "options": [
+                  {
+                    "label": "Test the fix on a copy first",
+                    "description": "Safest while orders keep coming: a copy proves the fix first. Going back to the saved copy later loses newer orders.",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Fix the live app, after a saved copy",
+                    "description": "Quickest, for a small version bump, with no test. Going back to the saved copy later loses newer orders."
+                  },
+                  {
+                    "label": "Fix a copy, then switch shop to it",
+                    "description": "Orders placed after the copy was made are not in the switched app. They stay only in the kept old copy."
+                  },
+                  {
+                    "label": "Pause orders, then switch to a fixed copy",
+                    "description": "No orders are lost, but shop takes no orders until the switch is done. A maintenance page shows."
+                  }
+                ],
+                "approver": true
+              }
+            ],
+            "answers": [
+              {
+                "selected": [],
+                "other": "Skip for now, we patch at the weekend"
+              }
+            ]
+          }
+        },
+        {
+          "role": "assistant",
+          "text": "Skipped with your reason, and nothing was changed. shop stays exposed until it gets the fix.",
+          "steps": [
+            {
+              "textChars": 92
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "typedOrder": {
+    "text": "Skip for now, we patch at the weekend",
+    "branch": "skip"
+  }
+}

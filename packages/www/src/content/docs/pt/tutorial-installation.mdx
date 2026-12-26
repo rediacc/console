@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 1
 language: pt
-sourceHash: "c64a66a4ac73c751"
-sourceCommit: "b3a23cc367115224b37a5eb572f3cd011a334a87"
+sourceHash: "8334c6fcdc1b42d4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -38,8 +38,6 @@ A página de instalação gera o comando certo para si. No Windows (PowerShell),
 iwr -useb https://www.rediacc.com/install.ps1 | iex
 ```
 
-> O prefixo `time` é um truque da shell que mostra quanto tempo um comando demorou. Usamo-lo ao longo desta série para que possa ver a velocidade real de cada passo. É opcional. Ignore-o se não quiser.
-
 ## Passo 2: Verificar a instalação
 
 <TutorialStep number={2} />
@@ -48,11 +46,13 @@ Execute `rdc doctor` para verificar o Node, o SSH e as restantes dependências d
 
 ## Porquê o `rdc` vive no seu computador portátil
 
-![rdc on your laptop, renet on the server](/img/tutorials/tutorial-installation/slide-2.svg)
+![rdc no seu portátil, o agente Rediacc no servidor](/img/tutorials/tutorial-installation/slide-2.svg)
 
-O `rdc` é o CLI no seu computador portátil. O servidor executa um componente separado chamado `renet`, que o `rdc` provisiona e controla via SSH. Nunca precisa de fazer SSH para um servidor manualmente. O `rdc` encarrega-se disso. Esse é o modelo: uma ferramenta na sua máquina, nada para gerir diretamente no servidor.
+O `rdc` é o CLI no seu computador portátil. O servidor executa o agente Rediacc, que o `rdc` instala e controla via SSH. Nunca precisa de fazer SSH para um servidor manualmente. O `rdc` encarrega-se disso. Esse é o modelo: uma ferramenta na sua máquina, nada para gerir diretamente no servidor.
 
-Vamos cobrir a configuração do renet nos próximos dois tutoriais. É mais envolvido do que a instalação do CLI, mas faz-se apenas uma vez por máquina.
+Vamos cobrir a configuração do servidor nos próximos dois tutoriais. É mais envolvido do que a instalação do CLI, mas faz-se apenas uma vez por máquina.
+
+Cada tutorial é independente: prepara a máquina, a configuração e os repositórios que usa, e nada do que um tutorial deixa para trás passa para o seguinte.
 
 Cada tutorial é autónomo: prepara a máquina, a configuração e os repositórios que utiliza, e nada do que um tutorial deixa passa para o seguinte.
 

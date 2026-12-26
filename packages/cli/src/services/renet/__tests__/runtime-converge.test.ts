@@ -37,6 +37,7 @@ const {
   routerRefreshAfterPass,
   shouldCheckRuntimeAfterUpload,
 } = await import('../runtime-converge.js');
+const { withNotices } = await import('../../core/notices.js');
 type AutoConvergeDeps = import('../runtime-converge.js').AutoConvergeDeps;
 type ConvergeReport = import('../runtime-converge.js').ConvergeReport;
 
@@ -286,6 +287,8 @@ describe('convergeIfStale', () => {
 
     expect(outcome.converged).toBe(true);
     expect(calls).toEqual(['exec:status', 'run', 'router']);
+    // The repos have moved, so the router's unit is written anew whatever engine it runs.
+    expect(deps.refreshRouter).toHaveBeenCalledWith(false);
     const vault = JSON.parse(vaults[0]) as {
       task: { function: string };
       repositories: Record<string, { env_secrets?: unknown }>;
@@ -304,6 +307,8 @@ describe('convergeIfStale', () => {
 
     expect(outcome.converged).toBe(false);
     expect(calls).toEqual(['exec:status', 'router']);
+    // Another process can have done it by now.
+    expect(deps.refreshRouter).toHaveBeenCalledWith(true);
   });
 
   it('reads nothing when the runtime check is off', async () => {
@@ -322,6 +327,22 @@ describe('convergeIfStale', () => {
     expect(outcome.converged).toBe(false);
     expect(calls).toEqual(['exec:status', 'router']);
     expect(mockWarn).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends its warnings about repos that stay on the older runtime to the person at the client', async () => {
+    const heard: string[] = [];
+    const failed = reportJson({ failed: 1 }).replace('"status":"converged"', '"status":"failed"');
+    const pass = (opts: Parameters<typeof fakeDeps>[0]) =>
+      withNotices(
+        ({ level, text }) => void heard.push(`${level} ${text}`),
+        () => convergeIfStale(fakeDeps(opts).deps, { checkRuntime: true, routerRefreshDue: false })
+      );
+    await pass({ status: new Error('unknown command "runtime"') });
+    await pass({ status: statusJson(1), runStdout: failed });
+    await pass({ status: statusJson(1), runSuccess: false, runStdout: '' });
+    // The status that cannot be read, the repo that failed with the command that resumes, and a pass without a report.
+    expect(heard.map((line) => line.split(' ')[0])).toEqual(['warn', 'info', 'warn', 'warn']);
+    expect(mockWarn).not.toHaveBeenCalled();
   });
 
   it('warns with the resume command when the pass fails without a report', async () => {

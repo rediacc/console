@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" style="display:block;width:100%;height:auto" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <!-- Jurisdiction boundary -->
-  <rect x="120" y="90" width="380" height="280" rx="20" style="stroke:var(--illustration-accent,#4a7c3f)" stroke-dasharray="16 12"/>
+  <rect x="120" y="90" width="380" height="280" rx="20" style="stroke:var(--illustration-accent,#526822)" stroke-dasharray="16 12"/>
   <!-- Your data -->
   <g style="stroke:var(--illustration-ink,#1a1a1a)">
     <ellipse cx="310" cy="160" rx="90" ry="28"/>
@@ -8,8 +8,8 @@
     <path d="M220 225 a90 28 0 0 0 180 0"/>
   </g>
   <!-- Location pin on the boundary -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
-    <path d="M500 60 a34 34 0 0 1 34 34 c0 26 -34 56 -34 56 s-34 -30 -34 -56 a34 34 0 0 1 34 -34 z" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#4a7c3f)"/>
+  <g style="stroke:var(--illustration-accent,#526822)">
+    <path d="M500 60 a34 34 0 0 1 34 34 c0 26 -34 56 -34 56 s-34 -30 -34 -56 a34 34 0 0 1 34 -34 z" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-accent,#526822)"/>
     <circle cx="500" cy="94" r="11"/>
   </g>
   <!-- Outside demand, stopped at the border -->

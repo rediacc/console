@@ -97,7 +97,10 @@ class Fake:
             self.verified.append(body)
             return self.verify.pop(0), {}
         if path.endswith("/portal/terms"):
-            return 200, {"satisfied": False}
+            return 200, {
+                "satisfied": False,
+                "latest": {"version": "2026-11-11", "sha256": "a" * 64},
+            }
         if path.endswith("/portal/terms/accept"):
             return 201, {}
         if path.endswith("/admin/reminders/run"):

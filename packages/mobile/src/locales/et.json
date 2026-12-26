@@ -1,0 +1,21 @@
+{
+  "title": "Vali server",
+  "explain": "Vali Rediacci server, kus see konto asub. Näiteks ettevõte, kes käitab Rediacci ise, sisestab https://rediacc.example.com.",
+  "cloudHeading": "Rediacci pilv",
+  "savedHeading": "Salvestatud serverid",
+  "customHeading": "Muu server",
+  "customLabel": "Serveri aadress",
+  "connect": "Ühenda",
+  "checking": "Serverit kontrollitakse…",
+  "remove": "Eemalda",
+  "errEmpty": "Sisesta serveri aadress.",
+  "errInvalid": "See ei ole kehtiv veebiaadress.",
+  "errInsecure": "Server peab kasutama https-i.",
+  "errUnreachable": "Serveriga ei saanud ühendust. Kontrolli aadressi ja võrguühendust.",
+  "errNotRediacc": "Sellel aadressil ei vasta ükski Rediacci server.",
+  "errApiVersion": "Selle serveri versiooni rakendus ei toeta. Uuenda rakendust või serverit.",
+  "offlineTitle": "Ühendus puudub",
+  "offlineBody": "Serverit ei õnnestunud laadida. Kontrolli võrguühendust ja proovi uuesti.",
+  "retry": "Proovi uuesti",
+  "changeServer": "Vali teine server"
+}

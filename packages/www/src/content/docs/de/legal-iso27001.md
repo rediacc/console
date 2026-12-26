@@ -1,6 +1,6 @@
 ---
-title: "ISO 27001-Konformität"
-description: "Wie Rediacc den Informationssicherheitskontrollen von ISO 27001 für Verschlüsselung, Zugangsverwaltung und Betriebssicherheit entspricht."
+title: "ISO-27001-Konformität"
+description: "Wie Rediacc den Kontrollen aus Anhang A von ISO 27001 für Asset-Management, Kryptografie, Backup, Protokollierung und Netzwerksicherheit entspricht."
 category: "Legal"
 tags:
   - compliance
@@ -8,49 +8,84 @@ tags:
 subcategory: frameworks
 order: 5
 language: de
-sourceHash: "249b81c87ea92b97"
-sourceCommit: "70a4ca883754f1c0a7f4684c9fde02a5a01d3681"
+sourceHash: "28c0b7ed2af46a20"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
-Alright. ISO/IEC 27001:2022 ist der internationale Standard für Informationssicherheits-Managementsysteme. Veröffentlicht von der ISO/IEC, ist es ein umfassendes Dokument, das Kontrollen für Verschlüsselung, Zugangsverwaltung, Incident Response und Dutzende von Sicherheitsbereichen auflistet. Du kennst das mit Sicherheit bereits. Lass mich also direkt sein: Rediacc behandelt nicht jede Kontrolle des Standards, und wir werden auch nicht so tun, als würde es das. Das Folgende ist eine ehrliche Übersicht darüber, wo Rediacc passt. Die aktuelle Version ist ISO/IEC 27001:2022.
+ISO/IEC 27001:2022 ist der internationale Standard für Informationssicherheits-Managementsysteme (ISMS). Referenz: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
 
-Referenz: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001)
+Rediacc ist eine Komponente der technischen Kontrollen in einem ISMS. Es deckt nicht jede Kontrolle ab und zertifiziert keine Organisation. Die Tabelle ordnet die Kontrollen zu, die es unterstützt.
 
-Schau, Rediacc ist eine Komponente der technischen Kontrollschicht innerhalb eines ISMS. Die Tabelle unten ordnet die Fähigkeiten von Rediacc den relevanten Kontrolldomänen von Annex A zu.
+## Zuordnung zu Anhang A
 
-## Annex A Kontrollen-Zuordnung
+Die Ausgabe 2022 gliedert Anhang A in organisatorische, personenbezogene, physische und technologische Kontrollen. Die Bezeichnungen unten nennen das Thema der Kontrolle.
 
-| Kontrolldomäne | Kontrolle | Rediacc-Fähigkeit |
-|----------------|-----------|-------------------|
-| **A.8**, Asset-Management | A.8.1 Inventar der Assets | Jedes Repository ist ein diskretes, identifizierbares Asset mit einer einzigartigen GUID. `rdc machine status <machine> --repositories` listet alle Repositories mit Größe, Mount-Status und Container-Anzahl. |
-| **A.8**, Asset-Management | A.8.24 Einsatz von Kryptographie | LUKS2 AES-256 obligatorische Verschlüsselung aller Repositories. Key-Management: Anmeldedaten nur in der lokalen Konfiguration des Operators, nie auf dem Server. |
-| **A.9**, Zugangskontrolle | A.9.2 Benutzerzugangsverwaltung | SSH-Schlüssel-Authentifizierung. API-Tokens mit IP-Bindung, Team-Scoping und automatischem Widerruf bei Team-Entfernung. Zwei-Faktor-Authentifizierung (TOTP). |
-| **A.10**, Kryptographie | A.10.1 Kryptographische Kontrollen | LUKS2 mit konfigurierbaren Schlüsselparametern. Pro-Repository-Verschlüsselungsanmeldedaten. Gesamter Remote-Transport über SSH. Config Store implementiert Zero-Knowledge-Verschlüsselung: AES-256-GCM mit HKDF-Schlüsselableitung, X25519-Mitglieder-Schlüsselaustausch und zeitlich begrenzte SDK-Schlüssel für sofortigen Widerruf. |
-| **A.12**, Betriebssicherheit | A.12.3 Backup | `rdc repo push/pull` mit verschlüsseltem Offsite-Speicher auf mehrere Ziele (SSH, S3, B2, Azure, GDrive). CoW-Snapshots für Point-in-Time-Recovery. `rdc repo admin validate` überprüft Backup-Gesundheit und Repository-Integrität. |
-| **A.12**, Betriebssicherheit | A.12.4 Protokollierung und Überwachung | 70+ Ereignistypen (Auth, API-Tokens, Config, Lizenzierung, Maschinenoperationen). Maschinengesundheitsüberwachung via `rdc machine status`. Container-Status und Ressourcenüberwachung. |
-| **A.13**, Kommunikationssicherheit | A.13.1 Netzwerksicherheitsmanagement | Pro-Repository Docker-Daemon-Isolation. iptables-Regeln blockieren repositoryübergreifenden Verkehr. Loopback-IP-Subnetze (/26) pro Repository. Reverse Proxy mit TLS-Terminierung für externen Zugang. |
-| **A.14**, Systementwicklung | A.14.2 Sicherheit in der Entwicklung | Fork-basierte Entwicklungsumgebungen bieten Produktionsparität ohne Produktionsdatenexposition. Rediaccfile-Lebenszyklus-Hooks ermöglichen automatisierte Datenbereinigung in geklonten Umgebungen. |
+| Thema der Kontrolle | Rediacc-Fähigkeit |
+|---------------|--------------------|
+| Asset-Inventar | Jedes Repository hat eine eindeutige GUID. `rdc machine status <machine> --repositories` listet die Repositories einer Maschine auf. |
+| Kryptografie | Jedes Repository ist im Ruhezustand mit einem eigenen Schlüssel verschlüsselt. Remote-Vorgänge laufen über SSH. Der Config-Store wird auf dem Client verschlüsselt. |
+| Zugriffskontrolle | SSH-Schlüssel, API-Token mit IP-Bindung und Team-Scope, optionale Zwei-Faktor-Authentifizierung. |
+| Backup | `rdc repo push` und `rdc repo pull` an verschlüsselte Ziele. `rdc repo admin validate` prüft die Integrität. Siehe [Backup-Ziele](/de/docs/backup-destinations). |
+| Protokollierung und Überwachung | Das Audit-Log hält Authentifizierung, API-Token, Config-Store, Lizenzierung und Maschinenvorgänge fest. `rdc machine status` zeigt den Zustand der Maschine. |
+| Netzwerksicherheit | Ein Docker-Daemon und ein Netzwerk pro Repository, sodass Repositories nicht miteinander kommunizieren. |
+| Sichere Entwicklung | Forks liefern Testumgebungen mit Produktionsparität. Ein Fork enthält weiterhin Produktionsdaten, sofern er nicht bereinigt wird. |
 
 ## Asset-Management
 
-Das ist einfach: Das Repository-Modell von Rediacc unterstützt natürlich die Anforderungen an das Asset-Inventar:
+Jedes Repository ist ein eigenständiges Asset:
 
-- Jedes Repository hat eine einzigartige GUID, die bei der Erstellung zugewiesen wird
-- Repositories sind pro Maschine aufzählbar (`rdc machine status --repositories`)
-- Verschlüsselungsstatus, Mount-Status, Container-Anzahl und Festplattennutzung jedes Repositories sind sichtbar
-- Fork-Beziehungen verfolgen die Herkunft geklonter Umgebungen
+- Es hat eine GUID, die bei der Erstellung vergeben wird.
+- `rdc machine status <machine> --repositories` zeigt die Repositories pro Maschine.
+- Fork-Beziehungen halten fest, woher eine geklonte Umgebung stammt.
 
 ## Änderungsmanagement
 
-Das wird interessant: Der Fork-Test-Promote-Workflow entspricht den Änderungsmanagement-Anforderungen von ISO 27001:
+Der Fork-Workflow passt zu einem Änderungsprozess:
 
-1. **Fork**: Erstellen einer isolierten Kopie der Produktionsumgebung
-2. **Test**: Anwenden und Validieren von Änderungen im Fork
-3. **Promote**: `rdc repo promote` verwenden, um den Fork in die Produktion zu überführen
-4. **Audit**: Alle Operationen werden mit Zeitstempel und Akteuridentifikation protokolliert
+1. **Forken.** `rdc repo fork` kopiert das Produktions-Repository.
+2. **Testen.** Wenden Sie die Änderung auf dem Fork an und validieren Sie sie.
+3. **Übernehmen.** `rdc repo promote` tauscht den Fork in die Produktion ein.
+4. **Auditieren.** Das Audit-Log hält jeden Vorgang mit Zeitstempel und handelnder Identität fest.
 
-## Kontinuierliche Verbesserung
+Das Audit-Log zeigt, was getan wurde, nicht ob die Änderung genehmigt wurde. Die Genehmigung bleibt im eigenen Prozess der Organisation.
 
-- Audit-Log-Export unterstützt regelmäßige Sicherheitsüberprüfungen
-- Maschinengesundheitsprüfungen (`rdc machine status --system`) unterstützen Betriebsüberwachung
-- `rdc repo admin validate` überprüft Backup-Gesundheit nach jeder Operation
+## Überwachung
+
+- Der Export des Audit-Logs unterstützt regelmäßige Sicherheitsprüfungen.
+- `rdc machine status <machine> --system` zeigt den Zustand der Maschine.
+- `rdc repo admin validate` prüft die Repository-Integrität nach einem unerwarteten Herunterfahren oder einem Backup.
+
+## Sicherheitseinstellungen der Organisation
+
+Inhaber und Admins legen diese Kontrollen auf der Seite Org-Sicherheit im Portal für die ganze Organisation fest. Der Compliance-Export auf dieser Seite führt jede Einstellung mit ihrem aktuellen Wert, ihrem Wert auf jeder Sicherheitsstufe und den unten genannten Annex-A-Kontrollen auf, sodass ein Prüfer Stichproben aus dem Export mit dieser Tabelle abgleichen kann. Siehe [Organisationssicherheit](/de/docs/organization-security).
+
+| Einstellung | Export-Schlüssel | Annex-A-Kontrollen |
+|---|---|---|
+| Zwei-Faktor verlangen | `identity.twoFactorRequired` | A.5.17, A.8.5 |
+| Frist für Zwei-Faktor (Tage) | `identity.twoFactorGraceDays` | A.8.5 |
+| Leerlauf-Timeout der Sitzung (Minuten) | `session.idleMinutes` | A.8.5 |
+| Sitzungsdauer (Stunden) | `session.absoluteHours` | A.8.5 |
+| Maximale Laufzeit von API-Token (Tage) | `token.apiMaxDays` | A.5.17, A.8.5 |
+| API-Token müssen ablaufen | `token.apiExpiryRequired` | A.5.18 |
+| Maximale Laufzeit von Agent-Freigaben (Tage) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Maximale Dauer unbeaufsichtigter Zeitfenster (Stunden) | `console.unattendedMaxHours` | A.8.2 |
+| Verpflichtende Sicherheitsmails | `notice.mandatorySecurityMails` | A.8.15 |
+| Einladungsdomains | `membership.inviteDomains` | A.5.16 |
+| Maximale Leerlaufsperre des Speichers (Minuten) | `config.maxIdleLockMinutes` | A.8.5 |
+| Maximales Genehmigungsfenster (Minuten) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
+| Auf eigenes Risiko erlauben | `config.dangerousAllow` | A.8.2 |
+| Nach Schlüsselwechsel neu einladen | `config.reinviteAfterKeyChange` | A.5.18 |
+| Mindeststufe für Step-up | `config.stepupMinimum` | A.5.17, A.8.5 |
+| KI-Modi deaktiviert | `console.aiModesDisabled` | A.8.2 |
+| Gültigkeit des SSH-Passes (Tage) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Übernahme des Repositorys durch eine andere Organisation | `repository.takeover` | A.5.15, A.5.18 |
+| Passkey zum Entsperren verlangen | `config.requirePasskey` | A.8.5 |
+| Separater Genehmigungsschlüssel | `config.requireSeparateApprovalKey` | A.8.2 |
+| Teamisolierung | `config.teamIsolation` | A.5.15 |
+| Sicherheitskontakt | `notice.securityContact` | A.5.24 |
+
+## Verwandte Themen
+
+- [Compliance-Übersicht](/de/docs/legal-overview)
+- [Architektur](/de/docs/architecture)
+- [Repositories](/de/docs/repositories)

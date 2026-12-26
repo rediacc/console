@@ -6,9 +6,11 @@ THE TRIGGERS, each computed from the export aggregates, the Stage 2 outcome and 
 
   (a) 5 or more distinct reporters, or 3 or more orgs, within 24 h. The account's export carries `distinctReporters24h` / `distinctOrgs24h` (the owners and orgs of member reports seen in the last 24 h; `rediacc_ci.feedback.client.export` refuses a half or non-integer pair), and those counts decide. An account deployed before them sends only totals, and then the window is a fingerprint whose first and last report both fall inside the last 24 h.
   (b) a core path broken (install, update, login, repo up/down, backup or restore) that the reproduction confirmed, with no workaround found.
-  (c) the AI cannot decide: the Stage 2 classifier quarantined the report (it flagged it suspicious, or its reply broke the schema), or a clean reproduction disagrees with a high-count report. A Stage 1 deterministic quarantine is NOT a trigger by itself: those rules fire on any URL, `curl` or backtick span, so most of their hits are ordinary error text, and a widespread one still reaches the operator through (a).
+  (c) the AI cannot decide: the Stage 2 classifier quarantined the report (it flagged it suspicious, or its reply broke the schema), or a clean reproduction disagrees with a high-count report. A Stage 1 deterministic quarantine is NOT a trigger by itself: those rules fire on any URL, `curl` or backtick span holding a shell operator, so most of their hits are ordinary error text, and a widespread one still reaches the operator through (a).
   (d) unresolved past 14 days with occurrences still growing (a report in the last 24 h).
   (e) docs contradict code, AI-confirmed: a `docs` report the reproduction confirmed.
+
+  (f) an operator-decision class (PLAN-ai-context-feedback D17): a `ctx-commands` AI context note fingerprint with 3 or more reports, one of its citations a command path, so its fix could rename or alias a public command. The deferral asks "Rename, alias or document?" with the DEFAULT of documenting the existing name, and `/r-ask` collects it like the others.
 
 Not critical by itself (R8): a regression, a release spike, a contract change, an enterprise reporter. No rule here reads a version spread or an owner kind.
 
@@ -26,7 +28,7 @@ from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import paths
-from rediacc_ci.feedback.classify import CORE_CATEGORIES
+from rediacc_ci.feedback.classify import COMMAND_PATH, CORE_CATEGORIES, cites_of
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
@@ -48,6 +50,7 @@ SHORT_FP = 12
 
 DEFAULT_PLAN = "plan and fix now: write the PLAN-feedback plan, promote it and land the fix"
 DEFAULT_KEEP = "keep quarantined: no reproduction, the report stays quarantined"
+DEFAULT_DOCUMENT = "document the existing name, no rename"
 DEFAULT_RAISE = "raise the linked plan's priority to P1"
 DEFAULTS = {
     "a": DEFAULT_PLAN,
@@ -55,6 +58,15 @@ DEFAULTS = {
     "c": DEFAULT_KEEP,
     "d": DEFAULT_RAISE,
     "e": DEFAULT_PLAN,
+    "f": DEFAULT_DOCUMENT,
+}
+# (f): reports of one ctx-commands fingerprint at which the rename question is put.
+NOTE_RENAME_REPORTS = 3
+# The question a deferral asks; a trigger absent here asks the generic one.
+QUESTIONS = {"f": "Rename, alias or document?"}
+WHYS = {
+    "f": "PLAN-ai-context-feedback D17 puts a command-name question to the operator with a 6 h "
+    "window before the triage agent documents the existing name"
 }
 TITLES = {
     "a": "many reporters within 24 h",
@@ -62,6 +74,7 @@ TITLES = {
     "c": "the AI cannot decide",
     "d": "unresolved past 14 days and still growing",
     "e": "docs contradict code",
+    "f": "notes ask about a command name",
 }
 
 WORKLIST_REL = (".claude", "hooks", "stop", "worklist.py")
@@ -117,7 +130,7 @@ def evaluate(
     workaround: bool = False,
     category: str | None = None,
 ) -> list[Trigger]:
-    """Every R8 trigger the item meets, in (a)..(e) order. `category` is the classifier's (or the export's) category; `repro` one of REPRO_RESULTS or None when no reproduction ran."""
+    """Every R8 trigger the item meets, in (a)..(f) order. `category` is the classifier's (or the export's) category; `repro` one of REPRO_RESULTS or None when no reproduction ran."""
     if repro is not None and repro not in REPRO_RESULTS:
         msg = "repro %r is not one of %s" % (repro, ", ".join(REPRO_RESULTS))
         raise ValueError(msg)
@@ -169,6 +182,21 @@ def evaluate(
 
     if repro == "reproduced" and (category == "docs" or item.get("kind") == "docs"):
         out.append(Trigger("e", fp, "%s: docs report confirmed against the code" % short))
+
+    if (
+        category == "ctx-commands"
+        and item.get("status") not in RESOLVED
+        and _int(item, "reportCount") >= NOTE_RENAME_REPORTS
+        and any(COMMAND_PATH.match(c) for c in cites_of(item))
+    ):
+        out.append(
+            Trigger(
+                "f",
+                fp,
+                "%s: %d note(s) cite a command, the fix could rename or alias it"
+                % (short, _int(item, "reportCount")),
+            )
+        )
     return out
 
 
@@ -191,15 +219,20 @@ def item_text(trigger: Trigger, me: str) -> str:
 def defer_text(trigger: Trigger, now: datetime) -> str:
     """The deferral: the question, WHY, HOW, the DEFAULT and a NOT-BEFORE six hours out."""
     return (
-        "Feedback fingerprint %s met R8 trigger (%s), %s: act on the default? "
-        "WHY: PLAN-rdc-feedback R8 routes a critical report to the operator with a 6 h window "
-        "before the triage agent acts on it; evidence %s. "
+        "Feedback fingerprint %s met R8 trigger (%s), %s: %s "
+        "WHY: %s; evidence %s. "
         "HOW: an operator answer to this item, or the window closing at the NOT-BEFORE instant. "
         "DEFAULT: %s. NOT-BEFORE:%s"
         % (
             trigger.fingerprint[:SHORT_FP],
             trigger.code,
             TITLES[trigger.code],
+            QUESTIONS.get(trigger.code, "act on the default?"),
+            WHYS.get(
+                trigger.code,
+                "PLAN-rdc-feedback R8 routes a critical report to the operator with a 6 h window "
+                "before the triage agent acts on it",
+            ),
             trigger.evidence,
             trigger.default,
             stamp(now + WINDOW),

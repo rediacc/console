@@ -15,18 +15,25 @@ import subprocess
 import sys
 import tempfile
 
+import _hookpath
+
+from rediacc_hooks.guards import _harness
+from rediacc_hooks.tests.fixtures.guards.loader import load_table
+
 DISPATCH = str(pathlib.Path(__file__).resolve().parents[1] / "dispatch.py")
 GUARD_ARGV = [sys.executable, DISPATCH, "block_unproven_bulk_transform"]
+# An exported GH_REPO names the repository of every `gh` command, so with one set the scratch repos below would count as this project. The cases judge the repos they build, whatever the shell of the runner holds.
+os.environ.pop("GH_REPO", None)
 
 BULK = 20  # must match BULK_FILE_THRESHOLD's default
 
 
-def run(command, cwd):
+def run(command, cwd, root=None):
     # CLAUDE_PROJECT_DIR is pinned to the same value carried as `cwd`, which is the honest simulation of the real harness invariant block_blanket_git_add.py:110-111 documents: the harness resets the shell's directory after every call, so `ev.cwd` is the project directory on every invocation. Left unset, `root` inside the guard resolved from whatever ambient environment the test
     # runner happened to hold, which was inert only while no case named a different repo via `-C`/`cd`.
     env = dict(os.environ)
-    env["CLAUDE_PROJECT_DIR"] = cwd
-    proc = subprocess.run(
+    env["CLAUDE_PROJECT_DIR"] = root or cwd
+    proc = _harness.run(
         GUARD_ARGV,
         input=json.dumps({"tool_name": "Bash", "tool_input": {"command": command}, "cwd": cwd}),
         capture_output=True,
@@ -86,8 +93,8 @@ class Tally:
     total = 0
 
 
-def case(name, command, cwd, want_blocked):
-    got, err = run(command, cwd)
+def case(name, command, cwd, want_blocked, root=None):
+    got, err = run(command, cwd, root)
     Tally.total += 1
     Tally.blocked += got
     ok = got == want_blocked
@@ -663,7 +670,7 @@ both_arms(
 
 # THE PURE FUNCTIONS, on 3a5f3a188's own file list and message. Imported in a child with PYTHONPATH rather than a `sys.path` hop in this file (test_canonical_sys_path_hop.py freezes those).
 MSG_3A5F = (
-    "docs(cli): the reshape transcript and the www CLI reference list `config remote versions` "
+    "docs(cli): the reshape transcript and the www CLI reference list `vault versions` "
     "and `restore`\n\nEvidence: check:ci-design-tree exit 0 (175 leaves, both directions); "
     "check:ci-i18n-www-cli-docs 0; check:ci-search-index 0.\n\nPR-TASK: e4eaf80b\n"
 )
@@ -908,7 +915,7 @@ both_arms(
 MSG_69B1 = """\
 chore(plans): lift the 2026-09-26 holds and run-alone markers that turbo cannot see past
 
-With turbo on and writer_cap 10, plan_gate.next_turbo picked one plan out of the whole queue. Two temporary rulings from 2026-09-26 stood in the way:
+With turbo on and a writer cap of 10, plan_gate.next_turbo picked one plan out of the whole queue. Two temporary rulings from 2026-09-26 stood in the way:
 - 30 plans read "Status: held -- ... held until CI is green".
 - 40 plans read "Concurrency: exclusive -- ... every plan runs alone while the token budget is limited (for the next few days)".
 
@@ -1116,6 +1123,26 @@ case(
     False,
 )
 
+# A SUBDIRECTORY CWD (class sweep of 2026-12-02). The commit is placed from the tool call's `cwd`, its `cd` composed on top. Resolved from the project root, `cd ../..` typed in `<root>/packages/cli` landed in the root's grandparent, an existing directory outside the checkout, and the bulk commit was admitted uncounted.
+sub_repo = scratch_repo()
+stage_files(sub_repo, BULK)
+sub_cwd = os.path.join(sub_repo, "packages", "cli")
+os.makedirs(sub_cwd)
+case(
+    "subdir cwd: cd ../.. && an unproven bulk commit is blocked",
+    'cd ../.. && git commit -m "style: reflow the tree"',
+    sub_cwd,
+    True,
+    root=sub_repo,
+)
+case(
+    "CONTROL subdir cwd: cd ../.. && the same commit, proof quoted, is allowed",
+    'cd ../.. && git commit -m "style: reflow the tree\n\nshape-cluster diff: 0 files lost a shape"',
+    sub_cwd,
+    False,
+    root=sub_repo,
+)
+
 # ---- WHAT A PROOF LINE MUST CARRY (#d47f0539) -------------------------------
 # The phrase itself, on the pure function, so every message shape is judged without a repo per case. A "sampled" or "read across both revisions" claim counts only with a file count or a named file in its own paragraph or bullet; a structural tool's quote counts as before.
 # 30876f48a is the real follow-up that cleared 69b1f2f145 on this repo: its claim sentence names neither, the next sentence of the same paragraph names both.
@@ -1189,51 +1216,7 @@ for (message, want), got in zip(PROOF_CASES, json.loads(proof_proc.stdout), stri
         )
     )
 
-# ---- A REDIRECT TARGET IS READ AS TYPED AND AS BASH EXPANDS IT (#7b3f34ae) --
-# `names` (the top-level assignments before the commit) expands a typed target, and `if true; then D=src; fi` is not top-level: `D=other` stayed the value there, `echo x > $D/a.md` read as `other/a.md`, and the clause that writes `src/a.md` under the pathspec was not named (`[]` at e76fe1061). The expanded form (`shellscan.redirect_targets`) names it. Each ROW is (label, command, writers wanted); the MUTANT plants the typed-only read and must turn the first row.
-REDIRECT_ROWS = [
-    (
-        "an assignment inside an if, redirect through the variable",
-        "D=other; if true; then D=src; fi; echo x > $D/a.md; git commit -m x -- src",
-        True,
-    ),
-    (
-        "a top-level assignment, redirect into the pathspec",
-        "D=src; echo x > $D/a.md; git commit -m x -- src",
-        True,
-    ),
-    (
-        "a variable holding another directory (control)",
-        "D=other; echo x > $D/a.md; git commit -m x -- src",
-        False,
-    ),
-    (
-        "a variable the walk cannot know stays a writer",
-        "echo x > $UNSET_DIR/a.md; git commit -m x -- src",
-        True,
-    ),
-    # #97ed76a7: each was `[]` at 434eb6c5f, because the lexical `NAME=value` lookup read `other` where bash assigned `src` (`for`, `read`, `printf -v`); the walk leaves the value unknown, so the clause counts as a writer.
-    (
-        "a for loop assigns the variable",
-        "D=other; for D in src; do echo x > $D/a.md; done; git commit -m x -- src",
-        True,
-    ),
-    (
-        "read assigns the variable",
-        "D=other; read D <<< src; echo x > $D/a.md; git commit -m x -- src",
-        True,
-    ),
-    (
-        "printf -v assigns the variable",
-        "D=other; printf -v D src; echo x > $D/a.md; git commit -m x -- src",
-        True,
-    ),
-    (
-        "printf -v of another name keeps the value (control)",
-        "D=other; printf -v E src; echo x > $D/a.md; git commit -m x -- src",
-        False,
-    ),
-]
+REDIRECT_ROWS = load_table("block_unproven_bulk_transform", "REDIRECT_ROWS")
 REDIRECT_CHILD = """
 import importlib.util, json, sys
 guard, repo, path = sys.argv[1:4]

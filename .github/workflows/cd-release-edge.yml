@@ -74,6 +74,9 @@ jobs:
     permissions:
       contents: read
       actions: read
+    # BWS_RELEASE_ACCESS_TOKEN is an environment secret of `release` (main only,
+    # operator ruling ASKED:2026-12-08T16:53Z; check:ci-bws-pr-path rule (iv)).
+    environment: release
     outputs:
       ci_run_id: ${{ steps.resolve.outputs.ci_run_id }}
       ci_sha: ${{ steps.resolve.outputs.ci_sha }}
@@ -94,7 +97,7 @@ jobs:
         # itself and passes forever.
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
             GITHUB_APP_ID > BWS_APP_ID
@@ -114,6 +117,8 @@ jobs:
 
       # Re-checkout with submodules using app token (needed for submodule
       # branch check, and the credential the version tag push rides)
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0  # Full history needed for merge-base --is-ancestor in submodule divergence check
@@ -192,7 +197,6 @@ jobs:
           steps.skip-check.outputs.retry_mode != 'true' &&
           steps.skip-check.outputs.workers_only != 'true'
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           VERSION: ${{ steps.init.outputs.next_version }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.release.check_existing_release
 
@@ -232,6 +236,12 @@ jobs:
           VERSION: ${{ steps.version.outputs.next_version || steps.init.outputs.next_version }}
           CI_RUN_ID: ${{ steps.resolve.outputs.ci_run_id }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.release.assert_artifact_version
+
+      # The Terms promise thirty days' notice of a material change, and the notice
+      # starts with this release. Judged before the tag, and on --workers-only too,
+      # since those Workers are what serves the texts and sends the mails.
+      - name: Legal notice period
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.release.legal_notice
 
       # THE TAG AND THE SENTINEL ARE ONE UNIT. ci.yml's finalize-release-sentinel
       # sealed cli/v<V>/.released before dispatching this run, and Check
@@ -302,13 +312,23 @@ jobs:
   publish:
     name: Tag & Release
     runs-on: ubuntu-latest
+    # A hotfix publish rewrites the stable history record, so it shares
+    # cd-release-stable.yml's promote group; any other publish keeps a group of
+    # its own run. The group serializes RUNNING jobs only: GitHub keeps one
+    # pending run per group, so a newer pending run supersedes an older pending
+    # one. The record write is therefore compare-and-swap (If-Match on the
+    # ETag it read, re-read and re-merged on a 412), so a superseded or
+    # overlapping run cannot lose a version.
+    concurrency:
+      group: ${{ inputs.publish_stable == true && 'cd-release-stable' || format('cd-release-edge-publish-{0}', github.run_id) }}
+      cancel-in-progress: false
     # packages: write because retag_image.py does `buildx imagetools create`,
     # which PUSHES to ghcr. actions: read for the cross-run
     # download-artifact (run-id + github-token). attestations: read for
     # `gh attestation verify`, which only READS the attestation - the signing
     # and storing happens in cd-stage.yml, not here.
-    # The environment: edge deployment record is created by the runner, not the
-    # token, so deployments: write is not needed.
+    # The environment: release deployment record is created by the runner, not
+    # the token, so deployments: write is not needed.
     permissions:
       contents: read
       packages: write
@@ -319,7 +339,7 @@ jobs:
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
       success()
     environment:
-      name: edge
+      name: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: needs.init.outputs.workers_only != 'true'
@@ -331,13 +351,12 @@ jobs:
         # itself and passes forever.
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
             CLOUDFLARE_R2_ACCESS_KEY_ID > BWS_CLOUDFLARE_R2_ACCESS_KEY_ID
             CLOUDFLARE_R2_ENDPOINT > BWS_CLOUDFLARE_R2_ENDPOINT
             CLOUDFLARE_R2_SECRET_ACCESS_KEY > BWS_CLOUDFLARE_R2_SECRET_ACCESS_KEY
-            STRIPE_SECRET_KEY > BWS_STRIPE_SECRET_KEY
             CLOUDFLARE_API_TOKEN > BWS_CLOUDFLARE_API_TOKEN
             GITHUB_APP_ID > BWS_APP_ID
             CLOUDFLARE_ZONE_ID > BWS_CLOUDFLARE_ZONE_ID
@@ -350,6 +369,8 @@ jobs:
           preset: cd
           repositories: console,renet,account,homebrew-tap,elite
 
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: needs.init.outputs.workers_only != 'true'
         with:
@@ -407,26 +428,6 @@ jobs:
         run: npm install
         working-directory: private/account
 
-      # Stripe sync is skipped in workers-only mode. Stripe product changes require a full release.
-      - name: Sync Stripe products/prices
-        if: needs.init.outputs.workers_only != 'true' && needs.init.outputs.retry_mode != 'true'
-        run: npx tsx scripts/stripe-sync.ts
-        working-directory: private/account
-        env:
-          STRIPE_SECRET_KEY: ${{ env.BWS_STRIPE_SECRET_KEY }}
-
-      - name: Verify Stripe webhook endpoints (per-region)
-        if: needs.init.outputs.workers_only != 'true' && needs.init.outputs.retry_mode != 'true'
-        shell: bash
-        run: |
-          jq -r '.regions[] | .domain' regions.json | while read -r domain; do
-            echo "Verifying webhook for ${domain}..."
-            npx tsx private/account/scripts/verify-webhook.ts --expected-url "https://${domain}/account/api/v1/webhooks/stripe"
-          done
-        env:
-          STRIPE_SECRET_KEY: ${{ env.BWS_STRIPE_SECRET_KEY }}
-
-
       # -----------------------------------------------------------------------
       # Step 2: Bump version & commit (includes all submodules)
       # -----------------------------------------------------------------------
@@ -444,6 +445,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.release.verify_artifact_attestation
+
+      # PLAN-release-notes D8: the notes of this version are computed ONCE, here, over the full history and the submodules this job checked out, and uploaded to the immutable cli/v<V>/release-notes.json BEFORE deploy-marketing-edge starts (that job needs this one, so the www build can read the file over HTTP). `tag-and-release` renders the Release body from the same file. Write-once: a replay keeps the first object.
+      - name: Render and upload the release notes
+        if: needs.init.outputs.workers_only != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.init.outputs.next_version }}
+          GITHUB_SHA: ${{ needs.init.outputs.ci_sha }}
+          RELEASES_BUCKET: ${{ env.WK_RELEASES_BUCKET }}
+          CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ env.BWS_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ env.BWS_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_R2_ENDPOINT: ${{ env.BWS_CLOUDFLARE_R2_ENDPOINT }}
+        run: >-
+          PYTHONPATH=.ci python3 -m rediacc_ci.release.create_github_release
+          --write-notes-json "$RUNNER_TEMP/release-notes.json" --upload-notes
 
       # The version tag is created in init (see "Create version tag"): the
       # sentinel is already sealed, so the tag must not wait on anything that
@@ -528,8 +544,8 @@ jobs:
       target: edge
       ref: ${{ needs.init.outputs.ci_sha }}
       version: ${{ needs.init.outputs.next_version }}
-    secrets:
-      BWS_ACCESS_TOKEN: ${{ secrets.BWS_ACCESS_TOKEN }}
+    # No secrets: the called deploy job reads the release token from its own
+    # `release` environment; an environment secret cannot pass through a call.
 
   deploy-account-edge:
     name: Deploy edge Account (all regions)
@@ -555,8 +571,7 @@ jobs:
       # A workers-only deploy cuts no version and builds from the artifacts the
       # version already has staged, so it passes no run to stage from.
       ci_run_id: ${{ needs.init.outputs.workers_only != 'true' && needs.init.outputs.ci_run_id || '' }}
-    secrets:
-      BWS_ACCESS_TOKEN: ${{ secrets.BWS_ACCESS_TOKEN }}
+    # No secrets, as deploy-marketing-edge above.
 
   # ============================================================================
   # POST-PUBLISH SMOKE TEST - Verify endpoints respond after deployment
@@ -676,6 +691,7 @@ jobs:
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
       success() &&
       needs.init.outputs.workers_only != 'true'
+    environment: release
     steps:
       # Checked out first, unconditionally: the decision below reads GitHub through
       # rediacc_ci.core.gh_retry, so one 5xx on `gh release view` retries instead of
@@ -708,7 +724,7 @@ jobs:
         # itself and passes forever.
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
             CLOUDFLARE_R2_ACCESS_KEY_ID > BWS_CLOUDFLARE_R2_ACCESS_KEY_ID
@@ -726,6 +742,8 @@ jobs:
           preset: cd
           repositories: console,renet,account,homebrew-tap,elite
 
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.owed.outputs.owed == 'true'
         with:
@@ -783,6 +801,24 @@ jobs:
           GIT_BOT_EMAIL: ${{ env.BWS_GIT_BOT_EMAIL }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.release.advance_contract_floor
 
+      # The body is rendered from the file `publish` uploaded (PLAN-release-notes D8), fetched from the releases origin. A missing file fails the step: a Release body built from a shallow checkout would silently drop notes.
+      - name: Fetch the release notes
+        if: steps.owed.outputs.owed == 'true'
+        env:
+          VERSION: ${{ needs.init.outputs.next_version }}
+        run: |
+          ORIGIN=$(sed -n 's/^WK_RELEASES_ORIGIN=//p' .ci/config/well-known.env)
+          curl -fsS --retry 5 --retry-all-errors -o dist/release-notes.json "${ORIGIN}/cli/v${VERSION}/release-notes.json"
+
+      # PLAN-release-notes D7: a previous version that was tagged but never published is folded into this range, and named here so the gap shows in the run. It reads the start tag through the same function the body uses (create_github_release.start_tag). A retry completes its own Release below with the trailer body and warns about nothing.
+      - name: Warn about a previous orphan tag
+        if: steps.owed.outputs.owed == 'true' && needs.init.outputs.retry_mode != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.init.outputs.next_version }}
+          GITHUB_SHA: ${{ needs.init.outputs.ci_sha }}
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.release.create_github_release --print-orphan-warning
+
       - name: Create GitHub Release
         if: steps.owed.outputs.owed == 'true'
         env:
@@ -792,6 +828,9 @@ jobs:
           # Release rather than a clean failure.
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           VERSION: ${{ needs.init.outputs.next_version }}
+          # The commit init tagged, not the run's own head: the tag check refuses a tag at any other commit.
+          GITHUB_SHA: ${{ needs.init.outputs.ci_sha }}
+          RELEASE_NOTES_JSON: dist/release-notes.json
         run: PYTHONPATH=.ci python3 -m rediacc_ci.release.create_github_release
 
   # ============================================================================
@@ -817,6 +856,7 @@ jobs:
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
       success() &&
       needs.init.outputs.workers_only != 'true'
+    environment: release
     steps:
       # The released commit itself: the record names its tree and regions.json's regions.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -831,7 +871,7 @@ jobs:
       - name: Fetch secrets from Bitwarden
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             CLOUDFLARE_R2_ACCESS_KEY_ID > BWS_CLOUDFLARE_R2_ACCESS_KEY_ID
             CLOUDFLARE_R2_ENDPOINT > BWS_CLOUDFLARE_R2_ENDPOINT

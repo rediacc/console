@@ -141,10 +141,15 @@ def test_a_fresh_session_inherits_the_ruling(wl):
     """The cross-session property the session-local latch lacked: a peer's first stop is silent."""
     sha = world(wl)
     peer = "cafef00d"
+    # Each fresh session takes the master role before its first stop: the Stop hook drives only the master (operator ruling R61), and a peer's stop runs no check, so its silence below would prove nothing.
+    assert wl.cli_as(peer, "--master-set", peer).rc == 0
     fired = wl.run_as(peer, NO_LATCH)
     assert NEEDLE in fired.out, wl.why("peer, unruled", "block", fired, NEEDLE)
     assert rule(wl, "submodule", "sub@%s" % sha, "KEEP").rc == 0
-    quiet(wl, wl.run_as("feedf00d", NO_LATCH), "fresh peer, ruled")
+    assert wl.cli_as("feedf00d", "--master-set", "feedf00d").rc == 0
+    ruled = wl.run_as("feedf00d", NO_LATCH)
+    assert "is a peer" not in ruled.out, "the ruled session ran as a peer: %s" % ruled.out[:300]
+    quiet(wl, ruled, "fresh peer, ruled")
 
 
 def test_a_revocation_fires_again_and_keeps_the_row(wl):
@@ -179,6 +184,43 @@ def test_an_unreadable_ruling_path_restores_the_firing(wl):
     rulings.write_text("not a directory\n", encoding="utf-8")
     fired = wl.run(NO_LATCH)
     assert NEEDLE in fired.out, wl.why("unreadable rulings", "block", fired, NEEDLE)
+
+
+def test_an_undecodable_ledger_fires_the_check_and_names_the_read_failure(wl):
+    """SF10: a ledger file that cannot be decoded makes `settled` RAISE, and its caller turns that into a firing check plus the `verdict-suppress` row of the `check-read-failed` advisory. The lookup used to answer None itself, which fired the check and told nobody the recorded ruling had stopped binding."""
+    sha = world(wl)
+    assert rule(wl, "submodule", "sub@%s" % sha, "KEEP").rc == 0
+    ruled = wl.run(NO_LATCH)
+    quiet(wl, ruled, "ruled")
+    assert "check-read-failed" not in ruled.out, "CONTROL: a readable ledger names no read failure"
+    ledger = next((wl.store_dir.parent / "rulings").glob("*.jsonl"))
+    ledger.write_bytes(ledger.read_bytes() + b"\xff\xfe not utf-8\n")
+    fired = wl.run(NO_LATCH)
+    assert fired.battery_ran, fired.err[-300:]
+    assert NEEDLE in fired.out, wl.why("undecodable ledger", "block", fired, NEEDLE)
+    assert "check-read-failed: 1 Stop-hook reader(s) failed" in fired.out, fired.out[-1500:]
+    # A blocked stop delivers the advisory's first line; its body, which names the reader, waits in the session's queue for the next clean stop.
+    queued = "".join(
+        f.read_text(encoding="utf-8") for f in wl.base.rglob("*.state-%s.json" % wlfix.ME)
+    )
+    assert "verdict-suppress: UnicodeDecodeError" in queued, queued[-800:]
+
+
+def test_settled_raises_on_an_unreadable_ledger_and_answers_none_without_a_ledger_and_on_an_empty_file(
+    tmp_path,
+):
+    ru = wlfix.import_wl("wl_ruling")
+    check = min(ru.RULABLE_CHECKS)
+    sig = ru.subject_sig("subject")
+    assert ru.settled(tmp_path, check, sig) is None, "no ledger directory is an empty ledger"
+    ru.rulings_dir(tmp_path).mkdir(parents=True)
+    (ru.rulings_dir(tmp_path) / "empty.jsonl").write_bytes(b"")
+    assert ru.settled(tmp_path, check, sig) is None, "an empty ledger file binds nothing"
+    ru.record(tmp_path, "d778be9d", ru.rule_row("d778be9d", check, "subject", "text"))
+    assert ru.settled(tmp_path, check, sig)["subject"] == "subject"
+    (ru.rulings_dir(tmp_path) / "bad.jsonl").write_bytes(b"\xff\xfe\n")
+    with pytest.raises(UnicodeDecodeError):
+        ru.settled(tmp_path, check, sig)
 
 
 def test_the_verb_refuses_what_would_bind_nothing(wl):

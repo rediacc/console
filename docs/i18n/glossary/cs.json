@@ -1,0 +1,1512 @@
+{
+  "language": "cs",
+  "name": "Czech",
+  "sourceLanguage": "en",
+  "read": "2026-12-24",
+  "note": "Written from English and checked against the legal texts named here. No native speaker has read this list. \"uncertain\": true marks a word to confirm before it is relied on.",
+  "address": {
+    "ui": "Vykání (vy, váš), lowercase; buttons in the infinitive.",
+    "legalAndOrderMail": "Vykání; \"Vy/Váš\" capitalized only in a letter or mail addressed to one person.",
+    "never": [
+      "tykání",
+      "gendered past tense aimed at the reader (udělal jste / udělala jste); rephrase"
+    ]
+  },
+  "terms": {
+    "product": [
+      {
+        "en": "license",
+        "term": "licence"
+      },
+      {
+        "en": "license key",
+        "term": "licenční klíč"
+      },
+      {
+        "en": "activation",
+        "term": "aktivace"
+      },
+      {
+        "en": "machine",
+        "term": "stroj"
+      },
+      {
+        "en": "server",
+        "term": "server"
+      },
+      {
+        "en": "repository",
+        "term": "repozitář"
+      },
+      {
+        "en": "backup (noun)",
+        "term": "záloha"
+      },
+      {
+        "en": "back up (verb)",
+        "term": "zálohovat"
+      },
+      {
+        "en": "restore (verb)",
+        "term": "obnovit"
+      },
+      {
+        "en": "restore (noun)",
+        "term": "obnovení",
+        "note": "One act of restoring a backup. The subject as a whole is \"obnova\"."
+      },
+      {
+        "en": "clone",
+        "term": "klon"
+      },
+      {
+        "en": "fork (of a repository)",
+        "term": "fork",
+        "note": "Developers keep \"fork\"."
+      },
+      {
+        "en": "snapshot",
+        "term": "snímek"
+      },
+      {
+        "en": "storage",
+        "term": "úložiště"
+      },
+      {
+        "en": "encryption",
+        "term": "šifrování"
+      },
+      {
+        "en": "deployment",
+        "term": "nasazení"
+      },
+      {
+        "en": "container",
+        "term": "kontejner"
+      },
+      {
+        "en": "update",
+        "term": "aktualizace"
+      },
+      {
+        "en": "account",
+        "term": "účet"
+      },
+      {
+        "en": "portal",
+        "term": "portál"
+      },
+      {
+        "en": "team",
+        "term": "tým"
+      },
+      {
+        "en": "user",
+        "term": "uživatel"
+      },
+      {
+        "en": "organization",
+        "term": "organizace"
+      },
+      {
+        "en": "plan (price plan)",
+        "term": "tarif"
+      },
+      {
+        "en": "subscription",
+        "term": "předplatné"
+      },
+      {
+        "en": "free plan",
+        "term": "bezplatný tarif"
+      },
+      {
+        "en": "upgrade",
+        "term": "přechod na vyšší tarif"
+      },
+      {
+        "en": "downgrade",
+        "term": "přechod na nižší tarif"
+      },
+      {
+        "en": "renewal",
+        "term": "prodloužení předplatného",
+        "note": "\"obnovení\" is kept for restoring a backup."
+      },
+      {
+        "en": "trial",
+        "term": "zkušební období"
+      },
+      {
+        "en": "order (noun)",
+        "term": "objednávka"
+      },
+      {
+        "en": "quote (price offer)",
+        "term": "cenová nabídka"
+      },
+      {
+        "en": "invoice",
+        "term": "faktura"
+      },
+      {
+        "en": "reseller",
+        "term": "reseller",
+        "uncertain": true,
+        "note": "\"prodejce\" is any seller and is mixed up with the seller of the contract.",
+        "avoid": [
+          "přeprodejce"
+        ]
+      },
+      {
+        "en": "partner",
+        "term": "partner"
+      },
+      {
+        "en": "partner program",
+        "term": "partnerský program"
+      },
+      {
+        "en": "end customer",
+        "term": "koncový zákazník"
+      },
+      {
+        "en": "customer",
+        "term": "zákazník"
+      },
+      {
+        "en": "invitation",
+        "term": "pozvánka"
+      },
+      {
+        "en": "commission",
+        "term": "provize"
+      },
+      {
+        "en": "data location",
+        "term": "umístění dat"
+      },
+      {
+        "en": "seat of the data",
+        "term": "místo uložení dat",
+        "uncertain": true
+      },
+      {
+        "en": "country",
+        "term": "země"
+      },
+      {
+        "en": "language",
+        "term": "jazyk"
+      },
+      {
+        "en": "support",
+        "term": "podpora"
+      },
+      {
+        "en": "documentation",
+        "term": "dokumentace"
+      },
+      {
+        "en": "command line",
+        "term": "příkazový řádek"
+      },
+      {
+        "en": "recovery",
+        "term": "obnova"
+      },
+      {
+        "en": "disaster recovery",
+        "term": "obnova po havárii",
+        "avoid": [
+          "zotavení po havárii"
+        ]
+      },
+      {
+        "en": "managed recovery",
+        "term": "spravovaná obnova"
+      },
+      {
+        "en": "recovery point, restore point",
+        "term": "bod obnovy"
+      },
+      {
+        "en": "drill (recovery drill)",
+        "term": "zkouška obnovy",
+        "note": "The copy restored for it: \"cvičná kopie\". A copy that only checks a backup: \"zkušební kopie\"."
+      },
+      {
+        "en": "failover",
+        "term": "převzetí provozu",
+        "avoid": [
+          "převzetí služeb"
+        ]
+      },
+      {
+        "en": "standby machine",
+        "term": "záložní stroj"
+      },
+      {
+        "en": "spare machine",
+        "term": "náhradní stroj"
+      },
+      {
+        "en": "downtime (unplanned), outage",
+        "term": "výpadek"
+      },
+      {
+        "en": "downtime (planned, of a move)",
+        "term": "odstávka"
+      },
+      {
+        "en": "uptime commitment",
+        "term": "závazek dostupnosti"
+      },
+      {
+        "en": "health check",
+        "term": "kontrola stavu"
+      },
+      {
+        "en": "fork (verb)",
+        "term": "vytvořit fork"
+      },
+      {
+        "en": "parent (of a fork)",
+        "term": "původní repozitář",
+        "note": "A commit has a \"rodič\".",
+        "avoid": [
+          "nadřazený repozitář"
+        ]
+      },
+      {
+        "en": "copy (noun)",
+        "term": "kopie"
+      },
+      {
+        "en": "grand repository",
+        "term": "grand repozitář"
+      },
+      {
+        "en": "backup store, backup storage",
+        "term": "úložiště záloh"
+      },
+      {
+        "en": "config store, config storage",
+        "term": "úložiště konfigurací"
+      },
+      {
+        "en": "datastore",
+        "term": "datové úložiště"
+      },
+      {
+        "en": "volume",
+        "term": "svazek"
+      },
+      {
+        "en": "image (disk, container)",
+        "term": "obraz"
+      },
+      {
+        "en": "bucket",
+        "term": "bucket"
+      },
+      {
+        "en": "clean-up (of old backups)",
+        "term": "úklid",
+        "avoid": [
+          "čištění"
+        ]
+      },
+      {
+        "en": "prune",
+        "term": "pročištění"
+      },
+      {
+        "en": "delete (verb)",
+        "term": "odstranit",
+        "avoid": [
+          "smazat"
+        ]
+      },
+      {
+        "en": "node",
+        "term": "uzel"
+      },
+      {
+        "en": "cluster",
+        "term": "cluster"
+      },
+      {
+        "en": "workload",
+        "term": "úloha"
+      },
+      {
+        "en": "live (system, app)",
+        "term": "ostrý",
+        "note": "\"live migration\" stays \"živá migrace\".",
+        "avoid": [
+          "živý"
+        ]
+      },
+      {
+        "en": "production",
+        "term": "produkce"
+      },
+      {
+        "en": "server setup",
+        "term": "zřízení serveru"
+      },
+      {
+        "en": "command",
+        "term": "příkaz"
+      },
+      {
+        "en": "ransomware",
+        "term": "ransomware",
+        "note": "Declined: ransomwaru, ransomwarem."
+      },
+      {
+        "en": "developer",
+        "term": "vývojář"
+      },
+      {
+        "en": "member",
+        "term": "člen"
+      },
+      {
+        "en": "admin",
+        "term": "správce",
+        "avoid": [
+          "administrátor"
+        ]
+      },
+      {
+        "en": "account portal",
+        "term": "portál účtu"
+      },
+      {
+        "en": "account server",
+        "term": "server účtů",
+        "avoid": [
+          "účetní server",
+          "účtový server"
+        ]
+      },
+      {
+        "en": "passkey",
+        "term": "přístupový klíč",
+        "avoid": [
+          "passkey"
+        ]
+      },
+      {
+        "en": "token",
+        "term": "token"
+      },
+      {
+        "en": "API token",
+        "term": "API token"
+      },
+      {
+        "en": "two-factor authentication, two-factor sign-in",
+        "term": "dvoufaktorové ověřování",
+        "avoid": [
+          "dvoufázové ověřování"
+        ]
+      },
+      {
+        "en": "single sign-on",
+        "term": "jednotné přihlášení"
+      },
+      {
+        "en": "magic link",
+        "term": "přihlašovací odkaz"
+      },
+      {
+        "en": "secret, secrets",
+        "term": "tajný údaj, tajné údaje",
+        "avoid": [
+          "tajemství"
+        ],
+        "right": [
+          "profesnímu tajemství"
+        ]
+      },
+      {
+        "en": "machine secret",
+        "term": "tajný klíč stroje"
+      },
+      {
+        "en": "recovery kit",
+        "term": "obnovovací sada"
+      },
+      {
+        "en": "recovery code",
+        "term": "obnovovací kód"
+      },
+      {
+        "en": "pass (SSH, machine)",
+        "term": "propustka"
+      },
+      {
+        "en": "large-machine pass",
+        "term": "rozšíření pro velké stroje"
+      },
+      {
+        "en": "host key",
+        "term": "hostitelský klíč"
+      },
+      {
+        "en": "fingerprint",
+        "term": "otisk"
+      },
+      {
+        "en": "hash",
+        "term": "hash"
+      },
+      {
+        "en": "executor",
+        "term": "vykonavatel",
+        "avoid": [
+          "exekutor"
+        ],
+        "uncertain": true
+      },
+      {
+        "en": "approval",
+        "term": "schválení"
+      },
+      {
+        "en": "AI agent",
+        "term": "AI agent",
+        "note": "Not \"agent AI\"; also \"AI klíč\", \"AI kredity\"."
+      },
+      {
+        "en": "AI credits",
+        "term": "AI kredity"
+      },
+      {
+        "en": "guards, guardrails",
+        "term": "pojistky"
+      },
+      {
+        "en": "unattended",
+        "term": "bez dohledu"
+      },
+      {
+        "en": "audit log",
+        "term": "auditní log"
+      },
+      {
+        "en": "audit trail",
+        "term": "auditní záznam"
+      },
+      {
+        "en": "activity log",
+        "term": "protokol aktivit"
+      },
+      {
+        "en": "security advisory",
+        "term": "bezpečnostní upozornění"
+      },
+      {
+        "en": "Maintenance Policy",
+        "term": "pravidlo údržby",
+        "note": "A rule for automatic updates, so not \"zásady\"."
+      },
+      {
+        "en": "cancel (a plan)",
+        "term": "vypovědět",
+        "note": "Plan, subscription and contract; \"zrušit\" stays for a dialog, a request or an order that is undone."
+      },
+      {
+        "en": "offer (from a person, after a quote)",
+        "term": "nabídka",
+        "note": "Beside \"cenová nabídka\" in one sentence: \"konkrétní nabídka\"."
+      },
+      {
+        "en": "referral partner",
+        "term": "doporučující partner"
+      },
+      {
+        "en": "sales agent",
+        "term": "obchodní zástupce"
+      },
+      {
+        "en": "deal",
+        "term": "obchod"
+      },
+      {
+        "en": "fee (of a referral partner)",
+        "term": "odměna"
+      },
+      {
+        "en": "application (to a program)",
+        "term": "žádost",
+        "avoid": [
+          "přihláška"
+        ]
+      },
+      {
+        "en": "business (buyer)",
+        "term": "firma",
+        "note": "\"podnik\" only in \"malý podnik\" (VAT scheme, size class)."
+      },
+      {
+        "en": "Professional, free if you qualify",
+        "term": "Professional zdarma při splnění podmínek"
+      },
+      {
+        "en": "live migration",
+        "term": "živá migrace"
+      },
+      {
+        "en": "Docker daemon",
+        "term": "démon Dockeru",
+        "note": "Not \"démon Docker\"."
+      },
+      {
+        "en": "MCP server",
+        "term": "server MCP"
+      },
+      {
+        "en": "checkpoint (of a container or an app)",
+        "term": "checkpoint",
+        "note": "Declined: checkpointu, checkpointy. Not \"kontrolní bod\"."
+      },
+      {
+        "en": "machine setup (rdc machine setup)",
+        "term": "nastavení stroje",
+        "note": "\"zřízení serveru\" is only the setup counted by a plan."
+      },
+      {
+        "en": "provision (a cloud server, a cluster)",
+        "term": "zřídit, zřizování"
+      },
+      {
+        "en": "autostart",
+        "term": "automatické spouštění"
+      },
+      {
+        "en": "credential (of a repository)",
+        "term": "přístupový údaj"
+      },
+      {
+        "en": "credentials (other)",
+        "term": "přihlašovací údaje"
+      },
+      {
+        "en": "passphrase",
+        "term": "heslová fráze"
+      },
+      {
+        "en": "flag (of a command)",
+        "term": "přepínač"
+      },
+      {
+        "en": "policy (organization, team, retention)",
+        "term": "pravidla",
+        "note": "\"zásady\" only for the published legal policies, the restart policy and the host policy (SELinux)."
+      },
+      {
+        "en": "retention",
+        "term": "uchovávání"
+      },
+      {
+        "en": "revoke",
+        "term": "odvolat"
+      },
+      {
+        "en": "grant (of an agent)",
+        "term": "oprávnění"
+      },
+      {
+        "en": "unattended window",
+        "term": "časové okno bez dohledu"
+      },
+      {
+        "en": "run",
+        "term": "běh"
+      },
+      {
+        "en": "dry run",
+        "term": "zkušební běh"
+      },
+      {
+        "en": "credit lot",
+        "term": "balík kreditů"
+      },
+      {
+        "en": "promote (a fork, a release)",
+        "term": "povýšit, povýšení"
+      },
+      {
+        "en": "cutover",
+        "term": "přepnutí"
+      },
+      {
+        "en": "air-gapped",
+        "term": "v izolovaném prostředí"
+      },
+      {
+        "en": "on-premise",
+        "term": "on-premise",
+        "note": "After the noun: \"server on-premise\", \"instalace on-premise\"."
+      },
+      {
+        "en": "headless machine",
+        "term": "stroj bez obsluhy"
+      },
+      {
+        "en": "operator",
+        "term": "obsluha"
+      },
+      {
+        "en": "crash-consistent",
+        "term": "konzistentní jako po pádu"
+      },
+      {
+        "en": "application-consistent",
+        "term": "konzistentní z pohledu aplikace"
+      },
+      {
+        "en": "hot backup, cold backup",
+        "term": "horká záloha, studená záloha"
+      },
+      {
+        "en": "chunk store, chunk storage",
+        "term": "úložiště bloků"
+      },
+      {
+        "en": "cell",
+        "term": "buňka"
+      },
+      {
+        "en": "lineage",
+        "term": "linie"
+      },
+      {
+        "en": "backup artifact",
+        "term": "zálohový artefakt"
+      },
+      {
+        "en": "delta transfer",
+        "term": "delta přenos"
+      },
+      {
+        "en": "ledger",
+        "term": "evidence"
+      },
+      {
+        "en": "unlock key",
+        "term": "odemykací klíč"
+      },
+      {
+        "en": "approval key",
+        "term": "schvalovací klíč"
+      },
+      {
+        "en": "step-up",
+        "term": "dodatečné ověření"
+      },
+      {
+        "en": "elevated session",
+        "term": "relace se zvýšeným oprávněním"
+      },
+      {
+        "en": "Dangerously allow",
+        "term": "Nebezpečně povolit",
+        "note": "With a noun: \"režim Nebezpečně povolit\"."
+      },
+      {
+        "en": "control (SOC 2, ISO)",
+        "term": "opatření"
+      },
+      {
+        "en": "security model",
+        "term": "model zabezpečení"
+      },
+      {
+        "en": "incident response",
+        "term": "reakce na incident"
+      },
+      {
+        "en": "incident report",
+        "term": "zpráva o incidentu"
+      },
+      {
+        "en": "exposure check",
+        "term": "kontrola ohrožení"
+      },
+      {
+        "en": "restart policy",
+        "term": "zásady restartu"
+      },
+      {
+        "en": "account service",
+        "term": "služba účtů"
+      },
+      {
+        "en": "wildcard certificate",
+        "term": "zástupný certifikát"
+      },
+      {
+        "en": "compose file",
+        "term": "soubor compose"
+      },
+      {
+        "en": "best effort",
+        "term": "bez záruky"
+      },
+      {
+        "en": "preset",
+        "term": "předvolba"
+      },
+      {
+        "en": "tutorial",
+        "term": "tutoriál"
+      },
+      {
+        "en": "Vault (portal page of the config storage)",
+        "term": "Trezor",
+        "note": "The page name only; the storage itself is \"úložiště konfigurací\"."
+      }
+    ],
+    "interface": [
+      {
+        "en": "Sign in",
+        "term": "Přihlásit se"
+      },
+      {
+        "en": "Sign out",
+        "term": "Odhlásit se"
+      },
+      {
+        "en": "Sign up",
+        "term": "Zaregistrovat se"
+      },
+      {
+        "en": "Save",
+        "term": "Uložit"
+      },
+      {
+        "en": "Cancel",
+        "term": "Zrušit"
+      },
+      {
+        "en": "Delete",
+        "term": "Odstranit"
+      },
+      {
+        "en": "Edit",
+        "term": "Upravit"
+      },
+      {
+        "en": "Add",
+        "term": "Přidat"
+      },
+      {
+        "en": "Remove",
+        "term": "Odebrat"
+      },
+      {
+        "en": "Create",
+        "term": "Vytvořit"
+      },
+      {
+        "en": "Continue",
+        "term": "Pokračovat"
+      },
+      {
+        "en": "Back",
+        "term": "Zpět"
+      },
+      {
+        "en": "Next",
+        "term": "Další"
+      },
+      {
+        "en": "Close",
+        "term": "Zavřít"
+      },
+      {
+        "en": "Confirm",
+        "term": "Potvrdit"
+      },
+      {
+        "en": "Submit",
+        "term": "Odeslat"
+      },
+      {
+        "en": "Search",
+        "term": "Hledat"
+      },
+      {
+        "en": "Settings",
+        "term": "Nastavení"
+      },
+      {
+        "en": "Download",
+        "term": "Stáhnout"
+      },
+      {
+        "en": "Upload",
+        "term": "Nahrát"
+      },
+      {
+        "en": "Copy",
+        "term": "Kopírovat"
+      },
+      {
+        "en": "Home",
+        "term": "Domů"
+      },
+      {
+        "en": "Menu",
+        "term": "Menu",
+        "note": "\"Nabídka\" is read as a price offer."
+      },
+      {
+        "en": "Help",
+        "term": "Nápověda"
+      },
+      {
+        "en": "Pricing",
+        "term": "Ceník"
+      },
+      {
+        "en": "Dashboard",
+        "term": "Řídicí panel"
+      },
+      {
+        "en": "Profile",
+        "term": "Profil"
+      },
+      {
+        "en": "Password",
+        "term": "Heslo"
+      },
+      {
+        "en": "Email address",
+        "term": "E-mailová adresa"
+      },
+      {
+        "en": "Privacy",
+        "term": "Ochrana soukromí"
+      },
+      {
+        "en": "Learn more",
+        "term": "Další informace"
+      },
+      {
+        "en": "Get started",
+        "term": "Začít"
+      },
+      {
+        "en": "Contact us",
+        "term": "Kontaktujte nás"
+      },
+      {
+        "en": "Error",
+        "term": "Chyba"
+      },
+      {
+        "en": "Loading",
+        "term": "Načítání"
+      }
+    ],
+    "money": [
+      {
+        "en": "price",
+        "term": "cena"
+      },
+      {
+        "en": "total",
+        "term": "celkem"
+      },
+      {
+        "en": "net amount (without VAT)",
+        "term": "částka bez DPH"
+      },
+      {
+        "en": "gross amount (with VAT)",
+        "term": "částka včetně DPH"
+      },
+      {
+        "en": "VAT rate",
+        "term": "sazba DPH"
+      },
+      {
+        "en": "tax base",
+        "term": "základ daně"
+      },
+      {
+        "en": "tax",
+        "term": "daň"
+      },
+      {
+        "en": "value added tax",
+        "term": "daň z přidané hodnoty"
+      },
+      {
+        "en": "VAT identification number",
+        "term": "daňové identifikační číslo (DIČ)"
+      },
+      {
+        "en": "company registration number",
+        "term": "identifikační číslo osoby (IČO)"
+      },
+      {
+        "en": "payment",
+        "term": "platba"
+      },
+      {
+        "en": "bank transfer",
+        "term": "bankovní převod"
+      },
+      {
+        "en": "payment card",
+        "term": "platební karta"
+      },
+      {
+        "en": "due date",
+        "term": "datum splatnosti"
+      },
+      {
+        "en": "paid",
+        "term": "uhrazeno"
+      },
+      {
+        "en": "unpaid",
+        "term": "neuhrazeno"
+      },
+      {
+        "en": "overdue",
+        "term": "po splatnosti"
+      },
+      {
+        "en": "refund",
+        "term": "vrácení platby"
+      },
+      {
+        "en": "discount",
+        "term": "sleva"
+      },
+      {
+        "en": "currency",
+        "term": "měna"
+      },
+      {
+        "en": "exchange rate",
+        "term": "směnný kurz"
+      },
+      {
+        "en": "per month",
+        "term": "měsíčně"
+      },
+      {
+        "en": "per year",
+        "term": "ročně"
+      },
+      {
+        "en": "monthly payment",
+        "term": "měsíční platba"
+      },
+      {
+        "en": "yearly payment",
+        "term": "roční platba"
+      },
+      {
+        "en": "billing details",
+        "term": "fakturační údaje"
+      },
+      {
+        "en": "account statement",
+        "term": "vyúčtování",
+        "uncertain": true,
+        "note": "A statement of fees, not of a bank account; for a statement of usage without an amount to pay: \"přehled\".",
+        "avoid": [
+          "výpis z účtu"
+        ]
+      },
+      {
+        "en": "balance",
+        "term": "zůstatek"
+      },
+      {
+        "en": "proforma invoice",
+        "term": "zálohová faktura",
+        "note": "Customary name of a request to pay that is not a \"daňový doklad\"; \"proforma faktura\" means the same."
+      },
+      {
+        "en": "service credit",
+        "term": "servisní kredit",
+        "avoid": [
+          "kredit za službu"
+        ]
+      },
+      {
+        "en": "VAT number (short)",
+        "term": "DIČ",
+        "note": "\"DIČ pro DPH\" where a tax number of another kind stands beside it or the number of another country is meant."
+      },
+      {
+        "en": "grace period",
+        "term": "ochranná lhůta"
+      },
+      {
+        "en": "billing period",
+        "term": "fakturační období",
+        "avoid": [
+          "zúčtovací období"
+        ]
+      },
+      {
+        "en": "void, cancelled (invoice)",
+        "term": "stornováno"
+      },
+      {
+        "en": "amounts in dollars and euros",
+        "term": "USD, EUR",
+        "note": "Code after the number: 500 000 USD. In running text also \"eur\"."
+      },
+      {
+        "en": "payment reference",
+        "term": "platební reference",
+        "uncertain": true
+      }
+    ],
+    "legal": [
+      {
+        "en": "order with obligation to pay (button)",
+        "term": "Objednávka zavazující k platbě",
+        "source": {
+          "law": "Zákon č. 89/2012 Sb., občanský zákoník (unofficial consolidated copy; official: e-sbirka.cz/sb/2012/89)",
+          "link": "https://www.zakonyprolidi.cz/cs/2012-89",
+          "day": "2026-12-24",
+          "place": "§ 1826a odst. 2"
+        },
+        "note": "Exact words of the law. A capital first letter is allowed; do not shorten or paraphrase. With other, unclear words the consumer can have the contract declared invalid.",
+        "avoid": [
+          "Koupit",
+          "Objednat",
+          "Odeslat objednávku"
+        ]
+      },
+      {
+        "en": "withdraw from contract here (online function)",
+        "term": "Odstoupit od smlouvy",
+        "source": {
+          "law": "Zákon č. 89/2012 Sb., občanský zákoník, as amended by zákon č. 159/2026 Sb. from 2027-01-01 (unofficial consolidated copy)",
+          "link": "https://www.zakonyprolidi.cz/cs/2012-89/zneni-20270101",
+          "day": "2026-12-24",
+          "place": "§ 1830a odst. 2"
+        },
+        "note": "Label of the Czech act, in force from 2027-01-01. Directive 2023/2673 has \"zde odstoupit od smlouvy\"."
+      },
+      {
+        "en": "confirm withdrawal (online function)",
+        "term": "Potvrdit odstoupení od smlouvy",
+        "source": {
+          "law": "Zákon č. 89/2012 Sb., občanský zákoník, as amended by zákon č. 159/2026 Sb. from 2027-01-01 (unofficial consolidated copy)",
+          "link": "https://www.zakonyprolidi.cz/cs/2012-89/zneni-20270101",
+          "day": "2026-12-24",
+          "place": "§ 1830a odst. 4"
+        },
+        "note": "Label of the Czech act, in force from 2027-01-01."
+      },
+      {
+        "en": "right of withdrawal",
+        "term": "právo odstoupit od smlouvy",
+        "source": {
+          "law": "Zákon č. 89/2012 Sb., občanský zákoník (unofficial consolidated copy; official: e-sbirka.cz/sb/2012/89)",
+          "link": "https://www.zakonyprolidi.cz/cs/2012-89",
+          "day": "2026-12-24",
+          "place": "§ 1820 odst. 1, § 1829"
+        },
+        "note": "\"právo na odstoupení od smlouvy\" is also correct."
+      },
+      {
+        "en": "withdraw from the contract",
+        "term": "odstoupit od smlouvy",
+        "source": {
+          "law": "Zákon č. 89/2012 Sb., občanský zákoník (unofficial consolidated copy; official: e-sbirka.cz/sb/2012/89)",
+          "link": "https://www.zakonyprolidi.cz/cs/2012-89",
+          "day": "2026-12-24",
+          "place": "§ 1829"
+        },
+        "avoid": [
+          "zrušit smlouvu"
+        ]
+      },
+      {
+        "en": "withdrawal period",
+        "term": "lhůta pro odstoupení od smlouvy",
+        "source": {
+          "law": "Zákon č. 89/2012 Sb., občanský zákoník (unofficial consolidated copy; official: e-sbirka.cz/sb/2012/89)",
+          "link": "https://www.zakonyprolidi.cz/cs/2012-89",
+          "day": "2026-12-24",
+          "place": "§ 1829"
+        }
+      },
+      {
+        "en": "model withdrawal form",
+        "term": "vzorový formulář pro odstoupení od smlouvy",
+        "source": {
+          "law": "Směrnice 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Annex I(B)"
+        }
+      },
+      {
+        "en": "distance contract",
+        "term": "smlouva uzavřená distančním způsobem",
+        "source": {
+          "law": "Zákon č. 89/2012 Sb., občanský zákoník (unofficial consolidated copy; official: e-sbirka.cz/sb/2012/89)",
+          "link": "https://www.zakonyprolidi.cz/cs/2012-89",
+          "day": "2026-12-24",
+          "place": "§ 1829"
+        },
+        "note": "The Directive has \"smlouva uzavřená na dálku\"."
+      },
+      {
+        "en": "durable medium",
+        "term": "trvalý nosič dat",
+        "source": {
+          "law": "Zákon č. 89/2012 Sb., občanský zákoník (unofficial consolidated copy; official: e-sbirka.cz/sb/2012/89)",
+          "link": "https://www.zakonyprolidi.cz/cs/2012-89",
+          "day": "2026-12-24",
+          "place": "§ 1819"
+        },
+        "note": "Where English says \"on a durable medium\", the civil code says \"v textové podobě\"."
+      },
+      {
+        "en": "digital content",
+        "term": "digitální obsah",
+        "source": {
+          "law": "Směrnice 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "recital 19"
+        }
+      },
+      {
+        "en": "digital service",
+        "term": "služba digitálního obsahu",
+        "source": {
+          "law": "Zákon č. 89/2012 Sb., občanský zákoník (unofficial consolidated copy; official: e-sbirka.cz/sb/2012/89)",
+          "link": "https://www.zakonyprolidi.cz/cs/2012-89",
+          "day": "2026-12-24",
+          "place": "§ 2389t"
+        },
+        "note": "Directive 2019/770 has \"digitální služba\"."
+      },
+      {
+        "en": "trader",
+        "term": "podnikatel",
+        "source": {
+          "law": "Zákon č. 89/2012 Sb., občanský zákoník (unofficial consolidated copy; official: e-sbirka.cz/sb/2012/89)",
+          "link": "https://www.zakonyprolidi.cz/cs/2012-89",
+          "day": "2026-12-24",
+          "place": "§ 420, § 1826a"
+        },
+        "note": "The Directive has \"obchodník\". In contract texts \"prodávající\" or \"poskytovatel\" is usual."
+      },
+      {
+        "en": "consumer",
+        "term": "spotřebitel",
+        "source": {
+          "law": "Zákon č. 89/2012 Sb., občanský zákoník (unofficial consolidated copy; official: e-sbirka.cz/sb/2012/89)",
+          "link": "https://www.zakonyprolidi.cz/cs/2012-89",
+          "day": "2026-12-24",
+          "place": "§ 419"
+        }
+      },
+      {
+        "en": "commercial guarantee",
+        "term": "záruka za jakost",
+        "source": {
+          "law": "Zákon č. 89/2012 Sb., občanský zákoník (unofficial consolidated copy; official: e-sbirka.cz/sb/2012/89)",
+          "link": "https://www.zakonyprolidi.cz/cs/2012-89",
+          "day": "2026-12-24",
+          "place": "§ 2113, § 2174a"
+        },
+        "note": "\"obchodní záruka\" is the literal wording of the Directive and is not used in Czech contracts.",
+        "avoid": [
+          "obchodní záruka"
+        ]
+      },
+      {
+        "en": "conformity with the contract",
+        "term": "soulad se smlouvou",
+        "source": {
+          "law": "Směrnice (EU) 2019/770",
+          "link": "https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:32019L0770",
+          "day": "2026-12-24",
+          "place": "Art. 6 to 8"
+        },
+        "uncertain": true,
+        "note": "The civil code speaks of performance \"bez vad\" and of \"práva z vadného plnění\" instead."
+      },
+      {
+        "en": "contract terms",
+        "term": "smluvní podmínky",
+        "source": {
+          "law": "Směrnice 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24"
+        }
+      },
+      {
+        "en": "terms of service (document title)",
+        "term": "Obchodní podmínky",
+        "source": {
+          "law": "Zákon č. 89/2012 Sb., občanský zákoník (unofficial consolidated copy; official: e-sbirka.cz/sb/2012/89)",
+          "link": "https://www.zakonyprolidi.cz/cs/2012-89",
+          "day": "2026-12-24",
+          "place": "§ 1751"
+        }
+      },
+      {
+        "en": "general terms and conditions",
+        "term": "všeobecné obchodní podmínky",
+        "note": "Customary; the civil code says only \"obchodní podmínky\" (§ 1751)."
+      },
+      {
+        "en": "unfair terms",
+        "term": "zneužívající ujednání",
+        "source": {
+          "law": "Zákon č. 89/2012 Sb., občanský zákoník (unofficial consolidated copy; official: e-sbirka.cz/sb/2012/89)",
+          "link": "https://www.zakonyprolidi.cz/cs/2012-89",
+          "day": "2026-12-24",
+          "place": "§ 1813, § 1814"
+        },
+        "note": "The title of Directive 93/13 has \"nepřiměřené podmínky\"."
+      },
+      {
+        "en": "liability",
+        "term": "odpovědnost",
+        "source": {
+          "law": "Směrnice Rady 93/13/EHS",
+          "link": "https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "Annex 1(a)"
+        }
+      },
+      {
+        "en": "notice (ending a contract)",
+        "term": "výpověď smlouvy",
+        "source": {
+          "law": "Směrnice Rady 93/13/EHS",
+          "link": "https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "Annex 1"
+        },
+        "note": "The verb in the Directive is \"vypovědět smlouvu\"."
+      },
+      {
+        "en": "notice period",
+        "term": "výpovědní doba",
+        "source": {
+          "law": "Zákon č. 89/2012 Sb., občanský zákoník (unofficial consolidated copy; official: e-sbirka.cz/sb/2012/89)",
+          "link": "https://www.zakonyprolidi.cz/cs/2012-89",
+          "day": "2026-12-24",
+          "place": "§ 1998"
+        },
+        "avoid": [
+          "výpovědní lhůta"
+        ]
+      },
+      {
+        "en": "VAT",
+        "term": "DPH",
+        "source": {
+          "law": "Směrnice 2006/112/ES",
+          "link": "https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24"
+        }
+      },
+      {
+        "en": "reverse charge (words on the invoice)",
+        "term": "daň odvede zákazník",
+        "source": {
+          "law": "Zákon č. 235/2004 Sb., o dani z přidané hodnoty (unofficial consolidated copy; official: e-sbirka.cz/sb/2004/235)",
+          "link": "https://www.zakonyprolidi.cz/cs/2004-235",
+          "day": "2026-12-24",
+          "place": "§ 29 odst. 2 písm. c)"
+        },
+        "note": "Mandatory invoice wording; also Directive 2010/45/EU, Art. 226(11a).",
+        "avoid": [
+          "reverse charge",
+          "obrácené zdanění"
+        ]
+      },
+      {
+        "en": "reverse charge (name of the procedure)",
+        "term": "přenesení daňové povinnosti",
+        "source": {
+          "law": "Směrnice 2006/112/ES",
+          "link": "https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24"
+        }
+      },
+      {
+        "en": "self-billing (words on the invoice)",
+        "term": "vystaveno zákazníkem",
+        "source": {
+          "law": "Zákon č. 235/2004 Sb., o dani z přidané hodnoty (unofficial consolidated copy; official: e-sbirka.cz/sb/2004/235)",
+          "link": "https://www.zakonyprolidi.cz/cs/2004-235",
+          "day": "2026-12-24",
+          "place": "§ 29 odst. 2 písm. b)"
+        }
+      },
+      {
+        "en": "credit note",
+        "term": "opravný daňový doklad",
+        "source": {
+          "law": "Zákon č. 235/2004 Sb., o dani z přidané hodnoty (unofficial consolidated copy; official: e-sbirka.cz/sb/2004/235)",
+          "link": "https://www.zakonyprolidi.cz/cs/2004-235",
+          "day": "2026-12-24",
+          "place": "§ 45"
+        },
+        "note": "\"dobropis\" is the colloquial word; not on a tax document.",
+        "avoid": [
+          "kreditní nota"
+        ]
+      },
+      {
+        "en": "tax document (invoice for VAT)",
+        "term": "daňový doklad",
+        "source": {
+          "law": "Zákon č. 235/2004 Sb., o dani z přidané hodnoty (unofficial consolidated copy; official: e-sbirka.cz/sb/2004/235)",
+          "link": "https://www.zakonyprolidi.cz/cs/2004-235",
+          "day": "2026-12-24",
+          "place": "§ 29"
+        }
+      },
+      {
+        "en": "taxable person",
+        "term": "osoba povinná k dani",
+        "source": {
+          "law": "Směrnice 2006/112/ES",
+          "link": "https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "privacy policy",
+        "term": "Zásady ochrany osobních údajů",
+        "note": "Customary title; the GDPR does not name the document."
+      },
+      {
+        "en": "personal data",
+        "term": "osobní údaje",
+        "source": {
+          "law": "Nařízení (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(1)"
+        }
+      },
+      {
+        "en": "consent",
+        "term": "souhlas",
+        "source": {
+          "law": "Nařízení (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(11)"
+        }
+      },
+      {
+        "en": "confirmation of the order",
+        "term": "potvrzení objednávky",
+        "note": "Can be read as acceptance of the order. Where only the receipt is confirmed (§ 1827 odst. 1): \"potvrzení o přijetí objednávky\"."
+      },
+      {
+        "en": "binding language version",
+        "term": "závazné jazykové znění",
+        "uncertain": true
+      }
+    ]
+  },
+  "keepEnglish": [
+    "Rediacc",
+    "Docker",
+    "Linux",
+    "btrfs",
+    "LUKS",
+    "Git",
+    "GitLab",
+    "GitHub",
+    "Kubernetes",
+    "SSH",
+    "API",
+    "CLI",
+    "NIS2",
+    "DORA",
+    "JSON",
+    "URL",
+    "Renet",
+    "Community",
+    "Professional",
+    "Business",
+    "Enterprise"
+  ],
+  "keepEnglishNote": "Product, technology and plan names stay as written; a case ending is never glued to a name or a placeholder (add a noun that carries the case).",
+  "sameInEnglish": [
+    "AI",
+    "Acme Labs",
+    "Audit",
+    "Auto",
+    "Blog",
+    "Bonus",
+    "Changelog",
+    "Client ID",
+    "Client ID: {{clientId}}",
+    "Client secret",
+    "Detail",
+    "Distributor",
+    "Fork",
+    "Free",
+    "Gold",
+    "Incident",
+    "Model: {{model}}",
+    "Offline",
+    "Online",
+    "Partner",
+    "Pro",
+    "Program",
+    "Reference",
+    "Region",
+    "Reseller",
+    "Role",
+    "SHA-256",
+    "Speedrunner",
+    "Tallinn",
+    "Test",
+    "Tip",
+    "fork",
+    "grand",
+    "{{preset}}, model {{model}}",
+    "{{rate}}/s",
+    "{{userId}} (agent)"
+  ],
+  "sameInEnglishNote": "Whole texts that are right in this language although they read as in English. Each was looked at; a new one is a finding first.",
+  "examples": [
+    {
+      "en": "Your backup is ready. You can restore the repository on any machine.",
+      "text": "Vaše záloha je připravena. Repozitář můžete obnovit na libovolném stroji."
+    },
+    {
+      "en": "Choose a plan and review the order before you pay.",
+      "text": "Vyberte tarif a před zaplacením zkontrolujte objednávku."
+    },
+    {
+      "en": "You have the right to withdraw from this contract within 14 days without giving any reason.",
+      "text": "Do 14 dnů máte právo odstoupit od této smlouvy bez udání důvodu."
+    }
+  ]
+}

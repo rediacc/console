@@ -1,6 +1,6 @@
 ---
-title: Proxy ve Executor
-description: İstemcinin hiçbir zaman SSH anahtarı ya da makine adresi tutmadığı tarayıcı ve ince istemci komutlarının nasıl çalıştırıldığı
+title: Vekil ve Yürütücü
+description: Tarayıcı ve ince istemci komutlarının, kendisine herhangi bir şey gönderilmeden önce kimliğini kanıtlayan bir komut servisi üzerinden nasıl çalıştığı
 category: Concepts
 tags:
   - security
@@ -8,75 +8,65 @@ tags:
 subcategory: architecture
 order: 4
 language: tr
-sourceHash: "7230a907205b8c84"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "72d84669efb947f6"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
-# Proxy ve Executor
+# Vekil ve Yürütücü
 
-Normalde `rdc`, kendi yapılandırmanız ve SSH anahtarlarınızla sizin makinenizde çalışır ve sunucularınıza doğrudan bağlanır. Proxy modeli bunu ikiye böler: hiçbir sır tutmayan ince bir istemci ve bu sırları tutup işi yapan bir **executor**. [Web konsolu](/tr/docs/web-console)'nun Çalıştır düğmesi ve CLI'ın `--proxy` bayrağı, ikisi de ince istemcidir ve aynı hat protokolünü konuşur.
+Varsayılan olarak `rdc`, operatörün makinesinde yapılandırması ve SSH anahtarlarıyla çalışır ve sunuculara doğrudan bağlanır. Vekil modeli bunu ikiye böler: bir ince istemci ve işi yürüten bir **komut servisi** (yürütücü). [Web konsolunun](/tr/docs/web-console) Run düğmesi ve CLI'ın `--proxy` bayrağı ince istemcilerdir ve aynı protokolü konuşur.
 
-## Komut niyeti, komutların kendisi değil
+## Komut niyeti
 
-İnce bir istemci hiçbir zaman bir SSH anahtarı, bir makine adresi veya çözülmüş bir yapılandırma tutmaz. Bir şey çalıştırmak istediğinde yalnızca komut niyetini gönderir: komut için bir tanımlayıcı (CLI sözleşmesindeki yolu, örneğin `repo up`) artı parametreler. Executor, komutu aynı sözleşmede arar, onu altta yatan sunucu tarafı fonksiyona çözer, hedef makineyi çözülmüş yapılandırmadan belirler ve her şeyi kendi SSH bağlantısı üzerinden çalıştırır. Çıktı istemciye akış olarak geri döner.
+İnce istemci, komutun tanımlayıcısını (CLI sözleşmesindeki yolu, örneğin `repo up`) ve parametrelerini gönderir. Komut servisi komutu aynı sözleşmede çözer ve kendi SSH bağlantısı üzerinden çalıştırır. Çıktı istemciye akıtılır.
 
-Executor, `rdc serve` ile sunucu olarak başlatılan CLI'ın kendisidir. Operatörlerin bir dizüstü bilgisayarda çalıştırdığı aynı ikili dosya, onlar adına komutları çalıştıran şeye dönüşür. İki yerleşimi vardır:
+Komut servisi, `rdc serve` ile sunucu olarak başlatılan CLI'dır ve iki yerleşimden birindedir:
 
-- **`--mode daemon`**: kontrolünüzdeki bir hostta çalışır, herhangi bir CLI gibi başsız kaydedilir (bkz. [Yapılandırma Depolama](/tr/docs/config-storage)), böylece yapılandırma anahtarını kendi başına türetebilir ve oturum başına bir izne ihtiyaç duymaz. Bu katı katmandır: SSH asla ağınızın dışına çıkmaz.
-- **`--mode container`**: sizin için barındırılan, organizasyonunuza özel bir container içinde çalışır. Hiçbir anahtar olmadan başlar ve bir istemci oturum için bir tane vermeden hiçbir şey yapamaz. Bu kolaylık katmanıdır.
+- **`--mode daemon`**, kuruluşun denetlediği bir ana makinede çalışır ve herhangi bir CLI gibi kaydolur (bkz. [Kayıt ve eşitleme](/tr/docs/config-storage-sync)). SSH kuruluşun ağından asla çıkmaz ve hiçbir Rediacc sistemi gizli değer görmez. `REDIACC_TOKEN` değerinin bir sahip veya yöneticinin oluşturduğu, `proxy:exec` ve `audit:write` kapsamlı bir hesap token'ına ayarlanması gerekir ve `--host` başka bir şey belirtmedikçe `127.0.0.1` üzerinde dinler. Loopback olmayan bir adres, `--tls-cert` ve `--tls-key` verilmedikçe reddedilir. Bunlar verildiğinde daemon HTTPS sunar, böylece bearer token'lar ağ üzerinden hiçbir zaman düz metin olarak geçmez.
+- **`--mode container`**, Rediacc'ın her bölgede barındırdığı ve her kuruluş için ayrı olan bir konteynerde çalışır. Yapılandırma anahtarı saklamaz. Çalışırken yapılandırmanın bölümlerini çalışma belleğinde açar: [neyi açtığı ve ne kadar süreyle](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
-## CEK izni
+## Barındırılan oturumlar
 
-Yapılandırma deposu sıfır bilgi ilkesiyle çalışır: sunucu yalnızca şifreli blob'lar saklar, içerik şifreleme anahtarı (CEK) yalnızca onu açmış bir istemcide düz metin olarak var olur. Bu yüzden container modundaki bir executor'a anahtarın *izin olarak verilmesi* gerekir ve bu izin, anahtarı bu sırada sunucuya açık etmemelidir.
+Barındırılan komut servisi kuruluş anahtarını asla almaz.
 
-Akış şöyledir: kilidi açılmış bir tarayıcı, executor ile bir oturum açar, oturumun genel anahtarını alır ve CEK'i X25519 kullanarak bu oturuma mühürler. Mühürlenmiş blob, hesap sunucusundan geçer, ancak sunucu onu açamaz, dolayısıyla sıfır bilgi özelliği uçtan uca korunur. Executor, CEK'in şifresini yalnızca RAM'de çözer, 30 dakikalık bir hareketsizlik süresiyle; hiçbir şey diske yazılmaz. Sonraki komut istekleri, izin verilen oturuma `X-Config-Session` başlığı üzerinden atıfta bulunur.
+1. **Kanıtlanmış kimlik.** Servis oturum teklifini imzalar ve tarayıcı veya CLI imzayı istemciye gömülü anahtarlara karşı denetler. Yeniden yazılmış bir teklif denetimi geçemez ve ona hiçbir şey gönderilmez.
+2. **Bağlı oturum.** Bir oturum, kuruluş ve hedef için gönderilen malzeme başka birinde açılmaz.
+3. **Yapılandırmanın bölümleri için anahtarlar.** Her komut için istemci komutu, onayını ve hizmetin o komut için açtığı yapılandırma bölümlerinin anahtarlarını gönderir. Hizmet bu bölümleri komut sona erene kadar tutar. Yapay zekâ sohbetinin, zamanlanmış çalıştırmaların ve uzak MCP'nin [kendi kuralları](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) vardır.
+4. **Mühürlü çıktı.** Çıktı şifrelenmiş döner; bu yüzden hesap sunucusu ve uç yalnızca şifreli veri taşır.
+5. **Limitler.** Bir oturum 30 dakika boşta kalınca, en fazla 8 saat sonra ve yapılandırma tarayıcıda kilitlendiğinde sona erer.
 
-Denetim açısından önemli bir ayrıntı: aynı kullanıcı kimliği her üç aşamayı da kapsar (oturum açma, anahtar izni verme, komut çalıştırma). Hesap sunucusu kendi kimlik bilgisini asla executor'a iletmez. Her aşama için gerçek kullanıcıya atfedilen kısa ömürlü bir token üretir ve o kullanıcının üyeliğini her seferinde yeniden kontrol eder. Executor, kendisine sunulan her token'ı harekete geçmeden önce doğrular. Bir kullanıcının verdiği izin başka bir kullanıcı tarafından kullanılamaz.
+Bir oturum tek bir grant'e ve tek bir ekibe aittir. İki ekipte olan bir kullanıcı, iki yapılandırmalı iki oturum alır ve bir ekibin yapılandırması diğerine asla sunulmaz. Bir grant, son kullanımından itibaren 30 dakika geçerlidir. Yürütücü bir oturumu artık tanımadığında (`EXECUTOR_SESSION_UNKNOWN`, örneğin yeniden başlatmadan sonra), CLI yeni bir oturum açar ve komutu bir kez yeniden çalıştırır.
 
-Bir yapılandırmanın `state` yarısı (hosta özel çalışma zamanı verisi) yapılandırma blob'unda hiç seyahat etmez, dolayısıyla bu yoldan da bir executor'a asla ulaşmaz.
+Tehlikeli komutlar, üyenin onay anahtarıyla tam olarak o komut için imzalanmış bir onay taşır ve servis her onayı bir kez çalıştırır. Zamanlanmış rutinler ve ajan grant'leri gibi gözetimsiz işler kendisi için onaylanan makineleri ve depoları, yapılandırmanın SSH anahtarı, ayarları ve durum bölümüyle birlikte alır.
 
-## Proxy üzerinden ne çalıştırılabilir
+## Yapılandırma değişiklikleri
 
-Her komut uzaktan çalıştırılmaya uygun değildir. Sözleşmedeki her komut bir `proxyCapable` bayrağı taşır ve executor bunu, herhangi bir politika yapılandırmasından bağımsız olarak sunucu tarafında zorunlu kılar:
+`repo create` veya `repo fork` gibi yapılandırmaya bir depo ekleyen bir komut, bir makineye dokunmadan önce değişikliği yapılandırma deposuna kaydeder. `repo delete` ise önce makinede çalışır, yapılandırmayı sonra değiştirir. Bu değişiklik kaydedilemezse girdi kalır; `--proxy` olmadan çalıştırılan ikinci bir `rdc repo delete` bunu çözer. Barındırılan hizmet, bir yapılandırmayı kaydedebilecek hiçbir anahtar tutmaz. Değişikliği geri döndürür; tarayıcı veya `rdc` onu, üyenin ekibinin değiştirebileceği kapsamda denetleyip kaydeder. Başka bir cihazdan gelen eşzamanlı değişiklik birleştirilip yeniden denenir. Uzak MCP üzerinden yapılan bir değişiklik, bir kişi tarayıcıda onaylayana kadar mühürlü olarak bekler. Yeni bir depo kaydedilemezse komut, herhangi bir makine işine başlamadan durur ve `CONFIG_WRITE_UNAVAILABLE` veya `CONFIG_WRITE_FAILED` bildirir. Böylece yapılandırma girdisi olmayan hiçbir birim ya da fork oluşmaz. Zaman aşımı veya kopan bir akış, işi hâlâ çalışıyor olabilecek bir deponun girdisini asla silmez. Değiştiren bir komut, denetim olayı iletilemediğinde ayrıca `AUDIT_UNAVAILABLE` ile başarısız olur.
 
-- **Makine düzlemi, etkileşimsiz komutlar** (dağıtım, yedekleme, durum, günlükler ve benzerleri) proxy'ye uygundur.
-- **Yapılandırma düzlemi komutları** uygun değildir: bunlar yapılandırmayı düzenler, bu yol üzerinde bu işin sahibi tarayıcıdır (web konsolu bunları kendi yapılandırma düzenleyicisine yönlendirir).
-- **Etkileşimli komutlar** (terminaller, VS Code oturumları) uygun değildir: bu hat üzerinde TTY yoktur.
-- **İstemci tarafı aktarım komutları** (`rdc repo sync`) uygun değildir: bunlar veriyi *istemcinin* dosya sistemi ile bir makine arasında taşır ve executor'ın istemcinin dosyalarına erişimi yoktur.
+## Vekil üzerinden neler çalışabilir
 
-Web konsolu, bir komutun Çalıştır düğmesi alıp almayacağına karar vermek için aynı bayrağı okur, ancak executor, istemci ne gönderirse göndersin uygun olmayan komutları reddeder.
+Sözleşmedeki her komut bir `proxyCapable` bayrağı taşır ve komut servisi, istemcinin ne gönderdiğinden bağımsız olarak onu uygular.
 
-## Sahte (mock) executor
+| Komut türü | Vekil destekli |
+|---|:---:|
+| Makine düzlemi, etkileşimsiz (dağıtım, yedek, durum, günlükler) | Evet |
+| Yapılandırma düzlemi, sözleşmede uzaktan kullanım için işaretli (`config show`, `config set`, `machine add` gibi) | Evet |
+| Yapılandırma düzlemi, işaretsiz (`config edit` gibi; web konsolu bunları yapılandırma düzenleyicisine gönderir) | Hayır |
+| Etkileşimli (terminaller, VS Code oturumları) | Hayır, TTY yok |
+| `rdc repo sync` gibi istemci tarafı aktarımlar | Hayır, yürütücünün istemcinin dosyalarına erişimi yok |
 
-Geliştirme ortamında, gerçek bir executor yapılandırılmadığında, hesap sunucusu komut isteklerini kendisi, sahte akışlar ve açıkça uydurma verilerle (kaynak adları `mock-` önekiyle) yanıtlar. Bu, bir makine veya kilit açma olmadan konsolun tamamının, formlar, akış ve sonuç render'ı dahil, denenebilir olmasını sağlar. Gerçek çalıştırma gerçek bir executor gerektirir.
+Web konsolu, bir komutun Run düğmesi alıp almayacağına karar vermek için aynı bayrağı okur.
 
-## Executor'ın hangi adreslerden bağlanacağını kısıtlama
+## Bilinen makineler ve erişim
 
-Yapılandırmanın `access` bölümü, SSH anahtarları için izin verilen IPv4 ve IPv6 kaynak aralıklarını tutar. Aralıklar yapılandırma genelinde, anahtar başına ve makine başına belirlenebilir; böylece bir makine bir anahtarı yalnızca kendi executor'ının bağlandığı adreslerden kabul eder.
+Komut servisi, kayıtlı ana makine kimliği olmayan bir makineyi reddeder (`SSH_HOST_KEY_UNPINNED`). Onu `rdc machine scan-keys <machine>` ile bir kez kaydedin ya da parmak izini web konsolunda onaylayın. Makine geçişleri, kaynak adresi kısıtlamaları ve hataları [Erişim ve makine geçişleri](/tr/docs/proxy-and-executor-access) sayfasındadır.
 
-- `rdc config access add <key> --public-key ... --hosted-executor` bir anahtarı kaydeder ve barındırılan executor'ın iki aralığını ekler: `104.28.0.0/16` ve `2a09:bac0::/29`. İkisi de gözlemlenmiş Cloudflare çıkış aralıklarıdır; Cloudflare'in yayımladığı bir liste değildir, bu yüzden değişebilirler.
-- `rdc machine access set <machine> --key <key>` bir makineye anahtar atar; `--ipv4`, `--ipv6` ve `--clear-ranges` o makinenin aralıklarını ayarlar.
-- `rdc machine access push <machine>` erişim satırlarını makineye yazar; `--dry-run` hiçbir şeyi değiştirmeden sonucu gösterir.
-- `rdc machine access show <machine>` geçerli erişim satırlarını yazdırır.
+## İşler
 
-`machine setup` erişim satırlarını yeniden uygular, böylece yeniden kurulan bir makine kısıtlamalarına geri kavuşur.
+Her makine düzlemi komutu makinede bir iş olarak çalışır; bu yüzden kopan bir bağlantı işi asla durdurmaz. Kısa işler sonuçlarını aynı istekte döndürür, daha uzunlar ise yoklanacak veya beklenecek bir iş kimliği döndürür. Bkz. [İşler, biletler ve yoklama](/tr/docs/proxy-and-executor-jobs).
 
-Mevcut SSH oturumunu dışarıda bırakacak bir push, adresi kullanılan anahtarın aralıklarının dışında kaldığı için `ACCESS_LOCKOUT` ile reddedilir ve hiçbir şey yazılmaz. Dosya makinede bu arada değiştiyse push `ACCESS_FILE_CHANGED` ile reddedilir; hiçbir şey uygulanmadığından push güvenle yeniden denenebilir.
+## İlgili sayfalar
 
-## İşler, biletler ve yoklama
-
-Makine düzlemindeki her komut, makinede bir iş olarak çalışır: renet'in yönettiği bir systemd birimi; durumu ve olay günlüğü makinedeki bir spool'da tutulur. Bağlantının kopması bu yüzden işi hiçbir zaman durdurmaz ve herhangi bir istemci işi kimliğiyle yeniden devralabilir.
-
-- **Bağlanma penceresi.** Yürütücü bir işin olaylarını en fazla 20 saniye boyunca akıtır; akış sessizken her 10 saniyede bir heartbeat satırı gönderir. Pencere içinde biten bir iş sonucunu aynı istekte döndürür. Daha uzun süren bir iş, makineyi ve çakışan işleri taşıyan bir `job` satırından sonra `state: running` ve iş kimliğiyle bir sonuç döndürür.
-- **Yoklama.** İstemci bundan sonra `GET /v1/jobs/<id>/poll` ile son gördüğü satırdan sonraki olayları işin durumuyla birlikte ister ve cevaplar boş geldikçe aralıkları açar. `POST /v1/jobs/<id>/cancel` işi iptal eder. Her iki yol da işi başlatan komutla aynı ilkeyi uygular ve bir uç durumu ilk gören yoklama denetim olayını yalnızca bir kez yazar.
-- **Biletler.** Her çağrı ayrıca CLI'ın yapılandırma dizinine bir bilet yazar (`jobs/<config>.jsonl`). `rdc job wait <id>` bir işi bekler ve işin çıkış koduyla biter; `rdc job list`, `status`, `logs`, `cancel` ve `gc` gerisini yönetir. İzleme sırasında Ctrl-C iptal etmeden ayrılır ve 130 ile çıkar. Bağlantısı yeniden kurulamayan bir izleme 16 ile çıkar ve bileti korur.
-- **Adımlar.** Bir işi izleyen çalışma, örneğin bir sonucu yapılandırmaya kaydetmek veya bir listeyi göstermek, bilete ve spool'a yazılan bir adımdır. Bir adım, işin bittiğini ilk gören yerde bir kez çalışır: komutun kendisi, `rdc job wait`, sonraki komutun yazdığı bildirim ya da yürütücünün yoklaması. Hak makinede alınır; böylece iki gözlemci aynı adımı asla çalıştırmaz.
-- **Çakışmalar.** Aynı depoda veya aynı makinede canlı bir işle çakışan bir başlatma, canlı işe bağlanan komutu içeren bir uyarı yazdırır. Çakışma ilkesi başlatmayı reddettiğinde komut 15 (`BUSY`) ile çıkar ve ret, çakışan işleri `overlaps` içinde taşır.
-- **İstemci yokken adımlar.** Başarı adımı yalnızca iş `succeeded` olduğunda, geri alma gibi bir başarısızlık adımı ise yalnızca iş `failed` olduğunda ya da iptal edildiğinde çalışır. Bir iş bağlanma penceresi içinde bittiğinde yürütücü, istemcisi ayrılsa bile bağlantıyı sürdürür ve adımları çalıştırır; böylece yanıtı kaybeden istemcinin kısa komutu adımlarını yine de tamamlar. Adımlar yalnızca yapılandırması işi başlatan yapılandırmayla eşleşen bir gözlemci için çalışır (bağlantıyı sürdüren yürütücü onları bu yapılandırmayla çalıştırır, dolayısıyla koşul sağlanır); başka her yapılandırma `N steps pending for config <name>` gösterir. Sonraki komutun yazdığı bildirim, bekleyen adımları o komutun kendi çıktısından sonra en fazla 20 saniye çalıştırır ve bunu yalnızca etkileşimli bir metin çalıştırmasında yapar. `-o json`, `-q` veya MCP altında hiçbir şey çalıştırmaz ve stderr'e `steps pending: rdc job wait <id>` yazar. İşin bittiğini hiçbir gözlemci görmediği sürece hizmet çalışmayı sürdürür, ancak adımlar bekler: `repo up` sonrasında DNS adları, sertifika eşitleme ve URL listesi, bir fork, taşıma veya geri yüklemenin yedekleme zamanlamaları ve sonraki push'u delta yapan taban kaydı. `rdc job list`, adımlar çalışana kadar `steps pending` gösterir.
-- **İstisnalar.** Etkileşimli komutlar (`term connect`, `repo tunnel`, `vscode connect`, `repo exec -i` ve `repo logs -f`), istemci tarafı aktarımlar (`repo sync upload`, `download` ve `status` ile `backup upload` ve `download`), `job` komutları, `serve`, `vscode serve status` ve `stop` ile `cluster kubeconfig` ve `machine access push` gibi hiç renet çağrısı yapmayan komutlar iş olarak çalışmaz. `machine provision` ve `deprovision` komutlarının yerel OpenTofu aşamaları eskisi gibi istemcide çalışır. Makine düzlemindeki diğer her komut bir işdir.
-- **Saklama.** Bitmiş salt okunur bir iş bir saat, bitmiş diğer her iş yedi gün saklanır. Hiç kimsenin sahiplenmediği bir adımı olan iş, sınıfı ne olursa olsun yedi gün saklanır; çalışan iş ise asla silinmez. Spool en çok 2000 bitmiş iş ve 256 MiB tutar, en eski bitmiş işler önce gider; sınırlar, sahiplenilmemiş adımı olan işi yedi günü dolana kadar atlar. Temizlik bir iş başlarken, saatte en fazla bir kez çalışır. İşin systemd birimi, işi bitmiş gören ilk durum okumasında ya da temizlik geçişinde durdurulur.
-
-## İlgili
-
-- [Web Konsolu](/tr/docs/web-console), bu model üzerine kurulu tarayıcı istemcisi
-- [Yapılandırma Depolama](/tr/docs/config-storage), CEK'in koruduğu sıfır bilgi depo
+- [Web Konsolu](/tr/docs/web-console)
+- [Yapılandırma Depolama](/tr/docs/config-storage)
+- [Güvenlik Modeli](/tr/docs/security-model)

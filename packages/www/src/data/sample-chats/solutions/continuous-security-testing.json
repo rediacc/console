@@ -1,0 +1,56 @@
+{
+  "id": "continuous-security-testing",
+  "title": "Check every app against the new advisory",
+  "family": "health-check",
+  "fixture": "synthetic",
+  "source": "advisory check with no repo ref checks every repository of the config: contract.json advisory check; docs security-advisories-fixes.md. Probes read versions and config; nothing is attacked. Exits 1 only when a repository could not be read (contract label), so an exposed verdict still exits 0.",
+  "intent": {
+    "worry": "A new advisory is out and I run a dozen apps",
+    "result": "A verdict per running repo against one signed advisory.",
+    "alternates": [
+      "Our last security review was months ago",
+      "I want each new advisory checked the day it lands"
+    ],
+    "alsoWhen": "A customer asks if we are affected"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "A new advisory just landed. Check every app we run so nothing waits for the next review"
+    },
+    {
+      "role": "assistant",
+      "text": "website is exposed to RDC-2026-0001; shop and accounting are unaffected. Each verdict comes from probing the running containers.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-continuous-security-testing-01",
+          "pathKey": "advisory check",
+          "commandLine": "rdc advisory check RDC-2026-0001",
+          "ok": true,
+          "summary": "website@par-1 exposed; shop@fra-1 unaffected; accounting@fra-1 unaffected"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "advisory_check",
+              "input": {
+                "advisory-id": "RDC-2026-0001"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-continuous-security-testing-01",
+              "output": "website@par-1     exposed\nshop@fra-1        unaffected\naccounting@fra-1  unaffected"
+            }
+          ]
+        },
+        {
+          "textChars": 128
+        }
+      ]
+    }
+  ]
+}

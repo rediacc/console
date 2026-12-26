@@ -15,11 +15,14 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci import well_known as WK
+from rediacc_ci.deploy import deploy_proxy
+from rediacc_ci.ops import deploy_bench
 from rediacc_ci.proof import live_tier as LT
 from rediacc_ci.proof import receipt as R
 from rediacc_ci.proof import surfaces as S
 from rediacc_ci.review import successor as SUCC
-from rediacc_ci.tests.test_proof_surfaces import REGISTRY_RELS, World, _commit, _write
+from rediacc_ci.tests.retired_hosts import RETIRED_BENCH_ORIGIN
+from rediacc_ci.tests.test_proof_surfaces import REGISTRY_RELS, World, _commit, _git, _write
 from rediacc_ci.well_known import BENCH_ORIGIN
 
 if TYPE_CHECKING:
@@ -31,7 +34,8 @@ TREE = "d" * 40
 PTR_R = "a" * 40
 PTR_A = "b" * 40
 UUID = "6b822ba9-1111-4222-8333-444455556666"
-CLI_ARGV = [["./rdc.sh", "--config", "eu-bench", "subscription", "status"]]
+# The registry's own argv for cli-bench at bench, so a step change in the map moves the rows with it.
+CLI_ARGV = [list(r.argv) for r in LT.expand(LT.registry()["cli-bench"], "bench")]
 
 
 def _raw_live() -> dict[str, Any]:
@@ -132,24 +136,39 @@ def test_the_committed_registry_parses_with_fixed_argv_only() -> None:
         "www-smoke",
         "renet-live",
         "enterprise-proof",
+        "agent-grant-rehydrate",
+        "agent-grant-cascade",
+        "policy-record-roundtrip",
+        "backup-maintenance",
+        "mcp-inspector",
+        "mcp-load",
     }
     for check in checks.values():
         for step in check.steps:
             assert step.argv[0] not in LT.REFUSED_PROGRAMS
-            assert LT._placeholders(step.argv) <= {"origin", "config", "machine"}
+            assert LT._placeholders(step.argv) <= {"origin", "config", "machine", "www_origin"}
     assert checks["renet-live"].per_machine
     assert checks["renet-live"].deploy == LT.RENET_HASH
     assert checks["account-smoke"].deploy == LT.BENCH_CACHE
 
 
-def test_the_only_www_check_is_unrecorded() -> None:
-    """www has no bench deployment (workers/www carries wrangler.toml and wrangler.edge.toml only), so the one check covering it, www-smoke, is `unrecorded`: it meets LP7's coverage rule and writes no VERIFIED row, so it can never close a box until a bench www deploy is recorded."""
+def test_the_only_www_check_is_recorded_by_the_bench_www_deploy() -> None:
+    """www-smoke reads the record `deploy_www --target bench` writes, so a run of it can be VERIFIED; its root step aims at the `www.` host beside the bench origin, not at the account server's apex."""
     covering = {cid: c for cid, c in LT.registry().items() if "www" in c.surfaces}
     assert set(covering) == {"www-smoke"}
     www = covering["www-smoke"]
-    assert www.deploy == LT.UNRECORDED
+    assert www.deploy == LT.BENCH_WWW_CACHE
     assert www.surfaces == {"www"}
     assert tuple(www.targets) == ("bench",)
+    assert LT.DEPLOY_SURFACE[LT.BENCH_WWW_CACHE] == "www"
+    assert LT.DEPLOY_RECORD_SURFACES[LT.BENCH_WWW_CACHE] == ("www",)
+    (run,) = LT.expand(www, "bench")
+    assert run.argv[-1] == f"https://{WK.WWW_BENCH_HOST}/"
+
+
+def test_the_www_origin_follows_a_regional_bench_host() -> None:
+    entry = LT.target_entry("bench", "eu")
+    assert entry["www_origin"] == "https://www." + entry["origin"][len("https://") :]
 
 
 BROKEN_REGISTRIES: list[tuple[Callable[[dict[str, Any]], object], str]] = [
@@ -235,6 +254,15 @@ def test_expand_fills_only_registry_values() -> None:
         "json",
     )
     assert LT.rebuild_argv(checks["renet-live"], "hostinger") == ("./rdc.sh", "--version")
+
+
+def test_cli_bench_expands_to_its_pinned_argv() -> None:
+    """CLI_ARGV is derived from the registry so the healthy rows track it; this literal pins the expansion itself, so a changed cli-bench step fails here and is reviewed rather than moving the fixtures silently (review dbc38bbc.1)."""
+    runs = LT.expand(LT.registry()["cli-bench"], "bench")
+    assert [(r.step.id, r.argv) for r in runs] == [
+        ("subscription", ("./rdc.sh", "--config", "eu-bench", "plan", "status")),
+    ]
+    assert [list(r.argv) for r in runs] == CLI_ARGV
 
 
 def test_a_machine_outside_the_registry_is_refused() -> None:
@@ -372,10 +400,12 @@ def test_each_row_defect_is_refused(
 
 
 def test_a_vm_phase_surface_needs_its_ladder_run() -> None:
+    """A bench account row is VM-free (agent/plans/PLAN-local-load-github-feed.md R4): a null ladder is valid, and so is the run id a row recorded before the proof order carries. CONTROL: a hostinger renet row with a null ladder is refused."""
     row = _account_row()
     assert LT.validate_row(row) == []
     _plant("ladder", {"vm": None})(row)
-    assert any("ladder.vm" in p for p in LT.validate_row(row))
+    assert LT.validate_row(row) == []
+    assert any("ladder.vm" in p for p in LT.validate_row(_renet_cli_only_row(None)))
 
 
 def _waived_account_row(waived: str) -> dict[str, Any]:
@@ -492,12 +522,15 @@ def test_a_tree_row_on_a_cli_only_plan_keeps_a_null_ladder() -> None:
 
 
 def test_an_unrecorded_deploy_never_validates() -> None:
+    """The registry holds no `unrecorded` check now, so the www-smoke check with its kind swapped back is the fixture."""
+    checks = LT.registry()
+    checks["www-smoke"] = dataclasses.replace(checks["www-smoke"], deploy=LT.UNRECORDED)
     row = _cli_row()
     row["check"]["id"] = "www-smoke"
-    row["check"]["argv"] = [list(r.argv) for r in LT.expand(LT.registry()["www-smoke"], "bench")]
+    row["check"]["argv"] = [list(r.argv) for r in LT.expand(checks["www-smoke"], "bench")]
     row["surfaces"] = ["www"]
     _reid(row)
-    assert any("identifies no deploy" in p for p in LT.validate_row(row))
+    assert any("identifies no deploy" in p for p in LT.validate_row(row, checks=checks))
 
 
 def _proxy_row(version: str) -> dict[str, Any]:
@@ -734,11 +767,11 @@ def _moved_on(world: World) -> None:
 def test_a_receipt_recorded_before_the_origin_moved_is_judged_at_its_own_tree(
     world: World,
 ) -> None:
-    """PLAN-multi-region-bench M1: a receipt recorded while WK_BENCH_ORIGIN named the retiring host stays valid after the origin moved, because its argv was the registry's argv at its own tree."""
-    assert WK.BENCH_RETIRING_ORIGIN != WK.BENCH_ORIGIN, "the fixture needs two origins"
-    _set_origin(world, WK.BENCH_RETIRING_ORIGIN)
+    """PLAN-multi-region-bench M1: a receipt recorded while WK_BENCH_ORIGIN named the since-retired host stays valid after the origin moved, because its argv was the registry's argv at its own tree."""
+    assert RETIRED_BENCH_ORIGIN != WK.BENCH_ORIGIN, "the fixture needs two origins"
+    _set_origin(world, RETIRED_BENCH_ORIGIN)
     _commit(world.root, "the registry names the retiring host")
-    row = _account_row_here(world, _argv_with(WK.BENCH_ORIGIN, WK.BENCH_RETIRING_ORIGIN))
+    row = _account_row_here(world, _argv_with(WK.BENCH_ORIGIN, RETIRED_BENCH_ORIGIN))
     _moved_on(world)
     assert _git_head(world) != row["head"], "the judge runs at a later HEAD"
     assert any("check.argv is not the registry's argv" in p for p in LT.validate_row(row)), (
@@ -749,7 +782,7 @@ def test_a_receipt_recorded_before_the_origin_moved_is_judged_at_its_own_tree(
 
 def test_a_receipt_whose_argv_was_not_its_own_trees_is_refused(world: World) -> None:
     """Control: the same tree, the argv of a registry the tree did NOT hold (today's origin)."""
-    _set_origin(world, WK.BENCH_RETIRING_ORIGIN)
+    _set_origin(world, RETIRED_BENCH_ORIGIN)
     tree_commit = _commit(world.root, "the registry names the retiring host")
     row = _account_row_here(world, _today_argv())
     _moved_on(world)
@@ -838,6 +871,22 @@ def test_a_tree_without_regions_json_refuses_a_regional_row_naming_the_file(
     _moved_on(world)
     problems = LT.validate_row(row, root=world.root)
     assert any(f"{LT.BENCH_REGIONS_REL} is not in tree" in p for p in problems), problems
+    # Review 7938d3d6.3: an unread region list says only that; no second "not one of <empty list>" line.
+    assert not any("is not null or one of" in p for p in problems), problems
+
+
+def test_a_tree_whose_registry_map_is_gone_reports_the_region_read_instead_of_crashing(
+    world: World,
+) -> None:
+    """Review 7b72f06f.1: when the sources at the judged tree cannot be read at all, a regional row reports the region read as the problem; the branch used to be an AttributeError on `at.regions()`."""
+    (world.root / S.MAP_REL).unlink()
+    _commit(world.root, "the tree lacks the registry map")
+    row = _account_row_here(world, _today_argv("us"), region="us")
+    _moved_on(world)
+    problems = LT.validate_row(row, root=world.root)
+    assert any(
+        f"{LT.BENCH_REGIONS_REL} cannot be read for the region check" in p for p in problems
+    ), problems
 
 
 def test_a_tree_without_regions_json_still_passes_a_non_regional_row(world: World) -> None:
@@ -979,3 +1028,262 @@ def test_cli_bench_runs_through_each_benchs_rdc_config() -> None:
     assert [r.argv[2] for r in LT.expand(check, "bench", region="eu")] == ["eu-bench"]
     assert [r.argv[2] for r in LT.expand(check, "bench", region="us")] == ["us-bench"]
     assert [r.argv[2] for r in LT.expand(check, "bench", region="asia")] == ["asia-bench"]
+
+
+# ------------------------------------------------------------------ deploy records admitted by ancestor plus surface digest (PLAN-proof-tree.md D3, PT5)
+
+BENCH_SURFACES = LT.DEPLOY_RECORD_SURFACES[LT.BENCH_CACHE]
+
+
+def _deploy_record(world: World, **over: Any) -> dict[str, Any]:
+    """A bench deploy record as `deploy_bench.record_version` writes it: the REAL identity of the world's checkout over the bench surfaces."""
+    record = {"version_id": UUID, **R.identity(world.root, BENCH_SURFACES)}
+    record.update(over)
+    return record
+
+
+def _console_commit(world: World, rel: str, text: str) -> str:
+    _write(world.root, rel, text)
+    return _commit(world.root, f"touch {rel}")
+
+
+def _account_move(world: World) -> str:
+    world.account_commit({"src/moved.ts": "export const moved = 1;\n"})
+    return world.commit_pointer("account moved")
+
+
+def _side_commit(world: World, parent: str) -> str:
+    """A child of `parent` with `parent`'s tree, on no branch: the same digest, never an ancestor of a later HEAD."""
+    # `_git` carries the fixture identity, which a runner with no git user configured lacks.
+    side = _git(world.root, "commit-tree", "-p", parent, "-m", "side", f"{parent}^{{tree}}")
+    assert side
+    return side
+
+
+def test_a_record_at_the_head_admits(world: World) -> None:
+    record = _deploy_record(world)
+    verdict = LT.admit_deploy_record(world.root, record, BENCH_SURFACES, record["head"])
+    assert (verdict.ok, verdict.code) == (True, LT.ADMIT_HEAD), verdict.message
+
+
+def test_a_record_at_an_ancestor_with_the_heads_digest_admits(world: World) -> None:
+    record = _deploy_record(world)
+    head = _console_commit(world, "docs/unrelated.md", "not a bench surface\n")
+    assert head != record["head"]
+    verdict = LT.admit_deploy_record(world.root, record, BENCH_SURFACES, head)
+    assert (verdict.ok, verdict.code) == (True, LT.ADMIT_ANCESTOR), verdict.message
+
+
+@pytest.mark.parametrize(
+    "move",
+    [
+        _account_move,
+        lambda w: _console_commit(w, "packages/shared/src/moved.ts", "export {};\n"),
+        lambda w: _console_commit(w, "workers/account/src/moved.ts", "export {};\n"),
+    ],
+    ids=["account submodule", "packages/shared/src", "account worker"],
+)
+def test_a_record_at_an_ancestor_whose_surface_moved_refuses(
+    world: World, move: Callable[[World], str]
+) -> None:
+    record = _deploy_record(world)
+    head = move(world)
+    verdict = LT.admit_deploy_record(world.root, record, BENCH_SURFACES, head)
+    assert (verdict.ok, verdict.code) == (False, LT.RECORD_INPUTS_MOVED), verdict.message
+
+
+def test_a_record_off_the_branch_refuses_even_with_the_heads_digest(world: World) -> None:
+    base = _git_head(world)
+    record = _deploy_record(world, head=_side_commit(world, base))
+    head = _console_commit(world, "docs/main.md", "main\n")
+    assert record["inputs"] == S.inputs(world.root, f"{head}^{{tree}}", BENCH_SURFACES), (
+        "the plant differs from an admitted record in its ancestry only"
+    )
+    verdict = LT.admit_deploy_record(world.root, record, BENCH_SURFACES, head)
+    assert (verdict.ok, verdict.code) == (False, LT.RECORD_OFF_BRANCH), verdict.message
+    assert "not the head" in verdict.message
+
+
+def test_a_record_naming_a_head_git_cannot_find_refuses_off_branch(world: World) -> None:
+    record = _deploy_record(world, head="9" * 40)
+    verdict = LT.admit_deploy_record(world.root, record, BENCH_SURFACES, _git_head(world))
+    assert (verdict.ok, verdict.code) == (False, LT.RECORD_OFF_BRANCH), verdict.message
+    assert "does not resolve" in verdict.message
+
+
+@pytest.mark.parametrize(
+    ("over", "code"),
+    [
+        ({"dirty": True}, R.DIRTY_TREE),
+        ({"dirty": None}, R.DIRTY_TREE),
+        ({"surfaces": ["account"]}, LT.RECORD_SURFACES),
+        ({"head": None}, LT.RECORD_MALFORMED),
+        ({"inputs": "0" * 64}, LT.RECORD_INPUTS_MOVED),
+    ],
+    ids=["dirty", "dirty unknown", "other surfaces", "no head", "forged digest"],
+)
+def test_each_record_defect_refuses_at_the_head(
+    world: World, over: dict[str, Any], code: str
+) -> None:
+    head = _git_head(world)
+    assert LT.admit_deploy_record(world.root, _deploy_record(world), BENCH_SURFACES, head).ok, (
+        "control: the healthy record admits"
+    )
+    planted = _deploy_record(world, **over)
+    verdict = LT.admit_deploy_record(world.root, planted, BENCH_SURFACES, head)
+    assert (verdict.ok, verdict.code) == (False, code), verdict.message
+
+
+def test_a_record_that_is_not_an_object_or_an_uncomputable_digest_refuses(world: World) -> None:
+    head = _git_head(world)
+    assert LT.admit_deploy_record(world.root, [], BENCH_SURFACES, head).code == LT.RECORD_MALFORMED
+    verdict = LT.admit_deploy_record(
+        world.root, _deploy_record(world), BENCH_SURFACES, head, head_inputs=lambda: None
+    )
+    assert (verdict.ok, verdict.code) == (False, LT.RECORD_UNKNOWN), "unknown is never a pass"
+
+
+def test_the_record_surfaces_are_the_writers_surfaces() -> None:
+    assert LT.DEPLOY_RECORD_SURFACES[LT.BENCH_CACHE] == deploy_bench.BENCH_SURFACES
+    assert LT.DEPLOY_RECORD_SURFACES[LT.BENCH_PROXY_CACHE] == deploy_proxy.BENCH_RECORD_SURFACES
+
+
+def _ancestor_row(world: World) -> dict[str, Any]:
+    """A VERIFIED account-smoke row recorded at HEAD whose bench deploy was cut from HEAD's parent with the same bench digest."""
+    record = _deploy_record(world)
+    _console_commit(world, "docs/unrelated.md", "later\n")
+    row = _account_row_here(world, _today_argv())
+    row["deploy"]["deployed_head"] = record["head"]
+    row["deploy"]["inputs"] = record["inputs"]
+    _reid(row)
+    return row
+
+
+def test_a_row_with_an_ancestor_deploy_and_its_digest_validates(world: World) -> None:
+    row = _ancestor_row(world)
+    assert row["deploy"]["deployed_head"] != row["head"]
+    assert LT.validate_row(row, root=world.root) == []
+    assert LT.validate_row(row) == []
+
+
+def test_a_row_with_an_ancestor_deploy_and_no_digest_is_refused(world: World) -> None:
+    row = _ancestor_row(world)
+    del row["deploy"]["inputs"]
+    _reid(row)
+    assert any("deploy.inputs carries no digest" in p for p in LT.validate_row(row))
+
+
+def test_a_row_whose_deploy_digest_is_not_the_trees_is_refused(world: World) -> None:
+    row = _ancestor_row(world)
+    row["deploy"]["inputs"] = "0" * 64
+    _reid(row)
+    assert LT.validate_row(row) == [], "the pure judge sees a digest-shaped value"
+    problems = LT.validate_row(row, root=world.root)
+    assert any("deploy.inputs is not the account, account-worker digest" in p for p in problems)
+
+
+def test_a_row_whose_deployed_head_is_off_the_branch_is_refused(world: World) -> None:
+    row = _ancestor_row(world)
+    row["deploy"]["deployed_head"] = _side_commit(world, row["head"])
+    _reid(row)
+    problems = LT.validate_row(row, root=world.root)
+    assert any("is not an ancestor of the head" in p for p in problems), problems
+
+
+def test_a_tree_deploy_of_another_head_is_still_refused(world: World) -> None:
+    """Only a recorded deploy kind is admitted by ancestry; a tree deploy stays exact-head even with a digest."""
+    row = _real_row(world)
+    row["deploy"]["deployed_head"] = "9" * 40
+    row["deploy"]["inputs"] = "0" * 64
+    _reid(row)
+    assert "deploy.deployed_head is not the head" in LT.validate_row(row)
+
+
+# ------------------------------------------------------------------ the proof order (agent/plans/PLAN-local-load-github-feed.md R4, box LG6)
+
+
+def test_vm_free_is_bench_with_a_deploy_that_is_not_renet_hash():
+    checks = LT.registry()
+    smoke, renet = checks["account-smoke"], checks["renet-live"]
+    assert LT.vm_free("bench", smoke.deploy)
+    assert not LT.vm_free("hostinger", smoke.deploy)
+    assert not LT.vm_free("bench", LT.RENET_HASH)
+    assert not LT.vm_free("bench", "")  # an unknown deploy is never free
+    names = sorted(smoke.surfaces)
+    # Without a target the phases are the surfaces' own (the waived-row reading); a bench target charges none.
+    assert LT.ladder_phases(names, smoke) == frozenset({"account"})
+    assert LT.ladder_phases(names, smoke, "bench") == frozenset()
+    # A bench box whose check deploys renet-hash is still laddered.
+    on_bench = dataclasses.replace(renet, targets=("bench",))
+    assert LT.ladder_phases(["cli"], on_bench, "bench") == frozenset({"renet"})
+    assert LT.ladder_phases(["cli"], renet, "hostinger") == frozenset({"renet"})
+    # The ops-VM run is the VM proof itself: no ladder.
+    assert LT.ladder_phases(["cli"], renet, LT.VM_TARGET) == frozenset()
+
+
+@pytest.mark.parametrize("deploy", LT.DEPLOY_KINDS)
+@pytest.mark.parametrize("target", ["bench", "hostinger", LT.VM_TARGET])
+def test_vm_free_over_every_deploy_kind_and_target(deploy: str, target: str) -> None:
+    """Review 76f6e6ed.2: the rule over every deploy kind, not only bench-cache: VM-free exactly when the target is bench and the deploy is not renet-hash."""
+    assert LT.vm_free(target, deploy) is (target == "bench" and deploy != LT.RENET_HASH)
+
+
+def test_the_vm_target_is_registered_for_the_renet_check():
+    checks = LT.registry()
+    assert LT.VM_TARGET in checks["renet-live"].targets
+    runs = LT.expand(checks["renet-live"], LT.VM_TARGET)
+    assert runs, "the vm target expands"
+    assert all("--config" in r.argv and "dev" in r.argv for r in runs)
+    assert {r.machine for r in runs} == {"ops-worker"}
+
+
+def _hostinger_row_here(world: World, **ladder: str) -> dict[str, Any]:
+    row = _account_row_here(world, _today_argv())
+    row["target"] = "hostinger"
+    row["ladder"] = {"vm": "vmc-11101338-5ddf37", **ladder}
+    row.pop("id", None)
+    row["id"] = R.row_id(row)
+    return row
+
+
+def _vm_row_problems(row: dict[str, Any], world: World) -> list[str]:
+    return [p for p in LT.validate_row(row, root=world.root) if "vm_row" in p]
+
+
+def test_a_hostinger_row_at_a_tree_with_the_vm_target_needs_a_vm_row_or_a_waiver(
+    world: World,
+) -> None:
+    assert "vm" in json.loads((world.root / S.MAP_REL).read_text())["tiers"]["live"]["targets"]
+    assert _vm_row_problems(_hostinger_row_here(world), world), "no vm_row, no waiver"
+    assert not _vm_row_problems(_hostinger_row_here(world, vm_row="lp-abc"), world)
+    waived = _hostinger_row_here(world, vm_row_waived="ASKED:2026-11-10T13:38Z")
+    assert not _vm_row_problems(waived, world)
+
+
+def test_a_hostinger_row_at_a_tree_without_the_vm_target_is_not_asked_for_a_vm_row(
+    world: World,
+) -> None:
+    _edit_map(world, lambda raw: raw["tiers"]["live"]["targets"].pop("vm"))
+    _commit(world.root, "the registry had no vm target yet")
+    assert not _vm_row_problems(_hostinger_row_here(world), world)
+
+
+def _needs_vm_row(row: dict[str, Any], root: Any) -> list[str]:
+    return [p for p in LT.validate_row(row, root=root) if "needs ladder.vm_row" in p]
+
+
+def test_a_non_hostinger_row_is_not_asked_for_a_vm_row_at_a_tree_with_the_vm_target(
+    world: World,
+) -> None:
+    assert "vm" in json.loads((world.root / S.MAP_REL).read_text())["tiers"]["live"]["targets"]
+    row = _account_row_here(world, _today_argv())
+    assert row["target"] == "bench"
+    assert not _needs_vm_row(row, world.root), "only VM_FIRST_TARGETS rows are asked"
+    # The control: the same row on the hostinger target is asked.
+    assert _needs_vm_row(_hostinger_row_here(world), world.root)
+
+
+def test_a_hostinger_row_judged_without_a_root_is_not_asked_for_a_vm_row(world: World) -> None:
+    row = _hostinger_row_here(world)
+    assert _needs_vm_row(row, world.root), "with a root it is asked"
+    assert not _needs_vm_row(row, None), "without a root there is no registry to ask"

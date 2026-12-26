@@ -1,6 +1,6 @@
 ---
-title: "Destinos de backup"
-description: "Envie cada estratégia de backup para mais de um armazém, restaure a partir do armazém que tem o melhor snapshot e leia uma linha de estado por destino."
+title: "Destinos de Backup"
+description: "Envie cada estratégia de backup para mais do que um armazenamento, restaure a partir do armazenamento que tem o melhor snapshot e consulte uma linha de estado por destino."
 category: "Guides"
 tags:
   - backup
@@ -8,114 +8,63 @@ tags:
 subcategory: data-protection
 order: 8
 language: pt
-sourceHash: "10ded4035f1e9641"
-sourceCommit: "7264926d04c36ba68ec76946fc14565405acd340"
+sourceHash: "b01b885de3164b32"
+sourceCommit: "ca087e2d584b89f26a36ed19fba9705c57671b42"
 ---
 
-# Destinos de backup
+# Destinos de Backup
 
-Uma estratégia de backup pode escrever em mais de um armazém. Cada destino é um ponto de recuperação independente: tem o seu próprio snapshot, o seu próprio commit e a sua própria linha de estado, pelo que um armazém que falha não estraga outro.
+Uma estratégia de backup pode escrever em mais do que um armazenamento. Cada destino é um ponto de recuperação separado, com o seu próprio snapshot e linha de estado, pelo que um armazenamento com falhas nunca estraga outro. Todos os armazenamentos pertencem a uma única conta.
 
-Todos os armazéns pertencem a uma conta. Uma config, uma licença e uma fatura cobrem-nos a todos. Uma máquina com sessão iniciada em duas contas continua a ser recusada, porque vários destinos significam vários armazéns dentro de uma conta.
+## Armazenamentos
 
-## Armazéns
+Cada subscrição tem um armazenamento chamado `home`, onde escreve um destino que não indique nenhum armazenamento. Podem registar-se mais dois tipos.
 
-Um armazém é um bucket onde o servidor de contas escreve em nome da máquina. Toda a subscrição tem um desde o primeiro dia, chamado `home`: o armazém alojado que os comandos de backup sempre usaram. Um destino que não indica armazém escreve em `home`.
+- `hosted-r2`: uma segunda região alojada. O registo recebe um id e a região.
+- `customer-s3`: um bucket em S3, RustFS ou qualquer serviço compatível com S3. O registo recebe um id, o endpoint HTTPS, o bucket, a região de assinatura (predefinida `us-east-1`) e um par de chaves de acesso.
 
-Podem registar-se mais dois tipos.
+Uma máquina nunca guarda as chaves de um bucket do cliente, apenas URLs de curta duração para um armazenamento.
 
-| Tipo | O que é | O que o registo exige |
-|------|---------|-----------------------|
-| `hosted-r2` | Uma segunda região alojada, escolhida entre as que a implementação oferece | Um id e a região. Sem credenciais |
-| `customer-s3` | Um bucket gerido pelo cliente, em S3, RustFS ou qualquer serviço compatível com S3 | Um id, o endpoint HTTPS, o bucket, a região de assinatura (por omissão `us-east-1`), um endpoint público opcional e um par de chaves de acesso |
+O registo é uma chamada à API da conta, não um comando `rdc`: `POST /backups/stores` regista, `GET /backups/stores` lista e `DELETE /backups/stores/<id>` retira. As alterações exigem um token de API com o âmbito `backup:manage`, criado por um proprietário ou administrador atual da organização, e a listagem exige `backup:read`. Cada alteração é auditada, e nenhuma listagem mostra um segredo.
 
-Uma máquina nunca guarda as chaves de um bucket de cliente. As chaves ficam seladas no servidor de contas, e a máquina recebe URLs pré-assinados de curta duração para o único armazém que a sua sessão indica.
+O servidor verifica um armazenamento antes de o aceitar. Os armazenamentos que não impõem somas de verificação são recusados, um endpoint tem de usar HTTPS na porta 443 e não pode estar numa rede interna, e um armazenamento que recusa uma eliminação é registado com a limpeza desativada. Registar um id existente roda as suas credenciais. Um armazenamento não pode ser retirado enquanto um destino ativo o nomear, e o `home` não pode ser retirado.
 
-### Registar um armazém
+O plano limita o número de armazenamentos, `home` incluído: 1 com a licença gratuita, 2 no plano Gratuito, 3 no Professional, 5 no Business e 10 no Enterprise.
 
-O registo é uma chamada à API da conta, não um comando `rdc`. `POST /backups/stores` regista um armazém, `GET /backups/stores` lista os registados e `DELETE /backups/stores/<id>` retira um. Registar, rodar e retirar exigem um token de API com o scope `backup:manage`, criado por um proprietário ou administrador atual da organização, e cada operação fica auditada. Listar exige `backup:read`.
-
-O servidor verifica um armazém antes de o aceitar.
-
-- **Sonda de conformidade.** O servidor executa as mesmas verificações que um armazém alojado supera. Um armazém que não impõe checksums é recusado no registo, em vez de ser descoberto no primeiro backup.
-- **Sonda de eliminação.** A sonda também tenta eliminar. Quando o armazém recusa, é registado com a limpeza desativada (ver abaixo).
-- **Regras de endpoint.** Apenas HTTPS, porta 443 e nenhum endpoint numa rede interna.
-- **Limite de armazéns.** O número de armazéns por subscrição depende do plano, incluindo `home` e sem contar os armazéns retirados.
-
-| Plano | Armazéns |
-|-------|----------|
-| Free | 1 |
-| Community | 2 |
-| Professional | 3 |
-| Business | 5 |
-| Enterprise | 10 |
-
-Registar um id que já existe apenas roda as suas credenciais, e a sonda corre de novo. Um armazém cujas credenciais deixam de funcionar fica marcado como suspenso pela primeira concessão recusada. `GET /backups/stores` mostra o endpoint, o bucket e os últimos caracteres do id da chave, nunca um segredo.
-
-Um armazém não pode ser retirado enquanto um destino ativo ainda o indicar, e `home` não pode ser retirado.
-
-## Indicar o armazém de um destino
-
-Um destino indica o seu armazém com `--target`, usado em conjunto com `--destination`:
+## Indicar o armazenamento de um destino
 
 ```bash
-# Write to the home store (the default).
 rdc backup strategy set daily --destination primary
-
-# Write to a registered store.
 rdc backup strategy set daily --destination offsite --target office-rustfs
 ```
 
-| Opção | Descrição |
-|-------|-----------|
-| `--destination <name>` | O destino a criar ou alterar |
-| `--target <storeId>` | Id do armazém registado onde o destino escreve (por omissão `home`). Exige `--destination` |
+O `--target <storeId>` exige `--destination` e assume `home` por omissão. Dois destinos ativos da mesma estratégia não podem indicar o mesmo armazenamento, e um armazenamento não registado é recusado com a lista dos ids registados.
 
-Dois destinos ativos da mesma estratégia não podem indicar o mesmo armazém, e um armazém que não está registado é recusado com a lista dos ids registados.
+Cada execução agendada faz um snapshot por destino ativo, pela ordem de declaração. Um destino com falha não faz saltar o seguinte, e a execução termina mesmo assim com código diferente de zero. O `--replicate-from <storeId>` torna um destino numa réplica que o servidor da conta preenche a partir de outro armazenamento, pelo que a máquina não envia nada para ele.
 
-Cada execução agendada cria um snapshot por destino ativo, pela ordem em que os destinos foram declarados, cada um com o seu próprio limite de largura de banda. Cada snapshot é um reflink copy-on-write novo, pelo que cada um é um ponto no tempo consistente por si só. Um destino que falha não faz saltar o seguinte. A unidade continua a terminar com código diferente de zero quando algum destino falhou, para que o systemd e a verificação de execuções em falta vejam a falha.
+## Restaurar a partir de um armazenamento
 
-## Restaurar a partir de um armazém
-
-`rdc backup restore`, `rdc backup restore --path`, `rdc backup browse --at` e `rdc backup download --store` aceitam `--from <storeId>`:
+`backup restore`, `backup browse --at` e `backup download --store` aceitam `--from <storeId>`.
 
 ```bash
-# The best store, chosen automatically.
-rdc backup restore my-app --as my-app-copy --at <snapshot-id>
-
-# One named store.
-rdc backup restore my-app --as my-app-copy --at <snapshot-id> --from office-rustfs
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id>
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id> --from office-rustfs
 ```
 
-Sem `--from`, a CLI pergunta ao servidor de contas quais os armazéns que guardam a linhagem do repositório, ordenados com o armazém cujo snapshot mais recente passou a última verificação em primeiro lugar, e tenta-os por essa ordem. Um armazém sem snapshots é ignorado. Se a classificação não puder ser lida, o restauro usa `home` e assinala-o.
-
-Sem `--from`, `backup restore`, `restore --path`, `browse --at` e `download --store` começam pelo primeiro armazém dessa classificação e passam ao seguinte quando a falha é do armazém: um erro do servidor, uma concessão ou sessão recusada, ou um endpoint que não responde. Cada um indica que armazém o serviu. Nenhum recorre a outro armazém por uma falha do próprio snapshot. Um snapshot em falta, expirado ou corrompido tem o mesmo aspeto em todos os armazéns, pelo que o erro é mostrado. Um comando com `--from` lê apenas esse armazém e nunca recorre a outro.
-
-Um id de snapshot indicado sem `--from` é procurado em todos os armazéns da linhagem.
+Sem `--from`, o servidor da conta ordena os armazenamentos que contêm a linhagem, ficando primeiro aquele cujo snapshot mais recente passou na última verificação. O comando começa aí e passa ao seguinte quando a falha é do armazenamento: um erro do servidor, uma concessão recusada ou um endpoint sem resposta. Um snapshot em falta, expirado ou corrompido tem o mesmo aspeto em todo o lado, pelo que esse erro é mostrado em vez de se tentar outro. Com `--from`, só esse armazenamento é lido. Se a ordenação não puder ser lida, usa-se o `home`.
 
 ## Estado por destino
 
-`rdc backup status` imprime uma linha por destino junto à tabela de agendamento:
+O `rdc backup status` imprime uma linha por destino: o armazenamento, a sua última execução e resultado, o snapshot mais recente, o resultado da última verificação e se a limpeza está ativada. O snapshot mais recente é o de um repositório qualquer da máquina, por isso há mais duas colunas que nomeiam repositórios concretos: `stopped` lista aqueles cujo próprio backup está em atraso, e `noBackup` os que não têm backup próprio. Um backup parado faz o comando terminar com o código de saída 1. Um backup em falta não o faz, porque um agendamento pode deixar um repositório de fora de propósito. Um armazenamento sobre o qual a conta não consegue reportar mostra `-`, e a verificação de execuções em falta corre por armazenamento.
 
-| Coluna | Significado |
-|--------|-------------|
-| Store | O id do armazém onde o destino escreve |
-| Last run | Quando terminou a última execução para esse armazém |
-| Result | O resultado dessa execução |
-| Newest snapshot | O snapshot mais recente que o armazém guarda |
-| Verify | O resultado da última verificação do armazém |
-| Clean-up | `enabled`, ou desativada com o motivo |
+## Quota e limpeza
 
-Um armazém sobre o qual a conta não consegue reportar mostra `-` nas suas colunas. A verificação de execuções em falta é feita por armazém, pelo que um armazém que deixou de receber backups dispara o seu próprio alarme enquanto os outros ficam a verde.
+Os armazenamentos alojados contam para a quota do plano pelos bytes únicos físicos guardados, mostrados pelo `rdc backup usage`. Os bytes de um bucket do cliente não são contados, mas os metadados mantidos para ele são medidos como os de um armazenamento alojado.
 
-## O que conta para a quota
+Um armazenamento com a limpeza desativada conserva todos os objetos. Os snapshots expirados deixam de ser oferecidos para restauro, e o bucket cresce até o mesmo id ser registado de novo com chaves que possam eliminar.
 
-Os armazéns alojados, `home` e qualquer segunda região, são medidos em bytes únicos guardados fisicamente, e os seus bytes contam para a mesma quota do plano. `rdc backup usage` mostra-os.
+## Relacionado
 
-Os bytes de um bucket de cliente não são guardados pela Rediacc e não contam para a quota. Os metadados que a conta mantém para ele (linhas de manifesto, execuções de verificação e objetos de índice) são medidos como os de um armazém alojado.
-
-## Armazéns com a limpeza desativada
-
-Um armazém cuja eliminação é recusada mantém todos os objetos. A retenção e a recolha de lixo nunca eliminam nada nele. Quando um snapshot expira, a varredura marca-o como expirado na conta, deixa de o oferecer para restauro e deixa os seus objetos no bucket.
-
-`rdc backup status` e o resumo de saúde dos backups indicam o armazém como limpeza desativada. O bucket continua a crescer até serem adicionadas credenciais de eliminação, registando de novo o mesmo id com chaves que possam eliminar.
+- [Cópia de Segurança e Restauro](/pt/docs/backup-restore)
+- [Retenção e armazenamento](/pt/docs/backup-restore-retention)
+- [Backups agendados](/pt/docs/backup-restore-schedules)

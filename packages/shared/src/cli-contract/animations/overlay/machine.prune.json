@@ -1,0 +1,93 @@
+{
+  "command": "machine prune",
+  "family": "storage",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "prune-datastore",
+      "titleKey": "console.animations.cmd.machine-prune.steps.prune-datastore.title",
+      "detailKey": "console.animations.cmd.machine-prune.steps.prune-datastore.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "renet_run"]
+    },
+    {
+      "id": "prune-units",
+      "titleKey": "console.animations.cmd.machine-prune.steps.prune-units.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "render-outcome",
+      "titleKey": "console.animations.cmd.machine-prune.steps.render-outcome.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "delete-orphaned-repos",
+      "titleKey": "console.animations.cmd.machine-prune.steps.delete-orphaned-repos.title",
+      "detailKey": "console.animations.cmd.machine-prune.steps.delete-orphaned-repos.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "name",
+      "required": true
+    },
+    "dryRun": {
+      "from": "args",
+      "path": "dry-run"
+    },
+    "datastore": {
+      "from": "output",
+      "path": "datastore"
+    },
+    "units": {
+      "from": "output",
+      "path": "units"
+    },
+    "orphanedRepos": {
+      "from": "output",
+      "path": "orphaned_repos"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.machine-prune.badge.pruned",
+      "summaryKey": "console.animations.cmd.machine-prune.end.succeeded",
+      "next": "machine status {name} --storage-health"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.machine-prune.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.cmd.machine-prune.end.cancelled",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "renet machine-prune runs two subprocess phases and only marks them with `{\"prune_phase\": \"datastore\"|\"units\"}` lines in the job output: those are not step_start or step_done events, so both steps have emits [].",
+    "No byte or item counts stream: the reclaimed total exists only in the final datastore JSON.",
+    "A failed phase does not stop the other but fails the run; no event says which phase failed (the error text names it).",
+    "The orphaned-repos and prune-unknown forms are client-side repository_delete calls after the job: no events, and --background skips them.",
+    "plans-machine.ts lists purgeExpiredArchives as a plan step but runPruneJob plans only renderPruneOutcome."
+  ],
+  "source": {
+    "files": [
+      "private/renet/cmd/renet/repository_machine_prune.go:67",
+      "private/renet/cmd/renet/repository_machine_prune.go:85",
+      "private/renet/cmd/renet/repository_machine_prune.go:90",
+      "packages/cli/src/commands/machine/prune.ts:59",
+      "packages/cli/src/commands/machine/prune.ts:429",
+      "packages/cli/src/commands/machine/prune.ts:466",
+      "packages/cli/src/commands/machine/prune.ts:399",
+      "packages/cli/src/services/jobs/plans-machine.ts:118"
+    ]
+  }
+}

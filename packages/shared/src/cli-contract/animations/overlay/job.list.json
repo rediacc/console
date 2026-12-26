@@ -1,0 +1,53 @@
+{
+  "command": "job list",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-jobs",
+      "titleKey": "console.animations.cmd.job-list.steps.read-jobs.title",
+      "detailKey": "console.animations.cmd.job-list.steps.read-jobs.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "machine"
+    },
+    "all": {
+      "from": "args",
+      "path": "all"
+    },
+    "jobs": {
+      "from": "output",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.job-list.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.job-list.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events: without -m it reads the local ticket store; with -m it runs renet job list over SSH in one call.",
+    "The two sources are one animation here; no field tells which one ran."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/job.ts:134",
+      "packages/cli/src/commands/job.ts:202",
+      "packages/cli/src/services/executor/job-remote.ts:133",
+      "packages/cli/src/services/executor/job-remote.ts:158"
+    ]
+  }
+}

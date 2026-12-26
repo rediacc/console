@@ -1,0 +1,64 @@
+---
+title: "Övervakning"
+description: "Se hälsan hos dina servrar och statusen för dina repon direkt från din bärbara dator med kommandona rdc machine."
+category: "Tutorials"
+tags:
+  - operations
+  - cli
+subcategory: advanced
+order: 14
+language: sv
+sourceHash: "836439802a3ccefd"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Handledning: övervakning](/assets/tutorials/tutorial-monitoring.cast)
+
+# Övervakning
+
+Din app är driftsatt och säkerhetskopierad. Nu gäller det att hålla den frisk. Det är det rdc gör. `rdc` ger dig hela bilden av vilken server som helst (hälsa, containrar, repon) från din bärbara dator.
+
+## Tre saker du kan kontrollera
+
+![Hälsa, containrar, repon](/img/tutorials/tutorial-monitoring/slide-1.svg)
+
+## Hälsa: systeminformation
+
+<TutorialStep number={1} />
+
+Du ser systemets drifttid, diskanvändningen och lagringens status. Är något fel så upptäcker du det.
+
+## Containrar
+
+<TutorialStep number={2} />
+
+Du får namn, status, hälsa, CPU och minne för varje container, och vilket repo den hör till.
+
+## Repon
+
+<TutorialStep number={3} />
+
+Du ser alla repon: storlek, monteringsstatus, Docker-status och diskanvändning.
+
+## Allt på en gång
+
+<TutorialStep number={4} />
+
+`rdc machine status` utan flaggor ger dig hela bilden: systeminformation, repon och containrar. Lägg till `--system`, `--containers`, `--repositories`, `--services`, `--network` eller `--block-devices` för att begränsa till bara den delen.
+
+## Snabbkontroll lokalt
+
+`rdc doctor` kontrollerar din lokala uppsättning (Node, SSH-nyckel, Rediacc-agenten, Docker), oberoende av någon viss server:
+
+<TutorialStep number={5} />
+
+## Grunderna är klara
+
+Nu kan du installera, konfigurera, driftsätta, forka, ta i drift, starta automatiskt, säkerhetskopiera och övervaka: allt från din terminal, allt på dina egna servrar.
+
+Härnäst börjar den avancerade delen: versionshantera dina repositoryn som kod.
+
+---
+
+Nästa: [Förgrening: commit och återgång](/sv/docs/tutorial-branching).

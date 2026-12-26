@@ -18,7 +18,7 @@ import {
   removeTempSSHKeyFile,
 } from '../remote/ssh/index.js';
 import { assertRsyncCapable, runImageRsync } from '../remote/sync/image-rsync.js';
-import { getRsyncSSHCommand } from '../remote/sync/rsync.js';
+import { getRsyncSSHCommand, rsyncUserHost } from '../remote/sync/rsync.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import {
   getSubscriptionServerUrl,
@@ -54,19 +54,23 @@ import {
 import { namedDatastoreMount } from '../services/cluster/cluster-target.js';
 import { configService } from '../services/config/config-resources.js';
 import { targetFloor } from '../services/config/network-id-discovery.js';
+import { outputService } from '../services/core/output.js';
 import { writeStderr, writeStdout } from '../services/core/request-context.js';
 import { opsExecutorService } from '../services/executor/ops-executor.js';
 import { machineConnections } from '../services/machine/machine-connection.js';
 import { REMOTE_RENET_PATH } from '../services/renet/renet-provisioner.js';
+import { knowsOrigin } from '../services/repo-migrate-license.js';
+import { childTelemetryEnv } from '../services/telemetry/telemetry-switch.js';
 import { ERROR_CODES } from '../types/errors.js';
-import { assertAgentRepoCreate } from '../utils/agent-guard.js';
 import { CliExitError } from '../utils/cli-exit-error.js';
-import { assertCommandPolicy, CMD } from '../utils/command-policy.js';
+import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { assertResourceName, compositeKey } from '../utils/config-schema.js';
 import { ValidationError } from '../utils/errors.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
+import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
-import { resolveLineage } from './backup-storage-browse.js';
+import { assertNamesTheApp } from './backup-named.js';
+import { lineageOf, resolveLineage } from './backup-storage-browse.js';
 import { postPushDeploy } from './repo-backup.js';
 
 const DEFAULT_SSH_PORT = 22;
@@ -101,10 +105,6 @@ export function parseRetries(value: string | undefined): number {
     throw new ValidationError(t('errors.backupImage.retriesInvalid', { value }));
   }
   return n;
-}
-
-function hostSpec(ip: string): string {
-  return ip.includes(':') ? `[${ip}]` : ip;
 }
 
 function progressLine(text: string): void {
@@ -147,8 +147,10 @@ async function openHelperSession<S>(
     const sftp = await lease.ensure();
     const machine = lease.machine;
     temp.push(await createTempSSHKeyFile(lease.sshPrivateKey));
-    temp.push(await createTempKnownHostsFile(machine.knownHosts));
     const port = machine.port ?? DEFAULT_SSH_PORT;
+    // The rsync ssh dials the address the pooled session reached, which after an IPv6 fallback is not the configured one.
+    const host = sftp.dialedHost;
+    temp.push(await createTempKnownHostsFile(machine.knownHosts, { host, port }));
     const sshCommand = await getRsyncSSHCommand(
       `-o StrictHostKeyChecking=yes -o UserKnownHostsFile="${temp[1]}" -p ${port} -i "${temp[0]}" ` +
         '-o BatchMode=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=4'
@@ -162,7 +164,7 @@ async function openHelperSession<S>(
     return await start({
       handle,
       stderrTail: () => stderr,
-      transport: { sshCommand, userHost: `${machine.user}@${hostSpec(machine.ip)}` },
+      transport: { sshCommand, userHost: rsyncUserHost(machine.user, host) },
       onClosed: cleanup,
     });
   } catch (error) {
@@ -183,6 +185,7 @@ interface ListedRepo {
   tag: string;
   guid: string;
   grandGuid: string | null;
+  restoredFrom?: string;
   credential?: string;
   networkId?: number;
   isGrand: boolean;
@@ -198,6 +201,7 @@ async function listedRepos(): Promise<ListedRepo[]> {
       tag: config.tag ?? keyTag ?? DEFAULT_IMAGE_TAG,
       guid: config.repositoryGuid,
       grandGuid: config.grandGuid ?? null,
+      restoredFrom: config.restoredFrom,
       credential: config.credential,
       networkId: config.networkId,
       isGrand: !config.grandGuid || config.grandGuid === config.repositoryGuid,
@@ -209,13 +213,14 @@ async function listedRepos(): Promise<ListedRepo[]> {
 class ClusterRepoError extends ValidationError {}
 
 async function targetFor(ref: string, listed: ListedRepo[]): Promise<ImageTarget> {
+  await assertNamesTheApp(ref);
   const resolved = await resolveRepoRef(ref, { readOnly: true });
   if (resolved.kubeCluster) {
     throw new ClusterRepoError(t('errors.backupImage.clusterRepo', { ref }));
   }
   const repo = await configService.getRepository(resolved.repoKey);
   if (!repo) throw new ValidationError(t('errors.backupImage.repoUnknown', { ref }));
-  await assertCommandPolicy(CMD.BACKUP_DOWNLOAD, resolved.repoKey);
+  await enforceResolvedTarget(CMD.BACKUP_DOWNLOAD, { ref: resolved.repoKey });
   const entry = listed.find((r) => r.guid === repo.repositoryGuid);
   return {
     repo: resolved.name,
@@ -334,6 +339,7 @@ function sourceOf(r: ListedRepo): SourceRepo {
     credential: r.credential,
     grandGuid: r.grandGuid,
     guid: r.guid,
+    restoredFrom: r.restoredFrom,
   };
 }
 
@@ -349,6 +355,8 @@ async function registerUploaded(entry: RegisterEntry): Promise<void> {
   await configService.addRepository(compositeKey(entry.name, entry.tag), {
     repositoryGuid: entry.guid,
     ...(entry.lineage ? { grandGuid: entry.lineage } : {}),
+    restoredFrom: entry.restoredFrom,
+    restored: { from: entry.restoredFrom, at: new Date().toISOString() },
     tag: entry.tag,
     // The image bytes are the source's ciphertext, so the copy unlocks with the source's credential under its new GUID.
     credential: entry.credential,
@@ -419,10 +427,15 @@ export async function realUploadDeps(
     signal,
     datastorePath: (machine, datastore) => machineDatastorePath(machine, datastore),
     assertCreate: async (name, machine) => {
-      await assertCommandPolicy(CMD.BACKUP_UPLOAD, name);
-      const placement: Placement = opts.datastore ? { datastore: opts.datastore } : { machine };
-      await assertAgentRepoCreate(name, placement);
+      // The ops-VM test reads the machine, else the datastore the image lands on.
+      await enforceResolvedTarget(CMD.BACKUP_UPLOAD, {
+        ref: name,
+        ...(machine ? { machine } : {}),
+        ...(opts.datastore ? { datastore: opts.datastore } : {}),
+      });
     },
+    knowsOrigin,
+    warn: (text) => outputService.warn(text),
     deploy: (name, machine) => postPushDeploy(name, machine, { debug: opts.debug }),
   };
 }
@@ -430,9 +443,17 @@ export async function realUploadDeps(
 export function realStoreFetchDeps(): StoreFetchDeps {
   return {
     resolveLineage,
-    resolveSnapshot: async (lineage, at, store) => {
-      const { resolveSnapshotAt } = await import('./backup.js');
-      return resolveSnapshotAt(lineage, at, undefined, { store });
+    snapshotsOf: async (ref, at, store) => {
+      const { restoreResolver } = await import('./backup-restore-chunk.js');
+      const { repoKey, place: machine } = await resolveRepoRefLocal(ref);
+      const repo = await configService.getRepository(repoKey);
+      if (!repo) throw new Error(`Repository "${repoKey}" not found in this config.`);
+      const named = {
+        ...{ key: repoKey, guid: repo.repositoryGuid, lineage: lineageOf(repo) },
+        ...(machine === undefined ? {} : { machine }),
+        command: 'download' as const,
+      };
+      return restoreResolver({ named, at, anyStream: false, store });
     },
     mintSession: (lineageGuid, store) =>
       accountServerFetch<RestoreSession>('/account/api/v1/backups/restore-session', {
@@ -470,6 +491,7 @@ function spawnRenetWithStdin(
 ): Promise<RenetRun> {
   return new Promise((resolve, reject) => {
     const child = spawn(renet, args, {
+      env: { ...process.env, ...childTelemetryEnv() },
       stdio: ['pipe', 'pipe', 'pipe'],
       signal,
       windowsHide: true,

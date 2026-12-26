@@ -1,6 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PartnerCountries from '../../components/availability/PartnerCountries.astro';
 import PartnerApplicationForm from '../../components/PartnerApplicationForm';
+import ResellerApplication from '../../components/ResellerApplication';
+import type { ResellerWords } from '../../components/reseller/application';
+import { CONTACT_EMAIL } from '../../config/constants';
+import { RESELLER_ANCHOR, resellerFormOn } from '../../config/reseller-switch';
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import { getLanguagePaths } from '../../i18n/language-utils';
@@ -8,13 +13,37 @@ import { getLanguagePaths } from '../../i18n/language-utils';
 export const getStaticPaths = getLanguagePaths;
 
 const { lang } = Astro.params as { lang: Language };
-const { t, ta } = createTranslator(lang);
+const { t, ta, to } = createTranslator(lang);
 
 const ns = 'pages.partners';
 const benefitItems = ta(`${ns}.benefits.items`);
 const tierCards = ta(`${ns}.tiers.cards`);
 const howSteps = ta(`${ns}.how.steps`);
 const certFacts = ta(`${ns}.certification.facts`);
+const growthItems = ta(`${ns}.growth.items`);
+
+/** On: the application for resellers takes the place of the form of today, and every button here opens it. */
+const isResellerFormOn = resellerFormOn();
+const applyLabel = (key: string) => t(isResellerFormOn ? `${ns}.reseller.cta` : `${ns}.${key}`);
+const reseller = to(`${ns}.reseller`) as unknown as ResellerWords;
+const resellerWords: ResellerWords = {
+  ...reseller,
+  areas: to('pages.availability.areas') as Record<string, string>,
+  form: {
+    ...reseller.form,
+    company: t(`${ns}.form.fields.company`),
+    website: t(`${ns}.form.fields.website`),
+    email: t(`${ns}.form.fields.email`),
+    sending: t(`${ns}.form.sending`),
+    generic: t(`${ns}.form.errors.generic`),
+    captcha: t(`${ns}.form.errors.captcha`),
+    captchaUnavailable: t(`${ns}.form.errors.captchaUnavailable`),
+    captchaRetry: t(`${ns}.form.errors.captchaRetry`),
+  },
+};
+
+/** The sentence for a visitor without JavaScript, cut where the address stands. */
+const [beforeMail, afterMail = ''] = t(`${ns}.reseller.noScript`, { email: '\n' }).split('\n');
 
 const tierSlugs = ['registered', 'silver', 'gold', 'platinum'];
 ---
@@ -33,9 +62,10 @@ const tierSlugs = ['registered', 'silver', 'gold', 'platinum'];
         <span class="pt-eyebrow">{t(`${ns}.hero.eyebrow`)}</span>
         <h1>{t(`${ns}.hero.title`)}</h1>
         <p class="pt-hero-sub">{t(`${ns}.hero.subtitle`)}</p>
+        <PartnerCountries lang={lang} resellers={isResellerFormOn} />
         <div class="pt-cta-row">
-          <a href="#partner-application" class="pt-btn-primary">
-            {t(`${ns}.hero.primaryCta`)} &rarr;
+          <a href={`#${RESELLER_ANCHOR}`} class="pt-btn-primary">
+            {applyLabel('hero.primaryCta')} <span class="link-arrow" aria-hidden="true">&rarr;</span>
           </a>
           <a href="/account/" class="pt-btn-secondary">
             {t(`${ns}.hero.secondaryCta`)}
@@ -58,6 +88,42 @@ const tierSlugs = ['registered', 'silver', 'gold', 'platinum'];
             </div>
           ))}
         </div>
+      </div>
+    </section>
+
+    <!-- What partners get, calculator leads, channel stance -->
+    <section class="pt-section pt-section--alt">
+      <div class="container">
+        <h2>{t(`${ns}.growth.title`)}</h2>
+        <p class="pt-section-lede">{t(`${ns}.growth.lede`)}</p>
+        <div class="pt-card-grid">
+          {growthItems.map((item: any) => (
+            <div class="pt-card">
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="pt-section">
+      <div class="container">
+        <h2>{t(`${ns}.leads.title`)}</h2>
+        <p class="pt-section-lede">{t(`${ns}.leads.body`)}</p>
+        <p class="pt-stance">{t(`${ns}.stance`)}</p>
+      </div>
+    </section>
+
+    <section class="pt-section pt-section--alt">
+      <div class="container">
+        <h2>{t(`${ns}.directoryCta.title`)}</h2>
+        <p class="pt-section-lede">{t(`${ns}.directoryCta.body`)}</p>
+        <p class="pt-stance">
+          <a href={`/${lang}/partners/find`} class="pt-btn-secondary">
+            {t(`${ns}.directoryCta.button`)} <span class="link-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </p>
       </div>
     </section>
 
@@ -130,14 +196,27 @@ const tierSlugs = ['registered', 'silver', 'gold', 'platinum'];
     </section>
 
     <!-- Application form -->
-    <section class="pt-apply" id="partner-application">
+    <section class="pt-apply" id={RESELLER_ANCHOR}>
       <div class="container">
         <div class="pt-apply-head">
-          <h2>{t(`${ns}.apply.title`)}</h2>
-          <p>{t(`${ns}.apply.lede`)}</p>
+          <h2>{applyLabel('apply.title')}</h2>
+          <p>{t(isResellerFormOn ? `${ns}.reseller.lede` : `${ns}.apply.lede`)}</p>
         </div>
+        <PartnerCountries lang={lang} resellers={isResellerFormOn} />
         <div class="pt-apply-card">
-          <PartnerApplicationForm client:load />
+          {isResellerFormOn ? (
+            <>
+              <ResellerApplication lang={lang} words={resellerWords} mail={CONTACT_EMAIL} client:load />
+              <noscript>
+                <style is:inline>.reseller-opener { display: none; }</style>
+                <p class="pt-no-script">
+                  {beforeMail}<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>{afterMail}
+                </p>
+              </noscript>
+            </>
+          ) : (
+            <PartnerApplicationForm lang={lang} client:load />
+          )}
         </div>
       </div>
     </section>
@@ -147,8 +226,8 @@ const tierSlugs = ['registered', 'silver', 'gold', 'platinum'];
       <div class="container">
         <h2>{t(`${ns}.finalCta.title`)}</h2>
         <p>{t(`${ns}.finalCta.subtitle`)}</p>
-        <a href="#partner-application" class="pt-btn-primary pt-btn-large">
-          {t(`${ns}.finalCta.button`)} &rarr;
+        <a href={`#${RESELLER_ANCHOR}`} class="pt-btn-primary pt-btn-large">
+          {applyLabel('finalCta.button')} <span class="link-arrow" aria-hidden="true">&rarr;</span>
         </a>
         <p class="pt-final-cta-note">{t(`${ns}.finalCta.note`)}</p>
       </div>
@@ -265,6 +344,13 @@ const tierSlugs = ['registered', 'silver', 'gold', 'platinum'];
     margin: 0 auto var(--space-12);
   }
 
+  .pt-stance {
+    text-align: center;
+    font-weight: var(--font-weight-semibold);
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
   .pt-card-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -350,7 +436,7 @@ const tierSlugs = ['registered', 'silver', 'gold', 'platinum'];
 
   .pt-tier-list li {
     position: relative;
-    padding-left: var(--space-5);
+    padding-inline-start: var(--space-5);
     color: var(--color-text);
     font-size: var(--font-size-sm);
     line-height: var(--leading-relaxed);
@@ -359,7 +445,7 @@ const tierSlugs = ['registered', 'silver', 'gold', 'platinum'];
   .pt-tier-list li::before {
     content: "";
     position: absolute;
-    left: 0;
+    inset-inline-start: 0;
     top: 0.55em;
     width: 6px;
     height: 6px;
@@ -463,6 +549,12 @@ const tierSlugs = ['registered', 'silver', 'gold', 'platinum'];
     padding: var(--space-8);
   }
 
+  /* It stands in the place of the button. */
+  .pt-no-script {
+    margin: 0;
+    text-align: center;
+  }
+
   /* Closing CTA */
   .pt-final-cta {
     padding: var(--space-20) 0;
@@ -487,9 +579,10 @@ const tierSlugs = ['registered', 'silver', 'gold', 'platinum'];
     margin-right: auto;
   }
 
+  /* The white button stays white in the dark theme, so its label takes the green that does not flip. */
   .pt-final-cta .pt-btn-primary {
     background: white;
-    color: var(--color-brand-primary);
+    color: var(--color-brand-on-light);
   }
 
   .pt-final-cta-note {
@@ -501,155 +594,6 @@ const tierSlugs = ['registered', 'silver', 'gold', 'platinum'];
   @media (max-width: 48rem) {
     .pt-hero {
       padding: calc(var(--nav-top-offset, 3.5rem) + var(--space-8)) 0 var(--space-12);
-    }
-  }
-</style>
-
-<!-- Form styles are global: the React island renders client-side, so Astro's
-     scoped-style hash never reaches its DOM. Class names are namespaced under
-     `partner-form` to avoid collisions. -->
-<style is:global>
-  .partner-form {
-    display: grid;
-    gap: var(--space-5);
-  }
-
-  /* Direction-neutral. `left: -9999px` hid this by pushing it off the LEFT edge, which
-     under dir="rtl" is the TRAILING edge, so on every Arabic page it made the document
-     9999px wider instead of hiding anything. clip-path hides it in both directions and
-     keeps it reachable to the bots the honeypot is there to catch. */
-  .partner-form-honeypot {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-    overflow: hidden;
-  }
-
-  .partner-form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-4);
-  }
-
-  .partner-form-field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .partner-form-field label,
-  .partner-form-fieldset legend {
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text);
-  }
-
-  .partner-form-field input,
-  .partner-form-field select,
-  .partner-form-field textarea {
-    width: 100%;
-    padding: var(--space-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-bg);
-    color: var(--color-text);
-    font: inherit;
-  }
-
-  .partner-form-field input:focus-visible,
-  .partner-form-field select:focus-visible,
-  .partner-form-field textarea:focus-visible,
-  .partner-form-checkbox input:focus-visible {
-    outline: 2px solid var(--color-brand-primary);
-    outline-offset: 1px;
-  }
-
-  .partner-form-field textarea {
-    resize: vertical;
-  }
-
-  .partner-form-fieldset {
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: var(--space-4);
-    margin: 0;
-  }
-
-  .partner-form-fieldset legend {
-    padding: 0 var(--space-2);
-  }
-
-  .partner-form-checkboxes {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: var(--space-3);
-    margin-top: var(--space-2);
-  }
-
-  .partner-form-checkbox {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-2);
-    font-size: var(--font-size-sm);
-    color: var(--color-text);
-    cursor: pointer;
-  }
-
-  .partner-form-checkbox input {
-    margin-top: 0.15em;
-    flex: 0 0 auto;
-  }
-
-  .partner-form-checkbox--block {
-    padding: var(--space-1) 0;
-  }
-
-  .partner-form-error {
-    color: var(--color-error, #dc2626);
-    font-size: var(--font-size-sm);
-    margin: 0;
-  }
-
-  .partner-form-submit {
-    padding: var(--space-3) var(--space-6);
-    background: var(--color-brand-fill);
-    color: white;
-    border: none;
-    border-radius: var(--radius-md);
-    font-weight: var(--font-weight-semibold);
-    font-size: var(--font-size-base);
-    cursor: pointer;
-    transition: opacity 0.15s ease;
-  }
-
-  .partner-form-submit:hover:not(:disabled) { opacity: 0.92; }
-  .partner-form-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-
-  .partner-form-success {
-    text-align: center;
-    padding: var(--space-6) 0;
-  }
-
-  .partner-form-success-icon {
-    color: var(--color-brand-primary);
-    margin-bottom: var(--space-4);
-  }
-
-  .partner-form-success h3 {
-    font-size: var(--font-size-xl);
-    font-weight: var(--font-weight-semibold);
-    margin: 0 0 var(--space-2);
-  }
-
-  .partner-form-success p {
-    color: var(--color-text-secondary);
-    margin: 0;
-  }
-
-  @media (max-width: 40rem) {
-    .partner-form-row {
-      grid-template-columns: 1fr;
     }
   }
 </style>

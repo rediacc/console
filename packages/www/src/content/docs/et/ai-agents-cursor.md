@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 32
 language: et
-sourceHash: "e0fb319a9e477324"
+sourceHash: "edd35d6dee0db98a"
 sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
 ---
 
@@ -31,7 +31,6 @@ Kaasatavad põhisektsioonid:
 - CLI tööriista nimi (`rdc`) ja installimine
 - Levinud käsud koos lipuga `--output json`
 - Arhitektuuri ülevaade (repositooriumi eraldatus, Dockeri deemonid)
-- Terminoloogia reeglid (adapterid, mitte režiimid)
 
 ## Terminali integratsioon
 

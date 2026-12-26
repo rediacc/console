@@ -53,6 +53,13 @@ def _block(text, box_id):
         ("PF2 the map. Depends on: PF1 (JSON contract)", ("PF1",)),
         ("SC13b real run. Depends on: SC13a and this PR's merge", ("SC13a",)),
         ("T2 standalone. Depends on: none", ()),
+        # Hyphenated letter ids (2026-12-12 misfire: SU-ME's `Depends on: SU-MA, SU-MB, SU-MC, SU-MD.` read as no refs, so IDLE CAPACITY named it ready).
+        (
+            "SU-ME batch E.\n  Depends on: SU-MA, SU-MB, SU-MC, SU-MD.",
+            ("SU-MA", "SU-MB", "SU-MC", "SU-MD"),
+        ),
+        ("SU-L3m live. Depends on: SU-L1m", ("SU-L1m",)),
+        ("LP-bench proof. Depends on: RA-L1, RA-L2, AG-OP-L1", ("RA-L1", "RA-L2", "AG-OP-L1")),
         ("T2 standalone, no line at all", None),
         # The header field spelling is not a box line.
         ("Depends-On: PLAN-y.md", None),
@@ -60,6 +67,41 @@ def _block(text, box_id):
 )
 def test_box_depends_reads_the_clause(block, want):
     assert D.box_depends(block) == want
+
+
+@pytest.mark.parametrize(
+    ("body", "want"),
+    [
+        ("SU-MA [writer] Batch A", "SU-MA"),
+        ("AG-OP-L1 [live] x", "AG-OP-L1"),
+        ("LP-bench [live] x", "LP-bench"),
+        ("W11-B [writer] x", "W11-B"),
+        ("T3. the box", "T3"),
+        ("Re-run the thing", ""),
+        ("A-B one letter prefix", ""),
+    ],
+)
+def test_box_id_admits_hyphenated_letter_ids(body, want):
+    assert D.box_id(body) == want
+
+
+def test_same_plan_hyphenated_ids_hold_until_ticked():
+    """The 2026-12-12 shape: SU-ME depends on four open same-plan boxes, then a correction line follows the clause."""
+    x = _plan(
+        "- [ ] SU-MA [writer] batch A\n- [ ] SU-MB [writer] batch B\n"
+        "- [ ] SU-ME [writer] batch E\n  Depends on: SU-MA, SU-MB.\n"
+        "  (corrected 2026-12-06, ASKED:2026-12-06T09:44Z) Files leave SU-ME to PLAN-y.md.\n"
+    )
+    g = _graph({"PLAN-x.md": x})
+    got = [t for t, _d in g.box_blockers("agent/plans/PLAN-x.md", _block(x, "SU-ME"))]
+    assert got == ["SU-MA", "SU-MB"]
+    done = x.replace(
+        "- [ ] SU-MA [writer] batch A\n", "- [x] SU-MA [writer] batch A\n" + TICKED
+    ).replace("- [ ] SU-MB [writer] batch B\n", "- [x] SU-MB [writer] batch B\n" + TICKED)
+    assert (
+        _graph({"PLAN-x.md": done}).box_blockers("agent/plans/PLAN-x.md", _block(done, "SU-ME"))
+        == []
+    )
 
 
 def test_box_block_takes_the_continuation_lines_and_stops_at_the_next_box():

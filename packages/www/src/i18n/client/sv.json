@@ -1,0 +1,185 @@
+{
+  "captchaRequired": "Slutför captcha-kontrollen.",
+  "captchaUnavailable": "Kontrollen kunde inte läsas in: kontrollera anslutningen eller en eventuell annonsblockerare.",
+  "captchaRetry": "Läs in kontrollen igen",
+  "common": {
+    "buttons": {
+      "close": "Stäng"
+    },
+    "close": "Stäng",
+    "search": {
+      "placeholder": "Sök i dokumentation, lösningar, funktioner...",
+      "searching": "Söker...",
+      "noResults": "Inga resultat",
+      "closeModal": "Stäng sökningen",
+      "suggestions": {
+        "title": "Prova:",
+        "differentKeywords": "Andra sökord eller kortare uttryck",
+        "checkSpelling": "Kontrollera stavningen",
+        "browseSolutions": "Bläddra på sidan med lösningar",
+        "contactSupport": "Kontakta vår support"
+      },
+      "results": "Sökresultat",
+      "unavailable": "Sökningen är inte tillgänglig",
+      "unavailableMessage": "Sökindexet kunde inte läsas in. Uppdatera sidan eller kontakta supporten om problemet kvarstår."
+    }
+  },
+  "contactModal": {
+    "title": "Hör av dig",
+    "description": "Har du en fråga eller vill du diskutera ett projekt? Skicka ett meddelande till oss.",
+    "fields": {
+      "name": "Namn",
+      "namePlaceholder": "Ditt namn",
+      "email": "E-post",
+      "emailPlaceholder": "du@foretag.se",
+      "subject": "Ämne",
+      "message": "Meddelande",
+      "messagePlaceholder": "Berätta om ditt projekt eller din fråga..."
+    },
+    "subjects": {
+      "general": "Allmän fråga",
+      "technical": "Teknisk support",
+      "partnership": "Partnerskap",
+      "disasterRecovery": "Katastrofåterställning",
+      "other": "Annat"
+    },
+    "submit": "Skicka",
+    "sending": "Skickar...",
+    "success": "Meddelandet har skickats! Vi hör av oss inom 48 timmar.",
+    "error": "Något gick fel. Försök igen.",
+    "close": "Stäng",
+    "errorRequiredFields": "Fyll i namn, e-postadress och meddelande."
+  },
+  "navigation": {
+    "blog": "Blogg",
+    "docs": "Dokumentation",
+    "search": "Sök",
+    "selectLanguage": "Välj språk"
+  },
+  "newsletter": {
+    "description": "Ett kort mejl i månaden. Produktnyheter och tips om egen drift.",
+    "errorGeneric": "Något gick fel. Försök igen.",
+    "errorRequiredEmail": "Ange din e-postadress.",
+    "pageDescription": "Ett kort mejl, en gång i månaden. Nya funktioner, tips om egen drift och lärdomar som vi har fått den hårda vägen.",
+    "pageTitle": "Håll dig uppdaterad",
+    "placeholder": "Din e-postadress",
+    "privacyNote": "Vi värnar om din integritet. Avsluta prenumerationen när som helst.",
+    "returnPopup": {
+      "title": "Vill du ha en guidad genomgång?",
+      "description": "Prenumerera på produktnyheter och boka ett möte om installationen, direkt med vårt team.",
+      "cta": "Prenumerera och boka möte",
+      "close": "Stäng fönstret",
+      "note": "Vi använder din e-postadress för att skicka produktnyheter. Du kan avsluta prenumerationen när som helst."
+    },
+    "roiGate": {
+      "title": "Få din detaljerade ROI-rapport",
+      "description": "Ange din e-postadress för att se hela kostnadsfördelningen och analysen av besparingar.",
+      "unlock": "Visa rapporten"
+    },
+    "subscribe": "Prenumerera",
+    "successMessage": "Titta i inkorgen och bekräfta din prenumeration.",
+    "title": "Nyhetsbrev"
+  },
+  "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "Alberta",
+        "british-columbia": "British Columbia",
+        "manitoba": "Manitoba",
+        "new-brunswick": "New Brunswick",
+        "newfoundland-and-labrador": "Newfoundland och Labrador",
+        "northwest-territories": "Northwest Territories",
+        "nova-scotia": "Nova Scotia",
+        "nunavut": "Nunavut",
+        "ontario": "Ontario",
+        "prince-edward-island": "Prince Edward Island",
+        "quebec": "Québec",
+        "saskatchewan": "Saskatchewan",
+        "yukon": "Yukon",
+        "crimea": "Krim",
+        "donetsk": "Regionen Donetsk",
+        "kherson": "Regionen Cherson",
+        "luhansk": "Regionen Luhansk",
+        "zaporizhzhia": "Regionen Zaporizjzja",
+        "occupied": "andra ockuperade områden",
+        "north": "norra delen"
+      },
+      "choice": {
+        "guessed": "Gissat utifrån din anslutning. Ändra om det är fel.",
+        "placeholder": "Välj"
+      }
+    },
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Prata med försäljning"
+        }
+      }
+    },
+    "solutionPages": {
+      "leadMagnetButton": {
+        "title": "Hämta den tekniska översikten",
+        "description": "En gratis PDF med 6 sidor, på engelska, för tekniskt ansvariga. Vi skickar länken till dig med e-post.",
+        "buttonLabel": "Ladda ned översikten",
+        "dismissLabel": "Avfärda"
+      },
+      "leadMagnetModal": {
+        "title": "Hämta den tekniska översikten",
+        "description": "Ange din e-postadress på jobbet. Vi skickar länken till PDF-filen, som är på engelska.",
+        "emailLabel": "E-post på jobbet",
+        "emailPlaceholder": "you@company.com",
+        "submitLabel": "Skicka PDF-filen",
+        "sendingLabel": "Skickar...",
+        "successTitle": "PDF på väg",
+        "successBody": "Vi har öppnat den i en ny flik och mejlat länken. Fönstret stängs strax.",
+        "errorGeneric": "Något gick fel. Försök igen eller kontakta support@rediacc.com.",
+        "captchaRequired": "Slutför captcha-kontrollen.",
+        "captchaUnavailable": "Kontrollen kunde inte läsas in: kontrollera anslutningen eller en eventuell annonsblockerare.",
+        "captchaRetry": "Läs in kontrollen igen",
+        "disclaimer": "Vi skickar ett mejl med länken och ett där vi frågar om du vill ha vårt nyhetsbrev.",
+        "closeLabel": "Stäng",
+        "errorRequiredEmail": "Ange din e-postadress."
+      }
+    }
+  },
+  "placeMenu": {
+    "title": "Plats och språk",
+    "location": "Plats",
+    "language": "Språk",
+    "currency": "Valuta",
+    "noMatch": "Inga träffar",
+    "stored": "Vi sparar ditt val på den här enheten.",
+    "loading": "Läser in",
+    "failed": "Menyn lästes inte in. Kontrollera anslutningen och försök igen, eller välj språk här."
+  },
+  "regionPicker": {
+    "title": "Välj region för ditt konto",
+    "subtitle": "Ditt konto, din fakturering och dina konfigurationer lagras i den region du väljer.",
+    "reassurance": "Dina appar och deras data körs på dina egna servrar. Säkerhetskopior som Rediacc lagrar finns också i regionen.",
+    "footer": "Välj regionen närmast dig, eller den som din organisation kräver.",
+    "footerNote": "Det går inte att ändra efter registreringen.",
+    "resolving": "Tar reda på din region...",
+    "countdown": "Du skickas till {{region}} om {{seconds}} sekunder.",
+    "countdownAnnounce": "Du skickas till {{region}} om {{seconds}} sekunder. Välj Avbryt för att stanna här, eller Byt region för att välja en annan.",
+    "cancel": "Avbryt",
+    "change": "Byt region",
+    "enterprise": "Enterprise-kund?",
+    "lookup": {
+      "description": "Ange din e-postadress på jobbet för att hitta organisationens inloggning.",
+      "label": "E-post på jobbet",
+      "placeholder": "du@foretag.se",
+      "privacy": "Bara domänen skickas för att hitta din region. Din e-postadress används bara för att fylla i inloggningssidan i förväg.",
+      "submit": "Fortsätt",
+      "checking": "Kontrollerar...",
+      "back": "Till regionerna",
+      "invalid": "Ange en företagsdomän, till exempel company.com.",
+      "miss": "Ingen företagsinloggning hittades för den domänen. Välj en region i stället.",
+      "error": "Sökningen är inte tillgänglig just nu. Välj en region i stället."
+    }
+  },
+  "video": {
+    "player": {
+      "chapters": "Kapitel"
+    }
+  }
+}

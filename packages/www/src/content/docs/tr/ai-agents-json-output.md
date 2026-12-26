@@ -1,8 +1,6 @@
 ---
-title: JSON Çıktı Referansı
-description: >-
-  rdc CLI JSON çıktı formatı, zarf şeması, hata işleme ve ajan keşif komutları
-  için eksiksiz referans.
+title: JSON Çıktı Başvurusu
+description: rdc JSON çıktı zarfı, hata alanları, sonraki eylem ipuçları ve dry-run çıktısı için başvuru.
 category: Reference
 tags:
   - ai-agents
@@ -10,222 +8,125 @@ tags:
 subcategory: ai-agents
 order: 51
 language: tr
-sourceHash: "fa5406e6f4dcdd08"
-sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
+sourceHash: "baed6a002b65c46c"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
-Tüm `rdc` komutları yapılandırılmış JSON çıktısı üretir. Bir betiğe pipe edin ya da doğrudan bir ajana besleyin.
+Her `rdc` komutu sonucunu tek bir JSON zarfı olarak yazdırabilir; böylece bir betik veya yapay zekâ ajanı metin yerine sabit bir yapıyı ayrıştırır. `rdc` terminal olmadan çalıştığında (boru hattında, bir alt kabukta veya bir ajan tarafından başlatıldığında) çıktı kendiliğinden JSON'a geçer. Zorlamak için `--output json` (veya `-o json`) ekleyin.
 
-## JSON Çıktısını Etkinleştirme
-
-### Açık Bayrak
-
-```bash
-rdc machine status prod-1 --output json
-rdc machine status prod-1 -o json
-```
-
-### Otomatik Algılama
-
-`rdc` TTY olmayan bir ortamda (boru hattı, alt kabuk veya AI ajanı tarafından başlatılmış) çalıştığında, çıktı otomatik olarak JSON'a geçer. Bayrak gerekmez.
-
-```bash
-# Produces JSON automatically
-result=$(rdc machine status prod-1)
-```
-
-## JSON Zarfı
-
-Her JSON yanıtı tutarlı bir zarf kullanır:
+## Zarf
 
 ```json
 {
   "success": true,
-  "command": "machine query",
-  "data": {
-    "name": "prod-1",
-    "status": "running",
-    "repositories": []
-  },
+  "command": "machine status",
+  "data": { "name": "prod-1" },
   "errors": null,
   "warnings": [],
-  "metrics": {
-    "duration_ms": 142
-  }
+  "metrics": { "duration_ms": 142 }
 }
 ```
 
 | Alan | Tür | Açıklama |
 |-------|------|-------------|
-| `success` | `boolean` | Komutun başarıyla tamamlanıp tamamlanmadığı |
-| `command` | `string` | Tam komut yolu (ör. `"machine query"`, `"repo up"`) |
-| `data` | `object \| array \| null` | Başarıda komuta özel veri, hatada `null` |
-| `errors` | `array \| null` | Başarısızlıkta hata nesneleri, başarıda `null` |
-| `warnings` | `string[]` | Yürütme sırasında toplanan önemli olmayan uyarılar |
-| `metrics` | `object` | Yürütme meta verileri |
+| `success` | boolean | Komutun tamamlanıp tamamlanmadığı |
+| `command` | string | `repo up` gibi tam komut yolu |
+| `data` | object, array veya null | Başarıda yük, hatada `null` |
+| `errors` | array veya null | Başarısızlıkta hata nesneleri, başarıda `null` |
+| `warnings` | string[] | Önemli olmayan uyarılar |
+| `metrics` | object | `duration_ms` gibi yürütme üst verisi |
 
-## Hata Yanıtları
+Token kullanımını azaltmak için yükü `--fields` ile seçilen anahtarlarla sınırlayın:
 
-Başarısız komutlar, kurtarma ipuçlarıyla yapılandırılmış hatalar döndürür:
-
-```json
-{
-  "success": false,
-  "command": "machine query",
-  "data": null,
-  "errors": [
-    {
-      "code": "NOT_FOUND",
-      "message": "Machine \"prod-2\" not found",
-      "retryable": false,
-      "guidance": "Verify the resource name with \"rdc machine status\" or \"rdc repo list\""
-    }
-  ],
-  "warnings": [],
-  "metrics": {
-    "duration_ms": 12
-  }
-}
+```bash
+rdc machine status prod-1 --containers -o json --fields name,status,repository
 ```
 
-### Hata Alanları
+## Hatalar
+
+Başarısız bir komut `success: false`, `data: null` ve bir veya daha fazla hata nesnesi döndürür.
 
 | Alan | Tür | Açıklama |
 |-------|------|-------------|
-| `code` | `string` | Makine tarafından okunabilir hata kodu (kanonik liste için `ERROR_CODES` sabitlerine bakın) |
-| `message` | `string` | İnsan tarafından okunabilir açıklama |
-| `retryable` | `boolean` | Aynı komutun yeniden denenmesinin başarılı olup olamayacağı |
-| `guidance` | `string` | Serbest metin ipucu (eski. Yapılandırılmış eylem verisi için `next` tercih edin) |
-| `next` | `object?` | Yapılandırılmış sonraki eylem ipucu (varsa). Aşağıya bakın |
+| `code` | string | `NOT_FOUND` gibi kararlı, makinece okunabilir kod |
+| `message` | string | İnsanın okuyabileceği açıklama |
+| `retryable` | boolean | Aynı komutun yeniden denemede başarılı olup olamayacağı |
+| `guidance` | string | Serbest metin ipucu (eski; `next` tercih edilir) |
+| `next` | object | Yapılandırılmış sonraki eylem ipucu; yalnızca tanımlı bir kurtarma yolu olan hatalarda bulunur |
 
-### Yapılandırılmış `next` Eylem İpuçları
+Yalnızca `NETWORK_ERROR`, `RATE_LIMITED` ve `API_ERROR` yeniden denenebilir; barındırılan MCP sunucusunun `REDIACC_RATE_LIMITED` hatası da mesajında yazan saniye geçtikten sonra yeniden denenebilir. Kimlik doğrulama, bulunamama ve geçersiz argüman hataları önce düzeltme gerektirir.
 
-`PRECONDITION_MISMATCH` gibi yüksek değerli hata kodlarında, hata kullanıcıya sunulacak tam komutları içeren bir `next` alanı taşır. Her hata kodu bu alanı içermez; yalnızca tanımlı bir kurtarma yolu olanlar içerir. **Ajanlar, `next.options[].run` değerini olduğu gibi kullanıcıya iletmeli, kendi komutlarını türetmemelidir.** Bu, ajanın var olmayan bir komut uydurma hata modunu ortadan kaldırır. Tahmin ettiğinizden daha sık yaşanır.
+### MCP araç çağrılarından gelen kodlar
+
+Bir MCP araç sonucu aynı hata kodunu `structuredContent.code` içinde taşır. CLI sözleşmesindeki kodlara ek olarak MCP katmanı kendine ait beş kod üretir, barındırılan sunucu ise `REDIACC_RATE_LIMITED` kodunu ekler.
+
+| Kod | Anlamı |
+|-----|--------|
+| `REDIACC_GRANT_EXPIRED` | Grant'in süresi doldu. Sonuç, yenisini almak için bir `reauthUrl` içerir. |
+| `REDIACC_GRANT_REVOKED` | Grant hesapta iptal edildi. |
+| `REDIACC_KEY_ROTATED` | Grant oluşturulduktan sonra yapılandırma anahtarı döndürüldü, bu yüzden grant'in yeniden yetkilendirilmesi gerekir. |
+| `POLICY_DENIED` | Kullanıcının onayı ya da kuruluşun ilke üst sınırı bu aracı kabul etmiyor. |
+| `NEEDS_CONFIRMATION` | Çağrının çalışmadan önce kullanıcı onayına ihtiyacı var. |
+| `REDIACC_RATE_LIMITED` | Tek bir grant için dakikada 60'tan fazla çağrı veya aynı anda 5'ten fazla çağrı yapıldığında. Mesajda beklenecek saniye yazar. |
+
+Yapılandırmayı değiştiren bir komutu çalıştıran yürütücü ayrıca `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` veya `AUDIT_UNAVAILABLE` ile yanıt verebilir. Yürütücünün kaybettiği bir oturum ise `EXECUTOR_SESSION_UNKNOWN` döndürür. Bkz. [Vekil ve Yürütücü](/tr/docs/proxy-and-executor).
+
+### Yapılandırılmış sonraki eylem ipuçları
+
+`PRECONDITION_MISMATCH` gibi hatalarda `next`, kullanıcıya sunulacak tam komutları listeler. Ajan `next.options[].run` değerini olduğu gibi iletir ve kendi komutunu asla uydurmaz.
 
 ```json
 {
   "errors": [{
     "code": "PRECONDITION_MISMATCH",
-    "message": "--current digest mismatch (expected 3264f8ee…, got 611dfd8a…)",
+    "message": "--current digest mismatch",
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        {
-          "description": "Re-read current digest, then retry with --current",
-          "run": "rdc repo secret get mail --key STRIPE_KEY"
-        },
-        {
-          "description": "Skip the precondition (rotation, audited)",
-          "run": "rdc repo secret set mail --key STRIPE_KEY --value <new> --mode file --rotate-secret"
-        }
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
+          "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }
   }]
 }
 ```
 
-Şema:
+`next.summary` tek satırlık bir karardır, `next.options[]` seçenekleri tutar ve her seçenekte bir `description` ile bir `run` komutu bulunur.
 
-| Alan | Tür | Açıklama |
-|-------|------|-------------|
-| `next.summary` | `string` | Kullanıcının karar vermesi gereken şeyin tek satırlık açıklaması |
-| `next.options[]` | `array` | Somut eylemler; her biri kullanıcının seçebileceği bir alternatiftir |
-| `next.options[].description` | `string` | Bu seçeneğin insan tarafından okunabilir açıklaması |
-| `next.options[].run` | `string` | Tam CLI komutu. Kullanıcıya olduğu gibi iletin |
+### Hata ipucu ve geri bildirim
 
-### Hata ipucu ve geri bildirim seçeneği
+Başarısız bir komuttan sonra (kullanım hatası dışındaki her sıfır olmayan çıkış), `rdc` stderr'e `Unexpected? rdc feedback report --last` yazdırır. JSON çıktısında aynı işaretçi `next.options[]` içine eklenir. İpucu kullanım hatalarında ve başarısız olan `rdc feedback` komutlarında bulunmaz. `REDIACC_FEEDBACK_HINT=0` ayarı bunu kapatır.
 
-Başarısız bir komuttan sonra (kullanım hatası dışındaki sıfırdan farklı her çıkış) `rdc`, stderr'e `Unexpected? rdc feedback report --last` yazdırır. JSON çıktısında aynı yönlendirme, `rdc feedback report --last` komutunu çalıştıran bir seçenek olarak `next.options[]` içine eklenir; `next` içermeyen bir hataya, hatanın beklenmedik olup olmadığını soran bir özetle birlikte bir `next` eklenir. İpucu; kullanım hatalarında, başarısız olan `rdc feedback` komutlarında ve `rdc serve` tarafından karşılanan isteklerde yer almaz. `REDIACC_FEEDBACK_HINT=0` onu kapatır.
+`rdc feedback report`, gönderilecek olanı tam olarak yazdırır. `--yes` verilene veya bir kişi onaylayana kadar hiçbir şey gönderilmez.
 
-report komutu, gönderilecek içeriği olduğu gibi yazdırır. `--yes` olmadan bir ajan bu önizlemeyi ve göndermek için gereken komutu alır; `--yes` verilene ya da bir kişi onaylayana kadar hiçbir şey gönderilmez.
+## Dry run
 
-### Yeniden Denenebilir Hatalar
-
-Bu hata türleri `retryable: true` olarak işaretlenir:
-
-- **NETWORK_ERROR**, SSH bağlantısı veya ağ hatası
-- **RATE_LIMITED**, Çok fazla istek, bekleyip yeniden deneyin
-- **API_ERROR**, Geçici arka uç hatası
-
-Yeniden denenemez hatalar (kimlik doğrulama, bulunamadı, geçersiz argümanlar) yeniden denemeden önce düzeltici eylem gerektirir.
-
-## Çıktı Filtreleme
-
-Çıktıyı belirli anahtarlarla sınırlamak ve token kullanımını azaltmak için `--fields` kullanın:
-
-```bash
-rdc machine status prod-1 --containers -o json --fields name,status,repository
-```
-
-## Kuru Çalıştırma Çıktısı
-
-Yıkıcı komutlar, ne olacağını önizlemek için `--dry-run` destekler:
+Şu komutlar `--dry-run` kabul eder ve ne olacağını `data` içinde `"dryRun": true` ile bildirir: `repo up`, `repo down`, `repo delete`, `repo sync upload` ve `repo sync download`. Bunu kabul eden diğer komutlar `rdc <command> --help` çıktısında listelenir.
 
 ```bash
 rdc repo delete mail@prod-1 --dry-run -o json
 ```
 
-```json
-{
-  "success": true,
-  "command": "repo delete",
-  "data": {
-    "dryRun": true,
-    "repository": "mail",
-    "machine": "prod-1",
-    "guid": "a1b2c3d4-..."
-  },
-  "errors": null,
-  "warnings": [],
-  "metrics": {
-    "duration_ms": 8
-  }
-}
-```
-
-`--dry-run` desteği olan komutlar: `repo up`, `repo down`, `repo delete`, `snapshot delete`, `sync upload`, `sync download`.
-
-## Ayrıştırma Örnekleri
-
-### Shell (jq)
+## Zarfı ayrıştırma
 
 ```bash
-status=$(rdc machine status prod-1 -o json | jq -r '.data.status')
+status=$(rdc machine status prod-1 -o json | jq -r '.data.name')
 ```
-
-### Python
 
 ```python
 import subprocess, json
 
-result = subprocess.run(
-    ["rdc", "machine", "query", "--name", "prod-1", "-o", "json"],
-    capture_output=True, text=True
-)
-envelope = json.loads(result.stdout)
-
-if envelope["success"]:
-    print(envelope["data"]["status"])
-else:
+out = subprocess.run(["rdc", "machine", "status", "prod-1", "-o", "json"],
+                     capture_output=True, text=True).stdout
+envelope = json.loads(out)
+if not envelope["success"]:
     error = envelope["errors"][0]
-    if error["retryable"]:
-        # retry logic
-        pass
-    else:
-        print(f"Error: {error['message']}")
-        print(f"Fix: {error['guidance']}")
+    print(error["message"], error["retryable"])
 ```
 
-### Node.js
+## İlgili sayfalar
 
-```javascript
-import { execFileSync } from 'child_process';
-
-const raw = execFileSync('rdc', ['machine', 'query', '--name', 'prod-1', '-o', 'json'], { encoding: 'utf-8' });
-const { success, data, errors } = JSON.parse(raw);
-
-if (!success) {
-  const { message, retryable, guidance } = errors[0];
-  throw new Error(`${message} (retryable: ${retryable}, fix: ${guidance})`);
-}
-```
+- [Yapay Zekâ Ajanı Güvenliği](/tr/docs/ai-agents-safety)
+- [AGENTS.md şablonu](/tr/docs/agents-md-template)
+- [MCP sunucusu kurulumu](/tr/docs/ai-agents-mcp)
+- [Uzak MCP Sunucusu](/tr/docs/ai-agents-mcp-remote)

@@ -1,0 +1,56 @@
+{
+  "id": "retention-compliance",
+  "title": "What will the next clean-up delete?",
+  "family": "inspect",
+  "fixture": "synthetic",
+  "source": "backup retention preview: contract.json (\"Show which snapshots the next sweep would delete and the space it would free\"); docs backup-restore-retention.md (\"Nothing is deleted\").",
+  "intent": {
+    "worry": "An auditor asks which backups we keep and for how long",
+    "result": "The snapshots the next sweep would delete and the space it frees.",
+    "alternates": [
+      "I changed the keep rules and want to check them",
+      "Backup storage grows and I want to know why"
+    ],
+    "alsoWhen": "I must keep yearly copies for a legal hold"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Which accounting backups will the next clean-up delete? Our auditor wants to know"
+    },
+    {
+      "role": "assistant",
+      "text": "The next sweep would delete 3 daily snapshots of accounting and free 1.4 GiB. This preview deleted nothing.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-retention-compliance-01",
+          "pathKey": "backup retention preview",
+          "commandLine": "rdc backup retention preview accounting",
+          "ok": true,
+          "summary": "accounting: next sweep deletes 3 daily snapshots, frees 1.4 GiB; keeps 7 daily, 4 weekly, 6 monthly"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "backup_retention_preview",
+              "input": {
+                "repo-ref": "accounting"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-retention-compliance-01",
+              "output": "accounting: next sweep deletes 3 daily snapshots, frees 1.4 GiB; keeps 7 daily, 4 weekly, 6 monthly"
+            }
+          ]
+        },
+        {
+          "textChars": 107
+        }
+      ]
+    }
+  ]
+}

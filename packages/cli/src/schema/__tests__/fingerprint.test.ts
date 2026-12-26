@@ -6,7 +6,13 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { digestForPointer, redactClone, shortFingerprint } from '../fingerprint.js';
+import {
+  digestForPointer,
+  redactClone,
+  redactCloneForTransmission,
+  shortFingerprint,
+  stripFingerprintSuffix,
+} from '../fingerprint.js';
 
 describe('fingerprint', () => {
   const sampleConfig = {
@@ -140,5 +146,27 @@ describe('fingerprint', () => {
     expect(nullFp).not.toBe(strFp);
     expect(nullFp).not.toBe(undFp);
     expect(strFp).not.toBe(undFp);
+  });
+
+  it('redactCloneForTransmission carries no fingerprint suffix, redactClone keeps it', () => {
+    const local = JSON.stringify(redactClone(sampleConfig));
+    expect(local).toMatch(/<redacted:[a-z]+>:[0-9a-f]{8}/);
+    const outgoing = redactCloneForTransmission(sampleConfig);
+    const text = JSON.stringify(outgoing);
+    expect(text).not.toMatch(/<redacted:[^>]+>:/);
+    expect(outgoing.credentials.cfDnsApiToken).toBe('<redacted:secret>');
+    expect(outgoing.resources.machines['web-1'].ip).toBe('<redacted:pii>');
+    expect(outgoing.resources.machines['web-1'].port).toBe(22);
+  });
+
+  it('stripFingerprintSuffix strips stubs in strings and nested values only', () => {
+    expect(stripFingerprintSuffix('<redacted:secret>:abc12345')).toBe('<redacted:secret>');
+    expect(stripFingerprintSuffix('key <redacted:pii>:0123abcd end')).toBe(
+      'key <redacted:pii> end'
+    );
+    expect(stripFingerprintSuffix('plain:abc12345')).toBe('plain:abc12345');
+    expect(stripFingerprintSuffix({ a: ['<redacted:secret>:abc12345', 3, null] })).toEqual({
+      a: ['<redacted:secret>', 3, null],
+    });
   });
 });

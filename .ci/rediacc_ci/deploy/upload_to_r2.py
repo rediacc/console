@@ -34,15 +34,15 @@ THREE PROGRAMS ARE SPAWNED, EACH FOR A MEASURED REASON
 `basename` IS THE ONE EXTERNAL THE PORT DOES NOT SPAWN. `os.path.basename` differs from the binary only for a path with a trailing slash or an empty argument, and every argument here is a glob expansion of `<dir>/rdc-*`, which can be neither.
 
 --------------------------------------------------------------------------
-FOUR DEFECTS IN THE TWIN, ALL REPRODUCED RATHER THAN REPAIRED (the one behaviour NOT reproduced is the non-string tracker entry, named below)
+FOUR DEFECTS IN THE TWIN: DEFECTS 1, 3 AND 4 ARE REPAIRED, 2 IS REPRODUCED (the non-string tracker entry is a further delta, named below)
 --------------------------------------------------------------------------
-This wave's acceptance rule is agreement with the LIVE twin, so each is carried, named as a constant so a test can pin it, and reported to the driver.
+Defect 2 is carried, named as a constant so a test can pin it. Defect 1 (an empty cli dir) is refused, and defects 3 and 4 destroy the retention history on a failed or unreadable tracker and are repaired: see each one.
 
 One neighbouring behaviour is NOT reproduced: a tracker that is valid JSON but holds a non-string entry keeps its other entries (a Rule-T delta, review finding 12f71bd1.1, at `update_versions_tracker`). Defect 4 below is the different case of a tracker that is not JSON at all.
 
-DEFECT 1, `AN_EMPTY_CLI_DIR_PUBLISHES_A_POINTER`. A `dist/cli/` that EXISTS and holds no `rdc-*` and no `manifest.json` uploads nothing, then still writes
-`cli/<channel>/latest.json` = `{"version":"<V>"}` and prints
-`CLI: uploaded to cli/v<V>/ + cli/<channel>/`. Every installer and every auto-updater on that channel then resolves to a version with zero binaries. The summary prints `Artifacts uploaded: 0` on the line below and nothing acts on it. This is the same harm the bump-none guard at the top of the same file exists to prevent, arriving by a different door. Driven 2026-09-13.
+REPAIRED DEFECT 1 (formerly `AN_EMPTY_CLI_DIR_PUBLISHES_A_POINTER`). A `dist/cli/` that EXISTS and holds no `rdc-*` and no `manifest.json` used to upload nothing, then still write
+`cli/<channel>/latest.json` = `{"version":"<V>"}` and print
+`CLI: uploaded to cli/v<V>/ + cli/<channel>/`, so every installer and every auto-updater on that channel resolved to a version with zero binaries. `_upload_cli` now refuses that directory with exit 1 before any write.
 
 DEFECT 2, `AN_UNANSWERED_COUNT_READS_AS_SEALED_BUT_EMPTY`. When the sentinel exists and `rsv_binary_count` CANNOT ANSWER (AccessDenied, a 5xx, an expired token), the guard reports the release as corrupt and tells the operator to run `scripts/ops/scrub-sentinel.sh v<V> --execute`, which destroys the sentinel of a perfectly healthy sealed release. The library goes to explicit trouble
 to avoid this: its own comment at `release-state-validator.sh:161-166` says the `|| echo 0` was removed because "callers run under `set -e`, so a failed probe now aborts them instead of feeding them a fabricated zero". The abort never happens here,
@@ -50,11 +50,11 @@ because `write_once_guard ... || guard_rc=$?` suppresses errexit inside the
 function, so `bin_count` is the empty string, `[[ "" -gt 0 ]]` is false, and the
 refusal path runs. The one call site the library names in its header is the one where its protection does not hold. Driven 2026-09-13.
 
-DEFECT 3, `A_FAILED_TRACKER_READ_RESETS_THE_WINDOW`. `r2_get` is `aws s3 cp ... - 2>/dev/null || echo ""`, so "the tracker does not exist yet", "the credentials expired" and "R2 answered 500" are one empty string. `update_versions_tracker` then treats it as `[]` and OVERWRITES `versions.json`
+DEFECT 3 (REPAIRED: a tracker read that failed for any reason but an absent key now logs aws's own stderr and ends the run with status 1, writing nothing). The twin: `r2_get` is `aws s3 cp ... - 2>/dev/null || echo ""`, so "the tracker does not exist yet", "the credentials expired" and "R2 answered 500" are one empty string. `update_versions_tracker` then treats it as `[]` and OVERWRITES `versions.json`
 with a single-element list. Driven 2026-09-13 against a 22-entry tracker: the
 file came back as `["1.2.3"]`, no warning, exit 0, and the 21 versions that fell out were never passed to `cleanup_old_versions`, so their prefixes are orphaned on R2 until the nightly sweep. aws's own explanation is discarded by the `2>/dev/null`.
 
-DEFECT 4, `A_MALFORMED_TRACKER_IS_OVERWRITTEN_EMPTY`, and this one destroys data. A `cli/versions.json` that is not valid JSON (truncated, half-downloaded, or hand-edited) makes the first jq fail. Nothing stops, because
+DEFECT 4 (REPAIRED: a tracker that is not a JSON array logs one error naming it and ends the run with status 1, writing nothing; the twin's behaviour follows). This one destroyed data. A `cli/versions.json` that is not valid JSON (truncated, half-downloaded, or hand-edited) makes the first jq fail. Nothing stops, because
 `CLI_PRUNED=$(update_versions_tracker ...)` is an ASSIGNMENT and bash does not
 apply errexit inside a command substitution whose value is assigned. Measured on bash 5.3.9, 2026-09-13, isolated from this script:
 
@@ -99,7 +99,7 @@ A SEALED RERUN PUBLISHES THE SEALED CHECKSUMS. When the guard answers 10, `cli/v
 
 THE TRACKER NEVER PRUNES A PROMOTION CANDIDATE. On either release channel, a version that falls out of the 20-version window but is newer than stable (`check_soak_period.in_walk`, so `check_soak_period` may still select it) keeps its `cli/v<V>/` (and its snapshot) and stays in `cli/versions.json` after the window; with the stable manifest unreadable, nothing is pruned. Pruning such a version starved stable: its versioned prefix and snapshot were gone, so the promote could not select it. The rule first ran only with `SNAPSHOT_VERSION` set, which kept the twin comparison byte-identical on a run without one; that was the only reason, and `cli/versions.json` is shared by both channels, so a stable or snapshot-less edge run pruned the same candidates (#32c67de3). It is unconditional now, and the one call the twin comparison gains, a read of `cli/stable/manifest.json` before pruning, is declared in `test_the_retention_window_prunes_and_deletes`.
 
-K=5 LEDGER: `.ci/shadow/w7p6-upload-to-r2.observations.jsonl`.
+K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 """
 
 from __future__ import annotations
@@ -140,11 +140,15 @@ REQUIRED_CREDENTIALS = (
     "CLOUDFLARE_R2_ENDPOINT",
 )
 
-# The four defects in the module docstring, named so a test can pin each by name instead of restating the sentence.
-AN_EMPTY_CLI_DIR_PUBLISHES_A_POINTER = True
+# aws's words for a key that is not there (`head-object` 404, the S3 `NoSuchKey` code, "The specified key does not exist"). Anything else a failed `cp` says is a failure, not an absence.
+_ABSENT_KEY = re.compile(
+    r"\b404\b|NoSuchKey|no such key|key does not exist|Not Found", re.IGNORECASE
+)
+# A missing BUCKET is a failure whatever else the message says: the tracker is unreadable, not absent.
+_ABSENT_BUCKET = re.compile(r"NoSuchBucket|bucket does not exist", re.IGNORECASE)
+
+# The remaining carried defect in the module docstring, named so a test can pin it by name instead of restating the sentence.
 AN_UNANSWERED_COUNT_READS_AS_SEALED_BUT_EMPTY = True
-A_FAILED_TRACKER_READ_RESETS_THE_WINDOW = True
-A_MALFORMED_TRACKER_IS_OVERWRITTEN_EMPTY = True
 
 
 class BashExitError(Exception):
@@ -379,6 +383,29 @@ class Uploader:
             out += "\n"
         return out.rstrip("\n")
 
+    def r2_read_tracker(self, path: str) -> str:
+        """The tracker's text, `""` when the key is ABSENT, and `BashExitError(1)` when the read FAILED.
+
+        `r2_get` cannot tell the two apart (defect 3), so the tracker read keeps aws's stderr: an absent key says `404` / `does not exist` / `NoSuchKey`; anything else (an expired token, a 5xx, no network) is a failure, reported with aws's own words, because an empty tracker would be written over the real one.
+        """
+        _flush()
+        proc = awscli.run(
+            get_argv("s3://%s/%s" % (self.bucket, path), self.endpoint),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        if not proc.returncode:
+            return proc.stdout.rstrip("\n")
+        said = (proc.stderr or "").strip()
+        if _ABSENT_KEY.search(said) and not _ABSENT_BUCKET.search(said):
+            return ""
+        log.error(
+            "reading s3://%s/%s failed (exit %d); not rewriting the tracker over an unknown state%s"
+            % (self.bucket, path, proc.returncode, ": " + said if said else "")
+        )
+        raise BashExitError(1)
+
     # -- the guard ------------------------------------------------------------
 
     def write_once_guard(self, prefix: str, context: str) -> int:
@@ -412,7 +439,7 @@ class Uploader:
             log.info("[DRY-RUN] Would update %s" % tracker_path)
             return ""
 
-        existing = self.r2_get(tracker_path)
+        existing = self.r2_read_tracker(tracker_path)
         if not existing:
             existing = "[]"
 
@@ -425,14 +452,17 @@ class Uploader:
             ["jq", "--arg", "v", new_version, "if index($v) then . else [$v] + . end"],
             existing + "\n",
         )
-        # THE KEEP RULE IS `retention_contract`'s, the one housekeeping's tag retention reads too, so the two pruners agree by construction (#a5a1f981). jq stays the parser of record: a tracker it cannot read leaves `updated` empty, and the twin then writes an EMPTY tracker (DEFECT 4, reproduced: anything that is not a JSON array takes that path).
+        # THE KEEP RULE IS `retention_contract`'s, the one housekeeping's tag retention reads too, so the two pruners agree by construction (#a5a1f981). jq stays the parser of record: a tracker it cannot read leaves `updated` empty, which the twin then wrote over the real tracker as an EMPTY file (DEFECT 4, repaired: anything that is not a JSON array now ends the run with status 1 and writes nothing).
         try:
             versions = json.loads(updated) if updated else None
         except ValueError:
             versions = None
         if not isinstance(versions, list):
-            self.r2_put("", tracker_path, quiet=True)
-            return ""
+            log.error(
+                "s3://%s/%s is not a JSON array of versions; not overwriting it (fix or remove it, then re-run)"
+                % (self.bucket, tracker_path)
+            )
+            raise BashExitError(1)
         # RULE-T DELTA (review finding 12f71bd1.1). The twin's jq pipeline keeps a non-string entry (`["1.2.3", null]` stays as it is), and an earlier cut of this port emptied the whole tracker over one such entry, which erases the retention history. A tracker entry that is not a version string is dropped and every other entry is kept.
         versions = [v for v in versions if isinstance(v, str)]
         plan = retention_contract.tracker_retention_plan(versions, new_version, "", max_versions)
@@ -601,6 +631,15 @@ def parse_args(argv: list[str], argv0: str) -> dict[str, str]:
 def _upload_cli(run: Uploader, cli_dir: str) -> None:
     """The CLI section (:373-421)."""
     log.step("Uploading CLI binaries")
+    # An empty `dist/cli` would still write the channel's `latest.json`, pointing every installer at a version with no binaries behind it: refuse before any write.
+    if not any(os.path.isfile(b) for b in bash_glob(cli_dir, "rdc-*")) and not os.path.isfile(
+        os.path.join(cli_dir, "manifest.json")
+    ):
+        log.error(
+            "%s holds no rdc-* binary and no manifest.json; refusing to publish a latest.json pointer for v%s with nothing behind it"
+            % (cli_dir, run.version)
+        )
+        raise BashExitError(1)
     # The manifest text a sealed rerun publishes instead of this build's file; see the module docstring.
     sealed: str | None = None
 
@@ -636,7 +675,7 @@ def _upload_cli(run: Uploader, cli_dir: str) -> None:
     elif os.path.isfile(manifest):
         run.r2_cp(manifest, r2_path("cli", run.channel, "manifest.json"))
 
-    # `latest.json` LAST, to avoid pointing the channel at bytes not yet there. DEFECT 1 LIVES ON THIS LINE: it is unconditional, so an empty `dist/cli` publishes a pointer to a version with no binaries.
+    # `latest.json` LAST, to avoid pointing the channel at bytes not yet there. It is unconditional, and the refusal at the top of this section is what keeps an empty `dist/cli` from reaching it.
     latest = '{"version":"%s"}' % run.version
     run.r2_put(latest, r2_path("cli", run.channel, "latest.json"))
 

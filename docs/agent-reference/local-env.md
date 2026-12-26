@@ -19,16 +19,20 @@ Read this before fighting the devbox, the docker group, `account db`, the SEA lo
                     private; pulling it needs a token with `read:packages`)
     4. devbox       ONE container per worktree
 
+Setup also ensures the host inotify floors (`fs.inotify.max_user_instances=1024`, `max_user_watches=524288`, persisted in `/etc/sysctl.d/60-rediacc-inotify.conf`; `rediacc_ci.setup.inotify`), and `--check` names a host below them with the `sudo sysctl -w` fix: at the kernel default of 128 instances `tail -f` fails and every `npm run ci` dies in the selftest.
+
+`MOBILE_TOOLCHAIN=1 ./run.sh setup` also installs the mobile toolchain (Temurin JDK 21, Gradle, the Android command-line tools, platform, build-tools, emulator and one system image) under `.ci/cache/toolchain/mobile/`, one download at a time and sha256-checked against `.devcontainer/toolchain.env`; setting the flag accepts the Android SDK licences. `PYTHONPATH=.ci python3 -m rediacc_ci.setup.mobile_toolchain verify|env` checks it and prints the PATH exports. The versions move through `npm run pins -- bump toolchain:jdk|gradle|android-cmdline-tools|android-build-tools`; the API level and image flavour are operator-held (`toolchain:android-api`, `toolchain:android-image-tag`).
+
 `./run.sh devbox up|status|stop|remove|shell|logs` drives the container directly, and `./run.sh setup --check` reports what is missing without changing anything.
 
 **The devbox exists for AI agents first; for developers it is a convenience.** Restarting or recreating it to pick up an update (a new image, a new bind, a changed entrypoint) is almost always fine and needs no operator sign-off (operator ruling, 2026-09-24). `./run.sh devbox remove && ./run.sh devbox up` recreates it; a session whose own work is running inside the container finishes or pauses that work first.
 
-**One published port for the whole machine.** A shared `traefik:v3.7.16` container (`rediacc-devbox-proxy`, `rediacc_ci.core.devbox`) publishes `DEVBOX_PROXY_PORT` and routes by **Host header** to `<worktree>.localhost` (VS Code), `-account` (the whole app), `-db` and `-term` (ttyd on an attach-or-create tmux session, started by `devbox-autostart.sh`; a reload re-attaches rather than
+**One published port for the whole machine.** A shared `traefik:v3.7.20` container (`rediacc-devbox-proxy`, `rediacc_ci.core.devbox`) publishes `DEVBOX_PROXY_PORT` and routes by **Host header** to `<worktree>.localhost` (VS Code), `-account` (the whole app), `-db` and `-term` (ttyd on an attach-or-create tmux session, started by `devbox-autostart.sh`; a reload re-attaches rather than
 opening a new shell). Host routing rather than path routing is deliberate: every app keeps its own root path, so nothing needs `--server-base-path`/`base` configuration. Routes come from labels on the devbox container itself, so adding a worktree changes no proxy config. This exists because each published port needs its own manual forward on ChromeOS; now there is one -- and it is
 the ONLY one: devbox containers publish no ports at all, so the proxy is the sole ingress. `devbox status` PROBES each route and reports OK / "no backend yet", because Traefik's bare 502 names neither the service nor the reason. Servers started inside the devbox must bind `0.0.0.0` (`REDIACC_DEV_BIND`) or the proxy cannot reach them and Traefik answers 502.
 
 **The docker-group gap closes itself.** `usermod -aG docker` does not affect the shell that ran it, so the classic advice is "log out and back in". `run.sh` instead calls `reexec_with_docker_group` (`.ci/rediacc_ci/core/local_common.py`), which checks membership in `/etc/group` (NOT `id -nG`, which reports the stale groups of the current process — the very thing being worked around), proves
-`sg docker -c "docker version"` succeeds, then re-execs itself under `sg`. One hop, guarded by `REDIACC_DOCKER_GROUP_REEXEC`, after which every docker call in the run is plain `docker` rather than `sudo docker`.
+`sg docker -c "docker version"` succeeds, then re-execs itself under `sg`. Where `sg` is absent (Ubuntu 26.04 ships none, and its sudo-rs ignores `-E` and resets PATH) the same probe and re-exec go through `sudo -n -u "$USER" env PATH="$PATH" HOME="$HOME" REDIACC_DOCKER_GROUP_REEXEC=1 bash -c ...` (`dockerx.group_command`), which reads the new group from the user database. One hop, guarded by `REDIACC_DOCKER_GROUP_REEXEC`, after which every docker call in the run is plain `docker` rather than `sudo docker`.
 
 **`account db` serves sqlite-web, not Drizzle Studio, and that reversal was paid for.** Studio's local process serves only an API; its UI is hosted at local.drizzle.studio. A real browser (agent-browser) showed Chrome's Local Network Access restriction blocking that hosted page from reaching the local server -- the page says so itself -- which no proxy change can fix. sqlite-web
 serves its UI from the same origin as the data, so there is no third-party page and no permission to grant. `./run.sh account db --studio` keeps the old behaviour. Related trap: Studio's API endpoint IS `POST /`, so a redirect on `Path(/)` 307s the API; if you ever add one, scope it with `Method(\`GET\`)`.
@@ -36,7 +40,7 @@ serves its UI from the same origin as the data, so there is no third-party page 
 **One container per worktree, on a stable port.** The port block is derived from the worktree's absolute path (`derive_slot`/`find_port_block` in `.ci/rediacc_ci/core/ports.py`), so a bookmarked URL survives a reboot and two worktrees never collide. A running container is authoritative for its own ports; the `.devbox-state` file is only a cache, and the container is found by the
 `com.rediacc.devbox.worktree` label rather than by name.
 
-**A lease is a tree without a devbox.** `./run.sh worktree lease` makes a detached, locked tree under `.claude/worktrees/<id>` for a writer (verbs: `lease`, `pin`, `leases`, `land`, `gc`; `./run.sh worktree lease --help` has the options). It brings up no devbox, no tmux and no branch. Submodules are linked at their gitlinks, and the seed is `node_modules` by `cp -al`, `.ci/cache/toolchain`, `.ci/cache/bin` and `.venv` by symlink, `private/renet/bin` and `private/bin` by `cp -al`, `packages/shared/dist` copied when `packages/shared` is clean in the main tree and built in the lease otherwise, and `packages/e2e-tests/.env*` copied with their modes. The tree is capped by `writer_cap`, finished and unlanded trees included, so an unlanded tree is the pressure to land. A commit in it is pinned under `refs/worktrees/<id>` by the `post-commit` shim, and the pin never leaves the machine. Landing is the lead's, from the main checkout, through the lines `./run.sh worktree land <id>` prints; `./run.sh worktree gc --write` removes only a tree with nothing dirty and nothing unlanded, and the tree's ignored output (a log, a `.ci/cache` run, an edited `.env`) goes with it. The `/tmp` clone of this origin that older notes recommend for a pristine tree is refused (`block_origin_clone`).
+**A lease is a tree without a devbox.** `./run.sh worktree lease` makes a detached, locked tree under `.claude/worktrees/<id>` for a writer (verbs: `lease`, `pin`, `leases`, `land`, `refresh`, `commit`, `gc`, `hold`, `unhold`; `./run.sh worktree lease --help` has the options). It brings up no devbox, no tmux and no branch. Submodules are linked at their gitlinks, and the seed is `node_modules` by `cp -al`, `.ci/cache/toolchain`, `.ci/cache/bin` and `.venv` by symlink, `private/renet/bin` and `private/bin` by `cp -al`, `packages/shared/dist` copied when `packages/shared` is clean in the main tree and built in the lease otherwise, and `packages/e2e-tests/.env*` copied with their modes. No count of trees on disk refuses a lease (agent/plans/PLAN-unlimited-writers.md); `gc` collects the landed ones, and the Stop hook blocks on an unlanded one. A commit in it is pinned under `refs/worktrees/<id>` by the `post-commit` shim, and the pin never leaves the machine. A writer commits in it with `./run.sh worktree commit --msg <file> -- <paths>`, and `python3 .claude/hooks/stop/worklist.py --plan-boxes <plan>` prints each open box's ready `Plan-Box:` trailer. Landing is the lead's, from the main checkout, through `./run.sh worktree land <id> --all --me <me>` (`land <id>` alone is the dry reading, a lease cut on a moved gitlink is refused, and `./run.sh worktree refresh <id>` moves a lease onto the live tip); `./run.sh worktree gc --write` removes only a tree with nothing dirty and nothing unlanded, and the tree's ignored output (a log, a `.ci/cache` run, an edited `.env`) goes with it. A finished lease that must not land yet is parked with `./run.sh worktree hold <id> --item <worklist id> --reason <text>`: the Stop hook then lists it as one advisory line instead of blocking, `gc` keeps the tree, and the hold ends the moment the named item is ticked or gone (`unhold <id>` removes it sooner). The `/tmp` clone of this origin that older notes recommend for a pristine tree is refused (`block_origin_clone`).
 
 **The container runs as the host operator.** The published image keeps its `vscode` user at UID/GID 7111, because renet's hub runs the same image and chowns its workspaces to `config.RediaccUID`.
 So `devbox_ensure_uid_image` (`rediacc_ci.core.devbox`) derives a thin local image, `rediacc/devbox:uid<UID>-gid<GID>-<base id 12>-<Dockerfile.uid sha256 12>`, from `.devcontainer/Dockerfile.uid`, which renumbers `vscode` to the host ids and chowns `/home/vscode`, `/opt/openvscode-server` and `/go` at BUILD time.
@@ -46,13 +50,15 @@ It runs once per operator per base image (501 s measured 2026-09-27: 337 s of ch
 
 The repo is bind-mounted at its IDENTICAL host path (never `/workspace`): a git worktree's gitdir link is absolute, and a nested `docker -v $(pwd)` is resolved by the host daemon. `~/.gitconfig`, `~/.git-credentials`, `~/.config/gh`, `~/.claude`, `~/.claude.json` and `~/.config/rediacc` are bound in by name.
 
-**The devbox reads its Bitwarden Secrets Manager token at shell start, and never holds a copy.** `.devcontainer/devbox-bws.sh` is bound read-only to `/etc/profile.d/zz-devbox-bws.sh` (`devbox_script_binds` in `rediacc_ci.core.devbox`), so every login shell (`bash -l`, `docker exec <devbox> bash -lc`, the ttyd tmux session) exports `BWS_ACCESS_TOKEN` from the token-only file `~/.config/rediacc/bws-access-token`. The rdc CLI's `~/.config/rediacc` is bound read-write, and that one file is bound READ-ONLY on top of it, so a CLI or E2E run in the container can neither delete nor rewrite it. Only that one line is read and xtrace is suspended around it, so the value is in no image layer, no `docker inspect` Config.Env or label, no tracked file and no log, and a rotated token reaches the next shell without a recreate. A non-login shell (a VS Code terminal by default) does not run it. A container created before a bind existed lacks it for good (including a host directory created after the container), so `devbox up` (and `./run.sh setup`) recreates on a missing bind under the same `--no-rehost`/`DEVBOX_NO_REHOST=1` opt-out as hostname drift.
+**The devbox reads its Bitwarden Secrets Manager token at shell start, and never holds a copy.** `.devcontainer/devbox-bws.sh` is bound read-only to `/etc/profile.d/zz-devbox-bws.sh` (`devbox_script_binds` in `rediacc_ci.core.devbox`), so every login shell (`bash -l`, `docker exec <devbox> bash -lc`, the ttyd tmux session) exports `BWS_ACCESS_TOKEN` from the token-only file `~/.config/rediacc/bws-release-token`. The rdc CLI's `~/.config/rediacc` is bound read-write, and that one file is bound READ-ONLY on top of it, so a CLI or E2E run in the container can neither delete nor rewrite it. Only that one line is read and xtrace is suspended around it, so the value is in no image layer, no `docker inspect` Config.Env or label, no tracked file and no log, and a rotated token reaches the next shell without a recreate. A non-login shell (a VS Code terminal by default) does not run it. A container created before a bind existed lacks it for good (including a host directory created after the container), so `devbox up` (and `./run.sh setup`) recreates on a missing bind under the same `--no-rehost`/`DEVBOX_NO_REHOST=1` opt-out as hostname drift.
 
 **`node_modules` is not shared between host and container** — the host and the image have different glibc versions, and `install:natives` builds against whichever one it runs on. `REDIACC_NPM_RUNTIME` is part of the `ensure_deps` stamp so switching sides forces one honest reinstall instead of a loader error.
 
 ## Backup refs on GitLab
 
-Unpushed work gets an off-machine copy under `refs/backup/<branch>/` on the repository's own GitLab project (Design G of `agent/plans/PLAN-local-first-delivery.md`). The refs are a backup, never a publication: nothing on that project counts as pushed.
+Unpushed work gets an off-machine copy as ordinary branches on the repository's own GitLab project, written by one worker, `rediacc_ci.dev.gitlab_backup` (operator ruling ASKED:2026-12-16T09:07Z): every Stop hook run and the hourly `rediacc_ci.ops.gitlab_mirror` job call it, and it pushes the development branch (as `development` and under its real name), the landing branch, `main` fast-forwarded to `origin/main`, and `wip/<lease>` for each lease with unlanded commits, for console, renet, account and elite. A rewritten tip keeps the old one as `snapshot/<name>/<stamp>`, no branch-health rule applies, and the pre-push hook still refuses a secret shape or a session link. The hourly job adds a divergence report for `main` and never pushes. The branches are a backup, never a publication: nothing on that project counts as pushed.
+
+The `refs/backup/<branch>/*` verbs below are the older local-first design (Design G of `agent/plans/PLAN-local-first-delivery.md`) and no longer feed the GitLab copy; they stay for restoring refs already pushed.
 
 ### Ref kinds
 
@@ -82,6 +88,7 @@ Each repository's `gitlab` remote is pinned to `https://gitlab.rediacc.io<path>`
 | `private/renet` | `/rediacc-org/github/renet.git` |
 | `private/account` | `/rediacc-org/github/account.git` |
 | `private/elite` | `/rediacc-org/github/elite.git` |
+| `private/ai-lab` | `/rediacc-org/github/ai-lab.git` |
 
 `rediacc_ci.setup.backup_remotes` adds the submodule remotes during setup. The pre-push hook refuses `refs/backup/**` to any other URL (`origin` included) and refuses a push that mixes backup refs with other refs.
 
@@ -101,7 +108,7 @@ Every "is it published" question in the tree (`--not --remotes`, the pre-push se
 | `prune [--write]` | Lists the `daily-*` and `pre-rewrite-*` refs past retention; `--write` deletes them in one atomic push. `live` is never deleted |
 | `status [--cached]` | Exit 1 when `live` trails HEAD by more than 50 commits, or when the oldest commit it lacks is more than 6 h old. `--cached` reads the oid the last sync recorded, with no network |
 
-A restore is checked out in the operator's own tree, and an agent's second tree comes from a lease. The Stop hook's `backup-lag` advisory runs `status --cached`.
+A restore is checked out in the operator's own tree, and an agent's second tree comes from a lease. The Stop hook reports a failed GitLab backup run from `gitlab_backup --status`.
 
 ### Leases
 
@@ -146,7 +153,7 @@ ln -sf "../share/rediacc/bin/rdc" ~/.local/bin/rdc
 
 After that, `rdc` from any terminal is the binary, with no dev-wrapper output.
 
-The binary enforces licensing like every other build: repo create and fork issue a repository licence, so the demo config needs the account server and a subscription token (`rdc subscription login`).
+The binary enforces licensing like every other build: repo create and fork issue a repository licence, so the demo config needs the account server and a subscription token (`rdc auth login`).
 
 URL anatomy (`demo-stackoverflow`); forks add the `-fork-<TAG>` infix:
 
@@ -206,7 +213,7 @@ recovery)."
 
 ```bash
 ./rdc.sh --config <prod-config> repo push <repo> --to <fresh-machine>
-./rdc.sh --config <prod-config> backup restore <repo> --as <repo> -m <fresh-machine> --up
+./rdc.sh --config <prod-config> backup restore <repo>@<fresh-machine> --as <repo> -m <fresh-machine> --up
 ```
 
 The production ed25519 public key comes from Bitwarden (`.ci/config/bws-secret-map.json`) through `./rdc.sh`, which supplies `ACCOUNT_ED25519_PUBLIC_KEY` to the renet build. No paste and no `ACCOUNT_ED25519_PUBLIC_KEY=` prefix are needed, and a renet build without the key fails instead of baking a wrong one. GitHub secrets are write-only and the account API serves no public URL for the key, so the store is the only source. The key reaches `private/renet/pkg/license/keys.ProductionPublicKey` via ldflags; the key must match the account server that issued the licenses on the test machines, or prod-signed licenses fail validation as `invalid_signature`. `go version -m private/renet/bin/renet` shows `ProductionPublicKey=` when it is baked.
@@ -229,8 +236,7 @@ In CI the spec is one unit of the `test-account-e2e` lane (`.ci/config/shards/te
 The runner then reads Playwright's report and fails the leg unless the `@real-provider` test ran with status `expected`: a skip, a failure and a pass on retry all count against it.
 
 The lock file also records whether the pinned extension returns PRF (`bitwarden.providesPrf`). The spec compares that with what the extension answers and runs the matching walk; when the two differ it fails with the steps to take, first of them flipping the field.
-`check:ci-real-provider-pins` fails a pull request when either pin is behind a stable upstream release that is past the release-age window, and names the bump command (`npm run real-provider:bump` in `private/account/e2e`).
-What that means, the bump procedure, the launch flags and the `agent-browser --extension` form for probing by hand are in [private/account/e2e/README.md](../../private/account/e2e/README.md), section *Real provider*.
+`check:ci-pin-freshness` fails a pull request when either pin (`real-provider:bitwarden`, `real-provider:vaultwarden`) is behind a stable upstream release that is past the release-age window, and names the bump command (`npm run real-provider:bump` in `private/account/e2e`). What that means, the bump procedure, the launch flags and the `agent-browser --extension` form for probing by hand are in [private/account/e2e/README.md](../../private/account/e2e/README.md), section *Real provider*.
 
 ## Run Functions (escape hatch, debugging only)
 
@@ -250,7 +256,7 @@ rdc run -f container_restart -m <machine> --param repository=<repo> --param cont
 | `python3 -m rediacc_ci.ops.deploy_bench` (run with `PYTHONPATH=.ci`) | Deploy account worker to `bench-eu.rediacc.cloud` (internal-only D1 testing env) |
 | `python3 -m rediacc_ci.ops.reset_bench` (run with `PYTHONPATH=.ci`) | Wipe bench D1 + R2 + worker secrets |
 | `python3 -m rediacc_ci.ops.backup_d1` (run with `PYTHONPATH=.ci`) | Export production/edge D1 databases to `.backups/` |
-| `python3 -m rediacc_ci.ops.bench_access add-current\|list\|add\|remove\|clear\|disable` (run with `PYTHONPATH=.ci`) | Bench IP allowlist: one zone WAF rule, 5 IPs at most, oldest evicted, each IP expires 7 days after it was added (stamp kept in the rule description, refreshed by re-adding); IPv6 is stored as the /64 prefix (a hand CIDR only /64 to /128), and under WSL `add-current` also asks the Windows host for its egress addresses; a 403 from a bench host means run `add-current` (the two health paths stay open for `ops-telemetry-probe.yml`). `npm run ci:quick` runs `preflight` first: it probes bench from here and from the Windows host and runs `add-current` only on a 403, skips under `CI=true`, and never fails the run |
+| `python3 -m rediacc_ci.ops.bench_access add-current\|list\|add\|remove\|clear\|disable` (run with `PYTHONPATH=.ci`) | Bench IP allowlist: one zone WAF rule, 5 IPs at most, oldest evicted, each IP expires 3 days after it was added (stamp kept in the rule description, refreshed by re-adding); IPv6 is stored as the /64 prefix (a hand CIDR only /64 to /128), and under WSL `add-current` also asks the Windows host for its egress addresses; a 403 from a bench host means run `add-current` (the two health paths stay open for `ops-telemetry-probe.yml`, and GET `portal/me` for the ops-health Worker). `npm run ci:quick` runs `preflight` first: it probes bench from here and from the Windows host and runs `add-current` only on a 403, skips under `CI=true`, and never fails the run |
 | `rediacc_ci.ops.cf_auth` | Shared Cloudflare auth helpers for the bench and backup operator scripts |
 
 ### DMARC reports (the ops-health `dmarc` check)
@@ -293,6 +299,7 @@ Secret rotation lives in `private/account/scripts/rotation/` (private submodule)
 | `delete <slug> [--force]` | `inactive → deleted` (permanent) |
 | `sweep` | Run deactivate + delete for everything past its eligibility window |
 | `history [<slug>]` | Audit log of every rotation event |
+| `address add-current [--apply]` | Show (or write) the address list of the rotation key `rotation-cf` with this machine in it, after its internet address changed. Changes nothing else on the key. Needs `CF_BREAK_GLASS=1` |
 
 Slugs: `ses-eu`, `ses-us`, `ses-asia`, `ses-bench`, `cf-cd`, `cf-r2`, `cf-r2-media`, `cf-breakpoint`, `turnstile`, `turnstile-bench`, `otlp-eu`, `otlp-us`, `otlp-asia`, `otlp-bench`, `dkim-notify`.
 
@@ -304,10 +311,10 @@ that job's environment is readable by that human, and `cf-cd` would make one deb
 `dkim-notify` is the BYODKIM RSA-2048 keypair applied to every regional SES identity for `notify.rediacc.cloud`. One private key, one Cloudflare TXT record at `<selector>._domainkey.notify.rediacc.cloud`, three SES regions (eu/us/asia). To rotate, stage the PEM via `DKIM_NOTIFY_PRIVATE_KEY_PATH=<path>` and run `./run.sh rotation rotate dkim-notify`. The tool publishes the DNS, applies
 the key to all three regions, smoke-tests propagation, and updates the manifest atomically. If `DKIM_NOTIFY_PRIVATE_KEY_PATH` is unset, a fresh keypair is generated in-memory (acceptable for bench experiments only — production rotations must stage the PEM so the key can be backed up to 1Password before the process exits).
 
-Auth: `AWS_IAM_ADMIN_ACCESS_KEY_ID`/`AWS_IAM_ADMIN_SECRET_ACCESS_KEY` for AWS IAM admin, `CLOUDFLARE_API_TOKEN` (or `CF_GLOBAL_API_KEY`+`CF_EMAIL`) for Cloudflare, authenticated `gh` CLI for GitHub secrets.
+Auth: `AWS_OPS_ACCESS_KEY_ID`/`AWS_OPS_SECRET_ACCESS_KEY` for AWS IAM and `CF_GLOBAL_API_KEY`+`CF_EMAIL` for Cloudflare, both bound by the `rotation` profile from the separate `admin` Bitwarden project through `~/.config/rediacc/bws-admin-token` (operator-created, never by an agent), `CLOUDFLARE_API_TOKEN` as the scoped alternative, authenticated `gh` CLI for GitHub secrets.
 
 `rediacc_ci.ops.deploy_bench` runs under the `deploy-bench-eu` Bitwarden profile and runs `rotation check --for=bench` as a preflight, so a stale bench credential cannot ship a dead key.
 The check has three outcomes (0 in sync, 1 drift, 2 could not check) and the deploy refuses the secrets push on anything but 0.
 
-`rotation check` reads the observability host's OTLP basicauth user names over plain OpenSSH, with no `rdc` login: `OBS_READER_SSH_KEY_B64` (the base64 of the machine's existing private key), `OBS_READER_SSH_KNOWN_HOSTS` (the pinned known_hosts lines) and `OBS_READER_SSH_TARGET` (`user@host[:port]`), bound by the `rotation` and `deploy-bench-eu` profiles.
+`rotation check` reads the observability host's OTLP basicauth user names over plain OpenSSH, with no `rdc` login: `OBS_READER_SSH_KEY_B64` (the base64 of the machine's existing private key), `OBS_READER_SSH_KNOWN_HOSTS` (the pinned known_hosts lines) and `OBS_READER_SSH_TARGET` (`user@host[:port]`), bound by the `rotation-reads` (which `./run.sh rotation` binds beside `rotation`) and `deploy-bench-eu` profiles.
 An absent value, a host-key mismatch or a refused key is a could-not-check finding that names its cause, never drift and never a skip.

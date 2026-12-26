@@ -2,22 +2,33 @@ import { DEFAULTS, NETWORK_DEFAULTS } from '@rediacc/shared/config';
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { type Command, Option } from 'commander';
 import { t } from '../../i18n/index.js';
+import { confirmLicenseContact } from '../../services/account/license-contact.js';
+import { removalNote, removeMachineAndPlace } from '../../services/account/licensed-machines.js';
 import { configService } from '../../services/config/config-resources.js';
 import { outputService } from '../../services/core/output.js';
 import { setExitCode } from '../../services/core/request-context.js';
 import { pendingExitCode, runCommandJob } from '../../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
-import { addExistingMachine } from '../../services/machine/add-existing.js';
 import { machineConnections } from '../../services/machine/machine-connection.js';
 import { guardMachineRemoval } from '../../services/machine/machine-remove-guard.js';
 import { pushInfraConfig } from '../../services/provision/infra-provision.js';
 import { acquireRemoteRenet, readSSHKey } from '../../services/renet/renet-execution.js';
 import { REMOTE_RENET_PATH } from '../../services/renet/renet-provisioner.js';
 import { deployAllRepoKeys } from '../../services/repo/repo-key-deployment.js';
-import type { OutputFormat } from '../../types/index.js';
+import { ERROR_CODES } from '../../types/errors.js';
+import { EXIT_CODES, type OutputFormat } from '../../types/index.js';
+import { CliExitError } from '../../utils/cli-exit-error.js';
 import { handleError } from '../../utils/errors.js';
-import { classifyKeyChange, scanHostKeys, shortFingerprint } from '../../utils/host-keys.js';
+import {
+  classifyKeyChange,
+  fingerprint,
+  identityFingerprint,
+  scanHostKeys,
+  shortFingerprint,
+} from '../../utils/host-keys.js';
+import { registerAdd } from './add.js';
 import { convergeAfterSetup } from './converge.js';
+import { registerFingerprint } from './fingerprint.js';
 import { reposOn, settleMachineRepos } from './provision.js';
 
 /** Exported for tests: re-deploy repo keys, re-apply access keys, and push infra after a successful setup. */
@@ -57,7 +68,7 @@ export async function postSetupMachineTasks(name: string, debug?: boolean): Prom
     const postSetupMachine = postSetupConfig.machines[name];
     if (postSetupMachine?.infra?.baseDomain) {
       outputService.info(t('commands.machine.provision.configuringInfra', { name }));
-      await pushInfraConfig(name, { debug });
+      await pushInfraConfig(name, { debug, onRefusal: 'warn' });
     }
   } catch {
     // push-infra failure is non-fatal during setup
@@ -100,58 +111,148 @@ function reportKeyChanges(machineName: string, previous: string, scanned: string
 async function scanSingleMachine(machineName: string): Promise<void> {
   const machine = await configService.getLocalMachine(machineName);
   const previous = machine.knownHosts ?? '';
-  const keyscan = scanHostKeys(machine.ip, machine.port ?? DEFAULTS.SSH.PORT);
-  if (keyscan) {
-    await configService.updateMachine(machineName, { knownHosts: keyscan });
-    reportKeyChanges(machineName, previous, keyscan);
-  } else {
-    outputService.warn(t('commands.machine.scanKeys.noKeys', { name: machineName }));
+  let keyscan: string;
+  try {
+    keyscan = await scanHostKeys(machine.ip, machine.port ?? DEFAULTS.SSH.PORT);
+  } catch (error) {
+    // The scan is this command's whole purpose: a failed one exits nonzero (NETWORK_ERROR), so a script or CI step can see it.
+    throw new CliExitError(ERROR_CODES.NETWORK_ERROR, scanFailure(machineName, error), {
+      retryable: true,
+    });
+  }
+  await configService.updateMachine(machineName, { knownHosts: keyscan });
+  reportKeyChanges(machineName, previous, keyscan);
+}
+
+/**
+ * What a `--dry-run` scan read from one machine, written nowhere. `fingerprint` is the identity
+ * fingerprint the account server records (identityFingerprint); `knownHosts` the lines a confirming
+ * admin writes into the config; each key carries what a real scan would do to its pin.
+ */
+export interface HostKeyReport {
+  name: string;
+  fingerprint: string;
+  knownHosts: string;
+  keys: { type: string; fingerprint: string; change: 'pinned' | 'unchanged' | 'replaced' }[];
+}
+
+function hostKeyReport(name: string, previous: string, keyscan: string): HostKeyReport {
+  return {
+    name,
+    fingerprint: identityFingerprint(keyscan) ?? '',
+    knownHosts: keyscan,
+    keys: classifyKeyChange(previous, keyscan).map((c) => ({
+      type: c.type,
+      fingerprint: fingerprint(c.newKey),
+      change: c.kind,
+    })),
+  };
+}
+
+function printReportTable(report: HostKeyReport): void {
+  for (const key of report.keys) {
+    outputService.print(`${report.name}  ${key.type.padEnd(22)} ${key.fingerprint}  ${key.change}`);
   }
 }
 
-async function scanAllMachines(): Promise<void> {
+/**
+ * `scan-keys <name> --dry-run`: read the host keys and print them with their fingerprints, leaving
+ * the config alone. The web console runs this through the executor (Design F3): the scan is a
+ * report a member sends to the account server, and an admin confirms the fingerprint before the
+ * lines are written.
+ */
+async function dryRunSingleMachine(machineName: string, format: OutputFormat): Promise<void> {
+  const machine = await configService.getLocalMachine(machineName);
+  let keyscan: string;
+  try {
+    keyscan = await scanHostKeys(machine.ip, machine.port ?? DEFAULTS.SSH.PORT);
+  } catch (error) {
+    throw new CliExitError(ERROR_CODES.NETWORK_ERROR, scanFailure(machineName, error), {
+      retryable: true,
+    });
+  }
+  const report = hostKeyReport(machineName, machine.knownHosts ?? '', keyscan);
+  if (format === 'table') printReportTable(report);
+  else outputService.print(report, format);
+}
+
+async function dryRunAllMachines(format: OutputFormat): Promise<void> {
   const machines = await configService.listMachines();
-  let scanned = 0;
+  const rows: (HostKeyReport | ScanKeysRow)[] = [];
+  const failed: string[] = [];
+  for (const m of machines) {
+    try {
+      const keyscan = await scanHostKeys(m.config.ip, m.config.port ?? DEFAULTS.SSH.PORT);
+      const report = hostKeyReport(m.name, m.config.knownHosts ?? '', keyscan);
+      if (format === 'table') printReportTable(report);
+      rows.push(report);
+    } catch (error) {
+      outputService.warn(scanFailure(m.name, error));
+      failed.push(scanFailure(m.name, error));
+      rows.push({
+        name: m.name,
+        ok: false,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+  if (failed.length > 0) outputService.fail(EXIT_CODES.NETWORK_ERROR, failed.join('; '));
+  if (format !== 'table') outputService.print(rows, format);
+}
+
+/** The "could not scan" line with the scan's own reason appended. */
+function scanFailure(name: string, error: unknown): string {
+  const reason = error instanceof Error ? error.message : String(error);
+  return `${t('commands.machine.scanKeys.noKeys', { name })}: ${reason}`;
+}
+
+/** One machine's outcome in the all-machines scan; `-o json` prints these rows. */
+interface ScanKeysRow {
+  name: string;
+  ok: boolean;
+  error?: string;
+}
+
+async function scanAllMachines(format: OutputFormat): Promise<void> {
+  const machines = await configService.listMachines();
+  const rows: ScanKeysRow[] = [];
   for (const m of machines) {
     try {
       const previous = m.config.knownHosts ?? '';
-      const keyscan = scanHostKeys(m.config.ip, m.config.port ?? DEFAULTS.SSH.PORT);
-      if (keyscan) {
-        await configService.updateMachine(m.name, { knownHosts: keyscan });
-        // Stay one line per machine in the bulk case unless a pin was actually replaced, which is worth interrupting the summary for.
-        if (classifyKeyChange(previous, keyscan).some((c) => c.kind === 'replaced')) {
-          reportKeyChanges(m.name, previous, keyscan);
-        } else {
-          outputService.info(t('commands.machine.scanKeys.keysScanned', { name: m.name }));
-        }
-        scanned++;
+      const keyscan = await scanHostKeys(m.config.ip, m.config.port ?? DEFAULTS.SSH.PORT);
+      await configService.updateMachine(m.name, { knownHosts: keyscan });
+      // Stay one line per machine in the bulk case unless a pin was actually replaced, which is worth interrupting the summary for.
+      if (classifyKeyChange(previous, keyscan).some((c) => c.kind === 'replaced')) {
+        reportKeyChanges(m.name, previous, keyscan);
+      } else {
+        outputService.info(t('commands.machine.scanKeys.keysScanned', { name: m.name }));
       }
-    } catch {
-      outputService.warn(t('commands.machine.scanKeys.noKeys', { name: m.name }));
+      rows.push({ name: m.name, ok: true });
+    } catch (error) {
+      outputService.warn(scanFailure(m.name, error));
+      rows.push({
+        name: m.name,
+        ok: false,
+        error: error instanceof Error ? error.message : String(error),
+      });
     }
   }
-  outputService.success(
-    t('commands.machine.scanKeys.completed', { count: scanned, total: machines.length })
-  );
-}
-
-/** `machine add <name>`, register an existing SSH-reachable machine. */
-function registerAdd(machine: Command): void {
-  machine
-    .command('add')
-    .argument('<name>', t('options.name'))
-    .summary(t('commands.machine.add.descriptionShort'))
-    .description(t('commands.machine.add.description'))
-    .requiredOption('--ip <address>', t('options.machineIp'))
-    .requiredOption('--user <username>', t('options.sshUser'))
-    .option('--port <port>', t('options.sshPort'), '22')
-    .action(async (name: string, options: { ip: string; user: string; port: string }) => {
-      try {
-        await addExistingMachine(name, options);
-      } catch (error) {
-        handleError(error);
-      }
-    });
+  const scanned = rows.filter((r) => r.ok).length;
+  // Any machine that failed makes the run fail, after every machine was tried. Recorded before the summary line or the JSON rows print (the rows only print in json/yaml formats; the table prints the summary and the per-machine warnings), so the JSON envelope says success:false and names each failed machine beside the rows.
+  const failed = rows.filter((r) => !r.ok);
+  if (failed.length > 0) {
+    outputService.fail(
+      EXIT_CODES.NETWORK_ERROR,
+      failed.map((r) => scanFailure(r.name, r.error)).join('; ')
+    );
+  }
+  if (format === 'table') {
+    outputService.success(
+      t('commands.machine.scanKeys.completed', { count: scanned, total: machines.length })
+    );
+  } else {
+    outputService.print(rows, format);
+  }
 }
 
 /** `machine remove <name>`, deregister a machine from the config. */
@@ -159,6 +260,7 @@ function registerRemove(machine: Command): void {
   machine
     .command('remove')
     .argument('<name>', t('options.name'))
+    .summary(t('commands.machine.remove.descriptionShort'))
     .description(t('commands.machine.remove.description'))
     .option('-y, --yes', t('options.yes'))
     .option('--force', t('commands.machine.remove.forceOption'))
@@ -172,13 +274,15 @@ function registerRemove(machine: Command): void {
           await guardMachineRemoval(name, options.force, options.archiveRepos === true);
           if (!options.yes) {
             const { askConfirm } = await import('../../utils/prompt.js');
-            const confirmed = await askConfirm(t('commands.machine.remove.confirm', { name }));
+            const confirmed = await askConfirm(
+              `${t('commands.machine.remove.confirm', { name })} ${removalNote()}`
+            );
             if (!confirmed) {
               outputService.info(t('status.cancelled'));
               return;
             }
           }
-          await configService.removeMachine(name);
+          await removeMachineAndPlace(name);
           outputService.success(t('commands.machine.remove.success', { name }));
           if (options.archiveRepos === true) {
             await settleMachineRepos(name, repoKeys, true);
@@ -197,8 +301,9 @@ function registerRemove(machine: Command): void {
 function registerList(machine: Command, program: Command): void {
   machine
     .command('list')
+    .summary(t('commands.machine.list.descriptionShort'))
     .description(t('commands.machine.list.description'))
-    .option('--search <text>', t('options.searchInField', { field: 'name' }))
+    .option('--search <text>', t('options.searchInName'))
     // Closed set: --sort keys are exactly the columns of the output rows below.
     .addOption(
       new Option('--sort <field>', t('options.sortByField')).choices([
@@ -249,17 +354,22 @@ function registerList(machine: Command, program: Command): void {
 }
 
 /** `machine scan-keys [name]`, pin SSH host keys for one or all machines. */
-function registerScanKeys(machine: Command): void {
+function registerScanKeys(machine: Command, program: Command): void {
   machine
     .command('scan-keys')
     .argument('[name]', t('options.name'))
+    .summary(t('commands.machine.scanKeys.descriptionShort'))
     .description(t('commands.machine.scanKeys.description'))
-    .action(async (name: string | undefined) => {
+    .option('--dry-run', t('options.dryRun'))
+    .action(async (name: string | undefined, options: { dryRun?: boolean }) => {
       try {
-        if (name) {
+        const format = program.opts().output as OutputFormat;
+        if (options.dryRun) {
+          await (name ? dryRunSingleMachine(name, format) : dryRunAllMachines(format));
+        } else if (name) {
           await scanSingleMachine(name);
         } else {
-          await scanAllMachines();
+          await scanAllMachines(format);
         }
       } catch (error) {
         handleError(error);
@@ -280,6 +390,7 @@ async function withSetupSession(
       remoteRenetPath: REMOTE_RENET_PATH,
       datastore: params.datastore,
       routerRefreshDue: params.routerRefreshDue,
+      host: `${lease.machine.ip}:${lease.machine.port ?? DEFAULTS.SSH.PORT}`,
     });
   } finally {
     lease.release();
@@ -341,6 +452,7 @@ function registerSetup(machine: Command): void {
       try {
         const localConfig = await configService.getLocalConfig();
         const machineObj = await configService.getLocalMachine(name);
+        await confirmLicenseContact();
         const sshPrivateKey =
           localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
 
@@ -353,7 +465,12 @@ function registerSetup(machine: Command): void {
           localConfig,
           machineObj,
           sshPrivateKey,
-          { debug: options.debug, deferRouterRefresh: true, explicitSetup: true }
+          {
+            debug: options.debug,
+            deferRouterRefresh: true,
+            explicitSetup: true,
+            machineName: name,
+          }
         );
 
         const datastoreSize =
@@ -403,11 +520,12 @@ function registerSetup(machine: Command): void {
     });
 }
 
-/** Register `machine add/remove/list/scan-keys/setup` on the machine noun. */
+/** Register `machine add/fingerprint/remove/list/scan-keys/setup` on the machine noun. */
 export function registerMachineRegistrationCommands(machine: Command, program: Command): void {
-  registerAdd(machine);
+  registerAdd(machine, program);
+  registerFingerprint(machine, program);
   registerRemove(machine);
   registerList(machine, program);
-  registerScanKeys(machine);
+  registerScanKeys(machine, program);
   registerSetup(machine);
 }

@@ -48,6 +48,34 @@ def stub_gh(directory, body: str, code: int) -> pathlib.Path:
     return directory
 
 
+def ready_repo(directory) -> tuple[pathlib.Path, str]:
+    """A one-commit checkout whose `origin/main` is its own HEAD, so the ready flip's VM receipt read finds nothing touched; returns (path, head sha)."""
+    directory.mkdir(parents=True, exist_ok=True)
+    git = ["git", "-C", str(directory), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    for args in (["init", "-q"], ["commit", "-q", "--allow-empty", "-m", "base"]):
+        subprocess.run([*git, *args], check=True, capture_output=True)
+    head = subprocess.run(
+        [*git, "rev-parse", "HEAD"], check=True, capture_output=True, text=True
+    ).stdout.strip()
+    subprocess.run([*git, "update-ref", "refs/remotes/origin/main", head], check=True)
+    return directory, head
+
+
+def stub_gh_ready(directory, conclusion: str, sha: str) -> pathlib.Path:
+    """A fake `gh` answering `gh pr ready`'s two reads the way the guard reads them: the `--jq` call prints `<conclusion> <head sha>` in one line, the plain `pr view` prints the PR as JSON carrying that same head (`sha`, a head the receipt read finds in its tree)."""
+    directory.mkdir(parents=True, exist_ok=True)
+    fake = directory / "gh"
+    fake.write_text(
+        "#!/bin/sh\n"
+        'case " $* " in *" --jq "*) echo "%s %s"; exit 0 ;; esac\n'
+        'echo \'{"number": 42, "headRefName": "main", "headRefOid": "%s"}\'\n'
+        % (conclusion, sha, sha),
+        encoding="utf-8",
+    )
+    fake.chmod(0o755)
+    return directory
+
+
 def path_env(*prefixes) -> dict:
     return env_with(PATH=os.pathsep.join([str(p) for p in prefixes] + [os.environ["PATH"]]))
 
@@ -450,7 +478,7 @@ def test_warn_stale_index(tmp_path):
     block.done()
 
 
-# --- block_nonstandard_branch_name: the MMDD-N rule is THIS checkout's convention ------ Needs REAL repos, because the exemption resolves the `-C`/`cd` target with `git rev-parse --show-toplevel`. Found 2026-09-24 restoring branches in a different project with `git -C <that repo> branch chore/...`: the rule refused them. A nested repo under the checkout (a submodule) keeps the rule, because /pr-merge matches coordinated names there.
+# --- block_nonstandard_branch_name: the MMDD-N rule is THIS checkout's convention ------ Needs REAL repos, because the exemption resolves the `-C`/`cd` target with `git rev-parse --show-toplevel`. Found 2026-09-24 restoring branches in a different project with `git -C <that repo> branch chore/...`: the rule refused them. A nested repo under the checkout (a submodule) keeps the rule, because /r-land matches coordinated names there.
 @pytest.mark.xdist_group("hooks-fixtures")
 def test_block_nonstandard_branch_name_other_project(tmp_path):
     block = hookblocks.Block("branch-name-other-project")
@@ -782,13 +810,16 @@ def test_block_premature_ready(tmp_path):
     block = hookblocks.Block("premature-ready")
 
     def ready_case(expected: int, conclusion: str, command: str, label: str) -> None:
-        shim = stub_gh(tmp_path / ("gh-" + conclusion), conclusion, 0)
+        repo, sha = ready_repo(tmp_path / ("repo-" + conclusion))
+        shim = stub_gh_ready(tmp_path / ("gh-" + conclusion), conclusion, sha)
         payload = '{"tool_input":{"command":%s},"cwd":%s}' % (
             json.dumps(command),
-            json.dumps(os.getcwd()),
+            json.dumps(str(repo)),
         )
+        env = path_env(shim)
+        env["CLAUDE_PROJECT_DIR"] = str(repo)
         code, _ = hookcases.run_guard(
-            "guards/block_premature_ready.py", payload, want_stderr=False, env=path_env(shim)
+            "guards/block_premature_ready.py", payload, want_stderr=False, env=env
         )
         block.note(expected, label, ok=code == expected, detail="got %d" % code)
 
@@ -797,6 +828,24 @@ def test_block_premature_ready(tmp_path):
         "FAILURE",
         ("gh pr ready 42 --repo " + GH_REPO),
         "premature-ready: flipping ready while CI is not SUCCESS is refused",
+    )
+    # Green CI on a head this tree does not hold: no receipt can be matched, so the flip is refused (the receipt half of the guard still bites).
+    absent_repo, _ = ready_repo(tmp_path / "repo-absent")
+    code, _ = hookcases.run_guard(
+        "guards/block_premature_ready.py",
+        '{"tool_input":{"command":%s},"cwd":%s}'
+        % (json.dumps("gh pr ready 42 --repo " + GH_REPO), json.dumps(str(absent_repo))),
+        want_stderr=False,
+        env={
+            **path_env(stub_gh_ready(tmp_path / "gh-absent", "SUCCESS", "a" * 40)),
+            "CLAUDE_PROJECT_DIR": str(absent_repo),
+        },
+    )
+    block.note(
+        2,
+        "premature-ready: a green CI on a head absent from the tree is refused",
+        ok=code == 2,
+        detail="got %d" % code,
     )
     ready_case(
         0,
@@ -833,7 +882,7 @@ def test_the_head_jq_check_only_speaks_when_jq_is_missing(tmp_path):
         for tool in ("cat", "grep"):
             (sandbox / tool).symlink_to(shutil.which(tool))
     (withjq / "jq").symlink_to(shutil.which("jq"))
-    bash = shutil.which("bash")
+    bash = shutil.which("bash") or "bash"
     guard = HOOKS / "chain-head.sh"
     # Payloads are built HERE, with jq on the PATH, and only then handed to a run under a PATH that has none.
     pre = bash_json("git push --force origin main")
@@ -1175,12 +1224,12 @@ FILE_MENTIONS = {
         "from rediacc_ci.dev import worktree\nCASES = [['create', 'x']]\n"
         "print(worktree.__doc__, CASES)\n"
     ),
-    "table.js": 'const cases = ["git worktree add /tmp/x", ["git", "worktree", "add"]];\nconsole.log(cases);\n',
+    "spawn_table.js": 'const cp = require("child_process");\ncp.execSync("git worktree add /tmp/x");\n',
     "table.pl": 'my @cases = ("git worktree add /tmp/x");\nprint scalar(@cases);\n',
     "built_table.py": "CASES = ['git worktree ' + 'add x', f'git worktree {1}', 'git worktree %s' % 'add']\nprint(CASES)\n",
     "os_path.py": "import os\nprint(os.path.join('a', 'b'), 'git worktree add /tmp/x')\n",
     "doc_read.py": "import helper\nprint(helper.__doc__, 'git worktree add /tmp/x')\n",
-    "commented.js": '// run the cases below\nconst cases = ["git worktree " + "add /tmp/x"];\nconsole.log(cases);\n',
+    "commented_spawn.js": '// run the cases below\nconst cp = require("child_process");\ncp.execSync("git worktree " + "add /tmp/x");\n',
 }
 # A file that never names the phrase runs, whatever it runs.
 FILE_SILENT = {
@@ -1188,6 +1237,9 @@ FILE_SILENT = {
     "status.py": "import os, subprocess\nos.system('git status')\nsubprocess.run(['ls'])\n",
     "address.py": "print('worktree', 'address', 'added', 'creates')\n",
     "run.js": 'require("child_process").execSync("git status");\n',
+    # A JS program with no spawn call holds the phrase as data only; the guard reads its literals as data (e72f3fbdd2).
+    "table.js": 'const cases = ["git worktree add /tmp/x", ["git", "worktree", "add"]];\nconsole.log(cases);\n',
+    "commented.js": '// run the cases below\nconst cases = ["git worktree " + "add /tmp/x"];\nconsole.log(cases);\n',
     "run.pl": 'system("git", "status");\n',
 }
 INTERPRETER = {".py": "python3", ".js": "node", ".pl": "perl", ".rb": "ruby", ".ts": "deno run"}
@@ -1243,7 +1295,7 @@ def test_block_worktree_add_script_refusal_names_the_rule(tmp_path):
     table.write_text(FILE_MENTIONS["table.py"], encoding="utf-8")
     rc, _out, err = dispatch.run_one("block_worktree_add", bash_json("python3 %s" % table))
     assert rc == 2
-    assert "names `worktree` together with `add`" in err
+    assert "names `worktree` beside a `git` word" in err
     assert "found inside the program text" not in err
     # CONTROL: the same text in a tracked, unchanged file is not read. A second file, because shellscan caches the tracked answer per file for the process.
     repo = tmp_path / "repo"
@@ -1426,12 +1478,15 @@ def test_a_script_the_guard_cannot_read_in_full_is_refused(tmp_path, monkeypatch
 
 # A PROGRAM READ ON STDIN IS JUDGED BY ITS TEXT, WHEREVER THE TEXT COMES FROM (review 0d227c80.1, .2 and a sibling). `python3 /dev/stdin <<'EOF'` was refused as an unreadable descriptor although its program is on the command line, `python3 - < p.py` and its spellings ran a file holding `git worktree add` with rc 0 because only heredocs, here-strings and piped words were read, and a script path holding a NUL raised ValueError out of the guard, which the dispatcher counts as no decision (2026-10-15).
 WT_ARGV_PY = 'import subprocess\nsubprocess.run(["git", "worktree", "add", "/tmp/x"])\n'
+# A JS-family program is judged by its spawn calls (e72f3fbdd2), so the node, deno and bun stdin rows run a file that spawns, not the Python text.
+WT_ARGV_JS = 'require("child_process").execFileSync("git", ["worktree", "add", "/tmp/x"]);\n'
 
 
 def test_a_program_read_on_stdin_is_judged_by_its_text(tmp_path):
     # The command line must not spell the verb itself, or the older command-line pre-filter refuses it and the case proves nothing.
     assert "worktree" not in str(tmp_path).lower(), tmp_path
     (tmp_path / "p.py").write_text(WT_ARGV_PY, encoding="utf-8")
+    (tmp_path / "p.js").write_text(WT_ARGV_JS, encoding="utf-8")
     (tmp_path / "x.sh").write_text("git worktree add /tmp/x\n", encoding="utf-8")
     wrong = []
     for command, needle in (
@@ -1442,7 +1497,7 @@ def test_a_program_read_on_stdin_is_judged_by_its_text(tmp_path):
         ("cat p.py | python3 -", "names `worktree`"),
         ("{ python3 -; } < p.py", "names `worktree`"),
         ("cat p.py | (python3 -)", "names `worktree`"),
-        ("node - < p.py", "names `worktree`"),
+        ("node - < p.js", "names `worktree`"),
         ("bash < x.sh", "names `worktree`"),
         ('sh -c "python3 - < p.py"', "names `worktree`"),
         ("python3 - < <(cat p.py)", "could not read in full"),
@@ -1496,6 +1551,7 @@ def test_a_stdin_program_from_a_source_the_hook_cannot_read_is_refused(tmp_path)
     # The command line must not spell the verb itself, or the older command-line pre-filter refuses it and the case proves nothing.
     assert "worktree" not in str(tmp_path).lower(), tmp_path
     (tmp_path / "p.py").write_text(WT_ARGV_PY, encoding="utf-8")
+    (tmp_path / "p.js").write_text(WT_ARGV_JS, encoding="utf-8")
     (tmp_path / "x.sh").write_text("git worktree add /tmp/x\n", encoding="utf-8")
     (tmp_path / "ok.py").write_text("print(1)\n", encoding="utf-8")
     unread = "reads on stdin from"
@@ -1509,7 +1565,7 @@ def test_a_stdin_program_from_a_source_the_hook_cannot_read_is_refused(tmp_path)
         ("exec 3<p.py; python3 - <&3", "names `worktree`"),
         ("python3 - <&3- 3<p.py", "names `worktree`"),
         ("python3 - <&3 3<&4 4<p.py", "names `worktree`"),
-        ("node - <&3 3<p.py", "names `worktree`"),
+        ("node - <&3 3<p.js", "names `worktree`"),
         ("perl <&3 3<p.py", "names `worktree`"),
         ("ruby <&3 3<p.py", "names `worktree`"),
         ("bash <&3 3<x.sh", "names `worktree`"),
@@ -1597,6 +1653,7 @@ def test_deno_and_bun_programs_are_judged_by_their_text(tmp_path):
     # The command line must not spell the verb itself unless the case says so, or the command-line pre-filter refuses it and the case proves nothing.
     assert "worktree" not in str(tmp_path).lower(), tmp_path
     (tmp_path / "p.py").write_text(WT_ARGV_PY, encoding="utf-8")
+    (tmp_path / "p.js").write_text(WT_ARGV_JS, encoding="utf-8")
     (tmp_path / "x.ts").write_text(WT_DENO + "\n", encoding="utf-8")
     (tmp_path / "ok.ts").write_text("console.log(1)\n", encoding="utf-8")
     found = "git worktree add is not run"
@@ -1617,10 +1674,10 @@ def test_deno_and_bun_programs_are_judged_by_their_text(tmp_path):
         ('deno run "data:text/javascript,%s"' % WT_DENO.replace(" ", "%20"), found),
         # A program on stdin: a heredoc, a file, and a pipe from a producer the hook cannot read.
         ("deno run - <<'EOF'\n%s\nEOF" % WT_DENO, found),
-        ("deno run - < p.py", script),
-        ("deno - < p.py", script),
-        ("bun - < p.py", script),
-        ("bun run - < p.py", script),
+        ("deno run - < p.js", script),
+        ("deno - < p.js", script),
+        ("bun - < p.js", script),
+        ("bun run - < p.js", script),
         ("git show HEAD:x.ts | deno run -", unread),
         ("git show HEAD:x.ts | bun run -", unread),
         ("git show HEAD:x.ts | deno", unread),
@@ -2098,6 +2155,57 @@ RUNTIME_GUARD_ROWS = [
     ("block_roundlog_truncate", 2, "deno run -c cfg.json l.js %s" % _LOG),
     ("block_roundlog_truncate", 2, "bun exec 'echo > %s'" % _LOG),
     ("block_roundlog_truncate", 0, "tsx --tsconfig t.json ok.ts %s" % _LOG),
+    # Misfire (item c3181dd1): a bare `'**'` literal (markdown bold) in a live program (`re.match`) writing to a variable path named no log and expands nothing.
+    (
+        "block_roundlog_truncate",
+        0,
+        "python3 - <<'EOF'\nimport re, sys\nP = sys.argv[1]\nt = open(P).read()\nif re.match('x', t):\n    t = t.replace('**', '')\nopen(P, 'w').write(t)\nEOF",
+    ),
+    # CONTROLS: the same bare `**` handed to a glob call, and a real log handed in, are still refused.
+    (
+        "block_roundlog_truncate",
+        2,
+        "python3 - <<'EOF'\nimport glob\nfor p in glob.glob('**', recursive=True):\n    open(p, 'w').write('')\nEOF",
+    ),
+    (
+        "block_roundlog_truncate",
+        2,
+        "python3 -c \"import re,sys;re.match('x','y');open(sys.argv[1],'w')\" %s" % _LOG,
+    ),
+    # Review f008bb20.2: a shell string the program hands to a shell expands the bare `**` itself, with no word of the glob family in the text.
+    (
+        "block_roundlog_truncate",
+        2,
+        "python3 - <<'EOF'\nimport re\nre.match('x','y')\nfrom os import system as run\nrun('bash -c \": > **\"')\nEOF",
+    ),
+    (
+        "block_roundlog_truncate",
+        2,
+        "node - <<'EOF'\nconst c = require('child_process');\nc.execFileSync('sh', ['-c', ': > **']);\nEOF",
+    ),
+    (
+        "block_roundlog_truncate",
+        2,
+        "python3 - <<'EOF'\nimport re, sys\nre.match('x','y')\nfor n in ['**']:\n    open('agent/' + n, 'w')\nEOF",
+    ),
+    # Review f008bb20.1: `global` is not a glob call, so it must not keep the bare `**` in play.
+    (
+        "block_roundlog_truncate",
+        0,
+        "python3 - <<'EOF'\nimport re, sys\nP = sys.argv[1]\nglobal T\nT = open(P).read()\nre.match('x', T)\nopen(P, 'w').write(T.replace('**', ''))\nEOF",
+    ),
+    # The biome.json admit case: a literal `**` include list in a program that writes a literal non-log path stays allowed.
+    (
+        "block_roundlog_truncate",
+        0,
+        "python3 - <<'EOF'\nimport json, re\np = 'biome.json'\nd = json.load(open(p))\nre.match('x', 'y')\nd['files']['includes'] = ['**', '!**/dist']\njson.dump(d, open(p, 'w'))\nEOF",
+    ),
+    # Review f008bb20.3: a bare `**` stays refused where a log directory is spelled, with no expander word in the text.
+    (
+        "block_roundlog_truncate",
+        2,
+        "python3 - <<'EOF'\nimport re, sys\nre.match('x','y')\nd = 'agent'\nk = '**'\nopen(sys.argv[1], 'w')\nEOF\nls agent",
+    ),
 ]
 
 
@@ -2673,38 +2781,38 @@ def test_remote_drift_and_the_round_log_guards(tmp_path):
         "## Wave header\nx\n## STATUS (round 1, t)\ny\n## Rounds\nhistory\n", encoding="utf-8"
     )
     block.check(
-        "check 2 guards/block_roundlog_write.py",
+        "check 2 guards/block_guarded_path_edit.py",
         tool_json("Write", str(real), "content", "x"),
         "roundlog: a whole-file Write over an EXISTING log is blocked",
         env=env,
     )
     # The exemption, and the reason it is safe: nothing to swallow.
     block.check(
-        "check 0 guards/block_roundlog_write.py",
+        "check 0 guards/block_guarded_path_edit.py",
         tool_json("Write", RLOG, "content", "x"),
         "roundlog CONTROL: CREATING one passes -- a file that does not exist has no appendix",
         env=env,
     )
     block.check(
-        "check 0 guards/block_roundlog_write.py",
+        "check 0 guards/block_guarded_path_edit.py",
         tool_json("Edit", str(real), "new_string", "x"),
         "roundlog: a targeted Edit of an existing log passes",
         env=env,
     )
     block.check(
-        "check 0 guards/block_roundlog_write.py",
+        "check 0 guards/block_guarded_path_edit.py",
         tool_json("Edit", RLOG, "new_string", "x"),
         "roundlog: a targeted Edit passes (it cannot swallow an unnamed appendix)",
         env=env,
     )
     block.check(
-        "check 0 guards/block_roundlog_write.py",
+        "check 0 guards/block_guarded_path_edit.py",
         tool_json("Write", "/r/reports/pr-babysit-0818-1-briefing.md", "content", "x"),
         "roundlog: a briefing has its own contract, not this guard's",
         env=env,
     )
     block.check(
-        "check 0 guards/block_roundlog_write.py",
+        "check 0 guards/block_guarded_path_edit.py",
         tool_json("Write", "packages/www/src/x.astro", "content", "x"),
         "roundlog: an unrelated file is untouched",
         env=env,
@@ -2939,7 +3047,7 @@ def _deadlock_probe(block, tmp_path) -> None:
     log.parent.mkdir(parents=True, exist_ok=True)
     log.unlink(missing_ok=True)  # must NOT exist: creation is the case under test
     guard_rc, _ = hookcases.run_guard(
-        "guards/block_roundlog_write.py",
+        "guards/block_guarded_path_edit.py",
         tool_json("Write", str(log), "content", "x"),
         want_stderr=False,
     )

@@ -1,0 +1,21 @@
+{
+  "title": "サーバーを選択",
+  "explain": "このアカウントがある Rediacc サーバーを選んでください。例：自社で Rediacc を運用している場合は https://rediacc.example.com のように入力します。",
+  "cloudHeading": "Rediacc クラウド",
+  "savedHeading": "保存済みのサーバー",
+  "customHeading": "その他のサーバー",
+  "customLabel": "サーバーのアドレス",
+  "connect": "接続",
+  "checking": "サーバーを確認しています…",
+  "remove": "削除",
+  "errEmpty": "サーバーのアドレスを入力してください。",
+  "errInvalid": "有効な Web アドレスではありません。",
+  "errInsecure": "サーバーは https を使用している必要があります。",
+  "errUnreachable": "サーバーに接続できません。アドレスとネットワークを確認してください。",
+  "errNotRediacc": "このアドレスでは Rediacc サーバーが応答しませんでした。",
+  "errApiVersion": "このサーバーのバージョンはアプリでサポートされていません。アプリかサーバーを更新してください。",
+  "offlineTitle": "接続できません",
+  "offlineBody": "サーバーを読み込めませんでした。ネットワークを確認して、もう一度お試しください。",
+  "retry": "再試行",
+  "changeServer": "別のサーバーを選ぶ"
+}

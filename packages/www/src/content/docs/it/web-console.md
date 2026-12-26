@@ -1,6 +1,6 @@
 ---
-title: Console Web
-description: Esegui l'intera CLI rdc dal tuo browser con form, selettori di risorse e cronologia delle esecuzioni
+title: Console web
+description: Esegui l'intera CLI rdc dal browser con moduli, selettori di risorse, approvazioni e cronologia delle esecuzioni
 category: Guides
 tags:
   - cli
@@ -8,50 +8,57 @@ tags:
 subcategory: cli-tools
 order: 8
 language: it
-sourceHash: "972ed654ae294102"
-sourceCommit: "5197d1c0349438c2bff2442377a5166d0b8214b6"
+sourceHash: "ce58fbd1a08359b1"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
-# Console Web
+# Console web
 
-La console web è un'interfaccia da browser sull'intera CLI `rdc`. Ogni comando CLI compare nella console con un form, la validazione, i selettori di risorse e un pulsante Esegui. Non esiste un "set di funzionalità web" separato: la console è generata dal contratto della CLI, quindi qualsiasi comando presente nella CLI è presente anche nella console, e i nuovi comandi compaiono automaticamente.
+La console web è un'interfaccia nel browser sopra la CLI `rdc`, su `/account/console`. Viene generata dal contratto della CLI, quindi ogni comando ha un modulo con convalida e selettori di risorse, e i nuovi comandi compaiono automaticamente. Ogni comando che può [essere eseguito tramite un proxy](/it/docs/proxy-and-executor#what-can-run-through-a-proxy) ha anche un pulsante Run.
 
-Si trova nel portale web all'indirizzo `/account/console`.
+La console è una funzionalità a pagamento, nascosta nel piano Gratuito, e vincolata al ruolo, così un admin dell'organizzazione controlla chi la vede.
 
-## Disponibilità
+## Sbloccare la configurazione
 
-La console web è una funzionalità a pagamento. È inclusa nei piani a pagamento ed è nascosta nel piano Community. L'accesso è anche vincolato ai ruoli, quindi un amministratore dell'organizzazione può controllare chi la vede.
+La console legge macchine, repository e altre risorse dall'[archivio di configurazione](/it/docs/config-storage) cifrato e le decifra nel browser.
 
-## Rapporto con l'archivio di configurazione
+- **Bloccata**, si possono sfogliare il catalogo dei comandi e ogni modulo.
+- **Sbloccata**, i comandi vengono eseguiti e i selettori si riempiono dalla configurazione. Sblocca con una chiave di sblocco o con il codice di ripristino.
 
-La console legge le tue risorse (macchine, repository e così via) dal tuo archivio di configurazione cifrato, e decifra quella configurazione solo nel browser. Questo significa che:
+Uno sblocco serve ogni scheda aperta, e un ricaricamento resta sbloccato. Un segreto compare mascherato, e un solo valore alla volta viene mostrato per 2 minuti. La configurazione si blocca su richiesta, all'uscita dall'account o dopo il tempo di inattività scelto dal membro (da 5 minuti a 4 ore, 30 minuti per impostazione predefinita), entro il limite dell'organizzazione. Quando un team ha più configurazioni, la console apre quella predefinita del team. Vedi [Configurazioni per team](/it/docs/config-storage#configs-per-team).
 
-- **Da bloccata**, puoi comunque sfogliare l'intero catalogo dei comandi, aprire il form di qualsiasi comando e leggerne i parametri. Funziona senza alcuna configurazione preliminare.
-- **Per eseguire comandi e usare i selettori**, devi prima sbloccare il tuo archivio di configurazione (passkey, password principale o codice di recupero, vedi [Archivio di Configurazione](/it/docs/config-storage)). Pulsanti Esegui, pagine delle risorse e selettori di risorse dipendono tutti dalla sessione sbloccata.
+## Eseguire un comando
 
-La chiave decifrata resta solo nella memoria del browser. Aggiornare la pagina blocca di nuovo la console, e 30 minuti di inattività la bloccano automaticamente.
+1. Trova il comando nel catalogo o con la palette dei comandi (Cmd-K o Ctrl-K).
+2. Compila il modulo. Ogni selettore elenca macchine, repository, datastore, storage, cluster, provider cloud e strategie di backup, e viene accettato anche un valore digitato a mano.
+3. Fai clic su **Esegui**. Il comando e le chiavi delle parti della configurazione che il servizio apre per esso viaggiano cifrati verso il servizio di comandi, e l'output torna in streaming. Vedi [che cosa apre il servizio di comandi ospitato, e per quanto tempo](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+4. Copia in un terminale o in uno script la riga di comando CLI equivalente mostrata nel modulo.
 
-## Selettori di risorse
+Un selettore filtra in modo dipendente: scegliere una macchina restringe a essa il selettore dei repository, e un costruttore di ref compone `name:tag@machine`. Alcuni selettori eseguono un comando in tempo reale, per esempio i container su una macchina.
 
-Una volta sbloccati, i form dei comandi sostituiscono i campi di testo libero con selettori alimentati dalla tua configurazione decifrata: macchine, repository, datastore, storage, cluster, provider cloud e strategie di backup. Alcuni selettori vengono invece risolti al volo, eseguendo un comando, ad esempio i container su una macchina o gli snapshot in un datastore.
+Molti comandi che modificano la configurazione, come `config set` o `machine add`, vengono eseguiti anche sul servizio di comandi. Il servizio restituisce la modifica, e il browser la controlla e la salva. I comandi che non possono essere eseguiti lì, come `config edit`, vanno all'editor di configurazione della console, dove la modifica viene cifrata e inviata. Vedi [Proxy ed executor](/it/docs/proxy-and-executor) per sapere quali comandi girano da remoto.
 
-I selettori filtrano in modo dipendente: scegli una macchina e il selettore dei repository si restringe a quella macchina. Per i riferimenti ai repository, un builder di riferimenti compone la forma completa `name:tag@machine` a partire dalle singole scelte. I selettori sono suggerimenti, non vincoli, e puoi sempre digitare un valore a mano.
+## Approvazioni
 
-## Eseguire comandi
+Un comando pericoloso modifica o elimina dati su una macchina o su un repository e richiede un'approvazione.
 
-Il browser non detiene mai una chiave SSH o un indirizzo macchina. Quando fai clic su Esegui, la console invia solo l'intento del comando, cioè quale comando e quali parametri, e un executor risolve tutto il resto e lo esegue. Vedi [Proxy ed Executor](/it/docs/proxy-and-executor) per capire come funziona e quali comandi possono girare in questo modo.
+- **Safe mode (predefinita).** La console mostra il comando completo e chiede un tocco della chiave di approvazione, valido una sola volta per quel comando.
+- **Consenti a proprio rischio.** Quando l'organizzazione lo abilita, un membro lo attiva per un periodo da 15 minuti a 8 ore. Un banner mostra l'ora di fine, e termina in anticipo quando la configurazione si blocca.
+- **Non coperti.** I repository grand e le eliminazioni di interi repository chiedono conferma anche mentre Consenti a proprio rischio è attivo, e Consenti a proprio rischio non copre i comandi che un'IA propone. L'IA ti chiede conferma prima di alcuni passaggi, e altri passaggi possono partire senza una domanda.
 
-I comandi che modificano solo la tua configurazione (ad esempio creare una voce macchina) non vengono eseguiti in remoto. La console li instrada al suo editor di configurazione integrato, dove la modifica viene cifrata e inviata come qualsiasi altra modifica alla configurazione.
+Per impostazione predefinita la passkey di sblocco approva anche. Vedi [Chiavi di sblocco e chiavi di approvazione](/it/docs/config-storage#unlock-keys-and-approval-keys).
 
-Ogni form mostra anche il comando CLI equivalente, così tutto ciò che imposti nella console può essere copiato direttamente in un terminale o in uno script.
+## Aggiungere una macchina
 
-## Orientarsi nella console
+Il servizio di comando si connette solo alle macchine con un'identità host registrata. Per una macchina nuova, la console mostra l'impronta, e un admin la conferma una volta. Una chiave host cambiata viene rifiutata finché un admin non conferma la nuova.
 
-- **Pagine delle risorse**: macchine, repository e job hanno ciascuno pagine di elenco e di dettaglio, con i comandi pertinenti disponibili come azioni.
-- **Palette dei comandi**: premi Cmd-K (Ctrl-K) per saltare direttamente a qualsiasi comando o risorsa per nome.
-- **Cronologia delle esecuzioni**: le esecuzioni passate vengono conservate per sessione, così puoi rivedere l'output e rieseguire con gli stessi parametri.
+## Navigare
+
+- **Le pagine delle risorse** elencano macchine, repository e job, con i comandi collegati come azioni.
+- **La cronologia delle esecuzioni** conserva le esecuzioni passate per sessione, per rivederne l'output ed eseguirle di nuovo con gli stessi parametri.
 
 ## Correlati
 
-- [Archivio di Configurazione](/it/docs/config-storage), configurare e sbloccare l'archivio di configurazione cifrato
-- [Proxy ed Executor](/it/docs/proxy-and-executor), il modello di esecuzione dietro il pulsante Esegui
+- [Archivio di configurazione](/it/docs/config-storage)
+- [Proxy ed executor](/it/docs/proxy-and-executor)
+- [Modello di sicurezza](/it/docs/security-model)

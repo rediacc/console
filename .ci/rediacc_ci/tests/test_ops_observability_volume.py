@@ -292,3 +292,22 @@ def test_credentials_prefer_the_token_then_the_global_key():
     }
     with pytest.raises(ov.VolumeError):
         ov.cf_headers({})
+
+
+def test_the_per_job_token_comes_first_for_both_queries():
+    env = {
+        "CF_JOB_TOKEN": "j",
+        "CLOUDFLARE_API_TOKEN": "t",
+        "CF_GLOBAL_API_KEY": "k",
+        "CF_EMAIL": "e",
+    }
+    assert ov.cf_headers(env) == {"Authorization": "Bearer j"}
+    assert ov.telemetry_headers(env) == {"Authorization": "Bearer j"}
+    assert ov.cf_headers({"CF_JOB_TOKEN": "j"}) == {"Authorization": "Bearer j"}
+
+
+def test_the_docstrings_state_the_per_job_token_order():
+    # The behaviour is pinned above; the docs must say it too (review 954241a3.1, .2).
+    assert "CF_JOB_TOKEN" in (ov.telemetry_headers.__doc__ or "").split("\n")[0]
+    assert "CF_JOB_TOKEN" in (ov.cf_headers.__doc__ or "")
+    assert "rightly, for GraphQL" not in (ov.telemetry_headers.__doc__ or "")

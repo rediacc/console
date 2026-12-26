@@ -1,0 +1,152 @@
+{
+  "$comment": [
+    "The landing resolver table (agent/plans/PLAN-landing-all.md D1): which conflicted path in which repository is settled by which resolver when a lease commit is cherry-picked, rebased or landed with `./run.sh worktree land <id> --all`.",
+    "WHY. Every lease landing stopped on a journal, JSON or generated-output conflict, and a private script that filled the gap unioned any unmatched hunk, code included. This table is the one source: `land_resolvers.py attributes --write` renders its console rows into the marked `.gitattributes` block, setup registers each `merge.rediacc-<resolver>.driver`, and the lander calls the same functions, so a plain cherry-pick, rebase and `land --all` resolve one way.",
+    "READ BY .ci/rediacc_ci/dev/land_resolvers.py. Rules are ordered and the first match wins; `repo` is `.` for the console or a submodule path; each rule names `glob` (a tracked-path glob, `**` crossing directories) or `from` (an id in .ci/config/generated-artifacts.json, whose `outputs` are the globs). Byte-equal sides take one copy before any rule is read, and a path no rule matches stops.",
+    "RESOLVERS. `generated` takes HEAD's copy and the lander regenerates the artifact (a hand-edited generator is refused at load). `gen-docs-region` keeps HEAD's side of hunks inside `gen-docs` regions and the lander runs gen-docs. `json-3way` merges key by key and stops naming the JSON pointer on two different edits, a delete against a change, a list changed on both sides or unparsable input.",
+    "`translation-hashes` merges a hash manifest's `hashes` key by key and recomputes `$meta.keyCount`, taking the pick's `sourceCommit` only when the pick moved it off the base. `union` appends both sides' new lines, only for a declared append-only `.jsonl` ledger. `drizzle-journal` appends the pick's new journal entries and stops when a migration number is already taken.",
+    "`baseline-ceilings` merges a hand-reasoned baseline (reason lines both sides appended are kept, a raised `budgets` ceiling takes the larger, anything else set two ways stops); `measured-head` keeps HEAD's reading of a CI-measured figure both sides re-took; `shard-manifest` keeps the plan of the side that re-planned the lane (HEAD's when neither did) with the other side's placements folded in, and leaves the rest to the shard placement step after the picks; `ts-insertions` merges a hand-kept source registry whose conflict hunks are insertions on both sides, HEAD's rows first.",
+    "`docs-proofs` merges a docs page as text, its front-matter `proofs:` list by proof id and its `<!-- proof: ids -->` binding lines by id, and stops on a prose conflict or on one id with two refs or hashes. `land_resolvers.py check` refuses a glob matching no tracked file, an unknown registry id, a drifted `.gitattributes` block and a union glob matching code."
+  ],
+  "schema": 1,
+  "rules": [
+    {
+      "repo": ".",
+      "from": "cli-contract",
+      "resolver": "generated",
+      "why": "The CLI contract is generated from packages/cli; every lease touching a command regenerates the same data files."
+    },
+    {
+      "repo": ".",
+      "from": "skill-reference",
+      "resolver": "generated",
+      "why": "The rdc skill reference is generated from the Commander tree."
+    },
+    {
+      "repo": ".",
+      "from": "plan-renders",
+      "resolver": "generated",
+      "why": "QUEUE.md and INDEX.md are renders of the plan files."
+    },
+    {
+      "repo": ".",
+      "from": "gates-lock",
+      "resolver": "generated",
+      "why": "The gate lock is generated from the ci-runner manifest."
+    },
+    {
+      "repo": ".",
+      "from": "command-tree",
+      "resolver": "generated",
+      "why": "The command tree is exported from the CLI."
+    },
+    {
+      "repo": ".",
+      "from": "plan-boxes",
+      "resolver": "generated",
+      "why": "The plan-box table is regenerated from the plan files."
+    },
+    {
+      "repo": ".",
+      "from": "i18n-hashes",
+      "resolver": "generated",
+      "why": "The translation hash tables are regenerated from the English source."
+    },
+    {
+      "repo": ".",
+      "from": "search-index",
+      "resolver": "generated",
+      "why": "The search indexes are generated from the docs and blog corpus; every docs landing regenerates the same files."
+    },
+    {
+      "repo": ".",
+      "from": "doc-regions",
+      "resolver": "gen-docs-region",
+      "why": "Hunks inside gen-docs regions are rewritten by gen-docs; hand edits outside them must merge as text."
+    },
+    {
+      "repo": ".",
+      "glob": "packages/www/src/i18n/translations/.naturalized-hashes.json",
+      "resolver": "json-3way",
+      "why": "Naturalization records one key per (language, key); parallel locale writers touch disjoint keys of one file."
+    },
+    {
+      "repo": ".",
+      "glob": "packages/cli/src/i18n/locales/en/*.json",
+      "resolver": "json-3way",
+      "why": "The English texts of rdc hold one key per message; parallel writers add disjoint keys, and one key set two ways stops."
+    },
+    {
+      "repo": ".",
+      "glob": "packages/www/src/content/docs/**/*.md",
+      "resolver": "docs-proofs",
+      "why": "Parallel docs-proof writers each add entries to one page's front-matter proofs list and ids to one binding line; the union by proof id is the merge, and one id with two refs or hashes stops."
+    },
+    {
+      "repo": ".",
+      "glob": "agent/ledgers/*.jsonl",
+      "resolver": "union",
+      "why": "Append-only event ledgers: both sides only add lines."
+    },
+    {
+      "repo": "private/account",
+      "glob": "drizzle/meta/_journal.json",
+      "resolver": "drizzle-journal",
+      "why": "Parallel migrations each append one journal entry; idx and when must stay contiguous and increasing."
+    },
+    {
+      "repo": "private/account",
+      "glob": "web/src/i18n/locales/*/*.json",
+      "resolver": "json-3way",
+      "why": "Portal locale files hold one key per message; parallel writers add disjoint keys, and one key set two ways stops."
+    },
+    {
+      "repo": "private/account",
+      "glob": "src/i18n/locales/*/*.json",
+      "resolver": "json-3way",
+      "why": "Server locale files (emails, reports) hold one key per message, merged the same way as the portal's."
+    },
+    {
+      "repo": "private/account",
+      "glob": "web/src/i18n/locales/.translation-hashes.json",
+      "resolver": "translation-hashes",
+      "why": "One hash per English key and no registry generator in this repository; disjoint keys merge, `$meta.keyCount` is recomputed from the merge, `sourceCommit` is the pick's when the pick moved it off the base and HEAD's otherwise, and one key hashed two ways stops for a regenerate."
+    },
+    {
+      "repo": "private/account",
+      "glob": "src/i18n/locales/.translation-hashes.json",
+      "resolver": "translation-hashes",
+      "why": "The server locale hash table, merged the same way as the portal's (`$meta.keyCount` recomputed, `sourceCommit` from the pick only when it moved)."
+    },
+    {
+      "repo": ".",
+      "glob": "scripts/ci-runner/manifest.ts",
+      "resolver": "ts-insertions",
+      "why": "The gate inventory is a hand-kept registry; parallel leases each add their gate entries at the same spot of the list, which is the union of both insertions, and an entry both sides open the same way, or one edited on both sides, stops. The gate lock and the workflow binding are regenerated from it after the picks."
+    },
+    {
+      "repo": ".",
+      "glob": "scripts/ci-runner/trace-ledger.ts",
+      "resolver": "ts-insertions",
+      "why": "The trace ledger rows are measurements of one gate at one tree that `path-trace --write` takes and cannot be re-taken at a pick, so the rows both sides added are both kept and one row edited on both sides stops."
+    },
+    {
+      "repo": ".",
+      "glob": ".ci/policy/hook-exec-baseline.json",
+      "resolver": "baseline-ceilings",
+      "why": "A pinned baseline with hand-written reasons that no generator reproduces (`wl_hookreport.py --write-budgets` only lowers and adds ceilings): the reason lines both sides appended are both kept, a `budgets` ceiling both sides raised takes the larger, and a `measured` or `perCall` count set two ways stops for `execcount.py`."
+    },
+    {
+      "repo": ".",
+      "glob": ".ci/config/gate-costs.json",
+      "resolver": "measured-head",
+      "why": "CI-measured gate costs, written only by `gate_costs --refresh` from CI artifacts: rows added on either side merge and a figure both sides re-took keeps HEAD's reading, the nightly `--check` is the judge."
+    },
+    {
+      "repo": ".",
+      "glob": ".ci/config/shards/*.json",
+      "resolver": "shard-manifest",
+      "why": "Shard manifests are placed by `npm run shard:place -- <lane>`, which puts each missing test on the lightest leg and drops each phantom without moving a placed id. The side that re-planned the lane (a new leg count, or a placed id moved) gives the plan, HEAD's when neither did, and the other side's placements since the base are folded in on the legs it gave them, its dropped ids dropped; the placement step after the picks places what is still missing, and a re-plan on both sides stops."
+    }
+  ]
+}

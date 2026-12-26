@@ -1,198 +1,92 @@
 ---
 title: "Sorun Giderme"
-description: "SSH, kurulum, depo, hizmet ve Docker sorunlarının yaygın çözümleri."
+description: "Yaygın SSH, kurulum, depo, servis, Docker ve terminal sorunları için çözümler ve desteğe nasıl ulaşılacağı."
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10
 language: tr
-sourceHash: "5ffc0205fecd8950"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "872f870150eec9b2"
+sourceCommit: "79992ed9c5402e9ca4182f9e7c3652c1d3f7b50d"
 ---
 
 # Sorun Giderme
 
-Yaygın sorunlar ve bunları nasıl düzeltileceği. Emin olmadığınız durumlarda, tam bir tanı kontrolü çalıştırmak için `rdc doctor` komutuyla başlayın.
+Sorunların çoğu birkaç yerde ortaya çıkar: SSH bağlantısı, makine kurulumu, bir deponun servisleri veya Docker daemon'u. CLI'ı, Rediacc ajanını, Docker'ı ve etkin yapılandırmayı denetleyen ve `0`, `1` (uyarılar) veya `2` (hatalar) ile çıkan `rdc doctor` ile başlayın.
 
-## SSH Bağlantısı Başarısız Oluyor
+## SSH bağlantısı başarısız
 
-- Manuel olarak bağlanabildiğinizi doğrulayın: `ssh -i ~/.ssh/id_ed25519 deploy@203.0.113.50`
-- Ana bilgisayar anahtarlarını yenilemek için `rdc machine scan-keys server-1` komutunu çalıştırın
-- SSH bağlantı noktasının eşleşip eşleşmediğini kontrol edin: `--port 22`
-- Basit bir komutla test edin: `rdc term connect server-1 -c "hostname"`
+1. Bağlantıyı `rdc term connect server-1 -c "hostname"` ile sınayın. DNS'i, SSH bağlantı noktasını ve anahtarla kimlik doğrulamayı tek adımda doğrular.
+2. Adresi, kullanıcıyı ve bağlantı noktasını `rdc machine list` ile doğrulayın.
+3. Bir CLI sorununu ağ sorunundan ayırmak için `ssh -i ~/.ssh/id_ed25519 deploy@203.0.113.50` ile elle bağlanın.
+4. Ana makine anahtarlarını `rdc machine scan-keys server-1` ile yenileyin.
 
-## Ana Bilgisayar Anahtarı Uyuşmuyor
+## Ana makine anahtarı uyuşmazlığı
 
-Bir sunucu yeniden yüklenirse veya SSH anahtarları değişirse, "host key verification failed" (ana bilgisayar anahtarı doğrulaması başarısız) hatası görürsünüz:
+Yeniden kurulan bir sunucu veya değişen SSH anahtarları "host key verification failed" üretir. Yapılandırmayı güncelleyen yeni anahtarları getirin:
 
 ```bash
 rdc machine scan-keys server-1
 ```
 
-Bu, yeni ana bilgisayar anahtarlarını alır ve yapılandırmanızı günceller.
+## Makine kurulumu başarısız
 
-## Makine Kurulumu Başarısız Oluyor
+- SSH kullanıcısı parolasız `sudo` gerektirir.
+- Sunucunun boş disk alanına ihtiyacı vardır.
+- Ayrıntılı çıktı için `--debug` ile yeniden çalıştırın: `rdc machine setup server-1 --debug`.
 
-- SSH kullanıcısının parola olmaksızın sudo erişimine sahip olduğundan emin olun veya gerekli komutlar için `NOPASSWD` yapılandırın
-- Sunucuda kullanılabilir disk alanını kontrol edin
-- Ayrıntılı çıktı için `--debug` ile çalıştırın: `rdc machine setup server-1 --debug`
+Dağıtıma özgü nedenler (SELinux, AppArmor, paket yöneticileri, eksik bir çekirdek modülü) [Sorun giderme: dağıtımlar](/tr/docs/troubleshooting-distributions) sayfasındadır.
 
-## Dağıtıma Özgü Kurulum Sorunları
+## Depo oluşturma başarısız
 
-Resmi olarak desteklenen beş sunucu işletim sistemi (Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0, Oracle Linux 10) farklı güvenlik politikaları ve paket yöneticileriyle gelir. Çoğu kurulum sorunsuz işler; aşağıdaki durumlar çalışmayanları kapsar.
+- Makine kurulumunun tamamlandığını, yani veri deposunun var olduğunu doğrulayın.
+- Boş disk alanını denetleyin.
+- Rediacc ajanı eksikse yeniden kurmak için kurulumu yeniden çalıştırın.
 
-### SELinux İhlalleri (Fedora 43, Oracle Linux 10)
+## Servisler başlamıyor
 
-Her ikisi de SELinux'u zorla uygulama modunda çalıştırır. rdc setup özel bir SELinux politikası yüklemez; depo başına docker daemon standart `container_t` bağlamı altında çalışır. Kurulum AVC ihlalleriyle başarısız olursa, denetim günlüğünü kontrol edin ve etki alanını tanımlayın:
-
-```bash
-sudo ausearch -m AVC -ts recent | head -40
-# Veya:
-sudo tail -f /var/log/audit/audit.log | grep AVC
-```
-
-Bir reddedilme renet ikilisini veya belirli bir dosya yolunu gösterirse, düzeltme neredeyse her zaman SELinux'u devre dışı bırakmak yerine yeniden etiketlemektir (`restorecon -v /path`). Araştırma yaparken geçici bir çözüm olarak, `sudo setenforce 0` sistemi izin verici moda taşır. Yeniden etiketlemenin işe yaradığını doğruladıktan sonra `sudo setenforce 1` ile yeniden etkinleştirin.
-
-### AppArmor İhlalleri (Ubuntu 24.04, openSUSE Leap 16.0)
-
-Her ikisi de varsayılan olarak AppArmor çalıştırır; depo başına docker daemon varsayılan kapsayıcı profilini kullanır. Bir depodaki bir kapsayıcı engelleniyorsa:
+1. Rediaccfile'ın geçerli Bash olduğunu denetleyin.
+2. `docker compose` değil, `renet compose --` çağırdığını denetleyin ([Servisler](/tr/docs/services)).
+3. İmajların çekilebildiğini denetleyin; örneğin `up()` içinde `renet compose -- pull` ile.
+4. Konteyner günlüklerini okuyun:
 
 ```bash
-dmesg | grep -i apparmor
-sudo aa-status
-```
-
-CRIU, AppArmor'u vuran bilinen bir durumdur. renet, `rediacc.checkpoint=true` etiketli kapsayıcılarda otomatik olarak `security_opt: apparmor=unconfined` ayarını yapar. Başka bir şey için AppArmor profillerini kendiniz yapılandırmanız gerekmez. [Rediacc Kuralları](/en/docs/rules-of-rediacc) bölümündeki CRIU notlarına bakın.
-
-### Paket Yöneticisi Hata İmzaları
-
-| İşletim Sistemi | Paket Yöneticisi | Tipik Hata | Çözüm |
-|----|-----------------|---------------|------------|
-| Ubuntu / Debian | apt-get | `File has unexpected size (N != M). Mirror sync in progress?` | Köken arkasında Cloudflare edge cache. ~15s sonra `apt-get update`'i yeniden deneyin; bütünlük kontrolü sonraki ankette geçer. |
-| Fedora / Oracle | dnf | `Problem: nothing provides rediacc-cli` | Diskte önbelleğe alınan RPM depo meta verileri eski. `sudo dnf clean all && sudo dnf makecache` komutunu çalıştırın. |
-| openSUSE | zypper | `Repository 'rediacc' needs to be refreshed.` | `sudo zypper refresh rediacc` komutunu bir kez çalıştırın; sonraki yüklemeler başarılı olmalıdır. |
-
-### btrfs Modülü Eksik (RHEL 10 / Rocky Linux 10 / AlmaLinux 10)
-
-`rdc machine setup` veya `renet system check-btrfs` şu hatalarla başarısız olursa:
-
-```
-Module btrfs not found
-```
-
-...sunucu RHEL 10'un standart çekirdeğini çalıştırıyor; bu, ağaçta btrfs modülü olmadan gelir. Bu bir Rediacc hatası değildir; RHEL 10 btrfs'i kasıtlı olarak bıraktı. Düzeltme **bunun yerine Oracle Linux 10 çalıştırmaktır**. Oracle 10, btrfs'i koruyan Unbreakable Enterprise Kernel (UEK) varsayılanlarına sahiptir. Tam hikaye için [Gereksinimler: Neden UEK?](/en/docs/requirements) bölümüne bakın.
-
-## Depo Oluşturma Başarısız Oluyor
-
-- Kurulumun tamamlandığını doğrulayın: datastore dizini var olmalıdır
-- Sunucuda disk alanını kontrol edin
-- renet ikilisinin yüklendiğinden emin olun (gerekirse kurulumu tekrar çalıştırın)
-
-## Hizmetler Başlamıyor
-
-- Rediaccfile söz dizimini kontrol edin: geçerli Bash olmalıdır
-- Rediaccfile'ınızın `renet compose --` (değil `docker compose`) kullandığından emin olun
-- Docker görüntülerinin erişilebilir olduğunu doğrulayın (`up()` içinde `renet compose -- pull` kullanmayı düşünün)
-- Deponun Docker soketi kullanarak kapsayıcı günlüklerini kontrol edin:
-
-```bash
-rdc repo logs my-app -c <container-name>
-```
-
-Veya tüm kapsayıcıları görüntüleyin:
-
-```bash
+rdc repo logs my-app@server-1 -c <container-name>
 rdc machine status server-1 --containers
 ```
 
-## İzin Reddedildi Hataları
+## İzin reddedildi
 
-- Depo işlemleri sunucuda kök gerektirir (renet `sudo` aracılığıyla çalışır)
-- SSH kullanıcınızın `sudo` grubunda olduğunu doğrulayın
-- Datastore dizininin doğru izinlere sahip olduğunu kontrol edin
+- Depo işlemleri sunucuda `sudo` üzerinden çalışır; bu yüzden SSH kullanıcısının onu kullanmasına izin verilmelidir.
+- Veri deposu dizini izinlerini denetleyin.
 
-## Docker Soketi Sorunları
+## Docker sorunları
 
-Her depo kendi Docker daemon'unu vardır. Docker komutlarını manuel olarak çalıştırırken, doğru soketi belirtmeniz gerekir:
+Deponun yerine ana makinenin Docker'ındaki konteynerler, `docker run` içinde ağın olmaması ve bir Rediacc ajanı yükseltmesinden sonra başarısız olan bir daemon [Sorun Giderme: Docker](/tr/docs/troubleshooting-docker) sayfasında ele alınır.
 
-```bash
-# rdc term (otomatik yapılandırma) kullanarak:
-rdc term connect my-app -c "docker ps"
+## VS Code izin hataları
 
-# Veya soketi manual olarak belirterek:
-docker -H unix:///var/run/rediacc/net-2816/docker-2816.sock ps
-```
+`rdc vscode connect` üzerinde `scp: ... Permission denied` gibi bir hata, Rediacc ajanının daha eski bir sürümündeki bir oturumun bıraktığı dosyalardan gelir. Güncel sürümler bağlanırken sahipliği onarır. Hata sürerse [depo daemon'unu yeniden başlatın](/tr/docs/troubleshooting-docker) ve yeniden bağlanın.
 
-`2816` öğesini depo ağ kimliğinizle değiştirin (`rediacc.json` veya `rdc repo status` içinde bulunur).
+## Terminal açılmıyor
 
-## `docker run` ağa sahip değil, `apt update` başarısız, `curl` askıda kalıyor
+- Komutları `rdc term connect server-1 -c "ls -la"` ile satır içinde çalıştırın.
+- Ayrı bir terminal penceresi zorlamak için `--external` ekleyin.
+- Linux'ta `gnome-terminal`, `xterm` veya başka bir terminal öykünücüsü kurun.
 
-Bir depo kabuğu içinde, `--network host` olmadan bir kapsayıcı çalıştırmak yalnızca bir loopback arabirimi, DNS yok ve giden bağlantı olmayan izole bir kapsayıcı verir. `apt update`, `pip install`, `curl https://...` veya herhangi bir ağ getirme gibi komutlar DNS hataları ile hemen başarısız olur.
+## Destekle iletişime geçme
 
-Bu kasıtlıdır. Rediacc'ın ağ modeli `renet compose` tarafından zorlanan **her hizmet için ana bilgisayar ağlarıdır**. NAT ile varsayılan bir Docker köprüsü, bir depoyu başka bir deponun hizmetlerine ulaşmasını engelleyen çekirdek düzeyinde loopback yalıtımını atlatacaktır, bu nedenle depo başına Docker daemon (`FlavorRediacc`) `"bridge": "none"` ve `"iptables": false` ile yapılandırılmıştır. Düz bir `docker run` kapsayıcısının bağlanması için yönlendirilebilir bir köprü yoktur. (Geliştirme ortamları tarafından kullanılan kullanıcı başına Hub daemon'ları (`FlavorHub`) istisnadır: kullanıcı tarafından çalıştırılan kapsayıcıların giden ağa sahip olması için köprü ve iptables'ı etkinleştirirler.)
+Bu çözümler yardımcı olmadığında, portaldaki Support sayfası (`/account/support`) Rediacc ekibine bir mesaj gönderir. Yanıtların 48 saat içinde gelmesi beklenir.
 
-**Geçici bir kapsayıcıda ağ erişimi sağlamak için ana bilgisayar ağını kullanın:**
+1. `rdc doctor` çalıştırın ve çıktısını saklayın.
+2. Bir konu seçin: General Inquiry, Technical Support, Partnership, Disaster Recovery veya Other.
+3. Sorunu komutla, hata metniyle ve ilgili makineyle açıklayın.
+4. **Send Message**'ı seçin.
 
-```bash
-# Bir depo kabuğu içinde (rdc term connect <repo>)
-docker run --rm --network host -it ubuntu bash
-# Şimdi apt update, curl, pip install hepsi çalışır.
-```
+## İlgili sayfalar
 
-**Üretim hizmetleri için, ham `docker run` yerine `renet compose` ile bir Rediaccfile kullanın**. `renet compose` otomatik olarak `network_mode: host`, hizmet IP etiketleri ve Traefik yönlendirme etiketlerini enjekte eder. Ayrıntılar için [Hizmetler](/en/docs/services) bölümüne bakın.
-
-## VS Code Sandbox Dosyalarında İzin Reddedildi
-
-`rdc vscode connect <repo>` ile önceki bir VS Code oturumundan sonra bağlantı kurarken, eski renet sürümleri `scp: .../.vscode-server/vscode-cli-*.tar.gz: Permission denied` gibi hatalar üretti. Neden: sandbox dizini içinde karışık dosya sahipliği, burada SSH kullanıcınız ve dahili `rediacc` kullanıcısı dosya yazmışlardır.
-
-Renet'in modern sürümleri bunu şu şekilde düzeltir:
-
-- Depo başına sandbox çalışma alanı (`/mnt/rediacc/.interim/sandbox/<repo>/`) `rediacc` grubu ve set-group-ID biti (mod `2775`) ile oluşturma, böylece altında yazılan her dosya doğru grubu devralır.
-- Sandbox çalışma zamanı içinde umask `002` uygulama, böylece yeni dosyalar grup yazılabilir (`0664`/`0775`) oluşturulur.
-- Başlangıçta mevcut `.vscode-server/` alt ağacını normalleştirme, böylece düzeltmeden önceki eski dosyalar otomatik olarak onarılır.
-
-Yine de izin hataları görürseniz, normalleştirme geçişinin çalışması için makinede bir kabuktan bir kez `sudo systemctl restart rediacc-docker-<network-id>` ile deponun Docker daemon'ını yeniden başlatın, ardından `rdc vscode connect`'i yeniden deneyin.
-
-## Renet Yükseltmesinden Sonra Daemon Başlamıyor
-
-Her başlangıçtan önce, `renet daemon start-foreground` geçerli şablonlardan depo yapılandırma dizinindeki `daemon.json` ve `containerd.toml`'yi yeniden yazar, böylece yapılandırması eski bir renet sürümü tarafından oluşturulan bir depo otomatik olarak yeni biçimi alır. Herhangi bir göç komutu çalıştırmanız gerekmez ve systemd birimini manuel olarak yeniden oluşturmanız gerekmez. Hizmeti yeniden başlatmanız yeterli:
-
-```bash
-sudo systemctl restart rediacc-docker-<network-id>
-```
-
-Birim hâlâ başarısız oluyorsa, belirli bir hata için günlüğü kontrol edin:
-
-```bash
-sudo journalctl -u rediacc-docker-<network-id> --no-pager -n 50
-```
-
-## Yanlış Docker Daemon'unda Oluşturulan Kapsayıcılar
-
-Kapsayıcılarınız depo'nun izole daemon'u yerine ana bilgisayar sisteminin Docker daemon'unda görülürse, en yaygın neden Rediaccfile içinde `sudo docker` kullanmaktır.
-
-`sudo` ortam değişkenlerini sıfırlar, bu nedenle `DOCKER_HOST` kaybolur ve Docker sistem soketine varsayılan olur (`/var/run/docker.sock`). Rediacc bunu otomatik olarak engeller, ancak bununla karşılaşırsanız:
-
-- **`docker`'ı doğrudan kullanın**, Rediaccfile işlevleri zaten yeterli ayrıcalıklarla çalışır
-- Sudo kullanmanız gerekiyorsa, ortam değişkenlerini korumak için `sudo -E docker` kullanın
-- Rediaccfile'ınızda herhangi bir `sudo docker` komutu olup olmadığını kontrol edin ve `sudo`'yu kaldırın
-
-## Terminal Çalışmıyor
-
-`rdc term` terminal penceresi açılamadığında:
-
-- Komutları doğrudan çalıştırmak için `-c` ile satır içi modu kullanın:
-  ```bash
-  rdc term connect server-1 -c "ls -la"
-  ```
-- Satır içi mod sorunları varsa `--external` ile harici terminali zorlayın
-- Linux'ta, `gnome-terminal`, `xterm` veya başka bir terminal emulatörünün yüklü olduğundan emin olun
-
-## Tanı Çalıştırın
-
-```bash
-rdc doctor
-```
-
-Bu, ortamınız, renet kurulumu, yapılandırması ve kimlik doğrulama durumunu kontrol eder. Her kontrol kısa bir açıklama ile OK, Uyarı veya Hata rapor eder.
+- [İzleme](/tr/docs/monitoring)
+- [Sorun Giderme: Docker](/tr/docs/troubleshooting-docker)
+- [Servisler](/tr/docs/services)
+- [Gereksinimler](/tr/docs/requirements)

@@ -141,10 +141,15 @@ def uncovered(receipt, required):
 # --------------------------------------------------------------------------- git
 
 
+def lock_free(env):
+    """`--no-optional-locks` for a plain read, so a status or diff never takes index.lock beside a writer's add or commit in the tree; none when `env` points git at a scratch index, whose `add -A` is a write."""
+    return [] if env else ["--no-optional-locks"]
+
+
 def _git(cwd, *argv, env=None):
     try:
         proc = subprocess.run(
-            ["git", "-C", str(cwd), "-c", "core.quotePath=false", *argv],
+            ["git", *lock_free(env), "-C", str(cwd), "-c", "core.quotePath=false", *argv],
             capture_output=True,
             text=True,
             check=False,
@@ -260,8 +265,13 @@ def advisory(root, env=None):
     """The advisory text, or None when renet is unchanged, untestable here, or already covered. Never raises: report-only, so a broken probe must never refuse a stop."""
     try:
         found = pending(root, env)
-    except Exception:
-        return None
+    except Exception as exc:
+        # Report-only, so the stop is never refused, but a probe that broke is named rather than read as "renet unchanged or covered".
+        return (
+            "RENET GO TESTS: the coverage probe failed (%s: %s), so whether renet changed since "
+            "origin/main without its mapped `go test` run is unknown. Report-only; "
+            "block_renet_untested_push still refuses the push." % (type(exc).__name__, exc)
+        )
     if found is None:
         return None
     changed, required, tree, missing = found

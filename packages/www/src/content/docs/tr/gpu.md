@@ -1,6 +1,6 @@
 ---
-title: "GPU"
-description: "Bir repoya CDI aygıt izniyle GPU erişimi vermek: makinenin GPU'larını listelemek, aygıtları repo başına vermek ve geri almak, bir kartı özel olarak ayırmak ve WSL üzerinde çalışmak."
+title: "GPU'lar"
+description: "Bir depoya CDI cihaz izniyle GPU erişimi verin: makinenin GPU'larını listeleyin, cihaz izni verin ve geri alın, bir kartı özel olarak ayırın ve WSL'de çalıştırın."
 category: "Guides"
 tags:
   - containers
@@ -8,102 +8,62 @@ tags:
 subcategory: workloads
 order: 7
 language: tr
-sourceHash: "9643e80c0e977946"
-sourceCommit: "80854ab96b06bee39cceae6b259e9efbc342f93a"
+sourceHash: "caa11265c095095e"
+sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 ---
 
-# GPU
+# GPU'lar
 
-Bir repo GPU'ya yalnızca bir **aygıt izni** üzerinden ulaşır. Makine sahip olduğu GPU'ları adlandırılmış aygıtlar olarak yayımlar, operatör de bir repoya kullanabileceği adları verir. İzni olmayan repo GPU alamaz ve bir [fork](/tr/docs/repositories), ana reposunun izni olsa bile izinsiz başlar.
+Bir depo GPU'ya yalnızca bir **cihaz izni** üzerinden ulaşır. Makine GPU'larını adlandırılmış cihazlar olarak yayımlar ve bir operatör bir depoya kullanabileceği adları verir. İzni olmayan bir depo GPU alamaz ve bir [fork](/tr/docs/repositories), üst deposunun izni olsa bile izinsiz başlar.
 
-Adlar, Docker 25 ve sonrasının bir aygıtı ve bir konteynerin onu kullanmak için gereken her şeyi tanımlamakta kullandığı Container Device Interface (CDI) standardını izler. CDI adı `<vendor>/<class>=<device>` biçimindedir, örneğin `nvidia.com/gpu=all`.
+Cihaz adları, Docker 25 ve sonrasının kullandığı Container Device Interface (CDI) biçimini izler: `<vendor>/<class>=<device>`, örneğin `nvidia.com/gpu=all`.
 
-## CDI izni nedir
+## Bir izin nasıl çalışır
 
-Her repo, bir konteynere donanım bağlamanın her yolunu reddeden bir API geçidinin arkasında kendi Docker daemon'ını çalıştırır, dolayısıyla GPU'ya `docker run` bayraklarıyla ulaşılamaz. İzin tek kapıdır. Bir repo için tam bir CDI adı kaydeder ve geçit bundan sonra yalnızca o aygıtı adlandıran konteyner isteğini kabul eder.
+Her depo kendi Docker daemon'unu çalıştırır ve bu daemon bir konteynere donanım bağlamanın her yolunu reddeder; bu yüzden `docker run` bayrakları bir GPU'ya ulaşamaz. İzin tek kapıdır.
 
-- İzinler bir sonraki Docker isteğinden itibaren geçerlidir, daemon'ın yeniden başlatılması gerekmez.
-- Bir izin tam olarak bir aygıtı adlandırır. `nvidia.com/gpu=all` vermek `nvidia.com/gpu=all` adını kabul eder, `nvidia.com/gpu=0` adını kabul etmez. Bir repoya tek kart vermek için o kartın adı verilir.
-- İzin yazılırken makinedeki aygıt tanımlarıyla karşılaştırılır, bu yüzden yanlış yazılmış bir ad kaydedilmek yerine reddedilir.
-- İzin, yapıldığı repoya aittir. Fork'ların ve kopyaların kendi izni gerekir.
+- Bir izin tam olarak bir cihazı adlandırır: `nvidia.com/gpu=all`, o adı kabul eder, `nvidia.com/gpu=0`'ı kabul etmez.
+- Bir sonraki Docker isteğinde, daemon yeniden başlatılmadan geçerli olur.
+- Yanlış yazılmış bir ad, izin yazılırken reddedilir.
+- Fork'lar ve kopyalar kendi iznine ihtiyaç duyar.
 
 ## Makineyi hazırlama
 
-`rdc machine setup <machine>` makinedeki GPU'ları algılar ve sonucu `/etc/rediacc/gpu/inventory.json` dosyasına kaydeder. Bir NVIDIA GPU varsa kurulum ayrıca NVIDIA Container Toolkit'i yükler ve CDI tanımını `/etc/cdi/nvidia.yaml` konumunda üretir. GPU'su olmayan makine de boş listelerle bir envanter dosyası alır.
+`rdc machine setup <machine>` makinenin GPU'larını algılar. Bir NVIDIA GPU varsa kurulum ayrıca NVIDIA Container Toolkit'i kurar ve cihazlarını yayımlar; sürücü değişikliklerini izlesinler diye bunları her kurulumda yeniler.
 
-Toolkit kurulumunu `renet setup` komutunun `--install-nvidia-toolkit` seçeneği belirler:
+Cihaz adları:
 
-| Değer | Davranış |
-|---|---|
-| `auto` | Bir NVIDIA GPU varsa toolkit yüklenir. Varsayılan budur. |
-| `true` | Toolkit her durumda yüklenir. |
-| `false` | Toolkit atlanır ve NVIDIA tanımı üretilmez. |
+- NVIDIA: `nvidia.com/gpu=all` ve kart başına bir ad.
+- Ana makinede satıcı yazılımı olmayan herhangi bir render düğümü: `rediacc.io/dri=renderD128`.
+- AMD: kart başına `rediacc.io/amd=gpu0` ya da `all`. AMD hesaplaması için konteyner imajının içinde ROCm kütüphaneleri gerekir.
 
-Kurulum hiçbir konteyner çalışma zamanını yapılandırmaz, çünkü yalnızca `runc` kabul edilir. Toolkit yalnızca tanım için kullanılır ve tanım, sürücü değişikliklerini izlemesi için her kurulumda yeniden üretilir.
-
-İki aygıt türü doğrudan Rediacc'ten gelir ve üreticinin kullanıcı alanı bileşenlerine ihtiyaç duymaz, çünkü yalnızca aygıt düğümlerini eşler:
-
-| Tür | Aygıtlar | Kaynak |
-|---|---|---|
-| `rediacc.io/dri` | Her render düğümü için bir tane, örneğin `rediacc.io/dri=renderD128` | `/dev/dri/renderD<N>` |
-| `rediacc.io/amd` | Bir AMD kartı için `gpu<N>` ve `all` | `/dev/kfd` artı kartın render düğümü |
-
-NVIDIA aygıtları toolkit'in tanımından gelir: `nvidia.com/gpu=all` ve kart başına bir ad. AMD hesaplaması için konteyner imajında ROCm kullanıcı alanı gerekir, çünkü kurulum ROCm yüklemez.
-
-## GPU'ları listeleme
+## Listeleme, izin verme ve geri alma
 
 ```bash
-rdc machine gpu list <machine>
-rdc machine gpu list <machine> -o json
+rdc machine gpu list server-1
+rdc repo gpu grant my-app@server-1 --device nvidia.com/gpu=all
+rdc repo gpu revoke my-app@server-1 --device nvidia.com/gpu=all
 ```
 
-Tablo her GPU'yu adı, sürücü sürümü ve belleğiyle, platformu (yerel veya WSL), envanterin yaşını ve verilebilecek her CDI aygıt adını gösterir. `-o json`, envanteri makinede kayıtlı olduğu hâliyle yazdırır. Geçerli izinler makineden canlı okunur.
+`gpu list`, her GPU'yu adı, sürücü sürümü, belleği ve platformuyla (yerel veya WSL), izin verilebilecek her cihaz adıyla ve her birini tutan depolarla gösterir. Tam envanter için `-o json` ekleyin. Hem `grant` hem `revoke`, farklı `--device` değerleriyle tekrarlanabilir.
 
-## Verme ve geri alma
-
-```bash
-rdc repo gpu grant <repo-ref> --device nvidia.com/gpu=all
-rdc repo gpu revoke <repo-ref> --device nvidia.com/gpu=all
-```
-
-`<repo-ref>` bir repo adıdır, isteğe bağlı olarak makineyle birlikte, örneğin `gpu-a@wsl-gpu`. Her iki komut da farklı `--device` değerleriyle tekrarlanabilir. İzinden sonra o repodaki bir konteyner aygıtla başlar:
-
-```bash
-docker run --rm --device nvidia.com/gpu=all ubuntu:24.04 nvidia-smi -L
-```
-
-Aynı konteyner izni olmayan bir repoda reddedilir ve ileti eksik izni adlandırır.
-
-## Rediaccfile'da ana makine araçları
-
-GPU işlerinin çoğu Docker üzerinden geçer ve yukarıdaki aygıt izni ihtiyacın tamamıdır: `devices:` ile `renet compose` ve `docker run --device`, aygıta reponun Docker daemon'u üzerinden ulaşır; CDI kancaları da onun altında çalışır. `up()` veya `down()` içinden `nvidia-smi` gibi bir ana makine aracını çağıran Rediaccfile, doğrudan aygıt düğümüne dokunur. Bu fonksiyonlar sandbox içinde ayrıcalıksız evrensel kullanıcı olarak çalışır; bu yüzden aynı aygıt izni CDI spesifikasyonunun aygıt düğümlerini de onlara açar ve düğümün grubunu (`video` veya `render`) yalnızca düğümün modu gerektirdiğinde ekler. `/dev/nvidia*` altındaki NVIDIA düğümlerine normalde herkes erişebilir; `/dev/dri/renderD*` ve `/dev/kfd` ise normalde `render` grubuna aittir.
-
-Aygıt izni olmadan `up()` içindeki `nvidia-smi` aygıt bulunamadığı için başarısız olur ve günlük izin komutunu belirtir. Aygıt düğümlerinden fazlasına ihtiyaç duyan bir ana makine aracı yol izni gerektirir, bkz. [Ayrıcalıklar](/tr/docs/services#privileges).
+Bir izinden sonra `docker run --rm --device nvidia.com/gpu=all ubuntu:24.04 nvidia-smi -L` o depoda çalışır. İzin olmadan reddedilir ve mesaj eksik izni adlandırır. Geri alınan bir cihaz, onu zaten tutan konteynerlerde yeniden başlayana kadar kalır.
 
 ## Özel izinler
 
 ```bash
-rdc repo gpu grant <repo-ref> --device nvidia.com/gpu=0 --exclusive
+rdc repo gpu grant my-app@server-1 --device nvidia.com/gpu=0 --exclusive
 ```
 
-Özel izin, bir aygıtı tek bir repoya ayırır. Aynı adı başka bir repo tutuyorsa reddedilir ve izin sürdüğü sürece o adın başka bir repoya verilmesi reddedilir. Denetim izin verilirken, makinedeki tüm izinleri kapsayan bir kilit altında yapılır.
+Özel bir izin bir cihazı tek bir depo için ayırır: başka bir depo adı tutuyorsa reddedilir ve geçerliyken o adın sonraki izinleri reddedilir. Bu bir rezervasyondur, zamanlayıcı değildir; bu yüzden izin verilen deponun içindeki konteynerler yine kartı paylaşır.
 
-Özel izin bir rezervasyondur, zamanlayıcı değildir. İzin verilen aynı repodaki iki konteyner kartı yine paylaşır.
+## Rediaccfile'da ana makine araçları
 
-## Reddedilen yazımlar
+`up()` veya `down()` içinden çağrılan `nvidia-smi` gibi bir ana makine aracı aynı izni kullanır. İzin yoksa araç, cihaz eksik hatasıyla başarısız olur ve günlük izin komutunu adlandırır. Cihazdan fazlasına ihtiyaç duyan bir araç yol izni ister, bkz. [Ayrıcalıklar](/tr/docs/services-privileges).
 
-GPU'ya giden diğer her yol, izin olsun olmasın reddedilmeye devam eder. CDI biçimi bunların her birinin yerini alır.
+## Reddedilmeye devam eden yazımlar
 
-| Reddedilen | Bunun yerine |
-|---|---|
-| `docker run --gpus all` | `docker run --device nvidia.com/gpu=all` |
-| Compose'da `runtime: nvidia` | `devices: [nvidia.com/gpu=all]` |
-| Compose'da `deploy.resources.reservations.devices` | `devices: [nvidia.com/gpu=all]` |
-| Compose'da `gpus: all` | `devices: [nvidia.com/gpu=all]` |
-| Ham `/dev/dri` veya `/dev/kfd` aygıtları ya da `/dev` altında bir bind | `rediacc.io/dri=renderD128` veya `rediacc.io/amd=gpu0` |
-| Aygıt cgroup kuralları | Aygıt için bir CDI izni |
-
-İzin verilmiş bir aygıtı kullanan Compose servisi şöyle görünür:
+`docker run --gpus all`, `runtime: nvidia`, `gpus: all`, `deploy.resources.reservations.devices`, ham `/dev/dri` veya `/dev/kfd` cihazları, `/dev` altındaki bağlamalar ve cihaz cgroup kuralları, izin verilmiş olsun olmasın reddedilir. Bunun yerine CDI adını kullanın (`--device nvidia.com/gpu=all`, compose'da `devices:` ya da `rediacc.io/dri=renderD128`). `video` veya `render` ile `group_add` kabul edilir ama hiçbir şey vermez.
 
 ```yaml
 services:
@@ -114,18 +74,12 @@ services:
       - nvidia.com/gpu=all
 ```
 
-`group_add` ile `video` veya `render` gibi bir grup eklemek kabul edilir ama hiçbir şey vermez, çünkü grup, repoya verilmemiş bir aygıta erişim açmaz.
-
 ## WSL
 
-WSL2'de Windows sürücüsü GPU'yu `/dev/dxg` ve `/usr/lib/wsl/lib` altındaki kitaplıklar üzerinden sağlar. Makine platformunu `wsl` olarak bildirir ve kurulum NVIDIA tanımını WSL biçiminde üretir:
+WSL2'de GPU'yu Windows sürücüsü sağlar. Makine platformunu `wsl` olarak bildirir ve kurulum NVIDIA cihazlarını WSL biçiminde yayımlar. Windows'taki bir sürücü güncellemesi, `rdc machine setup` bir sonraki çalıştığında alınır. İzin verme, listeleme ve geri alma yerel bir makinedeki gibi çalışır.
 
-```bash
-nvidia-ctk cdi generate --mode=wsl --output=/etc/cdi/nvidia.yaml
-```
+## İlgili sayfalar
 
-Sürücü Windows tarafında durur, bu yüzden oradaki bir güncelleme `rdc machine setup` bir sonraki çalıştığında alınır. Verme, listeleme ve geri alma komutları yerel bir makinedekiyle aynı çalışır.
-
-## Yerel NVIDIA
-
-Yerel bir NVIDIA makinesinde toolkit'in `nvidia-cdi-refresh` servisi tanımı kurulumdan, sürücü değişikliğinden ve açılıştan sonra yeniden üretir. Kurulum onu, bir reponun Docker daemon'ının okuduğu tek tanım dizini olan `/etc/cdi/nvidia.yaml` konumuna yönlendirir. `nvidia-persistenced` çalışıyorsa soketi repo daemon'larına görünür kılınır, çünkü tanım onu konteynerlere bağlar.
+- [Ayrıcalıklar ve yetenekler](/tr/docs/services-privileges)
+- [Servisler](/tr/docs/services)
+- [Depolar](/tr/docs/repositories)

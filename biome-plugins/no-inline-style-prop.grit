@@ -1,10 +1,14 @@
-// Replaces the ESLint `no-restricted-syntax` entry at eslint.config/typescript.js:368-371 (selector: `JSXAttribute[name.name=/^styles?$/]`). Bans the `style`/`styles` JSX attribute: use CSS utility classes from global.css or Ant Design component props instead. Biome's own `nursery/noInlineStyles` covers only the singular `style` attribute, not `styles`, which is why this stays a plugin. Matches the `jsx_attribute` node directly rather than an `<$el ...>` snippet, so the attribute is caught in any position among an element's siblings and with or without a value: `<div className="x" style={{}} />`, `style` before `className`, and the boolean form `<span data-x style>`. An earlier version matched only `<$el style={$val} />`-shaped snippets, which required style to be the element's sole attribute, and that version is what this replaces.
+// Bans the `style`/`styles` JSX attribute: spacing, color and type come from utility classes and the --color-* tokens (PLAN-settings-ui-gates.md SU8b, ruling R2). Biome's own `nursery/noInlineStyles` covers only the singular `style` attribute, not `styles`, which is why this stays a plugin. Matches the `jsx_attribute` node directly, so the attribute is caught in any position among an element's siblings and with or without a value.
+// THE ONE ESCAPE HATCH is computed geometry, and it holds ONLY under private/account/web/src (the surface PLAN-settings-ui-gates.md SU8b turned this plugin on for): a literal object whose every property is a geometry property (width, height, the min/max forms, top, left, right, bottom, inset, transform, flexBasis, the grid track and placement properties, aspectRatio, scrollbarGutter), for example `style={{ width: `${pct}%` }}`. Any other property, a spread, or a non-literal value (`style={s}`) is refused. The attribute value text the plugin sees starts at `=`. Everywhere else the plugin runs (the `**, !private/account/**` override in biome.json) every style prop is refused, geometry included, as before SU8b: the `$filename` guard below is the scope, and .ci/scripts/quality/lint-rule-liveness.mjs plants a geometry-only specimen on each side of it.
 language js
 
-jsx_attribute($name) where {
+jsx_attribute($name, $value) where {
     $name <: r"^styles?$",
+    if ($filename <: r".*private/account/web/src/.*") {
+        $value <: not r"=[{][{]\s*(?:(?:width|height|minWidth|maxWidth|minHeight|maxHeight|top|left|right|bottom|inset|transform|flexBasis|gridTemplateColumns|gridTemplateRows|gridColumn|gridRow|aspectRatio|scrollbarGutter)\s*(?::(?:[^,{}]|\$[{][^}]*[}])+)?,?\s*)+[}][}]"
+    },
     register_diagnostic(
         span = $name,
-        message = "Inline styles are not allowed. Use CSS utility classes from global.css or Ant Design component props instead."
+        message = "Inline styles are not allowed. Use utility classes and the --color-* tokens; in the account portal only computed geometry (width, height, position, transform, grid tracks) may be inline."
     )
 }

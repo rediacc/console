@@ -1,0 +1,61 @@
+---
+title: "Tryb produkcyjny"
+description: "Uruchom aplikację niezależnie od laptopa. Dzięki autostartowi wróci też po restarcie serwera."
+category: "Tutorials"
+tags:
+  - operations
+  - containers
+subcategory: advanced
+order: 13
+language: pl
+sourceHash: "edb6a425befcbef8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Samouczek: tryb produkcyjny](/assets/tutorials/tutorial-production-mode.cast)
+
+# Tryb produkcyjny
+
+Do tej pory aplikacja działała dzięki `renet dev up`, poleceniu agenta Rediacc na serwerze, uruchamianemu wewnątrz repozytorium. To świetne podczas programowania. W produkcji zarządzasz wszystkim ze swojego laptopa poleceniem `rdc`. Zamkniesz laptopa, a aplikacja działa dalej.
+
+## Dev a prod
+
+Różnica jest prosta:
+
+- `renet dev up` działa **wewnątrz repozytorium**. Połączenie musi trwać.
+- `rdc repo up` uruchamiasz **ze swojego laptopa**. Potem połączenie nie jest potrzebne.
+
+Od dev do prod prowadzą trzy działania:
+
+![Stop, start, autostart](/img/tutorials/tutorial-production-mode/slide-1.svg)
+
+Jeśli w repozytorium nadal działa sesja `renet dev up`, najpierw ją zatrzymaj: `rdc vscode connect my-app`, a potem `renet dev down`. Od tej chwili wszystkim sterujesz już tylko ze swojego laptopa.
+
+## Krok 1: Start w trybie produkcyjnym
+
+<TutorialStep number={1} />
+
+`rdc repo up` wywołuje tę samą funkcję `up` co `renet dev up`. Ten sam `Rediaccfile`, inny sposób wywołania, tyle że teraz aplikacja działa dalej po rozłączeniu.
+
+## Krok 2: Włączenie autostartu
+
+<TutorialStep number={2} />
+
+Po restarcie serwera to repozytorium wróci automatycznie.
+
+## Krok 3: Lista repozytoriów z autostartem
+
+<TutorialStep number={3} />
+
+Szybkie sprawdzenie, czy aplikacja jest na liście startowej.
+
+## Krok 4: Zatrzymanie z laptopa
+
+<TutorialStep number={4} />
+
+Jedno polecenie uruchamia, jedno zatrzymuje. Wszystko ze swojego laptopa.
+
+---
+
+Dalej: [Monitorowanie](/pl/docs/tutorial-monitoring).

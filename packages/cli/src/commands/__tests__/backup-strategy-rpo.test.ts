@@ -6,10 +6,16 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../i18n/index.js', () => ({
-  t: (key: string, params?: Record<string, unknown>) =>
-    params ? `${key} ${JSON.stringify(params)}` : key,
-}));
+// The sentences about a strategy with a rule are checked as a person reads them, the others by their key.
+vi.mock('../../i18n/index.js', async (original) => {
+  const { t } = await original<typeof import('../../i18n/index.js')>();
+  return {
+    t: (key: string, params?: Record<string, unknown>) => {
+      if (key.startsWith('commands.backup.strategy.guard.')) return t(key, params);
+      return params ? `${key} ${JSON.stringify(params)}` : key;
+    },
+  };
+});
 const store = vi.hoisted(() => ({
   strategy: undefined as Record<string, unknown> | undefined,
   set: vi.fn(),
@@ -23,7 +29,24 @@ vi.mock('../../services/config/config-resources.js', () => ({
       return Promise.resolve();
     },
     getRepository: () => Promise.resolve({}),
+    getCurrent: () =>
+      Promise.resolve({
+        resources: { repositories: { shop: { tags: { latest: { repositoryGuid: 'one' } } } } },
+      }),
   },
+}));
+const agent = vi.hoisted(() => ({ is: false, judge: vi.fn() }));
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => agent.is,
+}));
+vi.mock('../../services/policy/lineage-owner.js', () => ({
+  assertAgentMayTakeBackups: agent.judge,
+}));
+const request = vi.hoisted(() => ({ served: false }));
+vi.mock('../../services/core/request-context.js', async (actual) => ({
+  ...(await actual<typeof import('../../services/core/request-context.js')>()),
+  currentRequestContext: () => (request.served ? {} : undefined),
 }));
 const out = vi.hoisted(() => ({ info: vi.fn(), report: vi.fn(), success: vi.fn(), warn: vi.fn() }));
 vi.mock('../../services/core/output.js', () => ({ outputService: out }));
@@ -40,6 +63,9 @@ function deps(over: { estimate?: unknown; plan?: string | undefined } = {}) {
 
 beforeEach(() => {
   store.strategy = { schedule: '0 3 * * *', destinations: [] };
+  request.served = false;
+  agent.is = false;
+  agent.judge.mockReset().mockResolvedValue(undefined);
   store.set.mockReset();
   for (const fn of Object.values(out)) fn.mockReset();
 });
@@ -139,9 +165,48 @@ describe('the default keep-within window', () => {
     );
     expect(lastUpdate().retention).toEqual({ keepWithinSeconds: 172_800 });
     expect(out.info.mock.calls.map((c) => String(c[0])).join('\n')).toMatch(
-      /retentionDefaulted.*"plan":"BUSINESS"/
+      /retentionDefaulted.*"plan":"commands\.plan\.names\.business"/
     );
   });
+
+  it('a served request saves the target without a window, and says so', async () => {
+    request.served = true;
+    const fill = await applyBackupStrategyOptions('s', { rpo: '15m', estimate: false }, deps());
+    expect(fill).toBeUndefined();
+    expect(lastUpdate()).toMatchObject({ rpo: '15m' });
+    expect('retention' in lastUpdate()).toBe(false);
+    expect(out.warn.mock.calls.join()).toContain('rdc backup strategy set s --retention');
+    // One that names a retention is refused as before, and nothing is saved.
+    store.set.mockReset();
+    await expect(
+      applyBackupStrategyOptions('s', { rpo: '5m', retention: 'last=1', estimate: false }, deps())
+    ).rejects.toThrow('The rule was not set');
+    expect(store.set).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['may not', true],
+    ['may', false],
+  ])(
+    'an agent that %s set the window: the target is saved either way',
+    async (_name, isRefused) => {
+      agent.is = true;
+      agent.judge.mockImplementation(() =>
+        isRefused ? Promise.reject(new Error('refused')) : Promise.resolve()
+      );
+      await applyBackupStrategyOptions('s', { rpo: '15m', estimate: false }, deps());
+      expect(lastUpdate()).toMatchObject({ rpo: '15m' });
+      expect('retention' in lastUpdate()).toBe(!isRefused);
+      const warned = out.warn.mock.calls.join();
+      expect(warned.includes('the default of the account applies')).toBe(isRefused);
+      // One that it names itself is refused whole.
+      if (!isRefused) return;
+      store.set.mockReset();
+      const named = { rpo: '5m', retention: 'last=1', estimate: false };
+      await expect(applyBackupStrategyOptions('s', named, deps())).rejects.toThrow('refused');
+      expect(store.set).not.toHaveBeenCalled();
+    }
+  );
 
   it('leaves a declared retention alone', async () => {
     store.strategy = { schedule: '0 3 * * *', destinations: [], retention: { keepLast: 3 } };

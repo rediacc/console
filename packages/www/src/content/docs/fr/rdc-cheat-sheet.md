@@ -1,6 +1,6 @@
 ---
-title: Aide-mémoire RDC CLI
-description: "Référence rapide des commandes rdc : configurations, dépôts, machines, synchronisation et conteneurs. Ensemble complet d'options : ajoutez --help à toute commande."
+title: Aide-mémoire de la CLI RDC
+description: "Référence rapide des commandes rdc utilisées à chaque déploiement. Ajoutez --help à n'importe quelle commande pour l'ensemble complet des options."
 category: Guides
 tags:
   - cli
@@ -8,161 +8,95 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: fr
-sourceHash: "c0ca05a2167060d2"
-sourceCommit: "3bd4b6e7faf8cd6cb396d19e31b222cbc97d1ff4"
+sourceHash: "bbf37c5a3d5103fd"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
-# Aide-mémoire RDC CLI
+# Aide-mémoire de la CLI RDC
 
-Cette aide-mémoire couvre les commandes `rdc` essentielles au déploiement quotidien, non la liste exhaustive. Pour voir toutes les options, ajoutez `--help` à n'importe quelle commande. Les cas particuliers et options rarement utilisées figurent dans la documentation complète.
+Les commandes qui reviennent à chaque déploiement, regroupées par tâche. Un dépôt est désigné par une référence : `name`, `name:tag` pour un fork, éventuellement `name@machine`. Les commandes de sauvegarde et de migration figurent dans l'[aide-mémoire des sauvegardes](/fr/docs/rdc-cheat-sheet-backup). Lancez n'importe quelle commande avec `--help` pour voir toutes les options.
 
-## Cycle de vie du dépôt
+## Cycle de vie d'un dépôt
 
 | Commande | Description |
-|----------|-------------|
-| `rdc repo create <repo> -m <machine>` | Créer un nouveau dépôt sur une machine |
-| `rdc repo up <repo>@<machine>` | Déployer ou mettre à jour un dépôt |
-| `rdc repo down <repo>@<machine>` | Arrêter un dépôt |
-| `rdc repo delete <repo>@<machine>` | Supprimer un dépôt |
-| `rdc repo fork <repo>@<machine> --tag <tag>` | Bifurquer un dépôt (quasi-instantané, BTRFS reflink) |
-| `rdc repo promote <repo>:<tag>` | Promouvoir un fork validé en production sous le nom du dépôt parent |
-| `rdc repo list` | Lister tous les dépôts avec leur nom et GUID |
-| `rdc repo resize <repo> --size <size>` | Redimensionner le volume d'un dépôt arrêté |
-| `rdc repo expand <repo> --size <size>` | Agrandir sur place le volume d'un dépôt en cours d'exécution |
+|---------|-------------|
+| `rdc repo create <repo> -m <machine> --size <size>` | Créer un dépôt |
+| `rdc repo up <repo>` | Monter et déployer un dépôt |
+| `rdc repo down <repo>` | Arrêter un dépôt ; `--unmount` le verrouille aussi |
+| `rdc repo list [-m <machine>]` | Lister les dépôts |
+| `rdc repo fork <repo> --tag <tag>` | Fork quasi instantané qui partage les données inchangées ; `--up` le démarre |
+| `rdc repo promote <repo>:<tag>` | Promouvoir un fork validé en production |
+| `rdc repo resize <repo> --size <size>` | Redimensionner un dépôt arrêté ; `repo expand` agrandit un dépôt en marche |
+| `rdc repo delete <repo>` | Supprimer un dépôt |
+
+## Listes exactes de fichiers pour les sauvegardes
+
+`rdc backup browse --at` affiche les fichiers d'un instantané stocké. Pour un dépôt qui ne démarre pas de lui-même au démarrage de la machine, cette liste est lue à partir des fichiers actuels et peut différer un peu de l'instantané. Les fichiers restaurés sont corrects dans les deux cas. Le parcours exact rend la liste exacte. Il est désactivé par défaut et nécessite cryptsetup 2.7 ou plus récent sur le serveur.
+
+| Commande | Description |
+|---------|-------------|
+| `rdc repo exact-browse enable <repo>` | L'activer ; commence au prochain montage. `--yes` passe la question |
+| `rdc repo exact-browse disable <repo>` | Le désactiver et retirer la clé immédiatement ; `-m <machine>` au lieu d'un dépôt couvre tout le serveur |
+| `rdc repo exact-browse status <repo>` | Afficher le paramètre ; `keyActive` indique si la clé est en mémoire |
+
+Tant que le dépôt est monté, une seconde copie de sa clé de chiffrement reste dans la mémoire du noyau. Les programmes ne peuvent pas la lire, et elle n'est jamais écrite sur le disque. Root sur le serveur peut s'en servir pour ouvrir d'autres copies du dépôt. Mieux vaut laisser cette option désactivée sur un serveur dont le noyau fonctionne avec `lockdown=confidentiality` : là, elle donne à root un pouvoir que root n'a pas autrement.
+
+Après `disable`, `status` doit afficher `keyActive` à `no`. Sur le serveur, `sudo keyctl search @u logon rediacc:vk:<guid>` ne trouve alors aucune clé.
 
 ## Secrets par dépôt
 
-Identifiants de déploiement en lecture seule. `get` retourne seulement un digest. La valeur n'est jamais retournée. Consultez [Dépôts § Secrets](/en/docs/repositories#secrets) pour le guide complet.
+Identifiants de déploiement en écriture seule. `get` renvoie une empreinte, jamais la valeur. Les forks n'héritent d'aucun secret : définissez-les donc explicitement sur le fork. Voir [Dépôts](/fr/docs/repositories-secrets).
 
 | Commande | Description |
-|----------|-------------|
-| `rdc repo secret set <repo> --key <KEY> --value <val> [--mode env\|file] --current ""` | Créer un nouveau secret (`--current ""` pour la première écriture) |
-| `rdc repo secret set <repo> --key <KEY> --value <val> --current <prev>` | Écraser un secret existant (précondition de type passwd) |
-| `rdc repo secret set <repo> --key <KEY> --value <val> --rotate-secret` | Écraser sans vérifier la valeur précédente (audité comme rotation) |
-| `rdc repo secret list <repo>` | Lister les noms des secrets et modes de livraison (jamais les valeurs, jamais les digests) |
-| `rdc repo secret get <repo> --key <KEY>` | Afficher le digest du secret et le mode (aucune valeur en clair, jamais) |
-| `rdc repo secret unset <repo> --key <KEY> --current <prev>` | Supprimer un secret |
-| `rdc repo secret unset <repo> --key <KEY> --rotate-secret` | Supprimer sans vérifier la valeur précédente |
+|---------|-------------|
+| `rdc repo secret set <repo> --key <KEY> --value - --current ""` | Créer un secret, avec la valeur lue sur l'entrée standard ; `--mode env\|file` choisit le mode de livraison |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | Retirer un secret, avec sa valeur lue sur l'entrée standard comme preuve ; définir ensuite le nouveau. `--rotate-secret` saute la vérification et est audité |
+| `rdc repo secret list <repo>` | Noms et modes de livraison |
+| `rdc repo secret get <repo> --key <KEY>` | Empreinte et mode |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | Supprimer un secret |
 
-> Les bifurcations n'héritent pas des secrets. Définissez-les explicitement sur la bifurcation avec `rdc repo secret set <repo>:<tag>`.
-
-## Sauvegarde et restauration
+## Machines
 
 | Commande | Description |
-|----------|-------------|
-| `rdc repo push ... --bwlimit <limit>` | Limiter la bande passante rsync lors de l'envoi (ex. `10M`) |
-| `rdc repo pull ... --bwlimit <limit>` | Limiter la bande passante rsync lors de la réception |
-| `rdc repo push ... --checkpoint` | Créer un point de contrôle des conteneurs avant l'envoi |
-| `rdc backup manifests <repo-ref>` | Lister les instantanés que le stockage fragmenté contient |
-| `rdc backup browse <repo-ref>` | Lister les fichiers contenus dans un dépôt (local, lecture seule) |
-| `rdc backup snapshot <repo>` | Envoyer un instantané vers le stockage fragmenté : inventaire complet d'abord, cellules modifiées ensuite |
-| `rdc backup snapshot <repo> --dry-run` | Planifier l'instantané sans l'envoyer ; indique ce qui serait déplacé |
-| `rdc backup verify <repo>` | Vérifier l'ancre de sauvegarde d'un dépôt par rapport au stockage fragmenté |
-| `rdc backup usage` | Afficher les octets stockés dans le stockage fragmenté par rapport à votre quota |
-| `rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up` | Restaurer un instantané du stockage fragmenté sous un nouveau nom |
-| `rdc backup retention <repo>` | Afficher la politique de rétention appliquée par le serveur à une lignée de dépôt |
-| `rdc backup retention preview <repo>` | Afficher ce que le prochain passage supprimerait et l'espace libéré |
-| `rdc backup retention set <repo> --keep-daily 7 [--stream <id>]` | Déclarer la rétention d'une lignée ou d'un flux de sauvegarde |
-| `rdc backup retention clear <repo> [--stream <id>]` | Retirer la politique ; tous les instantanés sont conservés |
-| `rdc backup snapshots delete <repo> <snapshot-id>` | Supprimer un instantané ; ses données exclusives sont libérées par le prochain GC |
+|---------|-------------|
+| `rdc machine add <machine> --ip <host> --user <user>` | Enregistrer une machine |
+| `rdc machine setup <machine>` | Provisionner une machine |
+| `rdc machine status <machine>` | État complet ; ajoutez `--system`, `--containers`, `--repositories`, `--services`, `--network` ou `--block-devices` pour restreindre |
+| `rdc machine prune <machine>` | Supprimer les ressources orphelines ; `--dry-run` prévisualise |
+| `rdc machine deprovision <machine>` | Détruire une machine provisionnée dans le cloud |
 
-## Migration de dépôt
+## Terminal, conteneurs et synchronisation
 
 | Commande | Description |
-|----------|-------------|
-| `rdc repo migrate <repo>@<machine> --to <machine>` | Déplacer un dépôt entre deux machines |
-| `rdc repo migrate ... --provision` | Provisionner la destination avant le transfert |
-| `rdc repo migrate ... --checkpoint` | Créer un point de contrôle avant de migrer |
-| `rdc repo migrate ... --skip-dns` | Ignorer la mise à jour DNS après la migration |
-| `rdc repo migrate ... --bwlimit <limit>` | Limiter la bande passante de transfert |
-
-## Stratégies de sauvegarde
-
-| Commande | Description |
-|----------|-------------|
-| `rdc backup strategy set <name> --destination <name> --cron <expr> --mode <hot\|cold> --enable` | Créer ou mettre à jour une stratégie de sauvegarde nommée |
-| `rdc backup strategy list` | Lister toutes les stratégies définies |
-| `rdc backup strategy show <name>` | Afficher les détails d'une stratégie |
-| `rdc backup strategy remove <name>` | Supprimer une stratégie |
-| `rdc backup schedule -m <machine>` | Déployer les stratégies de sauvegarde configurées sur une machine |
-
-## Opérations de sauvegarde
-
-| Commande | Description |
-|----------|-------------|
-| `rdc backup schedule -m <machine>` | Déployer les stratégies associées comme minuteries systemd |
-| `rdc backup schedule -m <machine> --dry-run` | Aperçu des unités de minuterie sans déploiement (tokens masqués) |
-| `rdc backup run -m <machine>` | Exécuter immédiatement toutes les stratégies associées |
-| `rdc backup run <name> -m <machine>` | Exécuter immédiatement une stratégie spécifique |
-| `rdc backup status -m <machine>` | Afficher l'état des minuteries et les résultats récents des tâches |
-| `rdc backup status <name> -m <machine>` | Afficher l'état d'une stratégie spécifique |
-| `rdc backup cancel -m <machine>` | Annuler les sauvegardes en cours |
-| `rdc backup cancel <name> -m <machine>` | Annuler une sauvegarde en cours spécifique |
-
-## Gestion des machines
-
-| Commande | Description |
-|----------|-------------|
-| `rdc machine status <machine>` | État complet de la machine (système, conteneurs, services, dépôts, réseau) |
-| `rdc machine status <machine> --system` | Informations système uniquement |
-| `rdc machine status <machine> --containers` | Liste des conteneurs uniquement |
-| `rdc machine status <machine> --repositories` | Liste des dépôts uniquement |
-| `rdc machine status <machine> --services` | Liste des services uniquement |
-| `rdc machine status <machine> --network` | Informations réseau uniquement |
-| `rdc machine status <machine> --block-devices` | Informations sur les périphériques de bloc uniquement |
-| `rdc machine list` | Lister toutes les machines dans la configuration |
-| `rdc machine setup <machine>` | Exécuter le provisionnement initial de la machine |
-| `rdc machine health <machine>` | Vérifier l'état de santé d'une machine |
-| `rdc machine scan-keys <machine>` | Actualiser les clés d'hôte SSH après une reconstruction |
-| `rdc machine prune <machine>` | Supprimer les ressources inutilisées de la machine |
-| `rdc machine deprovision <machine>` | Déprovisionner complètement une machine |
-
-## Terminal et synchronisation
-
-| Commande | Description |
-|----------|-------------|
-| `rdc term connect <machine>` | Ouvrir un terminal SSH vers la machine |
-| `rdc term connect <repo>@<machine>` | Ouvrir un terminal SSH vers le dépôt (définit DOCKER_HOST) |
-| `rdc term connect <machine> -c "<command>"` | Exécuter une commande sur la machine |
-| `rdc repo sync upload <repo>@<machine> --local <paths...>` | Téléverser un ou plusieurs fichiers/répertoires locaux vers le dépôt |
-| `rdc repo sync upload <repo>@<machine> --local <file> --remote-file <path>` | Téléverser un fichier local unique vers un chemin distant explicite |
-| `rdc repo sync download <repo>@<machine> --local <dir>` | Télécharger un répertoire du dépôt localement |
-| `rdc repo sync download <repo>@<machine> --remote-file <path> --local <dir>` | Télécharger un fichier distant dans un répertoire local |
-| `rdc vscode connect <repo>@<machine>` | Ouvrir une session VS Code Remote SSH |
-| `rdc vscode list` | Lister les configurations SSH créées par `vscode connect` |
-| `rdc vscode cleanup --all` | Supprimer toutes les configurations SSH écrites par `vscode connect` |
-| `rdc repo tunnel <repo> -c <container> --port <port>` | Rediriger le port d'un conteneur via SSH |
+|---------|-------------|
+| `rdc term connect <machine\|repo>` | Shell sur une machine, ou dans un dépôt |
+| `rdc term connect <repo> -c "<command>"` | Exécuter une commande puis quitter |
+| `rdc repo sync upload <repo> --local <paths...>` | Envoyer des fichiers ou des répertoires |
+| `rdc repo sync download <repo> --local <dir>` | Télécharger un répertoire |
+| `rdc repo logs <repo> -c <container> --follow` | Suivre les journaux d'un conteneur |
+| `rdc repo exec <repo> -c <container> -- <command>` | Exécuter une commande dans un conteneur ; `-i` pour un shell |
+| `rdc repo tunnel <repo> -c <container> --port <port>` | Rediriger un port de conteneur |
+| `rdc vscode connect <repo>` | Session SSH distante ; `--browser` sert l'éditeur dans un navigateur |
 
 ## Configuration
 
 | Commande | Description |
-|----------|-------------|
-| `rdc config init <name>` | Créer un fichier de configuration nommé |
-| `rdc config list` | Lister toutes les configurations sur cette machine |
-| `rdc config set machine <alias>` | Faire pointer un alias vers une autre machine |
-| `rdc machine add <machine> --ip <host> --user <user>` | Ajouter une machine à la configuration |
-| `rdc backup strategy set ...` | Définir une stratégie de sauvegarde nommée |
-| `rdc --config <name> <command>` | Utiliser un fichier de configuration nommé |
+|---------|-------------|
+| `rdc config init <name>` | Créer une configuration nommée |
+| `rdc config list` | Lister les configurations ; `show` et `current` inspectent |
+| `rdc --config <name> <command>` | Exécuter avec une configuration nommée |
+| `rdc doctor` | Vérifier la chaîne d'outils et la configuration |
 
 ## Retours
 
 | Commande | Description |
-|----------|-------------|
-| `rdc feedback report --last` | Aperçu d'un rapport construit à partir de la dernière commande en échec ; ajoutez `--yes` pour l'envoyer |
-| `rdc feedback report --command <n>` | Signaler une commande enregistrée (1 est la plus récente) |
-| `rdc feedback report --list-recent` | Lister les commandes enregistrées puis quitter |
-| `rdc feedback report --message <text> [--kind bug\|feedback\|docs]` | Signaler une note sans commande en échec |
-| `rdc feedback list [--status <list>]` | Lister les rapports avec id, empreinte, statut et dates ; un rapport corrigé affiche `fixed-in-v<version>` |
-| `rdc feedback show <id>` | Afficher un rapport par id ou préfixe unique |
+|---------|-------------|
+| `rdc feedback report --last` | Prévisualiser un rapport de la dernière commande en échec ; `--yes` l'envoie |
+| `rdc feedback list` | Suivre les rapports |
 
-## Débogage et accès direct
+## Voir aussi
 
-| Commande | Description |
-|----------|-------------|
-| `rdc repo logs <repo>@<machine> -c <container> --lines 200 --follow` | Diffuser les journaux d'un conteneur (recommandé) |
-| `rdc repo exec <repo>@<machine> -c <container> -- <command>` | Exécuter une commande dans un conteneur (recommandé) |
-| `rdc repo exec <repo>@<machine> -c <container> -i -- bash` | Ouvrir un shell interactif dans un conteneur |
-| `rdc term connect <repo>@<machine> -c "docker ps"` | Lister les conteneurs dans un dépôt |
-| `rdc term connect <repo>@<machine> -c "docker logs <name>"` | Récupérer les journaux d'un conteneur |
-| `rdc term connect <repo>@<machine> -c "docker exec <name> <cmd>"` | Exécuter une commande dans un conteneur |
-| `rdc term connect <repo>@<machine> -c "docker restart <name>"` | Redémarrer un conteneur |
+- [Aide-mémoire des sauvegardes](/fr/docs/rdc-cheat-sheet-backup)
+- [Référence de la CLI](/fr/docs/cli-application)
+- [Outils](/fr/docs/tools)
+- [Dépannage](/fr/docs/troubleshooting)

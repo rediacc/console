@@ -10,7 +10,10 @@ import { DEFAULTS } from '@rediacc/shared/config';
 import type { FileEntry, SFTPWrapper } from 'ssh2';
 import { type ConnectConfig, Client as SSHClient } from 'ssh2';
 import { parseKnownHosts } from '../../utils/host-keys.js';
+import { assertHostKeyPinned } from '../host-key-policy.js';
+import { sshAuthConfig } from '../ssh/certAuth.js';
 import type { FileInfo } from '../types/index.js';
+import { passCertificateFor } from '../utils/sshPassCertificates.js';
 import { classifySshConnectFailure, SshConnectError } from './connect-error.js';
 import {
   AAAA_LOOKUP_TIMEOUT_MS,
@@ -18,7 +21,13 @@ import {
   resolveAaaa,
   resolveWithin,
 } from './connect-helpers.js';
-import { execCommand, execStreaming, openExecSession } from './exec.js';
+import {
+  execCommand,
+  execStreaming,
+  openExecSession,
+  type PipeExecResult,
+  pipeExec,
+} from './exec.js';
 import { fileEntryToFileInfo, statsToFileInfo } from './file-info.js';
 import type { ExecSessionHandle, Ipv6Resolver, SFTPClientConfig } from './types.js';
 
@@ -35,6 +44,17 @@ const EXECUTOR_ENV = 'REDIACC_EXECUTOR_ORG_ID';
  * The connect deadline inside a container executor. The container's first SYNs to a machine can be lost: a capture on hostinger (2026-11-10) saw no SYN for the executor's whole 10 s attempt and the one that arrived ~14.5 s in, the fourth Linux retransmission (1, 3, 7, 15 s), which completed the handshake after the client had already given up. 25 s turns that late SYN into a slow success. Interactive CLI calls keep DEFAULTS.SSH.READY_TIMEOUT.
  */
 export const EXECUTOR_READY_TIMEOUT_MS = 25_000;
+
+/**
+ * Per process, `host:port` -> the IPv6 address its configured host last had to fall back to. A
+ * learned address is dialed first by every later connect to that host (SFTPClient.connectLearned).
+ */
+const learnedIpv6 = new Map<string, string>();
+
+/** Forget every learned IPv6 address. Test seam: production processes keep what they learned. */
+export function forgetLearnedIpv6(): void {
+  learnedIpv6.clear();
+}
 
 /** The ssh2 readyTimeout when the config names none: EXECUTOR_READY_TIMEOUT_MS inside a container executor, DEFAULTS.SSH.READY_TIMEOUT everywhere else. */
 export function defaultReadyTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
@@ -65,6 +85,9 @@ export class SFTPClient {
   private ssh: SSHClient;
   private sftp: SFTPWrapper | null = null;
   private connected = false as boolean;
+  private dialed: string;
+  /** The learned IPv6 address this connect already dialed and found unreachable, so the fallback never dials it twice. */
+  private learnedFailure: { host: string; error: unknown } | undefined;
 
   /** `createClient` and `resolveIpv6` let a test plant an ssh2 client and a resolver; production takes the defaults. */
   constructor(
@@ -73,6 +96,7 @@ export class SFTPClient {
     private readonly resolveIpv6: Ipv6Resolver = resolveAaaa
   ) {
     this.ssh = createClient();
+    this.dialed = config.host;
   }
 
   /**
@@ -87,24 +111,85 @@ export class SFTPClient {
     if (this.connected) {
       return;
     }
+    this.learnedFailure = undefined;
+    if (await this.connectLearned()) return;
     try {
       await this.connectTo(this.config.host);
+      this.dialed = this.config.host;
     } catch (error) {
       if (!(error instanceof SshConnectError) || error.kind !== 'unreachable') throw error;
       const ipv6 = await this.ipv6Fallback();
-      if (!ipv6) throw error;
-      try {
-        this.ssh.end();
-      } catch {
-        // Best effort: the failed client is already closed.
+      if (!ipv6) {
+        throw isIP(this.config.host) === 4 ? error.withNoIpv6Target() : error;
       }
-      this.ssh = this.createClient();
+      const already = this.learnedFailureOf(ipv6);
+      if (already) throw error.withIpv6Attempt(ipv6, already.error);
+      this.replaceClient();
       try {
         await this.connectTo(ipv6);
       } catch (retryError) {
         throw error.withIpv6Attempt(ipv6, retryError);
       }
+      this.dialed = ipv6;
+      learnedIpv6.set(this.learnKey(), ipv6);
     }
+  }
+
+  /**
+   * The address the live session connected over: the configured host, or the IPv6 address it
+   * fell back to. A system ssh (rsync, the known_hosts it reads) that rides alongside this
+   * session dials the same address, since the configured one may be the address that never
+   * answers (an IPv4 a container executor's egress cannot reach).
+   */
+  get dialedHost(): string {
+    return this.dialed;
+  }
+
+  private learnKey(): string {
+    return `${this.config.host}:${this.config.port ?? DEFAULTS.SSH.PORT}`;
+  }
+
+  /**
+   * Dial the IPv6 address this process last had to fall back to for the host, first. A warm
+   * container executor otherwise paid the full readyTimeout (25 s) on the dead IPv4 before every
+   * connect. An unreachable learned address is forgotten and the configured host is dialed as
+   * usual; any other failure is the machine's own answer and is reported as is.
+   */
+  private async connectLearned(): Promise<boolean> {
+    const learned = learnedIpv6.get(this.learnKey());
+    if (!learned) return false;
+    // A machine whose recorded IPv6 changed since this process learned the old one is dialed as configured.
+    const { ipv6 } = this.config;
+    if (ipv6 && isIP(ipv6) === 6 && ipv6 !== learned) {
+      learnedIpv6.delete(this.learnKey());
+      return false;
+    }
+    try {
+      await this.connectTo(learned);
+    } catch (error) {
+      if (!(error instanceof SshConnectError) || error.kind !== 'unreachable') throw error;
+      learnedIpv6.delete(this.learnKey());
+      this.learnedFailure = { host: learned, error };
+      this.replaceClient();
+      return false;
+    }
+    this.dialed = learned;
+    return true;
+  }
+
+  /** The failed learned dial when it was to `host`; read through a method since connect() resets the field before awaiting. */
+  private learnedFailureOf(host: string): { host: string; error: unknown } | undefined {
+    return this.learnedFailure?.host === host ? this.learnedFailure : undefined;
+  }
+
+  /** An ssh2 client that failed to connect is never reused. */
+  private replaceClient(): void {
+    try {
+      this.ssh.end();
+    } catch {
+      // Best effort: the failed client is already closed.
+    }
+    this.ssh = this.createClient();
   }
 
   /**
@@ -123,6 +208,18 @@ export class SFTPClient {
     const ssh = this.ssh;
     return new Promise((resolve, reject) => {
       const port = this.config.port ?? DEFAULTS.SSH.PORT;
+      // An executor connects only to a machine whose host key is pinned (host-key-policy.ts); refused before any socket opens.
+      try {
+        assertHostKeyPinned({
+          host,
+          port,
+          knownHosts: this.config.knownHosts,
+          machineName: this.config.machineName,
+        });
+      } catch (error) {
+        reject(error);
+        return;
+      }
       const readyTimeout = this.config.timeout ?? defaultReadyTimeoutMs();
       // ssh2 emits `connect` once the TCP socket is up; its absence is what separates an unanswered connect from a silent peer.
       let tcpConnected = false;
@@ -130,13 +227,18 @@ export class SFTPClient {
         host,
         port,
         username: this.config.username,
-        privateKey: this.config.privateKey,
+        // A member pass logs in with its certificate (remote/ssh/certAuth.ts); any other key as itself.
+        ...sshAuthConfig(
+          this.config.username,
+          this.config.privateKey,
+          this.config.certificate ?? passCertificateFor(this.config.privateKey)
+        ),
         passphrase: this.config.passphrase,
         readyTimeout,
         keepaliveInterval: this.config.keepaliveInterval ?? DEFAULTS.SSH.KEEPALIVE_INTERVAL,
       };
 
-      // Add host-key verification when known_hosts entries are provided.
+      // Add host-key verification when known_hosts entries are provided (always, inside an executor).
       //
       // On rejection ssh2 emits a generic transport error, which historically surfaced as an opaque "Host denied (verification failed)". Capture the offered key here so the error handler below can say what actually changed, a mismatch has several very different causes and the operator needs the fingerprints to tell them apart.
       let offeredKey: string | undefined;
@@ -526,6 +628,14 @@ export class SFTPClient {
     return openExecSession(this.requireSsh(), command, options);
   }
 
+  /**
+   * Run `srcCommand` here and `dstCommand` on `dst`, piping this side's stdout into the other side's stdin through this host.
+   * See `pipeExec` for the failure contract.
+   */
+  async pipeTo(dst: SFTPClient, srcCommand: string, dstCommand: string): Promise<PipeExecResult> {
+    return pipeExec(this.requireSsh(), srcCommand, dst.requireSsh(), dstCommand);
+  }
+
   /** The live ssh2 client, or a throw when not connected. */
   private requireSsh(): SSHClient {
     if (!this.connected) {
@@ -550,7 +660,7 @@ export class SFTPClient {
   /** Build the host-key mismatch message for this connection's config. */
   private hostKeyMismatchMessage(offeredKey: string): string {
     return buildHostKeyMismatchMessage({
-      machineName: this.config.machineName ?? this.config.host,
+      machineName: this.config.machineName,
       host: this.config.host,
       knownHosts: this.config.knownHosts ?? '',
       offeredKey,

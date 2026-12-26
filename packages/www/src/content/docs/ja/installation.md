@@ -1,6 +1,6 @@
 ---
 title: "インストール"
-description: "Linux、macOS、またはWindowsにRediacc CLIをインストールします。"
+description: "Linux、macOS、Windowsで、rdc CLIをインストール、更新、ロールバックします。"
 category: "Guides"
 tags:
   - getting-started
@@ -8,43 +8,37 @@ tags:
 subcategory: setup
 order: 1
 language: ja
-sourceHash: "dee69e89a962aa32"
-sourceCommit: "9900c15aaef286077bf72464af2a52f248a555c5"
+sourceHash: "9f70969f6bd1600f"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 # インストール
 
-ワークステーションに `rdc` CLIをインストールします。手動でインストールが必要なツールはこれだけです -- リモートマシンのセットアップ時に、それ以外はすべて自動的に処理されます。
+手動でインストールするのは`rdc`だけで、ワークステーションで動作します。サーバー上のRediaccエージェントは、`rdc machine setup`によってインストールされます。以下のインストール方法から1つを選び、`rdc --version`で確認します。
 
-## クイックインストール
+## インストールスクリプト
 
-### LinuxとmacOS
+LinuxとmacOS：
 
 ```bash
 curl -fsSL https://www.rediacc.com/install.sh | bash
 ```
 
-このコマンドは `rdc` バイナリを `$HOME/.local/bin/` にダウンロードします。このディレクトリがPATHに含まれていることを確認してください:
+バイナリは`$HOME/.local/bin`に配置されます。ディレクトリがない場合は、シェルのプロファイルでそのディレクトリを`PATH`に追加します。
 
-```bash
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-永続化するには、この行をシェルプロファイル (`~/.bashrc`、`~/.zshrc` など) に追加してください。
-
-### Windows
-
-PowerShellで実行:
+Windows PowerShell：
 
 ```powershell
 irm https://www.rediacc.com/install.ps1 | iex
 ```
 
-このコマンドは `rdc.exe` を `%LOCALAPPDATA%\rediacc\bin\` にダウンロードします。必要に応じて、インストーラーがPATHへの追加を案内します。
+バイナリは`%LOCALAPPDATA%\rediacc\bin`に配置され、インストーラーが`PATH`への追加を提案します。
 
 ## パッケージマネージャー
 
-### APT (Debian / Ubuntu)
+すべてのリポジトリは、`releases.rediacc.com/<format>/<channel>/`にあります。edgeチャンネルを使うには、`stable`を`edge`に置き換えます。
+
+**APT（Debian、Ubuntu）**
 
 ```bash
 curl -fsSL https://releases.rediacc.com/apt/stable/gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/rediacc.gpg
@@ -52,16 +46,14 @@ echo "deb [signed-by=/usr/share/keyrings/rediacc.gpg] https://releases.rediacc.c
 sudo apt-get update && sudo apt-get install rediacc-cli
 ```
 
-### DNF (Fedora / RHEL互換)
+**DNF（Fedora、RHEL互換）**
 
 ```bash
 sudo curl -fsSL https://releases.rediacc.com/rpm/stable/rediacc.repo -o /etc/yum.repos.d/rediacc.repo
 sudo dnf install rediacc-cli
 ```
 
-Oracle Linux、AlmaLinux、Rocky Linuxはすべて同じDNFフローを使用します。`dnf` を持つRHEL互換ディストリビューションであれば上記のリポジトリを利用できます。注意: **Oracle Linux 10はRediaccサーバーターゲットとして公式にサポートされている唯一のRHELファミリーディストリビューションです** ([要件](/en/docs/requirements)を参照)。Rocky/Alma 10にはrenetデータプレーンが必要とするbtrfsカーネルモジュールが含まれていませんが、`rdc` CLIはそれらにもインストール可能です。
-
-### Zypper (openSUSE Leap)
+**Zypper（openSUSE Leap 16.0以降）**
 
 ```bash
 sudo zypper addrepo https://releases.rediacc.com/rpm/stable/rediacc.repo
@@ -69,160 +61,111 @@ sudo zypper --gpg-auto-import-keys refresh
 sudo zypper install rediacc-cli
 ```
 
-openSUSE Leap 16.0以降でテスト済みです。
-
-### APK (Alpine Linux)
+**APK（Alpine）**
 
 ```bash
 echo "https://releases.rediacc.com/apk/stable" | sudo tee -a /etc/apk/repositories
-sudo apk update
-sudo apk add --allow-untrusted rediacc-cli
+sudo apk update && sudo apk add --allow-untrusted rediacc-cli
 ```
 
-注意: `gcompat` パッケージ (glibc互換レイヤー) は依存関係として自動的にインストールされます。
-
-### Pacman (Arch Linux)
+**Pacman（Arch）**
 
 ```bash
 echo "[rediacc]
 SigLevel = Optional TrustAll
 Server = https://releases.rediacc.com/archlinux/stable/\$arch" | sudo tee -a /etc/pacman.conf
-
 sudo pacman -Sy rediacc-cli
 ```
 
-### npm (Node.js)
+**npm**には、Node.js 24.15以降が必要です。
 
 ```bash
 npm install -g https://releases.rediacc.com/npm/stable/rediacc-cli-latest.tgz
 ```
 
-Node.js 22以降が必要です。特定のバージョンをインストールするには:
-
-```bash
-npm install -g https://releases.rediacc.com/npm/stable/rediacc-cli-0.8.5.tgz
-```
+これらのパッケージマネージャーがインストールするのは、CLIだけです。サーバーとして使えるオペレーティングシステムは、[要件](/ja/docs/requirements)に一覧があります。Rocky LinuxとAlma Linux 10は、CLIは動作しますが、サーバーとしては使えません。
 
 ## Docker
 
-CLIをコンテナとしてプルして実行:
-
 ```bash
-docker pull ghcr.io/rediacc/rdc:stable
-
 docker run --rm ghcr.io/rediacc/rdc:stable --version
-```
-
-便利なエイリアスを作成:
-
-```bash
 alias rdc='docker run --rm -it -v $(pwd):/workspace ghcr.io/rediacc/rdc:stable'
 ```
 
-利用可能なDockerタグ:
+タグ：`:stable`（`:latest`も同じ）、`:edge`、変更されないバージョン固定用の`:<version>`。
 
-| タグ | 説明 |
-|------|------|
-| `:stable` | 最新の安定版リリース (推奨) |
-| `:edge` | 最新のエッジリリース |
-| `:0.8.4` | 固定バージョン (不変) |
-| `:latest` | `:stable` のエイリアス |
+## 更新とロールバック
 
-## インストールの確認
-
-```bash
-rdc --version
-```
-
-## アップデート
-
-最新バージョンに更新:
-
-```bash
-rdc update
-```
-
-インストールせずにアップデートを確認:
-
-```bash
-rdc update --check-only
-```
-
-現在のアップデート状況を表示:
-
-```bash
-rdc update --status
-```
-
-前のバージョンにロールバック:
-
-```bash
-rdc update --rollback
-```
+| 作業 | コマンド |
+|------|---------|
+| 更新 | `rdc update` |
+| インストールせずに確認 | `rdc update --check-only` |
+| バージョン、チャンネル、状態を表示 | `rdc update --status` |
+| 前のバージョンに戻す | `rdc update --rollback` |
 
 ## リリースチャンネル
 
-Rediaccはチャンネルベースのリリースシステムを使用しています。チャンネルは、CLIの更新、パッケージマネージャーのインストール、Dockerプルで受け取るバージョンを決定します。
+`stable`は、`edge`で7日間運用された後にリリースを受け取り、`edge`は、mainへのすべてのマージを受け取ります。プレビュービルドは、`pr-N`チャンネルを使います。チャンネルは、インストールスクリプト、パッケージリポジトリ、Dockerタグ、`rdc update`のすべてに適用されます。それぞれの特徴は、[リリースチャンネル](/ja/docs/release-channels)を参照してください。
 
-| チャンネル | 説明 | 更新タイミング |
-|------------|------|----------------|
-| `stable` | 本番環境向けリリース | 7日間のソーク期間後にedgeから昇格 |
-| `edge` | 最新の機能と修正 | mainへのマージごと |
-| `pr-N` | PRプレビュービルド | プルリクエストごとに自動 |
-
-### チャンネルの切り替え
+インストールスクリプトは、既定で`edge`を使うか、既存のconfigに保存されているチャンネルを使います。別のチャンネルを選ぶには、スクリプトを実行するシェルで変数を設定します。
 
 ```bash
-rdc update --channel edge      # エッジチャンネルに切り替え
-rdc update --channel stable    # 安定版チャンネルに戻る
+curl -fsSL https://www.rediacc.com/install.sh | REDIACC_CHANNEL=stable bash
+rdc update --channel stable
 ```
 
-www.rediacc.com のワンライナーインストーラーは edge チャンネルをインストールします。stable チャンネルをインストールするには `REDIACC_CHANNEL` を設定します:
-
-```bash
-REDIACC_CHANNEL=stable curl -fsSL https://www.rediacc.com/install.sh | bash
-```
-
-パッケージマネージャーの場合、リポジトリURLの `stable` を `edge` に置き換えてください:
-
-```bash
-# APT edge
-echo "deb [signed-by=/usr/share/keyrings/rediacc.gpg] https://releases.rediacc.com/apt/edge stable main" | sudo tee /etc/apt/sources.list.d/rediacc.list
-
-# Docker edge
-docker pull ghcr.io/rediacc/rdc:edge
-```
-
-### チャンネルの仕組み
-
-チャンネルはすべての配信方法に統一的に適用されます:
-
-- **インストールスクリプト**: www のワンライナーインストーラーは既定で `edge` を使用し、環境変数 `REDIACC_CHANNEL` で別のチャンネルを選択
-- **パッケージリポジトリ**: `releases.rediacc.com/{フォーマット}/{チャンネル}/`
-- **Dockerタグ**: `ghcr.io/rediacc/rdc:{チャンネル}`
-- **CLIアップデート**: `rdc update` はインストール時に設定されたチャンネルを確認
-
-### PRプレビューの自動設定
-
-PRプレビューデプロイメント (例: `pr-420.rediacc.workers.dev`) からインストールすると、チャンネルとアカウントサーバーが自動的に設定されます:
-
-- CLIバイナリが `pr-420` チャンネルからダウンロードされます
-- `rdc update` が `pr-420` チャンネルの更新を確認します
-- すべてのアカウント/サブスクリプションコマンドがPRプレビューサーバーに接続します
-- プレビューサイトのDockerコマンドが `cli:pr-420` を表示します
-
-手動設定は不要です。インストールスクリプトがURLからデプロイメントコンテキストを検出します。
+プルリクエストのプレビューサイトからインストールしたCLIは、そのプレビュー用に自動的に設定されます。更新とアカウントコマンドは、`pr-N`チャンネルとサーバーに従います。
 
 ## リモートバイナリの更新
 
-デプロイやバックアップ、`rdc machine setup` など、マシンに変更を加えるコマンドは、対応する `renet` バイナリを自動的にプロビジョニングします。バイナリが更新されると、新しいバージョンを読み込むためにルートサーバー (`rediacc-router`) が自動的に再起動されます。`rdc machine status` や `rdc repo list` などの読み取り専用コマンドがバイナリを置き換えることはありません。マシン上の既存のバージョンをそのまま使い、CLI のバージョンと異なる場合は警告を表示します。
+デプロイ、バックアップ、`rdc machine setup`のように、マシンを変更するコマンドは、先に対応するRediaccエージェントをそのマシンにインストールします。更新でトラフィックが中断されることはありません。ルートは最後の設定で提供され続け、既存の接続には影響がなく、アプリケーションのコンテナーにも触れません。読み取り専用のコマンドは、エージェントを置き換えることがなく、バージョンが異なる場合は警告を表示します。
 
-再起動は透過的で、**ダウンタイムは発生しません**:
+更新後のプロキシのルート更新を省くには、`--skip-router-restart`または`REDIACC_SKIP_ROUTER_RESTART=1`を使います。
 
-- ルートサーバーは約1-2秒で再起動します。
-- その間、Traefikは最後に認識したルーティング設定を使用してトラフィックの処理を継続します。ルートが失われることはありません。
-- Traefikは次のポーリングサイクル (5秒以内) で新しい設定を取得します。
-- **既存のクライアント接続 (HTTP、TCP、UDP) は影響を受けません。** ルートサーバーは設定プロバイダーであり、データパス上にはありません。Traefikがすべてのトラフィックを直接処理します。
-- アプリケーションコンテナには一切触れません -- システムレベルのルートサーバープロセスのみが再起動されます。
+## 利用データ
 
-自動再起動をスキップするには、renet をプロビジョニングするコマンドに `--skip-router-restart` を渡すか、環境変数 `REDIACC_SKIP_ROUTER_RESTART=1` を設定してください。
+`rdc`は、実行したコマンド、所要時間、失敗したかどうかなどの利用データを、人が「はい」と答えた後にのみ送信します。質問は、`rdc auth login`または`rdc config init`の際に、ターミナルで一度だけ表示されます。すべての項目は[テレメトリポリシー](/ja/telemetry-policy)に記載されています。回答はいつでも変更できます。
+
+| 作業 | コマンド |
+|------|---------|
+| 「いいえ」と答える | `rdc telemetry off` |
+| 質問をもう一度表示して回答する | `rdc telemetry on` |
+| オンかオフかとその理由を表示する | `rdc telemetry status` |
+
+回答は、同じユーザーアカウントのすべての設定ファイルとすべての`rdc`コマンドに適用されます。デバイスにのみ保存され、同期されることはありません。回答がない場合や読み取れない場合は「いいえ」とみなされ、`rdc`は利用データのための接続を開きません。スクリプト、CIジョブ、AIエージェントに質問することはなく、`rdc telemetry on`もこれらを拒否します。環境変数`REDIACC_TELEMETRY_DISABLED=1`と`CI`は、「はい」と答えた後も利用データをオフに保ちます。
+
+サーバー上のRediaccエージェントが利用データを送信するのは、組織の所有者がポータルの組織設定で許可した場合に限られます。`rdc`がエージェントを起動する場合は、デバイスでの回答も「はい」である必要があります。同じページで、組織のすべてのコンピューターの利用データと、ホスト型コンソールの統計をオフにできます。
+
+デバイスのスイッチが及ばないもの:
+
+- ほかの人、ほかのユーザーアカウント、ほかのデバイス。それぞれに独自の回答があります。
+- ホスト型コンソールまたはプロキシ経由で実行されるコマンド。そこで記録される内容はテレメトリポリシーに記載されています。
+- すでに実行中の処理。マシン上のジョブは開始時の設定のまま動作し、実行中のコマンドは最後のパフォーマンスプロファイルを送信することがあります。
+
+マシン上のスケジュールバックアップやその他のタイマーは`rdc`なしで動作し、利用データを送信しません。
+
+## 対象外の国
+
+欧州連合法により、ロシア、ベラルーシ、北朝鮮ではこのソフトウェアを提供できません。その時点のネットワークアドレスの国を確認します。国籍を尋ねることはなく、VPNやTorを探すこともありません。
+
+| 地域 | ダウンロードとアップデート | 新規アカウント | 無料ライセンス | 有料注文 |
+|------|------|------|------|------|
+| ロシア、ベラルーシ、北朝鮮 | 不可 | 不可 | 不可 | 不可 |
+| イラン、シリア、キューバ、ウクライナの被占領地域 | 可 | 可 | 可 | 不可 |
+
+提供できない場合は、HTTPステータス451と短い文章を返します。ドキュメントと公開ソースコードはどこからでも利用できます。
+
+ロシア、ベラルーシ、北朝鮮へ渡航する顧客の場合:
+
+- 実行中のアプリは引き続き動作します。インストール済みのライセンスはそれぞれの終了日まで有効で、他の国にあるサーバーは通常どおりライセンスを更新します。
+- 既存のアカウントにはサインインできます。
+- `rdc update`と、ライセンスの新規発行または更新は、理由を示すメッセージとともに拒否されます。
+
+ネットワークアドレスの誤りなどにより間違って拒否された場合は、contact@rediacc.com までご連絡ください。
+
+## 関連ページ
+
+- [要件](/ja/docs/requirements)
+- [クイックスタート](/ja/docs/quick-start)
+- [リリースチャンネル](/ja/docs/release-channels)
+- [ツール](/ja/docs/tools)

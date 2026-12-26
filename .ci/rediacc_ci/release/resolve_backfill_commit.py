@@ -14,8 +14,13 @@ from __future__ import annotations
 
 import os
 import shutil
-import subprocess
 import sys
+from typing import TYPE_CHECKING
+
+from rediacc_ci.dev import git_bounded
+
+if TYPE_CHECKING:
+    import subprocess
 
 SELF = "rediacc_ci.release.resolve_backfill_commit"
 
@@ -29,7 +34,9 @@ def _require(name: str) -> str:
 
 
 def _git(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", *args], capture_output=True, text=True, check=False)
+    return git_bounded.run(
+        ["git", *args], timeout=git_bounded.bound_for(args), capture_output=True, text=True
+    )
 
 
 def main(argv: list[str]) -> int:

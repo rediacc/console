@@ -4,17 +4,19 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { createTranslator } from '../../../i18n/utils';
 import { getLanguagePaths } from '../../../i18n/language-utils';
 import type { Language } from '../../../i18n/types';
+import { makeBlogWord, postDay } from '../../../utils/blog-words';
+import { blogPostsOf } from '../../../utils/help-pages';
 import { getBaseSlug } from '../../../utils/slug';
 
 export const getStaticPaths = getLanguagePaths;
 
 const { lang } = Astro.props as { lang: Language };
 const { t } = createTranslator(lang);
+const nameOf = makeBlogWord(t);
 
 // Get blog posts for current language, sorted by date
 const allPosts = await getCollection('blog');
-const posts = allPosts
-  .filter((post) => post.data.language === lang)
+const posts = blogPostsOf(lang, allPosts)
   // Same-day posts fall back to the entry id, so the order never depends on the content loader's iteration order.
   .sort(
     (a, b) =>
@@ -34,16 +36,11 @@ const leadPost = featuredPosts[0] ?? posts[0];
 const secondaryPosts = posts.filter((post) => post !== leadPost && post.data.featured).slice(0, 3);
 const restPosts = posts.filter((post) => post !== leadPost && !secondaryPosts.includes(post));
 
-/**
- * Dates in the READER's locale.
- *
- * This used to be `lang === 'es' ? 'es-ES' : 'en-US'`, so Spanish got Spanish dates and
- * the other eleven non-English locales silently got US ones: an Arabic or Japanese reader
- * saw `Aug 18, 2026`. Our locale codes are already valid BCP-47 language subtags, so the
- * language itself is the correct argument and every locale formats natively.
- */
-const formatDate = (value: string | Date): string =>
-  new Date(value).toLocaleDateString(lang, { year: 'numeric', month: 'short', day: 'numeric' });
+const formatDate = (value: string | Date): string => postDay(value, lang, 'short');
+
+/** A post without a translation is in English, and its title says so to a screen reader. */
+const textOf = (post: { data: { language: string } }) =>
+  post.data.language === lang ? {} : ({ lang: post.data.language, dir: 'ltr' } as const);
 ---
 
 <BaseLayout lang={lang} title={t('pages.blog.meta.title')} description={t('pages.blog.meta.description')} keywords={t('pages.blog.meta.keywords')}>
@@ -57,11 +54,11 @@ const formatDate = (value: string | Date): string =>
       <section class="blog-lead">
         <article class="lead-card">
           <div class="card-meta">
-            <span class="category">{leadPost.data.category}</span>
+            <span class="category">{nameOf(leadPost.data.category)}</span>
             <span>{formatDate(leadPost.data.publishedDate)}</span>
           </div>
-          <h2><a href={`/${lang}/blog/${getBaseSlug(leadPost.id)}`}>{leadPost.data.title}</a></h2>
-          <p class="description">{leadPost.data.description}</p>
+          <h2 {...textOf(leadPost)}><a href={`/${lang}/blog/${getBaseSlug(leadPost.id)}`}>{leadPost.data.title}</a></h2>
+          <p class="description" {...textOf(leadPost)}>{leadPost.data.description}</p>
         </article>
       </section>
     )}
@@ -73,11 +70,11 @@ const formatDate = (value: string | Date): string =>
           {secondaryPosts.map(post => (
             <article class="featured-card">
               <div class="card-meta">
-                <span class="category">{post.data.category}</span>
+                <span class="category">{nameOf(post.data.category)}</span>
                 <span>{formatDate(post.data.publishedDate)}</span>
               </div>
-              <h3><a href={`/${lang}/blog/${getBaseSlug(post.id)}`}>{post.data.title}</a></h3>
-              <p class="description">{post.data.description}</p>
+              <h3 {...textOf(post)}><a href={`/${lang}/blog/${getBaseSlug(post.id)}`}>{post.data.title}</a></h3>
+              <p class="description" {...textOf(post)}>{post.data.description}</p>
             </article>
           ))}
         </div>
@@ -92,8 +89,8 @@ const formatDate = (value: string | Date): string =>
             <li class="post-row">
               <a class="post-row-link" href={`/${lang}/blog/${getBaseSlug(post.id)}`}>
                 <span class="post-row-date">{formatDate(post.data.publishedDate)}</span>
-                <span class="post-row-category">{post.data.category}</span>
-                <span class="post-row-title">{post.data.title}</span>
+                <span class="post-row-category">{nameOf(post.data.category)}</span>
+                <span class="post-row-title" {...textOf(post)}>{post.data.title}</span>
               </a>
             </li>
           ))}
@@ -132,10 +129,6 @@ const formatDate = (value: string | Date): string =>
       margin-bottom: var(--space-2);
       font-size: var(--font-size-sm);
       color: var(--color-text-secondary);
-    }
-
-    .category {
-      text-transform: capitalize;
     }
 
     .description {
@@ -226,10 +219,6 @@ const formatDate = (value: string | Date): string =>
     .post-row-category {
       font-size: var(--font-size-sm);
       color: var(--color-text-secondary);
-    }
-
-    .post-row-category {
-      text-transform: capitalize;
     }
 
     .post-row-title {

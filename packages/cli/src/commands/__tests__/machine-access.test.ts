@@ -25,6 +25,12 @@ const h = vi.hoisted(() => ({
   stdout: [] as string[],
 }));
 
+// These cases are a person's; what an agent is refused is in agent-config-commands.test.ts.
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => false,
+  assertAgentMachineAccess: async () => undefined,
+}));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key} ${JSON.stringify(params)}` : key,
@@ -42,6 +48,8 @@ vi.mock('../../services/config/config-resources.js', () => ({
       h.state.writes += 1;
       return Promise.resolve();
     }),
+    listMachines: () =>
+      Promise.resolve(Object.keys(h.state.machines).map((name) => ({ name, config: {} }))),
     getLocalMachine: vi.fn((name: string) => {
       const machine = h.state.machines[name];
       if (!machine) return Promise.reject(new Error(`Machine "${name}" not found`));
@@ -359,6 +367,7 @@ describe('a plain binding on a synced config (#e6dbacc1)', () => {
       sdkEpoch: 1,
       sdkDerived,
       cek,
+      cekGeneration: 1,
     });
     const pulled = fullConfigToRdcConfig(
       await decryptConfigPullPayload(payload, {

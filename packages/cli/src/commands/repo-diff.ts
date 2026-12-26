@@ -10,6 +10,7 @@ import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js'
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { optStr } from '../services/jobs/steps-support.js';
 import type { OutputFormat } from '../types/index.js';
+import { oneOf, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
@@ -58,6 +59,7 @@ interface ContentDiffResult {
   new_size: number;
   unified?: string;
   identical: boolean;
+  redacted?: boolean;
 }
 
 interface DiffOptions {
@@ -183,7 +185,12 @@ function colorizeDiffLine(line: string): string {
   return line;
 }
 
-function renderContent(c: ContentDiffResult): void {
+export function renderContent(c: ContentDiffResult): void {
+  if (c.redacted) {
+    const p = c.path.replace(/^\//, '');
+    writeStdout(`Redacted secret file a/${p} and b/${p} differ\n`);
+    return;
+  }
   if (c.binary) {
     const p = c.path.replace(/^\//, '');
     writeStdout(`Binary files a/${p} and b/${p} differ\n`);
@@ -227,8 +234,7 @@ async function resolveBaseTarget(
 }
 
 type DiffMode =
-  | { kind: 'content'; path: string }
-  | { kind: 'render'; render: (d: DiffResult) => void };
+  { kind: 'content'; path: string } | { kind: 'render'; render: (d: DiffResult) => void };
 
 function pickRenderer(options: DiffOptions, format: OutputFormat): (d: DiffResult) => void {
   if (format !== 'table') return (d) => outputService.print(d, format);
@@ -374,4 +380,5 @@ export function registerRepoDiffCommand(repo: Command): void {
         handleError(error);
       }
     });
+  rulesOn(repo, 'diff', [oneOf(['name-only', 'stat', 'content'])]);
 }

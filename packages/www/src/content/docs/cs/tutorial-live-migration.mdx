@@ -1,0 +1,65 @@
+---
+title: "Živá migrace"
+description: "Přesuňte běžící repozitář, včetně kontejnerů a databáze, na jiný stroj jedním příkazem a s krátkou odstávkou."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: cs
+sourceHash: "02d49a06a05cba6a"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: živá migrace](/assets/tutorials/tutorial-live-migration.cast)
+
+# Živá migrace
+
+> `--checkpoint` se v této verzi nepřijímá. Aplikace se spustí ze svého disku. Video ukazuje starší verzi a říká, že se paměť přenáší spolu s aplikací: nyní se aplikace na novém stroji spustí znovu a její paměť se nepřenese.
+
+Servery se vyměňují: hardware stárne, mění se poskytovatelé, stěhují se regiony. `rdc repo migrate` přesune repozitář na jiný stroj jedním příkazem. Ukázková aplikace `pulse` drží počítadlo v paměti RAM a své tiky zapisuje do databáze.
+
+## Jak se přesouvá
+
+![Dvě fáze, minimální odstávka](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+První kopie vzniká, zatímco aplikace běží. Potom se aplikace zastaví, přenesou se změny od první kopie a aplikace se spustí na novém stroji. Odstávku tvoří vypnutí aplikace, tato poslední kopie a start na novém stroji a obvykle trvá od několika sekund do několika minut. První kopie do ní nepatří.
+
+## Krok 1: Počítadlo v paměti RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
+
+<TutorialStep number={1} />
+
+V záznamu počítadlo vystoupá na 5, jeden tik každých pět sekund. Je jen v paměti procesu: když se proces restartuje, začne od jedničky.
+
+## Krok 2: Migrace
+{/* proof: move-cutover, move-start */}
+
+<TutorialStep number={2} />
+
+Výstup ukazuje první kopii 2 GB dat, zatímco zdroj zůstává v provozu, a potom odstávku: aplikace se vypne, přenesou se změny od té doby a aplikace se spustí na novém stroji. Řádek `Downtime` na konci počítá čas do chvíle, kdy jsou přenesena poslední data, ne do chvíle, kdy aplikace opět běží.
+
+## Krok 3: Ověření na novém stroji
+
+<TutorialStep number={3} />
+
+Na cílovém stroji je `pulse` připojený, Docker běží a kontejnery také.
+
+## Krok 4: Zdroj je zastavený
+
+<TutorialStep number={4} />
+
+Na zdroji už nic neběží: není připojený, Docker neběží a kontejnerů je nula. Řádek, který zůstal a má místo názvu GUID, není aplikace. Je to základ pro další [delta přenos](/cs/docs/tutorial-delta-transfer), takže pozdější push zpět přenese jen málo dat.
+
+## Krok 5: Aplikace na novém stroji
+{/* proof: memory-counter, heartbeat-beat */}
+
+<TutorialStep number={5} />
+
+V záznamu počítadlo pokračuje od 17, protože tehdejší verze přenesla i paměť. Nyní se aplikace spustí ze svého disku: počítadlo začne znovu od jedničky a v databázi jsou všechny tiky z doby před přesunem.
+
+---
+
+Dále: [Delta přenos](/cs/docs/tutorial-delta-transfer).

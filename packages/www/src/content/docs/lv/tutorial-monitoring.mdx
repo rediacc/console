@@ -1,0 +1,64 @@
+---
+title: "Uzraudzība"
+description: "Ar rdc machine komandām no sava klēpjdatora reāllaikā skatiet serveru darbspēju un repozitoriju stāvokli."
+category: "Tutorials"
+tags:
+  - operations
+  - cli
+subcategory: advanced
+order: 14
+language: lv
+sourceHash: "836439802a3ccefd"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Monitoring](/assets/tutorials/tutorial-monitoring.cast)
+
+# Uzraudzība
+
+Jūsu lietotne ir izvietota, un tai ir rezerves kopija. Tagad rūpējieties, lai tā turpina labi darboties. To dara rdc. `rdc` no jūsu klēpjdatora sniedz pilnu ainu par jebkuru serveri (darbspēju, konteinerus, repozitorijus).
+
+## Trīs lietas, ko varat pārbaudīt
+
+![Health, containers, repos](/img/tutorials/tutorial-monitoring/slide-1.svg)
+
+## Darbspēja: sistēmas informācija
+
+<TutorialStep number={1} />
+
+Jūs redzēsiet sistēmas darbības laiku, aizņemto diska vietu un krātuves stāvokli. Ja kaut kas nav kārtībā, to pamanīsiet.
+
+## Konteineri
+
+<TutorialStep number={2} />
+
+Par katru konteineru redzams nosaukums, statuss, darbspēja, CPU un atmiņa, kā arī repozitorijs, kam tas pieder.
+
+## Repozitoriji
+
+<TutorialStep number={3} />
+
+Redzami visi repozitoriji: to lielums, piemontēšanas statuss, Docker statuss un aizņemtā diska vieta.
+
+## Viss vienā komandā
+
+<TutorialStep number={4} />
+
+`rdc machine status` bez karodziņiem sniedz pilnu ainu: sistēmas informāciju, repozitorijus un konteinerus. Pievienojiet `--system`, `--containers`, `--repositories`, `--services`, `--network` vai `--block-devices`, lai redzētu tikai attiecīgo sadaļu.
+
+## Lokālā pārbaude
+
+`rdc doctor` pārbauda jūsu lokālo iestatījumu (Node, SSH atslēgu, Rediacc aģentu, Docker) neatkarīgi no konkrēta servera:
+
+<TutorialStep number={5} />
+
+## Pamati ir apgūti
+
+Tagad protat instalēt, konfigurēt, izvietot, atzarot, palaist produkcijas vidē, ieslēgt automātisko palaišanu, veidot rezerves kopijas un uzraudzīt: viss no sava termināļa un viss savos serveros.
+
+Nākamais ir padziļinātais kurss: versionējiet savus repozitorijus kā kodu.
+
+---
+
+Tālāk: [Zarošana: komits un atgriešanās](/lv/docs/tutorial-branching).

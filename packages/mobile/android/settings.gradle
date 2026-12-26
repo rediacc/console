@@ -1,0 +1,7 @@
+include ':app'
+// Debug-only Credential Provider app the Android e2e run uses as its authenticator (scripts/android-e2e.ts).
+include ':test-provider'
+include ':capacitor-cordova-android-plugins'
+project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
+
+apply from: 'capacitor.settings.gradle'

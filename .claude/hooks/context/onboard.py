@@ -143,6 +143,40 @@ def text_fresh(me):
     )
 
 
+def tree_map_text():
+    """The tree map (`rediacc_ci.dev.landing.tree_map`) under a one-line header, or "" when it cannot be read: a session that forgot which tree is which sees it at the first tool call of each epoch (operator ruling #c5ade565 (c))."""
+    ci = Path(__file__).resolve().parents[3] / ".ci"
+    spec = importlib.util.spec_from_file_location(
+        "syspath", Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
+    )
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load the bootstrap module")
+    syspath = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(syspath)
+    syspath.on_sys_path(ci)
+    from rediacc_ci.dev import landing
+
+    if not landing._policy().main_checkout(str(Path.cwd())):
+        return ""  # not a git checkout: there are no trees to map
+    return "TREE MAP (development, landing, proof, leases):\n" + landing.tree_map(Path.cwd())
+
+
+def with_map(text, m, epoch):
+    """`text` with the tree map once per epoch: the marker's `map_epoch` says it was already shown. A map that cannot be read leaves `text` as it was and the epoch unmarked."""
+    if m.get("map_epoch") == epoch:
+        return text
+    try:
+        shown = tree_map_text()
+    except Exception as exc:
+        with contextlib.suppress(Exception):
+            B.log_error("onboard-map", exc)
+        return text
+    if not shown:
+        return text
+    m["map_epoch"] = epoch
+    return (text + "\n\n" + shown) if text else shown
+
+
 def emit(text):
     json.dump(
         {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": text}},
@@ -240,7 +274,7 @@ def scan_transcript(path):
 
     THE CHEAP SUBSTRING GATE IS NOT AN OPTIMISATION DETAIL. This corpus is 1.5 GB across 175 files, and `json.loads` on every line spends minutes; the tests below are C-level scans over raw bytes and discard the great majority of records before any parsing happens. An audit nobody runs because it takes five minutes measures nothing.
     """
-    got = {
+    got: dict[str, Any] = {
         "sid": path.stem,
         "start": None,
         "first_tool": None,
@@ -705,20 +739,30 @@ def main():
         sys.exit(0)  # cannot say; silence beats the wrong notice
 
     me = str(session_id)[:8]
+    text = ""
     if n > 0:
         store = (Path.cwd() / ".claude" / "hooks" / "stop" / "worklist.py").as_posix()
-        emit(text_owns(rows, me, store))
+        text = text_owns(rows, me, store)
     elif tool in EDIT_TOOLS:
-        emit(text_fresh(me))
-    else:
-        # Arm (b): owns nothing and has not edited yet. Stay armed, say nothing.
+        text = text_fresh(me)
+    text = with_map(text, m, epoch)
+    if text:
+        emit(text)
+    if not (n > 0 or tool in EDIT_TOOLS):
+        # Arm (b): owns nothing and has not edited yet. Stay armed; the map alone was the only thing said.
         m["state"] = "await-edit"
         m["epoch"] = epoch
         save_marker(session_id, m)
         sys.exit(0)
 
     save_marker(
-        session_id, {"state": "delivered", "epoch": epoch, "armed_at": m.get("armed_at", 0)}
+        session_id,
+        {
+            "state": "delivered",
+            "epoch": epoch,
+            "armed_at": m.get("armed_at", 0),
+            "map_epoch": m.get("map_epoch"),
+        },
     )
     sys.exit(0)
 

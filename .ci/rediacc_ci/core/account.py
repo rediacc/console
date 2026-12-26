@@ -6,22 +6,22 @@ This is a pre-cutover port on the same sequencing every other lib in this campai
 --------------------------------------------------------------------------
 WHAT IS HERE AND WHAT IS DELIBERATELY ABSENT
 --------------------------------------------------------------------------
-SEVEN FUNCTIONS ARE PORTED AND SHADOW-DIFFERENTIALLY PROVED, and they are the ones whose whole answer is computation or a file read: `account_allocate_ports`, `account_wait_port`, `account_rustfs_alive`, `account_generate_crypto_keys`, `account_banner_row`, `account_totp`, and the decidable half of `account_db`. `shadow_driver.py`'s four scenarios drive these against the live twin.
+SEVEN FUNCTIONS ARE PORTED AND SHADOW-DIFFERENTIALLY PROVED, and they are the ones whose whole answer is computation or a file read: `account_allocate_ports`, `account_wait_port`, `account_rustfs_alive`, `account_generate_crypto_keys`, `account_banner_row`, `account_totp`, and the decidable half of `account_db`. `tests/harness_account.py`'s four scenarios drive these against the port, and test_core_account.py compares the result with the goldens.
 
 THERE IS NO `.env` WRITER HERE ANY MORE. The twin's four (`account_generate_fresh_env`, `account_env_add_if_missing`, `account_ensure_env_keys`, `account_ensure_env`) were deleted from BOTH sides when `private/account/.env` was retired (`agent/plans/PLAN-account-env-to-bws.md`): secrets reach `account_dev` through `bws_env exec`, and the non-secret constants come from the committed `private/account/dev.defaults.env`.
-The ledger rows for the `env` and `fresh-env` scenarios in `.ci/shadow/w7p5b-account.observations.jsonl` are history about functions that no longer exist on either side. `mint_dev_keys()` below is new rather than ported: it has no twin, and its tests prove it directly.
+The ledger rows for the `env` and `fresh-env` scenarios in the ledger (deleted in commit:936280cd35) are history about functions that no longer exist on either side. `mint_dev_keys()` below is new rather than ported: it has no twin, and its tests prove it directly.
 
 THREE MORE ARE PORTED, `account_stop`, `account_rotation` and `account_bws_exec`, but proved by a REAL RUN instead of a shadow differential, because all three genuinely start and stop real infrastructure: `stop()` kills tracked dev pids and tears down real Docker containers, and `rotation()` dispatches to a real TypeScript CLI (`private/account/scripts/rotation/`) that mints and deletes real credentials at AWS IAM and Cloudflare, and pushes them to Bitwarden Secrets Manager (see `private/account/CLAUDE.md`, "Secret Rotation").
 `bws_exec()` re-executes `./run.sh` under `bws_env exec`, which reads the live Bitwarden store; it is reached through `rotation()`, exactly as the twin reaches it.
 An input/output differential compares two ANSWERS; these produce SIDE EFFECTS, so `test_core_account.py` instead drives each one for real -- `stop()` against a real tracked process and a real (sandboxed, compose-file-less) Docker daemon, confirmed by process and port checks rather than by exit code alone; `rotation()` only through the manifest-only, credential-free subcommands it shares with the twin (`list`, `status`, `history`).
-`rotate`/`check`/`deactivate`/`delete`/`sweep`/`init` need live production credentials and are never invoked, by anything, from this port or its tests. None of the three joins `PORTED_FUNCTIONS` in `shadow_driver.py`'s sense: that module's own docstring still lists them under "WHAT IS NEVER DRIVEN HERE", and that is correct -- the differential technique genuinely does not apply to them.
+`rotate`/`check`/`deactivate`/`delete`/`sweep`/`init` need live production credentials and are never invoked, by anything, from this port or its tests. None of the three joins `PORTED_FUNCTIONS` in `tests/harness_account.py`'s sense: the differential technique genuinely does not apply to them, so they are named only here and in `test_core_account.py`.
 `test_core_account.py`'s `PORTED_FUNCTIONS`/`NOT_PORTED_FUNCTIONS` tuple is the one that moved.
 
-THE OTHER ELEVEN ARE IN `rediacc_ci.core.account_lifecycle`, not here: `account_dev`, `account_dev_credentials`, `account_stripe_auto`, `account_cleanup`, `account_docker_ghost_clean`, `account_test`, `account_test_e2e`, `account_reset`, `account_seed_demo`, `account_load_defaults` and `account_state_gateway_port`.
-Each of them starts, stops or talks to real infrastructure (Docker, RustFS, a Vite and an Astro server, a foreground gateway, `stripe listen`, Bitwarden), so they are proved by a STUB-FARM TRANSCRIPT differential instead (`core/account_lifecycle_shadow_driver.py`, pair `w7p5b-account-lifecycle`), which compares the ordered calls each side makes to a directory of scripted programs rather than two runs of a live stack.
+THE OTHER TEN ARE IN `rediacc_ci.core.account_lifecycle`, not here: `account_dev`, `account_dev_credentials`, `account_cleanup`, `account_docker_ghost_clean`, `account_test`, `account_test_e2e`, `account_reset`, `account_seed_demo`, `account_load_defaults` and `account_state_gateway_port`.
+Each of them starts, stops or talks to real infrastructure (Docker, RustFS, a Vite and an Astro server, a foreground gateway, Bitwarden), so they are proved by a STUB-FARM TRANSCRIPT differential instead (`tests/harness_account_lifecycle.py`, pair `w7p5b-account-lifecycle`), which compares the ordered calls each side makes to a directory of scripted programs rather than two runs of a live stack.
 `stop()` below still inlines `account_docker_ghost_clean` rather than calling the lifecycle module's `docker_ghost_clean()`, because `stop()` is real-run verified against its own inlined body and that proof would not transfer. `gateway_port_from_state()` below is `account_totp`'s and `account_stop`'s INLINE pipeline; `account_state_gateway_port`, the named helper, is the lifecycle module's.
 
-`account_db`'s LAUNCH is grouped with the eleven even though the function as a whole is ported. Everything up to the launch, meaning argument parsing, the database path, the devbox-derived preferred port, the free-port search, the two refusals and the `sqlite_web` resolution, is decided in `db_plan()` and is what the differential drives.
+`account_db`'s LAUNCH is grouped with the ten even though the function as a whole is ported. Everything up to the launch, meaning argument parsing, the database path, the devbox-derived preferred port, the free-port search, the two refusals and the `sqlite_web` resolution, is decided in `db_plan()` and is what the differential drives.
 `db_launch()` below execs a server and is NOT differentially proved; it is written out so the port is complete, and it is named here so nobody reads its green as evidence.
 
 --------------------------------------------------------------------------
@@ -59,7 +59,7 @@ import sys
 import time
 
 from rediacc_ci import log, paths, proc
-from rediacc_ci.core import local_common, ports
+from rediacc_ci.core import dev_ports, local_common, ports
 from rediacc_ci.well_known import ACCOUNT_DEV_PORT, DEV_USER_EMAIL
 
 # `.ci/config/constants.sh:117-120` and `:135,145`. Plain readonly assignments derived from CONSOLE_ROOT_DIR, so they are derived here the same way rather than read from the environment: constants.sh overwrites any inherited value, and a port that honoured an override would answer a question the twin cannot be asked.
@@ -74,7 +74,7 @@ DB_BROWSER_SCAN_SPAN = 40
 # `.ci/lib/account.sh:628`.
 DEFAULT_TOTP_EMAIL = DEV_USER_EMAIL
 
-# The seven environment names the account server reads its signing keypairs, session secrets and free-licence HMAC key under, and the seven REQUIRED names of the `account-dev` profile (.ci/config/secret-supply.json). The dev gateway binds the production entries of the same names; `account_reset` pushes none of them since agent/plans/PLAN-production-key-only.md K3, so every one must already be in the Bitwarden store. `mint_dev_keys()` writes exactly these, in this order.
+# The eight environment names the account server reads its signing keypairs, session secrets, free-licence HMAC key and free-budget key under, and the eight REQUIRED names of the `account-dev` profile (.ci/config/secret-supply.json). The dev gateway binds the production entries of the same names; `account_reset` pushes none of them since agent/plans/PLAN-production-key-only.md K3, so every one must already be in the Bitwarden store. `mint_dev_keys()` writes exactly these, in this order.
 CRYPTO_KEYS = (
     "ACCOUNT_ED25519_PRIVATE_KEY",
     "ACCOUNT_ED25519_PUBLIC_KEY",
@@ -83,6 +83,7 @@ CRYPTO_KEYS = (
     "ACCOUNT_SERVER_API_KEY",
     "ACCOUNT_JWT_SECRET",
     "FREE_LICENSE_HMAC_KEY",
+    "FREE_BUDGET_KEY",
 )
 
 
@@ -160,6 +161,26 @@ def devbox_state_get(key: str, env: dict[str, str] | None = None) -> str | None:
 # --------------------------------------------------------------------------- ports ---------------------------------------------------------------------------
 
 
+def _claim_free_ports() -> int | None:
+    """The first three consecutive ports that nobody listens on and nobody has claimed, claimed for this process. Says once who has the preferred ones."""
+    said = False
+    start = ACCOUNT_DEV_PORT_PREFERRED
+    while True:
+        base = ports.find_consecutive_free_ports(3, start, ACCOUNT_DEV_PORT_RANGE_END)
+        if base is None:
+            return None
+        locked = dev_ports.claim(base, 3)
+        if not said and (locked is not None or base != start):
+            taken = locked
+            if taken is None:
+                taken = next((p for p in range(start, base) if ports.is_port_in_use(p)), start)
+            log.info("Taking the next ports: %s" % dev_ports.describe(taken))
+            said = True
+        if locked is None:
+            return base
+        start = locked + 1
+
+
 def allocate_ports(env: dict[str, str] | None = None) -> tuple[int, int, int]:
     """`account_allocate_ports`, `.ci/lib/account.sh:82-129`.
 
@@ -182,11 +203,13 @@ def allocate_ports(env: dict[str, str] | None = None) -> tuple[int, int, int]:
                     "Leftovers: pkill -f 'astro dev'; pkill -f 'vite --port'; pkill -f dev-gateway.ts"
                 )
                 raise AccountError("pinned port %d busy" % (base + offset), code=1)
+        locked = dev_ports.claim(base, 3)
+        if locked is not None:
+            log.error("REDIACC_DEV_PORT_BASE pins the ports, and %s" % dev_ports.describe(locked))
+            raise AccountError("pinned port %d claimed" % locked, code=1)
         return base, base + 1, base + 2
 
-    found = ports.find_consecutive_free_ports(
-        3, ACCOUNT_DEV_PORT_PREFERRED, ACCOUNT_DEV_PORT_RANGE_END
-    )
+    found = _claim_free_ports()
     if found is None:
         log.error(
             "Cannot find 3 consecutive free ports in range %d-%d"
@@ -236,7 +259,9 @@ def wait_port(
 
 
 def pid_alive(pid: int) -> bool:
-    """`kill -0 "$pid" 2>/dev/null`."""
+    """`kill -0 "$pid" 2>/dev/null`. A pid of 0 or below is no process: `os.kill(0, 0)` signals our own group and would read as alive."""
+    if not isinstance(pid, int) or pid <= 0:
+        return False
     try:
         os.kill(pid, 0)
     except OSError:
@@ -274,7 +299,7 @@ def curl_body(argv: list[str]) -> str:
 
     MEASURED 2026-09-23 WITH CURL OFF PATH, because the port raised where the twin degraded. The twin's `|| true` swallows bash's own `curl: command not found`, leaves the capture EMPTY, and `account_rustfs_alive` returns 1; the port called `subprocess.run` and died with `FileNotFoundError`, which is a traceback in place of a verdict.
 
-    THE VERDICT IS EQUIVALENT AND THE TEXT IS NOT, which is the same trade `rediacc_ci/dev/shadow_driver.py` records for its `no-npm` scenario. Bash reports a missing command as `<file>: line <n>: curl: command not found`, and a line number inside `account.sh` is neither reproducible by a port nor worth reproducing, so this is silent and only the empty body is preserved.
+    THE VERDICT IS EQUIVALENT AND THE TEXT IS NOT, which is the same trade the dev verb's recording makes for its `no-npm` scenario (`.ci/rediacc_ci/tests/test_dev_www.py`). Bash reports a missing command as `<file>: line <n>: curl: command not found`, and a line number inside `account.sh` is neither reproducible by a port nor worth reproducing, so this is silent and only the empty body is preserved.
 
     STDOUT IS THE WHOLE ANSWER, and the exit status is deliberately discarded. That is what `$(curl ... || true)` does at both call sites: `-s` with `-w '%{http_code}'` prints `000` on a refused connection, and `-sf` prints NOTHING on any failure, so an empty capture already means failure in both shapes and a second test on the return code would be a rule the twin does not have.
     """
@@ -298,7 +323,7 @@ KEYPAIR_JS = """
 
 
 class CryptoKeys:
-    """The six values `account_generate_crypto_keys` leaves in the shell: the first six `CRYPTO_KEYS`. The seventh, `FREE_LICENSE_HMAC_KEY`, is one more `random_secret()`, which `mint_dev_keys()` draws itself."""
+    """The six values `account_generate_crypto_keys` leaves in the shell: the first six `CRYPTO_KEYS`. The seventh and eighth, `FREE_LICENSE_HMAC_KEY` and `FREE_BUDGET_KEY`, are two more `random_secret()` draws, which `mint_dev_keys()` makes itself."""
 
     __slots__ = ("api_key", "ed25519_priv", "ed25519_pub", "jwt", "x25519_priv", "x25519_pub")
 
@@ -600,6 +625,12 @@ def _lsof_port_pids(port: str) -> list[str]:
     return [line for line in proc.stdout.split("\n") if line]
 
 
+def _own(pids: list[str], env: dict[str, str] | None) -> list[str]:
+    """The pids that run in this worktree. The ports of a state file may belong to somebody else by now."""
+    root = console_root(env)
+    return [pid for pid in pids if pid.isdigit() and dev_ports.belongs_to(int(pid), root)]
+
+
 def _lsof_port_pid(port: str) -> str:
     """`lsof -ti:"$old_gateway" 2>/dev/null | head -1`. Empty on a closed port, a missing `lsof`, or no match."""
     try:
@@ -644,11 +675,10 @@ def stop(env: dict[str, str] | None = None) -> int:
             # The gateway, Vite and Astro hold consecutive ports from the gateway's. Only a state file this worktree wrote licenses killing the whole tree under each; one another writer stamped (or no writer) gets the old behaviour, the gateway occupant alone.
             if old_gateway.isdigit() and state_owned(text, path):
                 for offset in (0, 1, 2):
-                    for port_pid in _lsof_port_pids(str(int(old_gateway) + offset)):
+                    for port_pid in _own(_lsof_port_pids(str(int(old_gateway) + offset)), env):
                         _kill_tree(port_pid, signal.SIGKILL)
             else:
-                port_pid = _lsof_port_pid(old_gateway)
-                if port_pid:
+                for port_pid in _own([_lsof_port_pid(old_gateway)], env):
                     _kill_quiet(port_pid, signal.SIGKILL)
 
     # `(cd "$ACCOUNT_DIR" && docker compose down --remove-orphans) 2>/dev/null || true` and the container stop/rm loop below both run unconditionally in the twin, relying on `2>/dev/null || true` to swallow even a missing `docker` binary.
@@ -733,16 +763,24 @@ def ci_dir(env: dict[str, str] | None = None) -> str:
     return str(pathlib.Path(__file__).resolve().parents[2])
 
 
-def bws_exec(profile: str, run_sh_args: list[str], env: dict[str, str] | None = None) -> None:
-    """`account_bws_exec`, `.ci/lib/account.sh:48-56`. Returns only when PROFILE is already hydrated.
+def bws_exec(
+    profile: str,
+    run_sh_args: list[str],
+    env: dict[str, str] | None = None,
+    also: tuple[str, ...] = (),
+) -> None:
+    """`account_bws_exec`, `.ci/lib/account.sh:48-56`. Returns only when PROFILE and every `also` profile are already hydrated.
 
     Otherwise REPLACES this process with `python3 -m rediacc_ci.core.bws_env exec --profile PROFILE -- $CONSOLE_ROOT_DIR/run.sh RUN_SH_ARGS...`, exactly the twin's `exec`, so the profile's secrets reach the re-run through its ENVIRONMENT and never through a file.
     The re-run finds PROFILE in `REDIACC_BWS_PROFILES` and carries on; an absent token or store entry is `bws_env`'s refusal, with no fallback.
 
+    `also` names further profiles bound by the same exec. `rotation` takes `rotation-reads`, whose names come from the `release` store while `rotation` itself reads the `admin` store with the `admin` account's token file `bws-admin-token`.
+
     THE RE-RUN IS `./run.sh`, NOT THIS MODULE, because that is what the twin re-executes and the twin is what `run.sh` still dispatches to. Real-run verified through `rotation()`, never differentially: it reads the live store.
     """
     environ = dict(os.environ if env is None else env)
-    if profile in environ.get(BWS_PROFILES_ENV, "").split(","):
+    hydrated = environ.get(BWS_PROFILES_ENV, "").split(",")
+    if all(p in hydrated for p in (profile, *also)):
         return
     existing = environ.get("PYTHONPATH", "")
     environ["PYTHONPATH"] = ci_dir(environ) + (":" + existing if existing else "")
@@ -751,8 +789,7 @@ def bws_exec(profile: str, run_sh_args: list[str], env: dict[str, str] | None = 
         "-m",
         "rediacc_ci.core.bws_env",
         "exec",
-        "--profile",
-        profile,
+        *[arg for p in (profile, *also) for arg in ("--profile", p)],
         "--",
         os.path.join(console_root(environ), "run.sh"),
         *run_sh_args,
@@ -775,7 +812,7 @@ def rotation(argv: list[str], env: dict[str, str] | None = None) -> int:
 
     Returns 1 where the twin's bare `check_node_version` call, or its `cd "$ACCOUNT_DIR" || exit 1`, aborts under errexit. Otherwise the dispatched subprocess's exit code, or 127 -- matching the shell's own "command not found" convention, since the twin does not swallow this one with `|| true` -- if `npx` itself is not on PATH.
     """
-    bws_exec("rotation", ["rotation", *argv], env)
+    bws_exec("rotation", ["rotation", *argv], env, also=("rotation-reads",))
     status = node_version_ok()
     if status != 0:
         return status
@@ -961,10 +998,10 @@ def db(argv: list[str], env: dict[str, str] | None = None) -> int:
 
 
 def mint_dev_keys(env: dict[str, str] | None = None) -> int:
-    """`mint-dev-keys`: append a THROWAWAY set of the seven `CRYPTO_KEYS` to the file `$GITHUB_ENV` names. Returns an exit code.
+    """`mint-dev-keys`: append a THROWAWAY set of the eight `CRYPTO_KEYS` to the file `$GITHUB_ENV` names. Returns an exit code.
 
     NEW, NOT PORTED: the twin has no counterpart. It exists for CI legs with no Bitwarden access, the Drills job in `.github/workflows/ct-tests.yml` first, which used to get a throwaway key set from `account_ensure_env` writing `private/account/.env`.
-    That file is gone. With no token, `bws_env exec` proceeds when every REQUIRED name of the profile is already in the environment and names the optional ones it left unset (`rediacc_ci.core.bws_env.hydrate`); the `account-dev` profile's seven required names are exactly `CRYPTO_KEYS`, so seven freshly minted values in the JOB environment let `./run.sh account dev` run with no token, and with no file in the tree.
+    That file is gone. With no token, `bws_env exec` proceeds when every REQUIRED name of the profile is already in the environment and names the optional ones it left unset (`rediacc_ci.core.bws_env.hydrate`); the `account-dev` profile's eight required names are exactly `CRYPTO_KEYS`, so eight freshly minted values in the JOB environment let `./run.sh account dev` run with no token, and with no file in the tree.
     GitHub reads `$GITHUB_ENV` into the environment of every LATER step of the job, which is the only place these values go.
 
     REFUSES WITH 2 when `GITHUB_ENV` is unset or empty: without it there is nowhere to put the values that is not a stream or a file in the tree, and printing them is exactly what this must never do.
@@ -973,7 +1010,7 @@ def mint_dev_keys(env: dict[str, str] | None = None) -> int:
 
     MASKS EVERY VALUE BEFORE WRITING IT. `$GITHUB_ENV` values are not secrets to the runner, so every later step's `env:` block printed every one in clear in this public repository's logs (Drills job, 2026-09-30). Throwaway values leak nothing, but a change that fed real keys through here would leak the same way, so stdout carries exactly one `::add-mask::<value>` workflow command per value, which the runner consumes and never displays. Nothing else ever goes to stdout, and a refusal prints no mask.
 
-    Reports the seven NAMES and a count on stderr, never a value.
+    Reports the eight NAMES and a count on stderr, never a value.
     """
     environ = os.environ if env is None else env
     target = environ.get("GITHUB_ENV", "")
@@ -990,6 +1027,7 @@ def mint_dev_keys(env: dict[str, str] | None = None) -> int:
         keys.x25519_pub,
         keys.api_key,
         keys.jwt,
+        random_secret(),
         random_secret(),
     )
     bad = [

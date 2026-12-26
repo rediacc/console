@@ -11,7 +11,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { createOutputState, runInRequestContext } from '../../core/request-context.js';
-import { getExecutor } from '../executor-factory.js';
+import { expectRepoState, getExecutor, resetVaultDirectives } from '../executor-factory.js';
 import { localExecutorService } from '../local-executor.js';
 import type { ExecuteOptions, ExecuteResult, Executor, RenetEvent } from '../types.js';
 
@@ -28,6 +28,54 @@ function fakeExecutor(): { executor: Executor; calls: ExecuteOptions[] } {
     },
   };
 }
+
+describe('a repo precondition recorded with a datastore (review 0bb5fc26.2)', () => {
+  const record = (datastore?: string) =>
+    expectRepoState({
+      machine: 'm',
+      aliases: ['shop'],
+      repoGuid: 'g-1',
+      repoName: 'shop',
+      expect: 'repo_present',
+      ...(datastore === undefined ? {} : { datastore }),
+    });
+
+  /** Records the directive inside the request scope that owns it, then makes the call. */
+  async function run(
+    datastore: string | undefined,
+    options: Partial<ExecuteOptions> = {}
+  ): Promise<ExecuteOptions> {
+    const { executor, calls } = fakeExecutor();
+    await runInRequestContext(
+      { output: createOutputState(), stdout: [], stderr: [], executor },
+      async () => {
+        resetVaultDirectives();
+        record(datastore);
+        await getExecutor().execute({
+          functionName: 'repository_status',
+          machineName: 'm',
+          params: { repository: 'shop' },
+          ...options,
+        });
+      }
+    );
+    return calls[0];
+  }
+
+  it('stamps the directive datastore into a call that names none', async () => {
+    const call = await run('/mnt/ds1');
+    expect(call.expect).toBe('repo_present');
+    expect(call.datastore).toBe('/mnt/ds1');
+  });
+
+  it('keeps a datastore the caller named (control)', async () => {
+    expect((await run('/mnt/ds1', { datastore: '/mnt/other' })).datastore).toBe('/mnt/other');
+  });
+
+  it('stamps no datastore when the directive recorded none (control)', async () => {
+    expect((await run(undefined)).datastore).toBeUndefined();
+  });
+});
 
 describe('executor factory', () => {
   it('is the daemon-backed executor when nothing is dispatching', () => {

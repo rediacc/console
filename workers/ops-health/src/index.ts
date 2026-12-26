@@ -1,10 +1,21 @@
 import { connect } from 'cloudflare:sockets';
 
+import { companySource, parseCompany } from './companies';
 import { CONFIG } from './config';
 import type { Env } from './env';
-import { alertBody, alertSubject, digestBody, digestSubject, mailerState, sendSes } from './mail';
+import {
+  alertBody,
+  dailyDigestBody,
+  dailyDigestSubject,
+  digestBody,
+  digestSubject,
+  emergencyFrom,
+  emergencySubject,
+  mailerState,
+  sendSes,
+} from './mail';
 import { type ConnectFn, type CtAnswer, lookupCt, type ProbeResult, runProbes } from './probes';
-import type { CtCacheEntry, IngestInput } from './state';
+import type { CtCacheEntry, DueItem, IngestInput } from './state';
 import { loadTargets, regionEndpoints, type TriState } from './targets';
 
 export { OpsState } from './state';
@@ -34,6 +45,44 @@ export function digestDue(at: string, lastDigestAt: string | null): boolean {
   const { weekday_utc, hour_utc } = CONFIG.worker.digest;
   if (now.getUTCDay() !== weekday_utc || now.getUTCHours() < hour_utc) return false;
   return lastDigestAt === null || lastDigestAt.slice(0, 10) !== at.slice(0, 10);
+}
+
+/** Is the daily routine digest due at `at`: at or after `daily_hour_utc`, and none handled that day yet. */
+export function dailyDigestDue(at: string, lastDailyAt: string | null): boolean {
+  if (new Date(at).getUTCHours() < CONFIG.worker.digest.daily_hour_utc) return false;
+  return lastDailyAt === null || lastDailyAt.slice(0, 10) !== at.slice(0, 10);
+}
+
+/** D-mail classes: an emergency transition mails now from the emergency sender; a routine one is held (it stays due, unmailed) for the daily digest. */
+async function mailByClass(
+  env: Env,
+  rt: Runtime,
+  stub: ReturnType<typeof stateStub>,
+  due: DueItem[],
+  at: string
+): Promise<void> {
+  const emergency = due.filter((item) => item.class === 'emergency');
+  if (emergency.length > 0) {
+    const sent = await sendSes(env, rt.fetch, {
+      subject: emergencySubject(emergency),
+      text: alertBody(emergency, at),
+      from: emergencyFrom(env),
+    });
+    if (sent.ok) await stub.markMailed(emergency, at, sent.messageId, 'alert');
+    else await stub.recordMailError('alert', at, sent.detail);
+  }
+  if (!dailyDigestDue(at, await stub.lastDailyDigestAt())) return;
+  const routine = due.filter((item) => item.class !== 'emergency');
+  if (routine.length === 0) {
+    await stub.markDailyChecked(at);
+    return;
+  }
+  const sent = await sendSes(env, rt.fetch, {
+    subject: dailyDigestSubject(routine),
+    text: dailyDigestBody(routine, at),
+  });
+  if (sent.ok) await stub.markMailed(routine, at, sent.messageId, 'daily');
+  else await stub.recordMailError('daily', at, sent.detail);
 }
 
 /** One cron run: probe, apply, mail the due transitions, then the digest when due. A failed send leaves its transitions unmailed. */
@@ -79,14 +128,7 @@ export async function runCron(env: Env, rt: Runtime): Promise<void> {
     ct: fresh,
   });
 
-  if (due.length > 0) {
-    const sent = await sendSes(env, rt.fetch, {
-      subject: alertSubject(due),
-      text: alertBody(due, at),
-    });
-    if (sent.ok) await stub.markMailed(due, at, sent.messageId, 'alert');
-    else await stub.recordMailError(at, sent.detail);
-  }
+  await mailByClass(env, rt, stub, due, at);
 
   if (digestDue(at, await stub.lastDigestAt())) {
     const view = await stub.status(at, false);
@@ -95,7 +137,7 @@ export async function runCron(env: Env, rt: Runtime): Promise<void> {
       text: digestBody(view, at),
     });
     if (sent.ok) await stub.markMailed([], at, sent.messageId, 'digest');
-    else await stub.recordMailError(at, sent.detail);
+    else await stub.recordMailError('digest', at, sent.detail);
   }
 }
 
@@ -112,6 +154,27 @@ export async function bearerOk(request: Request, expected: string | undefined): 
   let diff = 0;
   for (let i = 0; i < a.length; i += 1) diff |= a[i] ^ b[i];
   return diff === 0;
+}
+
+const COMPANY_TOKEN_LABEL = 'company-ingest:';
+
+/**
+ * The ingest bearer one Enterprise company's Worker holds: lowercase hex of HMAC-SHA256 keyed with OPS_HEALTH_INGEST_TOKEN over `company-ingest:<key>`. It authorizes that company's own `cron-ent-<job>-<key>` sources and nothing else, so a company Worker never holds the shared token, and this Worker keeps no per-company list. rediacc_ci.enterprise.secrets `company_ingest_token` derives the same value when it provisions the company.
+ */
+export async function companyIngestToken(sharedToken: string, key: string): Promise<string> {
+  const hmacKey = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(sharedToken),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const mac = await crypto.subtle.sign(
+    'HMAC',
+    hmacKey,
+    new TextEncoder().encode(COMPANY_TOKEN_LABEL + key)
+  );
+  return [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 function json(body: unknown, status = 200): Response {
@@ -173,21 +236,55 @@ async function handleStatus(request: Request, env: Env, url: URL, at: string): P
   });
 }
 
-async function handleIngest(request: Request, env: Env, at: string): Promise<Response> {
-  if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
-  if (!(await bearerOk(request, env.OPS_HEALTH_INGEST_TOKEN))) {
-    return json({ error: 'unauthorized' }, 401);
+/** The body of a company-token caller, or null when the token does not authorize it: a company token posts its own company's sources only (companyIngestToken), and nothing about the body is answered before that holds. */
+async function companyEntry(
+  request: Request,
+  shared: string,
+  body: unknown
+): Promise<IngestInput | null> {
+  const entry = parseIngest(body);
+  const own = typeof entry === 'string' ? null : companySource(entry.source);
+  if (!own || !(await bearerOk(request, await companyIngestToken(shared, own.key)))) return null;
+  return entry as IngestInput;
+}
+
+/** The authorized ingest entry, or the refusal to answer with. */
+async function readIngest(request: Request, env: Env): Promise<IngestInput | Response> {
+  const unauthorized = json({ error: 'unauthorized' }, 401);
+  const shared = env.OPS_HEALTH_INGEST_TOKEN;
+  if (!shared) return unauthorized;
+  const full = await bearerOk(request, shared);
+  if (!full && !(request.headers.get('authorization') ?? '').startsWith('Bearer ')) {
+    return unauthorized;
   }
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return json({ error: 'the body is not JSON' }, 400);
+    return full ? json({ error: 'the body is not JSON' }, 400) : unauthorized;
   }
+  if (!full) return (await companyEntry(request, shared, body)) ?? unauthorized;
   const entry = parseIngest(body);
-  if (typeof entry === 'string') return json({ error: entry }, 400);
+  return typeof entry === 'string' ? json({ error: entry }, 400) : entry;
+}
+
+async function handleIngest(request: Request, env: Env, at: string): Promise<Response> {
+  if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+  const entry = await readIngest(request, env);
+  if (entry instanceof Response) return entry;
   const { transition } = await stateStub(env).ingest(entry, at);
   return json({ ok: true, transition });
+}
+
+/** `POST /v1/companies` `{key, region, state, since}`: one company's state as the registry holds it. The shared ingest token alone; a company's own token opens nothing here. */
+async function handleCompany(request: Request, env: Env, at: string): Promise<Response> {
+  if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+  if (!(await bearerOk(request, env.OPS_HEALTH_INGEST_TOKEN))) {
+    return json({ error: 'unauthorized' }, 401);
+  }
+  const entry = parseCompany(await request.json().catch(() => null), Date.parse(at));
+  if (typeof entry === 'string') return json({ error: entry }, 400);
+  return json({ ok: true, ...(await stateStub(env).tellCompany(entry, at)) });
 }
 
 export function handleFetch(request: Request, env: Env, rt: Runtime): Promise<Response> {
@@ -195,6 +292,7 @@ export function handleFetch(request: Request, env: Env, rt: Runtime): Promise<Re
   const at = new Date(rt.now()).toISOString();
   if (url.pathname === '/v1/status') return handleStatus(request, env, url, at);
   if (url.pathname === '/v1/ingest') return handleIngest(request, env, at);
+  if (url.pathname === '/v1/companies') return handleCompany(request, env, at);
   return Promise.resolve(json({ error: 'not found' }, 404));
 }
 

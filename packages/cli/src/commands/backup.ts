@@ -3,6 +3,7 @@ import type { Placement } from '@rediacc/shared/config-schema';
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { parseRef } from '../services/addressing/ref-parser.js';
+import { backupsElsewhere } from '../services/backup/backup-lines.js';
 import { pickStores } from '../services/backup/backup-store-pick.js';
 import { warnIfConfigStorageUnenrolled } from '../services/backup/dr-nudge.js';
 import { namedDatastoreMount } from '../services/cluster/cluster-target.js';
@@ -12,23 +13,19 @@ import { outputService } from '../services/core/output.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
 import { type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
-import { assertAgentRepoCreate } from '../utils/agent-guard.js';
-import { assertCommandPolicy, CMD } from '../utils/command-policy.js';
-import { assertResourceName, compositeKey } from '../utils/config-schema.js';
+import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
+import { anyOf, excludes, oneOf, requires, rulesOn, shape } from '../utils/command-rules.js';
+import { assertResourceName, compositeKey, parseRepoRef } from '../utils/config-schema.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { resolveRemoteName } from '../utils/remote-resolve.js';
 import { assertMachineExists } from './_validate.js';
 import { registerBackupImageCommands } from './backup-image.js';
+import { assertNamesTheApp } from './backup-named.js';
 import { registerBackupOpsCommands } from './backup-ops.js';
 import { registerBackupPurge } from './backup-purge.js';
-import {
-  chunkSnapshotResolver,
-  resolveSnapshotAt,
-  runChunkRestore,
-  settleRestore,
-  streamScopeFor,
-} from './backup-restore-chunk.js';
+import { restoreResolver, runChunkRestore, settleRestore } from './backup-restore-chunk.js';
 import { ensureRestorePullLicense } from './backup-restore-license.js';
+import { announceFirstBackup } from './backup-restore-own.js';
 import { assertRestorePathFlags, isPathRoute, runRestorePath } from './backup-restore-path.js';
 import {
   lineageHasSnapshots,
@@ -37,6 +34,7 @@ import {
 } from './backup-restore-route.js';
 import { registerBackupStorageCommands } from './backup-storage.js';
 import { registerBackupStrategyCommands } from './backup-strategy.js';
+import { dropRegistrationAfterFailure } from './registration-cleanup.js';
 import { listBackups } from './repo-backup-list.js';
 
 /** `backup list [artifact-ref]`, list backup artifacts on a machine. */
@@ -44,6 +42,7 @@ function registerBackupList(backup: Command): void {
   backup
     .command('list')
     .argument('[artifact-ref]', t('options.artifactRef'))
+    .summary(t('commands.backup.list.descriptionShort'))
     .description(t('commands.backup.list.description'))
     .option('-m, --machine <name>', t('options.machine'))
     .option('--path <subdir>', t('commands.backup.list.optionPath'))
@@ -84,6 +83,7 @@ function registerBackupList(backup: Command): void {
         }
       }
     );
+  rulesOn(backup, 'list', [anyOf(['machine'])]);
 }
 
 export interface RestoreOptions {
@@ -110,7 +110,7 @@ export interface RestoreOptions {
 }
 
 /**
- * The placement a restore asks for, read from the flags alone for the agent create-gate (its ops VM exemption): no state lookup and no validation.
+ * The placement a restore asks for, read from the flags alone for the decision target's ops-VM exemption: no state lookup and no validation.
  * Both flags, or neither, is no placement, so the gate keeps its refusal and resolveRestoreMachine reports the flag error to a human.
  */
 function restorePlacementOf(options: RestoreOptions): Placement | undefined {
@@ -118,6 +118,17 @@ function restorePlacementOf(options: RestoreOptions): Placement | undefined {
   if (options.machine) return { machine: options.machine };
   if (options.datastore) return { datastore: options.datastore };
   return undefined;
+}
+
+/** A restore placement as the decision target's machine or datastore (the ops-VM test). */
+function placementTarget(placement: Placement | undefined): {
+  machine?: string;
+  datastore?: string;
+} {
+  if (!placement) return {};
+  return 'machine' in placement
+    ? { machine: placement.machine }
+    : { datastore: placement.datastore };
 }
 
 /** Resolve which machine a restored repo lands on. */
@@ -149,6 +160,7 @@ function registerBackupRestore(backup: Command): void {
   backup
     .command('restore')
     .argument('<artifact-ref>', t('options.artifactRef'))
+    .summary(t('commands.backup.restore.descriptionShort'))
     .description(t('commands.backup.restore.description'))
     .option('--as <name>', t('commands.backup.restore.optionAs'))
     .option('-m, --machine <name>', t('options.machine'))
@@ -214,36 +226,51 @@ function registerBackupRestore(backup: Command): void {
         const datastore = options.datastore ? namedDatastoreMount(options.datastore) : undefined;
 
         // Refuse a bad target name before allocateNetworkId persists anything.
-        assertResourceName(targetName);
+        // `--as name:tag` restores onto a fork tag; a bare name registers the grand (`latest`).
+        const { name: targetBare, tag: targetTag } = parseRepoRef(targetName);
+        assertResourceName(targetBare);
         // The snapshot is chosen BEFORE the target is registered: the stream probe and the index lookup are where a chunk restore is refused, and a refusal after the registration left a config entry with no image behind it (live 2026-11-05). The probe runs here; the index lookup runs per store inside restoreFromStores, before that store's attempt registers the target.
         const chunk = restoreAt
           ? {
-              resolve: await chunkSnapshotResolver({
-                lineage,
+              resolve: await restoreResolver({
+                named: {
+                  ...{ key: sourceKey, guid: source.repositoryGuid, lineage, machine: from },
+                  command: 'restore',
+                },
                 at: restoreAt,
                 anyStream: options.anyStream ?? false,
-                source: { repoName: sourceKey, machine: from },
-                debug: options.debug,
+                store: options.from,
               }),
             }
           : undefined;
         // Ranked before the target is registered, like the snapshot: a refused ranking leaves nothing to roll back.
-        const storePick = chunk ? await pickStores(lineage, options.from) : undefined;
+        // An early state of a restored app is in the lineage it came from, and is read and licensed there.
+        const readFrom = chunk?.resolve.lineage ?? lineage;
+        const storePick = chunk
+          ? (chunk.resolve.pick ?? (await pickStores(readFrom, options.from)))
+          : undefined;
         // One registration per chunk attempt, after its store resolved the snapshot: a failed attempt's rollback step removes it, and the next store registers it again.
-        const registerTarget = async (): Promise<void> => {
+        const registerTarget = async (snapshot?: string): Promise<string> => {
+          const identity = restoredIdentity();
           const networkId = await configService.allocateNetworkId({
             floor: await targetFloor({ machine: targetMachine }),
           });
-          await configService.addRepository(compositeKey(targetName, 'latest'), {
-            ...restoredIdentity(lineage),
-            tag: 'latest',
+          await configService.addRepository(compositeKey(targetBare, targetTag), {
+            ...identity,
+            restored: {
+              from: source.repositoryGuid,
+              at: new Date().toISOString(),
+              ...(snapshot === undefined ? {} : { snapshot, lineage: readFrom }),
+            },
+            tag: targetTag,
             // The image bytes are the source's ciphertext, so the restored repo unlocks with the source's passphrase whatever GUID it lands under. Inherit, exactly as `repo fork` does; under a fresh GUID this is a NEW credential map entry (the map is keyed by GUID), not a second claim on the source's slot.
             credential: source.credential,
             networkId,
             placement,
           });
+          return identity.repositoryGuid;
         };
-        if (!chunk) await registerTarget();
+        const pulled = chunk ? undefined : await registerTarget();
 
         // DR nudge: a restore into a config with no config-storage enrollment cannot recover the repo credential (the LUKS passphrase) on a fresh host, warn, never block (spec/02 decision 14).
         await warnIfConfigStorageUnenrolled();
@@ -251,19 +278,20 @@ function registerBackupRestore(backup: Command): void {
         // `--at` selects a point in time, which only the CHUNK store can answer: it addresses a snapshot in a manifest chain, not an artifact on a machine or a storage remote. So the flag routes to `backup_restore` rather than `backup_pull`. It is a route, not a second user-facing command: growing `rdc backup restore-snapshot` beside this one would make the operator choose between
         // two verbs that mean the same thing.
         // The run record, the stats report, the registration rollback, the unit re-render (G4) and the `--up` deploy ride the job's ticket (PLAN-detached-jobs J4), so a backgrounded restore records nothing until it finishes and deploys only a restore that succeeded.
-        const after = restoreTailSteps(targetName, targetMachine, datastore, options);
         if (chunk && storePick) {
           await restoreFromStores({
             pick: storePick,
             resolve: chunk.resolve,
             attempt: async (store, snapshotId, deferIf) => {
               // Registered only once the store resolved a snapshot; a later attempt follows the previous one's rollback.
-              await registerTarget();
+              const registered = await registerTarget(snapshotId);
+              const upload = await announceFirstBackup(targetName, readFrom, snapshotId, store);
               return runChunkRestore({
                 targetName,
+                registered,
                 targetMachine,
                 datastore,
-                lineage,
+                lineage: readFrom,
                 snapshotId,
                 noSeed: options.seed === false,
                 allowUnopenable: options.allowUnopenable,
@@ -271,13 +299,22 @@ function registerBackupRestore(backup: Command): void {
                 store,
                 deferIf,
                 debug: options.debug,
-                after: restoreTailSteps(targetName, targetMachine, datastore, options),
+                after: [
+                  ...restoreTailSteps(
+                    { name: targetName, guid: registered, machine: targetMachine, datastore },
+                    lineage,
+                    options,
+                    { ownLicence: true }
+                  ),
+                  ...(upload ? [planStep('sayFirstBackup', { ...upload })] : []),
+                ],
               });
             },
           });
-        } else {
+        } else if (pulled !== undefined) {
           await runRestorePull({
             targetName,
+            registered: pulled,
             targetMachine,
             datastore,
             sourceType,
@@ -288,13 +325,26 @@ function registerBackupRestore(backup: Command): void {
             debug: options.debug,
             place: ref.place,
             allowUnopenable: options.allowUnopenable,
-            after,
+            after: restoreTailSteps(
+              { name: targetName, guid: pulled, machine: targetMachine, datastore },
+              lineage,
+              options
+            ),
           });
         }
       } catch (error) {
         handleError(error);
       }
     });
+  rulesOn(backup, 'restore', [
+    requires('salvage', 'as'),
+    excludes('salvage', ['path', 'to']),
+    requires('to', 'path'),
+    requires('path', 'at'),
+    excludes('path', ['as', 'up', 'health-window', 'health-timeout', 'datastore']),
+    shape('artifact-ref', 'place'),
+    oneOf(['machine', 'datastore'], { required: true, unless: 'path' }),
+  ]);
 }
 
 /**
@@ -326,6 +376,7 @@ async function restorePathRoute(
   }
   const sourceMachine = place.type === 'cluster' ? (options.machine as string) : place.name;
   const repoKey = ref.tag ? `${ref.name}:${ref.tag}` : ref.name;
+  await assertNamesTheApp(repoKey, { reads: true });
   const machineName = options.machine ?? sourceMachine;
   await runRestorePath({
     repoKey,
@@ -336,15 +387,17 @@ async function restorePathRoute(
     from: options.from,
     debug: options.debug,
     resolveSnapshot: async (lineage, at) => {
-      // The source machine's stream is probed once; each store tried resolves the time inside itself.
-      const scope = await streamScopeFor({
+      const guid = (await configService.getRepository(repoKey))?.repositoryGuid ?? '';
+      return restoreResolver({
+        named: {
+          ...{ key: repoKey, guid, lineage, machine: sourceMachine },
+          ...{ command: 'restore', withItsLicence: true },
+        },
         at,
         anyStream: options.anyStream ?? false,
-        source: { repoName: repoKey, machine: sourceMachine },
-        debug: options.debug,
+        store: options.from,
+        indexed: true,
       });
-      // A path is read from the snapshot's listing, so a time with no listing falls back to the nearest one that has it.
-      return (store) => resolveSnapshotAt(lineage, at, scope, { indexed: true, store });
     },
   });
 }
@@ -357,24 +410,26 @@ async function restorePathRoute(
  * source's own machine wrote over the live source image; renet refuses that
  * unless `--replace <guid>` names the target on purpose, which left every
  * same-machine `--as` restore refused. A fresh GUID is a fresh path, and the
- * lineage (the grand GUID the snapshot's object keys namespace on) is carried
- * as grandGuid, so the restored repo's own snapshots dedup in the same family.
+ * restored record is a new root: it carries NO grandGuid, because a grandGuid
+ * naming the source's lineage marks the record a fork of a grand that is not in
+ * this config, and `repo fork` on it then fails with "has no GUID". Its own
+ * snapshots therefore open their own lineage.
  *
  * The pull route addresses the source image by its own GUID (`backup_pull`'s
  * `src` parameter), separately from the destination name.
  */
-function restoredIdentity(lineage: string): { repositoryGuid: string; grandGuid?: string } {
-  return { repositoryGuid: randomUUID(), grandGuid: lineage };
+function restoredIdentity(): { repositoryGuid: string } {
+  return { repositoryGuid: randomUUID() };
 }
 
 /**
  * Validate a restore's artifact ref and resolve the source repo record.
  *
  * The ORDER here is load-bearing and unchanged from when this lived inline:
- * command policy runs before the target-exists check, and the agent create-gate
- * runs after it, because `assertCommandPolicy` returns early for a repo that is
- * not in config yet and would otherwise let a restore register a brand-new grand
- * repo without clearing the same gate `repo create` has to clear.
+ * the decision (`enforceResolvedTarget`) runs before the target-exists check. It
+ * counts a repo not yet in config as grand (fail closed), so an agent needs a
+ * grand-repo opt-in naming the restored repo, and the placement it is given
+ * carries the ops-VM exemption the old agent create-gate gave.
  *
  * `place` is asserted non-optional in the return type so the caller keeps the
  * narrowing the inline version got from the guard below.
@@ -394,22 +449,23 @@ async function resolveRestoreTarget(
     throw new ValidationError(t('commands.backup.restore.placeRequired'));
   }
   const targetName = options.as ?? ref.name;
-  await assertCommandPolicy(CMD.BACKUP_RESTORE, targetName);
+  await enforceResolvedTarget(CMD.BACKUP_RESTORE, {
+    ref: targetName,
+    ...placementTarget(restorePlacementOf(options)),
+  });
 
   const existing = await configService.getRepository(targetName);
   if (existing) {
     throw new ValidationError(t('commands.backup.restore.targetExists', { name: targetName }));
   }
-  await assertAgentRepoCreate(targetName, restorePlacementOf(options));
 
   // The artifact carries its source repo's identity; the pushed copy on <place>
   // is that repo under its GUID (06 §6.5). Look it up to learn the GUID we pull, then register the restored name as a fresh live record.
   // The TAG is part of the source: a bare name resolves to the family's grand, so `observability:lab@m` pulled and probed the GRAND's GUID on a machine that only holds the lab fork's pushed image.
   const sourceKey = ref.tag ? `${ref.name}:${ref.tag}` : ref.name;
+  await assertNamesTheApp(sourceKey, { reads: true });
   const source = await configService.getRepository(sourceKey);
-  if (!source) {
-    throw new ValidationError(t('commands.backup.restore.sourceUnknown', { name: sourceKey }));
-  }
+  if (!source) throw new ValidationError(`Repository "${sourceKey}" not found in this config.`);
   return { ref: { ...ref, place: ref.place }, targetName, source, sourceKey };
 }
 
@@ -420,6 +476,8 @@ async function resolveRestoreTarget(
  */
 async function runRestorePull(args: {
   targetName: string;
+  /** The GUID the target was registered under. */
+  registered: string;
   targetMachine: string;
   datastore: string | undefined;
   sourceType: 'machine';
@@ -439,6 +497,7 @@ async function runRestorePull(args: {
     await ensureRestorePullLicense({
       targetName,
       targetMachine,
+      sourceGuid,
       source: args.fromIsMachine
         ? { machine: from, guid: sourceGuid, placement: args.sourcePlacement }
         : undefined,
@@ -446,7 +505,7 @@ async function runRestorePull(args: {
   } catch (error) {
     // Nothing ran yet, so the job's rollback step never will: drop the registration here, or a retry meets target-exists.
     // A failing cleanup must not hide the deploy or licence error the user needs to see.
-    await configService.removeRepository(compositeKey(targetName, 'latest')).catch(() => undefined);
+    await dropRegistrationAfterFailure(targetName, args.registered);
     throw error;
   }
   // No `at` here. `backup_pull` no longer declares the parameter, and the caller routes `--at` to `backup_restore` before reaching this function. Passing one anyway would fail schema validation, which is the honest outcome: a parameter wired to a verb that refuses it is how the next session concludes the path works.
@@ -480,16 +539,21 @@ async function runRestorePull(args: {
  * the target machine) and, with `--up`, the deploy.
  */
 function restoreTailSteps(
-  targetName: string,
-  targetMachine: string,
-  datastore: string | undefined,
-  options: RestoreOptions
+  target: { name: string; guid: string; machine: string; datastore: string | undefined },
+  /** The lineage of the source, whose rules the app does not take along. */
+  lineage: string,
+  options: RestoreOptions,
+  /** The licence of a chunk restore names the source's lineage and has to be issued again for the app itself. */
+  { ownLicence = false }: { ownLicence?: boolean } = {}
 ): PlannedStep[] {
+  const { name: targetName, guid, machine: targetMachine, datastore } = target;
   return [
     planStep('reportRestoreStats'),
     planStep('reportRestoreDamage'),
-    planStep('rollbackRestoreRegistration', { repo: targetName }),
+    planStep('rollbackRestoreRegistration', { repo: targetName, guid }),
+    ...(ownLicence ? [planStep('ownRestoredLicence', { repo: targetName })] : []),
     planStep('reconcileBackupSchedules', { machine: targetMachine }),
+    planStep('sayRulesLeftBehind', { repo: targetName, machine: targetMachine, lineage }),
     ...(options.up
       ? [
           planStep('restoreDeploy', {
@@ -529,9 +593,12 @@ async function defaultRestoreAt(args: {
     });
     if (held) return undefined;
   }
-  return (await lineageHasSnapshots(args.lineage, args.name))
-    ? new Date().toISOString()
-    : undefined;
+  const { lineage, name, source } = args;
+  const isStored =
+    (await lineageHasSnapshots(lineage, name)) ||
+    // A restored app that was not backed up since its licence is its own.
+    (await backupsElsewhere(lineage, source.repositoryGuid)).length > 0;
+  return isStored ? new Date().toISOString() : undefined;
 }
 
 export { resolveSnapshotAt, type StreamScope } from './backup-restore-chunk.js';

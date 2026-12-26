@@ -304,6 +304,7 @@ Memory entries `feedback_scratch_clone_symlink_ln_sfn.md` and `feedback_worktree
 
 - [ ] W15 [lead] One writer end to end, in the real tree. Changes: none beyond what a real box needs: one small open box of a live plan touching renet and the console, run through /writers-now, landed, reviewed, collected.
   Owns: agent/plans/PLAN-worktree-lease.md. Accept: `./run.sh worktree leases` showing the lease and its unlanded commits while the writer runs; the Stop hook naming it after the writer ends and before landing; `./run.sh worktree land <id>` printing renet first; the printed lines run; `git submodule status` clean; one review record per landed commit in each repo (`worklist.py --review-run <me>` listing none uncovered); `./run.sh worktree gc --write` removing the tree; `git for-each-ref refs/worktrees` empty; `npm run ci:quick` and `npm run vm:check -- --changed` rc 0 in the main checkout; the worklist store holding the writer's events with the lease's copy never written. The transcript of commands goes in Verification notes.
+  Note (2026-12-12): still open. It waits on one small renet-plus-console box run through /writers-now, landed, reviewed and collected by the lead; the lease machinery itself has run end to end in this branch's landings.
 
 ## Alternatives rejected
 

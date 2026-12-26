@@ -1,9 +1,12 @@
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { type CaptchaGuard, captchaMessage, useCaptchaGuard } from '../hooks/useCaptchaGuard';
-import { useLanguage } from '../hooks/useLanguage';
 // Route-scoped translations: this island hydrates on ONE page, so its strings ride this component's chunk instead of the catalog every route downloads.
 import { useRouteTranslation } from '../i18n/react-route';
+import type { Language } from '../i18n/types';
+import { COUNTRIES } from '../utils/countries';
+import { countryName } from '../utils/country-name';
+import '../styles/partner-form.css';
 
 /**
  * Public application form for The Rediacc Partner 1st Program. Mirrors
@@ -20,74 +23,6 @@ type PartnerType = (typeof PARTNER_TYPES)[number];
 
 const HOW_HEARD_OPTIONS = ['search', 'referral', 'event', 'socialMedia', 'blog', 'other'] as const;
 
-// Country names are shown in the site language; the field stores the chosen
-// name as a plain string (schema: country, max 128 chars). Kept as a flat list so the select has no extra dependency.
-const COUNTRIES = [
-  'Argentina',
-  'Australia',
-  'Austria',
-  'Belgium',
-  'Brazil',
-  'Bulgaria',
-  'Canada',
-  'Chile',
-  'China',
-  'Colombia',
-  'Croatia',
-  'Czechia',
-  'Denmark',
-  'Egypt',
-  'Estonia',
-  'Finland',
-  'France',
-  'Germany',
-  'Greece',
-  'Hungary',
-  'Iceland',
-  'India',
-  'Indonesia',
-  'Ireland',
-  'Israel',
-  'Italy',
-  'Japan',
-  'Jordan',
-  'Kenya',
-  'Latvia',
-  'Lithuania',
-  'Luxembourg',
-  'Malaysia',
-  'Mexico',
-  'Morocco',
-  'Netherlands',
-  'New Zealand',
-  'Nigeria',
-  'Norway',
-  'Pakistan',
-  'Philippines',
-  'Poland',
-  'Portugal',
-  'Qatar',
-  'Romania',
-  'Saudi Arabia',
-  'Serbia',
-  'Singapore',
-  'Slovakia',
-  'Slovenia',
-  'South Africa',
-  'South Korea',
-  'Spain',
-  'Sweden',
-  'Switzerland',
-  'Taiwan',
-  'Thailand',
-  'Turkey',
-  'Ukraine',
-  'United Arab Emirates',
-  'United Kingdom',
-  'United States',
-  'Vietnam',
-] as const;
-
 /** Trim a value and collapse an empty result to undefined (so optional,
  * unfilled fields are omitted from the request body rather than sent blank). */
 const orUndef = (value: string | undefined): string | undefined => {
@@ -103,6 +38,9 @@ const ciMode =
 const captchaEnabled = !!turnstileSiteKey && !ciMode;
 
 type FormState = 'idle' | 'loading' | 'success' | 'error';
+
+/** For a value that is settled once the page runs in a browser. */
+const neverChanges = () => () => undefined;
 
 const NS = 'pages.partners.form';
 
@@ -180,13 +118,27 @@ async function submitApplication(app: PartnerApplication, fallbackError: string)
   });
 }
 
-const PartnerApplicationForm: React.FC = () => {
-  const currentLang = useLanguage();
-  const { t } = useRouteTranslation(currentLang);
+const PartnerApplicationForm: React.FC<{ lang: Language }> = ({ lang }) => {
+  const { t } = useRouteTranslation(lang);
 
   const [state, setState] = useState<FormState>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [country, setCountry] = useState('');
+  // English on the server; the browser's own names after it, because its list may differ from the one of the build.
+  const inBrowser = useSyncExternalStore<boolean>(
+    neverChanges,
+    () => true,
+    () => false
+  );
+  const countries = useMemo(
+    () =>
+      COUNTRIES.map(({ code, name }) => ({
+        code,
+        name,
+        label: inBrowser ? countryName(lang, code) : name,
+      })).sort((a, b) => a.label.localeCompare(b.label, lang)),
+    [inBrowser, lang]
+  );
   const [partnerTypes, setPartnerTypes] = useState<PartnerType[]>([]);
   const [isDistributor, setIsDistributor] = useState(false);
   const [howHeard, setHowHeard] = useState('');
@@ -204,6 +156,8 @@ const PartnerApplicationForm: React.FC = () => {
   const honeypotRef = useRef<HTMLInputElement>(null);
   const turnstileRef = useRef<TurnstileInstance | undefined>(undefined);
   const hasFiredStart = useRef<boolean>(false);
+  // `disabled` only applies from the next render; this holds off a second submit before it.
+  const sending = useRef<boolean>(false);
 
   const togglePartnerType = (value: PartnerType) => {
     setPartnerTypes((prev) =>
@@ -245,7 +199,7 @@ const PartnerApplicationForm: React.FC = () => {
           website: websiteRef.current?.value,
           country,
           message: messageRef.current?.value,
-          lang: currentLang,
+          lang,
           title: jobTitleRef.current?.value,
           phone: phoneRef.current?.value,
           partnerTypes,
@@ -266,6 +220,17 @@ const PartnerApplicationForm: React.FC = () => {
       // Turnstile tokens are single-use: the failed request consumed this one, so reset the widget or every retry would fail captcha until a reload.
       captcha.reset();
       turnstileRef.current?.reset();
+    }
+  };
+
+  const submitOnce = async (e: React.SyntheticEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (sending.current) return;
+    sending.current = true;
+    try {
+      await handleSubmit(e);
+    } finally {
+      sending.current = false;
     }
   };
 
@@ -296,7 +261,7 @@ const PartnerApplicationForm: React.FC = () => {
   return (
     <form
       className="partner-form"
-      onSubmit={handleSubmit}
+      onSubmit={submitOnce}
       noValidate
       onFocus={() => {
         if (!hasFiredStart.current) {
@@ -397,9 +362,9 @@ const PartnerApplicationForm: React.FC = () => {
           disabled={disabled}
         >
           <option value="">{t(`${NS}.fields.countryPlaceholder`)}</option>
-          {COUNTRIES.map((c) => (
-            <option key={c} value={c}>
-              {c}
+          {countries.map(({ code, name, label }) => (
+            <option key={code} value={name}>
+              {label}
             </option>
           ))}
         </select>

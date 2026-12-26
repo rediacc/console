@@ -1,0 +1,113 @@
+---
+/**
+ * Where we work with partners, shown before a sign-up button. The second line comes only for a visitor from elsewhere
+ * (the location of the visitor, utils/place-store.ts). It blocks nothing, because the guess can be wrong.
+ */
+import { EU_COUNTRIES } from '@rediacc/shared/subscription/eu-vat';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { availabilityHref, closedCountries } from '../../utils/availability';
+import { AVAILABILITY } from '../../utils/availability-data';
+
+interface Props {
+  lang: Language;
+  /** On a page that has not said yet what is open. */
+  nameProgram?: boolean;
+  /** On the partner page once it takes applications of resellers, which come from other countries too. */
+  resellers?: boolean;
+}
+
+const { lang, nameProgram = false, resellers = false } = Astro.props;
+const { t } = createTranslator(lang);
+const ns = 'pages.availability.partners';
+const silent = [...EU_COUNTRIES, ...closedCountries(AVAILABILITY.countries)];
+---
+
+<div class="av-partners">
+  <p>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"></circle>
+      <path d="m8 12.5 2.7 2.7L16 9.5"></path>
+    </svg>
+    {
+      nameProgram
+        ? t(`${ns}.openProgram`, { count: EU_COUNTRIES.length })
+        : t(`${ns}.open`, { count: EU_COUNTRIES.length })
+    }{' '}
+    <a href={availabilityHref(lang)}>{t(`${ns}.link`)}</a>
+  </p>
+  <p data-partners-elsewhere data-silent={silent.join(' ')} hidden>{t(`${ns}.elsewhere`)}</p>
+  {resellers && <p data-partners-apply hidden>{t(`${ns}.apply`)}</p>}
+</div>
+
+<script>
+  import { placeEntry } from '@rediacc/shared/locale/visitor-place';
+  import { fetchAvailability } from '../../utils/availability-today';
+  import { placeStore } from '../../utils/place-store';
+  import { applicantPlace } from '../reseller/applicant-place';
+
+  const lines = document.querySelectorAll<HTMLElement>('[data-partners-elsewhere]');
+  if (lines.length > 0) {
+    const store = placeStore();
+    const apply = document.querySelectorAll<HTMLElement>('[data-partners-apply]');
+    let today: ReturnType<typeof fetchAvailability> | undefined;
+    const show = async () => {
+      const country = placeEntry(store.state().place);
+      const isSilent = !country || lines[0].dataset.silent!.split(' ').includes(country);
+      let place = isSilent ? null : 'not_yet';
+      if (!isSilent && apply.length > 0) {
+        today ??= fetchAvailability(location.origin);
+        const answer = await today;
+        // Without the answer of today the page says nothing about the country. Another choice may have come meanwhile.
+        if (placeEntry(store.state().place) !== country) return;
+        place = answer && applicantPlace(answer.countries, country!);
+      }
+      for (const line of lines) line.hidden = place !== 'not_yet';
+      for (const line of apply) line.hidden = place !== 'open';
+    };
+    store.subscribe(show);
+    void store.ready().then(show);
+  }
+</script>
+
+<style>
+  .av-partners {
+    max-width: var(--container-sm);
+    margin: 0 auto var(--space-6);
+    text-align: center;
+  }
+
+  .av-partners p {
+    margin: 0 0 var(--space-2);
+  }
+
+  /* The mark for "available" on the page of the countries. */
+  .av-partners svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-inline-end: var(--space-1);
+    vertical-align: -0.25rem;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .av-partners circle {
+    fill: var(--color-brand-primary);
+  }
+
+  .av-partners path {
+    stroke: var(--color-bg);
+    stroke-width: 2.2;
+  }
+
+  .av-partners a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .av-partners :is([data-partners-elsewhere], [data-partners-apply]) {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+</style>

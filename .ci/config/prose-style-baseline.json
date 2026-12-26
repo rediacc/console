@@ -15,16 +15,14 @@
   "that shrank by 29 can still hide one brand-new violation. Comparing sizes is not",
   "the same claim as diffing the sets."
  ],
- "count": 2727,
- "files": 668,
+ "count": 1913,
+ "files": 537,
  "by_rule": {
-  "R1": 1485,
-  "R11": 139,
-  "R14": 1,
-  "R18": 12,
-  "R19": 55,
-  "R2": 602,
-  "R7": 433
+  "R1": 881,
+  "R11": 96,
+  "R18": 1,
+  "R2": 546,
+  "R7": 389
  },
  "findings": {
   ".ci/breakpoint/README.md": {
@@ -58,27 +56,14 @@
     "a372293b257a3584",
     "a43d1ee56aaf4f12",
     "ad2492b83de9c858",
-    "ed04c0f3c667e61e",
     "f95c2f42ee8e4ed2",
     "fbd72edbd99d0d2e"
    ],
-   "R14": [
-    "98c86c0cdc78d756"
-   ],
    "R2": [
-    "4e07df087368fb91",
     "57ad69724668c864",
-    "678a1fba893e1615",
     "77fdfe74cbf16cab",
     "82e4a0ba4b812b3c",
-    "8f74488e589dc134",
-    "ce868a0f37c8086c",
     "e5038611286af891"
-   ]
-  },
-  ".ci/config/python-env-registry.json": {
-   "R18": [
-    "7970e93bb65005b6"
    ]
   },
   ".ci/config/secret-supply.json": {
@@ -90,11 +75,6 @@
    "R1": [
     "089b9f3aafd43d39",
     "313197e1fae3ad5a"
-   ]
-  },
-  ".ci/policy/worklist-env-registry.json": {
-   "R7": [
-    "33006525c9e20d0e"
    ]
   },
   ".ci/prompts/ci-failure-classifier.md": {
@@ -314,11 +294,6 @@
   ".ci/rediacc_ci/quality/config_migrations.py": {
    "R7": [
     "9d4a9677d2a6dd38"
-   ]
-  },
-  ".ci/rediacc_ci/quality/dead_python.py": {
-   "R2": [
-    "c386daf5b08bed0b"
    ]
   },
   ".ci/rediacc_ci/quality/env_manifest.py": {
@@ -574,11 +549,6 @@
     "4b74eb05bf6964a7"
    ]
   },
-  ".ci/rediacc_ci/tests/gates/test_gate_resprofile.py": {
-   "R7": [
-    "60602da684a982ca"
-   ]
-  },
   ".ci/rediacc_ci/tests/gates/test_gate_scope_engine.py": {
    "R7": [
     "20145c481d16bd9d",
@@ -635,11 +605,6 @@
   ".ci/rediacc_ci/tests/gates/test_gate_workflow_pr_environment.py": {
    "R7": [
     "25191c99a86eef7b"
-   ]
-  },
-  ".ci/rediacc_ci/tests/gates/test_twin_parity.py": {
-   "R2": [
-    "df24ea89a2acc1c1"
    ]
   },
   ".ci/rediacc_ci/tests/test_build_build_pages.py": {
@@ -702,11 +667,6 @@
   ".ci/rediacc_ci/tests/test_core_toolchain.py": {
    "R2": [
     "00dd20f7b6b2f87d"
-   ]
-  },
-  ".ci/rediacc_ci/tests/test_deploy_clone_d1.py": {
-   "R7": [
-    "891a21da008fe175"
    ]
   },
   ".ci/rediacc_ci/tests/test_infra_ci_start_elite.py": {
@@ -802,11 +762,6 @@
     "68f58ab30dcba290"
    ]
   },
-  ".ci/rediacc_ci/tests/test_quality_typecheck_workers.py": {
-   "R7": [
-    "b852d49155f5d14d"
-   ]
-  },
   ".ci/rediacc_ci/tests/test_release_reprobe_r2_sentinel.py": {
    "R7": [
     "654e3195fca00be6"
@@ -862,14 +817,6 @@
     "ad01660953cc9246"
    ]
   },
-  ".ci/scripts/ci/report-nightly-status.cjs": {
-   "R2": [
-    "c914c4baff7bf1e5"
-   ],
-   "R7": [
-    "c87e2d184cbc0509"
-   ]
-  },
   ".ci/scripts/ci/scope-engine.cjs": {
    "R7": [
     "5e409bd4c3214f57",
@@ -914,136 +861,9 @@
     "1c40036f407fea89"
    ]
   },
-  ".ci/scripts/quality/check_agent_hint_liveness.py": {
-   "R1": [
-    "2ee409dbc99e0c1d",
-    "e30a2135c7cf3acf"
-   ]
-  },
-  ".ci/scripts/quality/check_bws_map.py": {
-   "R7": [
-    "a18bb701833b8ccc",
-    "f5ec7f758c9db6af"
-   ]
-  },
-  ".ci/scripts/quality/check_ci_watch_recipe.py": {
-   "R7": [
-    "349b13db5a83f34b"
-   ]
-  },
-  ".ci/scripts/quality/check_decision_ids.py": {
-   "R7": [
-    "88377e9cc34775c7"
-   ]
-  },
-  ".ci/scripts/quality/check_docker_npm_pins.py": {
-   "R1": [
-    "86077760c515e121"
-   ]
-  },
-  ".ci/scripts/quality/check_dockerfile_mirror_resilience.py": {
-   "R2": [
-    "512b49b534be7679"
-   ]
-  },
-  ".ci/scripts/quality/check_e2e_case_blind_assertions.py": {
-   "R7": [
-    "af7ee98f6334ea7c",
-    "d86afcd6e7d87ee8"
-   ]
-  },
-  ".ci/scripts/quality/check_guard_mention_anchoring.py": {
-   "R7": [
-    "252f8e8932499d0f"
-   ]
-  },
-  ".ci/scripts/quality/check_i18n_value_types.py": {
-   "R7": [
-    "ba4885dfc31a7ca5"
-   ]
-  },
-  ".ci/scripts/quality/check_inner_timeout_reachable.py": {
-   "R7": [
-    "9771ca57b50358d9"
-   ]
-  },
-  ".ci/scripts/quality/check_plan_boxes.py": {
-   "R2": [
-    "4682c96cc0b045f9"
-   ],
-   "R7": [
-    "71f5a3ec6bf9b339"
-   ]
-  },
-  ".ci/scripts/quality/check_plan_citations.py": {
-   "R1": [
-    "76257ef1b0a4dc6f",
-    "bd8d627ced1e1a71"
-   ],
-   "R2": [
-    "0197e8593d5ad0cb",
-    "0ecebe94656aa31d"
-   ],
-   "R7": [
-    "4cd92ea5ee79ca21",
-    "c3a06638b82f9578"
-   ]
-  },
   ".ci/scripts/quality/check_plan_record.py": {
    "R1": [
     "41627431f85092f3"
-   ]
-  },
-  ".ci/scripts/quality/check_policy_inventory.py": {
-   "R7": [
-    "53a79cb1df0c059c"
-   ]
-  },
-  ".ci/scripts/quality/check_python_control_plants.py": {
-   "R1": [
-    "187c3b04345c2604"
-   ]
-  },
-  ".ci/scripts/quality/check_python_gate_deps.py": {
-   "R1": [
-    "91ce3889851d89d6"
-   ]
-  },
-  ".ci/scripts/quality/check_resprofile.py": {
-   "R2": [
-    "562504b34fefa180"
-   ],
-   "R7": [
-    "c863ee7cbc3ab377",
-    "e80829255c304d8c"
-   ]
-  },
-  ".ci/scripts/quality/check_runner_advice.py": {
-   "R7": [
-    "72007b7a553fc2fc"
-   ]
-  },
-  ".ci/scripts/quality/check_secret_reachability.py": {
-   "R1": [
-    "9b6ca8b9231e3556"
-   ],
-   "R7": [
-    "30cce58631de7d0e"
-   ]
-  },
-  ".ci/scripts/quality/check_syncpack_sources.py": {
-   "R1": [
-    "393d9c429b438777"
-   ]
-  },
-  ".ci/scripts/quality/check_test_file_orphans.py": {
-   "R1": [
-    "ce7a1458122c66e6"
-   ]
-  },
-  ".ci/scripts/quality/check_tutorial_no_skips.py": {
-   "R7": [
-    "56543cb26a02b689"
    ]
   },
   ".ci/tutorials/tutorial-topics-investigation.md": {
@@ -1119,8 +939,7 @@
     "c428974ecea9f4a0",
     "c7704e702f97d04f",
     "c7c65f0908feaf1f",
-    "c80b4c01441b97aa",
-    "d3d8829ec6e1053c"
+    "c80b4c01441b97aa"
    ],
    "R11": [
     "0e2d98377b094106"
@@ -1164,11 +983,7 @@
     "4b45508c8d3c2448",
     "522cba3b707e3847",
     "898da22382e8a50f",
-    "9f18f09432206600",
-    "e573885a014d7926"
-   ],
-   "R2": [
-    "738fbbad051c320f"
+    "9f18f09432206600"
    ]
   },
   ".claude/agents/licensing-ops.md": {
@@ -1186,7 +1001,6 @@
     "71e89c3f60181287",
     "7e8825208f150b9e",
     "9939969f2dffdf82",
-    "dfdb8b01b45bade3",
     "f72eb0093bd3028d"
    ],
    "R2": [
@@ -1199,56 +1013,6 @@
     "3d517b082b9fb9d3",
     "8d4e14a05d4e6ad2",
     "ef1ba580099144b0"
-   ]
-  },
-  ".claude/agents/pr-babysitter.md": {
-   "R1": [
-    "0928fa77826c4c34",
-    "0affd2f61926bb0f",
-    "17d348f565c58f21",
-    "1c2bcb2d30d20c27",
-    "1d04460b279372d2",
-    "1d4aeb22ed36ea92",
-    "1e4bc9c5745dd3a0",
-    "2b1ccf1ed6fca539",
-    "30ca4ce38244e5bc",
-    "3ebad631f84c97fa",
-    "40d8faa18dca3eb4",
-    "42ff21c83765283a",
-    "5bab28e5911064de",
-    "6960380d5ec37038",
-    "79e354006fb12854",
-    "7cd3df0ba7591e12",
-    "7dd6467bbefb3d45",
-    "7ff15dba064801a0",
-    "84781f869f498559",
-    "8d4f735187adbc8e",
-    "8faae96d8c27f0d4",
-    "919e12e5f3827e96",
-    "93f861b6ac07a4e1",
-    "9980cca646a6ba7a",
-    "9c7b08f82343f7c9",
-    "a396dfbedbfdaf45",
-    "a8d732c4253836f9",
-    "b2d1bc11e9f86448",
-    "be9dd21e6977a7b6",
-    "c1efd3732d1e2c72",
-    "cbac3dfe38d20936",
-    "cbb12e7188885f75",
-    "ce0fd7bc356d58bd",
-    "d47a4ec3dcdb9731",
-    "dd3508002d26e5a4",
-    "e1bf4f00a58ef7fe",
-    "eabc19bcc225771b",
-    "f909c2a5fb1c7485",
-    "fcc2082cc9800793"
-   ],
-   "R11": [
-    "8bf4e2a74b372ddb"
-   ],
-   "R2": [
-    "082af21c0070e4d6",
-    "562b3557d2b95e02"
    ]
   },
   ".claude/agents/test-advisor.md": {
@@ -1272,88 +1036,9 @@
     "8d48654ac4bff24d"
    ]
   },
-  ".claude/commands/ask.md": {
-   "R1": [
-    "21144a466597a8eb",
-    "611ac198b5778002",
-    "ab441273c2795ee7",
-    "b5269ee2f8ad89e8"
-   ]
-  },
-  ".claude/commands/branch-rebase.md": {
-   "R1": [
-    "00b0446ecb19f17b",
-    "07e0860c05e0901f",
-    "11339133990a8d34",
-    "237fe0a3ec60243e",
-    "7882a61eff084c60",
-    "873c6f53ff0f951c",
-    "8dc1ef3bfff81348",
-    "90021d9e91a42d28",
-    "a02fceb63408e01b",
-    "a572fbea15b4a10c",
-    "adbf6102da59810e",
-    "c0aae161cf224e51"
-   ],
-   "R11": [
-    "44dd8e72dfcf120e",
-    "b14444b433d245f1"
-   ]
-  },
   ".claude/commands/handoff.md": {
    "R1": [
     "bc3eb2f21c7ac194"
-   ]
-  },
-  ".claude/commands/pr-babysit.md": {
-   "R1": [
-    "12b7ac609acf5e23",
-    "33bc0e7271527723",
-    "3658916a9f2cee5f",
-    "3f2b071dfbecaa0b",
-    "5e6bda587c07e910",
-    "7aa697a5dd5b2f3d",
-    "99edc574de5348fe",
-    "a4c3f424a307fb0e",
-    "ad0ef73e0ec83f52",
-    "c265d6c277b3589a",
-    "c46a664eacc38abd",
-    "cb9b416f5f278e7f",
-    "dae8110df37c4969",
-    "e630af43a72af438",
-    "ec33029790d0ed19",
-    "ef97818e99ee649d",
-    "f85781195413ef1e"
-   ],
-   "R2": [
-    "fd2e25a671e03898"
-   ]
-  },
-  ".claude/commands/pr-merge.md": {
-   "R1": [
-    "0c724f799be1e4e6",
-    "0f64577679602af0",
-    "5c71dcb3f1a209de",
-    "abca684229274a70",
-    "afdea05da4477b19",
-    "bec23196c6afbef7"
-   ],
-   "R11": [
-    "4da2a8979712696a",
-    "f6cf16d1c49ecd9a"
-   ],
-   "R2": [
-    "4c3ecd4fae5e593d"
-   ]
-  },
-  ".claude/commands/standing-orders.md": {
-   "R1": [
-    "18afe88e784ff6ad",
-    "474ed12e6fd7684e",
-    "51e1e579789bbac1",
-    "5d3cf51c8460726d",
-    "bf7606371e978bf3",
-    "caaa42a8ca367c21"
    ]
   },
   ".claude/hooks/context/band-notice.py": {
@@ -1418,7 +1103,6 @@
     "ec04c0c7b5c47273"
    ],
    "R2": [
-    "14cb785f5f442547",
     "19688e4b25fa7084",
     "1d6adf8c91d0c29f",
     "244683fd35147960",
@@ -1430,8 +1114,7 @@
     "bd90e7ead7a2ff29",
     "d8399fd105058f21",
     "e3d18813d8dbd608",
-    "e75b976ab9d49377",
-    "fb1696328c0cc933"
+    "e75b976ab9d49377"
    ]
   },
   ".claude/hooks/stop/wl_agents.py": {
@@ -1556,7 +1239,6 @@
     "577deeb3131bee60"
    ],
    "R7": [
-    "a04177a292d63f3a",
     "ac99d9e2086d8c22"
    ]
   },
@@ -1624,21 +1306,8 @@
     "d117ab51791fc4b4"
    ]
   },
-  ".claude/hooks/stop/wl_profile.py": {
-   "R1": [
-    "c8cbaa9055b4ab22"
-   ],
-   "R2": [
-    "0c12d9038e650b87",
-    "56c2c2cb78325a80"
-   ],
-   "R7": [
-    "84b5bd17180a09e2"
-   ]
-  },
   ".claude/hooks/stop/wl_reggate.py": {
    "R1": [
-    "829138df3fd840cf",
     "8fb40042c4a12eee",
     "a1f52b24c57b2c76",
     "cbb2bae4a401c7c1"
@@ -1690,31 +1359,13 @@
    ],
    "R7": [
     "0bd11fd19011a86c",
-    "77b2e8fcbb04d405",
     "ba25795126abd04a",
     "d27a9a1bb1afdd6e"
    ]
   },
   ".claude/hooks/stop/worklist.py": {
-   "R1": [
-    "1b1ee4420cbaa6c9",
-    "32801a47d45a5e48",
-    "461f15e281854ca8",
-    "f844d56173591678"
-   ],
    "R2": [
-    "2fd823313c60d152",
-    "52d85b55bbdb1ce4",
-    "85869c0d06879408",
-    "86b390a438e9aff7",
-    "879e1e762b06a8bd",
-    "8aa269394ecdecce",
     "e799bdc9b3d02ad7"
-   ],
-   "R7": [
-    "2b9f0334088aff80",
-    "9b320fdf1139283f",
-    "f27fa5d81b4d782f"
    ]
   },
   ".claude/hooks/stop/worklist_messages.py": {
@@ -1765,13 +1416,8 @@
    ]
   },
   ".claude/rediacc_hooks/guards/block_bash_write_to_running_script.py": {
-   "R1": [
-    "e14144a404c2c2b0",
-    "e6c24b6a5dc335e6"
-   ],
    "R2": [
-    "3eff5e7c62262471",
-    "eb3ed6072c6fc143"
+    "3eff5e7c62262471"
    ]
   },
   ".claude/rediacc_hooks/guards/block_blanket_git_add.py": {
@@ -1819,7 +1465,6 @@
     "ddb7d8c4bdfcf550"
    ],
    "R2": [
-    "00d171f884eb5096",
     "b8bcc1522f9c368c"
    ]
   },
@@ -1837,11 +1482,6 @@
   ".claude/rediacc_hooks/guards/block_raw_pr_body_edit.py": {
    "R2": [
     "eddf70e3284c1f98"
-   ]
-  },
-  ".claude/rediacc_hooks/guards/block_roundlog_write.py": {
-   "R7": [
-    "5ad565b8468c751a"
    ]
   },
   ".claude/rediacc_hooks/guards/block_self_matching_pgrep.py": {
@@ -1891,9 +1531,6 @@
     "34fc151617a9aad6",
     "806e7f7bc911e0cb",
     "c7b262027375f801"
-   ],
-   "R7": [
-    "045651a3b6e9611b"
    ]
   },
   ".claude/rediacc_hooks/hookio.py": {
@@ -1979,13 +1616,6 @@
     "7ea578fe49cddaa4"
    ]
   },
-  ".claude/skills/migrate/SKILL.md": {
-   "R1": [
-    "4309d0c1d46568bd",
-    "a4540b9ba706985b",
-    "c4aea47ae67e44e9"
-   ]
-  },
   ".claude/skills/pr-epics/SKILL.md": {
    "R1": [
     "171d92edf84a61ab"
@@ -2005,11 +1635,6 @@
     "e5f1236977e0e2a3"
    ]
   },
-  ".claude/skills/rdc/backup.md": {
-   "R1": [
-    "35489beecbaa52cf"
-   ]
-  },
   ".claude/skills/rdc/datastore.md": {
    "R1": [
     "f5b58185a8894e14"
@@ -2025,22 +1650,18 @@
   },
   ".claude/skills/rdc/reference.md": {
    "R1": [
-    "132255f118bc59d1",
     "2c458aba3b8f45c7",
     "4969aaaa41701de5",
     "4c50a25929008886",
     "54606c3df247bd61",
     "914b0ff6146638b4",
     "9bba1b69f52c348a",
-    "9bdd694614531526",
-    "ab9c43b025075c80",
-    "b003a1c04cf8df41"
+    "ab9c43b025075c80"
    ],
    "R11": [
     "2240654d087beb10",
     "300623f876f80c38",
     "3a41b7c6c7380263",
-    "3f8bf66b833ea9d2",
     "4b0fc9b2501b9b56",
     "51ee0fcbc409659e",
     "56a9fe0440ad7f3f",
@@ -2056,7 +1677,6 @@
     "952ca1f7e4a1917b",
     "96fe737e032e14b2",
     "a2ffed24aa5bfeab",
-    "a5909b721eddb3ac",
     "a9c696d727d7d408",
     "aa546029b3ad30f3",
     "aea290e9bee22263",
@@ -2185,7 +1805,6 @@
     "1705481eecf8f826"
    ],
    "R2": [
-    "05b429f4e467a7e9",
     "4b4cca485f0d6c2f",
     "5b44fa86ae2aa134"
    ],
@@ -3128,11 +2747,6 @@
     "ba581067e1b941a5"
    ]
   },
-  "docs/DESIGN-CONFIG-STORAGE.md": {
-   "R1": [
-    "a93a31f896e956a6"
-   ]
-  },
   "docs/PLAN-ebpf-network-isolation.md": {
    "R1": [
     "149c9c56d4dd2360"
@@ -3172,7 +2786,6 @@
     "253a70b5de2bbd11",
     "310feab8374292b6",
     "3e5fa3101f36b979",
-    "43a7650433902d62",
     "43f2483b6617fc6a",
     "53cb594aa2b18872",
     "549d2e4f358e5f9e",
@@ -3189,7 +2802,6 @@
     "860a7f54eb7022ae",
     "97945ea3011f9545",
     "9faeeefb0f6c42f4",
-    "a409aff3701d07d7",
     "a6b14b40fd6b28f0",
     "a7e6caf76cf418c9",
     "a89f53920eb37946",
@@ -3769,7 +3381,6 @@
     "5a1a671b03b5e197",
     "8800c10570e57229",
     "b85ae604ceaf6b07",
-    "cdf322be892c5a9e",
     "e7e35cf62c05c893",
     "fe0da8c37f2a2dbb"
    ],
@@ -4069,9 +3680,6 @@
   "packages/cli/src/commands/repo-secret.ts": {
    "R1": [
     "4391b719076c76a2"
-   ],
-   "R2": [
-    "9ca859d11c63bc99"
    ]
   },
   "packages/cli/src/commands/repo.ts": {
@@ -4086,7 +3694,6 @@
   },
   "packages/cli/src/config/command-metadata.ts": {
    "R2": [
-    "020923e0505bea65",
     "4b665ed94d89ba4e",
     "860ac989dd1feb91"
    ]
@@ -4145,11 +3752,6 @@
     "570ed6b004f12a4e"
    ]
   },
-  "packages/cli/src/services/core/mutation-gate.ts": {
-   "R2": [
-    "7bc01db9543641cb"
-   ]
-  },
   "packages/cli/src/services/executor/daemon/lifecycle.ts": {
    "R7": [
     "69978b1f3e166a88"
@@ -4198,11 +3800,6 @@
   "packages/cli/src/services/renet/renet-license-contract.ts": {
    "R1": [
     "33579ed036306f9b"
-   ]
-  },
-  "packages/cli/src/services/serve/policy.ts": {
-   "R2": [
-    "c74fcc61789fe6cd"
    ]
   },
   "packages/cli/src/services/serve/sessions.ts": {
@@ -4375,30 +3972,14 @@
     "dc2be1de1b8cb030"
    ]
   },
-  "packages/shared/src/cli-contract/validation.ts": {
-   "R7": [
-    "10f65d1bd85ed450"
-   ]
-  },
   "packages/shared/src/config-crypto/__tests__/golden.test.ts": {
    "R2": [
     "f418bbd3d6cac951"
    ]
   },
-  "packages/shared/src/config-crypto/__tests__/slots.test.ts": {
-   "R2": [
-    "267407672bf22fa6"
-   ]
-  },
   "packages/shared/src/config-crypto/constants.ts": {
    "R7": [
     "1ca17a1dbe8b5c2b"
-   ]
-  },
-  "packages/shared/src/config-crypto/slots.ts": {
-   "R2": [
-    "2e47d174159f81ab",
-    "a802e543ce971a63"
    ]
   },
   "packages/shared/src/config-schema/__tests__/undefined-keys.test.ts": {
@@ -4442,11 +4023,6 @@
   "packages/shared/src/utils/version.ts": {
    "R2": [
     "4467927f96cfd5d5"
-   ]
-  },
-  "packages/www/plans/kimi-svg-regeneration.md": {
-   "R11": [
-    "d9ace01b089df77a"
    ]
   },
   "packages/www/plans/tfans/00-overview.md": {
@@ -4562,171 +4138,6 @@
     "164ae3cf93fb11fc"
    ]
   },
-  "packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md": {
-   "R1": [
-    "1e4f9f184e3b0e6e",
-    "2b56b315b0f07b24",
-    "70386c260b664a2b",
-    "882fd8eb84b9f18f",
-    "9c8e23a7240063fd",
-    "a35cc51a53cae80d",
-    "faf54effd33c69b6"
-   ]
-  },
-  "packages/www/src/content/blog/en/git-diff-for-encrypted-disk-images.md": {
-   "R1": [
-    "52c1ef9d79aa9461",
-    "62914ef82dfe2279",
-    "85a329578ac3c5c0",
-    "9611cafb4aaae626",
-    "998c9b44b079b593",
-    "ac4c1b33928296fe",
-    "b0660c4ed6b41a93",
-    "b743909817c86bdf",
-    "c25460ea1e52f97b",
-    "c7d2c3c19aa0bd50",
-    "e2302c5907d82000",
-    "fa767ac5bd2aafc3"
-   ],
-   "R2": [
-    "0235ce36ffa46a80",
-    "14edbb8de3d649f6",
-    "4a45f3e5b9acf346",
-    "6ff5ff4a840e94ec",
-    "c5e30cf84808df87"
-   ]
-  },
-  "packages/www/src/content/blog/en/nis2-effectiveness-without-theatre.md": {
-   "R1": [
-    "092dee82794525db",
-    "095db13909a9e0a0",
-    "0b3fd5e060d2b7a6",
-    "15a0a305ae5c5c09",
-    "21bc01bfbb457fb7",
-    "351b104b334d845c",
-    "3eb6b6992d4534a6",
-    "3fd4674444666c25",
-    "450240668f46e83a",
-    "55059e1a6fde45c9",
-    "5e3b2a445053a551",
-    "60d6ca82e0855051",
-    "75fa9ab492b2dfc7",
-    "8561ac1b48bfdd4c",
-    "97f568a76253b891",
-    "9b627d3cd753a07e",
-    "a16240ccecc3f6aa",
-    "a7a02beea39b6d08",
-    "c010849cd2df5060",
-    "e1dba35c669b07f2",
-    "e207ddff3c80466a",
-    "e71bf39a8b6a63f7",
-    "ed741d2e64c08d48"
-   ]
-  },
-  "packages/www/src/content/blog/en/nis2-supply-chain-self-hosted.md": {
-   "R1": [
-    "025e642e28be1875",
-    "154e4dff7b8e8949",
-    "1943ca710f31a3c0",
-    "2253c1d6a7cdb0a3",
-    "234602118b930260",
-    "23a7f1e2bcd9774c",
-    "2eb23e1bdf5c637e",
-    "55b20b4f27f01e60",
-    "78794e584a5e0582",
-    "818390cf71c2a131",
-    "9f836775caf7f589",
-    "a48f6e5d0f7bb515",
-    "a8f41690a23500a3",
-    "bd0f4dfda0d48ee9",
-    "c1f2947993da2489",
-    "c7328847a7422910",
-    "d6da29c0bf016c8f"
-   ]
-  },
-  "packages/www/src/content/blog/en/nis2-the-real-bill.md": {
-   "R1": [
-    "04b9ad7f94d5f450",
-    "1c52b7fd741a7916",
-    "1e3f90d322321786",
-    "3029d0b9d00845ad",
-    "4d50b46527f2003f",
-    "67449df927bcbf39",
-    "8788509fde25ed02",
-    "8aa30e0a546d98ff",
-    "945206a3ddef8dc7",
-    "cb5da7398ab25346",
-    "e1298af410af50f4",
-    "fbb50401488fcb46"
-   ],
-   "R2": [
-    "70ed0d602ffe358a"
-   ]
-  },
-  "packages/www/src/content/blog/en/welcome.md": {
-   "R2": [
-    "1fcaaae1a68a2cc2"
-   ]
-  },
-  "packages/www/src/content/docs/ar/rules-of-rediacc.md": {
-   "R18": [
-    "a87091080925dd15"
-   ]
-  },
-  "packages/www/src/content/docs/de/monitoring.md": {
-   "R19": [
-    "3473251c1cec89ef"
-   ]
-  },
-  "packages/www/src/content/docs/de/rules-of-rediacc.md": {
-   "R18": [
-    "85f74ebb2f250f28"
-   ]
-  },
-  "packages/www/src/content/docs/en/account-management.md": {
-   "R1": [
-    "0a632014766d8787",
-    "0d8947283f47c83c",
-    "124277a4c89a1f95",
-    "19cb4d602fe7527f",
-    "2e49d97cd061d35e",
-    "3c5c0e37e4c57adb",
-    "7c1a7e3460e9edde",
-    "82e06341963914b1",
-    "8606e4440e719c3f",
-    "add53f374450d94d",
-    "e1f8ecda2274442e",
-    "f72aa625eb35747f",
-    "fdb28d223759d409"
-   ]
-  },
-  "packages/www/src/content/docs/en/account-security.md": {
-   "R1": [
-    "7abd90e8ea5f43ba"
-   ]
-  },
-  "packages/www/src/content/docs/en/agents-md-template.md": {
-   "R1": [
-    "0371ee03fc293d6e",
-    "4c0abfd4a6ec49e5",
-    "6be0b72ee5a03014",
-    "6cde6cca19c47206",
-    "9f31172e21f71a2e",
-    "cc491e837a7f3e14"
-   ]
-  },
-  "packages/www/src/content/docs/en/ai-agents-claude-code.md": {
-   "R1": [
-    "19c393f3a4c67aac",
-    "b1dff4bd60e27dbe",
-    "c03861cf28509bca",
-    "d0cc86a21d100a92",
-    "fbc5679f409150f1"
-   ],
-   "R7": [
-    "4db4a8c44a848683"
-   ]
-  },
   "packages/www/src/content/docs/en/ai-agents-cursor.md": {
    "R1": [
     "1220e712f13eb0e7",
@@ -4742,250 +4153,10 @@
     "f9809370d5277de1"
    ]
   },
-  "packages/www/src/content/docs/en/ai-agents-json-output.md": {
-   "R1": [
-    "10d5381ab525bfea",
-    "f70419d4e661b5e1"
-   ]
-  },
-  "packages/www/src/content/docs/en/ai-agents-mcp.md": {
-   "R1": [
-    "9584e00a66c03098",
-    "d143783bfe8c4803",
-    "ea0a7f7f6a34d3fa",
-    "f3b50735032e61e8",
-    "ff43f79ca60d5260"
-   ],
-   "R11": [
-    "654ddd4b81092c2e",
-    "dc36079f48bce592"
-   ]
-  },
   "packages/www/src/content/docs/en/ai-agents-overview.md": {
    "R1": [
     "52030982a22658c6",
-    "551a870276e0a0b3",
-    "6bba2d4946abefa8"
-   ]
-  },
-  "packages/www/src/content/docs/en/ai-agents-safety.md": {
-   "R1": [
-    "00e8d39fd143adac",
-    "0f46f04bc104b6c4",
-    "1c42ae176629d7c8",
-    "2411c4361b5423e4",
-    "31d55d8e61264f67",
-    "37865ff39bfd51b2",
-    "4ff2953faad404db",
-    "817f45d07a2dcba1",
-    "8a65c3d61aae03af",
-    "91c022e3f2ffc11c",
-    "926e794d5445541e",
-    "a0f335e9a57f48a9",
-    "d037c6086462331a",
-    "f5d9606b5ef63e04"
-   ],
-   "R2": [
-    "6496f29dfa651801",
-    "f56c06e7bc21246e"
-   ],
-   "R7": [
-    "e0e6f6179b9a1732"
-   ]
-  },
-  "packages/www/src/content/docs/en/architecture.md": {
-   "R1": [
-    "0180afc8d5c3401f",
-    "2662a58f8e147721",
-    "555125558b9d9a88",
-    "7bada87e7fe245f2",
-    "90c1d745711d6c89",
-    "91dd02e3394f1e50",
-    "bb10d8261423b50e",
-    "bd6d80e6288b8cee",
-    "c10b60c1da15b9f7",
-    "e0b430dfcf93a31c"
-   ]
-  },
-  "packages/www/src/content/docs/en/autostart-recovery.md": {
-   "R1": [
-    "73a1abf7c5126866",
-    "9f5677bb37510e1d",
-    "a0cfcfdf366fdbad"
-   ]
-  },
-  "packages/www/src/content/docs/en/backup-restore.md": {
-   "R1": [
-    "0c23fee8bb2db9fe",
-    "0df7ed4398a29654",
-    "0e32dc67b27b3811",
-    "110f328f930f955b",
-    "1a2afbc0a8828f13",
-    "28f065528ec625e5",
-    "2ca94070959c966c",
-    "2e9a95194b3973bc",
-    "35313a1c338ad970",
-    "35674c5bbc0f8a35",
-    "3683e8caf492ff2e",
-    "3907f05184f8c23b",
-    "3b38e2ea3c770378",
-    "40d17d82ae74b97d",
-    "423fcd9dc92e9eff",
-    "4abeabc126ce1738",
-    "4e58abd0ef9d7a76",
-    "4f19a1cf847ef609",
-    "5086b426cf266dec",
-    "515f320c7b217072",
-    "535bdbafcedc0503",
-    "57d521c9266329d8",
-    "5ee2a6559b5b694d",
-    "6723fb297666644b",
-    "6caeec215e3f6940",
-    "70fed2d087c5198c",
-    "746e1023885c7094",
-    "77f3a781b2d00b87",
-    "84035717a818711d",
-    "8c21900e8dc22509",
-    "920c51d62adebebb",
-    "a1e9cb4a3d870dd9",
-    "a4b4fb7985ad87e9",
-    "b7cc71d3928da9e4",
-    "b824bf50d944b94f",
-    "ca2c7591c035e4ef",
-    "cd9631811adc4263",
-    "e3a8ab2102d4d810",
-    "f5996192b80b6380",
-    "f67c68e248e6c99a",
-    "f9f6eda83787ab80"
-   ],
-   "R11": [
-    "0c8b36eb2d1f2a02",
-    "6bc676a06863465f",
-    "c43e904f72f1ce30"
-   ],
-   "R19": [
-    "088223725ea98314",
-    "0d6aa5c6ae8736db",
-    "1dc456a575a675ac",
-    "1fe519ed0ba575c1",
-    "26a203f1f10e765b",
-    "306a54424d105442",
-    "38fb71f75f96da6d",
-    "4746738baf4aefca",
-    "581db0a693431aa1",
-    "59d5933c777a1a94",
-    "5d34b2c33e4c121f",
-    "6db04fa1840ff583",
-    "7625a38c372b78c4",
-    "7eb502e15babeeed",
-    "87d09c743d5521da",
-    "930159fdd574a3e4",
-    "a10406a8e98b2c2e",
-    "a1b47b15c7fd7ba0",
-    "aaf66dc7ba9e2ad5",
-    "ba24a7d7df04784d",
-    "bd7247bc0596ed18",
-    "d3dc314b535ed6de",
-    "d40ad2fd3ef2e905",
-    "ed2d1d6b83b7b2c3",
-    "ee2af7f5d105c154",
-    "ffe1c7c7d85a65a9"
-   ],
-   "R7": [
-    "482c87b5ce9dd4fc"
-   ]
-  },
-  "packages/www/src/content/docs/en/blackout.md": {
-   "R1": [
-    "05b4526cf60521ca"
-   ]
-  },
-  "packages/www/src/content/docs/en/config-storage.md": {
-   "R1": [
-    "036f8d562a2d581c",
-    "23b227d945e0b77a",
-    "26fff267b1bf6ac7",
-    "5081be969e9d6a37",
-    "5c4068915cdec45b",
-    "a1b19ea7afa081a2",
-    "b86aedb09aaf7aac",
-    "dd7790abda1a922a",
-    "f9b5a3f77ef9d716"
-   ]
-  },
-  "packages/www/src/content/docs/en/cross-backup.md": {
-   "R1": [
-    "7ff5338c95a360f8"
-   ]
-  },
-  "packages/www/src/content/docs/en/data-regions.md": {
-   "R1": [
-    "00bf4479541ea1c8",
-    "0babfffd91c49891",
-    "4f0c86af04973a10",
-    "b24b485d89ec1c3f",
-    "dc44459a6b5477c2"
-   ]
-  },
-  "packages/www/src/content/docs/en/development-environments.md": {
-   "R1": [
-    "2fbcb9e70423c344",
-    "442ecf00c76b6c31",
-    "5a6be538c133f4ca",
-    "8c49386e23f8e037",
-    "cf53d6868b978bf9"
-   ]
-  },
-  "packages/www/src/content/docs/en/experimental-vms.md": {
-   "R1": [
-    "303784d4cf194da1",
-    "5d12d387241c9326",
-    "dc7e7393a554f0db"
-   ],
-   "R11": [
-    "5d144e863ab29065"
-   ]
-  },
-  "packages/www/src/content/docs/en/hub.md": {
-   "R1": [
-    "2cf30863c4ff2b10",
-    "3ba1579db7819c73",
-    "91234615ee9743b6",
-    "f8ef8b5333f13c30"
-   ],
-   "R11": [
-    "b840f4301299a1be",
-    "bc9d140db177df3f",
-    "e2aa58cf25ea012b",
-    "e5089d9ba47c1f18"
-   ]
-  },
-  "packages/www/src/content/docs/en/installation.md": {
-   "R1": [
-    "057adc60186fb38d",
-    "191fb77707d2a282",
-    "45b1a2c165f8cd69",
-    "60ae7e8a560ebafe",
-    "77a806b396d57a71",
-    "e5cee216c70cac07",
-    "f40f06d847526959"
-   ],
-   "R11": [
-    "1b8b017ab13f42eb",
-    "909e05611db780ff",
-    "9260ad13e2b5ef7c",
-    "e11704f8ad964147",
-    "e16761c3b155fbfa",
-    "e5e969d60f14f091"
-   ]
-  },
-  "packages/www/src/content/docs/en/kubernetes.md": {
-   "R1": [
-    "6186de16b851f723",
-    "71650d4dea8a848e",
-    "92eefc673b02e8a3",
-    "aeef8553422c92af",
-    "ce5ed0b57ceb60e2"
+    "551a870276e0a0b3"
    ]
   },
   "packages/www/src/content/docs/en/legal-ccpa.md": {
@@ -4993,640 +4164,13 @@
     "0edadd9f6dc70465",
     "1c766663f862dc6b",
     "4a553eeed5bb804a",
-    "802462b3871d17fc",
-    "80f4956c4b5e799b",
-    "9bcc4ddeec16d9d9",
     "e6fb7f4c79b8a37a",
     "fefa43142649d4ec"
-   ]
-  },
-  "packages/www/src/content/docs/en/legal-data-sovereignty.md": {
-   "R1": [
-    "2468d1b9c95497dd",
-    "5eb5b16dfa27d616",
-    "6e9a3a99f52e4d3a",
-    "aa5a25f445418698",
-    "da44c1d57f09d6bd"
-   ]
-  },
-  "packages/www/src/content/docs/en/legal-gdpr.md": {
-   "R1": [
-    "18b9da377d519a05",
-    "b85b882bcc434232"
-   ]
-  },
-  "packages/www/src/content/docs/en/legal-hipaa.md": {
-   "R1": [
-    "15cd4a9a2eb2967b",
-    "4e600767dcc8d6a6",
-    "58afcf2c03053d48"
-   ]
-  },
-  "packages/www/src/content/docs/en/legal-iso27001.md": {
-   "R1": [
-    "bc10cd091e8eee67"
-   ],
-   "R2": [
-    "43e8cd9f667d08bb"
-   ]
-  },
-  "packages/www/src/content/docs/en/legal-nis2-dora.md": {
-   "R1": [
-    "5e3818072f89f1a4",
-    "a66fa2c2bb79e91d"
-   ],
-   "R2": [
-    "ef5589af1318eef8"
-   ]
-  },
-  "packages/www/src/content/docs/en/legal-overview.md": {
-   "R1": [
-    "4348a5561f259866",
-    "5a41f8fd3a432a15",
-    "5c69c7a169e50420",
-    "92c4b2d919fc5537",
-    "e9f7268e3e1a0f9c"
-   ]
-  },
-  "packages/www/src/content/docs/en/legal-pci-dss.md": {
-   "R1": [
-    "0d77c98972345a0c",
-    "2e6820d64f78229c",
-    "2f19b645d2083e5a",
-    "3d18561fa25dd86e",
-    "4a91792d95d23f09"
-   ],
-   "R2": [
-    "892e2770985cb515"
-   ]
-  },
-  "packages/www/src/content/docs/en/legal-soc2.md": {
-   "R1": [
-    "07fa70dd2da81a97",
-    "10c2b32813cdfef3",
-    "a74de3b08824559d"
-   ],
-   "R2": [
-    "124c4b4d7a325266",
-    "6147544a9f24772c",
-    "c80b8f15de150ebd"
-   ]
-  },
-  "packages/www/src/content/docs/en/license-chain.md": {
-   "R1": [
-    "0b77a4dc2657157f",
-    "4cbbea1f112580b4",
-    "4ef5d774aaff7c9a",
-    "d471e22f2d724b72",
-    "d473c0fafda15259",
-    "ec7bf7314adb57d0"
-   ],
-   "R7": [
-    "39edad8f312a2049"
-   ]
-  },
-  "packages/www/src/content/docs/en/limits.md": {
-   "R1": [
-    "042657a9c7bab03e",
-    "32ac47de31c24494",
-    "3ace1af5f772e766",
-    "56301541f9987df6",
-    "84704db91eabe685",
-    "88b762e0b88c31d1",
-    "8ba49e86c8d1fb87",
-    "aa119675c74e14c2",
-    "e819ac0fa7fc6ab8",
-    "f804b9b6cf098748"
-   ],
-   "R7": [
-    "31895abc1f0150ef"
-   ]
-  },
-  "packages/www/src/content/docs/en/migration.md": {
-   "R1": [
-    "12a8b641eca29c75",
-    "1331ff98b1c8164d",
-    "2566814a320898e5",
-    "2cd545d2d08f4f53",
-    "324de8b1117919ee",
-    "372abd26525106a7",
-    "554a3463d9785837",
-    "5c0e475a047d05b0",
-    "79650be296fbfe76",
-    "7c988340be047831",
-    "8a67c45d3b3f2ed6",
-    "e0fbb88caed82910",
-    "e12e9879f44b3dc3",
-    "e31e6467eb7a833a",
-    "e455bf80b4e8e140",
-    "e47a39f265b5cb09",
-    "e672c46ca48b83d5",
-    "f5bd6199fe608f31"
-   ],
-   "R11": [
-    "5d143bc5941be12a",
-    "95a8af47b6a3f0f3",
-    "d6cdf3b24f1bac27"
-   ]
-  },
-  "packages/www/src/content/docs/en/monitoring.md": {
-   "R1": [
-    "68a2cc4a64fa7acd",
-    "7f4b551151ce0b31",
-    "cbbf977c65dbb772",
-    "e04defa8914a712c"
-   ],
-   "R11": [
-    "bb8f958a05d3b4db"
-   ],
-   "R19": [
-    "05306766db258264"
-   ],
-   "R2": [
-    "d09e901ebed45370"
-   ]
-  },
-  "packages/www/src/content/docs/en/networking.md": {
-   "R1": [
-    "00b0cf1b5d233f7f",
-    "119b82c10a4187c0",
-    "1c5a7015e42fe414",
-    "4dc8967c7c8652e1",
-    "7129036e02d4e85a",
-    "7a06330d541ff03a",
-    "7affd1b414e3c94e",
-    "c9fa060943e2318d",
-    "ca525e2df3401f89",
-    "d6596a9d17afdb45",
-    "e232ac02d0af4053",
-    "ef3b19481818569d"
-   ],
-   "R11": [
-    "49a362a5643ca9a1",
-    "5b7015845120ee24",
-    "88f8367db346635c",
-    "c40bb264e0dcaec4"
-   ]
-  },
-  "packages/www/src/content/docs/en/on-premise.md": {
-   "R1": [
-    "07646b4e6f2a5b1e",
-    "167f67b3ae66919a",
-    "33b27b459187a177",
-    "3711f55a3d07e382",
-    "4d262d7fd81985c6",
-    "5c36f07bac9e00f6",
-    "61650d49af386e91",
-    "6a0e337b0aa8d5aa",
-    "6a9b2b83eb6bc574",
-    "7c05f98a5bdb6dc2",
-    "7ffac98ae4879779",
-    "912195874332c49a",
-    "9ab96d3fbe030b2a",
-    "9d621bdf3bb235d1",
-    "aa92a43d5da9e4ce",
-    "adf3a3c2914c76c6",
-    "b5ca6909685aabba",
-    "ed18b4f7b14cbb09",
-    "f072d68b06b02646"
-   ],
-   "R11": [
-    "078ba96bff8708ab",
-    "b9d4087dcf115dae"
-   ]
-  },
-  "packages/www/src/content/docs/en/proxy-and-executor.md": {
-   "R1": [
-    "611c35d436bf3fdf",
-    "6c521a10f3545757",
-    "dde17d154ba64b49"
-   ]
-  },
-  "packages/www/src/content/docs/en/pruning.md": {
-   "R1": [
-    "3474a90ce7ae36ef",
-    "36470f92d4dd0f39",
-    "3be9720115454c96",
-    "3ed3403c402084a5",
-    "5d46502300563f09",
-    "83c48fff726820fc",
-    "b381331b629438c8"
-   ],
-   "R7": [
-    "82aa0775a4a75a81"
-   ]
-  },
-  "packages/www/src/content/docs/en/quick-start.md": {
-   "R1": [
-    "232cc80faf39192c",
-    "237c408e5206d3c8",
-    "273cafed0e54b8cc",
-    "3454faf4acb94809",
-    "577b5cec5eebc7b1",
-    "71c0c893553f7904",
-    "9b489eefa80b86e3",
-    "9d6662de95f2392f",
-    "af0c88f819448e31",
-    "d6559fc5e82fbc49",
-    "e3fc4839d9bd2295"
-   ],
-   "R11": [
-    "aaeba1744282071f"
-   ]
-  },
-  "packages/www/src/content/docs/en/rdc-cheat-sheet.md": {
-   "R1": [
-    "e7ebfdd0f91862be"
-   ],
-   "R11": [
-    "ea1102e1d4e17059"
-   ]
-  },
-  "packages/www/src/content/docs/en/rdc-vs-renet.md": {
-   "R1": [
-    "162f5b549bbead60",
-    "29df6c9e21c58f78",
-    "42803b6848254c5e",
-    "55f1296d0e4164f3",
-    "733d7d5d2271f885",
-    "79cb0dde65bffeb1",
-    "823677cfdd8d77db",
-    "ae82fe50777b5c7f",
-    "b3211b3fc4d4f03d",
-    "dfc9a36e823b6c86"
-   ]
-  },
-  "packages/www/src/content/docs/en/release-channels.md": {
-   "R1": [
-    "06686cc53be21229",
-    "3f2f046e4a16c420",
-    "5967d233746092a8",
-    "cc239d2f0da2f1e4",
-    "f2495cd702a708cf"
-   ]
-  },
-  "packages/www/src/content/docs/en/repo-branching.md": {
-   "R1": [
-    "189ca0b2813afaf4",
-    "33c2a59cbda5592d",
-    "44e68ddf284914e4",
-    "97bd4bff7de826d1",
-    "9e2cd65931ead0d3",
-    "cd5cfa654e6804b4",
-    "dfacb588f016a90a"
-   ],
-   "R11": [
-    "c7cfdbff2e2ccac4",
-    "e927619d1e788594"
-   ]
-  },
-  "packages/www/src/content/docs/en/repo-diff.md": {
-   "R1": [
-    "8d4beb188037fca1"
-   ]
-  },
-  "packages/www/src/content/docs/en/repositories.md": {
-   "R1": [
-    "0def49fcc134d2af",
-    "2492fa49e9cc440e",
-    "2a5c65f0f9ea5aca",
-    "370189f72d66093b",
-    "5bfb41060e48738b",
-    "62abeeaec33d0fa9",
-    "7618290e5229aa5e",
-    "7b595d32f156b2fe",
-    "af6bf4475d3a8816",
-    "b65cca8cee7d89fa",
-    "c4edcf20b8936d55",
-    "d9496de6194b7bf3",
-    "e7e525e2b81a7f74",
-    "f7b800722a6689d0"
-   ],
-   "R11": [
-    "345b976e238349e0",
-    "7919fc0ad1e3ec22"
-   ]
-  },
-  "packages/www/src/content/docs/en/requirements.md": {
-   "R1": [
-    "37e8c75f5048e7ad",
-    "5410b6e5a8ea9427",
-    "5964082994ef107b",
-    "67a6466c0aa32fbd",
-    "835cc47eea55124b",
-    "987b025d040797f7",
-    "a6ca3e5995724296",
-    "aa228769f2e1d997",
-    "cdee38b9952955b8",
-    "f97e97f9732402ee"
-   ]
-  },
-  "packages/www/src/content/docs/en/rules-of-rediacc.md": {
-   "R1": [
-    "0ef9cb864ceef504",
-    "11555a70d1289657",
-    "7950671fd3fdd1bd",
-    "80f9986e60270332",
-    "a8f680369753197e",
-    "d8946643772286a5",
-    "dab240ba52e6b981"
-   ],
-   "R18": [
-    "b0e4d325f9fc5819"
-   ],
-   "R7": [
-    "a8a564d27df03d0f"
-   ]
-  },
-  "packages/www/src/content/docs/en/server-reference.md": {
-   "R1": [
-    "04c05eff35635cc5",
-    "1a36fb57b13de1a9",
-    "5416ac6bafdc2d14",
-    "57c6c45d3aa8d198",
-    "6c165bd280cb4081",
-    "dbaf851ef3d2d643"
-   ],
-   "R11": [
-    "3a64990065735514",
-    "54619a2ce0a1fe49",
-    "7441f0cdca731b09"
-   ]
-  },
-  "packages/www/src/content/docs/en/services.md": {
-   "R1": [
-    "05d40a2939f0d4d5",
-    "20792bf5b280eb74",
-    "3bdaf799db7e8235",
-    "6626673a9068e427",
-    "6861d767792ccfbb",
-    "7aff9b3942471100",
-    "98d5d871ad12812c",
-    "a92abbff3f1214d9",
-    "b88df506e9ea1cf5",
-    "ed8e5a718d36f258",
-    "f2bdba7618b2900c"
-   ],
-   "R11": [
-    "48762926c52a6824"
-   ],
-   "R19": [
-    "02c1767929e0bb4f",
-    "fea13e681e1bf8b4"
-   ],
-   "R7": [
-    "829a029157e2a34d"
-   ]
-  },
-  "packages/www/src/content/docs/en/setup.md": {
-   "R1": [
-    "0f51f5f0e51e0afe",
-    "2370e0776d33e002",
-    "2eb08b0c2caff7b6",
-    "3685c9b1fd129078",
-    "407d068057c10511",
-    "7a3534463da01f45",
-    "892fecc24e69e26b",
-    "928fc233d88897bf",
-    "95e55fd9a74c37d8",
-    "a0f546fce12ac4ad",
-    "a278910a8494c38c",
-    "ab5f99d5e4d4c968",
-    "bac894de8e24992b",
-    "d1f2094658c2a8a6",
-    "eb19e631585fadb8"
-   ],
-   "R11": [
-    "8a39279214fbd53b"
-   ]
-  },
-  "packages/www/src/content/docs/en/siem-integration.md": {
-   "R1": [
-    "8f3384ea78b3db52"
-   ],
-   "R19": [
-    "178bffb56bdcd04e",
-    "31ee20bef4a503de",
-    "828ffa36057c7c1d",
-    "9f9c87fea23694f7",
-    "a7c9f00cc63dcdd1",
-    "d8abff00d6399b6e"
-   ],
-   "R7": [
-    "9b8877de49c4a1ef"
-   ]
-  },
-  "packages/www/src/content/docs/en/subscription-licensing.md": {
-   "R1": [
-    "123c9fe62ddc94e9",
-    "126e21ef86c04412",
-    "13d401ab2ec7b065",
-    "141ae13a86c44a86",
-    "1493de5edfef55c8",
-    "1d000a27243dcb78",
-    "26d349cc8000eb4f",
-    "3fb0dbf0fcf5f17e",
-    "4d2be9b0079e4cd1",
-    "4dc375fc78a6217e",
-    "5906d32c3721afe3",
-    "5c27360883a0f317",
-    "5f7d76bdc122a417",
-    "6022c951ab542c69",
-    "63635f2a03d9dee3",
-    "7f4ba97a5c7611bf",
-    "88a92edee8d22d77",
-    "8bae1f60894020ad",
-    "92e500872c3c2d02",
-    "9cd2b0fb9e28d97f",
-    "a1365ca80cd1a054",
-    "a7e202b33fde633d",
-    "af7886d6939baf00",
-    "beab323b02bed92d",
-    "c78afb58eb3f4a2b",
-    "d135f8663a6659d9",
-    "f915e3fd3085599e",
-    "fcd889a99aeb6cd9"
-   ],
-   "R7": [
-    "246a34dd6e8c84b2",
-    "b2f9f4d79048c56c"
    ]
   },
   "packages/www/src/content/docs/en/time-travel-recovery.md": {
    "R1": [
     "8c8dbda056ff638d"
-   ]
-  },
-  "packages/www/src/content/docs/en/tools.md": {
-   "R1": [
-    "02e69faf19b399e8",
-    "90a5b4baf6162c31",
-    "92630bd90540905d",
-    "b7b905af86a2dbe6",
-    "ba311c21669f7d39",
-    "fa52fe768bac6063"
-   ],
-   "R11": [
-    "aa1c032131230b8c",
-    "dfb44d70002723d3"
-   ]
-  },
-  "packages/www/src/content/docs/en/troubleshooting.md": {
-   "R1": [
-    "00329af3f4c953a2",
-    "027fe2ee6c02319b",
-    "197e6ce3c6a4de74",
-    "3aca6f492f7ef45b",
-    "3bf0c4a63362bb59",
-    "58ed421191a9a0f1",
-    "661f9b9d520a516f",
-    "6d99857d4dd4b68b",
-    "7408a3804475698a",
-    "98570ef4f4fa0871",
-    "b1092566ebc25e6d",
-    "baa3303866d552cf",
-    "be5d0b913ae9f556",
-    "cbd3624264b09ebd",
-    "dcf8882a6eecab67",
-    "ea6b4ccac7993fa3",
-    "f6ea1cb599d2a239",
-    "f86e2914ec0a6b95",
-    "fc54894a205fa8f7"
-   ]
-  },
-  "packages/www/src/content/docs/en/web-console.md": {
-   "R1": [
-    "002582e15bdca1b7",
-    "03b2a9cd9100d758",
-    "2f068d7411212d16",
-    "6cf305a8b7fe3b1e",
-    "9aeb93f24985341e",
-    "b56eb60a99a7bfda",
-    "bed80152ed3f05b8",
-    "c674a8bfe878460c",
-    "c7417214e7292584"
-   ],
-   "R7": [
-    "03e0ae190492ff1f"
-   ]
-  },
-  "packages/www/src/content/docs/en/zero-cost-backup.md": {
-   "R2": [
-    "6b5375cb06290a29"
-   ]
-  },
-  "packages/www/src/content/docs/es/monitoring.md": {
-   "R19": [
-    "d5c680fab923f616"
-   ]
-  },
-  "packages/www/src/content/docs/es/rules-of-rediacc.md": {
-   "R18": [
-    "44ba39588553357b"
-   ]
-  },
-  "packages/www/src/content/docs/et/rules-of-rediacc.md": {
-   "R18": [
-    "2316d8abecdc1c3b"
-   ]
-  },
-  "packages/www/src/content/docs/et/services.md": {
-   "R19": [
-    "04a570880cfb1da2",
-    "2df110f8ba95e6af"
-   ]
-  },
-  "packages/www/src/content/docs/fr/monitoring.md": {
-   "R19": [
-    "e14eb41c645f8432"
-   ]
-  },
-  "packages/www/src/content/docs/fr/rules-of-rediacc.md": {
-   "R18": [
-    "acf702bb23871842"
-   ]
-  },
-  "packages/www/src/content/docs/it/monitoring.md": {
-   "R19": [
-    "c7aba8f9605ba717"
-   ]
-  },
-  "packages/www/src/content/docs/it/rules-of-rediacc.md": {
-   "R18": [
-    "8f14a00443206e04"
-   ]
-  },
-  "packages/www/src/content/docs/it/services.md": {
-   "R19": [
-    "26189ac6ff711a1e",
-    "44f697f05c08ba6b"
-   ]
-  },
-  "packages/www/src/content/docs/ja/services.md": {
-   "R19": [
-    "1a315b7689649f47"
-   ]
-  },
-  "packages/www/src/content/docs/ko/ai-agents-mcp.md": {
-   "R19": [
-    "bbe220ec54307c52"
-   ]
-  },
-  "packages/www/src/content/docs/ko/services.md": {
-   "R19": [
-    "573a142d934c3446"
-   ]
-  },
-  "packages/www/src/content/docs/pt/backup-restore.md": {
-   "R19": [
-    "19d9890a6eea8b56",
-    "909361a75ee1d895"
-   ]
-  },
-  "packages/www/src/content/docs/pt/monitoring.md": {
-   "R19": [
-    "117f28e26fb43c1b"
-   ]
-  },
-  "packages/www/src/content/docs/pt/rules-of-rediacc.md": {
-   "R18": [
-    "2d6749f1a686564a"
-   ]
-  },
-  "packages/www/src/content/docs/pt/services.md": {
-   "R19": [
-    "97a657f1113995f8",
-    "a5db3d8b6e937c83"
-   ]
-  },
-  "packages/www/src/content/docs/ru/monitoring.md": {
-   "R19": [
-    "2ac5b09ff0ac00b2"
-   ]
-  },
-  "packages/www/src/content/docs/ru/rules-of-rediacc.md": {
-   "R18": [
-    "15f9dce07e959047"
-   ]
-  },
-  "packages/www/src/content/docs/ru/services.md": {
-   "R19": [
-    "6b1cf2ed28c3b9ea"
-   ]
-  },
-  "packages/www/src/content/docs/tr/rules-of-rediacc.md": {
-   "R18": [
-    "0371a8a71f3c4fae"
-   ]
-  },
-  "packages/www/src/content/docs/tr/services.md": {
-   "R19": [
-    "2f0abb3d2912ed45"
-   ]
-  },
-  "packages/www/src/content/docs/zh/ai-agents-mcp.md": {
-   "R19": [
-    "f2f8e786c4a6983b"
    ]
   },
   "packages/www/src/plugins/heading-anchors.mjs": {
@@ -5652,6 +4196,57 @@
   "packages/www/src/utils/solution-illustration.ts": {
    "R7": [
     "5f97534402150dcc"
+   ]
+  },
+  "private/ai-lab/discovery/02-chat-tools-loop.md": {
+   "R11": [
+    "ae8f3823d304d693"
+   ],
+   "R7": [
+    "60517cf3f0bb1fd8",
+    "99e7b5624c08380b"
+   ]
+  },
+  "private/ai-lab/discovery/06-content-marketing.md": {
+   "R11": [
+    "12e970e2b13e9af2"
+   ]
+  },
+  "private/ai-lab/discovery/07-fable-review.md": {
+   "R7": [
+    "667a3efe6af18585"
+   ]
+  },
+  "private/ai-lab/discovery/09-permissions-excluded.md": {
+   "R7": [
+    "17f6ea4008061fa7",
+    "a70a84fe83627f3c",
+    "b74b7e82f3a985e4"
+   ]
+  },
+  "private/ai-lab/discovery/16-loop-cost-measured.md": {
+   "R11": [
+    "d53ebb0f4b42d333"
+   ]
+  },
+  "private/ai-lab/studies/chat-study/CAPABILITIES.md": {
+   "R7": [
+    "e002dcb0382df9b3"
+   ]
+  },
+  "private/ai-lab/studies/rdc-study/data/authored/repo-docnotes.md": {
+   "R7": [
+    "27c1d03b7a680cd4"
+   ]
+  },
+  "private/ai-lab/studies/rdc-study/doc-gaps.md": {
+   "R7": [
+    "c1c4b6af5d1e972f"
+   ]
+  },
+  "private/ai-lab/studies/rdc-study/recommendations.md": {
+   "R11": [
+    "ee5ae86fcc1e1ebb"
    ]
   },
   "scripts/ci-runner/lanes.ts": {
@@ -5685,11 +4280,6 @@
    "R7": [
     "1fa7b1ab9f0b9376",
     "4c57d7ad8724b1b1"
-   ]
-  },
-  "scripts/ci-runner/select.ts": {
-   "R2": [
-    "b2b56628e6287f10"
    ]
   },
   "scripts/gate-bind.ts": {
@@ -5734,8 +4324,6 @@
   },
   "scripts/gates/check-cli-docs.ts": {
    "R7": [
-    "44a2faedd2d8cb62",
-    "82786814d40233a4",
     "960d0401066a82b4"
    ]
   },
@@ -5752,11 +4340,6 @@
   "scripts/gates/check-doc-region-parity.ts": {
    "R2": [
     "1f822ce54714d9de"
-   ]
-  },
-  "scripts/gates/check-docs-structure-parity.ts": {
-   "R7": [
-    "b55c99dd435fe754"
    ]
   },
   "scripts/gates/check-e2e-coverage.ts": {
@@ -5796,18 +4379,7 @@
   },
   "scripts/gates/check-i18n-cross-locale.ts": {
    "R7": [
-    "1a919fb72acb4ac9",
-    "d47e4010c9ee78cd"
-   ]
-  },
-  "scripts/gates/check-i18n-placeholders.ts": {
-   "R1": [
-    "0b753c56e1336680"
-   ]
-  },
-  "scripts/gates/check-i18n-untranslated.ts": {
-   "R1": [
-    "4a370d4bc3660989"
+    "1a919fb72acb4ac9"
    ]
   },
   "scripts/gates/check-jq-boolean-default.ts": {
@@ -5819,11 +4391,6 @@
    "R7": [
     "566271994b77bafa",
     "c4a401bd4baf2ce5"
-   ]
-  },
-  "scripts/gates/check-locale-de-contamination.ts": {
-   "R7": [
-    "71cbff3c0c2bc7e7"
    ]
   },
   "scripts/gates/check-merge-method-prose.ts": {
@@ -5844,20 +4411,10 @@
     "ebfdc5cc037d8dfe"
    ]
   },
-  "scripts/gates/check-pr-epic-block.ts": {
-   "R7": [
-    "d92bae906c9beb0d"
-   ]
-  },
   "scripts/gates/check-pr-task-trailers.ts": {
    "R7": [
     "2e9ff0ddb0d691ae",
     "ab85afe872b20ebc"
-   ]
-  },
-  "scripts/gates/check-pricing-consistency.ts": {
-   "R7": [
-    "5c864df577cb57ca"
    ]
   },
   "scripts/gates/check-recovery-context.ts": {
@@ -5897,14 +4454,6 @@
     "22fd1d1d7f5a25d7"
    ]
   },
-  "scripts/gates/check-tutorial-noninteractive.ts": {
-   "R1": [
-    "b1ae4fb9cb05d5d9"
-   ],
-   "R7": [
-    "9f6098be1cc15d8b"
-   ]
-  },
   "scripts/gen/gen-docs.ts": {
    "R2": [
     "02e2fe6c7cd083af",
@@ -5912,11 +4461,6 @@
    ],
    "R7": [
     "79e623bc4c48ceb7"
-   ]
-  },
-  "scripts/gen/gen-manifest.ts": {
-   "R7": [
-    "fa3f1f369f8db38e"
    ]
   },
   "scripts/gen/i18n-backfill-commits.ts": {
@@ -5943,14 +4487,6 @@
   "scripts/lib/positional-cli-detector.ts": {
    "R7": [
     "d385e43d4f2b73d0"
-   ]
-  },
-  "scripts/lib/shadow-gate.ts": {
-   "R1": [
-    "100441ebf3211d95",
-    "62715206f3a26549",
-    "da19a89eb23e4033",
-    "e6dbf50539ebb3ff"
    ]
   },
   "scripts/ops/secret-rename.py": {

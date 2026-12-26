@@ -50,7 +50,9 @@ def commit(repo, message):
 
 
 def resolve(repo, *extra):
+    """The documented call, by path from the repository holding the pick. The caller's PYTHONPATH is dropped, so an absolute one cannot hide a script that does not find its own package."""
     env = {**os.environ, **ENV}
+    env.pop("PYTHONPATH", None)
     return subprocess.run(
         [sys.executable, str(SCRIPT), *extra],
         cwd=repo,

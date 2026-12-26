@@ -1,0 +1,58 @@
+---
+title: "儲存空間管理"
+description: "線上擴充儲存庫且不停機、用 trim 回收已刪除的空間，並把兩項工作交給自動政策。"
+category: "Tutorials"
+tags:
+  - storage
+  - operations
+subcategory: advanced
+order: 18
+language: zh-Hant
+sourceHash: "42985e69ebcc6bfe"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![教學：儲存空間管理](/assets/tutorials/tutorial-storage-management.cast)
+
+# 儲存空間管理
+
+再也不用擔心磁碟空間用完。在容器持續執行的同時擴充已滿的儲存庫，將已刪除的區塊歸還儲存池，然後教機器自動完成這兩件事。
+
+## 一個儲存池，持續成長的儲存庫
+
+![一個儲存池，持續成長的儲存庫](/img/tutorials/tutorial-storage-management/slide-1.svg)
+
+每個儲存庫是共用資料儲存區儲存池中的一個檔案。儲存庫可線上擴充；在儲存庫內刪除資料本身不會釋出任何空間。**Trim** 才會把區塊歸還儲存池。
+
+## 線上擴充，不停機
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## 用 trim 回收空間
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+## 設為自動運作
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+現在機器會在超過門檻時擴充儲存庫（上限為您明確設定的值），並按排程執行 trim，由 storage-maintain 計時器套用。不需要自己寫 cron。
+
+## 健康狀態檢視
+
+<TutorialStep number={8} />
+
+一個指令即可看到各儲存庫用量、儲存池狀態，以及分叉之間共用資料為您省下多少空間。
+
+## 大功告成
+
+十八篇教學：安裝、連接、部署、隨處編輯、放心分叉、保護機密安全、真正備份、正式上線、監看、版本管理、搬移、同步，以及永遠不缺空間。您的伺服器又回到您手中了。

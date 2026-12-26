@@ -1,0 +1,30 @@
+{
+  "$comment": [
+    "Reviewed per-edge exceptions to scripts/gates/check-override-ranges.ts. The `overrides` entry stays in force for every other edge; one entry excuses exactly one lockfile edge.",
+    "Entry: lockfile (the gate's label, `package-lock.json` or `<dir>/package-lock.json`), dependent (its lockfile key), dependency (the overridden package), declared (the range the dependent declares, verbatim), reason (`BLOCKER:` plus the BLOCKER quality rules).",
+    "An entry that excuses no out-of-range edge in the run is STALE and fails the gate, so it dies with the pin it excused."
+  ],
+  "exceptions": [
+    {
+      "lockfile": "package-lock.json",
+      "dependent": "node_modules/miniflare",
+      "dependency": "zod",
+      "declared": "4.6.6",
+      "reason": "BLOCKER: miniflare (cloudflare/workers-sdk) pins zod to exactly 4.6.6 in every release, while the zod override holds the tree on the one physical copy private/account pins exactly (4.6.7), because @rediacc/shared crosses that repo boundary and two zod installs make TS treat the v4/core ZodType interfaces as distinct nominal types; miniflare is test-only in packages/shared, so the 0.0.1 patch difference is accepted; retire this entry when a miniflare release accepts zod >=4.6.7"
+    },
+    {
+      "lockfile": "package-lock.json",
+      "dependent": "node_modules/svgo",
+      "dependency": "css-select",
+      "declared": "^6.0.0",
+      "reason": "BLOCKER: svgo 4.1.0 is the latest release and declares css-select ^6.0.0, whose domutils ^3.2.2 has no release without the six advisories fixed in 4.1.0. svgo calls only is, selectAll and selectOne of css-select, and all three exist in 7.0.0; svgo's own optimizer gave byte-identical output on both sets of versions over the 375 SVG files of packages/www plus 22 inline SVGs that exercise one selector form each, with each builtin plugin. svgo runs in no build here, since packages/www does not configure svgoOptimizer. The one difference found is a repair: a descendant selector under :hover, such as `g:hover rect`, throws a TypeError in 6.0.0 and matches nothing in 7.0.0. Retire this entry when an svgo release declares css-select ^7"
+    },
+    {
+      "lockfile": "package-lock.json",
+      "dependent": "node_modules/svgo",
+      "dependency": "css-what",
+      "declared": "^7.0.0",
+      "reason": "BLOCKER: svgo 4.1.0 is the latest release and declares css-what ^7.0.0, while GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff are fixed only in 8.1.0. svgo calls only parse and isTraversal of css-what, and both exist in 8.1.0; svgo's own optimizer gave byte-identical output on both sets of versions over the 375 SVG files of packages/www plus 22 inline SVGs that exercise one selector form each, with each builtin plugin. svgo runs in no build here, since packages/www does not configure svgoOptimizer. Retire this entry when an svgo release declares css-what ^8.1.0"
+    }
+  ]
+}

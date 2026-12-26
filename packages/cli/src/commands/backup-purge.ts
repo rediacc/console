@@ -16,9 +16,11 @@ import { assertHostedBackupAccount } from '../services/account/free-license.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import type { OutputFormat } from '../types/index.js';
-import { assertCommandPolicy, CMD } from '../utils/command-policy.js';
+import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
-import { resolveRepoRefLocal } from '../utils/repo-target.js';
+import { personIsHere } from '../utils/person-here.js';
+import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
+import { earlierOf, guestsOf, sayEarlier, warnOfGuests } from './backup-purge-others.js';
 import type { BackupManifestsResponse } from './backup-storage.js';
 import { lineageOf } from './backup-storage-browse.js';
 
@@ -125,6 +127,8 @@ interface PurgeTarget {
   repoKey: string;
   lineage: string;
   byLineage: boolean;
+  /** Its app is not in the config, and these are, with backups in it: only a person who types the id purges it. */
+  heirs?: string[];
 }
 
 /** The command that cancels a delayed purge of this target, as the operator types it. */
@@ -134,6 +138,13 @@ function cancelCommand(target: PurgeTarget): string {
     : `rdc backup purge ${target.repoKey} --cancel`;
 }
 
+const recordOf = async (guid: string) =>
+  (await configService.listRepositories()).find((r) => r.config.repositoryGuid === guid);
+
+const appIsGone = (name: string, lineage: string): string =>
+  `"${name}" is a fork, and its backups lie with those of its app, which is not in this config any more. Nothing was deleted. ` +
+  `To delete all of them, those of "${name}" too, a person runs this at a terminal, and types the id once more: rdc backup purge --lineage ${lineage}`;
+
 /** The config record behind the ref, read only. Unknown repos and forks are refused here, before any account call. */
 async function resolvePurgeTarget(repoRef: string): Promise<PurgeTarget> {
   const { repoKey } = await resolveRepoRefLocal(repoRef);
@@ -141,33 +152,35 @@ async function resolvePurgeTarget(repoRef: string): Promise<PurgeTarget> {
   if (!repo) {
     throw new ValidationError(t('commands.backup.purge.notFound', { name: repoKey }));
   }
-  await assertCommandPolicy(CMD.BACKUP_PURGE, repoKey);
+  await enforceResolvedTarget(CMD.BACKUP_PURGE, { ref: repoKey, onAccount: true });
   // A fork's lineage is its parent's: purging it would take the parent's backups with it.
   if (repo.grandGuid && repo.grandGuid !== repo.repositoryGuid) {
+    const app = await recordOf(repo.grandGuid);
+    if (!app) throw new ValidationError(appIsGone(repoKey, repo.grandGuid));
     throw new ValidationError(t('commands.backup.purge.forkRefused', { name: repoKey }));
   }
   return { repoKey, lineage: lineageOf(repo), byLineage: false };
 }
 
 /**
- * The `--lineage` target: the id itself, refused while a repository in this config still owns it
- * (that repository's purge goes through its ref) and checked against the agent policy like any
+ * The `--lineage` target: the id itself, refused while the repository with that id is in this config
+ * (its purge goes through its ref). Where only forks of it are left, a person has to type the id. It is checked against the agent policy like any
  * purge. The owner check reads this config only; the server's delayed purge window is what a
  * purge from another config falls back on. A `--cancel` skips the owner check: cancelling deletes
  * nothing, and the cancel `repo delete --purge-backups` prints must run while a fork of the
  * deleted repository still holds the lineage.
  */
 async function resolveLineageTarget(lineage: string, cancel: boolean): Promise<PurgeTarget> {
-  const owner = cancel
-    ? undefined
-    : (await configService.listRepositories()).find((r) => lineageOf(r.config) === lineage);
+  const all = cancel ? [] : await configService.listRepositories();
+  const owner = all.find((r) => r.config.repositoryGuid === lineage);
   if (owner) {
     throw new ValidationError(
       t('commands.backup.purge.lineageOwned', { lineage, name: owner.name })
     );
   }
-  await assertCommandPolicy(CMD.BACKUP_PURGE, undefined, lineage);
-  return { repoKey: lineage, lineage, byLineage: true };
+  await enforceResolvedTarget(CMD.BACKUP_PURGE, { ref: lineage, onAccount: true });
+  const heirs = all.filter((r) => lineageOf(r.config) === lineage).map((r) => r.name);
+  return { repoKey: lineage, lineage, byLineage: true, ...(heirs.length > 0 && { heirs }) };
 }
 
 /** Exactly one of `<repo-ref>` and `--lineage` names what is purged. */
@@ -196,6 +209,15 @@ async function confirmByName(
   );
   return answer === target.repoKey;
 }
+
+/** `--yes` answers, except where only a person can. */
+const isConfirmed = async (
+  target: PurgeTarget,
+  { yes }: PurgeOptions,
+  snapshots: number,
+  bytes: string
+): Promise<boolean> =>
+  (yes === true && !target.heirs) || (await confirmByName(target, snapshots, bytes));
 
 /** `purge --cancel`: undo a purge a delayed-deletion window is holding. Nothing is deleted or read besides the cancel. */
 async function runCancelPurge(repoKey: string, lineage: string): Promise<void> {
@@ -243,6 +265,47 @@ function printDryRun(
   );
 }
 
+/** What a purge of the target deletes, read from the account server; says whose backups lie where before anything is asked. */
+async function readPurgePlan({ repoKey, lineage }: PurgeTarget) {
+  const [history, before, others, earlier] = await Promise.all([
+    accountServerFetch<BackupManifestsResponse>(
+      // One row is enough: `total` is the lineage's whole count and rides the first page of a named lineage.
+      `/account/api/v1/backups/manifests?lineage=${encodeURIComponent(lineage)}&limit=1`
+    ),
+    lineageFootprint(lineage),
+    guestsOf(lineage),
+    earlierOf(repoKey, lineage),
+  ]);
+  // The listing is capped per page, so its length understates a long history; the server's count does not.
+  const own = history.total ?? history.manifests.length;
+  // The backups a restored app made under the name of its source go with a purge of the app.
+  const snapshots = own + earlier.reduce((sum, { count }) => sum + count, 0);
+  const plan = {
+    repository: repoKey,
+    lineageGuid: lineage,
+    snapshots,
+    storedBytes: before.storedBytes,
+    chunkCount: before.chunkCount,
+    ...(others.length > 0 && { alsoDeletes: others }),
+    ...(earlier.length > 0 && { storedElsewhere: earlier }),
+  };
+  warnOfGuests(repoKey, others);
+  sayEarlier(repoKey, earlier);
+  return { plan, before };
+}
+
+/** `--yes` is no answer here: the backups of repositories go that are still in the config. */
+function assertPersonPurges({ heirs }: PurgeTarget): void {
+  if (!heirs) return;
+  const what = `The app of this lineage is not in this config any more, and these have their backups in it: ${heirs.join(', ')}`;
+  if (!personIsHere()) {
+    throw new ValidationError(
+      `${what}. Nothing was deleted. For that a person runs this at a terminal, without --yes, and types the id once more`
+    );
+  }
+  outputService.warn(`${what}. Their backups are deleted too.`);
+}
+
 async function runBackupPurge(repoRef: string | undefined, options: PurgeOptions): Promise<void> {
   if (options.cancel && options.dryRun) {
     throw new ValidationError(t('commands.backup.purge.cancelExclusive'));
@@ -253,27 +316,14 @@ async function runBackupPurge(repoRef: string | undefined, options: PurgeOptions
     await runCancelPurge(repoKey, lineage);
     return;
   }
+  if (!options.dryRun) assertPersonPurges(target);
   // A Free License (or no login) has no hosted store to purge: say so instead of a token error.
   assertHostedBackupAccount();
   const { formatSizeBytes } = await import('@rediacc/shared/renet-contract');
   const format = getOutputFormat();
 
-  const [history, before] = await Promise.all([
-    accountServerFetch<BackupManifestsResponse>(
-      // One row is enough: `total` is the lineage's whole count and rides the first page of a named lineage.
-      `/account/api/v1/backups/manifests?lineage=${encodeURIComponent(lineage)}&limit=1`
-    ),
-    lineageFootprint(lineage),
-  ]);
-  // The listing is capped per page, so its length understates a long history; the server's count does not.
-  const snapshots = history.total ?? history.manifests.length;
-  const plan = {
-    repository: repoKey,
-    lineageGuid: lineage,
-    snapshots,
-    storedBytes: before.storedBytes,
-    chunkCount: before.chunkCount,
-  };
+  const { plan, before } = await readPurgePlan(target);
+  const { snapshots } = plan;
 
   if (options.dryRun) {
     printDryRun(plan, format, formatSizeBytes);
@@ -286,10 +336,7 @@ async function runBackupPurge(repoRef: string | undefined, options: PurgeOptions
     return;
   }
 
-  if (
-    !options.yes &&
-    !(await confirmByName(target, snapshots, formatSizeBytes(before.storedBytes)))
-  ) {
+  if (!(await isConfirmed(target, options, snapshots, formatSizeBytes(before.storedBytes)))) {
     outputService.info(t('status.cancelled'));
     return;
   }

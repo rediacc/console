@@ -20,10 +20,17 @@
 import { BACKUP_DEFAULTS } from '@rediacc/shared/config';
 import { z } from 'zod';
 import type { SFTPClient } from '../../remote/sftp/index.js';
-import { getOutputFormat } from '../../utils/errors.js';
-import { formatStepDoneLine, getActiveLabel } from '../../utils/timeline.js';
+import {
+  formatStepDoneLine,
+  formatStepProgressLine,
+  formatStepRetryLine,
+  getActiveLabel,
+  type StepProgressFields,
+  type StepRetryFields,
+} from '../../utils/timeline.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
+import { isMachineReadable } from '../core/output-format.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
 import { REATTACH_BUDGET_MS } from '../jobs/attach.js';
 import { type MachineConnectionLease, machineConnections } from '../machine/machine-connection.js';
@@ -225,7 +232,10 @@ function parseJobGcResult(stdout: string): JobGcResult {
 export async function gcJobs(conn: JobConnection, olderThanHours: number): Promise<JobGcResult> {
   const stdout = await runJobCommand(
     conn,
-    buildJobGcCommand({ remoteRenetPath: conn.remoteRenetPath, olderThanHours }),
+    buildJobGcCommand({
+      remoteRenetPath: conn.remoteRenetPath,
+      olderThanHours,
+    }),
     'garbage-collect jobs'
   );
   return parseJobGcResult(stdout);
@@ -368,7 +378,10 @@ async function followJobLogsOnce(
 
       // A dropped connection surfaces as a channel close with no exit status.
       if (typeof exitCode !== 'number') {
-        return { kind: 'transport', error: new Error('log stream closed without an exit status') };
+        return {
+          kind: 'transport',
+          error: new Error('log stream closed without an exit status'),
+        };
       }
       if (exitCode === 0) return { kind: 'done' };
 
@@ -478,12 +491,22 @@ export function renderJobEvent(event: RenetEvent): void {
   if (!line) return;
 
   // Route through the request context so a served follow writes into the request's buffer, not the container's terminal. On a laptop this is stdout.
-  if (line.stream === 'err') {
+  // Under `-o json` stdout is the one envelope, so step progress moves to stderr: a `⠋ Deleting repository...✔ Repository deleted` fragment ahead of `backup verify --restore-test`'s JSON left stdout unparseable (hostinger 2026-11-27).
+  if (line.stream === 'err' || (isStepEvent(event) && isMachineReadable())) {
     writeStderr(line.text);
     return;
   }
 
   writeStdout(line.text);
+}
+
+function isStepEvent(event: RenetEvent): boolean {
+  return (
+    event.type === 'step_start' ||
+    event.type === 'step_done' ||
+    event.type === 'step_progress' ||
+    event.type === 'step_retry'
+  );
 }
 
 /**
@@ -496,7 +519,7 @@ export function renderJobEventDebug(event: RenetEvent): void {
   }
   const line = jobEventLine(event);
   if (!line) return;
-  if (line.stream === 'err' || getOutputFormat() === 'json') {
+  if (line.stream === 'err' || isMachineReadable()) {
     writeStderr(line.text);
     return;
   }
@@ -512,7 +535,7 @@ export function renderJobEventDebug(event: RenetEvent): void {
  */
 export function passthroughJobRenderer(renderSteps: boolean): (event: RenetEvent) => void {
   return (event) => {
-    if (event.type === 'step_start' || event.type === 'step_done') {
+    if (isStepEvent(event)) {
       if (renderSteps) writeStepToStderr(event);
       return;
     }
@@ -543,6 +566,16 @@ function jobEventLine(event: RenetEvent): EventLine | null {
       return stepStartLine(event);
     case 'step_done':
       return stepDoneLine(event);
+    case 'step_progress':
+      return {
+        stream: 'out',
+        text: `\r${formatStepProgressLine(event as RenetEvent & StepProgressFields)}`,
+      };
+    case 'step_retry':
+      return {
+        stream: 'out',
+        text: `\r${formatStepRetryLine(event as RenetEvent & StepRetryFields)}\n`,
+      };
     case 'log':
       return logLine(event);
     case 'output':
@@ -577,7 +610,10 @@ function outputLine(event: RenetEvent): EventLine | null {
   // from CAPTURED stdout, which is collected separately from rendering, so
   // dropping them here breaks no consumer and keeps a 400-column JSON blob off the terminal - where it wrapped into unreadable ribbon in every tutorial.
   if (isMachineReadableRelayLine(event.msg)) return null;
-  return { stream: 'out', text: event.msg.endsWith('\n') ? event.msg : `${event.msg}\n` };
+  return {
+    stream: 'out',
+    text: event.msg.endsWith('\n') ? event.msg : `${event.msg}\n`,
+  };
 }
 
 // --- plumbing ----------------------------------------------------------------

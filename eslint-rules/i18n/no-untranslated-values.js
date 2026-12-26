@@ -5,8 +5,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { joinPath, memberKey, objectMembers } from './shared/json-ast.js';
 import { resolveRequiredDirOption } from './shared/require-path-option.js';
-import { memberKey, objectMembers, joinPath } from './shared/json-ast.js';
 
 // Cache for English translations
 const englishCache = new Map();

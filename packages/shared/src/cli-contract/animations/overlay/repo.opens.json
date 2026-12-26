@@ -1,0 +1,76 @@
+{
+  "command": "repo opens",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "open-investigation",
+      "titleKey": "console.animations.cmd.repo-opens.steps.open-investigation.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "read-timeline",
+      "titleKey": "console.animations.cmd.repo-opens.steps.read-timeline.title",
+      "detailKey": "console.animations.cmd.repo-opens.steps.read-timeline.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "items"
+    }
+  ],
+  "data": {
+    "ref": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "repoGuid": {
+      "from": "config",
+      "path": "repositories.<name>.repositoryGuid",
+      "required": true
+    },
+    "since": {
+      "from": "args",
+      "path": "--since"
+    },
+    "until": {
+      "from": "args",
+      "path": "--until"
+    },
+    "rows": {
+      "from": "output",
+      "path": "rows",
+      "required": true
+    },
+    "gaps": {
+      "from": "output",
+      "path": "gaps"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.repo-opens.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-opens.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No machine, SSH or renet leg: the command reads evidence from the account server (open investigation, then timeline), so no step events and no executor legs exist at all.",
+    "The two account calls are not reported as steps; the run is indeterminate until the result arrives."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-flows.ts:41",
+      "packages/cli/src/services/forensics/rows.ts:87",
+      "packages/cli/src/services/forensics/rows.ts:88",
+      "packages/cli/src/services/forensics/client.ts:379",
+      "packages/cli/src/services/forensics/client.ts:390"
+    ]
+  }
+}

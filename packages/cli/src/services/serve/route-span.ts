@@ -2,7 +2,7 @@
  * The command span of a job route (PLAN-detached-jobs Design 13).
  *
  * `/v1/command` gets its span from the CLI it runs; the poll and cancel routes run no CLI, so each opens its own
- * here. The span carries the caller like a dispatched command's does and `rediacc.proxy.route`
+ * here. The span carries the organization like a dispatched command's does and `rediacc.proxy.route`
  * (`job-poll`, `job-cancel`), so the request-duration drop of polling shows per route in the existing traces.
  * With telemetry off every call below is a no-op.
  */
@@ -10,17 +10,20 @@
 import {
   currentRequestTelemetry,
   runWithRequestTelemetry,
+  type TelemetryOrg,
 } from '../telemetry/request-telemetry.js';
 import { telemetryService } from '../telemetry/telemetry.js';
+import type { SessionPrincipal } from './sessions.js';
 
 export type JobRoute = 'job-poll' | 'job-cancel';
 
 let spanSequence = 0;
 
-interface RouteCaller {
-  userId: string;
-  orgId: string;
-  userEmail: string;
+/** The organization of a principal and what its owner allows, as the telemetry of one request needs them. */
+export function telemetryOrgOf(
+  principal: Pick<SessionPrincipal, 'orgId' | 'telemetry'>
+): TelemetryOrg {
+  return { orgId: principal.orgId, ...principal.telemetry };
 }
 
 /** End the route's span with the response's status, or with the error that escaped the handler. */
@@ -45,11 +48,11 @@ function endRouteSpan(
 /** Run one route handler inside its own request scope and span; the span ends with the response's status. */
 export function withRouteSpan(
   route: JobRoute,
-  caller: RouteCaller,
+  principal: Pick<SessionPrincipal, 'orgId' | 'telemetry'>,
   handler: () => Promise<Response>
 ): Promise<Response> {
   return runWithRequestTelemetry(
-    caller,
+    telemetryOrgOf(principal),
     () => {
       const spanKey = `${route}#${++spanSequence}`;
       const started = Date.now();

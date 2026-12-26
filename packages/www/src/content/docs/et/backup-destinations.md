@@ -1,6 +1,6 @@
 ---
 title: "Varunduse sihtkohad"
-description: "Saada iga varundusstrateegia mitmesse hoidlasse, taasta hoidlast, kus on parim hetktõmmis, ja loe iga sihtkoha kohta üks olekurida."
+description: "Saada iga varundusstrateegia rohkem kui ühte hoidlasse, taasta hoidlast, mis hoiab parimat hetktõmmist, ja loe ühte olekurida sihtkoha kohta."
 category: "Guides"
 tags:
   - backup
@@ -8,114 +8,63 @@ tags:
 subcategory: data-protection
 order: 8
 language: et
-sourceHash: "10ded4035f1e9641"
-sourceCommit: "7264926d04c36ba68ec76946fc14565405acd340"
+sourceHash: "b01b885de3164b32"
+sourceCommit: "ca087e2d584b89f26a36ed19fba9705c57671b42"
 ---
 
 # Varunduse sihtkohad
 
-Varundusstrateegia võib kirjutada mitmesse hoidlasse. Iga sihtkoht on eraldi taastepunkt: tal on oma hetktõmmis, oma commit ja oma olekurida, nii et tõrkuv hoidla ei riku teist.
+Varundusstrateegia saab kirjutada rohkem kui ühte varukoopiahoidlasse. Iga sihtkoht on eraldi taastepunkt oma hetktõmmise ja olekureaga, seega ei riku ebaõnnestuv varukoopiahoidla kunagi teist. Kõik varukoopiahoidlad kuuluvad ühele kontole.
 
-Kõik hoidlad kuuluvad ühele kontole. Neid kõiki katavad üks config, üks litsents ja üks arve. Kahte kontosse sisse logitud masin lükatakse endiselt tagasi, sest mitu sihtkohta tähendab mitut hoidlat ühe konto sees.
+## Varukoopiahoidlad
 
-## Hoidlad
+Igal tellimusel on varukoopiahoidla nimega `home`, kuhu kirjutab sihtkoht, mis varukoopiahoidlat ei nimeta. Registreerida saab veel kahte liiki.
 
-Hoidla on ämber (bucket), kuhu kontoserver kirjutab masina nimel. Igal tellimusel on esimesest päevast olemas hoidla nimega `home`: majutatud hoidla, mida varunduskäsud on alati kasutanud. Sihtkoht, mis hoidlat ei nimeta, kirjutab hoidlasse `home`.
+- `hosted-r2`: teine hostitud regioon. Registreerimine võtab ID ja regiooni.
+- `customer-s3`: ämber S3-s, RustFS-is või mis tahes S3-ühilduvas teenuses. Registreerimine võtab ID, HTTPS-lõpp-punkti, ämbri, allkirjastamisregiooni (vaikimisi `us-east-1`) ja ühe ligipääsuvõtmepaari.
 
-Peale selle saab registreerida kahte liiki.
+Masin ei hoia kunagi kliendi ämbri võtmeid, ainult ühe varukoopiahoidla lühiealisi URL-e.
 
-| Liik | Mis see on | Mida registreerimine nõuab |
-|------|------------|----------------------------|
-| `hosted-r2` | Teine majutatud regioon, valitud regioonidest, mida juurutus pakub | Id ja regioon. Mandaate pole vaja |
-| `customer-s3` | Kliendi enda hallatav ämber S3-l, RustFS-il või mis tahes S3-ga ühilduval teenusel | Id, HTTPS-otspunkt, ämber, allkirjastamisregioon (vaikimisi `us-east-1`), valikuline avalik otspunkt ja üks juurdepääsuvõtmete paar |
+Registreerimine on konto API kutse, mitte `rdc` käsk: `POST /backups/stores` registreerib, `GET /backups/stores` loetleb ja `DELETE /backups/stores/<id>` kõrvaldab. Muudatused vajavad API tokenit ulatusega `backup:manage`, mille on loonud praegune organisatsiooni omanik või administraator, ja loetlemine vajab `backup:read`. Iga muudatus auditeeritakse ja ükski loend ei näita saladust.
 
-Masin ei hoia kunagi kliendi ämbri võtmeid. Võtmed asuvad suletuna kontoserveris ja masin saab lühiealised eelallkirjastatud URL-id ainult sellele ühele hoidlale, mida tema seanss nimetab.
+Server kontrollib hoidlat enne vastuvõtmist. Hoidlad, mis kontrollsummasid ei jõusta, lükatakse tagasi, lõpp-punkt peab kasutama HTTPS-i pordil 443 ega tohi asuda sisevõrgus, ja hoidla, mis kustutamisest keeldub, registreeritakse puhastus keelatuna. Olemasoleva ID registreerimine roteerib selle mandaadid. Hoidlat ei saa kõrvaldada, kuni lubatud sihtkoht seda nimetab, ja `home` ei saa kõrvaldada.
 
-### Hoidla registreerimine
+Pakett piirab hoidlate arvu, `home` kaasa arvatud: 1 tasuta litsentsiga, 2 Tasuta paketil, 3 Professionalil, 5 Businessil ja 10 Enterprise'il.
 
-Registreerimine on konto API kutse, mitte `rdc` käsk. `POST /backups/stores` registreerib hoidla, `GET /backups/stores` loetleb registreeritud hoidlad ja `DELETE /backups/stores/<id>` võtab hoidla kasutusest. Registreerimine, võtmete vahetamine ja kasutusest võtmine nõuavad API tokenit skoobiga `backup:manage`, mille on loonud organisatsiooni praegune omanik või administraator, ja iga toiming auditeeritakse. Loetlemiseks on vaja `backup:read`.
-
-Server kontrollib hoidlat enne selle vastuvõtmist.
-
-- **Vastavussond.** Server teeb samad kontrollid, mille majutatud hoidla läbib. Hoidla, mis ei jõusta kontrollsummasid, lükatakse registreerimisel tagasi, mitte ei avastata seda alles esimese varunduse ajal.
-- **Kustutussond.** Sond proovib ka kustutada. Kui hoidla keeldub, registreeritakse see keelatud puhastusega (vt allpool).
-- **Otspunkti reeglid.** Ainult HTTPS, port 443 ja ükski otspunkt ei asu sisevõrgus.
-- **Hoidlate piir.** Hoidlate arv tellimuse kohta sõltub paketist, `home` kaasa arvatud, kasutusest võetud hoidlaid ei loeta.
-
-| Pakett | Hoidlad |
-|--------|---------|
-| Free | 1 |
-| Community | 2 |
-| Professional | 3 |
-| Business | 5 |
-| Enterprise | 10 |
-
-Olemasoleva id registreerimine vahetab ainult selle mandaadid ja sond jookseb uuesti. Hoidla, mille mandaadid lakkavad töötamast, märgitakse peatatuks esimese tagasilükatud loa korral. `GET /backups/stores` näitab otspunkti, ämbrit ja võtme id viimaseid märke, aga mitte kunagi saladust.
-
-Hoidlat ei saa kasutusest võtta, kuni lubatud sihtkoht seda veel nimetab, ja `home` kasutusest võtta ei saa.
-
-## Sihtkoha hoidla nimetamine
-
-Sihtkoht nimetab oma hoidla valikuga `--target`, mida kasutatakse koos valikuga `--destination`:
+## Sihtkoha varukoopiahoidla nimetamine
 
 ```bash
-# Write to the home store (the default).
 rdc backup strategy set daily --destination primary
-
-# Write to a registered store.
 rdc backup strategy set daily --destination offsite --target office-rustfs
 ```
 
-| Valik | Kirjeldus |
-|-------|-----------|
-| `--destination <name>` | Sihtkoht, mida luuakse või muudetakse |
-| `--target <storeId>` | Registreeritud hoidla id, kuhu sihtkoht kirjutab (vaikimisi `home`). Nõuab valikut `--destination` |
+`--target <storeId>` vajab lippu `--destination` ja on vaikimisi `home`. Ühe strateegia kaks lubatud sihtkohta ei saa nimetada sama varukoopiahoidlat ja registreerimata varukoopiahoidlast keeldutakse registreeritud ID-de loendiga.
 
-Ühe strateegia kaks lubatud sihtkohta ei tohi nimetada sama hoidlat ja registreerimata hoidla lükatakse tagasi koos registreeritud id-de loendiga.
+Iga ajastatud käivitus teeb ühe hetktõmmise lubatud sihtkoha kohta, deklaratsioonijärjekorras. Ebaõnnestunud sihtkoht ei jäta järgmist vahele ja käivitus väljub ikkagi nullist erineva koodiga. `--replicate-from <storeId>` teeb sihtkohast replika, mida kontoserver teisest varukoopiahoidlast täidab, nii et masin ei laadi sinna midagi üles.
 
-Iga ajastatud käivitus teeb ühe hetktõmmise lubatud sihtkoha kohta, sihtkohtade deklareerimise järjekorras, igaühel oma ribalaiuse piir. Iga hetktõmmis on värske copy-on-write reflink, seega on igaüks iseenesest järjepidev ajahetk. Tõrkuv sihtkoht ei jäta järgmist vahele. Üksus lõpetab siiski nullist erineva koodiga, kui mõni sihtkoht tõrkus, nii et systemd ja vahelejäänud käivituste kontroll näevad tõrget.
+## Taastamine varukoopiahoidlast
 
-## Taastamine hoidlast
-
-Käsud `rdc backup restore`, `rdc backup restore --path`, `rdc backup browse --at` ja `rdc backup download --store` aktsepteerivad valikut `--from <storeId>`:
+`backup restore`, `backup browse --at` ja `backup download --store` aktsepteerivad `--from <storeId>`.
 
 ```bash
-# The best store, chosen automatically.
-rdc backup restore my-app --as my-app-copy --at <snapshot-id>
-
-# One named store.
-rdc backup restore my-app --as my-app-copy --at <snapshot-id> --from office-rustfs
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id>
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id> --from office-rustfs
 ```
 
-Ilma valikuta `--from` küsib CLI kontoserverilt, millised hoidlad hoiavad repositooriumi päritolu. Need järjestatakse nii, et esimesena on hoidla, mille uusim hetktõmmis läbis viimase kontrolli, ja CLI proovib neid selles järjekorras. Hoidla, kus hetktõmmist pole, jäetakse vahele. Kui järjestust ei õnnestu lugeda, kasutab taastamine hoidlat `home` ja ütleb seda.
+Ilma `--from` järjestab kontoserver põlvnemisliini hoidvad varukoopiahoidlad, esimesena see, mille uusim hetktõmmis läbis viimase kontrolli. Käsk algab sealt ja liigub edasi, kui tõrge kuulub varukoopiahoidlale: serveri viga, keeldutud luba või mittevastav lõpp-punkt. Puuduv, aegunud või rikutud hetktõmmis näeb kõikjal ühesugune välja, seega näidatakse seda viga. Lipuga `--from` loetakse ainult seda varukoopiahoidlat. Kui järjestust ei saa lugeda, kasutatakse `home`.
 
-Ilma valikuta `--from` alustavad `backup restore`, `restore --path`, `browse --at` ja `download --store` selle järjestuse esimesest hoidlast ning liiguvad järgmisse hoidlasse, kui tõrge on hoidla poolel: serveri viga, tagasi lükatud luba või seanss või otspunkt, mis ei vasta. Iga käsk ütleb, milline hoidla teda teenindas. Ükski neist ei lülitu teisele hoidlale hetktõmmise enda vea pärast. Puuduv, aegunud või riknenud hetktõmmis näeb igas hoidlas ühesugune välja, seega näidatakse viga. Käsk, millele on antud `--from`, loeb ainult seda hoidlat ega lülitu kunagi teisele.
+## Olek sihtkoha kohta
 
-Hetktõmmise id, mis on antud ilma valikuta `--from`, otsitakse kõigist päritoluliini hoidlatest.
+`rdc backup status` prindib ühe rea sihtkoha kohta: varukoopiahoidla, selle viimane käivitus ja tulemus, uusim hetktõmmis, viimase kontrolli tulemus ja kas puhastus on lubatud. Uusim hetktõmmis on masina mis tahes hoidla oma, seega nimetavad kaks lisaveergu üksikuid hoidlaid: `stopped` loetleb need, mille oma varukoopia on tähtaja ületanud, ja `noBackup` need, millel oma varukoopiat pole. Seiskunud varukoopia lõpetab käsu väljumiskoodiga 1. Puuduv varukoopia seda ei tee, sest ajakava võib hoidla meelega välja jätta. Varukoopiahoidla, mille kohta konto aru anda ei saa, näitab `-` ja mööda läinud käivituse kontroll käib varukoopiahoidla kohta.
 
-## Olek sihtkoha kaupa
+## Kvoot ja puhastus
 
-`rdc backup status` trükib ajakavatabeli kõrvale ühe rea sihtkoha kohta:
+Hostitud varukoopiahoidlad lähevad paketi kvooti füüsiliste unikaalsete salvestatud baitidena, mida näitab `rdc backup usage`. Kliendi ämbri baite ei loeta, kuid selle jaoks hoitavaid metaandmeid mõõdetakse nagu hostitud varukoopiahoidla omi.
 
-| Veerg | Tähendus |
-|-------|----------|
-| Store | Hoidla id, kuhu sihtkoht kirjutab |
-| Last run | Millal selle hoidla viimane käivitus lõppes |
-| Result | Selle käivituse tulemus |
-| Newest snapshot | Uusim hetktõmmis, mida hoidla hoiab |
-| Verify | Hoidla viimase kontrolli tulemus |
-| Clean-up | `enabled` või keelatud koos põhjusega |
+Varukoopiahoidla, mille puhastus on keelatud, hoiab iga objekti. Aegunud hetktõmmiseid enam taastamiseks ei pakuta ja ämber kasvab, kuni sama ID registreeritakse uuesti võtmetega, mis tohivad kustutada.
 
-Hoidla, mille kohta konto aru anda ei saa, näitab oma veergudes `-`. Vahelejäänud käivituste kontroll toimub hoidla kaupa, nii et hoidla, mis lakkas varukoopiaid saamast, tõstab oma alarmi, samal ajal kui teised jäävad roheliseks.
+## Seotud
 
-## Mis loetakse kvooti
-
-Majutatud hoidlad, `home` ja iga teine regioon, mõõdetakse füüsiliselt salvestatud unikaalsete baitide järgi ja nende baidid loetakse samasse paketi kvooti. `rdc backup usage` näitab neid.
-
-Kliendi ämbri baite Rediacc ei salvesta ja neid kvooti ei loeta. Metaandmeid, mida konto selle jaoks hoiab (manifestiread, kontrollkäivitused ja indeksiobjektid), mõõdetakse nagu majutatud hoidla omi.
-
-## Hoidlad keelatud puhastusega
-
-Hoidla, mille kustutamine on keelatud, säilitab iga objekti. Säilitus ja prügikoristus ei kustuta sealt kunagi midagi. Kui hetktõmmis aegub, märgib pühkimine selle kontol aegunuks, lõpetab selle pakkumise taastamiseks ja jätab selle objektid ämbrisse.
-
-`rdc backup status` ja varunduse tervisekokkuvõte teatavad hoidlast kui keelatud puhastusega hoidlast. Ämber kasvab edasi, kuni kustutusmandaadid lisatakse, registreerides sama id uuesti võtmetega, millel on kustutusõigus.
+- [Varundamine ja taastamine](/et/docs/backup-restore)
+- [Säilitus ja salvestus](/et/docs/backup-restore-retention)
+- [Ajastatud varukoopiad](/et/docs/backup-restore-schedules)

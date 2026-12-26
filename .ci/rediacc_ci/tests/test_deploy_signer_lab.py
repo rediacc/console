@@ -12,6 +12,7 @@ from rediacc_ci import paths
 from rediacc_ci.deploy import deploy_signer as ds
 from rediacc_ci.enterprise import lab, proof
 from rediacc_ci.ops import bench_production
+from rediacc_ci.well_known import PRODUCT_DOMAIN
 
 KEYS = {
     "CLOUDFLARE_API_TOKEN": "t",
@@ -21,9 +22,34 @@ KEYS = {
 
 
 @pytest.fixture(autouse=True)
+def _no_session_transcript(monkeypatch):
+    """No live session transcript proves an operator answer here; a test that needs one plants it."""
+    monkeypatch.setattr(proof, "session_transcript", lambda: None)
+
+
+@pytest.fixture(autouse=True)
+def _clear_of_backups_on_the_answer_day(monkeypatch):
+    """The override's age and backup-window checks (operator ruling ASKED:2026-12-13T08:02Z) read a clock of 2026-12-08T14:00Z, half an hour after `ASKED`, and a machine schedule clear of every backup; `test_deploy_signer_stop_override.py` drives both refusals."""
+    now = 1796738400  # 2026-12-08T14:00:00Z
+    monkeypatch.setattr(bench_production, "clock", lambda: float(now))
+    table = (
+        "NEXT                        LEFT  LAST                        PASSED  UNIT                             ACTIVATES\n"
+        "Wed 2026-12-09 02:00:00 UTC 12h   Tue 2026-12-08 02:00:00 UTC 12h ago rediacc-backup-nightly.timer     rediacc-backup-nightly.service\n"
+        "\n1 timers listed.\nNOW=%d\nRUNNING-BEGIN\nRUNNING-END\n" % now
+    )
+    monkeypatch.setattr(bench_production, "read_backup_timers", lambda _r, _m: (0, table))
+
+
+@pytest.fixture(autouse=True)
 def _nothing_declared(monkeypatch):
-    """The live `.ci/config/bench-production.json` decides nothing here; a test that needs a declaration passes one."""
-    monkeypatch.setattr(bench_production, "load", lambda *_a: [])
+    """The live `.ci/config/bench-production.json` decides nothing here; a test that needs a declaration passes one. The default read returns one entry held by a region no signer is named for, because an EMPTY declaration refuses every stop (review 856c142a.1)."""
+    monkeypatch.setattr(
+        bench_production,
+        "load",
+        lambda *_a: [
+            bench_production.Protected("11111111-2222-4333-8444-555555555555", "m", "r", "none")
+        ],
+    )
 
 
 def _regions_with(deployable: dict[str, bool]) -> dict[str, Any]:
@@ -55,6 +81,12 @@ DECLARED = [
         "11111111-2222-4333-8444-555555555555", "hostinger", "production backups"
     )
 ]
+
+
+def _elsewhere(signer: str) -> list[bench_production.Protected]:
+    """A declaration that holds an entry, but not in `signer`'s region."""
+    region = "us" if signer != "signer-bench-us" else "eu"
+    return [bench_production.Protected(DECLARED[0].subscription_id, "m", "r", region)]
 
 
 def _protocol_signature(name: str) -> inspect.Signature:
@@ -188,6 +220,7 @@ def test_expected_props_shared_and_company():
         "tier": "enterprise",
         "companyId": "c0123456789abcdef",
         "region": "us",
+        "hosts": f"acme.{PRODUCT_DOMAIN},acme-proxy.{PRODUCT_DOMAIN}",
     }
     with pytest.raises(proof.LabError):
         ds.expected_props("account-nobody", companies=companies)
@@ -340,41 +373,193 @@ def test_cut_and_restore_refuse_a_bench_region_that_is_not_deployable():
 
 
 @pytest.mark.parametrize("signer", ["signer-bench-eu", "signer-bench-us", "signer-bench-asia"])
-def test_stop_and_cut_refuse_while_bench_carries_production_data(signer, monkeypatch, tmp_path):
-    """Review b7fd0615.2: every bench region's signer is held to the production-data refusal, so the regions are marked deployable on a planted regions.json first (an undeployable region is refused for that reason instead, see the test above)."""
+def test_a_bench_signer_stop_and_cut_are_admitted_when_its_region_is_not_protected(
+    signer, monkeypatch, tmp_path
+):
+    """Operator ruling ASKED:2026-12-08T11:36Z: a bench signer may be stopped briefly for enterprise fail-over checks, once the declaration holds nothing in its region."""
+
+    def clear():
+        return _elsewhere(signer)
+
     _plant_regions(monkeypatch, tmp_path, {"eu": True, "us": True, "asia": True})
+    assert ds.stop_refusal(signer, protected=clear) == ""
     run = FakeRun(json.dumps([{"name": "ACCOUNT_ED25519_PUBLIC_KEY"}]))
-    with pytest.raises(proof.LabError, match=r"bench carries production data.*hostinger"):
-        ds.stop_signer(signer, run=run, env=KEYS, protected=lambda: DECLARED)
-    with pytest.raises(proof.LabError, match="is not stopped or cut"):
-        ds.cut_region(signer.rsplit("-", 1)[1], run=run, env=KEYS, protected=lambda: DECLARED)
-    assert run.calls == []
-    assert "hostinger" in ds.stop_refusal(signer, protected=lambda: DECLARED)
-    # control: with nothing declared the stop deletes the key
-    assert ds.stop_refusal(signer, protected=list) == ""
-    ds.stop_signer(signer, run=run, env=KEYS, protected=list)
-    assert run.calls[0][len(ds.wrangler.ARGV) : len(ds.wrangler.ARGV) + 3] == [
-        "secret",
-        "delete",
-        "ACCOUNT_ED25519_PRIVATE_KEY",
-    ]
+    ds.stop_signer(signer, run=run, env=KEYS, protected=clear)
+    ds.cut_region(signer.rsplit("-", 1)[1], run=run, env=KEYS, protected=clear)
+    deletes = [c for c in run.calls if "delete" in c]
+    assert len(deletes) == 2
 
 
-def test_an_unreadable_declaration_refuses_the_stop(monkeypatch):
+@pytest.mark.parametrize("signer", ["signer-bench-eu", "signer-bench-us", "signer-bench-asia"])
+def test_a_bench_named_signer_is_refused_when_the_declaration_protects_it(
+    signer, monkeypatch, tmp_path
+):
+    """Review b7ad4251.1: the name prefix never short-circuits. A declared subscription in the signer's region whose machine's schedule cannot be read (the standing ruling ASKED:2026-12-16T08:40Z still needs a clear backup window), an empty declaration and an unreadable one each refuse a bench-named signer, and nothing is deleted."""
+    region = signer.rsplit("-", 1)[1]
+
+    def here():
+        return [
+            bench_production.Protected(
+                DECLARED[0].subscription_id, "m", "production licences", region
+            )
+        ]
+
     def unreadable(*_a):
         raise bench_production.ProductionRefusalError("cannot read; the guard fails closed")
 
-    monkeypatch.setattr(bench_production, "load", unreadable)
+    _plant_regions(monkeypatch, tmp_path, {"eu": True, "us": True, "asia": True})
+    monkeypatch.setattr(bench_production, "read_backup_timers", lambda _r, _m: (255, ""))
+    reason = ds.stop_refusal(signer, protected=here)
+    assert "production licences" in reason
+    assert "unchecked" in reason
+    assert "declares no protected subscription" in ds.stop_refusal(signer, protected=list)
+    assert "fails closed" in ds.stop_refusal(signer, protected=unreadable)
     run = FakeRun()
-    assert "fails closed" in ds.stop_refusal("signer-bench-eu")
-    with pytest.raises(proof.LabError, match="fails closed"):
-        ds.cut_region("eu", run=run, env=KEYS)
+    for declared in (here, list, unreadable):
+        with pytest.raises(proof.LabError, match=r"not stopped or cut|fails closed"):
+            ds.stop_signer(signer, run=run, env=KEYS, protected=declared)
+        with pytest.raises(proof.LabError, match=r"not stopped or cut|fails closed"):
+            ds.cut_region(region, run=run, env=KEYS, protected=declared)
     assert run.calls == []
 
 
-def test_stop_refusal_reads_the_declaration_by_default(monkeypatch):
-    monkeypatch.setattr(bench_production, "load", lambda *_a: DECLARED)
-    assert "production backups" in ds.stop_refusal("signer-bench-eu")
+ASKED = "ASKED:2026-12-08T13:35Z"
+MALFORMED_ASKED = (
+    "",
+    "2026-12-08T13:35Z",
+    "ASKED:2026-12-08 13:35Z",
+    "ASKED:2026-12-08T13:35",
+    "ASKED:2026-13-40T25:99Z",
+    "ASKED:yes",
+    "ASKED:2026-12-08T13:35Z trailing",
+)
+
+
+def _protected_in(region: str):
+    def declared():
+        return [
+            bench_production.Protected(
+                DECLARED[0].subscription_id, "m", "production licences", region
+            )
+        ]
+
+    return declared
+
+
+@pytest.mark.parametrize("signer", ["signer-bench-eu", "signer-bench-us", "signer-bench-asia"])
+def test_a_protected_bench_signer_is_admitted_under_the_standing_ruling(
+    signer, monkeypatch, tmp_path, capsys
+):
+    """Operator ruling ASKED:2026-12-16T08:40Z: a protected bench signer may be stopped or cut with no operator answer of the day, clear of its machines' scheduled backups; the standing ruling is printed once each stop held."""
+    _plant_regions(monkeypatch, tmp_path, {"eu": True, "us": True, "asia": True})
+    region = signer.rsplit("-", 1)[1]
+    here = _protected_in(region)
+    assert ds.stop_refusal(signer, protected=here) == ""
+    run = FakeRun(json.dumps([{"name": "ACCOUNT_ED25519_PUBLIC_KEY"}]))
+    ds.stop_signer(signer, run=run, env=KEYS, protected=here)
+    ds.cut_region(region, run=run, env=KEYS, protected=here)
+    assert len([c for c in run.calls if "delete" in c]) == 2
+    err = capsys.readouterr().err
+    assert err.count(bench_production.STANDING_STOP_RULING) == 2, err
+    assert signer in err
+    # control: an unprotected bench signer prints no ruling line
+    clear = _protected_in("us" if region != "us" else "eu")
+    ds.stop_signer(signer, run=run, env=KEYS, protected=clear)
+    assert bench_production.STANDING_STOP_RULING not in capsys.readouterr().err
+
+
+def test_the_standing_ruling_line_is_printed_only_after_the_stop_held(
+    monkeypatch, tmp_path, capsys
+):
+    """Reviews 646208e7.2 and 646208e7.3: `stop_signer` prints the admission line only after the missing-credential check, the delete and the read-back all held; a refused or failed stop prints none. CONTROL: a stop that holds prints it."""
+    _plant_regions(monkeypatch, tmp_path, {"eu": True, "us": True, "asia": True})
+    here = _protected_in("eu")
+    missing = {k: v for k, v in KEYS.items() if k != "CLOUDFLARE_API_TOKEN"}
+    with pytest.raises(proof.LabError, match="is not stopped"):
+        ds.stop_signer("signer-bench-eu", run=FakeRun(), env=missing, protected=here)
+    with pytest.raises(proof.LabError, match="exited 1"):
+        ds.stop_signer("signer-bench-eu", run=FakeRun(rc=1), env=KEYS, protected=here)
+    still = FakeRun(json.dumps([{"name": ds.PRIVATE_KEY}]))
+    with pytest.raises(proof.LabError, match="still holds"):
+        ds.stop_signer("signer-bench-eu", run=still, env=KEYS, protected=here)
+    assert bench_production.STANDING_STOP_RULING not in capsys.readouterr().err
+    # control: a stop that holds prints the line
+    held = FakeRun(json.dumps([{"name": "ACCOUNT_ED25519_PUBLIC_KEY"}]))
+    ds.stop_signer("signer-bench-eu", run=held, env=KEYS, protected=here)
+    assert bench_production.STANDING_STOP_RULING in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("asked", [*MALFORMED_ASKED, ASKED])
+def test_an_answer_is_not_read_for_a_protected_bench_signer(asked):
+    """Under the standing ruling a bench signer's admission never reads `asked`: a malformed, unproven (no transcript here) or well formed one gives the same verdict as none, both on a clear window and on a busy one."""
+    here = _protected_in("eu")
+    assert ds.stop_refusal("signer-bench-eu", asked=asked, protected=here) == ""
+    run = FakeRun(json.dumps([{"name": "ACCOUNT_ED25519_PUBLIC_KEY"}]))
+    ds.stop_signer("signer-bench-eu", asked=asked, run=run, env=KEYS, protected=here)
+    ds.cut_region("eu", asked=asked, run=run, env=KEYS, protected=here)
+    assert len([c for c in run.calls if "delete" in c]) == 2
+
+
+@pytest.mark.parametrize("signer", ["signer-eu", "signer-us", "account-bench", "signer-bench"])
+def test_the_operator_answer_never_admits_a_non_bench_signer(signer):
+    for declared in (lambda: DECLARED, lambda: _elsewhere(signer)):
+        reason = ds.stop_refusal(signer, asked=ASKED, protected=declared)
+        assert reason, signer
+    run = FakeRun()
+    with pytest.raises(proof.LabError, match="not a bench signer"):
+        ds.stop_signer(signer, asked=ASKED, run=run, env=KEYS, protected=lambda: DECLARED)
+    assert run.calls == []
+
+
+def test_the_operator_answer_never_applies_to_an_empty_or_unreadable_declaration():
+    def unreadable(*_a):
+        raise bench_production.ProductionRefusalError("cannot read; the guard fails closed")
+
+    assert "declares no protected subscription" in ds.stop_refusal(
+        "signer-bench-eu", asked=ASKED, protected=list
+    )
+    assert "fails closed" in ds.stop_refusal("signer-bench-eu", asked=ASKED, protected=unreadable)
+    run = FakeRun()
+    for declared in (list, unreadable):
+        with pytest.raises(proof.LabError):
+            ds.stop_signer("signer-bench-eu", asked=ASKED, run=run, env=KEYS, protected=declared)
+    assert run.calls == []
+
+
+def test_stop_refusal_reads_the_committed_declaration_by_default(monkeypatch):
+    """Review b7ad4251.2: with no `protected` given, `bench_production.load` is read, and an unreadable declaration refuses (fails closed), for a production name and a bench name alike."""
+    reads = []
+
+    def declared():
+        reads.append(1)
+        return DECLARED
+
+    def unreadable():
+        reads.append(1)
+        raise bench_production.ProductionRefusalError("cannot read; the guard fails closed")
+
+    monkeypatch.setattr(ds.bench_production, "load", declared)
+    # an unread schedule keeps the bench signer's declared refusal under the standing ruling (ASKED:2026-12-16T08:40Z)
+    monkeypatch.setattr(ds.bench_production, "read_backup_timers", lambda _r, _m: (255, ""))
+    for signer in ("signer-eu", "signer-bench-eu"):
+        assert "hostinger" in ds.stop_refusal(signer)
+    assert len(reads) == 2
+    monkeypatch.setattr(ds.bench_production, "load", unreadable)
+    for signer in ("signer-eu", "signer-bench-eu"):
+        assert "fails closed" in ds.stop_refusal(signer)
+    assert len(reads) == 4
+
+
+@pytest.mark.parametrize("signer", ["signer-eu", "signer-us", "account-bench", "signer-bench"])
+def test_a_production_signer_stop_is_still_refused_with_a_reason(signer):
+    """Only `signer-bench-*` is admitted: every other name keeps the lab's refusal, declared or not, and nothing is deleted."""
+    run = FakeRun()
+    assert "hostinger" in ds.stop_refusal(signer, protected=lambda: DECLARED)
+    assert "declares no protected subscription" in ds.stop_refusal(signer, protected=list)
+    assert ds.stop_refusal(signer, protected=lambda: _elsewhere(signer))
+    with pytest.raises(proof.LabError, match="not a bench signer"):
+        ds.stop_signer(signer, run=run, env=KEYS, protected=lambda: DECLARED)
+    assert run.calls == []
 
 
 def test_stop_signer_refuses_a_signer_that_still_lists_its_private_key():

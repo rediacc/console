@@ -141,8 +141,9 @@ Facts checked 2026-11-12 by the planning agent (file:line as read on 1104-1; a w
 - [x] LP-bench [live] A fresh bench receipt after X2, recorded and ticked through `worklist.py --live-proof`.
   Accept: live-proof bench account-smoke
     (ticked) 2026-11-19T06:25:42Z by d778be9d: live-proof lp-e9baedd6ca9f bench account-smoke rc=0 v=f6127629-e29d-47c3-b5e7-9995fb34c3c3
-- [ ] P1 [lead] Production deploy of the account Workers in eu, us and asia through the deploy skill, only after LP-bench is VERIFIED (operator ASKED:2026-11-12T05:57Z).
+- [x] P1 [lead] Production deploy of the account Workers in eu, us and asia through the deploy skill, only after LP-bench is VERIFIED (operator ASKED:2026-11-12T05:57Z).
   Owns: none. Accept: the deploy skill's verification passes for each region, and `curl -s -o /dev/null -w '%{http_code}' <region origin>/account/api/v1/notices/unread-count` prints 401 (mounted and auth-gated, not 404) for eu, us and asia.
+    (ticked) 2026-12-17T14:22:58Z by d778be9d: hand-drill run 2026-12-17T13:4xZ: curl https://eu.rediacc.cloud/account/api/v1/notices/unread-count exit 0, http 401 on eu, us and asia (route deployed), server-info http 200 on all three
 
 ## Concurrency
 - **C0** first for C and W: one small shared file plus one portal import line; W1, W2 and C1-C3 import it. S and D need nothing from C0 and start beside it.

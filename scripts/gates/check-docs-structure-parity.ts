@@ -1,203 +1,400 @@
 /**
- * check:ci-docs-structure-parity — a translated doc must have the same SHAPE as
- * its English original.
+ * check:ci-docs-structure-parity: a translated content page must have the same SHAPE as
+ * its English original, judged by the instrument the site build itself uses.
  *
- * The class this catches, paid for by the lead on 2026-08-14: fabricated figures
- * were removed from packages/www/src/content/docs/en/blackout.md and from its 12
- * locale copies. English then had four of those bullets REWRITTEN into
- * conditional voice while the locales simply lost them, so for an hour the
- * translations were structurally SHORTER than the page they translate. Every
- * i18n gate stayed green: cross-locale checks contamination, placeholders checks
- * placeholders, freshness checks sourceHash. NOTHING compared the documents'
- * structure, so a section that existed in one language and not another was
- * invisible by construction.
+ * Two defect classes, both paid for:
+ * - 2026-08-14: fabricated figures were removed from docs/en/blackout.md and its 12 locale
+ *   copies; English had four bullets rewritten while the locales lost them, so the
+ *   translations were structurally SHORTER than the page they translate and every other
+ *   i18n gate stayed green. That is the TABLE ROW arm below.
+ * - 2026-12-03/04: English edits (d219997980, a084c802ff) added sections the 12 locales did
+ *   not have. packages/www/src/plugins/rehype-stable-heading-ids.mjs assigns heading ids
+ *   positionally from the English source and THROWS on any difference in the heading level
+ *   sequence, so 48 locale pages broke the Astro build and the drill gateway's www dev
+ *   server for hours. The plugin only runs inside Astro, so no quick gate saw it. That is
+ *   the HEADING arm below.
  *
- * What it compares, and why these two signals:
- * - HEADING COUNT. A deleted or never-translated section changes it. This is the
- *   exact footprint of the defect above, and of a translator quietly dropping a
- *   section that was hard to render.
- * - TABLE ROW COUNT. Cheat sheets and option tables are rows of fact; a locale
- *   with fewer rows is a locale missing commands. This ran at PERFECT parity
- *   across all 936 pairs when the gate was written, which is what makes it a
- *   cheap, high-signal invariant rather than noise.
+ * HEADING ARM: the plugin's own check, not a copy of it. Every locale page of both
+ * collections the plugin serves (docs, blog) is scanned with the plugin module's scanner
+ * (`scanHeadings` after `stripFrontmatter`, the exact functions that derive the English
+ * side), the headings are laid into a HAST root, and `rehypeStableHeadingIds()` itself runs
+ * on it with the page's real path. A throw is a finding, whatever its cause (a level
+ * sequence that differs, or a locale page with no English source): the build fails on
+ * either. The report prints the English and locale level sequences side by side.
  *
- * It deliberately does NOT compare heading TEXT (that is translated) or heading
- * LEVEL sequence (three pre-existing pairs differ harmlessly, and policing it
- * would spend the gate's credibility on formatting rather than on missing
- * content).
+ * Its one blind spot is named rather than hidden: a heading the markdown renderer produces
+ * from a non-ATX form (setext underline, raw `<h2>`, an MDX component) reaches the plugin
+ * in the build but not here. The plugin module documents the corpus as ATX-only, and the
+ * same scanner derives the English ids the build ships, so a page using such a form is
+ * already broken in the build in a way this scan and the plugin agree on for English.
  *
- * Run: npx tsx scripts/gates/check-docs-structure-parity.ts
+ * TABLE ROW ARM (docs only, as before): cheat sheets and option tables are rows of fact, a
+ * locale with fewer rows is a locale missing commands.
  *
- * Control-first: every run first proves the detector on a synthetic pair whose
- * shapes differ, and refuses to pass on an empty scan.
+ * ANTI-VACUITY, in every run, not only in --selftest:
+ * - before the scan, a divergent locale page is planted IN MEMORY at a real locale path
+ *   against a real English source (that source's heading sequence with its last heading
+ *   dropped, and separately with one level changed) and must fire; the English body
+ *   itself at that path must not;
+ * - every scanned path must be one the plugin classifies as content, or the plugin would
+ *   return early and its green would mean nothing;
+ * - each collection has a floor of locale pages scanned.
+ * There is no baseline: a diverging page is red until the translation carries the section.
+ *
+ * Run: npx tsx scripts/gates/check-docs-structure-parity.ts [--selftest]
  *
  * ---- gate ----
  * step: Docs structure parity
  * needs: node
  * lane: quality-i18n
+ * selftest: true
  * ---- end gate ----
  */
 
-import { existsSync, readFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { globSync } from 'glob';
+import { LOCALE_FORM, localesOn } from '@rediacc/locales';
+import {
+  contentFileInfo,
+  englishAnchorsFor,
+  scanHeadings,
+  stripFrontmatter,
+} from '../../packages/www/src/plugins/heading-anchors.mjs';
+import { summarizeControls } from '../lib/controls.js';
+import { exitWithMainIfEntryPoint } from '../lib/entry-point.js';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
-const DOCS = 'packages/www/src/content/docs';
-const LOCALES = ['ar', 'de', 'es', 'et', 'fr', 'it', 'ja', 'ko', 'pt', 'ru', 'tr', 'zh'];
+const CONTENT = join(ROOT, 'packages/www/src/content');
 
-/** A pair scanned must clear this, or the glob broke rather than the docs. */
-const MIN_PAIRS = 500;
+/** Floors of LOCALE pages scanned per collection (measured 2026-12-04: docs 1,980, blog 120). A count under it means the walk broke. */
+export const FLOORS: Record<string, number> = { docs: 1000, blog: 50 };
+
+type Transformer = (tree: unknown, file: { path: string }) => void;
+interface PluginModule {
+  rehypeStableHeadingIds: () => Transformer;
+}
+
+// The plugin is plain .mjs with no declaration file; its one export is typed here.
+const plugin = (await import(
+  '../../packages/www/src/plugins/rehype-stable-heading-ids.mjs'
+)) as unknown as PluginModule;
+
+export interface HeadingFinding {
+  /** Repo-relative path of the locale page. */
+  page: string;
+  /** English level sequence, or null when the English source could not be read. */
+  en: string | null;
+  found: string;
+  /** The plugin's own error message. */
+  message: string;
+}
+
+const seq = (depths: number[]): string => depths.map((d) => `h${d}`).join(' ') || '(none)';
 
 /**
- * Documents whose structure already diverged before this gate existed: 47 pairs
- * across 8 documents, MEASURED not guessed. Each entry is a debt with a number,
- * NOT a permanent exemption. The gate fails if a document drifts FURTHER, and it
- * ALSO fails if a document improves without its entry being lowered, so the slack
- * can never quietly become room for the next regression.
- *
- * The dominant pattern is worth naming: ja and zh are missing sections in FIVE
- * separate documents, which is a systematic translation gap in those two
- * locales rather than eight unrelated accidents.
- *
- * blackout.md is baselined at its true 2 (ja, zh) even though it is live campaign
- * work. An earlier draft of this file excluded it on principle and the gate was
- * therefore red on arrival; a gate that cannot go green on the day it lands gets
- * disabled, which protects nothing. The debt is tracked instead, and the
- * improvement arm forces this entry to 0 the moment those two locales are fixed.
+ * Run the build's heading plugin on one locale page. Returns null when the plugin accepts
+ * it, the finding when the plugin throws. `raw` is the file's full text, front matter
+ * included, so the caller can plant a body without writing to disk.
  */
-const BASELINE: Record<string, number> = {
-  'tools.md': 12, // every locale
-  'setup.md': 11,
+export function headingVerdict(absPath: string, raw: string): HeadingFinding | null {
+  const scanned = scanHeadings(stripFrontmatter(raw));
+  const tree = {
+    type: 'root',
+    children: scanned.map((h) => ({
+      type: 'element',
+      tagName: `h${h.depth}`,
+      properties: {},
+      children: [{ type: 'text', value: h.text }],
+    })),
+  };
+  try {
+    plugin.rehypeStableHeadingIds()(tree, { path: absPath });
+    return null;
+  } catch (e) {
+    const info = contentFileInfo(absPath);
+    let en: string | null = null;
+    if (info) {
+      try {
+        en = seq(englishAnchorsFor(info.collection, info.filename).map((a) => a.depth));
+      } catch {
+        en = null;
+      }
+    }
+    return {
+      page: absPath.startsWith(ROOT) ? absPath.slice(ROOT.length + 1) : absPath,
+      en,
+      found: seq(scanned.map((h) => h.depth)),
+      message: e instanceof Error ? e.message : String(e),
+    };
+  }
+}
+
+export function tableRows(text: string): number {
+  return (text.match(/^\|/gm) ?? []).length;
+}
+
+interface LocalePage {
+  collection: string;
+  locale: string;
+  filename: string;
+  abs: string;
+}
+
+/** A folder of a language that is hidden or English for now is a draft, and no page is built from it. */
+const OPEN_ON: Record<'docs' | 'blog', readonly string[]> = {
+  docs: localesOn('docs'),
+  blog: localesOn('blog'),
 };
 
-interface Shape {
-  headings: number;
-  tableRows: number;
-}
-
-function shapeOf(text: string): Shape {
-  return {
-    headings: (text.match(/^#{1,6}\s/gm) ?? []).length,
-    tableRows: (text.match(/^\|/gm) ?? []).length,
-  };
-}
-
-interface Mismatch {
-  doc: string;
-  locale: string;
-  what: string;
-}
-
-function compare(pairs: { doc: string; locale: string; en: string; loc: string }[]): Mismatch[] {
-  const out: Mismatch[] = [];
-  for (const p of pairs) {
-    const a = shapeOf(p.en);
-    const b = shapeOf(p.loc);
-    if (a.headings !== b.headings) {
-      out.push({
-        doc: p.doc,
-        locale: p.locale,
-        what: `${b.headings} headings vs English ${a.headings}`,
-      });
-    } else if (a.tableRows !== b.tableRows) {
-      out.push({
-        doc: p.doc,
-        locale: p.locale,
-        what: `${b.tableRows} table rows vs English ${a.tableRows}`,
-      });
+/** Every locale page of a collection, the way the plugin addresses them: `<collection>/<xx>/<file>.md(x)`. */
+export function localePages(collection: string): LocalePage[] {
+  const dir = join(CONTENT, collection);
+  const out: LocalePage[] = [];
+  for (const locale of readdirSync(dir).sort()) {
+    if (locale === 'en' || !OPEN_ON[collection as 'docs' | 'blog'].includes(locale)) continue;
+    for (const filename of readdirSync(join(dir, locale)).sort()) {
+      if (!/\.mdx?$/.test(filename)) continue;
+      out.push({ collection, locale, filename, abs: join(dir, locale, filename) });
     }
   }
   return out;
 }
 
-// ── Phase 0: control ───────────────────────────────────────────────────────
-const controlHit = compare([
-  { doc: 'control.md', locale: 'xx', en: '# A\n## B\n## C\n', loc: '# A\n## B\n' },
-]);
-const controlQuiet = compare([
-  { doc: 'control.md', locale: 'xx', en: '# A\n## B\n', loc: '# Aa\n## Bb\n' },
-]);
-if (controlHit.length !== 1) {
-  console.error(
-    '✗ instrument control did not fire: a synthetic pair missing a heading was not reported.\n' +
-      '  The detector is blind to the exact defect it exists for.'
-  );
-  process.exit(1);
-}
-if (controlQuiet.length !== 0) {
-  console.error(
-    '✗ instrument control over-reports: a pair with the SAME shape but translated text\n' +
-      '  was flagged. Every locale would fail, so a green run could never happen.'
-  );
-  process.exit(1);
-}
-
-// ── Phase 1: collect, with a zero-scan guard ───────────────────────────────
-const englishDocs = globSync(`${DOCS}/en/*.{md,mdx}`, { cwd: ROOT, absolute: false });
-const pairs: { doc: string; locale: string; en: string; loc: string }[] = [];
-for (const enPath of englishDocs) {
-  const doc = basename(enPath);
-  const enText = readFileSync(join(ROOT, enPath), 'utf8');
-  for (const locale of LOCALES) {
-    const locPath = enPath.replace(`${DOCS}/en/`, `${DOCS}/${locale}/`);
-    if (!existsSync(join(ROOT, locPath))) continue; // untranslated is a different gate's business
-    pairs.push({ doc, locale, en: enText, loc: readFileSync(join(ROOT, locPath), 'utf8') });
+/**
+ * The in-memory plant against the real tree: the first English source with at least two
+ * headings, addressed at a real locale path. Returns failure lines, empty when the
+ * instrument both fires and stays quiet as it must.
+ */
+export function realTreeControl(pages: LocalePage[]): string[] {
+  const failures: string[] = [];
+  const target = pages.find((p) => {
+    const enAbs = join(CONTENT, p.collection, 'en', p.filename);
+    return (
+      existsSync(enAbs) && scanHeadings(stripFrontmatter(readFileSync(enAbs, 'utf8'))).length >= 2
+    );
+  });
+  if (!target)
+    return ['no locale page with a 2+ heading English source was found to plant against'];
+  const enRaw = readFileSync(join(CONTENT, target.collection, 'en', target.filename), 'utf8');
+  const body = stripFrontmatter(enRaw);
+  const lines = body.split('\n');
+  const heads = scanHeadings(body);
+  const last = heads[heads.length - 1];
+  const dropped = lines.filter((_, i) => i !== last.line).join('\n');
+  const relevelled = lines
+    .map((l, i) =>
+      i === last.line
+        ? l.replace(
+            /^( {0,3})#{1,6}/,
+            (_, ind: string) => `${ind}${'#'.repeat(last.depth === 6 ? 5 : last.depth + 1)}`
+          )
+        : l
+    )
+    .join('\n');
+  const where = `${target.collection}/${target.locale}/${target.filename}`;
+  if (!headingVerdict(target.abs, dropped)) {
+    failures.push(`a plant missing the English page's last heading at ${where} was ACCEPTED`);
   }
-}
-if (pairs.length < MIN_PAIRS) {
-  console.error(
-    `✗ only ${pairs.length} English/locale pairs found (floor ${MIN_PAIRS}).\n` +
-      '  The glob broke, and an unrun check is not a pass.'
-  );
-  process.exit(1);
-}
-
-// ── Phase 2: the real run, measured against the baseline ───────────────────
-const mismatches = compare(pairs);
-const byDoc = new Map<string, Mismatch[]>();
-for (const m of mismatches) {
-  const list = byDoc.get(m.doc) ?? [];
-  list.push(m);
-  byDoc.set(m.doc, list);
-}
-
-const problems: string[] = [];
-for (const [doc, list] of [...byDoc].sort(
-  (a, b) => Number(String(a) > String(b)) - Number(String(a) < String(b))
-)) {
-  const allowed = BASELINE[doc] ?? 0;
-  if (list.length > allowed) {
-    problems.push(
-      `    ${doc}: ${list.length} locale(s) differ in shape, baseline allows ${allowed}\n` +
-        list.map((m) => `      ${m.locale}: ${m.what}`).join('\n')
+  if (!headingVerdict(target.abs, relevelled)) {
+    failures.push(`a plant with one heading level changed at ${where} was ACCEPTED`);
+  }
+  const quiet = headingVerdict(target.abs, enRaw);
+  if (quiet) {
+    failures.push(
+      `the English body itself at ${where} was REJECTED: ${quiet.message.split('\n')[0]}`
     );
   }
-}
-// A document that IMPROVED must lower its baseline, or the slack silently becomes room for the next regression to hide in.
-for (const [doc, allowed] of Object.entries(BASELINE)) {
-  const actual = byDoc.get(doc)?.length ?? 0;
-  if (actual < allowed) {
-    problems.push(
-      `    ${doc}: now ${actual} mismatch(es), baseline still says ${allowed}.\n` +
-        `      Lower the BASELINE entry to ${actual} (delete it at 0) so the slack\n` +
-        '      cannot hide the next regression.'
+  if (
+    !headingVerdict(
+      join(CONTENT, target.collection, target.locale, '__no_english_source__.md'),
+      enRaw
+    )
+  ) {
+    failures.push(
+      `a locale page with no English source under ${target.collection}/${target.locale}/ was ACCEPTED`
     );
   }
+  return failures;
 }
 
-if (problems.length > 0) {
-  console.error(
-    `✗ docs structure parity (${problems.length}):\n${problems.join('\n')}\n\n` +
-      '  A translated document must have the same SHAPE as its English original:\n' +
-      '  same number of sections, same number of table rows. A locale with fewer\n' +
-      '  is a locale missing content, and no other i18n gate can see it.'
+// ---------------------------------------------------------------- selftest
+
+function selftest(): number {
+  const pages = localePages('docs');
+  const cases: [string, boolean][] = [];
+  const target = pages.find((p) => existsSync(join(CONTENT, 'docs/en', p.filename)));
+  if (!target) {
+    console.error('✗ selftest: no docs locale page with an English source exists');
+    return 1;
+  }
+  const enRaw = readFileSync(join(CONTENT, 'docs/en', target.filename), 'utf8');
+  const body = stripFrontmatter(enRaw);
+  const fenced = `${body}\n\n\`\`\`bash\n# a shell comment, not a heading\n\`\`\`\n`;
+  const translated = body.replace(
+    /^( {0,3}#{1,6}[ \t]+)(.*)$/gm,
+    (_, h: string, t: string) => `${h}${t.toUpperCase()} (xx)`
   );
-  process.exit(1);
+
+  cases.push([
+    'the English body under a locale path passes',
+    headingVerdict(target.abs, enRaw) === null,
+  ]);
+  cases.push([
+    'a translated heading TEXT with the same levels passes',
+    headingVerdict(target.abs, translated) === null,
+  ]);
+  cases.push([
+    'a `#` line inside a code fence is not a heading',
+    headingVerdict(target.abs, fenced) === null,
+  ]);
+  cases.push([
+    'an added heading fires',
+    headingVerdict(target.abs, `${body}\n\n## Extra\n`) !== null,
+  ]);
+  cases.push([
+    'a locale page with no English source fires',
+    headingVerdict(join(CONTENT, 'docs', target.locale, '__selftest_orphan__.md'), enRaw) !== null,
+  ]);
+  cases.push([
+    'every scanned docs path is one the plugin classifies',
+    pages.every((p) => contentFileInfo(p.abs) !== null),
+  ]);
+  cases.push([
+    'a path outside the content tree is not classified',
+    contentFileInfo('/tmp/docs/de/x.md') === null,
+  ]);
+  const finding = headingVerdict(target.abs, `${body}\n\n## Extra\n`);
+  cases.push([
+    'a finding carries both level sequences',
+    !!finding &&
+      finding.en !== null &&
+      finding.found.endsWith('h2') &&
+      finding.found !== finding.en,
+  ]);
+  const control = realTreeControl(pages);
+  cases.push([
+    `the real-tree control fires both ways (${control.join('; ') || 'ok'})`,
+    control.length === 0,
+  ]);
+  cases.push([
+    'table rows count pipe-led lines only',
+    tableRows('| a |\n|---|\n| b |\ntext | x\n') === 3,
+  ]);
+
+  return summarizeControls(cases.map(([name, ok]) => ({ name, ok })));
 }
 
-console.log(
-  `✓ docs structure parity (${pairs.length} English/locale pairs, ` +
-    `${Object.keys(BASELINE).length} baselined document(s); control fired both ways)`
-);
+// ---------------------------------------------------------------- main
+
+function main(argv: string[]): number {
+  if (argv.includes('--selftest')) return selftest();
+
+  const byCollection = new Map<string, LocalePage[]>();
+  for (const c of Object.keys(FLOORS)) byCollection.set(c, localePages(c));
+  const all = [...byCollection.values()].flat();
+
+  // Control first, against the real tree: a blind instrument is a failure, never a pass.
+  const control = realTreeControl(all);
+  if (control.length > 0) {
+    console.error(
+      `✗ docs structure parity: the heading control did not behave, so the scan cannot be trusted:\n` +
+        control.map((c) => `    ${c}`).join('\n')
+    );
+    return 1;
+  }
+  for (const [c, pages] of byCollection) {
+    if (pages.length < FLOORS[c]) {
+      console.error(
+        `✗ docs structure parity: only ${pages.length} ${c} locale page(s) found (floor ${FLOORS[c]}).\n` +
+          '  The walk broke, and an unrun check is not a pass.'
+      );
+      return 1;
+    }
+  }
+  const unclassified = all.filter((p) => contentFileInfo(p.abs) === null);
+  if (unclassified.length > 0) {
+    console.error(
+      `✗ docs structure parity: ${unclassified.length} page(s) the heading plugin does not classify as content, ` +
+        `so it would skip them:\n${unclassified
+          .slice(0, 10)
+          .map((p) => `    ${p.abs}`)
+          .join('\n')}`
+    );
+    return 1;
+  }
+
+  const headingFindings: HeadingFinding[] = [];
+  for (const p of all) {
+    const f = headingVerdict(p.abs, readFileSync(p.abs, 'utf8'));
+    if (f) headingFindings.push(f);
+  }
+
+  const tableFindings: string[] = [];
+  let tablePairs = 0;
+  for (const p of byCollection.get('docs') ?? []) {
+    const enAbs = join(CONTENT, 'docs/en', p.filename);
+    if (!existsSync(enAbs)) continue; // the heading arm already reports the orphan
+    tablePairs++;
+    const a = tableRows(readFileSync(enAbs, 'utf8'));
+    const b = tableRows(readFileSync(p.abs, 'utf8'));
+    if (a !== b)
+      tableFindings.push(`    docs/${p.locale}/${p.filename}: ${b} table rows vs English ${a}`);
+  }
+
+  const shape =
+    [...byCollection].map(([c, pages]) => `${pages.length} ${c}`).join(', ') +
+    ` locale page(s), ${tablePairs} docs table pair(s); control fired both ways`;
+
+  if (headingFindings.length === 0 && tableFindings.length === 0) {
+    console.log(`✓ docs structure parity (${shape})`);
+    return 0;
+  }
+
+  if (headingFindings.length > 0) {
+    const byDoc = new Map<string, HeadingFinding[]>();
+    for (const f of headingFindings) {
+      const doc = f.page.replace(
+        new RegExp(`^packages/www/src/content/(docs|blog)/${LOCALE_FORM}/`),
+        '$1/en/'
+      );
+      byDoc.set(doc, [...(byDoc.get(doc) ?? []), f]);
+    }
+    console.error(
+      `✗ docs structure parity: ${headingFindings.length} locale page(s) the build's heading plugin ` +
+        `(packages/www/src/plugins/rehype-stable-heading-ids.mjs) rejects, across ${byDoc.size} English source(s):`
+    );
+    for (const [doc, list] of [...byDoc].sort((x, y) => x[0].localeCompare(y[0]))) {
+      const enSeq = list[0].en;
+      console.error(`\n  ${doc}`);
+      if (enSeq !== null) console.error(`    en: ${enSeq}`);
+      for (const f of list) {
+        const loc = new RegExp(`/(${LOCALE_FORM})/[^/]+$`).exec(f.page)?.[1] ?? '??';
+        console.error(
+          f.en === null
+            ? `    ${f.page}: ${f.message.split('\n')[0]}`
+            : `    ${loc}: ${f.found}   (${f.page})`
+        );
+      }
+    }
+    console.error(
+      '\n  Each page above FAILS the Astro build and dev server: heading ids are assigned by position\n' +
+        '  from the English source. Give the translation the same sections, at the same levels, as\n' +
+        '  the English page (usually a section added to English that the locale does not have yet).\n' +
+        '  Do not exempt a page here: the build would still refuse it.'
+    );
+  }
+  if (tableFindings.length > 0) {
+    console.error(
+      `\n✗ docs structure parity: ${tableFindings.length} docs locale page(s) with a different table row count:\n` +
+        tableFindings.join('\n') +
+        '\n  A locale with fewer rows is a locale missing content; translate the missing rows.'
+    );
+  }
+  console.error(
+    `\n  (${shape}; ${headingFindings.length} heading, ${tableFindings.length} table finding(s))`
+  );
+  return 1;
+}
+
+exitWithMainIfEntryPoint(import.meta.filename, main);

@@ -5,12 +5,12 @@ THE CLONE. This is the backup twin of the `vm:check` pair: `rediacc_ci.proof.sur
 WHAT IS TOUCHED. Three path tables, one per repository, each entry either a directory prefix (ending in `/`) or an `fnmatch` pattern (`*` crosses `/`):
 
   CONSOLE_PATHS   the CLI backup commands and services, and the drill modules whose runs the receipt vouches for (the legs, their real-renet half, the round trip and the on-premise half; only `backup` and `backup_onprem` write it, see WHO WRITES IT)
-  RENET_PATHS     relative to private/renet: the backup, datastore and prune commands, the chunk store, delta, datastore, coldbackup, backupstate and prune packages, go.mod and go.sum
-  ACCOUNT_PATHS   relative to private/account: the backup routes, services and DTO, their migrations, `src/entry/on-premise.ts` (the I7 boot) and `src/routes/test.ts` (the session-TTL seam that legs t and u drive)
+  RENET_PATHS     relative to private/renet: the backup, datastore and prune commands, the chunk store, delta, datastore, coldbackup, backupstate and prune packages, go.mod and go.sum; `renet_hit` also takes every glob of the `backup` area of `.ci/config/proof-tiers.json` (`RENET_AREA`), because that area is what makes vm:check read this receipt, and a path it watches that the key did not would let an old receipt vouch for code no drill ran
+  ACCOUNT_PATHS   relative to private/account: the backup routes, services and DTOs, their migrations, the on-premise entry and its env pin (`src/entry/on-premise*`, the I7 boot) with the route factory it mounts the backup routes through, the dev gateway the legs drive, and `src/routes/test.ts` (the session-TTL seam that legs t and u drive)
 
 Test files and documents are excluded through `rediacc_ci.proof.surfaces.excluded`, the same rule the vm-check trigger applies. A submodule whose gitlink moved is diffed inside the submodule; a range that cannot be computed is UNKNOWN, named in `Changed.unknown`, and counts as touched.
 
-THE KEY. A receipt admits a push when its tree IS the pushed tree, or when BOTH of these hold: its `inputs` digest equals the pushed tree's (version `backup-v1`: the sorted `ls-tree` lines of the console trigger files), and its two gitlinks equal the pushed tree's (`stale-gitlink` otherwise). The gitlinks are kept OUT of the digest on purpose: inside it a stale gitlink would read as `other-inputs`, and the gitlink rule would be a line no test could tell apart from the digest. A later commit outside the trigger keeps the key, so it costs no new drill run.
+THE KEY. A receipt admits a push when its tree IS the pushed tree, or when BOTH of these hold: its `inputs` digest equals the pushed tree's (version `backup-v1`: the sorted `ls-tree` lines of the console trigger files), and for each submodule either its gitlink equals the pushed tree's or `submodule_inputs` (version `backup-sub-v1`: the sorted `ls-tree` lines of that submodule's trigger files at the commit) is the same at both gitlinks (`stale-gitlink` otherwise, and also when either commit cannot be read in the local submodule: unknown is never equal). The trigger tables ARE the key, so a path whose change does not need a receipt cannot void one, and a path whose change needs one always does: a test-only or unrelated account or renet commit keeps the receipt, a backup route or chunk-store change voids it. The submodule digests are compared at judge time and kept OUT of `inputs` on purpose: inside it a stale gitlink would read as `other-inputs`, and the gitlink rule would be a line no test could tell apart from the digest. A later commit outside the trigger keeps the key, so it costs no new drill run.
 
 THE RECEIPT is `.ci/cache/backup-check/receipt.json`, archived as `<tree>.json` on every write (`.ci/cache/` is gitignored). Schema 1. A VERIFIED receipt names every leg of `REQUIRED_LEGS` in `legs` and carries `onprem: true` (the I7 variant: entry/on-premise.ts booted against RustFS with the S3 conformance probe passing); `validate` refuses a VERIFIED receipt short of either, so a partial run is recorded NOT_VERIFIED (class `legs-partial`) and never admits. `renet` and `account` each record `pointer` (the tree's gitlink), `checkout` (the submodule HEAD the drill ran against) and `modified` (uncommitted trigger-path edits in that checkout); a checkout that is not the pointer is `checkout-mismatch`, a modified one `modified-checkout`.
 
@@ -30,10 +30,13 @@ import dataclasses
 import datetime
 import fnmatch
 import hashlib
+import importlib
 import json
 import os
 import pathlib
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -42,7 +45,7 @@ from typing import TYPE_CHECKING, Any
 from rediacc_ci.proof import surfaces as vmt
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Sequence
+    from collections.abc import Callable, Iterable, Mapping, Sequence
 
 RENET_SUBMODULE = vmt.RENET_SUBMODULE
 ACCOUNT_SUBMODULE = vmt.ACCOUNT_SUBMODULE
@@ -79,21 +82,31 @@ RENET_PATHS = (
     "go.sum",
 )
 ACCOUNT_PATHS = (
-    "src/routes/backups.ts",
+    "src/routes/backup*",
     "src/services/backup*",
-    "src/dto/backup.dto.ts",
-    "src/entry/on-premise.ts",
+    "src/dto/backup*",
+    "src/entry/on-premise*",
+    "src/entry/dev-gateway.ts",
+    "src/routes/on-premise-index.ts",
     "src/routes/test.ts",
     "drizzle/*backup*",
 )
 DIGEST_VERSION = "backup-v1"
+SUB_DIGEST_VERSION = "backup-sub-v1"
+# The vm-check area whose legs read this receipt: every renet path it selects is a renet trigger path too.
+AREA = "backup"
+if AREA not in vmt.MAP.areas:
+    raise vmt.MapError(
+        f"{vmt.MAP_REL} has no tiers.vm.areas.{AREA}: the backup receipt's renet key would miss what vm:check reads it for"
+    )
+RENET_AREA = vmt.MAP.areas[AREA].globs
 
 SCHEMA = 1
 VERIFIED = "VERIFIED"
 FAILED = "FAILED"
 NOT_VERIFIED = "NOT_VERIFIED"
 STATUSES = (VERIFIED, FAILED, NOT_VERIFIED)
-# The RustFS drill legs a-l without the opt-in machine leg i (box J4: "legs a-l"); leg l is box J8. Legs n and o are the S5 and S12 isolation legs; legs p, q, r and s are the identity, retention, repair and store-behaviour legs; leg m is not required.
+# The RustFS drill legs a-l without the opt-in machine leg i (box J4: "legs a-l"); leg l is box J8. Legs n and o are the S5 and S12 isolation legs; legs p, q, r and s are the identity, retention, repair and store-behaviour legs; leg y is the restored app whose licence changes the lineage (migration 0242); leg m is not required.
 REQUIRED_LEGS = (
     "a",
     "b",
@@ -112,6 +125,7 @@ REQUIRED_LEGS = (
     "q",
     "r",
     "s",
+    "y",
 )
 CACHE_DIR = ".ci/cache/backup-check"
 LATEST = "receipt.json"
@@ -158,8 +172,10 @@ def console_hit(path: str) -> bool:
 
 
 def renet_hit(path: str) -> bool:
-    """`path` is relative to private/renet."""
-    return watched(path, RENET_PATHS) and not excluded(path)
+    """`path` is relative to private/renet: a `RENET_PATHS` entry or a glob of the proof-tiers `backup` area (`RENET_AREA`, console-relative)."""
+    if excluded(path):
+        return False
+    return watched(path, RENET_PATHS) or vmt.matches(f"{RENET_SUBMODULE}/{path}", RENET_AREA)
 
 
 def account_hit(path: str) -> bool:
@@ -264,6 +280,22 @@ def inputs_of_worktree(root: pathlib.Path) -> str | None:
 def inputs(root: pathlib.Path, tree: str | None = None) -> str | None:
     """The receipt key's digest: of `tree`, or of the worktree when `tree` is None."""
     return inputs_of_worktree(root) if tree is None else inputs_of_tree(root, tree)
+
+
+def submodule_inputs(root: pathlib.Path, sub: str, commit: str) -> str | None:
+    """sha256 (`backup-sub-v1`) over the sorted `git ls-tree -r <commit>` lines of `sub`'s trigger files, read in the local `sub` checkout. None when `sub` is not checked out, `commit` is empty, or the commit is not in its object store: unknown, which `_judge` never counts as equal."""
+    if not commit:
+        return None
+    subgit = vmt._submodule_git(root, sub)
+    if subgit is None or subgit(["cat-file", "-e", f"{commit}^{{commit}}"]) is None:
+        return None
+    out = subgit(["ls-tree", "-r", "-z", "--full-tree", commit])
+    if out is None:
+        return None
+    hit = _SUBMODULE_HIT[sub]
+    lines = [ln for ln in vmt._lines(out) if hit(vmt._tree_entry_path(ln))]
+    body = f"{SUB_DIGEST_VERSION} {sub}\n" + "".join(f"{ln}\n" for ln in sorted(lines))
+    return hashlib.sha256(body.encode()).hexdigest()
 
 
 def pointers_of_tree(root: pathlib.Path, tree: str) -> dict[str, str]:
@@ -427,6 +459,110 @@ def record(
         "finishedAt": finished_at,
     }
     return write(root, receipt)
+
+
+PUBLIC_KEYS = "private/account/.cache/public-keys.env"
+
+
+def without_commit(argv: Sequence[str]) -> list[str]:
+    """`argv` without `--commit <sha>`, for the run inside the pinned clone, which sits at that commit."""
+    out: list[str] = []
+    skip = False
+    for arg in argv:
+        if skip:
+            skip = False
+        elif arg == "--commit":
+            skip = True
+        else:
+            out.append(arg)
+    return out
+
+
+def pinned_run(
+    live: pathlib.Path,
+    name: str,
+    argv: Sequence[str],
+    commit: str,
+    *,
+    environ: Mapping[str, str] | None = None,
+    run: Callable[..., Any] = subprocess.run,
+) -> int | None:
+    """`drill <name> --commit <sha>`: run the drill in the kept clone that sits at `sha` and file the clone's receipt here. None when `live` itself sits at that commit, so the caller runs it in place.
+
+    A drill tests the code of the checkout it runs in. Until 2026-12-23 `--commit` only named the tree on the receipt while the servers ran this checkout's code; `record` then kept such a receipt from ever being VERIFIED, so an hour of drill proved nothing for either commit. The clone, its lock and its environment are those of `vm:check --commit` (vm_check.py `resolve_pin`), and the clone is moved to a commit by `npm run ci:quick -- --commit <sha>`.
+    """
+    vm_check = importlib.import_module("rediacc_ci.drills.vm_check")
+    env = os.environ if environ is None else environ
+    try:
+        sha = _pin(live, commit)
+    except ValueError as exc:
+        print(f"drill {name}: REFUSED: {exc}", file=sys.stderr)
+        return 2
+    if make_git(live)(["rev-parse", "HEAD"]) == sha:
+        return None
+    pin = vm_check.resolve_pin(live, sha, env)
+    if isinstance(pin, str):
+        print(f"drill {name}: REFUSED: {pin}", file=sys.stderr)
+        return 1
+    clone = pin[0]
+    lock = vm_check.hold_clone_lock(clone)
+    if isinstance(lock, str):
+        print(f"drill {name}: REFUSED: {lock}", file=sys.stderr)
+        return 1
+    try:
+        if vm_check.resolve_pin(live, sha, env) != pin:
+            print(
+                f"drill {name}: REFUSED: the kept clone moved while this run took its lock",
+                file=sys.stderr,
+            )
+            return 1
+        started = _iso(time.time())
+        print(f"drill {name}: running in {clone} at {sha[:12]}", file=sys.stderr)
+        child = vm_check.clone_environ(env, live, clone)
+        # The renet build of the CLI leg reads the account's PUBLIC keys from this untracked cache; the drill's isolated config directory holds no token to fetch them with. Every seeded tree gets the same copy.
+        keys = live / PUBLIC_KEYS
+        if keys.is_file():
+            (clone / PUBLIC_KEYS).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(keys, clone / PUBLIC_KEYS)
+        # The packages' `dist` is untracked, so a clone that was moved here still holds the build of the commit it came from.
+        for step in (
+            ["npm", "run", "-s", "build:packages"],
+            [str(clone / "run.sh"), "drill", name, *without_commit(argv)],
+        ):
+            rc = run(step, cwd=str(clone), env=child, check=False).returncode
+            if step[0] == "npm" and rc != 0:
+                print(
+                    f"drill {name}: REFUSED: build:packages exited {rc} in {clone}",
+                    file=sys.stderr,
+                )
+                return 1
+        why = publish_pinned(live, clone, sha, started)
+    finally:
+        vm_check.release_clone_lock(lock)
+    if why:
+        print(f"drill {name}: no receipt was filed here: {why}", file=sys.stderr)
+        return rc or 1
+    return rc
+
+
+def publish_pinned(live: pathlib.Path, clone: pathlib.Path, sha: str, started: str) -> str:
+    """File the receipt the clone's drill just wrote in `live`, unchanged, or say why not. It must name the tree of `sha` and have ended after `started`: an older receipt in the clone says nothing about this run."""
+    receipt = read_latest(clone)
+    if not isinstance(receipt, dict):
+        return "the clone holds no receipt"
+    tree = make_git(live)(["rev-parse", f"{sha}^{{tree}}"])
+    if not tree or receipt.get("tree") != tree:
+        return (
+            f"the clone's receipt names tree {str(receipt.get('tree'))[:12]}, not {str(tree)[:12]}"
+        )
+    if str(receipt.get("finishedAt") or "") < started:
+        return "the clone's receipt is older than this run"
+    path = write(live, receipt)
+    print(
+        f"backup-check: receipt {receipt.get('status')} for tree {tree[:12]} filed at {path}",
+        file=sys.stderr,
+    )
+    return ""
 
 
 LEGS_HALF = "legs"
@@ -631,8 +767,26 @@ class Verdict:
     receipt: dict[str, Any] | None = None
 
 
+def _stale_pointer(root: pathlib.Path, sub: str, have: object, want: str) -> str:
+    """Why the receipt's `sub` gitlink `have` does not stand for the pushed `want`, or "" when it does: the same gitlink, or the same trigger-file digest at both commits."""
+    if have == want:
+        return ""
+    old = submodule_inputs(root, sub, have) if isinstance(have, str) else None
+    new = submodule_inputs(root, sub, want)
+    if old is None or new is None:
+        missing = [str(c or "none")[:12] for c, d in ((have, old), (want, new)) if d is None]
+        return f"and the backup paths at {', '.join(missing)} cannot be read in the local {sub}, so they are UNCHECKED"
+    if old != new:
+        return "and the backup paths differ between them"
+    return ""
+
+
 def _judge(
-    receipt: dict[str, Any], tree: str, digest: str | None, pointers: dict[str, str]
+    root: pathlib.Path,
+    receipt: dict[str, Any],
+    tree: str,
+    digest: str | None,
+    pointers: dict[str, str],
 ) -> Verdict:
     status = receipt["status"]
     reason = receipt.get("reason") or {}
@@ -653,11 +807,12 @@ def _judge(
     for sub, want in pointers.items():
         name = sub.rsplit("/", 1)[-1]
         have = (receipt.get(name) or {}).get("pointer")
-        if have != want:
+        why = _stale_pointer(root, sub, have, want)
+        if why:
             return Verdict(
                 False,
                 "stale-gitlink",
-                f"the VERIFIED receipt ran {sub} {str(have)[:12]}, and tree {tree[:12]} points at {want[:12] or 'none'}",
+                f"the VERIFIED receipt ran {sub} {str(have)[:12]}, and tree {tree[:12]} points at {want[:12] or 'none'}, {why}",
                 receipt,
             )
     if receipt["tree"] != tree and not (bool(digest) and receipt["inputs"] == digest):
@@ -690,11 +845,11 @@ def _judge(
 
 
 def admit(root: pathlib.Path, tree: str, digest: str | None, pointers: dict[str, str]) -> Verdict:
-    """The verdict for pushing `tree`, whose console trigger digest is `digest` and whose gitlinks `pointers` the receipt must match. Any candidate that admits wins; otherwise the first candidate's refusal is returned."""
+    """The verdict for pushing `tree`, whose console trigger digest is `digest` and whose gitlinks `pointers` the receipt must match, or stand for through an equal `submodule_inputs` digest. Any candidate that admits wins; otherwise the first candidate's refusal is returned."""
     candidates = _candidates(root, tree)
     if not candidates:
         return Verdict(False, "no-receipt", f"no backup receipt exists for tree {tree[:12]}")
-    verdicts = [_judge(c, tree, digest, pointers) for c in candidates]
+    verdicts = [_judge(root, c, tree, digest, pointers) for c in candidates]
     for verdict in verdicts:
         if verdict.ok:
             return verdict

@@ -1,0 +1,382 @@
+{
+  "title": "Can your application run at another provider?",
+  "subtitle": "Copies at a second provider with Rediacc: what moves, how to test the switch, and what still needs a person.",
+  "audience": "For technical leads",
+  "date": "2026-12-25",
+  "language": "en",
+  "cover": {
+    "picture": {
+      "file": "two-providers.svg",
+      "alt": "Two providers side by side. At the first provider, your application runs. At the second provider, an encrypted copy waits. An arrow with the word copy goes from the first to the second. Below both is your side: the config with the keys, kept outside both providers. An arrow with a key goes from the config to each provider."
+    },
+    "heading": "In short",
+    "points": [
+      "A repository is an application with its data in one encrypted disk image. It runs on a Linux server with Rediacc, and it does not need the disk service of one provider.",
+      "You can copy it to a second provider, keep snapshots in a store, or move it while it runs.",
+      "A test restore on the second server does not touch the running application. Do it before you need it.",
+      "The switch is not automatic. A person starts the copy and changes the DNS record. Changes since the last copy can be lost.",
+      "A restore needs your config with the keys, and an account server that signs the license. Plan for both."
+    ]
+  },
+  "pages": [
+    {
+      "title": "A second provider is not yet a way out",
+      "lead": "Large providers have outages too. Ask which of your parts would fail together.",
+      "blocks": [
+        {
+          "type": "numbers",
+          "title": "Two incidents and one gap",
+          "items": [
+            {
+              "value": "14½ hours",
+              "text": "passed between the start and the end of a disruption in one US region of Amazon Web Services (AWS), on 19 and 20 October 2025. [^aws]"
+            },
+            {
+              "value": "7½ hours",
+              "text": "passed between the start and the end of an incident at Google Cloud on 12 June 2025. Most products worked again after about 3 hours. [^google]"
+            },
+            {
+              "value": "39%",
+              "text": "of data center operators check the systemic risk that comes from other companies. [^uptime]"
+            }
+          ],
+          "after": "These are the times of the providers. Not every service failed all the time. At AWS, servers that already ran stayed healthy, but for hours new ones could not be started. [^aws] So create the second server early. The survey had 310 answers on this question. [^uptime] The report also says that outages at cloud and internet providers were below their average in 2025. [^uptime]"
+        },
+        {
+          "type": "cards",
+          "title": "What matters",
+          "items": [
+            {
+              "title": "Where the copy is",
+              "text": "A copy at the same provider can share its outages, its account and its login."
+            },
+            {
+              "title": "What can read the copy",
+              "text": "If only one service can read it, you need this service on the worst day."
+            },
+            {
+              "title": "What else must work",
+              "text": "DNS, login and keys are easy to forget. They may run at the first provider."
+            },
+            {
+              "title": "When you last tried it",
+              "text": "Write down the date, how long it took, and what was missing."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "What the law says",
+          "caption": "The texts themselves, in plain words",
+          "head": ["Text", "What it says"],
+          "rows": [
+            [
+              "Data Act, Article 25(2)",
+              "A contract for a cloud service must let the customer change to another provider or to its own hardware. The notice is two months at most. The change then takes 30 days at most, with exceptions. [^dataact]"
+            ],
+            [
+              "Data Act, Article 29(1)",
+              "From 12 January 2027, the provider may not charge for this change. Fees for moving the data out are included. [^dataact]"
+            ],
+            [
+              "Data Act, Article 34(2)",
+              "If you use two services at the same time, a provider may still pass on its own costs for data that leaves, but not more. [^dataact]"
+            ],
+            [
+              "NIS2, Article 21(2)(c)",
+              "Essential and important entities need measures for business continuity, such as backups and disaster recovery. [^nis2]"
+            ],
+            [
+              "DORA, Article 28(8)",
+              "Financial entities need tested exit plans for ICT services that support critical or important functions. [^dora]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What moves, and what stays",
+      "lead": "Rediacc works with Linux servers. It treats a server at one provider like a server at another.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "The parts of one application",
+          "head": ["Part", "Where it is", "At the second provider"],
+          "rows": [
+            [
+              "Data, compose file and container images",
+              "Inside the repository, in one encrypted disk image",
+              "They come with every copy"
+            ],
+            [
+              "Repository key",
+              "In your config",
+              "`rdc` uses it for the restore. The key does not travel with the copy"
+            ],
+            [
+              "Secrets that you stored in Rediacc",
+              "In your config, per repository",
+              "You set them again for a restored repository"
+            ],
+            ["Server, network and IP address", "At the provider", "You create them there"],
+            ["Domain", "At your DNS provider", "You point it to the new server"],
+            [
+              "Database or queue that the provider runs for you",
+              "At the provider, outside the repository",
+              "It does not come along. You need your own plan for it"
+            ]
+          ]
+        },
+        {
+          "type": "commands",
+          "title": "Add a server that you created at the second provider",
+          "lines": [
+            "rdc machine add server-2 --ip 203.0.113.20 --user deploy",
+            "rdc machine setup server-2",
+            "rdc machine health server-2"
+          ],
+          "after": "The server needs a supported Linux on `x86_64` and a user with `sudo` rights. [Supported systems](${WK_SITE_ORIGIN}/en/docs/requirements)."
+        },
+        {
+          "type": "commands",
+          "title": "Or let rdc create the server",
+          "intro": "This needs OpenTofu on your computer and an SSH key in the config.",
+          "lines": [
+            "export HCLOUD_TOKEN=<api-token>",
+            "rdc provider add second-cloud --provider hetznercloud/hcloud \\",
+            "  --token-env HCLOUD_TOKEN",
+            "rdc machine provision server-2 --provider second-cloud"
+          ],
+          "after": "Only a few providers are tested for this command. The settings for AWS, Azure and Google Cloud are not tested yet. Create the server there with the tools of the provider and use the first way. [All steps](${WK_SITE_ORIGIN}/en/docs/setup-cloud-provisioning)."
+        },
+        {
+          "type": "note",
+          "title": "Keep the config outside the first provider",
+          "text": "Without the repository key, nobody can open a copy. Turn on config storage with `rdc vault enable`, or keep a protected copy of the config file at another place. If the only config is on a server at the first provider, it fails together with this provider."
+        }
+      ]
+    },
+    {
+      "title": "Three ways to the second provider",
+      "lead": "Two ways make a copy. The third one moves the application.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Choose by the problem that you want to solve",
+          "head": ["Way", "What happens", "Good for", "Does the application stop?"],
+          "rows": [
+            [
+              "Copy with `rdc repo push`",
+              "The encrypted image goes over SSH from server to server. Later runs send only changed blocks",
+              "The current state on a second server",
+              "No"
+            ],
+            [
+              "Snapshot with `rdc backup snapshot`",
+              "Changed parts go to a backup store. Each snapshot can be restored directly",
+              "Several points in time, and a restore when the first server is gone",
+              "No. With `--cold` it stops for a short time"
+            ],
+            [
+              "Move with `rdc repo migrate`",
+              "Most data is copied while the application runs. Then it stops, the rest follows, and it starts on the new server",
+              "A planned change of provider",
+              "Yes, for the last part"
+            ]
+          ]
+        },
+        {
+          "type": "commands",
+          "title": "Copy from server to server",
+          "lines": [
+            "rdc repo push my-app --to server-2",
+            "# The copy is not a running application. Restore it into one",
+            "# Wait until no push of it to server-2 runs any more",
+            "rdc backup restore my-app@server-2 -m server-2 --as my-app-copy"
+          ]
+        },
+        {
+          "type": "commands",
+          "title": "Send snapshots to a store by a plan",
+          "intro": "The store can be the one that Rediacc hosts or a bucket of your own with an S3 interface. The Free plan has no hosted store. Choose a bucket that is not at the provider of the server. An owner or admin registers it once through the account API.",
+          "lines": [
+            "rdc backup strategy set daily --destination offsite --target second-store \\",
+            "  --cron \"0 2 * * *\" --mode hot --enable",
+            "rdc backup strategy bind daily --machine server-1",
+            "rdc backup schedule -m server-1"
+          ],
+          "after": "A plan can have several destinations. Each one is a copy of its own. [Backup destinations](${WK_SITE_ORIGIN}/en/docs/backup-destinations)."
+        },
+        {
+          "type": "commands",
+          "title": "Move the application",
+          "lines": ["rdc repo migrate my-app@server-1 --to server-2 --keep-source"],
+          "after": "Both servers must work, so this is no answer to an outage. Without `--keep-source`, the images on the first server are deleted after the move. The move updates the DNS of automatic addresses, but not your own domain."
+        }
+      ]
+    },
+    {
+      "title": "Test the switch before you need it",
+      "lead": "A plan is worth little until somebody has tried it. This test leaves the running application alone.",
+      "blocks": [
+        {
+          "type": "commands",
+          "title": "A test restore at the second provider",
+          "lines": [
+            "# List the snapshots and choose a whole id. Forks are in the list too",
+            "rdc backup manifests my-app -o json",
+            "# Restore it on the second server under another name",
+            "rdc backup restore my-app@server-1 -m server-2 --as my-app-drill --at <snapshot-id>",
+            "# Give the copy test secrets, then start it",
+            "rdc repo secret set my-app-drill --key DB_PASSWORD --value - --current \"\"",
+            "rdc repo up my-app-drill",
+            "# Check the data, write down the time, then delete the copy",
+            "rdc repo delete my-app-drill --yes"
+          ],
+          "after": "Before it places the image, the restore opens it with the key from your config. Secrets stored in Rediacc do not come along. Passwords inside the data do, so make sure that the copy cannot send real mail or start real payments."
+        },
+        {
+          "type": "steps",
+          "title": "If the first provider is down",
+          "items": [
+            "**Restore by snapshot id.** With a time instead of an id, `rdc` may have to ask the server that is down.",
+            "**Set the secrets, then start** with `rdc repo up`. Keep the secrets in a password manager too.",
+            "**Change the DNS record of your domain.** An address that contains the name of the server is a new one on the new server.",
+            "**Stop the old copy when the provider is back.** Else two copies take orders, and `rdc` does not join their data."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "What a restore depends on",
+          "caption": "Look at each line and ask where it runs",
+          "head": ["What must work on this day", "Where it runs", "If it does not work"],
+          "rows": [
+            [
+              "`rdc` and your config",
+              "On your computer or your own command service",
+              "No restore. A second person needs access too"
+            ],
+            [
+              "Account server",
+              "At Cloudflare, or on your own server",
+              "A restore gets no license and no addresses for the store, so it waits. Running applications go on"
+            ],
+            [
+              "Backup store",
+              "At Cloudflare, or in your bucket",
+              "No restore from this store. A second destination helps"
+            ],
+            ["DNS", "At your DNS provider", "Users do not find the new server"]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Limits, questions and sources",
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What this does not do",
+          "items": [
+            "**It does not switch by itself.** Rediacc does not watch the provider and does not start the copy for you.",
+            "**It is not continuous replication.** Changes since the last copy or snapshot can be lost. Each repository is copied for itself, so two applications can have different times.",
+            "**It does not replace services of the provider.** Databases, queues and file stores that the provider runs stay there.",
+            "**It adds a dependence on us.** A restore needs the account server. Ours runs at Cloudflare, a US company. You can run it on your own server, at a third place.",
+            "**It costs money and work.** You pay for the second server and the store. Providers may charge for data that leaves.",
+            "**The hosted web console opens keys while it works.** `rdc` on your own computer does not need it. [What it opens](${WK_SITE_ORIGIN}/en/docs/security-model-console).",
+            "**It does not fulfil a law for you.** You also choose in which country the copy is."
+          ]
+        },
+        {
+          "type": "questions",
+          "title": "Ask every vendor, and us too",
+          "items": [
+            {
+              "question": "To which providers can you restore, not only back up from?",
+              "why": "Ask for the list of targets."
+            },
+            {
+              "question": "Who tried it last, when, and how long did it take?",
+              "why": "Ask for the record of your own data, not of a demo."
+            },
+            {
+              "question": "Which of your services must work during a restore?",
+              "why": "Ask where each of them runs."
+            },
+            {
+              "question": "Can we read the copy without your software?",
+              "why": "Ask for the steps and try them."
+            },
+            {
+              "question": "What do we have to do by hand?",
+              "why": "DNS, secrets and network are the usual answers."
+            },
+            {
+              "question": "What does it cost to move all our data out?",
+              "why": "Ask for the price of a full restore."
+            }
+          ]
+        },
+        {
+          "type": "sources",
+          "title": "Sources"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "aws",
+      "title": "Summary of the Amazon DynamoDB Service Disruption in the Northern Virginia (US-EAST-1) Region",
+      "publisher": "Amazon Web Services",
+      "year": "2025",
+      "url": "https://aws.amazon.com/message/101925/",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "google",
+      "title": "Google Cloud Service Health, incident of 12 June 2025: Multiple GCP products are experiencing Service issues",
+      "publisher": "Google Cloud",
+      "year": "2025",
+      "url": "https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "uptime",
+      "title": "Annual outage analysis 2026",
+      "publisher": "Uptime Institute",
+      "year": "2026",
+      "place": "pages 14 and 25",
+      "url": "https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/2026.AnnualOutageAnalysis.pdf",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "dataact",
+      "title": "Regulation (EU) 2023/2854, Data Act",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2023",
+      "place": "Articles 2, 25, 29 and 34",
+      "url": "https://eur-lex.europa.eu/eli/reg/2023/2854/oj/eng",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "nis2",
+      "title": "Directive (EU) 2022/2555, NIS2 Directive",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2022",
+      "place": "Article 21",
+      "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj/eng",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "dora",
+      "title": "Regulation (EU) 2022/2554, Digital Operational Resilience Act",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2022",
+      "place": "Article 28",
+      "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj/eng",
+      "read": "2026-12-25"
+    }
+  ],
+  "facts": []
+}

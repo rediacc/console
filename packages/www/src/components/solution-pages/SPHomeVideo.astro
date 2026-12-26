@@ -9,9 +9,15 @@
  * (`solution-video.css`, `solution-pages.css`) without wrapping in
  * `.sp-hero-split`, so the desktop two-column grid those rules pair with
  * never applies here.
+ *
+ * Phase 5 of the cyber redesign (2026-12-13): the poster sits in a window (ProductFrame, browser variant: the
+ * border, the 12px radius and the soft shadow of the hero's ProductStage frame, with the three-dot header), so
+ * the film reads as part of the product pictures rather than a bare player. The player itself still opens in
+ * the theater overlay on the first click (scripts/video-theater.ts).
  */
 import type { Language } from '../../i18n/types';
 import { createTranslator } from '../../i18n/utils';
+import ProductFrame from '../visual/ProductFrame.astro';
 import SPSolutionVideo from './SPSolutionVideo.astro';
 
 interface Props {
@@ -24,12 +30,14 @@ const { t } = createTranslator(lang);
 
 <section class="sp-home-video">
   <div class="sp-home-video-inner sp-hero-media">
-    <SPSolutionVideo lang={lang} slug="home" />
+    <ProductFrame variant="browser" title={t('home.video.title', 'How Rediacc works')} class="sp-home-video-frame">
+      <SPSolutionVideo lang={lang} slug="home" />
+    </ProductFrame>
   </div>
   {/* Reuses the install page's string (pages.install.hero.downloadsLink), so no new key. */}
   <p class="sp-home-video-note">
     <a class="sp-home-video-link" href={`/${lang}/downloads`}>
-      {t('pages.install.hero.downloadsLink')} &rarr;
+      {t('pages.install.hero.downloadsLink')} <span class="link-arrow" aria-hidden="true">&rarr;</span>
     </a>
   </p>
 </section>
@@ -39,9 +47,33 @@ const { t } = createTranslator(lang);
     padding: 0 var(--space-12) var(--space-16);
   }
 
+  /* About 760px wide, the window as tall as its poster (16:9, on a phone 4:3) plus the header (F5 review, item 8: at 960px the
+     poster's own white ground read as a tall empty area). */
   .sp-home-video-inner {
-    max-width: 48rem;
+    max-width: 760px;
     margin: 0 auto;
+  }
+
+  /* The ProductStage frame's radius (stage.css .st-stage__frame); the poster fills the window edge to edge. */
+  .sp-home-video-inner :global(.sp-home-video-frame) {
+    border-radius: var(--radius-md);
+  }
+
+  .sp-home-video-inner :global(.sp-home-video-frame .vk-frame__body) {
+    padding: 0;
+  }
+
+  .sp-home-video-inner :global(.sp-home-video-frame .video-player-mount) {
+    aspect-ratio: 16 / 9;
+    max-width: none;
+    border-radius: 0;
+  }
+
+  /* A phone's poster is 4:3 here as everywhere (solution-video.css): a headline, the disc and a drawing need the height. */
+  @media (max-width: 640px) {
+    .sp-home-video-inner :global(.sp-home-video-frame .video-player-mount) {
+      aspect-ratio: 4 / 3;
+    }
   }
 
   .sp-home-video-note {

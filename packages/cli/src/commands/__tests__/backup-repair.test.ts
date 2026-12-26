@@ -57,6 +57,8 @@ vi.mock('../../utils/repo-executor.js', () => ({
 }));
 vi.mock('../../utils/repo-target.js', () => ({
   resolveRepoRef: vi.fn().mockResolvedValue({ repoKey: 'shop', machineName: 'm1' }),
+}));
+vi.mock('../../utils/repo-ref-local.js', () => ({
   resolveRepoRefLocal: vi.fn().mockResolvedValue({ repoKey: 'shop' }),
 }));
 vi.mock('../backup-storage-browse.js', () => ({
@@ -65,7 +67,11 @@ vi.mock('../backup-storage-browse.js', () => ({
   runBrowseAt: vi.fn(),
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
-  configService: { removeRepository: mocks.removeRepository },
+  configService: {
+    getRepository: () => Promise.resolve({ repositoryGuid: 'g-copy' }),
+    removeRepository: mocks.removeRepository,
+    getRepositoryKey: (ref: string) => Promise.resolve(ref),
+  },
 }));
 
 import { registerBackupRepair } from '../backup-repair.js';
@@ -73,11 +79,17 @@ import { registerBackupRepair } from '../backup-repair.js';
 const H = (c: string) => c.repeat(64);
 const byText = (a: string, b: string) => a.localeCompare(b);
 
-/** The server's chunk-verify pages: one page carrying `missing` and `corrupt`. */
+/** The server's finished chunk-verify job, its one page carrying `missing` and `corrupt`. */
 function verifyPage(missing: string[], corrupt: string[]) {
   return {
-    subscriptionId: 's1',
-    chunks: { lineageGuid: 'lineage-1', checked: 10, missing, corrupt, nextAfter: null },
+    job: {
+      id: 'job-1',
+      status: 'done',
+      error: null,
+      verify: { checked: 10 },
+      findings: [{ step: 0, missing, corrupt }],
+      moreFindings: false,
+    },
   };
 }
 
@@ -284,7 +296,8 @@ describe('a salvage that placed a damaged image', () => {
     await import('../backup.js');
     const { resolveStepHandler } = await import('../../services/jobs/steps.js');
     const rollback = await resolveStepHandler('rollbackRestoreRegistration');
-    const base = { jobId: 'j', machine: 'm1', params: { repo: 'copy' }, state: 'failed' as const };
+    const params = { repo: 'copy', guid: 'g-copy' };
+    const base = { jobId: 'j', machine: 'm1', params, state: 'failed' as const };
     await rollback({ ...base, output: damaged });
     expect(mocks.removeRepository).not.toHaveBeenCalled();
     await rollback({
@@ -292,8 +305,9 @@ describe('a salvage that placed a damaged image', () => {
       output: JSON.stringify({ cellsTotal: 1, chunksFetched: 0, status: 'failed' }),
     });
     expect(mocks.removeRepository).toHaveBeenCalledTimes(1);
+    // Without its log nobody knows whether a damaged copy was placed.
     await rollback({ ...base, output: undefined });
-    expect(mocks.removeRepository).toHaveBeenCalledTimes(2);
+    expect(mocks.removeRepository).toHaveBeenCalledTimes(1);
   });
 
   it('reports every hole by byte range and the LUKS header warning', async () => {

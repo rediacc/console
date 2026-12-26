@@ -20,7 +20,7 @@ vi.mock('../../utils/local-execution-failures.js', () => ({
 
 const { settleRepoJob } = await import('../repo-job-outcome.js');
 
-const steps = (failed: string[]) => ({ heldElsewhere: [], failed, deferred: [] });
+const steps = (failed: string[]) => ({ heldElsewhere: [], failed, deferred: [], open: [] });
 const finished = (success: boolean, failed: string[] = []) =>
   ({
     kind: 'finished',

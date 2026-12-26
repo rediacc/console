@@ -1,0 +1,185 @@
+{
+  "captchaRequired": "Suorita captcha-varmistus.",
+  "captchaUnavailable": "Varmistusta ei voitu ladata: tarkista yhteys ja mahdollinen mainosten esto.",
+  "captchaRetry": "Lataa varmistus uudelleen",
+  "common": {
+    "buttons": {
+      "close": "Sulje"
+    },
+    "close": "Sulje",
+    "search": {
+      "placeholder": "Hae dokumentaatiosta, ratkaisuista, ominaisuuksista...",
+      "searching": "Haetaan...",
+      "noResults": "Tuloksia ei löytynyt",
+      "closeModal": "Sulje haku",
+      "suggestions": {
+        "title": "Kokeile:",
+        "differentKeywords": "Muita hakusanoja tai lyhyempiä termejä",
+        "checkSpelling": "Kirjoitusasun tarkistamista",
+        "browseSolutions": "Ratkaisut-sivun selaamista",
+        "contactSupport": "Yhteydenottoa tukitiimiimme"
+      },
+      "results": "Hakutulokset",
+      "unavailable": "Haku ei ole käytettävissä",
+      "unavailableMessage": "Hakemiston lataaminen ei onnistunut. Päivitä sivu, ja jos ongelma jatkuu, ota yhteyttä tukeen."
+    }
+  },
+  "contactModal": {
+    "title": "Ota yhteyttä",
+    "description": "Onko sinulla kysyttävää tai haluatko keskustella hankkeesta? Lähetä meille viesti.",
+    "fields": {
+      "name": "Nimi",
+      "namePlaceholder": "Nimesi",
+      "email": "Sähköposti",
+      "emailPlaceholder": "sina@yritys.fi",
+      "subject": "Aihe",
+      "message": "Viesti",
+      "messagePlaceholder": "Kerro hankkeestasi tai kysymyksestäsi..."
+    },
+    "subjects": {
+      "general": "Yleinen tiedustelu",
+      "technical": "Tekninen tuki",
+      "partnership": "Kumppanuus",
+      "disasterRecovery": "Katastrofipalautus",
+      "other": "Muu"
+    },
+    "submit": "Lähetä viesti",
+    "sending": "Lähetetään...",
+    "success": "Viesti lähetetty! Vastaamme 48 tunnin kuluessa.",
+    "error": "Jokin meni vikaan. Yritä uudelleen.",
+    "close": "Sulje",
+    "errorRequiredFields": "Täytä nimi, sähköposti ja viesti."
+  },
+  "navigation": {
+    "blog": "Blogi",
+    "docs": "Dokumentaatio",
+    "search": "Hae",
+    "selectLanguage": "Valitse kieli"
+  },
+  "newsletter": {
+    "description": "Yksi lyhyt sähköposti kuukaudessa. Tuoteuutisia ja vinkkejä omaan ylläpitoon.",
+    "errorGeneric": "Jokin meni vikaan. Yritä uudelleen.",
+    "errorRequiredEmail": "Anna sähköpostiosoitteesi.",
+    "pageDescription": "Lyhyt sähköposti kerran kuussa. Uusia ominaisuuksia, vinkkejä omaan ylläpitoon ja kantapään kautta opittuja asioita.",
+    "pageTitle": "Pysy ajan tasalla",
+    "placeholder": "Sähköpostiosoitteesi",
+    "privacyNote": "Kunnioitamme yksityisyyttäsi. Voit lopettaa tilauksen milloin tahansa.",
+    "returnPopup": {
+      "title": "Haluatko opastetun esittelyn?",
+      "description": "Tilaa tuotepäivitykset ja varaa tiimiltämme henkilökohtainen käyttöönottotapaaminen.",
+      "cta": "Tilaa ja varaa aika",
+      "close": "Sulje ponnahdusikkuna",
+      "note": "Käytämme sähköpostiosoitettasi tuotepäivitysten lähettämiseen. Voit lopettaa tilauksen milloin tahansa."
+    },
+    "roiGate": {
+      "title": "Hanki yksityiskohtainen ROI-raportti",
+      "description": "Anna sähköpostiosoitteesi, niin näet koko kustannuserittelyn ja säästöanalyysin.",
+      "unlock": "Näytä raportti"
+    },
+    "subscribe": "Tilaa",
+    "successMessage": "Vahvista tilaus sähköpostiisi lähetetystä viestistä.",
+    "title": "Uutiskirje"
+  },
+  "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "Alberta",
+        "british-columbia": "Brittiläinen Kolumbia",
+        "manitoba": "Manitoba",
+        "new-brunswick": "New Brunswick",
+        "newfoundland-and-labrador": "Newfoundland ja Labrador",
+        "northwest-territories": "Luoteisterritoriot",
+        "nova-scotia": "Nova Scotia",
+        "nunavut": "Nunavut",
+        "ontario": "Ontario",
+        "prince-edward-island": "Prinssi Edwardin saari",
+        "quebec": "Quebec",
+        "saskatchewan": "Saskatchewan",
+        "yukon": "Yukon",
+        "crimea": "Krim",
+        "donetsk": "Donetskin alue",
+        "kherson": "Hersonin alue",
+        "luhansk": "Luhanskin alue",
+        "zaporizhzhia": "Zaporižžjan alue",
+        "occupied": "muut miehitetyt alueet",
+        "north": "pohjoisosa"
+      },
+      "choice": {
+        "guessed": "Päätelty yhteytesi perusteella. Vaihda se, jos se on väärä.",
+        "placeholder": "Valitse"
+      }
+    },
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Ota yhteys myyntiin"
+        }
+      }
+    },
+    "solutionPages": {
+      "leadMagnetButton": {
+        "title": "Hanki tekninen katsaus",
+        "description": "Maksuton PDF teknisille vastuuhenkilöille: 6 sivua, englanniksi. Lähetämme linkin sähköpostilla.",
+        "buttonLabel": "Lataa katsaus",
+        "dismissLabel": "Ohita"
+      },
+      "leadMagnetModal": {
+        "title": "Hanki tekninen katsaus",
+        "description": "Anna työsähköpostisi. Lähetämme linkin PDF-tiedostoon, joka on englanniksi.",
+        "emailLabel": "Työsähköposti",
+        "emailPlaceholder": "you@company.com",
+        "submitLabel": "Lähetä minulle PDF",
+        "sendingLabel": "Lähetetään...",
+        "successTitle": "PDF on tulossa",
+        "successBody": "Avasimme sen uuteen välilehteen ja lähetimme linkin sähköpostilla. Tämä ikkuna sulkeutuu hetken kuluttua.",
+        "errorGeneric": "Jokin meni vikaan. Yritä uudelleen tai ota yhteyttä osoitteeseen support@rediacc.com.",
+        "captchaRequired": "Suorita captcha-varmistus.",
+        "captchaUnavailable": "Varmistusta ei voitu ladata: tarkista yhteys ja mahdollinen mainosten esto.",
+        "captchaRetry": "Lataa varmistus uudelleen",
+        "disclaimer": "Lähetämme yhden sähköpostin, jossa on linkki, ja toisen, jossa kysymme, haluatko uutiskirjeemme.",
+        "closeLabel": "Sulje",
+        "errorRequiredEmail": "Anna sähköpostiosoitteesi."
+      }
+    }
+  },
+  "placeMenu": {
+    "title": "Sijainti ja kieli",
+    "location": "Sijainti",
+    "language": "Kieli",
+    "currency": "Valuutta",
+    "noMatch": "Mitään ei löytynyt",
+    "stored": "Säilytämme valintasi tällä laitteella.",
+    "loading": "Ladataan",
+    "failed": "Valikko ei latautunut. Tarkista yhteys ja yritä uudelleen, tai valitse kieli tästä."
+  },
+  "regionPicker": {
+    "title": "Valitse tilisi alue",
+    "subtitle": "Tilisi, laskutuksesi ja konfiguraatiosi säilytetään valitsemallasi alueella.",
+    "reassurance": "Sovelluksesi ja niiden tiedot toimivat omilla palvelimillasi. Myös Rediaccin ylläpitämät varmuuskopiot säilytetään alueella.",
+    "footer": "Valitse sinua lähin alue tai organisaatiosi edellyttämä alue.",
+    "footerNote": "Tätä ei voi muuttaa rekisteröitymisen jälkeen.",
+    "resolving": "Etsitään aluettasi...",
+    "countdown": "Siirryt alueelle {{region}}. Aikaa jäljellä: {{seconds}} s.",
+    "countdownAnnounce": "Siirryt alueelle {{region}}. Aikaa jäljellä sekunteina: {{seconds}}. Jää tälle sivulle valitsemalla Peruuta tai valitse toinen alue kohdasta Vaihda alue.",
+    "cancel": "Peruuta",
+    "change": "Vaihda alue",
+    "enterprise": "Enterprise-asiakas?",
+    "lookup": {
+      "description": "Anna työsähköpostisi, niin etsimme organisaatiosi kirjautumisen.",
+      "label": "Työsähköposti",
+      "placeholder": "sina@yritys.fi",
+      "privacy": "Alueesi etsimiseen lähetetään vain verkkotunnus. Sähköpostiosoitteesi ainoastaan esitäytetään kirjautumissivulle.",
+      "submit": "Jatka",
+      "checking": "Tarkistetaan...",
+      "back": "Takaisin alueisiin",
+      "invalid": "Anna yrityksen verkkotunnus, esimerkiksi yritys.fi.",
+      "miss": "Tälle verkkotunnukselle ei löytynyt yrityskirjautumista. Valitse sen sijaan alue.",
+      "error": "Haku ei ole juuri nyt käytettävissä. Valitse sen sijaan alue."
+    }
+  },
+  "video": {
+    "player": {
+      "chapters": "Luvut"
+    }
+  }
+}

@@ -33,7 +33,13 @@ vi.mock('../../services/config/config-resources.js', () => ({
     addRepository: mockAddRepository,
     removeRepository: mockRemoveRepository,
     allocateNetworkId: vi.fn().mockResolvedValue(4242),
-    getRepository: (ref: string) => Promise.resolve(ref === 'src' ? mockSource.current : undefined),
+    // The source, else the entry that the restore itself has registered.
+    getRepository: (ref: string) =>
+      Promise.resolve(
+        ref === 'src'
+          ? mockSource.current
+          : mockAddRepository.mock.calls.findLast(([key]) => key === ref)?.[1]
+      ),
     listRepositories: vi.fn().mockResolvedValue([]),
   },
 }));
@@ -72,11 +78,8 @@ vi.mock('../repo-backup-list.js', () => ({
 vi.mock('../../services/repo/repo-key-deployment.js', () => ({
   deployRepoKeyIfNeeded: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('../../utils/agent-guard.js', () => ({
-  assertAgentRepoCreate: vi.fn().mockResolvedValue(undefined),
-}));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: new Proxy({}, { get: (_t, p) => String(p) }),
 }));
 vi.mock('../_validate.js', () => ({ assertMachineExists: vi.fn().mockResolvedValue(undefined) }));
@@ -185,6 +188,8 @@ describe('backup restore (pull route) licenses the minted GUID before backup_pul
     expect(params.repositoryGuid).toBe(mintedGuid());
     expect(params.repositoryGuid).not.toBe(SOURCE_GUID);
     expect(params.requestedSizeGb).toBe(7);
+    // Own data coming back, told by its origin: the minted GUID says nothing about it.
+    expect(params).toMatchObject({ purpose: 'restore', restoredFrom: SOURCE_GUID });
     // Measured on the SOURCE machine, for the SOURCE image.
     expect(mockMeasure).toHaveBeenCalledWith({ name: 'm1' }, SOURCE_GUID, [undefined, '/mnt/m1']);
     const pullAt = fnCalls().indexOf('backup_pull');
@@ -192,9 +197,10 @@ describe('backup restore (pull route) licenses the minted GUID before backup_pul
       mockExecute.mock.invocationCallOrder[pullAt]
     );
     expect(fnCalls().filter((f) => f === 'backup_pull')).toHaveLength(1);
-    // Every lease is released: the route probe's, the licence context's and the size measure's.
+    // Every lease is released: the route probe's, the licence context's, the size measure's and the pull job's session hold.
     expect(mockRelease).toHaveBeenCalledTimes(mockAcquire.mock.calls.length);
-    expect(mockAcquire).toHaveBeenCalledTimes(3);
+    // A floor on the total acquire count (the route probe, licence context and size measure make three before the job). The job's own hold is not pinned, so this does not say which lease made up the count.
+    expect(mockAcquire.mock.calls.length).toBeGreaterThanOrEqual(3);
   });
 
   it('skips issuance when the target already holds a valid licence for the GUID', async () => {

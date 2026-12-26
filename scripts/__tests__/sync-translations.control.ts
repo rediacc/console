@@ -1,7 +1,7 @@
 /**
  * Control for scripts/gen/sync-translations.ts (`npm run i18n:sync`).
  *
- * On 2026-11-11 a sync meant to add 5 CLI keys rewrote all 12 cli.json files (re-sorted),
+ * On 2026-11-11 a sync meant to add 5 rdc keys rewrote the 12 translated cli.json files of that time (re-sorted),
  * all 12 www catalogs (re-serialized) and 72 account files that had no English change.
  * These checks pin the contract that prevents it:
  *   1. idempotence: with no English delta no file changes, in the flat and the directory layout;
@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { SITE_LOCALES } from '@rediacc/locales';
-import { syncLocaleDir } from '../gen/sync-translations.ts';
+import { parseTrees, selectConfigs, syncLocaleDir, syncTrees } from '../gen/sync-translations.ts';
 
 const TARGETS = SITE_LOCALES.filter((l) => l !== 'en');
 const roots: string[] = [];
@@ -26,6 +26,13 @@ const fail = (m: string): never => {
   console.error(`FAIL: ${m}`);
   cleanup();
   process.exit(1);
+};
+// Every assertion's condition runs through probe, so the ok line can state how many held.
+// The mutant pass through violations() is rewound out of the count below: those are the assertions it must trip, not controls that held.
+let checks = 0;
+const probe = (bad: unknown): boolean => {
+  checks += 1;
+  return Boolean(bad);
 };
 
 // A prettier-style file: an inline array that JSON.stringify would expand, own (unsorted) key order.
@@ -74,7 +81,11 @@ const realSync: Sync = (root) => {
   const quiet = console.log;
   console.log = () => undefined;
   try {
-    syncLocaleDir({ name: 'flat', dir: path.join(root, 'flat'), flatFiles: true });
+    syncLocaleDir({
+      name: 'flat',
+      dir: path.join(root, 'flat'),
+      flatFiles: true,
+    });
     syncLocaleDir({ name: 'dir', dir: path.join(root, 'dir') });
   } finally {
     console.log = quiet;
@@ -89,7 +100,12 @@ const legacySync: Sync = (root) => {
       const o = v as Record<string, unknown>;
       return Object.fromEntries(
         Object.keys(o)
-          .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))
+          .sort((a, b) =>
+            a.localeCompare(b, undefined, {
+              numeric: true,
+              sensitivity: 'base',
+            })
+          )
           .map((k) => [k, sortKeys(o[k])])
       );
     }
@@ -133,7 +149,8 @@ function violations(run: Sync): string[] {
   const a = build();
   run(a.root);
   for (const [rel, text] of current(a))
-    if (text !== a.files.get(rel)) bad.push(`idempotence: ${rel} changed with no English delta`);
+    if (probe(text !== a.files.get(rel)))
+      bad.push(`idempotence: ${rel} changed with no English delta`);
 
   // 2. Delta-only: English gains keys; one locale already has them.
   const b = build();
@@ -156,7 +173,7 @@ function violations(run: Sync): string[] {
   run(b.root);
 
   const after = current(b);
-  if (after.get(keepRel) !== keepText)
+  if (probe(after.get(keepRel) !== keepText))
     bad.push(`delta: ${keepRel} already complete but was rewritten`);
 
   const flatDe = after.get('flat/de.json') ?? '';
@@ -166,12 +183,12 @@ function violations(run: Sync): string[] {
     .split('\n')
     .filter((l) => !l.includes('"tags"'));
   const got = flatDe.split('\n');
-  if (!flatDe.includes('"tags": ["a", "b", "c"]'))
+  if (probe(!flatDe.includes('"tags": ["a", "b", "c"]')))
     bad.push('delta: inline array was not extended inline');
   let at = 0;
   for (const line of orig) {
     const found = got.indexOf(line, at);
-    if (found === -1) {
+    if (probe(found === -1)) {
       bad.push(
         `delta: original line not preserved byte-identical in flat/de.json: ${JSON.stringify(line)}`
       );
@@ -181,16 +198,21 @@ function violations(run: Sync): string[] {
   }
   const parsed = (() => {
     try {
-      return JSON.parse(flatDe) as { alpha?: { mid?: string; tags?: string[] }; newTop?: string };
+      return JSON.parse(flatDe) as {
+        alpha?: { mid?: string; tags?: string[] };
+        newTop?: string;
+      };
     } catch {
       return {};
     }
   })();
-  if (parsed.alpha?.mid !== 'MID' || parsed.newTop !== 'NEW' || parsed.alpha?.tags?.[2] !== 'c')
+  if (
+    probe(parsed.alpha?.mid !== 'MID' || parsed.newTop !== 'NEW' || parsed.alpha.tags?.[2] !== 'c')
+  )
     bad.push('delta: flat/de.json lacks the added keys or the appended array item');
   // Unsorted file: newTop follows its English predecessor `alpha`, before `greeting`.
   const order = Object.keys(parsed as object);
-  if (order.join() !== 'zeta,alpha,newTop,greeting')
+  if (probe(order.join() !== 'zeta,alpha,newTop,greeting'))
     bad.push(`delta: unsorted file key order is ${order.join()}, want zeta,alpha,newTop,greeting`);
 
   // Sorted file: new keys land at their sorted positions.
@@ -201,11 +223,11 @@ function violations(run: Sync): string[] {
   } catch {
     bad.push('delta: dir/ru/sorted.json is not valid JSON');
   }
-  if (sortedKeys.join() !== 'apple,banana,melon,pear,zebra')
+  if (probe(sortedKeys.join() !== 'apple,banana,melon,pear,zebra'))
     bad.push(
       `delta: sorted file key order is ${sortedKeys.join()}, want apple,banana,melon,pear,zebra`
     );
-  if (!sortedRu.includes('"apple": "a-ru"'))
+  if (probe(!sortedRu.includes('"apple": "a-ru"')))
     bad.push('delta: existing sorted values were rewritten');
 
   return bad;
@@ -214,8 +236,10 @@ function violations(run: Sync): string[] {
 const real = violations(realSync);
 if (real.length > 0) fail(`the fixed sync broke its contract:\n  ${real.join('\n  ')}`);
 
+const held = checks;
 const mutant = violations(legacySync);
-if (mutant.length === 0)
+checks = held;
+if (probe(mutant.length === 0))
   fail(
     'CONTROL VACUOUS: the pre-fix algorithm passed every assertion, so they cannot see the defect'
   );
@@ -235,7 +259,8 @@ try {
 } finally {
   console.log = quietLog;
 }
-if (!vacuousError.includes('VACUOUS')) fail('an English tree with no namespace files was synced');
+if (probe(!vacuousError.includes('VACUOUS')))
+  fail('an English tree with no namespace files was synced');
 
 // 5. The one documented rewrite: a locale leaf whose English counterpart became a container
 // follows English's shape; every other existing value stays.
@@ -249,10 +274,48 @@ const shaped = JSON.parse(fs.readFileSync(path.join(shape.root, 'flat/de.json'),
   zeta?: { nested?: string };
   greeting?: string;
 };
-if (shaped.zeta?.nested !== 'N') fail('a leaf that became a container in English was not reshaped');
-if (shaped.greeting !== 'hi-de') fail('an unrelated existing translation was rewritten');
+if (probe(shaped.zeta?.nested !== 'N'))
+  fail('a leaf that became a container in English was not reshaped');
+if (probe(shaped.greeting !== 'hi-de')) fail('an unrelated existing translation was rewritten');
+
+// 6. Tree scope: a run scoped to one tree leaves the other byte-identical; no scope syncs both.
+const scope = build();
+const enDelta = JSON.stringify({ zeta: 'z', greeting: 'hello', added: 'NEW' }, null, 2) + '\n';
+fs.writeFileSync(path.join(scope.root, 'flat/en.json'), enDelta);
+fs.writeFileSync(path.join(scope.root, 'dir/en/ns.json'), enDelta);
+const treeConfigs = [
+  { name: 'www', dir: path.join(scope.root, 'flat'), flatFiles: true },
+  { name: 'account-web', dir: path.join(scope.root, 'dir') },
+];
+const quietScope = console.log;
+console.log = () => undefined;
+try {
+  const scoped = parseTrees(['--tree', 'account-web']);
+  if (probe(scoped.join() !== 'account-web'))
+    fail(`parseTrees gave ${scoped.join()}, want account-web`);
+  syncTrees(selectConfigs(treeConfigs, scoped));
+} finally {
+  console.log = quietScope;
+}
+if (
+  probe(
+    fs.readFileSync(path.join(scope.root, 'flat/de.json'), 'utf-8') !==
+      scope.files.get('flat/de.json')
+  )
+)
+  fail('a run scoped to --tree account-web rewrote the www tree');
+if (probe(!fs.readFileSync(path.join(scope.root, 'dir/de/ns.json'), 'utf-8').includes('"added"')))
+  fail('a run scoped to --tree account-web did not sync the account-web tree');
+if (probe(selectConfigs(treeConfigs, []).length !== 2)) fail('no --tree must select every tree');
+let unknownTree = '';
+try {
+  selectConfigs(treeConfigs, ['nope']);
+} catch (e) {
+  unknownTree = e instanceof Error ? e.message : String(e);
+}
+if (probe(!unknownTree.includes('unknown --tree'))) fail('an unknown --tree name was accepted');
 cleanup();
 
 console.log(
-  `sync-translations control ok: fixed sync clean; pre-fix algorithm tripped ${mutant.length} violation(s)`
+  `sync-translations control ok: ${checks} controls; fixed sync clean; pre-fix algorithm tripped ${mutant.length} violation(s)`
 );

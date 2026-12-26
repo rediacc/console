@@ -3,25 +3,40 @@
  *
  * `repo delete` takes only a config-resolved ref, so an image whose GUID left every config could not be removed by
  * name. This module classifies a machine's images with the same analysis `machine prune --orphaned-repos` uses
- * (analyzePrune: in the current config, in another config, or archived inside the grace window means protected), adds
- * the one reference that analysis does not read (a configured fork whose grand lineage is the image's GUID), and
- * owns the single delete call both `machine prune` and `repo admin orphan delete` make: renet `repository_delete`
- * with the GUID, never a raw filesystem removal.
+ * (analyzePrune: in a config, the grand lineage of a configured fork, or archived inside the grace window means
+ * protected), and owns the single delete both `machine prune` and `repo admin orphan delete` make: the image is
+ * judged again right before (`deleteJudgedImage`), then renet `repository_delete` with the GUID, never a raw
+ * filesystem removal. The guard of the commands that destroy a whole machine or datastore (`assertImagesNamed`) is here
+ * as well.
  */
 
+import { readFile } from 'node:fs/promises';
+import { NETWORK_DEFAULTS } from '@rediacc/shared/config';
+import { composeRef } from '@rediacc/shared/ref';
 import {
   getRepositories,
   type RepositoryInfo,
 } from '@rediacc/shared/renet-contract/data/list-types.generated';
+import { t } from '../../i18n/index.js';
+import { stateMismatch } from '../../utils/cli-exit-error.js';
+import { settleDeletedRepoLicense } from '../account/license-retire.js';
 import { configService } from '../config/config-resources.js';
+import { currentRequestContext } from '../core/request-context.js';
 import { getExecutor } from '../executor/executor-factory.js';
+import { parseCapturedJson } from '../executor/renet-output.js';
 import type { ExecuteResult } from '../executor/types.js';
-import { fetchMachineStatus } from '../machine/machine-status.js';
-import { analyzePrune } from './prune.js';
+import {
+  fetchMachineStatus,
+  machineStatusJob,
+  parseMachineStatus,
+} from '../machine/machine-status.js';
+import { type AnalyzeOptions, analyzePrune, machineClock } from './prune.js';
 
 /** One image on the machine, judged against every readable config. */
 export interface MachineRepoVerdict {
   guid: string;
+  /** The ref the current config's archive record gives the GUID (`name` or `name:tag`), else null: no config entry names an orphan. */
+  name: string | null;
   verdict: 'orphaned' | 'protected';
   reason: string;
   mounted: boolean;
@@ -32,6 +47,9 @@ export interface MachineRepoVerdict {
   modified: string;
 }
 
+/** The reason of an image the analysis gave no verdict for: only a verdict lets it go. */
+const NOT_JUDGED = 'not judged';
+
 /** The repository's Docker daemon answers, or it has containers: deleting it would stop live work. */
 function isRepoRunning(repo: RepositoryInfo): boolean {
   return (
@@ -39,19 +57,16 @@ function isRepoRunning(repo: RepositoryInfo): boolean {
   );
 }
 
-/** Grand GUIDs the current config's forks descend from: such an image is a lineage the config still names. */
-async function configuredGrandGuids(): Promise<Set<string>> {
-  const grands = new Set<string>();
-  for (const repo of await configService.listRepositories()) {
-    const { grandGuid, repositoryGuid } = repo.config;
-    if (grandGuid && grandGuid !== repositoryGuid) grands.add(grandGuid.toLowerCase());
+/** GUID (lowercase) -> the ref of the current config's archive record for it: the one name an orphaned image can still carry. */
+export async function archivedNames(): Promise<Map<string, string>> {
+  const names = new Map<string, string>();
+  for (const record of await configService.listArchivedRepositories()) {
+    if (record.repositoryGuid) {
+      names.set(record.repositoryGuid.toLowerCase(), composeRef(record.name, record.tag));
+    }
   }
-  return grands;
+  return names;
 }
-
-/** Why analyzePrune listed a GUID in neither bucket: it refused the whole scan (an unreadable config, warned). */
-const SCAN_REFUSED = 'config scan refused: a config could not be read (see the warning above)';
-const GRAND_OF_FORK = 'grand lineage of a configured fork';
 
 /**
  * Read the machine's repository images and judge each one. Read-only: one `list all` probe, then config reads.
@@ -61,23 +76,24 @@ export async function classifyMachineRepos(
   options: { debug?: boolean } = {}
 ): Promise<MachineRepoVerdict[]> {
   const status = await fetchMachineStatus(machineName, {
-    sections: ['repositories'],
+    sections: ['repositories', 'system'],
     debug: options.debug,
   });
   const repos = getRepositories(status);
   if (repos.length === 0) return [];
   const analysis = await analyzePrune(
     repos.map((r) => r.name),
-    { forceAvailable: false }
+    { forceAvailable: false, machineNow: machineClock(status) }
   );
   const orphaned = new Map(analysis.orphaned.map((c) => [c.guid, c.reason]));
   const protectedReasons = new Map(analysis.protected.map((c) => [c.guid, c.reason]));
-  const grands = await configuredGrandGuids();
+  const names = await archivedNames();
 
   return repos.map((repo) => {
     const guid = repo.name;
     const base = {
       guid,
+      name: names.get(guid.toLowerCase()) ?? null,
       mounted: Boolean(repo.mounted),
       running: isRepoRunning(repo),
       containers: repo.container_count,
@@ -85,32 +101,342 @@ export async function classifyMachineRepos(
       size: repo.size_human,
       modified: repo.modified_human,
     };
-    const protectedReason =
-      protectedReasons.get(guid) ??
-      (grands.has(guid.toLowerCase()) ? GRAND_OF_FORK : undefined) ??
-      (orphaned.has(guid) ? undefined : SCAN_REFUSED);
-    if (protectedReason !== undefined) {
-      return { ...base, verdict: 'protected' as const, reason: protectedReason };
-    }
-    return { ...base, verdict: 'orphaned' as const, reason: orphaned.get(guid) ?? '' };
+    const reason = orphaned.get(guid);
+    if (reason !== undefined) return { ...base, verdict: 'orphaned' as const, reason };
+    return {
+      ...base,
+      verdict: 'protected' as const,
+      reason: protectedReasons.get(guid) ?? NOT_JUDGED,
+    };
   });
 }
 
 /**
  * Delete one repository image by GUID through renet `repository_delete` (it stops the repository's Docker daemon,
- * unmounts, closes LUKS and removes the image, its grants, licence blobs and backup state). The one delete call of
- * every GUID-addressed path, so `machine prune` and `repo admin orphan delete` cannot drift apart.
+ * unmounts, closes LUKS and removes the image, its grants, licence blobs and backup state), then retire its licence
+ * on the account server so the licence summary stops counting a repository that no longer exists. The one delete
+ * call of every GUID-addressed path, so `machine prune` and `repo admin orphan delete` cannot drift apart.
  */
-export function deleteRepoImageByGuid(
+export async function deleteRepoImageByGuid(
   machineName: string,
   guid: string,
   options: { debug?: boolean; quietSpinners?: boolean } = {}
 ): Promise<ExecuteResult> {
-  return getExecutor().execute({
+  const result = await getExecutor().execute({
     functionName: 'repository_delete',
     machineName,
     params: { repository: guid },
     debug: options.debug,
     ...(options.quietSpinners ? { quietSpinners: true } : {}),
+  });
+  if (result.success) await settleDeletedRepoLicense(guid, guid);
+  return result;
+}
+
+/** How a caller judged an image, so the same judgement is made again before the delete. */
+export interface DeleteJudgement extends AnalyzeOptions {
+  forceDeleteMounted?: boolean;
+  /** `--prune-unknown`: an image the machine records as a fork stays. */
+  keepForks?: boolean;
+}
+
+/** What the machine says now against a delete, or undefined when nothing does. */
+function heldByMachine(
+  repo: RepositoryInfo | undefined,
+  judgement: DeleteJudgement
+): string | undefined {
+  if (!repo) return 'no longer on the machine';
+  const inUse = Boolean(repo.mounted) || isRepoRunning(repo);
+  if (inUse && !judgement.forceDeleteMounted) return 'mounted or running now';
+  return judgement.keepForks && repo.is_fork ? 'recorded as a fork now' : undefined;
+}
+
+/** Why an image must stay, by the machine's state and every config, both read now; undefined when it may go. */
+async function whyKeep(
+  machineName: string,
+  guid: string,
+  judgement: DeleteJudgement,
+  debug: boolean | undefined
+): Promise<string | undefined> {
+  // A service sees one config. A container cannot read it again, and the other configs beside a daemon's belong to other callers.
+  if (currentRequestContext()) return t('services.prune.serviceKeepsImages');
+  const sections = ['repositories', 'system'];
+  const status = await fetchMachineStatus(machineName, { sections, debug });
+  const repo = getRepositories(status).find((r) => r.name.toLowerCase() === guid.toLowerCase());
+  const held = heldByMachine(repo, judgement);
+  if (held !== undefined) return held;
+  // The configs come last, so nothing but the delete follows their reading.
+  const analysis = await analyzePrune([guid], {
+    ...judgement,
+    quietUnknown: true,
+    machineNow: machineClock(status),
+  });
+  if (analysis.orphaned.length === 1) return undefined;
+  return analysis.protected.at(0)?.reason ?? NOT_JUDGED;
+}
+
+/**
+ * Delete one image after judging it again. The first judgement can be minutes old: a job, a listing, other deletes or a
+ * question to a person lie between, in which the image can be mounted, restored or registered. Answers the reason when
+ * it stays.
+ */
+export async function deleteJudgedImage(
+  machineName: string,
+  guid: string,
+  judgement: DeleteJudgement,
+  options: { debug?: boolean; quietSpinners?: boolean } = {}
+): Promise<ExecuteResult | { skipped: string }> {
+  const skipped = await whyKeep(machineName, guid, judgement, options.debug);
+  return skipped === undefined
+    ? await deleteRepoImageByGuid(machineName, guid, options)
+    : { skipped };
+}
+
+/** The repository images in the datastore of a machine at `mount`. Throws unless the listing has them. */
+async function listImages(
+  machineName: string,
+  mount: string,
+  debug: boolean | undefined
+): Promise<RepositoryInfo[]> {
+  const job = await machineStatusJob(machineName, { sections: ['repositories', 'system'], debug });
+  const args = { ...job.commandKind?.args, datastore: mount };
+  const result = await getExecutor().execute({
+    ...job,
+    commandKind: { name: 'list-all', args },
+    probe: true,
+  });
+  if (!result.success) {
+    throw new Error(result.error ?? result.stderr ?? `exit ${result.exitCode}`);
+  }
+  const status = parseMachineStatus(result.stdout);
+  if (!Array.isArray(status.repositories)) {
+    throw new Error(t('services.destroyGuard.notMounted', { path: mount }));
+  }
+  return status.repositories;
+}
+
+/** The Ceph datastores a machine's registry holds. Their bytes are on the Ceph cluster, which a caller may destroy too. */
+export interface CephDatastores {
+  attached: string[];
+  detached: string[];
+}
+
+/** What renet says about a datastore. renet lists nothing, without an error, for one it cannot read. */
+interface DatastoreRecord {
+  name: string;
+  backend: string;
+  state: string;
+  mountPath: string;
+  implicit?: boolean;
+  /** Missing from a renet that is too old to say. */
+  mounted?: boolean;
+  repositoriesError?: string;
+  /** Why renet could not read the mount table. */
+  mountError?: string;
+}
+
+/** Run a renet function that only reads and answers JSON. */
+async function readJson<T>(
+  functionName: string,
+  machineName: string,
+  debug: boolean | undefined
+): Promise<T> {
+  const result = await getExecutor().execute({
+    functionName,
+    machineName,
+    params: {},
+    debug,
+    captureOutput: true,
+    probe: true,
+  });
+  if (!result.success) throw new Error(result.error ?? `exit ${result.exitCode}`);
+  return parseCapturedJson<T>(result.stdout);
+}
+
+/** Refuse a datastore whose empty listing would prove nothing. */
+function assertReadable(
+  path: string,
+  state: Pick<DatastoreRecord, 'mounted' | 'repositoriesError' | 'mountError'> | undefined
+): void {
+  const error = state?.mountError ?? state?.repositoriesError;
+  if (error) throw new Error(t('services.destroyGuard.unreadable', { path, error }));
+  if (!state?.mounted) throw new Error(t('services.destroyGuard.notMounted', { path }));
+}
+
+/** The datastores whose images a destroy of the whole machine takes. Throws for a detached local one: nobody can list it. */
+async function machineMounts(
+  machineName: string,
+  records: DatastoreRecord[],
+  debug: boolean | undefined
+): Promise<{ mounts: string[]; ceph: CephDatastores }> {
+  const named = records.filter((r) => !r.implicit);
+  const attached = named.filter((r) => r.state === 'attached');
+  const ceph = named.filter((r) => r.backend === 'ceph');
+  const detached = named.filter((r) => !attached.includes(r) && !ceph.includes(r));
+  if (detached.length > 0) {
+    throw new Error(
+      t('services.destroyGuard.detached', { names: detached.map((r) => r.name).join(', ') })
+    );
+  }
+  const machine = (await configService.getLocalConfig()).machines[machineName];
+  const own = (machine?.datastore ?? NETWORK_DEFAULTS.DATASTORE_PATH).replace(/(?<=.)\/+$/, '');
+  // A datastore at a path of its own is in no record: renet's status answers for the one path the config names.
+  if (!records.some((r) => r.mountPath === own)) {
+    assertReadable(own, await readJson('datastore_status', machineName, debug));
+  }
+  // The default datastore can hold images beside one at a path of its own.
+  const beside = records.filter((r) => r.implicit && r.mounted);
+  return {
+    mounts: [...new Set([own, ...[...beside, ...attached].map((r) => r.mountPath)])],
+    ceph: {
+      attached: ceph.filter((r) => attached.includes(r)).map((r) => r.name),
+      detached: ceph.filter((r) => !attached.includes(r)).map((r) => r.name),
+    },
+  };
+}
+
+/** Every image in the datastore at `mount`, or in all of the machine without it. Throws unless renet vouches for each listing. */
+async function readImages(
+  machineName: string,
+  { mount, debug }: { mount?: string; debug?: boolean }
+): Promise<{ images: RepositoryInfo[]; ceph: CephDatastores }> {
+  const records = await readJson<DatastoreRecord[]>('datastore_list', machineName, debug);
+  if (records.some((r) => typeof r.mounted !== 'boolean')) {
+    throw new Error(t('services.destroyGuard.renetTooOld', { machine: machineName }));
+  }
+  const { mounts, ceph } =
+    mount === undefined
+      ? await machineMounts(machineName, records, debug)
+      : { mounts: [mount], ceph: { attached: [], detached: [] } };
+  const images: RepositoryInfo[] = [];
+  for (const path of mounts) {
+    const record = records.find((r) => r.mountPath === path);
+    if (record || path === mount) assertReadable(path, record);
+    images.push(...(await listImages(machineName, path, debug)));
+  }
+  return { images, ceph };
+}
+
+/** What a command that destroys images says when it refuses. */
+export interface DestroyRefusal {
+  /** Images the current config does not name. */
+  unnamed: (count: number, images: string) => string;
+  /** The images could not be listed. */
+  unlisted: (error: string) => string;
+}
+
+/**
+ * Refuse the destruction of a machine, or of the datastore at `mount`, unless every repository image in it was listed
+ * and the current config names each one. No flag overrides it: an image of another config or team would be lost.
+ *
+ * @returns the Ceph datastores of the machine; the images of a detached one were not listed.
+ */
+export async function assertImagesNamed(
+  machineName: string,
+  refusal: DestroyRefusal,
+  options: { mount?: string; debug?: boolean } = {}
+): Promise<CephDatastores> {
+  let found: { images: RepositoryInfo[]; ceph: CephDatastores };
+  try {
+    found = await readImages(machineName, options);
+  } catch (error) {
+    throw stateMismatch(refusal.unlisted(error instanceof Error ? error.message : String(error)));
+  }
+  const named = new Set(
+    (await configService.listRepositories()).map((r) => r.config.repositoryGuid.toLowerCase())
+  );
+  const unnamed = found.images.filter((image) => !named.has(image.name.toLowerCase()));
+  if (unnamed.length === 0) return found.ceph;
+  const lines = unnamed.map((image) =>
+    image.repo_name ? `${image.name} (${image.repo_name})` : image.name
+  );
+  throw stateMismatch(refusal.unnamed(unnamed.length, lines.join(', ')), { details: lines });
+}
+
+/** One line of `executor_orphans list --json` (.ci/rediacc_ci/ops/executor_orphans.py): an executor-created repo, fork or machine. */
+export interface ExecutorEvent {
+  machine: string | null;
+  repo: string | null;
+  guid: string | null;
+  at: string | null;
+}
+
+function textOrNull(value: unknown): string | null {
+  return typeof value === 'string' && value !== '' ? value : null;
+}
+
+/** Parse the tool's JSON lines (blank lines skipped). A line that is not a JSON object is a hard error naming its number. */
+export function parseExecutorEvents(text: string): ExecutorEvent[] {
+  const events: ExecutorEvent[] = [];
+  for (const [index, line] of text.split('\n').entries()) {
+    if (line.trim() === '') continue;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(line);
+    } catch {
+      parsed = null;
+    }
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      throw new Error(
+        t('commands.repo.admin.orphan.list.executorEventsBadLine', { line: index + 1 })
+      );
+    }
+    const row = parsed as Record<string, unknown>;
+    events.push({
+      machine: textOrNull(row.machine),
+      repo: textOrNull(row.repo),
+      guid: textOrNull(row.guid),
+      at: textOrNull(row.at),
+    });
+  }
+  return events;
+}
+
+export async function readExecutorEvents(file: string): Promise<ExecutorEvent[]> {
+  let text: string;
+  try {
+    text = await readFile(file, 'utf8');
+  } catch (error) {
+    throw new Error(
+      t('commands.repo.admin.orphan.list.executorEventsUnreadable', {
+        file,
+        error: error instanceof Error ? error.message : String(error),
+      })
+    );
+  }
+  return parseExecutorEvents(text);
+}
+
+/** A GUID-less event names the repo as the executor saw it: the whole archived ref (`name` or `name:tag`) or its name part. */
+function namesEvent(ref: string | null, repo: string | null): boolean {
+  // A GUID-less event that names no repo cannot place itself on any orphan.
+  return ref !== null && repo !== null && (ref === repo || ref.split(':')[0] === repo);
+}
+
+/**
+ * Join the executor's events onto the verdicts. Only an event whose machine is `machine` counts: an event naming no
+ * machine cannot place the image on this one. An event carrying a GUID matches the image with that GUID; an event
+ * carrying none (one recorded before the executor shipped the GUID) matches each orphan whose archived ref is the event's
+ * repo or whose name part (before the tag) is the event's repo: an event `alpha:v2` marks only `alpha:v2`, while an event
+ * `alpha` cannot tell the tags apart and marks every orphan `alpha:*` on the machine. A matched orphan gets the executor reason with the event time. A protected image keeps its verdict
+ * and reason, and an unmatched orphan keeps its own reason: another cause produced it.
+ */
+export function applyExecutorEvents(
+  rows: MachineRepoVerdict[],
+  events: ExecutorEvent[],
+  machine: string
+): MachineRepoVerdict[] {
+  const onMachine = events.filter((e) => e.machine === machine);
+  return rows.map((row) => {
+    if (row.verdict !== 'orphaned') return row;
+    const guid = row.guid.toLowerCase();
+    const hit = onMachine.find((e) =>
+      e.guid === null ? namesEvent(row.name, e.repo) : e.guid.toLowerCase() === guid
+    );
+    if (!hit) return row;
+    return {
+      ...row,
+      reason: t('commands.repo.admin.orphan.list.executorReason', { at: hit.at ?? '-' }),
+    };
   });
 }

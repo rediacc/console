@@ -18,7 +18,8 @@
  */
 
 import { getByPointer, metaForPointer, walkSensitive } from '@rediacc/shared/config-schema';
-import { redactClone, shortFingerprint } from '../../schema/fingerprint.js';
+import { redactClone, shortFingerprint, stripFingerprintSuffix } from '../../schema/fingerprint.js';
+import { isAgentEnvironment } from '../../utils/agent-guard.js';
 
 export interface PointerView {
   /** The value with every non-public leaf at or below the pointer replaced by its stub. */
@@ -56,8 +57,19 @@ function hasSensitiveBelow(config: unknown, pointer: string): boolean {
   return false;
 }
 
-/** Returns undefined when nothing exists at the pointer. */
+/**
+ * Returns undefined when nothing exists at the pointer. An agent reads the output, so its stubs carry no
+ * fingerprint suffix (a stable digest of the secret); a human's terminal keeps it.
+ */
 export function redactedViewAtPointer(config: unknown, pointer: string): PointerView | undefined {
+  const view = redactedViewUnstripped(config, pointer);
+  if (view?.sensitive && isAgentEnvironment()) {
+    return { ...view, redacted: stripFingerprintSuffix(view.redacted) };
+  }
+  return view;
+}
+
+function redactedViewUnstripped(config: unknown, pointer: string): PointerView | undefined {
   const raw = getByPointer(config, pointer);
   if (raw === undefined) return undefined;
   const decided = viewFromRegisteredAncestor(raw, pointer);

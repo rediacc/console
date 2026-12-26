@@ -18,7 +18,9 @@
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { refuseNext } from './one-line.js';
 
+vi.mock('../../services/backup/backup-lines.js', () => import('./one-line.js'));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key}:${JSON.stringify(params)}` : key,
@@ -44,7 +46,11 @@ vi.mock('../../services/config/config-resources.js', () => ({
     addRepository: mockAddRepository,
     removeRepository: mockRemoveRepository,
     allocateNetworkId: vi.fn().mockResolvedValue(4242),
-    getRepository: mockGetRepository,
+    // The entry that the restore itself has registered, else what the test says.
+    getRepository: (ref: string) => {
+      const own = mockAddRepository.mock.calls.findLast(([key]) => key === ref)?.[1];
+      return own ? Promise.resolve(own) : mockGetRepository(ref);
+    },
     listRepositories: vi.fn().mockResolvedValue([]),
   },
 }));
@@ -110,11 +116,10 @@ vi.mock('../../services/repo/repo-key-deployment.js', () => ({
   deployRepoKeyIfNeeded: mockDeployKey,
 }));
 vi.mock('../../utils/agent-guard.js', () => ({
-  assertAgentRepoCreate: vi.fn().mockResolvedValue(undefined),
   isAgentEnvironment: () => true,
 }));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: new Proxy({}, { get: (_t, p) => String(p) }),
 }));
 vi.mock('../_validate.js', () => ({ assertMachineExists: vi.fn().mockResolvedValue(undefined) }));
@@ -257,8 +262,12 @@ describe('backup restore from a repo push artifact', () => {
 });
 
 describe('backup restore stream probe failure', () => {
-  it('probes the tagged source, prints the verify record, refuses, and registers nothing', async () => {
-    await expect(run(ARGS)).rejects.toThrow('commands.backup.restore.streamUnknown');
+  it('asks the tagged source for its line, prints the verify record, and registers nothing when it is refused', async () => {
+    refuseNext(async ({ askMachine }) => {
+      expect(await askMachine?.()).toBeUndefined();
+      expect(await askMachine?.()).toBeUndefined(); // asked once
+    });
+    await expect(run(ARGS)).rejects.toThrow('has no backup');
     expect(calls('backup_verify')).toHaveLength(1);
     expect(calls('backup_verify')[0][0].params.repository).toBe('observability:lab');
     // The record reaches the operator instead of renet's "see records above".

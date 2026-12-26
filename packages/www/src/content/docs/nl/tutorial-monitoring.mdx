@@ -1,0 +1,64 @@
+---
+title: "Monitoring"
+description: "Bekijk de gezondheid van uw servers en de status van repo's live vanaf uw laptop met rdc machine-opdrachten."
+category: "Tutorials"
+tags:
+  - operations
+  - cli
+subcategory: advanced
+order: 14
+language: nl
+sourceHash: "836439802a3ccefd"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Monitoring](/assets/tutorials/tutorial-monitoring.cast)
+
+# Monitoring
+
+Uw app is gedeployd en er is een back-up van. Houd hem nu gezond. Daar is rdc voor. `rdc` geeft u vanaf uw laptop het volledige beeld van elke server (gezondheid, containers, repo's).
+
+## Drie dingen die u kunt controleren
+
+![Gezondheid, containers, repo's](/img/tutorials/tutorial-monitoring/slide-1.svg)
+
+## Gezondheid: systeeminformatie
+
+<TutorialStep number={1} />
+
+U ziet de uptime van het systeem, het schijfgebruik en de status van de opslag. Als er iets mis is, valt het op.
+
+## Containers
+
+<TutorialStep number={2} />
+
+Per container krijgt u naam, status, gezondheid, CPU en geheugen, plus de repo waarbij hij hoort.
+
+## Repo's
+
+<TutorialStep number={3} />
+
+U ziet elke repo: grootte, koppelstatus, Docker-status en schijfgebruik.
+
+## Alles in één keer
+
+<TutorialStep number={4} />
+
+`rdc machine status` zonder opties geeft u het volledige beeld: systeeminformatie, repo's en containers. Voeg `--system`, `--containers`, `--repositories`, `--services`, `--network` of `--block-devices` toe om alleen dat onderdeel te tonen.
+
+## Lokale controle
+
+`rdc doctor` controleert uw lokale installatie (Node, SSH-sleutel, de Rediacc-agent, Docker), los van een bepaalde server:
+
+<TutorialStep number={5} />
+
+## De basis is klaar
+
+U kunt nu installeren, configureren, deployen, forken, live gaan, autostart instellen, back-ups maken en monitoren: alles vanuit uw terminal, alles op uw eigen servers.
+
+Hierna begint het gevorderde traject: geef uw repository's versies, net als code.
+
+---
+
+Volgende: [Branchen: commit en terugdraaien](/nl/docs/tutorial-branching).

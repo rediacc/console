@@ -1,0 +1,62 @@
+{
+  "command": "repo logs",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-logs.steps.connect.title",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "read-logs",
+      "titleKey": "console.animations.cmd.repo-logs.steps.read-logs.title",
+      "detailKey": "console.animations.cmd.repo-logs.steps.read-logs.detail",
+      "emits": [],
+      "internal": ["renet_run"],
+      "progress": "items"
+    }
+  ],
+  "data": {
+    "ref": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "container": {
+      "from": "args",
+      "path": "--container"
+    },
+    "lines": {
+      "from": "args",
+      "path": "--lines"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.repo-logs.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-logs.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "container_logs runs plain docker logs and emits no step events; the run shows only executor legs and the single renet_run leg.",
+    "No progress event: the bounded form returns all lines at the end, only the --follow form streams (and that form bypasses the job model).",
+    "No error_code on failure: an unknown container is a CLI-side ValidationError (assertContainerKnown is only wired for repo exec)."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-container.ts:156",
+      "packages/cli/src/commands/repo-container.ts:200",
+      "packages/cli/src/services/executor/command-kind-session.ts:54",
+      "private/renet/pkg/functions/commands/container.go:442"
+    ]
+  }
+}

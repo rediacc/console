@@ -104,8 +104,8 @@ const machinePlane = CLI_CONTRACT.commands
  */
 const GAP_LOCKS: Readonly<Record<string, string>> = {
   'backup schedule': 'machine-exclusive',
-  'subscription refresh': 'machine-exclusive',
-  'subscription status': 'read',
+  'plan refresh': 'machine-exclusive',
+  'plan status': 'read',
 };
 
 /** A plan with no `fn` is checked through the name it reads its lock from, or the gap it declares. */
@@ -234,7 +234,7 @@ describe('JOB_PLANS coverage', () => {
 
   it('a plan with no fn is checked against overlap.go through lockFrom or a named lockGap', () => {
     const fnless = Object.entries(JOB_PLANS).filter(([, plan]) => !plan.fn);
-    expect(fnless.map(([cmd]) => cmd)).toContain('subscription refresh');
+    expect(fnless.map(([cmd]) => cmd)).toContain('plan refresh');
     expect(fnless.flatMap(([cmd, plan]) => classMismatches(cmd, plan))).toEqual([]);
   });
 
@@ -264,11 +264,9 @@ describe('JOB_PLANS coverage', () => {
     const infraPush = JOB_PLANS['machine infra push'];
     expect(infraPush.fn).toBe('infra-push');
     expect(classMismatches('machine infra push', { ...infraPush, lock: 'read' })).toHaveLength(1);
-    const refresh = JOB_PLANS['subscription refresh'];
+    const refresh = JOB_PLANS['plan refresh'];
     expect(refresh.lockGap).toBeDefined();
-    expect(
-      classMismatches('subscription refresh', { ...refresh, lock: 'repo-shared' })
-    ).toHaveLength(1);
+    expect(classMismatches('plan refresh', { ...refresh, lock: 'repo-shared' })).toHaveLength(1);
     // A gap over a name overlap.go lists, with the class it already gives, is no gap.
     const listedNoGap: JobPlan = {
       form: 'command-kind',
@@ -302,5 +300,10 @@ describe('JOB_PLANS coverage', () => {
       'repo push',
       'repo up',
     ]);
+  });
+
+  it('machine enrol stays an exception: a password login is never a spooled job', () => {
+    expect(JOB_EXCEPTIONS['machine enrol']).toMatch(/password[\s\S]*never enter a job spool/);
+    expect(Object.keys(JOB_PLANS)).not.toContain('machine enrol');
   });
 });

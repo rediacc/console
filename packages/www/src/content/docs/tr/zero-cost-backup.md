@@ -1,34 +1,29 @@
 ---
-title: "Dakikalar İçinde Üretime Hazır Geliştirme Ortamları"
-description: "Blok düzeyinde veri tekilleştirme ile geliştirme ortamı kurulumunu günlerden dakikalara indirin."
+title: "Yalnızca Değişeni Kopyalayan Yedekler"
+description: "Büyük bir veritabanını her gün yedekleyin ve yalnızca son çalıştırmadan beri değişen verileri saklayın."
 category: Use Cases
 tags:
-  - forking
+  - backup
   - storage
-subcategory: development
+subcategory: resilience
 order: 7
 language: tr
-sourceHash: "a9c98112fe890a13"
-sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
+sourceHash: "c81d9aebd85c1470"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
-> **Akıllı veri tekilleştirme Depolama Mimarisi ile Ortam Kurulumunu Günlerden Dakikalara İndirin.**
+> **Her Gün Yedekleyin, Yalnızca Değişeni Kopyalayın.**
 
-**Not:** Bu, Rediacc'ın geliştirme sürecini nasıl hızlandırdığını gösteren bir **kullanım örneğidir**. Henüz ödeme yapan müşterimiz bulunmayan bir startup'ız; bu nedenle bunu, ürünü tasarlarken öngördüğümüz bir senaryo olarak değerlendirin, tamamlanmış bir vaka çalışması olarak değil.
+**Not:** Bu, Rediacc'ın büyük bir veritabanını nasıl yedeklediğini gösteren bir **kullanım örneğidir**. Henüz ödeme yapan müşterimiz bulunmayan bir startup'ız; bu nedenle bunu, ürünü tasarlarken öngördüğümüz bir senaryo olarak değerlendirin, tamamlanmış bir vaka çalışması olarak değil. Bu büyüklük, buna izin veren bir Enterprise siparişi gerektirir: böyle bir sipariş yoksa bir uygulama en fazla 1 TB tutabilir.
 
 ## Sorun
 
-Mehmet bir e-ticaret şirketinde DevOps sorumlusudur. Ekibinin test, hazırlama ve geliştirme için **üretime benzer ortamlara** ihtiyacı var. İşte nedeni:
+Mehmet bir e-ticaret şirketinde DevOps sorumlusudur. Ekip her gün 10 TB'lik veritabanının **tam kopyasını** alır.
 
 **Eski yaklaşımın çöktüğü noktalar:**
-* Üretime benzer ortamların kurulumu **saatler veya günler** alır
-* Geliştiriciler, testi tamamlamak için altyapı tedariğinin bitmesini bekler
-* Ortam tutarsızlıkları "makinemde çalışıyor" sorunlarına yol açar
-
-Yeni bir ortam kurmak günler sürdüğünden geliştirme döngüleri yavaşlıyordu. Bu darboğaz:
-
-* **Gelişme hızı** önemli ölçüde yavaşladı 
-* Geliştirme hattında bağımlılıklar ve bekleme süreleri oluşturuldu
+* Her tam kopya **10 TB'ın tamamını yeniden** okur, gönderir ve saklar
+* Günden güne az şey değişse de depolama alanı dolar
+* Bir kopya saatler sürer ve mesaiye sarkar
 
 ## Krizin Etkisi
 
@@ -44,26 +39,26 @@ Mehmet Rediacc'ı buldu. Bununla:
 ![Yedekleme Şeması](/img/backup-optimization.svg)
 
 ### Akıllı Yedekleme Teknolojisi 
-* **Tam yedeklemeler alınmış gibi görünüyor**, ancak yalnızca **değiştirilen veriler** fiziksel olarak depolanıyor 
+* Her yedek **tam yedek** gibi geri yüklenebilir, ancak fiziksel olarak yalnızca **değişen veriler** depolanır
 * Örneğin, 10 TB'lik bir veritabanında **ortalama günlük 100 GB** değişiklik varsa, sistem **yalnızca bu 100 GB'ı kaydeder** 
-* Yedeklemeler, tek bir dosya olarak saklansalar bile **geri yükleme sırasında tamamen ve sorunsuz bir şekilde** çalışır
+* Her anlık görüntü, artımlı yedek zinciri olmadan **doğrudan geri yüklenir**. Rediacc'te saklanan gizli değerler onunla geri gelmez ve `rdc repo secret set` ile yeniden ayarlanır
 
 ### Temel Avantajlar
 
 **1. Maliyet Tasarrufu** 
-* 10 TB'lik bir veritabanında **100 GB** günlük değişiklik olsa bile, aylık depolama maliyeti **~3 TB** ile sınırlıdır (eski sistemde **~300 TB** idi)
+* Günde **100 GB** değişiklikle, bir aylık günlük yedekler ilk 10 TB'a **yaklaşık 3 TB** ekler; günlük tam kopyalar ise **300 TB** tutardı
 
 **2. Her Teknoloji Yığınıyla Çalışır**
-* Rediacc SQL Server ile sınırlı değildir. **MySQL, PostgreSQL, MongoDB** ve diğer tüm veritabanlarıyla uyumlu şekilde çalışır
+* Rediacc bir deponun tüm diskini yedekler, bu yüzden orada çalışan her veritabanıyla uyumludur, örneğin **MySQL, PostgreSQL, MongoDB** veya SQL Server
 * Farklı sistemler için **ayrı teknik bilgiye** gerek yok
 
 **3. Daha Hızlı Döngüler, Daha Az Donanım**
-* Yedekleme süresi **saatlerden dakikalara** düşürüldü
-* Disk ve ağ kaynaklarındaki yük %99,99 oranında azalır (anlık görüntüler arasındaki toplam verinin güncelleme oranına bağlı olarak)
+* Sonraki yedekler yalnızca değişenleri yükler, bu yüzden ilkinden kısa sürer
+* Bu örnekte sonraki her yedek, tam kopyaya göre **%99 daha az veri** kopyalar (10 TB yerine 100 GB)
 
 ## Sonuç
 
 Rediacc ile ekip:
-* Depolama maliyetleri **%99,99 oranında azaltıldı (anlık görüntüler arasındaki toplam verinin güncelleme oranına bağlı olarak)** 
+* Bu örnekte bir ay sonra 300 TB yerine **yaklaşık 13 TB** yer kaplar
 * Standartlaştırılmış yedekleme ve geri yükleme işlemleri 
 * Farklı veritabanı sistemleri için **tek bir çözüm** ile tüm ihtiyaçlarını karşıladı

@@ -1,9 +1,9 @@
 # shellcheck shell=sh
-# Devbox login-shell hook: export BWS_ACCESS_TOKEN from a host file, read at shell start.
+# Devbox login-shell hook: export BWS_ACCESS_TOKEN (the `release` account token) from a host file, read at shell start.
 #
 # Bind-mounted read-only to /etc/profile.d/zz-devbox-bws.sh by `.ci/lib/devbox.sh` (devbox_script_binds), so every login shell in the devbox (`bash -l`, `docker exec ... bash -lc`, the ttyd tmux session) exports the token. Nothing is baked: the value lives only in a host file bound into the container, so it is in no image layer, no `docker inspect` Config.Env, no label and no tracked file. A rotated token reaches the next login shell without recreating anything.
 #
-# One source: /home/vscode/.config/rediacc/bws-access-token (DEVBOX_BWS_TOKEN_FILE overrides the path), the token-only file (host ${XDG_CONFIG_HOME:-$HOME/.config}/rediacc/bws-access-token, the FILE bound read-only by devbox_home_binds over the read-write .config/rediacc bind). An absolute path, because `docker exec` runs as root with HOME=/root. The account env file it once fell back to is retired (agent/plans/PLAN-account-env-to-bws.md).
+# One source: /home/vscode/.config/rediacc/bws-release-token (DEVBOX_BWS_TOKEN_FILE overrides the path), the token-only file (host ${XDG_CONFIG_HOME:-$HOME/.config}/rediacc/bws-release-token, the FILE bound read-only by devbox_home_binds over the read-write .config/rediacc bind). An absolute path, because `docker exec` runs as root with HOME=/root. The account env file it once fell back to is retired (agent/plans/PLAN-account-env-to-bws.md).
 #
 # POSIX sh, not bash: /etc/profile is read by dash as well (`sh -l`), and a bashism here would break every such login.
 #
@@ -20,7 +20,7 @@ if [ -z "${BWS_ACCESS_TOKEN:-}" ]; then
         *) _devbox_bws_x= ;;
     esac
     _devbox_bws_val=
-    _devbox_bws_file=${DEVBOX_BWS_TOKEN_FILE:-/home/vscode/.config/rediacc/bws-access-token}
+    _devbox_bws_file=${DEVBOX_BWS_TOKEN_FILE:-/home/vscode/.config/rediacc/bws-release-token}
     if [ -r "$_devbox_bws_file" ]; then
         read -r _devbox_bws_val <"$_devbox_bws_file" || :
     fi

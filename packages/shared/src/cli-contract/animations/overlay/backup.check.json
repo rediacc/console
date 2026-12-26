@@ -1,0 +1,96 @@
+{
+  "command": "backup check",
+  "family": "health-check",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "find-snapshot",
+      "titleKey": "console.animations.cmd.backup-check.steps.find-snapshot.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "open-listing",
+      "titleKey": "console.animations.cmd.backup-check.steps.open-listing.title",
+      "detailKey": "console.animations.cmd.backup-check.steps.open-listing.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "license"]
+    },
+    {
+      "id": "restore-file",
+      "titleKey": "console.animations.cmd.backup-check.steps.restore-file.title",
+      "detailKey": "console.animations.cmd.backup-check.steps.restore-file.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "post-verdict",
+      "titleKey": "console.animations.cmd.backup-check.steps.post-verdict.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "repo-ref",
+      "required": true
+    },
+    "path": {
+      "from": "args",
+      "path": "--path"
+    },
+    "snapshotId": {
+      "from": "output",
+      "path": "snapshotId",
+      "required": true
+    },
+    "status": {
+      "from": "output",
+      "path": "status",
+      "required": true
+    },
+    "size": {
+      "from": "output",
+      "path": "size"
+    },
+    "bytesWritten": {
+      "from": "output",
+      "path": "bytesWritten"
+    },
+    "verificationState": {
+      "from": "output",
+      "path": "verificationState"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.backup-check.badge.proven",
+      "summaryKey": "console.animations.cmd.backup-check.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-check.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events: the browse and the one-file restore run as plain executor calls (backup_browse_at, backup_restore_path), and renet emits no step_start for either.",
+    "The newest-snapshot lookup, the verdict post and the scratch removal are CLI-only with no step key.",
+    "A scratch directory left behind is only a warning line; no machine-readable leftBehind.",
+    "Status proven, failed or no-index is a field of the JSON result, not an error_code."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/backup-check.ts:124",
+      "packages/cli/src/commands/backup-check.ts:187",
+      "packages/cli/src/commands/backup-check.ts:231",
+      "packages/cli/src/commands/backup-check.ts:252",
+      "packages/cli/src/commands/backup-check.ts:262",
+      "packages/cli/src/services/executor/local-executor.ts:478"
+    ]
+  }
+}

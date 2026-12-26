@@ -37,13 +37,23 @@ public/assets/tutorials/*.mp4
 
 `www tutorials all` chains record → extract → generate → video.
 
+## Video encoder
+
+`www tutorials video` (and `media` / `watch`) encode H.264 with the encoder named by `MEDIA_VIDEO_ENCODER=nvenc|qsv|cpu`; the settings live in `.ci/media/encoder.json`, shared with the solution-video pipeline, and the selection is `packages/www/scripts/lib/video-encoder.ts`.
+
+- **nvenc (default)**: `h264_nvenc`, only while the render holds the shared GPU lock (`$MEDIA_GPU_LOCK_FILE`, default `/var/tmp/rediacc-gpu/rediacc-gpu.lock`, the same lock narration takes). One render holds it for its whole run, so all segments of one video come from one encoder.
+- **qsv**: `h264_qsv` on the Intel iGPU, used when the GPU lock is held (by narration, or another render), or when requested. `MEDIA_QSV_DEVICE` picks the render node.
+- **cpu**: `libx264`, used when neither hardware encoder works, or when requested.
+
+Each render prints one `[video-encoder]` line naming the encoder and why the others were skipped. Force software encoding with `MEDIA_VIDEO_ENCODER=cpu ./run.sh www tutorials video`. `RDC_TUTORIAL_HWENC` is a deprecated alias for one release (`1` = nvenc, `0` = cpu) and prints a deprecation line.
+
 ## Prerequisites
 
 ```bash
-./rdc.sh ops check      # host readiness (kvm, virsh, libvirtd, groups)
-./rdc.sh ops status     # what is running
-./rdc.sh ops up         # provision (record does this itself)
-./rdc.sh ops down       # destroy
+./rdc.sh --config dev ops check      # host readiness (kvm, virsh, libvirtd, groups)
+./rdc.sh --config dev ops status     # what is running
+./rdc.sh --config dev ops up         # provision (record does this itself)
+./rdc.sh --config dev ops down       # destroy
 ```
 
 **`REDIACC_ALLOW_GRAND_REPO=*` must be exported BEFORE starting an AI-agent session.** The recorder refuses otherwise (`run.sh` checks `CLAUDECODE`). It cannot be set from inside the session — that is the point of the guard.
@@ -53,7 +63,7 @@ public/assets/tutorials/*.mp4
 **Every prompting command needs its confirmation bypass.** A prompt inside a recording hangs forever; `2>/dev/null` hides the question and `|| true` cannot rescue a command that never returns. **Enforced in CI** — no need to audit by hand:
 
 ```bash
-npm run check:ci-tutorial-noninteractive
+npm run check:ci-tutorial-commands
 ```
 
 It derives the prompting commands from the CLI's own command tree (an option described as "Skip confirmation …" *is* the command admitting it prompts), so a new one is covered the day it lands and a renamed flag cannot silently drop coverage. Currently 18 commands, e.g. `repo delete`, `backup restore`, `datastore delete`, `machine remove` → `-y/--yes`; `machine prune`, `machine
@@ -176,7 +186,7 @@ Commit the regenerated `video-manifest.json`, timelines and `.recording-hashes`.
 Local (cluster must be up; second worker + RustFS needed for the full set):
 
 ```bash
-VM_CEPH_NODES= ./rdc.sh ops up            # bridge + 2 workers
+VM_CEPH_NODES= ./rdc.sh --config dev ops up            # bridge + 2 workers
 ./private/renet/bin/renet ops rustfs start
 ./private/renet/bin/renet ops rustfs create-bucket rediacc-test
 HOME=<scratch> TUTORIAL_RDC_CMD=$PWD/rdc.sh \

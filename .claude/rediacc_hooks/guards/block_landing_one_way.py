@@ -7,19 +7,26 @@ ACTIVE ONLY IN THE LANDING TREE, the linked tree the landing record binds (`comm
 REFUSED IN THE LANDING TREE:
 
   git rebase | merge | cherry-pick | pull | reset  whose source names the development branch (`<dev>`, `origin/<dev>`, `refs/heads/<dev>`, with a `~`/`^` suffix or as either end of a range), or would bring a development-only commit: one reachable from the development branch and from none of HEAD, the landing branch, main, origin/main and origin/<landing>. For a cherry-pick only the picked commits count.
-  git push  of anything but the development branch whose pushed commits (those its destination's remote-tracking ref, origin/<landing>, origin/main and main lack) include a commit reachable from the development branch, unless the landing branch's reflog or the landing tree's HEAD reflog shows that commit was made in the landing tree (a commit, a cherry-pick, a rebase pick). The reflog exception keeps the stacked flow open: the development branch may rebase onto a landing commit before the landing push.
+  git push  of anything but the development branch whose pushed commits (those its destination's remote-tracking ref, origin/<landing>, origin/main and main lack) include a commit reachable from the development branch, unless the landing branch's reflog or the landing tree's HEAD reflog shows that commit was made in the landing tree (a commit, a cherry-pick, a rebase pick), or the commit is a copy `./run.sh worktree sync --to landing` made: a `Synced-From: <sha>` trailer naming a commit whose change, limited to the copy's paths, adds and removes the copy's lines. The reflog exception keeps the stacked flow open: the development branch may rebase onto a landing commit before the landing push. The copy exception keeps it open after the reflog is gone.
+
+THE ONE WAY UP (operator rulings ASKED 2026-12-05, corrected under Ruling 9 of PLAN-simple-two-tree-loop.md): a development commit that fixed a red gate of the landing PR goes up only through `./run.sh worktree sync --to landing <sha>` (.ci/rediacc_ci/dev/branch_sync.py), which finds it from the gate's ci:quick receipts, refuses plan work, asks pr_freeze.verdict, and copies it with the `Synced-From:` trailer. That command names no judged git verb, so this guard admits it; a hand `git cherry-pick` of a development commit is still refused.
 
 OUT OF REACH, stated: a submodule of the landing tree (its repository carries no landing record), a cherry-pick of a development commit's patch under a new sha (only reachability is read), and a verb inside an interpreter program.
 """
 
+import hashlib
 import os
 import re
-import subprocess
 
 from rediacc_hooks import commit_policy, hookio, shellscan
+from rediacc_hooks.guards import tables
+
+__getattr__ = tables(
+    "block_landing_one_way", "EDGE_CASES", "ENVS", "FIXTURES", "_FIXED_ENV", "_landing_world"
+)
 
 CHAIN = "pre-bash"
-ORDER = 72
+ORDER = 71
 
 # The verdict itself. With it gone every act in the landing tree goes through.
 DEFECT = ("    if reason:\n        ev.warn_raw", "    if False:\n        ev.warn_raw")
@@ -213,6 +220,33 @@ def _made_here(repo, landing):
     return made
 
 
+SYNCED_RE = re.compile(r"^Synced-From:\s*([0-9a-f]{7,40})\s*$", re.MULTILINE)
+
+
+def _change_id(repo, *diff_args):
+    """A digest of the added and removed lines of `git <diff_args>`, hunk line numbers dropped (the comparison `git patch-id` makes); "" for an empty diff."""
+    lines = [re.sub(r"^@@ .*? @@", "@@", ln) for ln in (_git(repo, *diff_args) or "").splitlines()]
+    kept = [ln for ln in lines if ln.startswith(("+", "-", "@@"))]
+    return hashlib.sha256("\n".join(kept).encode()).hexdigest() if kept else ""
+
+
+def _synced_copies(repo, shas):
+    """The commits of `shas` that are a `worktree sync --to landing` copy: a `Synced-From:` trailer naming a commit whose change, limited to the copy's paths (the sync drops record and generated paths), has the copy's change id."""
+    found = set()
+    for sha in shas:
+        body = _git(repo, "log", "-1", "--format=%B", sha) or ""
+        paths = (_git(repo, "show", "--name-only", "--format=", sha) or "").splitlines()
+        mine = _change_id(repo, "show", "--format=", sha)
+        if any(
+            mine
+            and _sha(repo, src + "^")
+            and _change_id(repo, "diff", src + "^", src, "--", *paths) == mine
+            for src in SYNCED_RE.findall(body)
+        ):
+            found.add(sha)
+    return found
+
+
 def _push_reason(args, repo, landing, dev):
     parsed = shellscan.git_push_args(args)
     current = commit_policy.current_branch(repo, foreign=True)
@@ -248,6 +282,7 @@ def _push_reason(args, repo, landing, dev):
         reach = _revs(repo, "refs/heads/" + dev, "--not", *excl) or set()
         offenders |= pushed & reach
     offenders -= _made_here(repo, landing) if offenders else set()
+    offenders -= _synced_copies(repo, offenders) if offenders else set()
     if offenders:
         return (
             "this push would publish %d development-only commit(s) from the landing tree: %s."
@@ -285,61 +320,6 @@ def _verdict(cmd, base):
         if reason:
             return reason
     return ""
-
-
-# ---- the differential's world: a main checkout on the development branch 1121-1 (one development-only commit) and a linked landing tree on 1120-1, bound by the landing record ----
-_FIXED_ENV = {
-    "GIT_AUTHOR_NAME": "Fixture",
-    "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
-    "GIT_COMMITTER_NAME": "Fixture",
-    "GIT_COMMITTER_EMAIL": "fixture@example.invalid",
-    "GIT_AUTHOR_DATE": "2026-01-01T00:00:00+00:00",
-    "GIT_COMMITTER_DATE": "2026-01-01T00:00:00+00:00",
-    "GIT_CONFIG_GLOBAL": "/dev/null",
-    "GIT_CONFIG_SYSTEM": "/dev/null",
-}
-
-
-def _landing_world(path):
-    """`path`/main on 1121-1 (seed, then `dev`), `path`/landing a linked tree on 1120-1 at seed, and the record binding it; the landing tree is returned, so an event with no `cwd` starts inside it."""
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    env.update(_FIXED_ENV)
-    main, landing = path / "main", path / "landing"
-    main.mkdir(parents=True)
-    for argv in (
-        ["init", "-q", "--initial-branch=main"],
-        ["commit", "-q", "--allow-empty", "-m", "seed"],
-        ["worktree", "add", "-q", "-b", "1120-1", str(landing), "HEAD"],
-        ["checkout", "-q", "-b", "1121-1"],
-        ["commit", "-q", "--allow-empty", "-m", "dev"],
-    ):
-        subprocess.run(["git", *argv], cwd=str(main), check=True, capture_output=True, env=env)
-    commit_policy.write_landing_record(str(main), str(landing), "1120-1")
-    return os.path.realpath(landing)
-
-
-FIXTURES = {"landing-world": _landing_world}
-
-ENVS: list[tuple[str, dict[str, str], dict[str, str]]] = [
-    ("landing", {"CLAUDE_PROJECT_DIR": "{FIXTURE:landing-world}"}, {}),
-]
-
-EDGE_CASES = [
-    ("rebase onto development", "git rebase 1121-1"),
-    ("merge development", "git merge --ff-only 1121-1"),
-    ("cherry-pick development", "git cherry-pick 1121-1"),
-    ("reset to development", "git reset --hard 1121-1"),
-    ("pull development", "git pull origin 1121-1"),
-    ("a range ending at development", "git cherry-pick 1120-1..1121-1"),
-    ("control: -C into the main checkout", "git -C ../main rebase 1121-1"),
-    ("control: rebase continue", "git rebase --continue"),
-    ("control: reset to HEAD", "git reset --hard HEAD"),
-    ("control: merge main", "git merge main"),
-    ("control: push the landing branch", "git push origin 1120-1"),
-    ("control: push the development branch", "git push origin 1121-1"),
-    ("control: prose", "echo git merge 1121-1"),
-    ("control: status", "git status"),
-]
 
 
 def run(ev):

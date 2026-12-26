@@ -22,15 +22,32 @@ const STRATEGY = vi.hoisted(() => ({
   destinations: [{ kind: 'hosted-service', name: 'd' }],
 }));
 
-/** The store columns of a unit with no destination data: one home row. */
+/** The store columns of the home row, read from the account's status for the machine's repositories. */
 const HOME_COLUMNS = {
   store: 'home',
-  newestSnapshot: '-',
-  verify: '-',
+  lastRun: '2026-11-27T02:00:00Z',
+  result: 'stored',
+  newestSnapshot: '2026-11-27T02:00:59Z',
+  verify: 'ok',
   cleanup: 'enabled',
   copyLag: '-',
+  stopped: '-',
+  noBackup: '-',
 };
 
+/** Repositories on m1 beside gitlab. */
+const config = vi.hoisted(() => ({
+  more: [] as { name: string; config: Record<string, string> }[],
+  resources: undefined as object | undefined,
+}));
+/** The snapshot commands of the units that are on m1, or a failed read. */
+const deployed = vi.hoisted(() => ({
+  read: vi.fn((): Promise<string> => Promise.resolve('')),
+}));
+vi.mock('../../services/backup/backup-schedule-deployed.js', async (original) => ({
+  ...(await original<object>()),
+  readDeployedSnapshots: deployed.read,
+}));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
     getLocalConfig: () =>
@@ -39,13 +56,75 @@ vi.mock('../../services/config/config-resources.js', () => ({
         sshPrivateKey: 'KEY',
         ssh: { privateKeyPath: '/k' },
       }),
+    getCurrent: () =>
+      Promise.resolve({
+        state: { machines: { m1: { machineCode: 'code-1' } } },
+        resources: config.resources,
+      }),
     listBackupStrategies: () => Promise.resolve({ nightly: STRATEGY }),
-    listRepositories: () => Promise.resolve([]),
+    getBackupStrategy: () => Promise.resolve(STRATEGY),
+    getRepository: (ref: string) =>
+      Promise.resolve(
+        ref === 'gitlab' || ref === 'gitlab:latest'
+          ? { repositoryGuid: 'G1', placement: { machine: 'm1' } }
+          : undefined
+      ),
+    listRepositories: () =>
+      Promise.resolve([
+        { name: 'gitlab:latest', config: { repositoryGuid: 'G1', placement: { machine: 'm1' } } },
+        ...config.more.map(({ name, config: record }) => ({
+          ...{ name, config: { ...record, placement: { machine: 'm1' } } },
+        })),
+      ]),
   },
 }));
 
+/** The account's `GET /backups/status` for the one repository on m1 (lineage G1). */
+const STATUS_RESPONSE = {
+  stores: [{ storeId: 'home', cleanup: 'enabled' }],
+  streams: [
+    {
+      storeId: 'home',
+      lineageGuid: 'G1',
+      repositoryGuid: 'G1',
+      machineId: 'code-1',
+      lastRunAt: '2026-11-27T02:00:00Z',
+      lastRunStatus: 'stored',
+      newestSnapshotAt: '2026-11-27T02:00:59Z',
+      lastVerifyStatus: 'proven',
+    },
+  ],
+};
+vi.mock('../../services/account/account-client.js', async (orig) => ({
+  ...(await orig<typeof import('../../services/account/account-client.js')>()),
+  accountServerFetch: (path: string) =>
+    path === '/account/api/v1/backups/status'
+      ? Promise.resolve(STATUS_RESPONSE)
+      : Promise.reject(new Error(`unexpected account call ${path}`)),
+}));
+
+/** What the status step must receive: the store columns of the machine's repositories, not `-`. */
+const TARGETS = {
+  byStrategy: { nightly: ['home'] },
+  replicas: {},
+  stores: {
+    home: {
+      lastRunAt: '2026-11-27T02:00:00Z',
+      lastRunStatus: 'stored',
+      newestSnapshotAt: '2026-11-27T02:00:59Z',
+      verify: 'ok',
+      cleanup: 'enabled',
+      stopped: [],
+      none: [],
+    },
+  },
+  // These units do not say which repositories they cover.
+  units: {},
+};
+
 const schedule = vi.hoisted(() => ({
   units: ['nightly', 'nightly.ds.fast', 'nightly.repo.gitlab'],
+  covers: undefined as string[] | undefined,
   buildStrategyCommandsForMachine: vi.fn(),
   expectedStatusUnits: vi.fn(),
   renderBackupScheduleStatus: vi.fn(),
@@ -54,7 +133,10 @@ const schedule = vi.hoisted(() => ({
 vi.mock('../../services/backup/backup-schedule.js', () => ({
   expectedScheduleUnits: () =>
     Promise.resolve(
-      schedule.units.map((unitName) => ({ unitName, strategyName: 'nightly', schedule: '' }))
+      schedule.units.map((unitName) => ({
+        ...{ unitName, strategyName: 'nightly', schedule: '' },
+        ...(schedule.covers && { repoGuids: schedule.covers }),
+      }))
     ),
   buildStrategyCommandsForMachine: schedule.buildStrategyCommandsForMachine,
   expectedStatusUnits: schedule.expectedStatusUnits,
@@ -66,9 +148,10 @@ vi.mock('../../services/backup/backup-schedule-reconcile.js', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
   resolveMachineCpuCount: () => Promise.resolve(8),
 }));
+const rule = vi.hoisted(() => ({ hasToken: false, push: vi.fn() }));
 vi.mock('../../services/backup/backup-retention.js', () => ({
-  hasAccountToken: () => false,
-  pushStrategyRetention: vi.fn(),
+  hasAccountToken: () => rule.hasToken,
+  pushStrategyRetention: rule.push,
 }));
 vi.mock('../../services/renet/renet-execution.js', () => ({
   acquireRemoteRenet: () => Promise.resolve({ remotePath: '/r/renet' }),
@@ -204,6 +287,20 @@ const clientStarts = (): string[] =>
   machine.commands.map((c) => c.command).filter((c) => /systemctl start|systemd-run/.test(c));
 
 describe('backup run on deployed units', () => {
+  it('a run sends the rule about old backups as a run, which can be a nightly job', async () => {
+    for (const unit of schedule.units) machine.deployed.add(unit);
+    Object.assign(rule, { hasToken: true });
+    Object.assign(STRATEGY, { retention: { keepLast: 7 } });
+    rule.push.mockResolvedValue({ pushed: 0, kept: 1 });
+    await rdcBackup('run', '-m', 'm1');
+    expect(rule.push).toHaveBeenCalledWith(
+      STRATEGY,
+      expect.objectContaining({ name: 'nightly', overwrite: false, machineName: 'm1', isRun: true })
+    );
+    Object.assign(rule, { hasToken: false });
+    Object.assign(STRATEGY, { retention: undefined });
+  });
+
   it('makes one backup-unit job for every unit of the strategy, and no systemctl start on the client', async () => {
     for (const unit of schedule.units) machine.deployed.add(unit);
 
@@ -319,6 +416,55 @@ describe('backup run on deployed units', () => {
   });
 });
 
+describe('backup run --repo (one repository on demand)', () => {
+  beforeEach(() => {
+    schedule.buildStrategyCommandsForMachine.mockResolvedValue(['/r/renet backup snapshot x']);
+  });
+
+  it("starts only the repository's own deployed unit, not the strategy's other units", async () => {
+    for (const unit of ['nightly', 'nightly.ds.fast', 'nightly.repo.gitlab.latest']) {
+      machine.deployed.add(unit);
+    }
+
+    await rdcBackup('run', 'nightly', '--repo', 'gitlab', '-m', 'm1');
+
+    expect(executed).toHaveLength(1);
+    expect(executed[0].commandKind?.args?.units).toEqual([
+      'rediacc-backup-nightly.repo.gitlab.latest',
+    ]);
+    expect(schedule.buildStrategyCommandsForMachine).not.toHaveBeenCalled();
+  });
+
+  it('stages an ad-hoc unit narrowed to the repository GUID when it rides a shared unit', async () => {
+    machine.deployed.add('nightly');
+
+    await rdcBackup('run', 'nightly', '--repo', 'gitlab:latest', '-m', 'm1');
+
+    expect(schedule.buildStrategyCommandsForMachine).toHaveBeenCalledWith(
+      'm1',
+      'nightly',
+      STRATEGY,
+      '/r/renet',
+      undefined,
+      false,
+      'G1'
+    );
+    expect(executed).toHaveLength(1);
+    expect(executed[0].commandKind?.args?.units).toEqual(['rediacc-backup-nightly-adhoc']);
+  });
+
+  it('refuses an unknown repository before any job or staged unit', async () => {
+    machine.deployed.add('nightly');
+
+    await expect(rdcBackup('run', 'nightly', '--repo', 'nope', '-m', 'm1')).rejects.toThrow(
+      /Repository "nope" not found/
+    );
+
+    expect(executed).toHaveLength(0);
+    expect(machine.commands.some((c) => c.command.startsWith('sudo tee'))).toBe(false);
+  });
+});
+
 describe('backup run ad hoc', () => {
   beforeEach(() => {
     schedule.buildStrategyCommandsForMachine.mockResolvedValue(['/r/renet backup snapshot x']);
@@ -335,7 +481,9 @@ describe('backup run ad hoc', () => {
       // The config names no account server, so the ad-hoc run carries no --expect-account-server.
       undefined,
       // The fake machine's renet probe prints no `--store` flag, so the run is told it lacks one.
-      false
+      false,
+      // A whole-strategy run is not narrowed to one repository.
+      undefined
     );
     const staged = machine.commands.find((c) => c.command.startsWith('sudo tee'));
     expect(staged?.command).toContain("'/etc/systemd/system/rediacc-backup-nightly-adhoc.service'");
@@ -424,7 +572,12 @@ describe('backup status', () => {
     expect(executed[0].jobSteps).toEqual([
       expect.objectContaining({
         name: 'renderBackupStatus',
-        params: { machine: 'm1', expected: JSON.stringify(EXPECTED) },
+        // `targets` reaches the step: undeclared, planStep dropped it and every store column printed `-` (hostinger 2026-11-27).
+        params: {
+          machine: 'm1',
+          expected: JSON.stringify(EXPECTED),
+          targets: JSON.stringify(TARGETS),
+        },
       }),
     ]);
   });
@@ -434,12 +587,137 @@ describe('backup status', () => {
 
     await rdcBackup('status', '-m', 'm1');
 
-    expect(schedule.renderBackupScheduleStatus).toHaveBeenCalledWith(
-      'm1',
-      EXPECTED,
-      SHOW,
-      undefined
-    );
+    expect(schedule.renderBackupScheduleStatus).toHaveBeenCalledWith('m1', EXPECTED, SHOW, TARGETS);
+  });
+
+  describe('a fork that no unit covers', () => {
+    const FORK = { repositoryGuid: 'F1', grandGuid: 'G1', tag: 'test' };
+    beforeEach(() => {
+      answer = { ...FINISHED, stdout: SHOW };
+      schedule.covers = ['G1'];
+      config.more = [
+        { name: 'gitlab:test', config: FORK },
+        { name: 'mail:latest', config: { repositoryGuid: 'M1', tag: 'latest' } },
+      ];
+      const placement = { machine: 'm1' };
+      config.resources = {
+        machines: { m1: { ip: '10.0.0.1', user: 'root', datastore: WK_DATASTORE_PATH } },
+        repositories: {
+          gitlab: {
+            placement,
+            grand: 'latest',
+            tags: { latest: { repositoryGuid: 'G1' }, test: FORK },
+          },
+          mail: { placement, grand: 'latest', tags: { latest: { repositoryGuid: 'M1' } } },
+        },
+      };
+      deployed.read.mockResolvedValue('');
+    });
+    afterEach(() => {
+      Object.assign(config, { more: [], resources: undefined });
+      schedule.covers = undefined;
+    });
+    const targets = async () => {
+      await rdcBackup('status', '-m', 'm1');
+      return schedule.renderBackupScheduleStatus.mock.calls[0][3];
+    };
+
+    it('is no finding: it goes apart, and an original without a backup does not', async () => {
+      const told = await targets();
+      expect(told.optional).toEqual(['gitlab:test']);
+      expect(told.stores.home.none).toEqual(['mail']);
+      expect(told).not.toHaveProperty('olderSchedule');
+    });
+
+    it('a schedule of rdc 4.0.1 on the machine still backs it up: that is said instead', async () => {
+      deployed.read.mockResolvedValue(
+        `/etc/systemd/system/rediacc-backup-nightly.service:ExecStart=/r/renet backup snapshot --datastore ${WK_DATASTORE_PATH} --parallelism 2\n`
+      );
+      const told = await targets();
+      expect(told.olderSchedule).toEqual(['gitlab:test']);
+      expect(told).not.toHaveProperty('optional');
+      expect(told.stores.home.none).toEqual(['mail']);
+    });
+
+    it('timers that cannot be read are said to be so, beside everything else', async () => {
+      deployed.read.mockRejectedValue(new Error('lost'));
+      const told = await targets();
+      expect(told.optional).toEqual(['gitlab:test']);
+      expect(told.timersUnread).toBe('lost');
+    });
+  });
+
+  describe('an original that the timers exclude', () => {
+    const placement = { machine: 'm1' };
+    const LEFT = { repositoryGuid: 'F1', grandGuid: 'G1', parentGuid: 'G1' };
+    const timer = (flags: string, unit = 'nightly') =>
+      `/etc/systemd/system/rediacc-backup-${unit}.service:ExecStart=/r/renet backup snapshot --datastore ${WK_DATASTORE_PATH} ${flags} --parallelism 2\n`;
+    const status = async (repositories: object, covers: string[] | undefined) => {
+      answer = { ...FINISHED, stdout: SHOW };
+      schedule.covers = covers;
+      schedule.expectedStatusUnits.mockResolvedValue([
+        {
+          ...{ unitName: 'nightly', strategyName: 'nightly', schedule: '0 3 * * *' },
+          ...(covers && { repoGuids: covers }),
+        },
+      ]);
+      config.resources = {
+        machines: { m1: { ip: '10.0.0.1', user: 'root', datastore: WK_DATASTORE_PATH } },
+        repositories,
+      };
+      await rdcBackup('status', '-m', 'm1');
+      return schedule.renderBackupScheduleStatus.mock.calls[0][3];
+    };
+    afterEach(() => {
+      config.resources = undefined;
+      schedule.covers = undefined;
+      deployed.read.mockReset().mockResolvedValue('');
+    });
+
+    it.each([
+      [
+        'its app was deleted through the hosted service',
+        'shop',
+        { shop: { placement, grand: 'test', tags: { test: LEFT } } },
+      ],
+      [
+        'it was given a name of its own by hand',
+        'shop2',
+        { shop2: { placement, grand: 'latest', tags: { latest: LEFT } } },
+      ],
+    ])('is named with the strategy (%s)', async (_how, name, repositories) => {
+      deployed.read.mockResolvedValue(timer('--exclude-repo F1'));
+      expect((await status(repositories, ['F1'])).leftOut).toEqual([{ name, strategy: 'nightly' }]);
+    });
+
+    it('is named too when the strategy cannot be resolved any more', async () => {
+      deployed.read.mockResolvedValue(timer('--exclude-repo F1'));
+      const shop = { placement, grand: 'test', tags: { test: LEFT } };
+      expect((await status({ shop }, undefined)).leftOut).toEqual([
+        { name: 'shop', strategy: 'nightly' },
+      ]);
+    });
+
+    it('one that a list of the timer lacks is named, and one that all timers have is not', async () => {
+      const app = (repositoryGuid: string) => ({
+        ...{ placement, grand: 'latest', tags: { latest: { repositoryGuid } } },
+      });
+      deployed.read.mockResolvedValue(timer('--repo A1'));
+      const told = await status({ a: app('A1'), b: app('B1') }, ['A1', 'B1']);
+      expect(told.leftOut).toEqual([{ name: 'b', strategy: 'nightly' }]);
+    });
+
+    it('one that the config leaves out on purpose is not named', async () => {
+      const shop = { placement, grand: 'latest', tags: { latest: { repositoryGuid: 'S1' } } };
+      deployed.read.mockResolvedValue(timer('--exclude-repo S1'));
+      expect(await status({ shop }, [])).not.toHaveProperty('leftOut');
+    });
+
+    it('a unit whose command is not in the answer is not taken for a good one', async () => {
+      const shop = { placement, grand: 'latest', tags: { latest: { repositoryGuid: 'S1' } } };
+      deployed.read.mockResolvedValue(timer('', 'other'));
+      expect((await status({ shop }, ['S1'])).unseen).toEqual(['nightly']);
+    });
   });
 
   it('renders the units the job read, though the bindings changed after it started', async () => {
@@ -448,12 +726,7 @@ describe('backup status', () => {
 
     await rdcBackup('status', '-m', 'm1');
 
-    expect(schedule.renderBackupScheduleStatus).toHaveBeenCalledWith(
-      'm1',
-      EXPECTED,
-      SHOW,
-      undefined
-    );
+    expect(schedule.renderBackupScheduleStatus).toHaveBeenCalledWith('m1', EXPECTED, SHOW, TARGETS);
   });
 
   it('hands the ticket back past the attach window and renders nothing yet', async () => {
@@ -517,6 +790,41 @@ describe('backup status', () => {
     );
   });
 
+  it('control: the strategy journal goes to stdout in table format', async () => {
+    answer = { ...FINISHED, stdout: SHOW };
+    const { writeStdout, writeStderr } = await import('../../services/core/request-context.js');
+    vi.mocked(writeStdout).mockClear();
+    vi.mocked(writeStderr).mockClear();
+
+    await rdcBackup('status', 'nightly', '-m', 'm1');
+
+    expect(vi.mocked(writeStdout)).toHaveBeenCalledWith(expect.stringContaining('Id=rediacc'));
+    expect(vi.mocked(writeStderr)).not.toHaveBeenCalledWith(expect.stringContaining('Id=rediacc'));
+  });
+
+  it.each(['json', 'yaml', 'csv'] as const)(
+    '-o %s keeps the journal text off stdout so the table document stays parseable',
+    async (format) => {
+      answer = { ...FINISHED, stdout: SHOW };
+      const { writeStdout, writeStderr } = await import('../../services/core/request-context.js');
+      const { setCurrentOutputFormat, currentOutputFormat } = await import(
+        '../../services/core/output-format.js'
+      );
+      vi.mocked(writeStdout).mockClear();
+      vi.mocked(writeStderr).mockClear();
+      const previous = currentOutputFormat();
+      setCurrentOutputFormat(format);
+      try {
+        await rdcBackup('status', 'nightly', '-m', 'm1');
+      } finally {
+        setCurrentOutputFormat(previous);
+      }
+
+      expect(vi.mocked(writeStdout)).not.toHaveBeenCalled();
+      expect(vi.mocked(writeStderr)).toHaveBeenCalledWith(expect.stringContaining('Id=rediacc'));
+    }
+  );
+
   it('the table step refuses a missing or malformed expected param, and renders with a valid one', async () => {
     const { resolveStepHandler } = await import('../../services/jobs/steps.js');
     const handler = await resolveStepHandler('renderBackupStatus');
@@ -579,8 +887,6 @@ describe('backup status with the real renderer', () => {
           strategy: 'nightly',
           unit: 'nightly',
           status: 'scheduled',
-          lastRun: '-',
-          result: '-',
           nextRun: '-',
           missed: '-',
           ...HOME_COLUMNS,
@@ -589,8 +895,6 @@ describe('backup status with the real renderer', () => {
           strategy: 'nightly',
           unit: 'nightly.repo.gitlab',
           status: 'not scheduled',
-          lastRun: '-',
-          result: '-',
           nextRun: '-',
           missed: 'not scheduled: no timer on the machine (run: rdc backup schedule)',
           ...HOME_COLUMNS,
@@ -692,6 +996,37 @@ describe('backup schedule', () => {
     expect(options.steps[0].params).toEqual({ strategies: 'nightly', machine: 'm1' });
     expect(executed).toHaveLength(0);
   });
+
+  it.each(['applied', 'unchanged', 'dry-run', 'pending'])(
+    'as JSON it is one document with the originals and the forks left out (%s)',
+    async (result) => {
+      const placement = { machine: 'm1' };
+      config.resources = {
+        machines: { m1: { ip: '10.0.0.1', user: 'root', datastore: WK_DATASTORE_PATH } },
+        repositories: {
+          gitlab: {
+            ...{ placement, grand: 'latest' },
+            tags: {
+              latest: { repositoryGuid: 'G1' },
+              test: { repositoryGuid: 'F1', grandGuid: 'G1' },
+            },
+          },
+        },
+      };
+      schedule.pushBackupSchedule.mockResolvedValue(result);
+      const { outputService } = await import('../../services/core/output.js');
+      const { setCurrentOutputFormat } = await import('../../services/core/output-format.js');
+      setCurrentOutputFormat('json');
+      await rdcBackup('schedule', '-m', 'm1').finally(() => {
+        setCurrentOutputFormat('table');
+        config.resources = undefined;
+      });
+      expect(outputService.print).toHaveBeenCalledExactlyOnceWith(
+        { machine: 'm1', result, originals: ['gitlab'], forksLeftOut: ['gitlab:test'] },
+        'json'
+      );
+    }
+  );
 
   it('plans no step for a dry run', async () => {
     schedule.pushBackupSchedule.mockResolvedValue('dry-run');

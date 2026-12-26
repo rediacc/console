@@ -22,13 +22,16 @@ THE ESCAPE IS IN THE MESSAGE, deliberately. A session that genuinely wants every
     git add -A -- packages/cli/src
 That is one edit away, it is reviewable, and it cannot reach a path its author did not name. Blocking without naming the escape is how a guard becomes something sessions route around instead of using.
 
-NO CROSS-TALK with block-worktree-add.sh: `git worktree add x` has `worktree` between `git` and `add`, so the pattern below cannot see it. Pinned by a case in test-hooks.sh, because two guards matching adjacent shapes is exactly where a regex change silently swallows the wrong one.
+NO CROSS-TALK with block_worktree_add.py: `git worktree add x` has `worktree` between `git` and `add`, so the pattern below cannot see it. Pinned by a case in `.claude/rediacc_hooks/tests/hookcases.py`, because two guards matching adjacent shapes is exactly where a regex change silently swallows the wrong one.
 """
 
+import os
 import pathlib
 
 from rediacc_hooks import commit_policy, hookio, shellscan
-from rediacc_hooks.guards import _repo_scope
+from rediacc_hooks.guards import _repo_scope, tables
+
+__getattr__ = tables("block_blanket_git_add", "EDGE_CASES")
 
 CHAIN = "pre-bash"
 ORDER = 29
@@ -64,30 +67,6 @@ MESSAGE = (
     "path you did not name. If you truly want the whole tree and know what is in it, say so "
     "explicitly with `git add -A -- .` and own that choice."
 )
-
-EDGE_CASES = [
-    ("the bare all form", "git add -A"),
-    ("the long spelling", "git add --all"),
-    ("a lone dot", "git add ."),
-    ("the repo-root pathspec", "git add :/"),
-    # The PR #566 finding: a redirection is not a pathspec.
-    ("a redirection does not restrict anything", "git add -A > /dev/null"),
-    ("a stderr redirection is the same", "git add -A 2>&1"),
-    # ...and the escape, which must keep working with a redirection on it.
-    ("a real pathspec with a redirection", "git add -A -- . > /dev/null"),
-    ("a trailing -- with no pathspec is still blanket", "git add -A --"),
-    ("the advertised escape", "git add -A -- packages/cli/src"),
-    ("a named file", "git add packages/cli/src/foo.ts"),
-    # The cross-talk control.
-    ("worktree add is another guard's business", "git worktree add /tmp/wt main"),
-    # SCOPE, added 2026-09-09. A scratch repo under a session's own scratchpad is not this shared checkout and firing there only teaches sessions to route around the guard. A SUBMODULE is not that case: different toplevel, same shared tree.
-    ("a foreign scratch repo is not this checkout", "git -C /tmp/scratch/plantree add -A"),
-    ("a submodule IS this checkout and stays guarded", "git -C private/account add -A"),
-    # RULE T (PLAN-retire-bash-oracles A4, A0 L9): the copied anchor missed a reserved word or a leading redirect.
-    ("L9 then runs the next word", "if true; then git add -A; fi"),
-    ("L9 a leading redirect", ">/dev/null git add -A"),
-    ("control: command -v only prints", "command -v git add -A"),
-]
 
 
 def _is_inside(target, root):
@@ -130,7 +109,10 @@ def run(ev):
         cmd, ev.field("cwd") or None, root, _repo_scope.verb_is("add"), expected
     ):
         return hookio.ALLOW
-    _target = shellscan.target_root(scan, root, verb="add", cmd=cmd)
+    # The toplevel each `git add` lands in, its `cd` and `-C` composed onto the tool call's `cwd` (`_repo_scope.placed_top`), a doubt reading this checkout. Resolved from the root instead (`shellscan.target_root`), `cd ../.. && git add -A` typed in `<root>/packages/cli` landed in the root's grandparent, an existing directory outside every bound tree, and the sweep of this checkout was admitted (class sweep of 2026-12-02).
+    cwd = ev.field("cwd")
+    base = cwd if cwd and os.path.isabs(cwd) else root
+    _target = _repo_scope.placed_top(cmd, base, _repo_scope.verb_is("add"), expected, root)
     # Either bound tree is this checkout (box LT11): the landing tree is shared with the landing session, so a sweep there is the one this guard refuses.
     trees = commit_policy.bound_trees(root)
     if _target != "" and not any(_is_inside(_target, tree) for tree in trees):

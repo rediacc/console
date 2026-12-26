@@ -1,0 +1,76 @@
+---
+title: "Förgrening: commit och återgång"
+description: "Frys repositorytillstånd till oföränderliga commits, namnge dem med grenar och checka ut valfri commit igen som en skrivbar fork."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 15
+language: sv
+sourceHash: "da37382942bcc63d"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Handledning: förgrening, commit och återgång](/assets/tutorials/tutorial-branching.cast)
+
+# Förgrening: commit och återgång
+
+Versionshantera dina repositoryn som kod. En **commit** fryser en fork till en oföränderlig avbildning; en **gren** namnger den; **checkout** gör vilken commit som helst till en ny skrivbar fork igen. I den här handledningen sparar vi ett fungerande tillstånd med en commit, tar bort en riktig PostgreSQL-tabell och får tillbaka varje rad på några sekunder.
+
+## Modellen
+
+![Commits, branches, checkout](/img/tutorials/tutorial-branching/slide-1.svg)
+
+Commits ändras aldrig: de går inte ens att montera. Forkar behöver ingen väntan: checkout går nästan omedelbart, eftersom en ny fork delar oförändrade data med sin källa. Hela tankemodellen finns i [guiden om förgrening](/sv/docs/repo-branching).
+
+## Skapa en kontrollpunkt
+
+En markörfil gör versionen synlig, och en riktig databas gör återgången meningsfull: tabellen `customers` innehåller tre rader.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+<TutorialStep number={4} />
+
+Commiten fångar allt: filerna *och* PostgreSQL:s datakatalog. Grenen `stable` namnger nu det frysta tillståndet.
+
+## Fortsätt arbeta
+
+<TutorialStep number={5} />
+
+## Katastrofen
+
+En riskabel ändring tar bort tabellen. Sedan bekräftar frågan att skadan är verklig.
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+`ERROR: relation "customers" does not exist`. Tre rader, borta. I verkligheten är det här ögonblicket då det knyter sig i magen; här är det upptakten till upplösningen.
+
+<TutorialStep number={8} />
+
+<TutorialStep number={9} />
+
+Historiken visar vad som faktiskt hände, även det trasiga tillståndet: `v2 risky change` överst, `v1 baseline` under den.
+
+## Gå tillbaka på några sekunder
+
+<TutorialStep number={10} />
+
+<TutorialStep number={11} />
+
+<TutorialStep number={12} />
+
+<TutorialStep number={13} />
+
+Återgångsforken visar `v1`, och tabellen `customers` är tillbaka med alla tre raderna. Återgången återställde databasen, inte bara filerna. Inget skrevs över: arbetsforken har fortfarande version två, och videon öppnar båda i VS Code för att visa det.
+
+---
+
+Nästa: [Livemigrering](/sv/docs/tutorial-live-migration).

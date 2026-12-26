@@ -15,7 +15,7 @@
  * WHY (c) NEEDS A GATE AT ALL. The thumbnails are hand-authored. The generator that drew
  * them is gone, so there is no regenerate script and no way to notice a gap except by
  * looking at the rendered card, which nobody does per-locale. A new doc without a
- * hand-authored thumbnail ships a blank card in all 13 locales silently. This gate makes
+ * hand-authored thumbnail ships a blank card in every locale silently. This gate makes
  * that a build failure instead.
  *
  * ONE THUMBNAIL SERVES ALL 13 LOCALES. Resolution is by BASE SLUG through the filename
@@ -150,7 +150,7 @@ const main = (): number => {
   if (missing.length > 0) {
     console.error(`✗ ${missing.length} doc(s) have no hand-authored thumbnail:\n`);
     for (const slug of missing) console.error(`  ${slug}  ->  img/docs-thumbs/${slug}.svg`);
-    console.error('\n  The browse card renders blank for these in ALL 13 locales: one thumbnail');
+    console.error('\n  The browse card renders blank for these in EVERY locale: one thumbnail');
     console.error('  serves every translation, resolved by base slug.');
     console.error(
       '\n  There is NO regenerate script; the generator was deleted. Author the file by'

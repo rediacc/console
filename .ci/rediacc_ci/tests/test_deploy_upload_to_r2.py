@@ -2,19 +2,18 @@
 
 THE TWIN'S SIDE IS FROZEN. Every `"old"` run goes through `differential.twin_run`, so its exit code, both streams and `aws` call log come from `goldens/twins/deploy.upload-to-r2.jsonl` and the `.sh` is never read once it is deleted. A `regolden --source bash` run still drives the live bash while it exists, which is why the fixture copies the twin and its libraries in only when they are on disk. The write-once guard now lives in `deploy.write_once_guard` and has its own differential, `test_deploy_write_once_guard.py`.
 
-A RECORDING FAKE `aws` ON A SCRATCH PATH, INSIDE A FIXTURE REPO. Nothing here reaches R2, and nothing here reads or writes the real checkout: every case builds a throwaway tree holding the twin, the two bash libraries it sources, the port, and a `dist/` of its own, then runs both sides against it. `.ci/shadow/w7p5a-status.json` records this path as blocked only for the "one real
+A RECORDING FAKE `aws` ON A SCRATCH PATH, INSIDE A FIXTURE REPO. Nothing here reaches R2, and nothing here reads or writes the real checkout: every case builds a throwaway tree holding the twin, the two bash libraries it sources, the port, and a `dist/` of its own, then runs both sides against it. the ledger (deleted in commit:936280cd35) records this path as blocked only for the "one real
 production run" clause and says in as many words that a mocked parity ledger is separate, achievable work. This is that work.
 
 WHY THE FIXTURE HAS TO BE A WHOLE TREE. Both sides resolve the repository root
 from their OWN location (`common.sh`'s `../../..` and the port's `../../..`), and
 the port additionally reads `write_once_guard` out of the twin's text at run time. Run either from a scratch directory and it would walk back to this checkout. `.ci/config/constants.sh` and `.devcontainer/toolchain.env` are copied too, because constants.sh `exit 1`s without the latter.
 
-THE FAKE ECHOES ITS OWN ARGV ONTO STDERR, and that is not decoration. Every line this program prints goes through `log_step`/`log_info`, which the shadow-gate classifier treats as CHATTER before any `--finding-re` sees it, so a ledger built on message text would record `VACUOUS_BOTH_EMPTY` for every row. With the fake echoing `call: aws ...`, the compared finding set becomes the
-literal set of external calls the run made, which is the observable that actually matters here. It also means the streams being compared below CARRY the call sequence, in order, interleaved with the script's own lines, so a port that made the right calls in the wrong order fails on stderr rather than needing a second artifact.
+THE FAKE ECHOES ITS OWN ARGV ONTO STDERR, and that is not decoration. Every line this program prints goes through `log_step`/`log_info`, so without the echo a stderr comparison would see only message text and never the calls. With the fake echoing `call: aws ...`, the literal set of external calls the run made is the observable that actually matters here. It also means the streams being compared below CARRY the call sequence, in order, interleaved with the script's own lines, so a port that made the right calls in the wrong order fails on stderr rather than needing a second artifact.
 
 The file log is still kept, and it holds the one thing the stream cannot: the CONTENT written to `cli/<channel>/latest.json` and to `cli/versions.json`. Two implementations can make identical calls and upload a different retention list.
 
-`aws s3 cp ... - 2>/dev/null` (`r2_get`) and `aws s3 rm ... 2>/dev/null` (`r2_rm`) discard stderr on BOTH sides, so those two calls appear in the file log and not on the stream. That is the twin's behaviour, not a gap in the harness, and `test_a_failed_tracker_read_is_silent_on_both_streams` pins it.
+`aws s3 cp ... - 2>/dev/null` (`r2_get`) and `aws s3 rm ... 2>/dev/null` (`r2_rm`) discard stderr on BOTH sides, so those two calls appear in the file log and not on the stream. That is the twin's behaviour, not a gap in the harness. The tracker read is the one exception: the port keeps its stderr and reports a failed read (`test_a_failed_tracker_read_ends_the_run_and_keeps_the_window`).
 """
 
 from __future__ import annotations
@@ -80,7 +79,7 @@ with open(os.environ["FAKE_CALL_LOG"], "a") as fh:
     if stdin:
         fh.write("STDIN<<<" + stdin + ">>>\\n")
 
-# The distinctly-prefixed line the shadow-gate ledger keys on. stderr, because
+# The distinctly-prefixed line that carries each call. stderr, because
 # stdout is DATA for `r2_get` and a marker there would corrupt the tracker.
 sys.stderr.write("call: aws " + " ".join(argv) + "\\n")
 sys.stderr.flush()
@@ -708,64 +707,96 @@ def test_a_version_already_in_the_tracker_is_not_added_twice(tmp_path: pathlib.P
     _assert_agree(old, new, "no-duplicate", old_calls, new_calls)
 
 
-def test_defect_a_failed_tracker_read_resets_the_retention_window(
+def test_a_failed_tracker_read_ends_the_run_and_keeps_the_window(
     tmp_path: pathlib.Path,
 ) -> None:
-    """DEFECT 3, PINNED. `r2_get` is `... 2>/dev/null || echo ""`, so an expired token and an absent object are one empty string. A 22-entry tracker comes back as a one-entry tracker, exit 0, no warning, and the 21 versions that vanished are never passed to `cleanup_old_versions`, so their prefixes are orphaned until the nightly sweep.
+    """REPAIRED DEFECT 3. `r2_get` was `... 2>/dev/null || echo ""`, so an expired token and an absent object were one empty string: a 22-entry tracker came back as a one-entry tracker, exit 0, no warning, and the 21 lost versions were never pruned. The tracker read now tells the two apart: a failed read exits 1 with aws's own words on stderr and writes no tracker.
 
-    Reproduced rather than repaired, for the reason in the docstring."""
+    The control is `test_an_absent_tracker_is_a_first_release_not_an_error`."""
     tracker = "[%s]" % ",".join('"9.9.%d"' % index for index in range(22))
-    old, new, old_calls, new_calls = run_both(
-        tmp_path,
+    root = fixture(tmp_path, None)
+    new, new_calls = _run(
+        root,
+        "new",
         argv=("--version", "1.2.3", "--channel", "stable"),
         FAKE_TRACKER=tracker,
         FAKE_GET_RC="255",
     )
-    assert old.returncode == 0
-    assert 'STDIN<<<[\n  "1.2.3"\n]\n>>>' in old_calls, "the window was not reset"
-    assert "9.9." not in old.stderr, "the loss was announced"
-    assert "aws\ts3\trm" not in old_calls, "the lost versions were pruned after all"
-    assert port.A_FAILED_TRACKER_READ_RESETS_THE_WINDOW
-    _assert_agree(old, new, "tracker-reset", old_calls, new_calls)
-
-
-def test_a_failed_tracker_read_is_silent_on_both_streams(tmp_path: pathlib.Path) -> None:
-    """`2>/dev/null` ON BOTH SIDES. aws's own explanation of the failure is discarded, which is why the fake's `call:` marker for `r2_get` appears in the file log and NOT on stderr. Asserted so a later reader does not mistake the absence for a hole in the harness."""
-    old, new, old_calls, new_calls = run_both(
-        tmp_path, argv=("--version", "1.2.3", "--channel", "stable"), FAKE_GET_RC="255"
+    assert new.returncode == 1
+    assert "ExpiredToken" in new.stderr, "aws's own words were not surfaced"
+    assert "not rewriting the tracker" in new.stderr
+    assert not any(c.startswith("STDIN<<<") and "1.2.3" in c for c in new_calls), (
+        "a tracker was written after a failed read"
     )
-    assert "ExpiredToken" not in old.stderr
-    assert ("call: aws s3 cp s3://" + WK_RELEASES_BUCKET + "/cli/versions.json") not in old.stderr
-    assert ("aws\ts3\tcp\ts3://" + WK_RELEASES_BUCKET + "/cli/versions.json\t-") in old_calls
-    _assert_agree(old, new, "silent-get", old_calls, new_calls)
+    assert "R2 upload complete" not in new.stderr
 
 
-def test_defect_a_malformed_tracker_is_overwritten_with_an_empty_file(
+class _AwsSaid:
+    """A stand-in for `awscli.run` that fails the one tracker read with the given words."""
+
+    def __init__(self, stderr: str) -> None:
+        self.stderr = stderr
+
+    def __call__(self, argv: list[str], **_kw: object) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(argv, 1, stdout="", stderr=self.stderr)
+
+
+def _read_tracker_said(monkeypatch: pytest.MonkeyPatch, stderr: str) -> str:
+    monkeypatch.setattr(port.awscli, "run", _AwsSaid(stderr))
+    uploader = port.Uploader("1.2.3", "stable", False)
+    return uploader.r2_read_tracker("cli/versions.json")
+
+
+def test_a_missing_bucket_is_a_failed_read_not_an_absent_tracker(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """aws words a missing BUCKET `The specified bucket does not exist`, and `does not exist` alone must not read as an absent key: the tracker would be rewritten as a first release over a bucket the run cannot see. The control is the next test, where the key is what does not exist."""
+    with pytest.raises(port.BashExitError):
+        _read_tracker_said(
+            monkeypatch,
+            "An error occurred (NoSuchBucket) when calling the GetObject operation: The specified bucket does not exist",
+        )
+
+
+def test_a_missing_key_worded_does_not_exist_is_still_a_first_release(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The control for the missing-bucket case: `The specified key does not exist.` is aws's NoSuchKey wording and stays the first-release case."""
+    said = "An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist."
+    assert _read_tracker_said(monkeypatch, said) == ""
+
+
+def test_an_absent_tracker_is_a_first_release_not_an_error(tmp_path: pathlib.Path) -> None:
+    """The control for the repair above: a tracker aws reports as absent (`no such key`, rc 1) is still the first-release case, written as a one-entry tracker, exit 0, silent on both streams about the read."""
+    root = fixture(tmp_path, None)
+    new, new_calls = _run(root, "new", argv=("--version", "1.2.3", "--channel", "stable"))
+    assert new.returncode == 0
+    assert 'STDIN<<<[\n  "1.2.3"\n]\n>>>' in new_calls
+    assert ("aws\ts3\tcp\ts3://" + WK_RELEASES_BUCKET + "/cli/versions.json\t-") in new_calls
+    assert "no such key" not in new.stderr
+
+
+def test_a_malformed_tracker_is_refused_not_overwritten_empty(
     tmp_path: pathlib.Path,
 ) -> None:
-    """DEFECT 4, PINNED, AND IT DESTROYS DATA. A `cli/versions.json` that is not valid JSON makes the first jq fail. Nothing stops: the three pipelines live
-    inside `CLI_PRUNED=$(update_versions_tracker ...)`, and bash does not apply
-    errexit inside a command substitution whose value is assigned. `updated` is empty, the next two jq calls on empty input succeed producing nothing, and the tracker is REPLACED WITH AN EMPTY BODY. One `jq: parse error` scrolls past, `R2 upload complete` prints, and the run exits 0.
-
-    Reproduced rather than repaired, for the reason in the docstring. This is the test that would have gone red for a port that simply raised on a non-zero `jq`, which is what a careful reader writes first."""
-    old, new, old_calls, new_calls = run_both(
-        tmp_path,
+    """REPAIRED DEFECT 4, WHICH DESTROYED DATA. A `cli/versions.json` that is not valid JSON made the first jq fail and the twin REPLACED the tracker with an EMPTY body, printed `R2 upload complete` and exited 0. The port exits 1 with one error naming the object and writes nothing. The control is `test_a_version_already_in_the_tracker_is_not_added_twice` and the other valid-tracker tests: a well-formed tracker is still rewritten."""
+    root = fixture(tmp_path, None)
+    new, new_calls = _run(
+        root,
+        "new",
         argv=("--version", "1.2.3", "--channel", "stable"),
         FAKE_TRACKER="{ this is not json",
     )
-    assert old.returncode == 0, "the malformed tracker stopped being survivable"
-    assert "jq: parse error" in old.stderr
-    assert "→ R2 upload complete\n" in old.stderr, "the run did not report success"
-    assert "STDIN<<<\n>>>" in old_calls, "the tracker was not overwritten empty"
-    assert old.stdout == "", "a failing jq leaked its partial output onto stdout"
-    assert port.A_MALFORMED_TRACKER_IS_OVERWRITTEN_EMPTY
-    _assert_agree(old, new, "bad-tracker", old_calls, new_calls)
+    assert new.returncode == 1
+    assert "STDIN<<<\n>>>" not in new_calls, "the tracker was overwritten empty"
+    assert "is not a JSON array of versions" in new.stderr
+    assert "R2 upload complete" not in new.stderr
 
 
 def test_delta_a_non_string_tracker_entry_is_dropped_and_the_rest_kept(
     tmp_path: pathlib.Path,
 ) -> None:
-    """RULE-T DELTA, review finding 12f71bd1.1. The twin's jq pipeline keeps `["1.2.3", null]` as it is (`index($v)` finds the version and nothing inspects the other entries). An earlier cut of this port answered a tracker holding ANY non-string entry by uploading an EMPTY tracker, which erases the retention history over one bad entry. The port drops the entries that are not version strings and keeps every other one; a tracker that is not an array at all still takes the DEFECT 4 path.
+    """RULE-T DELTA, review finding 12f71bd1.1. The twin's jq pipeline keeps `["1.2.3", null]` as it is (`index($v)` finds the version and nothing inspects the other entries). An earlier cut of this port answered a tracker holding ANY non-string entry by uploading an EMPTY tracker, which erases the retention history over one bad entry. The port drops the entries that are not version strings and keeps every other one; a tracker that is not an array at all is refused (repaired defect 4).
 
     FAILS ON THE EARLIER CUT: it uploaded `STDIN<<<\n>>>` here. The twin is the control for what each tracker looked like on the way in."""
     argv = ("--version", "1.2.3", "--channel", "stable")
@@ -866,18 +897,24 @@ def test_the_env_spellings_that_do_not_skip(tmp_path: pathlib.Path, spelling: st
 # --------------------------------------------------------------------------- Vacuity, credentials, and the shapes of `dist/` ---------------------------------------------------------------------------
 
 
-def test_defect_an_empty_cli_dir_publishes_a_channel_pointer(tmp_path: pathlib.Path) -> None:
-    """DEFECT 1, PINNED. `dist/cli/` exists and holds nothing. No binary and no manifest is uploaded, and `latest.json` is written anyway, so every installer on the channel resolves to a version with zero bytes behind it. The summary prints `Artifacts uploaded: 0` on the next line and nothing acts on it.
+def test_an_empty_cli_dir_is_refused_and_publishes_no_pointer(tmp_path: pathlib.Path) -> None:
+    """REPAIRED DEFECT 1. `dist/cli/` exists and holds nothing. The twin wrote `latest.json` anyway, so every installer on the channel resolved to a version with zero bytes behind it. The port now exits 1 before any write."""
+    root = fixture(tmp_path, tree={})
+    new, new_calls = _run(root, "new")
+    assert new.returncode == 1
+    assert "holds no rdc-* binary and no manifest.json" in new.stderr
+    assert 'STDIN<<<{"version":"1.2.3"}' not in new_calls, "a pointer was written"
+    assert "aws\ts3\tcp" not in new_calls, "something was uploaded"
+    assert "CLI: uploaded" not in new.stderr
+    assert "R2 upload complete" not in new.stderr
 
-    Reproduced rather than repaired, for the reason in the docstring. This is the same harm the bump-none block at the top of the twin prevents, arriving by a different door."""
-    old, new, old_calls, new_calls = run_both(tmp_path, tree={})
-    assert old.returncode == 0
-    assert 'STDIN<<<{"version":"1.2.3"}\n>>>' in old_calls, "no pointer, so there is no defect"
-    assert "rdc-" not in old_calls, "a binary was uploaded after all"
-    assert "✓ CLI: uploaded to cli/v1.2.3/ + cli/edge/\n" in old.stderr
-    assert "✓   Artifacts uploaded: 0\n" in old.stderr
-    assert port.AN_EMPTY_CLI_DIR_PUBLISHES_A_POINTER
-    _assert_agree(old, new, "empty-cli-dir", old_calls, new_calls)
+
+def test_a_cli_dir_with_only_a_manifest_still_publishes(tmp_path: pathlib.Path) -> None:
+    """The control for the refusal above: a manifest alone (the sealed-rerun shape) is not an empty directory, so the run goes ahead and writes the pointer."""
+    root = fixture(tmp_path, tree={"dist/cli/manifest.json": '{"schema":1}\n'})
+    new, new_calls = _run(root, "new")
+    assert new.returncode == 0, new.stderr
+    assert 'STDIN<<<{"version":"1.2.3"}\n>>>' in new_calls
 
 
 def test_the_uploaded_counter_ignores_every_channel_upload(tmp_path: pathlib.Path) -> None:
@@ -983,14 +1020,18 @@ def test_the_bucket_is_read_from_the_environment(tmp_path: pathlib.Path) -> None
 
 
 def test_the_npm_directory_is_read_from_the_environment(tmp_path: pathlib.Path) -> None:
-    """`NPM_DIR="${NPM_DIR:-$REPO_ROOT/dist/npm}"`, resolved AFTER the CLI section
-    and therefore after `latest.json` has already been written."""
-    root = fixture(tmp_path, tree={"alt/rediacc-cli-9.9.9.tgz": "alt tarball\n"})
-    old, old_calls = _run(root, "old", NPM_DIR=str(root / "alt"))
+    """`NPM_DIR="${NPM_DIR:-$REPO_ROOT/dist/npm}"`, resolved AFTER the CLI section and therefore after `latest.json` has already been written. The tree carries one binary because an empty `dist/cli` is refused before the npm section is reached (not compared with the twin: the twin published from the empty directory)."""
+    root = fixture(
+        tmp_path,
+        tree={
+            "dist/cli/rdc-linux-x64": "linux binary\n",
+            "alt/rediacc-cli-9.9.9.tgz": "alt tarball\n",
+        },
+    )
     new, new_calls = _run(root, "new", NPM_DIR=str(root / "alt"))
-    assert old.returncode == 0
-    assert ("s3://" + WK_RELEASES_BUCKET + "/npm/edge/rediacc-cli-9.9.9.tgz") in old_calls
-    _assert_agree(old, new, "npm-dir-override", old_calls, new_calls)
+    assert new.returncode == 0, new.stderr
+    assert ("s3://" + WK_RELEASES_BUCKET + "/npm/edge/rediacc-cli-9.9.9.tgz") in new_calls
+    assert "rediacc-cli-1.2.3.tgz" not in new_calls, "the default npm directory was read"
 
 
 def test_an_unguarded_aws_failure_ends_the_run_with_its_status(tmp_path: pathlib.Path) -> None:

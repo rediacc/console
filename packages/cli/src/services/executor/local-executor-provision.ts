@@ -1,5 +1,6 @@
 import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
+import { RENET_UNCHANGED_DETAIL } from '../../utils/timeline.js';
 import { assertBackupStoreUniverse } from '../backup/backup-store-universe.js';
 import type { configService } from '../config/config-resources.js';
 import { acquireRemoteRenet, verifyMachineSetup } from '../renet/renet-execution.js';
@@ -17,6 +18,11 @@ import { renetAccessFor } from './renet-function-access.js';
 import { timedStep } from './timed-step.js';
 import type { ExecuteOptions } from './types.js';
 
+/** The success line of the renet step: a replaced binary is "updated", a machine already on this build says nothing was replaced. */
+export function renetStepKey(result: { uploaded: boolean }): string {
+  return result.uploaded ? 'timing.step.renetUpdated' : 'timing.step.renetUnchanged';
+}
+
 /**
  * Provision renet, verify machine setup, and handle pre-flight licensing.
  * Returns the remote renet path and whether the binary was uploaded.
@@ -27,7 +33,7 @@ export async function provisionAndVerify(
   sshPrivateKey: string,
   options: ExecuteOptions,
   sftp: SFTPClient,
-  cliSteps: { name: string; duration_ms: number; startedAtMs?: number }[],
+  cliSteps: { name: string; duration_ms: number; detail?: string; startedAtMs?: number }[],
   quiet: boolean
 ): Promise<{ remoteRenetPath: string; renetUploaded: boolean; routerRefreshDue: boolean }> {
   const provStart = Date.now();
@@ -54,11 +60,12 @@ export async function provisionAndVerify(
     routerRefreshDue,
   } = quiet || !renetMayUpload(access)
     ? await provisionFn()
-    : await timedStep(t('timing.step.provisioning'), 'timing.step.renetProvisioned', provisionFn);
+    : await timedStep(t('timing.step.provisioning'), renetStepKey, provisionFn);
   cliSteps.push({
     name: 'renet_provision',
     duration_ms: Date.now() - provStart,
     startedAtMs: provStart,
+    ...(!renetUploaded && { detail: RENET_UNCHANGED_DETAIL }),
   });
 
   const verifyFn = () =>

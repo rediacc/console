@@ -9,59 +9,62 @@
  */
 
 import {
-  blindPointer,
   type ConfigBinding,
-  ConfigEnvelopeTooNewError,
-  cekUnwrap,
-  derivePointerBlindingKey,
-  deriveWrappingKey,
   ENVELOPE_VERSION,
-  type EncryptedConfigPayload,
   fromBase64,
   importAesKey,
-  LEGACY_ENVELOPE_VERSION,
   selectiveDecrypt,
 } from '@rediacc/shared/config-crypto';
 import { fullConfigToRdcConfig } from '@rediacc/shared/config-crypto/rotation';
 import {
   buildConfigPushPayload,
+  ConfigPolicyFieldError,
   type PushPrior,
-  pathsToCommit,
+  storedLeavesOf,
 } from '@rediacc/shared/config-schema';
 import { t } from '../i18n/index.js';
-import {
-  ConfigServerError,
-  type ConfigServerFetchOptions,
-  configServerFetch,
-} from '../services/config/config-server-client.js';
-import {
-  loginTokenFor,
-  REFRESHABLE_AUTH_REASONS,
-  RemoteTokenRefreshError,
-  refreshDeviceToken,
-} from '../services/config/device-token-refresh.js';
-import { outputService } from '../services/core/output.js';
+import { deviceHalfSlotValue, isDeviceHalfSlot } from '../services/approval/device-half-store.js';
+import { loadEffectivePolicy, parsePolicyRecordField } from '../services/config/policy-record.js';
 import type { RdcConfig, RemoteConfig } from '../types/index.js';
 import type { SecureStorage } from '../utils/secure-storage.js';
 import {
-  classifyFetchError,
-  isNetworkError,
-  RemoteAuthError,
+  clearPrfHalf,
+  deriveDeviceCek,
+  holdPrfHalf,
+  RemotePrfRequiredError,
+} from './remote-config-adapter-slot.js';
+import {
+  labelFields,
+  pulledPayload,
+  pushPriorOf,
+  sessionMaterialOf,
+} from './remote-config-adapter-wire.js';
+import {
+  findUnreachable,
+  RemoteConfigMovedError,
   RemoteConfigUndecryptableError,
-  RemotePasskeySecretMissingError,
+  RemoteEnvelopeTooOldError,
   RemotePreconditionError,
   RemoteRollbackError,
   RemoteStaleSlotError,
-  RemoteTeamForbiddenError,
-  RemoteTeamNotFoundError,
   RemoteTokenExpiredError,
 } from './remote-config-errors.js';
+import { LeasedConfigFetch, type RemoteAdapterTransport } from './remote-config-fetch.js';
+import { fetchPolicyRecord, policyHighWaterOf } from './remote-config-policy.js';
+import { namePreconditionPaths } from './remote-config-push-names.js';
+import {
+  buildSyncRecord,
+  classifyDecryptFailure,
+  optionalFields,
+  refuseRollback,
+} from './remote-config-support.js';
 import type {
   PulledEnvelope,
   PullResult,
   PushOptions,
   PushResult,
   RemoteConfigEntry,
+  RemotePolicyContext,
   RemoteVersionInfo,
   SessionMaterial,
 } from './remote-config-types.js';
@@ -71,7 +74,11 @@ export {
   findUnreachable,
   isNetworkError,
   RemoteAuthError,
+  RemoteConfigExistsForTeamError,
+  RemoteConfigMovedError,
+  RemoteConfigNameTakenError,
   RemoteConfigUndecryptableError,
+  RemoteEnvelopeTooOldError,
   RemotePasskeySecretMissingError,
   RemotePreconditionError,
   RemoteRollbackError,
@@ -83,36 +90,32 @@ export {
   RemoteVersionConflictError,
   RemoteWriteFailedClosedError,
 } from './remote-config-errors.js';
+export type { RemoteAdapterTransport } from './remote-config-fetch.js';
+
+export {
+  sessionApprovalTapOf,
+  sessionPrincipalOf,
+} from './remote-config-session.js';
 export type {
   PullResult,
   PushOptions,
   PushResult,
   RemoteConfigEntry,
+  RemotePolicyContext,
   RemoteVersionInfo,
+  SessionPrincipal,
 } from './remote-config-types.js';
+export { clearPrfHalf, deviceHalfSlotValue, holdPrfHalf, isDeviceHalfSlot, RemotePrfRequiredError };
 
-/** `fields` without its undefined entries, for spreading into a request body or record. */
-function optionalFields<T extends Record<string, number | undefined>>(fields: T): Partial<T> {
-  return Object.fromEntries(
-    Object.entries(fields).filter(([, value]) => value !== undefined)
-  ) as Partial<T>;
-}
+/** A list entry with the display name of whoever pushed its current version (null when unknown). */
+export type RemoteConfigHead = RemoteConfigEntry & {
+  updatedBy?: string | null;
+};
 
 // ─── Adapter ────────────────────────────────────────────────────────────
 
-/** Test seams for the round-trip harness; production passes nothing. */
-export interface RemoteAdapterTransport
-  extends Pick<ConfigServerFetchOptions, 'fetchImpl' | 'serverKey'> {
-  /**
-   * The login token this device holds for `remote.apiUrl`. Production reads the stored
-   * `rdc subscription login` token (loginTokenFor); a harness device supplies its own.
-   */
-  loginToken?: () => string | undefined;
-}
-
 export class RemoteConfigAdapter {
-  /** Operations (by their lease) that already renewed the config token: one renewal each (T11). */
-  private readonly refreshed = new WeakSet<TokenLease>();
+  private readonly http: LeasedConfigFetch;
 
   constructor(
     private readonly remote: RemoteConfig,
@@ -120,7 +123,16 @@ export class RemoteConfigAdapter {
     private readonly tokenStorage: RemoteTokenStorage,
     private readonly secureStorage: SecureStorage,
     private readonly transport?: RemoteAdapterTransport
-  ) {}
+  ) {
+    this.http = new LeasedConfigFetch(remote, configName, transport);
+  }
+
+  /** A token lease whose writes seal the token file under this config's slot secret (D9). */
+  private leased<T>(fn: (lease: TokenLease) => Promise<T>): Promise<T> {
+    return this.tokenStorage.withLease(this.configName, fn, {
+      slotKeyId: this.remote.storageKeyId,
+    });
+  }
 
   /**
    * Pull the latest config from the remote server: ONE request, under the token lease. The pull
@@ -128,7 +140,7 @@ export class RemoteConfigAdapter {
    * spends a token use).
    */
   pull(): Promise<PullResult> {
-    return this.tokenStorage.withLease(this.configName, (lease) => this.pullLeased(lease));
+    return this.leased((lease) => this.pullLeased(lease));
   }
 
   private async pullLeased(lease: TokenLease): Promise<PullResult> {
@@ -136,42 +148,38 @@ export class RemoteConfigAdapter {
 
     const pulled = await this.fetch<PulledEnvelope>(lease, this.configPath());
     const result = await this.open(lease, pulled.data);
+    if ('policy' in pulled.data) result.policy = parsePolicyRecordField(pulled.data.policy);
     const { envelope } = pulled.data;
 
-    // The version is authentic (the AAD binds it), so it can be held against what this device saw.
     const seen = this.syncRecord(lease);
-    if (seen && envelope.version < seen.highWater) {
-      throw new RemoteRollbackError(
-        t('commands.config.remote.rollback', {
-          configId: this.remote.configId,
-          version: String(envelope.version),
-          highWater: String(seen.highWater),
-        })
-      );
-    }
-    if (
-      seen?.envelopeVersion === ENVELOPE_VERSION &&
-      envelope.envelopeVersion !== ENVELOPE_VERSION
-    ) {
-      throw new RemoteRollbackError(
-        t('commands.config.remote.envelopeDowngrade', { configId: this.remote.configId })
-      );
-    }
+    refuseRollback(this.remote.configId, this.configName, seen, envelope);
     // The blob opened under this device's CEK, so the store's generation is the one that CEK belongs to.
-    const cekGeneration = pulled.data.cekGeneration ?? seen?.cekGeneration;
-    await lease.recordSync({
-      binding: this.bindingKey(),
-      highWater: Math.max(seen?.highWater ?? 0, envelope.version),
-      envelopeVersion: envelope.envelopeVersion,
-      fckSalt: envelope.commitments.fckSalt,
-      ...(cekGeneration === undefined ? {} : { cekGeneration }),
-    });
-    if (envelope.envelopeVersion !== ENVELOPE_VERSION) {
-      outputService.warn(
-        t('commands.config.remote.legacyEnvelope', { configId: this.remote.configId })
+    await lease.recordSync(
+      buildSyncRecord(
+        this.bindingKey(),
+        envelope,
+        Math.max(seen?.highWater ?? 0, envelope.version),
+        pulled.data.cekGeneration ?? seen?.cekGeneration,
+        seen
+      )
+    );
+    return result;
+  }
+
+  /**
+   * The generation this device's CEK belongs to: recorded when a blob opened under it, else the
+   * store's from `/session`. The content key is wrapped under it, and the server refuses the push
+   * when the store has rotated past it (409 `stale_cek_generation`, raised as RemoteStaleSlotError).
+   * Neither known is refused here, never guessed.
+   */
+  private sealedGeneration(lease: TokenLease, session: SessionMaterial): number {
+    const generation = this.syncRecord(lease)?.cekGeneration ?? session.cekGeneration;
+    if (generation === undefined) {
+      throw new Error(
+        `Config "${this.configName}" cannot be pushed: neither this device nor the server named the CEK generation its key belongs to. Pull the config, then push again.`
       );
     }
-    return result;
+    return generation;
   }
 
   /**
@@ -180,16 +188,27 @@ export class RemoteConfigAdapter {
    * refuses it nor moves; a restore republishes it as a NEW version through `push`.
    */
   pullVersion(version: number): Promise<PullResult> {
-    return this.tokenStorage.withLease(this.configName, async (lease) => {
+    return this.leased(async (lease) => {
       this.requireToken(lease);
       const path = `/account/api/v1/configs/${this.remote.configId}/versions/${version}${
         this.remote.teamId ? `?teamId=${this.remote.teamId}` : ''
       }`;
       const pulled = await this.fetch<PulledEnvelope>(lease, path);
-      const result = await this.open(lease, pulled.data);
+      // An archived version sealed before v5 stays unreadable: the re-seal `vault enable` runs replaces only the current copy.
+      const result = await this.open(lease, pulled.data).catch((error: unknown) => {
+        if (!(error instanceof RemoteEnvelopeTooOldError)) throw error;
+        throw new RemoteConfigUndecryptableError(
+          t('commands.vault.envelopeArchivedTooOld', {
+            config: this.configName,
+            version: String(version),
+            envelope: String(error.envelopeVersion),
+            current: ENVELOPE_VERSION,
+          })
+        );
+      });
       if (result.version !== version) {
         throw new RemoteRollbackError(
-          t('commands.config.remote.rollback', {
+          t('commands.vault.rollback', {
             configId: this.remote.configId,
             version: String(result.version),
             highWater: String(version),
@@ -205,7 +224,7 @@ export class RemoteConfigAdapter {
    * first): the versions a restore can bring back. The current version is not among them.
    */
   listVersions(): Promise<RemoteVersionInfo[]> {
-    return this.tokenStorage.withLease(this.configName, async (lease) => {
+    return this.leased(async (lease) => {
       this.requireToken(lease);
       const path = `/account/api/v1/configs/${this.remote.configId}/versions${
         this.remote.teamId ? `?teamId=${this.remote.teamId}` : ''
@@ -223,18 +242,95 @@ export class RemoteConfigAdapter {
   }
 
   /**
-   * The configs of this store visible to this device (GET /configs): what `config remote enable`
+   * The configs of this store visible to this device (GET /configs): what `vault enable`
    * offers to attach to. Needs no configId, so a pointer that has not chosen one can call it.
    */
-  listConfigs(): Promise<RemoteConfigEntry[]> {
-    return this.tokenStorage.withLease(this.configName, async (lease) => {
+  listConfigs(): Promise<RemoteConfigHead[]> {
+    return this.leased(async (lease) => {
       this.requireToken(lease);
-      const listed = await this.fetch<{ configs?: RemoteConfigEntry[] }>(
+      const listed = await this.fetch<{ configs?: RemoteConfigHead[] }>(
         lease,
         '/account/api/v1/configs'
       );
       return listed.data.configs ?? [];
     });
+  }
+
+  /**
+   * What a local run of this config is judged with (agent/plans/PLAN-rmcp-decide.md D2), under one
+   * token lease: `/session` names the token's member (org role and email) and yields the CEK, then
+   * the effective policy (PLAN-rmcp-policy-record.md Design 5) is read through
+   * `GET /configs/:id/policy`, the config's own record and the org-level config's record when this
+   * config belongs to a team, both opened under that CEK and held against the policy high-water
+   * marks in the token file. Never reads a `policy` field of the config document.
+   *
+   * Each context opened is kept in the token file's sync record. When the server is unreachable
+   * (RemoteUnreachableError anywhere in the cause chain) the kept one is returned, so a read the
+   * offline cache serves is judged as the same member it was online; with none kept, the
+   * unreachable error propagates and the run is refused.
+   *
+   * @throws Error when the session names no valid org role: the caller is never guessed to be an owner
+   */
+  policyContext(): Promise<RemotePolicyContext> {
+    return this.leased(async (lease) => {
+      this.requireToken(lease);
+      let context: RemotePolicyContext;
+      try {
+        context = await this.openPolicyContext(lease);
+      } catch (error) {
+        const kept = findUnreachable(error) ? this.syncRecord(lease)?.policyContext : undefined;
+        if (!kept) throw error;
+        return kept;
+      }
+      const seen = this.syncRecord(lease);
+      if (seen) await lease.recordSync({ ...seen, policyContext: context });
+      return context;
+    });
+  }
+
+  /**
+   * The principal and effective policy the last opened session recorded in the token file's sync
+   * record, read with no request and no token renewal; undefined when this device never opened a
+   * session for this binding. The judge reads it for a workstation command whose session could not
+   * be opened (command-policy.ts SESSION_OPTIONAL_COMMANDS).
+   */
+  cachedPolicyContext(): Promise<RemotePolicyContext | undefined> {
+    return this.leased((lease) => Promise.resolve(this.syncRecord(lease)?.policyContext));
+  }
+
+  /** The online half of `policyContext`: the session's principal and the effective policy. */
+  private async openPolicyContext(lease: TokenLease): Promise<RemotePolicyContext> {
+    // The high-water marks live in the sync record a pull writes, so a device that never pulled pulls first.
+    if (!this.syncRecord(lease)) await this.pullLeased(lease);
+    const session = await this.fetchSession(lease);
+    if (!session.principal) {
+      throw new Error(
+        `The config server named no org role for config "${this.configName}", so its policy cannot be judged.`
+      );
+    }
+    const cek = await this.deriveCek(session.serverSecret, lease);
+    const orgConfigId = this.remote.teamId
+      ? ((
+          await this.fetch<{ configs?: RemoteConfigEntry[] }>(lease, '/account/api/v1/configs')
+        ).data.configs?.find((entry) => !entry.teamId)?.configId ?? null)
+      : this.remote.configId;
+    const policy = await loadEffectivePolicy({
+      storeId: this.remote.storeId,
+      config: {
+        configId: this.remote.configId,
+        teamId: this.remote.teamId ?? null,
+      },
+      orgConfigId,
+      fetchRecord: (configId, teamId) =>
+        fetchPolicyRecord((path) => this.fetch(lease, path), configId, teamId),
+      key: cek,
+      highWater: policyHighWaterOf(lease, this.configName, (l) => this.syncRecord(l)),
+    });
+    return {
+      principal: session.principal,
+      policy,
+      ...(session.approvalTap ? { approvalTap: true } : {}),
+    };
   }
 
   /** The pull path of this config (its team in the query when it has one). */
@@ -270,25 +366,21 @@ export class RemoteConfigAdapter {
     // The session layer was sealed under the epoch the config was PUSHED in, and the pull response carries that epoch's key (configs.ts derives it from the stored sdkEpoch). The CURRENT epoch's key opened the blob only until the epoch window rolled over, then every pull failed as "the server session layer would not open it" (2026-09-25, right after the first remote enable).
     const sdkDerived = await importAesKey(fromBase64(data.sdk_derived));
     const { envelope } = data;
-    const payload: EncryptedConfigPayload = {
-      envelope: {
-        envelopeVersion: envelope.envelopeVersion,
-        id: envelope.configId,
-        version: envelope.version,
-        sdkEpoch: envelope.sdkEpoch,
-        teamId: envelope.teamId ?? undefined,
-        lastModified: envelope.lastModified,
-        commitments: envelope.commitments,
-      },
-      encryptedBlob: data.configData,
-      hmac: data.hmac,
-    };
+    const payload = pulledPayload(data);
 
     let decrypted: Awaited<ReturnType<typeof selectiveDecrypt>>;
     try {
       decrypted = await selectiveDecrypt(payload, cek, sdkDerived, this.binding());
     } catch (error) {
-      const failure = this.classifyDecryptFailure(error, this.remote.configId);
+      const failure = classifyDecryptFailure(
+        this.remote.storeId,
+        error,
+        this.remote.configId,
+        this.configName,
+        envelope.version
+      );
+      // An old envelope is not a key problem: the CEK was derived, so no stale-slot reading applies.
+      if (failure instanceof RemoteEnvelopeTooOldError) throw failure;
       throw await this.staleOr(lease, failure, data.cekGeneration);
     }
 
@@ -297,24 +389,26 @@ export class RemoteConfigAdapter {
       config: fullConfigToRdcConfig(decrypted),
       version: envelope.version,
       sdkEpoch: envelope.sdkEpoch,
+      leaves: storedLeavesOf(decrypted),
     };
   }
 
   /**
    * Push an updated config to the remote server: `/session` then PUT, under one token lease, the
-   * PUT sending the token `/session` rotated to. The envelope is v3 (AAD-bound to this device's
-   * pointer). What this device last saw of the server copy (the token file's sync record) supplies
-   * the stored salt for tombstones and, on a v2 store, the upgrade; see PushOptions.
+   * PUT sending the token `/session` rotated to. The envelope is v5 (sealed leaf by leaf under keys
+   * derived from the config's content key, AAD-bound to this device's pointer). What this device last
+   * saw of the server copy (the token file's sync record) supplies the stored salt for tombstones and
+   * the stored content-key wrap; see PushOptions.
    */
   push(config: RdcConfig, currentVersion: number, options: PushOptions = {}): Promise<PushResult> {
-    return this.tokenStorage.withLease(this.configName, async (lease) => {
+    // Before the lease and the first request: a remote config's policy is its own record, and a push that carries one is refused without spending a token.
+    if (config.policy !== undefined) return Promise.reject(new ConfigPolicyFieldError());
+    return this.leased(async (lease) => {
       this.requireToken(lease);
       const session = await this.fetchSession(lease);
       const cek = await this.deriveCek(session.serverSecret, lease);
       const prior = this.pushPrior(lease, currentVersion, options.base);
-      // The generation this device's CEK belongs to: the server refuses the push when the store has
-      // rotated past it (409 `stale_cek_generation`, raised as RemoteStaleSlotError).
-      const sealedGeneration = this.syncRecord(lease)?.cekGeneration;
+      const sealedGeneration = this.sealedGeneration(lease, session);
 
       // Envelope + commitments + ciphertext are composed by the shared helper, so the CLI, the web console editor, and the CEK rotation flow all emit a byte-identical payload. Diverging here would fail the server precondition.
       const encrypted = await buildConfigPushPayload(config, {
@@ -322,13 +416,17 @@ export class RemoteConfigAdapter {
         sdkEpoch: session.sdkEpoch,
         sdkDerived: session.sdkDerived,
         cek,
+        cekGeneration: sealedGeneration,
         storeId: this.remote.storeId,
         ...(this.remote.teamId ? { teamId: this.remote.teamId } : {}),
         ...(prior ? { prior } : {}),
       });
 
+      const label = await labelFields(cek, this.binding(), options.labelName);
+
       // Push to server (server adds Layer 3)
       const body = {
+        ...label,
         teamId: this.remote.teamId,
         version: currentVersion + 1,
         encryptedBlob: encrypted.encryptedBlob,
@@ -339,30 +437,43 @@ export class RemoteConfigAdapter {
           cekGeneration: sealedGeneration,
         }),
       };
-      const pushed = await this.fetch<{ version: number; cekGeneration?: number }>(
-        lease,
-        `/account/api/v1/configs/${this.remote.configId}`,
-        { method: 'PUT', body }
-      ).catch(async (error: unknown) => {
+      const pushed = await this.fetch<{
+        version: number;
+        cekGeneration?: number;
+      }>(lease, `/account/api/v1/configs/${this.remote.configId}`, {
+        method: 'PUT',
+        body,
+      }).catch(async (error: unknown) => {
         if (!(error instanceof RemotePreconditionError)) throw error;
-        throw await this.namePaths(error, cek, [config, options.base]);
+        throw await namePreconditionPaths(
+          error,
+          {
+            cek,
+            pushed: encrypted.envelope,
+            binding: this.binding(),
+            configId: this.remote.configId,
+          },
+          [config, options.base]
+        );
       });
 
-      // A push that named no generation (the first one to a fresh store) learns it from the answer.
-      await lease.recordSync({
-        binding: this.bindingKey(),
-        highWater: pushed.data.version,
-        envelopeVersion: ENVELOPE_VERSION,
-        fckSalt: encrypted.envelope.commitments.fckSalt,
-        ...optionalFields({ cekGeneration: sealedGeneration ?? pushed.data.cekGeneration }),
-      });
+      await lease.recordSync(
+        buildSyncRecord(
+          this.bindingKey(),
+          encrypted.envelope,
+          pushed.data.version,
+          sealedGeneration,
+          this.syncRecord(lease)
+        )
+      );
       return { version: pushed.data.version };
     });
   }
 
   /**
    * What the server holds, as this device last saw it, when that is the version being replaced:
-   * the stored envelope version and salt, plus the document the edit came from. Any other version
+   * the stored envelope version, salt and content-key wrap, plus the document the edit came
+   * from. Any other version
    * means this device has not seen the copy it overwrites; the push then goes without one (and a
    * version conflict or a precondition refusal follows).
    */
@@ -371,37 +482,7 @@ export class RemoteConfigAdapter {
     currentVersion: number,
     base: RdcConfig | undefined
   ): PushPrior | undefined {
-    const seen = this.syncRecord(lease);
-    if (seen?.highWater !== currentVersion) return undefined;
-    return {
-      envelopeVersion: seen.envelopeVersion,
-      fckSalt: seen.fckSalt,
-      ...(base ? { base } : {}),
-    };
-  }
-
-  /**
-   * The server names refused paths by their envelope key, which in v3 is a blinded pointer. Map
-   * each back to the pointer it blinds, among the paths this push and its base commit; a key that
-   * matches none (a value another device added) stays as the server sent it.
-   */
-  private async namePaths(
-    error: RemotePreconditionError,
-    cek: CryptoKey,
-    docs: (RdcConfig | undefined)[]
-  ): Promise<RemotePreconditionError> {
-    const blinding = await derivePointerBlindingKey(cek, this.remote.configId);
-    const names = new Map<string, string>();
-    for (const doc of docs) {
-      if (!doc) continue;
-      for (const pointer of pathsToCommit(JSON.parse(JSON.stringify(doc)))) {
-        names.set(await blindPointer(blinding, pointer), pointer);
-      }
-    }
-    return new RemotePreconditionError(
-      error.configName,
-      error.paths.map((key) => names.get(key) ?? key)
-    );
+    return pushPriorOf(this.syncRecord(lease), currentVersion, base);
   }
 
   /**
@@ -409,7 +490,7 @@ export class RemoteConfigAdapter {
    */
   async testConnection(): Promise<boolean> {
     try {
-      await this.tokenStorage.withLease(this.configName, async (lease) => {
+      await this.leased(async (lease) => {
         this.requireToken(lease);
         await this.fetchSession(lease);
       });
@@ -420,11 +501,11 @@ export class RemoteConfigAdapter {
   }
 
   /**
-   * The store's current CEK generation, from `/session` (T10). `rdc config rotate-cek` reads it before opening
+   * The store's current CEK generation, from `/session` (T10). `rdc vault rotate-key` reads it before opening
    * the wizard and polls it afterwards, so the CLI learns the rotation finished from the server instead of asking.
    */
   storeGeneration(): Promise<number | undefined> {
-    return this.tokenStorage.withLease(this.configName, async (lease) => {
+    return this.leased(async (lease) => {
       this.requireToken(lease);
       return (await this.fetchSession(lease)).cekGeneration;
     });
@@ -438,47 +519,50 @@ export class RemoteConfigAdapter {
    * the executor can open the config for that session (ProxyClient.ensureSession).
    * Rotates the config token like any other request.
    */
-  async unwrapCek(): Promise<CryptoKey> {
-    return (await this.unlockKeyMaterial()).cek;
+  unwrapCek(): Promise<CryptoKey> {
+    return this.leased(async (lease) => {
+      this.requireToken(lease);
+      const session = await this.fetchSession(lease);
+      return this.deriveCek(session.serverSecret, lease);
+    });
   }
 
   /**
-   * The CEK together with the store's serverSecret it was unwrapped under: the two halves a NEW
-   * key slot is wrapped from (`rdc config remote master-password change`). Both stay in this process.
+   * The content-key version of the config's newest copy, read from its envelope without opening it, so a split
+   * enrollment checks its cached step key without the PRF half (services/approval/device-half-store.ts).
+   * Undefined when the envelope names none. Spends one token use, like any request.
    */
-  unlockKeyMaterial(): Promise<{ cek: CryptoKey; serverSecret: Uint8Array }> {
-    return this.tokenStorage.withLease(this.configName, async (lease) => {
+  configKeyVersion(): Promise<number | undefined> {
+    return this.leased(async (lease) => {
       this.requireToken(lease);
-      const session = await this.fetchSession(lease);
-      return {
-        cek: await this.deriveCek(session.serverSecret, lease),
-        serverSecret: session.serverSecret,
-      };
+      const pulled = await this.fetch<PulledEnvelope>(lease, this.configPath());
+      const version = pulled.data.envelope.configKeyVersion;
+      return typeof version === 'number' && Number.isSafeInteger(version) && version >= 0
+        ? version
+        : undefined;
     });
   }
 
   /** Refuse an operation whose lease holds no token, before any request. */
   private requireToken(lease: TokenLease): void {
     if (!lease.token) {
-      throw new RemoteTokenExpiredError();
+      throw new RemoteTokenExpiredError(this.configName);
     }
   }
 
-  /** Fetch session crypto material (server_secret, sdk_derived, sdkEpoch) */
+  /** Fetch session crypto material (server_secret, sdk_derived, sdkEpoch) and the token's member. */
   private async fetchSession(lease: TokenLease): Promise<SessionMaterial> {
     const resp = await this.fetch<{
       server_secret: string;
       sdk_derived: string;
       sdkEpoch: number;
       cekGeneration?: number;
+      orgRole?: unknown;
+      userEmail?: unknown;
+      approvalTap?: unknown;
     }>(lease, '/account/api/v1/configs/session', { method: 'POST' });
 
-    return {
-      serverSecret: fromBase64(resp.data.server_secret),
-      sdkDerived: await importAesKey(fromBase64(resp.data.sdk_derived)),
-      sdkEpoch: resp.data.sdkEpoch,
-      cekGeneration: resp.data.cekGeneration,
-    };
+    return sessionMaterialOf(resp.data);
   }
 
   /**
@@ -503,176 +587,59 @@ export class RemoteConfigAdapter {
       }
     }
     return current !== undefined && current > recorded
-      ? new RemoteStaleSlotError({ cause: failure })
+      ? new RemoteStaleSlotError({ cause: failure }, this.configName)
       : failure;
   }
 
-  /** Derive CEK from passkey_secret + server_secret */
-  private async deriveCek(serverSecret: Uint8Array, lease: TokenLease) {
-    const passkeySecretStr = await this.secureStorage.get(this.remote.storageKeyId);
-    if (!passkeySecretStr) {
-      throw new RemotePasskeySecretMissingError();
-    }
-
-    const passkeySecret = fromBase64(passkeySecretStr);
-    const wrappingKey = await deriveWrappingKey(passkeySecret, serverSecret);
-
-    const tokenData = lease.data;
-    if (!tokenData?.wrappedCek) {
-      throw new RemoteTokenExpiredError();
-    }
-
-    // A wrong slot secret (or a rotated CEK this device never re-wrapped for) surfaces here as an AES-GCM auth failure. Translate it into an actionable "re-enroll" message rather than leaking a raw OperationError.
-    try {
-      return await cekUnwrap(tokenData.wrappedCek, wrappingKey);
-    } catch {
-      throw new RemoteStaleSlotError();
-    }
-  }
-
-  /**
-   * Turn a selectiveDecrypt failure into something the user can act on.
-   *
-   * The two failure modes carry different meanings and different recoveries, and
-   * the protocol does distinguish them: the CEK layer's tag (under the envelope
-   * v3 AAD, or the v2 blob HMAC) fails when the blob is not the one sealed for
-   * this config, version and team, or was sealed under a different CEK than the
-   * slot handed this device, while a failure PAST it means the CEK layer opened
-   * and the server-derived session layer did not.
-   */
-  private classifyDecryptFailure(error: unknown, configId: string): Error {
-    const detail = error instanceof Error ? error.message : String(error);
-
-    // The envelope-version guard already names its own problem.
-    if (detail.includes('envelope version')) return error as Error;
-
-    // An envelope newer than this rdc reads is a version gap, not a wrong slot key.
-    if (error instanceof ConfigEnvelopeTooNewError) {
-      return new RemoteConfigUndecryptableError(
-        t('commands.config.remote.envelopeTooNew', {
-          configId,
-          envelope: error.envelopeVersion,
-          legacy: LEGACY_ENVELOPE_VERSION,
-          current: ENVELOPE_VERSION,
-        })
-      );
-    }
-
-    if (error instanceof Error && error.name === 'ConfigIntegrityError') {
-      return new RemoteConfigUndecryptableError(
-        t('commands.config.remote.integrityFailed', {
-          configId,
-          storeId: this.remote.storeId,
-        })
-      );
-    }
-
-    return new RemoteConfigUndecryptableError(
-      t('commands.config.remote.undecryptableSession', { configId, detail })
+  /** Derive the CEK from the slot secret and the server secret (remote-config-slot.ts). */
+  private deriveCek(serverSecret: Uint8Array, lease: TokenLease) {
+    return deriveDeviceCek(
+      {
+        remote: this.remote,
+        configName: this.configName,
+        secureStorage: this.secureStorage,
+        tokenStorage: this.tokenStorage,
+      },
+      serverSecret,
+      lease
     );
   }
 
-  /**
-   * One config server request under the operation's lease. The request sends the lease's current
-   * token, and the token the server rotated to is persisted, and sent by the next request of the
-   * operation, whether the request succeeded or failed: an error body carries the rotated token
-   * too (F9), and dropping it spent one grace use of the old token per error.
-   *
-   * A 401 whose reason a new token cures (REFRESHABLE_AUTH_REASONS: expired, spent, bound to
-   * another address, unknown) renews the token with the login token, still under the lease, and
-   * sends the refused request once more (T11, D4). One renewal per operation: a second refusal
-   * after it is raised as it came.
-   */
   private async fetch<T>(
     lease: TokenLease,
     path: string,
     options?: { method?: string; body?: unknown }
   ): Promise<{ data: T }> {
     try {
-      return await this.fetchOnce<T>(lease, path, options);
+      return await this.http.fetch<T>(lease, path, options);
     } catch (error) {
-      if (
-        !(error instanceof RemoteAuthError) ||
-        !REFRESHABLE_AUTH_REASONS.has(error.reason) ||
-        this.refreshed.has(lease)
-      ) {
-        throw error;
+      if (error instanceof RemoteConfigMovedError && error.repointed) {
+        // A pointer that could not be written (write failure, no remote) is not reported as
+        // re-pointed, and a write error never replaces the moved error.
+        const applied = await this.repoint(error).catch(() => false);
+        if (!applied) throw new RemoteConfigMovedError(error.moved, false, this.configName);
       }
-      this.refreshed.add(lease);
-      await this.renewToken(lease, error);
-      return this.fetchOnce<T>(lease, path, options);
+      throw error;
     }
-  }
-
-  private async fetchOnce<T>(
-    lease: TokenLease,
-    path: string,
-    options?: { method?: string; body?: unknown }
-  ): Promise<{ data: T }> {
-    let resp: Awaited<ReturnType<typeof configServerFetch<T>>>;
-    try {
-      resp = await configServerFetch<T>(path, {
-        ...options,
-        fetchImpl: this.transport?.fetchImpl,
-        serverKey: this.transport?.serverKey,
-        configToken: lease.token ?? '',
-        serverUrl: this.remote.apiUrl,
-      });
-    } catch (error) {
-      if (error instanceof ConfigServerError && error.newServerToken) {
-        await lease.update(error.newServerToken);
-      }
-      throw classifyFetchError(error, this.remote, this.configName);
-    }
-    if (resp.newServerToken) await lease.update(resp.newServerToken);
-    return { data: resp.data };
   }
 
   /**
-   * Replace the lease's dead config token with one the account server mints for this device's
-   * login (POST /configs/device-token/refresh). The token file keeps its wrapped CEK and sync
-   * record; only `token` changes. Without a login token for this server, or when the renewal is
-   * refused, the operation fails with the refusal's remedy (the original 401 kept as the cause, or
-   * its message extended with both remedies when there was nothing to renew with).
+   * Point this config's local pointer at the store the isolation ceremony moved it to (D6). Only
+   * called for a device that holds a slot in that store: a pointer is never re-pointed to a store
+   * the device cannot open.
    */
-  private async renewToken(lease: TokenLease, refusal: RemoteAuthError): Promise<void> {
-    const loginToken = this.transport?.loginToken
-      ? this.transport.loginToken()
-      : loginTokenFor(this.remote.apiUrl);
-    if (!loginToken) {
-      refusal.message = `${refusal.message}\n${t('commands.config.remote.tokenRefresh.noLogin', {
-        apiUrl: this.remote.apiUrl,
-      })}`;
-      throw refusal;
-    }
-    let token: string;
-    try {
-      token = await refreshDeviceToken(this.remote, loginToken, {
-        fetchImpl: this.transport?.fetchImpl,
-        serverKey: this.transport?.serverKey,
-      });
-    } catch (error) {
-      throw this.renewalFailure(error, refusal);
-    }
-    await lease.update(token);
-  }
-
-  /** The error a failed renewal raises; see refreshDeviceToken for what it passes through. */
-  private renewalFailure(error: unknown, refusal: RemoteAuthError): unknown {
-    // A rotation revoked this device's token and left it no slot at the new generation (T10, F11).
-    if (error instanceof RemoteTokenRefreshError && error.code === 'stale_cek_generation') {
-      return new RemoteStaleSlotError({ cause: error });
-    }
-    if (error instanceof RemoteTokenRefreshError) return error;
-    const e = error as { status?: unknown; code?: unknown } | null;
-    if (e?.status === 403 && e.code === 'team_forbidden') {
-      return new RemoteTeamForbiddenError(this.configName);
-    }
-    if (e?.status === 404 && e.code === 'team_not_found') {
-      return new RemoteTeamNotFoundError(this.configName, this.remote.teamId);
-    }
-    // The server answered the config request a moment ago, so a renewal that could not reach it is reported as the refusal it was meant to cure (never as unreachable: that would let a read serve the offline cache after a 401).
-    if (isNetworkError(error)) return Object.assign(refusal, { cause: error });
-    return error;
+  private async repoint(moved: RemoteConfigMovedError): Promise<boolean> {
+    const { storeId, teamId } = moved.moved;
+    const { updateConfigAtPointer } = await import('../services/config/synced-write.js');
+    let applied = false;
+    await updateConfigAtPointer(this.configName, '/remote', (config) => {
+      if (!config.remote) return config;
+      applied = true;
+      return {
+        ...config,
+        remote: { ...config.remote, storeId, teamId: teamId ?? undefined },
+      };
+    });
+    return applied;
   }
 }

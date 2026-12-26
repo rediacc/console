@@ -1,0 +1,169 @@
+/*
+ * The solution map's modal (ConstellationModal.tsx), loaded with it on the first click of a map node
+ * (constellation-modal-mount.tsx). The backdrop, panel, header and close button are the site's one Overlay
+ * (public/styles/main.css "Overlay"); this sheet only sizes the panel large and lays out what is inside it.
+ * A new file rather than more rules in live.css, which other work shares.
+ */
+
+/* Large and centred: the video at a size where its burned-in captions read. */
+.overlay-panel.cxm {
+  max-width: min(1100px, 92vw);
+  max-height: 94vh;
+  max-height: 94dvh;
+}
+
+.cxm .overlay-header {
+  padding: var(--space-5) var(--space-6) 0;
+}
+
+.cxm__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+}
+
+.cxm__view[hidden] {
+  display: none;
+}
+
+/* The video view: one 16:9 box that the poster stand-in, the player and the unmute button share. */
+.cxm__video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-dark);
+}
+
+.cxm__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.cxm__video .tvp-shell,
+.cxm__video .tvp-shell .tvp-root {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.cxm__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cxm__unmute {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  z-index: 1;
+  min-height: var(--touch-target-min, 44px);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+}
+
+.cxm__unmute:focus-visible {
+  outline: 2px solid var(--color-on-brand);
+  outline-offset: -5px;
+}
+
+/* The explanation under the view: the map's blurb and the chat's "Also useful when" line. */
+.cxm__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 72ch;
+}
+
+.cxm__text p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}
+
+.cxm__also span {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.cxm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.cxm__actions .btn {
+  gap: var(--space-2);
+}
+
+/* The app view: the sample chat at desktop size, its Replay button in the frame's corner. */
+.cxm .cxp__frame {
+  height: min(620px, 60vh);
+  height: min(620px, 60dvh);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.cxm .cxp__app > .cxp__button {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  z-index: 1;
+}
+
+/* Phones: a full-screen sheet. */
+@media (max-width: 40rem) {
+  .overlay-backdrop:has(> .cxm) {
+    padding: 0;
+  }
+
+  .overlay-panel.cxm {
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .cxm .overlay-header {
+    padding: var(--space-4) var(--space-4) 0;
+  }
+
+  .cxm__body {
+    padding: var(--space-3) var(--space-4) var(--space-5);
+  }
+
+  .cxm .cxp__frame {
+    height: 58vh;
+    height: 58dvh;
+  }
+
+  /* Under the frame: in its corner it would cover the question on a narrow chat. */
+  .cxm .cxp__app > .cxp__button {
+    position: static;
+    margin-block-start: var(--space-2);
+  }
+
+  .cxm__actions .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}

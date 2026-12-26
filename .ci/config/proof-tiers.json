@@ -2,6 +2,7 @@
   "schema": 1,
   "about": "The one surface map of agent/plans/PLAN-tested-on-bench.md Design item 2, read only through rediacc_ci.proof.surfaces. Globs are console-relative in the Owns grammar (wl_planconc.normalize_owns, then glob_regex). A surface with a glob under a submodule lives in that submodule; its gitlink pointer joins the inputs digest.",
   "submodules": ["private/renet", "private/account"],
+  "proof_tree": {"max_behind": 20},
   "surfaces": {
     "renet": {
       "globs": [
@@ -14,7 +15,7 @@
         "private/renet/go.sum",
         "private/renet/embed-assets.lock.json"
       ],
-      "live": ["hostinger"],
+      "live": ["hostinger", "vm"],
       "local": ["vm-check", "hostinger", "e2e-local"],
       "renet_build": true
     },
@@ -23,13 +24,13 @@
         "packages/cli/src/remote/**",
         "packages/cli/src/services/repo/repo-key-deployment.ts"
       ],
-      "live": ["hostinger"],
+      "live": ["hostinger", "vm"],
       "local": ["vm-check", "hostinger", "e2e-local"],
       "renet_build": true
     },
     "cli": {
       "globs": ["packages/cli/src/**"],
-      "live": ["bench", "hostinger"],
+      "live": ["bench", "hostinger", "vm"],
       "local": ["bench-cli", "hostinger"],
       "renet_build": false
     },
@@ -87,11 +88,17 @@
         "renet": {"surfaces": ["renet", "cli-remote"]},
         "account": {"surfaces": ["account"]}
       },
+      "a1_gates_about": "The A1 account vitest suites vm:check judges as a ci:quick receipt leg (agent/plans/PLAN-proof-tree.md D1, rediacc_ci.proof.vm_tier.a1_leg): each step's ci:quick gate. Each step is judged on its own: a receipt whose verdict for the step's gate is ok at this tree, or at byte-equal gate inputs, carries the step and its suite does not run (a red verdict at this very tree is never outvoted); every step not carried runs its suite with VITEST_MAX_WORKERS from the core lease. A1.3 and A1.4 (tsc of private/account and its web app) are in no ci:quick gate of the same scope, so they always run.",
+      "a1_gates": {
+        "A1.1": "check:ci-account-server",
+        "A1.2": "check:ci-test-account-web"
+      },
       "instrument": {
         ".ci/rediacc_ci/drills/license.py": ["account"],
         ".ci/rediacc_ci/drills/universe.py": ["account"],
         ".ci/rediacc_ci/drills/transfer.py": ["account"],
         ".ci/rediacc_ci/drills/vm_check.py": ["renet", "account"],
+        ".ci/rediacc_ci/drills/vm_check_winclient.py": ["renet"],
         ".ci/rediacc_ci/drills/lib.py": ["renet", "account"],
         ".ci/rediacc_ci/drills/upgrade_converge.py": ["renet"],
         ".ci/rediacc_ci/drills/tenant_isolation.py": ["renet"],
@@ -108,37 +115,48 @@
       "areas_about": [
         "agent/plans/PLAN-renet-change-test-triggers.md Design item 3, the one area map.",
         "An area names renet globs (inside the renet surface), the legs that prove a change there, the e2e suites that exercise it and the CI VM jobs that run them.",
-        "vm:check computes the touched areas from the same diff as its sides; it RUNS a `vmcheck` leg (step ids of its own battery on its worker fleet), JUDGES a `receipt` leg by the named receipt, and RUNS an `external` leg (an e2e suite on a fleet of its own) after the base battery: it tears its forks down, reuses the fleet when every ip runs or brings it up from `up` (only the `[VAR=value ...] ./rdc.sh ops up [flags]` shape is runnable; a prose recipe is NOT_VERIFIED), runs `cmd` from the console root, judges the last command by its exit code and per-test results, and recreates the vmcheck-base grand when the suite's setup removed it.",
+        "vm:check computes the touched areas from the same diff as its sides; it RUNS a `vmcheck` leg (step ids of its own battery on its worker fleet), JUDGES a `receipt` leg by the named receipt, and RUNS an `external` leg (an e2e suite on a fleet of its own) after the base battery: it tears its forks down, reuses the fleet when every ip runs or brings it up from `up` (only the `[VAR=value ...] ./rdc.sh --config <name> ops up [flags]` shape is runnable; a prose recipe is NOT_VERIFIED), runs `cmd` from the console root, judges the last command by its exit code and per-test results, and recreates the vmcheck-base grand when the suite's setup removed it.",
         "A failed test of an external leg makes the run FAILED; any other leg not proven makes it NOT_VERIFIED `area-not-verified`, naming its fleet and its exact commands. A renet runtime path in no area gets the renet base battery alone.",
         ".ci/scripts/ci/scope-map.cjs reads `globs`, `ci_jobs` and the top-level `exclude`: an expanded renet path selects only its areas' VM jobs, and the bare gitlink or a renet path in no area selects them all.",
         "The `exclude` list (test files, docs) is the VM tier's: a test-only renet change needs no VM proof and no CI VM job, and its Go tests are the renet test map's receipt (.ci/config/renet-test-map.json), not this file's."
       ],
+      "all_areas_about": "Renet cross-cutting files (operator ruling ASKED:2026-12-07T13:00Z): a change to one of these globs changes every renet binary path at once (the module graph, the build script, the embedded asset pins), so vm:check selects every area's legs for it rather than the base battery alone. Each glob sits inside the renet surface. scope-map.cjs already sends a renet path in no area to every CI VM job, so CI agrees.",
+      "all_areas": [
+        "private/renet/go.mod",
+        "private/renet/go.sum",
+        "private/renet/build.sh",
+        "private/renet/embed-assets.lock.json"
+      ],
       "fleets": {
         "worker": {
           "ips": ["192.168.111.1", "192.168.111.11"],
-          "up": "VM_DSK=48 ./rdc.sh ops up --basic"
+          "up": "VM_DSK=48 ./rdc.sh --config dev ops up --basic"
         },
         "two-workers": {
           "ips": ["192.168.111.1", "192.168.111.11", "192.168.111.12"],
-          "up": "VM_DSK=48 ./rdc.sh ops up"
+          "up": "VM_DSK=48 ./rdc.sh --config dev ops up"
         },
         "ceph": {
           "ips": ["192.168.111.1", "192.168.111.21", "192.168.111.22", "192.168.111.23"],
-          "up": "VM_DSK=48 VM_WORKERS='11 12' VM_CEPH_NODES='21 22 23' ./rdc.sh ops up"
+          "up": "VM_DSK=48 VM_WORKERS='11 12' VM_CEPH_NODES='21 22 23' ./rdc.sh --config dev ops up"
         },
         "ceph-workers": {
           "ips": ["192.168.111.1", "192.168.111.11", "192.168.111.12", "192.168.111.21", "192.168.111.22"],
-          "up": "VM_DSK=48 VM_WORKERS='11 12' VM_CEPH_NODES='21 22 23' ./rdc.sh ops up"
+          "up": "VM_DSK=48 VM_WORKERS='11 12' VM_CEPH_NODES='21 22 23' ./rdc.sh --config dev ops up"
         },
         "k3s-ceph": {
           "ips": ["192.168.111.1", "192.168.111.11", "192.168.111.12", "192.168.111.21", "192.168.111.22", "192.168.111.23"],
-          "up": "VM_DSK=48 VM_WORKERS='11 12' VM_CEPH_NODES='21 22 23' ./rdc.sh ops up"
+          "up": "VM_DSK=48 VM_WORKERS='11 12' VM_CEPH_NODES='21 22 23' ./rdc.sh --config dev ops up"
+        },
+        "windows-client": {
+          "ips": ["192.168.111.1", "192.168.111.11", "192.168.111.31"],
+          "up": "VM_WINDOWS=31 ./rdc.sh --config dev ops up --basic"
         },
         "second-group": {
           "ips": ["192.168.111.1", "192.168.111.11", "192.168.112.5", "192.168.112.51"],
-          "up": "VM_DSK=48 ./rdc.sh ops up --basic",
+          "up": "VM_DSK=48 ./rdc.sh --config dev ops up --basic",
           "also_up": [
-            "VM_NET=renet12 VM_NET_BASE=192.168.112 VM_NET_OFFSET=0 VM_BRIDGE=5 VM_WORKERS=51 VM_CEPH_NODES='' PROVISION_CEPH_CLUSTER=false ./rdc.sh ops up --force --parallel"
+            "VM_NET=renet12 VM_NET_BASE=192.168.112 VM_NET_OFFSET=0 VM_BRIDGE=5 VM_WORKERS=51 VM_CEPH_NODES='' PROVISION_CEPH_CLUSTER=false ./rdc.sh --config dev ops up --force --parallel"
           ]
         }
       },
@@ -193,10 +211,10 @@
               "id": "cli-migrate-23",
               "kind": "external",
               "fleet": "two-workers",
-              "what": "suites 23a and 23b, rdc-driven repo migrate routing and ordering across two workers",
+              "what": "suites 23a, 23b, 23c and 23d, rdc-driven repo migrate routing, ordering, family moves and extent sharing across two workers",
               "cmd": [
                 "PYTHONPATH=.ci python3 -m rediacc_ci.env.create_e2e_env --renet-path \"$PWD/private/renet/bin/renet\" --output packages/e2e-tests/.env --vm-workers \"11 12\"",
-                "CLI_SUITE=1 BRIDGE_TEST_SKIP_RESET=1 PYTHONPATH=.ci python3 -m rediacc_ci.testrun.e2e --workers 1 --test 23a-cli-migrate-routing --test 23b-cli-migrate-ordering --fail-on-skip"
+                "CLI_SUITE=1 BRIDGE_TEST_SKIP_RESET=1 PYTHONPATH=.ci python3 -m rediacc_ci.testrun.e2e --workers 1 --test 23a-cli-migrate-routing --test 23b-cli-migrate-ordering --test 23c-cli-migrate-family --test 23d-cli-migrate-sharing --fail-on-skip"
               ]
             },
             {
@@ -213,7 +231,9 @@
           "suites": [
             "packages/e2e-tests/tests/migrate/18-dual-group-migrate.test.ts",
             "packages/e2e-tests/tests/23a-cli-migrate-routing.test.ts",
-            "packages/e2e-tests/tests/23b-cli-migrate-ordering.test.ts"
+            "packages/e2e-tests/tests/23b-cli-migrate-ordering.test.ts",
+            "packages/e2e-tests/tests/23c-cli-migrate-family.test.ts",
+            "packages/e2e-tests/tests/23d-cli-migrate-sharing.test.ts"
           ],
           "ci_jobs": ["e2e_migrate", "e2e_workers"]
         },
@@ -292,7 +312,8 @@
             "private/renet/cmd/renet/repository_fork_kube.go",
             "private/renet/pkg/functions/commands/kube*.go",
             "private/renet/pkg/reporuntime/kube*.go",
-            "private/renet/pkg/nodeteardown/**"
+            "private/renet/pkg/nodeteardown/**",
+            "private/renet/pkg/router/**"
           ],
           "legs": [
             {
@@ -334,6 +355,31 @@
           ],
           "ci_jobs": ["e2e_k8s", "e2e_k8s_ceph", "e2e_k8s_multinode"]
         },
+        "route": {
+          "what": "the router and the default proxy: the per-machine route table, the Traefik compose it fronts, and the proxy up/down path",
+          "globs": [
+            "private/renet/pkg/router/**",
+            "private/renet/pkg/proxy/**",
+            "private/renet/proxy/**"
+          ],
+          "legs": [
+            {
+              "id": "docker-route-35",
+              "kind": "external",
+              "fleet": "worker",
+              "what": "suite 35, a route frozen and switched through the proxy compose and the router on one worker",
+              "cmd": [
+                "PYTHONPATH=.ci python3 -m rediacc_ci.env.create_e2e_env --renet-path \"$PWD/private/renet/bin/renet\" --output packages/e2e-tests/.env --vm-workers \"11\"",
+                "PYTHONPATH=.ci python3 -m rediacc_ci.testrun.e2e --workers 1 --test 35-freeze-route --fail-on-skip"
+              ]
+            }
+          ],
+          "suites": [
+            "packages/e2e-tests/tests/29-proxy-local-executor.test.ts",
+            "packages/e2e-tests/tests/35-freeze-route.test.ts"
+          ],
+          "ci_jobs": ["e2e_workers"]
+        },
         "backup": {
           "what": "the chunk store, snapshot, push, pull, restore and prune paths, and the datastore they read",
           "globs": [
@@ -353,7 +399,7 @@
               "id": "backup-large-2g",
               "kind": "external",
               "fleet": "worker",
-              "what": "suite 31 at a 2 GiB seed: the incremental byte, no-rehash and proportional time budget, and the anchor-deleted control that must breach it (VM_DSK=48 in the fleet's up keeps FREE_GIB_NEEDED=17 true for a fleet this run brings up; a fleet already running with a smaller disk fails the suite's free-space assertion, which names VM_DSK, rather than running weaker, so `./rdc.sh ops down` first. The disks are thin, the preflight counts a fill ratio of the virtual size)",
+              "what": "suite 31 at a 2 GiB seed: the incremental byte, no-rehash and proportional time budget, and the anchor-deleted control that must breach it (VM_DSK=48 in the fleet's up keeps FREE_GIB_NEEDED=17 true for a fleet this run brings up; a fleet already running with a smaller disk fails the suite's free-space assertion, which names VM_DSK, rather than running weaker, so `./rdc.sh --config dev ops down` first. The disks are thin, the preflight counts a fill ratio of the virtual size)",
               "cmd": [
                 "PYTHONPATH=.ci python3 -m rediacc_ci.env.create_e2e_env --renet-path \"$PWD/private/renet/bin/renet\" --output packages/e2e-tests/.env --vm-workers \"11\"",
                 "K10_SEED_GB=2 BACKUP_LARGE_REPO_SUITE=1 BRIDGE_TEST_SKIP_RESET=1 PYTHONPATH=.ci python3 -m rediacc_ci.testrun.start_backup_plane -- python3 -m rediacc_ci.testrun.e2e --workers 1 --test 31-backup-large-repo --fail-on-skip"
@@ -399,7 +445,7 @@
         },
         "bench-cli": {
           "what": "the CLI built from this tree against the bench account server",
-          "run": ["./rdc.sh --config eu-bench subscription status"]
+          "run": ["./rdc.sh --config eu-bench plan status"]
         },
         "deploy-bench": {
           "what": "the account Worker and its D1 migrations deployed from this tree to bench",
@@ -417,14 +463,18 @@
           ]
         },
         "www-local": {
-          "what": "the site built and served from this tree (no bench www Worker exists yet; see tiers.live.checks.www-smoke)",
+          "what": "the site built and served from this tree (the bench www Worker is checked by tiers.live.checks.www-smoke)",
           "run": ["cd packages/www && npm run build && npm run preview"]
         },
+        "win-check": {
+          "what": "the Windows client lane on the local fleet: the CLI built from this tree, staged to the windows-client VM and its suites run there, judged from RDC-STEP lines",
+          "run": ["PYTHONPATH=.ci python3 -m rediacc_ci.drills.win_check"]
+        },
         "enterprise-bench": {
-          "what": "the Enterprise tooling run from this tree against bench: the signer proof (V1) and the region-loss proof (V2), each of which stops or cuts a bench signer and restores it; the lab reads the enterprise bws project id from ENTERPRISE_PROOF_BWS_PROJECT",
+          "what": "the Enterprise tooling run from this tree against bench: the signer proof (V1) and the region-loss proof (V2), each of which stops or cuts a bench signer and restores it; the lab reads company secrets from the OpenBao path ENTERPRISE_PROOF_BAO_PATH names",
           "run": [
-            "PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile enterprise --profile deploy-signer -- python3 -m rediacc_ci.enterprise.proof signer --bench",
-            "PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile enterprise --profile deploy-signer -- python3 -m rediacc_ci.enterprise.proof region-loss --bench"
+            "PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile enterprise --profile enterprise-mint --profile deploy-signer -- env ENTERPRISE_PROOF_BAO_PATH=enterprise python3 -m rediacc_ci.enterprise.proof signer --bench",
+            "PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile enterprise --profile enterprise-mint --profile deploy-signer -- env ENTERPRISE_PROOF_BAO_PATH=enterprise python3 -m rediacc_ci.enterprise.proof region-loss --bench"
           ]
         }
       },
@@ -445,7 +495,38 @@
       ],
       "targets": {
         "bench": {"origin_wk": "WK_BENCH_ORIGIN", "config": "eu-bench"},
-        "hostinger": {"config": "eu-bench", "machines": ["hostinger"]}
+        "hostinger": {
+          "config": "eu-bench",
+          "machines": ["hostinger"],
+          "protected": {"repos": ["cloud", "mail", "nextcloud"], "restart_window": ["02:00", "06:00"], "time_zone": "Europe/Berlin"}
+        },
+        "vm": {"config": "dev", "machines": ["ops-worker"]}
+      },
+      "access": {
+        "bench": {
+          "open": true,
+          "route": "`./rdc.sh --config eu-bench`; the Workers deploy with `rediacc_ci.ops.deploy_bench`; `npm run login:bench` signs in without a browser",
+          "rulings": ["ASKED:2026-12-08T05:52Z"],
+          "rules": []
+        },
+        "hostinger": {
+          "open": true,
+          "route": "`./rdc.sh --config eu-bench`, machine `hostinger`",
+          "rulings": ["ASKED:2026-12-08T05:52Z", "ASKED:2026-11-26T10:24Z"],
+          "rules": ["no data is wiped; the temporary `-rt` copy of a restore test is the only deletion"]
+        },
+        "vm": {
+          "open": true,
+          "route": "`./rdc.sh --config dev`; `vm:check` runs pinned from the proof tree",
+          "rulings": ["ASKED:2026-12-08T05:52Z", "ASKED:2026-12-21T19:58Z"],
+          "rules": []
+        },
+        "prod": {
+          "open": true,
+          "route": "bare `./rdc.sh`; edge through `npm run release:local`; never a lane of the proof cycle",
+          "rulings": ["ASKED:2026-12-17T05:50Z", "ASKED:2026-12-08T05:52Z"],
+          "rules": ["no data is wiped", "the rollback version and each D1 bookmark are recorded before a Worker deploy", "a stable deploy carries RELEASE_ASKED"]
+        }
       },
       "checks": {
         "account-smoke": {
@@ -473,25 +554,25 @@
           "deploy": "tree",
           "what": "the CLI built from the clean head tree reads its subscription from the bench account server through the target's rdc config (eu-bench, or the us-bench or asia-bench config for a `--region` run)",
           "steps": [
-            {"id": "subscription", "argv": ["./rdc.sh", "--config", "{config}", "subscription", "status"]}
+            {"id": "subscription", "argv": ["./rdc.sh", "--config", "{config}", "plan", "status"]}
           ]
         },
         "www-smoke": {
           "targets": ["bench"],
           "surfaces": ["www"],
-          "deploy": "unrecorded",
-          "what": "no bench www Worker exists yet (workers/www carries wrangler.toml and wrangler.edge.toml only), so no deploy identity ties a served version to a console head: every run is NOT_VERIFIED not-live and writes no row; it meets LP7's coverage rule and cannot close a box until a bench www deploy is recorded",
+          "deploy": "bench-www-cache",
+          "what": "the bench www Worker (www-bench at www.bench-eu.rediacc.cloud, workers/www/wrangler.bench-eu.toml) serves a version `deploy_www --target bench` recorded in `.ci/cache/live-deploys/www-bench-eu.json` (cut from a head whose www surface equals this head's), confirmed serving 100% through wrangler, and its root answers",
           "steps": [
-            {"id": "root", "argv": ["curl", "-fsS", "--max-time", "30", "{origin}/"]}
+            {"id": "root", "argv": ["curl", "-fsS", "--max-time", "30", "{www_origin}/"]}
           ]
         },
         "renet-live": {
-          "targets": ["hostinger"],
+          "targets": ["hostinger", "vm"],
           "surfaces": ["renet", "cli-remote", "cli"],
           "deploy": "renet-hash",
           "per_machine": true,
           "rebuild": ["./rdc.sh", "--version"],
-          "what": "per machine alias: bin/renet is the renet pointer unmodified (rebuilt once), machine status provisions it and reports stale_binary empty, and the remote renet hash equals the local sha256",
+          "what": "per machine alias: bin/renet is the renet pointer unmodified (rebuilt once), machine status reports stale_binary empty, and the remote renet hash equals the local sha256. machine status provisions nothing: the proof cycle runs `machine setup <alias> --no-converge` from the proof tree first when the remote hash differs (proof_cycle.run_provision), and a stale_binary of per-repo docker daemons alone is held, since their restart interrupts every repo",
           "steps": [
             {"id": "status", "expect": "stale-binary-empty", "argv": ["./rdc.sh", "--config", "{config}", "machine", "status", "{machine}", "-o", "json"], "timeout_s": 900},
             {"id": "hash", "expect": "renet-hash", "argv": ["./rdc.sh", "--config", "{config}", "term", "connect", "{machine}", "-c", "/usr/lib/rediacc/renet/current/renet hash"]}
@@ -501,10 +582,72 @@
           "targets": ["bench"],
           "surfaces": ["enterprise"],
           "deploy": "tooling",
-          "what": "the Enterprise tooling of the clean head tree drives bench itself: `enterprise proof signer --bench` then `enterprise proof region-loss --bench`, each under the enterprise and deploy-signer profiles and each rc 0 (a broken claim, or none held, exits 1); each proof restores the signer it stopped or cut and claims bench signing is back. The lab reads ENTERPRISE_PROOF_BWS_PROJECT from the recorder's environment",
+          "what": "the Enterprise tooling of the clean head tree drives bench itself: `enterprise proof signer --bench` then `enterprise proof region-loss --bench`, each under the enterprise, enterprise-mint and deploy-signer profiles and each rc 0 (a broken claim, or none held, exits 1); each proof restores the signer it stopped or cut and claims bench signing is back. Each step binds ENTERPRISE_PROOF_BAO_PATH=enterprise itself, the OpenBao path the lab reads company secrets from",
           "steps": [
-            {"id": "signer", "argv": ["python3", "-m", "rediacc_ci.core.bws_env", "exec", "--profile", "enterprise", "--profile", "deploy-signer", "--", "python3", "-m", "rediacc_ci.enterprise.proof", "signer", "--bench"], "timeout_s": 1800},
-            {"id": "region-loss", "argv": ["python3", "-m", "rediacc_ci.core.bws_env", "exec", "--profile", "enterprise", "--profile", "deploy-signer", "--", "python3", "-m", "rediacc_ci.enterprise.proof", "region-loss", "--bench"], "timeout_s": 1800}
+            {"id": "signer", "argv": ["python3", "-m", "rediacc_ci.core.bws_env", "exec", "--profile", "enterprise", "--profile", "enterprise-mint", "--profile", "deploy-signer", "--", "env", "ENTERPRISE_PROOF_BAO_PATH=enterprise", "python3", "-m", "rediacc_ci.enterprise.proof", "signer", "--bench"], "timeout_s": 1800},
+            {"id": "region-loss", "argv": ["python3", "-m", "rediacc_ci.core.bws_env", "exec", "--profile", "enterprise", "--profile", "enterprise-mint", "--profile", "deploy-signer", "--", "env", "ENTERPRISE_PROOF_BAO_PATH=enterprise", "python3", "-m", "rediacc_ci.enterprise.proof", "region-loss", "--bench"], "timeout_s": 1800}
+          ]
+        },
+        "agent-grant-rehydrate": {
+          "targets": ["bench"],
+          "surfaces": ["account", "account-worker"],
+          "deploy": "bench-cache",
+          "what": "rediacc_ci.ops.agent_grant_proof rehydrate: the bench login user cuts a read-only agent grant over the agent store the way the portal does (a leaf-key slice with its policy keys and intent key, wrapped under the split secret), the grant opens a tools/call on the bench MCP Worker, opens again after the org executor container sat idle past its sleepAfter, and after the holder revokes it the next call is refused and the row reads user_revoked",
+          "steps": [
+            {"id": "rehydrate", "argv": ["python3", "-m", "rediacc_ci.ops.agent_grant_proof", "rehydrate", "--config", "{config}"], "timeout_s": 1200}
+          ]
+        },
+        "agent-grant-cascade": {
+          "targets": ["bench"],
+          "surfaces": ["account", "account-worker"],
+          "deploy": "bench-cache",
+          "what": "rediacc_ci.ops.agent_grant_proof cascade: a second bench member's grant is refused and reads member_removed once the store owner removes that member from the store, and two grants of the owner are refused and read key_rotated once the owner changes the store key the way the key change wizard does, each step approved with a passkey the run enrols on the owner and removes again, after which the stored recovery code still opens the store",
+          "steps": [
+            {"id": "cascade", "argv": ["python3", "-m", "rediacc_ci.ops.agent_grant_proof", "cascade", "--config", "{config}"], "timeout_s": 2400}
+          ]
+        },
+        "policy-record-roundtrip": {
+          "targets": ["bench"],
+          "surfaces": ["account", "account-worker", "cli"],
+          "deploy": "bench-cache",
+          "what": "rediacc_ci.ops.policy_record_proof: a push and pull round trip of an agent-store config through the portal's client library (in a child program, not a browser) and through the CLI built from this tree, a pull declaring envelope v3 refused with 426 beside the current one answered, and an agent grant of one config that opens its own config and whose keys all fail on a second config's own leaf, which that config's key opens",
+          "steps": [
+            {
+              "id": "roundtrip",
+              "argv": ["python3", "-m", "rediacc_ci.ops.policy_record_proof", "--config", "{config}"],
+              "timeout_s": 2400
+            }
+          ]
+        },
+        "backup-maintenance": {
+          "targets": ["bench"],
+          "surfaces": ["account", "account-worker"],
+          "deploy": "bench-cache",
+          "what": "rediacc_ci.ops.backup_maintenance_proof: a read-only query of the bench D1 event log: from the backup_maintenance_run day records, each maintenance phase with its runs, longest gap and span, no phase starved over 24 hours, and the audit sweep daily. It can pass once the records span 24 hours, about 25 hours after the deploy that first writes them",
+          "steps": [
+            {
+              "id": "maintenance",
+              "argv": ["python3", "-m", "rediacc_ci.ops.backup_maintenance_proof", "--config", "{config}"],
+              "timeout_s": 600
+            }
+          ]
+        },
+        "mcp-inspector": {
+          "targets": ["bench"],
+          "surfaces": ["proxy"],
+          "deploy": "bench-proxy-cache",
+          "what": "rediacc_ci.ops.live_proof_checks_mcp inspector: the MCP Inspector CLI (v2, installed under .ci/cache/mcp-inspector) runs from this machine against one read-only bench grant on mcp.<bench host>, in the legacy and the modern protocol era: tools/list names machine_list and tools/call machine_list answers a result that is not an error, and a wrong bearer is refused with exit 3 (auth_required). The deploy record confirms the bench proxy (the executor behind every call), not the MCP Worker, which records no version",
+          "steps": [
+            {"id": "inspector", "argv": ["python3", "-m", "rediacc_ci.ops.live_proof_checks_mcp", "inspector", "--config", "{config}"], "timeout_s": 1800}
+          ]
+        },
+        "mcp-load": {
+          "targets": ["bench"],
+          "surfaces": ["proxy"],
+          "deploy": "bench-proxy-cache",
+          "what": "rediacc_ci.ops.live_proof_checks_mcp load: 30 read-only bench grants; the first tools/call after the executor sat idle past its sleepAfter is the cold start, 30 warm machine_list calls give p50 and p95, and the 30 grants poll job_status every 5 s for 12 rounds. Every call must be answered by the container, the cold start and the warm p95 within the 50 s attach window, and the figures are the last lines of the log the receipt keeps. The 30 grants share one org's executor lease, so the 25-container cap is not reached. The deploy record confirms the bench proxy, not the MCP Worker, which records no version",
+          "steps": [
+            {"id": "load", "argv": ["python3", "-m", "rediacc_ci.ops.live_proof_checks_mcp", "load", "--config", "{config}"], "timeout_s": 3600}
           ]
         }
       },

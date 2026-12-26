@@ -22,7 +22,7 @@ streams into one, and the detector writes its findings to STDERR, so a port that
 the private helper below spells the merge as `stderr=STDOUT`, which is the same
 file-descriptor duplication the shell performs.
 
-PORT NOTE ON THE `case` WITH NO EMPTY ARM. Unlike block-suppressions.sh, this guard's `case` has no `"")` arm, so a payload naming no file exits 0 and the detector is never forked for it. That asymmetry between two neighbouring pre-edit guards is real and is preserved; it is also why the corpus's `edit_json` payloads cost this guard nothing.
+PORT NOTE ON THE `case` WITH NO EMPTY ARM. Unlike block_suppressions.py, this guard's `case` has no `"")` arm, so a payload naming no file exits 0 and the detector is never forked for it. That asymmetry between two neighbouring pre-edit guards is real and is preserved; it is also why the corpus's `edit_json` payloads cost this guard nothing.
 """
 
 import contextlib
@@ -31,6 +31,9 @@ import subprocess
 import tempfile
 
 from rediacc_hooks import hookio
+from rediacc_hooks.guards import tables
+
+__getattr__ = tables("block_inline_python", "EDGE_CASES", "ENVS", "_PROGRAM")
 
 CHAIN = "pre-edit"
 ORDER = 8
@@ -38,56 +41,15 @@ ORDER = 8
 # The documented escape. Removing it does not make the guard stricter in any useful way -- it makes it the guard "somebody deletes the first time it is wrong", which removes the protection permanently rather than for one edit.
 DEFECT = ('if ev.env("REDIACC_ALLOW_INLINE_PYTHON") == "1":', "if False:")
 
-# `case "$FILE" in *.ts | *.tsx | *.js | *.jsx | *.cjs | *.mjs) ;; *) exit 0`. Narrower than block-suppressions.sh's list on purpose: .vue, .svelte and .astro are not places this incident can take the shape it took.
+# `case "$FILE" in *.ts | *.tsx | *.js | *.jsx | *.cjs | *.mjs) ;; *) exit 0`. Narrower than block_suppressions.py's list on purpose: .vue, .svelte and .astro are not places this incident can take the shape it took.
 CODE_SUFFIXES = ("*.ts", "*.tsx", "*.js", "*.jsx", "*.cjs", "*.mjs")
 
 DETECTOR_REL = ".ci/scripts/quality/check_inline_python.py"
 
-# The two sides of the escape hatch. Both are run over the whole case list, so the override is proved to let a real finding through rather than assumed to.
-ENVS = [
-    ("default", {}, {}),
-    ("override", {"REDIACC_ALLOW_INLINE_PYTHON": "1"}, {}),
-]
 
-# The detector's own control case, reused rather than reinvented: two distinct statement-shaped signals at the head of a line inside one quoted region.
-_PROGRAM = "const s = `\nimport os\nimport pathlib\n\ndef go():\n    print(os.getcwd())\n`;\n"
-
-EDGE_CASES = [
-    (
-        "a program in a template literal",
-        {"tool_input": {"file_path": "packages/cli/src/a.ts", "new_string": _PROGRAM}},
-    ),
-    (
-        "the same program in a .mjs file",
-        {"tool_input": {"file_path": "packages/cli/bundle.mjs", "content": _PROGRAM}},
-    ),
-    # "Mentions Python" is far too wide, and the detector says so at length. Naming the interpreter is not a finding; shipping a program is.
-    (
-        "naming the interpreter is not shipping a program",
-        {
-            "tool_input": {
-                "file_path": "packages/cli/src/a.ts",
-                "new_string": 'const bin = "python3";',
-            }
-        },
-    ),
-    (
-        "ordinary TypeScript",
-        {"tool_input": {"file_path": "packages/cli/src/a.ts", "new_string": "const x = 1;"}},
-    ),
-    # A .py file is where the program is SUPPOSED to live, so this guard has nothing to say about it.
-    ("the program in a real .py file", {"tool_input": {"file_path": "a.py", "content": _PROGRAM}}),
-    # No `""` arm in the `case`, so a payload naming no file leaves early.
-    ("no file_path at all", {"tool_input": {"new_string": _PROGRAM}}),
-    (
-        "an empty fragment in a code file",
-        {"tool_input": {"file_path": "packages/cli/src/a.ts", "new_string": ""}},
-    ),
-    (
-        "a MultiEdit edits array is collected too",
-        {"tool_input": {"file_path": "packages/cli/src/a.ts", "edits": [{"new_string": _PROGRAM}]}},
-    ),
-]
+SLOW_DETECTOR = (
+    "WARNING: %s did not answer within %ss, so this edit went UNEXAMINED for inline Python."
+)
 
 MISSING_DETECTOR = (
     "⚠️  inline-Python guard cannot run: %s is missing or not executable. Not blocking, but "
@@ -123,7 +85,7 @@ def _detector_output(detector, path):
     Returns `(ok, text)`. The text has its trailing newlines stripped, which is the command substitution's doing and not the detector's.
     """
     try:
-        proc = subprocess.run(
+        proc = hookio.run(
             [detector, "--file", path],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
@@ -131,6 +93,8 @@ def _detector_output(detector, path):
         )
     except OSError:
         return False, ""
+    if proc.returncode == hookio.TIMED_OUT_RC:
+        return None, ""
     text = hookio._command_substitution(proc.stdout.decode("utf-8", "surrogateescape"))
     return proc.returncode == 0, text
 
@@ -174,6 +138,10 @@ def run(ev):
         with os.fdopen(handle, "w", encoding="utf-8") as stream:
             stream.write(hookio._printf_line(content))
         ok, findings = _detector_output(detector, tmp)
+        # A detector that did not answer cannot judge, which is the missing-detector case above: say so and admit, never a refusal with an empty findings block.
+        if ok is None:
+            ev.warn(SLOW_DETECTOR % (detector, hookio.CHILD_TIMEOUT_S))
+            return hookio.ALLOW
         if ok:
             return hookio.ALLOW
         # Rewrite the temp path back to the real one so the message names a file the author recognises.

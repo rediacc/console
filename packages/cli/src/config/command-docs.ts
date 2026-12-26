@@ -17,7 +17,7 @@ import { WK_ACCOUNT_DEFAULT_ORIGIN } from '@rediacc/shared/config/well-known.gen
  *   - `descriptionKey`: `commands.<path>.examples.<slug>`; the English string
  *     MUST exist in i18n/locales/en/cli.json (the generator resolves the label
  *     from it and fails when missing). The key shape makes the strings flow
- *     into the per-language contract bundles automatically.
+ *     into the English texts of the contract automatically.
  *   - The generator parses each command against the command's own declared
  *     positionals/options to derive the click-to-fill `values` map; an unknown
  *     flag, bad arity, out-of-choices value, missing mandatory option, or
@@ -42,13 +42,7 @@ export interface CommandExampleDef {
   descriptionKey: string;
 }
 
-/** Tabulation hint for a list command's `-o json` output. */
-export interface CommandOutputHintDef {
-  /** The column that identifies a row (a name or id). Must be in `columns`. */
-  primaryKey: string;
-  /** Column keys in display order, read from the real output implementation. */
-  columns: readonly string[];
-}
+export { COMMAND_KEYWORDS, COMMAND_OUTPUT_HINTS } from './command-docs-hints.js';
 
 export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
   // ── repo lifecycle ───────────────────────────────────────────────────────
@@ -65,7 +59,7 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
   ],
   'repo create': [
     {
-      command: 'rdc repo create shop -m prod-1',
+      command: 'rdc repo create shop -m prod-1 --size 2G',
       descriptionKey: 'commands.repo.create.examples.basic',
     },
     {
@@ -81,6 +75,37 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
     {
       command: 'rdc repo fork shop --tag staging --up',
       descriptionKey: 'commands.repo.fork.examples.andStart',
+    },
+    {
+      command: 'rdc repo fork shop --tag fix --read-only',
+      descriptionKey: 'commands.repo.fork.examples.readOnly',
+    },
+  ],
+  'repo freeze': [
+    {
+      command: 'rdc repo freeze shop --maintenance-page --max 45m',
+      descriptionKey: 'commands.repo.freeze.examples.maintenance',
+    },
+  ],
+  'repo thaw': [
+    { command: 'rdc repo thaw shop', descriptionKey: 'commands.repo.thaw.examples.basic' },
+  ],
+  'repo route switch': [
+    {
+      command: 'rdc repo route switch shop --to shop:fix',
+      descriptionKey: 'commands.repo.route.switch.examples.basic',
+    },
+  ],
+  'repo route reset': [
+    {
+      command: 'rdc repo route reset shop',
+      descriptionKey: 'commands.repo.route.reset.examples.basic',
+    },
+  ],
+  'repo policy set': [
+    {
+      command: 'rdc repo policy set shop:fix --egress registry',
+      descriptionKey: 'commands.repo.policy.set.examples.egress',
     },
   ],
   'repo delete': [
@@ -180,11 +205,11 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
   ],
   'repo secret set': [
     {
-      command: 'rdc repo secret set shop --key API_TOKEN --value s3cr3t',
+      command: 'rdc repo secret set shop --key API_TOKEN --value -',
       descriptionKey: 'commands.repo.secret.set.examples.basic',
     },
     {
-      command: 'rdc repo secret set shop --key DB_PASSWORD --value hunter2 --mode env',
+      command: 'rdc repo secret set shop --key DB_PASSWORD --value - --mode env',
       descriptionKey: 'commands.repo.secret.set.examples.envMode',
     },
   ],
@@ -203,6 +228,16 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
     {
       command: 'rdc machine add prod-1 --ip 203.0.113.10 --user admin --port 2222',
       descriptionKey: 'commands.machine.add.examples.customPort',
+    },
+    {
+      command: 'rdc machine add prod-1 --ip 203.0.113.10 --user root --ask-password',
+      descriptionKey: 'commands.machine.add.examples.password',
+    },
+  ],
+  'machine fingerprint': [
+    {
+      command: 'rdc machine fingerprint --ip 203.0.113.10',
+      descriptionKey: 'commands.machine.fingerprint.examples.basic',
     },
   ],
   'machine list': [
@@ -248,11 +283,11 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
   ],
   'backup restore': [
     {
-      command: 'rdc backup restore shop -m prod-1',
+      command: 'rdc backup restore shop@backup-1 -m prod-1',
       descriptionKey: 'commands.backup.restore.examples.basic',
     },
     {
-      command: 'rdc backup restore shop --as shop-restored -m prod-1 --up',
+      command: 'rdc backup restore shop@backup-1 --as shop-restored -m prod-1 --up',
       descriptionKey: 'commands.backup.restore.examples.asNewRepo',
     },
   ],
@@ -293,7 +328,7 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
       descriptionKey: 'commands.datastore.fork.examples.basic',
     },
     {
-      command: 'rdc datastore fork data-1 --tag test --attach-to prod-1',
+      command: 'rdc datastore fork data-1 --tag test --attach-to prod-1 --writes local',
       descriptionKey: 'commands.datastore.fork.examples.andAttach',
     },
   ],
@@ -307,11 +342,12 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
   // ── cluster ──────────────────────────────────────────────────────────────
   'cluster create': [
     {
-      command: 'rdc cluster create k8s-main --provider hetzner',
+      command: 'rdc cluster create k8s-main --provider hetzner --pool k8s:k8s-server:3',
       descriptionKey: 'commands.cluster.create.examples.basic',
     },
     {
-      command: 'rdc cluster create k8s-main --declare-only --control-node prod-1',
+      command:
+        'rdc cluster create k8s-main --declare-only --provider hetzner --pool k8s:k8s-server:3 --control-node prod-1',
       descriptionKey: 'commands.cluster.create.examples.declareOnly',
     },
   ],
@@ -407,7 +443,7 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
     },
     {
       command:
-        'rdc server install lab --domain lab.example.internal --tls byo --tls-cert host.crt --tls-key host.key --tls-ca ca.crt --licence free --no-dns-wait --yes',
+        'rdc server install lab --domain lab.example.internal --tls byo --tls-cert host.crt --tls-key host.key --tls-ca ca.crt --cert licence.cert --no-dns-wait --yes',
       descriptionKey: 'commands.server.install.examples.lan',
     },
   ],
@@ -417,133 +453,4 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
       descriptionKey: 'commands.server.backup.examples.out',
     },
   ],
-};
-
-export const COMMAND_KEYWORDS: Record<string, readonly string[]> = {
-  // ── repo lifecycle ───────────────────────────────────────────────────────
-  'repo up': ['deploy', 'start', 'boot', 'launch', 'compose'],
-  'repo down': ['stop', 'halt', 'teardown', 'shutdown'],
-  'repo create': ['new', 'init', 'provision'],
-  'repo fork': ['clone', 'cow', 'branch', 'copy', 'snapshot'],
-  'repo delete': ['remove', 'rm', 'destroy', 'teardown'],
-  'repo list': ['ls', 'repos', 'inventory'],
-  'repo push': ['upload', 'backup', 'replicate', 'send'],
-  'repo pull': ['download', 'fetch', 'restore', 'retrieve'],
-  'repo migrate': ['move', 'relocate', 'transfer', 'cutover'],
-  'repo diff': ['compare', 'delta', 'changes'],
-  'repo promote': ['publish', 'finalize', 'graduate', 'merge'],
-  'repo logs': ['log', 'tail', 'output', 'container'],
-  'repo exec': ['run', 'shell', 'command', 'container'],
-  'repo cat': ['read', 'view', 'print', 'file', 'show'],
-  'repo sync upload': ['push', 'copy', 'rsync', 'files'],
-  'repo sync download': ['pull', 'fetch', 'rsync', 'files'],
-  'repo secret set': ['env', 'credential', 'password', 'store'],
-  'repo secret get': ['env', 'credential', 'read', 'reveal'],
-  // ── machine ──────────────────────────────────────────────────────────────
-  'machine add': ['register', 'host', 'server', 'node'],
-  'machine remove': ['delete', 'rm', 'deregister', 'unregister'],
-  'machine list': ['ls', 'hosts', 'servers', 'inventory', 'nodes'],
-  'machine status': ['info', 'health', 'inspect', 'overview'],
-  'machine provision': ['create', 'vm', 'cloud', 'spinup', 'tofu'],
-  // ── backup ───────────────────────────────────────────────────────────────
-  'backup run': ['execute', 'snapshot', 'save', 'trigger'],
-  'backup list': ['ls', 'snapshots', 'archives', 'restores'],
-  'backup restore': ['recover', 'download', 'rollback'],
-  'backup strategy set': ['schedule', 'policy', 'configure', 'cron'],
-  // ── datastore ────────────────────────────────────────────────────────────
-  'datastore create': ['new', 'pool', 'volume', 'storage'],
-  'datastore attach': ['mount', 'connect', 'bind'],
-  'datastore fork': ['clone', 'cow', 'snapshot', 'copy'],
-  'datastore list': ['ls', 'pools', 'volumes', 'datastores'],
-  // ── cluster ──────────────────────────────────────────────────────────────
-  'cluster create': ['new', 'k8s', 'kubernetes', 'provision'],
-  'cluster fork': ['clone', 'cow', 'copy', 'k8s'],
-  'cluster join': ['add', 'enroll', 'node', 'member', 'k8s'],
-  // ── access ───────────────────────────────────────────────────────────────
-  'term connect': ['ssh', 'shell', 'terminal', 'console', 'login'],
-  'vscode connect': ['code', 'editor', 'ide', 'remote', 'tunnel'],
-  // ── jobs ─────────────────────────────────────────────────────────────────
-  'job list': ['ls', 'jobs', 'tasks', 'queue'],
-  'job status': ['info', 'state', 'progress', 'inspect'],
-  'job logs': ['log', 'tail', 'output'],
-  'job wait': ['follow', 'resume', 'block', 'attach'],
-  'job cancel': ['kill', 'stop', 'abort', 'terminate'],
-  // ── config / server / diagnostics ────────────────────────────────────────
-  'config init': ['setup', 'create', 'configure', 'profile'],
-  serve: ['daemon', 'executor', 'host', 'api'],
-  'server install': ['elite', 'self-hosted', 'on-premise', 'onprem'],
-  doctor: ['diagnose', 'check', 'troubleshoot', 'health'],
-  update: ['upgrade', 'version', 'self-update'],
-};
-
-export const COMMAND_OUTPUT_HINTS: Record<string, CommandOutputHintDef> = {
-  'job list': {
-    primaryKey: 'id',
-    columns: ['id', 'state', 'function', 'repo', 'started', 'duration'],
-  },
-  'machine list': {
-    primaryKey: 'name',
-    columns: ['name', 'ip', 'user', 'port', 'datastore'],
-  },
-  'machine provider list': {
-    primaryKey: 'name',
-    columns: ['name', 'provider', 'region', 'instanceType', 'sshUser'],
-  },
-  'repo list': {
-    primaryKey: 'name',
-    columns: [
-      'name',
-      'tag',
-      'type',
-      'size',
-      'mounted',
-      'docker',
-      'containers',
-      'services',
-      'modified',
-    ],
-  },
-  'repo secret list': {
-    primaryKey: 'key',
-    columns: ['key', 'mode'],
-  },
-  'repo admin archive list': {
-    primaryKey: 'name',
-    columns: ['name', 'tag', 'guid', 'credential', 'deletedAt'],
-  },
-  'repo admin orphan list': {
-    primaryKey: 'guid',
-    columns: [
-      'guid',
-      'verdict',
-      'reason',
-      'mounted',
-      'running',
-      'containers',
-      'isFork',
-      'size',
-      'modified',
-    ],
-  },
-  'repo admin autostart list': {
-    primaryKey: 'repository',
-    columns: ['repository', 'guid', 'enabled', 'onDisk'],
-  },
-  'backup list': {
-    primaryKey: 'name',
-    columns: ['mode', 'name', 'guid', 'size', 'modified'],
-  },
-  'datastore list': {
-    primaryKey: 'name',
-    columns: ['name', 'backend', 'size', 'cluster', 'attachedTo', 'writes', 'repos'],
-  },
-  'config list': {
-    primaryKey: 'name',
-    columns: ['name', 'active', 'machines', 'status'],
-  },
-  'config field list': {
-    primaryKey: 'pointer',
-    columns: ['pointer', 'kind', 'redactAs', 'commit', 'encryptAtRest'],
-  },
-  // SKIPPED (non-tabular / unstable output, deliberately no hint): backup strategy list, free-text `info` lines, not a table repo admin template list, padded `info` lines, not a table vscode list, custom connection renderer, not `-o json` datastore snapshot list, prints raw renet JSON verbatim cluster snapshot list, prints the raw snapshot array verbatim
 };

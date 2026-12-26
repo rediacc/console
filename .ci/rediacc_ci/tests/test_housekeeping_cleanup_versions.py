@@ -15,13 +15,14 @@ two output streams are identically empty.
 
 TIME IS NOT PINNED, AND THE FIXTURES ARE BUILT AROUND THAT. The two sides run seconds apart and each calls `date -u +%s` for itself, so every fixture timestamp is placed FAR from a decision boundary (days, or half-hours where the twin prints hours). `test_the_two_sides_agree_on_ages_that_are_not_near_a_ boundary` is the control that this discipline is actually being followed.
 
-K=5 LEDGER: `.ci/shadow/w7p6-cleanup-versions.observations.jsonl`, recorded in a
+K=5 LEDGER: the ledger (deleted in commit:936280cd35), recorded in a
 disposable scratch git repository outside this checkout.
 """
 
 from __future__ import annotations
 
 import ast
+import base64
 import datetime
 import inspect
 import json
@@ -37,6 +38,7 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.core import bash_dialect, ghx
+from rediacc_ci.deploy import preview_name
 from rediacc_ci.housekeeping import cleanup_versions as cv
 from rediacc_ci.tests import differential as diff
 from rediacc_ci.well_known import CF_API_BASE, GH_REPO, RELEASES_BUCKET, RENET_REPO
@@ -95,7 +97,7 @@ if NAME == "curl" and "-K" in ARGV:
 
 with open(os.environ["FAKE_LOG"], "a", encoding="utf-8") as fh:
     fh.write(NAME + "\\t" + "\\t".join(ARGV) + "\\n")
-# The `call:` prefix is what the shadow-gate ledger scopes its --finding-re to.
+# The `call:` prefix is what the shadow gate ledger scopes its --finding-re to.
 # Without it every line this program prints is a log_step/log_info, which the
 # comparator classifies as CHATTER before any message regex can see it, and
 # every ledger row reads VACUOUS_BOTH_EMPTY.
@@ -1648,7 +1650,7 @@ def test_delta_phase_1_never_deletes_a_promotion_candidate_release() -> None:
 
 
 def test_delta_phase_8d_a_failed_sentinel_listing_cannot_make_a_sealed_release_an_orphan() -> None:
-    """`rsv.list_sentinels` reads a failed listing as an empty bucket (its DEFECT 2). With the tag already gone, a sealed v9.0.0 then classified as an orphan and the twin removed the whole prefix. The port re-asks the direct probe, which answers YES, and keeps it."""
+    """`rsv.list_sentinels` used to read a failed listing as an empty bucket. With the tag already gone, a sealed v9.0.0 then classified as an orphan and the twin removed the whole prefix. The port now raises on the failed listing: phase 8d removes nothing, names aws's stderr and latches the run failed (the exit status is set at the end of the whole run, so the phase-only verb shows the latch as the `::error` annotation). The control (a working listing that does not show the prefix, so an aged orphan is reaped) is `test_phase_8d_keeps_a_committed_release_and_reaps_an_aged_orphan`."""
     fixture = r2_fixture(
         rule(("ls s3://" + RELEASES_BUCKET + "/cli/ "), raw=pre_line("v9.0.0/")),
         # The listing FAILS: exit 255, nothing on stdout.
@@ -1661,8 +1663,10 @@ def test_delta_phase_8d_a_failed_sentinel_listing_cannot_make_a_sealed_release_a
     rm = ["s3", "rm", "s3://%s/cli/v9.0.0/" % RELEASES_BUCKET]
     assert any(c[:3] == rm for c in calls_of(old[3], "aws")), "the control moved"
     assert not any(c[:3] == rm for c in calls_of(new[3], "aws"))
-    assert b"8d: cli/v9.0.0 kept" in new[2]
-    assert b"::error title=Orphan check unanswered::" in new[1]
+    assert b"::error title=Sentinel listing failed::" in new[1]
+    assert b"Could not connect" in new[2]
+    assert b"pre-contract floor" not in new[2]
+    assert b"no cli sentinels yet" not in new[2]
 
 
 # --------------------------------------------------------------------------- PHASE 3: GHCR PACKAGE VERSIONS ---------------------------------------------------------------------------
@@ -1676,31 +1680,91 @@ def _package_version(vid: int, created: str, tags: list | None = None) -> dict:
     }
 
 
+def _digest(vid: int) -> str:
+    """A version's digest (`name` in the GHCR versions API), derived from its id so a fixture can name a child by id."""
+    return "sha256:%064x" % vid
+
+
+def _image_version(vid: int, created: str, tags: list | None = None) -> dict:
+    """`_package_version` with its digest, which Phase 3's keep set reads a kept version's manifest by."""
+    return {**_package_version(vid, created, tags), "name": _digest(vid)}
+
+
+_IMAGE_MANIFEST = {
+    "schemaVersion": 2,
+    "mediaType": "application/vnd.oci.image.manifest.v1+json",
+    "config": {"digest": "sha256:" + "c" * 64},
+    "layers": [],
+}
+
+
+def _registry_rules(
+    indexes: dict | None = None, *, unreadable: tuple = (), token_rc: int = 0
+) -> list:
+    """The fake `curl` answers for the ghcr.io registry: a pull token, an image index per `indexes` entry (`{index id: [child ids]}`), a failed read per `unreadable` id, and a single-image manifest for every other digest."""
+    rules = [
+        rule("ghcr.io/token?scope=", json_body={"token": "fixture-registry-token"}, rc=token_rc)
+    ]
+    rules += [rule("/manifests/" + _digest(vid), rc=22) for vid in unreadable]
+    rules += [
+        rule(
+            "/manifests/" + _digest(vid),
+            json_body={
+                "schemaVersion": 2,
+                "mediaType": "application/vnd.oci.image.index.v1+json",
+                "manifests": [{"digest": _digest(k)} for k in kids],
+            },
+        )
+        for vid, kids in (indexes or {}).items()
+    ]
+    rules.append(rule("/manifests/sha256:", json_body=_IMAGE_MANIFEST))
+    return rules
+
+
+def _port_alone(
+    phase: str, argv: tuple[str, ...], fixture: dict, env: dict | None = None
+) -> tuple[int, str, str, list[str]]:
+    """The port alone over the fakes, for behaviour the twin never had (Phase 3's keep set): (rc, stdout, stderr, call log)."""
+    with tempfile.TemporaryDirectory() as td:
+        base = pathlib.Path(td) / "python"
+        base.mkdir(parents=True)
+        code, out, err, calls = _run("python", phase, argv, fixture, dict(env or {}), base)
+    return code, out.decode(), err.decode(), calls
+
+
 def test_phase_3_deletes_the_old_tail_and_reports_per_package() -> None:
-    result = sides(
+    """Port-only since the keep set (PLAN-ghcr-registry-cleanup G2): the kept version's manifest is read before the old tail is deleted, a call the twin never made."""
+    code, _out, err, calls = _port_alone(
         "cleanup_packages",
-        argv=("--dry-run", "--versions", "1", "--days", "7"),
-        fixture={
+        ("--dry-run", "--versions", "1", "--days", "7"),
+        {
             "gh": [
                 rule(
                     "packages/container/renet/versions",
                     json_body=[
-                        _package_version(2, ago(1.5), ["latest"]),
-                        _package_version(1, ago(400.5), ["old", "older"]),
+                        _image_version(2, ago(1.5), ["latest"]),
+                        _image_version(1, ago(400.5), ["old", "older"]),
                     ],
                 ),
                 rule("packages/container/rdc/versions", json_body=[]),
                 rule("packages/container/server/versions", rc=1),
-            ]
+            ],
+            "curl": _registry_rules(),
         },
     )
-    err = result[2].decode()
+    assert code == 0
     assert "[DRY-RUN] Would delete version: 1 (tags: old, older, created:" in err
     assert "Package renet: would delete 1 of 2 versions" in err
     assert "Package rdc: would delete 0 of 0 versions" in err
     # The inaccessible package is SKIPPED with a warning and no summary line.
     assert "Skipping server: package not accessible" in err
     assert "Package server:" not in err
+    # One token for renet, one manifest read for its kept version, none for the deleted one.
+    curls = calls_of(calls, "curl")
+    scope = "ghcr.io/token?scope=repository:rediacc/renet:pull"
+    assert len([c for c in curls if any(scope in a for a in c)]) == 1
+    manifests = [a for c in curls for a in c if "/manifests/" in a]
+    assert manifests == ["https://ghcr.io/v2/rediacc/renet/manifests/" + _digest(2)], manifests
 
 
 def test_phase_3_stops_a_package_after_five_consecutive_delete_failures() -> None:
@@ -1777,8 +1841,8 @@ def test_phase_3_covers_the_vm_bake_package_and_keeps_it_per_policy() -> None:
             rule(
                 "packages/container/ci-vm-bake/versions",
                 json_body=[
-                    _package_version(22, ago(1.5), ["vm-bake-v1-ubuntu-2026-11-abc"]),
-                    _package_version(21, ago(400.5), ["vm-bake-v1-ubuntu-2025-10-old"]),
+                    _image_version(22, ago(1.5), ["vm-bake-v1-ubuntu-2026-11-abc"]),
+                    _image_version(21, ago(400.5), ["vm-bake-v1-ubuntu-2025-10-old"]),
                 ],
             ),
             rule("packages/container/renet/versions", json_body=[]),
@@ -1787,7 +1851,8 @@ def test_phase_3_covers_the_vm_bake_package_and_keeps_it_per_policy() -> None:
                 json_body=[_package_version(3, ago(1.5), ["latest"])],
             ),
             rule("packages/container/server/versions", json_body=[]),
-        ]
+        ],
+        "curl": _registry_rules(),
     }
     argv = ("--dry-run", "--versions", "1", "--days", "7")
     with tempfile.TemporaryDirectory() as td:
@@ -1809,15 +1874,16 @@ def test_phase_3_really_deletes_the_old_vm_bake_version_and_only_that_one() -> N
             rule(
                 "packages/container/ci-vm-bake/versions?",
                 json_body=[
-                    _package_version(22, ago(1.5), ["vm-bake-v1-ubuntu-2026-11-abc"]),
-                    _package_version(21, ago(400.5), ["vm-bake-v1-ubuntu-2025-10-old"]),
+                    _image_version(22, ago(1.5), ["vm-bake-v1-ubuntu-2026-11-abc"]),
+                    _image_version(21, ago(400.5), ["vm-bake-v1-ubuntu-2025-10-old"]),
                 ],
             ),
             rule("packages/container/renet/versions", json_body=[]),
             rule("packages/container/rdc/versions", json_body=[]),
             rule("packages/container/server/versions", json_body=[]),
             rule("-X", "DELETE", "packages/container", rc=0, raw=""),
-        ]
+        ],
+        "curl": _registry_rules(),
     }
     with tempfile.TemporaryDirectory() as td:
         base = pathlib.Path(td) / "python"
@@ -1830,6 +1896,254 @@ def test_phase_3_really_deletes_the_old_vm_bake_version_and_only_that_one() -> N
     assert len(deletes) == 1, deletes
     assert deletes[0].endswith("packages/container/ci-vm-bake/versions/21"), deletes
     assert not any("/versions/22" in c for c in deletes)
+
+
+# --------------------------------------------------------------------------- PHASE 3's KEEP SET (PLAN-ghcr-registry-cleanup G2). Each case below fails on the code before the keep set: `should_retain` alone deleted every one of these versions. ---------------------------------------------------------------------------
+
+
+def _old_versions(count: int, tagged: dict | None = None, start: int = 100) -> list:
+    """`count` versions newest first, ids `start` downward, every one far outside a 14-day window; `tagged` maps an index to its tags."""
+    tagged = tagged or {}
+    return [_image_version(start - i, ago(30.5 + i), tagged.get(i)) for i in range(count)]
+
+
+def _keep_set_fixture(rdc: list, *, curl: list | None = None, extra_gh: tuple = ()) -> dict:
+    return {
+        "gh": [
+            rule("packages/container/rdc/versions?", json_body=rdc),
+            rule("packages/container/renet/versions?", json_body=[]),
+            rule("packages/container/server/versions?", json_body=[]),
+            rule("packages/container/ci-vm-bake/versions?", json_body=[]),
+            *extra_gh,
+        ],
+        "curl": curl if curl is not None else _registry_rules(),
+    }
+
+
+def test_phase_3_keeps_a_channel_tagged_version_past_the_window_and_the_count() -> None:
+    """`server:stable` sat at index 728, 44 days old (Context 7): a channel tag keeps a version beyond index 20 and older than 14 days."""
+    versions = _old_versions(25, {22: ["1.4.1", "stable"]})
+    code, _out, err, _calls = _port_alone(
+        "cleanup_packages", ("--dry-run",), _keep_set_fixture(versions)
+    )
+    assert code == 0
+    assert "Would delete version: 78 " not in err, err
+    assert "Keeping version: 78 (tags: 1.4.1, stable): channel tag stable" in err
+    for gone in (80, 79, 77, 76):
+        assert "Would delete version: %d (" % gone in err, gone
+    assert "Package rdc: would delete 4 of 25 versions" in err
+
+
+def test_phase_3_keeps_a_release_tag_inside_the_contract_window() -> None:
+    """The newest `--versions` release tags (`X.Y.Z`) are kept by `retention_contract.tag_retention_plan`, the window Phases 1 and 2 share; the release tag past it goes."""
+    versions = _old_versions(6, {2: ["1.0.4"], 3: ["1.0.3"], 4: ["1.0.2"]})
+    code, _out, err, _calls = _port_alone(
+        "cleanup_packages",
+        ("--dry-run", "--versions", "2", "--days", "7"),
+        _keep_set_fixture(versions),
+    )
+    assert code == 0
+    assert (
+        "Keeping version: 98 (tags: 1.0.4): release tag 1.0.4 is inside the newest 2 "
+        "strict-semver tags" in err
+    )
+    assert "Keeping version: 97 (tags: 1.0.3): release tag 1.0.3 is inside the newest 2" in err
+    assert "Would delete version: 96 (tags: 1.0.2," in err
+    assert "Would delete version: 95 (tags: ," in err
+    assert "Package rdc: would delete 2 of 6 versions" in err
+
+
+def test_phase_3_keeps_the_untagged_children_of_a_kept_image_index() -> None:
+    """A multi-arch index names its per-arch children by digest, and they are untagged; deleting one breaks the kept index. Version 79 (index 21, `stable`) names 78 and 77."""
+    versions = _old_versions(25, {21: ["3.0.1", "stable", "latest", "edge"]})
+    code, _out, err, calls = _port_alone(
+        "cleanup_packages",
+        ("--dry-run",),
+        _keep_set_fixture(versions, curl=_registry_rules({79: [78, 77]})),
+    )
+    assert code == 0
+    assert "Keeping version: 78 (tags: ): named by kept index 79" in err
+    assert "Keeping version: 77 (tags: ): named by kept index 79" in err
+    for gone in (80, 76):
+        assert "Would delete version: %d (" % gone in err, gone
+    assert "Package rdc: would delete 2 of 25 versions" in err
+    # Read: the 20 versions of the count window, the tagged index and its two children (a nested index would show its own), and nothing it deletes.
+    manifests = [a for c in calls_of(calls, "curl") for a in c if "/manifests/" in a]
+    assert len(manifests) == 23, manifests
+    assert not any(a.endswith((_digest(80), _digest(76))) for a in manifests)
+
+
+def test_phase_3_keeps_the_children_of_an_index_kept_only_by_age_beyond_the_count() -> None:
+    """A version past `--versions` that the retention window alone keeps is a kept index too: its untagged old child (version 96) stays. Control: the old untagged version no kept index names (95) still goes."""
+    versions = [
+        _image_version(100, ago(1.5)),
+        _image_version(99, ago(2.5)),
+        _image_version(98, ago(3.5)),  # index 2: past --versions 2, kept by age (7 days)
+        _image_version(97, ago(30.5)),  # named by 98
+        _image_version(96, ago(31.5)),  # named by nothing
+    ]
+    code, _out, err, _calls = _port_alone(
+        "cleanup_packages",
+        ("--dry-run", "--versions", "2", "--days", "7"),
+        _keep_set_fixture(versions, curl=_registry_rules({98: [97]})),
+    )
+    assert code == 0
+    assert "Keeping version: 97 (tags: ): named by kept index 98" in err, err
+    assert "Would delete version: 97 (" not in err
+    assert "Would delete version: 96 (" in err
+    assert "Package rdc: would delete 1 of 5 versions" in err
+
+
+def test_phase_3_an_unreadable_index_keeps_its_package_and_fails_the_run() -> None:
+    """Fail closed: when a kept index's children cannot be read, nothing of that package is deleted, the run latches as failed, and the other packages still run."""
+    rdc = _old_versions(25, {21: ["stable"]})
+    renet = [_image_version(2, ago(1.5), ["latest"]), _image_version(1, ago(400.5))]
+    fixture = _keep_set_fixture(
+        rdc,
+        curl=_registry_rules(unreadable=(79,)),
+        extra_gh=(rule("-X", "DELETE", "packages/container", rc=0, raw=""),),
+    )
+    fixture["gh"][1] = rule("packages/container/renet/versions?", json_body=renet)
+    code, out, err, calls = _port_alone(
+        "cleanup_packages", ("--versions", "1", "--days", "7"), fixture, {"GITHUB_ACTIONS": "true"}
+    )
+    assert code == 0
+    deletes = [c for c in calls if "DELETE" in c.split("\t")]
+    assert [d.rsplit("/", 1)[-1] for d in deletes] == ["1"], deletes
+    assert not any("container/rdc/" in d for d in deletes)
+    assert (
+        "::error title=GHCR keep set unreadable::rdc: kept every version this run, because the "
+        "manifest of version 79 (%s) could not be read" % _digest(79)
+    ) in out
+    assert "Package rdc:" not in err
+    assert "Package renet: deleted 1 of 2 versions" in err
+
+
+def test_phase_3_a_missing_registry_token_keeps_the_package_and_a_dry_run_does_not_latch() -> None:
+    """No pull token, no children: a package with something to delete is kept whole. A dry run names it as a warning and leaves the latch alone (no `::error`)."""
+    versions = _old_versions(25, {21: ["stable"]})
+    code, out, err, _calls = _port_alone(
+        "cleanup_packages",
+        ("--dry-run",),
+        _keep_set_fixture(versions, curl=_registry_rules(token_rc=22)),
+        {"GITHUB_ACTIONS": "true"},
+    )
+    assert code == 0
+    assert (
+        "[DRY-RUN] rdc: kept every version this run, because no registry token for rediacc/rdc"
+        in err
+    )
+    assert "::error" not in out
+    assert "Would delete version" not in err
+
+
+def test_phase_3_a_package_with_nothing_to_delete_reads_no_manifest() -> None:
+    """The keep set reads children only when the package has a version to delete, so a package wholly inside the window costs no registry call."""
+    versions = [_image_version(3, ago(1.5), ["stable"]), _image_version(2, ago(2.5))]
+    code, _out, err, calls = _port_alone(
+        "cleanup_packages", ("--dry-run",), _keep_set_fixture(versions, curl=[])
+    )
+    assert code == 0
+    assert calls_of(calls, "curl") == []
+    assert "Package rdc: would delete 0 of 2 versions" in err
+
+
+# --------------------------------------------------------------------------- --audit-packages (PLAN-ghcr-registry-cleanup G1) ---------------------------------------------------------------------------
+
+
+def _run_audit(fixture: dict) -> tuple[int, str, str, list[str]]:
+    """`python3 -m rediacc_ci.housekeeping.cleanup_versions --audit-packages` over the recording fakes."""
+    with tempfile.TemporaryDirectory() as td:
+        base = pathlib.Path(td)
+        log_path = base / "calls.log"
+        log_path.write_text("", encoding="utf-8")
+        env = {
+            "PATH": _stub_bin(base),
+            "HOME": str(base),
+            "LC_ALL": "C",
+            "TZ": "UTC",
+            "PYTHONPATH": str(ROOT / ".ci"),
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "FAKE_LOG": str(log_path),
+            "FAKE_FIXTURE": str(_write_fixture(base, fixture)),
+            "GH_TOKEN": GH_TOKEN,
+        }
+        proc = subprocess.run(
+            [sys.executable, "-m", "rediacc_ci.housekeeping.cleanup_versions", "--audit-packages"],
+            capture_output=True,
+            env=env,
+            check=False,
+            cwd=str(base),
+            timeout=120,
+        )
+        calls = [line for line in log_path.read_text(encoding="utf-8").splitlines() if line]
+    return proc.returncode, proc.stdout.decode(), proc.stderr.decode(), calls
+
+
+def _audit_fixture(*, listed: list[str], missing: tuple = (), list_rc: int = 0) -> dict:
+    """The org listing names `listed`; every GHCR_PACKAGES name not in `missing` answers a direct GET; `rdc` holds one old and one young staging tag."""
+    gh = [
+        rule(
+            "packages?package_type=container",
+            json_body=[{"name": n} for n in listed],
+            rc=list_rc,
+        ),
+        rule(
+            "packages/container/rdc/versions?",
+            json_body=[
+                _package_version(1253038485, ago(78.5), ["staging-w7p4w-canary-985906"]),
+                _package_version(1253038486, ago(2.5), ["staging-fresh-1"]),
+                _package_version(7, ago(90.5), ["3.0.1", "stable"]),
+            ],
+        ),
+        rule("/versions?", json_body=[]),
+    ]
+    for name in cv.GHCR_PACKAGES:
+        if name in missing:
+            gh.append(rule("packages/container/" + name, rc=1, stderr="gh: Not Found (HTTP 404)\n"))
+        else:
+            gh.append(rule("packages/container/" + name, json_body={"name": name}))
+    return {"gh": gh}
+
+
+def test_audit_packages_names_a_private_package_the_listing_hides() -> None:
+    """The org listing omits a private package (`ci-vm-bake`, Context 1); the direct GET finds it, and the audit names it listed-by-GET-only."""
+    code, out, _err, calls = _run_audit(
+        _audit_fixture(listed=["devcontainer", "renet", "rdc", "server"])
+    )
+    assert code == 0, out
+    assert "listed-by-GET-only: ci-vm-bake" in out
+    assert "listed-only: devcontainer" in out
+    assert "listed-by-GET-only: rdc" not in out
+    # Read-only: no DELETE, and every package either read found is scanned.
+    assert not any("DELETE" in c.split("\t") for c in calls)
+    scanned = {c.split("/versions?")[0].rsplit("/", 1)[-1] for c in calls if "/versions?" in c}
+    assert scanned == {"ci-vm-bake", "devcontainer", "renet", "rdc", "server"}
+
+
+def test_audit_packages_names_a_staging_tag_older_than_seven_days_only() -> None:
+    code, out, _err, _calls = _run_audit(
+        _audit_fixture(listed=["devcontainer", "renet", "rdc", "server"])
+    )
+    assert code == 0
+    assert "stale: rdc version 1253038485 tag staging-w7p4w-canary-985906 created" in out
+    assert "staging-fresh-1" not in out
+    assert "1 stale staging version(s)" in out
+
+
+def test_audit_packages_names_a_missing_package_and_fails_on_an_unread_listing() -> None:
+    code, out, _err, _calls = _run_audit(
+        _audit_fixture(listed=["renet", "rdc"], missing=("server",))
+    )
+    assert code == 0
+    assert "missing: server (GHCR_PACKAGES names it, a direct GET answers 404)" in out
+    code, out, _err, _calls = _run_audit(_audit_fixture(listed=[], list_rc=1))
+    assert code == 1
+    assert "UNREADABLE: the org package listing failed" in out
+
+
+def test_audit_packages_takes_no_other_argument() -> None:
+    assert cv.main(["--audit-packages", "--dry-run"]) == 2
 
 
 # --------------------------------------------------------------------------- PHASE 4: GITHUB DEPLOYMENTS ---------------------------------------------------------------------------
@@ -3425,6 +3739,47 @@ def test_delta_phase_10_the_watchdog_line_names_its_own_7d_retention() -> None:
     assert norm[3] == old[3]
 
 
+def test_phase_10_keeps_the_evidence_sessions_cite_for_the_documented_retention() -> None:
+    """Item #9098405b: runs cited in commits (a main push, a merged PR's runs, a release run, a renamed workflow's last runs) were found 404 days later. Phase 10 is NOT their deleter (the 2026-11-24, 25 and 26 Cleanup jobs each printed `Workflow runs: deleted 0 of 466 / 446 / 390` while the listing kept shrinking), and this pins why: a run younger than its retention is never selected, whatever its event, branch, conclusion or workflow, and only a run past it (the watchdog's own 7 days included) is. Every kept run except the watchdog's newest hundred (1.5 days old) is older than 3 days, so a selection that applied a 3-day regime, the repository's artifact-and-log retention, would turn this red."""
+    ci = _workflow(31, "Console CI", ".github/workflows/ci.yml")
+    edge = _workflow(32, "CD - Release to Edge", ".github/workflows/cd-release-edge.yml")
+    dog = _workflow(33, "Watchdog: run 9 (gen 2)", ".github/workflows/ops-watchdog-monitor.yml")
+    # Renamed on 2026-11-08: the old path is gone from the default branch, the new one holds the file.
+    renamed = _workflow(34, "Release to Production", ".github/workflows/release-old.yml")
+
+    def run(run_id: int, age: float, conclusion: str = "success") -> dict:
+        return {"id": run_id, "created_at": ago(age), "conclusion": conclusion}
+
+    fixture = _p10_fixture(
+        [ci, edge, dog, renamed],
+        # A main push, a merged PR's runs (red then green), a scheduled run, and one 40 days old that is kept by the newest-100-per-workflow floor, not by age (a workflow still on the default branch keeps its newest 100 whatever their age; a removed workflow, run 402 below, has no such floor and keeps only the last 30 days).
+        *_pages(31, [run(101, 5), run(102, 5, "failure"), run(103, 5), run(104, 5), run(105, 40)]),
+        *_pages(32, [run(201, 5)]),  # the release run
+        *_pages(
+            33, [*_runs(100, start=5000, age=1.5), run(301, 6.5), run(302, 8.5)]
+        ),  # past the floor: inside and past the watchdog's 7 days
+        *_pages(34, [run(401, 5), run(402, 35)]),  # a renamed workflow's last runs
+        rule("runs?status=completed", json_body={"workflow_runs": []}),
+        files=_files(ci["path"], edge["path"], dog["path"]),
+    )
+    # The port alone: the twin is gone, and a new twin case would need a golden recorded from the port itself.
+    with tempfile.TemporaryDirectory() as td:
+        base = pathlib.Path(td) / "python"
+        base.mkdir(parents=True)
+        code, _out, err, _calls = _run(
+            "python", "cleanup_workflow_runs", ("--dry-run",), fixture, {}, base
+        )
+    new_err = err.decode("utf-8")
+    assert code == 0
+    for kept in (101, 102, 103, 104, 105, 201, 301, 401):
+        assert "Would delete run: %d " % kept not in new_err, (
+            "run %d is inside its retention" % kept
+        )
+    for gone in (302, 402):
+        assert "Would delete run: %d (" % gone in new_err, "run %d is past its retention" % gone
+    assert "Workflow runs: would delete 2 of 110 (across 4 workflows)" in new_err
+
+
 def test_phase_10_warns_when_its_scan_window_can_never_reach_the_threshold() -> None:
     """THE VACUOUS-GREEN CHECK. This phase deleted nothing for the watchdog for months while reporting success, because ten pages of runs never reached back as far as the retention threshold. The warning fires only when the window was TRUNCATED, so a young low-volume workflow stays quiet."""
     result = _p10_sides(
@@ -4445,3 +4800,141 @@ def test_gh_read_does_not_retry_a_4xx(monkeypatch, capsys) -> None:
     assert cv.gh_read(["api", "x"])[0] == 1
     assert script.calls == 1
     assert "still failing" not in capsys.readouterr().err
+
+
+# --------------------------------------------------------------------------- WORD-NAMED PREVIEWS (PLAN-preview-signer N3). Port only: the twin predates the `pv-<w>-<w>-<w>` names, so there is no golden to compare and each case asserts the port's call log directly. ---------------------------------------------------------------------------
+
+# base64 of 32 bytes of "A"; authenticates nothing.
+PREVIEW_KEY = "QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUE="
+
+
+def _pv(pr: int) -> str:
+    return preview_name.preview_name(pr, base64.b64decode(PREVIEW_KEY))
+
+
+def _port(phase: str, fixture: dict, env: dict, argv: tuple[str, ...] = ()):
+    with tempfile.TemporaryDirectory() as td:
+        base = pathlib.Path(td) / "python"
+        base.mkdir(parents=True)
+        return _run("python", phase, argv, fixture, dict(env), base)
+
+
+def _workers_fixture(open_prs: list[int], names: list[str]) -> dict:
+    return {
+        "gh": [rule("pr", "list", json_body=[{"number": n} for n in open_prs])],
+        "curl": [
+            rule("-X DELETE", json_body={"success": True}),
+            rule(
+                "workers/scripts",
+                json_body={"success": True, "result": [{"id": n} for n in names]},
+            ),
+        ],
+    }
+
+
+def _deleted_workers(calls: list[str]) -> list[str]:
+    urls = [
+        c for argv in calls_of(calls, "curl") if "DELETE" in argv for c in argv if "/scripts/" in c
+    ]
+    return sorted(u.split("/scripts/")[1].split("?")[0] for u in urls)
+
+
+def test_phase_5b_deletes_a_word_named_preview_no_open_pr_derives_and_keeps_the_live_one() -> None:
+    live, dead = _pv(7), _pv(3)
+    names = [live, live + "-signer", dead, dead + "-signer", "signer-bench-eu", "signer-eu"]
+    result = _port(
+        "cleanup_preview_workers",
+        _workers_fixture([7], names),
+        cf_env(PREVIEW_NAME_KEY=PREVIEW_KEY),
+    )
+    assert _deleted_workers(result[3]) == sorted([dead, dead + "-signer"])
+    err = result[2].decode()
+    assert "Deleted Worker: %s (no open PR derives it)" % dead in err
+    assert "Workers: 6 script(s) seen, 2 orphan(s) deleted" in err
+
+
+def test_phase_5b_keeps_every_word_named_preview_without_the_key() -> None:
+    """Fails closed: without PREVIEW_NAME_KEY no name can be proved an orphan, so none is deleted and the line says why."""
+    dead = _pv(3)
+    result = _port(
+        "cleanup_preview_workers",
+        _workers_fixture([], [dead, "pr-4"]),
+        cf_env(PREVIEW_NAME_KEY=""),
+    )
+    assert _deleted_workers(result[3]) == ["pr-4"]
+    assert "KEEP Worker %s: PREVIEW_NAME_KEY is required" % dead in result[2].decode()
+
+
+def test_phase_5b_without_a_word_named_preview_needs_no_key() -> None:
+    """The control: the pr-N path is unchanged, and no key is read when no Worker has the word shape."""
+    result = _port(
+        "cleanup_preview_workers",
+        _workers_fixture([], ["pr-4", "signer-bench-eu"]),
+        cf_env(PREVIEW_NAME_KEY=""),
+    )
+    err = result[2].decode()
+    assert "KEEP" not in err
+    assert "Deleted Worker: pr-4 (PR #4 closed)" in err
+    assert _deleted_workers(result[3]) == ["pr-4"]
+
+
+def test_phase_8b_reaps_a_word_named_channel_no_open_pr_derives_and_keeps_the_live_one() -> None:
+    live, dead = _pv(7), _pv(3)
+    result = _port(
+        "cleanup_r2",
+        r2_fixture(
+            rule(
+                ("ls s3://" + RELEASES_BUCKET + "/cli/ "),
+                raw=pre_line(live + "/") + pre_line(dead + "/"),
+            ),
+            rule("--prefix cli/%s/" % live, raw="%s\n" % ago(1.5)),
+            rule("--prefix cli/%s/" % dead, raw="%s\n" % ago(1.5)),
+            gh=[rule("pr", "list", json_body=[{"number": 7}]), rule("tags", raw="")],
+        ),
+        dict(R2_ENV, PREVIEW_NAME_KEY=PREVIEW_KEY),
+    )
+    err = result[2].decode()
+    assert ("Deleted s3://%s/cli/%s/ (no open PR derives it)" % (RELEASES_BUCKET, dead)) in err
+    assert "8b: deleted 1 PR channel prefix(es)" in err
+    rms = [c for c in calls_of(result[3], "aws") if c[:2] == ["s3", "rm"]]
+    assert [c[2] for c in rms] == ["s3://%s/cli/%s/" % (RELEASES_BUCKET, dead)]
+    assert len([c for c in calls_of(result[3], "gh") if c[:2] == ["pr", "list"]]) == 1, (
+        "listed once"
+    )
+
+
+def test_phase_8b_keeps_a_word_named_channel_when_the_open_pr_list_is_unreadable() -> None:
+    dead = _pv(3)
+    result = _port(
+        "cleanup_r2",
+        r2_fixture(
+            rule(("ls s3://" + RELEASES_BUCKET + "/cli/ "), raw=pre_line(dead + "/")),
+            rule("--prefix cli/%s/" % dead, raw="%s\n" % ago(1.5)),
+            gh=[rule("pr", "list", rc=1), rule("tags", raw="")],
+        ),
+        dict(R2_ENV, PREVIEW_NAME_KEY=PREVIEW_KEY),
+    )
+    assert "KEEP R2 prefix %s: the open PR list is unreadable" % dead in result[2].decode()
+    assert [c for c in calls_of(result[3], "aws") if c[:2] == ["s3", "rm"]] == []
+
+
+def test_phase_8b_age_branch_deletes_a_stale_word_named_channel_without_the_key() -> None:
+    """Reviews dc4708fc.1 and .3: the age limit applies to a word-named channel like any PR channel, key and PR list or not; the same channel, fresh, is kept (the control)."""
+    stale, fresh = _pv(3), _pv(4)
+    result = _port(
+        "cleanup_r2",
+        r2_fixture(
+            rule(
+                ("ls s3://" + RELEASES_BUCKET + "/cli/ "),
+                raw=pre_line(stale + "/") + pre_line(fresh + "/"),
+            ),
+            rule("--prefix cli/%s/" % stale, raw="%s\n" % ago(5.5)),
+            rule("--prefix cli/%s/" % fresh, raw="%s\n" % ago(1.5)),
+            gh=[rule("pr", "list", rc=1), rule("tags", raw="")],
+        ),
+        dict(R2_ENV, PREVIEW_NAME_KEY=""),
+    )
+    err = result[2].decode()
+    assert ("Deleted s3://%s/cli/%s/ (stale 5d)" % (RELEASES_BUCKET, stale)) in err
+    rms = [c for c in calls_of(result[3], "aws") if c[:2] == ["s3", "rm"]]
+    assert [c[2] for c in rms] == ["s3://%s/cli/%s/" % (RELEASES_BUCKET, stale)]

@@ -1,0 +1,262 @@
+{
+  "datastore attach": {
+    "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd datastore can move to another machine. A datastore fork also needs writes: local or ceph.",
+    "for": ["attach a datastore", "connect a datastore to a machine"],
+    "notFor": [],
+    "questions": [
+      "attach a datastore",
+      "connect a datastore to a machine",
+      "mount a datastore on a server",
+      "use this datastore on that machine",
+      "plug a datastore into a machine"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd one can move. A datastore fork also needs writes: local or ceph.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.attach.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+    }
+  },
+  "datastore create": {
+    "purpose": "Creates a named datastore on a machine. It starts detached: attach it next to use it.",
+    "for": ["create a datastore", "make a new datastore"],
+    "notFor": [],
+    "questions": [
+      "create a datastore",
+      "make a new datastore",
+      "add a named datastore to a machine",
+      "a datastore for shared data is needed",
+      "provision a datastore"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Creates a named datastore on a machine. It starts detached: attach it next.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.create.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+    }
+  },
+  "datastore delete": {
+    "purpose": "Destroys an attached datastore and its data. A detached one is refused: attach it first. Refused while datastore forks of it exist, and, with force too, while it holds a repository image this config does not name, or when its images cannot be listed. --forget-record only drops a detached one's record and leaves the data; a person decides that, not an AI agent.",
+    "for": ["delete a datastore", "destroy a datastore and its data"],
+    "notFor": [],
+    "questions": [
+      "delete a datastore",
+      "destroy a datastore and its data",
+      "remove the datastore for good",
+      "wipe a datastore",
+      "this datastore is no longer needed"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Destroys an attached datastore. Refused if detached or forked, and, even with force, if its images are unlisted or not all in this config. forget_record keeps the data; only a person may.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.delete.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+    }
+  },
+  "datastore detach": {
+    "purpose": "Detaches a datastore from its machine; the repositories inside stop. A fork with local writes loses them and needs discard.",
+    "for": ["detach a datastore", "disconnect a datastore"],
+    "notFor": [],
+    "questions": [
+      "detach a datastore",
+      "disconnect a datastore",
+      "unmount a datastore from a machine",
+      "stop using a datastore on this machine",
+      "release a datastore"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Detaches a datastore from its machine; the repositories inside stop. A fork with local writes loses them and needs discard.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.detach.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+    }
+  },
+  "datastore fork": {
+    "purpose": "Forks an attached datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
+    "for": ["fork a datastore", "copy a datastore quickly"],
+    "notFor": [],
+    "questions": [
+      "fork a datastore",
+      "copy a datastore quickly",
+      "clone a datastore",
+      "make a test copy of a datastore",
+      "snapshot copy of a datastore"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Forks an attached datastore copy on write, so the copy is near instant. Needs the rbd backend; attach_to also needs writes.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.fork.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+    }
+  },
+  "datastore list": {
+    "purpose": "Lists the named datastores.",
+    "for": ["what datastores exist", "list datastores"],
+    "notFor": [],
+    "questions": [
+      "what datastores exist",
+      "list datastores",
+      "show the datastores",
+      "which datastores exist",
+      "datastores on a machine"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the named datastores.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.list.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+    }
+  },
+  "datastore resize": {
+    "purpose": "Grows or shrinks an attached datastore offline: the repositories inside it must be stopped.",
+    "for": ["resize a datastore", "make a datastore bigger"],
+    "notFor": [],
+    "questions": [
+      "resize a datastore",
+      "make a datastore bigger",
+      "shrink a datastore",
+      "grow the datastore",
+      "change datastore size"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Grows or shrinks an attached datastore offline: the repositories inside it must be stopped.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.resize.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+    }
+  },
+  "datastore snapshot create": {
+    "purpose": "Takes a crash-consistent snapshot of an attached datastore. Nothing stops.",
+    "for": ["snapshot a datastore", "take a datastore snapshot"],
+    "notFor": [],
+    "questions": [
+      "snapshot a datastore",
+      "take a datastore snapshot",
+      "save the datastore state",
+      "checkpoint a datastore",
+      "back up a datastore point in time"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Takes a crash-consistent snapshot of an attached datastore. Nothing stops.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.snapshot.create.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+    }
+  },
+  "datastore snapshot list": {
+    "purpose": "Lists the snapshots of an attached datastore.",
+    "for": ["list datastore snapshots", "what snapshots does the datastore have"],
+    "notFor": [],
+    "questions": [
+      "list datastore snapshots",
+      "what snapshots does the datastore have",
+      "show datastore snapshot history",
+      "which datastore checkpoints exist",
+      "datastore snapshots"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the snapshots of an attached datastore.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.snapshot.list.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+    }
+  },
+  "datastore status": {
+    "purpose": "Shows the state of one datastore.",
+    "for": ["datastore status", "show one datastore"],
+    "notFor": [],
+    "questions": [
+      "datastore status",
+      "show one datastore",
+      "how is the datastore",
+      "is the datastore attached",
+      "details of a datastore"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the state of one datastore.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/datastore.ts",
+        "symbol": "commands.datastore.status.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "553b6691d567af5011f197cb6ff421f629c54447c2d571f0b128ca78dcfee56e"
+    }
+  }
+}

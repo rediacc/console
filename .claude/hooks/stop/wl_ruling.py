@@ -11,8 +11,8 @@ THE LEDGER. `agent/rulings/<session8>.jsonl`, append-only, one file per WRITING 
 
 THE RENDERED SECTION. `worklist.py --rule` appends the row AND rewrites the generated `## Rulings (machine-checked)` section of `agent/RULES.md` from the whole ledger; `check:ci-operator-rulings` holds the two byte-equal, the anti-lying-cache discipline wl_planindex states for the plan census. The render reads the LEDGER ONLY, never the clock: an expiry is printed as its instant, not as "expired", so the committed section cannot drift by the passage of time and the gate cannot flap at an `until`.
 
-THE QUESTION. `settled(root, check_key, subject_sig)` globs EVERY session's ledger (a ruling binds the tree, not the session that recorded it) and returns the live ruling row or None. ANY error returns None, which restores exactly the behaviour a check had before rulings existed: this runs inside the Stop hook of every session in the worktree, and the safe direction is to warn
-too often rather than too rarely.
+THE QUESTION. `settled(root, check_key, subject_sig)` globs EVERY session's ledger (a ruling binds the tree, not the session that recorded it) and returns the live ruling row or None. A ledger that cannot be read (an undecodable file, a permission error) RAISES, and the one caller, `vsuppress` in wl_checks, records the exception as the `verdict-suppress` row of the `check-read-failed` advisory and answers False. The check then fires as it did before rulings existed (the stop output differs only by that advisory): this runs inside the Stop hook of every session in the worktree, and the safe direction is to warn
+too often rather than too rarely. The lookup used to turn every error into None itself, which fired the check just the same and told nobody that a recorded ruling had stopped binding.
 
 Standard library only, so the CI gate can import it from a checkout with no hook dependencies installed.
 """
@@ -53,7 +53,9 @@ def rulings_dir(root=None):
     if override:
         return pathlib.Path(override).parent / RULINGS_DIR_NAME
     if root is None:
-        root = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+        import wl_core
+
+        root = wl_core.project_root(wl_core.project_start()) or os.getcwd()
     return pathlib.Path(root) / "agent" / RULINGS_DIR_NAME
 
 
@@ -181,15 +183,12 @@ def live_rulings(rows, now=None):
 
 
 def settled(root, check_key, sig):
-    """The live ruling row for (check_key, sig), or None. ANY error is None: see the module docstring."""
-    try:
-        rows, _problems = read_ledger(rulings_dir(root))
-        for rule in live_rulings(rows):
-            if rule.get("check") == check_key and rule.get("sig") == sig:
-                return rule
-        return None
-    except Exception:
-        return None
+    """The live ruling row for (check_key, sig), or None when no live ruling covers it. RAISES when the ledger cannot be read: see the module docstring."""
+    rows, _problems = read_ledger(rulings_dir(root))
+    for rule in live_rulings(rows):
+        if rule.get("check") == check_key and rule.get("sig") == sig:
+            return rule
+    return None
 
 
 def render_section(rows):

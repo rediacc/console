@@ -309,18 +309,7 @@ def test_an_orphan_commit_is_named_as_one(gate, tmp_path):
 
 
 def _unresolved_fn():
-    spec = importlib.util.spec_from_file_location("_plan_citations_under_test", GATE)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    already = str(GATE.parent.resolve()) in sys.path
-    added = paths.on_sys_path(GATE.parent)
-    try:
-        spec.loader.exec_module(module)
-    finally:
-        if not already:
-            sys.path.remove(added)
-    return module.unresolved
+    return importlib.import_module("rediacc_ci.quality.plan_citations").unresolved
 
 
 def test_a_commit_kind_on_origin_main_but_not_head_passes(gate, tmp_path):
@@ -640,18 +629,7 @@ def test_unimportable_resolvers_exit_2_in_plan_mode_and_1_in_the_diff_gate(tmp_p
 
 
 def _citations_fn():
-    spec = importlib.util.spec_from_file_location("_plan_citations_snapshot_test", GATE)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    already = str(GATE.parent.resolve()) in sys.path
-    added = paths.on_sys_path(GATE.parent)
-    try:
-        spec.loader.exec_module(module)
-    finally:
-        if not already:
-            sys.path.remove(added)
-    return module.citations
+    return importlib.import_module("rediacc_ci.quality.plan_citations").citations
 
 
 def test_a_backup_snapshot_id_is_not_an_object_citation_but_a_bare_hex_run_still_is(gate):
@@ -685,18 +663,7 @@ def test_an_lp_prefixed_sha_that_no_ledger_row_carries_is_still_judged(gate):
 
 
 def _problems_for_fn():
-    spec = importlib.util.spec_from_file_location("_plan_citations_problems_test", GATE)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    already = str(GATE.parent.resolve()) in sys.path
-    added = paths.on_sys_path(GATE.parent)
-    try:
-        spec.loader.exec_module(module)
-    finally:
-        if not already:
-            sys.path.remove(added)
-    return module.problems_for
+    return importlib.import_module("rediacc_ci.quality.plan_citations").problems_for
 
 
 def _correction_plan(tmp_path, lines):
@@ -766,7 +733,8 @@ def test_the_walk_up_passes_a_plain_sub_bullet_and_a_prose_line_to_reach_the_tic
     gate.log_pass("the walk-up reaches the ticked box through plain lines")
 
 
-def test_a_correction_under_an_open_box_or_a_prose_line_excuses_nothing(gate, tmp_path):
+def test_a_correction_under_an_open_box_excuses_its_token(gate, tmp_path):
+    """An open box's text is keyed by check:ci-plan-boxes as a ticked one's is, so a moved file it cites is re-pointed by a correction line (2026-12-20)."""
     problems_for = _problems_for_fn()
     for label, lines in (
         ("open box", ["- [ ] T1 open", "    - see `lib/old.py:1`", "        " + _CORRECTION]),
@@ -779,11 +747,23 @@ def test_a_correction_under_an_open_box_or_a_prose_line_excuses_nothing(gate, tm
                 "            " + _CORRECTION,
             ],
         ),
-        ("prose", ["Notes", "    - see `lib/old.py:1`", "        " + _CORRECTION]),
     ):
         case = tmp_path / label.replace(" ", "-")
         case.mkdir()
         root, rows = _correction_plan(case, lines)
-        if not problems_for(root, rows):
-            gate.log_fail("%s: a correction there must not excuse the dead token" % label)
-    gate.log_pass("only a ticked box owns a correction")
+        got = problems_for(root, rows)
+        if got:
+            gate.log_fail("%s: the open box's correction must excuse the token: %s" % (label, got))
+    gate.log_pass("an open box owns a correction as a ticked one does")
+
+
+def test_a_correction_under_a_prose_line_excuses_nothing(gate, tmp_path):
+    problems_for = _problems_for_fn()
+    case = tmp_path / "prose"
+    case.mkdir()
+    root, rows = _correction_plan(
+        case, ["Notes", "    - see `lib/old.py:1`", "        " + _CORRECTION]
+    )
+    if not problems_for(root, rows):
+        gate.log_fail("prose: a correction there must not excuse the dead token")
+    gate.log_pass("only a box owns a correction")

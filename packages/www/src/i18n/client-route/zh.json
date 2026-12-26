@@ -9,6 +9,62 @@
     }
   },
   "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "在此终止合同",
+        "intro": "您可以在此终止付费方案，无需登录。方案会持续到您已付款期限的最后一天。我们会立即向您发送载明日期和时间的电子邮件。",
+        "button": "立即终止",
+        "declaration": "本人终止下述合同。",
+        "doneTitle": "我们已收到您的终止通知",
+        "otherAsk": "您是否在过去 14 天内以个人身份下过订单？"
+      },
+      "withdraw": {
+        "title": "撤回合同",
+        "intro": "如果您以个人身份下单，可在 14 天内撤回，无需说明理由。如果最后一天是周末或节假日，则顺延至下一个工作日。我们会立即向您发送载明日期和时间的电子邮件。",
+        "button": "确认撤回",
+        "declaration": "本人撤回下述合同。",
+        "doneTitle": "我们已收到您的撤回通知",
+        "otherAsk": "您想结束一个已使用较长时间的方案吗？"
+      },
+      "fields": {
+        "name": "姓名",
+        "accountEmail": "您账户的电子邮箱",
+        "contractRef": "发票号或合同号（选填）",
+        "cause": "终止类型",
+        "reason": "理由",
+        "when": "合同结束时间",
+        "day": "日期",
+        "receiptEmail": "接收确认的其他电子邮箱（选填）"
+      },
+      "hints": {
+        "accountEmail": "我们据此查找您的合同。",
+        "contractRef": "发票上有此号码。没有它我们也能找到合同。",
+        "receiptEmail": "如不填写，确认邮件将发送到您账户的邮箱。"
+      },
+      "cause": {
+        "ordinary": "普通终止",
+        "forCause": "因重大事由终止"
+      },
+      "when": {
+        "earliest": "尽早",
+        "day": "在指定日期"
+      },
+      "sending": "正在发送...",
+      "errors": {
+        "required": "请填写您的姓名和账户的电子邮箱。",
+        "day": "请选择日期。",
+        "failed": "未能送达。请重试，或给我们发送电子邮件。"
+      },
+      "done": {
+        "mail": "我们已向您发送确认邮件。您也可以在此保存。",
+        "noMail": "我们已收到通知，但邮件尚未发出。请在此保存确认内容。",
+        "save": "保存确认内容",
+        "received": "收到时间",
+        "reference": "编号",
+        "next": "账户所有者还会收到一封带有按钮的邮件，点击该按钮后，您的声明会立即执行。如果未使用该按钮，则由我们的工作人员处理。两种情况下，您的声明均以上述时间为准。"
+      },
+      "byMail": "您也可以写信给我们："
+    },
     "downloads": {
       "meta": {
         "title": "下载 Rediacc CLI 和桌面应用 - 支持 Windows macOS Linux",
@@ -47,13 +103,32 @@
       },
       "installation": {
         "title": "安装说明",
-        "cli": "CLI：下载适用于您平台的二进制文件，将其设为可执行（Linux/macOS上使用chmod +x），然后放入PATH目录中。"
+        "cli": "CLI：下载适用于您系统的文件。在 Linux/macOS 上，打开终端并运行 'chmod +x filename'，使其可以执行。然后将其移动到 /usr/local/bin。"
       },
+      "closedPlaces": "本软件包含加密功能。欧盟法律禁止向俄罗斯、白俄罗斯和朝鲜供应本软件，也禁止在当地使用。我们不在当地签发许可证。",
       "requirements": {
         "title": "系统要求",
         "windows": "Windows 10或更高版本（64位）",
         "macos": "macOS 11（Big Sur）或更高版本",
         "linux": "具有glibc 2.28+的现代Linux发行版"
+      },
+      "mobile": {
+        "title": "未签名测试版本",
+        "description": "Rediacc 移动应用的测试版本，基于最新的 main 分支构建。这些版本未经签名，也尚未上架 App Store 或 Google Play，安装前请先核对 SHA-256 校验和。",
+        "checksum": "SHA-256 校验和",
+        "pending": "尚未发布",
+        "androidApk": {
+          "name": "Android 调试版 APK",
+          "note": "可直接安装到 Android 手机或模拟器上。"
+        },
+        "androidAab": {
+          "name": "Android App Bundle（未签名）",
+          "note": "Google Play 接受的格式。测试时需配合 bundletool 使用。"
+        },
+        "iosSimulator": {
+          "name": "iOS 模拟器版本",
+          "note": "供 Xcode 模拟器使用的 .app 压缩包，无法在 iPhone 真机上运行。"
+        }
       }
     },
     "install": {

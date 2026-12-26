@@ -1,5 +1,5 @@
 /**
- * `subscription refresh --repo <ref>`, split out of subscription-actions.ts to stay within max-lines.
+ * `plan refresh --repo <ref>`, split out of subscription-actions.ts to stay within max-lines.
  */
 
 import { t } from '../i18n/index.js';
@@ -13,7 +13,7 @@ import { resolveRepoRef } from '../utils/repo-target.js';
 import { withSpinner } from '../utils/spinner.js';
 
 /**
- * `subscription refresh --repo <ref>`: reissue one repo's license. The machine
+ * `plan refresh --repo <ref>`: reissue one repo's license. The machine
  * is derived from the ref (spec/03 §2.3), so this verb never takes `-m`.
  */
 export async function executeRepoLicenseRefresh(
@@ -23,15 +23,13 @@ export async function executeRepoLicenseRefresh(
   const { repoKey, machineName } = await resolveRepoRef(ref, { readOnly: true });
 
   await withSpinner(
-    t('commands.subscription.refresh.repo.refreshing'),
+    t('commands.plan.refresh.repo.refreshing'),
     async () => {
       const localConfig = await configService.getLocalConfig();
       const machine = await configService.getLocalMachine(machineName);
       const repoConfig = await configService.getRepository(repoKey);
       if (!repoConfig) {
-        throw new ValidationError(
-          t('commands.subscription.refresh.repo.notFound', { repoName: repoKey })
-        );
+        throw new ValidationError(t('commands.plan.refresh.repo.notFound', { repoName: repoKey }));
       }
       const sshPrivateKey =
         localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
@@ -52,11 +50,11 @@ export async function executeRepoLicenseRefresh(
         ...(options.adoptOrigin === true && { adoptOrigin: true }),
       });
       if (!refreshed) {
-        throw new ValidationError(t('commands.subscription.refresh.repo.failed'));
+        throw new ValidationError(t('commands.plan.refresh.repo.failed'));
       }
     },
-    t('commands.subscription.refresh.repo.refreshed')
+    t('commands.plan.refresh.repo.refreshed')
   );
 
-  outputService.success(t('commands.subscription.refresh.repo.success', { repoName: repoKey }));
+  outputService.success(t('commands.plan.refresh.repo.success', { repoName: repoKey }));
 }

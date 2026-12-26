@@ -1,0 +1,182 @@
+/*
+ * The application of a reseller (components/reseller/), over partner-form.css. Unscoped for the same reason: its DOM comes
+ * from React. Logical properties only, for the right-to-left locale.
+ */
+
+.reseller-opener {
+  text-align: center;
+}
+
+.reseller-opener p {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-secondary);
+}
+
+.reseller-opener p:empty {
+  display: none;
+}
+
+.reseller-title {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.reseller-title:focus {
+  outline: none;
+}
+
+.reseller-part {
+  margin: var(--space-4) 0 0;
+  padding-block-start: var(--space-5);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* The first part follows the title. */
+.partner-form-honeypot + .reseller-part {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border: 0;
+}
+
+.reseller-optional,
+.reseller-hint {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+}
+
+.reseller-hint {
+  margin: 0;
+}
+
+.partner-form-field [aria-invalid] {
+  border-color: var(--color-error, #dc2626);
+}
+
+.reseller-group {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.reseller-group legend {
+  margin-block-end: var(--space-2);
+  padding: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.reseller-ways {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.reseller-ways label {
+  align-items: center;
+  min-height: var(--touch-target-min);
+  font-size: var(--font-size-base);
+}
+
+.reseller-ways input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--color-brand-primary);
+}
+
+.reseller-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.reseller-language,
+.reseller-languages select {
+  max-width: 100%;
+  min-height: var(--touch-target-min);
+  padding-inline: var(--space-3);
+  color: var(--color-text);
+  font: inherit;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.reseller-languages select[aria-invalid] {
+  border-color: var(--color-error, #dc2626);
+}
+
+.reseller-language {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  border-color: var(--color-brand-primary);
+}
+
+.reseller-language svg {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.reseller-language:focus-visible,
+.reseller-languages select:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 1px;
+}
+
+.reseller-data {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+}
+
+.reseller-data h4 {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.reseller-data p {
+  margin: 0 0 var(--space-2);
+}
+
+.reseller-data summary {
+  padding-block: var(--space-2);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.reseller-data a {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.reseller-send {
+  justify-self: start;
+}
+
+@media (max-width: 40rem) {
+  .reseller-send {
+    justify-self: stretch;
+  }
+}

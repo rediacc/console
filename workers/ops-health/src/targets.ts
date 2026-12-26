@@ -6,6 +6,7 @@ export const PROBE_KINDS = [
   'banner-465',
   'https',
   'health-endpoint',
+  'session-gate',
   'dnsbl-over-DoH',
 ] as const;
 export type ProbeKind = (typeof PROBE_KINDS)[number];
@@ -31,10 +32,10 @@ export interface TargetsLoad {
 }
 
 /** Probe ids the Worker itself owns; a target file may not reuse them. */
-export const RESERVED_IDS = ['targets', 'mailer'] as const;
+export const RESERVED_IDS = ['targets', 'mailer', 'companies'] as const;
 
 /** The id namespace of the build-time regions.json endpoints. */
-const RESERVED_PREFIX = 'health:';
+const RESERVED_PREFIXES = ['company:', 'health:', 'account-api-', 'bench-account-api-'] as const;
 
 const ID_RE = /^[a-z0-9][a-z0-9._:-]{0,63}$/;
 const HOST_RE = /^[A-Za-z0-9.-]{1,253}$/;
@@ -110,14 +111,14 @@ function parseDnsbl(section: unknown): { ip?: string; probes: ProbeTarget[] } {
   };
 }
 
-/** Refuses a duplicate id, a Worker-owned id, and anything in the build-time `health:` namespace. */
+/** Refuses a duplicate id, a Worker-owned id (RESERVED_IDS), and any id in a namespace regionEndpoints builds at build time (RESERVED_PREFIXES: `company:`, `health:`, `account-api-`, `bench-account-api-`). */
 function checkIds(probes: ProbeTarget[]): void {
   const seen = new Set<string>();
   for (const probe of probes) {
     ensure(!seen.has(probe.id), `duplicate probe id ${probe.id}`);
     const reserved =
       (RESERVED_IDS as readonly string[]).includes(probe.id) ||
-      probe.id.startsWith(RESERVED_PREFIX);
+      RESERVED_PREFIXES.some((prefix) => probe.id.startsWith(prefix));
     ensure(!reserved, `probe id ${probe.id} is reserved`);
     seen.add(probe.id);
   }
@@ -178,10 +179,14 @@ export function loadTargets(secret: string | undefined): TargetsLoad {
 interface RegionRow {
   id: string;
   domain: string;
+  bench?: { host: string } | null;
 }
 
+/** D-smoke's portal/me rule: a route behind the account service middleware that answers 401 without a session, 500 when the middleware throws. */
+export const SESSION_GATE_PATH = '/account/api/v1/portal/me';
+
 /**
- * The only build-time targets: the account and proxy `/health` endpoints of every region in regions.json, which are public already.
+ * The only build-time targets, all public already: the account and proxy `/health` endpoints of every region in regions.json, plus the account route behind the service middleware (`account-api-<id>`, and `bench-account-api-<id>` for the bench host). `/health` answers 200 on a Worker whose every other API route answers 500 (the 2026-11-28 incident), so only the session-gate probe sees that.
  */
 export function regionEndpoints(rows: RegionRow[] = regions.regions): ProbeTarget[] {
   const out: ProbeTarget[] = [];
@@ -198,6 +203,20 @@ export function regionEndpoints(rows: RegionRow[] = regions.regions): ProbeTarge
       host: `proxy.${row.domain}`,
       path: '/v1/health',
     });
+    out.push({
+      id: `account-api-${row.id}`,
+      kind: 'session-gate',
+      host: row.domain,
+      path: SESSION_GATE_PATH,
+    });
+    if (row.bench?.host) {
+      out.push({
+        id: `bench-account-api-${row.id}`,
+        kind: 'session-gate',
+        host: row.bench.host,
+        path: SESSION_GATE_PATH,
+      });
+    }
   }
   return out;
 }

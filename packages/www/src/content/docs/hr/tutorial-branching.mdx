@@ -1,0 +1,76 @@
+---
+title: "Grananje: commit i povratak na prethodnu verziju"
+description: "Zamrznite stanja repozitorija u nepromjenjive commitove, imenujte ih granama i svaki commit checkoutom ponovno otvorite kao fork u koji se može pisati."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 15
+language: hr
+sourceHash: "da37382942bcc63d"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Branching, commit and rollback](/assets/tutorials/tutorial-branching.cast)
+
+# Grananje: commit i povratak na prethodnu verziju
+
+Verzionirajte repozitorije kao kod. **Commit** zamrzava fork u nepromjenjivu sliku; **grana** (branch) daje mu ime; **checkout** svaki commit pretvara natrag u svjež fork u koji se može pisati. U ovom vodiču radimo commit stanja za koje znamo da je ispravno, brišemo pravu PostgreSQL tablicu i za nekoliko sekundi vraćamo sve retke.
+
+## Model
+
+![Commits, branches, checkout](/img/tutorials/tutorial-branching/slide-1.svg)
+
+Commitovi se nikada ne mijenjaju: ne daju se čak ni montirati. Forkovi nikada ne čekaju: checkout je gotovo trenutačan, jer novi fork dijeli nepromijenjene podatke sa svojim izvornikom. Cijeli model opisan je na stranici [Grananje kao u Gitu](/hr/docs/repo-branching).
+
+## Izrada kontrolne točke
+
+Datoteka s oznakom pokazuje verziju, a prava baza podataka daje povratku smisao: tablica `customers` sadrži tri retka.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+<TutorialStep number={4} />
+
+Commit obuhvaća sve: datoteke *i* direktorij podataka PostgreSQL-a. Grana `stable` sada imenuje to zamrznuto stanje.
+
+## Nastavak rada
+
+<TutorialStep number={5} />
+
+## Katastrofa
+
+Rizična izmjena briše tablicu. Zatim upit potvrđuje da je šteta stvarna.
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+`ERROR: relation "customers" does not exist`. Tri retka, nestala. U stvarnom životu ovo je trenutak kada vam se želudac stegne; ovdje je to priprema za rasplet.
+
+<TutorialStep number={8} />
+
+<TutorialStep number={9} />
+
+Povijest bilježi ono što se stvarno dogodilo, uključujući pokvareno stanje: `v2 risky change` na vrhu, `v1 baseline` ispod.
+
+## Povratak za nekoliko sekundi
+
+<TutorialStep number={10} />
+
+<TutorialStep number={11} />
+
+<TutorialStep number={12} />
+
+<TutorialStep number={13} />
+
+Fork za povratak čita `v1` i tablica `customers` opet je tu sa sva tri retka. Povratak je obnovio bazu podataka, a ne samo datoteke. Ništa nije prepisano: radni fork i dalje ima drugu verziju, a video otvara obje u programu VS Code kako bi to dokazao.
+
+---
+
+Dalje: [Migracija uživo](/hr/docs/tutorial-live-migration).

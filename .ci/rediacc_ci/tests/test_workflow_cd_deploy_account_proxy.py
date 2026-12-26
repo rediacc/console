@@ -43,7 +43,7 @@ TAIL = [
     "Write the deploy record",
     "Upload the deploy record",
 ]
-ENABLE_IF = "steps.proxy_smoke.outcome == 'success'"
+ENABLE_IF = "steps.proxy_smoke.outcome == 'success' && steps.mcp_deploy.outcome == 'success'"
 
 
 def load(path):
@@ -308,9 +308,8 @@ def test_no_edge_field_or_edge_secret_reaches_the_deploy_job(account):
         account["jobs"]["deploy"]["environment"]["url"]
         == "${{ format('https://{0}', matrix.domain) }}"
     )
-    assert (
-        account["jobs"]["deploy"]["environment"]["name"] == "${{ inputs.target }}-${{ matrix.id }}"
-    )
+    # b286ce934f: every release job names the one `release` environment (it holds BWS_RELEASE_ACCESS_TOKEN); the region stays in the job name and the url.
+    assert account["jobs"]["deploy"]["environment"]["name"] == "release"
     for s in account["jobs"]["deploy"]["steps"]:
         for key, value in (s.get("env") or {}).items():
             assert not str(key).endswith("_EDGE"), (base_name(s), key)
@@ -399,3 +398,128 @@ def test_a_release_older_than_the_proxy_steps_fails_on_every_target(deploy, tmp_
 def test_no_proxy_step_is_skipped_on_a_presence_output(deploy):
     """The presence check refuses instead of gating: no later step may reference `proxy_cd` in any field (`if:`, `run:`, `env:` or `with:`), which is how the old stable skip worked."""
     assert [base_name(s) for s in deploy if "proxy_cd" in repr(s)] == []
+
+
+# ---- the preview stage and the real-edge smoke (agent/plans/PLAN-preprod-simulation.md D-order, box W2) ----
+
+PREVIEW = "Release preview stage"
+TEARDOWN = "Tear down the release preview"
+EDGE_SMOKE = "Real-edge smoke"
+
+
+def preview_order_problems(stps: list[dict]) -> list[str]:
+    """The region's order: the preview stage and its teardown before the account deploy, the real-edge smoke after the Worker secrets and before the proxy deploy."""
+    seq = [
+        PREVIEW,
+        TEARDOWN,
+        "Deploy account Worker",
+        "Set Worker secrets",
+        EDGE_SMOKE,
+        "Deploy proxy Worker",
+    ]
+    at = [index_of(stps, n) for n in seq]
+    return [
+        "%r runs before %r" % (seq[i + 1], seq[i]) for i in range(len(at) - 1) if at[i] > at[i + 1]
+    ]
+
+
+def test_the_regions_deploy_one_at_a_time(account):
+    strategy = account["jobs"]["deploy"]["strategy"]
+    assert strategy["max-parallel"] == 1
+    # A red region must cancel the still-queued later regions; fail-fast false would start them (review 1f784bda.1).
+    assert strategy["fail-fast"] is True
+
+
+def test_the_preview_stage_the_account_deploy_the_smoke_and_the_proxy_run_in_order(deploy):
+    assert preview_order_problems(deploy) == []
+
+
+def test_order_control_a_smoke_before_the_secrets_is_seen(deploy):
+    broken = copy.deepcopy(deploy)
+    smoke = broken.pop(index_of(broken, EDGE_SMOKE))
+    broken.insert(index_of(broken, "Deploy account Worker"), smoke)
+    assert preview_order_problems(broken) != []
+
+
+def test_the_preview_teardown_runs_always_and_only_after_a_preview_ran(deploy):
+    step = by_name(deploy, TEARDOWN)
+    assert str(step["if"]).startswith("always()")
+    assert "steps.release_preview.outcome != 'skipped'" in step["if"]
+    assert "release_preview teardown" in step["run"]
+
+
+def test_teardown_control_a_teardown_without_always_is_seen(deploy):
+    broken = copy.deepcopy(deploy)
+    by_name(broken, TEARDOWN)["if"] = "inputs.target == 'edge'"
+    assert not str(by_name(broken, TEARDOWN)["if"]).startswith("always()")
+
+
+def test_the_preview_and_the_smoke_are_edge_only_and_roll_nothing_back(deploy):
+    for name in (PREVIEW, EDGE_SMOKE):
+        step = by_name(deploy, name)
+        assert "inputs.target == 'edge'" in step["if"]
+        assert "rollback" not in step["run"].lower()
+    assert "release_preview stage" in by_name(deploy, PREVIEW)["run"]
+    assert "edge_region_smoke" in by_name(deploy, EDGE_SMOKE)["run"]
+
+
+def test_the_preview_signing_key_is_fetched_for_that_step_and_blanked_after_it(deploy):
+    stage = index_of(deploy, PREVIEW)
+    assert "ACCOUNT_X25519_PRIVATE_KEY" in deploy[stage - 1]["with"]["secrets"]
+    scrub = deploy[stage + 1]
+    assert scrub["uses"] == "./.github/actions/bws-scrub"
+    assert str(scrub["if"]).startswith("always()")
+
+
+# ---- the executor identity key --------------------------------------------------
+
+
+def deploys_the_proxy(step: dict) -> bool:
+    """Whether a step runs `deploy_proxy` in a form that uploads a version, or a `deploy_record` verb that runs it."""
+    run = " ".join(str(step.get("run") or "").split())
+    if re.search(r"rediacc_ci\.deploy\.deploy_record (?:bootstrap|rollback)\b", run):
+        return True
+    return "rediacc_ci.deploy.deploy_proxy" in run and not re.search(
+        r"--(?:smoke-only|dry-run|rollback)\b", run
+    )
+
+
+def identity_problems(stps: list[dict]) -> list[str]:
+    """Why a step that can deploy the proxy could run without its region's identity key, or a run could hold another region's."""
+    out = []
+    for region in ("EU", "US", "ASIA"):
+        name = "EXECUTOR_IDENTITY_KEY_%s" % region
+        line = "%s > BWS_%s" % (name, name)
+        fetches = [s for s in stps if line in str((s.get("with") or {}).get("secrets") or "")]
+        if [s.get("if") for s in fetches] != ["matrix.secretSuffix == '%s'" % region]:
+            out.append("%s is not fetched once, in its own region's run" % name)
+        out += [
+            "%r does not pass %s" % (base_name(step), name)
+            for step in filter(deploys_the_proxy, stps)
+            if (step.get("env") or {}).get(name) != "${{ env.BWS_%s }}" % name
+        ]
+    return out
+
+
+def test_every_step_that_deploys_the_proxy_holds_its_regions_identity_key() -> None:
+    found = [base_name(s) for s in steps(load(ACCOUNT), "deploy") if deploys_the_proxy(s)]
+    assert found == ["Bootstrap proxy Worker", "Deploy proxy Worker", TAIL[0]]
+    assert identity_problems(steps(load(ACCOUNT), "deploy")) == []
+
+
+def test_control_a_dropped_key_and_a_fetch_for_every_region_are_seen() -> None:
+    stps = copy.deepcopy(steps(load(ACCOUNT), "deploy"))
+    del by_name(stps, "Deploy proxy Worker")["env"]["EXECUTOR_IDENTITY_KEY_US"]
+    fetch = next(
+        s for s in stps if "EXECUTOR_IDENTITY_KEY_EU" in str((s.get("with") or {}).get("secrets"))
+    )
+    del fetch["if"]
+    run = "PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_proxy\n--target stable --region eu"
+    stps.append({"name": "A later deploy", "run": run, "env": {}})
+    assert identity_problems(stps) == [
+        "EXECUTOR_IDENTITY_KEY_EU is not fetched once, in its own region's run",
+        "'A later deploy' does not pass EXECUTOR_IDENTITY_KEY_EU",
+        "'Deploy proxy Worker' does not pass EXECUTOR_IDENTITY_KEY_US",
+        "'A later deploy' does not pass EXECUTOR_IDENTITY_KEY_US",
+        "'A later deploy' does not pass EXECUTOR_IDENTITY_KEY_ASIA",
+    ]

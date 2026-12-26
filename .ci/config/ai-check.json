@@ -1,0 +1,26 @@
+{
+  "_comment": "Thresholds of the AI check (PLAN-sma-gpu-check D4, GC4), read by private/ai-lab/sim/src/budget.ts. The executor-cost values are about 1.5 times the measured ones (discovery 16 section 5). redactorMsPerStep is provisional until PLAN-sma-secrets measures the redactor. The AI input globs of D7 join this file in GC7.",
+  "profile": {
+    "contextTokens": 65536,
+    "completionReserveTokens": 4096
+  },
+  "toolBlockGrowthPct": 5,
+  "executorCost": {
+    "perCallCpuMsBase": 30,
+    "perCallCpuMsPerOutputToken": 1.5,
+    "perTurnCpuMs": 400,
+    "cpuSecondsPerWallSecond": 0.06,
+    "peakRssMb": 450,
+    "historyShareOfLoopCpu": 0.05,
+    "redactorMsPerStep": 5
+  },
+  "latencyP90AlertPct": 25,
+  "costSubset": [
+    "W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10",
+    "q001", "q002", "q003", "q004", "q005",
+    "q093", "q094", "q095", "q096", "q097",
+    "q113", "q114", "q115", "q116",
+    "q125", "q126", "q127",
+    "q135", "q136", "q137"
+  ]
+}

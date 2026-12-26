@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate .ci/config/bws-secret-map.json from the live `ci-shared` project.
+"""Regenerate .ci/config/bws-secret-map.json from the live `release` and `pr-safe` projects.
 
 WHY THIS EXISTS
   bitwarden/sm-action fetches secrets by UUID, never by name, so the workflows
@@ -18,15 +18,17 @@ WHY NO VALUE EVER ENTERS THIS FILE
   the access token either: it is read from the environment by `bws` itself.
 
 REFUSALS (a map that is wrong is worse than a map that is missing)
-  - fewer than MIN_ENTRIES secrets returned: a scoped-down token or a wrong
-    project id returns a short list rather than an error, and silently
-    shrinking the map is how a name stops resolving.
+  - a `projects` label still holding the placeholder (or no `projects` table).
+  - fewer secrets in a project than its PROJECT_FLOORS entry: a scoped-down
+    token or a wrong project id returns a short list rather than an error, and
+    silently shrinking the map is how a name stops resolving.
   - any id that is not a UUID.
-  - any secret outside the target project.
-  - duplicate names in the listing.
+  - any secret outside the project it was listed from.
+  - duplicate names in a listing, or one name live in two different projects.
+    Two labels naming ONE project are one listing: an entry keeps its map label.
 
 USAGE
-  BWS_ACCESS_TOKEN=... scripts/ops/bws-map-refresh.py [--bws /path/to/bws]
+  BWS_ACCESS_TOKEN="$(cat ~/.config/rediacc/bws-release-token)" scripts/ops/bws-map-refresh.py [--bws /path/to/bws]
                                                       [--dry-run]
   `bws` is not installed on the host; the devcontainer has it at
   /usr/local/bin/bws (.devcontainer/Dockerfile, hash-pinned 2.1.0). Pass
@@ -49,6 +51,10 @@ ROOT = Path(__file__).resolve().parents[2]
 MAP = ROOT / ".ci" / "config" / "bws-secret-map.json"
 
 MIN_ENTRIES = 40
+#: The floor per mapped project: a scoped-down token returns a SHORT listing rather than an error, so each project is held to its own floor. `pr-safe` holds the 17 names a pull-request run may read.
+PROJECT_FLOORS = {"release": MIN_ENTRIES, "pr-safe": 10}
+#: The id a `projects` label holds until it is filled in. Pinned equal to `rediacc_ci.core.bws_env.MAP_PROJECT_PLACEHOLDER` by test_bws_map_projects.py; this file cannot import that package.
+PROJECT_PLACEHOLDER = "PR_SAFE_PROJECT_ID_UNSET"
 # A rotation's pre-rotation archive clone (`<NAME>__ROTATED_<UTC stamp>`) is deleted to Trash at once, but one that survives a crash must never be mapped. The literal is pinned equal to bws_env.ARCHIVE_PATTERN and bitwarden-sm.ts by check:ci-bws-map.
 ARCHIVE_RE = re.compile(r"__ROTATED_\d{8}T\d{6}Z$")
 # A PARKED entry (`__<NAME>`, renamed by `bws_env park`) is a retired value kept for recovery, so it is never mapped either. The literal is pinned equal to bws_env.PARKED_PATTERN by check:ci-bws-map assertion 16.
@@ -103,6 +109,69 @@ UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 
 #: The ONLY fields that survive the listing. `bws secret list` returns each secret's decrypted value beside these, and the projection below is the first thing done with a row.
 PROJECTED_FIELDS = ("id", "key", "projectId")
+
+
+class MapError(Exception):
+    """The map's `projects` table cannot be used: absent, missing a label, or a label still holding a non-UUID such as the placeholder."""
+
+
+def map_projects(doc: dict) -> dict[str, str]:
+    """`projects` as {label: id}, every label of PROJECT_FLOORS present and every id a UUID. Raises MapError otherwise."""
+    projects = doc.get("projects")
+    if not isinstance(projects, dict) or not projects:
+        raise MapError("the map has no `projects` table (label -> project id)")
+    missing = sorted(set(PROJECT_FLOORS) - set(projects))
+    if missing:
+        raise MapError(f"the map's `projects` lacks {', '.join(missing)}")
+    unset = sorted(str(k) for k, v in projects.items() if not UUID_RE.match(str(v)))
+    if unset:
+        raise MapError(
+            f"the map's project(s) {', '.join(unset)} hold no project id yet; fill `projects` in "
+            f"{MAP.relative_to(ROOT)} with the id from the web vault first"
+        )
+    return {str(k): str(v) for k, v in projects.items()}
+
+
+def project_labels(projects: dict[str, str]) -> dict[str, list[str]]:
+    """{project id: [labels]} in the map's label order. Several labels may name one project (operator ruling ASKED:2026-12-08T15:29Z points `pr-safe` at the release project), and each distinct project is listed once."""
+    out: dict[str, list[str]] = {}
+    for label, project in projects.items():
+        out.setdefault(project, []).append(label)
+    return out
+
+
+def project_floor(labels: list[str]) -> int:
+    """The floor a listing of a project shared by `labels` is held to: the highest of theirs, so an alias never lowers it."""
+    return max(PROJECT_FLOORS.get(label, MIN_ENTRIES) for label in labels)
+
+
+def merge_projects(
+    by_project: dict[str, list[dict[str, str]]],
+    projects: dict[str, str],
+    current: dict[str, str] | None = None,
+) -> tuple[dict[str, dict[str, str]], list[str]]:
+    """({name: {id, project}}, problems) from each DISTINCT project's projected listing, keyed by project id.
+
+    A name live in two different projects is a problem: the map is keyed by name, so one of the two would silently win. A project that several labels share is one listing, so a name in it is at home under any of them: the entry keeps its `current` map label when that label names the project, and otherwise takes the project's first label in map order.
+    """
+    labels_of = project_labels(projects)
+    seen: dict[str, list[str]] = {}
+    for project, entries in by_project.items():
+        for e in entries:
+            seen.setdefault(e["key"], []).append("/".join(labels_of.get(project, [project])))
+    problems = [
+        f"{key} is live in more than one project ({', '.join(sorted(homes))}); delete the copy that is not its home"
+        for key, homes in sorted(seen.items())
+        if len(homes) > 1
+    ]
+    current = current or {}
+    secrets: dict[str, dict[str, str]] = {}
+    for project, entries in by_project.items():
+        labels = labels_of.get(project, [project])
+        for e in entries:
+            kept = current.get(e["key"], "")
+            secrets[e["key"]] = {"id": e["id"], "project": kept if kept in labels else labels[0]}
+    return dict(sorted(secrets.items())), problems
 
 
 class ListingError(Exception):
@@ -208,45 +277,57 @@ def main() -> int:
     if not MAP.exists():
         die(f"{MAP} is missing; this script refreshes it, it does not invent it")
     doc = json.loads(MAP.read_text(encoding="utf-8"))
-    project = doc.get("project")
-    if not project or not UUID_RE.match(str(project)):
-        die("the map has no usable 'project' uuid to refresh from")
+    try:
+        projects = map_projects(doc)
+    except MapError as exc:
+        die(str(exc))
 
     if not os.environ.get("BWS_ACCESS_TOKEN"):
         # bws itself answers a missing token with an empty "Error:" and exit 1, which names nothing.
         die(
-            "BWS_ACCESS_TOKEN is not set; run with "
-            'BWS_ACCESS_TOKEN="$(cat ~/.config/rediacc/bws-access-token)" scripts/ops/bws-map-refresh.py'
+            "BWS_ACCESS_TOKEN is not set; run with the `release` account's token: "
+            'BWS_ACCESS_TOKEN="$(cat ~/.config/rediacc/bws-release-token)" scripts/ops/bws-map-refresh.py'
         )
     bws = args.bws or shutil.which("bws")
     if not bws or not Path(bws).exists():
         die("bws not found; install it as .devcontainer/Dockerfile does, or pass --bws")
 
-    try:
-        entries = list_live(str(bws), str(project))
-    except ListingError as exc:
-        for line in exc.notice:
-            print(line, file=sys.stderr)
-        die(exc.message)
+    by_project: dict[str, list[dict[str, str]]] = {}
+    for project, labels in project_labels(projects).items():
+        label = "/".join(labels)
+        try:
+            entries = list_live(str(bws), project)
+        except ListingError as exc:
+            for line in exc.notice:
+                print(line, file=sys.stderr)
+            die(exc.message)
 
-    entries, leaked = split_archives(entries)
-    for key in leaked:
-        print(
-            f"! excluded archive clone {key}; delete it: ./run.sh rotation bws-gc --apply",
-            file=sys.stderr,
-        )
+        entries, leaked = split_archives(entries)
+        for key in leaked:
+            print(
+                f"! excluded archive clone {key}; delete it: ./run.sh rotation bws-gc --apply",
+                file=sys.stderr,
+            )
 
-    entries, parked = split_parked(entries)
-    for key in parked:
-        print(f"  excluded parked entry {key} (retired; never mapped)", file=sys.stderr)
+        entries, parked = split_parked(entries)
+        for key in parked:
+            print(f"  excluded parked entry {key} (retired; never mapped)", file=sys.stderr)
 
-    problems = listing_problems(entries, str(project))
+        problems = listing_problems(entries, project, project_floor(labels))
+        if problems:
+            die(f"project {label}: {problems[0]}")
+        by_project[project] = entries
+
+    current = {
+        str(k): str((v or {}).get("project") or "") for k, v in (doc.get("secrets") or {}).items()
+    }
+    secrets, problems = merge_projects(by_project, projects, current)
     if problems:
         die(problems[0])
 
     new = dict(doc)  # preserve every top-level field, in its existing order
     new["refreshed_at"] = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    new["secrets"] = {e["key"]: {"id": e["id"]} for e in sorted(entries, key=lambda e: e["key"])}
+    new["secrets"] = secrets
 
     old_names = set(doc.get("secrets") or {})
     added = sorted(set(new["secrets"]) - old_names)

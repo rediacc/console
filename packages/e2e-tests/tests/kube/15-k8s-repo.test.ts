@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { WK_INFRA_DOMAIN } from '@rediacc/shared/config/well-known.generated';
+import { WK_INFRA_DOMAIN, WK_OPT_DIR } from '@rediacc/shared/config/well-known.generated';
 import { installRepoLicence } from '../../src/utils/licence';
 import { RenetFunctionsTestRunner } from '../../src/utils/renet-functions/RenetFunctionsTestRunner';
 import type { ExecResult } from '../../src/utils/renet-functions/types';
+import { isSafeAbsolutePath, shellQuote } from '../../src/utils/shell';
 
 // Suite 15 (`E2E K8s` job): a k8s repo end to end on the DATASTORE-CLUSTER model (redesign spec 06 §15). It promotes the wave3b deliverable-5 transcript (scratchpad/reports/p1-wave3b-vm.md) to a suite: a cluster-attached LOCAL datastore + a kube repo with a DECLARED VOLUME and a DECLARED SECRET, brought up through the runtime-generic `repository up` dispatch (kube arm:
 // ApplyIsolation → ProvisionVolumes → InjectSecrets → Deploy).
@@ -117,6 +118,75 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: data
+`;
+
+// Canary fixture (PLAN-canary-on-clusters D4): two restricted-PSA-compliant busybox httpd Deployments that answer with their own name, the stable Service, and a canary Service carrying the router's canary contract (`rediacc.canary_of` + `rediacc.weight`). The router (installed on the control node by `kube install`, D3) rewrites the stable route into a Traefik weighted split, so the answer counts measure the real split.
+const CANARY_STABLE = 'echo-stable';
+const CANARY_CANARY = 'echo-canary';
+const CANARY_PORT = 8080;
+const CANARY_REQUESTS = 200;
+const ROUTER_PORT = 7111;
+const echoDeployment = (name: string): string => `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ${name}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ${name}
+  template:
+    metadata:
+      labels:
+        app: ${name}
+    spec:
+      terminationGracePeriodSeconds: 1
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: httpd
+          image: busybox:1.36
+          command: ["sh", "-c", "mkdir -p /tmp/www && echo ${name} > /tmp/www/index.html && exec httpd -f -p ${CANARY_PORT} -h /tmp/www"]
+          ports:
+            - containerPort: ${CANARY_PORT}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+`;
+const canaryManifest = (weight: number): string => `${echoDeployment(CANARY_STABLE)}---
+${echoDeployment(CANARY_CANARY)}---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${CANARY_STABLE}
+  annotations:
+    rediacc.service_port: "${CANARY_PORT}"
+spec:
+  selector:
+    app: ${CANARY_STABLE}
+  ports:
+    - port: ${CANARY_PORT}
+      targetPort: ${CANARY_PORT}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${CANARY_CANARY}
+  annotations:
+    rediacc.service_port: "${CANARY_PORT}"
+    rediacc.canary_of: ${CANARY_STABLE}
+    rediacc.weight: "${weight}"
+spec:
+  selector:
+    app: ${CANARY_CANARY}
+  ports:
+    - port: ${CANARY_PORT}
+      targetPort: ${CANARY_PORT}
 `;
 
 // A minimal Rediaccfile: the kube repo runs its lifecycle through up()/health() exactly like a docker repo (the runtime-generic dispatch), and the manifests/ deploy rides the Deploy phase.
@@ -241,6 +311,85 @@ spec:
     requests:
       storage: 1Gi
 ${dataSource ?? ''}`;
+    // The node-side footprint of one dynamically provisioned CSI volume (#87): the PV object, the `.img`, the dm mapper and the canonical symlink. kubelet refused to unstage a volume whose device had a second mount reference, so all four survived the PVC's deletion; #98 fixed that and these probes prove it against a real kubelet.
+    type CsiFootprint = { pv: string; img: string; mapper: string; canonical: string };
+    const csiFootprints = new Map<string, CsiFootprint>();
+    // Each probe prints name=1 or name=0 so no exit code or `$` expansion has to cross the three shells of executeViaBridge.
+    // The `=0` marker is printed only after a bare `sudo true` succeeds, so a sudo failure (no marker) throws instead of reading as "absent".
+    // Fails closed: a probe whose output lacks its `name=0|1` marker (bridge or ssh failure, empty stdout) or whose PV lookup exits non-zero throws, so it can never read as "absent".
+    const csiProbe = async (fp: CsiFootprint): Promise<Record<string, boolean>> => {
+      const flag = async (name: string, cmd: string): Promise<[string, boolean]> => {
+        const res = await w1.executeViaBridge(
+          `sudo ${cmd} && echo ${name}=1 || { sudo true && echo ${name}=0; }`
+        );
+        const m = new RegExp(`(?:^|\\s)${name}=([01])(?:\\s|$)`).exec(res.stdout);
+        if (!m) {
+          throw new Error(
+            `csi probe ${name} printed no ${name}=0|1 marker (code ${res.code}): stdout=${JSON.stringify(res.stdout)} stderr=${JSON.stringify(res.stderr)}`
+          );
+        }
+        return [name, m[1] === '1'];
+      };
+      const pvRes = await kubectl(`get pv ${fp.pv} --no-headers --ignore-not-found`);
+      if (pvRes.code !== 0) {
+        throw new Error(`csi probe pv lookup failed (code ${pvRes.code}): ${pvRes.stderr}`);
+      }
+      return Object.fromEntries([
+        ['pv', pvRes.stdout.trim().length > 0],
+        await flag('img', `test -f ${fp.img}`),
+        await flag('mapper', `test -e /dev/mapper/${fp.mapper}`),
+        await flag('canonical', `test -L ${fp.canonical}`),
+      ]);
+    };
+    // While the pod runs: record the volume's footprint and assert every part of it exists.
+    const csiAssertPresent = async (ns: string, pvc: string): Promise<void> => {
+      const pv = (
+        await kubectl(`-n ${ns} get pvc ${pvc} -o jsonpath="{.spec.volumeName}"`)
+      ).stdout.trim();
+      expect(pv, `${pvc} has a bound PV`).not.toBe('');
+      const handle = (
+        await kubectl(`get pv ${pv} -o jsonpath="{.spec.csi.volumeHandle}"`)
+      ).stdout.trim();
+      // volumeHandle is repos/<repo>/volumes/<base>.img, relative to the datastore mount.
+      const base = handle.replace(/^.*\//, '').replace(/\.img$/, '');
+      const fp: CsiFootprint = {
+        pv,
+        img: `${DATA_MOUNT}/${handle}`,
+        mapper: `rediacc-vol-${ns}-${base}`,
+        canonical: `${DATA_MOUNT}/mounts/volumes/${ns}/${base}`,
+      };
+      const present = await csiProbe(fp);
+      expect(present, `${ns}/${pvc} footprint while its pod runs: ${JSON.stringify(fp)}`).toEqual({
+        pv: true,
+        img: true,
+        mapper: true,
+        canonical: true,
+      });
+      csiFootprints.set(`${ns}/${pvc}`, fp);
+    };
+    // After the pod and PVC are deleted: the PV, the .img, the mapper and the canonical symlink are all gone within 120s.
+    const csiReclaimed = async (ns: string, pvc: string): Promise<void> => {
+      const fp = csiFootprints.get(`${ns}/${pvc}`);
+      expect(fp, `${ns}/${pvc} footprint was recorded while its pod ran`).toBeDefined();
+      if (!fp) return;
+      let last: Record<string, boolean> = {};
+      const gone = await poll(
+        async () => {
+          last = await csiProbe(fp);
+          return Object.values(last).every((v) => !v);
+        },
+        120_000,
+        3_000
+      );
+      process.stdout.write(
+        `[suite15 csi reclaim ${ns}/${pvc}] ${JSON.stringify(fp)} remaining=${JSON.stringify(last)}\n`
+      );
+      expect(gone, `${ns}/${pvc} not reclaimed (still present: ${JSON.stringify(last)})`).toBe(
+        true
+      );
+      csiFootprints.delete(`${ns}/${pvc}`);
+    };
+
     // Delete a bare pod + its PVC and wait for the volume to actually release (reclaimPolicy Delete ⇒ the driver removes the .img). Keeps the CSI battery
     // from leaking mounts into test 10's no-leak assertion.
     const csiCleanup = async (pods: string[], pvcs: string[]): Promise<void> => {
@@ -249,6 +398,10 @@ ${dataSource ?? ''}`;
       }
       for (const c of pvcs) {
         await kubectl(`-n ${NS} delete pvc ${c} --ignore-not-found --wait=true --timeout=60s`);
+        // A PVC whose footprint was recorded while its pod ran must leave none of it behind (#87 / #98).
+        if (csiFootprints.has(`${NS}/${c}`)) {
+          await csiReclaimed(NS, c);
+        }
       }
     };
 
@@ -541,6 +694,159 @@ ${dataSource ?? ''}`;
       expect(seen.stdout.trim()).toBe(APP_SECRET_VALUE);
     });
 
+    // The two canary fixture Deployments are removed after a failed 4b too, so a red run does not leave echo-stable and echo-canary behind. A passing 4b already removed them and cleared the flag.
+    let canaryFixturesLive = false;
+    test.afterEach(async () => {
+      if (!canaryFixturesLive) return;
+      canaryFixturesLive = false;
+      await kubectl(
+        `-n ${NS} delete deploy,svc ${CANARY_STABLE} ${CANARY_CANARY} --ignore-not-found --wait=true --timeout=60s`
+      );
+    });
+
+    test('4b. canary split on the cluster: kube install started rediacc-router, routes.json carries the weighted service, Traefik splits 30/70 then 100/0', async () => {
+      // PLAN-canary-on-clusters C3 (D4). The overlay rides `renet kube apply` (the command kube_apply builds, the transport `rdc repo canary` uses), stamped with the cluster so the router's annotation contract holds.
+      const applyCanary = async (weight: number): Promise<void> => {
+        const res = await w1.executeViaBridge(
+          `sudo renet kube apply --mount-path ${CTRL_MOUNT} --namespace ${NS} --cluster ${CLUSTER} -f -`,
+          undefined,
+          { stdin: canaryManifest(weight) }
+        );
+        expect(res.code, `kube apply canary weight ${weight}: ${res.stderr}`).toBe(0);
+      };
+      type RouterHttp = { routers?: Record<string, unknown>; services?: Record<string, unknown> };
+      const daemonId = `kube-${CLUSTER}-${NS}`;
+      const stableService = `auto-${daemonId}-${CANARY_STABLE}`;
+      // The last routes.json body that did not parse, so a malformed or non-JSON answer reads in the failure message as itself and not as "the router has not rewritten the route yet".
+      let unparsedRoutes = 'none';
+      const routes = async (): Promise<RouterHttp> => {
+        const res = await w1.executeViaBridge(
+          `curl -s http://127.0.0.1:${ROUTER_PORT}/routes.json`
+        );
+        try {
+          unparsedRoutes = 'none';
+          return (JSON.parse(res.stdout) as { http?: RouterHttp }).http ?? {};
+        } catch {
+          unparsedRoutes = res.stdout.slice(0, 300);
+          return {};
+        }
+      };
+      // [stable weight, canary weight] of the weighted split, or [] while the router has not rewritten the stable route yet.
+      const weights = async (): Promise<number[]> => {
+        const svc = (await routes()).services?.[stableService] as
+          | { weighted?: { services?: { name: string; weight: number }[] } }
+          | undefined;
+        const parts = svc?.weighted?.services ?? [];
+        const by = (suffix: string) => parts.find((p) => p.name === `${stableService}-${suffix}`);
+        const stable = by('stable');
+        const canary = by('canary');
+        return stable && canary ? [stable.weight, canary.weight] : [];
+      };
+      const countAnswers = async (
+        host: string,
+        requests = CANARY_REQUESTS
+      ): Promise<Partial<Record<string, number>>> => {
+        // No shell variables: executeViaBridge relays through shells that expand them.
+        const res = await w1.executeViaBridge(
+          `seq ${requests} | xargs -I{} curl -s -m 5 -H "Host: ${host}" http://127.0.0.1/`,
+          180_000
+        );
+        const counts: Partial<Record<string, number>> = {};
+        for (const line of res.stdout.split('\n').map((l) => l.trim())) {
+          if (line) counts[line] = (counts[line] ?? 0) + 1;
+        }
+        return counts;
+      };
+
+      canaryFixturesLive = true;
+      await applyCanary(30);
+      for (const app of [CANARY_STABLE, CANARY_CANARY]) {
+        expect(
+          await poll(async () => {
+            const res = await kubectl(`-n ${NS} get pods -l app=${app} --no-headers`);
+            return /\sRunning\s/.test(res.stdout);
+          }, 180_000),
+          `${app} pod Running`
+        ).toBe(true);
+      }
+
+      // D3: the server-role kube install (test 1) left the router running on this control node.
+      const active = await w1.executeViaBridge(
+        'systemctl is-active rediacc-router 2>/dev/null || true'
+      );
+      expect(active.stdout.trim(), 'rediacc-router after kube install').toBe('active');
+
+      // D2: the router found the ds-control kubeconfig and rewrote the stable route into the split.
+      expect(
+        await poll(async () => (await weights()).join(',') === '70,30', 90_000, 3_000),
+        `weighted ${stableService} at 70/30; routes.json services: ${Object.keys((await routes()).services ?? {}).join(' ')}; unparsed routes.json: ${unparsedRoutes}`
+      ).toBe(true);
+      const httpRouter = (await routes()).routers?.[`${stableService}-http`] as
+        | { rule?: string }
+        | undefined;
+      const host = /Host\(`([^`]+)`\)/.exec(httpRouter?.rule ?? '')?.[1] ?? '';
+      expect(host, `http router of ${stableService}`).not.toBe('');
+
+      // Traefik serves the router's routes on :80. A control node with no infra push runs none, so bring the proxy up with its default config.
+      const traefikAnswers = async (): Promise<boolean> => {
+        const res = await w1.executeViaBridge(
+          `curl -s -m 5 -H "Host: ${host}" http://127.0.0.1/ || true`
+        );
+        return [CANARY_STABLE, CANARY_CANARY].includes(res.stdout.trim());
+      };
+      if (!(await traefikAnswers())) {
+        const up = await w1.executeViaBridge(
+          'sudo renet proxy init && sudo renet proxy up',
+          300_000
+        );
+        expect(up.code, `renet proxy up: ${(up.stderr + up.stdout).slice(-700)}`).toBe(0);
+      }
+      expect(await poll(() => traefikAnswers(), 120_000, 3_000), `Traefik routes ${host}`).toBe(
+        true
+      );
+
+      // 30% plus or minus 10 points of the canary (statistical bound, plan Risks).
+      const at30 = await countAnswers(host);
+      process.stdout.write(`[suite15 canary weight 30] ${JSON.stringify(at30)}\n`);
+      const canary30 = at30[CANARY_CANARY] ?? 0;
+      expect((at30[CANARY_STABLE] ?? 0) + canary30, `answers at 30: ${JSON.stringify(at30)}`).toBe(
+        CANARY_REQUESTS
+      );
+      expect(canary30, `canary share at 30: ${JSON.stringify(at30)}`).toBeGreaterThanOrEqual(
+        CANARY_REQUESTS * 0.2
+      );
+      expect(canary30, `canary share at 30: ${JSON.stringify(at30)}`).toBeLessThanOrEqual(
+        CANARY_REQUESTS * 0.4
+      );
+
+      // The flip: weight 100 sends every request to the canary.
+      await applyCanary(100);
+      expect(
+        await poll(async () => (await weights()).join(',') === '0,100', 90_000, 3_000),
+        `weighted ${stableService} at 0/100`
+      ).toBe(true);
+      // Traefik polls the router every 5 s (providers.http.pollInterval), so the flip reaches it after routes.json does: counting at once measured the previous 70/30 split (60 canary of 200, 2026-12-02). Wait for a short probe to answer canary only, then count.
+      const canaryOnly = async (): Promise<boolean> => {
+        const probe = await countAnswers(host, 10);
+        return (probe[CANARY_CANARY] ?? 0) === 10;
+      };
+      expect(await poll(() => canaryOnly(), 60_000, 3_000), `Traefik applied weight 100`).toBe(
+        true
+      );
+      const at100 = await countAnswers(host);
+      process.stdout.write(`[suite15 canary weight 100] ${JSON.stringify(at100)}\n`);
+      expect(at100[CANARY_CANARY] ?? 0, `answers at 100: ${JSON.stringify(at100)}`).toBe(
+        CANARY_REQUESTS
+      );
+
+      // Leave the namespace as test 4 built it: the fork (test 6) and teardown (test 10) assert on it.
+      const del = await kubectl(
+        `-n ${NS} delete deploy,svc ${CANARY_STABLE} ${CANARY_CANARY} --ignore-not-found --wait=true --timeout=60s`
+      );
+      expect(del.code, `canary cleanup: ${del.stderr}`).toBe(0);
+      canaryFixturesLive = false;
+    });
+
     test('5. F5 hazard: stock k3s local-path is the DEFAULT SC; the rediacc SC is not', async () => {
       // The PVC MUST name the rediacc SC or it is silently adopted by local-path (the default), escaping the forkable per-volume LUKS image. Assert the default-SC layout that makes the hazard real, and that our PVC bound to the rediacc SC rather than local-path.
       const defaultSc = await kubectl(
@@ -647,11 +953,14 @@ ${dataSource ?? ''}`;
       expect(await poll(() => namedPodRunning(NS, 'csi-writer'), 120_000)).toBe(true);
       // The bound PV is a real csi.rediacc.io volume, not stock local-path.
       const volName = await kubectl(`-n ${NS} get pvc csi-dyn -o jsonpath="{.spec.volumeName}"`);
-      const drv = await kubectl(`get pv ${volName.stdout.trim()} -o jsonpath="{.spec.csi.driver}"`);
+      const drv = await kubectl(
+        `get pv ${shellQuote(volName.stdout.trim())} -o jsonpath="{.spec.csi.driver}"`
+      );
       expect(drv.stdout.trim()).toBe('csi.rediacc.io');
       // The marker the pod seeded is present in the CSI volume.
       expect(await poll(async () => (await podMarker(NS, 'csi-writer')).length > 0)).toBe(true);
       expect(await podMarker(NS, 'csi-writer')).toBe('csi-original');
+      await csiAssertPresent(NS, 'csi-dyn');
     });
 
     test('8. CSI VolumeSnapshot restore is point-in-time (snapshot precedes the 2nd write)', async () => {
@@ -696,6 +1005,7 @@ spec:
       // Point-in-time: the restore carries the pre-snapshot marker, not the later write.
       expect(await poll(async () => (await podMarker(NS, 'csi-restored')).length > 0)).toBe(true);
       expect(await podMarker(NS, 'csi-restored')).toBe('csi-original');
+      await csiAssertPresent(NS, 'csi-restore');
     });
 
     test('9. CSI clone (PVC→PVC dataSource) is independent of its parent', async () => {
@@ -717,6 +1027,7 @@ spec:
       expect(wc.code, wc.stderr).toBe(0);
       expect(await podMarker(NS, 'csi-cloned')).toBe('clone-only');
       expect(await podMarker(NS, 'csi-writer')).toBe('csi-second');
+      await csiAssertPresent(NS, 'csi-clone');
     });
 
     test('9b. CSI negative: an oversize PVC stays Pending with a teaching event; battery cleans up', async () => {
@@ -765,12 +1076,11 @@ spec:
     test('R9. pulls route through the zot mirror (containerd wired + zot serves the image)', async () => {
       // Placed LAST: an auxiliary cache-integration assert must not mask the primary coverage above (.serial skips everything after a failure — learned when this assert hid the whole CSI battery for six runs).
       //
-      // Two prior evidence channels turned out invalid and are documented so nobody resurrects them: - the blob store: zot v2's on-demand sync SERVES manifest-list images while failing to COMMIT them ("invalid manifest content",
-      //     observed live for k3s's own images — ledgered as #96);
-      // - the zot journal: renet configures zot at log level "warn" (pkg/kube/registry/zot.go), so a SUCCESSFUL serve logs nothing — only failing syncs appear. Absence of evidence there is not evidence of a bypass. What CAN be asserted deterministically: (1) k3s ingested the wiring — its generated containerd config names the mirror endpoint. NOTE the relocated data-dir: this
-      // cluster's k3s lives INSIDE the control datastore (the image IS the cluster), so the agent tree is under the mount, not
-      //       /var/lib/rancher;
-      // (2) the wired runtime still runs workloads (pod smoke below) — upstream fallback keeps the fleet usable even when the cache itself is broken.
+      // The zot journal cannot prove a serve: renet configures zot at log level "warn" (pkg/kube/registry/zot.go), so a SUCCESSFUL serve logs nothing and only failing syncs appear. The assertions are therefore on observable behavior:
+      // (1) k3s ingested the wiring: its generated containerd config names the mirror endpoint. NOTE the relocated data-dir: this cluster's k3s lives INSIDE the control datastore (the image IS the cluster), so the agent tree is under the mount, not /var/lib/rancher;
+      // (2) zot serves a manifest-list image within a bound, and lists it in the catalog;
+      // (3) the repeat GET is served from the cache: fast, with no new line of any level in the zot journal (a readable journal is asserted first, so an empty read cannot pass as zero lines);
+      // (4) after the pod smoke below, the blob store holds the committed index for the image.
       const containerdCfg = await w1.executeViaBridge(
         `sudo grep -rl '127.0.0.1:5000' ${CTRL_MOUNT}/.rediacc/k3s/data/agent/etc/containerd/ 2>/dev/null | head -5; true`
       );
@@ -778,16 +1088,45 @@ spec:
         containerdCfg.stdout.trim(),
         'k3s generated no containerd config referencing the mirror — registries.yaml was not ingested'
       ).not.toBe('');
-      // #96 tripwire (LOUD, not blocking until #96 lands): zot's serve path is broken on this fleet — observed live, an on-demand manifest GET can HANG indefinitely (one unbounded curl ate the whole 360s test timeout) while containerd's pulls succeed via upstream fallback. Bounded + logged; flip serve and catalog to hard asserts with #96.
-      const serve = await w1.executeViaBridge(
-        `curl -s --max-time 60 -o /dev/null -w '%{http_code}' -H 'Accept: application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json' http://127.0.0.1:5000/v2/library/busybox/manifests/1.36; true`
-      );
+      const manifestGet = `curl -s --max-time 60 -o /dev/null -w '%{http_code} %{time_total}' -H 'Accept: application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json' http://127.0.0.1:5000/v2/library/busybox/manifests/1.36; true`;
+      const serve = await w1.executeViaBridge(manifestGet);
+      expect(
+        serve.stdout.trim().split(' ')[0],
+        `zot manifest GET for library/busybox:1.36 did not return 200 within 60s (got '${serve.stdout.trim() || 'HANG/timeout'}')`
+      ).toBe('200');
       const catalog = await w1.executeViaBridge(
         `curl -s --max-time 15 http://127.0.0.1:5000/v2/_catalog; true`
       );
-      console.warn(
-        `R9 #96 tripwire — serve HTTP ${serve.stdout.trim() || 'HANG/timeout'}, catalog ${catalog.stdout.trim().slice(0, 200) || 'EMPTY'}`
-      );
+      expect(
+        catalog.stdout,
+        `zot catalog does not list library/busybox: ${catalog.stdout.trim().slice(0, 200) || 'EMPTY'}`
+      ).toContain('library/busybox');
+      // `wc -l` alone would make the pipeline status wc's, so an unreadable journal (a sudo failure, a wrong unit) would count 0 before and after and the equality below would pass without proving a cache hit. pipefail plus an active-unit check and a numeric count close that.
+      const zotUnit = await w1.executeViaBridge(`systemctl is-active rediacc-zot; true`);
+      expect(zotUnit.stdout.trim(), 'the rediacc-zot unit is not active').toBe('active');
+      const zotJournalLines = async (): Promise<string> => {
+        const res = await w1.executeViaBridge(
+          `bash -c 'set -o pipefail; sudo journalctl -u rediacc-zot --no-pager -q | wc -l'`
+        );
+        expect(res.code, `zot journal unreadable: ${res.stderr.slice(-200)}`).toBe(0);
+        expect(res.stdout.trim(), 'zot journal line count is not a number').toMatch(/^\d+$/);
+        return res.stdout.trim();
+      };
+      const journalBefore = await zotJournalLines();
+      const repeat = await w1.executeViaBridge(manifestGet);
+      expect(
+        repeat.stdout.trim().split(' ')[0],
+        `repeat manifest GET did not return 200 (got '${repeat.stdout.trim() || 'HANG/timeout'}')`
+      ).toBe('200');
+      expect(
+        Number.parseFloat(repeat.stdout.trim().split(' ')[1] ?? ''),
+        'repeat manifest GET took 5s or more: it was not served from the cache'
+      ).toBeLessThan(5);
+      const journalAfter = await zotJournalLines();
+      expect(
+        journalAfter,
+        'the repeat GET added zot journal lines: it triggered an upstream sync instead of a cache hit'
+      ).toBe(journalBefore);
       // Smoke: a pod pulling through the wired runtime still comes Ready.
       const probe = `{"spec":{"securityContext":{"runAsNonRoot":true,"runAsUser":65534,"seccompProfile":{"type":"RuntimeDefault"}},"containers":[{"name":"zotprobe","image":"busybox:1.36","imagePullPolicy":"Always","command":["sleep","30"],"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}}]}}`;
       const run = await kubectl(
@@ -801,6 +1140,35 @@ spec:
         `-n ${NS} delete pod zotprobe --ignore-not-found --grace-period=1 --timeout=60s`
       );
       expect(ready.code, `zotprobe never Ready: ${ready.stderr.slice(-200)}`).toBe(0);
+      // The blob store holds the committed index: the cache commits manifest lists, it does not only proxy them. The store root is read from the config zot runs with: kube_registry_up passes the bridge's datastore (`--datastore /mnt/rediacc` puts it at /mnt/rediacc/zot), so the /var/lib/rediacc/zot default is not where this cache lives (vm:check 2026-12-05 read the default and found no index).
+      const zotConfig = await w1.executeViaBridge(`sudo cat ${WK_OPT_DIR}/zot/config.json`);
+      expect(zotConfig.code, `zot config unreadable: ${zotConfig.stderr.slice(-200)}`).toBe(0);
+      const zotRoot = (JSON.parse(zotConfig.stdout) as { storage?: { rootDirectory?: string } })
+        .storage?.rootDirectory;
+      expect(
+        zotRoot !== undefined && isSafeAbsolutePath(zotRoot),
+        `zot config storage.rootDirectory is not a plain absolute path: ${JSON.stringify(zotRoot)}`
+      ).toBe(true);
+      const committed = await w1.executeViaBridge(
+        `sudo cat ${shellQuote(`${zotRoot}/library/busybox/index.json`)} 2>/dev/null; true`
+      );
+      // The 1.36 entry itself, by its ref-name annotation: a substring match would also pass for another tag such as 1.36.1.
+      const committedTags = ((): string[] => {
+        try {
+          const index = JSON.parse(committed.stdout) as {
+            manifests?: { annotations?: Record<string, string> }[];
+          };
+          return (index.manifests ?? []).map(
+            (m) => m.annotations?.['org.opencontainers.image.ref.name'] ?? ''
+          );
+        } catch {
+          return [];
+        }
+      })();
+      expect(
+        committedTags,
+        'zot blob store has no committed index entry for library/busybox:1.36'
+      ).toContain('1.36');
     });
 
     test('10. teardown: repository down (no leak) + cluster + datastores + dummy interface removed', async () => {

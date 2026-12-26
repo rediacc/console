@@ -1,0 +1,515 @@
+{
+  "_comment": [
+    "Terms that must never appear in a published blog post or docs page, read by",
+    "scripts/gates/check-disclosure.ts (check:ci-disclosure). Operator decision 2026-12-17: the",
+    "blog and the docs had disclosed trade secrets (storage layering, kernel and filesystem calls,",
+    "key handling, internal component names and paths) and read as engineering diaries. The",
+    "full never-publish list lives in .claude/agents/www-blog.md; this file is its mechanical half.",
+    "",
+    "SCOPE. Every .md and .mdx file under each scope dir, every locale, the WHOLE file: front",
+    "matter, prose and code fences alike. A code fence is published text too.",
+    "",
+    "FIELDS. id: the stable key the baseline and the output use. pattern: a JavaScript regular",
+    "expression, searched (never anchored) over each line; every match counts. case_sensitive:",
+    "false compiles it with the i flag. reason: why the term is never published. must_match and",
+    "must_not_match: texts the pattern is run against on every run, both directions, so a pattern",
+    "edited into vacuity or into over-reach reds before it judges anything.",
+    "",
+    "file_baseline is SHRINK-ONLY debt: {path: {term id: count}} as measured on the day the gate",
+    "landed. A count above its ceiling, or an unlisted (path, term), is NEW and fails. A count",
+    "below its ceiling is STALE and fails too, until `--write-baseline` lowers it; that verb only",
+    "ever lowers and removes, never raises or adds, so a drained occurrence cannot come back.",
+    "There is no inline suppression marker on purpose: a never-publish term has no legitimate",
+    "published use; a term a customer must literally type or see goes through `exceptions` below.",
+    "",
+    "THE TEST is the customer world against our implementation, not whether a term is publicly",
+    "known. `allow` lists the terms a customer runs, touches or is audited against (Docker,",
+    "Kubernetes, Linux, SSH, Git, the databases, S3 and the cloud providers, the regulations,",
+    "\"encrypted at rest\" as a property). They are always publishable, and every run checks that",
+    "no term pattern matches any of them, so a widened pattern cannot turn them into false positives.",
+    "",
+    "exceptions are REVIEWED, per file and per term: {path, term, count, reason, reviewed}. One",
+    "exists only for a blocked word a customer must literally type or see (an exact error message,",
+    "a documented command or path). count is a ceiling, reason must say what the customer types or",
+    "sees, and reviewed is the ISO date a human approved it. An exception is added by hand in a",
+    "reviewed change, never by --write-baseline, and an exception no occurrence uses any more fails",
+    "as stale, so exceptions stay explicit and cannot creep.",
+    "",
+    "command_exceptions are REVIEWED, one per command form: {term, command, pages, reason, reviewed}.",
+    "They cover a command, option, variable or path that a customer types and that holds a blocked",
+    "name, only inside a code span or a closed code block of a docs page. Prose, headings, front",
+    "matter and posts are never covered. pages holds the count of each English page; it is the",
+    "ceiling of that page in every language, and an English page with fewer fails as stale. A term",
+    "with such an entry may have no file_baseline line and no entry in exceptions."
+  ],
+  "scope": [
+    {
+      "dir": "packages/www/src/content/blog",
+      "exts": [
+        ".md",
+        ".mdx"
+      ],
+      "min_files": 50
+    },
+    {
+      "dir": "packages/www/src/content/docs",
+      "exts": [
+        ".md",
+        ".mdx"
+      ],
+      "min_files": 1000
+    }
+  ],
+  "terms": [
+    {
+      "id": "fiemap",
+      "pattern": "\\bFIEMAP\\b",
+      "case_sensitive": false,
+      "reason": "a Linux ioctl naming how changed blocks are found; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1).",
+      "must_match": [
+        "the FIEMAP call",
+        "fiemap output"
+      ],
+      "must_not_match": [
+        "fie map",
+        "FIEMAPPER"
+      ]
+    },
+    {
+      "id": "ioctl",
+      "pattern": "\\bioctls?\\b",
+      "case_sensitive": false,
+      "reason": "kernel call detail; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1).",
+      "must_match": [
+        "an ioctl on the image",
+        "two IOCTLs"
+      ],
+      "must_not_match": [
+        "iocontrol",
+        "biocompatible"
+      ]
+    },
+    {
+      "id": "dm-crypt",
+      "pattern": "\\bdm-crypt\\b",
+      "case_sensitive": false,
+      "reason": "names the encryption layer; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1).",
+      "must_match": [
+        "dm-crypt volume",
+        "DM-CRYPT"
+      ],
+      "must_not_match": [
+        "dm crypto key",
+        "adm-crypt"
+      ]
+    },
+    {
+      "id": "aes-xts",
+      "pattern": "\\baes-xts\\b",
+      "case_sensitive": false,
+      "reason": "names the cipher mode and with it the on-disk format; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1).",
+      "must_match": [
+        "aes-xts-plain64",
+        "AES-XTS"
+      ],
+      "must_not_match": [
+        "AES-256 at rest",
+        "aes xts"
+      ]
+    },
+    {
+      "id": "keyslot",
+      "pattern": "\\bkey ?slots?\\b",
+      "case_sensitive": false,
+      "reason": "on-disk key layout; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1).",
+      "must_match": [
+        "a LUKS keyslot",
+        "two key slots"
+      ],
+      "must_not_match": [
+        "keystone",
+        "key slotting",
+        "monkeyslot"
+      ]
+    },
+    {
+      "id": "inode",
+      "pattern": "\\binodes?\\b",
+      "case_sensitive": false,
+      "reason": "filesystem internals; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1).",
+      "must_match": [
+        "the inode number",
+        "Inodes"
+      ],
+      "must_not_match": [
+        "nodes",
+        "cinode",
+        "inoder"
+      ]
+    },
+    {
+      "id": "extent-map",
+      "pattern": "\\bextent[- ]maps?\\b",
+      "case_sensitive": false,
+      "reason": "on-disk layout of the image; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1).",
+      "must_match": [
+        "the extent map",
+        "extent-maps"
+      ],
+      "must_not_match": [
+        "to some extent, maps",
+        "extents"
+      ]
+    },
+    {
+      "id": "reflink",
+      "pattern": "\\breflink",
+      "case_sensitive": false,
+      "reason": "names the fork method; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1).",
+      "must_match": [
+        "a reflink copy",
+        "reflinked",
+        "REFLINKS"
+      ],
+      "must_not_match": [
+        "re-link",
+        "relink"
+      ]
+    },
+    {
+      "id": "btrfs",
+      "pattern": "\\bbtrfs\\b",
+      "case_sensitive": false,
+      "reason": "names the storage layer; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1).",
+      "must_match": [
+        "a Btrfs pool",
+        "btrfs scrub"
+      ],
+      "must_not_match": [
+        "btr fs",
+        "xbtrfsx"
+      ]
+    },
+    {
+      "id": "ext4",
+      "pattern": "\\bext4\\b",
+      "case_sensitive": false,
+      "reason": "names the filesystem inside the image; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1).",
+      "must_match": [
+        "formatted ext4",
+        "EXT4"
+      ],
+      "must_not_match": [
+        "ext3",
+        "next4",
+        "ext40"
+      ]
+    },
+    {
+      "id": "luks",
+      "pattern": "\\bluks",
+      "case_sensitive": false,
+      "reason": "names the encryption format; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1).",
+      "must_match": [
+        "LUKS2 header",
+        "luks",
+        "cryptsetup luksFormat"
+      ],
+      "must_not_match": [
+        "flukes",
+        "looks",
+        "Lukas"
+      ]
+    },
+    {
+      "id": "copy-on-write",
+      "pattern": "\\bcopy[- ]on[- ]write\\b",
+      "case_sensitive": false,
+      "reason": "names the fork mechanism; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1). Say what the reader gets (a fork in seconds that shares unchanged data), not how.",
+      "must_match": [
+        "copy-on-write clone",
+        "Copy on write"
+      ],
+      "must_not_match": [
+        "copy and write",
+        "copy-on-writes-later"
+      ]
+    },
+    {
+      "id": "renet",
+      "pattern": "\\brenet(?:\\b|_)",
+      "case_sensitive": false,
+      "reason": "the name of the internal machine agent; an internal name or identifier is never published (operator 2026-12-17, never-publish rule 2).",
+      "must_match": [
+        "renet runs as root",
+        "RENET",
+        "RENET_UP_TIMEOUT",
+        "renet-commit"
+      ],
+      "must_not_match": [
+        "renewal",
+        "internet",
+        "renetwork"
+      ]
+    },
+    {
+      "id": "var-run-rediacc",
+      "pattern": "/var/run/rediacc",
+      "case_sensitive": true,
+      "reason": "an internal socket and status path; an internal name or identifier is never published (operator 2026-12-17, never-publish rule 2).",
+      "must_match": [
+        "/var/run/rediacc/docker-7111.sock",
+        "cat /var/run/rediacc/status"
+      ],
+      "must_not_match": [
+        "/var/run/docker.sock",
+        "/run/rediacc-agent"
+      ]
+    },
+    {
+      "id": "uid-number",
+      "pattern": "\\buid[ =:]*\\d{3,}\\b",
+      "case_sensitive": false,
+      "reason": "an internal user id reveals isolation layout; an internal name or identifier is never published (operator 2026-12-17, never-publish rule 2).",
+      "must_match": [
+        "runs as UID 7111",
+        "uid=2816"
+      ],
+      "must_not_match": [
+        "a uuid 12345",
+        "UID",
+        "user id"
+      ]
+    },
+    {
+      "id": "proc-path",
+      "pattern": "/proc/",
+      "case_sensitive": true,
+      "reason": "a kernel interface path; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1).",
+      "must_match": [
+        "read /proc/mounts",
+        "cat /proc/self/status"
+      ],
+      "must_not_match": [
+        "/process/",
+        "proc/"
+      ]
+    },
+    {
+      "id": "mount-namespace",
+      "pattern": "\\bmount[- ]namespaces?\\b",
+      "case_sensitive": false,
+      "reason": "isolation internals; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1).",
+      "must_match": [
+        "a private mount namespace",
+        "mount-namespaces"
+      ],
+      "must_not_match": [
+        "mount the volume",
+        "namespace"
+      ]
+    },
+    {
+      "id": "docker-socket-number",
+      "pattern": "docker-\\d+\\.sock",
+      "case_sensitive": false,
+      "reason": "the per-repository socket naming reveals the isolation layout; an internal name or identifier is never published (operator 2026-12-17, never-publish rule 2).",
+      "must_match": [
+        "docker-7111.sock",
+        "DOCKER-2816.SOCK"
+      ],
+      "must_not_match": [
+        "docker.sock",
+        "docker-compose.yml"
+      ]
+    },
+    {
+      "id": "slot-key",
+      "pattern": "\\bslot[- ]keys?\\b",
+      "case_sensitive": false,
+      "reason": "key derivation internals; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1).",
+      "must_match": [
+        "the slot key is derived",
+        "slot-keys"
+      ],
+      "must_not_match": [
+        "slot keyword",
+        "keys in a slot"
+      ]
+    },
+    {
+      "id": "sealed-under",
+      "pattern": "\\bsealed under\\b",
+      "case_sensitive": false,
+      "reason": "record sealing method; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1).",
+      "must_match": [
+        "sealed under the account key",
+        "Sealed Under"
+      ],
+      "must_not_match": [
+        "sealed, under review",
+        "unsealed"
+      ]
+    },
+    {
+      "id": "content-addressed",
+      "pattern": "\\bcontent[- ]address(?:ed|able|ing)?\\b",
+      "case_sensitive": false,
+      "reason": "storage method of backups; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1).",
+      "must_match": [
+        "content-addressed chunks",
+        "content addressable store",
+        "content-addressing"
+      ],
+      "must_not_match": [
+        "the content addresses the reader",
+        "contented address"
+      ]
+    },
+    {
+      "id": "systemd-timer",
+      "pattern": "\\bsystemd[- .]?timers?\\b",
+      "case_sensitive": false,
+      "reason": "scheduling internals; how a feature works below the customer view is a trade secret (operator 2026-12-17, never-publish rule 1).",
+      "must_match": [
+        "a systemd timer fires",
+        "systemd-timers"
+      ],
+      "must_not_match": [
+        "systemd unit",
+        "a timer in the UI"
+      ]
+    }
+  ],
+  "allow": [
+    "Docker",
+    "docker compose up",
+    "Docker Compose",
+    "docker ps",
+    "Kubernetes",
+    "k8s",
+    "kubectl get pods",
+    "Linux",
+    "Ubuntu 24.04",
+    "Debian",
+    "RHEL",
+    "Fedora",
+    "Alpine",
+    "SSH",
+    "ssh user@host",
+    "Git",
+    "git clone",
+    "PostgreSQL 16",
+    "MySQL",
+    "MariaDB",
+    "Redis",
+    "S3",
+    "Amazon S3",
+    "Cloudflare R2",
+    "Backblaze B2",
+    "AWS",
+    "Azure",
+    "Google Cloud",
+    "Hetzner",
+    "GDPR",
+    "NIS2",
+    "DORA",
+    "ISO 27001",
+    "SOC 2",
+    "encrypted at rest",
+    "AES-256 encryption at rest",
+    "rdc repo fork",
+    "rdc machine status"
+  ],
+  "exceptions": [],
+  "command_exceptions": [
+    {
+      "term": "renet",
+      "command": "renet compose",
+      "pages": {
+        "cli-and-server-agent.md": 1,
+        "kubernetes.md": 2,
+        "migration-compose.md": 3,
+        "migration.md": 4,
+        "networking-labels.md": 1,
+        "networking.md": 2,
+        "repositories-secrets.md": 1,
+        "rules-of-rediacc-criu.md": 1,
+        "rules-of-rediacc-networking.md": 1,
+        "rules-of-rediacc.md": 4,
+        "server-reference-commands.md": 3,
+        "server-reference.md": 1,
+        "services-networking.md": 2,
+        "services-privileges.md": 1,
+        "services.md": 4,
+        "troubleshooting-docker.md": 1,
+        "troubleshooting.md": 2,
+        "tutorial-managing-secrets.mdx": 1
+      },
+      "reason": "The customer writes this command into a Rediaccfile or types it in a repository shell (operator 2026-12-25).",
+      "reviewed": "2026-12-25"
+    },
+    {
+      "term": "renet",
+      "command": "renet dev",
+      "pages": {
+        "tutorial-deploy-app.mdx": 1,
+        "tutorial-production-mode.mdx": 5
+      },
+      "reason": "The customer types this command in a repository shell (operator 2026-12-25).",
+      "reviewed": "2026-12-25"
+    },
+    {
+      "term": "renet",
+      "command": "renet hub",
+      "pages": {
+        "hub-oauth.md": 1,
+        "hub-operations.md": 5,
+        "hub.md": 8,
+        "server-reference-commands.md": 1
+      },
+      "reason": "The customer types this command on the machine; no rdc command installs, removes or cleans a Hub, or shows, stops and signs out its users there (operator 2026-12-25).",
+      "reviewed": "2026-12-25"
+    },
+    {
+      "term": "renet",
+      "command": "renet proxy",
+      "pages": {
+        "networking.md": 3,
+        "server-reference-commands.md": 3
+      },
+      "reason": "The customer types this command to read the state of the proxy; no rdc command shows it (operator 2026-12-25).",
+      "reviewed": "2026-12-25"
+    },
+    {
+      "term": "renet",
+      "command": "RENET_DATA_DIR",
+      "pages": {
+        "experimental-vms.md": 1
+      },
+      "reason": "The customer sets this variable to move the disks of the virtual machines (reviewed 2026-12-25).",
+      "reviewed": "2026-12-25"
+    },
+    {
+      "term": "renet",
+      "command": "--renet-path",
+      "pages": {
+        "cli-application.md": 1
+      },
+      "reason": "The customer types this option; the generated command page shows it (reviewed 2026-12-25).",
+      "reviewed": "2026-12-25"
+    },
+    {
+      "term": "var-run-rediacc",
+      "command": "/var/run/rediacc/net-",
+      "pages": {
+        "repositories-secrets.md": 1,
+        "tutorial-managing-secrets.mdx": 3
+      },
+      "reason": "The customer writes this path into the compose file to read a secret as a file, and sees it in the error message (reviewed 2026-12-25).",
+      "reviewed": "2026-12-25"
+    }
+  ],
+  "file_baseline": {},
+  "baseline_seeded": "2026-12-17"
+}

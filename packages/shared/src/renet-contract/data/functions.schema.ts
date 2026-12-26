@@ -19,6 +19,7 @@ export const BackupBrowseParamsSchema = z.object({
 /** List the files a chunk-store snapshot contains, without restoring it */
 export const BackupBrowseAtParamsSchema = z.object({
   lineage: z.string().min(1).describe('Lineage (grand) GUID the snapshot belongs to'),
+  sourceLineage: z.string().optional().describe('For an app restored from another one, the lineage of that app: a listing that does not open with the key of its own lineage is tried with this one'),
   at: z.string().min(1).describe('Snapshot id to list (a TIME is resolved by the CLI, never here)'),
   path: z.string().optional().describe('Limit the listing to this subtree'),
   depth: z.string().default('0').optional().describe('Limit descent to N levels (0 = unlimited)'),
@@ -132,6 +133,7 @@ export const BackupRestoreParamsSchema = z.object({
 /** Restore one file or directory from a chunk-store snapshot, without restoring the whole image */
 export const BackupRestorePathParamsSchema = z.object({
   lineage: z.string().min(1).describe('Lineage (grand) GUID the snapshot belongs to'),
+  sourceLineage: z.string().optional().describe('For an app restored from another one, the lineage of that app: a listing that does not open with the key of its own lineage is tried with this one'),
   at: z.string().min(1).describe('Snapshot id to restore from (a TIME is resolved by the CLI, never here)'),
   path: z.string().min(1).describe('File or directory to restore, relative to the repository root'),
   to: z.string().optional().describe('Directory the path is placed under (empty = <datastore>/restores/<snapshot-id>)'),
@@ -427,6 +429,11 @@ export const ContainerUnpauseParamsSchema = z.object({
   container: z.string().min(1).describe('Container name'),
 });
 
+/** Set the repository's forensic capture level: basic, standard or full */
+export const ForensicsLevelParamsSchema = z.object({
+  level: z.string().min(1).regex(/^(basic|standard|full)$/).describe('Capture level'),
+});
+
 /** Check whether the API server is ready */
 export const KubeHealthParamsSchema = z.object({
   mountPath: z.string().min(1).describe('Repo/cluster image mount path'),
@@ -560,6 +567,18 @@ export const RepositoryDownAllParamsSchema = z.object({
   unmount: z.boolean().optional().describe('Also unmount after stopping'),
 });
 
+/** Turn exact browse off for a repository and unlink its volume key */
+export const RepositoryExactBrowseDisableParamsSchema = z.object({});
+
+/** Turn exact browse off for every repository on the machine */
+export const RepositoryExactBrowseDisableAllParamsSchema = z.object({});
+
+/** Link a password-mounted repository's volume key to the kernel keyring so snapshot listings are exact (cryptsetup >= 2.7) */
+export const RepositoryExactBrowseEnableParamsSchema = z.object({});
+
+/** Show the exact-browse opt-in, key and listing source of one or every repository */
+export const RepositoryExactBrowseStatusParamsSchema = z.object({});
+
 /** Run a command inside a repository (runtime-generic: docker / kube) */
 export const RepositoryExecParamsSchema = z.object({
   container: z.string().optional().describe('Container (docker) or pod[/container] (kube); empty = repo default'),
@@ -575,6 +594,14 @@ export const RepositoryExpandParamsSchema = z.object({
 export const RepositoryForkParamsSchema = z.object({
   tag: z.string().min(1).describe('Fork repository name'),
   immutable: z.boolean().default(false).optional().describe('Mark the fork read-only (refuses to mount; frozen commit/base)'),
+  readOnly: z.boolean().default(false).optional().describe('Run the fork\'s containers on a read-only view of its data'),
+  writable: z.string().optional().describe('With read_only: comma-separated paths relative to the repository mount, or volume:<name> entries, that take writes into a tmpfs overlay'),
+});
+
+/** Freeze writes: answer 503 on the repository's hosts and pause its write-capable containers until thaw or max (JSON result) */
+export const RepositoryFreezeParamsSchema = z.object({
+  maintenancePage: z.boolean().default(false).optional().describe('Serve an HTML maintenance page with the 503'),
+  max: z.string().default('30m').optional().describe('Self-thaw after this duration (Go duration, default 30m, at most 24h)'),
 });
 
 /** Grant a CDI device (GPU) to the repository's containers */
@@ -680,6 +707,8 @@ export const RepositoryPolicySetParamsSchema = z.object({
   growWhenFreeBytes: z.string().optional().describe('Grow when free bytes fall below this size (e.g. 1G); 0 means one grow step'),
   autoTrim: z.string().optional().describe('Enable scheduled fstrim (true/false)'),
   trimInterval: z.string().optional().describe('Minimum hours between automatic trims'),
+  egress: z.string().optional().describe('Fork egress policy: none, registry, open, or a comma-separated host list (registry stays allowed); needs the fork\'s name'),
+  egressShells: z.string().optional().describe('Whether the fork\'s egress policy binds its terminal and VS Code shells: bound (default) or exempt; containers stay bound either way; needs the fork\'s name'),
 });
 
 /** Promote a fork over its grand repo (swap their data) */
@@ -705,6 +734,15 @@ export const RepositoryResizeParamsSchema = z.object({
   size: z.string().min(1).describe('New repository size'),
 });
 
+/** Point a grand repository's routes back at its own containers (JSON result) */
+export const RepositoryRouteResetParamsSchema = z.object({});
+
+/** Point a grand repository's public routes at the matching containers of one of its forks, with no data swap (JSON result) */
+export const RepositoryRouteSwitchParamsSchema = z.object({
+  to: z.string().min(1).describe('Fork repository GUID that takes over the routes'),
+  forkNetworkId: z.number().int().optional().describe('Network ID of the fork (default: read from its state)'),
+});
+
 /** Get repository status */
 export const RepositoryStatusParamsSchema = z.object({});
 
@@ -713,6 +751,9 @@ export const RepositoryTemplateApplyParamsSchema = z.object({
   tmpl: z.string().min(1).describe('Base64 encoded template JSON'),
   grand: z.string().min(1).describe('Grand repository GUID'),
 });
+
+/** Thaw a frozen repository: resume the paused containers and restore its routes (JSON result) */
+export const RepositoryThawParamsSchema = z.object({});
 
 /** Reclaim datastore pool space from mounted repositories (fstrim) */
 export const RepositoryTrimParamsSchema = z.object({
@@ -751,6 +792,12 @@ export const RepositoryValidateParamsSchema = z.object({
   cleanup: z.boolean().default(true).optional().describe('Cleanup after validation'),
   timeout: z.number().int().default(300).optional().describe('Validation timeout in seconds'),
 });
+
+/** Expose the repository's VS Code (code-server) at its public hostname behind the portal-token gate (JSON result) */
+export const RepositoryVscodeExposeParamsSchema = z.object({});
+
+/** Stop and remove the repository's exposed VS Code container */
+export const RepositoryVscodeUnexposeParamsSchema = z.object({});
 
 /** Install and configure renet */
 export const SetupParamsSchema = z.object({
@@ -836,6 +883,7 @@ export const FUNCTION_SCHEMAS = {
   container_stats: ContainerStatsParamsSchema,
   container_stop: ContainerStopParamsSchema,
   container_unpause: ContainerUnpauseParamsSchema,
+  forensics_level: ForensicsLevelParamsSchema,
   kube_health: KubeHealthParamsSchema,
   kube_kubeconfig: KubeKubeconfigParamsSchema,
   machine_converge_runtime: MachineConvergeRuntimeParamsSchema,
@@ -860,9 +908,14 @@ export const FUNCTION_SCHEMAS = {
   repository_docker_prune: RepositoryDockerPruneParamsSchema,
   repository_down: RepositoryDownParamsSchema,
   repository_down_all: RepositoryDownAllParamsSchema,
+  repository_exact_browse_disable: RepositoryExactBrowseDisableParamsSchema,
+  repository_exact_browse_disable_all: RepositoryExactBrowseDisableAllParamsSchema,
+  repository_exact_browse_enable: RepositoryExactBrowseEnableParamsSchema,
+  repository_exact_browse_status: RepositoryExactBrowseStatusParamsSchema,
   repository_exec: RepositoryExecParamsSchema,
   repository_expand: RepositoryExpandParamsSchema,
   repository_fork: RepositoryForkParamsSchema,
+  repository_freeze: RepositoryFreezeParamsSchema,
   repository_gpu_grant: RepositoryGpuGrantParamsSchema,
   repository_gpu_revoke: RepositoryGpuRevokeParamsSchema,
   repository_health: RepositoryHealthParamsSchema,
@@ -884,13 +937,18 @@ export const FUNCTION_SCHEMAS = {
   repository_prune: RepositoryPruneParamsSchema,
   repository_repair: RepositoryRepairParamsSchema,
   repository_resize: RepositoryResizeParamsSchema,
+  repository_route_reset: RepositoryRouteResetParamsSchema,
+  repository_route_switch: RepositoryRouteSwitchParamsSchema,
   repository_status: RepositoryStatusParamsSchema,
   repository_template_apply: RepositoryTemplateApplyParamsSchema,
+  repository_thaw: RepositoryThawParamsSchema,
   repository_trim: RepositoryTrimParamsSchema,
   repository_unmount: RepositoryUnmountParamsSchema,
   repository_up: RepositoryUpParamsSchema,
   repository_up_all: RepositoryUpAllParamsSchema,
   repository_validate: RepositoryValidateParamsSchema,
+  repository_vscode_expose: RepositoryVscodeExposeParamsSchema,
+  repository_vscode_unexpose: RepositoryVscodeUnexposeParamsSchema,
   setup: SetupParamsSchema,
 } satisfies Record<RenetFunctionName, z.ZodType<FunctionParamsMap[RenetFunctionName]>>;
 

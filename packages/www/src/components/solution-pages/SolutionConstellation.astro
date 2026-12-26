@@ -21,9 +21,20 @@
  *     wrapping, and no SVG-text RTL hazard.
  *
  * Three presentations of one DOM:
- *   >=1200px + JS  : constellation; a plain primary click opens the popover.
+ *   >=1200px + JS  : constellation; a plain primary click opens the solution's modal.
  *   >=1200px, no JS: constellation renders (static HTML/CSS); clicks navigate.
- *   <1200px / noCSS: the same markup reflows into a grouped list of links.
+ *   <1200px / noCSS: the same markup reflows into a grouped list of links; with JS a click opens the modal.
+ *
+ * The modal (operator decision 2026-12-16, "video first, everywhere"; it replaced the small popover and the chat
+ * player docked beside the home page's map): a plain primary click on a node opens a centred modal over a map
+ * that keeps its size (a full-screen sheet on phones) with the solution's intro video, started by the click, and
+ * "See it in the app" (the solution's sample chat at desktop size, src/data/sample-chats/solutions/<slug>.json)
+ * and "Read the full solution". A solution without a published video opens on the app view. Esc, the close
+ * button, the backdrop and the browser's Back close it and focus returns to the node. The nodes stay real links:
+ * middle-click, modifier clicks, crawlers and no-JS visits navigate, and so does a node with neither a video nor
+ * a chat. The modal's code loads on the first click (a dynamic import, live/constellation-modal-mount.tsx), so
+ * the page's first JS carries only the click logic (constellation-modal.ts); the server passes the videos, the
+ * chats and the few strings the modal needs in a JSON script (constellation-modal-data.ts).
  *
  * The >=1200px geometry is gated on `.cx--geo`, which the `geometry` prop emits and
  * which defaults ON. Callers that pass geometry={false} (the four persona pages) hold
@@ -37,21 +48,34 @@
  * `prefers-reduced-motion: no-preference` (the site's double guard; see the
  * SCROLL REVEAL note in public/styles/main.css). Do not invert that.
  */
+import '@rediacc/account-ui/tokens.generated.css';
+import { STROKE } from '@rediacc/account-ui/visual-kit/tokens';
 import type { Language } from '../../i18n/types';
 import { createTranslator } from '../../i18n/utils';
-import { SOLUTION_PAGES } from '../../config/solution-pages';
+import { SOLUTION_PAGES, type SolutionRole } from '../../config/solution-pages';
 import {
   buildConstellation,
   LEGACY_EXPLORE_SOURCE,
   type ConstellationPreset,
 } from './constellation';
+import {
+  CHAT_SLUGS,
+  constellationModalData,
+  playerDataJson,
+  videoSlugs,
+} from './constellation-modal-data';
 
 interface Props {
   lang: Language;
   /** Anchor id for the section, so the header and footer can link to the mount. */
   id?: string;
-  /** 'full' = the homepage mount (all 21, in-page group ids). 'compact' = a shorter frame. */
+  /**
+   * 'full' = the homepage mount (all 21, in-page group ids). 'compact' = a shorter frame. 'related' = the
+   * solution page template's frame: the `focus` role's arm opens across the top (constellation.ts RELATED).
+   */
   preset?: ConstellationPreset;
+  /** The `related` preset's subject: the page's own role. */
+  focus?: SolutionRole;
   /** Solution slugs to render as nodes. Omit for all; [] for anchors + centre only. */
   slugs?: readonly string[];
   /** Rendered inert with aria-current="page" instead of as a link. */
@@ -78,6 +102,8 @@ interface Props {
    * held at all widths instead of only small ones.
    */
   geometry?: boolean;
+  /** Plain clicks open the solution's modal (see the header). Default on, at every mount; false keeps plain links. */
+  player?: boolean;
 }
 
 const {
@@ -89,13 +115,20 @@ const {
   heading,
   onDark = false,
   geometry = true,
+  player: playerProp,
+  focus,
 } = Astro.props as Props;
 
 const { t, to } = createTranslator(lang);
 const rtl = lang === 'ar';
 const full = preset === 'full';
 
-const layout = buildConstellation(preset, slugs, rtl);
+const layout = buildConstellation(preset, slugs, rtl, focus);
+const player = playerProp ?? true;
+/** The nodes that are links (the page's own is not), each with its video and chat for the modal. */
+const linked = slugs.filter((s) => s !== currentSlug);
+const playerData = player ? await constellationModalData(lang, linked) : null;
+const withVideo = player ? videoSlugs(linked) : new Set<string>();
 
 interface LegacyExploreEntry {
   title?: string;
@@ -186,8 +219,6 @@ const groups = (['copy', 'test', 'recover', 'property'] as const)
   // fragment ids themselves live on the homepage's `full` mount, which is where
   // `solutionsHref` points and where they actually resolve.
   .filter((g) => (geometry ? g.anchor !== null || g.nodes.length > 0 : g.nodes.length > 0));
-
-const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
 ---
 
 <div
@@ -214,6 +245,7 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
           y1={e.y1}
           x2={e.x2}
           y2={e.y2}
+          stroke-width={STROKE.hair}
           style={`--l: ${e.len}; --d: ${edgeDelay(e)}`}
         />
       ))}
@@ -233,7 +265,8 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
             data-track="cta_click"
             data-track-label="constellation-all-solutions"
           >
-            {centreText}
+            <span>{centreText}</span>
+            <span class="link-arrow" aria-hidden="true">→</span>
           </a>
         )
       }
@@ -268,7 +301,12 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
                   still names it -- the same sighted/screen-reader split the note above
                   describes, inverted. Rendered as a plain span, not a link: there is no
                   anchor, so there is no fragment to send anyone to. */}
-              {!g.anchor && !geometry && <span class="cx-anchor">{g.label}</span>}
+              {/* With the geometry on, the same label shows in the list (below 1200px) and hides on the figure,
+                  where the ring has no arm to carry it: without it the list ran the five platform pages straight
+                  on under Recover, as if they were part of it (pages review 2026-12-14). */}
+              {!g.anchor && (
+                <span class:list={['cx-anchor', geometry && 'cx-anchor--list']}>{g.label}</span>
+              )}
               {g.anchor &&
                 (full ? (
                   <span
@@ -301,7 +339,7 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
                           data-flip={n.flip ? '' : undefined}
                           style={`--x: ${n.px}%; --y: ${n.py}%; --d: ${nodeDelay(n.x, n.y)}`}
                         >
-                          <span class="cx-dot" aria-hidden="true" />
+                          <span class="cx-dot rdui" aria-hidden="true" />
                           <span class="cx-lbl">{n.label}</span>
                         </span>
                       ) : (
@@ -312,13 +350,19 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
                           data-cat-label={n.catLabel}
                           data-blurb={n.blurb}
                           data-flip={n.flip ? '' : undefined}
-                          aria-haspopup="dialog"
+                          data-chat={player && CHAT_SLUGS.has(n.slug) ? '' : undefined}
+                          data-video={withVideo.has(n.slug) ? '' : undefined}
+                          aria-haspopup={
+                            player && (withVideo.has(n.slug) || CHAT_SLUGS.has(n.slug))
+                              ? 'dialog'
+                              : undefined
+                          }
                           style={`--x: ${n.px}%; --y: ${n.py}%; --d: ${nodeDelay(n.x, n.y)}`}
                           data-track="cta_click"
                           data-track-label="constellation-node"
                           data-track-dest={n.slug}
                         >
-                          <span class="cx-dot" aria-hidden="true" />
+                          <span class="cx-dot rdui" aria-hidden="true" />
                           <span class="cx-lbl">{n.label}</span>
                         </a>
                       )}
@@ -331,16 +375,12 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
         }
       </ul>
     </nav>
-
-    <div class="cx-pop" popover="auto" role="dialog" aria-labelledby={popTitleId}>
-      <p class="cx-pop-cat"></p>
-      <h3 class="cx-pop-t" id={popTitleId}></h3>
-      <p class="cx-pop-blurb"></p>
-      <a class="cx-pop-go" href="#">
-        <span>{t('common.buttons.learnMore')}</span>
-      </a>
-    </div>
   </div>
+  {
+    playerData && (
+      <script type="application/json" data-cx-modal-data set:html={playerDataJson(playerData)}></script>
+    )
+  }
 </div>
 
 <style is:global>
@@ -352,19 +392,12 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
     --cx-ink: var(--color-text);
     --cx-muted: var(--color-text-secondary);
     --cx-line: var(--color-border);
-    /* The six category colours, same values the solution pages use. */
-    --cx-cat-dev-env: var(--color-brand-primary);
-    --cx-cat-ransomware: #c05050;
-    --cx-cat-multi-cloud: #5a9abf;
-    --cx-cat-backups: #d4a04a;
-    --cx-cat-encryption: #8a6fba;
-    --cx-cat-defense: #4ab0a0;
     color: var(--cx-ink);
   }
   .cx--on-dark {
-    --cx-ink: #fafaf5;
-    --cx-muted: rgba(250, 249, 245, 0.72);
-    --cx-line: rgba(250, 249, 245, 0.35);
+    --cx-ink: var(--color-on-brand);
+    --cx-muted: color-mix(in oklch, var(--color-on-brand) 72%, transparent);
+    --cx-line: color-mix(in oklch, var(--color-on-brand) 35%, transparent);
   }
   /* Section dress for the explore/related slots (any mount with a heading). */
   .cx--boxed {
@@ -420,14 +453,30 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
     color: var(--cx-muted);
     max-width: 440px;
   }
+  /* The map's way to every solution reads as a link with an arrow (F5 review, item 3). */
   a.cx-centre--link {
-    color: var(--cx-ink);
+    gap: 6px;
+    color: var(--color-brand-primary);
     font-weight: 600;
     text-decoration: none;
     text-underline-offset: 4px;
   }
+  .cx--on-dark a.cx-centre--link {
+    color: var(--cx-ink);
+  }
   a.cx-centre--link:hover {
     text-decoration: underline;
+  }
+  /* The list's way to every solution comes after the groups, as their closing link, not between the heading and
+     the first group, where it read as a stray line (pages review 2026-12-14). The homepage's `full` mount keeps
+     its centre sentence first: there it introduces the list. The figure (>=1200px) places it absolutely. */
+  .cx-nav {
+    display: flex;
+    flex-direction: column;
+  }
+  .cx-centre--link {
+    order: 1;
+    margin-top: 24px;
   }
   .cx-anchor {
     display: block;
@@ -453,8 +502,15 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
     text-decoration: none;
     font-size: var(--font-size-sm);
   }
+  /* The page's own node: bold, its dot filled larger with a ring (F5 review, item 3). */
   .cx-n--current {
-    color: var(--cx-muted);
+    color: var(--cx-ink);
+    font-weight: 600;
+  }
+  .cx-n--current .cx-dot {
+    width: 10px;
+    height: 10px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cx-cat, var(--cx-ink)) 30%, transparent);
   }
   .cx-dot {
     flex: none;
@@ -464,23 +520,28 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
     background: var(--cx-cat, var(--cx-ink));
     transition: transform 0.2s ease;
   }
-  .cx-n[data-cat='dev-env'] {
-    --cx-cat: var(--cx-cat-dev-env);
+  /* The six category colours are visual-kit roles, one each, chosen for what the category is about: copies (dev
+     environments), threats (ransomware), the running system wherever it runs (multi-cloud), data moving to and
+     back from the store (backups), keys (encryption), and a healthy, guarded system (defense). The dot itself
+     carries `.rdui`, which declares the --vk-* tokens light and dark: on the whole section it would also bring the
+     portal's preflight (headings, lists, links) wherever ui.generated.css is loaded. */
+  .cx-n[data-cat='dev-env'] .cx-dot {
+    --cx-cat: var(--vk-copy, var(--run-fork));
   }
-  .cx-n[data-cat='ransomware'] {
-    --cx-cat: var(--cx-cat-ransomware);
+  .cx-n[data-cat='ransomware'] .cx-dot {
+    --cx-cat: var(--vk-danger, var(--run-failed));
   }
-  .cx-n[data-cat='multi-cloud'] {
-    --cx-cat: var(--cx-cat-multi-cloud);
+  .cx-n[data-cat='multi-cloud'] .cx-dot {
+    --cx-cat: var(--vk-live, var(--run-original));
   }
-  .cx-n[data-cat='backups'] {
-    --cx-cat: var(--cx-cat-backups);
+  .cx-n[data-cat='backups'] .cx-dot {
+    --cx-cat: var(--vk-flow, var(--run-progress));
   }
-  .cx-n[data-cat='encryption'] {
-    --cx-cat: var(--cx-cat-encryption);
+  .cx-n[data-cat='encryption'] .cx-dot {
+    --cx-cat: var(--vk-secret, var(--run-partial));
   }
-  .cx-n[data-cat='defense'] {
-    --cx-cat: var(--cx-cat-defense);
+  .cx-n[data-cat='defense'] .cx-dot {
+    --cx-cat: var(--vk-pass, var(--run-done));
   }
   .cx-n:hover .cx-dot,
   .cx-n:focus-visible .cx-dot {
@@ -519,7 +580,6 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
     }
     .cx--geo .cx-net line {
       stroke: var(--cx-line);
-      stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
     /* In the constellation the groups are not boxes: nodes position against
@@ -575,6 +635,9 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
       align-items: center;
       min-height: var(--touch-target-min, 44px);
     }
+    .cx--geo .cx-nav .cx-anchor--list {
+      display: none;
+    }
     .cx--geo .cx-nav .cx-n {
       flex-direction: column;
       justify-content: center;
@@ -596,7 +659,8 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
       transition: color 0.2s ease;
     }
     .cx--geo .cx-nav .cx-n:hover .cx-lbl,
-    .cx--geo .cx-nav .cx-n:focus-visible .cx-lbl {
+    .cx--geo .cx-nav .cx-n:focus-visible .cx-lbl,
+    .cx--geo .cx-nav .cx-n--current .cx-lbl {
       color: var(--cx-ink);
     }
     .cx--geo .cx-nav .cx-n--current .cx-dot {
@@ -636,62 +700,53 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
       transform: translate(-50%, -50%) scale(1);
     }
   }
-
-  /* ===== Popover: always lands in the constellation's empty centre. ===== */
-  .cx-pop {
-    position: fixed;
-    margin: 0;
-    transform: translate(-50%, -50%);
-    width: min(360px, 90vw);
-    padding: var(--space-6, 24px);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-    color: var(--color-text);
-    box-shadow: var(--shadow-lg);
-  }
-  .cx-pop-cat {
-    margin: 0 0 6px;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    color: var(--color-text-secondary);
-  }
-  .cx-pop-t {
-    margin: 0 0 8px;
-    font-size: var(--font-size-lg);
-    font-weight: 700;
-    line-height: 1.25;
-  }
-  .cx-pop-blurb {
-    margin: 0 0 16px;
-    font-size: var(--font-size-sm);
-    line-height: 1.5;
-    color: var(--color-text-secondary);
-  }
-  .cx-pop-go {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 600;
-    color: var(--color-brand-primary);
-    text-decoration: none;
-  }
-  .cx-pop-go:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .cx-pop-go:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
-    border-radius: var(--radius-sm);
-  }
 </style>
 
 <script>
   /**
-   * Popup + reveal wiring. Everything degrades: without this script every node
-   * is a plain link and the CSS never hides anything (the js-anim guard).
+   * Modal + reveal wiring. Everything degrades: without this script every node is a plain link and the CSS never
+   * hides anything (the js-anim guard).
    */
+  import {
+    createConstellationModal,
+    isPlainPrimaryClick,
+    type ModalTarget,
+  } from './constellation-modal';
+
+  /** The solution modal (constellation-modal.ts); its island loads on the first click. */
+  const setupModal = (root: HTMLElement, dataEl: HTMLElement) => {
+    let opener: HTMLElement | null = null;
+    const modal = createConstellationModal({
+      load: async () => {
+        const { mountModal } = await import('../live/constellation-modal-mount');
+        return mountModal(JSON.parse(dataEl.textContent ?? '{}'), () => modal.close());
+      },
+      pushHistory: () => history.pushState({ cxModal: true }, ''),
+      backHistory: () => history.back(),
+      focusNode: () => opener?.focus(),
+      navigate: (href) => window.location.assign(href),
+    });
+
+    root.addEventListener('click', (ev) => {
+      const a = (ev.target as HTMLElement).closest<HTMLAnchorElement>('a.cx-n');
+      if (!a || !isPlainPrimaryClick(ev)) return;
+      const d = a.dataset;
+      const target: ModalTarget = {
+        slug: d.trackDest ?? '',
+        label: a.querySelector('.cx-lbl')?.textContent ?? '',
+        href: a.getAttribute('href') ?? '#',
+        category: d.catLabel ?? '',
+        blurb: d.blurb ?? '',
+        video: d.video !== undefined,
+        chat: d.chat !== undefined,
+      };
+      if (!modal.click(target)) return;
+      ev.preventDefault();
+      opener = a;
+    });
+    window.addEventListener('popstate', () => modal.onPop());
+  };
+
   const setup = (root: HTMLElement) => {
     if (root.dataset.cxInit) return;
     root.dataset.cxInit = '1';
@@ -710,51 +765,8 @@ const popTitleId = `cx-pop-t-${preset}-${currentSlug ?? slugs.length}`;
     );
     io.observe(root);
 
-    const pop = root.querySelector<HTMLElement>('.cx-pop');
-    if (!pop || typeof pop.showPopover !== 'function') return;
-
-    let invoker: HTMLElement | null = null;
-
-    root.addEventListener('click', (ev) => {
-      // Popup only where the constellation presentation is active. A coarse
-      // primary pointer (touch) navigates directly instead; keyboard-only
-      // devices report `pointer: none` and keep the popup, which is
-      // focus-managed and Escape-dismissable.
-      if (!matchMedia('(min-width: 1200px)').matches || matchMedia('(pointer: coarse)').matches)
-        return;
-      const a = (ev.target as HTMLElement).closest<HTMLAnchorElement>('a.cx-n[data-blurb]');
-      if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
-      ev.preventDefault();
-      invoker = a;
-      const set = (sel: string, text: string) => {
-        const el = pop.querySelector(sel);
-        if (el) el.textContent = text;
-      };
-      set('.cx-pop-cat', a.dataset.catLabel ?? '');
-      set('.cx-pop-t', a.querySelector('.cx-lbl')?.textContent ?? '');
-      set('.cx-pop-blurb', a.dataset.blurb ?? '');
-      pop.querySelector<HTMLAnchorElement>('.cx-pop-go')?.setAttribute(
-        'href',
-        a.getAttribute('href') ?? '#'
-      );
-      // Land in the permanent empty centre of this instance's stage.
-      const stage = root.querySelector('.cx-stage')?.getBoundingClientRect();
-      if (stage) {
-        pop.style.left = `${stage.left + stage.width / 2}px`;
-        pop.style.top = `${Math.max(140, Math.min(window.innerHeight - 140, stage.top + stage.height / 2))}px`;
-      }
-      pop.showPopover();
-    });
-
-    pop.addEventListener('toggle', (ev) => {
-      const state = (ev as ToggleEvent).newState;
-      if (state === 'open') {
-        pop.querySelector<HTMLAnchorElement>('.cx-pop-go')?.focus();
-      } else {
-        invoker?.focus();
-        invoker = null;
-      }
-    });
+    const dataEl = root.querySelector<HTMLElement>('script[data-cx-modal-data]');
+    if (dataEl) setupModal(root, dataEl);
   };
 
   const initAll = () => document.querySelectorAll<HTMLElement>('[data-cx]').forEach(setup);

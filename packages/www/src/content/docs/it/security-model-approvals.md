@@ -1,0 +1,87 @@
+---
+title: "Modello di sicurezza: approvazioni, cambio della chiave e ripristino"
+description: "I ruoli delle passkey, come vengono approvati i comandi pericolosi, cosa succede quando cambia la chiave dell'organizzazione e cosa è recuperabile."
+category: Guides
+tags:
+  - security
+  - account
+subcategory: account
+order: 14.3
+language: it
+sourceHash: "ed66a23f2d519ccb"
+sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
+---
+
+# Modello di sicurezza: approvazioni, cambio della chiave e ripristino
+
+Questa pagina tratta le passkey che sbloccano e approvano, le modalità di approvazione dei comandi pericolosi, il cambio della chiave e il ripristino. Il modello più ampio è in [Modello di sicurezza](/it/docs/security-model).
+
+## Ruoli delle passkey
+
+| Ruolo | Passkey | Scopo |
+|---|---|---|
+| Chiave di sblocco | Una passkey con PRF: una chiave di sicurezza, un telefono, iCloud Keychain, Google Password Manager, 1Password | Apre la configurazione |
+| Chiave di approvazione | Qualsiasi passkey, Bitwarden compreso | Firma le approvazioni; non apre mai la configurazione |
+
+Per impostazione predefinita una passkey svolge entrambi i compiti quando può sbloccare. Un membro o l'organizzazione può richiedere una chiave di approvazione separata. Ogni membro conserva il codice di ripristino e una seconda chiave di sblocco.
+
+## Approvazioni
+
+- **Safe mode (predefinita).** Un tocco per ogni comando pericoloso. Ogni approvazione firma esattamente quel comando ed è valida una sola volta.
+- **Consenti a proprio rischio.** Lo abilita l'organizzazione (disattivato per impostazione predefinita). Un membro lo attiva per un periodo da 15 minuti a 8 ore, un banner resta visibile mentre è attivo e termina quando la configurazione si blocca.
+- **Non coperti.** I repository grand e le eliminazioni di interi repository chiedono conferma anche mentre Consenti a proprio rischio è attivo, e Consenti a proprio rischio non copre i comandi che un'IA propone. L'IA ti chiede conferma prima di alcuni passaggi, e altri passaggi possono partire senza una domanda.
+- **Routine pianificate.** Controlli di sicurezza, backup e controlli di salute applicano solo i tipi di correzione pre-approvati da un admin, sulle macchine e sui repository approvati. Qualsiasi altra cosa attende una persona.
+
+## Quali comandi chiedono una passkey
+
+Nella console web, questi comandi chiedono una passkey. Tutti gli altri vengono eseguiti senza. Un'anteprima (`--dry-run`, o un comando che mostra solo un'anteprima finché non viene indicato `--apply`) non modifica nulla e non richiede alcuna passkey.
+
+| Area | Comandi |
+|---|---|
+| Repository | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Backup | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Macchine | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Cluster e datastore | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Configurazione e cassaforte | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Altro | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Alcuni comandi la chiedono solo in certi casi:
+
+- **Su un repository originale, non su una copia:** `repo merge` e `repo pull`.
+- **Con un'opzione che acquista una macchina:** `repo push --provision` e `repo migrate --provision`.
+- **Con un'opzione che elimina dati:** `ops up --discard-snapshots` e `ops up --discard-disks`.
+- **Con una password per il primo accesso a una macchina:** `machine add --password`.
+
+L'elenco dice come si conferma un comando, e non che ogni comando possa essere eseguito nella console web.
+
+## Cambio della chiave
+
+Cambiare la chiave dell'organizzazione ha quattro effetti:
+
+1. Ogni membro attuale di cui l'admin ha confrontato il codice riceve la nuova chiave.
+2. Ogni configurazione e la sua cronologia vengono ricifrate con la nuova chiave.
+3. Il segreto proprio del server viene sostituito.
+4. Ai membri rimossi non arriva nulla.
+
+Si confrontano due codici per telefono o di persona: l'admin scrive il codice di ogni membro, e ogni membro scrive il codice della cassaforte prima che la nuova chiave venga usata. Il server non mostra nessuno dei due. In alternativa, un'organizzazione può invitare di nuovo tutti i membri dopo un cambio di chiave.
+
+## Cosa è recuperabile
+
+![Percorsi di sblocco e ripristino](/img/security-unlock-recovery.svg)
+
+| Situazione | Ripristino |
+|---|---|
+| Dispositivo perso | Sblocca con la seconda chiave di sblocco, poi aggiungi un sostituto |
+| Chiavi di sblocco perse | Sblocca con il kit di ripristino, poi registra una nuova chiave di sblocco |
+| Kit perso | Rigeneralo da una chiave di sblocco funzionante; la vecchia stampa smette di funzionare |
+| Tutto perso | Un proprietario o admin riaggiunge il membro |
+| L'ultimo titolare di chiavi perde tutto | Non recuperabile, ed è per questo che si chiedono una seconda chiave di sblocco e un secondo titolare di chiavi |
+| Membro rimosso | Le sue chiavi e i suoi token vengono eliminati subito |
+
+Il server rifiuta l'eliminazione di una chiave di sblocco, la rimozione di un membro o l'uscita di un membro che lascerebbe meno di due titolari di chiavi e nessun codice di ripristino.
+
+## Correlati
+
+- [Modello di sicurezza](/it/docs/security-model)
+- [Avvisi di sicurezza](/it/docs/security-advisories#approvals)
+- [Sicurezza degli agenti IA](/it/docs/ai-agents-safety)

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -54,8 +54,10 @@
     }
   },
   "files": {
+    "maxSize": 4194304,
     "includes": [
       "scripts/**/*.js",
+      "scripts/**/*.mjs",
       "scripts/**/*.cjs",
       "scripts/**/*.ts",
       "packages/**/*.ts",
@@ -64,6 +66,8 @@
       "packages/**/*.mjs",
       "packages/**/*.cjs",
       "packages/www/scripts/**/*.js",
+      "packages/mobile/e2e/scripts/**/*.js",
+      "!packages/mobile/e2e/scripts/totp.js",
       "packages/locales/*.js",
       "packages/www/public/**/*.js",
       ".ci/**/*.js",
@@ -73,6 +77,7 @@
       "vitest.config.mjs",
       "eslint-rules/**/*.js",
       "workers/**/*.ts",
+      "workers/**/*.mjs",
       ".github/actions/**/*.js",
       "packages/**/*.json",
       "packages/**/*.css",
@@ -116,16 +121,18 @@
       "private/account/e2e/tests/**/*.ts",
       "private/account/e2e/scripts/**/*.ts",
       "private/account/e2e/playwright.config.ts",
+      "private/account/e2e/docs-shots/**/*.ts",
       "private/account/web/src/**/*.ts",
       "private/account/web/src/**/*.tsx",
-      "private/account/web/src/**/*.css"
+      "private/account/web/src/**/*.css",
+      "!!private/ai-lab"
     ],
     "ignoreUnknown": true
   },
   "plugins": [
     {
       "path": "biome-plugins/no-d1-transaction.grit",
-      "includes": ["**/private/account/**"]
+      "includes": ["**/private/account/**", "!**/private/account/web/**"]
     },
     {
       "path": "biome-plugins/no-route-db-dynamic-import.grit",
@@ -163,6 +170,199 @@
       }
     },
     {
+      "includes": [
+        "private/account/web/src/**/*.tsx",
+        "!private/account/web/src/components/ui/**",
+        "!private/account/web/src/**/__tests__/**",
+        "!private/account/web/src/**/*.test.tsx",
+        "!private/account/web/src/test/**",
+        "!private/account/web/src/components/PartnerOffersSection.tsx",
+        "!private/account/web/src/components/ai/timeline/Cards.tsx",
+        "!private/account/web/src/components/config-editor/MergeConflictsDialog.tsx",
+        "!private/account/web/src/components/config-editor/ReviewChangesDialog.tsx",
+        "!private/account/web/src/components/config/RecoveryUsageTable.tsx",
+        "!private/account/web/src/components/console/StepTimingPanel.tsx",
+        "!private/account/web/src/components/forensics/TopDestinations.tsx",
+        "!private/account/web/src/pages/ConfigKeySlots.tsx",
+        "!private/account/web/src/pages/__crawl-controls/index.tsx",
+        "!private/account/web/src/pages/partner/offer/components/CashTiming.tsx",
+        "!private/account/web/src/pages/partner/offer/components/TermTable.tsx",
+        "!private/account/web/src/pages/partner/offer/proposal/ProposalSections.tsx",
+        "!private/account/web/src/pages/partner/offer/sections/CapacitySection.tsx",
+        "!private/account/web/src/pages/partner/offer/sections/PartnerDiscountSection.tsx",
+        "!private/account/web/src/pages/partner/offer/sections/ServiceSection.tsx",
+        "!private/account/web/src/pages/partner/offer/sections/SetupSection.tsx"
+      ],
+      "plugins": ["biome-plugins/no-raw-table.grit"]
+    },
+    {
+      "includes": [
+        "private/account/web/src/**/*.tsx",
+        "!private/account/web/src/components/ui/**",
+        "!private/account/web/src/**/__tests__/**",
+        "!private/account/web/src/**/*.test.tsx",
+        "!private/account/web/src/test/**",
+        "!private/account/web/src/components/EligibilityCard.tsx",
+        "!private/account/web/src/components/ai/chat/ShareDialog.tsx",
+        "!private/account/web/src/components/ai/speech/SpeechInput.tsx",
+        "!private/account/web/src/components/ai/unattended/UnattendedWindowOption.tsx",
+        "!private/account/web/src/components/config-editor/fields.tsx",
+        "!private/account/web/src/components/console/DangerousAllowBanner.tsx",
+        "!private/account/web/src/components/console/ForensicsLevelCard.tsx",
+        "!private/account/web/src/components/console/ai-providers/EffortField.tsx",
+        "!private/account/web/src/components/console/ai-providers/ProfileForm.tsx",
+        "!private/account/web/src/components/data-table/DataTable.tsx",
+        "!private/account/web/src/components/forensics/DiffPanel.tsx",
+        "!private/account/web/src/components/stack-labels/StackLabelPanel.tsx",
+        "!private/account/web/src/pages/Activity.tsx",
+        "!private/account/web/src/pages/Authorize.tsx",
+        "!private/account/web/src/pages/ConfigMembers.tsx",
+        "!private/account/web/src/pages/MachineSlots.tsx",
+        "!private/account/web/src/pages/Subscription.tsx",
+        "!private/account/web/src/pages/Support.tsx",
+        "!private/account/web/src/pages/admin/Campaigns.tsx",
+        "!private/account/web/src/pages/admin/ContactSubmissions.tsx",
+        "!private/account/web/src/pages/admin/CreateSubscription.tsx",
+        "!private/account/web/src/pages/admin/FeedbackReports.tsx",
+        "!private/account/web/src/pages/admin/FunnelCard.tsx",
+        "!private/account/web/src/pages/admin/PartnerDetail.tsx",
+        "!private/account/web/src/pages/admin/QuestionBank.tsx",
+        "!private/account/web/src/pages/admin/SecurityIncidents.tsx",
+        "!private/account/web/src/pages/admin/SubscriptionDetail.tsx",
+        "!private/account/web/src/pages/admin/advisories/AdvisoryEditor.tsx",
+        "!private/account/web/src/pages/advisories/settings/AdvisorySettingsCard.tsx",
+        "!private/account/web/src/pages/advisories/settings/TeamChecksCard.tsx",
+        "!private/account/web/src/pages/partner/DealRegister.tsx",
+        "!private/account/web/src/pages/partner/Offers.tsx",
+        "!private/account/web/src/pages/partner/Team.tsx",
+        "!private/account/web/src/pages/partner/offer/sections/ServiceSection.tsx",
+        "!private/account/web/src/pages/partner/offer/sections/SetupSection.tsx"
+      ],
+      "plugins": ["biome-plugins/no-raw-select.grit"]
+    },
+    {
+      "includes": [
+        "private/account/web/src/**/*.tsx",
+        "!private/account/web/src/components/ui/**",
+        "!private/account/web/src/**/__tests__/**",
+        "!private/account/web/src/**/*.test.tsx",
+        "!private/account/web/src/test/**",
+        "!private/account/web/src/components/ai/feedback/ContextNoteCard.tsx",
+        "!private/account/web/src/components/ai/unattended/DangerConsentCheckbox.tsx",
+        "!private/account/web/src/components/ai/unattended/UnattendedWindowOption.tsx",
+        "!private/account/web/src/components/config/ApprovalKeySettings.tsx",
+        "!private/account/web/src/components/config/SetupMethodChooser.tsx",
+        "!private/account/web/src/components/config/keys/KeyChangeWizard.tsx",
+        "!private/account/web/src/components/console/ai-providers/ModelPolicyCard.tsx",
+        "!private/account/web/src/components/legal/TermsConsent.tsx",
+        "!private/account/web/src/components/org-security/LevelPicker.tsx",
+        "!private/account/web/src/components/org-security/TtlFloors.tsx",
+        "!private/account/web/src/components/scope-picker/ScopePicker.tsx",
+        "!private/account/web/src/pages/ConfigMembers.tsx",
+        "!private/account/web/src/pages/Notifications.tsx",
+        "!private/account/web/src/pages/Settings.tsx",
+        "!private/account/web/src/pages/admin/advisories/AdvisoryEditor.tsx",
+        "!private/account/web/src/pages/admin/advisories/ConsentMarks.tsx",
+        "!private/account/web/src/pages/advisories/settings/AdvisorySettingsCard.tsx",
+        "!private/account/web/src/pages/partner/Profile.tsx",
+        "!private/account/web/src/pages/partner/offer/sections/SetupSection.tsx"
+      ],
+      "plugins": ["biome-plugins/no-raw-checkbox.grit"]
+    },
+    {
+      "includes": [
+        "private/account/web/src/**/*.tsx",
+        "!private/account/web/src/components/ui/**",
+        "!private/account/web/src/**/__tests__/**",
+        "!private/account/web/src/**/*.test.tsx",
+        "!private/account/web/src/test/**",
+        "!private/account/web/src/components/AchievementsCard.tsx",
+        "!private/account/web/src/components/NoticeBell.tsx",
+        "!private/account/web/src/components/ProgramChooserModal.tsx",
+        "!private/account/web/src/components/ReauthStep.tsx",
+        "!private/account/web/src/components/SecurityIncidentBanner.tsx",
+        "!private/account/web/src/components/ai/automated/AutomatedSection.tsx",
+        "!private/account/web/src/components/ai/chat/AttachPicker.tsx",
+        "!private/account/web/src/components/ai/chat/Composer.tsx",
+        "!private/account/web/src/components/ai/chat/ConversationHistory.tsx",
+        "!private/account/web/src/components/ai/chat/FeedbackInterviewChip.tsx",
+        "!private/account/web/src/components/ai/chat/SessionRunsPanel.tsx",
+        "!private/account/web/src/components/ai/pages/AskBar.tsx",
+        "!private/account/web/src/components/ai/tasks/TaskPills.tsx",
+        "!private/account/web/src/components/ai/timeline/NextSteps.tsx",
+        "!private/account/web/src/components/ai/timeline/SecretChip.tsx",
+        "!private/account/web/src/components/config-editor/ConfigOutline.tsx",
+        "!private/account/web/src/components/config-editor/NodeDetail.tsx",
+        "!private/account/web/src/components/config-editor/PointerCrumbs.tsx",
+        "!private/account/web/src/components/config-editor/fields.tsx",
+        "!private/account/web/src/components/config/ApproverList.tsx",
+        "!private/account/web/src/components/config/ConfigIsolationSettings.tsx",
+        "!private/account/web/src/components/config/ConfigPicker.tsx",
+        "!private/account/web/src/components/config/SetupMethodChooser.tsx",
+        "!private/account/web/src/components/console/Combobox.tsx",
+        "!private/account/web/src/components/console/FieldInfo.tsx",
+        "!private/account/web/src/components/console/RefBuilder.tsx",
+        "!private/account/web/src/components/console/StepBreakdown.tsx",
+        "!private/account/web/src/components/console/StepTimingPanel.tsx",
+        "!private/account/web/src/components/console/palette/PaletteTabs.tsx",
+        "!private/account/web/src/components/console/runs/RunBlock.tsx",
+        "!private/account/web/src/components/console/runs/RunFilters.tsx",
+        "!private/account/web/src/components/console/runs/RunPanel.tsx",
+        "!private/account/web/src/components/console/runs/RunStatusBar.tsx",
+        "!private/account/web/src/components/data-table/DataTable.tsx",
+        "!private/account/web/src/components/data-table/RowMenu.tsx",
+        "!private/account/web/src/components/header-bar/HeaderBar.tsx",
+        "!private/account/web/src/components/legal/TermsGate.tsx",
+        "!private/account/web/src/components/settings/CodeTooltip.tsx",
+        "!private/account/web/src/components/sidebar/AdminBanner.tsx",
+        "!private/account/web/src/components/study/ArchitectureDiagram.tsx",
+        "!private/account/web/src/components/study/FlashcardDeck.tsx",
+        "!private/account/web/src/components/study/ObjectionRoleplay.tsx",
+        "!private/account/web/src/components/study/SpotTheMistake.tsx",
+        "!private/account/web/src/pages/Authorize.tsx",
+        "!private/account/web/src/pages/ConfigIsolation.tsx",
+        "!private/account/web/src/pages/ConfigMemberAccept.tsx",
+        "!private/account/web/src/pages/ConfigMembers.tsx",
+        "!private/account/web/src/pages/ConfigRemote.tsx",
+        "!private/account/web/src/pages/ConfigSetup.tsx",
+        "!private/account/web/src/pages/Login.tsx",
+        "!private/account/web/src/pages/MagicLinkVerify.tsx",
+        "!private/account/web/src/pages/__crawl-controls/index.tsx",
+        "!private/account/web/src/pages/console/AiChat.tsx",
+        "!private/account/web/src/pages/console/ConfigEditor.tsx",
+        "!private/account/web/src/pages/partner/Drill.tsx",
+        "!private/account/web/src/pages/partner/exam/QuestionPalette.tsx",
+        "!private/account/web/src/pages/partner/offer/sections/CapacitySection.tsx",
+        "!private/account/web/src/pages/partner/offer/sections/FeatureCutsSection.tsx",
+        "!private/account/web/src/pages/partner/offer/sections/ServiceSection.tsx",
+        "!private/account/web/src/pages/partner/offer/sections/SetupSection.tsx"
+      ],
+      "plugins": ["biome-plugins/no-raw-button.grit"]
+    },
+    {
+      "includes": [
+        "private/account/web/src/**/*.tsx",
+        "!private/account/web/src/components/ui/**",
+        "!private/account/web/src/**/__tests__/**",
+        "!private/account/web/src/**/*.test.tsx",
+        "!private/account/web/src/test/**",
+        "!private/account/web/src/components/QrCode.tsx",
+        "!private/account/web/src/components/ReauthStep.tsx",
+        "!private/account/web/src/components/ai/chat/ChatShell.tsx",
+        "!private/account/web/src/components/config-editor/ConfigOutline.tsx",
+        "!private/account/web/src/components/config/SetupMethodChooser.tsx",
+        "!private/account/web/src/components/console/StepList.tsx",
+        "!private/account/web/src/pages/ConfigMemberAccept.tsx",
+        "!private/account/web/src/pages/ConfigRemote.tsx",
+        "!private/account/web/src/pages/ConfigSetup.tsx",
+        "!private/account/web/src/pages/__crawl-controls/index.tsx",
+        "!private/account/web/src/pages/partner/exam/Confetti.tsx",
+        "!private/account/web/src/pages/partner/exam/ScoreGauge.tsx",
+        "!private/account/web/src/pages/partner/offer/sections/PartnerDiscountSection.tsx"
+      ],
+      "plugins": ["biome-plugins/no-inline-style-prop.grit"]
+    },
+    {
       "includes": ["private/account/web/src/hooks/**/*.ts"],
       "linter": {
         "rules": {
@@ -173,13 +373,24 @@
       }
     },
     {
-      "includes": ["packages/cli/tests/**/*.ts"],
-      "assist": {
-        "actions": {
-          "source": {
-            "organizeImports": {
-              "level": "off"
-            }
+      "includes": [
+        "private/account/web/src/lib/signed-in-hint.ts",
+        "private/account/web/src/api/__tests__/client-signed-in-hint.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noDocumentCookie": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["private/account/web/src/pages/join/SignStep.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noNoninteractiveTabindex": "off"
           }
         }
       }
@@ -197,7 +408,12 @@
       }
     },
     {
-      "includes": ["**", "!private/account/**", "!packages/shared/src/**/__tests__/**"],
+      "includes": [
+        "**",
+        "!private/account/**",
+        "!packages/shared/src/**/__tests__/**",
+        "!packages/ai-knowledge/src/schema.ts"
+      ],
       "plugins": [
         "biome-plugins/no-constant-alias.grit",
         "biome-plugins/no-ant-css-var.grit",
@@ -302,7 +518,10 @@
             "noMisusedPromises": "error",
             "useNullishCoalescing": "error",
             "useIncludes": "error",
-            "useStringStartsEndsWith": "error",
+            "useStringStartsEndsWith": {
+              "level": "error",
+              "fix": "none"
+            },
             "useRegexpExec": "error"
           },
           "style": {

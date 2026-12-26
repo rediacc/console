@@ -1,0 +1,15 @@
+{
+  "EDGE_CASES": [
+    {"//": "Refused: the 2026-11-27 command as it ran, and each wrapper alone."},
+    ["the 2026-11-27 command: timeout and tail", "PYTHONPATH=.ci timeout 100 python3 -m rediacc_ci.ops.reset_bench --yes 2>&1 | tail -4"],
+    ["timeout alone", "timeout 100 python3 -m rediacc_ci.ops.reset_bench --yes"],
+    ["tail alone", "python3 -m rediacc_ci.ops.reset_bench --yes 2>&1 | tail -n 4"],
+    ["output to /dev/null", "python3 -m rediacc_ci.ops.reset_bench --yes > /dev/null 2>&1"],
+    ["bws_env exec piped to head", "python3 -m rediacc_ci.core.bws_env exec --profile reset-bench-eu -- python3 -m rediacc_ci.ops.reset_bench --yes | head -3"],
+    {"//": "Admitted: a plain run, output to a file, a dry run under timeout, and commands that only name the module."},
+    ["a plain run", "PYTHONPATH=.ci python3 -m rediacc_ci.ops.reset_bench --region us --yes"],
+    ["output to a file", "python3 -m rediacc_ci.ops.reset_bench --yes > w.log 2>&1; tail -4 w.log"],
+    ["a dry run under timeout", "timeout 100 python3 -m rediacc_ci.ops.reset_bench --dry-run | tail -3"],
+    ["a grep naming the module", "grep -n reset_bench .ci/rediacc_ci/ops/*.py | head -3"]
+  ]
+}

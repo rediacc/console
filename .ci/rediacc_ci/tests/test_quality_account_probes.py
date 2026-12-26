@@ -14,8 +14,14 @@ WHAT IS WORTH TESTING HERE is the pieces whose exact SHAPE decides whether the g
 `historical_capture` is compared against the real bash rather than against a remembered description of it.
 """
 
+import gc
+import http.client
+import os
 import pathlib
+import signal
 import socket
+
+import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.quality import account_probes as ap
@@ -103,6 +109,70 @@ def test_the_real_probe_reads_a_closed_port_as_dead_and_a_live_one_as_alive() ->
     finally:
         server.kill()
         server.wait()
+
+
+def _spied_listener_dirs(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    made: list[str] = []
+    real = ap.tempfile.mkdtemp
+
+    def spy(*args, **kwargs):
+        made.append(real(*args, **kwargs))
+        return made[-1]
+
+    monkeypatch.setattr(ap.tempfile, "mkdtemp", spy)
+    return made
+
+
+def test_the_listener_serves_its_own_empty_directory_not_the_working_directory() -> None:
+    """Review d7d143dd.1: a probe of `/` lists an empty directory; with `--directory` dropped it would list the checkout."""
+    port = _free_port()
+    server = ap.start_listener(port)
+    try:
+        assert ap.listener_ready(port) is True
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        conn.request("GET", "/")
+        body = conn.getresponse().read().decode()
+        conn.close()
+        assert "Directory listing for /" in body
+        assert "package.json" not in body, body[:300]
+        assert "run.sh" not in body, body[:300]
+    finally:
+        server.kill()
+        server.wait()
+
+
+def test_a_failed_launch_removes_the_served_directory(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Review d7d143dd.3: `Popen` raising after `mkdtemp` leaves no `account-probes-listener-*` directory behind."""
+    made = _spied_listener_dirs(monkeypatch)
+
+    def boom(*_args, **_kwargs):
+        raise OSError("cannot start")
+
+    monkeypatch.setattr(ap.subprocess, "Popen", boom)
+    with pytest.raises(OSError, match="cannot start"):
+        ap.start_listener(_free_port())
+    assert made
+    assert not pathlib.Path(made[0]).exists()
+
+
+@pytest.mark.filterwarnings(
+    "ignore::pytest.PytestUnraisableExceptionWarning", "ignore::ResourceWarning"
+)
+def test_a_dropped_process_object_leaves_the_served_directory_in_place(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Review d7d143dd.2: the directory goes at interpreter exit, not when the process object is collected, so a running listener never serves a missing directory."""
+    made = _spied_listener_dirs(monkeypatch)
+    port = _free_port()
+    server = ap.start_listener(port)
+    pid = server.pid
+    try:
+        del server
+        gc.collect()
+        assert pathlib.Path(made[0]).is_dir()
+    finally:
+        os.kill(pid, signal.SIGKILL)
+        os.waitpid(pid, 0)
 
 
 def test_the_defective_fixture_reads_a_closed_port_as_alive(tmp_path: pathlib.Path) -> None:

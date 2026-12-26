@@ -1,10 +1,10 @@
 import { resolveRequiredDirOption } from './i18n/shared/require-path-option.js';
 import {
-  ROOT_DIR,
   getResources,
   getStringValue,
   hasPath,
   isNotTranslationKey,
+  ROOT_DIR,
   splitKey,
 } from './translation-helpers.js';
 
@@ -149,6 +149,22 @@ function hasTranslationCallee(tBindings, node) {
   );
 }
 
+const PLURAL_SUFFIXES = ['zero', 'one', 'two', 'few', 'many', 'other'];
+
+/** True when t()'s options carry a `count`, which makes i18next look the key up as `key_one`, `key_other` and the other plural forms. */
+const hasCountOption = (node) => {
+  if (node?.type !== 'ObjectExpression') return false;
+  return node.properties.some((prop) => {
+    if (prop.type !== 'Property') return false;
+    const keyName = prop.key.type === 'Identifier' ? prop.key.name : prop.key.value;
+    return keyName === 'count';
+  });
+};
+
+/** The key's path with each plural suffix on the last segment. */
+const pluralSegments = (segments) =>
+  PLURAL_SUFFIXES.map((suffix) => [...segments.slice(0, -1), `${segments.at(-1)}_${suffix}`]);
+
 function checkTranslationCall(env, node) {
   const { context, tBindings, resources, ignoreDefaultValue } = env;
   if (!hasTranslationCallee(tBindings, node)) return;
@@ -172,7 +188,8 @@ function checkTranslationCall(env, node) {
   const segments = keyPath.split('.').filter(Boolean);
   if (segments.length === 0) return;
 
-  const exists = namespaces.some((ns) => hasPath(resources.get(ns), segments));
+  const forms = hasCountOption(optionArg) ? [segments, ...pluralSegments(segments)] : [segments];
+  const exists = namespaces.some((ns) => forms.some((form) => hasPath(resources.get(ns), form)));
   if (!exists) {
     context.report({
       node: keyNode,

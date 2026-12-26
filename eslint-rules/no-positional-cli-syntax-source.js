@@ -17,11 +17,11 @@
  */
 
 import fs from 'node:fs';
-import { COMMAND_TREE_PATH } from './lib/paths.js';
 import {
   EXEMPT_COMMAND_PREFIXES as SHARED_EXEMPT_PREFIXES,
   FREEFORM_ARG_COMMAND_PATHS as SHARED_FREEFORM,
 } from './lib/cli-exempt-lists.js';
+import { COMMAND_TREE_PATH } from './lib/paths.js';
 
 const FREEFORM_ARG_COMMAND_PATHS = new Set(SHARED_FREEFORM);
 

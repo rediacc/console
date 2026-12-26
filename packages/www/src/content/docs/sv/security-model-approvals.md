@@ -1,0 +1,86 @@
+---
+title: "Säkerhetsmodell: godkännanden, nyckelbyte och återställning"
+description: Rollerna för passkeys, hur farliga kommandon godkänns, vad som händer när organisationsnyckeln byts och vad som går att återställa.
+category: Guides
+tags:
+  - security
+  - account
+subcategory: account
+order: 14.3
+language: sv
+sourceHash: "ed66a23f2d519ccb"
+---
+
+# Säkerhetsmodell: godkännanden, nyckelbyte och återställning
+
+Den här sidan tar upp de passkeys som låser upp och godkänner, godkännandelägena för farliga kommandon, nyckelbytet och återställningen. Den bredare modellen finns i [Säkerhetsmodell](/sv/docs/security-model).
+
+## Roller för passkeys
+
+| Roll | Passkey | Syfte |
+|---|---|---|
+| Upplåsningsnyckel | En passkey med PRF: en säkerhetsnyckel, en telefon, iCloud Keychain, Google Password Manager, 1Password | Öppnar konfigurationen |
+| Godkännandenyckel | Vilken passkey som helst, även Bitwarden | Signerar godkännanden och öppnar aldrig konfigurationen |
+
+Som standard gör en passkey båda om den kan låsa upp. En medlem eller organisationen kan kräva en separat godkännandenyckel. Varje medlem sparar återställningskoden och en andra upplåsningsnyckel.
+
+## Godkännanden
+
+- **Säkert läge (standard).** Ett tryck per farligt kommando. Varje godkännande signerar exakt det kommandot och är giltigt en gång.
+- **Tillåt farliga åtgärder.** Organisationen aktiverar det (avstängt som standard). En medlem slår på det i 15 minuter till 8 timmar, en banner visas medan det är på, och det upphör när konfigurationen låses.
+- **Omfattas inte.** Grand-repositoryn och borttagningar av hela repositoryn frågar även när Tillåt farliga åtgärder är på, och Tillåt farliga åtgärder omfattar inte kommandon som en AI föreslår. AI:n frågar medlemmen före vissa steg, och andra steg kan köras utan fråga.
+- **Schemalagda rutiner.** Säkerhetskontroller, säkerhetskopieringar och hälsokontroller tillämpar bara de typer av åtgärder som en administratör har förhandsgodkänt, på de godkända maskinerna och repositoryna. Allt annat väntar på en person.
+
+## Vilka kommandon ber om en passkey
+
+I webbkonsolen ber de här kommandona om en passkey. Alla andra kommandon körs utan. En förhandsvisning (`--dry-run`, eller ett kommando som bara förhandsvisar tills `--apply` anges) ändrar ingenting och kräver ingen passkey.
+
+| Område | Kommandon |
+|---|---|
+| Repositoryn | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Säkerhetskopior | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Maskiner | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Kluster och datalager | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Konfiguration och valv | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Övrigt | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Vissa kommandon ber om den bara i särskilda fall:
+
+- **På ett ursprungligt repository, inte på en kopia:** `repo merge` och `repo pull`.
+- **Med ett alternativ som köper en maskin:** `repo push --provision` och `repo migrate --provision`.
+- **Med ett alternativ som kasserar data:** `ops up --discard-snapshots` och `ops up --discard-disks`.
+- **Med ett lösenord för den första inloggningen på en maskin:** `machine add --password`.
+
+Listan visar hur ett kommando bekräftas, och inte att alla kommandon kan köras i webbkonsolen.
+
+## Nyckelbyte
+
+Ett byte av organisationsnyckeln har fyra effekter:
+
+1. Varje nuvarande medlem vars kod administratören har jämfört får den nya nyckeln.
+2. Alla konfigurationer och deras historik krypteras om med den nya nyckeln.
+3. Serverns egen hemlighet ersätts.
+4. Borttagna medlemmar får ingenting.
+
+Två koder jämförs i ett samtal eller på plats: administratören skriver in varje medlems kod, och varje medlem skriver in valvkoden innan den nya nyckeln används. Servern visar ingen av koderna. En organisation kan i stället bjuda in alla medlemmar på nytt efter ett nyckelbyte.
+
+## Vad som går att återställa
+
+![Vägar för upplåsning och återställning](/img/security-unlock-recovery.svg)
+
+| Situation | Återställning |
+|---|---|
+| Förlorad enhet | Lås upp med den andra upplåsningsnyckeln och lägg sedan till en ersättare |
+| Förlorade upplåsningsnycklar | Lås upp med återställningskitet och registrera sedan en ny upplåsningsnyckel |
+| Förlorat kit | Skapa det på nytt med en fungerande upplåsningsnyckel. Den gamla utskriften slutar fungera |
+| Allt förlorat | En ägare eller administratör lägger till medlemmen igen |
+| Den sista nyckelinnehavaren förlorar allt | Går inte att återställa, och därför efterfrågas en andra upplåsningsnyckel och en andra nyckelinnehavare |
+| Medlem borttagen | Medlemmens nycklar och tokens försvinner direkt |
+
+Servern nekar att en upplåsningsnyckel tas bort, att en medlem tas bort eller att en medlem lämnar, om det därefter skulle finnas färre än två nyckelinnehavare och ingen återställningskod.
+
+## Relaterat
+
+- [Säkerhetsmodell](/sv/docs/security-model)
+- [Säkerhetsmeddelanden](/sv/docs/security-advisories#approvals)
+- [Säkerhet för AI-agenter](/sv/docs/ai-agents-safety)

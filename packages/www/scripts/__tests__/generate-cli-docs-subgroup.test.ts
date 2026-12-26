@@ -10,8 +10,8 @@ const cliJsonPath = fileURLToPath(
 describe('generate-cli-docs: a sub-group with an action of its own', () => {
   const doc = generate('en', JSON.parse(fs.readFileSync(cliJsonPath, 'utf-8'))) as string;
 
+  // `server licence <domain>` was the third case until the reshape split it into `server cert apply` and `server cert mint`, leaving `cert` with no action of its own.
   it.each([
-    ['licence', 'rdc server licence <domain> [options]'],
     ['replicate', 'rdc repo replicate <ref> [options]'],
     ['retention', 'rdc backup retention [repo-ref]'],
   ])('%s keeps its usage line beside its sub-commands', (name, usage) => {
@@ -23,7 +23,7 @@ describe('generate-cli-docs: a sub-group with an action of its own', () => {
     const at = doc.indexOf('rdc repo replicate <ref> [options]');
     expect(at).toBeGreaterThan(-1);
     const after = doc.slice(at, at + 400);
-    expect(after).toContain('| {{t:cli.docs.tableHeaders.flag}}');
+    expect(after).toContain('| {{t:cliReference.tableHeaders.flag}}');
     expect(after).toMatch(/\| `--[a-z-]+/);
   });
 

@@ -5,7 +5,7 @@
  * still repays a deferred router refresh without one). Split out of local-executor.ts, which owns
  * the session itself.
  */
-import { NETWORK_DEFAULTS } from '@rediacc/shared/config';
+import { DEFAULTS, NETWORK_DEFAULTS } from '@rediacc/shared/config';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { renetProvisioner } from '../renet/renet-provisioner.js';
 import {
@@ -28,12 +28,14 @@ function sessionDatastore(options: ExecuteOptions, machine: { datastore?: string
 export function sessionConvergeDeps(session: {
   sftp: SFTPClient;
   remoteRenetPath: string;
-  machine: { datastore?: string };
+  machine: { datastore?: string; ip: string; port?: number };
   options: ExecuteOptions;
   buildVault: (params: Record<string, unknown>) => string;
   runRemote: (vault: string, options: ExecuteOptions) => Promise<ExecuteResult>;
 }): AutoConvergeDeps {
-  const { sftp, remoteRenetPath, options } = session;
+  const { sftp, remoteRenetPath, options, machine } = session;
+  const host = `${machine.ip}:${machine.port ?? DEFAULTS.SSH.PORT}`;
+  const named = { name: options.machineName, host };
   return {
     sftp,
     remoteRenetPath,
@@ -49,7 +51,8 @@ export function sessionConvergeDeps(session: {
         debug: options.debug,
         captureOutput: true,
       }),
-    refreshRouter: () => renetProvisioner.refreshRouter(sftp, remoteRenetPath),
+    refreshRouter: (onlyIfOlder) =>
+      renetProvisioner.refreshRouter(sftp, remoteRenetPath, named, onlyIfOlder),
   };
 }
 

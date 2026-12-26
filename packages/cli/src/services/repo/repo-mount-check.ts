@@ -2,6 +2,7 @@ import { parseRepositoryListOutput } from '../../commands/repo-list-parser.js';
 import { t } from '../../i18n/index.js';
 import { ValidationError } from '../../utils/errors.js';
 import { getExecutor } from '../executor/executor-factory.js';
+import { recordedDatastoreMount } from './repo-location.js';
 
 /**
  * Options shared by both probes.
@@ -23,6 +24,8 @@ export interface ProbeOptions {
 
 /**
  * Throw a ValidationError if `repoGuid` is not currently mounted on `machineName`.
+ * It looks at the datastore the repo is recorded on, which it works out itself: every
+ * caller that had to pass it forgot to, and an app on a named datastore read as not deployed.
  *
  * Probe failures (machine unreachable, renet error, parse error) are treated as
  * silent passes, preflight must never block a command for a flaky probe.
@@ -30,10 +33,12 @@ export interface ProbeOptions {
 export async function assertRepoMountedOnMachine(
   repoName: string,
   repoGuid: string,
-  machineName: string,
-  options: ProbeOptions = {}
+  machineName: string
 ): Promise<void> {
-  const mounted = await probeRepoMounted(repoGuid, machineName, options);
+  const datastore = await recordedDatastoreMount(repoName);
+  const mounted = await probeRepoMounted(repoGuid, machineName, {
+    ...(datastore !== undefined && { datastore }),
+  });
   if (mounted === false) {
     throw new ValidationError(
       t('errors.repoNotDeployed', { repository: repoName, machine: machineName })
@@ -47,7 +52,7 @@ export async function assertRepoMountedOnMachine(
  * Returns `undefined` when the probe itself fails (machine unreachable,
  * renet error, parse error), callers decide the fallback.
  */
-async function probeRepoMounted(
+export async function probeRepoMounted(
   repoGuid: string,
   machineName: string,
   options: ProbeOptions = {}
@@ -104,6 +109,33 @@ export async function probeRepoPresent(
   options: ProbeOptions = {}
 ): Promise<boolean | undefined> {
   return (await probeRepoNetwork(repoGuid, machineName, options))?.present;
+}
+
+/**
+ * A repository's row in `repository_list`: null when the machine does not have its image, undefined when the machine does
+ * not say. For callers that must tell the two apart.
+ */
+export async function probeRepoRow(
+  repoGuid: string,
+  machineName: string,
+  options: ProbeOptions = {}
+): Promise<Record<string, unknown> | null | undefined> {
+  const result = await getExecutor().execute({
+    functionName: 'repository_list',
+    machineName,
+    datastore: options.datastore,
+    params: {},
+    captureOutput: true,
+    quietSpinners: true,
+    probe: true,
+    debug: options.debug,
+  });
+  if (!result.success || !result.stdout) return undefined;
+  try {
+    return parseRepositoryListOutput(result.stdout).find((r) => r.name === repoGuid) ?? null;
+  } catch {
+    return undefined;
+  }
 }
 
 /** What one `repository_list` call says about a repo and its datastore's network IDs. */
@@ -167,4 +199,63 @@ export async function probeRepoNetwork(
 
 function validNetworkId(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : undefined;
+}
+
+/** One repository of a machine's list, by its GUID in lowercase. */
+export interface ListedRepo {
+  guid: string;
+  repoName?: string;
+  networkId?: number;
+  isFork: boolean;
+  grandGuid?: string;
+}
+
+/**
+ * Every repository one datastore of the machine holds: one `repository_list` call. Unlike the
+ * probes above this THROWS when the listing cannot be read, because its callers
+ * treat an absent GUID as proof the repository is gone and must never read a failed probe as an empty machine.
+ */
+export async function listRepos(
+  machineName: string,
+  options: ProbeOptions = {}
+): Promise<ListedRepo[]> {
+  const result = await getExecutor().execute({
+    functionName: 'repository_list',
+    machineName,
+    datastore: options.datastore,
+    params: {},
+    captureOutput: true,
+    quietSpinners: true,
+    // A probe: the caller reads the listing, so `--background` must not hand back a ticket here.
+    probe: true,
+    debug: options.debug,
+  });
+  if (!result.success || !result.stdout) {
+    const reason = result.error ?? result.stderr?.trim();
+    throw new Error(reason || `repository_list exited ${result.exitCode}`);
+  }
+  const repos = parseRepositoryListOutput(result.stdout);
+  const text = (value: unknown): string | undefined =>
+    typeof value === 'string' && value !== '' ? value : undefined;
+  return repos.flatMap((r) => {
+    const guid = text(r.name)?.toLowerCase();
+    if (guid === undefined) return [];
+    return [
+      {
+        guid,
+        repoName: text(r.repo_name),
+        networkId: validNetworkId(r.network_id),
+        isFork: r.is_fork === true,
+        grandGuid: text(r.grand_guid),
+      },
+    ];
+  });
+}
+
+/** The GUIDs (lowercase) of `listRepos`, which throws when the list cannot be read. */
+export async function listRepoGuids(
+  machineName: string,
+  options: ProbeOptions = {}
+): Promise<Set<string>> {
+  return new Set((await listRepos(machineName, options)).map((r) => r.guid));
 }

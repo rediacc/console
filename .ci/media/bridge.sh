@@ -126,18 +126,18 @@ _build_cli_sea_cached() {
     account_key="$(PYTHONPATH="$ROOT_DIR/.ci${PYTHONPATH:+:$PYTHONPATH}" python3 -c \
         'import os, sys; from rediacc_ci.core import local_common; sys.stdout.write(local_common.resolve_renet_account_key(sys.argv[1], os.environ))' \
         "$ROOT_DIR/private/renet")" || {
-        log_error "No ACCOUNT_ED25519_PUBLIC_KEY for the bridge renet (run ./run.sh setup)"
-        exit 1
-    }
+            log_error "No ACCOUNT_ED25519_PUBLIC_KEY for the bridge renet (run ./run.sh setup)"
+            exit 1
+        }
     (cd "$ROOT_DIR/private/renet" &&
         CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
             -ldflags="-s -w -X main.Version=0.0.0-dev -X github.com/rediacc/renet/pkg/license/keys.ProductionPublicKey=$account_key" \
             -o "$embed_renet" ./cmd/renet)
     ACCOUNT_ED25519_PUBLIC_KEY="$account_key" PYTHONPATH="$ROOT_DIR/.ci${PYTHONPATH:+:$PYTHONPATH}" \
         python3 -m rediacc_ci.release.renet_key_gate "$embed_renet" || {
-        log_error "The bridge renet does not bake the production key: $embed_renet"
-        exit 1
-    }
+            log_error "The bridge renet does not bake the production key: $embed_renet"
+            exit 1
+        }
     PYTHONPATH="$ROOT_DIR/.ci${PYTHONPATH:+:$PYTHONPATH}" python3 -m rediacc_ci.build.build_cli_executables --platform linux --arch x64
     [[ -f "$out" ]] || {
         log_error "SEA build did not produce $out"
@@ -167,12 +167,22 @@ _ensure_bridge_recording_tooling() {
     fi
     log_info "Bridge reachable as user: $who"
 
-    # node + asciinema (bridge has internet + passwordless sudo).
-    if ! _bridge_ssh 'command -v node >/dev/null && command -v asciinema >/dev/null'; then
-        log_step "Installing node + asciinema on the bridge..."
+    # node + asciinema + keyctl (bridge has internet + passwordless sudo). keyctl is the
+    # CLI's secret store for the config storage key; without it `rdc doctor` fails its
+    # Secret store check and tutorial-monitoring stops at that step.
+    if ! _bridge_ssh 'command -v node >/dev/null && command -v asciinema >/dev/null && command -v keyctl >/dev/null'; then
+        log_step "Installing node + asciinema + keyutils on the bridge..."
         _bridge_ssh 'sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq && \
-            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nodejs npm asciinema'
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nodejs npm asciinema keyutils'
     fi
+
+    # Swap. The bridge VM has 1 GiB (renet opsconfig membudget.go bridgeMemoryMB) and
+    # no swap, while one rdc SEA process peaks above 300 MB: tutorial-backup-restore's
+    # two parallel `rdc machine setup` runs beside the executor daemon were OOM-killed
+    # on it (2026-12-01). bridge-swap.sh adds a 2 GiB swap file and records it in fstab; it
+    # changes nothing when a swap is already active, so every bootstrap may run it.
+    log_step "Ensuring swap on the bridge..."
+    _bridge_ssh 'bash -s' <"$MEDIA_DIR/bridge-swap.sh"
 
     # Dev rdc SEA — build (cached) and transfer only when the checksum differs.
     _build_cli_sea_cached
@@ -192,7 +202,10 @@ _ensure_bridge_recording_tooling() {
     # Tutorial scripts + post-processors, preserving record.sh's ROOT_DIR=../..
     # layout so it resolves the .mjs post-processors under /tmp/rec/.ci.
     log_step "Syncing tutorial scripts to the bridge..."
-    _bridge_ssh 'mkdir -p /tmp/rec/.ci/tutorials /tmp/rec/.ci/scripts/docs /tmp/rec/out'
+    _bridge_ssh 'mkdir -p /tmp/rec/.ci/tutorials /tmp/rec/.ci/scripts/docs /tmp/rec/.ci/rediacc_ci/core /tmp/rec/out'
     _bridge_rsync "$ROOT_DIR/.ci/tutorials/" "${bridge}:/tmp/rec/.ci/tutorials/"
     _bridge_rsync "$ROOT_DIR/.ci/scripts/docs/" "${bridge}:/tmp/rec/.ci/scripts/docs/"
+    # The recording licence file is read through rediacc_ci.core.env, which needs only these three stdlib-only files.
+    _bridge_rsync "$ROOT_DIR/.ci/rediacc_ci/__init__.py" "${bridge}:/tmp/rec/.ci/rediacc_ci/"
+    _bridge_rsync "$ROOT_DIR/.ci/rediacc_ci/core/__init__.py" "$ROOT_DIR/.ci/rediacc_ci/core/env.py" "${bridge}:/tmp/rec/.ci/rediacc_ci/core/"
 }

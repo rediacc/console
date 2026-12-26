@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: et
-sourceHash: "db861b6140dc5bd9"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "6811b8679315bca8"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -48,17 +48,17 @@ Nüüd hargitagete.
 
 ![Sharing a folder link is the same speed regardless of the folder's size](/img/tutorials/tutorial-forking/slide-2.svg)
 
-Põhjuseks on btrfs reflinks. Fork loob uue failisüsteemi puu, mis osutab samadele andmeplokidele kui ema hoidla. Forkimise ajal ei kopeerita ühtegi andmeid. Selleks on vaid metaandmed, seega ei mõjuta ema suurus forkimise kestust.
+Fork jagab muutmata andmeid ema hoidlaga, selle asemel et neid kopeerida, seega ei mõjuta ema suurus forkimise kestust. Fork võtab lisaketta ruumi ainult siis, kui see muutub.
 
 ![1 GB, 100 GB, 1 TB. Same time, every time.](/img/tutorials/tutorial-forking/slide-3.svg)
 
-Hargitamine toimib samal viisil. 1 GB, 100 GB, 1 TB. Alati sama kestus.
+See on nagu kausta lingi jagamine: suurus ei loe. 1 GB, 100 GB, 1 TB. Alati sama kestus.
 
 ## Mis on jagatud, mis on sinu
 
 ![Many mirrors, one sun: shared base, your changes are yours](/img/tutorials/tutorial-forking/slide-4.svg)
 
-Kujutage ette, et ema hoidla on fikseeritud allikas. Teie fork on selle copy-on-write vaade. Kirjutage forki ja kirjutised jäävad forki. Ema ei liigu, olenemata sellest, kui palju forke sellele osutavad.
+Kujutage ette, et ema hoidla on fikseeritud allikas. Teie fork algab selle identse vaatena. Kirjutage forki ja kirjutised jäävad forki. Ema ei liigu, olenemata sellest, kui palju forke sellele osutavad.
 
 > Sa ei saa päikest kinni pidada, kuid sa saad seda peegli abil kinni pidada.
 
@@ -80,9 +80,9 @@ Sel põhjusel teie ketas ei plahvaata. Viis 100 GB hoidla forki? Kokku veel umbe
 
 > Hargi viis korda, kui soovid. Teie ketas ei märka seda isegi.
 
-## Mida forkid EI saa: saladused
+## Mida forkid EI saa: hoidlapõhised saladused
 
-On üks asi, mida fork tahtlikult ei järgi: saladused. Fork algab ilma API võtmete, andmebaasi paroolideta, Stripe' tokenideta. Sel põhjusel tegelikult toimib "kloonige tootmine, ärge rikuge midagi". Teie liivakast ei saa päris kliente arveldada, sest see ei saa väärata olevat te. Me seisime seda õigesti üles [Saladuste haldamise](/et/docs/tutorial-managing-secrets) õpetuses.
+Fork on vanema ketta koopia, nii et kõik, mida tootmine kettal hoiab, on ka forkis: `.env`-fail, võti konfiguratsioonifailis, parool andmebaasi köites. Fork ei päri [hoidlapõhiseid saladusi](/et/docs/repositories-secrets) (`rdc repo secret`): need asuvad kettast eraldi, seega algab fork tühja saladuste kaardiga. Sinna salvestatud tootmise mandaadid jäävad tootmise juurde ning uue forki väljuv võrk algab [väljapääsupoliitikaga](/et/docs/repositories-limits#fork-egress) `registry`. Õpetus [Saladuste haldamine](/et/docs/tutorial-managing-secrets) viib mandaadid kettalt ära.
 
 ## Isolatsiooni kontrollimine
 

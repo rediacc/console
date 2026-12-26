@@ -1,6 +1,6 @@
 ---
 title: Claude Code 设置指南
-description: 配置 Claude Code 进行自主 Rediacc 基础设施管理的分步指南。
+description: 分步指南，说明如何配置 Claude Code 以自主管理 Rediacc 基础设施。
 category: Guides
 tags:
   - ai-agents
@@ -8,99 +8,72 @@ tags:
 subcategory: ai-agents
 order: 31
 language: zh
-sourceHash: "2c925f7e46d63e9a"
-sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
+sourceHash: "3202010b720b586d"
+sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Claude Code 通过 `rdc` CLI 与 Rediacc 原生集成。本指南涵盖设置、权限和常见工作流程。
+Claude Code 通过 `rdc` CLI 与 Rediacc 协同工作。项目文件一次性告诉它命令和规则，CLI 则会把 Claude Code 识别为代理并应用[代理防护措施](/zh/docs/ai-agents-safety)：敏感更改需要 `--current`，`rdc config edit` 会被拒绝，除非人工选择开启，否则 grand 仓库保持关闭。
 
-## 快速设置
+## 设置
 
-1. 安装 CLI：`curl -fsSL https://www.rediacc.com/install.sh | bash`
-2. 将 [AGENTS.md 模板](/zh/docs/agents-md-template)复制到项目根目录并命名为 `CLAUDE.md`
-3. 在项目目录中启动 Claude Code
+1. 安装 CLI：`curl -fsSL https://www.rediacc.com/install.sh | bash`。
+2. 把 [AGENTS.md 模板](/zh/docs/agents-md-template)作为 `CLAUDE.md` 复制到项目根目录。
+3. 在项目目录中启动 Claude Code。它启动时会读取 `CLAUDE.md`，并将其保留为上下文。
 
-Claude Code 在启动时读取 `CLAUDE.md`，并将其作为所有交互的持久上下文。
-
-## CLAUDE.md 配置
-
-将此文件放在项目根目录。完整版本请参阅 [AGENTS.md 模板](/zh/docs/agents-md-template)。关键部分：
+最简的 `CLAUDE.md` 需要常用操作和三条规则：
 
 ```markdown
 # Rediacc Infrastructure
 
 ## CLI Tool: rdc
-
-### Common Operations
 - Status: rdc machine status <machine> -o json
-- Deploy: rdc repo up <repo>@<machine> --yes
 - Containers: rdc machine status <machine> --containers -o json
 - Health: rdc machine health <machine> -o json
-- SSH: rdc term connect <machine> [repo]
+- Deploy: rdc repo up <repo>@<machine> --yes
+- Shell: rdc term connect <repo>@<machine>
 
-### Rules
-- Always use --output json when parsing output
-- Always use --yes for automated confirmations
+## Rules
+- Use --output json when parsing output
+- Use --yes for automated confirmations
 - Use --dry-run before destructive operations
 ```
 
-## 工具权限
+## 预先授权只读命令
 
-Claude Code 会请求运行 `rdc` 命令的权限。您可以通过在 Claude Code 设置中添加以下内容来预先授权常见操作：
+Claude Code 在运行 `rdc` 之前会请求许可。若想让只读检查跳过提示，请在 Claude Code 设置中允许以下模式：
 
-- 允许 `rdc machine status *`, 只读状态检查
-- 允许 `rdc machine status * --containers`, 容器列表
-- 允许 `rdc machine health *`, 健康检查
-- 允许 `rdc repo list`, 仓库列表
+- `rdc machine status *`
+- `rdc machine health *`
+- `rdc repo list`
 
-对于破坏性操作（`rdc repo up`、`rdc repo delete`），除非您明确授权，否则 Claude Code 始终会请求确认。
+不要把 `rdc repo up` 和 `rdc repo delete` 列入其中，这样 Claude Code 每次都会询问。
 
-## 示例工作流程
+## 示例任务
 
-### 检查基础设施状态
+检查机器：请求查看 `prod-1` 的状态。Claude Code 会运行 `rdc machine status prod-1 -o json`，并读取机器、仓库、容器和服务信息。
 
-```
-You: "What's the status of prod-1?"
+部署仓库：
 
-Claude Code runs: rdc machine status prod-1 -o json
-→ Shows machine status, repositories, containers, services
-```
+1. 请求把 `mail` 部署到 `prod-1`。
+2. Claude Code 先用 `rdc repo up mail@prod-1 --dry-run -o json` 预览。
+3. 获得批准后，它运行 `rdc repo up mail@prod-1 --yes`。
 
-### 部署仓库
+诊断不健康的容器：
 
-```
-You: "Deploy the mail repo to prod-1"
+1. Claude Code 用 `rdc machine status prod-1 --containers -o json --fields name,status,repository` 列出容器状态。
+2. 它用 `rdc repo logs nextcloud@prod-1 -c nextcloud-app --lines 50` 读取最近的日志。
 
-Claude Code runs: rdc repo up mail@prod-1 --dry-run -o json
-→ Shows what would happen
-Claude Code runs: rdc repo up mail@prod-1 --yes
-→ Deploys the repository
-```
-
-### 诊断容器问题
-
-```
-You: "Why is the nextcloud container unhealthy?"
-
-Claude Code runs: rdc machine status prod-1 --containers -o json --fields name,status,repository
-→ Lists container states
-Claude Code runs: rdc term prod-1 -c "docker logs nextcloud-app --tail 50"
-→ Checks recent logs
-```
-
-### 文件同步
-
-```
-You: "Upload the local config to the mail repo"
-
-Claude Code runs: rdc repo sync upload mail@prod-1 --local ./config --dry-run
-→ Shows files that would be synced
-Claude Code runs: rdc repo sync upload mail@prod-1 --local ./config
-→ Syncs the files
-```
+同步文件：`rdc repo sync upload mail@prod-1 --local ./config --dry-run` 用于预览，去掉 `--dry-run` 的同一条命令才会真正传输。
 
 ## 提示
 
-- Claude Code 自动检测非 TTY 环境并切换到 JSON 输出, 大多数情况下无需指定 `-o json`
-- 使用 `rdc --help-all` 让 Claude Code 发现所有可用命令
-- `--fields` 标志有助于在只需要特定数据时降低上下文窗口的使用量
+- Claude Code 在没有终端的环境下运行，所以输出本来就是 JSON，`-o json` 可以省略。
+- `rdc --help-all` 能让 Claude Code 发现所有命令。
+- 只需要部分键时，用 `--fields` 可以降低上下文占用。
+- 前置条件不满足时，Claude Code 会把错误的 `next.options[].run` 字段中的命令转告用户。
+
+## 相关内容
+
+- [AI 代理安全](/zh/docs/ai-agents-safety)
+- [MCP 服务器设置](/zh/docs/ai-agents-mcp)
+- [JSON 输出参考](/zh/docs/ai-agents-json-output)

@@ -7,15 +7,16 @@
 
 import { API_VERSION_DEFAULTS } from '@rediacc/shared/config/defaults';
 import {
-  CURRENT_SERVER_E2E_KEY,
   E2E_CONTENT_TYPE,
   type E2eResponseEnvelope,
-  importX25519PublicKey,
   openResponse,
   sealRequest,
 } from '@rediacc/shared/e2e';
-import { LEGAL_URLS } from '@rediacc/shared/legal';
-import { BAKED_IN_REGIONS } from '@rediacc/shared/regions';
+import {
+  ACCOUNT_API_PREFIX,
+  executorAccountPath,
+  matchExecutorRoute,
+} from '@rediacc/shared/subscription/executor-account-routes';
 import {
   API_TOKEN_IP_REBIND_PATH,
   type ApiTokenIpRebindRequest,
@@ -23,221 +24,34 @@ import {
   TOKEN_IP_MISMATCH,
   type TokenIpRebindHint,
 } from '@rediacc/shared/subscription/types';
+import { consentText } from '../../i18n/consent.js';
 import { t } from '../../i18n/index.js';
 import { ValidationError } from '../../utils/errors.js';
 import { getInstallMethod, getNpmUpdateCommand } from '../../utils/platform.js';
 import { VERSION } from '../../version.js';
-import { getEffectiveConfigName } from '../config/config-name.js';
-import { updateConfigAtPointer } from '../config/synced-write.js';
 import { writeStderr } from '../core/request-context.js';
 import { resolveChannel } from '../update/updater.js';
-import { type AccountPointer, readAccountPointer } from './account-pointer.js';
+import { getServerKeyMaterial, ServerInfoStatusError } from './account-client-serverkey.js';
+import { currentExecutorPrincipal, type ExecutorPrincipal } from './executor-principal.js';
 import {
   getSubscriptionServerUrl,
   getSubscriptionTokenState,
   normalizeServerUrl,
 } from './subscription-auth.js';
+import {
+  TERMS_ACCEPTANCE_REQUIRED,
+  TERMS_NOTICE_HEADER,
+  termsRequiredError,
+  textVersionError,
+  warnUpcomingTerms,
+} from './terms-answers.js';
 import { ensureRebound } from './token-ip-rebind.js';
 
-type ServerKeyMaterial = {
-  key: Awaited<ReturnType<typeof importX25519PublicKey>>;
-  keyId: string;
-};
-
-/** A server-info read that answered a non-2xx status; `status` lets callers classify it without reading the message. */
-export class ServerInfoStatusError extends Error {
-  constructor(public readonly status: number) {
-    super(`server-info returned ${status}`);
-    this.name = 'ServerInfoStatusError';
-  }
-}
-
-/**
- * No E2E key is known for the server a request goes to: the active config saved none for it, and
- * its server-info either could not be read (`unreachable`, `cause` keeps the failure, so a network
- * error still classifies as unreachable) or was read and advertised no key (`no-key`). Raised
- * instead of sealing with the baked-in key, which only the production regions hold: against any
- * other server that request fails as a bare "Decryption failed" naming nothing (vm:check license
- * drill, 2026-10-21).
- */
-export class ServerE2eKeyUnavailableError extends Error {
-  readonly serverUrl: string;
-  readonly reason: 'unreachable' | 'no-key';
-  constructor(serverUrl: string, reason: 'unreachable' | 'no-key', options?: { cause?: unknown }) {
-    const cause = options?.cause;
-    const why =
-      reason === 'no-key'
-        ? 'its server-info advertises no E2E key'
-        : `its server-info could not be read${cause === undefined ? '' : `: ${cause instanceof Error ? cause.message : String(cause)}`}`;
-    const remedy =
-      reason === 'no-key'
-        ? 'the server is misconfigured; check its X25519 key'
-        : `run "rdc subscription login --server ${serverUrl}" once the server answers`;
-    super(
-      `No E2E key for account server ${serverUrl}: the active config holds none for it and ${why}. The baked-in key belongs to the production regions only; ${remedy}.`,
-      options
-    );
-    this.name = 'ServerE2eKeyUnavailableError';
-    this.serverUrl = serverUrl;
-    this.reason = reason;
-  }
-}
-
-/** The production regional origins, the only servers the baked-in key belongs to. */
-function isProductionServer(serverUrl: string): boolean {
-  return BAKED_IN_REGIONS.some((region) => serverUrl === `https://${region.domain}`);
-}
-
-/** Imported keys by SPKI: an import happens once per key per process, while WHICH key a request uses is resolved on every call. */
-const importedKeys = new Map<string, ReturnType<typeof importX25519PublicKey>>();
-
-function importKeyOnce(publicKeySpki: string): ReturnType<typeof importX25519PublicKey> {
-  let imported = importedKeys.get(publicKeySpki);
-  if (!imported) {
-    imported = importX25519PublicKey(publicKeySpki);
-    importedKeys.set(publicKeySpki, imported);
-  }
-  return imported;
-}
-
-/** Keys discovered from each server this process asked, by normalized server URL. */
-const discoveredKeys = new Map<string, { keyId: string; publicKeySpki: string }>();
-
-/**
- * The E2E key for the server at `serverUrl`, the server the request is sent to.
- *
- * 1. The active config's `account.e2ePublicKey`, but only when the config's `accountServer` is
- *    this server: a key is the property of the server it was fetched from.
- * 2. Discovery from this server's `.well-known/server-info`.
- * 3. The baked-in key, for a production region only. Any other server without a key is a
- *    ServerE2eKeyUnavailableError.
- *
- * Nothing resolved from the config is cached in the process. A process-wide cache once let a
- * concurrent telemetry call pin a stale key before `subscription login` saved the right one, so
- * the login itself then sealed with the stale key.
- */
-export async function getServerKeyMaterial(serverUrl: string): Promise<ServerKeyMaterial> {
-  const target = normalizeServerUrl(serverUrl);
-
-  const pointer = readAccountPointer();
-  if (
-    pointer.e2ePublicKey &&
-    pointer.accountServer !== undefined &&
-    normalizeServerUrl(pointer.accountServer) === target
-  ) {
-    return { key: await importKeyOnce(pointer.e2ePublicKey), keyId: 'config' };
-  }
-
-  let failure: unknown;
-  try {
-    const discovered = await discoverServerKey(target, pointer);
-    if (discovered) {
-      return { key: await importKeyOnce(discovered.publicKeySpki), keyId: discovered.keyId };
-    }
-  } catch (error) {
-    failure = error;
-  }
-
-  if (isProductionServer(target)) {
-    return {
-      key: await importKeyOnce(CURRENT_SERVER_E2E_KEY.publicKeySpki),
-      keyId: CURRENT_SERVER_E2E_KEY.keyId,
-    };
-  }
-  throw failure === undefined
-    ? new ServerE2eKeyUnavailableError(target, 'no-key')
-    : new ServerE2eKeyUnavailableError(target, 'unreachable', { cause: failure });
-}
-
-/**
- * Fetch the E2E public key of the server at `serverUrl` (normalized) from its .well-known
- * endpoint. Resolves null when the server answers without a key; a fetch that fails rejects.
- */
-async function discoverServerKey(
-  serverUrl: string,
-  pointer: AccountPointer
-): Promise<{
-  keyId: string;
-  publicKeySpki: string;
-} | null> {
-  const known = discoveredKeys.get(serverUrl);
-  if (known) {
-    // The config may name this server only now (a login saved it after an earlier call discovered the key), so a remembered key is offered for saving too.
-    await saveDiscoveredKey(serverUrl, known.publicKeySpki, pointer);
-    return known;
-  }
-
-  const resp = await fetch(`${serverUrl}/account/api/v1/.well-known/server-info`, {
-    signal: AbortSignal.timeout(5000),
-  });
-  if (!resp.ok) throw new ServerInfoStatusError(resp.status);
-  const info = (await resp.json()) as {
-    e2e?: { keys?: { keyId: string; publicKeySpki: string }[] };
-  };
-  const key = info.e2e?.keys?.[0];
-  if (!key?.publicKeySpki) return null;
-  discoveredKeys.set(serverUrl, key);
-
-  await saveDiscoveredKey(serverUrl, key.publicKeySpki, pointer);
-  return key;
-}
-
-/** True when `account` names `serverUrl` as its server and holds no key yet. */
-function acceptsDiscoveredKey(
-  account: { accountServer?: string; e2ePublicKey?: string } | undefined,
-  serverUrl: string
-): boolean {
-  return (
-    !account?.e2ePublicKey &&
-    account?.accountServer !== undefined &&
-    normalizeServerUrl(account.accountServer) === serverUrl
-  );
-}
-
-/**
- * Servers whose discovered key needs no further save in this process: the save wrote it, the locked
- * config already held a key, or the write failed (the discovered key still serves this process).
- * A remembered key is then reused without taking the config lock again on every request.
- */
-const keySaveSettled = new Set<string>();
-
-/**
- * Save a discovered key into the active config, for the next startup: only when that config's
- * server IS the one the key came from and it holds no key yet, and that is checked again inside
- * the locked write. A check outside the lock alone let a discovery that started while `config
- * init` was still writing (its telemetry call resolves before the config names any server, so it
- * asks the production default) overwrite the key init had just saved with the production one;
- * every later request to the dev gateway then failed "Decryption failed" (reproduced 2026-10-21).
- * The key is device-local (DEVICE_LOCAL_POINTERS), so this writes this device's file even for a
- * remote config: no push, and so no pull re-entering this lookup. A failed save leaves the
- * discovered key in use for this process. `pointer` is the one the caller already read, so a
- * request reads the config once; a config that does not name this server yet is checked again on
- * the next request, since a login may name it later in the process.
- */
-async function saveDiscoveredKey(
-  serverUrl: string,
-  publicKeySpki: string,
-  pointer: AccountPointer
-): Promise<void> {
-  if (keySaveSettled.has(serverUrl)) return;
-  // readAccountPointer stands `remote.apiUrl` in for a missing accountServer; only a saved accountServer owns a key.
-  if (pointer.e2ePublicKey || pointer.accountServer === undefined) return;
-  if (normalizeServerUrl(pointer.accountServer) !== serverUrl) return;
-  // What the locked write found: `settled` when it wrote the key or a key was already there, `pending` when the config had come to name another server (checked again on a later request).
-  let outcome: 'settled' | 'pending' = 'settled';
-  try {
-    await updateConfigAtPointer(getEffectiveConfigName(), '/account/e2ePublicKey', (cfg) => {
-      if (acceptsDiscoveredKey(cfg.account, serverUrl)) {
-        return { ...cfg, account: { ...(cfg.account ?? {}), e2ePublicKey: publicKeySpki } };
-      }
-      if (!cfg.account?.e2ePublicKey) outcome = 'pending';
-      return cfg;
-    });
-  } catch {
-    // The config may be gone or locked; the discovered key still serves this process.
-  }
-  if (outcome === 'settled') keySaveSettled.add(serverUrl);
-}
+export {
+  getServerKeyMaterial,
+  ServerE2eKeyUnavailableError,
+  ServerInfoStatusError,
+} from './account-client-serverkey.js';
 
 /** Default HTTP method for account server requests. */
 const DEFAULT_HTTP_METHOD = 'GET';
@@ -329,6 +143,94 @@ function handle426Response(
 }
 
 /**
+ * A Cloudflare edge block (the WAF rule that allowlists bench source IPs answers its own page, or a
+ * `cf-mitigated` header) is not an account API refusal: the request never reached the server.
+ */
+export const EDGE_BLOCK_MESSAGE =
+  "HTTP 403: Cloudflare blocked this request before it reached the account server. If this is a bench host, this machine's IP is not on the bench allowlist: run `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access preflight`.";
+
+const EDGE_BLOCK_PAGE =
+  /Attention Required! \| Cloudflare|Sorry, you have been blocked|error code: 1020/i;
+
+/** How many rejected fields of one request an error names. */
+const MAX_FIELD_ERRORS = 5;
+
+/** `message` followed by the fields the server rejected and why, when its body lists them (`details: [{ path, message }]`, the answer to a request its schema refuses). */
+function withFieldErrors(message: string, details: unknown): string {
+  if (!Array.isArray(details)) return message;
+  const fields = (details as ({ path?: unknown; message?: unknown } | null)[]).flatMap((d) => {
+    if (typeof d?.message !== 'string') return [];
+    return [typeof d.path === 'string' && d.path !== '' ? `${d.path}: ${d.message}` : d.message];
+  });
+  if (fields.length === 0) return message;
+  const more = fields.length > MAX_FIELD_ERRORS ? '; ...' : '';
+  return `${message}: ${fields.slice(0, MAX_FIELD_ERRORS).join('; ')}${more}`;
+}
+
+/** The message of a failed tunnel response: the server's own `error`, the edge-block text, or the bare status. */
+export async function tunnelErrorMessage(resp: Response): Promise<string> {
+  const text = await resp.text().catch(() => '');
+  try {
+    const parsed = JSON.parse(text) as { error?: unknown; details?: unknown };
+    if (typeof parsed.error === 'string') return withFieldErrors(parsed.error, parsed.details);
+  } catch {
+    // not JSON: an edge page or an empty body
+  }
+  const blocked =
+    resp.status === 403 && (resp.headers.has('cf-mitigated') || EDGE_BLOCK_PAGE.test(text));
+  return blocked ? EDGE_BLOCK_MESSAGE : `HTTP ${resp.status}`;
+}
+
+/** The account server's `error` when a request outlived its deadline (HTTP 504, `private/account/src/middleware/deadline.ts`). */
+const DEADLINE_ERROR = 'deadline';
+
+/** The `code` of the error a deadline answer becomes. */
+export const ACCOUNT_DEADLINE = 'ACCOUNT_DEADLINE';
+
+/** The account calls whose step has a name of its own; any other call is named by its request line. */
+const DEADLINE_STEPS: readonly (readonly [string, string])[] = [
+  ['/backups/retention/preview', 'the backup retention preview'],
+  ['/backups/manifests', 'the backup manifest read'],
+  ['/backups/usage', 'the backup usage read'],
+];
+
+interface AccountCall {
+  method: string;
+  path: string;
+}
+
+/** The message of a request deadline: the step that ran out of time, that the server (not the machine or the network) gave up, and whether a repeat is safe. */
+function deadlineMessage(call: AccountCall | undefined, writeOutcomeUnknown: boolean): string {
+  const method = (call?.method ?? DEFAULT_HTTP_METHOD).toUpperCase();
+  const pathname = (call?.path ?? '').split('?')[0].replace(`${ACCOUNT_API_PREFIX}`, '');
+  const named = DEADLINE_STEPS.find(([prefix]) => pathname.startsWith(prefix));
+  const step = named ? named[1] : `${method} ${pathname || 'the request'}`;
+  // The server states an unknown write outcome and never states "nothing changed": only a read is known to be safe to repeat.
+  const isRead = method === 'GET' || method === 'HEAD';
+  let hint = 'The outcome of this change is unknown: check its state before repeating it.';
+  if (isRead) {
+    hint = 'Try again in a moment, or narrow the request to fewer repositories or snapshots.';
+  } else if (!writeOutcomeUnknown) {
+    hint =
+      'The server did not say whether this change was applied: check its state before repeating it.';
+  }
+  return `The account server hit its request deadline during ${step} and answered HTTP 504 (this is the server, not the connection to it). ${hint}`;
+}
+
+/** Whether a plain tunnel-level body states `writeOutcome: 'unknown'`. */
+async function writeOutcomeIsUnknown(resp: Response): Promise<boolean> {
+  try {
+    return ((await resp.json()) as { writeOutcome?: unknown }).writeOutcome === 'unknown';
+  } catch {
+    return false;
+  }
+}
+
+function isDeadline(error: unknown, status: number): boolean {
+  return status === 504 && error === DEADLINE_ERROR;
+}
+
+/**
  * Send an E2E-encrypted request to the account server.
  *
  * All requests go through POST /account/api/v1/tunnel.
@@ -344,6 +246,10 @@ export async function accountServerFetch<T = unknown>(
   path: string,
   options: AccountFetchOptions = {}
 ): Promise<T> {
+  const principal = currentExecutorPrincipal();
+  if (principal && !(principal.unlistedIsOwn && !isExecutorRoute(path, options.method))) {
+    return executorRouteFetch<T>(path, options, principal);
+  }
   // Resolve the token once, so the rebind and the retry use the SAME token as the refused request (stored, REDIACC_TOKEN, or options.token).
   const token = options.noAuth ? undefined : (options.token ?? resolveStoredToken());
   const serverUrl = options.serverUrl ?? resolveServerUrl();
@@ -420,10 +326,11 @@ async function accountServerFetchOnce<T>(
   path: string,
   options: AccountFetchOptions,
   token: string | undefined,
-  serverUrl: string
+  serverUrl: string,
+  more: Record<string, string> = {}
 ): Promise<T> {
   const method = options.method ?? DEFAULT_HTTP_METHOD;
-  const headers = innerHeaders(token, options.body !== undefined);
+  const headers = { ...innerHeaders(token, options.body !== undefined), ...more };
 
   // Encrypt the request
   const { serverKey, keyId, send } = await tunnelTransport(options, serverUrl);
@@ -446,15 +353,32 @@ async function accountServerFetchOnce<T>(
 
   // Tunnel-level errors (decryption failed, invalid envelope) are plain JSON
   if (!resp.ok) {
-    const errorBody = await resp.json().catch(() => ({ error: `HTTP ${resp.status}` }));
-    const msg = (errorBody as { error?: string }).error ?? `HTTP ${resp.status}`;
-    throw createAccountError(msg, resp.status);
+    const raw = resp.clone();
+    const message = await tunnelErrorMessage(resp);
+    if (isDeadline(message, resp.status)) {
+      throw createAccountError(
+        deadlineMessage({ method, path }, await writeOutcomeIsUnknown(raw)),
+        resp.status,
+        ACCOUNT_DEADLINE
+      );
+    }
+    throw closedPlaceError(resp.status) ?? createAccountError(message, resp.status);
   }
 
   // Decrypt the response
   const responseEnvelope = (await resp.json()) as E2eResponseEnvelope;
   const { status, body } = await openResponse(aesKey, responseEnvelope);
 
+  return settleInnerResponse<T>(body, status, resp.headers, { method, path });
+}
+
+/** Parse an inner response and apply the rules both transports share: the 426 upgrade gate, the Terms notice, and the typed error for a failed status. */
+function settleInnerResponse<T>(
+  body: string,
+  status: number,
+  headers: Headers | undefined,
+  call?: AccountCall
+): T {
   // Parse the decrypted response
   const parsed: T & { error?: string; code?: string } = parseInnerBody<T>(body, status);
 
@@ -468,97 +392,221 @@ async function accountServerFetchOnce<T>(
     handle426Response(parsed, getInstallMethod());
   }
 
-  warnUpcomingTerms(resp.headers?.get(TERMS_NOTICE_HEADER) ?? null);
+  warnUpcomingTerms(headers?.get(TERMS_NOTICE_HEADER) ?? null);
 
   // Check the inner HTTP status
   if (status >= 400) {
-    throwInnerStatusError(parsed, status);
+    throwInnerStatusError(parsed, status, call);
   }
 
   return parsed;
 }
 
+/** The header naming the principal an executor-route call acts for (PLAN-executor-account-routes Design 4). */
+export const ON_BEHALF_OF_HEADER = 'X-Rediacc-On-Behalf-Of';
+
+/** The `code` of the error a call made inside a container dispatch carries when the executor route table does not list it. */
+export const EXECUTOR_ROUTE_NOT_SERVED = 'EXECUTOR_ROUTE_NOT_SERVED';
+
+/** The named refusal of an unlisted call inside a container dispatch, thrown before any network. */
+function executorRouteNotServed(method: string, path: string): ValidationError {
+  return Object.assign(
+    new ValidationError(
+      `${method} ${path} is not served in a container: the executor account route table (packages/shared/src/subscription/executor-account-routes.ts) does not list it, and the proxy egress refuses the sealed tunnel.`
+    ),
+    { code: EXECUTOR_ROUTE_NOT_SERVED, method, path }
+  );
+}
+
+/** The executor URL suffix (`<executor path>[?query]`) of a call the route table lists; throws the named error for any other call. */
+function executorRouteTarget(method: string, path: string): { url: string; pathname: string } {
+  const queryAt = path.indexOf('?');
+  const pathname = queryAt < 0 ? path : path.slice(0, queryAt);
+  const query = queryAt < 0 ? '' : path.slice(queryAt + 1);
+  const inner = pathname.startsWith(`${ACCOUNT_API_PREFIX}/`)
+    ? pathname.slice(ACCOUNT_API_PREFIX.length + 1)
+    : undefined;
+  if (inner === undefined || !matchExecutorRoute(method, inner, query)) {
+    throw executorRouteNotServed(method, path);
+  }
+  return { url: `${executorAccountPath(inner)}${query ? `?${query}` : ''}`, pathname };
+}
+
+function isExecutorRoute(path: string, method = DEFAULT_HTTP_METHOD): boolean {
+  try {
+    executorRouteTarget(method.toUpperCase(), path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * One account call inside a dispatch that acts for its caller. A daemon's call (`sealed`) takes the same route through
+ * the tunnel, like every other call it makes. In container mode the proxy egress refuses the sealed tunnel, so a call the executor
+ * route table lists goes plain to `/account/api/v1/proxy/account/<inner>` with the placeholder bearer the egress swaps and
+ * the principal's token id in `X-Rediacc-On-Behalf-Of`. An unlisted call, or a principal with no token id, throws by name
+ * before any network. The response is settled exactly as a tunnel response is, so callers branch alike on both paths.
+ */
+async function executorRouteFetch<T>(
+  path: string,
+  options: AccountFetchOptions,
+  principal: ExecutorPrincipal
+): Promise<T> {
+  const method = (options.method ?? DEFAULT_HTTP_METHOD).toUpperCase();
+  const target = executorRouteTarget(method, path);
+  if (!principal.tokenId) {
+    throw new ValidationError(
+      `The caller of this command carries no token id, so the executor cannot act on its behalf for ${method} ${target.pathname}.`
+    );
+  }
+  const token = options.noAuth ? undefined : (options.token ?? resolveStoredToken());
+  const serverUrl = options.serverUrl ?? resolveServerUrl();
+  const onBehalf = { [ON_BEHALF_OF_HEADER]: principal.tokenId };
+  if (principal.sealed) {
+    return accountServerFetchOnce<T>(
+      target.url,
+      { ...options, method },
+      token,
+      serverUrl,
+      onBehalf
+    );
+  }
+  const headers = { ...innerHeaders(token, options.body !== undefined), ...onBehalf };
+  const send = options.fetchImpl ?? fetch;
+  const resp = await send(`${serverUrl}${target.url}`, {
+    method,
+    headers,
+    ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
+  });
+  return settleInnerResponse<T>(await resp.text(), resp.status, resp.headers, { method, path });
+}
+
 /** Throws the typed error for a failed inner response (a Terms refusal gets its own error). */
 function throwInnerStatusError(
   parsed: { error?: string; code?: string; details?: Record<string, unknown> },
-  status: number
+  status: number,
+  call?: AccountCall
 ): never {
-  if (status === 403 && parsed.code === TERMS_ACCEPTANCE_REQUIRED) {
-    throw termsRequiredError(parsed);
+  if (isDeadline(parsed.error, status)) {
+    const unknown = (parsed as { writeOutcome?: unknown }).writeOutcome === 'unknown';
+    throw createAccountError(deadlineMessage(call, unknown), status, ACCOUNT_DEADLINE);
   }
+  if (status === 403 && parsed.code === TERMS_ACCEPTANCE_REQUIRED) {
+    throw termsRequiredError(mergedFields(parsed));
+  }
+  const known =
+    closedPlaceError(status, mergedFields(parsed)) ??
+    textVersionError(status, mergedFields(parsed));
+  if (known) throw known;
+  const orgSession = orgSessionRefusalError(parsed, status);
+  if (orgSession) throw orgSession;
+  const orgTwoFactor = orgTwoFactorRefusalError(parsed, status);
+  if (orgTwoFactor) throw orgTwoFactor;
   if (status === 503 && parsed.code === DELEGATION_CERT_REFUSED) {
     throw Object.assign(
       new ValidationError(t('errors.delegationCertRefused', { code: DELEGATION_CERT_REFUSED })),
       { status, code: DELEGATION_CERT_REFUSED }
     );
   }
-  const msg = parsed.error ?? `Account server returned HTTP ${status}`;
-  throw createAccountError(msg, status, parsed.code, parsed);
+  const msg = withFieldErrors(
+    parsed.error ?? `Account server returned HTTP ${status}`,
+    parsed.details
+  );
+  throw createAccountError(msg, status, parsed.code, mergedFields(parsed));
+}
+
+/** The server's refusal code for a country the law closes. */
+const COUNTRY_CLOSED = 'COUNTRY_CLOSED';
+
+/** 451: the request came from a country the law closes. One line for the user; licenses already issued stay valid. */
+function closedPlaceError(
+  status: number,
+  details: Record<string, unknown> = {}
+): ValidationError | undefined {
+  if (status !== 451) return undefined;
+  return Object.assign(new ValidationError(consentText('cliClosedPlace')), {
+    status,
+    code: COUNTRY_CLOSED,
+    details,
+  });
+}
+
+/** The refusal's fields from the top level of the body and from `details`, `details` winning (the server spreads them to the top level). */
+function mergedFields(parsed: { details?: Record<string, unknown> }): Record<string, unknown> {
+  return { ...(parsed as Record<string, unknown>), ...parsed.details };
+}
+
+/**
+ * The organization-session refusals as one validation-class line each: a session bound to another organization
+ * (403 ORG_SESSION_MISMATCH), an organization that requires its own sign-in (403 SSO_REQUIRED) and a session the
+ * server revoked whole (401 SESSION_REBIND). The fields sit at the top level of the body or under `details`.
+ */
+const ORG_SESSION_REFUSAL_STATUS: Record<string, number> = {
+  ORG_SESSION_MISMATCH: 403,
+  SSO_REQUIRED: 403,
+  SESSION_REBIND: 401,
+};
+
+function orgSessionMessage(code: string, text: (key: string) => string): string {
+  if (code === 'ORG_SESSION_MISMATCH') {
+    const orgId = text('sessionOrgId');
+    return orgId ? t('errors.session.orgMismatch', { orgId }) : t('errors.session.orgMismatchNoId');
+  }
+  if (code === 'SSO_REQUIRED') {
+    const loginUrl = text('loginUrl');
+    return loginUrl
+      ? t('errors.session.ssoRequired', { loginUrl })
+      : t('errors.session.ssoRequiredNoUrl');
+  }
+  const reason = text('reason');
+  return reason ? t('errors.session.rebind', { reason }) : t('errors.session.rebindNoReason');
+}
+
+function orgSessionRefusalError(
+  parsed: { code?: string; details?: Record<string, unknown> },
+  status: number
+): ValidationError | undefined {
+  const code = parsed.code ?? '';
+  if (ORG_SESSION_REFUSAL_STATUS[code] !== status) return undefined;
+  const fields = mergedFields(parsed);
+  const text = (key: string): string => {
+    const value = fields[key];
+    return typeof value === 'string' ? value : '';
+  };
+  return Object.assign(new ValidationError(orgSessionMessage(code, text)), {
+    status,
+    code,
+    details: fields,
+  });
+}
+
+/** The server's refusal code for a member suspended in an organization that requires two-factor authentication. */
+const ORG_TWO_FACTOR_REQUIRED = 'ORG_TWO_FACTOR_REQUIRED';
+
+/** The org 2FA refusal (403) as one validation-class line naming the organization and where to turn 2FA on, as far as the body carries them: a body with no `orgId` gets the `requiredNoOrg` or `requiredBare` line, which names no organization. */
+function orgTwoFactorRefusalError(
+  parsed: { code?: string; details?: Record<string, unknown> },
+  status: number
+): ValidationError | undefined {
+  if (status !== 403 || parsed.code !== ORG_TWO_FACTOR_REQUIRED) return undefined;
+  const fields = mergedFields(parsed);
+  const orgId = typeof fields.orgId === 'string' ? fields.orgId : '';
+  const setupUrl = typeof fields.setupUrl === 'string' ? fields.setupUrl : '';
+  let message: string;
+  if (orgId && setupUrl) message = t('errors.orgTwoFactor.required', { orgId, setupUrl });
+  else if (orgId) message = t('errors.orgTwoFactor.requiredNoUrl', { orgId });
+  else if (setupUrl) message = t('errors.orgTwoFactor.requiredNoOrg', { setupUrl });
+  else message = t('errors.orgTwoFactor.requiredBare');
+  return Object.assign(new ValidationError(message), {
+    status,
+    code: ORG_TWO_FACTOR_REQUIRED,
+    details: fields,
+  });
 }
 
 /** The code an on-prem server answers with (503) while it runs on the free tier after refusing its cert at boot. */
 const DELEGATION_CERT_REFUSED = 'DELEGATION_CERT_REFUSED';
-
-/** The server's refusal code when the account (or an anonymous FREE request) has not accepted the current Terms. */
-const TERMS_ACCEPTANCE_REQUIRED = 'TERMS_ACCEPTANCE_REQUIRED';
-/** The response header a server adds while a newer Terms version is announced but not yet in force. */
-const TERMS_NOTICE_HEADER = 'x-rediacc-terms';
-
-/** Whether this process already printed the upcoming-Terms notice. */
-let termsNoticeShown = false;
-
-/** Test seam: forget that the upcoming-Terms notice was printed. */
-export function resetTermsNoticeForTests(): void {
-  termsNoticeShown = false;
-}
-
-/** Parse `upcoming=<v>; effective=<d>; url=<u>` into its fields. */
-function parseTermsNotice(header: string): { upcoming?: string; effective?: string; url?: string } {
-  const fields: Record<string, string> = {};
-  for (const part of header.split(';')) {
-    const eq = part.indexOf('=');
-    if (eq > 0) fields[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();
-  }
-  return fields;
-}
-
-/** Print the upcoming-Terms notice on stderr, once per process. It never refuses anything. */
-function warnUpcomingTerms(header: string | null): void {
-  if (termsNoticeShown || !header) return;
-  const { upcoming, effective, url } = parseTermsNotice(header);
-  if (!upcoming) return;
-  termsNoticeShown = true;
-  writeStderr(
-    `${t('errors.terms.upcoming', { version: upcoming, effective: effective ?? '', url: url ?? '' })}\n`
-  );
-}
-
-/**
- * The refusal as one validation-class line with the URL to accept at. No prompt is ever opened:
- * a token call cannot accept for the account, and an anonymous FREE call is answered by the
- * acceptance flow before the request, so a refusal here means the cached acceptance went stale.
- */
-function termsRequiredError(parsed: { details?: Record<string, unknown> }): ValidationError {
-  const details = parsed.details ?? (parsed as Record<string, unknown>);
-  // A refusal without a document URL still names where the Terms are.
-  const url = typeof details.url === 'string' && details.url ? details.url : LEGAL_URLS.terms;
-  const acceptUrl = typeof details.acceptUrl === 'string' ? details.acceptUrl : '';
-  const flag = typeof details.flag === 'string' ? details.flag : undefined;
-  const env = typeof details.env === 'string' ? details.env : undefined;
-  let message: string;
-  if (flag && env) {
-    message = t('errors.terms.requiredFree', { url, flag, env });
-  } else if (acceptUrl) {
-    message = t('errors.terms.requiredAccept', { url, acceptUrl });
-  } else {
-    message = t('errors.terms.required', { url });
-  }
-  return Object.assign(new ValidationError(message), {
-    status: 403,
-    code: TERMS_ACCEPTANCE_REQUIRED,
-    details,
-  });
-}
 
 const NON_JSON_SNIPPET_MAX = 120;
 

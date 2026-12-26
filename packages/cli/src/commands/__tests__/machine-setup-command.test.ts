@@ -7,6 +7,10 @@ const { executed } = vi.hoisted(() => ({
 }));
 
 vi.mock('../../i18n/index.js', () => ({ t: (k: string) => k }));
+const contactMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock('../../services/account/license-contact.js', () => ({
+  confirmLicenseContact: contactMock,
+}));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
     getLocalConfig: vi.fn().mockResolvedValue({ sshPrivateKey: 'key', ssh: {} }),
@@ -45,7 +49,7 @@ vi.mock('../../services/machine/machine-connection.js', () => ({
   machineConnections: { acquireFor: vi.fn(), acquire: vi.fn() },
 }));
 
-import { registerMachineRegistrationCommands } from '../machine/register.js';
+import { postSetupMachineTasks, registerMachineRegistrationCommands } from '../machine/register.js';
 
 let restoreJobDeps: () => void;
 
@@ -81,6 +85,28 @@ describe('machine setup command', () => {
         args: { datastore: "/mnt/my data/o'x;y", 'datastore-size': '95%' },
       },
     });
+  });
+
+  it('takes a refusal of Cloudflare as a warning, so the new machine still gets its configuration', async () => {
+    const { configService } = await import('../../services/config/config-resources.js');
+    const { pushInfraConfig } = await import('../../services/provision/infra-provision.js');
+    vi.mocked(configService.getLocalConfig).mockResolvedValueOnce({
+      machines: { m1: { infra: { baseDomain: 'example.com' } } },
+    } as never);
+    await postSetupMachineTasks('m1');
+    expect(pushInfraConfig).toHaveBeenCalledExactlyOnceWith(
+      'm1',
+      expect.objectContaining({ onRefusal: 'warn' })
+    );
+  });
+
+  it('sends nothing to the machine before the license contact is confirmed (N32)', async () => {
+    const { acquireRemoteRenet } = await import('../../services/renet/renet-execution.js');
+    vi.mocked(acquireRemoteRenet).mockClear();
+    contactMock.mockRejectedValueOnce(new Error('declined'));
+    await setup().catch(() => undefined);
+    expect(acquireRemoteRenet).not.toHaveBeenCalled();
+    expect(executed).toHaveLength(0);
   });
 
   it('carries a hostile --datastore-size as a JSON argument value', async () => {

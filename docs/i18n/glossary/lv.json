@@ -1,0 +1,1114 @@
+{
+  "language": "lv",
+  "name": "Latvian",
+  "sourceLanguage": "en",
+  "read": "2026-12-24",
+  "note": "Written from English. No native speaker has read this list. \"uncertain\": true marks a word to confirm before it is relied on. EUR-Lex texts were read through publications.europa.eu (same CELEX number); the VAT and consumer rights directives in their consolidated form. Latvian legal acts were read on likumi.lv.",
+  "address": {
+    "ui": "Polite plural (jūs, jūsu), lowercase; buttons in the infinitive.",
+    "legalAndOrderMail": "jūs; \"Jūs/Jūsu\" capitalized only in a letter or mail addressed to one person.",
+    "never": [
+      "tu",
+      "a gendered participle aimed at the reader (reģistrējies / reģistrējusies); rephrase"
+    ]
+  },
+  "writing": [
+    "Quotation marks „ ”.",
+    "Decimal comma; a space between thousands from five digits on: 9000, 15 000.",
+    "With a space: 50 %.",
+    "Dates: 2024. gada jūlijs; 2025. gada 18. jūnijs.",
+    "Currency after the number: 500 000 USD, 5000 eiro. \"$\" and \"€\" only in short figures: 4,88 milj. $. A code in a sentence: \"valūtā EUR\"."
+  ],
+  "terms": {
+    "product": [
+      {
+        "en": "license",
+        "term": "licence"
+      },
+      {
+        "en": "license key",
+        "term": "licences atslēga"
+      },
+      {
+        "en": "activation",
+        "term": "aktivizēšana"
+      },
+      {
+        "en": "machine",
+        "term": "ierīce",
+        "uncertain": true,
+        "note": "\"mašīna\" alone is read as a car. \"virtuālā mašīna\" is right for a virtual machine; \"serveris\" where a server is meant."
+      },
+      {
+        "en": "server",
+        "term": "serveris"
+      },
+      {
+        "en": "repository",
+        "term": "repozitorijs"
+      },
+      {
+        "en": "backup (noun)",
+        "term": "rezerves kopija"
+      },
+      {
+        "en": "back up (verb)",
+        "term": "izveidot rezerves kopiju",
+        "note": "Not \"dublēt\", which is read as duplicating."
+      },
+      {
+        "en": "restore (verb)",
+        "term": "atjaunot"
+      },
+      {
+        "en": "restore (noun)",
+        "term": "atjaunošana"
+      },
+      {
+        "en": "clone",
+        "term": "klons"
+      },
+      {
+        "en": "fork (of a repository)",
+        "term": "atzarojums",
+        "uncertain": true
+      },
+      {
+        "en": "snapshot",
+        "term": "momentuzņēmums"
+      },
+      {
+        "en": "storage",
+        "term": "krātuve"
+      },
+      {
+        "en": "encryption",
+        "term": "šifrēšana"
+      },
+      {
+        "en": "deployment",
+        "term": "izvietošana"
+      },
+      {
+        "en": "container",
+        "term": "konteiners"
+      },
+      {
+        "en": "update",
+        "term": "atjauninājums"
+      },
+      {
+        "en": "account",
+        "term": "konts"
+      },
+      {
+        "en": "portal",
+        "term": "portāls"
+      },
+      {
+        "en": "team",
+        "term": "komanda"
+      },
+      {
+        "en": "user",
+        "term": "lietotājs"
+      },
+      {
+        "en": "organization",
+        "term": "organizācija"
+      },
+      {
+        "en": "plan (price plan)",
+        "term": "plāns"
+      },
+      {
+        "en": "subscription",
+        "term": "abonements"
+      },
+      {
+        "en": "free plan",
+        "term": "bezmaksas plāns"
+      },
+      {
+        "en": "upgrade",
+        "term": "pāriet uz augstāku plānu"
+      },
+      {
+        "en": "downgrade",
+        "term": "pāriet uz zemāku plānu"
+      },
+      {
+        "en": "renewal",
+        "term": "pagarināšana",
+        "note": "Not \"atjaunošana\", which is used for restore."
+      },
+      {
+        "en": "trial",
+        "term": "izmēģinājuma versija"
+      },
+      {
+        "en": "order (noun)",
+        "term": "pasūtījums"
+      },
+      {
+        "en": "quote (price offer)",
+        "term": "cenu piedāvājums"
+      },
+      {
+        "en": "invoice",
+        "term": "rēķins"
+      },
+      {
+        "en": "reseller",
+        "term": "tālākpārdevējs"
+      },
+      {
+        "en": "partner",
+        "term": "partneris"
+      },
+      {
+        "en": "partner program",
+        "term": "partneru programma"
+      },
+      {
+        "en": "end customer",
+        "term": "galaklients"
+      },
+      {
+        "en": "customer",
+        "term": "klients"
+      },
+      {
+        "en": "invitation",
+        "term": "uzaicinājums",
+        "note": "Not \"ielūgums\", which is an invitation to an event."
+      },
+      {
+        "en": "commission",
+        "term": "komisijas maksa"
+      },
+      {
+        "en": "data location",
+        "term": "datu atrašanās vieta"
+      },
+      {
+        "en": "seat of the data",
+        "term": "datu glabāšanas vieta",
+        "uncertain": true
+      },
+      {
+        "en": "country",
+        "term": "valsts"
+      },
+      {
+        "en": "language",
+        "term": "valoda"
+      },
+      {
+        "en": "support",
+        "term": "atbalsts"
+      },
+      {
+        "en": "documentation",
+        "term": "dokumentācija"
+      },
+      {
+        "en": "command line",
+        "term": "komandrinda"
+      },
+      {
+        "en": "token (access, API)",
+        "term": "pilnvara",
+        "note": "AI text token: \"tekstvienība\". Not \"marķieris\", which stays for a marker file."
+      },
+      {
+        "en": "passkey",
+        "term": "piekļuves atslēga"
+      },
+      {
+        "en": "credentials",
+        "term": "piekļuves dati",
+        "note": "Not \"akreditācijas dati\"."
+      },
+      {
+        "en": "fingerprint (of a key)",
+        "term": "nospiedums"
+      },
+      {
+        "en": "account server",
+        "term": "kontu serveris"
+      },
+      {
+        "en": "config storage, config store",
+        "term": "konfigurāciju krātuve",
+        "note": "The portal page \"Vault\" is \"Seifs\"."
+      },
+      {
+        "en": "production",
+        "term": "produkcijas vide",
+        "note": "Never \"produkcija\" alone; attribute: \"produkcijas vides datubāze\". Page title \"Produkcijas režīms\"."
+      },
+      {
+        "en": "staging",
+        "term": "testa vide"
+      },
+      {
+        "en": "job (rdc job)",
+        "term": "darbs",
+        "note": "\"uzdevums\" is a task or a CI job."
+      },
+      {
+        "en": "commit",
+        "term": "komits"
+      },
+      {
+        "en": "checkpoint",
+        "term": "kontrolpunkts"
+      },
+      {
+        "en": "branch",
+        "term": "zars",
+        "note": "branching: \"zarošana\"."
+      },
+      {
+        "en": "parent repository (of a fork)",
+        "term": "sākotnējais repozitorijs",
+        "note": "Short: \"oriģināls\". Parent of a commit: \"vecāks\"."
+      },
+      {
+        "en": "grand repository",
+        "term": "pamatrepozitorijs"
+      },
+      {
+        "en": "promote",
+        "term": "paaugstināt"
+      },
+      {
+        "en": "rollback",
+        "term": "atgriešanās, atgriezt"
+      },
+      {
+        "en": "live migration",
+        "term": "migrācija darbības laikā"
+      },
+      {
+        "en": "cutover",
+        "term": "pārslēgšana"
+      },
+      {
+        "en": "push / pull (of a repository)",
+        "term": "nosūtīšana / ielāde"
+      },
+      {
+        "en": "delta transfer",
+        "term": "delta pārraide"
+      },
+      {
+        "en": "chunk",
+        "term": "gabals",
+        "note": "In the portal \"datu gabals\"."
+      },
+      {
+        "en": "bucket",
+        "term": "krātuve (bucket)"
+      },
+      {
+        "en": "retention (of backups)",
+        "term": "glabāšana"
+      },
+      {
+        "en": "restore drill",
+        "term": "atjaunošanas mācības"
+      },
+      {
+        "en": "finding",
+        "term": "konstatējums",
+        "note": "Not \"atradums\"."
+      },
+      {
+        "en": "verdict",
+        "term": "vērtējums"
+      },
+      {
+        "en": "severity",
+        "term": "smagums"
+      },
+      {
+        "en": "component",
+        "term": "komponente"
+      },
+      {
+        "en": "health check",
+        "term": "darbspējas pārbaude"
+      },
+      {
+        "en": "label (of a container)",
+        "term": "etiķete",
+        "note": "A Git or Docker tag is \"birka\"."
+      },
+      {
+        "en": "networking",
+        "term": "tīkls",
+        "note": "Not \"tīklošana\"."
+      },
+      {
+        "en": "self-hosted",
+        "term": "pašu uzturēts"
+      },
+      {
+        "en": "on-premise installation",
+        "term": "lokālā instalācija"
+      },
+      {
+        "en": "air-gapped",
+        "term": "no tīkla izolēts"
+      },
+      {
+        "en": "local",
+        "term": "lokāls"
+      },
+      {
+        "en": "at rest (encryption)",
+        "term": "glabāšanā"
+      },
+      {
+        "en": "enable / disable",
+        "term": "ieslēgt / izslēgt",
+        "note": "Not \"iespējot / atspējot\". A greyed-out button \"nav pieejama\"."
+      },
+      {
+        "en": "restart / reboot",
+        "term": "restartēt / pārstartēt",
+        "note": "A service is restarted, a machine is rebooted."
+      },
+      {
+        "en": "machine setup",
+        "term": "ierīces iestatīšana",
+        "note": "\"Server setups per month\" on the price page: \"Serveru uzstādīšanas mēnesī\"."
+      },
+      {
+        "en": "install",
+        "term": "instalēt"
+      },
+      {
+        "en": "repository size",
+        "term": "repozitorija izmērs"
+      },
+      {
+        "en": "provider",
+        "term": "pakalpojumu sniedzējs",
+        "note": "Identity provider: \"identitātes nodrošinātājs\"."
+      },
+      {
+        "en": "grace period",
+        "term": "labvēlības periods"
+      },
+      {
+        "en": "unattended",
+        "term": "bez uzraudzības"
+      },
+      {
+        "en": "framework (compliance)",
+        "term": "ietvars"
+      },
+      {
+        "en": "polling",
+        "term": "statusa vaicāšana",
+        "note": "Not \"aptauja\"."
+      },
+      {
+        "en": "use case",
+        "term": "lietojuma piemērs"
+      },
+      {
+        "en": "AI",
+        "term": "MI"
+      },
+      {
+        "en": "referral reward",
+        "term": "balva"
+      }
+    ],
+    "interface": [
+      {
+        "en": "Sign in",
+        "term": "Pierakstīties"
+      },
+      {
+        "en": "Sign out",
+        "term": "Izrakstīties"
+      },
+      {
+        "en": "Sign up",
+        "term": "Reģistrēties"
+      },
+      {
+        "en": "Save",
+        "term": "Saglabāt"
+      },
+      {
+        "en": "Cancel",
+        "term": "Atcelt",
+        "note": "Cancel button only; withdrawal from a contract is \"atteikties no līguma\"."
+      },
+      {
+        "en": "Delete",
+        "term": "Dzēst"
+      },
+      {
+        "en": "Edit",
+        "term": "Rediģēt"
+      },
+      {
+        "en": "Add",
+        "term": "Pievienot"
+      },
+      {
+        "en": "Remove",
+        "term": "Noņemt"
+      },
+      {
+        "en": "Create",
+        "term": "Izveidot"
+      },
+      {
+        "en": "Continue",
+        "term": "Turpināt"
+      },
+      {
+        "en": "Back",
+        "term": "Atpakaļ"
+      },
+      {
+        "en": "Next",
+        "term": "Tālāk"
+      },
+      {
+        "en": "Close",
+        "term": "Aizvērt"
+      },
+      {
+        "en": "Confirm",
+        "term": "Apstiprināt"
+      },
+      {
+        "en": "Submit",
+        "term": "Iesniegt"
+      },
+      {
+        "en": "Search",
+        "term": "Meklēt"
+      },
+      {
+        "en": "Settings",
+        "term": "Iestatījumi"
+      },
+      {
+        "en": "Download",
+        "term": "Lejupielādēt"
+      },
+      {
+        "en": "Upload",
+        "term": "Augšupielādēt"
+      },
+      {
+        "en": "Copy",
+        "term": "Kopēt"
+      },
+      {
+        "en": "Home",
+        "term": "Sākums"
+      },
+      {
+        "en": "Menu",
+        "term": "Izvēlne"
+      },
+      {
+        "en": "Help",
+        "term": "Palīdzība"
+      },
+      {
+        "en": "Pricing",
+        "term": "Cenas"
+      },
+      {
+        "en": "Dashboard",
+        "term": "Informācijas panelis"
+      },
+      {
+        "en": "Profile",
+        "term": "Profils"
+      },
+      {
+        "en": "Password",
+        "term": "Parole"
+      },
+      {
+        "en": "Email address",
+        "term": "E-pasta adrese"
+      },
+      {
+        "en": "Privacy",
+        "term": "Privātums"
+      },
+      {
+        "en": "Learn more",
+        "term": "Uzzināt vairāk"
+      },
+      {
+        "en": "Get started",
+        "term": "Sākt"
+      },
+      {
+        "en": "Contact us",
+        "term": "Sazināties ar mums"
+      },
+      {
+        "en": "Error",
+        "term": "Kļūda"
+      },
+      {
+        "en": "Loading",
+        "term": "Notiek ielāde"
+      }
+    ],
+    "money": [
+      {
+        "en": "price",
+        "term": "cena"
+      },
+      {
+        "en": "total",
+        "term": "kopā"
+      },
+      {
+        "en": "net amount (without VAT)",
+        "term": "summa bez PVN"
+      },
+      {
+        "en": "gross amount (with VAT)",
+        "term": "summa ar PVN"
+      },
+      {
+        "en": "VAT rate",
+        "term": "PVN likme"
+      },
+      {
+        "en": "tax base",
+        "term": "ar nodokli apliekamā vērtība"
+      },
+      {
+        "en": "tax",
+        "term": "nodoklis"
+      },
+      {
+        "en": "value added tax",
+        "term": "pievienotās vērtības nodoklis"
+      },
+      {
+        "en": "VAT identification number",
+        "term": "PVN reģistrācijas numurs",
+        "note": "The VAT Directive says \"PVN identifikācijas numurs\"; the Latvian VAT law describes it as the registration number in the \"pievienotās vērtības nodokļa maksātāju reģistrs\"."
+      },
+      {
+        "en": "company registration number",
+        "term": "reģistrācijas numurs"
+      },
+      {
+        "en": "payment",
+        "term": "maksājums"
+      },
+      {
+        "en": "bank transfer",
+        "term": "bankas pārskaitījums"
+      },
+      {
+        "en": "payment card",
+        "term": "maksājumu karte"
+      },
+      {
+        "en": "due date",
+        "term": "apmaksas termiņš"
+      },
+      {
+        "en": "paid",
+        "term": "apmaksāts"
+      },
+      {
+        "en": "unpaid",
+        "term": "neapmaksāts"
+      },
+      {
+        "en": "overdue",
+        "term": "kavēts"
+      },
+      {
+        "en": "refund",
+        "term": "naudas atmaksa"
+      },
+      {
+        "en": "discount",
+        "term": "atlaide"
+      },
+      {
+        "en": "currency",
+        "term": "valūta"
+      },
+      {
+        "en": "exchange rate",
+        "term": "valūtas kurss"
+      },
+      {
+        "en": "per month",
+        "term": "mēnesī"
+      },
+      {
+        "en": "per year",
+        "term": "gadā"
+      },
+      {
+        "en": "monthly payment",
+        "term": "ikmēneša maksājums"
+      },
+      {
+        "en": "yearly payment",
+        "term": "ikgadējs maksājums"
+      },
+      {
+        "en": "billing details",
+        "term": "norēķinu informācija"
+      },
+      {
+        "en": "account statement",
+        "term": "konta izraksts"
+      },
+      {
+        "en": "balance",
+        "term": "atlikums"
+      },
+      {
+        "en": "proforma invoice",
+        "term": "priekšapmaksas rēķins"
+      },
+      {
+        "en": "payment reference (purpose line of a transfer)",
+        "term": "maksājuma mērķis"
+      }
+    ],
+    "legal": [
+      {
+        "en": "order with obligation to pay (button)",
+        "term": "pasūtījums ar pienākumu maksāt",
+        "source": {
+          "law": "Ministru kabineta 2014. gada 20. maija noteikumi Nr. 255 \"Noteikumi par distances līgumu\"",
+          "link": "https://likumi.lv/ta/id/266462",
+          "day": "2026-12-24",
+          "place": "13. punkts"
+        },
+        "note": "Exact words of the order button (capital first letter on the button).",
+        "avoid": [
+          "Pirkt",
+          "Pasūtīt",
+          "Nosūtīt pasūtījumu"
+        ]
+      },
+      {
+        "en": "withdraw from contract here (online function)",
+        "term": "Atteikties no līguma",
+        "source": {
+          "law": "Ministru kabineta 2014. gada 20. maija noteikumi Nr. 255 \"Noteikumi par distances līgumu\"",
+          "link": "https://likumi.lv/ta/id/266462",
+          "day": "2026-12-24",
+          "place": "25.2 punkts"
+        },
+        "note": "Words of the withdrawal function."
+      },
+      {
+        "en": "right of withdrawal",
+        "term": "atteikuma tiesības",
+        "source": {
+          "law": "Ministru kabineta 2014. gada 20. maija noteikumi Nr. 255 \"Noteikumi par distances līgumu\"",
+          "link": "https://likumi.lv/ta/id/266462",
+          "day": "2026-12-24",
+          "place": "annex, model instructions"
+        }
+      },
+      {
+        "en": "withdraw from the contract",
+        "term": "atteikties no līguma",
+        "source": {
+          "law": "Ministru kabineta 2014. gada 20. maija noteikumi Nr. 255 \"Noteikumi par distances līgumu\"",
+          "link": "https://likumi.lv/ta/id/266462",
+          "day": "2026-12-24",
+          "place": "25.1 punkts"
+        },
+        "avoid": [
+          "lauzt līgumu",
+          "atcelt līgumu"
+        ]
+      },
+      {
+        "en": "withdrawal period",
+        "term": "atteikuma tiesību termiņš",
+        "source": {
+          "law": "Ministru kabineta 2014. gada 20. maija noteikumi Nr. 255 \"Noteikumi par distances līgumu\"",
+          "link": "https://likumi.lv/ta/id/266462",
+          "day": "2026-12-24",
+          "place": "25.2 punkts, annex"
+        },
+        "note": "The text also uses \"atteikuma termiņš\"."
+      },
+      {
+        "en": "model withdrawal form",
+        "term": "atteikuma veidlapas paraugs",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/LV/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Annex I(B)"
+        },
+        "note": "Noteikumi Nr. 255 head the form \"Atteikuma veidlapa (paraugs)\"."
+      },
+      {
+        "en": "distance contract",
+        "term": "distances līgums",
+        "source": {
+          "law": "Ministru kabineta 2014. gada 20. maija noteikumi Nr. 255 \"Noteikumi par distances līgumu\"",
+          "link": "https://likumi.lv/ta/id/266462",
+          "day": "2026-12-24",
+          "place": "title"
+        }
+      },
+      {
+        "en": "durable medium",
+        "term": "pastāvīgs informācijas nesējs",
+        "source": {
+          "law": "Patērētāju tiesību aizsardzības likums",
+          "link": "https://likumi.lv/ta/id/23309",
+          "day": "2026-12-24",
+          "place": "1. pants"
+        }
+      },
+      {
+        "en": "digital content",
+        "term": "digitālais saturs",
+        "source": {
+          "law": "Directive 2011/83/EU",
+          "link": "https://eur-lex.europa.eu/legal-content/LV/TXT/?uri=CELEX:32011L0083",
+          "day": "2026-12-24",
+          "place": "Art. 2(11)"
+        }
+      },
+      {
+        "en": "digital service",
+        "term": "digitālais pakalpojums",
+        "source": {
+          "law": "Patērētāju tiesību aizsardzības likums",
+          "link": "https://likumi.lv/ta/id/23309",
+          "day": "2026-12-24",
+          "place": "1. pants"
+        }
+      },
+      {
+        "en": "trader",
+        "term": "pārdevējs vai pakalpojuma sniedzējs",
+        "source": {
+          "law": "Ministru kabineta 2014. gada 20. maija noteikumi Nr. 255 \"Noteikumi par distances līgumu\"",
+          "link": "https://likumi.lv/ta/id/266462",
+          "day": "2026-12-24",
+          "place": "13. punkts"
+        },
+        "note": "The Directive text says \"tirgotājs\"."
+      },
+      {
+        "en": "consumer",
+        "term": "patērētājs",
+        "source": {
+          "law": "Patērētāju tiesību aizsardzības likums",
+          "link": "https://likumi.lv/ta/id/23309",
+          "day": "2026-12-24",
+          "place": "1. pants"
+        }
+      },
+      {
+        "en": "commercial guarantee",
+        "term": "komercgarantija",
+        "source": {
+          "law": "Patērētāju tiesību aizsardzības likums",
+          "link": "https://likumi.lv/ta/id/23309",
+          "day": "2026-12-24",
+          "place": "16. pants"
+        }
+      },
+      {
+        "en": "conformity with the contract",
+        "term": "atbilstība līguma noteikumiem",
+        "source": {
+          "law": "Patērētāju tiesību aizsardzības likums",
+          "link": "https://likumi.lv/ta/id/23309",
+          "day": "2026-12-24",
+          "place": "13. pants; title of III1 nodaļa"
+        }
+      },
+      {
+        "en": "contract terms",
+        "term": "līguma noteikumi",
+        "source": {
+          "law": "Council Directive 93/13/EEC",
+          "link": "https://eur-lex.europa.eu/legal-content/LV/TXT/?uri=CELEX:31993L0013",
+          "day": "2026-12-24",
+          "place": "title"
+        }
+      },
+      {
+        "en": "terms of service (document title)",
+        "uncertain": true,
+        "term": "Pakalpojumu sniegšanas noteikumi",
+        "note": "Customary title."
+      },
+      {
+        "en": "general terms and conditions",
+        "uncertain": true,
+        "term": "vispārīgie līguma noteikumi",
+        "note": "\"Vispārīgie noteikumi\" alone is the usual heading of the opening chapter of a law or contract."
+      },
+      {
+        "en": "unfair terms",
+        "term": "netaisnīgi līguma noteikumi",
+        "source": {
+          "law": "Patērētāju tiesību aizsardzības likums",
+          "link": "https://likumi.lv/ta/id/23309",
+          "day": "2026-12-24",
+          "place": "6. pants"
+        },
+        "note": "The Latvian text of Directive 93/13/EEC says \"negodīgi noteikumi\"; the national wording is used."
+      },
+      {
+        "en": "liability",
+        "term": "atbildība",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/LV/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 82"
+        }
+      },
+      {
+        "en": "notice (ending a contract)",
+        "term": "līguma uzteikums",
+        "note": "Also \"paziņojums par līguma izbeigšanu\".",
+        "source": {
+          "law": "Civillikums",
+          "link": "https://likumi.lv/ta/id/225418",
+          "day": "2026-12-24",
+          "place": "2166. un 2192. pants"
+        }
+      },
+      {
+        "en": "notice period",
+        "term": "uzteikuma termiņš",
+        "source": {
+          "law": "Civillikums",
+          "link": "https://likumi.lv/ta/id/225418",
+          "day": "2026-12-24",
+          "place": "2192. pants"
+        }
+      },
+      {
+        "en": "VAT",
+        "term": "pievienotās vērtības nodoklis (PVN)",
+        "source": {
+          "law": "Directive 2006/112/EC",
+          "link": "https://eur-lex.europa.eu/legal-content/LV/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "title"
+        }
+      },
+      {
+        "en": "reverse charge (words on the invoice)",
+        "term": "nodokļa apgrieztā maksāšana",
+        "source": {
+          "law": "Pievienotās vērtības nodokļa likums",
+          "link": "https://likumi.lv/ta/id/253451",
+          "day": "2026-12-24",
+          "place": "125. pants, pirmā daļa, 16. punkts"
+        },
+        "note": "Mandatory invoice words.",
+        "avoid": [
+          "reverse charge"
+        ]
+      },
+      {
+        "en": "reverse charge (name of the procedure)",
+        "term": "nodokļa apgrieztā maksāšana",
+        "source": {
+          "law": "Directive 2006/112/EC",
+          "link": "https://eur-lex.europa.eu/legal-content/LV/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "Art. 226(11a)"
+        }
+      },
+      {
+        "en": "self-billing (words on the invoice)",
+        "term": "pašaprēķins",
+        "source": {
+          "law": "Pievienotās vērtības nodokļa likums",
+          "link": "https://likumi.lv/ta/id/253451",
+          "day": "2026-12-24",
+          "place": "125. pants, pirmā daļa, 14. punkts"
+        },
+        "note": "Mandatory invoice words."
+      },
+      {
+        "en": "credit note",
+        "term": "kredītrēķins",
+        "source": {
+          "law": "VID e-invoice guidelines (administrative use, not statute)",
+          "link": "https://vid.gov.lv/lv/media/35808/download?attachment=",
+          "day": "2026-12-24"
+        },
+        "note": "From State Revenue Service use; the Directive Art. 219 describes it only as a document that amends an invoice."
+      },
+      {
+        "en": "tax document (invoice for VAT)",
+        "term": "nodokļa rēķins",
+        "note": "The invoice that shows PVN; the document itself is headed \"Rēķins\".",
+        "source": {
+          "law": "Pievienotās vērtības nodokļa likums",
+          "link": "https://likumi.lv/ta/id/253451",
+          "day": "2026-12-24",
+          "place": "125. pants"
+        }
+      },
+      {
+        "en": "taxable person",
+        "term": "nodokļa maksātājs",
+        "source": {
+          "law": "Directive 2006/112/EC",
+          "link": "https://eur-lex.europa.eu/legal-content/LV/TXT/?uri=CELEX:32006L0112",
+          "day": "2026-12-24",
+          "place": "Art. 9"
+        }
+      },
+      {
+        "en": "privacy policy",
+        "term": "privātuma politika"
+      },
+      {
+        "en": "personal data",
+        "term": "personas dati",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/LV/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(1)"
+        }
+      },
+      {
+        "en": "consent",
+        "term": "piekrišana",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/LV/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(11)"
+        }
+      },
+      {
+        "en": "confirmation of the order",
+        "term": "pasūtījuma apstiprinājums"
+      },
+      {
+        "en": "binding language version",
+        "uncertain": true,
+        "term": "saistošā valodas versija",
+        "note": "In a sentence: \"Noteicošais ir teksts angļu valodā.\""
+      },
+      {
+        "en": "confirm withdrawal (online function)",
+        "term": "Apstiprināt atteikumu",
+        "source": {
+          "law": "Ministru kabineta 2014. gada 20. maija noteikumi Nr. 255 \"Noteikumi par distances līgumu\"",
+          "link": "https://likumi.lv/ta/id/266462",
+          "day": "2026-12-24",
+          "place": "25.5 punkts"
+        }
+      },
+      {
+        "en": "data controller",
+        "term": "pārzinis",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/LV/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(7)"
+        }
+      },
+      {
+        "en": "data processor",
+        "term": "apstrādātājs",
+        "source": {
+          "law": "Regulation (EU) 2016/679",
+          "link": "https://eur-lex.europa.eu/legal-content/LV/TXT/?uri=CELEX:32016R0679",
+          "day": "2026-12-24",
+          "place": "Art. 4(8)"
+        }
+      }
+    ]
+  },
+  "keepEnglish": [
+    "Rediacc",
+    "Docker",
+    "Linux",
+    "btrfs",
+    "LUKS",
+    "Git",
+    "GitLab",
+    "GitHub",
+    "Kubernetes",
+    "SSH",
+    "API",
+    "CLI",
+    "NIS2",
+    "DORA",
+    "JSON",
+    "URL",
+    "Renet",
+    "Community",
+    "Professional",
+    "Business",
+    "Enterprise"
+  ],
+  "keepEnglishNote": "Product, technology and plan names stay as written and are not inflected; add a noun that carries the case. Latvian has its own plural form for zero.",
+  "sameInEnglish": [
+    "+{{pp}}pp",
+    "Acme Labs",
+    "Free",
+    "Instances",
+    "Preferences",
+    "Pro",
+    "Recovery Assessment",
+    "Recovery Program",
+    "Recovery Retainer",
+    "Repo GUID",
+    "SHA-256",
+    "Webhook URL (https)",
+    "auto",
+    "{{rate}}/s"
+  ],
+  "sameInEnglishNote": "Whole texts that are right in this language although they read as in English. Each was looked at; a new one is a finding first.",
+  "examples": [
+    {
+      "en": "Your backup is ready. You can restore the repository on any machine.",
+      "text": "Jūsu rezerves kopija ir gatava. Repozitoriju varat atjaunot jebkurā ierīcē."
+    },
+    {
+      "en": "Choose a plan and review the order before you pay.",
+      "text": "Izvēlieties plānu un pirms maksāšanas pārbaudiet pasūtījumu."
+    },
+    {
+      "en": "You have the right to withdraw from this contract within 14 days without giving any reason.",
+      "text": "Jums ir tiesības 14 dienu laikā atteikties no šā līguma, neminot iemeslu."
+    }
+  ]
+}

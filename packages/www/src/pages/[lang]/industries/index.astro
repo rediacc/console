@@ -1,0 +1,16 @@
+---
+import IndustriesIndex from '../../../components/solution-pages/IndustriesIndex.astro';
+import { liveSectors } from '../../../config/sectors';
+import { SUPPORTED_LANGUAGES } from '../../../i18n/language-utils';
+import type { Language } from '../../../i18n/types';
+
+// The overview builds once at least one sector is published (src/config/sectors.ts); the dev server always.
+export function getStaticPaths() {
+  if (liveSectors().length === 0) return [];
+  return SUPPORTED_LANGUAGES.map((lang) => ({ params: { lang }, props: { lang } }));
+}
+
+const { lang } = Astro.props as { lang: Language };
+---
+
+<IndustriesIndex lang={lang} />

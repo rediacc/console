@@ -14,11 +14,14 @@ import contextlib
 import datetime
 import json
 import os
+import pathlib
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
+from typing import Any
 
 from rediacc_hooks.tests import wlfix
 
@@ -458,7 +461,11 @@ def test_140_os_verification_confirmed_suspect_and_unverifiable():
     """Library-level, against the real OS: a spawned child IS found, a killed one is not, and a teammate task is honestly unverifiable."""
     liveness = wlfix.import_wl("wl_liveness")
     command = "sleep 987654321099"
-    child = subprocess.Popen(["sleep", "987654321099"])
+    # The harness gives a background shell its `tasks/<id>.output` as stdout; verify_background finds the shell by that fd (wl_stucksub.holders).
+    tasks = pathlib.Path(tempfile.mkdtemp(prefix="vb140-")) / "tasks"
+    tasks.mkdir()
+    with open(tasks / "sh1.output", "wb") as out:
+        child = subprocess.Popen(["sleep", "987654321099"], stdout=out)
     try:
         time.sleep(0.2)
         ancestors = {os.getpid()}
@@ -475,6 +482,7 @@ def test_140_os_verification_confirmed_suspect_and_unverifiable():
         if child.poll() is None:
             child.kill()
             child.wait()
+        shutil.rmtree(tasks.parent, ignore_errors=True)
     got = "live=%s teammate=%s dead=%s" % (first.get("sh1"), first.get("tm1"), second.get("sh1"))
     assert got == "live=confirmed teammate=unverifiable dead=suspect", (
         "verification verdicts wrong: %s" % got
@@ -588,14 +596,21 @@ def test_142_the_judge_caches_an_identical_world_and_message(wl):
 
 DEADCODE_REFS = wlfix.STOP_DIR.parents[2] / ".ci" / "scripts" / "quality"
 DEADCODE_GUARDS = wlfix.STOP_DIR.parents[1] / "rediacc_hooks" / "guards"
+# The hook MEMBERS beside the Stop hook (`post-tool/`, `post-bash/`, `context/`, ...) are its legitimate consumers too: `post-tool/agent_spawn.py` is the only caller of `wl_spawntrack.spawn_events`, `post-bash/review_commit.py` of `wl_review.surface_new` (the channel that reports a finished review while the Stop hook is disabled), and `post-bash/writers_now_note.py` of `wl_writersnow.staff_fields` and `refill_fields`. Every member file is read, never a `test*` file, so a def only a test calls still reads as dead.
+DEADCODE_HOOK_MEMBERS = wlfix.STOP_DIR.parent
 # `.ci/scripts/ci/ci-trace.py` is the CI watcher, and it reads CI through wl_ci on purpose so it and the Stop hook agree on one verdict; `nearest_checked_ancestor`, `ci_commit_rollup` and `commit_ci_runs` are called only from it (its NO-CI verdict, 2026-09-30).
-# `.claude/hooks/post-bash/review_commit.py` is the per-commit review trigger (agent/plans/PLAN-per-commit-review.md); `wl_review.surface_new` is called only from it, because the post-bash member is the channel that reports a finished review while the Stop hook is disabled.
 DEADCODE_CONSUMERS = (
     wlfix.STOP_DIR.parents[2] / ".ci" / "scripts" / "ci" / "ci-trace.py",
-    wlfix.STOP_DIR.parent / "post-bash" / "review_commit.py",
     wlfix.STOP_DIR.parents[1] / "rediacc_hooks" / "plan_gate.py",
     # `wl_review.patch_ids` is called only from the live-proof successor map, which imports it so a record's `Patch-Id:` has one spelling.
     wlfix.STOP_DIR.parents[2] / ".ci" / "rediacc_ci" / "review" / "successor.py",
+    # `wl_worktrees.resolve_open_item` is called from the lease verb, and `wl_planqueue.number_notes` from the plan-folders gate.
+    wlfix.STOP_DIR.parents[2] / ".ci" / "rediacc_ci" / "dev" / "worktree_lease.py",
+    wlfix.STOP_DIR.parents[2] / ".ci" / "rediacc_ci" / "quality" / "plan_folders.py",
+    # `wl_boxready.wire_tagged` is called from the plan-groups gate, which finds each group's switch-on box with it (merge groups D2).
+    wlfix.STOP_DIR.parents[2] / ".ci" / "rediacc_ci" / "quality" / "plan_groups.py",
+    # `wl_tickproven.dep_refusal` is called from the proof cycle, which asks `--plan-tick`'s own gate which verified boxes still wait on a prerequisite.
+    wlfix.STOP_DIR.parents[2] / ".ci" / "rediacc_ci" / "dev" / "proof_cycle.py",
 )
 
 
@@ -615,8 +630,13 @@ def orphan_defs(directory, refs) -> list[str]:
     for path in sorted(refs.glob("check_*.py")):
         with contextlib.suppress(OSError):
             extra.append(path.read_text(encoding="utf-8"))
-    # The hook GUARDS are the same kind of legitimate outside consumer: `guards/block_agent_cap.py` enforces the writer cap at spawn time by calling `wl_roster.live_writers_estimate`, so that it shares the Stop hook's number and reader types instead of re-deriving them. The planted-orphan control is unaffected, for the reason above.
+    # The hook GUARDS are the same kind of legitimate outside consumer: `guards/block_plan_concurrency.py` calls `wl_roster.live_estimate` and `read_only_types` at spawn time, so that it shares the Stop hook's reader types instead of re-deriving them. The planted-orphan control is unaffected, for the reason above.
     for path in sorted(DEADCODE_GUARDS.glob("block_*.py")):
+        with contextlib.suppress(OSError):
+            extra.append(path.read_text(encoding="utf-8"))
+    for path in sorted(DEADCODE_HOOK_MEMBERS.glob("*/*.py")):
+        if path.parent == wlfix.STOP_DIR or path.name.startswith("test"):
+            continue
         with contextlib.suppress(OSError):
             extra.append(path.read_text(encoding="utf-8"))
     for path in DEADCODE_CONSUMERS:
@@ -626,7 +646,7 @@ def orphan_defs(directory, refs) -> list[str]:
     # COUNTED ONCE OVER WORD TOKENS rather than once per def over the whole haystack. The bash ran `re.findall(r"\\b<name>\\b", haystack)` for each of roughly a thousand defs, which is the same answer computed a thousand times and took 103 seconds of this module's runtime. A `\\b`-delimited identifier matches exactly where that identifier appears as a maximal word token, so one
     # Counter over the tokens is the SAME count, not an approximation of it.
     seen = collections.Counter(re.findall(r"[A-Za-z0-9_]+", haystack))
-    orphans = []
+    orphans: list[Any] = []
     for name, source in sources.items():
         # `seen[...] < 2` because the def line itself is one of the occurrences.
         orphans.extend(
@@ -653,6 +673,38 @@ def test_143_the_dead_code_gate_every_top_level_def_is_referenced_somewhere(wl):
     assert any("orphan_zombie_fn" in name for name in found), (
         "CONTROL: the gate failed for the wrong reason: %s" % found
     )
+
+
+def test_143b_a_def_named_only_by_a_hook_member_reads_live_and_a_test_member_does_not(
+    tmp_path, monkeypatch
+):
+    """Review 418633cb.1: the member-file haystack (`post-bash/`, `post-tool/`) keeps a def it alone calls live, and a `test*` member file never does."""
+    stop = tmp_path / "stop"
+    stop.mkdir()
+    for path in [*wlfix.STOP_DIR.glob("wl_*.py"), wlfix.STOP_DIR / "worklist.py"]:
+        shutil.copy(str(path), str(stop / path.name))
+    with (stop / "wl_core.py").open("a", encoding="utf-8") as handle:
+        handle.write(
+            "\n\ndef member_only_fn():\n    return 1\n\n\ndef post_tool_fn():\n    return 3\n\n\ndef test_only_fn():\n    return 2\n"
+        )
+    members = tmp_path / "members"
+    (members / "post-bash").mkdir(parents=True)
+    (members / "post-tool").mkdir(parents=True)
+    monkeypatch.setattr(sys.modules[__name__], "DEADCODE_HOOK_MEMBERS", members)
+    # Control: with no member naming them, both planted defs are orphans.
+    none = orphan_defs(stop, DEADCODE_REFS)
+    assert any("member_only_fn" in n for n in none), none
+    assert any("post_tool_fn" in n for n in none), none
+    assert any("test_only_fn" in n for n in none), none
+    (members / "post-bash" / "note.py").write_text("wl_core.member_only_fn()\n", encoding="utf-8")
+    (members / "post-tool" / "spawn.py").write_text("wl_core.post_tool_fn()\n", encoding="utf-8")
+    (members / "post-bash" / "test_note.py").write_text(
+        "wl_core.test_only_fn()\n", encoding="utf-8"
+    )
+    got = orphan_defs(stop, DEADCODE_REFS)
+    assert not any("member_only_fn" in n for n in got), got
+    assert not any("post_tool_fn" in n for n in got), got
+    assert any("test_only_fn" in n for n in got), got
 
 
 def test_145_a_tick_flood_is_absorbed_as_bookkeeping(wl):

@@ -6,6 +6,7 @@ Nothing here reaches Cloudflare, bws or wrangler: the Turnstile fetch, the hydra
 from __future__ import annotations
 
 import json
+import sys
 from typing import TYPE_CHECKING
 
 import pytest
@@ -89,7 +90,7 @@ def test_derive_reads_regions_json(region, suffix, ses, jur, worker):
     assert d["SUFFIX"] == suffix
     assert d["AWS_SES_REGION"] == ses
     assert d["R2_JURISDICTION"] == jur
-    # The shared Worker takes Stripe, which is the pusher's `stable` channel, and has one bucket.
+    # The shared Worker runs on the pusher's `stable` channel and has one bucket.
     assert d["TARGET"] == "stable"
     assert d["BACKUP_BUCKET_STABLE"] == row["backupR2"]["name"]
     assert "BACKUP_BUCKET_EDGE" not in d
@@ -109,7 +110,7 @@ def test_the_per_channel_profiles_are_gone():
     ]
 
 
-def test_every_region_has_a_profile_binding_its_suffix_and_stripe():
+def test_every_region_has_a_profile_binding_its_suffix():
     for region, suffix, key_value in (
         ("eu", "EU", "STABLE"),
         ("us", "US", "EDGE"),
@@ -120,10 +121,11 @@ def test_every_region_has_a_profile_binding_its_suffix_and_stripe():
             "AWS_SES_ACCESS_KEY_ID",
             "AWS_SES_SECRET_ACCESS_KEY",
             "OBS_OTLP_CREDENTIALS",
-            "STRIPE_WEBHOOK_SECRET",
         ):
             assert "%s_%s" % (prefix, suffix) in names
-        assert "STRIPE_SECRET_KEY" in names
+        assert not [n for n in names if n.startswith("STRIPE")], (
+            "the shared Worker takes no Stripe secret"
+        )
         # One backup pair, and the old edge pair is never bound.
         assert "ACCOUNT_BACKUP_S3_ACCESS_KEY_ID_STABLE" in names
         assert "ACCOUNT_BACKUP_S3_ACCESS_KEY_ID_EDGE" not in names
@@ -144,7 +146,46 @@ def test_profile_binds_every_variable_the_push_reads(region):
     names = set(local.profile_store_names(local.profile_name(region)))
     read = {source for _k, _v, source in pusher.KEYS if source}
     read.discard("AWS_SES_REGION")  # from regions.json, not the store
+    # A residue name with no vault entry yet (door:operator-only) cannot be bound by any profile; once the vault map holds it, it leaves this exemption and the profile must bind it.
+    read -= _unbindable_names()
     assert read <= names, sorted(read - names)
+
+
+_REPO = __import__("pathlib").Path(__file__).resolve().parents[3]
+
+
+def _residue_names() -> set[str]:
+    supply = json.loads((_REPO / ".ci" / "config" / "secret-supply.json").read_text())
+    return set(supply.get("residue", {}))
+
+
+def _vault_names() -> set[str]:
+    vault = json.loads((_REPO / ".ci" / "config" / "bws-secret-map.json").read_text())
+    return set(vault["secrets"])
+
+
+def _unbindable_names() -> set[str]:
+    return _residue_names() - _vault_names()
+
+
+def test_the_residue_exemption_covers_only_names_without_a_vault_entry(monkeypatch):
+    # Control on synthetic maps, so it holds whatever the live vault map holds: the exemption is residue minus the vault map, so a residue name that gains a vault entry is no longer exempt.
+    module = sys.modules[__name__]
+    monkeypatch.setattr(module, "_residue_names", lambda: {"NO_ENTRY_YET", "GAINED_ENTRY"})
+    monkeypatch.setattr(module, "_vault_names", set)
+    assert _unbindable_names() == {"NO_ENTRY_YET", "GAINED_ENTRY"}
+    monkeypatch.setattr(module, "_vault_names", lambda: {"GAINED_ENTRY"})
+    assert _unbindable_names() == {"NO_ENTRY_YET"}
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["SELLER_PAYEE_NAME", "SELLER_IBAN", "SELLER_BANK_NAME", "SELLER_BIC", "SELLER_INVOICE_FOOTER"],
+)
+def test_the_bank_names_have_a_vault_entry_and_are_not_exempt(name):
+    # The operator stored the five on 2026-12-21: each is in the vault map, so no profile may skip it.
+    assert name in _vault_names()
+    assert name not in _unbindable_names()
 
 
 def test_dry_run_prints_every_pushed_name_and_no_value(capsys, monkeypatch):

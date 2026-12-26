@@ -10,7 +10,7 @@ order: 5
 language: en
 ---
 
-> **When Disaster Strikes, Will Your Data Survive? With Rediacc, It Always Does.**
+> **When Disaster Strikes, Will Your Data Survive? Keep a Copy on Another Machine.**
 
 **Note:** This is a **use case example** showing how Rediacc can address this problem. These scenarios are potential applications, not completed case studies.
 
@@ -18,15 +18,15 @@ language: en
 
 ## The Problem
 
-Keeping your only backup on the same machine as the data it protects is not a strategy. Here's what that failure confirms:
+Keeping the only backup on the same machine as the data it protects is not a strategy. One event can destroy both:
 * Hardware failures
 * Cyber attacks
 * Physical disasters like war, earthquake, fire, flood
-* Insufficient protection against data loss
+* A mistake that wipes the whole machine
 
 **Looking for a Fix:**
 * It is decided to back up 20 TB of data to **a remote server**
-* However, with traditional methods, this backup takes **2 weeks** and occupies **99.99% (depending on update ratio of the total data between snapshots)** of the bandwidth
+* However, a full copy with traditional methods takes **2 weeks** and fills the connection
 
 ## Crisis Impact
 
@@ -48,20 +48,20 @@ After a customer call:
 * The first time 20 TB of data is transferred to a remote server, it takes 2 weeks
 
 ### 2. **Hourly Cross Backups**
-* Every hour, a full backup perception is created, but **only changed data** is transferred
+* Every hour, the copy on the other machine is brought **up to date**, but **only changed data** is transferred
 
 ### 3. **Preparation for Disaster Scenarios**
 * Data can be backed up even to **intercontinental** servers
-* Even if the main machine crashes, data from as recently as 1 hour ago is **activated within minutes**
+* If the main machine crashes, the copy from the last hourly run can be started on the other machine
 
 ## Result
 
 **Time Saving:**
-* Backup time was reduced from **2 weeks to an average of 4 minutes**
-* Data loss risk was reduced to **1 hour**
+* After the first transfer, each run sends **only the changed data**, not the 20 TB again
+* A failure can lose the changes since the last run, **up to 1 hour** when the runs finish on time
 
 **Cost Reduction:**
-* Bandwidth consumption decreased by **98%**
+* Each hourly run uses only the bandwidth its changes need
 
 **Business Continuity:**
-* When the main server crashed, the remote backup was activated in **7 minutes**
+* If the main server crashes, the copy starts on the second server. How long that takes depends on the application

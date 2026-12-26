@@ -1,0 +1,58 @@
+{
+  "command": "machine infra show",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-infra",
+      "titleKey": "console.animations.cmd.machine-infra-show.steps.read-infra.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "machine",
+      "required": true
+    },
+    "baseDomain": {
+      "from": "config",
+      "path": "machines.<name>.infra.baseDomain"
+    },
+    "publicIPv4": {
+      "from": "config",
+      "path": "machines.<name>.infra.publicIPv4"
+    },
+    "ports": {
+      "from": "config",
+      "path": "machines.<name>.infra.tcpPorts"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.machine-infra-show.badge.shown",
+      "summaryKey": "console.animations.cmd.machine-infra-show.end.succeeded",
+      "next": "machine infra push {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.machine-infra-show.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Reads the local config only: no step events, no machine contact.",
+    "A machine with no infra prints an info line (table) or null (json) and exits 0: the empty case has no end-state signal."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/machine/infra.ts:100",
+      "packages/cli/src/commands/machine/infra.ts:101",
+      "packages/cli/src/commands/machine/infra.ts:102"
+    ]
+  }
+}

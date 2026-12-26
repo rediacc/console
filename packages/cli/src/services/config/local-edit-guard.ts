@@ -3,7 +3,7 @@
  *
  * The local file of a remote-enabled config is a cache of server version `remote.cachedVersion`.
  * A pull used to replace it outright, so an edit made to the file by hand (three dead repo entries
- * removed from eu-remote.json, 2026-11-06) was undone by the next command with no word said.
+ * removed from a remote config file, 2026-11-06) was undone by the next command with no word said.
  *
  * Every successful pull now passes through `reconcileLocalEdits` before the cache is rewritten:
  *
@@ -36,6 +36,7 @@ import {
 import { t } from '../../i18n/index.js';
 import type { RdcConfig } from '../../types/index.js';
 import { outputService } from '../core/output.js';
+import { rdcCommand } from './config-name.js';
 import { describeChange, isNoopPush } from './push-visibility.js';
 import { mergeRemoteIntoCache } from './remote-cache.js';
 
@@ -50,18 +51,20 @@ export class RemoteLocalEditConflictError extends Error {
   ) {
     super(
       reason === undefined
-        ? t('commands.config.remote.localEditsConflict', {
+        ? t('commands.vault.localEditsConflict', {
             config: configName,
             cached: String(cachedVersion),
             server: String(serverVersion),
             changes,
+            cmd: rdcCommand('vault refresh', configName),
           })
-        : t('commands.config.remote.localEditsUnverifiable', {
+        : t('commands.vault.localEditsUnverifiable', {
             config: configName,
             cached: String(cachedVersion),
             server: String(serverVersion),
             changes,
             reason,
+            cmd: rdcCommand('vault refresh', configName),
           })
     );
     this.name = 'RemoteLocalEditConflictError';
@@ -142,7 +145,7 @@ async function pushLocalEdit(
     throw error;
   }
   outputService.warn(
-    t('commands.config.remote.localEditsPushed', {
+    t('commands.vault.localEditsPushed', {
       config: configName,
       from: String(cached),
       to: String(pushedVersion),
@@ -214,7 +217,7 @@ async function refuseIfEditedSince(
 
 /**
  * The pointers at which the local file differs from the cache of `pulled`, or null when it does
- * not: what `config remote refresh` is about to discard, named before it does.
+ * not: what `vault refresh` is about to discard, named before it does.
  */
 export function localEditsAgainst(local: RdcConfig, pulled: PullResult): string | null {
   if (local.remote?.cachedVersion === undefined) return null;

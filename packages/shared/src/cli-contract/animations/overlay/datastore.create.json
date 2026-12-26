@@ -1,0 +1,72 @@
+{
+  "command": "datastore create",
+  "family": "storage",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "run-on-machine",
+      "titleKey": "console.animations.cmd.datastore-create.steps.run-on-machine.title",
+      "detailKey": "console.animations.cmd.datastore-create.steps.run-on-machine.detail",
+      "emits": [],
+      "internal": ["ssh_connect", "renet_run"]
+    },
+    {
+      "id": "record-config",
+      "titleKey": "console.animations.cmd.datastore-create.steps.record-config.title",
+      "detailKey": "console.animations.cmd.datastore-create.steps.record-config.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "datastore": {
+      "from": "args",
+      "path": "datastore",
+      "required": true
+    },
+    "machine": {
+      "from": "args",
+      "path": "--machine",
+      "required": true
+    },
+    "size": {
+      "from": "args",
+      "path": "--size",
+      "required": true
+    },
+    "backend": {
+      "from": "args",
+      "path": "--backend"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.datastore-create.badge.created",
+      "summaryKey": "console.animations.cmd.datastore-create.end.succeeded",
+      "next": "datastore attach {datastore} --to {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.datastore-create.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet datastore verbs emit no step_start/step_done events (private/renet/cmd/renet/datastore_named.go, pkg/datastore), so the machine leg has no real step keys",
+    "no cancel path: a datastore job runs to its end or is waited on with rdc job wait",
+    "no progress events while the pool or RBD image is formatted"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/datastore.ts:287",
+      "packages/cli/src/commands/datastore.ts:333",
+      "packages/cli/src/commands/datastore.ts:346",
+      "packages/cli/src/services/jobs/steps-conversions-machine.ts:171",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/command-kind-session.ts:46"
+    ]
+  }
+}

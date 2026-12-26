@@ -8,14 +8,17 @@ HERMETIC. A dict-backed fetcher serves the fixtures and records every path asked
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import pathlib
 import re
+from typing import Any
 
 import pytest
 
-from rediacc_ci import workflows
+from rediacc_ci import paths, workflows
 from rediacc_ci.ci import ci_diagnose as D
+from rediacc_ci.core import ghx
 
 FIX = pathlib.Path(__file__).resolve().parent / "fixtures" / "ci_diagnose"
 RUN = 36953549081
@@ -447,6 +450,18 @@ SIG_CASES = {
         "\u2717 1 devcontainer pin(s) are behind upstream:",
         "\u2713 Every devcontainer pin is current or deferred (5 of 5 compared with upstream, 0 held).",
     ),
+    "auth-401": (
+        "gh: Bad credentials (HTTP 401)",
+        "retrying after 4013 ms",
+    ),
+    "secret-expired": (
+        "Error: the BWS access token has expired",
+        "token expiry is 2027-01-01, 41 days left",
+    ),
+    "billing-refused": (
+        "The job was not started because recent account payments have failed or your spending limit needs to be increased.",
+        "billing report written to billing.json",
+    ),
 }
 
 
@@ -631,6 +646,29 @@ def test_a_pin_gate_that_could_not_reach_upstream_is_infra_and_named(what):
     assert "not a finding in the tree" in D.signature_label("upstream-unreachable")
 
 
+@pytest.mark.parametrize(
+    ("what", "unreachable"),
+    [
+        ("HTTP 404", False),
+        ("HTTP 401", False),
+        ("HTTP 403 (the token was refused)", False),
+        ("HTTP 410", False),
+        ("HTTP 408", True),
+        ("HTTP 429 (rate limit)", True),
+        ("HTTP 403 (rate limit, resets 2026-10-14T04:00:00.000Z)", True),
+        ("HTTP 502", True),
+    ],
+)
+def test_a_definite_answer_detail_line_is_not_an_unreachable_upstream(what, unreachable):
+    """A pin gate's finding line that ends on a definite answer (a 404 the upstream gave in one attempt) is the host answering, not an outage: alone it must not read as `upstream-unreachable` (#d245e52c), while a transient status or a rate limit still does."""
+    line = (
+        "2026-10-14T03:10:07.0000000Z   cli-tool:opentofu: GET api.github.com/repos/opentofu/opentofu/releases -> %s, after 1 attempt(s)"
+        % what
+    )
+    got = D.classify([line])
+    assert (got == ("infra-likely", "upstream-unreachable")) is unreachable
+
+
 def test_a_retry_that_cleared_before_a_stale_pin_is_not_an_infra_verdict():
     """Control for the retry-note exclusion: the retry succeeded, and the red is the stale pin. Without the exclusion the note's `Bitwarden ... 503` reads as `bitwarden-5xx` and outranks the finding."""
     lines = [
@@ -693,6 +731,62 @@ def test_the_retry_note_exclusion_is_what_keeps_that_verdict(monkeypatch):
     """The plant: with the exclusion switched off the same log reads as infrastructure, so the case above is testing the exclusion and not the row order."""
     monkeypatch.setattr(D, "RETRY_NOTE_RE", re.compile(r"(?!)"))
     assert D.classify([PIN_RETRY % (1, "HTTP 503", 2)]) == ("infra-likely", "bitwarden-5xx")
+
+
+# OPERATOR-ONLY (agent/plans/PLAN-simple-two-tree-loop.md B6): a red no rerun fixes. Each shape is the line a real refusal prints, and the 429 and 403 controls stay infrastructure, since a throttle IS retried.
+@pytest.mark.parametrize(
+    ("lines", "want"),
+    [
+        (
+            [
+                "##[group]Run npm run check:ci-pins",
+                "gh: Bad credentials (HTTP 401)",
+                "Error: gh api exited 1",
+                "##[error]Process completed with exit code 1.",
+            ],
+            ("operator-only", "auth-401"),
+        ),
+        (
+            ["curl: (22) The requested URL returned error: 401 Unauthorized"],
+            ("operator-only", "auth-401"),
+        ),
+        (
+            [
+                "Error: The CLOUDFLARE_API_TOKEN secret has expired",
+                "read tcp 10.0.0.1:443: read: ECONNRESET",
+            ],
+            ("operator-only", "secret-expired"),
+        ),
+        (
+            ["Error: 402 Payment Required: credit balance is too low"],
+            ("operator-only", "billing-refused"),
+        ),
+        (
+            ["error pulling image: 429 Too Many Requests", "Error: pull failed"],
+            ("infra-likely", "registry-refused"),
+        ),
+        (
+            ["unexpected status code 403 from registry"],
+            ("infra-likely", "registry-refused"),
+        ),
+    ],
+)
+def test_operator_only_ranks_ahead_of_infra_and_a_429_stays_infra(lines, want):
+    assert D.classify(lines) == want
+
+
+def test_operator_only_is_a_declared_category_ahead_of_infra():
+    assert "operator-only" in D.CATEGORIES
+    assert D.CATEGORIES.index("operator-only") < D.CATEGORIES.index("infra-likely")
+
+
+def test_a_401_inside_go_test_output_is_not_the_operators():
+    """A `t.Logf` line in a log with a test verdict is what a test chose to print: an auth test asserting a 401 must not read as a refused credential."""
+    lines = [
+        "    auth_test.go:41: got HTTP 401 as expected",
+        "--- FAIL: TestRenew (0.01s)",
+    ]
+    assert D.classify(lines) == ("code-likely", "go-fail")
 
 
 @pytest.mark.parametrize(
@@ -877,7 +971,80 @@ def test_history_passes_over_skipped_jobs():
     passed: dict[str, int] = {}
     rows = D.history(fetch, "J", passed=passed)
     assert [(r["run_id"], r["conclusion"], r["s"]) for r in rows] == [(1, "success", 90)]
-    assert passed == {"skipped": 2}
+    assert passed["skipped"] == 2
+
+
+def _hist_runs(ids):
+    return {
+        "workflow_runs": [
+            {
+                "id": i,
+                "head_branch": "b",
+                "head_sha": str(i) * 40,
+                "run_attempt": 1,
+                "status": "completed",
+            }
+            for i in ids
+        ]
+    }
+
+
+class _SlowFetch(FakeFetch):
+    """Every jobs read advances a fake clock by `step` seconds."""
+
+    def __init__(self, routes, clock, step):
+        super().__init__(routes)
+        self.clock, self.step = clock, step
+
+    def json(self, path):
+        if "/jobs" in path:
+            self.clock.t += self.step
+        return super().json(path)
+
+
+class _Clock:
+    t = 0.0
+
+    def __call__(self):
+        return self.t
+
+
+def test_history_budget_stops_a_slow_scan_and_counts_the_unread_runs():
+    """FIRES-if-unfixed: MEASURED 2026-12-05 -- `--history "Windows / Windows lane"` read 30 runs at ~17 s each and printed nothing for 150 s."""
+    ids = list(range(10, 0, -1))
+    other = {"total_count": 1, "jobs": [{"id": 1, "name": "other", "conclusion": "success"}]}
+    routes = {"actions/workflows/ci.yml/runs": _hist_runs(ids)}
+    routes.update({"actions/runs/%d/jobs" % i: other for i in ids})
+    clock = _Clock()
+    passed: dict[str, int] = {}
+    rows = D.history(_SlowFetch(routes, clock, 17), "J", passed=passed, budget=50, clock=clock)
+    assert rows == []
+    assert passed["expired"] == 1
+    assert (passed["read"], passed["unread"]) == (3, 7)
+
+
+def test_history_absent_job_reads_every_run_and_does_not_expire():
+    ids = [3, 2, 1]
+    other = {"total_count": 1, "jobs": [{"id": 1, "name": "other", "conclusion": "success"}]}
+    routes = {"actions/workflows/ci.yml/runs": _hist_runs(ids)}
+    routes.update({"actions/runs/%d/jobs" % i: other for i in ids})
+    passed: dict[str, int] = {}
+    assert D.history(FakeFetch(routes), "J", passed=passed, budget=90) == []
+    assert (passed["read"], passed["unread"], passed["expired"]) == (3, 0, 0)
+
+
+def test_history_fast_reader_streams_each_row_unchanged():
+    """Control: inside the budget the rows are the same as without one, and `on_row` sees each as it is found."""
+    ids = [3, 2, 1]
+    ran = {"total_count": 1, "jobs": [{"id": 9, "name": "J", "conclusion": "success"}]}
+    routes = {"actions/workflows/ci.yml/runs": _hist_runs(ids)}
+    routes.update({"actions/runs/%d/jobs" % i: ran for i in ids})
+    seen: list[Any] = []
+    passed: dict[str, int] = {}
+    rows = D.history(FakeFetch(routes), "J", passed=passed, budget=90, on_row=seen.append)
+    assert [r["run_id"] for r in rows] == [3, 2, 1] == [r["run_id"] for r in seen]
+    assert rows == D.history(FakeFetch(routes), "J")
+    assert passed["expired"] == 0
 
 
 # ---- main push run 37394654719 (2026-10-06): the root cause, not the sentinel -----------
@@ -1424,3 +1591,193 @@ def test_a_real_bitwarden_5xx_still_reads_infra_beside_the_audit_lines():
         *SECURITY_AUDIT_RUN[5:],
     ]
     assert D.classify(lines) == ("infra-likely", "bitwarden-5xx")
+
+
+def test_hub_token_exchange_warning_is_no_auth_401():
+    warn = (
+        "DOCKERHUB_TOKEN is set without DOCKERHUB_USERNAME, so it cannot be exchanged for a Hub API token "
+        "(a raw token is always HTTP 401); reading anonymously"
+    )
+    dependency = "dependency check failed: nginx pin is stale"
+    assert D.classify([warn]) == ("unknown", "")
+    assert D.classify([warn, dependency]) == D.classify([dependency])
+    assert D.classify([warn, dependency])[1] != "auth-401"
+    assert D.classify([warn, "request failed: HTTP 401"])[1] == "auth-401"
+
+
+def test_an_expiry_the_log_reports_as_handled_is_no_operator_verdict():
+    """Review 65dcaec1.2 and b74a99a2.6: `cache token is expired, refreshing` is no refused credential."""
+    handled = "cache token is expired, refreshing it"
+    assert (
+        D.classify([handled, "dependency check failed: nginx pin is stale"])[1] != "secret-expired"
+    )
+    assert D.classify([handled])[0] != "operator-only"
+    # Control: the refusal itself still reads operator-only.
+    assert D.classify(["Error: the BWS access token has expired"]) == (
+        "operator-only",
+        "secret-expired",
+    )
+
+
+def test_a_refused_expiry_that_advises_rotation_or_was_retried_stays_operator_only():
+    """Review a30dc02b.1 and .2: `rotate it` is advice and no handling word, and `retried` is a retry word."""
+    assert D.classify(["Error: token has expired, rotate it"]) == (
+        "operator-only",
+        "secret-expired",
+    )
+    assert D.classify(["Error: token expired, retried 3 times"])[0] != "operator-only"
+    assert D.classify(["Error: token expired, retrying in 5s"])[0] != "operator-only"
+    assert D.classify(["Error: token expired, rotated automatically"])[0] != "operator-only"
+
+
+def test_ordinary_application_text_about_balance_is_no_billing_refusal():
+    """Review b74a99a2.5: an `insufficient balance` line with no failure word is application output."""
+    assert (
+        D.classify(["ledger: insufficient balance for the fixture transfer"])[0] != "operator-only"
+    )
+    assert D.classify(["Error: Insufficient credits to run this job"]) == (
+        "operator-only",
+        "billing-refused",
+    )
+
+
+# ---- the escape-sequences flag and the first-error-line text -----------------------
+
+
+def _text_with_flag_support(monkeypatch, flags, reply):
+    calls: list = []
+
+    def fake_run(argv, **_kw):
+        calls.append(argv)
+        return reply
+
+    monkeypatch.setattr(ghx, "api_escape_flags", lambda: list(flags))
+    monkeypatch.setattr(D.subprocess, "run", fake_run)
+    return D.GhFetcher("o/r"), calls
+
+
+def test_text_passes_the_escape_flag_when_gh_has_it(monkeypatch):
+    f, calls = _text_with_flag_support(monkeypatch, ["--allow-escape-sequences"], _Proc(0, "x"))
+    assert f.text("actions/jobs/1/logs") == ("x", "")
+    assert calls[0][-1] == "--allow-escape-sequences"
+
+
+def test_text_omits_the_flag_for_an_older_gh_and_job_log_strips_escapes(monkeypatch, tmp_path):
+    f, calls = _text_with_flag_support(monkeypatch, [], _Proc(0, "\x1b[31mred\x1b[0m line\n"))
+    log, err = D.job_log(f, 7, completed=False, cache_dir=tmp_path)
+    assert (log, err) == ("red line\n", "")
+    assert "--allow-escape-sequences" not in calls[0]
+
+
+def test_text_error_keeps_the_whole_first_error_line(monkeypatch):
+    usage = "unknown flag: --allow-escape-sequences\n\nUsage:  gh api <endpoint> [flags]\n" + (
+        "  --some-flag   print the response body\n" * 12
+    )
+    f, _calls = _text_with_flag_support(monkeypatch, [], _Proc(1, "", usage))
+    data, err = f.text("actions/jobs/1/logs")
+    assert data is None
+    assert err == "unknown flag: --allow-escape-sequences"
+
+
+def test_text_error_falls_back_to_stdout_when_stderr_is_only_blank_lines(monkeypatch):
+    f, _calls = _text_with_flag_support(
+        monkeypatch, [], _Proc(1, "HTTP 502: bad gateway\n", "\n  \n")
+    )
+    data, err = f.text("actions/jobs/1/logs")
+    assert data is None
+    assert err == "HTTP 502: bad gateway"
+    # control: a real stderr line still wins over stdout
+    f, _calls = _text_with_flag_support(monkeypatch, [], _Proc(1, "from stdout\n", "from stderr\n"))
+    assert f.text("actions/jobs/1/logs") == (None, "from stderr")
+    # control: both blank still reads as the exit code
+    f, _calls = _text_with_flag_support(monkeypatch, [], _Proc(4, " \n", "\n"))
+    assert f.text("actions/jobs/1/logs") == (None, "gh exited 4")
+
+
+def test_first_error_line_clips_a_very_long_line_with_an_ellipsis():
+    out = D._first_error_line("\n  " + "e" * 400 + "\nsecond", 1)
+    assert out == "e" * 299 + "…"
+    assert D._first_error_line("", 3) == "gh exited 3"
+
+
+# ---- ci-trace.py --history: the CLI wiring around D.history ------------------------------
+
+
+@pytest.fixture(scope="module")
+def ct():
+    spec = importlib.util.spec_from_file_location(
+        "ci_trace_history_under_test", paths.from_root(".ci", "scripts", "ci", "ci-trace.py")
+    )
+    assert spec is not None
+    assert spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _history_cli(ct, monkeypatch, *, job_in_runs, step=17):
+    """Ten runs, each jobs read costing `step` fake seconds; `job_in_runs` says whether job J ran in them."""
+    ids = list(range(10, 0, -1))
+    jobs = {
+        "total_count": 1,
+        "jobs": [{"id": 9, "name": "J" if job_in_runs else "other", "conclusion": "success"}],
+    }
+    routes = {"actions/workflows/ci.yml/runs": _hist_runs(ids)}
+    routes.update({"actions/runs/%d/jobs" % i: jobs for i in ids})
+    clock = _Clock()
+    real = (
+        ct.D.history
+    )  # ci-trace.py loads its own copy of ci_diagnose, so that copy is the one patched
+    monkeypatch.setattr(ct, "_fetcher", lambda _root: _SlowFetch(routes, clock, step))
+    monkeypatch.setattr(ct.D, "history", lambda *a, **k: real(*a, clock=clock, **k))
+
+
+def test_the_history_verb_says_the_budget_expired_in_text_and_json(ct, monkeypatch, capsys):
+    _history_cli(ct, monkeypatch, job_in_runs=False)
+    assert ct.verb_history(None, "J", False, 50) == ct.EXIT_NO_VERDICT
+    text = capsys.readouterr().out
+    assert "budget of 50s expired: 3 run(s) read, 7 run(s) not read" in text
+    assert "--history-budget" in text
+    assert "(no run among the 3 read carries job J)" in text
+
+    assert ct.verb_history(None, "J", True, 50) == ct.EXIT_NO_VERDICT
+    data = json.loads(capsys.readouterr().out)
+    assert data["rows"] == []
+    assert data["budget_expired"] is True
+    assert (data["read"], data["unread"], data["budget_s"]) == (3, 7, 50)
+    assert any("budget of 50s expired" in n for n in data["notes"])
+
+
+def test_a_complete_history_scan_is_not_reported_as_expired(ct, monkeypatch, capsys):
+    """Control: a fast reader finishing inside the budget prints no expiry line and the JSON says so."""
+    _history_cli(ct, monkeypatch, job_in_runs=True, step=1)
+    assert ct.verb_history(None, "J", False, 90) == 0
+    text = capsys.readouterr().out
+    assert "expired" not in text
+    assert text.count("success") == 5
+
+    assert ct.verb_history(None, "J", True, 90) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["budget_expired"] is False
+    assert data["unread"] == 0
+    assert len(data["rows"]) == 5
+
+
+def test_an_exhausted_scan_with_no_job_names_the_search_depth(ct, monkeypatch, capsys):
+    _history_cli(ct, monkeypatch, job_in_runs=False, step=1)
+    assert ct.verb_history(None, "J", False, 90) == ct.EXIT_NO_VERDICT
+    text = capsys.readouterr().out
+    assert "no completed, non-skipped run among the 10 read carries job J" in text
+    assert "expired" not in text
+
+
+def test_the_history_budget_flag_reaches_the_scan(ct, monkeypatch):
+    seen = {}
+
+    def stub(*args):
+        seen["budget"] = args[3]
+        return 0
+
+    monkeypatch.setattr(ct, "verb_history", stub)
+    assert ct.main(["--history", "J", "--history-budget", "7"]) == 0
+    assert seen["budget"] == 7

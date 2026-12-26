@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { localesOn } from '@rediacc/locales';
 import matter from 'gray-matter';
 import {
   mergeContinuationLines,
@@ -12,7 +13,6 @@ import {
 } from './lib/cli-reference-catalog.js';
 import { findRegressions, loadBacklog, writeBacklog } from './lib/p7-backlog.js';
 
-import { SITE_LOCALES } from '@rediacc/locales';
 // ---------------------------------------------------------------------------
 // Positional-syntax pre-scan
 //
@@ -154,7 +154,7 @@ const scanPositional = (text) => {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DOCS_DIR = path.resolve(__dirname, '../src/content/docs');
-const LANGUAGES = SITE_LOCALES;
+const LANGUAGES = localesOn('docs');
 
 const colors = {
   red: (s) => `\x1b[31m${s}\x1b[0m`,

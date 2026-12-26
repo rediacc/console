@@ -1,0 +1,256 @@
+{
+  "title": "Test your security on a copy",
+  "subtitle": "Security tests in plain words: why you need them, where to run them, and what to ask before you buy.",
+  "audience": "For owners and managers",
+  "date": "2026-12-25",
+  "language": "en",
+  "cover": {
+    "picture": {
+      "file": "test-on-a-copy.svg",
+      "alt": "One server with two applications next to each other. A tester, who is a person or a tool, attacks the test copy. The test copy has the same code and data, without the secrets that Rediacc manages. The users work with production, which keeps running with its own network and its own writes. Below both is a bar: the hardware and the Linux kernel are shared."
+    },
+    "heading": "In short",
+    "points": [
+      "In a security test, skilled people attack your system with your permission. They look for weak points before a criminal finds them.",
+      "A test on the live system can disturb your business. A test on an old test system can miss the real problems.",
+      "With Rediacc, your team can make a fresh copy of an application and let the testers attack the copy. The live application keeps running.",
+      "The copy holds real data. It needs the same care as the original, and your team must delete it after the test.",
+      "Rediacc makes the copy. It does not do the test, and it does not repair what the test finds."
+    ]
+  },
+  "pages": [
+    {
+      "title": "Find the weak points before others do",
+      "lead": "A test shows you where your protection fails, while there is still time to act.",
+      "blocks": [
+        {
+          "type": "numbers",
+          "title": "Why it is worth testing",
+          "items": [
+            {
+              "value": "31%",
+              "text": "of breaches began with an attack on a weakness in software. No other first step was more common. [^dbir]"
+            },
+            {
+              "value": "43 days",
+              "text": "was the median time in 2025 to fully fix a weakness that attackers are known to use. [^dbir]"
+            },
+            {
+              "value": "13%",
+              "text": "of businesses in the United Kingdom did penetration testing in the 12 months before the survey. [^uk]"
+            }
+          ],
+          "after": "The first number is from 19,905 breaches and leaves out breaches by mistake or by misuse. [^dbir] The third is from a government survey of 2,112 businesses. [^uk]"
+        },
+        {
+          "type": "text",
+          "title": "Think of a fire drill",
+          "text": [
+            "You do not light a real fire in a full office. But a drill in another building tells you little about your own stairs and doors.",
+            "The best place would be a copy of your building with nobody at work in it. For software, such a copy is possible."
+          ]
+        },
+        {
+          "type": "cards",
+          "title": "What matters",
+          "items": [
+            {
+              "title": "A real target",
+              "text": "The copy must be fresh, or the test looks at yesterday's system."
+            },
+            {
+              "title": "A safe distance",
+              "text": "What happens in the copy stays there."
+            },
+            {
+              "title": "No working passwords",
+              "text": "The copy must not make real payments."
+            },
+            {
+              "title": "A clear end",
+              "text": "Somebody deletes the copy and repairs what was found."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "What the law says",
+          "caption": "The texts themselves, in plain words",
+          "head": ["Text", "What it says"],
+          "rows": [
+            [
+              "GDPR, Article 32(1)(d)",
+              "If you work with personal data: where appropriate, regularly test how well your protection works. [^gdpr]"
+            ],
+            [
+              "NIS2, Article 21(2)(f)",
+              "For essential and important companies: have rules to check how well your security measures work. [^nis2]"
+            ],
+            [
+              "DORA, Articles 24(6) and 26",
+              "For financial companies, except very small ones: test important systems at least once a year. Some must also test on the live system at least every 3 years. [^dora]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "How it works with Rediacc",
+      "lead": "Rediacc runs your applications on servers that you choose. Your team can copy one application with one command.",
+      "blocks": [
+        {
+          "type": "steps",
+          "title": "From the copy to the repair",
+          "items": [
+            "**Copy.** Your team copies the application with its data. The live application keeps running.",
+            "**Protect.** Your team limits what the copy may use and whom it may contact. Passwords that Rediacc manages are not in the copy.",
+            "**Attack.** Your testers, or a testing tool, try to break into the copy. They may change or destroy data there.",
+            "**Collect.** The testers write down what they found. Your team can also list the files that are different after the test.",
+            "**Delete and repair.** Your team deletes the copy and repairs the weak points in the live application. A new copy shows if the repair works."
+          ]
+        },
+        {
+          "type": "table",
+          "title": "What the copy can show, and what not",
+          "caption": "Agree with your testers on the rest",
+          "head": ["Question", "Can a test on the copy answer it?"],
+          "rows": [
+            [
+              "Does our application have weak points?",
+              "It can show them, for the state on the day of the copy"
+            ],
+            [
+              "Can strangers read data that they should not see?",
+              "It can show this, inside this application"
+            ],
+            ["Are our cloud accounts and the office network safe?", "No. They are not in the copy"],
+            ["Would our staff notice an attack?", "No. This needs a different exercise"]
+          ]
+        },
+        {
+          "type": "note",
+          "title": "One server or two?",
+          "text": "A copy on the same server is quick to make. But it shares the machine with your live application. For rough attacks, or for testers that you do not know well, let your team put the copy on a second server."
+        },
+        {
+          "type": "list",
+          "title": "Four tasks for your company",
+          "items": [
+            "Name one person who may order a test, and give the testers a written permission.",
+            "Decide if personal data must be removed from the copy before the test begins.",
+            "Set the day when the copy is deleted.",
+            "Plan time and money for the repair, not only for the test."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Limits, questions and sources",
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What this does not do",
+          "items": [
+            "**It is not the test itself.** You still need skilled testers or a good testing tool.",
+            "**It does not remove every risk.** On the same server, a very strong attack could still reach or slow down the live application.",
+            "**It does not hide real data.** The copy has the same customer data as the original. A backup plan leaves copies out, unless your team adds them. A plan from an older `rdc`, such as `4.0.1`, saves them until your team updates `rdc` and deploys it again. Saved data stays in the backups.",
+            "**It copies old mistakes too.** If your team keeps passwords in normal files, they are in the copy and they still work.",
+            "**It gets old.** The copy does not follow later changes. Make a new one for each test.",
+            "**It does not fulfil a law for you.** Some rules ask for more, such as independent testers or a test on the live system."
+          ]
+        },
+        {
+          "type": "questions",
+          "title": "Ask every vendor, and us too",
+          "intro": "Ask for the answers in writing.",
+          "items": [
+            {
+              "question": "Where does the test run?",
+              "why": "On the live system, on a copy or on a model?"
+            },
+            {
+              "question": "Can the test stop our business?",
+              "why": "Ask what the test shares with the live system."
+            },
+            {
+              "question": "Who can see our data during the test?",
+              "why": "Ask also about AI tools and where they run."
+            },
+            {
+              "question": "When is the copy deleted?",
+              "why": "Ask also about reports and screenshots."
+            },
+            {
+              "question": "What did you not test?",
+              "why": "A list with gaps is more useful than a green mark."
+            },
+            {
+              "question": "Who helps us with the repair?",
+              "why": "A finding without a repair changes nothing."
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": "Where to read more",
+          "items": [
+            "[What a copy takes along, and what it leaves out](${WK_SITE_ORIGIN}/en/docs/repositories)",
+            "[How Rediacc limits AI tools](${WK_SITE_ORIGIN}/en/docs/ai-agents-safety)"
+          ]
+        },
+        {
+          "type": "sources",
+          "title": "Sources"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "dbir",
+      "title": "2026 Data Breach Investigations Report, Executive Summary",
+      "publisher": "Verizon",
+      "year": "2026",
+      "place": "page 9",
+      "url": "https://www.verizon.com/business/resources/executivebriefs/dbir-2026-executive-summary.pdf",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "uk",
+      "title": "Cyber security breaches survey 2025/2026",
+      "publisher": "UK Department for Science, Innovation and Technology, and Home Office",
+      "year": "2026",
+      "place": "Figure 3.1",
+      "url": "https://www.gov.uk/government/statistics/cyber-security-breaches-survey-20252026/cyber-security-breaches-survey-20252026",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "gdpr",
+      "title": "Regulation (EU) 2016/679, General Data Protection Regulation",
+      "publisher": "Publications Office of the European Union",
+      "year": "2016",
+      "place": "Article 32",
+      "url": "https://publications.europa.eu/resource/cellar/3e485e15-11bd-11e6-ba9a-01aa75ed71a1.0006.03/DOC_1",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "nis2",
+      "title": "Directive (EU) 2022/2555, NIS2 Directive",
+      "publisher": "Publications Office of the European Union",
+      "year": "2022",
+      "place": "Article 21",
+      "url": "https://publications.europa.eu/resource/cellar/9b84d482-85bd-11ed-9887-01aa75ed71a1.0006.03/DOC_1",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "dora",
+      "title": "Regulation (EU) 2022/2554, Digital Operational Resilience Act (DORA)",
+      "publisher": "Publications Office of the European Union",
+      "year": "2022",
+      "place": "Articles 24 and 26",
+      "url": "https://publications.europa.eu/resource/cellar/0caf473a-85bd-11ed-9887-01aa75ed71a1.0006.03/DOC_1",
+      "read": "2026-12-25"
+    }
+  ],
+  "facts": []
+}

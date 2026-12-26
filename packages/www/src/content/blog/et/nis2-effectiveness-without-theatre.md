@@ -1,241 +1,148 @@
 ---
-title: >-
-  Teie aastane läbitungimistest on vastavuse teater. NIS2 Article 21(2)(f) tegi
-  sellest probleemi.
-description: >-
-  Pidev tõhususe hindamine, konstantajaga fork mis muudab selle odavaks, ja
-  Article 23 aruandluse tähtaeg mida ei saa täita ilma kohtuekspertiisi taseme
-  artefaktideta.
+title: "Iga-aastane läbistustest on vastavusteater. NIS2 artikkel 21(2)(f) tegi sellest probleemi."
+description: "NIS2 nõuab tõendeid, et turva- ja taastemeetmed toimivad praeguses tootmises. Iganädalane harjutus värskel tootmiskoopial muudab ühe iga-aastase testi terveks aastaks dateeritud kirjeteks."
 author: Rediacc
 publishedDate: 2026-05-09T00:00:00.000Z
+updatedDate: 2026-12-17
 category: guide
 tags:
   - nis2
   - sre
-  - dr-testid
-  - tõhusus
-  - intsidentide-teatamine
+  - dr-testing
+  - effectiveness
+  - incident-reporting
 featured: false
 language: et
-sourceHash: "8f8855f44bcea0b0"
-sourceCommit: 8062f196566d6ba5f90b084e5484cf722b4bdf16
+audience: "SRE juhid, operatsioonijuhid ja turvainsenerid NIS2 oluliste või tähtsate üksuste juures, kes korraldavad taaste- ja paikamisharjutusi."
+readerProblem: "Audiitorid küsivad tõendeid, et kontrollimeetmed toimivad praeguses tootmises, ja meeskonnal on ainult iga-aastane test vananenud testkeskkonna vastu."
+benefit: "Iganädalane harjutus värskel tootmiskoopial, dateeritud kirjetega, mida audiitor saab üle kontrollida, ja seda suudab läbi viia üks insener."
+proofSource:
+  - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
+  - packages/www/src/content/docs/en/backup-restore-verify.md
+  - packages/www/src/content/docs/en/portal-runs.md
+  - packages/www/src/content/docs/en/incident-reports.md
+  - packages/www/src/content/docs/en/ai-agents-safety-audit.md
+  - packages/www/src/content/docs/en/legal-nis2-dora.md
+sourceHash: "b6c6d7664b2ce7e2"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
 
-> **Kokkuvõte.** Enamik turbeprogramme testib taastumist kord aastas, stagimiskeskkonna vastu, mis on tootmisest tehtud möödunud suve paiku. Nad tellivad läbitungimistesti keskkonna vastu, mis ei näe välja nagu tootmine, saavad puhta raporti ja esitavad selle. NIS2 Article 21(2)(f) tutvustas just fraasi, millele audiitorid hakkavad tugevalt toetuma: "tööpõhimõtted ja menetluskord küberturvalisuse riskijuhtimismeetmete tõhususe hindamiseks". Iga-aastane ei ole pidev. Aegunud staginskeskkond ei ole testitav süsteem.
+> **Lühidalt.** Enamik turvameeskondi testib taastet kord aastas, testkeskkonna koopia vastu, mis lakkas tootmise moodi välja nägemast juba kuid tagasi, ja NIS2 artikkel 21(2)(f) nõuab nüüd tõendeid, et meetmed on tõhusad. Iganädalane harjutus värskel tootmiskoopial asendab selle ühe vananenud testi terve aasta jagu dateeritud tulemustega.
 >
-> - Direktiivi lugemine: 21(2)(e) ja (f) koos nõuavad taastumis- ja turvalisuse testimist, mis tegelikult toimib, nõudmisel, praeguse tootmise vastu.
-> - Delphix-klassi tööriistade, Veeam Instant Recovery või Rubrik Live Mount'iga õigesti tegemise kulu on see, mis paneb enamiku tiime vaikselt valima stagimise.
-> - Kui tootmise fork võtab seitse sekundit, pöördub majanduslik loogika. Iganädalased harjutused muutuvad realistlikuks. Pidev tõhusus muutub dokumenteeritavaks.
-> - Article 23 aruandlus (24-tunnine varajane hoiatus, 72-tunnine teavitus, ühe kuu raport) on täitmatu ilma kohtuekspertiisi taseme artefaktideta. Artefaktid on meil; SOC ja SIEM ja ENISA esitamise töövoog on endiselt teie kanda.
+> - **Kellele:** SRE juhid, operatsioonijuhid ja insenerid, kes viivad harjutusi läbi olulises või tähtsas üksuses.
+> - **Probleem:** „iga-aastane läbistustest testkeskkonna vastu" ei näita, et kontrollimeede toimib süsteemis, mis tegelikult töötab.
+> - **Tulemus:** iganädalane rutiin, mida üks insener suudab läbi viia: kopeeri tootmine, testi muudatust, tõesta taaste, salvesta tulemus, kustuta koopia.
+> - **Üks number:** 128 GB tootmishoidla kopeeriti [meie PocketOS-i testis](/et/blog/i-tested-rediacc-against-the-pocketos-incident) otsast lõpuni 7,2 sekundiga.
 
-Astuge mis tahes keskmise suurusega SRE tiimi ja esitage üks küsimus: millal tegite viimati täieliku otsast lõpuni taastumise -- mitte varundusfaili kontrollimist, vaid taastatud süsteemi tegelikku ülesseadmist koos rakenduste, andmebaaside ja konfiguratsioonidega ning selle kontrollimist, et see toimib? Aus vastus enamikus tiimides on: "eelmise aasta tabeliharjutuses." Seejärel läheb kõik tagasi tavarutiini.
+## Probleem
 
-NIS2 Article 21(2)(f) tutvustab fraasi, millele audiitorid hakkavad tugevalt toetuma:
+Küsige keskmise suurusega SRE meeskonnalt, millal nad viimati taastasid terve süsteemi (rakendused, andmebaasid ja seaded) ja kontrollisid, et see töötab. Tavaline vastus on „eelmise aasta lauaharjutusel".
 
-> "tööpõhimõtteid ja menetluskorda küberturvalisuse riskijuhtimismeetmete tõhususe hindamiseks"
+NIS2 artikkel 21(2)(f) nõuab „põhimõtteid ja menetlusi küberturvalisuse riskijuhtimismeetmete tõhususe hindamiseks". Seal ei ole sõna „iga-aastane". Artikkel 21(2)(e) lisab „turvalisuse võrgu- ja infosüsteemide hankimisel, arendamisel ja hooldamisel, sealhulgas haavatavuste käsitlemise ja avalikustamise". Koos lugedes eeldavad need kaks meedet, et turvalisuse seisukohast olulisi muudatusi testitakse keskkonnas, mis näeb välja nagu praegune tootmine, ja et on tõendid selle kohta, et test andis tulemuse.
 
-See ei ütle "igaastane." See ütleb "tööpõhimõtted ja menetluskord." Kõrvuti Article 21(2)(e)-ga, mis kohustab:
+Artikkel 21(2)(c) lisab varunduse halduse ja avariitaaste. Varukoopia, mida pole kunagi taastatud, on kontrollimeede, mis on olemas, mitte kontrollimeede, mis on tõestatult toimiv. Vahe lausete „meil on varukoopia" ja „me taastasime selle eelmisel teisipäeval ja taastatud süsteem läbis suitsutesti" vahel on just see vahe, mille kohta audiitor nüüd küsib.
 
-> "võrgu- ja infosüsteemide hankimise, arendamise ja hooldamise turvalisust, sealhulgas nõrkuste käsitlemine ja avalikustamine"
+### Miks testkeskkond testi läbi kukub
 
-on kohustus pidev, mitte perioodiline. 2024. aasta ENISA rakendamisjuhis (Implementing Regulation (EU) 2024/2690 IV lisa) <!-- nis2-quote-skip: ENISA Implementing Regulation 2024/2690, separate source --> kinnitab suunda fraasidega nagu "pidev hindamine" ja "dokumenteeritud tõendid testimise kohta, mis hõlmab praeguseid tootmiskeskkondi, mitte pärand- ega stagimismomentülesvõtteid."
+Selleks ajaks, kui meeskond selle vastu testib, eraldavad testkeskkonda tootmisest kolm asja.
 
-Kui teie tõhususe lugu on "aastane läbitungimistest stagimise vastu," tuleb 2026. aasta ebamugav.
+**Andmete kuju.** Tootmises on pikk saba: 8000-märgiline märkmeväli, vana rida NULL-iga, klient, kes importis terve CRM-i ajaloo. 1% valim seda kaasa ei too.
 
-See postitus on mõeldud SRE juhtidele, ops-juhitatele ja turbeinseneridele, kes harjutusi tegelikult läbi viivad. See on ka postitus, mis nimetab kiilu, millele konkurent igas vastupakkumises toetub: hallatud aruandlus ja SIEM-i konnektori teenused Article 23 tähtaegade jaoks. Me ei lahenda seda. Me anname teile artefaktid. Aruandluse töövoog, SOC, ENISA esitamise mootor -- need on endiselt teie kanda.
+**Mastaap.** Päring, mis vastab 10 000 real 50 ms-ga, võib 12 miljonil real võtta 8 sekundit. Ressursside ammendumise vead sõltuvad andmemahust.
 
-## 21(2)(e) ja (f) koos lugemine
+**Seadistuse triiv.** Tootmisse koguneb keskkonnamuutujaid, roteeritud saladusi, uuendatud sertifikaate ja funktsioonilippe, mis pidid väljas olema. Testkeskkonnas on eelmise suve seadistus. Turvavead elavad just nendes erinevustes.
 
-Article 21 loetleb kümme miinimummeedet. Kaks neist puudutavad seda, kuidas te ehitate ja kuidas te kontrollib.
+Seega ütlevad testkeskkonnas läbinud paik, puhas läbistustesti raport testkeskkonna vastu ja testkeskkonna edukas taastamine vähem, kui paistab.
 
-e) **Hankimise, arendamise ja hooldamise turvalisus**: see on pakkumispoole meede. Kui võtate vastu CVE-plaastri, kui lähete laivi uue mikro-teenusega, kui teostate hooldusakna, tuleb muudatust valideerida tegeliku keskkonna vastu, kuhu see läheb. ENISA juhis on selgesõnaline, et stagimiskeskkonnad, mis erinevad tootmisest andmekuju, mahu, saladuste või konfiguratsiooni poolest, ei täida turvaluse-asjakohaste muudatuste testimise kohustust.
+### Miks meeskonnad testkeskkonnaga leppivad
 
-f) **Tõhususe hindamine**: see on kontrollimeede. Mis iganes kontrollid teil on, vajate tööpõhimõtteid ja menetluskorda, et kinnitada, et need tegelikult töötavad. Sõnastus "tõhusus" teeb päristööd. See on vahe "meil on varukoopia" (kontroll olemas) ja "me tõestasime, et saame sellest möödunud teisipäeval taastada ja taastatud süsteem läbis suitsutesti" (kontroll on tõhus) vahel.
+Tööriistad, mis testivad päris andmete vastu, on hinnastatud testi kaupa. Varundustarnijate kiirtaaste funktsioonid ühendavad varukoopia testi jaoks, aga iga testi planeerib ja viib läbi ikkagi insener, nii et enamik meeskondi teeb seda kord kvartalis. Andmebaaside virtualiseerimine annab realistlikud andmebaasikoopiad, kuid jätab välja rakendusteenused, seaded ja konteinerite oleku. Maskeerimistööriistad lahendavad testandmete privaatsuspoole, mitte seadistuse poolt. Käsitsi ehitatud „taastamine paralleelkeskkonda" võtab harjutuse kohta päevi. Kui iga harjutus läheb keskkonna kasvades kallimaks, muutuvad harjutused haruldaseks, ja haruldane ei ole pidev.
 
-Koos loetuna nõuavad kaks meedet, et turbe-asjakohased muudatused testitakse praeguste tootmisega samaväärsetes keskkondades ja et testimine toodab tõendeid muudatuse toimimise kohta. Iga-aastane on liiga harv. Aegunud staging on vale sihtmärk. Taastamine, mida pole valideeritud, ei ole tõhus.
+## Mis muutub
 
-Traditsiooniline vastus sellele kohustusele on see, mida enamik tiime juba teeb: kuulutada staging tootmisesarnaseks, viia harjutused läbi stagimise vastu aastasel sagedusperioodil, kirjutada käsiraamat, mis kirjeldab, mis juhtuks reaalse intsidendi korral, ja loota, et regulaator ei esita liiga palju küsimusi. See töötas siis, kui regulaator oli GDPR DPA ja intsident oli privaatsusevent. NIS2 paneb erinevalt regulaatori istmele (riiklik CSIRT, või BSI Saksamaal, ANSSI Prantsusmaal, ACN Itaalias), ja see regulaator esitab operatiivseid küsimusi.
+Kui tootmiskoopia võtab sekundeid ja maksab kettaruumis vähe, kuni see lahkneb, lakkab harjutus olemast projekt. Koopia (Rediacc nimetab seda forgiks) kannab hoidla andmeid, konteinereid, seadistust ja elutsükli konkse, töötab algsest isoleeritult ja kustutatakse, kui harjutus lõpeb. Kuidas forgid töötavad, kirjeldab [Hoidla forkimine](/et/docs/tutorial-forking).
 
-## Aegunud stagimise lõks
+NIS2 programmi jaoks tuleneb sellest kolm asja:
 
-Kolm asja teevad stagimise mitte-tootmiseks ajaks, kui enamik tiime selle vastu testib.
+- **Testitav süsteem on praegune tootmine**, kopeeritud minutid enne testi, mitte eelmise suve testkeskkonna koopia.
+- **Harjutusi saab teha iganädalaselt** ilma muudatusaknata, sest algne teenindab edasi, kuni koopia olemas on.
+- **Väliste teenuste mandaadid jäävad koopiast välja**, kui neid hoitakse hoidla saladustena, nii et harjutus ei kutsu makseteenust ega meiliedastajat elavate võtmetega ([Hoidla saladused](/et/docs/repositories-secrets)).
 
-**Andmekuju**: tootmisandmetel on pikasabaga äärejuhud. Klient 8 000-märgilise märkuste väljaga, pärandkonto NULL-iga seal, kus igal teisel real on väärtus, ühendatud tabel, mis tagastas 12 miljonit rida ühele rentnikule, kes importis kogu oma CRM-i ajaloo. Stagimises on 1% tootmismahust ja pikasaba pole valimis.
+## Kuidas see välja näeb
 
-**Mastaap**: päring, mis stagimises 10 000 rea vastu 50 ms-ga tagastab, tagastab tootmises 12 miljoni rea vastu 8 sekundiga. Läbitungimistesti stsenaarium, mis stagimises kurnatuse haavatavust ei leia, leiab selle tootmises kohe. Haavatavuse kuju sõltub andmemastaabist.
+Iganädalane rutiin ühe tootmishoidla jaoks, mille viib läbi üks insener. Hoidla nimi on siin `shop`.
 
-**Konfiguratsioonidrift**: tootmine on kogunud keskkonnamuutujaid, IAM rolle, võrgupoliitikaid, kolm korda roteeritud saladusi, eelmisel nädalal uuendatud SSL-sertifikaati, funktsiooniliputähe, mis pidanuks märtsis välja lülitatama, aga jäi sisse. Stagimises on puhas koopia eelmise suve konfiguratsioonist lisaks sellele, mis lisati viimase projekti jaoks. Deltad on täpselt seal, kus turbeaugud peituvad.
-
-Niisiis, kui plaaster stagimises läbib, on tiimi enesekindlus valesti paigutatud. Kui läbitungimistest raporteerib stagimise vastu puhta tulemuse, on raport eksitav. Kui taastamisharjutus taastab stagimise edukalt, pole tiim tootmistaastamist valideerinud.
-
-Audiitorid 2026. aastal ei vaidlusta, kas staging on piisavalt hea. Nad küsivad tõendeid testimisest praeguse tootmise vastu. Tõendid peavad olema ajatempliga, peavad näitama, et testitav süsteem nägi testi ajal välja nagu tootmine, ja peavad näitama, et test andis tulemuse.
-
-Enamik tiime ei suuda selliseid tõendeid täna esitada, kuna praeguse tootmise vastu harjutuste läbiviimise kulu on traditsiooniliste tööriistadega keelav.
-
-## Õigesti tegemise kulu traditsiooniliste tööriistadega
-
-Turul on vastuseid. Vastused on kallid.
-
-**Veeam Instant Recovery**: seadistada VM otse varukoopiast, ühendada see, suunata võrguliides selle poole. Kasutatakse rakendusühtsete taastamiskatsetuste jaoks. Suuteline testima taastamist hiljutise varukoopia vastu; stagimiskeskkonnast saab taastatud varukoopia. Mahtudelt kerge, kuna kettalugemised tulevad varundushoidlast. Kulu: Veeam Data Platform Premium litsentseerimise maht skaleerub VM arvu järgi ja taastamistesti peab ikkagi planeerima ning käitama insener. Enamik tiime teeb seda kord kvartalis.
-
-**Rubrik Live Mount**: sarnane kontseptsioon, momentülesvõtte kohene ühendamine testimiseks. Parem integratsioon pilvenatiivse töökoormusega. Sama operatiivne muster. Sama iga-testi insenerlikud üldkulud.
-
-**Delphix (Perforce DevOps Data)**: virtualiseerib lähteandmebaase, et arendus saaks peaaegu koheseid kloone. Lahendab tootmiskujuliste andmete probleemi dev-is. Ainult andmebaasid. See ei klooni rakenduse teenuseid, konfiguratsioone, saladusi ega konteineri olekut. Aastane litsents läheb keskturu tiimidel kuuekohalisse arvusse.
-
-**Tonic.ai, Redgate Test Data Manager**: maskeerivad või sünteesivad andmeid arenduse ja testimise jaoks. Hea lahendus privaatsuse-realismi kompromissile. Andmekuju ja mastaap näevad välja nagu tootmine. Kuid need tööriistad kloonivad andmeid, mitte rakenduse virna. Kasuta neid QA-s, mitte turvaharjutusteks, kus konfiguratsioon on viga.
-
-**Kohandatud ehitamine**: võtta kuumvarukoopia, taastada see paralleelkeskkonda, käivitada test, lammutada see. Kontseptuaalselt võimalik. Operatiivselt mitme päeva inseneritöö harjutuse kohta. Tiim teeb seda ühe korra, kuna oli sunnitud, ja siis mitte kunagi enam.
-
-Täieliku tootmise kloonimine, sh rakenduse olek, on alati tähendanud ühte kolmest asjast. Kopeeri iga bait (aeglane, kallis mastaabis). Tee VM-ist momentülesvõte (töötab IaaS jaoks, katkeb konteineritega ja Kubernetesega). Või virtualiseeri ainult andmebaas. Kõik kolm maksavad harjutuse kohta rohkem, mida keskkond kasvab.
-
-Kui iga-testi kulu skaleerub suurusega, muutuvad harjutused haruldasteks sündmusteks. Haruldased sündmused ei täida pidevat tõhususe hindamist.
-
-## Mis muutub, kui tootmise fork võtab seitse sekundit
-
-Rediacc kasutab hoidla forkimiseks BTRFS reflinke. Mehhanism on failisüsteemi taseme koopia-kirjutamisel põhinev: fork jagab plokke vanemaga seni, kuni kumbki pool kirjutab uusi andmeid, millal ainult muutunud plokid lahknevad. Fork operatsioon ise on konstantaeg, sõltumata hoidla suurusest.
-
-Meie [PocketOS testi postituses](/et/blog/i-tested-rediacc-against-the-pocketos-incident), tegime 128 GB tootmishoidlast forki 7,2 sekundiga otsast lõpuni. Reflinkk ise oli 2,3 sekundit. Suurem osa ülejäänust on uue Dockeri deemoni seadistamine, LUKS-krüptitud mahu ühendamine ja teenuseviru ülesseadmine uues loopback-IP alamvõrgus.
-
-Forgi kuju on sama oluline kui kiirus. Rediacc fork on täisvirna. Forkitud hoidla sisaldab:
-
-- LUKS-krüptitud mahtu koos kõigi andmefailide ja andmebaasi olekuga.
-- Dockeri deemoni konfiguratsiooni ja konteineri olekut.
-- Rediaccfile elutsükli konkse (`up`, `down`, `info`).
-- Hoidla loopback-IP alamvõrku (uus `/26` forkimiseks välja lõigatud).
-- Hoidla võrgu ID-d, deemoni soklat ja ühendamise nimeruumi.
-
-Mida see vaikimisi ei sisalda, on saladused, mida teie teenused vajavad väliste SaaS-ide rääkimiseks (Stripe, meiliedastajad, DKIM-võtmed, veebihaagi allkirjastamisvõtmed). Nende jaoks hoiab `rdc repo secret` mandaadid forgi pildist täielikult eemal, nii et välised SaaS-kutsed forkist on eksplitsiitsed, mitte päritud. Saladuste mudeli kohta vaata [Hoidlad](/et/docs/repositories).
-
-See kuju -- täisvirna eksplitsiitset saladuste käsitlemisega -- on see, mis muudab forgi turvetestimise sihtmärgina sobivaks. Fork on tootmissüsteem, praeguste tootmisandmetega, praeguse tootmiskonfiguratsiooniga, praeguse konteineri olekuga, kümme sekundit tagasi. See on süsteem, mida audiitor tahab, et te testiksite.
-
-Dokumenteeritud kasutusjuhtude jaoks vaata [Riskivabad uuendused](/et/docs/risk-free-upgrades) ja [Juhend: Forkimine](/et/docs/tutorial-forking).
-
-## Pidev tõhususe rutiin, mida saate iganädalaselt käivitada
-
-Siin on konkreetne rutiin, mis rahuldab Article 21(2)(e) ja (f) tootmishoidla jaoks, mida üks SRE saab käivitada iganädalaselt.
-
-**1. samm**: Forki tootmine.
+**1. Kopeeri tootmine.** Silt kannab ISO nädalat, nii et kirje on iseenesest loetav.
 
 ```bash
-rdc repo fork prod-app --tag effectiveness-2026w19
+rdc repo fork shop --tag drill-2026w19
+rdc repo up shop:drill-2026w19
 ```
 
-Fork on nimetatud ISO nädalaga, nii et auditilogi loeb ennast ise. Repositoorium käivitub hargi alamdomeeni all (`<service>-fork-effectiveness-2026w19.prod-app.<machine>.<basedomain>`). Vanema metamärksertifikaat katab seda. Uut TLS kätlust ei toimu.
-
-**2. samm**: Rakenda testitav plaaster forkis.
+**2. Rakenda testitav muudatus koopial.**
 
 ```bash
-rdc repo up prod-app:effectiveness-2026w19
-rdc term connect prod-app:effectiveness-2026w19 -c "apt-get install -y openssl=3.5.5-1"
+rdc term connect shop:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
 ```
 
-Term-seanss töötab privilegeerimata `rediacc` kasutajana (UID 7111), eraldi ühendamisnimeruumis, kusjuures `DOCKER_HOST` on ulatusega forgi deemoni soklale. Risthoidla juurdepääs on blokeeritud tuuma tasemel (fork ei pääse tootmise loopback-alamvõrku). Isolatsioonimudeli kohta vaata [Arhitektuur § Dockeri Isolatsioon](/et/docs/architecture).
+Seanss töötab ainult koopia sees. Hoidlate omavahelist isolatsiooni kirjeldab [Arhitektuur](/et/docs/architecture).
 
-**3. samm**: Käivita suitsutets forgi vastu.
+**3. Käivita meeskonna suitsutest koopia enda URL-i vastu.** See samm kuulub meeskonnale: tervisekontrolli otspunkt, sisselogimine, üks päris tehing.
+
+**4. Tõesta taaste.** Hetktõmmise taastamine ajutise nime all ja selle võrdlemine näitab, et varukoopia avaneb ja klapib:
 
 ```bash
-curl -fsS https://app-fork-effectiveness-2026w19.prod-app.hostinger.example.com/health
-# (teie projekti-spetsiifiline suitsutets läheb siia)
+rdc backup verify shop --restore-test
+rdc backup check shop
 ```
 
-**4. samm**: Käivita taastamisharjutus. Kasuta tootmise viimast kuumvarukoopiat, tõmmatud forgi-joondatud sihtmärki.
+`--restore-test` taastab hetktõmmise ajutise nime all, võrdleb seda ja kustutab koopia. `rdc backup check shop` avab hiljutise hetktõmmise paroolifraasiga ja taastab ühe faili. Hetktõmmis, mis kontrolli läbib, märgitakse `proven` ([Varukoopiate kontrollimine ja parandamine](/et/docs/backup-restore-verify)).
+
+**5. Salvesta ja korista.**
 
 ```bash
-rdc repo pull prod-app:restore-2026w19 --from offsite-b2
-rdc repo up prod-app:restore-2026w19
-# kontrolli, et taastatud fork vastab samale suitsutestile
-curl -fsS https://app-fork-restore-2026w19.prod-app.hostinger.example.com/health
+rdc repo delete shop:drill-2026w19 -y
 ```
 
-See on taastamistest, mida 21(2)(c) ja (f) küsivad: mitte "varundusfaili terviklus kontrollitud", vaid "taastatud süsteem vastab suitsutestile."
+Kui harjutus käib veebikonsooli kaudu või käsuga `rdc --proxy`, ilmub iga samm koos tulemusega organisatsiooni [käivituste ajalukku](/et/docs/portal-runs), nii et fork, testiseanss, kontroll ja kustutamine moodustavad ühe dateeritud jälje. Eraldi kirjutatakse `rdc` kaudu tehtud seadistusmuudatused, keeldumised ja paljastamised kohalikku logifaili, mille read on omavahel aheldatud ja mida kontrollib `rdc config audit verify` ([Auditilogi](/et/docs/ai-agents-safety-audit)).
 
-**5. samm**: Auditilogi tulemus, seejärel lamuta.
+Üks insener, kes seda iganädalaselt teeb, lõpetab aasta ühe asemel 52 dateeritud harjutuskirjega.
+
+### Kui juhtub intsident
+
+NIS2 artikkel 23 seab kolm tähtaega: varajane hoiatus 24 tunni jooksul, teavitus 72 tunni jooksul ja lõpparuanne ühe kuu jooksul pärast seda teavitust. Kell tiksub ajal, mil meeskond alles teenust taastab.
+
+Tavaline valik on kas taastada, et kliente teenindada, või külmutada, et tõendeid säilitada. Koopia kaotab selle valiku: forkige kompromiteeritud hoidla, et selle olek analüüsiks alles hoida, ja tooge teenus selle kõrvale üles viimasest puhtast varukoopiast.
 
 ```bash
-rdc config audit log --since 1h > /tmp/effectiveness-2026w19.json
-rdc repo delete prod-app:effectiveness-2026w19 --yes
-rdc repo delete prod-app:restore-2026w19 --yes
+rdc repo fork shop --tag forensic-2026-05-09
+rdc repo pull shop:serving-2026-05-09 --from offsite
+rdc repo up shop:serving-2026-05-09
 ```
 
-Auditilogi jäädvustab iga sammu (forgi loomine, repo up, term-seansid, varunduse tõmbamine, repo hävitamine). See on räsiaheldatud. `rdc config audit verify` operaatori tööjaamal kinnitab, et ahelat pole pärast sündmuste kirjutamist muudetud. Auditi mudeli kohta vaata [Konto turvalisus § CLI turvahoiak AI agentide jaoks](/et/docs/account-security).
+Tasulistel pakettidel käivitab deklareeritud intsident 24 tunni ja 72 tunni kellad ning lõpparuande kuud arvestatakse teavitusest. Kolm etapiviisilist aruannet allkirjastatud JSON-i, STIX 2.1 või PDF-ina on kavas ega ole Rediacci majutatud kontodel veel saadaval ([Intsidendiaruanded](/et/docs/incident-reports)). Võrguvoogude kirjed on kavas ega ole Rediacci majutatud kontodel veel saadaval. Need näitavad mahtu ja sihtkohta, mitte sisu ([Digitaalne kriminalistika](/et/docs/forensics)).
 
-Rutiini kogu seinakellajaeg 128 GB hoidla puhul on alla 15 minuti. Suurem osa on suitsutets ja varundustõmbamise võrgu edasi-tagasi aeg. Fork operatsioonid ise on sekundid igaüks.
+## Tõendid
 
-Üks SRE, kes teeb seda kord nädalas, toodab 52 ajatempliga, auditilogi kirjega tõhususe kirjet aastas. See on tõendite kuju, mida audiitor küsib.
+- **Kopeerimiskiirus:** 128 GB tootmishoidla forgiti otsast lõpuni 7,2 sekundiga peaaegu täis kettaga tootmismasinas ([PocketOS-i test](/et/blog/i-tested-rediacc-against-the-pocketos-incident)). Teine riistvara ja teised hoidlate ülesehitused annavad teised numbrid; harjutusrutiini tuleks ajastada meeskonna enda suurima hoidla peal.
+- **Taaste tõendid:** hetktõmmis on `proven` alles siis, kui `rdc backup check shop` või `--restore-test` avas paroolifraasiga päris sisu ([Varukoopiate kontrollimine ja parandamine](/et/docs/backup-restore-verify)).
+- **Rikkumise tõendid:** kohalik auditilogi aheldab iga rea eelmisega, nii et muudetud või kustutatud rida katkestab ahela sellest kohast alates ([Auditilogi](/et/docs/ai-agents-safety-audit)).
 
-Soovid täielikku taastumiselugu? [Ristivarundusstrateegia](/et/docs/cross-backup) käsitleb harjutusi masinate ja mandrite üleselt. [Varundus ja taastamine](/et/docs/backup-restore) on algkäsiraamat. Osalise korruptsioonisündmuse korral vaata [Ajas-tagasi taastamine](/et/docs/time-travel-recovery).
+## Piirid
 
-## Article 23: aruandluse tähtaeg, mida ei saa täita ilma artefaktideta
+| Mida Rediacc annab | Mis jääb meeskonnale |
+|---|---|
+| Värske, isoleeritud tootmiskoopia iga harjutuse jaoks | Läbistustest ise: testimist teeb ikkagi punane meeskond või testimisfirma |
+| Taastetestid, mis märgivad hetktõmmise `proven` | Suitsutestid ja see, mida „töötab" iga rakenduse puhul tähendab |
+| Dateeritud ajalugu igast käsust, mis käivitati veebikonsooli või `--proxy` kaudu | Tegevusjuhendid: millal forkida, ümber lülituda, kliente teavitada, õiguskaitset kaasata |
+| Intsidendikellad ja allkirjastatud etapiviisiliste aruannete mustandid (tasulised paketid) | Otsus, kas intsident on teatamiskohustuslik, ja selle esitamine asutusele |
+| Tasulistele pakettidele on kavas voogude kirjed ja anomaaliateated hoidlatel, kus salvestamine on lubatud | SIEM ja 24x7 SOC: Splunki, Datadogi ega Sentineli konnektorit täna ei tarnita |
 
-NIS2 Article 23 on intsidentide aruandluskell. Kolm tähtaega:
+Veel kaks piiri. Fork jagab hosti tuuma, nii et tuuma ja operatsioonisüsteemi uuendusi sel viisil ei testita. Ja koopia, mis tehakse rakenduse töötamise ajal, on krahhikindel ehk samas olekus nagu pärast voolukatkestust, nii et andmebaasi taastumine käivitumisel on osa sellest, mida harjutus testib.
 
-- **24 tundi** olulisest intsidendist teadlikusaamisest: varajane hoiatus riiklikule CSIRT-le või pädevale asutusele. Näitab, et intsident toimub, ja annab esialgset teavet piiriülese mõju kohta.
-- **72 tundi** teadlikusaamisest: täielik intsidentide teavitus. Sisaldab tõsiduse hindamist, esialgseid kompromissi indikaatoreid, ohu tüüpi ja teadaolevat mõju.
-- **Üks kuu** teavitusest: lõpparuanne. Üksikasjalik kirjeldus, algpõhjus, rakendatud leevendusmeetmed, käimasolev risk.
+Kui vastus küsimusele „kes haldab SIEM-i, SOC-i ja artikli 23 teavitust" on „veel mitte keegi", tuleb see vestlus enne igasugust harjutustööriista.
 
-See on tihe kell. See on ka kell, mis käib siis, kui intsident on veel käimas. Kõige valusam versioon Article 23-st on see, kus tiim taastab teenuseid, säilitab kohtuekspertiisi tõendeid, kooskõlastab õiguskaitseasutustega, brifib juhtmeeskonda ja kirjutab varajast hoiatust -- kõik esimese 24 tunni jooksul.
+## Järgmine samm
 
-Standardsed varundamistööriistad sunnivad kompromissile: taasta süsteem teenuse tagaamiseks, või säilita süsteem uurimiseks. Kui taastad varukoopiast, on kompromissi elavad tõendid kadunud. Kui külmutad kompromiteeritud süsteemi uurimiseks, ei teeni sa kliente. Mõlemad on halvad Article 23 tähtajas.
-
-Fork mehhanism lahendab kompromissi. Kompromiteeritud olekut saab forkida (vanemhoidlast saab kohtuekspertiisi momentülesvõte) ja paralleelne fork saab käivitada viimase puhta varukoopia alusel liikluse teenindamiseks. Kohtuekspertiisi fork on ainult lugemiseks analüüsi jaoks. Teenindav fork vastab klientidele. Mõlemad eksisteerivad samaaegselt samal masinal, jagades plokke reflinki kaudu, mistõttu see on operatiivselt taskukohane.
-
-Konkreetselt intsidendi korral:
-
-```bash
-# Snäppi kompromiteeritud olek kohtuekspertiisiks. Fork on momentülesvõte.
-rdc repo fork prod-app --tag forensic-2026-05-09T14-23Z
-
-# Käivita teenindav fork viimasest puhtast varukoopiast. Erinev tag.
-rdc repo pull prod-app:serving-2026-05-09T14-30Z --from offsite-b2
-rdc repo up prod-app:serving-2026-05-09T14-30Z
-# Lõika liiklus uuele teenindavale forkile DNS-i või marsruudi serveri kaudu.
-```
-
-Kohtuekspertiisi fork vastab regulaatori küsimusele 60. tunnil: "näidake meile teie süsteemide täpset olekut kompromissi hetkel." Teenindav fork vastab kliendi küsimusele. Üle 70 sündmusega auditilogi vastab küsimusele "kes tegi mida ja millal" räsiaheldatud, kontrollitaval viisil.
-
-See on see, mida Rediacc operaatorile annab. Mida me ei anna:
-
-- **SIEM-i**. Me ei edasta Splunki, Datadog'i, Sentineli ega teie koduehitatud virna. Auditilogi on lokaalne JSONL operaatori tööjaamal; selle torustamine SIEM-i on operaatori integratsioonitöö.
-- **SOC-i**. Me ei käita 24x7 tuvastamisvõimekust. Me ei tooda hoiatusi. Me ei tee triaaži.
-- **Hallatud aruandlust**. Me ei esita ENISA aruannet. Me ei koosta varast hoiatust. Me ei koordineeri riikliku CSIRT-ga teie nimel.
-
-See on kiil, mida konkurent meie vastu kasutab. Veeam Data Platform koos Coveware integratsioonidega, Rubrik nende hallatud teenuste tiivaga ja mõned spetsialiseeritud IR-hoidiku ettevõtted (Mandiant, Kroll, S-RM Euroopas) müüvad täpselt operatiivset kihti, mida Rediacc ei müü. Vastupidine väitmine on turundusliigutus, mis viib meid hätta. Kaitstav positsioon on: Rediacc annab teile kohtuekspertiisi taseme artefaktid, mida need teenused ise ei suuda toota; need teenused annavad teile operatiivse aruandluskihi, mida Rediacc ei suuda pakkuda. Need täiendavad üksteist. NIS2 programm vajab mõlemat.
-
-## Mida Rediacc teie eest ei käita
-
-Kaks asja, mida SRE peaks teadma ette, enne kui otsustab, et ülejäänud postitus on huvitav.
-
-**Rediacc ei käita läbitungimisteste**. Fork-sihtmärgina on keskkond, mitte testimisvõimekus. Päris adversatiivsed läbitungimistestid on endiselt teie punane tiim või teie lepinguline testettevõte (Pentera, Horizon3.ai autonoomsete jaoks; spetsialiseerunud konsultatsioonifirmad inimjuhtidega). Rediacc eemaldab nende vabanduse, et testkeskkond oli ebareaalne. See ei eemalda testi kulu.
-
-**Rediacc ei kirjuta teie käsiraamatuid**. Ülaltoodud CLI käsud on liikuvad osad. Otsused selle kohta, millal forkida, millal üle lülituda, kuidas klientidega suhelda, millal kaasata õiguskaitseasutused, on käsiraamatu otsused. Neid tuleb endiselt teie tiimil koostada, harjutada ja uuendada. NIS2 Article 21(2)(b) (intsidentide käsitlemine) on protsessikohustus, mitte tööriistakohustus, ja me rahuldame osa sellest, mitte kõike.
-
-Hangete poolel (sertifikaadid, GRC, tarnija registri probleem) vaata [tarneahela postitust](/et/blog/nis2-supply-chain-self-hosted). Kulude poolel (mis jääb eelarvesse pärast ise majutamist) vaata [reaalse arve postitust](/et/blog/nis2-the-real-bill).
-
-Nende õige lugemine: Rediacc on tööriistakiht, mitte turbepagramma. See eemaldab vabandused ja toodab tõendeid. See ei käita programmi teie eest.
-
-## Mida audiitor 2026. aastal näha tahab
-
-Kolm artefakti. Tooda need ja Article 21(2)(e) ja (f) vestlus läheb lühikeseks.
-
-**Artefakt 1: forgi-harjutuse sagedus**. Ajatempliga logi tõhususe harjutustest, mis on läbi viidud iganädalaselt või iga kahe nädala tagant jooksva kaheteistkümne kuu jooksul. Iga kirje näitab vanemhoidlat, forgi tagi, testitavat plaastrit või muudatust, suitsutesti tulemust ja lammutuse ajatempli. `rdc config audit log --since` toodetud auditilogi jäädvustab kõike seda.
-
-**Artefakt 2: nende harjutuste auditilogi, räsiaheldatud**. Räsiahel auditilogi on see, mis muudab "käitasime 47 harjutust eelmisel aastal" väitest tõendiks. `rdc config audit verify` valideerib ahela otsast lõpuni. Valideerimisetulemus on üks käsu väljund, mida audiitor saab uuesti käivitada.
-
-**Artefakt 3: varunduse kontrollimise rada**. Iga ajakavastatud varundusstrateegiale toodab systemd üksus oleku lisafaili `/var/run/rediacc/cold-backup-<guid>.status.json` hoidla ja käituse kohta ning lõpliku kokkuvõtte logirea. `rdc backup status` esitab mõlemaid. Koos 4. sammust iganädalase taastamisharjutusega annab see audiitorile "varundus-ja-taastamine-testitud" raja, mitte ainult "varundus-võetud" raja. Diagnostilise pinna kohta vaata [Jälgimine](/et/docs/monitoring).
-
-Koos vastavad artefaktid küsimusele "kas teie kontrollid on tõhusad" ajatemplite ja räsiahela põhjal. Mitte kinnitustega. Tõenditega.
-
-## Mida see tähendab järgmiseks kvartaliks planeerimiskoosolekuks
-
-Kui teie tiim suundub Q3 planeerimisse ja Article 21(2)(f) on turbe mahajäämuses, kolm konkreetset sammu:
-
-1. Auditeerige oma praegust tõhususe lugu. Tõmmake viimase kaheteistkümne kuu läbitungimistestide aruanded, taastamisharjutused ja plaastrite valideerimispiletid. Loendage, mitu neist sihtis praegust tootmist. Aus arv on tavaliselt alla viie.
-2. Valige üks tootmishoidla ja käivitage ülaltoodud iganädalane rutiin selle vastu kuu aega. Rutiin on kujundatud ühe SRE poolt käitatavaks ilma ajakavastamislisakuluta. Pärast nelja nädalat on teil neli ajatempliga tõhususe kirjet; see on rohkem kui enamik tiime toodab aastas.
-3. Viige läbi vestlus selle kohta, kes katab SIEM-i, SOC-i ja Article 23 aruandluse töövoo. Kui vastus on "me pole nii kaugele jõudnud," on õige koht alustamiseks mitte Rediacc, vaid 24x7 tuvastamisvõimekus. Me täiendame seda vestlust; me ei ole selle algus.
-
-Kui soovite näha forgi ajastust oma suurimal hoidlal, on pakkumine lihtne. Käitage seda kõnega meiega. Kui fork võtab kauem kui kümme sekundit, ei võlgne te meile midagi. Kui see võtab seitse, veedame ülejäänud kõne rutiini läbi vaatamises teie virna peal.
-
-Struktuuriline kululugu (mis kukub kokku ülejäänud turbepinult ja mis jääb eelarve ritta) on kaaspostituses [reaalse arve](/et/blog/nis2-the-real-bill) kohta. Tarnija registri ja hangete nurga jaoks vaata [Article 21(2)(d) ja ise majutamine](/et/blog/nis2-supply-chain-self-hosted).
-
-Rediacci toimingute avaliku kaardistuse kohta NIS2 artikli kaupa vaata [NIS2 ja DORA](/et/docs/legal-nis2-dora).
+Lugege artiklite kaupa koostatud kaarti lehel [NIS2 ja DORA](/et/docs/legal-nis2-dora) ning tehke rutiini 1. samm ühe hoidlaga, järgides [Hoidla forkimine](/et/docs/tutorial-forking). Hankevaade on [tarneahela postituses](/et/blog/nis2-supply-chain-self-hosted) ja eelarvevaade postituses [tegelik arve](/et/blog/nis2-the-real-bill).

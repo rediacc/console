@@ -1,0 +1,57 @@
+{
+  "command": "machine access show",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-bindings",
+      "titleKey": "console.animations.cmd.machine-access-show.steps.read-bindings.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "machine",
+      "required": true
+    },
+    "keys": {
+      "from": "output",
+      "path": "key",
+      "required": true
+    },
+    "sourceRanges": {
+      "from": "output",
+      "path": "sourceRanges"
+    },
+    "rangesFrom": {
+      "from": "output",
+      "path": "rangesFrom"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.machine-access-show.badge.listed",
+      "summaryKey": "console.animations.cmd.machine-access-show.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.machine-access-show.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Reads the local config only: no step events, no machine contact. The result is the rows themselves."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/machine/access.ts:86",
+      "packages/cli/src/commands/machine/access.ts:192",
+      "packages/cli/src/commands/machine/access.ts:192"
+    ]
+  }
+}

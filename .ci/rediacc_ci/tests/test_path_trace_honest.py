@@ -40,7 +40,11 @@ def _gate(gid: str, run: str, gate_paths: list[str] | None) -> dict[str, object]
 
 def _repo(root: pathlib.Path, lock: list[dict[str, object]]) -> pathlib.Path:
     files = {"a.txt": "a", "b.txt": "b", "tool.sh": "#!/bin/sh\n"}
+    # import-drift (a --quick step) refuses a tree that lists no TypeScript or JavaScript file as VACUOUS, so the fixture carries one.
+    files["filler/mod.ts"] = "export {};\n"
     files.update({f"filler/f{i}.txt": "x" for i in range(20)})
+    # import-drift refuses a clone listing no TypeScript or JavaScript file as VACUOUS, so the fixture carries one that imports nothing.
+    files["filler/tool.ts"] = "export const x = 1;\n"
     files[".ci/policy/record-paths.json"] = json.dumps({"version": 1, "records": []}) + "\n"
     files["scripts/ci-runner/gates.lock.json"] = json.dumps(lock, indent=2) + "\n"
     for rel, text in files.items():
@@ -64,9 +68,13 @@ def fixture_repo(tmp_path: pathlib.Path) -> pathlib.Path:
     )
 
 
+# A trace first waits (10 minutes, then fails) for jobs x --max-log-mb + 20 GiB free on the log filesystem. The defaults are sized for the real estate (cpus/4 jobs, 8 GiB each: 68 GiB on a 24-core host), so on a host with less free than that every trace test sat in the wait until the 300 s subprocess timeout. The fixture traces one `cat`, so it asks for one job and a 64 MB log cap: the verdict under test is unchanged, only the disk precondition is sized to the fixture.
+FIXTURE_SIZING = ("--jobs", "1", "--max-log-mb", "64")
+
+
 def _run(root: pathlib.Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [str(TSX), str(TOOL), "--root", str(root), *args],
+        [str(TSX), str(TOOL), "--root", str(root), *FIXTURE_SIZING, *args],
         capture_output=True,
         text=True,
         timeout=300,
@@ -196,3 +204,43 @@ def test_sparse_run_that_only_reads_node_modules_passes(tmp_path: pathlib.Path) 
     res = _run(root, "--mode", "sparse", "--gate", "g:reader")
     assert res.returncode == 0, res.stderr
     assert real.read_text() == "ORIGINAL\n"
+
+
+# Regression gate reggate:eec27bb0. The disk precondition once waited for a FIXED jobs x --max-log-mb + 20 GiB (68 GiB on 24 cores) and timed out on a host with 62 GiB free. fitJobs sizes the pool to the free space instead. The probe feeds it a free value above the sized need and below the old fixed floor, so the fixed floor coming back turns it red. TRACE_HONEST_MODULE points the probe at a copy of an older module (the red-first run).
+GIB = 1024**3
+FIT_PROBE = """
+import { pathToFileURL } from 'node:url';
+const m = await import(pathToFileURL(process.env.FIT_MODULE).href);
+const [free, jobs, logMb] = JSON.parse(process.env.FIT_ARGS);
+console.log(JSON.stringify(m.fitJobs(free, jobs, logMb)));
+"""
+
+
+def _fit(free: int, jobs: int, log_mb: int) -> dict[str, object]:
+    module = os.environ.get("TRACE_HONEST_MODULE", str(TOOL))
+    done = subprocess.run(
+        [str(TSX), "--input-type=module", "-e", FIT_PROBE],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+        env={**os.environ, "FIT_MODULE": module, "FIT_ARGS": json.dumps([free, jobs, log_mb])},
+    )
+    assert done.returncode == 0, done.stderr
+    got: dict[str, object] = json.loads(done.stdout.strip().splitlines()[-1])
+    return got
+
+
+def test_disk_precondition_fits_a_host_below_the_old_fixed_floor() -> None:
+    # 6 jobs x 8 GiB + 20 GiB = 68 GiB was the fixed floor; 62 GiB free is below it and above the 5-job need (60 GiB).
+    got = _fit(62 * GIB, 6, 8192)
+    assert got["fits"] is True
+    assert got["jobs"] == 5
+    assert got["need"] == 60 * GIB
+
+
+def test_disk_precondition_refuses_below_the_one_job_need() -> None:
+    # CONTROL: 27 GiB free is under the one-job need of 28 GiB, so it refuses at once with that need.
+    got = _fit(27 * GIB, 6, 8192)
+    assert got["fits"] is False
+    assert got["need"] == 28 * GIB

@@ -28,9 +28,15 @@ const h = vi.hoisted(() => ({
   order: [] as string[],
   /** When set, the target-licence install throws this. */
   licenseError: null as Error | null,
+  targetRefusal: null as Error | null,
+  contactRefusal: null as Error | null,
 }));
 
 vi.mock('../repo-migrate-license.js', () => ({
+  assertTargetTakesRepo: vi.fn((to: string, guid: string) => {
+    h.order.push(`asked:${guid}@${to}`);
+    return h.targetRefusal ? Promise.reject(h.targetRefusal) : Promise.resolve();
+  }),
   ensureTargetRepoLicense: vi.fn((repoKey: string, to: string) => {
     h.order.push(`license:${repoKey}@${to}`);
     return h.licenseError ? Promise.reject(h.licenseError) : Promise.resolve();
@@ -77,6 +83,7 @@ function scriptedResult(req: {
 }
 
 vi.mock('../executor/executor-factory.js', () => ({
+  isBackgroundRequested: () => false,
   getExecutor: () => ({
     execute: vi.fn(
       (req: { functionName: string; machineName?: string; params?: Record<string, unknown> }) =>
@@ -95,7 +102,14 @@ vi.mock('../repo/repo-key-deployment.js', () => ({
 }));
 
 vi.mock('../../commands/repo-backup.js', () => ({
-  autoProvisionTarget: vi.fn().mockResolvedValue(undefined),
+  autoProvisionTarget: vi.fn(() => {
+    h.order.push('provision');
+    return Promise.resolve();
+  }),
+  confirmContactOfNewTarget: vi.fn((to: string) => {
+    h.order.push(`contact:${to}`);
+    return h.contactRefusal ? Promise.reject(h.contactRefusal) : Promise.resolve();
+  }),
   buildPushParams: () => ({ params: {} }),
 }));
 
@@ -108,7 +122,7 @@ vi.mock('../../utils/remote-resolve.js', () => ({
 }));
 
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: { REPO_PUSH: 'repo push' },
 }));
 
@@ -158,6 +172,8 @@ beforeEach(() => {
   h.deletedRepos = [];
   h.order = [];
   h.licenseError = null;
+  h.targetRefusal = null;
+  h.contactRefusal = null;
   // Re-establish defaults each test: clearAllMocks() wipes call history but NOT implementations, so a per-test getCurrent/resolveRepoRef override would leak.
   vi.mocked(configService.getCurrent).mockResolvedValue(null);
   vi.mocked(resolveRepoRef).mockResolvedValue({
@@ -197,7 +213,7 @@ describe('repo migrate — placement rewrite (R1)', () => {
   });
 });
 
-describe('repo migrate — family semantics (R2, fallback scope)', () => {
+describe('repo migrate: family semantics (R2)', () => {
   it('exits 2 on a fork ref, teaching push/promote', async () => {
     familyConfig('main', ['main', 'test']);
     vi.mocked(resolveRepoRef).mockResolvedValueOnce({
@@ -213,9 +229,36 @@ describe('repo migrate — family semantics (R2, fallback scope)', () => {
     expect(h.deletedRepos).toHaveLength(0);
   });
 
-  it('refuses a family that has forks (bare grand ref), exit 2', async () => {
+  it('moves a family that has forks together: one placement flip, every member deleted from the source', async () => {
+    vi.mocked(configService.getCurrent).mockResolvedValue({
+      resources: {
+        repositories: {
+          shop: {
+            grand: 'main',
+            tags: {
+              main: { repositoryGuid: h.GUID },
+              test: {
+                repositoryGuid: '22222222-2222-4222-8222-222222222222',
+                parentGuid: h.GUID,
+                grandGuid: h.GUID,
+              },
+            },
+          },
+        },
+      },
+    } as never);
+    await migrateRepo('shop', { to: 'm2' });
+    expect(h.written).toEqual({ machine: 'm2' });
+    expect(vi.mocked(configService.setRepositoryPlacement)).toHaveBeenCalledTimes(1);
+    expect(h.deletedRepos).toEqual(['shop', 'shop:test']);
+  });
+
+  it('refuses a family whose fork names no parent before moving anything', async () => {
     familyConfig('main', ['main', 'test']);
-    await expect(migrateRepo('shop', { to: 'm2' })).rejects.toBeInstanceOf(ValidationError);
+    const refused = migrateRepo('shop', { to: 'm2' });
+    await expect(refused).rejects.toBeInstanceOf(ValidationError);
+    // The cause is the missing parent, not another refusal (review bcf3b850.2).
+    await expect(refused).rejects.toThrow('fork "test" names no parent');
     expect(h.written).toBeUndefined();
   });
 
@@ -234,6 +277,40 @@ describe('repo migrate — source disposition (R3)', () => {
 
   it('retains the source under --keep-source', async () => {
     await migrateRepo('shop', { to: 'm2', keepSource: true });
+    expect(h.deletedRepos).toHaveLength(0);
+  });
+});
+
+describe('repo migrate --checkpoint', () => {
+  it('is refused before a server is created or anything is sent', async () => {
+    const run = migrateRepo('shop', { to: 'm2', checkpoint: true, provision: 'hetzner' });
+    await expect(run).rejects.toBeInstanceOf(ValidationError);
+    await expect(run).rejects.toThrow('--checkpoint is not accepted in this version');
+    expect(h.order).toEqual([]);
+  });
+});
+
+describe('repo migrate --provision: the license contact (N32)', () => {
+  it('asks before the server is created, and a no creates none', async () => {
+    await migrateRepo('shop', { to: 'm2', provision: 'hetzner' });
+    expect(h.order.slice(0, 2)).toEqual(['contact:m2', 'provision']);
+    h.order.length = 0;
+    h.contactRefusal = new Error('declined');
+    await expect(migrateRepo('shop', { to: 'm2', provision: 'hetzner' })).rejects.toThrow(
+      'declined'
+    );
+    expect(h.order).toEqual(['contact:m2']);
+  });
+});
+
+describe('repo migrate: a target the plan does not take (N23)', () => {
+  it('is refused before a byte is copied, and nothing has changed', async () => {
+    h.targetRefusal = new Error('m2 is over your plan');
+    await expect(migrateRepo('shop', { to: 'm2' })).rejects.toThrow('m2 is over your plan');
+    expect(h.order.filter((step) => !step.startsWith('repository_list'))).toEqual([
+      expect.stringMatching(/^asked:.+@m2$/),
+    ]);
+    expect(h.written).toBeUndefined();
     expect(h.deletedRepos).toHaveLength(0);
   });
 });

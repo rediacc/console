@@ -1,0 +1,60 @@
+{
+  "id": "environment-cloning",
+  "title": "Copy gitlab for the upgrade test",
+  "family": "cow-clone",
+  "fixture": "repo-fork",
+  "source": "Fork timings: packages/www/public/assets/tutorials/tutorial-forking.cast (2 GB repo). The home Fork chat told with the customer's own GitLab as the repo (operator decision 2026-12-17: a product name only as a customer's own repository name), so the home keeps its plain shop.",
+  "intent": {
+    "worry": "I need a real copy of production to work on today",
+    "result": "A fork of gitlab, ready under its own tag.",
+    "alternates": [
+      "I want to try an upgrade on real data first",
+      "My staging copy is weeks out of date"
+    ],
+    "alsoWhen": "A new developer needs a full setup on day one"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Make a copy of gitlab so I can test the upgrade"
+    },
+    {
+      "role": "assistant",
+      "text": "Forking gitlab now. gitlab:upgrade is ready, with an empty secrets map and only container registries reachable.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-fork-01",
+          "pathKey": "repo fork",
+          "commandLine": "rdc repo fork gitlab@fra-1 --tag upgrade",
+          "ok": true,
+          "summary": "forked gitlab@fra-1 -> gitlab:upgrade (2 GiB) flush 80 ms, copy 64 ms, mount 168 ms"
+        }
+      ],
+      "steps": [
+        {
+          "textChars": 20
+        },
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "gitlab@fra-1",
+                "tag": "upgrade"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-fork-01",
+              "output": "forked gitlab@fra-1 -> gitlab:upgrade (2 GiB) flush 80 ms, copy 64 ms, mount 168 ms"
+            }
+          ]
+        },
+        {
+          "textChars": 91
+        }
+      ]
+    }
+  ]
+}

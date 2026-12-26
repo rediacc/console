@@ -6,10 +6,10 @@
  * (packages/cli/scripts/generate-cli-contract.ts). One contract drives three
  * consumers: the web console, the `rdc --proxy` thin client, and the executor.
  *
- * Entries are language-neutral apart from `label`, which carries the English
- * string so a consumer that never localises does not have to load a bundle.
- * Translations live in separate per-language bundles (see ./i18n) so a web
- * build does not embed all thirteen languages.
+ * The contract is English only: `label`, `summary` and the other texts carry the
+ * English string, and each `*Key` names the same text in ./data/i18n/en.json.
+ * The web console keeps its own translated command summaries under these keys
+ * (private/account/web/src/i18n/locales/<language>/commandTexts.json).
  */
 
 /**
@@ -29,11 +29,7 @@ export type TimeoutClass = 'read' | 'write';
 
 /** Registry grouping used for help and navigation. */
 export type CommandGroup =
-  | 'INFRASTRUCTURE'
-  | 'REPOSITORIES'
-  | 'EXECUTION'
-  | 'ORGANIZATION'
-  | 'TOOLS';
+  'INFRASTRUCTURE' | 'REPOSITORIES' | 'EXECUTION' | 'ORGANIZATION' | 'TOOLS';
 
 /**
  * What a positional token names, so a consumer can bind a picker to it without
@@ -124,6 +120,120 @@ export type FormatHint =
 export type OptionTier = 'common' | 'advanced';
 
 /**
+ * How much a command can cost the operator if run by mistake, so a console can
+ * pick its confirmation step. `destructive` deletes or overwrites state that is
+ * not trivially undone, or does what nothing takes back (it spends money, moves
+ * a machine or a cluster, gives a key out); `caution` changes state in another
+ * way; `none` only reads.
+ * Curated for every command in packages/cli/src/config/command-safety.ts.
+ */
+export type CommandSeverity = 'none' | 'caution' | 'destructive';
+
+/**
+ * Which way a command's preview flag points. `opt-in`: giving the flag makes
+ * the run a preview (`--dry-run`). `default`: the command previews unless the
+ * flag is given (`--apply`).
+ */
+export type PreviewPolarity = 'opt-in' | 'default';
+
+/**
+ * A command's reversibility class (PLAN-sma-guardrails Design 5), curated per command in
+ * packages/cli/src/config/command-reversibility.ts. `R`: reversible by a declared inverse, or a
+ * read. `U`: a data risk in place, which on an original repo may need a recovery point first.
+ * `X`: irreversible (machine and cluster changes, money, host access, deletes with no way back).
+ */
+export type ReversibilityClass = 'R' | 'U' | 'X';
+
+/**
+ * How an AI may reach a command. `tool`: it calls it. `permit`: it proposes it on a permit card
+ * and a passkey tap on exactly that line runs it once. `handoff`: it hands the user a copyable
+ * line and never runs it. `never`: it does not offer the command at all.
+ */
+export type AiAccess = 'tool' | 'permit' | 'handoff' | 'never';
+
+/**
+ * The approval an AI-run command needs: `none` runs with no prompt, `click` waits for an Approve
+ * click, `tap` waits for a security-key (passkey) tap. A human pre-approval (a grand-repo opt-in)
+ * stands in for a `click`, never for a `tap` (decide.ts rule 5).
+ */
+export type ApprovalTier = 'none' | 'click' | 'tap';
+
+/**
+ * What a command changes. `target`: the repo it names, in place. `source-only`: reads the repo it
+ * names and writes somewhere new (a fork, a commit, a copy on another machine). `machine`: a
+ * machine as a whole, or something on it that is not one repo. `local`: the CLI's own config,
+ * account or session state.
+ */
+export type CommandTouches = 'target' | 'source-only' | 'machine' | 'local';
+
+/** A run-time fact that moves a command's approval tier away from its base tier. */
+export type ApprovalCondition =
+  /** The command would overwrite an existing grand repo at its destination (`repo push`). */
+  | 'overwrites-grand'
+  /** The command logs in with a password to put the config's public key on a new machine (`machine add` with a password). */
+  | 'first-login'
+  /** The command runs as a preview, which changes nothing (`config prune` without `--apply`). */
+  | 'preview';
+
+/**
+ * The approval tiers of one command. For `target` and `source-only` commands the tier follows the
+ * named repo: `fork` when its GUID says it is a fork, `grand` otherwise (an unresolvable repo counts
+ * as a grand). For `machine` and `local` commands the two are equal. `when` replaces the tier when
+ * its condition holds.
+ */
+export interface PermitKind {
+  grand: ApprovalTier;
+  fork: ApprovalTier;
+  when?: { condition: ApprovalCondition; tier: ApprovalTier };
+}
+
+/** One command's row of the signed reversibility table, as the contract carries it. */
+export interface ContractReversibility {
+  class: ReversibilityClass;
+  touches: CommandTouches;
+  /** On an original (grand) repo the command needs a recovery point made within 5 minutes (R14). */
+  needsRecoveryPoint: boolean;
+  aiAccess: AiAccess;
+  permitKind: PermitKind;
+  /** The options that raise the level of a run that sets them; absent when none does. */
+  optionLevels?: readonly ContractOptionLevel[];
+}
+
+/** The level of a run that sets any of `options`, in place of the command's own. It is never lower. */
+export interface ContractOptionLevel {
+  /** Long option names without dashes. */
+  options: readonly string[];
+  class: ReversibilityClass;
+  severity: CommandSeverity;
+  permitKind: PermitKind;
+}
+
+/** The switch that turns a command's preview on or off (see {@link PreviewPolarity}). */
+export interface CommandPreview {
+  /** Long name of a boolean option of the same command, e.g. "dry-run". */
+  flag: string;
+  polarity: PreviewPolarity;
+}
+
+/**
+ * Who an error is down to. `user`: input, auth, permission or plan limits.
+ * `environment`: the network, a machine, SSH, Docker or disk. `rediacc`: a
+ * defect or outage on Rediacc's side.
+ */
+export type ErrorOrigin = 'user' | 'environment' | 'rediacc';
+
+/**
+ * One CLI error code with its origin. A consumer of the served stream reads the
+ * `code` from an error envelope and looks its origin up here, so the wire schema
+ * carries no origin of its own.
+ */
+export interface ContractErrorCode {
+  /** The envelope code or a named code, e.g. "SSH_ERROR". */
+  code: string;
+  origin: ErrorOrigin;
+}
+
+/**
  * A worked example of a command, e.g. `rdc repo fork shop --tag test`.
  *
  * `command` is the full argv a laptop would type (concrete dummy values such as
@@ -177,6 +287,18 @@ export interface ContractPositional {
   descriptionKey: string | null;
   /** English description, always present (may be empty). */
   label: string;
+  /**
+   * The value is a secret (a token, a password, a key), declared in the command source with
+   * `sensitiveArgument` (packages/cli/src/commands/sensitive-argument.ts). `maskParams` masks it
+   * by contract whatever its name. Absent means the name rule alone decides.
+   */
+  sensitive?: boolean;
+  /**
+   * The value travels readable on an action request so the approve page can draw it
+   * (`slotDisplay` in advisory/step-display.ts). Absent means the kind decides; a sensitive
+   * positional is never readable.
+   */
+  display?: 'readable';
 }
 
 export interface ContractOption {
@@ -225,6 +347,18 @@ export interface ContractOption {
    */
   sensitive?: boolean;
   /**
+   * False for an option that only works in the caller's own terminal (it prompts, or it reads the
+   * caller's environment), on a command that is itself proxyCapable. A console leaves it out of its
+   * form, and the command refuses it in a served request. Absent means the option can be served.
+   */
+  proxyCapable?: false;
+  /**
+   * The value travels readable on an action request so the approve page can draw it
+   * (`slotDisplay` in advisory/step-display.ts). Absent means the option's shape decides; a
+   * sensitive option is never readable.
+   */
+  display?: 'readable';
+  /**
    * i18n key for the description, or null when the English string could not be
    * traced back to a key (a handful of factory-generated CRUD descriptions are
    * built at runtime and have no static key).
@@ -233,6 +367,22 @@ export interface ContractOption {
   /** English description, always present. */
   label: string;
 }
+
+/**
+ * An option rule a command declares (packages/cli/src/utils/command-rules.ts): a constraint on which arguments may or must appear together that no single option's `mandatory` can state. A name is an option's `long` or a positional's `name`. The CLI refuses a call that breaks one before the handler runs.
+ *
+ * - `oneOf`: at most one of `names`; with `required`, exactly one, unless the `unless` argument is given (then at most one).
+ * - `anyOf`: at least one of `names` (a single name makes that argument required).
+ * - `requires`: `name`, when given, needs every one of `needs`.
+ * - `excludes`: `name`, when given, cannot be combined with any of `conflicts`.
+ * - `shape`: the value of `name` has the stated shape (`place`: a ref ending in `@place`).
+ */
+export type ContractRule =
+  | { kind: 'oneOf'; names: string[]; required: boolean; unless?: string }
+  | { kind: 'anyOf'; names: string[] }
+  | { kind: 'requires'; name: string; needs: string[] }
+  | { kind: 'excludes'; name: string; conflicts: string[] }
+  | { kind: 'shape'; name: string; shape: 'place' };
 
 export interface ContractCommand {
   /** Path segments, e.g. ["repo", "secret", "list"]. */
@@ -252,6 +402,24 @@ export interface ContractCommand {
   descriptionKey: string | null;
   /** English description, always present. */
   label: string;
+  /**
+   * i18n key of the one-line summary (`commands.<path>.descriptionShort`), or
+   * null when the summary could not be traced back to a key.
+   */
+  summaryKey: string | null;
+  /**
+   * English one-line summary from Commander's `.summary()`, always present.
+   * At most 100 characters (SUMMARY_MAX_LENGTH, checked by checkContractInvariants).
+   */
+  summary: string;
+  /** How costly a mistaken run is; the console's confirmation step reads this. */
+  severity: CommandSeverity;
+  /**
+   * The command's preview switch, when it has one. `flag` names a boolean
+   * option of this command (checkContractInvariants). Absent when the command
+   * cannot preview.
+   */
+  preview?: CommandPreview;
   options: ContractOption[];
   /**
    * Positional arguments, in declared order. Empty for the options-only leaves
@@ -264,6 +432,10 @@ export interface ContractCommand {
    * `repo replicate`. Its subcommands are separate entries.
    */
   hasSubcommands: boolean;
+  /**
+   * The option rules this command declares, in the order the CLI checks them (see {@link ContractRule}). Absent when the command declares none.
+   */
+  rules?: ContractRule[];
 
   // ── Console affordances (examples, search, output shape) ────────────────
   /**
@@ -286,7 +458,11 @@ export interface ContractCommand {
   output?: OutputHints;
 
   // ── Policy and agent annotations (from COMMAND_METADATA) ────────────────
-  /** Mutates state in a way that is not trivially undone. Undefined when unannotated. */
+  /**
+   * The MCP `destructiveHint` annotation. Undefined when the command has no MCP
+   * annotation; {@link ContractCommand.severity} is the field that covers every
+   * command. A command annotated `true` is never severity `none`.
+   */
   destructive?: boolean;
   /** Re-running with the same arguments converges. Undefined when unannotated. */
   idempotent?: boolean;
@@ -298,12 +474,29 @@ export interface ContractCommand {
   repoArg?: string;
   /** Blocks grand (non-fork) repos in agent mode. */
   grandGuard?: boolean;
+  /**
+   * The command makes a new grand repo, named by this positional; an agent needs a grand-repo
+   * opt-in naming it (decide.ts rule 7).
+   */
+  createsGrand?: { namePositional: string; nameOption?: string };
   /** Nonsensical against a fork. */
   forkBlocked?: boolean;
   /** Never available to an agent, with no override. */
   agentBlocked?: boolean;
+  /**
+   * Only reads the repo it names and writes a new one (a fork): the named repo is never changed,
+   * so the AI chat runs it without the grand-repo approval.
+   */
+  readsGrandOnly?: boolean;
   /** Why this command is not exposed over MCP. */
   mcpExcludeReason?: string;
+  /**
+   * The command's row of the signed reversibility table (command-reversibility.ts): its class,
+   * what it touches, whether it needs a recovery point, how an AI reaches it and the approval tier
+   * it needs. The generator refuses a command with no row, so a current contract always carries it;
+   * it stays optional only for a contract generated before the table existed.
+   */
+  reversibility?: ContractReversibility;
 
   // ── Execution capability ───────────────────────────────────────────────
   /**
@@ -325,6 +518,12 @@ export interface ContractCommand {
    * exactly when `proxyCapable` is false, so a refusal always has a message.
    */
   proxyBlockedReason?: string;
+  /**
+   * i18n key of `proxyBlockedReason` under `commands.proxyBlocked.*`, so a
+   * console can show the refusal translated. Present only beside a
+   * `proxyBlockedReason`.
+   */
+  proxyBlockedReasonKey?: string;
   /**
    * Safe to run as a DETACHED renet job: start it under a transient unit and
    * follow its spool, so a dropped connection does not lose the work.
@@ -373,15 +572,39 @@ export interface ContractCommand {
   repoPositional: string | null;
 }
 
+/**
+ * A top-level command group with its own line, as the CLI source sets it on the group command
+ * (`.summary()` and `.description()`, D10 of agent/plans/PLAN-ui-findings-docs-proof.md). The
+ * console popup, `rdc --help` and the CLI docs read the same two strings.
+ */
+export interface ContractGroup {
+  /** The top-level command name, e.g. "repo". */
+  name: string;
+  /** The help-group heading the registry files it under, or null when unregistered. */
+  group: CommandGroup | null;
+  /** i18n key of the one-line form. */
+  groupDescriptionShortKey: string;
+  /** English one-line form, at most SUMMARY_MAX_LENGTH characters. */
+  groupDescriptionShort: string;
+  /** i18n key of the longer form. */
+  groupDescriptionKey: string;
+  /** English longer form. */
+  groupDescription: string;
+}
+
 export interface CliContract {
   /** Injected at build time; 'dev' in a working tree (see CLI_CONTRACT_VERSION). */
   version: string;
-  /** Languages with a bundle under ./data/i18n. */
+  /** The languages the texts are written in: English alone. */
   languages: string[];
   commands: ContractCommand[];
+  /** One entry per top-level command name, sorted by name. */
+  groups: ContractGroup[];
+  /** Every CLI error code with its origin; codes are unique. */
+  errorCodes: ContractErrorCode[];
 }
 
-/** A flattened i18n bundle: key -> translated string. */
+/** The texts of ./data/i18n/en.json: key -> English string. */
 type ContractStrings = Record<string, string>;
 
 export type { ContractStrings };

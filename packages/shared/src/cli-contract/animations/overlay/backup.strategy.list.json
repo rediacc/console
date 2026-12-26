@@ -1,0 +1,42 @@
+{
+  "command": "backup strategy list",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-config",
+      "titleKey": "console.animations.cmd.backup-strategy-list.steps.read-config.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "strategies": {
+      "from": "config",
+      "path": "backupStrategies",
+      "required": true
+    },
+    "bindings": {
+      "from": "config",
+      "path": "machines.*.backupStrategies"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.backup-strategy-list.badge.strategies",
+      "summaryKey": "console.animations.cmd.backup-strategy-list.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-strategy-list.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": ["Reads the local config only; no backend call and no step events."],
+  "source": {
+    "files": ["packages/cli/src/commands/backup-strategy.ts:491"]
+  }
+}

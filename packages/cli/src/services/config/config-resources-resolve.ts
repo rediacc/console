@@ -8,9 +8,13 @@
  * and `config-resources.ts` stays under its max-lines budget.
  */
 
+import { archivedRecordOf } from '@rediacc/shared/config-slices';
 import { RESERVED_TAG } from '@rediacc/shared/ref';
 import type { ArchivedRepository, RepositoryConfig } from '../../types/index.js';
 import { parseRepoRef, RESERVED_GRAND_TAG } from '../../utils/config-schema.js';
+import { grandTagFor, isForkConfig } from './grand-tag.js';
+
+export { grandTagsOf } from './grand-tag.js';
 
 /** A repository whose base name matches an operator's bare ref. */
 export interface RepoCandidate {
@@ -52,15 +56,6 @@ function collectCandidates(
   return out;
 }
 
-/** The grand pointers of a config's families, for {@link resolveRepoKey}. */
-export function grandTagsOf(
-  families: Readonly<Record<string, { grand: string }>> | undefined
-): Readonly<Record<string, string>> {
-  const out: Record<string, string> = {};
-  for (const [name, family] of Object.entries(families ?? {})) out[name] = family.grand;
-  return out;
-}
-
 /**
  * The base name a ref addresses through its family's grand pointer, or
  * undefined when it names a tag. A bare `shop` and the reserved `shop:base`
@@ -75,21 +70,19 @@ function grandRefBase(ref: string): string | undefined {
 
 /**
  * The grand's tag for a family the config view does not carry a pointer for
- * (a record added earlier in this same command, not yet persisted): the same
- * rule persist uses to write the pointer (resource-state.ts deriveGrand), so the
- * two cannot disagree.
+ * (a record added earlier in this same command, not yet persisted), by
+ * {@link grandTagFor}, the rule persist writes the pointer with.
  */
 function derivedGrandTag(
   repos: Record<string, RepositoryConfig>,
   baseName: string
 ): string | undefined {
-  const keys = Object.keys(repos)
-    .filter((key) => parseRepoRef(key).name === baseName)
-    .sort((a, b) => Number(a > b) - Number(a < b));
-  const grands = keys.filter((key) => !isForkConfig(repos[key])).map((k) => parseRepoRef(k).tag);
-  if (grands.includes(RESERVED_GRAND_TAG)) return RESERVED_GRAND_TAG;
-  const pick = grands[0] ?? (keys.length > 0 ? parseRepoRef(keys[0]).tag : undefined);
-  return pick;
+  const tags: Record<string, RepositoryConfig> = {};
+  for (const [key, cfg] of Object.entries(repos)) {
+    const { name, tag } = parseRepoRef(key);
+    if (name === baseName) tags[tag] = cfg;
+  }
+  return grandTagFor(baseName, tags);
 }
 
 /**
@@ -114,15 +107,6 @@ export function resolveRepoKey(
 }
 
 /**
- * True iff this config entry is a fork. A fork has a `grandGuid` pointing
- * at a different repository (its production source). A grand repo either
- * lacks `grandGuid` or has it equal to its own `repositoryGuid`.
- */
-function isForkConfig(cfg: RepositoryConfig): boolean {
-  return !!(cfg.grandGuid && cfg.grandGuid !== cfg.repositoryGuid);
-}
-
-/**
  * Build the GUID → canonical "name:tag" map. Config keys may be bare
  * ("erpnext") or composite ("demo:latest"); we always emit the canonical form
  * without double-tagging composite keys.
@@ -143,17 +127,19 @@ export function buildGuidMap(repos: Record<string, RepositoryConfig>): Record<st
  * Archives exist to preserve identity (`repositoryGuid` plus the LUKS
  * credential), so a backup taken before the delete stays decryptable. Deploy-time
  * `secrets` are out of scope and are scrubbed here so they cannot survive a
- * delete-then-restore cycle; `ArchivedRepositorySchema.omit({secrets})` mirrors
- * that at the schema layer. Runtime status riding along is harmless: the archive
+ * delete-then-restore cycle. An entry that nobody has deleted (`isDeleted: false`, `config prune`)
+ * keeps them, and gets them back with a restore. Runtime status riding along is harmless: the archive
  * schema strips it on reload.
  */
-export function buildArchivedRecord(repoKey: string, rec: RepositoryConfig): ArchivedRepository {
+export function buildArchivedRecord(
+  repoKey: string,
+  rec: RepositoryConfig,
+  isDeleted = true
+): ArchivedRepository {
   const colon = repoKey.indexOf(':');
   const base = colon === -1 ? repoKey : repoKey.slice(0, colon);
   const tag = rec.tag ?? (colon === -1 ? RESERVED_GRAND_TAG : repoKey.slice(colon + 1));
-  const { secrets: _secrets, ...record } = rec;
-  void _secrets;
-  return { ...record, name: base, tag, deletedAt: new Date().toISOString() };
+  return archivedRecordOf(rec, base, tag, new Date().toISOString(), isDeleted);
 }
 
 /** The live record an archived one restores to: the archive-only `name` and `deletedAt` fields dropped. */

@@ -1,0 +1,139 @@
+{
+  "command": "backup restore",
+  "family": "backup-vault",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "reach",
+      "titleKey": "console.animations.cmd.backup-restore.step.reach.title",
+      "detailKey": "console.animations.cmd.backup-restore.step.reach.detail",
+      "emits": [],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.backup-restore.step.connect.title",
+      "detailKey": "console.animations.cmd.backup-restore.step.connect.detail",
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify", "license"],
+      "internal": []
+    },
+    {
+      "id": "seed",
+      "titleKey": "console.animations.cmd.backup-restore.step.seed.title",
+      "detailKey": "console.animations.cmd.backup-restore.step.seed.detail",
+      "emits": ["preseed"],
+      "internal": []
+    },
+    {
+      "id": "fetch",
+      "titleKey": "console.animations.cmd.backup-restore.step.fetch.title",
+      "detailKey": "console.animations.cmd.backup-restore.step.fetch.detail",
+      "emits": ["transfer"],
+      "internal": ["renet_run", "backup_pull", "backup_restore"],
+      "progress": "none"
+    },
+    {
+      "id": "verify",
+      "titleKey": "console.animations.cmd.backup-restore.step.verify.title",
+      "detailKey": "console.animations.cmd.backup-restore.step.verify.detail",
+      "emits": ["verify"],
+      "internal": []
+    },
+    {
+      "id": "place",
+      "titleKey": "console.animations.cmd.backup-restore.step.place.title",
+      "detailKey": "console.animations.cmd.backup-restore.step.place.detail",
+      "emits": ["finalize"],
+      "internal": []
+    },
+    {
+      "id": "register",
+      "titleKey": "console.animations.cmd.backup-restore.step.register.title",
+      "detailKey": "console.animations.cmd.backup-restore.step.register.detail",
+      "emits": ["step_claim"],
+      "internal": [
+        "recordBackupRun",
+        "reportRestoreStats",
+        "reportRestoreDamage",
+        "reconcileBackupSchedules",
+        "rollbackRestoreRegistration"
+      ]
+    },
+    {
+      "id": "deploy",
+      "titleKey": "console.animations.cmd.backup-restore.step.deploy.title",
+      "detailKey": "console.animations.cmd.backup-restore.step.deploy.detail",
+      "emits": [],
+      "internal": ["restoreDeploy", "repository_up"]
+    }
+  ],
+  "data": {
+    "artifact": {
+      "from": "args",
+      "path": "artifact-ref",
+      "required": true
+    },
+    "as": {
+      "from": "args",
+      "path": "as"
+    },
+    "machine": {
+      "from": "args",
+      "path": "machine"
+    },
+    "snapshotId": {
+      "from": "args",
+      "path": "at"
+    },
+    "restored": {
+      "from": "output",
+      "path": "backup_restore record (fetched, reused, holes)"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.backup-restore.end.succeeded",
+      "next": "repo up {as}@{machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-restore.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.cmd.backup-restore.end.cancelled",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "two renet routes with different events: the pull route (no --at) runs backup_pull, which streams preseed, transfer, verify and finalize; the chunk route (--at) runs backup_restore, which has no StepTimer and streams nothing, so seed, verify and place exist only for the pull route and the chunk route draws one fetch step from renet_run. The `license` leg appears for the chunk route only (isRestoreLicenseFunction).",
+    "the --path route (restorePathRoute, backup.ts:327) runs backup_restore_path and is not covered by this overlay.",
+    "no step_progress: transfer and the chunk fetch report no bytes, so fetched versus reused is known only from the final record (backup-restore-chunk.ts:345).",
+    "the --up deploy step runs repository_up inside a step claim (backup-restore-chunk.ts:477); only the step_claim leg is confirmed to reach the stream, so luks_mount, docker_daemon and compose_up (workflows.go:79,175; up_down_workflows.go:245) are not claimed and the deploy step has no emitter.",
+    "no left_behind event: a failed pull removes its staged image on an integrity failure (backup_pull.go:624) but returns without removing it on the other verify errors (backup_pull.go:632), and a failed chunk restore keeps a staged copy; the registration itself is unwound by rollbackRestoreRegistration.",
+    "the failure and cancel frames need error_code (the unopenable-passphrase refusal, exit 16 quota, lost chunks) from the step_done detail."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/local-executor-provision.ts:100",
+      "packages/cli/src/services/executor/command-kind-session.ts:46",
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "private/renet/cmd/renet/backup_pull.go:281",
+      "private/renet/cmd/renet/backup_pull.go:300",
+      "private/renet/cmd/renet/backup_pull.go:312",
+      "private/renet/cmd/renet/backup_pull.go:343",
+      "packages/cli/src/commands/backup-restore-chunk.ts:469",
+      "packages/cli/src/services/jobs/plans-repo.ts:72"
+    ]
+  }
+}

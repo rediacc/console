@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import tempfile
+from types import SimpleNamespace
 
 from rediacc_ci.drills import lifecycle_privilege as lp
 from rediacc_ci.drills import vm_check
@@ -446,3 +447,23 @@ def test_remote_evidence_drops_the_cli_startup_lines_ahead_of_the_remote_stderr(
 
 def test_remote_evidence_keeps_the_startup_lines_when_nothing_else_is_on_stderr() -> None:
     assert "Starting CLI" in _evidence("\u2192 Starting CLI\n")
+
+
+def test_l1_probe_files_are_read_with_repo_cat() -> None:
+    """vmc-12071538-d68932 (2026-12-07): `cat lifecycle-probe.up` through `term connect` was refused naming `rdc repo cat`, and every L1 row judged an empty probe (uid=None)."""
+    calls: list[tuple[str, ...]] = []
+
+    class Ctx:
+        tags = vm_check.fork_tags("12071538", "d68932")
+
+        def ref(self, tag: str) -> str:
+            return "vmcheck-base:%s" % tag
+
+        def rdc(self, *args: str, **_kw: object) -> SimpleNamespace:
+            calls.append(args)
+            return SimpleNamespace(rc=0, out=GOOD_UP, err="")
+
+    live = lp._LiveL1(Ctx())
+    assert live.read_probe(lp.UP_FILE) == lp.parse_probe(GOOD_UP)
+    assert calls == [("repo", "cat", live.ref, "--remote-file", lp.UP_FILE)]
+    assert not hasattr(lp, "read_command")

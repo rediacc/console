@@ -18,6 +18,7 @@ import { writeStderr, writeStdout } from '../core/request-context.js';
 import { tofuInstallPath } from '../tools/install.js';
 import { findOnPath } from '../tools/path-lookup.js';
 import { OPENTOFU_PIN } from '../tools/pins.js';
+import { changesOf, type PlanDocument, type ResourceChange } from './plan-judge.js';
 import { PROVIDER_PINS, type ProviderPin } from './provider-pins.generated.js';
 import { generateProviderLock } from './tf-generator.js';
 
@@ -243,9 +244,25 @@ export class TofuExecutor {
     }
   }
 
-  /** Run `tofu apply -auto-approve -input=false`. */
-  async apply(options?: ExecOptions): Promise<void> {
-    await this.run(['apply', '-auto-approve', '-input=false'], options);
+  /**
+   * Plan the config, let `judge` read the plan, and apply that plan. `judge` throws to stop it. The plan has a name of
+   * its own, so a second run in the same folder cannot put another one in its place; OpenTofu refuses it once the state
+   * has changed.
+   */
+  async apply(
+    judge: (changes: ResourceChange[]) => Promise<void>,
+    options?: ExecOptions
+  ): Promise<void> {
+    const plan = join(this.workDir, `.${process.pid}.${randomBytes(6).toString('hex')}.tfplan`);
+    try {
+      await this.run(['plan', '-input=false', `-out=${plan}`], options);
+      const shown = await this.runCapture(['show', '-json', plan]);
+      await judge(changesOf(JSON.parse(shown) as PlanDocument));
+      await this.run(['apply', '-auto-approve', '-input=false', plan], options);
+    } finally {
+      // It holds the provider token.
+      await rm(plan, { force: true });
+    }
   }
 
   /** Run `tofu destroy -auto-approve -input=false`. */

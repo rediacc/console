@@ -1,0 +1,89 @@
+{
+  "code": "MT",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Business 1st",
+      "url": "https://www.businessfirst.com.mt/registration-of-a-business/"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "You register with Jobsplus as self-employed, and you register for VAT.",
+        "The official page names no minimum amount for this."
+      ],
+      "links": [
+        {
+          "name": "Registration of a Business, Business 1st",
+          "url": "https://www.businessfirst.com.mt/registration-of-a-business/"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You register with the online form of Business 1st, or you visit its office.",
+        "You bring a valid identity card or passport, and your social security and income tax numbers if you know them.",
+        "Maltese citizens use their identity card number as tax number."
+      ],
+      "links": [
+        {
+          "name": "Registration of a Business, Business 1st",
+          "url": "https://www.businessfirst.com.mt/registration-of-a-business/"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": false,
+      "text": [],
+      "links": []
+    },
+    "tax": {
+      "confirmed": false,
+      "text": [
+        "The VAT limit for small businesses is 35,000 euros a year (article 11 registration).",
+        "Below it, you must also register under article 12 before you sell services to businesses in other EU countries.",
+        "There are special income tax rules for part-time work next to a full-time job, up to 12,000 euros a year."
+      ],
+      "links": [
+        {
+          "name": "Malta SME rules",
+          "url": "https://sme-vat-rules.ec.europa.eu/national-vat-rules/malta-sme-rules_en"
+        },
+        {
+          "name": "Value Added Tax Act",
+          "url": "https://legislation.mt/eli/cap/406/eng/pdf"
+        },
+        {
+          "name": "Part-time Work Rules",
+          "url": "https://legislation.mt/eli/sl/123.39/eng/pdf"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "The special tax rules also cover pensioners and full-time students, and they require registration with Jobsplus.",
+        "If your own activity earns more than 910 euros a year, the social security law calls you self-occupied.",
+        "Self-occupied people pay Class Two contributions, unless an exemption applies.",
+        "Citizens of non-EU countries need an employment licence, which is given only in exceptional cases."
+      ],
+      "links": [
+        {
+          "name": "Part-time Work Rules",
+          "url": "https://legislation.mt/eli/sl/123.39/eng/pdf"
+        },
+        {
+          "name": "Social Security Act",
+          "url": "https://legislation.mt/eli/cap/318/eng/pdf"
+        },
+        {
+          "name": "Registration of a Business, Business 1st",
+          "url": "https://www.businessfirst.com.mt/registration-of-a-business/"
+        }
+      ]
+    }
+  }
+}

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import datetime
 import ipaddress
 import json
 import pathlib
@@ -22,11 +23,11 @@ import sys
 import tomllib
 
 from rediacc_ci import paths
+from rediacc_ci.core import regions as region_reader
 from rediacc_ci.well_known import (
     BENCH_ORIGIN,
     PROXY_ASIA_HOST,
     PROXY_BENCH_HOST,
-    PROXY_BENCH_RETIRING_HOST,
     PROXY_EU_HOST,
     PROXY_US_HOST,
 )
@@ -61,18 +62,44 @@ MAX_EXECUTOR_CAP = 25
 MAX_EXECUTOR_HEAVY_CAP = 5
 ACCOUNT_BINDING = ("ACCOUNT", "CloudflareInternal")
 ISSUER_BINDING = ("ISSUER", "ExecutorIssuer")
+# The credit ledger entrypoint AiEgress reserves and commits through (workers/account/src/credit-ledger.ts, PLAN-console-ai-credits.md D4).
+CREDITS_BINDING = ("CREDITS", "CreditLedgerGate")
+# The Cloudflare account that owns the AI Gateways of .ci/config/ai-gateway.json (the same account cf_auth defaults to).
+AI_GATEWAY_ACCOUNT_ID = "fa51e4a18d553c30e1633288e9733d04"
+BENCH_AI_GATEWAY_ID = "rediacc-bench"
+# What a Worker that serves no single company names in the company's place (workers/proxy/src/ai-egress.ts); a company id is `c<hex>`, so it is never one of these.
+SHARED_AI_COMPANY_ID = "shared"
+BENCH_AI_COMPANY_ID = "bench"
 FORBIDDEN_TEXT = "EXECUTOR_TOKEN"
+# The switch of Rediacc AI in an account config, and the file that says what production carries (packages/shared/src/ai-credits/switch.ts).
+AI_SWITCH_VAR = "REDIACC_AI"
+AI_SWITCH_REL = (".ci", "config", "rediacc-ai.json")
+AI_SWITCH_VALUES = ("off", "on")
+#: How far the nightly cost check trusts the log for a stopped call. The benches trust it, so that a measurement there sees what the night would do.
+STOPPED_CALLS_VAR = "AI_STOPPED_CALLS"
+STOPPED_CALLS_VALUES = ("trust", "floor")
+BENCH_STOPPED_CALLS = "trust"
+# The text an organization accepts before it uses Rediacc AI: the file that says which version is in force.
+AI_CONSENT_REL = ("packages", "shared", "src", "ai-credits", "consent.ts")
+AI_CONSENT_VERSION_RE = re.compile(r"^export const AI_CONSENT_VERSION = (\d+);$", re.MULTILINE)
+# The date, who confirmed it and what: the line under which production may switch Rediacc AI on, for the contracts and for the consent text.
+CONFIRMED_RE = re.compile(r"\d{4}-\d{2}-\d{2} [^:]{2,}: \S.{4,}")
+# How old the look at the log clean-up may be on the day production switches Rediacc AI on.
+CLEANUP_SEEN_DAYS = 7
 # Per target, the two vars that bound the executor (PLAN-executor-durable-object-policy.md Design item 2): the caps are decimal strings the Worker parses.
-TARGET_KEYS = ("eu", "us", "asia", "bench-eu", "bench-us", "bench-asia", "dev")
-CAP_BY_TARGET: dict[str, str] = dict.fromkeys(TARGET_KEYS, "25")
-HEAVY_CAP_BY_TARGET: dict[str, str] = dict.fromkeys(TARGET_KEYS, "5")
+TARGET_KEYS = region_reader.Lazy(region_reader.proxy_target_keys)
+CAP = "25"
+HEAVY_CAP = "5"
 EXECUTOR_VARS = ("EXECUTOR_CAP", "EXECUTOR_HEAVY_CAP")
 # The bench config alone may carry the reachability drill's probe redirect (PLAN-org-executor-connect-timeout-relocate box E15); any other target carrying it is refused as a var it may not carry.
-BENCH_OPTIONAL_VARS = frozenset({"EGRESS_DRILL_PROBE"})
-# The proxy hosts a bench served before its rename, still routed beside the new one while the licences move (PLAN-multi-region-bench M1 to M4). M4 empties this table.
-RETIRING_BENCH_PROXY_HOSTS: dict[str, tuple[str, ...]] = {"eu": (PROXY_BENCH_RETIRING_HOST,)}
+# AI_BENCH_TIERS offers an AI tier on that bench and on a bench company before customers get it; the Worker reads it only beside the AI Gateway of bench (workers/proxy/src/ai-egress.ts).
+BENCH_OPTIONAL_VARS = frozenset({"AI_BENCH_TIERS", "EGRESS_DRILL_PROBE"})
+AI_TIERS = ("standard", "premium")
 # A company config may carry the opt-in IP allowlist (workers/proxy/src/ip-allowlist.ts) and reports the stable channel (PLAN-enterprise-isolation.md ruling 12).
 COMPANY_OPTIONAL_VARS = frozenset({"ALLOW_IPS"})
+BENCH_COMPANY_OPTIONAL_VARS = COMPANY_OPTIONAL_VARS | {"AI_BENCH_TIERS"}
+# The tiers a bench company tries, the ones the shared eu bench tries.
+BENCH_COMPANY_TIERS = "standard"
 COMPANY_ENVIRONMENT = "stable"
 # The drill var's shape as workers/proxy/src/drill.ts reads it: `<host:port>=<host:port>`, a host bare or an IPv6 literal in brackets, a decimal port up to 65535. The Worker falls back silently on anything else, so a typo is refused here; whether an address is one the probe admits stays the Worker's own check.
 DRILL_SIDE = r"(?:\[[0-9a-fA-F:.]+\]|[^\s:\[\]=]+):\d{1,5}"
@@ -121,6 +148,28 @@ HEADER = (
 )
 
 
+#: The compatibility flags of every proxy.
+BASE_FLAGS = ("nodejs_compat",)
+#: `request.signal` tells the AI egress that its caller has gone (workers/proxy/src/ai-egress.ts). On the shared benches alone until it has been seen to work there: what else changes in a Worker that hears its callers leave is not known from the outside. Production is a step of its own.
+CALLER_SIGNAL_FLAG = "enable_request_signal"
+CALLER_SIGNAL_KEYS = frozenset({"bench-eu", "bench-us", "bench-asia"})
+
+
+def compatibility_flags(key: str) -> list[str]:
+    """The exact `compatibility_flags` of the target `key`."""
+    return [*BASE_FLAGS, *((CALLER_SIGNAL_FLAG,) if key in CALLER_SIGNAL_KEYS else ())]
+
+
+def _flags_text(key: str) -> str:
+    line = "compatibility_flags = [%s]" % ", ".join('"%s"' % f for f in compatibility_flags(key))
+    if key not in CALLER_SIGNAL_KEYS:
+        return line
+    return "# %s is on the benches alone: rediacc_ci.deploy.proxy_configs says why.\n%s" % (
+        CALLER_SIGNAL_FLAG,
+        line,
+    )
+
+
 @dataclasses.dataclass(frozen=True)
 class Target:
     """What one proxy config must name, exactly."""
@@ -164,9 +213,30 @@ def _region_tokens(regions: list[dict]) -> frozenset[str]:
 
 def executor_vars(key: str) -> tuple[tuple[str, str], ...]:
     """The executor cap vars a target's config carries, from the two per-target tables."""
+    if key not in TARGET_KEYS:
+        raise KeyError(key)
     return (
-        ("EXECUTOR_CAP", CAP_BY_TARGET[key]),
-        ("EXECUTOR_HEAVY_CAP", HEAVY_CAP_BY_TARGET[key]),
+        ("EXECUTOR_CAP", CAP),
+        ("EXECUTOR_HEAVY_CAP", HEAVY_CAP),
+    )
+
+
+def ai_gateway_id(rid: str, *, bench: bool) -> str:
+    """The gateway of .ci/config/ai-gateway.json a target uses: its region's, or the one all benches and bench companies share, so that a test neither uses up production's spending limit nor shows in its log. `aiGatewayId` of private/account/src/services/ai-reconcile.service.ts names the same ones."""
+    return BENCH_AI_GATEWAY_ID if bench else "rediacc-%s" % rid
+
+
+def ai_variables(
+    rid: str, *, bench: bool, company_id: str | None = None
+) -> tuple[tuple[str, str], ...]:
+    """The AI Gateway vars of a target serving region `rid`: the owning account, the gateway, and the company every call is counted for, or the fixed word of a Worker that serves no single one."""
+    return (
+        ("AI_GATEWAY_ACCOUNT_ID", AI_GATEWAY_ACCOUNT_ID),
+        ("AI_GATEWAY_ID", ai_gateway_id(rid, bench=bench)),
+        (
+            "AI_COMPANY_ID",
+            company_id or (BENCH_AI_COMPANY_ID if bench else SHARED_AI_COMPANY_ID),
+        ),
     )
 
 
@@ -200,12 +270,18 @@ def _bench_target(region: dict) -> Target:
         key=key,
         config="wrangler.%s.toml" % key,
         name=name,
-        routes=(proxy_host, *RETIRING_BENCH_PROXY_HOSTS.get(rid, ())),
+        routes=(proxy_host,),
         account_url=account_url,
-        variables=(("ACCOUNT_URL", account_url), ("REGION", rid), ("ENVIRONMENT", "bench")),
+        variables=(
+            ("ACCOUNT_URL", account_url),
+            ("REGION", rid),
+            ("ENVIRONMENT", "bench"),
+            *ai_variables(rid, bench=True),
+        ),
         services=(
             (ACCOUNT_BINDING[0], account, ACCOUNT_BINDING[1]),
             (ISSUER_BINDING[0], account, ISSUER_BINDING[1]),
+            (CREDITS_BINDING[0], account, CREDITS_BINDING[1]),
         ),
         destinations=("otlp-%s-logs" % otlp, "otlp-%s-traces" % otlp),
         version_metadata=True,
@@ -240,10 +316,12 @@ def targets(regions: list[dict]) -> dict[str, Target]:
                 ("ACCOUNT_URL", account_url),
                 ("REGION", rid),
                 ("ENVIRONMENT", SHARED_ENVIRONMENT),
+                *ai_variables(rid, bench=False),
             ),
             services=(
                 (ACCOUNT_BINDING[0], account, ACCOUNT_BINDING[1]),
                 (ISSUER_BINDING[0], account, ISSUER_BINDING[1]),
+                (CREDITS_BINDING[0], account, CREDITS_BINDING[1]),
             ),
             destinations=("otlp-%s-logs" % rid, "otlp-%s-traces" % rid),
             version_metadata=True,
@@ -289,8 +367,18 @@ def allow_ips_refusal(raw: object) -> str | None:
     return None
 
 
-def company_target(company: str, region_id: str, regions: list[dict], domain: str) -> Target:
+def company_target(
+    company: str,
+    region_id: str,
+    regions: list[dict],
+    domain: str,
+    *,
+    company_id: str,
+    bench: bool = False,
+) -> Target:
     """The proxy target of one Enterprise company: `proxy-<company>` on `<company>-proxy.<domain>`, bound to `account-<company>`, exporting to its region's destinations."""
+    if not company_id:
+        raise ConfigError("company %s has no company id for its AI calls" % company)
     region = next((r for r in regions if str(r.get("id")) == region_id), None)
     if region is None:
         raise ConfigError("no region %r in %s" % (region_id, REGIONS_REL))
@@ -306,10 +394,12 @@ def company_target(company: str, region_id: str, regions: list[dict], domain: st
             ("ACCOUNT_URL", account_url),
             ("REGION", region_id),
             ("ENVIRONMENT", COMPANY_ENVIRONMENT),
+            *ai_variables(region_id, bench=bench, company_id=company_id),
         ),
         services=(
             (ACCOUNT_BINDING[0], account, ACCOUNT_BINDING[1]),
             (ISSUER_BINDING[0], account, ISSUER_BINDING[1]),
+            (CREDITS_BINDING[0], account, CREDITS_BINDING[1]),
         ),
         destinations=("otlp-%s-logs" % region_id, "otlp-%s-traces" % region_id),
         version_metadata=True,
@@ -319,7 +409,7 @@ def company_target(company: str, region_id: str, regions: list[dict], domain: st
             ("EXECUTOR_CAP", str(MAX_EXECUTOR_CAP)),
             ("EXECUTOR_HEAVY_CAP", str(MAX_EXECUTOR_HEAVY_CAP)),
         ),
-        optional_variables=COMPANY_OPTIONAL_VARS,
+        optional_variables=BENCH_COMPANY_OPTIONAL_VARS if bench else COMPANY_OPTIONAL_VARS,
         zone=domain,
     )
 
@@ -336,11 +426,15 @@ def render(template: str, target: Target, extra_vars: tuple[tuple[str, str], ...
     values = {
         "HEADER": HEADER,
         "NAME": target.name,
+        "COMPATIBILITY_FLAGS": _flags_text(target.key),
         "ROUTE_ENTRY": route,
         "EXTRA_VARS": "".join('\n%s = "%s"' % kv for kv in extra_vars),
         "ACCOUNT_URL": target.account_url,
         "REGION": dict(target.variables)["REGION"],
         "ENVIRONMENT": dict(target.variables)["ENVIRONMENT"],
+        "AI_GATEWAY_ACCOUNT_ID": dict(target.variables)["AI_GATEWAY_ACCOUNT_ID"],
+        "AI_GATEWAY_ID": dict(target.variables)["AI_GATEWAY_ID"],
+        "AI_COMPANY_ID": dict(target.variables)["AI_COMPANY_ID"],
         "ACCOUNT_SERVICE": account,
         "OTLP_LOGS": target.destinations[0],
         "OTLP_TRACES": target.destinations[1],
@@ -388,6 +482,13 @@ def _optional_var_refusals(variables: dict, optional: frozenset[str]) -> list[st
         reason = allow_ips_refusal(variables["ALLOW_IPS"])
         if reason:
             out.append(reason)
+    if "AI_BENCH_TIERS" in optional and "AI_BENCH_TIERS" in variables:
+        tiers = variables["AI_BENCH_TIERS"]
+        if not isinstance(tiers, str) or any(t not in AI_TIERS for t in tiers.split(",")):
+            out.append(
+                "vars.AI_BENCH_TIERS is %r, not a comma-separated list of %s"
+                % (tiers, " and ".join(AI_TIERS))
+            )
     if "EGRESS_DRILL_PROBE" in optional and "EGRESS_DRILL_PROBE" in variables:
         valid = (
             isinstance(raw, str)
@@ -493,6 +594,9 @@ def config_refusals(text: str, target: Target, all_regions: frozenset[str]) -> l
         "top-level key %r is not one a proxy config may carry" % key
         for key in sorted(set(config) - ALLOWED_KEYS - {"env"})
     )
+    flags = compatibility_flags(target.key)
+    if config.get("compatibility_flags") != flags:
+        out.append("compatibility_flags is %r, not %r" % (config.get("compatibility_flags"), flags))
     if "env" in config:
         out.append("an [env.*] table can rename the Worker or its routes; a config carries none")
     if config.get("main") != MAIN:
@@ -648,6 +752,126 @@ def account_refusals(
     return out
 
 
+def _day(text: object) -> datetime.date | None:
+    """`text` as a day, only in the form YYYY-MM-DD."""
+    if not isinstance(text, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+        return None
+    try:
+        return datetime.date.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def cleanup_refusal(doc: dict, regions: list[str], today: datetime.date | None = None) -> str:
+    """Why `log_cleanup_seen` and `production_since` do not carry production's `on`; empty when they do.
+
+    The consent text promises that the gateways' logs are deleted, and ops-health judges a source from its first report on, so a clean-up that never ran is silent there. Its age is counted to the day of the switch (`production_since`) and never to today: a deploy weeks after the switch reads the same two lines and passes."""
+    today = today or datetime.datetime.now(datetime.UTC).date()
+    seen, since = doc.get("log_cleanup_seen"), doc.get("production_since")
+    words = "seen green in %s and %s" % (", ".join(regions[:-1]), regions[-1])
+    head, _, what = seen.partition(": ") if isinstance(seen, str) else ("", "", "")
+    day = _day(head[:10])
+    if day is None or not CONFIRMED_RE.fullmatch(str(seen)) or what != words:
+        return "log_cleanup_seen is %r, not `YYYY-MM-DD <who>: %s`" % (seen, words)
+    start = _day(since)
+    if start is None:
+        return "production_since is %r, not the day of the switch as YYYY-MM-DD" % (since,)
+    if start > today:
+        return "production_since is %s, a day that has not come" % start
+    if not 0 <= (start - day).days <= CLEANUP_SEEN_DAYS:
+        return (
+            "the log clean-up was seen on %s, which is not within the %d days before the switch on %s"
+            % (day, CLEANUP_SEEN_DAYS, start)
+        )
+    return ""
+
+
+def production_stopped_calls(root: pathlib.Path) -> str:
+    """What every production account config carries as AI_STOPPED_CALLS, from .ci/config/rediacc-ai.json; empty while nobody has decided."""
+    rel = "/".join(AI_SWITCH_REL)
+    try:
+        doc = json.loads(root.joinpath(*AI_SWITCH_REL).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ConfigError("%s cannot be read: %s" % (rel, exc)) from None
+    value = doc.get("stopped_calls") if isinstance(doc, dict) else None
+    if value not in ("", *STOPPED_CALLS_VALUES):
+        raise ConfigError("%s stopped_calls is %r, not trust, floor or empty" % (rel, value))
+    return value
+
+
+def stopped_calls_refusals(variables: object, *, bench: bool, root: pathlib.Path) -> list[str]:
+    """Why an account config's AI_STOPPED_CALLS may not stand: `trust` on bench, and elsewhere what .ci/config/rediacc-ai.json says."""
+    value = variables.get(STOPPED_CALLS_VAR) if isinstance(variables, dict) else None
+    try:
+        want = BENCH_STOPPED_CALLS if bench else production_stopped_calls(root)
+    except ConfigError as exc:
+        return [str(exc)]
+    if value == want:
+        return []
+    return ["vars.%s is %r, not %r" % (STOPPED_CALLS_VAR, value, want)]
+
+
+def production_ai_switch(root: pathlib.Path) -> str:
+    """What every production account config carries as REDIACC_AI, from .ci/config/rediacc-ai.json: `on` only beside a line that says the contracts with the model companies are in place, and only once the consent text is the final one."""
+    rel = "/".join(AI_SWITCH_REL)
+    try:
+        doc = json.loads(root.joinpath(*AI_SWITCH_REL).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ConfigError("%s cannot be read: %s" % (rel, exc)) from None
+    value = doc.get("production") if isinstance(doc, dict) else None
+    if value not in AI_SWITCH_VALUES:
+        raise ConfigError("%s production is %r, not off or on" % (rel, value))
+    contracts = doc.get("contracts_in_place")
+    if value == "on" and not (isinstance(contracts, str) and CONFIRMED_RE.fullmatch(contracts)):
+        raise ConfigError(
+            "%s switches Rediacc AI on in production, but contracts_in_place is %r: it must name the date, who confirmed the contracts with the model companies, and which"
+            % (rel, contracts)
+        )
+    if value == "on" and not production_stopped_calls(root):
+        raise ConfigError(
+            "%s switches Rediacc AI on in production, but stopped_calls is empty: somebody has to decide between %s first"
+            % (rel, " and ".join(STOPPED_CALLS_VALUES))
+        )
+    if value == "on":
+        reason = cleanup_refusal(doc, [str(r["id"]) for r in load_regions(root)])
+        if reason:
+            raise ConfigError("%s switches Rediacc AI on in production, but %s" % (rel, reason))
+        consent = "/".join(AI_CONSENT_REL)
+        try:
+            text = root.joinpath(*AI_CONSENT_REL).read_text(encoding="utf-8")
+        except OSError as exc:
+            raise ConfigError("%s cannot be read: %s" % (consent, exc)) from None
+        version = AI_CONSENT_VERSION_RE.search(text)
+        texts = doc.get("consent_texts")
+        entry = texts.get(version[1]) if version and isinstance(texts, dict) else None
+        final = entry.get("final") if isinstance(entry, dict) else None
+        if not (isinstance(final, str) and CONFIRMED_RE.fullmatch(final)):
+            raise ConfigError(
+                "%s switches Rediacc AI on in production, but its consent_texts does not say that version %s of the text in %s is final: the date, who confirmed it, and what"
+                % (rel, version[1] if version else "?", consent)
+            )
+    return value
+
+
+def ai_switch_refusals(variables: object, *, bench: bool, root: pathlib.Path) -> list[str]:
+    """Why an account config's switch of Rediacc AI may not stand: it says in words `on` or `off`, and outside bench what .ci/config/rediacc-ai.json says for production."""
+    value = variables.get(AI_SWITCH_VAR) if isinstance(variables, dict) else None
+    if value not in AI_SWITCH_VALUES:
+        return ["vars.%s is %r, not off or on" % (AI_SWITCH_VAR, value)]
+    if bench:
+        return []
+    try:
+        want = production_ai_switch(root)
+    except ConfigError as exc:
+        return [str(exc)]
+    if value == want:
+        return []
+    return [
+        "vars.%s is %r, but %s says %r for production"
+        % (AI_SWITCH_VAR, value, "/".join(AI_SWITCH_REL), want)
+    ]
+
+
 def deployable_refusals(config: dict, bench: dict) -> list[str]:
     """Why a parsed bench account config and its regions.json `bench.deployable` disagree: a placeholder database id is allowed only while the bench is marked not deployable, and a real one only once it is marked deployable."""
     dbs = [d for d in config.get("d1_databases") or [] if isinstance(d, dict)]
@@ -763,12 +987,20 @@ def check(root: pathlib.Path) -> list[str]:
                 dict(target.variables).get("REGION"),
             )
         )
-        if target.key.startswith("bench"):
+        on_bench = target.key.startswith("bench")
+        try:
+            parsed = tomllib.loads(text)
+        except tomllib.TOMLDecodeError:
+            parsed = {}
+        out.extend(
+            "%s: %s" % (arel, r)
+            for r in (
+                *ai_switch_refusals(parsed.get("vars"), bench=on_bench, root=root),
+                *stopped_calls_refusals(parsed.get("vars"), bench=on_bench, root=root),
+            )
+        )
+        if on_bench:
             row = next(r for r in regions if bench_key(str(r["id"])) == target.key)
-            try:
-                parsed = tomllib.loads(text)
-            except tomllib.TOMLDecodeError:
-                parsed = {}
             out.extend(
                 "%s: %s" % (arel, r) for r in deployable_refusals(parsed, bench_object(row) or {})
             )

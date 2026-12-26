@@ -17,6 +17,7 @@ import re
 import shlex
 
 from rediacc_hooks import commit_policy, hookio, shellscan
+from rediacc_hooks.guards import _git_target
 
 # The repository variables, the identity and neutral variables that are no doubt (`GIT_IDENTITY_ENV`, `GIT_NEUTRAL_ENV`), and the global-option rule live in shellscan, beside `_git_verb_at`, so `commit_policy.scoped_repo`, `run_repo`, `foreign_only` and `shellscan.target_root` read the same set (#f2e3507a: eleven guards scoped by those helpers admitted `GIT_DIR=<this checkout>/.git git -C <scratch>`). Every other `GIT_*` on a run is a doubt: the repository variables, the index and object stores, and `GIT_CONFIG_*`, which can carry an alias or a `core.worktree`.
 GIT_REPO_ENV = shellscan.GIT_REPO_ENV
@@ -85,12 +86,11 @@ def run_target(run_, argv, at, base, created=frozenset()):
     parts = [run_.cwd or "", where]
     if any(unknown_word(p) or p.startswith("~") for p in parts):
         return None
-    joined = os.path.join(*parts)
-    if not os.path.isabs(joined):
-        if not base or not os.path.isabs(base):
-            return None
-        joined = os.path.join(base, joined)
-    directory = os.path.normpath(joined)
+    if not os.path.isabs(os.path.join(*parts)) and not (base and os.path.isabs(base)):
+        return None
+    # git calls chdir(2) for each `-C`, so a `<link>/..` is the kernel's step (`_git_target.place`); the `cd` is bash's, with a `cd -P` pair kept by the walk (`_git_target.land`).
+    start = _git_target.land(base if base and os.path.isabs(base) else "/", run_.cwd or "")
+    directory = _git_target.place(start, argv[:at])
     if os.path.isdir(directory) or _made(directory, created):
         return directory
     return None
@@ -137,6 +137,18 @@ def git_targets(cmd, base, pick, expected, created=False):
     if not targets or expected > len(targets):
         return None
     return targets
+
+
+def placed_top(cmd, base, pick, expected, fallback):
+    """The toplevel every git run of `cmd` that `pick` selects acts in, resolved from `base` (the event's `cwd`) the way git resolves it: the run's `cd`, then each `-C` as a chdir(2) (`run_target`). `fallback` on every doubt `git_targets` names and when the runs land in different repositories; "" for a directory that names no repository.
+
+    WHY FROM `base` AND NOT FROM THE ROOT (class sweep of 2026-12-02). `shellscan.target_root(scan, root)` joins a relative `cd`/`-C` onto the project root, so from a `cwd` of `<root>/packages/cli` the push `git -C ../.. push` (this checkout) resolved to the root's grandparent, a directory naming no repository, and block_unverified_push, block_pr_freeze_commit and block_untagged_commit each stood down for a command acting on this checkout.
+    """
+    targets = git_targets(cmd, base, pick, expected, created=True)
+    if targets is None:
+        return fallback
+    tops = {commit_policy.toplevel(target) for target in targets}
+    return tops.pop() if len(tops) == 1 else fallback
 
 
 def elsewhere(cmd, base, root, pick, expected):

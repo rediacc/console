@@ -1,0 +1,67 @@
+Politica de utilizare acceptabilă
+Data intrării în vigoare: 28 ianuarie 2027
+
+1. Domeniu de aplicare
+
+Această Politică de utilizare acceptabilă („Politica”) se aplică tuturor celor care folosesc Serviciile Rediacc OÜ („Rediacc”), inclusiv CLI, Renet Agent, portalul de cont, API-ul, stocarea de backup găzduită și licența Free. Ea face parte din Termeni și condiții <https://www.rediacc.com/ro/terms-of-service>, iar termenii definiți acolo au același înțeles aici. Această Politică este redactată în limba engleză. Traducerile sunt oferite numai pentru comoditate. Dacă o traducere diferă de versiunea în limba engleză, prevalează versiunea în limba engleză.
+
+Depozitele rulează pe Sisteme pe care Rediacc nu le controlează. Această Politică se aplică totuși pentru ceea ce se implementează cu Serviciile, iar Clientul răspunde pentru fiecare Utilizator Autorizat și pentru fiecare automatizare proprie din Contul său sau de pe Sistemele sale. Pentru Asistentul AI se aplică Secțiunea 12 din Termeni și condiții.
+
+2. Conținut interzis
+
+Serviciile nu trebuie folosite pentru a stoca, găzdui, distribui sau prelucra:
+
+- materiale care prezintă abuzuri sexuale asupra copiilor sau conținut care exploatează sexual ori pune în pericol minori
+- conținut care încalcă sau își însușește ilegal drepturile de proprietate intelectuală, dreptul la viață privată sau alte drepturi ale altora
+- malware, ransomware, spyware, controlere de botnet sau alt cod conceput să dăuneze sistemelor sau datelor
+- conținut ilegal în locul unde este găzduit sau accesat, inclusiv conținut terorist și discurs ilegal de incitare la ură
+- date cu caracter personal prelucrate fără temei legal
+
+3. Activități interzise
+
+Serviciile nu trebuie folosite pentru:
+
+- a obține sau a încerca obținerea unui acces neautorizat la orice sistem, rețea, cont sau date, inclusiv ale Rediacc
+- a scana sau a sonda infrastructura Rediacc ori a efectua asupra ei teste de penetrare sau teste de încărcare fără permisiunea prealabilă scrisă a Rediacc
+- a lansa sau a facilita atacuri de tip refuz al serviciului ori a opera proxy-uri deschise, relee deschise sau servicii de anonimizare în scop abuziv
+- a trimite comunicări în masă nesolicitate (spam) sau a desfășura phishing ori fraudă
+- a mina criptomonede pe Platformă sau pe stocarea de backup găzduită
+- a pretinde în mod fals că sunteți o anumită persoană sau entitate ori a prezenta în mod fals o afiliere
+- a încălca legile privind controlul exporturilor sau sancțiunile
+- a încălca orice lege sau reglementare aplicabilă
+- a transforma Asistentul AI într-un sistem de IA cu grad ridicat de risc în sensul Regulamentului UE privind inteligența artificială (Regulamentul (UE) 2024/1689) sau a-l folosi într-un asemenea scop, de exemplu ca o componentă de siguranță a unei infrastructuri critice ori pentru a controla un dispozitiv medical sau un sistem de care depinde direct viața unei persoane. Administrarea obișnuită a serverelor este permisă, și pentru un spital sau un operator al unei asemenea infrastructuri
+- a lăsa Asistentul AI să decidă asupra unui loc de muncă, unui credit, școlarizării, asigurării sau unei prestații publice a unei persoane. Administrarea obișnuită a serverelor și a conturilor de utilizator este permisă
+- a ocoli întrebările, limitele sau politicile Asistentului AI ori a-l face să răspundă singur la propriile cereri de aprobare
+- a folosi Rediacc AI contrar regulilor de utilizare ale companiei care furnizează modelul. Textul pe care îl acceptați înainte de prima utilizare a Rediacc AI conține linkuri către aceste reguli
+- a folosi Asistentul AI pe depozite ale căror jurnale sau fișiere conțin categorii speciale de date cu caracter personal (de exemplu date privind sănătatea) ori informații aflate sub secret profesional, cu excepția cazului în care am fost de acord în scris. Pentru Rediacc AI nu există nicio excepție
+
+4. Abuzul de Platformă și de planurile gratuite
+
+Sunt interzise următoarele:
+
+- ocolirea sau încercarea de ocolire a validării licenței, a limitelor de Sisteme, a limitelor de frecvență, a limitelor de dimensiune sau a altor limite tehnice
+- obținerea de licențe Free sau de Conturi în volum, prin adrese de rețea ori identificatori de Sistem schimbați succesiv sau prin alte mijloace menite să evite limitele licenței Free
+- perturbarea Platformei, supunerea ei la o încărcare nerezonabilă sau folosirea ei într-un mod care degradează serviciul pentru alții
+- revânzarea, redistribuirea sau oferirea Serviciilor către terți ca serviciu administrat, fără consimțământul prealabil scris al Rediacc
+- partajarea datelor de autentificare ale Contului sau a tokenurilor API în afara Utilizatorilor Autorizați ai Contului
+- amenințarea personalului nostru cu violență sau alte vătămări grave ori hărțuirea sau insultarea gravă a acestuia din nou după un avertisment. După o insultă, Rediacc, ca prim pas, doar limitează contactul, de exemplu la e-mail, și nu oprește din această cauză un serviciu plătit. O reclamație, o critică, o recenzie negativă sau o pretenție juridică nu reprezintă nimic din toate acestea
+
+5. Cercetare de securitate
+
+Cercetarea de securitate de bună-credință este binevenită atunci când este raportată la contact@rediacc.com <mailto:contact@rediacc.com> cu subiectul „Security”, evită încălcarea vieții private, distrugerea datelor și degradarea serviciului și se limitează la Conturile și Sistemele pe care cercetătorul le deține. Rediacc nu ia măsuri împotriva cercetării care respectă aceste condiții.
+
+6. Raportarea încălcărilor
+
+Încălcările suspectate ale acestei Politici pot fi raportate la contact@rediacc.com <mailto:contact@rediacc.com> cu subiectul „Abuse”. Plângerile privind drepturile de autor urmează procedura din secțiunea Reclamații privind drepturile de autor din Termeni și condiții <https://www.rediacc.com/ro/terms-of-service>. Raportările de conținut ilegal sunt tratate în baza Regulamentului UE privind serviciile digitale, acolo unde acesta se aplică.
+
+7. Aplicare
+
+Rediacc poate investiga încălcările suspectate. Măsurile sunt un avertisment, eliminarea conținutului de pe Platformă, o suspendare sau încetarea contractului, precum și raportarea activității ilegale către autoritățile competente. Notificarea, condițiile, ce se întâmplă în continuare și cum puteți formula obiecții rezultă numai din Secțiunea 21 din Termeni și condiții <https://www.rediacc.com/ro/terms-of-service>. Dacă Rediacc acționează din cauza conținutului dumneavoastră, vă spune ce este vizat și pentru cât timp, faptele, dacă un program a participat la decizie, regula sau legea și cum puteți formula obiecții. Primiți acestea cel târziu când începe măsura, cu excepția cazului în care legea o interzice.
+
+8. Modificări ale acestei Politici
+
+Rediacc poate actualiza această Politică în baza procedurii de modificare din Termeni și condiții <https://www.rediacc.com/ro/terms-of-service>.
+
+Aveți întrebări?
+
+Dacă aveți întrebări despre această Politică de utilizare acceptabilă sau trebuie să raportați un abuz, contactați-ne la contact@rediacc.com <mailto:contact@rediacc.com>.

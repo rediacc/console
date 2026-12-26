@@ -1,0 +1,61 @@
+---
+title: "Tuotantotila"
+description: "Pidä sovellus käynnissä kannettavastasi riippumatta ja automaattikäynnistyksen avulla myös palvelimen uudelleenkäynnistysten jälkeen."
+category: "Tutorials"
+tags:
+  - operations
+  - containers
+subcategory: advanced
+order: 13
+language: fi
+sourceHash: "edb6a425befcbef8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Opetusohjelma: tuotantotila](/assets/tutorials/tutorial-production-mode.cast)
+
+# Tuotantotila
+
+Tähän asti olet käyttänyt sovellusta säilön sisältä palvelimen Rediacc-agentin komennolla `renet dev up`. Se sopii hyvin kehitykseen. Tuotannossa hallitset kaikkea kannettavaltasi komennolla `rdc`. Sulje kannettava, ja sovellus jatkaa toimintaansa.
+
+## Kehitys ja tuotanto
+
+Ero on yksinkertainen:
+
+- `renet dev up` suoritetaan **säilön sisällä**. Sinun täytyy olla yhteydessä.
+- `rdc repo up` suoritetaan **kannettavaltasi**. Sen jälkeen yhteyttä ei tarvita.
+
+Kolme toimenpidettä vie kehityksestä tuotantoon:
+
+![Pysäytys, käynnistys, automaattikäynnistys](/img/tutorials/tutorial-production-mode/slide-1.svg)
+
+Jos säilön sisällä on vielä käynnissä `renet dev up` -istunto, pysäytä se ensin: suorita `rdc vscode connect my-app` ja sen jälkeen `renet dev down`. Siitä eteenpäin kaikki hoidetaan kannettavaltasi.
+
+## Vaihe 1: Käynnistä tuotantotilassa
+
+<TutorialStep number={1} />
+
+`rdc repo up` kutsuu samaa `up`-funktiota kuin `renet dev up`. Sama `Rediaccfile`, eri tapa kutsua sitä, mutta nyt sovellus jatkaa toimintaansa, kun katkaiset yhteyden.
+
+## Vaihe 2: Ota automaattikäynnistys käyttöön
+
+<TutorialStep number={2} />
+
+Jos palvelin käynnistyy uudelleen, tämä säilö käynnistyy automaattisesti.
+
+## Vaihe 3: Listaa säilöt, joilla automaattikäynnistys on käytössä
+
+<TutorialStep number={3} />
+
+Nopea tarkistus, että sovelluksesi on käynnistysluettelossa.
+
+## Vaihe 4: Pysäytä kannettavaltasi
+
+<TutorialStep number={4} />
+
+Yksi komento käynnistää, yksi komento pysäyttää. Kaikki kannettavaltasi.
+
+---
+
+Seuraavaksi: [Valvonta](/fi/docs/tutorial-monitoring).

@@ -1,367 +1,152 @@
 ---
-title: Abonnement et licences
-description: >-
-  Comprendre comment account, rdc et renet gèrent les slots de machine, les
-  licences de dépôt et les limites de plan.
-category: Guides
+title: "Abonnement et licences"
+description: "Comment les forfaits, les machines et les licences de dépôt s'articulent, et comment vérifier et actualiser les licences depuis la CLI."
+category: "Guides"
 tags:
   - account
 subcategory: account
 order: 7
 language: fr
-sourceHash: "53e0bdad5b3654a2"
-sourceCommit: "fd9d3476b1fdf0ac6ffaa14f486f20f9642fe2d5"
+sourceHash: "8bfb061220aa0996"
+sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
 # Abonnement et licences
 
-La gestion des licences Rediacc comporte trois parties mobiles :
+Les licences déterminent combien de machines un abonnement couvre et si un dépôt peut être créé, redimensionné ou sauvegardé. Trois éléments coopèrent. Le serveur de compte signe les licences et suit l'utilisation. `rdc` sur le poste de travail demande les licences et les installe sur les machines par SSH. L'agent Rediacc de chaque machine valide localement la licence installée, sans appeler le serveur de compte.
 
-- `account` signe les droits et suit l'utilisation
-- `rdc` authentifie, demande les licences, les livre aux machines et les applique à l'exécution
-- `renet` (l'environnement d'exécution sur la machine) valide les licences installées localement sans appeler le serveur de comptes
+## Deux types de limite
 
-Cette page explique comment ces éléments s'articulent pour les déploiements locaux.
+- **Les licences** couvrent des machines : chaque licence couvre jusqu'à 5 machines en même temps. Une machine que vous ajoutez est gratuite pendant ses 7 premiers jours. Voir [Machines et clusters](/fr/docs/subscription-licensing-slots).
+- **Les licences de dépôt** sont des fichiers signés qui autorisent un dépôt sur une machine. Elles portent les limites du forfait et une expiration. Voir [Ce dont chaque opération a besoin](/fr/docs/subscription-licensing-operations).
 
-## Ce que fait la gestion des licences
+Les limites des forfaits proviennent d'une seule table du paquet partagé, et un test vérifie que les cellules des licences et des équipes de la [page des tarifs](/fr/pricing) correspondent à cette même table. Le forfait Enterprise est vendu par un partenaire certifié dans le pays du client, ou directement par Rediacc.
 
-La gestion des licences contrôle deux choses différentes :
+| Forfait | Licences | Machines | Taille du dépôt (Go) | Configurations par mois | Utilisateurs | Dépôts | CPU par machine |
+|---|---|---|---|---|---|---|---|
+| Licence gratuite | 1 | Sans limite de nombre | 3 | 0 | 1 | 1 | 16 |
+| Gratuit | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | De 1 à {{limit:PROFESSIONAL.floatingMax}} | 5 par licence | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} par licence | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | De 1 à {{limit:BUSINESS.floatingMax}} | 5 par licence | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} par licence | Sans limite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} et plus | 5 par licence | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} par licence | Sans limite | Sans limite | Sans limite |
 
-- **La comptabilisation des accès machines** via les **licences flottantes**
-- **L'autorisation d'exécution des dépôts** via les **licences de dépôt**
+La taille du dépôt et les configurations par mois d'Enterprise sont des valeurs par défaut qu'un devis Enterprise peut relever.
 
-Ces deux éléments sont liés, mais ne constituent pas le même artefact.
+## Comment une commande de dépôt est placée sous licence
 
-## Comment fonctionne la gestion des licences
+1. Connectez-vous avec `rdc auth login`.
+2. Exécutez une commande de dépôt comme `rdc repo create` ou `rdc repo up`.
+3. Si la licence requise est absente ou expirée, `rdc` en demande une nouvelle au serveur de compte.
+4. `rdc` écrit la licence signée sur la machine, qui la valide localement avant que l'opération continue.
 
-`account` est la source de vérité pour les plans, les remplacements contractuels, l'état des slots de machine et les émissions mensuelles de licences de dépôt.
-
-`rdc` s'exécute sur votre station de travail. Il vous authentifie auprès du serveur de comptes, demande les licences nécessaires et les installe sur les machines distantes via SSH. Lorsque vous exécutez une commande de dépôt, `rdc` s'assure que les licences requises sont en place et les valide sur la machine à l'exécution.
-
-Le flux normal ressemble à ceci :
-
-1. Vous vous authentifiez avec `rdc subscription login`
-2. Vous exécutez une commande de dépôt telle que `rdc repo create`, `rdc repo up` ou `rdc repo down`
-3. Si la licence requise est manquante ou expirée, `rdc` la demande à `account`
-4. `rdc` écrit la licence signée sur la machine
-5. La licence est validée localement sur la machine et l'opération se poursuit
-
-Consultez [rdc vs renet](/fr/docs/rdc-vs-renet) pour la répartition station de travail/serveur, et [Dépôts](/fr/docs/repositories) pour le cycle de vie du dépôt lui-même.
-
-Pour l'automatisation et les agents IA, utilisez un token d'abonnement à portée limitée plutôt que la connexion par navigateur :
+Une première opération sous licence qui ne trouve aucune licence lance un transfert d'autorisation dans un terminal interactif : la CLI affiche une URL, tente d'ouvrir le navigateur et réessaie une fois après l'approbation. Les environnements non interactifs n'attendent jamais un navigateur. Ils ont besoin à la place d'un token limité :
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
-Vous pouvez également injecter le token directement via l'environnement afin que le CLI puisse émettre et renouveler les licences de dépôt sans aucune étape de connexion interactive :
+Définir `REDIACC_TOKEN` et `REDIACC_ACCOUNT_SERVER` dans l'environnement fonctionne aussi. Limitez le token aux opérations dont l'automatisation a besoin. Voir [La CLI et l'agent serveur](/fr/docs/cli-and-server-agent) pour la répartition entre le poste de travail et le serveur.
+
+<a id="license-check"></a>
+
+## Ce qu'envoie le contrôle de licence
+
+`rdc` demande une licence au serveur de compte quand une application est créée, copiée, déplacée ou restaurée. La machine la renouvelle elle-même, tous les 30 jours environ, ou tous les 4 jours environ pour une copie. Les applications en marche n'ont jamais besoin de ce contact.
+
+| Envoyé | But | Conservé |
+|---|---|---|
+| Un code de machine : une empreinte de l'identifiant du matériel, de l'identifiant du système et des adresses des cartes réseau | Lier la licence à la machine et compter les machines | 13 mois après la dernière utilisation |
+| Le nombre de CPU | Vérifier la taille de machine du forfait | 400 jours |
+| Les identifiants de l'application et de son original, s'il s'agit d'un original ou d'une copie, et la taille demandée | Émettre la bonne licence | Dans l'historique des licences, 13 mois après la dernière licence de l'application, ou aussi longtemps que l'historique si aucune organisation n'est enregistrée pour l'application. Le reste 400 jours |
+| L'identifiant de l'application, conservé avec l'organisation à laquelle elle appartient | Restaurer à tout moment les données propres du client et protéger contre les abus | Tant que le compte existe, puis une somme de contrôle de l'identifiant, sans le compte, pendant 24 mois. Avec une Free License, l'identifiant n'a pas de date de fin : une seule licence de ce type par application |
+| L'identifiant du stockage | Y lier la licence | 400 jours |
+| Pour les applications qui ne tiennent pas sur un seul disque chiffré, comme Kubernetes : le type, la taille, l'heure de modification et les droits d'accès du stockage. Sinon, l'identifiant du disque chiffré | Repérer une licence utilisée ailleurs | Non conservé |
+| Le compte connecté | Savoir qui l'a demandée | 400 jours |
+| Si le travail est nouveau ou une restauration, et de quelle application | Une restauration n'attend jamais | Non conservé |
+| Si `rdc` s'exécute pour un agent IA | La machine est enregistrée comme celle de l'agent | Aussi longtemps que la machine |
+| Lors d'un renouvellement, la licence actuelle ou ses dates | Justifier le renouvellement et ignorer ce qui n'est pas encore dû | Non conservé |
+| La version de `rdc` | Refuser les versions trop anciennes | Non conservé. Avec une Free License, 3 ans avec l'acceptation |
+| Pour une Free License seulement, l'acceptation des Conditions et la déclaration sur les pays fermés | Preuve | L'acceptation 3 ans, la déclaration 5 ans à compter de la fin de l'année où elle a été faite |
+
+L'adresse IP n'est pas enregistrée avec une licence. Pour une Free License, une empreinte de cette adresse, calculée avec une clé, est conservée 72 heures. Le pays de l'adresse décide si une nouvelle licence y est possible. Nous conservons ce pays aussi longtemps que la déclaration. Voir [Pays fermés](/fr/docs/installation#closed-countries).
+
+Une demande de licence ne contient ni les noms des machines et des applications ni le contenu des fichiers. Séparément, `rdc` écrit le [journal d'activité](/fr/docs/account-security-activity) de votre organisation : les noms de la machine et de l'application, la commande, son résultat et un texte d'erreur, conservés trois mois. Avec [votre propre serveur de compte](/fr/docs/on-premise), les machines ne parlent qu'à ce serveur.
+
+## Comment les forfaits payants commencent, se renouvellent et se terminent
+
+Les forfaits payants démarrent immédiatement et sont facturés. Le paiement est dû sous 14 jours, et un compte dont la facture reste impayée environ 7 jours après revient au forfait déjà payé ou, à défaut, à un forfait gratuit. La première licence d'un professionnel qui commande une année dans le portail de compte et ne nous a jamais payé de facture commence avec une date de fin plus proche, que la page de commande indique. Le paiement lui donne la durée complète à compter du premier jour. Il n'y a pas d'essai des forfaits payants. Un partenaire Rediacc certifié peut délivrer une licence de test à un client qui envisage sérieusement Enterprise : 30 jours au plus, sur 10 machines au plus, une seule fois par client.
+
+Un forfait mensuel se renouvelle par facture. La facture du mois suivant arrive 14 jours avant la fin du mois payé et est à régler au plus tard son dernier jour. Les propriétaires et les administrateurs reçoivent des rappels par e-mail. À partir de l'échéance, le portail leur montre aussi ce qui reste à payer, les coordonnées bancaires et le jour où le forfait changerait.
+
+Le forfait annuel d'un professionnel se renouvelle lui aussi par facture. Un e-mail envoyé 60 jours avant indique le prix de l'année suivante. La facture arrive 30 jours avant la fin de l'année payée et est à régler au plus tard son dernier jour. Le forfait annuel d'un particulier prend fin au bout d'un an : un e-mail arrive environ un mois avant, et le même forfait peut alors être commandé à nouveau sans perdre de jours payés.
+
+Lorsque les Conditions d'utilisation changent, un forfait payé se poursuit selon la version acceptée jusqu'à la fin de la période payée. La période suivante est facturée dès qu'un propriétaire ou un administrateur a accepté la nouvelle version.
+
+Le forfait Gratuit (un compte enregistré sans frais) est le point de départ de chaque nouveau compte et le palier permanent. Un compte y revient lorsqu'un abonnement payant prend fin, par résiliation ou à cause d'une facture impayée. Les dépôts en marche continuent de fonctionner après la fin d'un abonnement. Voir [Ce dont chaque opération a besoin](/fr/docs/subscription-licensing-operations) pour ce qui s'arrête et quand.
+
+Les canaux Edge et Stable ont le même compte, les mêmes forfaits et les mêmes limites. Voir [Canaux de publication](/fr/docs/release-channels).
+
+## Commandes, prix et TVA
+
+La page de commande demande qui commande : une entreprise, un organisme public ou une autre organisation, ou bien un particulier. Au-dessus du bouton de commande, elle affiche le forfait, le nombre de licences, la période de facturation, le prix, la TVA et la date à laquelle le forfait se renouvelle ou prend fin. Le pays de facturation décide de la devise : l'euro dans l'Union européenne, en Islande, au Liechtenstein, en Norvège, en Suisse, au Royaume-Uni, en Andorre, à Monaco, à Saint-Marin et au Vatican, le dollar américain partout ailleurs. Lorsqu'un pays a plus d'une devise, la page de commande et le menu **Lieu et langue** proposent le choix. Le prix vient alors de la liste de cette devise, et la TVA du pays de facturation. Une période payée garde sa devise. Les factures se paient par virement bancaire.
+
+| Qui commande | Prix affiché | TVA sur la facture |
+|---|---|---|
+| Entreprise d'un autre pays de l'UE, numéro de TVA confirmé | Hors TVA | Aucune, l'entreprise la déclare elle-même (autoliquidation) |
+| Entreprise hors de l'UE | Hors TVA | Aucune, sauf si la loi du pays ou de l'État nous oblige à y facturer une taxe ; affichée avant la commande |
+| Toute autre entreprise | Hors TVA | Ajoutée, et affichée avant la commande |
+| Particulier dans l'UE | Prix total TVA comprise | Comprise, et indiquée sur la facture |
+| Particulier hors de l'UE | Prix total | La taxe de ce pays, lorsqu'elle est due, indiquée sur la facture |
+
+Les particuliers peuvent commander Professional et Business, au mois ou à l'année. La page [Où Rediacc est disponible](/fr/availability) montre pour chaque pays ce que les entreprises et les particuliers peuvent commander, et pourquoi quelque chose n'est pas encore possible. Enterprise, les devis, les crédits d'IA, les Politiques de maintenance et les services payants sont réservés aux entreprises et aux autres organisations. La [page des tarifs](/fr/pricing) affiche le prix total pour chaque pays de l'UE sous **Particulier (TVA comprise)**. Les prix pour les entreprises sur cette page des tarifs sont hors TVA.
+
+Des licences supplémentaires, ou un passage de Professional à Business, prennent effet immédiatement. Seule la différence pour les jours restants de la période payée est facturée, et la fin de la période ne change pas. Si cette facture reste impayée, seul le changement est annulé et le forfait payé se poursuit. Le passage de la facturation mensuelle à la facturation annuelle ouvre une nouvelle période, et les jours non utilisés du mois payé sont déduits de la nouvelle facture. Un nombre réduit de licences est possible à partir de la période suivante, par l'intermédiaire du support.
+
+## Résilier et se rétracter
+
+Un forfait payant peut être résilié à tout moment. Il court jusqu'à la fin de la période déjà payée, et aucune autre facture n'est émise. Il y a trois moyens :
+
+1. Le propriétaire résilie sur la page d'abonnement du portail (**/account/subscription**). Jusqu'au dernier jour, la résiliation peut y être annulée.
+2. La page [Résilier vos contrats ici](/fr/cancel-contract) fonctionne sans connexion. Chaque page du site web contient un lien vers elle, en bas.
+3. Un e-mail à [contact@rediacc.com](mailto:contact@rediacc.com).
+
+Le portail et la page confirment immédiatement la réception par e-mail, avec la date et l'heure. Après une déclaration sur la page, le propriétaire du compte reçoit aussi un e-mail avec un bouton qui l'exécute. Sans ce bouton, une personne s'en charge, et la déclaration compte à partir du moment où elle est arrivée.
+
+Un particulier peut aussi se rétracter d'une commande dans un délai de 14 jours, sans motif, dans le portail ou sur la page [Se rétracter du contrat](/fr/withdraw-contract). L'argent versé est remboursé par virement bancaire dans les 14 jours. Les jours d'utilisation ne sont facturés que si le client a demandé, lors de la commande, de commencer avant la fin de ces 14 jours. Le compte retrouve ensuite le forfait qu'il avait avant la commande. Après une rétractation, le forfait suivant de la même personne commence dès réception de son paiement.
+
+## Vérifier et actualiser les licences
+
+Affichez l'état de l'abonnement, ou celui d'une machine :
 
 ```bash
-export REDIACC_TOKEN="rdt_..."
-export REDIACC_ACCOUNT_SERVER="https://www.rediacc.com/account"
+rdc plan status
+rdc plan status -m <machine>
 ```
 
-## Slots de machine et licences de dépôt
-
-### Slots de machine (côté serveur)
-
-Le suivi des slots de machine est appliqué côté serveur. Lorsque le CLI émet une licence de dépôt, le serveur de comptes vérifie le quota de slots de machine de l'abonnement. Chaque plan en libre-service (Community, Professional, Business) inclut un slot de machine ; les déploiements multi-machines relèvent d'une configuration Enterprise dimensionnée avec nos partenaires. Un slot est conservé pendant 5 heures à partir de la dernière émission de licence de dépôt sur cette machine et se libère automatiquement après inactivité. Comme un slot n'est conservé que pendant que vous approvisionnez activement, un seul slot peut tout de même couvrir plusieurs machines au cours d'un mois.
-
-Le plafond est lu dans votre fiche d'abonnement, et non dans une constante de plan figée dans le code : un nombre d'activations négocié est donc honoré dès qu'il est inscrit sur l'abonnement. Le niveau de plan ne fait que déterminer la valeur de départ.
-
-L'émission et le renouvellement ne sont pas appliqués de la même façon, et la différence compte :
-
-- **L'émission d'une nouvelle licence bute sur le plafond.** Si tous les slots sont pris, la requête échoue avec `MAX_MACHINES_REACHED` et rien n'est approvisionné.
-- **Le renouvellement d'une licence existante ne bloque jamais.** Une machine qui se renouvelle alors que tous les slots sont pris continue de fonctionner, et son slot est enregistré comme dépassant la limite. Vous le voyez dans le portail sur la page Machines, dans `rdc subscription status` et dans le champ `overLimitCount` de l'API de statut de licence. L'indicateur disparaît de lui-même dès que la machine repasse sous la limite.
-
-Le renouvellement est délibérément la voie la plus souple. Une machine qui renouvelle une licence qu'elle détient déjà n'ajoute pas de capacité, et la refuser arrêterait les sauvegardes sur une infrastructure déjà payée. Ce qui reste bloqué, c'est l'ajout de capacité.
-
-Aucun fichier de licence de machine n'est stocké sur la machine. L'application des slots se fait au moment de l'émission sur le serveur.
-
-### Licence de dépôt
-
-Une licence de dépôt est une licence signée pour un dépôt sur une machine. C'est le seul fichier de licence stocké sur la machine, organisé par datastore et par clé de signature :
-
-```
-/var/lib/rediacc/license/repos/{guid}/{keyId}.json
-/var/lib/rediacc/license/datastores/{datastoreId}/repos/{guid}/{keyId}.json
-```
-
-Les dépôts sur le stockage par défaut d'une machine utilisent le premier chemin. Les dépôts dans un datastore nommé utilisent le second, où `{datastoreId}` est l'identité attribuée à ce datastore lors de sa création. C'est ce cloisonnement qui fait qu'un fork de datastore se comptabilise honnêtement : un datastore forké reçoit une identité toute neuve, donc ses dépôts démarrent sans aucune licence, remontent `missing` à leur première opération sous licence, et se voient émettre leurs propres licences. Un dépôt dont la licence nomme un autre datastore que celui où il se trouve échoue immédiatement en `identity_mismatch` plutôt que d'être réémis automatiquement, ce qui empêche de recopier un fichier de licence d'un endroit à l'autre.
-
-`{keyId}` est une empreinte hexadécimale à 16 caractères (les 8 premiers octets du `SHA-256` de la clé publique Ed25519 du serveur signataire). Un dépôt géré par plus d'un univers de compte (par exemple production et bench se déployant sur la même machine) conserve un fichier par clé de signature dans son répertoire `{guid}`. Le build renet de la machine ne valide que le fichier que sa clé intégrée, ou un certificat de délégation qui en découle, peut vérifier ; les fichiers des autres univers restent inertes. Le changement d'univers n'invalide jamais les licences : la première opération dans un nouvel univers émet la licence de cet univers une seule fois (un résultat `missing` déclenche une émission automatique), et les deux coexistent ensuite.
-
-Elle est utilisée pour :
-
-- `rdc repo create`, `rdc repo fork` et `rdc repo commit`, validés avant l'approvisionnement (pré-émise sans preuves d'identité, puis réémise avec preuves d'identité après la création, car le dépôt n'existe pas encore au moment de la vérification)
-- `rdc repo resize`, `rdc repo expand`, `rdc repo merge` et `rdc repo promote`, **validation complète, expiration incluse**
-- le transfert de sauvegarde, **validation complète, expiration incluse** : `rdc repo push`, `rdc repo pull`, `rdc repo migrate` et les sauvegardes planifiées
-- `rdc repo up`, `rdc repo up --all`, `rdc repo exec` et le démarrage automatique du dépôt au redémarrage de la machine, validés avec **l'expiration et la fenêtre du certificat de délégation toutes deux ignorées**
-- `rdc repo down`, `rdc repo delete` et les commandes en lecture seule comme la liste des dépôts n'ont besoin d'aucune licence
-
-Les signatures, la liaison de clé, la liaison de machine, la liaison de dépôt et toutes les contraintes du certificat de délégation sont appliquées dans tous ces cas. Le dernier groupe ne relâche que les deux fenêtres temporelles, afin qu'une licence expirée ou un certificat périmé ne puisse jamais vous empêcher de faire tourner ou d'arrêter vos propres données.
-
-Les licences de dépôt sont liées à la machine et au dépôt cible. Chaque licence contient l'ID de machine, le GUID du dépôt, l'ID d'abonnement, les limites de plan et l'expiration. Pour les dépôts chiffrés, Rediacc vérifie également l'identité LUKS du volume sous-jacent.
-
-Plusieurs abonnements peuvent coexister sur la même machine. Chaque dépôt porte sa propre licence avec son propre contexte d'abonnement.
-
-## Clusters
-
-Le clustering se vend par l'intermédiaire de nos partenaires, dans le cadre d'un accord Enterprise. Ce n'est pas une option de plan en libre-service, et les points ci-dessous décrivent la façon dont il est comptabilisé, pas la façon de l'acheter.
-
-**Un nœud est une machine.** Un cluster n'a pas d'identité de licence propre. Chaque nœud qui le compose est une machine ordinaire sur laquelle l'agent Renet est installé, et il est compté exactement comme une machine autonome.
-
-**Il n'y a pas de mutualisation.** Un cluster de cinq nœuds ne puise pas dans un slot de cluster commun. Chaque nœud réclame son propre slot la première fois qu'un dépôt y est placé, et ce slot suit le même flottement de 5 heures que n'importe quel autre : il est conservé pendant 5 heures à partir de la dernière émission de licence de dépôt sur ce nœud, puis se libère de lui-même.
-
-**Construire le cluster est gratuit. Ce sont les dépôts qui déclenchent le compteur.** Créer le cluster, y rattacher des nœuds, installer la couche de stockage distribué et monter le plan de contrôle Kubernetes ne coûtent aucun slot. Le décompte commence quand un dépôt arrive sur un nœud.
-
-**Un fork de cluster recompte dépôt par dépôt.** Forker un cluster entier donne au datastore forké une nouvelle identité : chaque dépôt du fork obtient donc sa propre licence à la première sollicitation, sur le nœud où il tourne. La migration simple est le cas inverse : déplacer un dépôt d'une machine à l'autre emporte sa licence avec lui et continue de valider, car rien n'a changé dans son identité de stockage.
-
-**Le renouvellement sur un cluster suit la règle souple ci-dessus.** Les nœuds renouvellent leurs propres licences sans intervention, si bien qu'un cluster qui a dépassé son nombre d'activations continue de fonctionner et signale ses nœuds hors limite plutôt que de faire échouer des sauvegardes en pleine nuit. Ajouter un nouveau nœud, en revanche, bute toujours sur le plafond.
-
-Dimensionner un cluster est une discussion, pas une case à cocher. Les nombres d'activations pour les clusters sont convenus dans la commande, et votre partenaire les inscrit directement sur l'abonnement. Voir [Contact](/fr/contact) pour engager cette discussion.
-
-## Limites par défaut
-
-La taille du dépôt dépend du niveau de droits :
-
-- Community : jusqu'à `10 GB`
-- plans payants : limite du plan ou du contrat
-
-Limites par défaut des plans payants :
-
-| Plan | Licences flottantes | Taille du dépôt | Émissions mensuelles de licences de dépôt | Validité cert de délégation par défaut / max |
-|------|---------------------|-----------------|-------------------------------------------|----------------------------------------------|
-| Community | 1 | 10 GB | 100 | 15d / 30d |
-| Professional | 1 | 100 GB | 2,000+ | 60d / 120d |
-| Business | 1 | 500 GB | 5,000+ | 90d / 180d |
-| Enterprise | Sur mesure | 1 TB+ | 15,000+ | 120d / 365d |
-
-Les limites spécifiques au contrat peuvent augmenter ou diminuer ces valeurs pour un client particulier. La validité des certificats de délégation est également plafonnée à `subscription.expiresAt + 3 day grace`, de sorte que les abonnements facturés mensuellement obtiennent naturellement des certificats alignés sur leur cycle de facturation. Voir [Chaîne de licences et délégation - Politique de validité](/fr/docs/license-chain) pour les règles complètes.
-
-## Essai gratuit et repli sur Community
-
-Les nouvelles inscriptions démarrent un essai gratuit de 14 jours sur Professional ou Business. Une carte bancaire est enregistrée à l'inscription, et le premier prélèvement n'intervient qu'à la fin de l'essai, donc annuler avant ne coûte rien. Un seul essai est disponible par client.
-
-Community est le socle gratuit permanent. Ce n'est plus une option d'inscription directe pour les nouveaux comptes ; à la place, un compte bascule sur Community dès qu'un abonnement prend fin : annulation pendant l'essai, annulation ultérieure d'un plan payant, ou paiement en échec. Sur le repli Community, vous conservez une machine avec 10 Go par dépôt et 100 setups par mois. Les comptes créés avant le lancement du modèle basé sur l'essai conservent leur accès Community existant.
-
-L'application des limites reste souple là où cela compte le plus : les dépôts en cours d'exécution continuent de fonctionner même après la fin d'un abonnement (`up`, `down`, `delete`, démarrage automatique). Au-delà, deux règles différentes s'appliquent, et c'est en les confondant que la grâce de 60 jours paraît incohérente :
-
-- **Les opérations qui ont besoin du serveur de comptes** sont impossibles sans abonnement actif, parce que le serveur refuse de signer. Ce sont `create`, `fork` et tout rafraîchissement ou renouvellement de licence. Plus rien de nouveau n'est approvisionné une fois l'abonnement échu.
-- **Les opérations qui n'ont besoin que d'une licence installée valide** continuent de fonctionner jusqu'à l'expiration définitive de cette licence, sans aucun serveur dans la boucle. Ce sont `resize` et `expand` sur les dépôts que vous avez déjà, ainsi que le transfert de sauvegarde (`push`, `pull`, sauvegardes planifiées). La licence principale d'un dépôt expire définitivement 60 jours après la date de fin de l'abonnement : c'est de là que vient la grâce de 60 jours. La licence d'un fork est bien plus courte, plafonnée à 7 jours, et c'est pourquoi les machines riches en forks dépendent de l'auto-renouvellement décrit plus bas.
-
-Un abonnement échu vous empêche donc d'agrandir votre parc immédiatement, et d'agrandir les dépôts qu'il contient 60 jours plus tard.
-
-## Période de grâce pour la migration de VM
-
-Quand un fournisseur d'hébergement migre une VM vers du matériel physique différent, l'ID de machine change (il est dérivé d'identifiants matériels comme l'UUID DMI, `/etc/machine-id` et les adresses MAC des cartes réseau). Les licences de dépôt sont liées à l'ID de machine, donc une migration invaliderait normalement toutes les licences.
-
-Pour gérer cela de manière transparente, les licences de dépôt incluent une **période de grâce de 40 jours pour l'ID de machine**. Si l'ID de machine ne correspond pas mais que la licence a été émise il y a moins de 40 jours, la licence est toujours acceptée. Puisque les licences se renouvellent tous les 30 jours, le prochain renouvellement lie automatiquement à l'ID de machine.
-
-En pratique :
-- VM migrée, ID de machine change : les dépôts continuent de fonctionner (dans la fenêtre de 40 jours)
-- La prochaine opération `rdc` renouvelle la licence avec l'ID de machine
-- Aucune intervention manuelle requise
-- Vérifiez l'ID de machine et le statut de la licence avec `rdc machine status <machine> --system --licenses`
-
-**Les comptes du canal Edge** fonctionnent sur le plan Community avec le double des limites (dépôts de 20 GB, 200 setups/mois, 2 machines). Les plans payants ne sont disponibles que sur le canal Stable. Voir [Canaux de publication](/fr/docs/release-channels) pour plus de détails.
-
-## Ce qui se passe lors de la création, du démarrage, de l'arrêt et du redémarrage d'un dépôt
-
-### Créer et bifurquer un dépôt
-
-Lorsque vous créez ou bifurquez un dépôt :
-
-1. `rdc` s'assure que votre token d'abonnement est disponible (déclenche l'authentification par code d'appareil si nécessaire)
-2. `rdc` pré-émet une licence de dépôt depuis le serveur de comptes (le serveur vérifie le quota de slots de machine et les limites d'émission mensuelles à ce moment)
-3. La licence de dépôt pré-émise est écrite sur la machine et validée localement (signature, ID de machine, GUID du dépôt, expiration et limite de taille)
-4. Après la création réussie, `rdc` réémet la licence de dépôt avec des preuves d'identité du dépôt (UUID LUKS ou empreinte digitale de stockage)
-
-Cette émission soutenue par le compte est comptabilisée dans votre utilisation mensuelle des **émissions de licences de dépôt**. Chaque licence contient l'adresse e-mail et le nom de l'entreprise du titulaire du compte, qui sont enregistrés lors de la validation de la licence par renet.
-
-### Démarrer, arrêter et supprimer un dépôt
-
-`rdc` valide la licence de dépôt installée sur la machine mais **ignore la vérification d'expiration**. La signature, l'ID de machine, le GUID du dépôt et l'identité sont toujours vérifiés. Les utilisateurs ne sont jamais bloqués dans l'exploitation de leurs dépôts, même avec un abonnement expiré.
-
-### Redimensionner et étendre un dépôt
-
-`rdc` effectue une validation complète de la licence de dépôt incluant l'expiration et les limites de taille.
-
-### Redémarrage de machine et démarrage automatique
-
-Le démarrage automatique utilise les mêmes règles que `rdc repo up` : l'expiration est ignorée, de sorte que les dépôts redémarrent toujours librement.
-
-Les licences de dépôt utilisent un modèle de validité longue durée :
-
-- `refreshRecommendedAt` est le point de renouvellement souple
-- `hardExpiresAt` est le point de blocage
-
-Si la licence de dépôt est périmée mais encore avant l'expiration définitive, l'exécution peut continuer. Une fois l'expiration définitive atteinte, `rdc` doit la renouveler pour les opérations de resize/expand.
-
-### Autres opérations de dépôt
-
-Les opérations telles que la liste des dépôts, l'inspection des informations de dépôt et le montage ne nécessitent aucune validation de licence.
-
-## Vérifier le statut et renouveler les licences
-
-Connexion humaine :
+Actualisez la licence d'un dépôt sur une machine :
 
 ```bash
-rdc subscription login
+rdc plan refresh -m <machine> --repo <repo>
 ```
 
-Connexion pour automatisation ou agent IA :
+La référence `--repo` doit se résoudre dans la configuration locale de `rdc`. Un dépôt présent sur la machine mais absent de la configuration est signalé comme un échec. Pour les détails de la licence installée, y compris l'état du renouvellement, exécutez `rdc machine status <machine> --licenses`.
 
-```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
-```
+## Licences de test
 
-Pour les environnements non interactifs, définir `REDIACC_TOKEN` est l'option la plus simple. Le token ne doit avoir une portée que pour les opérations d'abonnement et de licence de dépôt dont l'agent a besoin.
+L'onglet Licences de test des paramètres du compte (**/account/eval-licenses**) liste les licences de test émises à l'organisation, généralement par un partenaire de Rediacc qui mène une preuve de concept. Chaque ligne affiche l'édition, la date d'émission, l'expiration avec les jours restants et le statut. **Télécharger** enregistre le fichier de licence d'une licence de test active et est désactivé après l'expiration. L'expiration est un arrêt définitif. Les alertes par e-mail suivent la préférence d'expiration des licences de test dans [Notifications du portail et e-mails](/fr/docs/portal-notifications).
 
-Afficher le statut d'abonnement soutenu par le compte :
+## Parrainer et gagner
 
-```bash
-rdc subscription status
-```
+Lorsque le programme est ouvert, les clients professionnels trouvent **/account/refer** dans le portail. La page contient un lien personnel et un court texte à partager. Elle indique la récompense, qui est une somme déduite d'une facture ou des dépôts supplémentaires, et la personne parrainée peut en recevoir une aussi. Ses règles précisent quand elle arrive et s'il existe une limite. Il n'y a pas de récompense pour ses propres comptes ou sa propre entreprise, ni pour une personne présentée par un partenaire Rediacc. Une personne peut d'abord vérifier un nouveau filleul.
 
-Afficher les détails d'activation de machine pour une machine :
+La somme déduite d'une facture fonctionne de deux façons. Pour la personne parrainée, c'est une remise qui réduit le prix avant TVA. Pour le client qui a partagé le lien, c'est une récompense : la TVA est calculée sur le prix entier et la récompense est déduite du total. La facture l'indique sous le total. La récompense est un montant en dollars américains. Une facture en euros indique la même valeur en euros, au taux de la liste de prix en euros. Si la facture est moins élevée, le reste est perdu.
 
-```bash
-rdc subscription status -m hostinger
-```
+Un client qui a connu Rediacc par un partenaire peut saisir le code partenaire sur la page d'abonnement. Le délai qui y est indiqué court à partir de la première inscription de l'entreprise, et non de chaque compte. Ce n'est pas un code de réduction.
 
-Afficher les détails de licence de dépôt installés sur une machine :
+## Voir aussi
 
-```bash
-rdc subscription status -m hostinger
-```
-
-Renouveler la licence d'un dépôt sur une machine :
-
-```bash
-rdc subscription refresh -m hostinger --repo my-app
-```
-
-La réf `--repo` doit se résoudre dans votre configuration `rdc` locale. Un dépôt découvert sur la machine mais absent de la configuration locale est rejeté : il est signalé comme un échec et n'est pas auto-classifié.
-
-Lors de la première utilisation, une opération de dépôt ou de sauvegarde sous licence qui ne trouve pas de licence de dépôt utilisable peut déclencher automatiquement un transfert d'autorisation de compte. Le CLI imprime une URL d'autorisation, essaie d'ouvrir le navigateur dans les terminaux interactifs, et retente l'opération une fois après que l'autorisation et l'émission ont réussi.
-
-Dans les environnements non interactifs, le CLI n'attend pas l'approbation du navigateur. Il vous indique plutôt de fournir un token à portée limitée avec `rdc subscription login --token ...` ou `REDIACC_TOKEN`.
-
-Pour la configuration initiale de la machine, consultez [Configuration de machine](/fr/docs/setup).
-
-## Auto-renouvellement des licences
-
-Tout ce qui précède suppose que vous êtes devant un clavier. Les sauvegardes planifiées, elles, ne le sont pas, et c'est précisément le cas pour lequel l'auto-renouvellement existe.
-
-Une sauvegarde planifiée est validée au niveau strict : il lui faut donc une licence non expirée. Or la licence d'un fork est plafonnée à 7 jours. Vos machines ne détiennent aucune identification de compte, par conception, si bien qu'avant l'auto-renouvellement la sauvegarde d'un fork s'arrêtait tout simplement une semaine après sa création, sans bruit, à trois heures du matin.
-
-### Comment une machine se renouvelle sans détenir de token
-
-Chaque licence que Rediacc émet ou renouvelle porte un `renewalUrl`, l'adresse complète du point de terminaison de renouvellement sur le serveur de comptes qui l'a signée. Une machine lit cette adresse dans sa propre licence installée, elle n'a donc jamais besoin qu'on lui indique où se trouve son serveur de comptes.
-
-La machine présente ensuite la licence installée à ce point de terminaison. La licence est son propre identifiant : elle est signée, le serveur vérifie cette signature, et aucun token d'API n'intervient nulle part. Le serveur renvoie une licence fraîche avec de nouvelles fenêtres de validité, et la machine l'installe puis la revalide avant de considérer le renouvellement comme terminé.
-
-Le renouvellement porte sur toute la machine :
-
-```bash
-sudo renet license renew
-```
-
-Les dépôts sont regroupés par serveur signataire, si bien qu'une machine desservant deux univers de compte contacte chacun une seule fois. Un fichier de verrou empêche deux renouvellements de tourner en même temps, et `--jitter` étale un parc de machines qui, sinon, se réveilleraient toutes à l'heure pile.
-
-Le serveur refuse un renouvellement dans trois cas, et chacun veut dire autre chose :
-
-| Refus | Ce que cela signifie |
-|---|---|
-| L'abonnement est échu, suspendu, ou sa période de grâce est passée | Facturation. Le renouvellement reprend de lui-même une fois l'abonnement réactivé |
-| Le certificat de délégation est expiré ou révoqué | Configuration on-premise. Renouvelez le certificat sur votre serveur on-premise, et les machines se renouvelleront normalement |
-| L'identité de la machine ne correspond plus et la grâce de 40 jours est passée | La licence appartient à une machine qui n'est pas celle-ci. Réémettez depuis le contexte de la machine actuelle |
-
-Un refus n'interrompt jamais toute la série. Un dépôt échu ne bloque pas le renouvellement des autres dépôts de la même machine.
-
-### Les sauvegardes planifiées se renouvellent elles-mêmes
-
-Chaque unité de sauvegarde écrite par Rediacc lance d'abord un renouvellement :
-
-```
-ExecStartPre=-<renet> license renew --jitter 45s
-```
-
-Le `-` en tête le marque volontairement comme « au mieux ». Un renouvellement refusé, une coupure réseau ou un agent Renet plus ancien qui ne connaît pas encore la commande ne doivent jamais faire tomber la sauvegarde elle-même. La sauvegarde s'exécute, et la licence est renouvelée au passage chaque fois que c'est possible.
-
-### Quand une sauvegarde est bloquée
-
-Si la gestion des licences refuse bel et bien une sauvegarde, la machine l'enregistre. Ce marqueur est le seul signal indiquant que les sauvegardes automatiques ont cessé de copier des données, il est donc mis en évidence :
-
-```bash
-rdc machine status <machine> --licenses
-```
-
-La colonne `backups` affiche `BLOCKED` avec le motif, et la même information est imprimée sous le tableau sous forme d'erreur pour ne pas se perdre parmi trente dépôts. La colonne `renewed` montre comment s'est passé le dernier renouvellement automatique, y compris le code de refus du serveur le cas échéant, ce qui vous indique si le correctif relève de la facturation ou du certificat on-premise.
-
-Un renouvellement réussi efface le marqueur, tout comme une sauvegarde qui passe sa vérification de licence. Il n'y a rien à acquitter ni à réinitialiser à la main.
-
-## Comportement hors ligne et expiration
-
-La validation des licences s'effectue localement sur la machine. Vous n'avez pas besoin de contacter le serveur de comptes pour exploiter vos dépôts.
-
-Cela signifie :
-
-- un environnement en cours d'exécution n'a pas besoin de connectivité en temps réel avec le compte à chaque commande
-- tous les dépôts peuvent toujours démarrer, s'arrêter et être supprimés même avec des licences expirées, les utilisateurs ne sont jamais bloqués dans l'exploitation de leurs propres dépôts
-- les opérations d'approvisionnement (`create`, `fork`) nécessitent une licence de dépôt pré-émise, et les opérations de croissance (`resize`, `expand`) nécessitent une licence de dépôt valide
-- les licences de dépôt véritablement expirées doivent être remplacées avant resize/expand, soit via `rdc` depuis votre station de travail, soit par la machine qui se renouvelle elle-même
-- les signatures de licence sont vérifiées contre une clé publique intégrée, la vérification des signatures ne peut pas être désactivée
-
-## Comportement de récupération
-
-La récupération automatique est intentionnellement limitée :
-
-- `missing` : `rdc` peut autoriser l'accès au compte si nécessaire, actualiser les licences de dépôt en lot et réessayer une fois
-- `expired` : `rdc` peut actualiser les licences de dépôt en lot et réessayer une fois
-- `machine_mismatch` : échoue rapidement et vous indique de réémettre depuis le contexte de machine actuel
-- `repository_mismatch` : échoue rapidement et vous indique de renouveler les licences de dépôt explicitement
-- `sequence_regression` : échoue rapidement comme un problème d'intégrité/état de licence de dépôt
-- `invalid_signature` : échoue rapidement comme un problème d'intégrité/état de licence de dépôt
-- `identity_mismatch` : échoue rapidement, l'identité du dépôt ne correspond pas à la licence installée
-- `cert_expired` : échoue immédiatement sur les opérations de croissance (`create`, `fork`, `resize`) et sur le transfert de sauvegardes (`push`, `pull`) ; `repo up` et le démarrage automatique continuent de fonctionner, conformément au modèle souple d'expiration de licence. Renouvelez le certificat de délégation
-- `cert_invalid` : échoue immédiatement, le certificat de délégation a échoué à une contrainte (signature de clé maître invalide, incompatibilité d'abonnement/de plan, plafond de taille ou séquence dépassant `maxTotalIssuances`). Réémettez le certificat après avoir corrigé la limite sous-jacente
-
-Ces cas d'échec rapide ne consomment pas automatiquement les appels de renouvellement ou d'émission soutenus par le compte.
-
-Deux remarques pour lire cette liste :
-
-- `missing` n'est pas toujours un problème. C'est aussi le résultat normal la première fois qu'un dépôt est sollicité dans un datastore fraîchement forké, et c'est exactement ce qui fait que ce fork se comptabilise : la licence est émise, un slot est réclamé, et l'opération se poursuit. `identity_mismatch` est le contraire délibéré : un fichier de licence recopié depuis un autre datastore échoue immédiatement au lieu d'être réémis en silence.
-- Cette liste décrit la récupération depuis votre station de travail. Une machine qui se renouvelle elle-même a ses propres issues, rapportées par `rdc machine status <machine> --licenses` plutôt que levées comme un échec de commande, parce qu'une sauvegarde planifiée n'a personne à prévenir.
-
-## Certificats de délégation pour les déploiements on-premise
-
-Pour les déploiements on-premise et en réseau isolé, le serveur de comptes amont émet un **certificat de délégation** qui autorise votre installation on-premise à signer des licences avec sa propre clé Ed25519. Cela limite l'installation on-premise à ses limites de plan et crée une chaîne infalsifiable.
-
-Points clés pour les propriétaires d'abonnement :
-
-- **Un certificat actif par abonnement.** Chaque installation on-premise applique des quotas mensuels et par machine contre son propre registre local, de sorte que plusieurs installations multiplieraient le quota effectif sans possibilité de réconciliation. Les clients ayant besoin de production + préproduction + reprise après sinistre doivent acheter un abonnement par installation.
-- **Validité par défaut basée sur le palier** (15d / 60d / 90d / 120d) et plafonds (30d / 120d / 180d / 365d) - voir le tableau des limites ci-dessus.
-- **Libre-service depuis le portail client.** Les propriétaires et administrateurs d'org peuvent créer, renouveler et révoquer des certificats de délégation à `/account/delegation-certs`. La page est visible par tous les clients quel que soit leur plan - seules les limites diffèrent.
-- **Le renouvellement automatique** est pris en charge via un bootstrap en un clic qui émet un token API avec la portée `delegation:renew` pour que l'installation on-premise l'utilise pour les appels de renouvellement vers l'amont.
-- **Le renouvellement en réseau isolé** est pris en charge via un manifeste de demande de renouvellement signé que l'administrateur on-premise télécharge, transfère hors ligne vers l'amont, et que l'amont traite pour émettre un nouveau certificat.
-
-Voir [Installation on-premise - Licences pour les déploiements en réseau isolé](/fr/docs/on-premise) pour la configuration opérationnelle, et [Chaîne de licences et délégation](/fr/docs/license-chain) pour la conception cryptographique.
-
-## Émissions mensuelles de licences de dépôt
-
-Cette métrique comptabilise l'activité réussie d'émission de licences de dépôt soutenue par le compte dans le mois du calendrier UTC en cours.
-
-Elle inclut :
-
-- l'émission de licence de dépôt pour la première fois
-- le renouvellement réussi de licence de dépôt qui retourne une licence nouvellement signée
-
-Elle n'inclut pas :
-
-- les entrées de lot inchangées
-- les tentatives d'émission échouées
-- les dépôts non suivis rejetés avant l'émission
-
-Si vous avez besoin d'une vue de l'utilisation et de l'historique récent d'émission de licences de dépôt orientée client, utilisez le portail de comptes. Si vous avez besoin d'une inspection côté machine, utilisez `rdc subscription status -m` et `rdc subscription status -m`.
+- [Machines et clusters](/fr/docs/subscription-licensing-slots)
+- [Ce dont chaque opération a besoin](/fr/docs/subscription-licensing-operations)
+- [Renouvellement des licences sur les machines](/fr/docs/subscription-licensing-renewal)
+- [Chaîne de licences et délégation](/fr/docs/license-chain)
+- [Installation sur site](/fr/docs/on-premise)

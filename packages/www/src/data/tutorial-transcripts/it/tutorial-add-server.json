@@ -19,7 +19,7 @@
       "text": "Ora registriamo il server dalla riga di comando, fornendo il nome, l'indirizzo IP e l'utente SSH. Le host key vengono scansionate automaticamente per un accesso sicuro.",
       "afterText": "Server registrato. Le host key sono state scansionate automaticamente.",
       "cardLabel": "Configura Macchina",
-      "prose": "Esegui il provisioning del server. Questo installa renet e crea il datastore cifrato."
+      "prose": "Esegui il provisioning del server. Questo installa l'agente Rediacc e crea il datastore cifrato."
     },
     {
       "id": "tutorial-add-server-03",
@@ -50,7 +50,7 @@
     "intro": "Aggiungere il Primo Server",
     "two-tool-architecture": "Come Rediacc si connette al tuo server",
     "cast-step-0": "Passaggio 1: Registra il server",
-    "cast-step-1": "Passaggio 2: Provisioning di renet",
+    "cast-step-1": "Passaggio 2: Installazione dell'agente Rediacc",
     "cast-step-2": "Passaggio 3: Ispeziona il file di config",
     "outro": "Avanti: Creare il Primo Repository"
   }

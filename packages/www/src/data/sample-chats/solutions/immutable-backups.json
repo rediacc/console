@@ -1,0 +1,54 @@
+{
+  "id": "immutable-backups",
+  "title": "Can a hacked server delete our backups?",
+  "family": "inspect",
+  "fixture": "synthetic",
+  "source": "backup immutability show: contract.json (\"Show the delayed-deletion window in force\"); docs backup-restore-retention.md \"Delayed destruction\" (default 7 days, undo with undelete; account server enforces it, not WORM).",
+  "intent": {
+    "worry": "Could an attacker on a server wipe our backups?",
+    "result": "The delete delay in force: 7 days, enforced by the account server.",
+    "alternates": [
+      "I deleted a backup by mistake. Is it gone?",
+      "Our insurer asks how backups are protected"
+    ],
+    "alsoWhen": "A machine key may have leaked"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Could a hacked server delete our backups? Show me what protects them"
+    },
+    {
+      "role": "assistant",
+      "text": "A machine can add backups but cannot delete them, and any delete waits 7 days on the account server. Until then it can be undone.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-immutable-backups-01",
+          "pathKey": "backup immutability show",
+          "commandLine": "rdc backup immutability show",
+          "ok": true,
+          "summary": "delayed deletion: 7 days (enforced by the account server)"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "backup_immutability_show",
+              "input": {},
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-immutable-backups-01",
+              "output": "delayed deletion: 7 days (enforced by the account server)"
+            }
+          ]
+        },
+        {
+          "textChars": 129
+        }
+      ]
+    }
+  ]
+}

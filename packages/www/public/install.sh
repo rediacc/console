@@ -76,6 +76,16 @@ error() {
     exit 1
 }
 
+# A failed download. Only HTTP 451 means that the law closes the country the request comes from: say so, not "failed". A 403 has many reasons (a proxy, a mirror, a missing file), so it is a failed download like any other.
+download_error() {
+    local status
+    status=$(curl -sIL -o /dev/null -w '%{http_code}' -A "Rediacc-Installer/1.0" "$2" 2>/dev/null) || true
+    if [[ "$status" == "451" ]]; then
+        error "We cannot offer downloads in your country. European Union law (Regulations 833/2014, 765/2006, 2017/1509) forbids it. This is not about you or your nationality. If you are not in Russia, Belarus or North Korea, write to contact@rediacc.com."
+    fi
+    error "$1"
+}
+
 warn() {
     echo -e "${YELLOW}$1${NC}"
 }
@@ -109,7 +119,7 @@ detect_libc() {
         return
     fi
     # ldd is linked against the system libc -- its --version output identifies it
-    if ldd --version 2>&1 | grep -qi musl; then
+    if grep -qi musl < <(ldd --version 2>&1); then
         echo "musl"
         return
     fi
@@ -285,7 +295,7 @@ write_install_config() {
             echo "  To pin this channel, run:"
             echo "    rdc update --channel $CHANNEL"
             if [[ -n "${SERVER_URL:-}" ]]; then
-                echo "    rdc subscription login --server $SERVER_URL"
+                echo "    rdc auth login --server $SERVER_URL"
             fi
             if [[ -n "$custom_releases" ]]; then
                 echo "  The CLI reads a custom releases URL only from the config, so add"
@@ -348,7 +358,7 @@ main() {
 
     # Get latest version from channel
     echo "Fetching latest version (channel: ${CHANNEL})..."
-    LATEST_JSON=$(curl -fsSL -A "Rediacc-Installer/1.0" "${RELEASES_URL}/cli/${CHANNEL}/latest.json") || error "Failed to fetch version information"
+    LATEST_JSON=$(curl -fsSL -A "Rediacc-Installer/1.0" "${RELEASES_URL}/cli/${CHANNEL}/latest.json") || download_error "Failed to fetch version information" "${RELEASES_URL}/cli/${CHANNEL}/latest.json"
 
     # Extract version - use jq if available, otherwise fall back to grep/sed
     if command -v jq &>/dev/null; then
@@ -385,14 +395,14 @@ main() {
     TEMP_FILE=$(mktemp)
     curl -fsSL -A "Rediacc-Installer/1.0" "$DOWNLOAD_URL" -o "$TEMP_FILE" || {
         rm -f "$TEMP_FILE"
-        error "Failed to download binary from $DOWNLOAD_URL"
+        download_error "Failed to download binary from $DOWNLOAD_URL" "$DOWNLOAD_URL"
     }
 
     # Download and verify checksum
     echo "Verifying checksum..."
     EXPECTED_SHA=$(curl -fsSL -A "Rediacc-Installer/1.0" "$CHECKSUM_URL" | awk '{print $1}') || {
         rm -f "$TEMP_FILE"
-        error "Failed to download checksum from $CHECKSUM_URL"
+        download_error "Failed to download checksum from $CHECKSUM_URL" "$CHECKSUM_URL"
     }
     ACTUAL_SHA=$(sha256 "$TEMP_FILE")
 

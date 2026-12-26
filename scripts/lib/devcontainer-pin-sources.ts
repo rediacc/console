@@ -1,12 +1,11 @@
 /**
  * The devcontainer pin inventory: each third-party tool pinned by an
- * `ARG <BASE>_VERSION` in .devcontainer/Dockerfile that a gate should watch, and
- * where its upstream releases live, READ FROM THE PIN REGISTRY.
+ * `ARG <BASE>_VERSION` in .devcontainer/Dockerfile whose upstream is a GitHub release
+ * list, and where those releases live, READ FROM THE PIN REGISTRY.
  *
- * Extracted from scripts/gates/check-devcontainer-pin-freshness.ts for the same reason
- * embed-asset-sources.ts was extracted from its gate: that script calls main() at
- * module scope, so scripts/gates/check-suppression-liveness.ts cannot import it for the
- * constants without running the whole freshness check, network included.
+ * Extracted from the retired devcontainer freshness gate for the same reason
+ * embed-asset-sources.ts was extracted from its gate: scripts/gates/check-suppression-liveness.ts
+ * imports the constants, and must not run a freshness check, network included, to get them.
  *
  * `base` matches the key parseDockerfileVersions() produces, lowercased. NOTE its
  * regex is /^ARG\s+([A-Z0-9]+)_VERSION=/ -- the base carries NO UNDERSCORE. So
@@ -14,13 +13,14 @@
  * not match at all and would need the shared parser widened first.
  *
  * WHERE THE LIST LIVES. The `devcontainer:<tool>` entries of .ci/config/pins.json
- * are the inventory, and this gate watches the ones whose entry lists
- * `check:ci-devcontainer-pins` in its `gates`. The image also pins staticcheck,
- * goimports, codex, gemini-cli, glab, bottom, agent-browser and openvscode-server;
- * each is a registry entry too, unwatched here because every one was already
- * behind upstream when this gate landed and a gate red on the day it lands is a
- * gate somebody disables. Watching one is adding the gate id to its entry, plus
- * `sha256:<arch>` sites with an `asset` when it carries hashes.
+ * are the inventory, and this list SELECTS BY DRIVER AND SOURCE, never by gate id:
+ * every entry served by the `devcontainer` driver whose source is a `github-release`
+ * with a repo and a tagPrefix, and whose version site is an `ARG <BASE>_VERSION` in
+ * the Dockerfile. check:ci-pin-freshness judges every one of them through
+ * scripts/lib/pins/drivers/devcontainer.ts (PLAN-tooling-code-reduction.md CR4c). The
+ * devcontainer entries with another source (staticcheck and goimports on the Go proxy,
+ * codex, gemini-cli and agent-browser on npm, glab with none) are not in this list;
+ * check:ci-pin-freshness judges those through the same driver too.
  *
  * THE GO TOOLS, added when .devcontainer/Dockerfile stopped installing them at
  * `@latest`. Three of the five are watchable and two are not, and the two are
@@ -43,9 +43,12 @@
  * gopls IS watchable despite sharing that repo, precisely because `gopls/v` is
  * the prefix those 89 releases carry -- the same monorepo problem tagPrefix was
  * built for below, which is why it needed no new machinery.
+ *
+ * (Both paragraphs above name the source each Go tool reads in the registry: staticcheck
+ * and goimports are `go-list` entries, which is how they are watched now.)
  */
 
-import { entriesFor, loadRegistry, type PinEntry } from './pins/registry.js';
+import { loadRegistry, type PinEntry } from './pins/registry.js';
 
 export interface DevcontainerPinSource {
   /** The registry id (`devcontainer:<name>`), which the gate's failure line names. */
@@ -67,28 +70,40 @@ export interface DevcontainerPinSource {
 
 const DOCKERFILE = '.devcontainer/Dockerfile';
 
+/** The version ARG of a devcontainer entry's own Dockerfile site, when it is the `<BASE>_VERSION` form. */
+function versionArg(e: PinEntry): string | undefined {
+  const arg = e.sites.find(
+    (s) => s.repo === '.' && s.file === DOCKERFILE && s.role === 'version' && s.arg
+  )?.arg;
+  return arg !== undefined && /^[A-Z0-9]+_VERSION$/.test(arg) ? arg : undefined;
+}
+
+/** Whether a devcontainer entry belongs in this list: a GitHub release source with a repo and a tagPrefix, and an `ARG <BASE>_VERSION` site. Pure. */
+export function isReleaseListed(e: PinEntry): boolean {
+  return (
+    e.source.type === 'github-release' &&
+    !!e.source.repo &&
+    e.source.tagPrefix !== undefined &&
+    versionArg(e) !== undefined
+  );
+}
+
 function toSource(e: PinEntry): DevcontainerPinSource {
-  const fail = (why: string): never => {
-    throw new Error(`.ci/config/pins.json ${e.id}: ${why}`);
-  };
-  const own = e.sites.filter((s) => s.repo === '.' && s.file === DOCKERFILE && s.arg);
-  const version = own.find((s) => s.role === 'version')?.arg;
-  if (!version?.endsWith('_VERSION'))
-    fail(`needs a version site on ARG <BASE>_VERSION in ${DOCKERFILE}`);
-  if (e.source.type !== 'github-release' || !e.source.repo || e.source.tagPrefix === undefined)
-    fail('the devcontainer gate reads a github-release source with a repo and a tagPrefix');
+  const version = versionArg(e) as string;
   return {
     id: e.id,
-    base: (version as string).slice(0, -'_VERSION'.length).toLowerCase(),
+    base: version.slice(0, -'_VERSION'.length).toLowerCase(),
     display: e.name,
     repo: e.source.repo as string,
     tagPrefix: e.source.tagPrefix as string,
   };
 }
 
-export const DEVCONTAINER_PIN_SOURCES: DevcontainerPinSource[] = entriesFor(
-  loadRegistry(),
-  'devcontainer'
-)
-  .filter((e) => e.gates.includes('check:ci-devcontainer-pins'))
-  .map(toSource);
+/** The `devcontainer` driver's release-listed entries; selected by driver and source shape, never by a gate id. */
+export function devcontainerPinSources(entries: readonly PinEntry[]): DevcontainerPinSource[] {
+  return entries.filter((e) => e.driver === 'devcontainer' && isReleaseListed(e)).map(toSource);
+}
+
+export const DEVCONTAINER_PIN_SOURCES: DevcontainerPinSource[] = devcontainerPinSources(
+  loadRegistry().entries
+);

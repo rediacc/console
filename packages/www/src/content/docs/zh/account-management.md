@@ -1,138 +1,76 @@
 ---
 title: 账户管理
-description: Rediacc 中的组织、团队、成员和订阅。
+description: Rediacc 中的组织、成员、角色和团队。
 category: Guides
 tags:
   - account
 subcategory: account
 order: 12
 language: zh
-sourceHash: d84a733762750312
-sourceCommit: 23543669cd22bce3f14d69a0886bac8a12061412
+sourceHash: "150de50f3b9d6cab"
+sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
-### 组织
+# 账户管理
 
-注册账户后，Rediacc 会自动为您创建一个组织。该组织是您在此处拥有的一切的顶级容器：机器、仓库、订阅以及您邀请的成员。您不会意外创建第二个组织，每个账户对应恰好一个组织，所有团队和资源都挂载于此。
+注册账户时会自动创建一个组织。组织是机器、仓库、订阅以及受邀协作人员的顶层容器。每个账户只有一个组织，所有团队和资源都归属于它。方案、计费和许可的说明见[订阅与许可](/zh/docs/subscription-licensing)。
 
 ![Registration Flow](/img/account-registration-flow.svg)
 
-每个组织包含：
-- 唯一名称（默认为您的电子邮件地址）
-- 订阅计划（新账户会自动开始 Professional 或 Business 计划的 14 天免费试用；详见下方"订阅与计划"）
-- 默认团队（所有成员自动加入）
+## 组织
 
-### 成员与角色
+每个组织都有唯一的名称（默认为所有者的邮箱）、一个订阅，以及一个所有成员自动加入的默认团队。新账户从免费方案开始。注册时选择的数据区域不可更改，门户中的区域徽章会显示它。参见[数据区域](/zh/docs/data-regions)。
 
-组织支持三种角色：
+## 方案限额
+
+每个方案规定订阅包含的许可证数量，以及由此带来的各项限额。一个许可证最多覆盖 5 台机器。机器如何计数，参见[机器与集群](/zh/docs/subscription-licensing-slots)。
+
+| 方案 | 许可证 | 机器 | 仓库大小 (GB) | 每月设置次数 | 用户 | 仓库 | 每台机器的 CPU |
+|---|---|---|---|---|---|---|---|
+| 免费许可证 | 1 | 不限数量 | 3 | 0 | 1 | 1 | 16 |
+| 免费 | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | 1 至 {{limit:PROFESSIONAL.floatingMax}} | 每个许可证 5 台 | {{limit:PROFESSIONAL.repoSizeGb}} | 每个许可证 {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 至 {{limit:BUSINESS.floatingMax}} | 每个许可证 5 台 | {{limit:BUSINESS.repoSizeGb}} | 每个许可证 {{limit:BUSINESS.issuancesPerMonth}} | 不限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} 及以上 | 每个许可证 5 台 | {{limit:ENTERPRISE.repoSizeGb}} | 每个许可证 {{limit:ENTERPRISE.issuancesPerMonth}} | 不限 | 不限 | 不限 |
+
+Enterprise 的仓库大小和每月设置次数是默认值，Enterprise 报价可以提高这些值。价格见[定价页面](/zh/pricing)。
+
+## 成员与角色
 
 ![Role Hierarchy](/img/account-role-hierarchy.svg)
 
-| 角色 | 能力 |
-|------|------|
-| **Owner** | 完全控制：计费、转让所有权、管理所有成员和团队 |
-| **Admin** | 邀请和移除成员、创建和管理团队、撤销 API 令牌 |
-| **Member** | 查看组织数据、创建 API 令牌、访问已分配的团队 |
+| 角色 | 权限 |
+|---|---|
+| 所有者 | 完全控制：计费、所有权转让、全部成员和团队 |
+| 管理员 | 邀请和移除成员、管理团队、吊销 API 令牌 |
+| 成员 | 查看组织数据、创建 API 令牌、使用所分配的团队 |
 
-邀请成员：
-```bash
-# From the portal: Organization > Members > Invite
-# Or via API
-```
+只有所有者能管理计费：开通方案、更改账单资料、升级或取消。取消后的方案会持续到已付款周期结束，之后账户转为免费方案。参见[取消与撤回](/zh/docs/subscription-licensing#cancelling-and-withdrawing)。
 
-当成员被移除时，其 API 令牌和 Config Storage 令牌会自动被撤销。
+### 邀请成员
 
-### 团队
+1. 在门户中打开 **Organization > Members**。
+2. 在**邀请成员**下输入工作邮箱。
+3. 选择**发送邀请**。在对方接受之前，邀请一直处于待处理状态。
 
-团队允许您在组织内限定资源范围。每个组织都以一个默认团队开始。
+待处理的邀请也会计入方案的用户数上限。移除成员时，其 API 令牌和配置存储令牌会立即被吊销。
+
+## 团队
+
+团队用于在组织内划分资源范围。每个组织都从一个默认团队开始。
 
 ![Team Structure](/img/account-team-structure.svg)
 
-团队角色：
-- **Team Admin**：可以在团队内添加或移除团队成员
-- **Member**：可以访问团队范围内的资源
+| 团队角色 | 权限 |
+|---|---|
+| 团队管理员 | 添加和移除团队成员 |
+| 成员 | 使用团队的资源 |
 
-组织 Owner 和 Admin 无需显式成员资格即可自动访问所有团队。
+组织所有者和管理员无需加入团队即可访问所有团队。
 
-### 订阅与计划
+## 相关内容
 
-Rediacc 提供四种计划：
-
-| 计划 | 机器 | 仓库许可证/月 | 委托证书默认/最大有效期 | 功能 |
-|------|------|---------------|-------------------------|------|
-| COMMUNITY | 1 | 100 | 15d / 30d | 基础 |
-| PROFESSIONAL | 1 | 2,000+ | 60d / 120d | 权限组、审计日志、自定义品牌、优先支持 |
-| BUSINESS | 1 | 5,000+ | 90d / 180d | Ceph、高级分析、队列优先级、高级队列 |
-| ENTERPRISE | 定制 | 15,000+ | 120d / 365d | 专属账户经理 |
-
-![Subscription Flow](/img/account-subscription-flow.svg)
-
-Professional 和 Business 均为自助服务计划，各自包含 1 台机器；需要多台机器的 Enterprise 通过我们的合作伙伴销售。新注册用户会自动开始 Professional 或 Business 计划的 14 天免费试用，注册时收集信用卡信息，但首次扣费只会在试用结束时发生。无论是在试用期内取消、日后取消付费计划，还是扣款失败，账户都会回退到免费的 Community 计划（1 台机器、每个仓库 10 GB、每月 100 次设置）。所有计划均以 3 天宽限期开始。机器激活按团队跟踪，不活跃后自动释放。完整的机器与仓库许可证模型，请参阅[订阅与许可](/zh/docs/subscription-licensing)。
-
-### 计费
-
-只有组织的 **Owner** 可以管理计费：
-- 创建 Stripe 结账会话以开始计划或升级
-- 访问 Stripe 计费门户以更改支付方式
-- 在计费门户中取消或更改计划；取消后账户将回退到免费的 Community 计划
-
-### 数据区域
-
-您的账户存储在注册时选择的数据区域（EU、US 或亚太地区）。此选择不可更改。门户中的区域标识显示您的数据所在区域。详情请参阅[数据区域](/zh/docs/data-regions)。
-
-### Edge 渠道
-
-如果您的账户处于 Edge 渠道，门户侧边栏会显示"Edge"标识。Edge 账户具有 Community 计划 2 倍的限制，但无法访问付费计划。Edge 与 Stable 的区别，请参阅[发布渠道](/zh/docs/release-channels)。
-
-### 委托证书
-
-对于本地部署和隔离网络部署，您可以通过客户门户 **/account/delegation-certs** 页面管理自己的委托证书。无论计划层级如何，所有客户均可查看该页面；仅每个层级的有效期默认值不同。
-
-#### 角色权限
-
-| 操作 | Org Owner | Org Admin | Member |
-|------|-----------|-----------|--------|
-| 列出/查看/下载证书 | ✓ | ✓ | ✓ |
-| 创建新证书 | ✓ | ✓ | ✗ |
-| 撤销证书 | ✓ | ✓ | ✗ |
-| 生成自动续期令牌 | ✓ | ✓ | ✗ |
-| 处理隔离网络续期请求 | ✓ | ✓ | ✗ |
-
-Member 可以查看列表和下载现有证书（便于将证书分发到机器集群），但只有 Owner 和 Admin 可以生成或撤销证书。
-
-#### 单一激活限制
-
-一个订阅在同一时间只能有**一个有效的委托证书**。每个本地部署实例根据自身本地账本执行每月和每台机器的配额；若同时存在多个有效证书，实际配额将成倍增加且无法对账。
-
-如果您在已有一个有效证书的情况下尝试创建第二个，门户会显示一个对话框，提供两个选项：
-
-- **续期（推荐）** - 延续现有证书链。之前发放的所有仓库许可证在续期后仍可正常使用。适用于在同一本地部署实例上轮换即将到期的证书。
-- **撤销并新建** - 丢弃现有证书链并从创世块重新开始。一旦旧证书的 validUntil 过期，之前发放的仓库许可证将无法验证。仅在您迁移到具有不同签名密钥的新本地部署实例，或从密钥泄露中恢复时使用。
-
-如果您需要独立的环境（生产 + 预发布 + 灾备 + 多区域），请为每个实例购买单独的订阅。
-
-#### 自动续期引导
-
-要启用本地部署的自动续期，请在委托证书页面点击**获取自动续期令牌**。这将生成一个范围为 `delegation:renew` 的 API 令牌（永久有效，无过期时间），并显示需要粘贴到本地部署 `.env` 文件中的值：
-
-```
-UPSTREAM_URL=https://www.rediacc.com
-UPSTREAM_API_KEY=rdt_<token>
-```
-
-该令牌**仅**授权委托证书续期，无法读取或修改任何其他资源。这是生成 `delegation:renew` 令牌的唯一途径；常规的 `/portal/api-tokens` 流程不包含此范围。
-
-#### 隔离网络续期
-
-如果您的本地部署没有出站 HTTPS 访问，请使用离线清单流程：
-
-1. 在本地部署管理页面，点击**下载续期请求**。本地部署将生成一个包含本地证书链头的已签名清单。
-2. 将清单传输到上游（U 盘、加密邮件或任何渠道均可）。
-3. 在上游门户，点击**上传续期请求**并选择清单文件。上游验证清单签名后，颁发新证书并以可下载的 `.json` 文件返回。
-4. 将新证书传输回本地部署，并通过本地部署管理页面上传。
-
-上游拒绝超过 7 天的清单。完整的分步设置请参阅[本地部署安装](/zh/docs/on-premise)，加密设计请参阅[许可链与委托](/zh/docs/license-chain)。
-
-#### 速率限制
-
-证书创建每个订阅在滚动 24 小时内限制为 **10 次尝试**，包括失败的尝试（碰撞垃圾请求、无效输入）。如果达到限制，门户将显示 `Retry-After` 值，指示您可以再次尝试的时间。
+- [账户安全与 API](/zh/docs/account-security)
+- [订阅与许可](/zh/docs/subscription-licensing)
+- [委托证书](/zh/docs/license-chain-delegation)
+- [门户通知与邮件通知](/zh/docs/portal-notifications)

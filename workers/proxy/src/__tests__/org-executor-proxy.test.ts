@@ -17,7 +17,7 @@ vi.mock('cloudflare:workers', () => {
   return { DurableObject: Base, WorkerEntrypoint: Base };
 });
 
-import { durationMs, type ExecutorRecord, RENEW_THROTTLE_MS } from '../org-executor';
+import { durationMs, type ExecutorRecord, RENEW_THROTTLE_MS } from '../org-executor-support';
 import {
   flush,
   harness,
@@ -157,6 +157,35 @@ describe('proxying', () => {
     expect(seen?.headers.get('content-type')).toBe('application/x-ndjson');
     expect(seen?.headers.get('x-trace')).toBe('t1');
     expect(seenBody).toBe('{"cmd":"up"}');
+  });
+
+  it('does not cut a command that runs when its caller leaves', async () => {
+    const h = harness();
+    await h.ready;
+    const caller = new AbortController();
+    let seen: Request | undefined;
+    let ended = false;
+    h.container.app = async (request) => {
+      seen = request;
+      // The command is running when the caller goes, and takes a while longer.
+      caller.abort();
+      await flush();
+      request.signal.throwIfAborted();
+      ended = true;
+      return new Response('{"exitCode":0}\n');
+    };
+    await h.executor.pin(ORG, 0, 'light');
+    const response = await h.executor.fetch(
+      new Request('https://executor.internal/v1/command', {
+        method: 'POST',
+        body: '{"cmd":"up"}',
+        signal: caller.signal,
+      })
+    );
+    expect(ended).toBe(true);
+    expect(seen?.signal.aborted).toBe(false);
+    expect(await seen?.text()).toBe('{"cmd":"up"}');
+    expect(await response.text()).toBe('{"exitCode":0}\n');
   });
 
   it('logs the name and message of a failed forward and answers EXECUTOR_UNREACHABLE', async () => {

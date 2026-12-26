@@ -28,6 +28,8 @@ import {
 import { t } from '../../i18n/index.js';
 import type { RdcConfig, RemoteConfig } from '../../types/index.js';
 import { outputService } from '../core/output.js';
+import { rdcCommand } from './config-name.js';
+import type { ConfigConflictHead } from './config-server-client.js';
 
 /** Top-level keys the schema declares; anything else in a document is an unknown (newer-CLI) key. */
 const KNOWN_TOP_LEVEL_KEYS: ReadonlySet<string> = new Set(Object.keys(RdcConfigSchema.shape));
@@ -77,21 +79,40 @@ function mergeRepoStates(
 }
 
 /**
+ * This device's repo runtime without the tags the server copy dropped: held by the previous cache,
+ * absent from the pulled one. Another writer deleted them (a second device, or the save of a
+ * proxied delete), and their runtime went with them.
+ */
+function liveRepoStates(pulled: RdcConfig, local: RdcConfig): RepoStates | undefined {
+  const states = local.state?.repos;
+  if (states === undefined) return undefined;
+  const held = (config: RdcConfig, repo: string, tag: string): boolean =>
+    config.resources?.repositories?.[repo]?.tags[tag] !== undefined;
+  const live: RepoStates = {};
+  for (const [repo, tags] of Object.entries(states)) {
+    const kept = Object.entries(tags).filter(
+      ([tag]) => held(pulled, repo, tag) || !held(local, repo, tag)
+    );
+    if (kept.length > 0) live[repo] = Object.fromEntries(kept);
+  }
+  return live;
+}
+
+/**
  * The `state` a pulled copy leaves in the cache.
  *
  * - The pulled copy carries no `state` at all: it was pushed before state synced (T17), so the local
  *   state is kept whole, and the next push publishes it. This one-time migration is what keeps an
  *   upgrade from erasing every repo's networkId.
  * - Otherwise the pulled state wins, except `repos`, merged per repo and tag: a repo only this device
- *   has runtime for keeps it, and the pulled runtime wins for a repo both have.
+ *   has runtime for keeps it, and the pulled runtime wins for a repo both have. A tag the server
+ *   copy dropped loses its runtime (`liveRepoStates`).
  */
-function mergeState(
-  pulled: RdcConfig['state'],
-  local: RdcConfig['state']
-): RdcConfig['state'] | undefined {
-  if (pulled === undefined) return local;
-  if (local?.repos === undefined) return pulled;
-  return { ...pulled, repos: mergeRepoStates(pulled.repos, local.repos) };
+function mergeState(pulled: RdcConfig, local: RdcConfig): RdcConfig['state'] | undefined {
+  if (pulled.state === undefined) return local.state;
+  const repos = liveRepoStates(pulled, local);
+  if (repos === undefined) return pulled.state;
+  return { ...pulled.state, repos: mergeRepoStates(pulled.state.repos, repos) };
 }
 
 /**
@@ -118,7 +139,7 @@ export function overlayDeviceLocal(pulled: RdcConfig, local: RdcConfig): RdcConf
   }
 
   for (const pointer of DEVICE_LOCAL_POINTERS) overlayPointer(out, localDoc, pointer);
-  setOrDelete(out, 'state', mergeState(pulled.state, local.state));
+  setOrDelete(out, 'state', mergeState(pulled, local));
   return out as RdcConfig;
 }
 
@@ -163,6 +184,10 @@ function repointed(local: RdcConfig, pointer: RemoteConfig, configName: string):
  * (commands/config-remote-reenroll.ts) changes the device's key id, and the pointer and the
  * content it opened must land together.
  *
+ * `discardSealed` is the key-loss recovery (services/config/seal-recovery.ts): the local file's sealed
+ * leaves are dropped instead of opened, and the pulled copy supplies every one of them (no sealed
+ * pointer is device-local, so nothing is lost), sealed under a new key.
+ *
  * Returns the merged PLAINTEXT document, exactly what the cache now holds, so an in-memory
  * reader sees the same device-local pointers and merged `state` the file does.
  */
@@ -170,14 +195,18 @@ export async function writeRemoteCache(
   configName: string,
   pulled: RdcConfig,
   version: number,
-  pointer?: RemoteConfig
+  pointer?: RemoteConfig,
+  opts: { discardSealed?: boolean } = {}
 ): Promise<RdcConfig> {
   let merged: RdcConfig | undefined;
-  await configFileStorage.updateCache(configName, (local) => {
+  const merge = (local: RdcConfig): RdcConfig => {
     const base = pointer ? repointed(local, pointer, configName) : local;
     merged = mergeRemoteIntoCache(base, pulled, version);
     return merged;
-  });
+  };
+  // The options travel only when the recovery asks for them, so a plain cache write keeps its two-argument call.
+  const extra: [{ discardSealed?: boolean }] | [] = opts.discardSealed ? [opts] : [];
+  await configFileStorage.updateCache(configName, merge, ...extra);
   if (!merged) throw new Error(`Config "${configName}" cache write did not run its merge`);
   return merged;
 }
@@ -226,9 +255,7 @@ export async function pullOrPurge(
     if (error instanceof RemoteTeamForbiddenError) {
       try {
         await purgeRemoteCache(configName);
-        outputService.warn(
-          t('commands.config.remote.teamForbiddenCachePurged', { config: configName })
-        );
+        outputService.warn(t('commands.vault.teamForbiddenCachePurged', { config: configName }));
       } catch {
         // The refusal below is what the caller must see; a purge that could not run leaves the
         // cache stamped, and the next read tries again.
@@ -241,8 +268,16 @@ export async function pullOrPurge(
 /** A remote pointer that has been cache-stamped by a successful pull/push. */
 export type CachedRemoteConfig = RemoteConfig & { cachedVersion: number };
 
+/**
+ * Whether the file holds a copy an older build wrote, whose version the load dropped (shared
+ * config-schema/normalize.ts): it was cached once, and the next pull makes it usable again.
+ */
+export function isUnusableOldCopy(remote: RemoteConfig | undefined): boolean {
+  return remote?.cachedAt !== undefined && remote.cachedVersion === undefined;
+}
+
 /** Rough humanized age of an ISO timestamp, for the staleness warning. */
-function formatAge(cachedAt: string | undefined): string {
+export function formatAge(cachedAt: string | undefined): string {
   const then = cachedAt ? Date.parse(cachedAt) : Number.NaN;
   if (Number.isNaN(then)) return 'unknown time';
   const minutes = Math.max(0, Math.round((Date.now() - then) / 60_000));
@@ -258,10 +293,29 @@ function formatAge(cachedAt: string | undefined): string {
  * version needs no fallback.
  */
 export function formatStaleCacheWarning(remote: CachedRemoteConfig, configName: string): string {
-  return t('commands.config.remote.offlineCacheWarning', {
+  return t('commands.vault.offlineCacheWarning', {
     server: remote.apiUrl,
     config: configName,
     version: String(remote.cachedVersion),
     age: formatAge(remote.cachedAt),
+  });
+}
+
+/**
+ * The message for a push still losing the compare-and-swap after the replays: names the server's
+ * version, its author and age when the 409 reported them, and the command that re-pulls.
+ */
+export function formatConflictExhausted(
+  configName: string,
+  head: ConfigConflictHead | undefined
+): string {
+  const cmd = rdcCommand('vault refresh', configName);
+  if (!head) return t('commands.vault.conflictRetryExhausted', { config: configName, cmd });
+  return t('commands.vault.conflictRetryExhaustedHead', {
+    config: configName,
+    version: String(head.currentVersion),
+    author: head.updatedBy ?? t('commands.vault.unknownAuthor'),
+    age: formatAge(head.lastModified),
+    cmd,
   });
 }

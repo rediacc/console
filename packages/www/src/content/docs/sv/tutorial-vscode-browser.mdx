@@ -1,0 +1,61 @@
+---
+title: "VS Code i webbläsaren"
+description: "Öppna en komplett VS Code på valfritt repository från valfri webbläsare, utan lokal installation, och se hur kärnans sandlåda håller den inne i repositoryt."
+category: "Tutorials"
+tags:
+  - cli
+  - containers
+subcategory: essentials
+order: 7
+language: sv
+sourceHash: "5a63146d9e6ee422"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Handledning: VS Code i webbläsaren](/assets/tutorials/tutorial-vscode-browser.cast)
+
+# VS Code i webbläsaren
+
+Föredrar du en editor framför en terminal? Ett enda kommando startar en komplett VS Code inifrån repositoryts sandlåda, åtkomlig från valfri webbläsare: Linux, macOS, Windows och även en surfplatta. Inget behöver installeras lokalt.
+
+## Så fungerar det
+
+![The editor lives in the sandbox](/img/tutorials/tutorial-vscode-browser/slide-1.svg)
+
+Editorn körs inte på din bärbara dator. Den körs **inne i repositoryts sandlåda** på servern, och din webbläsare når den genom en SSH-tunnel. Filträdet, den inbyggda terminalen och allt du startar därifrån ser exakt det som repositoryt ser, och inget annat.
+
+## Steg 1: Anslut
+
+<TutorialStep number={1} />
+
+Vid den första anslutningen installeras editorservern med öppen källkod på maskinen (kontrollerad mot kontrollsumma, delad och skrivskyddad). Därefter återanvänder nya anslutningar den server som körs.
+
+Du kan hantera den när som helst:
+
+```bash
+rdc vscode serve status my-app
+rdc vscode serve stop my-app
+```
+
+## Steg 2: Arbeta i webbläsaren
+
+Skapa mappar och filer, redigera, spara. Allt hamnar direkt i repositoryt. Den inbyggda terminalen fungerar också, och den följer samma sandlåda som `rdc term`.
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Steg 3: Väggarna är på riktigt
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+Det är kärnan som nekar, inte konfigurationen. Allt som körs i sandlådan (editorer, terminaler, byggverktyg, AI-agenter) kommer inte längre än till repositoryts väggar.
+
+> **Lokal VS Code?** `rdc vscode connect my-app` (utan `--browser`) öppnar samma repository i din installerade VS Code via Remote-SSH.
+
+---
+
+Nästa: [Forka ett repository](/sv/docs/tutorial-forking).

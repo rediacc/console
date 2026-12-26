@@ -2,8 +2,8 @@
 # Deployed only by `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_proxy --target bench`, under
 # the deploy-proxy-bench-eu Bitwarden profile. Hand-written, unlike the five generated from
 # wrangler.template.toml (the three regions and the us and asia benches), and held to the same shape by
-# `rediacc_ci.deploy.proxy_configs.config_refusals`: the name proxy-bench, the routes
-# proxy.bench-eu.rediacc.cloud and the retiring proxy.bench.rediacc.cloud, ACCOUNT_URL https://bench-eu.rediacc.cloud, ACCOUNT and ISSUER both bound to
+# `rediacc_ci.deploy.proxy_configs.config_refusals`: the name proxy-bench, the route
+# proxy.bench-eu.rediacc.cloud, ACCOUNT_URL https://bench-eu.rediacc.cloud, ACCOUNT and ISSUER both bound to
 # account-bench, and nothing naming a region or production. check:ci-proxy-cost-guard reads
 # it too. Bench exists so PLAN-cloudflare-proxy Phase 2 runs end to end without production
 # (operator order 2026-10-24).
@@ -13,13 +13,12 @@
 name = "proxy-bench"
 main = "src/index.ts"
 compatibility_date = "2026-01-20"
-compatibility_flags = ["nodejs_compat"]
+# enable_request_signal is on the benches alone: rediacc_ci.deploy.proxy_configs says why.
+compatibility_flags = ["nodejs_compat", "enable_request_signal"]
 upload_source_maps = true
 
-# proxy.bench.rediacc.cloud is the pre-ruling host, served beside proxy.bench-eu until PLAN-multi-region-bench M4.
 routes = [
-  { pattern = "proxy.bench-eu.rediacc.cloud", custom_domain = true },
-  { pattern = "proxy.bench.rediacc.cloud", custom_domain = true }
+  { pattern = "proxy.bench-eu.rediacc.cloud", custom_domain = true }
 ]
 
 [vars]
@@ -28,6 +27,13 @@ REGION = "eu"
 ENVIRONMENT = "bench"
 EXECUTOR_CAP = "25"
 EXECUTOR_HEAVY_CAP = "5"
+AI_GATEWAY_ACCOUNT_ID = "fa51e4a18d553c30e1633288e9733d04"
+AI_GATEWAY_ID = "rediacc-bench"
+AI_COMPANY_ID = "bench"
+# Bench only: the Standard tier (Gemma 4) is held back from customers until its chats are shown here.
+AI_BENCH_TIERS = "standard"
+# Secrets (never put by hand): rediacc_ci.deploy.deploy_proxy uploads AI_GATEWAY_TOKEN and
+# AI_ANTHROPIC_KEY from our stores with each deploy, as wrangler.template.toml says.
 # The E9 reachability drill (PLAN-org-executor-connect-timeout-relocate box E15, src/drill.ts): the
 # Worker's probe of the blackholed drill address 192.0.2.10:22 reads hostinger's SSH banner instead,
 # so the drill's reports count. Bench only: proxy_configs refuses this var in every other config.
@@ -47,6 +53,12 @@ entrypoint = "CloudflareInternal"
 binding = "ISSUER"
 service = "account-bench"
 entrypoint = "ExecutorIssuer"
+
+# The per-org AI credit ledger (CreditLedgerGate), reached only by AiEgress (PLAN-console-ai-credits.md D1, D4).
+[[services]]
+binding = "CREDITS"
+service = "account-bench"
+entrypoint = "CreditLedgerGate"
 
 # The deployed version id, which /v1/ready reports to the deploy smoke.
 [version_metadata]

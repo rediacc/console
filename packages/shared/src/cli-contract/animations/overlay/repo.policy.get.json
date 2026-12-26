@@ -1,0 +1,71 @@
+{
+  "command": "repo policy get",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-policy-get.steps.connect.title",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "read-policy",
+      "titleKey": "console.animations.cmd.repo-policy-get.steps.read-policy.title",
+      "detailKey": "console.animations.cmd.repo-policy-get.steps.read-policy.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    },
+    {
+      "id": "read-limits",
+      "titleKey": "console.animations.cmd.repo-policy-get.steps.read-limits.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "ref": {
+      "from": "args",
+      "path": "ref"
+    },
+    "machine": {
+      "from": "args",
+      "path": "--machine"
+    },
+    "policy": {
+      "from": "output",
+      "path": "repository_policy_get.stdout",
+      "required": true
+    },
+    "limits": {
+      "from": "output",
+      "path": "repository_limits_show.stdout"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.repo-policy-get.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-policy-get.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "repository_policy_get and repository_limits_show print JSON and emit no step events; two separate jobs run in sequence (limits only with a ref) and the second reconnects.",
+    "The two reads are CLI-side phases, not step events, so the run cannot show which read is in flight."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-policy.ts:122",
+      "packages/cli/src/commands/repo-policy.ts:326",
+      "packages/cli/src/commands/repo-policy.ts:559",
+      "private/renet/pkg/functions/commands/repository.go:1548",
+      "private/renet/pkg/functions/commands/repository_limits.go:110"
+    ]
+  }
+}

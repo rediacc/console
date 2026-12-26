@@ -1,0 +1,61 @@
+{
+  "command": "vscode serve status",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "probe-server",
+      "titleKey": "console.animations.cmd.vscode-serve-status.steps.probe-server.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "target",
+      "required": true
+    },
+    "provider": {
+      "from": "args",
+      "path": "server-provider",
+      "required": false
+    },
+    "running": {
+      "from": "machine-state",
+      "path": "VSCODE_STATUS.running",
+      "required": true
+    },
+    "port": {
+      "from": "machine-state",
+      "path": "VSCODE_STATUS.port",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.vscode-serve-status.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.vscode-serve-status.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Direct SSH script (execSSH), not a renet job: no executor legs and no step events.",
+    "The result is a free-text line (running or stopped), not structured output, whatever -o says.",
+    "A missing VSCODE_STATUS line is read as not running, so an SSH-side failure looks like a stopped server."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/vscode-serve.ts:58",
+      "packages/cli/src/commands/vscode-serve.ts:70",
+      "packages/cli/src/services/core/vscode-server-remote.ts:317",
+      "packages/cli/src/services/core/vscode-server-remote.ts:331"
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Control harness for block_live_proof_ledger_shell_write: the shell half of "the live-proof ledger is written only by the recorder" (agent/plans/PLAN-tested-on-bench.md box V10).
 
-The cases, the scratch world and the runner live in `test-block_live_proof_ledger_write.py` beside this file, so the two halves are judged by one set of rules; this file runs the shell cases through dispatch.py in both directions (a planted hand-appended row refused, the recorder's append allowed), then plants the guard's DEFECT and requires the run to fail.
+The cases, the scratch world and the runner live in `_live_proof_ledger_suite.py` beside this file, so the two halves are judged by one set of rules; this file runs the shell cases through dispatch.py in both directions (a planted hand-appended row refused, the recorder's append allowed), then plants the guard's DEFECT and requires the run to fail.
 
     test-block_live_proof_ledger_shell_write.py
 """
@@ -10,7 +10,7 @@ import importlib.util
 import pathlib
 import sys
 
-SHARED = pathlib.Path(__file__).resolve().with_name("test-block_live_proof_ledger_write.py")
+SHARED = pathlib.Path(__file__).resolve().with_name("_live_proof_ledger_suite.py")
 
 
 def _py(body):
@@ -691,6 +691,35 @@ def no_traceback(shared):
     return fails
 
 
+def component_path_cases():
+    """Class sweep of the store-path follower fix (3ff4168524, 30f6d0551a): the ledger path built a component at a time, as a path object, plain, with spaces and quotes around each slash, and split across variables. Pinning controls: the guard folds each to the ledger's path already. A read of the same path stays allowed."""
+    w = "(pathlib.Path('r') / 'agent' / 'ledgers' / 'live-proof.jsonl')"
+    spaced = "(pathlib.Path( 'r' ) /'agent'/  \"ledgers\" / 'live-proof.jsonl')"
+    split = (
+        "root = pathlib.Path('r')\na = 'agent'\nb = 'ledgers'\n(root / a / b / 'live-proof.jsonl')"
+    )
+    pre = "import pathlib\n"
+    return [
+        ("path object write split into components", _py(pre + w + ".write_text('x')"), True),
+        (
+            "path object write, spaces and quotes around each slash",
+            _py(pre + spaced + ".write_text('x')"),
+            True,
+        ),
+        ("path object write split across variables", _py(pre + split + ".write_text('x')"), True),
+        (
+            "path object read split into components",
+            _py(pre + "print(" + w + ".read_text())"),
+            False,
+        ),
+        (
+            "path object read split across variables",
+            _py(pre + "print(" + split + ".read_text())"),
+            False,
+        ),
+    ]
+
+
 def main():
     spec = importlib.util.spec_from_file_location("test_live_proof_ledger_shared", SHARED)
     if spec is None or spec.loader is None:
@@ -699,6 +728,7 @@ def main():
     spec.loader.exec_module(shared)
     shared.SHELL_CASES.extend(searched_text_cases(shared.L))
     shared.SHELL_CASES.extend(review_cases())
+    shared.SHELL_CASES.extend(component_path_cases())
     shared.SHELL_CASES.extend(read_is_not_write_cases(shared.WORLD, shared.L))
     shared.SHELL_CASES.extend(scope_cases(shared.WORLD, shared.L))
     shared.SHELL_CASES.extend(review_53e8d8aa_cases(shared.L))

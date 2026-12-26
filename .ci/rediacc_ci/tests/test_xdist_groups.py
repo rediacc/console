@@ -4,14 +4,12 @@ WHAT IS ACTUALLY AT RISK HERE, because the obvious assertion is the wrong one. T
 
 What CAN go silently wrong, and is therefore what these tests hold:
 
-  * the DERIVATION going empty, which would make `test_twin_parity`'s real-tree
-    refusal admit every twin. A lock that has gone quiet, or has stopped being
+  * the DERIVATION going empty, which would leave the scheduler unable to
+    serialise anything. A lock that has gone quiet, or has stopped being
     readable, is the state that must not read as "nothing needs isolating".
     That risk GREW when the shell runner's `*_FALLBACK` arrays were retired as a
     second source: the lock is now the only source, so nothing else is left to
     keep the answer non-empty when it fails;
-  * the two readers DRIFTING, now that `test_twin_parity.real_tree_tests` and the
-    scheduler ask the same question. They are asserted to give the same answer;
   * the marker never actually reaching an item. Every unit assertion below can
     pass while the repo-root conftest is not loaded at all, so the last two tests
     drive a REAL pytest and ask it, in both directions, whether the items came
@@ -20,6 +18,8 @@ What CAN go silently wrong, and is therefore what these tests hold:
 EVERY FIXTURE IS BUILT BY CONSTRUCTION, never by substituting into real source, so rewording the lock cannot silently void a control.
 """
 
+import contextlib
+import fcntl
 import json
 import os
 import pathlib
@@ -27,14 +27,13 @@ import re
 import socket
 import subprocess
 import sys
+import time
 
 import pytest
-from _pytest.nodeid import NodeId
 
 from rediacc_ci import paths, xdist_groups
 from rediacc_ci.quality import pool_writer_safety
 from rediacc_ci.tests import test_core_ports
-from rediacc_ci.tests.gates import test_twin_parity
 
 REAL_LOCK = xdist_groups.lock_path()
 
@@ -109,36 +108,9 @@ def test_an_unreadable_lock_empties_the_set_cleanly_rather_than_raising(tmp_path
 def test_the_real_derivation_is_not_empty() -> None:
     """ANTI-VACUITY, and it is the one floor that is honest today.
 
-    An empty set makes `test_no_ported_twin_is_a_real_tree_writer_or_scanner` admit every twin including the four that rewrite tracked files, and makes the group derivation unable to serialise anything. Zero GROUPS is the correct answer on this tree; zero KNOWN REAL-TREE TESTS is a broken reader.
+    An empty set makes the group derivation unable to serialise anything. Zero GROUPS is the correct answer on this tree; zero KNOWN REAL-TREE TESTS is a broken reader.
     """
     assert xdist_groups.real_tree_twins(REAL_LOCK) != set()
-
-
-def test_the_parity_test_and_the_scheduler_read_the_same_set() -> None:
-    """THE NO-DRIFT CLAIM, asserted rather than assumed.
-
-    `test_twin_parity.real_tree_tests` is now a call into this module. If someone reinstates a local copy there, the two will agree on the day it is written and diverge later, which is the failure mode that made moving it worth doing.
-    """
-    assert test_twin_parity.real_tree_tests() == xdist_groups.real_tree_twins(REAL_LOCK)
-
-
-def test_the_ported_corpus_agrees_with_the_parity_test_about_who_is_unsafe() -> None:
-    """SET-BASED, and green whether the answer is empty or not.
-
-    `test_twin_parity` fails the port when a ported module's twin is in the set; the scheduler sends exactly those modules to one worker. The two sets are computed here from opposite ends and must be equal -- so this stays true the day the first real-tree twin is ported, instead of being a hardcoded 0 that would have to be edited then.
-    """
-    unsafe = xdist_groups.real_tree_twins(REAL_LOCK)
-    from_parity = {
-        name
-        for name, _path, twin, _timeout in test_twin_parity.MODULES
-        if twin.rsplit("/", 1)[-1] in unsafe
-    }
-    from_scheduler = set()
-    for name, _path, twin, _timeout in test_twin_parity.MODULES:
-        module = _Module(BASH_TWIN=twin)
-        if xdist_groups.group_for(module, unsafe) == xdist_groups.REAL_TREE_GROUP:
-            from_scheduler.add(name)
-    assert from_scheduler == from_parity
 
 
 def test_the_port_scan_module_declares_no_group_any_more() -> None:
@@ -303,7 +275,7 @@ def test_the_root_conftest_marks_exactly_the_declaring_module(target, expr, want
     assert (_collected(proc) > 0) is want_any, proc.stdout + proc.stderr
 
 
-# --------------------------------------------------------------------------- A group reaches ONE worker (xdist_groups.stamp_group_ids) ---------------------------------------------------------------------------
+# --------------------------------------------------------------------------- A group reaches ONE worker (xdist's own assignment) ---------------------------------------------------------------------------
 
 # Records which worker ran which id. It runs nothing: the question is the controller's schedule, so the item bodies would only add their own wall.
 _RECORDER = """
@@ -328,25 +300,6 @@ def test_grouped(i):
 @pytest.mark.parametrize("i", range(8))
 def test_free(i):
     pass
-"""
-
-_STAMPING_CONFTEST = """
-import pytest
-from rediacc_ci import xdist_groups
-
-def group_of(item):
-    marker = item.get_closest_marker("xdist_group")
-    return marker.args[0] if marker is not None else None
-
-@pytest.hookimpl(wrapper=True)
-def pytest_collection_finish(session):
-    if not session.config.getoption("loadgroup", default=False):
-        return (yield)
-    stamped = xdist_groups.stamp_group_ids(session.items, group_of)
-    try:
-        return (yield)
-    finally:
-        xdist_groups.unstamp_group_ids(stamped)
 """
 
 
@@ -415,25 +368,17 @@ SCRATCH_ARGS = [
 ]
 
 
-def test_a_stamped_group_runs_on_one_worker_and_free_items_still_spread(tmp_path) -> None:
-    suite = _scratch_suite(tmp_path, _STAMPING_CONFTEST)
+def test_xdist_keeps_a_group_on_one_worker_and_free_items_still_spread(tmp_path) -> None:
+    """On pytest 9.2.0 with xdist 3.9.0 the group names travel beside the node ids (xdist/remote.py `_group_name`), so nothing in this repo stamps them. A red here after a bump means xdist lost the assignment again: the stamp that repaired it in 3.8.0 was deleted in favour of this floor."""
+    suite = _scratch_suite(tmp_path, None)
     proc, rows = _run_recorded(tmp_path, suite, SCRATCH_ARGS)
     grouped = [row for row in rows if "test_grouped" in row[1]]
     free = [row for row in rows if "test_free" in row[1]]
     assert len(grouped) == 8, proc.stdout + proc.stderr
     assert len(free) == 8, proc.stdout + proc.stderr
     assert len({worker for worker, _ in grouped}) == 1, grouped
-    # The other direction: a stamp that swept every item into the group would pass the lines above.
+    # The other direction: a scheduler that swept every item into the group would pass the line above.
     assert len({worker for worker, _ in free}) > 1, free
-
-
-def test_control_this_pytest_and_xdist_still_lose_the_group_without_the_stamp(tmp_path) -> None:
-    """CONTROL, and the note to whoever bumps the pins. On pytest 9.2.0 with xdist 3.8.0 the group spreads over every worker when nothing stamps it. If this reds after a bump, xdist repaired its own assignment: delete stamp_group_ids, the conftest hook and this control together."""
-    suite = _scratch_suite(tmp_path, None)
-    proc, rows = _run_recorded(tmp_path, suite, SCRATCH_ARGS)
-    grouped = [row for row in rows if "test_grouped" in row[1]]
-    assert len(grouped) == 8, proc.stdout + proc.stderr
-    assert len({worker for worker, _ in grouped}) > 1, grouped
 
 
 def test_the_root_conftest_keeps_a_declared_group_on_one_worker(tmp_path) -> None:
@@ -449,13 +394,13 @@ def test_the_root_conftest_keeps_a_declared_group_on_one_worker(tmp_path) -> Non
     assert free, proc.stdout + proc.stderr
     assert len({worker for worker, _ in grouped}) == 1, sorted({worker for worker, _ in grouped})
     assert len({worker for worker, _ in free}) > 1, free
-    # The stamp is gone by the time anything reports, so a test keeps its serial name.
+    # Nothing reports with a group suffix, so a test keeps its serial name.
     assert not any(nodeid.endswith("@hooks-guards") for _, nodeid in grouped), grouped[:3]
 
 
 def test_a_junit_name_is_the_same_under_xdist(tmp_path) -> None:
-    """pytest 9.2's junit parses a report's id back into parts, so a stamp left on would report `test_grouped[0]@g]`, and a red's finding key would carry the broken name."""
-    suite = _scratch_suite(tmp_path, _STAMPING_CONFTEST)
+    """pytest 9.2's junit parses a report's id back into parts, so a group suffix left on a node id would report `test_grouped[0]@g]`, and a red's finding key would carry the broken name."""
+    suite = _scratch_suite(tmp_path, None)
     junit = tmp_path / "junit.xml"
     proc, _rows = _run_recorded(
         tmp_path, suite, [*SCRATCH_ARGS[:-1], "--junitxml", str(junit), "."], run_bodies=True
@@ -469,49 +414,12 @@ def test_a_junit_name_is_the_same_under_xdist(tmp_path) -> None:
 
 def test_a_serial_run_keeps_plain_ids(tmp_path) -> None:
     """No worker means no scheduler to tell, so a serial run must not touch the ids."""
-    suite = _scratch_suite(tmp_path, _STAMPING_CONFTEST)
+    suite = _scratch_suite(tmp_path, None)
     proc, rows = _run_recorded(
         tmp_path, suite, ["-c", os.devnull, "--rootdir", ".", "-p", "no:cacheprovider", "."]
     )
     assert len(rows) == 16, proc.stdout + proc.stderr
     assert not any("@" in nodeid for _, nodeid in rows), rows
-
-
-class _Item:
-    def __init__(self, nodeid: str, group: str | None, *, inert: bool = False) -> None:
-        self.group = group
-        self.inert = inert
-        self._stored = NodeId.parse(nodeid)
-
-    @property
-    def nodeid(self) -> str:
-        return str(self._stored)
-
-    @property
-    def _id(self) -> NodeId:
-        return self._stored
-
-    @_id.setter
-    def _id(self, value: NodeId) -> None:
-        if not self.inert:
-            self._stored = value
-
-
-def test_stamping_covers_grouped_items_and_unstamping_restores_them() -> None:
-    items = [_Item("a.py::t[x@1]", "g"), _Item("a.py::u", None), _Item("a.py::C::v", "g")]
-    stamped = xdist_groups.stamp_group_ids(items, lambda item: item.group)
-    assert len(stamped) == 2
-    assert [item.nodeid for item in items] == ["a.py::t[x@1]@g", "a.py::u", "a.py::C::v@g"]
-    xdist_groups.unstamp_group_ids(stamped)
-    assert [item.nodeid for item in items] == ["a.py::t[x@1]", "a.py::u", "a.py::C::v"]
-
-
-def test_a_stamp_that_does_not_take_fails_the_run_naming_the_group() -> None:
-    """THE EXACT SILENCE THIS REPLACES: an assignment that lands on an attribute nothing reads. Green here would mean a future pytest brings the 735 s tail back with no failure."""
-    with pytest.raises(
-        RuntimeError, match=r"xdist group 'g' did not reach the node id of a\.py::t"
-    ):
-        xdist_groups.stamp_group_ids([_Item("a.py::t", "g", inert=True)], lambda item: item.group)
 
 
 # --------------------------------------------------------------------------- Longest first (PF18) ---------------------------------------------------------------------------
@@ -635,12 +543,185 @@ def test_a_hung_holder_is_named_after_the_bound(tmp_path) -> None:
     try:
         lock = xdist_groups.MachineGroupLock(root=tmp_path, wait_s=0.5)
         with pytest.raises(
-            TimeoutError, match=r"held machine-wide by another run \(pid %d\)" % holder.pid
+            xdist_groups.GroupLockTimeoutError,
+            match=r"held machine-wide by another run, pid %d \(.*python" % holder.pid,
         ):
             lock.enter("stuck")
+        # Given up for the rest of the run: the group's next item does not wait the bound again.
+        started = time.monotonic()
+        assert lock.enter_or_skip_reason("stuck") is not None
+        assert time.monotonic() - started < 0.4
     finally:
         holder.kill()
         holder.wait()
+
+
+# A holder whose pid is gone while a forked child still carries its descriptor. The parent takes the group, forks a child WITHOUT exec (so O_CLOEXEC does not close the flock's descriptor), and exits; the child keeps the flock alive.
+_ORPHANING_HOLDER = """
+import os, sys, time
+sys.path.insert(0, %r)
+from rediacc_ci import xdist_groups
+lock = xdist_groups.MachineGroupLock(root=__import__("pathlib").Path(sys.argv[1]))
+lock.enter(sys.argv[2])
+child = os.fork()
+if child == 0:
+    os.setsid()
+    null = os.open(os.devnull, os.O_RDWR)
+    for stream in (0, 1, 2):
+        os.dup2(null, stream)
+    time.sleep(float(sys.argv[3]))
+    os._exit(0)
+print(child, flush=True)
+os._exit(0)
+"""
+
+
+def _orphan_holder(root, group: str, seconds: float) -> int:
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            _ORPHANING_HOLDER % str(paths.from_root(".ci")),
+            str(root),
+            group,
+            str(seconds),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=30,
+    )
+    return int(proc.stdout.strip())
+
+
+def _kill(pid: int) -> None:
+    with contextlib.suppress(ProcessLookupError):
+        os.kill(pid, 9)
+
+
+def test_a_lock_naming_a_dead_pid_is_reclaimed_at_once(tmp_path) -> None:
+    """CONTROL in the first assertion: before the reclaim, the orphaned child's flock kept the group, and this waited the full bound and raised."""
+    child = _orphan_holder(tmp_path, "orphaned", 60)
+    try:
+        with open(tmp_path / "orphaned.lock", "rb") as handle, pytest.raises(BlockingIOError):
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        lock = xdist_groups.MachineGroupLock(root=tmp_path, wait_s=5)
+        started = time.monotonic()
+        lock.enter("orphaned")
+        assert time.monotonic() - started < 2, "a lock naming a dead pid was waited on"
+        assert (
+            (tmp_path / "orphaned.lock")
+            .read_text(encoding="utf-8")
+            .startswith("pid %d " % os.getpid())
+        )
+        # The reclaimed lock still serialises: a second taker waits on it and names this process.
+        other = xdist_groups.MachineGroupLock(root=tmp_path, wait_s=0.5)
+        with pytest.raises(xdist_groups.GroupLockTimeoutError, match=r"pid %d \(" % os.getpid()):
+            other.enter("orphaned")
+        lock.release()
+        other = xdist_groups.MachineGroupLock(root=tmp_path, wait_s=0.5)
+        other.enter("orphaned")
+        other.release()
+    finally:
+        _kill(child)
+
+
+def test_a_live_holder_is_never_reclaimed(tmp_path) -> None:
+    """The other direction: a holder whose pid lives and holds the descriptor keeps the group, so the reclaim cannot buy speed by breaking the serialisation."""
+    holder = _hold(tmp_path, "alive", 30)
+    try:
+        inode = os.stat(tmp_path / "alive.lock")
+        text = (tmp_path / "alive.lock").read_text(encoding="utf-8")
+        assert not xdist_groups.holder_is_gone(text, (inode.st_dev, inode.st_ino))
+        lock = xdist_groups.MachineGroupLock(root=tmp_path, wait_s=0.5)
+        with pytest.raises(xdist_groups.GroupLockTimeoutError):
+            lock.enter("alive")
+        assert os.stat(tmp_path / "alive.lock").st_ino == inode.st_ino
+    finally:
+        holder.kill()
+        holder.wait()
+
+
+def test_two_conftest_copies_in_one_process_share_the_group(tmp_path, monkeypatch) -> None:
+    """The 2026-12-03 cause. A run in a lease tree loads the main checkout's root conftest and the lease's, and each builds its own MachineGroupLock on the default directory. CONTROL: with a hold per instance, the second waited on its own process for the bound and raised."""
+    monkeypatch.setenv("REDIACC_CORE_LEASE_DIR", str(tmp_path / "lease"))
+    # A fresh process hold, so the hold this very run's conftest keeps is not let go by the case.
+    monkeypatch.setattr(xdist_groups, "_PROCESS_HOLD", xdist_groups._Hold())
+    outer = xdist_groups.MachineGroupLock(wait_s=2)
+    inner = xdist_groups.MachineGroupLock(wait_s=2)
+    try:
+        outer.enter("lease-kept")
+        started = time.monotonic()
+        inner.enter("lease-kept")
+        assert time.monotonic() - started < 1, "the second copy waited on its own process"
+        assert inner.held == "lease-kept"
+        # Either copy leaving the group frees it machine-wide.
+        inner.release()
+        assert outer.held is None
+        other = xdist_groups.MachineGroupLock(root=tmp_path / "lease" / "groups", wait_s=0.5)
+        other.enter("lease-kept")
+        other.release()
+    finally:
+        outer.release()
+
+
+def test_a_holder_in_another_pid_namespace_is_not_judged(tmp_path) -> None:
+    lock_file = tmp_path / "ns.lock"
+    lock_file.write_text("pid 999999999 ns pid:[1]\n", encoding="utf-8")
+    st = os.stat(lock_file)
+    assert not xdist_groups.holder_is_gone(
+        lock_file.read_text(encoding="utf-8"), (st.st_dev, st.st_ino)
+    )
+    lock_file.write_text("pid 999999999\n", encoding="utf-8")
+    assert xdist_groups.holder_is_gone(
+        lock_file.read_text(encoding="utf-8"), (st.st_dev, st.st_ino)
+    )
+
+
+def test_the_root_conftest_fails_a_group_held_past_the_bound_naming_the_holder(tmp_path) -> None:
+    """The real conftest on the real declaring module, with its group held by a live process: every item fails at setup naming the holder, none passes or skips, and the session fails, where it used to end in INTERNALERROR."""
+    lease = tmp_path / "lease"
+    holder = _hold(lease / "groups", "hooks-guards", 120)
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith(("PYTEST_", "CI_CORE_LEASE", "CI_RUNNER_CORES"))
+    }
+    env["REDIACC_CORE_LEASE_DIR"] = str(lease)
+    env[xdist_groups.GROUP_LOCK_WAIT_ENV] = "0.5"
+    try:
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-q",
+                "-rs",
+                "--basetemp",
+                str(tmp_path / "bt"),
+                DECLARING_MODULE,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=str(paths.repo_root()),
+            env=env,
+            timeout=300,
+        )
+    finally:
+        holder.kill()
+        holder.wait()
+    out = proc.stdout + proc.stderr
+    assert "INTERNALERROR" not in out, out[-3000:]
+    assert re.search(r"\d+ errors?", out), out[-3000:]
+    # The unrun tests are reds, never skips (check:ci-skip-constructs), and the session fails naming why (review 0210b73a.1).
+    assert not re.search(r"\d+ skipped", out), out[-3000:]
+    assert "group lock not acquired: " in out, out[-3000:]
+    assert proc.returncode == 1, out[-3000:]
+    assert "group lock:" in out, out[-3000:]
+    assert "so the run fails" in out, out[-3000:]
+    assert "passed" not in out.splitlines()[-1], out[-3000:]
+    assert "pid %d (" % holder.pid in out, out[-3000:]
 
 
 def test_a_queue_of_holders_is_busy_not_hung(tmp_path) -> None:

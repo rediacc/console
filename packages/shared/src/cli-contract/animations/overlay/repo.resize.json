@@ -1,0 +1,82 @@
+{
+  "command": "repo resize",
+  "family": "storage",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-resize.steps.connect.title",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "safety-snapshot",
+      "titleKey": "console.animations.cmd.repo-resize.steps.safety-snapshot.title",
+      "detailKey": "console.animations.cmd.repo-resize.steps.safety-snapshot.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "resize",
+      "titleKey": "console.animations.cmd.repo-resize.steps.resize.title",
+      "detailKey": "console.animations.cmd.repo-resize.steps.resize.detail",
+      "emits": ["repo_resize", "resize"],
+      "internal": []
+    }
+  ],
+  "data": {
+    "ref": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "size": {
+      "from": "args",
+      "path": "--size",
+      "required": true
+    },
+    "currentSize": {
+      "from": "machine-state",
+      "path": "backing file size"
+    },
+    "status": {
+      "from": "output",
+      "path": "status"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-resize.badge.resized",
+      "summaryKey": "console.animations.cmd.repo-resize.end.succeeded",
+      "next": "repo up {name}@{machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-resize.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Only the resize itself is a step (repo_resize, which covers both the expand and the shrink workflow); the safety snapshot, the shrink-safety check and the rollback or snapshot delete in the deferred cleanup emit no step.",
+    "No progress event inside repo_resize (backing file, LUKS, filesystem stages are log lines only).",
+    "Renet refuses a mounted repository (offline resize), so the repo must be down first; the CLI does not bring it down, and the refusal arrives as a failed run without an error_code.",
+    "A failure triggers rollbackFromSnapshot after the step; that rollback is not reported."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-extended.ts:82",
+      "packages/cli/src/commands/repo-extended.ts:110",
+      "private/renet/cmd/renet/repository_resize.go:116",
+      "private/renet/cmd/renet/repository_resize.go:65",
+      "private/renet/cmd/renet/repository_resize.go:132",
+      "private/renet/pkg/orchestration/orchestrator.go:62",
+      "private/renet/pkg/orchestration/resize_workflows.go:62",
+      "private/renet/pkg/orchestration/resize_workflows.go:152",
+      "private/renet/pkg/orchestration/resize_workflows.go:179",
+      "packages/cli/src/utils/timeline.ts:35"
+    ]
+  }
+}

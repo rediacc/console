@@ -31,8 +31,8 @@ const mockResolveRepoRef = vi.hoisted(() => vi.fn());
 const mockResolveRepoRefLocal = vi.hoisted(() => vi.fn());
 vi.mock('../../utils/repo-target.js', () => ({
   resolveRepoRef: mockResolveRepoRef,
-  resolveRepoRefLocal: mockResolveRepoRefLocal,
 }));
+vi.mock('../../utils/repo-ref-local.js', () => ({ resolveRepoRefLocal: mockResolveRepoRefLocal }));
 
 vi.mock('../../services/backup/backup-runs-state.js', () => ({
   recordBackupRun: vi.fn(),
@@ -40,13 +40,13 @@ vi.mock('../../services/backup/backup-runs-state.js', () => ({
 
 const mockGetRepository = vi.hoisted(() => vi.fn());
 vi.mock('../../services/config/config-resources.js', () => ({
-  configService: { getRepository: mockGetRepository },
+  configService: { getRepository: mockGetRepository, listRepositories: async () => [] },
 }));
 
-const mockResolveSnapshotAt = vi.hoisted(() => vi.fn());
-vi.mock('../backup.js', () => ({
-  resolveSnapshotAt: mockResolveSnapshotAt,
-}));
+/** Finds the snapshot in one store; `mockRestoreResolver` is what the command asked for. */
+const mockFind = vi.hoisted(() => vi.fn());
+const mockRestoreResolver = vi.hoisted(() => vi.fn());
+vi.mock('../backup-restore-chunk.js', () => ({ restoreResolver: mockRestoreResolver }));
 
 const mockPrint = vi.hoisted(() => vi.fn());
 const mockWarn = vi.hoisted(() => vi.fn());
@@ -118,10 +118,8 @@ async function run(argv: string[]): Promise<void> {
   await program.parseAsync(['node', 'rdc', 'backup', ...argv]);
 }
 
-const SNAPSHOT = '01J0000000000000000000SNAP';
+const SNAPSHOT = '20260815T000000Z-0011223344556677';
 // Browse reads a stored listing, so it asks for the nearest indexed snapshot (D-listing).
-const ANY = { anyStream: true };
-const INDEXED = { indexed: true, store: 'home' };
 
 const listingStdout = JSON.stringify({
   source: 'snapshot',
@@ -141,7 +139,8 @@ beforeEach(() => {
     grandGuid: undefined,
     credential: 'secret',
   });
-  mockResolveSnapshotAt.mockResolvedValue(SNAPSHOT);
+  mockFind.mockResolvedValue(SNAPSHOT);
+  mockRestoreResolver.mockResolvedValue(mockFind);
   mockPick.mockImplementation((_lineage: string, from?: string) =>
     Promise.resolve({ stores: [from ?? 'home'], explicit: from !== undefined })
   );
@@ -182,7 +181,7 @@ describe('backup browse without --at (regression control)', () => {
     });
     expect(mockGetRepository).not.toHaveBeenCalled();
     expect(mockAccountServerFetch).not.toHaveBeenCalled();
-    expect(mockResolveSnapshotAt).not.toHaveBeenCalled();
+    expect(mockRestoreResolver).not.toHaveBeenCalled();
   });
 });
 
@@ -221,7 +220,13 @@ describe('backup browse --at', () => {
   it('dispatches backup_browse_at with a snapshot id as given', async () => {
     await run(['browse', 'shop', '--at', SNAPSHOT, '--path', '/app']);
 
-    expect(mockResolveSnapshotAt).toHaveBeenCalledWith('repo-guid', SNAPSHOT, ANY, INDEXED);
+    expect(mockRestoreResolver).toHaveBeenCalledWith({
+      named: { key: 'shop', guid: 'repo-guid', lineage: 'repo-guid', command: 'browse' },
+      at: SNAPSHOT,
+      anyStream: false,
+      store: undefined,
+      indexed: true,
+    });
     expect(mockExecuteRepoFunction).toHaveBeenCalledTimes(1);
     const [fn, repoKey, machine, params, options] = mockExecuteRepoFunction.mock.calls[0];
     expect(fn).toBe('backup_browse_at');
@@ -236,6 +241,16 @@ describe('backup browse --at', () => {
     });
   });
 
+  it('names the app a restored one came from, whose key its first listings have', async () => {
+    const restored = { from: 'source-guid', at: '2026-12-25T00:00:00Z' };
+    mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-guid', credential: 'x', restored });
+    await run(['browse', 'shop', '--at', SNAPSHOT]);
+    expect(mockExecuteRepoFunction.mock.calls[0][3]).toMatchObject({
+      lineage: 'repo-guid',
+      source_lineage: 'source-guid',
+    });
+  });
+
   it('uses the grand GUID as the lineage for a fork', async () => {
     mockGetRepository.mockResolvedValue({
       repositoryGuid: 'fork-guid',
@@ -244,19 +259,34 @@ describe('backup browse --at', () => {
     });
     await run(['browse', 'shop', '--at', SNAPSHOT]);
 
-    expect(mockResolveSnapshotAt).toHaveBeenCalledWith('grand-guid', SNAPSHOT, ANY, INDEXED);
-    expect(mockExecuteRepoFunction.mock.calls[0][3]).toMatchObject({ lineage: 'grand-guid' });
+    expect(mockRestoreResolver).toHaveBeenCalledWith({
+      named: { key: 'shop', guid: 'fork-guid', lineage: 'grand-guid', command: 'browse' },
+      at: SNAPSHOT,
+      anyStream: false,
+      store: undefined,
+      indexed: true,
+    });
+    expect(mockExecuteRepoFunction.mock.calls[0][3]).toMatchObject({
+      lineage: 'grand-guid',
+    });
   });
 
   it('dispatches the snapshot id a time resolves to', async () => {
     await run(['browse', 'shop', '--at', '2026-08-16T00:00:00Z']);
 
-    expect(mockResolveSnapshotAt).toHaveBeenCalledWith(
-      'repo-guid',
-      '2026-08-16T00:00:00Z',
-      ANY,
-      INDEXED
-    );
+    expect(mockRestoreResolver).toHaveBeenCalledWith({
+      named: {
+        key: 'shop',
+        guid: 'repo-guid',
+        lineage: 'repo-guid',
+        machine: 'm1',
+        command: 'browse',
+      },
+      at: '2026-08-16T00:00:00Z',
+      anyStream: false,
+      store: undefined,
+      indexed: true,
+    });
     expect(mockExecuteRepoFunction.mock.calls[0][3]).toMatchObject({ at: SNAPSHOT });
   });
 
@@ -349,6 +379,21 @@ describe('backup browse --at store fallback', () => {
     );
   });
 
+  it('renders the last store failure when every store is unreachable, and prints no listing', async () => {
+    mockPick.mockResolvedValue(RANKED);
+    answers(failed('HTTP 502 bad gateway'), failed('connect ECONNREFUSED 10.0.0.1:443'));
+
+    await run(['browse', 'shop', '--at', SNAPSHOT]);
+
+    expect(stores()).toEqual(['eu-west', undefined]);
+    expect(mockWarn).toHaveBeenCalledWith(FALLBACK);
+    expect(mockRenderFailure).toHaveBeenCalledTimes(1);
+    expect(mockRenderFailure.mock.calls[0][0]).toMatchObject({
+      error: 'connect ECONNREFUSED 10.0.0.1:443',
+    });
+    expect(mockPrint).not.toHaveBeenCalled();
+  });
+
   it('does not fall back when the snapshot is missing, and renders that failure', async () => {
     mockPick.mockResolvedValue(RANKED);
     answers(failed('snapshot snap-1 not found in the manifest index'));
@@ -375,14 +420,11 @@ describe('backup browse --at resolves the time inside each store (item #acd03b8a
   const AT = '2026-08-16T00:00:00Z';
   const RANKED = { stores: ['eu-west', 'home'], explicit: false };
   const IN_STORE: Record<string, string> = { 'eu-west': 'snap-eu', home: 'snap-home' };
-  const resolvedIn = () => mockResolveSnapshotAt.mock.calls.map((c) => c[3].store);
+  const resolvedIn = () => mockFind.mock.calls.map((c) => c[0]);
   const browsed = () => mockExecuteRepoFunction.mock.calls.map((c) => [c[3].store, c[3].at]);
 
   beforeEach(() => {
-    mockResolveSnapshotAt.mockImplementation(
-      (_lineage: string, _at: string, _scope: unknown, options: { store: string }) =>
-        Promise.resolve(IN_STORE[options.store])
-    );
+    mockFind.mockImplementation((store: string) => Promise.resolve(IN_STORE[store]));
   });
 
   it('with --from, resolves inside that store only', async () => {
@@ -414,11 +456,10 @@ describe('backup browse --at resolves the time inside each store (item #acd03b8a
 
   it('passes over a store holding no snapshot at that time, without a fallback warning', async () => {
     mockPick.mockResolvedValue(RANKED);
-    mockResolveSnapshotAt.mockImplementation(
-      (_lineage: string, _at: string, _scope: unknown, options: { store: string }) =>
-        options.store === 'eu-west'
-          ? Promise.reject(new ValidationError('no snapshot at or before'))
-          : Promise.resolve('snap-home')
+    mockFind.mockImplementation((store: string) =>
+      store === 'eu-west'
+        ? Promise.reject(new ValidationError('no snapshot at or before'))
+        : Promise.resolve('snap-home')
     );
 
     await run(['browse', 'shop', '--at', AT]);
@@ -428,7 +469,7 @@ describe('backup browse --at resolves the time inside each store (item #acd03b8a
   });
 
   it('throws the refusal of an explicit --from store that holds none, browsing nothing', async () => {
-    mockResolveSnapshotAt.mockRejectedValue(new ValidationError('no snapshot at or before'));
+    mockFind.mockRejectedValue(new ValidationError('no snapshot at or before'));
 
     await expect(run(['browse', 'shop', '--at', AT, '--from', 'eu-west'])).rejects.toBeInstanceOf(
       ValidationError

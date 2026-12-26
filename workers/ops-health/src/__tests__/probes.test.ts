@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { covers, type CtAnswer, lookupCt, type ProbeDeps, runProbe } from '../probes';
+import { type CtAnswer, covers, lookupCt, type ProbeDeps, runProbe } from '../probes';
 import type { ProbeTarget } from '../targets';
 import { fakeFetch, fakeSocket, T0 } from './helpers';
 
@@ -240,6 +240,16 @@ describe('https and health-endpoint', () => {
       deps({ fetch: fakeFetch(() => new Response('', { status: 301 })).fn })
     );
     expect(redirect.state).toBe('red');
+  });
+
+  it('session-gate is green on 401 and red on the 500 of a throwing middleware or a 200', async () => {
+    const target = { id: 'g', kind: 'session-gate', host: 'api.example.test' };
+    const answer = async (status: number) =>
+      (await runProbe(target, deps({ fetch: fakeFetch(() => new Response('', { status })).fn })))
+        .state;
+    expect(await answer(401)).toBe('green');
+    expect(await answer(500)).toBe('red');
+    expect(await answer(200)).toBe('red');
   });
 
   it('an unreachable endpoint is red', async () => {

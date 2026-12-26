@@ -41,10 +41,16 @@ const activeLabels: Record<string, string> = {
   network_floor: 'Reading used network IDs',
   machine_connect: 'Opening machine connection',
   step_claim: 'Claiming job steps',
+  renet_run: 'Running on the machine',
   backup_schedule: 'Reconciling backup schedule',
   post_up: 'Running post-up tasks',
   fork_up: 'Bringing fork up',
 };
+
+/** The entry of a table under `key`; a key that is only the name of an inherited property has none. */
+function own<T>(table: Record<string, T>, key: string): T | undefined {
+  return Object.hasOwn(table, key) ? table[key] : undefined;
+}
 
 /** Labels shown when step completes (checkmark). */
 const doneLabels: Record<string, string> = {
@@ -83,6 +89,7 @@ const doneLabels: Record<string, string> = {
   network_floor: 'Used network IDs read',
   machine_connect: 'Machine connection opened',
   step_claim: 'Job steps claimed',
+  renet_run: 'Ran on the machine',
   backup_schedule: 'Backup schedule reconciled',
   post_up: 'Post-up tasks done',
   fork_up: 'Fork brought up',
@@ -136,12 +143,12 @@ export function formatStepDuration(ms: number): string {
 
 /** Get human label for a step in progress (spinner). */
 export function getActiveLabel(name: string): string {
-  return activeLabels[name] ?? name;
+  return own(activeLabels, name) ?? name;
 }
 
 /** Get human label for a completed step (checkmark). */
 export function getDoneLabel(name: string): string {
-  return doneLabels[name] ?? name;
+  return own(doneLabels, name) ?? name;
 }
 
 /**
@@ -150,6 +157,8 @@ export function getDoneLabel(name: string): string {
  */
 export function getDoneText(name: string, detail?: string): string {
   if (detail === STEP_FAILED_DETAIL) return getFailedLabel(name);
+  const outcome = detail ? own(own(outcomeLabels, name) ?? {}, detail) : undefined;
+  if (outcome) return outcome;
   const label = getDoneLabel(name);
   return detail && detail !== PARALLEL_STEP_DETAIL ? `${label}: ${detail}` : label;
 }
@@ -161,6 +170,14 @@ export function getDoneText(name: string, detail?: string): string {
  */
 export const STEP_FAILED_DETAIL = 'failed';
 
+/** The detail of a `renet_provision` step that uploaded nothing: a hold (REDIACC_NO_PROVISION=1) kept the machine's renet, or it already ran this build. */
+export const RENET_UNCHANGED_DETAIL = 'unchanged';
+
+/** Done labels that replace the step's own when its detail names an outcome. */
+const outcomeLabels: Record<string, Record<string, string>> = {
+  renet_provision: { [RENET_UNCHANGED_DETAIL]: 'Renet left unchanged' },
+};
+
 /** Labels shown when a step ended in failure. */
 const failedLabels: Record<string, string> = {
   compose_up: 'Service start failed',
@@ -168,12 +185,13 @@ const failedLabels: Record<string, string> = {
 
 /** Human label for a step that ended in failure. */
 function getFailedLabel(name: string): string {
-  return failedLabels[name] ?? `${getActiveLabel(name)} failed`;
+  return own(failedLabels, name) ?? `${getActiveLabel(name)} failed`;
 }
 
-/** A step's label in the end-of-command summary: the failed label for a failed step. */
+/** A step's label in the end-of-command summary: the failed or outcome label where its detail names one. */
 function stepSummaryLabel(step: { name: string; detail?: string }): string {
-  return step.detail === STEP_FAILED_DETAIL ? getFailedLabel(step.name) : getDoneLabel(step.name);
+  if (step.detail === STEP_FAILED_DETAIL) return getFailedLabel(step.name);
+  return own(own(outcomeLabels, step.name) ?? {}, step.detail ?? '') ?? getDoneLabel(step.name);
 }
 
 /** The live line for a finished step: a check mark, or a cross for a failed one. */
@@ -187,6 +205,71 @@ export function getDoneLine(name: string, detail?: string): string {
   return detail === PARALLEL_STEP_DETAIL
     ? `${getDoneLabel(name)} (${detail})`
     : getDoneText(name, detail);
+}
+
+/** A byte count as `512 B`, `1.5 KiB`, `3.2 MiB`. */
+function formatBytes(bytes: number): string {
+  const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return unit === 0 ? `${Math.round(value)} B` : `${value.toFixed(1)} ${units[unit]}`;
+}
+
+/** The counts of a `step_progress` event (PLAN-run-animations D3); every one is real or absent. */
+export interface StepProgressFields {
+  name?: string;
+  bytes_done?: number;
+  bytes_total?: number;
+  items_done?: number;
+  items_total?: number;
+  rate_bps?: number;
+}
+
+/**
+ * The live line of a `step_progress` event: the step's label, then the bytes or items done of the
+ * total and the rate. A count the event does not carry is left out, never guessed.
+ */
+export function formatStepProgressLine(event: StepProgressFields): string {
+  const parts: string[] = [];
+  if (event.bytes_done !== undefined) {
+    parts.push(
+      event.bytes_total === undefined
+        ? formatBytes(event.bytes_done)
+        : `${formatBytes(event.bytes_done)} of ${formatBytes(event.bytes_total)}`
+    );
+  }
+  if (event.items_done !== undefined) {
+    parts.push(
+      event.items_total === undefined
+        ? `${event.items_done} items`
+        : `${event.items_done} of ${event.items_total} items`
+    );
+  }
+  if (event.rate_bps !== undefined) parts.push(`${formatBytes(event.rate_bps)}/s`);
+  const label = getActiveLabel(event.name ?? '');
+  return parts.length > 0 ? `${label}: ${parts.join(', ')}` : `${label}...`;
+}
+
+/** The fields of a `step_retry` event. */
+export interface StepRetryFields {
+  name?: string;
+  attempt?: number;
+  max_attempts?: number;
+  reason?: string;
+}
+
+/** The live line of a `step_retry` event: the label, the attempt now starting and why the last one failed. */
+export function formatStepRetryLine(event: StepRetryFields): string {
+  const attempt =
+    event.attempt === undefined
+      ? 'retrying'
+      : `attempt ${event.attempt}${event.max_attempts === undefined ? '' : ` of ${event.max_attempts}`}`;
+  const reason = event.reason ? ` (${event.reason})` : '';
+  return `${getActiveLabel(event.name ?? '')}: ${attempt}${reason}`;
 }
 
 // --------------------------------------------------------------------------- End-of-command timing summary: proportional bars + waterfall.

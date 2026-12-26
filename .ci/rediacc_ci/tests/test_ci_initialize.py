@@ -16,12 +16,13 @@ THE PATH IS A CLOSED LIST. `<root>/bin` holds the fakes; `<tmp>/minbin` holds sy
 
 WHAT IS NORMALISED. Two of the twin's exits are bash's own diagnostics, which begin `<program>: line <N>:`. The program NAME necessarily differs between a `.sh` and a module, so `strip_prog` replaces that one token; the LINE NUMBERS are compared, because a drifting line number is exactly the silent failure the pins exist to catch.
 
-The K=5 ledger is `.ci/shadow/w7p6-initialize.observations.jsonl`
-(`npx tsx scripts/lib/shadow-gate.ts --pair w7p6-initialize --assert --k 5`).
+The K=5 ledger is the ledger (deleted in commit:936280cd35)
+(the shadow gate (commit:bf054adcd4)).
 """
 
 from __future__ import annotations
 
+import ast
 import importlib
 import inspect
 import os
@@ -29,6 +30,7 @@ import re
 import shlex
 import shutil
 import stat
+import subprocess
 from typing import TYPE_CHECKING, TypedDict, Unpack
 
 from rediacc_ci.ci import generate_tag
@@ -970,6 +972,66 @@ def test_submodule_init_runs_when_the_sentinel_is_missing(tmp_path: pathlib.Path
     assert "✓ Submodules initialized successfully" in old[2]
     assert "git submodule update --init --recursive private/" in files["old_calls"]
     assert_identical(old, new, files)
+
+
+def test_real_git_passes_over_a_submodule_the_global_config_skips(tmp_path: pathlib.Path) -> None:
+    """`ci.yml` sets `submodule.private/ai-lab.update none` globally because its App token cannot read that repository. The module names the parent directory (`private/`), so the setting is proven with the real git and the module's own argv, against a remote that is gone."""
+    call = next(
+        node
+        for node in ast.walk(ast.parse(inspect.getsource(port)))
+        if isinstance(node, ast.List)
+        and [getattr(e, "value", None) for e in node.elts][:3] == ["git", "submodule", "update"]
+    )
+    argv = ast.literal_eval(call)
+    env = {
+        **{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
+        "GIT_CONFIG_GLOBAL": str(tmp_path / "gitconfig"),
+        "GIT_CONFIG_NOSYSTEM": "1",
+    }
+
+    def git(cwd: pathlib.Path, *args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["git", *args], cwd=cwd, env=env, capture_output=True, text=True, check=False
+        )
+
+    def must(cwd: pathlib.Path, *args: str) -> None:
+        result = git(cwd, *args)
+        assert result.returncode == 0, result.stderr
+
+    for key, value in (
+        ("user.email", "t@example.com"),
+        ("user.name", "t"),
+        ("protocol.file.allow", "always"),
+    ):
+        must(tmp_path, "config", "--global", key, value)
+    for name in ("renet", "ai-lab", "super"):
+        must(tmp_path, "init", "-q", name)
+    for name in ("renet", "ai-lab"):
+        (tmp_path / name / "f").write_text(name)
+        must(tmp_path / name, "add", "f")
+        must(tmp_path / name, "commit", "-q", "-m", "one")
+        must(
+            tmp_path / "super",
+            "submodule",
+            "add",
+            "-q",
+            str(tmp_path / name),
+            "private/%s" % name,
+        )
+    must(tmp_path / "super", "commit", "-q", "-m", "two")
+    (tmp_path / "ai-lab").rename(tmp_path / "gone")
+
+    must(tmp_path, "clone", "-q", "super", "plain")
+    refused = git(tmp_path / "plain", *argv[1:])
+    assert refused.returncode != 0
+    assert "private/ai-lab" in refused.stderr
+
+    must(tmp_path, "config", "--global", "submodule.private/ai-lab.update", "none")
+    must(tmp_path, "clone", "-q", "super", "skipping")
+    admitted = git(tmp_path / "skipping", *argv[1:])
+    assert admitted.returncode == 0, admitted.stderr
+    assert (tmp_path / "skipping/private/renet/f").is_file()
+    assert not (tmp_path / "skipping/private/ai-lab/f").exists()
 
 
 def test_a_failing_submodule_update_stops_the_run(tmp_path: pathlib.Path) -> None:

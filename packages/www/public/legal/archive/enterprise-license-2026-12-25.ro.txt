@@ -1,0 +1,73 @@
+Licența software Enterprise
+Data intrării în vigoare: 28 ianuarie 2027
+
+1. Domeniul de aplicare și Formularul de Comandă
+
+Această Licență software Enterprise („Licența”) se aplică Abonamentelor Enterprise cumpărate de la Rediacc OÜ („Rediacc”) sau printr-un partener autorizat Rediacc pe baza unui Formular de Comandă. Licența, Formularul de Comandă și Termenii și condițiile <https://www.rediacc.com/ro/terms-of-service> formează împreună contractul pentru Abonamentul respectiv. Dacă acestea se contrazic, prevalează Formularul de Comandă, apoi această Licență, apoi Termenii și condițiile. Această Licență este redactată în limba engleză. Traducerile sunt oferite numai pentru comoditate. Dacă o traducere diferă de versiunea în limba engleză, prevalează versiunea în limba engleză.
+
+Atunci când un Abonament Enterprise este cumpărat printr-un partener, tarifele și condițiile de plată se convin între Client și partener, iar drepturile și restricțiile de licență sunt acordate de Rediacc în temeiul acestei Licențe.
+
+2. Definiții
+
+- „Software Licențiat” înseamnă Software-ul On-Premise, inclusiv software-ul serverului de conturi găzduit propriu pentru rularea unor funcții ale Platformei pe infrastructura proprie a Clientului, sub formă de cod obiect, împreună cu actualizările furnizate de Rediacc.
+- „Limita de Sisteme” înseamnă numărul de Sisteme pe care Abonamentul îl acoperă în temeiul Secțiunii 6.5 din Termeni și condiții, astfel cum este indicat în Formularul de Comandă, sau două sute (200) dacă nu este indicat niciun număr.
+- „Durata Abonamentului” înseamnă perioada indicată în Formularul de Comandă, inclusiv reînnoirile.
+- „Partener” înseamnă un revânzător sau un furnizor de servicii autorizat de Rediacc să vândă Abonamente Enterprise.
+
+3. Acordarea licenței
+
+Sub rezerva acestei Licențe și a plății tarifelor, Rediacc acordă Clientului, pe Durata Abonamentului, o licență neexclusivă, netransferabilă și fără drept de sublicențiere, de a instala și utiliza Software-ul Licențiat pe infrastructura pe care Clientul o deține sau o controlează, în Limita de Sisteme, exclusiv pentru scopurile comerciale interne ale Clientului și ale entităților sale afiliate. Colaboratorii pot utiliza Software-ul Licențiat în numele Clientului, iar Clientul răspunde pentru ei.
+
+4. Restricții
+
+Se aplică restricțiile din Termeni și condiții. În plus, Clientul nu va depăși Limita de Sisteme decât în măsura permisă de Secțiunea 12, nu va rula serverul de conturi găzduit propriu pentru altcineva în afară de Client și entitățile sale afiliate și nu va furniza Software-ul Licențiat unor terți ca serviciu găzduit sau administrat, cu excepția cazului în care Formularul de Comandă permite expres acest lucru.
+
+5. Livrare, fișiere de licență și validare
+
+Rediacc livrează Software-ul Licențiat pe cale electronică. Licențele sunt fișiere semnate pe care Software-ul Licențiat le validează, inclusiv offline. Un server de conturi găzduit propriu funcționează în baza propriei licențe și înregistrează acceptarea contractului Clientului prin Formularul de Comandă, nu prin fluxul de acceptare online al Platformei.
+
+6. Asistență și actualizări
+
+Rediacc sau Partenerul furnizează asistență și actualizări la nivelul indicat în Formularul de Comandă. Dacă nu este indicat niciun nivel, asistența se acordă prin e-mail în zilele lucrătoare (Secțiunea 1 din Termeni și condiții), iar actualizările pentru Software-ul Licențiat sunt puse la dispoziție pe Durata Abonamentului.
+
+7. Tarife și plată
+
+Tarifele, facturarea și condițiile de plată sunt indicate în Formularul de Comandă. Dacă Formularul de Comandă nu prevede altfel, facturile se plătesc în termen de treizeci (30) de zile, tarifele nu includ taxele și impozitele, iar tarifele pentru Durata Abonamentului nu pot fi anulate și nu sunt rambursabile, cu excepția cazurilor prevăzute de această Licență sau de Termeni și condiții.
+
+8. Proprietate
+
+Rediacc și licențiatorii săi dețin, sau au dreptul de a acorda în licență, Software-ul Licențiat și toate drepturile de proprietate intelectuală asupra acestuia. Software-ul Licențiat este acordat în licență, nu vândut, și nu se acordă niciun drept în afară de cele prevăzute expres în această Licență.
+
+9. Garanție limitată
+
+Rediacc garantează că, timp de nouăzeci (90) de zile de la livrare, Software-ul Licențiat va fi conform în mod substanțial cu Documentația sa. Unica măsură corectivă a Clientului în cazul încălcării acestei garanții este ca Rediacc să corecteze neconformitatea sau, dacă Rediacc nu poate face acest lucru într-un termen rezonabil, ca oricare dintre părți să rezilieze Abonamentul afectat și ca Rediacc să ramburseze tarifele plătite în avans pentru Durata Abonamentului rămasă.
+
+CU EXCEPȚIA ACESTEI GARANȚII LIMITATE, SOFTWARE-UL LICENȚIAT ESTE FURNIZAT „CA ATARE”, IAR EXCLUDEREA GARANȚIILOR DIN TERMENI ȘI CONDIȚII SE APLICĂ. Paragraful „Ce rămâne în sarcina Rediacc” din Secțiunea 12 din Termeni și condiții, referitor la Asistentul AI, se aplică și aici, inclusiv după cele 90 de zile, în limita Secțiunii 10 din această Licență.
+
+10. Limitarea răspunderii
+
+Răspunderea totală a fiecărei părți care decurge din această Licență sau are legătură cu aceasta este limitată la tarifele plătite sau datorate pentru Abonament în temeiul Formularului de Comandă în cele douăsprezece (12) luni anterioare evenimentului care dă naștere pretenției, cu excepția cazului în care Formularul de Comandă stabilește o altă sumă. Secțiunea 19.4 din Termeni și condiții se aplică acestei sume, așa cum prevede Secțiunea 19.6 din Termeni și condiții. Acest plafon nu se aplică răspunderii menționate în Secțiunea 19.5 din Termeni și condiții. De asemenea, el nu limitează obligația Clientului de a plăti tarifele și prețul pentru utilizarea fără licența necesară în temeiul Secțiunii 8.5 din Termeni și condiții.
+
+11. Apărarea în caz de încălcare a drepturilor
+
+Obligația de apărare a Rediacc în caz de încălcare a drepturilor, prevăzută în Termeni și condiții, se aplică Software-ului Licențiat.
+
+12. Verificare
+
+Serverul de conturi găzduit de Rediacc numără Sistemele. Un server de conturi găzduit propriu, cu sau fără conexiune la Rediacc, ține singur această evidență și nu o raportează către Rediacc. La o cerere rezonabilă, cel mult o dată pe an, Clientul va confirma în scris numărul Sistemelor sale. Dacă se numără mai multe Sisteme decât acoperă Limita de Sisteme, se aplică Secțiunea 6.5 din Termeni și condiții. Aceasta nu constituie o încălcare și nu generează prin ea însăși niciun tarif. Dacă Clientul are nevoie de o Limită de Sisteme mai mare, părțile convin un Formular de Comandă modificat. Dacă Clientul nu răspunde după două mementouri, trimise la un interval de cel puțin treizeci (30) de zile, al doilea fiind trimis și persoanei de contact pentru contracte din Formularul de Comandă, Rediacc poate refuza licențe suplimentare, modificări ale Formularului de Comandă și o nouă Durată a Abonamentului până când primește răspunsul. Până atunci, Rediacc poate, de asemenea, să emită certificatul serverului de conturi al Clientului pentru o perioadă mai scurtă, dar de cel puțin treizeci (30) de zile de fiecare dată. Depozitele în funcțiune, reînnoirile licențelor și backupurile continuă. Tăcerea în sine nu constituie o încălcare, iar un răspuns corectat nu are nicio consecință. Un răspuns fals dat intenționat constituie o încălcare semnificativă. Se aplică și Secțiunea 21(4) din Termeni și condiții.
+
+13. Durată și încetare
+
+Această Licență se aplică pe Durata Abonamentului. Oricare dintre părți o poate rezilia pentru o încălcare semnificativă care nu este remediată în termen de treizeci (30) de zile de la o notificare în formă de text. La expirare sau încetare, Clientul utilizează Software-ul Licențiat numai în măsura în care planul Free sau Secțiunea 21 din Termeni și condiții încă permite acest lucru și, la cerere, șterge fișierele de licență de care nu are nevoie în acest scop. Clientul poate menține în funcțiune serverul de conturi găzduit propriu pentru a-și citi și exporta datele. Secțiunea 21 din Termeni și condiții se aplică și aici pentru o suspendare, pentru o obiecție și pentru o încetare dintr-un motiv grav. O factură neplătită emisă de Rediacc Clientului nu duce la încetarea Abonamentului după cele șapte (7) zile din Secțiunea 7.5 din Termeni și condiții; se aplică în schimb Secțiunea 21 din Termeni și condiții.
+
+14. Export, legea aplicabilă și dispoziții generale
+
+Dispozițiile din Termeni și condiții privind controlul exporturilor, legea aplicabilă, soluționarea litigiilor și dispozițiile generale se aplică acestei Licențe, cu excepția cazului în care Formularul de Comandă stabilește alte condiții. Secțiunea privind arbitrajul din Termeni și condiții se aplică numai Clienților al căror sediu principal de activitate se află în Statele Unite.
+
+15. Sursa acestei Licențe
+
+Părți din această Licență sunt adaptate din Common Paper Software License Agreement Standard Terms Version 1.1 (commonpaper.com/standards/software-license-agreement/1.1 <https://commonpaper.com/standards/software-license-agreement/1.1>), publicat de Common Paper, Inc. sub licența Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Textul a fost modificat: este restructurat, scurtat și adaptat la Servicii. Common Paper, Inc. nu aprobă această Licență.
+
+Aveți întrebări?
+
+Pentru întrebări despre licențierea Enterprise sau pentru a solicita un Formular de Comandă, contactați-ne la contact@rediacc.com <mailto:contact@rediacc.com>.

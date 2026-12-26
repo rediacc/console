@@ -5,6 +5,7 @@
 import { BACKUP_DEFAULTS } from '@rediacc/shared/config';
 import { t } from '../i18n/index.js';
 import { parseRetentionSpec, RetentionSpecError } from '../services/backup/backup-retention.js';
+import type { ScheduledStrategy } from '../services/backup/backup-schedule-targets.js';
 import {
   bandwidthToBytesPerSecond,
   destinationTarget,
@@ -108,7 +109,9 @@ export function parseRepoFilter(raw: string): string[] | undefined {
     .split(',')
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
-  return list.length > 0 ? list : undefined;
+  // `name:*` is stored behind its bare name, because the retention and replication pushes match a family by that name.
+  const stored = list.flatMap((ref) => (ref.endsWith(':*') ? [ref.slice(0, -2), ref] : [ref]));
+  return stored.length > 0 ? [...new Set(stored)] : undefined;
 }
 
 /** `--retention` to the stored policy; `none` or an empty value clears it. */
@@ -123,7 +126,7 @@ export function parseRetentionOption(raw: string): BackupStrategyConfig['retenti
   }
 }
 
-type StrategyUpdate = Partial<BackupStrategyConfig>;
+type StrategyUpdate = Partial<ScheduledStrategy>;
 
 /** The upload, read and CPU caps. All validated here, at set time: an unparseable value stored now would only surface later as an unschedulable strategy. */
 function applyCapOptions(
@@ -184,6 +187,7 @@ export function buildStrategyUpdate(
     cpuLimit?: string;
     include?: string;
     exclude?: string;
+    includeForks?: boolean;
     retention?: string;
   },
   enabled: boolean | undefined
@@ -199,5 +203,7 @@ export function buildStrategyUpdate(
   if (enabled !== undefined) u.enabled = enabled;
   applyCapOptions(u, opts);
   applyRepoFilters(u, opts);
+  // Off is the default, so it is stored as an absent key.
+  if (opts.includeForks !== undefined) u.includeForks = opts.includeForks || undefined;
   return u;
 }

@@ -29,9 +29,22 @@ THE GRAMMAR, mirrored from `.claude/hooks/stop/wl_review.py` `RESOLUTION_RES` an
 
 A WAIVER IS TRUSTED ON ITS GRAMMAR. The `ASKED:` minute is matched against the lead transcript by the mark verb, which a runner cannot do; the hand-edit guards are what stop a self-written waiver. So every waiver is PRINTED, in the output and in `$GITHUB_STEP_SUMMARY`, where a reader of the PR sees it.
 
+A RECORD OF A COMMIT THAT IS NOT ON THE BRANCH IS NOT JUDGED, AND IS PRINTED (PLAN-local-load-github-feed.md LG10). The directory also holds the records of lease commits, reviewed in their lease before they land and committed beside the branch's own. Until one lands, its findings are about code the branch does not hold: on 2026-12-09, 5 of the 10 refusals of branch 1121-1 sat on commits in unlanded leases (d778be9d-508, -808, -909) or on a commit no tree held any more (320e4216), and they stopped every ci:quick preflight while nothing on the branch was wrong. A `Repo: console` record is judged when its commit is on the branch by any of the three ways a console commit reaches it here: its sha is in `merge-base..HEAD`, a commit there carries `(cherry picked from commit <sha>)` (how a lease lands, `git cherry-pick -x`), or a commit there has the record's subject (a rebase keeps it; a record's title is cut at 160 characters, so the test is a prefix). Every other record is listed as NOT ON THIS BRANCH on every run, with its open findings counted, and comes back under judgment the moment its commit lands. A submodule's record (any other `Repo:`), a record with no subject, and every record when the base does not resolve are judged as before. MEASURED on 1121-1 the same day: of 3002 console records, 35 matched none of the three, and none of those 35 carried a `Patch-Id:` equal to one of the 6769 commits of the range (`git patch-id --stable`, a 60 s pass the gate does not repeat), so the cheap test drops nothing the patch-id would have kept.
+
 WHAT A GREEN DOES NOT MEAN. It does not mean every commit is covered by a record: per-commit coverage (patch-id matching across rebases) stays with `wl_review.py --check` and the push guard. Rule iv only refuses the case where the directory holds nothing at all.
 
 EXIT CODES: 0 clean, 1 a refusal, 2 CANNOT RUN (a pull_request run with no head ref, an unreadable config, no base to measure rule iv against while the directory is empty, or a failed control). A local run on `main` or a detached HEAD prints "not a PR branch: nothing to judge" and exits 0.
+
+---- gate ----
+step: Review resolutions
+needs: none
+selftest: true
+lane: quality-branch
+why: a `deferred` resolution counted as resolved in every local reader and no CI step
+     read resolutions at all, so 1007-1 merged as PR #599 carrying a deferral. Operator
+     ruling 2026-10-08: a finding is fixed before merge, always; the one escape is an
+     operator-ruled waiver with an ASKED: minute.
+---- end gate ----
 """
 
 from __future__ import annotations
@@ -47,12 +60,12 @@ import sys
 import tempfile
 from typing import TYPE_CHECKING
 
-from rediacc_ci import controls
+from rediacc_ci import controls, paths
 from rediacc_ci.review import review_table
 from rediacc_ci.review.pr_labels import branch_slug
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping
+    from collections.abc import Callable, Iterable, Mapping
 
 CONFIG_REL = ".ci/config/commit-review.json"
 REVIEWS_REL = review_table.REVIEWS_REL
@@ -253,6 +266,100 @@ def parse_log(out: str) -> list[Commit]:
     return commits
 
 
+PICKED_RE = re.compile(r"\(cherry picked from commit ([0-9a-f]{40})\)")
+
+
+@dataclasses.dataclass
+class History:
+    """What `merge-base..HEAD` says about which commits a record may describe (module docstring, NOT ON THE BRANCH)."""
+
+    shas: set[str]
+    picked: set[str]
+    subjects: list[str]
+    # The commit object's own subject for a sha, None when it is no commit object. git is the witness, never the record file.
+    subject_of: Callable[[str], str | None] | None = None
+
+
+def parse_history(out: str) -> History:
+    """`git log --format=%H%x1f%s%x1f%b%x1e` output. Pure."""
+    h = History(set(), set(), [])
+    for raw in out.split("\x1e"):
+        chunk = raw.strip("\n")
+        if not chunk:
+            continue
+        sha, _, rest = chunk.partition("\x1f")
+        subject, _, body = rest.partition("\x1f")
+        h.shas.add(sha)
+        h.subjects.append(subject)
+        h.picked.update(PICKED_RE.findall(body))
+    return h
+
+
+def branch_history(root: pathlib.Path, base: str) -> History | None:
+    """The History of the non-merge commits of `merge-base(base, HEAD)..HEAD`, or None when the base does not resolve."""
+    rc, mb = _git(root, "merge-base", base, "HEAD")
+    if rc != 0 or not mb.strip():
+        return None
+    rc, out = _git(
+        root, "log", "--no-merges", "--format=%H%x1f%s%x1f%b%x1e", "%s..HEAD" % mb.strip()
+    )
+    if rc != 0:
+        return None
+    hist = parse_history(out)
+
+    def subject_of(sha: str) -> str | None:
+        # Lazy fetch off: in quality-branch's blob:none clone a reviewed commit that is not on the branch is absent, and git asked GitHub for each of 1,414 of them, one round trip per sha (2026-12-24). Absent is the answer, and None judges the record.
+        rc2, got = _git(
+            root,
+            "log",
+            "-1",
+            "--format=%s",
+            "%s^{commit}" % sha,
+            "--",
+            env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
+        )
+        return got.strip("\n") if rc2 == 0 and re.fullmatch(r"[0-9a-f]{40}", sha) else None
+
+    hist.subject_of = subject_of
+    return hist
+
+
+def without_subject_witness(hist: History) -> History:
+    """`hist` with no git subject lookup, the case where nothing can vouch for a record's title."""
+    return dataclasses.replace(hist, subject_of=None)
+
+
+def on_branch(rec: review_table.Record, hist: History | None) -> bool:
+    """Whether `rec` describes a commit the branch holds, or cannot be shown not to (module docstring, NOT ON THE BRANCH). Pure."""
+    if hist is None or rec.repo != "console" or not rec.subject:
+        return True
+    if rec.sha in hist.shas or rec.sha in hist.picked:
+        return True
+    # Off the range: set aside only when git confirms the sha is a commit whose own subject carries the record's title, so an edited Commit: line or title is judged (fail closed).
+    own = hist.subject_of(rec.sha) if hist.subject_of else None
+    if own is None or not own.startswith(rec.subject):
+        return True
+    return any(s.startswith(rec.subject) for s in hist.subjects)
+
+
+def elsewhere_lines(rel: str, recs: list[review_table.Record], block_at: str) -> list[str]:
+    """The NOT ON THIS BRANCH list: every record set aside, with its open and blocking findings counted. Pure."""
+    out: list[str] = []
+    for rec in recs:
+        held = judge([rec], block_at)
+        out.append(
+            "  NOT ON THIS BRANCH %s/%s (%s): %d open finding(s), %d blocking; judged once it lands"
+            % (
+                rel,
+                rec.file or rec.sha,
+                _clip(rec.subject, 80),
+                held.counts.get("open", 0),
+                len(held.blocking),
+            )
+        )
+    return out
+
+
 def branch_commits(root: pathlib.Path, base: str) -> list[Commit] | None:
     """The non-merge commits of `merge-base(base, HEAD)..HEAD`, or None when the base does not resolve."""
     rc, mb = _git(root, "merge-base", base, "HEAD")
@@ -425,10 +532,13 @@ def run(root: pathlib.Path, env: Mapping[str, str]) -> int:
         return 0
     block_at, epoch = load_config(root)
     branch = tgt.branch
-    v = judge(review_table.load_records(root, branch), block_at)
-
     base_name = (env.get("GITHUB_BASE_REF") or "").strip() or "main"
     base = "origin/%s" % base_name
+    records = review_table.load_records(root, branch)
+    hist = branch_history(root, base)
+    elsewhere = [r for r in records if not on_branch(r, hist)]
+    v = judge([r for r in records if on_branch(r, hist)], block_at)
+
     commits = branch_commits(root, base)
     reviewable = None if commits is None else sum(1 for c in commits if is_reviewable(c, epoch))
     if commits is None and v.records == 0:
@@ -443,6 +553,18 @@ def run(root: pathlib.Path, env: Mapping[str, str]) -> int:
     print("review resolutions: block_at=%s, base=%s" % (block_at, base))
     for line in report(branch, v, reviewable, vacuous):
         print(line)
+    rel = "%s/%s" % (REVIEWS_REL, branch_slug(branch))
+    for line in elsewhere_lines(rel, elsewhere, block_at):
+        print(line)
+    print(
+        "  %d record(s) not on this branch (an unlanded lease commit, or one no tree holds), listed above; %s"
+        % (
+            len(elsewhere),
+            "every record judged: the base does not resolve"
+            if hist is None
+            else "judged once landed",
+        )
+    )
     summary_path = env.get("GITHUB_STEP_SUMMARY")
     if summary_path:
         with open(summary_path, "a", encoding="utf-8") as fh:
@@ -533,7 +655,7 @@ def _fixture_repo(tmp: pathlib.Path) -> pathlib.Path:
 @controls.git_isolated
 def selftest() -> int:
     """Both directions on every rule, plus the git walk rule iv depends on."""
-    ctl = controls.Controls("review-resolutions", floor=41)
+    ctl = controls.Controls("review-resolutions", floor=54)
 
     for text, want in SELFTEST_RESOLUTIONS:
         ctl.check("grammar: %r" % text[:40], kind_of(text), want)
@@ -605,6 +727,65 @@ def selftest() -> int:
     )
     ctl.check("an empty record set is zero records", judge([], "high").records, 0)
 
+    # NOT ON THE BRANCH: both directions of every way a console commit reaches the branch.
+    long_subject = "feat(y): " + "z" * 200
+    hist = History(
+        shas={"a" * 40},
+        picked={"d" * 40},
+        subjects=["fix(x): on the branch", long_subject],
+        subject_of={"c" * 40: "fix(z): only in a lease"}.get,
+    )
+
+    def rec(sha: str, subject: str, repo: str = "console") -> review_table.Record:
+        return review_table.Record(sha=sha, subject=subject, repo=repo, file="r.md")
+
+    lease = "c" * 40
+    ctl.falsy(
+        "not on the branch: an unlanded lease commit's record is set aside",
+        on_branch(rec(lease, "fix(z): only in a lease"), hist),
+    )
+    ctl.truthy(
+        "on the branch (control): its sha is in the range", on_branch(rec("a" * 40, "x"), hist)
+    )
+    ctl.truthy("on the branch: landed by cherry-pick -x", on_branch(rec("d" * 40, "x"), hist))
+    ctl.truthy(
+        "on the branch: rebased, the same subject",
+        on_branch(rec(lease, "fix(x): on the branch"), hist),
+    )
+    ctl.truthy(
+        "on the branch: a 160-character title is a prefix of the subject",
+        on_branch(rec(lease, long_subject[:160]), hist),
+    )
+    ctl.truthy(
+        "a submodule record is always judged",
+        on_branch(rec(lease, "fix(z): only in a lease", repo="private/account"), hist),
+    )
+    ctl.truthy(
+        "an unresolvable base judges every record",
+        on_branch(rec(lease, "fix(z): only in a lease"), None),
+    )
+    ctl.truthy("a record with no subject is judged", on_branch(rec(lease, ""), hist))
+    ctl.truthy(
+        "an edited Commit: line (no such commit object) is judged, not set aside",
+        on_branch(rec("9" * 40, "fix(z): only in a lease"), hist),
+    )
+    ctl.truthy(
+        "an edited title (the sha's own subject differs) is judged, not set aside",
+        on_branch(rec(lease, "fix(q): a title edited in the record"), hist),
+    )
+    ctl.truthy(
+        "no git witness at all is judged",
+        on_branch(rec(lease, "fix(z): only in a lease"), without_subject_witness(hist)),
+    )
+    parsed = parse_history(
+        "%s\x1ffix(z): landed\x1fbody\n\n(cherry picked from commit %s)\n\x1e\n" % ("e" * 40, lease)
+    )
+    ctl.check(
+        "history: the -x trailer of a landed commit is read",
+        (parsed.shas, parsed.picked, parsed.subjects),
+        ({"e" * 40}, {lease}, ["fix(z): landed"]),
+    )
+
     ctl.check(
         "target: a head ref wins", target({"GITHUB_HEAD_REF": "1008-1"}, "main").branch, "1008-1"
     )
@@ -651,6 +832,17 @@ def selftest() -> int:
             branch_commits(repo, "origin/nope"),
             None,
         )
+        walked = branch_history(repo, "origin/main")
+        ctl.check(
+            "git walk: the history holds the three branch subjects",
+            sorted(walked.subjects) if walked else None,
+            ["agent/reviews/feat/x.md", "src/a.py", "src/old.py"],
+        )
+        ctl.check(
+            "git walk: an absent base gives no history, so every record is judged",
+            branch_history(repo, "origin/nope"),
+            None,
+        )
 
     return 0 if ctl.report() else 1
 
@@ -674,3 +866,12 @@ def main(argv: list[str], *, root: pathlib.Path, env: Mapping[str, str] | None =
     except CannotRunError as exc:
         print("review resolutions: CANNOT RUN (exit 2, not a verdict): %s" % exc, file=sys.stderr)
         return 2
+
+
+if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse(
+        "check_review_resolutions.py", sys.argv[1:], switches=("--selftest",), valued=("--root",)
+    )
+    raise SystemExit(main(sys.argv[1:], root=paths.repo_root()))

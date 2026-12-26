@@ -1,0 +1,52 @@
+name: Enterprise Company Probe
+
+# PLAN-cloud-inventory DI16. Every 15 minutes the registry's active Enterprise companies are read from
+# every region's control database and each company's account host gets the account API smoke
+# (rediacc_ci.enterprise.company_probe): health 200, server-info 200, portal/me 401 and
+# telemetry/config 200. One ops-health ingest entry per company, named enterprise-<masked key> and never
+# carrying the company label or host, then the enterprise-probe liveness entry. A red company is
+# posted, not a failed run; the run fails only when the registry cannot be read in full or a post fails.
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: enterprise-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    name: Enterprise Company Probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/profiler
+        with:
+          runner-label: ubuntu-latest
+
+      - name: Fetch secrets from Bitwarden
+        # LIVE: read by the probe step below.
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            CLOUDFLARE_API_TOKEN > BWS_CLOUDFLARE_API_TOKEN
+            CLOUDFLARE_ACCOUNT_ID > BWS_CLOUDFLARE_ACCOUNT_ID
+            OPS_HEALTH_INGEST_TOKEN > BWS_OPS_HEALTH_INGEST_TOKEN
+
+      - name: Probe every active company host and post the verdicts
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          OPS_HEALTH_INGEST_TOKEN: ${{ env.BWS_OPS_HEALTH_INGEST_TOKEN }}
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.enterprise.company_probe

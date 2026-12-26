@@ -35,6 +35,7 @@ import sys
 import tempfile
 import time
 
+import wl_common
 import wl_models
 import wl_store
 
@@ -277,6 +278,13 @@ def git(repo, *args, stdin=None, timeout=30):
     """(rc, stdout) of one git call; rc 127 when git could not run.
 
     `--no-optional-locks` is load-bearing: every call here is a read, and a plain `git status` (branch_state asks one on every Stop hook, push guard and `--status`) opportunistically rewrites `.git/index` when its stat data is stale, which takes `.git/index.lock`. A `git cherry-pick a b` or a `git commit` of the lead running at that moment dies with `Unable to create '.git/index.lock': File exists` (worklist #65b47fef). The reviewer and the post-bash trigger issue no index-taking call, so this closes the one that is left."""
+    if stdin is None:
+        import wl_core
+
+        if wl_core.git_cacheable(args):
+            # GIT ANSWERS KEYED ON HEAD (wl_core.git_run): branch_state asks the same read-only questions on every stop.
+            got = wl_core.git_run(repo, args, timeout=timeout, opts=("--no-optional-locks",))
+            return (127, "") if got is None else (got[0], wl_core.git_text(got[1]))
     try:
         done = subprocess.run(
             ["git", "--no-optional-locks", "-C", str(repo), *args],
@@ -312,7 +320,16 @@ def repo_from_label(console_root, label):
     if label in ("", "console"):
         return pathlib.Path(console_root)
     path = pathlib.Path(label)
-    return path if path.is_absolute() else pathlib.Path(console_root) / path
+    path = path if path.is_absolute() else pathlib.Path(console_root) / path
+    # A review recorded in a lease names the lease's tree (`.claude/worktrees/<id>/<repo>`); once the lease lands and gc removes it, the same repository is the main checkout's (2026-12-21: findings 5ce8ef5c.1 and 971500d4.1 of lease d778be9d-1682 could not be closed after its landing).
+    parts = path.parts
+    if not path.exists() and ".claude" in parts:
+        i = parts.index(".claude")
+        if parts[i + 1 : i + 2] == ("worktrees",) and len(parts) > i + 3:
+            moved = pathlib.Path(console_root).joinpath(*parts[i + 3 :])
+            if moved.exists():
+                return moved
+    return path
 
 
 def current_branch(repo):
@@ -869,7 +886,15 @@ def parse_ledger(text):
 
 
 def read_ledger(path):
-    """(reviews, errors) for one ledger file; ([], []) when it does not exist."""
+    """(reviews, errors) for one ledger file; ([], []) when it does not exist. One parse per file state and process (`wl_core.file_memo`): a stop read the 4,539-line ledger 29 times. Each caller gets its own lists over shared records, which no reader changes (a ledger review has no finding to mark)."""
+    import wl_core
+
+    reviews, errors = wl_core.file_memo("review-ledger", path, lambda: _read_ledger(path))
+    return list(reviews), list(errors)
+
+
+def _read_ledger(path):
+    """`read_ledger`, parsed from disk."""
     try:
         text = pathlib.Path(path).read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -913,6 +938,76 @@ def append_clean(root, branch, review, line=None):
         os.close(fd)
 
 
+# THE PARSED REVIEW FILES (PR-TASK a43284ad). The 5,400 `<sha40>.md` records of a long branch are read by every stop and change only when one is marked; their parse is kept in the git common dir as `{name: [file_sig, fields]}`, one table per review directory. A record whose stat moved, one the table lacks and every malformed one is parsed again from its file. PARSE_V joins the table's key with the hash of this module's text, so a changed parser never reads an older parser's answer.
+RECORDS_NAME = "rediacc-review-records-%s.json"
+
+
+def _records_path(d):
+    """The table of review directory `d`, or None outside a git checkout."""
+    import wl_core
+
+    dirs = wl_core._repo_git_dirs(d)
+    if dirs is None or not wl_core.read_memo_on():
+        return None
+    return dirs[1] / (
+        RECORDS_NAME % hashlib.sha1(os.path.realpath(d).encode("utf-8")).hexdigest()[:12]
+    )
+
+
+def _parser_id():
+    """The hash of the parser's own text: this module and the class names it checks against."""
+    text = pathlib.Path(__file__).read_bytes() + repr(sorted(_class_names())).encode("utf-8")
+    return hashlib.sha1(text).hexdigest()[:16]
+
+
+def _review_of(fields):
+    """The `Review` a table row holds, or None when the row does not fit the dataclasses."""
+    try:
+        fields = dict(fields)
+        fields["findings"] = [Finding(**f) for f in fields.get("findings") or []]
+        return Review(**fields)
+    except (TypeError, ValueError):
+        return None
+
+
+def _md_records(d):
+    """[(path, review or None, error)] for every `*.md` of review directory `d`, in name order, through the parsed table."""
+    import wl_core
+
+    table_path = _records_path(d)
+    parser = _parser_id() if table_path is not None else ""
+    table: dict = {}
+    moved = False
+    if table_path is not None:
+        with contextlib.suppress(OSError, ValueError):
+            disk = json.loads(table_path.read_text(encoding="utf-8"))
+            if isinstance(disk, dict) and disk.get("parser") == parser:
+                got = disk.get("rows")
+                table = got if isinstance(got, dict) else {}
+    rows, out = {}, []
+    for path in sorted(d.glob("*.md")):
+        sig = wl_core.file_sig(path)
+        row = table.get(path.name)
+        if sig is not None and isinstance(row, list) and len(row) == 2 and row[0] == list(sig):
+            review = _review_of(row[1])
+            if review is not None:
+                rows[path.name] = row
+                out.append((path, review, None))
+                continue
+        moved = True
+        review, err = read_review(path)
+        out.append((path, review, err))
+        if review is not None and sig is not None and wl_core.file_sig(path) == sig:
+            rows[path.name] = [list(sig), dataclasses.asdict(review)]
+    if table_path is not None and (moved or len(rows) != len(table)):
+        with contextlib.suppress(OSError, TypeError, ValueError):
+            write_atomic(
+                table_path,
+                json.dumps({"parser": parser, "rows": rows}, separators=(",", ":")),
+            )
+    return out
+
+
 def dir_records(d):
     """([(path, review)], [(path, error)]) for one review directory: every `*.md`, then every ledger line whose sha has no `.md` (the stricter record wins). A ledger review's path is the ledger itself."""
     d = pathlib.Path(d)
@@ -921,9 +1016,8 @@ def dir_records(d):
     if not d.is_dir():
         return records, malformed
     md_shas = set()
-    for path in sorted(d.glob("*.md")):
+    for path, review, err in _md_records(d):
         md_shas.add(path.stem)
-        review, err = read_review(path)
         if review is None:
             malformed.append((path, err))
             continue
@@ -942,6 +1036,8 @@ def dir_records(d):
 def _pid_is_reviewer(pid):
     try:
         pid = int(pid)
+        if pid <= 0:
+            return False  # kill(0, 0) signals our own group and would read as alive
         os.kill(pid, 0)
     except (TypeError, ValueError, ProcessLookupError, PermissionError, OSError):
         return False
@@ -960,7 +1056,10 @@ def lock_live(sha, now=None):
     """True while a reviewer holds this sha: its pid is a live wl_review, or a spawn is still inside its grace window."""
     try:
         doc = json.loads(lock_path(sha).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return False
+    except (OSError, ValueError) as exc:
+        wl_common.name_failure("wl_review.lock_live", exc, sha[:8])
         return False
     if not isinstance(doc, dict):
         return False
@@ -1031,14 +1130,97 @@ def acquire_slot(cfg, sleep=time.sleep, clock=time.monotonic):
 # --------------------------------------------------------------------------- coverage (section 3.1)
 
 
+_POLICY: list = []
+
+
+def _policy():
+    """This hook tree's own `commit_policy` (the landing-record reader), loaded once by file; None when it cannot be loaded. Read from the file's tree, not from a judged root: a fixture repository carries no `.claude/`."""
+    if not _POLICY:
+        try:
+            _POLICY.append(_load_commit_policy(CONSOLE_ROOT))
+        except Exception as exc:
+            # Loud, not silent: without commit_policy `review_root` answers the main checkout and `base_range` walks the PR-branch commits again.
+            sys.stderr.write(
+                "wl_review: commit_policy could not be loaded (%s: %s); review verbs act on the main checkout\n"
+                % (type(exc).__name__, str(exc)[:160])
+            )
+            _POLICY.append(None)
+    return _POLICY[0]
+
+
+def records_root(root):
+    """The checkout whose `agent/` holds the records for `root`: the main checkout holding `root` when `root` is a lease tree (`wl_core.lease_main`), else `root` itself.
+
+    A LEASE HOLDS NO RECORD (PR-TASK a43284ad, measured 2026-12-19). A lease at `<main>/.claude/worktrees/<id>` never commits `agent/**` (`block_lease_boundary`), so a record written there is stranded. A lease's own copy of this file has its CONSOLE_ROOT in the lease, and a `--run` typed there wrote 9cfa34e9's record and a 255-row security ledger (`wl_reviewsec`) into lease agent-a16795fe912a4c49c; `./run.sh worktree refresh` then refused the lease as dirty. Every entry that reads or writes records (review_root, `--run` and its `--root`, run_review, trigger, verb) passes its root through here. The commit under review is still read from the lease's object store, which the main checkout shares.
+    """
+    import wl_core
+
+    tree = pathlib.Path(root)
+    return wl_core.lease_main(tree) or tree
+
+
+def review_root(project, cwd=None):
+    """The tree whose review records a review verb typed in `cwd` (default: the process's cwd) acts on: the bound tree `cwd` lies in, else `project`.
+
+    TWO TREES, TWO RECORD DIRECTORIES (worklist #edb41f10, measured 2026-11-21). The landing tree holds the PR branch and the main checkout the development branch, and each branch's records live in its own tree's `agent/reviews/<branch>/`. The worklist store resolves to the main checkout from either tree, and the review verbs once resolved there too: `--review-commit` typed in the landing tree committed the development branch's records in the main checkout and left the landing record uncommitted. With no landing record, or a `cwd` in neither bound tree, the answer is `project`, the reading before the binding existed. A `project` that is a lease tree (the lease's own copy of this file) is read as the main checkout holding it (`records_root`), and a `cwd` inside a lease lies inside that main checkout.
+    """
+    project = records_root(project)
+    policy = _policy()
+    try:
+        where = cwd or os.getcwd()
+    except OSError:
+        return pathlib.Path(project)
+    if policy is None:
+        return pathlib.Path(project)
+    try:
+        return pathlib.Path(policy.command_tree(str(project), str(where)))
+    except Exception:
+        return pathlib.Path(project)
+
+
+def landing_base(repo, branch, tip="HEAD"):
+    """`merge-base(<landing branch>, <tip>)` for a branch stacked on the landing tree's PR branch, else "".
+
+    A STACKED DEVELOPMENT BRANCH DOES NOT OWN ITS BASE'S COMMITS (worklist #688c7385, measured 2026-11-21). The development branch is cut from the PR branch, so `merge-base(origin/main, tip)..tip` walked every PR-branch commit too: after the stacked cut four commits reviewed on 1104-1 were reviewed again into agent/reviews/1121-1/. The landing record (`commit_policy.tree_binding`, a submodule reading its superproject's) names the PR branch; its local ref, else `origin/<branch>`, is the base. "" with no valid record, on the record's own branch, or when neither ref resolves.
+    """
+    policy = _policy()
+    if policy is None or not branch:
+        return ""
+    try:
+        record, _role = policy.tree_binding(str(repo))
+    except Exception as exc:
+        # Loud, like `_policy`: without the record the range walks the PR-branch commits again, which is the defect this function exists to prevent.
+        sys.stderr.write(
+            "wl_review: the landing record could not be read (%s: %s); the review base falls back to origin/main\n"
+            % (type(exc).__name__, exc)
+        )
+        return ""
+    if record is None or record["branch"] == branch:
+        return ""
+    for ref in ("refs/heads/%s" % record["branch"], "refs/remotes/origin/%s" % record["branch"]):
+        if git_out(repo, "rev-parse", "-q", "--verify", "%s^{commit}" % ref):
+            return git_out(repo, "merge-base", ref, tip)
+    return ""
+
+
 def base_range(repo, branch, tip="HEAD"):
-    """The branch's own commits: `origin/main..<tip>` on main (a hotfix), else `merge-base(origin/main, <tip>)..<tip>`. "" when origin/main is unknown. `tip` is HEAD unless the branch is judged at its pushed ref (check_state)."""
+    """The branch's own commits: `origin/main..<tip>` on main (a hotfix), else `merge-base(origin/main, <tip>)..<tip>`, or `landing_base..<tip>` when that is newer (a development branch stacked on the landing tree's PR branch). "" when origin/main is unknown. `tip` is HEAD unless the branch is judged at its pushed ref (check_state)."""
     if not git_out(repo, "rev-parse", "-q", "--verify", "origin/main^{commit}"):
         return ""
     if branch == "main":
         return "origin/main..%s" % tip
     base = git_out(repo, "merge-base", "origin/main", tip)
-    return "%s..%s" % (base, tip) if base else ""
+    if not base:
+        return ""
+    # The landing base counts only when it descends from main's: a stacked base that does not sit above main's merge-base (an old PR ref left below origin/main after the PR merged) is dropped, and the main base stands; one that descends from main's base is used.
+    stacked = landing_base(repo, branch, tip)
+    if (
+        stacked
+        and stacked != base
+        and git(repo, "merge-base", "--is-ancestor", base, stacked)[0] == 0
+    ):
+        base = stacked
+    return "%s..%s" % (base, tip)
 
 
 def branch_commits(repo, rng, limit):
@@ -1121,12 +1303,14 @@ def patch_id(repo, sha):
     return out.split()[0] if rc == 0 and out.split() else ""
 
 
-def prefetch_diff_blobs(repo, rev_range, *paths):
+def prefetch_diff_blobs(repo, rev_range, *paths, shas=None):
     """Fetch the blobs `rev_range`'s diffs read in one request, in a partial clone. CI's pytest job clones with `filter: blob:none`, where `git log -p` fetches them one commit at a time: over 200 s against 16 s for this repo's 1779 commits (measured 2026-11-01). `--raw` names both sides of every change without reading a blob. Mode 160000 is a gitlink, which is a commit of another repository, and naming one fails the whole fetch. `paths` limits the listing to a pathspec, for a walk over one file's versions. Best-effort: on any failure the diffs still fetch lazily."""
     rc, promisor = git(repo, "config", "--get", "remote.origin.promisor")
     if rc != 0 or promisor.strip() != "true":
         return
     pathspec = ("--", *paths) if paths else ()
+    # `shas` names the commits outright (the patch-id cache's misses), read through `--no-walk --stdin` in place of the range.
+    walk = ("--no-walk", "--stdin") if shas else (rev_range,)
     rc, raw = git(
         repo,
         "log",
@@ -1135,8 +1319,9 @@ def prefetch_diff_blobs(repo, rev_range, *paths):
         "--no-abbrev",
         "--no-merges",
         "--format=",
-        rev_range,
+        *walk,
         *pathspec,
+        stdin=("\n".join(shas) + "\n") if shas else None,
     )
     if rc != 0:
         return
@@ -1168,9 +1353,56 @@ def prefetch_diff_blobs(repo, rev_range, *paths):
         )
 
 
-def patch_ids(repo, rev_range):
-    """`{sha: patch-id}` for every non-merge commit of `rev_range`, from one `git log -p` piped to one `git patch-id --stable`: the same value `patch_id` gives each commit, without two subprocesses per commit (1759 commits took 19 s one by one, 5 s here). An empty commit has no diff and no entry, as `patch_id` returns "" for it. No `--root`: `git show` honours `log.showRoot` for a root commit, and so does `git log`, so the two agree under either setting. None when either git call fails, so a caller can fall back to `patch_id` per commit rather than read the whole range as unmapped."""
-    prefetch_diff_blobs(repo, rev_range)
+# THE PATCH-ID CACHE (#546d8312, measured 2026-12-20). A commit's patch-id never changes, yet every push guard run recomputed it for the whole branch: one `git log -p` piped to `git patch-id` over 6566 commits took 85 s of block_push_with_unrecorded_reviews' 90 s, past the dispatcher's budget, so the guard timed out and failed open on every push of the branch. The values now live in one file per repository under its git common dir, keyed by commit sha (with the log.showRoot setting in the name, since it changes a root commit's value), and only the misses are computed.
+PATCH_ID_CACHE = "rediacc-patch-ids-%s.json"
+# Past this many entries the file is cut back to the range just read, so a long-lived clone does not grow it without bound.
+PATCH_ID_CACHE_MAX = 50000
+# Misses are computed and saved this many at a time, newest first, so a caller cut off at its budget (the push guard gets 20 s, and a cold branch of 6566 commits took 85 s) still leaves the chunks it finished on disk, and the next caller starts from there (review finding 8e36fef3.1). About 6 s per chunk on this host.
+PATCH_ID_CHUNK = 500
+
+
+def _patch_id_cache_path(repo):
+    common = git_out(repo, "rev-parse", "--git-common-dir")
+    if not common:
+        return None
+    show_root = git_out(repo, "config", "--bool", "--get", "log.showRoot") or "unset"
+    return pathlib.Path(repo, common) / (PATCH_ID_CACHE % show_root)
+
+
+def _patch_id_cache_load(path):
+    if path is None:
+        return {}
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    return (
+        {k: v for k, v in data.items() if SHA40.match(k) and isinstance(v, str)}
+        if isinstance(data, dict)
+        else {}
+    )
+
+
+def _patch_id_cache_save(path, cache, keep):
+    """Atomic replace; a failed write only costs the next run a recompute."""
+    if path is None:
+        return
+    if len(cache) > PATCH_ID_CACHE_MAX:
+        cache = {k: cache[k] for k in keep if k in cache}
+    try:
+        fd, tmp = tempfile.mkstemp(prefix=path.name + ".", dir=str(path.parent))
+        with os.fdopen(fd, "w") as fh:
+            json.dump(cache, fh, separators=(",", ":"))
+        os.replace(tmp, path)
+    except OSError:
+        with contextlib.suppress(OSError, UnboundLocalError):
+            os.unlink(tmp)
+
+
+def _computed_patch_ids(repo, rev_range, shas):
+    """`{sha: patch-id}` for `shas` (every non-merge commit of `rev_range` when `shas` is None), from one `git log -p` piped to one `git patch-id --stable`; None when either git call fails."""
+    prefetch_diff_blobs(repo, rev_range, shas=shas)
+    walk = ("--no-walk", "--stdin") if shas else (rev_range,)
     rc, log = git(
         repo,
         "log",
@@ -1178,7 +1410,8 @@ def patch_ids(repo, rev_range):
         "--no-merges",
         "--no-color",
         "--format=commit %H",
-        rev_range,
+        *walk,
+        stdin=("\n".join(shas) + "\n") if shas else None,
         timeout=120,
     )
     if rc != 0:
@@ -1192,22 +1425,57 @@ def patch_ids(repo, rev_range):
     return {row[1]: row[0] for row in pairs if len(row) == 2}
 
 
-def uncovered(root, repo, branch, cfg=None, tip="HEAD"):
+def patch_ids(repo, rev_range, only=None):
+    """`{sha: patch-id}` for every non-merge commit of `rev_range`, or for just the commits in `only` when it is given (a list, taken as it is, so `rev_range` is not listed): the same value `patch_id` gives each commit, read from the patch-id cache, with only the commits the cache lacks computed in chunks of PATCH_ID_CHUNK, each saved as it finishes (1759 commits took 19 s one by one and 5 s batched; 9459 cached commits read in 0.08 s, measured 2026-12-20).
+
+    An empty commit has no diff and no entry, as `patch_id` returns "" for it; the cache records it as "" so it is not recomputed. No `--root`: `git show` honours `log.showRoot` for a root commit, and so does `git log`, so the two agree under either setting. None when a git call fails, so a caller can fall back to `patch_id` per commit rather than read the whole range as unmapped."""
+    if only is None:
+        rc, listed = git(repo, "rev-list", "--no-merges", rev_range, timeout=120)
+        if rc != 0:
+            return None
+        shas = listed.split()
+    else:
+        shas = list(only)
+    if not shas:
+        return {}
+    path = _patch_id_cache_path(repo)
+    cache = _patch_id_cache_load(path)
+    missing = [s for s in shas if s not in cache]
+    for start in range(0, len(missing), PATCH_ID_CHUNK):
+        chunk = missing[start : start + PATCH_ID_CHUNK]
+        fresh = _computed_patch_ids(repo, rev_range, chunk)
+        if fresh is None:
+            return None
+        for sha in chunk:
+            cache[sha] = fresh.get(sha, "")
+        _patch_id_cache_save(path, cache, shas)
+    return {s: cache[s] for s in shas if cache.get(s)}
+
+
+def uncovered(root, repo, branch, cfg=None, tip="HEAD", index=None):
     """Commits of the branch, newest first, that have no review record (a `.md` file or a ledger line, by sha or patch-id) and no live reviewer.
 
     Dropped before the question is asked: merge commits, commits that touch only `agent/reviews/` (no review of reviews), empty commits and commits authored before `review_epoch`.
+    `index` is `review_index(root, branch)` when the caller already read it for another repository of the same branch. The patch-ids come from the range's cache (`patch_ids`), read when the first commit without a record asks; a range git cannot answer falls back to one commit at a time.
     """
     cfg = cfg or load_config(root)
-    commits = branch_commits(repo, base_range(repo, branch, tip), int(cfg["max_uncovered_scan"]))
-    by_sha, by_patch = review_index(root, branch)
+    rng = base_range(repo, branch, tip)
+    commits = branch_commits(repo, rng, int(cfg["max_uncovered_scan"]))
+    by_sha, by_patch = index if index is not None else review_index(root, branch)
+    ranged = None
     out = []
     for c in commits:
         if not c["paths"] or reviews_only(c["paths"]) or before_epoch(c["author_date"], cfg):
             continue
         if c["sha"] in by_sha or lock_live(c["sha"]):
             continue
-        if by_patch and patch_id(repo, c["sha"]) in by_patch:
-            continue
+        if by_patch:
+            if ranged is None:
+                ranged = patch_ids(repo, rng)
+                if ranged is None:
+                    ranged = {k["sha"]: patch_id(repo, k["sha"]) for k in commits}
+            if ranged.get(c["sha"], "") in by_patch:
+                continue
         out.append(c["sha"])
     return out
 
@@ -1264,8 +1532,25 @@ def spawn_detached(root, repo, sha, branch, python=None):
     return proc.pid
 
 
+def operation_pending(root, repo):
+    """(tree, operation) for the first of `repo` and `root` with a halted rebase, merge, cherry-pick, revert or am (wl_git.operation_in_progress), else None."""
+    import wl_git
+
+    for tree in dict.fromkeys(str(t) for t in (repo, root)):
+        name = wl_git.operation_in_progress(tree)
+        if name:
+            return tree, name
+    return None
+
+
 def trigger(root, repo, cfg=None, spawn=spawn_detached):
-    """Start reviewers for up to `max_spawn_per_trigger` uncovered commits of the repo's branch. Returns [(sha, pid)]."""
+    """Start reviewers for up to `max_spawn_per_trigger` uncovered commits of the repo's branch. Returns [(sha, pid)].
+
+    NOTHING STARTS while a history operation is halted in `repo` or in `root`, the tree the records land in (`operation_pending`, worklist #b07162cf): a reviewer appends to agent/reviews/<branch>/clean.jsonl or writes `<sha>.md`, and one unstaged tracked record makes `git rebase --continue` refuse. The replayed commits are reviewed once the operation ends, by the next trigger and by the backlog, which ask `uncovered` afresh. A lease `root` is its main checkout (`records_root`).
+    """
+    root = records_root(root)
+    if operation_pending(root, repo):
+        return []
     cfg = cfg or load_config(root)
     branch = current_branch(repo)
     if not branch:
@@ -2068,6 +2353,7 @@ def _stdlib_has(dotted, attrs):
         return False
     try:
         obj = importlib.import_module(dotted)
+    # swallowed-failure-ok: False only withholds a refutation, so the finding the existence oracle was checking stays open for a human, which is the conservative answer to a module that will not import.
     except Exception:
         return False
     for a in attrs:
@@ -2253,6 +2539,7 @@ def refute_existence(tree_obj, finding):
     for ident in idents:
         try:
             proof = lookup(ident)
+        # swallowed-failure-ok: "" refutes nothing, so the finding stays open for a human; a lookup that fails on one identifier must not close a finding the oracle could not prove wrong.
         except Exception:
             return ""
         if not proof:
@@ -2427,6 +2714,7 @@ def _writing_test(root):
     try:
         policy = _load_commit_policy(root)
         cfg = policy.load_config(str(root)) if policy is not None else None
+    # swallowed-failure-ok: None caps no finding, so every finding keeps its full severity, the conservative answer when commit_policy itself cannot be loaded (the handler is for `_load_commit_policy`, which can raise on a missing or broken file; `load_config` falls back to defaults and never raises).
     except Exception:
         return None
     if policy is None:
@@ -2445,10 +2733,8 @@ def _no_review_skip(root, message, paths):
     tags = policy.tags(message or "")
     if "no-review" not in tags or "hotfix" in tags:
         return False
-    try:
-        cfg = policy.load_config(str(root))
-    except Exception:
-        return False
+    # load_config falls back to the defaults on an unreadable config and never raises, so nothing is caught here.
+    cfg = policy.load_config(str(root))
     eligible, _offenders = policy.no_review_eligible(paths, cfg)
     return bool(eligible)
 
@@ -2464,7 +2750,8 @@ def run_review(
     now=None,
     log=print,
 ):
-    """Review one commit and record it: a ledger line for a `ledger_eligible` verdict, a `<sha40>.md` file for any other. Returns the path written (the ledger, or the file), or None when nothing was owed (a live reviewer, a rebased copy, a reviews-only commit)."""
+    """Review one commit and record it: a ledger line for a `ledger_eligible` verdict, a `<sha40>.md` file for any other. Returns the path written (the ledger, or the file), or None when nothing was owed (a live reviewer, a rebased copy, a reviews-only commit). A lease `root` records in its main checkout (`records_root`)."""
+    root = records_root(root)
     cfg = cfg or load_config(root)
     repo = repo_from_label(root, repo_label_text)
     full = git_out(repo, "rev-parse", "-q", "--verify", "%s^{commit}" % sha)
@@ -2551,6 +2838,14 @@ def run_review(
                     )
                     apply_existence_oracle(repo, full, review.findings, now=now, log=log)
         review.reviewed_at = now_iso(now)
+        # A REVIEWER STARTED BEFORE A REBASE BEGAN still finishes during it (worklist #b07162cf), so the write asks again: a record written now is an unstaged tracked change `git rebase --continue` refuses over. The verdict is dropped, the commit stays uncovered, and the next trigger or the backlog reviews it after the operation ends.
+        pending = operation_pending(root, repo)
+        if pending:
+            log(
+                "not recorded: a %s is in progress in %s; %s stays uncovered and is reviewed after it ends"
+                % (pending[1], pending[0], full[:12])
+            )
+            return None
         # D3: a `.md` beats a ledger line. A verdict with nothing to do becomes a ledger line, unless a finished `.md` already stands for the sha (a findings record is never unlinked by a later clean result: the new verdict overwrites it, as any re-review does). A failed `.md` is replaced: the line goes in first, then the file goes.
         if ledger_eligible(review) and (previous is None or not previous.finished()):
             lp = ledger_path(root, branch)
@@ -2599,6 +2894,7 @@ def branch_state(root, branch, cfg=None, items=None, repos=None, extra_repos=(),
         "reviews": [],
         "malformed": [],
         "blocking": [],
+        "absent": [],
         "advisory": [],
         "failed": [],
         "failed_stuck": [],
@@ -2639,9 +2935,14 @@ def branch_state(root, branch, cfg=None, items=None, repos=None, extra_repos=(),
             if kind != "open":
                 continue
             blocks = finding_blocks(f, block_rank)
+            if blocks and _work_absent(root, review, tip):
+                # The same reading `--review-mark` refuses with: the reviewed work is on the branch neither as itself nor as a copy, so there is nothing to fix and the finding is not listed as open.
+                st["absent"].append((path, f))
+                continue
             (st["blocking"] if blocks else st["advisory"]).append((path, f))
             if blocks and any(f.id in text for text in leased.values()):
                 st["blocking_in_flight"].append((path, f))
+    index = None
     for label in sorted(set(repos if repos is not None else seen_repos) | set(extra_repos)):
         repo = repo_from_label(root, label)
         if not (repo / ".git").exists():
@@ -2652,9 +2953,24 @@ def branch_state(root, branch, cfg=None, items=None, repos=None, extra_repos=(),
         for sha in in_scope_shas(root, repo, branch, cfg, walk_tip):
             if lock_live(sha):
                 st["in_flight"].append((label, sha))
-        for sha in uncovered(root, repo, branch, cfg, walk_tip):
+        # One index for every repository of the walk: it reads the branch's review directory, which no repository changes.
+        index = review_index(root, branch) if index is None else index
+        for sha in uncovered(root, repo, branch, cfg, walk_tip, index):
             st["uncovered"].append((label, sha))
     return st
+
+
+def _work_absent(root, review, tip="HEAD"):
+    """True when `branch_copies` finds the reviewed commit on the branch neither as itself nor as a copy (a cherry-pick line, a patch-id or a re-cut twin). False when it cannot tell: another branch's repo, a missing repo or a git failure leave the finding listed."""
+    try:
+        repo = repo_from_label(root, review.repo)
+        if not (repo / ".git").exists():
+            return False
+        return not branch_copies(
+            repo, review.sha, review.patch_id, tip if review.repo == "console" else "HEAD"
+        )
+    except (ValueError, OSError):
+        return False
 
 
 def _leased_items(items):
@@ -2697,13 +3013,19 @@ def run_command(label, sha, branch):
     )
 
 
-def mark_commands(finding_id):
+def mark_commands(finding_id, holder=""):
+    """The ways out of an open finding: the three resolutions, then the in-flight route.
+
+    The fourth line is the stand-down branch_state already honours (`blocking_in_flight`): a live `[>]` item whose text, last note or lease note names the finding turns its block into a note. Without the line the lead could not find that route from the block it was given (agent/plans/PLAN-stop-hook-retro-20261125.md friction 1). `holder`, when given, is the one live `[>]` item of this session; with several the caller leaves it empty, since the finding belongs to whichever writer is fixing it.
+    """
     return (
         "worklist.py --review-mark <me> %s fixed <sha-of-the-fix>" % finding_id,
         "worklist.py --review-mark <me> %s not-a-bug <evidence citing path:line or a sha>"
         % finding_id,
         "worklist.py --review-mark <me> %s waived #<operator-only item naming %s> ASKED:<YYYY-MM-DDTHH:MM>Z"
         % (finding_id, finding_id),
+        "in flight with a live writer: worklist.py --update <me> %s '%s ...' (the finding waits as a note while that worker is live)"
+        % (holder or "<its [>] item>", finding_id),
     )
 
 
@@ -2913,8 +3235,42 @@ def _malformed_remedy(path, err, branch):
     )
 
 
-def stop_texts(st, limit=5):
-    """(block, malformed, note) for the Stop hook: the `commit-review` block, the `commit-review-malformed` block and the advisory, each "" when there is nothing to say."""
+def open_blocking_ids(st):
+    """The ids of the open findings the Stop hook would block on: at or above the block threshold and named by no leased `[>]` item. The lease reading (`wl_worktrees.review_fixes`) is asked about these alone, so a clean branch costs it nothing."""
+    fixing = {f.id for _p, f in st.get("blocking_in_flight", [])}
+    return [f.id for _p, f in st["blocking"] if f.id not in fixing]
+
+
+def _lease_fix_line(f, fix, me):
+    """The note line of an open finding whose fix sits in an unlanded lease: the lease, the commit and the command that lands it. A peer's lease is named as that session's to land."""
+    owner = str(fix.get("owner") or "")
+    mine = not owner or not me or owner.startswith(me) or me.startswith(owner)
+    whose = "" if mine else ", session %s's to land" % owner
+    return (
+        "OPEN [%s] %s %s:%d: its fix sits in unlanded lease %s (commit %s%s), so this waits on the landing, which marks it fixed: ./run.sh worktree land %s --all --me %s; push and merge still refuse it"
+        % (
+            f.severity,
+            f.id,
+            f.file,
+            f.line,
+            fix.get("lease", ""),
+            str(fix.get("sha") or "")[:12],
+            whose,
+            fix.get("lease", ""),
+            (me if mine else owner) or "<me>",
+        )
+    )
+
+
+def stop_texts(st, limit=5, holders=(), lease_fixes=None, me=""):
+    """(block, malformed, note) for the Stop hook: the `commit-review` block, the `commit-review-malformed` block and the advisory, each "" when there is nothing to say.
+
+    `holders` are the ids of this session's `[>]` items whose worker is verified live: the open-finding block lists every one of them once, and names the item in the in-flight line only when exactly one is live, since with several the finding belongs to whichever writer is fixing it.
+    `lease_fixes` is `wl_worktrees.review_fixes`' answer, {finding id: {"lease", "sha", "owner", ...}}: an open finding whose fix commit sits in an unlanded lease leaves the block for a note naming the lease and its land command (`me` is the stop's session prefix). The work left is the landing, which the lease's own check orders; blocking on the finding as well kept a stop red for the length of a landing that already carried the fix.
+    """
+    lease_fixes = lease_fixes or {}
+    # Each id once, in the order given: a repeated holder id is one live item, and counting it twice would hide the single-item case.
+    holders = list(dict.fromkeys(h for h in holders or () if h))
     block = malformed = ""
     if st["malformed"]:
         malformed = (
@@ -2936,14 +3292,21 @@ def stop_texts(st, limit=5):
     parts = []
     # The same wait stand-down for an open finding: one named by a leased `[>]` item waits on its writer; push and merge still refuse it.
     fixing = {f.id for _p, f in st.get("blocking_in_flight", [])}
-    open_blocking = [(p, f) for p, f in st["blocking"] if f.id not in fixing]
+    in_lease = [(p, f) for p, f in st["blocking"] if f.id not in fixing and f.id in lease_fixes]
+    open_blocking = [
+        (p, f) for p, f in st["blocking"] if f.id not in fixing and f.id not in lease_fixes
+    ]
     if open_blocking:
         lines = []
         for _p, f in open_blocking[:limit]:
             lines.append("[%s] %s %s:%d -- %s" % (f.severity, f.id, f.file, f.line, f.claim[:160]))
-            lines.extend("    " + c for c in mark_commands(f.id))
+            lines.extend(
+                "    " + c for c in mark_commands(f.id, holders[0] if len(holders) == 1 else "")
+            )
+        if holders:
+            lines.append("live [>] item(s) of this session: %s" % ", ".join(holders))
         parts.append(
-            "OPEN PER-COMMIT REVIEW FINDING(S) at or above the block threshold on %s (%d). Fix each and mark it fixed, record why it is not a bug, or, for an operator-only triage, waive it with the operator's ASKED: answer:\n  %s"
+            "OPEN PER-COMMIT REVIEW FINDING(S) at or above the block threshold on %s (%d). Fix each and mark it fixed, record why it is not a bug, or, for an operator-only triage, waive it with the operator's ASKED: answer. A finding a live writer is already fixing waits as a note once its leased [>] item names it, and so does one whose fix commit in an unlanded lease names it (a `Fixes-Review: <finding id>` trailer):\n  %s"
             % (st["branch"], len(open_blocking), "\n  ".join(lines))
         )
     in_flight = {f.id for _p, f in st.get("deferred_in_flight", [])}
@@ -2954,7 +3317,7 @@ def stop_texts(st, limit=5):
             % (st["branch"], len(waiting), "\n  ".join(deferral_lines(waiting)))
         )
     block = "\n\n".join(parts)
-    rest = dict(st, malformed=[], blocking=[], deferred=[])
+    rest: dict = dict(st, malformed=[], blocking=[], deferred=[])
     note_lines = describe(rest, limit)
     # The wait stand-down (D5): a deferral whose triage item is leased to a writer is a note while the writer works; push and merge still refuse it.
     note_lines += [
@@ -2967,6 +3330,7 @@ def stop_texts(st, limit=5):
         % (f.severity, f.id, f.file, f.line)
         for _p, f in st.get("blocking_in_flight", [])
     ]
+    note_lines += [_lease_fix_line(f, lease_fixes[f.id], me) for _p, f in in_lease]
     note = (
         ("Per-commit reviews on %s:\n  %s" % (st["branch"], "\n  ".join(note_lines)))
         if note_lines
@@ -3079,11 +3443,145 @@ def surface_new(root, branch, session_id, cfg=None):
             for f in review.findings
             if f.oracle_refuted()
         )
-    lines.append(
-        "Review records (the ledger and any `<sha>.md`) ride the next commit (`git commit -F <msg> -- <paths> %s/`) or `worklist.py --review-commit <me>`; a push waits until they are committed."
-        % pathlib.Path(REVIEWS_REL, branch_slug(branch))
+    # HELD DURING A PICK SEQUENCE (PLAN-landing-all.md D5, box RV1). A cherry-pick, a sequencer or a live `land --all` commits the review records itself, so telling the lead to commit them mid-sequence sends it to commit into a half-landed tree.
+    active, land_problems = pick_sequence_state(root)
+    lines.extend(
+        "a land record could not be read, so no landing is assumed: %s" % p for p in land_problems
     )
+    if not active:
+        lines.append(
+            "Review records (the ledger and any `<sha>.md`) ride the next commit (`git commit -F <msg> -- <paths> %s/`) or `worklist.py --review-commit <me>`; a push waits until they are committed."
+            % pathlib.Path(REVIEWS_REL, branch_slug(branch))
+        )
     return lines
+
+
+LAND_LOCK = "rediacc-land.lock"
+# A landing releases the lock while its check runs and leaves `rediacc-land.check.<pid>` (`<pid> <start ticks> <label>`) for that time; `.ci/rediacc_ci/dev/land_phase.py` writes it and holds the format. Read here without that module, as the lock is.
+LAND_CHECK_PREFIX = "rediacc-land.check."
+# The flags of a landing that picks and commits; the dry reading (`land <id>` alone) changes nothing.
+LAND_TOOL_FLAGS = ("--all", "--batch", "--batch-all")
+
+
+def _boxaudit():
+    """`wl_boxaudit`, which holds the /proc readers and the landing tool's argv (a3b408bdd9, review 62bba439.1); imported only once a land record exists, so a quiet repository pays nothing for it."""
+    import wl_boxaudit
+
+    return wl_boxaudit
+
+
+def land_tool_live(pid, root, proc="/proc", start=None, now=None, max_min=None):
+    """`(live, problem)` for the pid a land record names. `live` is True only when the pid is the landing tool of this checkout right now: argv[1:5] is `-m rediacc_ci worktree land` under a python argv[0] and a python exe, with `--all`, `--batch` or `--batch-all` after it, its cwd at or under `root`, started under `max_min` minutes ago (`wl_boxaudit.BATCH_LAND_MAX_MIN` by default) and, when `start` is given, started at those clock ticks. A gone pid, a zombie, another program (a reused pid, or a process that only carries the words somewhere in its argv) and a stale one are `(False, None)`. A live pid whose argv, exe, cwd or start cannot be read is `(False, problem)`: it relaxes nothing and the caller names it (review 62bba439.1 swept to this reader)."""
+    ba = _boxaudit()
+    max_min = ba.BATCH_LAND_MAX_MIN if max_min is None else max_min
+    where = os.path.join(proc, str(pid))
+    if not os.path.isdir(where):
+        return False, None
+    try:
+        argv = ba._proc_argv(proc, pid)
+        if not argv:
+            return False, None
+        exe = os.path.basename(os.readlink(os.path.join(where, "exe")))
+        cwd = os.path.realpath(os.readlink(os.path.join(where, "cwd")))
+    except OSError as exc:
+        if not os.path.isdir(where):
+            return False, None
+        return False, "pid %d could not be read (%s: %s)" % (pid, type(exc).__name__, exc)
+    if not os.path.basename(argv[0]).startswith("python") or not exe.startswith("python"):
+        return False, None
+    if tuple(argv[1:5]) != ba.LAND_TOOL_ARGV or not any(f in argv[5:] for f in LAND_TOOL_FLAGS):
+        return False, None
+    root_real = os.path.realpath(str(root))
+    if cwd != root_real and not cwd.startswith(root_real + os.sep):
+        return False, None
+    if start is not None:
+        ticks = ba._start_ticks(proc, pid)
+        if ticks is None:
+            return False, "the start time of pid %d could not be read" % pid
+        if ticks != start:
+            return False, None
+    age = ba._proc_age_min(proc, pid, time.time() if now is None else now)
+    if age is None:
+        return False, "the age of pid %d could not be read" % pid
+    if age > max_min:
+        return False, None
+    return True, None
+
+
+def land_lock_state(lock, root, proc="/proc", now=None):
+    """`(live, problems)` for `lock` (written by `worktree land`, `<pid> <label>`): live while its pid is the landing tool of `root` (`land_tool_live`). A missing file is `(False, [])`. A lock that exists and cannot be read or decoded, or whose first word is no usable pid (empty, not ASCII digits, zero), is `(False, [problem])`: an unreadable record relaxes nothing (review 62bba439.1)."""
+    try:
+        words = pathlib.Path(lock).read_text(encoding="utf-8").split()
+    except FileNotFoundError:
+        return False, []
+    except (OSError, ValueError) as exc:
+        return False, [
+            "the land lock %s could not be read (%s: %s)" % (lock, type(exc).__name__, exc)
+        ]
+    if not words or not (words[0].isascii() and words[0].isdigit()) or int(words[0]) == 0:
+        return False, ["the land lock %s holds no `<pid> <label>` line" % lock]
+    live, problem = land_tool_live(int(words[0]), root, proc=proc, now=now)
+    return live, [problem] if problem else []
+
+
+def check_phase_state(common, root, proc="/proc", now=None):
+    """`(live, problems)`: live when a check marker under `common` names a pid that is the landing tool of `root` at the start ticks the marker recorded (`land_tool_live`). A marker of a gone, reused or unrelated pid is stale. A marker that cannot be read or parsed, or that recorded no start ticks (`0`, /proc could not say when it was written), relaxes nothing and is named in `problems`."""
+    problems = []
+    for marker in sorted(pathlib.Path(common).glob(LAND_CHECK_PREFIX + "*")):
+        try:
+            words = marker.read_text(encoding="utf-8").split()
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError) as exc:
+            problems.append(
+                "the check marker %s could not be read (%s: %s)" % (marker, type(exc).__name__, exc)
+            )
+            continue
+        if len(words) < 2 or not (
+            words[0].isascii() and words[0].isdigit() and words[1].isascii() and words[1].isdigit()
+        ):
+            problems.append("the check marker %s holds no `<pid> <start> <label>` line" % marker)
+            continue
+        pid, start = int(words[0]), int(words[1])
+        if not start:
+            problems.append(
+                "the check marker %s records no start time, so pid %d cannot be shown to be its landing"
+                % (marker, pid)
+            )
+            continue
+        live, problem = land_tool_live(pid, root, proc=proc, start=start, now=now)
+        if problem:
+            problems.append(problem)
+        if live:
+            return True, problems
+    return False, problems
+
+
+def pick_sequence_state(root, proc="/proc", now=None):
+    """`(active, problems)`: active while `root` is inside a pick sequence: a `CHERRY_PICK_HEAD`, a `sequencer` directory, a `<git-common-dir>/rediacc-land.lock` naming the live landing tool of this checkout (PLAN-landing-all.md D5), or a landing of it in its check phase, which holds no lock and still commits the records itself. A land record that cannot be read is in `problems` and holds nothing."""
+    root = pathlib.Path(root)
+    rc, out = git(
+        root,
+        "rev-parse",
+        "--git-path",
+        "CHERRY_PICK_HEAD",
+        "--git-path",
+        "sequencer",
+        "--git-common-dir",
+    )
+    if rc != 0:
+        return False, []
+    paths = [root / p for p in out.splitlines() if p.strip()]
+    if len(paths) != 3:
+        return False, []
+    pick_head, sequencer, common = paths
+    if pick_head.exists() or sequencer.is_dir():
+        return True, []
+    lock_live, problems = land_lock_state(common / LAND_LOCK, root, proc=proc, now=now)
+    if lock_live:
+        return True, problems
+    phase_live, more = check_phase_state(common, root, proc=proc, now=now)
+    return phase_live, problems + more
 
 
 # --------------------------------------------------------------------------- the verbs (sections 5 and 6)
@@ -3247,20 +3745,141 @@ def _citation_ok(repo, evidence, project=None):
     )
 
 
-REBASED_COPY_DEPTH = 400
+def _branch_range(repo, tip="HEAD"):
+    """`merge-base(origin/main, tip)..tip`, the commits the branch carries; the whole history of `tip` when origin/main is unknown or shares no base with it."""
+    base = ""
+    if git_out(repo, "rev-parse", "-q", "--verify", "origin/main^{commit}"):
+        base = git_out(repo, "merge-base", "origin/main", tip)
+    return ("%s..%s" % (base, tip)) if base else tip
 
 
-def rebased_copy_below(repo, pid, fix):
-    """The commit at or below `fix` (within REBASED_COPY_DEPTH) whose patch-id is `pid`, or "". A rebase rewrites the reviewed commit's sha but not its patch-id, so a fix on the rebased branch descends from the copy, not from the sha the record names (seen 2026-10-06: 1006-2 rebased onto v1.8.0 main, and fix f00dbd623 for e2a16724.1 was refused)."""
-    if not pid or pid == "(none)":
-        return ""
-    rc, out = git(repo, "rev-list", "--no-merges", "-n", str(REBASED_COPY_DEPTH), fix)
+_COPY_PATCH_IDS: dict = {}
+
+
+def _range_patch_ids(repo, rng):
+    """`patch_ids(repo, rng)`, kept per resolved range for the life of the process: a batch of marks over one branch reads the branch's patch-ids once."""
+    ends = tuple(
+        git_out(repo, "rev-parse", "-q", "--verify", "%s^{commit}" % end) for end in rng.split("..")
+    )
+    key = (os.path.realpath(repo), ends)
+    if key not in _COPY_PATCH_IDS:
+        _COPY_PATCH_IDS[key] = patch_ids(repo, rng)
+    return _COPY_PATCH_IDS[key]
+
+
+def branch_copies(repo, sha, pid, tip="HEAD"):
+    """The commits on the branch (`_branch_range`) that carry the reviewed commit `sha`: `[sha]` when it is an ancestor of `tip`, else every copy a rebase or a cherry-pick made of it, found by its stable patch-id `pid` and by the `(cherry picked from commit <sha>)` line `cherry-pick -x` writes. [] when the work is not on the branch at all.
+
+    THE COPY IS SEARCHED OVER THE WHOLE BRANCH, NOT A FIXED DEPTH BELOW THE FIX (finding #48c72397, measured 2026-11-24). The earlier lookup walked 400 commits below the fix; on 1121-1, rebased onto main after PR #605 merged, the copy of d6184ab0 sat 730 commits below fix 252bab372c, and 45 genuine fixes were refused as "does not descend". A lease's commits land by `cherry-pick -x`, and that copy carries the reviewed sha in its message even when a conflict changed its patch-id.
+    """
+    anc = git(repo, "merge-base", "--is-ancestor", sha, tip)[0]
+    if anc == 0:
+        return [sha]
+    if anc != 1:
+        # Exit 1 is "not an ancestor"; anything else (128: the sha is missing from this repo) is a failed read, never an empty answer (finding cd54ad27.1).
+        raise ValueError(
+            "git merge-base --is-ancestor %s %s failed in %s (exit %s)" % (sha[:12], tip, repo, anc)
+        )
+    rng = _branch_range(repo, tip)
+    import wl_core
+
+    # Everything below is fixed by the reviewed sha, its patch-id and the range's two ends, so a found answer (an empty one too) is a git fact; a failed read raises and keeps nothing.
+    ends = tuple(
+        git_out(repo, "rev-parse", "-q", "--verify", "%s^{commit}" % end) for end in rng.split("..")
+    )
+    fact = (COPIES_FACT, sha, str(pid or ""), *ends) if all(ends) else None
+    kept = wl_core.fact_get(repo, fact) if fact else None
+    if kept is not None:
+        return kept[1].split()
+    found = _find_copies(repo, sha, pid, rng)
+    if fact:
+        wl_core.fact_put(repo, fact, 0, "\n".join(found))
+    return found
+
+
+# The key `branch_copies` keeps an answer under. The number moves when the search below or `_recut_twins` changes.
+COPIES_FACT = "branch-copies-1"
+
+
+def _find_copies(repo, sha, pid, rng):
+    """`branch_copies`' search over the range `rng` for a commit that is not an ancestor of its tip."""
+    found = []
+    rc, out = git(
+        repo,
+        "log",
+        "--format=%H",
+        "--fixed-strings",
+        "--grep=(cherry picked from commit %s)" % sha,
+        rng,
+    )
     if rc != 0:
-        return ""
-    for sha in out.split():
-        if patch_id(repo, sha) == pid:
-            return sha
-    return ""
+        raise ValueError(
+            "git log --grep for the cherry-pick line of %s failed in %s (exit %s)"
+            % (sha[:12], repo, rc)
+        )
+    found.extend(out.split())
+    if pid and SHA40.match(pid):
+        ids = _range_patch_ids(repo, rng)
+        if ids is None:
+            rc, out = git(repo, "rev-list", "--no-merges", rng)
+            if rc != 0:
+                raise ValueError("git rev-list %s failed in %s (exit %s)" % (rng, repo, rc))
+            ids = {c: patch_id(repo, c) for c in out.split()}
+        found.extend(c for c, p in ids.items() if p == pid and c not in found)
+    if not found:
+        found.extend(_recut_twins(repo, sha, rng))
+    return found
+
+
+# Lines a landing appends to a lease commit's message: the cherry-pick line and the two trailers `worktree land` stamps. A lease refresh re-cuts the commit (a new sha and often a new patch-id), so the reviewed message and the landed one differ by these lines only.
+_LAND_STAMP_RE = re.compile(
+    r"^(?:\(cherry picked from commit [0-9a-f]{40}\)|Lease: \S+|Writer-Agent: \S+)$"
+)
+
+
+_LEASE_LINE_RE = re.compile(r"^Lease: \S+$", re.MULTILINE)
+
+
+def _stripped_message(message):
+    """`message` without the lines a landing stamps on it, and without trailing blank lines."""
+    lines = [ln for ln in (message or "").splitlines() if not _LAND_STAMP_RE.match(ln.strip())]
+    return "\n".join(lines).strip()
+
+
+def _recut_twins(repo, sha, rng):
+    """The commits of `rng` that are a lease refresh's re-cut of the reviewed commit `sha`: the same message once the lines a landing stamps are set aside (so the subject, the PR-TASK and the Plan-Box trailers all match), carrying the landing's `Lease:` trailer, though the sha and the patch-id differ. [] when no commit of the range matches; a git read that fails raises ValueError, which `_work_absent` reads as "cannot tell".
+
+    A refresh rebases the lease's commits onto the live tip, which can change a patch-id, and `land` then cherry-picks the re-cut commit with a cherry-pick line naming the re-cut sha, not the reviewed one. Without this reading the Stop hook's open-finding check and `--review-mark` disagreed (a55a2a9d.1, 2026-12-12): one listed the finding, the other refused it as "not on this branch"."""
+    rc, message = git(repo, "show", "-s", "--format=%B", sha)
+    if rc != 0:
+        # A failed read is no empty answer: [] would read as "no copy", and the finding would leave the blocking list (review a29853a9.1).
+        raise ValueError("git show of %s failed in %s (exit %s)" % (sha[:12], repo, rc))
+    want = _stripped_message(message)
+    subject = want.split("\n", 1)[0]
+    if not subject:
+        return []
+    rc, out = git(
+        repo, "log", "--format=%H%x1f%B%x1e", "--fixed-strings", "--grep=%s" % subject, rng
+    )
+    if rc != 0:
+        raise ValueError(
+            "git log --grep for the re-cut twin of %s failed in %s (exit %s)" % (sha[:12], repo, rc)
+        )
+    twins = []
+    for record in out.split("\x1e"):
+        c, _, body = record.strip("\n").partition("\x1f")
+        # The landing's `Lease:` trailer is the proof the copy came out of a lease: a plain rebase or cherry-pick without it is found by patch-id or by its cherry-pick line, never by its message alone.
+        if c and c != sha and _LEASE_LINE_RE.search(body) and _stripped_message(body) == want:
+            twins.append(c)
+    return twins
+
+
+def absent_verdict(repo, review, tip="HEAD"):
+    """The verdict the tool computes for a reviewed commit `branch_copies` finds nowhere on the branch."""
+    return (
+        "reviewed commit %s is not on this branch: not an ancestor of %s, and no commit of %s carries its patch-id or a cherry-pick line naming it"
+        % (review.sha8, tip, _branch_range(repo, tip))
+    )
 
 
 WAIVE_ASKED_RE = re.compile(r"^ASKED:(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})(?::\d{2})?Z$")
@@ -3374,6 +3993,14 @@ def related_test(test_path, anchored):
     # A migration's number is no part of its test's name (`0090_partner_org.sql` is tested by `partner-org-migration.test.ts`).
     bare = _NUMERIC_PREFIX_RE.sub("", bare)
     stems = {stem} | ({bare} if len(bare) >= 4 else set())
+    # A component file is named in CamelCase and its test in kebab case (`AiChat.tsx` is tested by `ai-chat-page.test.tsx`): the stem split at each lower-to-upper boundary is read too.
+    camel = (
+        re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", pathlib.PurePosixPath(anchored).stem)
+        .lower()
+        .replace("-", "_")
+    )
+    if camel != stem and len(camel) >= 4:
+        stems.add(camel)
     # The stem stands as a whole token of the test's name: `io` is not in `test_radio.py`.
     return any(
         s and re.search(r"(?<![a-z0-9])%s(?![a-z0-9])" % re.escape(s), name) is not None
@@ -3464,9 +4091,30 @@ def moved_successors(repo, anchored, base, fix):
     `git log --follow` sees a whole-file rename only, and `-C` a copy of at least half a file: neither sees a function extracted into a neighbour (0477d0c75 moved 246 lines of config.ts into config-reconcile.ts, which git reads as a 32% copy). The anchored file is never its own successor.
 
     Only a commit that touches a source can move lines out of it, so the log is limited to the sources: the MOVE_MAX_COMMITS cap then counts those commits, not every commit of a long range (bf0bded8.2: the onprem/ -> lab/ move sat beyond the newest 60 of 207 commits, and the fix in lab/testca.py was refused).
+
+    A move spread across commits (the code copied into its new home by one commit, the original removed by a later one, or the reverse) matches in no single commit, and the copying commit need not touch a source at all. After the per-commit rounds, one pass over the range's net diff (`git diff --no-renames base fix`) applies the same rule to the lines the sources lost overall and the lines each other file gained overall (#ee9de1f9).
     """
     sources = {anchored}
     found: set[str] = set()
+
+    def receivers(removed, added):
+        lost = collections.Counter(line for src in sources for line in removed.get(src, ()))
+        if not lost:
+            return set()
+        out = set()
+        for path, lines in added.items():
+            if path in sources or path in found:
+                continue
+            pool = lost.copy()
+            hits = 0
+            for line in lines:
+                if pool[line] > 0:
+                    pool[line] -= 1
+                    hits += 1
+            if hits >= MOVE_MIN_LINES and hits * 2 >= len(lines):
+                out.add(path)
+        return out
+
     for _ in range(MOVE_MAX_ROUNDS):
         rc, out = git(
             repo,
@@ -3484,25 +4132,19 @@ def moved_successors(repo, anchored, base, fix):
             rc2, text = git(repo, "show", "--format=", "-U0", "--no-color", "--no-ext-diff", sha)
             if rc2 != 0:
                 continue
-            removed, added = _diff_lines(text)
-            lost = collections.Counter(line for src in sources for line in removed.get(src, ()))
-            if not lost:
-                continue
-            for path, lines in added.items():
-                if path in sources or path in found:
-                    continue
-                pool = lost.copy()
-                hits = 0
-                for line in lines:
-                    if pool[line] > 0:
-                        pool[line] -= 1
-                        hits += 1
-                if hits >= MOVE_MIN_LINES and hits * 2 >= len(lines):
-                    found.add(path)
-                    grew = True
+            new = receivers(*_diff_lines(text))
+            if new:
+                found |= new
+                grew = True
         if not grew:
             break
         sources = {anchored, *found}
+    sources = {anchored, *found}
+    rc, text = git(
+        repo, "diff", "--no-renames", "-U0", "--no-color", "--no-ext-diff", base, fix, "--"
+    )
+    if rc == 0:
+        found |= receivers(*_diff_lines(text))
     return found
 
 
@@ -3536,6 +4178,61 @@ def claim_exercised_by_test(repo, fix, test_path, claim):
     )
 
 
+CLAIM_QUOTED_RE = re.compile(r"`([A-Za-z_$][A-Za-z0-9_$.]*)(?:\(\))?`")
+_IDENT_SHAPE_RE = re.compile(r"^[A-Za-z_$][A-Za-z0-9_$]*$")
+# The keyword and the name sit on ONE line (`[ \t]`, never `\s`): a keyword ending one line must not pair with an identifier opening the next (review e386cc46.3).
+# A definition of NAME across the languages here: a TS/JS function, class, interface, type, enum or binding; a Python def or class; a Go func (method receiver allowed), type, var or const; a shell function; a module-level assignment at column 0 (a Python constant).
+_DEFINITION_RE = (
+    r"(?m)(?:\b(?:function\*?|class|interface|type|enum|const|let|var|def|func)[ \t]+(?:\([^)]*\)[ \t]*)?%(n)s(?![A-Za-z0-9_$])"
+    r"|^\s*%(n)s\s*\(\)\s*\{"
+    r"|^%(n)s\s*(?::[^=\n]*)?=(?!=))"
+)
+
+
+def claim_symbols(claim):
+    """The symbols a claim names: its compound identifiers (`claim_identifiers`, file names dropped) and any identifier-shaped backtick-quoted name of at least 4 characters (`touch()`, `opts.retry` read as `retry`), which the bare rule would read as a plain word."""
+    names = {n for n in claim_identifiers(claim) if _IDENT_SHAPE_RE.match(n)}
+    for quoted in CLAIM_QUOTED_RE.findall(claim or ""):
+        last = quoted.rsplit(".", 1)[-1]
+        if len(last) >= 4 and _IDENT_SHAPE_RE.match(last):
+            names.add(last)
+    return names
+
+
+def defines_claimed_symbol(repo, fix, touched, claim, anchored, reviewed):
+    """Whether a non-test file the fix touched DEFINES, in the fix's tree, a symbol the claim names that the anchored file uses (#eff552fc: the claim names `previewTouchOption`, the finding is anchored on its caller renet-execution.ts, and the fix changed its defining module touch.ts).
+
+    The anchored file must name the symbol (at the reviewed commit or at the fix), so the definition is of something the anchor calls; a module that only calls the symbol is no definition. The defining file must also be the anchor's own dependency: an import-like line of the anchored file names it (`_import_lines_name`), or it sits in the anchored file's directory (a Go package or a sourced shell file needs no import). A same-named definition in an unrelated file the fix happened to touch answers nothing (review e386cc46.1). The caller pairs this with a `--test` the fix touched."""
+    names = claim_symbols(claim)
+    if not names:
+        return False
+    # Only a successful read counts: the stderr of a failed `git show` (the anchored file absent at that commit) names paths and is no source text (review e386cc46.2).
+    reads = [git(repo, "show", "%s:%s" % (at, anchored)) for at in (reviewed, fix)]
+    anchor_text = "\n".join(text for rc, text in reads if rc == 0)
+    names = {
+        n
+        for n in names
+        if re.search(r"(?<![A-Za-z0-9_$])%s(?![A-Za-z0-9_$])" % re.escape(n), anchor_text)
+    }
+    if not names:
+        return False
+    anchor_dir = pathlib.PurePosixPath(anchored).parent
+    anchor_lines = anchor_text.splitlines()
+    for path in touched:
+        if path == anchored or is_test_path(path):
+            continue
+        if pathlib.PurePosixPath(path).parent != anchor_dir and not _import_lines_name(
+            anchor_lines, anchored, path
+        ):
+            continue
+        rc, text = git(repo, "show", "%s:%s" % (fix, path))
+        if rc != 0:
+            continue
+        if any(re.search(_DEFINITION_RE % {"n": re.escape(n)}, text) for n in names):
+            return True
+    return False
+
+
 _IMPORT_LINE_RE = re.compile(
     r"\b(?:import|require|from|importlib|load_module|patch|mock)\b", re.IGNORECASE
 )
@@ -3567,15 +4264,20 @@ def references_anchored_file(repo, fix, test_path, anchored):
     )
 
 
-def imports_anchored_module(repo, fix, test_path, anchored):
-    """Whether the lines the fix ADDED to `test_path` import or patch the anchored module by name (`from x.onboarding import ...`, `import {a} from './blob-storage.service'`), so a test whose file name does not carry the stem (`blob-list.test.ts` for `blob-storage.service.ts`) still counts as the anchored file's test (#d8f3ba65). Only import-like lines count: a bare mention of a common stem in an unrelated test answers nothing."""
+def imports_module_in_file(repo, fix, test_path, target):
+    """Whether any import-like line of `test_path` as it stands at `fix` imports `target` (`import { callTool } from '../call.js'` for `src/mcp-host/call.ts`), by the same token rule as `imports_anchored_module`.
+
+    Read over the whole file, not the fix's added lines, and asked only of a file the anchored code MOVED to (#ee9de1f9): a test that already imported the moved module before the fix extended it tests that module, though its name carries nothing of the old path. A file git cannot read at `fix` answers False."""
+    rc, text = git(repo, "show", "%s:%s" % (fix, test_path))
+    if rc != 0:
+        return False
+    return _import_lines_name(text.splitlines(), test_path, target)
+
+
+def _import_lines_name(lines, test_path, anchored):
+    """Whether one of `lines` (source lines, no diff prefix) is import-like and carries a token naming `anchored` (`_token_names_anchored`)."""
     stem = pathlib.PurePosixPath(anchored).stem.lower()
     if not stem:
-        return False
-    rc, text = git(
-        repo, "show", "--format=", "-U0", "--no-color", "--no-ext-diff", fix, "--", test_path
-    )
-    if rc != 0:
         return False
     variants = {stem, stem.replace("-", "_"), stem.replace("_", "-")}
     parent = pathlib.PurePosixPath(anchored).parent.name.lower()
@@ -3583,10 +4285,10 @@ def imports_anchored_module(repo, fix, test_path, anchored):
     anchored_low = anchored.lower()
     anchored_bare = str(pathlib.PurePosixPath(anchored_low).with_suffix(""))
     test_dir = pathlib.PurePosixPath(test_path.lower()).parent
-    for line in text.splitlines():
-        if not line.startswith("+") or line.startswith("+++") or not _IMPORT_LINE_RE.search(line):
+    for line in lines:
+        if not _IMPORT_LINE_RE.search(line):
             continue
-        body = line[1:].lower()
+        body = line.lower()
         for token in re.findall(r"[a-z0-9_.@~/-]+", body):
             if _token_names_anchored(
                 token,
@@ -3599,6 +4301,23 @@ def imports_anchored_module(repo, fix, test_path, anchored):
             ):
                 return True
     return False
+
+
+def imports_anchored_module(repo, fix, test_path, anchored):
+    """Whether the lines the fix ADDED to `test_path` import or patch the anchored module by name (`from x.onboarding import ...`, `import {a} from './blob-storage.service'`), so a test whose file name does not carry the stem (`blob-list.test.ts` for `blob-storage.service.ts`) still counts as the anchored file's test (#d8f3ba65). Only import-like lines count: a bare mention of a common stem in an unrelated test answers nothing."""
+    if not pathlib.PurePosixPath(anchored).stem:
+        return False
+    rc, text = git(
+        repo, "show", "--format=", "-U0", "--no-color", "--no-ext-diff", fix, "--", test_path
+    )
+    if rc != 0:
+        return False
+    added = [
+        line[1:]
+        for line in text.splitlines()
+        if line.startswith("+") and not line.startswith("+++")
+    ]
+    return _import_lines_name(added, test_path, anchored)
 
 
 _MODULE_SUFFIXES = {"ts", "tsx", "js", "jsx", "mjs", "cjs", "py", "go", "rs"}
@@ -3641,6 +4360,58 @@ def _token_names_anchored(
     return False
 
 
+def strip_repo_label(root, branch, finding_id):
+    """The bare finding id of `finding_id`, which may be spelled `<repo label>:<id>` (`private/account:90df995f.1`), as a submodule's commit is named elsewhere.
+
+    The label must be the repository of the record holding the finding: a record of another repository refuses, naming the label it carries. A bare id is returned unchanged.
+    """
+    label, sep, bare = finding_id.rpartition(":")
+    if not sep or not label or not bare:
+        return finding_id
+    try:
+        _path, review, _f = find_finding(root, branch, bare)
+    except ValueError:
+        raise ValueError(
+            "finding %s matches no review record in %s" % (finding_id, branch_dir(root, branch))
+        ) from None
+    if review.repo != label:
+        raise ValueError(
+            "finding %s belongs to the record of %s, not %s" % (bare, review.repo, label)
+        )
+    return bare
+
+
+def mark_target(root, branch, finding_id):
+    """(root, branch) of the record a mark of `finding_id` writes: the landing tree and its branch when the reviewed commit belongs to the landing branch, else (`root`, `branch`).
+
+    A COMMIT OF THE LANDING BRANCH IS THAT BRANCH'S, WHEREVER THE MARK IS TYPED (worklist #edb41f10, measured 2026-11-21). From the main checkout (1121-1), `--review-mark ... c1237c39.1 fixed 47ce53c34` marked the duplicate record in agent/reviews/1121-1/ while the record the PR merges on, the 1104-1 review record c1237c39...md, kept 4 open findings. With a landing record and `branch` not the record's own, a finding the landing tree's `agent/reviews/<landing branch>/` holds, whose reviewed commit is an ancestor of the landing tree's HEAD in its repository (a submodule's too), is marked there, and the change rides the landing branch's next commit. With no record, on the landing branch itself, or for a commit only the development branch holds, nothing moves.
+    """
+    policy = _policy()
+    if policy is None or not branch:
+        return root, branch
+    try:
+        record = policy.landing_record(str(root))
+    except Exception as exc:
+        sys.stderr.write(
+            "wl_review: the landing record could not be read (%s: %s); the mark is written in %s\n"
+            % (type(exc).__name__, str(exc)[:160], root)
+        )
+        return root, branch
+    if record is None or record["branch"] == branch:
+        return root, branch
+    landing = pathlib.Path(record["path"])
+    if landing.resolve() == pathlib.Path(root).resolve():
+        return root, branch
+    try:
+        _path, review, _f = find_finding(landing, record["branch"], finding_id)
+    except ValueError:
+        return root, branch
+    repo = repo_from_label(landing, review.repo)
+    if git(repo, "merge-base", "--is-ancestor", review.sha, "HEAD")[0] != 0:
+        return root, branch
+    return landing, record["branch"]
+
+
 def mark(root, branch, finding_id, kind, args, me, items=None, now=None, asked_ok=None):
     """Close one finding. Returns the path written; raises ValueError naming the failed check.
 
@@ -3670,13 +4441,18 @@ def mark(root, branch, finding_id, kind, args, me, items=None, now=None, asked_o
             raise ValueError("the fix cannot be the reviewed commit itself")
         if git(repo, "merge-base", "--is-ancestor", fix, "HEAD")[0] != 0:
             raise ValueError("%s is not on this branch (not an ancestor of HEAD)" % fix[:12])
-        if git(repo, "merge-base", "--is-ancestor", review.sha, fix)[
-            0
-        ] != 0 and not rebased_copy_below(repo, review.patch_id, fix):
-            raise ValueError(
-                "%s does not descend from the reviewed commit %s (nor from a rebased copy of it)"
-                % (fix[:12], review.sha8)
-            )
+        if git(repo, "merge-base", "--is-ancestor", review.sha, fix)[0] != 0:
+            copies = branch_copies(repo, review.sha, review.patch_id)
+            if not copies:
+                raise ValueError(
+                    "%s, so no fix descends from it; close the finding with `not-a-bug`, which records that verdict itself"
+                    % absent_verdict(repo, review)
+                )
+            if not any(git(repo, "merge-base", "--is-ancestor", c, fix)[0] == 0 for c in copies):
+                raise ValueError(
+                    "%s does not descend from the reviewed commit %s nor from its copy on this branch (%s)"
+                    % (fix[:12], review.sha8, ", ".join(c[:12] for c in copies))
+                )
         touched = git_out(
             repo, "diff-tree", "--no-commit-id", "--name-only", "-r", "--find-renames", fix
         ).splitlines()
@@ -3734,16 +4510,37 @@ def mark(root, branch, finding_id, kind, args, me, items=None, now=None, asked_o
                 and test_claim
                 and claim_exercised_by_test(repo, fix, test_path, finding.claim)
             )
+            # A fix of the module that DEFINES a symbol the claim names, anchored on its caller, with a named test the fix touched (#eff552fc).
+            or bool(
+                test_path
+                and defines_claimed_symbol(
+                    repo, fix, touched, finding.claim, finding.file, review.sha
+                )
+            )
         )
         if not followed:
             # The anchored code may have moved between the reviewed commit and the fix: a fix of the file that received it, or of that file's test, is a fix of the anchor.
             moved_to = moved_successors(repo, finding.file, review.sha, fix)
-            followed = bool(moved_to & set(touched)) or (
-                (bool(test_path) or test_claim)
-                and any(
-                    related_test(t, m)
-                    for m in moved_to
-                    for t in ([test_path] if test_path else [x for x in touched if is_test_path(x)])
+            followed = (
+                bool(moved_to & set(touched))
+                or (
+                    (bool(test_path) or test_claim)
+                    and any(
+                        related_test(t, m)
+                        for m in moved_to
+                        for t in (
+                            [test_path] if test_path else [x for x in touched if is_test_path(x)]
+                        )
+                    )
+                )
+                # A test named by --test that imports or names a file the code moved to tests the moved code, whatever its own name (#ee9de1f9: relocate.test.ts imports '../call.js', the new home of workers/mcp/src/call.ts).
+                or bool(
+                    test_path
+                    and any(
+                        imports_module_in_file(repo, fix, test_path, m)
+                        or references_anchored_file(repo, fix, test_path, m)
+                        for m in sorted(moved_to)
+                    )
                 )
             )
         if not followed:
@@ -3758,6 +4555,14 @@ def mark(root, branch, finding_id, kind, args, me, items=None, now=None, asked_o
                 )
             )
         resolution = "fixed %s | %s" % (fix, stamp)
+    elif kind == "not-a-bug" and not branch_copies(repo, review.sha, review.patch_id):
+        # The reviewed work was dropped from the branch, so the finding names code the branch does not carry: the tool states that verdict itself, and any evidence given rides after it (finding #48c72397).
+        given = normalise_claim(" ".join(args), 200).replace("|", "/")
+        verdict = absent_verdict(repo, review) + (" -- %s" % given if given else "")
+        resolution = "not-a-bug | %s | %s" % (
+            normalise_claim(verdict, 400).replace("|", "/"),
+            stamp,
+        )
     elif kind == "not-a-bug":
         evidence = normalise_claim(" ".join(args), 400).replace("|", "/")
         if len(evidence) < 20:
@@ -3827,34 +4632,111 @@ def _vouched_tree(receipt):
 CARRIED_REDS_REL = pathlib.Path(".ci") / "config" / "carried-reds.json"
 # The push guard's bars (block_unverified_push.REASON_MIN, STAR_REASON_MIN): an entry whose reason is shorter carries nothing.
 CARRIED_REASON_MIN, CARRIED_STAR_REASON_MIN = 80, 160
+# block_unverified_push.STAR_ASKED_RE: a `"*"` entry carries only when its reason names an operator ruling (operator ruling 2026-11-29). `[0-9]`, never `\d`, which in Python matches every Unicode digit and so carried a ruling the ASCII-only TypeScript twins refused (review ba5e3593.1). The SHAPE only: this reader judges a committed file and proves no minute; the push guard proves each ruling minute origin does not carry yet against the transcript of the session that pushes it (block_unverified_push.unproven_star_rulings, review d9aed0b5.1).
+CARRIED_STAR_ASKED_RE = re.compile(r"ASKED:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}Z")
 
 
-def carried_only(doc, carried_doc):
-    """Whether receipt `doc` is red only on gates carried-reds.json (`carried_doc`, parsed) carries, the way the push guard reads it (block_unverified_push.carried_verdict) and ci:quick's follow pass does (quick-clone.ts carriedOnly): something failed and every failed gate is carried whole (`*`) or on exactly the finding keys the receipt recorded for it, by an entry whose reason clears the guard's bar, with no stale carried gate or key. Pure (#68452957)."""
+def _carry_pattern_re(glob):
+    """A carried finding-key pattern as an anchored regex, the twin of block_unverified_push.carry_pattern_re: `*` matches any run of characters, every other character (`?` and `[` included) is literal."""
+    return re.compile(
+        "^%s$" % "".join(".*" if ch == "*" else re.escape(ch) for ch in glob), re.DOTALL
+    )
+
+
+#: Receipt verdicts of a gate that did not run here; the guard does not read a carry of one as stale (block_unverified_push.NOT_RUN_VERDICTS).
+CARRIED_NOT_RUN_VERDICTS = ("deferred", "ciOnly", "blocked")
+
+
+def carried_only(doc, carried_doc, today=None):
+    """Whether receipt `doc` is red only on gates carried-reds.json (`carried_doc`, parsed) carries, the way the push guard reads it (block_unverified_push.carried_verdict) and ci:quick's follow pass does (quick-clone.ts carriedOnly, the twin judged by the same rules): something failed and every failed gate is carried whole (`*`, for a gate that recorded no key list), or each string finding key the receipt recorded for it is named by a keyed entry or matched by a live pattern (only `*` is special), by an entry whose reason clears the guard's bar (for `*`, 160 characters and an operator ruling `ASKED:<YYYY-MM-DDTHH:MM>Z`).
+
+    It refuses wherever the guard refuses: a schema error (no `version: 2`, an entry with no gate, an empty key list, a pattern with no `expires` or one matching every key, one gate carried both by `*` and by keys), a keyed or `*` carry of a gate that is neither red nor recorded as not run, a red with no recorded key under a keyed or pattern carry, a key nothing covers.
+    A carried key the run did not report, and a gate carried only by patterns that is not red, only warn at the guard and do not refuse here (#68452957, R3). It is STRICTER than the guard in one place: every pattern entry's own `expires` refuses once past, under the reason bar too and beside a later entry for the same glob, which the guard skips or merges away; an extra refusal only costs a follow. Pure given `today` (`YYYY-MM-DD`); with none it reads the UTC day."""
+    import datetime as _dt
+
     failed = doc.get("failed") if isinstance(doc, dict) else None
-    # A gate that could not run here (`blocked`) is admitted by the guard as it is, so it does not decide this either.
-    if not isinstance(failed, list) or not failed:
+    # A `failed` that is not a list of gate names is a malformed receipt, which the guard refuses whole (block_unverified_push.py: `failed` must be all strings); dropping the odd item would let the carried gates vouch a tree whose red gate nothing covers (review 256ccc52.2).
+    if not isinstance(failed, list) or not all(isinstance(g, str) for g in failed):
         return False
-    entries = carried_doc.get("carried") if isinstance(carried_doc, dict) else None
-    by_gate = {}
-    for e in entries or []:
-        if not isinstance(e, dict):
-            continue
+    # A gate that could not run here (`blocked`) is admitted by the guard as it is, so it does not decide this either.
+    if not failed:
+        return False
+    day = today or _dt.datetime.now(_dt.UTC).strftime("%Y-%m-%d")
+    if not isinstance(carried_doc, dict) or carried_doc.get("version") != 2:
+        return False
+    entries = carried_doc.get("carried")
+    if not isinstance(entries, list):
+        return False
+    keyed: dict[str, set[str]] = {}
+    star: set[str] = set()
+    patterns: dict[str, list[str]] = {}
+    shapes: dict[str, str] = {}
+    for e in entries:
+        gate = e.get("gate") if isinstance(e, dict) else None
+        if not isinstance(gate, str) or not gate:
+            return False
         raw_reason = e.get("reason")
         reason = raw_reason if isinstance(raw_reason, str) else ""
-        if len(reason) >= (
-            CARRIED_STAR_REASON_MIN if e.get("findings") == "*" else CARRIED_REASON_MIN
+        findings = e.get("findings")
+        pats = e.get("patterns")
+        if pats is not None:
+            if findings is not None or not isinstance(pats, list) or not pats:
+                return False
+            if any(not isinstance(p, str) or not p or set(p) == {"*"} for p in pats):
+                return False  # an empty or match-all pattern is a schema error at the guard
+            expires = e.get("expires")
+            if not isinstance(expires, str) or not re.match(r"^\d{4}-\d{2}-\d{2}$", expires):
+                return False  # a pattern with no expiry is a schema error at the guard
+            if expires < day:
+                return False  # past its expiry, before the reason bar: the strict side
+            shape = "keys"
+        elif findings == "*":
+            shape = "*"
+        elif (
+            isinstance(findings, list)
+            and findings
+            and all(isinstance(k, str) and k for k in findings)
         ):
-            by_gate[e.get("gate")] = e.get("findings")
-    recorded = doc.get("findings") if isinstance(doc.get("findings"), dict) else {}
-    if any(gate not in failed for gate in by_gate):
-        return False  # a carried gate that is not red is stale, and the guard refuses it
-    for gate in failed:
-        carried = by_gate.get(gate)
-        if carried == "*":
+            shape = "keys"
+        else:
+            return False
+        if shapes.setdefault(gate, shape) != shape:
+            return False
+        if len(reason) < (CARRIED_STAR_REASON_MIN if shape == "*" else CARRIED_REASON_MIN):
             continue
-        keys = recorded.get(gate)
-        if not isinstance(carried, list) or not isinstance(keys, list) or set(keys) != set(carried):
+        if shape == "*" and not CARRIED_STAR_ASKED_RE.search(reason):
+            continue  # a whole-gate carry with no operator ruling carries nothing
+        if pats is not None:
+            patterns.setdefault(gate, []).extend(pats)
+        elif shape == "*":
+            star.add(gate)
+        else:
+            keyed.setdefault(gate, set()).update(findings)
+    recorded = doc.get("findings") if isinstance(doc.get("findings"), dict) else {}
+    gates = doc.get("gates") if isinstance(doc.get("gates"), dict) else {}
+    not_run = {
+        g
+        for g, v in gates.items()
+        if isinstance(v, dict) and v.get("verdict") in CARRIED_NOT_RUN_VERDICTS
+    }
+    if any(gate not in failed and gate not in not_run for gate in set(keyed) | star):
+        return (
+            False  # a keyed or `*` carried gate that is not red is stale, and the guard refuses it
+        )
+    for gate in failed:
+        raw = recorded.get(gate)
+        if gate in star:
+            if isinstance(raw, list):
+                return False  # the guard refuses `*` for a gate that records keys
+            continue
+        if gate not in keyed and gate not in patterns:
+            return False
+        keys = [k for k in raw if isinstance(k, str)] if isinstance(raw, list) else []
+        if not keys:
+            return False  # a red naming no finding is not covered by a keyed or pattern carry
+        named = keyed.get(gate, set())
+        res = [_carry_pattern_re(p) for p in patterns.get(gate, [])]
+        if not all(k in named or any(r.match(k) for r in res) for k in keys):
             return False
     return True
 
@@ -3863,7 +4745,10 @@ def green_receipt_tree(root):
     """The tree the checkout's latest receipt vouches for when it is a whole run that is green, or red only on carried gates (`carried_only`, judged against HEAD's carried-reds.json, as the push guard judges it), else None."""
     try:
         doc = json.loads((pathlib.Path(root) / RECEIPT_REL).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as exc:
+        wl_common.name_failure("wl_review.green_receipt_tree", exc, RECEIPT_REL)
         return None
     if not isinstance(doc, dict) or doc.get("whole") is not True:
         return None
@@ -3929,8 +4814,25 @@ def advance_after_commit(root, spawn=subprocess.run):
     )
 
 
+def _drop_intent_marks(root, new, run):
+    """`git rm --cached` of the intent-to-add `new` paths; the result, or None when `run` itself raised or `new` is empty."""
+    if not new:
+        return None
+    try:
+        return run(
+            ["git", "-C", str(root), "rm", "-q", "--cached", "--", *new],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return None
+
+
 def commit_reviews(root, branch, run=subprocess.run, advance=advance_after_commit):
-    """`git add -A` + `git commit -F <msg> -- <paths>` for the branch's finished, uncommitted review records: `.md` files, the ledger and deleted `.md` files (`-A` stages a deletion). Returns (rc, text).
+    """`git commit -F <msg> -- <paths>` for the branch's finished, uncommitted review records: `.md` files, the ledger and deleted `.md` files. Returns (rc, text).
+
+    NO CONTENT IS STAGED IN THE SHARED INDEX (land queue entry 195, 2026-12-06). A `git add` before the commit left the records staged for the moment between the two calls, and a land batch that read the main checkout's index then refused with "refused: staged changes in <checkout>" and stopped with leases landed but unchecked. An untracked record is marked intent-to-add (`git add -N`): the index file does hold an entry for it until the commit, but `git diff --cached` does not report one, and the pathspec commit takes every path's content from the working tree, so the staged diff stays empty and the index changes only together with HEAD. A commit that fails, or a `run` that raises, drops the intent-to-add marks again.
 
     After a commit lands, `advance(root)` carries a green receipt for the parent tree forward to the new tree (`advance_after_commit`), so a records-only commit after a green ci:quick needs no hand re-run before the push; its line is appended to the text and never changes the rc, which is the commit's.
     """
@@ -3955,25 +4857,49 @@ def commit_reviews(root, branch, run=subprocess.run, advance=advance_after_commi
     msg = "chore(reviews): record reviews for %s\n" % " ".join(s[:8] for s in shas)
     if trailer:
         msg += "\nPR-TASK: %s\n" % trailer
-    rels = [str(p.relative_to(root)) for p in files]
+    root_path = pathlib.Path(root)
+    rels = [str(pathlib.Path(p).relative_to(root_path)) for p in files]
     fd, msg_path = tempfile.mkstemp(prefix="review-commit-", suffix=".txt")
     with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write(msg)
     try:
-        add = run(
-            ["git", "-C", str(root), "add", "-A", "--", *rels],
+        listed = run(
+            ["git", "-C", str(root), "ls-files", "-z", "--", *rels],
             capture_output=True,
             text=True,
             check=False,
         )
-        if add.returncode != 0:
-            return add.returncode, add.stderr
-        done = run(
-            ["git", "-C", str(root), "commit", "-q", "-F", msg_path, "--", *rels],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        if listed.returncode != 0:
+            return listed.returncode, listed.stderr
+        tracked = set(listed.stdout.split("\0"))
+        new = [rel for rel in rels if rel not in tracked and (root_path / rel).exists()]
+        if new:
+            add = run(
+                ["git", "-C", str(root), "add", "-N", "--", *new],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if add.returncode != 0:
+                return add.returncode, add.stderr
+        try:
+            done = run(
+                ["git", "-C", str(root), "commit", "-q", "-F", msg_path, "--", *rels],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        except BaseException:
+            _drop_intent_marks(root, new, run)
+            raise
+        if done.returncode != 0 and new:
+            undo = _drop_intent_marks(root, new, run)
+            if undo is not None and undo.returncode != 0:
+                done.stderr = "%s\nthe intent-to-add marks of %s could not be dropped: %s" % (
+                    done.stderr,
+                    " ".join(new),
+                    undo.stderr.strip(),
+                )
         text = (done.stdout + done.stderr).strip() or "committed %d review file(s): %s" % (
             len(rels),
             " ".join(rels),
@@ -4094,8 +5020,8 @@ def drop_foreign_reviews(root, branch, write):
 
 
 def verb(name, me, args, root, items_loader, branch=None, asked_ok=None):
-    """(rc, text) for one worklist review verb. `items_loader()` returns {item_id: (state, text, triage_verdict)} from the worklist fold and `asked_ok(text)` checks an `ASKED:` minute against the lead transcript; both are used only by a waiver."""
-    root = pathlib.Path(root)
+    """(rc, text) for one worklist review verb. `items_loader()` returns {item_id: (state, text, triage_verdict)} from the worklist fold and `asked_ok(text)` checks an `ASKED:` minute against the lead transcript; both are used only by a waiver. A lease `root` acts on its main checkout (`records_root`), as `worklist.py`'s own root does."""
+    root = records_root(root)
     if name == "--prune-reviews":
         return prune_reviews(root, args)
     branch = branch or current_branch(root)
@@ -4136,15 +5062,33 @@ def verb(name, me, args, root, items_loader, branch=None, asked_ok=None):
             return 1, "refused: HEAD is on no branch, so no review directory applies"
         items = items_loader() if args[1] == "waived" else None
         try:
-            path = mark(
-                root, branch, args[0], args[1], args[2:], me, items=items, asked_ok=asked_ok
-            )
+            args = [strip_repo_label(root, branch, args[0]), *args[1:]]
         except ValueError as exc:
             return 1, "refused: %s" % exc
-        return 0, "marked %s %s in %s; the change rides the next commit (or --review-commit)" % (
+        where, owner = mark_target(root, branch, args[0])
+        moved = (
+            ""
+            if owner == branch
+            else " (the reviewed commit is the landing branch %s's: its record is marked in %s)"
+            % (owner, where)
+        )
+        try:
+            path = mark(
+                where, owner, args[0], args[1], args[2:], me, items=items, asked_ok=asked_ok
+            )
+        except ValueError as exc:
+            return 1, "refused: %s%s" % (
+                exc,
+                ""
+                if owner == branch
+                else " (the finding belongs to the landing branch %s's record in %s; nothing was written there)"
+                % (owner, where),
+            )
+        return 0, "marked %s %s in %s; the change rides the next commit (or --review-commit)%s" % (
             args[0],
             args[1],
             path,
+            moved,
         )
     if name == "--review-commit":
         if not branch:
@@ -4325,7 +5269,8 @@ def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         sys.stdout.write(USAGE)
         return 0 if argv else 2
-    root = pathlib.Path(_opt(argv, "--root", str(CONSOLE_ROOT)))
+    # No --root: the bound tree the command was typed in (review_root), so --check and --status typed in the landing tree judge the PR branch's records there. A root that is a lease tree, given or the file's own, is its main checkout (records_root).
+    root = records_root(_opt(argv, "--root", "")) if "--root" in argv else review_root(CONSOLE_ROOT)
     if argv[0] == "--run" and len(argv) >= 2:
         branch = _opt(argv, "--branch") or current_branch(root)
         if not branch:

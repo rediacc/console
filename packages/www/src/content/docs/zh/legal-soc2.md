@@ -1,56 +1,90 @@
 ---
 title: "SOC 2 合规"
-description: "SOC 2 的核心问题是：审计人员需要你的控制措施有效的证据。Rediacc 为你提供日志、变更管理追踪以及审计人员会询问的一切。"
+description: "Rediacc 的审计日志、变更工作流程和访问控制如何支持 SOC 2 信任服务标准的证据。"
 category: "Legal"
 tags:
   - compliance
 subcategory: frameworks
 order: 2
 language: zh
-sourceHash: "8ccd82a1265e268e"
-sourceCommit: "5fab1177d6ceae5211c25cf8fa0176d67259d40e"
+sourceHash: "7f531fdad77fda7b"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
-我对 SOC 2 很熟悉，因为我参加过审计会议。审计人员使用 AICPA 框架来检查你的控制措施是否真正有效，而不只是你声称有效。五项信任服务标准分别是：安全性、可用性、处理完整性、机密性和隐私。
+SOC 2 是 AICPA 的鉴证框架。审计员会依据五项信任服务标准测试组织的控制措施是否有效：安全性、可用性、处理完整性、保密性和隐私。参考：[AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)。
 
-参考: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
+Rediacc 对自托管工具没有 SOC 2 报告，也无法让组织合规。它提供审计员可以抽样的技术控制措施和证据。
 
-## 信任服务标准映射
+## 标准映射
 
-| 信任原则 | 标准 | Rediacc 功能 |
-|---------|------|-------------|
-| **安全性** (CC6) | 逻辑访问控制、加密 | LUKS2 AES-256 静态加密。凭据仅存储在操作员的本地配置（`~/.config/rediacc/`）中，从不在服务器上。SSH 密钥访问。每个仓库隔离的 Docker daemon。 |
-| **可用性** (A1) | 系统恢复和韧性 | `rdc repo push/pull` 支持到 SSH、S3、B2、Azure 或 GDrive 的加密异地副本。CoW 快照实现即时回滚。基于 fork 的升级实现零停机变更。 |
-| **处理完整性** (PI1) | 准确完整的处理 | 确定性的 Rediaccfile 生命周期钩子（`up`/`down`）确保一致的部署。`rdc repo admin validate` 在意外关机或备份操作后验证仓库完整性和备份健康状况。 |
-| **机密性** (C1) | 防止未授权访问的数据保护 | 使用唯一 LUKS 凭据的每仓库加密。通过 iptables、独立 Docker daemon 和环回 IP 子网实现网络隔离。不同仓库的容器无法互相看到。零知识配置存储在上传前在客户端加密配置。服务器仅存储无法解密的不透明 blob。 |
-| **隐私** (P1-P8) | 个人数据处理 | 自托管：操作期间无数据外泄。所有数据访问的审计追踪。加密密钥管理在客户控制之下。配置存储使用分割密钥派生（passkey PRF + 服务器密钥），任何一方都无法单独访问数据。 |
+| 标准 | Rediacc 功能 |
+|----------|--------------------|
+| 安全性（CC6） | 每个仓库的静态加密、通过 SSH 密钥访问机器、每个仓库一个 Docker 守护进程和网络。凭证保存在客户的配置中。 |
+| 可用性（A1） | 使用 `rdc repo push` 和 `rdc repo pull` 的加密备份，以及用于回滚的分叉。参见[备份目标位置](/zh/docs/backup-destinations)。 |
+| 处理完整性（PI1） | Rediaccfile 的 `up` 和 `down` 钩子使部署可重复。`rdc repo admin validate` 检查仓库完整性。 |
+| 保密性（C1） | 每个仓库的加密和隔离。配置存储在客户端加密，服务器只持有密文。 |
+| 隐私（P1-P8） | 仓库数据保留在客户的机器上，加密存储的托管备份以及[托管命令服务](/zh/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)和 AI 聊天读取的内容除外。加密凭证保存在客户的配置中。 |
 
 ## 审计追踪
 
-Rediacc 记录 70 多种不同的事件类型。用户操作、系统变更、配置更新、访问控制修改、安全事件、fork 操作、审计追踪。我知道这听起来很多，但审计人员实际上关心看到这些内容。
+审计日志记录：
 
-- **身份验证**：登录、注销、密码更改、2FA 启用/禁用、会话撤销
-- **授权**：API 令牌创建/撤销、角色变更、团队成员资格
-- **配置**：配置存储 push/pull、成员管理、访问失败（IP 不匹配、SDK 拒绝）
-- **许可**：仓库许可颁发、机器插槽追踪、订阅变更
-- **机器操作**：仓库创建/启动/停止/删除、fork、备份 push/pull、文件同步、终端会话
+- **身份验证。** 登录、登出、密码更改、双因素认证更改和会话吊销。
+- **授权。** API 令牌的创建和吊销、角色更改和团队成员关系。
+- **配置。** 配置存储的推送和拉取、成员管理和访问失败。
+- **许可。** 许可证的签发和订阅更改。
+- **机器操作。** 仓库的创建、启动、停止和删除、分叉、备份的推送和拉取、文件同步以及终端会话。
 
-获取这些日志有两种方式。具有用户、团队和日期过滤功能的管理仪表板。用于组织管理员的门户活动页面，支持类型和日期过滤，并提供可导入你自己工具的 JSON 导出。机器操作也记录到你的系统日志中，这样你就具有纵深防御。
+组织管理员在门户活动页面按类型和日期筛选，并导出 JSON 供自己的工具使用。参见[账户安全](/zh/docs/account-security)。
 
 ## 变更管理
 
-fork 使变更管理具有可审计性。你 fork 生产环境，你获得当前实时状态的副本。测试它。审查它。推广它或丢弃它。每个步骤都有时间戳并绑定到一个人。这就是审计人员想要看到的：没有匿名变更。
+分叉为从生产状态出发的变更提供了可审查的路径。
 
-1. Fork 生产仓库（`rdc repo fork`）
-2. 在 fork 上应用和测试更改
-3. 独立验证 fork
-4. 将 fork 提升到生产环境（`rdc repo promote`）
+1. 用 `rdc repo fork` 分叉生产仓库。
+2. 在分叉上应用并测试更改。
+3. 用 `rdc repo promote` 提升该分叉。
 
-每个步骤都记录了时间戳和执行者标识。
+这些机器操作会连同时间戳和执行者身份一起记录在审计日志中。批准和审查步骤属于组织自己的流程，因为日志显示的是做了什么，而不是是否获得批准。
 
 ## 访问控制
 
-- **机器访问**：仅 SSH 密钥认证。无密码 SSH。
-- **API 令牌**：范围限定的权限，可选 IP 绑定，从团队移除时自动撤销。
-- **仓库隔离**：每个仓库拥有自己的 Docker daemon 套接字。访问一个仓库不会授予对同一机器上另一个仓库的访问权。
-- **配置存储令牌**：首次使用时 IP 绑定、24 小时自动过期和 3 个请求宽限窗口的一次性轮换令牌。通过 X25519 密钥交换管理成员访问，支持即时撤销。
+- **机器。** SSH 密钥认证。
+- **API 令牌。** 限定范围的权限和可选的 IP 绑定。成员离开团队时令牌会被吊销。
+- **仓库。** 有权访问某个仓库，并不意味着有权访问同一台机器上的另一个仓库。
+- **配置存储。** 轮换的令牌和立即生效的成员吊销。参见[配置存储](/zh/docs/config-storage)。
+
+## 组织安全设置
+
+所有者和管理员在门户的“组织安全”页面为整个组织设置这些控制。该页面的合规导出列出每项设置的当前值、各安全级别下的取值以及下表中的准则，审计人员可以从导出中抽样，与本表核对。参见[组织安全](/zh/docs/organization-security)。
+
+| 设置 | 导出键 | SOC 2 准则 |
+|---|---|---|
+| 要求双重验证 | `identity.twoFactorRequired` | CC6.1, CC6.2 |
+| 双重验证宽限期（天） | `identity.twoFactorGraceDays` | CC6.1 |
+| 会话空闲超时（分钟） | `session.idleMinutes` | CC6.1 |
+| 会话有效期（小时） | `session.absoluteHours` | CC6.1 |
+| API 令牌最长有效期（天） | `token.apiMaxDays` | CC6.1, CC6.2 |
+| API 令牌必须设置过期时间 | `token.apiExpiryRequired` | CC6.1, CC6.2 |
+| 代理授权最长有效期（天） | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| 无人值守时段最长时长（小时） | `console.unattendedMaxHours` | CC6.3, CC8.1 |
+| 强制安全邮件 | `notice.mandatorySecurityMails` | CC7.2 |
+| 邀请域名 | `membership.inviteDomains` | CC6.2 |
+| 存储空闲锁定上限（分钟） | `config.maxIdleLockMinutes` | CC6.1 |
+| 审批窗口上限（分钟） | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
+| 危险放行 | `config.dangerousAllow` | CC6.3, CC8.1 |
+| 密钥变更后重新邀请 | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
+| 二次验证最低要求 | `config.stepupMinimum` | CC6.1 |
+| 已禁用 AI 模式 | `console.aiModesDisabled` | CC6.3, CC8.1 |
+| SSH 通行证期限（天） | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| 其他组织接管代码库 | `repository.takeover` | CC6.2, CC6.3 |
+| 解锁需要通行密钥 | `config.requirePasskey` | CC6.1 |
+| 独立审批密钥 | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| 团队隔离 | `config.teamIsolation` | CC6.1, CC6.3 |
+| 安全联系人 | `notice.securityContact` | CC7.3 |
+
+## 相关内容
+
+- [合规概览](/zh/docs/legal-overview)
+- [安全模型](/zh/docs/security-model)
+- [仓库](/zh/docs/repositories)

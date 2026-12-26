@@ -1,0 +1,8 @@
+{
+  "note": [
+    "Shrink-only baseline of scripts/gates/check-visual-kit.ts (one visual system, step 2).",
+    "Ids are <repo file>:<rule>:<token>[#n]. The migration to the kit drains it; it never grows.",
+    "Drain with: npx tsx scripts/gates/check-visual-kit.ts --write-baseline"
+  ],
+  "findings": []
+}

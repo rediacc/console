@@ -143,8 +143,8 @@ describe('config reconcile as one job per machine under one group', () => {
     for (const e of executed) {
       expect(stepNames(e)).toEqual([
         'recordMachineListing',
-        'reconcileConfigState',
-        'reconcileConfigStateFailed',
+        'reconcileConfigState-guarded',
+        'reconcileConfigStateFailed-guarded',
       ]);
     }
     const groups = new Set(executed.flatMap((e) => e.jobSteps?.map((s) => s.params.group) ?? []));
@@ -218,7 +218,9 @@ describe('config reconcile as one job per machine under one group', () => {
     const { resolveStepHandler } = await import('../../services/jobs/steps.js');
     const group = executed[0].jobSteps?.[0].params.group;
     const ctx = { jobId: 'j-m2', machine: 'm2', state: 'succeeded' as const, output: '{}' };
-    const params = executed[1].jobSteps?.find((x) => x.name === 'reconcileConfigState')?.params;
+    const params = executed[1].jobSteps?.find(
+      (x) => x.name === 'reconcileConfigState-guarded'
+    )?.params;
     await (await resolveStepHandler('recordMachineListing'))({
       ...ctx,
       params: { group },
@@ -253,7 +255,7 @@ describe('config reconcile as one job per machine under one group', () => {
   it('--machine narrows both the jobs and the reconcile', async () => {
     await reconcile('--machine', 'm1');
     expect(executed.map((e) => e.machineName)).toEqual(['m1']);
-    expect(stepNames(executed[0])).toContain('reconcileConfigState');
+    expect(stepNames(executed[0])).toContain('reconcileConfigState-guarded');
     expect(mocks.reconciled).toEqual([{ seen: ['m1'], unreachable: [] }]);
   });
 });

@@ -4,7 +4,7 @@
  * Every heading id in docs and blog derives from the ENGLISH source document,
  * positionally: the Nth heading of `ar/foo.md` gets the id of the Nth heading of
  * `en/foo.md`. Translated headings keep translated TEXT, but the URL fragment is
- * identical in all 13 locales (the docs.claude.com model), so a shared link
+ * identical in all locales (the docs.claude.com model), so a shared link
  * survives a language switch and a translation can never move a fragment.
  *
  * This module is the single source for those ids. It is consumed by:
@@ -17,40 +17,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LOCALE_FORM } from '@rediacc/locales';
 import Slugger from 'github-slugger';
+import { DEFAULT_LANGUAGE, replaceTranslationKeys } from './translation-keys.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONTENT_ROOT = path.resolve(__dirname, '../content');
-// {{t:namespace.key}} placeholders in headings resolve against the CLI locale
-// catalogs, mirroring remark-resolve-translations. Only English is needed here, because only English text is ever slugged.
-const CLI_EN_LOCALES = path.resolve(__dirname, '../../../cli/src/i18n/locales/en');
-
-const TRANSLATION_KEY_PATTERN = /\{\{t:([a-zA-Z]+)\.([a-zA-Z0-9_.]+)\}\}/g;
-
-const namespaceCache = new Map();
-
-function loadNamespace(namespace) {
-  if (!namespaceCache.has(namespace)) {
-    const file = path.join(CLI_EN_LOCALES, `${namespace}.json`);
-    namespaceCache.set(
-      namespace,
-      fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf-8')) : null
-    );
-  }
-  return namespaceCache.get(namespace);
-}
-
-function resolveEnglishPlaceholders(text) {
-  return text.replace(TRANSLATION_KEY_PATTERN, (match, namespace, keyPath) => {
-    let current = loadNamespace(namespace);
-    for (const key of keyPath.split('.')) {
-      if (current === null || typeof current !== 'object') return match;
-      current = current[key];
-    }
-    // An unresolved key stays visible, the same behaviour as remark-resolve-translations, which already warns about it at build time.
-    return typeof current === 'string' ? current : match;
-  });
-}
 
 /**
  * Fence-aware ATX heading scan over a markdown body (frontmatter already
@@ -95,12 +67,12 @@ export function stripFrontmatter(raw) {
 
 /**
  * Slug a heading's raw markdown text the way github-slugger slugs the rendered
- * text: resolve {{t:...}} to English, drop code-span backticks (their content is
+ * text: fill the {{t:...}} slots in English, drop code-span backticks (their content is
  * rendered text), then slug. Astro trims a trailing hyphen; mirror that so
  * English ids stay byte-identical to the ones Astro has always emitted.
  */
 function slugHeadingText(slugger, rawText) {
-  const text = resolveEnglishPlaceholders(rawText).replace(/`+/g, '');
+  const text = replaceTranslationKeys(rawText, DEFAULT_LANGUAGE).replace(/`+/g, '');
   let slug = slugger.slug(text);
   if (slug.endsWith('-')) slug = slug.slice(0, -1);
   return slug;
@@ -137,15 +109,17 @@ export function englishAnchorsFor(collection, filename) {
   return anchors;
 }
 
+const CONTENT_FILE = new RegExp(
+  String.raw`[\\/]src[\\/]content[\\/](docs|blog)[\\/](${LOCALE_FORM})[\\/]([^\\/]+\.mdx?)$`
+);
+
 /**
  * Classify an absolute path as a content-collection document.
  * Returns `{ collection, locale, filename }` or null for anything else.
  */
 export function contentFileInfo(absPath) {
   if (!absPath) return null;
-  const match = /[\\/]src[\\/]content[\\/](docs|blog)[\\/]([a-z]{2})[\\/]([^\\/]+\.mdx?)$/.exec(
-    absPath
-  );
+  const match = CONTENT_FILE.exec(absPath);
   if (!match) return null;
   return { collection: match[1], locale: match[2], filename: match[3] };
 }

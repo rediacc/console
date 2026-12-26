@@ -1,43 +1,65 @@
+import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
+import { machineCodesOf } from '../services/account/machine-codes.js';
+import { machineOf } from '../services/backup/backup-lines.js';
 import { replicateDestinations } from '../services/backup/backup-replication.js';
 import { hasAccountToken, pushStrategyRetention } from '../services/backup/backup-retention.js';
+import type { ExpectedScheduleUnit } from '../services/backup/backup-schedule-status.js';
+import { knownForks } from '../services/backup/backup-schedule-targets.js';
 import {
   HOME_STORE,
+  type OwnRepository,
   readStoreStatuses,
   type StatusTargets,
+  splitOptional,
 } from '../services/backup/backup-store-pick.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
-import { setExitCode, writeStdout } from '../services/core/request-context.js';
+import { isMachineReadable } from '../services/core/output-format.js';
+import { writeProgress } from '../services/core/progress-output.js';
+import { setExitCode } from '../services/core/request-context.js';
 import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { str } from '../services/jobs/steps-support.js';
 import { machineConnections } from '../services/machine/machine-connection.js';
 import { acquireRemoteRenet, readSSHKey } from '../services/renet/renet-execution.js';
-import { handleError } from '../utils/errors.js';
+import { parseRepoRef } from '../utils/config-schema.js';
+import { getOutputFormat, handleError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import {
   deployedStrategyUnits,
+  repoUnitOf,
   resolveStrategyNames,
   stageAdhocUnit,
   strategyUnitNames,
   UNIT_PREFIX,
 } from './backup-ops-unit-stage.js';
+import { assertAgentMayFillRetention } from './backup-strategy-guard.js';
 
 /**
  * Declare each strategy's retention on the lineages it covers, filling only lineages that have no
  * policy of their own (a per-repo `backup retention set` stays). Best-effort: the schedule or run it
  * rides on matters more than the policy push, and the server enforces its default meanwhile.
  */
-async function seedStrategyRetention(names: string[], machineName: string): Promise<void> {
+async function seedStrategyRetention(
+  names: string[],
+  machineName: string,
+  isRun = false
+): Promise<void> {
   if (!hasAccountToken()) return;
   const all = await configService.listBackupStrategies();
   for (const name of names) {
     const strategy = all[name] as (typeof all)[string] | undefined;
     if (!strategy?.retention) continue;
     try {
-      const { pushed } = await pushStrategyRetention(strategy, { overwrite: false, machineName });
+      const { pushed } = await pushStrategyRetention(strategy, {
+        name,
+        overwrite: false,
+        machineName,
+        isRun,
+        beforeWrite: assertAgentMayFillRetention,
+      });
       if (pushed > 0) {
         outputService.info(
           t('commands.backup.retention.seeded', { strategy: name, count: pushed })
@@ -57,7 +79,8 @@ async function seedStrategyRetention(names: string[], machineName: string): Prom
 async function runBackupNow(
   machineName: string,
   strategyFilter?: string,
-  debug?: boolean
+  debug?: boolean,
+  repoRef?: string
 ): Promise<void> {
   const localConfig = await configService.getLocalConfig();
   const machine = localConfig.machines[machineName];
@@ -86,7 +109,15 @@ async function runBackupNow(
     strategies.push({ name: stratName, config });
   }
 
-  await seedStrategyRetention(toTrigger, machineName);
+  // `--repo` runs one repository: resolved before anything touches the machine, so an unknown name fails here.
+  const repo = repoRef === undefined ? undefined : await configService.getRepository(repoRef);
+  if (repoRef !== undefined && !repo) {
+    throw new Error(`Repository "${repoRef}" not found in config`);
+  }
+  const repoKey = repoRef === undefined ? undefined : parseRepoRef(repoRef);
+  const repoFullRef = repoKey === undefined ? undefined : `${repoKey.name}:${repoKey.tag}`;
+
+  await seedStrategyRetention(toTrigger, machineName, true);
 
   const sshPrivateKey =
     localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
@@ -97,7 +128,7 @@ async function runBackupNow(
     { renetPath: localConfig.renetPath },
     machine,
     sshPrivateKey,
-    { debug }
+    { debug, machineName }
   );
 
   const lease = await machineConnections.acquireFor(machine, sshPrivateKey);
@@ -111,6 +142,24 @@ async function runBackupNow(
         name,
         await strategyUnitNames(machineName, name)
       );
+      if (repo && repoFullRef) {
+        const own = repoUnitOf(deployed, repoFullRef);
+        if (own) {
+          units.push(`${UNIT_PREFIX}${own}`);
+          continue;
+        }
+        const adhoc = await stageAdhocUnit(
+          sftp,
+          machineName,
+          name,
+          config,
+          remoteRenetPath,
+          debug,
+          repo.repositoryGuid
+        );
+        if (adhoc) units.push(adhoc);
+        continue;
+      }
       if (deployed.length > 0) {
         units.push(...deployed.map((unit) => `${UNIT_PREFIX}${unit}`));
         continue;
@@ -227,6 +276,33 @@ async function cancelBackup(
   }
 }
 
+/** Where the timers on the machine and the config differ. Status never fails on this read, and says when it could not be made. */
+async function compareTimers(
+  machineName: string,
+  config: RdcConfig,
+  units: { repoGuids?: string[] }[],
+  expected: ExpectedScheduleUnit[]
+): Promise<Pick<StatusTargets, 'olderSchedule' | 'leftOut' | 'unseen' | 'timersUnread'>> {
+  try {
+    const { leavingForks, leftOutOfTimers, readDeployedSnapshots } = await import(
+      '../services/backup/backup-schedule-deployed.js'
+    );
+    const snapshots = await readDeployedSnapshots(machineName);
+    const covered = new Set(units.flatMap(({ repoGuids = [] }) => repoGuids));
+    const olderSchedule = units.some(({ repoGuids }) => repoGuids === undefined)
+      ? []
+      : leavingForks(snapshots, covered, config, machineName).map(({ ref }) => ref);
+    const { leftOut, unseen } = leftOutOfTimers(snapshots, expected, config);
+    return {
+      ...(olderSchedule.length > 0 && { olderSchedule }),
+      ...(leftOut.length > 0 && { leftOut }),
+      ...(unseen.length > 0 && { unseen }),
+    };
+  } catch (error) {
+    return { timersUnread: error instanceof Error ? error.message : String(error) };
+  }
+}
+
 /**
  * The destination stores of each strategy and what each store reports for the machine's repositories: the data
  * behind the per-store rows. Read before the job so the step renders what was planned; a listing that cannot be read
@@ -234,13 +310,13 @@ async function cancelBackup(
  */
 async function readStatusTargets(
   machineName: string,
-  strategies: string[]
+  expected: ExpectedScheduleUnit[]
 ): Promise<StatusTargets> {
   const byStrategy: Record<string, string[]> = {};
   const replicas: Record<string, Record<string, string>> = {};
   try {
     const bound = await configService.listBackupStrategies();
-    for (const name of new Set(strategies)) {
+    for (const name of new Set(expected.map((u) => u.strategyName))) {
       const destinations = bound[name]?.destinations ?? [];
       const enabled = destinations.filter((d) => d.enabled !== false);
       byStrategy[name] = [...new Set(enabled.map((d) => d.target ?? HOME_STORE))];
@@ -255,21 +331,36 @@ async function readStatusTargets(
   } catch {
     // An unreadable strategy list leaves the store columns `-`; the status itself still prints.
   }
-  const lineages = new Set<string>();
+  const here: Awaited<ReturnType<typeof configService.listRepositories>> = [];
+  let config: RdcConfig | null = null;
   try {
-    for (const { config } of await configService.listRepositories()) {
-      if (
-        config.placement &&
-        'machine' in config.placement &&
-        (config.placement as { machine: string }).machine === machineName
-      ) {
-        lineages.add(config.grandGuid ?? config.repositoryGuid);
-      }
+    for (const repo of await configService.listRepositories()) {
+      if ((await machineOf(repo.config.placement)) === machineName) here.push(repo);
     }
+    config = await configService.getCurrent();
   } catch {
     // An unreadable repository list leaves the per-store listing empty.
   }
-  return { byStrategy, replicas, stores: await readStoreStatuses([...lineages]) };
+  const codes = await machineCodesOf(machineName).catch(() => []);
+  // Every unit of the machine, also when only one strategy is asked about: another one may cover the fork.
+  const { expectedScheduleUnits } = await import('../services/backup/backup-schedule.js');
+  const units = await expectedScheduleUnits(machineName).catch(() => [{}]);
+  const split = splitOptional(here, units, config ? knownForks(config) : new Set());
+  const timers = config?.resources?.machines?.[machineName]
+    ? await compareTimers(machineName, config, units, expected)
+    : {};
+  const optional = split.optional.filter((name) => !timers.olderSchedule?.includes(name));
+  const repositories: OwnRepository[] = split.counted.map(({ name, config }) => ({
+    ...{ name, guid: config.repositoryGuid },
+  }));
+  const read = await readStoreStatuses(repositories, codes, expected);
+  const targets = {
+    ...{ byStrategy, replicas, ...(read ?? { stores: {} }) },
+    ...(optional.length > 0 && { optional }),
+    ...timers,
+  };
+  if (read === undefined) return { ...targets, doubt: 'unreadable' };
+  return codes.length > 0 ? targets : { ...targets, doubt: 'machine-unknown' };
 }
 
 /**
@@ -290,6 +381,10 @@ async function showBackupStatus(
     renderBackupScheduleStatus(machineName, expected, '');
     return;
   }
+  const { warnWhenExclusionsUnchecked } = await import(
+    '../services/backup/backup-schedule-slice.js'
+  );
+  await warnWhenExclusionsUnchecked(machineName);
 
   // One read job (`systemctl show` of every unit's timer and service); the table is its step, so a ticket handed back early prints nothing half-done.
   const units = [...new Set(expected.map((u) => `rediacc-backup-${u.unitName}`))];
@@ -307,12 +402,7 @@ async function showBackupStatus(
       planStep('renderBackupStatus', {
         machine: machineName,
         expected: JSON.stringify(expected),
-        targets: JSON.stringify(
-          await readStatusTargets(
-            machineName,
-            expected.map((u) => u.strategyName)
-          )
-        ),
+        targets: JSON.stringify(await readStatusTargets(machineName, expected)),
       }),
     ]
   );
@@ -356,7 +446,9 @@ async function showBackupStatus(
   }
   outputService.info(`\nRecent logs (${strategyFilter}):`);
   const lines = (journal.result.stdout ?? '').trim();
-  writeStdout(`${lines || '(no logs)'}\n`);
+  // The journal is free-form log text, not part of the status document this command returns, so under
+  // -o json|yaml|csv it stays on stderr and stdout carries only the machine-readable document.
+  writeProgress(`${lines || '(no logs)'}\n`);
 }
 
 bindStepHandler('seedStrategyRetention', async ({ machine, params }) => {
@@ -382,11 +474,13 @@ bindStepHandler('renderBackupStatus', async ({ machine, output, params }) => {
 export function registerBackupOpsCommands(backup: Command): void {
   backup
     .command('schedule')
+    .summary(t('commands.backup.schedule.descriptionShort'))
     .description(t('commands.backup.schedule.description'))
     .requiredOption('-m, --machine <name>', t('options.machine'))
     .option('--dry-run', t('commands.backup.schedule.optionDryRun'))
     .option('--force', t('commands.backup.schedule.optionForce'))
     .option('--reset-failed', t('commands.backup.schedule.optionResetFailed'))
+    .option('--adopt-origin', t('commands.backup.schedule.optionAdoptOrigin'))
     .option('--debug', t('options.debug'))
     .action(async (options) => {
       try {
@@ -402,13 +496,22 @@ export function registerBackupOpsCommands(backup: Command): void {
           }),
           planStep('warnIfConfigStorageUnenrolled', {}),
         ];
+        const { announceScheduleScope } = await import(
+          '../services/backup/backup-schedule-repo-change.js'
+        );
+        const scope = await announceScheduleScope(machineName);
         const result = await pushBackupSchedule(machineName, {
           debug: options.debug,
           dryRun: options.dryRun,
           force: options.force,
           resetFailed: options.resetFailed,
+          adoptOrigin: options.adoptOrigin,
           steps: options.dryRun ? [] : steps,
         });
+        // The lines above go to stderr; a script reads the same from one document.
+        if (isMachineReadable()) {
+          outputService.print({ machine: machineName, result, ...scope }, getOutputFormat());
+        }
         if (result === 'applied' || result === 'unchanged') {
           outputService.success(t('commands.backup.schedule.success', { machine: machineName }));
         }
@@ -426,12 +529,14 @@ export function registerBackupOpsCommands(backup: Command): void {
   backup
     .command('run')
     .argument('[strategy]', t('options.strategyName'))
+    .summary(t('commands.backup.run.descriptionShort'))
     .description(t('commands.backup.run.description'))
     .requiredOption('-m, --machine <name>', t('options.machine'))
+    .option('--repo <name>', t('commands.backup.run.optionRepo'))
     .option('--debug', t('options.debug'))
     .action(async (strategy: string | undefined, options) => {
       try {
-        await runBackupNow(options.machine, strategy, options.debug);
+        await runBackupNow(options.machine, strategy, options.debug, options.repo);
       } catch (error) {
         handleError(error);
       }
@@ -440,6 +545,7 @@ export function registerBackupOpsCommands(backup: Command): void {
   backup
     .command('status')
     .argument('[strategy]', t('options.strategyName'))
+    .summary(t('commands.backup.status.descriptionShort'))
     .description(t('commands.backup.status.description'))
     .requiredOption('-m, --machine <name>', t('options.machine'))
     .option('--debug', t('options.debug'))
@@ -454,6 +560,7 @@ export function registerBackupOpsCommands(backup: Command): void {
   backup
     .command('cancel')
     .argument('[strategy]', t('options.strategyName'))
+    .summary(t('commands.backup.cancel.descriptionShort'))
     .description(t('commands.backup.cancel.description'))
     .requiredOption('-m, --machine <name>', t('options.machine'))
     .option('--debug', t('options.debug'))

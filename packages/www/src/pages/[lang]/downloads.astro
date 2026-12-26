@@ -6,6 +6,7 @@ import type { Language } from '../../i18n/types';
 import { GITHUB_REPO } from '../../config/constants';
 import { parseGitHubRelease, type ReleaseData } from '../../utils/release-parser';
 import { fetchLatestRelease } from '../../utils/latest-release';
+import { fetchMobileBuilds, type MobileBuildId } from '../../utils/mobile-builds';
 import DownloadsList from '../../components/DownloadsList';
 import '../../styles/downloads-page.css';
 import Sentences from '../../components/Sentences.astro';
@@ -35,6 +36,25 @@ if (releaseData === null && !import.meta.env.DEV) {
       'downloads page with no downloads on it. Set GITHUB_TOKEN if this is rate limiting.',
   );
 }
+
+// The unsigned mobile test builds (PLAN-ai-security-fixes-mobile, Design J7). A build whose
+// checksum is not on R2 yet is still listed, with "not published yet" in place of the hash,
+// so the page builds before the first mobile publish.
+const mobileBuilds = await fetchMobileBuilds();
+const mobileText: Record<MobileBuildId, { name: string; note: string }> = {
+  androidApk: {
+    name: t('pages.downloads.mobile.androidApk.name'),
+    note: t('pages.downloads.mobile.androidApk.note'),
+  },
+  androidAab: {
+    name: t('pages.downloads.mobile.androidAab.name'),
+    note: t('pages.downloads.mobile.androidAab.note'),
+  },
+  iosSimulator: {
+    name: t('pages.downloads.mobile.iosSimulator.name'),
+    note: t('pages.downloads.mobile.iosSimulator.note'),
+  },
+};
 ---
 
 <BaseLayout
@@ -68,6 +88,34 @@ if (releaseData === null && !import.meta.env.DEV) {
       </div>
     </section>
 
+    <!-- Unsigned mobile test builds -->
+    <section class="requirements-section section-light" id="mobile-test-builds">
+      <div class="container">
+        <h2>{t('pages.downloads.mobile.title')}</h2>
+        <p class="auto-update-description"><Sentences text={t('pages.downloads.mobile.description')} lang={lang} /></p>
+
+        <div class="requirements-grid">
+          {mobileBuilds.map((build) => (
+            <div class="requirement-card" data-mobile-build={build.file}>
+              <h3>{mobileText[build.id].name}</h3>
+              <p>{mobileText[build.id].note}</p>
+              <p>
+                <a class="download-button" href={build.url} download>{t('pages.downloads.actions.download')}</a>
+              </p>
+              <p>
+                {t('pages.downloads.mobile.checksum')}:{' '}
+                {build.sha256 === null ? (
+                  <a href={build.checksumUrl}>{t('pages.downloads.mobile.pending')}</a>
+                ) : (
+                  <code data-sha256>{build.sha256}</code>
+                )}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
     <!-- Auto-Update Information -->
     <section class="auto-update-section section-dark">
       <div class="container">
@@ -92,6 +140,7 @@ if (releaseData === null && !import.meta.env.DEV) {
     <section class="requirements-section section-light">
       <div class="container">
         <h2>{t('pages.downloads.requirements.title')}</h2>
+        <p class="auto-update-description"><Sentences text={t('pages.downloads.closedPlaces')} lang={lang} /></p>
 
         <div class="requirements-grid">
           <div class="requirement-card">

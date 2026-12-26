@@ -17,6 +17,8 @@ import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
 import { DEFAULT_DATASTORE } from '../services/account/license-machine.js';
+import { chooseLine, type NamedRepository, sayWhose } from '../services/backup/backup-lines.js';
+import { storeParam } from '../services/backup/backup-store-pick.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
@@ -26,7 +28,10 @@ import { getOutputFormat, handleError, ValidationError } from '../utils/errors.j
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { shellQuote } from '../utils/shell-quote.js';
-import type { BackupManifestsResponse } from './backup-storage.js';
+import { assertNamesTheApp } from './backup-named.js';
+import { sourceLineageParam } from './backup-purge-others.js';
+import { askingItsMachine } from './backup-restore-chunk.js';
+import type { BackupManifestEntry } from './backup-storage.js';
 import { lineageOf, RENET_NO_LISTING_EXIT } from './backup-storage-browse.js';
 import { type BrowseListing, parseBrowseResult } from './backup-storage-parser.js';
 import { postVerification, type VerificationAnswer } from './backup-verification.js';
@@ -105,17 +110,22 @@ async function removeScratch(
   }
 }
 
-/** The newest snapshot of the lineage, by parsed time. */
+/** The newest snapshot of this repository from this machine: proving a relative's says nothing about it. */
 async function newestSnapshot(
-  lineage: string
-): Promise<BackupManifestsResponse['manifests'][number] | undefined> {
+  named: NamedRepository
+): Promise<BackupManifestEntry & { lineage: string; store: string }> {
   assertHostedBackupAccount();
-  const index = await accountServerFetch<BackupManifestsResponse>(
-    `/account/api/v1/backups/manifests?lineage=${encodeURIComponent(lineage)}&limit=1`
+  const { line, snapshot, stores } = await chooseLine(named, new Date().toISOString());
+  const [store] = stores;
+  // A row of the store it will be read from: another one may have no listing of it.
+  const query = new URLSearchParams({
+    ...{ lineage: line.lineage, anchorSnapshotId: snapshot.snapshotId, storeId: store },
+  });
+  const newest = await accountServerFetch<BackupManifestEntry>(
+    `/account/api/v1/backups/snapshots/resolve?${query.toString()}`
   );
-  return [...index.manifests]
-    .sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0))
-    .at(0);
+  const lineage = await sayWhose(named, newest.snapshotId, { chosen: true });
+  return { ...newest, lineage, store };
 }
 
 const REASON_NO_INDEX = 'no stored listing';
@@ -127,6 +137,10 @@ interface CheckTarget {
   repoKey: string;
   machineName: string;
   lineage: string;
+  /** For an app restored from another one (backup-purge-others.ts). */
+  source: { source_lineage?: string };
+  /** The store that has it. */
+  store: string;
   snapshotId: string;
   hasIndex: boolean;
   /** Resolved after the no-index exits, so a snapshot with no listing never depends on the lookup. */
@@ -136,6 +150,7 @@ interface CheckTarget {
 
 /** The repository, its credential and the newest snapshot, or a refusal that names the missing piece. */
 async function resolveTarget(repoRef: string, debug: boolean | undefined): Promise<CheckTarget> {
+  await assertNamesTheApp(repoRef, { reads: true });
   const { repoKey, machineName } = await resolveRepoRef(repoRef);
   const repo = await configService.getRepository(repoKey);
   if (!repo) throw new ValidationError(`Repository "${repoKey}" not found in this config.`);
@@ -143,13 +158,17 @@ async function resolveTarget(repoRef: string, debug: boolean | undefined): Promi
     throw new ValidationError(t('commands.backup.check.needsCredential', { name: repoKey }));
   }
   const lineage = lineageOf(repo);
-  const snapshot = await newestSnapshot(lineage);
-  if (!snapshot)
-    throw new ValidationError(t('commands.backup.check.noSnapshot', { name: repoKey }));
+  const named = {
+    ...{ key: repoKey, guid: repo.repositoryGuid, lineage, machine: machineName },
+    command: 'check' as const,
+  };
+  const snapshot = await newestSnapshot(askingItsMachine(named, debug));
   return {
     repoKey,
     machineName,
-    lineage,
+    lineage: snapshot.lineage,
+    store: snapshot.store,
+    source: await sourceLineageParam(repo, snapshot.lineage),
     snapshotId: snapshot.snapshotId,
     hasIndex: snapshot.hasIndex !== false,
     datastore: undefined,
@@ -171,10 +190,12 @@ async function browseSnapshot(target: CheckTarget, path: string): Promise<Browse
     params: {
       repository: target.repoKey,
       lineage: target.lineage,
+      ...target.source,
       at: target.snapshotId,
       path,
       depth: '0',
       limit: '10000',
+      ...storeParam(target.store),
     },
     debug: target.debug,
     captureOutput: true,
@@ -213,9 +234,11 @@ async function restoreOneFile(
       params: {
         repository: target.repoKey,
         lineage: target.lineage,
+        ...target.source,
         at: target.snapshotId,
         path: file.path,
         to: scratch,
+        ...storeParam(target.store),
       },
       debug: target.debug,
       captureOutput: true,
@@ -319,6 +342,7 @@ export function registerBackupCheck(backup: Command): void {
   backup
     .command('check')
     .argument('<repo-ref>', t('options.repoRef'))
+    .summary(t('commands.backup.check.descriptionShort'))
     .description(t('commands.backup.check.description'))
     .option('--path <file>', t('commands.backup.check.optionPath'))
     .option('--debug', t('options.debug'))
@@ -326,8 +350,8 @@ export function registerBackupCheck(backup: Command): void {
       try {
         const result = await runBackupCheck(repoRef, options);
         const format = getOutputFormat();
-        outputService.print(result, format === 'table' ? 'json' : format);
         if (result.status !== 'proven') setExitCode(1);
+        outputService.print(result, format === 'table' ? 'json' : format);
       } catch (error) {
         handleError(error);
       }

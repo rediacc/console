@@ -2,20 +2,20 @@
 
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.free_to_registered [--dry-run]
 
-BENCH ONLY. The target is `BENCH_ORIGIN`; no other server is accepted. The run re-executes itself under the `deploy-bench-eu` Bitwarden profile (it needs `CF_GLOBAL_API_KEY` and `CF_EMAIL` for the captured-email and cleanup queries) unless that profile is already bound.
+BENCH ONLY. The target is `BENCH_ORIGIN`; no other server is accepted. The run re-executes itself under the `deploy-bench-eu` Bitwarden profile (it needs `CLOUDFLARE_API_TOKEN`, or `CF_GLOBAL_API_KEY` and `CF_EMAIL` when no token is set, for the captured-email and cleanup queries) unless that profile is already bound.
 
 THE STEPS, each printing one evidence line `STEP <n> <name> rc=<rc> <detail>`:
 
   1. allowlist  `bench_access add-current`, so this host passes the bench WAF rule.
   2. config     A throwaway named config `ftr-<stamp>` whose account server is the bench origin (`rdc config init`). The operator's eu-bench config is never touched; the config is deleted in the cleanup. (A temp XDG_CONFIG_HOME is not usable: `rdc.sh` reads the Bitwarden token from the same directory.)
-  3. anonymous  `subscription status -o json` under that config before any account exists. It must refuse with "Not logged in" (exit 2): an anonymous machine has no account view. Issuing a FREE licence (`POST /licenses/free`) needs a machine and a repository, so this drill asserts the anonymous status only.
+  3. anonymous  `auth status -o json` under that config before any account exists. It must refuse with "Not logged in" (exit 2): an anonymous machine has no account view. Issuing a FREE licence (`POST /licenses/free`) needs a machine and a repository, so this drill asserts the anonymous status only.
   4. register   `POST /auth/register` with a throwaway `ftr+<stamp>@rediacc.io` address (the bench email allowlist is `ALLOWED_EMAIL_DOMAINS`, rediacc.com and rediacc.io) and a random password. A password registration opens a session at once and sends NO verification email: the server has no verify-email step for it.
   5. email      The email loop is proved with the magic link instead: `POST /auth/magic-link`, the `magic-link` mail read from the D1 `captured_emails` table (an absent mail refuses), then `POST /auth/magic-link/verify` with its token. The token never reaches output.
-  6. login      `subscription login --server <bench>` under the throwaway config with REDIACC_LOGIN_EMAIL and REDIACC_LOGIN_PASSWORD in the child environment, then `subscription status -o json`: the plan is COMMUNITY and the reported monthly repo-licence limit equals `PLAN_LIMITS.COMMUNITY` (parsed from packages/shared/src/subscription/constants.ts). The D1 subscription row is read as well: plan COMMUNITY and every non-null override equal to the plan's limits.
+  6. login      `auth login --server <bench>` under the throwaway config with REDIACC_LOGIN_EMAIL and REDIACC_LOGIN_PASSWORD in the child environment, then `plan status -o json`: the plan is COMMUNITY and the reported monthly repo-licence limit equals `PLAN_LIMITS.COMMUNITY` (parsed from packages/shared/src/subscription/constants.ts). The D1 subscription row is read as well: plan COMMUNITY and every non-null override equal to the plan's limits.
   3b. free-refused  A direct `POST /licenses/free` with no `termsAcceptance`. It must answer 403 `TERMS_ACCEPTANCE_REQUIRED` whose details name `--accept-terms`, and the count of `free_license_ip_window` rows of the last minute must not change.
   3c. free-accepted The same request with `termsAcceptance{method: cli-flag-unattended}` (the manifest's version and sha256), the same repository GUID as 3b, and `x-cli-version`. It must be issued, and exactly one `terms_acceptances` row must exist for the `free:` subject with that version and sha256, `client_ip IS NULL`, a non-empty `cli_version` and a non-empty `notice_text`.
   4b. terms-gate    After the register, a login with a cookie jar, then with those cookies `GET /portal/terms` reports not satisfied, a gated read (`GET /portal/subscription`) returns 403 `TERMS_ACCEPTANCE_REQUIRED`, `POST /portal/terms/accept` returns 201, and the row has method `web-checkbox` and a non-empty `client_ip` and `user_agent`.
-  6b. handoff   The browser handoff of `rdc subscription register --email <addr>`: the command runs in the background under the throwaway config and its printed verification URL is captured. The URL must carry the device code and the URL-encoded email; the anonymous `/account/authorize?code=..&email=..` route must answer 200 (the SPA then sends the visitor to `/account/login?email=..`, a client-side redirect that the portal's vitest suite covers). Sign-up is completed through a magic-link mail requested with `next` set to that authorize path, and the captured link must carry the same `next`. With that session the Terms are accepted if not yet, the device code is approved (`POST /device-codes/<code>/approve`), the register process must exit 0 and `subscription status` must report COMMUNITY.
+  6b. handoff   The browser handoff of `rdc auth register --email <addr>`: the command runs in the background under the throwaway config and its printed verification URL is captured. The URL must carry the device code and the URL-encoded email; the anonymous `/account/authorize?code=..&email=..` route must answer 200 (the SPA then sends the visitor to `/account/login?email=..`, a client-side redirect that the portal's vitest suite covers). A magic-link request naming that authorize path as `next` must be refused (400, sign-in hardening), and sign-up completes through a plain magic link with no `next`. With that session the Terms are accepted if not yet, the device code is approved as a typed code (`POST /device-codes/<code>/approve` with `{method: typed}`), the register process must exit 0 and `plan status` must report COMMUNITY.
   7. cleanup    Always runs. Deletes the device-code row of 6b by its exact user code, the rows of that one user, its organizations and subscriptions (found by the user id of the exact email), the acceptance rows of the user and of the 3c `free:` subject, the 3c issuance and its window row (same `issued_at`, so the IP quota is restored), and the captured emails of that exact recipient, then proves the user is gone. The throwaway config is deleted. No account-deletion API exists, so the rows go through D1.
 
 The password and every token travel only in a child environment or a request body, never on argv and never printed. Exit 0 only when every step held; cleanup failing is a failure.
@@ -42,6 +42,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from rediacc_ci import paths
+from rediacc_ci.core import terms_notice
 from rediacc_ci.ops import deploy_bench, login_bench, totp
 from rediacc_ci.well_known import BENCH_ORIGIN, INFRA_DOMAIN
 
@@ -77,8 +78,6 @@ VERIFY_URL = re.compile(r"https?://\S+" + re.escape(AUTHORIZE_PATH) + r"\S*")
 MAGIC_LINK = re.compile(r"magic-link/verify\?token=([A-Za-z0-9_\-]+)(?:&next=([^\s&]+))?")
 URL_WAIT_S = 90.0
 REGISTER_WAIT_S = 120.0
-LEGAL_MANIFEST_REL = (".ci", "config", "legal-documents.json")
-TERMS_DOCUMENT = "terms-of-service"
 TERMS_REQUIRED = "TERMS_ACCEPTANCE_REQUIRED"
 CLI_VERSION = "0.0.0-drill"
 FREE_SUBJECT = re.compile(r"^free:[0-9a-f]{32}$")
@@ -206,14 +205,12 @@ def community_limits(root=None) -> dict[str, int]:
     return out
 
 
-def terms_manifest(root=None) -> dict[str, str]:
-    """{version, sha256} of the newest terms-of-service version in .ci/config/legal-documents.json."""
-    path = (root or paths.repo_root()).joinpath(*LEGAL_MANIFEST_REL)
-    versions = json.loads(path.read_text(encoding="utf-8"))["documents"][TERMS_DOCUMENT]["versions"]
-    if not versions:
-        raise DrillError("no %s version in %s" % (TERMS_DOCUMENT, path))
-    newest = versions[-1]
-    return {"version": str(newest["version"]), "sha256": str(newest["sha256"])}
+def offered_terms(status: dict) -> dict[str, str]:
+    """{version, sha256} of the newest Terms the server offers, from the `latest` of its Terms status. The tree can declare a version before its release day, and the server refuses an acceptance of that one."""
+    latest = status.get("latest")
+    if not isinstance(latest, dict) or not latest.get("version") or not latest.get("sha256"):
+        raise DrillError("the Terms status names no latest version")
+    return {"version": str(latest["version"]), "sha256": str(latest["sha256"])}
 
 
 def extract_magic_token(body: str) -> str:
@@ -661,7 +658,7 @@ class Deps:
 
 
 def _step_anonymous(d: Deps, ev: Evidence, base: Mapping[str, str], config: str) -> None:
-    rc, out = d.rdc(["--config", config, "subscription", "status", "-o", "json"], base)
+    rc, out = d.rdc(["--config", config, "auth", "status", "-o", "json"], base)
     refused = "Not logged in" in _error_text(out)
     ok = rc == 2 and refused
     ev.add(
@@ -825,7 +822,7 @@ def _step_terms_gate(d: Deps, ev: Evidence, creds: tuple[str, str], stamp: str) 
             gcode = err.get("code") if isinstance(err, dict) else None
             if gstatus != 403 or gcode != TERMS_REQUIRED:
                 bad.append("gated read http=%d code=%r" % (gstatus, gcode))
-            manifest = terms_manifest()
+            manifest = offered_terms(state)
             astatus, _ = d.call(
                 "POST",
                 API + "/portal/terms/accept",
@@ -834,6 +831,9 @@ def _step_terms_gate(d: Deps, ev: Evidence, creds: tuple[str, str], stamp: str) 
                     "sha256": manifest["sha256"],
                     "locale": "en",
                     "method": "web-checkbox",
+                    "shownNoticeSha256": terms_notice.shown_notice_sha256(
+                        state.get("consentVariant") or ""
+                    ),
                 },
                 {},
                 jar,
@@ -871,24 +871,32 @@ def _step_terms_gate(d: Deps, ev: Evidence, creds: tuple[str, str], stamp: str) 
         raise DrillError("the portal terms gate did not hold")
 
 
-def _step_email(d: Deps, ev: Evidence, email: str, since_iso: str) -> None:
-    status, _ = d.http(API + "/auth/magic-link", {"email": email})
-    if status != 200:
-        ev.add(5, "email", 1, "magic-link request http=%d" % status)
-        raise DrillError("magic-link request refused")
+def _step_email(d: Deps, ev: Evidence, email: str, since_iso: str, stamp: str) -> None:
+    # One cookie jar carries the ml_bind cookie from the request to the verify: the same-browser
+    # rule of `POST /auth/magic-link/verify` (private/account/src/routes/auth.ts) trusts only that.
+    jar = d.jar_path(stamp)
     try:
-        token = wait_for_token(email, since_iso, d.rows, d.sleep)
-    except DrillError as exc:
-        ev.add(5, "email", 1, str(exc))
-        raise
-    status, answer = d.http(API + "/auth/magic-link/verify", {"token": token})
+        status, _ = d.call("POST", API + "/auth/magic-link", {"email": email}, {}, jar)
+        if status != 200:
+            ev.add(5, "email", 1, "magic-link request http=%d" % status)
+            raise DrillError("magic-link request refused")
+        try:
+            token = wait_for_token(email, since_iso, d.rows, d.sleep)
+        except DrillError as exc:
+            ev.add(5, "email", 1, str(exc))
+            raise
+        status, answer = d.call("POST", API + "/auth/magic-link/verify", {"token": token}, {}, jar)
+    finally:
+        d.unlink(jar)
     match = (answer.get("user") or {}).get("email") == email
-    ok = status == 200 and match
+    stepped = answer.get("requiresStepUp") is True
+    ok = status == 200 and match and not stepped
     ev.add(
         5,
         "email",
         0 if ok else 1,
-        "captured mail read, verify http=%d email_match=%s" % (status, match),
+        "captured mail read, verify http=%d email_match=%s%s"
+        % (status, match, " (asked for a step-up from the requesting browser)" if stepped else ""),
     )
     if not ok:
         raise DrillError("magic-link verify failed")
@@ -904,13 +912,11 @@ def _step_login(
 ) -> None:
     login_env = dict(base)
     login_env[LOGIN_EMAIL_ENV], login_env[LOGIN_PW_ENV] = creds
-    rc, _ = d.rdc(
-        ["--config", config, "subscription", "login", "--server", BENCH_ORIGIN], login_env
-    )
+    rc, _ = d.rdc(["--config", config, "auth", "login", "--server", BENCH_ORIGIN], login_env)
     if rc != 0:
-        ev.add(6, "login", rc, "subscription login failed")
-        raise DrillError("subscription login failed")
-    rc, out = d.rdc(["--config", config, "subscription", "status", "-o", "json"], base)
+        ev.add(6, "login", rc, "auth login failed")
+        raise DrillError("auth login failed")
+    rc, out = d.rdc(["--config", config, "plan", "status", "-o", "json"], base)
     report = _envelope(out).get("data") or {}
     bad = plan_check(report, limits) if rc == 0 else ["status exit=%d" % rc]
     sub = d.rows(
@@ -953,7 +959,7 @@ def _step_handoff(
         [
             "--config",
             config,
-            "subscription",
+            "auth",
             "register",
             "--email",
             email,
@@ -980,7 +986,22 @@ def _step_handoff(
         since = datetime.fromtimestamp(d.now().timestamp() - CLOCK_SKEW_S, UTC).strftime(
             "%Y-%m-%dT%H:%M:%S"
         )
-        mstatus, _ = d.http(API + "/auth/magic-link", {"email": email, "next": route})
+        # A sign-in link may not land on an approval page (sign-in hardening R1): the request naming
+        # the authorize route as `next` is refused, and sign-up completes through a plain link.
+        nstatus, nbody = d.call(
+            "POST", API + "/auth/magic-link", {"email": email, "next": route}, {}, jar
+        )
+        if nstatus != 400:
+            bad.append(
+                "magic-link request with next=%s http=%d want 400" % (AUTHORIZE_PATH, nstatus)
+            )
+        elif "approval page" not in json.dumps(nbody):
+            # A 400 for another reason (a malformed body) must not pass the hardening check (review 994fe8f8.1).
+            bad.append(
+                "magic-link request with next=%s refused http=400 but not for the approval page"
+                % AUTHORIZE_PATH
+            )
+        mstatus, _ = d.call("POST", API + "/auth/magic-link", {"email": email}, {}, jar)
         if mstatus != 200:
             bad.append("magic-link request http=%d" % mstatus)
         token, got_next = "", ""
@@ -995,8 +1016,8 @@ def _step_handoff(
                     break
         if not token:
             bad.append("no magic-link mail reached captured_emails")
-        elif got_next != route:
-            bad.append("magic link next=%r want %r" % (got_next, route))
+        elif got_next:
+            bad.append("magic link next=%r want none" % got_next)
         if bad:
             raise DrillError("the sign-up handoff did not hold")
         vstatus, _ = d.call("POST", API + "/auth/magic-link/verify", {"token": token}, {}, jar)
@@ -1006,7 +1027,7 @@ def _step_handoff(
         _, state = d.call("GET", API + "/portal/terms", None, {}, jar)
         accepted = "already"
         if state.get("satisfied") is not True:
-            manifest = terms_manifest()
+            manifest = offered_terms(state)
             astatus, _ = d.call(
                 "POST",
                 API + "/portal/terms/accept",
@@ -1015,6 +1036,9 @@ def _step_handoff(
                     "sha256": manifest["sha256"],
                     "locale": "en",
                     "method": "web-checkbox",
+                    "shownNoticeSha256": terms_notice.shown_notice_sha256(
+                        state.get("consentVariant") or ""
+                    ),
                 },
                 {},
                 jar,
@@ -1022,13 +1046,15 @@ def _step_handoff(
             accepted = "http=%d" % astatus
             if astatus != 201:
                 bad.append("terms accept http=%d want 201" % astatus)
-        pstatus, approved = d.call("POST", API + "/device-codes/%s/approve" % code, None, {}, jar)
+        pstatus, approved = d.call(
+            "POST", API + "/device-codes/%s/approve" % code, {"method": "typed"}, {}, jar
+        )
         if pstatus != 200 or approved.get("approved") is not True:
             bad.append("approve http=%d approved=%r" % (pstatus, approved.get("approved")))
         rc = job.finish(REGISTER_WAIT_S)
         if rc != 0:
             bad.append("register exit=%d want 0" % rc)
-        src, out = d.rdc(["--config", config, "subscription", "status", "-o", "json"], base)
+        src, out = d.rdc(["--config", config, "plan", "status", "-o", "json"], base)
         report = _envelope(out).get("data") or {}
         bad += plan_check(report, limits) if src == 0 else ["status exit=%d" % src]
         detail = "url ok route=200 next ok terms=%s approve=%d register exit=%d plan=%s" % (
@@ -1075,14 +1101,17 @@ def run(dry_run: bool, deps: Deps | None = None, env: Mapping[str, str] | None =
         if rc != 0:
             raise DrillError("bench allowlist refresh failed")
 
-        rc, _ = d.rdc(["config", "init", config, "--server", BENCH_ORIGIN], base)
+        rc, _ = d.rdc(
+            ["--config", config, "config", "init", config, "--server", BENCH_ORIGIN], base
+        )
         config_made = rc == 0
         ev.add(2, "config", rc, "name=%s server=%s" % (config, BENCH_ORIGIN))
         if rc != 0:
             raise DrillError("config init failed")
 
         _step_anonymous(d, ev, base, config)
-        manifest = terms_manifest()
+        _, legal = d.call("GET", API + "/legal/terms", None, {}, None)
+        manifest = offered_terms(legal.get("terms") or {})
         # Set before the refusal step: a server that wrongly issues a licence in 3b leaves a row that cleanup_free must remove.
         free_started = True
         _step_free_refused(d, ev, free_item, stamp)
@@ -1104,7 +1133,7 @@ def run(dry_run: bool, deps: Deps | None = None, env: Mapping[str, str] | None =
             raise DrillError("registration did not return 201 with COMMUNITY")
 
         _step_terms_gate(d, ev, (email, password), stamp)
-        _step_email(d, ev, email, since_iso)
+        _step_email(d, ev, email, since_iso, stamp)
         _step_login(d, ev, base, config, (email, password), limits)
         _step_handoff(d, ev, base, config, email, stamp, limits, handoff_codes)
     except DrillError as exc:

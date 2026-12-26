@@ -1,27 +1,42 @@
 ---
-title: "Rediacc blogi: lahingulood ja juhendid"
-description: "Siin postitan lahingulugusid, juhendeid ja tootemärkusi Rediacc kohta."
+title: "Rediacc blogi: intsidendid, parandused ja mõõdetud tulemused"
+description: "Millest see blogi räägib: päris intsidendid, sammud, mis need lahendasid, ja mõõdetud tulemused, mis aitavad meeskonnal otsustada, kuidas oma servereid kaitsta."
 author: Rediacc Team
 publishedDate: 2025-01-20
+updatedDate: 2026-12-17
 category: announcement
 tags:
-  - teadaanne
-  - tere tulemast
+  - announcement
+  - welcome
 featured: true
 language: et
-sourceHash: "73ff9dafe4309f78"
-sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
+audience: "Meeskonnad, kes käitavad oma servereid ja tahavad vähem halbu öid"
+readerProblem: "Enamik infrastruktuurikirjutisi kas müüb toodet või seletab sisemist ehitust, ja kumbki ei aita meeskonnal otsustada, mida esmaspäeval teha."
+benefit: "Lühikesed postitused, mis keskenduvad ühele probleemile, sammudele, mis selle lahendavad, ja mõõdetud tulemusele."
+proofSource:
+  - packages/www/src/content/docs/en/quick-start.md
+sourceHash: "4c4c8ae141414df4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+translatedFrom: en
 ---
 
 # Tere tulemast Rediacc-i blogisse
 
-Niisiis, see on blogi. Oota lahingulugusid aastatepikkusest serverite käitamisest. Põhjalikke sukeldumisi Rediacc töötamise põhimõtetesse. Aeg-ajalt kell kolm öösel kirjutatud intsidentide aruandeid.
+Meeskonnal, kes käitab oma servereid, on lühike hirmude nimekiri: ebaõnnestunud uuendus, kustutatud andmebaas, audit, millele pole vastust. See blogi võtab neist ette ühe probleemi korraga ja näitab samme, mis selle lahendasid, koos numbritega, mille me mõõtsime.
+
+## Mida iga postitus lugejale annab
+
+- **Kõigepealt probleem**: kellel see on ja mis see maksma läheb, kui asjad lähevad valesti.
+- **Tulemus**: mis meeskonna jaoks muutub, öeldud enne igasugust tootedetaili.
+- **Sammud**: dokumenteeritud käsud, mida saab korrata igal masinal.
+- **Tõendid koos tingimustega**: mõõdetud tulemused ja seadistus, millel need mõõdeti.
+- **Piirid**: mida lähenemine ei kata, öeldud otse välja.
 
 ## Mida oodata
 
-- **Juhendid**: Samm-sammulised juhised tavaliste ülesannete jaoks
-- **Teadaanded**: Toote uuendused ja uued funktsioonid
-- **Juhtumiuuringud**: Rediacc-i reaalsed kasutusnäited
-- **Parimad tavad**: Näpunäited meie meeskonnalt
+- **Intsidentide ülevaated**: mis juhtus, mis pidas vastu ja mida lugeja saab oma serverites ise kontrollida.
+- **Juhendid**: üks ülesanne algusest lõpuni, koos käskudega.
+- **Teadaanded**: mida uus funktsioon võimaldab meeskonnal teha, mida varem teha ei saanud.
+- **Vastavusmärkmed**: mida regulatsioon nõuab ja millistele osadele saavad tööriistad vastata.
 
-Uued postitused siis, kui on midagi päriselt öelda. Mitte siis, kui kalender käsib.
+Postitame siis, kui on midagi kasulikku öelda, mitte kalendri järgi. Kiireim viis siinseid ideid proovida on [kiirjuhend](/et/docs/quick-start).

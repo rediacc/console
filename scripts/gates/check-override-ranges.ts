@@ -27,6 +27,12 @@
  * ranges (`npm:`, `file:`, `link:`, `workspace:`, git and URL specs, anything with a `:` or
  * a `/`).
  *
+ * REVIEWED EXCEPTIONS. One edge may be excused in `.ci/config/override-range-exceptions.json`
+ * (the lockfile label, the dependent's lockfile key, the dependency name and the range the
+ * dependent declares), each with a `BLOCKER:` reason the shared validator accepts. The
+ * override stays in force for every other edge. An exception that excuses no finding of the
+ * run is STALE and fails, so it dies with the pin it excused. Every excused edge is printed.
+ *
  * UNKNOWN IS A FAILURE. A range the parser cannot read, a prerelease or unparseable
  * installed version, a required edge with no installed copy, a scoped repo whose checkout
  * is absent, a lockfile with no package.json beside it, and a corpus of zero lockfiles all
@@ -40,7 +46,7 @@
  * ---- gate ----
  * step: Override ranges
  * needs: node, submodules
- * lane: quality-security
+ * lane: quality-code
  * selftest: true
  * ---- end gate ----
  */
@@ -49,14 +55,16 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { globSync } from 'glob';
-
+import { validateBlockerQuality } from '../lib/blocker-validator.js';
+import { controlRecorder, summarizeControls } from '../lib/controls.js';
 import { parseRange, parseVersion, rangeAdmits } from '../lib/deps/shared.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { parseRegistry } from '../lib/pins/registry.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const REGISTRY_REL = '.ci/config/pins.json';
+const EXCEPTIONS_REL = '.ci/config/override-range-exceptions.json';
 const DEP_FIELDS = [
   'dependencies',
   'devDependencies',
@@ -83,6 +91,8 @@ export interface Project {
 
 export interface Verdicts {
   findings: string[];
+  /** Parallel to `findings`: the exception key of each edge. */
+  findingKeys: string[];
   unchecked: string[];
   edges: number;
   skippedSpecs: number;
@@ -141,9 +151,68 @@ export function versionOf(pkgs: Record<string, LockNode>, key: string): string |
   return node?.version;
 }
 
+/** The identity of one edge an exception may excuse. */
+export function exceptionKey(label: string, dependent: string, name: string, spec: string): string {
+  return [label, dependent, name, spec].join('\u0000');
+}
+
+export interface EdgeException {
+  lockfile: string;
+  dependent: string;
+  dependency: string;
+  declared: string;
+  reason: string;
+}
+
+/** Read and validate the exceptions file under `root`; a missing file means none. */
+export function readExceptions(root: string): { rows: EdgeException[]; problems: string[] } {
+  const file = path.join(root, EXCEPTIONS_REL);
+  if (!fs.existsSync(file)) return { rows: [], problems: [] };
+  let doc: { exceptions?: unknown };
+  try {
+    doc = JSON.parse(fs.readFileSync(file, 'utf8')) as { exceptions?: unknown };
+  } catch (e) {
+    return { rows: [], problems: [`${EXCEPTIONS_REL}: not valid JSON: ${(e as Error).message}`] };
+  }
+  if (!Array.isArray(doc.exceptions))
+    return { rows: [], problems: [`${EXCEPTIONS_REL}: \`exceptions\` must be an array`] };
+  const rows: EdgeException[] = [];
+  const problems: string[] = [];
+  doc.exceptions.forEach((raw: unknown, i: number) => {
+    const r = (raw ?? {}) as Record<string, unknown>;
+    const id = `${EXCEPTIONS_REL} exceptions[${i}]`;
+    const missing = ['lockfile', 'dependent', 'dependency', 'declared', 'reason'].filter(
+      (f) => typeof r[f] !== 'string' || r[f] === ''
+    );
+    if (missing.length > 0) {
+      problems.push(`${id}: ${missing.join(', ')} must be non-empty strings`);
+      return;
+    }
+    const reason = r.reason as string;
+    if (!reason.startsWith('BLOCKER:')) {
+      problems.push(`${id}: the reason must start with \`BLOCKER:\``);
+      return;
+    }
+    const bad = validateBlockerQuality(id, reason.slice('BLOCKER:'.length).trim(), EXCEPTIONS_REL);
+    if (bad) {
+      problems.push(bad.message);
+      return;
+    }
+    rows.push(r as unknown as EdgeException);
+  });
+  return { rows, problems };
+}
+
 /** Judge one lockfile's edges onto `names`. `label` prefixes every message. */
 export function judge(label: string, pkgs: Record<string, LockNode>, names: Set<string>): Verdicts {
-  const v: Verdicts = { findings: [], unchecked: [], edges: 0, skippedSpecs: 0, absentOptional: 0 };
+  const v: Verdicts = {
+    findings: [],
+    findingKeys: [],
+    unchecked: [],
+    edges: 0,
+    skippedSpecs: 0,
+    absentOptional: 0,
+  };
   if (names.size === 0) return v;
   for (const [dependent, node] of Object.entries(pkgs)) {
     if (node.link) continue; // the target entry carries the declarations
@@ -178,6 +247,7 @@ export function judge(label: string, pkgs: Record<string, LockNode>, names: Set<
           continue;
         }
         if (!rangeAdmits(sets, version as string)) {
+          v.findingKeys.push(exceptionKey(label, dependent, name, spec));
           v.findings.push(
             `${label}: ${who} declares ${name} ${spec} (${field}), but ${key} is ${version}`
           );
@@ -212,9 +282,13 @@ export function projects(root: string): { projects: Project[]; absentRepos: stri
         continue;
       }
       for (const pat of sc.files)
-        for (const f of globSync(pat, { cwd: base, posix: true }).sort(
-          (a, b) => Number(a > b) - Number(a < b)
-        )) {
+        for (const f of trackedGlob(pat, {
+          root,
+          cwd: base,
+          posix: true,
+          // --root and the selftest judge a fixture tree that is not a repository.
+          fixture: path.resolve(root) !== path.resolve(import.meta.dirname, '..', '..'),
+        }).sort((a, b) => Number(a > b) - Number(a < b))) {
           const abs = path.join(base, path.posix.dirname(f));
           out.push({ dir: path.relative(root, abs).split(path.sep).join('/') || '.', abs });
         }
@@ -240,7 +314,10 @@ export function run(
   }
   const { projects: list, absentRepos } = scoped;
   const findings: string[] = [];
+  const findingKeys: string[] = [];
   const unchecked: string[] = [];
+  const excusedBy = readExceptions(root);
+  unchecked.push(...excusedBy.problems);
   let edges = 0;
   let skipped = 0;
   let absentOpt = 0;
@@ -276,14 +353,34 @@ export function run(
       names
     );
     findings.push(...v.findings);
+    findingKeys.push(...v.findingKeys);
     unchecked.push(...v.unchecked);
     edges += v.edges;
     skipped += v.skippedSpecs;
     absentOpt += v.absentOptional;
   }
+  const excused: string[] = [];
+  const used = new Set<number>();
+  for (let i = findings.length - 1; i >= 0; i--) {
+    const at = excusedBy.rows.findIndex(
+      (x) => exceptionKey(x.lockfile, x.dependent, x.dependency, x.declared) === findingKeys[i]
+    );
+    if (at < 0) continue;
+    used.add(at);
+    excused.unshift(`${findings[i]} -- excused: ${excusedBy.rows[at]?.reason}`);
+    findings.splice(i, 1);
+  }
+  excusedBy.rows.forEach((x, i) => {
+    if (!used.has(i))
+      unchecked.push(
+        `${EXCEPTIONS_REL}: STALE exception ${x.dependent} declares ${x.dependency} ${x.declared} in ${x.lockfile} and no such edge is out of range any more; delete the entry`
+      );
+  });
   const shape =
     `${list.length} lockfile(s), ${entries} entries, ${overridden} override name(s), ` +
-    `${edges} edge(s) judged, ${skipped} non-registry spec(s) skipped, ${absentOpt} absent optional edge(s)`;
+    `${edges} edge(s) judged, ${excused.length} excused by exception, ${skipped} non-registry spec(s) skipped, ${absentOpt} absent optional edge(s)`;
+  // Every excused edge is printed on every exit, a red run included (review 8b4f2a63.1): the header's promise holds when another finding fails the run.
+  for (const x of excused) log(`  EXCUSED ${x}`);
   if (list.length === 0) {
     err(
       `✗ override ranges: the pins registry's npm-lockfile scope matched no lockfile under ${root}; the gate is not seeing the tree and its green would mean nothing`
@@ -319,11 +416,7 @@ export function run(
 // ---- selftest ---------------------------------------------------------------------------
 
 function selftest(): number {
-  let failed = 0;
-  const check = (name: string, ok: boolean): void => {
-    console.log(`${ok ? '  PASS' : '  FAIL'} ${name}`);
-    if (!ok) failed++;
-  };
+  const { cases, check } = controlRecorder();
 
   check('overrideKeyName: plain', overrideKeyName('qs') === 'qs');
   check(
@@ -604,15 +697,73 @@ function selftest(): number {
   fs.rmSync(path.join(emptyRoot, 'package-lock.json'));
   fs.rmSync(path.join(emptyRoot, 'workers'), { recursive: true });
   check('run: zero lockfiles is a FAILURE, never a pass', run(emptyRoot, quiet, quiet) === 1);
+  // Exceptions: excuse exactly the red edge, then prove each way the excuse must fail.
+  const exc = (over: Record<string, unknown> = {}): string => {
+    const dir = mk('6.16.0');
+    fs.writeFileSync(
+      path.join(dir, EXCEPTIONS_REL),
+      JSON.stringify({
+        exceptions: [
+          {
+            lockfile: 'package-lock.json',
+            dependent: 'node_modules/body-parser',
+            dependency: 'qs',
+            declared: '^6.16.1',
+            reason:
+              'BLOCKER: body-parser pins qs for GHSA-0000-test-only and the override floor cannot move until a release accepts it; reviewed for the selftest fixture',
+            ...over,
+          },
+        ],
+      })
+    );
+    return dir;
+  };
+  const excLines: string[] = [];
+  const excOk = exc();
+  check(
+    'run: a reviewed exception for the red edge exits 0 and prints it',
+    run(excOk, (s) => excLines.push(s), quiet) === 0 && excLines.some((s) => s.includes('EXCUSED'))
+  );
+  // A red run still prints the edge it excused: one valid exception beside a stale one (which fails the run).
+  const excRed = exc();
+  const redDoc = JSON.parse(fs.readFileSync(path.join(excRed, EXCEPTIONS_REL), 'utf8')) as {
+    exceptions: Record<string, unknown>[];
+  };
+  redDoc.exceptions.push({ ...redDoc.exceptions[0], dependency: 'ghost-package' });
+  fs.writeFileSync(path.join(excRed, EXCEPTIONS_REL), JSON.stringify(redDoc));
+  const redLines: string[] = [];
+  check(
+    'run: a failing run still prints the edges it excused',
+    run(excRed, (s) => redLines.push(s), quiet) === 1 && redLines.some((s) => s.includes('EXCUSED'))
+  );
+  fs.rmSync(excRed, { recursive: true, force: true });
+  const excWrong = exc({ declared: '^6.0.0' });
+  check(
+    'run: an exception naming another range does not excuse the edge',
+    run(excWrong, quiet, quiet) === 1
+  );
+  const excNoBlocker = exc({ reason: 'body-parser pins qs and nothing can move it yet here' });
+  check(
+    'run: an exception without a BLOCKER: reason is refused',
+    run(excNoBlocker, quiet, quiet) === 1
+  );
+  const excShort = exc({ reason: 'BLOCKER: too short' });
+  check('run: an exception with a weak reason is refused', run(excShort, quiet, quiet) === 1);
+  const excStale = mk('6.16.1');
+  fs.writeFileSync(
+    path.join(excStale, EXCEPTIONS_REL),
+    fs.readFileSync(path.join(excOk, EXCEPTIONS_REL))
+  );
+  check(
+    'run: an exception whose edge is no longer out of range is STALE and fails',
+    run(excStale, quiet, quiet) === 1
+  );
+  for (const d of [excOk, excWrong, excNoBlocker, excShort, excStale])
+    fs.rmSync(d, { recursive: true, force: true });
   for (const d of [redRoot, greenRoot, absentRoot, uninitRoot, emptyRoot])
     fs.rmSync(d, { recursive: true, force: true });
 
-  console.log(
-    failed === 0
-      ? '✓ override ranges selftest: all cases pass'
-      : `✗ override ranges selftest: ${failed} case(s) failed`
-  );
-  return failed === 0 ? 0 : 1;
+  return summarizeControls(cases);
 }
 
 function main(argv: string[]): number {

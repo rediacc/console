@@ -5,7 +5,19 @@
  * All components (account-server, renet, CLI) should use these values.
  */
 
-import type { BillingPeriod, FeatureFlags, PlanCode, PlanMetadata, PlanPricing } from './types.js';
+import { PLAN_DISPLAY_NAMES } from './plan-display-name.js';
+import {
+  type BillingPeriod,
+  type FeatureFlags,
+  type FloatingLicenceRange,
+  type PlanCaps,
+  type PlanCode,
+  type PlanMetadata,
+  type PlanPricing,
+  type PricingBasis,
+} from './types.js';
+
+export * from './constants-retention.js';
 
 /**
  * Resource limits by plan.
@@ -30,200 +42,69 @@ export const PLAN_LIMITS: Record<
      * marketing knob. On-prem transport rides the signed delegation cert.
      */
     storageQuotaBytes: number;
+    /**
+     * Forensic-capture quota in bytes (raw batches and day files together).
+     * A quarter of `storageQuotaBytes` for the plans that ship forensics; FREE
+     * and COMMUNITY ship none. A per-subscription override applies to
+     * ENTERPRISE only.
+     */
+    forensicsQuotaBytes: number;
   }
 > = {
   FREE: {
     maxRepositorySizeGb: 3,
     maxRepoLicenseIssuancesPerMonth: 0,
     storageQuotaBytes: 0,
+    forensicsQuotaBytes: 0,
   },
   COMMUNITY: {
     maxRepositorySizeGb: 10,
     maxRepoLicenseIssuancesPerMonth: 100,
-    storageQuotaBytes: 10 * 1024 ** 3,
+    // No hosted R2 (PLAN-pricing-plan-model.md R2, Design 4): a Registered (free) account backs up to its own S3 store.
+    storageQuotaBytes: 0,
+    forensicsQuotaBytes: 0,
   },
   PROFESSIONAL: {
     maxRepositorySizeGb: 100,
     maxRepoLicenseIssuancesPerMonth: 2000,
     storageQuotaBytes: 100 * 1024 ** 3,
+    forensicsQuotaBytes: 25 * 1024 ** 3,
   },
   BUSINESS: {
     maxRepositorySizeGb: 500,
     maxRepoLicenseIssuancesPerMonth: 5000,
     storageQuotaBytes: 500 * 1024 ** 3,
+    forensicsQuotaBytes: 125 * 1024 ** 3,
   },
   ENTERPRISE: {
     maxRepositorySizeGb: 1024,
-    maxRepoLicenseIssuancesPerMonth: 15000,
+    maxRepoLicenseIssuancesPerMonth: 5000,
     storageQuotaBytes: 2048 * 1024 ** 3,
+    forensicsQuotaBytes: 512 * 1024 ** 3,
   },
 } as const;
 
 /** Plan-default backup storage quota in bytes (COMMUNITY fallback). */
 export function getStorageQuotaBytesForPlan(planCode: string): number {
-  if (planCode in PLAN_LIMITS) {
+  if (Object.hasOwn(PLAN_LIMITS, planCode)) {
     return PLAN_LIMITS[planCode as PlanCode].storageQuotaBytes;
   }
   return PLAN_LIMITS.COMMUNITY.storageQuotaBytes;
 }
 
-/** The six GFS retention knobs, as a plan states them. */
-export interface BackupRetentionKnobs {
-  keepLast: number | null;
-  keepHourly: number | null;
-  keepDaily: number | null;
-  keepWeekly: number | null;
-  keepMonthly: number | null;
-  keepYearly: number | null;
-}
-
 /**
- * Per-plan backup retention: the policy a lineage gets when no row is declared
- * (`default`), and the most a declared policy may ask for (`limit`).
- *
- * A limit of `null` leaves that knob uncapped (the storage quota still bounds
- * the bytes); `0` means the plan does not offer the knob, so any positive value
- * is refused. Kept beside PLAN_LIMITS rather than inside it because
- * PLAN_LIMITS is a flat number map that the generated subscription schema and
- * renet's schema test read as `map[string]map[string]int`.
- *
- * `allowKeepAll` says whether a declared policy with every knob unset (keep
- * every snapshot, bounded only by the storage quota) is offered. COMMUNITY
- * does not offer it.
+ * What goes back when a customer ends the hosted backup storage and keeps the plan, for each GB (1,024 cubed) and month to
+ * the end of the paid period, by the day: US cents, and euro cents on an invoice in euros. The Terms, Section 13(e), and
+ * the pricing page name this number; an account test holds the Terms to it.
  */
-export const PLAN_BACKUP_RETENTION: Record<
-  PlanCode,
-  { default: BackupRetentionKnobs; limit: BackupRetentionKnobs; allowKeepAll: boolean }
-> = {
-  FREE: {
-    default: {
-      keepLast: 0,
-      keepHourly: 0,
-      keepDaily: 0,
-      keepWeekly: 0,
-      keepMonthly: 0,
-      keepYearly: 0,
-    },
-    limit: {
-      keepLast: 0,
-      keepHourly: 0,
-      keepDaily: 0,
-      keepWeekly: 0,
-      keepMonthly: 0,
-      keepYearly: 0,
-    },
-    allowKeepAll: false,
-  },
-  COMMUNITY: {
-    default: {
-      keepLast: 3,
-      keepHourly: null,
-      keepDaily: 7,
-      keepWeekly: null,
-      keepMonthly: null,
-      keepYearly: null,
-    },
-    limit: {
-      keepLast: 3,
-      keepHourly: 0,
-      keepDaily: 7,
-      keepWeekly: 0,
-      keepMonthly: 0,
-      keepYearly: 0,
-    },
-    allowKeepAll: false,
-  },
-  PROFESSIONAL: {
-    default: {
-      keepLast: 7,
-      keepHourly: null,
-      keepDaily: 7,
-      keepWeekly: 4,
-      keepMonthly: 6,
-      keepYearly: null,
-    },
-    limit: {
-      keepLast: null,
-      keepHourly: null,
-      keepDaily: 7,
-      keepWeekly: 4,
-      keepMonthly: 6,
-      keepYearly: 0,
-    },
-    allowKeepAll: true,
-  },
-  BUSINESS: {
-    default: {
-      keepLast: 7,
-      keepHourly: null,
-      keepDaily: 14,
-      keepWeekly: 8,
-      keepMonthly: 12,
-      keepYearly: 1,
-    },
-    limit: {
-      keepLast: null,
-      keepHourly: null,
-      keepDaily: 14,
-      keepWeekly: 8,
-      keepMonthly: 12,
-      keepYearly: 1,
-    },
-    allowKeepAll: true,
-  },
-  ENTERPRISE: {
-    default: {
-      keepLast: 7,
-      keepHourly: null,
-      keepDaily: 30,
-      keepWeekly: 12,
-      keepMonthly: 24,
-      keepYearly: 7,
-    },
-    limit: {
-      keepLast: null,
-      keepHourly: null,
-      keepDaily: 30,
-      keepWeekly: 12,
-      keepMonthly: 24,
-      keepYearly: 7,
-    },
-    allowKeepAll: true,
-  },
-} as const;
+export const HOSTED_STORAGE_REFUND_CENTS_PER_GB_MONTH = 2;
 
-/**
- * The keep-within window a plan offers (D-retention, decision O3): `defaultSeconds` is what a
- * strategy with a declared target gets when it names none (null where the plan has no cloud
- * backup), `limitSeconds` the most a declared policy may ask for (0 means the plan does not offer
- * the knob). A separate table from PLAN_BACKUP_RETENTION because that one counts snapshots and
- * this one counts time. COMMUNITY's limit forbids `keepHourly`, so allowing a window there is a
- * real change in what that plan can keep.
- */
-export const PLAN_BACKUP_KEEP_WITHIN: Record<
-  PlanCode,
-  { defaultSeconds: number | null; limitSeconds: number }
-> = {
-  FREE: { defaultSeconds: null, limitSeconds: 0 },
-  COMMUNITY: { defaultSeconds: 24 * 3600, limitSeconds: 24 * 3600 },
-  PROFESSIONAL: { defaultSeconds: 24 * 3600, limitSeconds: 72 * 3600 },
-  BUSINESS: { defaultSeconds: 48 * 3600, limitSeconds: 7 * 24 * 3600 },
-  ENTERPRISE: { defaultSeconds: 72 * 3600, limitSeconds: 30 * 24 * 3600 },
-} as const;
-
-/**
- * The window above the plan's limit, or undefined when it fits. An unknown plan has no limit, like
- * every other retention knob (retentionAbovePlan in the account's backup-gc service).
- */
-export function keepWithinAbovePlan(
-  planCode: string | null | undefined,
-  requestedSeconds: number
-): { knob: 'keepWithinSeconds'; requested: number; limit: number } | undefined {
-  if (!planCode || !(planCode in PLAN_BACKUP_KEEP_WITHIN)) return undefined;
-  const limit = PLAN_BACKUP_KEEP_WITHIN[planCode as PlanCode].limitSeconds;
-  return requestedSeconds > limit
-    ? { knob: 'keepWithinSeconds', requested: requestedSeconds, limit }
-    : undefined;
+/** Plan-default forensic-capture quota in bytes (COMMUNITY fallback, which is 0). */
+export function getForensicsQuotaBytesForPlan(planCode: string): number {
+  if (Object.hasOwn(PLAN_LIMITS, planCode)) {
+    return PLAN_LIMITS[planCode as PlanCode].forensicsQuotaBytes;
+  }
+  return PLAN_LIMITS.COMMUNITY.forensicsQuotaBytes;
 }
 
 /**
@@ -241,59 +122,49 @@ export const MACHINE_AUTO_RELEASE_HOURS = MACHINE_AUTO_RELEASE_MS / (60 * 60 * 1
  */
 export const PLAN_FEATURES: Record<PlanCode, FeatureFlags> = {
   FREE: {
-    permissionGroups: false,
-    ceph: false,
-    queuePriority: false,
-    advancedAnalytics: false,
-    prioritySupport: false,
-    auditLog: false,
-    advancedQueue: false,
-    customBranding: false,
-    dedicatedAccount: false,
+    socialSignIn: true,
+    orgSso: false,
+    verifiedDomains: false,
+    jitProvisioning: false,
+    ssoEnforcement: false,
+    scim: false,
+    groupMapping: false,
   },
   COMMUNITY: {
-    permissionGroups: false,
-    ceph: false,
-    queuePriority: false,
-    advancedAnalytics: false,
-    prioritySupport: false,
-    auditLog: false,
-    advancedQueue: false,
-    customBranding: false,
-    dedicatedAccount: false,
+    socialSignIn: true,
+    orgSso: false,
+    verifiedDomains: false,
+    jitProvisioning: false,
+    ssoEnforcement: false,
+    scim: false,
+    groupMapping: false,
   },
   PROFESSIONAL: {
-    permissionGroups: true,
-    ceph: false,
-    queuePriority: false,
-    advancedAnalytics: false,
-    prioritySupport: true,
-    auditLog: true,
-    advancedQueue: false,
-    customBranding: true,
-    dedicatedAccount: false,
+    socialSignIn: true,
+    orgSso: true,
+    verifiedDomains: true,
+    jitProvisioning: true,
+    ssoEnforcement: false,
+    scim: false,
+    groupMapping: false,
   },
   BUSINESS: {
-    permissionGroups: true,
-    ceph: true,
-    queuePriority: true,
-    advancedAnalytics: true,
-    prioritySupport: true,
-    auditLog: true,
-    advancedQueue: true,
-    customBranding: true,
-    dedicatedAccount: false,
+    socialSignIn: true,
+    orgSso: true,
+    verifiedDomains: true,
+    jitProvisioning: true,
+    ssoEnforcement: true,
+    scim: true,
+    groupMapping: true,
   },
   ENTERPRISE: {
-    permissionGroups: true,
-    ceph: true,
-    queuePriority: true,
-    advancedAnalytics: true,
-    prioritySupport: true,
-    auditLog: true,
-    advancedQueue: true,
-    customBranding: true,
-    dedicatedAccount: true,
+    socialSignIn: true,
+    orgSso: true,
+    verifiedDomains: true,
+    jitProvisioning: true,
+    ssoEnforcement: true,
+    scim: true,
+    groupMapping: true,
   },
 } as const;
 
@@ -312,12 +183,6 @@ export const SUBSCRIPTION_CONFIG = {
 } as const;
 
 /**
- * Length of the self-serve free trial (Professional/Business checkout).
- * Card is collected up front; the first charge lands when the trial ends.
- */
-export const TRIAL_PERIOD_DAYS = 14;
-
-/**
  * All valid plan codes in order from lowest to highest tier.
  */
 export const PLAN_ORDER: readonly PlanCode[] = [
@@ -327,21 +192,6 @@ export const PLAN_ORDER: readonly PlanCode[] = [
   'BUSINESS',
   'ENTERPRISE',
 ] as const;
-
-/**
- * Maximum machines allowed per plan.
- *
- * Every self-serve plan includes exactly one Floating license (machine).
- * Multi-machine deployments are an Enterprise concern, sold through partners;
- * the ENTERPRISE value applies to partner-negotiated subscriptions only.
- */
-export const PLAN_MAX_MACHINES: Record<PlanCode, number> = {
-  FREE: 1,
-  COMMUNITY: 1,
-  PROFESSIONAL: 1,
-  BUSINESS: 1,
-  ENTERPRISE: 25,
-} as const;
 
 /**
  * Default delegation cert validity in days, by plan.
@@ -440,17 +290,6 @@ export const MACHINE_ID_GRACE_PERIOD_DAYS = 40;
 export const MACHINE_ID_GRACE_PERIOD_MS = MACHINE_ID_GRACE_PERIOD_DAYS * 24 * 60 * 60 * 1000;
 
 /**
- * Get maximum machines for a plan code.
- * Returns COMMUNITY limit if plan code is invalid.
- */
-export function getMaxMachines(planCode: string): number {
-  if (planCode in PLAN_MAX_MACHINES) {
-    return PLAN_MAX_MACHINES[planCode as PlanCode];
-  }
-  return PLAN_MAX_MACHINES.COMMUNITY;
-}
-
-/**
  * Resource limit keys that should increase with higher plans.
  * Used for validation tests.
  */
@@ -458,6 +297,7 @@ export const PROGRESSIVE_LIMIT_KEYS: readonly (keyof (typeof PLAN_LIMITS)[PlanCo
   'maxRepositorySizeGb',
   'maxRepoLicenseIssuancesPerMonth',
   'storageQuotaBytes',
+  'forensicsQuotaBytes',
 ] as const;
 
 /**
@@ -465,7 +305,7 @@ export const PROGRESSIVE_LIMIT_KEYS: readonly (keyof (typeof PLAN_LIMITS)[PlanCo
  * Returns COMMUNITY resources if plan code is invalid.
  */
 export function getPlanLimits(planCode: string): (typeof PLAN_LIMITS)[PlanCode] {
-  if (planCode in PLAN_LIMITS) {
+  if (Object.hasOwn(PLAN_LIMITS, planCode)) {
     return PLAN_LIMITS[planCode as PlanCode];
   }
   return PLAN_LIMITS.COMMUNITY;
@@ -476,7 +316,7 @@ export function getPlanLimits(planCode: string): (typeof PLAN_LIMITS)[PlanCode] 
  * Returns COMMUNITY features if plan code is invalid.
  */
 export function getPlanFeatures(planCode: string): FeatureFlags {
-  if (planCode in PLAN_FEATURES) {
+  if (Object.hasOwn(PLAN_FEATURES, planCode)) {
     return PLAN_FEATURES[planCode as PlanCode];
   }
   return PLAN_FEATURES.COMMUNITY;
@@ -534,10 +374,34 @@ export function comparePlans(a: PlanCode, b: PlanCode): number {
 // =============================================================================
 
 /**
- * Pricing by plan. Amounts in cents (USD).
- * Annual prices are 15% off the 12-month rate, rounded to a 9-ending price.
- * ENTERPRISE is sold through partners only (never self-serve checkout); its
- * amounts exist for internal accounting and partner-deal reference.
+ * List price per floating licence per year, in whole USD, for the three paid editions (PLAN-pricing-plan-model.md R3). These are the partner catalog's edition rates: the catalog (private/account/src/pricing/catalog.default.ts) reads its `ratePerMachine` values from here, so the catalog, the account server and www price from one table.
+ */
+export const PLAN_EDITION_RATE_USD_PER_YEAR = {
+  PROFESSIONAL: 550,
+  BUSINESS: 690,
+  ENTERPRISE: 900,
+} as const satisfies Partial<Record<PlanCode, number>>;
+
+/** A year costs ten months: two are free (operator ruling 2026-12-24). It holds in every price list. */
+export const YEAR_COSTS_MONTHS = 10;
+
+/** What the pages name: the months that are free for somebody who pays by the year. */
+export const FREE_MONTHS_A_YEAR = 12 - YEAR_COSTS_MONTHS;
+
+/** What twelve monthly payments cost for each unit of the yearly price; also the monthly term of an offer (catalog.default.ts). */
+export const MONTHLY_BILLING_MARKUP = 12 / YEAR_COSTS_MONTHS;
+
+/** Per-licence price from an edition rate (Design 2): annual = rate x 100 cents; monthly = a tenth of it, in whole dollars. */
+function editionPricing(ratePerYearUsd: number): PlanPricing {
+  return {
+    monthlyPriceCents: Math.round(ratePerYearUsd / YEAR_COSTS_MONTHS) * 100,
+    annualPriceCents: ratePerYearUsd * 100,
+    currency: 'usd',
+  };
+}
+
+/**
+ * Pricing by plan, PER FLOATING LICENCE. Amounts in cents (USD). Derived from PLAN_EDITION_RATE_USD_PER_YEAR (Design 2), never typed by hand: a month is a tenth of the year. ENTERPRISE is sold on an offer, by Rediacc or a partner (never self-serve).
  */
 export const PLAN_PRICING: Record<PlanCode, PlanPricing> = {
   FREE: {
@@ -550,83 +414,284 @@ export const PLAN_PRICING: Record<PlanCode, PlanPricing> = {
     annualPriceCents: 0,
     currency: 'usd',
   },
-  PROFESSIONAL: {
-    monthlyPriceCents: 4_900,
-    annualPriceCents: 49_900,
-    currency: 'usd',
-  },
-  BUSINESS: {
-    monthlyPriceCents: 5_900,
-    annualPriceCents: 59_900,
-    currency: 'usd',
-  },
-  ENTERPRISE: {
-    monthlyPriceCents: 210_000,
-    annualPriceCents: 2_100_000,
-    currency: 'usd',
-  },
+  PROFESSIONAL: editionPricing(PLAN_EDITION_RATE_USD_PER_YEAR.PROFESSIONAL),
+  BUSINESS: editionPricing(PLAN_EDITION_RATE_USD_PER_YEAR.BUSINESS),
+  ENTERPRISE: editionPricing(PLAN_EDITION_RATE_USD_PER_YEAR.ENTERPRISE),
+} as const;
+
+// =============================================================================
+// PLAN MODEL DIMENSIONS (PLAN-pricing-plan-model.md Design 1, rulings R4-R8)
+// =============================================================================
+//
+// Kept beside PLAN_LIMITS rather than inside it, for the reason PLAN_BACKUP_RETENTION is: PLAN_LIMITS is the flat number map the generated subscription schema hands renet's schema test as `map[string]map[string]int`, which takes neither a null (unlimited) nor a string (pricing basis) nor a key renet does not know.
+
+/**
+ * User, repository and CPU caps by plan code, for the 'paid' pricing basis (R4, R5). FREE and COMMUNITY users are 1 (PLAN-pricing-seat-repo-caps.md R1). FREE repositories are 1, the one repository a Free License covers (documented only, see the FREE row). COMMUNITY repositories are 5 (ladder FREE < COMMUNITY < free Professional 25 < paid); an existing COMMUNITY organisation above 5 keeps its repositories running and only a new original is refused (seat-repo-caps SR2/R4). ENTERPRISE has no repository limit (null, the account server enforces none), and no user or CPU limit.
+ */
+export const PLAN_CAPS: Record<PlanCode, PlanCaps> = {
+  // FREE has no subscription row, so the per-subscription repository cap (PLAN-pricing-seat-repo-caps.md SR2) never applies to it and this 1 is a documented value only. What is enforced is PLAN-free-license.md R8: at most 3 active FREE licences per machine, one per repository GUID. Do not wire SR2 to FREE.
+  FREE: { maxUsers: 1, maxRepositories: 1, maxCpusPerMachine: 16 },
+  COMMUNITY: { maxUsers: 1, maxRepositories: 5, maxCpusPerMachine: 16 },
+  PROFESSIONAL: { maxUsers: 25, maxRepositories: 100, maxCpusPerMachine: 32 },
+  BUSINESS: { maxUsers: null, maxRepositories: 250, maxCpusPerMachine: 64 },
+  ENTERPRISE: { maxUsers: null, maxRepositories: null, maxCpusPerMachine: null },
+} as const;
+
+/** One plan's base: the PLAN_LIMITS row plus its PLAN_CAPS row. */
+export type PlanBaseLimits = (typeof PLAN_LIMITS)[PlanCode] & PlanCaps;
+
+/**
+ * Free Professional: the PROFESSIONAL plan code on the 'free-eligible' basis. These values replace the PROFESSIONAL ones (R4: 16 CPUs; R5 as superseded by the operator decision of 2026-12-17: 2 users, 25 repositories; R6: 500 setups a month, 25 GiB hosted R2). Every other dimension is the PROFESSIONAL one. `maxUsers` is the cap of every eligibility kind not listed in FREE_PROFESSIONAL_USER_CAP_BY_KIND; read it through freeProfessionalUserCap, never directly.
+ */
+export const FREE_PROFESSIONAL_LIMITS = {
+  maxRepoLicenseIssuancesPerMonth: 500,
+  storageQuotaBytes: 25 * 1024 ** 3,
+  // A quarter of the 25 GiB hosted storage: 6.25 GiB = 6710886400 bytes. maxRepositorySizeGb stays the PROFESSIONAL 100.
+  forensicsQuotaBytes: (25 * 1024 ** 3) / 4,
+  maxUsers: 2,
+  maxRepositories: 25,
+  maxCpusPerMachine: 16,
+} as const satisfies Partial<PlanBaseLimits>;
+
+/**
+ * The machines a free Professional subscription may have active at once: its `maxActivations` (operator decision 2026-12-17, was 1). A machine is active while it creates, copies, moves or restores a server, or renews a running server's license, and for MACHINE_AUTO_RELEASE_HOURS after. This is a machine ceiling only: free Professional sells no floating licences, so no dimension scales with it (getPerLicenceDimensions answers none on 'free-eligible'), and 25 repositories, 500 setups a month and 25 GiB hosted R2 stay the totals at 3 machines.
+ */
+export const FREE_PROFESSIONAL_MACHINES_AT_ONCE = 3;
+
+/**
+ * The monthly distinct-machine rule (operator ruling 2026-12-21, R13): the different machines a licence may cover in a
+ * UTC calendar month on a paid plan (PROFESSIONAL, BUSINESS, ENTERPRISE). The organization's monthly limit is this
+ * times its licences, pooled across them; an Order Form may set another figure per subscription. Checked only when a
+ * machine not yet counted this month is licensed; renewals are never refused.
+ */
+export const MONTHLY_MACHINES_PER_LICENSE = 5;
+
+/**
+ * The same rule on a plan provided at no charge: different machines a month per machine slot (`maxActivations`),
+ * pooled across the subscription, so a Free account covers 3 (3 x 1), free Professional 9 (3 x 3) and free
+ * Professional on its provisional limits 3 (3 x 1). The no-account Free License has no monthly rule.
+ */
+export const MONTHLY_MACHINES_PER_SLOT_NO_CHARGE = 3;
+
+/**
+ * The machine rule (operator order 2026-12-23, PLAN-license-machines.md), each number once; machine-rule.ts applies them.
+ * It replaces the 5-hour slot and the calendar-month limit above, which go once the website and the Terms name these.
+ */
+
+/** Machines one license covers at the same time, on every paid plan. An order may name another total. */
+export const MACHINES_PER_LICENSE = 5;
+/** Days a new machine is free and not counted, from its first app license. */
+export const NEW_MACHINE_FREE_DAYS = 7;
+/** The most new machines at once without an order; below it, as many as the plan covers. */
+export const NEW_MACHINES_AT_ONCE_MAX = 100;
+/** Days over the plan's number after which new work waits on every machine, not only on the extra ones. */
+export const OVER_LIMIT_ALL_MACHINES_DAYS = 30;
+/** Days after which a removed machine may be added again. */
+export const REMOVED_MACHINE_RETURN_DAYS = 7;
+/** Hours in which a removal can be undone. */
+export const REMOVED_MACHINE_UNDO_HOURS = 24;
+/** Machines a Free account covers. */
+export const FREE_ACCOUNT_MACHINES = 2;
+/** Machines free Professional covers. */
+export const FREE_PROFESSIONAL_MACHINES = 3;
+/** Machines free Professional covers until its application is decided. */
+export const FREE_PROFESSIONAL_PROVISIONAL_MACHINES = 1;
+/** Days over the plan's number on which the owner is told; the last one is a week before all machines wait. */
+export const OVER_LIMIT_NOTICE_DAYS = [0, 7, 23] as const;
+/** The day of a new machine's free days on which the owner is told that it will be over the plan. */
+export const NEW_MACHINE_NOTICE_DAY = 5;
+/** Months after its last activity that a machine's record is deleted. */
+export const MACHINE_RECORD_RETENTION_MONTHS = 13;
+
+/** The answers free Professional is granted on (PLAN-pricing-free-professional.md R1); the account's org_eligibility.kind. */
+export const FREE_PROFESSIONAL_ELIGIBILITY_KINDS = [
+  'individual',
+  'noncommercial',
+  'education',
+  'oss',
+  'organization',
+] as const;
+export type FreeProfessionalEligibilityKind = (typeof FREE_PROFESSIONAL_ELIGIBILITY_KINDS)[number];
+
+/**
+ * The free Professional user caps that differ from FREE_PROFESSIONAL_LIMITS.maxUsers, by eligibility kind (operator decision 2026-12-17): education and open-source projects keep 10 users; individuals, non-commercial use and qualifying small organizations have 2.
+ */
+export const FREE_PROFESSIONAL_USER_CAP_BY_KIND: Readonly<
+  Partial<Record<FreeProfessionalEligibilityKind, number>>
+> = { education: 10, oss: 10 };
+
+/** The larger free Professional user cap the public copy names in parentheses: education and open-source projects. */
+export const FREE_PROFESSIONAL_SPECIAL_USER_CAP = Math.max(
+  ...Object.values(FREE_PROFESSIONAL_USER_CAP_BY_KIND)
+);
+
+/**
+ * The user cap of free Professional for an eligibility kind. An unknown or absent kind takes the general cap (FREE_PROFESSIONAL_LIMITS.maxUsers), the smaller one, so a missing attestation never grants the larger cap.
+ */
+export function freeProfessionalUserCap(kind?: string | null): number {
+  if (kind && Object.hasOwn(FREE_PROFESSIONAL_USER_CAP_BY_KIND, kind)) {
+    return FREE_PROFESSIONAL_USER_CAP_BY_KIND[kind as FreeProfessionalEligibilityKind] as number;
+  }
+  return FREE_PROFESSIONAL_LIMITS.maxUsers;
+}
+
+/** The dimensions that multiply by the subscription's floating-licence count. */
+export type PerLicenceDimension =
+  'maxRepositories' | 'maxRepoLicenseIssuancesPerMonth' | 'storageQuotaBytes';
+
+/**
+ * Which dimensions scale per floating licence, by plan code on the 'paid' basis (R5, R6): Professional and Business repositories, setups and hosted R2 are per licence. Users never scale. Free Professional sells no floating licences and scales nothing, whatever its machine ceiling (FREE_PROFESSIONAL_MACHINES_AT_ONCE); Enterprise setups are per licence too (operator decision 2026-12-26); everything else of ENTERPRISE is quoted through the per-subscription overrides.
+ */
+export const PLAN_PER_LICENCE_DIMENSIONS: Record<PlanCode, readonly PerLicenceDimension[]> = {
+  FREE: [],
+  COMMUNITY: [],
+  PROFESSIONAL: ['maxRepositories', 'maxRepoLicenseIssuancesPerMonth', 'storageQuotaBytes'],
+  BUSINESS: ['maxRepositories', 'maxRepoLicenseIssuancesPerMonth', 'storageQuotaBytes'],
+  ENTERPRISE: ['maxRepoLicenseIssuancesPerMonth'],
 } as const;
 
 /**
- * Display metadata by plan.
+ * The base limits of a plan code on a pricing basis, before licence scaling, overrides and boosts (the account server's resolveEffectiveLimits applies those). An unknown plan code resolves to COMMUNITY, as every other getter here does; so does 'free-eligible' on any code but PROFESSIONAL, because that pairing does not exist and must not grant a paid plan's limits for free. `eligibilityKind` matters on 'free-eligible' only: it picks the user cap (freeProfessionalUserCap).
+ */
+export function getPlanBaseLimits(
+  planCode: string,
+  pricingBasis: PricingBasis = 'paid',
+  eligibilityKind?: string | null
+): PlanBaseLimits {
+  const code: PlanCode = Object.hasOwn(PLAN_LIMITS, planCode)
+    ? (planCode as PlanCode)
+    : 'COMMUNITY';
+  if (pricingBasis === 'free-eligible') {
+    if (code !== 'PROFESSIONAL') return { ...PLAN_LIMITS.COMMUNITY, ...PLAN_CAPS.COMMUNITY };
+    return {
+      ...PLAN_LIMITS.PROFESSIONAL,
+      ...PLAN_CAPS.PROFESSIONAL,
+      ...FREE_PROFESSIONAL_LIMITS,
+      maxUsers: freeProfessionalUserCap(eligibilityKind),
+    };
+  }
+  return { ...PLAN_LIMITS[code], ...PLAN_CAPS[code] };
+}
+
+/** The per-licence dimensions of a plan code on a pricing basis (none on 'free-eligible'). */
+export function getPerLicenceDimensions(
+  planCode: string,
+  pricingBasis: PricingBasis = 'paid'
+): readonly PerLicenceDimension[] {
+  if (pricingBasis === 'free-eligible') return [];
+  if (!Object.hasOwn(PLAN_PER_LICENCE_DIMENSIONS, planCode)) {
+    return PLAN_PER_LICENCE_DIMENSIONS.COMMUNITY;
+  }
+  return PLAN_PER_LICENCE_DIMENSIONS[planCode as PlanCode];
+}
+
+/** The fewest floating licences an Enterprise subscription carries: the partner catalog's machine minimum (catalog.default.ts `enterpriseCapacity.machines.min`), R7. */
+export const ENTERPRISE_MIN_FLOATING_LICENCES = 40;
+
+/**
+ * The Enterprise plan figures a quote may raise (operator decision 2026-12-17): the PLAN_LIMITS value is the default, and
+ * the per-subscription override a root sets with PUT /admin/subscriptions/:id replaces it (resolveEffectiveLimits in
+ * private/account/src/services/effective-limits.ts applies each one). The pricing page reads these cells as
+ * `"Set in your quote (default <value>)"`. Every other Enterprise figure is fixed. An account test holds each entry to an
+ * override the resolver applies and adminUpdateSubscriptionSchema accepts.
+ */
+export const ENTERPRISE_QUOTE_RAISABLE = [
+  'maxRepositorySizeGb',
+  'maxRepoLicenseIssuancesPerMonth',
+  'storageQuotaBytes',
+  'forensicsQuotaBytes',
+] as const satisfies readonly (keyof (typeof PLAN_LIMITS)[PlanCode])[];
+export type EnterpriseQuoteRaisable = (typeof ENTERPRISE_QUOTE_RAISABLE)[number];
+
+/** Whether a plan figure is an Enterprise default a quote may raise. */
+export function isEnterpriseQuoteRaisable(planCode: string, dimension: string): boolean {
+  return (
+    planCode === 'ENTERPRISE' &&
+    (ENTERPRISE_QUOTE_RAISABLE as readonly string[]).includes(dimension)
+  );
+}
+
+/** Floating licences per subscription (R7): Professional 1-5 and Business 1-39 self-serve, Enterprise 40 and up. Business stops one short of the Enterprise minimum. */
+export const PLAN_FLOATING_LICENCES: Record<
+  'PROFESSIONAL' | 'BUSINESS' | 'ENTERPRISE',
+  FloatingLicenceRange
+> = {
+  PROFESSIONAL: { min: 1, max: 5 },
+  BUSINESS: { min: 1, max: ENTERPRISE_MIN_FLOATING_LICENCES - 1 },
+  ENTERPRISE: { min: ENTERPRISE_MIN_FLOATING_LICENCES, max: null },
+} as const;
+
+/**
+ * The large-machine add-on (R8): each pass adds 8 logical CPUs to one named machine's ceiling, at $50 a month or $200 a year; at most 4 passes on a machine and 3 machines with passes per subscription. Beyond that is Enterprise. PLAN-pricing-cpu-ceiling.md sells and enforces it.
+ */
+export const LARGE_MACHINE_PASS = {
+  cpusPerPass: 8,
+  monthlyPriceCents: 5_000,
+  annualPriceCents: 20_000,
+  currency: 'usd',
+  maxPassesPerMachine: 4,
+  maxMachinesWithPassesPerSubscription: 3,
+} as const;
+
+/**
+ * Display metadata by plan. `displayName` is the English public name of the plan code on the
+ * 'paid' basis (plan-display-name.ts); planDisplayName() also names free Professional.
  */
 export const PLAN_METADATA: Record<PlanCode, PlanMetadata> = {
   FREE: {
-    displayName: 'Free License',
-    description: '48-hour renewable licence for one repository of up to 3 GB, no account needed',
+    displayName: PLAN_DISPLAY_NAMES.FREE.name,
+    description: '48-hour renewable license for one repository of up to 3 GB, no account needed',
     paid: false,
     featured: false,
     selfServe: false,
     webConsole: false,
+    rediaccAiCredits: false,
   },
   COMMUNITY: {
-    displayName: 'Community',
-    description: 'Free fallback plan that keeps one machine running after a cancelled trial',
+    displayName: PLAN_DISPLAY_NAMES.COMMUNITY.name,
+    description:
+      'Free plan without payment details, and the plan an account returns to when a paid plan ends',
     paid: false,
     featured: false,
     selfServe: false,
     webConsole: false,
+    rediaccAiCredits: false,
   },
   PROFESSIONAL: {
-    displayName: 'Professional',
+    displayName: PLAN_DISPLAY_NAMES.PROFESSIONAL.name,
     description: 'For individuals and small projects that need one production machine',
     paid: true,
     featured: true,
-    selfServe: true,
+    selfServe: false,
     webConsole: true,
+    rediaccAiCredits: false,
   },
   BUSINESS: {
-    displayName: 'Business',
+    displayName: PLAN_DISPLAY_NAMES.BUSINESS.name,
     description: 'For teams that need larger repositories and advanced management',
-    paid: true,
-    featured: false,
-    selfServe: true,
-    webConsole: true,
-  },
-  ENTERPRISE: {
-    displayName: 'Enterprise',
-    description: 'Multi-machine deployments, sold through partners — contact us',
     paid: true,
     featured: false,
     selfServe: false,
     webConsole: true,
+    rediaccAiCredits: false,
+  },
+  ENTERPRISE: {
+    displayName: PLAN_DISPLAY_NAMES.ENTERPRISE.name,
+    description: 'Multi-machine deployments, sold by certified partners or by Rediacc on request',
+    paid: true,
+    featured: false,
+    selfServe: false,
+    webConsole: true,
+    rediaccAiCredits: true,
   },
 } as const;
-
-/**
- * Get the Stripe lookup key for a plan and billing period.
- * E.g. "professional_monthly", "business_annual"
- */
-export function getStripeLookupKey(planCode: PlanCode, period: BillingPeriod): string {
-  return `${planCode.toLowerCase()}_${period}`;
-}
 
 /**
  * Get pricing for a plan code.
  * Returns COMMUNITY pricing if plan code is invalid.
  */
 export function getPlanPricing(planCode: string): PlanPricing {
-  if (planCode in PLAN_PRICING) {
+  if (Object.hasOwn(PLAN_PRICING, planCode)) {
     return PLAN_PRICING[planCode as PlanCode];
   }
   return PLAN_PRICING.COMMUNITY;
@@ -637,7 +702,7 @@ export function getPlanPricing(planCode: string): PlanPricing {
  * Returns COMMUNITY metadata if plan code is invalid.
  */
 export function getPlanMetadata(planCode: string): PlanMetadata {
-  if (planCode in PLAN_METADATA) {
+  if (Object.hasOwn(PLAN_METADATA, planCode)) {
     return PLAN_METADATA[planCode as PlanCode];
   }
   return PLAN_METADATA.COMMUNITY;

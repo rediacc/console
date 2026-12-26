@@ -1,0 +1,98 @@
+{
+  "command": "repo promote",
+  "family": "traffic",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "none",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.steps.connect.title",
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "stop",
+      "titleKey": "console.animations.steps.promoteStop.title",
+      "emits": ["sessions_end", "docker_stop", "luks_unmount"],
+      "internal": ["stop-grand", "stop-fork"]
+    },
+    {
+      "id": "swap",
+      "titleKey": "console.animations.steps.promoteSwap.title",
+      "emits": [],
+      "internal": ["write-marker", "rename-images", "swap-keyfiles", "clear-fork-lineage"]
+    },
+    {
+      "id": "settle",
+      "titleKey": "console.animations.steps.settle.title",
+      "emits": ["step_claim"],
+      "internal": ["settlePromote", "reconcileBackupSchedules"]
+    }
+  ],
+  "data": {
+    "fork": {
+      "from": "args",
+      "path": "fork-ref",
+      "required": true
+    },
+    "grand": {
+      "from": "config",
+      "path": "repositories.<fork>.grandGuid",
+      "required": true
+    },
+    "machine": {
+      "from": "config",
+      "path": "repositories.<fork>.machine",
+      "required": true
+    },
+    "backup": {
+      "from": "config",
+      "path": "repositories.<fork>:pre-promote-<date>"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.end.repoPromoted.badge",
+      "summaryKey": "console.animations.end.repoPromoted.summary",
+      "next": "repo up {grand}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.end.repoPromoteFailed.summary",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "run_planned is not emitted yet (D3): the CLI fallback plan from this overlay is used until renet announces its step keys",
+    "executor legs `account`, `routing`, `executor_start` exist only on a served run (request-timing.ts), not in a local `rdc` run",
+    "the image swap emits no step: runRepositoryTakeover renames parent to backup, fork to parent and backup to fork, swaps keyfiles and clears the fork lineage mirror without Timer.Start, so step `swap` has no emitter and cannot be drawn as progress",
+    "the grand and the fork are stopped one after the other by the same SafeShutdown, so `sessions_end`, `docker_stop` and `luks_unmount` repeat once per repository under the same names: the two stops are not attributable to the grand or the fork",
+    "a rename failure rolls the three renames back inside renet and removes the marker; a failed rollback logs CRITICAL with no event, so the data state of a failed promote needs a backend check",
+    "not cancellable and never retried: the swap is not idempotent, a re-run swaps the data back (repo-promote.ts configSaveFailure sets retryable false); cancel `none` is the overlay choice, the job model could still be cancelled by `job cancel` before the swap",
+    "the config follows the machine in the CLI step settlePromote after the job: a failure there leaves the machine promoted and the config not (typed error configSaveFailed), which no event reports"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "private/renet/pkg/orchestration/sessions.go:44",
+      "private/renet/pkg/orchestration/workflows.go:540",
+      "private/renet/pkg/orchestration/workflows.go:519",
+      "packages/cli/src/services/jobs/step-timing.ts:44",
+      "private/renet/cmd/renet/repository_takeover.go:67",
+      "private/renet/cmd/renet/repository_takeover.go:172",
+      "private/renet/cmd/renet/repository_takeover.go:250",
+      "packages/cli/src/commands/repo-promote.ts:75",
+      "packages/cli/src/commands/repo-promote.ts:151"
+    ]
+  }
+}

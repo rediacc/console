@@ -5,7 +5,6 @@
     "btn-full-width",
     "btn-large",
     "category-list",
-    "cf-contact-us",
     "cli-section",
     "doc-link-text",
     "doc-list",
@@ -16,20 +15,15 @@
     "legal-layout-single",
     "legal-page",
     "meta-value",
-    "nav-account-btn",
-    "nav-install-btn",
     "newsletter-privacy",
     "newsletter-return-popup",
-    "pricing-page",
     "ps-page",
     "pt-tier-block",
+    "rdui",
     "search-category",
     "sp-roi-size-select",
     "toc-list",
     "toc-nav",
-    "toc-title",
-    "zoom-in",
-    "zoom-out",
-    "zoom-reset"
+    "toc-title"
   ]
 }

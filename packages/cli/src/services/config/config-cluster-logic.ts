@@ -6,6 +6,8 @@
  * through updateSyncedConfig, which pushes them for a remote config.
  */
 
+import { parseConfig } from '@rediacc/shared/config-schema';
+import { ClusterConfigSchema } from '@rediacc/shared/config-schema/cluster-schema';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import type { CloudProviderConfig, ClusterConfig, RdcConfig } from '../../types/index.js';
 import { updateSyncedConfig } from './synced-write.js';
@@ -93,11 +95,20 @@ export function resolveControlNodeFromConfig(
   return `${clusterName}-${pool.name}-1`;
 }
 
+/**
+ * Refuse a cluster record the next read would refuse. Thrown before the file is written, so the old one stays: one record the schema
+ * does not take makes every command on the config fail.
+ */
+function assertReadableCluster(name: string, clusterConfig: ClusterConfig): void {
+  parseConfig(ClusterConfigSchema, clusterConfig, `cluster "${name}"`);
+}
+
 export async function writeClusterToStore(
   configName: string,
   name: string,
   clusterConfig: ClusterConfig
 ): Promise<void> {
+  assertReadableCluster(name, clusterConfig);
   await updateSyncedConfig(configName, (cfg) => ({
     ...cfg,
     resources: {
@@ -116,6 +127,7 @@ export async function updateClusterInStore(
     const clusters = { ...(cfg.resources?.clusters ?? {}) };
     if (!(name in clusters)) throw new Error(`Cluster "${name}" not found`);
     clusters[name] = { ...clusters[name], ...updates };
+    assertReadableCluster(name, clusters[name]);
     return { ...cfg, resources: { ...(cfg.resources ?? {}), clusters } };
   });
 }

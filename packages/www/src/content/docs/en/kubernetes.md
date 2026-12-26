@@ -1,6 +1,6 @@
 ---
 title: "Kubernetes"
-description: "Run Kubernetes with the Rediacc repo mentality: fork or move a running cluster, including its data, to another machine or datacenter with a short cutover."
+description: "Run Kubernetes with the same repository model as Docker: a repository is a namespace, and a running cluster can be forked or moved with its data."
 category: "Guides"
 tags:
   - containers
@@ -12,191 +12,71 @@ language: en
 
 # Kubernetes
 
-Rediacc brings Kubernetes into the product without giving up the repo mentality that the rest of the platform is built on. The differentiating claim is direct: you can **fork or move a running cluster, including its data, to another machine or datacenter with a short cutover**. This is not stop-and-restore migration and it is not zero-downtime magic. The workloads restart on the destination, the cutover is measured in seconds, and the data rides along.
+Kubernetes clusters follow the same model as Docker repositories. A cluster is a named set of machines, a repository is a namespace inside it, and forks copy data instantly. A running cluster, including its data, can be forked, or moved to another machine on the same Ceph storage with a short cutover. The workloads restart on the destination, so this is a measured cutover and not zero downtime. Moving to a cluster on another Ceph storage is experimental: the command supports it, but it has not been proven end to end.
 
-Kubernetes is powered by [k3s](https://k3s.io/), a certified Kubernetes distribution, embedded in renet the same way the other server-side binaries are.
+The cluster runs [k3s](https://k3s.io/), installed and managed by Rediacc.
 
-## The Object Model
+## Concepts
 
-Rediacc inverts the usual "cluster wraps everything" picture so that the repo mentality still applies:
-
-- **A cluster is the container.** A machine hosts Docker repos (unchanged) and/or clusters. A single-node cluster on one machine keeps the "one file moves the whole system" story at the cluster level. Cluster state (the k3s data directory: its embedded datastore and containerd) lives in datastore-backed copy-on-write image files, one per node, with the k3s `--data-dir` bound inside the image mount.
-- **A Kubernetes repo is a namespace.** `rdc repo create <repo> -m <name>` creates a repo whose runtime home is the Kubernetes namespace `<repo>` inside that cluster.
-- **Persistent volumes are separate copy-on-write units.** PVs are RBD images on Ceph, or small datastore image files via a renet local PV provisioner on the local backend. They are never directories inside one opaque cluster image: the inner filesystem has no reflinks, so independent per-repo forks require independent PV images.
-
-This split is what makes both promises physically possible at once: **always-copy-on-write namespace forks** (each repo's data clones independently) and **whole-cluster portability** (the cluster images plus every PV image move together).
-
-| Concept | Docker repo | Kubernetes repo |
+| Concept | Docker repository | Kubernetes repository |
 |---|---|---|
 | Runtime home | Isolated Docker daemon | Namespace in a cluster |
-| Injected env | `DOCKER_HOST` | `KUBECONFIG` |
-| Deploy wrapper | `renet compose` | `renet kube` |
-| Data unit | One LUKS image | Cluster images plus per-PV images |
-| Fork unit | The repo image | The namespace plus its PV clones |
-| Whole-place clone | (repo is the place) | `rdc cluster fork` / `rdc cluster migrate` |
+| Environment variable | `DOCKER_HOST` | `KUBECONFIG` |
+| Deployed by | `renet compose` in the Rediaccfile | The files in `manifests/`, applied by `rdc repo up` |
+| Fork | Copy of the repository | Copy of the namespace and its volumes |
+| Whole-place copy | Not applicable | `rdc cluster fork`, `rdc cluster migrate` |
 
-## Declaring and Creating a Cluster
+Cluster nodes are registered as ordinary machines named `<cluster>-<pool>-<n>`. Status and terminal commands work on them unchanged. Backups to a store cover Docker repositories only: repositories in a cluster are not included.
 
-A cluster is a named set of node pools on a private network. Declare it in config first, then provision it.
+## Create a repository in a cluster
 
-```bash
-# Declare a cluster with pools (nothing is provisioned yet)
-rdc cluster create prod --declare-only \
-  --provider my-linode \
-  --pool ceph:ceph:3 \
-  --pool k8s:k8s-server:3
-
-# Provision the pool members, bootstrap renet on each, install components (Ceph first)
-rdc cluster create prod
-```
-
-Pool roles are `ceph`, `k8s-server`, `k8s-agent`, and `hyperconverged` (explicit opt-in, since Ceph memory targets and kubelet eviction thresholds compete for RAM). Each pool carries the hardware asymmetry as per-pool size and disk parameters: disk-heavy Ceph nodes, cpu/ram-heavy Kubernetes nodes.
-
-Pool members materialize into `resources.machines` as `<cluster>-<pool>-<n>` with a backref, so **every existing `-m` command works on them**: `rdc machine status`, `rdc term connect`, repo commands, and backup strategies all see cluster nodes as ordinary machines.
-
-Cloud providers provision through [OpenTofu](https://opentofu.org/), following the same `ProviderMapping` registry that `rdc machine provision` uses, extended with a private-network block (VLAN or VPC, the MTU to stamp, the private NIC naming). Local KVM is the always-available test path via `rdc ops`.
+The repository's home decides its runtime. There is no type flag.
 
 ```bash
-# Inspect clusters
-rdc cluster status                 # list all clusters
-rdc cluster status prod            # full config for one cluster
-
-# Grow or shrink a pool (adds/removes machines, joins/drains nodes)
-rdc cluster scale prod --pool k8s --count 5
-
-# Tear down provisioned members and remove the cluster from config
-rdc cluster destroy prod
+rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
 ```
 
-### Getting a kubeconfig
-
-The kubeconfig is never stored in your config file (it is large and rotates). It is fetched on demand over SSH and cached locally with `0600` permissions, following the same side-state pattern as OpenTofu workdirs and the cert cache.
+Most repository commands accept a Kubernetes repository and resolve its placement themselves: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` and the others. To use `kubectl` directly:
 
 ```bash
-rdc cluster kubeconfig prod
-# Prints: export KUBECONFIG=~/.config/rediacc/kube/prod.yaml
+rdc cluster kubeconfig prod    # fetches and caches the kubeconfig, prints the KUBECONFIG export
 ```
 
-## Kubernetes Repositories
+## Deploy on a cluster
 
-Where you give the repo its home decides the runtime. There is no type flag.
+`rdc repo up` applies every file in the `manifests/` folder of the repository to its namespace, and then runs `up()` of the Rediaccfile. Subfolders are not read. The Rediaccfile needs no command for the manifests:
 
 ```bash
-# Docker repo (unchanged): an isolated Docker daemon on a machine
-rdc repo create shop -m server-1 --size 10G
-
-# Kubernetes repo: namespace "shop" plus its storage, inside a cluster
-rdc repo create shop --datastore prod --size 10G
+up() { :; }
+down() { :; }
 ```
 
-Repo verbs are the single surface for repo-scoped work. Through the target-resolution funnel, roughly the whole repo command set becomes cluster-capable: `fork`, `migrate`, `push`, `pull`, `up`, `down`, `resize`, `diff`, `commit`, `branch`, `checkout`, `merge`, `trim`, `cat`, `sync`, `list`, `status`, and `log` all take the repository ref and resolve its placement themselves. A repo homed in a cluster resolves to the cluster's control node plus the KUBECONFIG context pinned to the repo's namespace, the analog of resolving a machine to `DOCKER_HOST` plus a working directory.
+`KUBECONFIG` is set in both functions, and `DOCKER_HOST` is not. A Rediaccfile that contains `renet compose` is refused on a cluster, so one Rediaccfile cannot serve a machine and a cluster. Rediacc does not turn a compose file into manifests.
 
-```bash
-rdc repo sync upload shop --local ./config
-rdc cluster kubeconfig prod           # export KUBECONFIG, then use kubectl directly
-```
-
-Cluster nodes also materialize into `resources.machines`, so you can SSH to a specific node with the ordinary `rdc term connect <cluster>-<pool>-<n>`.
-
-### Dual-runtime Rediaccfile
-
-Portability between Docker and Kubernetes rests on a convention, not on automatic manifest conversion. A repo that provides both a `renet compose` path and a `renet kube` path under the same `up()` and `down()` functions migrates freely in both directions, because the data-directory conventions are identical. renet injects `DOCKER_HOST` on a machine target and `KUBECONFIG` on a cluster target; `up()` reads which one is set and dispatches accordingly.
-
-```bash
-up() {
-  if [ -n "$KUBECONFIG" ]; then
-    renet kube apply -f manifests/     # Kubernetes runtime
-  else
-    renet compose -- up -d             # Docker runtime
-  fi
-}
-```
-
-A repo that lacks the target runtime gets a clear refusal **after** the data transfer stage: the images move, and the deploy step tells you the repo does not declare a Kubernetes (or Docker) path, rather than corrupting state.
-
-## Forking a Repository
-
-`rdc repo fork` on a Kubernetes repo always copies data, always instantly. There is no `--full` flag and no variants.
+## Fork a repository
 
 ```bash
 rdc repo fork shop --tag joseph
 ```
 
-This creates namespace `shop-joseph` in the same cluster, clones every volume copy-on-write (an RBD clone on Ceph, a reflink of the PV image files on the local backend), and deploys the workloads there. The fork URL is live instantly under the parent's wildcard certificate, so no new certificate or DNS record is issued.
+This creates namespace `shop-joseph` in the same cluster, copies every volume and deploys the workloads. The fork URL is live at once under the parent's wildcard certificate. Forks always copy data and take seconds, whatever the data size. See [Networking](/en/docs/networking) for URLs.
 
-Destination escalation:
+## Fork or move a whole cluster
 
-- `--to-cluster <name>` forks into another existing cluster. Same Ceph backend: the RBD clone stays copy-on-write. Different backend: the push machinery moves the images.
-- `--provider <p>` provisions a new cluster first, with pool specs defaulting to a mirror of the source cluster's shape (flags override).
-
-Measured in the KVM test lab, a namespace fork completes in roughly one to five seconds with the parent workload untouched and the two namespaces diverging independently.
-
-## Forking or Moving a Whole Cluster
-
-Whole-cluster operations live in the `rdc cluster` group, because they act on a different object (the whole place with all its repos) and cannot be expressed through a command that takes a single repo name. This is the flagship story.
+Whole-cluster operations act on the entire place with all its repositories:
 
 ```bash
-# Clone an entire cluster, including its repos' data, onto another cluster's nodes
-rdc cluster fork prod --to spare --tag staging
-
-# Move an entire cluster, including its repos' data, onto another cluster's nodes
-rdc cluster migrate prod --to spare
+rdc cluster fork prod --to spare --tag staging   # clone onto another cluster's nodes, parent keeps running
+rdc cluster migrate prod --to server-2           # stop, attach the volumes on server-2, start again
+rdc cluster rehearse prod --on spare             # fork, bring up, check health, discard
 ```
 
-Both coordinate a copy-on-write of the cluster images plus every repo PV image, then rewrite node identity so the clone or the relocated cluster comes up healthy on its new addresses. Because k3s stores control-plane state in its embedded datastore, the cluster image itself is the snapshot: the consistency order is control plane first, then PVs, then agents.
+The copy is crash-consistent, the same as a power cycle. By default a cluster fork keeps writes in a temporary overlay (`--writes local`). Pass `--writes ceph` for a durable clone. The destination of a fork must be a different cluster, since two clusters cannot share one host.
 
-The honest numbers, measured end to end in the KVM test lab:
+## Related
 
-| Operation | What it does | Measured |
-|---|---|---|
-| Namespace fork | Clone one repo's namespace plus PVs in place | ~1 to 5 s |
-| Single-image RBD fork | Copy-on-write one Ceph-backed PV clone | ~5 s |
-| Whole 2-node cluster fork | Drain, reflink control plane and agent, rewrite identity to new IPs, parent untouched | ~46 s |
-| Cross-machine cluster migrate | Hot pre-copy plus the stop-and-restart cutover | ~16 s cutover |
-
-The default consistency is **crash-consistent and referentially intact**: the same semantics as a power-cycle, which is what the workloads see. Application-consistent snapshots are available when the workload's filesystems are frozen during the copy. This is deliberately **not** presented as zero-downtime. Nobody else ships "fork a running cluster including its data" at all; the honest framing is a short, measured cutover rather than a marketing absolute.
-
-## Storage: ceph-csi and Persistent Volumes
-
-Ceph is provisioned by renet's cephadm flow on the `ceph` pool, **outside** any Kubernetes cluster, and clusters consume it through renet-templated ceph-csi manifests. Each cluster instance (and each fork) gets its own RBD/RADOS namespace, which is the per-tenant isolation primitive. Storage sits below all clusters, so it also backs plain Docker repos and the datastore backend, and a cluster fork clones RBD images beneath Kubernetes rather than forking its own storage backend.
-
-On the local backend (no Ceph), a renet local PV provisioner backs each PV with a small copy-on-write image file in the datastore, reflink-cloned on fork. See [Server Reference](/en/docs/server-reference) for the on-disk layout and the renet commands.
-
-## Choosing a Distribution
-
-The distro is an abstraction with a small, real interface (install, join, kubeconfig, healthcheck, upgrade, and so on):
-
-- **k3s** is the default and the only embedded distribution. It is Apache-2.0, CNCF-certified, a single relocatable binary, and both its bundled Traefik and ServiceLB are disabled in favor of the Rediacc proxy. Its `--data-dir` binds at start time, which is exactly what cluster fork and migrate need when the image mount path changes. k3s is flagged `repoEmbeddable`.
-- **external** is bring-your-own-kubeconfig. Only `getKubeconfig` and `healthcheck` do real work; the lifecycle verbs return first-class "not applicable" results rather than errors.
-- **RKE2** is the planned third backend for FIPS/CIS customers, not part of this release.
-
-Cluster fork and migrate refuse to run on a non-`repoEmbeddable` distribution with a clear error instead of corrupting state, because embedding cluster state in datastore images requires a data-dir that binds at start.
-
-## Registry
-
-Two distinct image problems, two tools:
-
-- **Upstream pain** (Docker Hub rate limits, denied pulls, offline): an embedded [zot](https://zotregistry.dev/) pull-through cache runs on the control pool with `sync.onDemand` against multiple upstreams (docker.io, ghcr.io, quay.io). It is embedded in renet the same way the other binaries are, and it replaces the ops test registry so every run exercises it.
-- **Intra-cluster distribution**: k3s's embedded registry mirror lets nodes share already-pulled images peer to peer.
-
-Wiring is transparent and restart-free through containerd's `certs.d/hosts.toml` and k3s's `registries.yaml`. The per-repo containerd store inside the cluster image remains the source of truth that forks and migrates; the registry is a cache in front of the internet, never state.
-
-## Networking and URLs
-
-Kubernetes repo URLs follow the flat scheme, with the namespace identity folded into the leftmost label and the cluster as the stable second label:
-
-```
-{service}--{repo}.{cluster}.{machine}.{base}          Kubernetes repo (namespace = repo)
-{service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork (namespace = repo-tag)
-```
-
-Every namespace and every fork inherits the parent's wildcard certificate and DNS record, so fork URLs are live instantly and new certificates are issued only when a new cluster or repo is created. The router discovers Kubernetes services by polling the cluster for `rediacc.*`-annotated Services, the Kubernetes analog of reading Docker labels. See [Networking](/en/docs/networking) for the routing model and [Architecture](/en/docs/architecture) for the storage backends.
-
-## Attribution
-
-Rediacc conveys several third-party binaries (k3s, zot, and the others renet embeds). Print their versions, SPDX license identifiers, and source-archive URLs at any time:
-
-```bash
-rdc credits
-rdc credits --licenses    # full THIRD_PARTY_LICENSES text bundled with releases
-```
+- [Kubernetes clusters](/en/docs/kubernetes-clusters): declare, provision, scale and snapshot
+- [Kubernetes platform](/en/docs/kubernetes-platform): storage, distribution, registry and URLs
+- [Networking](/en/docs/networking)
+- [Architecture](/en/docs/architecture)

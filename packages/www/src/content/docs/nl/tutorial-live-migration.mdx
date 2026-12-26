@@ -1,0 +1,65 @@
+---
+title: "Live migratie"
+description: "Verplaats een draaiende repository, inclusief containers en database, met één opdracht en een korte onderbreking naar een andere machine."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: nl
+sourceHash: "02d49a06a05cba6a"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: live migratie](/assets/tutorials/tutorial-live-migration.cast)
+
+# Live migratie
+
+> `--checkpoint` wordt in deze versie niet geaccepteerd. De app start vanaf zijn schijf. De video toont een eerdere versie en zegt dat het geheugen meeverhuist: nu start de app opnieuw op de nieuwe machine en zijn geheugen verhuist niet mee.
+
+Servers worden vervangen: hardware veroudert, providers veranderen, regio's verhuizen. `rdc repo migrate` verplaatst een repository met één opdracht naar een andere machine. De demo-app, `pulse`, houdt een teller in het RAM-geheugen bij en schrijft zijn tikken naar een database.
+
+## Hoe de verhuizing verloopt
+
+![Twee fasen, minimale downtime](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+De eerste kopie wordt gemaakt terwijl de app draait. Daarna stopt de app, volgen de wijzigingen van sindsdien en start de app op de nieuwe machine. De onderbreking bestaat uit het afsluiten van de app, die laatste kopie en het starten op de nieuwe machine, meestal enkele seconden tot een paar minuten. De eerste kopie hoort daar niet bij.
+
+## Stap 1: een teller in het RAM-geheugen
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
+
+<TutorialStep number={1} />
+
+In de opname loopt de teller op tot 5, één tik per vijf seconden. Hij staat alleen in het procesgeheugen: wanneer het proces opnieuw start, begint hij bij één.
+
+## Stap 2: verplaats de repository
+{/* proof: move-cutover, move-start */}
+
+<TutorialStep number={2} />
+
+De uitvoer toont de eerste kopie van 2 GB terwijl de bron online blijft, en daarna de onderbreking: de app wordt afgesloten, de wijzigingen van sindsdien volgen en de app start op de nieuwe machine. De regel `Downtime` aan het einde telt tot de laatste gegevens zijn overgezet, niet tot de app weer draait.
+
+## Stap 3: controleer de nieuwe plek
+
+<TutorialStep number={3} />
+
+Op de doelmachine is `pulse` aangekoppeld, Docker is actief en de containers draaien.
+
+## Stap 4: de bron is gestopt
+
+<TutorialStep number={4} />
+
+Op de bron draait niets meer: niet aangekoppeld, geen Docker, nul containers. De regel die overblijft, met een GUID als naam, is niet de app. Het is de basis voor de volgende [deltaoverdracht](/nl/docs/tutorial-delta-transfer), zodat later terugpushen goedkoop is.
+
+## Stap 5: de app op de nieuwe machine
+{/* proof: memory-counter, heartbeat-beat */}
+
+<TutorialStep number={5} />
+
+In de opname telt de teller door vanaf 17, omdat die versie ook het geheugen verplaatste. Nu start de app vanaf zijn schijf: de teller begint weer bij één, en de database bevat elke tik van vóór de verhuizing.
+
+---
+
+Volgende: [Deltaoverdracht](/nl/docs/tutorial-delta-transfer).

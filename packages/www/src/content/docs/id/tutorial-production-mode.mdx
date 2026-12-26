@@ -1,0 +1,61 @@
+---
+title: "Mode Produksi"
+description: "Jalankan aplikasi tanpa bergantung pada laptop Anda, dan biarkan autostart menghidupkannya lagi setelah server reboot."
+category: "Tutorials"
+tags:
+  - operations
+  - containers
+subcategory: advanced
+order: 13
+language: id
+sourceHash: "edb6a425befcbef8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Mode produksi](/assets/tutorials/tutorial-production-mode.cast)
+
+# Mode Produksi
+
+Sejauh ini Anda menjalankan aplikasi dari dalam repo dengan `renet dev up`, sebuah perintah agen Rediacc di server. Itu bagus untuk pengembangan. Untuk produksi, Anda mengelola semuanya dari laptop dengan `rdc`. Tutup laptop Anda dan aplikasi tetap berjalan.
+
+## Dev vs prod
+
+Perbedaannya sederhana:
+
+- `renet dev up` berjalan **di dalam repo**. Anda harus tetap terhubung.
+- `rdc repo up` berjalan **dari laptop Anda**. Setelah itu tidak diperlukan koneksi.
+
+Tiga tindakan membawa Anda dari dev ke prod:
+
+![Stop, start, autostart](/img/tutorials/tutorial-production-mode/slide-1.svg)
+
+Jika masih ada sesi `renet dev up` yang berjalan di dalam repo, matikan dulu dengan `rdc vscode connect my-app` diikuti `renet dev down`. Selanjutnya, semuanya dikendalikan sepenuhnya dari laptop Anda.
+
+## Langkah 1: Mulai dalam mode produksi
+
+<TutorialStep number={1} />
+
+`rdc repo up` memanggil fungsi `up` yang sama seperti `renet dev up`. `Rediaccfile`-nya sama, hanya cara memanggilnya yang berbeda. Namun, sekarang aplikasi tetap berjalan setelah koneksi Anda terputus.
+
+## Langkah 2: Aktifkan autostart
+
+<TutorialStep number={2} />
+
+Jika server reboot, repo ini otomatis aktif kembali.
+
+## Langkah 3: Tampilkan repo dengan autostart aktif
+
+<TutorialStep number={3} />
+
+Pemeriksaan cepat bahwa aplikasi Anda ada dalam daftar boot.
+
+## Langkah 4: Hentikan dari laptop Anda
+
+<TutorialStep number={4} />
+
+Satu perintah untuk menyalakan, satu perintah untuk mematikan. Semuanya dari laptop Anda.
+
+---
+
+Berikutnya: [Pemantauan](/id/docs/tutorial-monitoring).

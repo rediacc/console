@@ -1,0 +1,128 @@
+---
+/**
+ * A textless diagram (operator decision L4) with its words in HTML.
+ *
+ * The figure carries `.rdui`, the account UI root that declares the run tokens (`--run-original`,
+ * `--run-fork`, ...) the pictures paint with, so they follow light and dark like the portal's run
+ * animations. The SVG is inlined, not referenced through <img>, because it paints from the
+ * custom properties that flip with the theme; an external
+ * SVG document cannot see them. Same pattern as src/utils/solution-illustration.ts.
+ *
+ * The accessible name sits on the picture wrapper rather than on <figure>: a
+ * role="img" element hides its descendants from assistive technology, and the
+ * caption and legend must stay readable.
+ *
+ * Every legend item draws a swatch (round-4 review: items without one read as orphaned text), and the swatch is a
+ * 14 px mini version of the mark it explains (round-6 review, fix 2: filled squares stood in for ticks, crosses,
+ * arrows, pauses, stops and windows): the item's `mark` (the kit's LEGEND_MARKS, a block when absent; an EmptySlot
+ * item's `empty` names its slot's mark), drawn from the kit's swatchOf(), the same table the kit's own legend uses.
+ * Its colour is the kit's ROLE_TONE of the item's role (a catalog item carries the tone ROLE_TONE gave it; an item
+ * may name the role itself); a tone the kit does not know draws muted rather than nothing. Each tone paints with its
+ * role's kit colour, `--vk-<role>`, the same colour the picture uses.
+ */
+import '@rediacc/account-ui/tokens.generated.css';
+import {
+  entrySwatchMark,
+  LEGEND_TONES,
+  type LegendTone,
+  ROLE_TONE,
+  roleOfTone,
+  swatchOf,
+} from '@rediacc/account-ui/visual-kit/legend';
+import { DASH, type Role, STROKE } from '@rediacc/account-ui/visual-kit/tokens';
+import '../../styles/visual.css';
+
+interface Props {
+  slug: string;
+  alt: string;
+  caption?: string;
+  legend?: {
+    /** The catalog tone (ROLE_TONE of the scene item's role). */
+    tone?: string;
+    /** The scene item's role; when set, its ROLE_TONE wins over `tone`. */
+    role?: Role;
+    text: string;
+    /** The kit line style the item's role is drawn with (a scene's legend `line`); solid when absent. */
+    line?: 'solid' | 'dashed' | 'struck';
+    /** The item explains an EmptySlot of this meaning (a scene legend item's `empty`). */
+    empty?: 'nothing' | 'no-access' | 'not-run';
+    /** The mark the swatch draws (the kit's LEGEND_MARKS); a block when absent. */
+    mark?: string;
+  }[];
+}
+
+const { slug, alt, caption, legend = [] } = Astro.props;
+
+const toneOf = (item: NonNullable<Props['legend']>[number]): LegendTone =>
+  item.role && item.role in ROLE_TONE
+    ? ROLE_TONE[item.role]
+    : (LEGEND_TONES as readonly string[]).includes(item.tone ?? '')
+      ? (item.tone as LegendTone)
+      : 'muted';
+
+const diagramModules = import.meta.glob<string>('../../assets/images/diagrams/*.svg', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+  // A missing key is `undefined` at runtime, so widen the record type.
+}) as Record<string, string | undefined>;
+
+const svg = diagramModules[`../../assets/images/diagrams/${slug}.svg`] ?? null;
+if (!svg && import.meta.env.DEV) {
+  console.warn(`[DiagramFigure] no diagram at src/assets/images/diagrams/${slug}.svg`);
+}
+
+// Literal class names so the dead-css gate can see each one in use.
+const toneClass = {
+  muted: 'vk-swatch--muted',
+  original: 'vk-swatch--original',
+  fork: 'vk-swatch--fork',
+  progress: 'vk-swatch--progress',
+  warning: 'vk-swatch--warning',
+  waiting: 'vk-swatch--waiting',
+  done: 'vk-swatch--done',
+  failed: 'vk-swatch--failed',
+};
+// Each item's swatch: its mark's parts (fill or stroke), as the kit draws that mark in miniature.
+const swatches = legend.map((item) => {
+  const tone = toneOf(item);
+  return {
+    item,
+    tone,
+    parts: swatchOf(entrySwatchMark(item), item.line, roleOfTone(tone)),
+  };
+});
+const hasCaption = Boolean(caption) || legend.length > 0;
+---
+
+{
+  svg && (
+    <figure class="vk-diagram rdui">
+      <div class="vk-diagram__art" role="img" aria-label={alt} set:html={svg} />
+      {hasCaption && (
+        <figcaption class="vk-diagram__caption">
+          {caption && <p class="vk-diagram__text">{caption}</p>}
+          {legend.length > 0 && (
+            <ol class="vk-legend">
+              {swatches.map(({ item, tone, parts }) => (
+                <li class="vk-legend__item">
+                  <svg class:list={['vk-swatch', toneClass[tone]]} viewBox="0 0 14 14" aria-hidden="true">
+                    {parts.map((part) => (
+                      <path
+                        class={part.paint === 'fill' ? 'vk-swatch__fill' : 'vk-swatch__line'}
+                        d={part.d}
+                        stroke-width={part.paint === 'fill' ? undefined : STROKE.object}
+                        stroke-dasharray={part.dashed ? DASH : undefined}
+                      />
+                    ))}
+                  </svg>
+                  <span>{item.text}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </figcaption>
+      )}
+    </figure>
+  )
+}

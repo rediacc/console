@@ -80,7 +80,10 @@ def wl_git(directory: pathlib.Path, *args: str) -> harness.RunResult:
 
     Merged because the twin captures `2>&1` and every needle below is asserted against that one text; splitting them here would change which stream a needle is looked for on.
     """
-    return harness.run([sys.executable, str(WL), *args], cwd=directory)
+    # CLAUDE_PROJECT_DIR pins the root the verbs act on: without it wl_core.project_start falls to the hook file's own repo, so the verb would read the checkout holding this test instead of the fixture.
+    return harness.run(
+        [sys.executable, str(WL), *args], cwd=directory, env={"CLAUDE_PROJECT_DIR": str(directory)}
+    )
 
 
 def drive(gate, kind: str, *needles: str) -> None:

@@ -186,6 +186,37 @@ def test_unexempted_orphan_reds(gate, tmp_path):
     gate.log_pass("assertion 5: a mapped name nobody requests and nobody exempts fails")
 
 
+def _reachable_reads(tmp_path, *names):
+    """The fixture, plus a workflow step that reads each `names` as `secrets.<name>` and a reachability record that lets console reach them."""
+    reach = json.loads(json.dumps(REACHABILITY))
+    for n in names:
+        reach["repos"]["console"][n] = {"reachable": True, "via": "repo"}
+    write(tmp_path / ".ci/config/secret-reachability.json", json.dumps(reach))
+    reads = "".join("          READ_%d: ${{ secrets.%s }}\n" % (i, n) for i, n in enumerate(names))
+    write(
+        tmp_path / ".github/workflows/w.yml",
+        WORKFLOW + "      - env:\n" + reads + "        run: echo reads\n",
+    )
+
+
+def test_the_release_bootstrap_token_is_not_reported_unmapped(gate, tmp_path):
+    """Assertion 9: BWS_RELEASE_ACCESS_TOKEN unlocks the store, so it cannot live in it, the same as BWS_ACCESS_TOKEN. The control proves an ordinary reachable secret nobody mapped is still named."""
+    fixture(gate, tmp_path)
+    _reachable_reads(tmp_path, "BWS_RELEASE_ACCESS_TOKEN", "ORDINARY_ORG_SECRET")
+    out = run_gate(gate, tmp_path)
+    gate.assert_contains(
+        out,
+        "reads secrets.ORDINARY_ORG_SECRET",
+        "CONTROL: a reachable secret the map lacks is still reported",
+    )
+    gate.assert_not_contains(
+        out,
+        "reads secrets.BWS_RELEASE_ACCESS_TOKEN",
+        "the bootstrap credential is not an unmapped read",
+    )
+    gate.log_pass("assertion 9: the release bootstrap token is exempt, an ordinary secret is not")
+
+
 def test_a_fan_in_the_map_lacks_reds_and_a_missing_fan_in_refuses(gate, tmp_path):
     """Assertion 7, both directions, through the whole gate: a SUFFIXED_PREFIXES entry whose built name is unmapped is named, and a deploy tree with no fan-in at all refuses rather than passing over nothing."""
     fixture(gate, tmp_path)
@@ -281,9 +312,9 @@ def test_seller_fields_agree_on_the_real_tree(gate):
     """The live `account-dev` and `legal-entity` profiles bind exactly the fields `bws_env` declares. The fixture cases prove the comparison can fail; this proves the committed tree is on the passing side of it."""
     python3 = harness.require_tool("python3", "install python3; the subject is a python3 program")
     probe = (
-        "import sys; sys.path.insert(0, %r); import check_bws_map as g; "
+        "import sys; sys.path.insert(0, %r); import rediacc_ci.quality.bws_map as g; "
         "p, n = g.seller_field_problems(); print('\\n'.join(p)); print('fields=%%d' %% n); "
-        "sys.exit(1 if p else 0)" % str(GATE.parent)
+        "sys.exit(1 if p else 0)" % str(paths.from_root(".ci"))
     )
     result = harness.run([python3, "-c", probe])
     gate.assert_exit(
@@ -382,7 +413,9 @@ def test_the_refresher_drops_parked_names_and_leaves_archives_to_their_own_split
     assert module.PARKED_RE.pattern == PARKED_PATTERN
 
 
-def test_the_refresher_names_a_missing_access_token_before_it_runs_bws(monkeypatch, capsys):
+def test_the_refresher_names_a_missing_access_token_before_it_runs_bws(
+    monkeypatch, capsys, tmp_path
+):
     """With BWS_ACCESS_TOKEN unset the refresher exits 1 naming the variable, and never reaches the bws lookup or a listing."""
     src = paths.from_root("scripts", "ops", "bws-map-refresh.py")
     spec = importlib.util.spec_from_file_location("bws_map_refresh_token", src)
@@ -392,6 +425,21 @@ def test_the_refresher_names_a_missing_access_token_before_it_runs_bws(monkeypat
     spec.loader.exec_module(module)
     monkeypatch.delenv("BWS_ACCESS_TOKEN", raising=False)
     monkeypatch.setattr(module.sys, "argv", ["bws-map-refresh.py", "--dry-run"])
+    # The real map holds the `pr-safe` placeholder, which the refresher refuses first; this case is about the token, so it reads a map with both ids filled.
+    filled = tmp_path / "bws-secret-map.json"
+    filled.write_text(
+        json.dumps(
+            {
+                "projects": {
+                    "release": "11111111-2222-4333-8444-555555555555",
+                    "pr-safe": "11111111-2222-4333-8444-666666666666",
+                },
+                "secrets": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(module, "MAP", filled)
 
     def reached(*_args, **_kwargs):
         raise AssertionError("the token guard must stop the run before bws is looked up")

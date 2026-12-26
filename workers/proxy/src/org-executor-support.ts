@@ -2,6 +2,7 @@
  * The constants, types and stateless helpers of `OrgExecutor` (src/org-executor.ts), which re-exports the public ones. Nothing here holds Durable Object state.
  */
 
+import { WK_ACCOUNT_EGRESS_HOST } from '../../../packages/shared/src/config/well-known.generated.js';
 import type { AcquireAnswer, ExecutorCapacity, ExecutorSize } from './capacity';
 import { EXECUTOR_TOKEN_PLACEHOLDER } from './egress';
 import type { ExecutorIssuerRpc } from './issued-token';
@@ -9,9 +10,13 @@ import { executorName, placementOf } from './placement';
 import type { ProbeResult, ProbeTarget, ProbeVerdict } from './reachability';
 
 /** The host the container addresses the account server by; `interceptOutboundHttp` routes it to the `AccountEgress` entrypoint. A container's own public egress is outside Cloudflare's ranges: on bench (2026-10-24) every introspection, executor-token request, config pull and audit post a container made to ACCOUNT_URL got 403 "outside Cloudflare ranges" while the Worker's own binding calls answered 200. The name resolves nowhere, so an egress that somehow escaped interception fails at DNS rather than reaching the internet. */
-export const ACCOUNT_EGRESS_HOST = 'account.internal';
+export const ACCOUNT_EGRESS_HOST = WK_ACCOUNT_EGRESS_HOST;
 /** The main-module export the intercept binds, through `ctx.exports` (Design A: per-instance props). */
 const ACCOUNT_EGRESS_ENTRYPOINT = 'AccountEgress';
+/** The host the loop host addresses Rediacc-provided AI by (agent/plans/PLAN-console-ai-credits.md D1); `interceptOutboundHttp` routes it to the `AiEgress` entrypoint. Like the account host it resolves nowhere, so a call that escaped interception fails at DNS. */
+export const AI_EGRESS_HOST = 'ai.internal';
+/** The main-module export the AI intercept binds, through `ctx.exports`. */
+const AI_EGRESS_ENTRYPOINT = 'AiEgress';
 /** `rdc serve` listens here. */
 export const EXECUTOR_PORT = 8080;
 /** The image key under `[containers.images]` in the wrangler config. */
@@ -71,12 +76,21 @@ export interface OrgExecutorEnv {
   EXECUTOR_CAPACITY: DurableObjectNamespace<ExecutorCapacity>;
   /** The account Worker's `ExecutorIssuer`, called only by `recordEgressUnreachable` at the threshold. Without it a report never relocates. */
   ISSUER?: Pick<ExecutorIssuerRpc, 'relocate'>;
+  /** The public address of the account Worker this proxy serves, handed to the executor as REDIACC_ACCOUNT_PUBLIC_URL. */
+  ACCOUNT_URL?: string;
   /** Region label, handed to the executor as REDIACC_REGION; `eu` when unset or empty. */
   REGION?: string;
   /** The deploy environment (`bench`, `edge`, `production`); the reachability drill acts only on `bench` (src/drill.ts). */
   ENVIRONMENT?: string;
   /** Bench only: `<from host:port>=<to host:port>`, the reachability drill's probe redirect (src/drill.ts); every other target's config refuses it. */
   EGRESS_DRILL_PROBE?: string;
+  /**
+   * Secret: the base64 PKCS8 Ed25519 key the executor signs session offers with, pinned for this
+   * Worker's target in packages/shared/src/config-crypto/executor-identity-keys.ts. Put by the
+   * deploy from bws `EXECUTOR_IDENTITY_KEY_<TARGET>` (rediacc_ci.deploy.deploy_proxy); on a company
+   * Worker, the company's own key, put by onboarding (rediacc_ci.enterprise.secrets).
+   */
+  EXECUTOR_IDENTITY_KEY?: string;
 }
 
 /** What a running container was started with, kept in Durable Object storage so a restarted instance can recover it. */
@@ -90,9 +104,7 @@ export interface ExecutorRecord {
 
 /** The refusal codes the Worker relays: `EXECUTOR_CAPACITY` is a 503 with `Retry-After: 30`, `EXECUTOR_START_FAILED` a plain 503. `EXECUTOR_RELOCATED` means this instance retired: the Worker asks the issuer for the placement again. */
 export type ExecutorRefusalCode =
-  | 'EXECUTOR_CAPACITY'
-  | 'EXECUTOR_START_FAILED'
-  | 'EXECUTOR_RELOCATED';
+  'EXECUTOR_CAPACITY' | 'EXECUTOR_START_FAILED' | 'EXECUTOR_RELOCATED';
 
 export type Refusal = { ok: false; code: ExecutorRefusalCode; reason: string };
 
@@ -101,8 +113,7 @@ export type StartAnswer = { ok: true; size: ExecutorSize } | Refusal;
 
 /** The answer to `pin`. `size` is the size the container runs on, which stays the started size while it runs. `egressUnreachableRecent` is true while an egress-unreachable report is inside UNREACHABLE_WINDOW_MS, so the Worker needs no extra call to name the outcome. */
 export type PinAnswer =
-  | { ok: true; size: ExecutorSize; egressUnreachableRecent: boolean }
-  | Refusal;
+  { ok: true; size: ExecutorSize; egressUnreachableRecent: boolean } | Refusal;
 
 /** The answer to `recordEgressUnreachable`: the count inside the window, whether the org moved, and whether this report counted with the probe verdict that decided it, or a refusal with its reason. */
 export type EgressReportAnswer =
@@ -127,20 +138,47 @@ type EgressFactory = (options: { props: ExecutorEgressProps }) => Fetcher;
 
 export type ExitResult = { clean: true } | { clean: false; error: unknown };
 
+/** The ENVIRONMENT every company proxy is rendered with (rediacc_ci.deploy.proxy_configs COMPANY_ENVIRONMENT). */
+const COMPANY_ENVIRONMENT = 'stable';
+
 /**
- * The environment `rdc serve --mode container` boots with: exactly these four names.
+ * The executor target this Worker serves: the region on a shared (`edge`) Worker, `bench-<region>`
+ * on a bench, `dev` with no ENVIRONMENT (wrangler dev), `company` on an Enterprise company's Worker
+ * (ENVIRONMENT `stable`, rediacc_ci.deploy.proxy_configs COMPANY_ENVIRONMENT), whose executor signs
+ * with the company's own key and attaches the regional certificate the account Worker hands over,
+ * and `<environment>-<region>` for anything else, for which no key is pinned, so its executor
+ * refuses session opens rather than sign as another target.
+ */
+export function executorTarget(env: Pick<OrgExecutorEnv, 'REGION' | 'ENVIRONMENT'>): string {
+  const region = env.REGION === undefined || env.REGION === '' ? DEFAULT_REGION : env.REGION;
+  if (env.ENVIRONMENT === undefined || env.ENVIRONMENT === '') return 'dev';
+  if (env.ENVIRONMENT === 'edge') return region;
+  if (env.ENVIRONMENT === COMPANY_ENVIRONMENT) return 'company';
+  return `${env.ENVIRONMENT}-${region}`;
+}
+
+/**
+ * The environment `rdc serve --mode container` boots with: these five names, the account server's public
+ * address when the Worker is configured with one, and the identity key when the Worker holds one.
  *
- * REDIACC_TOKEN is the placeholder that authenticates nothing; the egress swaps it for the org's issued token, so no real token ever enters the container.
+ * REDIACC_TOKEN is the placeholder that authenticates nothing; the egress swaps it for the org's issued token, so no real token ever enters the container. REDIACC_EXECUTOR_TARGET and REDIACC_EXECUTOR_IDENTITY_KEY are what the executor signs its session offers as and with (packages/cli/src/services/serve/identity.ts).
+ *
+ * REDIACC_ACCOUNT_SERVER is where the container CALLS the account server, a name that exists only behind the egress intercept. REDIACC_ACCOUNT_PUBLIC_URL is what it compares licences and deployed backup units with, and writes into units (packages/cli/src/services/backup/backup-store-universe.ts). It is this Worker's own configuration, fixed at the container's start, so no request chooses it.
  */
 export function executorEnv(
-  env: Pick<OrgExecutorEnv, 'REGION'>,
+  env: Pick<OrgExecutorEnv, 'ACCOUNT_URL' | 'REGION' | 'ENVIRONMENT' | 'EXECUTOR_IDENTITY_KEY'>,
   orgId: string
 ): Record<string, string> {
+  const identityKey = env.EXECUTOR_IDENTITY_KEY?.trim();
+  const publicUrl = env.ACCOUNT_URL?.trim();
   return {
     REDIACC_TOKEN: EXECUTOR_TOKEN_PLACEHOLDER,
     REDIACC_ACCOUNT_SERVER: `http://${ACCOUNT_EGRESS_HOST}`,
     REDIACC_REGION: env.REGION === undefined || env.REGION === '' ? DEFAULT_REGION : env.REGION,
     REDIACC_EXECUTOR_ORG_ID: orgId,
+    REDIACC_EXECUTOR_TARGET: executorTarget(env),
+    ...(publicUrl ? { REDIACC_ACCOUNT_PUBLIC_URL: publicUrl } : {}),
+    ...(identityKey ? { REDIACC_EXECUTOR_IDENTITY_KEY: identityKey } : {}),
   };
 }
 
@@ -204,7 +242,7 @@ const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(
 
 /** A call into the container runtime that outlived CONTAINER_CALL_TIMEOUT_MS. The message is the reason a failed start reports. */
 export class StallError extends Error {
-  constructor(readonly step: 'health' | 'egress' | 'destroy') {
+  constructor(readonly step: 'health' | 'egress' | 'destroy' | 'busy') {
     super(`${step}-stalled`);
     this.name = 'StallError';
   }
@@ -236,16 +274,18 @@ export function bounded<T>(call: Promise<T>): Promise<T> {
 }
 
 /**
- * The incoming request re-addressed to plain `http:`, keeping its method, headers, body and signal. A container TCP port speaks HTTP, so it refuses the `https://executor.internal/...` URL the proxy routes with.
+ * The incoming request re-addressed to plain `http:`, keeping its method, headers and body. A container TCP port speaks HTTP, so it refuses the `https://executor.internal/...` URL the proxy routes with.
+ *
+ * The caller's signal stays behind (`null` drops it, where leaving it out would inherit it): a caller who leaves must not cut a command that runs.
  */
 export function containerRequest(request: Request): Request {
   const url = new URL(request.url);
   url.protocol = 'http:';
-  return new Request(url, request);
+  return new Request(new Request(url, request), { signal: null });
 }
 
 /** The name and message of a caught error, for a log line. Never the request or its content. */
-export function errorSummary(error: unknown): { name: string; message: string } {
+function errorSummary(error: unknown): { name: string; message: string } {
   if (error instanceof Error) return { name: error.name, message: error.message };
   return { name: typeof error, message: String(error) };
 }
@@ -272,8 +312,58 @@ async function healthy(
   }
 }
 
+/** The executor's dispatch count route (PROXY_ROUTES.busy in packages/shared/src/cli-contract/wire.ts); only the alarm reaches it, never a caller. */
+export const BUSY_PATH = '/v1/busy';
+
+/**
+ * True when `pathname` reaches the container's busy route. The container's router decodes percent-escapes and is
+ * lenient about repeated and trailing slashes, so a raw comparison would let `/v1/%62usy` or `//v1/busy/` through the
+ * outside refusal (review 1cf0bd86.1). A pathname that does not decode is treated as the busy route: it fails closed.
+ */
+export function isBusyPath(pathname: string): boolean {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    return true;
+  }
+  const normal = decoded.replace(/\/{2,}/g, '/').replace(/\/+$/, '');
+  return normal === BUSY_PATH;
+}
+
+/** The longest the alarm holds a container awake on a dispatch count alone, so a dispatch that never ends cannot pin an instance forever. A literal, like `sleepAfter`. */
+export const MAX_DISPATCH_HOLD_MS = 60 * 60_000;
+
+/** How many dispatches the executor is running, asked of the container, or undefined when the count could not be had (an error, a non-2xx answer or a stall). The caller decides what an unknown count means (review 1cf0bd86.2). */
+export async function dispatchesRunning(container: Container): Promise<number | undefined> {
+  const abort = new AbortController();
+  const ask = async (): Promise<number | undefined> => {
+    const response = await container
+      .getTcpPort(EXECUTOR_PORT)
+      .fetch(`http://container${BUSY_PATH}`, { signal: abort.signal });
+    if (!response.ok) {
+      await response.body?.cancel();
+      return undefined;
+    }
+    const body = (await response.json()) as { busy?: unknown };
+    return typeof body.busy === 'number' && body.busy > 0 ? body.busy : 0;
+  };
+  try {
+    return await within(ask(), CONTAINER_CALL_TIMEOUT_MS, () => new StallError('busy'));
+  } catch (error) {
+    logStall(error);
+    abort.abort();
+    return undefined;
+  }
+}
+
+/** The answer to a request for the dispatch count that came from outside the Durable Object. */
+export function busyRefusal(): Response {
+  return Response.json({ error: 'Not found.', code: 'ROUTE_NOT_FOUND' }, { status: 404 });
+}
+
 /** Destroy the container, rejecting with a StallError at CONTAINER_CALL_TIMEOUT_MS. */
-export function destroyContainer(container: Container, reason: string): Promise<void> {
+function destroyContainer(container: Container, reason: string): Promise<void> {
   return within(
     container.destroy(reason),
     CONTAINER_CALL_TIMEOUT_MS,
@@ -282,10 +372,7 @@ export function destroyContainer(container: Container, reason: string): Promise<
 }
 
 /** The response body, byte for byte, with `done` called once when it closes, errors or is cancelled, rather than when the headers arrive. */
-export function trackBody(
-  body: ReadableStream<Uint8Array>,
-  done: () => void
-): ReadableStream<Uint8Array> {
+function trackBody(body: ReadableStream<Uint8Array>, done: () => void): ReadableStream<Uint8Array> {
   const reader = body.getReader();
   let finished = false;
   const finish = () => {
@@ -345,22 +432,66 @@ export async function releaseLease(
   }
 }
 
-/** Route `account.internal` to the egress entrypoint with the instance's props, rejecting with a StallError at CONTAINER_CALL_TIMEOUT_MS. Registering again replaces the props without dropping open connections. */
+/** Route `account.internal` to the egress entrypoint, and `ai.internal` to the AI egress entrypoint, with the instance's props, rejecting with a StallError at CONTAINER_CALL_TIMEOUT_MS. Both registrations share that one allowance, so a start keeps its bound. Registering again replaces the props without dropping open connections. A Worker whose main module does not export `AiEgress` registers the account host alone: `ai.internal` then fails at DNS, which refuses the call. */
 export async function registerEgress(
   ctx: DurableObjectState,
   container: Container,
   orgId: string,
   placement: number
 ): Promise<void> {
-  const factory = (ctx.exports as unknown as Record<string, EgressFactory | undefined>)[
-    ACCOUNT_EGRESS_ENTRYPOINT
-  ];
+  const exported = ctx.exports as unknown as Record<string, EgressFactory | undefined>;
+  const factory = exported[ACCOUNT_EGRESS_ENTRYPOINT];
   if (typeof factory !== 'function') throw new Error('egress-entrypoint-missing');
   const props: ExecutorEgressProps = { orgId, placement, containerId: ctx.id.toString() };
+  const registrations = [container.interceptOutboundHttp(ACCOUNT_EGRESS_HOST, factory({ props }))];
+  const aiFactory = exported[AI_EGRESS_ENTRYPOINT];
+  if (typeof aiFactory === 'function') {
+    registrations.push(container.interceptOutboundHttp(AI_EGRESS_HOST, aiFactory({ props })));
+  }
   await within(
-    container.interceptOutboundHttp(ACCOUNT_EGRESS_HOST, factory({ props })),
+    Promise.all(registrations),
     CONTAINER_CALL_TIMEOUT_MS,
     () => new StallError('egress')
+  );
+}
+
+/** The forwarded response with its body counted in flight until it closes; a bodiless response closes at once. */
+export function trackedResponse(response: Response, done: () => void): Response {
+  if (response.body === null) {
+    done();
+    return response;
+  }
+  return new Response(trackBody(response.body, done), {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
+}
+
+/** The 502 for a forward that threw. The log message stays the fixed forward-failure string any alert matches; the stage rides as a field. */
+export function forwardFailure(stage: 'touch' | 'lease' | 'forward', error: unknown): Response {
+  console.warn('proxy: org executor forward failed', { stage, ...errorSummary(error) });
+  return Response.json(
+    { error: 'The executor did not answer.', code: 'EXECUTOR_UNREACHABLE' },
+    { status: 502 }
+  );
+}
+
+/** Run a step whose failure must not stop the caller: a throw is logged through `logStall`, then as `message`, and swallowed. */
+export async function stallWarn(run: () => Promise<unknown>, message: string): Promise<void> {
+  try {
+    await run();
+  } catch (error) {
+    logStall(error);
+    console.warn(message);
+  }
+}
+
+/** Destroy the container, logging and swallowing a failure: the caller is stopping it anyway. */
+export function destroyQuietly(container: Container, reason: string): Promise<void> {
+  return stallWarn(
+    () => destroyContainer(container, reason),
+    `proxy: org executor destroy failed: ${reason}`
   );
 }
 
@@ -386,11 +517,20 @@ export async function pollReady(container: Container, live: () => boolean): Prom
 }
 
 /** Record an out-of-memory exit for the sizing rule: the time of any, and separately of one on the heavy size. */
-export async function flagOom(
-  storage: DurableObjectStorage,
-  size: string | undefined
-): Promise<void> {
+async function flagOom(storage: DurableObjectStorage, size: string | undefined): Promise<void> {
   const now = Date.now();
   await storage.put(OOM_KEY, now);
   if (size === 'heavy') await storage.put(OOM_HEAVY_KEY, now);
+}
+
+/** The size named in the out-of-memory log line when the container never reported one. */
+const UNKNOWN_SIZE = 'unknown';
+
+/** Log an out-of-memory exit and flag it for the sizing rule, never throwing: bookkeeping must not block the exit's cleanup. */
+export async function recordOomExit(
+  storage: DurableObjectStorage,
+  size: string | undefined
+): Promise<void> {
+  console.warn(`proxy: org executor out of memory on ${size ?? UNKNOWN_SIZE}`);
+  await warnIfThrows(() => flagOom(storage, size), 'proxy: org executor exit bookkeeping failed');
 }

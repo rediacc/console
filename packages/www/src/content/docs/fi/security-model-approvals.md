@@ -1,0 +1,86 @@
+---
+title: "Turvallisuusmalli: hyväksynnät, avaimen vaihto ja palautus"
+description: "Pääsyavainten roolit, vaarallisten komentojen hyväksyminen, mitä organisaation avaimen vaihtuessa tapahtuu ja mitä voidaan palauttaa."
+category: Guides
+tags:
+  - security
+  - account
+subcategory: account
+order: 14.3
+language: fi
+sourceHash: "ed66a23f2d519ccb"
+---
+
+# Turvallisuusmalli: hyväksynnät, avaimen vaihto ja palautus
+
+Tällä sivulla käsitellään lukituksen avaavat ja hyväksyvät pääsyavaimet, vaarallisten komentojen hyväksyntätilat, avaimen vaihto ja palautus. Laajempi malli kuvataan sivulla [Turvallisuusmalli](/fi/docs/security-model).
+
+## Pääsyavainten roolit
+
+| Rooli | Pääsyavain | Tarkoitus |
+|---|---|---|
+| Avausavain | PRF-pääsyavain: turva-avain, puhelin, iCloud Keychain, Google Password Manager, 1Password | Avaa konfiguraation |
+| Hyväksyntäavain | Mikä tahansa pääsyavain, myös Bitwarden | Allekirjoittaa hyväksynnät; ei koskaan avaa konfiguraatiota |
+
+Oletuksena yksi pääsyavain hoitaa molemmat, kun sillä voi avata lukituksen. Jäsen tai organisaatio voi vaatia erillisen hyväksyntäavaimen. Jokainen jäsen säilyttää palautuskoodin ja toisen avausavaimen.
+
+## Hyväksynnät
+
+- **Turvallinen tila (oletus).** Yksi kosketus vaarallista komentoa kohti. Jokainen hyväksyntä allekirjoittaa täsmälleen kyseisen komennon ja on voimassa kerran.
+- **Dangerously allow.** Organisaatio ottaa sen käyttöön (oletuksena pois päältä). Jäsen kytkee sen päälle vähintään 15 minuutiksi ja enintään 8 tunniksi, ilmoituspalkki näkyy sen ollessa päällä, ja se päättyy, kun konfiguraatio lukittuu.
+- **Ei kuulu tilan piiriin.** Alkuperäisiin säilöihin kohdistuvat toimet ja kokonaisen säilön poistot kysytään myös silloin, kun Dangerously allow on päällä, eikä Dangerously allow kata tekoälyn ehdottamia komentoja. Tekoäly kysyy jäseneltä ennen joitakin vaiheita, ja muut vaiheet voidaan suorittaa kysymättä.
+- **Ajastetut rutiinit.** Turvallisuustarkistukset, varmuuskopiot ja kuntotarkistukset tekevät vain ylläpitäjän ennalta hyväksymät korjaustyypit hyväksytyillä koneilla ja säilöissä. Kaikki muu odottaa ihmistä.
+
+## Mitkä komennot pyytävät pääsyavainta
+
+Verkkokonsolissa nämä komennot pyytävät pääsyavainta. Kaikki muut komennot suoritetaan ilman sitä. Esikatselu (`--dry-run` tai komento, joka vain esikatselee, kunnes `--apply` annetaan) ei muuta mitään eikä tarvitse pääsyavainta.
+
+| Alue | Komennot |
+|---|---|
+| Säilöt | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Varmuuskopiot | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Koneet | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Klusterit ja tietovarastot | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Konfiguraatio ja holvi | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Muut | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Jotkin komennot pyytävät sitä vain tietyissä tapauksissa:
+
+- **Alkuperäisessä säilössä, ei kopiossa:** `repo merge` ja `repo pull`.
+- **Valitsimella, joka ostaa koneen:** `repo push --provision` ja `repo migrate --provision`.
+- **Valitsimella, joka hävittää tietoja:** `ops up --discard-snapshots` ja `ops up --discard-disks`.
+- **Salasanalla koneen ensimmäistä kirjautumista varten:** `machine add --password`.
+
+Luettelo kertoo, miten komento vahvistetaan, ei sitä, että jokaisen komennon voi suorittaa verkkokonsolissa.
+
+## Avaimen vaihto
+
+Organisaation avaimen vaihtamisella on neljä vaikutusta:
+
+1. Jokainen nykyinen jäsen, jonka koodia ylläpitäjä on verrannut, saa uuden avaimen.
+2. Jokainen konfiguraatio ja sen historia salataan uudella avaimella.
+3. Palvelimen oma salaisuus korvataan.
+4. Poistetut jäsenet eivät saa mitään.
+
+Kahta koodia verrataan puhelussa tai kasvotusten: ylläpitäjä kirjoittaa kunkin jäsenen koodin, ja kukin jäsen kirjoittaa holvin koodin ennen uuden avaimen käyttöä. Palvelin ei näytä kumpaakaan koodia. Vaihtoehtoisesti organisaatio voi kutsua jokaisen jäsenen uudelleen avaimen vaihdon jälkeen.
+
+## Mitä voidaan palauttaa
+
+![Lukituksen avaamisen ja palautuksen reitit](/img/security-unlock-recovery.svg)
+
+| Tilanne | Palautus |
+|---|---|
+| Kadonnut laite | Avaa lukitus toisella avausavaimella ja lisää sitten uusi kadonneen tilalle |
+| Kadonneet avausavaimet | Avaa lukitus palautussarjalla ja rekisteröi sitten uusi avausavain |
+| Kadonnut palautussarja | Luo se uudelleen toimivalla avausavaimella; vanha tuloste lakkaa toimimasta |
+| Kaikki kadonnut | Omistaja tai ylläpitäjä lisää jäsenen uudelleen |
+| Viimeinen avaimen haltija menettää kaiken | Ei voi palauttaa, minkä vuoksi pyydetään toista avausavainta ja toista avaimen haltijaa |
+| Jäsen poistettu | Hänen avaimensa ja tunnuksensa poistuvat heti |
+
+Palvelin epää avausavaimen poistamisen, jäsenen poistamisen tai jäsenen lähtemisen, jos sen jälkeen jäljelle jäisi alle kaksi avaimen haltijaa eikä palautuskoodia olisi.
+
+## Aiheeseen liittyvää
+
+- [Turvallisuusmalli](/fi/docs/security-model)
+- [Tietoturvatiedotteet](/fi/docs/security-advisories#approvals)
+- [Tekoälyagenttien turvallisuus](/fi/docs/ai-agents-safety)

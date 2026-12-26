@@ -1,9 +1,9 @@
 """A PR must not be opened from a branch carrying an OLD date.
 
-WHAT WENT WRONG, 2026-08-26: PR #575 was opened from branch `0825-2`. The branch itself was created correctly at 23:50 the previous night, but the PR was filed the NEXT day, so it shipped with yesterday's number. Nothing noticed, because every existing pr-create guard asks a different question: block-nondraft-pr-create.sh asks "is it a draft", block-second-open-pr.sh asks "is one
+WHAT WENT WRONG, 2026-08-26: PR #575 was opened from branch `0825-2`. The branch itself was created correctly at 23:50 the previous night, but the PR was filed the NEXT day, so it shipped with yesterday's number. Nothing noticed, because every existing pr-create guard asks a different question: block_nondraft_pr_create.py asks "is it a draft", block_second_open_pr.py asks "is one
 already open". Neither looks at the branch NAME.
 
-The convention is stated in .claude/commands/pr-babysit.md's state block:
+The convention is stated in .claude/agents/pr-babysitter.md loop step 2 (branch naming):
 
     Today (branch base): `date +%m%d`   (feature branches are `MMDD-N`)
 
@@ -37,9 +37,12 @@ except the thing that differs.
 """
 
 import datetime
+import os
 import pathlib
+from typing import Any
 
 from rediacc_hooks import hookio, shellscan
+from rediacc_hooks.guards import _git_target
 
 CHAIN = "pre-bash"
 # An assignment's value may be bare or quoted with spaces inside (`TURBO_PUSH_REASON='ci-cd: ...'` is the form the turbo push guard demands on this same command), and the hatch may sit anywhere among the leading assignments.
@@ -87,7 +90,7 @@ EDGE_CASES = [
     ),
 ]
 
-ENVS = [
+ENVS: list[Any] = [
     ("default", {}, {}),
     # The escape hatch, driven rather than described.
     ("escape-hatch", {"PR_BRANCH_DATE_OK": "1"}, {}),
@@ -125,6 +128,8 @@ def run(ev):
     # The branches these PRs would come from: an explicit --head wins, else the checkout. Each walked create reads its own head the way gh does (`shellscan.gh_args` over the expanded argv): `-dH x`, `-Hx`, `-H=x` and `--head=x` name x, `-t --head` titles a PR "--head" and names none, and `--head $B` names what B was assigned earlier in the command. A head the walk cannot evaluate (`--head "$(git branch --show-current)"`) falls back to the checkout, which is what such a substitution almost always names; the text reader the walk replaced did the same for any `$`.
     heads = []
     repos = []
+    # The directory each create runs in: the tool call's cwd with the run's own `cd` (`_git_target.land`, after `~` and `$HOME` are expanded). A `cd -` or a target that is no directory on disk cannot be placed, so that create reads the tool call's cwd. Read from the cwd alone, `cd ../stale && gh pr create` typed in a checkout on today's branch judged that checkout and admitted the stale branch's PR (class sweep of 2026-12-02).
+    dirs = []
     runs = shellscan.gh_pr_runs(cmd, "create")
     if runs:
         for run_ in runs:
@@ -134,6 +139,13 @@ def run(ev):
             head = parsed.last("head") or ""
             heads.append("" if shellscan.unresolved(head) else head)
             repos.append(parsed.last("repo") or "")
+            where = run_.cwd or ""
+            placed = (
+                _git_target.land(cwd, _home(where, ev.env("HOME")))
+                if not shellscan.unresolved(where)
+                else cwd
+            )
+            dirs.append(placed if pathlib.Path(placed).is_dir() else cwd)
     else:
         matches = hookio.grep_o(HEAD_FLAG, hookio._printf_line(scan))
         heads.append(
@@ -141,25 +153,32 @@ def run(ev):
             if matches
             else ""
         )
-    checkout = None
+    checkouts = {}
     for i, head in enumerate(heads):
-        branch = head
-        if branch == "":
-            if checkout is None:
-                checkout = hookio.git_out(["-C", cwd, "branch", "--show-current"])
-            branch = checkout
+        here = dirs[i] if i < len(dirs) else cwd
+        if here not in checkouts:
+            checkouts[here] = hookio.git_out(["-C", here, "branch", "--show-current"])
+        checkout = checkouts[here]
+        branch = head or checkout
         # A submodule PR must carry the console's live branch name (the Submodule Branches check matches names), so a head equal to the console checkout's branch is admitted whatever its date; renaming the console branch would break the match with the open console PR (2026-10-23, `--repo rediacc/account --head 1020-1`).
         repo = repos[i] if i < len(repos) else ""
-        if repo in SUBMODULE_REPOS and branch != "":
-            if checkout is None:
-                checkout = hookio.git_out(["-C", cwd, "branch", "--show-current"])
-            if branch == checkout:
-                continue
-        refusal = _stale(branch, cwd)
+        if repo in SUBMODULE_REPOS and branch != "" and branch == checkout:
+            continue
+        refusal = _stale(branch, here)
         if refusal:
             ev.warn_raw(refusal)
             return hookio.DENY
     return hookio.ALLOW
+
+
+def _home(where, home):
+    """`where` with a leading `~` or `$HOME` / `${HOME}` expanded to `home` (the event's own HOME, else the process's), so `cd ~/stale` is placed instead of joined under the cwd (review 5a0e51d9.1). Any other text is returned as it came."""
+    text = str(where or "")
+    home = home or os.path.expanduser("~")
+    for prefix in ("~", "$HOME", "${HOME}"):
+        if text == prefix or text.startswith(prefix + "/"):
+            return home + text[len(prefix) :]
+    return where
 
 
 def _stale(branch, cwd):
@@ -208,7 +227,7 @@ def _stale(branch, cwd):
         "❌ BLOCKED: branch '%s' carries an OLD date; today is %s.\n"
         "\n"
         "Feature branches are MMDD-N keyed to the day the wave is FILED\n"
-        "(.claude/commands/pr-babysit.md). A PR opened from '%s' is invisible to\n"
+        "(.claude/agents/pr-babysitter.md, loop step 2). A PR opened from '%s' is invisible to\n"
         "the lookup every session uses to find today's waves:\n"
         "\n"
         '    git branch -r | grep "$(date +%%m%%d)-"\n'

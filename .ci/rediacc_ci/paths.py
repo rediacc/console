@@ -22,8 +22,7 @@ Four of those spellings are not merely inconsistent, they are differently WRONG:
   * Eight per-gate `*_ROOT` environment variables mean a harness that wants to
     point ALL gates at a fixture has to know all eight names, and learns about
     the ninth when a new gate ignores it.
-  * `wl_resprofile.repo_root()` returns `Path | None` and `wl_core.hook_repo_root()`
-    returns `Path | None`, while every `ROOT = ...` constant returns a Path that
+  * `wl_core.hook_repo_root()` returns `Path | None`, while every `ROOT = ...` constant returns a Path that
     is never None but may be nonsense. Callers cannot be written once for both.
 
 Phase 4 sweeps those call sites onto this module. This phase provides it and proves it.
@@ -95,7 +94,7 @@ def ci_dir(root: pathlib.Path | None = None) -> pathlib.Path:
 def hooks_stop_dir(root: pathlib.Path | None = None) -> pathlib.Path:
     """`<root>/.claude/hooks/stop`.
 
-    Named here because it is the single most common target of the 33 sys.path hops: five test files, `ci-trace.py`, `check_plan_boxes.py`, `check_resprofile.py`, `check_agent_hint_liveness.py` and `check_gate_reachability_coverage.py` all reach into it. Phase 5 moves that program to `.claude/rediacc_hooks`; this function is where the one-line change lands when it does, instead of
+    Named here because it is the single most common target of the 33 sys.path hops: five test files, `ci-trace.py`, `check_plan_boxes.py`, `check_agent_hint_liveness.py` and `check_gate_reachability_coverage.py` all reach into it. Phase 5 moves that program to `.claude/rediacc_hooks`; this function is where the one-line change lands when it does, instead of
     in nine call sites.
     """
     return (root or repo_root()) / ".claude" / "hooks" / "stop"

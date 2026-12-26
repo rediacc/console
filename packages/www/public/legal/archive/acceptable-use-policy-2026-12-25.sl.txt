@@ -1,0 +1,67 @@
+Politika sprejemljive uporabe
+Začetek veljavnosti: 28. januar 2027
+
+1. Področje uporabe
+
+Ta Politika sprejemljive uporabe (»Politika«) velja za vsakogar, ki uporablja Storitve družbe Rediacc OÜ (»Rediacc«), vključno s CLI, Renet Agent, portalom uporabniškega računa, API, gostovano shrambo varnostnih kopij in Brezplačno licenco. Je del Pogojev uporabe <https://www.rediacc.com/sl/terms-of-service>, in izrazi, opredeljeni v njih, imajo tukaj enak pomen. Ta Politika je napisana v angleščini. Prevodi so na voljo le zaradi lažje uporabe. Če se prevod razlikuje od angleške različice, velja angleška različica.
+
+Repozitoriji tečejo na Strojih, ki niso pod nadzorom družbe Rediacc. Ta Politika kljub temu velja za to, kar je uvedeno s Storitvami, Naročnik pa odgovarja za vsakega Pooblaščenega uporabnika in vsako svojo avtomatizacijo v okviru svojega Uporabniškega računa ali na svojih Strojih. Za Pomočnika UI velja razdelek 12 Pogojev uporabe.
+
+2. Prepovedane vsebine
+
+Storitev se ne sme uporabljati za shranjevanje, gostovanje, razširjanje ali obdelavo:
+
+- gradiva o spolni zlorabi otrok ali vsebin, ki spolno izkoriščajo ali ogrožajo mladoletnike
+- vsebin, ki kršijo ali neupravičeno prisvajajo intelektualno lastnino, zasebnost ali druge pravice drugih
+- zlonamerne programske opreme, izsiljevalske programske opreme, vohunske programske opreme, krmilnikov omrežij botov ali druge kode, namenjene škodovanju sistemom ali podatkom
+- vsebin, ki so nezakonite tam, kjer se gostijo ali kjer se do njih dostopa, vključno s terorističnimi vsebinami in nezakonitim sovražnim govorom
+- osebnih podatkov, ki se obdelujejo brez zakonite podlage
+
+3. Prepovedane dejavnosti
+
+Storitev se ne sme uporabljati za to, da bi kdo:
+
+- pridobil ali poskušal pridobiti nepooblaščen dostop do katerega koli sistema, omrežja, uporabniškega računa ali podatkov, vključno s tistimi družbe Rediacc
+- skeniral, sondiral, penetracijsko ali obremenitveno preizkušal infrastrukturo družbe Rediacc brez njenega predhodnega pisnega dovoljenja
+- sprožil ali omogočil napade za zavrnitev storitve ali upravljal odprte posredniške strežnike, odprte poštne releje ali storitve anonimizacije za zlorabo
+- pošiljal nezaželena množična sporočila (neželeno pošto) ali izvajal lažno predstavljanje (phishing) ali goljufije
+- rudaril kriptovalute na Platformi ali v gostovani shrambi varnostnih kopij
+- se izdajal za katero koli osebo ali subjekt ali napačno prikazoval povezanost s kom
+- kršil predpise o nadzoru izvoza ali o sankcijah
+- kršil kateri koli veljavni zakon ali predpis
+- spremenil Pomočnika UI v sistem UI visokega tveganja v smislu akta EU o umetni inteligenci (Uredba (EU) 2024/1689) ali ga uporabljal za tak namen, na primer kot varnostno komponento kritične infrastrukture ali za upravljanje medicinskega pripomočka ali sistema, od katerega je neposredno odvisno življenje osebe. Običajno skrbništvo strežnikov je dovoljeno, tudi za bolnišnico ali upravljavca take infrastrukture
+- dopustil, da Pomočnik UI odloča o zaposlitvi, kreditu, šolanju, zavarovanju ali javni dajatvi za posameznika. Običajno skrbništvo strežnikov in uporabniških računov je dovoljeno
+- obšel vprašanja, omejitve ali pravilnike Pomočnika UI ali ga pripravil do tega, da sam odgovarja na svoje zahteve za odobritev
+- uporabljal Rediacc AI v nasprotju s pravili uporabe podjetja, ki zagotavlja model. Besedilo, ki ga sprejmete pred prvo uporabo Rediacc AI, vsebuje povezavo na ta pravila
+- uporabljal Pomočnika UI na repozitorijih, katerih dnevniki ali datoteke vsebujejo posebne vrste osebnih podatkov (na primer zdravstvene podatke) ali informacije, ki so poklicna skrivnost, razen če smo se o tem pisno dogovorili. Za Rediacc AI ni izjeme
+
+4. Zloraba Platforme in brezplačnih paketov
+
+Prepovedano je:
+
+- zaobiti ali poskušati zaobiti preverjanje licence, omejitve števila Strojev, omejitve pogostosti zahtev, omejitve velikosti ali druge tehnične omejitve
+- množično pridobivati Brezplačne licence ali Uporabniške račune, z menjavanjem omrežnih naslovov ali identifikatorjev Strojev ali na druge načine, namenjene izogibanju omejitvam Brezplačne licence
+- motiti Platformo ali jo nerazumno obremenjevati ali jo uporabljati tako, da se poslabša storitev za druge
+- preprodajati, nadalje razširjati ali tretjim osebam ponujati Storitve kot upravljano storitev brez predhodnega pisnega soglasja družbe Rediacc
+- deliti poverilnice Uporabniškega računa ali žetone API z osebami, ki niso Pooblaščeni uporabniki Uporabniškega računa
+- groziti našemu osebju z nasiljem ali drugo resno škodo ali ga po opozorilu ponovno nadlegovati ali hudo žaliti. Po žalitvi Rediacc kot prvi korak samo omeji stik, na primer na e-pošto, in zaradi nje ne ustavi plačljive storitve. Pritožba, kritika, slaba ocena ali pravni zahtevek ne šteje za nič od tega
+
+5. Varnostne raziskave
+
+Dobroverne varnostne raziskave so dobrodošle, če so sporočene na contact@rediacc.com <mailto:contact@rediacc.com> z zadevo »Security«, če se izogibajo kršitvam zasebnosti, uničevanju podatkov in poslabšanju storitve ter če so omejene na Uporabniške račune in Stroje, ki so v lasti raziskovalca. Rediacc ne ukrepa proti raziskavam, ki upoštevajo te pogoje.
+
+6. Prijava kršitev
+
+Sume kršitev te Politike lahko prijavite na contact@rediacc.com <mailto:contact@rediacc.com> z zadevo »Abuse«. Za pritožbe zaradi avtorskih pravic velja postopek iz razdelka »Pritožbe zaradi avtorskih pravic« v Pogojih uporabe <https://www.rediacc.com/sl/terms-of-service>. Prijave nezakonitih vsebin se obravnavajo po aktu EU o digitalnih storitvah, kadar ta velja.
+
+7. Ukrepanje ob kršitvah
+
+Rediacc lahko preišče sume kršitev. Ukrepi so opozorilo, odstranitev vsebine na Platformi, začasna ustavitev ali prenehanje pogodbe ter prijava nezakonite dejavnosti pristojnim organom. Obvestilo, pogoji, kaj še naprej deluje in kako lahko ugovarjate, izhajajo samo iz razdelka 21 Pogojev uporabe <https://www.rediacc.com/sl/terms-of-service>. Če Rediacc ukrepa zaradi vaše vsebine, vam sporoči, česa se ukrep tiče in kako dolgo traja, katera so dejstva, ali je pri odločitvi sodeloval program, katero pravilo ali kateri zakon je podlaga in kako lahko ugovarjate. To prejmete najpozneje ob začetku ukrepa, razen če zakon to prepoveduje.
+
+8. Spremembe te politike
+
+Rediacc lahko to Politiko posodobi po postopku sprememb iz Pogojev uporabe <https://www.rediacc.com/sl/terms-of-service>.
+
+Imate vprašanja?
+
+Če imate vprašanja o tej Politiki sprejemljive uporabe ali želite prijaviti zlorabo, nam pišite na contact@rediacc.com <mailto:contact@rediacc.com>.

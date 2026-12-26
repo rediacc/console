@@ -1,0 +1,58 @@
+---
+title: "Telepítés"
+description: "Telepítse az rdc CLI-t a laptopjára egyetlen paranccsal, és ellenőrizze ezzel: rdc doctor."
+category: "Tutorials"
+tags:
+  - getting-started
+  - cli
+subcategory: essentials
+order: 1
+language: hu
+sourceHash: "8334c6fcdc1b42d4"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Oktatóanyag: telepítés](/assets/tutorials/tutorial-installation.cast)
+
+# Telepítés
+
+Az `rdc` telepítése három lépés: nyissa meg a telepítési oldalt, válassza ki az operációs rendszerét, és illessze be a parancsot a terminálba. Az egész általában egy-két perc.
+
+## A három lépés
+
+![A három lépés áttekintése](/img/tutorials/tutorial-installation/slide-1.svg)
+
+1. Nyissa meg a [telepítési oldalt](/hu/install).
+2. Válassza ki az operációs rendszerét.
+3. Másolja ki a telepítőparancsot, és illessze be a terminálba.
+
+## 1. lépés: A CLI telepítése
+
+<TutorialStep number={1} />
+
+A telepítési oldal elkészíti a megfelelő parancsot. Windowson (PowerShell) az ezzel egyenértékű egysoros parancs:
+
+```powershell
+iwr -useb https://www.rediacc.com/install.ps1 | iex
+```
+
+## 2. lépés: A telepítés ellenőrzése
+
+<TutorialStep number={2} />
+
+Futtassa az `rdc doctor` parancsot, amely ellenőrzi a Node-ot, az SSH-t és az `rdc` többi függőségét, és jelzi a hiányosságokat.
+
+## Miért a laptopján fut az `rdc`
+
+![rdc a laptopon, a Rediacc-ügynök a kiszolgálón](/img/tutorials/tutorial-installation/slide-2.svg)
+
+Az `rdc` a laptopján futó CLI. A kiszolgálón a Rediacc-ügynök fut, amelyet az `rdc` telepít és SSH-n keresztül irányít. Soha nem kell kézzel SSH-val belépnie a kiszolgálóra, az `rdc` elintézi. Ez a modell: egy eszköz a gépén, a kiszolgálón közvetlenül semmit nem kell kezelni.
+
+A kiszolgáló beállítását a következő két oktatóanyag mutatja be. Összetettebb a CLI telepítésénél, de gépenként csak egyszer kell elvégezni.
+
+Minden oktatóanyag önálló: beállítja az általa használt gépet, konfigurációt és adattárakat, és semmi, amit az egyik maga után hagy, nem kerül át a következőbe.
+
+---
+
+Következő: [SSH-kulcs beállítása](/hu/docs/tutorial-ssh-keys).

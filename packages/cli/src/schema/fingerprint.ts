@@ -71,3 +71,30 @@ export function redactClone<T>(config: T): T {
   }
   return result as T;
 }
+
+/** Matches the fingerprint suffix of a redaction stub: `<redacted:kind>:abc12345`. */
+const STUB_SUFFIX = /(<redacted:[^>]+>):[0-9a-f]{8}(?![0-9a-zA-Z])/g;
+
+/**
+ * Remove the 8-hex fingerprint suffix from every redaction stub inside a string,
+ * array or plain object. The suffix is a stable digest of the secret: harmless on
+ * the operator's own terminal (it is how an untouched stub round-trips through
+ * `config edit`), but a model or the account server that receives it can match
+ * equal secrets across configs and test guesses offline. Anything that leaves the
+ * machine for either goes through this.
+ */
+export function stripFingerprintSuffix<T>(value: T): T {
+  if (typeof value === 'string') return value.replace(STUB_SUFFIX, '$1') as T;
+  if (Array.isArray(value)) return value.map((v) => stripFingerprintSuffix(v)) as T;
+  if (value !== null && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) out[k] = stripFingerprintSuffix(v);
+    return out as T;
+  }
+  return value;
+}
+
+/** `redactClone` for a payload that leaves the machine: stubs carry no fingerprint. */
+export function redactCloneForTransmission<T>(config: T): T {
+  return stripFingerprintSuffix(redactClone(config));
+}

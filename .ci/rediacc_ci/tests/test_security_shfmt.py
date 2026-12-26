@@ -2,7 +2,7 @@
 
 THE TWIN HAS BEEN DELETED. While both copies existed this file ran `.ci/scripts/security/shfmt.sh` and the port over one scratch tree apiece and compared the exit code, both streams and the recorded argv of every tool call.
 
-The ledger `.ci/shadow/w7p6-shfmt.observations.jsonl` recorded that comparison over five distinct trees, every one of them EQUIVALENT; the row count is stated here from the file rather than carried forward.
+The ledger the ledger (deleted in commit:936280cd35) recorded that comparison over five distinct trees, every one of them EQUIVALENT; the row count is stated here from the file rather than carried forward.
 
 HOW THE CORPUS IS HELD STABLE. This gate prints `shfmt --version` and renders whatever diff the real formatter produces, so both the pin and the formatter's own rendering could have ended up frozen into a golden. Neither does.
 
@@ -64,6 +64,9 @@ COPIED = (
     ".ci/config/constants.sh",
     ".devcontainer/toolchain.env",
     ".ci/rediacc_ci/__init__.py",
+    # the port's `__main__` block refuses an unknown argument through the shared parser first
+    ".ci/rediacc_ci/quality/__init__.py",
+    ".ci/rediacc_ci/quality/gate_args.py",
     ".ci/rediacc_ci/paths.py",
     ".ci/rediacc_ci/core/__init__.py",
     ".ci/rediacc_ci/core/toolchain.py",
@@ -292,13 +295,40 @@ def recorded(name: str) -> tuple[int, str, str, list[str]]:
     )
 
 
-# `acquire_shfmt` (and its bash twin at `.ci/scripts/lib/toolchain.sh:416`) print this line ONLY when `go` resolves on the curated PATH `an-unacquirable-shfmt` builds (`<fake>/bin:/usr/bin:/bin`): CI's quality-security lane has a system `go` on that minimal PATH, this suite's other hosts need not (`rediacc_ci.core.toolchain.acquire_shfmt`'s own docstring names both, and the golden was re-pinned to CI's fuller form in the same change that added this normalisation). Stripped back out here when THIS run's own PATH will not find `go` either, so the comparison tracks the same fact the subject itself branches on -- `shutil.which("go")` -- rather than pinning one host's answer.
+# `acquire_shfmt` prints this line ONLY when `go` resolves on the curated PATH `an-unacquirable-shfmt` builds (`<fake>/bin:/usr/bin:/bin`): CI's quality-security lane has a system `go` on that minimal PATH, this suite's other hosts need not (`rediacc_ci.core.toolchain.acquire_shfmt`'s own docstring names both, and the golden was re-pinned to CI's fuller form in the same change that added this normalisation). The bash twin at `.ci/scripts/lib/toolchain.sh:416` has NO such line, so it is a deliberate port-only addition: `compare` strips it from the port's stderr before the byte comparison, and asserts it was there exactly when this run's own PATH finds `go` (`shutil.which("go")`, the fact the subject itself branches on), so a port that stopped printing it, or printed it twice, is reported instead of normalised away.
+_GO_CONTEXT_PREFIX = "toolchain: go install ran with "
 _GO_INSTALL_FAILED_LINE = "toolchain: go install shfmt@v%s failed\n" % FIXTURE_VERSION
 
 
 def compare(tmp_path: pathlib.Path, name: str) -> tuple[int, str, str, list[str]]:
     want = recorded(name)
     got = run(tmp_path, name)
+    if name == "an-unacquirable-shfmt":
+        # The go-environment line carries host paths, so it is never frozen; its presence is asserted here and its content by test_a_failed_go_install_names_the_go_environment.
+        context_lines = [
+            line for line in got[2].splitlines() if line.startswith(_GO_CONTEXT_PREFIX)
+        ]
+        go_found = shutil.which("go", path="/usr/bin:/bin") is not None
+        assert len(context_lines) == (1 if go_found else 0), (
+            "%s: the port printed %d go-environment line(s), expected %d (go %s on the curated PATH): %r"
+            % (
+                name,
+                len(context_lines),
+                1 if go_found else 0,
+                "found" if go_found else "absent",
+                context_lines,
+            )
+        )
+        got = (
+            got[0],
+            got[1],
+            "".join(
+                line
+                for line in got[2].splitlines(keepends=True)
+                if not line.startswith(_GO_CONTEXT_PREFIX)
+            ),
+            got[3],
+        )
     if name == "an-unacquirable-shfmt" and shutil.which("go", path="/usr/bin:/bin") is None:
         want = (want[0], want[1], want[2].replace(_GO_INSTALL_FAILED_LINE, "", 1), want[3])
     assert got[0] == want[0], "%s: the twin exited %d, the port %d" % (name, want[0], got[0])
@@ -482,6 +512,21 @@ def real_run() -> subprocess.CompletedProcess:
     )
 
 
+# PLAN-ciquick-cpu.md W17. The live run over the real tree (the real pinned shfmt over every scope) is read by two cases, so it runs ONCE per session and the two share an xdist group so the once is real. The read-only guard travels WITH the run: the scope hashes are taken immediately before and after the one real run, so whichever case draws it first, the
+# comparison is still about that run and never about two reads with no run between them.
+REAL_RUN = pytest.mark.xdist_group("shfmt-real-run")
+_REAL_RUN: list[tuple[subprocess.CompletedProcess, dict[str, str], dict[str, str]]] = []
+
+
+def real_run_guarded() -> tuple[subprocess.CompletedProcess, dict[str, str], dict[str, str]]:
+    """(the one real run, the scope hashes before it, the scope hashes after it)."""
+    if not _REAL_RUN:
+        before = real_scope_hashes()
+        proc = real_run()
+        _REAL_RUN.append((proc, before, real_scope_hashes()))
+    return _REAL_RUN[0]
+
+
 def diff_blocks(text: str) -> tuple[list[str], list[str]]:
     """(the non-diff prologue lines, one string per `diff <a>.orig <b>` block)."""
     prologue: list[str] = []
@@ -506,10 +551,10 @@ def block_files(blocks: list[str]) -> list[str]:
     return [b.split("\n", 1)[0].split()[1].removesuffix(".orig") for b in blocks]
 
 
+@REAL_RUN
 def test_the_real_repository_is_read_only_and_reports_a_real_verdict() -> None:
     """The whole tree, the real pinned shfmt, and a read-only guard. NOT FROZEN, and the module docstring says why."""
-    before = real_scope_hashes()
-    proc = real_run()
+    proc, before, after = real_run_guarded()
     _prologue, blocks = diff_blocks(proc.stdout)
     if blocks:
         assert proc.returncode != 0
@@ -518,9 +563,10 @@ def test_the_real_repository_is_read_only_and_reports_a_real_verdict() -> None:
         assert "success: Shell script formatting passed" in proc.stdout
         for scope in (".ci/**/*.sh", ".claude/**/*.sh", "./run.sh", "scripts/dev/**/*.sh"):
             assert ("info: Checking %s" % scope) in proc.stdout, "scope %s never ran" % scope
-    assert real_scope_hashes() == before, "a real run mutated a shell script"
+    assert after == before, "a real run mutated a shell script"
 
 
+@REAL_RUN
 def test_the_ports_order_is_byte_order() -> None:
     """ATTRIBUTION, halved by the deletion and stated as such.
 
@@ -537,7 +583,7 @@ def test_the_ports_order_is_byte_order() -> None:
     assert found != sorted(found), (
         "the ambient find IS sorted here, so the port's sortedness proves nothing on this host"
     )
-    _prologue, blocks = diff_blocks(real_run().stdout)
+    _prologue, blocks = diff_blocks(real_run_guarded()[0].stdout)
     if not blocks:
         return
     files = block_files(blocks)
@@ -593,24 +639,29 @@ def test_shell_files_is_sorted_and_finds_the_nested_ones() -> None:
 def test_shell_files_agrees_with_the_ambient_find_as_a_set() -> None:
     """Different ORDER, same SET. The whole divergence in one assertion.
 
-    THE TWO `-not -path` CLAUSES ARE THE PORT'S TWO PRUNES, spelled back at find so the comparison is about ORDER and nothing else. `.claude/worktrees/*` is a peer session's sibling checkout; `.ci/cache/*` is `.gitignore:143`, the toolchain and uv sdist caches, which on 2026-09-23 put a third-party `libyaml.sh` from a PyPI sdist into this gate's corpus and turned it red over
+    THE TWO `-prune` CLAUSES ARE THE PORT'S TWO PRUNES, spelled back at find so the comparison is about ORDER and nothing else. `.claude/worktrees/*` is a peer session's sibling checkout; `.ci/cache/*` is `.gitignore:143`, the toolchain and uv sdist caches, which on 2026-09-23 put a third-party `libyaml.sh` from a PyPI sdist into this gate's corpus and turned it red over
     formatting nobody here can fix. Both are invisible to git and to CI and entirely visible to a raw walk. Drop either clause and this test fails describing the pruned files, which is the intended way to notice a prune that was removed on one side only.
     """
     for rel in (".ci", ".claude"):
         found = subprocess.run(
+            # `-prune`, not `-not -path`: the same set, but find no longer descends into every peer lease under .claude/worktrees only to drop what it found there (measured 2026-11-20: 99.9 s of this case's time, PLAN-ciquick-cpu.md W17).
             [
                 "find",
                 rel,
+                "(",
+                "-path",
+                ".claude/worktrees",
+                "-o",
+                "-path",
+                ".ci/cache",
+                ")",
+                "-prune",
+                "-o",
                 "-name",
                 "*.sh",
                 "-type",
                 "f",
-                "-not",
-                "-path",
-                ".claude/worktrees/*",
-                "-not",
-                "-path",
-                ".ci/cache/*",
+                "-print",
             ],
             capture_output=True,
             text=True,
@@ -684,3 +735,61 @@ def test_a_planted_narrowing_of_the_claude_scope_is_caught(tmp_path: pathlib.Pat
 
     compare(tmp_path / "good", name)
     assert PORT.read_text(encoding="utf-8") == original
+
+
+def test_a_failed_go_install_names_the_go_environment(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Reggate debt 27920e6d290e: the report said only that `go install` failed and left out the environment it ran in."""
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    fake_go = bindir / "go"
+    fake_go.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+    fake_go.chmod(0o755)
+    monkeypatch.setenv("PATH", "%s:%s" % (bindir, os.environ.get("PATH", "")))
+    monkeypatch.setattr(toolchain, "download_shfmt", lambda *_a, **_k: (None, ["download stubbed"]))
+    monkeypatch.setattr(toolchain, "cache_dir", lambda _env=None: tmp_path / "cache")
+    found, messages = toolchain.acquire_shfmt("9.99.0")
+    assert found is None
+    assert messages[0] == "toolchain: go install shfmt@v9.99.0 failed", messages
+    assert "GOTOOLCHAIN=local" in messages[1], messages
+    assert "GOBIN=%s" % (tmp_path / "cache" / "shfmt-9.99.0") in messages[1], messages
+    assert str(fake_go) in messages[1], messages
+    assert messages[2] == "download stubbed", messages
+
+
+def test_the_named_go_is_the_one_on_the_callers_path_not_the_parents(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review 9eb20a53.2: the go-environment line names the `go` of the env the install ran in, and a PATH with no go downloads instead of naming `None`."""
+    ours = tmp_path / "ours"
+    theirs = tmp_path / "theirs"
+    for d in (ours, theirs):
+        d.mkdir()
+        (d / "go").write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+        (d / "go").chmod(0o755)
+    monkeypatch.setenv("PATH", "%s:/usr/bin:/bin" % theirs)
+    monkeypatch.setattr(toolchain, "download_shfmt", lambda *_a, **_k: (None, ["download stubbed"]))
+    monkeypatch.setattr(toolchain, "cache_dir", lambda _env=None: tmp_path / "cache")
+    _found, messages = toolchain.acquire_shfmt("9.99.0", env={"PATH": "%s:/usr/bin:/bin" % ours})
+    assert str(ours / "go") in messages[1], messages
+    assert str(theirs / "go") not in messages[1], messages
+    # Control: a caller PATH with no go never runs the install, whatever the parent has.
+    _found, messages = toolchain.acquire_shfmt("9.99.0", env={"PATH": str(tmp_path / "empty")})
+    assert messages == ["download stubbed"], messages
+
+
+def test_a_caller_env_with_no_path_searches_defpath_not_the_parents_path(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review 37188792.1: an env with no PATH key is searched on os.defpath, as subprocess does, so the parent's go is not named."""
+    theirs = tmp_path / "theirs"
+    theirs.mkdir()
+    (theirs / "go").write_text("#!/bin/sh\nexit 1\n")
+    (theirs / "go").chmod(0o755)
+    monkeypatch.setenv("PATH", "%s:/usr/bin:/bin" % theirs)
+    monkeypatch.setattr(toolchain.os, "defpath", str(tmp_path / "none"))
+    monkeypatch.setattr(toolchain, "download_shfmt", lambda *_a, **_k: (None, ["download stubbed"]))
+    monkeypatch.setattr(toolchain, "cache_dir", lambda _env=None: tmp_path / "cache")
+    _found, messages = toolchain.acquire_shfmt("9.99.0", env={})
+    assert messages == ["download stubbed"], messages

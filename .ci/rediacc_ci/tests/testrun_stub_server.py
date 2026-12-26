@@ -55,7 +55,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif self.path.endswith("/portal/terms"):
             self.reply(
                 200,
-                {"satisfied": False, "current": {"version": "2026-11-11", "sha256": "f" * 64}},
+                {
+                    "satisfied": False,
+                    "current": {"version": "2026-11-11", "sha256": "f" * 64},
+                    "consentVariant": "US",
+                },
             )
         elif self.path.endswith("/auth/2fa/status"):
             self.reply(200, {"enabled": False})
@@ -65,7 +69,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.reply(404, {})
 
     def do_POST(self) -> None:
-        self.record()
+        raw = self.record()
         if self.path.endswith("/test/ensure-login"):
             self.reply(500 if MODE == "ensure-login-500" else 200, {"ok": True})
         elif self.path.endswith("/test/ensure-subscription"):
@@ -77,7 +81,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 cookie=True,
             )
         elif self.path.endswith("/portal/terms/accept"):
-            if MODE == "terms-refused":
+            # The route's rule for a web-checkbox acceptance: the digest of the notice shown, else 400.
+            body = json.loads(raw or "{}")
+            if (
+                MODE == "terms-refused"
+                or body.get("shownNoticeSha256")
+                != "cd52069c14030320154e0fe39938241e17f9ed31db8a2687b78137ac28f65bd4"
+            ):
                 self.reply(400, {"error": "refused", "code": "TERMS_ACCEPTANCE_INVALID"})
             else:
                 self.reply(201, {"accepted": True, "version": "2026-11-11"})

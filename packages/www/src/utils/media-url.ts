@@ -1,14 +1,19 @@
 /**
- * Local-first media URLs for the videos this repo does NOT commit.
+ * Local-first media URLs for the TUTORIAL videos this repo does NOT commit.
  *
- * Solution and tutorial videos live on Cloudflare R2 (media.rediacc.com) and their
- * bucket keys are tracked in `src/data/video-manifest.json`. `public/assets/videos/`
- * and `public/assets/tutorials/video/` are gitignored, so a fresh checkout has none of
- * them, while a developer who just ran the pipeline (or `sync-media-from-r2.sh`) has
- * some. The rule here serves both without a switch:
+ * Tutorial videos live on Cloudflare R2 (media.rediacc.com) and their bucket keys are
+ * tracked in `src/data/video-manifest.json`. `public/assets/tutorials/video/` is
+ * gitignored, so a fresh checkout has none of it, while a developer who just ran the
+ * tutorial pipeline (or `sync_media_from_r2 --tutorials-only`) has some. The rule here
+ * serves both without a switch:
  *
  *   1. the file exists under `packages/www/public`  -> emit the local path
  *   2. otherwise                                     -> emit `${cdnBase}/${cdnKey}`
+ *
+ * SOLUTION videos no longer use `resolveMediaUrl` (2026-12-21). They are not kept under
+ * `public/` at all: the growth pipeline publishes them from its originals, a build always
+ * points at the CDN, and in dev `solution-video.ts` may point at the growth original that
+ * `plugins/vite-growth-video.ts` serves (see `growth-video.ts`). `cdnBaseUrl` is still shared.
  *
  * This replaced an env-var gate (`PUBLIC_VIDEO_CDN_BASE_URL` set = CDN, unset = local
  * path). Unset was the local-dev default, and it emitted `/assets/...` paths that 404ed,
@@ -44,8 +49,7 @@ export function cdnBaseUrl(manifestBaseUrl: string): string {
 
 /**
  * Existence memo for production builds ONLY. `astro build` resolves a few thousand
- * paths (21 solutions x 13 locales x 3 fields, plus 5 fields per tutorial embed across
- * ~234 pages), and the public tree does not change mid-build. In dev the check stays
+ * paths (5 fields per tutorial embed across ~234 pages), and the public tree does not change mid-build. In dev the check stays
  * live, so a file the pipeline just wrote is picked up on the next request without a
  * dev-server restart.
  *
@@ -74,9 +78,9 @@ export function publicFileExists(publicPath: string, publicDir: string = WWW_PUB
 }
 
 export interface ResolveMediaUrlOptions {
-  /** Site-root path, e.g. `/assets/videos/solutions/en/home.mp4`. */
+  /** Site-root path, e.g. `/assets/tutorials/video/en/tutorial-setup.mp4`. */
   localPath: string;
-  /** Bucket key, e.g. `videos/solutions/en/home.mp4`. */
+  /** Bucket key, e.g. `tutorials/video/en/tutorial-setup.mp4`. */
   cdnKey: string;
   /** Already normalised by `cdnBaseUrl()`. */
   cdnBase: string;

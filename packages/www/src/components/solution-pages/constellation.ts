@@ -21,7 +21,7 @@
  */
 import { SOLUTION_PAGES, type SolutionRole } from '../../config/solution-pages';
 
-export type ConstellationPreset = 'full' | 'compact';
+export type ConstellationPreset = 'full' | 'compact' | 'related';
 
 interface CxPlaced {
   kind: 'centre' | 'anchor' | 'solution';
@@ -59,18 +59,23 @@ export interface CxLayout {
 }
 
 const DEG = Math.PI / 180;
+const DEFAULT_OTHER_THETA = 270;
 
 interface Geometry {
   width: number;
   height: number;
-  rx: number;
-  ry: number;
+  /**
+   * The layout ellipse's half-axes: where the arms sit, not a corner radius of anything drawn (the drawing's
+   * strokes and radii come from the visual kit).
+   */
+  halfX: number;
+  halfY: number;
   /** Arc step between adjacent arm nodes, degrees. */
   step: Record<'copy' | 'test' | 'recover', number>;
   /** Radial reach of arm nodes: base + alternating stagger (the "scatter"). */
   reach: Record<'copy' | 'test' | 'recover', number>;
   stagger: Record<'copy' | 'test' | 'recover', number>;
-  /** Property ring reach as a fraction of rx / ry. */
+  /** Property ring reach as a fraction of halfX / halfY. */
   ringX: number;
   ringY: number;
   /** Centre exclusion ellipse half-axes (the headline's footprint). */
@@ -78,12 +83,62 @@ interface Geometry {
   holeB: number;
 }
 
+/**
+ * The `related` preset (the solution page template's "Explore Other Solutions", SolutionTemplate.astro): the
+ * page's own role is the subject, so its arm opens across the top of the frame instead of crowding one side,
+ * its nodes fanning up from an anchor just above the centre; the other two arms' anchors sit low left and low right as
+ * links to their groups on the homepage. The compact preset drew one full arm against three bare words
+ * (measured at 1440 on environment-cloning: four nodes packed into the left 420px of a 1440px frame).
+ */
+const RELATED = {
+  /** The focus anchor's distance from the centre, as a fraction of the ellipse. */
+  focusReach: 0.3,
+  /** The focus arm's widest spread, degrees, and its largest step between nodes. */
+  spread: 120,
+  maxStep: 40,
+  /** The other two anchors, in canonical role order. */
+  otherTheta: [215, 325],
+  /**
+   * The other two arms' neighbours (NEIGHBOURS) hang below their anchors as a small fan: horizontal gap between
+   * nodes, drop below the anchor and the alternating extra drop, in viewBox units.
+   */
+  sideGap: 150,
+  sideDrop: 82,
+  sideStagger: 22,
+  /** A property page's three anchors: a row below the centre, spread as a fraction of halfX, dropped as one of halfY. */
+  propertyRow: { spread: 0.9, drop: 0.55 },
+} as const;
+
+/**
+ * The pages a related constellation shows for an arm that is NOT the page's own: two or three neighbours each, so
+ * every anchor carries nodes (an anchor floating alone read as a dead end on the pilot). Picked for the story each
+ * group tells, each with a sample chat so a click plays it.
+ */
+const NEIGHBOURS: Record<'copy' | 'test' | 'recover', readonly string[]> = {
+  copy: ['environment-cloning', 'production-parity', 'kubernetes-cluster-mobility'],
+  test: ['failover-testing', 'backup-verification', 'vulnerability-management'],
+  recover: ['rapid-recovery', 'instant-recovery', 'immutable-backups'],
+};
+
+/**
+ * The node set of the solution page template's related constellation: the page's whole group plus the
+ * neighbours of every other arm. A `property` page (an inner ring, no arm) shows its ring and every arm's
+ * neighbours.
+ */
+export function relatedSlugs(role: SolutionRole): string[] {
+  const own = slugsForRole(role);
+  const others = (['copy', 'test', 'recover'] as const)
+    .filter((r) => r !== role)
+    .flatMap((r) => NEIGHBOURS[r]);
+  return [...own, ...others.filter((s) => !own.includes(s))];
+}
+
 const GEOMETRY: Record<ConstellationPreset, Geometry> = {
   full: {
     width: 1440,
     height: 800,
-    rx: 470,
-    ry: 250,
+    halfX: 470,
+    halfY: 250,
     step: { copy: 21, test: 16, recover: 19 },
     reach: { copy: 1.34, test: 1.34, recover: 1.28 },
     stagger: { copy: 0.12, test: 0.12, recover: 0.1 },
@@ -97,8 +152,8 @@ const GEOMETRY: Record<ConstellationPreset, Geometry> = {
   compact: {
     width: 1440,
     height: 580,
-    rx: 470,
-    ry: 172,
+    halfX: 470,
+    halfY: 172,
     step: { copy: 20, test: 21, recover: 20 },
     reach: { copy: 1.35, test: 1.32, recover: 1.38 },
     stagger: { copy: 0.1, test: 0.13, recover: 0.09 },
@@ -106,6 +161,19 @@ const GEOMETRY: Record<ConstellationPreset, Geometry> = {
     ringY: 0.95,
     holeA: 140,
     holeB: 55,
+  },
+  related: {
+    width: 1440,
+    height: 520,
+    halfX: 520,
+    halfY: 175,
+    step: { copy: 40, test: 40, recover: 40 },
+    reach: { copy: 0.92, test: 0.92, recover: 0.92 },
+    stagger: { copy: 0.06, test: 0.06, recover: 0.06 },
+    ringX: 0.85,
+    ringY: 0.95,
+    holeA: 150,
+    holeB: 40,
   },
 };
 
@@ -150,6 +218,162 @@ function place(
   };
 }
 
+const ARC_ROLES = ['copy', 'test', 'recover'] as const;
+type ArcRole = (typeof ARC_ROLES)[number];
+
+/** A viewBox point before the RTL mirror. */
+interface Point {
+  x: number;
+  y: number;
+}
+
+/**
+ * An anchor's bearing and its distance from the centre (1 = on the ellipse). The `related` preset opens the focus
+ * arm across the top (its anchor just above the centre) and sets the other two low left and low right.
+ */
+function bearingOf(
+  role: ArcRole,
+  focus: SolutionRole | undefined
+): { theta: number; reach: number } {
+  if (!focus || focus === 'property') return { theta: ANCHOR_THETA[role], reach: 1 };
+  if (role === focus) return { theta: 90, reach: RELATED.focusReach };
+  const others = ARC_ROLES.filter((r) => r !== focus);
+  return { theta: RELATED.otherTheta[others.indexOf(role)] ?? DEFAULT_OTHER_THETA, reach: 1 };
+}
+
+/** An anchor's position: on its bearing, or, in a property page's related frame, in a row below the centre. */
+function anchorPoint(
+  g: Geometry,
+  role: ArcRole,
+  preset: ConstellationPreset,
+  focus: SolutionRole | undefined
+): Point {
+  const cx = g.width / 2;
+  const cy = g.height / 2;
+  if (preset === 'related' && focus === 'property') {
+    return {
+      x: cx + (ARC_ROLES.indexOf(role) - 1) * g.halfX * RELATED.propertyRow.spread,
+      y: cy + g.halfY * RELATED.propertyRow.drop,
+    };
+  }
+  const { theta, reach } = bearingOf(role, preset === 'related' ? focus : undefined);
+  return {
+    x: cx + g.halfX * reach * Math.cos(theta * DEG),
+    y: cy - g.halfY * reach * Math.sin(theta * DEG),
+  };
+}
+
+/** A fan's step between nodes, degrees: evenly over RELATED.spread, at most RELATED.maxStep, left to right. */
+function fanStep(n: number): number {
+  return -Math.min(RELATED.maxStep, n > 1 ? RELATED.spread / (n - 1) : 0);
+}
+
+/** `n` nodes along the ellipse around bearing `theta`, `step` degrees apart, every other one reaching further. */
+function arcPoints(
+  g: Geometry,
+  theta: number,
+  step: number,
+  n: number,
+  reach: number,
+  stagger: number
+): Point[] {
+  return Array.from({ length: n }, (_, i) => {
+    const phi = theta + (i - (n - 1) / 2) * step;
+    const s = reach + (i % 2) * stagger;
+    return {
+      x: g.width / 2 + g.halfX * s * Math.cos(phi * DEG),
+      y: g.height / 2 - g.halfY * s * Math.sin(phi * DEG),
+    };
+  });
+}
+
+/** `n` neighbours hanging below an anchor in a small fan (RELATED.side*). */
+function sidePoints(anchor: Point, n: number): Point[] {
+  return Array.from({ length: n }, (_, i) => ({
+    x: anchor.x + (i - (n - 1) / 2) * RELATED.sideGap,
+    y: anchor.y + RELATED.sideDrop + (i % 2) * RELATED.sideStagger,
+  }));
+}
+
+/**
+ * The edge from `a` to `b`. Edges radiating from the centre start at the rim of the headline's exclusion ellipse,
+ * so no hairline runs under the text.
+ */
+function edgeOf(g: Geometry, a: CxPlaced, b: CxPlaced): CxEdge {
+  let sx = a.x;
+  let sy = a.y;
+  if (a.kind === 'centre') {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    // The point where the centre->b ray leaves the exclusion ellipse is exactly (dx, dy) / norm from the centre. Only trim when b is outside the ellipse (norm > 1), otherwise the edge would invert.
+    const norm = Math.hypot(dx / g.holeA, dy / g.holeB);
+    if (norm > 1) {
+      sx = a.x + dx / norm;
+      sy = a.y + dy / norm;
+    }
+  }
+  return {
+    x1: Math.round(sx),
+    y1: Math.round(sy),
+    x2: Math.round(b.x),
+    y2: Math.round(b.y),
+    len: Math.round(Math.hypot(sx - b.x, sy - b.y)),
+  };
+}
+
+/** Where an arm's nodes go, whether their labels flip above the dots, and whether each ties to the one before. */
+interface ArmLayout {
+  points: Point[];
+  flip: boolean | undefined;
+  chain: boolean;
+}
+
+/**
+ * An arm's nodes. Usually a CHAIN along the arc. In a related frame the focus arm spreads evenly over the top, at
+ * most RELATED.spread degrees wide, first node on the left, each node tied to the anchor (a fan); its edges rise to
+ * the dots from below, so its labels sit above them. The other arms' neighbours hang below their anchors in a
+ * small fan, labels under the dots.
+ */
+function armLayout(
+  g: Geometry,
+  role: ArcRole,
+  n: number,
+  anchor: Point,
+  preset: ConstellationPreset,
+  focus: SolutionRole | undefined
+): ArmLayout {
+  const related = preset === 'related' && focus !== undefined;
+  if (related && role !== focus)
+    return { points: sidePoints(anchor, n), flip: false, chain: false };
+  const { theta } = bearingOf(role, related ? focus : undefined);
+  const step = related ? fanStep(n) : g.step[role];
+  const points = arcPoints(g, theta, step, n, g.reach[role], g.stagger[role]);
+  return related ? { points, flip: true, chain: false } : { points, flip: undefined, chain: true };
+}
+
+/**
+ * The property ring's nodes: an inner ring around the centre; in a property page's related frame the subject, a
+ * fan across the top tied to the centre with labels above the dots (the arms stand in a row below, anchorPoint).
+ */
+function ringLayout(
+  g: Geometry,
+  n: number,
+  preset: ConstellationPreset,
+  focus: SolutionRole | undefined
+): { points: Point[]; flip: boolean | undefined } {
+  if (preset === 'related' && focus === 'property') {
+    return { points: arcPoints(g, 90, fanStep(n), n, g.reach.copy, g.stagger.copy), flip: true };
+  }
+  const points = Array.from({ length: n }, (_, i) => {
+    const psi = RING_PSI[i % RING_PSI.length] as number;
+    return {
+      x: g.width / 2 + g.halfX * g.ringX * Math.cos(psi * DEG),
+      y: g.height / 2 - g.halfY * g.ringY * Math.sin(psi * DEG),
+    };
+  });
+  return { points, flip: undefined };
+}
+
 /** Object-key order of SOLUTION_PAGES is the canonical arm order. */
 export function slugsForRole(role: SolutionRole): string[] {
   return Object.keys(SOLUTION_PAGES).filter((slug) => SOLUTION_PAGES[slug].role === role);
@@ -164,11 +388,14 @@ export function slugsForRole(role: SolutionRole): string[] {
  *                (the 4-object hero density). Order within an arm always follows
  *                config key order regardless of the caller's order.
  * @param rtl     mirror the whole coordinate field once.
+ * @param focus   the `related` preset's subject: the page's own role, whose arm opens across the top. A
+ *                `property` page's ring (no arm) fans across the top instead, the three arms in a row below.
  */
 export function buildConstellation(
   preset: ConstellationPreset,
   include: readonly string[],
-  rtl: boolean
+  rtl: boolean,
+  focus?: SolutionRole
 ): CxLayout {
   const g = GEOMETRY[preset];
   const cx = g.width / 2;
@@ -180,80 +407,35 @@ export function buildConstellation(
   const arms: Record<SolutionRole, CxPlaced[]> = { copy: [], test: [], recover: [], property: [] };
   const edges: CxEdge[] = [];
 
-  const edge = (a: CxPlaced, b: CxPlaced) => {
-    let sx = a.x;
-    let sy = a.y;
-    // Edges radiating from the centre start at the rim of the headline's exclusion ellipse, so no hairline runs under the text.
-    if (a.kind === 'centre') {
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      // The point where the centre->b ray leaves the exclusion ellipse is exactly (dx, dy) / norm from the centre. Only trim when b is outside the ellipse (norm > 1), otherwise the edge would invert.
-      const norm = Math.hypot(dx / g.holeA, dy / g.holeB);
-      if (norm > 1) {
-        sx = a.x + dx / norm;
-        sy = a.y + dy / norm;
-      }
-    }
-    edges.push({
-      x1: Math.round(sx),
-      y1: Math.round(sy),
-      x2: Math.round(b.x),
-      y2: Math.round(b.y),
-      len: Math.round(Math.hypot(sx - b.x, sy - b.y)),
-    });
+  const edge = (a: CxPlaced, b: CxPlaced) => edges.push(edgeOf(g, a, b));
+
+  const solution = (role: SolutionRole, slug: string, p: Point, flip: boolean | undefined) => {
+    const node = place(g, 'solution', role, slug, p.x, p.y, rtl);
+    if (flip !== undefined) node.flip = flip;
+    arms[role].push(node);
+    return node;
   };
 
-  for (const role of ['copy', 'test', 'recover'] as const) {
-    const theta = ANCHOR_THETA[role];
-    const anchor = place(
-      g,
-      'anchor',
-      role,
-      null,
-      cx + g.rx * Math.cos(theta * DEG),
-      cy - g.ry * Math.sin(theta * DEG),
-      rtl
-    );
+  for (const role of ARC_ROLES) {
+    const a = anchorPoint(g, role, preset, focus);
+    const anchor = place(g, 'anchor', role, null, a.x, a.y, rtl);
     anchors.push(anchor);
     edge(centre, anchor);
-
     const armSlugs = slugsForRole(role).filter((s) => wanted.has(s));
-    const n = armSlugs.length;
+    const arm = armLayout(g, role, armSlugs.length, a, preset, focus);
     let prev = anchor;
     armSlugs.forEach((slug, i) => {
-      const phi = theta + (i - (n - 1) / 2) * g.step[role];
-      const s = g.reach[role] + (i % 2) * g.stagger[role];
-      const node = place(
-        g,
-        'solution',
-        role,
-        slug,
-        cx + g.rx * s * Math.cos(phi * DEG),
-        cy - g.ry * s * Math.sin(phi * DEG),
-        rtl
-      );
-      arms[role].push(node);
+      const node = solution(role, slug, arm.points[i] as Point, arm.flip);
       edge(prev, node);
-      prev = node;
+      if (arm.chain) prev = node;
     });
   }
 
-  slugsForRole('property')
-    .filter((s) => wanted.has(s))
-    .forEach((slug, i) => {
-      const psi = RING_PSI[i % RING_PSI.length];
-      const node = place(
-        g,
-        'solution',
-        'property',
-        slug,
-        cx + g.rx * g.ringX * Math.cos(psi * DEG),
-        cy - g.ry * g.ringY * Math.sin(psi * DEG),
-        rtl
-      );
-      arms.property.push(node);
-      edge(centre, node);
-    });
+  const ring = slugsForRole('property').filter((s) => wanted.has(s));
+  const around = ringLayout(g, ring.length, preset, focus);
+  ring.forEach((slug, i) =>
+    edge(centre, solution('property', slug, around.points[i] as Point, around.flip))
+  );
 
   return { width: g.width, height: g.height, centre, anchors, arms, edges };
 }

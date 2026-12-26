@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 8
 language: de
-sourceHash: "db861b6140dc5bd9"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "6811b8679315bca8"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -48,17 +48,17 @@ Ein Befehl. Alles wurde geklont (die App, die Datenbank, die Konfigurationsdatei
 
 ![Das Teilen eines Ordner-Links ist gleich schnell, unabhängig von der Größe des Ordners](/img/tutorials/tutorial-forking/slide-2.svg)
 
-Der Grund sind btrfs Reflinks. Ein Fork erstellt einen neuen Dateisystem-Baum, der auf dieselben Datenblocke wie der Parent zeigt. Beim Forken werden keine Daten kopiert. Es handelt sich nur um Metadaten, daher spielt die Größe des Parent keine Rolle für die Dauer des Forkens.
+Ein Fork teilt unveränderte Daten mit seinem Parent, statt sie zu kopieren, daher spielt die Größe des Parent keine Rolle für die Dauer des Forkens. Zusätzlichen Speicher belegt der Fork erst, wenn er sich ändert.
 
 ![1 GB, 100 GB, 1 TB. Immer die gleiche Zeit.](/img/tutorials/tutorial-forking/slide-3.svg)
 
-Forken funktioniert genauso. 1 GB, 100 GB, 1 TB. Immer die gleiche Zeit.
+Es ist wie das Teilen eines Links zu einem Ordner: Die Größe spielt keine Rolle. 1 GB, 100 GB, 1 TB. Immer die gleiche Zeit.
 
 ## Was geteilt wird, was Ihnen gehört
 
 ![Viele Spiegel, eine Sonne: gemeinsame Basis, Ihre Änderungen gehören Ihnen](/img/tutorials/tutorial-forking/slide-4.svg)
 
-Stellen Sie sich das Parent-Repo als feste Quelle vor. Ihr Fork ist eine Copy-on-Write-Sicht darauf. Schreiben Sie in den Fork, bleiben die Schreibvorgänge im Fork. Der Parent bewegt sich nicht, egal wie viele Forks auf ihn zeigen.
+Stellen Sie sich das Parent-Repo als feste Quelle vor. Ihr Fork beginnt als identische Sicht darauf. Schreiben Sie in den Fork, bleiben die Schreibvorgänge im Fork. Der Parent bewegt sich nicht, egal wie viele Forks auf ihn zeigen.
 
 > Sie können die Sonne nicht festhalten, aber Sie können sie in einem Spiegel halten.
 
@@ -80,9 +80,9 @@ Deshalb läuft Ihr Speicher nicht voll. Fünf Forks eines 100-GB-Repos? Insgesam
 
 > Forken Sie fünfmal, wenn Sie möchten. Ihr Speicher wird es kaum bemerken.
 
-## Was Forks *nicht* erben: Secrets
+## Was Forks *nicht* erben: Secrets pro Repository
 
-Es gibt eine Sache, der der Fork bewusst nicht folgt: Secrets. Ein Fork startet ohne API-Schlüssel, ohne Datenbankpasswörter, ohne Stripe-Tokens. Deshalb funktioniert "Produktion klonen, nichts kaputt machen" wirklich. Ihre Sandbox kann keine echten Kunden belasten, weil sie nicht so tun kann, als wären Sie es. Das richten wir ordentlich im Tutorial [Secrets verwalten](/de/docs/tutorial-managing-secrets) ein.
+Ein Fork ist eine Kopie der Platte des Parents, daher ist alles, was die Produktion auf der Platte hält, auch im Fork: eine `.env`-Datei, ein Schlüssel in einer Konfigurationsdatei, ein Passwort in einem Datenbank-Volume. Nicht geerbt werden [Secrets pro Repository](/de/docs/repositories-secrets) (`rdc repo secret`): Sie liegen getrennt von der Platte, daher startet ein Fork mit einer leeren Secrets-Map. Dort abgelegte Produktions-Zugangsdaten bleiben bei der Produktion, und das ausgehende Netzwerk eines neuen Forks beginnt mit der [Egress-Richtlinie](/de/docs/repositories-limits#fork-egress) `registry`. Das Tutorial [Secrets verwalten](/de/docs/tutorial-managing-secrets) holt Zugangsdaten von der Platte.
 
 ## Isolation verifizieren
 

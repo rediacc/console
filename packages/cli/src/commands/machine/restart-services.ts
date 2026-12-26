@@ -16,8 +16,13 @@ import { setExitCode } from '../../services/core/request-context.js';
 import { isRenetFlagUnsupported } from '../../services/executor/job-client.js';
 import { pendingExitCode, runCommandJob } from '../../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
-import { parseDaemonUpgradeJson, reportDaemonUpgrade } from '../../services/renet/renet-daemons.js';
+import {
+  parseDaemonUpgradeJson,
+  reportDaemonUpgrade,
+  reposDown,
+} from '../../services/renet/renet-daemons.js';
 import type { OutputFormat } from '../../types/index.js';
+import { requires, rulesOn } from '../../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
 import { renderLocalExecutionFailure } from '../../utils/local-execution-failures.js';
 import { assertMachineExists } from '../_validate.js';
@@ -128,13 +133,21 @@ async function resolveRepoNetworkId(
   return { networkId: config.networkId };
 }
 
-/** Print the report of the `daemons-restart` job, as tables or as data, and settle the exit code. */
+/**
+ * Print the report of the `daemons-restart` job, as tables or as data, and settle the exit code:
+ * `jobExitCode` (a failed job's), else 1 when a unit failed or an app that should run does not. Set before the print, so the JSON
+ * envelope of a failed restart says success:false.
+ */
 function renderRestartReport(
   machineName: string,
   report: ReturnType<typeof parseDaemonUpgradeJson>,
-  format: OutputFormat
+  format: OutputFormat,
+  jobExitCode?: number
 ): void {
   const table = format === 'table';
+  const isWell = report.failed.length === 0 && reposDown(report.repos).length === 0;
+  if (jobExitCode !== undefined) setExitCode(jobExitCode);
+  else if (!isWell) setExitCode(1);
   if (table) {
     reportDaemonUpgrade({ ran: true, ...report });
     if (report.restarted.length === 0 && report.failed.length === 0 && report.stale.length === 0) {
@@ -146,9 +159,7 @@ function renderRestartReport(
     outputService.print(report, format);
   }
 
-  if (report.failed.length > 0) {
-    setExitCode(1);
-  } else if (table) {
+  if (jobExitCode === undefined && isWell && table) {
     outputService.success(
       t('commands.machine.restartServices.completed', { machine: machineName })
     );
@@ -208,8 +219,12 @@ function renderRestartFailure(
   format: OutputFormat
 ): void {
   try {
-    renderRestartReport(machineName, parseRestartOutput(result.stdout), format);
-    setExitCode(result.exitCode && result.exitCode > 0 ? result.exitCode : 1);
+    renderRestartReport(
+      machineName,
+      parseRestartOutput(result.stdout),
+      format,
+      result.exitCode && result.exitCode > 0 ? result.exitCode : 1
+    );
   } catch {
     renderLocalExecutionFailure(result, `Restarting the renet daemons on '${machineName}' failed`);
   }
@@ -231,4 +246,5 @@ export function registerRestartServicesCommand(machine: Command): void {
         handleError(error);
       }
     });
+  rulesOn(machine, 'restart-services', [requires('repo', 'include-docker')]);
 }

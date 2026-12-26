@@ -1,6 +1,6 @@
 """Report whether a PR branch is behind its base, and whether a rebase would conflict.
 
-Ported from `.ci/scripts/quality/check-branch.sh`, which W7 P5 batch G2 retired once `.ci/shadow/w7p2-branch.observations.jsonl` asserted equivalence over five distinct trees and the twin's own text was recorded as goldens.
+Ported from `.ci/scripts/quality/check-branch.sh`, which W7 P5 batch G2 retired once the ledger (deleted in commit:936280cd35) asserted equivalence over five distinct trees and the twin's own text was recorded as goldens.
 
 DETECTION ONLY. This module never rewrites history, never moves a ref, and never publishes anything. The twin's header says why, and it is the reason the gate has the shape it has:
 
@@ -10,7 +10,7 @@ DETECTION ONLY. This module never rewrites history, never moves a ref, and never
     required a contents:write app token in a job whose code comes from the PR
     itself, and it rewrote a real checkout that other work may be sitting in.
     The rebase is now the operator's, run locally where the tooling for it lives
-    (/branch-rebase and the worklist --git verbs); CI's job is to say that a
+    (/r-rebase and the worklist --git verbs); CI's job is to say that a
     rebase is needed, not to perform one.
 
     Usage:
@@ -67,7 +67,7 @@ reproduced stream for stream; moving either one would change what the gate is un
 `git log --oneline ... | head -5` IS FIVE LINES, NOT A SIGPIPE DANCE. The twin runs it under `set -o pipefail`, which in principle means `head` exiting early could make the pipeline report 141 and abort the gate. Measured on a fixture eight commits behind: the producer finishes into the 64 KB pipe buffer long before `head` closes it, so the shape never fires at these sizes. It is
 named here because the same shape DID fire in check-ci-watch-recipe.sh, where the producer was megabytes; the port takes the first five lines and cannot race.
 
-THE PRINTED RECIPE IS DATA, NOT DECORATION. Sixteen lines of it name `/branch-rebase` and three `worklist.py --git` verbs. It is carried byte for byte, on stdout, because a reader following it is the whole point of the gate exiting 1 rather than rebasing anything itself.
+THE PRINTED RECIPE IS DATA, NOT DECORATION. Sixteen lines of it name `/r-rebase` and three `worklist.py --git` verbs. It is carried byte for byte, on stdout, because a reader following it is the whole point of the gate exiting 1 rather than rebasing anything itself.
 """
 
 import os
@@ -138,7 +138,7 @@ def recipe(base: str, head: str) -> list[str]:
         "REBASE LOCALLY%s" % suffix,
         "==============================================",
         "",
-        "  /branch-rebase %s" % base,
+        "  /r-rebase %s" % base,
         "",
         "    Rebases the console repo AND every submodule carrying a branch of the",
         "    same name, resolving the gitlink conflicts that a plain 'git rebase'",
@@ -363,8 +363,8 @@ def selftest() -> int:
     )
     ctl.check("indent of nothing is nothing", indent(""), [])
     ctl.truthy(
-        "the recipe names the base branch in the /branch-rebase line",
-        "  /branch-rebase release" in recipe("release", ""),
+        "the recipe names the base branch in the /r-rebase line",
+        "  /r-rebase release" in recipe("release", ""),
     )
     ctl.truthy(
         "the recipe names the head branch when there is one",
@@ -466,4 +466,7 @@ def selftest() -> int:
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse("branch.py", sys.argv[1:], switches=("--selftest",))
     raise SystemExit(main(sys.argv[1:]))

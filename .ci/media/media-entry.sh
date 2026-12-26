@@ -37,9 +37,9 @@
 # person reaches this surface; the exec is an implementation detail and nobody types
 # media-entry.sh.
 #
-# The `growth` verb has no counterpart in run.sh: it is media.sh, whose three operations
-# moved into .ci/media/teaser.sh for the same reason, and which is now itself three lines
-# that exec into here.
+# The `growth` verb has no counterpart in run.sh: it is media.sh, whose operations moved
+# into .ci/media/growth.sh for the same reason, and which is now itself three lines that
+# exec into here.
 
 set -euo pipefail
 
@@ -91,9 +91,9 @@ source "$MEDIA_DIR/portable.sh"
 # missing.
 source "$MEDIA_DIR/bridge.sh"
 source "$MEDIA_DIR/cuda.sh"
+source "$MEDIA_DIR/growth.sh"
 source "$MEDIA_DIR/pool.sh"
 source "$MEDIA_DIR/r2.sh"
-source "$MEDIA_DIR/teaser.sh"
 source "$MEDIA_DIR/venv.sh"
 source "$MEDIA_DIR/tutorials.sh"
 
@@ -104,7 +104,7 @@ Usage: .ci/media/media-entry.sh <command> ...
   provision [start|stop|status]
   www tutorials [record|extract|scaffold-locales|generate|video|media|watch|validate|all]
   www all
-  growth [run|teaser|luma]
+  growth [run|luma]
 USAGE
 }
 
@@ -190,10 +190,6 @@ media_entry_main() {
                 run)
                     shift
                     growth_run "$@"
-                    ;;
-                teaser)
-                    shift
-                    growth_teaser "$@"
                     ;;
                 luma)
                     shift

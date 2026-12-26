@@ -13,7 +13,10 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { WK_GH_API_BASE } from '../../../../packages/shared/src/config/well-known.generated.js';
+import {
+  WK_GH_API_BASE,
+  WK_GH_ORIGIN,
+} from '../../../../packages/shared/src/config/well-known.generated.js';
 import { type ControlCase, runControls } from '../../controls.js';
 import { policyPath } from '../../policy-paths.js';
 import { keyOf, type PinPlan, PlanRefused } from '../driver.js';
@@ -48,6 +51,8 @@ function treeFiles(): string[] {
     'private/renet/embed-assets.lock.json',
     'private/renet/pkg/embed/embed.go',
     'private/renet/pkg/embed/credits_data.go',
+    'private/renet/pkg/infra/docker/service.go',
+    'private/renet/pkg/infra/opsconfig/config.go',
     ...liveFiles('private/renet/pkg/kube/csidriver'),
     'docs/design/spec/09-csi-driver.md',
     'packages/cli/src/data/third-party-credits.json',
@@ -79,6 +84,7 @@ function snapshotterAnswers(
 ): Record<string, string | object> {
   const a: Record<string, string | object> = {
     [`${GH}/repos/${SNAP}/commits/v${v}`]: { sha: hex('1', 40) },
+    [`sha256:${WK_GH_ORIGIN}/${SNAP}/archive/v${v}/external-snapshotter-${v}.tar.gz`]: hex('d'),
   };
   if (crds) {
     a[`${GH}/repos/${SNAP}/contents/client/config/crd?ref=v${v}`] = [
@@ -296,7 +302,13 @@ async function build(mutant: EmbedMutant | null): Promise<ControlCase[]> {
     const zv = patchOf(dockerArg(df, 'ZOT_VERSION'));
     const sums = `${hex('a')}  zot-linux-amd64\n${hex('b')}  zot-linux-arm64\n`;
     const url = `https://github.com/project-zot/zot/releases/download/v${zv}/checksums.sha256.txt`;
-    const r = await planOf('embed:zot', zv, { [url]: sums }, mutant);
+    const archive = `https://github.com/project-zot/zot/archive/v${zv}/zot-${zv}.tar.gz`;
+    const r = await planOf(
+      'embed:zot',
+      zv,
+      { [url]: sums, [`sha256:${archive}`]: hex('c') },
+      mutant
+    );
     const out = r.plan ? textOf(r.plan, 'private/renet/Dockerfile') : undefined;
     add(
       'zot bump: both architectures take their digest from the published checksum file, on every ARG line',
@@ -305,6 +317,51 @@ async function build(mutant: EmbedMutant | null): Promise<ControlCase[]> {
         out.includes(`ARG ZOT_SHA256_AMD64=${hex('a')}`) &&
         out.includes(`ARG ZOT_SHA256_ARM64=${hex('b')}`),
       r.refused
+    );
+    const lockOut = r.plan ? textOf(r.plan, 'private/renet/embed-assets.lock.json') : undefined;
+    add(
+      'zot bump: the lockfile sourceSha256 is re-pinned to the digest of the new source archive (5334e293.1)',
+      !!lockOut &&
+        JSON.parse(lockOut).components.zot.sourceSha256 === hex('c') &&
+        r.plan!.changes.some((c) => c.includes(`components.zot.sourceSha256 = ${hex('c')}`)),
+      r.refused ?? (r.plan?.changes ?? []).join(' | ')
+    );
+    // The three refusals of the sourceSha256 re-pin: each names its cause and never writes a stale digest.
+    const checksums = { [url]: sums };
+    const noArchive = await planOf('embed:zot', zv, checksums, mutant);
+    add(
+      'zot bump: a source archive that cannot be downloaded is refused, naming the archive',
+      (noArchive.refused ?? '').includes('cannot digest the source archive') &&
+        (noArchive.refused ?? '').includes(archive),
+      noArchive.refused ?? 'a plan was returned'
+    );
+    const badDigest = await planOf(
+      'embed:zot',
+      zv,
+      { ...checksums, [`sha256:${archive}`]: 'not-a-digest' },
+      mutant
+    );
+    add(
+      'zot bump: a non-hex archive digest is refused rather than written to the lockfile',
+      (badDigest.refused ?? '').includes('not a 64-hex sha256'),
+      badDigest.refused ?? 'a plan was returned'
+    );
+    const bare = tree();
+    const lockPath = path.join(bare, 'private/renet/embed-assets.lock.json');
+    const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+    delete lock.components.zot.upstreamSourceUrl;
+    fs.writeFileSync(lockPath, JSON.stringify(lock, null, 2));
+    const noUrl = await planOf(
+      'embed:zot',
+      zv,
+      { ...checksums, [`sha256:${archive}`]: hex('c') },
+      mutant,
+      bare
+    );
+    add(
+      'zot bump: a lockfile with sourceSha256 but no upstreamSourceUrl is refused',
+      (noUrl.refused ?? '').includes('no upstreamSourceUrl'),
+      noUrl.refused ?? 'a plan was returned'
     );
     const rv = patchOf(dockerArg(df, 'RSYNC_VERSION'));
     const rs = await planOf('embed:rsync', rv, {}, mutant);
@@ -324,12 +381,12 @@ async function build(mutant: EmbedMutant | null): Promise<ControlCase[]> {
       draft: false,
     });
     const up = stubUpstream({
-      [`${GH}/repos/${SNAP}/releases?per_page=100`]: [
+      [`${GH}/repos/${SNAP}/releases?per_page=25`]: [
         rel(`v${next}`, '2026-10-13T14:06:03Z'),
         rel(`client/v${next}`, '2026-10-13T14:10:18Z'),
         rel(`v${cur}`, '2026-05-28T13:43:22Z'),
       ],
-      [`${GH}/repos/checkpoint-restore/criu/releases?per_page=100`]: [],
+      [`${GH}/repos/checkpoint-restore/criu/releases?per_page=25`]: [],
       [`${GH}/repos/checkpoint-restore/criu/tags?per_page=100`]: [
         { name: 'v99.1.0' },
         { name: 'v4.0.0' },

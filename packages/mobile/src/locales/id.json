@@ -1,0 +1,21 @@
+{
+  "title": "Pilih server",
+  "explain": "Pilih server Rediacc tempat akun ini berada. Contoh: perusahaan yang menjalankan Rediacc sendiri memasukkan https://rediacc.example.com.",
+  "cloudHeading": "Cloud Rediacc",
+  "savedHeading": "Server tersimpan",
+  "customHeading": "Server lain",
+  "customLabel": "Alamat server",
+  "connect": "Hubungkan",
+  "checking": "Memeriksa server…",
+  "remove": "Hapus",
+  "errEmpty": "Masukkan alamat server.",
+  "errInvalid": "Ini bukan alamat web yang valid.",
+  "errInsecure": "Server harus menggunakan https.",
+  "errUnreachable": "Server tidak dapat dijangkau. Periksa alamat dan jaringan.",
+  "errNotRediacc": "Tidak ada server Rediacc yang menjawab di alamat ini.",
+  "errApiVersion": "Server ini menjalankan versi yang tidak didukung aplikasi. Perbarui aplikasi atau server.",
+  "offlineTitle": "Tidak ada koneksi",
+  "offlineBody": "Server tidak dapat dimuat. Periksa jaringan, lalu coba lagi.",
+  "retry": "Coba lagi",
+  "changeServer": "Pilih server lain"
+}

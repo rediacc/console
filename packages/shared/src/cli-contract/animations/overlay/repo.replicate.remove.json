@@ -1,0 +1,85 @@
+{
+  "command": "repo replicate remove",
+  "family": "destructive",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "resume",
+  "steps": [
+    {
+      "id": "delete-overlay",
+      "titleKey": "console.animations.cmd.repo-replicate-remove.steps.delete-overlay.title",
+      "detailKey": "console.animations.cmd.repo-replicate-remove.steps.delete-overlay.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "renet_run"]
+    },
+    {
+      "id": "discard-forks",
+      "titleKey": "console.animations.cmd.repo-replicate-remove.steps.discard-forks.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "strip-labels",
+      "titleKey": "console.animations.cmd.repo-replicate-remove.steps.strip-labels.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "drop-snapshots",
+      "titleKey": "console.animations.cmd.repo-replicate-remove.steps.drop-snapshots.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "forget-state",
+      "titleKey": "console.animations.cmd.repo-replicate-remove.steps.forget-state.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "ref": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "replicaSet": {
+      "from": "config",
+      "path": "replicaSets.<repo>-replicas"
+    },
+    "replicas": {
+      "from": "config",
+      "path": "replicaSets.<repo>-replicas.replicas"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-replicate-remove.badge.removed",
+      "summaryKey": "console.animations.cmd.repo-replicate-remove.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-replicate-remove.end.failed",
+      "leftBehind": "backend-check",
+      "cleanup": "repo replicate remove {name}@{machine}"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Removal is a CLI-orchestrated chain (kube_delete, replica_discard per fork, kube_node_label strip, datastore_snapshot_delete) of separate jobs through phase(); renet emits no step events.",
+    "No per-replica progress event; the best-effort cleanup steps report only as warnings.",
+    "A repo with no replica set is a successful no-op with no step at all; a failed teardown keeps state (a surviving fork is the bug #95 case) and no error_code names the survivor."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-replicate.ts:124",
+      "packages/cli/src/services/cluster/repo-replicate-ops.ts:347",
+      "packages/cli/src/services/cluster/repo-replicate-ops.ts:359",
+      "packages/cli/src/services/cluster/repo-replicate-ops.ts:386",
+      "packages/cli/src/services/cluster/repo-replicate-ops.ts:409",
+      "packages/cli/src/services/cluster/repo-replicate-ops.ts:441",
+      "packages/cli/src/services/cluster/repo-replicate-ops.ts:469",
+      "packages/cli/src/services/cluster/repo-replicate-ops.ts:399"
+    ]
+  }
+}

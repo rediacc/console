@@ -8,11 +8,19 @@ import { formatDuration, parseDurationSeconds } from '@rediacc/shared/backup/dur
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
+import { runAccountBackupJob } from '../services/backup/account-backup-job.js';
+import { ownerOfSnapshot } from '../services/backup/backup-lines.js';
+import { sayForksShare } from '../services/backup/backup-retention.js';
+import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
+import { assertAgentMayTakeBackups } from '../services/policy/lineage-owner.js';
 import type { OutputFormat } from '../types/index.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { createGuidResolver, loadGuidMap } from '../utils/guid-resolver.js';
-import { resolveLineage } from './backup-storage-browse.js';
+import { personIsHere } from '../utils/person-here.js';
+import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
+import { assertNamesTheApp } from './backup-named.js';
+import { lineageOf, resolveLineage } from './backup-storage-browse.js';
 
 interface BackupRetentionPolicy {
   lineageGuid: string;
@@ -44,7 +52,7 @@ type RetentionKnobs = Omit<
   'lineageGuid' | 'streamId' | 'updatedAt' | 'pendingPolicy' | 'effectiveAt' | 'keepWithinSeconds'
 > & { keepWithinSeconds?: number | null };
 
-/** GET /backups/retention/preview, the dry run of the next sweep. */
+/** The result of the `retention-preview` job, the dry run of the next sweep. */
 interface BackupRetentionPreview {
   lineageGuid: string;
   policySource: RetentionPolicySource;
@@ -95,12 +103,14 @@ const KNOB_COLUMNS = [
 
 /**
  * The policy a repository is actually held to, with where it came from, read from the server's own
- * dry run so the answer is the one the sweep uses.
+ * dry run so the answer is the one the sweep uses. The server works it out as a background job.
  */
-function effectivePolicy(lineage: string): Promise<BackupRetentionPreview> {
-  return accountServerFetch<BackupRetentionPreview>(
-    `/account/api/v1/backups/retention/preview?lineage=${encodeURIComponent(lineage)}`
+async function effectivePolicy(lineage: string): Promise<BackupRetentionPreview> {
+  const job = await runAccountBackupJob<{ preview: BackupRetentionPreview }>(
+    '/account/api/v1/backups/retention/preview',
+    { lineageGuid: lineage }
   );
+  return job.preview;
 }
 
 /** The GFS knobs, in the order an operator thinks about them. */
@@ -184,6 +194,7 @@ function registerRetentionPreview(retention: Command): void {
   retention
     .command('preview')
     .argument('<repo-ref>', t('options.repoRef'))
+    .summary(t('commands.backup.retention.preview.descriptionShort'))
     .description(t('commands.backup.retention.preview.description'))
     .action(async (repoRef: string) => {
       try {
@@ -237,6 +248,7 @@ export function registerBackupSnapshots(backup: Command): void {
     .command('delete')
     .argument('<repo-ref>', t('options.repoRef'))
     .argument('<snapshot-id>', t('commands.backup.snapshots.snapshotIdArgument'))
+    .summary(t('commands.backup.snapshots.delete.descriptionShort'))
     .description(t('commands.backup.snapshots.delete.description'))
     .action(async (repoRef: string, snapshotId: string) => {
       try {
@@ -247,28 +259,51 @@ export function registerBackupSnapshots(backup: Command): void {
     });
 }
 
-/** Refuse an id that does not resolve inside the repository's own lineage. */
-async function assertSnapshotInRepo(
-  lineage: string,
-  snapshotId: string,
-  repoRef: string
-): Promise<void> {
-  // Ownership is one indexed lookup by id inside the lineage: the listing is capped at 500 rows, and an older id is not in it.
-  try {
-    await accountServerFetch(
-      `/account/api/v1/backups/snapshots/resolve?lineage=${encodeURIComponent(lineage)}&anchorSnapshotId=${encodeURIComponent(snapshotId)}`
-    );
-  } catch (error) {
-    if ((error as { status?: unknown } | null)?.status !== 404) throw error;
+/** Refuse an id that is not of this very repository: its lineage also has its forks, and apps that were restored from it. */
+async function assertSnapshotOfRepo(repoRef: string, snapshotId: string): Promise<void> {
+  await assertNamesTheApp(repoRef, { deletes: snapshotId });
+  const { repoKey } = await resolveRepoRefLocal(repoRef);
+  const repo = await configService.getRepository(repoKey);
+  if (!repo) throw new ValidationError(`Repository "${repoKey}" not found in this config.`);
+  const named = { lineage: lineageOf(repo), guid: repo.repositoryGuid };
+  const owner = await ownerOfSnapshot(named, snapshotId);
+  if (owner === 'own') return;
+  if (owner === 'none') {
     throw new ValidationError(
       t('commands.backup.snapshots.delete.notInRepo', { snapshot: snapshotId, name: repoRef })
     );
   }
+  const whose =
+    owner.text === undefined
+      ? `The account does not say whose backup ${snapshotId} is`
+      : `${snapshotId} is a backup of ${owner.text}, and not of "${repoKey}"`;
+  if (owner.key !== undefined) {
+    const instead = `If that one is meant, use its name: ${owner.key}`;
+    throw new ValidationError(`${whose}. Nothing was deleted. ${instead}`);
+  }
+  await confirmById(whose, snapshotId);
+}
+
+/** No name in the config leads to it, so the id has to do, and it has to come from a person. */
+async function confirmById(whose: string, snapshotId: string): Promise<void> {
+  if (!personIsHere()) {
+    throw new ValidationError(
+      `${whose}. Nothing was deleted. No name in this config leads to it, so a person has to run this at a terminal, and types the id once more`
+    );
+  }
+  const { askInput } = await import('../utils/prompt.js');
+  const typed = await askInput(
+    `${whose}. It may be in use by somebody with another config. To delete it, type its id:`,
+    /[\s\S]*/
+  );
+  if (typed !== snapshotId)
+    throw new ValidationError(`That is not the id ${snapshotId}. Nothing was deleted.`);
 }
 
 async function runSnapshotDelete(repoRef: string, snapshotId: string): Promise<void> {
-  const lineage = await resolveLineage(repoRef);
-  await assertSnapshotInRepo(lineage, snapshotId, repoRef);
+  await assertSnapshotOfRepo(repoRef, snapshotId);
+  // An agent gets here only with a backup of this very repository, also an early one that lies with those of its source.
+  await assertAgentMayTakeBackups(await resolveLineage(repoRef));
   const result = await accountServerFetch<{
     deleted: string[];
     delayed?: boolean;
@@ -383,6 +418,7 @@ export function registerBackupRetention(backup: Command): void {
   const retention = backup
     .command('retention')
     .argument('[repo-ref]', t('options.repoRef'))
+    .summary(t('commands.backup.retention.descriptionShort'))
     .description(t('commands.backup.retention.description'))
     .action(async (repoRef: string | undefined) => {
       try {
@@ -397,6 +433,7 @@ export function registerBackupRetention(backup: Command): void {
   retention
     .command('set')
     .argument('<repo-ref>', t('options.repoRef'))
+    .summary(t('commands.backup.retention.set.descriptionShort'))
     .description(t('commands.backup.retention.set.description'))
     .option('--keep-last <n>', t('commands.backup.retention.optionKeepLast'))
     .option('--keep-hourly <n>', t('commands.backup.retention.optionKeepHourly'))
@@ -409,6 +446,7 @@ export function registerBackupRetention(backup: Command): void {
     .action(async (repoRef: string, options: Record<string, string | undefined>) => {
       try {
         const { body, declared } = retentionSetBody(await resolveLineage(repoRef), options);
+        await assertAgentMayTakeBackups(String(body.lineageGuid));
         const result = await accountServerFetch<BackupRetentionResponse>(
           '/account/api/v1/backups/retention',
           { method: 'PUT', body }
@@ -416,6 +454,9 @@ export function registerBackupRetention(backup: Command): void {
         outputService.success(
           t('commands.backup.retention.set.success', { name: repoRef, count: String(declared) })
         );
+        if (!options.stream) {
+          sayForksShare([String(body.lineageGuid)], await configService.getCurrent());
+        }
         const format = getOutputFormat();
         if (format !== 'table') {
           outputService.print(result, format);
@@ -432,11 +473,13 @@ export function registerBackupRetention(backup: Command): void {
   retention
     .command('clear')
     .argument('<repo-ref>', t('options.repoRef'))
+    .summary(t('commands.backup.retention.clear.descriptionShort'))
     .description(t('commands.backup.retention.clear.description'))
     .option('--stream <id>', t('commands.backup.retention.optionStream'))
     .action(async (repoRef: string, options: { stream?: string }) => {
       try {
         const lineage = await resolveLineage(repoRef);
+        await assertAgentMayTakeBackups(lineage);
         const streamQuery = options.stream ? `&stream=${encodeURIComponent(options.stream)}` : '';
         const result = await accountServerFetch<BackupRetentionResponse>(
           `/account/api/v1/backups/retention?lineage=${encodeURIComponent(lineage)}${streamQuery}`,

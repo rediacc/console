@@ -1,0 +1,46 @@
+{
+  "command": "vscode serve stop",
+  "family": "lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "stop-server",
+      "titleKey": "console.animations.cmd.vscode-serve-stop.steps.stop-server.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repo": { "from": "args", "path": "target", "required": true },
+    "provider": { "from": "args", "path": "server-provider", "required": false },
+    "stopped": { "from": "machine-state", "path": "VSCODE_STOP.stopped", "required": true }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.vscode-serve-stop.badge.stopped",
+      "summaryKey": "console.animations.cmd.vscode-serve-stop.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.vscode-serve-stop.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Direct SSH script (TERM, wait up to 5s, then KILL), not a renet job: no executor legs and no step events, so the console draws the stage pending until the result line ends the run.",
+    "stopped=0 (nothing was running) is printed as a normal success line, so the end state cannot tell stopped from already stopped without parsing text."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/vscode-serve.ts:89",
+      "packages/cli/src/commands/vscode-serve.ts:101",
+      "packages/cli/src/services/core/vscode-server-remote.ts:344",
+      "packages/cli/src/services/core/vscode-server-remote.ts:352",
+      "packages/cli/src/services/core/vscode-server-remote.ts:359",
+      "packages/cli/src/services/core/vscode-server-remote.ts:363"
+    ]
+  }
+}

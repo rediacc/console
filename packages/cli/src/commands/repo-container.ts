@@ -33,7 +33,7 @@ import { setExitCode } from '../services/core/request-context.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
 import type { ExecuteOptions, ExecuteResult } from '../services/executor/types.js';
 import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
-import { assertCommandPolicy, CMD } from '../utils/command-policy.js';
+import { assertNotDedicatedWrapper } from '../utils/agent-guard.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
@@ -248,8 +248,10 @@ export function registerRepoContainerCommands(repo: Command): void {
       ) => {
         try {
           const { repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
-          await assertCommandPolicy(CMD.REPO_EXEC, repoKey);
           const container = resolveContainer(repoKey, machineName, kubeCluster, options.container);
+          // The command runs inside the container (renet hands it to `/bin/sh -c` there), so it is judged in the container context.
+          const command = cmd.map(shellQuote).join(' ');
+          assertNotDedicatedWrapper(command, 'container');
 
           const call: ExecuteOptions = {
             functionName: 'container_exec',
@@ -260,7 +262,7 @@ export function registerRepoContainerCommands(repo: Command): void {
               repository: repoKey,
               ...(container && { container }),
               // Quote EACH argv element, then join. renet hands this string to `/bin/sh -c` as one argv element (pkg/functions/commands/ container.go), so a bare join let the container's shell re-split it: `-- sh -c "echo A B"` arrived as `sh -c echo A B`, silently running something the operator never typed.
-              command: cmd.map(shellQuote).join(' '),
+              command,
               ...(options.user && { user: options.user }),
               ...(options.interactive && { tty: true }),
             },

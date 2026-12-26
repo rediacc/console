@@ -1,0 +1,116 @@
+---
+title: "Forkanje repozitorija"
+description: "Klonirajte celoten repozitorij (aplikacijo, podatkovno zbirko, datoteke) v nekaj sekundah. Poljubna velikost. Brez dodatnega diska."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 8
+language: sl
+sourceHash: "6811b8679315bca8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vadnica: forkanje repozitorija](/assets/tutorials/tutorial-forking.cast)
+
+# Forkanje repozitorija
+
+Forkajte celotno produkcijsko okolje (aplikacijo, podatkovno zbirko, konfiguracijske datoteke) v nekaj sekundah. Poljubna velikost. Brez dodatnega diska. Forkajte tolikokrat, kolikorkrat želite.
+
+Geslo: **klonirajte produkcijo, ne pokvarite ničesar.**
+
+## Pripravite nekaj, kar lahko izgubite
+
+Najprej delujoči aplikaciji dodajte datoteko, da lahko dokažete izolacijo forka. Odprite repozitorij v VS Code, nato v repozitoriju ustvarite označevalno datoteko:
+
+```bash
+rdc vscode connect my-app
+```
+
+```bash
+echo "Hello from production" > index.html
+```
+
+Zdaj ga forkajte.
+
+## Fork
+
+<TutorialStep number={1} />
+
+![Izvirnik se razveja v neodvisne klone](/img/tutorials/tutorial-forking/slide-1.svg)
+
+En ukaz. Kloniral je vse (aplikacijo, podatkovno zbirko, konfiguracijske datoteke), in to v nekaj sekundah. Če ga zaženete znova, dobite še en neodvisen klon.
+
+## Zakaj gre tako hitro?
+
+![Deljenje povezave do mape je enako hitro ne glede na velikost mape](/img/tutorials/tutorial-forking/slide-2.svg)
+
+Fork si nespremenjene podatke deli z izvirnikom, namesto da bi jih kopiral, zato velikost izvirnika ne vpliva na trajanje forka. Dodaten disk fork zasede šele, ko se spreminja.
+
+![1 GB, 100 GB, 1 TB. Vsakič isti čas.](/img/tutorials/tutorial-forking/slide-3.svg)
+
+Podobno je, kot če delite povezavo do mape: velikost ni pomembna. 1 GB, 100 GB, 1 TB. Vsakič isti čas.
+
+## Kaj je skupno, kaj je vaše
+
+![Veliko ogledal, eno sonce: skupna osnova, vaše spremembe so vaše](/img/tutorials/tutorial-forking/slide-4.svg)
+
+Izvirnik si predstavljajte kot nespremenljiv vir. Vaš fork se začne kot enak pogled nanj. Kar zapišete v fork, ostane v forku. Izvirnik se ne premakne, ne glede na to, koliko forkov kaže nanj.
+
+> Sonca ne morete držati, lahko pa ga držite v ogledalu.
+
+## Kaj pa, če se izvirnik pozneje spremeni?
+
+![Fork je zamrznjena fotografija; izvirnik teče naprej kot reka](/img/tutorials/tutorial-forking/slide-5.svg)
+
+Zdaj pomislite na posnetek. Ko forkate, izvirnik zamrznete v tistem trenutku. Izvirnik se spreminja naprej. Vaš fork ne.
+
+Če se izvirnik pozneje spremeni, vaš fork ostane, kjer je bil.
+
+> Reke ne morete držati, lahko pa jo držite na fotografiji.
+
+## Poraba diska ostane enaka
+
+![Pet forkov 100 GB velikega repozitorija, skupaj še vedno približno 100 GB](/img/tutorials/tutorial-forking/slide-6.svg)
+
+Zato se vaš disk ne napolni. Pet forkov 100 GB velikega repozitorija? Skupaj še vedno približno 100 GB. Prostor na disku porabi samo tisto, kar v posameznem forku spremenite.
+
+> Forkajte petkrat, če želite. Vaš disk tega niti ne bo opazil.
+
+## Česa forki *ne* podedujejo: skrivnosti repozitorija
+
+Fork je kopija diska izvirnika, zato je v forku tudi vse, kar produkcija hrani na disku: datoteka `.env`, ključ v konfiguracijski datoteki, geslo v nosilcu podatkovne zbirke. Česar fork ne podeduje, so [skrivnosti repozitorija](/sl/docs/repositories-secrets) (`rdc repo secret`): hranjene so ločeno od diska, zato fork začne s praznim seznamom skrivnosti. Produkcijske poverilnice, ki jih hranite tam, ostanejo pri produkciji, odhodni promet novega forka pa se začne s [pravilnikom za odhodni promet](/sl/docs/repositories-limits#fork-egress) `registry`. Vadnica [Upravljanje skrivnosti](/sl/docs/tutorial-managing-secrets) prestavi poverilnice z diska.
+
+## Preverite izolacijo
+
+Izpišite oba repozitorija skupaj:
+
+<TutorialStep number={2} />
+
+Videli boste, da `my-app` in `my-app:experiment` tečeta hkrati. V izvirniku je označevalna datoteka natanko tam, kjer ste jo pustili:
+
+<TutorialStep number={3} />
+
+Zdaj naredite uničujočo spremembo, vendar samo v forku:
+
+<TutorialStep number={4} />
+
+Vrnite se k izvirniku in preverite:
+
+<TutorialStep number={5} />
+
+Označevalna datoteka je še vedno tu, nedotaknjena. Spremembe forka so ostale v forku. Iste slike, ločena demona Docker, ločena datotečna sistema.
+
+## Pospravljanje
+
+Ko končate, fork preprosto izbrišite:
+
+<TutorialStep number={6} />
+
+Izvirnik ostane natanko tak, kot je bil. **Forkajte, preizkušajte, pokvarite, izbrišite.** Brez tveganja.
+
+---
+
+Naprej: [Izolacija forka v praksi](/sl/docs/tutorial-fork-isolation).

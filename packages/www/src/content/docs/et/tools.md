@@ -1,6 +1,6 @@
 ---
 title: "Tööriistad"
-description: "Failide sünkroonimine, terminali ligipääs, VS Code integratsioon ja CLI uuendused."
+description: "Sünkrooni faile, ava terminale, edasta porte tunneli kaudu ja ühenda VS Code masinate ja hoidlatega SSH kaudu."
 category: "Guides"
 tags:
   - cli
@@ -8,245 +8,102 @@ tags:
 subcategory: cli-tools
 order: 9
 language: et
-sourceHash: "87078fbf0b283224"
-sourceCommit: "b39f3ac8c45abda7c2352e34ec9c3305eda9e946"
+sourceHash: "ed4f3cb2dd242aa0"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Tööriistad
 
-Rediacc sisaldab nelja tööriista igapäevaseks tööks oma masinate ja repositooriumidega: failide sünkroonimine SSH üle, SSH-terminal, VS Code integratsioon ja CLI uuendused. Kõik neli töötavad SSH üle. Kaugmasinale ei pea installima agenti ega deemooni. Kui soovid graafilist kasutajaliidest, siis vaata teisele leheküljele.
+Need käsud katavad igapäevast tööd masinate ja hoidlatega: `repo sync` liigutab faile, `term` avab kestasid, `repo logs` ja `repo exec` jõuavad konteineriteni ning `vscode` avab redaktori. Kõik need töötavad SSH kaudu. CLI enda uuendused on lehel [Installimine](/et/docs/installation).
 
-## Failide sünkroonimine (sync)
+## Failide sünkroonimine
 
-Edasta faile oma tööjaama ja kaugrepositooriumi vahel, kasutades rsync üle SSH.
-
-### Failide üleslaadimine
-
-`--local` võtab vastu ühe või mitu teed. Iga tee võib olla fail või kataloog. Failid jõuavad asukohta `<remote>/<basename>`; kataloogi sisu ühineb asukohaga `<remote>/`. Ühe faili puhul eelista `--remote-file`, et määrata failile sihtkoha tee otsesõnu.
+`repo sync` kasutab rsync'i SSH kaudu. Kaugteed on suhtelised hoidla haakepunkti suhtes.
 
 ```bash
-# Kataloog (sisu ühineb kaugsisuga)
+# Directory contents merge into the remote directory
 rdc repo sync upload my-app --local ./src --remote /app/src
 
-# Üks fail, mis lisatakse kaugkataloogi (basename säilitatakse)
-rdc repo sync upload my-app --local ./config.yml --remote /app/conf
-
-# Üks fail, otsene sihtkoha tee
+# Single file with an explicit destination
 rdc repo sync upload my-app --local ./config.yml --remote-file /app/conf/config.yml
 
-# Mitu allikat ühes käsus
-rdc repo sync upload my-app --local a.yml b.yml ./assets --remote /app
-```
-
-`--remote` ja `--remote-file` on üksteist välistavad. `--remote-file` nõuab täpselt ühte `--local` teed, mis osutab failile.
-
-`--mirror` ei saa kombineerida faili allikaga; see kustutaks kaugkataloogis kõrvutised failid.
-
-### Failide allalaadimine
-
-Kataloogi puhul kasuta `--remote` (vaikimisi) või ühe faili puhul `--remote-file`. Kaks lippu on üksteist välistavad.
-
-```bash
-# Kataloog
+# Download a directory, or one file into an existing local directory
 rdc repo sync download my-app --remote /app/data --local ./data
+rdc repo sync download my-app --remote-file /app/conf/config.yml --local ./conf
 
-# Üks fail - --local peab olema olemasolev kataloog
-rdc repo sync download my-app --remote-file /app/conf/config.yml --local ./local-conf
 ```
 
-### Sünkroonimise oleku kontrollimine
-
-```bash
-rdc repo sync status my-app
-```
-
-### Valikud
+`--local` aktsepteerib üleslaadimisel mitut teed. `--remote` ja `--remote-file` välistavad teineteist ning `--remote-file` võtab täpselt ühe kohaliku faili.
 
 | Valik | Kirjeldus |
 |--------|-------------|
-| `-m, --machine <name>` | Sihtkohaks olev masin |
-| `<ref>` (positsiooniline) | Siht-hoidla viide: `name`, `name:tag`, valikuliselt `@machine` |
-| `--local <paths...>` | Üks või mitu kohaliku faili või kataloogi teed (üleslaadimine) või kohalik sihtkataloog (allalaadimine) |
-| `--remote <path>` | Kaugkataloog (suhteliselt repositooriumi ühenduspunktist) |
-| `--remote-file <path>` | Kaugfaili tee ühe faili üles- või allalaadimiseks (alternatiiv `--remote`-le) |
-| `--dry-run` | Kuva muutused eelvaatena ilma ülekandeta |
-| `--mirror` | Peegelda allikas sihtkohta, kustuta lisafailid (ainult kataloogi allikate puhul) |
+| `--dry-run` | Tee muudatuste eelvaade ülekandeta |
+| `--mirror` | Kustuta sihtkohas üleliigsed failid; ainult kataloogiallikad |
 | `--verify` | Kontrolli kontrollsummasid pärast ülekannet |
-| `--confirm` | Interaktiivne kinnitamine üksikasjaliku vaatega |
-| `--exclude <patterns...>` | Välista failimustrid |
-| `--skip-router-restart` | Jäta marsruuteri serveri taaskäivitamine toimingu järel vahele |
+| `--exclude <patterns...>` | Jäta sobivad teed vahele |
 
-## SSH-terminal (term)
-
-Ava interaktiivne SSH-seanss masinaga või repositooriumi keskkonda.
-
-### Lühisüntaks
-
-Kiireim viis ühenduse loomiseks:
-
-```bash
-rdc term connect server-1                    # Ühenda masinaga
-rdc term connect my-app             # Ühenda repositooriumiga
-```
-
-### Käsu käivitamine
-
-Käivita käsk ilma interaktiivset seanssi avamata:
-
-```bash
-rdc term connect server-1 -c "uptime"
-rdc term connect my-app -c "docker ps"
-```
-
-Repositooriumiga ühendamisel seadistatakse `DOCKER_HOST` automaatselt repositooriumi isoleeritud Dockeri soklile, nii et `docker ps` näitab ainult selle repositooriumi konteinereid.
-
-### Alamkäsk connect
-
-Alamkäsk `connect` teeb sama otseste lippudega:
+## Terminali avamine
 
 ```bash
 rdc term connect server-1
 rdc term connect my-app
+rdc term connect my-app -c "docker ps"
 ```
 
-### Konteineri toimingud
+Masina nimi avab kesta serveris. Hoidla nimi avab kesta hoidla liivakastis, kus `DOCKER_HOST` osutab hoidla enda deemonile, seega loetleb `docker ps` ainult selle konteinereid. `-c` käivitab ühe käsu ja väljub.
 
-Suhtle otse töötava konteineriga:
+## Konteineriteni jõudmine
 
 ```bash
-# Ava kest konteineri sees
-rdc repo exec my-app -c <container> -i -- bash
-
-# Vaata konteineri logisid
-rdc repo logs my-app -c <container>
-
-# Jälgi logisid reaalajas
 rdc repo logs my-app -c <container> --follow
-
-# Vaata konteineri statistikat
-rdc repo exec my-app -c <container> -i -- bash --container-action stats
-
-# Käivita käsk konteineris
 rdc repo exec my-app -c <container> -- ls -la
+rdc repo exec my-app -c <container> -i -- bash
 ```
 
-| Valik | Käsk | Kirjeldus |
-|--------|------|-------------|
-| `-c, --container <name>` | mõlemad | Sihtkonteiner repositooriumis |
-| `--lines <n>` | `repo logs` | Kuvatavate logiridade arv |
-| `-f, --follow` | `repo logs` | Jälgi logisid pidevalt |
-| `--timestamps` | `repo logs` | Lisa igale reale ajatempel |
-| `-i, --interactive` | `repo exec` | Hoia stdin avatuna (vajalik kesta jaoks) |
-| `-u, --user <user>` | `repo exec` | Käivita konkreetse kasutajana |
+Mõlemad käsud nimetavad konteineri lipuga `-c`. `repo logs` võtab ka `--lines <n>` ja `--timestamps`. `repo exec` võtab `-i`, et hoida stdin avatud, mida kest vajab, ja `-u <user>`.
 
-## VS Code integratsioon (vscode)
+Konteineri olek terves masinas tuleb käsust `rdc machine status server-1 --containers`.
 
-Ava kaugne SSH-seanss VS Code'is, eelkonfigureeritud õigete SSH seadetega.
+## Pordi edastamine
 
-### Repositooriumiga ühendamine
+```bash
+rdc repo tunnel my-app -c db --port 5432 --local 15432
+```
+
+Tunnel avab kohaliku pordi, mis jõuab konteinerini. Ilma `--port` tuvastab käsk ühe töötava konteineri pordi.
+
+## VS Code'i kasutamine
+
+Paigalda laiendus [Remote - SSH](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh) ja seejärel:
 
 ```bash
 rdc vscode connect my-app
 ```
 
-See käsk:
-1. Tuvastab sinu VS Code paigalduse
-2. Konfigureerib SSH-ühenduse failis `~/.ssh/config`
-3. Säilitab SSH-võtme seansiks
-4. Avab VS Code'i kaugneva SSH-ühendusega repositooriumi teele
+Käsk leiab VS Code'i, kirjutab SSH-seadistuse ja avab Remote SSH akna hoidla teel. Seotud käsud:
 
-### Konfigureeritud ühenduste loetlemine
-
-```bash
-rdc vscode list
-```
-
-### Ühenduste puhastamine
-
-```bash
-rdc vscode cleanup
-```
-
-Eemaldab VS Code'i SSH-konfiguratsioonid, mida enam ei vajata.
-
-### Konfiguratsiooni kontrollimine
-
-```bash
-rdc vscode check
-```
-
-Kontrollib VS Code'i paigaldust, Remote SSH laiendust ja aktiivseid ühendusi.
-
-> **Eeltingimus:** Paigalda VS Code'is laiendus [Remote - SSH](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh).
+`rdc vscode list` näitab loodud ühendusi, `rdc vscode cleanup` eemaldab need (`--all` iga ühe jaoks) ja `rdc vscode check` kontrollib VS Code'i ja laiendust.
 
 ### VS Code brauseris
 
-Kohalikku VS Code'i pole? Käivita redaktor repositooriumi liivakastist ja ava see mistahes brauseris:
+Ilma kohaliku VS Code'ita serveeri redaktor hoidla liivakasti seest ja ava see mis tahes brauseris:
 
 ```bash
 rdc vscode connect my-app --browser
 ```
 
-See käsk:
-1. Paigaldab avatud lähtekoodiga redaktoriserveri masinale ühe korra (kirjutuskaitstud jagatud tee, kontrollsummaga kinnitatud)
-2. Käivitab selle repositooriumi liivakastis, nii et failipuu, integreeritud terminal ja kõik alamprotsessid näevad täpselt seda, mida repositoorium näeb
-3. Avab SSH-tunneli kohalikule pordile ja käivitab sinu brauseri seanssipõhise tokeniga URL-iga
-
-Server jätkab tööd pärast tunneli sulgemist; uuesti ühendades kasutatakse seda uuesti. Halda seda käskudega:
-
-```bash
-rdc vscode serve status my-app
-rdc vscode serve stop my-app
-```
+Redaktori server paigaldatakse masinasse üks kord ja see töötab liivakastis, seega näevad failipuu ja terminal täpselt seda, mida hoidla näeb. SSH-tunnel ja seansipõhine URL avavad brauseri. Server töötab edasi pärast tunneli sulgemist, seega taasühendus kasutab seda uuesti. Halda seda käskudega `rdc vscode serve status my-app` ja `rdc vscode serve stop my-app`.
 
 | Valik | Kirjeldus |
 |--------|-------------|
 | `--no-open` | Prindi URL brauseri avamise asemel |
-| `--url-only` | Prindi täpselt üks URL-rida stdout-i (skriptimiseks) ja hoia tunnel avatuna |
-| `--local <port>` | Vali kohaliku tunneli port |
-| `--server-provider <id>` | Redaktoriserveri teostus: `openvscode` (vaikimisi) või `code-server` |
-| `--server-archive <file>` | Paigalda eellaaditud tarballi kaudu masinalt (internetiühendust pole vaja) |
+| `--url-only` | Prindi skriptidele üks URL-rida ja hoia tunnelit |
+| `--server-provider <id>` | `openvscode` (vaikimisi) või `code-server` |
+| `--server-archive <file>` | Paigalda masinas juba olevast tar-failist, ilma internetita |
 
-Töötab Linux, macOS, Windows või tahvelarvutist. Ainus kohalik nõue on brauser.
+## Seotud
 
-## CLI uuendused (update)
-
-Hoia `rdc` CLI ajakohane.
-
-### Uuenduste kontrollimine
-
-```bash
-rdc update --check-only
-```
-
-### Uuenduse rakendamine
-
-```bash
-rdc update
-```
-
-Uuendused laaditakse alla ja rakendatakse paigal. CLI valib automaatselt sinu platvormile (Linux, macOS või Windows) sobiva binaarfaili. Uus versioon jõustub järgmisel käivitamisel.
-
-### Tagasipööramine
-
-```bash
-rdc update --rollback
-```
-
-Pöördub tagasi eelmisele paigaldatud versioonile. Saadaval ainult pärast uuenduse rakendamist.
-
-### Uuenduse olek
-
-```bash
-rdc update --status
-```
-
-Kuvab praeguse versiooni, uuenduskanali ja automaatse uuendamise konfiguratsiooni.
-
-#### Väljalaskekanalid
-
-```bash
-rdc update --channel edge      # Pidevalt juurutatavad tootmisuuendused (vaikimisi)
-rdc update --channel stable    # Edutatud edge'ist pärast 7-päevast leotamist
-rdc update --status            # Kuva praegune kanal ja versiooni info
-```
+- [Repositooriumid](/et/docs/repositories)
+- [CLI ja serveriagent](/et/docs/cli-and-server-agent)
+- [Petuleht](/et/docs/rdc-cheat-sheet)
+- [Probleemide lahendamine](/et/docs/troubleshooting)

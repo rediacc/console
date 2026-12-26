@@ -1,0 +1,64 @@
+---
+/**
+ * ProductStage.astro's chip row: the recents' titles below 900px (above the frame), or the home hero's job chips at
+ * every width with the shown chat's result in one line under them (below the frame, under the player's step control:
+ * operator decision 2026-12-21). ProductStage's script binds the row (selecting, marking current, filling, holding).
+ */
+
+/** One chip: its chat, its words, and (job chips) its chat's result. */
+export interface StageChip {
+chat: string;
+title: string;
+template: string | undefined;
+result: string | undefined;
+resultTemplate: string | undefined;
+current: boolean;
+}
+
+interface Props {
+chips: readonly StageChip[];
+/** The row names jobs (the home hero): each chip fills as its chat plays, and the result line shows. */
+jobs: boolean;
+/** The row's accessible name, "Sample chats". */
+label: string;
+/** The result line's lead, "Result" (with `jobs`). */
+resultLabel?: string;
+}
+
+const { chips, jobs, label, resultLabel } = Astro.props;
+const firstResult = chips[0]?.result;
+---
+
+<nav class="rdui st-chips" aria-label={label} data-recents data-jobs={jobs ? '' : undefined}>
+  <ul class="st-chips__list">
+    {
+      chips.map((r) => (
+        <li>
+          <button
+            type="button"
+            class="st-chips__chip"
+            data-recent-chat={r.chat}
+            data-template={r.template}
+            data-result={r.result}
+            data-result-template={r.resultTemplate}
+            aria-current={r.current ? 'true' : undefined}
+          >
+            {jobs && <span class="st-chips__fill" aria-hidden="true" />}
+            {r.title}
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+{
+  jobs && firstResult && (
+    <p class="rdui st-result" aria-live="polite" aria-atomic="true">
+      <span class="st-result__label">{resultLabel}</span>
+      {/* Isolated: the chats are English on every locale, so a right-to-left page keeps the full stop at its end. */}
+      <bdi data-result-text>
+        {firstResult}
+      </bdi>
+    </p>
+  )
+}

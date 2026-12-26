@@ -15,14 +15,14 @@ import { describe, expect, it } from 'vitest';
 import {
   createDescriptionResolver,
   EXCLUDED_TOP_LEVEL,
-  loadLocale,
+  loadEnglish,
   walkContractCommands,
 } from '../../../scripts/lib/command-tree-lib.js';
 import { cli } from '../../cli.js';
 import { getMcpExclusions } from '../command-metadata.js';
 import { COMMAND_PLANES, getCommandPlane, isInteractiveCommand } from '../command-planes.js';
 
-const resolver = createDescriptionResolver(loadLocale('en'));
+const resolver = createDescriptionResolver(loadEnglish());
 const COMMANDS = walkContractCommands(cli, resolver);
 
 /** Every command path in the live tree, including non-runnable groups. */
@@ -92,7 +92,7 @@ describe('command plane coverage', () => {
     //
     // 160 -> 162 (machine 91 -> 93) in the w2b cluster batch: `repo canary`'s actionable parent became the real leaf `repo canary create` (net 0), and the two NEW `cluster snapshot create|list` leaves landed (R2-F13). Both reach a machine (the control node's group-snapshot bridge verbs), so both are machine-plane.
     //
-    // 162 -> 157 in the w2b subscription flatten (§5.11): `activation status`, `repo status`, `refresh activation`, `refresh repos`, `refresh repo` (5 leaves) collapse into `status [-m]` and `refresh [-m] [--repo]`. Their two parent nouns go with them. `subscription status` becomes machine-plane (its -m form SSHes), which is why machine only drops 93 -> 89 and other 21 -> 20.
+    // 162 -> 157 in the w2b subscription flatten (§5.11): `activation status`, `repo status`, `refresh activation`, `refresh repos`, `refresh repo` (5 leaves) collapse into `status [-m]` and `refresh [-m] [--repo]`. Their two parent nouns go with them. `plan status` becomes machine-plane (its -m form SSHes), which is why machine only drops 93 -> 89 and other 21 -> 20.
     //
     // 157 -> 162 (machine 89 -> 94) in the w2b datastore batch (#34): the family was a facade (init dispatched a renet verb that does not exist; fork/unfork were leaves whose whole body was a throw). It becomes the real 10-leaf surface over P1's named registry: create/list/status/attach/detach/fork/ snapshot create|list/resize/delete. All machine-plane: every one dispatches a
     // datastore_* bridge verb at the machine holding the pool.
@@ -111,10 +111,9 @@ describe('command plane coverage', () => {
     // plane, which is correct and deliberate: both only read-modify-write the local config and import no executor or SSH. The machine-plane default of the `backup` domain would have been a false claim. 166 -> 167, config 53 -> 54: the new `config current` leaf, a read-only config-plane command that reports the resolved server/channel/token state. 167 -> 170, machine 93 -> 94,
     // other 20 -> 22: the chunk-store backup reads. `backup verify` reaches a machine (backup_verify verb) so it keeps the backup domain's machine default; `backup usage` and `backup manifests` are account-tunnel reads (accountServerFetch), so `other` like `subscription`. 170 -> 171: `backup snapshot`, the chunk-store WRITE verb. 171 -> 174, other 22 -> 25: `backup retention` and
     // its `set`/`clear` children, the CLI half of retention enforcement, without which the policy was enforceable server-side but UNDECLARABLE. They are `other`
-    // for the same reason `usage` and `manifests` are: accountServerFetch
-    // against the control plane, never a machine. Inheriting the backup domain's machine default would have made them proxyCapable, offering the command that decides what gets DELETED for remote execution.
-    // 175 -> 177, other 25 -> 27: `config remote versions` and `config remote restore` (PLAN-config-sync-hardening T16) inherit `config remote`'s `other` plane: both talk to the config store on the account server, never a machine.
-    // 177 -> 178, other 27 -> 28: `subscription proxy-token` mints a proxy:exec token from this device's login against the account server, never a machine, so it inherits `subscription`'s `other` plane.
+    // for the same reason `usage` and `manifests` are: accountServerFetch against the control plane, never a machine. Inheriting the backup domain's machine default would have made them proxyCapable, offering the command that decides what gets DELETED for remote execution.
+    // 175 -> 177, other 25 -> 27: `vault versions` and `vault restore` (PLAN-config-sync-hardening T16) inherit `vault`'s `other` plane: both talk to the config store on the account server, never a machine.
+    // 177 -> 178, other 27 -> 28: `auth token` mints a proxy:exec token from this device's login against the account server, never a machine, so it inherits `subscription`'s `other` plane.
     //
     // 178 -> 179, machine 96 -> 97: `machine converge` restarts stale repo daemons on a machine, so it is a machine-plane leaf.
     //
@@ -123,7 +122,7 @@ describe('command plane coverage', () => {
     // 182 -> 176, config 54 -> 50, machine 100 -> 99, other 28 -> 27: `rdc storage` (list, add, remove, import, prune, browse) was deleted with the storage retirement.
     //
     // 176 -> 179, machine 99 -> 100, other 27 -> 29: `machine restart-services` rolls renet daemons on a machine, so it is a machine-plane leaf; `backup retention preview` and `backup snapshots delete` are accountServerFetch calls against the control plane, so `other` like their `retention` siblings.
-    // 179 -> 188, config 50 -> 57, machine 100 -> 101, other 29 -> 30: `config access add|remove|ranges|list` and `machine access set|remove|show` edit only the config (PLAN-ssh-key-source-ranges C1); `machine access push` rewrites the machine's authorized_keys, so it is machine-plane. `subscription proxy-token` (eff7c7dcd) mints a token against the account server, so it is `other`; its commit did not update this record.
+    // 179 -> 188, config 50 -> 57, machine 100 -> 101, other 29 -> 30: `config access add|remove|ranges|list` and `machine access set|remove|show` edit only the config (PLAN-ssh-key-source-ranges C1); `machine access push` rewrites the machine's authorized_keys, so it is machine-plane. `auth token` (eff7c7dcd) mints a token against the account server, so it is `other`; its commit did not update this record.
     //
     // 188 -> 189, machine 101 -> 102: `repo prune` classifies and reclaims a repository's Docker storage through renet on the machine.
     //
@@ -139,7 +138,7 @@ describe('command plane coverage', () => {
     //
     // 199 -> 203, machine 108 -> 109, other 34 -> 37: `backup immutability show`, `backup immutability set` and `backup undelete` (PLAN-backup-critical-tier N4) are accountServerFetch calls against the control plane, so `other`; `backup churn` (N5) drives the churn probe on a machine and keeps the backup domain's machine plane.
     //
-    // 203 -> 206, machine 109 -> 112: `repo permission grant`, `revoke` and `show` (PLAN-rediaccfile-unprivileged U10) reach a machine, where the repository's lifecycle grant lives.
+    // 203 -> 206, machine 109 -> 112: `repo privilege grant`, `revoke` and `show` (PLAN-rediaccfile-unprivileged U10) reach a machine, where the repository's lifecycle grant lives.
     //
     // 206 -> 207, machine 112 -> 113: `repo health` (PLAN-health-checks-local G3) runs the repositories' health() on a machine.
     //
@@ -148,19 +147,39 @@ describe('command plane coverage', () => {
     // 209 -> 210, machine 115 -> 116: `job dismiss` (PLAN-renet-restart-cycle-defects D4) forgets local job tickets; it carries the machine plane of the job domain.
     //
     // 210 -> 212, other 37 -> 39: `version` (build, channel and licence facts) and `legal` (the entity and the accepted Terms, read from the local state or the account server) never reach a machine.
-    // 212 -> 213, other 39 -> 40: `subscription register` starts the device-code authorisation against the account server, never a machine, so it inherits `subscription`'s `other` plane.
+    // 212 -> 213, other 39 -> 40: `auth register` starts the device-code authorisation against the account server, never a machine, so it inherits `subscription`'s `other` plane.
     //
-    // 213 -> 215, other 40 -> 42: `subscription notices` and `subscription retire` (PLAN-account-notices) go through the account server, so they take `subscription`'s `other` plane.
+    // 213 -> 215, other 40 -> 42: `notices` and `plan retire` (PLAN-account-notices) go through the account server, so they take `subscription`'s `other` plane.
     //
     // 215 -> 220, machine 116 -> 121: `rdc server install|status|upgrade|backup|licence` (PLAN-enterprise-tenants C7) all reach the machine over SSH.
     //
     // 220 -> 221, config 57 -> 58: `config import-machine` (PLAN-hostinger-to-bench Design 5) reads one config file and writes another on the workstation, never a machine, so it keeps the config domain's default plane.
-    // 221 -> 223, other 42 -> 44: `server bundle` (local docker, local files) and `server licence mint` (account server under the caller's login) reach no machine (PLAN-enterprise-tenants C11).
+    // 221 -> 223, other 42 -> 44: `server bundle` (local docker, local files) and `server cert mint` (account server under the caller's login) reach no machine (PLAN-enterprise-tenants C11).
     // 223 -> 225, machine 121 -> 123: `repo admin orphan list|delete` (worklist #48d790e1) read the machine's images and delete one through renet.
     // 225 -> 226, other 44 -> 45: `feedback report` files a report with the account service and reaches no machine (PLAN-rdc-feedback C3).
     // 226 -> 228, other 45 -> 47: `feedback list|show` read the account service and reach no machine (PLAN-rdc-feedback C4).
-    expect(COMMANDS.length).toBe(228);
-    expect(counts).toEqual({ config: 58, machine: 123, other: 47 });
+    // 228 -> 231, machine 123 -> 124, other 47 -> 49: `preview use|status` read and write the config, the installed rdc and the preview's public endpoints; `preview leave` also switches each touched server's renet back over SSH (PLAN-preview-signer C2, C3).
+    // 231 -> 230, other 49 -> 48: `vault master-password change` is deleted with the password key slot (PLAN-rmcp-policy-record K4, D39).
+    // 230 -> 231, other 48 -> 49: `completion` prints a shell script built from the contract and reaches no machine (PLAN-console-command-line CL12).
+    // 231 -> 236, other 49 -> 54: `incident status|export`, `forensics verify`, `repo flows` and `repo opens` read the account server's forensics API or a local evidence directory (PLAN-forensics-investigation FI7).
+    // 236 -> 239, machine 124 -> 125, other 54 -> 56: `forensics level` runs the forensics_level renet function on the machine; `incident declare|close` write the account record, and declare runs its machine steps as child rdc commands (PLAN-forensics-investigation FI8).
+    // 239 -> 241, machine 125 -> 127: `vscode expose|unexpose` run the repository_vscode_expose and repository_vscode_unexpose renet functions on the repository's machine (PLAN-vscode-browser-exposure V3).
+    // 241 -> 242, other 56 -> 57: `auth status` reads the local token and the active config and reaches no machine (PLAN-cli-vocabulary C1).
+    // 242 -> 246, machine 127 -> 128, other 57 -> 60: `advisory list|show|import` read the signed advisory feed and the locally imported feed files; `advisory check` runs the probe spec over the repository's Docker daemon (PLAN-ai-security-fixes-mobile CL1).
+    // 246 -> 250, machine 128 -> 132: `repo freeze|thaw` and `repo route switch|reset` run the repository_freeze, repository_thaw, repository_route_switch and repository_route_reset renet functions on the repository's machine (PLAN-ai-security-fixes-mobile RV3, RV4).
+    // 250 -> 251, machine 132 -> 133: `stack propose` reads the repository's containers through renet's container_list and container_exec (PLAN-ai-security-fixes-mobile SL2).
+    // 251 -> 257, config 58 -> 64: `config master-password set|change|remove` and `config seal status|on|off` read and write the local config file's seal and reach no machine (PLAN-config-sealed-local W5).
+    // 257 -> 258, other 60 -> 61: `plan redeem` calls the account server's redeem route with the login token and reaches no machine (PLAN-pricing-coupons CP3).
+    // 258 -> 259, other 61 -> 62: `plan upgrade` opens the portal Subscription page and reaches no machine (PLAN-pricing-billing-upgrade BU3).
+    // 259 -> 260, machine 133 -> 134: `machine enrol` logs in to the machine once and installs the trust line (PLAN-machine-access-approvals MA15).
+    // 260 -> 261, machine 134 -> 135: `repo import-check` reads a source machine over SSH with one fixed script (PLAN-comparison-import CM4).
+    // 261 -> 265, other 62 -> 66: `plan machines list|remove|undo|extra` ask the account server and reach no machine (PLAN-license-machines LM6).
+    // 265 -> 268, other 66 -> 69: `telemetry off|on|status` read and write one file of this device and reach no machine.
+    // 268 -> 269, machine 135 -> 136: `repo admin orphan adopt` reads the list of a machine for a disk without an entry.
+    // 269 -> 270, other 69 -> 70: `machine fingerprint` reads the host keys of an address that is in no config, so no machine of the config is reached.
+    // 270 -> 273, machine 136 -> 139: `repo exact-browse enable|disable|status` run the repository_exact_browse_* renet functions on the repository's machine (PLAN-backup-toc-exact-opt-in X2).
+    expect(COMMANDS.length).toBe(273);
+    expect(counts).toEqual({ config: 64, machine: 139, other: 70 });
   });
 
   it('records the interactive commands', () => {
@@ -173,12 +192,13 @@ describe('command plane coverage', () => {
       'config audit tail',
       'config edit',
       'config field rotate',
-      'config remote enable',
       'ops ssh',
+      'preview leave',
       'repo tunnel',
       'serve',
       'server install',
       'term connect',
+      'vault enable',
       'vscode connect',
     ]);
   });
@@ -214,13 +234,22 @@ describe('command plane coverage', () => {
     // 99 -> 101: `backup download` and `backup upload` are machine-plane and non-interactive; PROXY_EXCLUSIONS keeps them local.
     // 101 -> 104: `backup repair`, `backup check` and `backup toc-key sync` are machine-plane and non-interactive.
     // 104 -> 105: `backup churn` (PLAN-backup-critical-tier N5) is machine-plane and non-interactive; it holds no credential or token, so it needs no PROXY_EXCLUSIONS entry unless the lead rules that a multi-hour verb must stay local.
-    // 105 -> 108: the three `repo permission` leaves are machine-plane and non-interactive.
+    // 105 -> 108: the three `repo privilege` leaves are machine-plane and non-interactive.
     // 108 -> 109: `repo health` is machine-plane and non-interactive.
     // 109 -> 111: `repo repair` and `machine repair` are machine-plane and non-interactive.
     // 111 -> 112: `job dismiss` is machine-plane and non-interactive (it confirms only without --yes).
     // 112 -> 116: `server status|upgrade|backup|licence` are machine-plane and non-interactive; PROXY_EXCLUSIONS keeps them local (the caller's install record and keys).
     // 116 -> 118: `repo admin orphan list|delete` are machine-plane and non-interactive (delete confirms only without --yes).
-    expect(machineNonInteractive.length).toBe(118);
+    // 118 -> 119: `forensics level` runs the forensics_level renet function on the repository's machine (PLAN-forensics-investigation FI8).
+    // 119 -> 121: `vscode expose|unexpose` (PLAN-vscode-browser-exposure V3).
+    // 121 -> 122: `advisory check` runs the probe spec over the repository's Docker daemon (PLAN-ai-security-fixes-mobile CL1).
+    // 122 -> 126: `repo freeze|thaw` and `repo route switch|reset` (PLAN-ai-security-fixes-mobile RV3, RV4).
+    // 126 -> 127: `stack propose` (PLAN-ai-security-fixes-mobile SL2).
+    // 127 -> 128: `machine enrol` is machine-plane and non-interactive (MA15).
+    // 128 -> 129: `repo import-check` is machine-plane and non-interactive, and PROXY_EXCLUSIONS keeps it off the proxy (CM4).
+    // 129 -> 130: `repo admin orphan adopt`, which PROXY_EXCLUSIONS keeps off the proxy.
+    // 130 -> 133: `repo exact-browse enable|disable|status` are machine-plane and non-interactive (PLAN-backup-toc-exact-opt-in X2).
+    expect(machineNonInteractive.length).toBe(133);
   });
 
   it('plane and interactive entries all point at real commands', () => {

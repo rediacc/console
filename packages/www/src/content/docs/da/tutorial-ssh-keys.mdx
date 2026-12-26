@@ -1,0 +1,51 @@
+---
+title: "Konfiguration af SSH-nøgler"
+description: "Konfigurer din SSH-nøgle, så rdc kan forbinde til dine servere uden adgangskoder."
+category: "Tutorials"
+tags:
+  - getting-started
+  - security
+subcategory: essentials
+order: 2
+language: da
+sourceHash: "b1c8c8eec1b48d87"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Konfiguration af SSH-nøgler](/assets/tutorials/tutorial-ssh-keys.cast)
+
+# Konfiguration af SSH-nøgler
+
+Med SSH-nøgler kommer du ind på dine servere uden adgangskoder. Det er almindelig SSH, uafhængigt af `rdc`: Du genererer én nøgle på din bærbare og godkender den derefter på hver server.
+
+## Sådan virker det
+
+![Generér en nøgle, og godkend den på hver server](/img/tutorials/tutorial-ssh-keys/slide-1.svg)
+
+1. **Generér** en SSH-nøgle på din bærbare. Kun én gang.
+2. **Godkend** den på hver server med `ssh-copy-id`. Gentag for hver server.
+
+## Trin 1: Generér en nøgle
+
+Har du allerede en nøgle, du vil bruge, kan du springe videre. Ellers:
+
+<TutorialStep number={1} />
+
+`ed25519` er den moderne standard: lille, hurtig og bredt understøttet.
+
+## Trin 2: Godkend din første server
+
+<TutorialStep number={2} />
+
+Erstat `<user>` og `<server-ip>` med SSH-brugeren og IP-adressen på din server. Du bliver bedt om serverens adgangskode en sidste gang. Derefter er godkendelse med adgangskode ikke længere nødvendig.
+
+## Trin 3: Godkend eventuelle andre servere
+
+<TutorialStep number={3} />
+
+Gentag `ssh-copy-id` for hver maskine, du administrerer. Mere kræver SSH ikke. I den næste tutorial bruger `rdc` automatisk denne nøgle.
+
+---
+
+Næste: [Tilføj din første server](/da/docs/tutorial-add-server).

@@ -133,6 +133,12 @@ export const FINDING_TABLE = {
     description: 'no backup coverage is recorded for an autostart repository',
     fix: fix('bind-backup-strategy', 'operator-only'),
   },
+  'license.untracked': {
+    description: 'repositories on the machine that this config does not track',
+  },
+  'license.not-started': {
+    description: 'repositories that are not in use here and hold no license',
+  },
   'license.refresh-due': {
     description: 'repository licenses inside their refresh window',
     fix: fix('license-refresh', 'operator-only'),
@@ -184,6 +190,49 @@ export const FINDING_TABLE = {
     description: 'the ops-health Worker runs a target list other than the ops repository’s file',
     fix: fix('redeploy-ops-health', 'operator-only'),
   },
+  // Backup reports (source `backup`): read from the account server's backup stream status, coded by reason.
+  'backup.failed': {
+    description: 'the last scheduled backup run of a stream failed; its reason code names why',
+    fix: fix('run-backup', 'operator-only'),
+  },
+  'backup.missed': {
+    description: 'a backup stream reported no run inside its scheduled interval',
+    fix: fix('run-backup', 'operator-only'),
+  },
+  // Container failure read (source `forensics`): exit codes, restart counts and the last log lines stay in the sealed detail.
+  'container.exited': {
+    description: 'a container exited with a non-zero code and is not running',
+    fix: fix('restart-container', 'auto-safe'),
+  },
+  'container.oom-killed': {
+    description: 'a container was killed for running out of memory; its limit is the operator’s',
+  },
+  'service.stopped': {
+    description: 'a repository service is stopped while its repository is up',
+    fix: fix('restart-service', 'operator-only'),
+  },
+  'agent.stopped': {
+    description:
+      'the agent of a babysitter session or an unattended window stopped before its task completed',
+  },
+  // Advisories (source `advisory`): the exposure check's verdicts. No advisory code carries a fix: every strategy is asked.
+  'advisory.exposed': {
+    description: 'a container runs an affected version and the advisory’s trigger is reachable',
+  },
+  'advisory.vulnerable-unreachable': {
+    description: 'a container runs an affected version but the advisory’s trigger is not reachable',
+  },
+  'advisory.unknown': {
+    description:
+      'the exposure check could not settle whether a container is affected; never read as safe',
+  },
+  // Feedback (source `feedback`): a crash or a failed turn, offered as Share feedback; no model call before a click.
+  'feedback.crash': {
+    description: 'the executor crashed or the page raised an unhandled error',
+  },
+  'feedback.turn-failed': {
+    description: 'an AI turn ended in a failed run or an error',
+  },
 } as const satisfies Record<string, FindingRow>;
 
 export type FindingCode = keyof typeof FINDING_TABLE;
@@ -232,7 +281,7 @@ const OPERATOR_COMMANDS: Readonly<
     `rdc term connect ${m} -c 'sudo systemctl restart ${f.target?.unit ?? f.subject}'`,
   'run-backup': (_f, m) => `rdc backup status -m ${m}`,
   'bind-backup-strategy': (_f, m) => `rdc backup strategy bind <strategy> -m ${m}`,
-  'license-refresh': (_f, m) => `rdc subscription refresh -m ${m}`,
+  'license-refresh': (_f, m) => `rdc plan refresh -m ${m}`,
   'machine-setup': (_f, m) => `rdc machine setup ${m}`,
   'redeploy-ops-health': () => 'PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_ops_health',
 };

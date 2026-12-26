@@ -1,0 +1,116 @@
+---
+title: "Een repository forken"
+description: "Kloon een hele repository (app, database, bestanden) in enkele seconden. Elke grootte. Geen extra schijfruimte."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 8
+language: nl
+sourceHash: "6811b8679315bca8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: een repository forken](/assets/tutorials/tutorial-forking.cast)
+
+# Een repository forken
+
+Fork een complete productieomgeving (de app, de database, de configuratiebestanden) in enkele seconden. Elke grootte. Geen extra schijfruimte. Fork zo vaak u wilt.
+
+Het motto: **kloon productie, maak niets kapot.**
+
+## Maak iets aan dat u kunt verliezen
+
+Geef de draaiende app eerst een bestand, zodat u de isolatie van de fork kunt aantonen. Open de repo in VS Code en maak daarna in de repo een markeringsbestand aan:
+
+```bash
+rdc vscode connect my-app
+```
+
+```bash
+echo "Hello from production" > index.html
+```
+
+Fork de repo nu.
+
+## Forken
+
+<TutorialStep number={1} />
+
+![De bovenliggende repo waaiert uit in onafhankelijke klonen](/img/tutorials/tutorial-forking/slide-1.svg)
+
+Eén opdracht. Die heeft alles gekloond (de app, de database, de configuratiebestanden), en dat duurde enkele seconden. Voer die opnieuw uit en u krijgt nog een onafhankelijke kloon.
+
+## Waarom gaat het zo snel?
+
+![Een maplink delen gaat even snel, hoe groot de map ook is](/img/tutorials/tutorial-forking/slide-2.svg)
+
+Een fork deelt ongewijzigde gegevens met de bovenliggende repo in plaats van ze te kopiëren, dus de grootte van die repo heeft geen invloed op hoe lang het forken duurt. De fork neemt pas extra schijfruimte in naarmate hij verandert.
+
+![1 GB, 100 GB, 1 TB. Steeds dezelfde tijd.](/img/tutorials/tutorial-forking/slide-3.svg)
+
+Het is als het delen van een link naar een map: de grootte maakt niet uit. 1 GB, 100 GB, 1 TB. Steeds dezelfde tijd.
+
+## Wat gedeeld is en wat van u is
+
+![Veel spiegels, één zon: gedeelde basis, uw wijzigingen zijn van u](/img/tutorials/tutorial-forking/slide-4.svg)
+
+Zie de bovenliggende repo als een vaste bron. Uw fork begint als een identieke weergave ervan. Schrijf in de fork en de wijzigingen blijven in de fork. De bovenliggende repo verandert niet, hoeveel forks er ook naar wijzen.
+
+> U kunt de zon niet vasthouden, maar u kunt hem wel in een spiegel vasthouden.
+
+## En als de bovenliggende repo later verandert?
+
+![Een fork is een bevroren foto; de bovenliggende repo stroomt door als een rivier](/img/tutorials/tutorial-forking/slide-5.svg)
+
+Denk nu aan een snapshot. Als u forkt, bevriest u de bovenliggende repo op precies dat moment. Die repo gaat verder. Uw fork niet.
+
+Verandert de bovenliggende repo later, dan blijft uw fork zoals hij was.
+
+> U kunt een rivier niet vasthouden, maar u kunt hem wel op een foto vasthouden.
+
+## Het schijfgebruik blijft gelijk
+
+![Vijf forks van een repo van 100 GB, samen nog steeds ongeveer 100 GB](/img/tutorials/tutorial-forking/slide-6.svg)
+
+Daarom loopt uw schijf niet vol. Vijf forks van een repo van 100 GB? Nog steeds ongeveer 100 GB in totaal. U gebruikt alleen extra schijfruimte voor wat u in elke fork wijzigt.
+
+> Fork gerust vijf keer. Uw schijf merkt het niet eens.
+
+## Wat forks *niet* erven: geheimen per repo
+
+Een fork is een kopie van de schijf van de bovenliggende repo, dus alles wat productie op de schijf bewaart, staat ook in de fork: een `.env`-bestand, een sleutel in een configuratiebestand, een wachtwoord in een databasevolume. Wat de fork niet erft, zijn [geheimen per repo](/nl/docs/repositories-secrets) (`rdc repo secret`): die staan los van de schijf, dus een fork begint met een lege lijst geheimen. Inloggegevens voor productie die daar staan, blijven bij productie, en het uitgaande netwerk van een nieuwe fork begint met het [beleid voor uitgaand verkeer](/nl/docs/repositories-limits#fork-egress) `registry`. De tutorial [Geheimen beheren](/nl/docs/tutorial-managing-secrets) haalt inloggegevens van de schijf.
+
+## De isolatie controleren
+
+Toon beide repo's naast elkaar:
+
+<TutorialStep number={2} />
+
+U ziet `my-app` en `my-app:experiment` tegelijk draaien. In het origineel staat het markeringsbestand precies waar u het heeft achtergelaten:
+
+<TutorialStep number={3} />
+
+Voer nu een destructieve wijziging uit, maar alleen in de fork:
+
+<TutorialStep number={4} />
+
+Ga terug naar het origineel en controleer:
+
+<TutorialStep number={5} />
+
+Het markeringsbestand is er nog, onaangeroerd. De wijzigingen van de fork zijn in de fork gebleven. Dezelfde images, aparte Docker-daemons, aparte bestandssystemen.
+
+## Opruimen
+
+Bent u klaar, verwijder dan gewoon de fork:
+
+<TutorialStep number={6} />
+
+Het origineel blijft precies zoals het was. **Forken, experimenteren, dingen kapotmaken, verwijderen.** Geen risico.
+
+---
+
+Volgende: [Fork-isolatie in actie](/nl/docs/tutorial-fork-isolation).

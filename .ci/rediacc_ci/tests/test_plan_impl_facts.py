@@ -42,8 +42,6 @@ def test_differential_cached_answers_equal_the_per_call_answers(tmp_path):
     cache.parent.mkdir(parents=True, exist_ok=True)
     fresh = {s: wl_review.patch_id(repo, s) for s in shas}
     dates = {s: _git(repo, "log", "-1", "--format=%cI", s) for s in shas}
-    follow = tuple(_git(repo, "log", "--follow", "--name-only", "--format=", "--", "d.txt").split())
-    last = _git(repo, "rev-list", "-1", "HEAD", "--", "d.txt")
     for _pass in ("cold", "warm"):
         facts = PIF.Facts(repo, "closure-x")
         got = facts.patch_ids(
@@ -58,7 +56,6 @@ def test_differential_cached_answers_equal_the_per_call_answers(tmp_path):
                 facts.commit_date("date_c", s, lambda c: _git(repo, "log", "-1", "--format=%cI", c))
                 == dates[s]
             )
-        assert facts.follow("d.txt", last, lambda _rel: follow) == follow
         facts.save()
     warm = PIF.Facts(repo, "closure-x")
     assert warm.get("patch", shas[0]) == fresh[shas[0]], "the second pass must read the saved cache"
@@ -96,7 +93,6 @@ def test_stale_an_entry_under_another_closure_is_ignored(tmp_path):
                 "patch": {shas[0]: "f" * 40},
                 "date_c": {},
                 "date_a": {},
-                "follow": {},
             }
         )
     )
@@ -153,29 +149,6 @@ def test_a_commit_only_on_origin_main_resolves_and_dropping_origin_main_refuses_
     )
     assert not wl_planrec.resolve(repo, "commit", only_main)[0], (
         "MUTANT: without origin/main the commit must read unreachable"
-    )
-
-
-def test_a_damaged_follow_value_is_a_miss(tmp_path):
-    repo, _shas = _repo(tmp_path)
-    cache = pathlib.Path(repo) / PIF.CACHE_REL
-    cache.parent.mkdir(parents=True, exist_ok=True)
-    last = _git(repo, "rev-list", "-1", "HEAD", "--", "d.txt")
-    cache.write_text(
-        json.dumps(
-            {
-                "schema": PIF.SCHEMA,
-                "closure": "c",
-                "patch": {},
-                "date_c": {},
-                "date_a": {},
-                "follow": {"d.txt@" + last: "c.txt"},
-            }
-        )
-    )
-    facts = PIF.Facts(repo, "c")
-    assert facts.follow("d.txt", last, lambda _rel: ("c.txt",)) == ("c.txt",), (
-        "a string value must not read as one name per character"
     )
 
 

@@ -1,0 +1,781 @@
+/* The page /<lang>/availability. Logical properties only, for the right-to-left locale. */
+
+.av-page {
+  position: relative;
+  isolation: isolate;
+  padding-top: calc(var(--nav-top-offset, 3.5rem) + var(--space-8));
+  background: linear-gradient(180deg, var(--color-bg-alt) 0%, var(--color-bg) 40rem);
+  color: var(--color-text);
+}
+
+/* The world in one colour: a picture, not a map. It has no borders and says nothing about a country. */
+.av-page::before {
+  position: absolute;
+  inset-block-start: calc(var(--nav-top-offset, 3.5rem) + var(--space-10));
+  inset-inline: 0;
+  z-index: -1;
+  width: min(100%, 58rem);
+  aspect-ratio: 145 / 54;
+  margin-inline: auto;
+  background: var(--color-text-secondary);
+  mask:
+    url('/assets/images/world-dots.svg') center / contain no-repeat,
+    radial-gradient(ellipse 60% 80% at center, rgb(0 0 0 / 20%) 40%, #000 100%),
+    linear-gradient(transparent 8%, #000 30%, #000 60%, transparent 95%);
+  mask-composite: intersect;
+  opacity: 0.2;
+  content: '';
+}
+
+.av-page .av-breadcrumb {
+  --breadcrumb-margin-bottom: 0;
+}
+
+.av-page h1 {
+  max-width: var(--container-md);
+  margin: var(--space-8) auto 0;
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-tight);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* The choice needs JavaScript. html.js-anim is set before the first paint (BaseLayout), so nothing jumps. Without it the
+   list is the answer. */
+.av-live {
+  display: none;
+}
+
+.js-anim .av-live {
+  display: flex;
+  flex-direction: column;
+}
+
+.js-anim .av-page h1 {
+  margin-top: var(--space-5);
+}
+
+.av-answer {
+  padding: 0 0 var(--space-12);
+}
+
+.av-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--space-4);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+}
+
+.av-pick {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.av-pick select {
+  field-sizing: content;
+  max-width: min(100%, 34rem);
+  min-height: 3.5rem;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-5) var(--space-12);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-brand-primary);
+  text-overflow: ellipsis;
+  cursor: pointer;
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-brand-primary);
+  border-radius: var(--radius-md);
+  appearance: none;
+}
+
+.av-pick select:hover {
+  background: var(--color-brand-tint);
+}
+
+.av-pick optgroup,
+.av-pick option {
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  background: var(--color-bg-alt);
+}
+
+.av-pick .av-icon {
+  position: absolute;
+  inset-block-start: calc(50% - 0.625rem);
+  inset-inline-end: var(--space-4);
+  color: var(--color-brand-primary);
+  pointer-events: none;
+}
+
+.av-page :is(select, summary, .av-names a, .av-write):focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.av-guessed {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+/* Keeps its line, so that the page stands still when the guess comes. */
+.av-guessed[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+.av-said {
+  display: grid;
+  align-content: center;
+  min-height: 2.5rem;
+  margin-top: var(--space-2);
+}
+
+#av-headline {
+  max-width: var(--container-lg);
+  margin: 0 auto;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.av-reason {
+  max-width: var(--container-sm);
+  margin: var(--space-2) auto 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Not display: none, because some browsers then draw nothing where a mark is used. */
+.av-drawings {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.av-icon {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Four cards. One without a way in steps back into the page. */
+.av-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Until the first answer, so that nobody sees them change. The page shows them by itself when that takes too long. */
+.js-anim [data-waiting] :is(.av-cards, .av-legal) {
+  visibility: hidden;
+  animation: av-show 0s 2s forwards;
+}
+
+@keyframes av-show {
+  to {
+    visibility: visible;
+  }
+}
+
+.av-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--space-3);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.av-card h3 {
+  align-self: center;
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.av-mark {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-brand-primary);
+  background: color-mix(in srgb, var(--color-brand-primary) 12%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.av-mark .av-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.av-card > .av-state {
+  grid-column: 1 / -1;
+  margin-top: var(--space-4);
+  font-size: var(--font-size-lg);
+  line-height: var(--leading-tight);
+}
+
+.av-notes {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-2);
+  align-content: start;
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+}
+
+.av-notes p {
+  margin: 0;
+}
+
+.av-card > .btn {
+  grid-row: 4;
+  grid-column: 1 / -1;
+  margin-top: var(--space-5);
+  white-space: normal;
+}
+
+.av-write {
+  display: inline-flex;
+  grid-row: 4;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--touch-target-min);
+  margin-top: var(--space-5);
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.av-write:hover {
+  color: var(--color-brand-primary);
+}
+
+.av-card--off {
+  background: var(--color-bg);
+}
+
+.av-card--off .av-mark {
+  color: var(--color-text-secondary);
+  background: var(--color-interactive-hover);
+}
+
+/* Before a choice: as high as a card with a note and a button. */
+.av-card--blank {
+  min-height: 15rem;
+}
+
+.av-share {
+  display: grid;
+  grid-row: 4;
+  grid-column: 1 / -1;
+  gap: var(--space-3);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-tight);
+}
+
+.av-share .av-bar {
+  max-width: none;
+}
+
+/* The word carries the state, the mark helps the eye. */
+.av-state {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--color-brand-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.av-state--off {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+}
+
+.av-legal {
+  max-width: var(--container-lg);
+  margin: var(--space-6) auto 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* All countries, folded by region. The numbers and the answers share four columns. */
+.av-all {
+  --av-lines: 34rem;
+
+  padding: var(--space-16) 0;
+  background: var(--color-bg-alt);
+}
+
+.av-all h2 {
+  margin: 0;
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-tight);
+}
+
+.av-hint {
+  max-width: var(--container-sm);
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+}
+
+.av-columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.av-heads {
+  width: var(--av-lines);
+  margin-block: var(--space-6) var(--space-2);
+  margin-inline: auto var(--space-5);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+}
+
+.av-heads > span {
+  align-self: end;
+}
+
+.av-regions {
+  overflow: clip;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.av-region + .av-region {
+  border-top: 1px solid var(--color-border);
+}
+
+.av-region > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) var(--av-lines);
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  min-height: 4rem;
+  padding: var(--space-3) var(--space-5);
+  cursor: pointer;
+  list-style: none;
+}
+
+.av-region > summary::-webkit-details-marker {
+  display: none;
+}
+
+.av-region > summary:hover {
+  background: var(--color-interactive-hover);
+}
+
+.av-region > summary:focus-visible {
+  outline-offset: -2px;
+}
+
+.av-region > summary > :is(.av-icon, .av-columns) {
+  grid-row: 1 / span 2;
+}
+
+.av-region > summary > .av-columns {
+  grid-column: 3;
+}
+
+.av-region > summary > h3:has(+ .av-here:empty) {
+  grid-row: 1 / span 2;
+}
+
+.av-region > summary > .av-icon {
+  color: var(--color-text-secondary);
+  transition: transform var(--transition-duration-fast) var(--ease-standard);
+}
+
+.av-region[open] > summary > .av-icon {
+  transform: rotate(180deg);
+}
+
+.av-region h3 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.av-here {
+  grid-column: 2;
+  color: var(--color-brand-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.av-here:empty {
+  display: none;
+}
+
+.av-number {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-tight);
+}
+
+.av-number-line,
+.av-group dt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.av-bar {
+  height: 0.375rem;
+  max-width: 5.5rem;
+  overflow: hidden;
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+.av-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-brand-primary);
+  border-radius: inherit;
+}
+
+.av-groups {
+  background: var(--color-bg);
+}
+
+.av-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--av-lines);
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  padding-inline: calc(var(--space-5) + 1.25rem + var(--space-3)) var(--space-5);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.av-who + .av-who {
+  margin-top: var(--space-4);
+}
+
+.av-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.av-names > [aria-hidden] {
+  color: var(--color-text-secondary);
+}
+
+.av-names [data-country] {
+  position: relative;
+  display: inline-block;
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-normal);
+  text-decoration: none;
+}
+
+.av-names a:hover {
+  color: var(--color-brand-primary);
+  text-decoration: underline;
+}
+
+.av-names a[aria-current] {
+  color: var(--color-brand-primary);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.av-reasons {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  list-style: none;
+}
+
+.av-reasons b {
+  font-weight: var(--font-weight-medium);
+}
+
+.av-group dl {
+  align-content: start;
+  margin: 0;
+}
+
+.av-group dd {
+  margin: 0;
+}
+
+.av-group .av-state {
+  gap: var(--space-1);
+  align-items: start;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25rem;
+}
+
+.av-group .av-state .av-icon {
+  width: 1rem;
+  height: 1.25rem;
+}
+
+@media (max-width: 64rem) {
+  .av-all {
+    --av-lines: 26rem;
+  }
+
+  .av-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .av-columns {
+    gap: var(--space-2);
+  }
+}
+
+@media (max-width: 48rem) {
+  .av-page {
+    padding-top: calc(var(--nav-top-offset, 3.5rem) + var(--space-5));
+  }
+
+  .js-anim .av-page h1 {
+    margin-top: var(--space-3);
+  }
+
+  .av-reason {
+    font-size: var(--font-size-base);
+  }
+
+  .av-all {
+    padding: var(--space-12) 0;
+  }
+
+  .av-heads {
+    display: none;
+  }
+
+  .av-regions {
+    margin-top: var(--space-5);
+  }
+
+  .av-region > summary {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding-inline: var(--space-4);
+  }
+
+  .av-region > summary > .av-columns {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    margin-top: var(--space-2);
+    gap: var(--space-1);
+  }
+
+  .av-number-line,
+  .av-group dt {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    white-space: normal;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    line-height: var(--leading-tight);
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  .av-number {
+    grid-template-rows: 1fr auto auto;
+    font-size: var(--font-size-xs);
+  }
+
+  .av-group {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: var(--space-4);
+  }
+
+  .av-names li {
+    padding-block: var(--space-1);
+  }
+
+  /* The answer first: the names can be many. */
+  .av-group dl {
+    grid-row: 1;
+  }
+
+  .av-group dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-4);
+  }
+}
+
+@media (max-width: 37.5rem) {
+  .av-page h1 {
+    font-size: var(--font-size-xl);
+  }
+
+  .av-ask {
+    flex-direction: column;
+    margin-top: var(--space-2);
+    font-size: var(--font-size-base);
+  }
+
+  .av-pick,
+  .av-pick select {
+    width: 100%;
+    max-width: none;
+  }
+
+  .av-pick select {
+    min-height: 3rem;
+    font-size: var(--font-size-xl);
+  }
+
+  /* Two lines, because many languages need them. */
+  .av-said {
+    min-height: 3.75rem;
+  }
+
+  #av-headline {
+    font-size: 1.375rem;
+  }
+
+  /* Below the cards, where it takes no room from the answer. */
+  .av-guessed {
+    order: 1;
+  }
+
+  .av-guessed[hidden] {
+    display: none;
+  }
+
+  /* Title and state share the line beside the mark, so that the four answers stay close together. */
+  .av-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .av-card--blank {
+    min-height: 0;
+  }
+
+  .av-card {
+    grid-template-rows: auto;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .av-mark {
+    grid-row: 1 / span 2;
+    align-self: center;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .av-card h3 {
+    align-self: end;
+  }
+
+  .av-card > :is(.av-state, .av-share) {
+    grid-column: 2;
+    margin-top: 0;
+    font-size: var(--font-size-base);
+  }
+
+  .av-share {
+    grid-row: 2;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+
+  .av-notes--extra {
+    display: none;
+  }
+
+  .av-card > .btn {
+    grid-row: auto;
+    min-height: var(--touch-target-min);
+    margin-top: var(--space-3);
+    padding-block: var(--space-2);
+  }
+
+  .av-write {
+    grid-row: auto;
+    margin-top: 0;
+    margin-bottom: calc(var(--space-2) * -1);
+    font-size: var(--font-size-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .av-region > summary > .av-icon {
+    transition: none;
+  }
+}
+
+/* The resellers of a country, each on its own line. */
+.av-resellers {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.av-resellers a {
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

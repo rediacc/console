@@ -1,0 +1,61 @@
+---
+title: "VS Code in uw browser"
+description: "Open een volledige VS Code op elke repository vanuit elke browser, zonder lokale installatie, en zie hoe de kernelsandbox die binnen de repository houdt."
+category: "Tutorials"
+tags:
+  - cli
+  - containers
+subcategory: essentials
+order: 7
+language: nl
+sourceHash: "5a63146d9e6ee422"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: VS Code in your browser](/assets/tutorials/tutorial-vscode-browser.cast)
+
+# VS Code in uw browser
+
+Werkt u liever in een editor dan in een terminal? Eén opdracht biedt een volledige VS Code aan vanuit de sandbox van uw repository, bereikbaar vanuit elke browser: Linux, macOS, Windows, zelfs een tablet. U hoeft lokaal niets te installeren.
+
+## Zo werkt het
+
+![The editor lives in the sandbox](/img/tutorials/tutorial-vscode-browser/slide-1.svg)
+
+De editor draait niet op uw laptop. Hij draait **binnen de sandbox van de repository** op de server, en uw browser bereikt hem via een SSH-tunnel. De bestandsboom, de ingebouwde terminal en alles wat u daaruit start, zien precies wat de repository ziet, en niets anders.
+
+## Stap 1: verbinden
+
+<TutorialStep number={1} />
+
+Bij de eerste verbinding wordt de opensource-editorserver op de machine geïnstalleerd (gecontroleerd met een checksum, alleen-lezen gedeeld). Daarna gebruiken nieuwe verbindingen de al draaiende server.
+
+U kunt de server op elk moment beheren:
+
+```bash
+rdc vscode serve status my-app
+rdc vscode serve stop my-app
+```
+
+## Stap 2: in de browser werken
+
+Maak mappen en bestanden, bewerk ze en sla ze op. Alles komt rechtstreeks in de repository terecht. De ingebouwde terminal werkt ook en valt onder dezelfde sandbox als `rdc term`.
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Stap 3: de muren zijn echt
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+De weigeringen komen van de kernel, niet van configuratie. Alles wat binnen de sandbox draait (editors, terminals, buildtools, AI-agents) stopt bij de muren van de repository.
+
+> **Lokale VS Code?** `rdc vscode connect my-app` (zonder `--browser`) opent dezelfde repository in uw geïnstalleerde VS Code via Remote-SSH.
+
+---
+
+Volgende: [Een repository forken](/nl/docs/tutorial-forking).

@@ -1,6 +1,6 @@
 ---
 title: "Migration en direct"
-description: "Déplacez un dépôt en cours d'exécution, conteneurs, base de données et mémoire de processus inclus, vers une autre machine avec une seule commande et un temps d'arrêt minimal."
+description: "Déplacez un dépôt en cours d'exécution, conteneurs et base de données inclus, vers une autre machine avec une seule commande et une courte interruption."
 category: "Tutorials"
 tags:
   - migration
@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: fr
-sourceHash: "b5880d0a3b9ea59a"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "02d49a06a05cba6a"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,25 +18,29 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Migration en direct
 
-Les serveurs se remplacent : le matériel vieillit, les fournisseurs changent, les régions évoluent. `rdc repo migrate` déplace un dépôt en cours d'exécution vers une autre machine avec une seule commande, et avec `--checkpoint` même la mémoire de processus fait le voyage. L'application de démonstration, `pulse`, maintient un compteur en RAM ; après le déplacement, il continue de compter au lieu de repartir de zéro.
+> `--checkpoint` n'est pas accepté dans cette version. L'application démarre à partir de son disque. La vidéo montre une version antérieure et dit que la mémoire est transférée elle aussi : désormais, l'application redémarre sur la nouvelle machine et sa mémoire n'est pas transférée.
+
+Les serveurs se remplacent : le matériel vieillit, les fournisseurs changent, les régions évoluent. `rdc repo migrate` déplace un dépôt vers une autre machine avec une seule commande. L'application de démonstration, `pulse`, maintient un compteur en RAM et écrit ses battements dans une base de données.
 
 ## Comment ça se déplace
 
 ![Deux phases, temps d'arrêt minimal](/img/tutorials/tutorial-live-migration/slide-1.svg)
 
-La première phase copie l'essentiel pendant que l'application continue de tourner. La deuxième phase capture les processus en direct (CRIU, pour les conteneurs étiquetés `rediacc.checkpoint=true`), transporte le delta final plus l'état des processus, et reprend tout sur la nouvelle machine. Le temps d'arrêt correspond au delta, pas aux données.
+La première copie se fait pendant que l'application tourne. Ensuite l'application s'arrête, les changements survenus depuis suivent, et elle démarre sur la nouvelle machine. L'interruption comprend l'arrêt de l'application, cette dernière copie et le démarrage sur la nouvelle machine, généralement de quelques secondes à quelques minutes. La première copie n'en fait pas partie.
 
-## Étape 1 : La preuve, un compteur en RAM
+## Étape 1 : Un compteur en RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
-`memory counter=6` et il monte, un battement toutes les cinq secondes. Le compteur vit uniquement en mémoire de processus. Si le processus redémarrait, il repartirait de un.
+Dans l'enregistrement, le compteur monte jusqu'à 5, un battement toutes les cinq secondes. Il vit uniquement en mémoire de processus : quand le processus redémarre, il commence à un.
 
-## Étape 2 : Migrer, en direct
+## Étape 2 : Migrer le dépôt
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
-La sortie raconte le déplacement : la première phase transfère les 2 Go en volume pendant que la source reste en ligne, puis la ligne de bascule affiche le `DOWNTIME` réel : quelques dizaines de mégaoctets et environ vingt secondes, pour un dépôt de deux gigaoctets.
+La sortie montre la première copie de 2 Go pendant que la source reste en ligne, puis l'interruption : l'application s'arrête, les changements survenus depuis suivent, et elle démarre sur la nouvelle machine. La ligne `Downtime` à la fin compte jusqu'à ce que les dernières données soient arrivées, et non jusqu'à ce que l'application tourne à nouveau.
 
 ## Étape 3 : Vérifier la nouvelle destination
 
@@ -48,15 +52,14 @@ Sur la cible, `pulse` est monté, Docker est actif, les conteneurs tournent.
 
 <TutorialStep number={4} />
 
-La source liste toujours le dépôt, mais honnêtement : non monté, pas de Docker, zéro conteneur. Rien ne tourne plus là-bas. L'image est conservée exprès comme base pour le prochain [transfert delta](/fr/docs/tutorial-delta-transfer), de sorte qu'un prochain push retour soit bon marché.
+Plus rien ne tourne sur la source : non monté, pas de Docker, zéro conteneur. La ligne qui reste, avec un GUID en guise de nom, n'est pas l'application. C'est la base du prochain [transfert delta](/fr/docs/tutorial-delta-transfer), de sorte qu'un push retour ultérieur soit bon marché.
 
-## Étape 5 : Le compteur a continué de compter
+## Étape 5 : L'application sur la nouvelle machine
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 
-`memory counter=17`, puis 18, 19, 20... Il a repris exactement là où le checkpoint l'avait figé, au lieu de repartir de un. C'est la mémoire de processus qui fait le voyage ; l'application n'a jamais remarqué qu'elle avait changé de machine.
-
-> Sans `--checkpoint`, migrate déplace quand même le disque et les conteneurs ; ils redémarrent à zéro sur la cible au lieu de reprendre en vol.
+Dans l'enregistrement, le compteur reprend à 17, parce que cette version déplaçait aussi la mémoire. Désormais, l'application démarre à partir de son disque : le compteur recommence à un, et la base de données contient tous les battements d'avant le déplacement.
 
 ---
 

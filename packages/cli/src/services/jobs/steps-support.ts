@@ -19,6 +19,13 @@ export interface StepContext {
   finishedAt?: string;
   /** The job's exit code, when the observer read it. */
   exitCode?: number;
+  /**
+   * The command that planned the step runs it, now. Absent for whoever finds the step later: `rdc job wait`, the
+   * finished-while-away notice, or a second try. See step-guards.ts.
+   */
+  own?: boolean;
+  /** Somebody has claimed the step before and did not finish it. */
+  retried?: boolean;
   /** The `step_done` names the observer saw in the job's stream; undefined when it saw no stream from the start. */
   markers?: readonly string[];
 }
@@ -31,8 +38,22 @@ export interface StepDefinition {
   /** The param keys a plan may carry. Anything else is dropped at plan time. */
   params: readonly string[];
   needsOutput?: boolean;
+  /** It cannot be decided without the job's log, so whoever finds it later reads that first (run-job.ts). */
+  needsLog?: boolean;
   load(): Promise<StepHandler>;
 }
+
+/**
+ * A guarded step is stored under another name. Two versions of rdc may share the tickets of a workstation and of a machine, and
+ * one from before the guards does not know this name, so it leaves the step to a newer one.
+ */
+const GUARDED_SUFFIX = '-guarded';
+
+export const guardedName = (step: string): string => `${step}${GUARDED_SUFFIX}`;
+
+/** The registry's name of a stored step. */
+export const stepNameOf = (stored: string): string =>
+  stored.endsWith(GUARDED_SUFFIX) ? stored.slice(0, -GUARDED_SUFFIX.length) : stored;
 
 /** One planned step, as `job start --steps` takes it. */
 export interface SpoolStep {
@@ -52,9 +73,10 @@ export interface PlannedStep {
 
 /** Drops one member record; only removeMachine's MachineNotFoundError is benign, any other failure leaves the record behind and must surface. */
 export async function removeMemberRecord(member: string): Promise<void> {
-  const { configService, MachineNotFoundError } = await import('../config/config-resources.js');
+  const { MachineNotFoundError } = await import('../config/config-resources.js');
+  const { removeMachineAndPlace } = await import('../account/licensed-machines.js');
   try {
-    await configService.removeMachine(member);
+    await removeMachineAndPlace(member);
   } catch (error) {
     if (!(error instanceof MachineNotFoundError)) throw error;
   }

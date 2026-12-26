@@ -2,6 +2,7 @@ import type { RepositoryConfig } from '@rediacc/shared/config-schema';
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
+import { isPrePromote } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
@@ -22,15 +23,38 @@ import { parseRepositoryListOutput } from './repo-list-parser.js';
  * config is the ref store (branches/head/headCommit + commitParent lineage).
  */
 
-interface RepoEntry {
+export interface RepoEntry {
   name: string;
   config: RepositoryConfig;
 }
 
-/** All GUIDs directly referenced by a ref (branch tips + HEAD + headCommit). */
-function refRoots(repos: RepoEntry[]): Set<string> {
+/** The family part of a flat `name:tag` key. */
+function familyOf(name: string): string {
+  const idx = name.indexOf(':');
+  return idx === -1 ? name : name.slice(0, idx);
+}
+
+/**
+ * A commit object is the record `repo commit` registers under its own GUID
+ * (`recordRepoCommit`, services/jobs/steps-conversions-repo.ts): its family name
+ * IS its GUID. Every other record, an immutable `repo fork --immutable` tag such
+ * as `nextcloud:pre-cve-20261120` included, is a repository the operator named
+ * and `repo list` shows, so gc never collects it. A commit that was promoted keeps
+ * its family name and can keep its mark, but it holds what production held before:
+ * only its tag says so.
+ */
+function isCommitObject({ name, config }: RepoEntry): boolean {
+  return (
+    config.immutable === true && familyOf(name) === config.repositoryGuid && !isPrePromote(name)
+  );
+}
+
+/** Every GUID gc starts from: each named repository, plus each branch tip, HEAD and headCommit. */
+function reachabilityRoots(repos: RepoEntry[]): Set<string> {
   const roots = new Set<string>();
-  for (const { config } of repos) {
+  for (const entry of repos) {
+    const { config } = entry;
+    if (!isCommitObject(entry)) roots.add(config.repositoryGuid);
     for (const tip of Object.values(config.branches ?? {})) roots.add(tip);
     if (config.head) roots.add(config.head);
     if (config.headCommit) roots.add(config.headCommit);
@@ -38,21 +62,63 @@ function refRoots(repos: RepoEntry[]): Set<string> {
   return roots;
 }
 
-/** Closure over commitParent from the ref roots: every commit still reachable. */
+/** Closure from the roots over the lineage (commitParent, parentGuid, grandGuid): every object still reachable. */
 function reachableCommits(repos: RepoEntry[]): Set<string> {
-  const byGuid = new Map<string, RepositoryConfig>();
-  for (const { config } of repos) byGuid.set(config.repositoryGuid, config);
+  const byGuid = new Map<string, RepositoryConfig[]>();
+  for (const { config } of repos) {
+    const same = byGuid.get(config.repositoryGuid) ?? [];
+    same.push(config);
+    byGuid.set(config.repositoryGuid, same);
+  }
 
   const reachable = new Set<string>();
-  const queue = [...refRoots(repos)];
+  const queue = [...reachabilityRoots(repos)];
   while (queue.length > 0) {
     const guid = queue.pop();
     if (!guid || reachable.has(guid)) continue;
     reachable.add(guid);
-    const parent = byGuid.get(guid)?.commitParent;
-    if (parent) queue.push(parent);
+    for (const config of byGuid.get(guid) ?? []) {
+      for (const next of [config.commitParent, config.parentGuid, config.grandGuid]) {
+        if (next) queue.push(next);
+      }
+    }
   }
   return reachable;
+}
+
+/** Candidates: commit objects present on the machine, unmounted (a mounted object is in use), and unreachable. A working fork is never immutable, and a named immutable fork is a root, so neither is ever one. */
+export function gcCandidates(
+  repos: RepoEntry[],
+  present: Map<string, { mounted: boolean }>
+): RepoEntry[] {
+  const reachable = reachableCommits(repos);
+  return repos.filter((r) => {
+    const guid = r.config.repositoryGuid;
+    const obj = present.get(guid);
+    return isCommitObject(r) && obj !== undefined && !obj.mounted && !reachable.has(guid);
+  });
+}
+
+/**
+ * The fail-closed check: the names of every repository `repo list` shows that a
+ * candidate would delete. A candidate that is not a commit object, or whose GUID
+ * a named repository also carries, means gc's view and the repository list
+ * disagree, and gc deletes nothing rather than trusting its own count.
+ */
+export function gcViewDisagreement(candidates: RepoEntry[], repos: RepoEntry[]): string[] {
+  const named = new Map<string, string[]>();
+  for (const entry of repos) {
+    if (isCommitObject(entry)) continue;
+    const names = named.get(entry.config.repositoryGuid) ?? [];
+    names.push(entry.name);
+    named.set(entry.config.repositoryGuid, names);
+  }
+  const clash = new Set<string>();
+  for (const c of candidates) {
+    if (!isCommitObject(c)) clash.add(c.name);
+    for (const n of named.get(c.config.repositoryGuid) ?? []) clash.add(n);
+  }
+  return [...clash].sort((a, b) => a.localeCompare(b));
 }
 
 /**
@@ -169,6 +235,22 @@ function assertListSafePath(path: string): void {
   }
 }
 
+/**
+ * Name what promotes have left on the machine. gc keeps it, and it takes space until a person deletes it. Each command has
+ * the whole name: without the part after the colon it would mean the live app.
+ */
+function sayPrePromotes(repos: RepoEntry[], present: Map<string, { mounted: boolean }>): void {
+  const names = repos
+    .filter(({ name, config }) => isPrePromote(name) && present.has(config.repositoryGuid))
+    .map(({ name }) => name);
+  if (names.length === 0) return;
+  outputService.info(
+    `Kept, since a promote saved what production held before in them. To delete one that is not needed any more:\n${names
+      .map((name) => `  rdc repo delete ${name}`)
+      .join('\n')}`
+  );
+}
+
 /** repo gc -m <machine> [--apply], delete unreachable immutable commits. */
 async function handleGc(options: {
   machine: string;
@@ -177,16 +259,17 @@ async function handleGc(options: {
 }): Promise<void> {
   try {
     const repos = await configService.listRepositories();
-    const reachable = reachableCommits(repos);
     const present = await machineObjects(options.machine, repos);
+    const candidates = gcCandidates(repos, present);
 
-    // Candidates: immutable commits, present on the machine, unreachable from any ref, and not currently mounted (a mounted object is in use). Working forks are never immutable, so they are excluded by construction.
-    const candidates = repos.filter((r) => {
-      const guid = r.config.repositoryGuid;
-      const obj = present.get(guid);
-      return r.config.immutable && obj && !obj.mounted && !reachable.has(guid);
-    });
+    const clash = gcViewDisagreement(candidates, repos);
+    if (clash.length > 0) {
+      throw new ValidationError(
+        t('commands.repo.gc.viewDisagrees', { count: clash.length, repos: clash.join(', ') })
+      );
+    }
 
+    sayPrePromotes(repos, present);
     if (candidates.length === 0) {
       outputService.success(t('commands.repo.gc.nothing', { machine: options.machine }));
       return;
@@ -303,9 +386,9 @@ async function reportFsck(
   const reachable = reachableCommits(repos);
 
   const dangling = findDanglingRefs(repos, present);
-  // Orphan objects: an immutable commit present on the machine that no ref reaches.
+  // Orphan objects: a commit object present on the machine that nothing reaches (a named immutable fork is a repository, never an orphan).
   const orphans = repos
-    .filter((r) => r.config.immutable && present.has(r.config.repositoryGuid))
+    .filter((r) => isCommitObject(r) && present.has(r.config.repositoryGuid))
     .filter((r) => !reachable.has(r.config.repositoryGuid))
     .map((r) => r.config.repositoryGuid);
 

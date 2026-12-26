@@ -1,0 +1,105 @@
+{
+  "aliyun/alicloud": ["image_id", "key_name", "launch_template_id", "password", "user_data"],
+  "anexia-it/anxcloud": [
+    "password",
+    "script",
+    "ssh_key",
+    "template",
+    "template_build",
+    "template_id",
+    "template_type"
+  ],
+  "bizflycloud/bizflycloud": ["os_id", "os_type", "ssh_key", "user_data"],
+  "bpg/proxmox": ["clone", "disk", "initialization", "operating_system", "template"],
+  "brightbox/brightbox": ["image", "user_data", "user_data_base64", "volume"],
+  "cherryservers/cherryservers": [
+    "image",
+    "ipxe",
+    "os_partition_size",
+    "persist_ipxe",
+    "ssh_key_ids",
+    "user_data"
+  ],
+  "civo/civo": ["disk_image", "script", "sshkey_id"],
+  "cloudscale-ch/cloudscale": ["image_slug", "image_uuid", "ssh_keys", "user_data"],
+  "contabo/contabo": ["image_id", "root_password", "ssh_keys", "user_data"],
+  "digitalocean/digitalocean": ["image", "ssh_keys", "user_data"],
+  "equinix/equinix": [
+    "custom_data",
+    "ipxe_script_url",
+    "operating_system",
+    "project_ssh_key_ids",
+    "reinstall",
+    "storage",
+    "user_data",
+    "user_ssh_key_ids"
+  ],
+  "exoscale/exoscale": ["ssh_key", "ssh_keys", "template_id", "user_data"],
+  "glesys/glesys": ["password", "publickey", "template", "user"],
+  "hashicorp/aws": ["ami", "key_name", "launch_template", "user_data", "user_data_base64"],
+  "hashicorp/azurerm": [
+    "admin_password",
+    "admin_ssh_key",
+    "custom_data",
+    "os_disk",
+    "os_managed_disk_id",
+    "source_image_id",
+    "source_image_reference"
+  ],
+  "hashicorp/google": ["boot_disk", "metadata", "metadata_startup_script"],
+  "hetznercloud/hcloud": ["image", "iso", "ssh_keys", "user_data"],
+  "huaweicloud/huaweicloud": ["image_id", "image_name", "key_pair", "user_data"],
+  "IBM-Cloud/ibm": ["boot_volume", "image", "instance_template", "keys", "user_data"],
+  "ionos-cloud/ionoscloud": [
+    "boot_cdrom",
+    "boot_image",
+    "image_name",
+    "image_password",
+    "ssh_key_path",
+    "ssh_keys",
+    "template_uuid",
+    "volume"
+  ],
+  "Kamatera/kamatera": ["image_id", "password", "ssh_pubkey", "startup_script"],
+  "linode/linode": [
+    "authorized_keys",
+    "disk",
+    "image",
+    "metadata",
+    "stackscript_data",
+    "stackscript_id"
+  ],
+  "oracle/oci": ["extended_metadata", "image", "ipxe_script", "metadata", "source_details"],
+  "ovh/ovh": ["boot_from", "image_id", "ssh_key", "ssh_key_create", "user_data"],
+  "scaleway/scaleway": [
+    "boot_type",
+    "bootscript_id",
+    "cloud_init",
+    "image",
+    "root_volume",
+    "user_data"
+  ],
+  "serverscom/serverscom": ["image", "ssh_key_fingerprint", "user_data"],
+  "tencentcloudstack/tencentcloud": [
+    "image_id",
+    "key_ids",
+    "key_name",
+    "launch_template_id",
+    "password",
+    "system_disk_id",
+    "user_data",
+    "user_data_raw"
+  ],
+  "UpCloudLtd/upcloud": ["login", "storage_devices", "template", "user_data"],
+  "vultr/vultr": [
+    "app_id",
+    "image_id",
+    "iso_id",
+    "os_id",
+    "script_id",
+    "snapshot_id",
+    "ssh_key_ids",
+    "user_data"
+  ],
+  "yandex-cloud/yandex": ["boot_disk", "metadata"]
+}

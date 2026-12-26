@@ -1,0 +1,54 @@
+---
+title: "Transfer Delta"
+description: "Push pertama ke mesin lain menyalin semuanya; setiap push berikutnya hanya mentransfer blok yang berubah, secara otomatis."
+category: "Tutorials"
+tags:
+  - backup
+  - storage
+subcategory: advanced
+order: 17
+language: id
+sourceHash: "ce0065704f6c7d18"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Transfer delta](/assets/tutorials/tutorial-delta-transfer.cast)
+
+# Transfer Delta
+
+Push repositori ke mesin lain dua kali. Push pertama membawa semuanya. Push kedua hanya membawa yang berubah: perintah yang sama, tanpa flag, tanpa pencatatan. Dan Anda tidak perlu percaya begitu saja, karena keluaran push menampilkan persis berapa banyak yang dipindahkan.
+
+## Blok, bukan byte
+
+![Blok, bukan byte](/img/tutorials/tutorial-delta-transfer/slide-1.svg)
+
+Setelah push pertama, CLI menyimpan image dasar yang identik dan tidak dapat diubah di kedua mesin. Push berikutnya membandingkan blok dengan dasar tersebut dan hanya mengirim perbedaannya.
+
+## Langkah 1: Push dasar
+
+<TutorialStep number={1} />
+
+Keluaran menyatakannya dengan jelas: `2.0 GB transferred in 44.4s (full)`. Seluruh image dikirim, dan basis delta yang identik disimpan di kedua sisi.
+
+## Langkah 2: Ubah sedikit
+
+<TutorialStep number={2} />
+
+## Langkah 3: Push perbedaannya
+
+<TutorialStep number={3} />
+
+Perintah yang sama, baris yang sangat berbeda: `50.8 MB transferred in 5.7s (delta vs base ..., image 2.0 GB)`. Lima puluh megabyte berubah, sehingga kira-kira lima puluh megabyte yang dikirim, dari image berukuran dua gigabyte.
+
+## Langkah 4: Sinkron dalam hitungan detik
+
+<TutorialStep number={4} />
+
+Kedua mesin menyimpan repositori yang sama, diperbarui dengan biaya sebesar perubahannya, bukan ukurannya. Cadangan antarmesin setiap jam tidak lagi mahal.
+
+> Perlu kendali eksplisit? `--delta-base <guid>` menetapkan basis perbandingan, dan `--strategy` memilih algoritma block-delta. Secara default keduanya ditentukan otomatis untuk Anda.
+
+---
+
+Berikutnya: [Pengelolaan Penyimpanan](/id/docs/tutorial-storage-management).

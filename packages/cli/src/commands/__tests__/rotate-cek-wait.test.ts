@@ -1,5 +1,5 @@
 /**
- * `rdc config rotate-cek` learns that the rotation finished from the server's CEK generation, not from a
+ * `rdc vault rotate-key` learns that the rotation finished from the server's CEK generation, not from a
  * question. It used to ask "Did the browser report the rotation as complete?", and both wrong answers lied
  * (operator, 2026-09-26).
  */

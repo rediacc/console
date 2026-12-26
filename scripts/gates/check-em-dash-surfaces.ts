@@ -5,7 +5,7 @@
  * WHY THIS EXISTS. `check:ci-content-quality` (.ci/rediacc_ci/quality/content_quality.py) bans U+2014, and it has
  * banned it for a long time. It scans `packages/www/src/content/{docs,blog}` for `*.md`
  * and `*.mdx` and nothing else (see its CONTENT_DIRS). Every other surface the site
- * renders text from was outside it: the 13 locale catalogs, and every `.astro` and `.tsx`
+ * renders text from was outside it: the locale catalogs, and every `.astro` and `.tsx`
  * component. The measured hole is 2,401 locale values carrying an em dash (ru 374,
  * ar 251, de 243, tr 243, en 84), which is roughly two orders of magnitude more than the
  * markdown gate has ever had to report. A ban that covers the smallest surface and misses
@@ -34,9 +34,8 @@
  *   tsx scripts/gates/check-em-dash-surfaces.ts --selftest
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
- * needs: node
+ * step: Em dash surfaces
+ * needs: node, submodules
  * lane: quality-i18n
  * ---- end gate ----
  */
@@ -46,7 +45,8 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { subset } from '@rediacc/locales';
+import { SITE_LOCALES, subset } from '@rediacc/locales';
+import { controlRecorder, controlsPass } from '../lib/controls.js';
 import { printTruncated } from '../lib/findings-report.js';
 import { flatten } from '../lib/language-detect.js';
 import {
@@ -83,6 +83,8 @@ interface Surface {
   exts: string[];
   /** Per-surface floor. See PER-SURFACE FLOORS below for why one global floor is not enough. */
   minFiles: number;
+  /** The `.git` entry of the private submodule the surface lives in; absent for in-tree surfaces. */
+  submoduleMarker?: string;
 }
 
 // Declared with subset() rather than as a literal so an unknown or misspelled code throws at module load. A literal cannot: it just silently scans a directory that does not exist, which is how a locale goes unchecked for months while the gate reports green.
@@ -104,7 +106,7 @@ const TRANSCRIPT_DASH_LOCALES = subset('em-dash-transcripts', [
 ]);
 
 const SURFACES: readonly Surface[] = [
-  // 13 locales today; the floor sits below that so it catches a collapsed glob, not a deliberate locale change. The two `.`-prefixed hash sidecars in this directory are skipped by the walker, which is why the real count is 13 and not the 15 `find` reports.
+  // One catalog for each locale; the floor sits below that so it catches a collapsed glob, not a deliberate locale change. The two `.`-prefixed hash sidecars in this directory are skipped by the walker, which is why `find` reports two files more than there are catalogs.
   { dir: 'packages/www/src/i18n/translations', kind: 'catalog', exts: ['.json'], minFiles: 10 },
   { dir: 'packages/www/src', kind: 'source', exts: ['.astro', '.tsx'], minFiles: 50 },
   // Tutorial narration. This surface was MISSING and it is the one that reaches a user's ears: these strings are spoken by the TTS engine and rendered as VTT captions, so an em dash here is not a style nit, it is something a listener hears as an odd pause. 234 files across 13 locales; the floor sits well below that so it catches a collapsed glob rather than a deliberate locale
@@ -148,7 +150,15 @@ const SURFACES: readonly Surface[] = [
   // packages/cli. The first two join at ZERO (measured clean when they were added); the third rides the baseline, because 93 percent of its findings are prose inside JSDoc where the dash often does real syntactic work, and a mechanical pass over that changes documented meaning.
   //
   // THE NESTING IS LOAD-BEARING. `packages/cli/src/i18n/locales` sits INSIDE `packages/cli/src`, and they stay disjoint only because their extension sets do not intersect. Adding '.json' to the source surface would count every catalog finding twice. `nestedSurfaceOverlap()` below turns that from a comment into a check.
-  { dir: 'packages/cli/src/i18n/locales', kind: 'catalog', exts: ['.json'], minFiles: 10 },
+  { dir: 'packages/cli/src/i18n/locales', kind: 'catalog', exts: ['.json'], minFiles: 1 },
+  // The command summaries of the portal's console, one file per language: the one catalog of the portal held at zero. The other catalogs there carry dashes and are not scanned.
+  {
+    dir: 'private/account/web/src/i18n/locales',
+    kind: 'catalog',
+    exts: ['/commandTexts.json'],
+    minFiles: SITE_LOCALES.length,
+    submoduleMarker: 'private/account/.git',
+  },
   { dir: 'packages/cli/scripts', kind: 'source', exts: ['.ts'], minFiles: 8 },
   { dir: 'packages/cli/src', kind: 'source', exts: ['.ts'], minFiles: 300 },
 ];
@@ -256,9 +266,10 @@ const ZERO_SURFACES: readonly string[] = [
   '.claude/commands',
   '.claude/hooks',
   '.claude/agents',
-  // Both measured clean when they joined, and both are reader-facing: the locales are what `rdc --help` prints. Listing them here is what makes 'joins at zero' a RULE rather than a fact about one afternoon, because --write-baseline refuses to bake in a finding from a zero surface.
+  // Both measured clean when they joined, and both are reader-facing: the English catalog is what `rdc --help` prints. Listing them here is what makes 'joins at zero' a RULE rather than a fact about one afternoon, because --write-baseline refuses to bake in a finding from a zero surface.
   'packages/cli/src/i18n/locales',
   'packages/cli/scripts',
+  'private/account/web/src/i18n/locales',
 ];
 
 /** Is this finding's file inside a surface that is supposed to be at zero? */
@@ -284,7 +295,7 @@ function walk(dir: string, exts: string[], out: string[] = []): string[] {
     if (entry.name.startsWith('.')) continue;
     const abs = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(abs, exts, out);
-    else if (exts.some((e) => entry.name.endsWith(e))) out.push(abs);
+    else if (exts.some((e) => abs.endsWith(e))) out.push(abs);
   }
   return out;
 }
@@ -364,6 +375,13 @@ export function floorViolations(root: string, surfaces: readonly Surface[] = SUR
   return out;
 }
 
+/** The surfaces a run is held to. A surface of a submodule that is not checked out is left out locally; in CI it stays, and its floor refuses the run. */
+function readableSurfaces(root: string, ci: boolean): Surface[] {
+  return SURFACES.filter(
+    (s) => ci || !s.submoduleMarker || fs.existsSync(path.join(root, s.submoduleMarker))
+  );
+}
+
 function loadBaseline(file: string): string[] {
   if (!fs.existsSync(file)) return [];
   const parsed: unknown = JSON.parse(fs.readFileSync(file, 'utf-8'));
@@ -395,14 +413,7 @@ function loadBaseline(file: string): string[] {
  * flag would be the same defect one level up.
  */
 function selftest(): boolean {
-  const failures: string[] = [];
-  const check = (name: string, ok: boolean, detail = '') => {
-    if (ok) console.log(`  PASS  ${name}`);
-    else {
-      console.error(`  FAIL  ${name}${detail ? `\n        ${detail}` : ''}`);
-      failures.push(name);
-    }
-  };
+  const { cases, check } = controlRecorder();
 
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'em-dash-'));
   const catalogDir = path.join(root, 'packages/www/src/i18n/translations');
@@ -459,6 +470,33 @@ function selftest(): boolean {
       `${GENERATED_CATALOG_DIRS.join('/ and ')}/, which are generated FROM translations/, ` +
       `so every finding would be counted more than once and the shrink-only baseline could ` +
       `never be drained cleanly`
+  );
+
+  // One file of a language directory is a surface, and its neighbours are not: the portal's other catalogs carry dashes.
+  const portal = SURFACES.find((s) => s.exts.includes('/commandTexts.json'));
+  const portalDir = path.join(root, portal?.dir ?? 'missing', 'fr');
+  fs.mkdirSync(portalDir, { recursive: true });
+  const dashed = JSON.stringify({ fork: `Dupliquer ${EM_DASH} vite` });
+  fs.writeFileSync(path.join(portalDir, 'common.json'), dashed);
+  const besides = portal ? scanSurface(root, portal) : undefined;
+  fs.writeFileSync(path.join(portalDir, 'commandTexts.json'), dashed);
+  const inTexts = portal ? scanSurface(root, portal).findings : [];
+  check(
+    'an em dash in a command summary of the portal is reported, and one in another portal catalog is not read',
+    besides?.files === 0 &&
+      inTexts.length === 1 &&
+      inTexts[0].where === 'fork' &&
+      inZeroSurface(inTexts[0].file),
+    JSON.stringify(inTexts)
+  );
+
+  const held = (ci: boolean): boolean =>
+    portal !== undefined && readableSurfaces(root, ci).includes(portal);
+  const absent = [held(false), held(true)];
+  fs.writeFileSync(path.join(root, portal?.submoduleMarker ?? 'missing'), '');
+  check(
+    'a submodule that is not checked out is left out locally, stays under its floor in CI, and is read once it is there',
+    !absent[0] && absent[1] && held(false)
   );
 
   // MARKDOWN FENCE AWARENESS, proved in BOTH directions. A one-way proof ("the fenced dash is ignored") is satisfied by a scanner that ignores the whole file.
@@ -549,7 +587,7 @@ function selftest(): boolean {
   // THE ZERO-SURFACE INVARIANT, both directions.
   check(
     'a finding in a zero surface is recognised as one',
-    inZeroSurface('.claude/commands/pr-merge.md') && inZeroSurface('.claude/hooks/stop/x.py')
+    inZeroSurface('.claude/commands/r-land.md') && inZeroSurface('.claude/hooks/stop/x.py')
   );
   // Both fixtures are assembled from the configuration at runtime rather than written out as path literals. That is not a dodge of `test_gate_paths_exist.ph`: that gate reads a path-shaped literal inside a gate script as a real path constant and fails when it does not exist, which is the right rule, and these two name nothing on disk ON PURPOSE. `inZeroSurface` is pure string
   // comparison and never touches the filesystem, so a fixture
@@ -624,11 +662,7 @@ function selftest(): boolean {
   );
 
   fs.rmSync(root, { recursive: true, force: true });
-  if (failures.length > 0) {
-    console.error(`\n✗ ${failures.length} self-test failure(s)`);
-    return false;
-  }
-  return true;
+  return controlsPass(cases);
 }
 
 function main(): void {
@@ -646,14 +680,18 @@ function main(): void {
 
   let findings: Finding[] = [];
   let files = 0;
-  for (const surface of SURFACES) {
+  // Any set value counts as CI, `false` included: that only refuses more. lib/submodule-presence.ts is not used, since it stops at its own root check in a tree without package.json, before this gate can refuse the empty tree itself.
+  const surfaces = readableSurfaces(base, Boolean(process.env.CI || process.env.GITHUB_ACTIONS));
+  for (const skipped of SURFACES.filter((s) => !surfaces.includes(s)))
+    console.log(`⊘ NOT CHECKED: ${skipped.dir}: its submodule is not checked out.`);
+  for (const surface of surfaces) {
     const r = scanSurface(base, surface);
     findings = findings.concat(r.findings);
     files += r.files;
   }
 
   // REFUSE, never report, on an input that cannot support a verdict. A glob that returns nothing looks exactly like a surface with no em dashes in it, and the check is PER SURFACE because a small surface collapsing is invisible in a repo-wide total.
-  const thin = floorViolations(base);
+  const thin = floorViolations(base, surfaces);
   if (thin.length > 0) {
     console.error(
       `✗ Refusing to run: ${thin.length} surface(s) came in under their own file floor ` +
@@ -747,7 +785,7 @@ function main(): void {
 
   if (fresh.length === 0 && stale.length === 0) {
     console.log(
-      `✓ No new em dashes across ${files} file(s) in ${SURFACES.length} surface(s). ` +
+      `✓ No new em dashes across ${files} file(s) in ${surfaces.length} surface(s). ` +
         `${baseline.size} known finding(s) still baselined.`
     );
     return;

@@ -44,13 +44,15 @@ const SOCKET_NAME = 'executor-daemon.sock';
  * rather than one that acts as somebody else, and two such clients running at
  * once each keep theirs instead of evicting each other's (review b3e07699.1).
  */
-function configScopeSuffix(): string {
+function effectiveConfigName(): string {
   // Defensive: unit tests mock config-resources with partial shapes, and path derivation must never crash a caller that will route direct anyway.
-  const name =
-    typeof configService.getEffectiveConfigName === 'function'
-      ? configService.getEffectiveConfigName()
-      : 'rediacc';
-  const scope = `${getConfigDir()}:${name}:${environmentIdentity()}`;
+  return typeof configService.getEffectiveConfigName === 'function'
+    ? configService.getEffectiveConfigName()
+    : 'rediacc';
+}
+
+function configScopeSuffix(): string {
+  const scope = `${getConfigDir()}:${effectiveConfigName()}:${environmentIdentity()}`;
   return crypto.createHash('sha256').update(scope).digest('hex').slice(0, 12);
 }
 
@@ -134,7 +136,7 @@ const DAEMON_LOCAL_ENV = new Set([
 ]);
 
 /**
- * A digest of every `REDIACC_*` variable but the daemon's own plumbing, folded
+ * A digest of every `REDIACC_*` and `RDC_*` (`RDC_ACCEPT_TERMS`, `RDC_ALLOW_STORED_KEY`, `RDC_CONSENT_LANG`) variable but the daemon's own plumbing, folded
  * into the socket scope. A daemon executes with the environment it was spawned
  * under, so a client whose token, account server or agent-mode switches differ
  * must not reach it: a daemon
@@ -142,11 +144,13 @@ const DAEMON_LOCAL_ENV = new Set([
  * another, and the server answered "Subscription not found" for a subscription
  * that token's re-seed had deleted (vm:check, 2026-10-15). A daemon spawned
  * without `REDIACC_AGENT` would likewise run an agent's command under the
- * operator's guards. Only the digest is kept, never a value.
+ * operator's guards. `LANG` and `LC_ALL` are no part of it: the client reads them, chooses
+ * the consent language and hands it over as `RDC_CONSENT_LANG`, so a person never meets the
+ * Terms in the language of another terminal. Only the digest is kept, never a value.
  */
 export function environmentIdentity(env: NodeJS.ProcessEnv = process.env): string {
   const lines = Object.keys(env)
-    .filter((k) => k.startsWith('REDIACC_') && !DAEMON_LOCAL_ENV.has(k))
+    .filter((k) => (k.startsWith('REDIACC_') || k.startsWith('RDC_')) && !DAEMON_LOCAL_ENV.has(k))
     .sort((a, b) => Number(a > b) - Number(a < b))
     .map((k) => `${k}=${env[k] ?? ''}`);
   return crypto.createHash('sha256').update(lines.join('\n')).digest('hex').slice(0, 16);
@@ -156,9 +160,16 @@ export function environmentIdentity(env: NodeJS.ProcessEnv = process.env): strin
  * How to re-invoke THIS binary as `executor-daemon run`, mirroring how the
  * current process was launched: a SEA is its own executable, while a dev/npm run
  * is `node <execArgv> <bundle>`. execArgv is preserved so a tsx loader survives.
+ *
+ * The config name travels as `--config <name>`. A `--config` flag is a runtime
+ * override that lives only in the client process, so a daemon spawned without it
+ * resolved the default config instead: it derived another socket than the client
+ * polls, and when the default config's token could not renew it exited 1 before
+ * listening. Every `rdc --config eu-bench` run then waited the full spawn window,
+ * twice per `machine health`, for a daemon that never came (#078b38dc).
  */
-function daemonSpawnArgv(): { command: string; args: string[] } {
-  const tail = ['executor-daemon', 'run'];
+export function daemonSpawnArgv(): { command: string; args: string[] } {
+  const tail = ['--config', effectiveConfigName(), 'executor-daemon', 'run'];
   if (isSEA()) {
     return { command: process.execPath, args: tail };
   }
@@ -167,29 +178,56 @@ function daemonSpawnArgv(): { command: string; args: string[] } {
   return { command: process.execPath, args: [...prefix, ...tail] };
 }
 
+/** A just-spawned daemon: `exited` settles with a description if the process ends (or never starts). */
+export interface SpawnedDaemon {
+  exited: Promise<string>;
+}
+
 /** Fire-and-forget a detached daemon that outlives this invocation. */
-export function spawnDaemon(): void {
+export function spawnDaemon(): SpawnedDaemon {
   const { command, args } = daemonSpawnArgv();
-  const child = spawn(command, args, { detached: true, stdio: 'ignore' });
+  // cwd is the home directory: the daemon outlives the invocation, and inheriting the caller's directory would pin a checkout (and block moving that tree) for as long as it idles.
+  const child = spawn(command, args, { detached: true, stdio: 'ignore', cwd: os.homedir() });
+  // Neither listener holds this process open: unref() detaches the child from the event loop, and the listeners only let a waiting client stop early instead of polling a socket a dead daemon will never open. The 'error' listener also keeps a failed spawn (ENOENT) from surfacing as an uncaught exception.
+  const exited = new Promise<string>((resolve) => {
+    child.once('exit', (code, signal) =>
+      resolve(signal ? `signal ${signal}` : `exit code ${String(code)}`)
+    );
+    child.once('error', (error) => resolve(`spawn failed: ${error.message}`));
+  });
   child.unref();
+  return { exited };
 }
 
 /**
  * Poll-connect to the socket until it accepts or the deadline passes. Resolves
  * with a live socket (the caller owns it) or null when the daemon never came up.
+ *
+ * `abandon`, once settled, ends the wait after one more attempt: the spawned
+ * daemon has exited, so nothing new will listen. The extra attempt keeps the
+ * case where the spawned daemon lost a start race and exited because another
+ * daemon already holds the socket.
  */
-export function waitForSocket(socketPath: string, timeoutMs: number): Promise<net.Socket | null> {
+export function waitForSocket(
+  socketPath: string,
+  timeoutMs: number,
+  abandon?: Promise<unknown>
+): Promise<net.Socket | null> {
   const deadline = Date.now() + timeoutMs;
+  let abandoned = false;
+  let pending: NodeJS.Timeout | undefined;
   return new Promise((resolve) => {
     const attempt = (): void => {
+      pending = undefined;
+      const lastTry = abandoned;
       const socket = net.connect(socketPath);
       const onError = (): void => {
         socket.destroy();
-        if (Date.now() >= deadline) {
+        if (lastTry || Date.now() >= deadline) {
           resolve(null);
           return;
         }
-        setTimeout(attempt, 50);
+        pending = setTimeout(attempt, 50);
       };
       socket.once('error', onError);
       socket.once('connect', () => {
@@ -197,6 +235,15 @@ export function waitForSocket(socketPath: string, timeoutMs: number): Promise<ne
         resolve(socket);
       });
     };
+    void abandon?.then(() => {
+      abandoned = true;
+      // Cut a scheduled retry short. An attempt in flight still fails once more and schedules a retry; that retry, which
+      // reads the flag when it starts, is the one more attempt (a start race may have been lost to a daemon now listening).
+      if (pending) {
+        clearTimeout(pending);
+        attempt();
+      }
+    });
     attempt();
   });
 }

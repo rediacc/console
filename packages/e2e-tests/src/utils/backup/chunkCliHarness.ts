@@ -174,7 +174,7 @@ export const loginCli = async (cfg: string): Promise<CliRunner> => {
   });
   await cli.initConfig(SSH_KEY);
   const login = await loginCliToAccount(cli);
-  expect(login.code, `subscription login: ${login.stderr.slice(-600)}`).toBe(0);
+  expect(login.code, `auth login: ${login.stdout.slice(-600)}${login.stderr.slice(-600)}`).toBe(0);
   return cli;
 };
 

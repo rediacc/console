@@ -1,0 +1,96 @@
+{
+  "code": "PL",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Biznes.gov.pl (CEIDG)",
+      "url": "https://www.biznes.gov.pl/pl/portal/ou736"
+    },
+    {
+      "name": "Krajowa Administracja Skarbowa",
+      "url": "https://www.gov.pl/web/kas"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "Small activity can stay unregistered (działalność nierejestrowana) up to 10,813.50 zloty of income a quarter in 2026.",
+        "If you go above this limit, you register a business within 7 days.",
+        "You must also have run no business in the last 60 months."
+      ],
+      "links": [
+        {
+          "name": "Działalność nierejestrowana",
+          "url": "https://www.biznes.gov.pl/pl/portal/00115"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You register in the business register CEIDG, only online, on Biznes.gov.pl.",
+        "You sign with an electronic signature, for example a trusted profile (profil zaufany).",
+        "Your entry appears by the next working day."
+      ],
+      "links": [
+        {
+          "name": "Wpis do CEIDG",
+          "url": "https://www.biznes.gov.pl/pl/portal/ou736"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": ["Registration in CEIDG is free."],
+      "links": [
+        {
+          "name": "Wpis do CEIDG",
+          "url": "https://www.biznes.gov.pl/pl/portal/ou736"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "A registered business can choose a flat tax on income (ryczałt), without deducting costs, up to 2 million euros a year.",
+        "The VAT limit for small businesses is 240,000 zloty a year in 2026.",
+        "Before you sell services to a business in another EU country, you need an EU VAT number (VAT UE).",
+        "This does not end your VAT exemption."
+      ],
+      "links": [
+        {
+          "name": "Ryczałt od przychodów ewidencjonowanych",
+          "url": "https://www.biznes.gov.pl/pl/portal/00263"
+        },
+        {
+          "name": "Kto musi płacić VAT",
+          "url": "https://www.biznes.gov.pl/pl/portal/00246"
+        },
+        {
+          "name": "Rejestracja podatnika VAT UE",
+          "url": "https://www.biznes.gov.pl/pl/portal/ou305"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "If your job pays at least the minimum wage, you need not pay social insurance (ZUS) for a registered business.",
+        "You normally pay health insurance for both.",
+        "Work under a service contract ends the status of unemployed person, even if your activity is unregistered.",
+        "For foreigners, the right to unregistered activity is limited."
+      ],
+      "links": [
+        {
+          "name": "Zbieg tytułów do ubezpieczeń ZUS",
+          "url": "https://www.biznes.gov.pl/pl/portal/00288"
+        },
+        {
+          "name": "Działalność nierejestrowana",
+          "url": "https://www.biznes.gov.pl/pl/portal/00115"
+        }
+      ]
+    }
+  }
+}

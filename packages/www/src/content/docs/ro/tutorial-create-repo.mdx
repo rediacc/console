@@ -1,0 +1,52 @@
+---
+title: "Crearea primului depozit"
+description: "Creați un depozit criptat pe serverul dumneavoastră și deschideți-l în VS Code."
+category: "Tutorials"
+tags:
+  - getting-started
+  - repositories
+subcategory: essentials
+order: 4
+language: ro
+sourceHash: "3f5fb1e0411fa389"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Crearea primului depozit](/assets/tutorials/tutorial-create-repo.cast)
+
+# Crearea primului depozit
+
+Un depozit Rediacc este un singur fișier criptat pe serverul dumneavoastră. Îl montați și obțineți un director cu propriul daemon Docker și propriile date ale aplicației, izolat de tot restul de pe server.
+
+Gândiți-vă la el ca la un stick USB pentru producție: în repaus este un fișier, în funcțiune este un server.
+
+## Fișier pe disc, mediu după montare
+
+![Fișierul criptat se montează ca un director izolat](/img/tutorials/tutorial-create-repo/slide-1.svg)
+
+Pe disc este criptat cu propria cheie. La montare obțineți:
+
+- Un daemon Docker dedicat (separat de cel al gazdei)
+- Datele aplicației în interiorul volumului criptat
+- Propriile adrese IP, care nu intră în conflict cu nimic altceva de pe server
+
+Depozitele se pot muta. Copiați un depozit între sisteme, faceți-i backup sau creați un fork (un fork se creează aproape instantaneu și în timp constant: un fork al unui depozit de 100 GB este gata la fel de repede ca al unuia de 1 GB). Fiecare depozit este izolat de toate celelalte depozite de pe același server. Această izolare este esențială.
+
+## Creați un depozit
+
+<TutorialStep number={1} />
+
+Comanda creează un depozit criptat de 2 GB și îl montează. Verificați:
+
+<TutorialStep number={2} />
+
+## Deschideți-l în VS Code
+
+<TutorialStep number={3} />
+
+VS Code se deschide în interiorul depozitului, prin SSH. Spațiul de lucru este gol la început, în mod intenționat. Tot ce creați aici rămâne în volumul criptat și este invizibil pentru toate celelalte depozite de pe server.
+
+---
+
+Mai departe: [Implementarea primei aplicații](/ro/docs/tutorial-deploy-app).

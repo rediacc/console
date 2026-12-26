@@ -1,0 +1,52 @@
+{
+  "command": "machine access remove",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "unbind-key",
+      "titleKey": "console.animations.cmd.machine-access-remove.steps.unbind-key.title",
+      "detailKey": "console.animations.cmd.machine-access-remove.steps.unbind-key.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "machine",
+      "required": true
+    },
+    "key": {
+      "from": "args",
+      "path": "key",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.machine-access-remove.badge.unbound",
+      "summaryKey": "console.animations.cmd.machine-access-remove.end.succeeded",
+      "next": "machine access push {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.machine-access-remove.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Config-only edit: nothing reaches the machine, so no step events exist. The authorized_keys line stays until `machine access push`.",
+    "No error_code on the two ValidationErrors (key unknown, key not bound to the machine)."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/machine/access.ts:60",
+      "packages/cli/src/commands/machine/access.ts:169",
+      "packages/cli/src/services/config/config-access.ts:64"
+    ]
+  }
+}

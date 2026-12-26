@@ -1,24 +1,32 @@
 import { DEFAULTS } from '@rediacc/shared/config';
 import { Command } from 'commander';
+import { CONFIG_DEFAULT_KEYS, type ConfigDefaultField } from '../config/config-default-keys.js';
 import { t } from '../i18n/index.js';
-import {
-  getSubscriptionServerUrl,
-  normalizeServerUrl,
-} from '../services/account/subscription-auth.js';
+import { assertAgentKeepsServer } from '../services/account/server-change-guard.js';
+import { normalizeServerUrl } from '../services/account/subscription-auth.js';
 import { configService } from '../services/config/config-resources.js';
+import { assertAgentKeepsLimits, assertPersonRecovers } from '../services/config/field-gate.js';
 import { outputService } from '../services/core/output.js';
+import { currentRequestContext } from '../services/core/request-context.js';
+import { askTelemetryAtSetup } from '../services/telemetry/telemetry-question.js';
 import type { OutputFormat, RdcConfig } from '../types/index.js';
+import { excludes, rulesOn } from '../utils/command-rules.js';
 import { handleError, ValidationError } from '../utils/errors.js';
+import { readStdinValue } from '../utils/stdin.js';
 import { registerAuditCommands } from './config/audit.js';
 import { registerCurrentCommand } from './config/current.js';
-import { registerEditCommands } from './config/edit.js';
+import { registerEditCommands, stubRepoSecretValues } from './config/edit.js';
 import { registerFieldCommands } from './config/field.js';
 import { registerAccessCommands } from './config-access.js';
 import { registerImportMachineCommand } from './config-import-machine.js';
+import { registerMasterPasswordCommands } from './config-master-password.js';
 import { registerPruneCommand as registerConfigPruneCommand } from './config-prune-cmd.js';
 import { type ReconcileCliOptions, runReconcile } from './config-reconcile.js';
-import { registerRemoteCommands, rotateCek } from './config-remote.js';
+import { registerSealCommands } from './config-seal.js';
 import { registerSSHCommands } from './config-ssh.js';
+
+/** The encryption mode of a config file that carries no encryption block. */
+const PLAINTEXT_MODE = 'plaintext';
 
 /** Build display data for a self-hosted config. */
 async function buildSelfHostedDisplay(
@@ -41,7 +49,7 @@ async function buildSelfHostedDisplay(
     id: config.id,
     version: config.version,
     adapter: 'local',
-    encrypted: config.encryption?.mode === 'master-password' ? 'yes' : 'no',
+    encrypted: config.encryption?.mode ?? PLAINTEXT_MODE,
     sshKey: config.credentials?.ssh?.privateKey ? '(inline)' : '-',
     renetPath: config.renetPath ?? DEFAULTS.CONTEXT.RENET_PATH,
     machines: machineCount,
@@ -54,19 +62,35 @@ async function buildSelfHostedDisplay(
   return display;
 }
 
-/** Encrypt master password if provided. Returns config updates. */
-async function handleMasterPasswordSetup(options: {
-  masterPassword?: string;
-}): Promise<Partial<RdcConfig>> {
-  if (!options.masterPassword) return {};
-  const { nodeCryptoProvider } = await import('../adapters/crypto.js');
-  const encrypted = await nodeCryptoProvider.encrypt(
-    options.masterPassword,
-    options.masterPassword
+/**
+ * The master-password pieces of `config init` (D8): the password from `--master-password` or from
+ * `--master-password-file` (a path, or `-` for stdin), as a v2 verifier under a fresh 600k kdf. The
+ * password is remembered for that verifier so the write seals under it.
+ */
+export async function handleMasterPasswordSetup(
+  options: { masterPassword?: string; masterPasswordFile?: string },
+  loadConfigId: () => Promise<string>
+): Promise<Partial<RdcConfig>> {
+  let password = options.masterPassword === '-' ? await readStdinValue() : options.masterPassword;
+  if (options.masterPasswordFile !== undefined) {
+    if (options.masterPasswordFile === '-') {
+      password = await readStdinValue();
+    } else {
+      const { readFile } = await import('node:fs/promises');
+      password = (await readFile(options.masterPasswordFile, 'utf-8')).replace(/\r?\n$/, '');
+    }
+  }
+  if (password === undefined) return {};
+  if (password === '') throw new ValidationError(t('commands.config.masterPassword.empty'));
+  const { newPasswordRecord, rememberMasterPassword } = await import(
+    '../services/core/master-password.js'
   );
+  const configId = await loadConfigId();
+  const record = await newPasswordRecord(configId, password);
+  rememberMasterPassword(configId, record.verifier, password);
   return {
-    credentials: { masterPasswordVerifier: encrypted },
-    encryption: { mode: 'master-password' },
+    credentials: { masterPasswordVerifier: record.verifier },
+    encryption: { mode: 'master-password', kdf: record.kdf },
   };
 }
 
@@ -189,27 +213,21 @@ export function mergeInitUpdates(
 }
 
 /**
- * The v3 `defaults` keys `config set`/`clear` accept (spec/03 §5.1). `team`,
+ * `config set`/`clear` accept CONFIG_DEFAULT_KEYS (spec/03 §5.1). `team`,
  * `region` and `machine` are DELETED keys (R2-F9 residue sweep): they get a
  * teaching error naming the valid keys, never a silent write.
  */
-const DEFAULT_KEYS: Record<string, 'language' | 'datastoreSize' | 'pruneGraceDays'> = {
-  language: 'language',
-  'datastore-size': 'datastoreSize',
-  'prune-grace-days': 'pruneGraceDays',
-};
 const RETIRED_KEYS = new Set(['team', 'region', 'machine']);
 
-function resolveDefaultKey(key: string): 'language' | 'datastoreSize' | 'pruneGraceDays' {
-  // hasOwn, not a truthiness check on the lookup: index access is typed as always present (no noUncheckedIndexedAccess), so `if (!DEFAULT_KEYS[key])` reads as dead code to the type system even though an unknown key is exactly what it catches.
-  if (!Object.hasOwn(DEFAULT_KEYS, key)) {
-    const valid = Object.keys(DEFAULT_KEYS).join(', ');
+function resolveDefaultKey(key: string): ConfigDefaultField {
+  if (!Object.hasOwn(CONFIG_DEFAULT_KEYS, key)) {
+    const valid = Object.keys(CONFIG_DEFAULT_KEYS).join(', ');
     if (RETIRED_KEYS.has(key)) {
       throw new ValidationError(t('errors.config.retiredKey', { key, keys: valid }));
     }
     throw new ValidationError(t('errors.invalidKey', { keys: valid }));
   }
-  return DEFAULT_KEYS[key];
+  return CONFIG_DEFAULT_KEYS[key as keyof typeof CONFIG_DEFAULT_KEYS];
 }
 
 /** Check whether the user passed any config-init flags beyond --name. */
@@ -217,13 +235,22 @@ function hasInitFlags(options: {
   sshKey?: string;
   renetPath?: string;
   masterPassword?: string;
+  masterPasswordFile?: string;
   server?: string;
 }): boolean {
-  return !!(options.sshKey ?? options.renetPath ?? options.masterPassword ?? options.server);
+  return !!(
+    options.sshKey ??
+    options.renetPath ??
+    options.masterPassword ??
+    options.masterPasswordFile ??
+    options.server
+  );
 }
 
 /** Gate --reveal: refuse agents and non-TTY; emit audit log. */
 async function applyRevealGate(cfg: RdcConfig): Promise<void> {
+  // The executor answers a remote caller, who has no terminal to confirm at: it never reveals, whatever the executor process's own stdout is.
+  if (currentRequestContext()) throw new ValidationError(t('errors.agent.showReveal'));
   const { isAgentEnvironment } = await import('../utils/agent-guard.js');
   const { auditLog } = await import('../services/core/audit-log.js');
   const xdg = process.env.XDG_CONFIG_HOME ?? `${process.env.HOME ?? ''}/.config`;
@@ -283,10 +310,12 @@ ${t('help.examples')}
   config
     .command('init')
     .argument('[name]', t('options.name'))
+    .summary(t('commands.config.init.descriptionShort'))
     .description(t('commands.config.init.description'))
     .option('--ssh-key <path>', t('options.sshKey'))
     .option('--renet-path <path>', t('options.renetPath'))
     .option('--master-password <password>', t('commands.config.init.optionMasterPassword'))
+    .option('--master-password-file <path>', t('commands.config.init.optionMasterPasswordFile'))
     .option('--server <url>', t('options.serverUrl'))
     .action(async (name: string | undefined, options) => {
       try {
@@ -310,21 +339,32 @@ ${t('help.examples')}
 
         const sshContent = options.sshKey ? await readSshKeyForInit(options.sshKey) : undefined;
 
+        if (options.server) {
+          await assertAgentKeepsServer(configName, normalizeServerUrl(options.server));
+        }
         const accountUpdate = await buildInitAccountUpdate(options.server);
 
-        const mpUpdate = await handleMasterPasswordSetup(options);
+        const mpUpdate = await handleMasterPasswordSetup(
+          options,
+          async () => (await configFileStorage.load(configName)).id
+        );
         const parts = { renetPath: options.renetPath, accountUpdate, sshContent, mpUpdate };
+        const merged = (cfg: RdcConfig) => {
+          const next = mergeInitUpdates(cfg, parts);
+          return exists ? assertAgentKeepsLimits(cfg, next) : next;
+        };
         const { isRemoteConfigFile, updateSyncedConfig } = await import(
           '../services/config/synced-write.js'
         );
         if (exists && (await isRemoteConfigFile(configName))) {
           // Re-initializing a remote config edits the store, not only this host's cache of it.
-          await updateSyncedConfig(configName, (cfg) => mergeInitUpdates(cfg, parts));
+          await updateSyncedConfig(configName, merged);
         } else {
           // A read-modify-write inside the lock: a `load` here and a `save` later wrote the earlier read back over anything another process stored in between.
-          await configFileStorage.update(configName, (cfg) => mergeInitUpdates(cfg, parts));
+          await configFileStorage.update(configName, merged);
         }
         outputService.success(t('commands.config.init.success', { name: configName }));
+        await askTelemetryAtSetup();
       } catch (error) {
         handleError(error);
       }
@@ -334,6 +374,7 @@ ${t('help.examples')}
   config
     .command('list')
     .alias('ls')
+    .summary(t('commands.config.list.descriptionShort'))
     .description(t('commands.config.list.description'))
     .action(async () => {
       try {
@@ -360,6 +401,7 @@ ${t('help.examples')}
   // config show
   config
     .command('show')
+    .summary(t('commands.config.show.descriptionShort'))
     .description(t('commands.config.show.description'))
     .option('--reveal', t('commands.config.show.optionReveal'))
     .action(async (options: { reveal?: boolean }) => {
@@ -378,6 +420,8 @@ ${t('help.examples')}
         // Default: redact sensitive values. --reveal opts in (humans only). The redactor is schema-driven (packages/shared/src/config-schema/walker.ts).
         if (options.reveal) {
           await applyRevealGate(cfg);
+          // A reveal never shows a repo secret value (ruling F12', PLAN-fu-secrets.md FK1).
+          Object.assign(cfg as Record<string, unknown>, stubRepoSecretValues(cfg));
         } else {
           const { redactClone } = await import('../schema/fingerprint.js');
           const redacted = redactClone(cfg);
@@ -395,11 +439,16 @@ ${t('help.examples')}
   // config current
   registerCurrentCommand(config, program);
 
+  // config master-password set|change|remove, config seal status|on|off
+  registerMasterPasswordCommands(config);
+  registerSealCommands(config, program);
+
   // config delete <name>
   config
     .command('delete')
     .alias('rm')
     .argument('<name>', t('options.name'))
+    .summary(t('commands.config.delete.descriptionShort'))
     .description(t('commands.config.delete.description'))
     .action(async (name: string) => {
       try {
@@ -415,6 +464,7 @@ ${t('help.examples')}
     .command('set')
     .argument('<key>', t('options.configKey'))
     .argument('<value>', t('options.configValue'))
+    .summary(t('commands.config.set.descriptionShort'))
     .description(t('commands.config.set.description'))
     .action(async (key: string, value: string) => {
       try {
@@ -430,6 +480,7 @@ ${t('help.examples')}
   config
     .command('clear')
     .argument('[key]', t('options.configKey'))
+    .summary(t('commands.config.clear.descriptionShort'))
     .description(t('commands.config.clear.description'))
     .action(async (key: string | undefined) => {
       try {
@@ -449,6 +500,7 @@ ${t('help.examples')}
   // config recover
   config
     .command('recover')
+    .summary(t('commands.config.recover.descriptionShort'))
     .description(t('commands.config.recover.description'))
     .argument('[name]', t('options.name'))
     .option('-y, --yes', t('options.yes'))
@@ -456,6 +508,7 @@ ${t('help.examples')}
       try {
         const { configFileStorage } = await import('../adapters/config-file-storage.js');
         const configName = name ?? configService.getCurrentName();
+        assertPersonRecovers();
 
         const backupInfo = await configFileStorage.getBackupInfo(configName);
         if (!backupInfo) {
@@ -508,31 +561,17 @@ ${t('help.examples')}
   // config reconcile, rebuild the state bucket from machine truth (R2-F2).
   config
     .command('reconcile')
+    .summary(t('commands.config.reconcile.descriptionShort'))
     .description(t('commands.config.reconcile.description'))
     .option('--machine <m...>', t('commands.config.reconcile.optionMachine'))
     .option('--dry-run', t('options.dryRun'))
     .option('--accept-observed', t('commands.config.reconcile.optionAcceptObserved'))
     .action((options: ReconcileCliOptions) => runReconcile(options));
-
-  // config rotate-cek, destructive, org-wide (Q3): registered here, not under `config remote`, because it rotates the ORGANIZATION's key, not this device's link. The impl still lives in config-remote.ts alongside the store internals.
-  config
-    .command('rotate-cek')
-    .description(t('commands.config.rotateCek.description'))
-    .option('--api-url <url>', t('commands.config.rotateCek.optionApiUrl'))
-    .action(async (options: { apiUrl?: string }) => {
-      try {
-        const configName = configService.getEffectiveConfigName();
-        const apiUrl = options.apiUrl ?? getSubscriptionServerUrl();
-        await rotateCek(configName, apiUrl);
-      } catch (error) {
-        handleError(error);
-      }
-    });
+  rulesOn(config, 'reconcile', [excludes('accept-observed', 'machine')]);
 
   // Register nested sub-command groups
   registerSSHCommands(config, program);
   registerAccessCommands(config, program);
-  registerRemoteCommands(config);
   registerFieldCommands(config, program);
   registerEditCommands(config, program);
   registerAuditCommands(config, program);

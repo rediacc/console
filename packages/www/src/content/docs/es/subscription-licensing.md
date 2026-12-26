@@ -1,367 +1,152 @@
 ---
-title: Suscripciones y Licencias
-description: >-
-  Comprenda cómo account, rdc y renet administran ranuras de máquina, licencias
-  de repositorio y límites de plan.
+title: Suscripción y licencias
+description: "Cómo encajan los planes, las máquinas y las licencias de repositorio, y cómo comprobar y actualizar las licencias desde la CLI."
 category: Guides
 tags:
   - account
 subcategory: account
 order: 7
 language: es
-sourceHash: "53e0bdad5b3654a2"
-sourceCommit: "fd9d3476b1fdf0ac6ffaa14f486f20f9642fe2d5"
+sourceHash: "8bfb061220aa0996"
+sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
-# Suscripciones y Licencias
+# Suscripción y licencias
 
-El sistema de licencias de Rediacc se divide en tres componentes principales:
+Las licencias deciden cuántas máquinas cubre una suscripción y si se puede crear, redimensionar o copiar un repositorio. Cooperan tres partes. El servidor de cuentas firma las licencias y sigue el uso. `rdc` en la estación de trabajo solicita las licencias y las instala en las máquinas por SSH. El agente de Rediacc de cada máquina valida localmente la licencia instalada, sin llamar al servidor de cuentas.
 
-- `account` firma asignaciones de derechos y registra el uso
-- `rdc` autentica, solicita licencias, las entrega a máquinas y las aplica en tiempo de ejecución
-- `renet` (el tiempo de ejecución en máquina) valida las licencias instaladas localmente sin llamar al servidor de cuenta
+## Dos tipos de límite
 
-Esta página explica cómo encajan estas piezas en implementaciones locales.
+- **Las licencias** cubren máquinas: cada licencia cubre hasta 5 máquinas al mismo tiempo. Una máquina que añades es gratis durante sus primeros 7 días. Consulta [Máquinas y clústeres](/es/docs/subscription-licensing-slots).
+- **Las licencias de repositorio** son archivos firmados que autorizan un repositorio en una máquina. Llevan los límites del plan y un vencimiento. Consulta [Qué necesita cada operación](/es/docs/subscription-licensing-operations).
 
-## Qué hace el sistema de licencias
+Los límites de cada plan salen de una única tabla del paquete compartido, y una prueba garantiza que las celdas de licencias y equipos de la [página de precios](/es/pricing) coincidan con esa misma tabla. Enterprise lo vende un partner certificado en el país del cliente, o Rediacc directamente.
 
-El sistema de licencias controla dos cosas diferentes:
+| Plan | Licencias | Máquinas | Tamaño del repositorio (GB) | Configuraciones al mes | Usuarios | Repositorios | CPU por máquina |
+|---|---|---|---|---|---|---|---|
+| Licencia gratuita | 1 | Cualquier número | 3 | 0 | 1 | 1 | 16 |
+| Gratis | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | De 1 a {{limit:PROFESSIONAL.floatingMax}} | 5 por licencia | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} por licencia | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | De 1 a {{limit:BUSINESS.floatingMax}} | 5 por licencia | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} por licencia | Sin límite | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} o más | 5 por licencia | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} por licencia | Sin límite | Sin límite | Sin límite |
 
-- **Contabilidad de acceso a máquinas** mediante **Licencias Flotantes**
-- **Autorización de tiempo de ejecución de repositorio** mediante **licencias de repositorio**
+El tamaño del repositorio y las configuraciones al mes de Enterprise son valores por defecto que un presupuesto de Enterprise puede ampliar.
 
-Están relacionadas, pero no son el mismo artefacto.
+## Cómo se licencia un comando de repositorio
 
-## Cómo funciona el sistema de licencias
+1. Inicia sesión con `rdc auth login`.
+2. Ejecuta un comando de repositorio como `rdc repo create` o `rdc repo up`.
+3. Si falta la licencia necesaria o ha caducado, `rdc` solicita una nueva al servidor de cuentas.
+4. `rdc` escribe la licencia firmada en la máquina, que la valida localmente antes de que continúe la operación.
 
-`account` es la fuente de verdad para planes, anulaciones de contrato, estado de ranura de máquina e issuances de licencias de repositorio mensuales.
-
-`rdc` se ejecuta en tu estación de trabajo. Te inicia sesión en el servidor de cuenta, solicita las licencias que necesita e las instala en máquinas remotas a través de SSH. Cuando ejecutas un comando de repositorio, `rdc` garantiza que las licencias requeridas estén en su lugar y las valida en la máquina en tiempo de ejecución.
-
-El flujo normal se ve así:
-
-1. Te autenticas con `rdc subscription login`
-2. Ejecutas un comando de repositorio como `rdc repo create`, `rdc repo up` o `rdc repo down`
-3. Si la licencia requerida falta o ha expirado, `rdc` la solicita desde `account`
-4. `rdc` escribe la licencia firmada en la máquina
-5. La licencia se valida localmente en la máquina y la operación continúa
-
-Consulta [rdc vs renet](/es/docs/rdc-vs-renet) para conocer la división estación de trabajo frente a servidor, y [Repositorios](/es/docs/repositories) para el ciclo de vida del repositorio en sí.
-
-Para automatización y agentes de IA, utiliza un token de suscripción con alcance limitado en lugar de inicio de sesión en navegador:
+Una primera operación con licencia que no encuentra ninguna inicia un traspaso de autorización en una terminal interactiva: la CLI imprime una URL, intenta abrir el navegador y reintenta una vez tras la aprobación. Los entornos no interactivos nunca esperan a un navegador. Necesitan en su lugar un token con ámbito:
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
-También puedes inyectar el token directamente a través del entorno para que la CLI pueda emitir y actualizar licencias de repositorio sin ningún paso de inicio de sesión interactivo:
+También sirve definir `REDIACC_TOKEN` y `REDIACC_ACCOUNT_SERVER` en el entorno. Limita el ámbito del token a las operaciones que necesita la automatización. Consulta [La CLI y el agente de servidor](/es/docs/cli-and-server-agent) para la división entre estación de trabajo y servidor.
+
+<a id="license-check"></a>
+
+## Qué envía la comprobación de licencia
+
+`rdc` pide una licencia al servidor de cuentas cuando se crea, copia, mueve o restaura una app. La máquina la renueva por sí sola, cada 30 días aproximadamente, o cada 4 días aproximadamente para una copia. Las apps en marcha nunca necesitan este contacto.
+
+| Se envía | Finalidad | Se conserva |
+|---|---|---|
+| Un código de máquina: un hash del ID de hardware, el ID del sistema y las direcciones de las tarjetas de red | Vincular la licencia a la máquina y contar máquinas | 13 meses desde el último uso |
+| El número de CPU | Comprobar el tamaño de máquina del plan | 400 días |
+| Los ID de la app y de su original, si es un original o una copia, y el tamaño solicitado | Emitir la licencia correcta | En el historial de licencias, 13 meses después de la última licencia de la app, o tanto como el historial si no consta ninguna organización para la app. El resto, 400 días |
+| El ID de la app, guardado con la organización a la que pertenece | Restaurar los datos propios del cliente en cualquier momento y proteger contra abusos | Mientras exista la cuenta; después, una suma de comprobación del ID sin la cuenta durante 24 meses. Con una Free License, el ID no tiene fecha de fin: una licencia así por app |
+| El ID del almacenamiento | Vincular la licencia a él | 400 días |
+| En apps que no son un único disco cifrado, como Kubernetes: el tipo, el tamaño, la hora de modificación y los permisos de acceso del almacenamiento. En las demás, el ID del disco cifrado | Detectar una licencia usada en otro lugar | No se conserva |
+| La cuenta con la sesión iniciada | Saber quién la pidió | 400 días |
+| Si el trabajo es nuevo o una restauración, y de qué app | Una restauración nunca espera | No se conserva |
+| Si `rdc` se ejecuta para un agente de IA | La máquina se registra como del agente | Tanto como la máquina |
+| En una renovación, la licencia actual o sus fechas | Acreditar la renovación y omitir lo que aún no toca | No se conserva |
+| La versión de `rdc` | Rechazar versiones demasiado antiguas | No se conserva. Con una Free License, 3 años junto con la aceptación |
+| Solo con una Free License, la aceptación de los Términos y la declaración sobre los países cerrados | Prueba | La aceptación, 3 años; la declaración, 5 años desde el final del año en que se hizo |
+
+La dirección IP no se guarda con una licencia. Con una Free License, se conserva durante 72 horas un hash de ella generado con una clave. El país de la dirección decide si allí es posible una licencia nueva. Conservamos ese país el mismo tiempo que la declaración. Consulta [Países cerrados](/es/docs/installation#closed-countries).
+
+Una petición de licencia no contiene los nombres de máquinas y apps ni el contenido de los archivos. Aparte, `rdc` escribe el [registro de actividad](/es/docs/account-security-activity) de tu organización: los nombres de la máquina y la app, el comando, su resultado y un texto de error, que se conservan tres meses. Con [tu propio servidor de cuentas](/es/docs/on-premise), las máquinas solo hablan con ese servidor.
+
+## Cómo empiezan, se renuevan y terminan los planes de pago
+
+Los planes de pago empiezan al momento y se facturan. El pago vence a los 14 días, y una cuenta cuya factura siga sin pagar unos 7 días después vuelve al plan que ya estaba pagado o, en su defecto, a un plan gratuito. La primera licencia de una empresa que contrata un año en el portal de cuentas y nunca nos ha pagado una factura comienza con una fecha de fin anterior, que la página del pedido indica. El pago da a la licencia su tiempo completo desde el primer día. No hay prueba de los planes de pago. Un partner certificado de Rediacc puede emitir una licencia de pruebas a un cliente que se plantea Enterprise en serio: hasta 30 días en hasta 10 máquinas, una sola vez por cliente.
+
+Un plan mensual se renueva por factura. La factura del mes siguiente llega 14 días antes de que termine el mes pagado y vence en su último día. Los propietarios y administradores reciben recordatorios por correo. Desde la fecha de vencimiento, el portal también les muestra lo que queda por pagar, los datos bancarios y el día en que cambiaría el plan.
+
+El plan anual de una empresa también se renueva por factura. Un correo enviado 60 días antes indica el precio del año siguiente. La factura llega 30 días antes de que termine el año pagado y vence en su último día. El plan anual de un particular termina al cabo de su año: llega un correo aproximadamente un mes antes y, a partir de entonces, se puede contratar de nuevo el mismo plan sin perder días pagados.
+
+Cuando cambian las Condiciones del servicio, un plan pagado sigue con la versión aceptada hasta el final del período pagado. El período siguiente se factura cuando un propietario o administrador ha aceptado la nueva versión.
+
+El plan Gratis (una cuenta registrada sin coste) es donde empieza toda cuenta nueva y es el suelo permanente. Una cuenta vuelve a él cuando termina una suscripción de pago, por cancelación o por una factura sin pagar. Los repositorios en ejecución siguen funcionando cuando termina una suscripción. Consulta [Qué necesita cada operación](/es/docs/subscription-licensing-operations) para saber qué se detiene y cuándo.
+
+Los canales Edge y Stable tienen la misma cuenta, los mismos planes y los mismos límites. Consulta [Canales de versiones](/es/docs/release-channels).
+
+## Pedidos, precios e IVA
+
+La página de pedido pregunta quién contrata: una empresa, un organismo público u otra organización, o un particular. Encima del botón de pedido muestra el plan, el número de licencias, el periodo de facturación, el precio, el IVA y cuándo se renueva o termina el plan. El país de facturación decide la moneda: euros en la Unión Europea, Islandia, Liechtenstein, Noruega, Suiza, el Reino Unido, Andorra, Mónaco, San Marino y el Vaticano, y dólares estadounidenses en el resto del mundo. Si un país tiene más de una moneda, la página de pedido y el menú **Ubicación e idioma** permiten elegirla. El precio sale entonces de la lista de esa moneda y el IVA, del país de facturación. Un periodo pagado conserva su moneda. Las facturas se pagan por transferencia bancaria.
+
+| Quién contrata | Precio mostrado | IVA en la factura |
+|---|---|---|
+| Empresa de otro país de la UE, número de IVA confirmado | Sin IVA | Ninguno, lo declara la propia empresa (inversión del sujeto pasivo) |
+| Empresa de fuera de la UE | Sin IVA | Ninguno, salvo que la ley del país o estado nos obligue a cobrar allí un impuesto; se muestra antes del pedido |
+| Cualquier otra empresa | Sin IVA | Se añade y se muestra antes del pedido |
+| Particular en la UE | Precio total con IVA | Incluido e indicado en la factura |
+| Particular fuera de la UE | Precio total | El impuesto de ese país, cuando corresponda, indicado en la factura |
+
+Los clientes particulares pueden contratar Professional y Business, por meses o por años. La página [Dónde está disponible Rediacc](/es/availability) muestra, para cada país, qué pueden contratar las empresas y los particulares y por qué algo todavía no es posible. Enterprise, los presupuestos, los créditos de IA, las Políticas de Mantenimiento y los servicios de pago son solo para empresas y otras organizaciones. La [página de precios](/es/pricing) muestra el precio total de cada país de la UE en **Particular (con IVA)**. Los precios para empresas de esa página no incluyen IVA.
+
+Más licencias, o el paso de Professional a Business, tienen efecto inmediato. Solo se factura la diferencia por los días que quedan del período pagado, y el final del período no cambia. Si esa factura queda impagada, solo se deshace el cambio y el plan pagado continúa. El paso de la facturación mensual a la anual abre un nuevo período, y los días no usados del mes pagado se descuentan de la nueva factura. Reducir licencias es posible a partir del siguiente período, a través de soporte.
+
+## Cancelar y desistir
+
+Un plan de pago se puede cancelar en cualquier momento. Sigue activo hasta el final del periodo ya pagado y no se emite ninguna factura más. Hay tres formas:
+
+1. El propietario cancela en la página de suscripción del portal (**/account/subscription**). Hasta el último día, la cancelación se puede anular ahí.
+2. La página [Cancelar contratos aquí](/es/cancel-contract) funciona sin iniciar sesión. Todas las páginas del sitio web la enlazan al pie.
+3. Un correo a [contact@rediacc.com](mailto:contact@rediacc.com).
+
+El portal y la página confirman la recepción de inmediato por correo, con fecha y hora. Tras una declaración en la página, el propietario de la cuenta también recibe un correo con un botón que la ejecuta. Sin el botón lo hace una persona, y la declaración cuenta desde el momento en que llegó.
+
+Un particular también puede desistir de un pedido en un plazo de 14 días, sin motivo, en el portal o en la página [Desistir del contrato](/es/withdraw-contract). El dinero pagado se devuelve por transferencia bancaria en 14 días. Los días de uso solo se cobran si el cliente pidió al contratar que se empezara antes del final de esos 14 días. La cuenta tiene entonces el plan que tenía antes del pedido. Tras un desistimiento, el siguiente plan de la misma persona empieza cuando ha llegado su pago.
+
+## Comprobar y actualizar las licencias
+
+Muestra el estado de la suscripción, o el de una máquina:
 
 ```bash
-export REDIACC_TOKEN="rdt_..."
-export REDIACC_ACCOUNT_SERVER="https://www.rediacc.com/account"
+rdc plan status
+rdc plan status -m <machine>
 ```
 
-## Ranuras de máquina y licencias de repositorio
-
-### Ranuras de máquina (lado del servidor)
-
-El seguimiento de ranura de máquina se aplica del lado del servidor. Cuando la CLI emite una licencia de repositorio, el servidor de cuenta verifica la cuota de ranura de máquina de la suscripción. Todos los planes de autoservicio (Community, Professional, Business) incluyen una ranura de máquina; las implementaciones multi-máquina son una configuración Enterprise dimensionada junto con nuestros partners. Se mantiene una ranura durante 5 horas desde la última emisión de licencia de repositorio en esa máquina y se libera automáticamente después de la inactividad. Como una ranura solo se mantiene mientras aprovisionas activamente, una sola ranura puede seguir cubriendo varias máquinas a lo largo de un mes.
-
-El tope se lee del registro de tu suscripción, no de una constante de plan fija en el código, así que un número de activaciones negociado se respeta en cuanto queda anotado en la suscripción. El nivel del plan solo decide el valor inicial.
-
-La emisión y la renovación se aplican de forma distinta, y esa diferencia importa:
-
-- **Emitir una licencia nueva se bloquea en el tope.** Si todas las ranuras están ocupadas, la petición falla con `MAX_MACHINES_REACHED` y no se aprovisiona nada.
-- **Renovar una licencia existente nunca se bloquea.** Una máquina que renueva mientras todas las ranuras están ocupadas sigue funcionando y su ranura queda registrada como por encima del límite. Puedes verlo en el portal, en la página Máquinas, en `rdc subscription status` y en el campo `overLimitCount` de la API de estado de licencias. La marca desaparece sola en cuanto la máquina vuelve a estar dentro del límite.
-
-La renovación es deliberadamente el camino más flexible. Una máquina que renueva una licencia que ya tiene no es capacidad nueva, y rechazarla detendría copias de seguridad sobre infraestructura que ya está pagada. Lo que sigue bloqueado es añadir capacidad.
-
-No se almacena ningún archivo de licencia de máquina en la máquina. La aplicación de ranura ocurre en el momento de la issuance en el servidor.
-
-### Licencia de repositorio
-
-Una licencia de repositorio es una licencia firmada para un repositorio en una máquina. Es el único archivo de licencia almacenado en la máquina, organizado por datastore y por clave de firma:
-
-```
-/var/lib/rediacc/license/repos/{guid}/{keyId}.json
-/var/lib/rediacc/license/datastores/{datastoreId}/repos/{guid}/{keyId}.json
-```
-
-Los repositorios que están en el almacenamiento predeterminado de una máquina usan la primera ruta. Los repositorios que están en un datastore con nombre usan la segunda, donde `{datastoreId}` es la identidad que recibió ese datastore al crearse. Ese alcance es lo que hace que un fork de datastore se mida con honestidad: un datastore forkeado obtiene una identidad completamente nueva, así que sus repositorios arrancan sin ninguna licencia, informan `missing` en su primera operación con licencia y reciben sus propias licencias. Un repositorio cuya licencia nombra un datastore distinto de aquel en el que está falla de inmediato con `identity_mismatch` en lugar de reemitirse solo, y eso es lo que impide copiar de lado un archivo de licencia.
-
-`{keyId}` es una huella de 16 dígitos hexadecimales (los primeros 8 bytes de `SHA-256` de la clave pública Ed25519 del servidor firmante). Un repositorio gestionado por más de un universo de cuenta (por ejemplo, producción y bench desplegando en la misma máquina) mantiene un archivo por clave de firma bajo su directorio `{guid}`. La compilación de renet de la máquina solo valida el archivo que su clave incorporada, o un certificado de delegación encadenado a ella, pueda verificar; los archivos de otros universos quedan inertes. Cambiar de universo nunca invalida las licencias: la primera operación en un universo nuevo emite la licencia de ese universo una vez (un resultado `missing` la emite automáticamente), y ambos coexisten después.
-
-Se utiliza para:
-
-- `rdc repo create`, `rdc repo fork` y `rdc repo commit`, validadas antes del aprovisionamiento (pre-emitidas sin pruebas de identidad, luego re-emitidas con pruebas de identidad después de la creación, porque el repositorio todavía no existe en el momento de la comprobación)
-- `rdc repo resize`, `rdc repo expand`, `rdc repo merge` y `rdc repo promote`, **validación completa incluyendo expiración**
-- transferencia de copias de seguridad, **validación completa incluyendo expiración**: `rdc repo push`, `rdc repo pull`, `rdc repo migrate` y las copias de seguridad programadas
-- `rdc repo up`, `rdc repo up --all`, `rdc repo exec` y el autostart de repositorio en el reinicio de la máquina, validadas **omitiendo tanto la expiración como la ventana del certificado de delegación**
-- `rdc repo down`, `rdc repo delete` y los comandos de solo lectura, como listar repositorios, no necesitan licencia alguna
-
-Las firmas, la vinculación de clave, la vinculación de máquina, la vinculación de repositorio y todas las restricciones del certificado de delegación se aplican en todas ellas. Lo único que relaja el último grupo son las dos ventanas de tiempo, para que una licencia expirada o un certificado vencido nunca puedan impedirte arrancar o apagar tus propios datos.
-
-Las licencias de repositorio están vinculadas a la máquina y al repositorio de destino. Cada licencia contiene el ID de máquina, GUID del repositorio, ID de suscripción, límites de plan y expiración. Para repositorios encriptados, Rediacc también verifica la identidad LUKS del volumen subyacente.
-
-Múltiples suscripciones pueden coexistir en la misma máquina. Cada repositorio tiene su propia licencia con su propio contexto de suscripción.
-
-## Clústeres
-
-El clustering se vende a través de nuestros partners como parte de un acuerdo Enterprise. No es una opción de plan de autoservicio, y las secciones siguientes describen cómo se mide, no cómo se compra.
-
-**Un nodo es una máquina.** Un clúster no tiene identidad de licencia propia. Cada nodo que lo forma es una máquina corriente con el Renet Agent instalado, y se cuenta exactamente igual que una máquina independiente.
-
-**No hay agrupación.** Un clúster de cinco nodos no consume una única ranura de clúster compartida. Cada nodo reclama su propia ranura la primera vez que se coloca un repositorio en él, y esa ranura sigue la misma regla flotante de 5 horas que cualquier otra: se mantiene 5 horas desde la última emisión de licencia de repositorio en ese nodo y se libera sola después.
-
-**Construir el clúster es gratis. Lo que se mide es colocar repositorios.** Crear el clúster, unir nodos, instalar la capa de almacenamiento distribuido y levantar el plano de control de Kubernetes no cuesta ninguna ranura. La medición empieza cuando un repositorio aterriza en un nodo.
-
-**Un fork de clúster vuelve a medir repositorio por repositorio.** Al forkear un clúster entero, el datastore forkeado recibe una identidad nueva, así que cada repositorio del fork obtiene su propia licencia la primera vez que se toca, en el nodo en el que esté corriendo. La migración normal es el caso opuesto: mover un repositorio entre máquinas se lleva consigo su licencia y esta sigue validando, porque nada de su identidad de almacenamiento ha cambiado.
-
-**La renovación en un clúster sigue la regla flexible de arriba.** Los nodos renuevan sus propias licencias sin supervisión, así que un clúster que ha crecido por encima de su número de activaciones sigue funcionando e informa de los nodos que exceden el límite, en lugar de hacer fallar las copias de seguridad en mitad de la noche. Añadir un nodo nuevo sí se sigue bloqueando en el tope.
-
-Dimensionar un clúster es una conversación, no una casilla. El número de activaciones de un clúster se acuerda en el pedido, y tu partner lo fija directamente en la suscripción. Consulta [Contacto](/es/contact) para iniciar esa conversación.
-
-## Límites predeterminados
-
-El tamaño del repositorio depende del nivel de derecho:
-
-- Community: hasta `10 GB`
-- planes pagados: límite de plan o contrato
-
-Los límites predeterminados de planes pagados son:
-
-| Plan | Licencias Flotantes | Tamaño de Repositorio | Issuances de licencia de repositorio mensuales | Delegación cert predeterminado / máximo |
-|------|-------------------|-----------------|-------------------------------|---|
-| Community | 1 | 10 GB | 100 | 15d / 30d |
-| Professional | 1 | 100 GB | 2,000+ | 60d / 120d |
-| Business | 1 | 500 GB | 5,000+ | 90d / 180d |
-| Enterprise | Personalizado | 1 TB+ | 15,000+ | 120d / 365d |
-
-Los límites específicos del contrato pueden aumentar o disminuir estos valores para un cliente específico. La validez del certificado de delegación también tiene un límite máximo de `subscription.expiresAt + 3 day grace`, por lo que las suscripciones facturadas mensualmente obtienen naturalmente certificados alineados con su ciclo de facturación. Consulta [Cadena de Licencias y Delegación - Política de Validez](/es/docs/license-chain) para conocer todas las reglas.
-
-## Prueba Gratuita y el Plan de Respaldo Community
-
-Los nuevos registros comienzan una prueba gratuita de 14 días en Professional o Business. Se solicita una tarjeta de crédito al registrarte, y el primer cobro se realiza solo cuando termina la prueba, así que cancelar antes no tiene ningún costo. Hay una prueba disponible por cliente.
-
-Community es el nivel gratuito permanente. Ya no es una opción de registro directo para cuentas nuevas; en su lugar, una cuenta pasa a Community cuando termina una suscripción: al cancelar durante la prueba, al cancelar más tarde un plan pagado, o por un pago fallido. En el respaldo de Community conservas una máquina con 10 GB por repositorio y 100 setups al mes. Las cuentas creadas antes del lanzamiento del modelo basado en prueba conservan su acceso Community existente.
-
-La aplicación de límites se mantiene flexible donde más importa: los repositorios en ejecución siguen funcionando incluso después de que termina una suscripción (`up`, `down`, `delete`, autostart). Más allá de eso rigen dos reglas distintas, y confundirlas es lo que hace que el margen de 60 días parezca incoherente:
-
-- **Las operaciones que necesitan el servidor de cuenta** no pueden ocurrir sin una suscripción activa, porque el servidor se niega a firmar. Son `create`, `fork` y cualquier actualización o renovación de licencia. Una vez que la suscripción caduca, no se aprovisiona nada nuevo.
-- **Las operaciones que solo necesitan una licencia instalada válida** siguen funcionando hasta que esa licencia expira de forma dura, sin servidor de por medio. Son `resize` y `expand` sobre repositorios que ya tienes, y la transferencia de copias de seguridad (`push`, `pull`, copias programadas). La licencia principal de un repositorio expira de forma dura 60 días después de la fecha de fin de la suscripción, y de ahí sale el margen de 60 días. La licencia de un fork vive mucho menos, con un tope de 7 días, y por eso las máquinas con muchos forks dependen de la autorrenovación que se describe más abajo.
-
-Así que una suscripción caducada te impide de inmediato hacer crecer tu flota, y 60 días después te impide hacer crecer los repositorios que hay en ella.
-
-## Período de Gracia de Migración de VM
-
-Cuando un proveedor de alojamiento migra una VM a un hardware físico diferente, el ID de máquina cambia (se deriva de identificadores de hardware como UUID de DMI, `/etc/machine-id` y direcciones MAC de NIC). Las licencias de repositorio están vinculadas al ID de máquina, por lo que una migración normalmente invalidaría todas las licencias.
-
-Para manejar esto de manera transparente, las licencias de repositorio incluyen un **período de gracia de ID de máquina de 40 días**. Si el ID de máquina no coincide pero la licencia se emitió hace menos de 40 días, la licencia aún se acepta. Como las licencias se actualizan cada 30 días, la siguiente actualización vincula automáticamente al nuevo ID de máquina.
-
-En la práctica:
-- VM migrada, ID de máquina cambia: los repositorios siguen ejecutándose (dentro de la ventana de 40 días)
-- La siguiente operación `rdc` actualiza la licencia con el nuevo ID de máquina
-- No se requiere intervención manual
-- Verifica el ID de máquina y el estado de la licencia con `rdc machine status <machine> --system --licenses`
-
-**Las cuentas del canal Edge** se ejecutan en el plan Community con el doble de los límites (repositorios de 20 GB, 200 setups/mes, 2 máquinas). Los planes pagados solo están disponibles en el canal Stable. Consulta [Canales de Release](/es/docs/release-channels) para más detalles.
-
-## Qué sucede durante Repo Create, Up, Down y Restart
-
-### Repo create y fork
-
-Cuando creas o haces fork de un repositorio:
-
-1. `rdc` garantiza que tu token de suscripción esté disponible (activa la autenticación de código de dispositivo si es necesario)
-2. `rdc` pre-emite una licencia de repositorio desde el servidor de cuenta (el servidor verifica la cuota de ranura de máquina y los límites de issuance mensual en este punto)
-3. La licencia de repositorio pre-emitida se escribe en la máquina y se valida localmente (firma, ID de máquina, GUID del repositorio, expiración y límite de tamaño)
-4. Después de la creación exitosa, `rdc` re-emite la licencia de repositorio con pruebas de identidad del repositorio (UUID de LUKS o huella digital de almacenamiento)
-
-Esa issuance respaldada por account cuenta para tu uso mensual de **issuances de licencia de repositorio**. Cada licencia contiene el correo electrónico del titular de la cuenta y el nombre de la empresa, que se registra cuando renet valida la licencia.
-
-### Repo up, down y delete
-
-`rdc` valida la licencia de repositorio instalada en la máquina pero **omite la verificación de expiración**. La firma, el ID de máquina, el GUID del repositorio y la identidad siguen siendo verificados. Los usuarios nunca quedan bloqueados de operar sus repositorios, incluso con una suscripción expirada.
-
-### Repo resize y expand
-
-`rdc` realiza validación completa de licencia de repositorio incluyendo expiración y límites de tamaño.
-
-### Reinicio de máquina y autostart
-
-Autostart utiliza las mismas reglas que `rdc repo up`: la expiración se omite, por lo que los repositorios siempre se reinician libremente.
-
-Las licencias de repositorio utilizan un modelo de validez de larga duración:
-
-- `refreshRecommendedAt` es el punto de actualización suave
-- `hardExpiresAt` es el punto de bloqueo
-
-Si la licencia de repositorio está desactualizada pero aún antes de la expiración dura, el tiempo de ejecución puede continuar. Una vez que alcanza la expiración dura, `rdc` debe actualizarla para operaciones de resize/expand.
-
-### Otras operaciones de repositorio
-
-Las operaciones como listar repositorios, inspeccionar información del repositorio y montar no requieren validación de licencia alguna.
-
-## Verificando el estado y actualizando licencias
-
-Inicio de sesión humano:
+Actualiza la licencia de un repositorio en una máquina:
 
 ```bash
-rdc subscription login
+rdc plan refresh -m <machine> --repo <repo>
 ```
 
-Inicio de sesión de automatización o agente de IA:
+La referencia `--repo` debe resolverse en la configuración local de `rdc`. Un repositorio que se encuentra en la máquina pero falta en la configuración se notifica como un fallo. Para los detalles de la licencia instalada, incluido el estado de la renovación, ejecuta `rdc machine status <machine> --licenses`.
 
-```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
-```
+## Licencias de pruebas
 
-Para entornos no interactivos, establecer `REDIACC_TOKEN` es la opción más simple. El token debe tener alcance solo para las operaciones de suscripción y licencia de repositorio que necesita el agente.
+La pestaña Test licenses de los ajustes de la cuenta (**/account/eval-licenses**) lista las licencias de pruebas emitidas a la organización, normalmente por un partner de Rediacc que hace una prueba de concepto. Cada fila muestra la edición, la fecha de emisión, el vencimiento con los días restantes y el estado. **Descargar** guarda el archivo de licencia de una licencia de pruebas activa y queda desactivado tras el vencimiento. El vencimiento es una parada definitiva. Las alertas por correo siguen la preferencia de vencimiento de licencias de pruebas de [Avisos del portal y notificaciones por correo](/es/docs/portal-notifications).
 
-Mostrar el estado de suscripción respaldado por account:
+## Recomienda y gana
 
-```bash
-rdc subscription status
-```
+Cuando el programa está abierto, los clientes empresariales encuentran **/account/refer** en el portal. Contiene un enlace personal y un texto breve para compartir. La página indica la recompensa, que es dinero menos en una factura o más repositorios, y la persona invitada también puede recibir una. Sus reglas dicen cuándo llega y si hay un límite. No hay recompensa por las cuentas o la empresa propias, ni por alguien presentado por un partner de Rediacc. Una persona puede revisar primero a un nuevo invitado.
 
-Mostrar detalles de activación de máquina para una máquina:
+El dinero menos en una factura funciona de dos maneras. Para la persona invitada es un descuento y reduce el precio antes del IVA. Para el cliente que compartió el enlace es una recompensa: el IVA se calcula sobre el precio completo y la recompensa se resta del total. La factura la muestra debajo del total. La recompensa es un importe en dólares estadounidenses. Una factura en euros muestra el mismo valor en euros, al tipo de cambio de la lista de precios en euros. Si la factura es menor, el resto se pierde.
 
-```bash
-rdc subscription status -m hostinger
-```
+Un cliente que conoció Rediacc por un partner puede introducir el código del partner en la página de suscripción. El plazo que allí se muestra cuenta desde el primer registro de la empresa, no de cada cuenta. No es un código de descuento.
 
-Mostrar detalles de licencia de repositorio instalada en una máquina:
+## Relacionado
 
-```bash
-rdc subscription status -m hostinger
-```
-
-Actualizar la licencia de un repositorio en una máquina:
-
-```bash
-rdc subscription refresh -m hostinger --repo my-app
-```
-
-El ref de `--repo` debe resolverse en tu configuración local de `rdc`. Un repositorio descubierto en la máquina pero ausente de la configuración local se rechaza: se informa como fallo y no se clasifica automáticamente.
-
-En el primer uso, una operación de repositorio licenciado o copia de seguridad que no encuentra ninguna licencia de repositorio utilizable puede activar un cambio de autorización de account automáticamente. La CLI imprime una URL de autorización, intenta abrir el navegador en terminales interactivas y reintenta la operación una vez después de que la autorización e issuance tengan éxito.
-
-En entornos no interactivos, la CLI no espera la aprobación del navegador. En su lugar, te dice que suministres un token con alcance limitado con `rdc subscription login --token ...` o `REDIACC_TOKEN`.
-
-Para configuración de máquina por primera vez, consulta [Configuración de Máquina](/es/docs/setup).
-
-## Autorrenovación de licencias
-
-Todo lo anterior da por hecho que estás delante del teclado. Las copias de seguridad programadas no lo están, y ese es justo el caso para el que existe la autorrenovación.
-
-Una copia de seguridad programada se valida en el nivel estricto, así que necesita una licencia que no haya expirado. La licencia de un fork tiene un tope de 7 días. Tus máquinas no guardan credenciales de cuenta por diseño, así que antes de la autorrenovación la copia de seguridad de un fork simplemente se paraba una semana después de crearlo, en silencio, a las tres de la madrugada.
-
-### Cómo renueva una máquina sin tener ningún token
-
-Cada licencia que Rediacc emite o renueva lleva una `renewalUrl`, la dirección completa del endpoint de renovación en el servidor de cuenta que la firmó. La máquina lee esa dirección de su propia licencia instalada, así que nunca hay que decirle dónde está su servidor de cuenta.
-
-Después, la máquina presenta la licencia instalada a ese mismo endpoint. La licencia es su propia credencial: está firmada, el servidor verifica esa firma y en ningún momento interviene un token de API. El servidor devuelve una licencia nueva con ventanas de validez nuevas, y la máquina la instala y la vuelve a validar antes de dar la renovación por hecha.
-
-La renovación es una operación de toda la máquina:
-
-```bash
-sudo renet license renew
-```
-
-Los repositorios se agrupan por el servidor que los firmó, así que una máquina que sirve a dos universos de cuenta contacta con cada uno una sola vez. Un archivo de bloqueo evita que dos renovaciones corran a la vez, y `--jitter` reparte una flota de máquinas que si no despertarían todas en punto.
-
-El servidor rechaza una renovación en tres casos, y cada uno significa algo distinto:
-
-| Rechazo | Qué significa |
-|---|---|
-| La suscripción ha caducado, está suspendida o ha pasado su período de gracia | Facturación. La renovación se reanuda sola en cuanto la suscripción vuelve a estar activa |
-| El certificado de delegación está vencido o revocado | Configuración on-premise. Renueva el certificado en tu servidor on-premise y las máquinas volverán a renovar con normalidad |
-| La identidad de la máquina ya no coincide y el margen de 40 días ha pasado | La licencia pertenece a una máquina que esta no es. Reemítela desde el contexto de la máquina actual |
-
-Un rechazo nunca detiene toda la ejecución. Un repositorio caducado no bloquea la renovación de los demás de la misma máquina.
-
-### Las copias de seguridad programadas se renuevan solas
-
-Cada unidad de copia de seguridad que escribe Rediacc ejecuta antes una renovación:
-
-```
-ExecStartPre=-<renet> license renew --jitter 45s
-```
-
-El `-` inicial la marca como best effort a propósito. Una renovación rechazada, un corte de red o un Renet Agent antiguo que todavía no conoce el comando no deben tumbar nunca la copia de seguridad en sí. La copia se ejecuta, y la licencia se renueva de paso siempre que se pueda.
-
-### Cuando una copia de seguridad queda bloqueada
-
-Si las licencias sí rechazan una copia de seguridad, la máquina lo deja anotado. Esa marca es la única señal de que las copias sin supervisión han dejado de copiar datos, así que se muestra bien alto:
-
-```bash
-rdc machine status <machine> --licenses
-```
-
-La columna `backups` muestra `BLOCKED` con el motivo, y esa misma información se imprime debajo de la tabla como error para que no se pierda entre treinta repositorios. La columna `renewed` muestra cómo fue la última renovación sin supervisión, incluido el código de rechazo del servidor si lo hubo, que es lo que te dice si la solución es una cuestión de facturación o de certificado on-premise.
-
-Una renovación correcta borra la marca, y una copia de seguridad que pasa su comprobación de licencia también. No hay nada que confirmar ni reiniciar a mano.
-
-## Comportamiento sin conexión y expiración
-
-La validación de licencia ocurre localmente en la máquina. No necesitas contactar al servidor de cuenta para operar tus repositorios.
-
-Eso significa:
-
-- un entorno en ejecución no necesita conectividad en vivo de account en cada comando
-- todos los repositorios siempre pueden iniciarse, detenerse y eliminarse incluso con licencias expiradas, los usuarios nunca quedan bloqueados de operar sus propios repositorios
-- las operaciones de aprovisionamiento (`create`, `fork`) requieren una licencia de repositorio pre-emitida, y las operaciones de crecimiento (`resize`, `expand`) requieren una licencia de repositorio válida
-- las licencias de repositorio verdaderamente expiradas deben reemplazarse antes de resize/expand, ya sea a través de `rdc` desde tu estación de trabajo o renovándose la propia máquina
-- las firmas de licencia se verifican contra una clave pública integrada, la verificación de firma no se puede desactivar
-
-## Comportamiento de recuperación
-
-La recuperación automática es intencionalmente estrecha:
-
-- `missing`: `rdc` puede autorizar acceso a account si es necesario, actualizar licencias de repositorio en lote y reintentar una vez
-- `expired`: `rdc` puede actualizar licencias de repositorio en lote e reintentar una vez
-- `machine_mismatch`: falla rápidamente y te dice que re-emitas desde el contexto de máquina actual
-- `repository_mismatch`: falla rápidamente y te dice que actualices licencias de repositorio explícitamente
-- `sequence_regression`: falla rápidamente como problema de integridad/estado de licencia de repositorio
-- `invalid_signature`: falla rápidamente como problema de integridad/estado de licencia de repositorio
-- `identity_mismatch`: falla rápidamente, la identidad del repositorio no coincide con la licencia instalada
-- `cert_expired`: falla rápido en las operaciones de crecimiento (`create`, `fork`, `resize`) y en la transferencia de copias de seguridad (`push`, `pull`); `repo up` y el autoarranque siguen funcionando, en línea con el modelo de vencimiento de licencia flexible. Renueva el certificado de delegación
-- `cert_invalid`: falla rápido, el certificado de delegación incumplió una restricción (firma de clave maestra inválida, discrepancia de suscripción/plan, límite de tamaño o secuencia superior a `maxTotalIssuances`). Reemite el certificado tras corregir el límite subyacente
-
-Estos casos de falla rápida no consumen automáticamente llamadas de actualización o issuance respaldadas por account.
-
-Dos apuntes para leer esta lista:
-
-- `missing` no siempre es un problema. También es el resultado normal la primera vez que se toca un repositorio dentro de un datastore recién forkeado, y es justo lo que hace que ese fork se mida: se emite la licencia, se reclama una ranura y la operación continúa. `identity_mismatch` es el opuesto deliberado, para que un archivo de licencia copiado desde otro datastore falle de inmediato en vez de reemitirse sin más.
-- Esta lista describe la recuperación desde tu estación de trabajo. Una máquina que se renueva sola tiene sus propios resultados, que se informan mediante `rdc machine status <machine> --licenses` en lugar de lanzarse como fallo del comando, porque una copia de seguridad programada no tiene a nadie a quien avisar.
-
-## Certificados de delegación para On-Premise
-
-Para implementaciones on-premise y aisladas del aire, esto se vuelve complejo. El servidor de account ascendente emite un **certificado de delegación** que autoriza tu instalación on-premise a firmar licencias con su propia clave Ed25519. Esto te limita a tus límites de plan y crea una cadena evidente de manipulación.
-
-Puntos clave para propietarios de suscripción:
-
-- **Un certificado activo por suscripción.** Cada instalación on-premise aplica cuotas mensuales y por máquina contra su propio libro mayor local, por lo que multi-instalación multiplicaría la cuota efectiva sin posible reconciliación. Los clientes que necesitan producción, staging y DR deben comprar una suscripción por instalación.
-- **Validez basada en nivel** (15d / 60d / 90d / 120d) y límites máximos (30d / 120d / 180d / 365d) - consulta la tabla de límites anterior.
-- **Auto-servicio desde el portal de cliente.** Los propietarios de org y administradores pueden crear, renovar y revocar certificados de delegación en `/account/delegation-certs`. La página es visible para todos los clientes independientemente del nivel de plan - solo los límites difieren.
-- **Auto-renovación** es compatible a través de un bootstrap de un clic que acuña un token de API con alcance `delegation:renew` para que on-premise lo use para llamadas de renovación ascendentes.
-- **Renovación aislada del aire** es compatible a través de un manifiesto de solicitud de renovación firmado que el administrador on-premise descarga, transfiere sin conexión al ascendente, y el ascendente procesa para emitir un nuevo certificado.
-
-Consulta [Instalación On-Premise - Licencias para Implementaciones Aisladas del Aire](/es/docs/on-premise) para la configuración operativa, y [Cadena de Licencias y Delegación](/es/docs/license-chain) para el diseño criptográfico.
-
-## Issuances de licencia de repositorio mensual
-
-Esta métrica cuenta actividad exitosa de issuance de licencia de repositorio respaldada por account en el mes calendario UTC actual.
-
-Incluye:
-
-- issuance de licencia de repositorio por primera vez
-- actualización exitosa de licencia de repositorio que devuelve una licencia recientemente firmada
-
-No incluye:
-
-- entradas de lote sin cambios
-- intentos fallidos de issuance
-- repositorios no rastreados rechazados antes de la issuance
-
-Si necesitas una vista con datos del cliente de uso e historial de issuance de licencia de repositorio reciente, usa el portal de account. Si necesitas inspección del lado de la máquina, usa `rdc subscription status -m` y `rdc subscription status -m`.
+- [Máquinas y clústeres](/es/docs/subscription-licensing-slots)
+- [Qué necesita cada operación](/es/docs/subscription-licensing-operations)
+- [Renovación de licencias en las máquinas](/es/docs/subscription-licensing-renewal)
+- [Cadena de licencias y delegación](/es/docs/license-chain)
+- [Instalación on-premise](/es/docs/on-premise)

@@ -1,0 +1,77 @@
+{
+  "command": "repo diff",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-diff.steps.connect.title",
+      "detailKey": "console.animations.cmd.repo-diff.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "compare-forks",
+      "titleKey": "console.animations.cmd.repo-diff.steps.compare-forks.title",
+      "detailKey": "console.animations.cmd.repo-diff.steps.compare-forks.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    },
+    {
+      "id": "render-diff",
+      "titleKey": "console.animations.cmd.repo-diff.steps.render-diff.title",
+      "detailKey": "console.animations.cmd.repo-diff.steps.render-diff.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repository": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "base": {
+      "from": "args",
+      "path": "--base"
+    },
+    "changes": {
+      "from": "output",
+      "path": "files"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-diff.badge.compared",
+      "summaryKey": "console.animations.cmd.repo-diff.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-diff.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.cmd.repo-diff.end.cancelled",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "read-only: renet prints one JSON diff and no step events (private/renet/cmd/renet/repository_diff.go), so the compare step has no real key",
+    "no progress events while two forks are walked",
+    "the changed-file list (A/M/D/R) arrives only in the final output, so a live run cannot show files appearing"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-diff.ts:280",
+      "packages/cli/src/commands/repo-diff.ts:294",
+      "packages/cli/src/commands/repo-diff.ts:321",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/command-kind-session.ts:46"
+    ]
+  }
+}

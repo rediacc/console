@@ -94,7 +94,7 @@ async function build(mutant: DevcontainerMutant | null): Promise<ControlCase[]> 
   // -- bw: a monorepo prefix, a version and both hashes by asset filename.
   {
     const v = patchOf(arg(df, 'BW_VERSION'));
-    const list = `${GH}/repos/bitwarden/clients/releases?per_page=100`;
+    const list = `${GH}/repos/bitwarden/clients/releases?per_page=25`;
     const full = {
       [`bw-bit-linux-${v}.zip`]: hex('a'),
       [`bw-bit-linux-arm64-${v}.zip`]: hex('b'),
@@ -148,7 +148,7 @@ async function build(mutant: DevcontainerMutant | null): Promise<ControlCase[]> 
   {
     const v = patchOf(arg(df, 'BTM_VERSION'));
     const r = await plan('devcontainer:btm', v, {
-      [`${GH}/repos/ClementTsang/bottom/releases?per_page=100`]: [
+      [`${GH}/repos/ClementTsang/bottom/releases?per_page=25`]: [
         release(v, '2026-10-01T00:00:00Z', {
           [`bottom_${v}-1_amd64.deb`]: hex('c'),
           [`bottom_${v}-1_arm64.deb`]: hex('d'),
@@ -166,7 +166,7 @@ async function build(mutant: DevcontainerMutant | null): Promise<ControlCase[]> 
     );
     const o = patchOf(arg(df, 'OPENVSCODE_VERSION'));
     const ov = await plan('devcontainer:openvscode', o, {
-      [`${GH}/repos/gitpod-io/openvscode-server/releases?per_page=100`]: [
+      [`${GH}/repos/gitpod-io/openvscode-server/releases?per_page=25`]: [
         release(`openvscode-server-v${o}`, '2026-10-01T00:00:00Z', {
           [`openvscode-server-v${o}-linux-x64.tar.gz`]: hex('e'),
           [`openvscode-server-v${o}-linux-arm64.tar.gz`]: hex('f'),
@@ -244,7 +244,7 @@ async function build(mutant: DevcontainerMutant | null): Promise<ControlCase[]> 
     const gl = arg(df, 'GOLANGCILINT_VERSION');
     const gn = patchOf(gl);
     const r = await plan('devcontainer:golangcilint', gn, {
-      [`${GH}/repos/golangci/golangci-lint/releases?per_page=100`]: [
+      [`${GH}/repos/golangci/golangci-lint/releases?per_page=25`]: [
         release(`v${gn}`, '2026-10-01T00:00:00Z'),
       ],
       [goModUrl('github.com/golangci/golangci-lint/v2', gn)]:
@@ -275,7 +275,7 @@ async function build(mutant: DevcontainerMutant | null): Promise<ControlCase[]> 
     const fits = patchOf(cur);
     const tooNew = '999.0.0';
     const mod = 'golang.org/x/tools/gopls';
-    const list = `${GH}/repos/golang/tools/releases?per_page=100`;
+    const list = `${GH}/repos/golang/tools/releases?per_page=25`;
     const listing = [
       release(`gopls/v${tooNew}`, '2026-10-02T00:00:00Z'),
       release(`gopls/v${fits}`, '2026-10-01T00:00:00Z'),
@@ -301,7 +301,7 @@ async function build(mutant: DevcontainerMutant | null): Promise<ControlCase[]> 
       'gopls: a release whose go.mod needs a newer Go than the image is ineligible, naming the Go it needs, and the newest one that builds is taken',
       mixed.releases.length === 2 &&
         mixed.releases[0].verdict?.eligible === false &&
-        (mixed.releases[0].verdict?.why ?? '').includes('needs go 1.999.0') &&
+        mixed.releases[0].verdict.why.includes('needs go 1.999.0') &&
         firstEligible === fits,
       JSON.stringify(mixed)
     );

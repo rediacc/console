@@ -1,6 +1,6 @@
 ---
 title: "Strumenti"
-description: "Sincronizzazione file, accesso al terminale, integrazione con VS Code e aggiornamenti della CLI."
+description: "Sincronizza file, apri terminali, inoltra porte e collega VS Code a macchine e repository via SSH."
 category: "Guides"
 tags:
   - cli
@@ -8,245 +8,102 @@ tags:
 subcategory: cli-tools
 order: 9
 language: it
-sourceHash: "87078fbf0b283224"
-sourceCommit: "b39f3ac8c45abda7c2352e34ec9c3305eda9e946"
+sourceHash: "ed4f3cb2dd242aa0"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Strumenti
 
-Rediacc fornisce quattro strumenti per il lavoro quotidiano sulle tue macchine e repository: sincronizzazione file su SSH, un terminale SSH, integrazione con VS Code e aggiornamenti automatici della CLI. Tutti e quattro funzionano su SSH. Nessun agente o daemon richiesto lato remoto. Se hai bisogno di una GUI per qualcosa di questo, stai guardando la pagina sbagliata.
+Questi comandi coprono il lavoro quotidiano su macchine e repository: `repo sync` sposta i file, `term` apre shell, `repo logs` e `repo exec` raggiungono i container, e `vscode` apre un editor. Tutti girano via SSH. Gli aggiornamenti automatici della CLI sono in [Installazione](/it/docs/installation).
 
-## Sincronizzazione File (sync)
+## Sincronizzare i file
 
-Trasferisci file tra la tua workstation e un repository remoto tramite rsync via SSH.
-
-### Caricamento File
-
-`--local` accetta uno o più percorsi. Ogni percorso può essere un file o una directory. I file vengono depositati in `<remote>/<basename>`; il contenuto delle directory viene unito in `<remote>/`. Per un singolo file, preferisci `--remote-file` per specificare esplicitamente il percorso di destinazione.
+`repo sync` usa rsync via SSH. Un percorso remoto è relativo al mount del repository.
 
 ```bash
-# Directory (contenuto unito nel remoto)
+# Directory contents merge into the remote directory
 rdc repo sync upload my-app --local ./src --remote /app/src
 
-# File singolo inserito in una directory remota (basename preservato)
-rdc repo sync upload my-app --local ./config.yml --remote /app/conf
-
-# File singolo, percorso di destinazione esplicito
+# Single file with an explicit destination
 rdc repo sync upload my-app --local ./config.yml --remote-file /app/conf/config.yml
 
-# Sorgenti multiple in una sola chiamata
-rdc repo sync upload my-app --local a.yml b.yml ./assets --remote /app
-```
-
-`--remote` e `--remote-file` si escludono a vicenda. `--remote-file` richiede esattamente un percorso `--local` che punta a un file.
-
-`--mirror` non può essere combinato con una sorgente file; eliminerebbe i file adiacenti nella directory remota.
-
-### Scaricamento File
-
-Usa `--remote` per una directory (predefinito) o `--remote-file` per un singolo file. I due flag si escludono a vicenda.
-
-```bash
-# Directory
+# Download a directory, or one file into an existing local directory
 rdc repo sync download my-app --remote /app/data --local ./data
+rdc repo sync download my-app --remote-file /app/conf/config.yml --local ./conf
 
-# File singolo -- --local deve essere una directory esistente
-rdc repo sync download my-app --remote-file /app/conf/config.yml --local ./local-conf
 ```
 
-### Verifica Stato di Sincronizzazione
-
-```bash
-rdc repo sync status my-app
-```
-
-### Opzioni
+`--local` accetta più percorsi nel caricamento. `--remote` e `--remote-file` si escludono a vicenda, e `--remote-file` accetta esattamente un file locale.
 
 | Opzione | Descrizione |
-|---------|-------------|
-| `-m, --machine <name>` | Macchina di destinazione |
-| `<ref>` (posizionale) | Ref del repository di destinazione: `name`, `name:tag`, opzionalmente `@machine` |
-| `--local <paths...>` | Uno o più percorsi locali di file o directory (upload) o directory di destinazione locale (download) |
-| `--remote <path>` | Directory remota (relativa al mount del repository) |
-| `--remote-file <path>` | Percorso file remoto per upload o download di file singoli (alternativa a `--remote`) |
-| `--dry-run` | Anteprima delle modifiche senza trasferimento |
-| `--mirror` | Specchia la sorgente nella destinazione, elimina i file extra (solo sorgenti directory) |
+|--------|-------------|
+| `--dry-run` | Mostra l'anteprima delle modifiche senza trasferire |
+| `--mirror` | Elimina i file in più nella destinazione; solo per sorgenti directory |
 | `--verify` | Verifica i checksum dopo il trasferimento |
-| `--confirm` | Conferma interattiva con vista dettagliata |
-| `--exclude <patterns...>` | Escludi pattern di file |
-| `--skip-router-restart` | Salta il riavvio del server di routing dopo l'operazione |
+| `--exclude <patterns...>` | Salta i percorsi corrispondenti |
 
-## Terminale SSH (term)
-
-Apri una sessione SSH interattiva verso una macchina o nell'ambiente di un repository.
-
-### Sintassi Abbreviata
-
-Il modo più rapido per connettersi:
-
-```bash
-rdc term connect server-1                    # Connetti a una macchina
-rdc term connect my-app             # Connetti a un repository
-```
-
-### Esegui un Comando
-
-Esegui un comando senza aprire una sessione interattiva:
-
-```bash
-rdc term connect server-1 -c "uptime"
-rdc term connect my-app -c "docker ps"
-```
-
-Quando ci si connette a un repository, `DOCKER_HOST` viene impostato automaticamente sul socket Docker isolato del repository, quindi `docker ps` mostra solo i container di quel repository.
-
-### Sottocomando connect
-
-O usa il sottocomando `connect` per lo stesso risultato, con flag espliciti:
+## Aprire un terminale
 
 ```bash
 rdc term connect server-1
 rdc term connect my-app
+rdc term connect my-app -c "docker ps"
 ```
 
-### Azioni sui Container
+Il nome di una macchina apre una shell sul server. Il nome di un repository apre una shell dentro la sandbox del repository, con `DOCKER_HOST` impostato sul daemon proprio del repository, quindi `docker ps` elenca solo i suoi container. `-c` esegue un comando ed esce.
 
-Interagisci direttamente con un container in esecuzione:
+## Raggiungere i container
 
 ```bash
-# Apri una shell all'interno di un container
-rdc repo exec my-app -c <container> -i -- bash
-
-# Visualizza i log del container
-rdc repo logs my-app -c <container>
-
-# Segui i log in tempo reale
 rdc repo logs my-app -c <container> --follow
-
-# Visualizza le statistiche del container
-rdc repo exec my-app -c <container> -i -- bash --container-action stats
-
-# Esegui un comando in un container
 rdc repo exec my-app -c <container> -- ls -la
+rdc repo exec my-app -c <container> -i -- bash
 ```
 
-| Opzione | Comando | Descrizione |
-|---------|---------|-------------|
-| `-c, --container <name>` | entrambi | Container di destinazione all'interno del repository |
-| `--lines <n>` | `repo logs` | Numero di righe di log da mostrare |
-| `-f, --follow` | `repo logs` | Segui i log in modo continuo |
-| `--timestamps` | `repo logs` | Antepone un timestamp a ogni riga |
-| `-i, --interactive` | `repo exec` | Mantiene stdin aperto (necessario per una shell) |
-| `-u, --user <user>` | `repo exec` | Esegue come un utente specifico |
+Entrambi i comandi indicano il container con `-c`. `repo logs` accetta anche `--lines <n>` e `--timestamps`. `repo exec` accetta `-i` per tenere aperto stdin, cosa che una shell richiede, e `-u <user>`.
 
-## Integrazione VS Code (vscode)
+Lo stato dei container su una macchina si ottiene con `rdc machine status server-1 --containers`.
 
-Apri una sessione SSH remota in VS Code, preconfigurata con le impostazioni SSH corrette.
+## Inoltrare una porta
 
-### Connetti a un Repository
+```bash
+rdc repo tunnel my-app -c db --port 5432 --local 15432
+```
+
+Il tunnel apre una porta locale che raggiunge il container. Senza `--port`, il comando rileva la porta di un singolo container in esecuzione.
+
+## Usare VS Code
+
+Installa l'estensione [Remote - SSH](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh), poi:
 
 ```bash
 rdc vscode connect my-app
 ```
 
-Questo comando:
-1. Rileva la tua installazione di VS Code
-2. Configura la connessione SSH in `~/.ssh/config`
-3. Mantiene la chiave SSH per la sessione
-4. Apre VS Code con una connessione Remote SSH al percorso del repository
+Il comando trova VS Code, scrive la configurazione SSH e apre una finestra Remote SSH sul percorso del repository. Comandi correlati:
 
-### Elenca le Connessioni Configurate
+`rdc vscode list` mostra le connessioni che ha creato, `rdc vscode cleanup` le rimuove (`--all` per ogni connessione) e `rdc vscode check` verifica VS Code e l'estensione.
 
-```bash
-rdc vscode list
-```
+### VS Code nel browser
 
-### Pulisci le Connessioni
-
-```bash
-rdc vscode cleanup
-```
-
-Rimuove le configurazioni SSH di VS Code non più necessarie.
-
-### Verifica la Configurazione
-
-```bash
-rdc vscode check
-```
-
-Verifica l'installazione di VS Code, l'estensione Remote SSH e le connessioni attive.
-
-> **Prerequisito:** Installa l'estensione [Remote - SSH](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh) in VS Code.
-
-### VS Code nel Browser
-
-Nessun VS Code locale? Serve l'editor dall'interno della sandbox del repository e aprilo in qualsiasi browser:
+Senza un VS Code locale, serve l'editor dall'interno della sandbox del repository e aprilo in qualsiasi browser:
 
 ```bash
 rdc vscode connect my-app --browser
 ```
 
-Questo comando:
-1. Installa il server editor open-source sulla macchina una volta (percorso condiviso in sola lettura, verificato tramite checksum)
-2. Lo avvia all'interno della sandbox del repository, in modo che l'albero dei file, il terminale integrato e ogni processo figlio vedano esattamente quello che vede il repository
-3. Apre un tunnel SSH su una porta locale e lancia il browser con un URL token per sessione
-
-Il server continua a girare dopo che chiudi il tunnel; le riconnessioni lo riusano. Gestiscilo con:
-
-```bash
-rdc vscode serve status my-app
-rdc vscode serve stop my-app
-```
+Il server dell'editor viene installato sulla macchina una sola volta e gira dentro la sandbox, quindi l'albero dei file e il terminale vedono esattamente ciò che vede il repository. Un tunnel SSH e un URL per sessione aprono il browser. Il server continua a funzionare dopo la chiusura del tunnel, quindi una riconnessione lo riusa. Gestiscilo con `rdc vscode serve status my-app` e `rdc vscode serve stop my-app`.
 
 | Opzione | Descrizione |
-|---------|-------------|
+|--------|-------------|
 | `--no-open` | Stampa l'URL invece di aprire il browser |
-| `--url-only` | Stampa esattamente una riga URL su stdout (per scripting) e mantiene il tunnel |
-| `--local <port>` | Scegli la porta locale del tunnel |
-| `--server-provider <id>` | Implementazione del server editor: `openvscode` (predefinito) o `code-server` |
-| `--server-archive <file>` | Installa da un archivio precaricato sulla macchina (senza connessione internet) |
+| `--url-only` | Stampa una riga con l'URL per gli script e mantiene il tunnel |
+| `--server-provider <id>` | `openvscode` (predefinito) o `code-server` |
+| `--server-archive <file>` | Installa da un tarball già presente sulla macchina, senza internet |
 
-Funziona da Linux, macOS, Windows o tablet. L'unico requisito locale e un browser.
+## Correlati
 
-## Aggiornamenti della CLI (update)
-
-Mantieni la CLI `rdc` aggiornata.
-
-### Controlla gli Aggiornamenti
-
-```bash
-rdc update --check-only
-```
-
-### Applica l'Aggiornamento
-
-```bash
-rdc update
-```
-
-Gli aggiornamenti vengono scaricati e applicati in loco. La CLI sceglie automaticamente il binario corretto per la tua piattaforma (Linux, macOS o Windows). La nuova versione diventa attiva alla prossima esecuzione.
-
-### Rollback
-
-```bash
-rdc update --rollback
-```
-
-Ripristina la versione precedentemente installata. Disponibile solo dopo che un aggiornamento è stato applicato.
-
-### Stato dell'Aggiornamento
-
-```bash
-rdc update --status
-```
-
-Mostra la versione corrente, il canale di aggiornamento e la configurazione dell'aggiornamento automatico.
-
-#### Canali di Rilascio
-
-```bash
-rdc update --channel edge      # Aggiornamenti di produzione continuamente distribuiti (predefinito)
-rdc update --channel stable    # Promosso da edge dopo 7 giorni di maturazione
-rdc update --status            # Mostra il canale corrente e le informazioni sulla versione
-```
+- [Repository](/it/docs/repositories)
+- [La CLI e l'agente server](/it/docs/cli-and-server-agent)
+- [Cheat sheet](/it/docs/rdc-cheat-sheet)
+- [Risoluzione dei problemi](/it/docs/troubleshooting)

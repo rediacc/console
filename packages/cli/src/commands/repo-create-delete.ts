@@ -14,7 +14,8 @@ import {
   targetFloor,
 } from '../services/config/network-id-discovery.js';
 import { outputService } from '../services/core/output.js';
-import { setExitCode } from '../services/core/request-context.js';
+import { isMachineReadable } from '../services/core/output-format.js';
+import { currentRequestContext, setExitCode } from '../services/core/request-context.js';
 import { requestNetworkIdAuto } from '../services/executor/executor-factory.js';
 import type { ExecuteOptions } from '../services/executor/types.js';
 import { servedRecordGuid } from '../services/jobs/attach.js';
@@ -26,12 +27,14 @@ import {
 } from '../services/jobs/command-job.js';
 import { outstandingSteps } from '../services/jobs/run-job.js';
 import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
-import { assertAgentRepoCreate } from '../utils/agent-guard.js';
+import { assertNoSlugCollision, repoDisplayKey } from '../services/repo/repo-slug-collision.js';
 import { notFound, stateMismatch } from '../utils/cli-exit-error.js';
-import { handleError, ValidationError } from '../utils/errors.js';
+import { oneOf, requires, rulesOn } from '../utils/command-rules.js';
+import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { generateSSHKeyPair } from '../utils/ssh-keygen.js';
 import { assertMachineExists } from './_validate.js';
+import { rollbackRefusedStart } from './repo-rollback.js';
 
 function generateCredential(): string {
   return randomBytes(24).toString('base64');
@@ -41,10 +44,13 @@ function generateCredential(): string {
  * Rollback the registration this create made. The GUID is the identity: a same-named repo registered since the failure
  * (the step can run after a later command, from the finished notice) carries another GUID and is left alone.
  */
-async function rollbackCreateRepo(name: string, guid: string): Promise<void> {
+async function rollbackCreateRepo(name: string, guid: string, jobRan = false): Promise<void> {
   const exists = await configService.getRepository(name);
   if (exists?.repositoryGuid === guid) {
-    await configService.removeRepository(name);
+    // A job may have made the image before it failed, and this entry has the only key of it, so it goes to the archive.
+    if (jobRan) {
+      await configService.archiveRepository((await configService.getRepositoryKey(name)) ?? name);
+    } else await configService.removeRepository(name);
     outputService.warn(t('commands.repo.create.rollback', { repository: name }));
   }
 }
@@ -55,7 +61,7 @@ bindStepHandler('rollbackCreate', async ({ params }) => {
       throw new Error(`step param "${key}" is missing`);
     }
   }
-  await rollbackCreateRepo(String(params.repo), String(params.guid));
+  await rollbackCreateRepo(String(params.repo), String(params.guid), true);
 });
 
 /**
@@ -93,6 +99,15 @@ async function runCreateJob(
   size: string | undefined,
   options: ExecuteOptions
 ): Promise<void> {
+  // The licence step runs inside the dispatch and can refuse and roll the registration back, so "Registered" waits for it.
+  const announceRegistered = () =>
+    outputService.info(
+      t('commands.repo.create.registered', {
+        repository: name,
+        guid: guid.slice(0, 8),
+        networkId: 'auto',
+      })
+    );
   // A plain rejection here means the job did not start, so the caller rolls the registration back.
   let outcome: CommandJobOutcome;
   try {
@@ -103,6 +118,7 @@ async function runCreateJob(
     );
   } catch (error) {
     if (!(error instanceof JobDispatchedError)) throw error;
+    announceRegistered();
     // The job was dispatched and recording it failed: the repo exists on the machine, so the registration stays.
     // error.message already names the job and the ticket, so nothing is repeated here.
     outputService.warn(
@@ -116,15 +132,27 @@ async function runCreateJob(
     renderLocalExecutionFailure(outcome.result, t('commands.repo.create.failed'));
     return;
   }
+  announceRegistered();
   // From here the repo exists on the machine (or the job still runs): nothing below may reach the caller's rollback.
   try {
     settleCreateOutcome(name, outcome);
+    if (outcome.kind !== 'pending') printCreateResult(name, guid, machine);
   } catch (error) {
     outputService.warn(
       `repo create: ${name} was created, but finishing it failed: ${error instanceof Error ? error.message : String(error)}`
     );
     setExitCode(1);
   }
+}
+
+/**
+ * The created repository as data on stdout under a machine-readable `-o`: what a served `repo create` answers
+ * with (the executor runs every command with `--output json`). A terminal keeps the human timeline.
+ */
+export function printCreateResult(name: string, guid: string, machine: string): void {
+  const format = getOutputFormat();
+  if (!isMachineReadable(format)) return;
+  outputService.print({ repository: name, repositoryGuid: guid, machine }, format);
 }
 
 /** Render the pending or succeeded create, and name the success-side steps that did not finish. */
@@ -195,6 +223,27 @@ async function resolveDatastorePlacement(datastore: string): Promise<DatastorePl
 }
 
 /**
+ * The display keys of every repository of the config. A hosted run holds the entries of the repositories it names
+ * only, so there the names come from the runtime records of all of them too. A run on a whole config does not read
+ * those: a record left behind by a removed repository would refuse a free name.
+ */
+export async function knownRepoKeys(): Promise<string[]> {
+  const keys = (await configService.listRepositories()).map((repo) => repo.name);
+  if (currentRequestContext() !== undefined) {
+    const runtime = (await configService.getCurrent())?.state?.repos ?? {};
+    for (const [name, tags] of Object.entries(runtime)) {
+      keys.push(...Object.keys(tags).map((tag) => `${name}:${tag}`));
+    }
+  }
+  return [...new Set(keys.map(repoDisplayKey))];
+}
+
+/** Refuse a new grand whose replica-set/fork-tag slug equals an existing repo's (a different key with the same slug). */
+async function assertNoRepoSlugCollision(name: string): Promise<void> {
+  assertNoSlugCollision(name, await knownRepoKeys());
+}
+
+/**
  * Register the birth record of a new repo, carrying its declared placement
  * (spec 03 §2.3: the R2-F1 tagged union derived-machine ops resolve through).
  * Throws if a repo of this name already exists.
@@ -214,6 +263,7 @@ export async function registerNewRepo(
   assertResourceName(name);
   // A family left with only forks of a forgotten grand is not a live repo of this name: `repo delete` refuses it, so the create must not call the name taken.
   const existing = await configService.getLiveGrand(name);
+  await assertNoRepoSlugCollision(name);
   // A POST retried with the same body id, placement and size finds the record its first attempt registered (the guid derives from all three): attach to it, so the create job dedupes on the request id instead of the retry failing as a duplicate. The same id asking for another placement or size is a different request and meets the duplicate error.
   const servedGuid = servedRecordGuid(`create:${name}:${JSON.stringify(placement)}:${size ?? ''}`);
   if (existing && servedGuid !== undefined && existing.repositoryGuid === servedGuid) {
@@ -260,7 +310,6 @@ async function handleRepoCreateOnMachine(
 ): Promise<void> {
   let createdGuid: string | undefined;
   try {
-    await assertAgentRepoCreate(name, { machine: options.machine });
     await assertMachineExists(options.machine);
 
     // R2-F12: a repo on a cluster machine needs a datastore, not --machine.
@@ -292,13 +341,6 @@ async function handleRepoCreateOnMachine(
     if (!reattached) createdGuid = repositoryGuid;
 
     outputService.info(
-      t('commands.repo.create.registered', {
-        repository: name,
-        guid: repositoryGuid.slice(0, 8),
-        networkId: 'auto',
-      })
-    );
-    outputService.info(
       t('commands.repo.create.starting', {
         repository: name,
         size: options.size,
@@ -321,7 +363,9 @@ async function handleRepoCreateOnMachine(
       skipRouterRestart: options.skipRouterRestart,
     });
   } catch (error) {
-    if (createdGuid !== undefined) await rollbackCreateRepo(name, createdGuid);
+    if (createdGuid !== undefined) {
+      await rollbackRefusedStart(error, rollbackCreateRepo, name, createdGuid);
+    }
     handleError(error);
   }
 }
@@ -343,7 +387,6 @@ async function handleRepoCreateOnDatastore(
 ): Promise<void> {
   let createdGuid: string | undefined;
   try {
-    await assertAgentRepoCreate(name, { datastore: options.datastore });
     const placement = await resolveDatastorePlacement(options.datastore);
     const isK8s = placement.kubeCluster !== undefined;
 
@@ -370,13 +413,6 @@ async function handleRepoCreateOnDatastore(
     // A reattached record is the first attempt's, so this invocation's failure must not roll it back.
     if (!reattached) createdGuid = repositoryGuid;
 
-    outputService.info(
-      t('commands.repo.create.registered', {
-        repository: name,
-        guid: repositoryGuid.slice(0, 8),
-        networkId: 'auto',
-      })
-    );
     outputService.info(
       t('commands.repo.create.startingDatastore', {
         repository: name,
@@ -411,7 +447,9 @@ async function handleRepoCreateOnDatastore(
       skipRouterRestart: options.skipRouterRestart,
     });
   } catch (error) {
-    if (createdGuid !== undefined) await rollbackCreateRepo(name, createdGuid);
+    if (createdGuid !== undefined) {
+      await rollbackRefusedStart(error, rollbackCreateRepo, name, createdGuid);
+    }
     handleError(error);
   }
 }
@@ -420,6 +458,10 @@ async function handleRepoCreateOnDatastore(
  * Handle the repo create action body: the R2-F1 placement union (spec 03 §5.4).
  * Exactly one of `--machine` (docker, implicit default datastore) or
  * `--datastore` (named datastore, docker tiering, or the only kubernetes form).
+ *
+ * An agent's create of a grand repo is judged before this runs, by decide()'s create rule
+ * (`createsGrand` in command-metadata.ts): the root hook for a local run, the executor for a
+ * console, AI or MCP call.
  */
 export function handleRepoCreate(
   name: string,
@@ -479,6 +521,7 @@ export function registerRepoCreateDeleteCommands(repo: Command): void {
   // repo create <name> --machine <m> | --datastore <d> (placement union, spec §5.4)
   repo
     .command('create')
+    .summary(t('commands.repo.create.descriptionShort'))
     .description(t('commands.repo.create.description'))
     .argument('<name>', t('options.name'))
     .option('-m, --machine <name>', t('commands.repo.machineOption'))
@@ -490,6 +533,10 @@ export function registerRepoCreateDeleteCommands(repo: Command): void {
     .action(async (name: string, options) => {
       await handleRepoCreate(name, repoCreateOptions(options));
     });
+  rulesOn(repo, 'create', [
+    oneOf(['machine', 'datastore'], { required: true }),
+    requires('machine', 'size'),
+  ]);
 
   // repo delete <ref>
   repo

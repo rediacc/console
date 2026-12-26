@@ -1,5 +1,5 @@
 /**
- * `rdc config remote disable --local`, and where the server-backed commands name it.
+ * `rdc vault disable --local`, and where the server-backed commands name it.
  *
  * The dead end this file pins (operator ruling 2026-10-13): `disable` is server-only, so a linked
  * config whose store copy is gone, or whose account left the store, could never be unlinked. The
@@ -40,6 +40,12 @@ const { server, secureMem, secureDown, prompt, relay, messages, active } = vi.ho
   };
 });
 
+// These cases are a person's; what an agent is refused is in agent-config-commands.test.ts.
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => false,
+  assertAgentMachineAccess: async () => undefined,
+}));
 vi.mock('../../utils/secure-storage.js', () => {
   class SecureStorageUnavailableError extends Error {}
   return {
@@ -127,7 +133,7 @@ import { remoteTokenStorage } from '../../adapters/remote-token-storage.js';
 import { ConfigServerError } from '../../services/config/config-server-client.js';
 import { RemoteTokenRefreshError } from '../../services/config/device-token-refresh.js';
 import { mergeRemoteIntoCache } from '../../services/config/remote-cache.js';
-import { registerRemoteCommands } from '../config-remote.js';
+import { registerVaultCommands } from '../config-remote.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────
 
@@ -135,7 +141,8 @@ const API_URL = 'https://account.test';
 const STORE_ID = '11111111-1111-4111-8111-111111111111';
 const CONFIG_ID = '22222222-2222-4222-8222-222222222222';
 const KEY_ID = 'rdc:pk:02cb65bf-0000-4000-8000-000000000001';
-const UNLINK = 'rdc config remote disable --local';
+// The hint targets the config the failure is about (`--config <name>`), so a user who runs it as printed unlinks that config and not the default one.
+const unlink = () => `rdc --config ${active.name} vault disable --local`;
 
 let sequence = 0;
 
@@ -210,8 +217,8 @@ async function expectUntouched(before: string): Promise<void> {
 async function rdc(...args: string[]): Promise<void> {
   const program = new Command();
   program.exitOverride();
-  registerRemoteCommands(program);
-  await program.parseAsync(['node', 'rdc', 'remote', ...args]);
+  registerVaultCommands(program);
+  await program.parseAsync(['node', 'rdc', 'vault', ...args]);
 }
 
 async function refusal(...args: string[]): Promise<Error> {
@@ -220,7 +227,7 @@ async function refusal(...args: string[]): Promise<Error> {
     (e: unknown) => e
   );
   if (!(error instanceof Error)) {
-    throw new Error(`rdc config remote ${args.join(' ')} did not fail`);
+    throw new Error(`rdc vault ${args.join(' ')} did not fail`);
   }
   return error;
 }
@@ -257,7 +264,7 @@ afterEach(() => {
 
 // ─── Controls: the server-backed disable is unchanged ────────────────────
 
-describe('config remote disable with a healthy server (control)', () => {
+describe('vault disable with a healthy server (control)', () => {
   it('pulls, writes the server copy with every host-local section, and asks nothing', async () => {
     await linkedDevice();
     server.config = { ...pulledAtV5(), machines: { m2: { ip: '10.0.0.2', user: 'root' } } };
@@ -302,7 +309,7 @@ describe('config remote disable with a healthy server (control)', () => {
 
 // ─── The closed server path names the unlink ─────────────────────────────
 
-describe('config remote disable when the server path is closed for good', () => {
+describe('vault disable when the server path is closed for good', () => {
   const CLOSED: readonly (readonly [string, () => Error])[] = [
     ['the store no longer holds the config (404)', gone],
     ['the server forbids this account (403)', () => new ConfigServerError('Forbidden', 403)],
@@ -324,7 +331,7 @@ describe('config remote disable when the server path is closed for good', () => 
       server.failure = failure;
 
       const error = await refusal('disable');
-      expect(error.message).toContain(UNLINK);
+      expect(error.message).toContain(unlink());
       expect(error.message).toContain(active.name);
       await expectUntouched(before);
     }
@@ -342,7 +349,7 @@ describe('config remote disable when the server path is closed for good', () => 
 
 // ─── The local-only unlink ───────────────────────────────────────────────
 
-describe('config remote disable --local', () => {
+describe('vault disable --local', () => {
   it('writes what the server-backed disable writes when the server holds the cached version', async () => {
     // Control: the server-backed disable, against a server that still holds version 5.
     await linkedDevice();
@@ -354,7 +361,7 @@ describe('config remote disable --local', () => {
     secureMem.clear();
     await linkedDevice();
     server.failure = gone;
-    expect((await refusal('disable')).message).toContain(UNLINK);
+    expect((await refusal('disable')).message).toContain(unlink());
 
     await rdc('disable', '--local', '--yes');
 
@@ -437,6 +444,25 @@ describe('config remote disable --local', () => {
     await expectUntouched(before);
   });
 
+  it('refuses a copy of an older build until it was read from the server once, and says so', async () => {
+    const cache = linkedCache();
+    const provider = {
+      format: 'openai-chat',
+      baseURL: 'https://llm.example.com/v1',
+      key: 'k',
+      model: 'm',
+      authScheme: 'bearer',
+      capabilities: { tools: true, streaming: true, parallelToolCalls: true, vision: false },
+    };
+    await linkedDevice({ ...cache, ai: { providers: {} }, aiProviders: { gone: provider } });
+    const before = await fileBytes();
+
+    const error = await refusal('disable', '--local', '--yes');
+    expect(error.message).toContain('older version of rdc');
+    expect(error.message).toContain('vault refresh');
+    await expectUntouched(before);
+  });
+
   it('refuses a cache its master password cannot open, says what can be recovered, and leaves the file byte-identical', async () => {
     const SECRET = 'cf-token-kept-encrypted-at-rest';
     process.env.REDIACC_MASTER_PASSWORD = 'the-right-password';
@@ -487,6 +513,28 @@ describe('config remote disable --local', () => {
     expect(secureMem.get(KEY_ID)).toBe('slot-secret');
   });
 
+  it('removes the PRF half and step key kept beside a split slot', async () => {
+    const { deviceHalfSlotValue } = await import('../../adapters/remote-config-adapter.js');
+    await linkedDevice();
+    secureMem.set(KEY_ID, deviceHalfSlotValue('ZGV2aWNlLWhhbGY'));
+    secureMem.set(`rdc:prf-half:${KEY_ID}`, 'held');
+    secureMem.set(`rdc:step-key:${KEY_ID}`, 'cached');
+
+    await rdc('disable', '--local', '--yes');
+
+    expect(secureMem.size).toBe(0);
+  });
+
+  it('removes only the slot of an unsplit enrollment (control)', async () => {
+    await linkedDevice();
+    secureMem.set(`rdc:prf-half:${KEY_ID}`, 'not-ours');
+
+    await rdc('disable', '--local', '--yes');
+
+    expect(secureMem.has(KEY_ID)).toBe(false);
+    expect(secureMem.get(`rdc:prf-half:${KEY_ID}`)).toBe('not-ours');
+  });
+
   it('still unlinks on a device with no usable secure storage, and says the key was not removed', async () => {
     await linkedDevice();
     secureDown.message = '`keyctl` is not installed';
@@ -509,7 +557,7 @@ describe('config remote disable --local', () => {
 
 // ─── No secure storage: refused before any ceremony ──────────────────────
 
-describe('config remote on a device with no usable secure storage', () => {
+describe('vault on a device with no usable secure storage', () => {
   it('enable refuses before any portal link is produced', async () => {
     await writeConfigFile(unlinkedConfig());
     secureDown.message = 'set REDIACC_SECRET_STORE=file';

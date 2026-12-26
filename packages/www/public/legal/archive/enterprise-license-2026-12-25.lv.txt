@@ -1,0 +1,73 @@
+Enterprise programmatūras licence
+Spēkā stāšanās datums: 2027. gada 28. janvāris
+
+1. Darbības joma un Pasūtījuma veidlapa
+
+Šo Enterprise programmatūras licenci („Licence”) piemēro Enterprise Abonementiem, kas ar Pasūtījuma veidlapu iegādāti no Rediacc OÜ („Rediacc”) vai ar pilnvarota Rediacc partnera starpniecību. Licence, Pasūtījuma veidlapa un Pakalpojumu sniegšanas noteikumi <https://www.rediacc.com/lv/terms-of-service> kopā veido līgumu par šo Abonementu. Ja tie ir pretrunā, noteicošā ir Pasūtījuma veidlapa, tad šī Licence, tad Pakalpojumu sniegšanas noteikumi. Šī Licence ir sagatavota angļu valodā. Tulkojumi ir paredzēti tikai ērtībai. Ja tulkojums atšķiras no versijas angļu valodā, noteicošā ir versija angļu valodā.
+
+Ja Enterprise Abonementu iegādājas ar partnera starpniecību, par maksām un maksāšanas noteikumiem vienojas Klients un partneris, bet licences tiesības un ierobežojumus saskaņā ar šo Licenci piešķir Rediacc.
+
+2. Definīcijas
+
+- „Licencētā programmatūra” ir Lokālā programmatūra, tostarp pašu uzturēta kontu servera programmatūra Platformas funkciju darbināšanai Klienta infrastruktūrā, objektkoda formā, kopā ar atjauninājumiem, ko nodrošina Rediacc.
+- „Ierīču limits” ir Ierīču skaits, ko aptver Abonements saskaņā ar Pakalpojumu sniegšanas noteikumu 6.5. sadaļu, kā norādīts Pasūtījuma veidlapā, vai divi simti (200), ja skaits nav norādīts.
+- „Abonementa termiņš” ir Pasūtījuma veidlapā norādītais laikposms, ieskaitot pagarinājumus.
+- „Partneris” ir tālākpārdevējs vai pakalpojumu sniedzējs, ko Rediacc pilnvarojis pārdot Enterprise Abonementus.
+
+3. Licences piešķiršana
+
+Ievērojot šo Licenci un ar nosacījumu, ka maksas ir samaksātas, Rediacc uz Abonementa termiņu piešķir Klientam licenci instalēt un lietot Licencēto programmatūru infrastruktūrā, kas pieder Klientam vai ko tas kontrolē, nepārsniedzot Ierīču limitu un tikai Klienta un tā saistīto uzņēmumu iekšējiem saimnieciskās darbības mērķiem. Šī licence ir neekskluzīva, to nedrīkst nodot citiem, un tā nedod tiesības izsniegt apakšlicences. Līgumdarbinieki drīkst lietot Licencēto programmatūru Klienta vārdā, un Klients par viņiem atbild.
+
+4. Ierobežojumi
+
+Ir spēkā Pakalpojumu sniegšanas noteikumu ierobežojumi. Turklāt Klients nedrīkst pārsniegt Ierīču limitu, izņemot tiktāl, ciktāl to atļauj 12. sadaļa, nedrīkst darbināt pašu uzturēto kontu serveri nevienam citam kā vien Klientam un tā saistītajiem uzņēmumiem un nedrīkst sniegt Licencēto programmatūru trešajām personām kā mitinātu vai pārvaldītu pakalpojumu, ja vien Pasūtījuma veidlapa to skaidri neatļauj.
+
+5. Piegāde, licenču faili un validācija
+
+Rediacc piegādā Licencēto programmatūru elektroniski. Licences ir parakstīti faili, ko Licencētā programmatūra validē, arī bezsaistē. Pašu uzturēts kontu serveris darbojas ar savu licenci un reģistrē Klienta līguma pieņemšanu ar Pasūtījuma veidlapu, nevis ar Platformas tiešsaistes pieņemšanas procesu.
+
+6. Atbalsts un atjauninājumi
+
+Rediacc vai Partneris nodrošina atbalstu un atjauninājumus Pasūtījuma veidlapā norādītajā līmenī. Ja līmenis nav norādīts, atbalstu sniedz pa e-pastu darba dienās (Pakalpojumu sniegšanas noteikumu 1. sadaļa), un atjauninājumi Licencētajai programmatūrai ir pieejami Abonementa termiņā.
+
+7. Maksas un maksāšana
+
+Maksas, rēķinu izrakstīšana un maksāšanas noteikumi ir norādīti Pasūtījuma veidlapā. Ja vien Pasūtījuma veidlapā nav noteikts citādi, rēķini jāapmaksā trīsdesmit (30) dienu laikā, maksās nav iekļauti nodokļi un maksas par Abonementa termiņu nevar uzteikt un neatmaksā, izņemot gadījumus, kas paredzēti šajā Licencē vai Pakalpojumu sniegšanas noteikumos.
+
+8. Īpašumtiesības
+
+Rediacc un tā licenču devējiem pieder Licencētā programmatūra un visas intelektuālā īpašuma tiesības uz to vai ir tiesības to licencēt. Licencētā programmatūra tiek licencēta, nevis pārdota, un netiek piešķirtas nekādas tiesības, izņemot tās, kas skaidri norādītas šajā Licencē.
+
+9. Ierobežota garantija
+
+Rediacc garantē, ka deviņdesmit (90) dienas pēc piegādes Licencētā programmatūra būtiski atbildīs tās Dokumentācijai. Vienīgais Klienta tiesiskās aizsardzības līdzeklis šīs garantijas pārkāpuma gadījumā ir tāds, ka Rediacc novērš neatbilstību vai, ja Rediacc to nevar izdarīt saprātīgā termiņā, jebkura puse drīkst izbeigt attiecīgo Abonementu un Rediacc atmaksā priekšapmaksātās maksas par atlikušo Abonementa termiņu.
+
+IZŅEMOT ŠO IEROBEŽOTO GARANTIJU, LICENCĒTĀ PROGRAMMATŪRA TIEK NODROŠINĀTA „TĀDA, KĀDA TĀ IR”, UN IR PIEMĒROJAMA PAKALPOJUMU SNIEGŠANAS NOTEIKUMOS IETVERTĀ ATRUNA PAR GARANTIJĀM. Pakalpojumu sniegšanas noteikumu 12. sadaļas rindkopu „Par ko atbild Rediacc”, kas attiecas uz MI asistentu, piemēro arī šeit, arī pēc 90 dienām, šīs Licences 10. sadaļā noteiktā ierobežojuma robežās.
+
+10. Atbildības ierobežojums
+
+Katras puses kopējā atbildība, kas izriet no šīs Licences vai ir saistīta ar to, nepārsniedz maksas, kas par Abonementu saskaņā ar Pasūtījuma veidlapu samaksātas vai maksājamas divpadsmit (12) mēnešos pirms notikuma, kas ir prasījuma pamatā, ja vien Pasūtījuma veidlapā nav noteikta cita summa. Uz šo summu attiecas Pakalpojumu sniegšanas noteikumu 19.4. sadaļa, kā noteikts Pakalpojumu sniegšanas noteikumu 19.6. sadaļā. Šis ierobežojums neattiecas uz atbildību, kas minēta Pakalpojumu sniegšanas noteikumu 19.5. sadaļā. Tas arī neierobežo Klienta pienākumu samaksāt maksas un cenu par lietošanu bez vajadzīgās licences saskaņā ar Pakalpojumu sniegšanas noteikumu 8.5. sadaļu.
+
+11. Aizstāvība pret pārkāpuma prasībām
+
+Pakalpojumu sniegšanas noteikumos paredzētais Rediacc pienākums nodrošināt aizstāvību pret tiesību pārkāpuma prasībām attiecas uz Licencēto programmatūru.
+
+12. Pārbaude
+
+Rediacc mitinātais kontu serveris skaita Ierīces. Pašu uzturēts kontu serveris neatkarīgi no tā, vai tam ir savienojums ar Rediacc, šo skaitīšanu veic pats un neziņo tās rezultātus Rediacc. Pēc saprātīga pieprasījuma, ne biežāk kā reizi gadā, Klientam rakstiski jāapstiprina tā Ierīču skaits. Ja ieskaitāmo Ierīču ir vairāk, nekā aptver Ierīču limits, piemēro Pakalpojumu sniegšanas noteikumu 6.5. sadaļu. Tas pats par sevi nav pārkāpums un nerada maksu. Ja Klientam vajag augstāku Ierīču limitu, puses vienojas par grozītu Pasūtījuma veidlapu. Ja Klients neatbild pēc diviem atgādinājumiem, kas nosūtīti ar vismaz trīsdesmit (30) dienu starpību un no kuriem otrais nosūtīts arī Pasūtījuma veidlapā norādītajai kontaktpersonai līgumu jautājumos, Rediacc drīkst atteikt papildu licences, Pasūtījuma veidlapas izmaiņas un jaunu Abonementa termiņu, līdz Klients atbild. Līdz tam Rediacc drīkst arī izsniegt Klienta kontu servera sertifikātu uz īsāku laiku, taču katru reizi vismaz uz trīsdesmit (30) dienām. Palaistie Repozitoriji turpina darboties, un licenču pagarināšana un rezerves kopēšana turpinās. Klusēšana vien nav pārkāpums, un labotai atbildei nav nekādu seku. Apzināti nepatiesa atbilde ir būtisks pārkāpums. Piemēro arī Pakalpojumu sniegšanas noteikumu 21. sadaļas 4. punktu.
+
+13. Termiņš un izbeigšana
+
+Šī Licence ir spēkā Abonementa termiņā. Jebkura puse drīkst to izbeigt būtiska pārkāpuma dēļ, kas nav novērsts trīsdesmit (30) dienu laikā pēc paziņojuma teksta formā. Pēc termiņa beigām vai izbeigšanas Klients lieto Licencēto programmatūru tikai tā, kā to vēl atļauj plāns Free vai Pakalpojumu sniegšanas noteikumu 21. sadaļa, un pēc pieprasījuma dzēš licenču failus, kas tam šim nolūkam nav vajadzīgi. Klients drīkst turpināt darbināt pašu uzturēto kontu serveri, lai lasītu un eksportētu savus datus. Pakalpojumu sniegšanas noteikumu 21. sadaļu šeit piemēro arī darbības apturēšanai, iebildumam un izbeigšanai svarīga iemesla dēļ. Neapmaksāts rēķins, ko Rediacc izrakstījis Klientam, neizbeidz Abonementu pēc Pakalpojumu sniegšanas noteikumu 7.5. sadaļā minētajām septiņām (7) dienām; tā vietā piemēro Pakalpojumu sniegšanas noteikumu 21. sadaļu.
+
+14. Eksports, piemērojamie tiesību akti un vispārīgie noteikumi
+
+Pakalpojumu sniegšanas noteikumu sadaļas par eksporta kontroli, piemērojamiem tiesību aktiem un strīdu izšķiršanu un vispārīgie noteikumi attiecas uz šo Licenci, ja vien Pasūtījuma veidlapa neparedz citus noteikumus. Pakalpojumu sniegšanas noteikumu sadaļu par šķīrējtiesu piemēro tikai Klientiem, kuru galvenā uzņēmējdarbības vieta ir Amerikas Savienotajās Valstīs.
+
+15. Šīs Licences avots
+
+Šīs Licences daļas ir pārņemtas no dokumenta Common Paper Software License Agreement Standard Terms Version 1.1 (commonpaper.com/standards/software-license-agreement/1.1 <https://commonpaper.com/standards/software-license-agreement/1.1>), ko publicējis Common Paper, Inc. saskaņā ar licenci Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Teksts ir mainīts: tā uzbūve ir pārveidota, tas ir saīsināts un pielāgots Pakalpojumiem. Common Paper, Inc. neapstiprina un neatbalsta šo Licenci.
+
+Jautājumi?
+
+Ja jums ir jautājumi par Enterprise licencēšanu vai vēlaties pieprasīt Pasūtījuma veidlapu, rakstiet mums uz contact@rediacc.com <mailto:contact@rediacc.com>.

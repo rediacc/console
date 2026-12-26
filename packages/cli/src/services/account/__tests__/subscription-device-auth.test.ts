@@ -1,5 +1,5 @@
 /**
- * A device-code login nobody approved in time is a retryable AUTH_REQUIRED that names `rdc subscription login`.
+ * A device-code login nobody approved in time is a retryable AUTH_REQUIRED that names `rdc auth login`.
  * Before 2026-09-26 it surfaced as VALIDATION_ERROR, not retryable, with the "Check command usage with --help"
  * guidance, although nothing about the command was wrong.
  */
@@ -22,6 +22,7 @@ import {
 
 const INIT = {
   deviceCode: 'dc',
+  userCode: 'ABCD-EFGH-JK',
   verificationUrl: 'https://example.com/a',
   interval: 1,
   expiresIn: 2,
@@ -54,7 +55,7 @@ describe('device-code login expiry', () => {
     expect(error).toMatchObject({
       code: 'AUTH_REQUIRED',
       retryable: true,
-      guidance: expect.stringContaining('rdc subscription login'),
+      guidance: expect.stringContaining('rdc auth login'),
     });
   });
 
@@ -120,5 +121,34 @@ describe('registration handoff URL', () => {
     expect(withEmailPrefill('https://example.com/a?code=X', undefined)).toBe(
       'https://example.com/a?code=X'
     );
+  });
+});
+
+describe('the approval pairing (operator ruling 2026-11-30)', () => {
+  async function printedLines(init: Record<string, unknown>) {
+    const info = vi.spyOn(outputService, 'info').mockImplementation(() => undefined);
+    fetchMock.mockResolvedValueOnce(init).mockResolvedValue({ status: 'expired' });
+    await settle(authorizeSubscriptionViaDeviceCode('https://example.com', { interactive: true }));
+    const lines = info.mock.calls.map((c) => String(c[0]));
+    info.mockRestore();
+    return lines;
+  }
+
+  it('prints the code and the number the approval page must be answered with', async () => {
+    const lines = await printedLines({ ...INIT, matchNumber: 47 });
+    expect(lines.some((l) => l.includes('ABCD-EFGH-JK'))).toBe(true);
+    expect(lines.some((l) => /\b47\b/.test(l))).toBe(true);
+  });
+
+  it('prints the code alone when an older server sends no number', async () => {
+    const lines = await printedLines(INIT);
+    expect(lines.some((l) => l.includes('ABCD-EFGH-JK'))).toBe(true);
+    expect(lines.some((l) => /\bundefined\b/.test(l))).toBe(false);
+  });
+
+  it('sends the client name with the code request', async () => {
+    await printedLines({ ...INIT, matchNumber: 12 });
+    const [, init] = fetchMock.mock.calls[0] as [string, { body: Record<string, unknown> }];
+    expect(init.body.clientName).toMatch(/^rdc \S+ \(\S+ \S+\)$/);
   });
 });

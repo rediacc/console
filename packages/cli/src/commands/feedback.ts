@@ -26,6 +26,7 @@ import {
 import { ERROR_CODES, type NextAction } from '../types/errors.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { CliExitError } from '../utils/cli-exit-error.js';
+import { anyOf, oneOf, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
 import { askConfirm } from '../utils/prompt.js';
 
@@ -229,6 +230,10 @@ export function registerFeedbackCommand(program: Command): void {
         handleError(error);
       }
     });
+  rulesOn(feedback, 'report', [
+    oneOf(['last', 'command']),
+    anyOf(['last', 'command', 'message', 'list-recent']),
+  ]);
 
   feedback
     .command('list')

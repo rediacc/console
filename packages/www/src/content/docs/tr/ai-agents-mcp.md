@@ -1,6 +1,6 @@
 ---
-title: MCP Sunucu Kurulumu
-description: Model Context Protocol (MCP) sunucusunu kullanarak yapay zeka ajanlarını Rediacc altyapısına bağlayın.
+title: MCP Sunucusu Kurulumu
+description: Model Context Protocol (MCP) sunucusunu kullanarak yapay zekâ ajanlarını Rediacc altyapısına bağlayın.
 category: Guides
 tags:
   - ai-agents
@@ -8,19 +8,26 @@ tags:
 subcategory: ai-agents
 order: 33
 language: tr
-sourceHash: "9fcdf73439f82d82"
-sourceCommit: "7aedf8f834a72520b4ea8a4a1226b5b94afed2ae"
+sourceHash: "ecf6d46229043e2b"
+sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
-## Genel Bakış
+Model Context Protocol (MCP), bir yapay zekâ ajanının kabuk komutları yazmak yerine `rdc` işlemlerini araç olarak çağırmasını sağlar. Rediacc, tek bir araç kayıt defterinden beslenen iki MCP sunucusu sunar: kullanıcının makinesinde çalışan bir yerel sunucu ve ajan başına bir grant'e hizmet eden bir uzak sunucu.
 
-`rdc mcp serve` komutu, yapay zeka ajanlarının altyapınızı yönetmek için kullanabileceği yerel bir MCP (Model Context Protocol) sunucusu başlatır. Sunucu stdio taşıma yöntemini kullanır; yapay zeka ajanı sunucuyu bir alt süreç olarak başlatır ve JSON-RPC üzerinden iletişim kurar.
+| Sunucu | Aktarım | Başlatma | Araçlar |
+|---|---|---|---|
+| Yerel | stdio | `rdc mcp serve`, ajan tarafından başlatılır | Her araç |
+| Uzak | Streamable HTTP | `https://mcp.<region>.rediacc.cloud/g/<grantId>` | [Yalnızca yerel araçlar](/tr/docs/ai-agents-mcp-tools#local-only-tools) dışındakilerin tümü |
 
-**Ön koşullar:** `rdc` kurulu ve en az bir makine ile yapılandırılmış olmalıdır.
+Yerel sunucu için `rdc` kurulu ve en az bir makineyle yapılandırılmış olmalıdır. Uzak sunucu için bir yapılandırmada bir grant gerekir.
 
-## Claude Code
+## Yerel sunucu
 
-Projenizin `.mcp.json` dosyasına ekleyin:
+`rdc mcp serve`, stdio üzerinden bir MCP sunucusu başlatır. Ajan bunu alt süreç olarak başlatır ve her araç çağrısı, mevcut yapılandırma ve SSH anahtarlarıyla ilgili `rdc` komutunu çalıştırır. Çağrılar arasında hiçbir şey tutulmaz.
+
+### Claude Code
+
+1. Sunucuyu projenin `.mcp.json` dosyasına ekleyin:
 
 ```json
 {
@@ -33,134 +40,55 @@ Projenizin `.mcp.json` dosyasına ekleyin:
 }
 ```
 
-Veya adlandırılmış bir yapılandırma ile:
+2. Adlandırılmış bir yapılandırma kullanmak için `args` sonuna `"--config", "production"` ekleyin.
+3. Claude Code'un sunucuyu yüklemesi için yeniden başlatın.
 
-```json
-{
-  "mcpServers": {
-    "rdc": {
-      "command": "rdc",
-      "args": ["mcp", "serve", "--config", "production"]
-    }
-  }
-}
-```
+### Cursor
 
-## Cursor
+1. Settings, ardından MCP Servers, ardından Add Server yolunu açın.
+2. Adı `rdc`, komutu `rdc mcp serve` ve aktarımı stdio olarak ayarlayın.
 
-Ayarlar → MCP Sunucuları → Sunucu Ekle yolunu izleyin:
-
-- **Ad**: `rdc`
-- **Komut**: `rdc mcp serve`
-- **Taşıma**: stdio
-
-## Kullanılabilir Araçlar
-
-### Okuma Araçları (güvenli, yan etkisi yok)
-
-| Araç | Açıklama |
-|------|----------|
-| `machine_query` | Bir makinenin sistem bilgisini, konteynerlerini, servislerini ve kaynak kullanımını gösterir |
-| `machine_containers` | Docker konteynerlerini durum, sağlık, kaynak kullanımı, etiketler ve otomatik yönlendirme alan adıyla listeler |
-| `machine_services` | Rediacc tarafından yönetilen systemd servislerini listeler (ad, durum, alt durum, yeniden başlatma sayısı, bellek, ait olduğu depo) |
-| `machine_repos` | Dağıtılmış depoları listeler (ad, GUID, boyut, bağlama durumu, Docker durumu, konteyner sayısı, disk kullanımı, değiştirilme tarihi, Rediaccfile varlığı) |
-| `machine_health` | Makine üzerinde sağlık kontrolü çalıştırır (sistem, konteynerler, servisler, depolama) |
-| `machine_list` | Yapılandırılmış tüm makineleri listeler |
-| `config_repositories` | Yapılandırılmış depoları ad-GUID eşlemeleriyle listeler |
-| `config_show_infra` | Bir makine için altyapı yapılandırmasını gösterir (temel alan adı, genel IP'ler, TLS, Cloudflare bölgesi) |
-| `config_providers` | Makine sağlama için yapılandırılmış bulut sağlayıcılarını listeler |
-| `agent_capabilities` | Kullanılabilir tüm rdc CLI komutlarını argümanları ve seçenekleriyle listeler |
-| `repo_secret_list` | Bir deponun gizli dizi adlarını ve teslim modlarını listeler (değerleri veya özetleri hiçbir zaman döndürmez). Okuma güvenlidir. |
-| `repo_secret_get` | Bir gizli dizinin SHA-256 özetini ve teslim modunu döndürür. Düz metin değeri tasarım gereği hiçbir zaman döndürülmez. Bir gizli dizinin var olduğunu veya yenilendiğini doğrulamak için kullanın. |
-
-### Yazma Araçları (yıkıcı)
-
-| Araç | Açıklama |
-|------|----------|
-| `repo_create` | Bir makinede yeni şifreli depo oluşturur |
-| `repo_up` | Depoyu dağıtır/günceller (Rediaccfile up çalıştırır, konteynerleri başlatır). İlk dağıtımda veya pull sonrasında `mount` kullanın |
-| `repo_down` | Depo konteynerlerini durdurur. Varsayılan olarak bağlantıyı KESMEZ. LUKS konteynerini de kapatmak için `unmount` kullanın |
-| `repo_delete` | Depoyu siler (konteynerleri, hacimleri, şifreli imajı yok eder). Kimlik bilgileri kurtarma için arşivlenir |
-| `repo_fork` | Yeni GUID ve networkId ile CoW fork oluşturur (tam bağımsız kopya, çevrimiçi fork desteği var) |
-| `backup_push` | Depo yedeğini depolama alanına veya başka bir makineye gönderir (aynı GUID -- yedek/göç, fork değil) |
-| `backup_pull` | Depolama alanından veya makineden depo yedeği çeker. Çektikten sonra `repo_up` ile dağıtın (mount=true) |
-| `machine_provision` | OpenTofu kullanarak bulut sağlayıcısında yeni makine sağlar |
-| `machine_deprovision` | Buluttan sağlanan makineyi yok eder ve yapılandırmadan kaldırır |
-| `config_add_provider` | Makine sağlama için bulut sağlayıcı yapılandırması ekler |
-| `config_remove_provider` | Bulut sağlayıcı yapılandırmasını kaldırır |
-| `term_exec` | SSH üzerinden uzak makinede komut çalıştırır |
-
-## Örnek İş Akışları
-
-**Makine durumunu kontrol etme:**
-> "Üretim makinemin durumu nedir?"
-
-Ajan `machine_query` aracını çağırır → sistem bilgisi, çalışan konteynerler, servisler ve kaynak kullanımını döndürür.
-
-**Uygulama dağıtma:**
-> "Gitlab'ı hazırlık makineme dağıt"
-
-Ajan `repo_up` aracını `name: "gitlab"` ve `machine: "staging"` parametreleriyle çağırır → depoyu dağıtır, başarı/başarısızlık sonucunu döndürür.
-
-**Başarısız bir servisi hata ayıklama:**
-> "Nextcloud'um yavaş, sorunun ne olduğunu bul"
-
-Ajan `machine_health` → `machine_containers` → günlükleri okumak için `term_exec` araçlarını çağırır → sorunu tespit eder ve çözüm önerir.
-
-## Yapılandırma Seçenekleri
+### Seçenekler
 
 | Seçenek | Varsayılan | Açıklama |
-|---------|------------|----------|
-| `--config <name>` | (varsayılan yapılandırma) | Tüm komutlar için kullanılacak adlandırılmış yapılandırma |
-| `--timeout <ms>` | `120000` | Varsayılan komut zaman aşımı (milisaniye) |
+|--------|---------|-------------|
+| `--config <name>` | Varsayılan yapılandırma | Her komut için adlandırılmış yapılandırma |
+| `--timeout <ms>` | `120000` | Milisaniye cinsinden komut zaman aşımı |
+
+Süresini aşan bir komut bir iş tanıtıcısı döndürür. Ajan, iş bitene kadar bunu `job_wait` ve `job_logs` ile izler.
+
+## Uzak sunucu
+
+Her bölgede bir MCP sunucusu çalışır. Her ajan, bir yapılandırmayı, bir son kullanma zamanını ve bir kapsamı (salt okunur bayrağı, araç izin listesi, makine ve depo adı desenleri) belirten tek bir grant'in URL'sine bağlanır. claude.ai gibi etkileşimli istemciler OAuth ile oturum açar, başsız (headless) ajanlar ise bir ajan bearer token'ı gönderir. Kimlik bilgileri, token ömürleri, bölgeler ve hız limitleri [Uzak MCP sunucusu](/tr/docs/ai-agents-mcp-remote) sayfasındadır.
+
+## Araçlar
+
+[Araç başvurusu](/tr/docs/ai-agents-mcp-tools), her aracı açıklamasıyla ve yıkıcı olup olmadığıyla, ayrıca örnek konuşmalarla listeler.
+
+Bir ajan bağlandığında sunucu kısa bir tanıtım gönderir: özgün depo ve fork nedir, bu bağlantı neler yapabilir ve bir retten sonra ne yapılır. `help` aracı tüm `rdc` komutlarında ve İngilizce belgelerde arama yapar. Tam komut satırını, varsa onu çalıştıran aracı ve belge sayfasını verir. Her bağlantıda bulunur ve hiçbir şeyi değiştirmez.
+
+Bazı yapay zekâ uygulamaları bir sunucunun tüm araçlarını aynı anda yükler. Bunlar için grant oluştururken **Temel 20 aracı doldur** seçeneğini kullanın. Araçları gerektiğinde arayan uygulamalar tam listeyle en iyi sonucu verir.
+
+Reddedilen bir çağrı neyin eksik olduğunu söyler ve bir insanın yapabileceği bir şey varsa komutu veya sayfayı belirtir.
 
 ## Güvenlik
 
-MCP sunucusu iki katmanlı koruma uygular:
+Grand (özgün) depolar, bir insan ajan başlamadan önce izin vermedikçe ve yalnızca kuruluş politikası buna izin verdiği yerde ajana kapalı kalır. Fork'lar için izin gerekmez.
 
-### Yalnızca fork modu (varsayılan)
-
-Varsayılan olarak, sunucu **yalnızca fork modunda** çalışır: yazma araçları (`repo_up`, `repo_down`, `repo_delete`, `backup_push`, `backup_pull`, `term_exec`) yalnızca fork depolar üzerinde işlem yapabilir. Ajanlar grand (orijinal) depolara dokunamaz. Tasarım gereği.
-
-> **Depo başına gizli diziler tasarım gereği yalnızca CLI ile yönetilir.** `repo_secret_set` ve `repo_secret_unset` kasıtlı olarak MCP aracı olarak **sunulmamaktadır**. Yazma işlemleri bir `--current <önceki-değer>` ön koşulu (veya doğrulanmamış bir yenilemeyi kabul etmek için `--rotate-secret`) gerektirir; bu adım insan gözetimi gerektirir. Gizli dizi yenilenmesini önermesi gereken ajanlar, özeti doğrulamak için `repo_secret_get` çağırmalı, ardından operatöre yönelik CLI komutunu JSON hata zarfının `next.options[].run` alanı üzerinden kullanıcıya iletmelidir. Tam örüntü için [Yapay Zeka Ajanı Güvenliği](/en/docs/ai-agents-safety#structured-next-action-hints) sayfasına, kullanıcıya yönelik nasıl yapılır kılavuzu için [Depolar § Gizli Diziler](/en/docs/repositories#secrets) sayfasına bakın.
-
-Grand depoları değiştirebilmesi için ajanı başlatmadan önce terminalinizde `REDIACC_ALLOW_GRAND_REPO` ortam değişkenini dışa aktarın:
+1. Sunucuyu barındıran ajanı başlatmadan önce terminalde izni dışa aktarın:
 
 ```bash
-export REDIACC_ALLOW_GRAND_REPO='gitlab'   # bir depo
-# ya da 'repo1,repo2,repo3' (girişlerin etrafındaki boşluklar yoksayılır), ya da tüm depolar için '*'
-claude   # ya da cursor, gemini, vb.
+export REDIACC_ALLOW_GRAND_REPO='gitlab'
 ```
 
-Geçersiz kılma, işlem soy ağacına karşı doğrulanır: ajanın kendisinin ortamında zaten bulunması gereken zamanında sayılır, yani ajanı (ve ajanın başlattığı MCP sunucusunu) başlatmadan önce dışa aktarıldığı anlamına gelir. Ajan oturum ortasında değişkeni ayarlayarak kendisine erişim veremez. Bu amaçla kasıtlı olarak sunucu bayrağı yoktur: MCP sunucusu argümanlarındaki bayrak, onu oraya koyanı kanıtlamaz, oysa soy ağacı kontrolü kanıtlar. Makine düzeyinde erişim (örneğin `term connect <machine>` depo belirtmeden) hâlâ `*` gerektirir; repo adlarından oluşan bir liste bu erişimi açmaz.
+2. Ajanı aynı terminalden başlatın.
 
-### Depo başına SSH anahtarları ve sunucu tarafı sandbox
+Ajanın oturum ortasında ayarladığı bir değişken sayılmaz. Depo başına gizli değerler özet olarak okunabilir ama MCP üzerinden asla yazılamaz: ajan, hatanın `next.options[].run` alanındaki komutu insana iletir. Bkz. [Yapay Zekâ Ajanı Güvenliği](/tr/docs/ai-agents-safety) ve [Depolar](/tr/docs/repositories-secrets).
 
-Her deponun kendi SSH anahtar çifti vardır. Genel anahtar, tüm SSH oturumlarını `renet sandbox-gateway <repo-name>` üzerinden yönlendiren bir `command=` önekiyle `authorized_keys` dosyasına dağıtılır; bu sunucu tarafı ForceCommand, VS Code dahil hiçbir istemci tarafından atlatılamaz.
+Bir ajanın okuduğu metin, örneğin bir dosya veya günlük, başkasının yazdığı bir talimat içerebilir. Bir fork içinde ajan, kimseye sorulmadan bu talimata uyabilir; fork ise özgün deponun verilerinin bir kopyasını taşır. Güvenilmeyen kaynaklardan dosya okuyan bir ajan için uzak sunucuyu salt okunur bir grant ile kullanın. Sunucu her değişikliği reddeder ve ajan bir depoda kendi komutunu çalıştıramaz. Deponun kendi sağlık kontrolünü başlatabilir.
 
-**Nasıl çalışır:**
-1. `rdc repo create` veya `rdc repo fork`, depo başına benzersiz bir ed25519 anahtar çifti üretir
-2. Genel anahtar uzak sunucuya `command="renet sandbox-gateway <name>"` ile dağıtılır
-3. Bu anahtarı kullanan her SSH bağlantısı ağ geçidinden geçer ve şu kısıtlamalar uygulanır:
-   - **Landlock LSM**, çekirdek düzeyinde dosya sistemi kısıtlamaları, deponun bağlama yoluyla sınırlı
-   - **OverlayFS ev dizini katmanı**, `$HOME` yazmaları depo başına yakalanır, okumalar gerçek ev dizinine düşer
-   - **Depo başına TMPDIR**, `<datastore>/.interim/sandbox/<name>/tmp/` konumunda
-   - **Docker erişimi**, deponun izole Docker soketi üzerinden
-   - **Ayrıcalık düşürme**, evrensel kullanıcıya (`rediacc`)
-4. Deponun `.envrc` dosyası Docker ve ortam kurulumu için otomatik olarak yüklenir
+## İlgili sayfalar
 
-**Okuma/Yazma izni**: depo bağlama yolu, depo başına sandbox çalışma alanı, ev dizini (katman üzerinden), Docker soketi
-**Salt okunur izni**: sistem yolları (`/usr`, `/bin`, `/etc`, `/proc`, `/sys`)
-**Engellenen**: diğer depoların bağlama yolları, izin listesi dışındaki sistem dosyaları
-
-**VS Code entegrasyonu**: Her depo, `<datastore>/.interim/sandbox/<name>/.vscode-server/` konumunda kendi VS Code sunucusu kurulumuna sahiptir. Birden fazla depo, bağımsız sandbox ortamlarıyla aynı anda açık olabilir; depolar arasında sunucu paylaşımı yapılmaz.
-
-Bu durum yanal hareketi engeller. Bir ajan fork'a shell erişimi kazansa bile, aynı makinedeki diğer depoları okuyamaz veya değiştiremez. Makine düzeyinde SSH (depo belirtmeksizin), takım anahtarını kullanır ve sandbox'lanmaz.
-
-## Mimari
-
-MCP sunucusu durumsuz (stateless) çalışır. Her araç çağrısı, `rdc`'yi `--output json --yes --quiet` bayraklarıyla izole bir alt süreç olarak başlatır. Bu şu anlama gelir:
-
-- Araç çağrıları arasında durum sızıntısı olmaz
-- Mevcut `rdc` yapılandırmanızı ve SSH anahtarlarınızı kullanır
-- Bir komuttaki hatalar diğerlerini etkilemez
+- [Yapay Zekâ Ajanı Güvenliği](/tr/docs/ai-agents-safety)
+- [Claude Code kurulumu](/tr/docs/ai-agents-claude-code)
+- [JSON çıktı başvurusu](/tr/docs/ai-agents-json-output)

@@ -1,0 +1,73 @@
+Kurumsal Yazılım Lisansı
+Yürürlük Tarihi: 28 Ocak 2027
+
+1. Kapsam ve Sipariş Formu
+
+Bu Kurumsal Yazılım Lisansı ("Lisans"), Rediacc OÜ ("Rediacc") veya yetkili bir Rediacc iş ortağı üzerinden Sipariş Formu ile satın alınan Enterprise Aboneliklerine uygulanır. Lisans, Sipariş Formu ve Hizmet Koşulları <https://www.rediacc.com/tr/terms-of-service> birlikte o Aboneliğe ilişkin sözleşmeyi oluşturur. Çelişki halinde önce Sipariş Formu, sonra bu Lisans, ardından Hizmet Koşulları geçerlidir. Bu Lisans İngilizce yazılmıştır. Çeviriler yalnızca kolaylık sağlamak amacıyla sunulur; bir çeviri İngilizce sürümden farklıysa İngilizce sürüm geçerlidir.
+
+Enterprise Aboneliği bir iş ortağı aracılığıyla satın alındığında, ücretler ve ödeme koşulları Müşteri ile iş ortağı arasında kararlaştırılır; lisans hakları ve kısıtlamaları Rediacc tarafından bu Lisans uyarınca verilir.
+
+2. Tanımlar
+
+- "Lisanslı Yazılım", Platformun işlevlerini Müşterinin kendi altyapısında çalıştırmak için kendi sunucuda çalışan hesap sunucusu yazılımı dahil olmak üzere Şirket İçi Yazılım anlamına gelir; nesne kodu biçiminde ve Rediacc'ın sağladığı güncellemelerle birlikte.
+- "Makine Üst Sınırı", Aboneliğin Hizmet Koşulları Bölüm 6.5 uyarınca kapsadığı, Sipariş Formunda belirtilen Makine sayısı anlamına gelir; belirtilmemişse bu sayı iki yüz (200) olarak uygulanır.
+- "Abonelik Süresi", yenilemeler dahil Sipariş Formunda belirtilen dönem anlamına gelir.
+- "İş Ortağı", Enterprise Abonelikleri satmak üzere Rediacc tarafından yetkilendirilmiş bir bayi veya hizmet sağlayıcı anlamına gelir.
+
+3. Lisans Verilmesi
+
+Bu Lisansa ve ücretlerin ödenmesine tabi olarak Rediacc, Müşteriye Abonelik Süresi boyunca Lisanslı Yazılımı Müşterinin sahip olduğu veya kontrol ettiği altyapıya, Makine Üst Sınırına kadar, yalnızca Müşterinin ve iştiraklerinin dahili iş amaçları için yüklemek ve kullanmak üzere münhasır olmayan, devredilemez, alt lisanslanamaz bir lisans verir. Yükleniciler Lisanslı Yazılımı Müşteri adına kullanabilir ve Müşteri onlardan sorumludur.
+
+4. Kısıtlamalar
+
+Hizmet Koşullarındaki kısıtlamalar geçerlidir. Ayrıca Müşteri, Bölüm 12'nin izin verdiği haller dışında Makine Üst Sınırını aşmayacak, kendi sunucuda çalışan hesap sunucusunu Müşteri ve iştirakleri dışında kimse için çalıştırmayacak ve Sipariş Formu açıkça izin vermedikçe Lisanslı Yazılımı üçüncü taraflara barındırılan veya yönetilen hizmet olarak sunmayacaktır.
+
+5. Teslimat, Lisans Dosyaları ve Doğrulama
+
+Rediacc, Lisanslı Yazılımı elektronik olarak teslim eder. Lisanslar, Lisanslı Yazılımın çevrimdışı dahil doğruladığı imzalı dosyalardır. Kendi sunucuda çalışan bir hesap sunucusu kendi lisansı altında çalışır ve Müşterinin sözleşmesinin kabulünü Platformun çevrimiçi kabul akışı yerine Sipariş Formu aracılığıyla kaydeder.
+
+6. Destek ve Güncellemeler
+
+Rediacc veya İş Ortağı, Sipariş Formunda belirtilen düzeyde destek ve güncelleme sağlar. Belirtilmemişse destek iş günlerinde (Hizmet Koşulları Bölüm 1) e-postayla sağlanır ve Lisanslı Yazılım için güncellemeler Abonelik Süresi boyunca sunulur.
+
+7. Ücretler ve Ödeme
+
+Ücretler, faturalandırma ve ödeme koşulları Sipariş Formunda belirtilir. Sipariş Formu aksini belirtmedikçe faturalar otuz (30) gün içinde ödenir, ücretlere vergiler dahil değildir ve Abonelik Süresine ait ücretler, bu Lisans veya Hizmet Koşullarının öngördüğü haller dışında iptal edilemez ve iade edilemez.
+
+8. Mülkiyet
+
+Lisanslı Yazılım ve onun üzerindeki tüm fikri mülkiyet hakları Rediacc'a ve lisans verenlerine aittir veya bunları lisanslama hakkı onlardadır. Lisanslı Yazılım satılmaz, lisanslanır ve bu Lisansta açıkça belirtilenler dışında hiçbir hak verilmez.
+
+9. Sınırlı Garanti
+
+Rediacc, tesliminden sonraki doksan (90) gün boyunca Lisanslı Yazılımın Belgelerine esaslı olarak uygun olacağını garanti eder. Bu garantinin ihlali halinde Müşterinin tek çözüm yolu, Rediacc'ın uyumsuzluğu gidermesi veya Rediacc makul süre içinde gideremezse taraflardan birinin etkilenen Aboneliği feshetmesi ve Rediacc'ın kalan Abonelik Süresi için ödenmiş ücretleri iade etmesidir.
+
+BU SINIRLI GARANTİ HARİCİNDE LİSANSLI YAZILIM "OLDUĞU GİBİ" SUNULUR VE HİZMET KOŞULLARINDAKİ GARANTİLERİN REDDİ UYGULANIR. Hizmet Koşulları Bölüm 12'nin Yapay Zekâ Asistanına ilişkin "Rediacc'ta kalanlar" paragrafı, 90 günden sonra da, bu Lisans Bölüm 10'daki sınır dahilinde burada da geçerlidir.
+
+10. Sorumluluğun Sınırlandırılması
+
+Her bir tarafın bu Lisanstan doğan veya bu Lisansla ilgili toplam sorumluluğu, Sipariş Formu farklı bir tutar belirlemedikçe, talebe yol açan olaydan önceki on iki (12) ay içinde Sipariş Formu kapsamındaki Abonelik için ödenen veya ödenecek ücretlerle sınırlıdır. Hizmet Koşulları Bölüm 19.6'da belirtildiği gibi, bu tutara Hizmet Koşulları Bölüm 19.4 uygulanır. Bu üst sınır, Hizmet Koşulları Bölüm 19.5'te belirtilen sorumluluğa uygulanmaz. Ayrıca Müşterinin ücretleri ve Hizmet Koşulları Bölüm 8.5 uyarınca gerekli lisans olmadan kullanımın bedelini ödeme yükümlülüğünü de sınırlamaz.
+
+11. İhlal Savunması
+
+Hizmet Koşullarındaki Rediacc'ın ihlal savunması yükümlülüğü Lisanslı Yazılım için de geçerlidir.
+
+12. Doğrulama
+
+Rediacc'ın barındırdığı hesap sunucusu Makineleri sayar. Kendi sunucuda çalışan bir hesap sunucusu, Rediacc'a bağlı olsun veya olmasın, bu sayıları kendisi tutar ve Rediacc'a bildirmez. Makul talep üzerine, yılda en fazla bir kez, Müşteri Makinelerinin sayısını yazılı olarak teyit eder. Makine Üst Sınırının kapsadığından fazla Makine sayılıyorsa Hizmet Koşulları Bölüm 6.5 uygulanır. Bu bir ihlal değildir ve tek başına ücret doğurmaz. Müşteri daha yüksek bir Makine Üst Sınırına ihtiyaç duyarsa taraflar değiştirilmiş bir Sipariş Formu üzerinde anlaşır. Müşteri, en az otuz (30) gün arayla gönderilen ve ikincisi Sipariş Formunda sözleşmeler için belirtilen irtibat kişisine de iletilen iki hatırlatmadan sonra yanıt vermezse Rediacc, yanıt alana kadar ek lisansları, Sipariş Formu değişikliklerini ve yeni bir Abonelik Süresini reddedebilir. O zamana kadar Rediacc, Müşterinin hesap sunucusunun sertifikasını daha kısa bir süre için, ancak her seferinde en az otuz (30) gün için de düzenleyebilir. Çalışan Depolar, lisans yenilemeleri ve yedeklemeler devam eder. Yalnızca sessiz kalmak ihlal değildir ve düzeltilmiş bir yanıtın hiçbir sonucu olmaz. Kasten yanlış yanıt vermek esaslı bir ihlaldir. Hizmet Koşulları Bölüm 21(4) de uygulanır.
+
+13. Süre ve Fesih
+
+Bu Lisans Abonelik Süresi boyunca geçerlidir. Taraflardan her biri, metin biçimindeki bir bildirimden sonra otuz (30) gün içinde giderilmeyen esaslı ihlal nedeniyle Lisansı feshedebilir. Sona erme veya fesih halinde Müşteri Lisanslı Yazılımı yalnızca Ücretsiz planın veya Hizmet Koşulları Bölüm 21'in hâlâ izin verdiği şekilde kullanır ve talep üzerine bunun için ihtiyaç duymadığı lisans dosyalarını siler. Müşteri, verilerini okumak ve dışa aktarmak için kendi sunucuda çalışan hesap sunucusunu çalıştırmaya devam edebilir. Hizmet Koşulları Bölüm 21, askıya alma, itiraz ve haklı bir nedenle sona erdirme bakımından burada da geçerlidir. Rediacc'ın Müşteriye kestiği ödenmemiş bir fatura, Hizmet Koşulları Bölüm 7.5'teki yedi (7) günden sonra Aboneliği sona erdirmez; bunun yerine Hizmet Koşulları Bölüm 21 uygulanır.
+
+14. İhracat, Uygulanacak Hukuk ve Genel Hükümler
+
+Sipariş Formu başka koşullar belirlemedikçe, Hizmet Koşullarındaki ihracat kontrolü, uygulanacak hukuk, uyuşmazlık çözümü ve genel hükümler bu Lisansa da uygulanır. Hizmet Koşullarındaki tahkim bölümü yalnızca ana iş yeri Amerika Birleşik Devletleri'nde olan Müşteriler için geçerlidir.
+
+15. Bu Lisansın Kaynağı
+
+Bu Lisansın bazı bölümleri, Common Paper, Inc. tarafından Creative Commons Attribution 4.0 International lisansı (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>) altında yayımlanan Common Paper Software License Agreement Standard Terms Version 1.1'den (commonpaper.com/standards/software-license-agreement/1.1 <https://commonpaper.com/standards/software-license-agreement/1.1>) uyarlanmıştır. Metin değiştirilmiştir: yeniden yapılandırılmış, kısaltılmış ve Hizmetlere uyarlanmıştır. Common Paper, Inc. bu Lisansı onaylamaz.
+
+Sorularınız mı var?
+
+Kurumsal lisanslama hakkındaki sorularınız veya bir Sipariş Formu talep etmek için bize contact@rediacc.com <mailto:contact@rediacc.com> adresinden ulaşın.

@@ -3,12 +3,13 @@
  * config and version" apart from "the session layer would not open" without matching message text.
  */
 
-import { ENVELOPE_VERSION, LEGACY_ENVELOPE_VERSION } from './constants.js';
+import { ENVELOPE_VERSION } from './constants.js';
 
 /**
- * The CEK layer refused the blob: its GCM tag does not verify under this CEK and the envelope's
- * binding (envelope v3 AAD), or the v2 blob HMAC does not match. Either the server answered with a
- * blob sealed for another config, version or team, or the blob was sealed under a different CEK.
+ * The blob refused to open: the content-key wrap does not open under this CEK, a leaf's GCM tag does
+ * not verify under its leaf key and the envelope's binding (selective.ts `leafAad`), or the leaves
+ * are not the ones the manifest lists. Either the server answered with a blob sealed for another
+ * config, version or team, or the blob was sealed under a different CEK.
  */
 export class ConfigIntegrityError extends Error {
   constructor(
@@ -26,7 +27,7 @@ export class ConfigIntegrityError extends Error {
 export class ConfigEnvelopeTooNewError extends Error {
   constructor(public readonly envelopeVersion: number) {
     super(
-      `Written by a newer rdc (envelope v${envelopeVersion}); this build reads v${LEGACY_ENVELOPE_VERSION} and v${ENVELOPE_VERSION}. Upgrade rdc.`
+      `Written by a newer rdc (envelope v${envelopeVersion}); this build reads v${ENVELOPE_VERSION}. Upgrade rdc.`
     );
     this.name = 'ConfigEnvelopeTooNewError';
   }

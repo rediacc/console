@@ -1,0 +1,83 @@
+{
+  "command": "cluster evict",
+  "family": "destructive",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "drain-and-remove-node",
+      "titleKey": "console.animations.cmd.cluster-evict.steps.drain-and-remove-node.title",
+      "detailKey": "console.animations.cmd.cluster-evict.steps.drain-and-remove-node.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "uninstall-node",
+      "titleKey": "console.animations.cmd.cluster-evict.steps.uninstall-node.title",
+      "detailKey": "console.animations.cmd.cluster-evict.steps.uninstall-node.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "deregister",
+      "titleKey": "console.animations.cmd.cluster-evict.steps.deregister.title",
+      "emits": [],
+      "internal": ["updateMachineCluster"]
+    },
+    {
+      "id": "record-audit",
+      "titleKey": "console.animations.cmd.cluster-evict.steps.record-audit.title",
+      "emits": [],
+      "internal": ["recordClusterAudit"]
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "machine",
+      "required": true
+    },
+    "cluster": {
+      "from": "config",
+      "path": "machines.<machine>.cluster.cluster",
+      "required": true
+    },
+    "heldDatastores": {
+      "from": "config",
+      "path": "state.datastores.<name>.attachedTo"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.cluster-evict.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.cluster-evict.end.failed",
+      "leftBehind": "backend-check",
+      "cleanup": "cluster evict {machine} --force"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.cmd.cluster-evict.end.cancelled",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "The two renet jobs (kube_node_remove, kube_uninstall) emit no step events; only the CLI ticket steps updateMachineCluster and recordClusterAudit are real keys.",
+    "The node-side uninstall is best-effort and its failure is only a warn() line (cluster-membership.ts:254), so a partial eviction has no structured end state.",
+    "No error_code in the failure; the CLI throws a plain Error naming the failed function and machine (cluster-job.ts:103)."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/cluster/cluster-membership.ts:203",
+      "packages/cli/src/services/cluster/cluster-membership.ts:212",
+      "packages/cli/src/services/cluster/cluster-membership.ts:234",
+      "packages/cli/src/services/cluster/cluster-membership.ts:243",
+      "packages/cli/src/services/cluster/cluster-membership.ts:244",
+      "packages/cli/src/services/jobs/steps-conversions-machine.ts:331",
+      "packages/cli/src/services/jobs/steps-conversions-machine.ts:362",
+      "private/renet/pkg/functions/commands/kube.go:95"
+    ]
+  }
+}

@@ -28,9 +28,9 @@ THE DECISION TABLE, in the order the branches are taken:
 THE INDEX IS READ BEFORE THE CORPUS FILTER, and that ordering is deliberate rather than careless: the list of corpus globs LIVES in the index, because a second copy of the gate's `FAMILIES` written here would drift the first time a family moved, which has already happened once to the Stop hook's own cache signature. The cost is that a commit of ordinary files on a tree with no
 cache still says so once. That window is short -- `wl_shapedup.py` writes the index on its next stop, and since this guard landed it does so when the index is merely MISSING as well as when the corpus has changed.
 
-`-a` TAKES THE WORKING TREE FOR EVERY MODIFIED TRACKED FILE, which is a set this guard would have to compute a second way, and the repository already refuses that form at `block-pathspecless-git-commit.sh` ("it stages every modified tracked file in a tree that holds other sessions' work"). A notice rather than silence, so a commit that skipped the check says so.
+`-a` TAKES THE WORKING TREE FOR EVERY MODIFIED TRACKED FILE, which is a set this guard would have to compute a second way, and the repository already refuses that form at `block_pathspecless_git_commit.py` ("it stages every modified tracked file in a tree that holds other sessions' work"). A notice rather than silence, so a commit that skipped the check says so.
 
-A PATHSPEC COMMIT IS NOT SKIPPED, AND THAT IS A DELIBERATE DEPARTURE from the plan this guard was built from (`agent/plans/PLAN-staged-duplication-probe.md`, "known gaps"). The plan skips it with a notice; that would make the guard inert on this repository, because `block-pathspecless-git-commit.sh` BLOCKS every commit that does not carry one, so `git commit -F <msg> -- <paths>` is
+A PATHSPEC COMMIT IS NOT SKIPPED, AND THAT IS A DELIBERATE DEPARTURE from the plan this guard was built from (`agent/plans/PLAN-staged-duplication-probe.md`, "known gaps"). The plan skips it with a notice; that would make the guard inert on this repository, because `block_pathspecless_git_commit.py` BLOCKS every commit that does not carry one, so `git commit -F <msg> -- <paths>` is
 the only form a commit here ever takes. A check that cannot fire on any sanctioned command is the instrument-that-never-ran failure `docs/agent-reference/TRAPS.md` is about. What a pathspec commit captures is the WORKING TREE for those paths rather than the index, so that is what the probe is handed; the index form is still read from the index.
 
 KNOWN GAPS, stated rather than discovered later. The helper set is the cached one, so a staged file that newly makes a module shared changes the answer only at CI. The seed is read at PROBE time, so editing it does not stale the cache. A `.gitattributes` filter that rewrites content on checkout would show up as corpus drift, loudly rather than silently.
@@ -47,7 +47,10 @@ import subprocess
 import time
 
 from rediacc_hooks import commit_policy, hookio, shellscan
+from rediacc_hooks.guards import _repo_scope, tables
 from rediacc_hooks.guards import block_prose_style_commit as PSC
+
+__getattr__ = tables("warn_staged_shape_duplication", "EDGE_CASES")
 
 CHAIN = "pre-bash"
 OWN_SUITE = True
@@ -325,12 +328,18 @@ def _probe_commit(ev, deadline):
     root = ev.env("CLAUDE_PROJECT_DIR", "") or hookio.git_out(["rev-parse", "--show-toplevel"])
 
     # ANOTHER REPO'S STAGED FILES ARE NOT THIS GUARD'S BUSINESS, same class as block_unproven_bulk_transform's 2026-09-23 fix (see shellscan.target_root's own docstring): a `-C <other-repo>`/`cd <other-repo> &&` commit would otherwise be scanned against CONSOLE's own staged paths.
-    if shellscan.target_root(scan, root, verb="commit", cmd=cmd) != "":
+    # Placed from the tool call's `cwd` (`_repo_scope.placed_top`), standing down only for a toplevel that is neither this root nor the `cwd`'s own, whose index is read below: resolved from the root instead, `cd ../.. && git commit` typed in `<root>/packages/cli` landed in the root's grandparent and the scan stood down (class sweep of 2026-12-02).
+    if not root:
+        return hookio.ALLOW
+    _cwd = ev.field("cwd")
+    base = _cwd if _cwd and os.path.isabs(_cwd) else root
+    expected = _repo_scope.text_matches(PSC.GIT_COMMIT, scan)
+    top = _repo_scope.placed_top(cmd, base, _repo_scope.verb_is("commit"), expected, root)
+    here = commit_policy.toplevel(base) or root
+    if top and os.path.realpath(top) not in {os.path.realpath(root), os.path.realpath(here)}:
         return hookio.ALLOW
 
     cwd = ev.field("cwd") or root
-    if not root:
-        return hookio.ALLOW
 
     paths, from_worktree = _changed(_pathspecs(cmd), cwd)
     if not paths:
@@ -394,14 +403,3 @@ def run(ev):
 
 # The `-a` arm, which is the one branch that speaks on a tree with nothing staged. Planting it proves the differential can see this guard at all, exactly as the same substitution does for `warn_stale_index`.
 DEFECT = ("if _takes_working_tree(cmd, scan):", "if False:")
-
-EDGE_CASES = [
-    ("the plain commit", "git commit -m x"),
-    ("the sanctioned pathspec form", "git commit -F /tmp/msg.txt -- scripts/gates/check-x.ts"),
-    ("-a takes the working tree", "git commit -a -m x"),
-    ("--all takes the working tree", "git commit --all -m x"),
-    ("a commit after &&", "git add -A && git commit -m x"),
-    ("quoted prose is not a command", "echo 'do not run git commit here'"),
-    ("a different git verb", "git status"),
-    ("a plain command is not a target", "ls -la"),
-]

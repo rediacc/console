@@ -12,6 +12,7 @@ import json
 import shutil
 import time
 
+from rediacc_hooks.tests import wlfix
 from rediacc_hooks.tests.test_wl_judge_fixset_scope import timeout_fix_world
 
 
@@ -562,3 +563,147 @@ def test_session_start_of_a_new_session_still_marks_ctx_fresh(wl):
     plant_subagent_boundary(wl)
     session_start(wl, "startup")
     assert (ctx_fresh(wl) or {}).get("why") == "session-start:startup", ctx_fresh(wl)
+
+
+# ---- the ledgers' new home, <git-common-dir>/rediacc-worklist/ (R20261117.8) ----------------------
+
+
+def ledger_world(tmp_path, monkeypatch):
+    """A repository with a `.git` directory, a worklist directory beside it, and no store override."""
+    repo = tmp_path / "repo"
+    (repo / ".git").mkdir(parents=True)
+    wl_dir = tmp_path / "tmp" / "claude-worklist"
+    wl_dir.mkdir(parents=True)
+    monkeypatch.delenv("WORKLIST_STORE_DIR", raising=False)
+    monkeypatch.chdir(repo)
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(repo))
+    return repo, wl_dir / "wl.md"
+
+
+def row(at, key):
+    return json.dumps({"at": at, "key": key, "named": [], "judge": {}}) + "\n"
+
+
+def test_r8_the_ledger_path_moves_into_the_common_git_dir_and_keeps_its_name(tmp_path, monkeypatch):
+    store = wlfix.import_wl("wl_store")
+    repo, worklist = ledger_world(tmp_path, monkeypatch)
+    legacy = worklist.with_suffix(".blocklog-deadbeef.jsonl")
+    assert store.ledger_path(legacy, repo) == repo / ".git" / "rediacc-worklist" / legacy.name
+    assert store.ledger_paths(legacy, repo) == [
+        legacy,
+        repo / ".git" / "rediacc-worklist" / legacy.name,
+    ]
+    # CONTROL: a store override (a fixture, another tree) keeps the old path, and so does a tree with no git dir.
+    monkeypatch.setenv("WORKLIST_STORE_DIR", str(tmp_path))
+    assert store.ledger_path(legacy, repo) == legacy
+    assert store.ledger_paths(legacy, repo) == [legacy]
+    monkeypatch.delenv("WORKLIST_STORE_DIR")
+    bare = tmp_path / "bare"
+    bare.mkdir()
+    assert store.ledger_path(legacy, bare) == legacy
+
+
+def test_r8_a_linked_trees_ledger_is_the_common_dirs(tmp_path, monkeypatch):
+    store = wlfix.import_wl("wl_store")
+    repo, worklist = ledger_world(tmp_path, monkeypatch)
+    admin = repo / ".git" / "worktrees" / "lease1"
+    admin.mkdir(parents=True)
+    (admin / "commondir").write_text("../..\n")
+    tree = tmp_path / "lease1"
+    tree.mkdir()
+    (tree / ".git").write_text("gitdir: %s\n" % admin)
+    legacy = worklist.with_suffix(".judge-deadbeef.jsonl")
+    assert store.ledger_path(legacy, tree) == store.ledger_path(legacy, repo)
+
+
+def test_r8_the_block_log_and_the_judge_log_are_written_to_the_new_path(tmp_path, monkeypatch):
+    checks = wlfix.import_wl("wl_checks")
+    judge = wlfix.import_wl("wl_judge")
+    repo, worklist = ledger_world(tmp_path, monkeypatch)
+    checks.blocklog(worklist, "deadbeef", "no-remaining")
+    new = repo / ".git" / "rediacc-worklist" / worklist.with_suffix(".blocklog-deadbeef.jsonl").name
+    assert [json.loads(ln)["key"] for ln in new.read_text().splitlines()] == ["no-remaining"]
+    assert not worklist.with_suffix(".blocklog-deadbeef.jsonl").exists()
+    path = judge.judge_log_path(worklist, "deadbeef")
+    assert path.parent == repo / ".git" / "rediacc-worklist"
+    judge.log_verdict(path, "continue", "work remains")
+    assert judge.continue_streak(path) == 1
+    assert not worklist.with_suffix(".judge-deadbeef.jsonl").exists()
+
+
+def test_r8_the_retro_counts_rows_from_both_paths_once_each_in_time_order(tmp_path, monkeypatch):
+    retro = wlfix.import_wl("wl_retro")
+    store = wlfix.import_wl("wl_store")
+    repo, worklist = ledger_world(tmp_path, monkeypatch)
+    legacy = worklist.with_suffix(".blocklog-deadbeef.jsonl")
+    legacy.write_text(row("2026-12-02T10:00:00Z", "old-a") + row("2026-12-02T12:00:00Z", "old-b"))
+    new = store.ledger_path(legacy, repo)
+    new.parent.mkdir(parents=True)
+    new.write_text(row("2026-12-02T11:00:00Z", "new-a") + row("2026-12-02T13:00:00Z", "new-b"))
+    got = retro._ledger_since(legacy, "2026-12-02T09:00:00Z", repo)
+    assert [r["key"] for r in got] == ["old-a", "new-a", "old-b", "new-b"]
+    # The window start still cuts both paths.
+    assert [r["key"] for r in retro._ledger_since(legacy, "2026-12-02T11:30:00Z", repo)] == [
+        "old-b",
+        "new-b",
+    ]
+    shown = retro._ledger_shown(legacy, repo)
+    assert str(new) in shown
+    assert str(legacy) in shown
+
+
+def test_r8_with_only_the_old_path_the_retro_reads_it_and_names_one_path(tmp_path, monkeypatch):
+    retro = wlfix.import_wl("wl_retro")
+    repo, worklist = ledger_world(tmp_path, monkeypatch)
+    monkeypatch.setenv("WORKLIST_STORE_DIR", str(tmp_path))
+    legacy = worklist.with_suffix(".blocklog-deadbeef.jsonl")
+    legacy.write_text(row("2026-12-02T10:00:00Z", "old-a"))
+    assert [r["key"] for r in retro._ledger_since(legacy, "", repo)] == ["old-a"]
+    assert retro._ledger_shown(legacy, repo) == str(legacy)
+
+
+def lease_of(repo):
+    """A linked tree of `repo` the way a lease is cut: a `.git` file naming an admin dir with a `commondir`."""
+    admin = repo / ".git" / "worktrees" / "lease1"
+    admin.mkdir(parents=True)
+    (admin / "commondir").write_text("../..\n")
+    tree = repo / ".claude" / "worktrees" / "lease1"
+    tree.mkdir(parents=True)
+    (tree / ".git").write_text("gitdir: %s\n" % admin)
+    return tree
+
+
+def test_r8_the_admissions_and_tick_refusal_logs_land_in_the_common_git_dir_from_a_lease(
+    tmp_path, monkeypatch
+):
+    admit = wlfix.import_wl("wl_admit")
+    cli = wlfix.import_wl("wl_cli")
+    monkeypatch.setattr(cli, "C", wlfix.import_wl("wl_core"))
+    repo, worklist = ledger_world(tmp_path, monkeypatch)
+    tree = lease_of(repo)
+    monkeypatch.chdir(tree)
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tree))
+    home = repo / ".git" / "rediacc-worklist"
+    assert admit.record_hits(worklist, "deadbeef", [("fam", "span")], "sig1")
+    cli._log_tick_refusal(worklist, "deadbeef", "abc12345", "evidence", "why")
+    assert (home / "wl.md.admissions-deadbeef.jsonl").is_file()
+    assert (home / "wl.tick-refusals-deadbeef.jsonl").is_file()
+    assert not list(worklist.parent.glob("*admissions*"))
+    assert not list(worklist.parent.glob("*tick-refusals*"))
+    rows = [
+        json.loads(ln) for ln in (home / "wl.tick-refusals-deadbeef.jsonl").read_text().splitlines()
+    ]
+    assert [r["id"] for r in rows] == ["abc12345"]
+
+
+def test_r8_with_a_store_override_both_logs_stay_beside_the_worklist(tmp_path, monkeypatch):
+    admit = wlfix.import_wl("wl_admit")
+    cli = wlfix.import_wl("wl_cli")
+    monkeypatch.setattr(cli, "C", wlfix.import_wl("wl_core"))
+    repo, worklist = ledger_world(tmp_path, monkeypatch)
+    monkeypatch.setenv("WORKLIST_STORE_DIR", str(tmp_path))
+    assert admit.record_hits(worklist, "deadbeef", [("fam", "span")], "sig1")
+    cli._log_tick_refusal(worklist, "deadbeef", "abc12345", "evidence", "why")
+    assert (worklist.parent / "wl.md.admissions-deadbeef.jsonl").is_file()
+    assert (worklist.parent / "wl.tick-refusals-deadbeef.jsonl").is_file()
+    assert not (repo / ".git" / "rediacc-worklist").exists()

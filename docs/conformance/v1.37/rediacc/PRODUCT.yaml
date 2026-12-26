@@ -1,0 +1,7 @@
+name: Rediacc Kubernetes
+version: pending-run-release-tag
+website_url: https://www.rediacc.com
+documentation_url: https://www.rediacc.com/docs/kubernetes-clusters
+type: distribution
+description: Rediacc Kubernetes is a k3s-based distribution that rdc builds on KVM, cloud or bare-metal machines with rdc cluster create, with per-cluster network isolation.
+repo_url: https://github.com/rediacc/console

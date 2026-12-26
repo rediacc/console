@@ -53,13 +53,22 @@ NOTHING HERE REACHES R2 OR CLOUDFLARE IN A TEST: `.ci/rediacc_ci/tests/test_depl
 from __future__ import annotations
 
 import dataclasses
+import datetime
+import json
+import math
 import os
+import re
 import shutil
 import sys
 import tempfile
+from typing import TYPE_CHECKING
 
-from rediacc_ci.core import awscli, common
+from rediacc_ci import well_known
+from rediacc_ci.core import awscli, common, gh_retry, ghx
 from rediacc_ci.deploy import cf_purge_urls, channel_snapshot, channel_stamp, r2_promote
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 # This module's own dotted name, the prefix of every diagnostic it prints (the same name `python3 -m` runs it by). A literal, because `__name__` is `__main__` under `-m`.
 SELF = "rediacc_ci.deploy.promote_r2_to_stable"
@@ -207,6 +216,14 @@ INSTALL_SED = channel_stamp.INSTALL_SED
 CHANNEL_SED = channel_stamp.CHANNEL_SED
 REWRITES = channel_stamp.REWRITES
 
+# THE STABLE RECORD (PLAN-release-notes D9). `cli/stable/history.json` is a list of `{version, promoted_at}` rows, one per version a promote put on stable, oldest first. It exists on stable only: it is written by `record_stable` after a promote has landed, never copied from edge, so `HISTORY_EXCLUDE` keeps it out of every copy phase (the soak lane's phase 1, and the hotfix lane's catch-all) even if an edge tree ever held a file of that name.
+HISTORY_NAME = "history.json"
+# Compare-and-swap attempts for one record update before it fails loudly.
+HISTORY_CAS_ATTEMPTS = 5
+HISTORY_KEY = "cli/stable/" + HISTORY_NAME
+HISTORY_EXCLUDE: tuple[str, ...] = ("--exclude", HISTORY_NAME)
+STABLE_HISTORY_IS_NEVER_COPIED_FROM_EDGE = True
+
 # The four `${VAR:?msg}` guards (twin :58-61), in order, as (name, message).
 REQUIRED_ENV: tuple[tuple[str, str], ...] = (
     ("AWS_ACCESS_KEY_ID", "%s: AWS_ACCESS_KEY_ID must be set" % SELF),
@@ -274,13 +291,139 @@ def endpoint_args(endpoint: str) -> list[str]:
 
 
 def phases(dir_name: str) -> tuple[tuple[str, ...], ...]:
-    """Phase 1 (`META_EXCLUDES`) then the directory's phase-2 arms, in order."""
-    return (META_EXCLUDES, *PHASE_TWO.get(dir_name, ()))
+    """Phase 1 (`META_EXCLUDES`, then `HISTORY_EXCLUDE`) then the directory's phase-2 arms, in order. Every phase-2 arm opens with `--exclude *`, so the history record is kept out of those by construction."""
+    return (META_EXCLUDES + HISTORY_EXCLUDE, *PHASE_TWO.get(dir_name, ()))
 
 
 def channel_url(dir_name: str, relative: str) -> str:
     """`https://releases.rediacc.com/<dir>/stable/<relative>` (twin :168)."""
     return r2_promote.channel_url(dir_name, relative)
+
+
+def normalise_version(version: str) -> str:
+    """`v1.2.3` and `1.2.3` are one version; the record keeps the manifest's bare form."""
+    return version.strip().removeprefix("v")
+
+
+def now_utc() -> str:
+    return datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_history(text: str) -> list[dict[str, str]]:
+    """The rows of a `history.json` text; empty text is no history. Raises ValueError (or TypeError for a non-list) on anything that is not a list of `{version, promoted_at}` objects, so a damaged record is refused rather than overwritten."""
+    if not text.strip():
+        return []
+    rows = json.loads(text)
+    if not isinstance(rows, list):
+        raise TypeError("expected a JSON list of {version, promoted_at} rows")
+    parsed: list[dict[str, str]] = []
+    for row in rows:
+        if not isinstance(row, dict) or not row.get("version") or not row.get("promoted_at"):
+            raise ValueError("expected {version, promoted_at} per row, got %r" % (row,))
+        parsed.append(
+            {
+                "version": normalise_version(str(row["version"])),
+                "promoted_at": str(row["promoted_at"]),
+            }
+        )
+    return parsed
+
+
+def append_row(
+    rows: list[dict[str, str]], version: str, promoted_at: str
+) -> tuple[list[dict[str, str]], bool]:
+    """`rows` with one `{version, promoted_at}` appended, and whether it was. A version already in the record appends nothing: a repeat promote (a rerun, a hotfix after the soak lane) keeps the first `promoted_at`."""
+    wanted = normalise_version(version)
+    if any(row["version"] == wanted for row in rows):
+        return rows, False
+    return [*rows, {"version": wanted, "promoted_at": promoted_at}], True
+
+
+def render_history(rows: list[dict[str, str]]) -> str:
+    return json.dumps(rows, indent=2) + "\n"
+
+
+def read_history(
+    run: r2_promote.Transfers, stage_root: str
+) -> tuple[list[dict[str, str]], str | None]:
+    """The stable record and the ETag of the exact bytes read (None, with no rows, when `cli/stable/history.json` does not exist yet), so the write can be conditional on nothing having changed since. Raises `PromoteError(1)` for a record that does not parse."""
+    target = os.path.join(stage_root, HISTORY_NAME)
+    etag = run.get_with_etag(HISTORY_KEY, target)
+    if etag is None:
+        return [], None
+    with open(target, encoding="utf-8") as handle:
+        text = handle.read()
+    try:
+        return parse_history(text), etag
+    except (TypeError, ValueError) as exc:
+        print(
+            "%s: %s is not a valid record, left untouched: %s" % (run.self_name, HISTORY_KEY, exc),
+            file=sys.stderr,
+        )
+        raise r2_promote.PromoteError(1) from exc
+
+
+def write_history(
+    run: r2_promote.Transfers, rows: list[dict[str, str]], stage_root: str, etag: str | None
+) -> bool:
+    """Compare-and-swap: write `rows` only if the record is still the version `etag` names. False means a concurrent writer (the soak promote and the hotfix publish both read-modify-write this one object) changed it first and nothing was written."""
+    target = os.path.join(stage_root, "history-out.json")
+    with open(target, "w", encoding="utf-8") as handle:
+        handle.write(render_history(rows))
+    return run.put_if_match(target, HISTORY_KEY, etag)
+
+
+def update_history(
+    run: r2_promote.Transfers,
+    merge: Callable[[list[dict[str, str]]], tuple[list[dict[str, str]], int]],
+    stage_root: str,
+) -> int:
+    """Read the record, apply `merge` (rows -> (rows, number added)) and write it back with compare-and-swap. On a lost race the record is re-read and the merge re-applied, up to `HISTORY_CAS_ATTEMPTS` times, so a version a concurrent writer added is kept; exhausting them raises `PromoteError(1)` rather than dropping a version. A merge that adds nothing writes nothing."""
+    for attempt in range(1, HISTORY_CAS_ATTEMPTS + 1):
+        rows, etag = read_history(run, stage_root)
+        merged, added = merge(rows)
+        if not added:
+            return 0
+        if write_history(run, merged, stage_root, etag):
+            return added
+        print(
+            "%s: %s changed under the write, re-reading (%d/%d)"
+            % (run.self_name, HISTORY_KEY, attempt, HISTORY_CAS_ATTEMPTS),
+            file=sys.stderr,
+            flush=True,
+        )
+    print(
+        "%s: %s still changing after %d attempts; the stable record was not updated"
+        % (run.self_name, HISTORY_KEY, HISTORY_CAS_ATTEMPTS),
+        file=sys.stderr,
+    )
+    raise r2_promote.PromoteError(1)
+
+
+def record_stable(run: r2_promote.Transfers, version: str, promoted_at: str = "") -> bool:
+    """Append `version` to the stable record after its promote has landed. Returns whether a row was added; a version already recorded writes nothing. It prints nothing to stdout, so the promote's own stdout is unchanged; a lost CAS race prints its `re-reading (n/5)` line to stderr."""
+    stage_root = tempfile.mkdtemp(prefix="promote-history-")
+    stamp = promoted_at or now_utc()
+
+    def merge(rows: list[dict[str, str]]) -> tuple[list[dict[str, str]], int]:
+        merged, added = append_row(rows, version, stamp)
+        return merged, int(added)
+
+    try:
+        return bool(update_history(run, merge, stage_root))
+    finally:
+        shutil.rmtree(stage_root, ignore_errors=True)
+
+
+def stable_since(rows: list[dict[str, str]], edge_version: str) -> str:
+    """The oldest recorded stable version at or above `edge_version`, or "" when none is (D9)."""
+
+    def key(version: str) -> tuple[int, ...]:
+        return tuple(int(part) for part in normalise_version(version).split("."))
+
+    wanted = key(edge_version)
+    later = [row["version"] for row in rows if key(row["version"]) >= wanted]
+    return min(later, key=key) if later else ""
 
 
 def _flush() -> None:
@@ -393,7 +536,216 @@ def _purge(urls: list[str], zone: str) -> None:
         raise BashExitError(status)
 
 
+# ---- the one-shot backfill (PLAN-release-notes D9, box RN7) ---------------------------------------------------------------
+#
+# `--backfill [--dry-run] [--limit N]` writes the history the successful `cd-release-stable.yml` runs can PROVE. Each run's promoted version is the line `promote_r2_to_stable` itself prints, `R2 promotion complete: edge vX -> stable`, read from the run's log; a run whose log is gone (GitHub keeps logs for a limited time) or that prints no such line is counted as unreadable and writes no row, so the page marks the versions it never saw as unknown, not as never-stable; any other log read failure (rate limit, auth, network) stops the backfill with exit 2 and writes nothing. The row's `promoted_at` is the run's last update. The newest row is cross-checked against the version the Latest Release names (the release `mark_production` moves), and a disagreement exits 1 whether or not the record is written. An existing row always wins over a found one, so a rerun adds nothing.
+BACKFILL_WORKFLOW = "cd-release-stable.yml"
+BACKFILL_RUN_LIMIT = 200
+PROMOTED_LINE = re.compile(r"R2 promotion complete: edge v?(\d+\.\d+\.\d+) -> stable")
+
+
+@dataclasses.dataclass(frozen=True)
+class StableRun:
+    """A successful `cd-release-stable.yml` run: its id and when it last updated."""
+
+    run_id: int
+    finished_at: str
+
+
+def parse_promoted_version(log: str) -> str:
+    """The version a run's log says it promoted, or "" when the log holds no promote line (a run that skipped, or whose log is gone). The LAST line wins: a rerun attempt appends beside the first."""
+    found = PROMOTED_LINE.findall(log or "")
+    return found[-1] if found else ""
+
+
+def evidence_rows(
+    runs: list[StableRun], read_log: Callable[[int], str | None]
+) -> tuple[list[dict[str, str]], list[int]]:
+    """(rows, unreadable run ids): one `{version, promoted_at}` per promoted version the logs prove, oldest first. A version two runs promoted keeps its FIRST run's time (the same rule `append_row` applies to a repeat promote)."""
+    found: dict[str, str] = {}
+    unreadable: list[int] = []
+    for run in sorted(runs, key=lambda r: (r.finished_at, r.run_id)):
+        version = parse_promoted_version(read_log(run.run_id) or "")
+        if not version:
+            unreadable.append(run.run_id)
+            continue
+        found.setdefault(normalise_version(version), run.finished_at)
+    rows = [{"version": v, "promoted_at": at} for v, at in found.items()]
+    return sorted(rows, key=lambda row: (row["promoted_at"], row["version"])), unreadable
+
+
+def merge_backfill(
+    existing: list[dict[str, str]], found: list[dict[str, str]]
+) -> tuple[list[dict[str, str]], int]:
+    """`existing` plus every found row whose version it lacks, ordered by `promoted_at`, and how many were added. An existing row is never replaced."""
+    merged = list(existing)
+    added = 0
+    for row in found:
+        merged, new = append_row(merged, row["version"], row["promoted_at"])
+        added += int(new)
+    return sorted(merged, key=lambda row: (row["promoted_at"], row["version"])), added
+
+
+def _gh_text(args: list[str]) -> str | None:
+    result = gh_retry.gh(args, timeout=180.0)
+    return result.stdout if result.ok else None
+
+
+def list_stable_runs(limit: int) -> list[StableRun] | None:
+    """The successful runs of the stable workflow, newest first as GitHub lists them; None when the list cannot be read."""
+    text = _gh_text(
+        [
+            "run",
+            "list",
+            "--repo",
+            well_known.GH_REPO,
+            "--workflow",
+            BACKFILL_WORKFLOW,
+            "--status",
+            "success",
+            "--limit",
+            str(limit),
+            "--json",
+            "databaseId,updatedAt",
+        ]
+    )
+    if text is None:
+        return None
+    try:
+        return [
+            StableRun(int(row["databaseId"]), str(row["updatedAt"])) for row in json.loads(text)
+        ]
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+class LogReadError(RuntimeError):
+    """A run log that could not be read for a reason other than GitHub no longer holding it (rate limit, auth, network)."""
+
+
+# What `gh run view --log` says for a log GitHub no longer holds. Any other failure is a LogReadError, so a
+# transient error never turns a readable run into an unreadable one and drops its version (review f824edf2.1).
+_LOG_GONE_MARKERS = ("not found", "http 404", "http 410", "expired", "no longer available")
+
+
+def read_run_log(run_id: int) -> str | None:
+    """The log of one run, or None when GitHub no longer has it. Raises LogReadError for any other failure."""
+    result = gh_retry.gh(
+        ["run", "view", str(run_id), "--repo", well_known.GH_REPO, "--log"], timeout=180.0
+    )
+    if result.ok:
+        return result.stdout
+    lowered = (result.stderr or "").lower()
+    if result.failure == ghx.FAILURE_FAILED and any(m in lowered for m in _LOG_GONE_MARKERS):
+        return None
+    raise LogReadError(
+        "run %d: gh run view --log failed (%s): %s"
+        % (run_id, result.failure, (result.stderr or "").strip()[-300:] or "(no stderr)")
+    )
+
+
+def latest_release_version() -> str:
+    """The version the Latest Release names, bare, or "" when it cannot be read."""
+    text = _gh_text(["api", "repos/%s/releases/latest" % well_known.GH_REPO])
+    try:
+        return normalise_version(str(json.loads(text or "{}").get("tag_name") or ""))
+    except (ValueError, AttributeError):
+        return ""
+
+
+def _backfill_writer() -> tuple[str, float] | int:
+    """(R2 endpoint, retry delay) a real backfill writes with, or the exit code that refuses it. Checked before anything is read, the same pre-write checks `main` runs (review f824edf2.2, f824edf2.4)."""
+    try:
+        awscli.require()
+    except common.RefusalError as exc:
+        exc.report()
+        return exc.code
+    env = environment()
+    endpoint = env["CLOUDFLARE_R2_ENDPOINT"]
+    if not endpoint:
+        print("%s: CLOUDFLARE_R2_ENDPOINT must be set to write the record" % SELF, file=sys.stderr)
+        return 2
+    try:
+        delay = float(env["PROMOTE_RETRY_DELAY_S"] or "0")
+        if not math.isfinite(delay) or delay < 0:
+            raise ValueError(delay)
+    except ValueError:
+        print(
+            "%s: PROMOTE_RETRY_DELAY_S must be a number of seconds (finite, not negative), not %r"
+            % (SELF, env["PROMOTE_RETRY_DELAY_S"]),
+            file=sys.stderr,
+        )
+        return 2
+    return endpoint, delay
+
+
+def backfill_main(argv: list[str]) -> int:
+    """`--backfill [--dry-run] [--limit N]`. Exit 0 done, 1 the newest row disagrees with the Latest Release or the aws CLI is missing (the writer's `RefusalError` code), 2 a bad argument, a writer refused for its R2 endpoint or retry delay, an unreadable run list or a run log that failed to read."""
+    dry = "--dry-run" in argv
+    rest = [a for a in argv if a != "--dry-run"]
+    limit = BACKFILL_RUN_LIMIT
+    if rest[:1] == ["--limit"] and len(rest) == 2 and rest[1].isdigit() and int(rest[1]) > 0:
+        limit = int(rest[1])
+    elif rest:
+        print("%s: usage: --backfill [--dry-run] [--limit N]" % SELF, file=sys.stderr)
+        return 2
+    writer: tuple[str, float] | None = None
+    if not dry:
+        granted = _backfill_writer()
+        if isinstance(granted, int):
+            return granted
+        writer = granted
+    runs = list_stable_runs(limit)
+    if runs is None:
+        print(
+            "%s: the run list of %s could not be read" % (SELF, BACKFILL_WORKFLOW), file=sys.stderr
+        )
+        return 2
+    if len(runs) >= limit:
+        # GitHub lists newest first, so a full page may hide older promotes (review f824edf2.5).
+        print(
+            "%s: warning: the run list is full at --limit %d, so older successful runs may be missing "
+            "from the rows and the unreadable count; rerun with a larger --limit" % (SELF, limit),
+            file=sys.stderr,
+        )
+    try:
+        rows, unreadable = evidence_rows(runs, read_run_log)
+    except LogReadError as exc:
+        print("%s: %s; nothing written" % (SELF, exc), file=sys.stderr)
+        return 2
+    for row in rows:
+        print("%s  %s" % (row["version"], row["promoted_at"]))
+    print(
+        "%d row(s) proven by %d run(s); %d run(s) unreadable (no log or no promote line): %s"
+        % (len(rows), len(runs), len(unreadable), ", ".join(map(str, unreadable)) or "none")
+    )
+    latest = latest_release_version()
+    newest = rows[-1]["version"] if rows else ""
+    agrees = bool(latest) and latest == newest
+    print(
+        "the Latest Release names v%s; the newest backfilled row is v%s: %s"
+        % (latest or "?", newest or "?", "agree" if agrees else "DISAGREE")
+    )
+    if writer is not None:
+        endpoint, delay = writer
+        stage_root = tempfile.mkdtemp(prefix="promote-history-")
+        try:
+            added = update_history(
+                r2_promote.Transfers(SELF, endpoint, delay),
+                lambda existing: merge_backfill(existing, rows),
+                stage_root,
+            )
+        except r2_promote.PromoteError as exc:
+            return exc.status
+        finally:
+            shutil.rmtree(stage_root, ignore_errors=True)
+        print("%s: %d row(s) added to %s" % (SELF, added, HISTORY_KEY))
+    return 0 if agrees else 1
+
+
 def main(argv: list[str]) -> int:
+    if argv[:1] == ["--backfill"]:
+        return backfill_main(argv[1:])
     refused = common.refuse_arguments(argv)
     if refused is not None:
         return refused
@@ -419,6 +771,18 @@ def main(argv: list[str]) -> int:
         return exc.code
 
     print("R2 promotion complete: edge v%s -> stable" % values["EDGE_VERSION"])
+
+    try:
+        record_stable(
+            r2_promote.Transfers(
+                SELF,
+                values["CLOUDFLARE_R2_ENDPOINT"],
+                float(env["PROMOTE_RETRY_DELAY_S"] or "0"),
+            ),
+            values["EDGE_VERSION"],
+        )
+    except r2_promote.PromoteError as exc:
+        return exc.status
 
     if purge_urls:
         try:

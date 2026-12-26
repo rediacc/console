@@ -1,0 +1,60 @@
+---
+title: "Delo z repozitorijem"
+description: "Prek tunela odprite vrata v brskalniku, izvajajte ukaze v peskovniku in sinhronizirajte datoteke med prenosnikom in repozitorijem."
+category: "Tutorials"
+tags:
+  - repositories
+  - cli
+subcategory: essentials
+order: 6
+language: sl
+sourceHash: "9402fb39d5435a36"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vadnica: delo z repozitorijem](/assets/tutorials/tutorial-work-with-repo.cast)
+
+# Delo z repozitorijem
+
+Vaša aplikacija teče, vendar ste jo doslej videli le prek `docker ps`. Trije ukazi pokrijejo vsakdanje delo: **tunnel**, da aplikacijo vidite v brskalniku, **term**, da izvajate ukaze v peskovniku, in **sync**, da prenašate datoteke med prenosnikom in repozitorijem.
+
+## Trije vsakdanji
+
+![Tunnel, term, sync](/img/tutorials/tutorial-work-with-repo/slide-1.svg)
+
+1. **Tunnel**: odprite aplikacijo v brskalniku.
+2. **Term**: izvedite ukaz v peskovniku.
+3. **Sync**: prenašajte datoteke noter in ven.
+
+## Tunnel: oglejte si aplikacijo v brskalniku
+
+Aplikacija teče na strežniku, ne na vašem prenosniku. Vrata vsebnika posredujte prek SSH:
+
+<TutorialStep number={1} />
+
+V brskalniku odprite naslov, ki ga izpiše ukaz, na primer `localhost:3000`. Tam je vaša aplikacija. Ko končate, pritisnite `Ctrl+C`.
+
+## Term: izvajajte ukaze v repozitoriju
+
+Če potrebujete samo lupino, VS Code ni potreben. Vstopite v peskovnik repozitorija in na njegovem demonu Docker izvedite kar koli:
+
+<TutorialStep number={2} />
+
+Vidite samo vsebnike `my-app`, enako kot v VS Code.
+
+## Sync: prenašajte datoteke med prenosnikom in repozitorijem
+
+Če niste prepričani, si najprej oglejte predogled. `--dry-run` pokaže, kaj bi se spremenilo, ne da bi kar koli kopiral:
+
+<TutorialStep number={3} />
+
+Ko je predogled videti v redu, zaženite pravo nalaganje:
+
+<TutorialStep number={4} />
+
+Tunnel, term, sync. Trije ukazi pokrijejo vsakdanje delo.
+
+---
+
+Naprej: [VS Code v brskalniku](/sl/docs/tutorial-vscode-browser).

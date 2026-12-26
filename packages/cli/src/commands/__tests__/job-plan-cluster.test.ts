@@ -12,6 +12,10 @@ import { join } from 'node:path';
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+const contactMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock('../../services/account/license-contact.js', () => ({
+  confirmLicenseContact: contactMock,
+}));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key}:${JSON.stringify(params)}` : key,
@@ -47,6 +51,7 @@ vi.mock('../../services/config/config-datastores.js', () => ({
 }));
 const cfg = vi.hoisted(() => ({
   getLocalMachine: vi.fn(),
+  listMachines: vi.fn().mockResolvedValue([]),
   updateMachine: vi.fn().mockResolvedValue(undefined),
   audit: vi.fn(),
 }));
@@ -55,6 +60,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
     getCurrent: vi.fn().mockResolvedValue({}),
     listClusters: vi.fn(),
     getLocalMachine: cfg.getLocalMachine,
+    listMachines: cfg.listMachines,
     updateMachine: cfg.updateMachine,
     updateCluster: provision.updateCluster,
     removeMachine: provision.removeMachine,
@@ -81,27 +87,29 @@ vi.mock('../../services/config/config-cluster-ops.js', () => ({
   resolveControlNode: vi.fn().mockResolvedValue('c1-cp-1'),
 }));
 vi.mock('../../services/cluster/kvm-provisioner.js', () => ({
+  kvmVmUser: () => 'root',
   provisionKvmCluster: () => Promise.resolve({ members: provision.members, kvm: {} }),
   teardownKvmCluster: vi.fn(),
 }));
 vi.mock('../../services/renet/machine-bootstrap.js', () => ({
   bootstrapMachine: provision.bootstrap,
-  scanHostKeys: () => '',
+  scanHostKeys: () => Promise.reject(new Error('host-key scan is not exercised here')),
   waitForSSH: () => Promise.resolve(),
 }));
 vi.mock('../../services/config/network-id-discovery.js', () => ({
   targetFloor: vi.fn().mockResolvedValue(0),
-}));
-vi.mock('../../services/account/license-preflight.js', () => ({
-  assertMachineSlotsAvailable: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('../../services/core/audit.js', () => ({ auditService: { recordOperation: cfg.audit } }));
 vi.mock('../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({ execute: m.direct }),
 }));
 vi.mock('../../services/executor/local-executor.js', () => ({ parseCapturedJson: JSON.parse }));
+// The guard of `datastore delete` on foreign images has its own test (datastore-delete-images.test.ts).
+vi.mock('../../services/repo/orphan-repos.js', () => ({
+  assertImagesNamed: () => Promise.resolve(),
+}));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: {
     DATASTORE_RESIZE: 'datastore resize',
     DATASTORE_CREATE: 'datastore create',
@@ -154,6 +162,8 @@ let dir: string;
 let store: InstanceType<typeof TicketStore>;
 let executed: Executed[];
 let direct: Executed[];
+/** What `datastore_list` answers. */
+let listed: unknown[] = [];
 let answer: Record<string, unknown>;
 let respond: ((options: Executed) => Record<string, unknown> | undefined) | undefined;
 
@@ -174,7 +184,8 @@ beforeEach(() => {
   m.listDatastoreState.mockResolvedValue({});
   m.direct.mockImplementation((options: unknown) => {
     direct.push(options as Executed);
-    return Promise.resolve(FINISHED);
+    const list = (options as Executed).functionName === 'datastore_list';
+    return Promise.resolve(list ? { ...FINISHED, stdout: JSON.stringify(listed) } : FINISHED);
   });
   direct = [];
   dir = mkdtempSync(join(tmpdir(), 'job-plan-cluster-'));
@@ -218,12 +229,12 @@ describe('datastore resize (one job; the record as a success step)', () => {
       params: { name: 'tier1', size: '2G' },
     });
     expect(executed[0].jobSteps?.map((s) => [s.name, s.on])).toEqual([
-      ['setDatastoreSize', 'success'],
+      ['setDatastoreSize-guarded', 'success'],
     ]);
     // A job still running owes the record to its ticket; nothing is written and no success is claimed.
     expect(m.recordDatastore).not.toHaveBeenCalled();
     expect(m.success).not.toHaveBeenCalled();
-    expect(store.tickets()[0].steps.map((s) => s.name)).toEqual(['setDatastoreSize']);
+    expect(store.tickets()[0].steps.map((s) => s.name)).toEqual(['setDatastoreSize-guarded']);
   });
 
   it('control: followed, the record is written once with the new size', async () => {
@@ -260,7 +271,7 @@ describe('datastore create (one job; the record as a success step)', () => {
 
     expect(executed.map((o) => o.functionName)).toEqual(['datastore_create']);
     const ticket = store.tickets()[0];
-    expect(ticket.steps.map((s) => s.name)).toEqual(['recordDatastore']);
+    expect(ticket.steps.map((s) => s.name)).toEqual(['recordDatastore-guarded']);
     expect(m.recordDatastore).not.toHaveBeenCalled();
 
     // The observer that sees the job finish runs the step from the ticket's recorded params.
@@ -401,8 +412,8 @@ describe('datastore detach and attach (one job; the routing hint as a step)', ()
     answer = BACKGROUND;
     await run('detach', 'tier1', '--discard', '-y');
     expect(executed[0].jobSteps?.map((x) => x.name)).toEqual([
-      'setDatastoreState',
-      'forgetDatastore',
+      'setDatastoreState-guarded',
+      'forgetDatastore-guarded',
     ]);
     expect(m.setDatastoreState).not.toHaveBeenCalled();
     expect(m.forgetDatastore).not.toHaveBeenCalled();
@@ -427,7 +438,7 @@ describe('datastore detach and attach (one job; the routing hint as a step)', ()
     expect(executed.map((o) => [o.functionName, o.machineName])).toEqual([
       ['datastore_attach', 'm2'],
     ]);
-    expect(executed[0].jobSteps?.map((x) => x.name)).toEqual(['setDatastoreState']);
+    expect(executed[0].jobSteps?.map((x) => x.name)).toEqual(['setDatastoreState-guarded']);
     expect(m.setDatastoreState).not.toHaveBeenCalled();
   });
 
@@ -448,7 +459,7 @@ describe('datastore detach and attach (one job; the routing hint as a step)', ()
     expect(executed.map((o) => [o.functionName, o.machineName])).toEqual([
       ['datastore_list', 'm1'],
     ]);
-    expect(executed[0].jobSteps?.map((x) => x.name)).toEqual(['relocateDatastore']);
+    expect(executed[0].jobSteps?.map((x) => x.name)).toEqual(['relocateDatastore-guarded']);
     expect(direct.map((o) => [o.functionName, o.machineName])).toEqual([
       ['datastore_adopt', 'm2'],
       ['datastore_detach', 'm1'],
@@ -475,7 +486,10 @@ describe('datastore detach and attach (one job; the routing hint as a step)', ()
 describe('datastore fork and delete (a second phase as a step)', () => {
   beforeEach(() => {
     m.getDatastore.mockResolvedValue(record);
+    listed = [{ name: 'tier1', datastoreId: 'd1', state: 'detached' }];
   });
+  /** The machine calls besides the look at which datastore it is. */
+  const acted = () => direct.filter((o) => o.functionName !== 'datastore_list');
 
   it('fork is one job on the holder, the record is its step, and --attach-to adds the attach step', async () => {
     answer = BACKGROUND;
@@ -484,20 +498,47 @@ describe('datastore fork and delete (a second phase as a step)', () => {
       ['datastore_fork', 'm1'],
     ]);
     expect(executed[0].jobSteps?.map((x) => x.name)).toEqual([
-      'recordDatastore',
-      'attachForkedDatastore',
+      'recordDatastore-guarded',
+      'setDatastoreState-guarded',
+      'attachForkedDatastore-guarded',
     ]);
     expect(m.recordDatastore).not.toHaveBeenCalled();
     expect(direct).toHaveLength(0);
   });
 
-  it('control: followed, fork records the fork then attaches it on the second machine', async () => {
+  it('control: followed, fork records the fork, gives the second machine its registry row, then attaches it there', async () => {
+    const row = { name: 'tier1:t', backend: 'ceph', fork: { parentImage: 'i' } };
+    m.direct.mockImplementation((options: unknown) => {
+      direct.push(options as Executed);
+      return Promise.resolve({ ...FINISHED, stdout: JSON.stringify([row]) });
+    });
     await run('fork', 'tier1', '--tag', 't', '--attach-to', 'm2', '--writes', 'ceph');
     expect(m.recordDatastore.mock.calls[0][0]).toBe('tier1:t');
     expect(direct.map((o) => [o.functionName, o.machineName])).toEqual([
+      ['datastore_list', 'm1'],
+      ['datastore_adopt', 'm2'],
       ['datastore_attach', 'm2'],
     ]);
-    expect(m.setDatastoreState.mock.calls[0][0]).toBe('tier1:t');
+    // A fork's row is adopted as a fork: renet refuses it under `plain`.
+    expect(direct[1].params).toEqual({
+      name: 'tier1:t',
+      record_b64: Buffer.from(JSON.stringify(row)).toString('base64'),
+    });
+    expect(m.setDatastoreState.mock.calls).toEqual([
+      ['tier1:t', { lastHolder: 'm1' }],
+      ['tier1:t', expect.objectContaining({ attachedTo: 'm2', writes: 'ceph', lastHolder: 'm1' })],
+    ]);
+  });
+
+  it('control: a fork attached on the machine that made it needs no registry copy', async () => {
+    await run('fork', 'tier1', '--tag', 't', '--attach-to', 'm1', '--writes', 'ceph');
+    expect(direct.map((o) => o.functionName)).toEqual(['datastore_attach']);
+  });
+
+  it('a fork without --attach-to records the machine that holds its registry row', async () => {
+    await run('fork', 'tier1', '--tag', 't');
+    expect(direct).toHaveLength(0);
+    expect(m.setDatastoreState.mock.calls).toEqual([['tier1:t', { lastHolder: 'm1' }]]);
   });
 
   it('delete of an attached datastore detaches as the job and unlinks from its step', async () => {
@@ -506,11 +547,11 @@ describe('datastore fork and delete (a second phase as a step)', () => {
     await run('delete', 'tier1', '-y');
     expect(executed.map((o) => o.functionName)).toEqual(['datastore_detach']);
     expect(executed[0].jobSteps?.map((x) => x.name)).toEqual([
-      'setDatastoreState',
-      'deleteDatastoreTail',
+      'setDatastoreState-guarded',
+      'deleteDatastoreTail-guarded',
     ]);
     // Nothing is unlinked while the detach has not finished.
-    expect(direct).toHaveLength(0);
+    expect(acted()).toHaveLength(0);
     expect(m.forgetDatastore).not.toHaveBeenCalled();
   });
 
@@ -518,23 +559,23 @@ describe('datastore fork and delete (a second phase as a step)', () => {
     m.listDatastoreState.mockResolvedValue({ tier1: { attachedTo: 'm1' } });
     await run('delete', 'tier1', '-y');
     expect(m.setDatastoreState).toHaveBeenCalledWith('tier1', undefined);
-    expect(direct.map((o) => [o.functionName, o.machineName])).toEqual([
+    expect(acted().map((o) => [o.functionName, o.machineName])).toEqual([
       ['datastore_delete', 'm1'],
     ]);
     expect(m.forgetDatastore).toHaveBeenCalledExactlyOnceWith('tier1');
   });
 
-  it('delete of a detached datastore starts no job', async () => {
-    await run('delete', 'tier1', '-y');
+  it('delete of a detached datastore is refused: no job starts and the record stays', async () => {
+    await expect(run('delete', 'tier1', '-y')).rejects.toThrow(/nobodyLooked/);
     expect(executed).toHaveLength(0);
-    expect(m.forgetDatastore).toHaveBeenCalledExactlyOnceWith('tier1');
+    expect(m.forgetDatastore).not.toHaveBeenCalled();
   });
 
   it('a failed detach never unlinks', async () => {
     m.listDatastoreState.mockResolvedValue({ tier1: { attachedTo: 'm1' } });
     answer = FAILED;
     await expect(run('delete', 'tier1', '-y')).rejects.toThrow(/datastore_detach/);
-    expect(direct).toHaveLength(0);
+    expect(acted()).toHaveLength(0);
     expect(m.forgetDatastore).not.toHaveBeenCalled();
   });
 });
@@ -561,7 +602,7 @@ describe('cluster verbs (one job per phase, one ticket per phase)', () => {
     expect(executed[0].params).toMatchObject({ to: 'c1-cp-1', role: 'agent', bind_ip: '10.0.0.2' });
     expect(JSON.stringify(executed[0])).not.toContain('K10');
     expect(executed[0].jobSteps?.map((x) => x.name)).toEqual([
-      'updateMachineCluster',
+      'updateMachineCluster-guarded',
       'recordClusterAudit',
     ]);
     expect(cfg.updateMachine).toHaveBeenCalledExactlyOnceWith('c1-ag-1', {
@@ -595,19 +636,22 @@ describe('cluster verbs (one job per phase, one ticket per phase)', () => {
       ['kube_uninstall', 'c1-ag-1'],
     ]);
     expect(executed[1].jobSteps?.map((x) => x.name)).toEqual([
-      'updateMachineCluster',
+      'updateMachineCluster-guarded',
       'recordClusterAudit',
     ]);
     expect(cfg.updateMachine).toHaveBeenCalledExactlyOnceWith('c1-ag-1', { cluster: undefined });
   });
 
-  it('evict deregisters inline when the node-side uninstall fails (a dead node)', async () => {
+  it('evict keeps the membership when the node-side uninstall fails, and --force drops it (a dead node)', async () => {
     const { evictCluster } = await import('../../services/cluster/cluster-membership.js');
     machines['c1-ag-1'] = { ip: '10.0.0.2', cluster: { cluster: 'c1', pool: 'ag' } };
     respond = (o) => (o.functionName === 'kube_uninstall' ? FAILED : undefined);
-    await evictCluster('c1-ag-1', {});
-    expect(cfg.updateMachine).toHaveBeenCalledExactlyOnceWith('c1-ag-1', { cluster: undefined });
+    await expect(evictCluster('c1-ag-1', {})).rejects.toThrow();
+    expect(cfg.updateMachine).not.toHaveBeenCalled();
     expect(cfg.audit).toHaveBeenCalledOnce();
+
+    await evictCluster('c1-ag-1', { force: true });
+    expect(cfg.updateMachine).toHaveBeenCalledExactlyOnceWith('c1-ag-1', { cluster: undefined });
   });
 
   it('evict handed back at the node removal never uninstalls or deregisters', async () => {
@@ -833,19 +877,31 @@ describe('cluster fork, migrate and rehearse (one job per phase, driven through 
         { name: 'cp', role: 'k8s-server', count: 1 },
         { name: 'ag', role: 'k8s-agent', count: 3 },
       ];
+      cfg.getLocalMachine.mockImplementation((name: string) =>
+        Promise.resolve({
+          ip: machines[name]?.ip ?? '10.0.9.9',
+          cluster: { cluster: 'c1', pool: name.split('-')[1] },
+        })
+      );
+      cfg.listMachines.mockResolvedValue(
+        ['c1-cp-1', 'c1-ag-1', 'c1-ag-2', 'c1-ag-3'].map((name) => ({
+          name,
+          config: { ip: '10.0.9.9', cluster: { cluster: 'c1', pool: name.split('-')[1] } },
+        }))
+      );
     });
     afterEach(() => {
       clusterConfig.pools = [...base];
     });
 
-    it('shrink: each removed member is a prep job on it, then a removal job on the control plane, highest first', async () => {
+    it('shrink: every removal job runs on the control plane first, then an uninstall job on each removed member, highest first', async () => {
       await cluster('scale', 'c1', '--pool', 'ag', '--count', '1');
 
       expect(executed.map((o) => [o.functionName, o.machineName])).toEqual([
-        ['kube_prep_fork', 'c1-ag-3'],
         ['kube_node_remove', 'c1-cp-1'],
-        ['kube_prep_fork', 'c1-ag-2'],
         ['kube_node_remove', 'c1-cp-1'],
+        ['kube_uninstall', 'c1-ag-3'],
+        ['kube_uninstall', 'c1-ag-2'],
       ]);
       expect(provision.updateCluster).toHaveBeenCalledOnce();
       expect(provision.removeMachine.mock.calls.map((call) => call[0])).toEqual([
@@ -862,9 +918,27 @@ describe('cluster fork, migrate and rehearse (one job per phase, driven through 
         /still running/
       );
 
-      expect(executed.map((o) => o.functionName)).toEqual(['kube_prep_fork', 'kube_node_remove']);
+      expect(executed.map((o) => o.functionName)).toEqual(['kube_node_remove']);
       expect(provision.updateCluster).not.toHaveBeenCalled();
       expect(provision.removeMachine).not.toHaveBeenCalled();
+    });
+
+    it.each(['', ' ', '-1', '1.5', '3abc', '1e1'])(
+      'refuses --count %j before any job',
+      async (count) => {
+        await expect(cluster('scale', 'c1', '--pool', 'ag', `--count=${count}`)).rejects.toThrow(
+          /countInvalid/
+        );
+        expect(executed).toEqual([]);
+        expect(provision.updateCluster).not.toHaveBeenCalled();
+      }
+    );
+
+    it('--count 0 empties the pool', async () => {
+      await cluster('scale', 'c1', '--pool', 'ag', '--count', '0');
+      expect(provision.updateCluster).toHaveBeenCalledExactlyOnceWith('c1', {
+        pools: [expect.objectContaining({ name: 'cp' }), expect.objectContaining({ count: 0 })],
+      });
     });
 
     it('control: a count equal to the current one starts no job', async () => {

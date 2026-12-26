@@ -27,16 +27,58 @@ import { policyPath } from '../lib/policy-paths.js';
 
 export const SCHEMA = 2;
 export const FORBIDDEN_GLOB_CHARS = ['?', '[', '{'] as const;
-// `**/` needs a `/` before the name, so it never matches at the root: the root lockfiles are listed bare beside the nested form (the shared glob grammar pins `**/*.sh` not matching `run.sh`).
+// The ROOT lockfiles only (PLAN-ciquick-gate-contract K8). A nested workspace lockfile (workers/<w>/package-lock.json) is an input only of the gates that reach its directory (`lockfileReachedBy`), so a bump in one worker no longer moves the hash of a gate that reads only .ci/**. The root ones are listed bare: `**/` needs a `/` before the name and never matches at the root.
 export const GLOBAL_INPUTS: readonly string[] = [
   'package-lock.json',
-  '**/package-lock.json',
   'uv.lock',
-  '**/uv.lock',
   '.devcontainer/toolchain.env',
   'pyproject.toml',
   'scripts/ci-runner/**',
 ];
+/** The lockfile names a nested workspace carries. */
+export const LOCKFILE_NAMES: readonly string[] = ['package-lock.json', 'uv.lock'];
+
+/** The literal directory a glob is rooted at: its segments before the first one holding `*`, '' when the first does. A literal glob is its own prefix, file or directory alike. */
+export function globStaticPrefix(glob: string): string {
+  const out: string[] = [];
+  for (const seg of glob.split('/')) {
+    if (seg.includes('*')) break;
+    out.push(seg);
+  }
+  return out.join('/');
+}
+
+/**
+ * Whether `p`, a NESTED workspace lockfile (`<dir>/package-lock.json` or `<dir>/uv.lock`), is an input of a gate whose content globs and leaf files are given (K8): the dependencies of anything under `<dir>` resolve under it. True when a glob is rooted at or below `<dir>`, a glob with a wildcard is rooted above it (it may reach into `<dir>`; a glob rooted at '' reaches every directory), or a leaf file sits under `<dir>`. False for a root lockfile and any other path: GLOBAL_INPUTS and the globs themselves answer those. The judgement is over names only, so the receipt writer, the selector and the trace judge share it without a tree.
+ */
+export function lockfileReachedBy(
+  p: string,
+  globs: readonly string[],
+  leafFiles: Iterable<string> = []
+): boolean {
+  const slash = p.lastIndexOf('/');
+  if (slash < 0 || !LOCKFILE_NAMES.includes(p.slice(slash + 1))) return false;
+  const dir = p.slice(0, slash);
+  const under = (q: string): boolean => q === dir || q.startsWith(`${dir}/`);
+  for (const g of globs) {
+    const pre = globStaticPrefix(g);
+    if (under(pre)) return true;
+    if (g.includes('*') && (pre === '' || dir.startsWith(`${pre}/`))) return true;
+  }
+  for (const f of leafFiles) if (under(f)) return true;
+  return false;
+}
+
+/** The nested workspace lockfiles of a tree that a gate reaches (`lockfileReachedBy`), sorted: the literal globs appended to its hashed globs, so the receipt records them and the push guard re-hashes them from `inputs.globs` with no rule of its own. */
+export function workspaceLockfiles(
+  entries: readonly { path: string }[],
+  globs: readonly string[],
+  leafFiles: readonly string[]
+): string[] {
+  const out = new Set<string>();
+  for (const e of entries) if (lockfileReachedBy(e.path, globs, leafFiles)) out.add(e.path);
+  return [...out].sort((a, b) => Number(a > b) - Number(a < b));
+}
 /** The input of a gate that declares no `paths`: every tracked path, gitlinks included. */
 export const WHOLE_TREE_GLOB = '**';
 
@@ -235,8 +277,21 @@ export function gitResolveRef(root: string, ref: string): string | null {
   }
 }
 
+/** Runs a command and returns its trimmed stdout; every call spawns, so a stateful command (git) answers afresh. */
 function cmdOut(cmd: string, args: string[]): string {
   return execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+}
+
+/** A tool's answer to a version probe, memoised per process on the command, its arguments and the PATH that resolves it: the salt read `node --version` and `python3 --version` on every call, 154 spawns in one `--selftest` (8 s of its wall at load 40, worklist #59130058). A changed PATH probes again, so a tool swapped in front of the old one is seen; a failing probe is not stored and throws again. */
+const toolProbes = new Map<string, string>();
+
+export function toolVersion(cmd: string, args: string[]): string {
+  const key = `${cmd}\0${args.join('\0')}\0${process.env.PATH ?? ''}`;
+  const held = toolProbes.get(key);
+  if (held !== undefined) return held;
+  const out = cmdOut(cmd, args);
+  toolProbes.set(key, out);
+  return out;
 }
 
 /** The env var the devbox and the CI container lanes set to the pinned devcontainer digest (PLAN-two-track-merge-dev D6/R1). */
@@ -267,7 +322,7 @@ export function saltHash(root: string, tree: string, env: NodeJS.ProcessEnv = pr
     toolchain = '';
   }
   return sha(
-    `salt\n${cmdOut('node', ['--version'])}\n${cmdOut('python3', ['--version'])}\n${process.platform}\n${process.arch}\n${toolchain}\nimage:${imageTerm(env)}`
+    `salt\n${toolVersion('node', ['--version'])}\n${toolVersion('python3', ['--version'])}\n${process.platform}\n${process.arch}\n${toolchain}\nimage:${imageTerm(env)}`
   );
 }
 
@@ -378,7 +433,11 @@ export function computeGateHashes(
     const named = nameInputsOf(entry);
     const badNames = entry ? nameInputProblem(entry) : null;
     const wholeTree = isWholeTree(entry);
-    const globs = wholeTree ? [WHOLE_TREE_GLOB] : [...paths, ...GLOBAL_INPUTS];
+    const leaf = opts.leafFilesOf(id);
+    // THE PER-GATE LOCKFILES (K8): the nested workspace lockfiles its paths or leaves reach, as literal globs after GLOBAL_INPUTS.
+    const globs = wholeTree
+      ? [WHOLE_TREE_GLOB]
+      : [...paths, ...GLOBAL_INPUTS, ...workspaceLockfiles(entries, paths, leaf.files)];
     // THE NAME-SHAPED LINES (W2.4). Empty for a gate declaring none of lists/names/refs, which keeps its filesHash byte-identical.
     const extras: string[] = [];
     let unresolvedRef: string | null = null;
@@ -394,7 +453,6 @@ export function computeGateHashes(
       }
     }
     const scripts = opts.scriptsOf(id);
-    const leaf = opts.leafFilesOf(id);
     const rawGlobs = globs;
     const res = rawGlobs.map(globRe);
     // `**` already names every leaf, so listing them would only make each gate's hash input differ for nothing, and cost the guard one whole-tree hash per gate.
@@ -539,7 +597,7 @@ export function planCarry(
   for (const p of usable) if (!byTree.has(p.headTree)) byTree.set(p.headTree, p);
   /** The guard's origin check (`_carried_refusal`), run before carrying: the receipt `carriedFrom` names must be held, and agree on inputHash, verdict and findings. */
   const originHolds = (id: string, pg: PriorGate): boolean => {
-    if (pg.carriedFrom === null || pg.carriedFrom === undefined) return true;
+    if (!pg.carriedFrom) return true;
     const was = byTree.get(pg.carriedFrom.headTree)?.gates[id];
     return (
       was !== undefined &&
@@ -584,6 +642,118 @@ function must(cond: boolean, message: string): void {
 }
 
 /** Builds a scratch repo under `tmpDir` and proves the contract's behaviours. Throws on the first failed assertion. */
+/** K8: the per-gate lockfile rule, by name and through computeGateHashes over a two-tree fixture. */
+function workspaceLockfileSelftest(tmpDir: string): void {
+  // By name.
+  must(
+    globStaticPrefix('workers/demo/src/**') === 'workers/demo/src',
+    'static prefix stops at the first wildcard segment'
+  );
+  must(globStaticPrefix('**/*.ts') === '', 'a glob led by ** is rooted at the root');
+  must(
+    lockfileReachedBy('workers/demo/package-lock.json', ['workers/demo/src/**']),
+    'a glob below the lockfile directory reaches it'
+  );
+  must(
+    lockfileReachedBy('workers/demo/package-lock.json', ['workers/**/*.ts']),
+    'a wildcard glob rooted above it may reach into it'
+  );
+  must(
+    lockfileReachedBy('workers/demo/package-lock.json', ['**/*.ts']),
+    'a glob rooted at the root reaches every workspace'
+  );
+  must(
+    lockfileReachedBy('workers/demo/package-lock.json', [], ['workers/demo/scripts/x.js']),
+    'a leaf under the directory reaches it'
+  );
+  must(
+    !lockfileReachedBy('workers/demo/package-lock.json', ['.ci/**'], ['.ci/rediacc_ci/x.py']),
+    'CONTROL: a gate reading only .ci/** does not reach a workers/demo lockfile'
+  );
+  must(
+    !lockfileReachedBy('workers/demo/package-lock.json', ['workers/demo.json']),
+    'CONTROL: a sibling name sharing the prefix string is not under the directory'
+  );
+  must(
+    !lockfileReachedBy('package-lock.json', ['**']),
+    'the root lockfile is GLOBAL_INPUTS, not a per-gate one'
+  );
+  must(
+    !lockfileReachedBy('workers/demo/src/a.ts', ['workers/demo/**']),
+    'only a lockfile name is judged'
+  );
+
+  // Through the hash: a workers/demo lockfile change carries a gate reading only .ci/**, moves one reading workers/demo, and the root lockfile still moves both.
+  const root = fs.mkdtempSync(path.join(tmpDir, 'input-hash-lock-'));
+  const g = (...a: string[]): string => git(root, a).trim();
+  g('init', '-q');
+  g('config', 'user.email', 't@example.invalid');
+  g('config', 'user.name', 't');
+  g('config', 'commit.gpgsign', 'false');
+  const w = (rel: string, body: string): void => {
+    fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    fs.writeFileSync(path.join(root, rel), body);
+  };
+  const commit = (m: string): string => {
+    g('add', '-A');
+    g('commit', '-q', '-m', m);
+    return g('rev-parse', 'HEAD^{tree}');
+  };
+  w('.ci/x.py', 'x\n');
+  w('workers/demo/src/a.ts', 'a\n');
+  w('workers/demo/package-lock.json', '{"v":1}\n');
+  w('package-lock.json', '{"r":1}\n');
+  const t0 = commit('base');
+  w('workers/demo/package-lock.json', '{"v":2}\n');
+  const t1 = commit('www lockfile bump');
+  w('package-lock.json', '{"r":2}\n');
+  const t2 = commit('root lockfile bump');
+  const lock: Record<string, LockEntry> = {
+    'g:ci': { id: 'g:ci', run: 'x', paths: ['.ci/**'] },
+    'g:www': { id: 'g:www', run: 'x', paths: ['workers/demo/src/**'] },
+    'g:leaf': { id: 'g:leaf', run: 'x', paths: ['.ci/**'] },
+  };
+  const opts: HashOpts = {
+    exempt: new Map(),
+    scriptsOf: () => ({}),
+    leafFilesOf: (id) => ({
+      files: id === 'g:leaf' ? ['workers/demo/src/a.ts'] : [],
+      capped: false,
+    }),
+  };
+  const at = (t: string, id: string): GateHash => {
+    const v = computeGateHashes(root, t, lock, opts).get(id);
+    must(v !== undefined, `no hash for ${id}`);
+    return v as GateHash;
+  };
+  must(
+    at(t0, 'g:ci').inputHash === at(t1, 'g:ci').inputHash,
+    'K8 CONTROL: a workers/demo lockfile change leaves a gate reading only .ci/** carried'
+  );
+  must(
+    !at(t0, 'g:ci').inputs.globs.includes('workers/demo/package-lock.json'),
+    'the .ci gate does not record the demo lockfile'
+  );
+  must(
+    at(t0, 'g:www').inputHash !== at(t1, 'g:www').inputHash,
+    'K8: the same change moves a gate whose paths sit under workers/demo'
+  );
+  must(
+    at(t0, 'g:www').inputs.globs.includes('workers/demo/package-lock.json'),
+    'the demo gate records its lockfile as a literal glob, so the push guard re-hashes it'
+  );
+  must(
+    at(t0, 'g:leaf').inputHash !== at(t1, 'g:leaf').inputHash,
+    'K8: a leaf under workers/demo reaches its lockfile too'
+  );
+  for (const id of ['g:ci', 'g:www']) {
+    must(
+      at(t1, id).inputHash !== at(t2, id).inputHash,
+      `the root lockfile stays global: it moves ${id}`
+    );
+  }
+}
+
 export function inputHashSelftest(tmpDir: string): void {
   const root = fs.mkdtempSync(path.join(tmpDir, 'input-hash-'));
   try {
@@ -614,12 +784,19 @@ export function inputHashSelftest(tmpDir: string): void {
       !matchGlob('**/package-lock.json', 'package-lock.json'),
       '**/ needs a slash, so the root lockfile is its own GLOBAL_INPUTS entry'
     );
-    for (const f of ['package-lock.json', 'uv.lock', 'a/b/package-lock.json', 'a/uv.lock']) {
+    for (const f of ['package-lock.json', 'uv.lock']) {
       must(
         GLOBAL_INPUTS.some((g) => matchGlob(g, f)),
         `GLOBAL_INPUTS must reach ${f}`
       );
     }
+    for (const f of ['a/b/package-lock.json', 'a/uv.lock']) {
+      must(
+        !GLOBAL_INPUTS.some((g) => matchGlob(g, f)),
+        `K8: a nested lockfile ${f} is a per-gate input, never a GLOBAL_INPUTS one`
+      );
+    }
+    workspaceLockfileSelftest(tmpDir);
     must(
       !GLOBAL_INPUTS.some((g) => matchGlob(g, 'src/unrelated.ts')),
       'GLOBAL_INPUTS must not reach an unrelated file'
@@ -809,11 +986,19 @@ export function inputHashSelftest(tmpDir: string): void {
     fs.mkdirSync(path.join(root, 'pkg'), { recursive: true });
     fs.writeFileSync(path.join(root, 'pkg', 'package-lock.json'), 'N1\n');
     g('add', '-A');
+    g('commit', '-q', '-m', 'nested lock outside the gate');
+    must(
+      hashAt().inputHash === rootLock2.inputHash,
+      'K8: a nested package-lock.json in a workspace the gate does not reach leaves its hash'
+    );
+    // `src/deep/` is under the gate's `src/**`, so its lockfile is the gate's own input through the glob.
+    fs.writeFileSync(path.join(root, 'src', 'deep', 'package-lock.json'), 'N1\n');
+    g('add', '-A');
     g('commit', '-q', '-m', 'nested lock');
     const nested1 = hashAt();
     must(
       nested1.inputHash !== rootLock2.inputHash,
-      'a nested package-lock.json must still move a gate hash'
+      'a nested package-lock.json the gate reaches must still move its hash'
     );
     fs.writeFileSync(path.join(root, 'other.txt'), 'o3\n');
     g('commit', '-q', '-am', 'unrelated');
@@ -863,6 +1048,40 @@ export function inputHashSelftest(tmpDir: string): void {
         threw = true;
       }
       must(threw, `a pin that is not a digest reference must refuse: ${bad}`);
+    }
+
+    // THE PROBE MEMO (toolVersion): a second probe on one PATH reuses the answer, and a tool put in front of the old one on a changed PATH is probed again and moves the salt. Without the PATH in the memo key the fake node below would never be seen.
+    // An extensionless `#!/bin/sh` file named node runs only where the OS honours a shebang, so on Windows the control is named as not run instead of failing or passing vacuously.
+    if (process.platform === 'win32') {
+      process.stdout.write(
+        'input-hash: skipped the fake-node probe-memo control on win32 (no shebang execution)\n'
+      );
+    } else {
+      const realPath = process.env.PATH ?? '';
+      const realNode = toolVersion('node', ['--version']);
+      const fakeBin = fs.mkdtempSync(path.join(tmpDir, 'input-hash-bin-'));
+      fs.writeFileSync(path.join(fakeBin, 'node'), '#!/bin/sh\necho v0.0.0-fake\n', {
+        mode: 0o755,
+      });
+      const realSalt = saltHash(root, t3, {});
+      let fakeNode = '';
+      let fakeSalt = '';
+      try {
+        process.env.PATH = `${fakeBin}${path.delimiter}${realPath}`;
+        fakeNode = toolVersion('node', ['--version']);
+        fakeSalt = saltHash(root, t3, {});
+      } finally {
+        process.env.PATH = realPath;
+        fs.rmSync(fakeBin, { recursive: true, force: true });
+      }
+      must(
+        fakeNode === 'v0.0.0-fake' && fakeSalt !== realSalt,
+        `a node put first on a changed PATH must be probed again and move the salt, got ${fakeNode}`
+      );
+      must(
+        toolVersion('node', ['--version']) === realNode && saltHash(root, t3, {}) === realSalt,
+        'CONTROL: the restored PATH reads the real node again, and the same salt'
+      );
     }
 
     // planCarry

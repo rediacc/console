@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""The away flag behind `/awk`: while the operator is away from the keyboard, no question is put to them.
+"""The away flag behind `/r-afk`: while the operator is away from the keyboard, no question is put to them.
 
-WHY (operator 2026-11-08T19:27Z): "make a new custom command called /awk (away from keyboard). So, it should avoid asking questions until the operator writes a messages." and "For some questions, of course [?] is still usable." The command is reusable, night after night. An AskUserQuestion put to an absent operator blocks the turn until morning, so the pre-ask guard `block_away_questions` refuses it while the flag stands, and the session parks a genuine decision as a `[?]` with its DEFAULT instead.
+WHY (operator 2026-11-08T19:27Z, renamed /r-afk on 2026-12-09 after the first spelling proved a typo): "make a new custom command called /awk (away from keyboard). So, it should avoid asking questions until the operator writes a messages." and "For some questions, of course [?] is still usable." The command is reusable, night after night. An AskUserQuestion put to an absent operator blocks the turn until morning, so the pre-ask guard `block_away_questions` refuses it while the flag stands, and the session parks a genuine decision as a `[?]` with its DEFAULT instead.
 
 ONE FLAG PER CHECKOUT, NOT PER SESSION. A long night crosses compactions, and a compaction can hand the conversation a new session id; a flag keyed on the id would drop silently at the first one. The operator is away from the keyboard, not from one session, so every session in this tree honours it. It lives in `.claude/hooks/context/state/`, which is gitignored.
 
-IT CLEARS ITSELF ON THE OPERATOR'S NEXT MESSAGE. `operator_since` walks the asking session's transcript for a record after the flag's `since` that is the operator: a typed turn or an interrupt (`wl_admit._is_operator_turn`, which leaves out tool results, hook feedback, task notifications and the compaction summary), or a message typed while a turn runs, which the harness records as an `attachment` of type `queued_command`. The `/awk` invocation itself is written after the flag and is skipped. The first such record clears the flag, and the guard lets the question through.
+IT CLEARS ITSELF ON THE OPERATOR'S NEXT MESSAGE. `operator_since` walks the asking session's transcript for a record after the flag's `since` that is the operator: a typed turn or an interrupt (`wl_admit._is_operator_turn`, which leaves out tool results, hook feedback, task notifications and the compaction summary), or a message typed while a turn runs, which the harness records as an `attachment` of type `queued_command`. The `/r-afk` invocation itself is written after the flag and is skipped. The first such record clears the flag, and the guard lets the question through.
 
 CLI: `wl_away.py set [note...]`, `wl_away.py clear`, `wl_away.py status [--transcript <path>]`.
 """
@@ -29,7 +29,7 @@ def state_path() -> pathlib.Path:
 
 # A night of work writes far more than the 3 MB other readers keep, and a sibling session may write a lot after the operator answered it; records before the flag's `since` are skipped. Every transcript, the asking one and each sibling, is read with the same 64 MB tail: the read runs only when a question is asked, which away mode makes rare.
 TAIL_BYTES = 64 * 1024 * 1024
-AWK_COMMAND = "<command-name>/awk</command-name>"
+AFK_COMMAND = "<command-name>/r-afk</command-name>"
 
 
 def _now() -> str:
@@ -64,9 +64,9 @@ def clear(state: pathlib.Path | None = None) -> bool:
     return True
 
 
-def _is_awk(text: str) -> bool:
+def _is_afk(text: str) -> bool:
     stripped = text.lstrip()
-    return AWK_COMMAND in text or stripped == "/awk" or stripped.startswith("/awk ")
+    return AFK_COMMAND in text or stripped == "/r-afk" or stripped.startswith("/r-afk ")
 
 
 def _text(rec: dict) -> str:
@@ -95,14 +95,14 @@ def operator_message(rec: dict) -> str | None:
         if (
             not prompt.strip()
             or prompt.lstrip().startswith(wl_admit.HARNESS_PREFIXES)
-            or _is_awk(prompt)
+            or _is_afk(prompt)
         ):
             return None
         return prompt
     if not isinstance(rec.get("message", {}), dict) or not wl_admit._is_operator_turn(rec):
         return None
     text = _text(rec)
-    return None if _is_awk(text) else (text or "(operator turn)")
+    return None if _is_afk(text) else (text or "(operator turn)")
 
 
 def operator_since(transcript_path: str, since: str, tail: int = TAIL_BYTES) -> str | None:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import subprocess
 
 from rediacc_ci.drills import backup_window as bw
 
@@ -208,6 +209,16 @@ def test_another_repos_running_service_does_not_block_but_the_targets_does() -> 
     assert not bw.window_verdict(other, NOON, repo="mail")[0]
 
 
+def test_another_repos_running_process_is_judged_by_its_unit_not_its_pid() -> None:
+    """Sibling sweep of a93345b3be: a process row starts with its pid, so the repo filter read the pid as the unit and every repo's process blocked every other repo."""
+    unit = "rediacc-backup-nightly-hot.repo.mail.latest.service"
+    other = MAIL.replace(
+        "RUNNING-BEGIN\n", "RUNNING-BEGIN\n4242 unit=%s renet backup push mail\n" % unit
+    )
+    assert bw.window_verdict(other, NOON, repo="demo-heartbeat")[0]
+    assert not bw.window_verdict(other, NOON, repo="mail")[0]
+
+
 def test_a_backup_process_with_no_unit_blocks_every_repo() -> None:
     proc = MAIL.replace("RUNNING-BEGIN\n", "RUNNING-BEGIN\n4242 renet backup snapshot x\n")
     assert not bw.window_verdict(proc, NOON, repo="demo-heartbeat")[0]
@@ -217,3 +228,112 @@ def test_require_timer_counts_the_timers_of_other_repos() -> None:
     only_mail = "\n".join([*MAIL.splitlines()[:2], "RUNNING-BEGIN", "RUNNING-END"]) + "\n"
     clear, why = bw.window_verdict(only_mail, NOON, repo="demo-heartbeat", require_timer=True)
     assert clear, why
+
+
+# ------------------------------------------------------------------ rolling per-repo timers (operator ruling ASKED:2026-12-13T08:25Z)
+
+ROLLING = (
+    "NEXT                        LEFT  LAST                        PASSED  UNIT                                              ACTIVATES\n"
+    "Fri 2026-11-06 12:05:00 UTC 5min  Fri 2026-11-06 12:00:00 UTC 0s ago  rediacc-backup-nightly-hot.repo.mail.latest.timer rediacc-backup-nightly-hot.repo.mail.latest.service\n"
+    "Fri 2026-11-06 16:00:00 UTC 4h    Fri 2026-11-06 08:00:00 UTC 4h ago  rediacc-backup-nightly-hot.repo.openbao.latest.timer rediacc-backup-nightly-hot.repo.openbao.latest.service\n"
+    "Fri 2026-11-06 12:20:00 UTC 20min Fri 2026-11-06 12:00:00 UTC 0s ago  rediacc-backup-nightly-hot.repo.mail.latest.verify.timer rediacc-backup-nightly-hot.repo.mail.latest.verify.service\n"
+    "Sat 2026-11-07 02:00:00 UTC 14h   Fri 2026-11-06 02:00:00 UTC 10h ago rediacc-backup-nightly-hot.timer rediacc-backup-nightly-hot.service\n"
+    "\n4 timers listed.\nRUNNING-BEGIN\nRUNNING-END\n"
+)
+
+
+def test_only_a_short_period_per_repo_backup_is_rolling() -> None:
+    rows = {r.unit: bw.is_rolling(r) for r in bw.parse_timers(ROLLING)}
+    assert rows == {
+        "rediacc-backup-nightly-hot.repo.mail.latest.timer": True,
+        "rediacc-backup-nightly-hot.repo.openbao.latest.timer": False,
+        "rediacc-backup-nightly-hot.repo.mail.latest.verify.timer": False,
+        "rediacc-backup-nightly-hot.timer": False,
+    }
+    # an n/a stamp leaves the period unknown: not rolling
+    na = bw.Timer("rediacc-backup-x.repo.mail.latest.timer", [at(12, 5)], True)
+    assert not bw.is_rolling(na)
+
+
+def test_ignore_rolling_leaves_the_rolling_timer_out_and_says_so() -> None:
+    no_verify = "\n".join(ln for ln in ROLLING.splitlines() if ".verify." not in ln) + "\n"
+    clear, why = bw.window_verdict(no_verify, at(12, 2), run_s=600, ignore_rolling=True)
+    assert clear, why
+    assert "ignoring rolling per-repo timer(s) rediacc-backup-nightly-hot.repo.mail.latest" in why
+    # control: the default still judges it
+    assert not bw.window_verdict(no_verify, at(12, 2), run_s=600)[0]
+
+
+def test_ignore_rolling_keeps_the_verify_job_and_the_nightly() -> None:
+    clear, why = bw.window_verdict(ROLLING, at(12, 2), run_s=600, ignore_rolling=True)
+    assert not clear
+    assert "repo.mail.latest.verify.timer" in why
+    clear, why = bw.window_verdict(ROLLING, at(1, 55, day=7), run_s=600, ignore_rolling=True)
+    assert not clear
+    assert "rediacc-backup-nightly-hot.timer at 2026-11-07 02:00:00Z" in why
+
+
+def test_a_running_non_rolling_backup_still_blocks_under_ignore_rolling() -> None:
+    no_verify = "\n".join(ln for ln in ROLLING.splitlines() if ".verify." not in ln) + "\n"
+    nightly = no_verify.replace(
+        "RUNNING-BEGIN\n",
+        "RUNNING-BEGIN\nrediacc-backup-nightly-hot.service loaded active running x\n4242 renet backup snapshot x\n",
+    )
+    assert not bw.window_verdict(nightly, at(12, 2), run_s=600, ignore_rolling=True)[0]
+    adhoc = no_verify.replace("RUNNING-BEGIN\n", "RUNNING-BEGIN\n4242 renet backup snapshot x\n")
+    assert not bw.window_verdict(adhoc, at(12, 2), run_s=600, ignore_rolling=True)[0]
+    mail = no_verify.replace(
+        "RUNNING-BEGIN\n",
+        "RUNNING-BEGIN\nrediacc-backup-nightly-hot.repo.mail.latest.service loaded active running x\n"
+        "4242 unit=rediacc-backup-nightly-hot.repo.mail.latest.service renet backup push mail\n",
+    )
+    assert bw.window_verdict(mail, at(12, 2), run_s=600, ignore_rolling=True)[0]
+    # review b68f265d.1: a process no backup unit runs still blocks beside a rolling service
+    stray = mail.replace("RUNNING-END\n", "4343 unit=- renet backup snapshot x\nRUNNING-END\n")
+    clear, why = bw.window_verdict(stray, at(12, 2), run_s=600, ignore_rolling=True)
+    assert not clear
+    assert "4343 unit=-" in why
+
+
+def test_the_running_read_names_each_backup_process_unit(tmp_path) -> None:
+    """Review 48e1a289.1: the process loop runs under bash against a fake /proc and a pgrep shim; each row must carry its cgroup's backup unit, or `unit=-`, and the verdict reads it."""
+    proc = tmp_path / "proc"
+    rolling = "rediacc-backup-nightly-hot.repo.mail.latest.service"
+    for pid, cgroup, argv in (
+        ("101", f"0::/system.slice/{rolling}\n", "renet\0backup\0push\0mail\0"),
+        ("202", "0::/user.slice/session-1.scope\n", "renet\0backup\0snapshot\0x\0"),
+    ):
+        (proc / pid).mkdir(parents=True)
+        (proc / pid / "cgroup").write_text(cgroup, encoding="utf-8")
+        (proc / pid / "cmdline").write_text(argv, encoding="utf-8")
+    shim = tmp_path / "bin"
+    shim.mkdir()
+    (shim / "pgrep").write_text("#!/bin/sh\necho 101\necho 202\n", encoding="utf-8")
+    (shim / "pgrep").chmod(0o755)
+    out = subprocess.run(
+        ["bash", "-c", bw.process_script(str(proc))],
+        capture_output=True,
+        text=True,
+        check=True,
+        env={"PATH": f"{shim}:/usr/bin:/bin"},
+    ).stdout.splitlines()
+    assert out == [
+        f"101 unit={rolling} renet backup push mail ",
+        "202 unit=- renet backup snapshot x ",
+    ]
+    assert bw.process_script() in bw.timers_script()
+    no_verify = "\n".join(ln for ln in ROLLING.splitlines() if ".verify." not in ln) + "\n"
+    mail = no_verify.replace(
+        "RUNNING-BEGIN\n", f"RUNNING-BEGIN\n{rolling} loaded active running x\n{out[0]}\n"
+    )
+    assert bw.window_verdict(mail, at(12, 2), run_s=600, ignore_rolling=True)[0]
+    stray = mail.replace("RUNNING-END\n", f"{out[1]}\nRUNNING-END\n")
+    assert not bw.window_verdict(stray, at(12, 2), run_s=600, ignore_rolling=True)[0]
+
+
+def test_a_timer_repeating_inside_its_own_window_names_no_clear_time() -> None:
+    """The old message named a clear time from LAST and NEXT alone, which the 5 min mail timer breaks at once."""
+    clear, why = bw.window_verdict(ROLLING, at(12, 2), run_s=600)
+    assert not clear
+    assert "next clear time" not in why
+    assert "no clear time: rediacc-backup-nightly-hot.repo.mail.latest.timer" in why

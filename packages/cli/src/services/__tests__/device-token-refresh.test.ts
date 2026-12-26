@@ -72,12 +72,15 @@ describe('device token refresh (T11)', () => {
   });
 
   it.each([
-    [401, undefined, 'login_invalid', 'rdc subscription login'],
-    [403, undefined, 'login_scope', 'rdc subscription login'],
-    [403, 'TOKEN_IP_MISMATCH', 'login_ip_mismatch', 'rdc config remote enable'],
+    [401, undefined, 'login_invalid', 'rdc auth login'],
+    [403, undefined, 'login_scope', 'rdc auth login'],
+    [403, 'TOKEN_IP_MISMATCH', 'login_ip_mismatch', 'rdc vault enable'],
     [403, 'not_store_member', 'not_store_member', 'store-1'],
     [403, 'store_mismatch', 'store_mismatch', 'store-1'],
-    [403, 'stale_cek_generation', 'stale_cek_generation', 'rdc config remote enable'],
+    [403, 'store_mismatch', 'store_mismatch', '--org <owner-org-id>'],
+    [403, 'store_mismatch', 'store_mismatch', 'was deleted'],
+    [403, 'store_mismatch', 'store_mismatch', 'rdc vault disable --local'],
+    [403, 'stale_cek_generation', 'stale_cek_generation', 'rdc vault enable'],
     [429, undefined, 'rate_limited', 'Too many'],
     // Not a new enrollment: a failed renewal says nothing about this device's credentials, and `enable` raises it as it came.
     [500, undefined, 'refresh_failed', 'run the command again'],
@@ -88,12 +91,27 @@ describe('device token refresh (T11)', () => {
     expect((error as Error).message).toContain(remedy);
   });
 
+  it.each([
+    [401, undefined, 'rdc --config eu-remote auth login'],
+    [403, undefined, 'rdc --config eu-remote auth login'],
+    [403, 'TOKEN_IP_MISMATCH', 'rdc --config eu-remote vault enable'],
+    [403, 'not_store_member', 'rdc --config eu-remote auth login'],
+    [403, 'store_mismatch', 'rdc --config eu-remote auth login'],
+    [403, 'stale_cek_generation', 'rdc --config eu-remote vault enable'],
+  ])('aims the remedy of %i %s at the config it is about', async (status, code, command) => {
+    mockAccountServerFetch.mockRejectedValueOnce(refusal(status, code));
+    const error = await refreshDeviceToken(REMOTE, 'rdt_login', {}, 'eu-remote').catch(
+      (e: unknown) => e
+    );
+    expect((error as Error).message).toContain(command);
+    expect((error as Error).message).not.toMatch(/rdc (subscription|vault)/);
+  });
+
   it('keeps the rebind message of a login token bound elsewhere and adds the enable remedy', async () => {
-    const rebindMessage =
-      'Your IP address changed ... run `rdc subscription login` to sign in again.';
+    const rebindMessage = 'Your IP address changed ... run `rdc auth login` to sign in again.';
     const error = await refusedWith(refusal(403, 'TOKEN_IP_MISMATCH', rebindMessage));
     expect((error as Error).message).toContain(rebindMessage);
-    expect((error as Error).message).toContain('rdc config remote enable');
+    expect((error as Error).message).toContain('rdc vault enable');
   });
 
   it.each([

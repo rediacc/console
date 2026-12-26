@@ -4,6 +4,7 @@
  */
 
 import type { RenetArch } from '../core/embedded-assets.js';
+import type { PreviewTouch } from '../preview/slot-ops.js';
 
 /** Result of a provisioning operation */
 export interface ProvisionResult {
@@ -27,6 +28,12 @@ export interface ProvisionResult {
   remotePath: string;
 }
 
+/** A machine as a message names it, and its host and port, since two configs can give one name to two machines. */
+export interface NamedMachine {
+  name: string;
+  host: string;
+}
+
 /** Cache entry for a provisioned host */
 export interface CacheEntry {
   hash: string;
@@ -44,12 +51,16 @@ export interface LocalHashMemo {
 export interface InstallResult {
   binaryUpdated: boolean;
   currentUpdated: boolean;
+  /** What the check of the running router and hub said, among other words (router-engine.ts). */
+  engines: ReadonlySet<string>;
 }
 
 /** Options for {@link RenetProvisionerService.provision}. */
 export interface ProvisionOptions {
   localBinaryPath?: string;
-  /** Restart running services after binary update. Default: false. */
+  /** The name for messages; the host when absent. */
+  machineName?: string;
+  /** Restart running services after a binary update, or when the router runs an older engine. Default: false. */
   restartServices?: boolean;
   /**
    * With `restartServices`, report the owed router refresh as
@@ -60,6 +71,11 @@ export interface ProvisionOptions {
    */
   deferRouterRefresh?: boolean;
   debug?: boolean;
+  /**
+   * Set while a preview overlay is active: the config name of the machine being provisioned, so the first
+   * replacement of its renet is recorded under `preview.touched` and its slot pinned (D9).
+   */
+  previewTouch?: PreviewTouch;
   /**
    * Called only when the remote hash differs from the local one, immediately
    * before the binary is staged. A throw aborts the provision before anything

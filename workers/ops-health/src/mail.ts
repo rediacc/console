@@ -47,6 +47,35 @@ const REASON_TEXT: Record<DueItem['reason'], string> = {
   recovered: 'RECOVERED',
 };
 
+/** `[EMERGENCY]` while any item is red; a recovery-only mail drops the prefix, so it does not read as a new outage. */
+export function emergencySubject(items: DueItem[]): string {
+  const red = items.filter((item) => item.reason !== 'recovered').length;
+  if (red === 0) return `[rediacc ops] emergency recovered: ${items.length}`;
+  return `[EMERGENCY] ${red} red, ${items.length - red} recovered`;
+}
+
+/** The sender of an emergency mail: OPS_MAIL_FROM_EMERGENCY, or the routine sender while that var is not deployed yet, so an emergency is never dropped for a missing var. */
+export function emergencyFrom(env: Env): string | undefined {
+  return env.OPS_MAIL_FROM_EMERGENCY?.trim() || env.OPS_MAIL_FROM;
+}
+
+export function dailyDigestSubject(items: DueItem[]): string {
+  const red = items.filter((item) => item.reason !== 'recovered').length;
+  return `[rediacc ops] daily digest: ${red} red, ${items.length - red} recovered`;
+}
+
+export function dailyDigestBody(items: DueItem[], at: string): string {
+  const lines = [
+    `ops-health daily digest at ${at}: the routine transitions since the last digest.`,
+    '',
+  ];
+  for (const item of items) {
+    lines.push(`${REASON_TEXT[item.reason]}  ${item.origin} ${item.id}: ${item.detail}`);
+  }
+  lines.push('', 'Full state: GET /v1/status on the ops-health Worker.');
+  return lines.join('\n');
+}
+
 export function alertBody(items: DueItem[], at: string): string {
   const lines = [`ops-health run at ${at}`, ''];
   for (const item of items) {
@@ -80,7 +109,7 @@ export function digestBody(view: StatusView, at: string): string {
 export async function sendSes(
   env: Env,
   fetchFn: typeof fetch,
-  mail: { subject: string; text: string }
+  mail: { subject: string; text: string; from?: string }
 ): Promise<SendResult> {
   const to = recipients(env);
   const state = mailerState(env);
@@ -88,7 +117,7 @@ export async function sendSes(
   const region = env.AWS_SES_REGION_EU as string;
   const endpoint = `https://email.${region}.amazonaws.com/v2/email/outbound-emails`;
   const body = JSON.stringify({
-    FromEmailAddress: env.OPS_MAIL_FROM,
+    FromEmailAddress: mail.from ?? env.OPS_MAIL_FROM,
     Destination: { ToAddresses: to },
     Content: {
       Simple: {

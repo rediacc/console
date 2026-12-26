@@ -63,14 +63,15 @@ NAMES. The bash `hook_` prefix existed because bash has one namespace. Here the 
 
 import ast
 import base64
+import functools
 import glob
+import importlib
 import itertools
 import json
 import lzma
 import os
 import posixpath
 import re
-import subprocess
 import tarfile
 import typing
 import urllib.parse
@@ -650,10 +651,15 @@ def _grep_only(pattern, text):
     """`grep -oE <pattern>` -- every non-overlapping match, in order, one per line, across every record. Python's finditer scans left to right and resumes after each match, which is GNU grep's rule too; what differs is leftmost-longest versus leftmost-first, and the module docstring records why the alternations here do not feel it."""
     compiled = re.compile(pattern)
     records, _ = _records(text)
-    out = []
+    out: list[typing.Any] = []
     for record in records:
         out.extend(m.group(0) for m in compiled.finditer(record))
     return out
+
+
+def _hookio():
+    """`rediacc_hooks.hookio`, resolved at call time because hookio imports this module. Its `run` is every hook child's spawn: the child-env floor (no lazy fetch, no credential prompt) and a deadline (#1198cd5a)."""
+    return importlib.import_module("rediacc_hooks.hookio")
 
 
 def _git_stdout(args, want_rc=False):
@@ -664,7 +670,7 @@ def _git_stdout(args, want_rc=False):
     `target=$(git ...) || return 0`, where the failure itself is the branch.
     """
     try:
-        proc = subprocess.run(
+        proc = _hookio().run(
             ["git", *args],
             capture_output=True,
             check=False,
@@ -720,7 +726,21 @@ _PREFIX_COMMANDS = {
     "command": ("", {}, False),
     "builtin": ("", {}, False),
     "exec": ("a", {}, False),
-    "time": ("", {}, False),
+    # GNU time 1.9's options (`/usr/bin/time -f %e cmd`, `-o FILE`, `--format=FMT`); the bash keyword `time` takes only `-p` and is read apart (`_strip_prefixes`).
+    "time": (
+        "fo",
+        {
+            "format": "r",
+            "output": "r",
+            "append": "n",
+            "portability": "n",
+            "verbose": "n",
+            "quiet": "n",
+            "help": "n",
+            "version": "n",
+        },
+        True,
+    ),
     "nohup": ("", {"help": "n", "version": "n"}, True),
     "setsid": ("", {"ctty": "n", "fork": "n", "wait": "n", "help": "n", "version": "n"}, True),
     "env": (
@@ -778,6 +798,21 @@ _PREFIX_COMMANDS = {
         True,
     ),
     "nice": ("n", {"adjustment": "r", "help": "n", "version": "n"}, True),
+    # util-linux 2.41 `ionice`: with `-p`/`-P`/`-u` the operands are ids, not a command, and reading an id as a command names nothing.
+    "ionice": (
+        "cnpPu",
+        {
+            "class": "r",
+            "classdata": "r",
+            "pid": "r",
+            "pgid": "r",
+            "uid": "r",
+            "ignore": "n",
+            "help": "n",
+            "version": "n",
+        },
+        True,
+    ),
     "timeout": (
         "sk",
         {
@@ -823,6 +858,21 @@ _PREFIX_COMMANDS = {
     # `sshpass` (#ec63ff8c): the password, its file, its descriptor and the prompt take the next word; `-e` reads SSHPASS and takes none, so it must not swallow the `ssh` after it. Stripped like `sudo`, because no guard judges an `sshpass` run by that name and both ssh guards need the `ssh` behind it.
     "sshpass": ("pfdP", {}, False),
 }
+
+
+# A PREFIX REACHED BY PATH IS THE SAME PREFIX (#0d8da786, 2026-12-09). `/usr/bin/time -f %e python3 -c "<store write>"` walked as one run named `/usr/bin/time`, so block_agent_store_shell_write never read the Python behind it (rc 0). The prefixes that are programs on disk are opened by their basename too; the shell builtins (`command`, `builtin`, `exec`) are not, since a path to one is some other program.
+_PREFIX_PROGRAMS = frozenset(_PREFIX_COMMANDS) - {"command", "builtin", "exec"}
+
+
+def _prefix_key(value):
+    """The `_PREFIX_COMMANDS` key the command word `value` runs as: the word itself, the basename of a path to a prefix program (`/usr/bin/time`), or None when it is no prefix."""
+    if value in _PREFIX_COMMANDS:
+        return value
+    if "/" in value:
+        base = value.rsplit("/", 1)[-1]
+        if base in _PREFIX_PROGRAMS:
+            return base
+    return None
 
 
 # The prefix options that move the command (`env -C dir rm x` removes `dir/x`) or ARE the command (`env -S "rm x"` runs `rm x`).
@@ -1181,7 +1231,248 @@ def _npm_launch(base, argv):
     return ("argv", [word for word, _at in operands], None if None in span else span), launch
 
 
-def _launches(base, argv):
+# WRAPPERS THAT RUN THEIR OPERANDS ARE LAUNCHERS (#eab6bd3f, 2026-12-14). `systemd-run [<options>] <command>`, `strace [<options>] <command>` and the repository's memory-cap wrapper `python3 .ci/rediacc_ci/dev/lease_weight.py [--heavy] <root> <command>` (the form block_uncapped_heavy_run demands) start their command from their own argv, which no guard read: `systemd-run --user --scope git worktree add ../x` ran (rc 0, block_worktree_add #2271ce1b) and a read under `strace -o <file>` was refused as an unread command handed every word. Each is walked like an `npx` launch. The option tables are systemd 259's and strace 6's `--help`; an option a table does not list is read as taking no value. `strace -o`/`--output` is its one file write (`output_landings`). A systemd-run service runs in `/` (a user one in the home directory, `--working-directory` in the one it names) unless `--scope` or `-d`/`--same-dir` keeps the caller's, so such a launch is `elsewhere`.
+_SYSTEMD_RUN_VALUES = (
+    "HMupE",
+    frozenset(
+        (
+            "host",
+            "machine",
+            "unit",
+            "property",
+            "setenv",
+            "description",
+            "slice",
+            "expand-environment",
+            "service-type",
+            "uid",
+            "gid",
+            "nice",
+            "working-directory",
+            "root-directory",
+            "job-mode",
+            "background",
+            "path-property",
+            "socket-property",
+            "on-active",
+            "on-boot",
+            "on-startup",
+            "on-unit-active",
+            "on-unit-inactive",
+            "on-calendar",
+            "timer-property",
+            "json",
+        )
+    ),
+    frozenset(
+        (
+            "user",
+            "system",
+            "scope",
+            "same-dir",
+            "no-block",
+            "wait",
+            "pty",
+            "pipe",
+            "quiet",
+            "no-ask-password",
+            "remain-after-exit",
+            "collect",
+            "shell",
+            "send-sighup",
+            "no-pager",
+            "help",
+            "version",
+            "ignore-failure",
+            "on-clock-change",
+            "on-timezone-change",
+            "pty-late",
+            "same-root-dir",
+            "slice-inherit",
+            "verbose",
+        )
+    ),
+)
+_STRACE_VALUES = (
+    "abeEIoOpPsSuUX",
+    frozenset(
+        (
+            "output",
+            "env",
+            "attach",
+            "user",
+            "interruptible",
+            "signal",
+            "status",
+            "trace-fds",
+            "trace-path",
+            "columns",
+            "abbrev",
+            "verbose",
+            "raw",
+            "read",
+            "write",
+            "quiet",
+            "decode-fds",
+            "string-limit",
+            "const-print-style",
+            "summary-syscall-overhead",
+            "summary-sort-by",
+            "summary-columns",
+            "syscall-limit",
+            "inject",
+            "fault",
+            "argv0",
+            "detach-on",
+            "trace",
+            "kvm",
+            "namespace",
+            "decode-pids",
+            "stack-trace-frame-limit",
+        )
+    ),
+    frozenset(
+        (
+            "follow-forks",
+            "output-separately",
+            "detach-on-execve",
+            "daemonize",
+            "full",
+            "no-abbrev",
+            "stack-traces",
+            "instruction-pointer",
+            "syscall-times",
+            "relative-timestamps",
+            "absolute-timestamps",
+            "timestamps",
+            "summary",
+            "summary-only",
+            "successful-only",
+            "failed-only",
+            "failing-only",
+            "no-follow-forks",
+            "seccomp-bpf",
+            "debug",
+            "help",
+            "version",
+            "tips",
+            "oneline",
+            "print-pid",
+            "no-pager",
+            "always-show-pid",
+            "arg-names",
+            "color",
+            "kill-on-exit",
+            "output-append-mode",
+            "stack-trace",
+            "strings-in-hex",
+            "summary-wall-clock",
+            "syscall-number",
+        )
+    ),
+)
+_WRAP_LAUNCHERS = {"systemd-run": _SYSTEMD_RUN_VALUES, "strace": _STRACE_VALUES}
+
+
+def _wrapper_start(table, argv, choices=()):
+    """`(index of the command word, the option words, the options named)` for a `_WRAP_LAUNCHERS` argv, or None when it names no command. The options named are each short letter and, for a long option, the option it spells: its full name for an exact or unambiguous prefix, every option it may be for an ambiguous one (`--s` names `scope` and `same-dir` among others, so a reader of where the command runs counts it as either), and the word as typed for one the table does not know. A value word is never named (`-u myd` names `u`, not `d`).
+
+    `choices` reads the ambiguous prefixes whose candidates disagree on taking a value, in order: True takes the next word as its value, False (and every prefix past the tuple) does not. `_wrapper_starts` walks every combination."""
+    return _wrapper_scan(table, argv, choices)[0]
+
+
+# AN AMBIGUOUS PREFIX IS READ EVERY WAY IT MAY BE (review bd92e9c9.1). `strace --outp /tmp/t cat foo` was read as launching `/tmp/t` alone, since `--outp` may be the flags output-append-mode and output-separately; `cat` then went uninspected, safe only while strace keeps refusing the prefix. A prefix whose candidates disagree is now read both ways and each reading is a launched run, so no guard rests on the wrapper's refusal. The combinations are capped at `_WRAPPER_READINGS`; an argv past the cap keeps the readings already found.
+_WRAPPER_READINGS = 64
+
+
+def _wrapper_starts(table, argv):
+    """Every distinct `_wrapper_start` result for `argv`, one per reading of its disagreeing ambiguous prefixes, the all-flags reading first; [] when no reading names a command."""
+    out: list[tuple] = []
+    queue: list[tuple[bool, ...]] = [()]
+    while queue and len(out) < _WRAPPER_READINGS:
+        choices = queue.pop(0)
+        found, mixed = _wrapper_scan(table, argv, choices)
+        if found is not None and all(found[0] != seen[0] for seen in out):
+            out.append(found)
+        queue.extend(
+            choices + (False,) * (j - len(choices)) + (True,) for j in range(len(choices), mixed)
+        )
+    return out
+
+
+def _wrapper_scan(table, argv, choices):
+    """`(_wrapper_start's answer, how many disagreeing ambiguous prefixes the reading met)`."""
+    letters, longs, flags = table
+    named: set[str] = set()
+    words = list(argv)
+    mixed = 0
+    k = 0
+    while k < len(argv) and argv[k].startswith("-") and argv[k] != "-":
+        arg = argv[k]
+        k += 1
+        if arg == "--":
+            break
+        if arg.startswith("--"):
+            typed, eq, attached = arg[2:].partition("=")
+            # getopt_long takes any unambiguous prefix of a long option (review ca823ae9.3, .4), and the word is rewritten to the full spelling so a reader of the options sees `--output=`. An ambiguous prefix is named as every option it may be, keeps its typed spelling, and takes a value only when each of them takes one (review d16b141b.1): getopt_long refuses it and the wrapper runs nothing (strace 6.19 on `--outp`: "option '--outp' is ambiguous; possibilities: '--output-append-mode' '--output-separately' '--output'", rc 1, no file), so no reading of it hides a run that happens.
+            every = longs | flags
+            hits = [typed] if typed in every else sorted(n for n in every if n.startswith(typed))
+            named.update(hits or [typed])
+            if len(hits) == 1:
+                words[k - 1] = "--" + hits[0] + eq + attached
+            takes = bool(hits) and all(n in longs for n in hits)
+            if not eq and hits and not takes and any(n in longs for n in hits):
+                takes = choices[mixed] if mixed < len(choices) else False
+                mixed += 1
+            if not eq and takes:
+                k += 1
+            continue
+        for at, letter in enumerate(arg[1:], 1):
+            named.add(letter)
+            if letter in letters:
+                k += 0 if arg[at + 1 :] else 1
+                break
+    return ((k, words[:k], frozenset(named)) if k < len(argv) else None), mixed
+
+
+def _strace_pipes(argv):
+    """Does a strace argv pipe its trace to a command (`-o '|cmd'`, `-o '!cmd'`)? Such a run stays an unread command handed every word (block_gate_contract_shell_write's `strace -o '|sh'` row)."""
+    found = _wrapper_start(_STRACE_VALUES, argv)
+    options = found[1] if found else argv
+    values = []
+    for at, word in enumerate(options):
+        if word in ("-o", "--output") and at + 1 < len(options):
+            values.append(options[at + 1])
+        elif word.startswith("--output="):
+            values.append(word[len("--output=") :])
+        elif word[:1] == "-" and word[1:2] != "-" and "o" in word[1:]:
+            values.append(word[word.index("o", 1) + 1 :])
+    return any(v.startswith(("|", "!")) for v in values)
+
+
+# The repository's own wrapper, by the path suffix every spelling of it carries (`.ci/rediacc_ci/dev/lease_weight.py` under any root, review 4361b4ef.2): a file merely named lease_weight.py elsewhere is no memory-cap wrapper, and what it starts is judged as any command.
+_LEASE_WEIGHT_PATH = ".ci/rediacc_ci/dev/lease_weight.py"
+
+
+def _is_lease_weight(word):
+    return word == _LEASE_WEIGHT_PATH or word.endswith("/" + _LEASE_WEIGHT_PATH)
+
+
+def _lease_weight_start(name, argv):
+    """`(index of the command word, heavy)` in a `<root>/.ci/rediacc_ci/dev/lease_weight.py [--heavy] <root> <command>` run (by path, or as a Python script), or None. Only `--heavy` puts the command in a memory-capped scope everywhere: without it the wrapper caps a run from a lease root alone, so `heavy` tells the two apart (review 4361b4ef.1)."""
+    base = _base(name)
+    if _is_lease_weight(name):
+        at = 0
+    elif base.startswith("python") and argv and _is_lease_weight(argv[0]):
+        at = 1
+    else:
+        return None
+    heavy = argv[at : at + 1] == ["--heavy"]
+    k = at + (2 if heavy else 1)
+    return (k, heavy) if k < len(argv) else None
+
+
+def _launches(base, argv, name=None):
     """The commands a launcher run starts, each with its `Launch`: a list of `(how, what, Launch, span)`, `how` "argv" (`what` a word list) or "text" (`what` a shell string), empty for anything that is not a launcher. `span` is `(first, last)`, the argv indexes of the launched words, None for a shell string."""
     if base in ("npx", "npm"):
         found = _npm_launch(base, argv)
@@ -1207,6 +1498,17 @@ def _launches(base, argv):
                 launch = Launch("find", action, starts, action in _FIND_IN_MATCH_DIR)
                 out.append(("argv", argv[k + 1 : j], launch, (k + 1, j - 1)))
             k = j + 1
+        return out
+    found_lw = _lease_weight_start(name if name is not None else "", argv) if name else None
+    if found_lw is not None:
+        start, heavy = found_lw
+        launch = Launch("lease_weight", "heavy" if heavy else "", (), False)
+        return [("argv", argv[start:], launch, (start, len(argv) - 1))]
+    if base in _WRAP_LAUNCHERS:
+        out = []
+        for k, _options, named in _wrapper_starts(_WRAP_LAUNCHERS[base], argv):
+            moved = base == "systemd-run" and not named & {"scope", "d", "same-dir"}
+            out.append(("argv", argv[k:], Launch(base, "", (), moved), (k, len(argv) - 1)))
         return out
     return []
 
@@ -1666,6 +1968,8 @@ class _Lexer:
     def __init__(self, src, depth=0):
         self.src = src
         self.depth = depth
+        # Set when a substitution nests past `_MAX_DEPTH` and its body is left unread (`not_fully_read`).
+        self.cut = False
         self.pending: list = []
         self.heredocs: list = []
 
@@ -1961,6 +2265,7 @@ class _Lexer:
     def _sub(self, i, limit):
         """The tokens of a `$(`/`<(` body starting at `i`, and the index after its `)`."""
         if self.depth >= _MAX_DEPTH:
+            self.cut = True
             return [], limit
         self.depth += 1
         try:
@@ -1970,6 +2275,7 @@ class _Lexer:
 
     def _nested(self, i, j):
         if self.depth >= _MAX_DEPTH:
+            self.cut = True
             return []
         self.depth += 1
         try:
@@ -2046,6 +2352,29 @@ class _Lexer:
 def _word_value(word):
     """The word after quote removal. A substitution keeps its source text: its RESULT is unknowable here, and its commands are walked separately."""
     return "".join(p.value for p in word.parts)
+
+
+# A PROGRAM NAME BUILT AT RUN TIME IS STILL A RUN (#2f71a5d3). A name word holding a command substitution was dropped whenever its source text held a space, so `$(echo git) worktree add x` and `$D/$(echo git) worktree add x` yielded only the inner `echo git` run, and every guard walking the runs saw no git at all (rc 0 through block_worktree_add, measured 2026-12-09). The outer command runs whatever the substitution prints, so it is kept as a run whose name marks each substitution `$(...)`: a name holding `$` is the unknown program every guard already judges conservatively (`_repo_scope.unknown_word`), and the marker holds no `/` or space, so a basename read (`name.rsplit("/", 1)[-1]`) cannot land inside the substitution's own text (`$(echo /usr/bin/git)` would leave `git)`). A `${...}` that holds a space or a `/` is marked `${...}` the same way. A quoted literal name with a space (`"/tmp/a b/git"`) is the program bash runs, and is kept as typed.
+_NAME_SUBST = ("subst", "bq", "procsub")
+
+
+def _name_value(word):
+    """The command-name word as `_word_value` reads it, with each substitution replaced by an opaque `$(...)` marker (see the comment above)."""
+
+    def walk(parts):
+        out: list[str] = []
+        for p in parts:
+            if p.kind in _NAME_SUBST:
+                out.append("$(...)")
+            elif p.kind == "dq":
+                out.append(walk(p.parts))
+            elif p.kind == "param" and any(ch in p.value for ch in " \t\n/"):
+                out.append("${...}")
+            else:
+                out.append(p.value)
+        return "".join(out)
+
+    return walk(word.parts)
 
 
 def _word_render(word):
@@ -2232,7 +2561,7 @@ class _Run:
 class _Analysis:
     """What one walk found: `runs` in execution order, `heredocs` read, and `writes`, every output redirect bash performs as `(operator, target)` with the target quote-removed; `xwrites` is the same list with each target as bash expands it (`_redirect_value`)."""
 
-    __slots__ = ("heredocs", "names", "rewalks", "root", "runs", "writes", "xwrites")
+    __slots__ = ("cut", "heredocs", "names", "rewalks", "root", "runs", "writes", "xwrites")
 
     def __init__(self):
         # How many loop bodies this walk has walked a second time (`_Walker.items`), against `_REWALK_BUDGET`.
@@ -2244,6 +2573,8 @@ class _Analysis:
         # WHERE EACH RUN'S NAME SITS IN THE TEXT THAT WAS WALKED, for `_wrapper_payload` (#31ed6c5f): `(name start, name end, end of the run's last word)` for every command whose words the root lexer read (the top level and its substitutions), and for a command a launcher there starts. A run nested in a payload was lexed from another string, so it has no place in this one and is left out.
         self.names: list = []
         self.root = None
+        # True when the walk stopped at `_MAX_DEPTH` and left text unread (`not_fully_read`).
+        self.cut = False
 
 
 # The redirect operators that open their target for WRITING. `>|` is here because it truncates even under `set -C`, which is exactly when a guard might have assumed `>` could not (A0 L14); `>&` only when its target is a file rather than a descriptor, which `write_targets` decides.
@@ -2275,12 +2606,27 @@ def _descriptor(op, target):
 
 # A REDIRECT TARGET IS ONE WORD AFTER EXPANSION (#4deea064). bash expands it like an argument and then needs exactly one field: `D="a b"; echo > $D` and `E=; echo > $E` fail with "ambiguous redirect" (measured on bash 5.3), and `D=a; { D=b; } > $D.out` opens `a.out`, because a group's redirects are expanded before its body runs. So a target whose value the walk knows is that value, and one it cannot know, or one bash would split, glob or drop, keeps its typed text, the sound unknown it always was.
 def _redirect_value(word, shell):
-    """The file a redirect to `word` opens under the walk's shell state, or its typed text where that is unknowable."""
+    """The file a redirect to `word` opens under the walk's shell state, or its typed text where that is unknowable: an `_UnknownTarget` when the word holds an expansion the walk cannot know."""
     typed = _word_value(word)
     value = _expand_word(word, shell)
-    if value is None or _UNRESOLVED in value:
+    if value is None:
         return typed
+    if _UNRESOLVED in value:
+        return _UnknownTarget(typed, value)
     return value
+
+
+# A REDIRECT ONTO A WORD THE WALK CANNOT EXPAND MAY OPEN ANY FILE (#a43284ad). `echo x > $F; bash ./run.sh` was admitted by the rewrite reading of block_worktree_add, because the target stayed the literal text `$F`, a path no script has, where `tee $F` and `sed -i "$F"` were already "unknown" records matching every path. The text stays the typed word, so every reader comparing targets as strings reads what it always read, and `marked` carries the expansion with each unknowable part an `_UNRESOLVED` marker, which `write_records` lists as an "unknown" record (`word_index` None).
+class _UnknownTarget(str):
+    """A redirect target holding an expansion the walk cannot know: the text is the typed word, `marked` the expansion with `_UNRESOLVED` markers."""
+
+    __slots__ = ("marked",)
+    marked: str
+
+    def __new__(cls, typed, marked):
+        target = super().__new__(cls, typed)
+        target.marked = marked
+        return target
 
 
 class _PhysicalDir(str):
@@ -2924,7 +3270,8 @@ def _strip_prefixes(words, found=None):
         name = _word_value(words[k])
         if name in _NOT_A_COMMAND:
             return [], prefixed
-        if name not in _PREFIX_COMMANDS:
+        name = _prefix_key(name)
+        if name is None:
             break
         if name == "command" and any(_word_value(w) in ("-v", "-V") for w in words[k + 1 : k + 3]):
             return [], prefixed
@@ -3123,8 +3470,8 @@ def _call_env(words, shell=None):
         k += 1
     if k == len(vals):
         return k > start, ops
-    while k < len(vals) and vals[k] in _PREFIX_COMMANDS:
-        name = vals[k]
+    while k < len(vals) and _prefix_key(vals[k]) is not None:
+        name = _prefix_key(vals[k])
         k += 1
         while k < len(vals):
             arg = vals[k]
@@ -3644,9 +3991,11 @@ class _Walker:
         """
         shell = shell if shell is not None else {}
         if self.depth >= _MAX_DEPTH or src == "":
+            self.analysis.cut = self.analysis.cut or bool(src.strip())
             return cwd, shell, physical, floor, stack
         lexer = _Lexer(src)
         toks = lexer.tokens()
+        self.analysis.cut = self.analysis.cut or lexer.cut
         if self.depth == 0:
             self.analysis.root = lexer
         self.analysis.heredocs.extend(lexer.heredocs)
@@ -3980,10 +4329,10 @@ class _Walker:
         via = tuple(
             _base(_word_value(w))
             for w in prefix_words[: len(prefix_words) - len(words)]
-            if _base(_word_value(w)) in _PREFIX_COMMANDS
+            if _prefix_key(_word_value(w)) is not None
         )
-        name = _word_value(words[0])
-        if name == "" or any(ch in name for ch in " \t\n"):
+        name = _name_value(words[0])
+        if name == "":
             return
         argv = [_word_value(w) for w in words[1:]]
         expanded, mixed, keep = _launch_words(words[1:], before)
@@ -4039,7 +4388,7 @@ class _Walker:
             self.analysis.names.append((words[0].start, words[0].end, words[-1].end))
         # WHAT A RUN STARTS, STARTS WHERE THE RUN IS (review ec6ec533.1 sweep). `env -C` and `sudo -D` move the run itself and not the shell, so a launched program, a child shell's script and git's own `-C` base start from `run.cwd`. Each read the shell's directory instead: `cd sub && env -C .. git push` gave git `sub` while its run said `.`, and `env -C .. npx prettier` put prettier in `sub`.
         # The launcher reads the words bash hands it (`_launch_words`); a span indexes those, and is mapped back through `keep` to the typed word it came from, since a vanished word shifts every index after it.
-        for how, launched, launch, span in _launches(base, mixed):
+        for how, launched, launch, span in _launches(base, mixed, name):
             if at_root and span is not None:
                 first, last = words[1 + keep[span[0]]], words[1 + keep[span[1]]]
                 self.analysis.names.append((first.start, first.end, last.end))
@@ -4059,8 +4408,14 @@ class _Walker:
                             *inner_run.feed_stages,
                             FeedStage("data", " ".join(mixed)),
                         )
-            # The innermost launcher names the run; an outer `elsewhere` still holds for everything nested under it (`find -execdir npx -c '...'`).
+            # The innermost launcher names the run; an outer `elsewhere` still holds for everything nested under it (`find -execdir npx -c '...'`). The memory-cap wrapper is also recorded in `via` (#eab6bd3f), so a run nested under another launcher inside it (`lease_weight.py --heavy . npx vitest`) still says it runs capped.
             for inner_run in _every_run(sub):
+                if launch.launcher == "lease_weight":
+                    inner_run.via = (
+                        *inner_run.via,
+                        "lease_weight",
+                        *(("lease_weight_heavy",) if launch.action == "heavy" else ()),
+                    )
                 if inner_run.launch is None:
                     inner_run.launch = launch
                 elif launch.elsewhere and not inner_run.launch.elsewhere:
@@ -4178,6 +4533,8 @@ class _Walker:
             if part.sub is not None and self.depth < _MAX_DEPTH:
                 inner = _Walker(self.analysis, self.depth + 1)
                 inner.items(_parse(part.sub), list(state), lexer)
+            elif part.sub is not None:
+                self.analysis.cut = True
             if part.parts:
                 self.parts(part.parts, state, lexer)
 
@@ -4241,6 +4598,16 @@ def _every_run(analysis):
         yield run
         for sub in run.launched:
             yield from _every_run(sub)
+
+
+# TEXT PAST THE NESTING CAP IS NOT READ, AND SAYS SO (2026-12-15). `_MAX_DEPTH` stops the walk so a pathological input cannot exhaust the stack, and what lies past it used to vanish: about a dozen nested `lease_weight.py` wrappers or `sh -c` payloads hid the banned worktree verb and every write behind them, and each guard saw a command with fewer runs (rc 0). The walk now marks an analysis it cut (`_Analysis.cut`, a lexer's `cut` for a substitution), `not_fully_read` answers it for the command and every launch in it, and `write_records` adds an "unknown" record for it, so a guard that refuses a program it cannot read refuses this too.
+def not_fully_read(cmd):
+    """Did the walk of `cmd` leave text unread at its nesting cap, in the command or in any launch it starts?"""
+
+    def cut(analysis):
+        return analysis.cut or any(cut(sub) for run in analysis.runs for sub in run.launched)
+
+    return bool(cmd) and cut(_analyse(cmd))
 
 
 def every_run(cmd):
@@ -4778,7 +5145,8 @@ def run_copies(run, argv=None, cwd=None):
     sources, dest, into = found
     dests = [dest]
     if run.launch is not None and run.launch.launcher == "find" and "{}" in dest:
-        dests = list(run.launch.starts)
+        # A landing `<dir>/{}` names the walked file INSIDE `<dir>`, the reading `find_starts` gives it: replacing the whole word by the starting points dropped `<dir>`, so `find /tmp -exec cp x agent/reviews/{} \;` landed in /tmp and `find agent/reviews -exec cp x /tmp/out/{} \;` landed under agent/reviews.
+        dests = find_starts(run, [dest])
     if not fed:
         return sources, dests, into
     if into:
@@ -4870,6 +5238,7 @@ class _Writes(typing.NamedTuple):
 
 _READS = _Writes()
 _GIT_OUTPUT = _Writes(longs=("output",))
+_STRACE_OUTPUT = _Writes(letters="o", longs=("output",))
 _AWK_SHORT_VALUES = ("f", "F", "v", "e", "i", "l", "E", "W")
 _AWK_LONG_VALUES = ("file", "field-separator", "assign", "source", "include", "load", "exec")
 _AWK_WRITE_LONGS = ("pretty-print", "profile", "dump-variables")
@@ -4921,6 +5290,9 @@ _NON_WRITERS: dict[str, _Writes] = {
     "find": _Writes(longs=("fprint", "fprint0", "fprintf", "fls", "delete"), rule="find"),
     "sed": _SED,
     "gsed": _SED,
+    "biome": _Writes(longs=("log-path",), rule="biome"),
+    "prettier": _Writes(rule="prettier"),
+    "ruff": _Writes(longs=("output-file",), rule="ruff"),
     "awk": _AWK,
     "gawk": _AWK,
     "mawk": _AWK,
@@ -4928,6 +5300,8 @@ _NON_WRITERS: dict[str, _Writes] = {
     **dict.fromkeys(("git diff", "git log", "git show", "git diff-tree"), _GIT_OUTPUT),
     **dict.fromkeys(["git %s" % verb for verb in _GIT_LISTED], _READS),
 }
+# The repository's lease commit route, `./run.sh worktree commit --msg <file> -- <paths>`, names its paths to commit them, as `git commit -- <paths>` does (a `_GIT_INDEX_VERBS` row), and reads its message file. Unlisted, every word was a file it may write, so block_gate_contract_shell_write refused the mandated commit of `scripts/ci-runner/manifest.ts` as a hand write (rc 2, two writers, 2026-12-05). Only this verb pair is listed: any other `run.sh` verb keeps the unlisted reading.
+_RUN_SH_INDEX_VERBS = frozenset((("worktree", "commit"),))
 # The commands whose writes another reading of this module places.
 _LANDS_ELSEWHERE = frozenset((*COPIERS, "tee", "truncate"))
 # A word that opens with a scheme names a page, not a file on disk.
@@ -5069,8 +5443,7 @@ def _sed_writes(script):
 
 def _awk_writes(program):
     """The strings an awk program may write to or run, or None for a program that writes nothing: one whose text outside its string literals neither redirects (`>`), pipes (`|`) nor calls `system`. For one that does, every string literal, whole (a `print > "file"` target) and split into words (a `print | "cmd"` or `system("cmd")` command line). It does not tell a comparison from a redirect, which only widens the reading."""
-    bare = _AWK_LITERAL.sub('""', program).replace("||", "")
-    if not (">" in bare or "|" in bare or "system" in bare):
+    if not (_awk_may_redirect(program) or "system" in _AWK_LITERAL.sub('""', program)):
         return None
     out: list[str] = []
     for m in _AWK_LITERAL.finditer(program):
@@ -5195,17 +5568,93 @@ def _whole_word_operands(spec, argv):
     return operands
 
 
-def _awk_may_redirect(word):
-    """Whether an awk program word can write somewhere its text does not name. THE RULE, NOT A PARSE (reviews 660ec7a0.1, f125e7ea.1, f125e7ea.2): a pattern that follows a print statement to its `>` was dodged twice in one round, by a `;` inside a string literal and by a target that starts with a literal. So nothing is followed: a word that holds a print or printf AND a `>` or `|` anywhere, or a `system(` call, or a `getline` beside a `|`, may redirect.
+_AWK_KEYWORDS = frozenset(
+    ("print", "printf", "if", "else", "while", "do", "return", "in", "for", "case")
+)
+_AWK_REGEX_AFTER = frozenset("(,;{}!~&|=<>?:+-*%^")
 
-    IT IS LEXICAL, AND IT OVER-READS ON PURPOSE (review fd4eda1a.3). The word is never parsed, so the letters `print` beside a `>` or `|` answer True wherever they sit: a comparison inside a printing program (`$3 > 5 {print}`), and a program that prints nothing at all but spells the word inside a regex or a string (`/print|x/`, `$1 == "print" || $2 > 3`). Each is read as a program that may redirect, which is the direction that fails closed: telling those apart
-    means following awk's grammar, the parse that was dodged. What answers False is a word with no `print`, `system(` or piped `getline` in it (`$3 > 5`, `/a|b/{p=1} p`), and a printing word with neither `>` nor `|` (`{print $1}`).
+
+def _awk_mask(word):
+    """`word` with every string literal and regex literal blanked to spaces (length kept), or None when one never closes. A `/` opens a regex where an operand is expected (after an operator, a bracket, a keyword, or at the start) and is a division after a name, a number or a `)`; a `[...]` bracket group inside a regex may hold an unescaped `/`."""
+    out, i, n, prev = [], 0, len(word), ""
+    while i < n:
+        ch = word[i]
+        if ch == '"':
+            j = i + 1
+            while j < n and word[j] != '"':
+                j += 2 if word[j] == "\\" else 1
+            if j >= n or word[j] != '"':
+                return None
+            out.append('""')
+            i, prev = j + 1, '"'
+            continue
+        if ch == "/":
+            tail = re.search(r"[A-Za-z_]+$", "".join(out).rstrip())
+            expects_operand = (
+                prev == ""
+                or prev in _AWK_REGEX_AFTER
+                or (tail is not None and tail.group(0) in _AWK_KEYWORDS)
+            )
+            if expects_operand:
+                j, bracket = i + 1, False
+                while j < n and (bracket or word[j] != "/"):
+                    if word[j] == "\\":
+                        j += 1
+                    elif word[j] == "[":
+                        bracket = True
+                    elif word[j] == "]":
+                        bracket = False
+                    j += 1
+                if j >= n:
+                    return None
+                out.append("//")
+                i, prev = j + 1, "/"
+                continue
+        out.append(ch)
+        if not ch.isspace():
+            prev = ch
+        i += 1
+    return "".join(out)
+
+
+def _awk_print_redirects(masked):
+    """Whether a `>`, `>>` or `|` follows a `print` or `printf` keyword at bracket depth 0 before its statement ends (`;`, `{`, `}` or a newline at depth 0): the only place awk reads them as an output redirect. Inside brackets (`print (a > b)`) and outside any print statement (`NR > 5`, `if (x > 5) ...`) they are comparisons; `||` is a logical or."""
+    for m in re.finditer(r"\bprintf?\b", masked):
+        depth, i = 0, m.end()
+        while i < len(masked):
+            ch = masked[i]
+            if ch in "([":
+                depth += 1
+            elif ch in ")]":
+                depth = max(depth - 1, 0)
+            elif depth == 0:
+                if ch in ";{}\n":
+                    break
+                if ch == ">":
+                    return True
+                if ch == "|" and masked[i : i + 2] != "||":
+                    return True
+                if ch == "|":
+                    i += 1
+            i += 1
+    return False
+
+
+def _awk_may_redirect(word):
+    """Whether an awk program word can write somewhere its text does not name. THE RULE, NOT A PARSE (reviews 660ec7a0.1, f125e7ea.1, f125e7ea.2): nothing is followed to its target, so a `system(` call, a `getline` beside a `|`, and a `>` or `|` that follows a print statement at bracket depth 0 all answer True, whatever the target is.
+
+    A COMPARISON IS NOT A REDIRECT (worklist #825d9a8d). The first version answered True for any word holding `print` and a `>` or `|` anywhere, so `awk 'NR>5 {print NR}' manifest.ts` was refused as a hand write of the file it only read. The `>` now counts only after a print keyword, outside brackets, before its statement ends, read over the word with string and regex literals blanked (`_awk_mask`). It still over-reads where the text is not parsed (`print $1 > $2 ? a : b`), and a word whose literal never closes falls back to the old rule, any `print` beside a `>` or `|`, which is the direction that fails closed.
     """
     if re.search(r"\bsystem\s*\(", word):
         return True
     if "|" in word and re.search(r"\bgetline\b", word):
         return True
-    return re.search(r"\bprintf?\b", word) is not None and (">" in word or "|" in word)
+    if re.search(r"\bprintf?\b", word) is None:
+        return False
+    masked = _awk_mask(word)
+    if masked is None:
+        return ">" in word or "|" in word
+    return _awk_print_redirects(masked)
 
 
 def _awk_landings(argv, valued):
@@ -5242,6 +5691,71 @@ def _awk_landings(argv, valued):
     return [w for w in out if w], in_place
 
 
+# A formatter or linter rewrites the files it is handed only under its own write flags (measured: `biome format|check|lint`, `prettier` and `ruff check` print a diff or a verdict without them). Left unlisted, every word of a read-only run counted as a file it may write, and `npx biome format scripts/ci-runner/manifest.ts` was refused as a hand write (#bc060130). The flags are matched as whole words with an attached `=value` split off; `ruff format` is the one that writes by default and reads only under `--check` or `--diff`.
+_FORMATTER_WRITE_FLAGS = {
+    "biome": frozenset(("--write", "--fix", "--apply", "--apply-unsafe", "--fix-unsafe")),
+    "prettier": frozenset(("--write", "-w")),
+    "ruff": frozenset(("--fix", "--fix-only", "--unsafe-fixes", "--add-noqa")),
+}
+
+
+def _formatter_writes(rule, argv):
+    """Whether a biome, prettier or ruff argv rewrites the files it names."""
+    flags = {w.partition("=")[0] for w in argv if w.startswith("-")}
+    if flags & _FORMATTER_WRITE_FLAGS[rule]:
+        return True
+    if rule == "ruff":
+        verb = _ruff_verb(argv)
+        if verb == "format":
+            return not flags & {"--check", "--diff"}
+        return verb not in _RUFF_READ_VERBS
+    return False
+
+
+# The ruff options that take a separate value word, so the word after one is its value and never the verb (review 64a9890c.1: `ruff --config pyproject.toml format <file>` read `pyproject.toml` as the verb). A verb outside `_RUFF_READ_VERBS` and `format`, or none, is undeterminable and read as writing.
+_RUFF_VALUE_OPTIONS = frozenset(
+    (
+        "--config",
+        "--cache-dir",
+        "--output-format",
+        "--target-version",
+        "--line-length",
+        "--extension",
+        "--output-file",
+        "-o",
+        "--select",
+        "--ignore",
+        "--extend-select",
+        "--extend-ignore",
+        "--exclude",
+        "--extend-exclude",
+        "--per-file-ignores",
+        "--stdin-filename",
+        "--range",
+        "--preview-features",
+        "--color",
+        "--python",
+    )
+)
+_RUFF_READ_VERBS = frozenset(
+    ("check", "rule", "config", "linter", "clean", "server", "analyze", "version", "help")
+)
+
+
+def _ruff_verb(argv):
+    """The ruff subcommand: the first word that is neither an option nor the value of a value-taking one, or None."""
+    k = 0
+    while k < len(argv):
+        arg = argv[k]
+        if arg in _RUFF_VALUE_OPTIONS:
+            k += 2
+        elif arg.startswith("-"):
+            k += 1
+        else:
+            return arg
+    return None
+
+
 def _listed_landings(spec, argv):
     """`(landings, fed_too)` for the argv of a listed command: every file its row says it writes, and whether a word xargs appends to this argv is one more (a write option left waiting for its value, a rule that counts or takes operands, an awk editing in place)."""
     rule = spec.rule
@@ -5263,6 +5777,10 @@ def _listed_landings(spec, argv):
         )
         if given:
             out = [w for w in argv if not w.startswith("-")]
+            fed_too = True
+    elif rule in _FORMATTER_WRITE_FLAGS:
+        if _formatter_writes(rule, argv):
+            out.extend(w for w in argv if not w.startswith("-"))
             fed_too = True
     elif rule == "sed":
         for script in _sed_in_place(argv)[1]:
@@ -5327,7 +5845,7 @@ GIT_IDENTITY_ENV = frozenset(
         "GIT_COMMITTER_DATE",
     )
 )
-# Variables that steer a prompt, a pager, an editor or a trace and never which repository git opens: `.claude/commands/pr-merge.md` step 6b runs the mirror push under `GIT_TERMINAL_PROMPT=0`, and reading that as a doubt refused it (test-block_push_to_protected_branch.py, "the 6b spelling inside its timeout wrapper"). A name not listed here or in `GIT_IDENTITY_ENV` stays a doubt.
+# Variables that steer a prompt, a pager, an editor or a trace and never which repository git opens: `.claude/commands/r-land.md` step 6b runs the mirror push under `GIT_TERMINAL_PROMPT=0`, and reading that as a doubt refused it (test-block_push_to_protected_branch.py, "the 6b spelling inside its timeout wrapper"). A name not listed here or in `GIT_IDENTITY_ENV` stays a doubt.
 GIT_NEUTRAL_ENV = frozenset(
     (
         "GIT_TERMINAL_PROMPT",
@@ -5394,10 +5912,10 @@ def _judged_elsewhere(run, base, argv):
         return True
     if base in SHELL_NAMES:
         return _shell_payload(argv)[0] == "c"
-    return base in ("npx", "npm") and bool(run.launched)
+    return base in ("npx", "npm", "systemd-run") and bool(run.launched)
 
 
-def output_landings(run, argv=None, cwd=None):
+def output_landings(run, argv=None, cwd=None, listed=True):
     """`(path word, how)` for every file a walked run may write through its own words, in order, each once. `how` is "option" when the word is what a command `_NON_WRITERS` lists writes (the value of a write option or key form, or a file its positional rule names), and "unread" when the command is not listed, so every word of it, every tail of a short bundle and what follows a first `=` may be a file it writes.
 
     A relative word is left relative, for the caller to place in the run's own directory (`run.cwd`); a git verb's is joined onto its `-C` directory first. A word that opens with a URL scheme is not a path and is left out. `argv` replaces the run's own words (a caller passes `_Run.xargv` to read `$F` as bash expands it); `cwd`, when a caller knows it, is where the hook's command starts, for a glob in an xargs feed.
@@ -5405,9 +5923,9 @@ def output_landings(run, argv=None, cwd=None):
     WHAT xargs FEEDS IS PLACED AS xargs PLACES IT. Exact feed words appended in one invocation (`_Run.feed_words`, `_appends_once`) are parsed as the argv they complete: `echo F | xargs sort -o` is `sort -o F`, and `echo F | xargs sort` reads F. Otherwise each landing that holds a marker (`xargs_marker_candidates`) is repeated with every fed word in the marker's place, and every fed word is a landing itself when the argv leaves room for
     an appended word to be written (`_listed_landings`). For an unlisted command every fed word is a landing, alone and in each marker's place. A `{}` in a landing of a command `find -exec` launched stands for find's starting points (`Launch.starts`).
 
-    This function calls nothing in the guards; block_review_file_shell_write calls it. A guard that adopts it tests each word with its own path predicate and may refuse "option" landings alone where it wants only the writes this table is sure of.
+    This function calls nothing in the guards; block_review_file_shell_write calls it. A guard that adopts it tests each word with its own path predicate and may refuse "option" landings alone where it wants only the writes this table is sure of. `listed=False` reads the run as a command the table does not list, whatever its name (`write_records` passes it for a writer it does not trust by name, #c5a316c7).
     """
-    base = _base(run.name)
+    base = _base(run.name) if listed else ""
     words = list(run.argv if argv is None else argv)
     if _judged_elsewhere(run, base, words):
         return []
@@ -5418,6 +5936,11 @@ def output_landings(run, argv=None, cwd=None):
         spec = None if at is None else _NON_WRITERS.get("git %s" % words[at])
         if spec is not None and at is not None:
             words = words[at + 1 :]
+    elif base == "run.sh" and tuple(words[:2]) in _RUN_SH_INDEX_VERBS:
+        spec = _READS
+    elif base == "strace" and run.launched and not _strace_pipes(words):
+        found_at = _wrapper_start(_STRACE_VALUES, words)
+        spec, words = _STRACE_OUTPUT, found_at[1] if found_at else words
     fed: list[str] = []
     markers: list[str] = []
     options = run.xargs if run.xargs is not None else ()
@@ -5481,6 +6004,24 @@ def python_imports(tree):
         elif isinstance(node, ast.ImportFrom) and node.module:
             for a in node.names:
                 names[a.asname or a.name] = "%s.%s" % (node.module, a.name)
+    # A name bound exactly once to a dotted import (`m = gzip`, `w = os.replace`, `w = Path.write_text`) names what that spells, so a write reached through it is read like the import itself (sweep a43284ad, hole b).
+    once: dict[str, list] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            once.setdefault(node.id, []).append(node)
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+            and len(once.get(node.targets[0].id, ())) == 1
+            and node.targets[0].id not in names
+        ):
+            root = node.value
+            while isinstance(root, ast.Attribute):
+                root = root.value
+            if isinstance(root, ast.Name) and root.id in names:
+                names[node.targets[0].id] = python_qualified(node.value, names)
     return names
 
 
@@ -5534,8 +6075,35 @@ def _py_mode_can_write(mode):
     return True
 
 
+_PY_PATH_CLASSES = frozenset(("pathlib.Path", "pathlib.PurePath", "pathlib.PosixPath"))
+
+
+def _py_module_open(node):
+    """Is the `X.open(...)` call `node` spelled the module way, `open(path, mode)`: a first argument that is a literal no mode spells (one to five of `rwaxbt+U`), or a literal string second argument?"""
+    first = node.args[0] if node.args else None
+    if isinstance(first, ast.Constant) and not (
+        isinstance(first.value, str)
+        and 1 <= len(first.value) <= 5
+        and set(first.value) <= set("rwaxbt+U")
+    ):
+        return True
+    second = node.args[1] if len(node.args) > 1 else None
+    return isinstance(second, ast.Constant) and isinstance(second.value, str)
+
+
 def python_keyword(node, name):
     return next((k.value for k in node.keywords if k.arg == name), None)
+
+
+_PY_FILEINPUT = frozenset(("fileinput.input", "fileinput.FileInput"))
+
+
+def _py_fileinput_in_place(node):
+    """Does a `fileinput` call rewrite its files: an `inplace` that is no literal false value?"""
+    flag = python_keyword(node, "inplace")
+    if flag is None and len(node.args) > 1:
+        flag = node.args[1]
+    return flag is not None and not (isinstance(flag, ast.Constant) and not flag.value)
 
 
 def python_write_targets(tree, imports=None):
@@ -5548,101 +6116,1152 @@ def python_write_targets(tree, imports=None):
         if not isinstance(node, ast.Call):
             continue
         func = node.func
-        attr = (
-            func.attr
-            if isinstance(func, ast.Attribute)
-            else func.id
-            if isinstance(func, ast.Name)
-            else ""
-        )
+        # The name a call spells AFTER its import aliases (sweep a43284ad, hole b): `from os import symlink as s; s(a, b)` is `os.symlink`, `import os as o; o.replace(a, b)` is `os.replace`, and a bare name nothing imports keeps its own spelling.
+        qualified = python_qualified(func, imports)
+        head, _, attr = qualified.rpartition(".")
+        attr = attr or (func.attr if isinstance(func, ast.Attribute) else "")
         if attr == "open":
-            qualified = python_qualified(func, imports)
             on_module = isinstance(func, ast.Name) or (
                 isinstance(func, ast.Attribute)
                 and isinstance(func.value, ast.Name)
                 and func.value.id in imports
             )
+            mode = node.args[1] if len(node.args) > 1 else python_keyword(node, "mode")
+            path = node.args[0] if node.args else python_keyword(node, "file")
             if qualified == "os.open":
                 flags = node.args[1] if len(node.args) > 1 else python_keyword(node, "flags")
                 path = node.args[0] if node.args else python_keyword(node, "path")
                 if flags is not None and path is not None and _py_flags_can_write(flags):
                     yield path
-            elif on_module:
-                mode = node.args[1] if len(node.args) > 1 else python_keyword(node, "mode")
-                path = node.args[0] if node.args else python_keyword(node, "file")
+            elif on_module or _py_module_open(node):
                 if path is not None and _py_mode_can_write(mode):
                     yield path
             elif isinstance(func, ast.Attribute):
-                mode = node.args[0] if node.args else python_keyword(node, "mode")
-                if _py_mode_can_write(mode):
+                # `X.open(...)` on a receiver this reading cannot type (`tarfile.TarFile.open(p, 'w')`, a module reached through a call): a Path's `.open(mode)` writes the receiver, a module's `open(path, mode)` its first argument, and both readings count (review 2ee20b8c.1).
+                first = node.args[0] if node.args else python_keyword(node, "mode")
+                if _py_mode_can_write(first):
                     yield func.value
+                if path is not None and _py_mode_can_write(mode):
+                    yield path
             continue
         # `os.replace(a, b)` and `str.replace(old, new)` share a name: a module call counts only when `os` or `shutil` qualifies it, and the receiver form only with Path's single argument.
-        module = (
-            isinstance(func, ast.Attribute)
-            and isinstance(func.value, ast.Name)
-            and func.value.id in ("os", "shutil")
-        )
+        module = head.split(".")[0] in ("os", "shutil", "posix")
         receiver_write = attr in _PY_RECEIVER_WRITES or (
             attr in _PY_RECEIVER_MOVES and len(node.args) == 1
         )
         if isinstance(func, ast.Attribute) and not module and receiver_write:
             yield func.value
             yield from node.args[:1] if attr in _PY_RECEIVER_MOVES else ()
+        # A Path method reached through its class (`pathlib.Path.write_text(p, s)`, `w = Path.write_text; w(p, s)`) takes its receiver as the first argument.
+        if (
+            head in _PY_PATH_CLASSES
+            and attr in _PY_RECEIVER_WRITES | _PY_RECEIVER_MOVES
+            and node.args
+        ):
+            yield node.args[0]
+            yield from node.args[1:2] if attr in _PY_RECEIVER_MOVES else ()
         if module and attr in _PY_DEST_CALLS and len(node.args) > 1:
             if attr in ("replace", "rename", "move"):
                 yield node.args[0]
             yield node.args[1]
         if module and attr in _PY_REMOVE_CALLS and node.args:
             yield node.args[0]
+        # `fileinput.input(inplace=True)` rewrites each file it reads: its `files` argument, else the program's argv (item #0462d302), which `python_handed_words` reads off the command line.
+        if qualified in _PY_FILEINPUT and _py_fileinput_in_place(node):
+            yield (node.args[0] if node.args else python_keyword(node, "files")) or ast.Attribute(
+                value=ast.Name(id="sys", ctx=ast.Load()), attr="argv", ctx=ast.Load()
+            )
 
 
-def python_bindings(tree):
-    """`{name: [value expression, ...]}` for every assignment, annotated or augmented assignment and walrus in a Python tree."""
+_PY_CONTAINER_ADDS = frozenset(
+    ("append", "extend", "insert", "add", "update", "setdefault", "__setitem__")
+)
+
+
+def _store_names(target):
+    """The names an assignment target binds, as `ast.walk` finds them but for a subscript's index: `out[ev["id"]] = {...}` binds `out`, the container that carries the value, and never `ev`, which only names the key (worklist #cbd277f3: the index name carried the value's dict, and its keys, into every whole reading that met `ev`)."""
+    todo, k = [target], 0
+    while k < len(todo):
+        n = todo[k]
+        k += 1
+        if isinstance(n, ast.Name):
+            yield n
+        elif isinstance(n, ast.Subscript):
+            todo.append(n.value)
+        else:
+            todo.extend(ast.iter_child_nodes(n))
+
+
+def python_bindings(tree, nodes=None):
+    """`{name: [value expression, ...]}` for every assignment, annotated or augmented assignment and walrus in a Python tree, or only among `nodes` when given (one scope's own nodes, `python_path_literals`)."""
     bound: dict = {}
-    for node in ast.walk(tree):
+    for node in ast.walk(tree) if nodes is None else nodes:
         if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)) and node.value is not None:
             targets = node.targets if isinstance(node, ast.Assign) else [node.target]
             for t in targets:
-                for n in ast.walk(t):
-                    if isinstance(n, ast.Name):
-                        bound.setdefault(n.id, []).append(node.value)
+                for n in _store_names(t):
+                    bound.setdefault(n.id, []).append(node.value)
         elif isinstance(node, ast.NamedExpr):
             bound.setdefault(node.target.id, []).append(node.value)
+        elif isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+            # A loop variable carries what a named or displayed iterable holds (`for rel in L: (W / rel).write_text(...)`, review c57154f8.2); a call's result (`for p in out.split()`) is no literal the program wrote.
+            if isinstance(node.iter, (ast.Name, ast.List, ast.Tuple, ast.Set)):
+                for n in ast.walk(node.target):
+                    if isinstance(n, ast.Name):
+                        bound.setdefault(n.id, []).append(node.iter)
+        elif (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name)
+            and node.func.attr in _PY_CONTAINER_ADDS
+        ):
+            # A container carries what is added to it (`L.append(p)`, `L.extend(...)`, `D.update(...)`).
+            bound.setdefault(node.func.value.id, []).extend(node.args)
     return bound
 
 
-def python_holds(expr, holds, names):
-    """Whether `expr` carries a string constant `holds` accepts, or one of `names`."""
+class _PyScope:
+    """One Python scope (the module, a function or lambda, a class body, a comprehension): the names local to it, the expressions bound to each, and its `global` and `nonlocal` declarations."""
+
+    def __init__(self, parent, kind):
+        self.parent, self.kind = parent, kind
+        self.local: set[str] = set()
+        self.values: dict[str, list[ast.AST]] = {}
+        self.globals: set[str] = set()
+        self.nonlocals: set[str] = set()
+
+    def lookup(self, name):
+        """The expressions `name` stands for when read in this scope, by Python's rule: the innermost scope binding it, a class body skipped from a scope nested in it, `global` jumping to the module. A parameter with no default is local with no value."""
+        scope, first = self, True
+        while scope is not None:
+            if name in scope.globals:
+                while scope.parent is not None:
+                    scope = scope.parent
+                return scope.values.get(name, [])
+            if (
+                (first or scope.kind != "class")
+                and name not in scope.nonlocals
+                and name in scope.local
+            ):
+                return scope.values.get(name, [])
+            scope, first = scope.parent, False
+        return []
+
+
+class _PyBound:
+    """The bindings visible from one scope, read like a dict of name to expressions."""
+
+    def __init__(self, scope):
+        self.scope = scope
+
+    def get(self, name, default=()):
+        return self.scope.lookup(name) or default
+
+    def __getitem__(self, name):
+        return self.get(name)
+
+
+_PY_FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
+_PY_COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+
+
+def python_scope_bindings(tree):
+    """`{id(node): _PyBound}` for every node of the program: the names visible where the node runs, each mapped to the expressions bound to it (assignments, loop and comprehension targets to the iterable, `with ... as` names, a parameter to its default). Read per scope (#9bda79ff): one pool of every function's bindings handed a probe's parameter `path` the strings another function loops over, so a script whose rows name a store read as writing one."""
+    module = _PyScope(None, "module")
+    scope_of: dict[int, _PyScope] = {}
+    pending: list[tuple[_PyScope, str, typing.Any, bool]] = []
+
+    def bind(scope, target, value, walrus=False):
+        pending.extend(
+            (scope, leaf.id, value, walrus)
+            for leaf in ast.walk(target)
+            if isinstance(leaf, ast.Name)
+        )
+
+    stack: list[tuple[ast.AST, _PyScope]] = [(tree, module)]
+    while stack:
+        node, scope = stack.pop()
+        scope_of[id(node)] = scope
+        outer_children = list(ast.iter_child_nodes(node))
+        if isinstance(node, _PY_FUNCTIONS):
+            # Decorators, defaults and annotations run in the enclosing scope; the body runs in the function's own.
+            inner = _PyScope(scope, "function")
+            a = node.args
+            positional = [*a.posonlyargs, *a.args]
+            defaults = dict(
+                zip(positional[len(positional) - len(a.defaults) :], a.defaults, strict=True)
+            )
+            defaults.update(
+                (p, d) for p, d in zip(a.kwonlyargs, a.kw_defaults, strict=True) if d is not None
+            )
+            for param in (*positional, *a.kwonlyargs, a.vararg, a.kwarg):
+                if param is not None:
+                    inner.local.add(param.arg)
+                    if param in defaults:
+                        inner.values.setdefault(param.arg, []).append(defaults[param])
+            body = node.body if isinstance(node.body, list) else [node.body]
+            outer_children = [c for c in outer_children if c not in body]
+            stack.extend((c, inner) for c in body)
+        elif isinstance(node, ast.ClassDef):
+            inner = _PyScope(scope, "class")
+            outer_children = [c for c in outer_children if c not in node.body]
+            stack.extend((c, inner) for c in node.body)
+        elif isinstance(node, _PY_COMPREHENSIONS):
+            inner = _PyScope(scope, "comprehension")
+            stack.extend((c, inner) for c in outer_children)
+            outer_children = []
+        stack.extend((c, scope) for c in outer_children)
+        if isinstance(node, ast.Global):
+            scope.globals.update(node.names)
+        elif isinstance(node, ast.Nonlocal):
+            scope.nonlocals.update(node.names)
+        elif isinstance(node, ast.Assign):
+            for target in node.targets:
+                bind(scope, target, node.value)
+        elif isinstance(node, (ast.AnnAssign, ast.AugAssign)) and node.value is not None:
+            bind(scope, node.target, node.value)
+        elif isinstance(node, ast.NamedExpr):
+            bind(scope, node.target, node.value, walrus=True)
+        elif isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+            bind(scope, node.target, node.iter)
+        elif isinstance(node, ast.withitem) and node.optional_vars is not None:
+            bind(scope, node.optional_vars, node.context_expr)
+
+    for written, name, value, walrus in pending:
+        # A walrus inside a comprehension binds in the enclosing function; `global` binds at module level, `nonlocal` in the nearest enclosing function.
+        home = written
+        while walrus and home.kind == "comprehension":
+            home = home.parent
+        if name in home.globals:
+            home = module
+        elif name in home.nonlocals:
+            home = home.parent
+            while home.parent is not None and home.kind != "function":
+                home = home.parent
+        home.local.add(name)
+        home.values.setdefault(name, []).append(value)
+    views: dict[int, _PyBound] = {}
+    return {key: views.setdefault(id(s), _PyBound(s)) for key, s in scope_of.items()}
+
+
+# A WRITE TARGET'S LITERALS ARE THE STRINGS ITS PATH IS SPELLED FROM (#8acde8c5). `_program_writes` once took every string constant inside every value bound, anywhere in the module, to a name a target reads, call arguments and dict keys included, so a chain of common names (`path`, `root`, `rows`) carried `scripts/ci-runner/gates.lock.json` from a read-only land_queue.py's `json.loads((Path(root) / LOCK).read_text())` into its `open(path, "a+")`.
+# `python_path_literals` follows the path spine only: literals, f-strings, `+ / %` operands, a branch of `a if c else b` or `a or b`, a container's elements and a dict's values (never its keys), the receiver and arguments of a path call (`_PY_PATH_CALLS`), a getter's default, a local function's returns, every value assigned to the attribute an `x.attr` reads, and a name through the bindings of the scope the read runs in (the function's own, then each enclosing one, then the module's; a `global` assignment counts as the module's). A parameter is what its call sites hand it and its default. A loop variable is what its iterable holds, a dict's keys included. FAIL CLOSED (review a0464386.1): a parameter of a function no call names, a name no visible scope binds, any call the reading does not model (a builtin such as `sorted` or `dict`, an unknown method, an imported helper) and any node outside the spine keep the old whole reading of that subexpression, so an unread flow over-reads rather than going quiet. Only a data call (`read_text`, `check_output`) and a builtin returning a number or a truth value (`len`) spell no path.
+# THE WHOLE READING GUESSES ONCE (worklist #cbd277f3). Reading a whole subexpression follows the names inside it through the bindings their own scopes give them (`resolve(..., guess=False)`), never through the module-wide union of every binding of the name: a name that is an entry point's parameter (no call names it) or that no scope binds ends the chain there. The union is the guess made for the target's own name, and made again at every hop it chained the module's whole name graph into one reading, so a public entry point's `common` carried every string of a 4000-line module, a read lock path and event dict keys among them, into a program's append to its own queue. A file read (`_PY_FILE_READS`) is left out of the whole reading, receiver and arguments with it, as the spine leaves out every data call; an assignment to `x[i]` binds `x` and not the index name `i` (`_store_names`).
+_PY_PATH_CALLS = frozenset(
+    (
+        *("Path", "PurePath", "PosixPath", "PurePosixPath", "join", "joinpath", "fspath"),
+        *("fsdecode", "abspath", "normpath", "realpath", "expanduser", "expandvars", "str"),
+        *("format", "with_name", "with_suffix", "with_stem", "resolve", "absolute", "as_posix"),
+        *("replace", "strip", "rstrip", "lstrip", "relative_to", "dirname", "basename"),
+    )
+)
+_PY_GETTERS = frozenset(("get", "getenv", "pop", "setdefault"))
+# A string transform spells its result from its receiver and arguments, the same as a path call (review a0464386.1): `p.split(',')[0]`, `p.encode().decode()`, `json.loads(text)`.
+_PY_TRANSFORMS = frozenset(("split", "rsplit", "encode", "decode", "loads", "dumps"))
+# A file-read call returns what a file holds; its receiver and arguments only name the file.
+_PY_FILE_READS = frozenset(("load", "read", "read_text", "read_bytes", "readline", "readlines"))
+_PY_PARSER_MODULES = frozenset(("json", "tomllib", "pickle", "marshal", "yaml"))
+# A builtin that returns a number or a truth value spells no path from its arguments (`'out-%d' % len(meta)`).
+_PY_SCALAR_CALLS = frozenset(
+    (
+        *("len", "int", "float", "bool", "complex", "hash", "id", "ord", "abs", "round"),
+        *("sum", "any", "all", "range", "isinstance", "issubclass", "callable", "hasattr"),
+    )
+)
+_PY_SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
+_PY_SPINE = {
+    ast.BinOp: ("left", "right"),
+    ast.JoinedStr: ("values",),
+    ast.FormattedValue: ("value",),
+    ast.IfExp: ("body", "orelse"),
+    ast.BoolOp: ("values",),
+    ast.List: ("elts",),
+    ast.Tuple: ("elts",),
+    ast.Set: ("elts",),
+    ast.Dict: ("values",),
+    ast.Starred: ("value",),
+    ast.NamedExpr: ("value",),
+    ast.Await: ("value",),
+    ast.Subscript: ("value",),
+    ast.ListComp: ("elt",),
+    ast.SetComp: ("elt",),
+    ast.GeneratorExp: ("elt",),
+    ast.DictComp: ("value",),
+}
+
+
+class _PyIterated(ast.expr):
+    """What a loop or comprehension variable takes from its iterable `value`: its elements, and a dict's keys besides its values."""
+
+    _fields = ("value",)
+
+    def __init__(self, value: ast.expr) -> None:
+        super().__init__()
+        self.value = value
+
+
+class _PyWhole(ast.expr):
+    """A value read the old whole way: every string constant inside it, names through every binding in the module (FAIL CLOSED, review a0464386.1)."""
+
+    _fields = ("value",)
+
+    def __init__(self, value: ast.expr) -> None:
+        super().__init__()
+        self.value = value
+
+
+def python_path_literals(tree):
+    """`literals(expr) -> [str, ...]`: the string constants the path `expr`, a node of the Python `tree`, is spelled from (the comment above)."""
+    parent: dict[typing.Any, typing.Any] = {}
+    scope_of: dict[typing.Any, typing.Any] = {}
+    own: dict[typing.Any, list[typing.Any]] = {tree: []}
+    stack = [(tree, tree)]
+    while stack:
+        node, scope = stack.pop()
+        for child in ast.iter_child_nodes(node):
+            parent[child], scope_of[child] = node, scope
+            own[scope].append(child)
+            if isinstance(child, _PY_SCOPES):
+                own[child] = []
+            stack.append((child, child if isinstance(child, _PY_SCOPES) else scope))
+    whole = python_bindings(tree)
+    bound = {s: python_bindings(tree, nodes) for s, nodes in own.items()}
+    # A loop variable takes the elements of ANY iterable, a call's result included (`for p in sorted([...])`), and a dict's keys. `python_bindings` binds a named or displayed iterable, read here as `_PyIterated` so a dict's keys count; any other iterable is bound here.
+    for s, nodes in own.items():
+        for node in nodes:
+            if isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+                item = _PyIterated(value=node.iter)
+                named = isinstance(node.iter, (ast.Name, ast.List, ast.Tuple, ast.Set))
+                for n in ast.walk(node.target):
+                    if isinstance(n, ast.Name):
+                        for table in (bound[s], whole):
+                            values = table.get(n.id)
+                            if named and values:
+                                table[n.id] = [item if v is node.iter else v for v in values]
+                            elif not named:
+                                table.setdefault(n.id, []).append(item)
+    for s, nodes in own.items():
+        for name in (n for g in nodes if isinstance(g, ast.Global) for n in g.names):
+            bound[tree].setdefault(name, []).extend(bound[s].pop(name, ()))
+    defs: dict[typing.Any, list[typing.Any]] = {}
+    calls: dict[typing.Any, list[typing.Any]] = {}
+    attrs: dict[typing.Any, list[typing.Any]] = {}
+    modules: set[str] = set()
+    parsers: set[str] = set()
+    parser_modules: set[str] = set()
+    # A name that anything but a parser's import binds, anywhere in the module, is no parser (`import json`, then `json = store`, `class json:` or `json.load = f`), and a star import may bind any name.
+    rebound: set[str] = set()
+    starred = False
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Load):
+            rebound.add(n.id)
+        elif isinstance(n, ast.Attribute) and not isinstance(n.ctx, ast.Load):
+            rebound.update(x.id for x in ast.walk(n) if isinstance(x, ast.Name))
+        elif isinstance(n, ast.arg):
+            rebound.add(n.arg)
+        elif isinstance(
+            n,
+            (
+                ast.ClassDef,
+                ast.FunctionDef,
+                ast.AsyncFunctionDef,
+                ast.ExceptHandler,
+                ast.MatchAs,
+                ast.MatchStar,
+            ),
+        ):
+            rebound.add(n.name or "")
+        elif isinstance(n, ast.MatchMapping):
+            rebound.add(n.rest or "")
+        elif isinstance(n, ast.ImportFrom):
+            starred = starred or any(a.name == "*" for a in n.names)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            modules.update((a.asname or a.name).split(".")[0] for a in node.names)
+            for a in node.names:
+                (parser_modules if a.name in _PY_PARSER_MODULES else rebound).add(
+                    a.asname or a.name.split(".")[0]
+                )
+        elif isinstance(node, ast.ImportFrom):
+            (parsers if node.module in _PY_PARSER_MODULES else rebound).update(
+                a.asname or a.name for a in node.names
+            )
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            defs.setdefault(node.name, []).append(node)
+        elif isinstance(node, ast.Call):
+            calls.setdefault(getattr(node.func, "id", getattr(node.func, "attr", None)), []).append(
+                node
+            )
+        elif (
+            isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)) and node.value is not None
+        ):
+            for t in node.targets if isinstance(node, ast.Assign) else [node.target]:
+                for n in ast.walk(t):
+                    if isinstance(n, ast.Attribute):
+                        attrs.setdefault(n.attr, []).append(node.value)
+
+    def handed(fn, param, guess=True):
+        """What call sites and the default hand the parameter `param` of `fn`; None when no call names `fn`."""
+        sites = calls.get(getattr(fn, "name", "\0"), [])
+        a = fn.args
+        positional = [*a.posonlyargs, *a.args]
+        defaults = dict(
+            zip(positional[len(positional) - len(a.defaults) :], a.defaults, strict=True)
+        )
+        defaults.update(
+            (p, d) for p, d in zip(a.kwonlyargs, a.kw_defaults, strict=True) if d is not None
+        )
+        out = [defaults[param]] if param in defaults else []
+        if not sites:
+            if not out:
+                return None
+            return out + ([_PyWhole(value=v) for v in whole.get(param.arg, [])] if guess else [])
+        index = positional.index(param) if param in positional else None
+        for site in sites:
+            shift = int(
+                isinstance(parent.get(fn), ast.ClassDef) and isinstance(site.func, ast.Attribute)
+            )
+            if (
+                param in (a.vararg, a.kwarg)
+                or any(isinstance(x, ast.Starred) for x in site.args)
+                or any(k.arg is None for k in site.keywords)
+            ):
+                out.extend([*site.args, *(k.value for k in site.keywords)])
+                continue
+            if index is not None and 0 <= index - shift < len(site.args):
+                out.append(site.args[index - shift])
+            out.extend(k.value for k in site.keywords if k.arg == param.arg)
+        return out
+
+    def resolve(name, scope, guess=True):
+        while scope is not tree:
+            a = scope.args
+            params = {
+                p.arg: p for p in (*a.posonlyargs, *a.args, *a.kwonlyargs, a.vararg, a.kwarg) if p
+            }
+            if name in params:
+                values = handed(scope, params[name], guess)
+                if values is None:
+                    return [_PyWhole(value=v) for v in whole.get(name, [])] if guess else []
+                return values + bound[scope].get(name, [])
+            if name in bound[scope]:
+                return bound[scope][name]
+            scope = scope_of[scope]
+        return bound[tree].get(name) or (
+            [_PyWhole(value=v) for v in whole.get(name, [])] if guess else []
+        )
+
+    def literals(expr):
+        found: list[str] = []
+        seen: set = set()
+
+        def once(key):
+            if key in seen:
+                return False
+            seen.add(key)
+            return True
+
+        def parses(func):
+            """Is a `_PY_FILE_READS` call a parser's (`json.load`, a `load` imported from one), so its argument is a file it reads? Any other one keeps its arguments, an imported module's too: `store.read(p)` may return `p` (reviews 962a95bf.1 and 481bee16.1)."""
+            if starred:
+                return False
+            if isinstance(func, ast.Name):
+                return func.id in parsers - rebound
+            return isinstance(func.value, ast.Name) and func.value.id in parser_modules - rebound
+
+        def whole_read(node):
+            """The old whole-expression reading of `node` (`_PyWhole`), in `ast.walk`'s order, except that a file read (`_PY_FILE_READS`, no local def of that name) is left out whole, receiver and arguments with it: it returns what a file holds, not the path it opened (worklist #cbd277f3). A getter's key (`get`, `pop`) and a subscript's key pick an element and spell no part of the result, so they are left out too."""
+            todo, k = [node], 0
+            while k < len(todo):
+                n = todo[k]
+                k += 1
+                if isinstance(n, ast.Call):
+                    func = n.func
+                    called = getattr(func, "id", getattr(func, "attr", None))
+                    if called in _PY_FILE_READS and called not in defs:
+                        if not parses(func):
+                            todo.extend(
+                                [*n.args, *(k.value for k in n.keywords if k.arg != "encoding")]
+                            )
+                        continue
+                    if called in _PY_GETTERS and called not in defs and n.args:
+                        # A getter's first argument is the key looked up, never a part of the result.
+                        todo.extend(n.args[1:])
+                        todo.extend(kw.value for kw in n.keywords)
+                        todo.append(func)
+                        continue
+                if isinstance(n, ast.Subscript):
+                    # A subscript's key picks an element, it spells no part of the result.
+                    todo.append(n.value)
+                    continue
+                todo.extend(ast.iter_child_nodes(n))
+                if isinstance(n, ast.Constant) and isinstance(n.value, str):
+                    found.append(n.value)
+                elif isinstance(n, ast.Name) and once(("whole", n.id, id(scope_of.get(n, tree)))):
+                    for value in resolve(n.id, scope_of.get(n, tree), guess=False):
+                        whole_read(value)
+
+        def walk(node, keys=False):
+            if isinstance(node, ast.Constant):
+                if isinstance(node.value, str):
+                    found.append(node.value)
+            elif isinstance(node, _PyWhole):
+                whole_read(node.value)
+            elif isinstance(node, _PyIterated):
+                walk(node.value, keys=True)
+            elif isinstance(node, ast.Dict) and keys:
+                for child in (*node.keys, *node.values):
+                    if child is not None:
+                        walk(child)
+            elif isinstance(node, (ast.IfExp, ast.BoolOp)) and keys:
+                for child in (
+                    node.values if isinstance(node, ast.BoolOp) else (node.body, node.orelse)
+                ):
+                    walk(child, keys=True)
+            elif isinstance(node, ast.Name):
+                if once((node.id, id(scope_of.get(node, tree)), keys)):
+                    for value in resolve(node.id, scope_of.get(node, tree)):
+                        walk(value, keys)
+            elif isinstance(node, ast.Attribute):
+                walk(node.value)
+                if once(("attr", node.attr)):
+                    for value in attrs.get(node.attr, ()):
+                        walk(value)
+            elif isinstance(node, ast.Call):
+                func, args = node.func, [*node.args, *(k.value for k in node.keywords)]
+                name = getattr(func, "id", getattr(func, "attr", None))
+                # A local function's returns are read even when its name is a getter's or a path call's (`def get(k): return '<path>'`, review a0464386.2); a receiver of the same name is read as well below, since the call may reach either.
+                # A bare name reaches a free function and an attribute reaches a method, so `store.path(...)` beside a local `def path()` is not that function.
+                local = [
+                    f
+                    for f in defs.get(name, ())
+                    if isinstance(parent.get(f), ast.ClassDef) == isinstance(func, ast.Attribute)
+                ]
+                for fn in (f for f in local if once(("def", id(f)))):
+                    for ret in own[fn]:
+                        if isinstance(ret, ast.Return) and ret.value is not None:
+                            walk(ret.value)
+                if name in _PY_PATH_CALLS or name in _PY_GETTERS or name in _PY_TRANSFORMS:
+                    # A module receiver (`os.path.join`, `os.environ.get`) spells no part of the path.
+                    root = func.value if isinstance(func, ast.Attribute) else None
+                    while isinstance(root, ast.Attribute):
+                        root = root.value
+                    if (
+                        isinstance(func, ast.Attribute)
+                        and root is not None
+                        and getattr(root, "id", None) not in modules
+                    ):
+                        walk(func.value)
+                    for arg in args[1:] if name in _PY_GETTERS else args:
+                        walk(arg)
+                elif local:
+                    pass
+                elif name in _PY_FILE_READS:
+                    if not parses(func):
+                        for arg in [
+                            *node.args,
+                            *(k.value for k in node.keywords if k.arg != "encoding"),
+                        ]:
+                            whole_read(arg)
+                elif not (isinstance(func, ast.Name) and name in _PY_SCALAR_CALLS):
+                    # FAIL CLOSED (review a0464386.1): any other call (a builtin such as `sorted` or `dict`, an unknown method, an imported helper) keeps the old whole reading of the call.
+                    whole_read(node)
+            elif type(node) in _PY_SPINE:
+                for field in _PY_SPINE[type(node)]:
+                    value = getattr(node, field)
+                    for child in value if isinstance(value, list) else [value]:
+                        if child is not None:
+                            walk(child)
+            else:
+                # FAIL CLOSED: a node the spine does not model keeps the old whole reading.
+                whole_read(node)
+
+        walk(expr)
+        return found
+
+    return literals
+
+
+# A WRITE UNDER A FRESH TEMPORARY DIRECTORY LANDS ON NO FILE A GUARD PROTECTS. `with tempfile.TemporaryDirectory() as d: open(os.path.join(d, 'agent/ledgers/x.jsonl'), 'a')` writes inside a directory the program itself just created, yet the literal reading (`_program_writes`) dropped `d` and placed the literal under the cwd, so every guard reading the walk saw a repo store write. `python_temp_rooted` is the one answer to "is this target rooted there", shared with block_agent_store_shell_write's own AST reading, and it admits only what it can prove: every binding of every name it follows is read (a parameter, a loop variable over unread values, an import, an `except`/`match` capture or a `global` makes the name unproven), every later part is literal text that cannot leave the directory (no absolute part, no `..`, no attribute, subscript or call other than str/int/len), and the whole program is withdrawn when it links out of a temporary directory, rebinds `tempfile.tempdir`, writes the environment, imports a link function under any name, or reaches its own namespace (exec, eval, globals, getattr). A `dir=` argument, or TMPDIR, TEMP or TMP set on the command line, roots the directory wherever it names, so neither is temp-rooted.
+# The stdlib callables the reading trusts, by the name a call spells after its imports (review c57154f8.1): a local `def join(a, b): return b`, a lambda bound to `Path` or a module root rebound by anything but its import is none of them.
+_PY_TEMP_MAKERS = frozenset(("tempfile.mkdtemp", "tempfile.TemporaryDirectory"))
+_PY_TEMP_BUILDERS = frozenset(
+    (
+        "pathlib.Path",
+        "pathlib.PurePath",
+        "pathlib.PosixPath",
+        "os.path.join",
+        "posixpath.join",
+        "os.fspath",
+        "os.path.abspath",
+        "os.path.normpath",
+        "str",
+    )
+)
+_PY_TEMP_LINKS = frozenset(("symlink", "symlink_to", "hardlink_to", "link"))
+_PY_TEMP_TAINT_NAMES = frozenset(
+    (
+        "exec",
+        "eval",
+        "compile",
+        "globals",
+        "locals",
+        "vars",
+        "setattr",
+        "getattr",
+        "__import__",
+        "putenv",
+    )
+)
+_PY_TEMP_TAINT_ATTRS = frozenset(("__dict__", "putenv", "tempdir", "setattr"))
+_PY_ENVIRON_READS = frozenset(("get", "copy", "keys", "values", "items"))
+_PY_TEMP_ENV = ("TMPDIR", "TEMP", "TMP")
+_PY_TEMP_DEPTH = 6
+_PY_TEMP_PART_CALLS = frozenset(("str", "int", "len"))
+_PY_NAMED_BINDERS = (
+    ast.FunctionDef,
+    ast.AsyncFunctionDef,
+    ast.ClassDef,
+    ast.ExceptHandler,
+    ast.MatchAs,
+    ast.MatchStar,
+)
+
+
+def _python_every_binding(tree):
+    """`{name: [value, ...]}` over every way `tree` binds a name; a value of None is a binding whose value is not read (a parameter, an import, an `except`/`match` capture, a `global`, a function or class name, a tuple target, a loop variable over anything but literal elements)."""
+    bound: dict = {}
+    handled: set = set()
+
+    def put(name_node, value):
+        handled.add(id(name_node))
+        bound.setdefault(name_node.id, []).append(value)
+
+    def unread(target):
+        for leaf in ast.walk(target):
+            if isinstance(leaf, ast.Name):
+                put(leaf, None)
+
+    def elements(expr):
+        """The literal elements `expr` iterates over (a list, tuple or set display, the keys of a dict display with no `**`, or a name bound once to one), else None."""
+        if isinstance(expr, ast.Name):
+            values = list(bound_once.get(expr.id, ()))
+            expr = values[0] if len(values) == 1 else None
+        if isinstance(expr, (ast.List, ast.Tuple, ast.Set)):
+            return list(expr.elts)
+        # Iterating a dict yields its keys (#0d8da786: `all((W / rel).exists() for rel in FILES)` left `rel` unread, which withdrew the temp-rooted reading of `for rel, body in FILES.items(): (W / rel).write_text(body)` and refused this guard's own suite).
+        if isinstance(expr, ast.Dict) and None not in expr.keys:
+            return list(expr.keys)
+        return None
+
+    # A name holds its literal elements only while nothing else touches it (review c57154f8.2): every occurrence other than its one plain assignment is a loop's iterable (`for x in L`, `for k, v in D.items()`). A subscript store, an augmented assignment, a method call (`L.append(...)`), a pass to a function or a second binding of any kind leaves it unread.
+    iterated = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+            it = node.iter
+            if isinstance(it, ast.Call) and isinstance(it.func, ast.Attribute):
+                it = it.func.value if it.func.attr == "items" and not it.args else it
+            iterated.add(id(it))
+    bound_once: dict = {}
+    touched: dict = {}
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+        ):
+            bound_once.setdefault(node.targets[0].id, []).append(node.value)
+            iterated.add(id(node.targets[0]))
+        elif isinstance(node, ast.Name) and id(node) not in iterated:
+            touched[node.id] = True
+    for name in touched:
+        bound_once.pop(name, None)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                put(target, node.value) if isinstance(target, ast.Name) else unread(target)
+        elif isinstance(node, ast.AnnAssign):
+            if node.value is not None and isinstance(node.target, ast.Name):
+                put(node.target, node.value)
+            else:
+                unread(node.target)
+        elif isinstance(node, ast.AugAssign):
+            if isinstance(node.target, ast.Name):
+                put(
+                    node.target,
+                    ast.BinOp(ast.Name(node.target.id, ast.Load()), node.op, node.value),
+                )
+            else:
+                unread(node.target)
+        elif isinstance(node, ast.NamedExpr):
+            put(node.target, node.value)
+        elif isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+            target, it = node.target, node.iter
+            items = (
+                isinstance(it, ast.Call)
+                and isinstance(it.func, ast.Attribute)
+                and it.func.attr == "items"
+                and not it.args
+                and isinstance(it.func.value, ast.Name)
+            )
+            table: typing.Any = (
+                bound_once.get(typing.cast("typing.Any", it).func.value.id, ()) if items else ()
+            )
+            if isinstance(target, ast.Name) and elements(it) is not None:
+                for value in elements(it):
+                    put(target, value)
+            elif (
+                items
+                and len(table) == 1
+                and isinstance(table[0], ast.Dict)
+                and None not in table[0].keys
+                and isinstance(target, ast.Tuple)
+                and len(target.elts) == 2
+                and all(isinstance(e, ast.Name) for e in target.elts)
+            ):
+                for key, value in zip(table[0].keys, table[0].values, strict=True):
+                    put(target.elts[0], key)
+                    put(target.elts[1], value)
+            else:
+                unread(target)
+        elif isinstance(node, ast.withitem) and node.optional_vars is not None:
+            if isinstance(node.optional_vars, ast.Name):
+                put(node.optional_vars, node.context_expr)
+            else:
+                unread(node.optional_vars)
+        elif isinstance(node, ast.arg):
+            bound.setdefault(node.arg, []).append(None)
+        elif isinstance(node, ast.alias):
+            bound.setdefault((node.asname or node.name).split(".")[0], []).append(None)
+        elif isinstance(node, (ast.Global, ast.Nonlocal)):
+            for name in node.names:
+                bound.setdefault(name, []).append(None)
+        elif isinstance(node, _PY_NAMED_BINDERS) and getattr(node, "name", None):
+            # A function or class name, an `except ... as` capture, a `match` capture.
+            bound.setdefault(node.name, []).append(None)
+        elif isinstance(node, ast.MatchMapping) and node.rest:
+            bound.setdefault(node.rest, []).append(None)
+    # Any other store of a name (a form this reading does not list) leaves it unread.
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Name)
+            and isinstance(node.ctx, ast.Store)
+            and id(node) not in handled
+        ):
+            bound.setdefault(node.id, []).append(None)
+    return bound
+
+
+def python_temp_rooted(tree, env=None):
+    """A predicate over the path expressions of the Python `tree`: is the path rooted at a directory the program creates fresh with `tempfile.mkdtemp()` or `tempfile.TemporaryDirectory()` (no `dir=`, no `/` or `..` in an affix; `.name` and `with ... as` followed), joined by `/`, `os.path.join`, `Path(...)`, `.joinpath` or `+ '/...'` to literal text that stays inside it? An absolute literal is never temp-rooted. `env` is the run's command-line environment (`_Run.env`); a TMPDIR, TEMP or TMP there, and every program-wide withdrawal named in the comment above, make it answer False for every expression."""
+    bound = _python_every_binding(tree)
+    parents = {id(child): node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
+    imports = python_imports(tree)
+    # The bindings each name owes to its imports: every `import` of it, or the one assignment `python_imports` reads as an alias of an import (`j = os.path.join`).
+    imported: dict = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.alias):
+            imported.setdefault((node.asname or node.name).split(".")[0], []).append(node)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            target = node.targets[0]
+            if isinstance(target, ast.Name) and target.id in imports and target.id not in imported:
+                imported[target.id] = [node]
+
+    def stdlib(func):
+        """The dotted name `func` spells after its imports when its root is bound by nothing but them (or, for a builtin, by nothing at all); else ""."""
+        root = func
+        while isinstance(root, ast.Attribute):
+            root = root.value
+        if not isinstance(root, ast.Name):
+            return ""
+        if len(bound.get(root.id, ())) != len(imported.get(root.id, ())):
+            return ""
+        return python_qualified(func, imports)
+
+    def tame(expr, depth, seen):
+        for leaf in ast.walk(expr):
+            if isinstance(leaf, ast.Constant) and isinstance(leaf.value, str):
+                if leaf.value.startswith("/") or ".." in leaf.value or "\0" in leaf.value:
+                    return False
+            elif isinstance(leaf, ast.Name):
+                values = bound.get(leaf.id, ())
+                if leaf.id in seen or depth >= _PY_TEMP_DEPTH or not values or None in values:
+                    return False
+                if not all(tame(v, depth + 1, seen | {leaf.id}) for v in values):
+                    return False
+            elif isinstance(leaf, ast.Call):
+                if not (
+                    isinstance(leaf.func, ast.Name)
+                    and leaf.func.id in _PY_TEMP_PART_CALLS
+                    and not leaf.keywords
+                ):
+                    return False
+                if leaf.func.id == "str" and len(leaf.args) != 1:
+                    return False
+            elif isinstance(
+                leaf,
+                (
+                    ast.Attribute,
+                    ast.Subscript,
+                    ast.Starred,
+                    ast.Lambda,
+                    ast.Await,
+                    ast.Yield,
+                    ast.YieldFrom,
+                ),
+            ):
+                return False
+        return True
+
+    def rest_tame(parts, depth):
+        return all(tame(p, depth, frozenset()) for p in parts)
+
+    def rooted(expr, depth, seen):
+        if depth >= _PY_TEMP_DEPTH:
+            return False
+        if isinstance(expr, ast.Name):
+            values = bound.get(expr.id, ())
+            if expr.id in seen or not values or None in values:
+                return False
+            return all(rooted(v, depth + 1, seen | {expr.id}) for v in values)
+        if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Div):
+            return rooted(expr.left, depth, seen) and tame(expr.right, depth, frozenset())
+        # `d + '/x'` stays inside `d`; `d + 'x'` names a sibling of it, which is not fresh.
+        if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Add):
+            right = expr.right
+            return (
+                isinstance(right, ast.Constant)
+                and isinstance(right.value, str)
+                and right.value.startswith("/")
+                and ".." not in right.value
+                and "\0" not in right.value
+                and rooted(expr.left, depth, seen)
+            )
+        if isinstance(expr, ast.Attribute) and expr.attr == "name":
+            return rooted(expr.value, depth, seen)
+        if isinstance(expr, ast.Call):
+            func = expr.func
+            called = stdlib(func)
+            if called in _PY_TEMP_MAKERS:
+                # mkdtemp(suffix, prefix, dir) and TemporaryDirectory(suffix, prefix, dir, ...): a third positional argument is `dir`.
+                affixes = [*expr.args, *(k.value for k in expr.keywords)]
+                return (
+                    len(expr.args) <= 2
+                    and all(
+                        k.arg in ("suffix", "prefix", "ignore_cleanup_errors", "delete")
+                        for k in expr.keywords
+                    )
+                    and all(
+                        isinstance(a, ast.Constant)
+                        and (a.value is None or isinstance(a.value, (bool, str)))
+                        and "/" not in str(a.value)
+                        and ".." not in str(a.value)
+                        for a in affixes
+                    )
+                )
+            if isinstance(func, ast.Attribute) and func.attr == "joinpath":
+                return (
+                    not expr.keywords
+                    and rooted(func.value, depth, seen)
+                    and rest_tame(expr.args, depth)
+                )
+            if called in _PY_TEMP_BUILDERS:
+                return (
+                    bool(expr.args)
+                    and not expr.keywords
+                    and rooted(expr.args[0], depth, seen)
+                    and rest_tame(expr.args[1:], depth)
+                )
+        # An absolute literal is never temp-rooted, even under /tmp: the directory it names is not fresh (a checkout may live there), and the walk already places it where it lands.
+        return False
+
+    def withdrawn():
+        if any(name in (env or {}) for name in _PY_TEMP_ENV):
+            return True
+        for node in ast.walk(tree):
+            # A link call reached under another name (`from os import symlink as s`, `getattr(os, 'symlink')`) is one this reading cannot check (review 692504d9.2).
+            if isinstance(node, ast.alias) and node.name.rsplit(".", 1)[-1] in _PY_TEMP_LINKS:
+                return True
+            if isinstance(node, ast.Name) and node.id in _PY_TEMP_TAINT_NAMES:
+                return True
+            if isinstance(node, ast.Attribute) and node.attr in _PY_TEMP_TAINT_ATTRS:
+                return True
+            # The environment moves where mkdtemp lands (`os.environ['TMPDIR'] = ...`, `environ.update(...)`, an alias written later), so `environ` is admitted only as a read in place: `environ[...]` loaded, or `environ.get`/`copy`/`keys`/`values`/`items`.
+            if getattr(node, "attr", getattr(node, "id", None)) == "environ" and isinstance(
+                node, (ast.Name, ast.Attribute)
+            ):
+                parent = parents.get(id(node))
+                read = (
+                    isinstance(parent, ast.Subscript)
+                    and parent.value is node
+                    and isinstance(parent.ctx, ast.Load)
+                ) or (isinstance(parent, ast.Attribute) and parent.attr in _PY_ENVIRON_READS)
+                if not read:
+                    return True
+            if isinstance(node, ast.Call):
+                func = node.func
+                # The name the call stands for after its aliases (`f = os.symlink; f(a, b)` is a link).
+                called = python_qualified(func, imports).rpartition(".")[2] or getattr(
+                    func, "attr", ""
+                )
+                if called in _PY_TEMP_LINKS:
+                    own = called in ("symlink_to", "hardlink_to") and isinstance(
+                        func, ast.Attribute
+                    )
+                    ends = [
+                        *node.args[: 1 if own else 2],
+                        *(k.value for k in node.keywords if k.arg in ("src", "dst", "target")),
+                    ]
+                    ends += [typing.cast("typing.Any", func).value] if own else []
+                    if node.keywords and any(k.arg is None for k in node.keywords):
+                        return True
+                    if not all(rooted(e, 0, frozenset()) for e in ends):
+                        return True
+        return _python_temp_escapes(tree, imports, parents, lambda e: rooted(e, 0, frozenset()))
+
+    if withdrawn():
+        return lambda _expr: False
+    return lambda expr: rooted(expr, 0, frozenset())
+
+
+# AN ENTRY MADE ELSEWHERE BROUGHT UNDER THE DIRECTORY TAKES A WRITE OUT OF IT (moved here from block_agent_store_shell_write by sweep a43284ad, from 5ad23098d1 and review 692504d9.2, so every guard reading the walk withdraws alike): a link or mover named as data or handed on uncalled (`methodcaller('symlink_to', ...)`, `partial(os.symlink, ...)`, `f = os.symlink`), an entry moved in from outside, an archive extracted, and a copy that keeps links. A move inside the directory, `str.replace`, `errors='replace'` and a plain copy keep the reading.
+_PY_TEMP_MOVERS = frozenset(("rename", "renames", "replace", "move"))
+_PY_TEMP_EXTRACTORS = frozenset(("extract", "extractall", "unpack_archive", "makelink"))
+_PY_TEMP_COPIERS = frozenset(("copy", "copy2", "copyfile", "copymode", "copystat", "copytree"))
+_PY_TEMP_ERROR_CALLS = frozenset(("decode", "encode", "open", "register_error", "lookup_error"))
+
+
+def _python_temp_escapes(tree, imports, parents, temp):
+    """Does the Python `tree` bring an entry made elsewhere under a directory, or reach a link call no reading checks (the comment above)? `temp` is the temporary-root predicate the answer withdraws."""
+    reached = _PY_TEMP_LINKS | _PY_TEMP_MOVERS | _PY_TEMP_EXTRACTORS | {"copytree"}
+    called = {id(n.func) for n in ast.walk(tree) if isinstance(n, ast.Call)}
+
+    def error_word(node):
+        parent = parents.get(id(node))
+        if isinstance(parent, ast.keyword):
+            return parent.arg == "errors"
+        func = getattr(parent, "func", None)
+        name = getattr(func, "attr", getattr(func, "id", ""))
+        return isinstance(parent, ast.Call) and name in _PY_TEMP_ERROR_CALLS
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and node.value in reached and not error_word(node):
+            return True
+        if (
+            isinstance(node, (ast.Name, ast.Attribute))
+            and id(node) not in called
+            and getattr(node, "attr", getattr(node, "id", None)) in reached
+            and isinstance(node.ctx, ast.Load)
+        ):
+            return True
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        head, _, name = python_qualified(func, imports).rpartition(".")
+        name = name or getattr(func, "attr", "")
+        receiver = func.value if isinstance(func, ast.Attribute) else None
+        if name in _PY_TEMP_EXTRACTORS:
+            return True
+        if name in _PY_TEMP_MOVERS:
+            if receiver is None or head.split(".")[0] in ("os", "shutil"):
+                source = node.args[0] if node.args else None
+                source = source or next((k.value for k in node.keywords if k.arg == "src"), None)
+            elif len(node.args) + len(node.keywords) == 1:
+                source = receiver
+            else:
+                continue
+            if source is None or not temp(source):
+                return True
+        if name in _PY_TEMP_COPIERS:
+            if name == "copytree" and len(node.args) > 2:
+                return True
+            for flag in (k for k in node.keywords if k.arg in ("symlinks", "follow_symlinks")):
+                keeps = flag.arg == "symlinks"
+                if not (isinstance(flag.value, ast.Constant) and flag.value.value is (not keeps)):
+                    return True
+    return False
+
+
+def python_fold(expr, bound, seen=frozenset()):
+    """The text a path expression joins to, or None when a piece is not a constant: string constants, `+`, `/`, `Path(...)` and `os.path.join(...)` calls, and names bound once to such an expression. A path built a component at a time (`Path('r') / 'cache' / 'x'`) holds no single literal naming the directory, so a guard testing one literal at a time cannot see it."""
+    if isinstance(expr, ast.Constant):
+        return expr.value if isinstance(expr.value, str) else None
+    if isinstance(expr, ast.BinOp) and isinstance(expr.op, (ast.Add, ast.Div)):
+        left, right = python_fold(expr.left, bound, seen), python_fold(expr.right, bound, seen)
+        if left is None or right is None:
+            return None
+        return left + right if isinstance(expr.op, ast.Add) else left.rstrip("/") + "/" + right
+    if isinstance(expr, ast.Call) and expr.args and not expr.keywords:
+        func = expr.func
+        name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+        if name not in ("Path", "PurePath", "PosixPath", "PurePosixPath", "join"):
+            return None
+        parts = [python_fold(a, bound, seen) for a in expr.args]
+        return (
+            "/".join(p.rstrip("/") for p in parts if p is not None) if None not in parts else None
+        )
+    if isinstance(expr, ast.Name) and expr.id not in seen:
+        values = bound.get(expr.id, [])
+        if len(values) == 1:
+            return python_fold(values[0], bound, seen | {expr.id})
+    return None
+
+
+def python_holds(expr, holds, names, bound=None):
+    """Whether `expr` carries a string constant `holds` accepts, or one of `names`. With `bound` (`python_bindings`), the joined text of a path expression (`python_fold`) is tested too."""
     for n in ast.walk(expr):
         if isinstance(n, ast.Constant) and isinstance(n.value, str) and holds(n.value):
             return True
         if isinstance(n, ast.Name) and n.id in names:
             return True
+        if bound is not None and isinstance(n, (ast.BinOp, ast.Call)):
+            text = python_fold(n, bound)
+            if text is not None and holds(text):
+                return True
     return False
 
 
-def python_matching_names(bound, holds):
+def python_matching_names(bound, holds, fold=False):
     """The names bound, transitively, to an expression carrying a string `holds` accepts."""
     names: set = set()
     changed = True
     while changed:
         changed = False
         for name, values in bound.items():
-            if name not in names and any(python_holds(v, holds, names) for v in values):
+            if name not in names and any(
+                python_holds(v, holds, names, bound if fold else None) for v in values
+            ):
                 names.add(name)
                 changed = True
     return names
 
 
-def python_writes_to(program, holds):
-    """True or False for a Python program that parses: does a write target hold a string `holds` accepts? None when it does not parse, so the caller's text reading answers instead."""
+# A PATH THE COMMAND LINE HANDS THE PROGRAM IS THE COMMAND LINE'S TO NAME (item #0462d302, the rule block_agent_store_shell_write learned in 5ad23098d1 for review 692504d9.1, lifted here so every guard reading Python writes shares it). `python3 - <path> <<'PY'` with `pathlib.Path(sys.argv[1]).write_text(...)` writes `<path>`, and no reading of the code can say so: the path is in no literal of it. A write target that reaches the program's argv (`sys.argv`, argparse's `parse_args`, `fileinput`) is read as a write to every word of the run's own command line, and one that reaches its environment (`os.environ`, `getenv`) as a write to every word of every run of the command and every value its environment holds, each word on its own and the part after a first `=` too (`--out=<path>`, `export P=<path>`). Over-reading in this direction costs a refusal of a program that writes where its own command line names a protected path; a target rooted at a fresh temporary directory (`python_temp_rooted`) keeps its reading, and a read of a handed path writes nothing.
+_PY_ARGV_READ = re.compile(r"\bargv\b|\bparse_(?:known_)?(?:intermixed_)?args\b|\bfileinput\b")
+_PY_ENV_READ = re.compile(r"\benvironb?\b|\bgetenvb?\b")
+
+
+def _python_reach(expr, bound, seen):
+    """The source of `expr` and, transitively, of every value bound to a name it reads."""
+    out = [ast.unparse(expr)]
+    for node in ast.walk(expr):
+        if isinstance(node, ast.Name) and node.id not in seen:
+            seen.add(node.id)
+            for value in bound.get(node.id, ()):
+                out.extend(_python_reach(value, bound, seen))
+    return out
+
+
+def _handed_split(words):
+    out: list[str] = []
+    for word in words:
+        out.append(word)
+        if "=" in word:
+            out.append(word.split("=", 1)[1])
+    return out
+
+
+def python_handed_words(tree, run, cmd, temp=None):
+    """The words a write target of the Python `tree`, run as `run` in `cmd`, may be handed as its path (the comment above): the run's own words when a target reaches its argv, every word and environment value of the command when one reaches its environment, else none. `temp` is the temporary-root predicate (`python_temp_rooted`), computed here when not given."""
+    bound = python_bindings(tree)
+    temp = python_temp_rooted(tree, getattr(run, "env", None)) if temp is None else temp
+    argv = env = False
+    for target in python_write_targets(tree):
+        if temp(target):
+            continue
+        reach = "\n".join(_python_reach(target, bound, set()))
+        argv = argv or _PY_ARGV_READ.search(reach) is not None
+        env = env or _PY_ENV_READ.search(reach) is not None
+    words: list[str] = []
+    if argv:
+        kind, value = program_parse(run.name.rsplit("/", 1)[-1], list(run.argv))
+        for held in (run.argv, getattr(run, "xargv", None) or ()):
+            # An inline program is the code, not a word handed to it.
+            words.extend(w for w in held if not (kind == "inline" and w == value))
+    if env:
+        for other in every_run(cmd) if cmd else (run,):
+            words.extend(other.argv)
+            words.extend(getattr(other, "xargv", None) or ())
+            words.extend((getattr(other, "env", None) or {}).values())
+    return [w for w in dict.fromkeys(_handed_split(words)) if w and _UNRESOLVED not in w]
+
+
+# AN ARCHIVE EXTRACTED WRITES WHATEVER IT HOLDS INTO ITS DESTINATION (item #0a9a1a3d): `tarfile.open(a).extractall(d)`, `ZipFile(a).extract(m, d)`, `shutil.unpack_archive(a, d)` and `python3 -m zipfile|tarfile -e <archive> [<dir>]` write under `d`, the cwd when none is named. The readers below answer where; a guard asks its own question of each directory.
+_PY_EXTRACT_DESTS = {
+    "extractall": (0, "path"),
+    "extract": (1, "path"),
+    "unpack_archive": (1, "extract_dir"),
+}
+_PY_EXTRACT_MODULES = frozenset(("zipfile", "tarfile"))
+_PY_EXTRACT_TEXT = re.compile(r"\.extractall\(|\.extract\(|unpack_archive\(")
+
+
+def python_extract_destinations(program):
+    """Each directory the Python `program` extracts an archive into: a literal or a name bound once to one, "." when the call names none, and "/" (anywhere) when the destination is no string this reading can spell, or the program does not parse and spells an extraction. [] when it extracts nothing."""
+    try:
+        tree = ast.parse(program)
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return ["/"] if _PY_EXTRACT_TEXT.search(program) else []
+    once = {
+        name: values[0].value
+        for name, values in python_bindings(tree).items()
+        if len(values) == 1
+        and isinstance(values[0], ast.Constant)
+        and isinstance(values[0].value, str)
+    }
+    out = []
+    for node in ast.walk(tree):
+        name = getattr(
+            getattr(node, "func", None), "attr", getattr(getattr(node, "func", None), "id", "")
+        )
+        if not isinstance(node, ast.Call) or name not in _PY_EXTRACT_DESTS:
+            continue
+        at, keyword = _PY_EXTRACT_DESTS[name]
+        dest = node.args[at] if len(node.args) > at else python_keyword(node, keyword)
+        if dest is None:
+            out.append(".")
+        elif isinstance(dest, ast.Constant) and isinstance(dest.value, str):
+            out.append(dest.value)
+        else:
+            out.append(once.get(getattr(dest, "id", None), "/"))
+    return out
+
+
+def module_extract_destinations(run):
+    """The directory `python3 -m zipfile|tarfile -e <archive> [<dir>]` extracts into ("." for none), or []."""
+    argv = list(run.argv)
+    at = argv.index("-m") + 1 if "-m" in argv else len(argv)
+    if at >= len(argv) or argv[at] not in _PY_EXTRACT_MODULES:
+        return []
+    rest = argv[at + 1 :]
+    flag = next((f for f in ("-e", "--extract") if f in rest), None)
+    if flag is None:
+        return []
+    operands = rest[rest.index(flag) + 1 :]
+    return [operands[1] if len(operands) > 1 else "."]
+
+
+def python_program_handed_words(program, run, cmd):
+    """`python_handed_words` for a program TEXT: [] when it does not parse. A guard with its own reading of a program's targets asks its path question of each word."""
+    try:
+        tree = ast.parse(program)
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return []
+    return python_handed_words(tree, run, cmd)
+
+
+def python_writes_to(program, holds, run=None, cmd=""):
+    """True or False for a Python program that parses: does a write target hold a string `holds` accepts? None when it does not parse, so the caller's text reading answers instead. With the `run` that executes it (and the whole `cmd`), a word the command line hands a target (`python_handed_words`) that `holds` accepts is a write to it too."""
     try:
         tree = ast.parse(program)
     except (SyntaxError, ValueError, RecursionError, MemoryError):
         return None
-    names = python_matching_names(python_bindings(tree), holds)
-    return any(python_holds(t, holds, names) for t in python_write_targets(tree))
+    bound = python_bindings(tree)
+    names = python_matching_names(bound, holds, fold=True)
+    if any(python_holds(t, holds, names, bound) for t in python_write_targets(tree)):
+        return True
+    return run is not None and any(holds(w) for w in python_handed_words(tree, run, cmd))
 
 
 def ssh_remote_commands(cmd, depth=0):
@@ -5719,7 +7338,26 @@ def redirect_targets(run):
     for target in [*run.writes, *getattr(run, "xwrites", ())]:
         if target not in out:
             out.append(target)
+        elif getattr(target, "marked", None) is not None:
+            # The typed text and the `_UnknownTarget` are equal strings; the one kept carries `marked`, so `may_open` can read it.
+            out[out.index(target)] = target
     return out
+
+
+def unknown_pattern(word):
+    """The regular expression every path a word holding `_UNRESOLVED` markers may name fullmatches: the pieces between the markers literal, each marker any text, and a relative word allowed to end a longer path, since it lands under a directory the reader may not know."""
+    # A `_CLOBBERED` value is `_UNRESOLVED` plus a tail, so it reads as one marker first; each marker is one gap between literal pieces (#a2b0b46a: `$c:latest` must not match every path).
+    word = word.replace(_CLOBBERED, _UNRESOLVED)
+    return "(?:.*/)?" + ".*".join(re.escape(piece) for piece in word.split(_UNRESOLVED))
+
+
+def may_open(target, path):
+    """Whether the redirect target `target` (a `redirect_targets` entry) may open `path` although its text does not name it: an `_UnknownTarget` whose marked expansion matches `path` or its base name (#a43284ad: `printf x > $F` ahead of a commit reading `-F msg` may write `msg`)."""
+    marked = getattr(target, "marked", None)
+    if marked is None or not path:
+        return False
+    pattern = unknown_pattern(marked)
+    return bool(re.fullmatch(pattern, path) or re.fullmatch(pattern, os.path.basename(path)))
 
 
 def _mutators_of(run):
@@ -5784,6 +7422,79 @@ def split_refusal(mutators, verb, judged):
             "`%s`" % label for label in labels[1:]
         )
     return V_SPLIT % {"mutator": labels[0], "judged": judged, "verb": verb, "more": more}
+
+
+# The `write_records` readings a refusal names as a skipped clause: a redirect (a heredoc's `cat > f <<EOF` among them), `tee`, a copy (`cp`, `mv`, `install`, `ln`, `rsync`), an in-place edit and a truncate. A `git` pathspec, a removal and the "unknown"/"option"/"interpreter" readings are left out: they are no file the command was about to create.
+UNRUN_HOWS = ("redirect", "append", "tee", "copy", "in-place", "truncate")
+_UNRUN_LABEL_MAX = 80
+
+V_UNRUN = """BLOCKED: nothing in this command ran, including `%(first)s`.
+
+A pre-bash guard refuses the WHOLE command before its first clause, so none of
+its file writes happened: %(all)s. Run them again
+once the refusal below is answered.
+
+"""
+
+V_UNRUN_MORE = "Other file writes in this command that did not run either: %s.\n\n"
+
+
+def unrun_write_labels(records):
+    """One label per clause of `records` (`write_records`) that writes a file (`UNRUN_HOWS`), in execution order: `<cmd> > <target>` (or `>>`) for a redirect, the run's own words for anything else, `xargs <cmd> <- <feed>` for a run xargs feeds (the fed words are no word of the run), cut at `_UNRUN_LABEL_MAX` characters."""
+    labels: list[str] = []
+    for w in records:
+        if w.how not in UNRUN_HOWS or not w.path:
+            continue
+        base = _base(w.run.name)
+        if w.how in ("redirect", "append"):
+            # The clause as typed: its expanded twin (`$S/pr.md` and `/tmp/pb/pr.md`) is the same clause.
+            if w.word not in getattr(w.run, "writes", (w.word,)):
+                continue
+            label = "%s %s %s" % (base, ">>" if w.how == "append" else ">", w.word)
+        else:
+            label = " ".join([base, *w.run.argv])
+            feed = getattr(w.run, "feed", None)
+            # What xargs feeds is no word of the run: name it, or `echo log | xargs tee` reads as a bare `tee`.
+            if feed and "xargs" in getattr(w.run, "via", ()):
+                label = "xargs %s <- %s" % (label, " ".join(feed.split()))
+        if len(label) > _UNRUN_LABEL_MAX:
+            label = label[: _UNRUN_LABEL_MAX - 3] + "..."
+        if label not in labels:
+            labels.append(label)
+    return labels
+
+
+def _names_word(text, word):
+    """Does `text` hold `word` (at least 3 characters) as a whole path, not as part of a longer one?"""
+    if not word or len(word) < 3:
+        return False
+    return re.search(r"(?<![\w./-])%s(?![\w/-])" % re.escape(word), text) is not None
+
+
+def unrun_writes_preamble(cmd, records, err):
+    """The text a refused Bash event's stderr opens with, naming every file-writing clause the refusal stopped (#04719605), or "" when there is none.
+
+    `cmd` is the event's command, `records` its `write_records`, `err` the refusal as the guard wrote it. A refusal that already opens with "nothing in this command ran" (`V_SPLIT`) keeps its opening, and only the clauses it does not name are listed after it; a clause named in backticks anywhere in `err` is not named twice.
+    """
+    spans = re.findall(r"`([^`\n]+)`", err)
+    # A command of one clause has nothing else that skipped it: the refused clause IS the write (`sudo cp renet /usr/local/bin/renet`, `echo x > <round log>`). The one exception is a redirect on a run the refusal names in backticks as what it judged (`vitest run > log.txt` refused as "`vitest run` is a heavy run", review 4fc68529.1): the guard refused the run, and the write riding on it is news.
+    if len({id(w.run) for w in records} | {id(r) for r in _every_run(_analyse(cmd))}) < 2:
+        judged = {_base(span.split()[0]) for span in spans if span.split()}
+        records = [
+            w
+            for w in records
+            if w.how in ("redirect", "append")
+            and judged & {_base(w.run.name), *(_base(r.name) for r in w.run.launched)}
+        ]
+    # A write whose target a backticked span of the refusal names is the thing it refused, or one it reports itself (`V_SPLIT`): only the others are news. Prose that merely mentions the path names no clause (review 4fc68529.3).
+    named = [w for w in records if not any(_names_word(span, w.word) for span in spans)]
+    labels = [label for label in unrun_write_labels(named) if "`%s`" % label not in err]
+    if not labels:
+        return ""
+    listed = ", ".join("`%s`" % label for label in labels)
+    if "nothing in this command ran" in err:
+        return V_UNRUN_MORE % listed
+    return V_UNRUN % {"first": labels[0], "all": listed}
 
 
 def assignments_before(cmd, verb):
@@ -7420,11 +9131,12 @@ def program_parse(base, argv):
 
 # A `..` IS THE KERNEL'S, NOT THE TEXT'S (review c5f0fd12.3). `os.path.normpath` drops `x/..` lexically, but the kernel steps up from where the symlink `x` POINTS: with `lnk` a link to `a/b/c`, `python3 lnk/../q.py` runs `a/b/q.py`, and the walk read `q.py` beside `lnk` (absent, so it failed open, rc 0 at 2f3430b60 with `git worktree add` in the file run).
 # A path holding `..` has its directory resolved on disk (`os.path.realpath`) and keeps its last component, so the file read is the one the interpreter opens; any other path is normalised as before, keeping the keys `_written_scripts` matches on unchanged.
+# THE DIRECTORY IS WHERE THE SHELL LANDED (class sweep of item 29d3123a). A `cd` through CDPATH lands in the first entry holding the directory, and its text is only the fallback (`_SearchedDir`); `write_directory` asks the disk which. Read as text, `CDPATH=a; cd sub && python3 w.py` and `... && bash x.sh` read `sub/...` beside the command, a file that is not there, and every reader of a script by path failed open (rc 0 from block_land_scripts, block_worktree_add, block_origin_clone and block_agent_store_shell_write, 2026-12-05).
 def _script_path(path, run_cwd, cwd):
     base = cwd or os.getcwd()
     if run_cwd is not None:
         # The kept `<name>/..` pair of a physical change, which the realpath below resolves where the kernel does (`_join_dir`).
-        base = os.path.join(base, _physical(run_cwd))
+        base = os.path.join(base, _physical(write_directory(run_cwd, base)))
     joined = path if os.path.isabs(path) else os.path.join(base, path)
     if ".." not in joined.split("/") or "\0" in joined:
         return joined if os.path.isabs(path) else os.path.normpath(joined)
@@ -7439,11 +9151,14 @@ _TRACKED_CACHE: dict = {}
 
 
 def _tracked_unchanged(target):
-    """True only when a checkout tracks `target` AND its working copy matches HEAD (review b922f15c.3): `git status --porcelain --ignored` prints nothing for exactly that file, and prints `??`, `!!`, ` M` or `M ` for an untracked, ignored, edited or staged one. Outside any checkout git fails, which is False."""
+    """True only when a checkout tracks `target` AND its working copy matches HEAD (review b922f15c.3): `git status --porcelain --ignored` prints nothing for exactly that file, and prints `??`, `!!`, ` M` or `M ` for an untracked, ignored, edited or staged one. Outside any checkout git fails, which is False.
+
+    The file asked about is the one a run EXECUTES, links followed (#0d8da786): a tracked, unchanged symlink to an untracked script outside the checkout reported clean, so that script's store write ran unread (rc 0, 2026-12-09)."""
+    target = os.path.realpath(target)
     stat = os.stat(target)
     key = (target, stat.st_mtime_ns, stat.st_size)
     if key not in _TRACKED_CACHE:
-        done = subprocess.run(
+        done = _hookio().run(
             # Literal (review fc3f376a.1): measured on git 2.53.0, a glob pathspec still reports an untracked `s[1].py` by its exact name, but it also matches an edited `s1.py` beside it, which denied the exemption to an unchanged tracked script.
             [
                 "git",
@@ -7481,6 +9196,67 @@ def _script_file_text(path, run_cwd, cwd):
 # A SCRIPT THE SAME COMMAND WRITES IS JUDGED BY WHAT IT WRITES (review b922f15c.1). `cat > /tmp/s.py <<'EOF' ... EOF; python3 /tmp/s.py` ran a program no guard read: the file did not exist when the hook ran, so the read found nothing and failed open, while the same program as a heredoc was refused. `_written_scripts` walks the runs BEFORE the interpreter and records each file they write: a redirect or `tee` from a writer
 # (`cat` with no file operand, `echo`, `printf`, `tee`) writes the run's feed (its heredoc, here-string or piped words) and its arguments, every write adding to the record; anything else written there (a copy, `sed -i`, `dd of=`, `cat other.py >`, any other command's output) is UNKNOWN, and a program read from an unknown write is "unjudgeable", which each guard refuses once its own pre-filter has matched the command.
 _TEXT_WRITERS = ("echo", "printf", "cat", "tee")
+
+
+# A WRITER IS TRUSTED BY ITS NAME ONLY WHEN THE NAME IS BARE AND UNSHADOWED (#c5a316c7). `writer_text` and `write_records` read a writer by its basename, so `./tools/echo`, `./tools/printf` and `$HOME/bin/tee` were taken for the shell's own writers: their text was read as known and an attached option value of theirs (`--outfile=F`, `-oF`) was dropped. A program at a path, or a name the command redefines, prints and writes what it likes. The rule is also block_worktree_add's (review d55f205c.1).
+# A CLAUSE THAT NAMES PATH ENDS THE TRUST (review 9d145cfd.1). `PATH=` is one of many ways to move the lookup: `read PATH`, `printf -v PATH`, `mapfile PATH`, `declare -n r=PATH`, `unset PATH`, `getopts x PATH` and `for PATH in` move it as well, and a list of them is never complete. So the rule is closed: PATH as a whole word of any run (`_PATH_WORD`, typed or expanded, behind a short option or after `name=`) counts, unless the run is one of `_PATH_NAME_READERS`, which set no variable of the shell. The spellings that are no word of a run are `_PATH_SYNTAX`. A read (`$PATH`, `${PATH:-x}`) and a mention inside a longer quoted word or a comment are none of these. OUT OF REACH, stated: a sourced file, and a variable name the walk cannot expand (`read "$1"`).
+_PATH_WORD = re.compile(r"^(?:-[A-Za-z]+|[\w-]+=)?PATH(?:$|[\[+=])")
+_PATH_SYNTAX = re.compile(
+    r"\bPATH(?:\[[^\]\n]*\])?\s*\+?="  # an assignment, an array element's included
+    r"|\b(?:for|select)\s+PATH\s*(?:in\b|do\b|[;\n])"
+    r"|\bcoproc\s+PATH\b"
+    r"|\{PATH\}[<>]"  # a descriptor number stored in it
+    r"|\$\{PATH:?="
+    r"|(?:^|[;&|{}!$\n]|\b(?:if|then|elif|else|do|while|until|for))[ \t]*\(\([^\n;]*(?<![$\w{])PATH\b"  # arithmetic
+)
+_PATH_NAME_READERS = frozenset(
+    (
+        "echo", "printf", "test", "[", "type", "which", "printenv", "cat", "ls", "grep", "egrep",
+        "fgrep", "zgrep", "rg", "ugrep", "sed", "awk", "git", "python3", "python", "node",
+        "npm", "npx",
+    )
+)  # fmt: skip
+
+
+def _shadowed(name, cmd):
+    """Does `cmd` define a function, an alias or a `hash -p` entry that may stand for `name`?"""
+    word = re.escape(name)
+    return bool(
+        re.search(
+            r"(?:^|[\s;&|(){}])(?:function\s+%s(?![\w-])|%s\s*\(\s*\)|alias\s|hash\s+-\w*p)"
+            % (word, word),
+            cmd,
+        )
+    )
+
+
+@functools.lru_cache(maxsize=64)
+def _moves_path(cmd):
+    """May a clause of `cmd` change the PATH a bare name is looked up in?"""
+    if _PATH_SYNTAX.search(cmd):
+        return True
+    for run in every_run(cmd):
+        words = (*run.argv, *(run.xargv or ()))
+        if not any(_PATH_WORD.match(w) for w in words):
+            continue
+        reads = run.name in _PATH_NAME_READERS and not _shadowed(run.name, cmd)
+        if not reads or (run.name == "printf" and any(w.startswith("-v") for w in words)):
+            return True
+    return False
+
+
+def plain_name(name, cmd, run=None):
+    """Is `name` a bare command word whose lookup `cmd` leaves alone: no `/` in it, and no function, alias or `hash -p` entry of it, no clause that may change PATH (`_moves_path`) and no cleared environment anywhere in the command? A trust that reads a command by its name holds only then."""
+    if not name or "/" in name or "\0" in name:
+        return False
+    if run is not None and (_CLEARED in run.env or "PATH" in run.env or "PATH" in (run.vars or {})):
+        return False
+    return not _shadowed(name, cmd) and not _moves_path(cmd)
+
+
+def _untrusted_writer(run, cmd):
+    """Is `run` named like one of `_TEXT_WRITERS` without being the shell's own (`plain_name`)?"""
+    return _base(run.name) in _TEXT_WRITERS and not plain_name(run.name, cmd, run)
 
 
 _HEREDOC_EXPANSION = re.compile(
@@ -7581,6 +9357,8 @@ def writer_text(run, cmd):
     base = run.name.rsplit("/", 1)[-1]
     argv = list(run.argv)
     if base not in _TEXT_WRITERS or (base == "cat" and any(not a.startswith("-") for a in argv)):
+        return None
+    if not plain_name(run.name, cmd, run):
         return None
     # No expanded argv means no expansion was done; the typed words are then not what bash writes, so the text is unknown, never the typed words (review 094dea3b.6). `_Walker.element` sets `xargv` on every run it builds, so this is the fail-closed answer for a run built any other way.
     if run.xargv is None:
@@ -8463,6 +10241,10 @@ def _written_scripts(cmd, until, cwd):
         if base == "tee":
             for target in [a for a in [*argv, *known] if not (a.startswith("-") and len(a) > 1)]:
                 record(target, run.cwd, text)
+        # A writer it does not trust by name may write any of its words, an attached option value included, with bytes unknown here (#c5a316c7).
+        if _untrusted_writer(run, cmd):
+            for target, _how in output_landings(run, [*argv, *known], listed=False):
+                record(target, run.cwd, None)
         for dest, copied in _copy_writes(run, cwd, out, seen[:-1]):
             record(dest, run.cwd, copied)
         edit = in_place_edit(run)
@@ -8884,6 +10666,108 @@ def interpreter_scripts(cmd, cwd=None):
     return out
 
 
+# --------------------------------------------------------------------------- which script file a run executes (class sweep of item 29d3123a) ---------------------------------------------------------------------------
+#
+# ONE ANSWER, NOT ONE PER GUARD. block_land_scripts split the raw text on separators and skipped a hand list of wrappers, and block_agent_store_shell_write, block_review_file_shell_write and block_worktree_add each kept a resolver of their own over the walk's runs. A bypass closed in one stayed open in the rest: `nice -n 5 bash x`, `stdbuf -oL bash x`, `exec -a n bash x`, `bash -o pipefail x`,
+# `env -C dir bash x`, `pushd dir >/dev/null; bash x` and `bash -c "cd dir && bash x"` each ran a landing chain script block_land_scripts allowed (rc 0 before this section). The prefix commands and the directory a literal `cd`/`pushd`/`env -C` leaves are the walk's (`_strip_prefixes`, `run.cwd`); which operand is the script is answered here, once.
+SOURCE_WORDS = (".", "source")
+_SHELL_VALUE_LONG = ("--rcfile", "--init-file")
+
+
+def _shell_operand(argv):
+    """The first operand of a shell's argv (its script), past its options: `-o`/`-O` and `--rcfile`/`--init-file` take the next word."""
+    k = 0
+    while k < len(argv):
+        arg = argv[k]
+        if arg in ("--", "-"):
+            k += 1
+            break
+        if arg.startswith("--"):
+            k += 2 if arg in _SHELL_VALUE_LONG else 1
+            continue
+        if len(arg) > 1 and arg[0] in "-+":
+            k += 2 if ("o" in arg[1:] or "O" in arg[1:]) else 1
+            continue
+        break
+    return argv[k] if k < len(argv) else None
+
+
+def shell_noexec(argv):
+    """Does a shell's option list turn on `noexec` (`bash -n x.sh`, `-xn`, `-o noexec`) before its operand? Such a shell parses its script and runs none of it, `set +n` inside included, so it is a syntax check, not a run (#bfe569ca). Options are walked as `_shell_operand` walks them, and the LAST setting wins: `bash -n +n x.sh` and `-o noexec +o noexec` run the script (measured, bash 5.3.9). `-i` does not undo it for a script operand: `bash -in x.sh`, `-i -n` and `-i -o noexec` ran nothing in the same measurement (review 02425af7.1)."""
+    on = False
+    k = 0
+    while k < len(argv):
+        arg = argv[k]
+        if arg in ("--", "-"):
+            break
+        if arg.startswith("--"):
+            k += 2 if arg in _SHELL_VALUE_LONG else 1
+            continue
+        if len(arg) > 1 and arg[0] in "-+":
+            flags = arg[1:]
+            if "n" in flags:
+                on = arg[0] == "-"
+            takes = "o" in flags or "O" in flags
+            if "o" in flags and k + 1 < len(argv) and argv[k + 1] == "noexec":
+                on = arg[0] == "-"
+            k += 2 if takes else 1
+            continue
+        break
+    return on
+
+
+def shell_script_operand(run, cmd=None, cwd=None):
+    """The script a shell run reads by path: `bash x.sh`, `source x.sh`, `. x.sh`, or `./x.sh` run directly whose shebang names no interpreter `interpreter_program` reads (a shell, or none). None for anything else, a `bash -n` syntax check included."""
+    base = run.name.rsplit("/", 1)[-1]
+    argv = list(run.argv)
+    if base.startswith(INTERPRETER_NAMES):
+        return None
+    if base in SHELL_NAMES:
+        if shell_noexec(argv):
+            return None
+        return _shell_operand(argv) if _shell_payload(argv)[0] == "file" else None
+    if base in SOURCE_WORDS:
+        return argv[0] if argv else None
+    if "/" in run.name and shebang_interpreter(run, cwd, cmd) is None:
+        return run.name
+    return None
+
+
+def script_operand(run, cmd=None, cwd=None):
+    """The path word `run` reads its program from, as typed: an interpreter's script operand (or the URL deno fetches), a shell's script (`shell_script_operand`), or the command word of a run by path. None for anything else: a bare name is looked up on PATH and is no script of the checkout."""
+    base = run.name.rsplit("/", 1)[-1]
+    if base.startswith(INTERPRETER_NAMES):
+        kind, value = program_parse(base, run.argv)
+        return value if kind in ("file", "remote") else None
+    if base in SHELL_NAMES or base in SOURCE_WORDS:
+        return shell_script_operand(run, cmd, cwd)
+    return run.name if "/" in run.name else None
+
+
+def _expand_project(text, project_dir):
+    text = text.replace("${CLAUDE_PROJECT_DIR}", project_dir).replace(
+        "$CLAUDE_PROJECT_DIR", project_dir
+    )
+    return os.path.expanduser(text)
+
+
+def script_target(run, cwd=None, cmd=None, project_dir=None):
+    """The path of the file `script_operand` names, resolved against the run's own directory (`run.cwd`, after every literal `cd`, `pushd` and `env -C` the walk followed) under `cwd`, the directory the command starts in; None when the run executes no script file.
+
+    The directory is where the shell LANDS, not the text it spells (`_script_path`): `CDPATH=.ci/cache/pause; cd d && bash x.sh` runs `.ci/cache/pause/d/x.sh` when that directory exists.
+    `project_dir` is the event's CLAUDE_PROJECT_DIR: given, that variable and a leading `~` in the operand and in the run's directory are expanded as bash expands them (the hook runs as bash's user). Any other variable stays as text, a path no file has.
+    """
+    word = script_operand(run, cmd, cwd)
+    if not word or "\0" in word:
+        return None
+    run_cwd = run.cwd
+    if project_dir is not None:
+        word = _expand_project(word, project_dir)
+        if isinstance(run_cwd, str) and ("$" in run_cwd or run_cwd.startswith("~")):
+            run_cwd = _expand_project(str(run_cwd), project_dir)
+    return _script_path(word, run_cwd, cwd)
+
+
 # --------------------------------------------------------------------------- is this sed or perl editing in place (review 3f53e99e.2) ---------------------------------------------------------------------------
 #
 # IN PLACE IS THE TOOL'S OWN OPTION PARSE, NOT A WORD TEST. Five guards asked "is this sed/perl in place" as `a == "-i" or a.startswith("-i")`, so the bundles both tools accept were read as not in place: `sed -Ei`, `sed -ni` and `perl -pi -e` rewrote the model-invocation key into a command file unrefused (2026-10-11). Two others read any `i` in a bundle, which also caught the `i` inside an attached `-e` script. `in_place_edit` reads the argv the way each tool does,
@@ -9005,17 +10889,45 @@ def _perl_in_place(argv):
     return in_place, programs, operands
 
 
+def _in_place_parser(run):
+    """The option parse of the in-place editor `run` is (sed, gsed, perl), or None for any other run."""
+    base = run.name.rsplit("/", 1)[-1]
+    if base in ("sed", "gsed"):
+        return _sed_in_place
+    if base.startswith("perl"):
+        return _perl_in_place
+    return None
+
+
+def reformats_python(run_, target, head):
+    """Is `run_`, already known to be a pinned formatter, a `ruff format` that leaves `target` (its first bytes `head`) doing what it did, so the file on disk is what a later clause runs (#0ec40c2f)? Python source keeps its meaning. A tool wrapper in the toolchain bin directory that does not parse as Python (the bootstrap's bash `pytest`) cannot be parsed by `ruff format`, so cannot be rewritten. Only `format`: a lint fix may rewrite meaning, and `--extension` and `--config` can map another language onto Python."""
+    if not run_.argv or run_.argv[0] != "format":
+        return False
+    if any(w.startswith(("--config", "--extension")) for w in (*run_.argv, *(run_.xargv or ()))):
+        return False
+    first = head.split(b"\n", 1)[0]
+    if target.endswith((".py", ".pyi")) or (first.startswith(b"#!") and b"python" in first):
+        return True
+    # The whole directory name, so `x.ci/cache/toolchain/uv-tools/bin` is no toolchain (review bcfcf141.1).
+    toolchain = os.path.join(".ci", "cache", "toolchain", "uv-tools", "bin")
+    folder = os.path.dirname(target)
+    if folder != toolchain and not folder.endswith(os.sep + toolchain):
+        return False
+    try:
+        with open(target, "rb") as handle:
+            ast.parse(handle.read())
+    except (SyntaxError, ValueError):
+        return True
+    return False
+
+
 def in_place_edit(run):
     """`(scripts, files)` for a sed or perl run that edits files IN PLACE, or None for any other run. `scripts` are the sed scripts or perl `-e` programs written on the command line; `files` the operands it rewrites.
 
     THE WORDS ARE READ AS TYPED AND AS BASH EXPANDS THEM (#4deea064): `F=-i; sed $F s/a/b/ x` edits `x` in place while the typed `$F` is a script, so the run is in place when either reading says so, and its scripts and files are those of each reading that is in place (an expanded word the walk cannot know is left out, its typed text being in the typed reading). A run with no `xargv` (one a caller builds) is read as typed.
     """
-    base = run.name.rsplit("/", 1)[-1]
-    if base in ("sed", "gsed"):
-        parse = _sed_in_place
-    elif base.startswith("perl"):
-        parse = _perl_in_place
-    else:
+    parse = _in_place_parser(run)
+    if parse is None:
         return None
     argv = list(run.argv)
     readings = [parse(argv)]
@@ -9031,3 +10943,324 @@ def in_place_edit(run):
         scripts.extend(x for x in found_scripts if _UNRESOLVED not in x and x not in scripts)
         files.extend(x for x in found_files if _UNRESOLVED not in x and x not in files)
     return scripts, files
+
+
+# --------------------------------------------------------------------------- the shell-write guards' shared readings (PLAN-tooling-code-reduction CR5, D5) ---------------------------------------------------------------------------
+#
+# block_review_file_shell_write, block_user_only_command_shell_write, block_live_proof_ledger_shell_write and block_suppressions_shell_write were written one from another, and each carried its own copy of the operand filter, the run-directory join, the find-start expansion and the "a write through a link the text never spells" reading; a fix to one copy reached none of the others. Each guard now binds
+# these (`_operands = shellscan.plain_operands`), so its call sites and its DEFECT read as before. NO MATCHER LIVES HERE: the regexes the readings apply (each guard's `_LITERAL` and `WRITE_CODE`) stay in the guard modules and are passed in, because check:ci-guard-mention-anchoring judges the matcher-shaped constants of guard modules only.
+
+# The longest path the kernel resolves; a word longer than this names no file a write can open.
+PATH_MAX = 4096
+
+
+def plain_operands(argv):
+    """`run.argv` is the ARGUMENTS, without the command name; every word that is not an option, a lone `-` kept."""
+    return [a for a in argv if not (a.startswith("-") and len(a) > 1)]
+
+
+def run_base(where, cwd):
+    """The absolute directory a run in `where` (`write_directory`'s answer) executes in, or None when the hook's own directory is not an absolute path."""
+    if not cwd or not os.path.isabs(str(cwd)):
+        return None
+    return os.path.join(str(cwd), str(where)) if where else str(cwd)
+
+
+def find_starts(run, ops):
+    """`ops` with a `{}` read as the starting points of the `find` that launched this run (`Launch.starts`): `find .claude -exec sed -i ... {} +` edits files under `.claude`."""
+    if run.launch is None or run.launch.launcher != "find":
+        return ops
+    out: list[str] = []
+    for a in ops:
+        if a.endswith("/{}") and "{}" not in a[:-3]:
+            # A copy's landing `<dir>/{}`: the `{}` is the NAME the copy gives the walked file inside `<dir>`, so the landing stays under `<dir>` whatever the find walks. Reading it as the starting points dropped `<dir>` and read `cp {} /tmp/` as a write under the walked directory.
+            out.append(a[:-2] + "_")
+        else:
+            out.extend(run.launch.starts if "{}" in a else [a])
+    return out
+
+
+def code_writes_through_disk(code, through_link, write_code, literal, program=None):
+    """Whether interpreter `code` writes to a place `through_link` accepts (a literal that reaches the guarded tree only on disk, through a link the text never spells).
+
+    A Python `program` that parses is judged by its write TARGETS through `python_writes_to`, so a literal bound to a name on one line and written on another is followed, and a link that is only read is not a write (review f25b1360.1, .2, .3). Other code is read line by line: a line `write_code` matches writes through a link when one of its quoted literals (`literal`, the guard's own pattern, whose first matching group is the body) is accepted, or when it names a variable assigned from such a literal.
+    """
+    if program is not None:
+        verdict = python_writes_to(program, through_link)
+        if verdict is not None:
+            return verdict
+
+    def bodies(text):
+        for m in literal.finditer(text):
+            yield next(g for g in m.groups() if g is not None)
+
+    names = {
+        m.group(1)
+        for m in re.finditer(r"\b([A-Za-z_$][\w$]*)\s*=\s*([^\n=]*)", code)
+        if any(through_link(lit) for lit in bodies(m.group(2)))
+    }
+    for line in code.splitlines():
+        if not write_code.search(line):
+            continue
+        if any(through_link(lit) for lit in bodies(line)):
+            return True
+        if any(re.search(r"(?<![\w$])%s(?![\w$])" % re.escape(n), line) for n in names):
+            return True
+    return False
+
+
+# --------------------------------------------------------------------------- every file a command writes (PLAN-tooling-code-reduction CR5, D5) ---------------------------------------------------------------------------
+#
+# ONE ANSWER TO "DOES THIS COMMAND WRITE P?". Each write guard grew its own reading of the same walk: the redirects, `tee`, `sed -i`/`perl -i`, a copier's landing, a listed command's output option, a destructive git verb's pathspecs and an interpreter program's write calls. Every reading below already lives in this module; `writes` only puts them behind one call, so a guard asks its own path question
+# of one list instead of re-deriving the list. It decides nothing: a caller keeps its own policy for an "unread" landing (a command the tables do not list, whose every word may be a file) and for an "unknown" write (a program the walk cannot read).
+_GIT_PATH_WRITERS = frozenset(("checkout", "restore", "rm", "mv", "reset", "clean"))
+
+
+def _git_pathspecs(words):
+    """The words after a destructive git verb in a git run's `words` that may name a file it writes, options left out and every word after `--` kept; joined onto the run's `-C` directory."""
+    words = list(words)
+    at, directory = _git_verb_at(words)
+    if at is None or words[at] not in _GIT_PATH_WRITERS:
+        return []
+    out, after = [], False
+    for word in words[at + 1 :]:
+        if after or word == "-" or not word.startswith("-"):
+            out.append(
+                os.path.join(directory, word) if directory and not word.startswith("/") else word
+            )
+        elif word == "--":
+            after = True
+    return out
+
+
+def _program_writes(run, cmd, cwd):
+    """`(strings, unknown)` for an interpreter run: every string constant a Python write call's target is spelled from (`python_path_literals`, each constant on its own, never joined into a path), and whether the program could not be read at all. A target rooted under a directory the program creates fresh (`python_temp_rooted`) gives none: its literals name no file under the cwd."""
+    text, kind = interpreter_program(run, cmd, cwd)
+    if kind == "unjudgeable":
+        return [], True
+    if not text or not run.name.rsplit("/", 1)[-1].startswith("python"):
+        return [], False
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return [], False
+    temp = python_temp_rooted(tree, run.env)
+    literals = python_path_literals(tree)
+    found: list[str] = []
+    for target in python_write_targets(tree):
+        # A target rooted under a directory the program creates fresh lands on no existing file, so its literals are not placed under the cwd (`python_temp_rooted`).
+        if not temp(target):
+            found.extend(literals(target))
+    # A path the command line hands the program is the command line's words (`python_handed_words`, item #0462d302).
+    found.extend(python_handed_words(tree, run, cmd, temp))
+    return list(dict.fromkeys(found)), False
+
+
+class Write(typing.NamedTuple):
+    """One file a command may write (`write_records`).
+
+    path    absolute and normalized ("" for an "unknown" record: a program the walk cannot read, or a word it cannot expand)
+    how     the reading that found it (`writes` lists them)
+    word    the word as the command hands it over: the typed form, or the form bash expands it to, whichever this record was read from; a guard naming the write in a message or judging the word lexically reads this, never `path`
+    run     the walked run that writes it
+    word_index   the position of the run's own word it was read from (`_word_index`: in `run.argv`, else `run.xargv`; a `{}` that stands for find's starts keeps the `{}`'s position), or None when it is no word of the run (a redirect target, a fed word)
+    append  True when the write keeps what the file holds (`>>`, `&>>`, `tee -a`/`--append`/a bundle holding `a`); every other write may replace it
+    """
+
+    path: str
+    how: str
+    word: str
+    run: typing.Any
+    word_index: int | None
+    append: bool
+
+
+# Options of `truncate` whose value is a size or a reference file it only READS (`-r REF`): the value is not a file it writes.
+_TRUNCATE_VALUED = frozenset(("-s", "--size", "-r", "--reference"))
+
+
+def _truncate_operands(words):
+    """The files `truncate` resizes: its operands, the value of `-s`/`-r` (attached or next) left out."""
+    out, skip, literal = [], False, False
+    for word in words:
+        if skip:
+            skip = False
+            continue
+        # After `--` every word is an operand, `-x` included (review f022c58e.2).
+        if not literal and word == "--":
+            literal = True
+            continue
+        if not literal and word in _TRUNCATE_VALUED:
+            skip = True
+            continue
+        if not literal and word.startswith("-") and len(word) > 1:
+            continue
+        out.append(word)
+    return out
+
+
+def _tee_appends(words):
+    """`tee -a`, `--append`, or a short bundle holding `a` (`-ia`). A long option is never a bundle: the `a` in `--output-error=warn` is no append."""
+    return any(
+        w == "--append" or re.fullmatch(r"-[A-Za-z]*a[A-Za-z]*", w) is not None for w in words
+    )
+
+
+def _word_index(run, word):
+    """The position of the run's own word `word` was read from: the word itself, else an operand carrying it after a first `=` (`dd of=F`, `--output=F`), in `run.argv` and then `run.xargv`; None for a word the run does not hold."""
+    for held in (run.argv, run.xargv):
+        if held is None:
+            continue
+        words = list(held)
+        if word in words:
+            return words.index(word)
+        for i, w in enumerate(words):
+            if "=" in w and w.split("=", 1)[1] == word:
+                return i
+    return None
+
+
+def run_word_writes(run, words, cwd, fed=()):
+    """`(word, how, append)` for every file `run` writes through one reading of its own words, `words` (its `argv`, its `xargv`, or a caller's reading of a word the walk could not expand), in this order: "tee", "in-place", "copy", "truncate", "remove", then "option" and "unread" (`output_landings`). `write_records` asks it of the typed and of the expanded words; a guard asks it of each reading it makes itself.
+
+    A word is handed back as `words` hold it, unplaced, with a `{}` that stands for find's starting points kept (the caller places it, and expands the `{}` by `find_starts`), except a copy's landing: with `cwd` known a copy is placed the way the tool places it (`copy_landings`, into a destination that is a directory), and with `cwd` None (a command a program hands to a shell, which runs wherever that program does) it is the destination word `run_copies` reads. What an xargs feeds a tee, an in-place edit, a truncate or an rm is one of its operands (`xargs_fed_operands`); `fed` adds words the caller knows arrive the same way (a listing it read on the feed). It decides nothing: a word is not filtered here, so `/dev/null`, a URL and a word the walk could not expand come back as they are, for the caller to judge.
+    """
+    base = _base(run.name)
+    words = list(words)
+    ops = plain_operands(words)
+    out: list[tuple[str, str, bool]] = []
+    if base == "tee":
+        appending = _tee_appends(words)
+        out.extend((w, "tee", appending) for w in [*xargs_fed_operands(run, ops), *fed])
+    parse = _in_place_parser(run)
+    if parse is not None:
+        in_place, _scripts, files = parse(words)
+        if in_place:
+            out.extend((w, "in-place", False) for w in [*xargs_fed_operands(run, files), *fed])
+    if cwd is None:
+        copies = run_copies(run, words)
+        out.extend((d, "copy", False) for d in (copies[1] if copies is not None else ()))
+    else:
+        out.extend((path, "copy", False) for path, _into in copy_landings(run, cwd, argv=words))
+    # `truncate` and `rm` are left out of the output table on purpose (`_LANDS_ELSEWHERE`, `_NON_WRITERS`), so their operands are read here.
+    if base == "truncate":
+        out.extend(
+            (w, "truncate", False)
+            for w in [*xargs_fed_operands(run, _truncate_operands(words)), *fed]
+        )
+    if base == "rm":
+        out.extend((w, "remove", False) for w in [*xargs_fed_operands(run, ops), *fed])
+    out.extend((w, how, False) for w, how in output_landings(run, words, cwd=cwd))
+    return out
+
+
+def write_records(cmd, cwd):
+    """Every file `cmd` may write, as `Write` records in walk order; `writes` is the `(path, how)` view of the same list.
+
+    `how` is one of: "redirect" and "append" (an output redirect, by its operator), "tee", "in-place" (`sed -i`, `perl -i`), "copy" (`cp`/`mv`/`install`/`ln`/`rsync`, placed the way the tool places it), "option" and "unread" (`output_landings`: a listed command's write option, `dd of=` among them, or any word of a command the tables do not list), "truncate" (an operand of `truncate`, its `-s`/`-r` values left out), "remove" (an operand of `rm`), "git" (a pathspec of `checkout`/`restore`/`rm`/`mv`/`reset`/`clean`), "interpreter" (a string target of a Python program's write call) and "unknown" (path "": a program this walk cannot read, `word` ""; or a word it cannot expand, `word` holding it with each unexpanded part an `_UNRESOLVED` marker and `index` its position in the run, None for a redirect target). A `{}` in a word of a command `find -exec` launched stands for find's starting points, and what an xargs feeds a tee, an in-place edit, a truncate or an rm is one of its operands (`xargs_fed_operands`, which over-reads the feed and never under-reads it). A descriptor duplication, `/dev/null` and its kin and a URL are left out; a redirect target and every reading of the run's words (`run_word_writes`) are listed as typed and, where bash expands them differently, as expanded (`redirect_targets`, `_Run.xargv`), each its own record with its own `word`.
+    """
+    analysis = _analyse(cmd)
+    redirects = analysis_redirects(analysis)
+    # A target also written by a truncating redirect elsewhere in the command is never read as kept: `echo a >> f; echo b > f` replaces `f`, and a reading that matches by target name alone cannot tell the two redirects apart, so it takes the safe side for a guard that flags a replacement (review f022c58e.1).
+    truncated = {target for op, target in redirects if op not in (">>", "&>>")}
+    appends = {target for op, target in redirects if op in (">>", "&>>")} - truncated
+    out: list[Write] = []
+    seen: set[tuple[str, str, str, bool, int]] = set()
+
+    def put(word, run, how, append=False):
+        if (
+            not word
+            or word in _NOT_A_FILE
+            or word.startswith("/dev/fd/")
+            or _LANDING_URL.match(word)
+        ):
+            return
+        index = _word_index(run, word)
+        # A WORD THE WALK CANNOT EXPAND IS UNKNOWN, NEVER DROPPED: `rm $(echo x)/y` writes a file no path here names, so it is an "unknown" record holding the word as the walk has it (each part it could not expand an `_UNRESOLVED` marker), for a guard to judge as a pattern or refuse. A guard that takes only the readings it names never sees one.
+        if _UNRESOLVED in word:
+            key = ("", "unknown", word, append, id(run))
+            if key not in seen:
+                seen.add(key)
+                out.append(Write("", "unknown", word, run, index, append))
+            return
+        starts = (
+            run.launch.starts if run.launch is not None and run.launch.launcher == "find" else ()
+        )
+        for named in starts if starts and "{}" in word else (word,):
+            placed = named
+            if not os.path.isabs(named):
+                directory = write_directory(run.cwd, cwd) if run.cwd is not None else ""
+                placed = os.path.join(cwd, directory, named)
+            record = Write(os.path.normpath(placed), how, named, run, index, append)
+            key = (record.path, how, named, append, id(run))
+            if key not in seen:
+                seen.add(key)
+                out.append(record)
+
+    for run in _every_run(analysis):
+        base = _base(run.name)
+        variants = (
+            (run.argv, run.xargv)
+            if run.xargv is not None and list(run.xargv) != list(run.argv)
+            else (run.argv,)
+        )
+        for target in redirect_targets(run):
+            if not re.match(r"^(\d+|-)$", target):
+                appending = target in appends
+                put(target, run, "append" if appending else "redirect", appending)
+        # A target the walk cannot expand is also an "unknown" record (`_UnknownTarget`), its index None: `> $F` may open any file, the script a later clause runs among them.
+        for target in getattr(run, "xwrites", ()):
+            marked = getattr(target, "marked", None)
+            if marked is not None:
+                appending = target in appends
+                key = ("", "unknown", marked, appending, id(run))
+                if key not in seen:
+                    seen.add(key)
+                    out.append(Write("", "unknown", marked, run, None, appending))
+        # The typed words and, where bash expands them differently, the expanded ones (`_Run.xargv`): `F=<path>; touch $F`, `sort -o $F` and `cp x $F` write `<path>`, which the typed `$F` never names. Each reading is `run_word_writes`', the one a guard with readings of its own (block_review_file_shell_write's words it cannot expand) asks of each of them.
+        untrusted = _untrusted_writer(run, cmd)
+        for words in variants:
+            for word, how, appending in run_word_writes(run, words, cwd):
+                put(word, run, how, appending)
+            # A writer at a path or under a shadowed name is an unlisted program (#c5a316c7): every word of it, an attached option value included, may be a file it writes. A tee keeps its tee reading beside this one.
+            if untrusted:
+                for word, how in output_landings(run, words, cwd=cwd, listed=False):
+                    put(word, run, how)
+        if base == "git":
+            for words in variants:
+                for word in _git_pathspecs(words):
+                    put(word, run, "git")
+        literals, unknown = _program_writes(run, cmd, cwd)
+        # The program-unknown record is suppressed only by an unknown record of THIS run (a word it could not expand already says it): one from an earlier run of the command is no reading of this program (review 0228ca2d.2).
+        if unknown and not any(w.how == "unknown" and w.run is run for w in out):
+            out.append(Write("", "unknown", "", run, None, False))
+        for word in literals:
+            put(word, run, "interpreter")
+    # Text the walk left unread at its nesting cap is a program it cannot read, recorded on the deepest run it reached (`not_fully_read`).
+    reached = list(_every_run(analysis))
+    if reached and not_fully_read(cmd):
+        out.append(Write("", "unknown", "", reached[-1], None, False))
+    return out
+
+
+def event_write_records(ev):
+    """`write_records` over a hook Event's command, computed once per Event and held on it; [] for an event with no command. A guard reads the records of the chain's one walk through this, as `hookio.Event.writes` serves the `(path, how)` view.
+
+    PER EVENT, NOT PER COMMAND TEXT, for `Event.writes`' reason: the parse is already memoized by the command string (`_analyse`), and what the records add reads the disk (whether a copy's destination is a directory, a script passed by path), so a memo keyed on the text would answer a long-lived process from a world that has since changed. The paths are placed from the payload's `cwd` when it carries one, else from the event's own directory.
+    """
+    held = getattr(ev, "_write_records", None)
+    if held is None:
+        cmd = ev.field("tool_input", "command")
+        held = write_records(cmd, ev.field("cwd") or ev.cwd) if cmd else []
+        ev._write_records = held
+    return held
+
+
+def writes(cmd, cwd):
+    """Every file `cmd` may write, as `(path, how)` in walk order, each pair once: the view of `write_records` for a caller that asks only where and how. `path` is absolute (relative words placed under `cwd` and the run's own `cd`); the `how` names and what each reading covers are `write_records`'."""
+    out: list[tuple[str, str]] = []
+    for record in write_records(cmd, cwd):
+        pair = (record.path, record.how)
+        if pair not in out:
+            out.append(pair)
+    return out

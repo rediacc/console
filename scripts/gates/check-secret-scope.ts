@@ -63,6 +63,7 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { type ControlCase, summarizeControls } from '../lib/controls.js';
 import { printTruncated } from '../lib/findings-report.js';
 import { envRoot } from '../lib/repo-root.js';
 import {
@@ -87,6 +88,61 @@ const ALLOWED = new Set([
 ]);
 
 const SECRET_RE = /secrets\.([A-Z0-9_]+)/g;
+
+/**
+ * ENVIRONMENT SECRETS. Operator ruling ASKED:2026-12-08T16:53Z moved the release workflows to
+ * `secrets.BWS_RELEASE_ACCESS_TOKEN`, an environment secret of `release` and `release-stable` (main
+ * only; release-stable has a reviewer). It is not an org secret, so it does not resolve to the empty
+ * string, but only a job that NAMES the environment can read it: the same name in a job without
+ * `environment:` is the empty string again and stays a finding. The exemption is per (name,
+ * environment) pair and per job, never per file.
+ */
+const ENV_SECRETS: Record<string, readonly string[]> = {
+  BWS_RELEASE_ACCESS_TOKEN: ['release', 'release-stable'],
+};
+
+/** The environment a job block names: `environment: x` or `environment:` + nested `name: x`. */
+function jobEnvironment(block: string[]): string | null {
+  for (let i = 0; i < block.length; i += 1) {
+    const m = /^ {4}environment:\s*(.*?)\s*$/.exec(block[i]);
+    if (!m) continue;
+    if (m[1]) return m[1].replace(/^['"]|['"]$/g, '');
+    for (let j = i + 1; j < block.length && /^ {5,}\S/.test(block[j]); j += 1) {
+      const n = /^\s+name:\s*(\S+)\s*$/.exec(block[j]);
+      if (n) return n[1].replace(/^['"]|['"]$/g, '');
+    }
+  }
+  return null;
+}
+
+/** Secret names read in `text` (comments already dropped) that are neither allowed nor environment-bound in their own job. */
+export function offendingNames(text: string): Set<string> {
+  const lines = text.split('\n');
+  const out = new Set<string>();
+  const jobsAt = lines.findIndex((l) => /^jobs:\s*$/.test(l));
+  const blocks: { env: string | null; lines: string[] }[] = [];
+  const head = jobsAt < 0 ? lines : lines.slice(0, jobsAt + 1);
+  blocks.push({ env: null, lines: head });
+  if (jobsAt >= 0) {
+    let cur: string[] | null = null;
+    for (const l of lines.slice(jobsAt + 1)) {
+      if (/^ {2}[A-Za-z0-9_-]+:\s*$/.test(l) || /^\S/.test(l)) {
+        if (cur) blocks.push({ env: jobEnvironment(cur), lines: cur });
+        cur = [];
+      }
+      if (cur) cur.push(l);
+    }
+    if (cur) blocks.push({ env: jobEnvironment(cur), lines: cur });
+  }
+  for (const b of blocks) {
+    for (const m of b.lines.join('\n').matchAll(SECRET_RE)) {
+      if (ALLOWED.has(m[1])) continue;
+      if (b.env !== null && ENV_SECRETS[m[1]]?.includes(b.env)) continue;
+      out.add(m[1]);
+    }
+  }
+  return out;
+}
 
 /**
  * ANTI-VACUITY FLOOR. This gate scans a directory; a glob that stops matching --
@@ -132,9 +188,7 @@ export function scan(dir: string): string[] {
       .split('\n')
       .filter((line) => !YAML_COMMENT_RE.test(line))
       .join('\n');
-    for (const m of code.matchAll(SECRET_RE)) {
-      if (!ALLOWED.has(m[1])) ids.add(`${f}:${m[1]}`);
-    }
+    for (const name of offendingNames(code)) ids.add(`${f}:${name}`);
   }
   return [...ids].sort((a, b) => Number(a > b) - Number(a < b));
 }
@@ -145,15 +199,9 @@ function readBaseline(): string[] {
 }
 
 function selftest(): number {
-  let n = 0;
-  let bad = 0;
+  const cases: ControlCase[] = [];
   const check = (label: string, ok: boolean, detail?: string) => {
-    n += 1;
-    if (ok) console.log(`  ok    ${label}`);
-    else {
-      bad += 1;
-      console.error(`  FAIL  ${label}${detail ? `: ${detail}` : ''}`);
-    }
+    cases.push({ name: label, ok, detail });
   };
 
   // The shared cases assert the guard itself behaves; importing them is what
@@ -180,12 +228,49 @@ function selftest(): number {
   check('the allowlist exempts GITHUB_TOKEN', ALLOWED.has('GITHUB_TOKEN'));
   check('the allowlist exempts the bootstrap', ALLOWED.has('BWS_ACCESS_TOKEN'));
 
-  if (n < 10) {
-    console.error(`FAIL  only ${n} control(s) ran; the battery is not being executed as written`);
-    bad += 1;
-  }
-  console.log(bad ? `FAIL: ${bad} of ${n} control(s) failed` : `${n} control(s) passed`);
-  return bad ? 1 : 0;
+  const wf = (envBlock: string) =>
+    `name: x\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n${envBlock}    steps:\n      - run: echo \${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}\n`;
+  check(
+    'a release-environment job may read the environment secret',
+    offendingNames(wf('    environment: release\n')).size === 0
+  );
+  check(
+    'a release-stable job (nested name form) may read it',
+    offendingNames(wf('    environment:\n      name: release-stable\n')).size === 0
+  );
+  // CONTROL: the same name in a job with no environment, or another one, is still refused, or the exemption would be per name.
+  check(
+    'CONTROL: the same name in a job without an environment is refused',
+    [...offendingNames(wf(''))].join() === 'BWS_RELEASE_ACCESS_TOKEN'
+  );
+  check(
+    'CONTROL: the same name under another environment is refused',
+    [...offendingNames(wf('    environment: staging\n'))].join() === 'BWS_RELEASE_ACCESS_TOKEN'
+  );
+  check(
+    'CONTROL: an environment job does not cover a sibling job without one',
+    [
+      ...offendingNames(
+        wf('    environment: release\n') +
+          '  other:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}\n'
+      ),
+    ].join() === 'BWS_RELEASE_ACCESS_TOKEN'
+  );
+  check(
+    'CONTROL: an org secret under the release environment is still refused',
+    [
+      ...offendingNames(
+        'jobs:\n  d:\n    environment: release\n    steps:\n      - run: ${{ secrets.OTHER_THING }}\n'
+      ),
+    ].join() === 'OTHER_THING'
+  );
+
+  check(
+    'the battery ran as written (at least 10 controls before this one)',
+    cases.length >= 10,
+    `only ${cases.length} control(s) ran; the battery is not being executed as written`
+  );
+  return summarizeControls(cases);
 }
 
 function main(): number {

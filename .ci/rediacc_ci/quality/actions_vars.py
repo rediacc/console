@@ -49,6 +49,18 @@ WHY `.ci/config/` AND NOT `.ci/policy/`, by `secret_supply.py`'s reasoning, whic
 WHAT A GREEN DOES NOT CLAIM. It does not talk to GitHub, so it cannot see a variable that exists in the org settings with no reader; the deletion of those is an operator action recorded in the plan. It does not know whether a Bitwarden value is correct, only that the name resolves. It sees `console`'s workflows only, not a submodule's.
 
 Exit 1 on any finding or refusal, 2 on a failed control.
+
+---- gate ----
+step: GitHub Actions variables
+needs: none
+lane: quality-security
+selftest: true
+why: every vars.NAME a workflow reads must be declared in .ci/config/actions-vars.json
+     and every declaration must still be read, so no workflow depends on a GitHub
+     variable without the file saying why. Only the FIRST line of this field
+     survives the parser. The secrets arm allows the bootstrap token named in
+     secret-supply.json and the runner-minted GITHUB_TOKEN, nothing else.
+---- end gate ----
 """
 
 from __future__ import annotations
@@ -180,7 +192,7 @@ def evaluate_vars(spec, vars_reads, jobs, vault: set[str]) -> list[str]:
     # 1. FORWARD
     findings.extend(
         "UNDECLARED %s reads vars.%s, and %s has no entry for it. The ruling is that no "
-        "workflow depends on a GitHub variable: seed the value into ci-shared, refresh the "
+        "workflow depends on a GitHub variable: seed the value into the `release` project, refresh the "
         "map, and read it through ./.github/actions/bws-secrets instead. If you got here by "
         "DELETING the entry, the read is still there -- trimming the file is not a way past "
         "the gate." % (_where(read), read.name, SPEC_REL)
@@ -257,7 +269,7 @@ def evaluate_vars(spec, vars_reads, jobs, vault: set[str]) -> list[str]:
             twin = entry.get("bws") or name
             if twin not in vault:
                 findings.append(
-                    "FALSE MIGRATION %s: kind `migrated` names the ci-shared twin %s, and %s "
+                    "FALSE MIGRATION %s: kind `migrated` names the release twin %s, and %s "
                     "does not hold it. Seed it and run scripts/ops/bws-map-refresh.py first."
                     % (name, twin, MAP_REL)
                 )
@@ -289,7 +301,7 @@ def evaluate_secrets(secrets_reads, bootstrap: set[str]) -> list[str]:
     allowed = bootstrap | RUNNER_MINTED
     return [
         "GITHUB SECRET %s reads secrets.%s. The only GitHub secrets allowed are the bootstrap "
-        "ruling in %s (%s) and the runner-minted %s. Seed the value into ci-shared and fetch "
+        "ruling in %s (%s) and the runner-minted %s. Seed the value into the `release` project and fetch "
         "it through ./.github/actions/bws-secrets."
         % (
             _where(read),
@@ -723,4 +735,7 @@ def selftest() -> bool:
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse("check_actions_vars.py", sys.argv[1:], switches=("--selftest",))
     raise SystemExit(main(sys.argv[1:]))

@@ -321,7 +321,7 @@ def test_the_shim_check_can_fail(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(diff.paths, "repo_root", lambda: tmp_path)
     good = (
         '#!/bin/bash\nset -euo pipefail\nPYTHONPATH="$(dirname "${BASH_SOURCE[0]}")/../..${PYTHONPATH:+:$PYTHONPATH}" '
-        'exec python3 -m rediacc_ci.infra.ci_stop_elite "$@"\n'
+        'exec python3 -P -m rediacc_ci.infra.ci_stop_elite "$@"\n'
     )
     path = tmp_path / "x.sh"
     path.write_text(good, encoding="utf-8")
@@ -332,6 +332,9 @@ def test_the_shim_check_can_fail(tmp_path, monkeypatch) -> None:
     path.chmod(0o755)
     path.write_text(good + "echo more\n", encoding="utf-8")
     assert "effective lines" in (diff.shim_problem("x.sh") or "")
+    # Without -P the caller's folder is searched before Python's own library.
+    path.write_text(good.replace(" -P ", " "), encoding="utf-8")
+    assert "not the shim form" in (diff.shim_problem("x.sh") or "")
     path.write_text(good.replace("ci_stop_elite", "no_such_module"), encoding="utf-8")
     assert "does not import" in (diff.shim_problem("x.sh") or "")
     path.write_text(good.replace("infra.ci_stop_elite", "paths"), encoding="utf-8")

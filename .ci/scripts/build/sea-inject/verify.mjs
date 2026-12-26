@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { Buffer } from 'node:buffer';
+import crypto from 'node:crypto';
 /**
  * Post-injection integrity gate. Re-parses the injected binary from scratch,
  * locates the embedded NODE_SEA_BLOB by the SAME path node's runtime uses for
@@ -18,8 +20,6 @@
  *   node verify.mjs <binary> <blob> --sentinel-fuse <fuse>
  */
 import fs from 'node:fs';
-import crypto from 'node:crypto';
-import { Buffer } from 'node:buffer';
 import { detectFormat } from './index.mjs';
 
 const CHUNK = 8 * 1024 * 1024;

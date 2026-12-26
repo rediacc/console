@@ -6,7 +6,8 @@ agent/plans/PLAN-stop-hook-retro-20260924.md section 8 (boxes R20260924.11 to R.
             ordinary open-items check then enforces; a tracked item leased to a worker gets a
             `dispatched` row; a ticked one gets a `saved` row with the plan's task counts.
   brief     `worklist.py --retro-brief <me> <band>`: the Plan agent's prompt, carrying `#<item>`
-            so the P2.2 auto-lease links the item to that agent.
+            so the P2.2 auto-lease links the item to that agent, and ending with the guard chain
+            and gate report of wl_hookreport (PLAN-tooling-code-reduction.md CR8).
 
 THE LEDGER HELPERS ARE NOT COPIED HERE. They live in `.claude/hooks/context/ctx_budget.py`, which the band notice already imports, and this module loads that file by path on first use. Loading it lazily keeps this module importable from a stop directory copied without its `context/` sibling (the LKG snapshot, the post-edit check's copies), where every caller already treats a missing ledger as nothing to do.
 
@@ -21,6 +22,7 @@ import json
 import pathlib
 import re
 
+import wl_hookreport
 import worklist_messages as M
 
 _CTX_PATH = pathlib.Path(__file__).resolve().parents[1] / "context" / "ctx_budget.py"
@@ -160,6 +162,26 @@ def _jsonl_since(path, since):
     return out
 
 
+def _ledger_since(legacy, since, root=None):
+    """The rows of a stop-hook ledger newer than `since`, from its old path beside the worklist and its ledger directory (wl_store.ledger_paths, R20261117.8), each row once, in time order."""
+    import wl_store
+
+    rows = []
+    for path in wl_store.ledger_paths(legacy, root):
+        rows.extend(_jsonl_since(path, since))
+    return sorted(rows, key=_stamp_of)
+
+
+def _ledger_shown(legacy, root=None):
+    """The ledger path the brief names: the ledger directory's, with the old path as the home of older rows."""
+    import wl_store
+
+    paths = wl_store.ledger_paths(legacy, root)
+    if len(paths) == 1:
+        return str(paths[0])
+    return "%s (rows from before the move are in %s)" % (paths[1], paths[0])
+
+
 def _lines(rows, render):
     if not rows:
         return "  (none)"
@@ -239,7 +261,7 @@ def brief(worklist, root, me8, band, item):
     admitlog = pathlib.Path(str(wl) + ".admissions-%s.jsonl" % me8)
     ticklog = wl.with_suffix(".tick-refusals-%s.jsonl" % me8)
     hintlog = pathlib.Path(root) / "agent" / "ledgers" / "hint-proposals.jsonl"
-    return M.RETRO_BRIEF % {
+    text = M.RETRO_BRIEF % {
         "me8": me8,
         "band": band,
         "date": date,
@@ -248,32 +270,37 @@ def brief(worklist, root, me8, band, item):
         "transcript": ordered.get("transcript") or "(not recorded)",
         "from_off": from_off,
         "to_off": to_off,
-        "blocklog": blocklog,
-        "blocks": _block_counts(_jsonl_since(blocklog, since)),
+        "blocklog": _ledger_shown(blocklog, root),
+        "blocks": _block_counts(_ledger_since(blocklog, since, root)),
         "hints": _lines(
             [r for r in _jsonl_since(hintlog, since) if str(r.get("by") or "")[:8] == me8],
             lambda r: "%s %s" % (_stamp_of(r), r.get("text")),
         ),
-        "judgelog": judgelog,
+        "judgelog": _ledger_shown(judgelog, root),
         "judge": _lines(
-            _jsonl_since(judgelog, since),
+            _ledger_since(judgelog, since, root),
             lambda r: (
                 "%s %s: %s" % (_stamp_of(r), r.get("verdict"), r.get("reason") or r.get("error"))
             ),
         ),
-        "admitlog": admitlog,
+        "admitlog": _ledger_shown(admitlog, root),
         "admit": _lines(
-            _jsonl_since(admitlog, since),
+            _ledger_since(admitlog, since, root),
             lambda r: (
                 "%s %s %s" % (_stamp_of(r), r.get("families"), " | ".join(r.get("spans") or []))
             ),
         ),
-        "ticklog": ticklog,
+        "ticklog": _ledger_shown(ticklog, root),
         "ticks": _lines(
-            _jsonl_since(ticklog, since),
+            _ledger_since(ticklog, since, root),
             lambda r: (
                 "%s #%s %s: %s" % (_stamp_of(r), r.get("id"), r.get("why"), r.get("evidence"))
             ),
         ),
         "boxes": box_census(root),
     }
+    # The guard and gate report (agent/plans/PLAN-tooling-code-reduction.md CR8, D6): which guards never fire, fire unconfirmed, overlap or run slow, and which gates never fail, read from the checkout running the guard chains. Evidence for the ranking, appended after the format so the template stays one file.
+    return "%s\nEVIDENCE, the guard chain and gate report to rank against:\n%s\n" % (
+        text,
+        wl_hookreport.retro_section(),
+    )

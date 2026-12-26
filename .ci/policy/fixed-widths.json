@@ -18,14 +18,6 @@
     },
     {
       "file": ".ci/rediacc_ci/ci/budget_report.py",
-      "match": "VARIANT_LOG_WORKERS = 8",
-      "width": 8,
-      "kind": "io",
-      "limit": "GitHub REST API job-log downloads, under GitHub's secondary rate limits on concurrent requests",
-      "reason": "Concurrent job-log downloads from the GitHub REST API for the lane-budget variant sample (about 440 logs); the width bounds requests in flight against GitHub, not local cores."
-    },
-    {
-      "file": ".ci/rediacc_ci/ci/budget_report.py",
       "match": "ARTIFACT_DOWNLOAD_WORKERS = 8",
       "width": 8,
       "kind": "io",
@@ -39,6 +31,14 @@
       "kind": "io",
       "limit": "GitHub REST API job-list reads, under GitHub's secondary rate limits on concurrent requests",
       "reason": "Each sampled run's jobs are listed by a paged gh api call; fetched in parallel so budget-freshness fits its cap under load. The width bounds requests in flight against GitHub, not local cores."
+    },
+    {
+      "file": ".ci/rediacc_ci/ci/budget_report.py",
+      "match": "VARIANT_LOG_WORKERS = 8",
+      "width": 8,
+      "kind": "io",
+      "limit": "GitHub REST API job-log downloads, under GitHub's secondary rate limits on concurrent requests",
+      "reason": "Concurrent job-log downloads from the GitHub REST API for the lane-budget variant sample (about 440 logs); the width bounds requests in flight against GitHub, not local cores."
     },
     {
       "file": ".ci/rediacc_ci/ci/gate_ledger.py",
@@ -57,6 +57,14 @@
       "reason": "Parallel server-side CopyObject calls during the R2 release promote; the copies move no bytes through the runner, so the width bounds request concurrency against R2, not CPU or bandwidth."
     },
     {
+      "file": ".ci/rediacc_ci/core/bao_env.py",
+      "match": "concurrent.futures.ThreadPoolExecutor(max_workers=8)",
+      "width": 8,
+      "kind": "io",
+      "limit": "the self-hosted OpenBao server's HTTP API, one read request per mapped name (about 300)",
+      "reason": "Concurrent reads of about 300 secret names when the map is compared with OpenBao; each worker waits on the server, so the width bounds the requests in flight against that one server, not local cores."
+    },
+    {
       "file": ".ci/rediacc_ci/deploy/simulate_promotion.py",
       "match": "COPY_PARALLELISM = 16",
       "width": 16,
@@ -73,12 +81,36 @@
       "reason": "Parallel object deletes against the R2 API while a retired bucket is emptied; the width bounds requests in flight against Cloudflare, not local cores. Lowered from 16 to 4 after the live retire runs met HTTP 429 from Cloudflare."
     },
     {
+      "file": ".ci/rediacc_ci/ops/d1_relocate.py",
+      "match": "ThreadPoolExecutor(max_workers=2)",
+      "width": 2,
+      "kind": "io",
+      "limit": "Cloudflare D1 HTTP API, one reader per database",
+      "reason": "The verification reads the source and the target database at the same time, one thread each, so the fence on the source stands half as long; the width is the number of databases, not of local cores."
+    },
+    {
+      "file": ".ci/rediacc_ci/ops/guide_links.py",
+      "match": "ThreadPoolExecutor(SITES_AT_ONCE)",
+      "width": 4,
+      "kind": "io",
+      "limit": "government web sites named by the business guide, one request at a time for each site",
+      "reason": "Four sites are asked at a time in the weekly link check; the workers wait on slow public offices, so the width bounds how many of them are asked at once, not local cores."
+    },
+    {
       "file": ".ci/rediacc_ci/security/audit.py",
       "match": "FETCH_PARALLELISM = 8",
       "width": 8,
       "kind": "io",
       "limit": "GitHub REST API via gh api, under GitHub's secondary rate limits on concurrent requests",
       "reason": "Eight concurrent `gh api` calls (the `xargs -P 8` of audit.sh:125): every worker waits on a GitHub API response, so the width bounds requests in flight against GitHub, not local cores."
+    },
+    {
+      "file": ".ci/rediacc_ci/testrun/onprem_suites/writeback.py",
+      "kind": "fixture",
+      "limit": "none; the race scenario needs exactly two concurrent writers",
+      "match": "concurrent.futures.ThreadPoolExecutor(max_workers=2)",
+      "reason": "The racing_pushes_keep_both_edits scenario submits exactly two operations (a served create and a laptop edit) and asserts that both survive; the count is the scenario, not a width, and a wider pool would change nothing.",
+      "width": 2
     },
     {
       "file": "packages/www/scripts/check-tutorial-caption-sync.ts",

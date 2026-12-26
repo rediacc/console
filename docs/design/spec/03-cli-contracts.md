@@ -573,7 +573,7 @@ bucket is restored but marked stale, and the first derived-machine verification 
 - Flags (today's): `--dry-run`, `--certs-only`, `--archives-only`, `--refs-only`,
 `--purge-archived`, `--grace-days <n>`.
 - Idempotency: convergent.
-- Gate: A. MCP: mcp(write, idempotent; excludeOptions: purge-archived).
+- Gate: A. MCP: mcp(write, destructive, idempotent; excludeOptions: purge-archived). Destructive because a run deletes expired certificates, archives and dangling refs from the config file (amended 2026-11-26).
 
 #### `config edit` (NEW)
 - Help: `Open the active config in your editor, with locking and validation.`
@@ -1201,6 +1201,11 @@ worked example); no strategy configured → 5 pointing at `backup strategy set`.
 - Idempotency: nothing running = no-op 0.
 - Gate: A. MCP: mcp(write, idempotent).
 
+#### `backup toc-key sync`
+- Help: `Install the backup table-of-contents public key on a machine.`
+- Idempotency: the same key installed twice leaves the same state.
+- Gate: A. MCP: mcp(write, destructive, idempotent). Destructive because `--replace` overwrites the key already installed and the previous key is not kept (amended 2026-11-26).
+
 #### `backup list [artifact-ref] --machine <m> | --storage <s>`
 - Help: `List backup artifacts on a machine or storage.`
 - Args: optional `repo[:tag][@place]` filter (§3.1). Flags: exactly one of
@@ -1795,8 +1800,7 @@ Plus the four registration/regeneration duties:
 7. **`DOMAIN_MODULES`** — any new top-level domain needs an entry, or the plane gate hard-fails.
 8. **`PROXY_EXCLUSIONS`** — re-key it (every rename silently breaks a key and makes the
 command proxyable), and give every new machine-plane leaf a proxy verdict plus a user-facing refusal reason. **`DETACH_EXCLUSIONS` (R-P4-2v2) is its sibling with the same failure mode** — key it by the NEW tree's paths from birth; a stale key silently makes a command detachable.
-9. **i18n** (`packages/cli/src/i18n/locales/*/cli.json`) — a moved command whose key moves in
-`en/cli.json` needs all 13 locales moved in lockstep, or `descriptionKey` silently goes `null` (§4.9). Keep English descriptions unique per leaf.
+9. **i18n** (`packages/cli/src/i18n/locales/en/cli.json`, the only language of rdc): a moved command moves its key in the same commit, or `descriptionKey` silently goes `null` (§4.9). Keep English descriptions unique per leaf.
 
 ### 8.4 Housekeeping found in passing
 
@@ -1957,7 +1961,7 @@ same-home no-op added. New `command-metadata` entry (was absent) with `grandGuar
 - **#22** (config-side): `removeClusterFromStore` now clears `state.clusters` as well as
 `resources.clusters` (was orphaning state after destroy and poisoning same-name recreate with a stale memberIds ledger). Test added.
 - **SKIP_MACHINE_ACTIVATION teaching error**: the license-issuance/activation failure message
-now names `REDIACC_SKIP_MACHINE_ACTIVATION=1` as the dev/test escape.
+named the activation-skip switch as the dev/test escape when it was written; the switch has since been retired and no code names it.
 
 ### Declared debt added by w2b so far
 
@@ -1981,7 +1985,7 @@ Gate state at the w2b-2 checkpoint: tsc **0/0**; `check:ci-cli-contract` **up-to
 **Batch A — repo up / down.** Positional `[ref]` (single) or `--all --machine <m>` (batch); a bare `up`/`down` with neither is exit 2. `repo mount` folds into **`repo up --no-start`** (dispatches `repository_mount`) and `repo unmount` into **`repo down --unmount`**; `commands/repo-volume.ts`, `CMD.REPO_MOUNT/UNMOUNT` and both metadata entries are deleted. `--detach` →
 **`--no-wait`** (Commander negated option: read `options.wait === false`; the `--no-start` twin reads `options.start === false`). Snapshot reverts: plane-coverage 162→**160**, machine 93→**91**, machineNonInteractive 89→**87**, shared `proxyCapableCommands().length` 82→**80**.
 
-**Batch B — the config-local resolver (a NEW seam) + branching/tunnel/diff.** `resolveRefLocal` (`services/addressing/resolve-machine.ts`) + `resolveRepoRefLocal` (`utils/repo-target.ts`) do §2.3 steps 1-2 ONLY (parse + family/tag; exit 2 / exit 5) with **no placement or machine derivation, so they never exit 12**. `repo secret {get,list,set,unset}` and `repo branch` route through
+**Batch B — the config-local resolver (a NEW seam) + branching/tunnel/diff.** `resolveRefLocal` (`services/addressing/resolve-machine.ts`) + `resolveRepoRefLocal` (`utils/repo-ref-local.ts`) do §2.3 steps 1-2 ONLY (parse + family/tag; exit 2 / exit 5) with **no placement or machine derivation, so they never exit 12**. `repo secret {get,list,set,unset}` and `repo branch` route through
 it. Rationale (a correctness fix, not a style choice): those verbs read/write the CONFIG only and never dispatch to a machine, so forcing the full derived-machine resolution would refuse them on a repo whose datastore is merely **detached** or not yet reconciled. `repo checkout` also fixed: its `<commit-or-branch-ref>` positional is NOT a repo family, so the machine now derives
 from the **source family** (`--from`, else the commit's base), not from the positional. Also converted: `repo commit`/`log`(`--json` deleted)/`merge`, `repo tunnel` (refuses a k8s-placed repo: no kubernetes tunnel in v1), `repo diff` (`--json` deleted, `--base <ref>` kept).
 

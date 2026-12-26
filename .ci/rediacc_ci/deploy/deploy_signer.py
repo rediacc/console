@@ -7,9 +7,9 @@ THE TARGETS (agent/plans/PLAN-enterprise-isolation.md, Design "Signers" and "Sco
 
 THE CONFIG. `workers/signer/wrangler.template.toml` is rendered into the gitignored `workers/signer/.generated/wrangler.<target>.toml`. A token left unrendered, a route, a workers.dev host or a preview URL, a Worker name other than the target's, or the private key's name anywhere in the rendered text refuses the run before any credential is read: the signer has no route, and the key arrives only as a secret. The control database's id is looked up with `wrangler d1 list --json`; a missing control database refuses the run and names it, because creating and migrating it belongs to `enterprise add` and the live boxes, not to a deploy.
 
-THE KEY. `ACCOUNT_ED25519_PRIVATE_KEY` and `ACCOUNT_ED25519_PUBLIC_KEY` are read from the environment (a Bitwarden profile binds them) and reach wrangler only as the JSON document on the stdin of `wrangler secret bulk`. No value is ever put in argv, printed, written to the record or carried by an exception: every line of wrangler output this module prints is first redacted of both values, and a missing value is refused by its name alone.
+THE KEY. `ACCOUNT_ED25519_PRIVATE_KEY` and `ACCOUNT_ED25519_PUBLIC_KEY` are read from the environment (a Bitwarden profile binds them) and reach wrangler only as the JSON document on the stdin of `wrangler secret bulk`. No value is ever put in argv, printed, written to the record or carried by an exception: every line of wrangler output this module prints is first redacted of both key values and of the executor-certificate root when this deploy pushes one, and a missing value is refused by its name alone.
 
-THE ORDER. `wrangler deploy`, whose `Current Version ID:` line is captured; then `wrangler secret bulk`; then the verification: `wrangler secret list --format json` must name exactly the two key names, so a signer never runs with an extra secret or without its key. A list that misses a key name (and names nothing else) is pushed again and re-read, `SECRET_SETTLE_S` apart, up to `SECRET_PUSHES` pushes, because one read straight after a push is not proof the push failed; an extra name is refused at once. The signer answers no internet request, so its `probe()` RPC is proven by its callers over their binding (live box V1, `./run.sh enterprise proof signer --bench`), not here.
+THE ORDER. `wrangler deploy`, whose `Current Version ID:` line is captured; then `wrangler secret bulk`; then the verification: `wrangler secret list --format json` must name exactly the two key names and, when this deploy pushed one, the executor-certificate root `EXECUTOR_CERT_ROOT` (read from bws `EXECUTOR_CERT_ROOT_<TARGET>`, `cert_root_name`; an unbound name pushes none and admits the root an earlier deploy put) and the ML-DSA-65 signing seed `ACCOUNT_MLDSA65_SEED` (read from the store's `SIGNER_MLDSA65_SEED_<TARGET>`, `mldsa_seed_name`, base64 of 32 bytes, agent/plans/PLAN-post-quantum.md cutover step 2; unbound admits the one an earlier deploy put the same way), so a signer never runs with an extra secret or without its key. A list that misses a key name (and names nothing else) is pushed again and re-read, `SECRET_SETTLE_S` apart, up to `SECRET_PUSHES` pushes, because one read straight after a push is not proof the push failed; an extra name is refused at once. The signer answers no internet request, so its `probe()` RPC is proven by its callers over their binding (live box V1, `./run.sh enterprise proof signer --bench`), not here.
 
 THE WRANGLER. Every call runs from `workers/signer`, whose own lockfile pins wrangler (`npm ci --prefix workers/signer` installs it), with `--config` naming the rendered file; wrangler resolves `main` relative to the config.
 
@@ -23,6 +23,8 @@ THE RECORD. `--record PATH` writes JSON: target, worker, region, config, version
 from __future__ import annotations
 
 import argparse
+import base64
+import binascii
 import dataclasses
 import io
 import json
@@ -37,7 +39,7 @@ import typing
 
 from rediacc_ci import paths
 from rediacc_ci.core import wrangler
-from rediacc_ci.enterprise import control_db, proof, registry
+from rediacc_ci.enterprise import configs, control_db, proof, registry
 from rediacc_ci.housekeeping import cf_leftovers
 from rediacc_ci.ops import bench_production
 
@@ -51,6 +53,12 @@ GENERATED_DIR = ".generated"
 PRIVATE_KEY = "ACCOUNT_ED25519_PRIVATE_KEY"
 PUBLIC_KEY = "ACCOUNT_ED25519_PUBLIC_KEY"
 SECRET_NAMES = (PRIVATE_KEY, PUBLIC_KEY)
+# The executor-certificate root (docs/DESIGN-EXECUTOR-SIGNER.md): the Worker secret, read from bws `EXECUTOR_CERT_ROOT_<TARGET>`.
+CERT_ROOT_VAR = "EXECUTOR_CERT_ROOT"
+# The ML-DSA-65 signing seed (agent/plans/PLAN-post-quantum.md S6, cutover step 2): the Worker secret, base64 32 bytes, read from the store's `SIGNER_MLDSA65_SEED_<TARGET>`. A signer holds it beside the Ed25519 pair from cutover step 2 to step 6.
+MLDSA_SEED_VAR = "ACCOUNT_MLDSA65_SEED"
+# The ML-DSA-65 seed of the executor-certificate root (agent/plans/PLAN-post-quantum.md): the Worker secret, base64 32 bytes, read from the store's `SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_<TARGET>`; an unbound name pushes none and keeps the one an earlier deploy put.
+ROOT_MLDSA_SEED_VAR = "EXECUTOR_CERT_ROOT_MLDSA65_SEED"
 # The Bitwarden profile a local run binds the two keys and the Cloudflare token under (added by box S4).
 PROFILE = "deploy-signer"
 
@@ -217,8 +225,11 @@ def config_refusals(text: str, target: Target) -> list[str]:
     leftover = sorted(set(TOKEN_RE.findall(text)))
     if leftover:
         reasons.append("unrendered token(s): %s" % ", ".join(leftover))
-    if PRIVATE_KEY in text:
-        reasons.append("%s is named in the config; the key is a secret only" % PRIVATE_KEY)
+    reasons.extend(
+        "%s is named in the config; the key is a secret only" % name
+        for name in (PRIVATE_KEY, MLDSA_SEED_VAR, ROOT_MLDSA_SEED_VAR)
+        if name in text
+    )
     try:
         doc = tomllib.loads(text)
     except tomllib.TOMLDecodeError as exc:
@@ -271,6 +282,108 @@ def secret_bulk_argv(config: pathlib.Path) -> list[str]:
 
 def secret_list_argv(config: pathlib.Path) -> list[str]:
     return [*wrangler.ARGV, "secret", "list", "--format", "json", "--config", str(config)]
+
+
+def cert_root_name(target_key: str) -> str:
+    """The bws name a target's executor-certificate root is read from: `EXECUTOR_CERT_ROOT_BENCH_EU` for `bench-eu`."""
+    return "%s_%s" % (CERT_ROOT_VAR, target_key.upper().replace("-", "_"))
+
+
+def cert_root_value(name: str) -> str:
+    """The root bound under a target's name in the environment, "" when unbound; each name is read literally, so the env registry lists exactly these."""
+    reads = {
+        "EXECUTOR_CERT_ROOT_EU": os.environ.get("EXECUTOR_CERT_ROOT_EU"),
+        "EXECUTOR_CERT_ROOT_US": os.environ.get("EXECUTOR_CERT_ROOT_US"),
+        "EXECUTOR_CERT_ROOT_ASIA": os.environ.get("EXECUTOR_CERT_ROOT_ASIA"),
+        "EXECUTOR_CERT_ROOT_BENCH_EU": os.environ.get("EXECUTOR_CERT_ROOT_BENCH_EU"),
+        "EXECUTOR_CERT_ROOT_BENCH_US": os.environ.get("EXECUTOR_CERT_ROOT_BENCH_US"),
+        "EXECUTOR_CERT_ROOT_BENCH_ASIA": os.environ.get("EXECUTOR_CERT_ROOT_BENCH_ASIA"),
+    }
+    if name not in reads:
+        raise RefusedError("no executor certificate root is registered under the name %s" % name)
+    return (reads[name] or "").strip()
+
+
+def mldsa_seed_name(target_key: str) -> str:
+    """The store name a target's ML-DSA-65 signing seed is read from: `SIGNER_MLDSA65_SEED_BENCH_EU` for `bench-eu`."""
+    return "SIGNER_MLDSA65_SEED_%s" % target_key.upper().replace("-", "_")
+
+
+def _checked_seed(name: str, value: str) -> str:
+    """A bound seed must be the base64 of 32 bytes; the error names the variable and never the value."""
+    value = value.strip()
+    if value:
+        try:
+            raw = base64.b64decode(value, validate=True)
+        except (binascii.Error, ValueError):
+            raw = b""
+        if len(raw) != 32:
+            raise RefusedError("%s is not the base64 of a 32-byte ML-DSA-65 seed" % name)
+    return value
+
+
+def mldsa_seed_value(name: str) -> str:
+    """The seed bound under a target's name in the environment, "" when unbound; each name is read literally, so the env registry lists exactly these. A bound value must be the base64 of 32 bytes."""
+    reads = {
+        "SIGNER_MLDSA65_SEED_EU": os.environ.get("SIGNER_MLDSA65_SEED_EU"),
+        "SIGNER_MLDSA65_SEED_US": os.environ.get("SIGNER_MLDSA65_SEED_US"),
+        "SIGNER_MLDSA65_SEED_ASIA": os.environ.get("SIGNER_MLDSA65_SEED_ASIA"),
+        "SIGNER_MLDSA65_SEED_BENCH_EU": os.environ.get("SIGNER_MLDSA65_SEED_BENCH_EU"),
+        "SIGNER_MLDSA65_SEED_BENCH_US": os.environ.get("SIGNER_MLDSA65_SEED_BENCH_US"),
+        "SIGNER_MLDSA65_SEED_BENCH_ASIA": os.environ.get("SIGNER_MLDSA65_SEED_BENCH_ASIA"),
+    }
+    if name not in reads:
+        raise RefusedError("no ML-DSA-65 signing seed is registered under the name %s" % name)
+    return _checked_seed(name, reads[name] or "")
+
+
+def root_mldsa_seed_name(target_key: str) -> str:
+    """The store name a target's executor-certificate root ML-DSA-65 seed is read from: `SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_BENCH_EU` for `bench-eu`."""
+    return "SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_%s" % target_key.upper().replace("-", "_")
+
+
+def root_mldsa_seed_value(name: str) -> str:
+    """The root seed bound under a target's name in the environment, "" when unbound; each name is read literally, so the env registry lists exactly these. A bound value must be the base64 of 32 bytes."""
+    reads = {
+        "SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_EU": os.environ.get(
+            "SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_EU"
+        ),
+        "SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_US": os.environ.get(
+            "SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_US"
+        ),
+        "SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_ASIA": os.environ.get(
+            "SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_ASIA"
+        ),
+        "SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_BENCH_EU": os.environ.get(
+            "SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_BENCH_EU"
+        ),
+        "SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_BENCH_US": os.environ.get(
+            "SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_BENCH_US"
+        ),
+        "SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_BENCH_ASIA": os.environ.get(
+            "SIGNER_EXECUTOR_ROOT_MLDSA65_SEED_BENCH_ASIA"
+        ),
+    }
+    if name not in reads:
+        raise RefusedError("no executor-root ML-DSA-65 seed is registered under the name %s" % name)
+    return _checked_seed(name, reads[name] or "")
+
+
+def secrets_settled(
+    names: list[str], *, with_root: bool, with_mldsa: bool = False, with_root_mldsa: bool = False
+) -> bool:
+    """The secret list a signer must hold: exactly the key pair, plus the certificate root, the ML-DSA-65 seed and the root ML-DSA-65 seed when this deploy pushed them; a deploy without one keeps the one an earlier deploy put."""
+    if len(set(names)) != len(names):
+        return False
+    required = set(SECRET_NAMES)
+    kept: set[str] = set()
+    for pushed, name in (
+        (with_root, CERT_ROOT_VAR),
+        (with_mldsa, MLDSA_SEED_VAR),
+        (with_root_mldsa, ROOT_MLDSA_SEED_VAR),
+    ):
+        (required if pushed else kept).add(name)
+    return required <= set(names) <= required | kept
 
 
 def rollback_command(config_rel: str, version: str) -> str:
@@ -378,7 +491,13 @@ def deploy(
 
     private_key = env.get(PRIVATE_KEY, "")
     public_key = env.get(PUBLIC_KEY, "")
-    redact = Redactor([private_key, public_key])
+    root_name = cert_root_name(target_key)
+    cert_root = cert_root_value(root_name)
+    seed_name = mldsa_seed_name(target_key)
+    mldsa_seed = mldsa_seed_value(seed_name)
+    root_seed_name = root_mldsa_seed_name(target_key)
+    root_mldsa_seed = root_mldsa_seed_value(root_seed_name)
+    redact = Redactor([private_key, public_key, cert_root, mldsa_seed, root_mldsa_seed])
 
     def say(text: str) -> None:
         if text:
@@ -460,7 +579,30 @@ def deploy(
     else:
         say("Rollback: unknown (the deployments list could not be read before this deploy)")
 
-    document = json.dumps({PRIVATE_KEY: private_key, PUBLIC_KEY: public_key})
+    secrets = {PRIVATE_KEY: private_key, PUBLIC_KEY: public_key}
+    if cert_root:
+        secrets[CERT_ROOT_VAR] = cert_root
+    else:
+        say(
+            "%s is unbound, so no executor certificate root is pushed and %s keeps the one an earlier deploy put (none: every certifyExecutorKey call is refused SIGNER_CERT_ROOT_UNSET)."
+            % (root_name, target.worker)
+        )
+    if mldsa_seed:
+        secrets[MLDSA_SEED_VAR] = mldsa_seed
+    else:
+        say(
+            "%s is unbound, so no ML-DSA-65 seed is pushed and %s keeps the one an earlier deploy put (none: probe reports mldsaPublicKeyId null and every ML-DSA-65 call is refused SIGNER_ALG_UNAVAILABLE)."
+            % (seed_name, target.worker)
+        )
+    if root_mldsa_seed:
+        secrets[ROOT_MLDSA_SEED_VAR] = root_mldsa_seed
+    else:
+        say(
+            "%s is unbound, so no executor root ML-DSA-65 seed is pushed and %s keeps the one an earlier deploy put (none: no ML-DSA-65 executor certificate is issued)."
+            % (root_seed_name, target.worker)
+        )
+    document = json.dumps(secrets)
+    want = sorted(secrets)
 
     def push(attempt: int) -> None:
         res = run(secret_bulk_argv(config), signer_dir, document)
@@ -485,7 +627,14 @@ def deploy(
     push(pushes)
     names = listed()
     while (
-        names != sorted(SECRET_NAMES) and set(names) <= set(SECRET_NAMES) and pushes < SECRET_PUSHES
+        not secrets_settled(
+            names,
+            with_root=bool(cert_root),
+            with_mldsa=bool(mldsa_seed),
+            with_root_mldsa=bool(root_mldsa_seed),
+        )
+        and set(names) <= set(want)
+        and pushes < SECRET_PUSHES
     ):
         say(
             "%s lists secrets %s after push %d; waiting %d s and pushing again."
@@ -495,10 +644,15 @@ def deploy(
         pushes += 1
         push(pushes)
         names = listed()
-    if names != sorted(SECRET_NAMES):
+    if not secrets_settled(
+        names,
+        with_root=bool(cert_root),
+        with_mldsa=bool(mldsa_seed),
+        with_root_mldsa=bool(root_mldsa_seed),
+    ):
         raise RefusedError(
             "%s: %s holds secrets %s, not exactly %s (after %d push(es))"
-            % (SELF, target.worker, names, sorted(SECRET_NAMES), pushes)
+            % (SELF, target.worker, names, want, pushes)
         )
 
     result["secret_names"] = names
@@ -679,12 +833,26 @@ def unscoped_callers(
 
 
 def signers(*, bench: bool) -> list[str]:
-    keys = (
-        ["bench-%s" % r for r in bench_region_ids(_root(), deployable_only=True)]
-        if bench
-        else load_region_ids(_root())
-    )
-    return [_all_targets()[k].worker for k in keys]
+    """The signer Workers regions.json names (`signerWorkerName` of each production row, or of each deployable bench block), the one inventory of signer names (agent/plans/PLAN-cloud-inventory.md, DI1). A name that disagrees with the target's derived Worker is refused, so the deploy and the inventory cannot drift."""
+    data = json.loads((_root() / "regions.json").read_text(encoding="utf-8"))
+    out: list[str] = []
+    targets_by_key = _all_targets()
+    for row in data["regions"]:
+        region = str(row["id"]).lower()
+        if bench:
+            block = row.get("bench")
+            if not isinstance(block, dict) or not block.get("deployable"):
+                continue
+            name, key = block.get("signerWorkerName"), "bench-%s" % region
+        else:
+            name, key = row.get("signerWorkerName"), region
+        if not isinstance(name, str) or name != targets_by_key[key].worker:
+            raise RefusedError(
+                "regions.json names signer %r for target %s, and the target deploys %r"
+                % (name, key, targets_by_key[key].worker)
+            )
+        out.append(name)
+    return out
 
 
 def bench_company_regions() -> list[str]:
@@ -721,13 +889,18 @@ def signer_of(caller: str, *, api: Api | None = None) -> str:
     return str(_binding(caller, api).get("service", ""))
 
 
+def _prop_text(value: object) -> str:
+    """A prop as text: a list (a company's `hosts`) comma-joined in order, anything else `str`."""
+    return ",".join(str(v) for v in value) if isinstance(value, list) else str(value)
+
+
 def signer_props(caller: str, *, api: Api | None = None) -> dict[str, str]:
     props = _binding(caller, api).get("props")
-    return {str(k): str(v) for k, v in props.items()} if isinstance(props, dict) else {}
+    return {str(k): _prop_text(v) for k, v in props.items()} if isinstance(props, dict) else {}
 
 
 def expected_props(caller: str, *, companies: Companies = default_companies) -> dict[str, str]:
-    """The props S4's binding must carry for `caller`: shared `{tier, region}`, a company's `{tier, companyId, region}`."""
+    """The props S4's binding must carry for `caller`: shared `{tier, region}`, a company's `{tier, companyId, region, hosts}` with `hosts` comma-joined as `signer_props` reads it."""
     name = caller[len(COMPANY_WORKER_PREFIX) :] if caller.startswith(COMPANY_WORKER_PREFIX) else ""
     if name in load_region_ids(_root()):
         return {"tier": "shared", "region": name}
@@ -741,6 +914,7 @@ def expected_props(caller: str, *, companies: Companies = default_companies) -> 
                     "tier": "enterprise",
                     "companyId": str(row["id"]),
                     "region": str(row["region"]),
+                    "hosts": ",".join(configs.company_hosts(name)),
                 }
     raise proof.LabError("no shared Worker or company is named by %s" % caller)
 
@@ -793,22 +967,52 @@ def _require_bench_signer(signer: str) -> None:
         )
 
 
+BENCH_SIGNER_PREFIX = "signer-bench-"
+
+
 def stop_refusal(
     signer: str,
     *,
+    asked: str = "",
     protected: typing.Callable[[], typing.Sequence[bench_production.Protected]] | None = None,
+    now: typing.Callable[[], float] | None = None,
+    timers: typing.Callable[[str, str], tuple[int, str]] | None = None,
 ) -> str:
-    """Why the bench signer `signer` must not be stopped or cut, or "" when it may: `bench_production.signer_stop_refusal` over `.ci/config/bench-production.json`, and a declaration that cannot be read is a refusal (the guard fails closed)."""
+    """Why `signer` must not be stopped or cut, or "" when it may. The declaration (`.ci/config/bench-production.json`, or `protected`) is read first, whatever the name: `bench_production.signer_stop_refusal` over it refuses a signer whose region holds a declared subscription and refuses every signer while the declaration is empty, and an unreadable declaration is a refusal too (the guard fails closed).
+    The name prefix never short-circuits that read (review b7ad4251.1). A declared-subscription refusal of a bench signer (`signer-bench-*`) is lifted by the standing operator ruling `bench_production.STANDING_STOP_RULING` (ASKED:2026-12-16T08:40Z), with no answer of the day, no transcript proof and no age limit, for a stop and a region cut alike, only while `bench_production.backup_window_refusal` finds every declared machine of the region clear of its scheduled backups for a `STOP_BUDGET_S` stop (read through `timers`, default `bench_production.read_backup_timers`; a failed read refuses). `asked` is not read for a bench signer.
+    Any other name keeps the fresh-answer path (operator rulings ASKED:2026-12-08T13:33Z and ASKED:2026-12-13T08:02Z): `asked` must pass `proof.asked_refusal` (well formed, a bench signer, its minute proven in this session's transcript) and `bench_production.asked_age_refusal` (at most a day old at `now`, default the host clock). Neither path ever lifts an empty or unreadable declaration's refusal.
+    With no refusal declared, a bench signer may be stopped briefly for enterprise fail-over checks (operator ruling ASKED:2026-12-08T11:36Z), and any other signer is a production signer and stays refused, whatever `asked` says."""
     try:
         entries = (protected or bench_production.load)()
-        return bench_production.signer_stop_refusal(signer, entries) or ""
+        reason = bench_production.signer_stop_refusal(signer, entries) or ""
     except bench_production.ProductionRefusalError as exc:
         return str(exc)
+    if reason and entries and signer.startswith(BENCH_SIGNER_PREFIX):
+        return bench_production.standing_stop_refusal(signer, entries, timers) or ""
+    if reason and entries and asked:
+        try:
+            why = bench_production.override_refusal(
+                signer,
+                asked,
+                entries,
+                now=(now or bench_production.clock)(),
+                prove=proof.asked_refusal,
+                timers=timers,
+            )
+        except bench_production.ProductionRefusalError as exc:
+            why = str(exc)
+        if not why:
+            return ""
+        reason = "%s; %s" % (reason, why)
+    if reason or signer.startswith(BENCH_SIGNER_PREFIX):
+        return reason
+    return "%s is a production signer and is never stopped or cut" % signer
 
 
 def stop_signer(
     signer: str,
     *,
+    asked: str = "",
     run: Runner = run_process,
     env: typing.Mapping[str, str] | None = None,
     protected: typing.Callable[[], typing.Sequence[bench_production.Protected]] | None = None,
@@ -817,11 +1021,17 @@ def stop_signer(
 
     The Worker is not deleted: a caller's `LICENSE_SIGNER` service binding does not reattach to a recreated Worker (account-bench answered SIGNER_UNAVAILABLE after the 2026-11-12 restart until a full deploy_bench). A signer without its private key refuses with SIGNER_KEY_UNSET, which its callers read as SIGNER_UNAVAILABLE. The secret list is read back after the delete, and a list still naming the key is a LabError.
 
-    Refused, right after the check that the name is a bench signer and before anything else, while `.ci/config/bench-production.json` declares a protected subscription (`stop_refusal`): bench then carries production licences, and a stopped signer stops their renewals. Refused before the delete unless every name the redeploy refuses without (`deploy`'s check: CLOUDFLARE_API_TOKEN and both key names) is bound: on 2026-11-12 `proof signer --bench` without the deploy-signer profile stopped signer-bench-eu, failed the restart on the missing key and left bench signing down (SIGNER_UNAVAILABLE). A restart can still fail on Cloudflare's side; this refuses only what is knowable before the delete."""
+    A bench signer is admitted by `stop_refusal` when the declaration refuses nothing in its region (ASKED:2026-12-08T11:36Z), or under the standing ruling `bench_production.STANDING_STOP_RULING` (ASKED:2026-12-16T08:40Z) when its region's declared machines are clear of their scheduled backups, which is printed to stderr once the stop held; `asked` is passed through and never needed for a bench signer, and a production signer stays refused. Refused before the delete unless every name the redeploy refuses without (`deploy`'s check: CLOUDFLARE_API_TOKEN and both key names) is bound: on 2026-11-12 `proof signer --bench` without the deploy-signer profile stopped signer-bench-eu, failed the restart on the missing key and left bench signing down (SIGNER_UNAVAILABLE). A restart can still fail on Cloudflare's side; this refuses only what is knowable before the delete.
+
+    A stop that fails once the delete was sent (wrangler exits non-zero, the read-back fails or still names the key) restarts the signer before it raises, and the LabError says whether the restarted signer holds its key again: a raised stop never leaves bench signing down for the caller to notice."""
     _require_bench_signer(signer)
-    refusal = stop_refusal(signer, protected=protected)
+    refusal = stop_refusal(signer, asked=asked, protected=protected)
     if refusal:
         raise proof.LabError(refusal)
+    # Admitted, so the declaration read cleanly; a declared region means the standing ruling admitted it.
+    standing = bool(
+        bench_production.signer_stop_refusal(signer, (protected or bench_production.load)())
+    )
     source = os.environ if env is None else env
     missing = [n for n in ("CLOUDFLARE_API_TOKEN", *SECRET_NAMES) if not source.get(n)]
     if missing:
@@ -829,17 +1039,50 @@ def stop_signer(
             "%s is not stopped: its restart needs %s set (bind with bws_env exec --profile %s)"
             % (signer, ", ".join(missing), PROFILE)
         )
-    res = _wrangler(
-        run, [*wrangler.ARGV, "secret", "delete", PRIVATE_KEY, "--name", signer], stdin="y\n"
-    )
-    if res.rc != 0:
-        raise proof.LabError(
-            "wrangler secret delete %s --name %s exited %d" % (PRIVATE_KEY, signer, res.rc)
+    try:
+        res = _wrangler(
+            run, [*wrangler.ARGV, "secret", "delete", PRIVATE_KEY, "--name", signer], stdin="y\n"
         )
-    if PRIVATE_KEY in secret_names(signer, run=run):
+        if res.rc != 0:
+            raise proof.LabError(
+                "wrangler secret delete %s --name %s exited %d" % (PRIVATE_KEY, signer, res.rc)
+            )
+        if PRIVATE_KEY in secret_names(signer, run=run):
+            raise proof.LabError(
+                "%s still holds %s after wrangler secret delete" % (signer, PRIVATE_KEY)
+            )
+    except proof.LAB_ERRORS as exc:
         raise proof.LabError(
-            "%s still holds %s after wrangler secret delete" % (signer, PRIVATE_KEY)
+            "%s; %s" % (exc, _restart_after_failed_stop(signer, run, source))
+        ) from None
+    if standing:
+        # Printed only once the stop held (review 646208e7.2): a refused or failed stop never reads as a stopped signer.
+        print(
+            "%s is protected and was stopped under the standing operator ruling %s, clear of the scheduled backups"
+            % (signer, bench_production.STANDING_STOP_RULING),
+            file=sys.stderr,
         )
+
+
+def _restart_after_failed_stop(signer: str, run: Runner, env: typing.Mapping[str, str]) -> str:
+    """Start `signer` again after a stop that failed past its delete, and say whether it holds its private key once more. Never raises: it runs on the way out of a failure."""
+    redeploy = "run deploy_signer --target %s" % signer.removeprefix("signer-")
+    try:
+        start_signer(signer, run=run, env=env)
+    except proof.LAB_ERRORS as exc:
+        return "the restart failed (%s: %s); %s" % (type(exc).__name__, exc, redeploy)
+    try:
+        held = PRIVATE_KEY in secret_names(signer, run=run)
+    except proof.LAB_ERRORS as exc:
+        return "%s was restarted but its secrets could not be read back (%s: %s); %s" % (
+            signer,
+            type(exc).__name__,
+            exc,
+            redeploy,
+        )
+    if held:
+        return "%s was restarted and holds %s again" % (signer, PRIVATE_KEY)
+    return "%s was restarted but lists no %s; %s" % (signer, PRIVATE_KEY, redeploy)
 
 
 def start_signer(
@@ -880,12 +1123,13 @@ def _bench_signer(region: str) -> str:
 def cut_region(
     region: str,
     *,
+    asked: str = "",
     run: Runner = run_process,
     env: typing.Mapping[str, str] | None = None,
     protected: typing.Callable[[], typing.Sequence[bench_production.Protected]] | None = None,
 ) -> None:
-    """Bench only: stop the region's bench signer, under `stop_signer`'s refusals. Its control database is not cut (see the module docstring)."""
-    stop_signer(_bench_signer(region), run=run, env=env, protected=protected)
+    """Bench only: stop the region's bench signer, under `stop_signer`'s refusals and the same standing ruling (`bench_production.STANDING_STOP_RULING`: no answer needed, a clear backup window still required). Its control database is not cut (see the module docstring)."""
+    stop_signer(_bench_signer(region), asked=asked, run=run, env=env, protected=protected)
 
 
 def restore_region(

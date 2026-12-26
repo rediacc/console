@@ -102,7 +102,8 @@ export class RepositoryMethods {
     name: string,
     password?: string,
     datastorePath?: string,
-    networkId?: string
+    networkId?: string,
+    grand?: string
   ): Promise<ExecResult> {
     // networkId matters for FORK mounts: without it the harness's default network-id (the parent's) rides along and the fork's docker daemon starts on the PARENT's network — which wedges the parent's daemon (13b test 7's parent counter read 0 exactly this way).
     return this.testFunction({
@@ -111,6 +112,7 @@ export class RepositoryMethods {
       password,
       datastorePath,
       networkId,
+      grand,
     });
   }
 
@@ -128,12 +130,23 @@ export class RepositoryMethods {
     });
   }
 
-  repositoryUp(name: string, datastorePath?: string, networkId?: string): Promise<ExecResult> {
+  /**
+   * `fork` starts a fork the way the CLI does: its grand GUID rides as the `grand` param, in the
+   * password vault (no flag carries it), so the up keeps the fork's lineage.
+   */
+  repositoryUp(
+    name: string,
+    datastorePath?: string,
+    networkId?: string,
+    fork?: { grand: string; password: string }
+  ): Promise<ExecResult> {
     return this.testFunction({
       function: 'repository_up',
       repository: name,
       datastorePath,
       networkId,
+      grand: fork?.grand,
+      password: fork?.password,
     });
   }
 

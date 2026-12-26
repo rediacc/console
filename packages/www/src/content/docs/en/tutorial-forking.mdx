@@ -46,17 +46,17 @@ One command. It cloned everything (the app, the database, the config files) and 
 
 ![Sharing a folder link is the same speed regardless of the folder's size](/img/tutorials/tutorial-forking/slide-2.svg)
 
-The reason is btrfs reflinks. A fork creates a new filesystem tree pointing at the same data blocks as the parent. No data is copied at fork time. It's all metadata, so the parent's size never factors into how long the fork takes.
+A fork shares unchanged data with its parent instead of copying it, so the parent's size never factors into how long the fork takes. The fork takes extra disk only as it changes.
 
 ![1 GB, 100 GB, 1 TB. Same time, every time.](/img/tutorials/tutorial-forking/slide-3.svg)
 
-Forking works the same way. 1 GB, 100 GB, 1 TB. Same time, every time.
+It is like sharing a link to a folder: the size does not matter. 1 GB, 100 GB, 1 TB. Same time, every time.
 
 ## What's shared, what's yours
 
 ![Many mirrors, one sun: shared base, your changes are yours](/img/tutorials/tutorial-forking/slide-4.svg)
 
-Think of the parent repo as a fixed source. Your fork is a copy-on-write view of it. Write to the fork and the writes stay in the fork. The parent doesn't move, no matter how many forks point at it.
+Think of the parent repo as a fixed source. Your fork starts as an identical view of it. Write to the fork and the writes stay in the fork. The parent doesn't move, no matter how many forks point at it.
 
 > You can't hold the sun, but you can hold it in a mirror.
 
@@ -78,9 +78,9 @@ That's why your disk doesn't blow up. Five forks of a 100 GB repo? Still about 1
 
 > Fork five times if you want. Your disk won't even notice.
 
-## What forks do *not* inherit: secrets
+## What forks do *not* inherit: per-repo secrets
 
-There's one thing the fork deliberately doesn't follow: secrets. A fork starts with no API keys, no database passwords, no Stripe tokens. That's why "clone production, break nothing" actually works. Your sandbox can't bill real customers because it can't pretend to be you. We set this up properly in the [Managing Secrets](/en/docs/tutorial-managing-secrets) tutorial.
+A fork is a copy of the parent's disk, so anything production keeps on disk is in the fork too: a `.env` file, a key in a config file, a password in a database volume. What the fork does not inherit are [per-repo secrets](/en/docs/repositories-secrets) (`rdc repo secret`): they live apart from the disk, so a fork starts with an empty secrets map. Production credentials kept there stay with production, and a new fork's outbound network starts at the `registry` [egress policy](/en/docs/repositories-limits#fork-egress). The [Managing Secrets](/en/docs/tutorial-managing-secrets) tutorial moves credentials off the disk.
 
 ## Verify the isolation
 

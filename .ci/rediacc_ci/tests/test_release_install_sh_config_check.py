@@ -13,7 +13,7 @@ and run from there. The port resolves it through `paths.repo_root()`, whose docu
 
 NOTHING ON DISK IS MUTATED: every fixture is a `shutil.copy2` under pytest's `tmp_path`.
 
-K=5 LEDGER: `.ci/shadow/w7p6-install-sh-config.observations.jsonl`.
+K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 """
 
 from __future__ import annotations
@@ -109,12 +109,14 @@ def _run(subject: pathlib.Path, fixture: pathlib.Path) -> subprocess.CompletedPr
 def _twin(fixture: pathlib.Path) -> subprocess.CompletedProcess[str]:
     """The retired twin's run over `fixture`, from `goldens/twins/test.test-install-sh-config.jsonl`.
 
-    The key is the MUTATION (a zero-context diff of the fixture's `install.sh` against the real one, so every mutation is its own case and an unrelated edit to `install.sh` moves no key) or `<absent>`; the scratch root folds to a token.
+    The key is the MUTATION (a zero-context diff of the fixture's `install.sh` against the real one, without line numbers, so every mutation is its own case and an unrelated edit to `install.sh` moves no key) or `<absent>`; the scratch root folds to a token.
     """
     install = fixture / INSTALL_SH_REL
     if install.is_file():
+        # Without the numbers of the `@@` lines: they move with every line added above the mutation.
         body = "".join(
-            difflib.unified_diff(
+            "@@\n" if line.startswith("@@ ") else line
+            for line in difflib.unified_diff(
                 INSTALL_SH.read_text(encoding="utf-8").splitlines(keepends=True),
                 install.read_text(encoding="utf-8").splitlines(keepends=True),
                 n=0,

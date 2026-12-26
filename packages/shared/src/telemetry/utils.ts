@@ -4,27 +4,6 @@
  */
 
 /**
- * Sensitive keys that should be redacted from telemetry.
- * Matches any key containing these substrings (case-insensitive).
- */
-const SENSITIVE_KEYS = [
-  'password',
-  'token',
-  'key',
-  'secret',
-  'vault',
-  'vaults',
-  'vaultcontent',
-  'queuevault',
-  'masterpassword',
-  'privatekey',
-  'credential',
-  'authorization',
-  'cookie',
-  'apikey',
-] as const;
-
-/**
  * Generate a unique session ID for telemetry attribution.
  * Format: session_{timestamp}_{random}
  */
@@ -66,12 +45,82 @@ export function anonymizeEmail(email: string): string {
   return `***@${parts[1]}`;
 }
 
+/** A secret word standing alone (or plural): "key" must not match "monkey" or "keyboard". */
+const SECRET_WORDS = new Set([
+  'key',
+  'vault',
+  'vaultcontent',
+  'queuevault',
+  'cookie',
+  'authorization',
+  'credential',
+  'passphrase',
+  'pwd',
+]);
+
+/** A stem that marks a secret anywhere inside a joined word ("csrftoken", "passwordhash", "xapikey"). */
+const SECRET_STEMS = [
+  'password',
+  'passwd',
+  'token',
+  'secret',
+  'credential',
+  'cookie',
+  'authorization',
+  'apikey',
+  'privatekey',
+  'secretkey',
+  'accesskey',
+  'vault',
+] as const;
+
+/** "key" closing a joined word ("masterkey", "sshkey", "signingkey") is a secret, bar these ordinary words. */
+const NON_SECRET_KEY_WORDS = new Set([
+  'monkey',
+  'donkey',
+  'turkey',
+  'hockey',
+  'jockey',
+  'whiskey',
+  'hotkey',
+]);
+
+/** A counting word beside a secret word says the value measures a secret, it is not one. */
+const COUNTING_WORDS = new Set(['count', 'length', 'size', 'total', 'used', 'max', 'min']);
+
+function keyWords(key: string): string[] {
+  return key
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .map((w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w));
+}
+
 /**
- * Check if a key name matches any sensitive key pattern.
+ * Check if a key names a secret. The key is judged by its words (split on _ - . and camelCase), so
+ * "api_key", "x-api-key" and "clientSecret" redact while "token_count" and "max_tokens" do not.
  */
 export function isSensitiveKey(key: string): boolean {
-  const lowerKey = key.toLowerCase();
-  return SENSITIVE_KEYS.some((sensitive) => lowerKey.includes(sensitive));
+  if (keyWords(key).some((w) => COUNTING_WORDS.has(w))) {
+    return false;
+  }
+  return namesSecret(key);
+}
+
+/**
+ * Like isSensitiveKey but blind to counting words: "api_key_size" names a secret word. A caller that
+ * can see the value uses it for a non-numeric value, where the counting word proves nothing.
+ */
+export function namesSecret(key: string): boolean {
+  const words = keyWords(key);
+  return words.some(
+    (w) =>
+      SECRET_WORDS.has(w) ||
+      SECRET_STEMS.some((stem) => w.includes(stem)) ||
+      (w.endsWith('key') && !NON_SECRET_KEY_WORDS.has(w))
+  );
 }
 
 /**
@@ -143,96 +192,6 @@ export function anonymizeObject(obj: Record<string, unknown>): Record<string, un
   }
 
   return result;
-}
-
-/** Check if arg is a value following a sensitive flag */
-function isSensitiveFlagValue(prevArg: string | undefined): boolean {
-  if (!prevArg?.startsWith('-')) {
-    return false;
-  }
-  return isSensitiveKey(prevArg.replace(/^-+/, ''));
-}
-
-/** Handle key=value pattern anonymization */
-function anonymizeKeyValueArg(arg: string): string | null {
-  if (!arg.includes('=')) {
-    return null;
-  }
-
-  const [key, ...valueParts] = arg.split('=');
-  if (key && isSensitiveKey(key)) {
-    return `${key}=[REDACTED]`;
-  }
-
-  const value = valueParts.join('=');
-  if (value.includes('@')) {
-    return `${key}=${anonymizeEmail(value)}`;
-  }
-
-  return null;
-}
-
-/** Check if string looks like an email and anonymize it */
-function anonymizeIfEmail(arg: string): string | null {
-  if (!arg.includes('@') || !arg.includes('.')) {
-    return null;
-  }
-
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (emailPattern.test(arg)) {
-    return anonymizeEmail(arg);
-  }
-
-  return null;
-}
-
-/**
- * Anonymize command-line arguments array.
- * Redacts values that look like secrets or contain email addresses.
- */
-export function anonymizeArgs(args: string[]): string[] {
-  return args.map((arg, index) => {
-    const prevArg = args[index - 1];
-
-    if (isSensitiveFlagValue(prevArg)) {
-      return '[REDACTED]';
-    }
-
-    if (isSensitiveKey(arg)) {
-      return '[REDACTED]';
-    }
-
-    const keyValueResult = anonymizeKeyValueArg(arg);
-    if (keyValueResult !== null) {
-      return keyValueResult;
-    }
-
-    const emailResult = anonymizeIfEmail(arg);
-    if (emailResult !== null) {
-      return emailResult;
-    }
-
-    return arg;
-  });
-}
-
-/**
- * Convert an error to telemetry attributes.
- * Limits stack trace length to avoid excessive data.
- */
-export function errorToAttributes(error: unknown): Record<string, string> {
-  if (error instanceof Error) {
-    return {
-      'error.type': error.constructor.name,
-      'error.message': error.message,
-      'error.stack': error.stack?.slice(0, 1000) ?? '',
-    };
-  }
-  return {
-    'error.type': 'Unknown',
-    'error.message': String(error),
-    'error.stack': '',
-  };
 }
 
 /**

@@ -261,3 +261,115 @@ def test_the_secret_scan_catches_the_plausible_shape_and_passes_the_fix() -> Non
     assert not secret_path_refusals(after)
     assert not secret_path_refusals('local key_file="/mnt/state/key.txt"\n# key_file="./x.txt"\n')
     assert not secret_path_refusals("cat > .env <<EOF\nPGPASSWORD=1\nEOF\n")
+
+
+# ---------------------------------------------------------------------------- no host-side owner change hidden in up()
+#
+# `up()` runs as the unprivileged universal user, so a host-side `chown`, `chgrp`, `setfacl` or `install -o/-g` to a container uid fails with EPERM, and an `|| true` hides it: a fresh deployment then gets folders the app cannot write to. The owner change belongs in a one-shot container (`renet compose -- run --rm --user 0 --entrypoint chown ...` or `docker run --rm`), and a `chmod` stays host-side only when it cannot fail unseen: the same `2>/dev/null || true` wrapper on a `chmod` hides the same EPERM once a container has taken over the directory. Line-based. NOT SCANNED: a command split across a continuation line, and helper scripts a Rediaccfile calls (cloud-switch's tunnel.sh).
+
+_OWNER_CMD = re.compile(
+    r"""(?:^|[;&|(]|\bsudo\s)\s*(?:chown|chgrp|setfacl)\b|\binstall\b[^\n#]*\s-[a-zA-Z]*[og]\b"""
+)
+_CONTAINER_RUN = re.compile(r"""\b(?:docker|compose)\b[^\n]*\brun\b|\bdocker\s+exec\b""")
+_HIDDEN_CHMOD = re.compile(r"""^\s*(?:sudo\s+)?chmod\b[^\n#]*\|\|\s*true\b""")
+
+
+def host_owner_refusals(text: str) -> list[str]:
+    """Lines of a Rediaccfile that change ownership on the host, or hide a failing chmod."""
+    out: list[str] = []
+    for n, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("#"):
+            continue
+        if _OWNER_CMD.search(line) and not _CONTAINER_RUN.search(line):
+            out.append("line %d: host-side owner change (run it in a one-shot container)" % n)
+        elif _HIDDEN_CHMOD.match(line):
+            out.append("line %d: chmod hides its failure behind `|| true`" % n)
+    return out
+
+
+def test_no_rediaccfile_hides_a_host_side_owner_change() -> None:
+    files = sorted(TEMPLATES.rglob("Rediaccfile")) + sorted(
+        (paths.repo_root() / "packages" / "cli" / "templates").rglob("Rediaccfile")
+    )
+    assert len(files) >= 20, "found only %d Rediaccfiles" % len(files)
+    bad = {
+        str(f.relative_to(paths.repo_root())): r
+        for f in files
+        if (r := host_owner_refusals(f.read_text(encoding="utf-8")))
+    }
+    assert not bad, (
+        "Rediaccfiles changing ownership on the host or hiding a chmod failure:\n"
+        + "\n".join("  %s: %s" % (k, "; ".join(v)) for k, v in bad.items())
+    )
+
+
+def test_the_owner_scan_catches_each_hidden_shape_and_passes_the_fixes() -> None:
+    """Planted controls: the shapes that fail with EPERM unseen are refused, the container forms are not."""
+    for bad in (
+        "  chown -R 8983:8983 ./data 2>/dev/null || true\n",
+        "  sudo chown 1000:1000 ./data\n",
+        "  mkdir -p d && chown 999 d\n",
+        "  setfacl -m u:999:rwx ./data\n",
+        "  install -d -o 999 ./data\n",
+        "  chmod 755 ./data 2>/dev/null || true\n",
+    ):
+        assert host_owner_refusals(bad), bad
+    for ok in (
+        "  renet compose -- run --rm --no-deps --user 0 --entrypoint chown solr -R 8983:8983 /var/solr || return 1\n",
+        "  docker run --rm --network none -v ./data:./data img chown -R 999 ./data\n",
+        '  chmod 600 "$key_file"\n',
+        "  chmod 755 ./data\n",
+        "  # chown -R 1:1 x || true\n",
+        "  mkdir -p -m 755 ./data\n",
+    ):
+        assert not host_owner_refusals(ok), ok
+
+
+# A Rediaccfile's `up()` often hands off to a helper beside it (`./tunnel.sh up`), and that helper runs as the same unprivileged user: `sudo` is not available there, so each `sudo` line fails and the helper's `&&` chain stops silently. The helper is scanned for `sudo` and the same host-side owner change as the Rediaccfile itself.
+
+_SUDO = re.compile(r"""(?:^|[;&|(]|\|\|)\s*sudo\b""")
+
+
+def helper_refusals(text: str) -> list[str]:
+    """Lines of a helper script that call sudo or change ownership on the host."""
+    out = host_owner_refusals(text)
+    for n, line in enumerate(text.splitlines(), 1):
+        if not line.lstrip().startswith("#") and _SUDO.search(line):
+            out.append("line %d: sudo is not available to the unprivileged up()" % n)
+    return out
+
+
+def _called_helpers(rediaccfile: pathlib.Path) -> list[pathlib.Path]:
+    text = rediaccfile.read_text(encoding="utf-8")
+    return [
+        s
+        for s in sorted(rediaccfile.parent.glob("*.sh"))
+        if re.search(r"""(?:\./|\b)""" + re.escape(s.name) + r"\b", text)
+    ]
+
+
+def test_no_called_helper_script_needs_sudo_or_a_host_side_chown() -> None:
+    roots = [TEMPLATES, paths.repo_root() / "packages" / "cli" / "templates"]
+    helpers = [
+        h for root in roots for rf in sorted(root.rglob("Rediaccfile")) for h in _called_helpers(rf)
+    ]
+    assert any(h.name == "tunnel.sh" for h in helpers), "the helper scan found no tunnel.sh"
+    bad = {
+        str(h.relative_to(paths.repo_root())): r
+        for h in helpers
+        if (r := helper_refusals(h.read_text(encoding="utf-8")))
+    }
+    assert not bad, "helper scripts needing sudo or a host-side chown:\n" + "\n".join(
+        "  %s: %s" % (k, "; ".join(v)) for k, v in bad.items()
+    )
+
+
+def test_the_helper_scan_catches_the_tunnel_shapes() -> None:
+    for bad in (
+        "  sudo rm -rf $DIR && \\\n",
+        '  cat <<EOF | sudo tee "$f" > /dev/null\n',
+        '  sudo chown --reference="$(find $D -type f | head -n 1)" $D\n',
+        "  a && sudo rm $f\n",
+    ):
+        assert helper_refusals(bad), bad
+    assert not helper_refusals('  rm -f $f\n  # sudo rm x\n  cat > "$f"\n  echo pseudo\n')

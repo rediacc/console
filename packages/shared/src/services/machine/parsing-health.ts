@@ -17,7 +17,7 @@ import {
 } from '../../renet-contract/data/list-types.generated.js';
 import { type FindingTarget, type HealthFinding, withFix } from './findings.js';
 import { type HealthCheckContext, issue, raise } from './health-context.js';
-import { checkLicenses } from './license-health.js';
+import { checkLicenses, type LicenseHealthOptions } from './license-health.js';
 import { type MachineWithVaultStatus, parseListResult } from './parsing-types.js';
 
 /**
@@ -429,6 +429,13 @@ function checkRepositories(
 const BACKUP_STALE_DAYS = 10;
 const MACHINE_SUBJECT_FALLBACK = 'machine';
 
+/** The first five and how many more. They are GUIDs here, and `machine health` puts the names in their place. */
+function firstOf(repos: { guid: string }[]): string {
+  const named = repos.slice(0, 5).map((r) => r.guid);
+  const more = repos.length - named.length;
+  return `${named.join(', ')}${more > 0 ? ` and ${more} more` : ''}`;
+}
+
 /**
  * Report repos whose backups have gone stale, or that were skipped outright.
  *
@@ -445,7 +452,7 @@ function checkBackupCoverage(listResult: ListResult, ctx: HealthCheckContext): v
     issue(
       ctx,
       1,
-      `${stale.length} repository(ies) not backed up in over ${BACKUP_STALE_DAYS} days`,
+      `${stale.length} repository(ies) not backed up in over ${BACKUP_STALE_DAYS} days: ${firstOf(stale)}`,
       {
         code: 'backup.stale',
         subject: 'backup',
@@ -456,10 +463,15 @@ function checkBackupCoverage(listResult: ListResult, ctx: HealthCheckContext): v
   // A repo with no successful backup on record AND a recorded skip is a real incident. Without the skip it is most likely newly created and simply has not had its first run yet — flagging that would fire on every new repo.
   const neverBackedUp = coverage.repos.filter((r) => r.age_days < 0 && Boolean(r.last_skipped_at));
   if (neverBackedUp.length > 0) {
-    issue(ctx, 2, `${neverBackedUp.length} repository(ies) have never been backed up`, {
-      code: 'backup.never',
-      subject: 'backup',
-    });
+    issue(
+      ctx,
+      2,
+      `${neverBackedUp.length} repository(ies) have never been backed up: ${firstOf(neverBackedUp)}`,
+      {
+        code: 'backup.never',
+        subject: 'backup',
+      }
+    );
   }
 }
 
@@ -483,7 +495,10 @@ function getHealthMessage(exitCode: number): string {
  * - 2: Errors (unhealthy containers, failed services)
  * - 3: Critical (SMART failing, crash loops)
  */
-export function getMachineHealth(machine: MachineWithVaultStatus): MachineHealthResult {
+export function getMachineHealth(
+  machine: MachineWithVaultStatus,
+  options: LicenseHealthOptions = {}
+): MachineHealthResult {
   const listResult = parseListResult(machine.vaultStatus);
 
   if (!listResult) {
@@ -518,7 +533,7 @@ export function getMachineHealth(machine: MachineWithVaultStatus): MachineHealth
   const storageDetails = checkStorage(blockDevices, ctx);
   const repositoryDetails = checkRepositories(listResult, healthSummary, ctx);
   checkBackupCoverage(listResult, ctx);
-  const licenseDetails = checkLicenses(listResult, ctx);
+  const licenseDetails = checkLicenses(listResult, ctx, options);
 
   return {
     healthy: ctx.exitCode === 0,

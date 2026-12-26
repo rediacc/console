@@ -1,6 +1,6 @@
 ---
-title: Konfigurationsspeicher
-description: Clientseitig verschlüsselte Konfigurationssynchronisierung mit Passkey-, Master-Passwort- und Wiederherstellungscode-Entsperrung
+title: Config Storage
+description: Verschlüsselte Synchronisierung der CLI-Config über Geräte und Teammitglieder hinweg, mit Entsperrschlüsseln, Freigaben und Configs pro Team
 category: Guides
 tags:
   - account
@@ -8,175 +8,122 @@ tags:
 subcategory: account
 order: 8
 language: de
-sourceHash: "060357b48d8c7154"
-sourceCommit: "aee63ccd11bc025872eb1192b448e790b67f4489"
+sourceHash: "3182e96ad172917d"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
-# Konfigurationsspeicher
+# Config Storage
 
-Der Konfigurationsspeicher synchronisiert eine CLI-Konfiguration über Geräte hinweg. Konfigurationen werden auf dem Gerät mit einem Content Encryption Key (CEK) verschlüsselt, den der Server nie besitzt. Der Abschnitt [Sicherheit](#security) beschreibt genau, wovor das schützt und wovor nicht.
+Config Storage hält die CLI-Configs einer Organisation über Geräte und Teammitglieder hinweg synchron. Configs werden vor dem Upload auf dem Gerät verschlüsselt, sodass der Server nur Chiffretext speichert und nie einen Schlüssel besitzt, der einen öffnet. Die Seite [Sicherheit](/de/docs/config-storage-security) legt dar, wovor das schützt und wovor nicht.
 
-## Entsperrmethoden (Key-Slots)
+## Wie es funktioniert
 
-Es gibt eine CEK pro Speicher, die für jede Entsperrmethode unabhängig verpackt wird, ähnlich wie LUKS-Key-Slots. Jeder einzelne Slot öffnet denselben Schlüssel, und Slots lassen sich hinzufügen oder entfernen, ohne die Daten neu zu verschlüsseln:
+- **Organisationsschlüssel.** Ein Schlüssel verschlüsselt die Configs aller Teams, sofern die [Teamisolierung](#team-isolation) nicht aktiviert ist. Jedes Mitglied hält eine versiegelte Kopie.
+- **Möglichkeiten zum Entsperren.** Ein Entsperrschlüssel, also ein Passkey, der den Tresor öffnet, oder der Recovery-Code. Eines von beiden genügt, um die Config zu öffnen.
+- **Freigabeschlüssel.** Jeder Passkey. Er signiert gefährliche Befehle und öffnet nie die Config.
 
-| Methode | Was es ist | Hinweise |
-|--------|-----------|-------|
-| **Passkey** | WebAuthn-Passkey mit PRF-Erweiterung | Die stärkste Option; hardwaregestützt |
-| **Master-Passwort** | Ein selbst gewähltes Passwort, gestreckt mit PBKDF2-SHA256 (600.000 Iterationen) | Funktioniert ohne PRF-fähige Hardware; ermöglicht außerdem die headless CLI-Einbindung |
-| **Wiederherstellungscode** | Ein generierter Code der Form `RC1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX` | Wird bei der Erstellung nur einmal angezeigt; sicher aufbewahren |
+Das Entsperren gilt pro Gerät. Nach einmaligem Entsperren braucht die tägliche CLI-Arbeit keinen Passkey-Tipp mehr.
 
-Jede Methode speist dieselbe Verarbeitungskette: Der Slot liefert ein Geheimnis, das sich mit einem serverseitigen Geheimnis kombiniert, um die CEK zu entschlüsseln. Keine der beiden Hälften reicht allein aus, und das Slot-Geheimnis erreicht den Server nie. Ein Master-Passwort-Slot ist der schwächste der drei: Der Server verfügt über alles, was nötig ist, um Passwortversuche offline zu testen, weshalb das Passwort stark sein muss. Passkey- und Wiederherstellungscode-Slots haben diese Schwäche nicht.
+## Einrichten
 
-Slots werden im Portal auf der Seite Konfigurationsspeicher verwaltet. Organisationen, die eine reine Hardware-Entsperrung wünschen, können die Richtlinie **Passkey erforderlich** aktivieren, die Nicht-Passkey-Slots für den gesamten Speicher ablehnt und widerruft.
+Voraussetzungen: Zwei-Faktor-Authentifizierung für das Konto, ein Passkey-Anbieter mit PRF-Unterstützung (oder ein Telefon per QR-Code) sowie Chrome 133+, Edge 133+, Firefox 130+ oder Safari 17+.
 
-Die Entsperrung erfolgt pro Gerät: Sie entsperren einmal auf einem neuen Gerät, und danach funktionieren tägliche CLI-Operationen (Push/Pull), ohne dass ein Passkey oder ein Passwort nötig ist.
-
-## Voraussetzungen
-
-- **Zwei-Faktor-Authentifizierung** auf Ihrem Konto aktiviert
-- Für die **Passkey**-Methode: ein Passkey-Anbieter mit PRF-Unterstützung, etwa ein FIDO2-Sicherheitsschlüssel (z. B. YubiKey), iCloud Keychain, Google Password Manager, 1Password oder Dashlane
-- **Browser**: Chrome 133+, Edge 133+, Firefox 130+ oder Safari 17+
-
-Die PRF-Anforderung gilt nur für den Passkey-Slot. Die Methoden Master-Passwort und Wiederherstellungscode funktionieren mit jedem unterstützten Browser.
-
-## Einrichtung
-
-1. Navigieren Sie zu **Konfigurationsspeicher** in der Seitenleiste und klicken Sie auf **Konfigurationsspeicher einrichten**
-2. Die Anforderungscheckliste überprüft Ihren Browser, 2FA und den Sitzungsstatus
-3. Wählen Sie die erste Entsperrmethode und klicken Sie auf **Konfigurationsspeicher erstellen**:
-   - **Passkey**, wenn Ihr Anbieter PRF unterstützt: Sie berühren Ihren Sicherheitsschlüssel zweimal, einmal zur Registrierung und einmal zum Ableiten der Schlüssel.
-   - **Master-Passwort**, das mit jedem Browser funktioniert, auch mit Passkey-Anbietern ohne PRF wie Bitwarden.
-   - Optional ein **Wiederherstellungscode**, der einmal angezeigt wird und vor dem Anlegen des Speichers gesichert werden muss.
-4. Die Einrichtung ist abgeschlossen. Die CLI bewahrt das Entsperrgeheimnis im Schlüsselbund Ihres Betriebssystems auf.
-
-Ein Passkey lässt sich später auf der Seite „Config Storage“ hinzufügen. Behalten Sie mindestens zwei Entsperrmethoden, damit ein verlorener oder nicht unterstützter Authenticator Sie nicht aussperrt.
-
-## PRF-Anbieter-Kompatibilität
-
-| Anbieter | PRF-Unterstützung | Plattformen |
-|----------|:-----------:|-----------|
-| YubiKey / FIDO2-Sicherheitsschlüssel | ✅ | Windows 11, macOS, Linux |
-| iCloud Keychain | ✅ | macOS 15+, iOS 18+ |
-| Google Password Manager | ✅ | Android |
-| 1Password | ✅ | Android, iOS |
-| Dashlane | ✅ | Plattformübergreifend |
-| Bitwarden-Erweiterung | ❌ | Stattdessen ein Master-Passwort verwenden |
-| Windows Hello | ❌ | Nicht unterstützt |
-
-## Headless CLI-Einbindung
-
-Eine Maschine ohne Browser (ein Server, ein CI-Runner, ein Executor-Daemon) kann sich mit der Master-Passwort-Methode in einen bestehenden Speicher einbinden:
+1. Öffnen Sie **Tresor** in den Portaleinstellungen und klicken Sie auf **Tresor einrichten**.
+2. Registrieren Sie einen Entsperrschlüssel und klicken Sie auf **Konfigurationsspeicher erstellen**.
+3. Speichern Sie das **Recovery-Kit**. Ohne es wird die Einrichtung nicht abgeschlossen.
+4. Fügen Sie einen zweiten Entsperrschlüssel hinzu, damit der Verlust eines Geräts keine Aussperrung bedeutet.
+5. Verbinden Sie die CLI:
 
 ```bash
-rdc config remote enable --master-password
+rdc vault enable
 ```
 
-Voraussetzungen:
+Der Befehl gibt einen Link und einen Kopplungscode aus. Öffnen Sie den Link in einem Browser, der mit demselben Konto angemeldet ist, bestätigen Sie den Code und entsperren Sie. Einzelheiten stehen unter [Registrierung und Synchronisierung](/de/docs/config-storage-sync).
 
-- Ein bereits über das Portal eingerichteter **Master-Passwort-Slot** (der Browser hält den Schlüssel während der Einrichtung, dieser Schritt kann also selbst nicht headless erfolgen)
-- Ein **API-Token mit dem Scope `config:enroll`**, um den Aufruf zu authentifizieren
+## Entsperrschlüssel und Freigabeschlüssel
 
-Die Einbindung ist ein Lesevorgang: Die CLI ruft die öffentlichen KDF-Parameter des Slots und den verpackten Schlüssel ab, leitet das Passwort-Geheimnis lokal ab und entschlüsselt die CEK auf dem Gerät. Sie gewährt dem Gerät die Fähigkeit, die Konfiguration zu entschlüsseln und zu synchronisieren; der Speicher selbst wird dabei nicht verändert.
+Standardmäßig erledigt ein Passkey beide Aufgaben, wenn er entsperren kann. Ein Mitglied oder die ganze Organisation kann einen eigenen Freigabeschlüssel verlangen. Passkey-Kompatibilität und das Recovery-Kit stehen unter [Schlüssel und Wiederherstellung](/de/docs/config-storage-keys).
 
-## Wie die Schlüssel zu Ihrer CLI gelangen
+## Freigaben
 
-`rdc config remote enable` (und `rdc config rotate-cek`) übergeben das Entsperrgeheimnis über den Account-Server an die CLI. CLI und Browser sprechen nie direkt miteinander, deshalb funktioniert das auf einem Server ohne Browser genauso wie in WSL mit dem Browser unter Windows oder auf einem Smartphone.
+Ein gefährlicher Befehl ändert oder löscht Daten auf einer Maschine oder in einem Repository.
 
-1. Melden Sie zuerst die CLI mit `rdc subscription login` an. Der Server bindet die Anfrage an dieses Konto.
-2. Die CLI erstellt eine kurzlebige Anfrage und gibt einen Link sowie einen **Kopplungscode** wie `7KQ2-M9XD-P4RT` aus. Alles, was der Link trägt, steht hinter dem `#`, und Browser senden diesen Teil nie an einen Server.
-3. Öffnen Sie den Link in einem beliebigen Browser, der mit demselben Konto angemeldet ist. Eine Anfrage von einem anderen Konto wird abgelehnt.
-4. Geben Sie den Kopplungscode aus Ihrem Terminal ein, sobald die Seite danach fragt. Die Schaltfläche zum Entsperren bleibt deaktiviert, bis er übereinstimmt.
-5. Entsperren Sie mit Ihrem Passkey oder Master-Passwort. Der Browser versiegelt den Schlüssel für die CLI, und der Server leitet einen Datenblock weiter, den er nicht lesen kann.
-6. Die CLI entschlüsselt den Datenblock, legt das Geheimnis im Schlüsselbund des Betriebssystems ab und meldet den Erfolg.
+- **Safe mode (Standard).** Jeder gefährliche Befehl verlangt einen Tipp mit dem Freigabeschlüssel, der für diesen Befehl einmal gilt.
+- **Auf eigenes Risiko erlauben.** Standardmäßig aus. Ein Owner oder Admin aktiviert es für die Organisation, danach schaltet es ein Mitglied für 15 Minuten bis 8 Stunden ein. Ein Banner bleibt sichtbar, bis es endet.
+- **Nicht abgedeckt.** Grand-Repositories und das Löschen ganzer Repositories fragen auch, während „Auf eigenes Risiko erlauben“ eingeschaltet ist, und „Auf eigenes Risiko erlauben“ gilt nicht für Befehle, die eine KI vorschlägt. Die KI fragt Sie vor manchen Schritten, andere Schritte können ohne Frage laufen.
 
-Die Anfrage läuft nach 10 Minuten ab. Mit **Ctrl+C** in der CLI brechen Sie sie ab: Die CLI fordert den Server auf, den Link zu verwerfen, der dann sofort nicht mehr funktioniert, und die Seite weist darauf hin, den Befehl erneut auszuführen. Kommt diese Anfrage nicht an, bleibt der Link bis zum Ablauf der Anfrage nutzbar. Wird der Link nach Ablauf geöffnet oder hat eine Weiterleitung nach der Anmeldung den Teil nach dem `#` verloren, führen Sie den Befehl einfach noch einmal aus.
+## Configs pro Team
 
-Der Kopplungscode wird aus dem Schlüssel im Link abgeleitet. Tauscht jemand den Link gegen einen eigenen aus, stimmt der Code in Ihrem Terminal nicht mit dem überein, was die Seite erwartet, und es wird nichts freigegeben.
+Eine Organisationseinstellung legt fest, wie viele Configs ein Team halten darf. Ein Owner oder Admin ändert sie auf der Seite Tresor, nachdem er seine Identität bestätigt hat.
 
-Das schützt vor manipulierten Links und vor einem Relay, das einen Datenblock austauscht oder fälscht. Es schützt nicht vor einem Server, der veränderten Seitencode ausliefert: Die Seite, die Sie öffnen, kommt vom Account-Server, und die Schlüssel sind nur so sicher wie dieser Code. Dasselbe Vertrauen gilt für jede Portalseite, die den Konfigurationsschlüssel verarbeitet.
-
-## Aktivierung und Offline-Lesezugriffe
-
-`rdc config remote enable` verbindet die aktive Konfiguration mit dem Speicher. Wenn der Speicher leer ist, **befüllt die Aktivierung ihn mit Ihrer aktuellen lokalen Konfiguration**: Die lokalen Ressourcen werden als erste Version des Speichers gepusht und anschließend zurückgeholt, um den Round-Trip zu belegen. Enthält der Speicher bereits Inhalte, gleicht die Aktivierung stattdessen mit ihm ab, statt ihn zu überschreiben (sie bricht bei einer echten Abweichung ab, sofern Sie nicht `--force` übergeben).
-
-Nach der Aktivierung führt die Konfiguration einen vollständigen **Lese-Cache**, der mit demselben Mechanismus wie jede lokale Konfiguration verschlüsselt gespeichert wird, sodass der Speicher auch nutzbar bleibt, wenn der Account-Server nicht erreichbar ist:
-
-- **Lesevorgänge funktionieren offline.** Der zwischengespeicherte Inhalt wird mit einer Veraltungswarnung auf stderr ausgeliefert, versehen mit der zwischengespeicherten Version und dem Zeitstempel (`cachedVersion` / `cachedAt`).
-- **Schreibvorgänge erfordern den Server und schlagen sicher fehl.** Es gibt keine Offline-Schreibwarteschlange: Ein Schreibvorgang, der den Server nicht erreicht, bricht mit einer Fehlermeldung ab, die den Server benennt. Ist ein Schreibbefehl erfolgreich, ist die Änderung auf dem Server.
-- **Gleichzeitige Änderungen von zwei Geräten** werden per Pull-Replay-Repush aufgelöst: Der Server akzeptiert einen Push nur auf der Version, die er ersetzt, und der unterlegene Push wird auf die aktuelle Kopie repliziert, sodass eine zeitgleiche Änderung an anderer Stelle nicht überschrieben wird.
-- **Eine lokale Konfiguration** (ohne `remote`-Block) ist davon nicht betroffen und funktioniert vollständig offline.
-
-## Was synchronisiert wird
-
-Alles in einer Konfiguration wird synchronisiert, einschließlich der Netzwerk-ID jedes Repositorys, außer diesen geräteabhängigen Feldern: `schemaVersion`, `version`, `remote`, `encryption`, `renetPath`, `credentials.masterPasswordVerifier` sowie den Login-Feldern `account.accountServer` und `account.e2ePublicKey`. An- und Abmelden erfolgen pro Gerät.
-
-## Versionen und Wiederherstellung
-
-Der Server behält die letzten 50 Versionen jeder Konfiguration.
-
-```bash
-rdc config remote versions
-rdc config remote restore <version>
-```
-
-Eine Wiederherstellung veröffentlicht den alten Inhalt als neue Version auf der aktuellen; die Versionsnummer geht dabei nie zurück. Jedes Gerät erhält den wiederhergestellten Inhalt beim nächsten Pull, und die Wiederherstellung wird im Audit-Log erfasst.
-
-## Schlüsselrotation
-
-Beim Rotieren der CEK des Speichers wird diese unter einer neuen Generation neu verpackt:
-
-- **Wiederherstellungscodes werden bei jeder Rotation ungültig** - erzeugen und sichern Sie danach einen neuen
-- Ein **Master-Passwort-Slot** übersteht die Rotation nur, wenn das Passwort im Rotationsassistenten erneut eingegeben wird
-- Ein Slot, der bei einer älteren Generation zurückbleibt, wird als veraltet gemeldet, statt mit einem kryptischen Entschlüsselungsfehler zu scheitern
-- Die Konfigurations-Token der anderen Mitglieder werden widerrufen, und ein Gerät, das noch den alten Schlüssel besitzt, wird aufgefordert, sich mit `rdc config remote enable` erneut zu aktivieren
-
-## Mitgliederverwaltung
-
-Der Konfigurationsspeicher ist pro Organisation begrenzt. Mitglieder werden über das Webportal verwaltet:
-
-- **Mitglieder anzeigen**: Konfigurationsspeicher → Mitglieder
-- **Mitglied hinzufügen**: Derzeit nur über CLI (Web-UI geplant)
-- **Mitglied entfernen**: Klicken Sie auf die Entfernen-Schaltfläche auf der Mitgliederseite (erfordert 2FA + erneute Authentifizierung)
-
-Sicherheitsvorkehrungen verhindern das Entfernen des letzten aktiven Mitglieds oder das Entfernen von sich selbst.
-
-Konfigurationen im Speicher sind zusätzlich pro Team begrenzt, aber diese Begrenzung ist **serverseitige Zugriffskontrolle, keine kryptografische Isolierung**: Eine organisationsweite CEK verschlüsselt die Konfigurationen aller Teams, und der Server setzt durch, welche Teams ein Mitglied lesen darf.
-
-## Sicherheit
-
-**Was geschützt ist.** Gespeicherte Konfigurationen sind vertraulich gegenüber einer Kompromittierung des Server-Speichers und gegenüber einem passiven Betreiber. Jeder Blob ist an seinen Speicher, seine Konfiguration, sein Team und seine Version gebunden, sodass der Server den Blob einer Konfiguration nicht gegen den einer anderen austauschen oder unbemerkt verändern kann.
-
-**Was nicht geschützt ist.** Ein Betreiber, der bösartigen Portal-Code ausliefert, kann den Schlüssel im Browser auslesen. Ein Betreiber kann einem Gerät, das eine neuere Version noch nie gesehen hat, auch diese neueste Version vorenthalten.
-
-| Der Server kann | Der Server kann nicht |
+| Einstellung | Verhalten |
 |---|---|
-| Konfigurations-IDs, Teams, Versionsnummern, Zeitstempel, Blob-Größen, die Anzahl der in einer Konfiguration festgeschriebenen Felder samt deren Typ sowie Client-IP-Adressen sehen | Maschinen-, Repository- oder Speichernamen (sie sind geblindet) oder irgendeinen Konfigurationswert sehen |
-| Konfigurationen und ihren Verlauf ablehnen, verzögern oder löschen | Den Inhalt einer Konfiguration als den einer anderen ausgeben oder ihn verändern, ohne dass das Gerät es bemerkt |
-| Einem Gerät, das eine neuere Version nie gesehen hat, eine alte Version ausliefern | Der CLI eine Version ausliefern, die älter ist als eine bereits gesehene: Die CLI lehnt sie ab |
-| Master-Passwort-Vermutungen offline testen | Einen Passkey- oder Wiederherstellungscode-Slot öffnen |
+| **Eine** (Standard) | Jedes Team hält eine einzige Config. |
+| **Mehrere** | Ein Team darf mehr als eine halten. |
 
-Weitere Schutzmaßnahmen:
+- Organisationen, die bereits mehrere Configs für ein Team hielten, starten bei **Mehrere**. Das Zurückschalten auf **Eine** wird abgelehnt, solange ein Team mehr als eine hält.
+- Die erste Config eines Teams ist sein **Standard**, und die Konsole öffnet sie. Das Löschen des Standards befördert die älteste verbleibende Config des Teams.
+- Bei **Eine** bietet `rdc vault enable` bei einem Team, das schon eine Config hat, an, sich daran anzuhängen. Ohne Terminal endet es mit einem Fehler, der die Config-ID nennt. Führen Sie es mit `--config-id <id>` erneut aus, um anzuhängen.
 
-- **Geteilter Schlüssel**: Die Entschlüsselung erfordert sowohl das Slot-Geheimnis (auf dem Gerät) als auch das Server-Geheimnis
-- **Löschen erfordert Kenntnis**: Das Entfernen eines festgeschriebenen Werts aus einer Konfiguration erfordert den Nachweis, dass der Wert bekannt war, sodass ein Akteur mit nur teilweisem Zugriff Felder nicht stillschweigend entfernen kann
-- **Rotierende Token**: Jede Anfrage rotiert das Konfigurations-Token; ein Token ist an die IP-Adresse seiner ersten Verwendung gebunden und läuft nach 7 Tagen ab
-- **Widerruf**: Das Entfernen eines Mitglieds löscht dessen Key-Slots und Token sofort; bereits abgerufene Inhalte bleiben auf dessen Gerät, und eine CEK-Rotation verhindert, dass ein zurückbehaltener Schlüssel spätere Versionen öffnen kann
+## Configs benennen
 
-## Fehlerbehebung
+Eine Config kann einen Namen tragen, etwa `prod-eu`. Der Name wird vor dem Hochladen im Browser oder in der CLI verschlüsselt, sodass der Server nur Chiffretext speichert und den Namen nie liest. Namen sind innerhalb eines Teams eindeutig, werden ohne Rücksicht auf Groß- und Kleinschreibung oder zusätzliche Leerzeichen verglichen und umfassen 1 bis 64 Zeichen. Eine Config ohne Namen zeigt ihre kurze ID.
 
-| Fehler | Ursache | Lösung |
-|-------|-------|-----|
-| PRF not supported | Authentifikator unterstützt keine PRF-Erweiterung | Verwenden Sie YubiKey, iCloud Keychain, 1Password oder Dashlane, oder fügen Sie einen Master-Passwort-Slot hinzu |
-| X25519 not supported | Browser-Version zu alt | Aktualisieren Sie auf Chrome 133+, Edge 133+, Firefox 130+ oder Safari 17+ |
-| Already configured | Speicher existiert bereits für Ihre Organisation | Besuchen Sie /account/config-storage zur Verwaltung |
-| Config storage not configured | Server fehlt Blob-Speicher | Kontaktieren Sie Ihren Administrator zur Konfiguration von R2/RustFS |
-| Token expired | Keine Aktivität seit 7 Tagen, oder die Maschine hat das Netzwerk gewechselt | Wird automatisch bei der Anmeldung erneuert; ist keine Anmeldung gespeichert, `rdc subscription login` oder `rdc config remote enable` ausführen |
-| Config came back at an older version | Der Server hat eine ältere Kopie zurückgegeben, als dieses Gerät bereits gesehen hat | Lokal wurde nichts geändert; erneut versuchen und melden, falls es anhält |
-| Cannot remove last member | Würde den Speicher dauerhaft sperren | Fügen Sie zuerst ein weiteres Mitglied hinzu |
-| Stale slot | Slot stammt aus der Zeit vor der letzten Schlüsselrotation | Fügen Sie den Slot erneut hinzu (Wiederherstellungscodes müssen nach jeder Rotation neu erzeugt werden) |
+```bash
+rdc vault enable --name prod-eu
+```
 
-## Verwandte Seiten
+- **Vorhandener Name.** Die CLI hängt sich ohne Rückfrage an die Config dieses Namens im Team an.
+- **Neuer Name.** Die CLI legt eine Config mit diesem Namen an.
+- **Vergebener Name.** Der Befehl endet und nennt die ID der vorhandenen Config. Wählen Sie einen anderen Namen oder hängen Sie sich mit `--config-id <id>` an.
+- **Standard.** Ohne `--name` gilt der Name der lokalen Config.
 
-- [Web-Konsole](/de/docs/web-console), den Speicher im Browser entsperren, um Befehle auszuführen
-- [Proxy & Executor](/de/docs/proxy-and-executor), wie der entsperrte Schlüssel an einen Executor übergeben wird
+Im Portal versieht **Benennen** eine unbenannte Config mit einem Namen, und eine Umbenennung ändert ihn. Ein Schlüsselwechsel verschlüsselt jeden Namen neu.
+
+## Änderungen anderer Mitglieder
+
+Wenn ein anderes Mitglied pusht, erfährt das Portal innerhalb von fünf Minuten von der neuen Version, bei Fokus sofort, und jeder Lesende sieht, wer sie geschrieben hat.
+
+- **Toast.** Ein entsperrtes Portal lädt die neuere Version selbstständig und zeigt einen Toast wie `v43 by <name>, 2 min ago: machines/x changed`, mit den ersten zwei geänderten Pfaden und der Anzahl der übrigen.
+- **Gesperrt.** Ein gesperrtes Portal lädt nichts und zeigt `Config changed (v43 by <name>). Unlock to load.`, einmal pro Version.
+- **Editor-Merge.** Der Config-Editor überschreibt nie ungespeicherte Änderungen. Er zeigt ein Banner, dass eine neuere Version existiert, und führt beim Speichern zusammen: Änderungen an verschiedenen Feldern werden kombiniert, ein auf beiden Seiten geändertes Feld wird aufgelistet, damit jede Zeile die eigene Änderung behalten oder die andere Version übernehmen kann. Speichern bleibt deaktiviert, bis jede Zeile entschieden ist und das Ergebnis die Schemaprüfung besteht.
+- **CLI.** `rdc vault status` zeigt die gecachte Version und die Version des Servers, mit Autor und Zeitpunkt. Offline gibt es `serverVersion: unknown` aus. Ein Push, der nach drei Versuchen weiterhin kollidiert, nennt Serverversion und Autor und verweist auf `rdc vault refresh`.
+
+## Teamisolierung
+
+Standardmäßig teilen sich die Configs aller Teams einen Organisationsschlüssel, und der Server entscheidet, wer welches Team liest. Ist die Teamisolierung aktiviert, hat jedes Team seinen eigenen Config-Store und seinen eigenen Schlüssel, sodass ein Mitglied eines Teams keinen Schlüssel zu den Configs eines anderen Teams besitzt.
+
+Der Wechsel einer Organisation zu einem Store pro Team ist in dieser Version nicht verfügbar. Eine Organisation, die früher gewechselt hat, behält ihre Team-Stores und kann zurückwechseln.
+
+### Was Mitglieder sehen
+
+- **Portal.** Das nächste Entsperren öffnet die Stores der Teams des Mitglieds. Wenn das Mitglied einen Store zum ersten Mal öffnet, fragt das Portal nach dessen Tresorcode, den ein Inhaber oder Admin am Telefon oder persönlich vorliest.
+- **CLI.** Der erste Befehl nach der Änderung meldet, dass die Config verschoben wurde. Hat das Gerät bereits Zugriff auf den Store des Teams, genügt es, den Befehl erneut auszuführen. Andernfalls zeigt die Meldung den auszuführenden Befehl `rdc vault enable` an.
+
+### Ausschalten
+
+Das kann nur ein Inhaber, unter `/account/config-storage/isolation` im Portal mit **Team-Isolation ausschalten**. Der Browser verschiebt jede gespeicherte Version zurück in den Store der Organisation und löscht die Team-Stores. Vorher gibt der Inhaber den Code jedes Mitglieds ein, das nur einen Team-Store hatte. Danach zeigt die Seite den Link, mit dem diese Mitglieder den Store der Organisation öffnen.
+
+Bis das Verschieben abgeschlossen ist, sind die Team-Configs schreibgeschützt. Wird der Tab geschlossen, die Seite erneut öffnen: Sie macht mit den verbleibenden Teams weiter.
+
+### Was sie nicht schützt
+
+- **Frühere Kopien.** Wer den Organisationsschlüssel vor der Änderung besaß, kann weiterhin davor angelegte Kopien öffnen, etwa einen Offline-Cache oder ein Backup. Die Isolation schützt, was danach geschrieben wird.
+- **Die Config auf Organisationsebene.** Sie ist nicht isoliert, ein Secret, das ein Team nicht sehen darf, gehört also nicht hinein.
+- **Inhaber und Admins.** Sie können den Store jedes Teams öffnen.
+- **Ein feindlicher Server.** Er liefert den Portalcode aus und könnte daher lesen, was der Browser entschlüsselt.
+
+Nach der Änderung [den Organisationsschlüssel wechseln](/de/docs/config-storage-keys#change-the-organization-key), damit der alte Schlüssel ehemaliger Mitglieder die Config auf Organisationsebene nicht mehr öffnet.
+
+## Noch nicht verfügbar
+
+- Die Wahl einer anderen Standard-Config im Portal.
+- Der Wechsel einer Organisation zu einem Config-Store pro Team.
+
+## Verwandte Themen
+
+- [Schlüssel und Wiederherstellung](/de/docs/config-storage-keys), Passkeys, Recovery-Kit, Mitglieder und Schlüsselwechsel
+- [Registrierung und Synchronisierung](/de/docs/config-storage-sync), Registrierung ohne Bildschirm, Lesen offline, Versionen
+- [Sicherheit](/de/docs/config-storage-security), Schutz, Grenzen und Fehlerbehebung
+- [Sicherheitsmodell](/de/docs/security-model), wer was sehen kann
+- [Web-Konsole](/de/docs/web-console), Entsperren im Browser

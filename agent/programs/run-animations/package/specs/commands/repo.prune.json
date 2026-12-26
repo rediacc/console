@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schema/command-animation.schema.json",
+  "command": "repo prune",
+  "status": "predicted",
+  "family": "storage",
+  "priority": "P2",
+  "destructive": true,
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "whole-command",
+  "summary": "Report and reclaim Docker storage",
+  "animationIdea": "Docker layers peel off the card; reclaimed counter.",
+  "docs": "§6.23",
+  "steps": [],
+  "data": {},
+  "endStates": {},
+  "decisions": [],
+  "backendGaps": [],
+  "source": {
+    "files": []
+  },
+  "tests": {
+    "fixtures": [],
+    "snapshots": []
+  },
+  "notes": [
+    "Predicted from outside the codebase. Verify the command name, steps, data and end states against the real code before implementing."
+  ]
+}

@@ -5,11 +5,12 @@
 
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
-import { retireRepoLicense } from '../services/account/license-retire.js';
+import { settleDeletedRepoLicense } from '../services/account/license-retire.js';
 import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { purgeLineageRounds } from './backup-purge.js';
+import { sayWhatStays, sayWhoStays } from './repo-delete-backups-left.js';
 
 export type DeletedRepoConfig = {
   repositoryGuid: string;
@@ -70,15 +71,18 @@ export async function settleConfigEntry(
  *
  * Default: the lineage is marked orphaned on the server, which keeps its newest snapshots for the
  * orphan window and then expires them. `--purge-backups` deletes them now. A fork shares its
- * parent's lineage, so a fork delete leaves the lineage alone, and a purge for one is refused
- * before anything is deleted.
+ * parent's lineage, and so does an app that an older rdc restored: a delete leaves the lineage
+ * alone, a purge is refused before anything is deleted, and it is said what stays.
  */
 export async function settleCloudBackups(
   name: string,
   repoConfig: DeletedRepoConfig,
   purgeBackups: boolean
 ): Promise<void> {
-  if (isFork(repoConfig)) return;
+  if (isFork(repoConfig)) {
+    await sayWhatStays(name, repoConfig);
+    return;
+  }
   const lineage = repoConfig.grandGuid ?? repoConfig.repositoryGuid;
   const path = `/account/api/v1/backups/lineages/${encodeURIComponent(lineage)}`;
   if (purgeBackups) {
@@ -116,6 +120,7 @@ export async function settleCloudBackups(
         expires: orphan.orphanExpiresAt.slice(0, 10),
       })
     );
+    await sayWhoStays(name, lineage);
   } catch (error) {
     outputService.warn(
       t('commands.repo.delete.backupsOrphanFailed', {
@@ -128,22 +133,8 @@ export async function settleCloudBackups(
 
 /**
  * Tell the account server the deleted repository's license is retired, so its license summary stops
- * counting it. Best effort: a failure warns and never fails the delete.
+ * counting it. Best effort: a failure warns and never fails the delete (settleDeletedRepoLicense).
  */
-export async function settleRepoLicense(
-  name: string,
-  repoConfig: DeletedRepoConfig
-): Promise<void> {
-  // No account token means no license was ever issued from this config: nothing to retire, nothing to say.
-  if (getSubscriptionTokenState().kind !== 'ready') return;
-  try {
-    await retireRepoLicense(repoConfig.repositoryGuid);
-  } catch (error) {
-    outputService.warn(
-      t('commands.repo.delete.licenseRetireFailed', {
-        repository: name,
-        reason: error instanceof Error ? error.message : String(error),
-      })
-    );
-  }
+export function settleRepoLicense(name: string, repoConfig: DeletedRepoConfig): Promise<void> {
+  return settleDeletedRepoLicense(name, repoConfig.repositoryGuid);
 }

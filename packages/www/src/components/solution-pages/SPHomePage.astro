@@ -42,7 +42,14 @@
  * forwarded `lang` and nothing else, and one of them renamed `HomeDifference`
  * to `SPHomeBeforeAfter`, so the section had four names for one thing.
  *
- * What arrived since: the SOLUTION CONSTELLATION, at position 1 under the hero.
+ * Phase 2 of the cyber redesign (2026-12-13): the hero leads with a
+ * ProductStage, the proof band follows, then `SPHomeVideo`. The hero's stage
+ * is the page's one chat player (live/HomeChatStage.astro): the Fork, Backup,
+ * Migrate and vulnerability chats in turn, switched from its sidebar. It
+ * replaced the `SystemTabs` section (four tabs, each a second player of one
+ * chat) that sat under the proof band (operator decision, 2026-12-13).
+ *
+ * What arrived earlier: the SOLUTION CONSTELLATION, at position 1 under the hero.
  * The `/[lang]/solutions` index existed to hold exactly this figure and nothing
  * else, so it was a click between the homepage and the only map of the 21
  * pages. It carries `id="solutions"`, which is the target the header, the
@@ -55,6 +62,7 @@ import { createTranslator } from '../../i18n/utils';
 import SPHomeHero from './SPHomeHero.astro';
 import SPHomeVideo from './SPHomeVideo.astro';
 import SolutionConstellation from './SolutionConstellation.astro';
+import HomeProof from '../home/HomeProof.astro';
 import HomeDifference from '../HomeDifference.astro';
 import SPHomeBottomCta from './SPHomeBottomCta.astro';
 
@@ -68,28 +76,15 @@ const { t } = createTranslator(lang);
 
 <div class="sp-page">
   <SPHomeHero lang={lang} />
-  {/* THE CONSTELLATION LEADS, and it is the `full` one, not a compact variant.
-      Decision L9.4 called for "the compact 4-node variant ... dropped into the
-      hero slot L5 vacates". Built and measured, that does not work: the compact
-      GEOMETRY is a 1440x580 ellipse whose arms are sized to hold ONE role's
-      siblings clustered together (constellation.ts GEOMETRY.compact; the
-      solution pages feed it slugsForRole()). Four nodes, one per role, land at
-      the far reach of four different arms, so the figure rendered 1265x510 with
-      its labels flung to the corners and an empty middle. Screenshotted before
-      this note was written.
-
-      The OUTCOME L9.4 wanted -- the page opens on the one figure only this
-      product can show, instead of on a baked video poster whose big-number
-      treatment is the generic default and which cannot follow the theme -- is
-      delivered by moving the FULL figure above the video. It keeps its heading,
-      its #solutions id (linked from the header, drawer, footer, 404 and 24
-      pages) and its role anchors. No CTA is added, so L5 and n6 hold.
-
-      `heading` is what makes this render an <h2> and take the .cx--boxed frame.
-      Without it the `full` preset emits no heading at all, and the homepage's
-      one <h1> is SPHomeHero's, so a second one here would be wrong anyway. */}
-  <SolutionConstellation lang={lang} id="solutions" preset="full" heading={t('solutions.title')} />
+  <HomeProof lang={lang} />
   <SPHomeVideo lang={lang} />
+  {/* The FULL constellation, not the compact 4-node variant: four nodes, one
+      per role, land at the far reach of four arms of the compact geometry
+      (constellation.ts GEOMETRY.compact) and leave an empty middle. It keeps
+      its #solutions id (linked from the header, drawer, footer, 404 and 24
+      pages) and its role anchors. `heading` makes it render an <h2>; the
+      page's one <h1> is SPHomeHero's. */}
+  <SolutionConstellation lang={lang} id="solutions" preset="full" heading={t('solutions.title')} />
   <HomeDifference lang={lang} />
   <SPHomeBottomCta lang={lang} />
 </div>

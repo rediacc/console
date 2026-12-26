@@ -147,6 +147,19 @@ def test_an_earlier_clause_writing_the_body_file_is_refused_unread(repo):
     assert "tee blk.md" in err
 
 
+def test_a_redirect_onto_an_unexpanded_word_may_write_the_body_file(repo):
+    # #a43284ad (review 9b9068d6.1): `> $F` may be the very file the create reads, so the body is not read.
+    rc, err = judge(repo, "printf prose > $F && %s -F blk.md" % CREATE)
+    assert rc == 2, err
+    rc, err = judge(repo, 'printf prose > "$D"/blk.md && %s -F blk.md' % CREATE)
+    assert rc == 2, err
+    # Controls: a literal redirect elsewhere, and an unknown directory with another file name, leave the body readable.
+    rc, err = judge(repo, "printf prose > other.md && %s -F blk.md" % CREATE)
+    assert rc == 0, err
+    rc, err = judge(repo, "printf prose > $D/other.md && %s -F blk.md" % CREATE)
+    assert rc == 0, err
+
+
 def test_a_write_after_the_create_does_not_count(repo):
     rc, err = judge(repo, "%s --body-file blk.md && echo x > blk.md" % CREATE)
     assert rc == 0, err

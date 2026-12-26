@@ -11,17 +11,23 @@ This is trap `wake-timer-timeout-above-sleep` in docs/agent-reference/TRAPS.md, 
 
 WHAT COUNTS AS AN ARM. Only a command bash would RUN, as `shellscan.every_run` finds it: `python3 [opts] <path>/wl_wake.py ...` or the file run by path, at any depth (a `bash -c` payload, a heredoc fed to a shell, a substitution). A heredoc read by `cat`, an `echo`, a `grep wl_wake.py`, or a commit message naming the file runs nothing and is not judged. An arm is a run whose first operand is a session prefix (`wl_wake.SESSION_RE`) or a word holding an expansion this walk cannot know; `wl_wake.py --help` and any other first word make the script print its usage and exit 2 without sleeping, so they pass.
 
+`--owed-ok '<reason>'` IS AN ARM. wl_wake.py's `main` records the reason (a ticked worklist item and the sidecar the Yield guard reads) and then goes on to arm and sleep like any other arm, so it is judged as one: in the foreground it would hold the turn for the whole sleep. The refusal's suggested command keeps `--owed-ok` and its reason, since the form without them exits OWED_RC unarmed while staffing is owed (2026-12-06: the Yield guard's printed escape, run in the foreground, was refused and the suggested form dropped the reason).
+
 UNKNOWN MINUTES REQUIRE THE CEILING. `--minutes $N` cannot be read here, so the arm must carry `wl_wake.HARNESS_MAX_MS`, the one timeout that covers every legal sleep. Guessing the default would admit the exact failure this guard exists for.
 """
 
 import math
 import re
+import shlex
 
 from rediacc_hooks import hookio, shellscan, syspath
+from rediacc_hooks.guards import tables
+
+__getattr__ = tables("block_short_wake_timeout", "EDGE_CASES")
 
 CHAIN = "pre-bash"
 OWN_SUITE = True
-ORDER = 69
+ORDER = 68
 
 # The incident's own check: with it forced off, the 2026-11-10 `... & true` arm passes again whenever no other command shares the line.
 DEFECT = ('backgrounded = "&" in ops', "backgrounded = False")
@@ -31,62 +37,6 @@ _PYTHON = re.compile(r"^python(?:3(?:\.[0-9]+)?)?$")
 # Python's options that consume the next word, so that word is not read as the script.
 _PY_VALUE_OPTS = frozenset(("-W", "-X", "-Q"))
 _UNKNOWN = re.compile(r"[$`]")
-
-EDGE_CASES = [
-    (
-        "the 2026-11-10 incident: backgrounded with & after nothing else",
-        {
-            "tool_input": {
-                "command": "python3 .claude/hooks/stop/wl_wake.py d778be9d --minutes 30 >/dev/null 2>&1 & true",
-                "run_in_background": False,
-            }
-        },
-    ),
-    (
-        "chained after another command in a background task",
-        {
-            "tool_input": {
-                "command": "npm test; python3 .claude/hooks/stop/wl_wake.py d778be9d",
-                "run_in_background": True,
-                "timeout": 2400000,
-            }
-        },
-    ),
-    (
-        "the right shape with the harness default timeout",
-        {
-            "tool_input": {
-                "command": "python3 .claude/hooks/stop/wl_wake.py d778be9d",
-                "run_in_background": True,
-            }
-        },
-    ),
-    (
-        "the right shape in the foreground",
-        {
-            "tool_input": {
-                "command": "python3 .claude/hooks/stop/wl_wake.py d778be9d",
-                "timeout": 2400000,
-            }
-        },
-    ),
-    (
-        "the correct arm",
-        {
-            "tool_input": {
-                "command": "python3 .claude/hooks/stop/wl_wake.py d778be9d",
-                "run_in_background": True,
-                "timeout": 2400000,
-            }
-        },
-    ),
-    (
-        "a heredoc read by cat that names the timer",
-        "cat <<'E'\npython3 .claude/hooks/stop/wl_wake.py d778be9d &\nE",
-    ),
-    ("a grep naming the timer", "grep -n wl_wake.py .claude/hooks/stop/wl_checks.py"),
-    ("the usage line", "python3 .claude/hooks/stop/wl_wake.py --help"),
-]
 
 
 def _wl_wake():
@@ -135,7 +85,13 @@ def _arms(operands, session_re):
 
 
 def _minutes(operands, wl_wake):
-    """The sleep in minutes, or None when `--minutes` carries a value that cannot be read here."""
+    """The sleep in minutes, or None when `--minutes` carries a value that cannot be read here. `--minutes=N` is read too (review 5b587fdb.1): wl_wake.py refuses that spelling as an unknown argument, so the refusal suggests the spaced form with the same N."""
+    for word in operands:
+        if word.startswith("--minutes="):
+            try:
+                return float(word.split("=", 1)[1])
+            except ValueError:
+                return None
     if "--minutes" not in operands:
         return wl_wake.WAKE_DEFAULT_MIN
     at = operands.index("--minutes")
@@ -143,6 +99,16 @@ def _minutes(operands, wl_wake):
         return float(operands[at + 1])
     except (IndexError, ValueError):
         return None
+
+
+def _owed_ok(operands):
+    """The `--owed-ok` reason as wl_wake.py reads it (the word after the flag), None when the flag is absent or carries no word, or the word is another `--flag`."""
+    if "--owed-ok" not in operands:
+        return None
+    at = operands.index("--owed-ok")
+    word = operands[at + 1] if at + 1 < len(operands) else None
+    # A following flag is not a reason (review f8b8cab1.1): the suggested form shows the placeholder instead of repeating the flag.
+    return None if word is None or word.startswith("--") else word
 
 
 def _timeout(ev):
@@ -199,12 +165,23 @@ def run(ev):
             "it shares the call with %s, so the task's exit is tied to that work and the Stop hook "
             "reads the whole task as a timer" % ", ".join("`%s`" % _label(r) for r in others[:3])
         )
+    owed_ok = _owed_ok(operands)
     if ev.flag("tool_input", "run_in_background") != "true":
         problems.append(
             "run_in_background is not true, so the timer is not a harness background task "
             "(in the foreground the call would block the turn for the whole sleep)"
+            + (
+                "; --owed-ok records its reason and then arms the timer, so it is an arm too"
+                if "--owed-ok" in operands
+                else ""
+            )
         )
     minutes = _minutes(operands, wl_wake)
+    if any(w.startswith("--minutes=") for w in operands):
+        problems.append(
+            "it spells the sleep `--minutes=N`, which wl_wake.py refuses as an unknown argument, "
+            "so no timer is armed"
+        )
     if minutes is None:
         need = wl_wake.HARNESS_MAX_MS
         why_need = "--minutes cannot be read here, so only the ceiling covers it"
@@ -231,8 +208,13 @@ def run(ev):
 
     me = operands[0] if wl_wake.SESSION_RE.match(operands[0]) else "<me>"
     form = "python3 .claude/hooks/stop/wl_wake.py %s" % me
-    if minutes is not None and minutes != wl_wake.WAKE_DEFAULT_MIN:
+    # The form keeps every --minutes the call named, the default value too: an arm without it sleeps only until the next /r-writers round is due (wl_wake._writers_now_due_in), so dropping `--minutes 30` turned a 30-minute arm into a 1-minute one (2026-12-03, task bwvmr28s1).
+    if minutes is not None and any(
+        w == "--minutes" or w.startswith("--minutes=") for w in operands
+    ):
         form += " --minutes %g" % minutes
+    if "--owed-ok" in operands:
+        form += " --owed-ok %s" % (shlex.quote(owed_ok) if owed_ok else "'<reason>'")
     ev.warn_raw(
         "BLOCKED: this wake-timer arm cannot wake the session:\n"
         + "".join("  - %s\n" % p for p in problems)
@@ -242,9 +224,10 @@ def run(ev):
         "    run_in_background:  true\n"
         "    timeout:            %d\n"
         "\n"
-        "The default sleep is %d minutes and needs timeout %d; with --minutes N the timeout is\n"
+        "Without --minutes the sleep is at most %d minutes (shorter when a /r-writers round falls\n"
+        "due sooner) and needs timeout %d; with --minutes N the timeout is\n"
         "(N + %d) * 60000 ms, at most %d (wl_wake.harness_timeout_ms). One timer per session:\n"
-        "a second start prints ALREADY ARMED and exits.\n"
+        "a second start prints ALREADY ARMED and waits for the live timer, leaving when it exits or when its own Bash timeout nears.\n"
         % (
             form,
             need,

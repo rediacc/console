@@ -7,6 +7,8 @@
  *   (a) check-account-i18n-key-usage.ts, on a mirror holding a planted `ui('zzzLabel')`;
  *   (b) check-account-raw-keys.ts, on the same mirror holding a planted unknown `labelKey`, and
  *       again against an allowlist entry with no BLOCKER: reason and one that matches nothing;
+ *   (b2) check-account-raw-keys.ts again, on the mirror holding a planted
+ *       `<span>allowGrandRepos</span>` (PLAN-settings-ui-gates.md SU8c);
  *   (c) raw-key-render.test.tsx, under RAW_KEY_RENDER_PLANT=1, which mounts a component that
  *       renders `offerNameLabel`.
  *
@@ -130,6 +132,19 @@ function main(): void {
     );
     fs.rmSync(navProbe);
 
+    const identProbe = path.join(mirrorAccount, 'web/src/pages/__raw_ident_probe__.tsx');
+    fs.writeFileSync(identProbe, 'export const P = () => (\n  <span>allowGrandRepos</span>\n);\n');
+    const bi = tsx(RAW_KEYS, seam);
+    check(
+      '(b2) a rendered allowGrandRepos fails the raw-key gate, naming file, line and identifier',
+      bi.rc !== 0 &&
+        bi.out.includes(
+          "web/src/pages/__raw_ident_probe__.tsx:2: camelCase identifier 'allowGrandRepos' rendered as text (JSX text)"
+        ),
+      bi
+    );
+    fs.rmSync(identProbe);
+
     const allowDir = path.join(root, 'allow');
     fs.mkdirSync(allowDir);
     const noBlocker = path.join(allowDir, 'no-blocker.json');
@@ -191,7 +206,7 @@ function main(): void {
     process.exit(1);
   }
   console.log(
-    `${GREEN}✓${NC} ${PASSED} raw-key controls passed: layers (a), (b) and (c) each fail on a planted raw key and the static layers pass clean.`
+    `${GREEN}✓${NC} ${PASSED} raw-key controls passed: layers (a), (b), (b2) and (c) each fail on a planted raw key and the static layers pass clean.`
   );
 }
 

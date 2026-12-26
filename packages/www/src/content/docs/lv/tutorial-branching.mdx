@@ -1,0 +1,76 @@
+---
+title: "Zarošana: komits un atgriešanās"
+description: "Iesaldējiet repozitorija stāvokļus nemainīgos komitos, nosauciet tos ar zariem un no jebkura komita izveidojiet rakstāmu atzarojumu."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 15
+language: lv
+sourceHash: "da37382942bcc63d"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamācība: zarošana, komits un atgriešanās](/assets/tutorials/tutorial-branching.cast)
+
+# Zarošana: komits un atgriešanās
+
+Pārvaldiet repozitoriju versijas tāpat kā kodu. **Komits** iesaldē atzarojumu nemainīgā attēlā; **zars** tam piešķir nosaukumu; **checkout** jebkuru komitu atkal pārvērš jaunā rakstāmā atzarojumā. Šajā pamācībā saglabāsim komitā zināmi labu stāvokli, izdzēsīsim īstu PostgreSQL tabulu un dažās sekundēs atgūsim visas rindas.
+
+## Modelis
+
+![Komiti, zari, checkout](/img/tutorials/tutorial-branching/slide-1.svg)
+
+Komiti nekad nemainās: tos nevar pat piemontēt. Atzarojumi nekad nav jāgaida: checkout notiek gandrīz acumirklī, jo jauns atzarojums koplieto nemainītos datus ar avotu. Pilns modeļa apraksts ir [zarošanas ceļvedī](/lv/docs/repo-branching).
+
+## Kontrolpunkta izveide
+
+Marķiera fails padara versiju redzamu, un ar īstu datubāzi redzams, ko atgriešanās patiešām atjauno: tabulā `customers` ir trīs rindas.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+<TutorialStep number={4} />
+
+Komits saglabā visu: failus *un* PostgreSQL datu direktoriju. Zars `stable` tagad nosauc šo iesaldēto stāvokli.
+
+## Darba turpināšana
+
+<TutorialStep number={5} />
+
+## Katastrofa
+
+Riskanta izmaiņa izdzēš tabulu. Pēc tam vaicājums apstiprina, ka bojājums ir īsts.
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+`ERROR: relation "customers" does not exist`. Trīs rindas ir pazudušas. Dzīvē šis ir brīdis, kad sažņaudzas sirds, bet šeit tūlīt būs redzams atrisinājums.
+
+<TutorialStep number={8} />
+
+<TutorialStep number={9} />
+
+Vēsture reģistrē to, kas patiesībā notika, arī bojāto stāvokli: augšā `v2 risky change`, zem tā `v1 baseline`.
+
+## Atgriešanās dažās sekundēs
+
+<TutorialStep number={10} />
+
+<TutorialStep number={11} />
+
+<TutorialStep number={12} />
+
+<TutorialStep number={13} />
+
+Atzarojumā, ar ko atgriezāmies, redzams `v1`, un tabula `customers` ir atpakaļ ar visām trim rindām. Tā tika atjaunota datubāze, ne tikai faili. Nekas netika pārrakstīts: darba atzarojumā joprojām ir otrā versija, un video abus atver VS Code, lai to pierādītu.
+
+---
+
+Tālāk: [Migrācija darbības laikā](/lv/docs/tutorial-live-migration).

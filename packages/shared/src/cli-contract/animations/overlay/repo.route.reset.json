@@ -1,0 +1,95 @@
+{
+  "command": "repo route reset",
+  "family": "traffic",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.steps.connect.title",
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "reset",
+      "titleKey": "console.animations.steps.routeReset.title",
+      "emits": [],
+      "internal": ["clear-switch", "refresh-router", "verify-routes", "renet_run"]
+    },
+    {
+      "id": "report",
+      "titleKey": "console.animations.steps.report.title",
+      "emits": ["step_claim"],
+      "internal": ["renderRouteResult"]
+    }
+  ],
+  "data": {
+    "parent": {
+      "from": "args",
+      "path": "parent",
+      "required": true
+    },
+    "machine": {
+      "from": "config",
+      "path": "repositories.<parent>.machine",
+      "required": true
+    },
+    "action": {
+      "from": "output",
+      "path": "action"
+    },
+    "routerApplied": {
+      "from": "output",
+      "path": "router_applied"
+    },
+    "routerError": {
+      "from": "output",
+      "path": "router_error"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.end.routeReset.badge",
+      "summaryKey": "console.animations.end.routeReset.summary",
+      "next": "repo status {parent}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.end.routeResetFailed.summary",
+      "leftBehind": "backend-check",
+      "cleanup": "repo route reset {parent}"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.end.routeResetCancelled.summary",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "run_planned is not emitted yet (D3): the CLI fallback plan from this overlay is used until renet announces its step keys",
+    "executor legs `account`, `routing`, `executor_start` exist only on a served run (request-timing.ts), not in a local `rdc` run",
+    "renet `repository route reset` emits no step events; its phases are `internal` labels under the synthesized `renet_run` step",
+    "a reset with no switch recorded succeeds with action `none`: known only from the final JSON result"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "packages/cli/src/services/executor/command-kind-session.ts:46",
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/local-executor.ts:409",
+      "packages/cli/src/services/executor/command-kind-session.ts:60",
+      "packages/cli/src/services/jobs/step-timing.ts:44",
+      "private/renet/cmd/renet/repository_route.go:223",
+      "private/renet/cmd/renet/repository_route.go:246",
+      "packages/cli/src/commands/repo-freeze.ts:292",
+      "packages/cli/src/commands/repo-freeze.ts:131"
+    ]
+  }
+}

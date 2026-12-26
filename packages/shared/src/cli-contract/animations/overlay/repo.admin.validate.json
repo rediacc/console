@@ -1,0 +1,63 @@
+{
+  "command": "repo admin validate",
+  "family": "health-check",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-admin-validate.steps.connect.title",
+      "detailKey": "console.animations.cmd.repo-admin-validate.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "check-repository",
+      "titleKey": "console.animations.cmd.repo-admin-validate.steps.check-repository.title",
+      "detailKey": "console.animations.cmd.repo-admin-validate.steps.check-repository.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    }
+  ],
+  "data": {
+    "repository": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "mounted": {
+      "from": "machine-state",
+      "path": "mounted"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-admin-validate.badge.valid",
+      "summaryKey": "console.animations.cmd.repo-admin-validate.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-admin-validate.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet validates through log lines (storage, marker, state file, mount path; private/renet/cmd/renet/repository_validate.go:58) with no step events, so the checks cannot be drawn as ticking items",
+    "a missing marker or state file only warns; the run still succeeds",
+    "the verdict is not a field of the output, so the end frame cannot say valid or not"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-extended.ts:201",
+      "private/renet/cmd/renet/repository_validate.go:58",
+      "private/renet/cmd/renet/repository_validate.go:70",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/command-kind-session.ts:46"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 ---
 title: Atualizações sem Risco
-description: Teste atualizações de bases de dados sem risco com clonagem instantânea e snapshots de hora em hora.
+description: "Teste atualizações de bases de dados sem risco com forks instantâneos, backups agendados e uma promoção."
 category: Use Cases
 tags:
   - forking
@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 4
 language: pt
-sourceHash: "852e967b9d505861"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "723b6fe2c2aba9e6"
+sourceCommit: "b8478c7ce6539c18f938db5312fe5a9b54b45ea7"
 ---
 
 > **Teste Tudo. Arrisque Nada. Atualize com Confiança.**
 
-Nota rápida: O Rediacc ainda não tem clientes em produção. Este é um exemplo de caso de uso que mostra como a arquitetura lida com este cenário na prática, não um estudo de caso de uma implementação real.
+Nota rápida: O Rediacc ainda não tem clientes em produção. Este é um exemplo de caso de uso que mostra como a arquitetura lida com este cenário na prática, não um estudo de caso de uma implementação real. Um tamanho destes exige uma encomenda Enterprise que o permita: sem ela, uma aplicação pode ter até 1 TB.
 
 **Cenário de Crise:** Durante uma atualização de base de dados, ocorreu um **erro inesperado** que impediu reverter para a versão antiga ou avançar para a nova. Os clientes não conseguiam aceder aos sistemas e mais de 5000 colaboradores ficaram sem poder trabalhar. A única saída foi uma restauração completa do sistema, custando horas de trabalho de engenheiros enquanto a empresa estava offline.
 
@@ -51,21 +51,22 @@ Eis o que muda com o Rediacc:
 * Um **clone da base de dados de 100 TB é criado em segundos**
 * Os testes de atualização são realizados **sem afetar o sistema em produção**
 
-### 2. **Snapshots de Hora em Hora**
-* Determina-se **desde quando e em que passo a atualização falha**
-* As operações problemáticas são **identificadas antecipadamente** e corrigidas
+### 2. **Backups Agendados**
+* Uma [estratégia de backup](/pt/docs/backup-restore-schedules) de hora em hora guarda um ponto de restauro para cada hora, e cada execução envia apenas as células que mudaram
+* Um passo falhado do ensaio repete-se a partir de um fork novo; os backups são os pontos de restauro do sistema de produção, não um registo de qual passo falhou
 
-### 3. **Atualização Sem Interrupções**
-* Se a atualização falhar, **o ambiente de produção não é afetado**
-* Se a atualização for bem-sucedida, o novo ambiente de produção passa a ser o clone mais recente
+### 3. **Promoção**
+* Se a atualização falhar no fork, **o ambiente de produção não é afetado**
+* Se for bem-sucedida, `rdc repo promote` troca os dados do fork sob a identidade do repositório de produção e guarda os dados antigos como um fork de backup, pelo que uma promoção desse fork a reverte
+* A promoção para os dois repositórios durante a troca, e as escritas que o sistema de produção recebeu depois do fork não estão nos dados promovidos, a menos que a atualização seja repetida no repositório de produção ou as escritas sejam congeladas antes (`rdc repo freeze`)
 
 ## Resultado
 
 **Poupança de Tempo e Custo:**
-* O tempo de backup foi reduzido de **7 dias para 10 segundos**
+* Uma cópia completa para ensaiar demorou **segundos em vez de um backup de vários dias**; o primeiro backup de 100 TB continua a demorar o mesmo que o envio
 
 **Atualização sem Risco:**
-* Os erros foram detectados antecipadamente no ambiente de teste -> **Sem problemas no sistema de produção**
+* Os erros foram encontrados primeiro no fork, **antes de tocar no sistema de produção**
 
-**Zero Tempo de Inatividade:**
-* Clientes e colaboradores **não sentiram qualquer interrupção**
+**Indisponibilidade Curta e Planeada:**
+* A única interrupção é a paragem e a troca da promoção, em vez de uma janela de fim de semana

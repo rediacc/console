@@ -10,7 +10,7 @@ RUN:
   3. One Haiku call per plan, inside LINK_WRAPPER, over the plan's header and context and the candidate list. The reply is held to `{"ids": [...]}` naming only candidate ids; anything else skips that plan with rc 1. Matches join the plan's `Feedback:` header line (created after the header block when absent), and a matched fingerprint still `screening` or `confirmed` with no plan moves to `planned` with `planRef`.
   4. Write the verdicts per region, rewrite the snapshot from every exported fingerprint, and record HEAD as the last run, unless a reply is pending (`--replies`), a region failed, or `--dry-run`.
 
-THE SNAPSHOT (`agent/ledgers/feedback-snapshot.json`) is the public record the `check:ci-plan-feedback` gate reads: `{"version": 1, "fingerprints": [{"id", "status", "fixed_in"}, ...]}`, sorted by id, NOTHING ELSE per row, because the repository is public. `id` is the 12-hex short fingerprint plangen writes on the `Feedback:` line. A run merges its rows over the committed ones (a region not exported keeps its rows); when two regions hold one id, the more advanced status wins.
+THE SNAPSHOT (`agent/ledgers/feedback-snapshot.json`) is the public record the `check:ci-plan-feedback` gate reads: `{"version": 2, "fingerprints": [{"id", "status", "fixed_in", "source", "first_seen"}, ...]}`, sorted by id, NOTHING ELSE per row, because the repository is public. `source` is the report's source (`cli`, `console`, `ai-context`) and `first_seen` the UTC date (`YYYY-MM-DD`) of its first report, which is how ci:quick sees an untriaged `ai-context` note older than AI_CONTEXT_VERDICT_DAYS (gate finding F5). A version 1 file (rows of the first three keys) still reads, each row as source `cli` with no `first_seen`, and the next write migrates it. `triage run` writes the snapshot too, from its export with the verdicts applied. `id` is the 12-hex short fingerprint plangen writes on the `Feedback:` line. A run merges its rows over the committed ones (a region not exported keeps its rows); when two regions hold one id, the more advanced status wins.
 
 Both `link` and `ship` write it; this module owns the grammar so the gate, the two verbs and plangen read one definition.
 
@@ -26,7 +26,7 @@ import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -43,8 +43,15 @@ PLANS_DIR = ("agent", "plans")
 PLAN_GLOB = "PLAN-*.md"
 FEEDBACK_PLAN_PREFIX = "PLAN-feedback-"
 SNAPSHOT_PARTS = ("agent", "ledgers", "feedback-snapshot.json")
-SNAPSHOT_VERSION = 1
-SNAPSHOT_KEYS = ("id", "status", "fixed_in")
+SNAPSHOT_VERSION = 2
+SNAPSHOT_V1_KEYS = ("id", "status", "fixed_in")
+SNAPSHOT_KEYS = ("id", "status", "fixed_in", "source", "first_seen")
+SNAPSHOT_VERSIONS = (1, 2)
+SNAPSHOT_SOURCES = ("cli", "console", "ai-context")
+FIRST_SEEN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# Days an `ai-context` note may stay `new` or `screening` before check:ci-plan-feedback (F5) and the Stop advisory name it.
+AI_CONTEXT_VERDICT_DAYS = 7
+AI_CONTEXT_OPEN = ("new", "screening")
 STATE_PARTS = (".ci", "cache", "feedback", "link-last.json")
 STATE_VERSION = 1
 LINK_STATUSES = ("screening", "confirmed", "planned")
@@ -78,7 +85,7 @@ LINK_WRAPPER = LINK_HEAD + "{plan header and context}" + LINK_MID + "{entries as
 
 
 class SnapshotError(ValueError):
-    """The snapshot exists but is not a version 1 snapshot of the expected shape."""
+    """The snapshot exists but is not a version 1 or 2 snapshot of the expected shape."""
 
 
 class LinkReplyError(ValueError):
@@ -164,7 +171,7 @@ def snapshot_path(root: Path | None = None) -> Path:
 
 
 def read_snapshot(path: Path) -> list[dict[str, Any]] | None:
-    """The snapshot rows; None when the file is absent. A file of another shape, or a row carrying any key beyond id, status and fixed_in, is a SnapshotError: a public file is never read past a field it must not hold."""
+    """The snapshot rows, each normalised to the five keys (a version 1 row reads as source `cli`, no `first_seen`); None when the file is absent. A file of another shape, or a row carrying any key beyond its version's, is a SnapshotError: a public file is never read past a field it must not hold."""
     try:
         raw = path.read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -177,10 +184,10 @@ def read_snapshot(path: Path) -> list[dict[str, Any]] | None:
     rows = doc.get("fingerprints") if isinstance(doc, dict) else None
     if (
         not isinstance(doc, dict)
-        or doc.get("version") != SNAPSHOT_VERSION
+        or doc.get("version") not in SNAPSHOT_VERSIONS
         or not isinstance(rows, list)
     ):
-        msg = "%s is not a version %d feedback snapshot" % (path.name, SNAPSHOT_VERSION)
+        msg = "%s is not a version 1 or 2 feedback snapshot" % path.name
         raise SnapshotError(msg)
     if set(doc) != {"version", "fingerprints"}:
         msg = "%s carries top-level key(s) beyond version and fingerprints: %s" % (
@@ -188,15 +195,36 @@ def read_snapshot(path: Path) -> list[dict[str, Any]] | None:
             ", ".join(sorted(set(doc) - {"version", "fingerprints"})),
         )
         raise SnapshotError(msg)
+    keys = SNAPSHOT_KEYS if doc["version"] == SNAPSHOT_VERSION else SNAPSHOT_V1_KEYS
+    out: list[dict[str, Any]] = []
     for n, row in enumerate(rows):
-        if not isinstance(row, dict) or set(row) != set(SNAPSHOT_KEYS):
-            msg = "%s row %d holds %s, and a row holds exactly %s" % (
+        if not isinstance(row, dict) or set(row) != set(keys):
+            msg = "%s row %d holds %s, and a version %d row holds exactly %s" % (
                 path.name,
                 n,
                 sorted(row) if isinstance(row, dict) else type(row).__name__,
-                ", ".join(SNAPSHOT_KEYS),
+                doc["version"],
+                ", ".join(keys),
             )
             raise SnapshotError(msg)
+        if doc["version"] == SNAPSHOT_VERSION:
+            if row["source"] not in SNAPSHOT_SOURCES:
+                msg = "%s row %d source %r is not one of %s" % (
+                    path.name,
+                    n,
+                    row["source"],
+                    ", ".join(SNAPSHOT_SOURCES),
+                )
+                raise SnapshotError(msg)
+            seen = row["first_seen"]
+            if seen is not None and not (isinstance(seen, str) and _is_utc_date(seen)):
+                msg = "%s row %d first_seen %r is neither null nor a UTC date" % (
+                    path.name,
+                    n,
+                    seen,
+                )
+                raise SnapshotError(msg)
+        out.append({"source": "cli", "first_seen": None, **row})
         if not (isinstance(row["id"], str) and SHORT_ID.match(row["id"])):
             msg = "%s row %d id %r is not 12 lowercase hex" % (path.name, n, row["id"])
             raise SnapshotError(msg)
@@ -206,16 +234,41 @@ def read_snapshot(path: Path) -> list[dict[str, Any]] | None:
         if row["fixed_in"] is not None and not isinstance(row["fixed_in"], str):
             msg = "%s row %d fixed_in is neither null nor a version" % (path.name, n)
             raise SnapshotError(msg)
-    return rows
+    return out
+
+
+def _is_utc_date(text: str) -> bool:
+    """The `YYYY-MM-DD` shape of a real calendar date: 2026-02-31 matches the shape and is not one (review a3d9e7ce.3)."""
+    if not FIRST_SEEN.match(text):
+        return False
+    try:
+        date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
 
 
 def snapshot_row(item: Mapping[str, Any]) -> dict[str, Any]:
-    """The public row of one export item: the short id, the status and the shipped version, nothing else."""
+    """The public row of one export item: the short id, the status, the shipped version, the source and the UTC date of the first report, nothing else."""
     fixed = item.get("fixedIn")
+    source = item.get("source")
+    first = str(item.get("firstSeenAt") or "")[:10]
+    short = str(item.get("fingerprint"))[:SHORT_FP]
+    # The public row stays well formed, and the fallback is named rather than silent (review a3d9e7ce.4): a run must not stop after its verdicts are written.
+    if source is not None and source not in SNAPSHOT_SOURCES:
+        log.warn(
+            "item %s carries the unknown source %r: the snapshot row says cli" % (short, source)
+        )
+    if first and not _is_utc_date(first):
+        log.warn(
+            "item %s carries a firstSeenAt that is not a date: the snapshot row has none" % short
+        )
     return {
         "id": item["fingerprint"][:SHORT_FP],
         "status": item["status"],
         "fixed_in": fixed if isinstance(fixed, str) and fixed else None,
+        "source": source if source in SNAPSHOT_SOURCES else "cli",
+        "first_seen": first if _is_utc_date(first) else None,
     }
 
 
@@ -223,14 +276,23 @@ def merge_rows(
     held: Iterable[Mapping[str, Any]], fresh: Iterable[Mapping[str, Any]]
 ) -> list[dict[str, Any]]:
     """`fresh` rows over `held` ones by id; among fresh rows of one id the higher status rank wins."""
-    out = {r["id"]: dict(r) for r in held}
+    out = {r["id"]: _full(r) for r in held}
     seen: dict[str, dict[str, Any]] = {}
     for row in fresh:
         prior = seen.get(row["id"])
         if prior is None or STATUS_RANK[row["status"]] > STATUS_RANK[prior["status"]]:
-            seen[row["id"]] = {k: row[k] for k in SNAPSHOT_KEYS}
+            seen[row["id"]] = _full(row)
+    for key, row in seen.items():
+        # A date once recorded is kept: an export that lacks one never erases it, and the earlier of two stands.
+        dates = [d for d in (row["first_seen"], out.get(key, {}).get("first_seen")) if d]
+        row["first_seen"] = min(dates) if dates else None
     out.update(seen)
     return [out[k] for k in sorted(out)]
+
+
+def _full(row: Mapping[str, Any]) -> dict[str, Any]:
+    """A row with all five keys; a version 1 row lacks the last two."""
+    return {k: row.get(k, "cli" if k == "source" else None) for k in SNAPSHOT_KEYS}
 
 
 def render_snapshot(rows: Sequence[Mapping[str, Any]]) -> str:
@@ -249,6 +311,17 @@ def write_snapshot(path: Path, fresh: Iterable[Mapping[str, Any]]) -> int:
     tmp.write_text(render_snapshot(rows), encoding="utf-8")
     tmp.replace(path)
     return len(rows)
+
+
+def write_triage_snapshot(
+    path: Path, items: Sequence[Mapping[str, Any]], verdicts: Sequence[Mapping[str, Any]]
+) -> int | None:
+    """The snapshot written from a triage export with its verdicts applied; the row count, or None when the committed file is foreign (logged, never overwritten blind)."""
+    try:
+        return write_snapshot(path, [snapshot_row(i) for i in apply_verdicts(items, verdicts)])
+    except SnapshotError as exc:
+        log.error("%s; it is never overwritten blind" % exc)
+        return None
 
 
 def apply_verdicts(

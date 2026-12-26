@@ -1,0 +1,52 @@
+---
+title: "分叉隔離實際操作"
+description: "分叉一個執行中的 PostgreSQL + pgAdmin 應用程式，與原本的應用程式並排編輯，親眼看到分叉彼此獨立。"
+category: "Tutorials"
+tags:
+  - forking
+  - containers
+subcategory: advanced
+order: 9
+language: zh-Hant
+sourceHash: "3d9e0c6fc14cf243"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Fork isolation in action](/assets/tutorials/tutorial-fork-isolation.cast)
+
+# 分叉隔離實際操作
+
+[分叉教學](/zh-Hant/docs/tutorial-forking)示範了指令。這一篇說明這些指令實際的意義：一個執行中的資料庫應用程式，幾秒內複製完成，在瀏覽器中自由編輯，而原本的完全不受影響。
+
+## 情境
+
+![執行中的資料庫與它的分身](/img/tutorials/tutorial-fork-isolation/slide-1.svg)
+
+一個真正的 PostgreSQL 與 pgAdmin 介面，正在伺服器上執行。分叉是整個應用程式的即時分身：建立當下資料相同，之後完全獨立。
+
+## 步驟 1：執行中的應用程式
+
+<TutorialStep number={1} />
+
+## 步驟 2：分叉它
+
+<TutorialStep number={2} />
+
+影片在瀏覽器中開啟兩個 pgAdmin。原本的會要求登入，因為正式環境持續受到保護。分叉則直接進入工作介面：分叉是可拋棄的沙箱，所以略過登入（由儲存庫依據自己是否為分叉自行決定）。
+
+## 步驟 3：兩個世界，一台伺服器
+
+<TutorialStep number={3} />
+
+在分叉中可以任意編輯、刪除，弄壞也沒關係。原本的應用程式照常提供服務。分叉當下資料表相同，之後就各自獨立。
+
+## 步驟 4：丟掉它
+
+<TutorialStep number={4} />
+
+幾秒建立，幾秒丟棄。正因如此，「複製正式環境，什麼都不會弄壞」才能成為日常習慣，而不是難得一次的大事。
+
+---
+
+下一篇：[管理機密](/zh-Hant/docs/tutorial-managing-secrets)。

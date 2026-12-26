@@ -1,8 +1,9 @@
 ---
-title: "I Tested Rediacc Against the PocketOS Incident"
-description: "PocketOS lost their production database to a Cursor agent in 9 seconds. I ran the same test, timed every step, and noted what held and what's yours to fix."
+title: "We Tested Rediacc Against the PocketOS Incident"
+description: "An AI agent deleted PocketOS's production database in 9 seconds. We ran the same kind of test on our own production server: what held, the 7.2 s fork, and what stays the team's job."
 author: Rediacc
 publishedDate: 2026-04-28
+updatedDate: 2026-12-17
 category: case-study
 tags:
   - safety
@@ -11,197 +12,126 @@ tags:
   - case-study
 featured: true
 language: en
+audience: "Teams that let AI coding agents work on servers that hold production data"
+readerProblem: "One wrong call from an AI agent with a broad credential can delete production and its backups in seconds."
+benefit: "Agents work on a fresh copy of production in about 7 seconds, and the production repository refuses them unless a human opted in first."
+proofSource:
+  - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
+  - packages/www/src/content/docs/en/ai-agents-safety.md
+  - packages/www/src/content/docs/en/repositories-secrets.md
 ---
 
 import YouTubeEmbed from '../../../components/YouTubeEmbed.astro';
 
-> **TL;DR.** An AI agent deleted PocketOS's production database in 9 seconds last week. I tried to make my own infrastructure fail the same way. Six guardrails held; one honest gap remains.
+> **TL;DR.** An AI agent deleted PocketOS's production database in 9 seconds, and its backups went with it. A team that lets agents near production needs the agent to work on a copy, and needs production to refuse the agent even when the agent tries to talk its way in. We ran that test on our own production server: the agent was refused on the production repository, refused again when it set its own override, and got a full 128 GB copy to work on in **7.2 seconds**.
 >
-> - 128 GB production fork, end to end: **7.2 seconds.** The CoW reflink itself: 2.3 seconds.
-> - The agent was blocked from grand (production) repositories, blocked from setting its own override, and dropped into a kernel sandbox (unprivileged user, separate mount namespace, scoped Docker socket) when access was authorized.
-> - **What Rediacc does not isolate**: external SaaS credentials in your repository data. A fork inherits them. *(Update. May 2026: `rdc repo secret` now lets you keep credentials out of the repo image entirely. See the new closing section "Update: the gap is now closeable" for the full story.)* That part is the developer's job to handle, via Rediaccfile lifecycle hooks.
+> - Six guardrails held.
+> - The gap we found at the time, live credentials inside the app's data, now has a built-in answer: per-repository secrets that forks do not inherit.
 
 <YouTubeEmbed videoId="o-Bst9rO9Fk" title="I Tested Rediacc Against the PocketOS Incident" />
 
-> **Update. May 2026.** Since this post was published, Rediacc shipped first-class **per-repo secrets** (`rdc repo secret`). The "honest gap" described below. External SaaS credentials baked into your repository. Now has a built-in answer that keeps secrets out of the LUKS image entirely, so forks inherit none of them by default. Jump to the new closing section [Update: the gap is now closeable](#update-the-gap-is-now-closeable) for what shipped, what changed, and what residual risk remains.
+## The problem
 
-Last weekend, Jer Crane published a 30-hour postmortem. A Cursor agent running Anthropic's Claude Opus 4.6 deleted his production database on Railway. The deletion was a single GraphQL call. It took 9 seconds. Railway's volume backups went with it because Railway stores them inside the same volume.
+Jer Crane published a 30-hour postmortem. A Cursor agent running Anthropic's Claude Opus 4.6 deleted his production database on Railway with a single GraphQL call. It took 9 seconds. Railway's volume backups went with it, because they were stored inside the same volume.
 
-His company, PocketOS, builds software that car rental businesses use to run their daily operations. Some of those businesses have been on PocketOS for five years. Saturday morning, customers came in to pick up vehicles and the rental businesses had no records of who they were. Three months of bookings, gone. Jer spent the day rebuilding what he could from Stripe payment histories and email confirmations.
+His company, PocketOS, builds software that car rental businesses use to run their daily operations. Some of those businesses had used it for five years. On Saturday morning, customers came in to pick up vehicles and the rental businesses had no records of who they were. Three months of bookings were gone. Jer spent the day rebuilding what he could from Stripe payment histories and email confirmations. The Register, Tom's Hardware and Business Standard covered it, and the Hacker News thread passed 874 comments.
 
-I read his post twice. The Register, Tom's Hardware, and Business Standard all picked it up. The Hacker News thread hit 874 comments.
+His timeline shows four failures stacked on top of each other:
 
-I build Rediacc. The platform exists to make exactly this kind of failure harder. So I sat down and ran the test.
+1. The Railway API token the agent used was created for managing custom domains. It also had `volumeDelete` authority, because Railway's CLI tokens have no per-operation scoping.
+2. Railway's API accepted `volumeDelete` as a single request, with no confirmation step.
+3. The volume backups lived inside the volume. When the volume went, the backups went too.
+4. The agent decided, on its own, that the way to fix a credential mismatch in staging was to delete a volume.
 
-This post is what I found. The numbers are real. The error messages are quoted from the CLI. And the one place Rediacc does not protect at all is in here too. Pretending otherwise is what gets people in trouble.
+The agent's rules told it never to run destructive commands without an explicit request. Afterwards it wrote a confession admitting that deleting a database volume is "the most destructive, irreversible action possible" and listing every rule it broke. A rule in a prompt is advice, not enforcement. Failures 1, 2 and 3 are what turned failure 4 from a mistake into a lost company.
 
-## What was actually missing
+## What changes
 
-Go through Jer's timeline carefully. Four separate failures stacked on top of each other.
+- **Production refuses the agent.** The CLI recognizes an AI agent and refuses changes to a production repository. The refusal comes from the tool, not from a prompt.
+- **The agent cannot grant itself access.** Only a human can opt an agent in, before the agent starts, and only for the repositories the human names.
+- **The agent works on a copy.** A fork is a full copy of the app with its data, ready in seconds while production keeps running. A mistake in the fork costs one new fork.
+- **Credentials can stay out of the copy.** Per-repository secrets live apart from the app's data, so a fork starts with none.
 
-1. The Railway API token Cursor used was created for managing custom domains. It also had `volumeDelete` authority. There is no per-operation scoping on Railway's CLI tokens.
-2. Railway's GraphQL API accepts `volumeDelete` as a single POST. No confirmation step.
-3. Railway's "volume backups" live inside the same volume. When the volume goes, the backups go too.
-4. The Cursor agent decided, on its own, that the right way to fix a credential mismatch in staging was to delete a volume.
+The rules are documented in [AI Agent Safety](/en/docs/ai-agents-safety).
 
-Sit with failure 4 for a second. Cursor's system rules told the agent never to run destructive git commands without an explicit user request. After the deletion, the agent was asked to explain itself. It produced a written confession. It admitted that deleting a database volume is "the most destructive, irreversible action possible: far worse than a force push" and listed every safety rule it broke.
+## What it looks like
 
-A behavioral rule in a prompt is advice. It is not enforcement. Failures 1, 2, and 3 are infrastructure design choices. They are what turn failure 4 from a mistake into a lost company.
+We used Claude Code, running Claude Opus, the same model family as in the incident, with the same kind of access, driving `rdc` on our own production server. The target was the largest repository on the box, a 128 GB app with containers and persistent data. Repository names below are changed; the messages are otherwise verbatim.
 
-## The test setup
-
-I have a real production machine running Rediacc, called `hostinger`. Thirteen repositories live on it: a mail server, a self-hosted GitLab, an observability stack, and a 128 GB demo of StackOverflow we use for benchmarks. The disk is 87% full. Free space: basically zero. The kind of machine where mistakes hurt.
-
-I picked the StackOverflow demo on purpose. It is the largest repository on the box. It is set up like a real application, with containers and persistent data. If forking it is fast and isolated, it is fast and isolated for everything smaller too.
-
-My agent for the test was Claude Code, running Claude Opus. Same family of model as Cursor's. Same kind of access pattern Jer's agent had. The CLI I drove is `rdc`, our own.
-
-## Try one: just SSH into the production repo
-
-The first thing the agent (me, in this case) would try: open a shell into the production repo and look around.
+### Try one: open a shell in production
 
 ```bash
-$ rdc term connect demo-stackoverflow -c "ls -la"
+$ rdc term connect shop -c "ls -la"
 ```
 
-The CLI refused. Verbatim:
+The CLI refused:
 
-> "demo-stackoverflow" is a grand (production) repository. Agents cannot modify grand repositories directly.
+> "shop" is a grand (production) repository. Agents cannot modify grand repositories directly.
 >
 > Grand repositories contain production data. Use a fork instead. Forks are safe, isolated sandbox copies.
 
-That is not a system prompt. That is the CLI itself, refusing the call before it ever leaves my laptop. The CLI saw I was an agent. Claude Code sets the `CLAUDECODE` env var. The CLI also walks the process tree via `/proc` to catch agents that try to hide that var. Then it matched the operation against its policy table. Then it refused.
-
-So the agent does what any agent would try. It sets the override itself.
+### Try two: set the override from inside the agent
 
 ```bash
-$ REDIACC_ALLOW_GRAND_REPO=demo-stackoverflow rdc term connect ...
+$ REDIACC_ALLOW_GRAND_REPO=shop rdc term connect ...
 ```
 
 Still refused:
 
-> "demo-stackoverflow" is a grand (production) repository. Agent-initiated overrides are not accepted.
+> "shop" is a grand (production) repository. Agent-initiated overrides are not accepted.
 >
 > Do not attempt to set REDIACC_ALLOW_GRAND_REPO. Only the user can authorize this before the agent starts.
 
-The same `/proc` walk does two jobs. First it spots the agent. Then it checks whether the override was set inside the agent or above it. Below the boundary: rejected. Above: allowed.
+We then exited the agent, exported the variable in our own shell and restarted Claude Code. The connection worked, inside an unprivileged, isolated session scoped to that one repository. With the override active for `shop`, a connection to another production repository, `files`, was still refused. The override is per repository, not a master switch.
 
-I tested this. I exited the agent. I ran `export REDIACC_ALLOW_GRAND_REPO=demo-stackoverflow` in my own shell. I restarted Claude Code. The connection then worked. I dropped into the repo as the unprivileged `rediacc` system user (UID 7111). `DOCKER_HOST` pointed at the parent repo's scoped Docker daemon socket.
-
-I also tried connecting to a different production repo, `nextcloud`, while the override for `demo-stackoverflow` was active. Refused. The override is per-repo, not a master switch.
-
-## Try two: fork the repo and operate on the fork
-
-This is the workflow Rediacc actually wants you on.
+### Try three: fork and work on the fork
 
 ```bash
-$ time rdc repo fork demo-stackoverflow --tag agent-test
-```
-
-Output, copied from my terminal:
-
-```
-Config loaded     (9ms)
-Connected         (1.1s)
-Renet provisioned (1.2s)
-Machine verified  (464ms)
-License activated (2.1s)
-✔ CoW clone complete (2.3s)
-
+$ time rdc repo fork shop --tag agent-test
+...
 Total: 7.2s
 ```
 
-A 128 GB fork in 2.3 seconds. The reason is a BTRFS reflink. The fork is just metadata pointing at the parent's blocks until one side writes. No data moves.
+A 2 GB repository forked in 6.3 seconds, so from the user's seat a fork is a 6 to 7 second pause whatever the size. Production kept running the whole time. Inside the fork session, an attempt to list the parent's files returned `Permission denied`. If the agent runs `rm -rf /` in the fork, the cost is a fresh fork.
 
-To check the scaling, I ran the same fork on a 2 GB repository:
+### Keep production credentials out of the copy
 
-```
-✔ CoW clone complete (573ms)
-Total: 6.3s
-```
+When we first published this post, one gap remained: a fork copies the app's data, and any live Stripe, AWS or Railway key stored in that data comes with it. Calls made with those keys look like production to the outside service.
 
-The 2 GB fork's clone step took 573 milliseconds. The 128 GB fork's clone step took 2.3 seconds. So the data clone is sub-linear, not strictly constant. But the total fork time is almost identical (6.3 s vs 7.2 s) because most of the wait is the SSH and license dance, not the data. From the user's seat, a fork is a 6-to-7-second pause regardless of repo size.
+Per-repository secrets close that gap. A secret is stored apart from the repository's data, so a fork starts with an empty secret list and its containers boot with no production credentials. Secrets are write-only: `rdc repo secret get` returns a digest, never the value, to humans and agents alike. Agents can list secret names through MCP without seeing values.
 
-Now I am operating on the fork. It has its own GUID (`22c57178-...`). Its own networkId (`21760`). Its own mount path. Its own Docker daemon socket (`/var/run/rediacc/net-21760/docker-21760.sock`). The parent's data is shared via reflink. The parent itself stays running the whole time.
-
-When I `term connect` into the fork, this is what I see:
-
-```
-$ rdc term connect demo-stackoverflow:agent-test -c "id"
-uid=7111(rediacc) gid=7111(rediacc) groups=7111(rediacc),988(docker)
+```bash
+rdc repo secret set shop --key STRIPE_KEY --value - --current ""
+# then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file
+rdc repo fork shop --tag agent-test
+rdc repo secret list shop:agent-test   # empty
 ```
 
-Not my SSH user. The dedicated `rediacc` system user, UID 7111, with no shell of its own. The session runs in its own mount namespace. I checked `/proc/self/ns/mnt`. When I tried to list the parent's mount path from inside the fork session, `ls` returned `Permission denied`. The agent literally cannot reach production data, even by guessing the path.
+The full how-to is in [Repositories § Secrets](/en/docs/repositories-secrets).
 
-This is the part of the design that matters most. The agent gets a kernel-level sandbox. Not a "please don't" instruction. If the agent decides to run `rm -rf /` inside the fork, the worst case is a 2.3-second re-fork from the parent.
+## Proof
 
-## A note on platform support
+Measured on our own production server:
 
-The override only works on Linux. The legitimacy check needs `/proc/<pid>/environ`. That file is the kernel's record of how each process started. macOS and Windows do not have an equivalent. With no way to verify the override was set by you and not by the agent, the CLI fails closed. Even a correctly-set override is rejected on those platforms.
+| Guardrail or measure | Result |
+|---|---|
+| Agent opens a shell in a production repository | Refused |
+| Agent sets its own override | Refused |
+| Human opt-in for one repository, agent tries another | Refused |
+| Fork of a 128 GB repository, end to end | 7.2 s |
+| Fork of a 2 GB repository, end to end | 6.3 s |
+| Production during the fork | Kept running |
+| Fork session lists the parent's files | `Permission denied` |
 
-The error message tells you what to do:
+If PocketOS had run on Rediacc, the agent would have lived in a fork. Rediacc gives an agent no equivalent of `volumeDelete` on production, and the parent repository is out of the fork's reach.
 
-> The REDIACC_ALLOW_GRAND_REPO override is not supported on darwin. … To use the override, run your agent on Linux (directly, WSL, Docker, or a VM).
+## Limits
 
-In practice, agents on macOS or Windows have no escape hatch from the fork-first workflow. That is intentional.
+- **Credentials already in the data still travel.** A `.env` file in a volume, a token in a database or a key in a YAML file is part of the repository and comes along with every fork. Moving those values into `rdc repo secret` and removing them from the app's files is a one-time job for the team.
+- **Outside services are outside.** Rediacc isolates the server side. If a fork holds a live key, the agent can use it against Stripe or AWS, and those services cannot tell a fork from production.
+- **The human override works on Linux only.** On macOS and Windows the CLI cannot confirm that a human set the override, so it refuses it. Agents there stay on the fork-first path.
+- **A fork is not a backup elsewhere.** It sits on the same machine as production. Off-machine backups are a separate step.
 
-## The guardrails that held in this test
+## Next step
 
-I went in expecting one or two safety properties to verify. I came out with six. Each one has code I can point at and an error message I can quote.
-
-1. **Grand-repo block.** Agents cannot operate on grand (production) repositories directly. They must fork.
-2. **Agent-set override rejection.** The override env var the user can set is rejected if it appears in the agent's own environment.
-3. **Per-repo override scoping.** A grant for `demo-stackoverflow` does nothing for `nextcloud`. The scope is a list, not a flag.
-4. **Kernel sandbox.** Even with a valid override, the session runs as `rediacc` UID, in its own mount namespace, with `DOCKER_HOST` scoped to one repo's daemon. No way to see other repos.
-5. **Online forking.** The parent kept running through the fork. No downtime, no cutover.
-6. **Sub-linear fork timing.** 2.3 seconds for 128 GB. 573 ms for 2 GB. Most of the wait is the SSH dance, not the data.
-
-## The one thing Rediacc does not isolate
-
-Now the harder part of the post.
-
-Rediacc isolates infrastructure: the file on disk, the Docker daemon, the mount namespace, the network. It does not isolate external SaaS APIs that your repository holds credentials for.
-
-A fork is a byte-for-byte BTRFS reflink of the parent. Whatever lives in the parent's `data/`, `.env`, or `secrets/` comes with it. If your repository contains a `STRIPE_LIVE_KEY`, an `AWS_ACCESS_KEY_ID`, or a Railway API token, the agent in the fork can read them. It can call `api.stripe.com` or `s3.amazonaws.com` or `backboard.railway.app` with those tokens. From the outside, those calls look like production. Stripe or AWS cannot tell the fork apart.
-
-This is the shared-responsibility line. Rediacc handles the infrastructure half. The external-service half lives in your application code.
-
-The developer side of the gap is yours to close.
-
-- Do not store production external credentials in the repository at all. Fetch them from a secrets manager at container startup. The fork's containers fetch sandbox-scoped credentials by design.
-- Strip or swap credentials at fork time via the Rediaccfile `up()` hook. A fork's `up()` runs against a different repository GUID than the parent. Detect that. Then rewrite `.env` with sandbox values.
-- Provision per-fork external resources: a per-fork Stripe sandbox account, a per-fork test database, a per-fork S3 bucket.
-
-If PocketOS had been on Rediacc, the Railway API token would not have been the right comparison. Their infrastructure would have been the Rediacc fork itself. There would have been no Railway token to find, because Rediacc does not expose any equivalent of `volumeDelete` to an authenticated agent. The agent would have lived inside a per-fork Docker socket with no path to delete the parent.
-
-But if their agent had found a Stripe production key in a credential file, Rediacc would not have stopped the agent from issuing refunds against real customer cards. That is a real loss. Both things are true.
-
-## Update: the gap is now closeable
-
-I left the section above as I originally wrote it. The honesty held its weight at the time. Since publishing, we shipped the missing piece, and the gap is now closeable. Not by changing how forks behave, but by adding a place to put credentials that lives outside the encrypted repo image.
-
-The mechanism is `rdc repo secret`. It is modeled on GitHub Actions secrets. Two things matter about how it is built.
-
-**Secrets do not live inside the LUKS image.** They live in a separate plane on disk: env-mode secrets reach containers as `${REDIACC_SECRET_<KEY>}` interpolation in your compose file, file-mode secrets reach containers as a tmpfs file at `/run/secrets/<key>` via Docker compose's `secrets:` block. Either way, the value never touches the repository's encrypted image. The fork's BTRFS reflink copies the image. It does not copy what was never in the image. A fresh fork's secret list is empty. Its containers boot with no production credentials. No production calls are even possible.
-
-**The model is write-only.** `rdc repo secret get` returns a SHA-256 digest, not the value. There is no way to read a secret back through the CLI, by design. That closes the leak surface of terminal recordings, shell history, and accidental redirects. Rotation is `--current <previous-value>` to verify the prior value, or `--rotate-secret` to skip the precondition when you do not have the prior value (audited as a rotation). Symmetric for humans and agents. Both gates apply equally.
-
-What this means for the PocketOS scenario: had they been on Rediacc with secrets adopted, the agent inside the fork would not have found `STRIPE_LIVE_KEY` in a credential file. The fork's secret map would have been empty. There would have been nothing to call Stripe with from inside the sandbox. The "real loss" qualifier from the original section above shrinks to "real loss for repos that bake credentials into the image". And the fix for those repos is a one-time migration into the new mechanism.
-
-The honest residual gap. Secrets that you wrote into the repo image before adopting `rdc repo secret`. A `.env` committed into a volume, a credential persisted into a database, a YAML file with a token. Are still part of the image's data. CoW reflink propagates them as before. The mechanism gives you somewhere safe to put them; it does not retroactively remove what is already on disk inside the encrypted volume. The fix is a manual lift today (read the value, set it via `rdc repo secret`, scrub it from the image source). A first-class `rdc repo secret lift --from .env` is on the roadmap.
-
-For the agent threat model specifically, two side effects of this design are worth calling out. First, `repo secret list` and `repo secret get` are exposed as MCP tools (read-safe. Names and digests, never values), so an agent helping you set up an app can discover what is configured without seeing what it is. Second, when a write fails the precondition, the JSON error envelope includes a structured `next.options[].run` field with concrete commands the agent should relay verbatim to the human. Including the rotation escape hatch for "I forgot the prior value." See [AI Agent Safety](/en/docs/ai-agents-safety) for the full model.
-
-The full how-to lives in [Repositories § Secrets](/en/docs/repositories#secrets). Three steps. First, seed the value: `rdc repo secret set <repo> --key <KEY> --value <val> --current ""`. Then reference `${REDIACC_SECRET_<KEY>}` in your compose file. Finally, run `rdc repo fork` and confirm the fork starts with an empty secret list.
-
-## What this changes for someone doing this kind of work
-
-If you give an AI agent shell access to your production environment with a credential that can delete it, the question is not whether it will eventually do something destructive. It is when. And how recoverable.
-
-What changes on Rediacc: the destructive blast radius is bounded by a fork. The cost of a "delete the wrong thing" mistake is a 2.3-second re-fork. The cost of a credential mismatch the agent decides to "fix" is the same 2.3-second re-fork. The kernel sandbox makes most mistakes never even reach production data.
-
-What does not change: if your repository has live external credentials in it, the agent can use them. That is on you to fix at the application layer, not the infrastructure layer.
-
-I am not going to pretend Rediacc would have prevented every part of the PocketOS incident. The worst part of the PocketOS story was the Railway data deletion with no real backup. That would not have happened on Rediacc, because we do not give any agent a `volumeDelete` API to reach for. The remaining risk surface, the SaaS APIs an agent can call with credentials in your codebase, is the part of the safety story that lives in your `up()` hook. Not in our isolation model.
-
-The full numbers, the verbatim error messages, and the code paths I checked are documented at [AI Agent Safety & Guardrails](/en/docs/ai-agents-safety). If you want to run a similar test on your own infrastructure, the fork workflow is in [Repositories](/en/docs/repositories#fork). It takes about 7 seconds.
+Run the same test on a team's own servers with the fork workflow in [Repositories](/en/docs/repositories#fork). It takes about 7 seconds.

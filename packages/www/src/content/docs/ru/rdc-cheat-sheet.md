@@ -1,6 +1,6 @@
 ---
-title: Шпаргалка по CLI RDC
-description: "Краткая справка по rdc: конфиги, репозитории, машины, синхронизация файлов и контейнеры. Полный набор опций: добавьте --help к любой команде."
+title: "Шпаргалка по CLI RDC"
+description: "Краткая справка по командам rdc, нужным при каждом развёртывании. Добавьте --help к любой команде, чтобы увидеть все параметры."
 category: Guides
 tags:
   - cli
@@ -8,161 +8,95 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ru
-sourceHash: "c0ca05a2167060d2"
-sourceCommit: "3bd4b6e7faf8cd6cb396d19e31b222cbc97d1ff4"
+sourceHash: "bbf37c5a3d5103fd"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Шпаргалка по CLI RDC
 
-Здесь приведены не все команды `rdc`, а только те, которые встречаются при каждом развертывании. Для полного набора опций запустите любую команду rdc с флагом `--help`. Граничные случаи и редко используемые опции описаны в полной справке.
+Команды, которые нужны при каждом развёртывании, сгруппированные по задачам. Репозиторий задаётся ссылкой: `name`, `name:tag` для форка, при необходимости `name@machine`. Команды резервного копирования и миграции собраны в [шпаргалке по резервному копированию](/ru/docs/rdc-cheat-sheet-backup). Запустите любую команду с `--help`, чтобы увидеть все параметры.
 
 ## Жизненный цикл репозитория
 
 | Команда | Описание |
-|---------|----------|
-| `rdc repo create <repo> -m <machine>` | Создать новый репозиторий на машине |
-| `rdc repo up <repo>@<machine>` | Развернуть или обновить репозиторий |
-| `rdc repo down <repo>@<machine>` | Остановить репозиторий |
-| `rdc repo delete <repo>@<machine>` | Удалить репозиторий |
-| `rdc repo fork <repo>@<machine> --tag <tag>` | Создать форк репозитория (мгновенно, BTRFS reflink) |
-| `rdc repo promote <repo>:<tag>` | Повысить проверенный форк до продакшена под именем родительского репозитория |
-| `rdc repo list` | Список всех репозиториев с именем и GUID |
-| `rdc repo resize <repo> --size <size>` | Изменить размер тома остановленного репозитория |
-| `rdc repo expand <repo> --size <size>` | Увеличить том работающего репозитория на месте |
+|---------|-------------|
+| `rdc repo create <repo> -m <machine> --size <size>` | Создать репозиторий |
+| `rdc repo up <repo>` | Смонтировать и развернуть репозиторий |
+| `rdc repo down <repo>` | Остановить репозиторий; `--unmount` также блокирует его |
+| `rdc repo list [-m <machine>]` | Показать список репозиториев |
+| `rdc repo fork <repo> --tag <tag>` | Почти мгновенный форк, разделяющий неизменённые данные; `--up` запускает его |
+| `rdc repo promote <repo>:<tag>` | Перевести проверенный форк в рабочую среду |
+| `rdc repo resize <repo> --size <size>` | Изменить размер остановленного репозитория; `repo expand` увеличивает работающий |
+| `rdc repo delete <repo>` | Удалить репозиторий |
+
+## Точные списки файлов для резервных копий
+
+`rdc backup browse --at` показывает файлы в сохранённом снимке. Для репозитория, который не запускается сам при загрузке системы, этот список читается из действующих файлов и может немного отличаться от снимка. Восстановленные файлы верны в любом случае. Точный просмотр делает список точным. По умолчанию он выключен и требует на машине cryptsetup 2.7 или новее.
+
+| Команда | Описание |
+|---------|-------------|
+| `rdc repo exact-browse enable <repo>` | Включить; действует со следующего монтирования. `--yes` пропускает вопрос |
+| `rdc repo exact-browse disable <repo>` | Выключить и сразу удалить ключ; `-m <machine>` вместо репозитория охватывает всю машину |
+| `rdc repo exact-browse status <repo>` | Показать настройку; `keyActive` сообщает, находится ли ключ в памяти |
+
+Пока репозиторий смонтирован, в памяти ядра остаётся вторая копия его ключа шифрования. Программы не могут её прочитать, и она никогда не записывается на диск. Пользователь root на машине может с её помощью открывать другие копии репозитория. На машине, ядро которой работает с `lockdown=confidentiality`, эту функцию следует оставить выключенной: там она даёт root возможность, которой у root иначе нет.
+
+После `disable` команда `status` должна показывать `keyActive` как `no`. На машине `sudo keyctl search @u logon rediacc:vk:<guid>` тогда не находит ни одного ключа.
 
 ## Секреты репозитория
 
-Учетные данные с доступом только на запись при развертывании. `get` возвращает только дайджест. Значение никогда не возвращается. Полное руководство см. в разделе [Repositories § Secrets](/en/docs/repositories#secrets).
+Учётные данные на время развёртывания, только для записи. `get` возвращает дайджест, а не значение. Форки секреты не наследуют, поэтому задавайте их для форка явно. См. [Репозитории](/ru/docs/repositories-secrets).
 
 | Команда | Описание |
-|---------|----------|
-| `rdc repo secret set <repo> --key <KEY> --value <val> [--mode env\|file] --current ""` | Создать новый секрет (`--current ""` при первой записи) |
-| `rdc repo secret set <repo> --key <KEY> --value <val> --current <prev>` | Перезаписать существующий секрет (проверка как при смене пароля) |
-| `rdc repo secret set <repo> --key <KEY> --value <val> --rotate-secret` | Перезаписать без проверки предыдущего значения (учитывается как ротация) |
-| `rdc repo secret list <repo>` | Список имен секретов и режимов доставки (значения и дайджесты не показываются) |
-| `rdc repo secret get <repo> --key <KEY>` | Показать дайджест секрета и режим (открытые значения никогда не выводятся) |
-| `rdc repo secret unset <repo> --key <KEY> --current <prev>` | Удалить секрет |
-| `rdc repo secret unset <repo> --key <KEY> --rotate-secret` | Удалить без проверки предыдущего значения |
+|---------|-------------|
+| `rdc repo secret set <repo> --key <KEY> --value - --current ""` | Создать секрет, значение читается из stdin; `--mode env\|file` выбирает способ доставки |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | Удалить секрет, передав его значение через stdin как доказательство; затем задать новое. `--rotate-secret` пропускает проверку и фиксируется в аудите |
+| `rdc repo secret list <repo>` | Имена и режимы доставки |
+| `rdc repo secret get <repo> --key <KEY>` | Дайджест и режим |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | Удалить секрет |
 
-> Форки не наследуют секреты. Установите их на форке явно с помощью `rdc repo secret set <repo>:<tag>`.
-
-## Резервная копия и восстановление
+## Машины
 
 | Команда | Описание |
-|---------|----------|
-| `rdc repo push ... --bwlimit <limit>` | Ограничить пропускную способность rsync при отправке (например `10M`) |
-| `rdc repo pull ... --bwlimit <limit>` | Ограничить пропускную способность rsync при получении |
-| `rdc repo push ... --checkpoint` | Создать контрольную точку контейнеров перед отправкой |
-| `rdc backup manifests <repo-ref>` | Список снимков, хранящихся в чанковом хранилище |
-| `rdc backup browse <repo-ref>` | Список файлов, содержащихся в репозитории (локально, только для чтения) |
-| `rdc backup snapshot <repo>` | Загрузить снимок в чанковое хранилище: сначала полный инвентарь, затем только измененные ячейки |
-| `rdc backup snapshot <repo> --dry-run` | Спланировать снимок без загрузки; сообщает, что переместилось бы |
-| `rdc backup verify <repo>` | Проверить якорь резервной копии репозитория по чанковому хранилищу |
-| `rdc backup usage` | Показать байты, хранящиеся в чанковом хранилище, относительно вашей квоты |
-| `rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up` | Восстановить снимок из хранилища чанков под новым именем |
-| `rdc backup retention <repo>` | Показать политику хранения, которую сервер применяет к линии репозитория |
-| `rdc backup retention preview <repo>` | Показать, что удалит следующий проход и сколько места он освободит |
-| `rdc backup retention set <repo> --keep-daily 7 [--stream <id>]` | Объявить хранение для линии или одного потока бэкапа |
-| `rdc backup retention clear <repo> [--stream <id>]` | Убрать политику; сохраняются все снимки |
-| `rdc backup snapshots delete <repo> <snapshot-id>` | Удалить один снимок; его эксклюзивные данные освободит следующий GC |
+|---------|-------------|
+| `rdc machine add <machine> --ip <host> --user <user>` | Зарегистрировать машину |
+| `rdc machine setup <machine>` | Подготовить машину |
+| `rdc machine status <machine>` | Полный статус; добавьте `--system`, `--containers`, `--repositories`, `--services`, `--network` или `--block-devices`, чтобы сузить вывод |
+| `rdc machine prune <machine>` | Удалить осиротевшие ресурсы; `--dry-run` показывает результат заранее |
+| `rdc machine deprovision <machine>` | Уничтожить машину, созданную в облаке |
 
-## Миграция репозитория
+## Терминал, контейнеры и синхронизация
 
 | Команда | Описание |
-|---------|----------|
-| `rdc repo migrate <repo>@<machine> --to <machine>` | Переместить репозиторий между машинами |
-| `rdc repo migrate ... --provision` | Подготовить целевую машину перед передачей |
-| `rdc repo migrate ... --checkpoint` | Создать контрольную точку перед миграцией |
-| `rdc repo migrate ... --skip-dns` | Пропустить обновление DNS после миграции |
-| `rdc repo migrate ... --bwlimit <limit>` | Ограничить пропускную способность передачи |
-
-## Стратегии резервного копирования
-
-| Команда | Описание |
-|---------|----------|
-| `rdc backup strategy set <name> --destination <name> --cron <expr> --mode <hot\|cold> --enable` | Создать или обновить именованную стратегию резервного копирования |
-| `rdc backup strategy list` | Список всех определенных стратегий резервного копирования |
-| `rdc backup strategy show <name>` | Показать детали стратегии |
-| `rdc backup strategy remove <name>` | Удалить стратегию |
-| `rdc backup schedule -m <machine>` | Развернуть настроенные стратегии на машине |
-
-## Операции резервного копирования
-
-| Команда | Описание |
-|---------|----------|
-| `rdc backup schedule -m <machine>` | Развернуть привязанные стратегии как systemd таймеры |
-| `rdc backup schedule -m <machine> --dry-run` | Просмотреть модули таймеров без развертывания (токены скрыты) |
-| `rdc backup run -m <machine>` | Запустить все привязанные стратегии сразу же |
-| `rdc backup run <name> -m <machine>` | Запустить конкретную стратегию немедленно |
-| `rdc backup status -m <machine>` | Показать статус таймера и результаты последних работ |
-| `rdc backup status <name> -m <machine>` | Показать статус для конкретной стратегии |
-| `rdc backup cancel -m <machine>` | Отменить выполняющиеся резервные копии |
-| `rdc backup cancel <name> -m <machine>` | Отменить конкретную выполняющуюся резервную копию |
-
-## Управление машинами
-
-| Команда | Описание |
-|---------|----------|
-| `rdc machine status <machine>` | Полный статус машины (система, контейнеры, сервисы, репозитории, сеть) |
-| `rdc machine status <machine> --system` | Только информация о системе |
-| `rdc machine status <machine> --containers` | Только список контейнеров |
-| `rdc machine status <machine> --repositories` | Только список репозиториев |
-| `rdc machine status <machine> --services` | Только список сервисов |
-| `rdc machine status <machine> --network` | Только сетевая информация |
-| `rdc machine status <machine> --block-devices` | Только информация о блочных устройствах |
-| `rdc machine list` | Вывести список всех машин в конфигурации |
-| `rdc machine setup <machine>` | Запустить первоначальное развертывание машины |
-| `rdc machine health <machine>` | Проверить состояние машины |
-| `rdc machine scan-keys <machine>` | Обновить SSH-ключи хоста после пересборки |
-| `rdc machine prune <machine>` | Удалить неиспользуемые ресурсы с машины |
-| `rdc machine deprovision <machine>` | Полностью депровизионировать машину |
-
-## Терминал и синхронизация
-
-| Команда | Описание |
-|---------|----------|
-| `rdc term connect <machine>` | Открыть SSH-терминал к машине |
-| `rdc term connect <repo>@<machine>` | Открыть SSH-терминал к репозиторию (устанавливает DOCKER_HOST) |
-| `rdc term connect <machine> -c "<command>"` | Выполнить команду на машине |
-| `rdc repo sync upload <repo>@<machine> --local <paths...>` | Загрузить один или несколько локальных файлов или каталогов в репозиторий |
-| `rdc repo sync upload <repo>@<machine> --local <file> --remote-file <path>` | Загрузить один локальный файл на явно указанный путь в репозитории |
-| `rdc repo sync download <repo>@<machine> --local <dir>` | Скачать каталог репозитория локально |
-| `rdc repo sync download <repo>@<machine> --remote-file <path> --local <dir>` | Скачать один файл из репозитория в локальный каталог |
-| `rdc vscode connect <repo>@<machine>` | Открыть сеанс VS Code Remote SSH |
-| `rdc vscode list` | Список SSH-конфигураций, созданных `vscode connect` |
-| `rdc vscode cleanup --all` | Удалить все SSH-конфигурации, записанные `vscode connect` |
-| `rdc repo tunnel <repo> -c <container> --port <port>` | Перенаправить порт контейнера через SSH |
+|---------|-------------|
+| `rdc term connect <machine\|repo>` | Оболочка на машине или внутри репозитория |
+| `rdc term connect <repo> -c "<command>"` | Выполнить одну команду и выйти |
+| `rdc repo sync upload <repo> --local <paths...>` | Загрузить файлы или каталоги |
+| `rdc repo sync download <repo> --local <dir>` | Скачать каталог |
+| `rdc repo logs <repo> -c <container> --follow` | Потоковый вывод журналов контейнера |
+| `rdc repo exec <repo> -c <container> -- <command>` | Выполнить команду в контейнере; `-i` открывает оболочку |
+| `rdc repo tunnel <repo> -c <container> --port <port>` | Пробросить порт контейнера |
+| `rdc vscode connect <repo>` | Удалённая сессия по SSH; `--browser` открывает редактор в браузере |
 
 ## Конфигурация
 
 | Команда | Описание |
-|---------|----------|
-| `rdc config init <name>` | Создать именованный файл конфигурации |
-| `rdc config list` | Вывести список всех конфигураций на этой машине |
-| `rdc config set machine <alias>` | Направить алиас на другую машину |
-| `rdc machine add <machine> --ip <host> --user <user>` | Добавить машину в конфигурацию |
-| `rdc backup strategy set ...` | Определить именованную стратегию резервного копирования |
-| `rdc --config <name> <command>` | Использовать именованный файл конфигурации |
+|---------|-------------|
+| `rdc config init <name>` | Создать именованную конфигурацию |
+| `rdc config list` | Список конфигураций; `show` и `current` показывают подробности |
+| `rdc --config <name> <command>` | Выполнить с именованной конфигурацией |
+| `rdc doctor` | Проверить инструменты и настройку |
 
 ## Обратная связь
 
 | Команда | Описание |
-|---------|----------|
-| `rdc feedback report --last` | Предпросмотр отчёта по последней неудачной команде; добавьте `--yes` для отправки |
-| `rdc feedback report --command <n>` | Сообщить о записанной команде (самая новая: 1) |
-| `rdc feedback report --list-recent` | Показать записанные команды и выйти |
-| `rdc feedback report --message <text> [--kind bug\|feedback\|docs]` | Отправить заметку без неудачной команды |
-| `rdc feedback list [--status <list>]` | Показать отчёты с id, отпечатком, статусом и датами; исправленный отчёт показывает `fixed-in-v<version>` |
-| `rdc feedback show <id>` | Показать один отчёт по id или уникальному префиксу |
+|---------|-------------|
+| `rdc feedback report --last` | Показать отчёт по последней неудачной команде; `--yes` отправляет его |
+| `rdc feedback list` | Отслеживать отчёты |
 
-## Отладка и прямой доступ
+## Связанные материалы
 
-| Команда | Описание |
-|---------|----------|
-| `rdc repo logs <repo>@<machine> -c <container> --lines 200 --follow` | Транслировать журналы контейнера (рекомендуется) |
-| `rdc repo exec <repo>@<machine> -c <container> -- <command>` | Выполнить команду в контейнере (рекомендуется) |
-| `rdc repo exec <repo>@<machine> -c <container> -i -- bash` | Открыть интерактивную оболочку контейнера |
-| `rdc term connect <repo>@<machine> -c "docker ps"` | Вывести список контейнеров в репозитории |
-| `rdc term connect <repo>@<machine> -c "docker logs <name>"` | Получить журналы контейнера |
-| `rdc term connect <repo>@<machine> -c "docker exec <name> <cmd>"` | Выполнить команду в контейнере |
-| `rdc term connect <repo>@<machine> -c "docker restart <name>"` | Перезапустить контейнер |
+- [Шпаргалка по резервному копированию](/ru/docs/rdc-cheat-sheet-backup)
+- [Справочник CLI](/ru/docs/cli-application)
+- [Инструменты](/ru/docs/tools)
+- [Устранение неполадок](/ru/docs/troubleshooting)

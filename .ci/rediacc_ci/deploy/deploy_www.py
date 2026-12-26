@@ -14,7 +14,7 @@ Deploys the www marketing Worker to Cloudflare. Two lanes, chosen by whether `--
     `wrangler.preview.toml` naming that database, apply the account migrations
     to it, deploy, and remove the generated config.
 
-NOTHING HERE REACHES CLOUDFLARE IN A TEST. `npx` (and `npm` on the install branch), `jq` and `sed` are the external tools, so the differential (`.ci/rediacc_ci/tests/test_deploy_deploy_www.py`) puts a RECORDING FAKE for `npx`/`npm` on a scratch PATH and points both sides at a fixture repo root through `$REDIACC_CI_ROOT`. `.ci/shadow/w7p5a-status.json` records this path as blocked
+NOTHING HERE REACHES CLOUDFLARE IN A TEST. `npx` (and `npm` on the install branch), `jq` and `sed` are the external tools, so the differential (`.ci/rediacc_ci/tests/test_deploy_deploy_www.py`) puts a RECORDING FAKE for `npx`/`npm` on a scratch PATH and points both sides at a fixture repo root through `$REDIACC_CI_ROOT`. the ledger (deleted in commit:936280cd35) records this path as blocked
 only for the "one real run" clause and says in as many words that the mocked parity ledger is a separate, achievable piece of work. This is that piece.
 
 THE CALL LOG IS THE PRIMARY EVIDENCE, as it was for the promote ports. Almost
@@ -70,9 +70,22 @@ THREE FACTS ABOUT THE TWIN THAT LOOK LIKE MISTAKES. ALL THREE ARE REPRODUCED
 None is repaired here. This wave's acceptance rule is agreement with the live twin; changing what a deploy creates is a cutover-box decision.
 
 -----------------------------------------------------------------------------
+A WORD-NAMED PREVIEW KEEPS ITS PR-NUMBERED DATABASE (PLAN-preview-signer D5)
+-----------------------------------------------------------------------------
+`--name pv-<w>-<w>-<w>` (the name `rediacc_ci.deploy.preview_name` derives) deploys that Worker, and its D1 is still `account-pr-<PR_NUMBER>`: the database is internal, and the seed, the PR-close cleanup and the housekeeping sweep find it by number. A word name without a digits-only `PR_NUMBER` is refused before any call, and so is a `-signer` name. No twin counterpart; every other name keeps the twin's behaviour above.
+
+A word-named preview also gets its own signer and its build identity (PLAN-preview-signer D1, D6, D12), and the generated config differs from the twin's in exactly those lines (`word_preview_toml`):
+
+  * `LICENSE_SIGNER` binds `<name>-signer` (entrypoint `LicenseSigner`, props `{tier = "shared", region = "eu"}`: the preview Worker is that signer's one shared caller), and `SIGNERLESS_PREVIEW` is gone. The signer is deployed by `rediacc_ci.deploy.preview_signer` after the D1 is (re)created and migrated, because it binds that database, and before this Worker's deploy, because wrangler refuses a service binding to a missing Worker.
+  * `PREVIEW_BUILD` is a JSON var `{name, version, sha256: {<platform>: <hex>}, formatChange}`: the version and one sha256 per platform from the staged channel manifest (`--manifest <path>`, the `cli/<channel>/manifest.json` the run staged), and `formatChange` from the committed marker `.ci/config/preview-format-change.json` (`{"formats": [...], "reason": "..."}`) or null. A manifest with no binary, a sha256 that is not 64 hex characters, or a malformed marker refuses the run.
+  * THE FORMAT BACKSTOP (D12 Option C). `--renet-diff <path>` is the unified diff of `private/renet` between the PR base and head. A changed line that sets a known on-disk format constant (`FORMAT_CONSTANTS`) with no marker file refuses the run before any call, so a forgotten marker never reaches a customer.
+
+All three are refused before any call when missing; nothing falls back to the signerless config.
+
+-----------------------------------------------------------------------------
 THE UUID IS LOOKED UP TWICE AND THE SECOND LOOKUP IS THE LOAD-BEARING ONE
 -----------------------------------------------------------------------------
-The first `get_d1_uuid` only decides whether to delete. After `d1 create` the lookup runs again and an empty answer is fatal, which is the ONE place this script refuses on its own account rather than on a child's exit status. Every other failure path is a bare `set -e` on an unguarded `npx`.
+The first `get_d1_uuid` only decides whether to delete. After `d1 create` the lookup runs again and an empty answer is fatal, which is one of the TWO places this script refuses on its own account rather than on a child's exit status (the other is a failed `d1 info` that is not a not-found answer, which prints wrangler's stderr and exits 1). Every other failure path is a bare `set -e` on an unguarded `npx`.
 
 -----------------------------------------------------------------------------
 ONE DIVERGENCE, IN TEXT NOBODY PARSES
@@ -80,26 +93,35 @@ ONE DIVERGENCE, IN TEXT NOBODY PARSES
 An argument whose flag is not a valid shell identifier (`--foo.bar=x`) is
 `printf -v`'s own failure inside `common.sh:341`, exit 2, and bash names common.sh's path and line. This port prints `rediacc_ci.deploy.deploy_www: printf: ...` with the same status, on the same stream, following `deploy/deploy_account.py` and `autopilot/sweep_collect.py`.
 
-K=5 LEDGER: `.ci/shadow/w7p6-deploy-www.observations.jsonl`.
+K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 """
 
 from __future__ import annotations
 
 import contextlib
+import json
 import os
+import pathlib
 import re
 import secrets
 import subprocess
 import sys
 import typing
+from datetime import UTC, datetime
 
 from rediacc_ci import log
 from rediacc_ci.core import common, wrangler
-from rediacc_ci.deploy import deploy_record
+from rediacc_ci.deploy import (
+    deploy_record,
+    deploy_signer,
+    preview_host,
+    preview_name,
+    preview_signer,
+)
+from rediacc_ci.proof import live_tier, receipt
+from rediacc_ci.proof import surfaces as proof_surfaces
+from rediacc_ci.release import legal_notice
 from rediacc_ci.well_known import APEX_DOMAIN, INFRA_DOMAIN
-
-if typing.TYPE_CHECKING:
-    import pathlib
 
 # This module's own dotted name, the prefix of every diagnostic it prints (the same name `python3 -m` runs it by). A literal, because `__name__` is `__main__` under `-m`.
 SELF = "rediacc_ci.deploy.deploy_www"
@@ -111,6 +133,15 @@ WORKER_SUBDIR = ("workers", "www")
 # `wrangler.toml` (twin :19) and the generated `wrangler.preview.toml` (twin :90, :137, :140, :141). The second is written into the worker directory and removed on the success path only.
 PRODUCTION_CONFIG = "wrangler.toml"
 PREVIEW_CONFIG = "wrangler.preview.toml"
+
+# `--target bench`: the bench www Worker (`www-bench` at www.bench-eu.rediacc.cloud), deployed from its own committed config and recorded under the `www-bench` target. The default (no `--target`) is the production lane, byte for byte unchanged.
+BENCH_TARGET = "bench"
+BENCH_CONFIG = "wrangler.bench-eu.toml"
+BENCH_RECORD_TARGET = "www-bench"
+# THE LIVE-PROOF RECORD. A bench deploy whose wrangler deploy and pepper push passed writes `.ci/cache/live-deploys/www-bench-eu.json` (gitignored): `worker`, `config`, `version_id` (the 100% version read AFTER the pepper push, which makes a newer version than the one `wrangler deploy` printed) and `proof.receipt.identity` over the www surface, the record `live_proof` reads for the `bench-www-cache` kind. The surface digest is taken before the deploy and compared after it, so a tree that moved while it ran writes no record.
+BENCH_RECORD_SURFACES = live_tier.DEPLOY_RECORD_SURFACES[live_tier.BENCH_WWW_CACHE]
+BENCH_VERSION_RECORD = (".ci", "cache", "live-deploys", "www-bench-eu.json")
+WORKTREE_INPUTS = "worktree_inputs"
 
 # `PR_NUM="${ARG_NAME#pr-}"` and `DB_NAME="account-db-pr-${PR_NUM}"`
 # (twin :64-65; the port names it `account-pr-<n>` since 2026-11-08). The prefix strip is a `#` expansion, so it removes `pr-` only when the name actually starts with it (fact 3 in the module docstring).
@@ -129,6 +160,9 @@ PROTECTED_DATABASES = (
     "account-bench",
     "account-eu-j",
     "account-bench-j",
+    # The eu bench jurisdiction databases as actually created on 2026-11-23 (the relocation runner of 2026-12-20 found these names, not account-bench-j, in Cloudflare).
+    "account-bench-eu-j",
+    "control-bench-eu-j",
 )
 
 # The `sed` address at twin :52 and the `jq` program at twin :57, verbatim.
@@ -144,7 +178,7 @@ A_NON_PR_NAME_IS_ACCEPTED_VERBATIM = True
 #
 # THE U+2014 ON THE `trailingSlash` COMMENT IS THE TWIN'S, written as an escape rather than as the character itself, for the reason in the module docstring. THE BACKTICKS on the `trailingSlash` line are `\`` in the twin's UNQUOTED heredoc, which bash renders as bare backticks; there is no command substitution in the emitted bytes.
 #
-# `%s` three times, in the twin's order: the worker name, then the database name and its UUID at the bottom.
+# `%s` five times: the worker name, the worker name twice more for the WebAuthn host, then the database name and its UUID at the bottom.
 PREVIEW_TOML = (
     """name = "%s"
 main = "src/index.ts"
@@ -164,6 +198,22 @@ ALLOWED_EMAIL_DOMAINS = \""""
 # bakes in channel pr-N. A CLI installed from a preview would then self-update
 # off the wrong channel. See private/account/src/types/env.ts.
 ENVIRONMENT = "preview"
+# Rediacc AI is off on a preview, as on production (.ci/config/rediacc-ai.json).
+REDIACC_AI = "off"
+# How far the nightly cost check trusts the gateway's log for a call that was stopped. `floor` never lowers a booking, and a
+# refund cannot be taken back; it is also what the Worker does without a valid word, but then it logs an error each time.
+AI_STOPPED_CALLS = "floor"
+# Keys the production configs carry, present here so a preview boots on the same variable shape
+# (check:ci-config-parity, PLAN-account-api-health B2). Empty values read as unset by the env
+# schema: a preview has no forensics bucket, no ops-health ingest and no per-region store, and a
+# bucket name without the connection secrets is the 2026-11-28 incident shape.
+REGION = "eu"
+OPS_HEALTH_INGEST_URL = ""
+ACCOUNT_FORENSICS_S3_BUCKET = ""
+ACCOUNT_FORENSICS_S3_REGION = ""
+# WebAuthn binds to the preview's own workers.dev host, never a production relying party.
+WEBAUTHN_RP_ID = "%s.@PREVIEW_WORKERS_SUFFIX@"
+WEBAUTHN_ORIGIN = "https://%s.@PREVIEW_WORKERS_SUFFIX@"
 # A preview binds no licence signer (PLAN-preview-signer, Context 11): PR-written code must never
 # reach a signer holding the production key. This flag, admitted under ENVIRONMENT = "preview"
 # alone, lets the account Worker serve without LICENSE_SIGNER; every signing route answers
@@ -201,10 +251,7 @@ database_name = "%s"
 database_id = "%s"
 migrations_dir = "../../private/account/drizzle"
 
-# The www Worker's contact and newsletter routes post through this binding, and the preview binds the bench account Worker so a preview form never reaches production data.
-[[services]]
-binding = "ACCOUNT"
-service = "account-bench"
+# No ACCOUNT service binding: a preview deploys into the separate preview Cloudflare account, where no account Worker exists, and its own DB serves the account API (contact and newsletter included) before workers/www/src/index.ts would consult ACCOUNT.
 
 # The enterprise company lookup. No id: wrangler provisions an empty namespace for this preview on
 # deploy, so a preview never reads or writes the production lookup records. Without the binding,
@@ -232,6 +279,170 @@ def db_name_for(worker_name: str) -> str:
     `removeprefix` IS the `#` expansion: it strips only when the prefix is present and leaves everything else alone. That is fact 3 in the module docstring, and it is why `--name staging` is accepted.
     """
     return DB_NAME_TEMPLATE % worker_name.removeprefix(NAME_PREFIX)
+
+
+def preview_db_name(worker_name: str, pr_number: str) -> tuple[str | None, str]:
+    """The D1 name for a preview Worker, or (None, refusal).
+
+    A word-named preview (`pv-<w>-<w>-<w>`) keeps the PR-numbered database `account-pr-<PR_NUMBER>`; any other name goes through `db_name_for`, as in the twin.
+    """
+    if not preview_name.is_preview_worker(worker_name):
+        return db_name_for(worker_name), ""
+    if worker_name.endswith("-signer"):
+        return None, "the www preview is never deployed under a -signer name"
+    if not pr_number.isascii() or not pr_number.isdigit():
+        return None, "a word-named preview needs PR_NUMBER (digits) for its account-pr-<n> database"
+    return DB_NAME_TEMPLATE % pr_number, ""
+
+
+# ---- a word-named preview's signer and build identity (PLAN-preview-signer D1, D6, D12) ----
+
+# The twin's signerless lines, and what a word-named preview carries in their place.
+SIGNERLESS_BLOCK = (
+    "# A preview binds no licence signer (PLAN-preview-signer, Context 11): PR-written code must never\n"
+    '# reach a signer holding the production key. This flag, admitted under ENVIRONMENT = "preview"\n'
+    "# alone, lets the account Worker serve without LICENSE_SIGNER; every signing route answers\n"
+    "# 503 SIGNER_NOT_CONFIGURED (private/account src/types/env.ts SIGNERLESS_PREVIEW).\n"
+    'SIGNERLESS_PREVIEW = "true"\n'
+)
+SIGNER_SERVICE = (
+    "\n# The preview's own signer (rediacc_ci.deploy.preview_signer): a fresh delegated key per deploy,\n"
+    "# certified by signer-bench-eu for this preview's pv- subscriptions only. Never the production key.\n"
+    "[[services]]\n"
+    'binding = "LICENSE_SIGNER"\n'
+    'service = "%s"\n'
+    'entrypoint = "LicenseSigner"\n'
+    'props = { tier = "shared", region = "eu" }\n'
+)
+FORMAT_MARKER = (".ci", "config", "preview-format-change.json")
+# The on-disk format constants of private/renet (Context 20): a PR that changes one may leave data the pre-preview renet refuses after `rdc preview leave`, so it must carry the marker.
+FORMAT_CONSTANTS = {
+    "pkg/functions/vault/schema.go": ("VaultSchemaID", "VaultVersion"),
+    "pkg/chunkstore/manifest.go": ("ManifestVersion",),
+    "pkg/chunkstore/journal.go": ("JournalVersion",),
+}
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+class PreviewBuildError(Exception):
+    """A word-named preview cannot be deployed: the manifest, the marker or the format backstop refused it."""
+
+
+def preview_build(name: str, manifest_text: str, marker_text: str | None) -> dict:
+    """`PREVIEW_BUILD` from the staged channel manifest and the optional marker file."""
+    try:
+        manifest = json.loads(manifest_text)
+    except ValueError as exc:
+        raise PreviewBuildError("the channel manifest is not JSON (%s)" % exc) from None
+    version = manifest.get("version") if isinstance(manifest, dict) else None
+    binaries = manifest.get("binaries") if isinstance(manifest, dict) else None
+    if not isinstance(version, str) or not version:
+        raise PreviewBuildError("the channel manifest names no version")
+    if not isinstance(binaries, dict) or not binaries:
+        raise PreviewBuildError("the channel manifest lists no binary")
+    sha256: dict[str, str] = {}
+    for platform, entry in sorted(binaries.items()):
+        digest = entry.get("sha256") if isinstance(entry, dict) else None
+        if not isinstance(digest, str) or not SHA256_RE.match(digest):
+            raise PreviewBuildError(
+                "the channel manifest's %s entry has no valid sha256" % platform
+            )
+        sha256[platform] = digest
+    return {
+        "name": name,
+        "version": version,
+        "sha256": sha256,
+        "formatChange": format_change(marker_text),
+    }
+
+
+def format_change(marker_text: str | None) -> dict | None:
+    """The marker file's `{formats, reason}`, or None when there is no marker."""
+    if marker_text is None:
+        return None
+    try:
+        marker = json.loads(marker_text)
+    except ValueError as exc:
+        raise PreviewBuildError("%s is not JSON (%s)" % ("/".join(FORMAT_MARKER), exc)) from None
+    formats = marker.get("formats") if isinstance(marker, dict) else None
+    reason = marker.get("reason") if isinstance(marker, dict) else None
+    if (
+        not isinstance(formats, list)
+        or not formats
+        or not all(isinstance(f, str) and f for f in formats)
+        or not isinstance(reason, str)
+        or not reason.strip()
+    ):
+        raise PreviewBuildError(
+            '%s must be {"formats": ["<format>", ...], "reason": "<one line>"}'
+            % "/".join(FORMAT_MARKER)
+        )
+    return {"formats": formats, "reason": reason.strip()}
+
+
+def format_constant_changes(diff_text: str) -> list[str]:
+    """`<file>: <constant>` for every changed line of a unified diff that sets a known format constant."""
+    found: list[str] = []
+    current = ""
+    for line in diff_text.splitlines():
+        if line.startswith(("+++ ", "--- ")):
+            path = line[4:].strip()
+            if path != "/dev/null":
+                current = path.split("/", 1)[1] if path[:2] in ("a/", "b/") else path
+            continue
+        if not line.startswith(("+", "-")):
+            continue
+        for suffix, names in FORMAT_CONSTANTS.items():
+            if not current.endswith(suffix):
+                continue
+            for constant in names:
+                # `NAME = 3`, and the typed Go form `NAME uint32 = 3` (review 53ad5866.1).
+                if re.search(r"\b%s\b(?:\s+[\w.*\[\]]+)?\s*=" % constant, line[1:]):
+                    hit = "%s: %s" % (suffix, constant)
+                    if hit not in found:
+                        found.append(hit)
+    return found
+
+
+def word_preview_toml(worker_name: str, db_name: str, db_uuid: str, build: dict) -> str:
+    """The twin's preview config with the signerless lines replaced by `PREVIEW_BUILD`, and the preview's own `LICENSE_SIGNER` appended."""
+    body = preview_toml(worker_name, db_name, db_uuid)
+    if body.count(SIGNERLESS_BLOCK) != 1:
+        raise PreviewBuildError("the preview config template lost its signerless block")
+    build_line = (
+        "# The build this preview serves (PLAN-preview-signer D6), returned by server-info as previewBuild.\nPREVIEW_BUILD = %s\n"
+        % json.dumps(json.dumps(build, sort_keys=True, separators=(",", ":")))
+    )
+    body = body.replace(SIGNERLESS_BLOCK, build_line)
+    return body + SIGNER_SERVICE % preview_signer.signer_name(worker_name)
+
+
+def word_preview_inputs(worker_name: str, args: dict, root: pathlib.Path) -> dict:
+    """Read and check `--manifest`, `--renet-diff` and the marker for a word-named preview; the `PREVIEW_BUILD` value."""
+    manifest_path = args.get("ARG_MANIFEST", "")
+    diff_path = args.get("ARG_RENET_DIFF", "")
+    if not manifest_path or manifest_path == "true":
+        raise PreviewBuildError(
+            "a word-named preview needs --manifest <staged cli/<channel>/manifest.json>"
+        )
+    if not diff_path or diff_path == "true":
+        raise PreviewBuildError(
+            "a word-named preview needs --renet-diff <private/renet diff, base..head>"
+        )
+    try:
+        manifest_text = pathlib.Path(manifest_path).read_text(encoding="utf-8")
+        diff_text = pathlib.Path(diff_path).read_text(encoding="utf-8")
+    except OSError as exc:
+        raise PreviewBuildError("could not read %s (%s)" % (exc.filename, exc.strerror)) from None
+    marker = root.joinpath(*FORMAT_MARKER)
+    marker_text = marker.read_text(encoding="utf-8") if marker.is_file() else None
+    changes = format_constant_changes(diff_text)
+    if changes and marker_text is None:
+        raise PreviewBuildError(
+            "this PR changes an on-disk format constant (%s) and carries no %s; add the marker so `rdc preview use` warns before a switch"
+            % (", ".join(changes), "/".join(FORMAT_MARKER))
+        )
+    return preview_build(worker_name, manifest_text, marker_text)
 
 
 def is_protected(db_name: str) -> bool:
@@ -276,8 +487,10 @@ def preview_deploy_argv() -> list[str]:
     return [*wrangler.ARGV, "deploy", "--config", PREVIEW_CONFIG]
 
 
-def production_deploy_argv() -> list[str]:
-    """`npx wrangler deploy` (twin :146). No config flag at all."""
+def production_deploy_argv(config: str | None = None) -> list[str]:
+    """`npx wrangler deploy` (twin :146). No config flag at all, unless a bench `config` is named."""
+    if config:
+        return [*wrangler.ARGV, "deploy", "--config", config]
     return [*wrangler.ARGV, "deploy"]
 
 
@@ -287,21 +500,40 @@ def preview_toml(worker_name: str, db_name: str, db_uuid: str) -> str:
     THE TRAILING NEWLINE IS THE HEREDOC'S. A `cat > f <<TOML` writes each line
     with its newline, so the file ends with exactly one.
     """
-    return PREVIEW_TOML % (worker_name, db_name, db_uuid)
+    return PREVIEW_TOML.replace("@PREVIEW_WORKERS_SUFFIX@", preview_host.suffix()) % (
+        worker_name,
+        worker_name,
+        worker_name,
+        db_name,
+        db_uuid,
+    )
+
+
+# What wrangler prints when `d1 info` names a database that does not exist (Cloudflare API error 7404). That is the one non-zero exit `get_d1_uuid` reads as "absent"; every other non-zero exit is a failed lookup.
+D1_NOT_FOUND = re.compile(r"couldn't find db|\[code: 7404\]", re.IGNORECASE)
+
+
+class D1LookupError(RuntimeError):
+    """`wrangler d1 info` failed for a reason other than the database being absent (no credentials, API outage). Carries wrangler's stderr."""
+
+    def __init__(self, db_name: str, returncode: int, stderr: str) -> None:
+        self.stderr = stderr
+        super().__init__(
+            "wrangler d1 info %s failed (exit %d): %s"
+            % (db_name, returncode, stderr.strip() or "no stderr")
+        )
 
 
 def get_d1_uuid(db_name: str) -> str:
-    """`get_d1_uuid` (twin :41-58), as the same three programs.
+    """`get_d1_uuid` (twin :41-58), as the same three programs, with the failure of the first one no longer discarded.
 
-    THREE EARLY RETURNS, all producing the empty string:
+    The empty string means "no such database" or "wrangler answered without a uuid". A failed lookup raises `D1LookupError` with wrangler's stderr: the twin ran `npx wrangler d1 info ... 2>/dev/null || true`, so an unauthenticated wrangler, an API outage and a database that does not exist were the same answer, and the first one then proceeded to create over a database it had not seen. A non-zero exit whose stderr matches `D1_NOT_FOUND` is the absent database and stays the empty string.
 
-      1. `npx wrangler d1 info ... 2>/dev/null || true` produced nothing. Its
-         STDERR IS DISCARDED and its exit status is thrown away, so an
-         unauthenticated wrangler and a database that does not exist are the
-         same answer here.
+    EARLY RETURNS, all producing the empty string:
+
+      1. `d1 info` exited 0 with no output, or exited non-zero with the not-found message.
       2. The `sed` range matched no line, so there was output but no JSON.
-      3. `jq` printed nothing, either because `.uuid` was absent or because jq
-         itself failed (`2>/dev/null || true` again).
+      3. `jq` printed nothing, either because `.uuid` was absent or because jq itself failed (its stderr and status are still discarded).
 
     Command substitution strips ALL trailing newlines from each stage, so the caller's `[[ -n "$DB_UUID" ]]` sees the empty string in all three cases and a bare UUID otherwise.
 
@@ -309,10 +541,14 @@ def get_d1_uuid(db_name: str) -> str:
     """
     info = subprocess.run(
         info_argv(db_name),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
+        capture_output=True,
         check=False,
     )
+    if info.returncode != 0:
+        stderr = info.stderr.decode("utf-8", "surrogateescape")
+        if D1_NOT_FOUND.search(stderr):
+            return ""
+        raise D1LookupError(db_name, info.returncode, stderr)
     output = info.stdout.decode("utf-8", "surrogateescape").rstrip("\n")
     if not output:
         return ""
@@ -378,9 +614,10 @@ def www_sitekey_refusal(worker_dir: pathlib.Path, env: typing.Mapping[str, str])
     )
 
 
-def pepper_put_argv() -> list[str]:
-    """`npx wrangler secret put ENTERPRISE_LOOKUP_PEPPER`: the value arrives on stdin, never on argv."""
-    return [*wrangler.ARGV, "secret", "put", PEPPER_ENV]
+def pepper_put_argv(config: str | None = None) -> list[str]:
+    """`npx wrangler secret put ENTERPRISE_LOOKUP_PEPPER`: the value arrives on stdin, never on argv. A bench `config` names the bench Worker's file."""
+    argv = [*wrangler.ARGV, "secret", "put", PEPPER_ENV]
+    return [*argv, "--config", config] if config else argv
 
 
 def secret_put_argv(name: str) -> list[str]:
@@ -409,25 +646,85 @@ def _push_preview_secrets() -> int:
     return 0
 
 
-def _push_pepper() -> int:
+def _push_pepper(config: str | None = None) -> int:
     """Push the enterprise-lookup HMAC pepper as a Worker secret, when the run carries one.
 
-    The www Worker's enterprise-lookup route keys its KV records with this pepper (`workers/www/src/enterprise-lookup.ts`), and `rediacc_ci.ops.enterprise_lookup` holds the same value, so a Worker without it answers every lookup as unconfigured. The `deploy-workers` profile in `.ci/config/secret-supply.json` lists the name as required, so a release run that reaches this point always has it; a run without it (the twin's differential, a hand deploy) skips the push and says nothing, which keeps the twin's streams unchanged.
+    The www Worker's enterprise-lookup route keys its KV records with this pepper (`workers/www/src/enterprise-lookup.ts`), and `rediacc_ci.ops.enterprise_lookup` holds the same value, so a Worker without it answers every lookup as unconfigured. The `deploy-workers` profile in `.ci/config/secret-supply.json` lists the name as required, so a release run that reaches this point always has it; a bench `config` never takes it from the run, only a fresh random value (the bench namespace is empty); a run without it (the twin's differential, a hand deploy) skips the push and says nothing, which keeps the twin's streams unchanged.
     """
-    pepper = os.environ.get("ENTERPRISE_LOOKUP_PEPPER", "")
+    if config is not None:
+        # A bench Worker binds its own empty ENTERPRISE_LOOKUP namespace that nothing seeds, so it never holds the production pepper: a fresh random one answers its lookups as misses.
+        pepper = secrets.token_hex(32)
+    else:
+        pepper = os.environ.get("ENTERPRISE_LOOKUP_PEPPER", "")
     if not pepper:
         return 0
     log.step("Pushing the %s Worker secret" % PEPPER_ENV)
     sys.stdout.flush()
     sys.stderr.flush()
-    return subprocess.run(pepper_put_argv(), input=pepper.encode("utf-8"), check=False).returncode
+    return subprocess.run(
+        pepper_put_argv(config), input=pepper.encode("utf-8"), check=False
+    ).returncode
 
 
-def _deploy_production() -> int:
-    status = _run(production_deploy_argv())
+def _deploy_production(config: str | None = None) -> int:
+    status = _run(production_deploy_argv(config))
     if status != 0:
         return status
-    return _push_pepper()
+    return _push_pepper(config)
+
+
+def bench_built_identity(root: pathlib.Path) -> dict:
+    """`proof.receipt.identity` of the checkout over the www surface plus its worktree digest, taken before the deploy."""
+    ident = receipt.identity(root, BENCH_RECORD_SURFACES)
+    ident[WORKTREE_INPUTS] = proof_surfaces.inputs(root, None, BENCH_RECORD_SURFACES)
+    return ident
+
+
+def record_bench_version(
+    root: pathlib.Path, config: str, built: dict, live_version: str, worker: str
+) -> dict:
+    """Write the bench www live-proof record from `built` and the version bench serves, and return it. RuntimeError, with nothing written, when a www input moved between `built` and now."""
+    now_ident = bench_built_identity(root)
+    moved = [k for k in ("inputs", WORKTREE_INPUTS) if built.get(k) != now_ident.get(k)]
+    if moved:
+        raise RuntimeError(
+            "the tree moved during the deploy (%s changed), so no deploy record ties version %s "
+            "to one head: %s is not written"
+            % (", ".join(moved), live_version, "/".join(BENCH_VERSION_RECORD))
+        )
+    record = {
+        "worker": worker,
+        "config": "%s/%s" % ("/".join(WORKER_SUBDIR), config),
+        "version_id": live_version.lower(),
+        **{k: v for k, v in built.items() if k != WORKTREE_INPUTS},
+        "at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    receipt.write_atomic(root.joinpath(*BENCH_VERSION_RECORD), json.dumps(record, indent=2) + "\n")
+    return record
+
+
+def _record_bench(root: pathlib.Path, worker_dir: pathlib.Path, config: str, built: dict) -> int:
+    """After a passing bench deploy: read the serving version and write the live-proof record. 1 when either cannot be done."""
+    try:
+        worker = deploy_record.worker_name(
+            deploy_record.read_toml(worker_dir / config), worker_dir / config
+        )
+        _, version = deploy_record.worker_version(worker_dir, config, worker)
+        if not version:
+            raise RuntimeError("wrangler reports no version serving %s" % worker)
+        record = record_bench_version(root, config, built, version, worker)
+    except (RuntimeError, deploy_record.RecordError) as exc:
+        log.error("%s live-proof record: %s" % (SELF, exc))
+        return 1
+    log.info(
+        "Bench www version %s recorded in %s (head %s)"
+        % (
+            record["version_id"],
+            "/".join(BENCH_VERSION_RECORD),
+            str(record.get("head") or "unknown")[:12],
+        )
+    )
+    return 0
 
 
 def _run(argv: list[str]) -> int:
@@ -440,17 +737,46 @@ def _run(argv: list[str]) -> int:
     return subprocess.run(argv, check=False).returncode
 
 
-def _preview(worker_name: str, worker_dir: pathlib.Path) -> int:
-    """The `if [[ -n "${ARG_NAME:-}" ]]` arm (twin :60-141)."""
+def _lookup_failed(exc: D1LookupError) -> int:
+    """Print wrangler's own stderr and the one line naming the lookup, and give the exit status for the run."""
+    print(exc.stderr, end="", file=sys.stderr)
+    log.error("%s: %s" % (SELF, exc))
+    return 1
+
+
+def _preview(worker_name: str, worker_dir: pathlib.Path, args: dict | None = None) -> int:
+    """The `if [[ -n "${ARG_NAME:-}" ]]` arm (twin :60-141), plus a word-named preview's signer and build identity."""
     log.step("Deploying preview worker: %s" % worker_name)
 
-    db_name = db_name_for(worker_name)
+    pr_number = os.environ.get("PR_NUMBER", "")
+    db_name, refusal = preview_db_name(worker_name, pr_number)
+    if db_name is None:
+        log.error(refusal)
+        return 1
+    word = preview_name.is_preview_worker(worker_name)
+    build: dict | None = None
+    if word:
+        try:
+            build = word_preview_inputs(worker_name, args or {}, common.repo_root())
+        except PreviewBuildError as exc:
+            log.error(str(exc))
+            return 1
+    if word:
+        # A fork head is refused before the first wrangler call, as the commit and the signer's docstring say; `preview_signer.deploy` checks again (review 53ad5866.2).
+        fork = preview_signer.fork_refusal(os.environ)
+        if fork:
+            log.error("%s: %s" % (SELF, fork))
+            return 1
     if is_protected(db_name):
         # UNREACHABLE (fact 1). Reproduced rather than dropped.
         log.error("CRITICAL: refusing to delete production/edge database: %s" % db_name)
         return 1
 
-    if get_d1_uuid(db_name):
+    try:
+        existing = get_d1_uuid(db_name)
+    except D1LookupError as exc:
+        return _lookup_failed(exc)
+    if existing:
         log.step("Deleting existing D1 database: %s (clean slate)" % db_name)
         status = _run(delete_argv(db_name))
         if status != 0:
@@ -462,7 +788,10 @@ def _preview(worker_name: str, worker_dir: pathlib.Path) -> int:
     if status != 0:
         return status  # `set -e`
 
-    db_uuid = get_d1_uuid(db_name)
+    try:
+        db_uuid = get_d1_uuid(db_name)
+    except D1LookupError as exc:
+        return _lookup_failed(exc)
     if not db_uuid:
         log.error("Failed to retrieve UUID for newly created D1 database: %s" % db_name)
         return 1
@@ -470,13 +799,37 @@ def _preview(worker_name: str, worker_dir: pathlib.Path) -> int:
 
     # `cat >wrangler.preview.toml <<TOML` (twin :90). RELATIVE to the worker directory, because the twin has already `cd`-ed there.
     config = worker_dir / PREVIEW_CONFIG
-    config.write_text(preview_toml(worker_name, db_name, db_uuid), encoding="utf-8")
+    if build is not None:
+        config.write_text(word_preview_toml(worker_name, db_name, db_uuid, build), encoding="utf-8")
+    else:
+        config.write_text(preview_toml(worker_name, db_name, db_uuid), encoding="utf-8")
 
     log.step("Applying migrations to %s..." % db_name)
     status = _run(migrations_argv(db_name))
     if status != 0:
         return status  # `set -e`, and the generated config is LEFT BEHIND
     log.info("Migrations applied to %s" % db_name)
+
+    if word:
+        # The signer binds the database just migrated, and wrangler refuses this Worker's LICENSE_SIGNER binding while the signer is missing.
+        log.step("Deploying the preview's own signer")
+        sys.stdout.flush()
+        try:
+            preview_signer.deploy(
+                common.repo_root(),
+                name=worker_name,
+                pr=pr_number,
+                db_id=db_uuid,
+                env=os.environ,
+                run=deploy_signer.run_process,
+            )
+        except deploy_signer.RefusedError as exc:
+            for line in exc.lines:
+                log.error(line)
+            return 1
+        except wrangler.WranglerNotInstalledError as exc:
+            log.error("%s: %s" % (SELF, exc))
+            return 1
 
     status = _run(preview_deploy_argv())
     if status != 0:
@@ -493,7 +846,7 @@ def _preview(worker_name: str, worker_dir: pathlib.Path) -> int:
 
 
 # Every `ARG_*` key `main` reads; any other flag is refused before a side effect.
-ACCEPTED_ARGS = frozenset({"ARG_NAME"})
+ACCEPTED_ARGS = frozenset({"ARG_NAME", "ARG_MANIFEST", "ARG_RENET_DIFF", "ARG_TARGET"})
 
 
 def main(argv: list[str]) -> int:
@@ -506,7 +859,18 @@ def main(argv: list[str]) -> int:
 
     worker_dir = common.repo_root().joinpath(*WORKER_SUBDIR)
 
-    if not (worker_dir / PRODUCTION_CONFIG).is_file():
+    target = args.get("ARG_TARGET", "")
+    if target and target != BENCH_TARGET:
+        log.error(
+            "%s: --target %s is not supported (only --target %s)" % (SELF, target, BENCH_TARGET)
+        )
+        return 2
+    if target and args.get("ARG_NAME", ""):
+        log.error("%s: --target and --name are different lanes; pass one" % SELF)
+        return 2
+    config = BENCH_CONFIG if target == BENCH_TARGET else PRODUCTION_CONFIG
+
+    if not (worker_dir / config).is_file():
         log.error("www worker not found at %s" % worker_dir)
         return 1
 
@@ -545,7 +909,7 @@ def main(argv: list[str]) -> int:
 
     worker_name = args.get("ARG_NAME", "")
     if worker_name:
-        return _preview(worker_name, worker_dir)
+        return _preview(worker_name, worker_dir, args)
 
     # Before the production deploy, never after: a keyless www dist refuses every form submission.
     refusal = www_sitekey_refusal(
@@ -555,6 +919,20 @@ def main(argv: list[str]) -> int:
         log.error(refusal)
         return 1
 
+    if target == BENCH_TARGET:
+        log.step("Deploying www bench worker...")
+        root = common.repo_root()
+        built = bench_built_identity(root)
+        status = deploy_record.record_www_deploy(
+            worker_dir, config, BENCH_RECORD_TARGET, lambda: _deploy_production(config)
+        )
+        if status != 0:
+            return status
+        return _record_bench(root, worker_dir, config, built)
+    early = legal_notice.site_refusal(common.repo_root())
+    if early:
+        log.error(early)
+        return 1
     log.step("Deploying www production worker...")
     return deploy_record.record_www_deploy(
         worker_dir, PRODUCTION_CONFIG, "www-stable", _deploy_production

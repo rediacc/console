@@ -9,40 +9,37 @@
  */
 
 import { readFile } from 'node:fs/promises';
+import { hostname } from 'node:os';
 import { join } from 'node:path';
 import { DEFAULTS } from '@rediacc/shared/config';
 import { getConfigDir } from '@rediacc/shared/paths';
-import type { ClusterConfig, ClusterPool } from '../../types/index.js';
-import { assertMachineSlotsAvailable } from '../account/license-preflight.js';
-import {
-  getCluster,
-  materializeClusterMachines,
-  resolveControlNode,
-} from '../config/config-cluster-ops.js';
+import { t } from '../../i18n/index.js';
+import { type ClusterConfig, type ClusterPool, EXIT_CODES } from '../../types/index.js';
+import { askConfirm, askInPerson } from '../../utils/prompt.js';
+import { removeMachineAndPlace } from '../account/licensed-machines.js';
+import { getCluster, materializeClusterMachines } from '../config/config-cluster-ops.js';
 import { configService } from '../config/config-resources.js';
 import { auditService } from '../core/audit.js';
 import { outputService } from '../core/output.js';
-import { getExecutor } from '../executor/executor-factory.js';
-import { runJobGroup } from '../jobs/job-group.js';
-import {
-  ensureClusterDnsRecords,
-  pushInfraConfig,
-  removeClusterDnsRecords,
-} from '../provision/infra-provision.js';
 import { bootstrapMachine, scanHostKeys, waitForSSH } from '../renet/machine-bootstrap.js';
 import { generateClusterTfJson } from '../tofu/cluster-tf-generator.js';
 import { TofuExecutor } from '../tofu/executor.js';
+import { assertPlanKeepsServers } from '../tofu/plan-judge.js';
 import { isKvmProvider, resolveProviderMapping } from '../tofu/provider-resolver.js';
-import {
-  CEPH_CLUSTER_NAME,
-  dispatchCeph,
-  exportCephClientConfig,
-  resolveCephMembers,
-} from './cluster-ceph.js';
-import { ClusterPhasePendingError, clusterVerb } from './cluster-job.js';
+import { assertStateFolderOwn, recordStateOwner } from '../tofu/state-owner.js';
+import { distributeCephClientConfig, installCeph } from './cluster-ceph-install.js';
+import { cleanClusterMachines, type LeftoverMachine, leftoverError } from './cluster-cleanup.js';
+import { assertDestroysOwnCluster, type DestroyPlan } from './cluster-destroy-guard.js';
+import { configureControlNodeDns, removeControlNodeDns } from './cluster-dns.js';
 import type { ControlDatastoreOptions } from './cluster-kube.js';
-import { installK8s, scaleK8sPool } from './cluster-kube.js';
-import { provisionKvmCluster, teardownKvmCluster } from './kvm-provisioner.js';
+import { installK8s, leavingMachines, scaleK8sPool } from './cluster-kube.js';
+import { refuseHeldDatastores } from './cluster-membership.js';
+import {
+  forgetKvmCluster,
+  kvmVmUser,
+  provisionKvmCluster,
+  teardownKvmCluster,
+} from './kvm-provisioner.js';
 
 const TOFU_CLUSTER_DIR = join(getConfigDir(), 'tofu', 'clusters');
 
@@ -52,6 +49,8 @@ export interface CreateClusterOptions {
   baseDomain?: string;
   /** Anchor control datastore knobs (spec 02 §1); backend defaults to the cluster's storage. */
   controlDs?: ControlDatastoreOptions;
+  /** Enable the k3s embedded (Spegel) registry on the control plane (`--embedded-registry`). */
+  embeddedRegistry?: boolean;
   debug?: boolean;
 }
 
@@ -89,7 +88,8 @@ async function growPool(
   cluster: ClusterConfig,
   pool: ClusterPool,
   targetCount: number,
-  currentCount: number
+  currentCount: number,
+  debug?: boolean
 ): Promise<void> {
   if (!isKvmProvider(cluster.provider)) {
     throw new Error(
@@ -101,14 +101,19 @@ async function growPool(
     ...cluster,
     pools: cluster.pools.map((p) => (p.name === pool.name ? { ...p, count: targetCount } : p)),
   };
-  const provisioned = await provisionKvmCluster(clusterName, grown);
+  const provisioned = await provisionKvmCluster(clusterName, grown, {
+    pool: pool.name,
+    above: currentCount,
+  });
   await configService.updateCluster(clusterName, { kvm: provisioned.kvm });
+  const members = provisioned.members.filter((m) => m.pool === pool.name && m.index > currentCount);
+  const user = kvmVmUser();
   await materializeClusterMachines(
     clusterName,
-    provisioned.members
-      .filter((m) => m.pool === pool.name && m.index > currentCount)
-      .map((m) => ({ pool: m.pool, index: m.index, ip: m.ip, user: DEFAULTS.CLOUD.SSH_USER }))
+    members.map((m) => ({ pool: m.pool, index: m.index, ip: m.ip, user }))
   );
+  // A VM an interrupted run left behind is kept as it is, so its setup is made up for here.
+  await bootstrapMembers(clusterName, members, user, debug);
 }
 
 /** Provision pool members on a cloud provider via OpenTofu; return their IPs. */
@@ -121,9 +126,17 @@ async function provisionCloud(
   const providerConfig = current?.resources?.cloudProviders?.[cluster.provider];
   if (!providerConfig) {
     throw new Error(
-      `Cluster "${clusterName}" references cloud provider "${cluster.provider}", which is not configured. Add it with: rdc machine provider add`
+      `Cluster "${clusterName}" references cloud provider "${cluster.provider}", which is not configured. Add it with: rdc provider add`
     );
   }
+
+  const folder = clusterTofuDir(clusterName);
+  const addresses = Object.entries(current.resources?.machines ?? {})
+    .filter(([, machine]) => machine.cluster?.cluster === clusterName)
+    .map(([, machine]) => machine.ip);
+  await assertStateFolderOwn(folder, { configId: current.id, addresses }, (found) =>
+    t('commands.cluster.create.foreignState', { cluster: clusterName, found, folder })
+  );
 
   const mapping = resolveProviderMapping(providerConfig);
   const sshPublicKey = await loadSSHPublicKey();
@@ -138,11 +151,24 @@ async function provisionCloud(
     pools: cluster.pools,
   });
 
-  const executor = new TofuExecutor(clusterTofuDir(clusterName));
+  const executor = new TofuExecutor(folder);
   await executor.writeConfig(tfConfig);
+  await recordStateOwner(folder, current.id);
   outputService.info(`Provisioning cluster "${clusterName}" on ${cluster.provider}...`);
   await executor.init({ debug });
-  await executor.apply({ debug });
+  await executor.apply(
+    (changes) =>
+      assertPlanKeepsServers(changes, {
+        mapping,
+        lost: (resources) =>
+          t('commands.cluster.create.wouldReplace', { cluster: clusterName, resources }),
+        unknown: (resources) =>
+          t('services.planGuard.unknownProvider', { provider: mapping.source, resources }),
+        ask: (resources) => askConfirm(t('services.planGuard.confirm', { resources })),
+        declined: t('services.planGuard.declined'),
+      }),
+    { debug }
+  );
 
   // Widen to `| undefined` so the per-member lookup below is legitimately guarded (a missing output means tofu produced no IP for that member).
   const outputs: Record<string, { value: unknown } | undefined> = await executor.getOutputs();
@@ -171,181 +197,18 @@ async function bootstrapMembers(
     const machineName = `${clusterName}-${m.pool}-${m.index}`;
     outputService.info(`Waiting for SSH on ${machineName} (${m.ip})...`);
     await waitForSSH(m.ip, sshPort);
-    const keyscan = scanHostKeys(m.ip, sshPort);
-    if (keyscan) await configService.updateMachine(machineName, { knownHosts: keyscan });
+    try {
+      const keyscan = await scanHostKeys(m.ip, sshPort);
+      await configService.updateMachine(machineName, { knownHosts: keyscan });
+    } catch (error) {
+      outputService.warn(
+        `No host key recorded for ${machineName}: ${error instanceof Error ? error.message : String(error)}`
+      );
+    }
     outputService.info(`Setting up ${machineName}...`);
     await bootstrapMachine(machineName, { debug });
   }
   void sshUser;
-}
-
-/**
- * Install Ceph on the cluster's ceph-pool members, ceph-first:
- *   1. ceph_install_prerequisites on EVERY member,
- *   2. ceph_bootstrap_cluster on the first member (monitor = its IP),
- *   3. ceph_cluster_create once from the first member (all member IPs as nodes),
- *   4. ceph_pool_create for the application pool.
- * A non-success at any step throws (via dispatchCeph) so the install fails loud.
- */
-/**
- * Reports whether a ceph mon already answers on a member (i.e. ceph was already
- * bootstrapped, e.g. by the ops provisioning phase). Non-throwing: any failure
- * (mon unreachable, no ceph.conf) means "not bootstrapped", so the caller runs
- * the full bootstrap. A HEALTH_WARN mon still counts as bootstrapped.
- */
-async function cephIsBootstrapped(machineName: string, debug?: boolean): Promise<boolean> {
-  try {
-    const res = await getExecutor().execute({
-      functionName: 'ceph_health',
-      machineName,
-      params: { cluster: CEPH_CLUSTER_NAME },
-      captureOutput: true,
-      debug,
-    });
-    return res.success;
-  } catch {
-    return false;
-  }
-}
-
-async function installCeph(
-  clusterName: string,
-  cephPools: ClusterPool[],
-  cluster: ClusterConfig,
-  debug?: boolean
-): Promise<void> {
-  const members = await resolveCephMembers(clusterName, cephPools);
-  if (members.length === 0) return; // count>=1 guarantees a member; guard for safety.
-  const first = members[0];
-
-  outputService.info(
-    `Cluster "${clusterName}": installing Ceph on ${members.length} member(s) as "${CEPH_CLUSTER_NAME}"...`
-  );
-
-  // Idempotency: the ops provisioning phase (`renet ops up`) may already have bootstrapped ceph on the ceph-role VMs (mon + /etc/ceph/ceph.conf + OSDs). Re-running ceph_bootstrap then fails hard ("ceph.conf already exists"). If a mon already answers, SKIP prerequisites + bootstrap + cluster_create and only converge the application pool (idempotent). BUG #4: double-bootstrap
-  // collision.
-  const alreadyUp = await cephIsBootstrapped(first.name, debug);
-  if (alreadyUp) {
-    outputService.info(
-      `  Ceph already bootstrapped on ${first.name} (ops phase); converging pool only.`
-    );
-  } else {
-    // 1. Prerequisites on every ceph member: one job per member under one ticket group, since no member's install needs another's.
-    outputService.info(
-      `  ceph_install_prerequisites on ${members.map((m) => m.name).join(', ')}...`
-    );
-    const prerequisites = await runJobGroup(
-      clusterVerb(),
-      members.map((m) => ({
-        machineName: m.name,
-        functionName: 'ceph_install_prerequisites',
-        params: {},
-      })),
-      {},
-      { debug, label: 'Ceph install step "ceph_install_prerequisites"' }
-    );
-    // The bootstrap below needs every member installed, so a member still running past its window stops the chain.
-    if (prerequisites.pending) {
-      throw new ClusterPhasePendingError(
-        'ceph_install_prerequisites',
-        prerequisites.pendingMachines.join(', '),
-        undefined
-      );
-    }
-
-    // 2. Bootstrap the monitor on the first member.
-    outputService.info(`  ceph_bootstrap_cluster (monitor ${first.ip}) on ${first.name}...`);
-    await dispatchCeph(
-      'ceph_bootstrap_cluster',
-      first.name,
-      { cluster: CEPH_CLUSTER_NAME, monitor: first.ip },
-      debug
-    );
-
-    // 3. Create the cluster + OSDs from the first member. The disk's `purpose`
-    // field carries the OSD device path; default to /dev/sdb when unspecified.
-    const osdDevice = cephPools[0]?.disks?.[0]?.purpose ?? DEFAULTS.CEPH.OSD_DEVICE;
-    const nodes = members.map((m) => m.ip).join(',');
-    outputService.info(
-      `  ceph_cluster_create (nodes ${nodes}, osd ${osdDevice}) on ${first.name}...`
-    );
-    await dispatchCeph(
-      'ceph_cluster_create',
-      first.name,
-      { cluster: CEPH_CLUSTER_NAME, nodes, osd_device: osdDevice },
-      debug
-    );
-  }
-
-  // 4. Create the application pool (pg_num omitted, let renet default it).
-  const pool = cluster.ceph?.pool ?? DEFAULTS.CEPH.POOL;
-  const poolParams: Record<string, unknown> = { pool, cluster: CEPH_CLUSTER_NAME };
-  // Small/test topologies (<3 OSDs) cannot satisfy the Ceph default size 3, the pool would sit active+undersized+degraded (HEALTH_WARN) forever. When the cluster's own ceph spec has fewer than 3 OSDs, ask for size 2 / min_size
-  // 1 so the pool is active+clean. A production topology (>=3 OSDs) passes
-  // nothing and keeps Ceph's defaults untouched (finding #9; P2 gate ruling:
-  // never change the product default).
-  const osdCount = cephOsdCount(cephPools);
-  if (osdCount > 0 && osdCount < 3) {
-    poolParams.size = 2;
-    poolParams.min_size = 1;
-    // pg_num 32 for <3-OSD topologies (finding #17 belt-and-suspenders): the default 128 pg × size on 2 OSDs, on top of the ops-phase pool, can exceed mon_max_pg_per_osd (250) and make `osd pool create` hard-fail with ERANGE before autoscaling shrinks the pools. 32 pg (ceph's own small-cluster target) keeps the budget well under the cap regardless of timing.
-    poolParams.pg_num = 32;
-    outputService.info(
-      `  small ceph topology (${osdCount} OSD(s)): creating pool "${pool}" at size 2/min_size 1, pg_num 32.`
-    );
-  }
-  outputService.info(`  ceph_pool_create (pool ${pool}) on ${first.name}...`);
-  await dispatchCeph('ceph_pool_create', first.name, poolParams, debug);
-
-  outputService.success(`Cluster "${clusterName}": Ceph pool "${pool}" ready.`);
-}
-
-/**
- * Count the OSDs a cluster's ceph pools declare: one per disk device per ceph
- * member (a disk's optional `count` lets a member carry several). A pool with no
- * `disks[]` defaults to a single OSD device per member (the /dev/sdb default).
- * Used to decide whether the application pool needs the small-topology size (#9).
- */
-function cephOsdCount(cephPools: ClusterPool[]): number {
-  return cephPools.reduce((total, p) => {
-    const disksPerMember = p.disks?.reduce((s, d) => s + (d.count ?? 1), 0) ?? 1;
-    return total + p.count * Math.max(1, disksPerMember);
-  }, 0);
-}
-
-/**
- * Distribute ceph client config (/etc/ceph/ceph.conf + admin keyring) from the
- * first ceph mon to every k8s-role node so ANY node can attach an rbd-backed
- * datastore (datastore-mobility, spec 02 §3). cephadm places client config only
- * on ceph hosts; the datastore-centric model needs it on the k8s nodes too, the
- * control node to CREATE the rbd ds-control, a peer node to ATTACH a fork clone.
- * The (base64) conf+keyring are read off the mon and written into /etc/ceph on
- * each target.
- */
-async function distributeCephClientConfig(
-  clusterName: string,
-  cephPools: ClusterPool[],
-  k8sPools: ClusterPool[],
-  debug?: boolean
-): Promise<void> {
-  const cephMembers = await resolveCephMembers(clusterName, cephPools);
-  if (cephMembers.length === 0) return;
-  const mon = cephMembers[0];
-
-  const payload = await exportCephClientConfig(mon.name, debug);
-
-  for (const pool of k8sPools) {
-    for (let i = 1; i <= pool.count; i++) {
-      const name = `${clusterName}-${pool.name}-${i}`;
-      outputService.info(`  distributing ceph client config to ${name}...`);
-      await dispatchCeph(
-        'ceph_client_config_install',
-        name,
-        { conf: payload.conf, keyring: payload.keyring },
-        debug
-      );
-    }
-  }
 }
 
 /**
@@ -359,7 +222,7 @@ async function distributeCephClientConfig(
 async function installComponents(
   clusterName: string,
   cluster: ClusterConfig,
-  options: { debug?: boolean; controlDs?: ControlDatastoreOptions } = {}
+  options: { debug?: boolean; controlDs?: ControlDatastoreOptions; embeddedRegistry?: boolean } = {}
 ): Promise<void> {
   const cephPools = cluster.pools.filter((p) => p.role === 'ceph');
   const k8sPools = cluster.pools.filter(
@@ -376,6 +239,7 @@ async function installComponents(
     await installK8s(clusterName, cluster, k8sPools, {
       debug: options.debug,
       controlDs: options.controlDs,
+      embeddedRegistry: options.embeddedRegistry,
     });
   }
 }
@@ -384,73 +248,6 @@ async function installComponents(
 export async function installCluster(clusterName: string): Promise<void> {
   const cluster = await getCluster(clusterName);
   await installComponents(clusterName, cluster);
-}
-
-/** Base domain from a non-cluster-member machine, for public DNS inheritance. */
-async function findSiblingBaseDomain(excludeControlNode: string): Promise<string | undefined> {
-  const machines = await configService.listMachines();
-  for (const m of machines) {
-    if (m.name !== excludeControlNode && m.config.infra?.baseDomain) {
-      return m.config.infra.baseDomain;
-    }
-  }
-  return undefined;
-}
-
-/**
- * Push infra to the control node and publish the cluster's wildcard DNS
- * (`*.{cluster}.{controlNode}.{base}`) so k8s-repo URLs resolve. Best-effort and
- * cloud-only: KVM control nodes sit on a private LAN with no public DNS. The
- * DNS calls are the wave-4 seam (ensureClusterDnsRecords).
- */
-async function configureControlNodeDns(
-  clusterName: string,
-  cluster: ClusterConfig,
-  options: CreateClusterOptions
-): Promise<void> {
-  if (isKvmProvider(cluster.provider)) return;
-  try {
-    const controlNode = await resolveControlNode(clusterName);
-    const machine = await configService.getLocalMachine(controlNode);
-    const baseDomain = options.baseDomain ?? (await findSiblingBaseDomain(controlNode));
-    if (!baseDomain) {
-      outputService.info(
-        `Cluster "${clusterName}": no base domain available; skipping public DNS. Set infra on a machine or pass --base-domain to publish cluster URLs.`
-      );
-      return;
-    }
-    await configService.setMachineInfra(controlNode, { baseDomain, publicIPv4: machine.ip });
-    await pushInfraConfig(controlNode, { debug: options.debug });
-    const local = await configService.getLocalConfig();
-    const updated = await configService.getLocalMachine(controlNode);
-    await ensureClusterDnsRecords(controlNode, clusterName, updated.infra ?? { baseDomain }, {
-      cfDnsApiToken: local.cfDnsApiToken,
-      cfDnsZoneId: local.cfDnsZoneId,
-    });
-  } catch (error) {
-    outputService.warn(
-      `Cluster "${clusterName}" DNS/infra setup skipped: ${
-        error instanceof Error ? error.message : String(error)
-      }`
-    );
-  }
-}
-
-/** Remove the cluster's public DNS during teardown (best-effort, cloud-only). */
-async function removeControlNodeDns(clusterName: string, cluster: ClusterConfig): Promise<void> {
-  if (isKvmProvider(cluster.provider)) return;
-  try {
-    const controlNode = await resolveControlNode(clusterName);
-    const machine = await configService.getLocalMachine(controlNode);
-    if (!machine.infra) return;
-    const local = await configService.getLocalConfig();
-    await removeClusterDnsRecords(controlNode, clusterName, machine.infra, {
-      cfDnsApiToken: local.cfDnsApiToken,
-      cfDnsZoneId: local.cfDnsZoneId,
-    });
-  } catch {
-    // DNS cleanup is best-effort.
-  }
 }
 
 /**
@@ -463,12 +260,9 @@ export async function createCluster(
 ): Promise<void> {
   const startTime = Date.now();
   const cluster = await getCluster(clusterName);
-  const sshUser = options.sshUser ?? DEFAULTS.CLOUD.SSH_USER;
-
-  // Slots are claimed per machine at the first repo issuance, so a cluster whose node count exceeds the ceiling provisions fine and then fails one repo at a time, after the VMs exist. Ask before spending anything.
-  await assertMachineSlotsAvailable({
-    machineCount: cluster.pools.reduce((total, pool) => total + pool.count, 0),
-  });
+  // A KVM VM has the account renet created for the host's key, the same one renet's VMUser names (root only when the CLI itself runs as root with no SUDO_USER); a cloud one has the cloud default.
+  const sshUser =
+    options.sshUser ?? (isKvmProvider(cluster.provider) ? kvmVmUser() : DEFAULTS.CLOUD.SSH_USER);
 
   let members: ResolvedMember[];
   if (isKvmProvider(cluster.provider)) {
@@ -492,6 +286,7 @@ export async function createCluster(
   await installComponents(clusterName, cluster, {
     debug: options.debug,
     controlDs: options.controlDs,
+    embeddedRegistry: options.embeddedRegistry,
   });
 
   auditService.recordOperation({
@@ -540,40 +335,118 @@ async function teardownInfra(
   await executor.cleanup();
 }
 
-/** Remove a cluster's materialized member machines (best-effort per member). */
-async function removeClusterMachines(clusterName: string, cluster: ClusterConfig): Promise<void> {
-  for (const pool of cluster.pools) {
-    for (let i = 1; i <= pool.count; i++) {
-      try {
-        await configService.removeMachine(`${clusterName}-${pool.name}-${i}`);
-      } catch {
-        // Member may not have been materialized (partial create).
-      }
+/** The names of the members the pools declare. */
+function declaredMembers(clusterName: string, cluster: ClusterConfig): string[] {
+  return cluster.pools.flatMap((pool) =>
+    Array.from({ length: pool.count }, (_, i) => `${clusterName}-${pool.name}-${i + 1}`)
+  );
+}
+
+/** Remove the machines whose servers are gone (best-effort per machine). */
+async function removeClusterMachines(names: Set<string>): Promise<void> {
+  for (const name of names) {
+    try {
+      await removeMachineAndPlace(name);
+    } catch {
+      // Member may not have been materialized (partial create).
     }
   }
 }
 
-/** Destroy a cluster: tofu destroy, remove materialized machines + the record. */
+/**
+ * The members that outlive the cluster. Membership is the machine's own `cluster` record; the provider deletes
+ * the machines in `deleted`, so every other member stays: one joined by hand, or a KVM one an earlier scale-down could not
+ * clean.
+ */
+async function stayingMembers(clusterName: string, deleted: Set<string>): Promise<string[]> {
+  return (await configService.listMachines())
+    .filter((m) => m.config.cluster?.cluster === clusterName && !deleted.has(m.name))
+    .map((m) => m.name);
+}
+
+/** Ask before the records of machines go whose VMs are not on this computer: they may be on another one, which --yes cannot know. */
+function confirmGone(clusterName: string, plan: DestroyPlan): Promise<boolean> {
+  return askInPerson(
+    t(
+      plan.teardown
+        ? 'commands.cluster.destroy.confirmGone'
+        : 'commands.cluster.destroy.confirmAllGone',
+      {
+        cluster: clusterName,
+        machines: plan.gone.join(', '),
+        host: hostname(),
+      }
+    )
+  );
+}
+
+/** Uninstall the members that stay. With every VM gone the command touches no machine, and names them for `cluster evict`. */
+function releaseStaying(
+  clusterName: string,
+  staying: string[],
+  plan: DestroyPlan,
+  debug: boolean | undefined
+): Promise<LeftoverMachine[]> {
+  if (plan.teardown || plan.gone.length === 0) {
+    return cleanClusterMachines(clusterName, staying, undefined, debug);
+  }
+  const reason = t('commands.cluster.destroy.notTouched');
+  return Promise.resolve(staying.map((machine) => ({ machine, reason })));
+}
+
+/**
+ * Destroy a cluster: uninstall the machines that stay, tear the infrastructure down, remove the materialized machines and
+ * the record. A machine that could not be cleaned stops nothing; it is named in the error the command ends with. Before all
+ * of it every machine is checked (`assertDestroysOwnCluster`), and one that fails the check, or cannot be listed, stops the run.
+ */
 export async function destroyCluster(
   clusterName: string,
   options: DestroyClusterOptions = {}
 ): Promise<void> {
   const startTime = Date.now();
   const cluster = await getCluster(clusterName);
+  const plan = await assertDestroysOwnCluster(clusterName, cluster, {
+    folder: clusterTofuDir(clusterName),
+    debug: options.debug,
+  });
+  // --force does not answer this one: it only skips the question about the destroy itself.
+  if (plan.gone.length > 0 && !(await confirmGone(clusterName, plan))) {
+    outputService.info(t('commands.cluster.destroy.aborted'));
+    return;
+  }
+
+  const deleted = new Set([...declaredMembers(clusterName, cluster), ...plan.servers]);
+  const leftovers = await releaseStaying(
+    clusterName,
+    await stayingMembers(clusterName, deleted),
+    plan,
+    options.debug
+  );
 
   // Remove DNS before the machines (removeClusterDnsRecords reads the control node's infra, which disappears with the machine records).
   await removeControlNodeDns(clusterName, cluster);
-  await teardownInfra(clusterName, cluster, options);
-  await removeClusterMachines(clusterName, cluster);
+  if (plan.teardown) await teardownInfra(clusterName, cluster, options);
+  else if (plan.gone.length > 0) await forgetKvmCluster(clusterName, cluster);
+  else outputService.warn(t('commands.cluster.destroy.neverBuilt', { cluster: clusterName }));
+  await removeClusterMachines(deleted);
   await configService.removeCluster(clusterName);
 
   auditService.recordOperation({
     functionName: 'cluster_destroy',
     machineName: clusterName,
-    success: true,
-    exitCode: 0,
+    success: leftovers.length === 0,
+    exitCode: leftovers.length === 0 ? 0 : EXIT_CODES.INFRA_FAILED,
     durationMs: Date.now() - startTime,
   });
+  if (leftovers.length > 0) {
+    throw leftoverError(
+      t('commands.cluster.cleanup.destroyedWithLeftovers', {
+        cluster: clusterName,
+        machines: leftovers.map((l) => l.machine).join(', '),
+      }),
+      leftovers
+    );
+  }
   outputService.success(`Cluster "${clusterName}" destroyed.`);
 }
 
@@ -585,7 +458,8 @@ export interface ScaleClusterOptions {
 
 /**
  * Scale a pool up or down: materialize/remove members, then per pool role add
- * k8s agents (join) or remove them (drain + node remove). Ceph pool scaling
+ * k8s agents (join) or remove them (drain + node remove, then the uninstall on
+ * the machine: a scale-down deletes no machine, so each one stays). Ceph pool scaling
  * (cephadm orch host add/OSD) is reported as a follow-up.
  */
 export async function scaleCluster(
@@ -616,45 +490,70 @@ export async function scaleCluster(
     );
   }
 
-  // Materialize new member machine records before joining (scale-up), or leave records for the operator to prune after draining (scale-down).
+  // Materialize new member machine records before joining (scale-up); a scale-down drops them at the end.
   if (targetCount > currentCount) {
-    // Only the added nodes cost slots; the existing ones already hold theirs.
-    await assertMachineSlotsAvailable({ machineCount: targetCount - currentCount });
-    await growPool(clusterName, cluster, pool, targetCount, currentCount);
+    await growPool(clusterName, cluster, pool, targetCount, currentCount, options.debug);
   }
-  await scaleK8sPool(clusterName, pool, targetCount, currentCount, options.debug);
+  // Before the first machine: a removed member leaves the config, and with it the record of where its datastore is mounted.
+  const leaving = await leavingMachines(clusterName, pool.name, targetCount, currentCount);
+  for (const { name } of leaving.members) await refuseHeldDatastores(name);
+  const removed = await scaleK8sPool(clusterName, pool, targetCount, currentCount, options.debug);
 
   // Persist the new pool count.
   await configService.updateCluster(clusterName, {
     pools: cluster.pools.map((p) => (p.name === pool.name ? { ...p, count: targetCount } : p)),
   });
 
+  // After the count is recorded: from here a removed node is out of the cluster whatever its machine answers, and `cluster evict` can still clean it.
+  const leftovers = await cleanClusterMachines(clusterName, removed, cluster, options.debug);
   if (targetCount < currentCount) {
-    await removeClusterMembersAbove(clusterName, pool.name, targetCount, currentCount);
+    await removeClusterMembersAbove(
+      clusterName,
+      pool.name,
+      targetCount,
+      currentCount,
+      leftovers.map((l) => l.machine)
+    );
   }
 
   auditService.recordOperation({
     functionName: 'cluster_scale',
     machineName: clusterName,
-    success: true,
-    exitCode: 0,
+    success: leftovers.length === 0,
+    exitCode: leftovers.length === 0 ? 0 : EXIT_CODES.INFRA_FAILED,
     durationMs: Date.now() - startTime,
   });
+  if (leftovers.length > 0) {
+    throw leftoverError(
+      t('commands.cluster.cleanup.scaledWithLeftovers', {
+        cluster: clusterName,
+        pool: pool.name,
+        count: targetCount,
+        machines: leftovers.map((l) => l.machine).join(', '),
+      }),
+      leftovers
+    );
+  }
   outputService.success(
     `Cluster "${clusterName}" pool "${options.pool}" scaled ${currentCount} -> ${targetCount}.`
   );
 }
 
-/** Remove materialized member records for drained scale-down nodes. */
+/** Remove materialized member records for drained scale-down nodes, but not a leftover's or one another cluster holds now. */
 async function removeClusterMembersAbove(
   clusterName: string,
   poolName: string,
   targetCount: number,
-  currentCount: number
+  currentCount: number,
+  leftovers: string[]
 ): Promise<void> {
   for (let i = currentCount; i > targetCount; i--) {
+    const name = `${clusterName}-${poolName}-${i}`;
+    if (leftovers.includes(name)) continue;
     try {
-      await configService.removeMachine(`${clusterName}-${poolName}-${i}`);
+      const holder = (await configService.getLocalMachine(name)).cluster?.cluster;
+      if (holder !== undefined && holder !== clusterName) continue;
+      await removeMachineAndPlace(name);
     } catch {
       // Member record may not exist; ignore.
     }

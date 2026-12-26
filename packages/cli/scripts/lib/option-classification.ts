@@ -63,6 +63,7 @@ export const OPTION_KIND_OVERRIDES: Readonly<Record<string, OptionKindOverride>>
   // ── Directional flags whose long says nothing about the noun ────────────
   'datastore attach --to': ['machine'],
   'datastore fork --attach-to': ['machine'],
+  'repo import-check --to': ['machine'],
   'repo push --to': ['machine'],
   'repo pull --from': ['machine'],
   'repo migrate --to': ['machine', 'cluster'],
@@ -73,6 +74,7 @@ export const OPTION_KIND_OVERRIDES: Readonly<Record<string, OptionKindOverride>>
   'repo checkout --from': ['repo'],
   'repo merge --from': ['repo'],
   'repo diff --base': ['repo'],
+  'repo route switch --to': ['repo'],
 
   // ── Longs outside the noun set that still bind a resource ─────────────── `--provision <provider>` names a configured cloudProviders entry to auto-provision the destination with.
   'repo push --provision': ['provider'],
@@ -82,7 +84,7 @@ export const OPTION_KIND_OVERRIDES: Readonly<Record<string, OptionKindOverride>>
   'repo admin template apply --grand': ['repo'],
 
   // ── Waivers: the long is in the noun set, the option binds no resource ──
-  'machine provider add --provider': {
+  'provider add --provider': {
     waived:
       'names the upstream registry source of a NEW provider being added (e.g. linode/linode), not a configured cloudProviders entry',
   },
@@ -166,7 +168,14 @@ export const SENSITIVE_BY_NAME: ReadonlySet<string> = new Set([
 export const SENSITIVE_OVERRIDES: Readonly<Record<string, boolean>> = {
   // The secret plaintext itself; `--key` beside it is just the secret's name.
   'repo secret set --value': true,
+  'machine add --password': true,
 };
+
+/** Options that work only in the caller's own terminal, on a command an executor serves (ContractOption.proxyCapable). */
+export const TERMINAL_ONLY_OPTIONS: ReadonlySet<string> = new Set([
+  'machine add --ask-password',
+  'machine add --password-env',
+]);
 
 // ---------- Format hints (console picks a control, validates client-side) --
 
@@ -221,6 +230,8 @@ export const FORMAT_BY_NAME: Readonly<Record<string, FormatHint>> = {
   folder: 'path',
   'ssh-key': 'path',
   'renet-path': 'path',
+  'password-file': 'path',
+  'master-password-file': 'path',
   'datastore-path': 'path',
   apply: 'path',
   'server-archive': 'path',
@@ -254,6 +265,8 @@ export const FORMAT_OVERRIDES: Readonly<Record<string, FormatHint | null>> = {
  * {@link collectClassificationProblems}.
  */
 export const TIER_OVERRIDES: Readonly<Record<string, OptionTier>> = {
+  'machine add --password': 'common',
+  'machine add --host-key': 'common',
   'repo fork --tag': 'common',
   'repo checkout --tag': 'common',
   'datastore fork --tag': 'common',
@@ -299,6 +312,28 @@ export function resolveOptionFormat(pathKey: string, long: string): FormatHint |
 /** Whether an option's value is a secret. */
 export function resolveOptionSensitive(pathKey: string, long: string): boolean {
   return SENSITIVE_OVERRIDES[overrideKey(pathKey, long)] ?? SENSITIVE_BY_NAME.has(long);
+}
+
+/**
+ * Slots an approval shows in plain (ContractOption.display, ContractPositional.display): the approver of a
+ * first login reads the machine, address, port, user and fingerprint the tap is for.
+ */
+const READABLE_SLOTS: ReadonlySet<string> = new Set([
+  'machine add <name>',
+  'machine add --ip',
+  'machine add --port',
+  'machine add --user',
+  'machine add --host-key',
+]);
+
+/** Whether an approval shows the value of a slot in plain; `slot` is `--<long>` or `<name>`. */
+export function resolveSlotReadable(pathKey: string, slot: string): boolean {
+  return READABLE_SLOTS.has(`${pathKey} ${slot}`);
+}
+
+/** Whether an option works only in the caller's own terminal. */
+export function resolveOptionTerminalOnly(pathKey: string, long: string): boolean {
+  return TERMINAL_ONLY_OPTIONS.has(overrideKey(pathKey, long));
 }
 
 /**
@@ -400,6 +435,12 @@ export function collectClassificationProblems(commands: readonly GateCommand[]):
     } else {
       checkKindsArray(`OPTION_KIND_OVERRIDES["${key}"]`, entry);
     }
+  }
+  for (const key of TERMINAL_ONLY_OPTIONS) {
+    checkOverrideKey(key, 'TERMINAL_ONLY_OPTIONS');
+  }
+  for (const key of READABLE_SLOTS) {
+    if (key.includes(' --')) checkOverrideKey(key, 'READABLE_SLOTS');
   }
   for (const key of Object.keys(SENSITIVE_OVERRIDES)) {
     checkOverrideKey(key, 'SENSITIVE_OVERRIDES', { requireValueTaking: true });

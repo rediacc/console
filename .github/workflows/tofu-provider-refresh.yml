@@ -1,0 +1,84 @@
+name: OpenTofu Provider Refresh
+
+run-name: "OpenTofu provider refresh: ${{ github.event_name }}"
+
+# Weekly: re-resolve every pinned OpenTofu provider to its newest release inside its major line that
+# the release-age window has cleared (`tsx scripts/pins/tofu-provider-pins.ts --lock`), run the schema
+# gate (`check:ci-tofu-schema`) against the result, and report what changed. The report is an artifact
+# and a job summary: this workflow opens no pull request and pushes nothing, so a session applies the
+# patch on its own branch (`git apply tofu-provider-refresh/refresh.patch`) after reading the schema
+# findings. Green means every refreshed provider still inits, validates (or is a named exception, or
+# carries "untested" in the registry, which only reports its validate errors) and carries each attribute
+# the registry names. Red means the refresh failed, or a new provider release
+# renamed or dropped an attribute the generator writes: the summary names the provider and the field.
+#
+# TESTING NOTE: `schedule` runs the file from the default branch, so that trigger first runs after
+# merge; workflow_dispatch from a branch is the pre-merge check.
+
+on:
+  schedule:
+    - cron: '45 2 * * 1' # Mondays 02:45 UTC, clear of CI '0 1', housekeeping '0 3' and pins-soaked '30 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tofu-provider-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Refresh and check provider pins
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/profiler
+        with:
+          runner-label: ubuntu-latest
+
+      - uses: ./.github/actions/setup-node-npm
+
+      - name: Install dependencies
+        run: npm ci && npm run install:natives
+
+      - name: Install the pinned OpenTofu
+        run: npx tsx packages/cli/scripts/install-pinned-tofu.ts
+
+      # A failed refresh leaves the tree unchanged ("nothing written"), so the gate step still runs and the
+      # artifact still uploads: each later step is `!cancelled()`, and the job is red when any step was.
+      - name: Refresh provider pins
+        shell: bash
+        run: |
+          mkdir -p tofu-provider-refresh
+          npx tsx scripts/pins/tofu-provider-pins.ts --lock 2>&1 | tee tofu-provider-refresh/refresh.log
+
+      - name: Check the refreshed registry against the provider schemas
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: npm run check:ci-tofu-schema 2>&1 | tee tofu-provider-refresh/gate.log
+
+      - name: Report the difference
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          git diff -- packages/cli/src/services/tofu scripts/pins/data/tofu-providers > tofu-provider-refresh/refresh.patch
+          { echo '## OpenTofu provider refresh'; echo '### Version changes'
+            git diff -U0 -- packages/cli/src/services/tofu/provider-registry.json | grep -E '^[-+] +"version"' || echo '(no provider moved)'
+            echo '### Schema gate'; sed -e 's/\x1b\[[0-9;]*m//g' tofu-provider-refresh/gate.log | grep -E '^  - |finding|providers inited' || echo '(gate printed nothing)'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the patch and logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tofu-provider-refresh
+          path: tofu-provider-refresh/
+          if-no-files-found: error
+          retention-days: 3

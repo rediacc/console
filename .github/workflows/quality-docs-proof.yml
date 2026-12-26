@@ -1,0 +1,150 @@
+name: Docs Proof
+
+# PLAN-ui-findings-docs-proof.md D3, box B4. Runs the docs-proof gate (check:ci-docs-proofs). When the gate finds
+# stale proofs and the review model secret is present, `npx tsx scripts/docs-proof/cli.ts --triage` runs in-run (one model call
+# per stale section, verdicts cached by (proof, oldHash, newHash)); the job passes when every stale section is
+# APPROVEd and the gate then re-runs green. The approval rows and the report are uploaded either way. With no key the
+# job fails and names the local command. The model CLI is the native binary the pinned Agent SDK already installs
+# with node_modules, so no extra pin is introduced.
+#
+# The key is fetched on a workflow_dispatch of rediacc/console only: the fetch step's `if:` names that event and that
+# repository rather than excluding pull_request, so a trigger added later (push, schedule, pull_request_target) gets no
+# key either, and .ci/rediacc_ci/tests/test_no_ai_provider_secrets_in_ci.py refuses the job without that condition.
+# ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN is release-only in
+# .ci/config/bws-pr-path.json, and a pull-request run executes the PR's own code beside it, so check:ci-bws-pr-path
+# rule (i) refuses the fetch there: a PR with stale proofs fails naming `npm run docs:proof -- --triage`, run locally,
+# or a dispatch on the branch (`gh workflow run quality-docs-proof.yml --ref <branch>`) triages it in-run.
+
+# No paths filter: a proof hashes code anywhere in the tree, so a PR that changes only that code must still run the
+# gate that catches its stale proof.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: docs-proof-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs-proof:
+    name: Docs Proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # A pull request gets no model key (fork or not); the gate still runs and fails naming the local triage command.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # About half the proofs name code in private/account and private/renet, and only the GitHub App key opens those.
+      # That key is release-only (.ci/config/bws-pr-path.json), so a pull-request run never fetches it: there the gate
+      # runs with --partial, judges every proof it can see and names each one it did not judge. The full judgement is
+      # `npm run check:ci-docs-proofs` with the submodules on disk: ci:quick locally, quality-content in Console CI, and a
+      # dispatch of this workflow, which takes the four steps below.
+      - name: Fetch the GitHub App credentials from Bitwarden
+        if: ${{ github.event_name == 'workflow_dispatch' && github.repository == 'rediacc/console' }}
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
+            GITHUB_APP_ID > BWS_APP_ID
+
+      - uses: ./.github/actions/app-token
+        id: app-token
+        if: ${{ github.event_name == 'workflow_dispatch' && github.repository == 'rediacc/console' }}
+        with:
+          client-id: ${{ env.BWS_APP_ID }}
+          private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
+          preset: readonly
+          repositories: console,renet,account
+
+      # The app-token action's global url rewrite authenticates this fetch. Only the two submodules proofs name.
+      - name: Check out the submodules the proofs name
+        if: ${{ github.event_name == 'workflow_dispatch' && github.repository == 'rediacc/console' }}
+        run: git submodule update --init --depth 1 private/account private/renet
+
+      # app-token leaves its token in the global git config and bws-secrets leaves the App key in the job environment, and a
+      # later step runs a model. Both go before anything else runs, whether the checkout passed or not.
+      - name: Drop the App token and key
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && github.repository == 'rediacc/console' }}
+        shell: bash
+        run: |
+          echo "BWS_GITHUB_APP_PRIVATE_KEY=" >> "$GITHUB_ENV"
+          while read -r key; do
+            case "$key" in *x-access-token*) git config --global --unset-all "$key" ;; esac
+          done < <(git config --global --name-only --get-regexp '^url\..*\.insteadof$')
+          left="$(git config --global --list)"
+          if [[ "$left" == *x-access-token* ]]; then
+            echo "::error::an x-access-token entry is still in the global git config"; exit 1
+          fi
+
+      - id: setup
+        uses: ./.github/actions/setup-workspace
+
+      - name: Fetch secrets from Bitwarden
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && github.event_name == 'workflow_dispatch' && github.repository == 'rediacc/console' }}
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN > BWS_ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN
+
+      # Every event but a dispatch: the private submodules are absent, so the run is partial and says so.
+      - name: Docs sections still match the code proofs this run can see
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && github.event_name != 'workflow_dispatch' }}
+        run: |
+          npm run check:ci-docs-proofs -- --partial || {
+            echo "::error::the docs-proof gate failed (findings above); for a stale proof run 'npx tsx scripts/docs-proof/cli.ts --triage' locally and commit the approval rows"
+            exit 1
+          }
+
+      # A dispatch judges every proof: no --partial, so a submodule that is not on disk is a failure here.
+      - name: Docs sections still match their code proofs
+        id: gate
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && github.event_name == 'workflow_dispatch' }}
+        shell: bash
+        run: |
+          set +e
+          npm run check:ci-docs-proofs
+          rc=$?
+          set -e
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Triage stale sections in-run
+        id: triage
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && steps.gate.outputs.rc != '0' && steps.gate.outputs.rc != '' }}
+        shell: bash
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ env.BWS_ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "${CLAUDE_CODE_OAUTH_TOKEN}" ]; then
+            echo "::error::the docs-proof gate found stale or missing proofs (listed in the step above) and no review model key is present; run 'npx tsx scripts/docs-proof/cli.ts --triage' locally and commit the approval rows"
+            exit 1
+          fi
+          export DOCS_PROOF_MODEL_CMD="$PWD/node_modules/@anthropic-ai/claude-agent-sdk-linux-x64/claude -p --model sonnet"
+          npx tsx scripts/docs-proof/cli.ts --triage
+          npm run check:ci-docs-proofs
+
+      - name: Fail on the gate when it did not pass and triage did not run
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && steps.gate.outputs.rc != '0' && steps.triage.outcome == 'skipped' }}
+        run: |
+          echo "::error::check:ci-docs-proofs failed before triage could run (rc=${{ steps.gate.outputs.rc }}); fix it or run 'npx tsx scripts/docs-proof/cli.ts --triage' locally"
+          exit 1
+
+      - name: Upload approval rows and report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-proof
+          path: |
+            .ci/config/docs-proof-approvals.jsonl
+            .ci/cache/docs-proof/report.json
+            .ci/cache/docs-proof/report.md
+          if-no-files-found: ignore

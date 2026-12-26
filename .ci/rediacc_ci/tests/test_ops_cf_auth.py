@@ -5,8 +5,11 @@ The bash differentials and the older Rule T deltas of `cf_auth` live in `test_op
 
 from __future__ import annotations
 
+import ast
 import io
 import json
+import os
+import pathlib
 
 import pytest
 
@@ -162,8 +165,38 @@ def test_resolve_scoped_prefers_a_supplied_token_and_never_prompts(
     monkeypatch.delenv("CF_MANAGEMENT_TOKEN")
     monkeypatch.setenv("CF_GLOBAL_API_KEY", "gk")
     monkeypatch.setenv("CF_EMAIL", "ops@example.invalid")
+    monkeypatch.setenv("CF_BREAK_GLASS", "1")
     auth = cf_auth.resolve_scoped("cf-notifications")
     assert (auth.token, auth.created) == ("SCOPED-TOKEN", True)
+
+
+@pytest.mark.parametrize("value", [None, "", "true", "0", "yes"])
+def test_the_global_key_fallbacks_refuse_without_break_glass_one(
+    monkeypatch: pytest.MonkeyPatch, value: str | None
+) -> None:
+    fake = FakeApi()
+    monkeypatch.setattr(cf_auth, "curl_json", fake)
+    monkeypatch.setattr("builtins.input", lambda *_a: pytest.fail("prompted"))
+    for name in ("CF_JOB_TOKEN", "CF_MANAGEMENT_TOKEN", "CF_BREAK_GLASS"):
+        monkeypatch.delenv(name, raising=False)
+    if value is not None:
+        monkeypatch.setenv("CF_BREAK_GLASS", value)
+    monkeypatch.setenv("CF_GLOBAL_API_KEY", "gk")
+    monkeypatch.setenv("CF_EMAIL", "ops@example.invalid")
+    with pytest.raises(cf_auth.CfAuthError, match="break-glass"):
+        cf_auth.resolve_scoped("cf-notifications")
+    with pytest.raises(cf_auth.CfAuthError, match="break-glass"):
+        cf_auth.resolve()
+    assert fake.calls == []
+
+
+def test_a_supplied_token_needs_no_break_glass(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("CF_BREAK_GLASS", raising=False)
+    monkeypatch.setenv("CF_GLOBAL_API_KEY", "gk")
+    monkeypatch.setenv("CF_EMAIL", "ops@example.invalid")
+    monkeypatch.setenv("CF_MANAGEMENT_TOKEN", "supplied")
+    assert cf_auth.resolve().token == "supplied"
+    assert cf_auth.resolve_scoped("cf-notifications").token == "supplied"
 
 
 def test_resolve_without_a_credential_on_a_non_tty_raises_naming_the_env_vars(
@@ -175,3 +208,205 @@ def test_resolve_without_a_credential_on_a_non_tty_raises_naming_the_env_vars(
     monkeypatch.setattr("sys.stdin", io.StringIO(""))
     with pytest.raises(cf_auth.CfAuthError, match="CF_MANAGEMENT_TOKEN"):
         cf_auth.resolve()
+
+
+def test_a_stored_job_token_wins_and_is_never_minted_or_deleted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake = FakeApi()
+    monkeypatch.setattr(cf_auth, "curl_json", fake)
+    monkeypatch.setenv("CF_JOB_TOKEN", "stored")
+    monkeypatch.setenv("CF_MANAGEMENT_TOKEN", "other")
+    monkeypatch.setenv("CF_GLOBAL_API_KEY", "gk")
+    monkeypatch.setenv("CF_EMAIL", "ops@example.invalid")
+    for auth in (cf_auth.resolve(), cf_auth.resolve_scoped("cf-notifications")):
+        assert (auth.token, auth.created) == ("stored", False)
+        cf_auth.self_destruct(auth)
+        assert not auth.destroyed
+    assert fake.calls == []
+
+
+def test_a_minted_token_is_still_deleted_by_self_destruct(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[str, str]] = []
+
+    def fake(method, url, *_a, **_o):
+        calls.append((method, url))
+        if method == "GET":
+            return {"success": True, "result": {"id": "TID"}}
+        return {"success": True}
+
+    monkeypatch.setattr(cf_auth, "curl_json", fake)
+    auth = cf_auth.Auth(token="minted", created=True)
+    cf_auth.self_destruct(auth)
+    assert auth.destroyed
+    assert ("DELETE", "%s/user/tokens/TID" % cf_auth.CF_API_BASE) in calls
+
+
+# PLAN-cf-token-hardening B6: these two ops modules mint their own narrow token; an unscoped `cf_auth.resolve` in them fails.
+SCOPED_ONLY_MODULES = ("r2_lifecycle", "backup_d1")
+
+
+def _auth_uses(source: str) -> tuple[list[int], list[object]]:
+    """Line numbers of unscoped `cf_auth.resolve(...)` calls, and the first argument of each `cf_auth.resolve_scoped(...)` call."""
+    unscoped: list[int] = []
+    purposes: list[object] = []
+    for node in ast.walk(ast.parse(source)):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)):
+            continue
+        base = node.func.value
+        if not (isinstance(base, ast.Name) and base.id == "cf_auth"):
+            continue
+        if node.func.attr == "resolve":
+            unscoped.append(node.lineno)
+        elif node.func.attr == "resolve_scoped":
+            first = node.args[0] if node.args else None
+            purposes.append(first.value if isinstance(first, ast.Constant) else None)
+    return unscoped, purposes
+
+
+def test_the_scoped_only_gate_fails_on_a_planted_unscoped_resolve() -> None:
+    planted = "from rediacc_ci.ops import cf_auth\nauth = cf_auth.resolve(ACCOUNT_ID)\n"
+    assert _auth_uses(planted) == ([2], [])
+    clean = 'auth = cf_auth.resolve_scoped("r2-lifecycle", ACCOUNT_ID)\n'
+    assert _auth_uses(clean) == ([], ["r2-lifecycle"])
+
+
+@pytest.mark.parametrize("module", SCOPED_ONLY_MODULES)
+def test_scoped_only_modules_never_use_the_unscoped_resolver(module: str) -> None:
+    source = (pathlib.Path(cf_auth.__file__).parent / (module + ".py")).read_text()
+    unscoped, purposes = _auth_uses(source)
+    assert unscoped == [], "%s.py calls cf_auth.resolve at line(s) %s" % (module, unscoped)
+    assert purposes, "%s.py never calls cf_auth.resolve_scoped" % module
+    assert all(p in cf_auth.SCOPED_GROUPS for p in purposes), purposes
+
+
+JOB_TOKENS = (
+    pathlib.Path(__file__).resolve().parents[3]
+    / "private/account/scripts/rotation/cf-job-tokens.json"
+)
+
+
+def _job_token_pairs(tokens: dict, scoped: dict) -> list[tuple[str, str]]:
+    """(job-token slug, SCOPED_GROUPS key) for every slug that has a counterpart: `cf-job-<x>` pairs with `<x>` or `cf-<x>`."""
+    pairs = []
+    for slug in sorted(tokens):
+        base = slug.removeprefix("cf-job-")
+        for key in (base, "cf-" + base):
+            if key in scoped:
+                pairs.append((slug, key))
+                break
+    return pairs
+
+
+def _drift(tokens: dict, scoped: dict) -> list[str]:
+    return [
+        "%s account %s != SCOPED_GROUPS[%s] %s"
+        % (slug, sorted(tokens[slug]["account"]), key, sorted(scoped[key]))
+        for slug, key in _job_token_pairs(tokens, scoped)
+        if set(tokens[slug]["account"]) != set(scoped[key])
+    ]
+
+
+def test_job_token_groups_and_scoped_groups_agree() -> None:
+    """The per-job token and the minted scoped token are two paths to one job; a group on only one of them is a 403 on the other (the usage report lost Workers Containers Read on the scoped path)."""
+    tokens = json.loads(JOB_TOKENS.read_text())["tokens"]
+    pairs = _job_token_pairs(tokens, cf_auth.SCOPED_GROUPS)
+    assert ("cf-job-usage-report", "cf-usage-report") in pairs, pairs
+    assert len(pairs) >= 5, "the pairing sees %d jobs; the comparison would be vacuous: %s" % (
+        len(pairs),
+        pairs,
+    )
+    assert _drift(tokens, cf_auth.SCOPED_GROUPS) == []
+
+
+def test_the_drift_check_fails_on_the_pre_fix_pair() -> None:
+    tokens = json.loads(JOB_TOKENS.read_text())["tokens"]
+    pre_fix = dict(cf_auth.SCOPED_GROUPS)
+    pre_fix["cf-usage-report"] = ("Account Analytics Read", "Workers Observability Write")
+    drift = _drift(tokens, pre_fix)
+    assert len(drift) == 1, drift
+    assert "Workers Containers Read" in drift[0], drift
+
+
+def test_wrangler_env_never_hands_the_break_glass_switch_to_a_child(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The child environment is read directly, not through the fake npx harness (which filters the name out of what it records)."""
+    monkeypatch.setenv("CF_BREAK_GLASS", "1")
+    monkeypatch.setenv("CF_EMAIL", "ops@example.invalid")
+    env = cf_auth.wrangler_env(cf_auth.Auth(token="minted", created=True), "acct")
+    assert "CF_BREAK_GLASS" not in env
+    assert env["CLOUDFLARE_API_TOKEN"] == "minted"
+    assert env["CLOUDFLARE_ACCOUNT_ID"] == "acct"
+    assert env["CF_EMAIL"] == "ops@example.invalid", "control: other names pass through"
+    assert os.environ["CF_BREAK_GLASS"] == "1", "this process keeps its own switch"
+
+
+AIG_RUN = "aig-run-id"
+AIG_READ = "aig-read-id"
+AIG_GROUPS = [
+    *GROUPS,
+    {"id": AIG_RUN, "name": "AI Gateway Run", "scopes": ["com.cloudflare.api.account"]},
+    {"id": AIG_READ, "name": "AI Gateway Read", "scopes": ["com.cloudflare.api.account"]},
+]
+
+
+class FakeMintApi(FakeApi):
+    """FakeApi whose token create answers with an id beside the value, as Cloudflare does."""
+
+    def __call__(self, method, url, headers, body=None, **curl_options):
+        if method == "POST" and url == "%s/accounts/%s/tokens" % (cf_auth.CF_API_BASE, ACCT):
+            self.calls.append((method, url, list(headers), body))
+            if self.answer_id:
+                return {"success": True, "result": {"id": "NEWID", "value": "LONG-LIVED"}}
+            return {"success": True, "result": {"value": "LONG-LIVED"}}
+        return super().__call__(method, url, headers, body, **curl_options)
+
+    answer_id = True
+
+    def account_payload(self) -> dict:
+        posts = [c for c in self.calls if c[0] == "POST"]
+        assert len(posts) == 1, posts
+        assert posts[0][1].endswith("/accounts/%s/tokens" % ACCT), "an account-owned token"
+        body = posts[0][3]
+        assert body is not None
+        return json.loads(body)
+
+
+def test_a_long_lived_token_carries_exactly_its_named_groups(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """AC13 (PLAN-console-ai-credits.md): a Worker token holds one AI Gateway group on the account and nothing else, so no user-scoped API Tokens pair rides along and nothing self-destructs it."""
+    fake = FakeMintApi(AIG_GROUPS)
+    monkeypatch.setattr(cf_auth, "curl_json", fake)
+    token_id, value = cf_auth.create_long_lived_token(
+        "gk", "ops@example.invalid", "ai-gateway-run-bench", ("AI Gateway Run",), ACCT
+    )
+    assert (token_id, value) == ("NEWID", "LONG-LIVED")
+    payload = fake.account_payload()
+    assert payload["name"] == "ai-gateway-run-bench"
+    assert payload["policies"] == [
+        {
+            "effect": "allow",
+            "resources": {"com.cloudflare.api.account.%s" % ACCT: "*"},
+            "permission_groups": [{"id": AIG_RUN}],
+        }
+    ]
+    assert not [c for c in fake.calls if c[0] == "DELETE"]
+    for _method, url, _headers, body in fake.calls:
+        assert "gk" not in url.split("/")
+        assert body is None or '"gk"' not in body
+
+
+def test_a_long_lived_token_needs_a_group_and_an_answered_id(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(cf_auth, "curl_json", FakeMintApi(AIG_GROUPS))
+    with pytest.raises(cf_auth.CfAuthError, match="at least one permission group"):
+        cf_auth.create_long_lived_token("gk", "e", "x", (), ACCT)
+    # A create answered with a value but no id could not be recorded, so it is refused.
+    no_id = FakeMintApi(AIG_GROUPS)
+    no_id.answer_id = False
+    monkeypatch.setattr(cf_auth, "curl_json", no_id)
+    with pytest.raises(cf_auth.CfAuthError, match="creating the x token failed"):
+        cf_auth.create_long_lived_token("gk", "e", "x", ("AI Gateway Read",), ACCT)

@@ -30,17 +30,21 @@ vi.mock('../config/config-base.js', () => ({
           mockDeleted = next;
           return Promise.resolve();
         },
+        setRepositoriesAndArchive: (repos: typeof mockRepos, archive: typeof mockDeleted) => {
+          mockRepos = repos;
+          mockDeleted = archive;
+          return Promise.resolve();
+        },
       });
     }
   },
 }));
 
 const { configService } = await import('../config/config-resources.js');
-const { boundArchive, ARCHIVE_RETENTION_DAYS, ARCHIVED_FORKS_PER_NAME } = await import(
+const { boundArchive, ARCHIVED_FORKS_PER_NAME } = await import(
   '../config/config-resources-archive.js'
 );
 
-const DAY = 24 * 60 * 60 * 1000;
 let seq = 0;
 const guid = () => `00000000-0000-0000-0000-${String(++seq).padStart(12, '0')}`;
 
@@ -108,28 +112,26 @@ describe('archive writes keep the archive bounded', () => {
     expect(kept.every((d) => typeof d.credential === 'string')).toBe(true);
   });
 
-  it('drops records past the retention window and keeps an unparseable deletedAt', () => {
-    const now = Date.parse('2026-11-11T00:00:00.000Z');
-    const at = (days: number) => new Date(now - days * DAY).toISOString();
-    const out = boundArchive(
-      [
-        {
-          name: 'old',
-          tag: 'latest',
-          repositoryGuid: guid(),
-          deletedAt: at(ARCHIVE_RETENTION_DAYS + 1),
-        },
-        {
-          name: 'recent',
-          tag: 'latest',
-          repositoryGuid: guid(),
-          deletedAt: at(ARCHIVE_RETENTION_DAYS - 1),
-        },
-        { name: 'odd', tag: 'latest', repositoryGuid: guid(), deletedAt: 'not-a-date' },
-      ],
-      now
-    );
-    expect(out.map((r) => r.name)).toEqual(['recent', 'odd']);
+  it('an archive write keeps an old original with a key of its own, and drops one whose key is live', async () => {
+    const old = (n: string, credential: string) => ({
+      name: n,
+      tag: 'latest',
+      repositoryGuid: guid(),
+      credential,
+      deletedAt: '2020-01-01T00:00:00.000Z',
+    });
+    for (const write of [
+      () => configService.archiveRepository('b:latest'),
+      () => configService.archiveRepositories(['b:latest']),
+    ]) {
+      mockRepos = { 'a:latest': grand(), 'b:latest': grand() };
+      mockDeleted = [
+        old('only', 'key-only'),
+        old('held', mockRepos['a:latest'].credential as string),
+      ];
+      await write();
+      expect(mockDeleted.map((d) => d.name)).toEqual(['only', 'b']);
+    }
   });
 
   it('caps forks per name independently and preserves order', () => {
@@ -142,10 +144,11 @@ describe('archive writes keep the archive bounded', () => {
       repositoryGuid: guid(),
       grandGuid: g,
       tag: `f${i}`,
+      credential: 'parent',
       deletedAt: new Date(now - (100 - i) * 60_000).toISOString(),
     }));
     records.sort((x, y) => (x.repositoryGuid < y.repositoryGuid ? -1 : 1));
-    const out = boundArchive(records, now);
+    const out = boundArchive(records, [], now);
     const aNewest = records
       .filter((r) => r.name === 'a')
       .sort((x, y) => Date.parse(y.deletedAt) - Date.parse(x.deletedAt))
@@ -163,6 +166,7 @@ describe('archive writes keep the archive bounded', () => {
       repositoryGuid: guid(),
       grandGuid: g,
       tag: `f${i}`,
+      credential: 'parent',
       deletedAt: new Date(now - (100 - i) * 60_000).toISOString(),
     }));
     const odd = {
@@ -172,7 +176,7 @@ describe('archive writes keep the archive bounded', () => {
       grandGuid: g,
       deletedAt: 'not-a-date',
     };
-    const out = boundArchive([odd, ...dated], now);
+    const out = boundArchive([odd, ...dated], [], now);
     expect(out).toContain(odd);
     expect(out).toHaveLength(ARCHIVED_FORKS_PER_NAME + 1);
     expect(out).not.toContain(dated[0]);

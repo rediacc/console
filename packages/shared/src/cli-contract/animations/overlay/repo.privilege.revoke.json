@@ -1,0 +1,74 @@
+{
+  "command": "repo privilege revoke",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "check-allowed",
+      "titleKey": "console.animations.cmd.repo-privilege-revoke.steps.check-allowed.title",
+      "emits": [],
+      "internal": ["config"]
+    },
+    {
+      "id": "revoke",
+      "titleKey": "console.animations.cmd.repo-privilege-revoke.steps.revoke.title",
+      "detailKey": "console.animations.cmd.repo-privilege-revoke.steps.revoke.detail",
+      "emits": [],
+      "internal": ["ssh_connect", "renet_provision", "machine_verify", "renet_run"]
+    },
+    {
+      "id": "mirror-config",
+      "titleKey": "console.animations.cmd.repo-privilege-revoke.steps.mirror-config.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "ref": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "root": {
+      "from": "args",
+      "path": "--root"
+    },
+    "path": {
+      "from": "args",
+      "path": "--path"
+    },
+    "lifecycle": {
+      "from": "output",
+      "path": "lifecycle",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.repo-privilege-revoke.end.succeeded",
+      "next": "repo privilege show {name}@{machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-privilege-revoke.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "repository_permission_revoke (renet daemon grant) emits no step events; only executor legs exist.",
+    "The config mirror (mirrorLifecycleGrants) runs CLI-side after the job and is not reported as a step.",
+    "A refused revoke (agent guard) is a CLI-side ValidationError with no error_code."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-permission.ts:57",
+      "packages/cli/src/commands/repo-permission.ts:137",
+      "packages/cli/src/commands/repo-permission.ts:148",
+      "packages/cli/src/commands/repo-permission.ts:166",
+      "private/renet/pkg/functions/commands/repository.go:1724"
+    ]
+  }
+}

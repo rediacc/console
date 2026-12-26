@@ -1,0 +1,61 @@
+{
+  "command": "stack propose",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "collect-evidence",
+      "titleKey": "console.animations.cmd.stack-propose.steps.collect-evidence.title",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision"]
+    },
+    {
+      "id": "propose-labels",
+      "titleKey": "console.animations.cmd.stack-propose.steps.propose-labels.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "repo-ref",
+      "required": true
+    },
+    "proposals": {
+      "from": "output",
+      "path": "proposals",
+      "required": true
+    },
+    "unreadable": {
+      "from": "output",
+      "path": "unreadable",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.stack-propose.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.stack-propose.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Evidence comes from many separate read calls (container_list, container_inspect, container_exec through getExecutor().execute), not one job, so there is no run timeline or step events.",
+    "A container that cannot be read sets exit code 1 with a partial proposal; there is no per-container event."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/stack.ts:53",
+      "packages/cli/src/services/advisory/runtime.ts:84",
+      "packages/cli/src/services/advisory/runtime.ts:100",
+      "packages/cli/src/services/ai/fix-stack-propose.ts:190"
+    ]
+  }
+}

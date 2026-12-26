@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 4
 language: ru
-sourceHash: "d8c2595e726d6a02"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "3f5fb1e0411fa389"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -26,11 +26,11 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 ![Encrypted file mounts as an isolated folder](/img/tutorials/tutorial-create-repo/slide-1.svg)
 
-На диске это один зашифрованный образ. После монтирования вы получаете:
+На диске он зашифрован собственным ключом. После монтирования вы получаете:
 
 - Выделенный Docker-демон (отдельный от хостового)
 - Данные приложения внутри зашифрованного тома
-- Loopback IP-адреса, не конфликтующие ни с чем на сервере
+- Собственные IP-адреса, не конфликтующие ни с чем на сервере
 
 Репозитории мобильны. Скопируйте один между машинами, сделайте резервную копию или создайте форк (форки мгновенны и занимают одинаковое время: репозиторий объёмом 100 ГБ форкается так же быстро, как 1 ГБ). Каждый репозиторий изолирован от всех остальных на том же сервере. Вот в чём суть изоляции.
 

@@ -1,6 +1,6 @@
 """`.editorconfig` compliance across every tracked text file.
 
-Ported from `.ci/scripts/quality/check-editorconfig.sh`, which W7 P5 batch A2 retired once `.ci/shadow/w7p2-editorconfig.observations.jsonl` asserted equivalence over five distinct trees.
+Ported from `.ci/scripts/quality/check-editorconfig.sh`, which W7 P5 batch A2 retired once the ledger (deleted in commit:936280cd35) asserted equivalence over five distinct trees.
 
 WHAT THE TWIN ENFORCES, carried over from its own header verbatim because the list IS the gate:
 
@@ -77,6 +77,13 @@ TEXT_EXTENSIONS_RE = (
 # The one extension exempted from the three byte-exact checks. Hash sidecars are generated, single-line and deliberately newline-free.
 HASH_SUFFIX = ".hash"
 
+# Paths exempt from the final-newline check, each for a reason a newline would break. A program's `package/` folder is a byte-for-byte copy of an outside brief (.claude/commands/r-intake.md step 3; prose-style-rules.json exempts it the same way). A content-addressed fixture object is named by the sha256 of its bytes, so a trailing newline changes the name it must carry. Only the final-newline check is skipped, so a BOM or CRLF in these paths is still reported.
+NEWLINE_EXEMPT_RE = re.compile(
+    r"^(agent/programs/[^/]+/package/"
+    r"|packages/cli/src/services/server/ai/__tests__/fixtures/objects/"
+    r"|private/renet/pkg/hostcatalog/testdata/publisher/objects/)"
+)
+
 # How many paths go into one `file` invocation. xargs sizes its batches by the kernel's argument limit; the exact number is invisible in the result because the awk classifier strips `file`'s padding, so a round number is honest here rather than a reverse-engineered ARG_MAX.
 BATCH = 2000
 
@@ -125,6 +132,10 @@ def mime_encodings(root: pathlib.Path, rel_paths: list[str]) -> list[str]:
     return out
 
 
+class TrackedFilesError(RuntimeError):
+    """`git ls-files` failed, so the corpus is unknown rather than empty."""
+
+
 def tracked_files(root: pathlib.Path) -> list[str]:
     """`git ls-files -z --recurse-submodules`, as a list of repo-relative paths.
 
@@ -136,6 +147,12 @@ def tracked_files(root: pathlib.Path) -> list[str]:
         capture_output=True,
         check=False,
     )
+    if proc.returncode != 0:
+        # A failed listing is an EMPTY corpus, and an empty corpus has no findings: the gate would print "clean" for a tree it never read.
+        raise TrackedFilesError(
+            "git ls-files exited %d: %s"
+            % (proc.returncode, proc.stderr.decode("utf-8", "replace").strip() or "(no stderr)")
+        )
     raw = proc.stdout.decode("utf-8", "surrogateescape")
     return [p for p in raw.split("\0") if p]
 
@@ -177,7 +194,7 @@ def scan(root: pathlib.Path, paths_list: list[str], binary: set[str]) -> list[tu
         if not data:
             continue
 
-        if not data.endswith(b"\n"):
+        if not data.endswith(b"\n") and not NEWLINE_EXEMPT_RE.match(path):
             findings.append(("NEWLINE", path))
         if data.startswith(b"\xef\xbb\xbf"):
             findings.append(("BOM", path))
@@ -276,7 +293,11 @@ def main(argv: list[str] | None = None) -> int:
 
     log.step("Checking editorconfig compliance across repository (including submodules)...")
 
-    tracked = tracked_files(root)
+    try:
+        tracked = tracked_files(root)
+    except TrackedFilesError as exc:
+        log.error("editorconfig: cannot list the tracked files, so nothing was checked: %s" % exc)
+        return 1
     binary = set(classify_binary(mime_encodings(root, tracked)))
     findings = scan(root, tracked, binary)
 
@@ -291,7 +312,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         log.error("%s (%d):" % (header, len(hits)))
         for path in hits:
-            # STDOUT, deliberately. The twin uses a bare `echo " $f"` for the list while the header goes through log_error to stderr, and `scripts/lib/shadow-gate.ts` attaches these indented lines to the header above them as individual findings. Un-indenting or moving them would turn N findings into one.
+            # STDOUT, deliberately. The twin uses a bare `echo " $f"` for the list while the header goes through log_error to stderr, and the shadow gate (commit:bf054adcd4) attaches these indented lines to the header above them as individual findings. Un-indenting or moving them would turn N findings into one.
             print("  %s" % path)
         if kind == "NUL":
             log.error(NUL_ADVICE)
@@ -505,4 +526,7 @@ def selftest() -> int:
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse("check_editorconfig.py", sys.argv[1:], switches=("--selftest",))
     raise SystemExit(main(sys.argv[1:]))

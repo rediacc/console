@@ -72,7 +72,7 @@ export function fullVerifyCommand(
   return parts.join(' ');
 }
 
-/** The failure report: a fixed reason that names the unit and carries nothing from the config. */
+/** The failure report: a fixed reason code, and a detail naming the unit that renet seals on the machine; nothing from the config. */
 export function failureReportCommand(
   renet: string,
   datastore: string,
@@ -85,7 +85,8 @@ export function failureReportCommand(
     ...head(renet, 'report', datastore, scope),
     `--kind ${kind}${level}`,
     '--status failed',
-    `--reason 'systemd unit ${failedUnit} failed'`,
+    `--reason-code ${kind === 'verify' ? 'verify-failed' : 'snapshot-failed'}`,
+    `--detail 'systemd unit ${failedUnit} failed'`,
   ].join(' ');
 }
 

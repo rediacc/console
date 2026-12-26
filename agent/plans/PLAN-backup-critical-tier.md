@@ -613,9 +613,10 @@ Control rule: every new test fails without its fix. Each tick note records the t
   - Accept: `./run.sh drill backup` and `./run.sh drill backup-onprem` rc 0, and the receipt `block_backup_unverified_push` reads is fresh for this tree.
     (ticked) 2026-11-05T17:56:40Z by d778be9d: commit:4e665bbc8 every clause read: legs t to x run with controls firing on a real worker, 115 of 115; drill backup rc=0 427 of 427, backup-onprem rc=0 17 of 17; receipt VERIFIED for tree e448b9115dc0
   (corrected 2026-11-06, review 2e764bc9.1) The receipt tree e448b9115dc0 is the git tree of the ledger row's head: `git rev-parse --short=12 4e665bbc8^{tree}` prints e448b9115dc0, so the receipt is fresh for the tree the drills ran on.
-- [ ] Y3: The D1 clone check covers migration 0074.
+- [x] Y3: The D1 clone check covers migration 0074.
   - Accept: the CD or local `rediacc_ci.deploy.test_d1_migrations` run rc 0 for eu, recorded with its run id.
   (corrected 2026-11-11, R2) Local-route: d1-migrations -- run test_d1_migrations on the branch's D1 clones for eu; the CD run is not needed.
+    (ticked) 2026-11-23T09:16:34Z by ace763dd: Y3 local test_d1_migrations rc 0 for eu, us, asia (all 3 passed, 0 FK violations); production already has every migration so no pending apply; /tmp/bench-live4/test-d1-migrations.log DEPS-WAIVED: live bench proof run 2026-11-23; the plan prerequisite gates other boxes, not this run
 
 ### Z: bench, after the merge and edge deploy (lead)
 
@@ -623,6 +624,8 @@ Control rule: every new test fails without its fix. Each tick note records the t
   - Accept: `./rdc.sh --config eu-bench backup usage -o json` rc 0 shows `liveBytes` and `waitingBytes`, and the delivery and undelete are recorded here.
     (ticked) 2026-11-07T01:31:46Z by d778be9d: commit:174f197f bench 2026-11-07 fresh lineage acdc4afd: backup usage rc 0 pair moved by 843055104 bytes after the 00:17 prune (= preview freedBytes); one target alert per miss window within the sweep (23:20:52Z, 00:17:53Z), no repeat inside 6h (01:17 sweep 0 rows); delayed delete rc 0 undone rc 0 (event_log 23:01:28/23:01:41); test repos deleted with --purge-backups (purgeAfter 2026-11-14); bench-only proof
 - [ ] Z2: The hourly cron runs maintenance on edge with the audit sweep still daily, and the report shows no phase starved over 24 hours.
+  Accept: live-proof bench backup-maintenance
+  (corrected 2026-12-22, lead d778be9d) Bench stands in for edge: the same Worker code and cron run there, and the day records exist since the maintenance leaves them.
   - Accept: the account's maintenance report or event log for the bench subscription, recorded here with its time span.
 
 ### J: hostinger, after the release and after the sibling's H1 to H3 (lead)
@@ -771,7 +774,7 @@ Rulings of 2026-11-02 (/ask, ASKED:2026-11-02T08:00Z): every recommended option 
 | N3 | C1 | backup-storage.ts |
 | T1, T2, T3, T4 | D1, D2, D3, D4 | regenerated artifacts last, in one pass |
 | Y1, Y2 | P1, P2 | one receipt can cover both trees if taken after both land |
-| J1 | H1, H2, H3 | released CLI reads `eu-remote` |
+| J1 | H1, H2, H3 | released CLI reads `eu-bench` (eu-remote retired 2026-12-10) |
 
 Writers of the two plans may share nothing at the same moment. A sibling writer that has landed its boxes on a file releases it. The sibling's Owns stay valid for the sibling only.
 

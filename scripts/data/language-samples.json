@@ -1,0 +1,21 @@
+{
+  "$comment": "Two sentences in each language of the list beyond the first 13, for the controls of the checks that compare whole locale trees (scripts/lib/language-samples.ts). `choose`: Please choose a machine from the list. `empty`: No activity found.",
+  "nl": { "choose": "Kies een machine uit de lijst, want deze is niet beschikbaar", "empty": "Geen activiteit gevonden." },
+  "pl": { "choose": "Wybierz maszynę z listy, jeśli ta nie jest już dostępna", "empty": "Nie znaleziono aktywności." },
+  "sv": { "choose": "Välj en maskin från listan och försök igen", "empty": "Ingen aktivitet hittades." },
+  "da": { "choose": "Vælg en maskine fra listen, hvis denne ikke er tilgængelig", "empty": "Der blev ikke fundet nogen aktivitet." },
+  "fi": { "choose": "Valitse luettelosta kone, joka on vielä käytettävissä", "empty": "Toimintaa ei löytynyt." },
+  "cs": { "choose": "Vyberte stroj ze seznamu, pokud tento není dostupný", "empty": "Nebyla nalezena žádná aktivita." },
+  "sk": { "choose": "Vyberte stroj zo zoznamu, keď tento zatiaľ nie je dostupný", "empty": "Nenašla sa žiadna aktivita." },
+  "sl": { "choose": "Izberite stroj s seznama, preden nadaljujete brez njega", "empty": "Ni najdenih dejavnosti." },
+  "hr": { "choose": "Odaberite stroj s popisa prije nastavka ako ovaj nije dostupan", "empty": "Nema pronađenih aktivnosti." },
+  "hu": { "choose": "Kérjük, válasszon egy gépet a listából, vagy próbálja újra", "empty": "Nem található tevékenység." },
+  "ro": { "choose": "Alegeți un sistem din listă dacă acest sistem nu este disponibil", "empty": "Nu s-a găsit nicio activitate." },
+  "bg": { "choose": "Изберете машина от списъка", "empty": "Няма намерена дейност." },
+  "el": { "choose": "Επιλέξτε ένα μηχάνημα από τη λίστα", "empty": "Δεν βρέθηκε δραστηριότητα." },
+  "lv": { "choose": "Lūdzu, izvēlieties ierīci no saraksta pirms turpināt", "empty": "Nav atrasta neviena darbība." },
+  "lt": { "choose": "Pasirinkite įrenginį iš sąrašo, jei šis nėra pasiekiamas", "empty": "Veiklos nerasta." },
+  "zh-Hant": { "choose": "請從清單中選擇一台機器", "empty": "找不到任何活動。" },
+  "id": { "choose": "Pilih mesin dari daftar jika mesin ini tidak tersedia", "empty": "Tidak ada aktivitas yang ditemukan." },
+  "th": { "choose": "เลือกเครื่องจากรายการ", "empty": "ไม่พบกิจกรรม" }
+}

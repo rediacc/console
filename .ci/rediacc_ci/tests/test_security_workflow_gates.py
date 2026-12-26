@@ -3,7 +3,7 @@
 THE COMPARISON IS BYTE FOR BYTE ON BOTH STREAMS, and that is affordable here in a way it usually is not: 788 of the twin's 1108 lines were ALREADY Python, sitting in six `python3 - <<'PYEOF'` heredocs, so the port transcribes them rather than rewording them. Anything short of byte equality would therefore be a transcription error, not a legitimate rewrite. Two cases are exempted by
 name below, each with its own test saying why.
 
-WHY A FIXTURE TREE AND NOT ONLY THE REAL REPO. The real tree is green, and a differential over two silent gates proves nothing (`scripts/lib/shadow-gate.ts` calls that `VACUOUS_BOTH_EMPTY` and refuses it). Every case here builds a tree that makes a specific check FAIL, and `test_the_real_repository_agrees` is the one clean-tree case, kept because the six checks read seven different
+WHY A FIXTURE TREE AND NOT ONLY THE REAL REPO. The real tree is green, and a differential over two silent gates proves nothing (the shadow gate (commit:bf054adcd4) calls that `VACUOUS_BOTH_EMPTY` and refuses it). Every case here builds a tree that makes a specific check FAIL, and `test_the_real_repository_agrees` is the one clean-tree case, kept because the six checks read seven different
 real inputs there that no fixture reproduces.
 
 WHY THE TWIN IS COPIED INTO THE FIXTURE. Both sides resolve the repository root
@@ -11,7 +11,7 @@ from their OWN location -- `${BASH_SOURCE[0]}/../../..` in the twin
 (`check-workflow-gates.sh:57-58`), `paths.repo_root()` in the port -- and CHECKS 5 and 6 read `$ROOT_DIR` rather than `$WORKFLOWS_DIR`. Pointing only `WORKFLOWS_DIR` at a fixture would leave those two checks running against the REAL repository underneath every case. Copying both implementations to the same relative paths inside the fixture is what makes all six checks
 fixture-scoped.
 
-K=5 LEDGER: `.ci/shadow/w7p6-workflow-gates.observations.jsonl`.
+K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 """
 
 from __future__ import annotations
@@ -426,6 +426,39 @@ def test_check2_a_reading_an_undeclared_secret(tmp_path: pathlib.Path) -> None:
     old, new = run_both(fx)
     assert "reads secrets.GHOST but does not declare it" in old[2]
     assert_same(old, new)
+
+
+def test_check2_a_an_environment_secret_needs_no_declaration(tmp_path: pathlib.Path) -> None:
+    """A secret read only by a job that names an `environment` is an environment secret: it cannot pass through workflow_call, so (a) must not demand a declaration. The same name read by a job with no environment is still an offender."""
+    fx = build_fixture(tmp_path)
+    env_job = CALLEE.replace(
+        "    runs-on: ubuntu-latest", "    environment: release\n    runs-on: ubuntu-latest"
+    ).replace("${{ secrets.TOKEN }}", "${{ secrets.ENVSEC }}")
+    wf(fx, "callee.yml", env_job)
+    wf(fx, "caller.yml", CALLER)
+    green = subprocess.run(
+        ["python3", str(fx / PORT_REL)],
+        env=_env(fx, "new", {}),
+        cwd=str(fx),
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=180,
+    )
+    assert green.returncode != 2, green.stderr
+    assert "ENVSEC but does not declare" not in green.stderr, green.stderr
+    plain = env_job.replace("    environment: release\n", "")
+    wf(fx, "callee.yml", plain)
+    red = subprocess.run(
+        ["python3", str(fx / PORT_REL)],
+        env=_env(fx, "new", {}),
+        cwd=str(fx),
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=180,
+    )
+    assert "reads secrets.ENVSEC but does not declare it" in red.stderr, red.stderr
 
 
 def test_check2_a_comment_is_not_a_use(tmp_path: pathlib.Path) -> None:

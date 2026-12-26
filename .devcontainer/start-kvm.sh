@@ -241,7 +241,7 @@ start_libvirtd() {
 }
 
 net_is_active() {
-	sudo virsh net-list --name 2>/dev/null | grep -q "^default$"
+	grep -q "^default$" < <(sudo virsh net-list --name 2>/dev/null)
 }
 
 start_default_network() {

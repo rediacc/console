@@ -8,9 +8,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+import { setExitCode } from '../../services/core/request-context.js';
 import type { JobWaitDeps } from '../../services/jobs/job-wait.js';
+import { JobGoneError, type StepRunnerDeps } from '../../services/jobs/run-job.js';
+import { planStep, toTicketSteps } from '../../services/jobs/steps.js';
 import { TicketStore } from '../../services/jobs/ticket-store.js';
+import { ERROR_CODES } from '../../types/errors.js';
 import { EXIT_CODES } from '../../types/index.js';
+import { CliExitError } from '../../utils/cli-exit-error.js';
 
 const out = vi.hoisted(() => ({
   print: vi.fn(),
@@ -38,7 +43,6 @@ vi.mock('../../services/jobs/remote-deps.js', () => ({
 }));
 
 const { registerJobCommands } = await import('../job.js');
-const { initI18n } = await import('../../i18n/index.js');
 
 const JOB_ID = 'j1a2b-0123abcd';
 let base: string;
@@ -66,8 +70,7 @@ async function run(...args: string[]): Promise<void> {
   await program.parseAsync(['node', 'rdc', 'job', ...args]);
 }
 
-beforeEach(async () => {
-  await initI18n('en');
+beforeEach(() => {
   vi.clearAllMocks();
   process.exitCode = undefined;
   base = mkdtempSync(join(tmpdir(), 'rdc-job-wait-'));
@@ -164,7 +167,10 @@ describe('rdc job wait', () => {
 
   it('a proxy ticket is refused until J6 supplies followProxy', async () => {
     store.append('starting', 'req-2', { machine: 'm2' });
-    store.append('started', 'req-2', { jobId: 'j9-aaaaaaaa', via: { kind: 'proxy' } });
+    store.append('started', 'req-2', {
+      jobId: 'j9-aaaaaaaa',
+      via: { kind: 'proxy', url: 'https://executor.test/' },
+    });
     const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
     await run('wait', 'j9-aaaaaaaa');
@@ -173,5 +179,136 @@ describe('rdc job wait', () => {
     expect(store.find('j9-aaaaaaaa')?.acknowledged).toBe(false);
     exit.mockRestore();
     err.mockRestore();
+  });
+
+  it('closes a starting ticket renet answers has no job, and says it never started', async () => {
+    store.append('starting', 'inv:hostinger:1', { machine: 'hostinger' });
+    holder.deps = { ...(holder.deps as JobWaitDeps), resolveStarting: async () => null };
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await run('wait', 'inv:hostinger:1');
+    expect(follow).not.toHaveBeenCalled();
+    expect(JSON.stringify(out.error.mock.calls)).toContain('never started');
+    expect(store.find('inv:hostinger:1')?.expiredReason).toBe('never-started');
+    exit.mockRestore();
+    err.mockRestore();
+  });
+
+  it('refuses to adopt a request id as a job id, and makes no machine call', async () => {
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await run('wait', 'abc:hostinger:1', '-m', 'hostinger');
+    expect(follow).not.toHaveBeenCalled();
+    const messages = JSON.stringify(out.error.mock.calls);
+    expect(messages).toContain('is not a job id');
+    expect(messages).not.toContain('The machine returned');
+    expect(store.find('abc:hostinger:1')).toBeUndefined();
+    exit.mockRestore();
+    err.mockRestore();
+  });
+
+  it("follows the executor's own ticket of a served job over SSH, and exits with the job's code", async () => {
+    // A served `-b` start writes `via: proxy` with no URL on the executor, which has no proxy to ask.
+    const followProxy = vi.fn(() => Promise.resolve(undefined));
+    holder.deps = { ...(holder.deps as JobWaitDeps), followProxy };
+    store.append('started', 'req-1', { jobId: JOB_ID, via: { kind: 'proxy' } });
+    await run('wait', JOB_ID);
+    expect(followProxy).not.toHaveBeenCalled();
+    expect(follow).toHaveBeenCalledTimes(1);
+    expect(process.exitCode ?? 0).toBe(0);
+    expect(out.success).toHaveBeenCalled();
+    expect(store.pending()).toHaveLength(0);
+  });
+
+  it('control: a ticket naming its proxy is still followed through it', async () => {
+    const followProxy = vi.fn(() => Promise.resolve(jobStatus({})));
+    holder.deps = { ...(holder.deps as JobWaitDeps), followProxy };
+    store.append('started', 'req-1', {
+      jobId: JOB_ID,
+      via: { kind: 'proxy', url: 'https://executor.test/' },
+    });
+    await run('wait', JOB_ID);
+    expect(followProxy).toHaveBeenCalledTimes(1);
+    expect(follow).not.toHaveBeenCalled();
+  });
+});
+
+describe('the steps after a job that succeeded', () => {
+  const JOB = 'j2-0123abcd';
+  const waitWith = async (over: Partial<StepRunnerDeps>, exitCode = 0) => {
+    const steps: StepRunnerDeps = {
+      claim: ({ steps: names }) =>
+        Promise.resolve(names.map((name) => ({ name, result: 'claimed' as const }))),
+      observer: { configName: 'rediacc' },
+      warn: vi.fn(),
+      judge: () => Promise.resolve({}),
+      resolve: () => Promise.resolve(() => Promise.resolve()),
+      ...over,
+    };
+    holder.deps = { ...(holder.deps as JobWaitDeps), steps };
+    store.append('starting', 'req-2', {
+      machine: 'm1',
+      steps: toTicketSteps([planStep('settleRepoDelete', { repo: 'shop' })]),
+    });
+    store.append('started', 'req-2', { jobId: JOB });
+    store.append('finished', 'req-2', { state: exitCode ? 'failed' : 'succeeded', exitCode });
+    await run('wait', JOB);
+    return {
+      code: process.exitCode ?? 0,
+      said: out.warn.mock.calls.map((c) => String(c[0])).join('\n'),
+      acknowledged: store.find('req-2')?.acknowledged ?? true,
+    };
+  };
+
+  it('control: done, and the exit code is 0', async () => {
+    expect(await waitWith({})).toEqual({ code: 0, said: '', acknowledged: true });
+  });
+
+  it('left open, since nobody could be asked: 1', async () => {
+    const judge = () => Promise.resolve({ refusal: 'why', open: 'nobody' as const });
+    expect(await waitWith({ judge })).toMatchObject({ code: 1, acknowledged: false });
+  });
+
+  it.each<[string, Partial<StepRunnerDeps>]>([
+    ['failed', { resolve: () => Promise.resolve(() => Promise.reject(new Error('no route'))) }],
+    ['could not be claimed', { claim: () => Promise.reject(new Error('no route')) }],
+    [
+      'is held by another rdc',
+      {
+        claim: ({ steps: names }) =>
+          Promise.resolve(names.map((name) => ({ name, result: 'already-claimed' as const }))),
+      },
+    ],
+  ])('a step that %s: 1, with its name and the command', async (_name, over) => {
+    const { code, said, acknowledged } = await waitWith(over);
+    expect([code, acknowledged]).toEqual([1, false]);
+    expect(said).toContain('settleRepoDelete');
+    expect(said).toContain(`rdc job wait ${JOB}`);
+    expect(said).toContain(`rdc job dismiss ${JOB}`);
+  });
+
+  it('a step that failed with a code of its own ends the wait with it, and stays owed', async () => {
+    const error = new CliExitError(ERROR_CODES.INFRA_FAILED, 'a record was refused');
+    const resolve = () => Promise.resolve(() => Promise.reject(error));
+    expect(await waitWith({ resolve })).toMatchObject({
+      code: EXIT_CODES.INFRA_FAILED,
+      acknowledged: false,
+    });
+  });
+
+  it('the job is gone from its machine, so the step never runs: 1', async () => {
+    const claim = () => Promise.reject(new JobGoneError(JOB));
+    expect(await waitWith({ claim })).toMatchObject({ code: 1 });
+    expect(store.find('req-2')?.expiredReason).toBe('gone');
+  });
+
+  it('a step that has found something out keeps its own code', async () => {
+    const resolve = () => Promise.resolve(() => Promise.resolve(setExitCode(2)));
+    expect(await waitWith({ resolve })).toMatchObject({ code: 2, acknowledged: true });
+  });
+
+  it('control: the code of a job that failed is not covered', async () => {
+    const resolve = () => Promise.resolve(() => Promise.resolve(setExitCode(2)));
+    expect(await waitWith({ resolve }, 9)).toMatchObject({ code: 9 });
   });
 });

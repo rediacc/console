@@ -5,6 +5,7 @@ import {
   CONTACT_EMAIL,
   SITE_URL
 } from '../config/constants';
+import { type OfferedPlan, planOffers } from './pricing/price-offers';
 
 interface Props {
   type?: 'organization' | 'website' | 'service' | 'software' | 'breadcrumb' | 'sitenavigation' | 'blogposting' | 'faq' | 'techarticle' | 'offer' | 'video';
@@ -46,11 +47,13 @@ const getStructuredData = (type: string, customData: any = {}) => {
           addressCountry: LEGAL_ENTITY.countryCode
         },
         vatID: LEGAL_ENTITY.vatNumber,
-        identifier: {
-          '@type': 'PropertyValue',
-          propertyID: LEGAL_ENTITY.registerName,
-          value: LEGAL_ENTITY.registryCode
-        },
+        identifier: LEGAL_ENTITY.registryCode
+          ? {
+              '@type': 'PropertyValue',
+              propertyID: LEGAL_ENTITY.registerName,
+              value: LEGAL_ENTITY.registryCode
+            }
+          : undefined,
         foundingDate: '2024',
         ...customData
       };
@@ -94,8 +97,7 @@ const getStructuredData = (type: string, customData: any = {}) => {
         offers: {
           '@type': 'Offer',
           availability: 'https://schema.org/InStock',
-          priceValidUntil: '2026-12-31',
-          description: 'Professional and Business plans with a 14-day free trial'
+          description: 'A free license with no account, a Free plan with a free account, Professional (free if you qualify), Business, and Enterprise from a certified partner or directly from Rediacc'
         },
         ...customData
       };
@@ -259,20 +261,25 @@ const getStructuredData = (type: string, customData: any = {}) => {
           '@type': 'Organization',
           name: 'Rediacc',
         },
-        offers: (customData.plans || []).map((plan: { name: string; price: number; description: string }) => ({
-          '@type': 'Offer',
-          name: plan.name,
-          price: String(plan.price),
-          priceCurrency: 'USD',
-          description: plan.description,
-          availability: 'https://schema.org/InStock',
-          priceSpecification: {
-            '@type': 'UnitPriceSpecification',
-            price: String(plan.price),
-            priceCurrency: 'USD',
-            billingDuration: 'P1M',
-          },
-        })),
+        offers: (customData.plans || []).flatMap((plan: OfferedPlan & { name: string; description: string }) =>
+          planOffers(plan).map(({ price, priceCurrency, billingDuration, region }) => ({
+            '@type': 'Offer',
+            name: plan.name,
+            price: String(price),
+            priceCurrency,
+            description: plan.description,
+            availability: 'https://schema.org/InStock',
+            ...region,
+            priceSpecification: {
+              '@type': 'UnitPriceSpecification',
+              price: String(price),
+              priceCurrency,
+              billingDuration,
+              unitText: 'license',
+              valueAddedTaxIncluded: false,
+            },
+          }))
+        ),
         ...customData.additionalData,
       };
 

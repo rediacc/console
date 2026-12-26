@@ -1,79 +1,79 @@
 ---
-title: "Fork a Running Kubernetes Cluster in 46 Seconds"
-description: "Rediacc now forks or moves a whole running Kubernetes cluster, data included, to another machine or datacenter with a short cutover. The measured numbers are inside."
+title: "Fork a Running Kubernetes Cluster, Data Included"
+description: "Copy a whole running Kubernetes cluster with its data for a rehearsal, or move it to another machine with a short cutover. Measured numbers inside."
 author: Rediacc
 publishedDate: 2026-07-07
+updatedDate: 2026-12-17
 category: announcement
 tags:
   - announcement
   - kubernetes
-  - ceph
-  - k3s
+  - migration
+  - disaster-recovery
 featured: true
 language: en
+audience: "Platform teams that run stateful apps on Kubernetes and need realistic test copies or a way to move clusters"
+readerProblem: "Testing an upgrade or moving a cluster means rebuilding it from backups, which takes hours and still misses the live data."
+benefit: "A full copy of the running cluster, data included, in about 85 seconds on one node, while the original keeps serving."
+proofSource:
+  - packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md
+  - packages/www/src/content/docs/en/kubernetes.md
+  - packages/www/src/content/docs/en/kubernetes-clusters.md
 ---
 
-> **TL;DR.** Rediacc can now fork or move a whole running Kubernetes cluster, data included, to another machine or datacenter. In our KVM test lab, a 2-node cluster fork took about 46 seconds. A cross-machine migrate had a cutover of about 16 seconds. This is not zero downtime, and we will not call it that. It is a short, measured cutover. Nobody else ships this at all.
+> Updated 2026-12-13: numbers re-measured on the current architecture.
 
-## The one-file story, so far
+> **TL;DR.** Platform teams that run stateful apps on Kubernetes rarely get a realistic copy of production to test on, and moving a cluster usually means a long stop and restore. Rediacc forks a whole running cluster, data included, in about 85 seconds on a single node, and in our test lab the original answered 4941 of 4943 health checks (99.96%) while it was copied.
 
-Rediacc has always had one core trick. Your whole system lives in one file: apps, databases, and settings together. Copy the file and you have a second system. Move the file and the system moves with it.
+## The problem
 
-Until now, that story ended at one machine. A repository was a Docker deployment on a single host. Vertical portability, if you like.
+A Kubernetes upgrade, a storage change or a risky deploy deserves a rehearsal on the real thing. In practice the rehearsal runs on a staging cluster that has drifted: different data, different volumes, last quarter's config. Building a faithful copy from backups takes hours, and the copy is stale by the time it is up.
 
-## What shipped
+Moving a cluster to another machine has the same shape. The usual route is to back up, stop, restore elsewhere and hope nothing was left behind.
 
-Today the same story works one level up. A cluster is now a thing Rediacc can hold as a set of files: the node images plus every persistent volume. That means the whole running cluster can be forked or moved, the same way a single repository always could.
+## What changes
 
-The mental model does not change. A Kubernetes app is just a namespace inside the cluster. You fork it like any repo. The cluster is the container; the namespace is the repo.
+- **A rehearsal on the real cluster.** One command makes a separate cluster with the same apps, settings and volume data, and the original keeps running.
+- **A move with a short, measured cutover.** Workloads stop briefly and restart on the destination, with their data.
+- **The same model as a single app.** A Kubernetes app is a namespace inside the cluster and forks like any repository. The cluster holds the namespaces; each namespace is a repository.
 
-## The flagship: fork or move the whole cluster
+In one sentence: Rediacc holds the cluster's node disks and every persistent volume as one set it can copy or move. The [Kubernetes docs](/en/docs/kubernetes) cover the model.
+
+## What it looks like
 
 ```bash
 # Clone an entire cluster, including its repos' data, into a new cluster
 rdc cluster fork prod --to spare --tag staging
 
-# Move an entire cluster, including its repos' data, to another machine or datacenter
-rdc cluster migrate prod --to spare
+# Move an entire cluster, including its repos' data, to another machine on the same Ceph storage
+rdc cluster migrate prod --to server-2
 ```
 
-The honest numbers, measured end to end in the KVM test lab:
+This is not a new Kubernetes. Rediacc runs k3s for the team, or connects to an existing cluster with its own kubeconfig, and the manifests stay unchanged. It runs on the team's own KVM hosts or on clouds such as Linode with private VLANs, and node pools keep storage-heavy and compute-heavy nodes apart so each side scales on its own.
 
-| Operation | What it does | Measured |
+## Proof
+
+Measured end to end in our KVM test lab:
+
+| Operation | Result | Measured |
 |---|---|---|
-| Namespace fork | Clone one repo's namespace plus PVs in place | ~1 to 5 s |
-| Single-image RBD fork | Copy-on-write one Ceph-backed PV clone | ~5 s |
-| Whole 2-node cluster fork | Drain, reflink control plane and agent, rewrite identity to new IPs, parent untouched | ~46 s |
-| Cross-machine cluster migrate | Hot pre-copy plus the stop-and-restart cutover | ~16 s cutover |
+| Whole cluster fork, single node | A separate cluster with its own identity; the original keeps serving | ~85 s |
+| Whole cluster fork, several nodes | Same, across nodes | 125 to 161 s |
+| Health checks on the original during the fork | Answered | 4941 of 4943 (99.96%) |
+| Cluster move to another machine on the same Ceph storage | Downtime as the orchestrator counts it | 21.6 s |
+| Same move, counted start to finish | Includes releasing the volumes on the source | 53 to 56 s |
 
-Fork leaves the parent running and untouched. Migrate pre-copies while the cluster keeps serving, then stops, sends the final delta, and restarts on the destination. The cutover is those 16 seconds.
+The longer move figure is the one to plan with.
 
-## Why nobody else ships this
+Backup tools such as Velero and Kasten K10 back up a cluster and restore it into another one. Cluster API's `clusterctl move` relocates the cluster's definition, not its data. Ceph RBD mirroring copies volumes to a second cluster for disaster recovery, not a move of the cluster. A cluster fork keeps the original running and brings its data along.
 
-We checked before making the claim.
+## Limits
 
-- Velero and Kasten K10 back up a cluster and restore it somewhere else. That is stop and restore. Good tools, different job.
-- Cluster API's `clusterctl move` relocates the cluster's definition. The shape moves. The data does not.
-- Ceph RBD mirroring replicates volumes to a second cluster, asynchronously. It is disaster recovery for the data, not a move of the cluster.
+- **A move has downtime.** Workloads restart on the destination during the cutover. It is not live migration, and the downtime above is real.
+- **Copies are crash-consistent.** A fork or move holds the same state as after a power cut. Databases recover the way they do after a power cut, so an app that needs a clean shutdown should be stopped first or flush its writes.
+- **Lab numbers are lab numbers.** Other hardware and cluster sizes will change them. Measure on the team's own gear before promising a window to anyone.
+- **A move stays on one Ceph storage.** The 21.6 s figure is for a move between machines that share it. Moving to a cluster on another Ceph storage is experimental.
 
-None of them fork a running cluster with its data. That is the gap this release fills.
+## Next step
 
-## Keep your Kubernetes
-
-This is not a new Kubernetes. Rediacc runs k3s for you, or connects to a cluster you already have with your own kubeconfig. Volumes ride on ceph-csi RBD. Your manifests stay yours.
-
-Provisioning is provider-agnostic. Run it on your own KVM hosts, or on clouds like Linode with private VLANs. Node pools separate the disk-heavy Ceph nodes from the cpu-heavy Kubernetes nodes, so each side scales on its own terms.
-
-## The constraints, stated plainly
-
-Three things we want on the record.
-
-Workloads restart on the destination during a migrate cutover. This is not live migration and we do not sell it as one.
-
-The default consistency is crash-consistent: the same semantics as a power cycle. Application-consistent copies are available when the workload's filesystems are frozen during the copy.
-
-The numbers above come from our KVM test lab on a 2-node cluster. Your hardware and cluster size will change them. The shape of the story holds because the copies are copy-on-write, but measure on your own gear before you promise anything to your own team.
-
-## Try it
-
-The full walkthrough, including the object model and the storage layout, lives in the [Kubernetes docs](/en/docs/kubernetes). If you already run Rediacc, update the CLI and start with a namespace fork. It takes a few seconds, and it is the same mentality all the way up.
+The full walkthrough is in the [Kubernetes docs](/en/docs/kubernetes). Teams already running Rediacc can update the CLI and start with a namespace fork.

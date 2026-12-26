@@ -1,12 +1,12 @@
 """`enterprise add`, resumable from the control database's `onboarding` table (agent/plans/PLAN-enterprise-isolation.md box C1, *Company lifecycle*).
 
-THE STEPS, in order: `control-row` (the `companies` row in the company's own region), `d1` (create `account-<company>`), `configs` (the two gitignored tomls, which need the D1 id), `migrate` (the account schema through the company's own config), `buckets` (both buckets and the backup queue pair the template binds), `secrets` (box D2's provisioner), `deploy` (box D1's `--company` deploy of the proxy, then the account Worker, the proxy smoke, and the console executor switched on for the company's account Worker), `route` (the shared wildcard record through `dns.ensure`, then both hosts routed to the company's Workers), `bootstrap` (the org and an active ENTERPRISE subscription with limits: one POST to the company Worker under ACCOUNT_SERVER_API_KEY, a 200 rerun counting as success), `smoke` (both hosts answer), `lookup` (the www lookup entry through `ops.enterprise_lookup`, skipped and recorded for an unlisted company), `invite` (the owner invitation, sent by the company Worker through box A1) and `audit` (state `active` and one audit row). The Design lists `configs` after `buckets` and `secrets`; it runs straight after `d1` here because `migrate` reads the generated account config.
+THE STEPS, in order: `control-row` (the `companies` row in the company's own region), `d1` (create `account-<company>`), `configs` (the two gitignored tomls, which need the D1 id), `migrate` (the account schema through the company's own config), `buckets` (both buckets and the backup queue pair the template binds), `secrets` (box D2's provisioner, then a fresh company executor key: its private half the proxy's EXECUTOR_IDENTITY_KEY, its public half the account Worker's EXECUTOR_PUBLIC_KEY and the step's recorded detail, so every run of the step, a converging reapply included, rotates it), `deploy` (box D1's `--company` deploy of the proxy, then the account Worker, the proxy smoke, and the console executor switched on for the company's account Worker), `route` (the shared wildcard record through `dns.ensure`, then both hosts routed to the company's Workers), `bootstrap` (the org and an active ENTERPRISE subscription with limits: one POST to the company Worker under ACCOUNT_SERVER_API_KEY, a 200 rerun counting as success), `smoke` (both hosts answer), `lookup` (the www lookup entry through `ops.enterprise_lookup`, skipped and recorded for an unlisted company), `invite` (the owner invitation, sent by the company Worker through box A1) `audit` (state `active` and one audit row) and `report` (ops-health is told that the company is active, so that it misses one that never reports; a bench company is not watched and told nowhere). The Design lists `configs` after `buckets` and `secrets`; it runs straight after `d1` here because `migrate` reads the generated account config.
 
 VALIDATION RUNS EVERY TIME, before any step: the name (`names.check`), the region of the environment, the owner address, the storage, the allowlist (`proxy_configs.allow_ips_refusal`) and, unless unlisted, the lookup domain against the free-mail list (`enterprise_lookup.refuse_free_mail`). Then every region's control database is read through the registry; an unreachable region refuses the add by name, and a name held in another region is refused.
 
 RESUMABLE. A company already registered under the name is resumed under its own opaque id: each step recorded `done` is skipped, a `failed` step runs again, and the details recorded by earlier steps (the D1 id) reach the later ones. A rerun of a finished add runs nothing and reports nothing changed. `stop_after` ends the run after the named step with rc 1, which is how the proof's killed run is made; a `stop_after` that names no step, or a step the company already finished, is refused, since a run that skips the step does not stop there.
 
-CONFIGS CONVERGE. The `configs` step records a digest of the two config texts it wrote. When the actions carry `CONFIGS_DIGEST` (`live_actions` does), every resume of a company whose `configs` step is done renders both texts again and compares the digest. One that differs (a template, a config rule or this module changed since, the request's `--allow-ips` differs from the first add's, or the company was added before the digest was recorded) runs `configs` and `deploy` again, so the deployed Workers carry what a fresh add would deploy; the rerun after that changes nothing.
+CONFIGS CONVERGE. The `configs` step records a digest of the two config texts it wrote. When the actions carry `CONFIGS_DIGEST` (`live_actions` does), every resume of a company whose `configs` step is done renders both texts again and compares the digest. One that differs (a template, a config rule or this module changed since, the request's `--allow-ips` differs from the first add's, or the company was added before the digest was recorded) runs `configs`, `secrets` and `deploy` again, so the deployed Workers carry what a fresh add would deploy; the rerun after that changes nothing.
 
 BENCH. `--bench` selects `control-bench-<region>` (each deployable bench region of regions.json), the signer `signer-bench-<region>` and `ENVIRONMENT = "bench"` in the account config, so the bench mail capture applies.
 
@@ -37,9 +37,20 @@ from typing import Any, NamedTuple
 
 from rediacc_ci import paths
 from rediacc_ci.core import https, wrangler
-from rediacc_ci.deploy import console_executor
+from rediacc_ci.deploy import console_executor, migration_guard
 from rediacc_ci.deploy import proxy_configs as pc
-from rediacc_ci.enterprise import configs, control_db, dns, names, proof, registry, secrets
+from rediacc_ci.enterprise import (
+    billing_country,
+    company_report,
+    configs,
+    control_db,
+    dns,
+    names,
+    proof,
+    registry,
+    secrets,
+)
+from rediacc_ci.housekeeping import cf_inventory
 from rediacc_ci.ops import cf_auth, enterprise_lookup
 from rediacc_ci.well_known import PRODUCT_DOMAIN
 
@@ -57,19 +68,27 @@ STEPS: tuple[str, ...] = (
     "lookup",
     "invite",
     "audit",
+    "report",
 )
 ACTOR = "enterprise add"
 # The key of `run`'s actions whose action returns the digest the `configs` step would record now (`live_actions` carries it); without it a resume never checks the configs for drift.
 CONFIGS_DIGEST = "configs-digest"
-# What a drifted config runs again, in step order: the files, then the Workers that carry them.
-CONVERGE_STEPS: tuple[str, ...] = ("configs", "deploy")
+# What a drifted config runs again, in step order: the files, the secrets push (it carries the derived OPS_HEALTH_INGEST_TOKEN, and `provision` reuses the stored entries), then the Workers that carry them.
+CONVERGE_STEPS: tuple[str, ...] = ("configs", "secrets", "deploy")
 BENCH_ENVIRONMENT = "bench"
+# The owner a lab company's registry rows name (.ci/config/cloud-inventory.json).
+INVENTORY_OWNER = ".ci/rediacc_ci/enterprise/onboarding.py"
 OWNER_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 HTTP_SERVER_ERROR = 500
+# The twin of MACHINES_PER_LICENSE in packages/shared/src/subscription/constants.ts; test_enterprise_add.py compares the two.
+MACHINES_PER_LICENSE = 5
 CF_ACCOUNT_ID = "fa51e4a18d553c30e1633288e9733d04"  # ops.cf_auth.DEFAULT_ACCOUNT_ID
 MAX_DETAIL = 500
+VERSION_NEEDED = "the deploy of a production company needs --version, the release its console image is built from; run it in a checkout of that release, since the account Worker is built from the tree"
 # The module that switches a target's console executor on (`--enable` puts EXECUTOR_MODE=proxy and reads it back).
 EXECUTOR_SWITCH = "rediacc_ci.deploy.console_executor"
+# A released version. A `-branch.<sha>` one, which `deploy_proxy` takes too, is no release a company may run.
+RELEASE_RE = re.compile(r"\d+\.\d+\.\d+")
 
 
 class OnboardingError(RuntimeError):
@@ -89,6 +108,7 @@ STEP_ERRORS: tuple[type[Exception], ...] = (
     configs.ConfigError,
     enterprise_lookup.LookupRefusedError,
     console_executor.RefusedError,
+    company_report.ReportError,
     OSError,
     subprocess.SubprocessError,
 )
@@ -107,6 +127,11 @@ class Request:
     # The company's scope limits. No default: `check_request` refuses a request that leaves either unset, so no seed value decides a company's machine count or per-repository size cap.
     max_machines: int | None = None
     max_storage_gb: int | None = None
+    # The country of the company's billing address; its server refuses Rediacc AI without one. No default either.
+    country: str | None = None
+    # The company's contact and alerts recipients (`secrets.Company`); "" mails ROOT_EMAIL.
+    contact_email: str = ""
+    alerts_email: str = ""
 
     @property
     def lookup(self) -> str:
@@ -181,6 +206,13 @@ def check_request(req: Request) -> None:
         )
     if not OWNER_RE.fullmatch(req.owner or ""):
         raise OnboardingError("--owner %r is not a mail address" % (req.owner,))
+    for flag, address in (
+        ("--contact-email", req.contact_email),
+        ("--alerts-email", req.alerts_email),
+    ):
+        # The secrets step's own rule, checked here so a bad address is refused before any resource exists.
+        if address and not secrets.MAIL_ADDRESS.fullmatch(address):
+            raise OnboardingError("%s %r is not a mail address" % (flag, address))
     if (
         isinstance(req.storage_gb, bool)
         or not isinstance(req.storage_gb, int)
@@ -195,6 +227,12 @@ def check_request(req: Request) -> None:
             raise OnboardingError("%s is required: the company's scope limit has no default" % flag)
         if isinstance(value, bool) or not isinstance(value, int) or value < 1:
             raise OnboardingError("%s must be a positive whole number" % flag)
+    if req.country is None:
+        raise OnboardingError("--country is required: the country of the company's billing address")
+    try:
+        billing_country.check(req.country)
+    except billing_country.CountryError as exc:
+        raise OnboardingError(str(exc)) from None
     if req.allow_ips:
         reason = pc.allow_ips_refusal(",".join(req.allow_ips))
         if reason:
@@ -236,17 +274,28 @@ class Ledger:
 
 def write_control_row(ctx: Context) -> str:
     plan = ctx.plan
+    # The recipients live on the row too (`control_db` adds the columns at `ensure`, which `add` runs first), so `enterprise reapply` pushes them again rather than ROOT_EMAIL.
     ctx.query(
         plan.database,
-        "INSERT INTO companies (id, name, region, state, unlisted, created_at, updated_at) "
-        "VALUES (?, ?, ?, 'onboarding', ?, ?, ?) ON CONFLICT(id) DO NOTHING",
-        [plan.company_id, plan.name, plan.region, int(plan.request.unlisted), ctx.now, ctx.now],
+        "INSERT INTO companies (id, name, region, state, unlisted, created_at, updated_at, contact_email, alerts_email) "
+        "VALUES (?, ?, ?, 'onboarding', ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING",
+        [
+            plan.company_id,
+            plan.name,
+            plan.region,
+            int(plan.request.unlisted),
+            ctx.now,
+            ctx.now,
+            plan.request.contact_email,
+            plan.request.alerts_email,
+        ],
     )
+    # `scope.allow_ips` carries the add's `--allow-ip` list, so the control row is the one record of it: `enterprise update` changes it there and `enterprise reapply` renders the configs from it.
     # The regional signer reads `scope` (JOIN companies) before it signs anything for the company, and the company Worker signs the subscription's blob inside the bootstrap call itself. The row is therefore written here, with the subscription id the bootstrap call is told to create under (`scope_limits`); a rerun keeps the row it finds.
     ctx.query(
         plan.database,
-        "INSERT INTO scope (company_id, subscription_id, renewal_host, max_plan, max_machines, max_storage_gb, max_expiry_days) "
-        "VALUES (?, ?, ?, 'ENTERPRISE', ?, ?, ?) ON CONFLICT(company_id) DO NOTHING",
+        "INSERT INTO scope (company_id, subscription_id, renewal_host, max_plan, max_machines, max_storage_gb, max_expiry_days, allow_ips) "
+        "VALUES (?, ?, ?, 'ENTERPRISE', ?, ?, ?, ?) ON CONFLICT(company_id) DO NOTHING",
         [
             plan.company_id,
             str(uuid.uuid4()),
@@ -254,6 +303,7 @@ def write_control_row(ctx: Context) -> str:
             plan.request.max_machines,
             plan.request.max_storage_gb,
             SCOPE_MAX_EXPIRY_DAYS,
+            json.dumps(list(plan.request.allow_ips)),
         ],
     )
     return ""
@@ -272,9 +322,12 @@ def scope_limits(ctx: Context) -> dict:
             % ctx.plan.company_id
         )
     row = rows[0]
+    # The contract names machines, not licenses: without `orderMachines` the Worker would cover five times as many.
+    machines = int(row["max_machines"])
     return {
         "subscriptionId": str(row["subscription_id"]),
-        "maxActivations": int(row["max_machines"]),
+        "maxActivations": max(1, -(-machines // MACHINES_PER_LICENSE)),
+        "orderMachines": machines,
         "maxRepositorySizeGb": int(row["max_storage_gb"]),
     }
 
@@ -302,6 +355,20 @@ def write_audit(ctx: Context) -> str:
         [ctx.now, plan.company_id, ACTOR, detail],
     )
     return ""
+
+
+def report_step(teller: company_report.Teller) -> Action:
+    """The `report` action. It runs after `audit`, whose change of state it tells; when it fails the company is added and unseen, so the add fails, and either the same add or the command the error names repeats it."""
+
+    def report(ctx: Context) -> str:
+        plan = ctx.plan
+        if plan.request.bench:
+            return "bench: not watched"
+        return company_report.tell(
+            ctx.query, plan.database, plan.company_id, teller=teller, now=ctx.now, actor=ACTOR
+        )
+
+    return report
 
 
 def not_built(box: str, what: str) -> Action:
@@ -378,7 +445,7 @@ def run(
     if drifted:
         out(
             "company %s: its configs differ from the ones last written; %s run again"
-            % (cid, " and ".join(CONVERGE_STEPS))
+            % (cid, ", ".join(CONVERGE_STEPS))
         )
     changed: list[str] = []
     for step in STEPS:
@@ -418,6 +485,30 @@ class Proc(NamedTuple):
     returncode: int
     stdout: str
     stderr: str
+
+
+def release_refusal(version: str, root: pathlib.Path | None = None) -> str:
+    """Why a production company may not be deployed from this checkout as release VERSION; empty when it may. The proxy image takes its CLI and renet from the release and both Workers are built from the tree, so the tree must be that release: HEAD is the tag `v<version>`, no file or submodule differs from it, and there is no new file either: a stray migration would be applied. What a deploy writes itself is ignored by git (the company configs, dist, stage), so a second run does not refuse itself."""
+    if not version:
+        return VERSION_NEEDED
+    if not RELEASE_RE.fullmatch(version):
+        return "--version %r is not a release (X.Y.Z)" % version
+    tree = root if root is not None else paths.repo_root()
+
+    def git(*args: str) -> str | None:
+        done = run_captured(["git", *args], cwd=tree)
+        return done.stdout.strip() if done.returncode == 0 else None
+
+    tag = "v" + version
+    released = git("rev-parse", "--verify", "--quiet", "refs/tags/%s^{commit}" % tag)
+    if not released:
+        return "this checkout does not know the tag %s; fetch it first" % tag
+    if git("rev-parse", "HEAD") != released:
+        return "this checkout is not at %s; check that tag out, with its submodules" % tag
+    changed = git("status", "--porcelain")
+    if changed is None or changed:
+        return "this checkout of %s has changed or new files, or submodules at another commit" % tag
+    return ""
 
 
 def run_captured(argv: list[str], *, cwd: pathlib.Path | str | None = None) -> Proc:
@@ -748,6 +839,42 @@ def _cause(done: Any, label: str) -> str:
     return ": " + tail if tail else ""
 
 
+def inventory_registry(root: pathlib.Path | None = None) -> pathlib.Path:
+    """The cloud registry a live run writes: the main checkout's, found through ROOT's git common dir (ROOT defaults to the tree this code is in).
+
+    A live run starts from the proof tree or a lease, and a write into that tree's tracked `.ci/config/cloud-inventory.json` leaves it dirty: on 2026-12-10 an acme reapply from the proof tree renewed three `created_at` stamps there and the proof cycle's freeze step refused the dirty tree (#334e33f9). The main checkout is where registry rows are committed. A ROOT that is not a git tree keeps its own registry; any other git failure (a safe.directory refusal, a timeout, a common dir that is not `.git`) raises, because a silent fallback would write the dirty tree this function exists to prevent.
+    """
+    tree = root if root is not None else cf_inventory.CODE_ROOT
+    try:
+        got = subprocess.run(
+            ["git", "-C", str(tree), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=30,
+            env={**os.environ, "LC_ALL": "C"},  # the fallback below reads git's English stderr
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise OnboardingError(
+            "cannot find the main checkout's cloud registry from %s: git did not run (%s)"
+            % (tree, type(exc).__name__)
+        ) from None
+    if got.returncode != 0:
+        if "not a git repository" in (got.stderr or ""):
+            return cf_inventory.inventory_path(tree)
+        raise OnboardingError(
+            "cannot find the main checkout's cloud registry from %s: git rev-parse exited %d: %s"
+            % (tree, got.returncode, " ".join((got.stderr or "").strip().splitlines()[:1]))
+        )
+    common = pathlib.Path(got.stdout.strip())
+    if common.name != ".git":
+        raise OnboardingError(
+            "cannot find the main checkout's cloud registry from %s: the git common dir %s is not a `.git`"
+            % (tree, common)
+        )
+    return cf_inventory.inventory_path(common.parent)
+
+
 def live_actions(
     *,
     runner: Callable[..., Any] | None = None,
@@ -766,8 +893,9 @@ def live_actions(
     env: Mapping[str, str] | None = None,
     api_key_of: Callable[[str], str] | None = None,
     cf_rows: CfRows | None = None,
+    version: str = "",
 ) -> dict[str, Action]:
-    """The production action of every step, each external call through the seam its argument names."""
+    """The production action of every step, each external call through the seam its argument names. `version` is the release whose executor artifacts the proxy image of a production company is built from; a bench company's is built from the tree."""
     run_cmd = runner or run_captured
     control = control_runner or control_db.run_wrangler
     deploy_run = deploy or run_module
@@ -784,7 +912,7 @@ def live_actions(
         key = api_key_of(plan.company_id) if api_key_of is not None else ""
         if not key:
             raise OnboardingError(
-                "company %s: the %s step needs the company's own %s from the enterprise bws project (--bws-project)"
+                "company %s: the %s step needs the company's own %s from OpenBao (--bao-path)"
                 % (plan.company_id, route, ACCOUNT_KEY_ENV)
             )
         url = "https://%s%s%s" % (plan.hosts[0], SUBSCRIPTIONS_PATH, route)
@@ -814,6 +942,7 @@ def live_actions(
             "bootstrap",
             {
                 "ownerEmail": ctx.plan.request.owner,
+                "billingCountry": ctx.plan.request.country,
                 "storageGb": ctx.plan.request.storage_gb,
                 **scope_limits(ctx),
             },
@@ -834,9 +963,27 @@ def live_actions(
             base().joinpath(*pc.ACCOUNT_REL) / leaf,
         )
 
+    def claim(plan: Plan, purpose: str) -> cf_inventory.Claim:
+        """The registry claim of a company resource: a lab row for a lab company (bench, `proof-*` or `acme`), else carried by the control database, so a company name never reaches the tracked registry."""
+        return cf_inventory.company_claim(plan.name, plan.request.bench, INVENTORY_OWNER, purpose)
+
     def d1(ctx: Context) -> str:
+        name = "account-%s" % ctx.plan.name
+        # Claimed here, before `ensure_database` creates it (which then registers nothing more).
+        try:
+            cf_inventory.claim_for(
+                "d1",
+                name,
+                claim(ctx.plan, "Enterprise lab company account database"),
+                path=inventory_registry(root),
+            )
+        except cf_inventory.InventoryError as exc:
+            raise OnboardingError(
+                "company %s: the account database cannot be registered: %s"
+                % (ctx.plan.company_id, control_db.mask_names(str(exc), [ctx.plan.name]))
+            ) from None
         uuid, _created = control_db.ensure_database(
-            "account-%s" % ctx.plan.name, ctx.plan.region, runner=control
+            name, ctx.plan.region, runner=control, claim=control_db.PRECLAIMED_CLAIM
         )
         return uuid
 
@@ -887,13 +1034,53 @@ def live_actions(
             path.write_text(text, encoding="utf-8")
         return config_digest(*texts)
 
+    def guard_migrations(plan: Plan, cwd: pathlib.Path, config: str) -> None:
+        """The destructive-migration guard (`migration_guard.judge`) before the apply, as deploy_account runs it: a pending migration whose `-- requires:` box is open refuses, an unreadable applied set refuses, and a fresh database (nothing applied) admits, since it holds no data to take. A bench company only warns about an open box, and an unreadable config or table name still refuses whatever the target. With no company config there is nothing to judge, and wrangler refuses the same missing file."""
+        if not (cwd / config).is_file():
+            return
+        target = "the account database of company %s" % plan.company_id
+        try:
+            directory, table = migration_guard.d1_block(cwd / config)
+            argv = migration_guard.applied_argv(
+                wrangler.ARGV, "account-%s" % plan.name, config, table
+            )
+        except migration_guard.AppliedUnknownError as exc:
+            raise OnboardingError(
+                "company %s: the migration guard cannot read %s: %s; nothing was migrated"
+                % (plan.company_id, config.replace(plan.name, "<name>"), exc)
+            ) from None
+
+        def applied() -> set[str]:
+            done = run_cmd(argv, cwd=cwd)
+            return migration_guard.parse_applied(
+                done.returncode, done.stdout or "", done.stderr or ""
+            )
+
+        verdict = migration_guard.judge(
+            tree(), directory, applied, target=target, bench=plan.request.bench, fresh_ok=True
+        )
+        for line in verdict.lines:
+            print(control_db.mask_names(line, [plan.name]), flush=True)
+        if verdict.refuse:
+            refused = [line[2:] for line in verdict.lines if line.startswith("x ")]
+            raise OnboardingError(
+                "company %s: the migration guard refused: %s"
+                % (plan.company_id, control_db.mask_names(" | ".join(refused), [plan.name]))
+            )
+
+    def tree() -> pathlib.Path:
+        return root if root is not None else paths.repo_root()
+
     def migrate(ctx: Context) -> str:
         plan = ctx.plan
+        config = "enterprise.%s.toml" % plan.name
         argv = [
             *wrangler.ARGV, "d1", "migrations", "apply", "account-%s" % plan.name,
-            "--remote", "--config", "enterprise.%s.toml" % plan.name,
+            "--remote", "--config", config,
         ]  # fmt: skip
-        done = run_cmd(argv, cwd=base().joinpath(*pc.ACCOUNT_REL))
+        cwd = base().joinpath(*pc.ACCOUNT_REL)
+        guard_migrations(plan, cwd, config)
+        done = run_cmd(argv, cwd=cwd)
         if done.returncode != 0:
             raise OnboardingError(
                 "company %s: the account migrations exited %d%s"
@@ -905,16 +1092,18 @@ def live_actions(
         plan = ctx.plan
         jurisdiction = region_entry(plan.region).get("r2Jurisdiction")
         flag = ["--jurisdiction", str(jurisdiction)] if jurisdiction else []
-        # Each resource is looked up in its list first, so one the company already owns (left by an earlier run) is reused; `create` is never run to find out.
-        work: tuple[tuple[str, list[str], str, list[str]], ...] = (
-            ("configs bucket", ["r2", "bucket"], "configs-%s" % plan.name, flag),
-            ("backups bucket", ["r2", "bucket"], "backups-%s" % plan.name, flag),
-            ("backup queue", ["queues"], "backup-replicate-%s" % plan.name, []),
-            ("dead-letter queue", ["queues"], "backup-replicate-%s-dlq" % plan.name, []),
+        # Each resource is looked up in its list first, so one the company already owns (left by an earlier run) is reused; `create` is never run to find out. The create goes through `cf_inventory.create`, which registers a lab company's resource first.
+        work: tuple[tuple[str, str, list[str], str, list[str]], ...] = (
+            ("configs bucket", "bucket", ["r2", "bucket"], "configs-%s" % plan.name, flag),
+            ("backups bucket", "bucket", ["r2", "bucket"], "backups-%s" % plan.name, flag),
+            ("audit bucket", "bucket", ["r2", "bucket"], "audit-%s" % plan.name, flag),
+            ("backup queue", "queue", ["queues"], "backup-replicate-%s" % plan.name, []),
+            ("dead-letter queue", "queue", ["queues"], "backup-replicate-%s-dlq" % plan.name, []),
+            ("forensics queue", "queue", ["queues"], "forensics-compact-%s" % plan.name, []),
         )
         # From the account worker directory, never `cwd=None`: `run_captured` turns None into an empty temporary directory, where `npx --no-install` finds no pinned wrangler ("npx canceled due to missing packages", finding e69747ea). That directory holds no default wrangler.toml, and these calls name no config.
         cwd = base().joinpath(*pc.ACCOUNT_REL)
-        for what, noun, name, extra in work:
+        for what, kind, noun, name, extra in work:
             listing = run_cmd([*wrangler.ARGV, *noun, "list", *extra], cwd=cwd)
             if listing.returncode != 0:
                 raise OnboardingError(
@@ -923,7 +1112,20 @@ def live_actions(
                 )
             if _listed(listing, name):
                 continue
-            done = run_cmd([*wrangler.ARGV, *noun, "create", name, *extra], cwd=cwd)
+            try:
+                done = cf_inventory.create(
+                    kind,
+                    name,
+                    claim(plan, "Enterprise lab company %s" % what),
+                    run=lambda argv: run_cmd(argv, cwd=cwd),
+                    extra=extra,
+                    path=inventory_registry(root),
+                )
+            except cf_inventory.InventoryError as exc:
+                raise OnboardingError(
+                    "company %s: the %s cannot be registered: %s"
+                    % (plan.company_id, what, control_db.mask_names(str(exc), [plan.name]))
+                ) from None
             if done.returncode != 0:
                 raise OnboardingError(
                     "company %s: creating the %s failed (wrangler exited %d)%s"
@@ -935,7 +1137,7 @@ def live_actions(
         plan = ctx.plan
         if provision is None:
             raise OnboardingError(
-                "company %s: the secrets step needs --bws-project (the enterprise bws project)"
+                "company %s: the secrets step needs --bao-path (the OpenBao path company secrets live under)"
                 % plan.company_id
             )
         company = secrets.Company(
@@ -944,12 +1146,17 @@ def live_actions(
             region=plan.region,
             cf_account_id=CF_ACCOUNT_ID,
             r2_jurisdiction=region_entry(plan.region).get("r2Jurisdiction"),
+            bench=plan.request.bench,
+            contact_email=plan.request.contact_email,
+            alerts_email=plan.request.alerts_email,
         )
         report = provision(company)
-        return "%d created, %d reused, %d pushed" % (
+        executor_key = getattr(report, "executor_public_key", "")
+        return "%d created, %d reused, %d pushed%s" % (
             len(report.created),
             len(report.reused),
             len(report.pushed),
+            "; executor key %s" % executor_key if executor_key else "",
         )
 
     def claim_wildcard(plan: Plan) -> None:
@@ -970,6 +1177,24 @@ def live_actions(
             )
         proxy_path, account_path = files(plan)
         tree = root if root is not None else paths.repo_root()
+        # A lab company's Workers and container application are registered before the deploy creates them, so the reaper can take them once expired (agent/plans/PLAN-cloud-inventory.md, INV1); every other company's are carried by the control database.
+        for kind, made in (
+            ("script", "account-%s" % plan.name),
+            ("script", names.proxy_worker(plan.name)),
+            ("container", names.proxy_container_app(plan.name)),
+        ):
+            try:
+                cf_inventory.claim_for(
+                    kind,
+                    made,
+                    claim(plan, "Enterprise lab company %s" % kind),
+                    path=inventory_registry(root),
+                )
+            except cf_inventory.InventoryError as exc:
+                raise OnboardingError(
+                    "company %s: the %s cannot be registered: %s"
+                    % (plan.company_id, kind, control_db.mask_names(str(exc), [plan.name]))
+                ) from None
 
         def target(**config: pathlib.Path) -> console_executor.CompanyTarget:
             return console_executor.company_target(
@@ -994,7 +1219,11 @@ def live_actions(
             record = pathlib.Path(scratch) / "proxy-record.json"
             proxy_extra = ["--record", str(record)]
             steps: tuple[tuple[str, Any, list[str]], ...] = (
-                ("rediacc_ci.deploy.deploy_proxy", proxy_target, ["--defer-smoke", *proxy_extra]),
+                (
+                    "rediacc_ci.deploy.deploy_proxy",
+                    proxy_target,
+                    ["--defer-smoke", *(["--version", version] if version else []), *proxy_extra],
+                ),
                 ("rediacc_ci.deploy.deploy_account", account_target, []),
                 ("rediacc_ci.deploy.deploy_proxy", proxy_target, ["--smoke-only", *proxy_extra]),
                 (EXECUTOR_SWITCH, account_target, ["--enable"]),
@@ -1071,6 +1300,7 @@ def live_actions(
         "lookup": lookup,
         "invite": invite,
         "audit": write_audit,
+        "report": report_step(company_report.Teller(os.environ)),
     }
 
 
@@ -1088,14 +1318,13 @@ class Minters:
         return self.cloudflare.r2_bucket_token(token_name, resource)
 
 
-def live_api_key(project_id: str, env: Mapping[str, str] | None = None) -> Callable[[str], str]:
-    """The company's own ACCOUNT_SERVER_API_KEY, read from the enterprise bws project the `secrets` step wrote it to; "" when absent."""
-    environ = dict(os.environ if env is None else env)
+def live_api_key(path: str) -> Callable[[str], str]:
+    """The company's own ACCOUNT_SERVER_API_KEY, read from the OpenBao path the `secrets` step wrote it to; "" when absent."""
 
     def read(company_id: str) -> str:
         name = secrets.store_name(company_id, ACCOUNT_KEY_ENV)
         try:
-            found = secrets.BwsStore.from_env(project_id, environ).read([name])
+            found = secrets.BaoStore.from_env(path).read([name])
         except secrets.SecretsError as exc:
             raise OnboardingError("company %s: %s" % (company_id, exc)) from None
         return found.get(name, "")
@@ -1104,9 +1333,9 @@ def live_api_key(project_id: str, env: Mapping[str, str] | None = None) -> Calla
 
 
 def live_provision(
-    project_id: str, env: Mapping[str, str] | None = None
+    path: str, env: Mapping[str, str] | None = None
 ) -> Callable[[secrets.Company], Any]:
-    """Box D2's provisioner over its production adapters: the enterprise bws project, a Cloudflare management token (`CF_MANAGEMENT_TOKEN`), the AWS CLI, and the shared values of the company's region from the environment."""
+    """Box D2's provisioner over its production adapters: OpenBao, a Cloudflare management token (`CF_MANAGEMENT_TOKEN`), the AWS CLI, and the shared values of the company's region from the environment."""
     environ = dict(os.environ if env is None else env)
 
     def provision(company: secrets.Company) -> Any:
@@ -1128,12 +1357,18 @@ def live_provision(
             secrets.CloudflareMinter.from_headers(["-H", "Authorization: Bearer %s" % token]),
             secrets.IamMinter(aws=aws, ses_region=str(entry["sesRegion"]), from_domain=from_domain),
         )
-        return secrets.provision(
+        store = secrets.BaoStore.from_env(path)
+        report = secrets.provision(
             company,
             secrets.shared_from_env(environ, str(entry["secretSuffix"])),
-            store=secrets.BwsStore.from_env(project_id, environ),
+            store=store,
             minter=minter,
             push=secrets.wrangler_push,
         )
+        # Every run of the step draws a fresh executor key, so a reapply that runs it rotates the key (Design E9).
+        report.executor_public_key = secrets.rotate_executor_key(
+            company, store=store, push=secrets.wrangler_push
+        )
+        return report
 
     return provision

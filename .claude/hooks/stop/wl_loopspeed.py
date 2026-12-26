@@ -18,6 +18,8 @@ import re
 import subprocess
 import time
 
+import wl_common
+
 RECEIPT_REL = ".ci/cache/prepush-receipt.json"
 
 
@@ -42,7 +44,12 @@ GIT_TIMEOUT_S = 20
 
 
 def _git(root, *args):
-    """stdout of one read-only git command in `root`, or None on any failure."""
+    """stdout of one read-only git command in `root`, or None on any failure (a spawn failure or timeout is named once on stderr). A query wl_core.git_cacheable admits is answered from the HEAD-keyed cache."""
+    import wl_core
+
+    if wl_core.git_cacheable(args):
+        got = wl_core.git_run(root, args, timeout=GIT_TIMEOUT_S)
+        return wl_core.git_text(got[1]) if got is not None and got[0] == 0 else None
     try:
         proc = subprocess.run(
             ["git", "-C", str(root), *args],
@@ -51,7 +58,8 @@ def _git(root, *args):
             check=False,
             timeout=GIT_TIMEOUT_S,
         )
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, subprocess.SubprocessError) as exc:
+        wl_common.name_failure("wl_loopspeed._git", exc, args[0] if args else "")
         return None
     return proc.stdout if proc.returncode == 0 else None
 
@@ -149,7 +157,10 @@ def receipt_behind(root):
     """
     try:
         receipt = json.loads((pathlib.Path(root) / RECEIPT_REL).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as exc:
+        wl_common.name_failure("wl_loopspeed.receipt_behind", exc, RECEIPT_REL)
         return None
     head = receipt.get("head") if isinstance(receipt, dict) else None
     if not isinstance(head, str) or not re.fullmatch(r"[0-9a-f]{40,64}", head):
@@ -194,8 +205,12 @@ def pending_run(worklist, session_id, now=None):
     import wl_ci
 
     try:
-        cache = json.loads(wl_ci.cistate_path(worklist, session_id).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        cache_path = wl_ci.cistate_path(worklist, session_id)
+        cache = json.loads(cache_path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as exc:
+        wl_common.name_failure("wl_loopspeed.pending_run", exc, "ci-state")
         return None
     if not isinstance(cache, dict) or cache.get("state") != "ok":
         return None

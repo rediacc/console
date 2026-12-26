@@ -132,9 +132,11 @@ describe('config prune: references to a machine no longer in the config', () => 
         name: 'old',
         tag: 'latest',
         repositoryGuid: '99999999-9999-4999-8999-999999999999',
+        credential: 'held',
         deletedAt: '2020-01-01T00:00:00.000Z',
       } as never,
     ];
+    cfg.resources!.repositories!.shop.tags.latest.credential = 'held';
     h.disk = cfg;
 
     const analysis = await applyConfigPrune({ goneMachineRepos: true, archivesOnly: true });

@@ -1,0 +1,57 @@
+---
+title: "新增您的第一台伺服器"
+description: "以 rdc 註冊您的第一台伺服器、完成建置，並瞭解 rdc 如何與伺服器上的 Rediacc 代理程式協同運作。"
+category: "Tutorials"
+tags:
+  - getting-started
+  - operations
+subcategory: essentials
+order: 3
+language: zh-Hant
+sourceHash: "9564a3394dd46ae9"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![教學：新增您的第一台伺服器](/assets/tutorials/tutorial-add-server.cast)
+
+# 新增您的第一台伺服器
+
+兩個工具：筆電上的 `rdc`，伺服器上的 Rediacc 代理程式。這就是 Rediacc 的全部架構。在新增伺服器之前，先看看它們如何連接。
+
+## 為什麼有兩個工具？
+
+![筆電上的 rdc、伺服器上的 Rediacc 代理程式，兩者以 SSH 相連](/img/tutorials/tutorial-add-server/slide-1.svg)
+
+- **`rdc`** 是您筆電上的 CLI。您在這裡輸入指令。
+- **Rediacc 代理程式**在伺服器上執行。它負責加密、Docker 與隔離。
+
+當您在本機執行指令時，`rdc` 會透過 SSH 連線，並在伺服器上執行對應的操作。您永遠不需要手動 SSH 登入伺服器。`rdc` 會替您完成。
+
+## 步驟 1：註冊伺服器
+
+<TutorialStep number={1} />
+
+不需要執行 `rdc config init`。設定檔在第一次使用時自動建立，沒有另外指定時，`rdc` 會使用您標準的 `~/.ssh` 金鑰。金鑰選擇刻意保持精簡；如果需要 SSH agent 轉送或跳板主機，請照常在 `~/.ssh/config` 中設定，`rdc` 會自動採用。
+
+## 步驟 2：建置伺服器
+
+<TutorialStep number={2} />
+
+伺服器已準備好存放儲存庫。
+
+## 設定檔的位置
+
+CLI 把所有內容儲存在單一的純 JSON 檔案 `~/.config/rediacc/rediacc.json` 中：
+
+<TutorialStep number={3} />
+
+這一個檔案保存您的機器、SSH 金鑰與加密認證資訊。把它複製到另一台筆電，就能從那裡操作同樣的伺服器。
+
+## 多個設定檔
+
+您可以保留多個設定檔，每個環境一個（正式、預備、開發），並在任何指令上以 `--config` 旗標在它們之間切換。請參閱[設定多個設定檔](/zh-Hant/docs/setup#multiple-configs)。
+
+---
+
+下一篇：[建立您的第一個儲存庫](/zh-Hant/docs/tutorial-create-repo)。

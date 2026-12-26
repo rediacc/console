@@ -17,6 +17,11 @@ import pathlib
 import subprocess
 import sys
 
+import _hookpath
+
+from rediacc_hooks.guards import _harness
+from rediacc_hooks.tests.fixtures.guards.loader import load_table
+
 HERE = pathlib.Path(__file__).resolve().parent
 HOOKS = HERE.parent
 DISPATCH = str(HOOKS / "dispatch.py")
@@ -238,6 +243,36 @@ REFUSED = [
     ("gh pr, a read", "gh pr view 1"),
     ("gh pr, a global flag", "gh pr -R o/r create --title x --body y"),
     ("gh api, writing", "gh api -X POST repos/o/r/pulls -f title=x"),
+    # The submodule store is shared with the main checkout: `submodule update` from a lease rewrote its `core.worktree` (#fc1415d1).
+    ("git submodule update", "git submodule update --checkout %s" % SUBPATH),
+    ("git submodule init", "git submodule init"),
+    ("git submodule sync", "git submodule sync --recursive"),
+    ("git submodule absorbgitdirs", "git submodule absorbgitdirs"),
+    ("git submodule deinit", "git submodule deinit -f %s" % SUBPATH),
+    ("git submodule add", "git submodule add ../x private/x"),
+    ("git submodule set-url", "git submodule set-url %s ../y" % SUBPATH),
+    ("a submodule option before the verb", "git submodule --quiet update"),
+    ("a global option before submodule", "git -c protocol.file.allow=always submodule update"),
+    ("a -C from inside, submodule", "git -C . submodule update --init"),
+    ("a chain, submodule", "true && git submodule update"),
+    ("a semicolon chain, submodule", "echo x; git submodule update"),
+    ("git config core.worktree", "git config core.worktree /tmp/x"),
+    ("git config set core.worktree", "git config set core.worktree /tmp/x"),
+    ("git config --unset core.worktree", "git config --unset core.worktree"),
+    ("git config --file core.worktree", "git config --file .git/config core.worktree /tmp/x"),
+    ("git config, mixed case key", "git config Core.WorkTree /tmp/x"),
+    ("git config --remove-section core", "git config --remove-section core"),
+    ("git config remove-section core", "git config remove-section core"),
+    ("git config --rename-section core", "git config --rename-section core gone"),
+    ("git config rename-section core", "git config rename-section core gone"),
+    ("foreach running a submodule update", "git submodule foreach 'git submodule update'"),
+    (
+        "foreach, options before the command",
+        "git submodule foreach --recursive 'git submodule init'",
+    ),
+    ("foreach writing core.worktree", "git submodule foreach 'git config core.worktree /x'"),
+    ("foreach pushing", "git submodule foreach git push"),
+    ("git -C config core.worktree", "git -C %s config core.worktree /tmp/x" % SUBPATH),
 ]
 
 # In another lease, whose index holds the row's state.
@@ -264,27 +299,11 @@ REFUSED_ELSEWHERE = [
 ]
 
 ALLOWED = [
-    ("the pathspec commit", "git commit -F m -- src/x.ts"),
-    ("git status", "git status"),
-    ("git log", "git log"),
-    ("git diff", "git diff"),
-    ("git add", "git add -- src/x.ts"),
-    ("git rev-parse", "git rev-parse HEAD"),
-    ("a checkout of a path", "git checkout -- src/x.ts"),
-    ("a checkout of a path from a tree", "git checkout HEAD -- src/x.ts"),
-    ("a checkout of a lone path", "git checkout src/x.ts"),
-    ("a bare checkout", "git checkout"),
-    ("git branch, listing", "git branch --list"),
-    ("git branch, the current one", "git branch --show-current"),
-    ("git symbolic-ref, a read", "git symbolic-ref -q HEAD"),
-    ("git fetch", "git fetch origin"),
-    ("gh run list", "gh run list"),
-    ("gh api, reading", "gh api repos/o/r/pulls"),
-    ("gh pr --help", "gh pr --help"),
-    ("git push in prose", "echo git push origin HEAD:1104-1"),
-    ("git switch in a heredoc", "cat > n.md <<'EOF'\ngit switch main\nEOF"),
-    ("no git at all", "ls -la"),
-    ("an empty command", ""),
+    *load_table("block_lease_boundary", "ALLOWED"),
+    ("control: foreach, a read", "git submodule foreach 'git status'"),
+    ("control: foreach, recursive status", "git submodule foreach --recursive git log -1"),
+    ("control: config get of core.bare", "git config --get core.bare"),
+    ("control: config remove-section of another section", "git config --remove-section user"),
 ]
 
 ALLOWED_ELSEWHERE = [
@@ -299,6 +318,21 @@ ALLOWED_ELSEWHERE = [
     ("another repository's tree", "git switch main", STRANGER),
     ("the main submodule", "git switch main", MAIN / SUBPATH),
     ("-C out to the main checkout", "git -C %s switch main" % MAIN, LEASE),
+    (
+        "submodule update from the main checkout",
+        "git submodule update --checkout %s" % SUBPATH,
+        MAIN,
+    ),
+    ("-C out to the main checkout, submodule", "git -C %s submodule update" % MAIN, LEASE),
+    # Reads of the shared store.
+    ("git submodule status", "git submodule status", LEASE),
+    ("a bare git submodule", "git submodule", LEASE),
+    ("git submodule summary", "git submodule summary", LEASE),
+    ("git config, reading core.worktree", "git config core.worktree", LEASE),
+    ("git config --get core.worktree", "git config --get core.worktree", LEASE),
+    ("git config get core.worktree", "git config get core.worktree", LEASE),
+    ("git config, another key", "git config user.name x", LEASE),
+    ("git -c core.worktree, transient", "git -c core.worktree=/tmp/x status", LEASE),
 ]
 
 # Every refused row, verbatim, from the main checkout: not this guard's business.
@@ -350,7 +384,7 @@ def run_guard(command, cwd, defect=None):
         argv = [sys.executable, "-c", code]
     else:
         argv = [sys.executable, DISPATCH, STEM]
-    proc = subprocess.run(
+    proc = _harness.run(
         argv, input=payload, capture_output=True, text=True, check=False, env=ENV, cwd=str(MAIN)
     )
     if proc.returncode not in (0, 2):
@@ -456,13 +490,13 @@ GIT_HOOKS = str(HOOKS / "git")
 _git("config", "core.hooksPath", GIT_HOOKS, cwd=MAIN)
 _git("config", "core.hooksPath", GIT_HOOKS, cwd=SUB_STORE)
 _git("update-ref", "refs/worktrees/x", "HEAD", cwd=MAIN)
-# A lease commit also names a declared epic (bd540a13c: the lease `commit-msg` hook judges `PR-TASK` against the MAIN checkout's `agent/pr/<live branch>.md` united with the ledger), so the main checkout declares one and the message names it. Untracked, so no lease above sees it.
+# A lease commit also names a declared epic (bd540a13c: the lease `commit-msg` hook judges `PR-TASK` against the MAIN checkout's `agent/pr/<live branch>.md` united with the ledger), so the main checkout declares one and the message names it. The message's `Owns-Reported:` names the `src/` paths the lease commits stage, as the lease `commit-msg` hook's message-to-diff check asks (PR-TASK 29d3123a). Untracked, so no lease above sees it.
 FIXTURE_EPIC = "f1c7a5e0"
 _write(MAIN / "agent" / "pr" / "1104-1.md", "`PR-TASK: %s`\n" % FIXTURE_EPIC)
 _write(
     TMP / "m",
     "chore: fixture\n\nPR-TASK: %s\nPlan-Box: none -- fixture commit of the boundary control\n"
-    % FIXTURE_EPIC,
+    "Owns-Reported: src/**\n" % FIXTURE_EPIC,
 )
 MESSAGE_FILE = str(TMP / "m")
 

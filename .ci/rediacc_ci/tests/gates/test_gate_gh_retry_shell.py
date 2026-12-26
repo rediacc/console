@@ -34,6 +34,7 @@ TWIN_BODY = (
 )
 
 
+# PLAN-ciquick-cpu.md W17: every run over a copied tree skips the gate's `controls_first` (`harness.without_controls`); `test_selftest_controls_pass` and the real-tree run keep them, as check:ci-gh-retry-reads does.
 def _shell(root: pathlib.Path) -> harness.RunResult:
     argv = [
         sys.executable,
@@ -43,7 +44,16 @@ def _shell(root: pathlib.Path) -> harness.RunResult:
         "--root",
         str(root),
     ]
-    return harness.run(argv, cwd=str(paths.from_root(".ci")), timeout=180)
+    return harness.run(harness.without_controls(argv), cwd=str(paths.from_root(".ci")), timeout=180)
+
+
+def _driver_on_copy(root: pathlib.Path) -> harness.RunResult:
+    return harness.run(
+        harness.without_controls(
+            [sys.executable, DRIVER, "--quiet-writes", "--shell-root", str(root)]
+        ),
+        timeout=240,
+    )
 
 
 def _copy(dst: pathlib.Path) -> pathlib.Path:
@@ -153,9 +163,7 @@ def test_reaper_without_retry_reds_through_the_driver(gate, tmp_path):
     root = _copy(tmp_path / "tree")
     reaper = root / REAPER
     clean = reaper.read_text(encoding="utf-8")
-    green = harness.run(
-        [sys.executable, DRIVER, "--quiet-writes", "--shell-root", str(root)], timeout=240
-    )
+    green = _driver_on_copy(root)
     gate.assert_exit(0, green, "the unplanted copy through the driver")
     gate.ok("the unplanted copy is green through the driver")
 
@@ -163,9 +171,7 @@ def test_reaper_without_retry_reds_through_the_driver(gate, tmp_path):
     assert hit is not None, "%s no longer carries a --retry" % REAPER
     reaper.write_text(clean.replace(hit.group(0), "", 1), encoding="utf-8")
     line = _line_of(reaper, REAPER_CURL)
-    red = harness.run(
-        [sys.executable, DRIVER, "--quiet-writes", "--shell-root", str(root)], timeout=240
-    )
+    red = _driver_on_copy(root)
     gate.assert_exit(1, red, "the reaper's GitHub curl without --retry")
     gate.assert_contains(
         red.err,
@@ -286,3 +292,37 @@ def test_a_shell_tree_with_no_scripts_is_vacuous(gate, tmp_path):
     gate.assert_exit(1, red2, "a copy with no GitHub curl")
     gate.assert_contains(red2.err, "VACUOUS: zero curl calls to the GitHub API")
     gate.ok("a copy with no GitHub curl reds as VACUOUS for the curl detector")
+
+
+def test_a_sibling_checkout_is_no_part_of_the_corpus(gate, tmp_path):
+    """A lease under `.claude/worktrees/` is another copy of this repository. The main checkout held 98 of them on 2026-12-23, and the walk read their 283,722 Python files (3.9 GB resident, 87 s). It is wrong as well as slow: a module in a stale lease that still runs a script made that script live here."""
+    twin = tmp_path / TWIN
+    twin.parent.mkdir(parents=True)
+    twin.write_text(TWIN_BODY, encoding="utf-8")
+    caller = 'import subprocess\nsubprocess.run(["%s"], check=False)\n' % TWIN
+    lease = tmp_path / ".claude/worktrees/stale-lease/.ci/rediacc_ci/release/caller.py"
+    lease.parent.mkdir(parents=True)
+    lease.write_text(caller, encoding="utf-8")
+    corpus = sh.load_corpus(tmp_path)
+    gate.assert_eq(sorted(corpus.executors), [], "executors read out of a sibling checkout")
+    gate.assert_eq(sh.liveness(corpus), {}, "scripts a sibling checkout made live")
+    gate.ok("a module under .claude/worktrees is not read and makes no script live")
+
+    own = tmp_path / ".claude/hooks/stop/caller.py"
+    own.parent.mkdir(parents=True)
+    own.write_text(caller, encoding="utf-8")
+    corpus = sh.load_corpus(tmp_path)
+    gate.assert_eq(
+        sorted(corpus.executors), [".claude/hooks/stop/caller.py"], "the tree's own executor"
+    )
+    gate.assert_eq(list(sh.liveness(corpus)), [TWIN], "the script the tree's own hook runs")
+    gate.ok("the same module in this tree's own .claude is read and makes the script live")
+
+    # The root of a lease sits INSIDE `.claude/worktrees`, and must still see its own files.
+    inner = tmp_path / ".claude/worktrees/stale-lease"
+    gate.assert_eq(
+        sorted(sh.load_corpus(inner).executors),
+        [".ci/rediacc_ci/release/caller.py"],
+        "a gate run whose own root is a lease",
+    )
+    gate.ok("a run rooted in a lease reads that lease")

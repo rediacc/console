@@ -1,0 +1,64 @@
+{
+  "command": "plan refresh",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "scan-licenses",
+      "titleKey": "console.animations.cmd.plan-refresh.steps.scan-licenses.title",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "renet_run"]
+    },
+    {
+      "id": "reissue-licenses",
+      "titleKey": "console.animations.cmd.plan-refresh.steps.reissue-licenses.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "machine",
+      "required": false
+    },
+    "repo": {
+      "from": "args",
+      "path": "repo",
+      "required": false
+    },
+    "adoptOrigin": {
+      "from": "args",
+      "path": "adopt-origin",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.plan-refresh.badge.refreshed",
+      "summaryKey": "console.animations.cmd.plan-refresh.end.succeeded",
+      "next": "plan status -m {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.plan-refresh.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Three scopes with different shapes: no flags is one account HTTP call under a spinner (no steps), -m is a license-scan job plus the renderSubscriptionRefresh client step, --repo is a spinner around refreshRepoLicenseIdentity (no job, no steps).",
+    "renet license-scan streams no step_start events; the scan leg is only the executor renet_run.",
+    "Without a login the -m path switches to executeTokenFreeMachineRefresh, a different leg sequence.",
+    "Per-repo reissue results come as a summary printed after the step, not as events."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/subscription.ts:98",
+      "packages/cli/src/commands/subscription-actions.ts:471",
+      "packages/cli/src/commands/subscription-actions.ts:481"
+    ]
+  }
+}

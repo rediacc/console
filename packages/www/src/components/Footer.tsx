@@ -2,33 +2,41 @@ declare const __APP_VERSION__: string;
 
 import { LEGAL_ENTITY } from '@rediacc/shared/legal/entity.generated';
 import React from 'react';
-import { useLanguage } from '../hooks/useLanguage';
-import { SUPPORTED_LANGUAGES } from '../i18n/language-utils';
-import { useTranslation } from '../i18n/react';
-import LanguageMenu from './LanguageMenu';
-import NewsletterSignup from './NewsletterSignup';
-import '../styles/language-switcher.css';
+import { CAREERS_SEGMENT, careersOn } from '../config/careers-switch';
+import { resellerFormOn, resellerHref } from '../config/reseller-switch';
 import type { Language } from '../i18n/types';
+import { createTranslator } from '../i18n/utils';
+import LanguageLinks from './place-menu/LanguageLinks';
+
+// Stands in for an absent optional value; the `|` part of the summary that holds it is dropped.
+const ABSENT = '\u2205';
+// Today's record holds both numbers, so its own type would call the fallback unreachable.
+const SELLER: { registryCode?: string; vatNumber?: string } = LEGAL_ENTITY;
 
 interface FooterProps {
-  /** Locale from BaseLayout; authoritative on the server. See the note above. */
-  lang?: Language;
+  lang: Language;
+  /** The path of the page without its language, for the links to the other languages. */
+  path?: string;
+  /** Label of the button that opens the consent window (scripts/consent.ts); unset when the build has no tool to ask about. */
+  cookieSettings?: string;
+  /** The two parts with a script of their own. BaseLayout hands them in as islands. */
+  newsletter: React.ReactNode;
+  placeMenu: React.ReactNode;
 }
 
 /**
- * `lang` is passed by BaseLayout and is AUTHORITATIVE on the server.
- *
- * `useLanguage()` reads `window.location.pathname`, and there is no `window` during SSR,
- * so it returns 'en' for every locale. That made this island server-render English on all
- * twelve non-English locales: crawlers and no-JS visitors saw an English nav, and everyone
- * else got a flash of English until hydration corrected it. Astro knows the locale, so it
- * hands it down; the hook stays as the fallback for any mount that does not.
+ * Rendered on the server only, never as an island: links need no script. It reads the full catalogs, so hydrating it would
+ * send all of them to the browser. `check:ci-client-bundle-budget` holds that line.
  */
-const Footer: React.FC<FooterProps> = ({ lang }) => {
+const Footer: React.FC<FooterProps> = ({
+  lang,
+  path = '/',
+  cookieSettings,
+  newsletter,
+  placeMenu,
+}) => {
   const currentYear = new Date().getFullYear();
-  const detectedLang = useLanguage();
-  const currentLang = lang ?? detectedLang;
-  const { t } = useTranslation(currentLang);
+  const { t } = createTranslator(lang);
 
   return (
     <footer id="footer" className="footer" role="contentinfo">
@@ -37,7 +45,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
           {/* Logo Column */}
           <div className="footer-column footer-logo-column">
             <a
-              href={`/${currentLang}`}
+              href={`/${lang}`}
               className="footer-logo-link"
               aria-label={t('common.aria.rediaccHome')}
               data-track="cta_click"
@@ -58,7 +66,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
             <ul className="footer-list">
               <li>
                 <a
-                  href={`/${currentLang}`}
+                  href={`/${lang}`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-nav"
@@ -69,7 +77,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}/blog`}
+                  href={`/${lang}/blog`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-nav"
@@ -80,7 +88,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}/docs/quick-start`}
+                  href={`/${lang}/docs/quick-start`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-nav"
@@ -91,7 +99,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}/contact`}
+                  href={`/${lang}/contact`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-nav"
@@ -103,15 +111,15 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
             </ul>
           </nav>
 
-          {/* Product Column */}
+          {/* Product Column. The column titles are h2, not h4: whatever level a page's last heading has, an h2 never skips one. */}
           <nav className="footer-column" aria-labelledby="footer-product-heading">
-            <h4 className="footer-heading" id="footer-product-heading">
+            <h2 className="footer-heading" id="footer-product-heading">
               {t('footer.columns.product')}
-            </h4>
+            </h2>
             <ul className="footer-list">
               <li>
                 <a
-                  href={`/${currentLang}#solutions`}
+                  href={`/${lang}/solutions`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-product"
@@ -122,7 +130,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}#problem`}
+                  href={`/${lang}#problem`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-product"
@@ -133,7 +141,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}/pricing`}
+                  href={`/${lang}/pricing`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-product"
@@ -144,7 +152,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}/disaster-recovery`}
+                  href={`/${lang}/disaster-recovery`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-product"
@@ -155,7 +163,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}/professional-services`}
+                  href={`/${lang}/professional-services`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-product"
@@ -166,7 +174,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}/partners`}
+                  href={`/${lang}/partners`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-product"
@@ -175,18 +183,31 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
                   {t('footer.productLinks.partners')}
                 </a>
               </li>
+              {resellerFormOn() && (
+                <li>
+                  <a
+                    href={resellerHref(lang)}
+                    className="footer-link"
+                    data-track="cta_click"
+                    data-track-label="footer-product"
+                    data-track-dest="reseller"
+                  >
+                    {t('footer.productLinks.reseller')}
+                  </a>
+                </li>
+              )}
             </ul>
           </nav>
 
           {/* Organization Column */}
           <nav className="footer-column" aria-labelledby="footer-org-heading">
-            <h4 className="footer-heading" id="footer-org-heading">
+            <h2 className="footer-heading" id="footer-org-heading">
               {t('footer.columns.organization')}
-            </h4>
+            </h2>
             <ul className="footer-list">
               <li>
                 <a
-                  href={`/${currentLang}/contact`}
+                  href={`/${lang}/contact`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-org"
@@ -197,7 +218,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}/company`}
+                  href={`/${lang}/company`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-org"
@@ -208,7 +229,31 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}/contact`}
+                  href={`/${lang}/availability`}
+                  className="footer-link"
+                  data-track="cta_click"
+                  data-track-label="footer-org"
+                  data-track-dest="availability"
+                >
+                  {t('footer.organizationLinks.availability')}
+                </a>
+              </li>
+              {careersOn() && (
+                <li>
+                  <a
+                    href={`/${lang}/${CAREERS_SEGMENT}`}
+                    className="footer-link"
+                    data-track="cta_click"
+                    data-track-label="footer-org"
+                    data-track-dest="work-with-us"
+                  >
+                    {t('footer.organizationLinks.workWithUs')}
+                  </a>
+                </li>
+              )}
+              <li>
+                <a
+                  href={`/${lang}/contact`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-org"
@@ -221,19 +266,17 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
           </nav>
 
           {/* Newsletter Column */}
-          <div className="footer-column footer-newsletter-column">
-            <NewsletterSignup variant="footer" source="footer" />
-          </div>
+          <div className="footer-column footer-newsletter-column">{newsletter}</div>
 
           {/* Legal Column */}
           <nav className="footer-column" aria-labelledby="footer-legal-heading">
-            <h4 className="footer-heading" id="footer-legal-heading">
+            <h2 className="footer-heading" id="footer-legal-heading">
               {t('footer.columns.legal')}
-            </h4>
+            </h2>
             <ul className="footer-list">
               <li>
                 <a
-                  href={`/${currentLang}/terms-of-service`}
+                  href={`/${lang}/terms-of-service`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-legal"
@@ -244,7 +287,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}/privacy-policy`}
+                  href={`/${lang}/privacy-policy`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-legal"
@@ -255,7 +298,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}/cookie-policy`}
+                  href={`/${lang}/cookie-policy`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-legal"
@@ -264,9 +307,16 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
                   {t('footer.legalLinks.cookiePolicy')}
                 </a>
               </li>
+              {cookieSettings && (
+                <li className="footer-consent">
+                  <button type="button" className="footer-link" data-consent-open="">
+                    {cookieSettings}
+                  </button>
+                </li>
+              )}
               <li>
                 <a
-                  href={`/${currentLang}/refund-policy`}
+                  href={`/${lang}/refund-policy`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-legal"
@@ -277,7 +327,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}/telemetry-policy`}
+                  href={`/${lang}/telemetry-policy`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-legal"
@@ -288,7 +338,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}/acceptable-use-policy`}
+                  href={`/${lang}/acceptable-use-policy`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-legal"
@@ -299,7 +349,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}/data-processing-agreement`}
+                  href={`/${lang}/data-processing-agreement`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-legal"
@@ -310,7 +360,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}/service-level-agreement`}
+                  href={`/${lang}/service-level-agreement`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-legal"
@@ -321,7 +371,7 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}/enterprise-license`}
+                  href={`/${lang}/enterprise-license`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-legal"
@@ -332,13 +382,35 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
               </li>
               <li>
                 <a
-                  href={`/${currentLang}/legal-information`}
+                  href={`/${lang}/legal-information`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-legal"
                   data-track-dest="legal-info"
                 >
                   {t('footer.legalLinks.legalInformation')}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`/${lang}/cancel-contract`}
+                  className="footer-link"
+                  data-track="cta_click"
+                  data-track-label="footer-legal"
+                  data-track-dest="cancel-contract"
+                >
+                  {t('footer.legalLinks.cancelContract')}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`/${lang}/withdraw-contract`}
+                  className="footer-link"
+                  data-track="cta_click"
+                  data-track-label="footer-legal"
+                  data-track-dest="withdraw-contract"
+                >
+                  {t('footer.legalLinks.withdrawContract')}
                 </a>
               </li>
             </ul>
@@ -395,25 +467,23 @@ const Footer: React.FC<FooterProps> = ({ lang }) => {
             <p className="footer-version">v{__APP_VERSION__}</p>
           </div>
           <div className="footer-bottom-right">
-            <LanguageMenu
-              variant="flag-name"
-              currentLang={currentLang}
-              languages={SUPPORTED_LANGUAGES}
-              position="bottom"
-              navigationMode="button"
-              ariaLabel={t('navigation.selectLanguage')}
-            />
+            {placeMenu}
+            <LanguageLinks label={t('placeMenu.language')} path={path} />
           </div>
         </div>
         <div className="footer-legal-disclosure">
           <p>
             {t('footer.legalDisclosure.summary', {
               companyName: LEGAL_ENTITY.legalName,
-              registryCode: LEGAL_ENTITY.registryCode,
-              vatNumber: LEGAL_ENTITY.vatNumber,
-            })}{' '}
+              registerName: LEGAL_ENTITY.registerName,
+              registryCode: SELLER.registryCode ?? ABSENT,
+              vatNumber: SELLER.vatNumber ?? ABSENT,
+            })
+              .split('|')
+              .filter((part) => !part.includes(ABSENT))
+              .join('|')}{' '}
             <a
-              href={`/${currentLang}/legal-information`}
+              href={`/${lang}/legal-information`}
               className="footer-link"
               data-track="cta_click"
               data-track-label="footer-legal"

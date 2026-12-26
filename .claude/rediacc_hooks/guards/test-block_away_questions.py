@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Control harness for block_away_questions: it refuses an AskUserQuestion while `/awk` stands, and the operator's next message ends it.
+"""Control harness for block_away_questions: it refuses an AskUserQuestion while `/r-afk` stands, and the operator's next message ends it.
 
-Each payload runs through the real dispatcher in a subprocess, with `WL_AWAY_STATE` pointed at a scratch file so the live flag is never touched. Both directions are asserted: refused while away, admitted with no flag, and admitted (with the flag cleared) once the transcript shows the operator after the flag, whether as a typed turn, an interrupt or a message queued mid-turn. The records that are NOT the operator (a task notification, the compaction summary, hook feedback, a tool result, the `/awk` invocation itself) leave the flag standing.
+Each payload runs through the real dispatcher in a subprocess, with `WL_AWAY_STATE` pointed at a scratch file so the live flag is never touched. Both directions are asserted: refused while away, admitted with no flag, and admitted (with the flag cleared) once the transcript shows the operator after the flag, whether as a typed turn, an interrupt or a message queued mid-turn. The records that are NOT the operator (a task notification, the compaction summary, hook feedback, a tool result, the `/r-afk` invocation itself) leave the flag standing.
 """
 
 from __future__ import annotations
@@ -9,9 +9,12 @@ from __future__ import annotations
 import json
 import os
 import pathlib
-import subprocess
 import sys
 import tempfile
+
+import _hookpath
+
+from rediacc_hooks.guards import _harness
 
 DISPATCH = pathlib.Path(__file__).resolve().parents[1] / "dispatch.py"
 STEM = "block_away_questions"
@@ -54,7 +57,7 @@ def _run(tmp_path, records, flag=True, sibling=None):
         },
     }
     env = dict(os.environ, WL_AWAY_STATE=str(state), HOME=str(tmp_path), TMPDIR=str(tmp_path))
-    proc = subprocess.run(
+    proc = _harness.run(
         ["python3", str(DISPATCH), STEM],
         input=json.dumps(payload),
         capture_output=True,
@@ -77,10 +80,11 @@ STILL_AWAY = [
     ("a malformed message", [{"type": "user", "timestamp": AFTER, "message": "hello"}]),
     ("no record after the flag", [_user("go on", ts=BEFORE)]),
     (
-        "the /awk invocation itself",
-        [_user("<command-message>awk</command-message>\n<command-name>/awk</command-name>")],
+        "the /r-afk invocation itself",
+        [_user("<command-message>afk</command-message>\n<command-name>/r-afk</command-name>")],
     ),
-    ("/awk queued mid-turn", [_queued("/awk")]),
+    ("/r-afk queued mid-turn", [_queued("/r-afk")]),
+    ("/r-afk with a note", [_user("/r-afk until morning")]),
     ("a task notification", [_user("<task-notification>\n<task-id>b1</task-id>")]),
     (
         "the compaction summary",
@@ -98,6 +102,7 @@ BACK = [
     ("a typed turn", [_user("morning, status?")]),
     ("an interrupt", [_user([{"type": "text", "text": "[Request interrupted by user]"}])]),
     ("a message queued mid-turn", [_queued("also look at the bench deploy")]),
+    ("the retired /awk name, now an ordinary message", [_user("/awk")]),
 ]
 
 

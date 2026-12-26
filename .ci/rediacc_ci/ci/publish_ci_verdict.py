@@ -185,7 +185,7 @@ def verdict_json(d: dict) -> str:
     text = json.dumps(d, sort_keys=True)
     if len(text) <= OUTPUT_MAX:
         return text
-    slim = dict(d, gaps=[])
+    slim: dict[str, Any] = dict(d, gaps=[])
     if isinstance(slim.get("first_failure"), dict):
         slim["first_failure"] = dict(slim["first_failure"], excerpt=[])
     return json.dumps(slim, sort_keys=True)

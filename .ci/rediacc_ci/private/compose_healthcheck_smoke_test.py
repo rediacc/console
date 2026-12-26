@@ -4,7 +4,7 @@
 Deploys the `app-postgres` template on the worker VM through the production `rdc` orchestration path and asserts that the `db` container's Docker healthcheck (`pg_isready -h localhost`, which traverses the eBPF connect4 rewrite `127.0.0.1 -> SERVICE_IP4`) converges to `healthy` inside a bounded window, then that the `app` container reached `running` on the strength of its
 `depends_on: db.condition: service_healthy`.
 
-THIS MODULE IS THE LIVE CALL SITE SINCE W7P4-W. `.github/workflows/ct-tests.yml`'s "Run compose healthcheck smoke test" step runs `PYTHONPATH=.ci python3 -m rediacc_ci.private.compose_healthcheck_smoke_test`, on the licence in `.ci/shadow/w7p4b-compose-healthcheck-smoke-test.observations.jsonl` (eleven clean trees at `--assert --k 5`). Neither file carries a `---- gate ----`
+THIS MODULE IS THE LIVE CALL SITE SINCE W7P4-W. `.github/workflows/ct-tests.yml`'s "Run compose healthcheck smoke test" step runs `PYTHONPATH=.ci python3 -m rediacc_ci.private.compose_healthcheck_smoke_test`, on the licence in the ledger (deleted in commit:936280cd35) (eleven clean trees at `--assert --k 5`). Neither file carries a `---- gate ----`
 header, because this is a private CT-lane step rather than a registered gate, so nothing in `package.json` or `scripts/ci-runner/manifest.ts` names either one.
 
 -----------------------------------------------------------------------------
@@ -325,13 +325,13 @@ def _decode(raw: bytes) -> str:
     return raw.decode("utf-8", "surrogateescape")
 
 
-def _strict(argv: list[str], *, stdout=None) -> None:
+def _strict(argv: list[str], *, stdout=None, env: dict[str, str] | None = None) -> None:
     """One command under `set -e`: return on 0, raise `_BashExitError` otherwise.
 
     A missing binary becomes bash's own `command not found` on STDERR and status 127, because the only redirection at these call sites is on stdout.
     """
     try:
-        completed = subprocess.run(argv, stdout=stdout, check=False)
+        completed = subprocess.run(argv, env=env, stdout=stdout, check=False)
     except FileNotFoundError:
         _warn_to_stderr(_diagnostic("%s: command not found" % argv[0]))
         raise _BashExitError(127) from None
@@ -538,7 +538,8 @@ def _body(argv: list[str]) -> int:
             # EVERY failure warns, including "rdc is not installed" and "that IP is malformed". The twin's own wording says "already registered", which is a guess it does not verify; `rdc machine setup` on the next line is what actually catches the other cases.
             log.warn("Machine '%s' already registered (continuing)" % machine)
         log.step("Provisioning renet on worker")
-        _strict(["rdc", "machine", "setup", machine])
+        # Nobody answers the question about the license contact here; REDIACC_YES shows the notice and goes on, for this one command only.
+        _strict(["rdc", "machine", "setup", machine], env={**os.environ, "REDIACC_YES": "1"})
 
         # Pre-clean any debris from prior runs so create does not conflict.
         _cleanup(machine)

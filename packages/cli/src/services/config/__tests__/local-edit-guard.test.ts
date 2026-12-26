@@ -192,6 +192,16 @@ describe('a local edit of the cache file is not overwritten by the next read', (
     expect(disk()).toEqual(editedCache());
   });
 
+  it.each([
+    ['the conflict', undefined],
+    ['the unverifiable case', 'version 7 was pruned'],
+  ])('aims the refresh command of %s at the config it names', (_label, reason) => {
+    const named = new RemoteLocalEditConflictError('eu-remote', 7, 8, '/x', reason);
+    expect(named.message).toContain('"rdc --config eu-remote vault refresh"');
+    const plain = new RemoteLocalEditConflictError('rediacc', 7, 8, '/x', reason);
+    expect(plain.message).toContain('"rdc vault refresh"');
+  });
+
   it('refuses when the cached version cannot be read back to tell an edit from a server change', async () => {
     h.versions.set(8, { ...serverV7(), defaults: { language: 'de' } });
     h.serverVersion = 8;
@@ -263,7 +273,7 @@ describe('runtime state the cache merge resolves is not a local edit', () => {
     expect(h.warnings[0]).not.toContain('/state');
   });
 
-  it('names no state pointer to config remote refresh', () => {
+  it('names no state pointer to vault refresh', () => {
     const local = { ...cacheOfV7(), state: { repos: { mail: { latest: { networkId: 9999 } } } } };
     const pulled = { config: h.versions.get(7) as RdcConfig, version: 7, sdkEpoch: 1 };
     expect(localEditsAgainst(local as unknown as RdcConfig, pulled)).toBeNull();
@@ -325,7 +335,7 @@ describe('a CLI-maintained family is not a local edit (#46e74ab0)', () => {
     expect(h.warnings[0]).not.toContain('deletedRepositories');
   });
 
-  it('names no archive pointer to config remote refresh', () => {
+  it('names no archive pointer to vault refresh', () => {
     const local = cacheOfV7();
     (local.resources as Record<string, unknown>).deletedRepositories = [archived('guid-b')];
     const pulled = { config: serverV7() as unknown as RdcConfig, version: 7, sdkEpoch: 1 };
@@ -333,7 +343,7 @@ describe('a CLI-maintained family is not a local edit (#46e74ab0)', () => {
   });
 });
 
-describe('config remote refresh names what it replaces', () => {
+describe('vault refresh names what it replaces', () => {
   const pulled = () => ({ config: serverV7() as unknown as RdcConfig, version: 7, sdkEpoch: 1 });
 
   it('names the pointers of a local edit', () => {

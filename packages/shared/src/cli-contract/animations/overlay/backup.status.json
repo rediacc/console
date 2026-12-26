@@ -1,0 +1,69 @@
+{
+  "command": "backup status",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-units",
+      "titleKey": "console.animations.cmd.backup-status.steps.read-units.title",
+      "detailKey": "console.animations.cmd.backup-status.steps.read-units.detail",
+      "emits": [],
+      "internal": ["renet_provision", "renet_run"]
+    },
+    {
+      "id": "render",
+      "titleKey": "console.animations.cmd.backup-status.steps.render.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "--machine",
+      "required": true
+    },
+    "strategy": {
+      "from": "args",
+      "path": "strategy"
+    },
+    "expected": {
+      "from": "config",
+      "path": "backupStrategies",
+      "required": true
+    },
+    "units": {
+      "from": "machine-state",
+      "path": "systemd timer and service units",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.backup-status.badge.status",
+      "summaryKey": "console.animations.cmd.backup-status.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-status.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "The read is a backup-status command-kind job (systemctl show of each unit); it emits no step events.",
+    "With no bound strategy there is no job at all, and the empty table renders directly.",
+    "With a strategy, a second read job (backup-journal) follows the table."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/backup-ops.ts:329",
+      "packages/cli/src/commands/backup-ops.ts:369",
+      "packages/cli/src/services/jobs/steps-conversions-repo.ts:313",
+      "packages/cli/src/services/executor/command-kind-session.ts:46",
+      "packages/cli/src/services/executor/command-kind-session.ts:88"
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "command": "job logs",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "resolve-target",
+      "titleKey": "console.animations.cmd.job-logs.steps.resolve-target.title",
+      "detailKey": "console.animations.cmd.job-logs.steps.resolve-target.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.job-logs.steps.connect.title",
+      "detailKey": "console.animations.cmd.job-logs.steps.connect.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "stream-events",
+      "titleKey": "console.animations.cmd.job-logs.steps.stream-events.title",
+      "detailKey": "console.animations.cmd.job-logs.steps.stream-events.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "final-state",
+      "titleKey": "console.animations.cmd.job-logs.steps.final-state.title",
+      "detailKey": "console.animations.cmd.job-logs.steps.final-state.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "jobId": {
+      "from": "args",
+      "path": "job-id",
+      "required": true
+    },
+    "machine": {
+      "from": "args",
+      "path": "machine"
+    },
+    "follow": {
+      "from": "args",
+      "path": "follow"
+    },
+    "events": {
+      "from": "event",
+      "path": "job-spool",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.job-logs.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.job-logs.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events of its own: it replays the spooled events of another job (its step_start and step_done lines belong to that job, not to this command).",
+    "Ctrl-C while following detaches with exit code DETACHED; the schema has no detached end state.",
+    "The final-state step runs only with --follow."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/job.ts:256",
+      "packages/cli/src/commands/job.ts:337",
+      "packages/cli/src/commands/job.ts:355",
+      "packages/cli/src/services/executor/job-remote.ts:246",
+      "packages/cli/src/services/executor/job-remote.ts:429"
+    ]
+  }
+}

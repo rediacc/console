@@ -5,7 +5,7 @@ The first job of every CI run: validate the app token, decide whether the push c
 
 LIVE. `.github/workflows/ci.yml` and `cd-release-edge.yml` run this module. `.ci/rediacc_ci/tests/gates/test_gate_releaseversion_tag_fetch.py` drives its tag-fetch block, `fetch_latest_tag`, directly.
 
-Ledger: `.ci/shadow/w7p6-initialize.observations.jsonl` (`npx tsx scripts/lib/shadow-gate.ts --pair w7p6-initialize --assert --k 5`).
+Ledger: the ledger (deleted in commit:936280cd35).
 
 -----------------------------------------------------------------------------
 EVERY SIBLING IS PYTHON, AND EVERY ONE BUT THE RELEASE DECIDER RUNS IN PROCESS
@@ -111,6 +111,7 @@ import time
 from rediacc_ci import log
 from rediacc_ci.ci import detect_pointer_bump, generate_tag
 from rediacc_ci.core import common
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.version import detect_bump_type, resolve_version
 from rediacc_ci.well_known import GH_ORIGIN, IMAGE_REGISTRY
 
@@ -468,10 +469,10 @@ def fetch_latest_tag(url: str, pat: str) -> tuple[int, str]:
         # `2>` truncates on every attempt, so only the LAST attempt's stderr is ever reported.
         with open(tag_fetch_err, "wb") as errfile:
             try:
-                status = subprocess.run(
+                status = git_bounded.run(
                     ["git", "fetch", "--tags", "--force", "--no-recurse-submodules", url],
+                    timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
                     stderr=errfile,
-                    check=False,
                 ).returncode
             except OSError as err:
                 status = bash_exec_failure(GIT_FETCH_LINE, "git", err, searched=True)

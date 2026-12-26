@@ -1,0 +1,49 @@
+{
+  "command": "config show",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-config",
+      "titleKey": "console.animations.cmd.config-show.steps.read-config.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "reveal": {
+      "from": "args",
+      "path": "reveal",
+      "required": false
+    },
+    "config": {
+      "from": "output",
+      "path": "",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.config-show.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.config-show.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Local config read; no step events. Values are redacted unless --reveal, which passes a human-only gate; the renderer must never request it.",
+    "With no active config the command prints an info line (table) or null (machine formats) and still exits 0."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/config.ts:397",
+      "packages/cli/src/commands/config.ts:407",
+      "packages/cli/src/commands/config.ts:424"
+    ]
+  }
+}

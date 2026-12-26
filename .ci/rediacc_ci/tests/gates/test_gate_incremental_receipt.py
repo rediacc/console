@@ -17,6 +17,7 @@ LOCK = ROOT / "scripts/ci-runner/gates.lock.json"
 EXEMPT = ROOT / ".ci/policy/carry-exempt.json"
 MIN_REASON = 80
 MIN_COMPARED = 10
+SETTLE_TRIES = 5
 FORBIDDEN = ("?", "[", "{")
 
 # Skip ONLY when the toolchain to run the TS side is absent; a failure of the TS side itself is a failure here.
@@ -32,22 +33,46 @@ def _git(*args):
     ).stdout
 
 
-def _head_tree():
-    return _git("rev-parse", "HEAD^{tree}").strip()
+def _lock(at="HEAD"):
+    return {e["id"]: e for e in json.loads(_git("show", f"{at}:scripts/ci-runner/gates.lock.json"))}
 
 
-def _lock():
-    return {e["id"]: e for e in json.loads(_git("show", "HEAD:scripts/ci-runner/gates.lock.json"))}
+def _scripts(at):
+    return json.loads(_git("show", f"{at}:package.json")).get("scripts", {})
 
 
-def _scripts_at_head():
-    return json.loads(_git("show", "HEAD:package.json")).get("scripts", {})
+def _refs():
+    """HEAD and every ref a gate hashes, each resolved now."""
+    names = {"HEAD"} | {r for e in _lock().values() for r in e.get("refs", ())}
+    return {r: G.v2_resolve_ref(str(ROOT), r) for r in sorted(names)}
+
+
+def settled(read, compute, tries=SETTLE_TRIES):
+    """`(before, compute(before))` of the first try during which `read()` did not change.
+
+    A gate may hash a ref (check:ci-docs-proofs reads HEAD and origin/main), and in a shared checkout a landing or a fetch moves one while the TypeScript side runs. The two sides then hash two different commits: red on 2026-12-23, when commits landed during the run."""
+    for _ in range(tries):
+        before = read()
+        value = compute(before)
+        if read() == before:
+            return before, value
+    raise AssertionError(f"the refs moved during each of {tries} tries: {read()}")
 
 
 @pytest.fixture(scope="module")
-def corpus():
+def snapshot():
+    """The refs, and the TypeScript corpus computed while they stood still."""
+    return settled(_refs, lambda refs: _corpus_at(refs["HEAD"]))
+
+
+@pytest.fixture(scope="module")
+def corpus(snapshot):
+    return snapshot[1]
+
+
+def _corpus_at(sha):
     r = subprocess.run(
-        ["npx", "tsx", "scripts/ci-runner/input-hash.ts", "--print-corpus", "HEAD"],
+        ["npx", "tsx", "scripts/ci-runner/input-hash.ts", "--print-corpus", sha],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -57,30 +82,54 @@ def corpus():
     return json.loads(r.stdout)
 
 
+def _files_hash(entries, inputs, refs):
+    """The guard's filesHash of one gate's inputs, with the refs of the snapshot."""
+    lines = G.v2_input_lines(entries, inputs["globs"], inputs["files"])
+    extras, unresolved = G.v2_extra_lines(
+        entries,
+        inputs.get("lists", ()),
+        inputs.get("names", ()),
+        inputs.get("refs", ()),
+        root=str(ROOT),
+        resolve=refs.get,
+    )
+    return G.v2_files_hash(lines, extras), unresolved
+
+
 @needs_node
-def test_defhash_and_fileshash_equal_ts(corpus):
-    lock = _lock()
-    tree = _head_tree()
-    entries = G.v2_ls_tree(str(ROOT), tree)
+def test_defhash_and_fileshash_equal_ts(snapshot):
+    refs, corpus = snapshot
+    head = refs["HEAD"]
+    lock = _lock(head)
+    at_head = _scripts(head)
+    entries = G.v2_ls_tree(str(ROOT), _git("rev-parse", f"{head}^{{tree}}").strip())
     compared = 0
     for gid, row in corpus.items():
         if row["inputHash"] is None:
             continue
         inputs = row["inputs"]
-        scripts = {n: _scripts_at_head()[n] for n in inputs["scripts"]}
+        scripts = {n: at_head[n] for n in inputs["scripts"]}
         assert G.v2_def_hash(lock[gid], scripts) == row["defHash"], f"defHash differs for {gid}"
-        lines = G.v2_input_lines(entries, inputs["globs"], inputs["files"])
-        extras, unresolved = G.v2_extra_lines(
-            entries,
-            inputs.get("lists", ()),
-            inputs.get("names", ()),
-            inputs.get("refs", ()),
-            root=str(ROOT),
-        )
+        files_hash, unresolved = _files_hash(entries, inputs, refs)
         assert not unresolved, f"{gid} names a ref that does not resolve: {unresolved}"
-        assert G.v2_files_hash(lines, extras) == row["filesHash"], f"filesHash differs for {gid}"
+        assert files_hash == row["filesHash"], f"filesHash differs for {gid}"
+        if "HEAD" in inputs.get("refs", ()):
+            # CONTROL: the commit is part of the hash, so a snapshot taken across a landing cannot agree.
+            moved = _files_hash(entries, inputs, {**refs, "HEAD": "0" * 40})[0]
+            assert moved != row["filesHash"], f"{gid} ignores the ref it names"
         compared += 1
     assert compared >= MIN_COMPARED, f"only {compared} entries compared; the parity is vacuous"
+
+
+def test_a_ref_that_moves_during_the_read_is_read_again():
+    reads = iter(["a", "b", "b", "b"])
+    assert settled(lambda: next(reads), lambda ref: "corpus of " + ref) == ("b", "corpus of b")
+
+
+def test_refs_that_never_settle_are_a_failure_not_a_pass():
+    ticks = iter(range(100))
+    with pytest.raises(AssertionError, match="refs moved during each of 2 tries"):
+        settled(lambda: next(ticks), lambda _ref: None, tries=2)
 
 
 @needs_node

@@ -1,0 +1,116 @@
+---
+title: "Adattár forkolása"
+description: "Klónozzon le egy teljes adattárat (alkalmazás, adatbázis, fájlok) másodpercek alatt. Bármilyen méretben. Többlet lemezterület nélkül."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 8
+language: hu
+sourceHash: "6811b8679315bca8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Oktatóanyag: adattár forkolása](/assets/tutorials/tutorial-forking.cast)
+
+# Adattár forkolása
+
+Forkoljon egy teljes éles környezetet (az alkalmazást, az adatbázist, a konfigurációs fájlokat) másodpercek alatt. Bármilyen méretben. Többlet lemezterület nélkül. Forkoljon annyiszor, ahányszor csak szeretne.
+
+A jelmondat: **klónozza az éles rendszert, ne törjön el semmit.**
+
+## Készítsen valamit, amit el lehet veszíteni
+
+Először adjon a futó alkalmazásnak egy fájlt, hogy bizonyítani tudja a fork elkülönítését. Nyissa meg az adattárat VS Code-ban, majd az adattáron belül hozzon létre egy jelölőfájlt:
+
+```bash
+rdc vscode connect my-app
+```
+
+```bash
+echo "Hello from production" > index.html
+```
+
+Most forkolja.
+
+## Fork
+
+<TutorialStep number={1} />
+
+![A szülőből független klónok ágaznak ki](/img/tutorials/tutorial-forking/slide-1.svg)
+
+Egyetlen parancs. Mindent lemásolt (az alkalmazást, az adatbázist, a konfigurációs fájlokat), és ehhez másodpercek is elegendők voltak. Futtassa újra, és kap még egy független klónt.
+
+## Miért ilyen gyors?
+
+![Egy mappa linkjének megosztása ugyanolyan gyors, bármekkora a mappa](/img/tutorials/tutorial-forking/slide-2.svg)
+
+A fork a változatlan adatokon osztozik a szülőjével, ahelyett hogy lemásolná őket, ezért a szülő mérete soha nem számít abban, mennyi ideig tart a forkolás. A fork csak annyival foglal több lemezterületet, amennyi változik benne.
+
+![1 GB, 100 GB, 1 TB. Mindig ugyanannyi idő.](/img/tutorials/tutorial-forking/slide-3.svg)
+
+Olyan, mint amikor egy mappára mutató linket oszt meg: a méret nem számít. 1 GB, 100 GB, 1 TB. Mindig ugyanannyi idő.
+
+## Mi közös, mi az Öné
+
+![Sok tükör, egy nap: közös alap, a módosításai az Önéi](/img/tutorials/tutorial-forking/slide-4.svg)
+
+Gondoljon a szülő adattárra mint rögzített forrásra. A forkja induláskor pontosan ugyanezt mutatja. Ha a forkba ír, az írások a forkban maradnak. A szülő nem mozdul, akárhány fork mutat is rá.
+
+> A napot nem tudja megfogni, de tükörben megtarthatja.
+
+## Mi van, ha a szülő később változik?
+
+![A fork befagyasztott fénykép; a szülő tovább folyik, mint egy folyó](/img/tutorials/tutorial-forking/slide-5.svg)
+
+Most gondoljon pillanatképre. Forkoláskor a szülőt abban a pillanatban fagyasztja be. A szülő tovább halad. A forkja nem.
+
+Ha a szülő adattár később változik, a forkja ott marad, ahol volt.
+
+> A folyót nem tudja megfogni, de fényképen megtarthatja.
+
+## A lemezhasználat nem nő meg
+
+![Egy 100 GB-os adattár öt forkja összesen továbbra is körülbelül 100 GB](/img/tutorials/tutorial-forking/slide-6.svg)
+
+Ezért nem telik meg a lemeze. Egy 100 GB-os adattár öt forkja? Összesen továbbra is körülbelül 100 GB. Lemezterületet csak azért fizet, amit az egyes forkokban módosít.
+
+> Forkoljon ötször, ha akar. A lemeze észre sem veszi.
+
+## Amit a forkok *nem* örökölnek: az adattárankénti titkok
+
+A fork a szülő lemezének másolata, így mindaz, amit az éles rendszer lemezen tart, a forkban is megvan: egy `.env` fájl, egy kulcs a konfigurációs fájlban, egy jelszó az adatbázis kötetén. Amit a fork nem örököl, azok az [adattárankénti titkok](/hu/docs/repositories-secrets) (`rdc repo secret`): ezek a lemeztől elkülönítve élnek, így a fork üres titoklistával indul. Az ott tartott éles hitelesítő adatok az éles rendszernél maradnak, az új fork kimenő hálózata pedig a `registry` [kimenőforgalmi irányelvvel](/hu/docs/repositories-limits#fork-egress) indul. A [Titkok kezelése](/hu/docs/tutorial-managing-secrets) oktatóanyag a hitelesítő adatokat leviszi a lemezről.
+
+## Ellenőrizze az elkülönítést
+
+Listázza egymás mellett mindkét adattárat:
+
+<TutorialStep number={2} />
+
+Azt látja, hogy a `my-app` és a `my-app:experiment` egyszerre fut. Az eredetiben a jelölőfájl pontosan ott van, ahol hagyta:
+
+<TutorialStep number={3} />
+
+Most hajtson végre romboló módosítást, de csak a forkon belül:
+
+<TutorialStep number={4} />
+
+Lépjen vissza az eredetibe, és ellenőrizze:
+
+<TutorialStep number={5} />
+
+A jelölőfájl még mindig ott van, érintetlenül. A fork módosításai a forkban maradtak. Ugyanazok a lemezképek, külön Docker-démonok, külön fájlrendszerek.
+
+## Takarítás
+
+Ha végzett, egyszerűen törölje a forkot:
+
+<TutorialStep number={6} />
+
+Az eredeti pontosan olyan marad, amilyen volt. **Forkoljon, kísérletezzen, törjön el dolgokat, töröljön.** Kockázat nélkül.
+
+---
+
+Következő: [A fork elkülönítése a gyakorlatban](/hu/docs/tutorial-fork-isolation).

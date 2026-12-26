@@ -20,6 +20,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
     getLocalMachine: vi.fn().mockResolvedValue({ ip: '10.0.0.1' }),
   },
 }));
+vi.mock('../../services/account/license-contact.js', () => ({ confirmLicenseContact: vi.fn() }));
 vi.mock('../../services/core/output.js', () => ({
   outputService: { info: vi.fn(), error: vi.fn(), success: vi.fn(), warn: vi.fn(), print: vi.fn() },
 }));
@@ -52,6 +53,7 @@ vi.mock('../../services/machine/machine-connection.js', () => {
   const lease = () =>
     Promise.resolve({
       release: vi.fn(),
+      machine: { ip: '192.0.2.1', user: 'u' },
       sftp: {
         exec: vi.fn((cmd: string) => {
           if (cmd.includes('runtime status')) {

@@ -1,6 +1,6 @@
 ---
 title: "Migratsioonijuhend"
-description: "Olemasolevate projektide migreerimine krüpteeritud Rediacc hoidlatesse."
+description: "Vii olemasolev projekt koos failide, Dockeri teenuste ja andmebaasidega krüptitud Rediacci hoidlasse."
 category: "Guides"
 tags:
   - migration
@@ -8,104 +8,82 @@ tags:
 subcategory: data-protection
 order: 11
 language: et
-sourceHash: "53730ef01c5acb58"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "4501bb7c04b05623"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # Migratsioonijuhend
 
-Migreerige olemasolev projekt, failid, Dockeri teenused, andmebaasid, traditsiooniliselt serverilt või kohalikust arenduskeskkonnast krüpteeritud Rediacc hoidlasse.
+Olemasolev projekt, olgu see traditsioonilises serveris või arendusmasinas, liigub krüptitud hoidlasse kuues sammus: loo hoidla, laadi failid üles, paranda omand, lisa Rediaccfile, kohanda compose-fail ja käivita teenused. Eeltingimused on paigaldatud [rdc CLI](/et/docs/installation) ja masin, mis on läbinud [Masina ülesseadmise](/et/docs/setup).
 
-## Eeltingimused
+Hoidlas on rakendus ja selle andmed. Lähteserveri operatsioonisüsteemi ei teisaldata.
 
-- `rdc` CLI installitud ([Installatsioon](/en/docs/installation))
-- Masin lisatud ja ettevalmistatud ([Seadistus](/en/docs/setup))
-- Serveri kettaruum on piisav teie projekti jaoks (kontrollige `rdc machine status` abil)
+## Kontrolli kõigepealt rakendust
 
-## Samm 1: Looge hoidla
+`rdc repo import-check` kontrollib rakendust seal, kus see praegu töötab, ja valmistab ette selle kolimise. Käsk ainult loeb: ta ei muuda lähtemasinas midagi, ei paigalda sinna midagi ega käivita ühtegi sammu, mille ta välja kirjutab.
 
-Looge krüpteeritud hoidla, mis mahutab teie projekti. Eraldage lisaruumi Dockeri piltide ja konteinerite andmete jaoks.
+```bash
+rdc machine add old-server --ip 192.0.2.10 --user admin
+rdc repo import-check -m old-server --to server-1
+```
+
+Lähteks on Linuxi masin, mis võtab vastu konfiguratsiooni SSH-võtme. See ei vaja käsku `rdc machine setup`. Ilma `-m` liputa kontrollib käsk arvutit, milles ta töötab, ja `--path <dir>` kontrollib lähtekoodi puud.
+
+Aruanne algab iga rakenduse kohta ühe reaga, kus on selle otsus:
+
+| Otsus | Tähendus |
+|---------|---------|
+| valmis | Hoidla võtab compose-faili vastu sellisena, nagu see on |
+| vajab muudatusi | Hoidla võtab selle vastu pärast loetletud muudatusi |
+| vajab kõigepealt konteinerit | Rakendus töötab väljaspool konteinerit või selle lähtekoodis pole Dockerfile'i |
+| praegusel kujul ei saa kolida | Hoidla keeldub seadest, mida rakendus kasutab, või rakendus töötab ainult Windowsis |
+| teadmata | Midagi ei õnnestunud lugeda ja aruanne ütleb, mida |
+
+Valmis või muudatusi vajav rakendus saab lisaks hoidla suuruse, Rediaccfile'i mustandi ja kolimise käsud õiges järjekorras. Aruanne nimetab saladused, kuid ei näita kunagi nende väärtusi. Lõpus on kirjas, mida ei kontrollitud. Lipuga `-o json` loeb sama aruannet AI-agent.
+
+Andmebaasi ei tohi fail-faili haaval kopeerida ajal, mil see kirjutab. Sammud peatavad rakenduse kopeerimise ajaks ja käivitavad selle pärast uuesti.
+
+Windowsi masinat ei saa kontrollida. Käsk ütleb seda ja trükib selle asemel kontrollnimekirja. Lipuga `--path` loeb ta lähtekoodi puu .NET-projekte ja ütleb, millised neist saavad töötada Linuxis.
+
+## 1. Hoidla loomine
+
+Määra suurus projekti pluss Dockeri tõmmiste ja konteinerite andmete jaoks.
 
 ```bash
 rdc repo create my-project -m server-1 --size 20G
 ```
 
-> **Vihje:** Suurust saate hiljem muuta `rdc repo resize` abil vajadusel, kuid hoidla peab enne olema lahti ühendatud. Lihtsam on alustada piisava ruumiga.
+Peatatud hoidlat saab suurendada käsuga `rdc repo resize` ja töötavat käsuga `rdc repo expand`.
 
-## Samm 2: Laadige oma failid üles
+## 2. Failide üleslaadimine
 
-Kasutage `rdc repo sync upload`, et edastada projekti failid hoidlasse.
-
-```bash
-# Eelvaade edastatavast (muudatusi ei tehta)
-rdc repo sync upload my-project --local ./my-project --dry-run
-
-# Failide üleslaadimine
-rdc repo sync upload my-project --local ./my-project
-```
-
-Hoidla peab olema ühendatud enne üleslaadimist. Kui seda pole veel tehtud:
+Haagi hoidla teenuseid käivitamata, tee ülekande eelvaade ja lae seejärel üles.
 
 ```bash
 rdc repo up my-project --no-start
+rdc repo sync upload my-project --local ./my-project --dry-run
+rdc repo sync upload my-project --local ./my-project
 ```
 
-Järgnevate sünkroonimiste jaoks, kus soovite kaugserveri täpselt vastata oma kohalikule kaustale:
+Hilisemad sünkroonimised, mis peavad kohaliku kataloogiga täpselt ühtima, lisavad `--mirror`, mis kustutab kaugfailid, mida kohapeal pole. Käivita see esmalt lipuga `--dry-run`. Rohkem valikuid on lehel [Tööriistad](/et/docs/tools).
 
-```bash
-rdc repo sync upload my-project --local ./my-project --mirror
-```
+## 3. Faili omandi parandamine
 
-> Lipp `--mirror` kustutab kaugserveris failid, mis ei ole kohalikult olemas. Kasutage esmalt `--dry-run` kontrollimiseks.
-
-## Samm 3: Parandage failide omandiõigus
-
-Üleslaaditud failid saabuvad teie kohaliku kasutaja UID-ga (nt 1000). Rediacc kasutab üldkasutajat (UID 7111), et VS Code, terminaliseanssid ja tööriistad omaksid järjepidevat juurdepääsu. Käivitage omandiõiguse käsk teisendamiseks:
+Üleslaaditud failid kannavad kohaliku kasutaja omandit. Hoidla failidel on üks ühine omanik, nii et VS Code, terminalid ja tööriistad saavad kõik sama ligipääsu. See käsk rakendab selle:
 
 ```bash
 rdc repo admin ownership my-project
 ```
 
-### Dockeri-teadlik välistamine
+Kui Dockeri konteinerid on olemas, tuvastab käsk nende kirjutatavad andmekataloogid ja jätab need vahele, sest teenused nagu MariaDB või Nextcloud omavad oma faile oma kasutajate all.
 
-Kui Dockeri konteinerid töötavad (või on töötanud), tuvastab omandiõiguse käsk automaatselt nende kirjutatavad andmekaustad ja **jätab need vahele**. See takistab konteinerite katkemist, mis haldavad oma faile eri UID-dega (nt MariaDB kasutab UID 999, Nextcloud kasutab UID 33).
+- Käivita see pärast üleslaadimist.
+- Käivita see uuesti pärast esimest `repo up`, kui andmekataloogid tuleks välja jätta. Enne konteinerite käivitumist ei jäeta midagi välja ja konteinerid loovad oma andmed esimesel käivitamisel uuesti.
+- `--uid <uid>` valib päritud failidele teise omaniku. Uute hoidlate puhul jäta vaikeväärtus.
 
-Käsk teatab, mida see teeb:
+## 4. Rediaccfile'i lisamine
 
-```
-Excluding Docker volume: database/data
-Excluding Docker volume: redis/data
-Ownership set to UID 7111 (245 changed, 4 skipped, 0 errors)
-```
-
-### Millal käivitada
-
-- **Pärast failide üleslaadimist**, et teisendada kohalik UID 7111-ks
-- **Pärast konteinerite käivitamist**, kui soovite Dockeri mahukaustad automaatselt välistada. Kui konteinereid pole veel käivitatud, pole mahte, mida välistada, ja kõik kaustad saavad chown'itud (mis on hästi, konteinerid loovad oma andmed esimesel käivitusel uuesti)
-
-### Sunnirežiim
-
-Dockeri mahu tuvastamise vahele jätmiseks ja kõige, sealhulgas konteinerite andmekataloogide, chown'imiseks:
-
-```bash
-rdc repo admin ownership my-project
-```
-
-> **Hoiatus:** See võib katkestada töötavaid konteinereid. Peatage need esmalt vajaduse korral `rdc repo down` abil.
-
-### Kohandatud UID
-
-Vaikimisi 7111-st erineva UID seadistamiseks:
-
-```bash
-rdc repo admin ownership my-project --uid 1000
-```
-
-> **Ettevaatus:** `7111` on kõikjal kasutatav universaalne Rediacc UID (see vastab devcontaineri pilti põimitud `rediacc` kasutajale). Seda tuleks `--uid` abil üle kirjutada ainult selleks, et tagada ühilduvus konkreetse välise UID-ga omistatud failidega. See **ei** ole migratsioonisihtmärk. Uued hoidlad peaksid säilitama vaikeväärtuse.
-
-## Samm 4: Seadistage oma Rediaccfile
-
-Looge `Rediaccfile` projekti juures. See Bash-skript määratleb, kuidas teie teenused käivitatakse ja peatatakse.
+Projekti juurkataloogi `Rediaccfile` määrab, kuidas teenused käivituvad ja peatuvad.
 
 ```bash
 #!/bin/bash
@@ -119,191 +97,36 @@ down() {
 }
 ```
 
-Kaks elutsüklifunktsiooni:
+Kasuta käsku `renet compose --`, mis on masinas töötava Rediacci agendi käsk, mitte kunagi `docker compose` ega `sudo docker`. Ümbris lisab hostivõrgu, teenusepõhised aadressid ja teenuste avastamise, millele hoidlad toetuvad, ning paljas `docker compose` lükatakse valideerimisel tagasi. `sudo` kaotab ka `DOCKER_HOST`, mis saadab konteinerid süsteemi deemonile. Elutsükli üksikasjad on lehel [Teenused](/et/docs/services).
 
-| Funktsioon | Eesmärk | Tõrke käitumine |
-|----------|---------|----------------|
-| `up()` | Käivita teenused | Juure tõrge on kriitiline; alamkausta tõrked logitakse ja jätkuvad |
-| `down()` | Peata teenused | Parima pingutusega: proovib alati kõiki |
+## 5. Compose-faili kohandamine
 
-> **Oluline:** Kasutage oma Rediaccfile'is alati `renet compose --` asemel `docker compose`. `renet compose` ümbris jõustab hosti võrguse, CRIU kontrollpunkti/taastamise võimalused, IP eraldamise ja renet-poxy nõutud teenuse tuvastamise. `docker compose` otsene kasutamine möödub kõigist neist ja lükatakse valideerimise ajal tagasi.
->
-> Ärge kasutage ka `sudo docker`, `sudo` lähtestab keskkonna muutujad sealhulgas `DOCKER_HOST`, mis põhjustab konteinerite loomist süsteemi Dockeri deemonis hoidla eraldatud deemoni asemel. Rediaccfile funktsioonid töötavad juba piisavate privileegidega.
+Eemalda `ports:` vastendused ja `network_mode` ning ühenda teenused nime järgi. Üksikasjad ja enne-pärast näide on lehel [Compose-failide migreerimine](/et/docs/migration-compose).
 
-Vt täpseid üksikasju Rediaccfile'ide, mitme teenuse paigutuste ja täitmise järjekorra kohta [Teenustest](/en/docs/services).
-
-## Samm 5: Konfigureerige teenuse võrk
-
-Rediacc käitab eraldatud Dockeri deemoni hoidla kohta. Teenused kasutavad `network_mode: host` ja seovad unikaalsete loopback-IP-dega, et nad saaksid kasutada standardporte ilma hoidlate vaheliste konfliktideta.
-
-### docker-compose.yml kohandamine
-
-**Enne (traditsiooniline):**
-
-```yaml
-services:
-  postgres:
-    image: postgres:16
-    ports:
-      - "5432:5432"
-    volumes:
-      - ./data/postgres:/var/lib/postgresql/data
-    environment:
-      POSTGRES_PASSWORD: secret
-
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-
-  app:
-    image: my-app:latest
-    ports:
-      - "8080:8080"
-    environment:
-      DATABASE_URL: postgresql://postgres:secret@postgres:5432/mydb
-      REDIS_URL: redis://redis:6379
-```
-
-**Pärast (Rediacc):**
-
-```yaml
-services:
-  postgres:
-    image: postgres:16
-    volumes:
-      - ./data/postgres:/var/lib/postgresql/data
-    environment:
-      POSTGRES_PASSWORD: secret
-
-  redis:
-    image: redis:7-alpine
-
-  app:
-    image: my-app:latest
-    environment:
-      DATABASE_URL: postgresql://postgres:secret@postgres:5432/mydb
-      REDIS_URL: redis://redis:6379
-      LISTEN_ADDR: 0.0.0.0:8080
-```
-
-Peamised muutused:
-
-1. **Eemaldage `ports:` vastendused** -- `renet compose` kasutab hosti võrgustamist ja eemaldab portide vastendused automaatselt
-2. **Eemaldage `network_mode: host`** -- `renet compose` lisab selle teie eest
-3. **Taaskäivituspoliitikat on ohutu hoida** -- renet eemaldab need automaatselt CRIU ühilduvuse jaoks ja marsruuteri valvekoer taastab peatunud konteinerid automaatselt
-4. **Kasutage teenuse nimesid teenusetevaheliste ühenduste jaoks** (nt `postgres`, `redis`) -- renet sisestab iga teenuse nime lahendatava hostinimena. Ärge manustage ühendusstringe, mis salvestatakse andmebaasidesse või konfiguratsioonifailidesse, tooreid IP-sid; kasutage selle asemel teenuse nime, et hargnemise eraldus püsiks
-5. **Sidumine on automaatne** -- tuum kirjutab `bind()` ümber õigele loopback-IP-le. Teenused saavad kasutada `0.0.0.0` või `localhost`
-
-`{SERVICE}_IP` muutujad on endiselt saadaval, kui vajate neid, kuid sõnaselge sidumine ei ole enam vajalik. Sidumine toimub automaatselt. Nimetamise konventsioon: suurtähtedega, sidekriipsud asendatud alljoontega, järelliide `_IP`. Näiteks `listmonk-app` saab `LISTMONK_APP_IP`.
-
-Vt IP eraldamise ja `.rediacc.json` üksikasju [Teenuse võrgust](/en/docs/services#service-networking-rediaccjson).
-
-## Samm 6: Käivitage teenused
-
-Ühendage hoidla (kui pole veel ühendatud) ja käivitage kõik teenused:
+## 6. Teenuste käivitamine
 
 ```bash
 rdc repo up my-project
-```
-
-See teeb järgmist:
-1. Ühendab krüpteeritud hoidla
-2. Käivitab eraldatud Dockeri deemoni
-3. Genereerib automaatselt `.rediacc.json` koos teenuse IP eraldamistega
-4. Käivitab `up()` kõikidest Rediaccfile'idest
-
-Kontrollige, et teie konteinerid töötavad:
-
-```bash
 rdc machine status server-1 --containers
 ```
 
-## Samm 7: Lubage autostart (valikuline)
+`repo up` haagib hoidla, käivitab selle Dockeri deemoni ja täidab Rediaccfile'ide `up()`. Teenuste automaatseks käivitamiseks pärast serveri taaskäivitust käivita `rdc repo admin autostart enable my-project`, mis salvestab serverisse võtme, nii et igaüks, kellel on juurõigused, saab hoidla haakida. Vaata [Automaatkäivitus alglaadimisel](/et/docs/services-autostart).
 
-Vaikimisi tuleb hoidlad pärast serveri taaskäivitamist käsitsi ühendada ja käivitada. Lubage autostart, et teie teenused käivituksid automaatselt:
+## Andmebaasid ja sõltuvused
 
-```bash
-rdc repo admin autostart enable my-project
-```
+Andmebaasiga projektide puhul, näiteks WordPress koos MariaDB-ga või API koos Redisega, lae failid üles, käivita `repo up`, et konteinerid loovad oma andmekataloogid, ja käivita seejärel omandi parandus. Juba andmeid sisaldav andmebaas peatatakse lähtemasinas enne selle failide kopeerimist või kolitakse selle enda tõmmisetööriistaga. Jäta `node_modules` üleslaadimisel vahele ja paigalda sõltuvused funktsioonis `up()`.
 
-Teilt küsitakse hoidla paroolifraasi.
+## Probleemide lahendamine
 
-> **Turvamärkus:** Autostart salvestab serverile LUKS-võtmefaili. Igaüks, kellel on juurjuurdepääs, saab hoidla ühendada ilma paroolifraasita. Vt üksikasju [Autostardist](/en/docs/services#autostart-on-boot).
+| Sümptom | Parandus |
+|---------|-----|
+| Luba keelatud pärast üleslaadimist | Käivita `rdc repo admin ownership my-project` |
+| Konteiner lakkas pärast omandi parandust töötamast | Peata käsuga `rdc repo down`, kustuta selle konteineri andmekataloog ja käivita `rdc repo up`; konteiner loob selle uuesti |
+| Konteiner ei käivitu | Loe `rdc repo logs my-project -c <container>` ja kinnita, et teenus käivitati käsuga `renet compose` |
 
-## Levinud migratsioonistsenaariumid
+## Seotud
 
-### WordPress / PHP koos andmebaasiga
-
-```
-my-wordpress/
-├── Rediaccfile
-├── docker-compose.yml
-├── app/                    # WordPress failid (UID 33 töötades)
-├── database/data/          # MariaDB andmed (UID 999 töötades)
-└── wp-content/uploads/     # Kasutaja üleslaadimised
-```
-
-1. Laadige üles oma projekti failid
-2. Käivitage esmalt teenused (`rdc repo up`), et konteinerid loovad oma andmekaustad
-3. Käivitage omandiõiguse parandus, MariaDB ja rakenduste andmekaustad jäetakse automaatselt vahele
-
-### Node.js / Python koos Redisega
-
-```
-my-api/
-├── Rediaccfile
-├── docker-compose.yml
-├── src/                    # Rakenduse lähtetekst
-├── node_modules/           # Sõltuvused
-└── redis-data/             # Redise püsimine (UID 999 töötades)
-```
-
-1. Laadige projekt üles (kaaluge `node_modules` välistamist ja tõmbamist `up()` funktsioonis)
-2. Käivitage omandiõiguse parandus pärast konteinerite käivitamist
-
-### Kohandatud Dockeri projekt
-
-Mis tahes Dockeri teenustega projekti jaoks:
-
-1. Laadige projekti failid üles
-2. Kohandage `docker-compose.yml` (vt Samm 5)
-3. Looge `Rediaccfile` elutsüklifunktsioonidega
-4. Käivitage omandiõiguse parandus
-5. Käivitage teenused
-
-## Tõrkeotsing
-
-### Juurdepääs keelatud pärast üleslaadimist
-
-Failidel on endiselt teie kohalik UID. Käivitage omandiõiguse käsk:
-
-```bash
-rdc repo admin ownership my-project
-```
-
-### Konteiner ei käivitu
-
-Kontrollige, et teenused töötavad ja vaadake nende logid üle:
-
-```bash
-# Kontrollige eraldatud IP-sid
-rdc term connect my-project -c "cat .rediacc.json"
-
-# Kontrollige konteineri logisid
-rdc term connect my-project -c "docker logs <container-name>"
-```
-
-### Pordi konflikt hoidlate vahel
-
-Iga hoidla saab unikaalsed loopback-IP-d ja tuum kirjutab automaatselt `bind()` kutsed õigele IP-le ümber. Portide konfliktid hoidlate vahel ei esine. Kui näete ootamatut käitumist, kontrollige, et teenused on käivitatud `renet compose` kaudu (mitte `docker compose`). **Teistele teenustele** ühendamiseks kasutage teenuse nime (nt `postgres`), mitte toorkeid IP-sid. Teenuse nimed lahenduvad õigesti igas hargnemises.
-
-### Omandiõiguse parandus katkestab konteinerid
-
-Kui käivitasite `rdc repo admin ownership` ja konteiner lakkas töötamast, chown'iti konteineri andmefailid. Peatage konteiner, kustutage selle andmekaust ja taaskäivitage. Konteiner loob selle uuesti:
-
-```bash
-rdc repo down my-project
-# Kustutage konteineri andmekaust (nt database/data)
-rdc repo up my-project
-```
+- [Compose-failide migreerimine](/et/docs/migration-compose)
+- [Teenused](/et/docs/services)
+- [Rediacci reeglid](/et/docs/rules-of-rediacc)
+- [Varundamine ja taastamine](/et/docs/backup-restore)

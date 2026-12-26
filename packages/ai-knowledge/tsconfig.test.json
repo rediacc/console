@@ -1,0 +1,15 @@
+{
+  // Typechecks what tsconfig.json leaves out of the build: the tests under src/__tests__, the card build script and vitest.config.ts. The build config EMITS into dist and excludes them, which left them compiled by no project (check:ci-typecheck-scope-coverage named all seven); vitest transpiles without checking, so a fixture could assert against a shape the code stopped having. The same shape as packages/provisioning/tsconfig.test.json.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    // `.` rather than the build's `./src`: this project also reaches scripts/ and vitest.config.ts, which sit beside src. noEmit means rootDir constrains only which files may be reached.
+    "rootDir": ".",
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["src/**/*.ts", "scripts/**/*.ts", "vitest.config.ts"],
+  "exclude": ["node_modules", "dist"]
+}

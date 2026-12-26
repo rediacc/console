@@ -65,6 +65,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { underRecordDir } from '../lib/record-dirs.js';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 
@@ -89,6 +90,7 @@ const BUILDERS: { file: string; floor: number }[] = [
   { file: '.ci/rediacc_ci/deploy/set_account_worker_secrets.py', floor: 20 },
   { file: '.ci/rediacc_ci/deploy/set_www_worker_secrets.py', floor: 15 },
   { file: '.ci/rediacc_ci/deploy/set_preview_worker_secrets.py', floor: 10 },
+  { file: '.ci/rediacc_ci/deploy/preview_keys.py', floor: 2 },
   { file: '.ci/rediacc_ci/ops/deploy_bench.py', floor: 20 },
 ];
 
@@ -143,7 +145,8 @@ function keysOf(file: string, text: string): string[] {
 
 /** `  KEY: z.` or `  KEY: boolFromEnv` — a declared schema key. */
 // `z$` matters: prettier wraps a long chain, leaving `MIN_CLI_VERSION: z` with the `.string()` on the NEXT line. Requiring `z.` on one line silently dropped that key, so the gate extracted 84 of 85 and the `size < 40` floor is far too low to notice. A one-key loss here is a latent FALSE POSITIVE: the day a builder pushes that name, the gate calls a correct push line undeclared.
-const SCHEMA_KEY = /^\s{2}([A-Z][A-Z0-9_]*):\s*(?:z\.|z$|boolFromEnv)/gm;
+const SCHEMA_KEY =
+  /^\s{2}([A-Z][A-Z0-9_]*):\s*(?:z\.|z$|boolFromEnv|optional(?:Url|Text)Field\b)/gm;
 
 /**
  * Every two-space UPPERCASE key in the schema file, whatever its value looks like.
@@ -357,7 +360,8 @@ try {
     maxBuffer: 64 * 1024 * 1024,
   })
     .split('\0')
-    .filter(Boolean);
+    // The record directories are left out: the `.py` files the effort tuner commits under agent/<session>/ are proposals, never a payload builder. Filtered here rather than by a `:(exclude)` pathspec, which the path trace can only read as the whole tracked name set.
+    .filter((f) => f && !underRecordDir(f));
 } catch (err) {
   console.error(
     `✗ could not list tracked shell and Python sources: \`git ls-files\` failed (${err instanceof Error ? err.message : String(err)}).\n` +

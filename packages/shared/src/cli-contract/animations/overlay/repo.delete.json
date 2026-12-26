@@ -1,0 +1,114 @@
+{
+  "command": "repo delete",
+  "family": "destructive",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "reach",
+      "titleKey": "console.animations.cmd.repo-delete.step.reach.title",
+      "detailKey": "console.animations.cmd.repo-delete.step.reach.detail",
+      "emits": [],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-delete.step.connect.title",
+      "detailKey": "console.animations.cmd.repo-delete.step.connect.detail",
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": []
+    },
+    {
+      "id": "stop",
+      "titleKey": "console.animations.cmd.repo-delete.step.stop.title",
+      "detailKey": "console.animations.cmd.repo-delete.step.stop.detail",
+      "emits": ["docker_stop"],
+      "internal": []
+    },
+    {
+      "id": "unmount",
+      "titleKey": "console.animations.cmd.repo-delete.step.unmount.title",
+      "detailKey": "console.animations.cmd.repo-delete.step.unmount.detail",
+      "emits": ["luks_unmount"],
+      "internal": []
+    },
+    {
+      "id": "erase",
+      "titleKey": "console.animations.cmd.repo-delete.step.erase.title",
+      "detailKey": "console.animations.cmd.repo-delete.step.erase.detail",
+      "emits": ["repo_delete"],
+      "internal": ["repository_delete"]
+    },
+    {
+      "id": "settle",
+      "titleKey": "console.animations.cmd.repo-delete.step.settle.title",
+      "detailKey": "console.animations.cmd.repo-delete.step.settle.detail",
+      "emits": ["step_claim"],
+      "internal": ["settleRepoDelete"]
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "machine": {
+      "from": "machine-state",
+      "path": "repo list -> machine",
+      "required": true
+    },
+    "archiveConfig": {
+      "from": "args",
+      "path": "archive-config"
+    },
+    "purgeBackups": {
+      "from": "args",
+      "path": "purge-backups"
+    },
+    "guid": {
+      "from": "config",
+      "path": "repository.repositoryGuid"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.repo-delete.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-delete.end.failed",
+      "leftBehind": "backend-check",
+      "cleanup": "repo delete {repo}@{machine}"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "docker_stop is emitted only while the repository daemon is running (workflows.go:539), so the stop step is skipped for a stopped repository; the frame draws it as not run, not as done.",
+    "no step for the post-delete cleanup (autostart keyfile, GUID leftovers, per-network systemd units, grants, license blobs, chunk-store state: workflows.go:962-1010, repository_delete.go:192-200): it runs inside the repo_delete window with no event of its own.",
+    "a unit that cannot be removed fails the delete after the image is gone (workflows.go comment on rediacc-docker-<N> units); the failed frame needs left_behind and an error_code to say the image is already erased.",
+    "the confirmation prompt and --dry-run preview are CLI-side (repo-create-delete-teardown.ts:151,167); a proxied run passes -y, so the preview frame needs the dry-run output (dryRun, guid, machine, archiveConfig, purgeBackups) as run_data.",
+    "cancel is none: the delete is not atomic and aborting mid-way would leave a half-torn repository, so no cancel frame is offered; retry converges because delete is idempotent on an absent image."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "private/renet/pkg/orchestration/workflows.go:540",
+      "private/renet/pkg/orchestration/workflows.go:519",
+      "private/renet/pkg/orchestration/workflows.go:949",
+      "packages/cli/src/services/jobs/plans-repo.ts:230",
+      "packages/cli/src/services/jobs/steps-conversions-repo.ts:66",
+      "packages/cli/src/commands/repo-create-delete.ts:541",
+      "packages/cli/src/commands/repo-create-delete-teardown.ts:209"
+    ]
+  }
+}

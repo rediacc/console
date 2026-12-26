@@ -1,0 +1,67 @@
+Zásady prijateľného používania
+Dátum účinnosti: 28. januára 2027
+
+1. Rozsah pôsobnosti
+
+Tieto Zásady prijateľného používania („Zásady“) sa vzťahujú na každého, kto používa Služby spoločnosti Rediacc OÜ („Rediacc“) vrátane CLI, Renet Agent, portálu účtu, API, hosťovaného úložiska záloh a licencie Free. Sú súčasťou Obchodných podmienok <https://www.rediacc.com/sk/terms-of-service> a pojmy, ktoré sú v nich vymedzené, majú tu rovnaký význam. Tieto Zásady sú napísané v angličtine. Preklady slúžia len na uľahčenie. Ak sa preklad líši od anglického znenia, rozhoduje anglické znenie.
+
+Repozitáre bežia na Strojoch, ktoré Rediacc nemá pod kontrolou. Tieto Zásady sa napriek tomu vzťahujú na to, čo je pomocou Služieb nasadené, a Zákazník zodpovedá za každého Oprávneného používateľa a za každú vlastnú automatizáciu v rámci svojho Účtu alebo na svojich Strojoch. Na AI asistenta sa vzťahuje bod 12 Obchodných podmienok.
+
+2. Zakázaný obsah
+
+Služby sa nesmú používať na ukladanie, hosťovanie, šírenie ani spracúvanie:
+
+- materiálu zobrazujúceho sexuálne zneužívanie detí ani obsahu, ktorý sexuálne vykorisťuje alebo ohrozuje maloletých
+- obsahu, ktorý porušuje alebo neoprávnene využíva duševné vlastníctvo, súkromie alebo iné práva iných osôb
+- malvéru, ransomvéru, spyvéru, riadiacich serverov botnetov ani iného kódu určeného na poškodzovanie systémov alebo údajov
+- obsahu, ktorý je protiprávny tam, kde je hosťovaný alebo sprístupňovaný, vrátane teroristického obsahu a nezákonných nenávistných prejavov
+- osobných údajov spracúvaných bez právneho základu
+
+3. Zakázané činnosti
+
+Služby sa nesmú používať na to, aby niekto:
+
+- získal alebo sa pokúsil získať neoprávnený prístup k akémukoľvek systému, sieti, účtu alebo údajom vrátane tých, ktoré patria spoločnosti Rediacc
+- skenoval, preveroval, penetračne alebo záťažovo testoval infraštruktúru spoločnosti Rediacc bez jej predchádzajúceho písomného povolenia
+- spúšťal alebo umožňoval útoky typu odopretie služby alebo prevádzkoval otvorené proxy servery, otvorené poštové relaye alebo anonymizačné služby na zneužívanie
+- rozosielal nevyžiadané hromadné správy (spam) alebo vykonával phishing či podvody
+- ťažil kryptomeny na Platforme alebo na hosťovanom úložisku záloh
+- vydával sa za inú osobu alebo subjekt alebo nepravdivo uvádzal svoje prepojenie s niekým
+- porušoval predpisy o kontrole vývozu alebo sankčné predpisy
+- porušoval akýkoľvek uplatniteľný zákon alebo iný právny predpis
+- zmenil AI asistenta na vysokorizikový systém AI v zmysle aktu EÚ o umelej inteligencii (nariadenie (EÚ) 2024/1689) alebo ho na takýto účel používal, napríklad ako bezpečnostný komponent kritickej infraštruktúry alebo na ovládanie zdravotníckej pomôcky alebo systému, od ktorého priamo závisí život človeka. Bežná správa serverov je dovolená, aj pre nemocnicu alebo prevádzkovateľa takejto infraštruktúry
+- nechal AI asistenta rozhodovať o zamestnaní, úvere, vzdelávaní, poistení alebo verejnej dávke nejakej osoby. Bežná správa serverov a používateľských účtov je dovolená
+- obchádzal otázky, limity alebo politiky AI asistenta alebo spôsobil, že sám odpovie na vlastné žiadosti o schválenie
+- používal Rediacc AI v rozpore s pravidlami používania spoločnosti, ktorá poskytuje model. Text, ktorý prijímate pred prvým použitím Rediacc AI, na tieto pravidlá odkazuje
+- používal AI asistenta na repozitároch, ktorých logy alebo súbory obsahujú osobitné kategórie osobných údajov (napríklad údaje týkajúce sa zdravia) alebo informácie, na ktoré sa vzťahuje profesijné tajomstvo, pokiaľ sme sa na tom písomne nedohodli. Pre Rediacc AI neexistuje výnimka
+
+4. Zneužívanie Platformy a bezplatných balíkov
+
+Zakazuje sa:
+
+- obchádzať alebo sa pokúšať obchádzať overovanie licencií, limity počtu Strojov, limity počtu požiadaviek, limity veľkosti alebo iné technické limity
+- získavať licencie Free alebo Účty vo veľkom, pomocou striedania sieťových adries alebo identifikátorov Strojov alebo inými spôsobmi určenými na obchádzanie limitov licencie Free
+- narúšať Platformu alebo ju neprimerane zaťažovať, prípadne ju používať spôsobom, ktorý zhoršuje službu ostatným
+- ďalej predávať, ďalej šíriť alebo ponúkať Služby tretím stranám ako spravovanú službu bez predchádzajúceho písomného súhlasu spoločnosti Rediacc
+- zdieľať prihlasovacie údaje k Účtu alebo tokeny API mimo Oprávnených používateľov daného Účtu
+- vyhrážať sa našim zamestnancom násilím alebo inou vážnou ujmou alebo ich po upozornení znova obťažovať či hrubo urážať. Po urážke Rediacc ako prvý krok len obmedzí kontakt, napríklad na e-mail, a platenú službu z tohto dôvodu nezastaví. Sťažnosť, kritika, zlá recenzia ani právny nárok k tomu nepatria
+
+5. Bezpečnostný výskum
+
+Bezpečnostný výskum v dobrej viere vítame, ak je nahlásený na contact@rediacc.com <mailto:contact@rediacc.com> s predmetom „Security“, vyhýba sa porušeniam súkromia, ničeniu údajov a zhoršeniu služby a obmedzuje sa na Účty a Stroje, ktoré výskumník vlastní. Rediacc nepostupuje proti výskumu, ktorý tieto podmienky dodržiava.
+
+6. Nahlasovanie porušení
+
+Podozrenie na porušenie týchto Zásad možno nahlásiť na contact@rediacc.com <mailto:contact@rediacc.com> s predmetom „Abuse“. Sťažnosti týkajúce sa autorských práv sa riadia postupom v časti o sťažnostiach týkajúcich sa autorských práv v Obchodných podmienkach <https://www.rediacc.com/sk/terms-of-service>. Oznámenia o nezákonnom obsahu sa vybavujú podľa aktu EÚ o digitálnych službách, ak sa uplatňuje.
+
+7. Presadzovanie
+
+Rediacc môže podozrenia z porušenia prešetriť. Opatreniami sú upozornenie, odstránenie obsahu na Platforme, pozastavenie alebo ukončenie zmluvy a oznámenie protiprávnej činnosti príslušným orgánom. Upozornenie, podmienky, to, čo pokračuje, a to, ako môžete namietať, vyplývajú len z bodu 21 Obchodných podmienok <https://www.rediacc.com/sk/terms-of-service>. Ak Rediacc zasiahne pre váš obsah, oznámi vám, čoho sa to týka a na ako dlho, skutočnosti, či sa na rozhodnutí podieľal program, príslušné pravidlo alebo zákon a ako môžete namietať. Dostanete to najneskôr pri začatí opatrenia, pokiaľ to zákon nezakazuje.
+
+8. Zmeny týchto Zásad
+
+Rediacc môže tieto Zásady aktualizovať postupom pre zmeny podľa Obchodných podmienok <https://www.rediacc.com/sk/terms-of-service>.
+
+Máte otázky?
+
+Ak máte otázky k týmto Zásadám prijateľného používania alebo potrebujete nahlásiť zneužitie, napíšte nám na contact@rediacc.com <mailto:contact@rediacc.com>.

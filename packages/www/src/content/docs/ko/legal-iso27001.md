@@ -1,6 +1,6 @@
 ---
 title: "ISO 27001 준수"
-description: "Rediacc가 암호화, 접근 관리 및 운영 보안에 관한 ISO 27001 정보 보안 통제에 어떻게 매핑되는지 설명합니다."
+description: "Rediacc가 자산 관리, 암호화, 백업, 로깅, 네트워크 보안에 관한 ISO 27001 Annex A 통제와 어떻게 대응하는지."
 category: "Legal"
 tags:
   - compliance
@@ -8,49 +8,84 @@ tags:
 subcategory: frameworks
 order: 5
 language: ko
-sourceHash: "249b81c87ea92b97"
-sourceCommit: "70a4ca883754f1c0a7f4684c9fde02a5a01d3681"
+sourceHash: "28c0b7ed2af46a20"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
-좋습니다. ISO/IEC 27001:2022는 정보 보안 관리 시스템을 위한 국제 표준입니다. ISO/IEC에서 발행한 이 표준은 암호화, 접근 관리, 사건 대응 및 수십 가지 보안 영역에 관한 통제를 다루는 광범위한 문서입니다. 아마도 이미 알고 계실 것입니다. 솔직하게 말하면, Rediacc는 표준의 모든 통제를 다루지 않으며, 그렇게 하지도 않을 것입니다. 다음은 Rediacc가 적용되는 부분에 대한 정직한 매핑입니다. 현재 버전은 ISO/IEC 27001:2022입니다.
+ISO/IEC 27001:2022는 정보 보안 관리 체계(ISMS)에 대한 국제 표준입니다. 참고: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
 
-참고: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001)
+Rediacc는 ISMS의 기술적 통제를 이루는 구성 요소 중 하나입니다. 모든 통제를 다루지는 않으며 조직을 인증해 주지도 않습니다. 아래 표는 Rediacc가 지원하는 통제를 대응시킨 것입니다.
 
-자, Rediacc는 ISMS 내의 기술 통제 계층의 한 구성 요소입니다. 다음 표는 Rediacc의 기능을 관련 부속서 A 통제 도메인에 매핑합니다.
+## Annex A 매핑
 
-## 부속서 A 통제 매핑
+2022년판은 Annex A를 조직, 인력, 물리, 기술 통제로 묶습니다. 아래 항목은 통제 주제를 가리킵니다.
 
-| 통제 도메인 | 통제 | Rediacc 기능 |
-|---------------|---------|-------------------|
-| **A.8**, 자산 관리 | A.8.1 자산 인벤토리 | 각 리포지토리는 고유한 GUID를 가진 별도의 식별 가능한 자산입니다. `rdc machine status <machine> --repositories`는 모든 리포지토리를 크기, 마운트 상태, 컨테이너 수와 함께 나열합니다. |
-| **A.8**, 자산 관리 | A.8.24 암호화 사용 | 모든 리포지토리에 LUKS2 AES-256 필수 암호화 적용. 키 관리: 자격증명은 서버가 아닌 운영자의 로컬 설정에만 저장됩니다. |
-| **A.9**, 접근 제어 | A.9.2 사용자 접근 관리 | SSH 키 인증. IP 바인딩, 팀 범위 지정 및 팀 제거 시 자동 취소 기능이 있는 API 토큰. 이중 인증(TOTP) 지원. |
-| **A.10**, 암호화 | A.10.1 암호화 통제 | 구성 가능한 키 파라미터를 갖춘 LUKS2. 리포지토리당 암호화 자격증명. 모든 원격 전송에 SSH 사용. 설정 저장소는 제로 지식 암호화를 구현합니다. HKDF 키 파생을 사용한 AES-256-GCM, X25519 구성원 키 교환, 즉각적인 취소를 위한 시간 제한 SDK 키. |
-| **A.12**, 운영 보안 | A.12.3 백업 | `rdc repo push/pull`을 사용한 여러 목적지(SSH, S3, B2, Azure, GDrive)로의 암호화 오프사이트 저장. 시점 복구를 위한 CoW 스냅샷. `rdc repo admin validate`로 백업 상태 및 리포지토리 무결성 검증. |
-| **A.12**, 운영 보안 | A.12.4 로깅 및 모니터링 | 70가지 이상의 이벤트 유형(인증, API 토큰, 설정, 라이선싱, 머신 작업). `rdc machine status`를 통한 머신 상태 모니터링. 컨테이너 상태 및 리소스 모니터링. |
-| **A.13**, 통신 보안 | A.13.1 네트워크 보안 관리 | 리포지토리당 Docker 데몬 격리. iptables 규칙이 리포지토리 간 트래픽을 차단합니다. 리포지토리당 루프백 IP 서브넷(/26). 외부 접근을 위한 TLS 종료 역방향 프록시. |
-| **A.14**, 시스템 개발 | A.14.2 개발 보안 | 포크 기반 개발 환경이 프로덕션 데이터 노출 없이 프로덕션 동등성을 제공합니다. Rediaccfile 수명 주기 훅이 클론된 환경에서 자동 데이터 위생 처리를 가능하게 합니다. |
+| 통제 주제 | Rediacc 기능 |
+|---------------|--------------------|
+| 자산 목록 | 각 리포지터리에는 고유한 GUID가 있습니다. `rdc machine status <machine> --repositories`는 머신의 리포지터리를 나열합니다. |
+| 암호화 | 모든 리포지터리는 자체 키로 저장 시 암호화됩니다. 원격 작업은 SSH로 실행됩니다. 구성 저장소는 클라이언트에서 암호화됩니다. |
+| 접근 통제 | SSH 키, IP 바인딩과 팀 범위가 있는 API 토큰, 선택적 2단계 인증. |
+| 백업 | 암호화된 대상으로의 `rdc repo push`와 `rdc repo pull`. `rdc repo admin validate`가 무결성을 검사합니다. [백업 대상](/ko/docs/backup-destinations)을 참고하세요. |
+| 로깅과 모니터링 | 감사 로그는 인증, API 토큰, 구성 저장소, 라이선스, 머신 작업을 기록합니다. `rdc machine status`는 머신 상태를 보여 줍니다. |
+| 네트워크 보안 | 리포지터리마다 Docker 데몬과 네트워크가 하나씩 있어서 리포지터리끼리 통신하지 않습니다. |
+| 보안 개발 | 포크는 프로덕션과 동일한 테스트 환경을 제공합니다. 정제하지 않으면 포크에도 프로덕션 데이터가 그대로 있습니다. |
 
 ## 자산 관리
 
-Rediacc의 리포지토리 모델은 자산 인벤토리 요건을 자연스럽게 지원합니다.
+모든 리포지터리는 독립된 자산입니다.
 
-- 모든 리포지토리는 생성 시 고유한 GUID가 할당됩니다
-- 리포지토리는 머신별로 열거할 수 있습니다(`rdc machine status --repositories`)
-- 각 리포지토리의 암호화 상태, 마운트 상태, 컨테이너 수, 디스크 사용량이 표시됩니다
-- 포크 관계가 클론된 환경의 계보를 추적합니다
+- 생성할 때 GUID가 부여됩니다.
+- `rdc machine status <machine> --repositories`는 머신별 리포지터리를 보여 줍니다.
+- 포크 관계는 복제된 환경이 어디에서 왔는지 기록합니다.
 
 ## 변경 관리
 
-포크-테스트-승격 워크플로는 ISO 27001의 변경 관리 요건과 일치합니다.
+포크 워크플로는 변경 프로세스에 잘 맞습니다.
 
-1. **포크**: 프로덕션 환경의 격리된 복사본 생성
-2. **테스트**: 포크에서 변경 사항 적용 및 검증
-3. **승격**: `rdc repo promote`를 사용하여 포크를 프로덕션으로 교체
-4. **감사**: 모든 작업이 타임스탬프 및 행위자 식별 정보와 함께 기록됩니다
+1. **포크.** `rdc repo fork`가 프로덕션 리포지터리를 복사합니다.
+2. **테스트.** 포크에 변경을 적용하고 검증합니다.
+3. **승격.** `rdc repo promote`가 포크를 프로덕션으로 교체합니다.
+4. **감사.** 감사 로그는 각 작업을 타임스탬프와 수행한 주체와 함께 기록합니다.
 
-## 지속적 개선
+감사 로그는 무엇을 했는지 보여 줄 뿐 변경이 승인되었는지는 보여 주지 않습니다. 승인은 조직 자체의 프로세스에 남습니다.
 
-- 감사 로그 내보내기가 정기적인 보안 검토를 지원합니다
-- 머신 상태 확인(`rdc machine status --system`)이 운영 모니터링을 지원합니다
-- `rdc repo admin validate`가 각 작업 후 백업 상태를 검증합니다
+## 모니터링
+
+- 감사 로그 내보내기는 정기적인 보안 검토를 뒷받침합니다.
+- `rdc machine status <machine> --system`은 머신 상태를 보여 줍니다.
+- `rdc repo admin validate`는 예기치 않은 종료나 백업 후에 리포지터리 무결성을 검증합니다.
+
+## 조직 보안 설정
+
+소유자와 관리자는 포털의 조직 보안 페이지에서 조직 전체에 적용할 이 통제 항목을 설정합니다. 같은 페이지의 규정 준수 내보내기는 각 설정의 현재 값, 보안 레벨별 값, 아래 부속서 A 통제 항목을 함께 보여 주므로 감사인은 내보내기에서 표본을 골라 이 표와 대조할 수 있습니다. [조직 보안](/ko/docs/organization-security)을 참고하세요.
+
+| 설정 | 내보내기 키 | 부속서 A 통제 항목 |
+|---|---|---|
+| 2단계 인증 필수 | `identity.twoFactorRequired` | A.5.17, A.8.5 |
+| 2단계 인증 유예 기간(일) | `identity.twoFactorGraceDays` | A.8.5 |
+| 세션 유휴 시간 제한(분) | `session.idleMinutes` | A.8.5 |
+| 세션 유지 시간(시간) | `session.absoluteHours` | A.8.5 |
+| API 토큰 최대 기간(일) | `token.apiMaxDays` | A.5.17, A.8.5 |
+| API 토큰 만료 필수 | `token.apiExpiryRequired` | A.5.18 |
+| 에이전트 권한 최대 기간(일) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| 무인 실행 구간 최대 시간(시간) | `console.unattendedMaxHours` | A.8.2 |
+| 필수 보안 메일 | `notice.mandatorySecurityMails` | A.8.15 |
+| 초대 도메인 | `membership.inviteDomains` | A.5.16 |
+| 저장소 유휴 잠금 최대 시간(분) | `config.maxIdleLockMinutes` | A.8.5 |
+| 승인 창 최대 시간(분) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
+| 위험 허용 | `config.dangerousAllow` | A.8.2 |
+| 키 변경 후 다시 초대 | `config.reinviteAfterKeyChange` | A.5.18 |
+| 추가 인증 최소 수준 | `config.stepupMinimum` | A.5.17, A.8.5 |
+| AI 모드 비활성화 | `console.aiModesDisabled` | A.8.2 |
+| SSH 패스 유효 기간(일) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| 다른 조직의 저장소 인수 | `repository.takeover` | A.5.15, A.5.18 |
+| 잠금 해제에 패스키 필수 | `config.requirePasskey` | A.8.5 |
+| 별도 승인 키 | `config.requireSeparateApprovalKey` | A.8.2 |
+| 팀 격리 | `config.teamIsolation` | A.5.15 |
+| 보안 담당자 | `notice.securityContact` | A.5.24 |
+
+## 관련 문서
+
+- [규정 준수 개요](/ko/docs/legal-overview)
+- [아키텍처](/ko/docs/architecture)
+- [리포지터리](/ko/docs/repositories)

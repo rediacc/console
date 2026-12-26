@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 import {
   DEFAULT_DATASTORE_PATH,
+  DEFAULT_NETWORK_ID,
   TEST_PASSWORD,
   TEST_TEAM,
   TEST_USER,
-  DEFAULT_NETWORK_ID,
 } from '../src/constants';
 import {
   chunkVerbs,
@@ -92,7 +92,7 @@ const verdict: PrerequisiteVerdict = resolvePrerequisites({
     {
       name: 'VM_WORKERS (at least one worker VM)',
       satisfied: workers.length >= 1,
-      how: 'bring the fleet up: `./rdc.sh ops up --basic` (or `VM_WORKERS="11 12" ./rdc.sh ops up`)',
+      how: 'bring the fleet up: `./rdc.sh --config dev ops up --basic` (or `VM_WORKERS="11 12" ./rdc.sh --config dev ops up`)',
     },
   ],
 });
@@ -424,7 +424,7 @@ test.describe
       test('6. `backup snapshot --dry-run` plans without a session, and writes no state', async () => {
         // The verb landed on 2026-08-14 (`renet backup snapshot`), and `--dry-run` is "plan only: no session, no grant, no upload" (backup_snapshot.go:128), which is what makes this leg runnable HERE: no account server, no credentials, no bytes.
         //
-        // Two honest outcomes, because the plan needs an installed repository licence before it will look at the image (backup_snapshot.go:216): failed — this fleet's repos carry no installed licence. The record must SAY so. stored — a licensed fleet: the plan really ran and reports what WOULD move. Both are asserted specifically. What both must share
+        // Two honest outcomes, because the plan needs an installed repository licence before it will look at the image (backup_snapshot.go:216): failed — this fleet's repos carry no installed licence. The record must SAY so. planned — a licensed fleet: the plan really ran and reports what WOULD move. Both are asserted specifically. What both must share
         // is the part that matters: a dry run moves nothing and leaves nothing behind.
         const result = await runner.executeViaBridge(
           `sudo renet ${chunkVerbs().run} --dry-run --repo "${REPO_GUID}" --datastore "${DS}"`
@@ -448,8 +448,10 @@ test.describe
           expect(record.reason ?? '').toMatch(/licen[cs]e/i);
           expect(result.code, 'a failed repository must carry a non-zero exit').toBe(1);
         } else {
-          expect(record.status, 'a dry run can only plan or fail here').toBe('stored');
-          expect(record.snapshotId, 'a planned snapshot with no id').toBeTruthy();
+          expect(record.status, 'a dry run can only plan or fail here').toBe('planned');
+          expect(record.snapshotId ?? '', 'a dry run stores nothing, so it names no snapshot').toBe(
+            ''
+          );
           expect(record.cellBytes ?? 0, 'the plan recorded no geometry').toBeGreaterThan(0);
           expect(result.code).toBe(0);
         }

@@ -25,13 +25,19 @@ import itertools
 import os
 import re
 import shlex
+import shutil
 import stat
+import tempfile
 import tokenize
 import zipfile
 from typing import Any
 
 from rediacc_hooks import commit_policy, hookio, shellscan
-from rediacc_hooks.guards import _repo_scope
+from rediacc_hooks.guards import _git_target, _repo_scope, tables
+from rediacc_hooks.lib.source_escape import SOURCE_ESCAPE
+from rediacc_hooks.lib.source_escape import decode_escape as _decode_escape
+
+__getattr__ = tables("block_worktree_add", "EDGE_CASES")
 
 CHAIN = "pre-bash"
 ORDER = 28
@@ -183,21 +189,93 @@ def _in_this_checkout(here):
     return os.path.normpath(here) == root or os.path.normpath(here).startswith(root + os.sep)
 
 
+# A PROGRAM WHOSE FILE NAME IS LITERAL IS NOT GIT (#e262d96e). Measured 2026-12-09: with run.sh edited, every `./run.sh` call was refused as "git", `./run.sh worktree commit` included. The hook reads an edited run.sh as a shell script, and its `exec "$ROOT_DIR/.ci/media/media-entry.sh" "$@"` was judged as git, since the name holds `$ROOT_DIR`; `"$@"` is a verb the walk cannot know, and the whole file "could spell" the phrase from the `worktree` in one comment and the `move` in another, 50 lines apart. A name whose last `/` part holds no expansion, in front of a directory that stays one word, runs that file whatever the directory expands to, the same file a literal path runs, and a literal `/x/media-entry.sh` was never judged as git. A last part holding `$`, a backquote, a glob or brace mark (`$D/$G`, `$D/gi?`, `$D/{git,x}`) is still unknown, and one that is `git` is git.
+NAME_PART_UNKNOWN = ("$", "`", "\0", "*", "?", "[", "{")
+# THE DIRECTORY MUST NOT SPLIT EITHER (review 8be36133.1). The literal last part names the file run only when the directory in front of it stays one word: unquoted, `$D/x worktree add y` with D holding `git -C .` runs `git -C ./x worktree add y`, `$(cat d)/x` splits the same way, and a brace or glob can make several words of it (`{,a/}git` is `git a/git`). So the rule holds only when every unquoted piece of the directory, as typed, is plain text; a quoted one (`"$ROOT_DIR/.ci/x.sh"`, `"$D"/x`) cannot split and keeps it. The typed word is found by lexing the command line the run was walked from, a quoted payload (`bash -c '...'`) included; a name typed once with an unquoted expansion is read as splitting, and one typed nowhere (the walk resolved it from a known value) keeps the plain reading.
+DIRECTORY_SPLITS = ("$", "`", "*", "?", "[", "{", "}")
+
+
+def _name_words(src, name, depth=0):
+    """Every word of the shell text `src` whose quote-removed text is `name`, inside a substitution or a quoted payload (`bash -c '...'`, 4 levels down) too. The name's own word is not lexed again: `"$D/x"` alone would read as unquoted."""
+    found, stack = [], list(shellscan._Lexer(src).tokens())
+    while stack:
+        item = stack.pop()
+        if isinstance(item, shellscan._Word):
+            if shellscan._word_value(item) == name:
+                found.append(item)
+                continue
+            stack.extend(item.parts)
+        elif isinstance(item, shellscan._Part):
+            stack.extend((item.sub if isinstance(item.sub, list) else []) + item.parts)
+            if item.kind in ("sq", "dq") and depth < 4 and name in item.value:
+                found.extend(_name_words(item.value, name, depth + 1))
+    return found
+
+
+def _directory_may_split(word):
+    """Could the typed `word`'s text in front of its last `/` split or glob? Only an unquoted piece can: an expansion, or a mark in plain text."""
+    cut, at = shellscan._word_value(word).rfind("/"), 0
+    for part in word.parts:
+        if at >= cut:
+            break
+        if part.kind not in ("lit", "sq", "dq", "esc", "ansi") or (
+            part.kind == "lit" and any(m in part.raw[: cut - at] for m in DIRECTORY_SPLITS)
+        ):
+            return True
+        at += len(part.value)
+    return False
+
+
+def _binds_dollar_zero(cmd):
+    """Does a shell in `cmd` run a `-c` payload, which binds `$0` to the word after it (review f8f468d7.1)?"""
+
+    # The run name resolves through the walk's assigned values as `_may_be_git` does (review 16813b0d.1); a name still holding an expansion (a variable read inside a function body) may be a shell, so it is judged as one.
+    def is_shell(r):
+        name = _with_assigned_values(r, r.name)
+        return shellscan._base(name) in shellscan.SHELL_NAMES or _repo_scope.unknown_word(name)
+
+    return any(
+        is_shell(r) and shellscan._shell_payload(list(r.argv))[0] == "c"
+        for r in shellscan.every_run(cmd)
+    )
+
+
+def _may_be_git(run_, cmd=None):
+    """Is `run_` a git run, or one whose program name the walk cannot know? `W=$(echo git); $W worktree add x` and `"$G" worktree add x` ran with rc 0 while only a literal or resolved `git` was walked (#91fcb384), so a name holding an unresolved expansion is judged as git by every walk that reads git runs, unless its last path part is literal and not `git` and its directory cannot split (#e262d96e, review 8be36133.1). A name typed nowhere on the line (the walk resolved it from a known value) keeps the plain reading."""
+    if run_.name.rsplit("/", 1)[-1] == "git":
+        return True
+    # A script re-running itself through the memory-cap wrapper (`"$0" "$@"`, run.sh) names its own path; only a `-c` payload binds `$0` to a word of its caller's choosing.
+    lw = run_.name == "$0" and "lease_weight" in (run_.via or ())
+    if lw and cmd is not None and not _binds_dollar_zero(cmd):
+        return False
+    name = _with_assigned_values(run_, run_.name)
+    _head, slash, last = name.rpartition("/")
+    if slash and last and not any(mark in last for mark in NAME_PART_UNKNOWN):
+        words = _name_words(run_.command, run_.name) if run_.command else []
+        if not words:
+            return last == "git" or _repo_scope.unknown_word(name)
+        if any(_directory_may_split(w) for w in words):
+            return True
+        return last == "git"
+    return _repo_scope.unknown_word(name)
+
+
 def runs_lease_verb(cmd):
     """Does `cmd` run a `git worktree` verb in LEASE_VERBS that names a lease tree? Judged by run, so an `echo` or a commit message naming the command is an argument and stays allowed."""
     names = None
     for run_ in shellscan.every_run(cmd):
-        if run_.name.rsplit("/", 1)[-1] != "git":
+        if not _may_be_git(run_, cmd):
             continue
         # A variable the walk knows a literal for is the word bash runs (#3dc774ff): `w=worktree; git $w remove .claude/worktrees/x` and `v=remove; git worktree $v ...` ran with rc 0 before.
         argv = [_with_assigned_values(run_, w) for w in run_.argv]
-        at, where = shellscan._git_verb_at(argv)
+        at, _ = shellscan._git_verb_at(argv)
         if at is None or argv[at] != "worktree":
             continue
         args = argv[at + 1 :]
         if not args or args[0] not in LEASE_VERBS:
             continue
-        here = os.path.join(run_.cwd or "", where)
+        # Each `-C` is a chdir(2), so a `<link>/..` lands where the kernel steps (`_git_target.place`).
+        here = _git_target.place(run_.cwd or "", argv[:at])
         if LEASE_PATH.search(os.path.normpath(here or ".")):
             return True
         if names is None:
@@ -248,16 +326,16 @@ def runs_landing_verb(cmd, base, landings, same_store=None):
     if not landings:
         return False
     for run_ in shellscan.every_run(cmd):
-        if run_.name.rsplit("/", 1)[-1] != "git":
+        if not _may_be_git(run_, cmd):
             continue
         argv = [_with_assigned_values(run_, w) for w in run_.argv]
-        at, where = shellscan._git_verb_at(argv)
+        at, _ = shellscan._git_verb_at(argv)
         if at is None or argv[at] != "worktree":
             continue
         args = argv[at + 1 :]
         if not args or args[0] not in LEASE_VERBS:
             continue
-        here = os.path.join(base, run_.cwd or "", where)
+        here = _git_target.place(_git_target.land(base, run_.cwd or ""), argv[:at])
         # git also takes its repository from GIT_DIR / GIT_COMMON_DIR / GIT_WORK_TREE and --git-dir / --work-tree (an assignment, an export earlier in the command, or an option), which `here` cannot see; a command naming any of them is not placed elsewhere, so the bare-name refusal applies (review c6f3f605.1).
         redirected = bool(_GIT_REPO_REDIRECT.search(cmd))
         bare = same_store is None or redirected or same_store(here)
@@ -276,7 +354,7 @@ _git_aliases = _repo_scope.git_aliases
 def runs_worktree_add(cmd, depth=0):
     """Does `cmd` run `git worktree add` through a word bash expands: a known variable, an alias the run sets, or a verb whose value the walk cannot know beside text that names the phrase?"""
     for run_ in shellscan.every_run(cmd):
-        if run_.name.rsplit("/", 1)[-1] != "git":
+        if not _may_be_git(run_, cmd):
             continue
         argv = [_with_assigned_values(run_, w) for w in run_.argv]
         at, _ = shellscan._git_verb_at(argv)
@@ -295,7 +373,10 @@ def runs_worktree_add(cmd, depth=0):
             if words:
                 verb, rest = words[0], words[1:] + rest
         if _unknown_word(verb):
-            if _could_spell(cmd):
+            # The git arm doubts an unknown verb beside `add` or `create` anywhere. A lease verb (`move`, `lock`, ...) anywhere is evidence only for a run that forwards its caller's words (`exec "$TOOL" "$@"`), runs inside a lease, or whose own words name a lease tree the way the lease arm reads them (#5bf7c67f: an edited lease_weight.py was refused for its docstring, `move` in one sentence and `./run.sh worktree proof` in another, around a backtick substitution read as a git run).
+            if _could_spell(cmd, lease=False) or (
+                _could_spell(cmd) and _lease_evidence(run_, [*argv[:at], verb, *rest], at)
+            ):
                 return True
             continue
         if verb != "worktree" or not rest:
@@ -623,12 +704,14 @@ def _stdin_ctx(redirs=(), upstream=None, outer=()):
     return (tuple(redirs), upstream, tuple(outer))
 
 
-def interpreter_programs(cmd, depth=0, files=None, stdin=()):
+def interpreter_programs(cmd, depth=0, files=None, stdin=(), captured=None, consumed=False):
     """Every `(family, program text)` `cmd` hands an interpreter: `python3 -c`, `node -e`, `perl -e`, `ruby -e`, and each of them reading a heredoc, a here-string or a piped `cat`/`echo` as its program.
 
     It walks the same token structure `shellscan._analyse` walks (subshells, brace groups, pipelines, `$(...)`, the prefix commands `_strip_prefixes` drops), and descends into a shell's own payload (`sh -c`, `bash <<EOF`, `eval`), because `sh -c "python3 - <<EOF ..."` is the same program one level down. `_Run` records argv but not redirects, which is why this cannot read `_analyse(cmd).runs` alone: a heredoc is a redirect.
 
     A group's stdin (`{ ...; } < f`, `(...) <<EOF`, `cat f | { ...; }`) is the stdin of the first command of each pipeline inside it, and a shell's stdin (`git show | sh -c 'python3 -'`) is the stdin `stdin` hands the first commands of its payload. When `files` is a list, each `(family, kind, value)` a stdin program reads that is not text the command line holds is appended to it, `family` being "shell" for a shell reading its script on stdin: `("file", word)` for a file, read by `_redirect_verdict`, and `("unread", producer)` for a source the hook cannot read.
+
+    When `captured` is a set, the text of every program whose output another command may read is added to it (`_output_read`): one inside a command substitution, one piped into a stage that is not a plain text filter (TEXT_FILTERS), and every program of a payload whose own output is read that way (`consumed`).
     """
     out: list[tuple[str, str]] = []
     if depth > MAX_PROGRAM_DEPTH or cmd == "":
@@ -728,13 +811,17 @@ def interpreter_programs(cmd, depth=0, files=None, stdin=()):
         if stage[0] != "cmd":
             return [("unread", "a subshell or brace group")]
         own = [t for t in stage[1] if isinstance(t, shellscan._Redir)]
-        words, _ = shellscan._strip_prefixes(
-            [t for t in stage[1] if isinstance(t, shellscan._Word)]
-        )
+        all_words = [t for t in stage[1] if isinstance(t, shellscan._Word)]
+        words, _ = shellscan._strip_prefixes(all_words)
         if not words:
             return []
+        # An `env` in front may clear the environment the name is looked up in, which `_plain_name` reads off a run record the feeder lacks (review 926f23c4.2).
+        env_prefixed = any(
+            shellscan._word_value(w) == "env" for w in all_words[: len(all_words) - len(words)]
+        )
         argv = [shellscan._word_value(w) for w in words]
-        feeder = argv[0].rsplit("/", 1)[-1]
+        # A feeder is read by its name only when the name is plain (`_plain_name`): `./bin/echo x | python3` runs whatever that file prints (review d55f205c.1 sweep).
+        feeder = argv[0] if not env_prefixed and _plain_name(argv[0], cmd) else ""
         if feeder in ("echo", "printf"):
             args = argv[1:]
             while args and feeder == "echo" and re.match(r"^-[neE]+$", args[0]):
@@ -756,14 +843,19 @@ def interpreter_programs(cmd, depth=0, files=None, stdin=()):
             return got + stdin_sources(own, up, level + 1, piped=reads_stdin or not names)
         return [("unread", "`%s`" % _shorten(" ".join(argv)))]
 
-    def take(family, ctx_own, ctx, evaluated=False):
+    def found(family, code, used):
+        out.append((family, code))
+        if used and captured is not None:
+            captured.add(code)
+
+    def take(family, ctx_own, ctx, evaluated=False, used=True):
         """Read what a stdin program reads. `evaluated` is an inline program's stdin (`_evaluates_stdin`), whose text may be run as code or as a command line, so it is judged as both."""
         for kind, value in stdin_sources(ctx_own, ctx):
             if kind == "text":
                 if family == "shell":
-                    out.extend(interpreter_programs(value, depth + 1, files))
+                    out.extend(interpreter_programs(value, depth + 1, files, (), captured, used))
                 else:
-                    out.append((family, value))
+                    found(family, value, used)
                     if evaluated:
                         out.append(("shell", value))
             elif files is not None:
@@ -772,16 +864,16 @@ def interpreter_programs(cmd, depth=0, files=None, stdin=()):
     def words_subs(parts):
         for part in parts:
             if part.sub is not None:
-                walk(shellscan._parse(part.sub), _stdin_ctx())
+                walk(shellscan._parse(part.sub), _stdin_ctx(), True)
             if part.parts:
                 words_subs(part.parts)
 
-    def element(stage, ctx):
+    def element(stage, ctx, used):
         if stage[0] in ("sub", "brace"):
             own = [
                 t for t in (stage[2] if len(stage) > 2 else []) if isinstance(t, shellscan._Redir)
             ]
-            walk(stage[1], _stdin_ctx(own + list(ctx[0]), ctx[1], ctx[2]))
+            walk(stage[1], _stdin_ctx(own + list(ctx[0]), ctx[1], ctx[2]), used)
             return
         words = [t for t in stage[1] if isinstance(t, shellscan._Word)]
         own = [t for t in stage[1] if isinstance(t, shellscan._Redir)]
@@ -797,28 +889,34 @@ def interpreter_programs(cmd, depth=0, files=None, stdin=()):
         if program is not None:
             family, mode, code = program
             if mode == "c" and code is not None:
-                out.append((family, code))
+                found(family, code, used)
                 if family != "shell" and _evaluates_stdin(family, code):
-                    take(family, own, ctx, evaluated=True)
+                    take(family, own, ctx, evaluated=True, used=used)
             elif mode == "stdin":
-                take(family, own, ctx)
+                take(family, own, ctx, used=used)
         elif base in shellscan.SHELL_NAMES:
             mode, payload = shellscan._shell_payload(argv)
             if mode == "c" and payload is not None:
-                out.extend(interpreter_programs(payload, depth + 1, files, stdin_sources(own, ctx)))
+                out.extend(
+                    interpreter_programs(
+                        payload, depth + 1, files, stdin_sources(own, ctx), captured, used
+                    )
+                )
             elif mode == "stdin":
-                take("shell", own, ctx)
+                take("shell", own, ctx, used=used)
         elif base == "eval":
             out.extend(
-                interpreter_programs(" ".join(argv), depth + 1, files, stdin_sources(own, ctx))
+                interpreter_programs(
+                    " ".join(argv), depth + 1, files, stdin_sources(own, ctx), captured, used
+                )
             )
         else:
             # A LAUNCHER'S COMMAND (#503f0ba8): `find . -exec python3 -c '...' \;` and `npx -c '...'` hand an interpreter its program one level down, so the launched command is walked as a command line of its own, quoted back so its program text stays one word.
             for how, launched in shellscan._launched(base, argv):
                 src = launched if how == "text" else shellscan._quote_argv(launched)
-                out.extend(interpreter_programs(src, depth + 1, files))
+                out.extend(interpreter_programs(src, depth + 1, files, (), captured, used))
 
-    def walk(items, ctx):
+    def walk(items, ctx, used):
         for item in items:
             if item[0] == "sep":
                 continue
@@ -826,11 +924,35 @@ def interpreter_programs(cmd, depth=0, files=None, stdin=()):
             prev = ctx
             for pos, stage in enumerate(stages):
                 here = ctx if pos == 0 else _stdin_ctx((), (stages[pos - 1], prev))
-                element(stage, here)
+                element(stage, here, used or _output_read(stages[pos + 1 :]))
                 prev = here
 
-    walk(tree, _stdin_ctx((), None, stdin))
+    walk(tree, _stdin_ctx((), None, stdin), consumed)
     return out
+
+
+# WHERE A PROGRAM'S OUTPUT GOES DECIDES WHETHER ITS STRINGS ARE COMMANDS (#97a7d5cc). A program's output a command substitution captures, or a pipe hands to a shell, `xargs`, `awk` or any stage that may run it, can be a command line, so `_program_verdict` reads such a program's strings as commands whatever it calls. Only a stage in TEXT_FILTERS, with no substitution in its words, passes text on as text; `sort` (`--compress-program`), `tee` (`>(...)`), `sed` (`e`) and `awk` (`system`) can each run it and are left out.
+TEXT_FILTERS = frozenset(
+    ("head", "tail", "wc", "cut", "uniq", "grep", "egrep", "fgrep", "tr", "column", "nl", "fold", "tac", "rev", "cat")
+)  # fmt: skip
+
+
+def _has_sub(parts):
+    return any(part.sub is not None or _has_sub(part.parts) for part in parts)
+
+
+def _output_read(later):
+    """May a stage in `later`, the pipeline stages after a program, read its output as anything but text?"""
+    for stage in later:
+        if stage[0] != "cmd":
+            return True
+        words = [t for t in stage[1] if isinstance(t, shellscan._Word)]
+        if any(_has_sub(word.parts) for word in words):
+            return True
+        words, _ = shellscan._strip_prefixes(words)
+        if not words or shellscan._word_value(words[0]).rsplit("/", 1)[-1] not in TEXT_FILTERS:
+            return True
+    return False
 
 
 def _shorten(text, limit=80):
@@ -866,7 +988,7 @@ def _joined(seq):
 #
 # NO QUESTION OF WHETHER THE FILE CAN RUN ANYTHING. An earlier reading allowed a file that mentioned the phrase when a deny list of exec primitives, dynamic reaches and code-running modules found no way for it to run a command. Every round of review found a stdlib road the list missed (`operator.methodcaller("system", ...)(os)`, `timeit.timeit`, `doctest`, `zipimport`, `functools.partial`), so the list could not be completed and the guard failed open on whatever it lacked. A test that cannot be completed is not a guard.
 #
-# THE COST, stated: a script that only lists the phrase as data (a guard's own test table) is refused while it is untracked or differs from HEAD. A tracked script unchanged from HEAD is reviewed code and is not read at all (`shellscan._tracked_unchanged`), so the repository's own test files still run; an edited one is read again, and the operator's `!` prefix runs it. OUT OF REACH: a script that spells neither word, building `worktree`, `add` or `create` from pieces at run time.
+# THE COST, stated: a script that only lists the phrase as data (a guard's own test table) is refused while it is untracked or differs from HEAD. A tracked script unchanged from HEAD is reviewed code and is not read at all (`shellscan._tracked_unchanged`), so the repository's own test files still run; an edited one is read again, and the operator's `!` prefix runs it. An edited Python test whose every worktree add runs in a temp repo it made is the one narrowing (#b3b88a0a, `_without_temp_repo_adds`). OUT OF REACH: a script that spells neither word, building `worktree`, `add` or `create` from pieces at run time.
 PHRASE_VERB = re.compile(r"(?<![a-z])(?:add|create)(?![a-z])")
 # Quotes and backslashes go before the search, so an adjacent-literal split (`'work''tree'`, `"a""dd"`, `work\tree`) reads as the word it spells.
 PHRASE_NOISE = re.compile(r"[\"'`\\]")
@@ -883,23 +1005,28 @@ def _names_phrase(text):
 # `git worktree add`, `['worktree', 'add']`, `"worktree" + " add"`, `printf "git %s add" worktree` (reversed), `block_worktree_add` all match, and `worktree gc ... --add` does not. The cost, stated: a script that keeps the two words apart (`W = "worktree"` and later `[git, W, "add"]`) is no longer refused on its text; it is still judged as a `-c` program is (`_code_verdict`), which folds a built string.
 INVOCATION_VERBS = ("add", "create")
 LEASE_INVOCATION_VERBS = ("add", "create", "remove", "move", "prune", "lock", "unlock")
+# A NAME JOINED BY `_` IS EVIDENCE ONLY WHERE A NAME IS ALL THE HOOK HAS (#91fcb384). The default reading joins across `_`, so a script path the hook cannot resolve (`python3 $G/test-block_worktree_add.py`) and a script's own text keep a joined name as evidence. Over a whole command line beside a `$`-path script (`words=True`) an identifier is not an invocation: a name holding `_` is a program or script name far more often than the subcommand after `worktree` (the sanctioned verbs and the lease verbs hold none), so it is read as one word, and `worklist.py --review-mark ... 'the review read ... block_worktree_add ...'` behind a `$W` path, after an earlier write in the same command, was refused as unjudgeable on 2026-12-07 for the guard's own name in prose.
 _SEP = r"[^a-z0-9]{0,16}"
+_WORD_SEP = r"[^a-z0-9_]{0,16}"
 
 
-def _invocation_rx(verbs):
-    verb = r"(?<![a-z0-9])(?:%s)(?![a-z0-9])" % "|".join(verbs)
+def _invocation_rx(verbs, word="a-z0-9", sep=_SEP):
+    verb = r"(?<![%s])(?:%s)(?![%s])" % (word, "|".join(verbs), word)
     return re.compile(
-        r"(?<![a-z0-9])worktree%s%s|%s%sworktree(?![a-z0-9])" % (_SEP, verb, verb, _SEP)
+        r"(?<![%s])worktree%s%s|%s%sworktree(?![%s])" % (word, sep, verb, verb, sep, word)
     )
 
 
 INVOCATION = _invocation_rx(INVOCATION_VERBS)
 LEASE_INVOCATION = _invocation_rx(LEASE_INVOCATION_VERBS)
+LEASE_INVOCATION_WORDS = _invocation_rx(LEASE_INVOCATION_VERBS, "a-z0-9_", _WORD_SEP)
 
 
-def _spells_invocation(text, lease=False):
-    """Does `text` hold `worktree` beside a judged verb (`add`/`create`, or with `lease` the lease verbs too), the shape an invocation has? The refusal test the script and unjudgeable arms apply."""
+def _spells_invocation(text, lease=False, words=False):
+    """Does `text` hold `worktree` beside a judged verb (`add`/`create`, or with `lease` the lease verbs too), the shape an invocation has? The refusal test the script and unjudgeable arms apply. With `words` (the lease verbs implied) `_` is a word character, so an identifier holding both words is not the shape."""
     bare = PHRASE_NOISE.sub("", text).lower()
+    if words:
+        return bool(LEASE_INVOCATION_WORDS.search(bare))
     return bool((LEASE_INVOCATION if lease else INVOCATION).search(bare))
 
 
@@ -921,75 +1048,268 @@ def _mask_file_names(text):
     )
 
 
-# The word after `bash`/`sh` options that is the script it runs: what `shellscan._shell_payload` calls a "file" operand.
-SHELL_VALUE_LONG = ("--rcfile", "--init-file")
-SOURCE_WORDS = (".", "source")
+# A SCRIPT THE SAME COMMAND REWRITES IS NOT THE SCRIPT ON DISK (#30cffe10). The hook reads a script before the command runs, so an earlier clause that rewrites it ran whatever it wrote: measured at 74314c2fd9, `sed -i ... s.sh; bash s.sh`, `perl -pi`, `python3 -c 'open("s.sh","w")...'`, `node -e`, `awk ... > s.sh`, `tee s.sh < f`, `cp "$X" s.sh`, `x=$(printf 'git worktree %s x' add); echo "$x" > s.sh` and an unquoted heredoc holding a substitution were each rc 0 when the command did not itself spell the verb, and a lease writer got through the same way. So such a run is refused, naming the clause, whatever the command's words: the write and the run go in two Bash calls, and the second is judged on the file as written.
+# A write whose bytes the walk knows exactly (`shellscan._written_scripts` holds its text: a quoted heredoc, a literal printf or echo, a copy of a readable file) is still judged on those bytes, the operator-ruled appended heredoc (#a43284ad) included; an append is judged on the disk text with the appended text after it, since `printf 'git $W add x' >> s.sh` completes a `W=worktree` the disk holds. Every other write the walk records (`shellscan.write_records`: in place, a tool's output option, `git checkout`, a Python write call, a truncate, a word it cannot expand) counts, as does an inline program (`-c`, `-e`) whose text names the script's file name and a program or script run with the script's path among its arguments. OUT OF REACH, stated: a program that writes the script without being told its name (`./gen.sh; bash out.sh`), and a script that rewrites itself.
+_KNOWN_WRITES = frozenset(("redirect", "append", "tee", "copy"))
+_NOT_REWRITES = frozenset(("unread", "remove"))
+
+# AN INSTALLED TOOL RUN BY PATH IS NOT A SCRIPT A FILE-LIST FORMAT PRODUCES (2026-12-15). `F="a.py b.py"; .ci/cache/toolchain/uv-tools/bin/ruff format -- $F; .ci/cache/toolchain/uv-tools/bin/ruff check -- $F` was refused as a rewrite: `$F` is a word the walk cannot expand, its pattern matches every path, so the second run's program, the ruff binary, read as a file the formatter may have rewritten.
+# THE EXEMPTION NAMES ITS WRITERS, IT DOES NOT NAME THE DANGEROUS ONES (review c3eb787c.1). The first form skipped a compiled program for any writer outside a list of byte placers, so `tee -- $F < payload`, `sed -i ... $F` or `truncate -s0 $F` could put text over the binary and its later run went unread: the bytes the hook reads are the disk's before the command runs. Now a compiled program on disk is skipped only for a write by one of SOURCE_FORMATTERS, handed the word as a plain argument (not a redirect target, not the value of an output option). A formatter rewrites a file only when it parses as its own language, which a compiled program never does, so it cannot put new bytes at that path. Every other writer of the word, a redirect, `tee`, an in-place edit, `truncate`, `dd`, a copy, keeps the refusal, and each earlier clause is judged on its own record, so one such clause anywhere before the run refuses it.
+SOURCE_FORMATTERS = frozenset(
+    (
+        "ruff", "black", "isort", "yapf", "autopep8", "prettier", "biome", "gofmt",
+        "goimports", "rustfmt", "shfmt", "clang-format",
+    )
+)  # fmt: skip
+# Every spelling of an output option a formatter may take (review d55f205c.2): `-o FILE`, an attached `-oFILE` and any short cluster opening with `o`, `--output`/`--out` with `-file`/`-dir` or `file`/`dir` joined, each with or without `=FILE`. `--output-format` names a report shape, not a path.
+OUTPUT_OPTION = re.compile(r"^(?:-o.*|--out(?:put)?(?:-?(?:file|dir))?(?:=.*)?)$")
+# The value an option word carries attached: after the `=` of a long option, after the letter of a short one.
+OPTION_VALUE = re.compile(r"^(?:--[\w-]+=|-[oOtT])(.+)$", re.DOTALL)
 
 
-def _shell_operand(argv):
-    k = 0
-    while k < len(argv):
-        arg = argv[k]
-        if arg in ("--", "-"):
-            k += 1
-            break
-        if arg.startswith("--"):
-            k += 2 if arg in SHELL_VALUE_LONG else 1
+def _word_pattern(word):
+    """A full-match pattern for `word`, each part the walk could not expand matching anything, and a relative word allowed to end a longer path (`shellscan.unknown_pattern`)."""
+    return shellscan.unknown_pattern(word)
+
+
+# THE FORMATTER IS THE PINNED ONE, NOT ANY PROGRAM OF THAT NAME (review d55f205c.1). The first form trusted the writer's basename, so `./tools/ruff format -- $F` or a `$HOME/bin/ruff` was read as a source formatter and a compiled program at `$F` went unread while that program could write any bytes over it. Now the writer is trusted only when it IS the repository's pinned toolchain binary: a typed path, resolved against the run's directory with every symlink followed, must equal `<root>/.ci/cache/toolchain/uv-tools/bin/<name>` resolved the same way, and a bare name must be the one PATH finds, resolved to that same file. FAILS CLOSED: a run whose directory the walk cannot read, a command with a clause that may change PATH (`shellscan.plain_name`), or one that clears the environment, or defines a function, alias or `hash -p` entry of the name. `<root>` is this guard's own checkout and the session's project directory, both outside the command's reach.
+TOOLCHAIN_BIN = os.path.join(".ci", "cache", "toolchain", "uv-tools", "bin")
+GUARD_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+
+
+def _pinned_tools(name):
+    """The resolved files `<root>/TOOLCHAIN_BIN/<name>` names under this guard's checkout and the session's project directory, each an existing regular file."""
+    out = set()
+    for root in (GUARD_ROOT, _session_value("CLAUDE_PROJECT_DIR")):
+        if not root:
             continue
-        if len(arg) > 1 and arg[0] in "-+":
-            k += 2 if ("o" in arg[1:] or "O" in arg[1:]) else 1
+        entry = os.path.join(root, TOOLCHAIN_BIN, name)
+        path = os.path.realpath(entry)
+        # The pinned build is the link `uv tool install` leaves in the bin directory, into a tool environment that carries `uv-receipt.toml`; a plain file put at the bin path is no installed tool (review 926f23c4.1). The cache is untracked, so git tracking cannot be asked.
+        if (
+            os.path.isfile(path)
+            and path != os.path.abspath(entry)
+            and os.path.isfile(
+                os.path.join(os.path.dirname(os.path.dirname(path)), "uv-receipt.toml")
+            )
+        ):
+            out.add(path)
+    return out
+
+
+def _pinned_formatter(run_, cmd, cwd):
+    """Is `run_` a run of the repository's pinned build of one of SOURCE_FORMATTERS?"""
+    name = run_.name
+    base = name.rsplit("/", 1)[-1]
+    if base not in SOURCE_FORMATTERS or "\0" in name:
+        return False
+    pinned = _pinned_tools(base)
+    if not pinned:
+        return False
+    if "/" in name:
+        directory = shellscan._run_directory(run_, cwd)
+        if directory is None:
+            return False
+        return os.path.realpath(os.path.join(directory, os.path.expanduser(name))) in pinned
+    if not _plain_name(name, cmd, run_):
+        return False
+    found = shutil.which(base)
+    return bool(found) and os.path.realpath(found) in pinned
+
+
+# A trust that reads a command by its name holds only when the lookup of that name is left alone (review d55f205c.1 and its sweep); shellscan holds the one rule.
+_plain_name = shellscan.plain_name
+
+
+def _installed_program(target, rec, cmd, cwd):
+    """Whether `target` is a program on disk that the write `rec` leaves doing what it did: the word is a plain argument of a run of the pinned build of one of SOURCE_FORMATTERS (`_pinned_formatter`) that names no output option, and `target` is compiled, which no formatter can rewrite, or Python source under `ruff format` (`shellscan.reformats_python`)."""
+    if rec.word_index is None or not _pinned_formatter(rec.run, cmd, cwd):
+        return False
+    if any(OUTPUT_OPTION.match(word) for word in (*rec.run.argv, *(rec.run.xargv or ()))):
+        return False
+    try:
+        if not os.path.isfile(target):
+            return False
+        with open(target, "rb") as handle:
+            return _binary(head := handle.read(512)) or shellscan.reformats_python(
+                rec.run, target, head
+            )
+    except OSError:
+        return False
+
+
+def _clause(run_):
+    return _shorten(shlex.join([run_.name, *run_.argv]), 60)
+
+
+def _known_writer(run_, cmd):
+    """Does `run_` put out bytes `shellscan.writer_text` reads exactly? An `echo` or `printf` prints its own words; a `cat` or `tee` prints its stdin, which is known only when every source of it is a heredoc or here-string. `writer_text` reads a `< file` stdin as empty and a pipeline producer by its words, so `tee s.sh < f` and `curl u | tee s.sh` were recorded as known text (#30cffe10). `shellscan.writer_text` names the writer by its basename, so a program typed by path (`./bin/printf`) or a name the command shadows is none of them (review d55f205c.1 sweep, `_plain_name`)."""
+    if not _plain_name(run_.name, cmd, run_):
+        return False
+    base = shellscan._base(run_.name)
+    if base in ("echo", "printf"):
+        return True
+    stages = run_.feed_stages
+    return bool(stages) and all(stage.kind == "data" for stage in stages)
+
+
+def _open_only(cmd):
+    """The redirect targets of `cmd` opened only by `<>`, which opens a file without truncating it: a program read through such a descriptor (`python3 - 0<&3 3<>p.py`) is the disk's bytes, read as they are."""
+    redirects = shellscan.analysis_redirects(shellscan._analyse(cmd))
+    return {t for op, t in redirects if op == "<>"} - {t for op, t in redirects if op != "<>"}
+
+
+LEASE_WEIGHT_TAIL = os.path.join(".ci", "rediacc_ci", "dev", "lease_weight.py")
+
+
+def _repo_lease_weight(path):
+    """Is `path` the repository's own memory-cap wrapper, tracked and unchanged (review f8f468d7.3)? A script that only shares its name is judged like any other."""
+    try:
+        return path.endswith(os.sep + LEASE_WEIGHT_TAIL) and shellscan._tracked_unchanged(path)
+    except OSError:
+        return False
+
+
+def _earlier_rewrite(run_, targets, cmd, cwd, depth=0):
+    """`(clause, appended)` for the script `run_` runs from one of `targets` (with `run_` None, a file some run of `cmd` reads on stdin, every run counted): `clause` names the first earlier run of `cmd` that may write it with bytes the walk does not know (None when none does), and `appended` says an earlier run appends to it, so the bytes that run are the disk's text followed by what `shellscan._written_scripts` recorded.
+
+    Only the typed command (`depth` 0) is refused for a rewrite: inside a script the hook already read, a write and a run of another file are that script's own run-time work, the edge every built string sits on, and refusing them refused every edited script that stages a temp file (the edited-router rows)."""
+    runs = list(shellscan.every_run(cmd))
+    idx = len(runs) if run_ is None else next((i for i, r in enumerate(runs) if r is run_), None)
+    if not idx:
+        return None, False
+    earlier = runs[:idx]
+    targets = [t for t in dict.fromkeys(targets) if t]
+    if not targets:
+        return None, False
+    written = shellscan._written_scripts(cmd, run_, cwd)
+    names = {os.path.basename(t) for t in targets}
+    appended = False
+    clause = None
+    # The base `shellscan._script_path` resolves the targets against when the event names no directory.
+    records = shellscan.write_records(cmd, cwd or os.getcwd())
+    # A word the walk cannot expand is a possible landing only where the run writes at all: a redirect target (`word_index` None) or a word of a run with a write the tables name. A word of a command they do not list (`[[ -z "${X:-}" ]]`) is not one, and a redirect writes its own target only (#a2b0b46a: `./rdc.sh repo down $c > $G/d-$c.log; ./rdc.sh ...` read `$c` as a landing for rdc.sh).
+    writers = {
+        id(rec.run)
+        for rec in records
+        if rec.how not in _NOT_REWRITES and rec.how != "unknown" and rec.word_index is not None
+    }
+    open_only = _open_only(cmd)
+    for rec in records:
+        if not any(rec.run is r for r in earlier) or rec.how in _NOT_REWRITES:
             continue
-        break
-    return argv[k] if k < len(argv) else None
-
-
-def _noexec(argv):
-    """Does a shell's option list turn on `noexec` (`bash -n x.sh`, `-xn`, `-o noexec`) before its operand? Such a shell parses its script and runs none of it, `set +n` inside included, so it is a syntax check, not a run (#bfe569ca). Options are walked as `_shell_operand` walks them, and the LAST setting wins: `bash -n +n x.sh` and `-o noexec +o noexec` run the script (measured, bash 5.3.9). `-i` does not undo it for a script operand: `bash -in x.sh`, `-i -n` and `-i -o noexec` ran nothing in the same measurement (review 02425af7.1)."""
-    on = False
-    k = 0
-    while k < len(argv):
-        arg = argv[k]
-        if arg in ("--", "-"):
-            break
-        if arg.startswith("--"):
-            k += 2 if arg in SHELL_VALUE_LONG else 1
+        if rec.how == "redirect" and rec.word in open_only:
             continue
-        if len(arg) > 1 and arg[0] in "-+":
-            flags = arg[1:]
-            if "n" in flags:
-                on = arg[0] == "-"
-            takes = "o" in flags or "O" in flags
-            if "o" in flags and k + 1 < len(argv) and argv[k + 1] == "noexec":
-                on = arg[0] == "-"
-            k += 2 if takes else 1
+        if rec.how == "unknown":
+            if not rec.word or (rec.word_index is not None and id(rec.run) not in writers):
+                continue
+            # The pieces between the markers are the literal text, each marker any text (#a43284ad): `$D/other.txt` is `(?:.*/)?.*/other\.txt`, which no `run.sh` matches. A relative word may land under any directory, so the pattern may also end a longer path.
+            pattern = _word_pattern(rec.word)
+            if not any(
+                (re.fullmatch(pattern, t) or re.fullmatch(pattern, os.path.basename(t)))
+                and not _installed_program(t, rec, cmd, cwd or os.getcwd())
+                for t in targets
+            ):
+                continue
+            clause = clause or _clause(rec.run)
             continue
-        break
-    return on
+        if rec.path not in targets or _installed_program(rec.path, rec, cmd, cwd or os.getcwd()):
+            continue
+        if (
+            rec.how in _KNOWN_WRITES
+            and written.get(rec.path) is not None
+            and (rec.how == "copy" or _known_writer(rec.run, cmd))
+        ):
+            appended = appended or rec.append or rec.how == "append"
+            continue
+        clause = clause or _clause(rec.run)
+    # An option's attached value is a landing the records leave out (review d55f205c.2): `write_records` reads no `--outfile=$F` or `-o$F` word of a writing run, so a run of what that value names keeps the refusal.
+    for prior in earlier:
+        if clause or id(prior) not in writers:
+            continue
+        for word in prior.xargv or prior.argv:
+            value = OPTION_VALUE.match(word)
+            if value is None:
+                continue
+            pattern = _word_pattern(os.path.join(prior.cwd or "", value.group(1)))
+            typed = _word_pattern(value.group(1))
+            if any(re.fullmatch(pattern, t) or re.fullmatch(typed, t) for t in targets):
+                clause = _clause(prior)
+                break
+    if depth:
+        return None, appended
+    if clause:
+        return clause, False
+    for prior in earlier:
+        text, kind = shellscan.interpreter_program(prior, cmd, cwd)
+        if kind == "inline" and text and any(n in text for n in names):
+            return _clause(prior), False
+        own = shellscan.script_target(prior, cwd, cmd)
+        operand = shellscan.script_operand(prior, cmd, cwd)
+        # The memory-cap wrapper names the command it launches in its own argv, which is that command's run to judge, not a rewrite of it; a `$L/...` path to it is read with the value the command gives L (#a2b0b46a).
+        known = _with_session_values(cmd, _with_assigned_values(prior, operand or ""))
+        if (
+            own in (None, *targets)
+            or _pinned_formatter(prior, cmd, cwd or os.getcwd())  # its writes are records, above
+            or _repo_lease_weight(own)
+            or _repo_lease_weight(shellscan._script_path(known, prior.cwd, cwd))
+        ):
+            continue
+        # RUNNING A SCRIPT IS NOT WRITING IT (2026-12-17). The earlier run's own script operand is the program it runs, not a path it is handed, so it leaves `words`, once from the typed argv and once from the expanded one (`xargv` repeats it): `python3 .claude/hooks/stop/wl_wake.py X & python3 "$R"/.claude/hooks/stop/wl_wake.py Y` read the first run's operand as a path passed to a writer, since a spelling the hook cannot expand resolves apart from the literal one (`own` is the literal path, `targets` the unexpanded one; `$CLAUDE_PROJECT_DIR` does the same where the hook's environment lacks it). A second copy of the path among its arguments still counts, and the real writes (a redirect, `tee`, a copy, an in-place edit, an inline or stdin program naming the file) are refused above.
+        # A WRAPPER BY A PATH THE HOOK CANNOT EXPAND STILL LAUNCHES (#a43284ad, 2026-12-21). With its root in a variable the command fills at run time (`L=$PWD; python3 $L/.ci/rediacc_ci/dev/lease_weight.py --heavy $L npx tsx t.test.ts > o.txt; grep x o.txt`), `_repo_lease_weight` cannot find the wrapper on disk, so the command it starts, `t.test.ts` included, read as paths handed to a writer and the run of that test as a rewrite of it. The walk already opens that launch by the wrapper's path suffix and judges the launched run on its own, so the launched words leave `words`; the wrapper's own options and root stay. A wrapper whose path the hook can resolve is judged as before: the repository's own is skipped above, and an untracked or edited file of that name keeps its whole argv.
+        unknown_wrapper = "$" in known or shellscan._UNRESOLVED in known
+        words = []
+        for typed in (prior.argv, prior.xargv or ()):
+            argv = list(typed)
+            start = shellscan._lease_weight_start(prior.name, argv) if unknown_wrapper else None
+            if start is not None:
+                argv = argv[: start[0]]
+            if operand in argv:
+                argv.remove(operand)
+            words += argv
+        if any(os.path.basename(w) in names for w in words if "/" in w or w in names):
+            if _reviewed_reader(own, words, names):
+                continue
+            return _clause(prior), False
+    return None, appended
 
 
-def _shell_script_path(run_, cmd, cwd):
-    """The script a shell run reads by path: `bash x.sh`, `source x.sh`, `. x.sh`, or `./x.sh` run directly whose shebang names no interpreter `shellscan.interpreter_program` reads (a shell, or none). None for anything else."""
-    base = run_.name.rsplit("/", 1)[-1]
-    argv = list(run_.argv)
-    if base.startswith(shellscan.INTERPRETER_NAMES):
-        return None
-    if base in shellscan.SHELL_NAMES:
-        if _noexec(argv):
-            return None
-        return _shell_operand(argv) if shellscan._shell_payload(argv)[0] == "file" else None
-    if base in SOURCE_WORDS:
-        return argv[0] if argv else None
-    if "/" in run_.name and shellscan.shebang_interpreter(run_, cwd, cmd) is None:
-        return run_.name
+# A CHECKER HANDED A SCRIPT IS NOT ITS WRITER (#97a7d5cc). Every argument of an earlier script run counted as an output, so `python3 .ci/scripts/quality/check_prose_style.py check x.ts && npx tsx x.ts` was refused as a rewrite of x.ts (measured 2026-12-19). A script tracked and unchanged from HEAD is reviewed code, the trust this guard already gives it to run anything unread, so handed the path with no word that asks for a write (WRITE_WORD: an in-place, output or fix option, a write subcommand) it is read as a reader. An untracked or edited program, or one asked to write (`check_prose_style.py reflow --write x.ts`), is still a possible writer, and a redirect, `tee`, a copy or an in-place edit is refused above whatever runs it.
+WRITE_WORD = re.compile(
+    r"^(?:-[a-zA-Z]*[iwo][a-zA-Z]*|--(?:write|fix|in-?place|inplace|output|out|apply|update|overwrite|save|dest|target)\b.*"
+    r"|fix|format|fmt|write|rewrite|reflow|apply|update|regen\w*|generate|gen|sync|bump|migrate|edit|patch|replace)$"
+)
+
+
+def _reviewed_reader(own, words, names):
+    """Is the earlier run of the script `own`, handed `words`, a reader of the paths it names: a checker by its name (`check_x.py`, `check-x.ts`) or a script handed only its own path, tracked and unchanged from HEAD, with no word asking it to write? A tracked writer with a positional output is neither (review 4e17e921.1)."""
+    name = os.path.basename(own)
+    handed = {os.path.basename(w) for w in words} & set(names)
+    if not re.match(r"check[-_]", name) and handed != {name}:
+        return False
+    if any(WRITE_WORD.match(word) for word in words):
+        return False
+    return _tracked_unchanged(own)
+
+
+def _with_disk(target, text):
+    """The disk's text of `target` with `text` after it: the bytes a script an earlier run appended `text` to holds when it runs. `text` alone for a file that does not exist yet, and None for one the hook cannot read in full (a pipe, a device, past the size cap), which is a rewrite of unknown bytes."""
+    try:
+        if not os.path.exists(target):
+            return text
+        if os.path.isfile(target) and os.path.getsize(target) <= shellscan._SCRIPT_MAX:
+            with open(target, "rb") as handle:
+                return handle.read().decode("utf-8", "replace") + "\n" + text
+    except OSError:
+        pass
     return None
 
 
 def _shell_script(run_, cmd, cwd):
     """`(text, kind)` for a shell script run by path, read under the rules `shellscan.interpreter_program` reads an interpreter's script by: what an earlier run of the same command wrote into it, else the file on disk, a tracked and unchanged one exempt. A file that does not exist, and a compiled binary, are `(None, None)`. The phrase is searched before git is asked whether the file is tracked, so a script that does not name it costs no `git status`."""
-    path = _shell_script_path(run_, cmd, cwd)
-    if not path:
+    if not shellscan.shell_script_operand(run_, cmd, cwd):
         return None, None
-    target = shellscan._script_path(path, run_.cwd, cwd)
+    target = shellscan.script_target(run_, cwd, cmd)
     written = shellscan._written_scripts(cmd, run_, cwd)
     if target in written:
         return (written[target], "file") if written[target] is not None else (None, "unjudgeable")
@@ -1019,24 +1339,13 @@ def _shell_script(run_, cmd, cwd):
 DESCRIPTOR_PATH = re.compile(r"^/dev/(?:stdin|fd/\d+)$|^/proc/[^/]+/fd/\d+$")
 
 
-def _script_operand(run_, cmd, cwd):
-    """The path `run_` reads its program from: an interpreter's script operand, a shell's script (`_shell_script_path`), or the command word of a run by path. None for anything else."""
-    base = run_.name.rsplit("/", 1)[-1]
-    if base.startswith(shellscan.INTERPRETER_NAMES):
-        kind, value = shellscan.program_parse(base, run_.argv)
-        return value if kind in ("file", "remote") else None
-    if base in shellscan.SHELL_NAMES or base in SOURCE_WORDS:
-        return _shell_script_path(run_, cmd, cwd)
-    return run_.name if "/" in run_.name else None
-
-
 def _binary(head):
     return head.startswith(b"\x7fELF") or b"\0" in head.split(b"\n", 1)[0]
 
 
 def _unread_reason(run_, cmd, cwd):
     """Why the script `run_` runs by path cannot be read in full, or None when it can, is a compiled program, does not exist, is what an earlier run of `cmd` writes (judged by that write), or is tracked and unchanged from HEAD."""
-    path = _script_operand(run_, cmd, cwd)
+    path = shellscan.script_operand(run_, cmd, cwd)
     if not path:
         return None
     # A NUL IN THE PATH FAILS CLOSED (review 0d227c80.1). `os.stat` raises ValueError for it, which escaped this function; the dispatcher counts a crash as no decision, so the run was allowed. Failing open is wrong too: bash cuts a word at its first NUL (`printf '%s|' $'ab\0cd'` prints `ab|`, measured on bash 5.2), so `python3 $'p.py\0x'` runs p.py while the hook would stat a path that names no file. The hook cannot know which file runs, so the run is refused; no script path a person types holds a NUL.
@@ -1053,7 +1362,7 @@ def _unread_reason(run_, cmd, cwd):
         return "a remote module"
     if _reads_stdin_operand(run_):
         return None
-    target = shellscan._script_path(path, run_.cwd, cwd)
+    target = shellscan.script_target(run_, cwd, cmd)
     if target in shellscan._written_scripts(cmd, run_, cwd):
         return None
     interpreter = run_.name.rsplit("/", 1)[-1].startswith(shellscan.INTERPRETER_NAMES)
@@ -1139,12 +1448,21 @@ def _redirect_verdict(family, word, cmd, cwd, depth):
     dirs = {None} | {run_.cwd for run_ in shellscan.every_run(cmd)}
     for run_cwd in sorted(dirs, key=lambda d: d or ""):
         target = shellscan._script_path(word, run_cwd, cwd)
-        if target in written:
-            if written[target] is None:
+        # A file the same command rewrites with bytes the walk cannot read is refused whatever the command's words (#30cffe10, `_earlier_rewrite`).
+        clause, appended = _earlier_rewrite(None, [target], cmd, cwd, depth)
+        if clause:
+            return "rewritten:" + clause
+        if target in written and word not in _open_only(cmd):
+            text = written[target]
+            if text is not None and appended:
+                text = _with_disk(target, text)
+            if text is None:
+                if not depth:
+                    return "rewritten:" + word
                 if _spells_invocation(cmd, lease=True):
                     return "unjudgeable"
             else:
-                verdict = _file_verdict(family, written[target], depth + 1)
+                verdict = _file_verdict(family, text, depth + 1)
                 if verdict:
                     return verdict
         reason, text = _stdin_file(target)
@@ -1263,9 +1581,31 @@ def _filled_sequences(sequences, mentions):
 LEASE_ROOT_TEXT = re.compile(r"\.claude/worktrees(?![\w-])(?:/[^\s'\"`]*)?")
 
 
+# A FLAG, A CONFIG KEY OR A LONGER WORD IS NOT THE SUBCOMMAND (#e1f04bb8). Measured 2026-12-08: running a lease's test-block_destructive_git_restore.py was refused as `git worktree add`, with no worktree verb in the file. Its strings `"git restore --staged --worktree ."`, `"... -c core.worktree=%s ..."` and `"rediacc-worktrees"` each held the substring, and that licensed `_filled_sequences` to fill the unknown `*argv` of its helper `["git", "-C", cwd, *argv]` with `worktree add`. So a mention is `worktree` standing as a word git can read as its subcommand: not after a word character or a `.` (`core.worktree`, `x_worktree`), not as a flag (`--worktree`, `-worktree`), not followed by a word character or `-` (`worktrees`, `worktree-x`). A bare `worktree` word, `"worktree"`, `alias.wt=worktree` and `GIT_CONFIG_VALUE_0=worktree` still are. A source escape is DECODED to the character it spells first (`_decode_escape`, reviews a6d0a620.1 and 8611c2f1.1/.2), so `"git\tworktree\tadd"` and `"\x77orktree"` still name it while `"core\x2eworktree"` reads as the config key it spells; an escape reads exactly as the character it spells, so `"x\x2dworktree"` names it as `"x-worktree"` does. An escaped backslash is decoded as one, so `"\\x77orktree"` is a literal backslash before `x77orktree` and names nothing.
+SUBCOMMAND_WORD = re.compile(r"(?<![\w.])(?<!--)(?<![\s'\"`]-)worktree(?![\w-])")
+# ANOTHER TOOL'S SUBCOMMAND IS NOT GIT'S (#3e6de535). Measured 2026-12-08: an edited scripts/ci-runner/path-trace.ts refused `npx tsx scripts/ci-runner/path-trace.ts --selftest` (rc 2) with no worktree verb in the file. Its message template "re-trace in a lease (./run.sh worktree lease)" was its only `worktree` outside a comment, and it licensed `_filled` to fill the `${fx}` holes of its traced command `git init -q ${fx} && git -C ${fx} ...` with `worktree add`. So a `worktree` that `run.sh` precedes and a plain lowercase word follows in the same text (`./run.sh worktree lease`, `run.sh worktree gc`), a word that is not a git worktree subcommand, names the run.sh verb group, not git's, and is dropped from the mention reading. Nothing else is: `"worktree"`, `"git worktree " + verb`, `worktree ${verb}`, `run.sh worktree ${verb}`, an alias or config value, and a `worktree` no `run.sh` precedes still license the fill, unless the comment or prose reading drops it first.
+GIT_WORKTREE_SUBCOMMANDS = (
+    "add",
+    "create",
+    "list",
+    "lock",
+    "move",
+    "prune",
+    "remove",
+    "repair",
+    "unlock",
+)
+OTHER_TOOL_SUBCOMMAND = re.compile(
+    r"(?<![\w.-])run\.sh[ \t]+worktree[ \t]+(?!(?:%s)(?![\w-]))[a-z][a-z0-9-]*(?![\w$])"
+    % "|".join(GIT_WORKTREE_SUBCOMMANDS)
+)
+
+
 def _mentions_worktree(text):
-    """Does `text` name `worktree` outside a lease path (`.claude/worktrees[/...]`)?"""
-    return "worktree" in LEASE_ROOT_TEXT.sub(" ", text)
+    """Does `text` name `worktree` as a word that can be git's subcommand (`SUBCOMMAND_WORD`), outside a lease path (`.claude/worktrees[/...]`) and outside another tool's subcommand (`OTHER_TOOL_SUBCOMMAND`)?"""
+    bare = " " + SOURCE_ESCAPE.sub(_decode_escape, LEASE_ROOT_TEXT.sub(" ", text))
+    bare = OTHER_TOOL_SUBCOMMAND.sub(" ", bare)
+    return bool(SUBCOMMAND_WORD.search(bare))
 
 
 ESCAPED_SPACE = re.compile(r"\\[nrt]")
@@ -1300,8 +1640,67 @@ def _code_mentions(code):
         return True
 
 
-def _python_verdict(code, depth):
-    """The arm a Python program text trips, or None. Python that does not parse runs nothing, but this module's own reading of a shell word may differ from bash's, so it falls back to the regex reading rather than to an allow."""
+# A PROGRAM THAT CANNOT LAUNCH ANYTHING RUNS NO PATH IT NAMES (#97a7d5cc). Each string of a program is read as a command line, so a path string is a script run by path, and `python3 -c "import ast;ast.parse(open('<f>').read())"` and a heredoc rewriting `<f>` were refused while `<f>` was a dirty file whose name and text spell the phrase (measured 2026-12-19 on this guard's own suite). A string runs only through a launcher in the program or through the program's output, so a program typed at the prompt (`_program_verdict` depth 0) whose output no command reads (`_output_read`) and that names no launcher has its strings judged by `_direct_verdict` alone: a string spelling the verb is still refused, a path is not run.
+# A LAUNCHER IS READ WIDE, as the stdin evaluator list is (`_EVALUATOR`): any of its words, the process starters it does not name (`posix_spawn`, `fork`, asyncio's `create_subprocess_*`, the `help` pager, `breakpointhook`), and any import outside PY_INERT_MODULES or JS_INERT_MODULES, since a module the hook does not read may run what it is handed. OUT OF REACH, stated: a launcher spelled from pieces this text does not hold, the edge every built string sits on.
+PY_LAUNCHERS = re.compile(
+    r"\b(?:posix_spawn\w*|create_subprocess_\w+|startfile|fork\w*|help|pydoc|breakpointhook)\b"
+)
+PY_INERT_MODULES = frozenset(
+    ("ast", "json", "re", "pathlib", "os", "sys", "io", "textwrap", "collections", "itertools", "functools",
+     "string", "math", "hashlib", "base64", "difflib", "tokenize", "token", "keyword", "datetime", "time",
+     "glob", "fnmatch", "shlex", "tempfile", "shutil", "csv", "unicodedata", "pprint", "enum", "dataclasses",
+     "typing", "statistics", "random", "struct", "binascii", "zlib", "gzip", "bz2", "lzma", "codecs", "html",
+     "copy", "heapq", "bisect", "decimal", "fractions", "stat", "errno", "tomllib", "configparser", "linecache")
+)  # fmt: skip
+JS_LAUNCHERS = re.compile(
+    r"\bprocess\s*(?:\[|\.\s*(?:binding|_linkedBinding|dlopen|mainModule)\b)|\bdlopen\b"
+    r"|\bmodule\s*\.\s*(?:constructor|require)\b|\brequire\s*\.\s*(?:main|cache)\b"
+)
+JS_MODULE = re.compile(
+    r"""\b(?:require|import)\s*\(\s*(['"`])([^'"`]*)\1|\bfrom\s*(['"])([^'"]*)\3|\bimport\s*(['"])([^'"]*)\5"""
+)
+JS_INERT_MODULES = frozenset(
+    ("fs", "fs/promises", "path", "os", "util", "url", "assert", "buffer", "events", "string_decoder",
+     "readline", "zlib", "crypto", "querystring")
+)  # fmt: skip
+
+
+def _python_launches(tree, code):
+    """Can the Python program `code` (parsed as `tree`) start a process or run text as code? Errs towards yes."""
+    view = _python_code_view(code)
+    if (
+        _EVALUATOR["python"].search(view)
+        or PY_LAUNCHERS.search(view)
+        or _PY_MODULE_REACH.search(code)
+    ):
+        return True
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                return True
+            names = [node.module or ""]
+        else:
+            continue
+        if any(name.split(".")[0] not in PY_INERT_MODULES for name in names):
+            return True
+    return False
+
+
+def _js_launches(code):
+    """Can the JS-family program `code` start a process or run text as code? Errs towards yes."""
+    if _EVALUATOR["js"].search(code) or JS_LAUNCHERS.search(code):
+        return True
+    for m in JS_MODULE.finditer(code):
+        name = m.group(2) if m.group(2) is not None else (m.group(4) or m.group(6) or "")
+        if name.removeprefix("node:") not in JS_INERT_MODULES:
+            return True
+    return False
+
+
+def _python_verdict(code, depth, free=False):
+    """The arm a Python program text trips, or None. Python that does not parse runs nothing, but this module's own reading of a shell word may differ from bash's, so it falls back to the regex reading rather than to an allow. `free`: no command reads the program's output, so with no launcher its strings run nothing (`_python_launches`)."""
     try:
         tree = ast.parse(code)
         mentions = _code_mentions(code)
@@ -1316,8 +1715,9 @@ def _python_verdict(code, depth):
             strings.append(value)
     sequences = list(_sequences(tree))
     called = set()
+    programs = not free or _python_launches(tree, code)
     for value in dict.fromkeys(strings + folds):
-        verdict = shell_verdict(value, depth)
+        verdict = shell_verdict(value, depth, programs)
         if verdict:
             return verdict
     # A string handed to eval, exec or compile is Python, not shell: judged as a program one level down.
@@ -1332,7 +1732,7 @@ def _python_verdict(code, depth):
         if _adjacent(seq, "worktree", "add"):
             return "git"
         if any(e is not None for e in seq) and len(seq) > 1:
-            verdict = shell_verdict(_joined(seq), depth)
+            verdict = shell_verdict(_joined(seq), depth, programs)
             if verdict:
                 return verdict
     modules = set(strings)
@@ -1380,10 +1780,10 @@ def _text_literals(code, mentions=None):
             yield from _filled(UNKNOWN + built, mentions)
 
 
-def _text_verdict(code, depth, mentions=None):
-    """The arm a program text trips, read by regex: for a node/perl/ruby program, and for Python that `ast` cannot parse. `mentions` is `_text_literals`'s."""
+def _text_verdict(code, depth, mentions=None, programs=True):
+    """The arm a program text trips, read by regex: for a node/perl/ruby program, and for Python that `ast` cannot parse. `mentions` is `_text_literals`'s; `programs` False judges each literal by `_direct_verdict` alone (a program that launches nothing, `_js_launches`)."""
     for literal in _text_literals(code, mentions):
-        verdict = shell_verdict(literal, depth)
+        verdict = shell_verdict(literal, depth, programs)
         if verdict:
             return verdict
     if ARGV_WORKTREE_ADD.search(code):
@@ -1413,16 +1813,20 @@ def _direct_verdict(cmd, base=None):
     return None
 
 
-def _code_verdict(family, code, depth):
+def _code_verdict(family, code, depth, free=False):
+    """The arm the program `code` of `family` trips. `free`: a program typed at the prompt whose output no command reads (#97a7d5cc, `_output_read`)."""
     if family == "python":
-        return _python_verdict(code, depth)
+        return _python_verdict(code, depth, free)
     if family == "shell":
         # `bun exec "<command line>"` runs its operand through Bun's shell, and a program fed to an evaluator on stdin may be one too: either is read as a command line.
         return shell_verdict(code, depth)
     if family in SLASH_FAMILIES:
         # A comment does not license filling a built string's hole with the verb, as `_code_mentions` reads it for Python (#1ecd3fec: check-deps.ts's comment `worktree` filled a `${name}` hole into `worktree add`).
         return _text_verdict(
-            code, depth, _mentions_worktree(_slash_code_text(_mask_file_names(code)))
+            code,
+            depth,
+            _mentions_worktree(_slash_code_text(_mask_file_names(code))),
+            not free or _js_launches(code),
         )
     return _text_verdict(code, depth)
 
@@ -1518,7 +1922,8 @@ PROSE_MARKS = frozenset("=$`{}();|&<>")
 
 def _prose_literal(content):
     """Does a string literal's content read as a sentence that mentions `worktree` and could not be a piece of a git command line? Such a literal is dropped from the script arm's phrase reading (`_code_text`)."""
-    bare = PHRASE_NOISE.sub("", content).lower()
+    # An escape is read as what it spells before the backslashes go (review a6d0a620.1): `\x61dd` is `add`, a judged verb, never the word `x61dd`.
+    bare = PHRASE_NOISE.sub("", SOURCE_ESCAPE.sub(_decode_escape, content)).lower()
     if "worktree" not in bare or PROSE_MARKS & set(bare):
         return False
     words = re.findall(r"[a-z0-9]+", bare)
@@ -1713,11 +2118,109 @@ def _code_text(family, text):
     return text
 
 
+# A SCRIPT IS REFUSED FOR A GIT INVOCATION, NOT FOR TWO WORDS IN ITS CODE (#3a42fe36). The comment-stripped reading refused a script whose code held `worktree` anywhere and `add` or `create` anywhere, and when a scanner cannot place a construct `_code_text` hands back the raw text, comments included. Measured 2026-12-07: an edited scripts/gen/gen-docs.ts gained a TypeScript generic arrow (`<H extends NamerHit>(hits: H[]) => ...`), the JS scanner gave up at its `<`, and the comment "in the index, gone from the worktree" beside the file's `Set.add` calls refused `npx tsx scripts/gen/gen-docs.ts --selftest` until the edit was committed. So the reading now needs what a run of the verb needs: a `worktree` word within GIT_WINDOW characters of a `git` word (either side, so `GIT_CONFIG_VALUE_0=worktree git wt add` counts), whose next word is not a subcommand that is not this arm's (`list`, `prune`, `repair`, and the lease verbs this arm does not judge). `"git worktree " + verb`, `git -c alias.wt=worktree wt add` and `wt(){ git worktree "$@"; }` all keep it; a sentence naming the tree with no `git` beside it, and `["git", "worktree", "list"]`, do not.
+# OUT OF REACH, stated so a green is not read as more: the text arm no longer refuses a script that holds the `git` word more than GIT_WINDOW characters from `worktree` (`G = "git"` at the top, `[G, "-c", "alias.wt=worktree", "wt", "add"]` far below). Such a script is still judged as a `-c` program (`_code_verdict`, which folds a built string), and the adjacent spelling (`_spells_invocation`) is refused wherever it sits.
+GIT_WINDOW = 80
+GIT_WORD = re.compile(r"(?<![a-z0-9])git(?![a-z0-9])")
+WORKTREE_WORD = re.compile(r"(?<![a-z0-9_])worktree(?![a-z0-9_])")
+WORKTREE_NEXT = re.compile(r"[^a-z0-9]{0,16}([a-z0-9_]+)")
+NOT_THIS_ARM = frozenset({"list", "prune", "repair", "remove", "move", "lock", "unlock"})
+
+
+# A `worktree` USED AS A NAME IS NOT A GIT SUBCOMMAND (#b1bc0636). A script with `{ worktree: 1 }`, `const worktree = snap()` or `worktree.add(x)` beside a `git` call held both words within GIT_WINDOW and was refused. A word that a `=`, `.`, `(` or a `:` with a value after it (not prose's `worktree:${NC}`) follows, or a `.` after a name precedes (`snap.worktree`), is a property, a variable, a member or a call, never what follows `git` or an alias value (`["git", "worktree", verb]`, `alias.wt=worktree` and `git worktree add` are followed by a separator, a quote or a verb word, all kept).
+NAME_USE = re.compile(r"\s*(?:[=.(]|:\s*[a-z0-9_\[{])")
+MEMBER_OF = re.compile(r"[\w)\]]\.$")
+
+
+def _runs_git_phrase(text):
+    """Does a script's comment-stripped `text` name the phrase (`_names_phrase`) with a `worktree` word that sits in a git invocation: a `git` word within GIT_WINDOW characters, and no subcommand after it that this arm does not judge?"""
+    if not _names_phrase(text):
+        return False
+    bare = PHRASE_NOISE.sub("", text).lower()
+    for word in WORKTREE_WORD.finditer(bare):
+        if (
+            NAME_USE.match(bare, word.end())
+            or MEMBER_OF.search(bare, max(0, word.start() - 2), word.start())
+            or not GIT_WORD.search(bare, max(0, word.start() - GIT_WINDOW), word.end() + GIT_WINDOW)
+        ):
+            continue
+        after = WORKTREE_NEXT.match(bare, word.end())
+        if after and after.group(1) in NOT_THIS_ARM:
+            continue
+        return True
+    return False
+
+
+# A PROGRAM RUN BY TSX OR NODE IS NOT A SHELL SCRIPT (#5ab1e0bd). Its string and template literals are data until a process spawn takes them, so a ci-runner file holding the string `<main>/.git/rediacc-worktrees/<lease>.json` and a template quoting a backquoted `kill -TERM` command was refused as a git invocation. For the JS family the phrase reading therefore sees only what a spawn is handed: the argument text of each `exec`/`spawn`/`fork`-family call and each `$` tagged template (`_spawn_text`). A file with no spawn capability at all runs nothing, and its text is judged as empty. A call whose first argument is not a literal (`execSync(cmd)`), an aliased import (`execSync as run`), and a capability word held without a recognisable call (`child_process` read dynamically, `Bun`, `Deno`, `execa`, `zx`) keep the whole text in view, so each of those stays refused as before.
+SPAWN_CALL = re.compile(
+    r"(?<![\w$])(?:exec|execSync|execFile|execFileSync|spawn|spawnSync|fork|execa|execaSync)\s*\("
+)
+SPAWN_TAG = re.compile(r"(?<![\w$])\$\s*`")
+SPAWN_ALIAS = re.compile(
+    r"\b(?:exec|execSync|execFile|execFileSync|spawn|spawnSync|fork)\s*(?:\bas\b|:)\s*[\w$]"
+)
+SPAWN_CAPABLE = re.compile(
+    r"child_process|execa|shelljs|\bzx\b|\bBun\b|\bDeno\b|\bsh\s*`|\bimport\s*\(|\brequire\s*\(\s*[^'\"\s]|\beval\b|\bFunction\s*\("
+)
+SPAWN_SPAN = 4000
+SPAWN_LITERAL = re.compile(r"'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"|`(?:[^`\\]|\\.)*`")
+
+
+def _spawn_text(text):
+    """The text a JS-family program hands a process spawn, "" when it holds no spawn capability, or None when the spawns cannot all be read (the whole text stays in view)."""
+    if not (SPAWN_CAPABLE.search(text) or SPAWN_CALL.search(text) or SPAWN_TAG.search(text)):
+        return ""
+    if SPAWN_ALIAS.search(text):
+        return None
+    parts = []
+    for call in SPAWN_CALL.finditer(text):
+        start = call.end()
+        if not re.match(r"\s*(?:\[|['\"`])", text[start:]):
+            return None
+        depth, end = 1, start
+        while end < len(text) and depth and end - start < SPAWN_SPAN:
+            # A parenthesis inside a literal is the literal's text, not the call's close (review ba252d36.1: `spawnSync("sh", ["-c", ") ; git ..."])` kept only the text before it in view).
+            if text[end] in "'\"`":
+                lit = SPAWN_LITERAL.match(text, end)
+                if lit is None:
+                    return None
+                end = lit.end()
+                continue
+            depth += {"(": 1, ")": -1}.get(text[end], 0)
+            end += 1
+        if depth:
+            return None
+        region = text[start:end]
+        # A bare name or a `${` hole in the arguments builds the command from something this reading cannot see (`execFileSync("git", [..., verb, ...])`).
+        if "${" in region or re.search(r"[\w$]", SPAWN_LITERAL.sub("", region)):
+            return None
+        parts.append(region)
+    for tag in SPAWN_TAG.finditer(text):
+        end = text.find("`", tag.end())
+        if end < 0:
+            return None
+        parts.append(text[tag.end() : end])
+    if not parts:
+        return None
+    return "\n".join(parts)
+
+
 def _file_verdict(family, text, depth):
-    """The arm a script run by path trips: "script" when its text spells the invocation (`_spells_invocation`) or names the phrase anywhere outside a comment (`_names_phrase` of `_code_text`), else what the same text trips as a `-c` program (a built string folded, an implicit concatenation `ast` joins, the port's `cmd_create`), or for a shell script as a command line."""
+    """The arm a script run by path trips: "script" when its text spells the invocation (`_spells_invocation`) or names the phrase in a git invocation outside a comment (`_runs_git_phrase` of `_code_text`), else what the same text trips as a `-c` program (a built string folded, an implicit concatenation `ast` joins, the port's `cmd_create`), or for a shell script as a command line."""
+    if family in SLASH_FAMILIES:
+        scoped = _spawn_text(_code_text(family, text))
+        if scoped is not None:
+            text = scoped
     masked = _mask_file_names(text)
-    if _spells_invocation(masked) or _names_phrase(_code_text(family, masked)):
+    if _spells_invocation(masked) or _runs_git_phrase(_code_text(family, masked)):
         return "script"
+    # A JS literal's escape spells its character (review a6d0a620.1): `execSync("git worktree \x61dd x")` runs the verb, so both readings are made again on the decoded text.
+    if family in SLASH_FAMILIES and SOURCE_ESCAPE.search(masked):
+        decoded = SOURCE_ESCAPE.sub(_decode_escape, _code_text(family, masked))
+        if _spells_invocation(SOURCE_ESCAPE.sub(_decode_escape, masked)) or _runs_git_phrase(
+            decoded
+        ):
+            return "script"
     if family == "shell":
         return shell_verdict(text, depth)
     return _code_verdict(family, text, depth)
@@ -1728,8 +2231,9 @@ def _program_verdict(cmd, depth, cwd=None):
     if depth >= MAX_PROGRAM_DEPTH:
         return None
     files: list[tuple[str, str, str]] = []
-    for family, code in interpreter_programs(cmd, files=files):
-        verdict = _code_verdict(family, code, depth + 1)
+    captured: set[str] = set()
+    for family, code in interpreter_programs(cmd, files=files, captured=captured):
+        verdict = _code_verdict(family, code, depth + 1, not depth and code not in captured)
         if verdict:
             return verdict
     for family, kind, value in files:
@@ -1780,32 +2284,506 @@ def _with_session_values(cmd, word):
     return word
 
 
+# A TEST'S OWN TEMP REPO IS NOT THE CHECKOUT (#b3b88a0a). An edited .claude/hooks/stop/test-landclaim.py and test-landing-wiring.py were refused as scripts spelling `worktree add` (measured 2026-12-08, rc 2), though each runs `git worktree add` only inside a repository its fixture built under a temp dir, so a writer could not run an edited test before committing it. A Python test script (`test-*.py`, `test_*.py`) read from disk has each such call blanked before it is judged, when the call's repository is a temp path the script itself made (`_TempFlow`): a helper call `git(<repo>, "worktree", "add", ...)` whose every in-file definition hands its first argument to a `subprocess` spawn as `cwd` and its `*args` to a literal `git` argv, or a spawn `subprocess.run(["git", "-C", <repo>, "worktree", "add", ...])` or one with `cwd=<repo>`. Every other spelling in the file is judged as before, comments included, so one call against the checkout keeps the script refused.
+# A temp path is a `tempfile.mkdtemp`/`TemporaryDirectory` result with no `dir`, its `.name`, a `with ... as` target of one, pytest's `tmp_path` in a `test_*` function, or `/`, `os.path.join`, `str`, `Path`, `realpath`, `.resolve()` of one; a name or attribute is one when every binding of it in the file is. Nothing is admitted when the file names a git redirect (TEMP_REDIRECT_WORDS) or a dynamic binding (TEMP_DYNAMIC), sets TMPDIR/TEMP/TMP to anything but a temp path, or when the command sets one or the hook's own temp dir sits inside the project.
+# OUT OF REACH, stated so a green is not read as more: a run-time path segment (`TOP / name`) that is absolute or climbs out with `..`, and an attribute of a same-named object built in another module.
+TEST_SCRIPT = re.compile(r"^test[-_][\w.-]*\.py$")
+TEMP_MAKERS = ("mkdtemp", "TemporaryDirectory")
+TEMP_WRAPPERS = frozenset(
+    ("str", "os.fspath", "pathlib.Path", "Path", "os.path.realpath", "os.path.abspath")
+)
+TEMP_SPAWNERS = frozenset(
+    "subprocess." + n for n in ("run", "check_output", "check_call", "call", "Popen")
+)
+TEMP_REDIRECT_WORDS = re.compile(
+    r"GIT_DIR|GIT_WORK_TREE|GIT_COMMON_DIR|--git-dir|--work-tree|core\.worktree|tempfile\.tempdir"
+)
+TEMP_DYNAMIC = re.compile(
+    r"(?<![\w.])(?:setattr|exec|eval|globals|locals|vars)\s*\(|__dict__|os\.(?:system|popen|spawn|exec|posix_spawn)"
+)
+TEMP_ENV = frozenset(("TMPDIR", "TEMP", "TMP"))
+# Any spelling of TMPDIR, TEMP or TMP as a name the command may bind (`X=`, `export X`, `read X`, `local X=`) or a default assignment (`${X:=v}`, `${X=v}`, review 2b3fb942.1); a read (`$X`, `${X}`, `${X:-v}`) is none.
+COMMAND_TEMP_ENV = re.compile(r"(?<![\w${])(?:TMPDIR|TEMP|TMP)\b|\$\{(?:TMPDIR|TEMP|TMP):?=")
+
+
+def _dotted(node):
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        base = _dotted(node.value)
+        return base and base + "." + node.attr
+    return None
+
+
+class _TempFlow:
+    """Which expressions of a Python script are a temp path the script made (#b3b88a0a): bindings collected per name (`n:`) and per attribute name (`a:`), grown to a fixpoint where a key is temp when every binding of it is."""
+
+    def __init__(self, tree):
+        self.makers = {"tempfile." + m for m in TEMP_MAKERS}
+        self.classes = set()
+        self.binds: dict[str, list] = {}
+        for node in ast.walk(tree):
+            self._collect(node)
+        self.temp: set[str] = set()
+        grown = True
+        while grown:
+            grown = False
+            for key, values in self.binds.items():
+                if key not in self.temp and all(v == "TEMP" or self.is_temp(v) for v in values):
+                    self.temp.add(key)
+                    grown = True
+
+    def _bind(self, target, value):
+        if isinstance(target, ast.Name):
+            self.binds.setdefault("n:" + target.id, []).append(value)
+        elif isinstance(target, ast.Attribute):
+            self.binds.setdefault("a:" + target.attr, []).append(value)
+        elif isinstance(target, (ast.Tuple, ast.List)):
+            for elt in target.elts:
+                self._bind(elt, None)
+        elif isinstance(target, ast.Starred):
+            self._bind(target.value, None)
+
+    def _collect(self, node):
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                self._bind(target, node.value)
+        elif isinstance(node, (ast.AnnAssign, ast.NamedExpr)) and node.value is not None:
+            self._bind(node.target, node.value)
+        elif isinstance(node, (ast.AugAssign, ast.For, ast.AsyncFor, ast.comprehension)):
+            self._bind(node.target, None)
+        elif isinstance(node, ast.withitem) and node.optional_vars is not None:
+            self._bind(node.optional_vars, ("with", node.context_expr))
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            self.binds.setdefault("n:" + node.name, []).append(None)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                name = (alias.asname or alias.name).split(".")[0]
+                self.binds.setdefault("n:" + name, []).append(None)
+                if (
+                    isinstance(node, ast.ImportFrom)
+                    and node.module == "tempfile"
+                    and alias.name in TEMP_MAKERS
+                ):
+                    self.makers.add(alias.asname or alias.name)
+        elif isinstance(node, ast.ClassDef):
+            self.classes.add(node.name)
+            self.binds.setdefault("n:" + node.name, []).append(None)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            if not isinstance(node, ast.Lambda):
+                self.binds.setdefault("n:" + node.name, []).append(None)
+            test = not isinstance(node, ast.Lambda) and node.name.startswith("test_")
+            params = node.args
+            for arg in (*params.posonlyargs, *params.args, *params.kwonlyargs):
+                temp = test and arg.arg == "tmp_path"
+                self.binds.setdefault("n:" + arg.arg, []).append("TEMP" if temp else None)
+            for star in (params.vararg, params.kwarg):
+                if star is not None:
+                    self.binds.setdefault("n:" + star.arg, []).append(None)
+
+    def _maker(self, node):
+        return (
+            isinstance(node, ast.Call)
+            and _dotted(node.func) in self.makers
+            and len(node.args) < 3
+            and all(k.arg not in ("dir", None) for k in node.keywords)
+        )
+
+    def _object(self, node):
+        """Is `node` `self`, or a name every binding of which builds a class this file defines?"""
+        if not isinstance(node, ast.Name):
+            return False
+        if node.id == "self":
+            return True
+        values = self.binds.get("n:" + node.id) or [None]
+        return all(isinstance(v, ast.Call) and _dotted(v.func) in self.classes for v in values)
+
+    def is_temp(self, node):
+        if isinstance(node, tuple):
+            return self._maker(node[1]) and _dotted(node[1].func).endswith("TemporaryDirectory")
+        if self._maker(node):
+            return True
+        if isinstance(node, ast.Call):
+            name = _dotted(node.func)
+            if name in TEMP_WRAPPERS and len(node.args) == 1 and not node.keywords:
+                return self.is_temp(node.args[0])
+            if name == "os.path.join" and node.args and not node.keywords:
+                return self.is_temp(node.args[0]) and all(map(_temp_segment, node.args[1:]))
+            if (
+                isinstance(node.func, ast.Attribute)
+                and node.func.attr in ("resolve", "absolute")
+                and not node.args
+            ):
+                return self.is_temp(node.func.value)
+            return False
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            return self.is_temp(node.left) and _temp_segment(node.right)
+        if isinstance(node, ast.Attribute):
+            if node.attr == "name" and self.is_temp(node.value):
+                return True
+            return self._object(node.value) and "a:" + node.attr in self.temp
+        if isinstance(node, ast.Name):
+            return "n:" + node.id in self.temp
+        return False
+
+
+def _temp_segment(node):
+    """A path piece joined onto a temp path: a literal that is relative and never climbs, or a run-time value (OUT OF REACH above)."""
+    if isinstance(node, ast.JoinedStr) and node.values:
+        node = node.values[0]
+    if isinstance(node, ast.Constant):
+        return (
+            isinstance(node.value, str)
+            and not node.value.startswith(("/", "~"))
+            and ".." not in node.value.split("/")
+        )
+    return isinstance(node, (ast.Name, ast.Attribute, ast.Subscript, ast.FormattedValue))
+
+
+def _phrase_index(elts):
+    for i in range(len(elts) - 1):
+        a, b = elts[i], elts[i + 1]
+        if (
+            isinstance(a, ast.Constant)
+            and a.value == "worktree"
+            and isinstance(b, ast.Constant)
+            and b.value in INVOCATION_VERBS
+        ):
+            return i
+    return None
+
+
+def _git_argv(node, keep):
+    """Is `node` a literal argv list starting with `git` whose other elements are literal options or what `keep` admits?"""
+    if not isinstance(node, ast.List) or not node.elts:
+        return False
+    first = node.elts[0]
+    if not (isinstance(first, ast.Constant) and first.value == "git"):
+        return False
+    return all(
+        (isinstance(e, ast.Constant) and isinstance(e.value, str) and e.value != "-C") or keep(e)
+        for e in node.elts[1:]
+    )
+
+
+def _git_helper(fn):
+    """Does `fn` run git in its first argument, every spawn it makes a literal `git` argv with its `*args` and `cwd=` that argument, and no other process?"""
+    params = [*fn.args.posonlyargs, *fn.args.args]
+    static = any(_dotted(d) == "staticmethod" for d in fn.decorator_list)
+    if params and params[0].arg in ("self", "cls") and not static:
+        params = params[1:]
+    if not params or fn.args.vararg is None:
+        return False
+    repo, rest = params[0].arg, fn.args.vararg.arg
+
+    def is_rest(e):
+        if not isinstance(e, ast.Starred):
+            return False
+        v: ast.expr | None = e.value
+        if isinstance(v, ast.Call) and _dotted(v.func) == "map" and len(v.args) == 2:
+            v = v.args[1] if _dotted(v.args[0]) == "str" else None
+        return isinstance(v, ast.Name) and v.id == rest
+
+    def is_repo(v):
+        if isinstance(v, ast.Call) and _dotted(v.func) == "str" and len(v.args) == 1:
+            v = v.args[0]
+        return isinstance(v, ast.Name) and v.id == repo
+
+    spawns = 0
+    for node in ast.walk(fn):
+        if isinstance(node, (ast.Assign, ast.AugAssign, ast.AnnAssign, ast.NamedExpr)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            if any(isinstance(t, ast.Name) and t.id == repo for t in targets):
+                return False
+        if isinstance(node, ast.Call) and (_dotted(node.func) or "").startswith("subprocess."):
+            cwd = [k.value for k in node.keywords if k.arg == "cwd"]
+            if not (
+                _dotted(node.func) in TEMP_SPAWNERS
+                and node.args
+                and _git_argv(node.args[0], is_rest)
+                and len(cwd) == 1
+                and is_repo(cwd[0])
+            ):
+                return False
+            spawns += 1
+    return spawns > 0
+
+
+def _temp_repo_call(node, flow, helpers):
+    """Is the call `node` a worktree add whose repository is a temp path the script made?"""
+    i = _phrase_index(node.args)
+    if i is not None:
+        func = node.func
+        if isinstance(func, ast.Attribute) and (
+            flow._object(func.value) or _dotted(func.value) in flow.classes
+        ):
+            name: str | None = func.attr
+        else:
+            name = func.id if isinstance(func, ast.Name) else None
+        defs = helpers.get(name)
+        return (
+            i >= 1
+            and bool(defs)
+            and all(map(_git_helper, defs))
+            and not any(isinstance(a, ast.Starred) for a in node.args[:i])
+            and flow.is_temp(node.args[0])
+        )
+    if _dotted(node.func) not in TEMP_SPAWNERS or not node.args:
+        return False
+    argv = node.args[0]
+    if not isinstance(argv, ast.List) or _phrase_index(argv.elts) is None:
+        return False
+    elts = argv.elts[: _phrase_index(argv.elts)]
+    flags = [j for j, e in enumerate(elts) if isinstance(e, ast.Constant) and e.value == "-C"]
+    if len(flags) > 1 or (flags and flags[0] + 1 >= len(elts)):
+        return False
+    repo = elts[flags[0] + 1] if flags else None
+    head = [e for j, e in enumerate(elts) if not flags or j not in (flags[0], flags[0] + 1)]
+    if not _git_argv(ast.List(elts=head), lambda _e: False):
+        return False
+    if repo is None:
+        cwd = [k.value for k in node.keywords if k.arg == "cwd"]
+        repo = cwd[0] if len(cwd) == 1 else None
+    return repo is not None and flow.is_temp(repo)
+
+
+def _temp_env_kept(tree, flow):
+    """Does every TMPDIR/TEMP/TMP the script sets in its own environment either hold a temp path or run after every temp dir is made? The second holds when each maker call sits in a module-level statement (none in a def or class body) above the first such set: a function can run only after its definition, so a set inside one runs after every maker above it."""
+    late: list[Any] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            late.extend(
+                node.lineno
+                for t in node.targets
+                if isinstance(t, ast.Subscript)
+                and _dotted(t.value) == "os.environ"
+                and not (isinstance(t.slice, ast.Constant) and t.slice.value not in TEMP_ENV)
+                and not flow.is_temp(node.value)
+            )
+        elif isinstance(node, ast.Call) and _dotted(node.func) in (
+            "os.environ.update",
+            "os.environ.setdefault",
+            "os.putenv",
+        ):
+            args = node.args
+            if args and isinstance(args[0], ast.Dict):
+                pairs: list[tuple[Any, Any]] = list(zip(args[0].keys, args[0].values, strict=True))
+            elif len(args) == 2:
+                pairs = [(args[0], args[1])]
+            else:
+                pairs = [(None, a) for a in args]
+            pairs += [(k.arg and ast.Constant(k.arg), k.value) for k in node.keywords]
+            for key, value in pairs:
+                literal = isinstance(key, ast.Constant) and key.value not in TEMP_ENV
+                if not literal and not flow.is_temp(value):
+                    late.append(node.lineno)
+    if not late:
+        return True
+    makers = []
+    for stmt in tree.body:
+        for node in ast.walk(stmt):
+            if isinstance(node, ast.Call) and flow._maker(node):
+                if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    return False
+                makers.append(stmt.end_lineno)
+    return max(makers, default=0) < min(late)
+
+
+def _without_temp_repo_adds(text, run_, cmd, cwd):
+    """`text` with each worktree add a Python test script runs in a temp repo it made replaced by `0` (#b3b88a0a), or `text` unchanged when the script is no such test or anything above withholds the admission."""
+    target = shellscan.script_target(run_, cwd, cmd)
+    if not target or not TEST_SCRIPT.match(os.path.basename(target)):
+        return text
+    if target in shellscan._written_scripts(cmd, run_, cwd) or COMMAND_TEMP_ENV.search(cmd):
+        return text
+    if TEMP_REDIRECT_WORDS.search(text) or TEMP_DYNAMIC.search(text):
+        return text
+    tmp = os.path.realpath(tempfile.gettempdir())
+    for root in (cwd, _session_value("CLAUDE_PROJECT_DIR")):
+        if root and (tmp + os.sep).startswith(os.path.realpath(root) + os.sep):
+            return text
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return text
+    flow = _TempFlow(tree)
+    if not _temp_env_kept(tree, flow):
+        return text
+    helpers: dict[str, list] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            helpers.setdefault(node.name, []).append(node)
+    raw = text.encode("utf-8")
+    starts = [0]
+    for line in raw.splitlines(keepends=True):
+        starts.append(starts[-1] + len(line))
+    spans = [
+        (
+            starts[node.lineno - 1] + node.col_offset,
+            starts[(node.end_lineno or node.lineno) - 1] + (node.end_col_offset or 0),
+        )
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and _temp_repo_call(node, flow, helpers)
+    ]
+    kept, end = [], len(raw)
+    for start, stop in sorted(spans, reverse=True):
+        if stop > end:
+            continue
+        kept.append(raw[stop:end])
+        kept.append(b"0")
+        end = start
+    kept.append(raw[:end])
+    return b"".join(reversed(kept)).decode("utf-8", "replace")
+
+
+# A JS TEST'S OWN TEMP REPO IS NOT THE CHECKOUT EITHER (worklist #7d30de1f). An edited `*.test.ts` run by `tsx` or `node` that makes a repository under `os.tmpdir()` and runs `git worktree add` there through a helper (`const sh = (cwd, ...args) => spawnSync("git", ["-c", "k=v", ...args], { cwd })`) was refused as a script spelling the phrase (measured 2026-12-12, rc 2, scripts/ci-runner/__tests__/verify-changed.test.ts): the helper's `...args` is a bare name, so `_spawn_text` could not read the spawn and kept the whole text in view. Each call `sh(<repo>, "worktree", "add", ...)` is blanked before the file is judged when `_without_temp_js_adds` can prove three things: the helper is the one spawn in its body, a literal `git` argv of literals (no `-C`) and its rest parameter, with `cwd` the first parameter and that parameter never assigned; the file defines the helper once; and the call's first argument is a name bound once, to `fs.mkdtempSync(path.join(os.tmpdir(), ...))` or to `path.join(<such a name>, "literal", ...)` with no absolute or `..` segment. Every other spelling stays judged as before, so one direct `execFileSync("git", ["worktree", "add", ...])`, or a call whose repository is not provably temp, keeps the file refused. Nothing is admitted when the file names a git redirect (TEMP_REDIRECT_WORDS), a dynamic `eval`, `Function(`, computed `require` or `import(`, sets TMPDIR/TEMP/TMP on `process.env`, or the command sets one.
+# OUT OF REACH, stated so a green is not read as more: a repository path built by a function, a template or a `..` segment, and a helper defined by a `function` declaration.
+JS_TEST_SCRIPT = re.compile(r"^(?:test[-_.][\w.-]*|[\w.-]*\.(?:test|spec))\.(?:ts|tsx|js|mjs|cjs)$")
+JS_DYNAMIC = re.compile(
+    r"\beval\b|\bFunction\s*\(|\bimport\s*\(|\brequire\s*\(\s*[^'\"\s]|process\.env\s*(?:\.\s*(?:TMPDIR|TEMP|TMP)\b|\[)\s*[^=]*=(?!=)"
+)
+JS_TEMP_MAKER = re.compile(
+    r"fs\.mkdtempSync\(\s*path\.join\(\s*os\.tmpdir\(\)\s*,\s*(?:\"[^\"\\]*\"|'[^'\\]*')\s*\)\s*\)"
+)
+JS_TEMP_JOIN = re.compile(r"path\.join\(\s*(\w+)((?:\s*,\s*(?:\"[^\"\\]*\"|'[^'\\]*'))+)\s*\)")
+JS_HELPER = re.compile(
+    r"(?:const|let|var)\s+(\w+)\s*=\s*\(\s*(\w+)\s*(?::\s*[\w\[\]<>| ]+)?,\s*\.\.\.(\w+)\s*(?::\s*[\w\[\]<>| ]+)?\)\s*(?::\s*[\w\[\]<>| ]+)?\s*=>\s*\{"
+)
+
+
+def _js_block(text, start):
+    """The text from `start` (just past an opening brace) to its matching close brace, literals skipped, or None when it does not close."""
+    depth, end = 1, start
+    while end < len(text) and depth:
+        if text[end] in "'\"`":
+            lit = SPAWN_LITERAL.match(text, end)
+            if lit is None:
+                return None
+            end = lit.end()
+            continue
+        depth += {"{": 1, "}": -1}.get(text[end], 0)
+        end += 1
+    return None if depth else text[start : end - 1]
+
+
+def _js_git_helper(body, repo, rest):
+    """Is `body` a helper whose one spawn is a literal `git` argv of literals (no `-C`) and `...rest`, run with `cwd` the parameter `repo`, which is never assigned?"""
+    if SPAWN_TAG.search(body) or SPAWN_ALIAS.search(body) or JS_DYNAMIC.search(body):
+        return False
+    if len(SPAWN_CALL.findall(body)) != 1 or re.search(r"\b%s\s*=(?!=)" % re.escape(repo), body):
+        return False
+    call = re.search(
+        r"(?<![\w$])(?:spawnSync|execFileSync)\(\s*\"git\"\s*,\s*\[((?:\s*\"[^\"\\]*\"\s*,)*)\s*\.\.\.%s\s*,?\s*\]\s*,\s*\{"
+        % re.escape(rest),
+        body,
+    )
+    if not call or re.search(r'"-C"', call.group(1)):
+        return False
+    opts = body[call.end() :]
+    keys = re.findall(r"(?<![\w$.])cwd\b(?!\s*[-+*/(\[.])\s*(?::\s*([^,}\s]+))?\s*([,}])", opts)
+    if len(keys) != 1:
+        return False
+    return (keys[0][0] or "cwd") == repo
+
+
+def _js_temp_names(text):
+    """The names the file binds exactly once to a temp directory it made: `fs.mkdtempSync(path.join(os.tmpdir(), "p"))`, or `path.join(<such a name>, "a", ...)` with only relative literal segments."""
+    inits: dict[str, list[str]] = {}
+    for m in re.finditer(r"\b(?:const|let|var)\s+(\w+)\s*(?::[^=;]+)?=\s*([^;]*);", text):
+        inits.setdefault(m.group(1), []).append(m.group(2).strip())
+    names: set[str] = set()
+    changed = True
+    while changed:
+        changed = False
+        for name, values in inits.items():
+            if name in names or len(values) != 1:
+                continue
+            if (
+                len(
+                    re.findall(r"(?<![\w$.])%s\s*(?:[-+*/]?=(?!=)|\+\+|--)" % re.escape(name), text)
+                )
+                != 1
+            ):
+                continue
+            value = values[0]
+            join = JS_TEMP_JOIN.fullmatch(value)
+            segments = re.findall(r"[\"']([^\"']*)[\"']", join.group(2)) if join else []
+            if JS_TEMP_MAKER.fullmatch(value) or (
+                join
+                and join.group(1) in names
+                and not any(seg.startswith(("/", "~")) or ".." in seg for seg in segments)
+            ):
+                names.add(name)
+                changed = True
+    return names
+
+
+def _without_temp_js_adds(text, run_, cmd, cwd):
+    """`text` with each `helper(<temp repo>, "worktree", "add", ...)` a JS test runs in a temp repo it made replaced by `helper(<temp repo>, 0`, or `text` unchanged when the script is no such test or anything above withholds the admission."""
+    target = shellscan.script_target(run_, cwd, cmd)
+    if not target or not JS_TEST_SCRIPT.match(os.path.basename(target)):
+        return text
+    if target in shellscan._written_scripts(cmd, run_, cwd) or COMMAND_TEMP_ENV.search(cmd):
+        return text
+    if TEMP_REDIRECT_WORDS.search(text) or JS_DYNAMIC.search(text):
+        return text
+    tmp = os.path.realpath(tempfile.gettempdir())
+    for root in (cwd, _session_value("CLAUDE_PROJECT_DIR")):
+        if root and (tmp + os.sep).startswith(os.path.realpath(root) + os.sep):
+            return text
+    temp = _js_temp_names(text)
+    if not temp:
+        return text
+    helpers = []
+    for m in JS_HELPER.finditer(text):
+        body = _js_block(text, m.end())
+        defs = len(
+            re.findall(r"(?:\b(?:const|let|var|function)\s+%s\b)" % re.escape(m.group(1)), text)
+        )
+        if body is not None and defs == 1 and _js_git_helper(body, m.group(2), m.group(3)):
+            helpers.append(re.escape(m.group(1)))
+    if not helpers:
+        return text
+    call = re.compile(
+        r"((?<![\w$.])(?:%s)\(\s*(\w+)\s*,\s*)\"worktree\"\s*,\s*\"add\"" % "|".join(helpers)
+    )
+    return call.sub(lambda m: m.group(1) + "0" if m.group(2) in temp else m.group(0), text)
+
+
 def _script_verdict(cmd, depth, cwd):
     if not (shellscan.PROGRAM_PREFILTER.search(cmd) or SHELL_SCRIPT_PREFILTER.search(cmd)):
         return None
     for run_ in shellscan.every_run(cmd):
         # A SCRIPT PATH THE SHELL WILL EXPAND FAILED OPEN (measured 2026-11-04: `python3 $G/test-...` of a dirty file ran, where the literal path was refused), since the unexpanded path "does not exist". shellscan keeps the operand raw, so with no such words in the command's text, a value it assigns is put back and this one run judged again with the literal path, and a variable whose value is not known stays out of reach, as with any file named only at run time. A command whose text spells the words is unjudgeable whatever the value; the literal path is the way past that.
-        operand = _script_operand(run_, cmd, cwd) or ""
+        operand = shellscan.script_operand(run_, cmd, cwd) or ""
         if "$" in operand:
             known = _with_session_values(cmd, _with_assigned_values(run_, operand))
             written = shellscan._written_scripts(cmd, run_, cwd)
             # Text spelling the words decides first: the rebuilt run below carries no earlier write of this command, so a script this command writes is only caught here (review 3a4cc6d0.1). Two narrowings (#3dc774ff): a file name the command holds is not the phrase (`_mask_file_names`), though the operand naming it still is, since that name is all the hook knows of the script; and an operand that resolves IN FULL, in a command that writes no file before this run, is the literal path the rebuilt run below judges, so the words in its arguments or heredoc are data to a script the hook reads (`python3 "$CLAUDE_PROJECT_DIR"/.claude/hooks/stop/worklist.py --add ... "<the phrase>"`).
             resolved = "$" not in known and not written
             if not resolved and (
-                _spells_invocation(_mask_file_names(cmd), lease=True)
+                _spells_invocation(_mask_file_names(cmd), words=True)
                 or _spells_invocation(operand, lease=True)
             ):
                 return "unjudgeable"
             # What this same command WROTE to the operand is judged as the script it is (design review of dd6898eb0): `printf 'git %s add %s\n' worktree /p > $G/a.sh; bash $G/a.sh` keeps the two words apart on the command line, and the rebuilt run below carries no earlier write. A write whose content the walk cannot read is unjudgeable once the command could spell a verb at all (the broad `_could_spell`, since the content is unknown): with no such word, `cat f > $G/b.sh; bash $G/b.sh` stays allowed, and UNJUDGEABLE_MESSAGE, which says the command names a worktree verb, stays true.
             family = _interpreter_name(run_.name) or "shell"
-            for word in dict.fromkeys((operand, known)):
-                target = shellscan._script_path(word, run_.cwd, cwd)
+            targets = [shellscan._script_path(w, run_.cwd, cwd) for w in (operand, known)]
+            clause, appended = _earlier_rewrite(run_, targets, cmd, cwd, depth)
+            if clause:
+                return "rewritten:" + clause
+            for target in dict.fromkeys(targets):
                 if target in written:
-                    if written[target] is None:
+                    text = written[target]
+                    if text is not None and appended:
+                        text = _with_disk(target, text)
+                    if text is None:
+                        if not depth:
+                            return "rewritten:" + _clause(run_)
                         if _could_spell(cmd):
                             return "unjudgeable"
                         continue
-                    verdict = _file_verdict(family, written[target], depth + 1)
+                    verdict = _file_verdict(family, text, depth + 1)
                     if verdict:
                         return verdict
             if "$" not in known:
@@ -1817,6 +2795,10 @@ def _script_verdict(cmd, depth, cwd):
                 if verdict:
                     return verdict
             continue
+        target = shellscan.script_target(run_, cwd, cmd)
+        clause, appended = _earlier_rewrite(run_, [target], cmd, cwd, depth)
+        if clause:
+            return "rewritten:" + clause
         if _unread_reason(run_, cmd, cwd):
             return "unread"
         if _reads_stdin_operand(run_):
@@ -1829,23 +2811,65 @@ def _script_verdict(cmd, depth, cwd):
         if kind not in ("file", "unjudgeable"):
             text, kind = _shell_script(run_, cmd, cwd)
             family = "shell"
+        if kind == "file" and text and appended:
+            text = _with_disk(target, text)
+            if text is None:
+                kind = "unjudgeable"
         if kind == "file" and text:
+            if family == "python":
+                text = _without_temp_repo_adds(text, run_, cmd, cwd)
+            elif family in SLASH_FAMILIES:
+                text = _without_temp_js_adds(text, run_, cmd, cwd)
             verdict = _file_verdict(family, text, depth + 1)
             if verdict:
                 return verdict
+        elif (
+            kind == "unjudgeable"
+            and not depth
+            and target in shellscan._written_scripts(cmd, run_, cwd)
+        ):
+            # An earlier run wrote it with bytes the walk cannot read (#30cffe10).
+            return "rewritten:" + _clause(run_)
         elif kind == "unjudgeable" and _spells_invocation(cmd, lease=True):
             return "unjudgeable"
     return None
 
 
-def _could_spell(text):
+# THE BROAD READING READS WORDS, NOT LETTERS (#91fcb384). `_could_spell` once asked for `worktree` and a verb as plain substrings, so `worklist.py --review-mark ... 'the review read ... block_worktree_add ...'`, `worktrees` beside `address`, and the `move` in `removed` all read as a verb (measured 2026-12-07, a lead's review mark refused as unjudgeable). It now asks for `worktree` and a judged verb (`add`, `create`, every LEASE_VERBS word) each as a whole word, bounded by anything but a letter, a digit or `_`: git never takes `worktree_add` or `worktrees` as one of its words, so the broad reading keeps every spelling a run can have (`git worktree add`, `--add`, `"work""tree"` once quotes go) and drops the identifiers and prose that only contain the letters. A file-name token (FILE_NAME) that spells the pair, joined by `_` or not, still counts, since a name is the evidence an unread script leaves.
+SPELL_WORKTREE = re.compile(r"(?<![A-Za-z0-9_])worktree(?![A-Za-z0-9_])")
+SPELL_VERB = re.compile(
+    r"(?<![A-Za-z0-9_])(?:%s)(?![A-Za-z0-9_])" % "|".join(sorted({"add", "create"} | LEASE_VERBS))
+)
+SPELL_ADD_VERB = re.compile(r"(?<![A-Za-z0-9_])(?:add|create)(?![A-Za-z0-9_])")
+
+
+def _could_spell(text, lease=True):
+    """Does `text` hold `worktree` and a judged verb, each as a whole word, once quotes and backslashes are gone, or a file name that spells the pair? The broad reading: anywhere in the text, in either order. With `lease` False only `add` and `create` count as the verb."""
     bare = re.sub(r"[\"'\\]", "", text)
-    # `move` is inside `remove` and `lock` inside `unlock`, so the tuple covers LEASE_VERBS.
-    return "worktree" in bare and any(v in bare for v in ("add", "create", "move", "prune", "lock"))
+    if SPELL_WORKTREE.search(bare) and (SPELL_VERB if lease else SPELL_ADD_VERB).search(bare):
+        return True
+    # A file name keeps a joined spelling as evidence (a script copied from one whose content the hook cannot read): the name is all the hook knows of what the file holds.
+    return any(_spells_invocation(m.group(0), lease=lease) for m in FILE_NAME.finditer(bare))
 
 
-def shell_verdict(cmd, depth=0):
-    """Which arm refuses the shell command `cmd`: "git", "run.sh", "port", "lease", or None, counting what any program inside it runs.
+POSITIONAL = re.compile(r"\$\{?[@*1-9]")
+
+
+def _lease_evidence(run_, argv, at, names=None):
+    """Could the git run `argv`, whose verb at `at` the walk cannot know, act on a lease tree? Yes when its verb or a later word forwards the caller's words (a positional parameter, `$@`, `$1`, `${*}`), whose value the hook never sees, when its `-C` chain lands inside `.claude/worktrees`, or when a later word names a lease tree by path or by the suffix git resolves (`names_lease`, as `runs_lease_verb` reads it). `names` is `_lease_names()`, passed in so the suffix can be driven without a tree on disk."""
+    rest = [w for w in argv[at + 1 :] if w and not w.startswith("-")]
+    if any(POSITIONAL.search(w) for w in [argv[at], *rest]):
+        return True
+    here = _git_target.place(run_.cwd or "", argv[:at])
+    if LEASE_PATH.search(os.path.normpath(here or ".")):
+        return True
+    if names is None:
+        names = _lease_names() if _in_this_checkout(here) else []
+    return any(names_lease(w, here, names) for w in rest)
+
+
+def shell_verdict(cmd, depth=0, programs=True):
+    """Which arm refuses the shell command `cmd`: "git", "run.sh", "port", "lease", or None, counting what any program inside it runs, unless `programs` is False (a string of a program that launches nothing, #97a7d5cc).
 
     Inside a program (depth > 0) a string that cannot spell `worktree` and one of the judged verbs (`add`, `create`, LEASE_VERBS) once quotes and backslashes are gone is skipped without a walk: every arm needs that word and one of those verbs, and a Python heredoc holds thousands of strings that are not commands (3,000 list literals naming `worktree list` took 2.9 s before the verb joined the filter).
     """
@@ -1853,7 +2877,7 @@ def shell_verdict(cmd, depth=0):
         return None
     if depth > 0 and not _could_spell(cmd):
         return None
-    return _direct_verdict(cmd) or _program_verdict(cmd, depth)
+    return _direct_verdict(cmd) or (_program_verdict(cmd, depth) if programs else None)
 
 
 GIT_MESSAGE = (
@@ -1912,11 +2936,11 @@ PROGRAM_NOTE = (
 )
 
 SCRIPT_MESSAGE = (
-    "❌ BLOCKED: this runs a script, by path or read on stdin from a file, whose text "
-    "names `worktree` together with `add` "
-    "or `create`, and the script is untracked or differs from HEAD. Such a script is refused "
-    "whatever it does with the words, because no reading of what a file can execute is "
-    "complete. A script whose file only QUOTES the words (a fixture table, a docstring, a "
+    "❌ BLOCKED: this runs a script, by path or read on stdin from a file, whose code "
+    "spells `worktree add` or `worktree create`, or names `worktree` beside a `git` word "
+    "with `add` or `create` in its code, and the script is untracked or differs from HEAD. "
+    "Such a script is refused without a proof that it runs the verb, because no reading of "
+    "what a file can execute is complete. A script whose file only QUOTES the words (a fixture table, a docstring, a "
     "selftest) has a safe path: commit it, then run it, because the hook does not read a tracked "
     "script unchanged from HEAD (`git status --porcelain -- <script>` must print nothing for "
     "it); a commit is not a review, so commit only a script whose text you have judged "
@@ -1928,6 +2952,14 @@ UNJUDGEABLE_MESSAGE = (
     "❌ BLOCKED: this command names a worktree verb and runs a script this hook cannot read: "
     + shellscan.UNJUDGEABLE_REASON
     + "."
+)
+
+# The "rewritten:<clause>" verdict (#30cffe10): an earlier clause of the same command writes the script a later clause runs.
+REWRITTEN_MESSAGE = (
+    "❌ BLOCKED: an earlier clause of this command, `%s`, may write the script a later clause "
+    "runs, and this hook reads the script before the command runs, so it cannot read the bytes "
+    "that run or judge whether they call `git worktree add`. Run the write and the script as two "
+    "separate Bash calls; the second is judged on the file as written."
 )
 
 UNREAD_MESSAGE = (
@@ -1948,150 +2980,18 @@ UNREAD_STDIN_MESSAGE = (
     "hand the interpreter its program as `-c`, a heredoc or a file the hook can read."
 )
 
-EDGE_CASES = [
-    ("the plain shape", "git worktree add /tmp/wt main"),
-    ("a -C flag between git and the verb", "git -C private/renet worktree add /tmp/wt"),
-    ("after a separator", "true; git worktree add /tmp/wt"),
-    # The wrapper the second arm exists for, in three spellings.
-    ("the run.sh wrapper", "./run.sh worktree create 0901-1"),
-    ("the run.sh wrapper through an interpreter", "bash run.sh worktree create x"),
-    ("the run.sh wrapper by absolute path", "/home/x/console/run.sh worktree create x"),
-    # The Python port the wrapper reaches, in every spelling that skips run.sh.
-    ("the package entry", "PYTHONPATH=.ci python3 -m rediacc_ci worktree create x"),
-    ("the port's module", "PYTHONPATH=.ci python3 -m rediacc_ci.dev.worktree create x"),
-    ("the port by path", "python3 .ci/rediacc_ci/dev/worktree.py create x"),
-    ("the port under a venv interpreter", "uv run python -m rediacc_ci.dev.worktree create"),
-    ("control: the port's list is allowed", "python3 -m rediacc_ci.dev.worktree list"),
-    ("control: the package's worktree list is allowed", "python3 -m rediacc_ci worktree list"),
-    (
-        "control: reading the port is not running it",
-        "grep -n create .ci/rediacc_ci/dev/worktree.py",
-    ),
-    ("the port inside sh -c", "sh -c 'python3 -m rediacc_ci worktree create x'"),
-    ("the port behind timeout", "timeout 60 python3 .ci/rediacc_ci/dev/worktree.py create"),
-    ("the port with an interpreter option first", "python3 -X dev -m rediacc_ci worktree create"),
-    (
-        "control: a sentence naming the port is not running it",
-        "echo the docs say never to run rediacc_ci.dev.worktree create here",
-    ),
-    # Reads are none of this hook's business.
-    ("listing worktrees is allowed", "git worktree list"),
-    ("removing a worktree is allowed", "git worktree remove /tmp/wt"),
-    ("a variable script path naming the words", "python3 $G/test-block_worktree_add.py"),
-    ("control: a variable script path, no words", "python3 $G/unrelated.py"),
-    ("control: an assigned script path, no such file", "G=/no/such; python3 $G/unrelated.py"),
-    (
-        "a script this command writes through a variable",
-        "G=/d; printf 'git worktree add x' > $G/x.py; python3 $G/x.py",
-    ),
-    ("control: a bare name in another checkout", "git -C /other/repo worktree remove w2-proof"),
-    ("run.sh doing something else", "./run.sh setup --check"),
-    # A lease tree leaves only through GC (Design 6): the verbs on its path are refused, the lease tool and the same verbs on any other path are not.
-    ("the lease tool is allowed", "./run.sh worktree lease"),
-    ("the lease listing is allowed", "./run.sh worktree leases --json"),
-    ("the landing tree verb is allowed", "./run.sh worktree landing"),
-    ("the landing tree verb by path is allowed", "/home/x/console/run.sh worktree landing"),
-    ("removing a lease tree", "git worktree remove .claude/worktrees/x"),
-    ("force-removing a lease tree", "git worktree remove --force /r/.claude/worktrees/x"),
-    ("unlocking a lease tree", "git worktree unlock .claude/worktrees/x"),
-    ("moving a lease tree", "git worktree move .claude/worktrees/x /tmp/x"),
-    ("a lease tree joined to -C", "git -C .claude worktree remove worktrees/x"),
-    ("a lease tree as the run's directory", "git -C .claude/worktrees/x worktree remove ."),
-    ("a lease tree joined to cd", "cd .claude/worktrees && git worktree lock x"),
-    (
-        "a lease tree in a python argv",
-        (
-            "python3 -c \"import subprocess; subprocess.run(['git','worktree','remove',"
-            "'.claude/worktrees/x'])\""
-        ),
-    ),
-    (
-        "a lease tree in a perl argv",
-        'perl -e \'system("git","worktree","unlock",".claude/worktrees/x")\'',
-    ),
-    ("control: a bare prune names no tree", "git worktree prune"),
-    ("control: a look-alike directory", "git worktree remove .claude/worktrees-old/x"),
-    ("control: a sentence naming the verb", "echo git worktree remove .claude/worktrees/x"),
-    ("control: listing the lease root", "ls .claude/worktrees"),
-    ("prose is stripped before the scan", "echo 'git worktree add /tmp/wt'"),
-    # RULE T (PLAN-retire-bash-oracles A4, A0 L9): GIT_AT_CMD's anchor is the copied `(^|[;&|(]|\$\(|`)`, which misses every reserved word, prefix builtin and leading redirect. These ran with rc 0 until `shellscan.lifted_commands`; the heredoc twin below them is data and stays allowed.
-    ("L9 a brace group", "{ git worktree add /tmp/wt main; }"),
-    ("L9 a leading redirect", "2>/dev/null git worktree add /tmp/wt main"),
-    ("L7 a quoted command word", '"git" worktree add /tmp/wt main'),
-    (
-        "control: a quoted heredoc naming the command is data",
-        "cat > n.md <<'EOF'\ngit worktree add /tmp/wt main\nEOF",
-    ),
-    # The interpreter arm: a program text handed to python, node, perl or ruby, through -c/-e, a heredoc, a here-string or a pipe.
-    (
-        "python -c with a git argv list",
-        "python3 -c \"import subprocess; subprocess.run(['git','worktree','add','/tmp/x'])\"",
-    ),
-    (
-        "python -c calling the port in-process",
-        "python3 -c 'from rediacc_ci.dev import worktree; worktree.main([\"create\"])'",
-    ),
-    (
-        "python reading a heredoc",
-        "python3 - <<'EOF'\nimport os\nos.system('git worktree add /tmp/x')\nEOF",
-    ),
-    (
-        "python reading a here-string",
-        "python3 - <<< 'import os; os.system(\"git worktree add /tmp/x\")'",
-    ),
-    (
-        "python fed by a piped cat heredoc",
-        "cat <<'EOF' | python3\nimport os; os.system('git worktree add x')\nEOF",
-    ),
-    ("node -e", 'node -e \'require("child_process").execSync("git worktree add /tmp/x")\''),
-    ("perl -e with an argv list", 'perl -e \'system("git", "worktree", "add", "/tmp/x")\''),
-    (
-        "control: python -c listing worktrees",
-        "python3 -c \"import subprocess; subprocess.run(['git','worktree','list'])\"",
-    ),
-    (
-        "control: python printing a sentence",
-        "python3 -c 'print(\"never run git worktree add here\")'",
-    ),
-    (
-        "control: python reading the port's source",
-        "python3 - <<'EOF'\nprint(open('.ci/rediacc_ci/dev/worktree.py').read().count('create'))\nEOF",
-    ),
-    (
-        "control: python reading the port's docstring",
-        "python3 -c 'from rediacc_ci.dev import worktree; print(worktree.cmd_create.__doc__)'",
-    ),
-    # #503f0ba8: a command `npx` or `find -exec` LAUNCHES is judged as a run of its own.
-    (
-        "the port launched by find -exec",
-        r"find . -maxdepth 0 -exec python3 -m rediacc_ci.dev.worktree create x \;",
-    ),
-    (
-        "a python program launched by npx -c",
-        'npx -c "python3 -c \\"import os; os.system(\'git worktree add /tmp/x\')\\""',
-    ),
-    (
-        "control: prose naming a launched create",
-        "echo find . -exec python3 -m rediacc_ci.dev.worktree create x",
-    ),
-    # fa5d11be.1-.4: option values, attached -e code, a program too deep for ast, quote-like literals.
-    ("perl -I value then -e", 'perl -I lib -e \'system("git","worktree","add","x")\''),
-    ("control: words after perl's script", "perl -I lib script.pl git worktree add x"),
-    ("perl -e with attached code", "perl '-esystem(\"git worktree add x\")'"),
-    (
-        "a deep program read by regex",
-        "python3 -c \"import os; os.system('git worktree add /tmp/x'); x = %s1\"" % ("-" * 10000),
-    ),
-    ("control: a deep program running nothing", 'python3 -c "x = %s1"' % ("-" * 10000)),
-    ("a perl qw() word list", "perl -e 'system qw(git worktree add x)'"),
-    ("control: a qw() sentence", "perl -e 'print qw(never run git worktree add here)'"),
-]
+
+# A WRAPPER'S COMMAND IS JUDGED TOO (#2271ce1b), by the walk itself: `shellscan` opens what `lease_weight.py [--heavy] <root> <command>`, `systemd-run` and `strace` launch, so the command they start is a run like any other. One launch is no program to doubt: a script re-running itself through the memory-cap wrapper (`exec python3 .../lease_weight.py "$ROOT" "$0" "$@"`, run.sh), whose command word is `$0`; `_may_be_git` reads it as no git run. Any other launched program is judged as typed.
+
+# A LAUNCH THE WALK LEFT UNOPENED IS REFUSED (review f640f91f.1). Past `shellscan._MAX_DEPTH` the walk treats the rest as opaque, so fourteen nested `lease_weight.py` wrappers hid `git worktree add` (rc 0). A launcher run whose argv names a command (`shellscan._launches`) but whose walked launches hold no run was cut there, and is refused rather than passed unjudged.
+UNOPENED_MESSAGE = (
+    "❌ BLOCKED: wrappers, `sh -c` payloads, `eval`s or substitutions are nested deeper than the hook's "
+    "walk reads, so the command behind them cannot be judged. Run it with less nesting."
+)
 
 
-def run(ev):
-    cmd = ev.field("tool_input", "command")
-    if cmd == "":
-        return hookio.ALLOW
+def _refusal(ev, cmd, cwd):
+    """The message refusing `cmd` run in `cwd`, or None."""
     messages = {
         "git": GIT_MESSAGE,
         "run.sh": RUN_SH_MESSAGE,
@@ -2101,31 +3001,40 @@ def run(ev):
         "script": SCRIPT_MESSAGE,
         "unread": UNREAD_MESSAGE,
     }
-    verdict = _direct_verdict(cmd, ev.field("cwd") or None)
+    verdict = _direct_verdict(cmd, cwd)
     if verdict:
-        ev.warn(messages[verdict])
-        return hookio.DENY
+        return messages[verdict]
     project = ev.project_dir
     store = commit_policy.common_dir(project)
     landing = runs_landing_verb(
         cmd,
-        ev.field("cwd") or project,
+        cwd or project,
         landing_paths(project),
         lambda here: bool(store) and commit_policy.common_dir(here) == store,
     )
     if landing:
-        ev.warn(LANDING_MESSAGE)
-        return hookio.DENY
-    verdict = _program_verdict(cmd, 0, ev.field("cwd") or None)
-    if verdict:
-        key, _, producer = verdict.partition(":")
-        if key == "unread" and producer:
-            ev.warn(UNREAD_STDIN_MESSAGE % producer)
-            return hookio.DENY
-        # An unjudgeable or unread script found nothing, and a script naming the phrase was refused for its text: the note says where a worktree verb was found, so it is for the other verdicts only.
-        ev.warn(
-            messages[key]
-            + ("" if key in ("unjudgeable", "unread", "script") else " " + PROGRAM_NOTE)
-        )
+        return LANDING_MESSAGE
+    verdict = _program_verdict(cmd, 0, cwd)
+    if not verdict:
+        return None
+    key, _, producer = verdict.partition(":")
+    if key == "unread" and producer:
+        return UNREAD_STDIN_MESSAGE % producer
+    if key == "rewritten":
+        return REWRITTEN_MESSAGE % producer
+    # An unjudgeable or unread script found nothing, and a script naming the phrase was refused for its text: the note says where a worktree verb was found, so it is for the other verdicts only.
+    return messages[key] + (
+        "" if key in ("unjudgeable", "unread", "script") else " " + PROGRAM_NOTE
+    )
+
+
+def run(ev):
+    cmd = ev.field("tool_input", "command")
+    if cmd == "":
+        return hookio.ALLOW
+    cwd = ev.field("cwd") or None
+    message = UNOPENED_MESSAGE if shellscan.not_fully_read(cmd) else _refusal(ev, cmd, cwd)
+    if message:
+        ev.warn(message)
         return hookio.DENY
     return hookio.ALLOW

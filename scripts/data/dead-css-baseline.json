@@ -1,7 +1,5 @@
 [
-  "packages/www/public/styles/main.css:btn--block",
   "packages/www/public/styles/main.css:btn--bolt",
-  "packages/www/public/styles/main.css:btn--brand-outline",
   "packages/www/public/styles/main.css:btn-full",
   "packages/www/public/styles/main.css:card--flush",
   "packages/www/public/styles/main.css:cf-guarantee-link",
@@ -27,7 +25,6 @@
   "packages/www/public/styles/main.css:video-element",
   "packages/www/public/styles/main.css:video-player",
   "packages/www/public/styles/main.css:video-wrapper",
-  "packages/www/public/styles/responsive.css:hero-cta-primary",
   "packages/www/public/styles/responsive.css:scenario-grid",
   "packages/www/public/styles/responsive.css:solution-benefits",
   "packages/www/public/styles/responsive.css:solution-card",
@@ -36,12 +33,8 @@
   "packages/www/src/styles/pricing-page.css:badge-popular",
   "packages/www/src/styles/pricing-page.css:card-actions",
   "packages/www/src/styles/pricing-page.css:cf-cta-featured",
-  "packages/www/src/styles/pricing-page.css:cf-savings-badge",
   "packages/www/src/styles/pricing-page.css:detail-badge",
   "packages/www/src/styles/pricing-page.css:factors-grid",
-  "packages/www/src/styles/pricing-page.css:four-up",
-  "packages/www/src/styles/pricing-page.css:guarantee-items",
-  "packages/www/src/styles/pricing-page.css:post-cta-section",
   "packages/www/src/styles/pricing-page.css:pre-cta-section",
   "packages/www/src/styles/pricing-page.css:pricing-grid",
   "packages/www/src/styles/pricing-page.css:ps-teaser-card",
@@ -54,9 +47,5 @@
   "packages/www/src/styles/professional-services-page.css:ps-access-label",
   "packages/www/src/styles/professional-services-page.css:ps-access-row",
   "packages/www/src/styles/professional-services-page.css:ps-access-row-header",
-  "packages/www/src/styles/professional-services-page.css:ps-access-section",
-  "packages/www/src/styles/solution-pages.css:sp-quote-attribution",
-  "packages/www/src/styles/solution-pages.css:sp-quote-author",
-  "packages/www/src/styles/solution-pages.css:sp-quote-photo",
-  "packages/www/src/styles/solution-pages.css:sp-quote-title"
+  "packages/www/src/styles/professional-services-page.css:ps-access-section"
 ]

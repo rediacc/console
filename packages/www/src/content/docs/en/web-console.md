@@ -1,6 +1,6 @@
 ---
 title: Web Console
-description: Run the entire rdc CLI from your browser with forms, resource pickers, and run history
+description: Run the entire rdc CLI from the browser with forms, resource pickers, approvals and run history
 category: Guides
 tags:
   - cli
@@ -12,44 +12,51 @@ language: en
 
 # Web Console
 
-The web console is a browser UI over the entire `rdc` CLI. Every CLI command appears in the console with a form, validation, resource pickers, and a Run button. There is no separate "web feature set": the console is generated from the CLI contract, so any command the CLI has, the console has too, and new commands show up automatically.
+The web console is a browser UI over the `rdc` CLI at `/account/console`. It is generated from the CLI contract, so every command has a form with validation and resource pickers, and new commands appear automatically. Each command that can [run through a proxy](/en/docs/proxy-and-executor#what-can-run-through-a-proxy) also has a Run button.
 
-It lives in the web portal at `/account/console`.
+The console is a paid feature, hidden on the Free plan, and role-gated so an organization admin controls who sees it.
 
-## Availability
+## Unlock the config
 
-The web console is a paid feature. It is included in paid plans and hidden on the Community plan. Access is also role-gated, so an organization admin can control who sees it.
+The console reads machines, repositories and other resources from the encrypted [config store](/en/docs/config-storage) and decrypts them in the browser.
 
-## How it relates to config storage
+- **Locked**, the command catalog and every form can be browsed.
+- **Unlocked**, commands run and pickers fill from the config. Unlock with an unlock key or the recovery code.
 
-The console reads your resources (machines, repositories, and so on) from your encrypted config store, and it decrypts that config in the browser only. That means:
+One unlock serves every open tab, and a reload stays unlocked. Secrets appear masked, and one value at a time is revealed for 2 minutes. The config locks on request, on sign-out, or after the idle time the member chooses (5 minutes to 4 hours, 30 minutes by default), capped by the organization. When a team holds several configs, the console opens the team's default. See [Configs per team](/en/docs/config-storage#configs-per-team).
 
-- **While locked**, you can still browse the full command catalog, open any command's form, and read its parameters. This works without any setup.
-- **To run commands and use pickers**, you unlock your config store first (passkey, master password, or recovery code, see [Config Storage](/en/docs/config-storage)). Run buttons, resource pages, and resource pickers all gate on the unlocked session.
+## Run a command
 
-The decrypted key stays in browser memory only. Refreshing the page locks the console again, and 30 minutes of inactivity auto-locks it.
+1. Find the command in the catalog or with the command palette (Cmd-K or Ctrl-K).
+2. Fill the form. Pickers list machines, repositories, datastores, storages, clusters, cloud providers and backup strategies, and a value typed by hand is accepted too.
+3. Click **Run**. The command and the keys of the config parts that the service opens for it travel to the command service encrypted, and the output streams back. See [what the hosted command service opens, and for how long](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+4. Copy the equivalent CLI command line shown on the form into a terminal or script.
 
-## Resource pickers
+Pickers filter dependently: choosing a machine narrows the repository picker to it, and a ref builder composes `name:tag@machine`. Some pickers run a command live, for example containers on a machine.
 
-Once unlocked, command forms replace free-text fields with pickers fed from your decrypted config: machines, repositories, datastores, storages, clusters, cloud providers, and backup strategies. Some pickers are resolved live instead, by running a command, for example containers on a machine or snapshots in a datastore.
+Many commands that change the config, such as `config set` or `machine add`, run on the command service too. The service returns the change, and the browser checks and saves it. Commands that cannot run there, such as `config edit`, go to the config editor of the console, where the change is encrypted and pushed. See [Proxy & Executor](/en/docs/proxy-and-executor) for which commands run remotely.
 
-Pickers filter dependently: pick a machine and the repository picker narrows to that machine. For repository references, a ref builder composes the full `name:tag@machine` form from individual picks. Pickers are hints, not constraints, and you can always type a value manually.
+## Approvals
 
-## Running commands
+A dangerous command changes or deletes data on a machine or repository and needs an approval.
 
-The browser never holds an SSH key or a machine address. When you click Run, the console sends only the command intent, which command and which parameters, and an executor resolves everything else and runs it. See [Proxy and Executor](/en/docs/proxy-and-executor) for how this works and which commands can run this way.
+- **Safe mode (default).** The console shows the full command and asks for one tap of the approval key, valid for that command once.
+- **Dangerously allow.** When the organization enables it, a member turns it on for 15 minutes to 8 hours. A banner shows the end time, and it ends early when the config locks.
+- **Not covered.** Grand repositories and whole-repository deletions ask while Dangerously allow is on too, and Dangerously allow does not cover commands that an AI proposes. The AI asks the member before some steps, and other steps can run without a question.
 
-Commands that only edit your config (for example creating a machine entry) do not run remotely at all. The console routes them to the built-in config editor, where the change is encrypted and pushed like any other config edit.
+By default the unlock passkey also approves. See [Unlock keys and approval keys](/en/docs/config-storage#unlock-keys-and-approval-keys).
 
-Each form also shows the equivalent CLI command line, so anything you set up in the console can be copied straight into a terminal or a script.
+## Add a machine
 
-## Finding your way around
+The command service connects only to machines with a recorded host identity. For a new machine, the console shows the fingerprint, and an admin confirms it once. A changed host key is refused until an admin confirms the new one.
 
-- **Resource pages**: machines, repositories, and jobs each have list and detail pages, with the relevant commands attached as actions.
-- **Command palette**: press Cmd-K (Ctrl-K) to jump to any command or resource by name.
-- **Run history**: past runs are kept per session so you can review output and re-run with the same parameters.
+## Navigate
+
+- **Resource pages** list machines, repositories and jobs, with commands attached as actions.
+- **Run history** keeps past runs per session, to review output and re-run with the same parameters.
 
 ## Related
 
-- [Config Storage](/en/docs/config-storage), setting up and unlocking the encrypted config store
-- [Proxy and Executor](/en/docs/proxy-and-executor), the execution model behind the Run button
+- [Config Storage](/en/docs/config-storage)
+- [Proxy & Executor](/en/docs/proxy-and-executor)
+- [Security Model](/en/docs/security-model)

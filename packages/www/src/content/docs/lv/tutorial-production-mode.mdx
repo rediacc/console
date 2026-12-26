@@ -1,0 +1,61 @@
+---
+title: "Produkcijas režīms"
+description: "Darbiniet lietotni neatkarīgi no sava klēpjdatora; ar automātisko palaišanu tā atsāk darbu arī pēc servera pārstartēšanas."
+category: "Tutorials"
+tags:
+  - operations
+  - containers
+subcategory: advanced
+order: 13
+language: lv
+sourceHash: "edb6a425befcbef8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamācība: produkcijas režīms](/assets/tutorials/tutorial-production-mode.cast)
+
+# Produkcijas režīms
+
+Līdz šim lietotni darbinājāt no repozitorija iekšienes ar `renet dev up`, kas ir Rediacc aģenta komanda serverī. Izstrādei tas ir lieliski. Produkcijas vidē visu pārvaldāt no sava klēpjdatora ar `rdc`. Aizveriet klēpjdatoru, un lietotne turpina darboties.
+
+## Izstrāde un produkcijas vide
+
+Atšķirība ir vienkārša:
+
+- `renet dev up` darbojas **repozitorija iekšienē**. Vajadzīgs aktīvs savienojums.
+- `rdc repo up` darbojas **no jūsu klēpjdatora**. Pēc tam savienojums nav vajadzīgs.
+
+Trīs darbības ved no izstrādes uz produkcijas vidi:
+
+![Apturēt, palaist, automātiskā palaišana](/img/tutorials/tutorial-production-mode/slide-1.svg)
+
+Ja repozitorijā vēl darbojas `renet dev up` sesija, vispirms apturiet to ar `rdc vscode connect my-app` un pēc tam `renet dev down`. Turpmāk visu vada tikai no jūsu klēpjdatora.
+
+## 1. solis: palaidiet produkcijas režīmā
+
+<TutorialStep number={1} />
+
+`rdc repo up` izsauc to pašu funkciju `up`, ko izsauca `renet dev up`. Tas pats `Rediaccfile`, tikai cits izsaukšanas veids, un tagad lietotne turpina darboties pēc atvienošanās.
+
+## 2. solis: ieslēdziet automātisko palaišanu
+
+<TutorialStep number={2} />
+
+Ja serveris tiek pārstartēts, šis repozitorijs atgriežas automātiski.
+
+## 3. solis: parādiet repozitorijus ar automātisko palaišanu
+
+<TutorialStep number={3} />
+
+Ātra pārbaude, vai jūsu lietotne ir sāknēšanas sarakstā.
+
+## 4. solis: apturiet no klēpjdatora
+
+<TutorialStep number={4} />
+
+Viena komanda palaišanai, viena apturēšanai. Viss no jūsu klēpjdatora.
+
+---
+
+Tālāk: [Uzraudzība](/lv/docs/tutorial-monitoring).

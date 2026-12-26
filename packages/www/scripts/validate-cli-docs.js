@@ -8,7 +8,7 @@
  * Rules:
  * - cli-doc-freshness: Re-generates in memory and diffs against file on disk (all languages)
  * - cli-doc-generated-marker: File must contain the auto-generated comment (all languages)
- * - cli-doc-supplement-paths: Every path in docs.supplements must match a command in cli.json
+ * - cli-doc-supplement-paths: Every path in cliReference.supplements of the English website catalog must match a command in cli.json
  *
  * Usage:
  *   node packages/www/scripts/validate-cli-docs.js
@@ -22,19 +22,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { SITE_LOCALES } from '@rediacc/locales';
+import { CLI_LOCALES } from '@rediacc/locales';
+
+import { CATALOG_ROOTS, slotSource } from '../src/plugins/translation-keys.mjs';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // All supported languages
-const LANGUAGES = SITE_LOCALES;
+const LANGUAGES = CLI_LOCALES;
 
 const DOC_FILENAME = 'cli-application.md';
 
 // Path helpers
-function getCliJsonPath(lang) {
-  return path.resolve(__dirname, `../../cli/src/i18n/locales/${lang}/cli.json`);
-}
-
 function getDocPath(lang) {
   return path.resolve(__dirname, `../src/content/docs/${lang}/${DOC_FILENAME}`);
 }
@@ -67,7 +66,7 @@ function getNestedValue(obj, dotPath) {
 }
 
 /**
- * Walk all command paths in docs.supplements (skipping known supplement-only keys)
+ * Walk all command paths in cliReference.supplements (skipping known supplement-only keys)
  */
 function walkSupplementPaths(obj, prefix = '') {
   const paths = [];
@@ -105,7 +104,7 @@ async function main() {
   const { generate } = await import(pathToFileURL(GENERATOR_PATH).href);
   const { computeSourceHash } = await import('./validate-translation-freshness.js');
   const matter = (await import('gray-matter')).default;
-  const cliJsonEn = JSON.parse(fs.readFileSync(getCliJsonPath('en'), 'utf-8'));
+  const cliJsonEn = JSON.parse(fs.readFileSync(CATALOG_ROOTS.cli, 'utf-8'));
 
   // Compute sourceHash from English content (generate without hash first)
   const enRaw = generate('en', cliJsonEn);
@@ -163,7 +162,9 @@ async function main() {
   // ── Rule 3: cli-doc-supplement-paths ──
   console.log('Checking cli-doc-supplement-paths...');
 
-  const docsSupplements = cliJsonEn.docs?.supplements;
+  const frame = slotSource('cliReference', 'en');
+  const siteCatalog = JSON.parse(fs.readFileSync(frame.file, 'utf-8'));
+  const docsSupplements = siteCatalog[frame.section]?.supplements;
   if (docsSupplements) {
     const supplementPaths = walkSupplementPaths(docsSupplements);
     let orphanCount = 0;
@@ -175,8 +176,8 @@ async function main() {
         orphanCount++;
         errors.push({
           rule: 'cli-doc-supplement-paths',
-          message: `Supplement path "docs.supplements.${supPath}" has no matching command in cli.json`,
-          suggestion: `Remove or update the path in the docs.supplements section of cli.json`,
+          message: `Supplement path "cliReference.supplements.${supPath}" has no matching command in cli.json`,
+          suggestion: `Remove or update the path in cliReference.supplements of the website catalogs`,
         });
       }
     }

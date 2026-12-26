@@ -1,0 +1,81 @@
+---
+title: "Un score de fragmentation élevé ne veut pas dire des lectures lentes. Nous l'avons mesuré."
+description: "Les dépôts très sollicités et leurs copies de longue durée affichent un score de fragmentation élevé dans le rapport de stockage. Sur SSD, cela n'a coûté aucune vitesse de lecture dans notre test, et les forks continuent de partager l'espace disque."
+author: Rediacc
+publishedDate: 2026-05-25T00:00:00.000Z
+updatedDate: 2026-12-17
+category: guide
+tags:
+  - storage
+  - performance
+  - benchmarks
+  - monitoring
+featured: false
+language: fr
+audience: "Les équipes qui font tourner des bases de données et des conteneurs très actifs dans des dépôts Rediacc et qui lisent le rapport de stockage"
+readerProblem: "Le rapport de stockage signale les dépôts très sollicités en écriture par un score de fragmentation élevé, et le premier réflexe est un nettoyage qui pourrait ralentir le système ou remplir le disque."
+benefit: "Les dépôts de longue durée, très sollicités en écriture, et leurs copies restent rapides sur SSD, et l'occupation du disque reste prévisible, car rien ne réécrit les données partagées."
+proofSource:
+  - packages/www/src/content/blog/en/fragmentation-score-and-read-speed.mdx
+  - packages/www/src/content/docs/en/monitoring-storage.md
+sourceHash: "0081ccd51f3bb983"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+---
+
+> **En bref.** Les équipes qui font tourner des bases de données dans Rediacc voient un score de fragmentation élevé sur leurs dépôts les plus actifs et se demandent si les lectures ralentissent et s'il faut faire le ménage. Dans notre test sur stockage SSD, un dépôt au score 16 fois plus élevé a lu tout aussi vite (149 Mo/s contre 143 Mo/s) et a répondu plus vite aux petites lectures aléatoires (719 contre 957 microsecondes) : le score ne demande donc aucune action, et les forks continuent de partager leur espace disque.
+
+## Le problème
+
+`rdc machine status --storage-health` affiche pour chaque dépôt sa taille, la part qui lui est propre et un score de fragmentation. Les bases de données et les charges de travail en conteneurs écrivent toute la journée par petits morceaux aléatoires ; leurs dépôts affichent donc un score élevé, souvent étiqueté « high ».
+
+Le réflexe hérité d'années de disques rotatifs, c'est de défragmenter. Sur une machine pleine de copies, ce réflexe a un prix : un nettoyage qui réécrit les données donnerait à chaque fork et à chaque snapshot sa propre copie privée de données qu'ils partagent aujourd'hui. L'occupation du disque bondirait et, sur une machine presque pleine, le nettoyage échouerait en cours de route.
+
+La vraie question est de savoir si ce score coûte quoi que ce soit.
+
+## Ce qui change
+
+- **Aucune pénalité de lecture sur SSD.** Un score élevé ne ralentit pas les lectures applicatives sur stockage flash ; les dépôts actifs et de longue durée restent donc rapides dans le temps.
+- **Une occupation du disque prévisible.** Rediacc ne fournit aucune commande de défragmentation : rien ne réécrit les données partagées, et les forks comme les snapshots continuent de partager l'espace.
+- **Un meilleur indicateur à surveiller.** La colonne Divergence montre quelle part d'un dépôt lui est propre, c'est-à-dire l'espace disque qu'un nettoyage libérerait réellement.
+
+Le [guide de surveillance du stockage](/fr/docs/monitoring-storage) explique chaque colonne.
+
+## À quoi cela ressemble
+
+```bash
+rdc machine status --storage-health
+```
+
+Lisez les colonnes dans cet ordre :
+
+1. **Allocated** et **Unique** : ce que le dépôt occupe dans le pool, et la part qui n'appartient qu'à lui.
+2. **Divergence** : la part propre à ce dépôt. Un fork tout juste créé tourne autour de 0 %, car il partage presque tout avec son parent. Un dépôt beaucoup écrit depuis son fork grimpe vers 100 %.
+3. **Frag** : à titre indicatif. Élevé sous les charges de bases de données et de conteneurs, et sans valeur prédictive sur la vitesse de lecture en SSD.
+
+Pour faire de la place, les octets se trouvent là où la divergence est élevée. Supprimer un dépôt à faible divergence ne libère presque rien, car ses données sont partagées.
+
+## Preuves
+
+Mesures réalisées sur une machine de production réelle. Deux dépôts aux deux extrémités de l'échelle, l'un avec un score de fragmentation 16 fois plus élevé que l'autre. Les lectures allaient directement au disque, sans passer par le cache.
+
+| Mesure | Score élevé | Score faible |
+|---|---|---|
+| Lecture séquentielle | **149 Mo/s** | 143 Mo/s |
+| Latence de lecture aléatoire 4K | **719 µs** | 957 µs |
+| Lectures aléatoires 4K par seconde | **1 390** | 1 045 |
+| Analyse en arrière-plan du dépôt entier | 3,19 s | 0,74 s |
+
+Le dépôt le plus fragmenté n'était pas plus lent ; les petits écarts s'expliquent par la taille des fichiers et la mise en cache. Le seul coût mesurable est de quelques secondes d'analyse en arrière-plan, ce qui concerne des tâches comme le rapport de stockage, pas l'application.
+
+La machine était un serveur virtuel sur SSD hébergé sur un hôte partagé, ce qui fixe le plafond absolu à environ 145 Mo/s et 1 000 lectures par seconde pour les deux dépôts.
+
+## Limites
+
+- **Stockage flash uniquement.** Le résultat vaut pour les SSD. Sur des disques rotatifs, la fragmentation coûte du temps de positionnement, et le score mérite plus d'attention.
+- **Une machine, deux dépôts.** Un autre matériel donne d'autres chiffres absolus. C'est la comparaison entre score élevé et score faible qui constitue le résultat.
+- **Les analyses en arrière-plan s'allongent avec le score.** Les tâches qui parcourent un dépôt entier, comme l'analyse du stockage, prennent quelques secondes de plus sur les dépôts les plus fragmentés.
+- **Pas de nettoyage manuel.** Une équipe qui voudrait un score plus bas ne dispose d'aucune commande Rediacc pour cela, et c'est voulu.
+
+## Prochaine étape
+
+Lancez `rdc machine status --storage-health` sur une machine et lisez d'abord la colonne Divergence, avec le [guide de surveillance du stockage](/fr/docs/monitoring-storage) ouvert à côté.

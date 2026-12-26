@@ -7,6 +7,7 @@ import {
 import { withFix } from '@rediacc/shared/services/machine/findings';
 import { Command } from 'commander';
 import { t } from '../../i18n/index.js';
+import { countedCoverage } from '../../services/backup/backup-coverage-counted.js';
 import type {
   FailedVerifyRepo,
   MissedTargetRepo,
@@ -23,6 +24,7 @@ import { machineStatusJob, parseMachineStatus } from '../../services/machine/mac
 import type { RenetProcess } from '../../services/renet/renet-daemons.js';
 import type { OutputFormat } from '../../types/index.js';
 import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
+import { loadGuidMap } from '../../utils/guid-resolver.js';
 import { renderLocalExecutionFailure } from '../../utils/local-execution-failures.js';
 import { startSpinner, stopSpinner } from '../../utils/spinner.js';
 import type { RepoHealthLevel } from '../repo-health.js';
@@ -31,8 +33,10 @@ import {
   applyRepoHealth,
   certificatesOf,
   foldRepoHealthResult,
+  nameRepoGuids,
   type RepoHealthFold,
   repoLabel,
+  repoNamerOf,
 } from './health-folds.js';
 import { fetchMissedTargets, fetchStaleBackups, staleBinariesOf } from './status.js';
 
@@ -317,20 +321,35 @@ const REPO_LEVEL_KEY: Record<Exclude<RepoHealthLevel, 'none'>, string> = {
   error: 'commands.repo.health.fileLevelError',
 };
 
+/** The repositories the machine listing names, with the name renet reports for each GUID. */
+function listedRepositories(
+  listResult: ReturnType<typeof parseListResult>
+): { name?: string; repo_name?: string }[] {
+  const repos = (listResult as { repositories?: unknown } | null)?.repositories;
+  return Array.isArray(repos) ? (repos as { name?: string; repo_name?: string }[]) : [];
+}
+
 /** The `renderMachineHealth` step: the verdict for the listing the `list-all` job produced, plus every repo's health(). */
 /** The full machine verdict for one listing: the shared parser, then staleness, every repo's health() and the certificates. */
 export async function composeMachineHealth(name: string, listing: unknown) {
-  const vaultStatus = JSON.stringify(listing);
-  const machine = { machineName: name, vaultStatus };
-  const listResult = parseListResult(vaultStatus);
+  const listed = parseListResult(JSON.stringify(listing));
+  // A fork that no schedule covers is optional, so its old backups are in no verdict.
+  const listResult = listed && {
+    ...listed,
+    backup_coverage: await countedCoverage(name, listed.backup_coverage),
+  };
+  const machine = { machineName: name, vaultStatus: JSON.stringify(listResult ?? listing) };
   // The listing the job returned already holds the stale-process section.
   const staleBinary = listResult ? staleBinariesOf(listResult) : null;
   const [staleBackups, missedTargets] = await backupStanding(name, listResult);
   const failedVerifies = failedVerifyRepos(listResult?.backup_coverage);
   const repoHealth = await fetchRepoHealth(name);
-  const health = applyCertificates(
+  // The licence check judges the repos this config tracks; the rest on the machine are noted only.
+  const guidMap = await loadGuidMap();
+  const trackedRepoGuids = new Set(Object.keys(guidMap));
+  const verdict = applyCertificates(
     applyRepoHealth(
-      applyStaleness(getMachineHealth(machine), {
+      applyStaleness(getMachineHealth(machine, { trackedRepoGuids }), {
         staleBinary,
         staleBackups,
         missedTargets,
@@ -341,6 +360,7 @@ export async function composeMachineHealth(name: string, listing: unknown) {
     ),
     certificatesOf(listResult)
   );
+  const health = nameRepoGuids(verdict, repoNamerOf(guidMap, listedRepositories(listResult)));
   return { health, staleBinary, staleBackups, missedTargets, failedVerifies, repoHealth };
 }
 
@@ -352,6 +372,10 @@ async function renderHealthFromJob(
   const { health, staleBinary, staleBackups, missedTargets, failedVerifies, repoHealth } =
     await composeMachineHealth(name, parseMachineStatus(output));
 
+  // Set before the print, so the JSON envelope of an unhealthy machine says success:false.
+  if (health.exitCode !== 0) {
+    setExitCode(health.exitCode);
+  }
   if (format === 'json') {
     outputService.print(
       {
@@ -367,10 +391,6 @@ async function renderHealthFromJob(
     );
   } else {
     displayHealthReport(health, name, repoHealth);
-  }
-
-  if (health.exitCode !== 0) {
-    setExitCode(health.exitCode);
   }
 }
 
@@ -410,6 +430,7 @@ async function runHealthJob(name: string): Promise<void> {
 export function registerHealthCommand(machine: Command): void {
   machine
     .command('health')
+    .summary(t('commands.machine.health.descriptionShort'))
     .description(t('commands.machine.health.description'))
     .argument('<name>', t('options.name'))
     .action(async (name: string) => {

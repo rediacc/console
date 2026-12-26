@@ -1,0 +1,563 @@
+Termos de Serviço
+Data de entrada em vigor: 28 de janeiro de 2027
+
+1. Definições
+
+As seguintes definições aplicam-se ao longo destes Termos de Serviço:
+
+- "Conta" designa a conta de utilizador criada para aceder à Plataforma e gerir uma Subscrição.
+- "Utilizador Autorizado" designa qualquer pessoa a quem seja concedido acesso aos Serviços ao abrigo de uma Conta, incluindo membros da equipa, colaboradores e prestadores de serviços que atuem em nome do Cliente.
+- "Horário útil" designa o período das 9:00 às 17:00 em dias úteis, na hora local da sede da Rediacc (hora da Europa Central ou Oriental, indicada na proposta). Os dias úteis são de segunda a sexta-feira, exceto feriados nessa sede. Isto aplica-se também aos outros documentos do nosso contrato.
+- "CLI" designa a interface de linha de comandos da Rediacc (rdc).
+- "Configuração" designa os ficheiros de configuração de uma estação de trabalho que contêm os dados de ligação às Máquinas, as credenciais de encriptação e outras definições operacionais.
+- "Cliente" ou "você" designa a pessoa que aceita estes Termos ou, quando essa pessoa aceita em nome de uma organização, essa organização.
+- "Dados do Cliente" designa quaisquer dados, conteúdos, ficheiros, contentores, configurações e aplicações implementados, armazenados ou tratados em Máquinas através dos Serviços. Os Dados do Cliente não incluem informações da Conta nem Dados de Telemetria.
+- "Documentação" designa os guias de utilização e o material de referência publicados em www.rediacc.com <https://www.rediacc.com/>.
+- "Licença Gratuita" designa uma licença de repositório que qualquer Máquina pode obter através da CLI sem uma Conta, conforme descrito na Secção 6.1.
+- "Máquina" designa um servidor ou máquina virtual propriedade do Cliente, ou por ele controlado, no qual o Agente Renet está instalado.
+- "Software Local" designa o software instalado na infraestrutura do Cliente, incluindo a CLI, o Agente Renet e, se o Cliente o operar por si, o servidor de conta (Secção 8.1).
+- "Formulário de Encomenda" designa um documento de encomenda de uma Subscrição Enterprise que remete para estes Termos.
+- "Plataforma" designa o portal de conta da Rediacc, a respetiva API e quaisquer serviços que a Rediacc aloje na sua própria infraestrutura.
+- "Agente Renet" designa o agente do lado do servidor da Rediacc que é executado nas Máquinas para gerir o armazenamento encriptado, a orquestração de contentores e as operações de infraestrutura.
+- "Repositório" designa uma implementação de aplicação isolada gerida pelo Agente Renet, composta por uma imagem de disco encriptada, um daemon Docker dedicado e os contentores associados.
+- "Serviços" designa, coletivamente, o Software Local, a Plataforma, a Documentação e quaisquer serviços relacionados fornecidos pela Rediacc.
+- "Subscrição" designa o plano selecionado para uma Conta (Gratuito (anteriormente Community), Professional, Business ou Enterprise), que determina o acesso às funcionalidades e os limites de recursos.
+- "Dados de Telemetria" designa os dados de utilização recolhidos pelos Serviços, conforme descrito na Política de Telemetria <https://www.rediacc.com/pt/telemetry-policy>.
+- "Assistente de IA" designa o assistente que a Secção 12 descreve.
+- "Rediacc AI" designa a utilização do Assistente de IA com um modelo que a Rediacc escolhe e que é pago com créditos da Rediacc.
+
+2. Acordo e Aceitação
+
+Estes Termos de Serviço («Termos») constituem um acordo juridicamente vinculativo entre si e a Rediacc. Aceita estes Termos através de um ato expresso: assinalar a caixa de aceitação ao criar ou voltar a utilizar uma Conta, responder «sim» ao pedido de aceitação da CLI, ou indicar --accept-terms ou definir RDC_ACCEPT_TERMS=1 quando a CLI é executada sem supervisão. Cada aceitação é registada com a versão destes Termos, a hora e o método utilizado.
+
+Se aceitar estes Termos em nome de uma organização, declara ter autoridade para vincular essa organização, e «você» e «Cliente» passam a designar essa organização. Se não tiver essa autoridade, ou se não concordar com estes Termos, não os aceite e não utilize os Serviços.
+
+Fazem parte integrante destes Termos os seguintes documentos: a Política de Utilização Aceitável <https://www.rediacc.com/pt/acceptable-use-policy>, a Política de Reembolso <https://www.rediacc.com/pt/refund-policy>, para os clientes empresariais o Acordo de Tratamento de Dados <https://www.rediacc.com/pt/data-processing-agreement>, para as Subscrições pagas o Acordo de Nível de Serviço <https://www.rediacc.com/pt/service-level-agreement> e, para os clientes Enterprise, a Licença de Software Enterprise <https://www.rediacc.com/pt/enterprise-license> e o Formulário de Encomenda. A Política de Privacidade <https://www.rediacc.com/pt/privacy-policy> e a Política de Telemetria <https://www.rediacc.com/pt/telemetry-policy> explicam como são tratados os dados pessoais e os Dados de Telemetria.
+
+Estes Termos estão redigidos em inglês. As traduções são fornecidas apenas para conveniência. Se uma tradução diferir da versão inglesa, prevalece a versão inglesa. Se for consumidor e tiver aceitado estes Termos numa página ou num pedido apresentado noutra língua, pode invocar essa tradução quando lhe for mais favorável. Há uma exceção à regra de que prevalece a versão inglesa: se a lei do seu país exigir a sua própria língua para um texto, para esse texto vale a versão nessa língua. Isto aplica-se sobretudo à informação sobre a sua encomenda e sobre o seu direito de retratação. A página de encomenda mostra qual é a versão que vale.
+
+3. As Partes e a Titularidade do Software
+
+Os Serviços são prestados por Rediacc OÜ, sociedade registada em Estônia (registo: Estonian Commercial Register (Äriregister)) com o código de registo 17363830, número de IVA EE102920091 e sede em Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115 («Rediacc», «nós» ou «nosso»).
+
+A Rediacc e os seus licenciantes são titulares dos Serviços e do software que estes incluem, ou têm o direito de os licenciar. A Rediacc licencia o Software Local e concede o acesso à Plataforma ao Cliente nos termos destes Termos.
+
+4. Elegibilidade
+
+Tem de ter pelo menos 18 anos e capacidade para celebrar um contrato vinculativo para aceitar estes Termos ou utilizar os Serviços. Os Serviços não se dirigem a menores de 18 anos. Ao aceitar estes Termos, confirma que cumpre estes requisitos e que não está impedido de receber os Serviços ao abrigo das leis descritas na Secção 22.
+
+As Subscrições Professional e Business encomendadas no portal de conta, com os passes para máquinas grandes encomendados com elas, são oferecidas a empresas e a consumidores. A nossa página Disponibilidade <https://www.rediacc.com/pt/availability> mostra para o seu país que planos pagos as empresas e os consumidores podem encomendar e onde vendemos apenas mediante proposta individual ou, a empresas, apenas através de um revendedor. Onde estiver escrito «Ainda não», ainda não oferecemos aí esse plano. Vale o que ela mostrar no dia da sua encomenda. A página é informação e não uma proposta contratual, e uma alteração dela não afeta um contrato em curso. No Reino Unido e na Turquia, uma Conta destina-se apenas a uso profissional, por empresas e trabalhadores independentes; a Licença Gratuita sem Conta está aí aberta a todos. Todos os outros serviços pagos são oferecidos apenas a empresas: as Subscrições Enterprise, tudo o que é vendido mediante um orçamento ou um Formulário de Encomenda, os créditos para a Rediacc AI, os serviços profissionais e a licença de teste do Enterprise. Os organismos públicos e outras organizações que não sejam consumidores contam aqui como empresas. Em cada encomenda no portal de conta perguntamos-lhe se encomenda como empresa ou como consumidor e guardamos a sua resposta. Quando estes Termos preveem uma regra especial para os consumidores, indicam-no; a parte «Regras especiais para consumidores», no final destes Termos, reúne as regras sobre as Subscrições pagas.
+
+Após uma cessação por motivo grave. Se a Rediacc tiver posto termo a um contrato consigo por um motivo grave nos termos da Secção 21(4), precisa do nosso consentimento em forma de texto antes de voltar a abrir uma Conta ou a obter uma licença. Isto aplica-se durante três (3) anos após a cessação, e o nosso aviso da cessação indica-o. Aplica-se também a uma empresa que o Cliente controle e a qualquer pessoa que atue por si para contornar esta regra. Não se aplica aos seus colegas, à sua família ou a um proprietário posterior da sua empresa só porque o conhecem. As licenças de que precisa para restaurar os seus próprios dados nos termos da Secção 21 continuam a ser possíveis. Uma pessoa decide o seu pedido e comunica-lhe o motivo. A regra deixa de se aplicar mais cedo se a cessação tiver sido indevida, se o motivo tiver sido sanado ou se demonstrar que não voltará a acontecer. Se abrir uma Conta sem este consentimento, a Rediacc pode pôr termo ao novo contrato sem prazo para sanar, mediante uma mensagem nos termos da Secção 21, e reembolsa a parte não utilizada do preço.
+
+5. Descrição dos Serviços
+
+A Rediacc fornece uma plataforma de automatização de infraestrutura para a gestão de ambientes de servidor auto-alojados. Os Serviços são compostos por:
+
+- Software Local: a CLI (rdc) e o Agente Renet, instalados em estações de trabalho e Máquinas para orquestrar implementações de contentores encriptadas e isoladas
+- Plataforma: o portal de conta e a API para emissão de licenças, gestão de subscrições, colaboração em equipa, armazenamento encriptado de configurações e, quando disponível, armazenamento de cópias de segurança alojado pela Rediacc
+- Serviços Profissionais: consultoria opcional, apoio à migração e apoio à implementação, sujeitos a acordos de serviço separados
+
+As funcionalidades, os limites de recursos e as capacidades disponíveis dependem da Subscrição ou da licença detida. As descrições de funcionalidades no sítio web e na Documentação indicam a funcionalidade prevista de cada plano e não constituem garantias de desempenho vinculativas, exceto nos termos em que o Acordo de Nível de Serviço as prevê para as Subscrições pagas.
+
+6. Planos
+
+Os Serviços são oferecidos nos planos seguintes. Os limites atuais de cada plano estão publicados na página de preços.
+
+6.1 Licença Gratuita
+
+Qualquer Máquina pode obter uma Licença Gratuita para um Repositório através da CLI, sem uma Conta. Uma Licença Gratuita abrange um Repositório até 3 GB, é válida durante 48 horas e pode ser renovada sem custos. Não inclui armazenamento de cópias de segurança alojado pela Rediacc. A emissão é limitada por Máquina e por endereço de rede, para evitar abusos. Uma Licença Gratuita é fornecida nos termos da Secção 10 e não tem garantia nem compromisso de serviço.
+
+6.2 Plano Gratuito
+
+O plano Gratuito é o plano sem encargos de uma Conta registada. Oferece as funcionalidades e os limites publicados para o plano, apoio apenas da comunidade e nenhum compromisso de serviço. Uma Conta regressa ao plano Gratuito quando termina uma Subscrição paga.
+
+Cada pessoa, e cada organização juntamente com as suas afiliadas, pode deter uma Conta no plano Gratuito ou com a Subscrição Professional gratuita nos termos da Secção 6.6 (uma «Conta Sem Encargos»), salvo acordo escrito em contrário da Rediacc. Os colegas de uma organização juntam-se à Conta dessa organização. Um Repositório pertence à Conta que o licenciou primeiro e não pode ser transferido de uma Conta Sem Encargos para outra; uma Conta com uma Subscrição paga só pode ficar com um Repositório com a aprovação da Conta que o detém.
+
+É proibido abrir ou utilizar várias Contas Sem Encargos para exceder os limites de um plano, bem como alterar, clonar ou imitar um identificador de Máquina para contornar um limite. Quando a Rediacc constatar razoavelmente essa utilização, pode tratar as Contas em causa como uma única Conta sujeita a um único conjunto de limites, recusar-lhes novas licenças ou faturar o preço de tabela do plano cujos limites foram utilizados, relativamente a não mais do que os vinte e quatro (24) meses anteriores ao seu aviso. A Rediacc avisa por correio eletrónico antes de faturar, e o Cliente pode responder. O Cliente só é faturado se tiver culpa. Pode demonstrar que utilizou menos ou nada, e então deve apenas isso. A faturação ao abrigo do presente parágrafo nunca se aplica a um consumidor.
+
+6.3 Professional e Business
+
+As Subscrições Professional e Business são adquiridas através do portal de conta. Incluem as funcionalidades, os limites e o apoio publicados para esses planos, bem como o Acordo de Nível de Serviço. O Business é sempre pago. O Professional é pago, exceto para uma Organização Elegível, que o recebe sem o preço de tabela nos termos da Secção 6.6.
+
+6.4 Plano Enterprise
+
+As Subscrições Enterprise são vendidas através dos parceiros da Rediacc, ou diretamente, mediante um Formulário de Encomenda. Uma Subscrição Enterprise rege-se por estes Termos, pela Licença de Software Enterprise e pelo Formulário de Encomenda. O Formulário de Encomenda fixa o número de Máquinas que a Subscrição cobre e pode fixar outro número de Máquinas novas para a Secção 6.5; quando não for acordado qualquer número, a Subscrição cobre duzentas (200) Máquinas.
+
+6.5 Máquinas, Clusters e Nós
+
+Um «Cluster» designa duas ou mais Máquinas operadas em conjunto como um único conjunto de armazenamento ou de computação através dos Serviços. Um «Nó» designa uma Máquina que integra um Cluster. Um Nó é uma Máquina para todos os efeitos destes Termos: um Cluster de cinco Nós conta como cinco Máquinas. Os Clusters não são agrupados nem objeto de desconto.
+
+Número de Máquinas. Cada licença cobre até cinco (5) Máquinas em simultâneo. O plano Gratuito cobre duas (2) Máquinas e o Professional gratuito cobre três (3). O número que a sua Subscrição cobre está registado nela, e mostramo-lo antes da encomenda. Os valores publicados dos planos para o número de Máquinas, o tamanho máximo de Repositório, as configurações de servidor por mês e o armazenamento de cópias de segurança alojado pela Rediacc são os valores predefinidos normais; um valor acordado num Formulário de Encomenda ou num acordo de parceiro substitui o valor predefinido dessa Subscrição, e um Formulário de Encomenda Enterprise pode fixar qualquer um deles num valor superior. O uso de Clusters está disponível apenas ao abrigo de acordos Enterprise e de parceiro.
+
+O que conta. Uma Máquina conta a partir do oitavo dia após a primeira emissão de uma licença para um Repositório nela, e enquanto um Repositório nela tiver uma licença cuja data de renovação não tenha passado. Nos seus primeiros sete (7) dias, uma Máquina é nova e não conta. Pode ter em simultâneo tantas Máquinas novas quantas a sua Subscrição cobrir, e no máximo cem (100), salvo se um Formulário de Encomenda dispuser de outro modo. Podemos recusar mais uma Máquina nova até que remova uma ou até que uma deixe de ser nova. Este limite não se aplica à restauração dos seus próprios dados. O servidor de conta que emite as licenças conta as Máquinas. A simples construção de infraestrutura, incluindo criar um Cluster e juntar-lhe Nós, não conta. Uma Máquina transferida para outro hardware continua a ser a mesma Máquina enquanto as suas licenças continuarem a ser aceites após a transferência. Uma Máquina cujo sistema operativo seja reinstalado é uma Máquina nova.
+
+Remover uma Máquina. Um proprietário ou administrador da Conta pode remover uma Máquina a qualquer momento, e quem adicionou uma Máquina nova pode removê-la nos seus primeiros sete (7) dias. A partir da remoção, a Máquina deixa de contar. Os Repositórios nela continuam a funcionar, as suas licenças continuam a ser renovadas, e as cópias de segurança e o restauro dos seus próprios dados prosseguem. Não recusamos nenhuma renovação de licença devido ao número de Máquinas ou por uma Máquina ter sido removida; as restantes regras sobre renovações mantêm-se. Só o trabalho novo na Máquina espera até sete (7) dias após a remoção. Se nessa altura a Máquina ainda estiver em uso, regressa por si própria e volta a contar. Pode anular a remoção no prazo de vinte e quatro (24) horas.
+
+Mais Máquinas do que as cobertas. Se contarem mais Máquinas do que a sua Subscrição cobre, as Máquinas adicionadas em último lugar são as adicionais, salvo se escolher outras. O número de Máquinas nunca é para nós motivo para parar Repositórios em execução, reinícios, renovações de licenças ou cópias de segurança, nem a restauração e a transferência dos seus próprios dados. Comunicamos-lhe por correio eletrónico que Máquinas são adicionais e a partir de que dia o trabalho novo ficará em espera em todas as Máquinas. Podemos recusar novos Repositórios, cópias, transferências para uma Máquina e restauros de teste: de imediato nas Máquinas adicionais, e em todas as Máquinas a partir de trinta (30) dias após essa mensagem. Lembramo-lo antes desse dia. Mover um Repositório para uma Máquina já coberta é sempre possível, também depois desse dia. Isto termina assim que remover Máquinas suficientes ou adicionar licenças. Nada cobramos por Máquinas adicionais que não tenha encomendado. O mesmo se aplica quando a sua Subscrição cobre menos Máquinas do que antes.
+
+Se considerar que a contagem está errada, diga-nos. Uma pessoa verifica-a e, até ter a nossa resposta, os trinta (30) dias não correm e nada recusamos por causa da Máquina em questão.
+
+Se tiver pago um período antes de esta Secção se lhe aplicar pela primeira vez, os limites anteriores mantêm-se em vigor até ao fim desse período sempre que lhe sejam mais favoráveis.
+
+6.6 Professional, gratuito para Organizações Elegíveis
+
+Uma «Organização Elegível» é uma pessoa singular, um projeto sem fins comerciais, uma instituição de ensino, um projeto de código aberto ou uma organização que não seja um organismo público e que, juntamente com as suas afiliadas, tenha menos de cinquenta (50) pessoas ao serviço (em equivalente a tempo inteiro, incluindo prestadores de serviços) e, nos últimos doze (12) meses, menos de 500 000 USD de receitas somadas ao financiamento externo angariado.
+
+A elegibilidade é requerida e declarada no portal de conta. A Rediacc analisa cada candidatura e responde no prazo de vinte e quatro (24) horas. A aceitação não confirma que o Cliente seja uma Organização Elegível. O Professional mantém-se gratuito enquanto o Cliente for uma Organização Elegível. A declaração é renovada a cada doze (12) meses através de uma nova candidatura. Quando o Cliente deixa de ser uma Organização Elegível, notifica a Rediacc através de sales@rediacc.com <mailto:sales@rediacc.com> e passa para um plano pago. Existe uma Subscrição Professional gratuita por pessoa e por organização juntamente com as respetivas afiliadas; os colegas juntam-se à Conta da organização, enquanto os projetos de educação e de código aberto se podem candidatar por projeto. Uma candidatura aceite pode começar com uma (1) Máquina coberta; o número sobe para o valor publicado no prazo de catorze (14) dias. Quando uma declaração caduca ou é revogada, a Conta regressa ao plano Gratuito e os Repositórios em execução continuam a funcionar.
+
+A Rediacc pode auditar a declaração de uma organização no máximo uma vez em cada doze (12) meses, mediante aviso escrito com quinze (15) dias de antecedência, pedindo documentos razoáveis que a comprovem. A organização pode responder antes de a Rediacc registar uma conclusão. A presente Secção não transfere para o Cliente qualquer ónus da prova que a lei atribua à Rediacc. Se factos documentados, que a Rediacc indica, apontarem para uma declaração intencionalmente falsa, a Rediacc pode pedir estes documentos mais uma vez fora deste ritmo anual, com o mesmo aviso de quinze (15) dias. A Rediacc prorroga este prazo se lho pedirem com um bom motivo.
+
+Se uma auditoria demonstrar que uma organização não era uma Organização Elegível, a Rediacc pode revogar a Subscrição Professional gratuita. Se a organização tiver culpa de uma declaração falsa ou de não nos ter comunicado uma alteração, a Rediacc pode também faturar o preço de tabela do Professional relativo ao período em que a organização não era elegível, até ao máximo dos vinte e quatro (24) meses anteriores ao aviso de auditoria. A organização pode demonstrar que a Rediacc não teve qualquer dano ou teve um dano menor, e então deve apenas esse. Se tiver enganado a Rediacc intencionalmente, mantêm-se as outras pretensões previstas na lei. As auditorias e a faturação retroativa aplicam-se apenas a organizações e nunca a um consumidor. Uma pessoa singular que detenha a Subscrição Professional gratuita para fins alheios à sua atividade comercial, empresarial ou profissional é um consumidor, e estas auditorias e a faturação retroativa nunca se aplicam a essa pessoa.
+
+7. Preços, Impostos, Renovação e Reembolsos
+
+7.1 Preços e Faturação
+
+As Subscrições pagas são acordadas com a Rediacc ou com um parceiro autorizado e são faturadas. Não existe período experimental gratuito de um plano pago; o plano Gratuito está disponível sem pagamento. Enviamos as faturas por via eletrónica, por correio eletrónico ou no portal de conta. Recebe sempre uma versão que pode ler, em PDF. Uma empresa pode também obter um ficheiro com dados estruturados. Com a sua encomenda, concorda com as faturas eletrónicas. Uma empresa que precise do seu número de encomenda ou de outra referência na fatura comunica-nos esses dados antes de encomendar. Se devolvermos dinheiro, recebe uma nota de crédito.
+
+As Subscrições pagas são faturadas mensal ou anualmente, com pagamento antecipado. As Subscrições anuais são faturadas ao preço anual publicado na página de preços, que é inferior a doze (12) pagamentos mensais. Paga numa moeda que oferecemos para o seu país de faturação no momento da encomenda. A página de encomenda indica-a. No Espaço Económico Europeu pode sempre pagar em euros. A sua Subscrição mantém a sua moeda, também quando se renova, salvo se o Cliente e nós acordarmos outra para um período posterior. Um Formulário de Encomenda ou uma proposta de parceiro podem indicar outra moeda. Algumas formas de pagamento só são possíveis com faturação anual; a página de encomenda informa-o disso antes de encomendar. Os preços Enterprise são definidos no Formulário de Encomenda.
+
+A Rediacc pode alterar os seus preços. Um novo preço só produz efeitos no início de um período de faturação, nunca durante o período em curso, e apenas se a Rediacc lho tiver comunicado por correio eletrónico pelo menos trinta (30) dias antes desse período, numa Subscrição mensal, ou sessenta (60) dias antes, numa Subscrição anual. Pode cancelar antes de produzir efeitos.
+
+Se adicionar licenças ou passar para um plano superior durante um período pago, é-lhe faturada a diferença pelos dias que restam desse período. A data de fim do período não muda. Se essa fatura ficar por pagar, a alteração é revertida e o período pago continua. A Rediacc anula então a fatura e fatura apenas os dias em que a alteração esteve ativa.
+
+Encomendas de um país onde temos primeiro de nos registar. Em alguns países temos de nos registar junto da administração fiscal antes de lhe podermos prestar o serviço. Dizemos-lho antes da encomenda. Nesse caso, confirmamos primeiro apenas que a sua encomenda chegou; isto ainda não é uma aceitação. O contrato é celebrado no dia em que aceitamos a sua encomenda por e-mail; nesse dia começam também a Subscrição e o prazo de retratação de um consumidor. Até lá não deve nada e pode retirar a encomenda a qualquer momento, sem indicar um motivo, por e-mail para contact@rediacc.com <mailto:contact@rediacc.com>. Se não a tivermos aceitado no prazo de trinta (30) dias, fica sem efeito por si.
+
+Propostas para empresas. Quando o portal de conta permite a uma empresa descarregar uma proposta, mantemos os preços por licença dessa proposta para uma encomenda no portal até ao dia que a proposta indica. Se o nosso preço for mais baixo no dia da encomenda, vale o preço mais baixo. A proposta promete apenas estes preços. O contrato é celebrado com a sua encomenda e a nossa aceitação, e ainda podemos recusar a encomenda.
+
+Créditos para a Rediacc AI. Oferecemos créditos apenas a empresas com uma Subscrição Enterprise. Adicionamo-los à sua conta após o seu pagamento. São válidos durante doze (12) meses, salvo se a sua fatura indicar outro prazo, e no máximo até ao fim da sua Subscrição Enterprise. Compre apenas os créditos de que precisa: em regra, não reembolsamos créditos não utilizados. Reembolsamos os créditos que pagou e não utilizou apenas se (a) deixarmos de fornecer a Rediacc AI, (b) pusermos termo à sua Subscrição Enterprise sem culpa sua, (c) for o Cliente a pôr-lhe termo por um motivo grave que nós causámos, por exemplo um incumprimento substancial que não sanámos a tempo, (d) ela terminar porque o Cliente não concorda com uma alteração da nossa parte pela qual estes Termos ou o Acordo de Tratamento de Dados lhe permitem pôr-lhe termo (uma transferência do contrato para outra empresa, um novo Subcontratante Ulterior ou novos Termos), ou (e) a lei o exigir. Nestes casos, reembolsamo-los sem ser preciso pedido. Em todos os outros casos não há reembolso, por exemplo se encerrar a sua Conta, não renovar a sua Subscrição Enterprise ou retirar a sua aceitação do nosso texto sobre a Rediacc AI. Nunca reembolsamos créditos que lhe demos sem pagamento. A Rediacc AI só funciona depois de um proprietário ou administrador da sua organização ter aceitado o nosso texto sobre a Rediacc AI no portal de conta ou no Formulário de Encomenda. Se retirar esta aceitação, os seus créditos mantêm-se até expirarem, e pode voltar a utilizá-los após uma nova aceitação.
+
+7.2 Impostos
+
+Para as empresas, todos os preços excluem impostos. Para os consumidores, o preço apresentado na encomenda é o preço total. Inclui o imposto sobre o valor acrescentado ou um imposto semelhante do seu país, quando devido. As empresas são responsáveis por todos os impostos, taxas e encargos incidentes sobre a sua Subscrição, com exclusão dos impostos sobre o rendimento líquido da Rediacc. Quando a lei o exija, a Rediacc cobra e entrega os impostos (incluindo o IVA da UE), que são discriminados na fatura. Uma empresa fora da União Europeia é faturada sem IVA, salvo se a lei do seu país ou estado nos obrigar a cobrar aí um imposto. A encomenda mostra esse imposto antes do clique.
+
+Imposto que tem de reter. Este parágrafo aplica-se apenas a empresas. O preço é o valor que tem de chegar até nós. Se a lei do seu país o obrigar a reter, num pagamento, imposto sobre os nossos rendimentos, paga esse imposto adicionalmente, para que recebamos o preço completo. É diferente se nos enviar, antes do pagamento, o formulário com que o imposto pode ser evitado ou reduzido. Preenchemos então a nossa parte, e o que ainda tiver de reter considera-se pago logo que nos envie o certificado fiscal.
+
+Comissões bancárias. Se pagar a partir de um país fora do Espaço Económico Europeu, suporta as comissões que os bancos cobram pela transferência internacional. Escolha a opção em que o ordenante paga todas as comissões. Dizemos-lho antes da encomenda. Se for um consumidor no Espaço Económico Europeu e um banco no percurso retirar do seu pagamento uma comissão até 25 euros, ou o equivalente na sua moeda, não lhe pedimos a diferença.
+
+7.3 Duração e Renovação
+
+As Subscrições pagas renovam-se no fim de cada período de faturação até que as cancele, pelo mesmo período e pelo número de licenças então detidas, ao preço então em vigor. A Rediacc emite a fatura de renovação antes do fim do período. A Subscrição anual de um consumidor termina ao fim do seu ano e não se renova por si só. Uma Subscrição que tenha comprado através de um revendedor ou por uma proposta pessoal também termina com o período pago e não se renova por si só, salvo se a proposta ou o Formulário de Encomenda disserem o contrário. A fatura de renovação vence no último dia do período pago. Cada renovação é faturada; a Rediacc não guarda qualquer método de pagamento nem efetua cobranças automáticas. Pode cancelar a qualquer momento no portal de conta, sem iniciar sessão, na página Cancelar contratos aqui <https://www.rediacc.com/pt/cancel-contract>, ou escrevendo para contact@rediacc.com <mailto:contact@rediacc.com>. O cancelamento impede a renovação seguinte; as funcionalidades pagas continuam disponíveis até ao final do período de faturação em curso. A Rediacc envia-lhe um lembrete por correio eletrónico sessenta (60) e trinta (30) dias antes de se renovar a Subscrição anual de uma empresa, com o preço e a forma de cancelar. Um consumidor recebe um lembrete pelo menos trinta (30) dias antes do fim de uma Subscrição anual e pode então voltar a encomendar.
+
+7.4 Reembolsos
+
+Não são efetuados reembolsos proporcionais por períodos de faturação parciais, exceto quando estes Termos ou a Política de Reembolso <https://www.rediacc.com/pt/refund-policy> lhe derem um, ou a lei o exigir. Os reembolsos vão para a conta de onde veio o pagamento, como indica a Secção 5 da Política de Reembolso. Reembolsamos na moeda da fatura e suportamos os custos do nosso próprio banco.
+
+7.5 Validação da Licença e Faturas por Pagar
+
+O Software Local verifica as suas licenças na sua Máquina. Para as emitir e renovar, contacta o servidor de conta. Uma licença instalada funciona sem ligação à Plataforma até à data de validade nela indicada. As licenças novas e renovadas precisam de ligação. Se uma fatura continuar por pagar sete (7) dias após o vencimento, a Subscrição ou a alteração pela qual foi emitida termina, e a Conta regressa ao plano que já tinha pago ou, na sua falta, ao plano Gratuito. Antes disso, enviamos-lhe um lembrete por correio eletrónico. Depois de terminar uma Subscrição paga, só emitimos licenças segundo as regras do plano Gratuito. Os Repositórios em execução continuam a funcionar.
+
+Se a sua empresa comprar através de um revendedor. A sua licença pode começar por ter uma data de fim anterior ao fim do período que comprou. Informamo-lo disso por correio eletrónico antes de aceitarmos a encomenda do revendedor. A licença passa a ter o período completo quando o revendedor tiver pago a nossa primeira fatura, ou quando o Cliente nos demonstrar que pagou ao revendedor. Se só o demonstrar depois de a licença ter terminado, voltamos a dar-lhe a licença, salvo se entretanto tiver outro plano. Avisamo-lo por correio eletrónico antes de a licença terminar antecipadamente. Enquanto se aplicar a data de fim antecipada, não pode encomendar outro plano nem mais licenças no portal, e não aceitamos tal encomenda de outro revendedor. Isto termina, o mais tardar, quando a licença terminar. Escreva-nos se precisar de outro plano ou de mais licenças mais cedo. Se o revendedor não pagar uma fatura posterior da Rediacc e o Cliente também não tiver pago ao revendedor, podemos pôr fim à licença após uma advertência.
+
+Primeira licença de uma nova empresa. A primeira licença de uma empresa que encomenda um ano no portal de conta e nunca nos pagou uma fatura, ela própria ou através de um revendedor, começa com uma data de fim antecipada. Indicamos essa data antes da encomenda. Substitui os sete (7) dias acima referidos. O pagamento dá à licença o período completo desde o primeiro dia. A licença só termina antecipadamente depois de o avisarmos por correio eletrónico e de terem passado pelo menos sete (7) dias desde esse aviso.
+
+7.6 Montantes em Dívida e Cessação Antecipada
+
+Novas encomendas. Enquanto um montante vencido estiver por pagar e o Cliente não tiver o direito de o reter, a Rediacc pode recusar novas encomendas pagas e mudanças para um plano superior, ou iniciá-las apenas com o respetivo pagamento. Se a sua última encomenda tiver terminado sem ser paga e não nos tiver pago nada desde então, uma nova encomenda só começa com o respetivo pagamento. Isto não afeta um contrato em curso nem o plano Gratuito.
+
+Pagamentos estornados. Se um pagamento for estornado sem que o Cliente tenha direito a isso, volta a dever o montante. A Rediacc pergunta-lhe primeiro o motivo. Se indicar um motivo, uma pessoa verifica-o e responde antes de haver qualquer interrupção. Depois, a Rediacc envia-lhe de novo a fatura com uma nova data de vencimento, pelo menos catorze (14) dias depois. Se depois disso continuar por pagar, a Secção 7.5 aplica-se a partir da nova data de vencimento. Se for uma empresa e tiver culpa, paga também a comissão que um banco nos cobrou por isso. Isto não se aplica se se tiver retratado da encomenda, nem na medida em que a lei lhe permita reduzir ou reter o preço.
+
+Cessação por incumprimento. Se a Rediacc puser termo a uma Subscrição paga devido a um incumprimento seu, o Cliente deve o preço até à cessação. A Rediacc reembolsa o que pagou pelo tempo posterior à cessação, deduzidos os montantes não contestados que ainda deva. Os preços relativos ao resto de um período não se vencem por si sós. Se tiver culpa, mantêm-se os direitos a indemnização que a lei confere devido à cessação antecipada. Se for o Cliente a pôr-lhe termo devido a um incumprimento da Rediacc, a Rediacc reembolsa o que pagou pelo tempo posterior à cessação, e mantêm-se os seus direitos a indemnização.
+
+8. Licença de Software
+
+8.1 Concessão da Licença
+
+Sujeita a estes Termos, a Rediacc concede ao Cliente uma licença limitada, não exclusiva, intransmissível e não sublicenciável, que só termina como estes Termos preveem, para instalar e utilizar o Software Local em Máquinas e estações de trabalho por si controladas, exclusivamente para os seus fins empresariais internos ou pessoais, dentro dos limites da sua Subscrição ou Licença Gratuita e enquanto esta se mantiver em vigor.
+
+Em todos os planos com Conta, esta licença abrange também o servidor de conta, que executa funções da Plataforma na infraestrutura do próprio Cliente. O Cliente pode operá-lo para si e para as suas afiliadas. Não pode operá-lo para outros nem oferecê-lo como serviço alojado ou gerido. Salvo disposição em contrário num Formulário de Encomenda, só pode estar em funcionamento um servidor deste tipo de cada vez por Subscrição; o Cliente pode transferi-lo para outro hardware. Os limites da Subscrição aplicam-se uma só vez, a este servidor e à Plataforma em conjunto.
+
+O servidor de conta emite licenças com um certificado assinado pela Rediacc. O certificado é válido durante o período nele indicado. Até ao fim da Subscrição, a Rediacc emite o certificado seguinte sem encargo adicional quando o servidor ou o Cliente o pedir. Durante uma suspensão, a Secção 21 indica que certificado ainda pode obter. A Documentação descreve como isto funciona com e sem ligação à Rediacc. Depois de o certificado caducar, as Máquinas não aceitam licenças novas ou renovadas deste servidor. As licenças emitidas antes com esse certificado também deixam de permitir cópias de segurança, cópias ou alterações de tamanho até haver um novo certificado. Os Repositórios que já estão nas Máquinas do Cliente podem continuar a ser iniciados, executados e parados, e uma Máquina pode obter Licenças Gratuitas dentro dos limites da Secção 6.1.
+
+É o Cliente que opera este servidor. O Cliente decide quem tem acesso e é responsável pela segurança do servidor, pelas suas cópias de segurança e pelos dados nele contidos, bem como pela instalação das atualizações fornecidas pela Rediacc. O servidor não pede aos seus utilizadores que aceitem estes Termos; o Cliente aceita-os para a utilização do servidor e assegura que os utilizadores os cumprem. Aos defeitos do software aplicam-se as Secções 18 e 19, como ao resto do Software Local. Após o fim da Subscrição, o Cliente pode manter o servidor em funcionamento para ler e exportar os seus dados.
+
+Dever essencial. O Cliente e as pessoas que trabalham para si não podem contornar, desligar ou falsificar intencionalmente a verificação de licença. O cumprimento estrito deste dever é uma condição para a continuação da nossa prestação: se for violado, a Rediacc pode pôr termo à licença sem prazo para sanar, mediante uma mensagem nos termos da Secção 21. A licença não termina por si só. O que a lei lhe permite apesar de um contrato e um erro do software ou da Rediacc não constituem uma violação deste dever.
+
+8.2 Código-Fonte
+
+Quando a Rediacc publica o código-fonte dos Serviços, esse código-fonte é disponibilizado ao abrigo da Rediacc Source License (RSL) 1.0, que permite a sua consulta e estudo apenas para fins educativos, de investigação e não comerciais. A RSL não concede qualquer direito de executar, modificar ou distribuir o software; o direito de executar o Software Local decorre exclusivamente da Secção 8.1.
+
+8.3 Instalação e Acesso às Máquinas
+
+O Agente Renet é executado com privilégios elevados (root) nas Máquinas para gerir volumes encriptados, ambientes de execução de contentores e serviços do sistema. A Rediacc só acede remotamente às suas Máquinas quando o Cliente lhe pede que o faça para apoio ou para um serviço que encomendou, ou quando o próprio Cliente, os seus automatismos ou o Assistente de IA que iniciou executam um comando através da consola web ou de outro serviço de comandos alojado da Plataforma.
+
+8.4 Restrições
+
+Salvo quando estes Termos o permitam expressamente, o Cliente não deve, nem permitirá que outrem o faça:
+
+- fazer engenharia inversa, descompilar, desmontar ou de outro modo tentar obter o código-fonte de qualquer componente não publicado do Software Local, exceto na medida em que a lei aplicável o permita expressamente, apesar desta restrição
+- copiar, modificar, redistribuir, sublicenciar, alugar, dar em locação, emprestar ou vender o Software Local, ou disponibilizá-lo a terceiros, exceto uma cópia de salvaguarda e as cópias de que a sua utilização permitida necessite
+- remover, alterar ou ocultar qualquer aviso de propriedade nos Serviços
+- copiar o nosso código, os nossos desenhos ou textos, ou utilizar as nossas Informações Confidenciais, para criar um produto ou serviço concorrente
+- contornar ou desativar qualquer mecanismo de validação de licenças, limite de Máquinas, limite de pedidos ou mecanismo de segurança dos Serviços, ou obter Licenças Gratuitas de forma concebida para contornar os seus limites
+- utilizar os Serviços em violação da Política de Utilização Aceitável ou de qualquer lei
+
+8.5 Utilização Sem a Licença Necessária (Apenas Empresas)
+
+Se for uma empresa e utilizar o Software Local sem a licença de que essa utilização necessita, por exemplo com uma verificação de licença intencionalmente alterada, para terceiros sem ter esse direito, ou para além do que a Secção 21 permite após o fim, e tiver culpa, deve uma indemnização pelo menos igual ao preço dessa licença pela extensão e duração reais da utilização. Trata-se do preço que acordámos para essa licença ou, se não tivermos acordado nenhum, o preço da nossa tabela de preços no momento da utilização para o plano mais pequeno que a cubra, contado por mês, com um duodécimo do preço anual por cada mês. Não recuamos mais de trinta e seis (36) meses antes do nosso aviso, salvo se a utilização tiver sido intencional. Pode demonstrar que não tivemos qualquer dano ou tivemos um dano menor; nesse caso, deve apenas esse. Nós podemos demonstrar que o nosso dano foi superior.
+
+A Rediacc tem de provar a utilização e a sua extensão. A mesma utilização só conta uma vez: o que pagou por ela, ou o que lhe faturámos por ela nos termos da Secção 6.2 ou 6.6, é deduzido. Não constitui tal utilização: iniciar, executar e parar como a Secção 21 permite; mais Máquinas do que a sua Subscrição abrange (Secção 6.5), salvo se a contagem ou um identificador de Máquina tiver sido intencionalmente falsificado; a utilização enquanto estiverem pendentes a sua oposição ou um processo judicial sobre a cessação, se se tiver oposto de boa-fé; e um erro do software ou da Rediacc.
+
+9. Acesso à Plataforma
+
+Sujeito a estes Termos, a Rediacc concede ao Cliente um direito limitado, não exclusivo e intransmissível de aceder e utilizar a Plataforma durante a sua Subscrição. Pode conceder acesso a Utilizadores Autorizados e é responsável pelo cumprimento destes Termos por parte deles.
+
+É responsável por manter seguras as credenciais da Conta, os tokens de API, as chaves de acesso e os códigos de recuperação, por toda a atividade realizada na sua Conta (para o Assistente de IA, aplica-se a Secção 12) e por notificar prontamente contact@rediacc.com <mailto:contact@rediacc.com> de qualquer suspeita de acesso não autorizado. A Rediacc pode encerrar uma Conta no plano Gratuito que não tenha tido qualquer atividade durante vinte e quatro (24) meses. Entende-se por atividade um início de sessão, a utilização de um token de API, o contacto de uma Máquina com a Plataforma, a emissão ou renovação de uma licença, ou uma cópia de segurança. A Rediacc avisa primeiro o proprietário da Conta por correio eletrónico com pelo menos trinta (30) dias de antecedência, e qualquer atividade ou pedido para manter a Conta durante esse prazo impede o encerramento. Uma Conta com uma Subscrição paga, uma fatura por pagar ou dados de cópias de segurança armazenados na Rediacc não é encerrada por inatividade. Uma Conta encerrada pode ser restaurada durante trinta (30) dias e é depois eliminada nos termos da Secção 21.
+
+A Rediacc pode modificar, atualizar ou descontinuar funcionalidades da Plataforma. Sempre que possível, a Rediacc avisa com antecedência das alterações materiais, e uma modificação não reduzirá substancialmente a funcionalidade essencial de uma Subscrição paga durante um período de faturação pago. Para além do Acordo de Nível de Serviço das Subscrições pagas, a Rediacc não garante um acesso ininterrupto.
+
+10. Licença Gratuita, Planos Gratuitos, Funcionalidades Experimentais e Acesso Antecipado
+
+A Licença Gratuita, o plano Gratuito e qualquer funcionalidade designada como «experimental», «beta» ou «pré-visualização» (em conjunto, «Serviços Gratuitos») são fornecidos para avaliação e utilização pessoal ou interna. Os Serviços Gratuitos podem ser incompletos, instáveis ou limitados, e podem ser alterados nos termos descritos nesta Secção.
+
+OS SERVIÇOS GRATUITOS SÃO FORNECIDOS «TAL COMO ESTÃO», SEM GARANTIA DE QUALQUER TIPO E SEM QUALQUER COMPROMISSO DE SERVIÇO. Sem prejuízo do parágrafo seguinte, a Rediacc pode modificar, limitar ou descontinuar qualquer Serviço Gratuito a qualquer momento. A forma como a Rediacc põe termo ao contrato do Cliente relativo ao plano Gratuito consta da Secção 21.
+
+Se for consumidor, a Rediacc só altera um Serviço Gratuito ou uma Subscrição Professional gratuita ao abrigo da Secção 6.6 por um motivo válido, como a segurança, uma exigência legal ou uma alteração dos Serviços, sem custos para si, e informa-o previamente da alteração. Quando a alteração afetar negativamente o seu acesso ao serviço ou a sua utilização de forma mais do que menor, a Rediacc informa-o por e-mail com pelo menos trinta (30) dias de antecedência e o Cliente pode pôr termo ao contrato sem custos no prazo de trinta (30) dias após essa informação ou após a alteração, consoante o que ocorrer mais tarde.
+
+Uma "Funcionalidade de Acesso Antecipado" é uma funcionalidade de uma Subscrição paga que a Rediacc oferece antes da sua disponibilização geral a um Cliente que tenha assinado, para essa funcionalidade, uma adenda de acesso antecipado. Uma Funcionalidade de Acesso Antecipado não é um Serviço Gratuito: estes Termos, incluindo a Secção 19, aplicam-se-lhe tal como ao resto da Subscrição paga. A adenda identifica a funcionalidade, indica como o Cliente deixa de a utilizar, o que pode fazer a qualquer momento, e regista qualquer prazo acordado para ela; em caso de conflito entre a adenda e estes Termos, prevalece a adenda quanto a essa funcionalidade. A Rediacc pode alterar ou retirar uma Funcionalidade de Acesso Antecipado antes da sua disponibilização geral, com um pré-aviso de pelo menos catorze (14) dias, ou de imediato quando a segurança ou a lei o exijam. O Acordo de Nível de Serviço não abrange uma Funcionalidade de Acesso Antecipado, salvo se a adenda o indicar.
+
+11. Utilização Aceitável
+
+A utilização dos Serviços tem de cumprir a Política de Utilização Aceitável <https://www.rediacc.com/pt/acceptable-use-policy>, que faz parte destes Termos. O Cliente é responsável pelos conteúdos e pelas aplicações implementados nas suas Máquinas e pela conduta dos seus Utilizadores Autorizados.
+
+Danos causados à Rediacc (apenas empresas). Se for uma empresa, violar a Secção 8.4 ou a Política de Utilização Aceitável e tiver culpa, paga à Rediacc a indemnização que a lei prevê pelo dano. Isto inclui o custo razoável de detetar, parar e reparar o dano, bem como as nossas próprias horas de trabalho que possamos demonstrar. Não paga na medida em que os Serviços, incluindo o Assistente de IA e um fornecedor que a Rediacc tenha escolhido, tenham causado o dano. Também não paga por atos de alguém que tenha entrado na sua Conta sem culpa sua, nem por investigação de segurança que respeite a Política de Utilização Aceitável. Em caso de negligência leve, não paga mais do que o montante que a Secção 19.3 fixa para a Rediacc; este limite não se aplica a preços por pagar nem ao preço pela utilização sem a licença necessária.
+
+12. Os Seus Servidores, Agentes, Automatismos e o Assistente de IA
+
+É responsável por:
+
+- a segurança, o funcionamento e a manutenção das suas Máquinas, incluindo o acesso SSH, as firewalls, as atualizações do sistema operativo e a segurança física
+- todos os scripts, pipelines de CI, agentes de IA próprios e outros automatismos que executem a CLI ou chamem a Plataforma com as suas credenciais ou nas suas Máquinas, e pelo que estes fizerem, exceto na medida em que os Serviços não tenham funcionado como estes Termos ou a lei exigem. O Assistente de IA descrito abaixo tem as suas próprias regras
+- as aceitações dadas por automatismos: quando se utiliza --accept-terms ou RDC_ACCEPT_TERMS=1, estes Termos vinculam quem executa esse automatismo, e a pessoa ou organização que o configurou é considerada como tendo-os aceitado
+- o cumprimento das licenças de qualquer software de terceiros implementado na sua infraestrutura
+
+Uma "Política de Manutenção" é uma regra, assinada por um administrador da sua organização, ao abrigo da qual o Agente Renet aplica atualizações de imagens aos Repositórios que a regra indica, dentro da janela horária e da pausa máxima que a regra define, sem que uma pessoa aprove cada execução. Quando o seu plano a inclui, uma Política de Manutenção está desativada até que a crie, e pode pô-la em pausa, alterá-la ou revogá-la a qualquer momento e adiar uma execução isolada. Um passo que os Serviços classificam como capaz de eliminar dados nunca é abrangido por uma Política de Manutenção e aguarda sempre a aprovação de uma pessoa. As Políticas de Manutenção são oferecidas a Clientes que atuam no âmbito de uma atividade comercial, empresarial ou profissional, e ao criar uma confirma que atua nessa qualidade.
+
+Uma Política de Manutenção é um automatismo que o Cliente configura ao abrigo desta Secção 12 e, quando o Acordo de Tratamento de Dados se aplica, a sua instrução documentada à Rediacc. Cabe-lhe decidir o que ela abrange e quando é executada, e é responsável por essas escolhas e pelas imagens de terceiros que ela aplica (Secção 16). A responsabilidade da Rediacc pelo Software Local que a executa é a prevista nas Secções 18 e 19.
+
+Antes de uma execução ao abrigo de uma Política de Manutenção alterar um Repositório, o Agente Renet ensaia a atualização numa cópia do Repositório e regista um ponto de recuperação. Se a execução falhar as suas verificações antes de o Repositório voltar a abrir, o Agente Renet repõe o Repositório nesse ponto de recuperação. Depois de o Repositório ter voltado a abrir, regressar ao ponto de recuperação é uma decisão de uma pessoa, porque descarta o que foi escrito depois desse ponto. Um ponto de recuperação não anula efeitos fora do Repositório, como mensagens enviadas ou chamadas feitas a outros sistemas, e uma atualização que passe as suas verificações pode, ainda assim, ser defeituosa. A Documentação descreve estes mecanismos. Nem a Documentação nem estes Termos prometem que uma atualização, ou um regresso a um ponto de recuperação, decorra sem perdas, e aplica-se a Secção 18.
+
+O que é o Assistente de IA. O «Assistente de IA» é o chat que o portal da Rediacc mostra como «Assistente», quer seja a Rediacc a alojar o portal, quer o Cliente o execute no seu próprio servidor. Nele, um modelo de IA responde-lhe e propõe ou executa comandos. O botão «Corrigir com IA» abre-o. Faz parte dos Serviços e não é um automatismo seu. Um agente de IA que o próprio Cliente execute, por exemplo através da CLI ou do MCP remoto, não é o Assistente de IA.
+
+O Cliente decide. Decide se inicia o Assistente de IA, para que tarefa, com qual dos modelos à sua disposição e que passos aprova. É responsável por estas decisões.
+
+Onde termina a sua responsabilidade. Não é responsável por um efeito na medida em que este resulte de os Serviços não funcionarem como estes Termos ou a lei exigem, ou de uma violação de um dever pela Rediacc ou por alguém a quem a Rediacc recorra. A sua aprovação permite que o passo apresentado seja executado. Não é uma renúncia nem uma declaração de que verificou tudo. A lei decide se a sua própria decisão ou a falta de uma cópia de segurança reduz uma pretensão. Nada nesta Secção 12 altera quem tem de provar o quê. Se o Cliente for uma organização, responde pelos Utilizadores Autorizados a quem permitir utilizar o Assistente de IA. Estes Termos não tornam um trabalhador pessoalmente responsável perante a Rediacc.
+
+Uma IA pode errar. O Assistente de IA é uma IA, não uma pessoa. Pode compreendê-lo mal, escolher um passo errado, parar a meio ou comunicar algo que não é verdade, mesmo quando parece seguro do que diz. O resultado depende também do modelo. Verifique uma resposta antes de confiar nela. A Rediacc não promete que uma resposta esteja certa nem que um passo produza o resultado que pretende.
+
+Um texto pode conduzir a IA. Um ficheiro, um registo ou uma página web que o Assistente de IA lê pode conter instruções escondidas. O Assistente de IA pode então tentar executar um comando que o Cliente não pediu, por exemplo um que envia dados para fora. Nenhuma verificação encontra todas estas instruções. Tenha cuidado com conteúdos de outras pessoas, sobretudo se deixar o Assistente de IA trabalhar sem perguntar.
+
+Perguntas antes de um passo. O Assistente de IA faz-lhe uma pergunta antes de alguns passos. Outros passos são executados sem pergunta. Lê estados, registos e ficheiros sem perguntar. Isto descreve como funciona. Não é uma promessa de que pergunte antes de um determinado passo.
+
+Comandos de shell. A Rediacc não verifica o que um comando de shell faz. Este pode alterar ou eliminar todos os dados do Repositório em que é executado, atuar sobre outros sistemas que esse Repositório consiga alcançar, por exemplo uma base de dados ou um servidor de correio eletrónico, e enviar dados para fora. Leia o que é apresentado antes de o aprovar. Se um passo não for claro para si, recuse-o ou pergunte a alguém que saiba.
+
+Mantenha uma cópia de segurança. O Assistente de IA não faz por si só uma cópia de segurança antes de uma alteração. Mantenha uma cópia de segurança atual, como indica a Secção 13. Aconselhamo-lo a guardá-la noutro local e a testá-la. Verifique por si próprio se as suas cópias de segurança são executadas e podem ser restauradas. Não confie numa resposta do Assistente de IA sobre isto. Uma cópia de segurança não anula efeitos fora do Repositório, como mensagens enviadas ou dados transmitidos. Se parar o chat, um comando que já tenha começado pode continuar a ser executado. Se alugar um servidor através do Assistente de IA, aluga-o à empresa de alojamento onde tem uma conta. Essa empresa cobra-lhe até o Cliente pôr fim ao aluguer. A Rediacc não cobra por isso.
+
+O modelo: o seu próprio fornecedor. Se o Cliente ou a sua organização introduzirem a chave ou o endereço de um fornecedor de modelos, a escolha desse fornecedor é sua. O contrato com ele pertence a quem detém a chave, não à Rediacc. A sua organização decide quem pode introduzir um fornecedor. O Cliente dá à Rediacc instruções para lhe enviar o chat e os resultados dos comandos. A Rediacc não é responsável por esse fornecedor, pelo seu modelo nem pelos seus preços.
+
+O modelo: Rediacc AI. Se utilizar créditos da Rediacc, a Rediacc escolhe o fornecedor e é ela que tem o contrato com ele. O Acordo de Tratamento de Dados indica este fornecedor. Este só permite os seus modelos em determinados países. O texto sobre a Rediacc AI que a sua organização aceita contém a ligação para a lista e indica quem pode utilizar a Rediacc AI. A Rediacc responde por este fornecedor como pelos seus próprios atos, nos limites da Secção 19. Uma resposta errada, por si só, não é um incumprimento.
+
+O modelo: o seu próprio servidor. Se o Cliente operar o seu próprio servidor de conta da Rediacc e o modelo também for executado nos seus servidores, o chat é executado nos seus servidores e a Rediacc não o recebe. Se utilizar o portal que a Rediacc aloja com um modelo no seu próprio endereço, o chat passa pelo serviço da Rediacc a caminho do seu modelo. Em ambos os casos, o Cliente é responsável por um modelo que instale.
+
+O que continua a cargo da Rediacc. A Rediacc fornece o Assistente de IA como estes Termos e a lei exigem. A Rediacc é responsável pelo seu próprio software, pela apresentação de um passo e pela execução do comando que foi apresentado. Se o ecrã mostrar algo diferente do que é executado, os Serviços não funcionaram como prometido e isso não foi uma decisão sua. Nada mais nestes Termos ou nos documentos que deles fazem parte retira o que este parágrafo diz. Para uma empresa, a Secção 19 continua a limitar o montante. A responsabilidade indicada na Secção 19.5 não é limitada.
+
+Não vigia os seus sistemas. O Assistente de IA começa quando uma pessoa o inicia ou lhe escreve. Depois disso, pode dar vários passos. A Rediacc não promete uma IA que vigie, repare ou proteja os seus sistemas por si própria. O Assistente de IA não substitui a sua monitorização, as suas cópias de segurança nem as pessoas que cuidam dos seus sistemas.
+
+13. Dados do Cliente, Encriptação e Cópias de Segurança
+
+Os Dados do Cliente são seus. Os dados nos seus Repositórios permanecem em Máquinas por si controladas, encriptados com as suas próprias credenciais. Só saem delas cópias quando utiliza uma função que as envia, por exemplo as cópias de segurança alojadas, que armazenamos encriptadas, ou a análise forense de rede. A Rediacc não acede aos Dados do Cliente, não os utiliza nem os partilha, salvo na medida estritamente necessária para prestar os Serviços que solicitar. Quando utiliza o Assistente de IA, a consola web, o MCP remoto ou outro serviço de comandos alojado no portal que a Rediacc aloja, a Rediacc trata o chat, o comando, os dados de acesso tal como o parágrafo seguinte os descreve, e o resultado em forma legível enquanto trabalha, e armazena uma parte destes dados durante algum tempo. Se o Cliente operar o seu próprio servidor de conta, isto acontece no seu servidor e a Rediacc não recebe chaves nem segredos legíveis da sua configuração. A Política de Privacidade <https://www.rediacc.com/pt/privacy-policy> e, para os clientes empresariais, o Acordo de Tratamento de Dados <https://www.rediacc.com/pt/data-processing-agreement> indicam o que é enviado e armazenado, a quem se destina e durante quanto tempo é conservado.
+
+O Software Local utiliza encriptação de disco completo LUKS para os dados dos Repositórios. O armazenamento encriptado de configurações e as cópias de segurança alojados pela Rediacc são encriptados com chaves que a Rediacc não armazena em forma legível. Se utilizar a consola web, o Assistente de IA, o MCP remoto ou outro serviço de comandos alojado no portal que a Rediacc aloja, esse serviço abre partes da sua configuração na memória de trabalho para executar um comando e descarta-as quando o comando termina: as máquinas e os repositórios com que o comando trabalha, sempre a chave SSH e as definições gerais, e para alguns comandos a configuração inteira. Para o MCP remoto e as execuções agendadas, abre as máquinas e os repositórios que aprovou para eles, com a chave SSH e as definições gerais, e pode mantê-los na memória de trabalho até essa aprovação terminar, no caso do MCP remoto também entre chamadas. Uma execução agendada que já começou pode continuar depois da sua janela temporal se a pessoa que abriu a janela o escolher, mas não depois de a aprovação ter expirado. O Assistente de IA é diferente: enquanto trabalha numa resposta, o serviço abre na memória de trabalho toda a configuração com que o chat trabalha, incluindo os dados de acesso e as suas chaves. Das chaves dos fornecedores de modelos abre apenas a que o chat usa, se usar alguma. Descarta a configuração quando a resposta e todos os trabalhos ou tarefas em segundo plano que ela iniciou tiverem terminado. Alguns comandos escrevem uma chave SSH num ficheiro temporário enquanto se ligam e eliminam-no depois. Para além desse ficheiro, a Rediacc não armazena as suas chaves em forma legível e não as pode repor nem recuperar. Perder as suas credenciais de encriptação, a palavra-passe mestra, as chaves de acesso e os códigos de recuperação significa perder os dados que protegem, e a Rediacc não os pode restaurar.
+
+As cópias de segurança são da sua responsabilidade. É responsável por manter cópias de segurança atualizadas dos seus Dados do Cliente e da sua Configuração, quer utilize ou não o armazenamento de cópias de segurança alojado pela Rediacc. O armazenamento de cópias de segurança alojado pela Rediacc, quando incluído no seu plano, é uma ferramenta para o ajudar a fazê-lo e não uma garantia de que os dados possam ser restaurados.
+
+Durante trinta (30) dias após o encerramento de uma Conta, a Rediacc fornece, a pedido, uma cópia dos dados da Conta; os dados são depois eliminados dos sistemas ativos. Os Dados do Cliente nas suas Máquinas não são afetados pelo encerramento.
+
+Mudança e saída. Na medida em que a Plataforma seja um serviço de tratamento de dados na aceção do Regulamento (UE) 2023/2854 (o armazenamento de configurações alojado e o armazenamento de cópias de segurança alojado), aplica-se o seguinte.
+
+(a) Pode pedir a qualquer momento, em forma de texto, para mudar para outro fornecedor ou para a sua própria infraestrutura, ou para que os seus dados sejam apagados. O prazo de pré-aviso é, no máximo, de dois meses. Pode escolher um prazo mais curto.
+
+(b) Após o prazo de pré-aviso, começa um período de transição de, no máximo, trinta (30) dias. Durante esse período, o contrato mantém-se, continuamos a prestar os Serviços, damos-lhe a si e aos terceiros que indicar um apoio razoável e as informações de que necessita, informamo-lo dos riscos conhecidos para a continuidade e mantemos os dados seguros. Se trinta dias não forem tecnicamente viáveis, informamo-lo no prazo de catorze (14) dias úteis após o seu pedido, indicamos os motivos e fixamos outro período de, no máximo, sete meses. Pode prolongar o período de transição uma vez, por um período que considere adequado.
+
+(c) São dados exportáveis os dados da sua Conta (organização, membros e funções, Máquinas e Repositórios registados, registos de licenças, faturas), a sua configuração armazenada e as suas cópias de segurança alojadas, estas duas últimas como os ficheiros encriptados que armazenou. Fornecemo-los num formato estruturado, de uso corrente e de leitura automática. Os dados sobre o funcionamento interno do nosso serviço, como os registos da infraestrutura e os registos para a segurança e a prevenção de abusos, não são exportáveis.
+
+(d) Após o período de transição, dispõe de, pelo menos, trinta (30) dias para obter os dados. Depois apagamos todos os dados exportáveis e ativos digitais, exceto os registos que a lei nos obrigue a conservar. Se mantiver a sua Conta, só apagamos os dados da Conta depois de esta ser encerrada, nos termos da Secção 21.
+
+(e) O contrato relativo ao armazenamento de configurações alojado e ao armazenamento de cópias de segurança alojado termina quando a mudança estiver concluída ou no fim do prazo de pré-aviso, se apenas tiver pedido o apagamento. Confirmamos-lhe esse fim. Se este armazenamento fizer parte de uma Subscrição paga, o resto da Subscrição continua inalterado. Pelo tempo entre o fim do armazenamento e o fim do período que já pagou, reembolsamos 2 cêntimos de dólar dos EUA, ou 2 cêntimos de euro se pagar em euros, ou, noutra moeda, o montante que 2 cêntimos de dólar dos EUA valem nessa moeda à taxa da nossa tabela de preços, arredondado por excesso para o cêntimo seguinte ou, em forints húngaros, para o forint seguinte, acrescidos do imposto sobre o valor acrescentado que pagou sobre esse valor, por mês e por cada GB de armazenamento de cópias de segurança alojado incluído no seu plano ou Formulário de Encomenda, contando as partes de um mês ao dia e, no máximo, o preço que pagou por esse tempo. Um TB corresponde a 1024 GB. Não cobramos qualquer penalização pelo fim antecipado do armazenamento. Depois, o preço do seu plano é inferior no mesmo valor enquanto o armazenamento estiver desligado, também quando a Subscrição se renova ou muda. Pode voltar a ligar o armazenamento a qualquer momento. Fica então incluído ao preço normal a partir do período de faturação seguinte.
+
+(f) Não cobramos nada pela mudança.
+
+(g) O Software Local e os seus Dados do Cliente são executados nas suas próprias Máquinas. Uma mudança não os afeta.
+
+(h) A página Regiões de Dados <https://www.rediacc.com/pt/docs/data-regions> indica a que lei está sujeita a infraestrutura deste armazenamento, como protegemos os dados não pessoais contra o acesso de autoridades estrangeiras e como mudar, com os formatos de dados e os limites conhecidos.
+
+14. Privacidade, Tratamento de Dados e Telemetria
+
+Os dados pessoais são tratados conforme descrito na Política de Privacidade <https://www.rediacc.com/pt/privacy-policy>. Quando utiliza os Serviços como empresa e a Rediacc trata dados pessoais por sua conta, aplica-se o Acordo de Tratamento de Dados <https://www.rediacc.com/pt/data-processing-agreement>, que faz parte destes Termos.
+
+O Software Local e a Plataforma recolhem Dados de Telemetria conforme descrito na Política de Telemetria <https://www.rediacc.com/pt/telemetry-policy>, que explica o que cada produto recolhe e onde lhe pergunta primeiro. A telemetria é desativada automaticamente em ambientes de CI.
+
+15. Propriedade Intelectual e Comentários
+
+A Rediacc e os seus licenciantes são titulares dos Serviços, ou têm o direito de os licenciar, incluindo o Software Local, a Plataforma, a Documentação, as APIs, os designs e todos os conteúdos fornecidos pela Rediacc, bem como de todos os direitos de propriedade intelectual sobre eles. Salvo as licenças expressamente concedidas nestes Termos, não é concedido qualquer direito ou licença, nem por implicação nem de outro modo.
+
+Mantém todos os direitos sobre os seus Dados do Cliente e sobre os conteúdos e as aplicações que criar. Concede à Rediacc uma licença limitada, mundial e isenta de royalties para alojar, tratar e apresentar as informações da sua Conta, exclusivamente para lhe prestar os Serviços; esta licença termina quando a sua Conta for eliminada.
+
+Pode, mas não é obrigado a, dar à Rediacc comentários ou sugestões sobre os Serviços («Comentários»). Os Comentários são dados «TAL COMO ESTÃO», e a Rediacc pode utilizá-los livremente, sem restrições nem obrigações. A Rediacc pode ainda utilizar dados de utilização e Dados de Telemetria de forma anonimizada e agregada para operar, melhorar e proteger os Serviços; esses dados não identificam o Cliente nem qualquer indivíduo.
+
+16. Componentes de Terceiros
+
+O Software Local inclui ou instala componentes de código aberto de terceiros, como o Docker, ambientes de execução de contentores e ferramentas de sincronização de armazenamento. Estes componentes regem-se pelas suas próprias licenças, listadas por rdc legal credits --licenses, e são fornecidos «TAL COMO ESTÃO», sem garantia da Rediacc. A Rediacc não é responsável pelos serviços de terceiros que o Cliente decida ligar aos Serviços.
+
+As imagens de contentores e outro software que o Cliente implemente num Repositório, incluindo as imagens que uma Política de Manutenção aplica, são publicados por terceiros ou pelo próprio Cliente. A Rediacc não os publica, não os revê nem os garante, e os seus editores não atuam em nome da Rediacc.
+
+A funcionalidade de IA local do Software Local, quando a instala, inclui bibliotecas de execução NVIDIA CUDA que não são de código aberto. A NVIDIA Corporation licencia-as ao abrigo da NVIDIA Deep Learning Container License, que permanece na imagem do contentor como /NGC-DL-CONTAINER-LICENSE. Só pode utilizar estas bibliotecas como parte do Software Local, só em sistemas com GPU NVIDIA e não como produto separado. Não pode redistribuí-las separadamente, modificá-las, descompilá-las ou submetê-las a engenharia inversa, nem remover ou alterar os avisos da NVIDIA ou o respetivo ficheiro de licença. A NVIDIA e os seus licenciantes mantêm todos os direitos sobre estas bibliotecas e fornecem-nas «TAL COMO ESTÃO», sem garantia e, na medida em que a lei o permita, sem responsabilidade perante si. A sua utilização está sujeita a estes Termos, que devem ser lidos de modo a proteger a NVIDIA pelo menos na medida em que a licença da NVIDIA o exige, e, quando essa licença for mais estrita do que estes Termos quanto a estas bibliotecas, prevalece a licença. A NVIDIA não subscreve os Serviços.
+
+17. Confidencialidade
+
+«Informações Confidenciais» designa as informações não públicas divulgadas por uma parte à outra que estejam marcadas como confidenciais ou que devam razoavelmente ser entendidas como tal, incluindo preços não públicos, Formulários de Encomenda e informações de segurança. Não inclui as informações que sejam ou se tornem públicas sem culpa do destinatário, que o destinatário já conhecesse ou tenha desenvolvido de forma independente, ou que tenha recebido licitamente de um terceiro sem dever de confidencialidade.
+
+O destinatário utilizará as Informações Confidenciais do divulgador apenas para cumprir estes Termos, protegê-las-á com, pelo menos, um cuidado razoável e divulgá-las-á apenas aos seus colaboradores, prestadores e consultores que tenham necessidade de as conhecer e estejam vinculados por obrigações semelhantes, ou quando a lei o exija, após notificação sempre que legalmente permitido.
+
+18. Exclusão de Garantias
+
+NA MEDIDA MÁXIMA PERMITIDA PELA LEI APLICÁVEL, OS SERVIÇOS SÃO FORNECIDOS «TAL COMO ESTÃO» E «CONFORME DISPONÍVEIS». A REDIACC E OS SEUS LICENCIANTES EXCLUEM TODAS AS GARANTIAS E CONDIÇÕES, EXPRESSAS, IMPLÍCITAS OU LEGAIS, INCLUINDO QUALQUER GARANTIA IMPLÍCITA DE COMERCIABILIDADE, ADEQUAÇÃO A UM FIM ESPECÍFICO, TITULARIDADE E NÃO VIOLAÇÃO DE DIREITOS, E QUALQUER GARANTIA DECORRENTE DE PRÁTICAS NEGOCIAIS OU USOS COMERCIAIS.
+
+SEM LIMITAR O ACIMA EXPOSTO, A REDIACC NÃO GARANTE QUE: (A) OS SERVIÇOS SATISFAÇAM OS SEUS REQUISITOS; (B) OS SERVIÇOS SEJAM ININTERRUPTOS, OPORTUNOS, SEGUROS OU ISENTOS DE ERROS; (C) QUAISQUER DADOS SEJAM PRESERVADOS OU POSSAM SER RECUPERADOS; OU (D) QUALQUER DEFEITO SEJA CORRIGIDO.
+
+RECONHECE QUE O SOFTWARE LOCAL É EXECUTADO COM PRIVILÉGIOS ELEVADOS NAS SUAS MÁQUINAS E QUE ASSUME TODOS OS RISCOS DA SUA INSTALAÇÃO E OPERAÇÃO NA SUA INFRAESTRUTURA.
+
+Algumas jurisdições não permitem a exclusão de determinadas garantias. Mantém os direitos que a lei do seu país lhe dá e que não podem ser afastados por contrato. Isto vale para os consumidores e, quando essa lei o prevê, também para as empresas.
+
+Se for consumidor, os três primeiros parágrafos desta Secção não se aplicam a si. O que as Secções 6.1, 10 e 16 dizem sobre o fornecimento «tal como está» e sobre a ausência de garantia também não se aplica a si, no que respeita aos nossos próprios Serviços. Aplicam-se, em vez disso, os direitos que a lei lhe confere para os produtos digitais.
+
+19. Limitação de Responsabilidade
+
+19.1 Danos Excluídos
+
+NA MEDIDA MÁXIMA PERMITIDA PELA LEI APLICÁVEL, A REDIACC, OS SEUS LICENCIANTES, AFILIADAS, ADMINISTRADORES, DIRIGENTES, COLABORADORES OU REPRESENTANTES NÃO SERÃO, EM CASO ALGUM, RESPONSÁVEIS POR QUAISQUER DANOS INDIRETOS, INCIDENTAIS, ESPECIAIS, CONSEQUENCIAIS OU PUNITIVOS, NEM POR QUALQUER PERDA DE LUCROS, RECEITAS, UTILIZAÇÃO OU BOA REPUTAÇÃO, DECORRENTES OU RELACIONADOS COM ESTES TERMOS OU COM OS SERVIÇOS, QUALQUER QUE SEJA A TEORIA DE RESPONSABILIDADE E MESMO QUE AVISADOS DA POSSIBILIDADE DESSES DANOS. A PERDA OU O DANO DE DADOS REGE-SE PELA SECÇÃO 19.2 E NÃO PELA PRESENTE SECÇÃO 19.1.
+
+19.2 Perda de Dados
+
+QUANDO A REDIACC SEJA RESPONSÁVEL PELA PERDA OU PELO DANO DE DADOS DO CLIENTE OU DE DADOS DA CONTA, A SUA RESPONSABILIDADE LIMITA-SE AO CUSTO RAZOÁVEL E DOCUMENTADO DE RESTAURO DESSES DADOS, ATÉ AO CUSTO QUE O SEU RESTAURO TERIA EXIGIDO SE AS CÓPIAS DE SEGURANÇA DESCRITAS NA SECÇÃO 13 TIVESSEM SIDO MANTIDAS. ESSE CUSTO CONTA PARA O LIMITE DA SECÇÃO 19.3 OU, QUANDO SE APLIQUE A SECÇÃO 19.4, PARA O LIMITE DA SECÇÃO 19.4.
+
+19.3 Limite de Responsabilidade
+
+NA MEDIDA MÁXIMA PERMITIDA PELA LEI APLICÁVEL, A RESPONSABILIDADE TOTAL ACUMULADA DA REDIACC POR TODAS AS PRETENSÕES DECORRENTES DESTES TERMOS OU DOS SERVIÇOS, OU COM ELES RELACIONADAS, NÃO EXCEDERÁ O MAIOR DOS SEGUINTES VALORES: (A) OS PREÇOS PAGOS OU A PAGAR PELA SUA SUBSCRIÇÃO, À REDIACC OU A UM PARCEIRO AUTORIZADO, RELATIVOS AOS DOZE (12) MESES ANTERIORES AO FACTO QUE ORIGINOU A PRETENSÃO; E (B) MIL DÓLARES NORTE-AMERICANOS (USD 1000). SE NÃO TIVEREM SIDO PAGOS NEM FOREM DEVIDOS PREÇOS RELATIVOS A ESSE PERÍODO, O LIMITE É DE CEM DÓLARES NORTE-AMERICANOS (USD 100). ESTE LIMITE NÃO SE APLICA A PARTICULARES (CONSUMIDORES).
+
+19.4 Limite Mais Elevado para Violações da Proteção de Dados e da Segurança
+
+PARA AS PRETENSÕES DECORRENTES DE UMA VIOLAÇÃO, PELA REDIACC, DAS SUAS OBRIGAÇÕES AO ABRIGO DO ACORDO DE TRATAMENTO DE DADOS OU DA LEI DE PROTEÇÃO DE DADOS, OU DE UMA VIOLAÇÃO DA SEGURANÇA DA PLATAFORMA CAUSADA PELA REDIACC E QUE TENHA LEVADO AO ACESSO NÃO AUTORIZADO A DADOS QUE A REDIACC MANTÉM PARA SI, OU À SUA DIVULGAÇÃO, O LIMITE É TRÊS (3) VEZES O VALOR FIXADO PELA SECÇÃO 19.3. OS LIMITES DAS SECÇÕES 19.3 E 19.4 NÃO SE SOMAM: A RESPONSABILIDADE TOTAL ACUMULADA DA REDIACC POR TODAS AS PRETENSÕES NUNCA EXCEDE O VALOR FIXADO PELA PRESENTE SECÇÃO 19.4.
+
+19.5 Responsabilidade Que Não É Limitada
+
+NADA NESTES TERMOS EXCLUI OU LIMITA: (A) A RESPONSABILIDADE POR MORTE OU LESÕES CORPORAIS CAUSADAS POR NEGLIGÊNCIA; (B) A RESPONSABILIDADE POR FRAUDE OU DECLARAÇÃO FRAUDULENTA; (C) A RESPONSABILIDADE POR DOLO OU NEGLIGÊNCIA GROSSEIRA; (D) A RESPONSABILIDADE AO ABRIGO DA LEGISLAÇÃO SOBRE A RESPONSABILIDADE DECORRENTE DOS PRODUTOS DEFEITUOSOS QUE NÃO POSSA SER EXCLUÍDA OU LIMITADA POR CONTRATO; OU (E) QUALQUER OUTRA RESPONSABILIDADE QUE NÃO POSSA SER EXCLUÍDA OU LIMITADA AO ABRIGO DA LEI APLICÁVEL.
+
+19.6 Como Se Aplicam Estes Limites
+
+Os preços dos Serviços refletem os limites desta Secção 19. Para uma Subscrição Enterprise, o valor que a Licença de Software Enterprise ou o Formulário de Encomenda fixe como limite de responsabilidade substitui o valor da Secção 19.3, e a Secção 19.4 aplica-se a esse valor, salvo indicação em contrário do Formulário de Encomenda.
+
+Se for consumidor, as Secções 19.3 e 19.4 e a última frase da Secção 19.2 não se aplicam a si. O restante das Secções 19.1 e 19.2 aplica-se apenas na medida em que a lei imperativa do seu país de residência o permita, e o Cliente conserva todos os direitos que essa lei lhe confere e que não possam ser limitados por contrato.
+
+20. Indemnização
+
+20.1 Pelo Cliente
+
+O Cliente indemnizará, defenderá e isentará de responsabilidade a Rediacc e os seus licenciantes, administradores, dirigentes, colaboradores e representantes relativamente a qualquer pretensão de terceiros, bem como aos danos, perdas e despesas dela resultantes (incluindo honorários jurídicos razoáveis), decorrentes de: (a) os seus Dados do Cliente ou os conteúdos e as aplicações implementados nas suas Máquinas; (b) a sua utilização dos Serviços em violação destes Termos ou da Política de Utilização Aceitável; (c) automatismos próprios executados com as suas credenciais ou nas suas Máquinas, incluindo uma Política de Manutenção; ou (d) a sua violação de qualquer lei ou direito de terceiros. Este parágrafo não se aplica a consumidores. Para todos os outros, aplica-se apenas na medida em que o Cliente ou os seus utilizadores tenham culpa no que deu origem à pretensão, e não na medida em que os Serviços, incluindo o Assistente de IA e um fornecedor que a Rediacc tenha escolhido, a tenham causado.
+
+20.2 Pela Rediacc
+
+No caso das Subscrições pagas, a Rediacc defenderá o Cliente contra qualquer pretensão de terceiros segundo a qual o Software Local ou a Plataforma, tal como fornecidos pela Rediacc, violam um direito de propriedade intelectual desse terceiro, e pagará a indemnização fixada por decisão definitiva ou acordada em transação, desde que o Cliente: (a) notifique prontamente a Rediacc da pretensão; (b) confira à Rediacc o controlo exclusivo da defesa e da transação; e (c) preste cooperação razoável a expensas da Rediacc.
+
+Se os Serviços se tornarem, ou na opinião da Rediacc forem suscetíveis de se tornar, objeto de tal pretensão, a Rediacc pode: (i) obter para o Cliente o direito de continuar a utilizá-los; (ii) modificar ou substituir o componente afetado de modo a que deixe de violar esse direito; ou (iii) se nenhuma das opções for comercialmente viável, pôr termo à Subscrição afetada e reembolsar os preços pré-pagos e não utilizados.
+
+A Rediacc não tem qualquer obrigação ao abrigo desta secção relativamente a pretensões decorrentes de modificações feitas pelo Cliente, da combinação com software ou dados não fornecidos pela Rediacc, de Serviços Gratuitos ou de utilização em violação destes Termos. Esta secção contém a totalidade da responsabilidade da Rediacc por pretensões relativas à violação de direitos.
+
+21. Duração, Suspensão e Cessação
+
+Estes Termos aplicam-se desde a sua primeira aceitação até a sua Conta ser encerrada e deixar de utilizar os Serviços. Pode cancelar a sua Subscrição e encerrar a sua Conta a qualquer momento no portal de conta ou escrevendo para contact@rediacc.com <mailto:contact@rediacc.com>.
+
+A Rediacc pode suspender os Serviços, no todo ou em parte, quando: (a) uma fatura da Rediacc dirigida ao Cliente estiver em atraso há mais de trinta (30) dias e a Subscrição ou a alteração pela qual foi emitida não terminar já nos termos da Secção 7.5; (b) factos documentados demonstrarem uma violação da Secção 8.4, da Secção 22 ou da Política de Utilização Aceitável que seja mais do que ligeira e que se mantenha ou seja provável que volte a acontecer, ou demonstrarem que a sua utilização põe em perigo a segurança da Rediacc, dos Serviços ou de terceiros; ou (c) a lei o exigir. Um montante não está em atraso enquanto o Cliente tiver o direito de o reter. Se o contestar em forma de texto com motivos compreensíveis, a Rediacc não suspende por causa dele antes de decorridos catorze (14) dias após a sua resposta. A Rediacc não suspende se faltar pagar menos de dez por cento (10%) de uma fatura. Uma suspensão abrange apenas o que é necessário. No caso da alínea (a), é apenas o serviço a que a fatura respeita. No caso da alínea (b), é apenas o Assistente de IA ou apenas os comandos a partir da consola web, quando isso for suficiente. Caso contrário, é também a emissão de novas licenças e as novas cópias de segurança para o armazenamento alojado pela Rediacc, e mais apenas se isso não for suficiente. Uma pessoa decide cada suspensão ao abrigo da alínea (a) ou (b). A Rediacc levanta-a sem demora logo que a causa esteja resolvida. Os limites técnicos que se aplicam a todos, e o fim de uma Subscrição não paga nos termos da Secção 7.5, não são uma suspensão.
+
+Qualquer das partes pode pôr termo a estes Termos por um incumprimento substancial que a outra parte não tenha sanado no prazo de trinta (30) dias após um aviso em forma de texto. Qualquer das partes pode pôr-lhes termo por um motivo grave sem dar tempo para a sanação; se for a Rediacc a fazê-lo, o parágrafo (1) abaixo continua a aplicar-se. Existe um motivo grave se, ponderados os interesses de ambos os lados, não se puder exigir a uma parte que aguarde a sanação ou o fim do período pago. A declaração de cessação exige forma de texto. Se for a Rediacc a pôr termo ao contrato, indica os factos e o motivo. Se o Cliente puser termo ao contrato por um motivo grave, a Rediacc diz-lhe, a pedido, se aceita esse motivo. A Rediacc pode pôr termo ao contrato do Cliente relativo ao plano Gratuito com um pré-aviso de, pelo menos, trinta (30) dias em forma de texto; para os consumidores aplica-se também a Secção 10. Se a Rediacc lhe puser termo devido a um incumprimento, aplicam-se os parágrafos (1) a (4) no fim desta Secção.
+
+Com a cessação:
+
+- a sua licença para o Software Local e o seu acesso às funções pagas da Plataforma terminam no final do período de faturação em curso ou, se a Rediacc puser termo ao contrato por incumprimento, no dia que o seu aviso indicar, ou, se for o Cliente a pôr-lhe termo por incumprimento, no dia que o Cliente indicar. Depois disso, pode continuar a utilizar o software instalado para iniciar, executar, parar e eliminar os Repositórios que já estão nas suas Máquinas, para copiar os seus dados para fora, para restaurar as suas próprias cópias de segurança e para mover um Repositório para outra Máquina se a antiga estiver avariada. Isto é gratuito e não tem data de fim. Uma função que necessite de uma licença válida funciona até à data indicada nessa licença. Esta permissão não abrange software cuja verificação de licença tenha sido intencionalmente alterada. A Rediacc não desliga à distância Repositórios em execução
+- os Dados do Cliente nas suas Máquinas permanecem sob o seu controlo; a cessação não dá à Rediacc qualquer direito de aceder aos mesmos ou de os eliminar
+- os dados da Conta são conservados durante trinta (30) dias para exportação e depois eliminados dos sistemas ativos, exceto os registos que a Rediacc seja obrigada a conservar por lei ou nos termos da Política de Privacidade
+- as Secções 1, 3, 4, 6.2, 6.6, 7, 8.4, 8.5, 10 a 13, 15 e 17 a 27 mantêm-se em vigor na medida em que ainda sejam relevantes. As pretensões relativas ao período anterior à cessação mantêm-se
+- as cópias de segurança armazenadas na Rediacc podem ser descarregadas e restauradas, também para outra Máquina, durante pelo menos trinta (30) dias após a cessação, mesmo que seja a Rediacc a pôr termo ao contrato. O nosso aviso indica o dia da eliminação, e lembramo-lo duas vezes por correio eletrónico antes dele. Se se opuser à cessação, o parágrafo (3) abaixo prolonga este prazo. Os prazos mais longos da Secção 13 mantêm-se
+
+(1) Primeiro, uma advertência. Antes de uma suspensão ou de uma cessação por incumprimento, a Rediacc escreve para o endereço de correio eletrónico da Conta, para todos os proprietários e administradores da Conta e, se nos tiver indicado um, para o endereço de correio eletrónico de faturação. A mensagem indica os factos, a Secção em causa, o que vai parar e quando, e o que o Cliente pode fazer. Tem então pelo menos sete (7) dias para resolver a questão ou para responder, e catorze (14) dias se for consumidor. A Rediacc só pode suspender sem esta advertência em três casos: quando a espera causaria danos graves aos Serviços ou a terceiros, em particular nos casos do parágrafo (4)(b) e (f); quando alguém tiver falsificado ou desligado intencionalmente a verificação de licença; ou quando a lei o exigir. O Cliente recebe então a mensagem o mais tardar quando a suspensão começa, salvo se a lei o proibir. Também nestes casos, a Rediacc só põe termo ao contrato depois de o Cliente ter tido os sete (7) ou catorze (14) dias para responder, salvo se a lei exigir uma cessação mais cedo. Se a Rediacc apenas recusar novas licenças a Contas Sem Encargos nos termos da Secção 6.2, não é necessária qualquer advertência. O Cliente recebe o motivo no mesmo dia; para os consumidores mantém-se a Secção 10.
+
+(2) O que continua. Durante uma suspensão, os Repositórios em execução continuam a ser executados, e pode iniciá-los, executá-los e pará-los. As licenças já instaladas continuam válidas até à data nelas indicada. Se o Cliente operar o seu próprio servidor de conta, também precisam do certificado deste. Por isso, a Rediacc assegura, quando a suspensão começa, que pode obter um certificado válido por, pelo menos, mais trinta (30) dias, salvo se esse servidor fizer parte do perigo. Pode iniciar sessão, pagar, responder-nos, descarregar a sua configuração armazenada e descarregar as cópias de segurança armazenadas na Rediacc ou restaurá-las, também para outra Máquina. A Rediacc não elimina nenhuma destas cópias de segurança por causa de uma suspensão. As novas cópias de segurança para o armazenamento alojado pela Rediacc podem parar. As cópias de segurança para o seu próprio armazenamento continuam durante pelo menos trinta (30) dias após o início, ou até o contrato terminar, se isso acontecer antes, salvo se fizerem parte do perigo. A mensagem indica o que para e quando, para que possa configurar outra cópia de segurança. A Rediacc nunca limita o seu acesso aos seus próprios dados por causa de dinheiro. Só limita este acesso no caso de conteúdo que seja ele próprio ilegal ou que transporte um ataque, e apenas enquanto isso durar, ou se a lei o exigir.
+
+(3) Se se opuser. Pode opor-se, por correio eletrónico para contact@rediacc.com <mailto:contact@rediacc.com>, a uma suspensão, à remoção de conteúdo, à recusa de novas licenças nos termos da Secção 6.2, a uma cessação por incumprimento e a uma fatura nos termos da Secção 6.2, 6.6 ou 8.5. Uma pessoa volta a verificar os factos e responde, com os motivos, no prazo de cinco (5) dias úteis. Se enviar de novo a mesma oposição sem factos novos, podemos remeter para a nossa primeira resposta. Enquanto a sua oposição a uma cessação estiver pendente, durante trinta (30) dias após a nossa resposta, e enquanto estiver pendente um processo judicial sobre ela, a Rediacc não elimina nenhuma das suas cópias de segurança nem nenhum dos dados da sua Conta por causa da cessação. Se for o próprio Cliente a encerrar a sua Conta, eliminamos na mesma os dados desta, como pediu. Se estávamos errados, repomos o contrato como estava, acrescentamos os dias perdidos ao seu período pago, anulamos a fatura e eliminamos a entrada sobre um motivo grave (Secção 5 da Política de Privacidade). Uma encomenda que ainda não estava paga no fim do contrato não é reposta; pode voltar a fazê-la. Os seus outros direitos e o seu direito de recorrer aos tribunais mantêm-se.
+
+(4) Motivos graves. Um motivo grave para a Rediacc consiste, em regra, em o Cliente ou os seus Utilizadores Autorizados fazerem intencionalmente uma das seguintes coisas:
+(a) falsificar a verificação de licença ou um identificador de Máquina, desligar a verificação, ou utilizar ou passar a terceiros software alterado desta forma;
+(b) atacar os Serviços, ou utilizar os Serviços, incluindo o Assistente de IA, para atacar terceiros ou para malware, phishing ou outro crime grave;
+(c) enganar a Rediacc sobre quem são, sobre o local onde se encontram, sobre o número das suas Máquinas ou sobre factos de que depende um plano gratuito ou mais barato, ou fazer uma encomenda ou pedir o estorno de um pagamento, em ambos os casos com a intenção de não pagar;
+(d) vender, alugar ou passar a terceiros licenças, ou executar os Serviços para terceiros, sem ter esse direito;
+(e) violar a Secção 22 ou fazer uma declaração falsa a seu respeito;
+(f) ameaçar o nosso pessoal com violência ou outro dano grave, ou continuar a assediá-lo após uma advertência.
+Um ato de um único utilizador só é um motivo grave se a sua direção tinha conhecimento dele, ou se não o fizer parar sem demora após a nossa mensagem. A Rediacc atende às circunstâncias de cada caso. Mantêm-se outros motivos graves que a lei preveja. Não constituem um motivo grave: um erro, um acesso que foi roubado sem culpa sua, várias Contas Sem Encargos por si sós (Secção 6.2), mais Máquinas do que a sua Subscrição abrange (Secção 6.5), investigação de segurança que respeite a Política de Utilização Aceitável, uma reclamação, uma crítica, uma avaliação ou uma pretensão jurídica.
+
+22. Controlo de Exportações e Sanções
+
+O Software Local contém encriptação com algoritmos padrão publicados. Segundo a nossa própria avaliação, cumpre as condições da nota 3 (nota sobre criptografia, produtos de mercado de massas) da categoria 5, parte 2, do anexo I do Regulamento (UE) 2021/821, pelo que a entrada 5D002 desse anexo não o controla. Na medida em que se apliquem as Export Administration Regulations dos EUA, a classe correspondente é o ECCN 5D992.c. Em ambos os casos trata-se da nossa própria avaliação e não de uma decisão de uma autoridade. As sanções, as regras sobre a utilização final e as regras de importação do seu país podem ainda assim aplicar-se.
+
+Territórios fechados. O direito da União Europeia proíbe-nos de vender, fornecer ou licenciar os Serviços e o Software Local, e de prestar serviços relativos aos mesmos, a pessoas e organizações em determinados territórios. Atualmente são a Rússia, a Bielorrússia e a Coreia do Norte. A lista atual está na nossa documentação <https://www.rediacc.com/pt/docs/installation>. Isto aplica-se a todos os planos, também às contas gratuitas, licenças gratuitas, transferências, atualizações e suporte.
+
+Não pode instalar ou utilizar o Software Local em máquinas situadas num território fechado, nem transmiti-lo a alguém que lá se encontre ou para utilização nesse local. Não prestamos nada a pessoas e organizações que constem de uma lista de sanções da União Europeia ou das Nações Unidas, ou que sejam detidas ou controladas por uma pessoa nessa situação. Não pode utilizar os Serviços para uma utilização final que estas leis proíbam, incluindo armas de destruição maciça. Cumpre também as leis de exportação de outros países, na medida em que se lhe apliquem e o direito da União Europeia ou dos seus Estados-Membros não o proíba.
+
+Verificamo-lo com o país do seu endereço de rede e com o que nos indica. Podemos recusar ou interromper os Serviços na medida em que a lei o exija. Se estivermos enganados, por exemplo porque está em viagem ou utiliza uma VPN, escreva para contact@rediacc.com <mailto:contact@rediacc.com> e analisaremos o caso.
+
+23. Reclamações de Direitos de Autor (DMCA)
+
+A Rediacc respeita os direitos de propriedade intelectual e responde às notificações de alegada violação ao abrigo do Digital Millennium Copyright Act dos EUA (17 U.S.C. 512) e do Regulamento dos Serviços Digitais da UE. Envie as notificações para contact@rediacc.com <mailto:contact@rediacc.com> com o assunto «Copyright notice». Uma notificação deve incluir:
+
+- uma assinatura física ou eletrónica do titular dos direitos de autor ou de uma pessoa autorizada a agir em seu nome
+- a identificação da obra protegida por direitos de autor que alegadamente foi violada
+- a identificação do material alegadamente infrator e informações razoavelmente suficientes para o localizar
+- os seus dados de contacto, incluindo um endereço de correio eletrónico
+- uma declaração de que acredita, de boa-fé, que a utilização não está autorizada pelo titular dos direitos de autor, pelo seu representante ou pela lei
+- uma declaração, sob pena de perjúrio, de que as informações da notificação são exatas e de que está autorizado a agir em nome do titular
+
+Uma pessoa cujo material tenha sido removido pode enviar uma contranotificação para o mesmo endereço, com as informações exigidas pelo 17 U.S.C. 512(g)(3). A Rediacc encerra, nas circunstâncias adequadas, as Contas de infratores reincidentes. Uma vez que os Repositórios são executados em Máquinas que a Rediacc não controla, a Rediacc pode não conseguir remover o material diretamente e pode, em vez disso, encaminhar a notificação ao Cliente e agir nos termos da Secção 21.
+
+24. Alterações a Estes Termos
+
+A Rediacc pode atualizar estes Termos. Cada versão é publicada com o seu identificador de versão, a data de entrada em vigor e a soma de verificação, e as versões anteriores continuam disponíveis no arquivo indicado nesta página.
+
+No caso de uma alteração material, a Rediacc notifica-o por correio eletrónico para o endereço da Conta e no sítio web, com pelo menos trinta (30) dias de antecedência relativamente à sua entrada em vigor. Se a sua organização tiver o seu próprio servidor de conta Rediacc, uma alteração material produz efeitos para os utilizadores da organização nessa data ou trinta (30) dias depois de esse servidor ter enviado a mensagem de correio eletrónico, consoante o que ocorrer mais tarde. Uma alteração material só o vincula depois de a aceitar através de um ato expresso descrito na Secção 2. Até lá, o seu contrato continua na versão que aceitou, e a Rediacc presta uma Subscrição paga até ao fim do período que pagou. O período seguinte requer a sua aceitação: a Rediacc não envia antes qualquer fatura de renovação e, sem ela, a Subscrição termina com o período pago. Se a Rediacc o tiver informado da alteração menos de trinta (30) dias (Subscrição mensal) ou sessenta (60) dias (Subscrição anual) antes desse fim, a Subscrição renova-se mais uma vez na versão que aceitou. No plano Gratuito, a continuação da utilização pode depender da sua aceitação a partir do dia em que a alteração produz efeitos. Se não aceitar, pode deixar de utilizar os Serviços e cancelar a sua Subscrição.
+
+Uma alteração que não seja material, como uma correção ou um esclarecimento que não reduza os seus direitos, produz efeitos quando é publicada.
+
+25. Lei Aplicável e Tribunais
+
+Estes Termos, e qualquer litígio deles decorrente ou com eles relacionado, regem-se pela lei da República da Estónia, com exclusão das suas normas de conflitos de leis e da Convenção das Nações Unidas sobre os Contratos de Compra e Venda Internacional de Mercadorias. Sem prejuízo da Secção 26, o Tribunal Distrital de Harju (Harju Maakohus), em Tallinn, Estónia, tem jurisdição exclusiva. Esta escolha do tribunal não se aplica a consumidores. A Secção 26.2 indica que lei se aplica à Secção 26.
+
+Se for consumidor, esta escolha da lei aplicável não o priva da proteção das disposições imperativas da lei do seu país de residência. Não é acordado qualquer tribunal com consumidores: decidem os tribunais indicados pela lei. Um consumidor na União Europeia pode intentar ações no seu próprio domicílio e só aí pode ser demandado. O mesmo vale para um consumidor em qualquer outro país, exceto os Estados Unidos. Aos utilizadores nos Estados Unidos aplica-se a Secção 26.
+
+Se é consumidor e não conseguirmos resolver um litígio consigo, pode recorrer à Comissão de Litígios de Consumo (Tarbijavaidluste komisjon) junto da Autoridade de Proteção dos Consumidores e Regulamentação Técnica da Estónia: Endla 10a, 10122 Tallinn, Estónia, email avaldus@komisjon.ee <mailto:avaldus@komisjon.ee>, telefone +372 620 1707, site www.ttja.ee <https://www.ttja.ee/en/consumer-disputes-committee>. O processo é gratuito para si. Pode ler as regras do processo no site da Comissão <https://www.ttja.ee/en/about-consumer-disputes-committee> e na Lei de Proteção do Consumidor da Estónia (Tarbijakaitseseadus) <https://www.riigiteataja.ee/akt/TKS>. Mantém o direito de recorrer aos tribunais.
+
+Qualquer das partes pode pedir uma providência cautelar ou outra medida de equidade a qualquer tribunal competente para prevenir uma violação, efetiva ou iminente, de direitos de propriedade intelectual ou uma quebra de confidencialidade.
+
+26. Arbitragem e Renúncia a Ações Coletivas para Utilizadores dos Estados Unidos
+
+Esta secção aplica-se apenas se residir nos Estados Unidos, ou se a sua organização tiver a sede principal de atividade nos Estados Unidos. Exige que os litígios sejam resolvidos por arbitragem individual vinculativa e renuncia ao direito a julgamento por júri e a participar numa ação coletiva. Leia-a com atenção. Não se aplica a utilizadores na União Europeia nem noutros locais fora dos Estados Unidos. Também não se aplica a um contrato que tenha celebrado como consumidor enquanto residia fora dos Estados Unidos.
+
+26.1 Resolução Informal em Primeiro Lugar
+
+Antes de iniciar uma arbitragem ou uma ação em tribunal de pequenas causas, a parte com um litígio deve enviar à outra uma notificação escrita que descreva o litígio e a reparação pretendida (à Rediacc para contact@rediacc.com <mailto:contact@rediacc.com>; ao Cliente para o correio eletrónico da sua Conta). As partes tentarão, de boa-fé, resolver o litígio de modo informal durante sessenta (60) dias após a receção da notificação, incluindo, a pedido de qualquer delas, através de uma chamada individual. Os prazos de prescrição ficam suspensos durante este período.
+
+26.2 Convenção de Arbitragem
+
+Qualquer litígio, reclamação ou controvérsia entre o Cliente e a Rediacc decorrente ou relacionado com estes Termos ou com os Serviços que não seja resolvido informalmente será resolvido por arbitragem individual vinculativa administrada pela American Arbitration Association («AAA»), segundo as suas Consumer Arbitration Rules (se utilizar os Serviços principalmente para fins pessoais ou domésticos) ou Commercial Arbitration Rules (em todos os outros casos), com as alterações constantes desta secção. Quando vinte e cinco (25) ou mais pedidos semelhantes forem apresentados contra a Rediacc por, ou com a assistência de, o mesmo advogado ou advogados coordenados, aplicam-se também as Mass Arbitration Supplementary Rules da AAA. As regras da AAA estão disponíveis em www.adr.org <https://www.adr.org/>.
+
+O árbitro, e não um tribunal, decide todas as questões de arbitrabilidade, exceto que um tribunal decide as questões relativas às Secções 26.4 e 26.7. A arbitragem realiza-se por videoconferência ou no condado onde reside, salvo acordo em contrário das partes. O árbitro pode conceder a mesma reparação individual que um tribunal poderia conceder, mas apenas a favor da parte individual que a solicita e apenas na medida necessária para a pretensão individual dessa parte. A Federal Arbitration Act dos EUA rege esta secção, incluindo a sua validade, interpretação e execução. Quando essa lei deixa uma questão a outro direito, aplica-se a lei do estado, distrito federal ou território dos EUA em que residir, ou em que a sua organização tiver a sede principal de atividade, quando o caso for iniciado. A sede da arbitragem é aí. O direito estónio não se aplica a esta secção; ao resto destes Termos continua a aplicar-se a lei indicada na Secção 25.
+
+26.3 Custas
+
+O pagamento das taxas de apresentação, de administração e dos honorários do árbitro da AAA segue as regras da AAA. No caso de uma reclamação individual de consumidor de USD 10 000 ou menos, a Rediacc paga essas taxas, salvo se o árbitro considerar a reclamação frívola ou apresentada com um fim indevido. Este compromisso não se aplica aos pedidos a que se apliquem as Mass Arbitration Supplementary Rules; nesses, cada parte paga a sua quota segundo as regras da AAA.
+
+Se a AAA recusar ou interromper um processo, a pretensão pode ser apresentada a um tribunal nos termos da Secção 25. As Secções 26.4 e 26.7 continuam então a aplicar-se.
+
+26.4 Renúncia a Ações Coletivas e a Julgamento por Júri
+
+O CLIENTE E A REDIACC RENUNCIAM, CADA UM, AO DIREITO A JULGAMENTO POR JÚRI E CONVÊM EM QUE OS LITÍGIOS SEJAM RESOLVIDOS APENAS A TÍTULO INDIVIDUAL, E NÃO COMO AUTOR OU MEMBRO DE UMA CLASSE EM QUALQUER PROCESSO COLETIVO, CONSOLIDADO OU REPRESENTATIVO. O árbitro não pode agregar as pretensões de mais de uma pessoa, exceto nos termos em que as Mass Arbitration Supplementary Rules preveem a sua administração. Se um tribunal decidir um litígio, a renúncia ao julgamento por júri aplica-se apenas na medida em que a lei desse tribunal o permita.
+
+26.5 Exceção para Pequenas Causas
+
+Qualquer das partes pode, em alternativa, apresentar uma pretensão individual num tribunal de pequenas causas do condado onde reside, ou noutro tribunal com competência em pequenas causas, desde que a pretensão permaneça nesse tribunal e seja exercida apenas a título individual.
+
+26.6 Direito de Exclusão
+
+Pode excluir-se desta convenção de arbitragem enviando um correio eletrónico para contact@rediacc.com <mailto:contact@rediacc.com> com o assunto «Arbitration opt out», indicando o seu nome, o correio eletrónico da sua Conta (ou, no caso de uma Licença Gratuita, o identificador da Máquina apresentado por rdc legal) e que opta por não ficar sujeito à arbitragem, no prazo de trinta (30) dias após a primeira aceitação destes Termos. A exclusão não afeta nenhuma outra parte destes Termos. Se se excluir, aplica-se a Secção 25 aos seus litígios.
+
+Se a Rediacc fizer uma alteração material a esta secção, pode rejeitá-la enviando a mesma notificação no prazo de trinta (30) dias após a entrada em vigor da alteração, caso em que continua a aplicar-se a versão desta secção que aceitou por último.
+
+26.7 Divisibilidade
+
+Se a renúncia a ações coletivas da Secção 26.4 for considerada inexequível quanto a uma pretensão ou pedido de reparação em particular, essa pretensão ou pedido é separado e decidido por um tribunal ao abrigo da Secção 25, após a arbitragem de todas as outras pretensões, e não em arbitragem. Se uma pretensão de providência inibitória de interesse público não puder ser objeto de renúncia nem de arbitragem nos termos da lei aplicável (incluindo nos termos de McGill v. Citibank, N.A., 2 Cal. 5th 945 (2017)), essa pretensão é separada, suspensa até à arbitragem das pretensões individuais e decidida por um tribunal. O restante desta secção mantém-se em vigor.
+
+27. Disposições Gerais
+
+- Acordo integral. Estes Termos, juntamente com os documentos enumerados na Secção 2 e qualquer Formulário de Encomenda, constituem o acordo integral entre o Cliente e a Rediacc sobre os Serviços e substituem qualquer acordo anterior sobre essa matéria. Se um Formulário de Encomenda estiver em conflito com estes Termos, prevalece o Formulário de Encomenda quanto a essa Subscrição.
+- Cessão do contrato. (1) O Cliente não pode ceder estes Termos sem o consentimento prévio por escrito da Rediacc.
+(2) Podemos ceder este contrato, no seu todo, a uma empresa que assuma de nós o negócio da Rediacc, ou a uma empresa do nosso grupo que assuma os nossos contratos com os clientes do seu país. Informamo-lo, pelo menos, sessenta (60) dias antes, em forma de texto, com o nome, o endereço e a inscrição no registo dessa empresa e a data da cessão. Se se opuser em forma de texto antes dessa data, o contrato não é cedido; podemos então pôr-lhe termo com efeitos na data da cessão e, nesse caso, reembolsamos os preços pagos relativos ao período posterior. Pode também pôr termo ao contrato em forma de texto, sem pré-aviso, até sessenta (60) dias após a cessão, e reembolsamos os preços pagos relativos ao período posterior ao fim.
+(3) A nova empresa assume todas as obrigações. Continuamos responsáveis, a par dela, pelas obrigações surgidas antes da cessão. A cessão em si nada altera no contrato: o preço, a duração, a lei aplicável e os tribunais competentes mantêm-se.
+- Força maior. Nenhuma das partes é responsável por atraso ou incumprimento causado por acontecimentos fora do seu controlo razoável, com exceção das obrigações de pagamento.
+- Notificações. A Rediacc envia as notificações para o correio eletrónico da Conta ou através do portal de conta. As notificações à Rediacc são enviadas para contact@rediacc.com <mailto:contact@rediacc.com>.
+- Contratação eletrónica. O Cliente concorda que a aceitação através de um ato eletrónico expresso, incluindo por automatismo por si configurado, constitui assinatura válida e que os registos eletrónicos de aceitação são admissíveis como prova.
+- Divisibilidade e não renúncia. Se alguma disposição for considerada inexequível, é aplicada na máxima medida permitida e o restante destes Termos mantém-se em vigor. A falta de execução de uma disposição não constitui renúncia.
+- Partes independentes. As partes são contratantes independentes. Nada nestes Termos cria uma relação de sociedade, de representação ou de trabalho, e não existem terceiros beneficiários.
+
+28. Origem Destes Termos
+
+Partes destes Termos são adaptadas dos Common Paper Terms of Service e dos Common Paper Cloud Service Agreement Standard Terms Version 2.1 (commonpaper.com/standards/cloud-service-agreement/2.1 <https://commonpaper.com/standards/cloud-service-agreement/2.1>), publicados pela Common Paper, Inc. ao abrigo da licença Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). O texto foi modificado: foi reestruturado, combinado com cláusulas redigidas para os Serviços (incluindo as secções de arbitragem, exportação, direitos de autor e aceitação) e adaptado aos Serviços. A Common Paper, Inc. não subscreve estes Termos.
+
+Regras especiais para consumidores
+
+Esta parte aplica-se se for consumidor, isto é, uma pessoa singular que celebra o contrato com fins maioritariamente alheios à sua atividade comercial, empresarial ou profissional. Prevalece sobre as Secções numeradas.
+
+(1) Encomenda e preço. Encomenda uma Subscrição paga com o botão «Encomenda com obrigação de pagar». Imediatamente antes, mostramos-lhe o plano, o número de licenças, o período de faturação, o preço total com o imposto sobre o valor acrescentado incluído por período de faturação e por mês, a duração e a forma de cancelar. Este preço inclui o imposto sobre o valor acrescentado ou um imposto semelhante do seu país, quando devido. É indicado na moeda que a página de encomenda mostra, e paga a fatura por transferência bancária nessa moeda. Se a lei alterar a taxa do imposto sobre o valor acrescentado, o preço total sobe ou desce no valor da diferença a partir do período de faturação seguinte; a fatura desse período, que recebe antes do seu início, indica-o.
+
+(2) Duração. Uma Subscrição mensal renova-se mês a mês. Pode cancelá-la a qualquer momento, com efeito no final do mês de faturação em curso. Uma Subscrição anual vigora por um ano e depois termina. Não se renova por si só. Lembramo-lo por correio eletrónico pelo menos trinta (30) dias antes do fim, e pode então voltar a encomendar.
+
+(3) Cancelamento e retratação. Pode cancelar no portal de conta, em forma de texto para contact@rediacc.com <mailto:contact@rediacc.com>, ou, sem iniciar sessão, com o botão «Cancelar contratos aqui» no nosso sítio web. Confirmamos de imediato por correio eletrónico a receção de um cancelamento feito no portal ou com esse botão, com a data e a hora em que nos chegou, e a de qualquer outro sem demora injustificada. Comunicamos-lhe também por correio eletrónico o dia em que a Subscrição termina. Pode retratar-se de cada encomenda de uma Subscrição paga no prazo de catorze (14) dias sem indicar o motivo, também da encomenda de um plano superior ou de mais licenças, por exemplo com o botão «Retratar-se do contrato» no nosso sítio web; aplicam-se as instruções no final destes Termos. Começamos a prestar o serviço imediatamente após a sua encomenda. Só paga os dias decorridos até à sua retratação se nos tiver pedido expressamente, na encomenda, que começássemos antes do fim do prazo de retratação; paga então a parte do preço total que esses dias representam no período de faturação. Caso contrário, não paga nada por esse tempo. Após uma retratação, a sua Conta tem o plano que tinha antes da encomenda, e um plano que já tinha pago continua como se não tivesse encomendado a alteração. Se se tiver retratado de uma encomenda nos últimos três (3) anos, se uma fatura nossa estiver em atraso, ou se a sua última encomenda tiver terminado sem ser paga e não nos tiver pago nada desde então, o seu plano seguinte começa quando o seu pagamento tiver chegado. O seu direito de retratação mantém-se. O direito de retratação aplica-se seja qual for o país onde vive. Se a lei do seu país lhe der um prazo mais longo ou mais direitos, também os tem.
+
+(4) Os seus direitos legais. Mantêm-se os direitos que a lei do consumo do seu país lhe confere, em especial se o produto digital não estiver em conformidade com o contrato, e quanto a atualizações e alterações do produto digital. Nenhuma Secção destes Termos lhos retira.
+
+(5) Reembolsos. Se se retratar de uma encomenda, reembolsamos tudo o que pagou por ela, menos apenas o que dever nos termos do parágrafo 3. Se reduzir o preço ou puser termo ao contrato devido a um defeito ou a uma alteração, reembolsamos o que pagou pelo tempo posterior ao fim e o que pagou a mais pelo tempo em que o produto digital teve o defeito. Pagamos no prazo de catorze (14) dias após recebermos a sua declaração, por transferência bancária e sem encargos.
+
+(6) O que não é oferecido a consumidores. As Políticas de Manutenção (Secção 12), as Subscrições Enterprise, a licença de teste do Enterprise, os créditos para a Rediacc AI e os serviços profissionais são oferecidos apenas a empresas; também lho dizemos antes da encomenda.
+
+(7) O Assistente de IA. A Secção 12 aplica-se a si com estas diferenças. Se aprovar um passo, só é responsável por isso na medida em que o ecrã lhe tenha dito em linguagem simples que podem ser alterados ou perdidos dados. Conserva todos os direitos legais. Estes incluem a reparação gratuita, a redução do preço, a cessação do contrato, as atualizações que a lei exige e, quando a lei o conferir, uma indemnização por danos como a perda de dados.
+
+(8) Sem cópia de segurança automática. O Assistente de IA não faz por si só uma cópia de segurança antes de uma alteração. Quando encomenda um plano que o inclui, informamo-lo disso em separado e pedimos o seu acordo em separado.
+
+(9) Se violar o contrato. Enviamos-lhe uma advertência e ouvimo-lo antes de suspendermos ou pormos termo ao contrato, exceto nos casos que a Secção 21 indica. Se pusermos termo a uma Subscrição paga, reembolsamos o preço correspondente ao tempo posterior à cessação no prazo de catorze (14) dias. Deduzimos apenas o que nos deve sem qualquer dúvida ou o que um tribunal tiver decidido. A Secção 8.5 não se aplica a si, e nunca lhe faturamos posteriormente a utilização de um plano gratuito. Quanto a indemnizações e outros créditos em dinheiro por causa de um incumprimento, temos apenas os direitos que a lei nos confere. Aplica-se a Secção 21, com os prazos mais longos aí indicados para os consumidores.
+
+Direito de retratação dos consumidores
+
+Instruções de retratação
+
+Direito de retratação
+
+Tem direito à retratação do presente contrato no prazo de 14 dias de calendário, sem necessidade de indicar qualquer motivo.
+
+O prazo de retratação expira 14 dias a contar do dia da celebração do contrato.
+
+A fim de exercer o seu direito de retratação, tem de nos comunicar (Rediacc OÜ, Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115, correio eletrónico contact@rediacc.com <mailto:contact@rediacc.com>) a sua decisão de retratação do presente contrato por meio de uma declaração inequívoca (por exemplo, carta enviada pelo correio ou correio eletrónico). Pode utilizar o modelo de formulário de retratação, mas tal não é obrigatório. Pode também exercer o seu direito de retratação em linha em www.rediacc.com/pt/withdraw-contract <https://www.rediacc.com/pt/withdraw-contract>. Se utilizar esta funcionalidade em linha, enviar-lhe-emos, sem demora injustificada, um aviso de receção da retratação num suporte duradouro (por exemplo, por correio eletrónico), incluindo o respetivo conteúdo e a data e hora da sua apresentação.
+
+Para que o prazo de retratação seja respeitado, basta que a sua comunicação referente ao exercício do direito de retratação seja enviada antes do termo do prazo de retratação.
+
+Efeitos da retratação
+
+Em caso de retratação do presente contrato, ser-lhe-ão reembolsados todos os pagamentos efetuados, incluindo os custos de entrega (com exceção de custos suplementares resultantes da sua escolha de uma modalidade de envio diferente da modalidade menos onerosa de envio normal por nós oferecida), sem demora injustificada e, em qualquer caso, o mais tardar 14 dias a contar da data em que formos informados da sua decisão de retratação do presente contrato. Efetuamos esses reembolsos usando o mesmo meio de pagamento que usou na transação inicial, salvo acordo expresso em contrário da sua parte; em qualquer caso, não incorrerá em quaisquer custos como consequência de tal reembolso.
+
+Se tiver solicitado que a prestação de serviços comece durante o prazo de retratação, pagar-nos-á um montante razoável proporcional ao que lhe foi fornecido até ao momento em que nos comunicou a sua retratação do presente contrato, em relação ao conjunto das prestações previstas no contrato.
+
+Modelo de formulário de retratação
+
+(só deve preencher e devolver o presente formulário se quiser retratar-se do contrato)
+
+- Para Rediacc OÜ, Harju maakond, Tallinn, Kesklinna linnaosa, Tartu mnt 67/1-13b, 10115, contact@rediacc.com <mailto:contact@rediacc.com>:
+- Pela presente comunico/comunicamos (*) que me retrato/nos retratamos (*) do meu/nosso (*) contrato de compra e venda relativo ao seguinte bem (*)/para a prestação do seguinte serviço (*),
+- Solicitado em (*)/recebido em (*),
+- Nome do(s) consumidor(es),
+- Endereço do(s) consumidor(es),
+- Assinatura do(s) consumidor(es) (só no caso de o presente formulário ser notificado em papel),
+- Data
+
+(*) Riscar o que não interessa.
+
+As instruções e o formulário acima utilizam o texto oficial do modelo. Aplicam-se a cada contrato que celebrar connosco como consumidor: a Conta no plano Gratuito, a Subscrição Professional gratuita e cada encomenda de uma Subscrição paga. Numa Subscrição paga, a última frase das instruções só se aplica se nos tiver pedido expressamente, na encomenda, que começássemos antes do fim do prazo de retratação. Os contratos gratuitos não custam nada, pelo que não nos deve qualquer valor se deles se retratar.
+
+Tem dúvidas?
+
+Se tiver questões sobre estes Termos de Serviço, contacte-nos em contact@rediacc.com <mailto:contact@rediacc.com>.

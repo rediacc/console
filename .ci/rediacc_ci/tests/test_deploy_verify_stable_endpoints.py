@@ -18,7 +18,7 @@ WHAT THIS FILE HAS TO PROVE THAT THE EDGE ONE DOES NOT, because the two scripts 
     because its identical probes sit inside `fetch_retry` predicates where
     `set -e` is suspended.
 
-K=5 LEDGER: `.ci/shadow/w7p6-verify-stable-endpoints.observations.jsonl`.
+K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 """
 
 from __future__ import annotations
@@ -427,3 +427,10 @@ def test_a_port_that_retried_would_be_caught(tmp_path: pathlib.Path) -> None:
     old, new = drive(tmp_path, mutate=mutate, port_file=broken)
     assert old.rc == 1, "the twin must fail on the first bad sample"
     assert new.rc != old.rc, "PLANT DID NOT FIRE: the no-retry property is not being checked"
+
+
+def test_a_500_behind_the_middleware_warns_in_the_stable_smoke(tmp_path: pathlib.Path) -> None:
+    rc, out = edgediff.port_only(tmp_path, MODULE, "portal/me=500", healthy_fixture)
+    assert rc == 0, out
+    for domain in region_domains():
+        assert "::warning::%s API smoke: portal-me answered 500, expected 401" % domain in out

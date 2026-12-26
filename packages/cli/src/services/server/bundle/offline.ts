@@ -14,8 +14,9 @@ import { OFFLINE_ESSENTIALS, PROXY_IMAGE_LOAD, PROXY_IMAGE_PROBE } from '../box-
 import { assertCertKey, CertError, certToBase64, decodeCert, parseSignedCert } from '../cert.js';
 import type { InstallOptions } from '../install-options.js';
 import type { PreflightFacts } from '../preflight.js';
-import { requestFile } from '../state.js';
+import { type AiRecord, requestFile } from '../state.js';
 import type { IssueOutcome, ServerDeps } from '../types.js';
+import { type AiBundleChoice, chooseBundledAi } from './ai.js';
 import { TRAEFIK_REF } from './images.js';
 import { BundleError, type BundleManifest } from './manifest.js';
 
@@ -36,7 +37,7 @@ export class AwaitingCert extends ServerError {}
 function offlineOptionProblems(opts: InstallOptions): string[] {
   const problems: string[] = [];
   if (!opts.bundle) problems.push(t('commands.server.offline.needsBundle'));
-  if (opts.licence === 'free') problems.push(t('commands.server.offline.noFree'));
+  if (!opts.signer) problems.push(t('commands.server.offline.needsSigner'));
   if (opts.tls !== undefined && opts.tls !== 'byo') {
     problems.push(t('commands.server.offline.tlsByoOnly', { tls: opts.tls }));
   }
@@ -110,14 +111,18 @@ export async function loadProxyImage(
   }
 }
 
-/** Ship the server and RustFS tars and their `manifest.txt` into the repo's `images/`, where `up()` loads them. */
+/** Ship the template's image tars (never the proxy's) and their `manifest.txt` into the repo's `images/`, where `up()` loads them. */
 export async function uploadBundleImages(
   deps: ServerDeps,
   where: RepoOnBox,
-  dir: string
+  dir: string,
+  manifest: BundleManifest
 ): Promise<void> {
   const repoRef = `${where.repo}@${where.machine}`;
-  for (const name of ['server.tar', 'rustfs.tar', 'manifest.txt']) {
+  const tars = manifest.images
+    .filter((i) => i.file !== 'images/traefik.tar')
+    .map((i) => i.file.replace(/^images\//, ''));
+  for (const name of [...tars, 'manifest.txt']) {
     await rdcMust(deps, [
       'repo',
       'sync',
@@ -130,6 +135,57 @@ export async function uploadBundleImages(
       '--verify',
     ]);
   }
+}
+
+/**
+ * Copy the bundled model this box's GPU serves into the repo's `data/ai/models/`: the chat GGUF as `chat.gguf` and
+ * the embedding model as `embed.gguf`. Only those two files travel; the other tiers stay in the bundle. Returns the
+ * choice, or undefined when the bundle holds no model or no tier fits.
+ */
+export async function uploadBundleAi(
+  deps: ServerDeps,
+  where: RepoOnBox,
+  dir: string,
+  manifest: BundleManifest,
+  gpu: { freeMiB: number; totalMiB: number }
+): Promise<AiBundleChoice | undefined> {
+  const choice = await chooseBundledAi(deps, dir, manifest, gpu);
+  if (!choice) return undefined;
+  const repoRef = `${where.repo}@${where.machine}`;
+  for (const [file, remote] of [
+    [choice.chatFile, 'data/ai/models/chat.gguf'],
+    [choice.embedFile, 'data/ai/models/embed.gguf'],
+  ]) {
+    await rdcMust(deps, [
+      'repo',
+      'sync',
+      'upload',
+      repoRef,
+      '--local',
+      join(dir, file),
+      '--remote-file',
+      remote,
+      '--verify',
+    ]);
+  }
+  return choice;
+}
+
+/** The upload for a recorded choice: the card the install or an earlier upgrade measured, and nothing when the record is off. */
+export function uploadRecordedAi(
+  deps: ServerDeps,
+  where: RepoOnBox,
+  dir: string,
+  manifest: BundleManifest,
+  ai: AiRecord | undefined
+): Promise<AiBundleChoice | undefined> {
+  if (!ai || ai.mode === 'off' || ai.gpuFreeMiB === undefined || ai.gpuTotalMiB === undefined) {
+    return Promise.resolve(undefined);
+  }
+  return uploadBundleAi(deps, where, dir, manifest, {
+    freeMiB: ai.gpuFreeMiB,
+    totalMiB: ai.gpuTotalMiB,
+  });
 }
 
 /** The request an online machine or the portal turns into a cert: the box's public key and the domain it serves. */
@@ -155,8 +211,6 @@ function mintRefusal(outcome: Exclude<IssueOutcome, { kind: 'issued' }>): string
       return t('commands.server.offline.mintNoLogin');
     case 'missing-scope':
       return t('commands.server.licence.missingScope');
-    case 'plan-disallows':
-      return t('commands.server.licence.planDisallows', { error: outcome.message });
     case 'other-key':
       return t('commands.server.licence.otherKey', {
         certId: outcome.certId,
@@ -165,7 +219,7 @@ function mintRefusal(outcome: Exclude<IssueOutcome, { kind: 'issued' }>): string
   }
 }
 
-/** `rdc server licence mint --request <f> --out <f>`, run online: the request's key becomes a signed cert file `--cert` accepts. */
+/** `rdc server cert mint --request <f> --out <f>`, run online: the request's key becomes a signed cert file `--cert` accepts. */
 export async function licenceMint(
   deps: ServerDeps,
   requestPath: string,

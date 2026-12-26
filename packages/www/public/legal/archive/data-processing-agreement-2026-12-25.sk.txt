@@ -1,0 +1,118 @@
+Zmluva o spracúvaní osobných údajov
+Dátum účinnosti: 28. januára 2027
+
+1. Rozsah pôsobnosti a úlohy
+
+Táto Zmluva o spracúvaní osobných údajov („DPA“) je súčasťou Obchodných podmienok <https://www.rediacc.com/sk/terms-of-service> medzi spoločnosťou Rediacc OÜ („Rediacc“, „Sprostredkovateľ“) a Zákazníkom, ak Zákazník používa Služby ako firma a Rediacc spracúva Osobné údaje Zákazníka v jeho mene. Pojmy vymedzené v Obchodných podmienkach majú tu rovnaký význam. Táto DPA je napísaná v angličtine. Preklady slúžia len na uľahčenie. Ak sa preklad líši od anglického znenia, rozhoduje anglické znenie.
+
+Pri Osobných údajoch Zákazníka je Zákazník prevádzkovateľom (alebo sprostredkovateľom konajúcim za svojho prevádzkovateľa) a Rediacc je sprostredkovateľom (alebo ďalším sprostredkovateľom). Pri Účte samotného Zákazníka, záznamoch o fakturácii, prijatí podmienok a bezpečnosti a pri telemetrii, s ktorej odosielaním zo zariadenia alebo servera osoba alebo vlastník organizácie súhlasil, je Rediacc samostatným prevádzkovateľom, ako opisujú Zásady ochrany osobných údajov <https://www.rediacc.com/sk/privacy-policy>, a táto DPA sa na toto spracúvanie nevzťahuje. Príkazy, argumenty, názvy strojov a repozitárov, chybové hlásenia a výstup, ktoré spracúva hosťovaná služba príkazov, sú Osobnými údajmi Zákazníka, ak obsahujú osobné údaje. Rediacc ich spracúva len v mene Zákazníka.
+
+Okrem podpory a služieb, ktoré si Zákazník objedná, Rediacc spracúva Údaje Zákazníka zo Strojov Zákazníka v čitateľnej podobe v týchto prípadoch, ktoré opisuje bod 4: sieťové forenzné dôkazy, ak Zákazník zapne forenziku pre repozitár; hosťovaná služba príkazov, čo je služba, na ktorej stojí webová konzola, plánované spustenia a vzdialené MCP; a AI asistent. Šifrované úložisko konfigurácií a zálohy hosťované spoločnosťou Rediacc sú šifrované kľúčmi, ktoré Rediacc neuchováva v čitateľnej podobe. Keď hosťovaná služba príkazov spúšťa príkaz, otvorí v operačnej pamäti časti konfigurácie a po skončení príkazu ich zahodí. Sú to stroje a repozitáre, s ktorými príkaz pracuje, a vždy kľúč SSH a všeobecné nastavenia konfigurácie. Príkaz nad všetkými strojmi otvorí všetky stroje a repozitáre a tokeny poskytovateľov cloudu a príkaz nad samotnou konfiguráciou môže otvoriť celú konfiguráciu. Pre vzdialené MCP a plánované spustenia otvorí služba stroje a repozitáre, ktoré pre ne Zákazník schválil, s kľúčom SSH a všeobecnými nastaveniami, a môže ich držať v operačnej pamäti, kým sa toto schválenie neskončí, pri vzdialenom MCP aj medzi volaniami. Plánované spustenie, ktoré sa už začalo, môže pokračovať aj po svojom časovom okne, ak si to zvolí osoba, ktorá okno otvorila, ale nie po vypršaní schválenia. AI asistent je iný: kým pracuje na odpovedi, hosťovaná služba príkazov otvorí v operačnej pamäti celú konfiguráciu, s ktorou chat pracuje, vrátane prístupových údajov. Jedným z dôvodov je, že skôr, než text ide do modelu, dokáže zamaskovať iba tajomstvá, ktoré pozná. Z kľúčov poskytovateľov modelov otvorí iba ten, ktorý chat používa, ak nejaký používa. Niektoré príkazy počas pripájania zapíšu jeden kľúč SSH do dočasného súboru a potom ho odstránia.
+
+Táto DPA sa nevzťahuje na server účtov, ktorý Zákazník prevádzkuje vo vlastnej infraštruktúre. Za údaje na ňom zodpovedá výlučne Zákazník a Rediacc nie je ani prevádzkovateľom, ani sprostredkovateľom. Čo takýto server posiela spoločnosti Rediacc, uvádza bod 2.5 Zásad ochrany osobných údajov <https://www.rediacc.com/sk/privacy-policy>. Ak Rediacc počas podpory vidí Osobné údaje Zákazníka na tomto serveri, táto DPA sa na túto podporu vzťahuje.
+
+2. Vymedzenie pojmov
+
+- „Právne predpisy o ochrane údajov“ sú všeobecné nariadenie EÚ o ochrane údajov (nariadenie (EÚ) 2016/679, „GDPR“), GDPR Spojeného kráľovstva a akýkoľvek iný právny predpis o ochrane údajov, ktorý sa vzťahuje na spracúvanie podľa tejto DPA.
+- „Osobné údaje Zákazníka“ sú osobné údaje, ktoré Rediacc spracúva v mene Zákazníka pri poskytovaní Platformy, napríklad mená a e-mailové adresy Oprávnených používateľov a členov tímu pozvaných Zákazníkom, šifrované údaje, ktoré Zákazník ukladá na Platforme, a osobné údaje v chatoch, príkazoch a výsledkoch hosťovanej služby príkazov a AI asistenta.
+- „Porušenie ochrany osobných údajov“, „spracúvanie“, „prevádzkovateľ“, „sprostredkovateľ“ a „dotknutá osoba“ majú význam podľa GDPR.
+- „SCC“ sú štandardné zmluvné doložky schválené vykonávacím rozhodnutím Európskej komisie (EÚ) 2021/914.
+- „Ďalší sprostredkovateľ“ je tretia strana, ktorú Rediacc zapojil, aby spracúvala Osobné údaje Zákazníka.
+
+3. Spracúvanie na základe pokynov
+
+Rediacc spracúva Osobné údaje Zákazníka len na základe zdokumentovaných pokynov Zákazníka, ktorými sú Obchodné podmienky, táto DPA a to, ako Zákazník Služby používa a nastavuje, pokiaľ zákon nevyžaduje inak; v takom prípade Rediacc informuje Zákazníka pred spracúvaním, ak to zákon nezakazuje. Ak sa Rediacc domnieva, že pokyn porušuje Právne predpisy o ochrane údajov, informuje o tom Zákazníka.
+
+Zákazník dáva spoločnosti Rediacc pokyn, aby pri behu hosťovanej služby príkazov zaznamenávala názov príkazu, názvy volieb, trvanie, výsledok, vyčistené chybové hlásenia a ID organizácie, aby túto službu prevádzkovala a zabezpečovala a aby v nej nachádzala a opravovala chyby. Rediacc tieto záznamy odstráni najneskôr po 40 dňoch. Netýka sa to hlásení o aktivite. Zákazník dáva spoločnosti Rediacc aj pokyn, aby uchovávala hlásenie o každom príkaze, ktorý pre Zákazníka spustí rdc alebo hosťovaná služba príkazov: ID osoby, organizácie a tokenu API, príkaz, názvy stroja a repozitára, výsledok, trvanie, verziu a vyčistené chybové hlásenie. Zákazník tieto hlásenia vidí vo svojom zázname aktivity. Odstraňujú sa po troch mesiacoch.
+
+Zákazník povoľuje spoločnosti Rediacc odvodzovať zo záznamov uvedených vyššie súhrny, a to počet, trvanie a chybovosť každého príkazu podľa verzie produktu, a používať ich na zlepšovanie hosťovanej služby príkazov a Rediacc CLI. Súhrny neobsahujú mená ani názvy, identifikátory, argumenty, chybové hlásenia ani výstup a Rediacc sa ich nesnaží prepojiť s osobou alebo zákazníkom. Pri tomto kroku je prevádzkovateľom Rediacc. Zákazník môže toto povolenie kedykoľvek odvolať v nastaveniach organizácie s účinkom do budúcnosti. Služby fungujú bez tohto povolenia rovnako.
+
+Zákazník dáva spoločnosti Rediacc pokyny tým, ako používa AI asistenta: požiadavkami, schváleniami a politikou, ktorú nastaví, vrátane krokov, ktoré sa spúšťajú bez otázky. Ak vlastník alebo správca Zákazníka pripojí poskytovateľa modelu, je to pokyn posielať chat, výsledky príkazov, jazyk portálu a rolu používateľa tomuto poskytovateľovi. Ak vlastník alebo správca zapne posielanie mena používateľa, názvov tímov používateľa a názvu organizácie, je to pokyn posielať ich používanému modelu. Záznam o schválení obsahuje osobu a názov príkazu. Ďalšie podrobnosti sa uchovávajú len 30 dní uvedených v bode 4.
+
+4. Podrobnosti o spracúvaní
+
+- Predmet a účel: poskytovanie Platformy vrátane správy Účtov a tímov, vydávania licencií, šifrovaného ukladania konfigurácií, úložiska záloh hosťovaného spoločnosťou Rediacc a podpory a v platených balíkoch, ak to Zákazník pre repozitár zapne, sieťových forenzných dôkazov, ktoré slúžia na bezpečnosť tohto repozitára a vyšetrovanie incidentov
+- Trvanie: doba platnosti Obchodných podmienok a k nej lehota na vymazanie podľa bodu 11
+- Povaha spracúvania: získavanie, ukladanie, prenos, vyhľadávanie a vymazanie
+- Kategórie dotknutých osôb: Oprávnení používatelia Zákazníka, pozvaní členovia tímu a kontaktné osoby partnerov a ľudia, ktorých sieťové adresy sa nachádzajú v záznamoch o sieťových tokoch repozitára, napríklad klienti, ktorí sa pripájajú k službe prevádzkovanej Zákazníkom
+- Kategórie osobných údajov: mená, e-mailové adresy, organizácia a rola, autentifikačné údaje (hashe hesiel, verejné kľúče prístupových kľúčov), sieťové adresy a identifikácia prehliadača (user agent) pri reláciách a akékoľvek osobné údaje v šifrovaných údajoch, ktoré Zákazník ukladá na Platforme; pri forenzných dôkazoch metadáta sieťových tokov (adresy, porty, počty bajtov a paketov, časy), názvy a odpovede DNS, názvy a identifikátory procesov a cesty k citlivým súborom, ktoré proces otvoril
+- Osobitné kategórie: žiadne sa nepredpokladajú; Zákazník nesmie na Platforme ukladať osobitné kategórie údajov nešifrované. Zákazník nepoužíva AI asistenta na repozitári, ktorého logy alebo súbory obsahujú osobitné kategórie osobných údajov (napríklad údaje týkajúce sa zdravia) alebo informácie, na ktoré sa vzťahuje profesijné tajomstvo, pokiaľ to nebolo písomne dohodnuté. Pre Rediacc AI neexistuje výnimka
+- Forenzné dôkazy, adresy: cieľové adresy odchádzajúcich tokov sa uchovávajú celé, pretože sú dôkazom. Adresa klienta prichádzajúceho toku sa do záznamu zapisuje skrátená na svoju sieťovú časť (/24 pri IPv4, /48 pri IPv6) a celá adresa sa prenáša v osobitnej časti tej istej dávky
+- Forenzné dôkazy, uchovávanie: dôkazy sa uchovávajú do výšky kvóty úložiska balíka Zákazníka a po naplnení kvóty sa ako prvé odstraňujú najstaršie denné súbory. Dávka je 7 dní uzamknutá proti odstráneniu a dôkazy o incidente, ktorý Zákazník vyhlási, sa uchovávajú do 30 dní po uzavretí incidentu
+- Forenzné dôkazy, základ: Rediacc ich spracúva len na základe zdokumentovaného pokynu Zákazníka, ktorým je zapnutie forenziky pre repozitár Zákazníkom
+- AI asistent a hosťovaná služba príkazov: aby Rediacc odpovedal na požiadavky Zákazníka a spúšťal jeho príkazy, spracúva chat, príkazy, prístupové údaje, ktoré opisuje bod 1, ich výsledky a názvy strojov a repozitárov s akýmikoľvek osobnými údajmi, ktoré obsahujú. Dotknutými osobami sú používatelia Zákazníka a každý, koho údaje sa nachádzajú v čítaných logoch, súboroch alebo databázach. V AI asistentovi chat, príkazy a ich výsledky idú do používaného modelu. Model dostane aj jazyk portálu a rolu používateľa, ktorý píše. Len ak to vlastník alebo správca Zákazníka zapne, dostane aj meno tohto používateľa, názvy tímov tohto používateľa a názov organizácie. Rediacc nepridáva e-mailové adresy. Odpoveď môže tieto údaje zopakovať a ukladá sa spolu s konverzáciou. Prístupové údaje sa zahodia po skončení príkazu, pri vzdialenom MCP a plánovaných spusteniach najneskôr po skončení schválenia a v AI asistentovi vtedy, keď sa skončí odpoveď a každá úloha alebo úloha na pozadí, ktorú spustila. Konverzácie sa ukladajú šifrované a odstraňujú sa 30 dní po poslednej zmene. Výsledky sa ukladajú šifrované na 30 dní. Podrobnosti o každom spustení, ako osoba, príkaz, stroj, repozitár a stav výsledku, sa uchovávajú 30 dní v podobe, ktorú Rediacc dokáže čítať. Hlásenia o aktivite podľa bodu 3 sa uchovávajú tri mesiace. Posledných 200 príkazov používateľa webovej konzoly, so zamaskovanými hodnotami v poliach určených pre tajomstvá, sa uchováva, kým používateľ neopustí organizáciu alebo kým sa organizácia neodstráni
+
+5. Dôvernosť
+
+Rediacc zabezpečuje, že každá osoba oprávnená spracúvať Osobné údaje Zákazníka je viazaná povinnosťou zachovávať dôvernosť informácií.
+
+6. Bezpečnosť
+
+Rediacc uplatňuje primerané technické a organizačné opatrenia podľa článku 32 GDPR vrátane týchto:
+
+- šifrovanie pri prenose (TLS 1.2 alebo novší) a pri uložení a šifrovanie úložiska konfigurácií a záloh hosťovaných spoločnosťou Rediacc na strane klienta kľúčmi, ktoré Rediacc neuchováva v čitateľnej podobe
+- prístup k produkčným systémom len pre oprávnených pracovníkov, s viacfaktorovým overením
+- logické oddelenie údajov zákazníkov a ukladanie podľa regiónu; pri databáze účtov je región preferovaným umiestnením, a nie zárukou
+- zaznamenávanie a monitorovanie produkčných systémov a pravidelné testovanie bezpečnostných opatrení
+- maskovanie tajomstiev známych Službám pred odoslaním textu do modelu AI; neznáme tajomstvá a osobné údaje sa nemaskujú a tajomstvá s menej ako šiestimi znakmi sa nie vždy maskujú
+
+7. Ďalší sprostredkovatelia
+
+Zákazník oprávňuje spoločnosť Rediacc zapájať Ďalších sprostredkovateľov. Rediacc zaväzuje každého Ďalšieho sprostredkovateľa zmluvou k povinnostiam ochrany údajov, ktoré vyžaduje článok 28 ods. 4 GDPR, a naďalej zodpovedá za to, ako jeho Ďalší sprostredkovatelia plnia svoje povinnosti. Aktuálni Ďalší sprostredkovatelia sú:
+
+- Cloudflare, Inc. (Spojené štáty; globálna sieť): hosťovanie portálu účtu a API (Workers), databáza účtov (D1), úložisko záloh hosťované spoločnosťou Rediacc a objektové úložisko (R2), doručovanie obsahu a DNS, ochrana formulárov pred botmi (Turnstile), kontajnery, v ktorých bežia hosťovaná služba príkazov a AI asistent, a ukladanie hlásení o aktivite (Analytics Engine). Len ak Zákazník prijal text o Rediacc AI: odovzdávanie všetkého, čo dostáva Anthropic, spoločnosti Anthropic (AI Gateway) a záznam týchto požiadaviek bez otázok a odpovedí
+- Amazon Web Services, Inc. (Amazon Simple Email Service, v regióne AWS, ktorý obsluhuje región účtu Zákazníka): doručovanie transakčných e-mailov, ako sú prihlasovacie odkazy, oznámenia a faktúry
+- Hostinger (virtuálne servery v Európskej únii): hosťovanie koncového bodu pre telemetriu a pozorovateľnosť (otlp.rediacc.io), ktorý prijíma Telemetrické údaje a logy služieb
+- Anthropic Ireland, Limited (Írsko; spracúvanie v Spojených štátoch, Európe, Ázii a Austrálii, ukladanie v Spojených štátoch; na bezpečnostné kontroly, podporu a pri bezpečnostných incidentoch aj v iných krajinách, v ktorých pôsobí Anthropic alebo jeho skupina), len ak Zákazník prijal text o Rediacc AI: odpovedanie na chat modelom AI. Po zamaskovaní, ktoré opisuje bod 6, dostáva chat, výsledky príkazov, názvy strojov a repozitárov a údaje o používateľovi, ktoré uvádza bod 4
+
+Rediacc oznámi pridanie alebo nahradenie Ďalšieho sprostredkovateľa aspoň tridsať (30) dní vopred, a to aktualizáciou tejto stránky a oznámením na e-mail Účtu. Zákazník môže v tejto lehote namietať z primeraných dôvodov týkajúcich sa ochrany údajov. Ak strany nedokážu námietku vyriešiť, Zákazník môže dotknuté Služby ukončiť a budú mu vrátené vopred zaplatené poplatky za obdobie po ukončení.
+
+Analytika webovej stránky (Plausible) nespracúva Osobné údaje Zákazníka a vzťahujú sa na ňu Zásady ochrany osobných údajov.
+
+Poskytovateľ modelu, ktorého Zákazník pripojí k AI asistentovi vlastným kľúčom alebo k vlastnému AI agentovi, nie je Ďalším sprostredkovateľom, pretože Zákazník si ho vyberá, má s ním zmluvu a dáva spoločnosti Rediacc pokyn, aby mu text posielala. Chat a výstup nástrojov odoslané tomuto poskytovateľovi sa riadia vlastnou zmluvou Zákazníka s ním. Rediacc naďalej zodpovedá za svoje vlastné spracúvanie, pred odoslaním textu aj po prijatí odpovede. S poskytovateľmi Rediacc AI je to inak: vyberá ich Rediacc a zmluvu s nimi má Rediacc. Sú Ďalšími sprostredkovateľmi a sú uvedení v zozname vyššie, aj keď má Zákazník s tou istou spoločnosťou vlastnú zmluvu. Uvádza ich text o Rediacc AI, ktorý Zákazník prijíma. Zmluva spoločnosti Rediacc so spoločnosťou Anthropic nedovoľuje spoločnosti Anthropic trénovať svoje modely na texte z Rediacc AI. Pri modeli na vlastnom serveri Zákazníka nie je zapojený žiadny poskytovateľ modelu.
+
+Ak vlastník alebo správca Zákazníka prijal text o Rediacc AI v portáli účtu alebo v Objednávkovom formulári, spoločnosti v ňom uvedené sú pre Rediacc AI od tohto okamihu povolené. Oznamovacia lehota uvedená vyššie sa na ne pri tejto funkcii nevzťahuje. Vzťahuje sa na každú ďalšiu spoločnosť, ktorú Rediacc pridá neskôr. Bez tohto prijatia Rediacc AI pre Zákazníka nefunguje a Rediacc neposiela spoločnosti Anthropic pre Rediacc AI žiadny text.
+
+8. Medzinárodné prenosy
+
+Ak sa Osobné údaje Zákazníka prenášajú do krajiny mimo Európskeho hospodárskeho priestoru, pre ktorú neexistuje rozhodnutie o primeranosti, SCC sa odkazom stávajú súčasťou tejto DPA: modul č. 2 (prenos od prevádzkovateľa k sprostredkovateľovi), ak je Zákazník prevádzkovateľom, a modul č. 3 (prenos od sprostredkovateľa k sprostredkovateľovi), ak je Zákazník sprostredkovateľom. Pre SCC platí: uplatňuje sa nepovinná doložka o pristúpení (doložka 7); v doložke 9 písm. a) sa uplatňuje možnosť 2 (všeobecné povolenie) s oznamovacou lehotou podľa bodu 7; nepovinné znenie v doložke 11 sa neuplatňuje; doložky 17 a 18 určujú právo a súdy krajiny Estónsko; a prílohy I a II vypĺňajú body 1, 4 a 6 a prílohu III bod 7 tejto DPA.
+
+Na prenosy, na ktoré sa vzťahuje GDPR Spojeného kráľovstva, sa spolu so SCC uplatňuje dodatok o medzinárodnom prenose údajov (International Data Transfer Addendum) vydaný komisárom pre informácie Spojeného kráľovstva. Pri Ďalších sprostredkovateľoch certifikovaných podľa rámca pre ochranu osobných údajov medzi EÚ a USA sa Rediacc opiera o tento rámec.
+
+Ak Zákazník pripojí vlastného poskytovateľa modelu v krajine mimo Európskeho hospodárskeho priestoru, Zákazník dáva pokyn na tento prenos a právny základ si zabezpečí so svojím poskytovateľom. Vlastné povinnosti spoločnosti Rediacc podľa kapitoly V GDPR zostávajú zachované.
+
+Pri Rediacc AI je Ďalším sprostredkovateľom, ktorý odpovedá, spoločnosť Anthropic Ireland, Limited, spoločnosť v Európskej únii. Anthropic môže text spracúvať v Spojených štátoch, Európe, Ázii a Austrálii a údaje ukladá v Spojených štátoch. Na bezpečnostné kontroly, podporu a pri bezpečnostných incidentoch môže text spracúvať aj v iných krajinách, v ktorých pôsobí Anthropic alebo jeho skupina. Jeho zmluva so spoločnosťou Rediacc zaväzuje každú spoločnosť, ktorú využíva, k povinnostiam ochrany údajov, ktoré sú v podstate rovnaké ako jeho vlastné. Táto zmluva obsahuje SCC pre prípady, v ktorých ich vyžaduje zákon. Cloudflare odovzdáva chat ďalej v celosvetovej sieti. Zmluva spoločnosti Rediacc so spoločnosťou Cloudflare obsahuje SCC.
+
+9. Žiadosti dotknutých osôb a súčinnosť
+
+Rediacc bezodkladne postúpi Zákazníkovi každú žiadosť dotknutej osoby týkajúcu sa Osobných údajov Zákazníka a sám na ňu neodpovedá, iba ak mu to Zákazník nariadi. S prihliadnutím na povahu spracúvania Rediacc pomáha Zákazníkovi odpovedať na takéto žiadosti a plniť jeho povinnosti podľa článkov 32 až 36 GDPR vrátane posúdení vplyvu na ochranu údajov a predchádzajúcich konzultácií.
+
+10. Porušenie ochrany osobných údajov
+
+Rediacc oznámi Zákazníkovi Porušenie ochrany osobných údajov, ktoré sa týka Osobných údajov Zákazníka, bez zbytočného odkladu, a v každom prípade do sedemdesiatich dvoch (72) hodín po tom, čo sa o ňom dozvie. Oznámenie opisuje, pokiaľ sú tieto skutočnosti známe, povahu porušenia, kategórie a približný počet dotknutých osôb a záznamov, pravdepodobné následky a prijaté alebo navrhované opatrenia. Rediacc podnikne primerané kroky na zastavenie porušenia a nápravu jeho následkov.
+
+11. Vymazanie alebo vrátenie
+
+Po skončení Služieb môže Zákazník počas tridsiatich (30) dní exportovať Osobné údaje Zákazníka. Rediacc potom Osobné údaje Zákazníka vymaže z aktívnych systémov a zo záloh do deväťdesiatich (90) dní potom, ibaže mu zákon ukladá ich uchovávať alebo bod 21 Obchodných podmienok túto dobu predlžuje.
+
+Hlásenia o aktivite podľa bodu 3 sa odstránia automaticky, najneskôr tri mesiace po príkaze, ktorý opisujú.
+
+Ak Zákazník odstráni zálohu hosťovanú v Rediacc, Rediacc ju začne odstraňovať po uplynutí čakacej doby siedmich (7) dní, ak Zákazník nenastavil inú. Odstránenie sa spravidla dokončí do ďalších siedmich (7) dní. Ak Zákazník odstráni repozitár, ale nie jeho zálohy hosťované v Rediacc, a softvér to oznámi Rediacc, Rediacc uchováva najnovšie z týchto záloh deväťdesiat (90) dní a potom ich začne odstraňovať. Týchto deväťdesiat (90) dní začína plynúť po rovnakej čakacej dobe, alebo neskôr, ak softvér odstránený repozitár najprv určitý čas ponecháva na Stroji Zákazníka alebo sa ho stále pokúša zálohovať. Zákazník môže tieto zálohy odstrániť skôr; v takom prípade platia prvé dve vety tohto odseku. Ak takéto oznámenie neexistuje, najnovšie zálohy repozitára zostávajú zachované, kým ich Zákazník neodstráni alebo kým sa Služby neskončia. Najnovšie zálohy odstránenej kópie (forku) repozitára zostávajú zachované, kým Zákazník neodstráni zálohy originálu a jeho kópií naraz, alebo kým sa Služby neskončia. Skoršie verzie konfigurácie uloženej v Rediacc uchováva Rediacc v zašifrovanej podobe. Keď sa konfigurácia uloží znova, Rediacc odstráni verzie staršie ako deväť (9) mesiacov, okrem sto (100) najnovších. Skoršia verzia môže obsahovať názov a kľúč repozitára, ktorý Zákazník odstránil.
+
+Ak Zákazník používal Rediacc AI, Anthropic odstráni text spravidla do tridsiatich (30) dní. Ak jeho bezpečnostná kontrola označí text ako porušenie jeho pravidiel, môže tento text uchovávať najviac dva (2) roky a výsledok kontroly najviac sedem (7) rokov, a dlhšie, ak to vyžaduje zákon. Záznam požiadaviek v Cloudflare neobsahuje otázky ani odpovede a odstraňuje sa najneskôr po tridsiatich (30) dňoch.
+
+12. Audity
+
+Rediacc sprístupní Zákazníkovi informácie potrebné na preukázanie súladu s článkom 28 GDPR, predovšetkým formou písomných odpovedí na primerané bezpečnostné dotazníky a prostredníctvom dostupných audítorských správ a certifikácií spoločnosti Rediacc a jej Ďalších sprostredkovateľov. Ak tieto informácie nestačia alebo to vyžaduje dozorný orgán, Zákazník môže vykonať audit na vlastné náklady, s oznámením tridsať (30) dní vopred, počas pracovných hodín, najviac raz ročne, pri dodržaní povinností zachovávať dôvernosť informácií a tak, aby nenarušil Služby ani iných zákazníkov.
+
+13. Zodpovednosť a prednosť
+
+Na zodpovednosť každej zmluvnej strany podľa tejto DPA sa vzťahujú obmedzenia uvedené v Obchodných podmienkach, okrem prípadov, keď to Právne predpisy o ochrane údajov nedovoľujú. Ak je táto DPA v rozpore s Obchodnými podmienkami, pre spracúvanie Osobných údajov Zákazníka rozhoduje táto DPA. Ak sú SCC v rozpore s touto DPA, rozhodujú SCC.
+
+14. Zdroj tejto DPA
+
+Časti tejto DPA sú upravené z dokumentu Common Paper Data Processing Agreement Standard Terms Version 1.1 (commonpaper.com/standards/data-processing-agreement/1.1 <https://commonpaper.com/standards/data-processing-agreement/1.1>), ktorý spoločnosť Common Paper, Inc. zverejnila pod licenciou Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Text bol zmenený: má inú štruktúru, je skrátený a prispôsobený Službám. Spoločnosť Common Paper, Inc. túto DPA neschvaľuje.
+
+Máte otázky?
+
+S otázkami k tejto Zmluve o spracúvaní osobných údajov alebo s námietkou proti Ďalšiemu sprostredkovateľovi nás kontaktujte na contact@rediacc.com <mailto:contact@rediacc.com>.

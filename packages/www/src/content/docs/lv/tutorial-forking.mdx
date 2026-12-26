@@ -1,0 +1,116 @@
+---
+title: "Repozitorija atzarošana"
+description: "Klonējiet visu repozitoriju (lietotni, datubāzi, failus) dažās sekundēs. Jebkurš lielums. Bez papildu diska vietas."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 8
+language: lv
+sourceHash: "6811b8679315bca8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamācība: repozitorija atzarošana](/assets/tutorials/tutorial-forking.cast)
+
+# Repozitorija atzarošana
+
+Atzarojiet visu produkcijas vidi (lietotni, datubāzi, konfigurācijas failus) dažās sekundēs. Jebkurš lielums. Bez papildu diska vietas. Atzarojiet tik reižu, cik vēlaties.
+
+Devīze: **klonējiet produkcijas vidi, neko nesalaužot.**
+
+## Sagatavojiet kaut ko, ko var zaudēt
+
+Vispirms iedodiet palaistajai lietotnei failu, lai varētu pierādīt atzarojuma izolāciju. Atveriet repozitoriju programmā VS Code un repozitorijā izveidojiet marķiera failu:
+
+```bash
+rdc vscode connect my-app
+```
+
+```bash
+echo "Hello from production" > index.html
+```
+
+Tagad atzarojiet to.
+
+## Atzarošana
+
+<TutorialStep number={1} />
+
+![Oriģināls sazarojas neatkarīgos klonos](/img/tutorials/tutorial-forking/slide-1.svg)
+
+Viena komanda. Tā noklonēja visu (lietotni, datubāzi, konfigurācijas failus), un tas notika dažās sekundēs. Izpildiet to vēlreiz un iegūsiet vēl vienu neatkarīgu klonu.
+
+## Kāpēc tas ir tik ātri?
+
+![Mapes saites kopīgošana ir vienlīdz ātra neatkarīgi no mapes lieluma](/img/tutorials/tutorial-forking/slide-2.svg)
+
+Atzarojums nemainītos datus koplieto ar oriģinālu, nevis kopē tos, tāpēc oriģināla lielums atzarošanas ilgumu neietekmē. Papildu diska vietu atzarojums aizņem tikai tad, kad mainās.
+
+![1 GB, 100 GB, 1 TB. Vienmēr tas pats laiks.](/img/tutorials/tutorial-forking/slide-3.svg)
+
+Tas ir kā nosūtīt saiti uz mapi: apjomam nav nozīmes. 1 GB, 100 GB, 1 TB. Vienmēr tas pats laiks.
+
+## Kas ir kopīgs, kas ir jūsu
+
+![Daudz spoguļu, viena saule: kopīgs pamats, izmaiņas ir jūsu](/img/tutorials/tutorial-forking/slide-4.svg)
+
+Iedomājieties sākotnējo repozitoriju kā nekustīgu avotu. Jūsu atzarojums sākas kā tā identisks attēls. Rakstiet atzarojumā, un ieraksti paliek atzarojumā. Oriģināls nemainās, lai cik atzarojumu uz to norādītu.
+
+> Sauli nevar noturēt rokās, bet to var noturēt spogulī.
+
+## Kas notiek, ja oriģināls vēlāk mainās?
+
+![Atzarojums ir sastingusi fotogrāfija; oriģināls plūst tālāk kā upe](/img/tutorials/tutorial-forking/slide-5.svg)
+
+Tagad domājiet par momentuzņēmumu. Atzarojot jūs iesaldējat oriģinālu tieši tajā brīdī. Oriģināls turpina mainīties. Jūsu atzarojums ne.
+
+Ja sākotnējais repozitorijs vēlāk mainās, jūsu atzarojums paliek tur, kur bija.
+
+> Upi nevar noturēt rokās, bet to var noturēt fotogrāfijā.
+
+## Diska patēriņš paliek nemainīgs
+
+![Pieci atzarojumi no 100 GB repozitorija, joprojām aptuveni 100 GB kopā](/img/tutorials/tutorial-forking/slide-6.svg)
+
+Tāpēc jūsu disks nepārpildās. Pieci atzarojumi no 100 GB repozitorija? Joprojām aptuveni 100 GB kopā. Disku jūs tērējat tikai tam, ko katrā atzarojumā maināt.
+
+> Atzarojiet piecas reizes, ja vēlaties. Disks to pat nepamanīs.
+
+## Ko atzarojumi *ne*pārmanto: repozitorija noslēpumus
+
+Atzarojums ir oriģināla diska kopija, tāpēc viss, ko produkcijas vide glabā diskā, ir arī atzarojumā: `.env` fails, atslēga konfigurācijas failā, parole datubāzes sējumā. Ko atzarojums nepārmanto, ir [repozitorija noslēpumi](/lv/docs/repositories-secrets) (`rdc repo secret`): tie glabājas atsevišķi no diska, tāpēc atzarojumam sākumā noslēpumu nav. Tur glabātie produkcijas vides piekļuves dati paliek produkcijas videi, un jauna atzarojuma izejošajai datplūsmai sākumā ir spēkā `registry` [izejošās datplūsmas politika](/lv/docs/repositories-limits#fork-egress). Pamācība [Noslēpumu pārvaldība](/lv/docs/tutorial-managing-secrets) parāda, kā piekļuves datus noņemt no diska.
+
+## Pārbaudiet izolāciju
+
+Parādiet abus repozitorijus blakus:
+
+<TutorialStep number={2} />
+
+Redzēsiet, ka `my-app` un `my-app:experiment` darbojas vienlaikus. Oriģinālā marķiera fails ir tieši tur, kur to atstājāt:
+
+<TutorialStep number={3} />
+
+Tagad veiciet destruktīvu izmaiņu, bet tikai atzarojumā:
+
+<TutorialStep number={4} />
+
+Atgriezieties oriģinālā un pārbaudiet:
+
+<TutorialStep number={5} />
+
+Marķiera fails joprojām ir šeit, neaiztikts. Atzarojuma izmaiņas palika atzarojumā. Tie paši attēli, atsevišķi Docker dēmoni, atsevišķas failu sistēmas.
+
+## Sakopšana
+
+Kad viss ir izmēģināts, vienkārši izdzēsiet atzarojumu:
+
+<TutorialStep number={6} />
+
+Oriģināls paliek tieši tāds, kāds bija. **Atzarojiet, eksperimentējiet, lauziet, dzēsiet.** Bez riska.
+
+---
+
+Tālāk: [Atzarojumu izolācija darbībā](/lv/docs/tutorial-fork-isolation).

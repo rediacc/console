@@ -11,8 +11,10 @@ and a compare run holds each live answer equal to its record. The `twin_blob` in
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import os
+import pathlib
 import re
 import shutil
 import subprocess
@@ -26,17 +28,14 @@ import pytest
 from rediacc_ci import paths
 from rediacc_ci.deploy import deploy_proxy as port
 from rediacc_ci.deploy import proxy_configs
+from rediacc_ci.proof import live_tier
 from rediacc_ci.tests import differential as diff
 from rediacc_ci.tests.test_proof_surfaces import World, _commit, _write
 from rediacc_ci.well_known import (
     BENCH_ORIGIN,
     PROXY_BENCH_HOST,
-    PROXY_BENCH_RETIRING_HOST,
     PROXY_US_HOST,
 )
-
-if typing.TYPE_CHECKING:
-    import pathlib
 
 ROOT = paths.repo_root()
 TWIN_REL = ".ci/scripts/deploy/deploy-proxy.sh"
@@ -79,6 +78,9 @@ deploy_proxy.build_renet_argv = fake_build_renet
 deploy_proxy.artifacts_argv = fake_artifacts
 deploy_proxy.READY_TIMEOUT_S = float(os.environ.get("FAKE_READY_TIMEOUT", "300"))
 deploy_proxy.READY_INTERVAL_S = 0.0
+if os.environ.get("FAKE_IDENTITY_BOUND"):
+    # A bound key would put a random --secrets-file path into every pinned argv.
+    deploy_proxy.identity_refusal = lambda *_args: ""
 sys.exit(deploy_proxy.main(sys.argv[1:]))
 """
 
@@ -200,6 +202,7 @@ else:
 PATH_MINIMUM = ("uname", "dirname")
 
 BASE_ENV = {
+    "FAKE_IDENTITY_BOUND": "1",
     "CLOUDFLARE_API_TOKEN": "tok",
     "ACCOUNT_ED25519_PUBLIC_KEY": "pubkey",
     "REDIACC_SMOKE_RESOLVE_WINDOW_S": "0",
@@ -418,7 +421,7 @@ def test_every_real_config_passes_the_gate_it_is_deployed_through() -> None:
         assert spec.config == config
     spec, _text = port.select(ROOT, "bench", None)
     assert spec.config == "wrangler.bench-eu.toml"
-    assert spec.routes == (PROXY_BENCH_HOST, PROXY_BENCH_RETIRING_HOST)
+    assert spec.routes == (PROXY_BENCH_HOST,)
 
 
 @pytest.mark.parametrize("region", ["us", "asia"])
@@ -1232,7 +1235,7 @@ def test_the_deploy_proxy_profile_binds_the_production_key_and_the_artifact_read
         "CLOUDFLARE_ACCOUNT_ID",
         "ACCOUNT_ED25519_PUBLIC_KEY",
     } <= set(profile["required"])
-    assert "ACCOUNT_ED25519_PUBLIC_KEY_DEV" not in " ".join(
+    assert "ACCOUNT_ED25519_PUBLIC_KEY" + "_DEV" not in " ".join(
         profile["required"] + profile["optional"]
     )
 
@@ -2238,6 +2241,28 @@ def test_a_tree_that_moved_during_the_deploy_records_nothing(tmp_path: pathlib.P
     assert not _bench_record(world.root).exists()
 
 
+def test_head_moving_on_an_unrelated_path_still_records_the_start_head(
+    tmp_path: pathlib.Path,
+) -> None:
+    """Another session committing outside the build's inputs during the build moves HEAD, not an input: the record is written against the head the build started from."""
+    world = World(tmp_path / "console")
+    built = port.bench_identity(world.root)
+    _write(world.root, "docs/unrelated-note.md", "another session's commit\n")
+    _commit(world.root, "unrelated")
+    now = port.bench_identity(world.root)
+    assert now["head"] != built["head"], "control: HEAD did move"
+    assert now["inputs"] == built["inputs"]
+    record = port.record_bench_version(
+        world.root, port.BENCH_WORKER, "wrangler.bench-eu.toml", NEW_ID, built
+    )
+    assert record["head"] == built["head"]
+    assert record["tree"] == built["tree"]
+    on_disk = json.loads(_bench_record(world.root).read_text(encoding="utf-8"))
+    assert on_disk["head"] == built["head"], "the file live_proof reads names the start head"
+    assert on_disk["head"] != now["head"]
+    assert on_disk == record
+
+
 def test_a_us_bench_deploy_records_beside_the_eu_record_not_over_it(tmp_path: pathlib.Path) -> None:
     world = World(tmp_path / "console")
     built = port.bench_identity(world.root)
@@ -2251,19 +2276,63 @@ def test_a_us_bench_deploy_records_beside_the_eu_record_not_over_it(tmp_path: pa
     assert not _bench_record(world.root).exists()
 
 
-def test_a_submodule_that_moved_during_the_deploy_records_nothing(tmp_path: pathlib.Path) -> None:
-    """The identity carries both submodules' pointer and checkout, so a checkout that moves after the build refuses the record even when the console head, tree and inputs did not move."""
+def test_a_submodule_the_image_does_not_ship_moving_mid_deploy_still_records(
+    tmp_path: pathlib.Path,
+) -> None:
+    """Another session in a shared checkout moves renet or account during the deploy; proxy and cli ship neither, so the record is written against the start identity."""
     world = World(tmp_path / "console")
     built = port.bench_identity(world.root)
-    # The control: nothing moved, so the record is written.
+    world.renet_commit({"cmd/renet/moved.go": "package main\n"})
+    now = port.bench_identity(world.root)
+    assert now["submodules"] != built["submodules"], "control: the submodule did move"
+    record = port.record_bench_version(
+        world.root, port.BENCH_WORKER, "wrangler.bench-eu.toml", NEW_ID, built
+    )
+    assert record["submodules"] == built["submodules"]
+    assert "worktree_inputs" not in record
+    assert json.loads(_bench_record(world.root).read_text(encoding="utf-8")) == record
+
+
+def test_a_shipped_submodule_moving_mid_deploy_records_nothing(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The surfaces ship no submodule today, so the selection is widened to private/renet here: a moved checkout of a shipped submodule refuses and names it. The control above (unshipped) still records."""
+    world = World(tmp_path / "console")
+    real = port.proof_surfaces.selection
+    monkeypatch.setattr(
+        port.proof_surfaces,
+        "selection",
+        lambda surfaces, *a, **k: dataclasses.replace(
+            real(surfaces, *a, **k), submodules=(port.proof_surfaces.RENET_SUBMODULE,)
+        ),
+    )
+    built = port.bench_identity(world.root)
+    world.renet_commit({"cmd/renet/moved.go": "package main\n"})
+    with pytest.raises(port.RefusedError, match=r"submodules\.private/renet"):
+        port.record_bench_version(
+            world.root, port.BENCH_WORKER, "wrangler.bench-eu.toml", NEW_ID, built
+        )
+    assert not _bench_record(world.root).exists()
+
+
+def test_an_unrelated_dirty_file_mid_deploy_still_records(tmp_path: pathlib.Path) -> None:
+    world = World(tmp_path / "console")
+    built = port.bench_identity(world.root)
+    _write(world.root, "docs/another-sessions-scratch.md", "uncommitted\n")
     port.record_bench_version(
         world.root, port.BENCH_WORKER, "wrangler.bench-eu.toml", NEW_ID, built
     )
-    _bench_record(world.root).unlink()
-    world.renet_commit({"cmd/renet/moved.go": "package main\n"})
-    now = port.bench_identity(world.root)
-    assert now["submodules"] != built["submodules"]
-    with pytest.raises(port.RefusedError, match="submodules"):
+    assert _bench_record(world.root).is_file()
+
+
+def test_an_uncommitted_edit_of_the_proxy_source_mid_deploy_records_nothing(
+    tmp_path: pathlib.Path,
+) -> None:
+    """Control: the image's own inputs changed in the worktree after the build, so no record."""
+    world = World(tmp_path / "console")
+    built = port.bench_identity(world.root)
+    _write(world.root, "workers/proxy/src/index.ts", "export const edited = 1;\n")
+    with pytest.raises(port.RefusedError, match="worktree_inputs"):
         port.record_bench_version(
             world.root, port.BENCH_WORKER, "wrangler.bench-eu.toml", NEW_ID, built
         )
@@ -2396,7 +2465,7 @@ def _company_main(
     )
     spec = types.SimpleNamespace(name="proxy-c1", config="wrangler.toml", routes=["p.example"])
     monkeypatch.setattr(port.console_executor, "company_from_values", lambda *_a: company)
-    monkeypatch.setattr(port, "select_company", lambda *_a: (spec, ""))
+    monkeypatch.setattr(port, "select_company", lambda *_a, **_kw: (spec, ""))
     monkeypatch.setattr(port, "override_refusals", lambda *_a: [])
     monkeypatch.setattr(port, "stage_release", lambda *_a: 0)
     monkeypatch.setattr(port, "forward_only_state", lambda *_a, **_k: (False, None))
@@ -2482,3 +2551,302 @@ def test_defer_smoke_is_refused_beside_smoke_only_rollback_and_dry_run(
     assert status == 1
     assert calls == []
     assert "--defer-smoke needs a plain deploy" in capsys.readouterr().err
+
+
+# ---- the executor identity key ------------------------------------------------
+
+
+def test_the_identity_key_name_per_target() -> None:
+    assert port.identity_key_name("stable", "eu", company=False) == "EXECUTOR_IDENTITY_KEY_EU"
+    assert port.identity_key_name("bench", "asia", company=False) == (
+        "EXECUTOR_IDENTITY_KEY_BENCH_ASIA"
+    )
+    # No key is pinned for a company target, so nothing is read or uploaded for one.
+    assert port.identity_key_name("stable", "eu", company=True) is None
+
+
+SECRET_NAMES = (
+    *("EXECUTOR_IDENTITY_KEY_%s" % r for r in ("EU", "US", "ASIA")),
+    *("EXECUTOR_IDENTITY_KEY_BENCH_%s" % r for r in ("EU", "US", "ASIA")),
+    "AI_GATEWAY_TOKEN",
+    "ANTHROPIC_API_KEY_BENCH",
+    "ANTHROPIC_API_KEY_PRODUCTION",
+)
+
+
+@pytest.fixture
+def secret_env(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
+    """No Worker secret bound, whatever the shell running the tests holds."""
+    for name in SECRET_NAMES:
+        monkeypatch.delenv(name, raising=False)
+    return monkeypatch
+
+
+def test_the_secrets_file_is_private_carries_only_the_secrets_and_is_removed() -> None:
+    secrets = {"EXECUTOR_IDENTITY_KEY": "pkcs8-b64", "AI_GATEWAY_TOKEN": "gw"}
+    with port.worker_secrets_file(secrets) as path:
+        assert path is not None
+        file = pathlib.Path(path)
+        assert file.stat().st_mode & 0o777 == 0o600
+        assert json.loads(file.read_text(encoding="utf-8")) == secrets
+    assert not file.exists()
+    assert not file.parent.exists()
+
+
+@pytest.mark.usefixtures("secret_env")
+def test_unbound_secrets_upload_nothing_and_are_named(capsys: pytest.CaptureFixture[str]) -> None:
+    assert port.worker_secrets("stable", "eu", company=False) == {}
+    said = "".join(capsys.readouterr())
+    for name in ("EXECUTOR_IDENTITY_KEY_EU", "AI_GATEWAY_TOKEN", "ANTHROPIC_API_KEY_PRODUCTION"):
+        assert "%s is not bound" % name in said
+    with port.worker_secrets_file({}) as path:
+        assert path is None
+    assert "--secrets-file" not in port.deploy_argv("wrangler.eu.toml")
+
+
+def test_an_empty_binding_warns_and_is_not_uploaded(
+    secret_env: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    secret_env.setenv("EXECUTOR_IDENTITY_KEY_EU", "   ")
+    secret_env.setenv("AI_GATEWAY_TOKEN", " gw ")
+    assert port.worker_secrets("stable", "eu", company=False) == {"AI_GATEWAY_TOKEN": "gw"}
+    said = "".join(capsys.readouterr())
+    assert "EXECUTOR_IDENTITY_KEY_EU is bound but empty" in said
+    assert "AI_GATEWAY_TOKEN is bound but empty" not in said
+
+
+@pytest.mark.parametrize("region", ["eu", "us", "asia"])
+def test_the_bench_anthropic_key_never_reaches_production_nor_the_other_way_round(
+    region: str, secret_env: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    secret_env.setenv("AI_GATEWAY_TOKEN", "gw")
+    secret_env.setenv("ANTHROPIC_API_KEY_BENCH", "bench-key")
+    assert port.worker_secrets("bench", region, company=False) == {
+        "AI_GATEWAY_TOKEN": "gw",
+        "AI_ANTHROPIC_KEY": "bench-key",
+    }
+    assert port.worker_secrets("stable", region, company=False) == {"AI_GATEWAY_TOKEN": "gw"}
+    secret_env.setenv("ANTHROPIC_API_KEY_PRODUCTION", "production-key")
+    assert port.worker_secrets("stable", region, company=False)["AI_ANTHROPIC_KEY"] == (
+        "production-key"
+    )
+    assert port.worker_secrets("bench", region, company=False)["AI_ANTHROPIC_KEY"] == "bench-key"
+    said = "".join(capsys.readouterr())
+    assert "bench-key" not in said
+    assert "production-key" not in said
+
+
+def test_a_companys_proxy_gets_the_ai_secrets_of_its_environment_and_no_identity_key(
+    secret_env: pytest.MonkeyPatch,
+) -> None:
+    for name in SECRET_NAMES:
+        secret_env.setenv(name, name)
+    assert port.worker_secrets("stable", "eu", company=True) == {
+        "AI_GATEWAY_TOKEN": "AI_GATEWAY_TOKEN",
+        "AI_ANTHROPIC_KEY": "ANTHROPIC_API_KEY_PRODUCTION",
+    }
+    assert port.worker_secrets("bench", "eu", company=True)["AI_ANTHROPIC_KEY"] == (
+        "ANTHROPIC_API_KEY_BENCH"
+    )
+    # The operator has not issued the production key: Premium stays unavailable, whatever else is bound.
+    secret_env.delenv("ANTHROPIC_API_KEY_PRODUCTION")
+    assert port.worker_secrets("stable", "eu", company=True) == {
+        "AI_GATEWAY_TOKEN": "AI_GATEWAY_TOKEN"
+    }
+
+
+@pytest.mark.parametrize(
+    ("bench", "gateway", "refused"),
+    [
+        (True, "rediacc-bench", False),
+        (True, "rediacc-eu", True),
+        (False, "rediacc-eu", False),
+        (False, "rediacc-bench", True),
+    ],
+)
+def test_a_company_config_names_the_ai_gateway_of_its_environment(
+    bench: bool, gateway: str, refused: bool
+) -> None:
+    company = port.console_executor.CompanyTarget(
+        name="acme", company_id="c12345678", region="eu", domain="x.example", bench=bench
+    )
+    text = 'name = "proxy-acme"\nmain = "%s"\nroutes = ["%s/*"]\n[vars]\nAI_GATEWAY_ID = "%s"\n' % (
+        proxy_configs.MAIN,
+        company.hosts[1],
+        gateway,
+    )
+    assert [r for r in port.company_refusals(text, company) if "AI_GATEWAY_ID" in r] == (
+        ["vars.AI_GATEWAY_ID is %r, not %r" % (gateway, "rediacc-bench" if bench else "rediacc-eu")]
+        if refused
+        else []
+    )
+
+
+@pytest.mark.parametrize("value", [None, "shared", "c" + "87654321", "c12345678"])
+def test_a_company_config_that_does_not_name_its_company_to_the_ai_gateway_is_not_deployed(
+    value: str | None,
+) -> None:
+    company = port.console_executor.CompanyTarget(
+        name="acme", company_id="c12345678", region="eu", domain="x.example"
+    )
+    text = 'name = "proxy-acme"\n[vars]\n' + (
+        'AI_COMPANY_ID = "%s"\n' % value if value is not None else ""
+    )
+    said = [r for r in port.company_refusals(text, company) if "AI_COMPANY_ID" in r]
+    assert bool(said) == (value != "c12345678")
+    assert not said or "generate the config again" in said[0]
+
+
+def test_an_unregistered_ai_secret_name_is_refused() -> None:
+    with pytest.raises(port.RefusedError):
+        port.ai_secret_value("ANTHROPIC_API_KEY")
+
+
+@pytest.mark.parametrize(
+    ("args", "name"),
+    [
+        (
+            ("--target", "stable", "--region", "eu", "--version", VERSION),
+            "EXECUTOR_IDENTITY_KEY_EU",
+        ),
+        (
+            ("--target", "stable", "--region", "us", "--version", VERSION),
+            "EXECUTOR_IDENTITY_KEY_US",
+        ),
+        (("--target", "bench", "--region", "eu"), "EXECUTOR_IDENTITY_KEY_BENCH_EU"),
+    ],
+)
+@pytest.mark.parametrize(("value", "said"), [(None, "is not set"), ("  ", "is bound but empty")])
+def test_a_deploy_without_its_identity_key_is_refused_before_anything_runs(
+    tmp_path: pathlib.Path, args: tuple[str, ...], name: str, value: str | None, said: str
+) -> None:
+    root = _fixture_root(tmp_path)
+    # Every other region's key is bound, so the refusal is about this one.
+    keys = {n: "other" for n in SECRET_NAMES if n.startswith("EXECUTOR_IDENTITY_KEY") and n != name}
+    if value is not None:
+        keys[name] = value
+    proc, calls = _run(
+        tmp_path, root, args, drop_env=("FAKE_IDENTITY_BOUND",), **BENCH_PROFILE_ENV, **keys
+    )
+    assert proc.returncode == 1
+    assert "%s %s" % (name, said) in proc.stderr
+    assert calls == ""
+
+
+@pytest.mark.usefixtures("secret_env")
+def test_a_company_a_smoke_and_a_dry_run_need_no_identity_key(tmp_path: pathlib.Path) -> None:
+    assert port.identity_refusal("stable", "eu", company=True) == ""
+    assert "EXECUTOR_IDENTITY_KEY_EU" in port.identity_refusal("stable", "eu", company=False)
+    root = _fixture_root(tmp_path)
+    for flag in ("--smoke-only", "--dry-run"):
+        proc, _ = _run(
+            tmp_path,
+            root,
+            ("--target", "stable", "--region", "eu", flag),
+            drop_env=("FAKE_IDENTITY_BOUND",),
+            FAKE_READY_VERSION=PREV_ID,
+        )
+        assert proc.returncode == 0, proc.stderr
+        assert "EXECUTOR_IDENTITY_KEY" not in proc.stderr
+
+
+def test_an_unregistered_identity_key_name_is_refused() -> None:
+    with pytest.raises(port.RefusedError):
+        port.identity_key_value("EXECUTOR_IDENTITY_KEY_MARS")
+
+
+def test_the_env_registry_lists_exact_identity_key_names_and_no_wildcard_for_deploy_proxy() -> None:
+    """53ab4d95.2: a `*name` entry would let any computed read in this file pass the env gate."""
+    manifest = json.loads(
+        (pathlib.Path(__file__).resolve().parents[2] / "config" / "env-manifest.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    section = next(
+        v
+        for v in _walk(manifest)
+        if isinstance(v, dict) and ".ci/rediacc_ci/deploy/deploy_proxy.py" in v
+    )
+    names = section[".ci/rediacc_ci/deploy/deploy_proxy.py"]
+    assert not [n for n in names if n.startswith("*")]
+    assert {
+        "EXECUTOR_IDENTITY_KEY_EU",
+        "EXECUTOR_IDENTITY_KEY_US",
+        "EXECUTOR_IDENTITY_KEY_ASIA",
+        "EXECUTOR_IDENTITY_KEY_BENCH_EU",
+        "EXECUTOR_IDENTITY_KEY_BENCH_US",
+        "EXECUTOR_IDENTITY_KEY_BENCH_ASIA",
+        "AI_GATEWAY_TOKEN",
+        "ANTHROPIC_API_KEY_BENCH",
+        "ANTHROPIC_API_KEY_PRODUCTION",
+    } <= set(names)
+
+
+def _walk(node: object) -> typing.Iterator[object]:
+    yield node
+    if isinstance(node, dict):
+        for child in node.values():
+            yield from _walk(child)
+    elif isinstance(node, list):
+        for child in node:
+            yield from _walk(child)
+
+
+def test_a_bench_deploy_uploads_its_bound_secrets_with_the_version(
+    tmp_path: pathlib.Path,
+) -> None:
+    root = _fixture_root(tmp_path)
+    proc, calls = _run(
+        tmp_path,
+        root,
+        ("--target", "bench"),
+        drop_env=("FAKE_IDENTITY_BOUND",),
+        EXECUTOR_IDENTITY_KEY_BENCH_EU="pkcs8-b64",
+        AI_GATEWAY_TOKEN="gw-token",
+        ANTHROPIC_API_KEY_BENCH="anthropic-key",
+        REDIACC_BWS_PROFILES=BENCH_PROFILE_ENV["REDIACC_BWS_PROFILES"],
+    )
+    assert proc.returncode == 0, proc.stderr
+    deploy = [line for line in calls.splitlines() if "\twrangler\tdeploy\t" in line]
+    assert len(deploy) == 1
+    match = re.search(r"\t--secrets-file\t(\S+)\t--config\twrangler\.bench-eu\.toml$", deploy[0])
+    assert match, deploy[0]
+    # The file is gone once the deploy returns; the value never reaches argv or the log.
+    assert not pathlib.Path(match.group(1)).exists()
+    for value in ("pkcs8-b64", "gw-token", "anthropic-key"):
+        assert value not in calls
+        assert value not in proc.stdout + proc.stderr
+    assert "Uploading AI_ANTHROPIC_KEY from ANTHROPIC_API_KEY_BENCH" in proc.stderr
+    assert "Uploading EXECUTOR_IDENTITY_KEY from EXECUTOR_IDENTITY_KEY_BENCH_EU" in proc.stderr
+
+
+# ---- the record's digest is what the admitting rule compares (PLAN-proof-tree.md D3, PT5) ----
+
+
+def test_the_bench_record_surfaces_are_the_admitting_rules_surfaces() -> None:
+    assert (
+        live_tier.DEPLOY_RECORD_SURFACES[live_tier.BENCH_PROXY_CACHE] == port.BENCH_RECORD_SURFACES
+    )
+
+
+def test_a_record_cut_before_an_unrelated_commit_is_admitted_at_the_later_head(
+    tmp_path: pathlib.Path,
+) -> None:
+    """The start-head record of a deploy during which HEAD moved on an unrelated path: the exact-head rule refused it at the new HEAD, the D3 rule admits it, and a later proxy commit voids it."""
+    world = World(tmp_path / "console")
+    built = port.bench_identity(world.root)
+    head = _commit_text(world.root, "docs/unrelated-note.md", "another session's commit\n")
+    record = port.record_bench_version(
+        world.root, port.BENCH_WORKER, "wrangler.bench-eu.toml", NEW_ID, built
+    )
+    assert record["head"] != head, "control: the record names the start head"
+    verdict = live_tier.admit_deploy_record(world.root, record, port.BENCH_RECORD_SURFACES, head)
+    assert (verdict.ok, verdict.code) == (True, live_tier.ADMIT_ANCESTOR), verdict.message
+    moved = _commit_text(world.root, "workers/proxy/src/index.ts", "export {};\n")
+    verdict = live_tier.admit_deploy_record(world.root, record, port.BENCH_RECORD_SURFACES, moved)
+    assert (verdict.ok, verdict.code) == (False, live_tier.RECORD_INPUTS_MOVED), verdict.message
+
+
+def _commit_text(root: pathlib.Path, rel: str, text: str) -> str:
+    _write(root, rel, text)
+    return _commit(root, f"touch {rel}")

@@ -1,10 +1,10 @@
 import path from 'node:path';
 import {
-  ROOT_DIR,
   getResources,
   getStringValue,
   hasPath,
   isNotTranslationKey,
+  ROOT_DIR,
   splitKey,
 } from './translation-helpers.js';
 

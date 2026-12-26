@@ -1,0 +1,56 @@
+{
+  "command": "config prune",
+  "family": "destructive",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "scan-config",
+      "titleKey": "console.animations.cmd.config-prune.steps.scan-config.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "apply-prune",
+      "titleKey": "console.animations.cmd.config-prune.steps.apply-prune.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "dryRun": {
+      "from": "args",
+      "path": "dry-run",
+      "required": false
+    },
+    "analysis": {
+      "from": "output",
+      "path": "analysis",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.config-prune.badge.pruned",
+      "summaryKey": "console.animations.cmd.config-prune.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.config-prune.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Local config rewrite; no step events. Scan and apply are one in-process call (analyzeConfigPrune or applyConfigPrune).",
+    "The analysis is printed as info lines only; there is no structured output with the counts per class (certs, archives, refs, orphan repos, gone-machine repos)."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/config-prune-cmd.ts:186",
+      "packages/cli/src/commands/config-prune-cmd.ts:230",
+      "packages/cli/src/services/config/config-prune.ts:576"
+    ]
+  }
+}

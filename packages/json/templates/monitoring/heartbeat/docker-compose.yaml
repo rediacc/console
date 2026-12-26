@@ -31,8 +31,6 @@ services:
       - DB_PORT=5432
     volumes:
       - ./app:/app
-    labels:
-      - "rediacc.checkpoint=true"
     depends_on:
       db:
         condition: service_healthy

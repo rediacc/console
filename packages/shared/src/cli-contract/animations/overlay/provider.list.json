@@ -1,0 +1,39 @@
+{
+  "command": "provider list",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "none",
+  "steps": [
+    {
+      "id": "update-config",
+      "titleKey": "console.animations.cmd.provider-list.steps.update-config.title",
+      "detailKey": "console.animations.cmd.provider-list.steps.update-config.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "providers": {
+      "from": "config",
+      "path": "cloudProviders",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.provider-list.badge.listed",
+      "summaryKey": "console.animations.cmd.provider-list.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.provider-list.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": ["read-only local config: no job, no step events at all"],
+  "source": {
+    "files": ["packages/cli/src/commands/machine/provider.ts:139"]
+  }
+}

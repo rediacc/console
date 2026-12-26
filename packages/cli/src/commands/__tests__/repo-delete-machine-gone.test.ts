@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   archived: [] as string[],
   info: [] as string[],
   settled: [] as string[],
+  printed: [] as unknown[],
   machineCalls: 0,
 }));
 
@@ -30,7 +31,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
   },
 }));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: () => Promise.resolve(),
+  enforceResolvedTarget: () => Promise.resolve(),
   CMD: { REPO_DELETE: 'repo.delete' },
 }));
 vi.mock('../../services/core/output.js', () => ({
@@ -39,7 +40,7 @@ vi.mock('../../services/core/output.js', () => ({
     warn: () => undefined,
     error: () => undefined,
     success: () => undefined,
-    print: () => undefined,
+    print: (data: unknown) => h.printed.push(data),
   },
 }));
 vi.mock('../repo-delete-settle.js', () => ({
@@ -62,6 +63,7 @@ vi.mock('../../utils/repo-target.js', () => ({
   },
 }));
 
+import { setCurrentOutputFormat } from '../../services/core/output-format.js';
 import { handleRepoDelete } from '../repo-create-delete-teardown.js';
 import { goneMachineOf } from '../repo-delete-machine-gone.js';
 
@@ -87,6 +89,7 @@ beforeEach(() => {
   h.archived = [];
   h.info = [];
   h.settled = [];
+  h.printed = [];
   h.machineCalls = 0;
 });
 
@@ -115,6 +118,27 @@ describe('repo delete when the machine is gone', () => {
     await handleRepoDelete('obsram:latest', { yes: true, archiveConfig: true });
     expect(h.archived).toEqual(['obsram:latest']);
     expect(h.machineCalls).toBe(0);
+  });
+
+  it('prints its result under -o json, and nothing on a terminal', async () => {
+    h.config = config(['hostinger']);
+    await handleRepoDelete('obsram:latest', { yes: true });
+    expect(h.printed).toEqual([]);
+
+    setCurrentOutputFormat('json');
+    try {
+      await handleRepoDelete('obsram:latest', { yes: true });
+    } finally {
+      setCurrentOutputFormat('table');
+    }
+    expect(h.printed).toEqual([
+      {
+        repository: 'obsram:latest',
+        repositoryGuid: '11111111-1111-4111-8111-111111111111',
+        machine: 'obs-lab',
+        action: 'delete',
+      },
+    ]);
   });
 
   it('writes nothing on --dry-run', async () => {

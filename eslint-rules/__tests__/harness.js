@@ -22,14 +22,13 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-
-import { RULES_DIR } from '../lib/paths.js';
 import {
-  runJsonRule,
-  runSourceRule,
   applyFixes,
   interpolate,
+  runJsonRule,
+  runSourceRule,
 } from '../../scripts/lib/rule-host.ts';
+import { RULES_DIR } from '../lib/paths.js';
 
 /** A tester descriptor for the JSON locale rules: `Document(node)` over a momoa AST via `runJsonRule`. */
 export const jsonRuleTester = () => ({ kind: 'json' });

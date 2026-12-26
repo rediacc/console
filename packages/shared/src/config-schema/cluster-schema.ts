@@ -15,14 +15,20 @@ const ClusterPoolDiskSchema = z.object({
   count: z.number().int().min(1).optional(),
 });
 
-export const ClusterPoolSchema = z.object({
-  name: resourceName,
-  role: z.enum(['ceph', 'k8s-server', 'k8s-agent', 'hyperconverged']),
-  count: z.number().int().min(1),
-  size: z.string().optional(),
-  disks: z.array(ClusterPoolDiskSchema).optional(),
-  labels: z.record(z.string(), z.string()).optional(),
-});
+export const ClusterPoolSchema = z
+  .object({
+    name: resourceName,
+    role: z.enum(['ceph', 'k8s-server', 'k8s-agent', 'hyperconverged']),
+    count: z.number().int().min(0),
+    size: z.string().optional(),
+    disks: z.array(ClusterPoolDiskSchema).optional(),
+    labels: z.record(z.string(), z.string()).optional(),
+  })
+  // An agent pool scaled to 0 keeps its name, size and labels for the next scale-up, and joined machines are recorded against it. Every other role is addressed as `<cluster>-<pool>-1` while the cluster exists.
+  .refine((pool) => pool.count > 0 || pool.role === 'k8s-agent', {
+    path: ['count'],
+    message: 'only a k8s-agent pool can be empty',
+  });
 
 const ClusterNetworkSchema = z.object({
   primitive: z.string().min(1),
@@ -60,6 +66,6 @@ export const ClusterConfigSchema = z.object({
   kubernetes: ClusterKubernetesSchema.optional(),
   registry: ClusterRegistrySchema.optional(),
   ceph: ClusterCephRefSchema.optional(),
-  controlNode: resourceName.optional(),
+  controlNode: resourceName.meta({ ref: 'machines' }).optional(),
   kvm: ClusterKvmSchema.optional(),
 });

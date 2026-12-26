@@ -1,207 +1,97 @@
 ---
-title: 実験的VM
-description: rdc opsを使用して、開発およびテスト用のローカルVMクラスターをプロビジョニングします。
-category: Concepts
+title: "実験的なVM"
+description: "rdc opsで、開発とテスト用のローカルVMクラスターを作成します。"
+category: "Concepts"
 tags:
   - operations
   - containers
 subcategory: platform
 order: 2
 language: ja
-sourceHash: 09ece14d321dbf61
-sourceCommit: c23b70c95203ed4efb97bc26bf4fe289df0d54fb
+sourceHash: "5b77a05c88b42191"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
-# 実験的VM
+# 実験的なVM
 
-ワークステーション上にローカルVMクラスターをプロビジョニングし、開発やテストに使用できます。外部クラウドプロバイダーは不要です。
+`rdc ops`は、ワークステーション上に、小さな仮想マシンのクラスターを作成します。クラウドプロバイダーは不要で、CIの統合テストと同じインフラを使います。プラットフォームを分離された環境で試す、リポジトリの設定をデバッグする、ローカルでテストを実行する、といった用途に向いています。
 
-## 前提条件
+## 対応プラットフォーム
 
-`rdc ops` は**ローカルアダプター**経由で動作します。
+| プラットフォーム | バックエンド | 状態 |
+|---|---|---|
+| Linux x86_64 | KVM（libvirt） | CIでテスト済み |
+| macOS Intel | QEMU（HVF） | CIでテスト済み |
+| Linux ARM64 | KVM（libvirt） | サポート対象、CIでは未テスト |
+| macOS Apple Silicon | QEMU（HVF） | サポート対象、CIでは未テスト |
+| Windows | Hyper-V | 計画中 |
 
-```bash
-rdc ops check
-```
+KVMのVMはブリッジネットワークを使い、`192.168.111.x`の直接のIPを取得します。macOSでは、QEMUがユーザーモードのネットワークを使い、SSHは転送されたlocalhostのポートを経由します。
 
-## 概要
+## セットアップ
 
-`rdc ops` コマンドを使用すると、実験用 VM クラスターをローカルで作成・管理できます。これは CI パイプラインで統合テストに使用されているものと同じインフラストラクチャであり、実践的な実験にご利用いただけるようになりました。
+1. 前提条件をインストールします。手動の手順に従うこともできます。
 
-ユースケース：
-- 外部VMプロバイダー（Linode、Vultrなど）なしでRediaccデプロイメントをテスト
-- リポジトリ設定をローカルで開発・デバッグ
-- 完全に分離された環境でプラットフォームを学習
-- ワークステーション上で統合テストを実行
+   ```bash
+   rdc ops setup
+   ```
 
-## プラットフォームサポート
+   Linuxで手動の場合：`sudo apt install libvirt-daemon-system virtinst qemu-utils xorriso docker.io`を実行し、続けて`sudo systemctl enable --now libvirtd`を実行します。macOSの場合：`brew install qemu cdrtools`
 
-| プラットフォーム | アーキテクチャ | バックエンド | ステータス |
-|----------|-------------|---------|--------|
-| Linux | x86_64 | KVM (libvirt) | CIでテスト済み |
-| macOS | Intel | QEMU + HVF | CIでテスト済み |
-| Linux | ARM64 | KVM (libvirt) | サポート済み（CIテストなし） |
-| macOS | ARM (Apple Silicon) | QEMU + HVF | サポート済み（CIテストなし） |
-| Windows | x86_64 / ARM64 | Hyper-V | 計画中 |
+2. 前提条件を確認します。コマンドが、各前提条件の合否を報告します。
 
-**Linux (KVM)** はlibvirtを使用し、ブリッジネットワーキングによるネイティブハードウェア仮想化を提供します。
+   ```bash
+   rdc ops check
+   ```
 
-**macOS (QEMU)** はAppleのHypervisor Framework（HVF）を搭載したQEMUを使用し、ユーザーモードネットワーキングとSSHポートフォワーディングにより、ネイティブに近いパフォーマンスを実現します。
-
-**Windows (Hyper-V)** のサポートは計画中です。詳細は[issue #380](https://github.com/rediacc/console/issues/380)を参照してください。Windows Pro/Enterpriseが必要です。
-
-## 前提条件とセットアップ
-
-### Linux
+## クラスターを作成して使う
 
 ```bash
-# Install prerequisites automatically
-rdc ops setup
-
-# Or manually:
-sudo apt install libvirt-daemon-system virtinst qemu-utils xorriso docker.io
-sudo systemctl enable --now libvirtd
+rdc ops up --basic                 # minimal cluster: bridge + 1 worker
+rdc ops status                     # VM status
+rdc ops ssh --vm-id 1              # shell on the bridge
+rdc ops ssh --vm-id 1 -c hostname  # run one command
+rdc ops down                       # destroy all VMs
 ```
 
-### macOS
+`rdc ops up`をそのまま実行すると、ブリッジ（ID 1）と2つのワーカー（ID 11と12）が作成されます。`--basic`では、ブリッジと最初のワーカーだけが作成されます。
 
-```bash
-# Install prerequisites automatically
-rdc ops setup
+## `rdc ops up`のオプション
 
-# Or manually:
-brew install qemu cdrtools
-```
-
-### セットアップの確認
-
-```bash
-rdc ops check
-```
-
-プラットフォーム固有のチェックを実行し、各前提条件の合否を報告します。
-
-## クイックスタート
-
-```bash
-# 1. Check prerequisites
-rdc ops check
-
-# 2. Provision a minimal cluster (bridge + 1 worker)
-rdc ops up --basic
-
-# 3. Check VM status
-rdc ops status
-
-# 4. SSH into the bridge VM
-rdc ops ssh --vm-id 1
-
-# 4b. Or run a command directly
-rdc ops ssh --vm-id 1 -c hostname
-
-# 5. Tear down
-rdc ops down
-```
-
-## クラスター構成
-
-デフォルトでは、`rdc ops up`は以下をプロビジョニングします：
-
-| VM | ID | 役割 |
-|----|-----|------|
-| ブリッジ | 1 | プライマリノード, Rediaccブリッジサービスを実行 |
-| ワーカー1 | 11 | リポジトリデプロイメント用のワーカーノード |
-| ワーカー2 | 12 | リポジトリデプロイメント用のワーカーノード |
-
-`--basic`フラグを使用すると、ブリッジと最初のワーカーのみをプロビジョニングします（ID 1と11）。
-
-`--skip-orchestration`を使用すると、Rediaccサービスを起動せずにVMのみをプロビジョニングします。VM層を分離してテストする場合に便利です。
-
-## 設定
-
-ブリッジVMはワーカーVMよりも小さいデフォルト値を使用します：
-
-| VMの役割 | CPU | RAM | ディスク |
-|---------|------|-----|------|
-| ブリッジ | 1 | 1024 MB | 8 GB |
-| ワーカー | 2 | 4096 MB | 16 GB |
-
-環境変数でワーカーVMリソースを上書きできます：
-
-| 変数 | デフォルト | 説明 |
-|----------|---------|-------------|
-| `VM_CPU` | 2 | ワーカーVM あたりのCPUコア数 |
-| `VM_RAM` | 4096 | ワーカーVMあたりのRAM（MB） |
-| `VM_DSK` | 16 | ワーカーVMあたりのディスクサイズ（GB） |
-| `VM_NET_BASE` | 192.168.111 | ネットワークベース（KVMのみ） |
-| `RENET_DATA_DIR` | ~/.renet | VMディスクと設定のデータディレクトリ |
-
-## コマンドリファレンス
-
-| コマンド | 説明 |
-|---------|-------------|
-| `rdc ops setup` | プラットフォームの前提条件をインストール（KVMまたはQEMU） |
-| `rdc ops check` | 前提条件がインストールされ動作していることを確認 |
-| `rdc ops up [options]` | VMクラスターをプロビジョニング |
-| `rdc ops down` | すべてのVMを破棄しクリーンアップ |
-| `rdc ops status` | すべてのVMのステータスを表示 |
-| `rdc ops ssh --vm-id <id> [command...]` | VMにSSH接続、またはVM上でコマンドを実行 |
-
-### `rdc ops up` オプション
-
-| オプション | 説明 |
-|--------|-------------|
-| `--basic` | 最小構成のクラスター（ブリッジ + ワーカー1台） |
-| `--lite` | VMプロビジョニングをスキップ（SSHキーのみ） |
-| `--force` | 既存のVMを強制的に再作成 |
-| `--parallel` | VMを並列でプロビジョニング |
-| `--skip-orchestration` | VMのみ、Rediaccサービスなし |
-| `--backend <kvm\|qemu>` | 自動検出されたバックエンドを上書き |
-| `--os <name>` | OSイメージ（デフォルト：ubuntu-24.04） |
+| オプション | 効果 |
+|---|---|
+| `--basic` | ブリッジとワーカー1つ |
+| `--lite` | VMのプロビジョニングを省略し、SSHキーだけを設定します |
+| `--force` | 既存のVMを再作成します |
+| `--parallel` | VMを並列でプロビジョニングします |
+| `--skip-orchestration` | Rediaccのサービスなしで、VMだけを作成します |
+| `--backend <kvm\|qemu>` | 検出されたバックエンドを上書きします |
+| `--os <name>` | OSイメージ。既定は`ubuntu-24.04`です |
 | `--debug` | 詳細な出力 |
 
-## プラットフォームの違い
+## VMのサイズ
 
-### Linux (KVM)
-- libvirtを使用してVMのライフサイクルを管理
-- ブリッジネットワーキング, VMは仮想ネットワーク上のIPを取得（192.168.111.x）
-- VM IPへの直接SSH接続
-- `/dev/kvm`とlibvirtdサービスが必要
+ブリッジは、1 CPU、1024 MBのRAM、8 GBのディスクです。ワーカーの既定は、2 CPU、4096 MB、16 GBです。次の変数でワーカーのサイズを上書きできます。
 
-### macOS (QEMU + HVF)
-- PIDファイルで管理されるQEMUプロセスを使用
-- SSHポートフォワーディングによるユーザーモードネットワーキング（localhost:222XX）
-- 直接IPではなくフォワードされたポート経由でSSH接続
-- `mkisofs`でCloud-init ISOを作成
+| 変数 | 既定値 | 意味 |
+|---|---|---|
+| `VM_CPU` | 2 | ワーカーあたりのCPUコア数 |
+| `VM_RAM` | 4096 | ワーカーあたりのRAM（MB） |
+| `VM_DSK` | 16 | ワーカーあたりのディスク（GB） |
+| `VM_NET_BASE` | `192.168.111` | ネットワークのプレフィックス（KVMのみ） |
+| `RENET_DATA_DIR` | ホームディレクトリ内の隠しフォルダー | VMのディスクと設定の場所 |
 
 ## トラブルシューティング
 
-### デバッグモード
+詳細な出力を得るには、どのコマンドにも`--debug`を追加します。
 
-任意のコマンドに`--debug`を追加すると詳細な出力が得られます：
+- **KVMが使えない：** `/dev/kvm`が存在することを確認し、ファームウェアで仮想化を有効にして、`modprobe`で`kvm_intel`または`kvm_amd`を読み込みます。
+- **libvirtdが動いていない：** `sudo systemctl enable --now libvirtd`を実行します。
+- **macOSでQEMUがない：** `brew install qemu cdrtools`を実行します。
+- **VMが起動しない：** VMのディスクを置いているディスク（既定ではホームディレクトリのあるディスク）の空き容量を確認し、`rdc ops check`を実行して、`rdc ops down`と`rdc ops up --force`を実行します。
 
-```bash
-rdc ops up --basic --debug
-```
+## 関連ページ
 
-### よくある問題
-
-**KVMが利用できない（Linux）**
-- `/dev/kvm`が存在するか確認：`ls -la /dev/kvm`
-- BIOS/UEFIで仮想化を有効にする
-- カーネルモジュールをロード：`sudo modprobe kvm_intel`または`sudo modprobe kvm_amd`
-
-**libvirtdが動作していない（Linux）**
-```bash
-sudo systemctl enable --now libvirtd
-```
-
-**QEMUが見つからない（macOS）**
-```bash
-brew install qemu cdrtools
-```
-
-**VMが起動しない**
-- `~/.renet/disks/`のディスク容量を確認
-- `rdc ops check`を実行してすべての前提条件を確認
-- `rdc ops down`を実行してから`rdc ops up --force`を試す
+- [要件](/ja/docs/requirements)
+- [CLIとサーバーエージェント](/ja/docs/cli-and-server-agent)
+- [Kubernetesクラスター](/ja/docs/kubernetes-clusters)

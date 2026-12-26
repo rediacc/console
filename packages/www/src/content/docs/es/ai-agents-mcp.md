@@ -1,6 +1,6 @@
 ---
-title: Configuración del Servidor MCP
-description: Conecta agentes de IA a la infraestructura de Rediacc mediante el servidor de Model Context Protocol (MCP).
+title: Configuración del servidor MCP
+description: Conecta agentes de IA a la infraestructura de Rediacc mediante el servidor del Model Context Protocol (MCP).
 category: Guides
 tags:
   - ai-agents
@@ -8,19 +8,26 @@ tags:
 subcategory: ai-agents
 order: 33
 language: es
-sourceHash: "9fcdf73439f82d82"
-sourceCommit: "7aedf8f834a72520b4ea8a4a1226b5b94afed2ae"
+sourceHash: "ecf6d46229043e2b"
+sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 ---
 
-## Descripción general
+El Model Context Protocol (MCP) permite que un agente de IA llame a las operaciones de `rdc` como herramientas en lugar de escribir comandos de shell. Rediacc ofrece dos servidores MCP construidos sobre un único registro de herramientas: un servidor local que se ejecuta en la máquina del usuario y un servidor remoto que atiende una concesión por agente.
 
-El comando `rdc mcp serve` inicia un servidor MCP (Model Context Protocol) local que los agentes de IA pueden usar para gestionar tu infraestructura. El servidor utiliza transporte stdio, el agente de IA lo ejecuta como un subproceso y se comunica mediante JSON-RPC.
+| Servidor | Transporte | Se inicia con | Herramientas |
+|---|---|---|---|
+| Local | stdio | `rdc mcp serve`, lanzado por el agente | Todas las herramientas |
+| Remoto | Streamable HTTP | `https://mcp.<region>.rediacc.cloud/g/<grantId>` | Todas salvo las [herramientas solo locales](/es/docs/ai-agents-mcp-tools#local-only-tools) |
 
-**Requisitos previos:** `rdc` instalado y configurado con al menos una máquina.
+El servidor local necesita `rdc` instalado y configurado con al menos una máquina. El servidor remoto necesita una concesión (grant) sobre una configuración.
 
-## Claude Code
+## Servidor local
 
-Añade a tu archivo `.mcp.json` del proyecto:
+`rdc mcp serve` inicia un servidor MCP sobre stdio. El agente lo lanza como subproceso, y cada llamada a una herramienta ejecuta el comando `rdc` correspondiente con la configuración y las claves SSH existentes. No se conserva nada entre llamadas.
+
+### Claude Code
+
+1. Añade el servidor al `.mcp.json` del proyecto:
 
 ```json
 {
@@ -33,134 +40,55 @@ Añade a tu archivo `.mcp.json` del proyecto:
 }
 ```
 
-O con una configuración con nombre:
+2. Para usar una configuración con nombre, añade `"--config", "production"` a `args`.
+3. Reinicia Claude Code para que cargue el servidor.
 
-```json
-{
-  "mcpServers": {
-    "rdc": {
-      "command": "rdc",
-      "args": ["mcp", "serve", "--config", "production"]
-    }
-  }
-}
-```
+### Cursor
 
-## Cursor
+1. Abre Settings, luego MCP Servers y después Add Server.
+2. Pon `rdc` como nombre, `rdc mcp serve` como comando y stdio como transporte.
 
-Abre Configuración → MCP Servers → Añadir servidor:
+### Opciones
 
-- **Nombre**: `rdc`
-- **Comando**: `rdc mcp serve`
-- **Transporte**: stdio
-
-## Herramientas disponibles
-
-### Herramientas de lectura (seguras, sin efectos secundarios)
-
-| Herramienta | Descripción |
-|------|-------------|
-| `machine_query` | Obtiene información del sistema, contenedores, servicios y uso de recursos de una máquina |
-| `machine_containers` | Lista contenedores Docker con estado, salud, uso de recursos, etiquetas y dominio de ruta automática |
-| `machine_services` | Lista servicios systemd gestionados por Rediacc (nombre, estado, subestado, reintentos, memoria, repositorio propietario) |
-| `machine_repos` | Lista repositorios desplegados (nombre, GUID, tamaño, estado de montaje, estado Docker, número de contenedores, uso de disco, fecha de modificación, presencia de Rediaccfile) |
-| `machine_health` | Ejecuta una comprobación de salud en una máquina (sistema, contenedores, servicios, almacenamiento) |
-| `machine_list` | Lista todas las máquinas configuradas |
-| `config_repositories` | Lista repositorios configurados con sus asignaciones nombre-GUID |
-| `config_show_infra` | Muestra la configuración de infraestructura de una máquina (dominio base, IPs públicas, TLS, zona de Cloudflare) |
-| `config_providers` | Lista proveedores de nube configurados para el aprovisionamiento de máquinas |
-| `agent_capabilities` | Lista todos los comandos rdc CLI disponibles con sus argumentos y opciones |
-| `repo_secret_list` | Lista nombres de secretos y modos de entrega de un repositorio (nunca los valores, nunca los hashes). Seguro para lectura. |
-| `repo_secret_get` | Obtiene el hash SHA-256 y el modo de entrega de un secreto. El valor en texto plano no se devuelve por diseño. Úsalo para verificar que un secreto existe o ha sido rotado. |
-
-### Herramientas de escritura (destructivas)
-
-| Herramienta | Descripción |
-|------|-------------|
-| `repo_create` | Crea un nuevo repositorio cifrado en una máquina |
-| `repo_up` | Despliega/actualiza un repositorio (ejecuta Rediaccfile up, inicia contenedores). Usa `mount` para el primer despliegue o tras un pull |
-| `repo_down` | Detiene los contenedores del repositorio. NO desmonta por defecto. Usa `unmount` para también cerrar el contenedor LUKS |
-| `repo_delete` | Elimina un repositorio (destruye contenedores, volúmenes e imagen cifrada). La credencial se archiva para recuperación |
-| `repo_fork` | Crea un fork CoW con nuevo GUID y networkId (copia totalmente independiente, forking en línea disponible) |
-| `backup_push` | Envía una copia de seguridad del repositorio a almacenamiento u otra máquina (mismo GUID -- copia de seguridad/migración, no fork) |
-| `backup_pull` | Descarga una copia de seguridad del repositorio desde almacenamiento o una máquina. Tras el pull, despliega con `repo_up` (mount=true) |
-| `machine_provision` | Aprovisiona una nueva máquina en un proveedor de nube usando OpenTofu |
-| `machine_deprovision` | Destruye una máquina aprovisionada en la nube y la elimina de la configuración |
-| `config_add_provider` | Añade una configuración de proveedor de nube para el aprovisionamiento de máquinas |
-| `config_remove_provider` | Elimina una configuración de proveedor de nube |
-| `term_exec` | Ejecuta un comando en una máquina remota mediante SSH |
-
-## Flujos de trabajo de ejemplo
-
-**Verificar el estado de la máquina:**
-> "¿Cuál es el estado de mi máquina de producción?"
-
-El agente llama a `machine_query` → devuelve información del sistema, contenedores en ejecución, servicios y uso de recursos.
-
-**Desplegar una aplicación:**
-> "Despliega gitlab en mi máquina de staging"
-
-El agente llama a `repo_up` con `name: "gitlab"` y `machine: "staging"` → despliega el repositorio, devuelve éxito/error.
-
-**Depurar un servicio con fallos:**
-> "Mi nextcloud va lento, averigua qué pasa"
-
-El agente llama a `machine_health` → `machine_containers` → `term_exec` para leer logs → identifica el problema y sugiere una solución.
-
-## Opciones de configuración
-
-| Opción | Predeterminado | Descripción |
+| Opción | Valor por defecto | Descripción |
 |--------|---------|-------------|
-| `--config <name>` | (configuración predeterminada) | Configuración con nombre a usar para todos los comandos |
-| `--timeout <ms>` | `120000` | Tiempo de espera predeterminado para comandos en milisegundos |
+| `--config <name>` | Configuración predeterminada | Configuración con nombre para todos los comandos |
+| `--timeout <ms>` | `120000` | Tiempo límite del comando en milisegundos |
+
+Un comando que supera su plazo devuelve un identificador de trabajo. El agente lo sigue con `job_wait` y `job_logs` hasta que el trabajo termina.
+
+## Servidor remoto
+
+Se ejecuta un servidor MCP por región. Cada agente se conecta a la URL de una concesión, que nombra una configuración, un vencimiento y un ámbito: un indicador de solo lectura, una lista de herramientas permitidas y patrones de nombres de máquinas y repositorios. Los clientes interactivos como claude.ai inician sesión con OAuth, y los agentes sin interfaz envían un token de portador de agente. Las credenciales, la duración de los tokens, las regiones y los límites de tasa están en [Servidor MCP remoto](/es/docs/ai-agents-mcp-remote).
+
+## Herramientas
+
+La [referencia de herramientas](/es/docs/ai-agents-mcp-tools) lista cada herramienta con su descripción y si es destructiva, además de conversaciones de ejemplo.
+
+Cuando un agente se conecta, el servidor envía una breve introducción: qué son un original y un fork, qué puede hacer esta conexión y qué hacer tras un rechazo. La herramienta `help` busca en todos los comandos de `rdc` y en la documentación en inglés. Responde con la línea de comando exacta, la herramienta que la ejecuta si existe, y la página de documentación. Todas las conexiones la tienen y no cambia nada.
+
+Algunas aplicaciones de IA cargan todas las herramientas de un servidor a la vez. Para ellas, elija **Rellenar las 20 herramientas esenciales** al crear el grant. Las aplicaciones que buscan las herramientas cuando las necesitan funcionan mejor con la lista completa.
+
+Una llamada rechazada dice qué falta y, cuando una persona puede actuar, indica el comando o la página.
 
 ## Seguridad
 
-El servidor MCP aplica dos capas de protección:
+Los repositorios grand (originales) permanecen cerrados para un agente salvo que una persona lo autorice antes de que el agente arranque, y solo donde la política de la organización lo permita. Los forks no necesitan autorización.
 
-### Modo solo-fork (predeterminado)
-
-Por defecto, el servidor opera en **modo solo-fork**: las herramientas de escritura (`repo_up`, `repo_down`, `repo_delete`, `backup_push`, `backup_pull`, `term_exec`) solo pueden operar sobre repositorios fork. Los agentes no pueden tocar repositorios grand (originales). Es así por diseño.
-
-> **Los secretos por repositorio son exclusivos de la CLI por diseño.** `repo_secret_set` y `repo_secret_unset` no se exponen como herramientas MCP de manera intencional. Las escrituras requieren una precondición `--current <valor-anterior>` (o `--rotate-secret` para confirmar una rotación no verificada), y esa ceremonia necesita supervisión humana. Los agentes que necesiten sugerir una rotación de secreto deben llamar a `repo_secret_get` para confirmar el hash, y luego transmitir al usuario el comando CLI correspondiente mediante el campo `next.options[].run` del envelope de error JSON. Consulta [Seguridad de agentes IA](/en/docs/ai-agents-safety#structured-next-action-hints) para ver el patrón completo, y [Repositorios § Secretos](/en/docs/repositories#secrets) para la guía dirigida al operador.
-
-Para permitir que un agente modifique repositorios grand, exporta `REDIACC_ALLOW_GRAND_REPO` en tu terminal **antes de iniciar el agente que aloja el servidor MCP**:
+1. Exporta la autorización en la terminal antes de lanzar el agente que aloja el servidor:
 
 ```bash
-export REDIACC_ALLOW_GRAND_REPO='gitlab'   # un repositorio
-# o 'repo1,repo2,repo3' (los espacios alrededor de las entradas se ignoran), o '*' para todos los repositorios
-claude   # o cursor, gemini, etc.
+export REDIACC_ALLOW_GRAND_REPO='gitlab'
 ```
 
-La anulación se verifica contra la ascendencia del proceso: solo cuenta cuando ya estaba presente en el entorno del propio proceso del agente, lo que significa que la exportaste antes de que el agente (y el servidor MCP que generó) iniciara. Un agente no puede concederse acceso a sí mismo configurando la variable a mitad de sesión. No hay intencionadamente ninguna flag de servidor para esto: una flag en los argumentos del servidor MCP no lleva prueba de quién la puso ahí, mientras que la verificación de ascendencia sí. El acceso a nivel de máquina (como `term connect <machine>` sin un repositorio) sigue requiriendo `*`; una lista de nombres de repositorios no lo desbloquea.
+2. Inicia el agente desde esa misma terminal.
 
-### Claves SSH por repositorio y sandbox en el servidor
+Una variable definida por el agente a mitad de sesión no cuenta. Los secretos de cada repositorio se pueden leer como resúmenes (digests), pero nunca se escriben a través de MCP: el agente transmite a la persona el comando del campo `next.options[].run` del error. Consulta [Seguridad de los agentes de IA](/es/docs/ai-agents-safety) y [Repositorios](/es/docs/repositories-secrets).
 
-Cada repositorio tiene su propio par de claves SSH. La clave pública se despliega en `authorized_keys` con un prefijo `command=` que obliga a todas las sesiones SSH a pasar por `renet sandbox-gateway <repo-name>`, un ForceCommand en el servidor que ningún cliente puede eludir, incluido VS Code.
+Un texto que lee un agente, como un archivo o un registro, puede contener una orden escrita por otra persona. En un fork, el agente puede seguirla sin que se pregunte a nadie, y un fork contiene una copia de los datos del original. Para un agente que lee archivos de una fuente no fiable, use el servidor remoto con un grant de solo lectura. El servidor rechaza cualquier cambio y el agente no puede ejecutar comandos propios en un repositorio. Sí puede iniciar la comprobación de estado del propio repositorio.
 
-**Funcionamiento:**
-1. `rdc repo create` o `rdc repo fork` genera un par de claves ed25519 únicas por repositorio
-2. La clave pública se despliega en el remoto con `command="renet sandbox-gateway <name>"`
-3. Cada conexión SSH que usa esa clave pasa por el gateway, que aplica:
-   - **Landlock LSM**, restricciones de sistema de archivos a nivel de kernel sobre la ruta de montaje del repositorio
-   - **OverlayFS home overlay**, las escrituras en `$HOME` se capturan por repositorio, las lecturas se pasan al home real
-   - **TMPDIR por repositorio** en `<datastore>/.interim/sandbox/<name>/tmp/`
-   - **Acceso a Docker** a través del socket Docker aislado del repositorio
-   - **Reducción de privilegios** al usuario universal (`rediacc`)
-4. El `.envrc` del repositorio se carga automáticamente para Docker y la configuración del entorno
+## Relacionado
 
-**Lectura/escritura permitida**: ruta de montaje del repositorio, espacio de trabajo sandbox por repositorio, directorio home (mediante overlay), socket Docker
-**Solo lectura permitida**: rutas del sistema (`/usr`, `/bin`, `/etc`, `/proc`, `/sys`)
-**Bloqueado**: rutas de montaje de otros repositorios, archivos del sistema fuera de la lista permitida
-
-**Integración con VS Code**: cada repositorio tiene su propia instalación del servidor VS Code en `<datastore>/.interim/sandbox/<name>/.vscode-server/`. Varios repositorios pueden estar abiertos simultáneamente con entornos sandbox independientes, sin compartir servidor entre repositorios.
-
-Esto evita el movimiento lateral. Aunque un agente obtenga acceso shell a un fork, no puede leer ni modificar otros repositorios en la misma máquina. El SSH a nivel de máquina (sin repositorio) usa la clave de equipo y no tiene sandbox.
-
-## Arquitectura
-
-El servidor MCP no tiene estado. Cada llamada a una herramienta ejecuta `rdc` como un proceso hijo aislado con las flags `--output json --yes --quiet`. Esto significa:
-
-- No hay fugas de estado entre llamadas a herramientas
-- Utiliza tu configuración de `rdc` y claves SSH existentes
-- Los errores en un comando no afectan a otros
+- [Seguridad de los agentes de IA](/es/docs/ai-agents-safety)
+- [Configuración de Claude Code](/es/docs/ai-agents-claude-code)
+- [Referencia de la salida JSON](/es/docs/ai-agents-json-output)

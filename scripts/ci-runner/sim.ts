@@ -10,6 +10,7 @@
  *
  * Run directly for the comparison table: `npx tsx scripts/ci-runner/sim.ts`.
  */
+import fs from 'node:fs';
 import { isEntryPoint } from '../lib/entry-point.js';
 import type { GateSpec } from './manifest';
 import {
@@ -18,10 +19,12 @@ import {
   type BorrowSpan,
   type Candidate,
   type CoreBudget,
+  ELASTIC_WORKER_MB,
   fitToLease,
   type GateCost,
   type IdleReader,
   LEASE_POLL_MS,
+  type PoolClock,
   type PoolOptions,
   planAdmission,
   RECLAIM_HEADROOM,
@@ -33,7 +36,56 @@ import {
   type ScheduleOrder,
   SETTLE_MS,
 } from './pool';
+import {
+  type Deadline,
+  type ModelV1,
+  planRanking,
+  type RankingDecision,
+  SimDeadlineError,
+  wallDeadline,
+} from './rank';
 import { type CpuTick, idleCoreMsBetween } from './report';
+
+/**
+ * A SIMULATED CLOCK for runPool (PoolClock). Time starts at `start` and moves only when the process has nothing else to do: once the microtasks drain (one setImmediate turn), it jumps straight to the earliest pending timer and fires it. So a pool whose gates resolve without real I/O runs a 120 s load hold in a few ms of wall time, and no event-loop stall, host load or wall clock can change what it observes: on 2026-11-29 a real-time selftest on a host at load 20-60 saw a 50 ms stall between two polls, read it as a silent gap, restarted its hold clock and printed the wait message twice. `fired` counts the timers it has fired, for a test that asserts the wait went through it.
+ */
+export function virtualClock(start = 0): PoolClock & { readonly fired: number } {
+  let t = start;
+  let seq = 0;
+  let fired = 0;
+  let pumping = false;
+  const timers: { at: number; seq: number; fire: () => void }[] = [];
+  const pump = (): void => {
+    pumping = false;
+    timers.sort((a, b) => a.at - b.at || a.seq - b.seq);
+    const next = timers.shift();
+    if (next === undefined) return;
+    t = Math.max(t, next.at);
+    fired += 1;
+    next.fire();
+    schedule();
+  };
+  const schedule = (): void => {
+    if (pumping || timers.length === 0) return;
+    pumping = true;
+    setImmediate(pump);
+  };
+  return {
+    now: () => t,
+    setTimer: (ms, fire) => {
+      const entry = { at: t + Math.max(0, ms), seq: seq++, fire };
+      timers.push(entry);
+      schedule();
+      return () => {
+        const i = timers.indexOf(entry);
+        if (i >= 0) timers.splice(i, 1);
+      };
+    },
+    get fired() {
+      return fired;
+    },
+  };
+}
 
 interface SimGate {
   id: string;
@@ -75,6 +127,8 @@ interface SimConfig {
   order?: ScheduleOrder;
   /** Feed admit() the idle this simulated machine measures, and re-read it on RECLAIM_POLL_MS, as runPool does when it has an `idleCoreMs`. Off is the budget alone. */
   conserve?: boolean;
+  /** A wall-clock bound the engine polls once per iteration (rank.ts RANKING_DEADLINE_MS); past it the engine throws SimDeadlineError naming its iteration and simulated moment. */
+  deadline?: Deadline;
 }
 
 /** Several runs on one machine drawing from one token pool, the way core_lease.py's broker serves them. */
@@ -348,13 +402,14 @@ function engine(
         budget: cfg.budget,
         pending,
         borrowable,
+        // Always, as runPool passes it: the progress guarantee bounds a held head by when it was first held, and without the map every pass reads "first held now", so a lone gate the floor holds was held forever (test 27).
+        leaseHeldSince: s.leaseSince,
         ...(leased
           ? {
               leaseFree: freeTokens() + Math.max(0, s.tokens - inUse(s)),
               leaseShare: Math.ceil(total / Math.max(1, live)),
               leaseTotal: total,
               settleUntil: s.run.startMs + SETTLE_MS,
-              leaseHeldSince: s.leaseSince,
             }
           : {}),
       },
@@ -413,7 +468,13 @@ function engine(
   };
 
   t = Math.min(...states.map((s) => s.run.startMs));
+  let iteration = 0;
   while (states.some((s) => !s.done)) {
+    cfg.deadline?.check(
+      () =>
+        `engine iteration ${iteration} at simulated ${t} ms, ${states.reduce((n, s) => n + s.running.size, 0)} running, ${states.reduce((n, s) => n + s.ends.size, 0)} of ${states.reduce((n, s) => n + s.specs.length, 0)} ended`
+    );
+    iteration += 1;
     for (const s of states) if (!s.done && started(s) && (s.dirty || s.wake <= t + EPS_MS)) pass(s);
 
     let demand = 0;
@@ -533,7 +594,8 @@ type PlanInputs = Pick<
 export function predictMakespan(
   specs: readonly GateSpec[],
   plan: PlanInputs,
-  machineCores: number
+  machineCores: number,
+  deadline?: Deadline
 ): { makespanMs: number; starts: Map<string, number> } {
   const inGraph = new Set(specs.map((s) => s.id));
   const sched = plan.sched ?? 'slots';
@@ -565,8 +627,8 @@ export function predictMakespan(
         est: { estMs: plan.durations.get(spec.id), wallMs: cost?.wallMs },
       };
     }
-    const cpuMs = cost?.cpuMs ?? 0;
-    const wallMs = cost?.wallMs ?? estMs;
+    const cpuMs = cost.cpuMs ?? 0;
+    const wallMs = cost.wallMs ?? estMs;
     const c = Math.max(1, plan.budget?.cores ?? plan.jobs);
     return {
       ...base,
@@ -576,8 +638,8 @@ export function predictMakespan(
           ? cpuMs / Math.max(1, estMs)
           : Math.min(Math.max(cpuMs / wallMs, 0.25), c),
       wallMs: estMs,
-      perCore: spec.cores !== undefined ? (cost?.perCore ?? 1) : undefined,
-      est: { estMs, wallMs, cpuMs, perCore: cost?.perCore },
+      perCore: spec.cores !== undefined ? (cost.perCore ?? 1) : undefined,
+      est: { estMs, wallMs, cpuMs, perCore: cost.perCore },
     };
   });
   const r = simulate(gates, {
@@ -592,8 +654,72 @@ export function predictMakespan(
       memMb: Number.POSITIVE_INFINITY,
     },
     order: plan.order,
+    deadline,
   });
   return { makespanMs: r.makespanMs, starts: r.starts };
+}
+
+/**
+ * EVERYTHING THE RANKING DECISION READS, as plain JSON (run.ts decideRanking writes one per run under .ci/cache/ranking-inputs/ before it simulates), so a decision that hangs or surprises can be replayed by itself: `npx tsx scripts/ci-runner/sim.ts --replay-ranking <file>`. Maps travel as entry lists and sets as arrays; an unbounded memory budget travels as null.
+ */
+export interface RankingInputs {
+  v: 1;
+  at: string;
+  machineCores: number;
+  graph: GateSpec[];
+  plan: {
+    jobs: number;
+    heavyLimit: number;
+    durations: [string, number][];
+    sched: Sched;
+    budget?: Omit<CoreBudget, 'memMb'> & { memMb: number | null };
+    costs?: [string, GateCost][];
+  };
+  model: ModelV1;
+  classes: string[];
+  floor?: string[];
+  failedFirst?: string[];
+  neverRan?: string[];
+}
+
+/**
+ * THE RANKING DECISION from its inputs: planRanking over predictMakespan, both under `deadline`, which the engine polls once per iteration. Throws only what planAdmission or the engine throws for a reason other than the deadline; run.ts turns that into ranking OFF.
+ */
+export function decideRankingFrom(inp: RankingInputs, deadline?: Deadline): RankingDecision {
+  const graph = inp.graph;
+  const budget =
+    inp.plan.budget === undefined
+      ? undefined
+      : { ...inp.plan.budget, memMb: inp.plan.budget.memMb ?? Number.POSITIVE_INFINITY };
+  const plan = {
+    jobs: inp.plan.jobs,
+    heavyLimit: inp.plan.heavyLimit,
+    durations: new Map(inp.plan.durations),
+    sched: inp.plan.sched,
+    budget,
+    costs: inp.plan.costs === undefined ? undefined : new Map(inp.plan.costs),
+  };
+  const { byId } = planAdmission(graph, plan);
+  const inGraph = new Set(graph.map((s) => s.id));
+  const gateIds = graph.filter((s) => s.gate).map((s) => s.id);
+  return planRanking(
+    {
+      model: inp.model,
+      ids: graph.map((s) => s.id),
+      gates: new Set(gateIds),
+      needs: new Map(graph.map((s) => [s.id, (s.needs ?? []).filter((n) => inGraph.has(n))])),
+      mutex: new Map(graph.map((s) => [s.id, s.mutex ?? []])),
+      wallMs: (id) => plan.durations.get(id),
+      width: (id) => byId.get(id)?.cores ?? 1,
+      cores: plan.budget?.cores ?? plan.jobs,
+      classes: inp.classes,
+      floor: inp.floor === undefined ? undefined : new Set(inp.floor),
+      ...(inp.failedFirst === undefined ? {} : { failedFirst: inp.failedFirst }),
+      ...(inp.neverRan === undefined ? {} : { neverRan: new Set(inp.neverRan) }),
+    },
+    (order, d) => predictMakespan(graph, { ...plan, order }, inp.machineCores, d),
+    { deadline }
+  );
 }
 
 /** A small deterministic generator, so every run of the selftest simulates the same mix. */
@@ -1304,6 +1430,64 @@ export function schedulerSelftest(): { failures: string[]; assertions: number; t
     `borrowers must not move a reserved start: ${resOn.starts.get('reserved')} against ${resOff.starts.get('reserved')} ms, borrowed ${resOn.borrowed.size}`
   );
 
+  // 20b. A LONG ELASTIC GATE KEEPS ITS WIDTH BEHIND A SHORT WIDE RESERVATION (land batch of 2026-12-22T09:52Z): check:ci-guard-mutations-hooks (13 cores, 240 s) reserved the end of the running web suite, and check:ci-account-server was narrowed to the one core that left spare, so it ran 2,099 s on 1 core instead of about 495 s on 6. Both one after the other end long before the narrow gate alone.
+  const longBehind = (acctMs: number, wideMs: number): { grant?: number; at?: number } => {
+    const fixed = (id: string, cores: number, estMs: number): Candidate => ({
+      id,
+      slots: cores,
+      cores,
+      memMb: 200,
+      estMs,
+      heavy: false,
+      mutex: [],
+      reads: [],
+      cpuMs: cores * estMs,
+    });
+    const wide = fixed('wide', 13, wideMs);
+    const long: Candidate = {
+      ...fixed('long', 1, acctMs),
+      minWallMs: acctMs / 16,
+      areaMs: acctMs,
+      elastic: { min: 1, max: 16, workMs: acctMs, perCore: 1, measured: true },
+    };
+    const pass = admit(
+      [wide, long],
+      [{ gate: fixed('web', 2, 390_000), endsAt: 390_000 }],
+      {
+        sched: 'cores',
+        jobs: 16,
+        heavyLimit: 4,
+        budget: { cores: 16, epsilon: 0.1, memMb: 60_000, maxProcs: 32 },
+        leaseFree: 6,
+        leaseTotal: 16,
+        leaseShare: 15,
+        pending: [wide, long],
+      },
+      6_000
+    );
+    return {
+      grant: pass.launch.find((g) => g.id === 'long')?.grant,
+      at: pass.reservation?.at,
+    };
+  };
+  const kept = longBehind(2_970_000, 240_000);
+  table.push(
+    `  long behind a reservation: launched on ${kept.grant} core(s), the wide gate reserved for ${((kept.at ?? 0) / 1000).toFixed(0)} s`
+  );
+  check(
+    kept.grant === 6,
+    `a long elastic gate must keep its 6 free cores when both gates in series end before it would alone on what the reservation leaves, got ${kept.grant}`
+  );
+  check(
+    (kept.at ?? 0) >= 6_000 + 2_970_000 / 6,
+    `the reservation must move behind the long gate it waits for, got ${kept.at}`
+  );
+  const short = longBehind(300_000, 900_000);
+  check(
+    short.grant === 1,
+    `CONTROL: a gate that ends sooner on the spare core than after a long wide one must still narrow, got ${short.grant}`
+  );
+
   // 21. TWO RUNS, ONE IDLE: each has a quiet wide gate and a queue. Each reads the same machine, so each may spend only its half (the pure line in 22 holds the split), and a borrow takes no token, so the neighbour's grant and its budget are what they were. What the lease does with two runs on its own is unchanged, including the over-lease the bounded hold already admits; the borrow may add nothing to it.
   const twoMix = (prefix: string): SimGate[] =>
     tailMix([{ atFrac: 0.05, cores: 0.4 }], { prefix, machineWide: false, queuedCores: 6 });
@@ -1432,8 +1616,244 @@ export function schedulerSelftest(): { failures: string[]; assertions: number; t
     0
   ).launch[0];
   check(
-    borrowedLaunch?.cores === 0 && borrowedLaunch?.grant === 3 && borrowedLaunch?.borrowed === 3,
+    borrowedLaunch?.cores === 0 && borrowedLaunch.grant === 3 && borrowedLaunch.borrowed === 3,
     `a borrow holds no budget and its process is told its real width: ${JSON.stringify(borrowedLaunch)}`
+  );
+
+  // 24. A LONG ELASTIC GATE WAITS FOR ITS SHARE RATHER THAN RUN ITS WHOLE LIFE ON THE LAST FREE CORE (worklist #5e8c5e61: check:ci-test-account-web at perCore 1.05 over 1,775 s, a one-core grant kept to its end). A vitest-shaped gate of 3,600 cpu-s becomes ready at 5 s, when 22 one-core gates of 300 s and a fixed 2-core gate of 4,000 s hold all but 1.3 cores of C 23. The 4,000 s gate makes the horizon long enough that the floor's `need` is one core, so before the fix the area rule's width was clamped to the one free core and the gate ran one wide for 3,600 s while the 22 gates ended at 300 s. A grant is fixed for the life of the process (CI_RUNNER_CORES cannot change under it, see CORE RELEASE), so the fix is at launch: held, it starts when the 22 end at the area rule's width and ends far sooner. Four short gates ready beside it must still start at once (the hold leaves them the free cores), and a short elastic gate in the same spot must not wait for width it does not need.
+  const shareMix = (longWork: number): SimGate[] => [
+    { id: 'prep', cores: 1, wallMs: 5_000 },
+    { id: 'big', cores: 2, wallMs: 4_000_000 },
+    ...Array.from({ length: 22 }, (_, i) => ({ id: `fill-${i}`, cores: 1, wallMs: 300_000 })),
+    {
+      id: 'long',
+      cores: 1,
+      wallMs: longWork,
+      elastic: { min: 1, max: 'all' },
+      needs: ['prep'],
+      mutex: ['vitest'],
+    },
+    ...Array.from({ length: 4 }, (_, i) => ({
+      id: `short-${i}`,
+      cores: 1,
+      wallMs: 10_000,
+      needs: ['prep'],
+    })),
+  ];
+  const shareRun = simulate(shareMix(3_600_000), { ...P24, sched: 'cores', capCheck: cap });
+  const longStart = shareRun.starts.get('long') ?? Number.POSITIVE_INFINITY;
+  const longGrant = shareRun.grants.get('long') ?? 0;
+  const longEnd = shareRun.ends.get('long') ?? Number.POSITIVE_INFINITY;
+  const shortLast = Math.max(
+    ...Array.from(
+      { length: 4 },
+      (_, i) => shareRun.starts.get(`short-${i}`) ?? Number.POSITIVE_INFINITY
+    )
+  );
+  table.push(
+    `long elastic on a full pool: granted ${longGrant} at ${(longStart / 1000).toFixed(0)} s, ends ${(longEnd / 1000).toFixed(0)} s; last short start ${(shortLast / 1000).toFixed(0)} s; makespan ${(shareRun.makespanMs / 1000).toFixed(0)} s`
+  );
+  check(
+    longGrant >= 3 && longEnd < 0.5 * (5_000 + 3_600_000),
+    `a long elastic gate must not run its whole life on the one core free when it became ready: granted ${longGrant} at ${longStart} ms, ends ${longEnd} ms (one wide it ends at 3,605 s)`
+  );
+  check(
+    shortLast <= 60_000,
+    `CONTROL: short gates ready beside the held long gate must still start at once, the last started at ${shortLast} ms`
+  );
+  check(
+    shareRun.makespanMs <= (shareRun.ends.get('big') ?? 0) + EPS_MS && shareRun.capViolations === 0,
+    `the wait must not make the long gate the tail or over-admit: makespan ${shareRun.makespanMs} ms against the 4,000 s gate's end ${shareRun.ends.get('big')} ms, cap violations ${shareRun.capViolations}`
+  );
+  const shortElastic = simulate(shareMix(20_000), { ...P24, sched: 'cores', capCheck: cap });
+  check(
+    (shortElastic.starts.get('long') ?? Number.POSITIVE_INFINITY) <= 10_000,
+    `CONTROL: a short elastic gate in the same spot must start at once rather than wait for width, started ${shortElastic.starts.get('long')} ms at ${shortElastic.grants.get('long')}`
+  );
+
+  // 25. AN ELASTIC GRANT FITS THE MEMORY LEFT, NOT ONLY THE CORES (2026-12-09: a `ci --narrow` scope pinned at its 24 GiB cap; check:ci-account-backup measured 8.4 GB at 24 workers). Its workers cost ELASTIC_WORKER_MB each, so on M 9,000 MB with a 12-worker gate holding 6,144 MB a second vitest-shaped gate, which the area rule would give 9 of the 12 free cores, gets at most the 5 workers 2,856 MB pays for and is budgeted at that width; the control with M unbounded keeps the area rule's width.
+  const memBudget = { cores: 24, epsilon: 0, maxProcs: 48, memMb: 9_000 };
+  const wideHolder = {
+    gate: cand('wide', { cores: 12, grant: 12, memMb: 12 * ELASTIC_WORKER_MB }),
+    endsAt: 1_000_000,
+  };
+  const vitestShaped = (): Candidate =>
+    cand('suite', {
+      memMb: 2_000,
+      estMs: 600_000,
+      cpuMs: 7_200_000,
+      elastic: {
+        min: 1,
+        max: Number.POSITIVE_INFINITY,
+        workMs: 7_200_000,
+        perCore: 1,
+        measured: true,
+      },
+    });
+  const memLaunch = (budget: CoreBudget): Candidate | undefined =>
+    admit(
+      [vitestShaped()],
+      [wideHolder],
+      { sched: 'cores', jobs: 24, heavyLimit: 5, budget: { ...budget, floor: false } },
+      0
+    ).launch[0];
+  const memFit = Math.floor((memBudget.memMb - 12 * ELASTIC_WORKER_MB) / ELASTIC_WORKER_MB);
+  const bounded = memLaunch(memBudget);
+  const memFree = memLaunch({ ...memBudget, memMb: Number.POSITIVE_INFINITY });
+  table.push(
+    `elastic grant beside a 12-worker gate: M 9,000 MB -> ${bounded?.grant} workers (${bounded?.memMb} MB); M unbounded -> ${memFree?.grant}`
+  );
+  check(
+    bounded !== undefined &&
+      (bounded.grant ?? 0) >= 1 &&
+      (bounded.grant ?? 0) <= memFit &&
+      bounded.memMb >= (bounded.grant ?? 0) * ELASTIC_WORKER_MB &&
+      bounded.memMb <= memBudget.memMb - 12 * ELASTIC_WORKER_MB,
+    `an elastic grant must fit the memory left (${memFit} workers at ${ELASTIC_WORKER_MB} MB) and be budgeted at its width: ${JSON.stringify(bounded)}`
+  );
+  check(
+    (memFree?.grant ?? 0) > memFit,
+    `CONTROL: with M unbounded the same gate must keep a grant past ${memFit}, or the bound above proves nothing: ${JSON.stringify(memFree)}`
+  );
+
+  // PREFLIGHT BEFORE THE LONG PINS (#cd56b23f): under a constrained core budget (2026-12-15's batch ci:quick had 3 of 16 tokens free), a pinned 900 s elastic gate shaped like check:ci-pytest and a 90 s preflight gate (the PREFLIGHT_MAX_GATE_MS ceiling, so past BORROW_WALL_MS and outside the short lane) are ready together. The preflight must start first and settle within PREFLIGHT_TARGET_MS, so a --stop-on-stage-red=preflight red stops the run before the long gate has spent its wall; ordered pinned-first,
+  // the 5-60 s preflight gates started after the 68-minute pytest. CONTROL: with no learned order the same graph runs longest-first, so it is the order, not the budget, that puts the preflight in front.
+  const preCfg = {
+    sched: 'cores' as const,
+    machineCores: 16,
+    jobs: 2,
+    heavyLimit: 2,
+    budget: { cores: 2, epsilon: 0, maxProcs: 8, memMb: 64 * 1024 },
+  };
+  const preGates: SimGate[] = [
+    { id: 'long', cores: 2, wallMs: 900_000, elastic: { min: 2, max: 'all' } },
+    { id: 'pre', cores: 1, wallMs: 90_000 },
+  ];
+  const preOrder: ScheduleOrder = {
+    pinned: new Set(['long']),
+    preflight: ['pre'],
+    value: new Map([
+      ['long', 0],
+      ['pre', 0],
+    ]),
+  };
+  const ranked = simulate(preGates, { ...preCfg, order: preOrder });
+  const rankedPre = ranked.starts.get('pre') ?? Number.POSITIVE_INFINITY;
+  check(
+    rankedPre < (ranked.starts.get('long') ?? 0) &&
+      (ranked.ends.get('pre') ?? Number.POSITIVE_INFINITY) <= 120_000,
+    `a preflight gate must start before a pinned long gate under a constrained budget and settle within 120 s, got pre ${rankedPre} ms, long ${ranked.starts.get('long')} ms`
+  );
+  const unranked = simulate(preGates, preCfg);
+  check(
+    (unranked.starts.get('pre') ?? 0) >= (unranked.ends.get('long') ?? Number.POSITIVE_INFINITY),
+    `CONTROL: with no learned order the long gate runs first and the 90 s gate waits it out, got pre ${unranked.starts.get('pre')} ms, long ends ${unranked.ends.get('long')} ms`
+  );
+
+  // THE SHORT LANE (#78847d7c): a grant is fixed for the life of its process, so an all-core elastic gate that launches into the last free cores keeps them for its whole wall. 2026-12-15's batch ci:quick: check:ci-pytest (min 2, max all) took what three long fixed-width gates left of the run's tokens from 620 s to 4724 s, and almost nothing else started. Here, on 4 cores, a 2000 s one-core gate and an
+  // all-core gate of 10,000 core-s are ready with eight 5 s gates: the short gates must all finish within two minutes, and the run must end no later than the long gates alone allow. CONTROL: the same all-core gate alone still takes every core.
+  const laneCfg = {
+    sched: 'cores' as const,
+    machineCores: 4,
+    jobs: 4,
+    heavyLimit: 4,
+    budget: { cores: 4, epsilon: 0, maxProcs: 16, memMb: 64 * 1024 },
+  };
+  const laneLong: SimGate = {
+    id: 'lane-long',
+    cores: 1,
+    wallMs: 10_000_000,
+    elastic: { min: 2, max: 'all' },
+  };
+  const laneShorts: SimGate[] = Array.from({ length: 8 }, (_, i) => ({
+    id: `lane-short${i}`,
+    cores: 1,
+    wallMs: 5_000,
+  }));
+  const lane = simulate(
+    [laneLong, { id: 'lane-busy', cores: 1, wallMs: 2_000_000 }, ...laneShorts],
+    laneCfg
+  );
+  const shortEnd = Math.max(
+    ...laneShorts.map((g) => lane.ends.get(g.id) ?? Number.POSITIVE_INFINITY)
+  );
+  table.push(
+    `short lane: all-core gate granted ${lane.grants.get('lane-long')} of 4 beside a 2000 s gate, last 5 s gate ends ${(shortEnd / 1000).toFixed(0)} s, makespan ${(lane.makespanMs / 1000).toFixed(0)} s`
+  );
+  check(
+    shortEnd <= 120_000,
+    `the 5 s gates must finish within 120 s beside an all-core gate and a 2000 s gate on 4 cores, got ${shortEnd} ms (all-core grant ${lane.grants.get('lane-long')})`
+  );
+  // No worse than the long gates alone: 10,000 core-s over 3 cores beside the 2000 s gate, then the last core joins only at a new launch, so 10,000 / 3 s is the bound the narrower grant must still meet within 10%.
+  check(
+    lane.makespanMs <= 1.1 * (10_000_000 / 3),
+    `the short lane must not cost the run more than 10% over the long gates' own ${(10_000_000 / 3).toFixed(0)} ms, got ${lane.makespanMs.toFixed(0)} ms`
+  );
+  const alone = simulate([laneLong], laneCfg);
+  check(
+    alone.grants.get('lane-long') === 4,
+    `CONTROL: an all-core gate with nothing else ready must take all 4 cores, got ${alone.grants.get('lane-long')}`
+  );
+
+  // 26. THE ENGINE POLLS THE WALL DEADLINE once per iteration (2026-12-21: the ranking decision spun ~55 min). An expired deadline stops predictMakespan on its first iteration with a SimDeadlineError naming the loop and the simulated moment; the control under a generous deadline returns the makespan it returns with none.
+  const deadlineSpecs: GateSpec[] = syntheticMix().slice(0, 40).map(specOf);
+  const deadlinePlan = {
+    jobs: 22,
+    heavyLimit: 5,
+    durations: new Map(syntheticMix().map((g) => [g.id, g.wallMs])),
+    sched: 'cores' as Sched,
+    budget: P24.budget,
+  };
+  let dlStopped: unknown;
+  try {
+    predictMakespan(
+      deadlineSpecs,
+      deadlinePlan,
+      24,
+      wallDeadline(0, () => 0)
+    );
+  } catch (e) {
+    dlStopped = e;
+  }
+  check(
+    dlStopped instanceof SimDeadlineError &&
+      /engine iteration 0 at simulated 0 ms/.test(dlStopped.where),
+    `an expired deadline must stop the engine on its first iteration naming it, got ${String(dlStopped)}`
+  );
+  const dlFree = predictMakespan(deadlineSpecs, deadlinePlan, 24);
+  const dlBounded = predictMakespan(deadlineSpecs, deadlinePlan, 24, wallDeadline(60_000));
+  check(
+    dlFree.makespanMs > 0 && dlBounded.makespanMs === dlFree.makespanMs,
+    `CONTROL: a generous deadline must not change the makespan, got ${dlBounded.makespanMs} against ${dlFree.makespanMs}`
+  );
+
+  // 27. THE SPIN ITSELF (reproduced 2026-12-22 from recorded ranking inputs: 63 of 150 random 60-130 gate selections of the real lock spun). A lone elastic gate whose floor wants a width the memory budget cannot pay (check:ci-account-backup's shape: 411 cpu-s, 212 s planned, 6.2 GB, M 6.8 GB) is held, nothing runs, and the progress guarantee bounds a held head by `leaseHeldSince` + its planned wall. runPool always passes `leaseHeldSince`; the simulator passed it only under a lease, so the bound restarted every pass and the engine stepped one poll at a time forever. It must end after the bounded hold, as runPool's would; the control with memory to spare runs it at once.
+  const starved: GateSpec = {
+    ...specOf({ id: 'starved', cores: 1, wallMs: 0 }),
+    cores: { min: 1, max: 'all' },
+  };
+  const starvedPlan = (memMb: number) => ({
+    jobs: 22,
+    heavyLimit: 5,
+    durations: new Map([['starved', 211_679]]),
+    sched: 'cores' as Sched,
+    budget: { cores: 22, epsilon: 0.1, maxProcs: 44, memMb },
+    costs: new Map([['starved', { cpuMs: 410_815, wallMs: 200_000, rssMb: 6_182, perCore: 0.97 }]]),
+  });
+  const roomy = predictMakespan([starved], starvedPlan(64_000), 24, wallDeadline(5_000)).makespanMs;
+  let starvedOut: number | string;
+  try {
+    starvedOut = predictMakespan([starved], starvedPlan(6_800), 24, wallDeadline(5_000)).makespanMs;
+  } catch (e) {
+    starvedOut = (e as Error).message;
+  }
+  check(
+    typeof starvedOut === 'number' && starvedOut > roomy && starvedOut <= 3 * roomy,
+    `a lone elastic gate the memory budget starves must end after its bounded hold (more than the unstarved ${roomy} ms, at most three times it), got ${starvedOut}`
+  );
+  check(
+    roomy > 0 && roomy < 211_679,
+    `CONTROL: with memory to spare the same gate starts at once and ends under its planned wall, got ${roomy}`
   );
 
   return { failures, assertions, table };
@@ -1527,7 +1947,25 @@ export async function reclaimLoopSelftest(): Promise<string[]> {
   return failures;
 }
 
-if (isEntryPoint(import.meta.filename)) {
+/** `--replay-ranking <file> [deadline-ms]`: one recorded decision, replayed with its wall time and verdict; exit 1 when it passed the deadline. */
+function replayRanking(file: string, deadlineMs: number): number {
+  const inp = JSON.parse(fs.readFileSync(file, 'utf-8')) as RankingInputs;
+  const started = Date.now();
+  const decision = decideRankingFrom(inp, wallDeadline(deadlineMs));
+  const ms = Date.now() - started;
+  process.stdout.write(
+    `replay: ${inp.graph.length} node(s), M ${inp.plan.budget?.memMb ?? 'unbounded'} MB, C ${inp.plan.budget?.cores ?? inp.plan.jobs}: ${decision.on ? `ranking ON, simulated ${decision.rankedMs} ms against ${decision.baseMs} ms` : `ranking OFF (${decision.reason})`} in ${ms} ms\n`
+  );
+  return !decision.on && /wall deadline/.test(decision.reason) ? 1 : 0;
+}
+
+if (isEntryPoint(import.meta.filename) && process.argv[2] === '--replay-ranking') {
+  const file = process.argv[3];
+  if (file === undefined) {
+    process.stderr.write('usage: sim.ts --replay-ranking <file> [deadline-ms]\n');
+    process.exitCode = 2;
+  } else process.exitCode = replayRanking(file, Number(process.argv[4] ?? 60_000));
+} else if (isEntryPoint(import.meta.filename)) {
   const { failures, assertions, table } = schedulerSelftest();
   // A promise chain, not a top-level await: run.ts imports this file, and a scratch tree with no `"type": "module"` loads it as CJS, where esbuild refuses a top-level await.
   void reclaimLoopSelftest().then((loop) => {

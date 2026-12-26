@@ -440,6 +440,8 @@ def test_r8_4_a_value_error_from_armed_monitors_costs_only_the_interim(sc, monke
     def boom(*_a, **_k):
         raise ValueError("embedded null byte")
 
+    # Since aa62dfb461 `transcript_armed` counts a Monitor's `taskId` as armed, so a Monitor-only transcript is interim before `armed_monitors` is asked; the case plants the shell scan empty to reach the guarded Monitor read this test is about.
+    monkeypatch.setattr(wl_roster, "transcript_armed", lambda *_a, **_k: "")
     monkeypatch.setattr(wl_report, "armed_monitors", boom)
     wl_report.handle_subagent_stop(_stop_event(sc, tx))
     assert _capture_interim(sc) == ""
@@ -454,6 +456,8 @@ def test_r8_4_inverse_any_other_error_from_armed_monitors_surfaces(sc, monkeypat
     def bug(*_a, **_k):
         raise RuntimeError("a bug in the scan")
 
+    # Since aa62dfb461 `transcript_armed` counts a Monitor's `taskId` as armed, so a Monitor-only transcript is interim before `armed_monitors` is asked; the case plants the shell scan empty to reach the guarded Monitor read this test is about.
+    monkeypatch.setattr(wl_roster, "transcript_armed", lambda *_a, **_k: "")
     monkeypatch.setattr(wl_report, "armed_monitors", bug)
     with pytest.raises(RuntimeError):
         wl_report.handle_subagent_stop(_stop_event(sc, tx))

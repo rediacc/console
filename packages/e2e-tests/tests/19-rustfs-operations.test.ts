@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { getOpsManager } from '../src/utils/renet-functions/OpsManager';
 import { log } from '../src/utils/log';
+import { getOpsManager } from '../src/utils/renet-functions/OpsManager';
 
 /**
  * RustFS Operations Tests

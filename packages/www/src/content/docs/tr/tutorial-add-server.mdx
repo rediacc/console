@@ -1,6 +1,6 @@
 ---
 title: "İlk Sunucunuzu Ekleyin"
-description: "İlk sunucunuzu rdc'ye kaydedin, yapılandırın ve rdc + renet mimarisini anlayın."
+description: "İlk sunucunuzu rdc'ye kaydedin, yapılandırın ve rdc'nin sunucudaki Rediacc ajanıyla nasıl çalıştığını öğrenin."
 category: "Tutorials"
 tags:
   - getting-started
@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 3
 language: tr
-sourceHash: "4d5a5d467f554d08"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "9564a3394dd46ae9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,16 +18,16 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # İlk Sunucunuzu Ekleyin
 
-İki araç: dizüstü bilgisayarınızda `rdc`, sunucuda `renet`. Bu, tam olarak Rediacc mimarisidir. Sunucu eklemeden önce bunların nasıl bağlantı kurduğunu görelim.
+İki araç: dizüstü bilgisayarınızda `rdc`, sunucuda Rediacc ajanı. Bu, tam olarak Rediacc mimarisidir. Sunucu eklemeden önce bunların nasıl bağlantı kurduğunu görelim.
 
 ## Neden iki araç?
 
-![rdc on laptop, renet on server, SSH between](/img/tutorials/tutorial-add-server/slide-1.svg)
+![Dizüstü bilgisayarda rdc, sunucuda Rediacc ajanı, arada SSH](/img/tutorials/tutorial-add-server/slide-1.svg)
 
 - **`rdc`**, dizüstü bilgisayarınızdaki CLI aracıdır. Komutları buraya yazarsınız.
-- **`renet`**, sunucudaki orkestratördür. Şifreleme, Docker ve izolasyonu yönetir.
+- **Rediacc ajanı** sunucuda çalışır. Şifreleme, Docker ve izolasyonu üstlenir.
 
-Yerel olarak bir komut çalıştırdığınızda `rdc`, SSH üzerinden bağlanır ve sunucuda `renet`'i çalıştırır. Sunucularınıza hiçbir zaman manuel olarak SSH yapmanız gerekmez. `rdc` bunu sizin için halleder.
+Yerel olarak bir komut çalıştırdığınızda `rdc`, SSH üzerinden bağlanır ve ilgili işlemi sunucuda çalıştırır. Sunucularınıza hiçbir zaman manuel olarak SSH yapmanız gerekmez. `rdc` bunu sizin için halleder.
 
 ## Adım 1: Sunucuyu kaydedin
 

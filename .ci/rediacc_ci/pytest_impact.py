@@ -59,7 +59,7 @@ import os
 import pathlib
 import sys
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
 from rediacc_ci import gitx, paths
@@ -740,6 +740,27 @@ def select(
         digest=digest,
         why={f: selected[f] for f in files},
         smoke_files=sorted(smoke),
+    )
+
+
+def with_files(selection: Selection, files: Iterable[str]) -> Selection:
+    """`selection` plus the test files the last finished red run left unproven, under the same MAX_FRACTION limit. A full selection already holds them."""
+    extra = sorted(set(files) - set(selection.files))
+    if selection.scope != "impact" or not extra:
+        return selection
+    count = len(selection.files) + len(extra)
+    if count > MAX_FRACTION * selection.total:
+        return full(
+            "%d of %d test files selected with the %d the last run left unproven, above %d%%"
+            % (count, selection.total, len(extra), MAX_FRACTION * 100),
+            total=selection.total,
+            digest=selection.digest,
+        )
+    return replace(
+        selection,
+        reason="%s, %d file(s) the last run left unproven" % (selection.reason, len(extra)),
+        files=sorted([*selection.files, *extra]),
+        why={**selection.why, **dict.fromkeys(extra, "unproven in the last finished run")},
     )
 
 

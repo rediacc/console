@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 17
 language: ko
-sourceHash: "c5d5dacea4f54a55"
+sourceHash: "ce0065704f6c7d18"
 sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
 ---
 
@@ -18,7 +18,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # 델타 전송
 
-저장소를 다른 머신으로 두 번 푸시해 보세요. 첫 번째 푸시는 모든 것을 전송합니다. 두 번째 푸시는 변경된 것만 전송합니다. 동일한 명령, 별도의 플래그 없음, 별도의 관리 없음. 그리고 직접 확인할 수 있습니다. 푸시 출력이 정확히 얼마나 전송됐는지 출력하기 때문입니다.
+리포지터리를 다른 머신으로 두 번 푸시해 보세요. 첫 번째 푸시는 모든 것을 전송합니다. 두 번째 푸시는 변경된 것만 전송합니다. 동일한 명령, 별도의 플래그 없음, 별도의 관리 없음. 그리고 직접 확인할 수 있습니다. 푸시 출력이 정확히 얼마나 전송됐는지 출력하기 때문입니다.
 
 ## 바이트가 아닌 블록
 
@@ -46,7 +46,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 <TutorialStep number={4} />
 
-두 머신 모두 동일한 저장소를 가지며, 전체 크기가 아닌 변경분의 비용으로 갱신됩니다. 시간 단위 머신 간 백업이 더 이상 부담스럽지 않습니다.
+두 머신 모두 동일한 리포지터리를 가지며, 전체 크기가 아닌 변경분의 비용으로 갱신됩니다. 시간 단위 머신 간 백업이 더 이상 부담스럽지 않습니다.
 
 > 명시적 제어가 필요하다면? `--delta-base <guid>`로 비교 베이스를 고정하고, `--strategy`로 블록 델타 알고리즘을 선택할 수 있습니다. 기본값이 둘 다 자동으로 처리합니다.
 

@@ -1,74 +1,62 @@
 ---
 title: "NIS2 ja DORA"
-description: "Kuidas Rediacc käsitleb EL-i NIS2 küberturvalisuse direktiivi ja DORA digitaalse tegevuskerksuse nõudeid."
+description: "Kuidas Rediacc käsitleb EL-i NIS2 küberturvalisuse direktiivi ja DORA digitaalse operatiivse vastupidavuse nõudeid."
 category: "Legal"
 tags:
   - compliance
 subcategory: regulations
 order: 8
 language: et
-sourceHash: "9179eb8e594f2ed0"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "8703b08bc5497725"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
-NIS2 ja DORA on EL-i määrused, mis seavad kriitilistele infrastruktuuridele ja finantssektori organisatsioonidele küberturvalisuse ja tegevuskerksuse nõuded. Mõlemad jõustusid 2025. aastal ja kehtivad laialdaselt EL-i tööstusharudes.
+NIS2 ja DORA seavad küberturvalisuse ja operatiivse vastupidavuse nõuded kriitilistele sektoritele ja EL-i finantssektorile. Rediacc pakub tehnilisi kontrolle ja intsidenditõendeid. Põhiüksusena klassifitseerimine, riskihindamised ja esitamised jäävad organisatsioonile.
 
-## NIS2 direktiiv
+## NIS2
 
-Võrgu- ja infoturbe direktiiv 2 (NIS2) kehtestab küberturvalisuse nõuded "olulistele" ja "tähtsatele" üksustele sektorites, mis hõlmavad energeetikat, transporti, tervishoidu, digitaalset infrastruktuuri ja avalikku haldust.
+[Direktiiv (EL) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) katab „olulised“ ja „tähtsad“ üksused.
 
-Täistekst: [Direktiiv (EL) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj)
+| Nõue | Rediacci võimekus |
+|-------------|--------------------|
+| Riskijuhtimine (art. 21) | Hoidlapõhine krüptimine puhkeolekus, hoidlapõhine eraldatus, ainult SSH-masinaligipääs, auditilogi. |
+| Intsidentide käsitlemine (art. 21(2)(b)) | Hoidlapõhised võrguvoo kirjed ja nendel põhinev uurimise ajajoon on tasulistele pakettidele kavas ega ole Rediacci majutatud kontodel veel saadaval. Voogkirjed näitavad mahtu ja sihtkohta, mitte sisu. |
+| Tegevuse jätkuvus (art. 21(2)(c)) | `rdc repo push` ja `rdc repo pull` krüptitud varukoopia sihtkohtadesse ning hargnemised tagasipööramiseks. |
+| Tarneahel (art. 21(2)(d)) | Hoidla andmed jäävad kliendi masinatesse, välja arvatud majutatud varukoopiad ja see, mida [majutatud käsuteenus](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ja AI-vestlus loevad. Majutatud varukoopiaid hoitakse krüptitult Cloudflare'is, mis on USA ettevõte. Rediacci kontoteenus jääb tarnijaks, välja arvatud juhul, kui klient käitab seda ise. Rediacc AI puhul on Anthropic ahelas veel üks tarnija. |
+| Võrguturvalisus (art. 21(2)(e)) | Üks Dockeri deemon ja võrk hoidla kohta. |
+| Krüptimine (art. 21(2)(h)) | Iga hoidla on puhkeolekus krüptitud oma võtmega. Konfiguratsioonisalv on kliendis krüptitud. |
+| Ligipääsukontroll (art. 21(2)(i)) | SSH-võtmed, IP-ga seotud ulatatud API tokenid, valikuline kaheastmeline autentimine. |
+| Intsidendist teatamine (art. 23) | Intsidendi deklareerimine käivitab 24-tunni ja 72-tunni kellad. Lõpparuande kuud arvestatakse teavitusest. |
 
-### NIS2 nõuete kaardistamine
+### Intsidendist teatamine
 
-| NIS2 nõue | Rediacc'i võimekus |
-|-----------------|-------------------|
-| Riskijuhtimise meetmed (Art. 21) | LUKS2 krüptimine puhkeolekus, võrgueraldus hoidla kaupa, ainult SSH-põhine juurdepääs, auditeerimine (üle 70 sündmusetüübi, sealhulgas masina toimingud) |
-| Intsidentide käsitlemine (Art. 21(2)(b)) | Üle 70 sündmusetüübi (autentimine, žetoonid, konfiguratsioon, litsentsid, masina toimingud) pakuvad kohtuekspertiisi rada. Hoidlapõhine eraldus piirab kahjustuse ulatust. |
-| Tegevuse järjepidevus (Art. 21(2)(c)) | `rdc repo push/pull` mitme sihtkoha krüptitud varukoopiaga. CoW-hetktõmmised koheseks tagasipöördumiseks. |
-| Tarneahela turvalisus (Art. 21(2)(d)) | Ise majutamine kõrvaldab SaaS-tarneahela riski. Ükski kolmanda osapoole pilveteenuse pakkuja ei töötle teie andmeid. |
-| Võrguturbe (Art. 21(2)(e)) | Hoidlapõhised Docker-deemonid, iptablesi reeglid, loopback-IP-eraldus (/26 alamvõrgud). |
-| Krüptimine (Art. 21(2)(h)) | LUKS2 AES-256 kohustuslik krüptimine. Null-teadmise konfiguratsioonihoidla AES-256-GCM-iga. |
-| Juurdepääsukontroll (Art. 21(2)(i)) | SSH-võtme autentimine, ulatusega piiratud API-žetoonid IP-sidumisega, kahefaktoriline autentimine (TOTP). |
-| Intsidentidest teatamine, 24-tunnine varajane hoiatus (Art. 23) | Auditlogimine võimaldab kiiret intsidendi tuvastamist ja ulatuse määramist. |
+Intsidendi deklareerimine salvestab teadlikuks saamise hetke ja käivitab sellest kolm kella: 24 tundi varajase hoiatuse jaoks, 72 tundi teavituse jaoks ja üks kalendrikuu pärast teavitust lõpparuande jaoks. Iga etapi allkirjastatud aruanne PDF-i, JSON-i ja STIX 2.1 kujul, väljade vastendusega direktiivile, on kavas ega ole Rediacci majutatud kontodel veel saadaval.
 
-### Tarneahela risk
+See, kas intsident on oluline ja mida CSIRT-ile või pädevale asutusele saadetakse, jääb kliendi hinnangule ja esitamisele. Vaata [Intsidentidele reageerimine](/et/docs/incident-response) ja [Intsidendiaruanded](/et/docs/incident-reports).
 
-Tarneahela turvalisus on NIS2 keskne mure (Art. 21(2)(d)). Organisatsioonid peavad hindama ja haldama IKT-teenuste pakkujate ja tarnijate riske.
+## DORA
 
-Ise majutatud Rediacc eemaldab suurima tarneahela ründepinna: ükski kolmanda osapoole SaaS-teenus ei käitle teie andmeid, ükski pilveteenuse pakkuja ei oma loogilist juurdepääsu teie infrastruktuurile ning ükski jagatud üürnikukeskkond ei loo kokkupuudet teiste klientide turvaolukorraga. SaaS-müüjate lekked on põhjustanud laiahaardelist kahju tuhandetele organisatsioonidele. [Blackbaudi 2020. aasta lunavararünnak avaldas andmeid üle 13 000 klientorganisatsiooni kohta, makstes 49,5 miljonit dollarit kokkulepetes.](https://www.sec.gov/newsroom/press-releases/2023-48)
+[Määrus (EL) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) katab pangad, kindlustajad, investeerimisühingud ja krüptovaraga seotud teenusepakkujad.
 
----
+| Nõue | Rediacci võimekus |
+|-------------|--------------------|
+| IKT riskijuhtimine (art. 6) | Krüptimine, eraldatus, auditilogi ja varukoopia tehnilise kontrollikihina. |
+| Kaitse (art. 9) | Hoidlapõhine krüptimine puhkeolekus, hoidlapõhine eraldatus, ainult SSH-ligipääs. |
+| Tuvastamine (art. 10) | Ebatavalise liikluse anomaaliatuvastajad on kavas ega ole Rediacci majutatud kontodel veel saadaval. Auditilogi toetab kasutaja- ja meeskonnapõhist ülevaatust. |
+| Reageerimine ja taaste (art. 11) | Hargnemised tagasipööramiseks ja taaste testimiseks ning mitme sihtkohaga varukoopia. |
+| Kolmanda osapoole IKT risk (art. 28-30) | Hoidla andmed jäävad asutuse infrastruktuurile, välja arvatud majutatud varukoopiad ja see, mida majutatud käsuteenus ja AI-vestlus loevad. Majutatud varukoopiaid hoitakse krüptitult Cloudflare'is, mis on USA ettevõte. Rediacci kontoteenuse kasutamine võib siiski vajada registreerimist IKT-teenusena. |
+| Vastupidavuse testimine (art. 24-27) | Testi tootmise asemel hargnemise vastu. |
 
-## DORA (digitaalse tegevuskerksuse seadus)
+### Testimine hargnemise vastu
 
-DORA kehtestab EL-i finantssektori IKT-riskijuhtimise, intsidentidest teatamise, kerksuse testimise ja kolmandate osapoolte riskijuhtimise nõuded. See kehtib pankadele, kindlustusseltsidele, investeerimisettevõtetele, krüptovarade teenusepakkujatele ja nende kriitilistele IKT-kolmandate osapoolte pakkujatele.
+1. Hargne tootmishoidla käsuga `rdc repo fork`.
+2. Käivita testid hargnemise vastu.
+3. Kustuta hargnemine käsuga `rdc repo delete name:tag`.
 
-Täistekst: [Määrus (EL) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj)
+Hargnemine on sama masina koopia, mis hoiab tootmisandmeid, seega kehtivad sellele ligipääsukontrollid ja mis tahes puhastus nagu tootmisele.
 
-### DORA nõuete kaardistamine
+## Seotud
 
-| DORA nõue | Rediacc'i võimekus |
-|-----------------|-------------------|
-| IKT-riskijuhtimise raamistik (Art. 6) | Krüptimine, eraldus, auditlogimine ja varukoopia moodustavad tehniliste kontrollide kihi. |
-| Kaitse ja ennetamine (Art. 9) | LUKS2 AES-256 krüptimine puhkeolekus. Võrgueraldus takistab lateraalliikumist. Ainult SSH-põhine juurdepääs. |
-| Tuvastamine (Art. 10) | Üle 70 sündmusetüübi, sealhulgas masina toimingud (hoidla elutsükkel, varukoopia, sünkroonimine, terminal). Haldusarmatuurlaud ja portaal kasutaja- ja meeskonnapõhise filtreerimisega. Masina toimingud ka süsteemilogides sügavama kaitse tagamiseks. |
-| Reageerimine ja taastumine (Art. 11) | CoW-hetktõmmised koheseks tagasipöördumiseks. `rdc repo push/pull` mitme sihtkoha taastumiseks. Hargipõhine katastroofist taastumise testimine. |
-| IKT kolmanda osapoole risk (Art. 28-30) | Ise majutamine kõrvaldab "kriitilise IKT kolmanda osapoole pakkuja" klassifikatsiooni täielikult. |
-| Digitaalse tegevuskerksuse testimine (Art. 24-27) | CoW-kloonimine võimaldab ohupõhist läbitungimistestimist tootmislaadsetes keskkondades ilma andmete avaldumiseta. Klooni, testi, hävita. |
-
-### Kolmanda osapoole IKT-pakkuja risk
-
-DORA kõige koormavamad nõuded puudutavad kriitiliste IKT kolmandate osapoolte pakkujate haldamist (Art. 28-30). Finantsasutused peavad pidama IKT-pakkujate registreid, teostama riskihindamisi, läbirääkima konkreetsete lepingutingimuste üle ja planeerima väljumisstrateegiaid.
-
-Ise majutatud Rediacc väldib seda täielikult. Registreerimiseks, hindamiseks ega jälgimiseks pole ühtegi IKT kolmanda osapoole pakkujat. Finantsasutus kontrollib oma infrastruktuuri otse.
-
-### Kerksuse testimine
-
-DORA nõuab digitaalse tegevuskerksuse testimist, sealhulgas ohupõhist läbitungimistestimist (TLPT) suurte asutuste jaoks (Art. 26). CoW-kloonimine lahendab selle otseselt:
-
-1. Tootmiskeskkonna hargimine (kohene, samal masinal, andmeedastust ei toimu)
-2. Läbitungimistestide läbiviimine hargi vastu
-3. Hargi hävitamine pärast lõpetamist
-
-Tootmist ei puututa kunagi, kuid testkeskkond on täpne koopia. Andmed ei lahku masinast.
+- [Vastavuse ülevaade](/et/docs/legal-overview)
+- [Varunduse sihtkohad](/et/docs/backup-destinations)
+- [Turvaintsidentidele reageerimine](/et/docs/security-incident-response)

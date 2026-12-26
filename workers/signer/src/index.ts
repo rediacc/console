@@ -1,4 +1,5 @@
 import { WorkerEntrypoint } from 'cloudflare:workers';
+import type { CuratedAdvisory } from '@rediacc/shared/advisory';
 import type {
   DelegationCert,
   RepoLicense,
@@ -7,79 +8,53 @@ import type {
   SignedSubscriptionBlob,
   SubscriptionData,
 } from '@rediacc/shared/subscription';
-import { CryptoService } from '../../../private/account/src/services/crypto.service.js';
 import {
-  createLicenseSigner,
-  d1CertificateAudit,
-  d1ControlScope,
-  d1SharedScope,
-  parseSignerCaller,
-  type SignerCaller,
-  type LicenseSigner as SignerService,
-  type SignResult,
+  certifyExecutorKey,
+  type ExecutorCertResult,
+  executorCertRootFromEnv,
+} from '../../../private/account/src/services/executor-cert.service.js';
+import type {
+  AdvisorySignature,
+  SignedVscodeToken,
+  SignerCaller,
+  SignerProbe,
+  LicenseSigner as SignerService,
+  SignOptions,
+  SignResult,
+  VscodeTokenClaims,
 } from '../../../private/account/src/services/license-signer.service.js';
+import {
+  d1ControlScope,
+  parseSignerCaller,
+} from '../../../private/account/src/services/license-signer.service.js';
+import {
+  createSignerFromEnv,
+  type SignerWorkerEnv,
+} from '../../../private/account/src/services/preview-signer.service.js';
 
 /**
  * The regional licence signer, `signer-<region>` and `signer-bench-<region>` (agent/plans/PLAN-enterprise-isolation.md, Design "Signers"). It has no route, no workers.dev host and no preview URL: it is reached only through a service binding that names the `LicenseSigner` entrypoint, and the default fetch answers 404 to anything else.
  *
- * The caller's identity is the binding's deploy-time props, `{ tier: 'shared', region }` or `{ tier: 'enterprise', companyId, region }`, read from `ctx.props` and never from an argument, so a caller's Worker code cannot claim another identity. Four RPC methods: `probe()` reports the region, the public key id and the caller identity the props carry, and signs nothing; `signRepoLicense`, `signSubscriptionBlob` and `signDelegationCert` check the request against the caller's scope and answer `{ ok: true, signed }` or `{ ok: false, reason }` with a `SIGNER_*` code. The scope rules live in private/account/src/services/license-signer.service.ts and are not repeated here.
+ * The caller's identity is the binding's deploy-time props, `{ tier: 'shared', region }`, `{ tier: 'enterprise', companyId, region, hosts }` or, on a preview's own signer, `{ tier: 'preview', name, host, region }`, read from `ctx.props` and never from an argument, so a caller's Worker code cannot claim another identity. Seven RPC methods: `probe()` reports the region, the public key id and the caller identity the props carry, and signs nothing; `signRepoLicense`, `signSubscriptionBlob`, `signDelegationCert`, `signVscodeToken`, `signAdvisory` and `certifyExecutorKey` check the request against the caller's scope and answer `{ ok: true, signed }` or `{ ok: false, reason }` with a `SIGNER_*` code. The scope rules live in private/account/src/services/license-signer.service.ts and are not repeated here.
  *
- * Bindings (workers/signer/wrangler.template.toml, rendered by .ci/rediacc_ci/deploy/deploy_signer.py): `CONTROL`, the region's control database; `SHARED`, the region's `account-<r>` database, read only; the `REGION` and `SHARED_HOSTS` vars; and the secrets `ACCOUNT_ED25519_PRIVATE_KEY` and `ACCOUNT_ED25519_PUBLIC_KEY`. No value of either secret is logged, returned or put in an error: an unexpected failure is logged by its error name alone and rejects with `SIGNER_UNAVAILABLE`.
+ * Signature algorithms (agent/plans/PLAN-post-quantum.md S6, cutover steps 2 to 6): a mode's env may hold an ML-DSA-65 seed beside its Ed25519 key (`ACCOUNT_MLDSA65_SEED`, `DELEGATED_MLDSA65_SEED`). Every signing RPC but `signVscodeToken` and `certifyExecutorKey` takes an optional last argument `{ alg: 'Ed25519' | 'ML-DSA-65' }`, Ed25519 when absent (`certifyExecutorKey` has no argument: its certificate algorithm follows the executor root the env holds); a signer without the named key answers SIGNER_ALG_UNAVAILABLE. `probe()` reports `mldsaPublicKeyId`, null until the seed is bound.
+ *
+ * Two modes, chosen by which private key the env holds (`signerKeyMode`): `ACCOUNT_ED25519_PRIVATE_KEY` is the master mode above (workers/signer/wrangler.template.toml, rendered by .ci/rediacc_ci/deploy/deploy_signer.py: `CONTROL`, the region's control database; `SHARED`, the region's `account-<r>` database, read only; the `REGION` and `SHARED_HOSTS` vars; the key pair as secrets). `DELEGATED_PRIVATE_KEY` is a preview's own `<name>-signer` (workers/signer/wrangler.preview.template.toml, rendered by .ci/rediacc_ci/deploy/preview_signer.py): no `CONTROL`, `SHARED` is the preview's database, and the `CENTRAL_SIGNER` binding supplies a delegation certificate per preview subscription that every repo licence embeds (agent/plans/PLAN-preview-signer.md S2, D2, D4). A Worker holding both private keys, or neither, builds no signer and answers every call `SIGNER_UNAVAILABLE`. No secret value is logged, returned or put in an error: an unexpected failure is logged by its error name alone and rejects with `SIGNER_UNAVAILABLE`.
  */
 
-interface Env {
-  CONTROL: D1Database;
-  SHARED: D1Database;
-  REGION?: string;
-  /** Comma-separated hosts a shared caller's renewalUrl may name; unset means `<REGION>.rediacc.cloud`. */
-  SHARED_HOSTS?: string;
-  ACCOUNT_ED25519_PRIVATE_KEY?: string;
-  ACCOUNT_ED25519_PUBLIC_KEY?: string;
-}
+/** Both modes bind the same entrypoint: the env type and the construction live with the service (private/account/src/services/preview-signer.service.ts). A master signer also holds its region's executor-certificate root (docs/DESIGN-EXECUTOR-SIGNER.md). */
+type Env = SignerWorkerEnv & {
+  /** Master mode: the region's executor-certificate root, base64 PKCS8 Ed25519, from bws `EXECUTOR_CERT_ROOT_<REGION>`. */
+  EXECUTOR_CERT_ROOT?: string;
+  /** Master mode: the region's ML-DSA-65 executor-certificate root seed (base64, 32 bytes); signs in preference to `EXECUTOR_CERT_ROOT` when set. A secret name only: the value comes from the store. */
+  EXECUTOR_CERT_ROOT_MLDSA65_SEED?: string;
+};
 
 /** The one rejection an RPC caller sees for anything but a scope refusal. */
 const SIGNER_UNAVAILABLE = 'SIGNER_UNAVAILABLE';
 
-/** Key import is per isolate; a failed import is not cached, so the next call retries it. */
-let cryptoReady: Promise<CryptoService> | null = null;
-
-function signingKey(env: Env): Promise<CryptoService> {
-  if (!cryptoReady) {
-    const privateKey = env.ACCOUNT_ED25519_PRIVATE_KEY;
-    const publicKey = env.ACCOUNT_ED25519_PUBLIC_KEY;
-    if (!privateKey || !publicKey) return Promise.reject(new Error('SIGNER_KEY_UNSET'));
-    const service = new CryptoService();
-    cryptoReady = service.init(privateKey, publicKey).then(
-      () => service,
-      (error: unknown) => {
-        cryptoReady = null;
-        throw error;
-      }
-    );
-  }
-  return cryptoReady;
-}
-
-function sharedHosts(env: Env): string[] | undefined {
-  const hosts = (env.SHARED_HOSTS ?? '')
-    .split(',')
-    .map((h) => h.trim())
-    .filter((h) => h !== '');
-  return hosts.length > 0 ? hosts : undefined;
-}
-
-async function signer(env: Env): Promise<SignerService> {
-  if (!env.REGION) throw new Error('SIGNER_REGION_UNSET');
-  const now = () => new Date();
-  return createLicenseSigner({
-    region: env.REGION,
-    crypto: await signingKey(env),
-    now,
-    control: d1ControlScope(env.CONTROL, now),
-    shared: d1SharedScope(env.SHARED),
-    audit: d1CertificateAudit(env.CONTROL, `signer-${env.REGION}`, now),
-    sharedHosts: sharedHosts(env),
-  });
+function signer(env: Env): Promise<SignerService> {
+  return createSignerFromEnv(env);
 }
 
 /** Run one RPC; any thrown error is logged by name only and replaced by SIGNER_UNAVAILABLE. */
@@ -116,28 +91,74 @@ function signAs<T>(
 
 export class LicenseSigner extends WorkerEntrypoint<Env, unknown> {
   /** Signs nothing. `caller` is the binding props this signer sees, so a caller can prove its deploy-time identity (live box V1): the Cloudflare API does not return a service binding's props. */
-  probe(): Promise<{ region: string; publicKeyId: string; caller: SignerCaller | null }> {
+  probe(): Promise<SignerProbe & { caller: SignerCaller | null }> {
     return guarded('probe', async () => ({
       ...(await (await signer(this.env)).probe()),
       caller: parseSignerCaller(this.ctx.props),
     }));
   }
 
-  signRepoLicense(license: RepoLicense): Promise<SignResult<SignedRepoLicense>> {
+  signRepoLicense(
+    license: RepoLicense,
+    options?: SignOptions
+  ): Promise<SignResult<SignedRepoLicense>> {
     return signAs(this.env, this.ctx.props, 'signRepoLicense', (s, caller) =>
-      s.signRepoLicense(caller, license)
+      s.signRepoLicense(caller, license, options)
     );
   }
 
-  signSubscriptionBlob(data: SubscriptionData): Promise<SignResult<SignedSubscriptionBlob>> {
+  signSubscriptionBlob(
+    data: SubscriptionData,
+    options?: SignOptions
+  ): Promise<SignResult<SignedSubscriptionBlob>> {
     return signAs(this.env, this.ctx.props, 'signSubscriptionBlob', (s, caller) =>
-      s.signSubscriptionBlob(caller, data)
+      s.signSubscriptionBlob(caller, data, options)
     );
   }
 
-  signDelegationCert(cert: DelegationCert): Promise<SignResult<SignedDelegationCert>> {
+  signDelegationCert(
+    cert: DelegationCert,
+    options?: SignOptions
+  ): Promise<SignResult<SignedDelegationCert>> {
     return signAs(this.env, this.ctx.props, 'signDelegationCert', (s, caller) =>
-      s.signDelegationCert(caller, cert)
+      s.signDelegationCert(caller, cert, options)
+    );
+  }
+
+  /** An editor token for the VS Code browser gate (agent/plans/PLAN-vscode-browser-exposure.md); its scope check is its own, on `sub` alone. */
+  signVscodeToken(claims: VscodeTokenClaims): Promise<SignResult<SignedVscodeToken>> {
+    return signAs(this.env, this.ctx.props, 'signVscodeToken', (s, caller) =>
+      s.signVscodeToken(caller, claims)
+    );
+  }
+
+  /**
+   * A company executor key's certificate (docs/DESIGN-EXECUTOR-SIGNER.md): an `enterprise` caller only, for exactly the `companyId`, `region` and `hosts` its binding props name, under this region's root. The scope rules live in private/account/src/services/executor-cert.service.ts.
+   */
+  certifyExecutorKey(publicKeySpki: string): Promise<ExecutorCertResult> {
+    return guarded('certifyExecutorKey', async () => {
+      const control = this.env.CONTROL;
+      if (!control) return { ok: false, reason: 'SIGNER_TIER_FORBIDDEN' } as const;
+      return certifyExecutorKey(
+        {
+          region: this.env.REGION ?? '',
+          root: await executorCertRootFromEnv(this.env),
+          control: d1ControlScope(control, () => new Date()),
+          now: () => Date.now(),
+        },
+        this.ctx.props,
+        publicKeySpki
+      );
+    });
+  }
+
+  /** A curated advisory's feed signature (PLAN-ai-security-fixes-mobile Design F6): a shared caller of a master signer only. */
+  signAdvisory(
+    advisory: CuratedAdvisory,
+    options?: SignOptions
+  ): Promise<SignResult<AdvisorySignature>> {
+    return signAs(this.env, this.ctx.props, 'signAdvisory', (s, caller) =>
+      s.signAdvisory(caller, advisory, options)
     );
   }
 }

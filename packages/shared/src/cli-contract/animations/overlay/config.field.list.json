@@ -1,0 +1,45 @@
+{
+  "command": "config field list",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "list-fields",
+      "titleKey": "console.animations.cmd.config-field-list.steps.list-fields.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "sensitiveOnly": {
+      "from": "args",
+      "path": "sensitive",
+      "required": false
+    },
+    "fields": {
+      "from": "output",
+      "path": "[].pointer",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.config-field-list.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.config-field-list.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": ["Reads the built-in sensitivity registry, not the config file; no step events."],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/config/field.ts:262",
+      "packages/cli/src/commands/config/field.ts:269"
+    ]
+  }
+}

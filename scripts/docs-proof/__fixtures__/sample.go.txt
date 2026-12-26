@@ -1,0 +1,21 @@
+package p
+
+// Greet says hi.
+func Greet(name string) string {
+	// inner
+	return "hi // not a comment " + name /* c */
+}
+
+type Store struct {
+	Count int
+}
+
+func (s *Store) Bump(by int) int {
+	s.Count += by
+	return s.Count
+}
+
+const (
+	A = 1
+	B = "x"
+)

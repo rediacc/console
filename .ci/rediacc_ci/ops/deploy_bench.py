@@ -1,14 +1,16 @@
 """Port of the retired bash deploy script (293 lines): deploy the account worker to a regional bench (`bench-eu.rediacc.cloud` for the default `--region eu`).
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench [--region <eu|us|asia|all>]
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench [--region <eu|us|asia|all>] [--drill-forensics-partial]
 
 ONE BENCH PER REGION (agent/plans/PLAN-multi-region-bench.md W3). `--region` picks the regions.json row whose `bench` object names the host, Worker, config (`wrangler.bench-eu.toml` for eu, `wrangler.bench-<region>.toml` for the others), signer and control database; `--region all` deploys every row marked `deployable`, in file order, and names each one it skips. A region marked not deployable is refused before anything runs, because its config still carries the placeholder database id. The deploy record is `.ci/cache/live-deploys/bench-<region>.json`; the signer step ensures and deploys THAT region's signer and control database only. `--region eu` is the default and behaves as it always did, with one exception: it no longer deploys `signer-bench-us` (that signer deploys with the us bench).
 
-Bench is the internal "real Cloudflare D1" environment, deliberately NOT wired into CI or CD: a deploy is an operator running this by hand. The steps are the bash's, in order: re-exec under the `deploy-bench-<region>` Bitwarden profile (`rediacc_ci.core.bws_env exec`), resolve Cloudflare auth (`cf_auth`), preflight (`bench_preflight`: lockfile and R2 bucket), build the account portal SPA with the bench Turnstile sitekey, apply D1 migrations to the config's DB binding (`account-bench` for eu), `wrangler deploy --config wrangler.bench-eu.toml`, run `./run.sh rotation check --for=bench`, then push the worker secrets with `wrangler secret bulk`.
+Bench is the internal "real Cloudflare D1" environment, deliberately NOT wired into CI or CD: a deploy is an operator running this by hand. The steps are the bash's, in order: re-exec under the `deploy-bench-<region>` Bitwarden profile (`rediacc_ci.core.bws_env exec`), resolve Cloudflare auth (`cf_auth`), preflight (`bench_preflight`: lockfile and R2 bucket), build the account portal SPA with the bench Turnstile sitekey, apply D1 migrations to the config's DB binding (`account-bench` for eu), `wrangler deploy --config wrangler.bench-eu.toml`, run `rotation check --for=bench` directly from private/account (not through the `rotation` profile), then push the worker secrets with `wrangler secret bulk`.
 
 THE ROTATION CHECK ALWAYS COMPARES, AND ANYTHING BUT "IN SYNC" REFUSES THE PUSH (operator ruling 2026-10-13). The check reads the observability host's OTLP basicauth user names over plain OpenSSH, through `private/account/scripts/rotation/lib/observability-reader.ts`, with the three `OBS_READER_SSH_*` values this profile binds: the base64 of the machine's existing private key, the pinned known_hosts lines and `user@host[:port]`. No `rdc` login is involved. Exit 1 is drift; exit 2 is a credential that could not be read, which is reported as such with its cause and refuses the push as well, because an unread value is an uncompared one.
 
-Resources (eu): D1 `account-bench`, R2 `configs-bench`, worker `account-bench`, domain `bench-eu.rediacc.cloud` (`bench.rediacc.cloud` is routed beside it until PLAN-multi-region-bench M4); the other regions' names are in their regions.json `bench` object. The cleanup of the Cloudflare token runs on every way out, a supplied `CF_MANAGEMENT_TOKEN` included, as in the bash.
+A PARTIAL WIPE REFUSES THE DEPLOY (PR-TASK a43284ad). While `bench-<region>-partial-wipe.json` exists (reset_bench writes it before it wipes anything and removes it only after the whole wipe and `config_blob_audit` passed) every form of this run exits 2 before any credential, naming the marker and the audit command; the D1 bookmark printed before the migrations is then not printed as a restore either. A restore hint always names `config_blob_audit` as the step after the restore, because R2 keeps no history: on 2026-11-27 a restore re-attached 585 rows to objects a killed wipe had deleted.
+
+Resources (eu): D1 `account-bench`, R2 `configs-bench`, worker `account-bench`, domain `bench-eu.rediacc.cloud`; the other regions' names are in their regions.json `bench` object. The cleanup of the Cloudflare token runs on every way out, a supplied `CF_MANAGEMENT_TOKEN` included, as in the bash.
 
 RULE T: WHERE THIS DELIBERATELY DIFFERS FROM THE BASH (each pinned by a test in `tests/test_ops_deploy_bench.py` that fails on the bash behaviour).
 
@@ -28,6 +30,8 @@ RULE T: WHERE THIS DELIBERATELY DIFFERS FROM THE BASH (each pinned by a test in 
 
   11. A DEPLOY FROM A CLEAN BENCH REPEATS (finding 87f7acb9, `tests/test_deploy_bench_repeatability.py`). `_ensure_signers` creates the control databases (`control_db ensure --bench`) and deploys the region's own signer, `signer-bench-eu` for the default run and `signer-bench-<region>` otherwise (under the deploy-signer profile, which binds the private key) before the migrations, since Cloudflare refuses the account deploy with error 10143 while the `LICENSE_SIGNER` target Worker is missing. `_remove_retired_secrets` deletes a leftover `ACCOUNT_ED25519_PRIVATE_KEY` from `account-bench` (the listed names are read first, nothing else is deleted), because `requireSignerOnly` makes a Worker holding it answer 500. `smoke` then GETs `/account/api/v1/.well-known/server-info` and a last status other than 200 exits 1 naming it, so a Worker serving 500 is never a green deploy.
 
+  12. THE FORENSICS HALF-CONFIG DRILL IS ONE NAMED SWITCH (`--drill-forensics-partial`, PLAN-account-api-health.md L1). A real deploy refuses a partly set `ACCOUNT_FORENSICS_S3_*` triple, since the Worker's `forensicsStoreFromEnv` throws on it and every `/account/api/v1/*` request then answers 500; the box proves that answer (`edge_region_smoke --origin` exits 1, the emergency mail goes out) and needs bench in exactly that state. The switch admits the half-set triple and pushes it as it stands: the names the environment holds are pushed, the rest go empty, and a triple with all three set is refused as not the case being drilled. With none exported it pushes ONE real bound, non-secret value, the bench R2 endpoint (`ACCOUNT_BACKUP_S3_ENDPOINT`, already bound by the profile), as the forensics endpoint and leaves the key pair empty, so no secret value is invented (the bucket var alone would not do: the Worker counts only the three secrets, and with none set it answers as "forensics off"). Because the drilled Worker answers 500 by design, the drill deploy runs neither the smoke nor the root seed and still records the live version. It is valid for one bench region (`--region eu|us|asia`, never `all`, a production region id or an unknown name) and for the deploy form only, and it refuses before any profile bind or remote write. The way back is the same command without the switch: the default path pushes the triple empty (`python3 -m rediacc_ci.ops.deploy_bench --region <r>`), after which the smoke is green.
+
 THE SECRET VALUES ARE READ BY NAME FROM THE ENVIRONMENT, as the bash read them, and are never logged; the `OBS_OTLP_CREDENTIALS` validity probe reports only that the value is not a JSON {user, pass} object, never the value.
 """
 
@@ -38,6 +42,7 @@ import dataclasses
 import functools
 import json
 import os
+import pathlib
 import re
 import shutil
 import string
@@ -50,21 +55,30 @@ from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 from rediacc_ci import log, paths
-from rediacc_ci.core import resource_lock, wrangler
+from rediacc_ci.core import bws_env, resource_lock, wrangler
 from rediacc_ci.deploy import (
+    account_api_smoke,
+    account_secret_set,
     deploy_account,
     deploy_record,
     deploy_signer,
+    migration_guard,
     set_account_worker_secrets,
 )
 from rediacc_ci.enterprise import control_db
-from rediacc_ci.ops import bench_access, bench_preflight, cf_auth, push_backup_credentials
-from rediacc_ci.proof import receipt
+from rediacc_ci.ops import (
+    bench_access,
+    bench_preflight,
+    cf_auth,
+    config_blob_audit,
+    push_backup_credentials,
+)
+from rediacc_ci.proof import live_tier, receipt
+from rediacc_ci.proof import surfaces as proof_surfaces
 from rediacc_ci.well_known import BENCH_ORIGIN, CONTACT_EMAIL, INFRA_DOMAIN, PRODUCT_DOMAIN
 
 if TYPE_CHECKING:
-    import pathlib
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
 
 BENCH_HOST = BENCH_ORIGIN.removeprefix("https://")
 
@@ -144,6 +158,13 @@ Usage:
   deploy_bench --seed-root  only seed the root user (idempotent)
   deploy_bench --set-root-password
                             set BENCH_ROOT_PASSWORD on the existing root user (reset flow)
+  deploy_bench --strict     deploy, refusing (not only warning) when a pending
+                            migration's `-- requires:` plan box is still open
+  deploy_bench --drill-forensics-partial
+                            deploy with a half-set ACCOUNT_FORENSICS_S3_* triple on
+                            purpose, so the Worker answers 500 (account-api-health L1
+                            drill); one bench region only, no smoke and no seed. Redeploy
+                            without it to restore
 
 Every form takes --region <eu|us|asia> (default eu). --region all (deploy only)
 deploys every region marked deployable in regions.json.
@@ -152,8 +173,8 @@ bench is IP-restricted (rediacc_ci.ops.bench_access): a 403 from bench means
 run PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access add-current first.
 
 Credentials come from the deploy-bench-<region> Bitwarden profile; see
-.ci/config/secret-supply.json. Cloudflare auth: CF_MANAGEMENT_TOKEN, or
-CF_GLOBAL_API_KEY + CF_EMAIL, or an interactive prompt.
+.ci/config/secret-supply.json. Cloudflare auth: CF_JOB_TOKEN (stored, never
+deleted), CF_MANAGEMENT_TOKEN, or CF_GLOBAL_API_KEY + CF_EMAIL, or an interactive prompt.
 """
 )
 
@@ -213,6 +234,63 @@ def _backup_values() -> tuple[str, str, str]:
     return endpoint, key_id, secret
 
 
+FORENSICS_NAMES = (
+    "ACCOUNT_FORENSICS_S3_ENDPOINT",
+    "ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID",
+    "ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY",
+)
+
+
+DRILL_FORENSICS_PARTIAL = "--drill-forensics-partial"
+
+
+def drill_forensics_refusal(region: str, root=None) -> str:
+    """The empty string when REGION is one bench region the forensics half-config drill may break (a regions.json row with a bench object), else the refusal text naming the switch. `all`, a production region id and an unknown name are refused, because the switch deliberately leaves a Worker answering 500."""
+    if region in bench_preflight.bench_regions(root):
+        return ""
+    return (
+        "%s applies to one bench region (--region %s), not %r: it leaves the Worker answering 500 "
+        "on purpose, so it names the bench it may break"
+        % (DRILL_FORENSICS_PARTIAL, "|".join(bench_preflight.bench_regions(root)), region)
+    )
+
+
+def _forensics_values(drill_endpoint: str | None = None) -> tuple[str, str, str]:
+    """The endpoint, key id and secret of the bench forensics bucket (PLAN-forensics-shipping FS12), read by these names. All three empty is valid: the Worker answers 503 FORENSICS_NOT_CONFIGURED until the profile binds them. The bucket and region are not secrets: the bench configs declare them as [vars] (the bucket is the `forensicsR2` name of the region's bench row), and the env schema refuses the secrets without the bucket, never the bucket without the secrets. A partly set triple is a DeployError, since the Worker throws on a half-configured store.
+
+    `drill_endpoint` is a string only under `--drill-forensics-partial` (module docstring item 12): the half-set triple is then admitted as it stands, an all-empty triple takes `drill_endpoint` (a real bound, non-secret value) as its endpoint and nothing else, and an all-set triple is refused as not the case being drilled."""
+    values = (
+        os.environ.get("ACCOUNT_FORENSICS_S3_ENDPOINT") or "",
+        os.environ.get("ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID") or "",
+        os.environ.get("ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY") or "",
+    )
+    if drill_endpoint is not None:
+        if all(values):
+            raise DeployError(
+                "%s: the forensics triple is fully set, which is not a half-set triple; deploy "
+                "without the switch, or leave at least one of %s unset"
+                % (DRILL_FORENSICS_PARTIAL, ", ".join(FORENSICS_NAMES))
+            )
+        if not any(values):
+            values = (drill_endpoint, "", "")
+        log.warn(
+            "%s: pushing the half-set forensics triple (%s set); the Worker will answer 500 on "
+            "every /account/api/v1 route until bench is deployed again without the switch"
+            % (
+                DRILL_FORENSICS_PARTIAL,
+                ", ".join(n for n, v in zip(FORENSICS_NAMES, values, strict=True) if v),
+            )
+        )
+        return values[0], values[1], values[2]
+    if any(values) and not all(values):
+        unset = [n for n, v in zip(FORENSICS_NAMES, values, strict=True) if not v]
+        raise DeployError(
+            "the bench forensics store is half configured, %s unset: bind all three names "
+            "in the deploy-bench-<region> profile or none of them" % ", ".join(unset)
+        )
+    return values[0], values[1], values[2]
+
+
 def bench_bucket(region: str = DEFAULT_REGION) -> str:
     """The bench backup bucket, read from the BACKUP_BUCKET binding in the region's bench config, the bucket the Worker reads and sweeps. An exported ACCOUNT_BACKUP_S3_BUCKET that differs from it, or a config with no such binding, is a DeployError."""
     return bench_backup_binding(region)[0]
@@ -260,37 +338,28 @@ def otlp_credentials_valid(value: str) -> bool:
     )
 
 
-TEST_KEY_PREFIXES = ("sk_test_", "rk_test_")
+def _meets_account_secret_set(
+    build: Callable[..., dict[str, str]],
+) -> Callable[..., dict[str, str]]:
+    """The account Worker's secret set has one home (`account_secret_set`): a key the shared pusher gained and the bench payload lacks refuses the deploy instead of being left off bench. A decorator, so the payload stays the one literal dict the region-consistency extractor reads."""
+
+    @functools.wraps(build)
+    def checked(*args: object, **kwargs: object) -> dict[str, str]:
+        payload = build(*args, **kwargs)
+        try:
+            account_secret_set.check("bench", list(payload))
+        except account_secret_set.SecretSetError as exc:
+            raise DeployError(str(exc)) from None
+        return payload
+
+    return checked
 
 
-def stripe_pair() -> tuple[str, str]:
-    """The (secret key, webhook secret) bound as the bench Worker's STRIPE_SANDBOX_* pair, or ("", "") when the pair is absent.
-
-    The deploy-bench-<region> profile binds STRIPE_SANDBOX_SECRET_KEY and STRIPE_SANDBOX_WEBHOOK_SECRET under their own names, the ones the account app reads as its sandbox pair, so bench never presents itself as live billing. A key without a test prefix is refused by name and no value is ever printed. One half without the other is refused too, since a key with no webhook secret (or the reverse) would boot a half-working billing path.
-    """
-    key = os.environ.get("STRIPE_SANDBOX_SECRET_KEY") or ""
-    hook = os.environ.get("STRIPE_SANDBOX_WEBHOOK_SECRET") or ""
-    if not key and not hook:
-        print("Stripe sandbox pair absent: bench keeps the Stripe secrets blank")
-        return "", ""
-    if not key or not hook:
-        missing = "STRIPE_SANDBOX_WEBHOOK_SECRET" if key else "STRIPE_SANDBOX_SECRET_KEY"
-        raise DeployError(
-            "the Stripe sandbox pair is half-set (%s is empty): set both or neither" % missing
-        )
-    if not key.startswith(TEST_KEY_PREFIXES):
-        raise DeployError(
-            "STRIPE_SANDBOX_SECRET_KEY is not a Stripe test key (expected the sk_test_ or rk_test_ "
-            "prefix): bench never takes a live key"
-        )
-    print(
-        "Stripe sandbox pair bound as the bench Worker's STRIPE_SANDBOX_SECRET_KEY / STRIPE_SANDBOX_WEBHOOK_SECRET"
-    )
-    return key, hook
-
-
-def secrets_payload(region: str = DEFAULT_REGION) -> dict[str, str]:
-    """The `wrangler secret bulk` body, keys in the order the bash emitted them. Raises DeployError on a missing or empty required value. Only the backup bucket and its endpoint follow REGION; every other value is the profile's."""
+@_meets_account_secret_set
+def secrets_payload(
+    region: str = DEFAULT_REGION, drill_forensics_partial: bool = False
+) -> dict[str, str]:
+    """The `wrangler secret bulk` body, keys in the order the bash emitted them. Raises DeployError on a missing or empty required value. Only the backup bucket and its endpoint follow REGION; every other value is the profile's. DRILL_FORENSICS_PARTIAL admits a half-set forensics triple (module docstring item 12) and nothing else."""
     signing = {
         "ACCOUNT_ED25519_PUBLIC_KEY": os.environ.get("ACCOUNT_ED25519_PUBLIC_KEY") or "",
         "ACCOUNT_X25519_PRIVATE_KEY": os.environ.get("ACCOUNT_X25519_PRIVATE_KEY") or "",
@@ -298,12 +367,19 @@ def secrets_payload(region: str = DEFAULT_REGION) -> dict[str, str]:
         "ACCOUNT_SERVER_API_KEY": os.environ.get("ACCOUNT_SERVER_API_KEY") or "",
         "ACCOUNT_JWT_SECRET": os.environ.get("ACCOUNT_JWT_SECRET") or "",
         "FREE_LICENSE_HMAC_KEY": os.environ.get("FREE_LICENSE_HMAC_KEY") or "",
+        # The HMAC key of the executor route's free-budget customerKey (agent/plans/PLAN-sma-executor-cost.md Design 5); unset, a free-eligible org's executor route is refused.
+        "FREE_BUDGET_KEY": os.environ.get("FREE_BUDGET_KEY") or "",
         # The Analytics Engine read token the portal's telemetry reads use (agent/plans/PLAN-d1-scaling.md W2).
         "ACCOUNT_AE_READ_TOKEN": os.environ.get("ACCOUNT_AE_READ_TOKEN") or "",
+        # The AI Gateway logs-read token the nightly AI credit reconcile calls Cloudflare with (agent/plans/PLAN-console-ai-credits.md D8). Empty refuses the whole push below, like every signing value, not only the reconcile.
+        "AI_GATEWAY_LOGS_TOKEN": os.environ.get("AI_GATEWAY_LOGS_TOKEN") or "",
         # Layer 3 of the config store; the deploy-bench-<region> profile binds the bench-only vault entry under this name (agent/plans/PLAN-config-server-key.md K2).
         "ACCOUNT_CONFIG_SERVER_KEY": os.environ.get("ACCOUNT_CONFIG_SERVER_KEY") or "",
         # Seals customer backup store credentials; the deploy-bench-<region> profile binds the bench-only vault entry under this name.
         "ACCOUNT_BACKUP_STORE_KEK": os.environ.get("ACCOUNT_BACKUP_STORE_KEK") or "",
+        # The report signing pair (FR12); the deploy-bench-<region> profile binds the bench entries `REPORT_ED25519_{PRIVATE,PUBLIC}_KEY_BENCH` under these names.
+        "REPORT_ED25519_PRIVATE_KEY": os.environ.get("REPORT_ED25519_PRIVATE_KEY") or "",
+        "REPORT_ED25519_PUBLIC_KEY": os.environ.get("REPORT_ED25519_PUBLIC_KEY") or "",
     }
     for name, value in signing.items():
         if not value:
@@ -316,7 +392,9 @@ def secrets_payload(region: str = DEFAULT_REGION) -> dict[str, str]:
     )
     endpoint, backup_key, backup_secret = _backup_values()
     backup_bucket, backup_jurisdiction = bench_backup_binding(region)
-    stripe_key, stripe_hook = stripe_pair()
+    forensics_endpoint, forensics_key, forensics_secret = _forensics_values(
+        endpoint if drill_forensics_partial else None
+    )
     otlp = os.environ.get("OBS_OTLP_CREDENTIALS") or ""
     require_nonempty("OBS_OTLP_CREDENTIALS", otlp)
     if not otlp_credentials_valid(otlp):
@@ -331,16 +409,15 @@ def secrets_payload(region: str = DEFAULT_REGION) -> dict[str, str]:
         "ACCOUNT_SERVER_API_KEY": signing["ACCOUNT_SERVER_API_KEY"],
         "ACCOUNT_JWT_SECRET": signing["ACCOUNT_JWT_SECRET"],
         "FREE_LICENSE_HMAC_KEY": signing["FREE_LICENSE_HMAC_KEY"],
+        "FREE_BUDGET_KEY": signing["FREE_BUDGET_KEY"],
         "ACCOUNT_AE_READ_TOKEN": signing["ACCOUNT_AE_READ_TOKEN"],
+        "AI_GATEWAY_LOGS_TOKEN": signing["AI_GATEWAY_LOGS_TOKEN"],
         # The account whose Analytics Engine datasets the SQL API reads; every regional Worker gets it from the pusher.
         "CLOUDFLARE_ACCOUNT_ID": ACCOUNT_ID,
         "ACCOUNT_CONFIG_SERVER_KEY": signing["ACCOUNT_CONFIG_SERVER_KEY"],
         "ACCOUNT_BACKUP_STORE_KEK": signing["ACCOUNT_BACKUP_STORE_KEK"],
-        # The live Stripe names stay empty so the worker never presents itself as live billing, as edge does; the sandbox pair (test keys only, checked in stripe_pair) rides the names the app reads for a sandbox, empty when the vault holds none.
-        "STRIPE_SECRET_KEY": "",
-        "STRIPE_WEBHOOK_SECRET": "",
-        "STRIPE_SANDBOX_SECRET_KEY": stripe_key,
-        "STRIPE_SANDBOX_WEBHOOK_SECRET": stripe_hook,
+        "REPORT_ED25519_PRIVATE_KEY": signing["REPORT_ED25519_PRIVATE_KEY"],
+        "REPORT_ED25519_PUBLIC_KEY": signing["REPORT_ED25519_PUBLIC_KEY"],
         "ROOT_EMAIL": os.environ.get("ROOT_EMAIL") or "",
         "AWS_SES_ACCESS_KEY_ID": os.environ.get("AWS_SES_ACCESS_KEY_ID") or "",
         "AWS_SES_SECRET_ACCESS_KEY": os.environ.get("AWS_SES_SECRET_ACCESS_KEY") or "",
@@ -355,6 +432,9 @@ def secrets_payload(region: str = DEFAULT_REGION) -> dict[str, str]:
         "ACCOUNT_BACKUP_S3_BUCKET": backup_bucket,
         "ACCOUNT_BACKUP_S3_ACCESS_KEY_ID": backup_key,
         "ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY": backup_secret,
+        "ACCOUNT_FORENSICS_S3_ENDPOINT": forensics_endpoint,
+        "ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID": forensics_key,
+        "ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY": forensics_secret,
         "OBS_OTLP_CREDENTIALS": otlp,
         "SELLER_NAME": os.environ.get("SELLER_NAME") or "",
         "SELLER_VAT_NUMBER": os.environ.get("SELLER_VAT_NUMBER") or "",
@@ -366,11 +446,30 @@ def secrets_payload(region: str = DEFAULT_REGION) -> dict[str, str]:
         "SELLER_POSTAL_CODE": os.environ.get("SELLER_POSTAL_CODE") or "",
         "SELLER_COUNTRY": os.environ.get("SELLER_COUNTRY") or "",
         "SELLER_EMAIL": os.environ.get("SELLER_EMAIL") or "",
+        # The bank transfer details and the invoice foot line (operator decision 2026-12-17), optional like the entity fields above; an unset one is left off the invoice.
+        "SELLER_PAYEE_NAME": os.environ.get("SELLER_PAYEE_NAME") or "",
+        "SELLER_IBAN": os.environ.get("SELLER_IBAN") or "",
+        "SELLER_BANK_NAME": os.environ.get("SELLER_BANK_NAME") or "",
+        "SELLER_BIC": os.environ.get("SELLER_BIC") or "",
+        "SELLER_INVOICE_FOOTER": os.environ.get("SELLER_INVOICE_FOOTER") or "",
         "SALES_NOTIFY_EMAIL": os.environ.get("SALES_NOTIFY_EMAIL") or "",
         "CONTACT_FROM_EMAIL": os.environ.get("CONTACT_FROM_EMAIL") or DEFAULT_CONTACT_FROM,
         "ALERTS_FROM_EMAIL": os.environ.get("ALERTS_FROM_EMAIL") or DEFAULT_ALERTS_FROM,
         "CONTACT_NOTIFY_EMAIL": os.environ.get("CONTACT_NOTIFY_EMAIL") or DEFAULT_CONTACT_NOTIFY,
         "ALERTS_NOTIFY_EMAIL": os.environ.get("ALERTS_NOTIFY_EMAIL") or DEFAULT_ALERTS_NOTIFY,
+        # The cron heartbeat's ingest bearer (PLAN-cloud-inventory DI10, DI11). No deploy-bench profile binds it, so bench pushes "" and posts no heartbeat: a bench Worker reports REGION eu|us|asia, and its `cron-<region>-*` source would answer for the production Worker of that region.
+        "OPS_HEALTH_INGEST_TOKEN": "",
+        # Social sign-in clients (PLAN-identity-sso L8): the deploy-bench-<region> profile aliases each `OAUTH_<P>_CLIENT_<ID|SECRET>_BENCH_<REGION>` entry to the plain name, and an unbound provider is "" (button hidden, start route 404).
+        "OAUTH_GOOGLE_CLIENT_ID": os.environ.get("OAUTH_GOOGLE_CLIENT_ID") or "",
+        "OAUTH_GOOGLE_CLIENT_SECRET": os.environ.get("OAUTH_GOOGLE_CLIENT_SECRET") or "",
+        "OAUTH_GITHUB_CLIENT_ID": os.environ.get("OAUTH_GITHUB_CLIENT_ID") or "",
+        "OAUTH_GITHUB_CLIENT_SECRET": os.environ.get("OAUTH_GITHUB_CLIENT_SECRET") or "",
+        "OAUTH_GITLAB_CLIENT_ID": os.environ.get("OAUTH_GITLAB_CLIENT_ID") or "",
+        "OAUTH_GITLAB_CLIENT_SECRET": os.environ.get("OAUTH_GITLAB_CLIENT_SECRET") or "",
+        "OAUTH_MICROSOFT_CLIENT_ID": os.environ.get("OAUTH_MICROSOFT_CLIENT_ID") or "",
+        "OAUTH_MICROSOFT_CLIENT_SECRET": os.environ.get("OAUTH_MICROSOFT_CLIENT_SECRET") or "",
+        # The optional seller names, the interview and the chatbot settings: only the ones that hold a value.
+        **set_account_worker_secrets.optional_settings(os.environ),
     }
 
 
@@ -392,7 +491,52 @@ def _feed_stdin(popen: subprocess.Popen, stdin: str | None) -> threading.Thread 
     return thread
 
 
+class StepFailedError(DeployError):
+    """One step's child ended non-zero; `returncode` is its exit status."""
+
+    def __init__(self, message: str, returncode: int) -> None:
+        super().__init__(message)
+        self.returncode = returncode
+
+
+# A child ended by SIGKILL (rc 137 through a shell, -9 direct) on a loaded host is systemd-oomd's pressure kill, not a step failure; one retry after this wait runs the step again.
+OOM_KILL_RETURNCODES = (137, -9)
+OOM_RETRY_WAIT_S = 30.0
+
+
 def _run(
+    argv: list[str],
+    cwd,
+    what: str,
+    env: dict[str, str] | None = None,
+    stdin: str | None = None,
+    capture: bool = False,
+) -> str:
+    """Run one step, once more after `OOM_RETRY_WAIT_S` when the child was killed (rc 137 or -9); any other non-zero exit is never retried."""
+    try:
+        return _run_once(argv, cwd, what, env, stdin, capture)
+    except StepFailedError as first:
+        if first.returncode not in OOM_KILL_RETURNCODES:
+            raise
+        print(
+            "%s was killed (exit %d), likely systemd-oomd memory pressure; retrying once after %gs"
+            % (what, first.returncode, OOM_RETRY_WAIT_S),
+            file=sys.stderr,
+        )
+        time.sleep(OOM_RETRY_WAIT_S)
+        try:
+            return _run_once(argv, cwd, what, env, stdin, capture)
+        except StepFailedError as second:
+            if second.returncode not in OOM_KILL_RETURNCODES:
+                raise
+            raise StepFailedError(
+                "%s failed twice with a kill (attempt 1 exit %d, attempt 2 exit %d): systemd-oomd memory pressure on a loaded host"
+                % (what, first.returncode, second.returncode),
+                second.returncode,
+            ) from second
+
+
+def _run_once(
     argv: list[str],
     cwd,
     what: str,
@@ -420,7 +564,9 @@ def _run(
             if feeder is not None:
                 feeder.join()
         if popen.returncode != 0:
-            raise DeployError("%s failed (exit %d)" % (what, popen.returncode))
+            raise StepFailedError(
+                "%s failed (exit %d)" % (what, popen.returncode), popen.returncode
+            )
         return "".join(lines)
     proc = subprocess.run(
         argv,
@@ -431,20 +577,80 @@ def _run(
         check=False,
     )
     if proc.returncode != 0:
-        raise DeployError("%s failed (exit %d)" % (what, proc.returncode))
+        raise StepFailedError("%s failed (exit %d)" % (what, proc.returncode), proc.returncode)
     return (proc.stdout or "") if capture else ""
 
 
-# The surfaces a bench deploy proves live, and where the recorder reads the deployed version.
-BENCH_SURFACES = ("account", "account-worker")
+# The surfaces a bench deploy proves live (the one definition is `live_tier.DEPLOY_RECORD_SURFACES`, which `live_tier.admit_deploy_record` digests at HEAD), and where the recorder reads the deployed version.
+BENCH_SURFACES = live_tier.DEPLOY_RECORD_SURFACES[live_tier.BENCH_CACHE]
+# Held in `built_identity`'s result for the `refuse_moved` comparison only.
+WORKTREE_INPUTS = "worktree_inputs"
 VERSION_RECORD = (".ci", "cache", "live-deploys", "bench-%s.json" % DEFAULT_REGION)
 VERSION_PATTERN = re.compile(r"Current Version ID:\s*([0-9a-fA-F][0-9a-fA-F-]{7,})")
+
+
+def built_identity(root) -> dict:
+    """`proof.receipt.identity` of the checkout over BENCH_SURFACES plus their worktree digest, taken before the build: the code the deploy ships, which `refuse_moved` compares with the checkout at record time."""
+    ident = receipt.identity(root, BENCH_SURFACES)
+    ident[WORKTREE_INPUTS] = proof_surfaces.inputs(root, None, BENCH_SURFACES)
+    return ident
+
+
+def _moved_since(root, built: dict) -> list[str]:
+    """The build inputs that moved between `built` and now: the surfaces' digest committed or in the worktree, or the checkout of a submodule they ship. HEAD moving alone, or dirt outside the surfaces, is not a move."""
+    now = built_identity(root)
+    moved = [key for key in ("inputs", WORKTREE_INPUTS) if built.get(key) != now.get(key)]
+    moved.extend(
+        "submodules." + sub
+        for sub in proof_surfaces.selection(BENCH_SURFACES).submodules
+        if (built.get("submodules") or {}).get(sub) != (now.get("submodules") or {}).get(sub)
+    )
+    return moved
+
+
+def refuse_moved(root, built: dict, region: str = DEFAULT_REGION) -> None:
+    """DeployError, before any record is written, when a surface input moved between `built` (taken before the build) and now: the record would carry a digest of code the deploy did not ship, and `live_tier.admit_deploy_record` would admit a head bench does not serve (agent/plans/PLAN-proof-tree.md D3). The deploy itself stands and is not rolled back."""
+    moved = _moved_since(root, built)
+    if moved:
+        raise DeployError(
+            "the tree moved during the deploy (%s changed between the build and the record), so "
+            "no deploy record ties the deployed version to one head: %s is not written (the deploy "
+            "itself is done and not rolled back); deploy again from a still tree"
+            % (", ".join(moved), "/".join(target(region).record_rel))
+        )
+
+
+LEDGER_ROOT_ENV = "REDIACC_LEDGER_ROOT"
+
+
+def record_home(root) -> pathlib.Path:
+    """The checkout whose `.ci/cache` holds the deploy record: `$REDIACC_LEDGER_ROOT` when set, else the main checkout of `root` when `root` is a linked worktree (the proof tree, which `live_proof --ledger-root` reads the record from), else `root` itself."""
+    named = os.environ.get(LEDGER_ROOT_ENV)
+    if named:
+        return pathlib.Path(named)
+    root = pathlib.Path(root)
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return root
+    common = pathlib.Path(done.stdout.strip()) if done.returncode == 0 else None
+    if common is None or common.name != ".git" or common.parent.resolve() == root.resolve():
+        return root
+    return common.parent
 
 
 def record_version(root, output: str, live_version: str, region: str = DEFAULT_REGION) -> dict:
     """Write the region's deploy record (`.ci/cache/live-deploys/bench-<region>.json`) from `proof.receipt.identity` plus the version bench serves, and return it. DeployError, with nothing written, when the deploy `output` carries no `Current Version ID:` or `live_version` is empty.
 
-    `version_id` is `live_version`, the 100% version read after the secrets push, because `wrangler secret bulk` creates a newer version than the one `wrangler deploy` printed (measured 2026-10-28: deploy printed 0b4e20ac, bench served bb3e1ba3); `deployed_version_id` keeps the printed one. `live_version` is required: a blank one is an error, never a silent fallback to the printed id."""
+    `version_id` is `live_version`, the 100% version read after the secrets push, because `wrangler secret bulk` creates a newer version than the one `wrangler deploy` printed (measured 2026-10-28: deploy printed 0b4e20ac, bench served bb3e1ba3); `deployed_version_id` keeps the printed one. `live_version` is required: a blank one is an error, never a silent fallback to the printed id.
+
+    The record's `inputs` is the digest of BENCH_SURFACES at the head it names, the value `live_tier.admit_deploy_record` compares with a later HEAD's; `_deploy` calls `refuse_moved` first, so that digest is the code the deploy shipped."""
     record_rel = target(region).record_rel
     if not (live_version or "").strip():
         raise DeployError("the live bench version is unknown, so no version is recorded")
@@ -461,7 +667,9 @@ def record_version(root, output: str, live_version: str, region: str = DEFAULT_R
         **receipt.identity(root, BENCH_SURFACES),
         "at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
-    receipt.write_atomic(root.joinpath(*record_rel), json.dumps(record, indent=2) + "\n")
+    receipt.write_atomic(
+        record_home(root).joinpath(*record_rel), json.dumps(record, indent=2) + "\n"
+    )
     return record
 
 
@@ -479,6 +687,18 @@ def restore_command(bookmark: str, region: str = DEFAULT_REGION) -> str:
             target(region).config,
         )
     )
+
+
+def restore_hint(bookmark: str, region: str = DEFAULT_REGION) -> list[str]:
+    """The lines a D1 restore is printed as: the restore and then `config_blob_audit`, the next step every restore owes, since R2 keeps no history and a restored row may name an object deleted since the bookmark (2026-11-27: 585 such rows). While a partial-wipe marker exists the restore is not printed at all: the refusal names the marker and the audit instead (PR-TASK a43284ad)."""
+    refusal = config_blob_audit.marker_refusal(region, "the D1 restore hint")
+    if refusal:
+        return ["  restore: NOT PRINTED. %s" % refusal]
+    return [
+        "  restore: %s" % restore_command(bookmark, region),
+        "  then:    %s  (a restored row may name an object deleted since the bookmark)"
+        % config_blob_audit.audit_command(region),
+    ]
 
 
 def capture_bookmark(worker_dir, region: str = DEFAULT_REGION) -> str | None:
@@ -511,7 +731,8 @@ def capture_bookmark(worker_dir, region: str = DEFAULT_REGION) -> str | None:
         return None
     bookmark = found.group(0)
     log.info("D1 bookmark before migrations: %s" % bookmark)
-    print("  restore: %s" % restore_command(bookmark, region))
+    for line in restore_hint(bookmark, region):
+        print(line)
     return bookmark
 
 
@@ -557,6 +778,15 @@ def _reexec_under_profile(argv: list[str], region: str = DEFAULT_REGION) -> int 
 
 # `rotation check` exits 0 in sync, 1 on drift (a live value was read and differs), 2 when nothing drifted but a credential could not be checked (the query failed, so nothing was compared). Pinned to EXIT_COULD_NOT_CHECK in private/account/scripts/rotation/commands/check.ts.
 ROTATION_COULD_NOT_CHECK_RC = 2
+# The TypeScript check run directly from private/account with the deploy environment, as `core.account` does after its profile bind: `./run.sh rotation` would bind the `rotation` bws profile and refuse without its token file.
+ROTATION_CHECK_ARGV = [
+    "npx",
+    "--no-install",
+    "tsx",
+    "scripts/rotation/index.ts",
+    "check",
+    "--for=bench",
+]
 
 
 def _could_not_check_lines(stderr: str) -> list[str]:
@@ -573,13 +803,41 @@ def _could_not_check_lines(stderr: str) -> list[str]:
     return lines
 
 
+def deploy_store(env: Mapping[str, str]) -> str:
+    """The store the profiles bound in `env` are read from. The rotation check is told, since only that store's values are pushed. DeployError when the setting cannot be read."""
+    bound = [p for p in env.get(bws_env.PROFILES_ENV, "").split(",") if p]
+    try:
+        return bws_env.chosen_store(bound, env)[0]
+    except bws_env.RefusalError as exc:
+        raise DeployError(str(exc)) from None
+
+
+def _rotation_check_env() -> dict[str, str]:
+    """The deploy environment plus the bootstrap token, read the way `bws_env` reads it (the environment, else the token file). The check reads the OTLP store through `bws`, and no deploy-bench profile passes the token on, so a region run from a shell without BWS_ACCESS_TOKEN exported failed there. The value is only handed to the child, never printed."""
+    env = dict(os.environ)
+    if not env.get("CLOUDFLARE_API_TOKEN") and env.get("CF_JOB_TOKEN"):
+        # The check reads Turnstile and the OTLP destinations with the deploy's cf-job token: resolveCloudflare does not read CF_JOB_TOKEN, and the Global API Key is break-glass.
+        env["CLOUDFLARE_API_TOKEN"] = env["CF_JOB_TOKEN"]
+    env[bws_env.STORE_OVERRIDE_ENV] = store = deploy_store(env)
+    if store == bws_env.BITWARDEN and not env.get(bws_env.ACCESS_ENV):
+        try:
+            token = bws_env.read_token(env)
+        except bws_env.RefusalError as exc:
+            raise DeployError(str(exc)) from None
+        if token:
+            env[bws_env.ACCESS_ENV] = token
+    return env
+
+
 def _rotation_check(root) -> None:
     """Refuse the secrets push unless the check read every credential and found it in sync. Drift (exit 1) and a check that could not read a credential (exit 2) both refuse, and are worded apart: an unread value is not drift, and rotating does not fix it."""
     log.step("Rotation preflight: ./run.sh rotation check --for=bench")
     # The check's progress goes to stderr; it is echoed as it arrives and kept to name what could not be checked.
     seen: list[str] = []
     with subprocess.Popen(
-        [str(root / "run.sh"), "rotation", "check", "--for=bench"],
+        ROTATION_CHECK_ARGV,
+        cwd=str(root / "private" / "account"),
+        env=_rotation_check_env(),
         stderr=subprocess.PIPE,
         text=True,
         encoding="utf-8",
@@ -741,14 +999,23 @@ def _sql_literal(value: str) -> str:
 
 
 def _d1_rows(sql: str, region: str = DEFAULT_REGION) -> list[dict]:
-    """`wrangler d1 execute <the region's bench database> --remote --json --command SQL` from the worker dir, authenticated with the Global API Key pair, and the result rows. The stdout is never printed: it holds live links."""
+    """`wrangler d1 execute <the region's bench database> --remote --json --command SQL` from the worker dir, authenticated with the Bearer token in `CLOUDFLARE_API_TOKEN` (the Global API Key pair only when no token is set), and the result rows. The stdout is never printed: it holds live links."""
     key, mail = os.environ.get("CF_GLOBAL_API_KEY"), os.environ.get("CF_EMAIL")
-    if not (key and mail):
-        raise SeedError("CF_GLOBAL_API_KEY and CF_EMAIL are required to read the captured email")
     env = dict(os.environ)
-    for name in ("CLOUDFLARE_API_TOKEN", "CF_API_KEY"):
-        env.pop(name, None)
-    env["CLOUDFLARE_API_KEY"], env["CLOUDFLARE_EMAIL"] = key, mail
+    if not env.get("CLOUDFLARE_API_TOKEN") and env.get("CF_JOB_TOKEN"):
+        # The deploy-bench profile binds its cf-job token as CF_JOB_TOKEN (PLAN-cf-token-hardening B5); wrangler reads CLOUDFLARE_API_TOKEN.
+        env["CLOUDFLARE_API_TOKEN"] = env["CF_JOB_TOKEN"]
+    if env.get("CLOUDFLARE_API_TOKEN"):
+        # The Bearer token (the resolved Auth) authenticates; the global-key names must not shadow it.
+        for name in ("CLOUDFLARE_API_KEY", "CLOUDFLARE_EMAIL", "CF_API_KEY"):
+            env.pop(name, None)
+    elif key and mail:
+        env.pop("CF_API_KEY", None)
+        env["CLOUDFLARE_API_KEY"], env["CLOUDFLARE_EMAIL"] = key, mail
+    else:
+        raise SeedError(
+            "CLOUDFLARE_API_TOKEN or CF_JOB_TOKEN, or CF_GLOBAL_API_KEY and CF_EMAIL, are required to read the captured email"
+        )
     env["CLOUDFLARE_ACCOUNT_ID"] = ACCOUNT_ID
     argv = [
         *wrangler.ARGV,
@@ -852,6 +1119,50 @@ def portal_out_dir(worker_dir) -> pathlib.Path:
     return worker_dir.joinpath(*BENCH_ASSETS_REL, "account")
 
 
+DECLARED_FIELDS = ("dependencies", "devDependencies")
+
+
+def missing_installs(directory: pathlib.Path, root: pathlib.Path) -> list[str]:
+    """The top-level dependencies `directory/package.json` declares that no `node_modules/<name>/package.json` resolves, looking in `directory` and each parent up to `root`, the way Node and vite resolve a bare import. `npm ls` against the lockfile passed while `tw-animate-css`, declared in private/account/web/package.json and its lockfile, was absent from node_modules, and vite then failed `Can't resolve 'tw-animate-css'` (2026-11-25)."""
+    try:
+        doc = json.loads((directory / "package.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError) as exc:
+        raise DeployError("%s cannot be read: %s" % (directory / "package.json", exc)) from None
+    if not isinstance(doc, dict):
+        raise DeployError("%s is not a JSON object" % (directory / "package.json"))
+    names = sorted({name for field in DECLARED_FIELDS for name in (doc.get(field) or {}) if name})
+    top = root.resolve()
+    here = directory.resolve()
+    bases = [here, *(p for p in here.parents if p == top or top in p.parents)]
+    return [
+        name
+        for name in names
+        if not any((base / "node_modules" / name / "package.json").is_file() for base in bases)
+    ]
+
+
+def installs_refusal(dirs: list[pathlib.Path], root: pathlib.Path) -> str | None:
+    """None when every built package with a node_modules resolves each dependency it declares, else the refusal with the exact fix. A package with no node_modules yet is installed by the build step that follows."""
+    for directory in dirs:
+        if not (directory / "node_modules").is_dir():
+            continue
+        missing = missing_installs(directory, root)
+        if missing:
+            return (
+                "%s declares %s, but node_modules does not hold %s (a build cannot resolve %s); fix: npm ci --prefix %s"
+                % (
+                    directory / "package.json",
+                    ", ".join(missing),
+                    "it" if len(missing) == 1 else "them",
+                    "it" if len(missing) == 1 else "them",
+                    directory,
+                )
+            )
+    return None
+
+
 def bench_assets_refusal(worker_dir, region: str = DEFAULT_REGION) -> str | None:
     """None when the region's bench config's [assets] directory is the bench build root and lies outside the production assets directory, else the refusal. Checked before the build, so a config edit can never steer the keyless build back into the directory a production deploy uploads."""
     config = target(region).config
@@ -882,7 +1193,8 @@ def bench_assets_refusal(worker_dir, region: str = DEFAULT_REGION) -> str | None
 
 # Secrets the account Worker must never hold: `requireSignerOnly` (private/account/src/entry/cloudflare.ts) refuses to serve, HTTP 500 "Server misconfiguration", while the retired private key is present.
 RETIRED_SECRETS = (deploy_signer.PRIVATE_KEY,)
-SMOKE_PATH = "/account/api/v1/.well-known/server-info"
+# Names the bench configs declare as [vars]. Cloudflare refuses a deploy whose [vars] key shares a name with a secret the Worker holds, and earlier pushes left both as secrets, so they are deleted before the deploy that declares them.
+SHADOWED_SECRETS = ("ACCOUNT_FORENSICS_S3_BUCKET", "ACCOUNT_FORENSICS_S3_REGION")
 SMOKE_ATTEMPTS = 5
 SMOKE_WAIT_S = 3.0
 
@@ -929,16 +1241,27 @@ def _ensure_signers(root, run=None, region: str = DEFAULT_REGION) -> None:
         )
 
 
-def _remove_retired_secrets(worker_dir, run=None, region: str = DEFAULT_REGION) -> list[str]:
-    """Delete each retired secret that the region's account Worker still holds (names listed first; nothing else is touched). Returns the names removed."""
+def _remove_retired_secrets(
+    worker_dir,
+    run=None,
+    region: str = DEFAULT_REGION,
+    names: tuple[str, ...] | None = None,
+    missing_ok: bool = False,
+) -> list[str]:
+    """Delete each of `names` (default RETIRED_SECRETS) that the region's account Worker still holds (names listed first; nothing else is touched). Returns the names removed. `missing_ok` reads a failed list as a Worker not deployed yet, the first deploy of a region, and removes nothing."""
     run = run or _run
     worker = target(region).worker_name
-    listing = run(
-        [*wrangler.ARGV, "secret", "list", "--format", "json", "--name", worker],
-        worker_dir,
-        "wrangler secret list",
-        capture=True,
-    )
+    try:
+        listing = run(
+            [*wrangler.ARGV, "secret", "list", "--format", "json", "--name", worker],
+            worker_dir,
+            "wrangler secret list",
+            capture=True,
+        )
+    except DeployError:
+        if missing_ok:
+            return []
+        raise
     try:
         rows = control_db.parse_json(listing)
     except control_db.ControlDbError as exc:
@@ -946,7 +1269,7 @@ def _remove_retired_secrets(worker_dir, run=None, region: str = DEFAULT_REGION) 
     if not isinstance(rows, list):
         raise DeployError("wrangler secret list did not print a list")
     held = {str(r.get("name")) for r in rows if isinstance(r, dict)}
-    removed = [name for name in RETIRED_SECRETS if name in held]
+    removed = [name for name in (RETIRED_SECRETS if names is None else names) if name in held]
     for name in removed:
         run(
             [*wrangler.ARGV, "secret", "delete", name, "--name", worker],
@@ -954,7 +1277,7 @@ def _remove_retired_secrets(worker_dir, run=None, region: str = DEFAULT_REGION) 
             "wrangler secret delete %s" % name,
             stdin="y\n",
         )
-        log.info("Removed the retired secret %s from %s" % (name, worker))
+        log.info("Removed the secret %s from %s" % (name, worker))
     return removed
 
 
@@ -992,26 +1315,53 @@ def _http_status(url: str) -> int:
         return 0
 
 
+def _refresh_allowlist() -> bool:
+    """`bench_access add-current` in a child that binds its own `bench-access` profile (the deploy profile's Cloudflare names are removed from its environment); True when it exits 0."""
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in ("CF_JOB_TOKEN", "CF_MANAGEMENT_TOKEN", "CF_GLOBAL_API_KEY", "CF_EMAIL")
+        and not k.startswith("CLOUDFLARE_")
+    }
+    ci = str(paths.repo_root() / ".ci")
+    env["PYTHONPATH"] = ci + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    done = subprocess.run(
+        [sys.executable, "-m", "rediacc_ci.ops.bench_access", "add-current"], env=env, check=False
+    )
+    return done.returncode == 0
+
+
 def smoke(
-    fetch: Callable[[str], int] | None = None,
+    fetch: account_api_smoke.Fetch | None = None,
     sleep: Callable[[float], None] = time.sleep,
     region: str = DEFAULT_REGION,
+    unblock: Callable[[], bool] | None = None,
 ) -> None:
-    """The deployed Worker must serve: GET server-info answers 200, retried while the new version propagates. A last status other than 200 is a DeployError naming it."""
-    fetch = fetch or _http_status
-    url = "https://%s%s" % (target(region).domain, SMOKE_PATH)
-    status = 0
-    for attempt in range(SMOKE_ATTEMPTS):
-        status = fetch(url)
-        if status == 200:
-            log.info("bench smoke: %s answered 200" % url)
-            return
-        if attempt + 1 < SMOKE_ATTEMPTS:
-            sleep(SMOKE_WAIT_S)
-    raise DeployError(
-        "bench smoke failed: GET %s answered %d%s"
-        % (url, status, _blocked_hint(status) if status == 403 else "")
-    )
+    """The deployed Worker must serve its API: the account API smoke (health, server-info, portal/me 401, telemetry/config) retried while the new version propagates. A 403 is the bench IP restriction: `unblock` (default `_refresh_allowlist`, the step of `bench_access add-current`) runs once and the smoke is retried once. A route still red is a DeployError naming each, and a 403 carries the block hint."""
+    origin = "https://%s" % target(region).domain
+
+    def probe() -> list[account_api_smoke.Outcome]:
+        return account_api_smoke.run(
+            origin,
+            attempts=SMOKE_ATTEMPTS,
+            wait_s=SMOKE_WAIT_S,
+            fetch=fetch or account_api_smoke.http_fetch,
+            sleep=sleep,
+        )
+
+    outcomes = probe()
+    if any(o.status == 403 for o in outcomes):
+        log.warn("bench smoke: 403 from the bench IP restriction; refreshing the allowlist once")
+        if (unblock or _refresh_allowlist)():
+            outcomes = probe()
+        else:
+            log.warn("bench smoke: the allowlist refresh failed")
+    red = account_api_smoke.failures(outcomes)
+    if not red:
+        log.info("bench smoke: %s answered every probe as expected" % origin)
+        return
+    hint = _blocked_hint(403) if any(o.status == 403 for o in outcomes) else ""
+    raise DeployError("bench smoke failed: %s: %s%s" % (origin, "; ".join(red), hint))
 
 
 def _require_deployable(region: str, root) -> Target:
@@ -1026,7 +1376,36 @@ def _require_deployable(region: str, root) -> Target:
     return bench
 
 
-def _deploy(auth: cf_auth.Auth, root, region: str = DEFAULT_REGION) -> None:
+def migration_guard_check(root, worker_dir, config: str, database: str, strict: bool) -> None:
+    """The destructive-migration guard on bench (`rediacc_ci.deploy.migration_guard`): a pending migration whose `-- requires:` box is open, or an applied set that cannot be read, is a printed WARNING, because bench data is disposable; `--strict` makes either refuse before anything is migrated."""
+    try:
+        directory, table = migration_guard.d1_block(worker_dir / config)
+    except migration_guard.AppliedUnknownError as exc:
+        if strict:
+            raise DeployError("migration guard: %s; nothing was migrated" % exc) from None
+        log.warn("migration guard not run (bench, warning only): %s" % exc)
+        return
+
+    def applied() -> set[str]:
+        argv = migration_guard.applied_argv(wrangler.ARGV, database, config, table)
+        return migration_guard.read_applied(argv, worker_dir)
+
+    verdict = migration_guard.judge(
+        root, directory, applied, target=database, bench=True, strict=strict
+    )
+    for line in verdict.lines:
+        print(line, flush=True)
+    if verdict.refuse:
+        raise DeployError("migration guard refused under --strict; nothing was migrated")
+
+
+def _deploy(
+    auth: cf_auth.Auth,
+    root,
+    region: str = DEFAULT_REGION,
+    strict: bool = False,
+    drill_forensics_partial: bool = False,
+) -> None:
     bench = _require_deployable(region, root)
     config, worker_name, domain = bench.config, bench.worker_name, bench.domain
     worker_dir = root / "workers" / "account"
@@ -1034,7 +1413,7 @@ def _deploy(auth: cf_auth.Auth, root, region: str = DEFAULT_REGION) -> None:
         raise DeployError("%s missing" % (worker_dir / config))
 
     # Validate the secrets before the first remote write: a missing key found after the migrations and the deploy leaves bench on new code with old secrets.
-    body = json.dumps(secrets_payload(region))
+    body = json.dumps(secrets_payload(region, drill_forensics_partial=drill_forensics_partial))
     # The seed after the push needs it, and a refusal there would leave the deploy done and the root user unseeded.
     root_password()
 
@@ -1048,6 +1427,10 @@ def _deploy(auth: cf_auth.Auth, root, region: str = DEFAULT_REGION) -> None:
     log.step("Preflight: installed dependencies match the lockfiles")
     if bench_preflight.lockfile([str(root), str(root / "private" / "account")]) != 0:
         raise DeployError("preflight failed")
+    web_dir = root / "private" / "account" / "web"
+    refusal = installs_refusal([web_dir, worker_dir], root)
+    if refusal:
+        raise DeployError(refusal)
     log.step("Preflight: every R2 bucket bound in %s exists" % config)
     cwd = os.getcwd()
     os.chdir(worker_dir)
@@ -1064,12 +1447,13 @@ def _deploy(auth: cf_auth.Auth, root, region: str = DEFAULT_REGION) -> None:
     except deploy_account.QueuePreflightError as exc:
         raise DeployError(str(exc)) from None
 
+    # The identity of the code this deploy ships, taken before the build: the record carries it, and a surface input that moves before the record refuses the record.
+    built = built_identity(root)
     log.step("Building account portal SPA (captcha disabled on bench: no Turnstile sitekey)")
     refusal = bench_assets_refusal(worker_dir, region)
     if refusal:
         raise DeployError(refusal)
     out_dir = portal_out_dir(worker_dir)
-    web_dir = root / "private" / "account" / "web"
     if not (web_dir / "node_modules").is_dir():
         _run(["npm", "install"], web_dir, "npm install")
     # The portal imports @rediacc/shared as a file: dependency, so vite bundles whatever packages/shared/dist holds. Without this build a deploy shipped a stale dist: on 2026-11-11 the bench consent page rendered with an empty notice and no Terms link, because dist predated the regenerated consent notices.
@@ -1094,6 +1478,7 @@ def _deploy(auth: cf_auth.Auth, root, region: str = DEFAULT_REGION) -> None:
     _ensure_signers(root, region=region)
     capture_bookmark(worker_dir, region)
     database = db_name(region)
+    migration_guard_check(root, worker_dir, config, database, strict)
     log.step("Applying D1 migrations to %s (remote)" % database)
     _run(
         [*wrangler.ARGV, "d1", "migrations", "apply", database, "--remote", "--config", config],
@@ -1102,6 +1487,7 @@ def _deploy(auth: cf_auth.Auth, root, region: str = DEFAULT_REGION) -> None:
     )
     log.info("Migrations applied")
 
+    _remove_retired_secrets(worker_dir, region=region, names=SHADOWED_SECRETS, missing_ok=True)
     log.step("Deploying %s → https://%s" % (worker_name, domain))
     deploy_output = _run(
         [*wrangler.ARGV, "deploy", "--config", config], worker_dir, "wrangler deploy", capture=True
@@ -1117,8 +1503,21 @@ def _deploy(auth: cf_auth.Auth, root, region: str = DEFAULT_REGION) -> None:
         stdin=body,
     )
     log.info("Worker secrets pushed")
-    smoke(region=region)
-    _seed_and_report(region)
+    smoke_failure: DeployError | None = None
+    if drill_forensics_partial:
+        # The drilled Worker answers 500 on the smoke's routes and on the register route by design; the runner's `edge_region_smoke --origin` is the proof, and the redeploy without the switch is the way back.
+        log.warn(
+            "%s: the smoke and the root seed are skipped; %s answers 500 until bench is deployed "
+            "again without the switch" % (DRILL_FORENSICS_PARTIAL, domain)
+        )
+    else:
+        try:
+            smoke(region=region)
+        except DeployError as exc:
+            # The Worker is already pushed and live: the record is written below, and only this step fails.
+            smoke_failure = exc
+        else:
+            _seed_and_report(region)
     # After the whole deploy, so a missing id fails a finished deploy rather than leaving secrets unpushed.
     exists, live_version = deploy_record.worker_version(worker_dir, config, worker_name)
     if not exists or not live_version:
@@ -1126,8 +1525,14 @@ def _deploy(auth: cf_auth.Auth, root, region: str = DEFAULT_REGION) -> None:
             "wrangler reports no live version of %s after the deploy, so none is recorded"
             % worker_name
         )
+    refuse_moved(root, built, region)
     record_version(root, deploy_output, live_version, region)
     log.info("Bench version recorded in %s" % "/".join(bench.record_rel))
+    if smoke_failure is not None:
+        raise DeployError(
+            "the Worker %s is deployed and its version is recorded, but the smoke step failed "
+            "and the root seed did not run: %s" % (worker_name, smoke_failure)
+        )
 
     print()
     log.info("bench is live: https://%s" % domain)
@@ -1170,13 +1575,32 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
     except ValueError as exc:
         log.error(str(exc))
         return 2
+    strict = "--strict" in argv
+    drill = DRILL_FORENSICS_PARTIAL in argv
+    argv = [a for a in argv if a not in ("--strict", DRILL_FORENSICS_PARTIAL)]
+    if strict and argv:
+        log.error("--strict applies to the deploy form only, not to %s" % argv[0])
+        return 2
+    if drill and argv:
+        log.error(
+            "%s applies to the deploy form only, not to %s" % (DRILL_FORENSICS_PARTIAL, argv[0])
+        )
+        return 2
+    if drill:
+        try:
+            refusal = drill_forensics_refusal(region, paths.repo_root())
+        except (OSError, ValueError) as exc:
+            refusal = "%s: cannot read regions.json: %s" % (DRILL_FORENSICS_PARTIAL, exc)
+        if refusal:
+            log.error(refusal)
+            return 2
     seed_only = argv == ["--seed-root"]
     password_only = argv == ["--set-root-password"]
     if argv and not (seed_only or password_only):
         log.error("Unknown argument: %s" % argv[0])
         log.error(
-            "deploy_bench takes no arguments but --region, --seed-root and --set-root-password; "
-            "run with --help for usage."
+            "deploy_bench takes no arguments but --region, --strict, %s, --seed-root and "
+            "--set-root-password; run with --help for usage." % DRILL_FORENSICS_PARTIAL
         )
         return 2
     if region == ALL_REGIONS and (seed_only or password_only):
@@ -1187,6 +1611,12 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
     except DeployError as exc:
         log.error(str(exc))
         return 2
+    # A wipe that did not finish leaves the D1 and the bucket out of step; nothing is deployed onto that, before any credential (PR-TASK a43284ad).
+    for each in regions:
+        partial = config_blob_audit.marker_refusal(each, "deploy_bench")
+        if partial:
+            log.error(partial)
+            return 2
     # The seed path only runs curl; npx is for the deploy and the captured-email read.
     for cmd in ("curl",) if seed_only else ("curl", "npx"):
         if shutil.which(cmd) is None:
@@ -1205,7 +1635,9 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
             worst = 0
             for each in regions:
                 log.step("Bench region %s" % each)
-                rc = _reexec_under_profile(["--region", each], each)
+                rc = _reexec_under_profile(
+                    ["--region", each, *(["--strict"] if strict else [])], each
+                )
                 worst = worst or (rc or 0)
             return worst
         rebound = _reexec_under_profile(original, regions[0])
@@ -1231,12 +1663,18 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
         return 0
     root = paths.repo_root()
     try:
+        # Here and not beside the rotation check, which runs after the migrations and the Worker deploy: a refusal there leaves new code without its secrets.
+        deploy_store(os.environ)
+    except DeployError as exc:
+        log.error(str(exc))
+        return 1
+    try:
         auth = cf_auth.resolve(ACCOUNT_ID)
     except cf_auth.CfAuthError as exc:
         log.error(str(exc))
         return 1
     try:
-        _deploy(auth, root, regions[0])
+        _deploy(auth, root, regions[0], strict=strict, drill_forensics_partial=drill)
     except (DeployError, cf_auth.CfAuthError) as exc:
         for line in str(exc).splitlines():
             log.error(line)

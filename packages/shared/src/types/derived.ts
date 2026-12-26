@@ -74,12 +74,7 @@ export type QueueHealthStatus =
 
 /** Queue item status - raw status from database */
 export type QueueStatus =
-  | 'PENDING'
-  | 'ASSIGNED'
-  | 'PROCESSING'
-  | 'COMPLETED'
-  | 'FAILED'
-  | 'CANCELLED';
+  'PENDING' | 'ASSIGNED' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
 
 /** Queue machine stats from trace */
 export interface QueueMachineStats {

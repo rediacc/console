@@ -55,7 +55,7 @@ RETRY = ".ci/rediacc_ci/quality/gh_retry_reads.py"
 LAZY = ".claude/rediacc_hooks/lazy_mod.py"
 PLANT = "src/plant.py"
 RUN_TS = "scripts/ci-runner/run.ts"
-DOC = ".claude/commands/pr-merge.md"
+DOC = ".claude/commands/r-land.md"
 
 FILES = {
     NONDRAFT: '''"""Enforce the draft-PR flow on `gh pr create`."""

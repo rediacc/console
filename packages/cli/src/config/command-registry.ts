@@ -37,6 +37,8 @@ export const COMMAND_REGISTRY: readonly CommandDef[] = [
   { name: 'datastore', domain: 'INFRASTRUCTURE' },
   { name: 'backup', domain: 'INFRASTRUCTURE' },
   { name: 'cluster', domain: 'INFRASTRUCTURE' },
+  // Cloud providers machine provisioning draws on (`ai provider` is held for AI providers).
+  { name: 'provider', domain: 'INFRASTRUCTURE' },
 
   // ── Repositories ────────────────────────────────────────────────────
   { name: 'repo', domain: 'REPOSITORIES' },
@@ -50,20 +52,36 @@ export const COMMAND_REGISTRY: readonly CommandDef[] = [
   // Detached jobs: started by any long command, outlive the connection.
   { name: 'job', domain: 'EXECUTION' },
 
-  // ── Licensing ──────────────────────────────────────────────────────
-  { name: 'subscription', domain: 'TOOLS' },
+  // ── Account ────────────────────────────────────────────────────────
+  // Sign-in of this device, the plan and its licences, and the account notices (PLAN-cli-vocabulary).
+  { name: 'auth', domain: 'TOOLS' },
+  { name: 'plan', domain: 'TOOLS' },
+  { name: 'notices', domain: 'TOOLS' },
+  // The encrypted config store synced through the account server; `config` is the local file.
+  { name: 'vault', domain: 'TOOLS' },
 
   // ── Tools ───────────────────────────────────────────────────────────
   { name: 'config', domain: 'TOOLS' },
   { name: 'doctor', domain: 'TOOLS' },
   { name: 'tools', domain: 'TOOLS' },
   { name: 'update', domain: 'TOOLS' },
+  { name: 'preview', domain: 'TOOLS' },
+  // The switch for usage data, for the whole device.
+  { name: 'telemetry', domain: 'TOOLS' },
   { name: 'vscode', domain: 'TOOLS' },
   { name: 'mcp', domain: 'TOOLS' },
-  { name: 'credits', domain: 'TOOLS' },
   { name: 'version', domain: 'TOOLS' },
+  // Shell completion scripts; the hidden `__complete` lookup is answered outside the tree (cli.ts).
+  { name: 'completion', domain: 'TOOLS' },
   { name: 'legal', domain: 'TOOLS' },
   { name: 'feedback', domain: 'TOOLS' },
+  // Read verbs of the forensics investigation (PLAN-forensics-investigation D7).
+  { name: 'incident', domain: 'TOOLS' },
+  { name: 'forensics', domain: 'TOOLS' },
+  // Curated security advisories and the deterministic exposure check (PLAN-ai-security-fixes-mobile CL1).
+  { name: 'advisory', domain: 'TOOLS' },
+  // Stack labels: the evidence-based label proposal (PLAN-ai-security-fixes-mobile SL2).
+  { name: 'stack', domain: 'TOOLS' },
   // The enterprise proxy executor daemon.
   { name: 'serve', domain: 'TOOLS' },
   // The self-hosted account server (Elite) as a repo on one machine.

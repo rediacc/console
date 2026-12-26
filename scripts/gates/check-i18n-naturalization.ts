@@ -26,8 +26,7 @@
  * Flags: --report  (verbose per-language breakdown; same exit semantics)
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
+ * step: i18n naturalization
  * needs: node
  * lane: quality-i18n
  * ---- end gate ----
@@ -54,7 +53,7 @@ const report = process.argv.includes('--report');
 function maintainedLocales(): string[] {
   return fs
     .readdirSync(TRANSLATIONS_DIR)
-    .map((f) => /^([a-z]{2})\.json$/.exec(f)?.[1])
+    .map((f) => /^([a-z]{2}(?:-[A-Z][a-z]{3})?)\.json$/.exec(f)?.[1])
     .filter((l): l is string => !!l && l !== 'en')
     .sort();
 }

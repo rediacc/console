@@ -8,7 +8,7 @@ WHAT THIS IS ABOUT, measured 2026-09-03 rather than reasoned about. `--depth` on
     $ git fetch --no-tags --depth=50 origin +refs/heads/main:refs/remotes/origin/main
     $ git rev-list --count refs/remotes/pull/585/merge   # 114, .git/shallow: 1 graft
 
-The line that did it lived in `packages/www/scripts/lib/translation-freshness-git.js` and ran inside `check:i18n`. The job's `actions/checkout` had deliberately taken `fetch-depth: 0`. Four steps later `check:ci-plan-housekeeping` refused with "SHALLOW at a boundary that 58 plan(s) sit on", and the checkout -- which was innocent, and correct -- is what every reader went to look at.
+The line that did it lived in `packages/www/scripts/lib/translation-freshness-git.js` and ran inside the i18n aggregate step. The job's `actions/checkout` had deliberately taken `fetch-depth: 0`. Four steps later `check:ci-plan-housekeeping` refused with "SHALLOW at a boundary that 58 plan(s) sit on", and the checkout -- which was innocent, and correct -- is what every reader went to look at.
 
 THE DAMAGE IS ALWAYS SOMEBODY ELSE'S, which is what makes this class worth a gate: the script that truncates history is not the script that fails.
 

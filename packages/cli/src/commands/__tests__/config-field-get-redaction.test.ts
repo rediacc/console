@@ -180,3 +180,33 @@ describe('config field get redacts below any pointer', () => {
     await expect(fieldGet('/credentials/nope', 'json')).rejects.toThrow();
   });
 });
+
+describe('config field get stubs for an agent', () => {
+  beforeEach(() => {
+    state.config = structuredClone(CONFIG);
+    vi.spyOn(outputService, 'print').mockImplementation((data, format) => {
+      printed.push(
+        outputService.format(data as Record<string, unknown>, format as 'json' | 'table')
+      );
+    });
+  });
+  afterEach(() => {
+    state.agent = false;
+  });
+
+  it.each(['/credentials', '/resources', '/credentials/cfDnsApiToken', ''])(
+    'an agent reads stubs with no fingerprint suffix (%s)',
+    async (pointer) => {
+      state.agent = true;
+      const out = await fieldGet(pointer, 'json');
+      expectNoSecret(out);
+      expect(out).toMatch(/<redacted:[a-z]+>/);
+      expect(out).not.toMatch(/<redacted:[a-z]+>:[0-9a-f]{8}/);
+    }
+  );
+
+  it('control: a human keeps the fingerprint suffix', async () => {
+    state.agent = false;
+    expect(await fieldGet('/credentials', 'json')).toMatch(/<redacted:secret>:[0-9a-f]{8}/);
+  });
+});

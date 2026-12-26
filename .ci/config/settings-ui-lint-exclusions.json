@@ -1,0 +1,721 @@
+{
+  "schema": 1,
+  "about": "One entry per (plugin, file) that biome.json excludes from a settings-UI plugin (biome-plugins/no-raw-table.grit, no-raw-select.grit, no-raw-checkbox.grit, no-raw-button.grit, no-inline-style-prop.grit) as a `!private/account/web/src/<file>` include. biome.json takes no comments, so each exclusion carries its BLOCKER: reason here. scripts/gates/check-settings-ui-lint-exclusions.ts (check:ci-settings-ui-lint-exclusions) holds this list and biome.json equal, refuses growth, and refuses an entry whose file no longer trips its plugin: delete the entry and its biome.json exclusion in the same commit. Never add an entry; migrate the file.",
+  "entries": [
+    {
+      "plugin": "no-inline-style-prop",
+      "file": "private/account/web/src/components/QrCode.tsx",
+      "reason": "BLOCKER: still renders an inline style beyond the geometry hatch (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-inline-style-prop",
+      "file": "private/account/web/src/components/ReauthStep.tsx",
+      "reason": "BLOCKER: still renders an inline style beyond the geometry hatch (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-inline-style-prop",
+      "file": "private/account/web/src/components/ai/chat/ChatShell.tsx",
+      "reason": "BLOCKER: still renders an inline style beyond the geometry hatch (seeded 2026-12-11). PLAN-chat-surface.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-inline-style-prop",
+      "file": "private/account/web/src/components/config-editor/ConfigOutline.tsx",
+      "reason": "BLOCKER: still renders an inline style beyond the geometry hatch (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-inline-style-prop",
+      "file": "private/account/web/src/components/config/SetupMethodChooser.tsx",
+      "reason": "BLOCKER: still renders an inline style beyond the geometry hatch (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-inline-style-prop",
+      "file": "private/account/web/src/components/console/StepList.tsx",
+      "reason": "BLOCKER: still renders an inline style beyond the geometry hatch (seeded 2026-12-11). PLAN-ui-themes.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-inline-style-prop",
+      "file": "private/account/web/src/pages/ConfigMemberAccept.tsx",
+      "reason": "BLOCKER: still renders an inline style beyond the geometry hatch (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-inline-style-prop",
+      "file": "private/account/web/src/pages/ConfigRemote.tsx",
+      "reason": "BLOCKER: still renders an inline style beyond the geometry hatch (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-inline-style-prop",
+      "file": "private/account/web/src/pages/ConfigSetup.tsx",
+      "reason": "BLOCKER: still renders an inline style beyond the geometry hatch (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-inline-style-prop",
+      "file": "private/account/web/src/pages/__crawl-controls/index.tsx",
+      "reason": "BLOCKER: still renders an inline style beyond the geometry hatch (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-inline-style-prop",
+      "file": "private/account/web/src/pages/partner/exam/Confetti.tsx",
+      "reason": "BLOCKER: still renders an inline style beyond the geometry hatch (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E, every remaining caller) migrates it; the file is missing from that box's 2026-12-04 Owns list and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-inline-style-prop",
+      "file": "private/account/web/src/pages/partner/exam/ScoreGauge.tsx",
+      "reason": "BLOCKER: still renders an inline style beyond the geometry hatch (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E, every remaining caller) migrates it; the file is missing from that box's 2026-12-04 Owns list and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-inline-style-prop",
+      "file": "private/account/web/src/pages/partner/offer/sections/PartnerDiscountSection.tsx",
+      "reason": "BLOCKER: still renders an inline style beyond the geometry hatch (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/AchievementsCard.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/NoticeBell.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/ProgramChooserModal.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/ReauthStep.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/SecurityIncidentBanner.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/ai/automated/AutomatedSection.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/ai/chat/AttachPicker.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-chat-surface.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/ai/chat/Composer.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-chat-surface.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/ai/chat/ConversationHistory.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-chat-surface.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/ai/chat/FeedbackInterviewChip.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-chat-surface.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/ai/chat/SessionRunsPanel.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-chat-surface.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/ai/pages/AskBar.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/ai/tasks/TaskPills.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/ai/timeline/NextSteps.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-chat-surface.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/ai/timeline/SecretChip.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-chat-surface.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/config-editor/ConfigOutline.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/config-editor/NodeDetail.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/config-editor/PointerCrumbs.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E, every remaining caller) migrates it; the file is missing from that box's 2026-12-04 Owns list and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/config-editor/fields.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/config/ApproverList.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E, every remaining caller) migrates it; the file is missing from that box's 2026-12-04 Owns list and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/config/ConfigIsolationSettings.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E, every remaining caller) migrates it; the file is missing from that box's 2026-12-04 Owns list and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/config/ConfigPicker.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/config/SetupMethodChooser.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/console/Combobox.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/console/FieldInfo.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/console/RefBuilder.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/console/StepBreakdown.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-ui-themes.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/console/StepTimingPanel.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-ui-themes.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/console/palette/PaletteTabs.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/console/runs/RunBlock.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/console/runs/RunFilters.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/console/runs/RunPanel.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/console/runs/RunStatusBar.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/data-table/DataTable.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-components.md SU3 (the box that owns the file) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/data-table/RowMenu.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E, every remaining caller) migrates it; the file is missing from that box's 2026-12-04 Owns list and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/header-bar/HeaderBar.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E, every remaining caller) migrates it; the file is missing from that box's 2026-12-04 Owns list and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/legal/TermsGate.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/settings/CodeTooltip.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E, every remaining caller) migrates it; the file is missing from that box's 2026-12-04 Owns list and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/sidebar/AdminBanner.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/study/ArchitectureDiagram.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/study/FlashcardDeck.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/study/ObjectionRoleplay.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/components/study/SpotTheMistake.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/pages/Authorize.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/pages/ConfigIsolation.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E, every remaining caller) migrates it; the file is missing from that box's 2026-12-04 Owns list and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/pages/ConfigMemberAccept.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/pages/ConfigMembers.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/pages/ConfigRemote.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/pages/ConfigSetup.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/pages/Login.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/pages/MagicLinkVerify.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/pages/__crawl-controls/index.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/pages/console/AiChat.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-chat-surface.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/pages/console/ConfigEditor.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/pages/partner/Drill.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/pages/partner/exam/QuestionPalette.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/pages/partner/offer/sections/CapacitySection.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/pages/partner/offer/sections/FeatureCutsSection.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/pages/partner/offer/sections/ServiceSection.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-button",
+      "file": "private/account/web/src/pages/partner/offer/sections/SetupSection.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/components/ai/feedback/ContextNoteCard.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/components/ai/unattended/DangerConsentCheckbox.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/components/ai/unattended/UnattendedWindowOption.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/components/config/ApprovalKeySettings.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/components/config/SetupMethodChooser.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/components/config/keys/KeyChangeWizard.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/components/console/ai-providers/ModelPolicyCard.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/components/legal/TermsConsent.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/components/org-security/LevelPicker.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E, every remaining caller) migrates it; the file is missing from that box's 2026-12-04 Owns list and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/components/org-security/TtlFloors.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E, every remaining caller) migrates it; the file is missing from that box's 2026-12-04 Owns list and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/components/scope-picker/ScopePicker.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/pages/ConfigMembers.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/pages/Notifications.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-MA (batch A) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/pages/Settings.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-MA (batch A) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/pages/admin/advisories/AdvisoryEditor.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/pages/admin/advisories/ConsentMarks.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/pages/advisories/settings/AdvisorySettingsCard.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E, every remaining caller) migrates it; the file is missing from that box's 2026-12-04 Owns list and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/pages/partner/Profile.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-checkbox",
+      "file": "private/account/web/src/pages/partner/offer/sections/SetupSection.tsx",
+      "reason": "BLOCKER: still renders a raw checkbox (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/components/EligibilityCard.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-MB (batch B) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/components/ai/chat/ShareDialog.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-chat-surface.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/components/ai/speech/SpeechInput.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/components/ai/unattended/UnattendedWindowOption.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/components/config-editor/fields.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/components/console/DangerousAllowBanner.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/components/console/ForensicsLevelCard.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/components/console/ai-providers/EffortField.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/components/console/ai-providers/ProfileForm.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/components/data-table/DataTable.tsx",
+      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-components.md SU3 (the box that owns the file) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/components/forensics/DiffPanel.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/components/stack-labels/StackLabelPanel.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/Activity.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/Authorize.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/ConfigMembers.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/MachineSlots.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-MB (batch B) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/Subscription.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-MB (batch B) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/Support.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/admin/Campaigns.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/admin/ContactSubmissions.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/admin/CreateSubscription.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/admin/FeedbackReports.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/admin/FunnelCard.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/admin/PartnerDetail.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/admin/QuestionBank.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/admin/SecurityIncidents.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/admin/SubscriptionDetail.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/admin/advisories/AdvisoryEditor.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/advisories/settings/AdvisorySettingsCard.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E, every remaining caller) migrates it; the file is missing from that box's 2026-12-04 Owns list and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/advisories/settings/TeamChecksCard.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E, every remaining caller) migrates it; the file is missing from that box's 2026-12-04 Owns list and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/partner/DealRegister.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/partner/Offers.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/partner/Team.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/partner/offer/sections/ServiceSection.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-select",
+      "file": "private/account/web/src/pages/partner/offer/sections/SetupSection.tsx",
+      "reason": "BLOCKER: still renders a raw <select> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-table",
+      "file": "private/account/web/src/components/PartnerOffersSection.tsx",
+      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-table",
+      "file": "private/account/web/src/components/ai/timeline/Cards.tsx",
+      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-chat-surface.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-table",
+      "file": "private/account/web/src/components/config-editor/MergeConflictsDialog.tsx",
+      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E, every remaining caller) migrates it; the file is missing from that box's 2026-12-04 Owns list and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-table",
+      "file": "private/account/web/src/components/config-editor/ReviewChangesDialog.tsx",
+      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-table",
+      "file": "private/account/web/src/components/config/RecoveryUsageTable.tsx",
+      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-table",
+      "file": "private/account/web/src/components/console/StepTimingPanel.tsx",
+      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-ui-themes.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-table",
+      "file": "private/account/web/src/components/forensics/TopDestinations.tsx",
+      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-table",
+      "file": "private/account/web/src/pages/ConfigKeySlots.tsx",
+      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-table",
+      "file": "private/account/web/src/pages/__crawl-controls/index.tsx",
+      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-table",
+      "file": "private/account/web/src/pages/partner/offer/components/CashTiming.tsx",
+      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-table",
+      "file": "private/account/web/src/pages/partner/offer/components/TermTable.tsx",
+      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-table",
+      "file": "private/account/web/src/pages/partner/offer/proposal/ProposalSections.tsx",
+      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-table",
+      "file": "private/account/web/src/pages/partner/offer/sections/CapacitySection.tsx",
+      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-table",
+      "file": "private/account/web/src/pages/partner/offer/sections/PartnerDiscountSection.tsx",
+      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-table",
+      "file": "private/account/web/src/pages/partner/offer/sections/ServiceSection.tsx",
+      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    },
+    {
+      "plugin": "no-raw-table",
+      "file": "private/account/web/src/pages/partner/offer/sections/SetupSection.tsx",
+      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "command": "cluster rehearse",
+  "family": "cow-clone",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "fork-cluster",
+      "titleKey": "console.animations.cmd.cluster-rehearse.steps.fork-cluster.title",
+      "detailKey": "console.animations.cmd.cluster-rehearse.steps.fork-cluster.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "health-gate",
+      "titleKey": "console.animations.cmd.cluster-rehearse.steps.health-gate.title",
+      "detailKey": "console.animations.cmd.cluster-rehearse.steps.health-gate.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "discard-fork",
+      "titleKey": "console.animations.cmd.cluster-rehearse.steps.discard-fork.title",
+      "detailKey": "console.animations.cmd.cluster-rehearse.steps.discard-fork.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "cluster": {
+      "from": "args",
+      "path": "cluster",
+      "required": true
+    },
+    "destCluster": {
+      "from": "args",
+      "path": "on",
+      "required": true
+    },
+    "tag": {
+      "from": "args",
+      "path": "tag"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.cluster-rehearse.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.cluster-rehearse.end.failed",
+      "leftBehind": "backend-check",
+      "cleanup": "cluster rehearse {cluster} --on {on}"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events: the verb is a client-side chain of renet jobs, and no renet cluster function (kube.go, ceph.go, datastore.go) uses the StepTimer.",
+    "Composes cluster fork (--up, writes=local) then a best-effort discard; discard failures are only warn() lines (cluster-fork.ts:482), so residue is not reported as a structured end state.",
+    "No error_code in the failure; the CLI throws a plain Error naming the failed function and machine (cluster-job.ts:103).",
+    "overlay step ids are the CLI's own phases (planStep tickets and client-side chain legs), which are not wire step events, so emits is empty and run_planned falls back to these ids"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/cluster/cluster-fork.ts:379",
+      "packages/cli/src/services/cluster/cluster-fork.ts:404",
+      "packages/cli/src/services/cluster/cluster-fork.ts:414",
+      "packages/cli/src/services/cluster/cluster-fork.ts:421",
+      "packages/cli/src/services/cluster/cluster-fork.ts:440",
+      "packages/cli/src/services/cluster/cluster-fork.ts:459"
+    ]
+  }
+}

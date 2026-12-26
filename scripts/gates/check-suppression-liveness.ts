@@ -251,7 +251,7 @@ function devcontainerPinBases(root: string): Universe | null {
 function dockerfileFetchTokens(root: string): Universe | null {
   let files: string[];
   try {
-    files = execSync('git ls-files', { cwd: root, encoding: 'utf-8' })
+    files = execSync('git ls-files', { cwd: root, encoding: 'utf-8', maxBuffer: 256 * 1024 * 1024 })
       .split('\n')
       .filter((p) => /(^|\/)Dockerfile(\.|$)/.test(p));
   } catch {
@@ -363,7 +363,7 @@ const PROBES: Probe[] = [
       `remove line ${line} ("${entry}") from .ci/policy/.embed-assets-upgrade-blocklist, then: npm run check:ci-embed-asset-freshness`,
     ]
   ),
-  // minUniverse 1, not the 3-5 its neighbours use: this inventory deliberately holds ONE entry (see scripts/lib/devcontainer-pin-sources.ts on why glab, bottom and openvscode-server are not seeded), so any higher floor would disable the probe rather than guard it.
+  // minUniverse 1, not the 3-5 its neighbours use: the inventory once held ONE entry, and a floor above the smallest list it has held would disable the probe rather than guard it. It is the release-listed devcontainer entries now (scripts/lib/devcontainer-pin-sources.ts, selected by driver and source shape).
   listProbe(
     'devcontainer-pins',
     '.devcontainer-upgrade-blocklist',
@@ -372,7 +372,7 @@ const PROBES: Probe[] = [
     (entry, u) =>
       `"${entry}" is not a watched devcontainer pin (oracle: ${u.source}); it is absent from .devcontainer/Dockerfile's ARGs, from scripts/lib/devcontainer-pin-sources.ts, or both.`,
     (entry, line) => [
-      `remove line ${line} ("${entry}") from .ci/policy/.devcontainer-upgrade-blocklist, then: npm run check:ci-devcontainer-pins`,
+      `remove line ${line} ("${entry}") from .ci/policy/.devcontainer-upgrade-blocklist, then: npm run check:ci-pin-freshness`,
     ]
   ),
   listProbe(
@@ -567,7 +567,7 @@ const PROBES: Probe[] = [
     why: (entry, u) =>
       `no workflow invokes "${entry}" any more (oracle: ${u.source}); the exemption holds a hole open for a gate that no longer runs in CI.`,
     fix: (entry, e) => [
-      `remove line ${e.line} ("${entry}") from .ci/policy/.ci-parity-exempt, then: npm run check:ci-parity`,
+      `remove line ${e.line} ("${entry}") from .ci/policy/.ci-parity-exempt, then: npm run gen:gates -- --check`,
     ],
   },
   {

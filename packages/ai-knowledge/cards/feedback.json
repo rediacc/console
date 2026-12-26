@@ -1,0 +1,80 @@
+{
+  "feedback list": {
+    "purpose": "Lists feedback reports and their status.",
+    "for": ["list the feedback reports", "what feedback was sent"],
+    "notFor": [],
+    "questions": [
+      "list the feedback reports",
+      "what feedback was sent",
+      "show feedback status",
+      "which reports are open",
+      "feedback history"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists feedback reports and their status.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/feedback.ts",
+        "symbol": "commands.feedback.list.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "4ee3937214e78fea6d5b5a0d3a96a1586b4d44c8467759d6bb3427482664840d"
+    }
+  },
+  "feedback report": {
+    "purpose": "Previews a feedback report and sends it.",
+    "for": ["send feedback", "report a problem"],
+    "notFor": [],
+    "questions": [
+      "send feedback",
+      "report a problem",
+      "file a bug report",
+      "tell the team about an issue",
+      "submit a feedback report"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Previews a feedback report and sends it.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/feedback.ts",
+        "symbol": "commands.feedback.report.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "4ee3937214e78fea6d5b5a0d3a96a1586b4d44c8467759d6bb3427482664840d"
+    }
+  },
+  "feedback show": {
+    "purpose": "Shows one feedback report.",
+    "for": ["show a feedback report", "read one report"],
+    "notFor": [],
+    "questions": [
+      "show a feedback report",
+      "read one report",
+      "what did the report say",
+      "open a feedback report",
+      "details of a feedback report"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows one feedback report.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/feedback.ts",
+        "symbol": "commands.feedback.show.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "4ee3937214e78fea6d5b5a0d3a96a1586b4d44c8467759d6bb3427482664840d"
+    }
+  }
+}

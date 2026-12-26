@@ -15,6 +15,12 @@
 //   FIX: Ensure transcript text is finalized (no TODOs), then run:
 //     ./run.sh www tutorials generate
 //
+// ERROR: "events[i].at differs from the English transcript" / "steps[i].replayStartSec differs from events[i].at"
+//   CAUSE: The cast was re-recorded and extract moved only the English marker times, or a locale
+//   timeline was generated from a locale transcript whose marker times were stale.
+//   FIX: ./run.sh www tutorials extract (it carries the marker times into every locale), then
+//     ./run.sh www tutorials generate --cast <cast>
+//
 // ERROR: "audio file missing"
 //   CAUSE: Timeline references an audio file that doesn't exist on disk.
 //   FIX: Run: ./run.sh www tutorials generate
@@ -35,16 +41,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SITE_LOCALES } from '@rediacc/locales';
+import { localesOn } from '@rediacc/locales';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const TRANSCRIPT_DIR = path.join(ROOT, 'src', 'data', 'tutorial-transcripts');
 const TIMELINE_DIR = path.join(ROOT, 'src', 'data', 'tutorial-timeline');
 const AUDIO_DIR = path.join(ROOT, 'public', 'assets', 'tutorials', 'audio');
-// All 13 site locales. This gate runs in CI *after* `sync-media-from-r2.sh --audio-only` (ci-quality.yml), so it validates PUBLISHED audio — which is why it stayed at ten while ar/et/tr were narrated locally but unpublished. All three are published now, so the list is the full set, sourced from packages/locales rather than hand-maintained. `--lang <code>` still validates any
+// Every language with narrated videos, not all of the site. This gate runs in CI *after* `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_from_r2 --audio-only` (ci-quality.yml), so it validates PUBLISHED audio — which is why it stayed at ten while ar/et/tr were narrated locally but unpublished. All three are published now, so the list is the full set, sourced from packages/locales rather than hand-maintained. `--lang <code>` still validates any
 // single locale on demand.
-const AUDIO_LANGUAGES = SITE_LOCALES;
+const AUDIO_LANGUAGES = localesOn('media');
 
 // --lang/--cast/--quiet exist so an orchestrator can ask "is locale X finished and consistent?" between a narration run and dispatching its renders. Everything this file already checks -- transcriptHash vs a recomputed hash, step count vs transcript events, per-step id/markerIndex/narrationText equality, replay monotonicity, audioSrc existence, wordTimings structure and ordering
 // -- is exactly that readiness question, so the alternative (a done-marker file written by the producer) would be a weaker claim about the same thing.
@@ -110,7 +116,7 @@ const KNOWN_TTS_PROVIDERS = new Set(['qwen3-tts', 'voxcpm2']);
 // their own word timings like every other locale. derive-fallback-timeline.ts is dormant (its FALLBACK_LANGUAGES is empty) and refuses to overwrite a locale that has real narration.
 
 // The audio tree is synced to R2, not committed to git (see .ci/docs/r2-media-setup.md #9) -- a clean checkout has none of it locally, which is expected, not a bug. Only assert individual files exist when the tree is present at all (e.g. after `./run.sh www tutorials generate` or
-// `.ci/scripts/deploy/sync-media-from-r2.sh --audio-only`); every other
+// `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_from_r2 --audio-only`); every other
 // check in this file (hash consistency, wordTimings structure, replay-range sanity) still runs regardless, since none of that depends on the mp3 bytes actually being on disk.
 const AUDIO_TREE_PRESENT = fs.existsSync(AUDIO_DIR);
 
@@ -225,6 +231,30 @@ function validatePair({ lang, transcriptPath, timelinePath, errors }) {
   if (!Array.isArray(timeline.steps))
     pushError(errors, relativeTimeline, 'steps must be an array.', 'Regenerate timeline');
 
+  // Marker times belong to the cast, which every locale shares: a locale transcript whose `at` differs from the English one replays windows of an older recording (review 292e26a5.1). A locale transcript with no English one has nothing to check its times against, so it fails rather than passing unchecked (review c791000a.2).
+  const englishPath = path.join(TRANSCRIPT_DIR, 'en', path.basename(transcriptPath));
+  const relativeTranscript = path.relative(ROOT, transcriptPath);
+  if (lang !== 'en' && !fs.existsSync(englishPath)) {
+    pushError(
+      errors,
+      relativeTranscript,
+      `has no English transcript (${path.relative(ROOT, englishPath)}) to check its marker times against.`,
+      'Remove the orphaned locale transcript, or restore the English one'
+    );
+  } else if (lang !== 'en') {
+    const english = loadJson(englishPath);
+    for (let i = 0; i < Math.min(transcript.events.length, english.events.length); i += 1) {
+      if (transcript.events[i].at !== english.events[i].at) {
+        pushError(
+          errors,
+          relativeTranscript,
+          `events[${i}].at differs from the English transcript (${transcript.events[i].at} vs ${english.events[i].at}).`,
+          'Run: ./run.sh www tutorials extract, then generate the cast'
+        );
+      }
+    }
+  }
+
   const expectedHash = hashTranscript(transcript);
   if (timeline.transcriptHash !== expectedHash) {
     pushError(errors, relativeTimeline, 'transcriptHash is stale.', 'Regenerate timeline');
@@ -266,6 +296,14 @@ function validatePair({ lang, transcriptPath, timelinePath, errors }) {
         errors,
         relativeTimeline,
         `steps[${i}].narrationText mismatch`,
+        'Regenerate timeline'
+      );
+
+    if (step.replayStartSec !== event.at)
+      pushError(
+        errors,
+        relativeTimeline,
+        `steps[${i}].replayStartSec differs from events[${i}].at`,
         'Regenerate timeline'
       );
 
@@ -425,7 +463,7 @@ function main() {
         'Audio tree not present locally (synced to R2, not committed to git -- see ' +
           '.ci/docs/r2-media-setup.md #9). Skipping per-file existence checks; timeline ' +
           'structure/hash/wordTimings checks still run. To check physical audio files too, run: ' +
-          '.ci/scripts/deploy/sync-media-from-r2.sh --audio-only'
+          'PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_from_r2 --audio-only'
       )
     );
   }
@@ -439,7 +477,7 @@ function main() {
       colors.yellow(
         `Audio files not checked for ${pairsWithoutLocalAudio.length} of ${pairs.length} pair(s): none of their mp3s exist locally ` +
           '(a partial audio tree, e.g. after generating one tutorial). Their timeline structure was still validated. ' +
-          'To check them too: .ci/scripts/deploy/sync-media-from-r2.sh --audio-only'
+          'To check them too: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.sync_media_from_r2 --audio-only'
       )
     );
   }

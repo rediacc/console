@@ -58,7 +58,7 @@
  *
  * WHY THE OBVIOUS MOVE WAS REFUSED, having been attempted and reverted once already.
  * `quality-branch` hosts the other hand-registered structural gates
- * (`check_plan_boxes.py`, `check_resprofile.py`) and is unshardable, because it has no
+ * (`check_plan_boxes.py` and others) and is unshardable, because it has no
  * `- id: setup` and invariant 11 therefore forbids a region there at all. It
  * also runs on ubuntu-slim, which has no node, and node is this gate's declared need.
  * `quality-submodule-branches` is the same shape. Every OTHER lane has node and is a
@@ -472,6 +472,9 @@ export const HOST_LANE = 'quality-wiring';
  * where the next reader finds it.
  */
 export const DECLARED_HAND_WRITTEN_LANES: Readonly<Record<string, string>> = {
+  'quality-content-receipt':
+    'the receipt signer: no checkout and no repo code, only the download, attest and upload of the ' +
+    'quality-content receipt, so it holds no gate and has no setup step',
   'quality-branch': 'no `- id: setup`, so invariant 11 forbids a region here outright',
   'quality-submodule-branches': 'no `- id: setup`, so invariant 11 forbids a region here',
   [HOST_LANE]:
@@ -491,6 +494,14 @@ export const DECLARED_HAND_WRITTEN_LANES: Readonly<Record<string, string>> = {
     'hand-written steps by design: they install clang, prefer the archive mirror and run ' +
     'against the renet checkout, an ordering a generated region would not preserve; the ' +
     'manifest binds them by step name',
+  'quality-renet':
+    'split out of quality-go for the lane budget: checks out the renet submodule under an App ' +
+    "token and pins Go to renet's go.mod before the one hand-written `Run renet quality` step; " +
+    'the manifest binds it by step name, and a region would not carry the checkout order',
+  'quality-ai-lab':
+    'checks out only the private ai-lab submodule under an App token scoped to console and ' +
+    'ai-lab before the one hand-written `Run ai-lab lint, format, typecheck and tests` step; ' +
+    'the manifest binds it by step name, and a region would not carry the checkout order',
   'quality-packages':
     'hand-written steps that interleave installs (agent-browser, OpenTofu) with the package ' +
     'test suites they serve, and upload artifacts; the manifest binds them by step name',
@@ -547,6 +558,38 @@ export function regionStepNames(workflowText: string): Map<string, Set<string>> 
     else if (/^\s*# <<< gate-bind\s*$/.test(raw)) inRegion = false;
     const step = /^\s*-\s*name:\s*(.+?)\s*$/.exec(raw);
     if (step && inRegion) (out.get(job) as Set<string>).add(step[1] as string);
+  }
+  return out;
+}
+
+/** The conjunct the binder writes on a step that needs the outside world, which the `no-external-quality` label turns off. */
+const EXTERNAL_CONJUNCT = "inputs.external_quality != 'skip'";
+
+/**
+ * `regionSteps` without the steps a run started with `external_quality: skip` never runs.
+ *
+ * A leg counts the steps whose outcome is not `skipped`, so on such a run the plan is one higher than the receipt on each leg that holds one of them, and the composition clause reds a leg that ran everything it was given (GitHub run 51546866952: 18 of 19 and 20 of 21).
+ * Any other value of `external` narrows nothing, so a leg that dropped such a step on a normal run still reds.
+ */
+export function stepsThatRun(
+  regionSteps: ReadonlyMap<string, Set<string>>,
+  workflowText: string,
+  external: string | undefined
+): Map<string, Set<string>> {
+  const out = new Map([...regionSteps].map(([lane, steps]) => [lane, new Set(steps)]));
+  if (external !== 'skip') return out;
+  let job: string | null = null;
+  let step: string | null = null;
+  for (const raw of workflowText.split('\n')) {
+    const m = /^ {2}([A-Za-z0-9_-]+):\s*$/.exec(raw);
+    if (m) {
+      job = m[1] as string;
+      step = null;
+      continue;
+    }
+    if (/^ {6}- /.test(raw)) step = /^\s*-\s*name:\s*(.+?)\s*$/.exec(raw)?.[1] ?? null;
+    if (job === null || step === null) continue;
+    if (/^ {8}if:/.test(raw) && raw.includes(EXTERNAL_CONJUNCT)) out.get(job)?.delete(step);
   }
   return out;
 }
@@ -824,7 +867,7 @@ function main(argv: readonly string[]): number {
     const countable = conjunctableShards(
       declared,
       new Map(lock.filter((e) => e.ci.step !== undefined).map((e) => [e.id, e.ci.step as string])),
-      regionStepNames(workflowText)
+      stepsThatRun(regionStepNames(workflowText), workflowText, process.env.EXTERNAL_QUALITY)
     );
     findings.push(...countable.findings);
     findings.push(...judgeReceipts(countable.shards, receipts));
@@ -1452,6 +1495,42 @@ function selftestControls(scratch: string[]): number {
         new Map([['lane-a', new Set(['Inside'])]])
       ).findings.some((f) => f.includes('NOT ONE of them')),
     },
+    ...(() => {
+      const text = [
+        'jobs:',
+        '  lane-a:',
+        '    steps:',
+        '      # >>> gate-bind',
+        '      - name: Inside',
+        '        if: ${{ !cancelled() && (matrix.shard == 1) }}',
+        '        run: npm run a',
+        '      - name: Outside world',
+        "        if: ${{ !cancelled() && ((inputs.external_quality != 'skip') && matrix.shard == 1) }}",
+        '        run: npm run b',
+        '      # <<< gate-bind',
+      ].join('\n');
+      const names = (external: string | undefined): string =>
+        [...(stepsThatRun(regionStepNames(text), text, external).get('lane-a') ?? [])].join(',');
+      return [
+        {
+          name: 'a run started without the outside checks does not expect their steps',
+          ok: names('skip') === 'Inside',
+        },
+        {
+          name: 'CONTROL: every other run expects them, so a leg that dropped one still reds',
+          ok: [undefined, '', 'hard', 'soft'].every((v) => names(v) === 'Inside,Outside world'),
+        },
+        {
+          name: 'CONTROL: the live workflow holds such a step in the sharded lane, so the clause is not fixture-only',
+          ok: (() => {
+            const live = readFileSync(path.join(ROOT, WORKFLOW), 'utf-8');
+            const all = regionStepNames(live);
+            const run = stepsThatRun(all, live, 'skip');
+            return (run.get('quality-code')?.size ?? 0) < (all.get('quality-code')?.size ?? 0);
+          })(),
+        },
+      ];
+    })(),
     {
       name: 'CONTROL: the live plan narrows to a NON-EMPTY set on every leg, so the clause is not fixture-only',
       ok: (() => {

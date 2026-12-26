@@ -348,12 +348,20 @@ def test_compare_agrees_with_sort_v_over_the_whole_corpus() -> None:
 
     Run as ONE case over the product rather than parametrized, because the corpus is derived from the pins file and a parametrized id list would be recomputed at collection time on every run of a suite that has hundreds of pairs.
     """
+    # One `sort -V` over the corpus instead of one shell per pair: `sort -V -C` on two lines judges with the same comparison (last-resort byte compare included) that orders the full sort, so a <= b exactly when a's rank is at most b's; the pair predicate stays as the control on a sample.
+    corpus = sorted(set(_version_corpus()))
+    rc, out, err = _bash("printf '%%s\\n' %s | sort -V" % " ".join(_q(v) for v in corpus))
+    assert rc == 0, err
+    rank = {v: i for i, v in enumerate(out.splitlines())}
+    assert set(rank) == set(corpus), "sort -V returned a different set of lines"
     disagreements = [
-        (a, b)
-        for a, b in _pairs()
-        if (toolchain.compare(a, b) <= 0) is not _sort_v_says_ordered(a, b)
+        (a, b) for a, b in _pairs() if (toolchain.compare(a, b) <= 0) is not (rank[a] <= rank[b])
     ]
     assert disagreements == []
+    # Control: the rank agrees with the per-pair predicate the bash call sites use, on every pair that involves the first and last versions.
+    edge = {corpus[0], corpus[-1]}
+    for a, b in (p for p in _pairs() if edge & set(p)):
+        assert (rank[a] <= rank[b]) is _sort_v_says_ordered(a, b), (a, b)
 
 
 def test_the_corpus_would_catch_a_string_compare() -> None:
@@ -727,7 +735,7 @@ def test_report_matches_the_twin(
 
     The FUNCTION's rc is correct on both sides. What is broken is the twin's SCRIPT dispatch, which is pinned separately below.
 
-    THE REAL $PATH IS TAKEN FROM `diff.BASE_ENV`, not from `os.environ`, and monkeypatch does the save-and-restore. Both choices are deliberate: reading `os.environ["PATH"]` here would add an undeclared environment input to a test module (`check:ci-python-env-registry` says so, and it is right), and a hand-rolled try/finally restore leaks the value on any exception raised before
+    THE REAL $PATH IS TAKEN FROM `diff.BASE_ENV`, not from `os.environ`, and monkeypatch does the save-and-restore. Both choices are deliberate: reading `os.environ["PATH"]` here would add an undeclared environment input to a test module (`check:ci-env-registry (python_reads)` says so, and it is right), and a hand-rolled try/finally restore leaks the value on any exception raised before
     the finally arms.
     """
     (tmp_path / "bin").mkdir(parents=True, exist_ok=True)
@@ -1183,7 +1191,7 @@ def test_mismatch_count_ignores_an_extra_pinned_tool_on_the_runner(
 def test_defect_1_has_a_live_variant_on_env() -> None:
     """`--env` with no pins file: exit 0 and ZERO bytes, into $GITHUB_ENV.
 
-    THREE live call sites: `.github/workflows/ci-quality.yml`'s `quality-static`, `quality-security`, and `quality-pytest`, which split out of quality-security in 6e713d7cc (2026-09-26) and needs the same toolchain versions loaded into its own runner. A fourth, in the bash gate-test battery's job, went with that job on 2026-10-09. Run against a COPY of the library under a fake root, so the real pins
+    FIVE jobs once reached this arm, and all five now call `pairs` instead (the body pins that): `.github/workflows/ci-quality.yml`'s `quality-static`, `quality-security`, and `quality-pytest`, which split out of quality-security in 6e713d7cc (2026-09-26) and needs the same toolchain versions loaded into its own runner, plus `quality-code` and `quality-packages`, which 38a7133ce3 gave the pins load for their pinned PyYAML install once python_gate_deps followed `python3 -m` gates. A sixth, in the bash gate-test battery's job, went with that job on 2026-10-09. Run against a COPY of the library under a fake root, so the real pins
     file is never touched.
     """
     with tempfile.TemporaryDirectory() as scratch:
@@ -1200,7 +1208,7 @@ def test_defect_1_has_a_live_variant_on_env() -> None:
     assert workflow.count('.ci/scripts/lib/toolchain.sh --env >> "$GITHUB_ENV"') == 0
     assert (
         workflow.count('PYTHONPATH=.ci python3 -m rediacc_ci.core.toolchain pairs >> "$GITHUB_ENV"')
-        == 3
+        == 5
     )
 
 

@@ -16,6 +16,8 @@ import {
   buildArgv,
   buildPositionals,
   CommandRejected,
+  cliStepEvents,
+  isConfirmed,
   prepareCommand,
 } from '../command-dispatch.js';
 
@@ -48,6 +50,9 @@ function synthEntry(positionals: ContractPositional[]): ContractCommand {
     plane: 'machine',
     descriptionKey: null,
     label: '',
+    summaryKey: null,
+    summary: '',
+    severity: 'caution',
     options: [],
     positionals,
     hasSubcommands: false,
@@ -66,7 +71,7 @@ describe('buildArgv', () => {
   it('is the argv a local rdc would have been given', () => {
     const argv = buildArgv(entryFor('repo list'), { machine: 'prod-1' });
 
-    // --output json and --yes are forced, never taken from the caller: the executor has no terminal to render a table into and nobody to answer a prompt. They lead, because they are root options.
+    // --output json is forced: the executor has no terminal to render a table into. --yes stands for a confirmed command. Both lead, because they are root options.
     expect(argv.slice(0, 3)).toEqual(['--output', 'json', '--yes']);
     expect(argv).toContain('repo');
     expect(argv).toContain('list');
@@ -194,13 +199,43 @@ describe('prepareCommand', () => {
   });
 });
 
+describe('the confirmation of a request', () => {
+  const asking = CLI_CONTRACT.commands.filter(
+    (c) => c.proxyCapable && c.options.some((o) => o.long === 'yes')
+  );
+
+  it.each(asking.map((entry) => [entry.pathKey, entry] as const))(
+    'rdc %s carries --yes only for a confirmed request',
+    (_path, entry) => {
+      const positionals = Object.fromEntries(entry.positionals.map((p) => [p.name, 'x']));
+      const params = Object.fromEntries(
+        entry.options.filter((o) => o.mandatory).map((o) => [o.long, 'x'])
+      );
+      const argv = (confirmed: boolean) =>
+        buildArgv(entry, params, positionals, undefined, confirmed);
+      expect(argv(false)).not.toContain('--yes');
+      expect(argv(true).slice(0, 3)).toEqual(['--output', 'json', '--yes']);
+    }
+  );
+
+  it('is the field of the request or the --yes of the command, and absent means no', () => {
+    expect(asking.map((c) => c.pathKey)).toContain('repo delete');
+    expect(isConfirmed({ params: {} })).toBe(false);
+    expect(isConfirmed({ params: {}, confirmed: false })).toBe(false);
+    expect(isConfirmed({ params: { yes: 'true' } })).toBe(false);
+    expect(isConfirmed({ params: {}, confirmed: true })).toBe(true);
+    expect(isConfirmed({ params: { yes: true } })).toBe(true);
+  });
+});
+
 describe('prepareCommand enforces proxyCapable (SEC-1)', () => {
   // The executor must refuse every command the contract marks non-proxyable, not just interactive and `other`-plane ones. The client's --proxy refusal is advisory: a request can reach /v1/command without going through the CLI, so this is where the boundary actually holds. Each of these would, if it ran on the executor, act on the executor's own host or hand back its held secrets.
 
   it.each([
     // config plane: returns the executor's OWN decrypted config in plaintext.
     ['config ssh show', {}], // the executor's SSH private key
-    ['config show', {}],
+    // LM10 (D57): `config show` is served now, redacted, from the session config; `config current` names the caller's own file and stays refused.
+    ['config current', {}],
     // client-side transfer: the paths are the EXECUTOR's filesystem when proxied. (sync now takes a positional <ref>; the machine is derived, so only the client-side --local path remains as a flag.)
     ['repo sync upload', { local: '/root/.ssh/id_rsa' }],
     ['repo sync download', { local: '/tmp/exfil' }],
@@ -233,5 +268,27 @@ describe('prepareCommand enforces proxyCapable (SEC-1)', () => {
 
   it('still accepts a proxyable machine-plane command', () => {
     expect(() => prepareCommand('repo status', {}, { ref: 'demo' })).not.toThrow();
+  });
+});
+
+describe('the executor-side steps of a machine call (operator report 2026-12-01)', () => {
+  it('reports config, SSH connect and licence with their start and place', () => {
+    const events = cliStepEvents({
+      cliSteps: [
+        { name: 'config', duration_ms: 20, startedAtMs: 1_000 },
+        { name: 'ssh_connect', duration_ms: 300, startedAtMs: 1_020 },
+        { name: 'machine_verify', duration_ms: 40, startedAtMs: 1_320 },
+        { name: 'license', duration_ms: 15, startedAtMs: 1_360 },
+        // A step with no measured start cannot be placed on the axis, so it is not reported.
+        { name: 'unplaced', duration_ms: 5 },
+      ],
+    });
+    expect(events.map((e) => [e.name, e.started_at_ms, e.duration_ms, e.place])).toEqual([
+      ['config', 1_000, 20, 'executor'],
+      ['ssh_connect', 1_020, 300, 'network'],
+      ['machine_verify', 1_320, 40, 'machine'],
+      ['license', 1_360, 15, 'executor'],
+    ]);
+    expect(events.every((e) => e.type === 'step_done')).toBe(true);
   });
 });

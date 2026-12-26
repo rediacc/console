@@ -36,6 +36,8 @@ def world(tmp_path: pathlib.Path) -> h.World:
         config.read_text()
         + '\n[[r2_buckets]]\nbinding = "BACKUP_BUCKET"\nbucket_name = "backups-bench"\n'
     )
+    # The deploy asks which store its profile is read from before the rotation check, whatever this checkout says.
+    (scratch.root / ".ci/config/secret-store.json").write_text('{"store": "bitwarden"}')
     return scratch
 
 
@@ -57,47 +59,26 @@ def test_token_mint_sequence_matches_bash(world: h.World) -> None:
     rc_b, out_b, _ = world.twin_run("scripts/ops/backup-d1.sh", ["--dry-run"], env)
     bash_calls = _curl_calls(world, mask=False)
     world.reset_log()
+    world.add_routes(*h.PERMISSION_GROUP_ROUTES)
     rc_p, out_p, _ = world.port("rediacc_ci.ops.backup_d1", ["--dry-run"], env)
     port_calls = _curl_calls(world, mask=False)
     assert rc_b == rc_p == 0
     assert out_b == out_p
     assert [c["method"] for c in bash_calls] == ["GET", "GET", "POST"]
-    assert port_calls[:2] == bash_calls[:2]
-    # The POST differs by exactly two added permission groups: Workers R2 Storage Write (the bash token could not list buckets) and Workers Observability Read (the post-deploy rotation check lists the otlp destinations).
-    post = bash_calls[2]["body"]
-    port_post = port_calls[2]["body"]
-    extra = [
-        g
-        for g in port_post["policies"][0]["permission_groups"]
-        if g not in post["policies"][0]["permission_groups"]
-    ]
-    assert extra == [
-        {"id": "bf7481a1826f439697cb59a20b22293e"},
-        {"id": "66c1ed49f4ed46098b75696a6d4ee3c9"},
-    ]
-    for g in extra:
-        port_post["policies"][0]["permission_groups"].remove(g)
-    assert port_calls[2] == {**bash_calls[2], "body": port_post}
-    assert post["name"] == "auto-rotation-management"
-    assert next(next(iter(p["resources"])) for p in post["policies"]).startswith(
-        "com.cloudflare.api.account."
-    )
-    assert len(post["policies"]) == 3
-    assert len(post["policies"][1]["resources"]) == 2
+    # backup_d1 no longer mints the wide `auto-rotation-management` token (PLAN-cf-token-hardening B6): D1 Write on the account, plus the user-scoped pair its self-destruct needs.
+    assert [c["method"] for c in port_calls][:3] == ["GET", "GET", "POST"]
+    post = port_calls[2]["body"]
+    assert post["name"] == "auto-scoped-backup-d1"
+    assert len(post["policies"]) == 2
+    assert post["policies"][0]["permission_groups"] == [{"id": "D1ID"}]
+    assert next(iter(post["policies"][0]["resources"])).startswith("com.cloudflare.api.account.")
 
 
-def test_no_zone_account_omits_the_zone_policy_like_bash(world: h.World) -> None:
-    routes = [r for r in h.TOKEN_ROUTES if "/zones" not in r["match"]]
-    routes.insert(0, {"method": "GET", "match": "/zones", "body": {"result": []}})
-    world.set_routes(routes)
+def test_backup_d1_mints_no_zone_policy(world: h.World) -> None:
     env = world.env(**GLOBAL_ENV)
-    world.twin_run("scripts/ops/backup-d1.sh", ["--dry-run"], env)
-    bash_post = _curl_calls(world, mask=False)[2]["body"]
-    world.reset_log()
+    world.add_routes(*h.PERMISSION_GROUP_ROUTES)
     world.port("rediacc_ci.ops.backup_d1", ["--dry-run"], env)
-    port_post = _curl_calls(world, mask=False)[2]["body"]
-    assert len(bash_post["policies"]) == len(port_post["policies"]) == 2
-    assert port_post["policies"][1] == bash_post["policies"][1]
+    assert not any("/zones" in c["url"] for c in _curl_calls(world, mask=False))
 
 
 def test_delta_a_failed_mint_says_why(world: h.World) -> None:
@@ -386,6 +367,7 @@ def test_delta_a_minted_token_is_always_destroyed(world: h.World) -> None:
         "POST",
     ]  # bash leaves the token alive
     world.reset_log()
+    world.add_routes(*h.PERMISSION_GROUP_ROUTES)
     world.port("rediacc_ci.ops.backup_d1", ["edge"], env)
     methods = [c["method"] for c in _curl_calls(world)]
     assert methods == ["GET", "GET", "POST", "GET", "DELETE"]
@@ -398,6 +380,7 @@ def test_delta_a_failed_export_is_named_and_still_cleans_up(world: h.World) -> N
     assert "failed" not in h.strip(err_b)  # the control: silent exit
     assert "DELETE" not in [c["method"] for c in _curl_calls(world)]
     world.reset_log()
+    world.add_routes(*h.PERMISSION_GROUP_ROUTES)
     rc_p, _, err_p = world.port("rediacc_ci.ops.backup_d1", ["edge", "--self-destruct"], env)
     assert rc_p == 1
     assert "wrangler d1 export of edge-account-db-eu failed (exit 7)" in err_p
@@ -426,7 +409,14 @@ def test_delta_all_filtered_output_is_not_a_failure(world: h.World) -> None:
 
 def _reset_env(env: dict[str, str]) -> dict[str, str]:
     """The port's environment: already bound to its own `reset-bench-eu` profile, so it does not re-execute under `bws_env`. The twin had no profile, so its environment, and every golden key, is unchanged."""
-    return {**env, "REDIACC_BWS_PROFILES": reset_bench.PROFILE}
+    # Declared delta: the port signs the R2 wipe with the wipe-only `BENCH_WIPE_R2_*` pair; the bash twin (and every golden key) still reads the `CLOUDFLARE_R2_*` pair, so the same values are bound under both spellings only on the port side.
+    wipe = {}
+    if "CLOUDFLARE_R2_ACCESS_KEY_ID" in env:
+        wipe = {
+            "BENCH_WIPE_R2_ACCESS_KEY_ID": env["CLOUDFLARE_R2_ACCESS_KEY_ID"],
+            "BENCH_WIPE_R2_SECRET_ACCESS_KEY": env["CLOUDFLARE_R2_SECRET_ACCESS_KEY"],
+        }
+    return {**env, **wipe, "REDIACC_BWS_PROFILES": reset_bench.PROFILE}
 
 
 D1_TABLES = {
@@ -467,6 +457,36 @@ def _reset_routes(world: h.World, *extra: dict) -> None:
     world.set_routes([*extra, D1_TABLES, R2_LIST, S3_LIST, S3_DELETE, *h.TOKEN_ROUTES])
 
 
+# DECLARED DELTAS of PR-TASK a43284ad, added AFTER a twin run (the route table keys its golden): the port deletes through S3 DeleteObjects batches (`POST <bucket>?delete`), and it ends with `config_blob_audit`, SELECTs over config_entries and config_versions the twin never sent, answered here as the empty tables of a freshly wiped D1.
+AUDIT_EMPTY = {
+    "method": "POST",
+    "match": "/d1/database/",
+    "body_has": "FROM config_",
+    "body": {"success": True, "result": [{"results": []}]},
+}
+S3_BULK_DELETE = {
+    "method": "POST",
+    "match": "configs-bench?delete",
+    "raw": "<DeleteResult></DeleteResult>",
+}
+
+
+def _port_reset(
+    world: h.World, args: list[str], env: dict[str, str], *routes: dict, stdin: str = ""
+) -> tuple[int, str, str]:
+    """The port's run, with ROUTES ahead of the two declared-delta routes."""
+    world.add_routes(*routes, AUDIT_EMPTY, S3_BULK_DELETE)
+    return world.port("rediacc_ci.ops.reset_bench", args, _reset_env(env), stdin=stdin)
+
+
+def _audit_queries(calls: list[dict]) -> list[dict]:
+    return [c for c in calls if c["tool"] == "curl" and c["body"] and "FROM config_" in c["body"]]
+
+
+def _without_audit_lines(lines: list[str]) -> list[str]:
+    return [ln for ln in lines if "config_blob_audit" not in ln and "partial-wipe" not in ln]
+
+
 def test_reset_bench_d1_half_matches_bash(world: h.World) -> None:
     _reset_routes(world)
     env = world.env(**GLOBAL_ENV, **R2_ENV)
@@ -474,13 +494,24 @@ def test_reset_bench_d1_half_matches_bash(world: h.World) -> None:
     bash_calls = world.calls()
     world.reset_log()
     world.add_routes(*h.PROBE_ROUTES)  # after the twin: the route table keys its golden
-    rc_p, out_p, err_p = world.port(
-        "rediacc_ci.ops.reset_bench", ["--yes", "--d1-only"], _reset_env(env)
-    )
+    rc_p, out_p, err_p = _port_reset(world, ["--yes", "--d1-only"], env)
     # DECLARED DELTA: the port probes the minted token's readiness (the bash did not wait at all); compared without the probe block.
     port_calls, probes = h.split_probe_block(world.calls())
     assert not h.split_probe_block(bash_calls)[1]  # the control: the bash sent no probe
     assert probes, "the minted token was used without a readiness probe"
+    # DECLARED DELTA: the port reads the live production signal (every subscription's backup manifests) before it wipes; the bash read none. Compared without that one query, which must be there.
+    signal = [
+        c
+        for c in port_calls
+        if c["tool"] == "curl" and c["body"] and "FROM backup_manifests" in c["body"]
+    ]
+    assert len(signal) == 1, signal
+    assert not any(c.get("body") and "backup_manifests" in c["body"] for c in bash_calls)
+    # DECLARED DELTA (PR-TASK a43284ad): the closing config_blob_audit reads config_entries and config_versions; the bash read neither. Compared without them, which must be there.
+    audit = _audit_queries(port_calls)
+    assert len(audit) == 2, audit
+    assert not _audit_queries(bash_calls)
+    port_calls = [c for c in port_calls if c not in signal and c not in audit]
     assert rc_b == rc_p == 0, (err_b, err_p)
     # ONE DECLARED DELTA: the closing hint names the bench deploy the way it is run now. The bash script it named was retired (PLAN-retire-bash-oracles B3), so the golden's line is mapped before the comparison, and the golden is asserted to carry it so the mapping cannot go vacuous.
     redeploy_bash = "To redeploy fresh code: scripts/ops/deploy-bench.sh\n"
@@ -516,9 +547,13 @@ def test_reset_bench_d1_half_matches_bash(world: h.World) -> None:
     # The "Dropping N tables: ..." line lists them in drop order, which is the delta pinned below.
     assert [ln for ln in _quiet_selfdestruct(err_b) if "Dropping" not in ln] == [
         ln
-        for ln in _quiet_selfdestruct(err_p)
+        for ln in _without_audit_lines(_quiet_selfdestruct(err_p))
         if "Dropping" not in ln and "accepted by every service" not in ln
     ]
+    # the declared lines are there: the marker before the wipe, the audit, and the marker's removal
+    assert (
+        len(_quiet_selfdestruct(err_p)) - len(_without_audit_lines(_quiet_selfdestruct(err_p))) >= 4
+    )
 
 
 def test_delta_the_drop_goes_children_first_with_deferred_fks(world: h.World) -> None:
@@ -531,7 +566,7 @@ def test_delta_the_drop_goes_children_first_with_deferred_fks(world: h.World) ->
     assert bash_sql.startswith("PRAGMA foreign_keys = OFF;")  # the control: D1 ignores this
     assert bash_sql.index('"users"') < bash_sql.index('"we"ird"')  # and parents dropped first
     world.reset_log()
-    world.port("rediacc_ci.ops.reset_bench", ["--yes", "--d1-only"], _reset_env(env))
+    _port_reset(world, ["--yes", "--d1-only"], env)
     sql = next(
         c["body"]["sql"] for c in _curl_calls(world) if c["body"] and "DROP" in c["body"]["sql"]
     )
@@ -560,14 +595,15 @@ def test_drop_order_handles_chains_cycles_and_missing_sql() -> None:
 def test_reset_bench_r2_half_uses_the_s3_api(world: h.World) -> None:
     _reset_routes(world)
     env = world.env(**TOKEN_ENV, **R2_ENV)
-    rc, _, err = world.port("rediacc_ci.ops.reset_bench", ["--yes", "--r2-only"], _reset_env(env))
+    rc, _, err = _port_reset(world, ["--yes", "--r2-only"], env)
     assert rc == 0, err
     curls = [c for c in world.calls() if c["tool"] == "curl" and "r2.example.invalid" in c["url"]]
+    # One DeleteObjects batch for both keys (PR-TASK a43284ad), where the bash and the first port sent one DELETE per key.
     assert [(c["method"], c["url"].split("invalid/")[1]) for c in curls] == [
         ("GET", "configs-bench?list-type=2&max-keys=1000"),
-        ("DELETE", "configs-bench/a/b%20c.json"),
-        ("DELETE", "configs-bench/d.json"),
+        ("POST", "configs-bench?delete"),
     ]
+    assert any(hd.startswith("Content-MD5: ") for hd in curls[1]["headers"])
     assert all(c["sigv4"] and c["creds_on_stdin"] and not c["creds_on_argv"] for c in curls)
     assert "r2-secret" not in json.dumps(world.calls())
 
@@ -634,7 +670,7 @@ def test_delta_table_names_are_quoted_as_data(world: h.World) -> None:
     )
     assert 'DROP TABLE IF EXISTS "we"ird"' in bash_sql  # the control: unescaped
     world.reset_log()
-    world.port("rediacc_ci.ops.reset_bench", ["--yes", "--d1-only"], _reset_env(env))
+    _port_reset(world, ["--yes", "--d1-only"], env)
     port_sql = next(
         c["body"]["sql"] for c in _curl_calls(world) if c["body"] and "DROP" in c["body"]["sql"]
     )
@@ -643,18 +679,18 @@ def test_delta_table_names_are_quoted_as_data(world: h.World) -> None:
 
 def test_delta_a_failed_object_delete_names_the_count(world: h.World) -> None:
     refused = {
-        "method": "DELETE",
-        "match": "configs-bench/",
+        "method": "POST",
+        "match": "configs-bench?delete",
         "raw": "<Error>no</Error>",
         "status": 403,
     }
-    _reset_routes(world, refused)
+    _reset_routes(world)
     env = world.env(**TOKEN_ENV, **R2_ENV)
-    rc_p, _, err_p = world.port(
-        "rediacc_ci.ops.reset_bench", ["--yes", "--r2-only"], _reset_env(env)
-    )
+    rc_p, _, err_p = _port_reset(world, ["--yes", "--r2-only"], env, refused)
     assert rc_p == 1
     assert "0 of 2 objects deleted" in err_p
+    assert "PARTIAL 0 of 2 deleted from configs-bench" in err_p
+    assert (world.root / ".ci/cache/live-deploys/bench-eu-partial-wipe.json").is_file()
 
 
 def test_delta_end_of_input_at_the_prompt_aborts(world: h.World) -> None:
@@ -668,7 +704,7 @@ def test_delta_end_of_input_at_the_prompt_aborts(world: h.World) -> None:
 def test_delta_a_minted_token_is_awaited_before_the_first_query(world: h.World) -> None:
     _reset_routes(world, *h.PROBE_ROUTES)
     env = world.env(**GLOBAL_ENV, **R2_ENV)
-    rc, _, err = world.port("rediacc_ci.ops.reset_bench", ["--yes", "--d1-only"], _reset_env(env))
+    rc, _, err = _port_reset(world, ["--yes", "--d1-only"], env)
     assert rc == 0, err
     curls = _curl_calls(world)
     assert [c["method"] for c in curls][:3] == ["GET", "GET", "POST"]
@@ -698,6 +734,7 @@ def test_delta_a_token_never_accepted_is_a_named_error_not_a_traceback(
     # In-process, so the 60 s bound can be shortened without a test-only knob in the port.
     for key, value in world.env(**GLOBAL_ENV, **R2_ENV).items():
         monkeypatch.setenv(key, value)
+    monkeypatch.setenv("CF_BREAK_GLASS", "1")
     monkeypatch.setenv("REDIACC_BWS_PROFILES", reset_bench.PROFILE)
     monkeypatch.chdir(world.root)
     monkeypatch.setattr(cf_auth, "READY_DEADLINE_S", 1.0)
@@ -724,6 +761,16 @@ def test_delta_reset_bench_re_executes_under_its_own_profile(
         return subprocess.CompletedProcess(argv, 7)
 
     monkeypatch.setenv("REDIACC_BWS_PROFILES", "deploy-bench-eu")
+    # An armed declaration that stops no eu wipe: the committed one may be empty, which refuses (fail closed).
+    monkeypatch.setattr(
+        reset_bench.bench_production,
+        "load",
+        lambda *_a: [
+            reset_bench.bench_production.Protected(
+                "00000000-0000-4000-8000-000000000000", "m", "r", "asia"
+            )
+        ],
+    )
     monkeypatch.setattr(reset_bench.shutil, "which", lambda cmd: "/usr/bin/" + cmd)
     monkeypatch.setattr(reset_bench.subprocess, "run", fake_run)
     assert reset_bench.main(["--yes", "--r2-only"]) == 7
@@ -771,21 +818,35 @@ def _port_deploy_env(env: dict[str, str]) -> dict[str, str]:
     bound["ACCOUNT_CONFIG_SERVER_KEY"] = "fake-config-server-key-for-tests"
     # The port also pushes the bench backup store KEK; the retired bash never held it. A fake value, never a real key.
     bound["ACCOUNT_BACKUP_STORE_KEK"] = "fake-backup-store-kek-for-tests-0123456789"
+    # FR12: the port pushes the report signing pair the deploy-bench-<region> profile binds; the retired bash never held it. Fake values.
+    bound["REPORT_ED25519_PRIVATE_KEY"] = "fake-report-private-key-for-tests"
+    bound["REPORT_ED25519_PUBLIC_KEY"] = "fake-report-public-key-for-tests"
     # PLAN-free-license F2 (2fc16b442): the port pushes the FREE licence HMAC key the account Worker reads; the retired bash never held it. A fake value, never a real key.
     bound["FREE_LICENSE_HMAC_KEY"] = "fake-free-license-hmac-key-for-tests"
     # PLAN-d1-scaling W2: the port pushes the Analytics Engine read token; the retired bash never held it. A fake value.
     bound["ACCOUNT_AE_READ_TOKEN"] = "fake-ae-read-token-for-tests"
     # PLAN-terms-acceptance E2: the port pushes the commercial register's name with the other SELLER_* fields; the retired bash never held it. A fake value.
     bound["SELLER_REGISTER_NAME"] = "fake-register-name-for-tests"
+    # The bank transfer details and invoice foot line (operator decision 2026-12-17); the retired bash never held them. Fake values.
+    bound["SELLER_PAYEE_NAME"] = "fake-payee-name"
+    bound["SELLER_IBAN"] = "fake-iban"
+    bound["SELLER_BANK_NAME"] = "fake-bank-name"
+    bound["SELLER_BIC"] = "fake-bic"
+    bound["SELLER_INVOICE_FOOTER"] = "fake-invoice-footer"
     bound["SALES_NOTIFY_EMAIL"] = "sales@example.invalid"
-    # f4fbdece81 / 0360a85606: the port binds the Stripe sandbox pair as the Worker's STRIPE_SANDBOX_* secrets (a test-prefixed key, or the push is refused); the retired bash never held them. Fake values, never real keys.
-    bound["STRIPE_SANDBOX_SECRET_KEY"] = "sk_test_fake-stripe-sandbox-key-for-tests"
-    bound["STRIPE_SANDBOX_WEBHOOK_SECRET"] = "whsec_fake-stripe-sandbox-hook-for-tests"
     # PLAN-email-sender-separation E1: the contact and alerts senders and recipients the port pushes; the retired bash never held them. Reserved-domain values.
     bound["CONTACT_FROM_EMAIL"] = "contact@example.invalid"
     bound["ALERTS_FROM_EMAIL"] = "alerts@example.invalid"
     bound["CONTACT_NOTIFY_EMAIL"] = "contact-inbox@example.invalid"
     bound["ALERTS_NOTIFY_EMAIL"] = "alerts-inbox@example.invalid"
+    # PLAN-forensics-shipping FS12 (464878dffc): the bench forensics store triple the port pushes; the retired bash never held it. Fake values, set as a whole (a partial triple is refused).
+    bound["ACCOUNT_FORENSICS_S3_ENDPOINT"] = "https://forensics.example.invalid"
+    bound["ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID"] = "fake-forensics-key-id"
+    bound["ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY"] = "fake-forensics-secret"
+    # ab89774522: the port pushes the AI Gateway logs-read token and refuses without it; the retired bash never held it. A fake value.
+    bound["AI_GATEWAY_LOGS_TOKEN"] = "fake-ai-gateway-logs-token"
+    # PLAN-sma-executor-cost EC11: the port pushes the free-budget HMAC key and refuses without it; the retired bash never held it. A fake value.
+    bound["FREE_BUDGET_KEY"] = "fake-free-budget-key-for-tests-0123456789"
     return bound
 
 
@@ -793,19 +854,36 @@ def _port_deploy_env(env: dict[str, str]) -> dict[str, str]:
 PORT_ONLY_SECRETS = (
     "ACCOUNT_CONFIG_SERVER_KEY",
     "ACCOUNT_BACKUP_STORE_KEK",
+    "REPORT_ED25519_PRIVATE_KEY",
+    "REPORT_ED25519_PUBLIC_KEY",
     "FREE_LICENSE_HMAC_KEY",
     "ACCOUNT_AE_READ_TOKEN",
     "CLOUDFLARE_ACCOUNT_ID",
     "SELLER_REGISTER_NAME",
+    # The bank transfer details and invoice foot line (operator decision 2026-12-17).
+    "SELLER_PAYEE_NAME",
+    "SELLER_IBAN",
+    "SELLER_BANK_NAME",
+    "SELLER_BIC",
+    "SELLER_INVOICE_FOOTER",
     "SALES_NOTIFY_EMAIL",
-    "STRIPE_SANDBOX_SECRET_KEY",
-    "STRIPE_SANDBOX_WEBHOOK_SECRET",
     # PLAN-email-sender-separation E1: the contact and alerts senders and recipients.
     "CONTACT_FROM_EMAIL",
     "ALERTS_FROM_EMAIL",
     "CONTACT_NOTIFY_EMAIL",
     "ALERTS_NOTIFY_EMAIL",
+    # PLAN-forensics-shipping FS12 (464878dffc): the bench forensics store triple.
+    "ACCOUNT_FORENSICS_S3_ENDPOINT",
+    "ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID",
+    "ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY",
+    # ab89774522: the AI Gateway logs-read token of the nightly credit reconcile.
+    "AI_GATEWAY_LOGS_TOKEN",
+    # PLAN-sma-executor-cost EC11: the free-budget HMAC key of the executor route.
+    "FREE_BUDGET_KEY",
 )
+
+# DECLARED DELTA (Stripe removal): the account Worker takes no Stripe secret, so the port pushes none; the retired bash golden still records these two blank live names, dropped from its side of the comparison.
+STRIPE_RETIRED = ("STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET")
 
 # The bench sender the retired bash golden recorded, and the one the port defaults to since 71f25f3e8f.
 RETIRED_BENCH_SENDER = "noreply@notify.rediacc.com"
@@ -838,6 +916,10 @@ def _deploy_shape(calls: list[dict]) -> list[dict]:
         # DECLARED DELTA (b8601cfde): the port lists the Worker's deployments after the secrets push to record the live version; the bash never did.
         if raw["tool"] == "npx" and raw["argv"][2:4] == ["deployments", "list"]:
             continue
+        # DECLARED DELTA: the rotation preflight runs the TypeScript check directly from private/account, off the `rotation` bws profile that `./run.sh rotation` binds; mapped back to the bash call.
+        if raw["tool"] == "npx" and raw["argv"][2:4] == ["scripts/rotation/index.ts", "check"]:
+            out.append({"tool": "run.sh", "argv": ["rotation", "check", "--for=bench"]})
+            continue
         call = dict(raw)
         # DECLARED DELTA (2026-10-28): the keyless bench portal builds into bench/dist, never into the dist a production deploy uploads; the bash built into dist/account.
         if call["tool"] == "npx" and "vite" in call["argv"]:
@@ -851,7 +933,22 @@ def _deploy_shape(calls: list[dict]) -> list[dict]:
         # DECLARED DELTA (PLAN-config-server-key K2, PLAN-free-license F2): the port pushes PORT_ONLY_SECRETS, which the retired bash never held. Dropped from the compared body; `test_deploy_bench_matches_bash` asserts each present first.
         if isinstance(call.get("stdin"), dict):
             # DECLARED DELTA (PLAN-enterprise-isolation S4): the account Worker signs through LICENSE_SIGNER and holds no licence private key, so the port stopped pushing ACCOUNT_ED25519_PRIVATE_KEY; the retired bash golden still records it.
-            dropped = {*PORT_ONLY_SECRETS, "ACCOUNT_ED25519_PRIVATE_KEY"}
+            # DECLARED DELTA (PLAN-cloud-inventory DI11, 6897a98b3e): the port pushes OPS_HEALTH_INGEST_TOKEN, empty on bench on purpose; the retired bash never held it.
+            dropped = {
+                *PORT_ONLY_SECRETS,
+                "ACCOUNT_ED25519_PRIVATE_KEY",
+                *STRIPE_RETIRED,
+                "OPS_HEALTH_INGEST_TOKEN",
+                # DECLARED DELTA (PLAN-account-api-health B2): the forensics bucket and region are bench [vars] now, so the port pushes neither as a secret; a frozen golden may still record them.
+                "ACCOUNT_FORENSICS_S3_BUCKET",
+                "ACCOUNT_FORENSICS_S3_REGION",
+                # DECLARED DELTA (77d70b1771, PLAN-identity-sso L8): the port pushes the social sign-in clients, blank when the profile binds none; the retired bash never held them.
+                *(
+                    "OAUTH_%s_CLIENT_%s" % (provider, part)
+                    for provider in ("GOOGLE", "GITHUB", "GITLAB", "MICROSOFT")
+                    for part in ("ID", "SECRET")
+                ),
+            }
             call["stdin"] = {k: v for k, v in call["stdin"].items() if k not in dropped}
             # DECLARED DELTA (71f25f3e8f): the port's bench sender default moved to notify.rediacc.cloud; the retired bash golden records the old sender, mapped forward so every other stdin key still compares verbatim.
             if call["stdin"].get("AWS_SES_FROM") == RETIRED_BENCH_SENDER:
@@ -891,13 +988,9 @@ def test_deploy_bench_matches_bash(world: h.World) -> None:
         "  ./rdc.sh --config eu-bench repo create": "  ./rdc.sh --config bench repo create",
     }
     out_mapped = out_p.replace(version_line, "", 1)
-    # DECLARED DELTA (f4fbdece81): the port announces the Stripe sandbox pair it binds, a line the retired bash never printed; asserted once, then dropped.
-    stripe_line = "Stripe sandbox pair bound as the bench Worker's STRIPE_SANDBOX_SECRET_KEY / STRIPE_SANDBOX_WEBHOOK_SECRET\n"
-    assert out_mapped.count(stripe_line) == 1
-    out_mapped = out_mapped.replace(stripe_line, "", 1)
-    # DECLARED DELTA (finding 87f7acb9): the secret-name listing that precedes the retired-key deletion is echoed (the fake prints an empty list); asserted once, then dropped.
-    assert out_mapped.count("[]\n") == 1
-    out_mapped = out_mapped.replace("[]\n", "", 1)
+    # DECLARED DELTA (finding 87f7acb9, PLAN-account-api-health B2): the secret-name listings that precede the shadowing-secret removal (before the deploy) and the retired-key deletion (after it) are echoed (the fake prints an empty list); asserted twice, then dropped.
+    assert out_mapped.count("[]\n") == 2
+    out_mapped = out_mapped.replace("[]\n", "")
     for port_text, bash_text in hint_delta.items():
         assert out_mapped.count(port_text) == 1
         out_mapped = out_mapped.replace(port_text, bash_text)
@@ -918,6 +1011,19 @@ def test_deploy_bench_matches_bash(world: h.World) -> None:
     assert secrets["ACCOUNT_AE_READ_TOKEN"] == "fake-ae-read-token-for-tests"
     # The port-only set is compared away above, so every name must be present in the port's push first.
     assert all(name in secrets for name in PORT_ONLY_SECRETS), sorted(secrets)
+    # Review 8ec26e74.1: the bucket and region are bench [vars] now (PLAN-account-api-health B2), so neither is pushed as a secret; Cloudflare refuses a var named like a secret.
+    assert "ACCOUNT_FORENSICS_S3_BUCKET" not in secrets
+    assert "ACCOUNT_FORENSICS_S3_REGION" not in secrets
+    # Review df62ac3c.1: `_deploy_shape` maps the port's rotation call back to the bash's `run.sh rotation check`, so the profile and cwd the port changed are pinned on the raw port calls: the TypeScript check runs from private/account and nothing goes through run.sh (which would bind the `rotation` bws profile).
+    rotation = [
+        c
+        for c in port_calls
+        if c["tool"] == "npx" and c["argv"][2:4] == ["scripts/rotation/index.ts", "check"]
+    ]
+    assert len(rotation) == 1, rotation
+    assert rotation[0]["argv"] == [*deploy_bench.ROTATION_CHECK_ARGV[1:]]
+    assert rotation[0]["cwd"] == "private/account"
+    assert not [c for c in port_calls if c["tool"] == "run.sh"], "the port went through run.sh"
     assert secrets["ACCOUNT_BACKUP_S3_ENDPOINT"] == "https://r2.example.invalid"
     # The bash's fallback fired: with only the R2 trio in its environment it pushed the trio as the backup credential. The port received the same values under the backup names (`_port_deploy_env`).
     bash_secrets = next(c["stdin"] for c in bash_calls if c["tool"] == "npx" and c["stdin"])
@@ -925,7 +1031,7 @@ def test_deploy_bench_matches_bash(world: h.World) -> None:
     # And no wrangler child of the port inherits the account-wide trio, where every one of the bash's did.
     assert any(set(R2_TO_BACKUP) <= set(c.get("cf_env") or ()) for c in bash_calls)
     assert not any(set(R2_TO_BACKUP) & set(c.get("cf_env") or ()) for c in port_calls)
-    assert secrets["STRIPE_SECRET_KEY"] == ""
+    assert not [name for name in secrets if name.startswith("STRIPE")], sorted(secrets)
     # Self-destruct output is a delta (the bash sent it to /dev/null). The portal build line is the other: bench is built with no Turnstile sitekey since the operator ruling of 2026-10-13, and the bash still names its key.
     bash_build = "→ Building account portal SPA (Turnstile sitekey: 0x4AAAAAAC46Rczgin0T1o04)"
     port_build = "→ Building account portal SPA (captcha disabled on bench: no Turnstile sitekey)"
@@ -1038,8 +1144,13 @@ def test_delta_the_account_wide_r2_trio_alone_is_refused_before_any_remote_write
     assert _port_deploy_env(env)["ACCOUNT_BACKUP_S3_ENDPOINT"] == env["CLOUDFLARE_R2_ENDPOINT"]
     # Only the R2 trio stays untranslated: the port-only secrets are the port's own, so neither may be what refuses.
     bound = _port_deploy_env(env)
-    # CLOUDFLARE_ACCOUNT_ID is a constant the port pushes, never an environment value, so it is not in `bound`.
-    needed = [name for name in PORT_ONLY_SECRETS if name != "CLOUDFLARE_ACCOUNT_ID"]
+    # CLOUDFLARE_ACCOUNT_ID is a constant the port pushes, and the forensics bucket and region are derived from the region and the endpoint, never environment values, so none is in `bound`.
+    derived = {
+        "CLOUDFLARE_ACCOUNT_ID",
+        "ACCOUNT_FORENSICS_S3_BUCKET",
+        "ACCOUNT_FORENSICS_S3_REGION",
+    }
+    needed = [name for name in PORT_ONLY_SECRETS if name not in derived]
     missing = [name for name in needed if name not in bound]
     assert not missing, f"_port_deploy_env dropped port-only secrets: {missing}"
     keyed = {
@@ -1180,12 +1291,16 @@ PAYLOAD_ENV = (
     "ACCOUNT_AE_READ_TOKEN",
     "ACCOUNT_CONFIG_SERVER_KEY",
     "ACCOUNT_BACKUP_STORE_KEK",
+    "REPORT_ED25519_PRIVATE_KEY",
+    "REPORT_ED25519_PUBLIC_KEY",
     "ROOT_EMAIL",
     "AWS_SES_ACCESS_KEY_ID",
     "AWS_SES_SECRET_ACCESS_KEY",
     "CLOUDFLARE_TURNSTILE_SECRET_KEY",
     "ACCOUNT_BACKUP_S3_ACCESS_KEY_ID",
     "ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY",
+    "AI_GATEWAY_LOGS_TOKEN",
+    "FREE_BUDGET_KEY",
 )
 
 
@@ -1194,7 +1309,6 @@ def _payload_env(monkeypatch) -> None:
         monkeypatch.setenv(name, "v-" + name)
     monkeypatch.delenv("ACCOUNT_BACKUP_S3_BUCKET", raising=False)
     monkeypatch.setenv("OBS_OTLP_CREDENTIALS", '{"user": "u", "pass": "p"}')
-    monkeypatch.setattr(deploy_bench, "stripe_pair", lambda: ("", ""))
     monkeypatch.setenv("ACCOUNT_BACKUP_S3_ENDPOINT", h.R2_ENDPOINT)
 
 

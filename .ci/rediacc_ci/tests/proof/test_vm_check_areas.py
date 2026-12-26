@@ -19,6 +19,9 @@ from rediacc_ci.proof import surfaces as S
 from rediacc_ci.proof import vm_tier as receipt_mod
 from rediacc_ci.tests import test_drills_vm_check as base
 
+# The cases drive external legs on the fake fleet, so they run under `vm_legs=local`, as the base suite's autouse fixture sets it (the fixture roots carry no QUEUE.md, whose default `github` would defer every leg).
+_vm_legs_local = base._vm_legs_local
+
 if TYPE_CHECKING:
     import pathlib
 
@@ -360,7 +363,12 @@ def test_a_kube_change_runs_its_legs_on_their_fleets(
     assert rc == vm_check.EXIT_VERIFIED, out
     legs = {leg["id"]: leg for leg in doc["areas"]["kube"]["legs"]}
     assert {leg["status"] for leg in legs.values()} == {"ok"}, legs
-    ups = [(c, e) for c, e in zip(world.calls, world.envs, strict=True) if c[1:3] == ["ops", "up"]]
+    # `ops up` names its config (review c124eedc.2), so the verb sits after `--config dev`.
+    ups = [
+        (c, e)
+        for c, e in zip(world.calls, world.envs, strict=True)
+        if c[1:5] == ["--config", "dev", "ops", "up"]
+    ]
     assert len(ups) == 1, ups
     assert ups[0][1]["VM_CEPH_NODES"] == "21 22 23"
     assert "--config playwright.k8s.config.ts" in world.bash_cmds[1]

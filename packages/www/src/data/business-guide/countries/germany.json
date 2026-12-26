@@ -1,0 +1,118 @@
+{
+  "code": "DE",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Gewerbeamt",
+      "url": "https://www.existenzgruendungsportal.de/Navigation/DE/So-gehts/Unternehmensanmeldung/unternehmensanmeldung"
+    },
+    {
+      "name": "Finanzamt",
+      "url": "https://www.bzst.de/DE/Service/Behoerdenwegweiser/Finanzamtsuche/GemFa/finanzamtsuche_node.html"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "You register a trade (Gewerbe) when you start it, also if you run it next to a job."
+      ],
+      "links": [
+        {
+          "name": "Gewerbeordnung § 14",
+          "url": "https://www.gesetze-im-internet.de/gewo/__14.html"
+        },
+        {
+          "name": "Existenzgründungsportal: Unternehmensanmeldung",
+          "url": "https://www.existenzgruendungsportal.de/Navigation/DE/So-gehts/Unternehmensanmeldung/unternehmensanmeldung"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You register at the trade office (Gewerbeamt) of your town, and many towns offer this online.",
+        "Within one month you also send a tax questionnaire to the tax office (Finanzamt) online."
+      ],
+      "links": [
+        {
+          "name": "Existenzgründungsportal: Unternehmensanmeldung",
+          "url": "https://www.existenzgruendungsportal.de/Navigation/DE/So-gehts/Unternehmensanmeldung/unternehmensanmeldung"
+        },
+        {
+          "name": "Abgabenordnung § 138",
+          "url": "https://www.gesetze-im-internet.de/ao_1977/__138.html"
+        },
+        {
+          "name": "ELSTER",
+          "url": "https://www.elster.de/eportal/start"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": [
+        "Registration costs between 20 and 60 euros (December 2026).",
+        "The chamber of commerce (IHK) normally asks no contribution from one-person businesses with a yearly profit up to 5,200 euros."
+      ],
+      "links": [
+        {
+          "name": "Existenzgründungsportal: Unternehmensanmeldung",
+          "url": "https://www.existenzgruendungsportal.de/Navigation/DE/So-gehts/Unternehmensanmeldung/unternehmensanmeldung"
+        },
+        {
+          "name": "IHK-Gesetz § 3",
+          "url": "https://www.gesetze-im-internet.de/ihkg/__3.html"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "In 2026, income tax starts when your taxable income from all sources is above 12,348 euros.",
+        "You charge no VAT if turnover was at most 25,000 euros last year and is at most 100,000 euros this year.",
+        "You need a VAT number (USt-IdNr.) if you work for businesses in other EU countries."
+      ],
+      "links": [
+        {
+          "name": "Einkommensteuergesetz § 32a",
+          "url": "https://www.gesetze-im-internet.de/estg/__32a.html"
+        },
+        {
+          "name": "Umsatzsteuergesetz § 19",
+          "url": "https://www.gesetze-im-internet.de/ustg_1980/__19.html"
+        },
+        {
+          "name": "BZSt: Fragen und Antworten zur USt-IdNr.",
+          "url": "https://www.bzst.de/DE/Unternehmen/Identifikationsnummern/Umsatzsteuer-Identifikationsnummer/FAQ/faq_ust_idnr.html"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "Federal civil servants need permission before they start almost any paid side activity.",
+        "If you get unemployment benefit, you must report the activity by its first day and stay below 15 hours a week.",
+        "A residence permit for studies covers only work as an employee, so self-employed work needs an extra permission."
+      ],
+      "links": [
+        {
+          "name": "Bundesbeamtengesetz § 99",
+          "url": "https://www.gesetze-im-internet.de/bbg_2009/__99.html"
+        },
+        {
+          "name": "Agentur für Arbeit: Wissenswertes zum Thema Nebeneinkommen",
+          "url": "https://www.arbeitsagentur.de/datei/dok_ba013309.pdf"
+        },
+        {
+          "name": "Aufenthaltsgesetz § 16b",
+          "url": "https://www.gesetze-im-internet.de/aufenthg_2004/__16b.html"
+        },
+        {
+          "name": "Aufenthaltsgesetz § 21",
+          "url": "https://www.gesetze-im-internet.de/aufenthg_2004/__21.html"
+        }
+      ]
+    }
+  }
+}

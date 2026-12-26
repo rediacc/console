@@ -9,50 +9,45 @@ order: 1
 language: en
 ---
 
-The General Data Protection Regulation (GDPR) is the European Union's data protection law, in effect since May 2018. It governs how organizations collect, process, and store personal data of individuals in the EU.
+The General Data Protection Regulation (GDPR) governs how personal data of individuals in the EU is collected, processed and stored. Full text: [Regulation (EU) 2016/679](https://gdpr-info.eu/).
 
-Full text: [Regulation (EU) 2016/679](https://gdpr-info.eu/)
+Rediacc is self-hosted, so repository data stays on the customer's machines and the customer decides what it holds. This page maps the relevant articles to product behaviour. Legal responsibility stays with the controller.
 
 ## Article Mapping
 
-The table below maps specific GDPR articles to Rediacc's technical capabilities.
+| Article | Requirement | Rediacc capability |
+|---------|-------------|--------------------|
+| [Art. 5](https://gdpr-info.eu/art-5-gdpr/), principles | Minimization, integrity, confidentiality | Forks are made on the same machine without network transfer. Each repository is encrypted at rest with its own key. |
+| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), erasure | Delete personal data on request | `rdc repo delete` removes a repository and its data from the machine. See Erasure below for backups. |
+| [Art. 25](https://gdpr-info.eu/art-25-gdpr/), by design | Privacy by default | Encryption is always on. Repositories are isolated from each other. The config store is encrypted on the client. |
+| [Art. 28](https://gdpr-info.eu/art-28-gdpr/), processor | Third-party processing | Forks and clones stay on the customer's machines. Backups go to destinations the customer chooses; Rediacc's hosted store runs at Cloudflare, a US company, and receives them encrypted. Rediacc is the processor of what the hosted command service and the AI chat read. |
+| [Art. 30](https://gdpr-info.eu/art-30-gdpr/), records | Processing records | The audit log covers authentication, API tokens, config store operations, licensing and machine operations, with JSON export from the portal activity page. |
+| [Art. 32](https://gdpr-info.eu/art-32-gdpr/), security | Appropriate technical measures | Encryption at rest, per-repository isolation, SSH-only machine access, scoped API tokens and optional two-factor authentication. |
+| [Art. 33](https://gdpr-info.eu/art-33-gdpr/), breach notification | 72-hour notification | Incident clocks count 72 hours from awareness, and staged reports map their fields to Art. 33(3). |
 
-| Article | Requirement | Rediacc Capability |
-|---------|-------------|-------------------|
-| [Art. 5](https://gdpr-info.eu/art-5-gdpr/), Principles | Data minimization, integrity, confidentiality | CoW clones (`cp --reflink=always`) duplicate data on the same machine without network transfer. LUKS2 AES-256 encrypts all data at rest. |
-| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), Right to erasure | Delete personal data on request | `rdc repo delete` cryptographically erases the LUKS volume. Deleting a fork removes the cloned copy entirely. |
-| [Art. 25](https://gdpr-info.eu/art-25-gdpr/), Data protection by design | Privacy by default | Encryption is mandatory, not optional. Each repository gets an isolated Docker daemon and network. No data sharing between repositories. The config store uses zero-knowledge encryption: configs are encrypted client-side with AES-256-GCM before upload, so the server cannot read any plaintext data. |
-| [Art. 28](https://gdpr-info.eu/art-28-gdpr/), Processor | Third-party data processing obligations | Self-hosted: Rediacc runs on your infrastructure. No data leaves your machine during fork, clone, or backup operations. No SaaS component processes personal data. |
-| [Art. 30](https://gdpr-info.eu/art-30-gdpr/), Records of processing | Maintain processing activity records | Audit logging tracks 70+ event types: authentication, API tokens, config store operations, licensing, and CLI machine operations (repo lifecycle, backup, sync, terminal). Export via admin dashboard or the portal activity page (JSON export available). |
-| [Art. 32](https://gdpr-info.eu/art-32-gdpr/), Security of processing | Appropriate technical measures | LUKS2 AES-256 encryption at rest, network isolation via iptables and separate Docker daemons, loopback IP subnets (/26) per repository. Config store uses triple-layer encryption: time-windowed SDK keys, split-key CEK derivation (passkey + server secret), and org passphrase encryption. |
-| [Art. 33](https://gdpr-info.eu/art-33-gdpr/), Breach notification | 72-hour notification with forensic trail | Audit logs provide a forensic trail of all operations. Self-hosted architecture limits blast radius to individual repositories. |
+## Erasure
 
-## Data Residency
+`rdc repo delete` removes the repository volume on the machine. Two things outlive it unless handled:
 
-CoW clones never leave the source machine. The `rdc repo fork` command creates a filesystem-level copy using reflinks. No data is transferred over the network.
+- **Cloud backups** expire on their own schedule. Add `--purge-backups` to have them deleted sooner: the deletion starts when the account's [delay for deletions](/en/docs/backup-restore-retention#delayed-destruction) ends, after 7 days by default. With a delay of 0 it starts at once.
+- **Archived config entries.** A deleted fork's config entry stays restorable until it is purged with `rdc repo admin archive purge <name>`, which also deletes its disk key.
 
-For cross-machine operations, `rdc repo push/pull` transfers data over SSH. The backup destination receives LUKS-encrypted volumes that cannot be read without the operator's credentials.
+Copies on other machines, backups at other destinations and exports remain the customer's to remove.
 
-## Environment Cloning and Data Masking
+## Breach Notification
 
-When cloning production environments for development or testing, the Rediaccfile `up()` lifecycle hook runs sanitization scripts after a fork is created: strip PII from databases, replace real emails with test addresses, remove API tokens and session data, anonymize log files. The development environment gets production structure without production identities, satisfying the data minimization principle ([Art. 5(1)(c)](https://gdpr-info.eu/art-5-gdpr/)).
+On paid plans, Incident Response starts the 24-hour and 72-hour clocks when an incident is declared. The month for the final report counts from the notification. Network flow records for chosen repositories are planned and not available yet on the accounts that Rediacc hosts. They show volume and destination, not content. Whether a breach is notifiable, and what is filed, stays the controller's judgement. See [Incident Reports](/en/docs/incident-reports).
 
-## Zero-Knowledge Config Store
+## Non-Production Copies
 
-The optional config store allows syncing CLI configurations across devices. It is designed so the server has zero knowledge of config contents:
+A fork of production carries production data. The Rediaccfile `up()` hook can run sanitization scripts after a fork, such as removing personal data from databases and tokens from sessions, so development copies hold structure without identities. Rediacc does not run such scripts automatically; they are the customer's own.
 
-- **Client-side encryption**: Configs are encrypted with AES-256-GCM before upload. The encryption key (CEK) is derived from a passkey PRF secret and a server-held secret using HKDF with domain separation. Neither party alone can derive the key.
-- **Server sees only opaque blobs**: SSH keys, credentials, IP addresses, network topology. None of this is visible to the server. Only metadata (config IDs, versions, timestamps) is stored in plaintext.
-- **Member access via X25519**: When a team member is added, the CEK is encrypted with their X25519 public key and relayed by the server. The server never sees the CEK in plaintext.
-- **Immediate revocation**: Removing a member deletes their wrapped CEK and revokes their tokens. Future configs use new SDK epochs inaccessible to the removed member.
-- **Rotating tokens**: CLI authentication uses single-use rotating tokens (3-request grace window), IP-bound on first use, with 24-hour auto-expiry.
+## Controller and Processor
 
-Even a full server compromise cannot expose config contents. The server never has the key.
+For repository data, the customer is controller and processor. For what [the hosted command service](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) and the AI chat read from repositories, Rediacc is the processor. If the organization has accepted the text on Rediacc AI, Anthropic Ireland, Limited answers the chat as a subprocessor of Rediacc, and Cloudflare, Inc. passes it on. Rediacc operates the account service, which processes account data such as member emails, licensing records and audit events, and holds configs and hosted backups that are encrypted with keys the customer holds. The service runs at Cloudflare, a US company, unless the customer runs it on its own server. The region choice is permanent: see [Data Regions](/en/docs/data-regions).
 
-For details, see [Config Storage](/en/docs/config-storage).
+## Related
 
-## Data Controller and Processor
-
-Because Rediacc is self-hosted software, your organization is both the data controller and data processor. Rediacc (the company) does not access, process, or store your data. There is no data processing agreement required with Rediacc for the self-hosted product, as no personal data flows to Rediacc's infrastructure.
-
-The config store is the one component that touches Rediacc's servers (for sync), but its zero-knowledge design means the server stores only encrypted blobs it cannot decrypt.
+- [Compliance overview](/en/docs/legal-overview)
+- [Data Sovereignty](/en/docs/legal-data-sovereignty)
+- [Config Storage](/en/docs/config-storage)

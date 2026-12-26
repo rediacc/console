@@ -1,0 +1,185 @@
+{
+  "captchaRequired": "Ukończ weryfikację captcha.",
+  "captchaUnavailable": "Nie udało się wczytać weryfikacji: sprawdź połączenie lub blokadę reklam.",
+  "captchaRetry": "Wczytaj weryfikację ponownie",
+  "common": {
+    "buttons": {
+      "close": "Zamknij"
+    },
+    "close": "Zamknij",
+    "search": {
+      "placeholder": "Szukaj w dokumentacji, rozwiązaniach, funkcjach...",
+      "searching": "Wyszukiwanie...",
+      "noResults": "Brak wyników",
+      "closeModal": "Zamknij wyszukiwanie",
+      "suggestions": {
+        "title": "Spróbuj:",
+        "differentKeywords": "Innych słów kluczowych lub krótszych haseł",
+        "checkSpelling": "Sprawdzić pisownię",
+        "browseSolutions": "Przejrzeć stronę z naszymi rozwiązaniami",
+        "contactSupport": "Skontaktować się z naszą pomocą techniczną"
+      },
+      "results": "Wyniki wyszukiwania",
+      "unavailable": "Wyszukiwanie niedostępne",
+      "unavailableMessage": "Nie można wczytać indeksu wyszukiwania. Odśwież stronę lub skontaktuj się z pomocą techniczną, jeśli problem się powtarza."
+    }
+  },
+  "contactModal": {
+    "title": "Skontaktuj się z nami",
+    "description": "Masz pytanie lub chcesz omówić projekt? Napisz do nas.",
+    "fields": {
+      "name": "Imię i nazwisko",
+      "namePlaceholder": "Twoje imię i nazwisko",
+      "email": "E-mail",
+      "emailPlaceholder": "ty@firma.pl",
+      "subject": "Temat",
+      "message": "Wiadomość",
+      "messagePlaceholder": "Opisz swój projekt lub pytanie..."
+    },
+    "subjects": {
+      "general": "Pytanie ogólne",
+      "technical": "Pomoc techniczna",
+      "partnership": "Partnerstwo",
+      "disasterRecovery": "Odtwarzanie po awarii",
+      "other": "Inne"
+    },
+    "submit": "Wyślij wiadomość",
+    "sending": "Wysyłanie...",
+    "success": "Wiadomość wysłana! Odpowiemy w ciągu 48 godzin.",
+    "error": "Coś poszło nie tak. Spróbuj ponownie.",
+    "close": "Zamknij",
+    "errorRequiredFields": "Wpisz imię i nazwisko, adres e-mail i wiadomość."
+  },
+  "navigation": {
+    "blog": "Blog",
+    "docs": "Dokumentacja",
+    "search": "Wyszukaj",
+    "selectLanguage": "Wybierz język"
+  },
+  "newsletter": {
+    "description": "Jeden krótki e-mail w miesiącu. Nowości o produkcie i porady o self-hostingu.",
+    "errorGeneric": "Coś poszło nie tak. Spróbuj ponownie.",
+    "errorRequiredEmail": "Wpisz swój adres e-mail.",
+    "pageDescription": "Krótki e-mail raz w miesiącu. Nowe funkcje, porady o self-hostingu i lekcje, które dały nam w kość.",
+    "pageTitle": "Bądź na bieżąco",
+    "placeholder": "Twój adres e-mail",
+    "privacyNote": "Szanujemy twoją prywatność. Możesz zrezygnować w każdej chwili.",
+    "returnPopup": {
+      "title": "Chcesz, żebyśmy cię oprowadzili?",
+      "description": "Zasubskrybuj nowości o produkcie i umów się z naszym zespołem na konfigurację na żywo.",
+      "cta": "Subskrybuj i umów termin",
+      "close": "Zamknij okienko",
+      "note": "Używamy twojego adresu e-mail do wysyłania nowości o produkcie. W każdej chwili możesz zrezygnować z subskrypcji."
+    },
+    "roiGate": {
+      "title": "Odbierz szczegółowy raport ROI",
+      "description": "Podaj swój adres e-mail, aby zobaczyć pełne zestawienie kosztów i analizę oszczędności.",
+      "unlock": "Zobacz raport"
+    },
+    "subscribe": "Subskrybuj",
+    "successMessage": "Sprawdź skrzynkę, aby potwierdzić subskrypcję.",
+    "title": "Newsletter"
+  },
+  "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "Alberta",
+        "british-columbia": "Kolumbia Brytyjska",
+        "manitoba": "Manitoba",
+        "new-brunswick": "Nowy Brunszwik",
+        "newfoundland-and-labrador": "Nowa Fundlandia i Labrador",
+        "northwest-territories": "Terytoria Północno-Zachodnie",
+        "nova-scotia": "Nowa Szkocja",
+        "nunavut": "Nunavut",
+        "ontario": "Ontario",
+        "prince-edward-island": "Wyspa Księcia Edwarda",
+        "quebec": "Quebec",
+        "saskatchewan": "Saskatchewan",
+        "yukon": "Jukon",
+        "crimea": "Krym",
+        "donetsk": "obwód doniecki",
+        "kherson": "obwód chersoński",
+        "luhansk": "obwód ługański",
+        "zaporizhzhia": "obwód zaporoski",
+        "occupied": "inne okupowane obszary",
+        "north": "część północna"
+      },
+      "choice": {
+        "guessed": "Odgadnięte na podstawie twojego połączenia. Zmień, jeśli to błąd.",
+        "placeholder": "Wybierz"
+      }
+    },
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Porozmawiaj z działem sprzedaży"
+        }
+      }
+    },
+    "solutionPages": {
+      "leadMagnetButton": {
+        "title": "Pobierz opracowanie techniczne",
+        "description": "Darmowy PDF dla osób odpowiedzialnych za technologię: 6 stron, po angielsku. Link wyślemy e-mailem.",
+        "buttonLabel": "Pobierz opracowanie",
+        "dismissLabel": "Odrzuć"
+      },
+      "leadMagnetModal": {
+        "title": "Pobierz opracowanie techniczne",
+        "description": "Podaj służbowy adres e-mail. Wyślemy link do PDF, który jest po angielsku.",
+        "emailLabel": "Służbowy e-mail",
+        "emailPlaceholder": "you@company.com",
+        "submitLabel": "Wyślij mi PDF",
+        "sendingLabel": "Wysyłanie...",
+        "successTitle": "PDF jest w drodze",
+        "successBody": "Otworzyliśmy go w nowej karcie i wysłaliśmy link e-mailem. Za chwilę to okno się zamknie.",
+        "errorGeneric": "Coś poszło nie tak. Spróbuj ponownie lub napisz na support@rediacc.com.",
+        "captchaRequired": "Ukończ weryfikację captcha.",
+        "captchaUnavailable": "Nie udało się wczytać weryfikacji: sprawdź połączenie lub blokadę reklam.",
+        "captchaRetry": "Wczytaj ponownie",
+        "disclaimer": "Wyślemy jeden e-mail z linkiem i jeden z pytaniem, czy chcesz otrzymywać nasz newsletter.",
+        "closeLabel": "Zamknij",
+        "errorRequiredEmail": "Podaj swój adres e-mail."
+      }
+    }
+  },
+  "placeMenu": {
+    "title": "Lokalizacja i język",
+    "location": "Lokalizacja",
+    "language": "Język",
+    "currency": "Waluta",
+    "noMatch": "Nic nie znaleziono",
+    "stored": "Twój wybór przechowujemy na tym urządzeniu.",
+    "loading": "Ładowanie",
+    "failed": "Menu się nie wczytało. Sprawdź połączenie i spróbuj ponownie albo wybierz język tutaj."
+  },
+  "regionPicker": {
+    "title": "Wybierz region konta",
+    "subtitle": "Twoje konto, rozliczenia i konfiguracje są przechowywane w wybranym regionie.",
+    "reassurance": "Twoje aplikacje i ich dane działają na twoich własnych serwerach. Kopie zapasowe hostowane przez Rediacc również są przechowywane w tym regionie.",
+    "footer": "Wybierz region najbliższy tobie lub ten, którego wymaga twoja organizacja.",
+    "footerNote": "Po rejestracji nie można tego zmienić.",
+    "resolving": "Ustalamy twój region...",
+    "countdown": "Przeniesiemy cię do regionu {{region}} za {{seconds}} s.",
+    "countdownAnnounce": "Przeniesiemy cię do regionu {{region}} za {{seconds}} s. Wybierz Anuluj, aby tu zostać, albo Zmień region, aby wybrać inny.",
+    "cancel": "Anuluj",
+    "change": "Zmień region",
+    "enterprise": "Klient Enterprise?",
+    "lookup": {
+      "description": "Podaj służbowy adres e-mail, aby znaleźć logowanie swojej organizacji.",
+      "label": "Służbowy e-mail",
+      "placeholder": "ty@firma.pl",
+      "privacy": "Do ustalenia regionu wysyłana jest tylko domena. Twój adres e-mail jedynie wypełnia pole na stronie logowania.",
+      "submit": "Kontynuuj",
+      "checking": "Sprawdzanie...",
+      "back": "Wróć do regionów",
+      "invalid": "Wpisz domenę firmy, na przykład firma.pl.",
+      "miss": "Nie znaleziono logowania firmowego dla tej domeny. Wybierz region.",
+      "error": "Wyszukiwanie jest teraz niedostępne. Wybierz region."
+    }
+  },
+  "video": {
+    "player": {
+      "chapters": "Rozdziały"
+    }
+  }
+}

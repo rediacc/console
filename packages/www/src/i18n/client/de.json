@@ -3,13 +3,10 @@
   "captchaUnavailable": "Die Verifizierung konnte nicht geladen werden: Bitte überprüfen Sie Ihre Verbindung oder einen Werbeblocker.",
   "captchaRetry": "Verifizierung neu laden",
   "common": {
-    "close": "Schließen",
-    "logoAlt": "Rediacc – Infrastrukturautomatisierungsplattform",
     "buttons": {
-      "close": "Schließen",
-      "learnMore": "Mehr erfahren",
-      "getStarted": "Jetzt starten"
+      "close": "Schließen"
     },
+    "close": "Schließen",
     "search": {
       "placeholder": "Durchsuchen Sie Dokumentation, Lösungen, Funktionen ...",
       "searching": "Suche...",
@@ -25,27 +22,6 @@
       "results": "Suchergebnisse",
       "unavailable": "Suche nicht verfügbar",
       "unavailableMessage": "Der Suchindex konnte nicht geladen werden. Bitte versuchen Sie, die Seite zu aktualisieren, oder kontaktieren Sie den Support, wenn das Problem weiterhin besteht."
-    },
-    "aria": {
-      "mainNavigation": "Hauptnavigation",
-      "previousImage": "Vorheriges Bild",
-      "nextImage": "Nächstes Bild",
-      "zoomIn": "Vergrößern",
-      "zoomOut": "Herauszoomen",
-      "resetZoom": "Zoom zurücksetzen",
-      "closeImageModal": "Bildmodal schließen",
-      "imageViewer": "Bildbetrachter",
-      "opensInNewTab": "öffnet in neuem Tab",
-      "tableOfContents": "Inhaltsverzeichnis",
-      "docsSections": "Dokumentationsabschnitte",
-      "documentationNavigation": "Dokumentationsnavigation",
-      "breadcrumbNavigation": "Brotkrümel-Navigation",
-      "rediaccHome": "Rediacc Startseite"
-    },
-    "skipNavigation": {
-      "skipToMainContent": "Zum Hauptinhalt springen",
-      "skipToNavigation": "Zur Navigation springen",
-      "skipToFooter": "Zur Fußzeile springen"
     }
   },
   "contactModal": {
@@ -74,120 +50,20 @@
     "close": "Schließen",
     "errorRequiredFields": "Bitte geben Sie Ihren Namen, Ihre E-Mail-Adresse und Ihre Nachricht ein."
   },
-  "documentation": {
-    "categories": {
-      "tutorials": "Tutorials",
-      "guides": "Anleitungen",
-      "concepts": "Konzepte",
-      "reference": "Referenz",
-      "useCases": "Anwendungsfälle",
-      "legal": "Rechtliches"
-    }
-  },
-  "footer": {
-    "columns": {
-      "product": "Produkt",
-      "organization": "Unternehmen",
-      "legal": "Rechtliches"
-    },
-    "productLinks": {
-      "solutions": "Lösungen",
-      "overview": "Überblick",
-      "pricing": "Preise",
-      "professionalServices": "Professionelle Dienstleistungen",
-      "partners": "Partnerprogramm",
-      "disasterRecovery": "Notfallwiederherstellung"
-    },
-    "organizationLinks": {
-      "aboutUs": "Über uns",
-      "company": "Unternehmen",
-      "contact": "Kontakt"
-    },
-    "legalLinks": {
-      "termsOfService": "Nutzungsbedingungen",
-      "privacyPolicy": "Datenschutz",
-      "cookiePolicy": "Cookie-Richtlinie",
-      "refundPolicy": "Erstattungsrichtlinie",
-      "telemetryPolicy": "Telemetrie-Richtlinie",
-      "legalInformation": "Rechtliche Informationen",
-      "acceptableUsePolicy": "Richtlinie zur akzeptablen Nutzung",
-      "dataProcessingAgreement": "Auftragsverarbeitungsvertrag",
-      "serviceLevelAgreement": "Service-Level-Vereinbarung",
-      "enterpriseLicense": "Enterprise-Lizenz"
-    },
-    "legalDisclosure": {
-      "summary": "{{companyName}} | Registernummer {{registryCode}} | USt-IdNr. {{vatNumber}} |",
-      "fullLegalInformation": "Vollständige rechtliche Informationen"
-    }
-  },
   "navigation": {
-    "moreOptions": "Weitere Optionen",
-    "home": "Startseite",
     "blog": "Blog",
     "docs": "Dokumente",
-    "contact": "Kontakt",
-    "downloads": "Downloads",
-    "install": "Installieren",
-    "pricing": "Preise",
-    "toggleMenu": "Menü umschalten",
     "search": "Suchen",
-    "selectLanguage": "Sprache auswählen",
-    "languageSelectionMenu": "Sprachauswahlmenü",
-    "login": "Einloggen",
-    "footerNavigation": "Website-Navigation",
-    "roiCalculator": "ROI-Rechner",
-    "solutions": "Lösungen",
-    "disasterRecovery": "Notfallwiederherstellung",
-    "viewAllSolutions": "Alle Lösungen anzeigen",
-    "builtForYourRole": "Für Ihre Rolle",
-    "builtForYou": "Für Sie",
-    "forDevops": "Für DevOps-Ingenieure",
-    "forCtos": "Für CTOs",
-    "forCeos": "Für CEOs & Gründer",
-    "partners": "Partner",
-    "personas": {
-      "devops": {
-        "tagline": "Schneller liefern. Sofort wiederherstellen. Besser schlafen.",
-        "cta": "Kostenlos starten"
-      },
-      "cto": {
-        "tagline": "TCO um 60 % senken. Auf eigener Hardware skalieren.",
-        "cta": "Demo vereinbaren"
-      },
-      "ceo": {
-        "tagline": "Vorhersagbare Kosten. Kein Vendor Lock-in.",
-        "cta": "Preise ansehen"
-      },
-      "ai-agent": {
-        "tagline": "CLI-first. JSON-Ausgabe. Agent-nativ.",
-        "cta": "Zur Dokumentation"
-      }
-    },
-    "forAiAgents": "Für KI-Agenten",
-    "account": "Konto",
-    "learn": "Lernen",
-    "browseAllDocs": "Alle Dokumente ansehen"
+    "selectLanguage": "Sprache auswählen"
   },
   "newsletter": {
-    "title": "Newsletter",
     "description": "Eine kurze E-Mail pro Monat. Produktneuheiten und Self-Hosting-Tipps.",
-    "pageTitle": "Bleiben Sie auf dem Laufenden",
-    "pageDescription": "Jeden Monat eine kurze E-Mail mit neuen Features, Self-Hosting-Tipps und praktischen Erkenntnissen aus unserem Alltag.",
-    "placeholder": "Ihre E-Mail-Adresse",
-    "subscribe": "Abonnieren",
-    "successMessage": "Überprüfen Sie Ihren Posteingang, um Ihr Abonnement zu bestätigen.",
     "errorGeneric": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
-    "confirmed": "Ihr Abonnement ist bestätigt! Willkommen an Bord.",
-    "unsubscribed": "Sie wurden abgemeldet. Schade, dass Sie gehen.",
-    "blogCta": {
-      "title": "Hat Ihnen dieser Artikel gefallen?",
-      "description": "Jeden Monat neue Self-Hosting-Guides und Produktneuheiten – möchten Sie sie erhalten?"
-    },
-    "roiGate": {
-      "title": "Erhalten Sie Ihren detaillierten ROI-Report",
-      "description": "Geben Sie Ihre E-Mail-Adresse ein und sehen Sie die vollständige Kostenaufstellung und Einsparungsanalyse.",
-      "unlock": "Report ansehen"
-    },
+    "errorRequiredEmail": "Bitte geben Sie Ihre E-Mail-Adresse ein.",
+    "pageDescription": "Jeden Monat eine kurze E-Mail mit neuen Features, Self-Hosting-Tipps und praktischen Erkenntnissen aus unserem Alltag.",
+    "pageTitle": "Bleiben Sie auf dem Laufenden",
+    "placeholder": "Ihre E-Mail-Adresse",
+    "privacyNote": "Wir respektieren Ihre Privatsphäre. Sie können sich jederzeit abmelden.",
     "returnPopup": {
       "title": "Möchten Sie eine geführte Einführung?",
       "description": "Abonnieren Sie Produktupdates und buchen Sie einen Live-Setup-Termin mit unserem Team.",
@@ -195,20 +71,61 @@
       "close": "Popup schließen",
       "note": "Wir verwenden Ihre E-Mail-Adresse für Produktupdates. Sie können sich jederzeit abmelden."
     },
-    "privacyNote": "Wir respektieren Ihre Privatsphäre. Sie können sich jederzeit abmelden.",
-    "errorRequiredEmail": "Bitte geben Sie Ihre E-Mail-Adresse ein."
+    "roiGate": {
+      "title": "Erhalten Sie Ihren detaillierten ROI-Report",
+      "description": "Geben Sie Ihre E-Mail-Adresse ein und sehen Sie die vollständige Kostenaufstellung und Einsparungsanalyse.",
+      "unlock": "Report ansehen"
+    },
+    "subscribe": "Abonnieren",
+    "successMessage": "Überprüfen Sie Ihren Posteingang, um Ihr Abonnement zu bestätigen.",
+    "title": "Newsletter"
   },
   "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "Alberta",
+        "british-columbia": "British Columbia",
+        "manitoba": "Manitoba",
+        "new-brunswick": "New Brunswick",
+        "newfoundland-and-labrador": "Neufundland und Labrador",
+        "northwest-territories": "Nordwest-Territorien",
+        "nova-scotia": "Nova Scotia",
+        "nunavut": "Nunavut",
+        "ontario": "Ontario",
+        "prince-edward-island": "Prince Edward Island",
+        "quebec": "Québec",
+        "saskatchewan": "Saskatchewan",
+        "yukon": "Yukon",
+        "crimea": "Krim",
+        "donetsk": "Region Donezk",
+        "kherson": "Region Cherson",
+        "luhansk": "Region Luhansk",
+        "zaporizhzhia": "Region Saporischschja",
+        "occupied": "weitere besetzte Gebiete",
+        "north": "nördlicher Teil"
+      },
+      "choice": {
+        "guessed": "Aus Ihrer Verbindung geschätzt. Bitte ändern Sie es, wenn es nicht stimmt.",
+        "placeholder": "Bitte wählen"
+      }
+    },
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Sprechen Sie mit dem Vertrieb"
+        }
+      }
+    },
     "solutionPages": {
       "leadMagnetButton": {
         "title": "Technisches Briefing anfordern",
-        "description": "Ein PDF ohne Marketingsprache, geschrieben für CISOs, CTOs und erfahrene Ingenieure. Den Link erhalten Sie per E-Mail, damit Sie ihn jederzeit wiederfinden.",
+        "description": "Ein kostenloses PDF mit 6 Seiten, auf Englisch, für technisch Verantwortliche. Den Link senden wir Ihnen per E-Mail.",
         "buttonLabel": "Briefing herunterladen",
         "dismissLabel": "Schließen"
       },
       "leadMagnetModal": {
         "title": "Technisches Briefing anfordern",
-        "description": "Geben Sie Ihre geschäftliche E-Mail-Adresse ein. Wir senden Ihnen den PDF-Link und legen eine Kopie in Ihrem Posteingang ab.",
+        "description": "Geben Sie Ihre geschäftliche E-Mail-Adresse ein. Wir senden Ihnen den Link zum PDF. Es ist auf Englisch.",
         "emailLabel": "Geschäftliche E-Mail",
         "emailPlaceholder": "you@company.com",
         "submitLabel": "PDF zusenden",
@@ -219,121 +136,26 @@
         "captchaRequired": "Bitte schließen Sie die Captcha-Verifizierung ab.",
         "captchaUnavailable": "Die Verifizierung konnte nicht geladen werden: Bitte überprüfen Sie Ihre Verbindung oder einen Werbeblocker.",
         "captchaRetry": "Verifizierung neu laden",
-        "disclaimer": "Eine E-Mail. Kein Verteiler. Abmeldung mit einem Klick.",
+        "disclaimer": "Wir senden eine E-Mail mit dem Link und eine mit der Frage, ob Sie unseren Newsletter möchten.",
         "closeLabel": "Schließen",
         "errorRequiredEmail": "Bitte geben Sie Ihre E-Mail-Adresse ein."
-      },
-      "environmentCloning": {
-        "hero": {
-          "title": "Produktion in 60 Sekunden klonen"
-        }
-      },
-      "infrastructureCosts": {
-        "hero": {
-          "title": "Hören Sie auf, für ungenutzte Umgebungen zu zahlen"
-        }
-      },
-      "productionParity": {
-        "hero": {
-          "title": "Entwicklungsumgebungen, die der Produktion entsprechen. Exakt."
-        }
-      },
-      "integrations": {
-        "hero": {
-          "title": "In Ihren bestehenden Workflow einfügen"
-        }
-      },
-      "immutableBackups": {
-        "hero": {
-          "title": "Backups, die Ransomware nicht anrühren kann"
-        }
-      },
-      "migrationSafety": {
-        "hero": {
-          "title": "Sicher migrieren – ohne Datenverlust"
-        }
-      },
-      "instantRecovery": {
-        "hero": {
-          "title": "Vollständige Umgebungswiederherstellung in Minuten"
-        }
-      },
-      "safeOsTesting": {
-        "hero": {
-          "title": "OS-Updates ohne Risiko testen"
-        }
-      },
-      "retentionCompliance": {
-        "hero": {
-          "title": "Bewahren Sie Ihre Daten so lange auf, wie das Gesetz es verlangt"
-        }
-      },
-      "cloudOutageProtection": {
-        "hero": {
-          "title": "Wenn AWS ausfällt, Sie nicht"
-        }
-      },
-      "failoverTesting": {
-        "hero": {
-          "title": "Testen Sie Ihr Failover, bevor Sie es brauchen"
-        }
-      },
-      "backupVerification": {
-        "hero": {
-          "title": "Jedes Backup verifiziert. Automatisch."
-        }
-      },
-      "vulnerabilityManagement": {
-        "hero": {
-          "title": "Schwachstellen beheben, bevor Angreifer kommen"
-        }
-      },
-      "aiPentesting": {
-        "hero": {
-          "title": "Produktion klonen. KI angreifen lassen."
-        }
-      },
-      "encryption": {
-        "hero": {
-          "title": "Ihre Schlüssel. Ihre Verschlüsselung. Keine Ausnahmen."
-        }
-      },
-      "continuousSecurityTesting": {
-        "hero": {
-          "title": "Sicherheit kontinuierlich testen. Nicht jährlich."
-        }
-      },
-      "auditTrail": {
-        "hero": {
-          "title": "Jede Aktion protokolliert. Nichts verborgen."
-        }
-      },
-      "dataSovereignty": {
-        "hero": {
-          "title": "Souverän durch Architektur, nicht durch Zertifikat."
-        }
-      },
-      "rapidRecovery": {
-        "hero": {
-          "title": "Wiederherstellung in Minuten. Nicht Tagen."
-        }
-      },
-      "kubernetesClusterMobility": {
-        "hero": {
-          "title": "Einen laufenden Kubernetes-Cluster forken oder verschieben"
-        }
-      },
-      "vendorLockIn": {
-        "hero": {
-          "title": "Ihre Infrastruktur. Ihre Wahl. Immer."
-        }
       }
     }
   },
+  "placeMenu": {
+    "title": "Standort und Sprache",
+    "location": "Standort",
+    "language": "Sprache",
+    "currency": "Währung",
+    "noMatch": "Nichts gefunden",
+    "stored": "Wir merken uns Ihre Wahl auf diesem Gerät.",
+    "loading": "Wird geladen",
+    "failed": "Das Menü wurde nicht geladen. Prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal, oder wählen Sie hier eine Sprache."
+  },
   "regionPicker": {
     "title": "Wählen Sie Ihre Konto-Region",
-    "subtitle": "Ihr Konto, Ihre Abrechnung und Konfigurationen bleiben in der von Ihnen gewählten Region.",
-    "reassurance": "Ihre Serverdaten und Backups verbleiben auf Ihrer eigenen Infrastruktur.",
+    "subtitle": "Ihr Konto, Ihre Abrechnung und Ihre Konfigurationen gehören zu der Region, die Sie wählen.",
+    "reassurance": "Ihre Apps und deren Daten laufen auf Ihren eigenen Servern. Von Rediacc gehostete Backups werden ebenfalls in der Region gespeichert.",
     "footer": "Wählen Sie die Region, die Ihnen am nächsten liegt, oder die Ihre Organisation erfordert.",
     "footerNote": "Dies kann nach der Registrierung nicht mehr geändert werden.",
     "resolving": "Ihre Region wird ermittelt...",
@@ -353,16 +175,6 @@
       "invalid": "Geben Sie eine Unternehmensdomain ein, z. B. company.com.",
       "miss": "Für diese Domain wurde kein Unternehmens-Login gefunden. Wählen Sie stattdessen eine Region.",
       "error": "Die Suche ist gerade nicht verfügbar. Wählen Sie stattdessen eine Region."
-    }
-  },
-  "solutions": {
-    "categories": {
-      "ransomware": "Ransomware-Schutz",
-      "multi-cloud": "Multi-Cloud",
-      "backups": "Verifizierte Backups",
-      "encryption": "Verschlüsselungskontrolle",
-      "dev-env": "Entwicklungsumgebungen",
-      "defense": "Präventive Abwehr"
     }
   },
   "video": {

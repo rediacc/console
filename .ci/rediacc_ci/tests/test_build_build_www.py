@@ -1,6 +1,6 @@
 """`rediacc_ci.build.build_www`, driven against the bytes its bash twin printed.
 
-THE TWIN HAS BEEN DELETED. While both copies existed this file ran `.ci/scripts/build/build-www.sh` and the port inside one throwaway fixture root and compared exit code, stdout, stderr and the recording fake's call log. The ledger `.ci/shadow/w7p6-build-www.observations.jsonl` holds 5 rows of that comparison.
+THE TWIN HAS BEEN DELETED. While both copies existed this file ran `.ci/scripts/build/build-www.sh` and the port inside one throwaway fixture root and compared exit code, stdout, stderr and the recording fake's call log. The ledger the ledger (deleted in commit:936280cd35) holds 5 rows of that comparison.
 
 Every fixture case now compares against `goldens/build-www/`, which holds the twin's OWN recorded bytes, captured on its last day in the tree, and each golden's provenance header carries the blob sha, so `git cat-file -p <sha>` still yields the program that printed them.
 
@@ -33,9 +33,11 @@ import sys
 import typing
 
 import pytest
+import yaml
 
 from rediacc_ci import paths
 from rediacc_ci.build import build_www as bw
+from rediacc_ci.quality import www_build_token
 from rediacc_ci.tests import frozen
 
 ROOT = paths.repo_root()
@@ -66,7 +68,7 @@ PYTHON = sys.executable
 # THE `uname` FORKS WERE A NAMED DIVERGENCE, not a reproduced one: the port imports a module rather than sourcing a library, so it never runs them. It is invisible in output on any machine that HAS uname, and on one that does not the twin printed two `common.sh: line 64: uname: command not found` lines the port has no reason to forge. The fixture therefore supplies uname.
 PATH_MINIMUM = ("dirname", "uname", "mkdir")
 
-# The recording fake. It writes its own argv to the call log with a distinct prefix, the same prefix the K=5 ledger scoped `--finding-re` to, because `shadow-gate.ts` classifies every `→ `/`✓ ` line as CHATTER before any message-text regex is consulted and this subject reports ONLY through those two glyphs on its success path.
+# The recording fake. It writes its own argv to the call log with a distinct prefix, the same prefix the K=5 ledger scoped `--finding-re` to, because the shadow gate (commit:bf054adcd4) classifies every `→ `/`✓ ` line as CHATTER before any message-text regex is consulted and this subject reports ONLY through those two glyphs on its success path.
 FAKE_NPM = """#!/bin/bash
 printf 'CALL npm' >>"$FAKE_CALL_LOG"
 for a in "$@"; do printf '\\t%s' "$a" >>"$FAKE_CALL_LOG"; done
@@ -401,3 +403,61 @@ def test_a_planted_swap_of_the_two_output_checks_is_caught(tmp_path: pathlib.Pat
 
     compare(tmp_path / "good", name)
     assert (ROOT / PORT_REL).read_text(encoding="utf-8") == original
+
+
+# ---------------------------------------------------------------------------
+# The jobs that build the site
+# ---------------------------------------------------------------------------
+
+ACCOUNT_SUBMODULE = "private/account"
+
+
+def _takes_account(step: dict) -> bool:
+    """Whether STEP checks out private/account: a checkout with submodules, or an explicit init that names it or names no path."""
+    if "actions/checkout" in str(step.get("uses") or ""):
+        value = str((step.get("with") or {}).get("submodules", "")).strip().lower()
+        return value in {"true", "recursive"}
+    for line in str(step.get("run") or "").splitlines():
+        if "git submodule update" in line and "--init" in line:
+            named = re.findall(r"private/[\w-]*", line)
+            if not named or "private/" in named or ACCOUNT_SUBMODULE in named:
+                return True
+    return False
+
+
+def _www_builds(text: str) -> list[tuple[str, bool]]:
+    """`(job, private/account is on disk by then)` for each step of a workflow that builds the site."""
+    out = []
+    for name, job in (yaml.safe_load(text).get("jobs") or {}).items():
+        taken = False
+        for step in job.get("steps") or []:
+            taken = taken or _takes_account(step)
+            if www_build_token.SITE_RE.search(str(step.get("run") or "")):
+                out.append((name, taken))
+    return out
+
+
+def test_every_job_that_builds_the_site_checks_out_the_account_submodule() -> None:
+    """The site imports private/account/ui, so a build without the submodule stops at ENOENT (`Build (Docker Fast) / WWW`, GitHub run 51546866952)."""
+    builds = [
+        (path.name, job, taken)
+        for path in sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+        for job, taken in _www_builds(path.read_text(encoding="utf-8"))
+    ]
+    assert len(builds) >= www_build_token.MIN_SITES
+    assert [(name, job) for name, job, taken in builds if not taken] == []
+
+
+@pytest.mark.parametrize(
+    ("before", "taken"),
+    [
+        ("- uses: actions/checkout@v7", False),
+        ("- uses: actions/checkout@v7\n        with: {submodules: false}", False),
+        ("- run: git submodule update --init private/renet", False),
+        ("- uses: actions/checkout@v7\n        with: {submodules: true}", True),
+        ("- run: git submodule update --init private/account", True),
+    ],
+)
+def test_the_account_checkout_is_read_from_the_steps_before_the_build(before, taken) -> None:
+    text = "jobs:\n  www:\n    steps:\n      %s\n      - run: npm run build:www\n" % before
+    assert _www_builds(text) == [("www", taken)]

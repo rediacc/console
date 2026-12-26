@@ -34,8 +34,9 @@
  * Only the blob streams. The 26MB __LINKEDIT tail is moved chunked; the load
  * commands (a few KB) are the only thing fully buffered.
  */
-import fs from 'node:fs';
+
 import { Buffer } from 'node:buffer';
+import fs from 'node:fs';
 import {
   alignUp,
   findSentinelFuse,

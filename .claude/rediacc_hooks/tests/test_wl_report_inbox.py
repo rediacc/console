@@ -22,6 +22,8 @@ import subprocess
 import sys
 import time
 
+import pytest
+
 from rediacc_hooks.tests import wlfix
 
 HERE = wlfix.STOP_DIR
@@ -224,9 +226,8 @@ def test_08_index_atomicity_under_fifty_concurrent_writers(sc):
 
     The counter must vary within the LAST 12 characters: `short_id` is the id's TAIL (a leading truncation would collide on same-named teammates), so ids differing only in a prefix would all fold to one id and 49 of these would be dropped as duplicates, which is what the first draft of this case did, and it looked exactly like a lost-append bug.
     """
-    procs = []
-    for index in range(50):
-        payload = json.dumps(
+    payloads = [
+        json.dumps(
             {
                 "agent_id": "aconc-%016d" % index,
                 "agent_type": "conc",
@@ -237,22 +238,42 @@ def test_08_index_atomicity_under_fifty_concurrent_writers(sc):
                 % (index, BIG),
             }
         )
-        procs.append(
-            subprocess.Popen(
-                [sys.executable, str(HERE / "wl_report.py"), "--subagent-stop"],
-                stdin=subprocess.PIPE,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                env=dict(sc.env),
-                text=True,
-            )
-        )
-        stdin = procs[-1].stdin
-        assert stdin is not None, "Popen(stdin=PIPE) always opens a pipe"
-        stdin.write(payload)
-        stdin.close()
-    for proc in procs:
-        proc.wait()
+        for index in range(50)
+    ]
+    # ONE interpreter imports the hook, then forks fifty children that each run `main` on their own stdin and append at once. Fifty fresh interpreters spent 10.6 s of CPU, nearly all of it importing the same modules (measured 2026-11-29); the appends under test are the children's, as separate processes sharing one index file, so the concurrency is the same. The environment is the case's for every child, which is what each fresh interpreter had.
+    harness = (
+        "import io, json, os, sys\n"
+        "sys.path.insert(0, %r)\n"
+        "import wl_report\n"
+        "pids = []\n"
+        "for payload in json.load(sys.stdin):\n"
+        "    pid = os.fork()\n"
+        "    if pid == 0:\n"
+        "        code = 70\n"
+        "        try:\n"
+        "            sys.stdin = io.StringIO(payload)\n"
+        "            os.dup2(os.open(os.devnull, os.O_WRONLY), 1)\n"
+        "            os.dup2(os.open(os.devnull, os.O_WRONLY), 2)\n"
+        "            code = wl_report.main(['--subagent-stop']) or 0\n"
+        "        finally:\n"
+        "            os._exit(code)\n"
+        "    pids.append(pid)\n"
+        "bad = 0\n"
+        "for pid in pids:\n"
+        "    _pid, status = os.waitpid(pid, 0)\n"
+        "    if not (os.WIFEXITED(status) and os.WEXITSTATUS(status) == 0):\n"
+        "        bad += 1\n"
+        "        sys.stderr.write('child %%d ended with wait status %%d\\n' %% (pid, status))\n"
+        "sys.exit(1 if bad else 0)\n"
+    ) % str(HERE)
+    subprocess.run(
+        [sys.executable, "-c", harness],
+        input=json.dumps(payloads),
+        env=dict(sc.env),
+        text=True,
+        check=True,
+        timeout=120,
+    )
     lines = sc.index_lines()
     assert len(lines) == 50, "all 50 lines present, got %d" % len(lines)
     parseable = 0
@@ -1337,7 +1358,9 @@ BRIEF = "Coordinator ruling: own exactly these files and nothing else.\n" + "Det
 SHORT_REPORT = "DONE: commit abc1234, tests rc=0."
 
 
-def plant_meta(sc: Scratch, aid: str, parent: str = "", sub: str = "", name: str = "") -> None:
+def plant_meta(
+    sc: Scratch, aid: str, parent: str = "", sub: str = "", name: str = "", finished: bool = False
+) -> None:
     """The meta sidecar the harness writes beside a sub-agent transcript; `parent` is its `parentAgentId` ("" for one the lead spawned), `sub` a `workflows/<run>` subdirectory."""
     where = sc.subagents_dir() / sub if sub else sc.subagents_dir()
     where.mkdir(parents=True, exist_ok=True)
@@ -1346,6 +1369,8 @@ def plant_meta(sc: Scratch, aid: str, parent: str = "", sub: str = "", name: str
         info["parentAgentId"] = parent
     if name:
         info["name"] = name
+    if finished:
+        info["finished"] = True
     (where / ("agent-%s.meta.json" % aid)).write_text(json.dumps(info), encoding="utf-8")
 
 
@@ -1424,6 +1449,8 @@ def test_31j_direction_a_childs_short_report_to_its_parent_is_shown(sc):
     # CONTROL: the shape rule alone hides this exact capture.
     assert report.judge([], [(PARENT_ID, SHORT_REPORT)], "Sent.")[0] is True
     family(sc)
+    # The coordinator is done, so nothing relays the child's report: it is the lead's (R20261202.7).
+    plant_meta(sc, PARENT_ID, finished=True)
     entry = stop_with(sc, CHILD_ID, [(PARENT_ID, SHORT_REPORT)], "Sent.")
     assert entry["relay"] is False, entry
     assert entry["title"] == SHORT_REPORT, entry["title"]
@@ -1509,6 +1536,7 @@ def test_31o_direction_rows_without_the_field_read_as_before(sc):
     """A row captured before `dir` keeps its stored `relay` (it carries `out`, so `rejudge` leaves it alone), and a legacy row with no `out` is still re-judged by the shape rule."""
     report = wlfix.import_wl("wl_report")
     family(sc)
+    plant_meta(sc, PARENT_ID, finished=True)
     shown = stop_with(sc, CHILD_ID, [(PARENT_ID, SHORT_REPORT)], "Sent.")
     assert shown["dir"] == "up", shown
     assert shown["relay"] is False, shown
@@ -1637,3 +1665,204 @@ def test_10c_a_live_peers_report_is_its_own_to_read(sc):
     assert row["id"] in _ids(report.unread(store, branch, owner, peer_live=lambda _o: True)), (
         "the owner always sees its own report"
     )
+
+
+# ---- agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.7: lineage in the inbox ----
+
+
+def _stop_child(sc: Scratch, agent: str, body: str) -> None:
+    tx = write_transcript(
+        sc.subagents_dir() / ("agent-%s.jsonl" % agent), sends_records(agent, [], body)
+    )
+    sc.raw_stop(
+        {
+            "agent_id": agent,
+            "agent_type": "general-purpose",
+            "session_id": READER,
+            "cwd": str(sc.repo),
+            "agent_transcript_path": str(tx),
+            "last_assistant_message": body,
+        }
+    )
+
+
+def _unread_ids(sc: Scratch) -> set[str]:
+    report = wlfix.import_wl("wl_report")
+    return {str(e["id"]) for e in report.unread(sc.store, "testbr", READER)}
+
+
+def _parent_notes(sc: Scratch, child: str) -> None:
+    """The parent's transcript with a completed task notification for `child`."""
+    now = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    rec = {
+        "type": "user",
+        "timestamp": now,
+        "message": {
+            "content": "<task-notification>\n<task-id>%s</task-id>\n<status>completed</status>"
+            % child
+        },
+    }
+    write_transcript(sc.subagents_dir() / ("agent-%s.jsonl" % PARENT_ID), [rec])
+
+
+def test_r7_lineage_a_depth_two_report_is_held_while_its_parent_is_unfinished(sc):
+    plant_meta(sc, PARENT_ID)
+    plant_meta(sc, CHILD_ID, parent=PARENT_ID)
+    _stop_child(sc, CHILD_ID, "CHILD FINDINGS\n" + BIG)
+    assert CHILD_ID[-12:] not in _unread_ids(sc)
+
+
+def test_r7_lineage_the_parent_holding_the_completed_notification_keeps_it_held(sc):
+    plant_meta(sc, PARENT_ID, finished=True)
+    plant_meta(sc, CHILD_ID, parent=PARENT_ID)
+    _parent_notes(sc, CHILD_ID)
+    _stop_child(sc, CHILD_ID, "CHILD FINDINGS\n" + BIG)
+    assert CHILD_ID[-12:] not in _unread_ids(sc)
+
+
+def test_r7_lineage_control_a_finished_parent_with_no_notification_shows_it(sc):
+    plant_meta(sc, PARENT_ID, finished=True)
+    plant_meta(sc, CHILD_ID, parent=PARENT_ID)
+    _stop_child(sc, CHILD_ID, "CHILD FINDINGS\n" + BIG)
+    assert CHILD_ID[-12:] in _unread_ids(sc)
+
+
+def test_r7_lineage_control_a_depth_one_agent_with_no_children_is_visible(sc):
+    plant_meta(sc, PARENT_ID)
+    _stop_child(sc, PARENT_ID, "Done.\n" + "x" * 53)
+    assert PARENT_ID[-12:] in _unread_ids(sc)
+
+
+def test_r7_lineage_a_silent_stop_with_unfinished_children_is_interim_and_held(sc):
+    plant_meta(sc, PARENT_ID)
+    for kid in (CHILD_ID, SIBLING_ID):
+        plant_meta(sc, kid, parent=PARENT_ID)
+    _stop_child(sc, PARENT_ID, "Waiting.")
+    row = json.loads(sc.index_lines()[-1])
+    assert row.get("interim") == "agents:2", row
+    assert PARENT_ID[-12:] not in _unread_ids(sc)
+    # Superseded by its later capture, as any interim wait is.
+    _stop_child(sc, PARENT_ID, "FINAL REPORT\n" + BIG)
+    ids = _unread_ids(sc)
+    assert any(i.endswith("-2") and PARENT_ID[-12:] in i for i in ids), ids
+    assert PARENT_ID[-12:] not in ids
+
+
+def test_r7_lineage_children_all_finished_leave_the_silent_stop_visible(sc):
+    plant_meta(sc, PARENT_ID)
+    plant_meta(sc, CHILD_ID, parent=PARENT_ID, finished=True)
+    _stop_child(sc, PARENT_ID, "Waiting.")
+    assert "interim" not in json.loads(sc.index_lines()[-1])
+    assert PARENT_ID[-12:] in _unread_ids(sc)
+
+
+# ---- agent/plans/PLAN-stop-hook-retro-20261122.md R20261122.2: the CLI lists what the hook counts ----
+
+
+def test_r2_list_unread_matches_the_hook_count_and_says_what_it_held_back(sc):
+    plant_meta(sc, PARENT_ID)
+    plant_meta(sc, CHILD_ID, parent=PARENT_ID)
+    _stop_child(sc, CHILD_ID, "CHILD FINDINGS\n" + BIG)
+    sc.stop_event("aother-one-5656565656565656", "other", "VISIBLE REPORT\n" + BIG)
+    got = sc.report_py("--list", "--unread")
+    assert "VISIBLE REPORT" in got.out, got.out
+    assert CHILD_ID[-12:] not in got.out, got.out
+    assert "1 unread held back" in got.out, got.out
+    report = wlfix.import_wl("wl_report")
+    assert len(report.unread(sc.store, "testbr", READER)) == 1
+
+
+# ---- review 89ef4cd0.2 and .3 ---------------------------------------------------
+
+
+def _capture_in_process(sc, monkeypatch, children):
+    """Run `handle_subagent_stop` in this process for PARENT_ID with `_unfinished_children` replaced by `children`."""
+    report = wlfix.import_wl("wl_report")
+    for key, value in sc.env.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setattr(report, "_unfinished_children", children)
+    tx = write_transcript(
+        sc.subagents_dir() / ("agent-%s.jsonl" % PARENT_ID),
+        sends_records(PARENT_ID, [], "Waiting."),
+    )
+    return report.handle_subagent_stop(
+        {
+            "agent_id": PARENT_ID,
+            "agent_type": "general-purpose",
+            "session_id": READER,
+            "cwd": str(sc.repo),
+            "agent_transcript_path": str(tx),
+            "last_assistant_message": "Waiting.",
+        }
+    )
+
+
+def test_r89_a_children_read_failure_that_is_no_io_error_surfaces(sc, monkeypatch):
+    def broken(_entry):
+        raise RuntimeError("lineage-sentinel")
+
+    with pytest.raises(RuntimeError, match="lineage-sentinel"):
+        _capture_in_process(sc, monkeypatch, broken)
+
+
+def test_r89_control_a_children_read_that_fails_with_oserror_keeps_the_capture(sc, monkeypatch):
+    def unreadable(_entry):
+        raise OSError("unreadable")
+
+    _capture_in_process(sc, monkeypatch, unreadable)
+    assert "interim" not in json.loads(sc.index_lines()[-1])
+
+
+def test_r89_list_unread_writes_no_read_mark_for_a_superseded_interim(sc):
+    plant_meta(sc, PARENT_ID)
+    plant_meta(sc, CHILD_ID, parent=PARENT_ID)
+    _stop_child(sc, PARENT_ID, "Waiting.")
+    _stop_child(sc, PARENT_ID, "FINAL REPORT\n" + BIG)
+    report = wlfix.import_wl("wl_report")
+    marks = report.read_path(sc.store)
+    before = marks.read_text(encoding="utf-8") if marks.exists() else ""
+    got = sc.report_py("--list", "--unread")
+    assert got.rc == 0, got.err
+    after = marks.read_text(encoding="utf-8") if marks.exists() else ""
+    assert after == before, "a listing wrote read marks:\n%s" % after[len(before) :]
+    # CONTROL: the hook's own reading records the supersede.
+    report.unread(sc.store, "testbr", READER)
+    assert (marks.read_text(encoding="utf-8") if marks.exists() else "") != before
+
+
+def test_a_workflow_agent_that_returned_its_result_is_not_an_unread_silence(sc):
+    """An agent of a workflow answers through StructuredOutput and ends with no text. Its stop read as `[SILENT]` and blocked the lead once per agent (2026-12-24), although the workflow held the result."""
+    folder = sc.t / "claude/projects/p/s/subagents/workflows/wf_1"
+    folder.mkdir(parents=True)
+
+    def stop(agent, answer):
+        path = folder / ("agent-%s.jsonl" % agent)
+        path.write_text(
+            json.dumps(
+                {
+                    "type": "user",
+                    "message": {"content": [{"type": "tool_result", "content": answer}]},
+                }
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        sc.raw_stop(
+            {
+                "agent_id": agent,
+                "agent_type": "workflow-subagent",
+                "session_id": READER,
+                "cwd": str(sc.repo),
+                "agent_transcript_path": str(path),
+                "last_assistant_message": "",
+            }
+        )
+
+    stop("areturned00001111", "Structured output provided successfully")
+    assert not sc.index.exists() or "0000" not in sc.index_text(), "the returned result was indexed"
+    # CONTROL: a result that only quotes the acceptance is no acceptance.
+    stop("aquoted000044445555", 'ACCEPTED = "Structured output provided successfully"')
+    assert "aquoted" in (sc.store / json.loads(sc.index_lines()[0])["body"]).read_text("utf-8")
+    # CONTROL: one that stopped with no accepted result stays visible.
+    stop("adied000022223333", "Error: the command timed out")
+    assert '"silent":true' in sc.index_text(), "a workflow agent that died in silence was dropped"

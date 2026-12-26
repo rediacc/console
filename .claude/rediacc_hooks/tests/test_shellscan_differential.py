@@ -23,6 +23,7 @@ import pathlib
 import re
 import subprocess
 import urllib.parse
+from typing import Any
 
 import pytest
 
@@ -292,7 +293,7 @@ def test_every_compared_field_actually_varies():
     A comparison of two constants is a comparison that cannot fail, and a differential made of enough of them is green by construction. This is the control ON the differential: it re-derives every field over the whole corpus and refuses any that takes a single value. It found one -- the `target_root` field evaluated against an absent root was "" on all 385 cases -- which is why
     `corpus._absolute_cd_cases` exists.
     """
-    seen = {}
+    seen: dict[Any, Any] = {}
     for _, cmd in CASES:
         for key, value in python_fields(cmd).items():
             seen.setdefault(key, set()).add(value)
@@ -318,7 +319,7 @@ def test_the_differential_can_fail(tmp_path):
     assert broken_src != source, "the planted defect no longer applies to the port"
     broken_path = tmp_path / "broken_shellscan.py"
     broken_path.write_text(broken_src, encoding="utf-8")
-    namespace = {"__name__": "broken_shellscan", "__file__": str(broken_path)}
+    namespace: dict[str, Any] = {"__name__": "broken_shellscan", "__file__": str(broken_path)}
     exec(compile(broken_src, str(broken_path), "exec"), namespace)
     probe = "FOO=bar git commit -m x"
     assert namespace["scan_target"](probe) != shellscan.scan_target(probe), (

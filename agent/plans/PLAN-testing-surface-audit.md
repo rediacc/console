@@ -30,7 +30,7 @@ Compacted-At: 2026-09-20T18:02:42Z
 Boxes: 0 attested, 0 open, 0 abandoned
 Epics: 24c98380, e87fa3ce
 Touched: .github/workflows/ci-quality.yml, .ci/scripts/private/run-account.sh, private/account/vitest.config.ts, .ci/scripts/private/run-renet.sh, private/renet/.ci/ci.sh, private/renet/.ci/scripts/test/run-tests.sh, scripts/gates/check-ci-parity.ts, packages/e2e-tests/README.md, scripts/ci-runner/manifest.ts, .ci/scripts/test/run-unit.sh, .ci/scripts/test/run-account-e2e.sh, .ci/scripts/infra/ci-start-elite.sh, .gitignore, .ci/scripts/test/gates/test-gate-paths-exist.sh, private/renet/.ci/scripts/quality/deadcode.sh, .ci/scripts/quality/check-mutate-check.sh, biome.json, private/account/src/db/schema.ts, .ci/scripts/test/gates/test-tutorial-render-queue.sh, .ci/scripts/quality/check-go-deps.sh
-Gates: check:ci-account-no-admin-role, check:ci-account-no-node-env-routes, check:ci-e2e-coverage, check:ci-mutate-check, check:ci-parity, check:ci-renet, check:ci-retention-knob-parity, check:ci-tutorial-render-queue, check:i18n, check:test-e2e-unit, check:test-provisioning
+Gates: check:ci-account-no-admin-role, check:ci-account-no-node-env-routes, check:ci-e2e-coverage, check:ci-mutate-check, the retired parity gate, check:ci-renet, check:ci-retention-knob-parity, check:ci-tutorial-render-queue, the retired i18n aggregate, check:test-e2e-unit, check:test-provisioning
 Why-Source: model
 Read-History: `git show 50958743b0369bf4807e1db656bb88a7a58464b5` recovers the text; `git log --find-object=50958743b0369bf4807e1db656bb88a7a58464b5 --all` names the commit
 

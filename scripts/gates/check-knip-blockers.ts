@@ -27,10 +27,12 @@
 
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
+import * as os from 'node:os';
 import * as path from 'node:path';
-import { refuseIfEmpty } from '../lib/controls.js';
 import { fileURLToPath } from 'node:url';
 import { type BlockeredEntry, verifyAllBlockers } from '../lib/blocker-validator.js';
+import { refuseIfEmpty } from '../lib/controls.js';
+import { removeTree } from '../lib/runtmp.js';
 
 const SUPPRESSION_KEYS = new Set([
   'ignore',
@@ -138,50 +140,112 @@ export function parseKnipSuppressions(configPath: string): ParsedSuppression[] {
  * In-code knip exceptions use `@public` JSDoc tags (knip skips @public-tagged
  * exports). The convention requires the BLOCKER reason on the same line:
  *   `@public BLOCKER: <reason>`. Scans the console tree and the
- * private/account submodule (git grep does not descend into submodules).
+ * private/account submodule (a submodule's files are listed from its own index).
+ *
+ * The tracked `*.ts`/`*.tsx` names come from a name-only `git ls-files` and each
+ * file is read here, line by line, which is what `git grep -n -e @public` printed
+ * (`.gitattributes` marks both suffixes `text`, so git never took one as binary).
+ * A `git grep` reads the index for what files hold, and path-trace judges that
+ * whole-tree; a name list plus the reads it sees is traceable
+ * (PLAN-ciquick-gate-contract.md K1).
  */
 export function collectPublicTagEntries(repoRoot: string): BlockeredEntry[] {
   const entries: BlockeredEntry[] = [];
   const scanRoots = [repoRoot, path.join(repoRoot, 'private/account')];
+  // This validator's own source mentions @public in patterns and docs.
+  const self = 'scripts/gates/check-knip-blockers.ts';
   for (const root of scanRoots) {
     if (!fs.existsSync(path.join(root, '.git'))) continue;
-    let out = '';
+    let listed = '';
     try {
-      out = execFileSync(
-        'git',
-        [
-          'grep',
-          '-n',
-          '-e',
-          '@public',
-          '--',
-          '*.ts',
-          '*.tsx',
-          // This validator's own source mentions @public in patterns and docs.
-          ':(exclude)scripts/gates/check-knip-blockers.ts',
-        ],
-        { cwd: root, encoding: 'utf-8' }
+      listed = execFileSync('git', ['ls-files', '-z', '--', '*.ts', '*.tsx'], {
+        cwd: root,
+        encoding: 'utf-8',
+        maxBuffer: 64 * 1024 * 1024,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    } catch (err) {
+      // A checked-out root whose file list cannot be read is never skipped: its `@public BLOCKER` entries would vanish and the gate would pass without scanning them (review 8c6afadd.1). Only an absent root (no `.git`, above) is a legitimate skip.
+      throw new Error(
+        `check-knip-blockers: git ls-files failed in ${root}, so its @public tags cannot be scanned: ${(err as Error).message.split('\n')[0]}`
       );
-    } catch {
-      continue; // git grep exits 1 when there are no matches
     }
-    for (const line of out.split('\n')) {
-      if (!line) continue;
-      const [file, lineNo, ...rest] = line.split(':');
-      const text = rest.join(':');
-      const blockerMatch = text.match(/@public\s+BLOCKER:\s*(.+?)(?:\s*\*\/)?\s*$/);
-      const rel = path.relative(repoRoot, path.join(root, file ?? ''));
-      entries.push({
-        entry: `@public tag at ${rel}:${lineNo}`,
-        blocker: blockerMatch ? (blockerMatch[1] as string).trim() : '',
-        line: Number(lineNo),
+    for (const file of listed.split('\0')) {
+      if (!file || (root === repoRoot && file === self)) continue;
+      let text: string;
+      try {
+        text = fs.readFileSync(path.join(root, file), 'utf-8');
+      } catch {
+        continue; // deleted from the worktree but still in the index: git grep skipped it too
+      }
+      const rel = path.relative(repoRoot, path.join(root, file));
+      text.split('\n').forEach((line, i) => {
+        if (!line.includes('@public')) return;
+        const blockerMatch = line.match(/@public\s+BLOCKER:\s*(.+?)(?:\s*\*\/)?\s*$/);
+        entries.push({
+          entry: `@public tag at ${rel}:${i + 1}`,
+          blocker: blockerMatch ? (blockerMatch[1] as string).trim() : '',
+          line: i + 1,
+        });
       });
     }
   }
   return entries;
 }
 
+/**
+ * Controls for collectPublicTagEntries, run on every invocation (review 8c6afadd.3 / .1): a throwaway repository drives the line parsing, the self-skip and the refusal on an unreadable file list, so a regression in any of them fails the gate itself.
+ */
+function publicTagControls(): void {
+  const fail = (what: string): never => {
+    console.error(`check-knip-blockers: CONTROL FAILED: ${what}`);
+    process.exit(1);
+  };
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'knip-blockers-ctl-'));
+  try {
+    const git = (...args: string[]): void => {
+      execFileSync('git', args, { cwd: tmp, stdio: 'ignore' });
+    };
+    git('init', '-q');
+    fs.mkdirSync(path.join(tmp, 'scripts/gates'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmp, 'scripts/gates/check-knip-blockers.ts'),
+      '// @public BLOCKER: this file is skipped as the validator itself\n'
+    );
+    fs.writeFileSync(
+      path.join(tmp, 'a.ts'),
+      'export const a = 1;\n/** @public BLOCKER: consumed by the plugin loader at runtime */\nexport const b = 2;\n'
+    );
+    fs.writeFileSync(path.join(tmp, 'b.tsx'), '/** @public */\nexport const c = 3;\n');
+    git('add', '.');
+    const got = collectPublicTagEntries(tmp);
+    const a = got.find((e) => e.entry.includes('a.ts:2'));
+    const b = got.find((e) => e.entry.includes('b.tsx:1'));
+    if (got.length !== 2) fail(`expected 2 tagged entries (self skipped), got ${got.length}`);
+    if (a?.blocker !== 'consumed by the plugin loader at runtime')
+      fail(`a BLOCKER reason was not parsed (got ${JSON.stringify(a?.blocker)})`);
+    if (b === undefined || b.blocker !== '') fail('a bare @public was not reported with no reason');
+    // An unreadable index: the root exists with a .git, and the list cannot be read.
+    const broken = fs.mkdtempSync(path.join(os.tmpdir(), 'knip-blockers-broken-'));
+    try {
+      fs.mkdirSync(path.join(broken, '.git'));
+      let threw = false;
+      try {
+        collectPublicTagEntries(broken);
+      } catch {
+        threw = true;
+      }
+      if (!threw) fail('an unreadable file list was skipped instead of refused');
+    } finally {
+      fs.rmSync(broken, { recursive: true, force: true });
+    }
+  } finally {
+    removeTree(tmp);
+  }
+}
+
 function main(): void {
+  publicTagControls();
   const configPath = resolveConfigPath();
   if (!fs.existsSync(configPath)) {
     console.error(`check-knip-blockers: config not found: ${configPath}`);

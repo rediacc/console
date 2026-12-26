@@ -1,0 +1,69 @@
+---
+title: "เครือข่ายและโดเมน"
+description: "ทำให้แอปของคุณเข้าถึงได้จากอินเทอร์เน็ตด้วยโดเมน TLS อัตโนมัติ และ reverse proxy ของ Traefik"
+category: "Tutorials"
+tags:
+  - networking
+  - containers
+subcategory: advanced
+order: 12
+language: th
+sourceHash: "28b73ad625e54724"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Networking and domains](/assets/tutorials/tutorial-networking.cast)
+
+# เครือข่ายและโดเมน
+
+แอปของคุณทำงานอยู่แล้ว แต่ยังไม่มีใครเข้าถึงได้ บทช่วยสอนนี้จะให้คุณได้โดเมนจริง TLS อัตโนมัติผ่าน Let's Encrypt และพร็อกซี Traefik ที่ค้นหาคอนเทนเนอร์ของคุณโดยอัตโนมัติ คุณต้องมีโดเมนบน Cloudflare และโทเค็น API
+
+## สี่ขั้นตอน
+
+![Token, configure, push, deploy](/img/tutorials/tutorial-networking/slide-1.svg)
+
+1. **รับ** โทเค็น API ของ Cloudflare
+2. **กำหนดค่า** โครงสร้างพื้นฐานใน `rdc`
+3. **Push** ค่าไปยังเซิร์ฟเวอร์ของคุณ
+4. **ติดตั้งใช้งาน** พร็อกซี
+
+## ขั้นตอนที่ 1: โทเค็น API ของ Cloudflare
+
+ในแดชบอร์ดของ Cloudflare ไปที่ **My Profile → API Tokens** แล้วสร้างโทเค็นที่มีสิทธิ์ **Zone DNS Edit** คัดลอกค่าโทเค็น เพราะค่านี้จะแสดงเพียงครั้งเดียว
+
+## ขั้นตอนที่ 2: กำหนดค่าโครงสร้างพื้นฐาน
+
+กำหนด IP สาธารณะ โดเมนหลัก อีเมลสำหรับใบรับรอง และโทเค็นให้ `rdc` `--cert-email` และ `--cf-dns-token` ใช้ร่วมกันทุกเครื่องของคุณ จึงตั้งเพียงครั้งเดียว
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+## ขั้นตอนที่ 3: Push ไปยังเซิร์ฟเวอร์
+
+<TutorialStep number={3} />
+
+ขั้นนี้สร้างระเบียน DNS บน Cloudflare โดยอัตโนมัติ และเตรียมการกำหนดค่าพร็อกซีบนเซิร์ฟเวอร์ของคุณ
+
+## ขั้นตอนที่ 4: ติดตั้งใช้งานพร็อกซี
+
+ตัวพร็อกซียังไม่ทำงาน ให้ติดตั้งจากเทมเพลต `proxy` ที่มีมาให้ ภายในรีโพซิทอรีเล็กๆ ชื่อ `infra`:
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+<TutorialStep number={6} />
+
+เพียงเท่านี้ Traefik ก็ทำงานแล้ว เข้าถึงแอปของคุณได้ที่:
+
+```
+myapp.my-app.my-server.yourdomain.com
+```
+
+Traefik ค้นหาคอนเทนเนอร์ของคุณทุก 5 วินาที ใบรับรอง TLS มาจาก Let's Encrypt โดยอัตโนมัติ ไม่ต้องกำหนดค่าพร็อกซีเอง
+
+---
+
+ถัดไป: [โหมดใช้งานจริง](/th/docs/tutorial-production-mode)

@@ -34,7 +34,9 @@ NO `xdist_group`. Every fixture is under pytest's own `tmp_path`, the chain sand
 `.ci/media` -- is exactly what `media_chain_sandbox` exists to avoid, and `media_assert_ownership_control` refuses to proceed if that sandbox ever went back to symlinking `.ci/legacy`.
 """
 
+import os
 import pathlib
+import subprocess
 
 from rediacc_ci import paths
 from rediacc_ci.tests.gates import harness, media_verify, media_verify_ext
@@ -291,3 +293,223 @@ def test_provisioning_is_a_thin_wrapper_over_rdc_ops(gate, tmp_path):
     gate.log_pass(
         "provision start/stop/status delegate to rdc ops, and start forwards its arguments"
     )
+
+
+# THE SWAP SCRIPT (review 2151aea2.1-3): bridge-swap.sh runs on the bridge, so it runs here against fake swapon/fallocate/mkswap and a scratch fstab.
+SWAP_SCRIPT = ROOT / ".ci" / "media" / "bridge-swap.sh"
+
+
+def run_swap(
+    tmp_path, *, active: bool, file_exists: bool, in_fstab: bool, mkswap_fails: bool = False
+):
+
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    calls = tmp_path / "calls"
+    calls.write_text("", encoding="utf-8")
+    for tool in ("fallocate", "mkswap", "chmod"):
+        (bin_dir / tool).write_text('#!/bin/sh\necho "%s $*" >>"%s"\n' % (tool, calls))
+        (bin_dir / tool).chmod(0o755)
+    # The real fallocate creates the file it is given; the fake does the same so the move into place has a source.
+    (bin_dir / "fallocate").write_text(
+        '#!/bin/sh\necho "fallocate $*" >>"%s"\nfor last; do :; done\n: >"$last"\n' % calls
+    )
+    if mkswap_fails:
+        (bin_dir / "mkswap").write_text('#!/bin/sh\necho "mkswap $*" >>"%s"\nexit 1\n' % calls)
+    (bin_dir / "swapon").write_text(
+        '#!/bin/sh\nif [ "$1" = "--show" ]; then [ -n "%s" ] && echo "/swapfile file 2G"; exit 0; fi\n'
+        'echo "swapon $*" >>"%s"\n' % ("1" if active else "", calls)
+    )
+    (bin_dir / "swapon").chmod(0o755)
+    swapfile = tmp_path / "swapfile"
+    if file_exists:
+        swapfile.write_text("x")
+    fstab = tmp_path / "fstab"
+    fstab.write_text(("%s none swap sw 0 0\n" % swapfile) if in_fstab else "")
+    env = {
+        **os.environ,
+        "PATH": "%s:%s" % (bin_dir, os.environ["PATH"]),
+        "SWAPFILE": str(swapfile),
+        "FSTAB": str(fstab),
+        "SUDO": "",
+    }
+    done = subprocess.run(
+        ["bash", str(SWAP_SCRIPT)], env=env, capture_output=True, text=True, check=False
+    )
+    return done, calls.read_text(), fstab.read_text()
+
+
+def test_swap_is_created_recorded_in_fstab_and_activated_when_none_is_active(tmp_path):
+    done, calls, fstab = run_swap(tmp_path, active=False, file_exists=False, in_fstab=False)
+    assert done.returncode == 0, done.stderr
+    assert "fallocate -l 2G" in calls
+    assert "mkswap" in calls
+    assert "swapon " in calls
+    assert fstab.count("none swap sw 0 0") == 1
+
+
+def test_an_existing_swap_file_is_reactivated_not_recreated_and_fstab_is_not_doubled(tmp_path):
+    """After a reboot the file is there and inactive: fallocate on it would fail, and fstab keeps one line."""
+    done, calls, fstab = run_swap(tmp_path, active=False, file_exists=True, in_fstab=True)
+    assert done.returncode == 0, done.stderr
+    assert "fallocate" not in calls
+    assert "mkswap" not in calls
+    assert "swapon " in calls
+    assert fstab.count("none swap sw 0 0") == 1
+
+
+def test_a_failed_mkswap_leaves_no_unformatted_file_and_names_the_failure(tmp_path):
+    """An unformatted file left behind is skipped by every later run, and swapon then fails forever."""
+    done, calls, fstab = run_swap(
+        tmp_path, active=False, file_exists=False, in_fstab=False, mkswap_fails=True
+    )
+    assert done.returncode != 0
+    assert "mkswap failed" in done.stderr
+    assert "mkswap " in calls
+    assert not (tmp_path / "swapfile").exists()
+    assert not list(tmp_path.glob("swapfile*"))
+    assert "swapon " not in calls
+    assert fstab == ""
+
+
+def test_a_successful_mkswap_leaves_the_formatted_file_in_place(tmp_path):
+    """Control for the failure cleanup: the file is moved to its name, not removed, when mkswap succeeds."""
+    done, _calls, _fstab = run_swap(tmp_path, active=False, file_exists=False, in_fstab=False)
+    assert done.returncode == 0, done.stderr
+    assert (tmp_path / "swapfile").exists()
+    assert not list(tmp_path.glob("swapfile.*"))
+
+
+def test_an_active_swap_changes_nothing(tmp_path):
+    done, calls, fstab = run_swap(tmp_path, active=True, file_exists=False, in_fstab=False)
+    assert done.returncode == 0, done.stderr
+    assert calls == ""
+    assert fstab == ""
+
+
+# THE LICENCE FILE CLEANUP (review c243c090.1/.2) and the REQUIRED branch (c243c090.4).
+TUTORIALS = ROOT / ".ci" / "media" / "tutorials.sh"
+LICENCE_LIB = ROOT / ".ci" / "tutorials" / "lib" / "tutorial-licence.sh"
+
+
+def test_the_licence_cleanup_removes_the_host_file_and_asks_the_bridge_to_delete_its_copy(tmp_path):
+    host = tmp_path / "licence-host"
+    host.write_text("TOKEN=x\n")
+    calls = tmp_path / "ssh-calls"
+    code = (
+        'eval "$(sed -n \'/^_tutorial_licence_cleanup() {/,/^}/p\' "$1")"\n'
+        '_bridge_ssh() { printf "%s\\n" "$*" >>"$CALLS"; }\n'
+        '_TUTORIAL_LICENCE_HOST_FILE="$2"\n'
+        "_tutorial_licence_cleanup\n_tutorial_licence_cleanup\n"
+    )
+    done = subprocess.run(
+        ["bash", "-c", code, "bash", str(TUTORIALS), str(host)],
+        env={"PATH": os.environ["PATH"], "CALLS": str(calls)},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    assert not host.exists()
+    assert calls.read_text().count("rm -f /tmp/rec/.licence.env") == 2
+
+
+def test_the_cleanup_trap_is_armed_before_the_licence_leaves_the_host():
+    """The copy at the first ssh is where a failure used to leave the 0600 file behind."""
+    text = TUTORIALS.read_text()
+    armed = text.index("trap _tutorial_licence_cleanup EXIT")
+    first_copy = text.index("cat >/tmp/rec/.licence.env")
+    minted = text.index('_tutorial_licence_env "$licence_env"')
+    assert armed < minted < first_copy
+    assert "trap - EXIT" in text[first_copy:]
+
+
+# Review 009ba5dc.2: the EXIT trap is driven, not read. A copy or an rsync that fails under
+# errexit leaves no licence file on the host and asks the bridge to delete its copy.
+def run_stage(tmp_path, after_stage, *, fail_copy=False):
+    host_dir = tmp_path / "host-tmp"
+    host_dir.mkdir()
+    calls = tmp_path / "ssh-calls"
+    code = (
+        "set -euo pipefail\n"
+        'eval "$(sed -n \'/^_tutorial_licence_cleanup() {/,/^}/p\' "$1")"\n'
+        'eval "$(sed -n \'/^_tutorial_licence_stage() {/,/^}/p\' "$1")"\n'
+        'log_error() { printf "%s\\n" "$*" >&2; }\n'
+        '_tutorial_licence_env() { printf "TOKEN=x\\n" >"$1"; }\n'
+        '_bridge_ssh() { printf "%s\\n" "$*" >>"$CALLS"; '
+        'if [[ "$*" == *"cat >"* ]]; then cat >/dev/null; [[ -z "${FAIL_COPY:-}" ]]; fi; }\n'
+        "_bridge_rsync() { return 23; }\n"
+        "_tutorial_licence_stage\n" + after_stage
+    )
+    env = {"PATH": os.environ["PATH"], "CALLS": str(calls), "TMPDIR": str(host_dir)}
+    if fail_copy:
+        env["FAIL_COPY"] = "1"
+    done = subprocess.run(
+        ["bash", "-c", code, "bash", str(TUTORIALS)],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    ssh_calls = calls.read_text() if calls.exists() else ""
+    return done, list(host_dir.iterdir()), ssh_calls
+
+
+def test_a_failed_copy_to_the_bridge_leaves_no_licence_file_anywhere(tmp_path):
+    done, left, ssh_calls = run_stage(tmp_path, "echo unreachable\n", fail_copy=True)
+    assert done.returncode != 0
+    assert "unreachable" not in done.stdout
+    assert left == []
+    assert "rm -f /tmp/rec/.licence.env" in ssh_calls
+
+
+def test_a_failed_rsync_after_the_copy_removes_the_bridge_copy(tmp_path):
+    done, left, ssh_calls = run_stage(tmp_path, "_bridge_rsync a b\necho unreachable\n")
+    assert done.returncode == 23
+    assert "unreachable" not in done.stdout
+    assert left == []
+    assert ssh_calls.index("cat >/tmp/rec/.licence.env") < ssh_calls.index(
+        "rm -f /tmp/rec/.licence.env"
+    )
+
+
+def test_a_staged_licence_waits_on_the_bridge_until_the_trap_is_disarmed(tmp_path):
+    """Control: a clean stage removes only the host copy and leaves the bridge copy for the recordings."""
+    done, left, ssh_calls = run_stage(tmp_path, "trap - EXIT\necho staged\n")
+    assert done.returncode == 0, done.stderr
+    assert "staged" in done.stdout
+    assert left == []
+    assert "cat >/tmp/rec/.licence.env" in ssh_calls
+    assert "rm -f /tmp/rec/.licence.env" not in ssh_calls
+
+
+def source_licence(env):
+    return subprocess.run(
+        ["bash", "-c", 'source "$1" && echo sourced', "bash", str(LICENCE_LIB)],
+        env={"PATH": os.environ["PATH"], **env},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_a_required_licence_without_a_token_or_server_is_an_error():
+    done = source_licence({"TUTORIAL_LICENCE_REQUIRED": "1"})
+    assert done.returncode != 0
+    assert "TUTORIAL_LICENCE_REQUIRED=1" in done.stderr
+    assert "sourced" not in done.stdout
+    half = source_licence({"TUTORIAL_LICENCE_REQUIRED": "1", "REDIACC_TOKEN": "t"})
+    assert half.returncode != 0
+
+
+def test_a_required_licence_with_token_and_server_sources_quietly():
+    done = source_licence(
+        {
+            "TUTORIAL_LICENCE_REQUIRED": "1",
+            "REDIACC_TOKEN": "t",
+            "REDIACC_ACCOUNT_SERVER": "http://127.0.0.1:1",
+        }
+    )
+    assert done.returncode == 0, done.stderr
+    assert "sourced" in done.stdout
+    assert done.stderr == ""

@@ -20,6 +20,7 @@ export const TaskSectionSchema = z.object({
 /** SSH credentials for remote execution */
 export const SSHSectionSchema = z.object({
   private_key: z.string().min(1).describe('SSH private key (plain text)'),
+  certificate: z.string().optional().describe('OpenSSH certificate line issued for private_key (member SSH pass)'),
   public_key: z.string().min(1).describe('SSH public key (plain text)'),
   known_hosts: z.string().optional().describe('Known hosts entries'),
   password: z.string().nullable().optional().describe('SSH password'),
@@ -50,17 +51,14 @@ export const ContextSectionSchema = z.object({
   universal_user_name: z.string().optional().describe('Universal user name'),
 });
 
-/** Locale-related preferences */
+/** Locale-related preferences, accepted and not used */
 export const LocalePreferencesSchema = z.object({
-  language: z
-    .string()
-    .optional()
-    .describe("User's preferred language (en, de, es, fr, ja, ar, ru, tr, zh)"),
+  language: z.string().optional().describe('Not used: task output is English whatever the value'),
 });
 
-/** User preferences for task execution */
+/** User preferences, accepted and not used */
 export const PreferencesSectionSchema = z.object({
-  locale: LocalePreferencesSchema.optional().describe('Locale preferences'),
+  locale: LocalePreferencesSchema.optional().describe('Locale preferences, not used'),
 });
 
 /** Complete RenetVault schema */

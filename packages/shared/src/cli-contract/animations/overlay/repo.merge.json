@@ -1,0 +1,118 @@
+{
+  "command": "repo merge",
+  "family": "history",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.repoMerge.steps.connect.title",
+      "detailKey": "console.animations.repoMerge.steps.connect.detail",
+      "emits": [],
+      "internal": [
+        "config",
+        "ssh_connect",
+        "renet_provision",
+        "machine_verify",
+        "license",
+        "renet_run"
+      ],
+      "progress": "none"
+    },
+    {
+      "id": "quiesce",
+      "titleKey": "console.animations.repoMerge.steps.quiesce.title",
+      "detailKey": "console.animations.repoMerge.steps.quiesce.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    },
+    {
+      "id": "build",
+      "titleKey": "console.animations.repoMerge.steps.build.title",
+      "detailKey": "console.animations.repoMerge.steps.build.detail",
+      "emits": [],
+      "internal": [],
+      "beats": ["console.animations.repoMerge.beats.conflicts"],
+      "progress": "none"
+    },
+    {
+      "id": "swap",
+      "titleKey": "console.animations.repoMerge.steps.swap.title",
+      "detailKey": "console.animations.repoMerge.steps.swap.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "none"
+    },
+    {
+      "id": "record",
+      "titleKey": "console.animations.repoMerge.steps.record.title",
+      "detailKey": "console.animations.repoMerge.steps.record.detail",
+      "emits": ["step_claim"],
+      "internal": [],
+      "progress": "none"
+    }
+  ],
+  "data": {
+    "target": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "source": {
+      "from": "args",
+      "path": "--from",
+      "required": true
+    },
+    "method": {
+      "from": "output",
+      "path": "method",
+      "required": false
+    },
+    "conflicts": {
+      "from": "event",
+      "path": "run_data conflicts",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.repoMerge.succeeded.badge",
+      "summaryKey": "console.animations.repoMerge.succeeded.summary",
+      "next": "repo up {ref}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.repoMerge.failed.summary",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.repoMerge.cancelled.summary",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "renet repository merge has no StepTimer at all (private/renet/cmd/renet/repository_merge.go:87-192): the lifecycle gate, the out-of-place build (reflink cp or assembleThreeWayMerge) and the atomic swap emit no step_start/step_done, so quiesce, build and swap map to no emitter and the timeline is indeterminate; each needs a timer.Start/Done (suggested keys merge_quiesce, merge_build, merge_swap)",
+    "MergeResult (method fast-forward or three-way, target, source) is printed by renet under -o json but the CLI discards it (repo-branching.ts handleMerge prints only commands.repo.merge.completed), so method is not an output field of the served run; the per-file conflict list (conflicts from assembleThreeWayMerge) is only logged as a warning, never emitted as run_data",
+    "a --force merge into a running target quiesces it (SafeShutdown in ensureTargetQuiesced) with no event, so the animation cannot show that the live target was stopped",
+    "failure leaves no marker for the animation: a failed build removes mergeTmp and swapMergeResult uses a merge marker file (repository_merge.go:195) that a backend left-behind check would have to read",
+    "the CLI steps (machine connect legs, advanceHeadCommit ticket step) are recorded after the fact, never streamed",
+    "no run_planned, run_cancellable or left_behind emitters; cancel is the job model's cancel.requested marker (private/renet/pkg/jobs/jobs.go:348)"
+  ],
+  "source": {
+    "files": [
+      "private/renet/cmd/renet/repository_merge.go:127",
+      "private/renet/cmd/renet/repository_merge.go:143",
+      "private/renet/cmd/renet/repository_merge.go:163",
+      "private/renet/cmd/renet/repository_merge.go:194",
+      "private/renet/cmd/renet/repository_merge.go:181",
+      "packages/cli/src/commands/repo-branching.ts:311",
+      "packages/cli/src/commands/repo-branching.ts:328",
+      "packages/cli/src/services/jobs/steps-conversions-repo.ts:20",
+      "packages/cli/src/services/jobs/plans-repo.ts:368",
+      "packages/cli/src/services/jobs/run-job.ts:293",
+      "packages/cli/src/services/jobs/step-timing.ts:33"
+    ]
+  }
+}

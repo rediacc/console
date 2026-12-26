@@ -1,6 +1,6 @@
 ---
 title: "Ihren ersten Server hinzufügen"
-description: "Registrieren Sie Ihren ersten Server bei rdc, stellen Sie ihn bereit und verstehen Sie die rdc + renet-Architektur."
+description: "Registrieren Sie Ihren ersten Server bei rdc, stellen Sie ihn bereit und verstehen Sie, wie rdc mit dem Rediacc-Agenten auf dem Server zusammenarbeitet."
 category: "Tutorials"
 tags:
   - getting-started
@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 3
 language: de
-sourceHash: "4d5a5d467f554d08"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "9564a3394dd46ae9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,16 +18,16 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Ihren ersten Server hinzufügen
 
-Zwei Tools: `rdc` auf Ihrem Laptop, `renet` auf dem Server. Das ist die ganze Rediacc-Architektur. So verbinden sie sich, bevor Sie einen Server hinzufügen.
+Zwei Tools: `rdc` auf Ihrem Laptop, der Rediacc-Agent auf dem Server. Das ist die ganze Rediacc-Architektur. So verbinden sie sich, bevor Sie einen Server hinzufügen.
 
 ## Warum zwei Tools?
 
-![rdc auf dem Laptop, renet auf dem Server, SSH dazwischen](/img/tutorials/tutorial-add-server/slide-1.svg)
+![rdc auf dem Laptop, der Rediacc-Agent auf dem Server, SSH dazwischen](/img/tutorials/tutorial-add-server/slide-1.svg)
 
 - **`rdc`** ist die CLI auf Ihrem Laptop. Hier tippen Sie Befehle ein.
-- **`renet`** ist der Orchestrator auf dem Server. Es verwaltet Verschlüsselung, Docker und Isolation.
+- **Der Rediacc-Agent** läuft auf dem Server. Er kümmert sich um Verschlüsselung, Docker und Isolation.
 
-Wenn Sie lokal einen Befehl ausführen, verbindet sich `rdc` über SSH und führt `renet` auf dem Server aus. Sie müssen sich niemals manuell per SSH in Ihre Server einloggen. `rdc` erledigt das für Sie.
+Wenn Sie lokal einen Befehl ausführen, verbindet sich `rdc` über SSH und führt die passende Operation auf dem Server aus. Sie müssen sich niemals manuell per SSH in Ihre Server einloggen. `rdc` erledigt das für Sie.
 
 ## Schritt 1: Server registrieren
 

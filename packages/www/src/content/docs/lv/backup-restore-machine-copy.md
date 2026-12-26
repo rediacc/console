@@ -1,0 +1,78 @@
+---
+title: "Kopēšana starp ierīcēm"
+description: "Nosūtiet repozitoriju uz citu ierīci, ielādējiet to atpakaļ, apskatiet, kas palicis pēc nosūtīšanas, un migrējiet repozitoriju starp ierīcēm."
+category: "Guides"
+tags:
+  - backup
+  - storage
+subcategory: data-protection
+order: 7.3
+language: lv
+sourceHash: "5dd0a8dd9f858783"
+---
+
+# Kopēšana starp ierīcēm
+
+`rdc repo push` un `rdc repo pull` kopē šifrētu repozitoriju starp divām konfigurācijā jau esošām ierīcēm, izmantojot SSH. Pašā kopēšanā nepiedalās ne kontu serveris, ne mākoņkrātuve. Abām komandām vajag derīgu repozitorija licenci, un pietiek ar Free licenci ([Kas vajadzīgs katrai darbībai](/lv/docs/subscription-licensing-operations)). Ja vajadzīga vēsture ar konkrētiem laika punktiem, izmantojiet [momentuzņēmumus](/lv/docs/backup-restore-snapshots).
+
+Katra komanda darbojas ar vienu repozitoriju, ko norāda ar atsauci (`name`, `name:tag` vai `name@machine`). Varianta, kas aptvertu visus repozitorijus, nav.
+
+## Nosūtīšana (push)
+
+```bash
+rdc repo push my-app --to server-1
+```
+
+Attēlu kopē ar to pašu GUID, tāpēc tā ir rezerves kopija vai migrācija, nevis atzarojums. Neatkarīgai kopijai vispirms izpildiet `rdc repo fork` un nosūtiet atzarojumu. Pirmā nosūtīšana pārnes visu attēlu. Nākamās nosūta tikai mainītos blokus attiecībā pret paturēto bāzes attēlu, bez karodziņiem. Galamērķī kopija ir rezerves kopijas artefakts, nevis strādājošs repozitorijs. Par repozitoriju to pārvērš ar:
+
+```bash
+rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
+```
+
+| Opcija | Ko dara |
+|--------|--------|
+| `--to <remote>`, `--to-machine <machine>` | Galamērķis. Krātuves nosaukumu noraida |
+| `--provision <provider>` | Izveidot mērķi ar mākoņpakalpojumu sniedzēju, ja tā nav |
+| `--checkpoint` | Šajā versijā netiek pieņemta. Lietotne startē no sava diska |
+| `--force` | Pārrakstīt esošu rezerves kopiju |
+| `--bwlimit <limit>` | Pārsūtīšanas ātruma ierobežojums, piemēram, `10M` |
+| `--delta-base <guid>`, `--strategy <auto\|physical\|shared>` | Pašiem norādīt bāzes attēlu vai bloku atšķirību stratēģiju |
+
+## Ielāde (pull)
+
+```bash
+rdc repo pull my-app --from server-1 --up
+```
+
+1. Atmontējiet repozitoriju, ja tas ir piemontēts. Ielāde nepārraksta piemontētu repozitoriju, izņemot repozitorijus, kas glabājas direktorijā.
+2. Izpildiet ielādi. `--from-machine`, `--force`, `--bwlimit`, `--delta-base` un `--strategy` atbilst nosūtīšanas opcijām.
+3. Norādiet `--up`, lai piemontētu un izvietotu ar to pašu komandu, vai pēc tam izpildiet `rdc repo up`.
+
+## Kas paliek pēc nosūtīšanas
+
+```bash
+rdc repo list --machine server-1
+```
+
+Kopija redzama ar savu nosaukumu. Otra rinda, kurā ir tikai GUID, ir paturētā bāze; tā ļauj nākamajā reizē nosūtīt tikai izmaiņas. `rdc backup list --machine <machine>` nolasa tikai plānoto izpilžu mapes `hot/` un `cold/`, tāpēc nosūtītu kopiju neparāda.
+
+## Migrēšana
+
+```bash
+rdc repo migrate my-app@server-1 --to server-2
+```
+
+Migrācija pārsūta divos posmos: lielākā daļa datu, kamēr repozitorijs darbojas, un tad īsa apturēšana izmaiņām. Tā pārvieto repozitoriju, tāpēc pēc tam avota attēlus izdzēš. Norādiet `--keep-source`, lai tos paturētu. Nosūtīšana avotu neaiztiek.
+
+| Opcija | Ko dara |
+|--------|--------|
+| `--provision <provider>` | Izveidot mērķi ar pakalpojumu sniedzēju, piemēram, `hetzner` vai `linode` |
+| `--checkpoint` | Šajā versijā netiek pieņemta. Lietotne startē no sava diska |
+| `--skip-dns` | Neatjaunināt DNS ierakstus |
+| `--bwlimit`, `--delta-base`, `--strategy` | Kā nosūtīšanai |
+
+## Saistītās lapas
+
+- [Rezerves kopēšana un atjaunošana](/lv/docs/backup-restore)
+- [Rezerves kopijas lejupielāde](/lv/docs/backup-download)
+- [Repozitoriji](/lv/docs/repositories)

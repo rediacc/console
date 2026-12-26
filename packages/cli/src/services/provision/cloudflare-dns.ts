@@ -20,10 +20,50 @@ interface DnsRecord {
 }
 
 interface CloudflareResponse<T> {
-  success: boolean;
-  result: T | null;
-  errors: { code: number; message: string }[];
+  /** Absent in the answer to a delete. */
+  success?: boolean;
+  result?: T | null;
+  errors?: { code?: number; message?: string }[];
+  result_info?: { total_pages?: number };
 }
+
+/** Cloudflare answered and said no: a token it does not accept, a permission it lacks, a record it does not take. */
+export class CloudflareRefusedError extends Error {
+  override name = 'CloudflareRefusedError';
+}
+
+/**
+ * A "no" (HTTP 401 or 403) in a form that is not Cloudflare's. The way to Cloudflare may answer like that too (a proxy, a
+ * sign-in page of the network), so it proves nothing about the token, and what was asked for was not done either.
+ */
+export class CloudflareUnreadableRefusalError extends Error {
+  override name = 'CloudflareUnreadableRefusalError';
+}
+
+/** Whether asking again changes nothing until somebody does something about it. */
+export function isRefusal(error: unknown): boolean {
+  return (
+    error instanceof CloudflareRefusedError || error instanceof CloudflareUnreadableRefusalError
+  );
+}
+
+/** An answer without what the Cloudflare API gives. The text of such an answer is not Cloudflare's and is not shown. */
+function unreadable(status: number, missing: string): Error {
+  if (status === 401 || status === 403) {
+    return new CloudflareUnreadableRefusalError(
+      `HTTP ${status} and no answer from Cloudflare that can be read`
+    );
+  }
+  return new Error(`HTTP ${status} and no ${missing} from the Cloudflare API`);
+}
+
+/** Answers that say nothing about the token or the record: a limit, a timeout, a fault on the other side. */
+function isPassing(status: number): boolean {
+  return status === 408 || status === 429 || status >= 500;
+}
+
+/** The largest page the record list gives. */
+const RECORDS_PER_PAGE = 100;
 
 export type DnsAction = 'created' | 'updated' | 'unchanged';
 
@@ -31,14 +71,30 @@ export class CloudflareDnsClient {
   constructor(private readonly token: string) {}
 
   async getZoneId(domain: string): Promise<string> {
-    const res = await this.request<CloudflareResponse<{ id: string }[]>>(
-      'GET',
-      `/zones?name=${encodeURIComponent(domain)}`
-    );
-    if (!res.result || res.result.length === 0) {
-      throw new Error(`Cloudflare zone not found for "${domain}"`);
+    const zoneId = await this.findZone(domain);
+    if (!zoneId) throw new Error(`Cloudflare zone not found for "${domain}"`);
+    return zoneId;
+  }
+
+  /**
+   * Whether this token may read the zone `domain` lies in: the domain itself or one above it. A token Cloudflare does
+   * not accept at all is refused with an error. That a token may read a zone does not prove that it may edit its records.
+   */
+  async mayReadZoneOf(domain: string): Promise<boolean> {
+    const labels = domain.split('.');
+    for (let i = 0; i === 0 || i <= labels.length - 2; i++) {
+      if (await this.findZone(labels.slice(i).join('.'))) return true;
     }
-    return res.result[0].id;
+    return false;
+  }
+
+  private async findZone(name: string): Promise<string | undefined> {
+    const res = await this.request<{ id: string }[]>(
+      'GET',
+      `/zones?name=${encodeURIComponent(name)}`,
+      `the search for zone ${name}`
+    );
+    return res.result?.[0]?.id;
   }
 
   async ensureRecord(
@@ -64,29 +120,39 @@ export class CloudflareDnsClient {
 
   /**
    * Search for DNS records matching a name suffix (e.g., all records under "machine.example.com").
-   * Uses Cloudflare's .contains search to find records, then filters by exact suffix match.
+   * Uses Cloudflare's .contains search to find records, reads every page of it, then filters by exact suffix match.
    */
   async searchRecordsBySuffix(zoneId: string, nameSuffix: string): Promise<DnsRecord[]> {
-    const res = await this.request<CloudflareResponse<DnsRecord[]>>(
-      'GET',
-      `/zones/${zoneId}/dns_records?name.contains=${encodeURIComponent(nameSuffix)}&per_page=100`
-    );
-    const all = res.result ?? [];
+    const all: DnsRecord[] = [];
+    for (let page = 1; ; page++) {
+      const res = await this.request<DnsRecord[]>(
+        'GET',
+        `/zones/${zoneId}/dns_records?name.contains=${encodeURIComponent(nameSuffix)}&per_page=${RECORDS_PER_PAGE}&page=${page}`,
+        `the search for records under ${nameSuffix}`
+      );
+      const found = res.result ?? [];
+      all.push(...found);
+      const pages = res.result_info?.total_pages;
+      const last = pages === undefined ? found.length < RECORDS_PER_PAGE : page >= pages;
+      if (last || found.length === 0) break;
+    }
     // Filter to exact suffix match (Cloudflare .contains is substring, not suffix)
     return all.filter((r) => r.name === nameSuffix || r.name.endsWith(`.${nameSuffix}`));
   }
 
   async deleteRecord(zoneId: string, recordId: string): Promise<void> {
-    await this.request<CloudflareResponse<{ id: string }>>(
+    await this.request<{ id: string }>(
       'DELETE',
-      `/zones/${zoneId}/dns_records/${recordId}`
+      `/zones/${zoneId}/dns_records/${recordId}`,
+      'the delete'
     );
   }
 
   private async listRecords(zoneId: string, type: string, name: string): Promise<DnsRecord[]> {
-    const res = await this.request<CloudflareResponse<DnsRecord[]>>(
+    const res = await this.request<DnsRecord[]>(
       'GET',
-      `/zones/${zoneId}/dns_records?type=${encodeURIComponent(type)}&name=${encodeURIComponent(name)}`
+      `/zones/${zoneId}/dns_records?type=${encodeURIComponent(type)}&name=${encodeURIComponent(name)}`,
+      `the search for record ${type} ${name}`
     );
     return res.result ?? [];
   }
@@ -97,15 +163,18 @@ export class CloudflareDnsClient {
     name: string,
     content: string
   ): Promise<void> {
-    const res = await this.request<CloudflareResponse<DnsRecord>>(
+    await this.request<DnsRecord>(
       'POST',
       `/zones/${zoneId}/dns_records`,
-      { type, name, content, ttl: 1, proxied: false }
+      `the new record ${type} ${name}`,
+      {
+        type,
+        name,
+        content,
+        ttl: 1,
+        proxied: false,
+      }
     );
-    if (!res.success) {
-      const msg = res.errors.map((e) => e.message).join(', ');
-      throw new Error(`Failed to create DNS record ${type} ${name}: ${msg}`);
-    }
   }
 
   private async updateRecord(
@@ -115,18 +184,46 @@ export class CloudflareDnsClient {
     name: string,
     content: string
   ): Promise<void> {
-    const res = await this.request<CloudflareResponse<DnsRecord>>(
+    await this.request<DnsRecord>(
       'PUT',
       `/zones/${zoneId}/dns_records/${recordId}`,
-      { type, name, content, ttl: 1, proxied: false }
+      `the change of record ${type} ${name}`,
+      {
+        type,
+        name,
+        content,
+        ttl: 1,
+        proxied: false,
+      }
     );
-    if (!res.success) {
-      const msg = res.errors.map((e) => e.message).join(', ');
-      throw new Error(`Failed to update DNS record ${type} ${name}: ${msg}`);
-    }
   }
 
-  private request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  /** The one place an answer is judged, so no caller can take a refusal for an empty result. */
+  private judge<T>(status: number, text: string, subject: string): CloudflareResponse<T> {
+    let answer: CloudflareResponse<T> | null;
+    try {
+      answer = JSON.parse(text) as CloudflareResponse<T> | null;
+    } catch {
+      throw unreadable(status, 'JSON');
+    }
+    if (answer?.success === false) {
+      const reasons = (answer.errors ?? []).map((e) => `${e.message} (code ${e.code})`);
+      const reason = (reasons.join(', ') || `HTTP ${status}`).replaceAll(this.token, '***');
+      if (isPassing(status)) throw new Error(`Cloudflare could not answer: ${reason}`);
+      throw new CloudflareRefusedError(`Cloudflare refused ${subject}: ${reason}`);
+    }
+    if (status >= 400 || answer?.result === undefined) {
+      throw unreadable(status, 'result');
+    }
+    return answer;
+  }
+
+  private request<T>(
+    method: string,
+    path: string,
+    subject: string,
+    body?: unknown
+  ): Promise<CloudflareResponse<T>> {
     return new Promise((resolve, reject) => {
       const url = new URL(CF_API_BASE + path);
       const postData = body ? JSON.stringify(body) : undefined;
@@ -147,11 +244,12 @@ export class CloudflareDnsClient {
           const chunks: Buffer[] = [];
           res.on('data', (chunk: Buffer) => chunks.push(chunk));
           res.on('end', () => {
-            const text = Buffer.concat(chunks).toString();
             try {
-              resolve(JSON.parse(text) as T);
-            } catch {
-              reject(new Error(`Invalid JSON from Cloudflare API: ${text.slice(0, 200)}`));
+              resolve(
+                this.judge<T>(res.statusCode ?? 0, Buffer.concat(chunks).toString(), subject)
+              );
+            } catch (error) {
+              reject(error);
             }
           });
           res.on('error', reject);

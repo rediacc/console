@@ -1,0 +1,185 @@
+{
+  "captchaRequired": "Lūdzu, izpildiet captcha pārbaudi.",
+  "captchaUnavailable": "Neizdevās ielādēt pārbaudi: pārbaudiet savienojumu vai reklāmu bloķētāju.",
+  "captchaRetry": "Ielādēt pārbaudi vēlreiz",
+  "common": {
+    "buttons": {
+      "close": "Aizvērt"
+    },
+    "close": "Aizvērt",
+    "search": {
+      "placeholder": "Meklēt dokumentāciju, risinājumus, funkcijas...",
+      "searching": "Notiek meklēšana...",
+      "noResults": "Nekas netika atrasts",
+      "closeModal": "Aizvērt meklēšanu",
+      "suggestions": {
+        "title": "Pamēģiniet:",
+        "differentKeywords": "Citus atslēgvārdus vai īsākus vārdus",
+        "checkSpelling": "Pārbaudīt pareizrakstību",
+        "browseSolutions": "Apskatīt mūsu risinājumu lapu",
+        "contactSupport": "Sazināties ar mūsu atbalsta komandu"
+      },
+      "results": "Meklēšanas rezultāti",
+      "unavailable": "Meklēšana nav pieejama",
+      "unavailableMessage": "Neizdevās ielādēt meklēšanas indeksu. Mēģiniet atsvaidzināt lapu vai, ja problēma nepazūd, sazinieties ar atbalstu."
+    }
+  },
+  "contactModal": {
+    "title": "Sazinieties ar mums",
+    "description": "Ir jautājums vai vēlaties pārrunāt projektu? Atsūtiet mums ziņu.",
+    "fields": {
+      "name": "Vārds",
+      "namePlaceholder": "Jūsu vārds",
+      "email": "E-pasts",
+      "emailPlaceholder": "jus@uznemums.lv",
+      "subject": "Temats",
+      "message": "Ziņojums",
+      "messagePlaceholder": "Pastāstiet par savu projektu vai jautājumu..."
+    },
+    "subjects": {
+      "general": "Vispārīgs jautājums",
+      "technical": "Tehniskais atbalsts",
+      "partnership": "Partnerība",
+      "disasterRecovery": "Avārijas atkopšana",
+      "other": "Cits"
+    },
+    "submit": "Nosūtīt ziņu",
+    "sending": "Notiek sūtīšana...",
+    "success": "Ziņa nosūtīta! Atbildēsim 48 stundu laikā.",
+    "error": "Radās kļūda. Lūdzu, mēģiniet vēlreiz.",
+    "close": "Aizvērt",
+    "errorRequiredFields": "Lūdzu, norādiet savu vārdu, e-pasta adresi un ziņojumu."
+  },
+  "navigation": {
+    "blog": "Emuārs",
+    "docs": "Dokumentācija",
+    "search": "Meklēt",
+    "selectLanguage": "Izvēlēties valodu"
+  },
+  "newsletter": {
+    "description": "Viena īsa vēstule mēnesī. Produkta jaunumi un padomi par pašu uzturētiem risinājumiem.",
+    "errorGeneric": "Radās kļūda. Lūdzu, mēģiniet vēlreiz.",
+    "errorRequiredEmail": "Lūdzu, ievadiet savu e-pasta adresi.",
+    "pageDescription": "Īsa vēstule reizi mēnesī. Jaunas funkcijas, padomi par pašu uzturētiem risinājumiem un mācības, ko guvām grūtā ceļā.",
+    "pageTitle": "Sekojiet jaunumiem",
+    "placeholder": "Jūsu e-pasta adrese",
+    "privacyNote": "Mēs cienām jūsu privātumu. Abonēšanu varat atcelt jebkurā laikā.",
+    "returnPopup": {
+      "title": "Vai vēlaties, lai jums visu parāda?",
+      "description": "Abonējiet produkta jaunumus un piesakiet tiešsaistes uzstādīšanas tikšanos ar mūsu komandu.",
+      "cta": "Abonēt un pieteikt tikšanos",
+      "close": "Aizvērt logu",
+      "note": "Jūsu e-pasta adresi izmantojam, lai sūtītu produkta jaunumus. Abonēšanu varat atcelt jebkurā laikā."
+    },
+    "roiGate": {
+      "title": "Saņemiet detalizētu ROI pārskatu",
+      "description": "Ievadiet e-pasta adresi, lai redzētu pilnu izmaksu sadalījumu un ietaupījuma analīzi.",
+      "unlock": "Skatīt pārskatu"
+    },
+    "subscribe": "Abonēt",
+    "successMessage": "Pārbaudiet savu iesūtni, lai apstiprinātu abonēšanu.",
+    "title": "Jaunumi e-pastā"
+  },
+  "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "Alberta",
+        "british-columbia": "Britu Kolumbija",
+        "manitoba": "Manitoba",
+        "new-brunswick": "Ņūbransvika",
+        "newfoundland-and-labrador": "Ņūfaundlenda un Labradora",
+        "northwest-territories": "Ziemeļrietumu teritorijas",
+        "nova-scotia": "Jaunskotija",
+        "nunavut": "Nunavuta",
+        "ontario": "Ontārio",
+        "prince-edward-island": "Prinča Edvarda sala",
+        "quebec": "Kvebeka",
+        "saskatchewan": "Saskačevana",
+        "yukon": "Jukona",
+        "crimea": "Krima",
+        "donetsk": "Doneckas apgabals",
+        "kherson": "Hersonas apgabals",
+        "luhansk": "Luhanskas apgabals",
+        "zaporizhzhia": "Zaporižjas apgabals",
+        "occupied": "citas okupētās teritorijas",
+        "north": "ziemeļu daļa"
+      },
+      "choice": {
+        "guessed": "Valsts noteikta pēc jūsu savienojuma. Ja tā ir nepareiza, lūdzu, nomainiet.",
+        "placeholder": "Izvēlieties"
+      }
+    },
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Sazināties ar pārdošanas komandu"
+        }
+      }
+    },
+    "solutionPages": {
+      "leadMagnetButton": {
+        "title": "Saņemiet tehnisko apskatu",
+        "description": "Bezmaksas PDF tehniskajiem vadītājiem: 6 lappuses, angļu valodā. Saiti nosūtīsim e-pastā.",
+        "buttonLabel": "Lejupielādēt apskatu",
+        "dismissLabel": "Aizvērt"
+      },
+      "leadMagnetModal": {
+        "title": "Saņemiet tehnisko apskatu",
+        "description": "Ievadiet darba e-pastu. Nosūtīsim saiti uz PDF, kas ir angļu valodā.",
+        "emailLabel": "Darba e-pasts",
+        "emailPlaceholder": "you@company.com",
+        "submitLabel": "Nosūtiet man PDF",
+        "sendingLabel": "Notiek sūtīšana...",
+        "successTitle": "PDF ir ceļā",
+        "successBody": "Atvērām to jaunā cilnē un nosūtījām saiti e-pastā. Šis logs tūlīt aizvērsies.",
+        "errorGeneric": "Radās kļūda. Lūdzu, mēģiniet vēlreiz vai rakstiet uz support@rediacc.com.",
+        "captchaRequired": "Lūdzu, izpildiet captcha pārbaudi.",
+        "captchaUnavailable": "Neizdevās ielādēt pārbaudi: pārbaudiet savienojumu vai reklāmu bloķētāju.",
+        "captchaRetry": "Ielādēt pārbaudi vēlreiz",
+        "disclaimer": "Nosūtīsim vienu e-pastu ar saiti un vienu ar jautājumu, vai vēlaties mūsu jaunumus.",
+        "closeLabel": "Aizvērt",
+        "errorRequiredEmail": "Lūdzu, ievadiet savu e-pasta adresi."
+      }
+    }
+  },
+  "placeMenu": {
+    "title": "Atrašanās vieta un valoda",
+    "location": "Atrašanās vieta",
+    "language": "Valoda",
+    "currency": "Valūta",
+    "noMatch": "Nekas netika atrasts",
+    "stored": "Jūsu izvēli glabājam šajā ierīcē.",
+    "loading": "Notiek ielāde",
+    "failed": "Izvēlne netika ielādēta. Pārbaudiet savienojumu un mēģiniet vēlreiz vai izvēlieties valodu šeit."
+  },
+  "regionPicker": {
+    "title": "Izvēlieties konta reģionu",
+    "subtitle": "Jūsu konts, norēķini un konfigurācijas tiek glabāti jūsu izvēlētajā reģionā.",
+    "reassurance": "Jūsu lietotnes un to dati darbojas jūsu pašu serveros. Arī Rediacc mitinātās rezerves kopijas tiek glabātas reģionā.",
+    "footer": "Izvēlieties sev tuvāko reģionu vai to, ko prasa jūsu organizācija.",
+    "footerNote": "Pēc reģistrēšanās to vairs nevar mainīt.",
+    "resolving": "Nosakām jūsu reģionu...",
+    "countdown": "Pēc {{seconds}} s pāriesiet uz reģionu {{region}}.",
+    "countdownAnnounce": "Pēc {{seconds}} s pāriesiet uz reģionu {{region}}. Izvēlieties „Atcelt”, lai paliktu šeit, vai „Mainīt reģionu”, lai izvēlētos citu.",
+    "cancel": "Atcelt",
+    "change": "Mainīt reģionu",
+    "enterprise": "Vai esat Enterprise klients?",
+    "lookup": {
+      "description": "Ievadiet darba e-pasta adresi, lai atrastu savas organizācijas pierakstīšanās lapu.",
+      "label": "Darba e-pasts",
+      "placeholder": "jus@uznemums.lv",
+      "privacy": "Reģiona atrašanai tiek nosūtīts tikai domēns. E-pasta adresi izmantojam tikai, lai jau aizpildītu pierakstīšanās lapu.",
+      "submit": "Turpināt",
+      "checking": "Notiek pārbaude...",
+      "back": "Atpakaļ uz reģioniem",
+      "invalid": "Ievadiet uzņēmuma domēnu, piemēram, uznemums.lv.",
+      "miss": "Šim domēnam uzņēmuma pierakstīšanās netika atrasta. Izvēlieties reģionu.",
+      "error": "Meklēšana šobrīd nav pieejama. Izvēlieties reģionu."
+    }
+  },
+  "video": {
+    "player": {
+      "chapters": "Nodaļas"
+    }
+  }
+}

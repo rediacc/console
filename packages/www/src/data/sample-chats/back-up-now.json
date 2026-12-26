@@ -1,0 +1,56 @@
+{
+  "id": "back-up-now",
+  "title": "Back up shop now",
+  "family": "backup-vault",
+  "fixture": "frames",
+  "hero": false,
+  "source": "Changed-cell uploads and encrypted store: agent/plans/PLAN-backup-program.md (a mail server rerun uploaded 92 MB). The home Backup tab tells this chat.",
+  "intent": {
+    "worry": "I change shop today. I want a backup from right now.",
+    "result": "Only changed parts uploaded, encrypted. The store sees only encrypted data."
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Back up shop now"
+    },
+    {
+      "role": "assistant",
+      "text": "Backing up shop to the encrypted store. Done: only changed cells were uploaded, and the store sees only encrypted data.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-backup-02",
+          "pathKey": "backup snapshot",
+          "commandLine": "rdc backup snapshot shop@fra-1",
+          "ok": true,
+          "summary": "shop  snapshot 14:02  uploaded 92 MB of changed cells  encrypted"
+        }
+      ],
+      "steps": [
+        {
+          "textChars": 40
+        },
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "backup_run",
+              "input": {
+                "repo": "shop",
+                "machine": "fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-backup-02",
+              "output": "shop  snapshot 14:02  uploaded 92 MB of changed cells  encrypted"
+            }
+          ]
+        },
+        {
+          "textChars": 79
+        }
+      ]
+    }
+  ]
+}

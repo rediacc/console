@@ -29,7 +29,7 @@ THE LIVE-PROOF FIELD (agent/plans/PLAN-tested-on-bench.md Design item 2, box V3)
     Live-Proof: bench|hostinger[, <target>...] -- <reason, 12+ chars>
     Live-Proof: none -- <reason, 12+ chars, citing #<item id> or "<operator quote>" in <path>>
 
-The targets are the live tier's (`LIVE_TARGETS`); `edge` and `stable` are refused by name, because the operator ruling of 2026-10-27 admits bench and hostinger only. A `none` reason must CITE a ruling (operator ruling 2: an opt-out passes only under a closed worklist item or a committed operator quote), in the `Ruling:` reference grammar `wl_planfile` owns; the grammar refuses a rulingless `none`, and `resolve_live_proof_waiver` resolves the citation against the worklist store and the quoted file. WHICH plans must carry the line is not this module's question: the surface map lives under `.ci` (`rediacc_ci.proof.surfaces`), read by the pre-edit guard and the CI gate.
+The targets are the live tier's (`LIVE_TARGETS`); `edge` and `stable` are refused by name, because the operator ruling of 2026-10-27 admits bench and hostinger only; `vm` (the local ops fleet) joined with 4be1d90820 (PLAN-local-load-github-feed.md LG6, ruling R4). A `none` reason must CITE a ruling (operator ruling 2: an opt-out passes only under a closed worklist item or a committed operator quote), in the `Ruling:` reference grammar `wl_planfile` owns; the grammar refuses a rulingless `none`, and `resolve_live_proof_waiver` resolves the citation against the worklist store and the quoted file. WHICH plans must carry the line is not this module's question: the surface map lives under `.ci` (`rediacc_ci.proof.surfaces`), read by the pre-edit guard and the CI gate.
 
 STDLIB ONLY AT IMPORT. The guard runs this in the pre-edit chain on every plan edit. `wl_planfile` (for `FINISHED_STATES`) is imported lazily inside `finished_states`, so a broken sibling module costs the guard its completeness answer, never its import. Reads no environment variable.
 
@@ -44,6 +44,7 @@ import datetime
 import difflib
 import functools
 import importlib
+import json
 import os
 import pathlib
 import re
@@ -80,8 +81,75 @@ REVALIDATED = "Revalidated"
 # PLAN-tested-on-bench.md V3: the live-proof declaration, read in the X window. Whether a plan must carry it is the caller's question (the surface map is under `.ci`).
 LIVE_PROOF = "Live-Proof"
 LIVE_NONE = "none"
-# The live tier's targets (proof-tiers.json `surfaces.<name>.live`); test-plandeps.py compares this tuple with the map.
-LIVE_TARGETS = ("bench", "hostinger")
+
+
+def _git_root(start: pathlib.Path) -> pathlib.Path | None:
+    """The nearest directory at or above `start` that holds a `.git` entry, or None."""
+    for d in (start, *start.parents):
+        if (d / ".git").exists():
+            return d
+    return None
+
+
+def _find_proof_tiers(hook_file: pathlib.Path, cwd: pathlib.Path) -> pathlib.Path:
+    """The proof-tiers.json this hook reads. Searched upward from the hook file; failing that, from `cwd` up to its git root, and only when that root is the hook's own repository (a private copy of the hook directory has none, so the cwd's repository stands in). A file in an ancestor beyond the repository root is never read, since it would change LIVE_TARGETS for the wrong tree."""
+    rel = pathlib.Path(".ci") / "config" / "proof-tiers.json"
+    for up in hook_file.parents:
+        if (up / rel).is_file():
+            return up / rel
+    root = _git_root(cwd)
+    hook_root = _git_root(hook_file.parent)
+    if root is not None and (hook_root is None or hook_root == root):
+        for d in (cwd, *cwd.parents):
+            if (d / rel).is_file():
+                return d / rel
+            if d == root:
+                break
+    raise FileNotFoundError(
+        "%s not found above %s, nor in the repository of %s" % (rel, hook_file, cwd)
+    )
+
+
+# The live tier's targets for a hook copy that sits in a tree without the map; test_wl_land_holder_landed.py holds it equal to the map's.
+REAL_CHECKOUT_MARK = pathlib.Path("scripts") / "ci-runner" / "gates.lock.json"
+DEFAULT_LIVE_TARGETS = ("hostinger", "vm", "bench")
+
+
+def _real_checkout(start: pathlib.Path) -> pathlib.Path | None:
+    """The first directory at or above `start`, up to its git root, that carries REAL_CHECKOUT_MARK, or None. With no git root above `start`, every ancestor is searched."""
+    root = _git_root(start)
+    for d in (start, *start.parents):
+        if (d / REAL_CHECKOUT_MARK).is_file():
+            return d
+        if d == root:
+            break
+    return None
+
+
+def _live_targets(
+    hook_file: pathlib.Path | None = None, cwd: pathlib.Path | None = None
+) -> tuple[str, ...]:
+    """The live tier's targets, read from proof-tiers.json (`surfaces.<name>.live`) in first-seen order, so a target the map gains is accepted without a second list to edit (the `vm` target left a hand-kept tuple stale). The map is found by `_find_proof_tiers`. A fixture tree without the map reads `DEFAULT_LIVE_TARGETS`; a real checkout without it (the hook's tree or the cwd's repository carries `REAL_CHECKOUT_MARK`, `_real_checkout`) raises FileNotFoundError naming the checkout, and an unreadable map is an error, never an empty tier."""
+    import wl_core
+
+    hook = hook_file or pathlib.Path(__file__).resolve()
+    start = cwd or pathlib.Path(wl_core.project_start()).resolve()
+    try:
+        path = _find_proof_tiers(hook, start)
+    except FileNotFoundError as exc:
+        # Only a fixture tree falls back: a real checkout carries scripts/ci-runner/gates.lock.json (REAL_CHECKOUT_MARK, in the repository root's scripts/, apart from the map under .ci/config/), and one that lost the map raises, whether the hook file sits in it or a private hook copy reads it as the cwd's repository. The cwd's repository is never read across a repository boundary (`_find_proof_tiers`).
+        real = _real_checkout(hook.parent) or _real_checkout(start)
+        if real is not None:
+            raise FileNotFoundError(
+                "%s: %s carries %s, so it is a real checkout and its live targets are never the default"
+                % (exc, real, REAL_CHECKOUT_MARK)
+            ) from exc
+        return DEFAULT_LIVE_TARGETS
+    surfaces = json.loads(path.read_text(encoding="utf-8"))["surfaces"]
+    return tuple(dict.fromkeys(t for s in surfaces.values() for t in s["live"]))
+
+
+LIVE_TARGETS = _live_targets()
 # Targets a plan might reach for that the operator ruling of 2026-10-27 shut out of the live tier, each with the reason the refusal names.
 REFUSED_TARGETS = {
     "edge": "edge is not a live-proof target (operator ruling 2026-10-27: bench and hostinger only)",
@@ -810,9 +878,11 @@ class Target:
 TASK_DONE = "done"
 TASK_OPEN = "open"
 TASK_MISSING = "missing"
-# A box's explicit id is its FIRST token when that has the shape of the corpus's own ids: `T3`, `T12`, `P2.4`, `W11-B`, `R20260924.3`. A bare word never is one, so prose cannot be mistaken for an id. Emphasis is already stripped by `wl_planrec.open_boxes`.
-BOX_ID_RE = re.compile(r"^([A-Z][A-Za-z]{0,3}\d[\w.\-]*)")
+# A box's explicit id is its FIRST token when that has the shape of the corpus's own ids: `T3`, `T12`, `P2.4`, `W11-B`, `R20260924.3`, or an all-capital prefix of two to four letters joined by hyphens to further segments, `SU-MA`, `SU-L1m`, `AG-OP-L1`, `LP-bench`. A bare word never is one (`Re-run` has a mixed-case prefix, `A-B` a one-letter one), so prose cannot be mistaken for an id. Emphasis is already stripped by `wl_planrec.open_boxes`. The hyphenated form came in on 2026-12-12: SU-ME's `Depends on: SU-MA, SU-MB, SU-MC, SU-MD.` read as a clause naming nothing, and IDLE CAPACITY named the box ready while all four were open. `BOX_ID_PATTERN` is the one grammar the box id, the `Depends on:` refs and `wl_survey.AFTER_RE` read.
+BOX_ID_PATTERN = r"[A-Z][A-Za-z]{0,3}\d[\w.\-]*|[A-Z]{2,4}(?:-[A-Za-z0-9]+)+"
+BOX_ID_RE = re.compile(r"^(%s)" % BOX_ID_PATTERN)
 TICKED_RE = re.compile(r"^\s+\(ticked\)")
+BOX_LINE_RE = re.compile(r"^\s*[-*] \[[ xX?>]\]")
 # How many nearest boxes a D9 message names.
 SUGGEST_MAX = 2
 
@@ -841,7 +911,33 @@ def box_id(body: str) -> str:
     return m.group(1).rstrip(".:-,;)") if m else ""
 
 
+def _block_ticked(lines: list[str], i: int) -> bool:
+    """Whether the box at line `i` carries a `(ticked)` line anywhere in its own block: the indented lines under it, blank lines included, up to an unindented line or the next box. A fixed three-line window missed an evidence line written under a longer box (CS7, FR12 and U18 on 2026-12-20, so DR31 read FR12 as ticked without evidence)."""
+    for line in lines[i + 1 :]:
+        if not line.strip():
+            continue
+        if not line[:1].isspace() or BOX_LINE_RE.match(line):
+            return False
+        if TICKED_RE.match(line):
+            return True
+    return False
+
+
 def plan_boxes(text: str) -> list[Box]:
+    """`_plan_boxes(text)`, sorted once per process and text while the box parser is the same one; each caller gets its own list of frozen boxes."""
+    try:
+        rec = importlib.import_module("wl_planrec")
+        return list(_plan_boxes_kept(text, rec.open_boxes, rec.done_boxes))
+    except (ImportError, AttributeError, ValueError, TypeError):
+        return []
+
+
+@functools.lru_cache(maxsize=512)
+def _plan_boxes_kept(text: str, _opens, _dones) -> tuple[Box, ...]:
+    return tuple(_plan_boxes(text))
+
+
+def _plan_boxes(text: str) -> list[Box]:
     """Every box of a plan in file order, through the real box parser (`wl_planrec.open_boxes` / `done_boxes`, loaded by name because that module imports this one). [] when the parser cannot be loaded: a task edge then never resolves, which fails closed."""
     try:
         rec = importlib.import_module("wl_planrec")
@@ -857,7 +953,7 @@ def plan_boxes(text: str) -> list[Box]:
             sig,
             b,
             True,
-            any(TICKED_RE.match(x) for x in lines[i + 1 : i + 4]),
+            _block_ticked(lines, i),
             i,
         )
         for i, _l, b, sig in dones
@@ -892,7 +988,7 @@ def _closest(boxes: list[Box], task: str) -> str:
 BOX_DEPENDS_RE = re.compile(r"\bDepends on:[ \t]*((?:[^.;(\n]|\.(?=\S))*)", re.IGNORECASE)
 _BOX_REF_RE = re.compile(
     r"(PLAN-[A-Za-z0-9_-][A-Za-z0-9._-]*?\.md(?:#[A-Za-z0-9][\w.\-]*)?)"
-    r"|(?<![\w-])([A-Z][A-Za-z]{0,3}\d[\w.\-]*)"
+    r"|(?<![\w-])(%s)" % BOX_ID_PATTERN
 )
 _BOX_RANGE_RE = re.compile(r"^([A-Z][A-Za-z]{0,3})(\d+)-\1(\d+)$")
 # The longest range a clause may expand: a typo (`T1-T9000`) must not become nine thousand refs.
@@ -909,18 +1005,92 @@ def box_depends(block: str) -> tuple[str, ...] | None:
     for clause in clauses:
         if clause.strip().lower().startswith(OWNS_NONE):
             continue
-        for m in _BOX_REF_RE.finditer(clause):
-            if m.group(1):
-                refs = [m.group(1)]
+        out.extend(r for r in clause_refs(clause) if r not in out)
+    return tuple(out)
+
+
+def clause_refs(clause: str) -> list[str]:
+    """The box refs of one clause of prose, in order and once each: same-plan ids bare (a range `SC5-SC8` expanded), other plans as their token."""
+    out: list[str] = []
+    for m in _BOX_REF_RE.finditer(clause):
+        if m.group(1):
+            refs = [m.group(1)]
+        else:
+            tok = m.group(2).rstrip(".-")
+            rng = _BOX_RANGE_RE.match(tok)
+            lo, hi = (int(rng.group(2)), int(rng.group(3))) if rng else (0, -1)
+            if rng and lo <= hi and hi - lo < _BOX_RANGE_MAX:
+                refs = ["%s%d" % (rng.group(1), n) for n in range(lo, hi + 1)]
             else:
-                tok = m.group(2).rstrip(".-")
-                rng = _BOX_RANGE_RE.match(tok)
-                lo, hi = (int(rng.group(2)), int(rng.group(3))) if rng else (0, -1)
-                if rng and lo <= hi and hi - lo < _BOX_RANGE_MAX:
-                    refs = ["%s%d" % (rng.group(1), n) for n in range(lo, hi + 1)]
-                else:
-                    refs = [tok]
-            out.extend(r for r in refs if r not in out)
+                refs = [tok]
+        out.extend(r for r in refs if r not in out)
+    return out
+
+
+# The `Trigger:` sub-line of a contingency box (agent/plans/PLAN-box-lease-binding.md D6): an indented line under the box, never on the box line, so the box's signature does not change.
+_TRIGGER_SUBLINE_RE = re.compile(r"^\s+(?:[-*+]\s+)?Trigger:[ \t]*(\S[^\n]*)$", re.MULTILINE)
+# The words that make the WHOLE box conditional, judged on the head of its line only: a condition deeper in the text is one branch of the step, which the box does either way. "Only if" counts only as the head's opening words or after "opened", and `contingency` in capitals or as the opening word with punctuation after it, so a box ABOUT contingency boxes is none.
+_CONTINGENT_RE = re.compile(
+    r"\bCONTINGENCY\b|\A(?i:contingency[ \t]*[,:;(])|(?i:\bconditional:|\(optional\b)"
+    r"|(?i:\bopened[ \t]+only[ \t]+(?:if|when)\b)|\A(?i:(?:if and )?only[ \t]+(?:if|when)\b)"
+)
+CONTINGENT_HEAD_MAX = 80
+CONTINGENCY_FINDING = "D6"
+
+
+def box_trigger(block: str) -> str:
+    """The condition of the box's last `Trigger:` sub-line, "" when the box states none."""
+    found = _TRIGGER_SUBLINE_RE.findall(block or "")
+    return found[-1].strip() if found else ""
+
+
+def _box_head(body: str) -> str:
+    """The first CONTINGENT_HEAD_MAX characters of a box's text after its id and tag."""
+    rest = re.sub(r"[*`]+", "", body or "").strip()
+    ident = box_id(rest)
+    if ident:
+        rest = rest[len(ident) :].lstrip(" .:-")
+    return re.sub(r"^\[[^\]\n]{1,60}\]\s*", "", rest)[:CONTINGENT_HEAD_MAX]
+
+
+def contingency_findings(text: str) -> list[tuple[str, str]]:
+    """[(CONTINGENCY_FINDING, message)] for every OPEN box whose head reads as conditional and that has no `Trigger:` sub-line, so nothing holds it while its trigger is unfired."""
+    out = []
+    for box in plan_boxes(text):
+        if box.done:
+            continue
+        m = _CONTINGENT_RE.search(_box_head(box.body))
+        if m is None or box_trigger(box_block(text, box.line)):
+            continue
+        out.append(
+            (
+                CONTINGENCY_FINDING,
+                "box %s reads as conditional (%r) and has no `Trigger: <condition>` sub-line, so it "
+                "is listed ready while its trigger is unfired"
+                % (box.id or box.sig[:8], m.group(0)),
+            )
+        )
+    return out
+
+
+# A box that waits on sibling boxes without a `Depends on:` clause: "after WL3 and WL9", "waits on OP1", "waits for OP1, OP2", "once OP1". Only a run of box ids counts, so prose after the word ("after the merge") names no ref.
+_WAIT_ID = r"(?:%s)" % BOX_ID_PATTERN
+BOX_WAIT_RE = re.compile(
+    r"\b(?:after|waits?\s+(?:on|for)|once)\s+(%s(?:\s*(?:,|and|&)\s*%s)*)" % (_WAIT_ID, _WAIT_ID),
+    re.IGNORECASE,
+)
+
+
+def box_waits(block: str) -> tuple[str, ...]:
+    """The same-plan box ids a box's prose says it comes after (`BOX_WAIT_RE`), ranges not expanded. The `Depends on:` clause is cut out first, so its refs (read by `box_depends`) are not read twice; the prose outside it still counts, and `Graph.box_wait_blockers` holds a box on both. Ids are case-sensitive: `after setup` is no ref."""
+    plain = re.sub(r"[*`]+", "", block or "")
+    plain = BOX_DEPENDS_RE.sub("", plain)
+    out: list[str] = []
+    for m in BOX_WAIT_RE.finditer(plain):
+        for tok in re.findall(r"(?<![\w-])(%s)" % BOX_ID_PATTERN, m.group(1)):
+            ident = tok.rstrip(".-")
+            if ident and ident not in out:
+                out.append(ident)
     return tuple(out)
 
 
@@ -969,6 +1139,7 @@ RUNNER_NEEDS = {
     "hostinger": "verified-vmcheck",
     "e2e-local": "verified-vmcheck",
     "www-local": "none",
+    "win-check": "none",
 }
 _NEEDS_SUBLINE_RE = re.compile(r"^\s+(?:[-*+]\s+)?Needs:[ \t]*([^\n]*)$")
 _NEEDS_ANY_RE = re.compile(r"\bNeeds:[ \t]*([^\n]*)")
@@ -1202,6 +1373,12 @@ def github_wait_introduced(
 
 
 def _read_head(path: pathlib.Path) -> str | None:
+    """The first HEAD_BYTES of a plan as text, read once per file state and process: one stop loads the graph five times. None when it cannot be read."""
+    core = importlib.import_module("wl_core")
+    return core.file_memo("plan-head", path, lambda: _head_from_disk(path))
+
+
+def _head_from_disk(path: pathlib.Path) -> str | None:
     try:
         with path.open("rb") as fh:
             return fh.read(HEAD_BYTES).decode("utf-8", errors="replace")
@@ -1419,6 +1596,22 @@ class Graph:
             if t.state == LIVE and clear is not None and clear(t, edge):
                 continue
             out.append((str(edge), t.detail or t.state))
+        return out
+
+    def box_wait_blockers(self, rel: str, sig: str) -> list[tuple[str, str]]:
+        """[(ref, why)] for the open box of `rel` with signature `sig`: its own `Depends on:` refs and the ids its prose says it comes after (`box_waits`) that are not ticked with evidence. A same-plan id naming no box is no wait (prose is not a dependency); a `Depends on:` ref naming none is held, as `box_blockers` holds it."""
+        text = self._full_text(rel)
+        box = next((b for b in plan_boxes(text) if b.sig == sig and not b.done), None)
+        if box is None:
+            return []
+        block = box_block(text, box.line)
+        out = self.box_blockers(rel, block) if box_depends(block) is not None else []
+        for ref in box_waits(block):
+            if ref == box.id or any(r == ref for r, _w in out):
+                continue
+            verdict = self.task_verdict(rel, ref)
+            if verdict.state not in (TASK_DONE, TASK_MISSING):
+                out.append((ref, verdict.detail or verdict.state))
         return out
 
     def own_line_free(self, rel: str, sig: str) -> bool:

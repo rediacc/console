@@ -179,6 +179,15 @@ def test_a_missing_envelope_field_is_named() -> None:
     assert R.envelope_errors([]) == ["receipt is not an object"]
 
 
+def test_the_win_tier_validates_and_an_unknown_tier_does_not() -> None:
+    receipt = _healthy()
+    receipt["tier"] = "nope"
+    assert any("tier 'nope'" in e for e in R.envelope_errors(receipt)), "control: unknown tier"
+    receipt["tier"] = "win"
+    assert R.envelope_errors(receipt) == []
+    assert R.envelope("win", 1, R.VERIFIED, receipt)["tier"] == "win"
+
+
 # ------------------------------------------------------------------ identity on a real checkout
 
 
@@ -296,3 +305,78 @@ def test_write_atomic_replaces_whole_and_leaves_no_temporary(tmp_path: pathlib.P
     R.write_atomic(target, "two\n")
     assert target.read_text(encoding="utf-8") == "two\n"
     assert sorted(p.name for p in target.parent.iterdir()) == ["receipt.json"]
+
+
+# ------------------------------------------------------------------ per-phase inputs (agent/plans/PLAN-proof-tree.md D2)
+
+D_RENET = "1" * 64
+D_ACCOUNT = "2" * 64
+BY = {"renet": D_RENET, "account": D_ACCOUNT}
+
+
+def test_inputs_by_is_optional_and_null_is_no_claim() -> None:
+    assert R.inputs_by_errors({}) == []
+    assert R.inputs_by_errors({"inputsBy": None}) == []
+    assert R.inputs_by_errors({"inputsBy": dict(BY)}) == []
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"renet": D_RENET},
+        {**BY, "gpu": "3" * 64},
+        {"renet": D_RENET, "account": "short"},
+        {"renet": D_RENET, "account": None},
+        [D_RENET, D_ACCOUNT],
+        D_RENET,
+    ],
+    ids=["one-phase", "extra-phase", "short", "null-phase", "list", "string"],
+)
+def test_a_malformed_inputs_by_is_named(bad: object) -> None:
+    assert R.inputs_by_errors({"inputsBy": bad}) == [
+        "inputsBy is not null or a sha256 digest for each of " + ", ".join(S.SIDES)
+    ]
+
+
+@pytest.mark.parametrize(
+    ("judged", "sides", "match"),
+    [
+        (BY, {"renet"}, True),
+        (BY, {"account"}, True),
+        (BY, {"renet", "account"}, True),
+        ({**BY, "account": "9" * 64}, {"renet"}, True),
+        ({**BY, "account": "9" * 64}, {"account"}, False),
+        ({**BY, "account": "9" * 64}, {"renet", "account"}, False),
+        ({**BY, "renet": "9" * 64}, {"renet"}, False),
+        ({"renet": D_RENET, "account": None}, {"renet"}, True),
+        ({"renet": None, "account": D_ACCOUNT}, {"renet"}, False),
+        (BY, set(), False),
+        (None, {"renet"}, False),
+        ({}, {"renet"}, False),
+    ],
+    ids=[
+        "renet",
+        "account",
+        "both",
+        "account-moved-renet-charged",
+        "account-moved-account-charged",
+        "account-moved-both-charged",
+        "renet-moved",
+        "uncharged-unknown",
+        "charged-unknown",
+        "nothing-charged",
+        "no-digests",
+        "empty-digests",
+    ],
+)
+def test_phase_inputs_match_compares_only_the_charged_phases(
+    judged: dict[str, str | None] | None, sides: set[str], match: bool
+) -> None:
+    assert R.phase_inputs_match({"inputsBy": dict(BY)}, judged, sides) is match
+
+
+def test_a_receipt_without_inputs_by_never_matches_per_phase() -> None:
+    """Judged whole-tier: no recorded per-phase digest, no per-phase match, whatever the tree's."""
+    assert R.phase_inputs_match({}, BY, {"renet"}) is False
+    assert R.phase_inputs_match({"inputsBy": None}, BY, {"renet"}) is False
+    assert R.phase_inputs_match({"inputsBy": {"renet": D_RENET}}, BY, {"renet"}) is False

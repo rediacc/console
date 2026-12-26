@@ -1,0 +1,252 @@
+{
+  "hero": {
+    "install": {
+      "tabs": {
+        "linux": "Linux",
+        "macos": "macOS",
+        "windows": "Windows"
+      }
+    }
+  },
+  "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "在此終止契約",
+        "intro": "您可以在此終止付費方案，無需登入。方案會持續到您已付款期間結束為止。您會立即收到載明日期與時間的電子郵件。",
+        "button": "立即終止",
+        "declaration": "本人終止下列契約。",
+        "doneTitle": "您的終止通知已送達",
+        "otherAsk": "您是否在最近 14 日內以個人身分下單？"
+      },
+      "withdraw": {
+        "title": "解除契約",
+        "intro": "如果您是以個人身分下單，可以在 14 日內解除契約，無須說明理由。如果最後一天是週末或假日，則順延至次一工作日。您會立即收到載明日期與時間的電子郵件。",
+        "button": "確認解除契約",
+        "declaration": "本人解除下列契約。",
+        "doneTitle": "您的解除契約通知已送達",
+        "otherAsk": "您是否要終止已使用較久的方案？"
+      },
+      "fields": {
+        "name": "姓名",
+        "accountEmail": "帳戶的電子郵件地址",
+        "contractRef": "發票或契約號碼（選填）",
+        "cause": "終止類型",
+        "reason": "理由",
+        "when": "契約終止時間",
+        "day": "日期",
+        "receiptEmail": "接收確認信的其他電子郵件地址（選填）"
+      },
+      "hints": {
+        "accountEmail": "我們以此找到您的契約。",
+        "contractRef": "號碼載於您的發票上。沒有號碼，我們也能找到契約。",
+        "receiptEmail": "否則確認信會寄到您帳戶的地址。"
+      },
+      "cause": {
+        "ordinary": "一般終止",
+        "forCause": "因重大事由終止"
+      },
+      "when": {
+        "earliest": "儘早",
+        "day": "指定日期"
+      },
+      "sending": "傳送中...",
+      "errors": {
+        "required": "請輸入您的姓名及帳戶的電子郵件地址。",
+        "day": "請選擇日期。",
+        "failed": "未能送達。請再試一次，或寄電子郵件給我們。"
+      },
+      "done": {
+        "mail": "我們已寄出確認電子郵件給您。您也可以在此儲存。",
+        "noMail": "我們已收到，但電子郵件尚未寄出。請在此儲存確認內容。",
+        "save": "儲存確認內容",
+        "received": "收到時間",
+        "reference": "參考編號",
+        "next": "帳戶擁有者也會收到一封附有按鈕的電子郵件，按一下即可立即執行。如未使用該按鈕，將由我們的人員處理。兩種情形下，您的聲明均自上述時間起算。"
+      },
+      "byMail": "您也可以寫信給我們："
+    },
+    "downloads": {
+      "meta": {
+        "title": "下載適用於各平台的 Rediacc CLI | Rediacc",
+        "description": "下載適用於 Windows、macOS 與 Linux 的 Rediacc CLI。",
+        "keywords": "Rediacc 下載, CLI, 命令列, Windows, macOS, Linux"
+      },
+      "hero": {
+        "title": "下載 Rediacc CLI",
+        "subtitle": "Rediacc CLI",
+        "released": "發布日期"
+      },
+      "sections": {
+        "cli": "命令列介面（CLI）"
+      },
+      "platforms": {
+        "windows": "Windows",
+        "macos": "macOS",
+        "linux": "Linux"
+      },
+      "architectures": {
+        "x64": "x64（64 位元）",
+        "x64_intel": "Intel（x64）",
+        "arm64": "ARM64",
+        "arm64_apple": "Apple Silicon（ARM64）"
+      },
+      "actions": {
+        "download": "下載"
+      },
+      "cli": {
+        "description": "在終端機視窗中執行的小巧快速工具。適合管理沒有螢幕的伺服器，或同時在多台機器上執行相同指令。連線至伺服器、執行指令、推送更新。不需要瀏覽器。"
+      },
+      "noReleases": "目前沒有可用的版本。請稍後再查看。",
+      "autoUpdate": {
+        "title": "自動更新資訊",
+        "description": "Rediacc CLI 會自行更新。它會檢查新版本並為您安裝，讓您一直使用最新版本。"
+      },
+      "installation": {
+        "title": "安裝說明",
+        "cli": "CLI：下載適用於您系統的檔案。在 Linux／macOS 上開啟終端機，執行 'chmod +x filename' 使其可執行，然後移至 /usr/local/bin。"
+      },
+      "closedPlaces": "本軟體含有加密功能。歐盟法律禁止向俄羅斯、白俄羅斯及北韓供應本軟體，亦禁止在當地使用。不向這些地區核發授權。",
+      "requirements": {
+        "title": "系統需求",
+        "windows": "Windows 10 以上（64 位元）",
+        "macos": "macOS 11（Big Sur）以上",
+        "linux": "具備 glibc 2.28+ 的新版 Linux 發行版"
+      },
+      "mobile": {
+        "title": "未簽章的測試版本",
+        "description": "Rediacc 行動應用程式的測試版本，由最新的主分支建置。尚未簽章，也尚未上架 App Store 或 Google Play，安裝前請比對 SHA-256 檢查碼。",
+        "checksum": "SHA-256 檢查碼",
+        "pending": "尚未發布",
+        "androidApk": {
+          "name": "Android 除錯版 APK",
+          "note": "可直接安裝在 Android 手機或模擬器上。"
+        },
+        "androidAab": {
+          "name": "Android App Bundle（未簽章）",
+          "note": "Google Play 採用的格式。測試時請搭配 bundletool 使用。"
+        },
+        "iosSimulator": {
+          "name": "iOS 模擬器版本",
+          "note": "供 Xcode 模擬器使用的 .app 壓縮檔。無法在 iPhone 上執行。"
+        }
+      }
+    },
+    "install": {
+      "meta": {
+        "title": "安裝 Rediacc CLI：快速設定指南",
+        "description": "透過 APT、DNF、npm 或直接下載，在 Linux、macOS 或 Windows 上安裝 Rediacc CLI。",
+        "keywords": "安裝 rediacc, apt install, dnf install, npm install, CLI 安裝"
+      },
+      "hero": {
+        "title": "安裝 Rediacc CLI",
+        "subtitle": "選擇您偏好的安裝方式",
+        "downloadsNote": "要找可直接下載的 CLI 執行檔嗎？",
+        "downloadsLink": "前往下載頁面"
+      },
+      "methods": {
+        "quick": {
+          "title": "快速安裝",
+          "description": "建議使用。為您安裝並更新 CLI。"
+        },
+        "apt": {
+          "title": "APT (Debian / Ubuntu)",
+          "description": "適用於 Debian、Ubuntu 及衍生版本"
+        },
+        "dnf": {
+          "title": "DNF (Fedora / RHEL)",
+          "description": "適用於 Fedora、RHEL、CentOS、Rocky Linux"
+        },
+        "apk": {
+          "title": "APK（Alpine Linux）",
+          "description": "適用於 Alpine Linux 及衍生版本"
+        },
+        "pacman": {
+          "title": "Pacman（Arch Linux）",
+          "description": "適用於 Arch Linux 及衍生版本"
+        },
+        "homebrew": {
+          "title": "Homebrew (macOS / Linux)",
+          "description": "適用於使用 Homebrew 的 macOS 與 Linux 使用者"
+        },
+        "binary": {
+          "title": "直接下載",
+          "description": "獨立執行檔，不需套件管理工具"
+        },
+        "docker": {
+          "title": "Docker",
+          "description": "適用於 Docker 使用者"
+        }
+      },
+      "verify": {
+        "title": "驗證安裝"
+      },
+      "architectures": {
+        "title": "支援的架構",
+        "method": "方式",
+        "platform": "平台"
+      },
+      "copy": "複製",
+      "copied": "已複製！",
+      "platformFilter": {
+        "all": "所有方式",
+        "label": "依平台篩選"
+      }
+    },
+    "partners": {
+      "form": {
+        "fields": {
+          "contactName": "姓名",
+          "contactNamePlaceholder": "名字與姓氏",
+          "jobTitle": "職稱",
+          "jobTitlePlaceholder": "職務",
+          "email": "公司電子郵件",
+          "emailPlaceholder": "you@company.com",
+          "phone": "電話",
+          "phonePlaceholder": "選填",
+          "company": "公司名稱",
+          "companyPlaceholder": "公司",
+          "website": "網站",
+          "websitePlaceholder": "https://example.com",
+          "country": "國家／地區",
+          "countryPlaceholder": "選擇國家／地區",
+          "partnerTypes": "您以何種方式銷售？可複選。",
+          "isDistributor": "我們是代理商，透過其他合作夥伴轉售。",
+          "howHeard": "您是如何得知我們的？",
+          "howHeardPlaceholder": "請選擇",
+          "message": "還有其他事項嗎？",
+          "messagePlaceholder": "請介紹您的業務與服務的客戶。",
+          "consent": "我同意 Rediacc 就合作夥伴計畫與我聯絡。"
+        },
+        "partnerTypeOptions": {
+          "reseller": "經銷商",
+          "msp": "託管服務供應商",
+          "consultant": "顧問",
+          "distributor": "代理商",
+          "referral": "推薦合作夥伴"
+        },
+        "howHeardOptions": {
+          "search": "搜尋引擎",
+          "referral": "同事或朋友",
+          "event": "活動或網路研討會",
+          "socialMedia": "社群媒體",
+          "blog": "部落格或文章",
+          "other": "其他"
+        },
+        "submit": "送出申請",
+        "sending": "傳送中...",
+        "success": {
+          "title": "已收到申請",
+          "body": "感謝您的申請。我們會閱讀每份申請，並盡快以電子郵件回覆。"
+        },
+        "errors": {
+          "requiredFields": "請填寫姓名、公司電子郵件、公司、國家／地區，以及至少一種銷售方式。",
+          "consent": "請同意我們與您聯絡，以便我們回覆您的申請。",
+          "captcha": "請完成人機驗證以繼續。",
+          "captchaUnavailable": "無法載入驗證：請檢查網路連線或廣告封鎖工具。",
+          "captchaRetry": "重新載入驗證",
+          "generic": "發生錯誤。請再試一次。"
+        }
+      }
+    }
+  }
+}

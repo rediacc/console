@@ -84,17 +84,10 @@ WORKDIR /app/private/account
 # of TS2307/TS1259 errors in the type-only checks.
 RUN npm ci --ignore-scripts
 RUN npm run build
-# Use `npm exec esbuild` to ensure we run the workspace-pinned esbuild
-# (matching dev/CI bundling behavior) instead of `npx --yes` which would
-# transparently download an arbitrary version from the registry.
-#
-# The createRequire banner is needed because some bundled deps still rely on
-# CJS-style require() at runtime even when the output format is ESM.
-RUN npm exec --prefix /app -- esbuild dist/entry/${ACCOUNT_ENTRY}.js \
-    --bundle --platform=node --format=esm \
-    --external:better-sqlite3 \
-    --outfile=dist/bundle.js \
-    --banner:js="import { createRequire } from 'module'; const require = createRequire(import.meta.url);"
+# scripts/onprem-bundle.ts is the one bundler of the Node entries; it runs the
+# esbuild private/account's own lockfile pins, writes the detector's WASM beside
+# the bundle, and is what private/account's tests resolve the bundle with.
+RUN node scripts/onprem-bundle.ts ${ACCOUNT_ENTRY}
 # Stage better-sqlite3 for the runtime: package.json, LICENSE, lib/, and the
 # prebuild its own getPrebuildPath() picks on this platform (the build stage
 # shares the runtime's base image and target platform, so it is the one the
@@ -109,10 +102,25 @@ RUN set -e; \
     cp -R "$pkg/package.json" "$pkg/LICENSE" "$pkg/lib" "$out/"; \
     cp "$prebuild" "$out/prebuilds/"; \
     cp -R drizzle dist/runtime/drizzle; \
+    cp -R dist/wasm dist/runtime/wasm; \
     cd dist/runtime && node -e "new (require('better-sqlite3'))(':memory:').prepare('select 1').get()"
 
 # =============================================================================
-# Stage 2: runtime-base
+# Stage 2: report-fonts
+# The fonts of the PDFs with their licenses, 22 MB, so that a server without
+# internet draws every paper. The stage holds only what the program reads, so
+# the layer stays as it is until a font changes. Every file is checked against
+# its pin, and a missing or different one ends the build.
+# =============================================================================
+FROM ${NODE_IMAGE} AS report-fonts
+WORKDIR /app/private/account
+COPY private/account/src/services/pdf/report-font-pins.ts ./src/services/pdf/
+COPY private/account/scripts/fetch-report-fonts.ts ./scripts/
+COPY private/account/scripts/fonts/ ./scripts/fonts/
+RUN node scripts/fetch-report-fonts.ts /report-fonts
+
+# =============================================================================
+# Stage 3: runtime-base
 # Shared between both final targets. Assembles nginx + the account server
 # bundle + all pre-built static assets + renet binaries into the runtime
 # image. No source compilation here -- purely a stitching layer.
@@ -129,10 +137,12 @@ COPY ./www-assets/         /usr/share/nginx/html/
 COPY ./account-web-assets/ /usr/share/nginx/html/account/
 
 # Account server bundle (variant-specific), the external better-sqlite3 it
-# imports, and the drizzle migrations. runMigrations() reads
+# imports, the forensics detector's WASM, and the drizzle migrations. runMigrations() reads
 # <cwd>/drizzle (private/account/src/db/migrate.ts), so the working directory
 # is /app/account, which the entrypoint's `node /app/account/bundle.js`
 # inherits.
+COPY --from=report-fonts /report-fonts /app/account/report-fonts
+ENV REPORT_FONT_DIR=/app/account/report-fonts
 COPY --from=account-builder /app/private/account/dist/runtime/ /app/account/
 COPY --from=account-builder /app/private/account/dist/bundle.js /app/account/bundle.js
 WORKDIR /app/account
@@ -179,7 +189,7 @@ ENTRYPOINT ["/docker-entrypoint.sh"]
 FROM runtime-base AS onprem
 LABEL com.rediacc.variant=onprem
 LABEL org.opencontainers.image.title="Rediacc Server (Self-Hosted)"
-LABEL org.opencontainers.image.description="Self-hosted Rediacc server - marketing site, account API/portal, CLI, and renet binaries"
+LABEL org.opencontainers.image.description="Self-hosted Rediacc server - marketing site, account API/portal, CLI, and renet binaries. This software contains encryption. European Union law forbids its supply to, and its use in, Russia, Belarus and North Korea. Licenses are not issued there."
 LABEL org.opencontainers.image.source="https://github.com/rediacc/console"
 LABEL org.opencontainers.image.version="${VITE_APP_VERSION}"
 

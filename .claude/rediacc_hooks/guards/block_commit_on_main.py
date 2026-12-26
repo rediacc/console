@@ -8,39 +8,39 @@ WHAT A HOTFIX CARRIES (the commit-policy plan in agent/plans, section 4.1, check
   * a `Hotfix-Evidence:` trailer naming the red main run (id or actions/runs URL) or `ASKED:<ISO minute>`;
   * at most `hotfix_max_files` paths (5, decision 4), counted from the pathspec or, without one, from the index.
 
-It needs no `PR-TASK:` trailer (`block_untagged_commit` stops asking on `main`), it is always reviewed (Z, operator ruling 1). Under the 2026-10-02 ruling `main` moves only through `gh pr merge --rebase --auto` or the guarded fast-forward fallback of the live branch (`block_push_to_protected_branch`); a commit made on `main` itself is neither, so that guard refuses its push from this tool, and it leaves the machine by a push outside it.
+It needs no `PR-TASK:` trailer (`block_untagged_commit` stops asking on `main`), it is always reviewed (Z, operator ruling 1). Under the 2026-10-02 ruling `main` moves only through `gh pr merge --rebase --auto` or the guarded fast-forward fallback of the live branch (`block_push_to_protected_branch`), and a commit made on `main` itself is neither. Under the 2026-12-05 rulings (worklist #c5ade565 (b), #de5b8b92) the agent pushes it with `git push origin main` when every pushed commit is a `[hotfix]` citing a red Console CI or CD run on `main` (or an `ASKED:` minute the pushing guard proves in the session's transcript, `hotfix_push.hotfix_refusal(asked_ok=...)`), a ci:quick receipt admits the pushed tree, and the git-level `pre-push` hook writes its ledger row (`git/hotfix_push.py`).
 
 OFF `main` THE TAG IS REFUSED, so the audit stays clean: a `[hotfix]` on a feature branch would read as a reviewed-on-main commit to anyone scanning the log for them.
 
 WHAT IS JUDGED. Every `git commit` bash would run in the command (a `sh -c` payload and an `eval` included), each against the branch of the repository it acts on: this checkout, or a submodule inside it through `cd`/`-C` (`git -C private/account commit` on account's `main` is refused like the console's). A repository outside this checkout (a `/tmp` fixture) is not this policy's business. The message is read in the three shapes `block_untagged_commit` established; one this guard cannot read on `main` is refused, because a hotfix it cannot see is not one it can admit. A `-F <file>` that an earlier clause of the same command writes is refused unread on any branch (`commit_policy.written_message_refusal`): its bytes on disk are an earlier command's, and reading them admitted a stale `[hotfix]` onto `main`.
 
-WRITERS NEVER COMMIT IN THE MAIN CHECKOUT (section 3.2 of the commit-policy plan). The lead commits each writer's output once it has spot-checked it, so every git verb that creates a commit (`WRITER_VERBS`: `commit`, the landing verbs `cherry-pick`, `revert`, `merge`, `am`, `rebase`, `pull` and `commit-tree` with their no-commit forms, and the ref writers `fast-import`, `filter-branch`, `filter-repo` and `replay`, in any `-C`/`cd` spelling and in any submodule of this checkout) from a sub-agent is refused on any branch, unless its repository is a lease tree (`commit_policy.lease_root`), where the writer commits on the detached HEAD and the lead lands it. T0(a) settled how a sub-agent is recognised: PreToolUse fires for a sub-agent's Bash call (probed live 2026-10-04 from a writer: a `timeout 1 sleep 600` was refused by `block_long_sleep`), and the payload carries `agent_id` and `agent_type` only for a sub-agent, never on a main-loop call (measured 2026-08-09, `.claude/hooks/trapguard/dispatch.py`). There is no exemption (operator /ask 2026-10-04 declined one for `pr-babysitter`): a delegated `/pr-babysit bg` loop reports, and the lead commits. Before #60454abe only `commit` was judged, and a landing sub-agent ran `git -C private/renet cherry-pick` in the main checkout unrefused (2026-11-06). A sequencer's `--abort`/`--quit` and the read-only `--show-current-patch` create nothing and stay admitted.
+WRITERS NEVER COMMIT IN THE MAIN CHECKOUT (section 3.2 of the commit-policy plan). The lead commits each writer's output once it has spot-checked it, so every git verb that creates a commit (`WRITER_VERBS`: `commit`, the landing verbs `cherry-pick`, `revert`, `merge`, `am`, `rebase`, `pull` and `commit-tree` with their no-commit forms, and the ref writers `fast-import`, `filter-branch`, `filter-repo` and `replay`, in any `-C`/`cd` spelling and in any submodule of this checkout) from a sub-agent is refused on any branch, unless its repository is a lease tree (`commit_policy.lease_root`), where the writer commits on the detached HEAD and the lead lands it. T0(a) settled how a sub-agent is recognised: PreToolUse fires for a sub-agent's Bash call (probed live 2026-10-04 from a writer: a `timeout 1 sleep 600` was refused by `block_long_sleep`), and the payload carries `agent_id` and `agent_type` only for a sub-agent, never on a main-loop call (measured 2026-08-09, `.claude/hooks/trapguard/dispatch.py`). There is no exemption (operator /r-ask 2026-10-04 declined one for `pr-babysitter`): a delegated `/r-land bg` loop reports, and the lead commits. Before #60454abe only `commit` was judged, and a landing sub-agent ran `git -C private/renet cherry-pick` in the main checkout unrefused (2026-11-06). A sequencer's `--abort`/`--quit` and the read-only `--show-current-patch` create nothing and stay admitted.
 
-THE VERB IS THE ONE GIT RUNS, NOT THE ONE TYPED (#6bb5e37a). Until then `git -c alias.cp=cherry-pick cp <sha>`, or `git cp` with `alias.cp` in the repository's config, created a commit from a sub-agent unrefused. `resolve` follows the typed verb through the command line's `-c`/`--config-env`/`GIT_CONFIG_*` and the configuration git reads where it runs (`-C` included), alias by alias up to `ALIAS_DEPTH`. Where it cannot read the answer (a `!shell` alias, an unreadable configuration, a chain past the cap, a name that is neither a command nor an alias, a `git config` naming an alias earlier in the same command, or any earlier clause that can write a file, such as `printf '[alias]...' >> .git/config`) a sub-agent in the main checkout is refused, never admitted unread. Lease and lead behave exactly as before.
+THE VERB IS THE ONE GIT RUNS, NOT THE ONE TYPED (#6bb5e37a). Until then `git -c alias.cp=cherry-pick cp <sha>`, or `git cp` with `alias.cp` in the repository's config, created a commit from a sub-agent unrefused. `resolve` follows the typed verb through the command line's `-c`/`--config-env`/`GIT_CONFIG_*` and the configuration git reads where it runs (`-C` included), alias by alias up to `ALIAS_DEPTH`. Where it cannot read the answer (a `!shell` alias, an unreadable configuration, a chain past the cap, a name that is neither a command nor an alias, a `git config` naming an alias earlier in the same command, or any earlier clause that can redefine it: a file written anywhere but a plain temporary file, such as `printf '[alias]...' >> .git/config`, a shell function named `git`, or an assigned `PATH`, `HOME`, `XDG_CONFIG_HOME` or `GIT_*`, or a same-run prefix of `GIT_EXEC_PATH`, `PATH`, `GIT_DIR` or a `GIT_CONFIG` file variable) a sub-agent in the main checkout is refused, never admitted unread. Lease and lead behave exactly as before.
 
 THE GIT-LEVEL TWIN. `.claude/rediacc_hooks/git/commit-msg` enforces the same rule on every commit in a checkout whose `core.hooksPath` points there, including the operator's own terminal; that layer honours `COMMIT_POLICY_OK=1`, this one never does.
 """
 
+import functools
 import os
+import re
 import shlex
 import subprocess
 import typing
 
 from rediacc_hooks import commit_policy, hookio
+from rediacc_hooks.guards import _git_target, tables
+
+__getattr__ = tables("block_commit_on_main", "EDGE_CASES", "ENVS", "HOTFIX")
 
 CHAIN = "pre-bash"
+# An overrun of this guard's budget REFUSES (dispatch.GUARD_BUDGET_S, #1198cd5a): its whole job is to refuse, and a refusal that never ran is not an allow.
+ON_TIMEOUT = "closed"
 OWN_SUITE = True
 ORDER = 45
 
 # The `main` arm is the guard. With it gone every commit on `main` passes, which is the drift the ruling exists to stop.
 DEFECT = ('if branch == "main":', "if False:")
-
-ENVS: list[tuple[str, dict[str, str], dict[str, str]]] = [
-    ("main-branch", {"CLAUDE_PROJECT_DIR": "{FIXTURE:git-main}"}, {}),
-    ("feature-branch", {"CLAUDE_PROJECT_DIR": "{FIXTURE:git-ahead}"}, {}),
-]
-
-HOTFIX = 'git commit -m "fix(ci): x [hotfix]\n\nHotfix-Evidence: 12345678" -- a.ts'
 
 
 # Every git subcommand that writes a commit onto a ref. Their no-commit forms stay refused too (`cherry-pick -n`, `revert --no-commit`, `merge --squash`): each applies another commit's change to the main checkout, which is landing, and landing is the lead's (`WRITER_COMMIT`); `merge --no-commit` still fast-forwards HEAD. `fast-import`, `filter-branch`, `filter-repo` and `replay` write commits onto refs as well (review 547cb159.1). `stash` is not here: it writes no branch commit, and its own guard refuses it.
@@ -129,6 +129,7 @@ PLAIN_VERBS = frozenset(
         "merge-base",
         "mv",
         "notes",
+        "patch-id",
         "push",
         "reflog",
         "remote",
@@ -307,9 +308,7 @@ def resolve(run, base, created=frozenset()):
             return done("`%s` does not split into words" % key)
         seen.add(verb.lower())
         a_opts, verb, a_args = commit_policy.git_split(words)
-        for k, word in enumerate(a_opts[:-1]):
-            if word == "-C":
-                directory = os.path.normpath(os.path.join(directory, a_opts[k + 1]))
+        directory = _git_target.compose(directory, a_opts)
         cfg += _config_opts(a_opts)
         args = a_args + args
         # A name the chain already expanded is a builtin git runs as is (git refuses a loop of aliases), and a writer verb or a plain one ends the chain.
@@ -331,14 +330,162 @@ def _redirect_target(run):
     return ""
 
 
-def _file_writer(run):
-    """A label for a non-git `run` that can write a git configuration file, "" for one that cannot: an `INERT_COMMANDS` name with no output redirect, and `eval` or a `sh -c` payload, whose own runs this loop judges in turn."""
+# ONLY A CLAUSE THAT CAN REDEFINE A LATER VERB FAILS IT CLOSED (guard misfire 2026-12-07, #a43284ad). `mkdir -p /tmp/x && cd /tmp/x && git -C <checkout> archive <sha> agent/plans | tar -x` from a sub-agent was refused as "`mkdir -p ...` earlier in the same command can redefine `archive`", twice in one day, while the same `git archive` alone was admitted. A later verb is redefined only by a git configuration file, a shell definition of `git`, an assigned `PATH`, `HOME`, `XDG_CONFIG_HOME` or `GIT_*` (except the print-only `GIT_TRACE*` and `GIT_CURL_VERBOSE`), a same-run `GIT_EXEC_PATH`, `PATH` or `GIT_DIR` prefix or a `GIT_CONFIG`, `GIT_CONFIG_GLOBAL` or `GIT_CONFIG_SYSTEM` file prefix (`PREFIX_REDEFINING_VARS`), or a sourced file. So a written file is harmless when its resolved path (a link followed at hook time) has no `.git` component, no `config` in its name and is no directory on PATH (A PLAIN REDIRECT IS NO REDEFINITION EITHER); `mkdir` writes no file at all; and a `cp` or `tee` is harmless when every file it writes is. A link made earlier in the same command is the one thing the hook-time resolution cannot see, so a `cp` with any option that can make or keep a link (`-s`, `-l`, `-a`, `-d`, `-P`, `-r`, `-R`) stays a writer.
+# A PLAIN REDIRECT IS NO REDEFINITION EITHER (guard misfire 2026-12-10, #d997f61d). `head -1 x > /tmp/pid_$$.txt; git show HEAD | git patch-id --stable` was refused as "`head > /tmp/pid_$$.txt` earlier in the same command can redefine `patch-id`": the `$$` in the name made the target unreadable, and `patch-id`, a builtin that ignores aliases, was not in `PLAIN_VERBS`.
+# A redirect redefines a later verb only through the file it writes, so a target is judged by that file alone, wherever it lives: it fails closed when it resolves into a `.git` directory or names a `.git` file, carries `config` in its name (`.git/config`, `~/.gitconfig`, `config.worktree`, an included `*.gitconfig`), sits in a directory on PATH or in git's exec path, or holds an expansion other than the shell's own numbers (`$$`, `${$}`, `$BASHPID`, `$PPID`, `$RANDOM`, each only digits). A leading `~/` is expanded from HOME and the file under it is judged like any other, so it fails closed only when HOME is unset (review 54d05483.2).
+NUMERIC_EXPANSIONS = re.compile(
+    r"\$(?:\{(?:\$|BASHPID|PPID|RANDOM)\}|\$|BASHPID\b|PPID\b|RANDOM\b)"
+)
+DEV_SINKS = ("/dev/null", "/dev/stdout", "/dev/stderr", "/dev/tty")
+# The variables whose assignment earlier in the command changes which `git` runs or which configuration it reads.
+REDEFINING_VARS = frozenset(("PATH", "HOME", "XDG_CONFIG_HOME"))
+HARMLESS_GIT_VARS = frozenset(("GIT_CURL_VERBOSE",))
+# The variables whose same-run prefix (`NAME=... git <verb>`, `env NAME=... git <verb>`) changes which binaries git runs, which repository it opens or which configuration file it reads. The inline `GIT_CONFIG_COUNT`/`_KEY_<n>`/`_VALUE_<n>`/`GIT_CONFIG_PARAMETERS` are not here: `_lookup_env` reads those exactly.
+PREFIX_REDEFINING_VARS = frozenset(
+    ("GIT_EXEC_PATH", "PATH", "GIT_DIR", "GIT_CONFIG", "GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM")
+)
+# The walk's variable-state key under which a shell function named `git` is recorded.
+FN_GIT_KEY = "\x00fn\x00git"
+# `cp` options that write only the named destination: no link made or kept, no tree walked.
+CP_SAFE_SHORT = frozenset("fvnipuLT")
+CP_SAFE_LONG = frozenset(
+    (
+        "--force",
+        "--verbose",
+        "--no-clobber",
+        "--interactive",
+        "--update",
+        "--dereference",
+        "--no-target-directory",
+    )
+)
+TEE_SAFE = frozenset(("-a", "-i", "-p", "--append", "--ignore-interrupts"))
+# A shell function named `git`, in either spelling, makes every later `git` word run its body. It is searched over the command with its quoted spans removed, so the text of a definition inside an `echo` or `grep` argument is no definition; an `eval` or `sh -c` string that defines one is read from the walk's own state (`FN_GIT_KEY`).
+GIT_FUNCTION = re.compile(r"(?:^|[\s;&|({])(?:function\s+git(?=[\s({])|git\s*\(\s*\))")
+
+
+def _run_cwd(run, base):
+    """The directory a relative path of `run` resolves against: its `cd` target joined onto `base`, `base` with none."""
+    rel = run.cwd
+    if rel in (None, "", "."):
+        return base
+    return rel if rel.startswith("/") else os.path.join(base, rel)
+
+
+@functools.lru_cache(maxsize=1)
+def _git_exec_path():
+    """git's exec path (`git --exec-path`), None when git cannot answer (review 54d05483.3): a `git-<name>` written there is a command git runs, so an unknown exec path clears no file."""
+    try:
+        proc = subprocess.run(
+            ["git", "--exec-path"], capture_output=True, text=True, check=False, timeout=30
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return proc.stdout.strip() or None if proc.returncode == 0 else None
+
+
+def _harmless_target(target, run, base):
+    """Whether a file `run` writes at `target` cannot redefine a later git verb: a /dev sink, or a file whose resolved path (links followed, review 54d05483.1) has no `.git` component, no `config` in its name, and no directory on PATH or git's exec path as its parent (A PLAIN REDIRECT IS NO REDEFINITION EITHER). A link made earlier in the same command is no hook-time link, and its maker (`ln`, `cp -s`) is a writer of its own (`_file_writer`)."""
+    if target in DEV_SINKS or target.startswith("/dev/fd/"):
+        return True
+    if target.startswith("~/"):
+        home = os.environ.get("HOME", "")
+        if not home:
+            return False
+        target = os.path.join(home, target[2:])
+    target = NUMERIC_EXPANSIONS.sub("0", target)
+    if not target or any(mark in target for mark in ("$", "`", "\0", "~")):
+        return False
+    here = _run_cwd(run, base)
+    if any(mark in here for mark in ("$", "`", "\0", "~")):
+        return False
+    real = os.path.realpath(os.path.join(here, target))
+    parts = real.split("/")
+    exec_path = _git_exec_path()
+    if exec_path is None or ".git" in parts or "config" in parts[-1].lower():
+        return False
+    dirs = [d for d in os.environ.get("PATH", "").split(":") if d] + [exec_path]
+    on_path = {os.path.realpath(d) for d in dirs}
+    return os.path.dirname(real) not in on_path and real not in on_path
+
+
+def _cp_writes(argv):
+    """The files a `cp` argv writes, None when an option can make a link, walk a tree or is not read here."""
+    dest, operands, end, k = None, [], False, 0
+    while k < len(argv):
+        arg = argv[k]
+        if end or arg == "-" or not arg.startswith("-"):
+            operands.append(arg)
+        elif arg == "--":
+            end = True
+        elif arg in ("-t", "--target-directory"):
+            if k + 1 >= len(argv):
+                return None
+            dest = argv[k + 1]
+            k += 1
+        elif arg.startswith("--target-directory="):
+            dest = arg.split("=", 1)[1]
+        elif arg.startswith("--"):
+            if arg not in CP_SAFE_LONG:
+                return None
+        elif not set(arg[1:]) <= CP_SAFE_SHORT:
+            return None
+        k += 1
+    named = [] if dest is not None else operands[-1:]
+    if dest is None:
+        if len(operands) < 2:
+            return None
+        dest, operands = operands[-1], operands[:-1]
+    # The destination is a file or a directory depending on the disk at run time, so both readings are judged.
+    return named + [os.path.join(dest, os.path.basename(src)) for src in operands]
+
+
+def _tee_writes(argv):
+    """The files a `tee` argv writes, None when an option is not read here."""
+    files = []
+    for arg in argv:
+        if arg.startswith("-") and arg != "-":
+            if arg not in TEE_SAFE and not arg.startswith("--output-error"):
+                return None
+        else:
+            files.append(arg)
+    return files
+
+
+def _redefining_var(run):
+    """`NAME=...` for a variable assigned EARLIER in the command (the walk's state before this run, so this run's own `NAME=... git ...` prefix is not read) that changes which `git` runs or which configuration it reads, "" for none. `GIT_TRACE*` and `GIT_CURL_VERBOSE` only print and redefine nothing."""
+    for name in getattr(run, "vars", None) or {}:
+        if name in REDEFINING_VARS or (
+            name.startswith("GIT_")
+            and name not in HARMLESS_GIT_VARS
+            and not name.startswith("GIT_TRACE")
+        ):
+            return "%s=..." % name
+    return ""
+
+
+def _redefining_prefix(run):
+    """`NAME=...` for a `PREFIX_REDEFINING_VARS` name `run`'s own command line sets (its `NAME=value` prefix or an `env NAME=value` in front of it), "" for none. `GIT_EXEC_PATH=/tmp/evil git archive HEAD` was admitted while the same assignment one clause earlier was refused."""
+    for name in getattr(run, "env", None) or {}:
+        if name in PREFIX_REDEFINING_VARS:
+            return "%s=..." % name
+    return ""
+
+
+def _file_writer(run, base=""):
+    """A label for a non-git `run` that can redefine a later git verb (write a git configuration file, define or source something), "" for one that cannot: an `INERT_COMMANDS` name or `mkdir` whose redirects all land on harmless targets, a `cp` or `tee` that writes only harmless targets, and `eval` or a `sh -c` payload, whose own runs this loop judges in turn."""
+    from rediacc_hooks import shellscan
+
     name = commit_policy._base(run.name)
-    target = _redirect_target(run)
-    if target:
-        return "%s > %s" % (name, target)
-    if name in INERT_COMMANDS:
+    for target in shellscan.redirect_targets(run):
+        if not _harmless_target(target, run, base):
+            return "%s > %s" % (name, target)
+    if name in INERT_COMMANDS or name == "mkdir":
         return ""
+    if name in ("cp", "tee"):
+        writes = (_cp_writes if name == "cp" else _tee_writes)(list(run.argv))
+        if writes is not None and all(_harmless_target(w, run, base) for w in writes):
+            return ""
     # A `sh -c` payload and an `eval` string are walked into runs of their own, which this loop judges in turn.
     if name == "eval" or (name in ("sh", "bash", "dash", "zsh") and "-c" in run.argv):
         return ""
@@ -395,26 +542,36 @@ TWO_TREE_DEFECT = ("trees = commit_policy.bound_trees(root)", "trees = [root]")
 
 def writer_runs(cmd, base, created=frozenset()):
     """Every git invocation in `cmd` that creates a commit (`WRITER_VERBS`, through any alias), minus a sequencer's `--abort`/`--quit`/`--show-current-patch`, plus every one `resolve` cannot read."""
+    from rediacc_hooks import shellscan
+
     found = []
-    defining = ""
+    defining = (
+        "function git" if GIT_FUNCTION.search(shellscan._strip_quoted_left_to_right(cmd)) else ""
+    )
     for run in commit_policy.runs(cmd):
+        if not defining and FN_GIT_KEY in (getattr(run, "vars", None) or {}):
+            defining = "function git"
         if commit_policy._base(run.name) != "git":
-            label = _file_writer(run)
+            label = _file_writer(run, base)
             if label and not defining:
                 defining = label
             continue
         write = resolve(run, base, created)
         # A git run whose output is redirected into a file can write a configuration too (`git log --format='[alias]...' > .git/config`, review fab28346.1), so a LATER verb's alias is as unreadable as after any other file writer; this run itself is judged as it reads now.
-        redirected = _redirect_target(run)
+        redirected = next(
+            (t for t in shellscan.redirect_targets(run) if not _harmless_target(t, run, base)), ""
+        )
         if redirected and not defining:
             later_defining = "git %s > %s" % (run.argv[0] if run.argv else "", redirected)
         else:
             later_defining = ""
         # An alias read at hook time is the configuration BEFORE the command runs, so a `git config` earlier in the same command that names an alias or an include can redefine what the later verb means.
-        if defining and not write.refusal and write.typed not in WRITER_VERBS | PLAIN_VERBS:
+        redefining = defining or _redefining_var(run)
+        where = "earlier in the same command" if redefining else "set on the same run"
+        judged = redefining or _redefining_prefix(run)
+        if judged and not write.refusal and write.typed not in WRITER_VERBS | PLAIN_VERBS:
             write = write._replace(
-                refusal="`%s` earlier in the same command can redefine `%s`"
-                % (defining, write.typed)
+                refusal="`%s` %s can redefine `%s`" % (judged, where, write.typed)
             )
         if write.typed == "config" and any(
             "alias" in a.lower() or "include" in a.lower() or a in ("-e", "--edit")
@@ -444,29 +601,6 @@ def _writer_message(agent_type, write):
     return text
 
 
-EDGE_CASES = [
-    ("a plain commit", 'git commit -m "feat(x): y" -- a.ts'),
-    ("a valid hotfix", HOTFIX),
-    (
-        "a hotfix above the file limit",
-        'git commit -m "fix: x [hotfix]\n\nHotfix-Evidence: 12345678" -- a b c d e f',
-    ),
-    ("a hotfix with no evidence", 'git commit -m "fix: x [hotfix]" -- a.ts'),
-    (
-        "a hotfix whose evidence has no known shape",
-        'git commit -m "fix: x [hotfix]\n\nHotfix-Evidence: trust me" -- a.ts',
-    ),
-    (
-        "the ASKED evidence form",
-        'git commit -m "fix: x [hotfix]\n\nHotfix-Evidence: ASKED:2026-09-25T10:00Z" -- a.ts',
-    ),
-    ("a wrapper payload is still judged", "sh -c 'git commit -m \"feat: y\" -- a.ts'"),
-    ("a commit in a scratch repo", 'git -C /tmp commit -m "x" -- a'),
-    ("prose about committing", "echo 'git commit on main'"),
-    ("git log is not a commit", "git log -n 5"),
-]
-
-
 def _message(branch, main_hint):
     if branch == "main":
         return (
@@ -487,10 +621,11 @@ def _message(branch, main_hint):
             "\n"
             "  Hotfix-Evidence: <red main run id or URL>   (or ASKED:<YYYY-MM-DDTHH:MMZ>)\n"
             "\n"
-            "at most 5 files, no PR-TASK trailer. `main` moves only through `gh pr merge\n"
-            "--rebase --auto` or the guarded fast-forward fallback of the live branch, so\n"
-            "this tool's push of a commit made on `main` is refused; it goes out by a push\n"
-            "outside this tool.\n" % main_hint
+            "at most 5 files, no PR-TASK trailer. It goes out by `git push origin main`\n"
+            "once a ci:quick receipt admits the pushed tree and the evidence names a red\n"
+            "Console CI or CD run on `main` (operator rulings 2026-12-05); an `ASKED:` hotfix\n"
+            "is admitted when the ASKED minute is an operator answer in this session's\n"
+            "transcript, and `COMMIT_POLICY_OK=1` stays the operator's own.\n" % main_hint
         )
     return (
         "BLOCKED: `[hotfix]` is for commits on `main`, and this branch is `%s`.\n"

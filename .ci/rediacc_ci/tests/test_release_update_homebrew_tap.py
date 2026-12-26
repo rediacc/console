@@ -378,6 +378,11 @@ def _norm(text: str, root: pathlib.Path, tmpdir: str) -> str:
     return re.sub(re.escape(tmpdir) + r"/[^/\t\n \"']+", "<scratch>", masked)
 
 
+def _twins_licence(formula: str) -> str:
+    """The port also repairs the licence line, which the twin left at "MIT"."""
+    return formula.replace("license :cannot_represent", 'license "MIT"')
+
+
 def assert_agree(old, new, label: str) -> None:
     o_proc, o_calls, o_formula, o_root, o_tmp = old
     n_proc, n_calls, n_formula, n_root, n_tmp = new
@@ -398,7 +403,7 @@ def assert_agree(old, new, label: str) -> None:
         o_masked,
         n_masked,
     )
-    assert n_formula == o_formula, "%s: the formula file diverged" % label
+    assert _twins_licence(n_formula) == o_formula, "%s: the formula file diverged" % label
 
 
 # --------------------------------------------------------------------------- Refusals, before anything is touched ---------------------------------------------------------------------------
@@ -774,7 +779,7 @@ def test_a_missing_git_bot_name_kills_the_run_after_the_formula_was_written(
     assert shape.search(old[0].stderr), old[0].stderr
     assert shape.search(new[0].stderr), new[0].stderr
     assert SHA_MAC_ARM in old[2], "the formula was NOT written before the crash"
-    assert old[2] == new[2], "the two left the formula in different states"
+    assert old[2] == _twins_licence(new[2]), "the two left the formula in different states"
     assert any("\tadd\t" in c for c in old[1]), "the change was not even staged"
     assert not any("\tcommit\t" in c for c in old[1])
 

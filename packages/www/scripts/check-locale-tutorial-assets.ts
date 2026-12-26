@@ -32,6 +32,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { isSiteLocale, localeFor } from '@rediacc/locales';
 import type { SparseVideoManifest } from './lib/update-video-manifest.js';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -143,7 +144,9 @@ function main(): number {
         pairsChecked++;
         localesSeen.add(locale);
         tutorialsSeen.add(castKey);
-        const miss = checkLocaleTutorial(manifest, locale, castKey, mdPath);
+        // A language whose narration is English for now plays the English video, as remark-tutorial-embed.ts does.
+        const spoken = isSiteLocale(locale) ? localeFor(locale, 'media') : locale;
+        const miss = checkLocaleTutorial(manifest, spoken, castKey, mdPath);
         if (miss) misses.push(miss);
       }
     }
@@ -172,9 +175,11 @@ function main(): number {
     }
     console.error('');
   }
-  // Deliberately no longer suggests tutorials:derive-fallback-timeline. Every one of the 13 locales is now natively narrated by VoxCPM2, so that command has nothing correct to do here: it derives a timeline from ENGLISH audio and strips word timings, and following this hint for ar/et/tr — which it used to name explicitly — would have replaced real native narration with English.
+  // Deliberately no longer suggests tutorials:derive-fallback-timeline. Every language with narrated videos (`media` in packages/locales) is now natively narrated by VoxCPM2, so that command has nothing correct to do here: it derives a timeline from ENGLISH audio and strips word timings, and following this hint for ar/et/tr — which it used to name explicitly — would have replaced real native narration with English.
   // TTS generation is the only right answer.
-  console.error(`Generate via:  npm run tutorials:tts:generate -- --lang <code>  (all 13 locales)`);
+  console.error(
+    `Generate via:  npm run tutorials:tts:generate -- --lang <code>  (every language with a narration of its own)`
+  );
   console.error(
     `              npx tsx packages/www/scripts/generate-tutorial-video.ts --cast <slug> --lang <code>`
   );

@@ -1,7 +1,7 @@
 /**
  * `rdc server install`: the self-hosted account server (Elite) as a repo on one machine.
  *
- * THE STEPS, each recorded when done so a rerun skips it: machine, preflight, setup, dns, tls,
+ * THE STEPS, each recorded when done so a rerun skips it: machine, preflight, setup, ai, dns, tls,
  * repo, template, keys, bws, licence, settings, image, up, wait, owner. Every value is asked for first
  * (on a terminal), so the run is unattended once it starts.
  *
@@ -10,6 +10,11 @@
  *              `rdc machine provision`, which this never calls.
  *   preflight  sudo -n, architecture, ports 80/443, disk, clock skew.
  *   setup      `rdc machine setup` when renet is missing.
+ *   ai         the on-box AI: `--ai auto|off|<model>:<quant>` (with `--ai-slots`, `--ai-ctx`, `--ai-kv` for a named
+ *              model). A fresh GPU probe and the signed catalog give the choice through the sizing rule; auto
+ *              becomes `off` with its reason recorded when there is no NVIDIA GPU, no catalog or no fit, and a
+ *              named model that does not fit is refused before the box is changed further. Recorded in
+ *              `ServerRecord.ai`.
  *   dns        print the A/AAAA records and wait until both names resolve to the machine. A
  *              customer zone is never written; a name in a Rediacc-owned zone is, when
  *              CLOUDFLARE_API_TOKEN is set and the name does not resolve yet.
@@ -22,9 +27,16 @@
  *   bws        only with `--bws-project <id>` (Rediacc's own installs): the secrets copied to that
  *              Bitwarden Secrets Manager project under opaque names; otherwise nothing leaves the box.
  *   licence    `--cert <file>` (must name the box's key), else the logged-in config's
- *              `POST /delegation/issue`, else the free tier. A cert is dropped into the box's cert
- *              inbox; the server decides it at its first boot, before `/health` answers.
- *   settings   the domains, the image ref, ROOT_EMAIL and ON_PREMISE_MODE into secrets.env.
+ *              `POST /delegation/issue`. A cert is dropped into the box's cert inbox; the server
+ *              decides it at its first boot, before `/health` answers.
+ *
+ * A REGISTERED ACCOUNT, before anything else: an on-premise server never runs on the anonymous FREE
+ * licence (operator ruling 2026-11-23). Without `--cert` or `--offline`, a config with no account
+ * login is refused before the machine is touched, naming `rdc auth login` (a registered
+ * account holds COMMUNITY or higher); `--licence free` is refused the same way. A rerun of an
+ * unfinished install recorded on the free tier redoes its licence step; a finished one is pointed
+ * at `rdc server cert apply <domain>`.
+ *   settings   the domains, the image ref, ROOT_EMAIL, ON_PREMISE_MODE and the `AI_*` values into secrets.env.
  *   image      pull inside the repo's daemon, or ship `--image-file` into images/.
  *   up         `repo up`.
  *   wait       `/health` answers 200 over a certificate covering the domain, then the inbox's
@@ -37,7 +49,7 @@
  * architecture and the tools renet's offline setup assumes; setup loads the proxy image into the
  * machine's Docker, then runs `machine setup --offline`; dns prints the LAN records and never waits;
  * tls is `byo` only; licence stops after writing the box's request (AwaitingCert) and a rerun with
- * `--cert` (minted online by `rdc server licence mint`) resumes; settings add ELITE_OFFLINE=1; image
+ * `--cert` (minted online by `rdc server cert mint`) resumes; settings add ELITE_OFFLINE=1; image
  * ships the bundle's tars through repo sync.
  *
  * On a terminal the one-time recovery bundle is printed at the end; it is never logged and never
@@ -47,13 +59,10 @@
 import { isIPv4 } from 'node:net';
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { t } from '../../i18n/index.js';
-import type { MachineConfig } from '../../types/index.js';
 import { ValidationError } from '../../utils/errors.js';
 import { promptRequiresTTY, type ServerPrompts } from '../../utils/server-prompts.js';
-import { LOGIN_EMAIL_ENV } from '../account/subscription-password-auth.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
-import { addExistingMachine } from '../machine/add-existing.js';
 import {
   generateKeys,
   locateRepo,
@@ -70,6 +79,7 @@ import {
   loadProxyImage,
   offlinePreflight,
   uploadBundleImages,
+  uploadRecordedAi,
   writeCertRequest,
 } from './bundle/offline.js';
 import { verifyBundle } from './bundle/verify.js';
@@ -86,13 +96,16 @@ import {
   TEMPLATE_NAME,
 } from './common.js';
 import { dnsRecords, printDnsRecords, waitForDns, writeOwnedRecords } from './dns.js';
-import { createOwner, probeFreeTier, waitHealthy } from './http.js';
+import { createOwner, waitHealthy } from './http.js';
+import { type AiRequest, aiEnv, aiReasonText, parseAiRequest, resolveAi } from './install-ai.js';
 import {
   INSTALL_STEPS,
   type InstallOptions,
   type InstallResult,
   type InstallStep,
 } from './install-options.js';
+import { loggedInEmail, type Plan } from './install-plan.js';
+import { openInstallRecord, resolveInstallMachine } from './install-resolve.js';
 import {
   awaitInboxResult,
   confirmCertId,
@@ -115,31 +128,20 @@ import { writeTemplateSums } from './template-guard.js';
 import { applyTls } from './tls.js';
 import type { LicenceMode, ServerDeps, TlsMethod } from './types.js';
 
+const DEFAULT_RECORDED_AI_MODE = 'off';
+const DEFAULT_AI_REASON = 'flag';
+
 const DEFAULT_LICENCE: LicenceMode = 'auto';
 
-/** The resolved values, every one known before the first step runs. */
-interface Plan {
-  machine: string;
-  machineConfig: MachineConfig;
-  domain: string;
-  storeDomain: string;
-  repo: string;
-  size: string;
-  owner: string;
-  tls: TlsMethod;
-  licence: LicenceMode;
-  image: string;
-}
+/** What the Terms refusal of a child rdc carries in every language: the flag and the variable that accept the Terms. */
+const TERMS_REFUSAL = /--accept-terms|RDC_ACCEPT_TERMS/;
 
-function loggedInEmail(): string | undefined {
-  return process.env[LOGIN_EMAIL_ENV]?.trim() || undefined;
-}
-
-function defaultMachineName(ip: string): string {
-  return `server-${ip
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')}`;
+/** A repo-create failure that is a Terms refusal gets the rerun hint for the root flag; any other failure (a full disk, a refused start) passes unchanged. */
+export function withTermsHint(error: unknown): unknown {
+  if (error instanceof ServerError && TERMS_REFUSAL.test(error.message)) {
+    return new ServerError(`${error.message}. ${t('commands.server.install.termsHint')}`);
+  }
+  return error;
 }
 
 export class ServerInstall {
@@ -154,6 +156,8 @@ export class ServerInstall {
   private renetMissing: boolean | undefined;
   /** The verified `--bundle` of an offline install. */
   private manifest?: BundleManifest;
+  /** What `--ai` and its tuning flags ask for, validated before any machine change. */
+  private aiRequest: AiRequest = { kind: 'auto' };
 
   constructor(
     private readonly opts: InstallOptions,
@@ -174,30 +178,7 @@ export class ServerInstall {
   async run(): Promise<InstallResult> {
     this.plan = await this.resolvePlan();
     ensureStateDir();
-    const earlier = loadRecord(this.plan.domain);
-    if (earlier && earlier.machine !== this.plan.machine) {
-      throw new ValidationError(
-        t('commands.server.errors.otherMachine', {
-          domain: this.plan.domain,
-          machine: earlier.machine,
-        })
-      );
-    }
-    this.record = earlier ?? {
-      domain: this.plan.domain,
-      storeDomain: this.plan.storeDomain,
-      machine: this.plan.machine,
-      repo: this.plan.repo,
-      steps: {},
-    };
-    Object.assign(this.record, {
-      storeDomain: this.plan.storeDomain,
-      repo: this.plan.repo,
-      owner: this.plan.owner,
-      tls: this.plan.tls,
-      image: this.plan.image,
-      ...(this.opts.tlsCa ? { tlsCa: this.opts.tlsCa } : {}),
-    });
+    this.record = openInstallRecord(loadRecord(this.plan.domain), this.plan, this.opts.tlsCa);
     await this.save();
 
     for (const step of INSTALL_STEPS) {
@@ -222,6 +203,7 @@ export class ServerInstall {
       ...(this.record.subscriptionId ? { subscriptionId: this.record.subscriptionId } : {}),
       image: this.plan.image,
       tls: this.plan.tls,
+      ai: this.record.ai?.mode ?? DEFAULT_RECORDED_AI_MODE,
     };
   }
 
@@ -234,12 +216,30 @@ export class ServerInstall {
 
   // ── values, asked in order: machine, domain, store domain, TLS, owner ─────────────────────
 
-  private async resolvePlan(): Promise<Plan> {
-    assertOfflineOptions(this.opts);
-    if (this.opts.offline && this.opts.bundle) {
-      this.manifest = await verifyBundle(this.deps, this.opts.bundle);
+  /** The anonymous FREE licence never runs an on-premise server: refused before any machine change. */
+  private assertRegisteredAccount(): void {
+    if (this.opts.licence === 'free') {
+      throw new ValidationError(t('commands.server.errors.licenceFreeRefused'));
     }
-    const { name: machine, config: machineConfig } = await this.resolveMachine();
+    // A cert names its subscription, and an offline run carries one minted online by an account.
+    if (this.opts.cert || this.opts.offline) return;
+    if (!this.deps.hasAccountLogin()) {
+      throw new ValidationError(t('commands.server.errors.accountRequired'));
+    }
+  }
+
+  private async resolvePlan(): Promise<Plan> {
+    this.assertRegisteredAccount();
+    assertOfflineOptions(this.opts);
+    this.aiRequest = parseAiRequest(this.opts);
+    if (this.opts.offline && this.opts.bundle && this.opts.signer) {
+      this.manifest = await verifyBundle(this.deps, this.opts.bundle, this.opts.signer);
+    }
+    const { name: machine, config: machineConfig } = await resolveInstallMachine(
+      this.opts,
+      this.prompts,
+      this.interactive
+    );
     const domain = await this.value('--domain', this.opts.domain, () =>
       this.prompts.text(t('commands.server.prompts.domain'))
     );
@@ -251,9 +251,6 @@ export class ServerInstall {
       this.prompts.text(t('commands.server.prompts.owner'), d)
     );
     if (!owner) throw promptRequiresTTY('--owner');
-    if (this.opts.cert && this.opts.licence === 'free') {
-      throw new ValidationError(t('commands.server.errors.certAndFree'));
-    }
     return {
       machine,
       machineConfig,
@@ -305,52 +302,6 @@ export class ServerInstall {
     return ask();
   }
 
-  private async resolveMachine(): Promise<{ name: string; config: MachineConfig }> {
-    const configured = await configService.listMachines();
-    const pick = (name: string) => {
-      const config = configured.find((m) => m.name === name)?.config;
-      if (!config) {
-        throw new ValidationError(t('commands.server.errors.machineUnknown', { machine: name }));
-      }
-      return { name, config };
-    };
-
-    if (this.opts.machine) return pick(this.opts.machine);
-    if (this.opts.ip) {
-      if (!this.opts.user) throw promptRequiresTTY('--user');
-      return this.registerExisting(
-        this.opts.name ?? defaultMachineName(this.opts.ip),
-        this.opts.ip,
-        this.opts.user,
-        this.opts.port
-      );
-    }
-    if (!this.interactive) throw promptRequiresTTY('[machine] | --ip --user');
-    const answer = await this.prompts.machine(configured.map((m) => m.name));
-    if (answer.kind === 'existing') return pick(answer.name);
-    return this.registerExisting(answer.name, answer.ip, answer.user, String(answer.port));
-  }
-
-  /** Register a brought machine; one already registered under that name must be the same address. */
-  private async registerExisting(
-    name: string,
-    ip: string,
-    user: string,
-    port?: string
-  ): Promise<{ name: string; config: MachineConfig }> {
-    const existing = (await configService.listMachines()).find((m) => m.name === name);
-    if (existing) {
-      if (existing.config.ip !== ip) {
-        throw new ValidationError(
-          t('commands.server.errors.machineNameTaken', { machine: name, ip: existing.config.ip })
-        );
-      }
-      return { name, config: existing.config };
-    }
-    const config = await addExistingMachine(name, { ip, user, ...(port ? { port } : {}) });
-    return { name, config };
-  }
-
   // ── the steps ─────────────────────────────────────────────────────────────────────────────
 
   private get repoRef(): string {
@@ -391,8 +342,33 @@ export class ServerInstall {
       }
       if (this.renetMissing) {
         const offline = this.opts.offline ? ['--offline'] : [];
-        await rdcMust(this.deps, ['machine', 'setup', this.plan.machine, ...offline]);
+        await rdcMust(this.deps, ['machine', 'setup', this.plan.machine, '--yes', ...offline]);
       }
+    },
+    ai: async () => {
+      this.record.ai = await resolveAi(
+        this.deps,
+        this.plan.machine,
+        this.aiRequest,
+        this.opts.offline === true,
+        this.manifest && this.opts.bundle
+          ? { dir: this.opts.bundle, manifest: this.manifest }
+          : undefined
+      );
+      const ai = this.record.ai;
+      outputService.info(
+        ai.mode === 'off'
+          ? t('commands.server.ai.off', {
+              reason: aiReasonText(ai.reason ?? DEFAULT_AI_REASON, ai.detail),
+            })
+          : t('commands.server.ai.chosen', {
+              model: ai.model,
+              quant: ai.quant,
+              slots: ai.slots,
+              ctx: ai.ctx,
+              kv: ai.kv,
+            })
+      );
     },
     dns: async () => {
       const addresses = machineAddresses(this.plan.machineConfig);
@@ -434,15 +410,19 @@ export class ServerInstall {
       }
       this.record.repoCreated = true;
       await this.save();
-      await rdcMust(this.deps, [
-        'repo',
-        'create',
-        this.plan.repo,
-        '-m',
-        this.plan.machine,
-        '--size',
-        this.plan.size,
-      ]);
+      try {
+        await rdcMust(this.deps, [
+          'repo',
+          'create',
+          this.plan.repo,
+          '-m',
+          this.plan.machine,
+          '--size',
+          this.plan.size,
+        ]);
+      } catch (error) {
+        throw withTermsHint(error);
+      }
     },
     template: async () => {
       await rdcMust(this.deps, [
@@ -482,20 +462,13 @@ export class ServerInstall {
         mode: this.plan.licence,
         certFile: this.opts.cert,
         boxPublicKey: this.boxKey,
-        interactive: this.interactive,
-        prompts: this.prompts,
       });
-      if (this.licenceResult.kind === 'cert') {
-        this.pendingDrop = await dropCert(this.deps, await this.box(), this.licenceResult.signed);
-        if (Object.keys(this.licenceResult.env).length > 0) {
-          await setBoxEnv(this.deps, await this.box(), this.licenceResult.env);
-        }
-        this.record.licence = 'cert';
-        this.record.subscriptionId = this.licenceResult.subscriptionId;
-      } else {
-        this.record.licence = 'free';
-        delete this.record.subscriptionId;
+      this.pendingDrop = await dropCert(this.deps, await this.box(), this.licenceResult.signed);
+      if (Object.keys(this.licenceResult.env).length > 0) {
+        await setBoxEnv(this.deps, await this.box(), this.licenceResult.env);
       }
+      this.record.licence = 'cert';
+      this.record.subscriptionId = this.licenceResult.subscriptionId;
     },
     settings: async () => {
       await setBoxEnv(this.deps, await this.box(), {
@@ -504,6 +477,7 @@ export class ServerInstall {
         ELITE_IMAGE: this.plan.image,
         TAG: imageTag(this.plan.image),
         ...(this.opts.offline ? { ELITE_OFFLINE: '1' } : {}),
+        ...aiEnv(this.record.ai),
         ROOT_EMAIL: this.plan.owner,
         // Every installed box is an on-premise server: terms gate off, on-prem licence route.
         ON_PREMISE_MODE: 'true',
@@ -513,7 +487,9 @@ export class ServerInstall {
     },
     image: async () => {
       if (this.manifest && this.opts.bundle) {
-        await uploadBundleImages(this.deps, await this.box(), this.opts.bundle);
+        const where = await this.box();
+        await uploadBundleImages(this.deps, where, this.opts.bundle, this.manifest);
+        await uploadRecordedAi(this.deps, where, this.opts.bundle, this.manifest, this.record.ai);
         return;
       }
       await placeImage(
@@ -543,19 +519,15 @@ export class ServerInstall {
       await this.deps.writePrivate(ownerFile(this.plan.domain), `${JSON.stringify(creds)}\n`);
       const target = await this.target();
       await createOwner(this.deps, target, creds, this.record.subscriptionId);
-      if (this.record.licence === 'cert') {
-        // A rerun that skipped the licence step confirms the cert the box holds on disk.
-        const certId =
-          this.pendingDrop?.certId ?? (await readLiveCert(this.deps, await this.box()))?.certId;
-        if (!certId) {
-          throw new ServerError(
-            t('commands.server.licence.confirmMismatch', { expected: '-', actual: '-' })
-          );
-        }
-        await confirmCertId(this.deps, target, this.plan.domain, certId);
-      } else if ((await probeFreeTier(this.deps, target)) === false) {
-        outputService.warn(t('commands.server.licence.freeProbeHoldsCert'));
+      // A rerun that skipped the licence step confirms the cert the box holds on disk.
+      const certId =
+        this.pendingDrop?.certId ?? (await readLiveCert(this.deps, await this.box()))?.certId;
+      if (!certId) {
+        throw new ServerError(
+          t('commands.server.licence.confirmMismatch', { expected: '-', actual: '-' })
+        );
       }
+      await confirmCertId(this.deps, target, this.plan.domain, certId);
     },
   };
 
@@ -567,9 +539,6 @@ export class ServerInstall {
   /** The one-time recovery print on a terminal; otherwise the line that names `server backup`. */
   private async closing(): Promise<void> {
     outputService.success(t('commands.server.install.done', { domain: this.plan.domain }));
-    if (this.record.licence !== 'cert') {
-      outputService.info(t('commands.server.install.freeTier', { domain: this.plan.domain }));
-    }
     const printable = this.deps.isTTY() && this.opts.machineReadable !== true;
     if (this.record.steps.bundle || !printable) {
       outputService.info(

@@ -28,6 +28,9 @@ REQUIRED = (
     "Claude Review",
 )
 
+# Jobs of Console CI itself that must never START a watchdog cancel. `Plan Groups` is the merge-group check (operator rulings 2026-12-05, R3): a red plan check fails CI Complete and nothing else, so it must not cancel the rest of the run, whose proof the author still needs to read. It is excluded by name because the watchdog matches patterns as substrings of the job name.
+NEVER_CANCEL = ("Plan Groups",)
+
 EXCLUSIONS_RE = re.compile(r"WATCHDOG_EXCLUDE_PATTERNS: '(.*)'")
 
 
@@ -53,7 +56,7 @@ def workflow_text(gate) -> str:
 
 def planted(gate) -> str:
     """The real workflow with 'CI Verdict' cut out of the exclusion list."""
-    return workflow_text(gate).replace(",CI Verdict'", "'")
+    return workflow_text(gate).replace(",CI Verdict", "")
 
 
 def test_control_the_checker_fires_on_a_planted_copy(gate):
@@ -98,6 +101,26 @@ def test_review_status_is_excluded(gate):
 
 def test_claude_review_is_excluded(gate):
     require_member(gate, "Claude Review")
+
+
+def planted_without(gate, name: str) -> str:
+    return workflow_text(gate).replace(",%s" % name, "")
+
+
+def test_control_never_cancel_checker_fires_on_a_planted_copy(gate):
+    """CONTROL FIRST for NEVER_CANCEL: a copy with each name cut out must read as not excluded, and must still carry a list."""
+    for name in NEVER_CANCEL:
+        text = planted_without(gate, name)
+        if excludes(text, name):
+            gate.log_fail("CONTROL failed: the checker passed a copy missing %r" % name)
+        if not exclusions_of(text):
+            gate.log_fail("CONTROL is vacuous: the plant for %r lost the whole env line" % name)
+    gate.log_pass("CONTROL: the checker fires on a planted copy missing each NEVER_CANCEL name")
+
+
+def test_never_cancel_jobs_are_excluded(gate):
+    for name in NEVER_CANCEL:
+        require_member(gate, name)
 
 
 def test_control_review_gate_is_not_excluded(gate):

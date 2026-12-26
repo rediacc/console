@@ -1,0 +1,422 @@
+/* The menu "Location and language" (components/PlaceMenu.tsx) in the header bar, the drawer and the footer. The footer
+   sets its own colour tokens (public/styles/main.css), so one set of rules fits both grounds. */
+.place-menu {
+  --place-accent: var(--color-brand-primary);
+
+  position: relative;
+  min-width: 0;
+}
+
+/* The footer stays dark in both themes. */
+.place-menu--footer {
+  --place-accent: var(--color-brand-on-dark);
+}
+
+/* ---- The button */
+.place-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-3);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  transition:
+    color var(--transition-duration-base) var(--ease-standard),
+    background-color var(--transition-duration-base) var(--ease-standard);
+}
+
+.place-trigger:hover,
+.place-trigger[aria-expanded='true'] {
+  color: var(--color-text);
+}
+
+.place-trigger[aria-expanded='true'] {
+  background-color: var(--color-interactive-hover);
+}
+
+.place-trigger:focus-visible {
+  outline: 2px solid var(--place-accent);
+  outline-offset: 2px;
+}
+
+.place-globe,
+.place-trigger-chevron {
+  flex: none;
+}
+
+.place-trigger-chevron {
+  transition: transform var(--transition-duration-base) var(--ease-standard);
+}
+
+.place-trigger[aria-expanded='true'] .place-trigger-chevron {
+  transform: rotate(180deg);
+}
+
+.place-shown {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.place-country {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.place-language {
+  flex: none;
+}
+
+.place-dot {
+  flex: none;
+  width: 3px;
+  height: 3px;
+  margin-inline: var(--space-2);
+  background-color: currentcolor;
+  border-radius: var(--radius-full);
+  opacity: 0.7;
+}
+
+/* Below 74rem the long menus of some languages leave room for the globe alone; the words stay for a screen reader. */
+@media (max-width: 73.99rem) {
+  .place-menu--bar .place-trigger {
+    justify-content: center;
+    width: var(--touch-target-min);
+    padding: 0;
+    color: var(--color-text);
+  }
+
+  .place-menu--bar .place-globe {
+    width: 20px;
+    height: 20px;
+  }
+
+  .place-menu--bar .place-trigger-chevron {
+    display: none;
+  }
+
+  .place-menu--bar .place-shown {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* The bar drops its small controls once the page has scrolled (site-nav.css); an open panel must not go with them. */
+@media (min-width: 64rem) {
+  body[data-nav-collapsed] .nav-right .nav-utility:has(.place-panel) {
+    display: block;
+  }
+}
+
+/* The script that sets this class is the first of the page: without script the plain links stand here instead. */
+html:not(.js-anim) button.place-trigger {
+  display: none;
+}
+
+.place-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.place-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+/* ---- The panel */
+.place-panel:focus {
+  outline: none;
+}
+
+.place-menu--bar .place-panel,
+.place-menu--footer .place-panel {
+  position: absolute;
+  inset-inline-end: 0;
+  z-index: var(--z-popover);
+  width: min(21rem, calc(100vw - var(--space-8)));
+  padding: var(--space-5);
+  text-align: start;
+  background-color: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--place-shadow, 0 12px 32px rgb(0 0 0 / 12%));
+}
+
+:root[data-theme='dark'] .place-panel,
+.footer .place-panel {
+  --place-shadow: 0 12px 32px rgb(0 0 0 / 45%);
+}
+
+.place-menu--bar .place-panel {
+  top: calc(100% + var(--space-2));
+}
+
+.place-menu--footer .place-panel {
+  bottom: calc(100% + var(--space-2));
+}
+
+.place-title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  color: var(--color-text);
+}
+
+.place-fields {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.place-field {
+  min-width: 0;
+}
+
+.place-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-tight);
+  color: var(--color-text-secondary);
+}
+
+.place-control {
+  position: relative;
+}
+
+.place-input {
+  width: 100%;
+  min-height: var(--touch-target-min);
+  padding-block: 0;
+  padding-inline: var(--space-3) var(--space-10);
+  font-family: inherit;
+  /* 16px: below it a phone zooms into the field. */
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  text-align: start;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  caret-color: var(--place-accent);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-duration-base) var(--ease-standard);
+}
+
+.footer .place-input {
+  background-color: transparent;
+}
+
+.place-input::selection {
+  color: var(--color-on-brand);
+  background-color: var(--color-brand-fill);
+}
+
+.place-input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+
+.place-input:hover {
+  border-color: var(--color-text-tertiary);
+}
+
+.place-input:focus-visible,
+.place-control[data-open] .place-input {
+  border-color: var(--place-accent);
+  outline: 1px solid var(--place-accent);
+  outline-offset: 0;
+}
+
+.place-control[data-open] .place-input {
+  cursor: text;
+}
+
+.place-chevron {
+  position: absolute;
+  inset-block-start: calc(var(--touch-target-min) / 2 - 8px);
+  inset-inline-end: var(--space-3);
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.place-control[data-open] .place-chevron {
+  transform: rotate(180deg);
+}
+
+/* ---- The list under a field */
+.place-popup {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + var(--space-1));
+  z-index: 1;
+  overflow: hidden;
+  background-color: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--place-shadow, 0 8px 24px rgb(0 0 0 / 12%));
+}
+
+.place-popup[hidden] {
+  display: none;
+}
+
+/* PlaceField.tsx gives it the side with room, for example up from the button at the end of the page. */
+.place-popup[data-side='up'] {
+  top: auto;
+  bottom: calc(100% + var(--space-1));
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 12%);
+}
+
+/* The drawer scrolls, so its list stands in the flow and pushes the rest down. */
+.place-menu--drawer .place-popup {
+  position: static;
+  margin-top: var(--space-1);
+}
+
+.place-list {
+  position: relative;
+  max-height: min(15.5rem, var(--place-room, 15.5rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-1);
+}
+
+.place-list:empty {
+  display: none;
+}
+
+.place-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-tight);
+  color: var(--color-text);
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.place-option:hover,
+.place-option[data-active] {
+  background-color: var(--color-interactive-hover);
+}
+
+.place-option[aria-selected='true'] {
+  font-weight: var(--font-weight-semibold);
+}
+
+.place-option-note {
+  margin-inline-start: auto;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-secondary);
+}
+
+.place-check {
+  flex: none;
+  color: var(--place-accent);
+}
+
+.place-option-label + .place-check {
+  margin-inline-start: auto;
+}
+
+.place-none {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.place-none:empty {
+  display: none;
+}
+
+.place-wait {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-text);
+}
+
+.place-wait + .place-links {
+  margin-top: var(--space-3);
+}
+
+/* ---- The lines under the fields */
+.place-note,
+.place-stored {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-normal);
+  color: var(--color-text-secondary);
+}
+
+.place-note {
+  margin-top: var(--space-2);
+}
+
+/* ---- The drawer */
+.place-menu--drawer .place-trigger {
+  gap: var(--space-3);
+  max-width: none;
+  color: var(--color-text);
+  border-radius: 0;
+}
+
+.place-menu--drawer .place-shown {
+  flex: 1;
+  flex-wrap: wrap;
+  padding-block: var(--space-2);
+}
+
+/* A long name takes a second line there. */
+.place-menu--drawer .place-country {
+  white-space: normal;
+}
+
+.place-menu--drawer .place-panel {
+  padding: var(--space-4) var(--space-2) var(--space-2);
+}
+
+/* ---- The footer: a button with an edge, since no bar holds it */
+.place-menu--footer .place-trigger {
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.place-menu--footer .place-trigger:hover {
+  border-color: var(--color-text-tertiary);
+}
+
+@media (max-width: 47.99rem) {
+  /* The button starts the line there. */
+  .place-menu--footer .place-panel {
+    inset-inline: 0 auto;
+  }
+}

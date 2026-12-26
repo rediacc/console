@@ -2,7 +2,7 @@
 
 WHAT THIS ADDS TO THE GATE'S OWN `--selftest`. Those controls plant into a TEXT roster and assert which directories a finding accuses; they exercise the judgment through one path. The cases here drive the individual functions directly, at their boundaries and with their arguments out of order, which is where a helper that happens to agree with the roster fixture stops agreeing.
 
-THE MIRROR. `check_agent_session_archival.py` restates `wl_store.AGENT_RESERVED_DIRS` as `RESERVED_MIRROR`, used by its controls alone; the running gate reads the hook's own set. The copy exists so the controls still run on a checkout with no `.claude/`, and the only thing that makes that copy payable is a test comparing the two in BOTH directions, which is the first case below.
+THE MIRROR. `rediacc_ci.quality.agent_session_archival_gate` restates `wl_store.AGENT_RESERVED_DIRS` as `RESERVED_MIRROR`, used by its controls alone; the running gate reads the hook's own set. The copy exists so the controls still run on a checkout with no `.claude/`, and the only thing that makes that copy payable is a test comparing the two in BOTH directions, which is the first case below.
 A mirror nobody compares is a second definition.
 
 THE REST IS THE PURE CORE. `idle_hours`, `due_after_hours`, `classify_due`, `vacuity_reason`, `label_for` and `move_refusal` take data and return data: no git, no filesystem, no clock, so every case is a literal in and a literal out.
@@ -10,6 +10,7 @@ THE REST IS THE PURE CORE. `idle_hours`, `due_after_hours`, `classify_due`, `vac
 
 import ast
 import dataclasses
+import importlib
 import pathlib
 import sys
 from typing import TypedDict, Unpack
@@ -23,17 +24,13 @@ HOOKS = paths.hooks_stop_dir()
 GATE_DIR = paths.quality_dir()
 
 NOW = 1_758_500_000.0
+DAY = 86400.0
 HOUR = ASA.SECONDS_PER_HOUR
 
 
 def _gate_module():
-    """`check_agent_session_archival` imported as a MODULE, for its mirror and its fixtures.
-
-    The entry point is a flat script rather than a package member, so it is reached by the same sys.path hop every other gate test in this package uses. Imported for its constants only; nothing here calls `main`.
-    """
-    paths.on_sys_path(GATE_DIR)
-    paths.on_sys_path(paths.ci_dir())
-    return pytest.importorskip("check_agent_session_archival")
+    """`rediacc_ci.quality.agent_session_archival_gate` imported as a MODULE, for its mirror and its fixtures. Nothing here calls `main`."""
+    return importlib.import_module("rediacc_ci.quality.agent_session_archival_gate")
 
 
 def _sessions(*pairs: tuple[str, float, bool]) -> list[ASA.Session]:
@@ -302,7 +299,7 @@ def test_the_gate_entry_point_is_importable_and_its_floor_is_met():
     gate = _gate_module()
     assert gate.CONTROL_FLOOR >= 20
     assert gate.selftest() == 0
-    assert sys.modules["check_agent_session_archival"] is gate
+    assert sys.modules["rediacc_ci.quality.agent_session_archival_gate"] is gate
 
 
 def test_a_worklist_publication_does_not_hold_a_review_directory():
@@ -321,3 +318,259 @@ def test_a_hand_written_doc_opening_with_the_publish_marker_still_holds_a_review
         "docs/forged.md": ASA.PUBLISH_MARKER + " -->\nsee agent/reviews/0101-9/clean.jsonl\n",
     }
     assert ASA.citers_of(texts, ["0101-9"]) == {"docs/forged.md": ["agent/reviews/0101-9/"]}
+
+
+def _prune_setup(monkeypatch, tmp_path, files: dict[str, bytes]):
+    """A prune of one due review directory (`0101-9`) over a tracked tree of `files`."""
+    gate = _gate_module()
+    for rel, data in files.items():
+        target = tmp_path / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    monkeypatch.setattr(gate.gitx, "ls_files", lambda *_a, **_k: sorted(files))
+    monkeypatch.setattr(gate, "_review_dirs", lambda _root: [ASA.ReviewDir("0101-9", 0.0)])
+    monkeypatch.setattr(gate, "_current_branch", lambda _root: "0202-1")
+    monkeypatch.setattr(ASA, "retention_days", lambda _root: 1.0)
+    return gate
+
+
+def test_prune_refuses_when_a_ledger_or_shell_file_cites_the_directory(
+    monkeypatch, tmp_path, capsys
+):
+    """The scan reads every tracked text file, not only a fixed extension list (review fb629e93.2)."""
+    for rel in ("scripts/run.sh", "cfg/a.toml", "agent/plans/PLAN-x.md"):
+        gate = _prune_setup(
+            monkeypatch,
+            tmp_path,
+            {
+                "agent/reviews/0101-9/clean.jsonl": b"{}\n",
+                rel: b"see agent/reviews/0101-9/clean.jsonl\n",
+            },
+        )
+        assert gate.prune_reviews(tmp_path, write=True) == 1
+        assert (tmp_path / "agent/reviews/0101-9").exists()
+        assert rel in capsys.readouterr().err
+
+
+def test_an_append_only_record_or_the_pytest_trace_table_does_not_hold_the_prune(
+    monkeypatch, tmp_path
+):
+    """A ledger, a worklist event log or a lesson queue (`*.jsonl`) is append-only and can never drop a citation, and the pytest trace table is regenerated from the tree, so neither holds the prune: git history keeps every file they cite. Before this rule the tip deadlocked on the review directory of branch 1104-1 (2026-12-16)."""
+    gate = _prune_setup(
+        monkeypatch,
+        tmp_path,
+        {
+            "agent/reviews/0101-9/clean.jsonl": b"{}\n",
+            "agent/ledgers/effort-outcomes.jsonl": b'{"e": "agent/reviews/0101-9/clean.jsonl"}\n',
+            "agent/worklist/s.jsonl": b'{"t": "see agent/reviews/0101-9/x.md"}\n',
+            ".ci/policy/pytest-impact.json": b'{"reads": {"t.py": ["agent/reviews/0101-9/x.md"]}}\n',
+        },
+    )
+    assert gate.prune_reviews(tmp_path, write=True) == 0
+    assert not (tmp_path / "agent/reviews/0101-9").exists()
+
+
+def test_a_record_exemption_is_by_named_path_not_by_suffix_or_content():
+    """Only the named append-only record paths and the one generated table are records (review 831ad345.2): a `.json` beside the trace table, a `.jsonl.md`, and a `.jsonl` golden or fixture outside those paths still hold."""
+    cite = "agent/reviews/0101-9/x.md"
+    texts = {
+        ".ci/policy/other.json": cite,
+        "docs/a.jsonl.md": cite,
+        ".claude/rediacc_hooks/tests/goldens/g.jsonl": cite,
+        "agent/ledgers/sub/a.jsonl": cite,
+        "agent/ledgers/a.jsonl": cite,
+        "agent/worklist/s.jsonl": cite,
+        "agent/reggate/b.jsonl": cite,
+        "agent/d778be9d/lessons/e20261203/pending.jsonl": cite,
+        ".ci/policy/pytest-impact.json": cite,
+    }
+    assert sorted(ASA.citers_of(texts, ["0101-9"])) == [
+        ".ci/policy/other.json",
+        ".claude/rediacc_hooks/tests/goldens/g.jsonl",
+        "agent/ledgers/sub/a.jsonl",
+        "docs/a.jsonl.md",
+    ]
+
+
+def test_the_check_holds_a_code_cited_due_directory_instead_of_demanding_a_refused_prune(
+    monkeypatch, tmp_path
+):
+    """S2 named `--prune-reviews --write` while the prune refused the same directory, so the tree could never go green. A directory still cited by code or docs is held, named with its citers; it is not a finding."""
+    gate = _prune_setup(
+        monkeypatch,
+        tmp_path,
+        {
+            "agent/reviews/0101-9/clean.jsonl": b"{}\n",
+            "tools/t.py": b"PATH = 'agent/reviews/0101-9/clean.jsonl'\n",
+        },
+    )
+    monkeypatch.setattr(
+        gate, "_review_dirs", lambda _root: [ASA.ReviewDir("0101-9", NOW - 2 * DAY)]
+    )
+    found, held = gate._s2(tmp_path, NOW)
+    assert found == []
+    assert len(held) == 1
+    assert "agent/reviews/0101-9/" in held[0]
+    assert "tools/t.py" in held[0]
+
+
+def _run_world(monkeypatch, tmp_path, merged_days_ago: float):
+    """`run()` over one live session and one review directory merged `merged_days_ago`, cited by a tracked code file."""
+    gate = _prune_setup(
+        monkeypatch,
+        tmp_path,
+        {
+            "agent/reviews/0101-9/clean.jsonl": b"{}\n",
+            "tools/t.py": b"PATH = 'agent/reviews/0101-9/clean.jsonl'\n",
+        },
+    )
+    monkeypatch.setattr(
+        gate, "_review_dirs", lambda _root: [ASA.ReviewDir("0101-9", NOW - merged_days_ago * DAY)]
+    )
+    monkeypatch.setattr(gate, "_gather", lambda _root: (_sessions(("a", 1.0, False)), 0))
+    monkeypatch.setattr(gate, "_refuse_vacuity", lambda _root, _sessions: None)
+    monkeypatch.setattr(gate, "_archive_labels", lambda _root: 0)
+    monkeypatch.setattr(gate.time, "time", lambda: NOW)
+    return gate
+
+
+def test_run_exits_0_for_a_held_directory_inside_the_hold_grace(monkeypatch, tmp_path, capsys):
+    """Retention 1 day: merged 2 days ago is due and cited, so held; the run exits 0 and names the citer and the day it reds."""
+    gate = _run_world(monkeypatch, tmp_path, 2.0)
+    assert gate.run(tmp_path, 14.0) == 0
+    out = capsys.readouterr().out
+    assert "S2-held agent/reviews/0101-9/" in out
+    assert "tools/t.py" in out
+
+
+def test_run_exits_1_once_the_hold_grace_has_passed(monkeypatch, tmp_path, capsys):
+    """The hold is bounded (review 831ad345.1): past retention plus HOLD_GRACE_DAYS the citation no longer holds, and S2 reds naming the citer to re-point."""
+    gate = _run_world(monkeypatch, tmp_path, 1.0 + ASA.HOLD_GRACE_DAYS + 0.5)
+    assert gate.run(tmp_path, 14.0) == 1
+    err = capsys.readouterr().err
+    assert "S2 agent/reviews/0101-9/" in err
+    assert "tools/t.py" in err
+
+
+def test_the_check_still_reds_a_due_directory_only_records_cite(monkeypatch, tmp_path):
+    """The control: with only an append-only record citing it the prune would succeed, so S2 stays a finding naming the prune."""
+    gate = _prune_setup(
+        monkeypatch,
+        tmp_path,
+        {
+            "agent/reviews/0101-9/clean.jsonl": b"{}\n",
+            "agent/ledgers/x.jsonl": b'{"e": "agent/reviews/0101-9/"}\n',
+        },
+    )
+    found, held = gate._s2(tmp_path, NOW)
+    assert held == []
+    assert [f.code for f in found] == ["S2"]
+    assert "--prune-reviews --write" in found[0].message
+
+
+def test_an_unreadable_file_holds_nothing_and_the_finding_stands(monkeypatch, tmp_path):
+    """A citer that cannot be read cannot prove a hold, so S2 stays red and the prune names the unreadable file."""
+    gate = _prune_setup(monkeypatch, tmp_path, {"agent/reviews/0101-9/clean.jsonl": b"{}\n"})
+    (tmp_path / "locked.txt").write_text("agent/reviews/0101-9/\n", encoding="utf-8")
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools/t.py").write_text("'agent/reviews/0101-9/'\n", encoding="utf-8")
+    monkeypatch.setattr(gate.gitx, "ls_files", lambda *_a, **_k: ["locked.txt", "tools/t.py"])
+    real = pathlib.Path.read_bytes
+
+    def refuse(self):
+        if self.name == "locked.txt":
+            raise PermissionError(13, "denied")
+        return real(self)
+
+    monkeypatch.setattr(pathlib.Path, "read_bytes", refuse)
+    found, held = gate._s2(tmp_path, NOW)
+    assert held == []
+    assert [f.code for f in found] == ["S2"]
+
+
+def test_prune_ignores_a_binary_file_and_deletes_an_uncited_directory(
+    monkeypatch, tmp_path, capsys
+):
+    gate = _prune_setup(
+        monkeypatch,
+        tmp_path,
+        {"agent/reviews/0101-9/clean.jsonl": b"{}\n", "img.bin": b"\0agent/reviews/0101-9/"},
+    )
+    assert gate.prune_reviews(tmp_path, write=True) == 0
+    assert not (tmp_path / "agent/reviews/0101-9").exists()
+    assert "deleted 1 director" in capsys.readouterr().out
+
+
+def test_prune_does_not_report_a_directory_that_would_not_delete(monkeypatch, tmp_path, capsys):
+    """rmtree(ignore_errors=True) hides a failed delete; the survivor is named and the run is rc 1 (review fb629e93.1)."""
+    gate = _prune_setup(monkeypatch, tmp_path, {"agent/reviews/0101-9/clean.jsonl": b"{}\n"})
+    monkeypatch.setattr(gate.shutil, "rmtree", lambda *_a, **_k: None)
+    assert gate.prune_reviews(tmp_path, write=True) == 1
+    out = capsys.readouterr()
+    assert "could not delete agent/reviews/0101-9/" in out.err
+    assert "deleted" not in out.out
+
+
+def test_prune_refuses_when_a_tracked_file_cannot_be_read(monkeypatch, tmp_path, capsys):
+    """An unreadable file may hold a citer, so it holds the prune and is named (review ac8e280b.1)."""
+    gate = _prune_setup(monkeypatch, tmp_path, {"agent/reviews/0101-9/clean.jsonl": b"{}\n"})
+    (tmp_path / "locked.txt").write_text("agent/reviews/0101-9/\n", encoding="utf-8")
+    (tmp_path / "dir-or-link").mkdir()
+    monkeypatch.setattr(gate.gitx, "ls_files", lambda *_a, **_k: ["locked.txt", "dir-or-link"])
+    real = pathlib.Path.read_bytes
+
+    def refuse(self):
+        if self.name == "locked.txt":
+            raise PermissionError(13, "denied")
+        return real(self)
+
+    monkeypatch.setattr(pathlib.Path, "read_bytes", refuse)
+    assert gate.prune_reviews(tmp_path, write=True) == 1
+    assert (tmp_path / "agent/reviews/0101-9").exists()
+    err = capsys.readouterr().err
+    assert "locked.txt" in err
+    assert "dir-or-link" not in err
+
+
+# --------------------------------------------------------------------------- `--status` names the review directories due within 48 hours (R20261117.7).
+
+
+def _status_world(monkeypatch, dirs):
+    gate = _gate_module()
+    monkeypatch.setattr(gate, "_gather", lambda _root: (_sessions(("a", 1.0, False)), 0))
+    monkeypatch.setattr(gate, "_refuse_vacuity", lambda _root, _sessions: None)
+    monkeypatch.setattr(gate, "_review_dirs", lambda _root: dirs)
+    monkeypatch.setattr(gate, "_current_branch", lambda _root: "work")
+    monkeypatch.setattr(ASA, "retention_days", lambda _root: 14.0)
+    monkeypatch.setattr(gate.time, "time", lambda: NOW)
+    return gate
+
+
+def test_status_prints_the_review_directory_due_in_36_hours(monkeypatch, tmp_path, capsys):
+    day = ASA.SECONDS_PER_DAY
+    gate = _status_world(monkeypatch, [ASA.ReviewDir("old-pr", NOW - 12.5 * day)])
+    assert gate.status(tmp_path, 14.0) == 0
+    out = capsys.readouterr().out
+    assert "DUE SOON  agent/reviews/old-pr/ merged 12.5 days ago, due in 36.0 h" in out
+    assert "1 review directory due within 48 h" in out
+
+
+def test_status_names_no_directory_already_due_or_not_yet_near(monkeypatch, tmp_path, capsys):
+    day = ASA.SECONDS_PER_DAY
+    dirs = [ASA.ReviewDir("past", NOW - 14.1 * day), ASA.ReviewDir("young", NOW - 3 * day)]
+    gate = _status_world(monkeypatch, dirs)
+    assert gate.status(tmp_path, 14.0) == 0
+    out = capsys.readouterr().out
+    assert "DUE SOON" not in out
+    assert "0 review directories due within 48 h" in out
+
+
+def test_status_stays_exit_0_when_the_merge_dates_cannot_be_read(monkeypatch, tmp_path, capsys):
+    gate = _status_world(monkeypatch, [])
+
+    def refuse(_root):
+        raise gate.CannotRunError("no gh")
+
+    monkeypatch.setattr(gate, "_review_dirs", refuse)
+    assert gate.status(tmp_path, 14.0) == 0
+    assert "not read (no gh)" in capsys.readouterr().out

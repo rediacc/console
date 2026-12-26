@@ -100,6 +100,7 @@ the file nor a reachable blob.
 from __future__ import annotations
 
 import contextlib
+import functools
 import hashlib
 import importlib
 import json
@@ -109,8 +110,10 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from typing import Any
 
+import wl_common
 import wl_core as C
 import wl_plandeps as PD
 import wl_planfid as PFID
@@ -416,16 +419,17 @@ _CITATION_GATE: list = []
 
 
 def _citation_gate():
-    """The `check_plan_citations.py` module, loaded once by file. Raises RecordError when it cannot be loaded.
+    """The `rediacc_ci.quality.plan_citations` module, imported once. Raises RecordError when it cannot be loaded.
 
     THE GATE'S OWN EXTRACTOR AND RESOLVER, imported rather than re-derived: `citations()` knows which tokens are pointers (fenced hex, digests, agent ids and fingerprints are not) and `unresolved()` knows what each kind has to land on. A second copy here would be a second opinion about what a dead citation is, which is how a bare `run.ts:352` reached a plan and only the gate caught it. Loaded lazily because the gate itself imports this module.
     """
     if _CITATION_GATE:
         return _CITATION_GATE[0]
+    import importlib
     import importlib.util
 
-    qdir = pathlib.Path(__file__).resolve().parents[3] / ".ci" / "scripts" / "quality"
-    gate = qdir / "check_plan_citations.py"
+    cidir = pathlib.Path(__file__).resolve().parents[3] / ".ci"
+    gate = cidir / "rediacc_ci" / "quality" / "plan_citations.py"
     if not gate.is_file():
         raise RecordError(
             "cannot resolve citations: %s is missing, and a line written without that check "
@@ -437,19 +441,12 @@ def _citation_gate():
         raise RecordError("cannot load %s" % hop)
     syspath = importlib.util.module_from_spec(hop_spec)
     hop_spec.loader.exec_module(syspath)
-    inserted = syspath.on_sys_path(str(qdir))
+    # `.ci` stays on sys.path: the gate imports more of `rediacc_ci` lazily, after this returns.
+    syspath.on_sys_path(str(cidir))
     try:
-        spec = importlib.util.spec_from_file_location("_check_plan_citations_for_planrec", gate)
-        if spec is None or spec.loader is None:
-            raise RecordError("cannot load %s" % gate)
-        mod = importlib.util.module_from_spec(spec)
-        try:
-            spec.loader.exec_module(mod)
-        except (SystemExit, ImportError) as exc:
-            raise RecordError("cannot load %s: %s" % (gate, exc)) from exc
-    finally:
-        if inserted and str(qdir) in sys.path:
-            sys.path.remove(str(qdir))
+        mod = importlib.import_module("rediacc_ci.quality.plan_citations")
+    except (SystemExit, ImportError) as exc:
+        raise RecordError("cannot load %s: %s" % (gate, exc)) from exc
     _CITATION_GATE.append(mod)
     return mod
 
@@ -519,7 +516,10 @@ _FLAT_LEGACY_RE = re.compile(r"^agent/PLAN-(.+)\.md$")
 def _package_scripts(root) -> dict:
     try:
         data = json.loads((pathlib.Path(root) / "package.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        wl_common.name_failure("wl_planrec._package_scripts", exc, "package.json")
         return {}
     s = data.get("scripts")
     return s if isinstance(s, dict) else {}
@@ -528,7 +528,10 @@ def _package_scripts(root) -> dict:
 def _trap_ids(root) -> set:
     try:
         text = (pathlib.Path(root) / TRAPS_REL).read_text(encoding="utf-8", errors="replace")
-    except OSError:
+    except FileNotFoundError:
+        return set()
+    except OSError as exc:
+        wl_common.name_failure("wl_planrec._trap_ids", exc, TRAPS_REL)
         return set()
     return set(re.findall(r"^Trap-Id:[ \t]*(\S+)[ \t]*$", text, re.MULTILINE))
 
@@ -634,9 +637,31 @@ def resolve(root, kind, token):
         return CK.citation_state(root, token)
     if kind == "gate":
         scripts = _package_scripts(root)
-        if not scripts:
-            return False, "package.json has no scripts block to check against"
-        return (token in scripts), ("package.json scripts" if token in scripts else "no such gate")
+        if token in scripts:
+            return True, "package.json scripts"
+        # A gate the runner runs directly (no npm key, e.g. check:ci-gen-gates) is real when the lock registers it with `gate: true`, with or without a scripts block.
+        lock = pathlib.Path(root) / "scripts/ci-runner/gates.lock.json"
+        try:
+            data = json.loads(lock.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            if not scripts:
+                return (
+                    False,
+                    "package.json has no scripts block to check against, and %s could not be read (%s)"
+                    % (
+                        lock.name,
+                        exc,
+                    ),
+                )
+            return False, "no such package.json script, and %s could not be read (%s)" % (
+                lock.name,
+                exc,
+            )
+        rows = data if isinstance(data, list) else []
+        row = next((r for r in rows if isinstance(r, dict) and r.get("id") == token), None)
+        if row is not None and row.get("gate") is True:
+            return True, "gates.lock.json gate"
+        return False, "no such gate"
     if kind == "plan":
         # A BARE SLUG IS TRIED IN EVERY FOLDER, deepest first, because a closed plan lives under `agent/plans/_done/` and the slug in a citation does not say so. A full path is taken as written: the stub left at a moved plan's old path used to be a real file, so the legacy spelling resolved there and the citation kept its meaning rather than silently following the move.
         if token.startswith("agent/"):
@@ -956,8 +981,10 @@ def ledger_history(root, ledger_rel=LEDGER_REL):
     # One request for every version the walk below reads, in a partial clone (`wl_review.prefetch_diff_blobs`).
     importlib.import_module("wl_review").prefetch_diff_blobs(root, "HEAD", ledger_rel)
     log = _git_out(root, "log", "--reverse", "--format=%H", "--", ledger_rel)
-    for sha in (log or "").split():
-        raw = _git_out(root, "show", "%s:%s" % (sha, ledger_rel))
+    shas = (log or "").split()
+    for sha, raw in zip(
+        shas, _batch_blobs(root, ["%s:%s" % (s, ledger_rel) for s in shas]), strict=True
+    ):
         if not raw:
             continue
         try:
@@ -966,6 +993,59 @@ def ledger_history(root, ledger_rel=LEDGER_REL):
             # A commit whose ledger does not parse is SKIPPED, not fatal: the walk is looking for the first commit that attests a sig, and an unparseable intermediate cannot attest anything.
             continue
     return out
+
+
+# How long the one-by-one reads may take together after a batch that stopped early: a git that hangs must not hold the caller for every version.
+ONE_BY_ONE_S = 60
+
+
+def _batch_blobs(root, names):
+    """The bytes of each object in `names` (`<sha>:<path>`), in order, from one `git cat-file --batch`; None for a name that resolves to nothing. One process per version was 1,544 processes and a quarter of check:ci-plan-implementation's local run on 2026-12-24. What a git that fails or stops early did not print is asked for one by one, so one bad answer costs one version and not the whole history."""
+    out: list[bytes | None] = []
+    if names:
+        try:
+            r = subprocess.run(
+                ["git", "-C", str(root), "cat-file", "--batch"],
+                input=("\n".join(names) + "\n").encode("utf-8"),
+                capture_output=True,
+                timeout=300,
+                check=False,
+            )
+            data = r.stdout
+        except (OSError, subprocess.SubprocessError):
+            data = b""
+        pos = 0
+        while pos < len(data) and len(out) < len(names):
+            eol = data.find(b"\n", pos)
+            if eol < 0:
+                break
+            head = data[pos:eol].split()
+            pos = eol + 1
+            # `<oid> <type> <size>` precedes a body; a name git cannot resolve prints one `<name> missing` line and no body.
+            if len(head) == 3 and head[2].isdigit():
+                size = int(head[2])
+                out.append(data[pos : pos + size])
+                pos += size + 1
+            else:
+                out.append(None)
+    until = time.monotonic() + ONE_BY_ONE_S
+    return out + [
+        _one_blob(root, name) if time.monotonic() < until else None for name in names[len(out) :]
+    ]
+
+
+def _one_blob(root, name):
+    """The bytes of one object, or None."""
+    try:
+        r = subprocess.run(
+            ["git", "-C", str(root), "cat-file", "blob", name],
+            capture_output=True,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout if r.returncode == 0 else None
 
 
 def ledger_at(root, commit, ledger_rel=LEDGER_REL):
@@ -1479,11 +1559,14 @@ def why_index(root):
     """{path: [record, ...]} read back out of `agent/INDEX.md`. ONE file read.
 
     Returns {} for an absent file, an index with no edge section, or an
-    unreadable one. The three are indistinguishable HERE on purpose -- the distinction that matters to a caller is "is there an index at all", which `why_lines` answers separately by asking whether the file exists.
+    unreadable one (the last is also named once on stderr, so a blind read is not taken for a quiet one). The three are indistinguishable in the return on purpose -- the distinction that matters to a caller is "is there an index at all", which `why_lines` answers separately by asking whether the file exists.
     """
     try:
         text = (pathlib.Path(root) / INDEX_REL).read_text(encoding="utf-8", errors="replace")
-    except OSError:
+    except FileNotFoundError:
+        return {}
+    except OSError as exc:
+        wl_common.name_failure("wl_planrec.why_index", exc, INDEX_REL)
         return {}
     cut = text.find(EDGE_SECTION)
     if cut < 0:
@@ -1709,7 +1792,7 @@ def is_dirty(root, rel):
     A dirty path is REFUSED, and the reason is the blob. `git hash-object` hashes the bytes on disk, so compacting a dirty file would mint a pointer to content that exists in no commit and, once the file is overwritten by the record, in no working tree either. The text would be gone. This is the one refusal in this module that protects against data loss rather than against a wrong
     claim.
     """
-    return bool(_git_out(root, "status", "--porcelain", "--", rel).strip())
+    return bool(_git_out(root, "--no-optional-locks", "status", "--porcelain", "--", rel).strip())
 
 
 # --------------------------------------------------------------------------- The model call. ONE bounded `claude -p`, in wl_shapedup.ask's shape.
@@ -2177,7 +2260,9 @@ def dirty_paths(root, under="agent"):
     A RENAME reports `R old -> new`, and it is the NEW path that is dirty.
     """
     out = set()
-    for ln in (_git_raw(root, "status", "--porcelain", "--", under) or "").splitlines():
+    for ln in (
+        _git_raw(root, "--no-optional-locks", "status", "--porcelain", "--", under) or ""
+    ).splitlines():
         if len(ln) <= 3:
             continue
         rel = ln[3:]
@@ -2250,7 +2335,7 @@ def records(root, plan_records):
 #
 # Ticking in place can satisfy neither. Writing the ledger makes `abandoned` a provable lie (R4's second direction fires immediately); not writing it makes
 # A0 red instead. And `done=<commit>` cannot name the commit that will carry the
-# tick, because that commit does not exist while the file is being written, and nothing here commits. The state is genuinely unrepresentable, so the verb says so and hands over the sequence that IS representable: revive, tick the plan, commit, compact again. That is the same sequence block-compacted-plan-edit.sh prints, which is not a coincidence -- both are the same constraint
+# tick, because that commit does not exist while the file is being written, and nothing here commits. The state is genuinely unrepresentable, so the verb says so and hands over the sequence that IS representable: revive, tick the plan, commit, compact again. That is the same sequence block_compacted_plan_edit.py prints, which is not a coincidence -- both are the same constraint
 # seen from two sides.
 
 #: How the evidence is spelled into the plan. Four spaces and no bullet, so
@@ -2332,6 +2417,21 @@ TICK_EVIDENCE_MAX = int(os.environ.get("WORKLIST_TICK_EVIDENCE_MAX", "300"))
 
 
 def open_boxes(text):
+    """`_open_boxes(text)`, scanned once per process and text (a pure function of the plan body); each caller gets its own list of the shared rows."""
+    return list(_boxes_kept(text, False, PF.plan_boxes))
+
+
+def done_boxes(text):
+    """`_done_boxes(text)`, kept the way `open_boxes` is."""
+    return list(_boxes_kept(text, True, PF.plan_boxes))
+
+
+@functools.lru_cache(maxsize=1024)
+def _boxes_kept(text, done, _parser):
+    return tuple(_done_boxes(text) if done else _open_boxes(text))
+
+
+def _open_boxes(text):
     """[(line_index, line, body, sig)] for every OPEN box the real parser resolves.
 
     The line index is what makes the flip surgical: the replacement rewrites one line at one offset and leaves every other byte of the plan alone, so a plan that happens to contain the same sentence twice cannot have the wrong copy edited.
@@ -2349,7 +2449,7 @@ def open_boxes(text):
     return out
 
 
-def done_boxes(text):
+def _done_boxes(text):
     """[(line_index, line, body, sig)] for every DONE box the real parser resolves.
 
     `open_boxes`'s mirror image, and it exists for the late-record writers (`plan_investigate(retro=True)`, `retro_evidence_text`), whose whole subject is a box that is ALREADY `[x]`. Written as a separate function rather than as a flag on `open_boxes`, because a flag would let a mistyped argument hand the tick verbs a done box, and the two verbs must never be able to reach each other's set.
@@ -2459,6 +2559,116 @@ def merge_ledger(doc, rel, row):
     return out
 
 
+#: The header fields `--plan-new` demands before it registers a plan (agent/plans/PLAN-plan-verbs.md T14), in the order its refusal names them.
+PLAN_NEW_FIELDS = ("Status", "Owner", "First-Seen", "Depends-On", "Priority", "Concurrency", "Owns")
+PLAN_NEW_RE = re.compile(r"^agent/plans/PLAN-[A-Za-z0-9._-]+\.md$")
+PLAN_NEW_LIST_HEADER = (
+    "plans under agent/plans/ that --plan-new can register (no box-ledger row yet):"
+)
+
+
+def _plain_value(value):
+    """A FieldSpec parse for the three fields read as plain text (Status, Owner, First-Seen): any non-empty value."""
+    v = (value or "").strip()
+    return v, ([] if v else ["the value is empty"])
+
+
+def _plan_new_specs():
+    plain = {
+        name: PD.FieldSpec(name, PD.X_HEADER_LINES, _plain_value)
+        for name in ("Status", "Owner", "First-Seen")
+    }
+    typed = {name: PD.FIELD_SPECS[name] for name in PLAN_NEW_FIELDS if name in PD.FIELD_SPECS}
+    return {name: plain.get(name) or typed[name] for name in PLAN_NEW_FIELDS}
+
+
+def _read_ledger(root):
+    try:
+        doc = json.loads((pathlib.Path(root) / LEDGER_REL).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise RecordError("cannot read %s (%s)" % (LEDGER_REL, exc)) from exc
+    return doc if isinstance(doc, dict) else {}
+
+
+def _shape_findings(text, rel):
+    """(SHAPE_SINCE, findings) from `rediacc_ci.quality.plan_groups.plan_shape_findings`, the gate's own rule, so a plan the gate refuses is refused at registration. An unloadable gate raises RecordError rather than admitting the plan unread."""
+    try:
+        import wl_gh
+
+        groups = wl_gh.import_ci("rediacc_ci.quality.plan_groups")
+    except ImportError as exc:
+        raise RecordError("cannot read the plan-shape rule (%s)" % exc) from exc
+    return groups.SHAPE_SINCE, groups.plan_shape_findings(text, rel.rsplit("/", 1)[-1])
+
+
+def plan_new(root, rel):
+    """(ledger_doc, row) for registering ONE new plan. Raises RecordError. WRITES NOTHING.
+
+    Refused, before anything is touched: a path that is not `agent/plans/PLAN-<slug>.md` or is missing, a header without every PLAN_NEW_FIELDS field (or one whose value does not parse), a plan with no box, and a plan the ledger already carries (that one is `--plan-tick`'s). The caller stages the file, writes the ledger and refreshes the index in that order; the row is computed here through `ledger_row`, the same function every surgical ledger write uses.
+    """
+    rel = str(rel or "").strip()
+    if not PLAN_NEW_RE.match(rel):
+        raise RecordError(
+            "%r is not a plan path under agent/plans/: --plan-new registers a new live plan, "
+            "spelled agent/plans/PLAN-<slug>.md" % rel
+        )
+    p = pathlib.Path(root) / rel
+    if not p.is_file():
+        raise RecordError("%s does not exist" % rel)
+    text = p.read_text(encoding="utf-8", errors="replace")
+    if is_record(text):
+        raise RecordError("%s is a COMPACTED RECORD, not a new plan" % rel)
+    header = PD.parse_header(text, _plan_new_specs())
+    problems = []
+    for name in PLAN_NEW_FIELDS:
+        field = header.get(name)
+        if field is None:
+            problems.append("  %s: missing" % name)
+        elif field.errors:
+            problems.append("  %s: %s" % (name, "; ".join(str(e) for e in field.errors)))
+    problems += ["  %s: %s" % (name, why) for name, why in header.errors]
+    if problems:
+        raise RecordError(
+            "%s cannot be registered; its header needs every one of %s:\n%s"
+            % (rel, ", ".join(PLAN_NEW_FIELDS), "\n".join(problems))
+        )
+    open_t, done_t = PF.plan_boxes(text)
+    if not open_t and not done_t:
+        raise RecordError(
+            "%s has no box: a plan is registered by its boxes, so write its `- [ ]` tasks first"
+            % rel
+        )
+    since, findings = _shape_findings(text, rel)
+    if findings:
+        raise RecordError(
+            "%s breaks the plan shape (a plan first seen on or after %s needs it):\n%s\n"
+            "Give the plan `### Phase` headings and each phase one [wire] box or a `Wire: none -- <reason>` line, then register it again."
+            % (rel, since, "\n".join("  " + f for f in findings))
+        )
+    doc = _read_ledger(root)
+    if rel in (doc.get("plans") or {}):
+        raise RecordError(
+            "%s already has a row in %s, so it is not new. A box change goes through "
+            "`worklist.py --plan-tick <me> %s <box> <evidence> --write`." % (rel, LEDGER_REL, rel)
+        )
+    row = ledger_row(root, rel, text)
+    return merge_ledger(doc, rel, row), row
+
+
+def plan_new_candidates(root):
+    """Every top-level plan under agent/plans/ the ledger has no row for, name-sorted. The listing `--plan-new <me>` prints."""
+    try:
+        known = set(_read_ledger(root).get("plans") or {})
+    except RecordError:
+        known = set()
+    folder = pathlib.Path(root) / "agent" / "plans"
+    try:
+        names = sorted(f.name for f in folder.glob("PLAN-*.md") if f.is_file())
+    except OSError:
+        return []
+    return [r for r in ("agent/plans/%s" % n for n in names) if r not in known]
+
+
 TICKABLE_HEADER = "open boxes that --plan-tick can flip in place (records are excluded):"
 
 
@@ -2561,12 +2771,33 @@ def _investigation_identity(rec):
     return json.dumps({k: v for k, v in rec.items() if k != "at"}, sort_keys=True)
 
 
+# ONE LEDGER READ PER PROCESS (agent/plans/PLAN-tooling-code-reduction.md D7). The ledger is about 3 MB and a Stop run decoded it once per reader (wl_claimcheck, wl_plandeps, wl_planpreflight, this module). The parsed rows are memoized on the file's (path, inode, mtime_ns, size), the same key discipline as wl_store's SP1 fold memo: an append moves the
+# size, so a write between two reads is re-read (the control in test_wl_data_hotpath.py), and a stat that races a write stores newer bytes under the older key, which costs one extra read later. The key cannot see an in-place rewrite of the same size inside one mtime tick (a coarse-mtime filesystem), which the append-only ledger never does. WORKLIST_READ_MEMO=off, the one switch for every read memo, turns it off. A failed read is never remembered.
+INVESTIGATION_MEMO_STATS = {"hit": 0, "miss": 0}
+_INVESTIGATION_MEMO: dict[tuple, list] = {}
+
+
 def read_investigations(root):
     """[row] from the ledger, oldest first. [] when it does not exist.
 
     NEVER RAISES on a malformed line: the ledger is append-only and two writers under one flock cannot tear a line, but a hand-edit could, and one bad line must not make every row after it invisible. A skipped line is a row that cannot testify, which fails CLOSED here -- the tick it would have licensed is refused for want of a row rather than allowed for want of a reader.
+
+    SERVED FROM THE MEMO above when the file has not moved; each call gets its own list of its own top-level row dicts, so a caller setting a key on a row cannot change what the next caller reads. Nested lists and dicts inside a row are shared with the memo and stay read-only for callers.
     """
     path = investigation_path(root)
+    key = None
+    if C.read_memo_on():
+        try:
+            st = os.stat(path)
+        except OSError:
+            st = None
+        if st is not None:
+            key = (str(path), st.st_ino, st.st_mtime_ns, st.st_size)
+            cached = _INVESTIGATION_MEMO.get(key)
+            if cached is not None:
+                INVESTIGATION_MEMO_STATS["hit"] += 1
+                return [dict(r) for r in cached]
+    INVESTIGATION_MEMO_STATS["miss"] += 1
     out: list[Any] = []
     try:
         raw = path.read_text(encoding="utf-8", errors="replace")
@@ -2582,6 +2813,11 @@ def read_investigations(root):
             continue
         if isinstance(rec, dict):
             out.append(rec)
+    if key is not None:
+        if len(_INVESTIGATION_MEMO) >= 4:
+            _INVESTIGATION_MEMO.clear()
+        _INVESTIGATION_MEMO[key] = out
+        return [dict(r) for r in out]
     return out
 
 
@@ -2980,10 +3216,12 @@ def clause2_falsifiable(root, row, evidence):
     return ""
 
 
-def plan_tick(root, rel, selector, evidence, me, now=None):
+def plan_tick(root, rel, selector, evidence, me, now=None, inv_row=None):
     """(new_plan_text, new_ledger_doc, note) for one tick. Raises RecordError.
 
-    Writes NOTHING. The caller writes both files, so a refusal on the second cannot leave the first half-applied.
+    Writes NOTHING. The caller writes the plan and the ledger (and, with `inv_row`, appends the investigation row first), so a refusal here cannot leave any of them half-applied.
+
+    `inv_row` is an investigation row built in the same call (`--plan-tick ... --investigate present`, agent/plans/PLAN-plan-verbs.md T15) and not yet appended; given, it stands in for the ledger lookup, and the caller appends it only after this returns.
     """
     root = pathlib.Path(root)
     p = root / rel
@@ -3025,11 +3263,30 @@ def plan_tick(root, rel, selector, evidence, me, now=None):
         raise RecordError("%s has no open boxes to tick (%d already ticked)." % (rel, len(done_t)))
     i, line, body, sig = select_box(boxes, selector)
 
+    # ---- NOT WHILE ITS WORK WAITS IN A LEASE (operator ruling R4 of 2026-12-08, worklist #634790e4). A box IN-FLIGHT in a lease holding unlanded commits closes when that lease lands, whose ticks step ticks it, or once the lease is held never-land. Before the investigation gates, so the refusal names the real cause. A reading that raises refuses too: an unread binding is no proof the work landed.
+    import wl_landclaim
+
+    try:
+        inflight = wl_landclaim.plantick_refusal(root, rel, sig)
+    except Exception as exc:
+        inflight = (
+            "the binding reader (wl_boxaudit.bindings) raised %s: %s, so whether box %s of %s "
+            "waits in an unlanded lease is unknown" % (type(exc).__name__, exc, sig, rel)
+        )
+    if inflight:
+        raise RecordError("REFUSED: %s" % inflight)
+
     # ---- PROOF OF INVESTIGATION, and it is strictly FORWARD-ONLY.
     #
     # Measured corpus-wide before this was written: 13 `    (ticked) ` evidence lines across all four plan folders, all of them in ONE file, against 589 done boxes. `--plan-tick` has been used on about 2% of the boxes it was written for and the rest were flipped with the Edit tool carrying no evidence of any kind. There is nothing to re-check on them and never will be, so this
     # binds the NEXT tick and never a past one. Saying so here is what stops a later "strengthening" into a rule that reds 576 boxes it cannot possibly judge.
-    inv_row = investigation_for(root, rel, sig)
+    if inv_row is not None and inv_row.get("sig") != sig:
+        raise RecordError(
+            "the investigation row passed in is for box %s, not box %s of %s"
+            % (inv_row.get("sig"), sig, rel)
+        )
+    if inv_row is None:
+        inv_row = investigation_for(root, rel, sig)
     if inv_row is not None and inv_row.get("retro"):
         # A RETRO ROW DESCRIBES A PAST CLOSE and never licenses a new one. It can only exist for a box that was ticked, so reaching it here means the box was re-opened; the re-opened box gets a live investigation like any other.
         raise RecordError(

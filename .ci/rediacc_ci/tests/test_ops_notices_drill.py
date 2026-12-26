@@ -25,7 +25,7 @@ GOOD_MAIL = (
     "2 repository licences need attention.\n"
     "aaaaaaaa . grand . 10 GB . hard expiry 2026-11-11\n"
     "bbbbbbbb . grand . 10 GB . refresh by 2026-11-11\n"
-    "Run: rdc subscription refresh -m <machine>\n"
+    "Run: rdc plan refresh -m <machine>\n"
     "https://bench.example/account/notices\n"
 )
 
@@ -100,7 +100,10 @@ class Fake:
             self.verified.append(body)
             return self.verify.pop(0), {}
         if path.endswith("/portal/terms"):
-            return 200, {"satisfied": False}
+            return 200, {
+                "satisfied": False,
+                "latest": {"version": "2026-11-11", "sha256": "a" * 64},
+            }
         if path.endswith("/portal/terms/accept"):
             return 201, {}
         if path.endswith("/admin/reminders/run"):
@@ -117,7 +120,7 @@ class Fake:
 
     def rdc(self, argv, _env):
         self.argvs.append(list(argv))
-        if argv[0] == "config" and argv[1] == "init":
+        if "config" in argv[:3] and argv[argv.index("config") + 1] == "init":
             self.calls.append("config-init")
             self.config_file.write_text(json.dumps({"schemaVersion": 3, "resources": {}}))
             return 0, ""
@@ -125,7 +128,7 @@ class Fake:
             self.calls.append("config-delete")
             return 0, ""
         verb = argv[2:4]
-        if verb == ["subscription", "login"]:
+        if verb == ["auth", "login"]:
             return 0, ""
         if argv[2] == "machine":
             cfg = json.loads(self.config_file.read_text())
@@ -133,16 +136,16 @@ class Fake:
             self.config_file.write_text(json.dumps(cfg))
             self.calls.append("machine-add")
             return 0, ""
-        if argv[3] == "notices":
+        if argv[2] == "notices":
             item = {"guid": HARD, "name": self.notice_name, "machine": "drillbox"}
             return 0, json.dumps(
                 {"success": True, "data": {"notices": [{"payload": {"items": [item]}}]}}
             )
-        if argv[3] == "retire":
+        if argv[2:4] == ["plan", "retire"]:
             self.calls.append("retire " + " ".join(argv[4:]))
             self.retired = self.retire_rc == 0
             return self.retire_rc, ""
-        if argv[3] == "status":
+        if argv[2:4] == ["plan", "status"]:
             licences = [{"guid": FRESH}] + ([] if self.retired else [{"guid": HARD}])
             return 0, json.dumps({"success": True, "data": {"licences": licences}})
         return 1, ""
@@ -246,6 +249,17 @@ def test_a_clean_run_holds_every_step(tmp_path, capsys):
     assert cfg["resources"]["repositories"]["drill"]["placement"] == {"machine": "drillbox"}
 
 
+def test_config_init_selects_the_config_it_creates(tmp_path, capsys):
+    fake, rc, out = drill(tmp_path, capsys)
+    assert rc == 0, out.err
+    init = next(a for a in fake.argvs if "init" in a[:4] and "config" in a[:3])
+    assert init[:5] == ["--config", init[4], "config", "init", init[4]]
+    # control: every later call also carries the same --config
+    later = [a for a in fake.argvs if a[:1] == ["--config"]]
+    assert later
+    assert all(a[1] == init[4] for a in later)
+
+
 def test_planted_events_are_two_realistic_issued_rows(tmp_path, capsys):
     fake, rc, _ = drill(tmp_path, capsys)
     inserts = [s for s in fake.sql if s.startswith("INSERT INTO event_log")]
@@ -300,7 +314,7 @@ def test_a_second_captured_mail_fails_the_run(tmp_path, capsys):
     assert rc == 1
     assert "STEP 7 mail rc=1" in out.out
     assert "2 mails" in out.out
-    assert not any(a[3:4] == ["retire"] for a in fake.argvs if len(a) > 3)
+    assert not any(a[2:4] == ["plan", "retire"] for a in fake.argvs if len(a) > 3)
 
 
 def test_a_repo_name_inside_the_mail_fails_the_run(tmp_path, capsys):
@@ -319,7 +333,7 @@ def test_the_machine_id_inside_the_mail_fails_the_run(tmp_path, capsys):
 def test_a_mail_without_the_fix_command_or_link_fails(tmp_path, capsys):
     _, rc, out = drill(tmp_path, capsys, mail_text="aaaaaaaa bbbbbbbb")
     assert rc == 1
-    assert "rdc subscription refresh" in out.out
+    assert "rdc plan refresh" in out.out
     assert "/account/notices" in out.out
 
 
@@ -357,7 +371,7 @@ def test_a_retire_that_leaves_the_licence_in_the_summary_fails(tmp_path, capsys,
     orig = fake.rdc
 
     def keeps(argv, env):
-        if len(argv) > 3 and argv[3] == "retire":
+        if argv[2:4] == ["plan", "retire"]:
             fake.calls.append("retire")
             return 0, ""
         return orig(argv, env)

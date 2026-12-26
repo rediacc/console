@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from rediacc_ci.drills import backup_window as bw
+from rediacc_ci.drills import lib
 from rediacc_ci.ops import read_cap_seed as rcs
 
 # PLAN-snapshot-read-io-cap.md, the L2 Accept's program, byte for byte.
@@ -519,10 +520,13 @@ class World:
         self.now += seconds
 
     def runner(self, argv, _timeout):
+        marked, argv = lib.strip_raw_read(argv)
         self.calls.append(list(argv))
         verb = argv[argv.index("--config") + 2 :]
         if "connect" in verb:
             if verb[-1] == bw.timers_script():
+                # The CLI refuses an unnamed timer read in an agent session (agent-guard.ts assertNotDedicatedWrapper).
+                assert marked, "the timer read carries no raw-read marker"
                 return 0, self.window, ""
             return self._sample()
         if "cancel" in verb:

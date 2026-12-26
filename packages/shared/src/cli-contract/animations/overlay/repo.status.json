@@ -1,0 +1,73 @@
+{
+  "command": "repo status",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-status.steps.connect.title",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "read-status",
+      "titleKey": "console.animations.cmd.repo-status.steps.read-status.title",
+      "detailKey": "console.animations.cmd.repo-status.steps.read-status.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    },
+    {
+      "id": "annotate",
+      "titleKey": "console.animations.cmd.repo-status.steps.annotate.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "ref": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "status": {
+      "from": "output",
+      "path": "stdout",
+      "required": true
+    },
+    "replicaSets": {
+      "from": "config",
+      "path": "replicaSets"
+    },
+    "canaries": {
+      "from": "config",
+      "path": "canaries"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.repo-status.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-status.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "repository_status (renet repository status --json) emits no step events; the read is one renet_run leg.",
+    "The replica-set and canary lines are printed CLI-side from the config after the job and are not reported as a step."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo.ts:331",
+      "packages/cli/src/commands/repo.ts:355",
+      "packages/cli/src/commands/repo.ts:368",
+      "packages/cli/src/commands/repo.ts:381",
+      "packages/cli/src/commands/repo.ts:390",
+      "private/renet/pkg/functions/commands/repository.go:1114"
+    ]
+  }
+}

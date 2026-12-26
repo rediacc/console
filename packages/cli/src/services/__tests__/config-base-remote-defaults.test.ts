@@ -118,7 +118,7 @@ describe('defaults edits on a remote config', () => {
       .mockResolvedValueOnce({ version: 6 });
     const service = new ConfigServiceBase();
 
-    await service.setLanguage('de');
+    await service.setDefault('language', 'de');
 
     const [replayed, fromVersion] = mockAdapter.push.mock.calls[1] as [RdcConfig, number];
     expect(fromVersion).toBe(5);

@@ -13,8 +13,7 @@ import type { Argument, Command, Option } from 'commander';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-/** packages/cli/src/i18n/locales */
-export const LOCALES_DIR = path.resolve(__dirname, '../../src/i18n/locales');
+const EN_CLI_JSON = path.resolve(__dirname, '../../src/i18n/locales/en/cli.json');
 
 /**
  * The only i18n namespaces that carry command/option help text.
@@ -53,21 +52,11 @@ export interface ArgumentNode {
   defaultValue: string | null;
 }
 
-// ---------- Locale loading ----------
+// ---------- Text loading ----------
 
-/** Read a locale's cli.json. */
-export function loadLocale(lang: string): Record<string, unknown> {
-  const file = path.join(LOCALES_DIR, lang, 'cli.json');
-  return JSON.parse(fs.readFileSync(file, 'utf-8'));
-}
-
-/** The locales shipped with the CLI, sorted for deterministic output. */
-export function listLocales(): string[] {
-  return fs
-    .readdirSync(LOCALES_DIR, { withFileTypes: true })
-    .filter((e) => e.isDirectory())
-    .map((e) => e.name)
-    .sort();
+/** The English texts of rdc, the only language they are written in. */
+export function loadEnglish(): Record<string, unknown> {
+  return JSON.parse(fs.readFileSync(EN_CLI_JSON, 'utf-8'));
 }
 
 /**
@@ -137,7 +126,12 @@ export function createDescriptionResolver(cliJson: Record<string, unknown>): Des
     const flat = flattenObject(nsData as Record<string, unknown>, namespace);
     for (const [key, value] of flat) {
       strings.set(key, value);
+      // An empty or whitespace-only value has no text to recover a key from.
+      if (value.trim() === '') continue;
       if (value.includes('{{')) {
+        // A placeholder-only value ("{{detail}}") compiles to ^.*$ and would claim
+        // every unmatched description; it has no owner text to recover a key from.
+        if (value.replaceAll(/\{\{.*?\}\}/g, '').trim() === '') continue;
         const escaped = value.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const pattern = new RegExp('^' + escaped.replaceAll(/\\\{\\\{.*?\\\}\\\}/g, '.*') + '$');
         interpolated.push({ pattern, key });
@@ -235,7 +229,7 @@ export const GLOBAL_OPTION_LONGS = new Set(['--output', '--lang', '--version', '
  * `run` is the deliberate one: the Rediaccfile-function escape hatch, an absolute
  * agent block, and not a shape the contract can describe.
  *
- * Pruned in P4: `login`/`logout` (now `subscription login`/`logout`), and
+ * Pruned in P4: `login`/`logout` (now `auth login`/`logout`), and
  * `trace`/`cancel`/`retry`, none of which are commands.
  */
 // `run` and `executor-daemon` are real commands held out of the generated contract (and therefore MCP/docs/planes): `run` is the debug escape hatch, `executor-daemon` is the hidden internal control surface of the auto-spawned executor daemon.

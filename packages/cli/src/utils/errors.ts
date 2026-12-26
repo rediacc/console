@@ -10,7 +10,15 @@ import {
 import { printFeedbackHint, withFeedbackOption } from '../services/feedback/hint.js';
 import { recordCommand } from '../services/feedback/ring.js';
 import { telemetryService } from '../services/telemetry/telemetry.js';
-import { type CliError, ERROR_CODES, type NextAction, ValidationError } from '../types/errors.js';
+import { errorOrigin } from '../types/error-origins.js';
+import {
+  type CliError,
+  ERROR_CODES,
+  FIRST_LOGIN_ERROR_CODES,
+  isRetryableExitCode,
+  type NextAction,
+  ValidationError,
+} from '../types/errors.js';
 import { EXIT_CODES, type OutputFormat } from '../types/index.js';
 import { CliExitError } from './cli-exit-error.js';
 
@@ -29,12 +37,7 @@ export function getOutputFormat(): OutputFormat {
 /** Determine if an error is retryable based on exit code */
 function isRetryable(error: CliError): boolean {
   if (error.retryable !== undefined) return error.retryable;
-  const retryableCodes: number[] = [
-    EXIT_CODES.NETWORK_ERROR,
-    EXIT_CODES.RATE_LIMITED,
-    EXIT_CODES.API_ERROR,
-  ];
-  return retryableCodes.includes(error.exitCode);
+  return isRetryableExitCode(error.exitCode);
 }
 
 /** A CliError that also carries the named machine-readable code of the failure behind it. */
@@ -78,8 +81,11 @@ export function namedFailureOf(error: unknown): NamedFailure | undefined {
       ...(error.connectTarget && { connectTarget: error.connectTarget }),
     };
   }
-  // A provisioner refusal keeps its code across `rdc serve`, so a proxied caller can act on it.
-  if (error instanceof CliExitError && error.code.startsWith('RENET_')) {
+  // A provisioner refusal and a failed first login keep their code across `rdc serve`, so a served caller can act on it.
+  if (
+    error instanceof CliExitError &&
+    (error.code.startsWith('RENET_') || FIRST_LOGIN_ERROR_CODES.has(error.code))
+  ) {
     return { errorCode: error.code, guidance: error.guidance };
   }
   const named = sshConnectError(error);
@@ -96,7 +102,7 @@ export function namedFailureOf(error: unknown): NamedFailure | undefined {
 function getGuidance(error: CliError): string | undefined {
   if (error.guidance) return error.guidance;
   const map: Record<number, string> = {
-    [EXIT_CODES.AUTH_REQUIRED]: 'Run "rdc subscription login" or set REDIACC_MASTER_PASSWORD',
+    [EXIT_CODES.AUTH_REQUIRED]: 'Run "rdc auth login" or set REDIACC_MASTER_PASSWORD',
     [EXIT_CODES.PERMISSION_DENIED]: 'Check team permissions or contact admin',
     [EXIT_CODES.NOT_FOUND]: 'Verify the resource name with "rdc machine status" or "rdc repo list"',
     [EXIT_CODES.NETWORK_ERROR]: 'Check network connectivity and retry',
@@ -109,13 +115,15 @@ function getGuidance(error: CliError): string | undefined {
 
 /** Output error in JSON envelope format */
 function outputJsonError(cliError: CliError): void {
+  const origin = errorOrigin(cliError.code, (cliError as NamedCliError).errorCode);
   const envelope = {
     success: false,
     command: outputService.getCommandName() ?? DEFAULTS.TELEMETRY.UNKNOWN,
-    data: null,
+    data: cliError.data ?? null,
     errors: [
       {
         code: cliError.code,
+        ...(origin && { origin }),
         message: cliError.message,
         ...(cliError.details?.length && { details: cliError.details }),
         ...((cliError as NamedCliError).errorCode && {
@@ -279,7 +287,7 @@ function remoteConfigError(error: unknown): CliError | undefined {
     message,
     exitCode: EXIT_CODES[remote.code],
     retryable: remote.retryable,
-    // The message already names the remedy (`rdc config remote enable`, `rdc subscription login`, ...); the exit code's generic guidance would contradict it.
+    // The message already names the remedy (`rdc vault enable`, `rdc auth login`, ...); the exit code's generic guidance would contradict it.
     guidance: message,
   };
 }
@@ -343,6 +351,17 @@ function namedCliError(error: unknown): CliError | undefined {
   return remoteConfigError(error) ?? sshConnectError(error) ?? accessError(error);
 }
 
+/** The fields a CliExitError sets beside its code, message and exit code. */
+function optionalFields(error: CliExitError): Partial<CliError> {
+  return {
+    ...(error.details?.length && { details: error.details }),
+    ...(error.retryable !== undefined && { retryable: error.retryable }),
+    ...(error.next && { next: error.next }),
+    ...(error.guidance && { guidance: error.guidance }),
+    ...(error.data && { data: error.data }),
+  };
+}
+
 /**
  * Normalize various error types into a consistent CliError structure.
  */
@@ -354,10 +373,7 @@ function normalizeError(error: unknown): CliError {
       code: error.code,
       message: error.message,
       exitCode: error.exitCode,
-      ...(error.details?.length && { details: error.details }),
-      ...(error.retryable !== undefined && { retryable: error.retryable }),
-      ...(error.next && { next: error.next }),
-      ...(error.guidance && { guidance: error.guidance }),
+      ...optionalFields(error),
     };
   }
 

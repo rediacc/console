@@ -1,8 +1,8 @@
 """`./run.sh legal-entity sync|verify` -- the contracting entity, projected from the vault and verified against it.
 
-THE SOURCE. The contracting entity is ten SEPARATE vault entries: the nine invoice fields (SELLER_NAME, SELLER_REGISTRATION_NUMBER, SELLER_VAT_NUMBER, SELLER_ADDRESS_LINE1, SELLER_ADDRESS_LINE2, SELLER_CITY, SELLER_POSTAL_CODE, SELLER_COUNTRY, SELLER_EMAIL) plus SELLER_REGISTER_NAME. The `legal-entity` profile in `.ci/config/secret-supply.json` requires all ten, so a sync or a verify never sees a partial record. The invoice seller and the party to the Terms of Service are one entity, so there is no second record (operator ruling R1, agent/plans/PLAN-terms-acceptance.md Design 1).
+THE SOURCE. The contracting entity is SEPARATE vault entries: the nine invoice fields (SELLER_NAME, SELLER_REGISTRATION_NUMBER, SELLER_VAT_NUMBER, SELLER_ADDRESS_LINE1, SELLER_ADDRESS_LINE2, SELLER_CITY, SELLER_POSTAL_CODE, SELLER_COUNTRY, SELLER_EMAIL), SELLER_REGISTER_NAME, and the optional SELLER_LEGAL_FACTS (a JSON object of what the legal texts of the seller's country name beyond these fields, `{"openingHours": "9 to 5"}`; packages/www/src/lib/seller-texts.ts). The `legal-entity` profile in `.ci/config/secret-supply.json` requires all of them except those in `OPTIONAL_VAULT_NAMES`, so a sync or a verify never sees a partial record. An absent optional entry is named on stdout, projected as null (`undefined` in the TypeScript, so each reader leaves the line out) and hashed as empty; absent facts leave no key at all; `verify` still fails when the committed record holds a value the vault no longer has. The invoice seller and the party to the Terms of Service are one entity, so there is no second record (operator ruling R1, agent/plans/PLAN-terms-acceptance.md Design 1).
 
-THE PROJECTION. `sync` writes `packages/shared/src/legal/entity.generated.json` (sorted keys) and `entity.generated.ts` (`LEGAL_ENTITY`). Builds without the vault (PR lanes, local dev, unit tests) build from these committed files, which are the last copy a release verified, so no placeholder exists and none can ship. SELLER_EMAIL is not projected: WK_CONTACT_EMAIL stays the legal contact. It is still inside `sourceSha256`, the sha256 of the canonical JSON of all ten vault values, so any vault edit makes `verify` fail until `sync` and a commit follow. The country is stored as its ISO code only; each locale renders the name.
+THE PROJECTION. `sync` writes `packages/shared/src/legal/entity.generated.json` (sorted keys) and `entity.generated.ts` (`LEGAL_ENTITY`). Builds without the vault (PR lanes, local dev, unit tests) build from these committed files, which are the last copy a release verified, so no placeholder exists and none can ship. SELLER_EMAIL is not projected: WK_CONTACT_EMAIL stays the legal contact. It is still inside `sourceSha256`, the sha256 of the canonical JSON of all vault values, so any vault edit makes `verify` fail until `sync` and a commit follow. The country is stored as its ISO code only; each locale renders the name.
 
 FAIL CLOSED WHERE THE VAULT IS REACHABLE. `verify` re-reads the vault, recomputes the projection and compares it with the committed files field by field. It prints FIELD NAMES, never values, and exits 1 on any difference, on a missing entry and when the vault cannot be reached. The release-local step `legal-entity-verify` and the account and www deploy workflows run it before a build.
 
@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import typing
@@ -28,6 +29,9 @@ NAME = "rediacc_ci.legal.entity"
 PROFILE = "legal-entity"
 PROFILES_ENV = "REDIACC_BWS_PROFILES"
 
+# Field -> its text, None for an absent optional one; `facts` holds a nested object of texts.
+Projection = dict[str, typing.Any]
+
 # Vault entry -> projected key. SELLER_EMAIL maps to None: hashed, never projected.
 FIELDS: tuple[tuple[str, str | None], ...] = (
     ("SELLER_NAME", "legalName"),
@@ -40,20 +44,32 @@ FIELDS: tuple[tuple[str, str | None], ...] = (
     ("SELLER_POSTAL_CODE", "postalCode"),
     ("SELLER_COUNTRY", "countryCode"),
     ("SELLER_EMAIL", None),
+    ("SELLER_LEGAL_FACTS", "facts"),
 )
 VAULT_NAMES: tuple[str, ...] = tuple(name for name, _key in FIELDS)
+FACTS_NAME = "SELLER_LEGAL_FACTS"
+# The one fact with a meaning here: a register that writes the address in an order of its own. It replaces the composed `registeredAddress`, and SELLER_ADDRESS_LINE2 may then be empty.
+ADDRESS_FACT = "registeredAddress"
+# The only entries a seller may lack. Every other one is refused by name.
+OPTIONAL_VAULT_NAMES: tuple[str, ...] = (
+    "SELLER_REGISTRATION_NUMBER",
+    "SELLER_VAT_NUMBER",
+    FACTS_NAME,
+)
+# No vault entry carries these, and check:ci-secret-supply refuses a profile name the vault map does not hold. Once the operator has written the entry and the map is refreshed: add it to the `optional` list of the `legal-entity` profile and empty this tuple. An absent one is left out of the hash, so the record of a seller without it did not change.
+UNBOUND_VAULT_NAMES: tuple[str, ...] = (FACTS_NAME,)
 
 JSON_REL = ("packages", "shared", "src", "legal", "entity.generated.json")
 TS_REL = ("packages", "shared", "src", "legal", "entity.generated.ts")
 
 TS_BANNER = (
     "// AUTO-GENERATED by `./run.sh legal-entity sync` (.ci/rediacc_ci/legal/entity.py) - DO NOT EDIT\n"
-    "// Source: the ten SELLER_* vault entries the `legal-entity` profile binds; `./run.sh legal-entity verify` holds this file equal to them before every release and Worker deploy.\n"
+    "// Source: the SELLER_* vault entries the `legal-entity` profile binds; `./run.sh legal-entity verify` holds this file equal to them before every release and Worker deploy.\n"
 )
 
 USAGE = """usage: ./run.sh legal-entity sync|verify
 
-  sync    read the ten SELLER_* vault entries (profile legal-entity) and write
+  sync    read the SELLER_* vault entries (profile legal-entity) and write
           packages/shared/src/legal/entity.generated.{json,ts}
   verify  compare the committed projection with the vault; print the names of
           the fields that differ, never a value; exit 1 on any difference, on a
@@ -66,20 +82,60 @@ class EntityError(Exception):
 
 
 def read_vault(env: Mapping[str, str]) -> dict[str, str]:
-    """The ten vault values from ENV. A missing or empty entry is refused by name."""
-    missing = [name for name in VAULT_NAMES if not env.get(name, "")]
+    """The vault values from ENV, "" for an absent optional one. A missing or empty required entry is refused by name."""
+    facts = parse_facts(env.get(FACTS_NAME, ""))
+    missing = [
+        name
+        for name in VAULT_NAMES
+        if name not in OPTIONAL_VAULT_NAMES
+        and not env.get(name, "")
+        and not (name == "SELLER_ADDRESS_LINE2" and ADDRESS_FACT in facts)
+    ]
     if missing:
         raise EntityError(
-            "%d vault entr%s missing or empty: %s (profile %s requires all ten)"
+            "%d vault entr%s missing or empty: %s (required by profile %s)"
             % (len(missing), "y is" if len(missing) == 1 else "ies are", " ".join(missing), PROFILE)
         )
-    return {name: env[name] for name in VAULT_NAMES}
+    return {name: env.get(name, "") for name in VAULT_NAMES}
+
+
+def parse_facts(raw: str) -> dict[str, str]:
+    """SELLER_LEGAL_FACTS as names and texts, {} for an absent entry. Anything but a flat object of filled strings is refused, naming the fact and never its value."""
+    if not raw:
+        return {}
+    try:
+        facts = json.loads(raw)
+    except json.JSONDecodeError:
+        # `from None`: the original error carries the document, which is the value.
+        raise EntityError("%s does not parse as JSON" % FACTS_NAME) from None
+    if not isinstance(facts, dict):
+        raise EntityError("%s is not a JSON object" % FACTS_NAME)
+    bad = [
+        name if re.fullmatch(r"\w+", name) else "(a name that is no identifier)"
+        for name, value in facts.items()
+        if not re.fullmatch(r"[a-z][A-Za-z0-9]*", name)
+        or not isinstance(value, str)
+        or not value.strip()
+    ]
+    if bad:
+        raise EntityError(
+            "%s: each fact is a camelCase name with a filled text; not so: %s"
+            % (FACTS_NAME, " ".join(bad))
+        )
+    return dict(sorted(facts.items()))
+
+
+def report_absent(vault: Mapping[str, str]) -> None:
+    for name, key in FIELDS:
+        # A seller whose texts need no facts is the ordinary case, not an absence worth a line.
+        if name in OPTIONAL_VAULT_NAMES and name != FACTS_NAME and not vault[name]:
+            print("%s: optional value absent: %s (no %s in the record)" % (NAME, name, key))
 
 
 def source_sha256(vault: Mapping[str, str]) -> str:
-    """sha256 of the canonical JSON (sorted keys, no whitespace, UTF-8) of the ten vault values."""
+    """sha256 of the canonical JSON (sorted keys, no whitespace, UTF-8) of the vault values. An absent entry counts as empty, and one of `UNBOUND_VAULT_NAMES` not at all."""
     canonical = json.dumps(
-        {name: vault[name] for name in VAULT_NAMES},
+        {name: vault[name] for name in vault if vault[name] or name not in UNBOUND_VAULT_NAMES},
         sort_keys=True,
         separators=(",", ":"),
         ensure_ascii=False,
@@ -87,7 +143,7 @@ def source_sha256(vault: Mapping[str, str]) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-def registered_address(projection: Mapping[str, str]) -> str:
+def registered_address(projection: Mapping[str, str | None]) -> str:
     """The registered address without the country, in the order the Estonian register writes it: county and city, district, street, postal code. Each locale appends its own rendering of `countryCode`."""
     parts = (
         projection["city"],
@@ -98,20 +154,30 @@ def registered_address(projection: Mapping[str, str]) -> str:
     return ", ".join(p for p in parts if p)
 
 
-def project(vault: Mapping[str, str]) -> dict[str, str]:
-    """The projection, sorted keys: the nine projected fields, `registeredAddress` and `sourceSha256`."""
-    out = {key: vault[name] for name, key in FIELDS if key is not None}
-    country = out["countryCode"]
+def project(vault: Mapping[str, str]) -> Projection:
+    """The projection, sorted keys: the projected fields, `registeredAddress`, `sourceSha256` and, where the seller has any, `facts`."""
+    fields: dict[str, str | None] = {
+        key: vault[name] or (None if name in OPTIONAL_VAULT_NAMES else "")
+        for name, key in FIELDS
+        if key is not None and name != FACTS_NAME
+    }
+    country = vault["SELLER_COUNTRY"]
     if len(country) != 2 or not country.isalpha() or not country.isupper():
         raise EntityError(
             "SELLER_COUNTRY is not an ISO 3166-1 alpha-2 code (two upper-case letters); fix the vault entry"
         )
-    out["registeredAddress"] = registered_address(out)
-    out["sourceSha256"] = source_sha256(vault)
+    facts = parse_facts(vault[FACTS_NAME])
+    out: Projection = {
+        **fields,
+        "registeredAddress": facts.pop(ADDRESS_FACT, "") or registered_address(fields),
+        "sourceSha256": source_sha256(vault),
+    }
+    if facts:
+        out["facts"] = facts
     return dict(sorted(out.items()))
 
 
-def render_json(projection: Mapping[str, str]) -> str:
+def render_json(projection: Mapping[str, typing.Any]) -> str:
     return json.dumps(dict(sorted(projection.items())), indent=2, ensure_ascii=False) + "\n"
 
 
@@ -125,9 +191,20 @@ def _ts_string(value: str) -> str:
     return "'%s'" % escaped
 
 
-def render_ts(projection: Mapping[str, str]) -> str:
+def _ts_value(value: str | dict[str, str] | None) -> str:
+    if isinstance(value, dict):
+        return (
+            "{\n"
+            + "".join("    %s: %s,\n" % (k, _ts_string(v)) for k, v in sorted(value.items()))
+            + "  }"
+        )
+    # An absent value keeps its key, so every reader compiles with and without it.
+    return "undefined as string | undefined" if value is None else _ts_string(value)
+
+
+def render_ts(projection: Mapping[str, typing.Any]) -> str:
     body = "".join(
-        "  %s: %s,\n" % (key, _ts_string(value)) for key, value in sorted(projection.items())
+        "  %s: %s,\n" % (key, _ts_value(value)) for key, value in sorted(projection.items())
     )
     return (
         TS_BANNER
@@ -142,7 +219,9 @@ def _path(root: pathlib.Path, rel: Sequence[str]) -> pathlib.Path:
 
 
 def sync(env: Mapping[str, str], root: pathlib.Path) -> int:
-    projection = project(read_vault(env))
+    vault = read_vault(env)
+    projection = project(vault)
+    report_absent(vault)
     json_path = _path(root, JSON_REL)
     json_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.write_text(render_json(projection), encoding="utf-8")
@@ -188,6 +267,7 @@ def drift(env: Mapping[str, str], root: pathlib.Path) -> list[str]:
 
 def verify(env: Mapping[str, str], root: pathlib.Path) -> int:
     problems = drift(env, root)
+    report_absent(read_vault(env))
     if problems:
         print(
             "%s: the committed projection trails the vault (%d problem(s)):"
@@ -246,7 +326,7 @@ def main(
     sub = args[0]
     environ = dict(os.environ if env is None else env)
     if not _hydrated(environ):
-        # Re-run under the profile. bws_env binds the ten entries into the child's ENVIRONMENT, never a file; a refusal (no token, an absent entry, an unreachable store) is its non-zero exit, which is a verify failure, not a pass.
+        # Re-run under the profile. bws_env binds the entries into the child's ENVIRONMENT, never a file; a refusal (no token, an absent entry, an unreachable store) is its non-zero exit, which is a verify failure, not a pass.
         ci = str(paths.ci_dir())
         existing = environ.get("PYTHONPATH", "")
         environ["PYTHONPATH"] = ci + (":" + existing if existing else "")

@@ -59,6 +59,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 
 REPO = HERE.parent.parent.parent
 GATE = REPO / ".ci" / "scripts" / "quality" / "check_plan_implementation.py"
+# The gate body: GATE is the by-path shim that runs it, so the source the wiring controls read is the module.
+GATE_MODULE = REPO / ".ci" / "rediacc_ci" / "quality" / "plan_implementation.py"
 
 ME = "d778be9d"
 
@@ -627,8 +629,8 @@ def neighbour_controls():
 
 def wiring_controls():
     print("6. both halves read the same clock (C10)")
-    truthy("C10 SETUP: the CI gate exists where the wiring says it does", GATE.is_file())
-    src = GATE.read_text(encoding="utf-8")
+    truthy("C10 SETUP: the CI gate exists where the wiring says it does", GATE_MODULE.is_file())
+    src = GATE_MODULE.read_text(encoding="utf-8")
 
     # READ FROM THE AST, NOT FROM A SUBSTRING. The first spelling of these two searched the gate's source for the literal `CLOCK_KEYS is not E.CLOCK_KEYS`, and renaming the import alias from `E` to `enforce` -- a change that alters nothing about the claim -- turned both controls red. A control that a rename can break is a control that a rename can also silently satisfy.
     def compares_identity(name):
@@ -676,10 +678,10 @@ def wiring_controls():
     )
     control("C10d: the CI gate defines no allowlist, exemption or bypass structure", hatch, [])
     truthy(
-        "C10d2: and the control can see one -- the same pattern finds check_test_file_orphans' EXEMPT",
+        "C10d2: and the control can see one -- the same pattern finds test_file_orphans' EXEMPT",
         re.findall(
             r"(?mi)^(ALLOWLIST|ALLOW_LIST|EXEMPT|EXEMPTIONS|SUPPRESS\w*|BYPASS\w*|SKIP_\w+|IGNORE_\w+)\s*[:=]",
-            (GATE.parent / "check_test_file_orphans.py").read_text(encoding="utf-8"),
+            (GATE_MODULE.parent / "test_file_orphans.py").read_text(encoding="utf-8"),
         ),
     )
     # DRIVEN, not read: the gate's own selftest must catch every plant it declares.
@@ -774,6 +776,67 @@ def scope_controls():
             "S6 CONTROL: a box whose Depends on names no merge stays workable",
             E.after_merge("T1 real run. Depends on: T0. Acceptance: after the PR merges, check."),
             False,
+        )
+
+
+def landing_controls():
+    """LQ1-LQ4: a box whose work sits in a queued lease with a live drainer is in flight (the item is leased `worker:land:<lease>`); the same box blocks with no drainer, with a deferred lease, or with no item naming it."""
+    print("7b. a box queued to land is in flight")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        (root / "agent" / "plans").mkdir(parents=True)
+        rel = "agent/plans/PLAN-lqfix.md"
+        (root / rel).write_text(
+            "# PLAN: lqfix\n\nStatus: approved\nOwner: %s\n\n## Tasks\n\n"
+            "- [ ] T0 build the lqfix part of it\n" % ME,
+            encoding="utf-8",
+        )
+        sig = E.first_box(root, rel)[0]
+
+        def item(worker="land:lease-1", text=None, state=">"):
+            return {
+                "id": "abc12345",
+                "state": state,
+                "owner": ME,
+                "worker": worker,
+                "line": text if text is not None else "land PLAN-lqfix.md#%s" % sig,
+            }
+
+        def verdict(items, alive):
+            pred = E.landing_in_flight(items, ME, _same_owner, alive)
+            return E.evaluate(root, (rel,), ME, in_flight=pred)[0]
+
+        control("LQ0: no queue help at all blocks", E.evaluate(root, (rel,), ME)[0], E.BLOCK)
+        control(
+            "LQ1: a queued lease with a live drainer does not block",
+            verdict([item()], {"lease-1"}),
+            E.SILENT,
+        )
+        control(
+            "LQ2: no live drainer (empty queue view) still blocks",
+            verdict([item()], set()),
+            E.BLOCK,
+        )
+        control(
+            "LQ2: a deferred lease (not in the queued set) still blocks",
+            verdict([item()], {"lease-2"}),
+            E.BLOCK,
+        )
+        control("LQ3: no item naming the box still blocks", verdict([], {"lease-1"}), E.BLOCK)
+        control(
+            "LQ3: an item naming another box still blocks",
+            verdict([item(text="land PLAN-lqfix.md#deadbeef")], {"lease-1"}),
+            E.BLOCK,
+        )
+        control(
+            "LQ4: an item not leased to a land worker still blocks",
+            verdict([item(worker="bg-1")], {"lease-1"}),
+            E.BLOCK,
+        )
+        control(
+            "LQ4: a closed item does not count",
+            verdict([item(state="x")], {"lease-1"}),
+            E.BLOCK,
         )
 
 
@@ -993,6 +1056,7 @@ def main():
     neighbour_controls()
     wiring_controls()
     scope_controls()
+    landing_controls()
     gate_controls()
     preflight_warn_controls()
     print("\n%d control(s) ran, %d failed" % (Tally.count, Tally.fails))

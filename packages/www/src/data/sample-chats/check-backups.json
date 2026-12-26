@@ -1,0 +1,145 @@
+{
+  "id": "check-backups",
+  "title": "Last night's backups",
+  "family": "backup-vault",
+  "fixture": "frames (frames.ts, no named JSON fixture)",
+  "source": "No card (alignment study, check-backups: no product question offers \"back up now or only verify\"). The status read and the verifies are reads and run on their own (autonomy.ts, severity none); the snapshot of files runs on its own too (operator correction 2026-12-14: a snapshot is a safe step). Backup behaviour: PLAN-backup-program.md live records (changed cells only, encrypted store; snapshots climb unverified, verified, proven). backup verify checks the anchor against the chunk store, a sample of cells by default (contract.json).",
+  "intent": {
+    "worry": "I deploy today. I need last night's backups to be good.",
+    "result": "files backed up today. All three newest snapshots verified."
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Are last night's backups OK?"
+    },
+    {
+      "role": "assistant",
+      "text": "shop and accounting have last night's snapshot, not yet verified. The newest of files is 3 days old, so it gets a fresh one now.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-backup-c1",
+          "pathKey": "backup status",
+          "commandLine": "rdc backup status -m fra-1",
+          "ok": true,
+          "summary": "shop ok 02:10 unverified; files ok 3 days ago verified; accounting ok 02:21 unverified"
+        },
+        {
+          "toolCallId": "c2",
+          "runId": "run-backup-c2",
+          "pathKey": "backup snapshot",
+          "commandLine": "rdc backup snapshot files@fra-1",
+          "ok": true,
+          "summary": "files  snapshot 09:12  uploaded only changed cells  encrypted"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "backup_status",
+              "input": {
+                "machine": "fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-backup-c1",
+              "output": "repo         last run     result   newest snapshot   verify\nshop         02:10        ok       02:10             unverified\nfiles        3 days ago   ok       3 days ago        verified\naccounting   02:21        ok       02:21             unverified"
+            }
+          ]
+        },
+        {
+          "textChars": 128,
+          "calls": [
+            {
+              "toolCallId": "c2",
+              "toolName": "backup_snapshot",
+              "input": {
+                "repo-ref": "files@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-backup-c2",
+              "output": "files  snapshot 09:12  uploaded only changed cells  encrypted"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "files has a fresh snapshot, and only changed cells were uploaded. The newest snapshot of all three repos is now verified.",
+      "runs": [
+        {
+          "toolCallId": "c3",
+          "runId": "run-backup-c3",
+          "pathKey": "backup verify",
+          "commandLine": "rdc backup verify files@fra-1",
+          "ok": true,
+          "summary": "files@fra-1  verified (sampled cells match the store)"
+        },
+        {
+          "toolCallId": "c4",
+          "runId": "run-backup-c4",
+          "pathKey": "backup verify",
+          "commandLine": "rdc backup verify shop@fra-1",
+          "ok": true,
+          "summary": "shop@fra-1  verified (sampled cells match the store)"
+        },
+        {
+          "toolCallId": "c5",
+          "runId": "run-backup-c5",
+          "pathKey": "backup verify",
+          "commandLine": "rdc backup verify accounting@fra-1",
+          "ok": true,
+          "summary": "accounting@fra-1  verified (sampled cells match the store)"
+        }
+      ],
+      "steps": [
+        {
+          "textChars": 66,
+          "calls": [
+            {
+              "toolCallId": "c3",
+              "toolName": "backup_verify",
+              "input": {
+                "repo-ref": "files@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-backup-c3",
+              "output": "files@fra-1  verified (sampled cells match the store)"
+            },
+            {
+              "toolCallId": "c4",
+              "toolName": "backup_verify",
+              "input": {
+                "repo-ref": "shop@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-backup-c4",
+              "output": "shop@fra-1  verified (sampled cells match the store)"
+            },
+            {
+              "toolCallId": "c5",
+              "toolName": "backup_verify",
+              "input": {
+                "repo-ref": "accounting@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-backup-c5",
+              "output": "accounting@fra-1  verified (sampled cells match the store)"
+            }
+          ]
+        },
+        {
+          "textChars": 55
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+---
+title: "Ensimmäisen säilön luominen"
+description: "Luo salattu säilö palvelimellesi ja avaa se VS Codessa."
+category: "Tutorials"
+tags:
+  - getting-started
+  - repositories
+subcategory: essentials
+order: 4
+language: fi
+sourceHash: "3f5fb1e0411fa389"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Opetusohjelma: ensimmäisen säilön luominen](/assets/tutorials/tutorial-create-repo.cast)
+
+# Ensimmäisen säilön luominen
+
+Rediacc-säilö on siis yksi salattu tiedosto palvelimellasi. Kun liität sen, saat kansion, jolla on oma Docker-daemon ja oma sovellusdata, eristettynä kaikesta muusta koneella.
+
+Ajattele sitä tuotannon USB-muistina: levossa se on tiedosto, käytössä palvelin.
+
+## Levyllä tiedosto, liitettynä ympäristö
+
+![Salattu tiedosto liitetään eristetyksi kansioksi](/img/tutorials/tutorial-create-repo/slide-1.svg)
+
+Levyllä se on salattu omalla avaimellaan. Kun se liitetään, saat:
+
+- Oman Docker-daemonin (erillään isäntäkoneen Dockerista)
+- Sovellusdatan salatun taltion sisällä
+- Omat IP-osoitteet, jotka eivät törmää mihinkään muuhun koneella
+
+Säilöt liikkuvat. Voit kopioida säilön koneelta toiselle, varmuuskopioida sen tai haarauttaa sen (haaraumat syntyvät lähes heti ja vakioajassa: 100 Gt:n säilö haarautuu yhtä nopeasti kuin 1 Gt:n säilö). Jokainen säilö on eristetty saman palvelimen kaikista muista säilöistä. Tämä eristys on koko asian ydin.
+
+## Luo säilö
+
+<TutorialStep number={1} />
+
+Tämä luo 2 Gt:n salatun säilön ja liittää sen. Tarkista:
+
+<TutorialStep number={2} />
+
+## Avaa se VS Codessa
+
+<TutorialStep number={3} />
+
+VS Code avautuu säilön sisään SSH:n kautta. Työtila on tarkoituksella aluksi tyhjä. Kaikki, mitä luot täällä, on salatun taltion sisällä eikä näy millekään muulle säilölle koneella.
+
+---
+
+Seuraavaksi: [Ensimmäisen sovelluksen käyttöönotto](/fi/docs/tutorial-deploy-app).

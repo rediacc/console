@@ -38,6 +38,8 @@ import type { Release } from '../driver.js';
  *   docker-no-drain        a bumped pin stays in the shrink-only baseline
  *   docker-keep-digest     a bumped tag keeps the digest of the old tag beside it
  *   docker-skip-redigest   a pinned tag whose served digest moved offers no re-digest
+ *   docker-line-by-major   a version line is dated by every tag of its first number, so a young
+ *                          python 3.15 line inside a decade of 3.x tags reads old
  */
 export const T8_MUTANTS = [
   'actions-skip-sites',
@@ -51,6 +53,7 @@ export const T8_MUTANTS = [
   'docker-no-drain',
   'docker-keep-digest',
   'docker-skip-redigest',
+  'docker-line-by-major',
 ] as const;
 export type T8Mutant = (typeof T8_MUTANTS)[number];
 
@@ -201,7 +204,9 @@ export function listFiles(root: string, repo: string, globs: string[]): string[]
     maxBuffer: 128 * 1024 * 1024,
   });
   let all: string[];
-  if (res.status === 0 && res.stdout.length > 0) all = res.stdout.split('\0').filter(Boolean);
+  // One entry per path: an unmerged path is listed once per index stage (review finding e77a7b1b.1).
+  if (res.status === 0 && res.stdout.length > 0)
+    all = [...new Set(res.stdout.split('\0').filter(Boolean))];
   else {
     all = [];
     const walk = (rel: string): void => {

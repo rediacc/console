@@ -13,6 +13,9 @@ import time
 
 from rediacc_hooks.tests import wlfix
 
+R = wlfix.import_wl("wl_roster")
+SS = wlfix.import_wl("wl_stuckshell")
+
 SAID_THING = "answer\n\n## Remaining\n- #7 thing (pending)"
 SAID_DONE = "all done, nothing outstanding"
 
@@ -371,9 +374,11 @@ def test_163f_a_stale_stream_with_a_verified_alive_process_is_not_called_stuck(w
     quiet_stream.write_text("old content\n", encoding="utf-8")
     old = time.time() - 25 * 60
     os.utime(quiet_stream, (old, old))
-    probe = subprocess.Popen(
-        ["sleep", "3717171717"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-    )
+    # The harness gives the shell its `tasks/<id>.output` as stdout, and verify_background finds it by that fd (wl_stucksub.holders); a second file, so the silence of `quiet_stream` stays.
+    held = wl.base / "bgshell" / "tasks" / "bw6.output"
+    held.parent.mkdir(parents=True, exist_ok=True)
+    with open(held, "wb") as out:
+        probe = subprocess.Popen(["sleep", "3717171717"], stdout=out, stderr=subprocess.DEVNULL)
     wl.env["WORKLIST_HARNESS_PID"] = str(os.getpid())
     try:
         # The quoted tail is load-bearing: the OLD _needle refused any line carrying a quote, which is exactly how the live worker became unverifiable.
@@ -411,3 +416,158 @@ def test_163f_a_stale_stream_with_a_verified_alive_process_is_not_called_stuck(w
     label = "163f CONTROL: with the process dead the same worker is called out as stuck"
     assert_in(dead, "<- POSSIBLY STUCK", label)
     wl.check_quiet("VERIFIED ALIVE", label, result=dead)
+
+
+# ---- R20261202.1: a waiter with live work, a Monitor launch and the harness's own waiting notice ----
+
+LAUNCH_AT = "2026-12-02T10:00:00Z"
+CF_RETIRE = "python3 -m rediacc_ci.housekeeping.cf_retire archive"
+WAITING = 'Agent "x" is waiting on its own background work'
+
+
+def _agent(tmp_path, aid: str, lines: list, name: str = "t.jsonl"):
+    path = tmp_path / aid / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(json.dumps(x, separators=(",", ":")) for x in lines) + "\n")
+    return path
+
+
+def _shell_waiter(tmp_path, aid="aw1", sid="bshell01"):
+    path = _agent(tmp_path, aid, [{"timestamp": LAUNCH_AT, "backgroundTaskId": sid}])
+    return {aid: {"jsonl": path, "type": "general-purpose"}}, [{"type": "shell", "id": sid}]
+
+
+def test_r1_a_runtime_stuck_waiter_with_live_work_stays_a_waiter(tmp_path) -> None:
+    metas, running = _shell_waiter(tmp_path)
+    now = R._epoch(LAUNCH_AT) + 60 * 60
+    got = R.shell_waiters(running, metas, now, work=lambda _ids: {"bshell01": CF_RETIRE})
+    assert got == {"aw1": "bshell01"}
+
+
+def test_r1_control_the_same_shell_with_only_a_sleep_under_it_is_stuck(tmp_path) -> None:
+    metas, running = _shell_waiter(tmp_path)
+    now = R._epoch(LAUNCH_AT) + 60 * 60
+    assert R.shell_waiters(running, metas, now, work=lambda _ids: {}) == {}
+
+
+def test_r1_a_failed_shell_work_read_is_said_and_no_shell_counts_as_working(
+    tmp_path, capsys
+) -> None:
+    """Review aa62dfb4.1: the probe raising is the ladder's choice too (no shell does real work), and stderr names it; the waiter the harness reported waiting stays live."""
+
+    def boom(_ids):
+        raise RuntimeError("probe-sentinel-7")
+
+    metas, running = _shell_waiter(tmp_path)
+    now = R._epoch(LAUNCH_AT) + 60 * 60
+    assert R.shell_waiters(running, metas, now, work=boom) == {}
+    err = capsys.readouterr().err
+    assert "shell-work read failed" in err, err
+    assert "probe-sentinel-7" in err, err
+    # Control: a probe that answers says nothing on stderr and spares the waiter.
+    assert R.shell_waiters(running, metas, now, work=lambda _ids: {"bshell01": CF_RETIRE}) == {
+        "aw1": "bshell01"
+    }
+    assert capsys.readouterr().err == ""
+    # Under the runtime bound the probe is never asked, so its failure costs nothing.
+    assert R.shell_waiters(running, metas, R._epoch(LAUNCH_AT) + 60, work=boom) == {
+        "aw1": "bshell01"
+    }
+    assert capsys.readouterr().err == ""
+
+
+def test_r1_classify_keeps_a_live_runtime_waiter_and_still_drops_a_captured_report(
+    tmp_path,
+) -> None:
+    metas, _running = _shell_waiter(tmp_path)
+    now = R._epoch(LAUNCH_AT) + 60 * 60
+    assert SS.classify({"aw1": "bshell01"}, metas, [], now, live=lambda _sid: True) == {}
+    assert "aw1" in SS.classify({"aw1": "bshell01"}, metas, [], now, live=lambda _sid: False)
+    assert "aw1" in SS.classify({"aw1": "bshell01"}, metas, [], now)
+
+
+def _monitor_agent(tmp_path, aid="am1", sid="bd1e8o2cc", notified=False):
+    lines = [{"timestamp": LAUNCH_AT, "toolUseResult": {"taskId": sid}}]
+    if notified:
+        lines.append({"timestamp": LAUNCH_AT, "content": "<task-id>%s</task-id>" % sid})
+    return {aid: {"jsonl": _agent(tmp_path, aid, lines), "type": "general-purpose"}}
+
+
+def test_r1_a_monitor_taskid_launch_with_no_notification_is_a_waiter(tmp_path) -> None:
+    metas = _monitor_agent(tmp_path)
+    got = R.armed_waiters([{"type": "shell", "id": "bd1e8o2cc"}], metas, time.time())
+    assert got == {"am1": "bd1e8o2cc"}
+
+
+def test_r1_control_the_same_launch_followed_by_its_notification_is_not(tmp_path) -> None:
+    metas = _monitor_agent(tmp_path, notified=True)
+    assert R.armed_waiters([{"type": "shell", "id": "bd1e8o2cc"}], metas, time.time()) == {}
+
+
+def _lead(tmp_path, summaries: list):
+    recs = [
+        {
+            "type": "queue-operation",
+            "content": "<task-notification>\n<task-id>%s</task-id>\n<summary>%s</summary>\n</task-notification>"
+            % (aid, text),
+        }
+        for aid, text in summaries
+    ]
+    return _agent(tmp_path, "lead", recs)
+
+
+def test_r1_a_waiting_notice_with_an_armed_task_counts_as_a_waiter(tmp_path) -> None:
+    metas = _monitor_agent(tmp_path)
+    lead = _lead(tmp_path, [("am1", WAITING)])
+    got = R.armed_waiters([], metas, time.time(), lead=lead)
+    assert got == {"am1": "bd1e8o2cc"}
+
+
+def test_r1_control_no_notice_means_no_waiter_when_the_event_lists_no_shell(tmp_path) -> None:
+    metas = _monitor_agent(tmp_path)
+    assert R.armed_waiters([], metas, time.time(), lead=_lead(tmp_path, [])) == {}
+
+
+def test_r1_control_a_later_completed_notice_ends_the_waiting(tmp_path) -> None:
+    metas = _monitor_agent(tmp_path)
+    lead = _lead(tmp_path, [("am1", WAITING), ("am1", 'Agent "x" completed')])
+    assert R.armed_waiters([], metas, time.time(), lead=lead) == {}
+
+
+def test_r1_control_a_waiting_notice_with_an_ended_stream_is_not_a_waiter(tmp_path) -> None:
+    metas = _monitor_agent(tmp_path, notified=True)
+    lead = _lead(tmp_path, [("am1", WAITING)])
+    assert R.armed_waiters([], metas, time.time(), lead=lead) == {}
+
+
+def test_r1_control_a_waiting_notice_for_an_agent_quiet_past_the_horizon_is_not(tmp_path) -> None:
+    metas = _monitor_agent(tmp_path)
+    lead = _lead(tmp_path, [("am1", WAITING)])
+    later = time.time() + (R.WAIT_HORIZON_MIN + 5) * 60
+    assert R.armed_waiters([], metas, later, lead=lead) == {}
+
+
+def test_r1_a_notice_waiter_is_not_stuck_by_the_runtime_bound(tmp_path) -> None:
+    metas = _monitor_agent(tmp_path)
+    lead = _lead(tmp_path, [("am1", WAITING)])
+    got = R.shell_waiters([], metas, time.time() + 90 * 60, lead=lead, work=lambda _ids: {})
+    assert got == {"am1": "bd1e8o2cc"}
+
+
+def test_r1_a_failed_shell_work_read_runs_once_for_every_waiter(tmp_path, capsys) -> None:
+    """Review 89ef4cd0.1: an empty answer after a failed probe re-ran it, and re-printed its stderr line, for each later waiter."""
+    calls: list[int] = []
+
+    def boom(_ids):
+        calls.append(1)
+        raise RuntimeError("probe-sentinel-8")
+
+    metas, running = {}, []
+    for aid, sid in (("aw1", "bshell01"), ("aw2", "bshell02"), ("aw3", "bshell03")):
+        one_meta, one_running = _shell_waiter(tmp_path, aid, sid)
+        metas.update(one_meta)
+        running += one_running
+    now = R._epoch(LAUNCH_AT) + 60 * 60
+    assert R.shell_waiters(running, metas, now, work=boom) == {}
+    assert len(calls) == 1, "the failed probe ran %d times for 3 waiters" % len(calls)
+    assert capsys.readouterr().err.count("shell-work read failed") == 1

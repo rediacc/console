@@ -5,7 +5,7 @@
  * registry entries place (the web image's agent-browser ARG, renet's lint.sh golangci-lint,
  * start-vscode.sh's default) (agent/plans/PLAN-pins-command.md T7).
  *
- * It replaces `check:ci-devcontainer-pins --upgrade`'s rewrite, with the same rule kept
+ * It replaces the retired devcontainer freshness gate's `--upgrade` rewrite, with the same rule kept
  * and widened: a tool that carries sha256 pins moves only when the release publishes a digest
  * for EVERY hashed asset, because a new version beside a stale hash is an image that fails
  * `sha256sum -c -` at build. The digests are the release API's own `digest` field (GitHub
@@ -23,7 +23,12 @@
  * when ci-build-docker.yml runs on the merge.
  */
 
-import { NotCompared, UnreadableListing } from '../../upstream.js';
+import {
+  emptyReleaseList,
+  NotCompared,
+  RELEASES_PER_PAGE,
+  UnreadableListing,
+} from '../../upstream.js';
 import {
   type DriverContext,
   type Inspection,
@@ -41,6 +46,7 @@ import {
   byNewest,
   type Dated,
   type GhRelease,
+  gh,
   githubReleases,
   goModuleVersions,
   newerThan,
@@ -70,8 +76,27 @@ async function releasesOf(
 ): Promise<Array<Dated & { digests?: Map<string, string> }>> {
   const s = entry.source;
   const who = entry.name;
-  if (s.type === 'github-release' && s.repo)
-    return githubReleases(up, s.repo, s.tagPrefix ?? '', who, current);
+  if (s.type === 'github-release' && s.repo) {
+    // AN EMPTY RELEASE LIST IS THE API NOT ANSWERING (2026-10-22, GitHub's Actions Results incident: four sources answered 200 with no release while the same calls minutes later returned 100, 90 and 44). githubReleases then reads the tag list, which answers for a repository that tags without cutting releases; when that read fails too, the empty first page is the finding, reported as not compared (scripts/lib/upstream.ts emptyReleaseList), never as a lost tag scheme.
+    const repo = s.repo;
+    const firstPage = gh(`/repos/${repo}/releases?per_page=${RELEASES_PER_PAGE}`);
+    let emptyFirst = false;
+    const watched: Upstream = {
+      ...up,
+      async json(url, w) {
+        const got = await up.json(url, w);
+        if (url === firstPage && Array.isArray(got) && got.length === 0) emptyFirst = true;
+        return got;
+      },
+    };
+    try {
+      return await githubReleases(watched, repo, s.tagPrefix ?? '', who, current);
+    } catch (err) {
+      if (emptyFirst && (err instanceof NotCompared || err instanceof UnreadableListing))
+        throw emptyReleaseList(repo);
+      throw err;
+    }
+  }
   if (s.type === 'npm-registry' && s.package) return npmVersions(up, s.package, who);
   if (s.type === 'go-list' && s.module) return goModuleVersions(up, s.module, who, current);
   if (s.type === 'none') throw new Error(s.reason ?? 'the registry names no source');
@@ -106,6 +131,17 @@ export function createDevcontainerDriver(
 ): PinDriver {
   async function inspect(entry: PinEntry, ctx: DriverContext): Promise<Inspection> {
     const current = leafCurrent(entry, ctx);
+    // FAIL CLOSED on the pin itself: a version site that matches nothing leaves no pin to compare, and read as null every
+    // release would look newer, a stale verdict about an ARG the image no longer has.
+    if (current === null) {
+      const site = entry.sites.find((x) => x.role === 'version') ?? entry.sites[0];
+      const what = site?.arg
+        ? `no ${site.arg} ARG in ${site.file}`
+        : `no value at ${site?.file ?? 'its version site'}`;
+      throw new Error(
+        `${entry.id}: ${what} matches its version site, so there is no pin to compare; restore it, or drop the entry from .ci/config/pins.json when the tool is no longer installed`
+      );
+    }
     const all = await releasesOf(up, entry, current);
     const releases = newerThan(byNewest(all), current).map(
       (r): Release => ({ version: r.version, publishedMs: r.publishedMs })

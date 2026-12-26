@@ -1,0 +1,68 @@
+{
+  "command": "datastore detach",
+  "family": "storage",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "run-on-machine",
+      "titleKey": "console.animations.cmd.datastore-detach.steps.run-on-machine.title",
+      "detailKey": "console.animations.cmd.datastore-detach.steps.run-on-machine.detail",
+      "emits": [],
+      "internal": ["ssh_connect", "renet_run"]
+    },
+    {
+      "id": "record-state",
+      "titleKey": "console.animations.cmd.datastore-detach.steps.record-state.title",
+      "detailKey": "console.animations.cmd.datastore-detach.steps.record-state.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "datastore": {
+      "from": "args",
+      "path": "datastore",
+      "required": true
+    },
+    "host": {
+      "from": "config",
+      "path": "datastores.state.attachedTo",
+      "required": true
+    },
+    "discard": {
+      "from": "args",
+      "path": "--discard"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.datastore-detach.badge.detached",
+      "summaryKey": "console.animations.cmd.datastore-detach.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.datastore-detach.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet datastore verbs emit no step_start/step_done events (private/renet/cmd/renet/datastore_named.go, pkg/datastore), so the machine leg has no real step keys",
+    "no cancel path: a datastore job runs to its end or is waited on with rdc job wait",
+    "--discard also runs forgetDatastore with no separate step event"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/datastore.ts:592",
+      "packages/cli/src/commands/datastore.ts:624",
+      "packages/cli/src/commands/datastore.ts:628",
+      "packages/cli/src/commands/datastore.ts:632",
+      "packages/cli/src/services/jobs/steps-conversions-machine.ts:202",
+      "packages/cli/src/services/jobs/steps-conversions-machine.ts:220",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/command-kind-session.ts:46"
+    ]
+  }
+}

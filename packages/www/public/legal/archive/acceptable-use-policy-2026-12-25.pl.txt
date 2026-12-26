@@ -1,0 +1,67 @@
+Zasady dopuszczalnego użytkowania
+Data wejścia w życie: 28 stycznia 2027
+
+1. Zakres
+
+Niniejsze Zasady dopuszczalnego użytkowania („Zasady”) mają zastosowanie do każdego, kto korzysta z Usług spółki Rediacc OÜ („Rediacc”), w tym z CLI, Renet Agent, portalu konta, API, hostowanego magazynu kopii i licencji Free. Stanowią one część Regulaminu <https://www.rediacc.com/pl/terms-of-service>, a pojęcia tam zdefiniowane mają tutaj to samo znaczenie. Niniejsze Zasady sporządzono w języku angielskim. Tłumaczenia służą wyłącznie wygodzie. Jeżeli tłumaczenie różni się od wersji angielskiej, rozstrzyga wersja angielska.
+
+Repozytoria działają na Maszynach, których Rediacc nie kontroluje. Niniejsze Zasady mimo to stosują się do tego, co jest wdrażane z wykorzystaniem Usług, a Klient odpowiada za każdego Uprawnionego Użytkownika i każdą własną automatyzację w ramach swojego Konta lub na swoich Maszynach. Do Asystenta AI stosuje się punkt 12 Regulaminu.
+
+2. Zakazane treści
+
+Z Usług nie wolno korzystać do przechowywania, hostowania, rozpowszechniania ani przetwarzania:
+
+- materiałów przedstawiających seksualne wykorzystywanie dzieci ani treści, które seksualnie wykorzystują małoletnich lub narażają ich na niebezpieczeństwo
+- treści naruszających lub bezprawnie przywłaszczających własność intelektualną, prywatność lub inne prawa innych osób
+- złośliwego oprogramowania, ransomware, oprogramowania szpiegującego, kontrolerów botnetów ani innego kodu zaprojektowanego, by szkodzić systemom lub danym
+- treści niezgodnych z prawem w miejscu, w którym są hostowane lub w którym uzyskuje się do nich dostęp, w tym treści o charakterze terrorystycznym i nielegalnej mowy nienawiści
+- danych osobowych przetwarzanych bez podstawy prawnej
+
+3. Zakazane działania
+
+Z Usług nie wolno korzystać, aby:
+
+- uzyskać lub próbować uzyskać nieuprawniony dostęp do jakiegokolwiek systemu, sieci, konta lub danych, w tym należących do Rediacc
+- skanować, sondować, przeprowadzać testy penetracyjne lub testy obciążeniowe infrastruktury Rediacc bez uprzedniej pisemnej zgody Rediacc
+- przeprowadzać lub ułatwiać ataki typu odmowa usługi albo prowadzić otwarte serwery proxy, otwarte przekaźniki lub usługi anonimizujące służące nadużyciom
+- wysyłać niezamówioną korespondencję masową (spam), prowadzić phishing lub dopuszczać się oszustw
+- wydobywać kryptowaluty na Platformie lub w hostowanym magazynie kopii
+- podszywać się pod jakąkolwiek osobę lub podmiot albo fałszywie przedstawiać powiązania
+- naruszać przepisy o kontroli eksportu lub o sankcjach
+- naruszać jakiekolwiek obowiązujące przepisy
+- przekształcić Asystenta AI w system AI wysokiego ryzyka w rozumieniu unijnego aktu w sprawie sztucznej inteligencji (rozporządzenie (UE) 2024/1689) lub używać go w takim celu, na przykład jako związanego z bezpieczeństwem elementu infrastruktury krytycznej albo do sterowania wyrobem medycznym lub systemem, od którego bezpośrednio zależy życie człowieka. Zwykłe administrowanie serwerami jest dozwolone, także dla szpitala lub operatora takiej infrastruktury
+- pozwolić Asystentowi AI decydować o pracy, kredycie, edukacji, ubezpieczeniu lub świadczeniu publicznym dla osoby. Zwykłe administrowanie serwerami i kontami użytkowników jest dozwolone
+- obchodzić pytania, limity lub zasady Asystenta AI albo powodować, by sam odpowiadał na własne prośby o zatwierdzenie
+- używać Rediacc AI wbrew zasadom użytkowania firmy, która dostarcza model. Do tych zasad prowadzi odnośnik w tekście, który akceptują Państwo przed pierwszym użyciem Rediacc AI
+- używać Asystenta AI w repozytoriach, których logi lub pliki zawierają szczególne kategorie danych osobowych (na przykład dane o zdrowiu) lub informacje objęte tajemnicą zawodową, chyba że zgodziliśmy się na to na piśmie. W przypadku Rediacc AI nie ma wyjątku
+
+4. Nadużywanie Platformy i planów bezpłatnych
+
+Zakazane są:
+
+- obchodzenie lub próby obchodzenia weryfikacji licencji, limitów Maszyn, limitów liczby żądań, limitów rozmiaru lub innych limitów technicznych
+- masowe uzyskiwanie licencji Free lub Kont, przez zmienianie adresów sieciowych lub identyfikatorów Maszyn albo innymi sposobami mającymi na celu ominięcie limitów licencji Free
+- zakłócanie działania Platformy, nakładanie na nią nieuzasadnionego obciążenia lub korzystanie z niej w sposób pogarszający usługę dla innych
+- odsprzedawanie, dalsze rozpowszechnianie lub oferowanie Usług osobom trzecim jako usługi zarządzanej bez uprzedniej pisemnej zgody Rediacc
+- udostępnianie danych logowania do Konta lub tokenów API osobom spoza grona Uprawnionych Użytkowników Konta
+- grożenie naszym pracownikom przemocą lub inną poważną krzywdą albo ponowne nękanie lub ciężkie znieważanie ich po ostrzeżeniu. Po zniewadze Rediacc w pierwszej kolejności tylko ogranicza kontakt, na przykład do e-maila, i nie wstrzymuje z tego powodu płatnej usługi. Skarga, krytyka, zła opinia ani roszczenie prawne nie są żadnym z tych zachowań
+
+5. Badania bezpieczeństwa
+
+Badania bezpieczeństwa prowadzone w dobrej wierze są mile widziane, gdy są zgłaszane na adres contact@rediacc.com <mailto:contact@rediacc.com> z tematem „Security”, nie naruszają prywatności, nie niszczą danych i nie pogarszają działania usługi oraz ograniczają się do Kont i Maszyn należących do badacza. Rediacc nie podejmuje działań przeciwko badaniom, które spełniają te warunki.
+
+6. Zgłaszanie naruszeń
+
+Podejrzenia naruszeń niniejszych Zasad można zgłaszać na adres contact@rediacc.com <mailto:contact@rediacc.com> z tematem „Abuse”. Zgłoszenia dotyczące praw autorskich są rozpatrywane w trybie opisanym w punkcie o zgłoszeniach naruszenia praw autorskich Regulaminu <https://www.rediacc.com/pl/terms-of-service>. Zgłoszenia nielegalnych treści są rozpatrywane na podstawie unijnego aktu o usługach cyfrowych tam, gdzie ma on zastosowanie.
+
+7. Egzekwowanie
+
+Rediacc może badać podejrzenia naruszeń. Środkami są ostrzeżenie, usunięcie treści na Platformie, zawieszenie lub zakończenie umowy oraz zgłoszenie bezprawnej działalności właściwym organom. Zawiadomienie, warunki, to, co nadal działa, i sposób wniesienia sprzeciwu wynikają wyłącznie z punktu 21 Regulaminu <https://www.rediacc.com/pl/terms-of-service>. Jeżeli Rediacc podejmuje działanie z powodu Państwa treści, informuje Państwa, czego ono dotyczy i jak długo trwa, podaje fakty, informację, czy w decyzji brał udział program, regułę lub przepis oraz sposób wniesienia sprzeciwu. Otrzymują to Państwo najpóźniej w chwili rozpoczęcia środka, chyba że prawo tego zabrania.
+
+8. Zmiany niniejszych Zasad
+
+Rediacc może aktualizować niniejsze Zasady w trybie zmian określonym w Regulaminie <https://www.rediacc.com/pl/terms-of-service>.
+
+Pytania?
+
+Jeżeli mają Państwo pytania dotyczące niniejszych Zasad dopuszczalnego użytkowania lub chcą zgłosić nadużycie, prosimy o kontakt pod adresem contact@rediacc.com <mailto:contact@rediacc.com>.

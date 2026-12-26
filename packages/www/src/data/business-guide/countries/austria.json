@@ -1,0 +1,116 @@
+{
+  "code": "AT",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Gewerbebehörde",
+      "url": "https://www.gisa.gv.at/"
+    },
+    {
+      "name": "Finanzamt",
+      "url": "https://www.bmf.gv.at/"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "You need a trade licence (Gewerbeberechtigung) if you work independently, regularly and for profit.",
+        "Even one single act counts as regular if you plan to repeat it."
+      ],
+      "links": [
+        {
+          "name": "Gewerbeordnung 1994 § 1",
+          "url": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10007517&Paragraf=1"
+        },
+        {
+          "name": "AMS: Freies Gewerbe anmelden",
+          "url": "https://www.ams.at/arbeitsuchende/topicliste/freie-gewerbe"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You register with the district authority of your business address, in person or online through GISA.",
+        "With complete papers, you may normally start that day.",
+        "Within one month you also report to the tax office (Finanzamt)."
+      ],
+      "links": [
+        {
+          "name": "WKO: Gewerbeanmeldung",
+          "url": "https://www.wko.at/gruendung/gewerbeanmeldung"
+        },
+        {
+          "name": "AMS: Freies Gewerbe anmelden",
+          "url": "https://www.ams.at/arbeitsuchende/topicliste/freie-gewerbe"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": [
+        "The registration itself is free (December 2026).",
+        "You become a member of the Economic Chamber (WKO) and pay it a yearly fee, which differs."
+      ],
+      "links": [
+        {
+          "name": "WKO: Gewerbeanmeldung",
+          "url": "https://www.wko.at/gruendung/gewerbeanmeldung"
+        },
+        {
+          "name": "AMS: Freies Gewerbe anmelden",
+          "url": "https://www.ams.at/arbeitsuchende/topicliste/freie-gewerbe"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "Employees pay income tax on side income when it is above 730 euros a year.",
+        "You charge no VAT if your turnover was not above 55,000 euros last year or this year.",
+        "Small businesses can ask for a VAT number (UID) if they need it for business with companies in other EU countries."
+      ],
+      "links": [
+        {
+          "name": "WKO: Im Nebenberuf Unternehmer",
+          "url": "https://www.wko.at/ooe/gruendung/kc-blatt-im-nebenberuf-unternehmer.pdf"
+        },
+        {
+          "name": "USP: Kleinunternehmen",
+          "url": "https://www.usp.gv.at/themen/steuern-finanzen/umsatzsteuer-ueberblick/weitere-informationen-zur-umsatzsteuer/weitere-steuertatbestaende-und-befreiungen/kleinunternehmen.html"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "You must be 18, and most citizens of non-EU countries need a residence permit that allows a trade.",
+        "The social insurance (SVS) can exempt many people with a profit up to 6,613.20 euros in 2026, except from accident insurance.",
+        "Since 1 January 2026, small self-employed work next to unemployment benefit is allowed only in five exceptions."
+      ],
+      "links": [
+        {
+          "name": "AMS: Freies Gewerbe anmelden",
+          "url": "https://www.ams.at/arbeitsuchende/topicliste/freie-gewerbe"
+        },
+        {
+          "name": "WKO: Gewerbeanmeldung",
+          "url": "https://www.wko.at/gruendung/gewerbeanmeldung"
+        },
+        {
+          "name": "SVS: Kleinunternehmer",
+          "url": "https://www.svs.at/cdscontent/?contentid=10007.846813&portal=svsportal"
+        },
+        {
+          "name": "WKO: Sozialversicherung der Kleinunternehmer",
+          "url": "https://www.wko.at/sozialversicherung/sozialversicherung-kleinunternehmer"
+        },
+        {
+          "name": "AMS: Arbeitslos und geringfügig beschäftigt",
+          "url": "https://www.ams.at/arbeitsuchende/arbeitslos-was-tun/arbeitslos-geringfuegig-beschaeftigt"
+        }
+      ]
+    }
+  }
+}

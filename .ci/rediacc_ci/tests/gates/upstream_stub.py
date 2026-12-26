@@ -40,11 +40,16 @@ def status(code: int) -> tuple:
     return (code, {}, {"message": "stubbed %d" % code})
 
 
+# The sockets behind `closed_port`, kept until the process ends.
+_HELD: list[socket.socket] = []
+
+
 def closed_port() -> int:
-    """A port that was free a moment ago and has no listener."""
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return probe.getsockname()[1]
+    """A port with no listener. Its socket stays bound, so a stub started meanwhile (another test, another worker) can never get the same port and answer on it."""
+    probe = socket.socket()
+    probe.bind(("127.0.0.1", 0))
+    _HELD.append(probe)
+    return probe.getsockname()[1]
 
 
 class StubUpstream:

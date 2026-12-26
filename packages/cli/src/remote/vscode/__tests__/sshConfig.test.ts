@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // getSSHHome is called at module load time via getSSHConfigPath, so we must mock the platform module before importing sshConfig.
 const mockGetSSHHome = vi.fn<() => string>();
+// WSL is Linux, so a WSL test names the platform too; every other test keeps the one it runs on.
+const mockGetPlatform = vi.fn<() => string>();
 const mockIsWSL = vi.fn<() => boolean>(() => false);
 const mockWslToWindows = vi.fn<(p: string) => string>((p) => p);
 
@@ -13,6 +15,7 @@ vi.mock('../../utils/platform.js', async () => {
   return {
     ...actual,
     getSSHHome: () => mockGetSSHHome(),
+    getPlatform: () => mockGetPlatform() ?? (actual.getPlatform as () => string)(),
     isWSL: () => mockIsWSL(),
     wslPathToWindows: (p: string) => mockWslToWindows(p),
   };
@@ -47,6 +50,7 @@ beforeEach(() => {
 afterEach(() => {
   for (const dir of madeHomes.splice(0)) rmSync(dir, { recursive: true, force: true });
   vi.clearAllMocks();
+  mockGetPlatform.mockReset();
   mockIsWSL.mockReturnValue(false);
   mockWslToWindows.mockImplementation((p) => p);
 });
@@ -218,6 +222,7 @@ describe('removeSSHConfigEntry key cleanup', () => {
 
   it('removes the key when the config names it in the WSL Windows-path form', () => {
     const key = writeKey('t_m_r');
+    mockGetPlatform.mockReturnValue('linux');
     mockIsWSL.mockReturnValue(true);
     mockWslToWindows.mockImplementation((p) => p.replace(tmpHome, 'C:\\Users\\dev'));
     addHost('rediacc-wsl', 'C:/Users/dev/.ssh/rediacc_keys/t_m_r');
@@ -227,6 +232,7 @@ describe('removeSSHConfigEntry key cleanup', () => {
 
   it('keeps a key whose Windows-path form lives in another directory under WSL', () => {
     const key = writeKey('t_m_r');
+    mockGetPlatform.mockReturnValue('linux');
     mockIsWSL.mockReturnValue(true);
     mockWslToWindows.mockImplementation((p) => p.replace(tmpHome, 'C:\\Users\\dev'));
     addHost('rediacc-wsl2', 'C:/Users/other/.ssh/rediacc_keys/t_m_r');

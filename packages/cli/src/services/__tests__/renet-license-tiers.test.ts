@@ -31,7 +31,8 @@ describe('renet licence tiers (generated contract)', () => {
     ['repository_resize', 'full'],
     ['repository_up', 'operate'],
     ['repository_down', 'none'],
-    ['backup_push', 'full'],
+    // A copy of the customer's own data never waits for a current license (PLAN-license-machines LM5).
+    ['backup_push', 'operate'],
     ['backup_list', 'none'],
   ])('pins %s at tier %s', (functionName, tier) => {
     expect(getRenetFunctionLicenseTier(functionName)).toBe(tier);

@@ -1,0 +1,97 @@
+{
+  "command": "machine converge",
+  "family": "lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "resume",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.steps.connect.title",
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "converge",
+      "titleKey": "console.animations.steps.converge.title",
+      "emits": [],
+      "internal": [
+        "plan-repos",
+        "down-before-restart",
+        "restart-docker-unit",
+        "start-repo",
+        "wait-healthy",
+        "renet_run"
+      ]
+    },
+    {
+      "id": "report",
+      "titleKey": "console.animations.steps.report.title",
+      "emits": ["step_claim"],
+      "internal": ["settleConverge", "settleConvergeFailed"]
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "name",
+      "required": true
+    },
+    "dryRun": {
+      "from": "args",
+      "path": "--dry-run"
+    },
+    "policy": {
+      "from": "args",
+      "path": "--policy"
+    },
+    "report": {
+      "from": "output"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.end.machineConverged.badge",
+      "summaryKey": "console.animations.end.machineConverged.summary",
+      "next": "machine status {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.end.machineConvergeFailed.summary",
+      "leftBehind": "backend-check",
+      "cleanup": "machine converge {machine}"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.end.machineConvergeCancelled.summary",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "run_planned is not emitted yet (D3): the CLI fallback plan from this overlay is used until renet announces its step keys",
+    "executor legs `account`, `routing`, `executor_start` exist only on a served run (request-timing.ts), not in a local `rdc` run",
+    "renet `runtime converge` emits no step events: convergeOne per repo (down, unit restart, child `repository up`, health wait) is silent, and the child `repository up` step events are captured as child output (RunChild) rather than relayed, so compose_up of each repo never reaches the run",
+    "per-repo progress (which of N repos is converging) exists only in the final report (data: output): a step_progress with items_done and items_total would need a new emitter in runtimeConverge",
+    "a pass that fails on one repo stops or continues per --continue-on-error: the report carries each repo status, no event does; retry is `resume` through convergeResumeCommand"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "packages/cli/src/services/executor/command-kind-session.ts:46",
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/local-executor.ts:409",
+      "packages/cli/src/services/executor/command-kind-session.ts:60",
+      "packages/cli/src/services/jobs/step-timing.ts:44",
+      "private/renet/cmd/renet/runtime_converge.go:398",
+      "private/renet/cmd/renet/runtime_converge.go:601",
+      "private/renet/cmd/renet/runtime_converge.go:648",
+      "packages/cli/src/commands/machine/converge.ts:108"
+    ]
+  }
+}

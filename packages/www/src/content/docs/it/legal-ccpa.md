@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: it
-sourceHash: "0d297fb9552dcfeb"
-sourceCommit: "43aec6b89a55f69f994476d3a124e749d4d2223f"
+sourceHash: "7b8ccd6f83ee5671"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
 Il California Consumer Privacy Act (CCPA) è una legge statale che attribuisce ai consumatori californiani diritti sui propri dati personali, tra cui il diritto di sapere quali dati vengono raccolti, il diritto di cancellarli e il diritto di opporsi alla loro vendita.
@@ -22,16 +22,16 @@ Il CCPA si concentra sui diritti dei consumatori relativi alle informazioni pers
 | Diritto CCPA | Requisito | Capacità di Rediacc |
 |-----------|-------------|-------------------|
 | Diritto di conoscere (1798.100) | Comunicare le categorie e le finalità dei dati raccolti | I log di audit tracciano tutte le operazioni sui dati. Self-hosted: la propria organizzazione mantiene piena visibilità sui dati presenti in ciascun repository. |
-| Diritto di cancellazione (1798.105) | Cancellare i dati personali del consumatore su richiesta | `rdc repo delete` cancella crittograficamente il volume LUKS cifrato. L'eliminazione di un fork rimuove le copie clonate. |
-| Diritto di opposizione (1798.120) | Non vendere né condividere le informazioni personali | Architettura self-hosted: nessun trasferimento di dati verso Rediacc o terze parti. I dati rimangono sui propri server. La sincronizzazione del config store utilizza la cifratura zero-knowledge. Nemmeno il server di sincronizzazione può leggere i dati. |
-| Sicurezza dei dati (1798.150) | Implementare misure di sicurezza adeguate | Cifratura LUKS2 AES-256, isolamento di rete, accesso esclusivo via SSH, daemon Docker isolati, log di audit. Il config store utilizza la cifratura a triplo livello con derivazione a chiave suddivisa e token monouso rotanti. |
+| Diritto di cancellazione (1798.105) | Cancellare i dati personali del consumatore su richiesta | `rdc repo delete` cancella crittograficamente il repository cifrato. L'eliminazione di un fork rimuove le copie clonate. |
+| Diritto di opposizione (1798.120) | Non vendere né condividere le informazioni personali | I dati dei repository rimangono sui propri server. Rediacc li riceve solo come backup cifrati, se si usa il suo spazio di backup ospitato, e come ciò che leggono il servizio di comandi ospitato e la chat IA, se li si usa. Rediacc non vende informazioni personali. Il config store è cifrato sul client, quindi il suo server non può leggerlo. |
+| Sicurezza dei dati (1798.150) | Implementare misure di sicurezza adeguate | Cifratura AES-256 a riposo per ogni repository, isolamento di rete, accesso esclusivo via SSH, daemon Docker isolati, log di audit. Il config store è cifrato sul client. |
 
 ## Stato di fornitore di servizi
 
-Rediacc come software non accede, elabora né archivia i dati dei consumatori. Il team IT della propria organizzazione gestisce Rediacc sulla propria infrastruttura. Nessun dato fluisce verso Rediacc come azienda. Le implicazioni:
+Rediacc non ha accesso ai dati dei consumatori nei repository, tranne ciò che leggono [il servizio di comandi ospitato](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) e la chat IA quando li si usa. Il team IT della propria organizzazione gestisce Rediacc sulla propria infrastruttura. L'azienda Rediacc riceve però dati dell'account, dati delle licenze e telemetria, come indicato nell'[Informativa sulla privacy](/it/privacy-policy), oltre a configurazioni e backup cifrati se si usa il suo spazio ospitato. Le implicazioni:
 
-- Rediacc non è un "fornitore di servizi" ai sensi del CCPA (non elabora dati per conto dell'organizzazione)
-- Non è richiesto alcun accordo sul trattamento dei dati con Rediacc per il prodotto self-hosted
+- Senza il servizio di comandi ospitato e la chat IA, Rediacc non tratta i dati dei repository che si trovano sulle macchine del cliente
+- Per i servizi ospitati, come l'archiviazione di configurazioni e backup, il servizio di comandi ospitato e la chat IA, si applica l'[Accordo sul trattamento dei dati](/it/data-processing-agreement)
 - Gli obblighi CCPA sussistono tra la propria organizzazione e i propri consumatori
 
 ## Inventario dei dati

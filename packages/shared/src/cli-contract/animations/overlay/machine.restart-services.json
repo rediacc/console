@@ -1,0 +1,102 @@
+{
+  "command": "machine restart-services",
+  "family": "lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.steps.connect.title",
+      "emits": ["config", "ssh_connect", "renet_provision"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "restart",
+      "titleKey": "console.animations.steps.restartServices.title",
+      "emits": [],
+      "internal": ["restart-unit", "wait-unit-healthy", "restart-docker-supervisor", "renet_run"]
+    },
+    {
+      "id": "report",
+      "titleKey": "console.animations.steps.report.title",
+      "emits": ["step_claim"],
+      "internal": ["renderRestartServices"]
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "name",
+      "required": true
+    },
+    "includeDocker": {
+      "from": "args",
+      "path": "--include-docker"
+    },
+    "repo": {
+      "from": "args",
+      "path": "--repo"
+    },
+    "restarted": {
+      "from": "output",
+      "path": "restarted"
+    },
+    "failed": {
+      "from": "output",
+      "path": "failed"
+    },
+    "stale": {
+      "from": "output",
+      "path": "stale"
+    },
+    "repos": {
+      "from": "output",
+      "path": "repos"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.end.servicesRestarted.badge",
+      "summaryKey": "console.animations.end.servicesRestarted.summary",
+      "next": "machine status {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.end.servicesRestartFailed.summary",
+      "leftBehind": "backend-check",
+      "cleanup": "machine restart-services {machine}"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.end.servicesRestartCancelled.summary",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "run_planned is not emitted yet (D3): the CLI fallback plan from this overlay is used until renet announces its step keys",
+    "executor legs `account`, `routing`, `executor_start` exist only on a served run (request-timing.ts), not in a local `rdc` run",
+    "renet `daemons upgrade --progress` writes one NDJSON line per unit (`{\"event\":\"progress\",\"unit\":...,\"action\":\"starting|restarted|failed\"}`, daemons_upgrade.go emitProgress) that is NOT a step_start or step_done: the executor does not parse it, so per-unit steps never reach the run and the only step is the synthesized `renet_run`",
+    "a command-kind session has no `machine_verify` and no licence leg: connect lists config, ssh_connect and renet_provision only",
+    "the unit set is known after the run (report.restarted, report.stale): renet announces no plan, so the unit list cannot be drawn up front",
+    "a stop at the first repo that does not come back (--include-docker) leaves the remaining units stale: reported in the final JSON only"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "packages/cli/src/services/executor/command-kind-session.ts:46",
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/command-kind-session.ts:88",
+      "packages/cli/src/services/executor/command-kind-session.ts:60",
+      "packages/cli/src/services/jobs/step-timing.ts:44",
+      "private/renet/cmd/renet/daemons_upgrade.go:61",
+      "private/renet/cmd/renet/daemons_upgrade.go:193",
+      "private/renet/cmd/renet/daemons_upgrade.go:567",
+      "packages/cli/src/commands/machine/restart-services.ts:183"
+    ]
+  }
+}

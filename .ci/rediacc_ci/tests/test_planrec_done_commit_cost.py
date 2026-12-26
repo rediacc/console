@@ -50,7 +50,7 @@ def test_control_the_answers_still_distinguish_an_unattested_sig_and_a_reopened_
     history = _history()
     moved = "agent/plans/_done/PLAN-p7.md"
     assert wl_planrec.done_commit(history, moved, "nope") == ""
-    reopened = [*history, ("c99", {"plans": {"agent/plans/PLAN-p7.md": {"done_sigs": []}}})]
+    reopened: list = [*history, ("c99", {"plans": {"agent/plans/PLAN-p7.md": {"done_sigs": []}}})]
     assert wl_planrec.done_commit(reopened, moved, "s1") == ""
 
 

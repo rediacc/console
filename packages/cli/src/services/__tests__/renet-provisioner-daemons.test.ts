@@ -136,7 +136,9 @@ describe('renet daemons upgrade (C2)', () => {
         ],
       }),
     });
-    expect(await renetProvisioner.refreshRouter(sftp, CUR)).toBe(true);
+    expect(await renetProvisioner.refreshRouter(sftp, CUR, { name: 'web', host: 'h:22' })).toBe(
+      true
+    );
     expect(sftp.calls[1]).toBe(`sudo '${CUR}' daemons upgrade --json 2>/dev/null`);
     expect(info).toHaveBeenCalledWith(expect.stringContaining('rediacc-hub.service (pid 101)'));
     expect(warn).toHaveBeenCalledWith(
@@ -153,7 +155,7 @@ describe('renet daemons upgrade (C2)', () => {
     const report = await upgradeDaemons(sftp, CUR, REMOTE_RENET_PATH);
     expect(report.ran).toBe(false);
     expect(report.stale.map((p) => p.pid)).toEqual([101, 202]);
-    await renetProvisioner.refreshRouter(sftp, CUR);
+    await renetProvisioner.refreshRouter(sftp, CUR, { name: 'web', host: 'h:22' });
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('has no `daemons upgrade`'));
   });
 
@@ -162,7 +164,9 @@ describe('renet daemons upgrade (C2)', () => {
       'systemctl is-active --quiet rediacc-router': '',
       'daemons upgrade --json': JSON.stringify({ processes: [] }),
     });
-    expect(await renetProvisioner.refreshRouter(sftp, CUR)).toBe(false);
+    expect(await renetProvisioner.refreshRouter(sftp, CUR, { name: 'web', host: 'h:22' })).toBe(
+      false
+    );
     expect(sftp.calls.some((c) => c.includes('daemons upgrade --json'))).toBe(true);
     expect(warn).not.toHaveBeenCalled();
   });

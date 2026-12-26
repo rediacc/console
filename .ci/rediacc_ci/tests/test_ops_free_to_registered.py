@@ -16,7 +16,7 @@ NOW = datetime(2026, 11, 11, 10, 30, 0, tzinfo=UTC)
 FREE_GUID = "44444444-4444-4444-8444-444444444444"
 FREE_SUBJECT = "free:" + "ab" * 16
 ISSUED_AT = "2026-11-11T10:30:05.123Z"
-MANIFEST = ftr.terms_manifest()
+MANIFEST = {"version": "2026-11-11", "sha256": "a" * 64}
 USER = "11111111-1111-4111-8111-111111111111"
 ORG = "22222222-2222-4222-8222-222222222222"
 SUB = "33333333-3333-4333-8333-333333333333"
@@ -36,9 +36,7 @@ GOOD_STATUS = envelope(
         "repoLicenseIssuances": {"limit": LIMITS["maxRepoLicenseIssuancesPerMonth"], "used": 0},
     }
 )
-NOT_LOGGED_IN = envelope(
-    errors=[{"message": "Not logged in. Humans should run `rdc subscription login`."}]
-)
+NOT_LOGGED_IN = envelope(errors=[{"message": "Not logged in. Humans should run `rdc auth login`."}])
 
 
 class FakeJob(ftr.Background):
@@ -85,11 +83,19 @@ class Fake:
         self.url_has_email = True
         self.mail_carries_next = True
         self.last_next = None
+        self.refused_next = None
+        self.refuse_approval_next = True
+        self.refusal_text = "next names an approval page"
+        self.forced_mail_next = None
+        self.approve_bodies = []
         self.device_deleted = False
         self.spawned: list[list[str]] = []
         self.jobs: list[FakeJob] = []
         self.authorize_paths: list[str] = []
         self.reopen_terms_at_handoff = False
+        self.magic_jars: list[str] = []
+        self.step_up = False
+        self.step_up_with_user = False
 
     def handoff_url(self):
         url = "https://bench.example/account/authorize?code=" + USER_CODE
@@ -110,7 +116,7 @@ class Fake:
 
     def rdc(self, argv, env):
         self.argvs.append(list(argv))
-        if argv[0] == "config" and argv[1] == "init":
+        if "config" in argv[:3] and argv[argv.index("config") + 1] == "init":
             self.calls.append("config-init")
             return 0, ""
         if argv[0] == "config" and argv[1] == "delete":
@@ -131,9 +137,6 @@ class Fake:
         if path.endswith("/register"):
             self.user_present = True
             return 201, {"subscription": {"planCode": "COMMUNITY"}}
-        if path.endswith("/magic-link"):
-            self.last_next = _body.get("next")
-            return 200, {}
         return 200, {"user": {"email": self.email}}
 
     email = ""
@@ -145,16 +148,36 @@ class Fake:
             self.calls.append("GET authorize")
             return 200, {}
         tail = path.split("/api/v1", 1)[1]
+        if tail == "/auth/magic-link":
+            assert jar  # the request and the verify share one jar (the ml_bind cookie)
+            nxt = body.get("next")
+            if nxt and nxt.startswith("/account/authorize") and self.refuse_approval_next:
+                self.calls.append("magic-link-refused")
+                self.refused_next = nxt
+                return 400, {"error": self.refusal_text}
+            self.calls.append("magic-link")
+            self.last_next = nxt
+            self.magic_jars.append(jar)
+            return 200, {}
         if tail == "/auth/magic-link/verify":
             assert jar
+            self.magic_jars.append(jar)
             assert body["token"]
             self.calls.append("POST verify")
             if self.reopen_terms_at_handoff:
                 self.terms_accepted = False
-            return 200, {}
+            if self.step_up:
+                answer = {"requiresStepUp": True, "method": "password", "stepUpToken": "t"}
+                if self.step_up_with_user:
+                    answer["user"] = {"email": self.email}
+                return 200, answer
+            return 200, {"user": {"email": self.email}}
         if tail == "/device-codes/%s/approve" % USER_CODE:
             assert jar
             self.calls.append("POST approve")
+            self.approve_bodies.append(body)
+            if body != {"method": "typed"}:
+                return 400, {"approved": False}
             return self.approve_status, {"approved": self.approve_status == 200}
         self.calls.append("%s %s" % (method, tail))
         if tail == "/licenses/free":
@@ -179,10 +202,21 @@ class Fake:
             assert jar
             return 200, {}
         if tail == "/portal/terms":
-            return 200, {"satisfied": self.terms_accepted}
+            return 200, {
+                "satisfied": self.terms_accepted,
+                "consentVariant": "US",
+                "latest": MANIFEST,
+            }
+        if tail == "/legal/terms":
+            return 200, {"terms": {"latest": MANIFEST}}
         if tail == "/portal/subscription":
             return self.gate_status, {"error": {"code": "TERMS_ACCEPTANCE_REQUIRED"}}
         if tail == "/portal/terms/accept":
+            assert (body["version"], body["sha256"]) == (MANIFEST["version"], MANIFEST["sha256"])
+            assert (
+                body["shownNoticeSha256"]
+                == "cd52069c14030320154e0fe39938241e17f9ed31db8a2687b78137ac28f65bd4"
+            )
             self.terms_accepted = True
             return 201, {}
         raise AssertionError(tail)
@@ -227,8 +261,9 @@ class Fake:
             self.device_deleted = True
         if "FROM captured_emails WHERE recipient" in sql and sql.startswith("SELECT text_body"):
             link = "open https://x/account/magic-link/verify?token=abc_DEF-1"
-            if self.last_next and self.mail_carries_next:
-                link += "&next=" + urllib.parse.quote(self.last_next, safe="")
+            mail_next = self.forced_mail_next or self.last_next
+            if mail_next and self.mail_carries_next:
+                link += "&next=" + urllib.parse.quote(mail_next, safe="")
             return [{"text_body": link}] if self.mail else []
         if sql.startswith("SELECT count(*)"):
             return [{"n": 2}]
@@ -285,6 +320,7 @@ def test_happy_path_order_and_evidence(capsys):
         "allowlist",
         "config-init",
         "status",
+        "GET /legal/terms",
         "POST /licenses/free",
         "POST /licenses/free",
         "register",
@@ -293,11 +329,12 @@ def test_happy_path_order_and_evidence(capsys):
         "GET /portal/subscription",
         "POST /portal/terms/accept",
         "magic-link",
-        "verify",
+        "POST verify",
         "login",
         "status",
         "register-spawn",
         "GET authorize",
+        "magic-link-refused",
         "magic-link",
         "POST verify",
         "GET /portal/terms",
@@ -323,6 +360,31 @@ def test_happy_path_order_and_evidence(capsys):
     assert all(" rc=0" in line for line in out)
 
 
+def test_the_magic_link_request_and_verify_share_one_cookie_jar():
+    fake = Fake()
+    assert go(fake) == 0
+    # step 5 and step 6b each send a request and a verify through the same jar
+    assert len(fake.magic_jars) == 4
+    assert fake.magic_jars[0] == fake.magic_jars[1]
+    assert fake.magic_jars[2] == fake.magic_jars[3]
+
+
+def test_a_verify_that_asks_for_a_step_up_fails_the_step(capsys):
+    fake = Fake()
+    fake.step_up = True
+    assert go(fake) == 1
+    out = capsys.readouterr().out
+    assert re.search(r"STEP 5 email rc=1 .*asked for a step-up", out)
+
+
+def test_a_step_up_answer_that_also_names_the_user_still_fails_the_step(capsys):
+    fake = Fake()
+    fake.step_up = True
+    fake.step_up_with_user = True
+    assert go(fake) == 1
+    assert re.search(r"STEP 5 email rc=1 .*asked for a step-up", capsys.readouterr().out)
+
+
 def test_address_pattern_and_throwaway_config():
     email = ftr.address_for("20261111103000")
     assert ftr.ADDRESS.match(email)
@@ -330,8 +392,11 @@ def test_address_pattern_and_throwaway_config():
     assert not ftr.ADDRESS.match("someone@rediacc.io")
     fake = Fake()
     go(fake)
-    init = next(a for a in fake.argvs if a[:2] == ["config", "init"])
-    assert init[2] == "ftr-20261111103000"
+    init = next(a for a in fake.argvs if "init" in a[:4] and "config" in a[:3])
+    assert init[:4] == ["--config", "ftr-20261111103000", "config", "init"]
+    assert init[4] == "ftr-20261111103000"
+    # control: a delete is not mistaken for an init
+    assert not any(a[-2:-1] == ["init"] for a in fake.argvs if "delete" in a)
     assert "eu-bench" not in " ".join(" ".join(a) for a in fake.argvs)
 
 
@@ -440,7 +505,8 @@ def test_dry_run_touches_nothing(capsys):
 
 def test_community_limits_parse_the_shared_constants():
     assert LIMITS["maxRepositorySizeGb"] == 10
-    assert LIMITS["storageQuotaBytes"] == 10 * 1024**3
+    # COMMUNITY carries no hosted storage (PM2): the parsed constant is 0, not a quota.
+    assert LIMITS["storageQuotaBytes"] == 0
 
 
 def test_token_file_of_the_throwaway_config_is_dropped():
@@ -573,12 +639,14 @@ def test_handoff_runs_register_under_the_throwaway_config_with_the_email():
     assert go(fake) == 0
     argv = fake.spawned[0]
     assert argv[:2] == ["--config", "ftr-20261111103000"]
-    assert argv[2:6] == ["subscription", "register", "--email", fake.email]
+    assert argv[2:6] == ["auth", "register", "--email", fake.email]
     assert argv[-2:] == ["--server", ftr.BENCH_ORIGIN]
-    assert fake.last_next == "/account/authorize?code=%s&email=%s" % (
+    assert fake.refused_next == "/account/authorize?code=%s&email=%s" % (
         USER_CODE,
         urllib.parse.quote(fake.email, safe=""),
     )
+    assert fake.last_next is None
+    assert fake.approve_bodies == [{"method": "typed"}]
     assert fake.jobs[0].killed
 
 
@@ -606,13 +674,28 @@ def test_a_url_with_an_unencoded_email_fails_the_check():
     assert ftr.handoff_url_check(good.replace(USER_CODE, "nope"), email)
 
 
-def test_a_magic_link_without_next_fails_the_step(capsys):
+def test_a_handoff_mail_that_still_carries_next_fails_the_step(capsys):
     fake = Fake()
-    fake.mail_carries_next = False
+    fake.forced_mail_next = "/account/authorize?code=x"
     assert go(fake) == 1
     out = capsys.readouterr().out
-    assert re.search(r"STEP 6b handoff rc=1 .*magic link next=''", out)
-    assert "POST verify" not in fake.calls
+    assert re.search(r"STEP 6b handoff rc=1 .*magic link next=.* want none", out)
+
+
+def test_a_server_that_accepts_an_approval_page_as_next_fails_the_step(capsys):
+    fake = Fake()
+    fake.refuse_approval_next = False
+    assert go(fake) == 1
+    out = capsys.readouterr().out
+    assert re.search(r"STEP 6b handoff rc=1 .*want 400", out)
+
+
+def test_a_400_for_an_unrelated_reason_does_not_pass_the_hardening_check(capsys):
+    """Review 994fe8f8.1: the refusal must name the approval page, not just be HTTP 400."""
+    fake = Fake()
+    fake.refusal_text = "malformed body"
+    assert go(fake) == 1
+    assert re.search(r"not for the approval page", capsys.readouterr().out)
 
 
 def test_a_register_process_that_fails_fails_the_step(capsys):

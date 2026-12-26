@@ -106,6 +106,8 @@ function scriptedExec(scripts: ExecScript[]): void {
       }
       // The deploy reads the machine's core count for the unit's CPUQuota; an unscripted machine has eight.
       if (cmd === 'nproc') opts?.onStdout?.(Buffer.from('8\n'));
+      // An unscripted machine has no backup timers, and says so to the end (readDeployedSnapshots).
+      if (cmd.includes('read-to-the-end')) opts?.onStdout?.(Buffer.from('read-to-the-end\n'));
       // An unscripted machine holds a renet new enough to list the account-server flag (accountServerForRenet).
       if (cmd.includes('backup snapshot --help'))
         opts?.onStdout?.(
@@ -154,13 +156,14 @@ async function fullDesired() {
   const { machineUnitSpecs } = await import('../backup/backup-schedule-targets.js');
   const { sha256Hex } = await import('../backup/backup-schedule-unit-generator.js');
   const { expectedAccountServerOrigin } = await import('../backup/backup-store-universe.js');
+  const { REMOTE_RENET_PATH } = await import('../renet/renet-provisioner.js');
   const units = computeDesiredUnits(
     machineUnitSpecs(
       [{ name: 'hourly-hot', config: DEFAULT_STRATEGY as never }],
       rdcConfig() as never,
       'hostinger'
     ),
-    '/usr/bin/renet',
+    REMOTE_RENET_PATH,
     8,
     expectedAccountServerOrigin()
   );
@@ -354,8 +357,8 @@ describe('generateServiceUnit', () => {
     expect(gen('cold')).not.toContain('--mode');
   });
 
-  it('gives a cold unit a stop window longer than renet needs to restart', async () => {
-    // A SIGTERM inside the cold window leaves containers STOPPED, and renet's handler has to bring them all back before it exits, bounded at 15 min renet-side. The hot budget of 90s would SIGKILL mid-restart and leave the repositories down, turning a clean `systemctl stop` into the outage cold mode exists to keep brief.
+  it('gives a cold unit the time to finish its stops and then to start every app again', async () => {
+    // A cold run that is ended lets the stops under way finish, and only then starts the apps again. A window that is over earlier would SIGKILL renet in the middle of the start and leave the apps down.
     const { _testing } = await import('../backup/backup-schedule.js');
     const stopSec = (mode: 'hot' | 'cold') => {
       const { serviceContent } = _testing.generateServiceUnit(
@@ -370,10 +373,9 @@ describe('generateServiceUnit', () => {
       return Number(m[1]);
     };
 
-    // 15 min is renet's coldRestartTimeout; anything at or under it can SIGKILL
-    // a restart that is still working.
-    expect(stopSec('cold')).toBeGreaterThan(15 * 60);
-    // And the hot unit must NOT inherit it: a 16-minute shutdown wait on every reboot, for a path whose cleanup is bounded at 60s, is its own defect.
+    // Both are bounded at 15 minutes in renet, one after the other, and a minute is left over.
+    expect(stopSec('cold')).toBe((15 + 15 + 1) * 60);
+    // And the hot unit must NOT inherit it: a shutdown wait of half an hour on every reboot, for a path whose cleanup is bounded at 60s, is its own defect.
     expect(stopSec('hot')).toBe(90);
   });
 
@@ -1136,7 +1138,10 @@ describe('pushBackupSchedule (reconcile)', () => {
     const { pushBackupSchedule } = await import('../backup/backup-schedule.js');
     expect(await pushBackupSchedule('hostinger', { steps: [step] as never })).toBe('pending');
 
-    expect(mockRunCommandJob.mock.calls[0][2]).toEqual([step]);
+    expect(mockRunCommandJob.mock.calls[0][2]).toEqual([
+      step,
+      expect.objectContaining({ name: 'reportBackupExpectations', on: 'success' }),
+    ]);
   });
 
   it('test 8: --reset-failed does nothing when no touched service was in failed state', async () => {
@@ -1347,8 +1352,13 @@ describe('pushBackupSchedule (reconcile)', () => {
   it('G4: a failed re-render warns and does not throw (the repo change already happened)', async () => {
     mockGetBackupStrategy.mockResolvedValue({ ...DEFAULT_STRATEGY, include: ['ghost'] });
     const { reconcileSchedulesAfterRepoChange } = await import('../backup/backup-schedule.js');
+    const { expectedAccountServerOrigin } = await import('../backup/backup-store-universe.js');
+    const stdout = `--expect-account-server ${expectedAccountServerOrigin()}\n`;
+    scriptedExec([{ match: 'grep -ho', stdout }]);
     expect(await reconcileSchedulesAfterRepoChange('hostinger')).toBe(false);
-    expect(mockOutputWarn).toHaveBeenCalledWith(expect.stringContaining('was not re-rendered'));
+    expect(mockOutputWarn).toHaveBeenCalledWith(
+      expect.stringMatching(/was not re-rendered.*names repository "ghost"/)
+    );
   });
 
   it('G4: an unreadable config warns and does not throw either', async () => {

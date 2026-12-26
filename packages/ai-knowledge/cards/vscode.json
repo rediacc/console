@@ -1,0 +1,106 @@
+{
+  "vscode expose": {
+    "purpose": "Exposes the VS Code of a repository at its public hostname.",
+    "for": ["expose vscode", "open vscode in the browser"],
+    "notFor": [],
+    "questions": [
+      "expose vscode",
+      "open vscode in the browser",
+      "publish the editor for a repo",
+      "give vscode a public url",
+      "share the editor"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Exposes the VS Code of a repository at its public hostname.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/vscode-expose.ts",
+        "symbol": "commands.vscode.expose.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "c801f6ec19f447fbd4e82904d655a094ca6c876323934d68870ed03f4fe688be"
+    }
+  },
+  "vscode serve status": {
+    "purpose": "Shows whether the browser VS Code server is running.",
+    "for": ["is vscode running", "vscode server status"],
+    "notFor": [],
+    "questions": [
+      "is vscode running",
+      "vscode server status",
+      "check the browser editor",
+      "is the editor server up",
+      "show vscode status"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows whether the browser VS Code server is running.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/vscode-serve.ts",
+        "symbol": "commands.vscode.serve.status.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "6b61990988e13b8f973a5ccaa6b7597a8440bd7dec8d529e2aefd9e797bd411c"
+    }
+  },
+  "vscode serve stop": {
+    "purpose": "Stops the browser VS Code server.",
+    "for": ["stop vscode", "shut down the browser editor"],
+    "notFor": [],
+    "questions": [
+      "stop vscode",
+      "shut down the browser editor",
+      "turn off the vscode server",
+      "stop serving the editor",
+      "end the editor session"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Stops the browser VS Code server.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/vscode-serve.ts",
+        "symbol": "commands.vscode.serve.stop.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "6b61990988e13b8f973a5ccaa6b7597a8440bd7dec8d529e2aefd9e797bd411c"
+    }
+  },
+  "vscode unexpose": {
+    "purpose": "Stops the exposed VS Code of a repository.",
+    "for": ["unexpose vscode", "remove the public editor"],
+    "notFor": [],
+    "questions": [
+      "unexpose vscode",
+      "remove the public editor",
+      "stop sharing vscode",
+      "take the editor offline",
+      "hide vscode"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Stops the exposed VS Code of a repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/vscode-expose.ts",
+        "symbol": "commands.vscode.unexpose.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "c801f6ec19f447fbd4e82904d655a094ca6c876323934d68870ed03f4fe688be"
+    }
+  }
+}

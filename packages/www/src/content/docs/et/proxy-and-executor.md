@@ -1,6 +1,6 @@
 ---
 title: Proxy ja käitaja
-description: Kuidas brauseri ja õhukese kliendi käsud töötavad ilma, et klient hoiaks kunagi SSH-võtmeid või masinate aadresse
+description: Kuidas brauseri ja õhukese kliendi käsud töötavad käsuteenuse kaudu, mis tõestab oma identiteeti enne, kui sellele midagi saadetakse
 category: Concepts
 tags:
   - security
@@ -8,75 +8,65 @@ tags:
 subcategory: architecture
 order: 4
 language: et
-sourceHash: "7230a907205b8c84"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "72d84669efb947f6"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
 # Proxy ja käitaja
 
-Tavaliselt töötab `rdc` sinu enda masinas koos sinu konfiguratsiooni ja SSH-võtmetega ning ühendub serveritega otse. Proxy-mudel jagab selle kaheks: õhuke klient, mis ei hoia ühtegi saladust, ja **käitaja**, mis hoiab neid ja teeb töö ära. [Veebikonsooli](/et/docs/web-console) Käivita nupp ja CLI `--proxy` lipp on mõlemad õhukesed kliendid ning nad räägivad sama juhtmeprotokolli.
+Vaikimisi töötab `rdc` operaatori masinas oma konfiguratsiooni ja SSH-võtmetega ning ühendub serveritega otse. Proksimudel jagab selle kaheks: õhuke klient ja **käsuteenus** (käitaja), mis töö teeb. [Veebikonsooli](/et/docs/web-console) nupp Run ja CLI lipp `--proxy` on mõlemad õhukesed kliendid ning räägivad sama protokolli.
 
-## Käsu kavatsus, mitte käsk ise
+## Käsu kavatsus
 
-Õhuke klient ei hoia kunagi SSH-võtit, masina aadressi ega dekrüpteeritud konfiguratsiooni. Kui ta soovib midagi käivitada, saadab ta ainult käsu kavatsuse: identifikaatori käsu jaoks (selle asukoht CLI lepingus, näiteks `repo up`) koos parameetritega. Käitaja otsib käsu samast lepingust üles, lahendab selle vastavaks serveripoolseks funktsiooniks, lahendab sihtmasina dekrüpteeritud konfiguratsioonist ja käivitab selle oma SSH-ühenduse kaudu. Väljund voogedastatakse tagasi kliendile.
+Õhuke klient saadab käsu identifikaatori (selle tee CLI lepingus, näiteks `repo up`) ja selle parameetrid. Käsuteenus lahendab käsu samas lepingus ja käivitab selle oma SSH-ühenduse kaudu. Väljund voogedastatakse kliendile tagasi.
 
-Käitaja on CLI ise, käivitatud serverina käsuga `rdc serve`. Sama binaarfail, mida operaatorid sülearvutis kasutavad, muutub selleks, mis nende nimel käske käivitab. Sellel on kaks paigutusviisi:
+Käsuteenus on CLI, mis on käivitatud serverina käsuga `rdc serve`, ühes kahest paigutusest:
 
-- **`--mode daemon`**: töötab sinu enda hallatud hostis, registreeritud pealdiseta nagu iga teine CLI (vt [Konfiguratsioonisalv](/et/docs/config-storage)), nii et see saab konfiguratsioonivõtme ise tuletada ega vaja seansipõhist andmist. See on range tase: SSH ei lahku kunagi sinu võrgust.
-- **`--mode container`**: töötab sinu jaoks hallatud organisatsioonipõhises konteineris. See alustab ilma ühegi võtmeta ja ei saa midagi teha, kuni klient seansi jaoks võtme annab. See on mugavuse tase.
+- **`--mode daemon`** töötab hostil, mida organisatsioon kontrollib, ja registreerub nagu iga CLI (vt [Registreerimine ja sünkroonimine](/et/docs/config-storage-sync)). SSH ei lahku kunagi organisatsiooni võrgust ja ükski Rediacci süsteem ei näe saladust. See vajab, et `REDIACC_TOKEN` oleks kontotunnus skoopidega `proxy:exec` ja `audit:write`, mille on loonud omanik või administraator, ja kuulab aadressil `127.0.0.1`, kui `--host` ei ütle teisiti. Mitte-loopback-aadress lükatakse tagasi, kui `--tls-cert` ja `--tls-key` pole antud. Sel juhul teenindab daemon HTTPS-i, nii et kandjatunnused ei liigu kunagi võrgus avatekstina.
+- **`--mode container`** töötab konteineris, mida Rediacc majutab igas regioonis, iga organisatsiooni jaoks eraldi. See ei salvesta konfiguratsiooni võtit. See avab oma töötamise ajal konfiguratsiooni osi oma töömälus: [mida see avab ja kui kauaks](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 
-## CEK-i andmine
+## Hostitud seansid
 
-Konfiguratsioonisalv on null-teadmisega: server salvestab ainult krüpteeritud plokke ja sisukrüpteerimisvõti (CEK) eksisteerib lahtiselt ainult kliendil, kes selle avas. Konteinerirežiimis käitajale tuleb seetõttu võti *anda* ning andmine ei tohi seda vahepeal serverile paljastada.
+Hostitud käsuteenus ei saa kunagi organisatsiooni võtit.
 
-Voog on selline: avatud brauser avab käitajaga seansi, saab seansi avaliku võtme ja pitseerib CEK-i sellele seansile X25519 abil. Pitseeritud plokk läbib kontoserverit, kuid server ei suuda seda avada, seega säilib null-teadmine läbivalt. Käitaja dekrüpteerib CEK-i ainult mällu, 30-minutilise jõudeaja aegumisega; midagi ei kirjutata kunagi kettale. Järgnevad käsupäringud viitavad antud seansile `X-Config-Session` päise kaudu.
+1. **Tõestatud identiteet.** Teenus allkirjastab oma seansipakkumise ja brauser või CLI kontrollib allkirja kliendisse sisseehitatud võtmete vastu. Ümber kirjutatud pakkumine ei läbi kontrolli ja sellele ei saadeta midagi.
+2. **Seotud seanss.** Ühe seansi, organisatsiooni ja sihtmärgi jaoks saadetud materjal ei ava teises.
+3. **Konfiguratsiooni osade võtmed.** Iga käsu jaoks saadab klient käsu, selle kinnituse ja nende konfiguratsiooni osade võtmed, mille teenus selle jaoks avab. Teenus hoiab neid osi, kuni käsk on lõppenud. AI-vestlusel, ajastatud käivitustel ja kaug-MCP-l on [oma reeglid](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+4. **Pitseeritud väljund.** Väljund naaseb krüptituna, seega kannavad kontoserver ja serv ainult šifritesti.
+5. **Piirangud.** Seanss lõpeb 30 minuti jõudeoleku järel, kõige rohkem 8 tunni järel ja siis, kui konfiguratsioon brauseris lukustub.
 
-Auditeerimise seisukohalt on oluline üks detail: sama kasutajaidentiteet käib läbi kõiki kolme etappi (seansi avamine, võtme andmine, käskude käivitamine). Kontoserver ei edasta käitajale kunagi enda mandaati. Iga etapi jaoks vermib ta lühiajalise tokeni, mis on seotud tegeliku kasutajaga, ja kontrollib iga kord uuesti selle kasutaja liikmesust. Käitaja kontrollib, milline token talle iga toimingu jaoks esitatakse. Ühe kasutaja tehtud andmist ei saa kasutada teine kasutaja.
+Seanss kuulub ühele loale ja ühele tiimile. Kahes tiimis olev kasutaja saab kaks seanssi kahe seadistusega ning ühe tiimi seadistust ei anta kunagi teisele. Luba kehtib 30 minutit alates viimasest kasutusest. Kui käitaja enam seanssi ei tunne (`EXECUTOR_SESSION_UNKNOWN`, näiteks pärast taaskäivitust), avab CLI uue ja kordab käsku ühe korra.
 
-Konfiguratsiooni `state` pool (hostikohalikud käitusandmed) ei liigu kunagi konfiguratsiooniploki sees, seega ei jõua see ka selle tee kaudu kunagi käitajani.
+Ohtlikud käsud kannavad liikme kinnitusvõtmega täpselt selle käsu jaoks allkirjastatud kinnitust ja teenus käivitab iga kinnituse ühe korra. Järelevalveta töö, näiteks ajastatud rutiinid ja agendiload, saab sellele kinnitatud masinad ja hoidlad koos konfiguratsiooni SSH-võtme, seadete ja olekuosaga.
 
-## Mis saab proxy kaudu töötada
+## Seadistuse muudatused
 
-Mitte iga käsk pole kaugkäivituseks mõistlik. Iga käsk lepingus kannab `proxyCapable` lippu ja käitaja jõustab seda serveripoolselt, sõltumata mistahes poliitikaseadistusest:
+Käsk, mis lisab konfiguratsiooni hoidla, näiteks `repo create` või `repo fork`, salvestab muudatuse konfiguratsioonisalve enne, kui masinat puudutab. `repo delete` teeb esmalt töö masinas ja muudab konfiguratsiooni alles seejärel. Kui seda muudatust ei saa salvestada, jääb kirje alles ja teine `rdc repo delete` ilma liputa `--proxy` lahendab olukorra. Majutatud teenusel ei ole ühtegi võtit, millega saaks konfiguratsiooni salvestada. See tagastab muudatuse ning brauser või `rdc` kontrollib ja salvestab selle ulatuses, mida liikme meeskond tohib muuta. Samaaegne muudatus teisest seadmest ühendatakse ja proovitakse uuesti. Kaug-MCP kaudu tehtud muudatus ootab pitseeritult, kuni inimene selle brauseris kinnitab. Kui uut hoidlat ei saa salvestada, peatub käsk enne igasugust tööd masinatega ja teatab `CONFIG_WRITE_UNAVAILABLE` või `CONFIG_WRITE_FAILED`, nii et ühtegi köidet ega forki pole ilma konfiguratsioonikirjeta. Ajalõpp või katkenud voog ei eemalda kunagi hoidla kirjet, mille töö võib veel käia. Muutev käsk lõpeb veaga `AUDIT_UNAVAILABLE` ka siis, kui selle auditisündmust ei saa kohale toimetada.
 
-- **Masinatasandi, mitteinteraktiivsed käsud** (deploy, backup, staatus, logid jms) on proxy-toega.
-- **Konfiguratsioonitasandi käsud** ei ole: need muudavad konfiguratsiooni, mis sellel teel on brauseri ülesanne (veebikonsool suunab need selle asemel oma konfiguratsiooniredaktorisse).
-- **Interaktiivsed käsud** (terminalid, VS Code seansid) ei ole: sellel juhtmel puudub TTY.
-- **Kliendipoolsed ülekandekäsud** (`rdc repo sync`) ei ole: need liigutavad andmeid *kliendi* failisüsteemi ja masina vahel, käitajal pole ligipääsu kliendi failidele.
+## Mis saab proksi kaudu käivituda
 
-Veebikonsool loeb sama lippu, et otsustada, kas käsk saab üldse Käivita nupu, kuid käitaja keeldub mittetoetatud käskudest sõltumata sellest, mida klient saadab.
+Iga leping käsk kannab lippu `proxyCapable` ja käsuteenus jõustab seda olenemata sellest, mida klient saadab.
 
-## Mock-käitaja
+| Käsu liik | Proksiga ühilduv |
+|---|:---:|
+| Masinatasand, mitteinteraktiivne (juurutamine, varukoopia, olek, logid) | Jah |
+| Konfiguratsioonitasand, lepingus kaugkasutuseks märgitud (näiteks `config show`, `config set`, `machine add`) | Jah |
+| Konfiguratsioonitasand, märkimata (näiteks `config edit`; veebikonsool marsruudib need oma konfiguratsiooniredaktorisse) | Ei |
+| Interaktiivne (terminalid, VS Code'i seansid) | Ei, TTY-d pole |
+| Kliendipoolsed ülekanded, näiteks `rdc repo sync` | Ei, käitajal pole ligipääsu kliendi failidele |
 
-Arenduse ajal, kui ühtegi päris käitajat pole konfigureeritud, vastab kontoserver käsupäringutele ise mock-voogude ja selgelt võltsandmetega (ressursside nimed eesliitega `mock-`). See võimaldab kogu konsooli testida, sealhulgas vorme, voogedastust ja tulemuste kuvamist, ilma masina või avamiseta. Päris käivitamiseks on vaja päris käitajat.
+Veebikonsool loeb sama lippu, et otsustada, kas käsk saab nupu Run.
 
-## Piirang, kust käitaja ühendub
+## Tuntud masinad ja ligipääs
 
-Konfiguratsiooni `access`-hoidla sisaldab SSH-võtmete lubatud IPv4 ja IPv6 lähtevahemikke. Vahemikke saab määrata kogu konfiguratsioonile, võtmele ja masinale, nii et masin aktsepteerib võtit ainult nendelt aadressidelt, kust tema käitaja ühendub.
+Käsuteenus keeldub masinast, millel pole salvestatud hostiidentiteeti (`SSH_HOST_KEY_UNPINNED`). Salvesta see üks kord käsuga `rdc machine scan-keys <machine>` või kinnita sõrmejälg veebikonsoolis. Masinapääsmed, lähteaadressi piirangud ja nende vead on lehel [Ligipääs ja masinapääsmed](/et/docs/proxy-and-executor-access).
 
-- `rdc config access add <key> --public-key ... --hosted-executor` registreerib võtme ja lisab hostitava käitaja kaks vahemikku: `104.28.0.0/16` ja `2a09:bac0::/29`. Mõlemad on jälgitud Cloudflare'i väljuva liikluse vahemikud, mitte Cloudflare'i avaldatud loend, seega võivad need muutuda.
-- `rdc machine access set <machine> --key <key>` määrab masinale võtme; `--ipv4`, `--ipv6` ja `--clear-ranges` kohandavad selle masina vahemikke.
-- `rdc machine access push <machine>` kirjutab juurdepääsuread masinasse ning `--dry-run` näitab tulemust midagi muutmata.
-- `rdc machine access show <machine>` kuvab kehtivad juurdepääsuread.
+## Tööd
 
-`machine setup` rakendab juurdepääsuread uuesti, nii et uuesti üles seatud masin saab oma piirangud tagasi.
-
-Push, mis lukustaks praeguse SSH-seansi välja, kuna selle aadress jääb kasutatava võtme vahemikest välja, lükatakse tagasi veaga `ACCESS_LOCKOUT` ja midagi ei kirjutata. Push lükatakse tagasi veaga `ACCESS_FILE_CHANGED`, kui fail on masinas vahepeal muutunud; midagi ei rakendatud, seega võib pushi turvaliselt uuesti proovida.
-
-## Tööd, piletid ja päring
-
-Iga masinatasandi käsk töötab masinas tööna: renet haldab systemd üksust, mille olek ja sündmuste logi on masinas spoolis. Katkenud ühendus ei peata seetõttu tööd kunagi ning iga klient saab töö tema ID järgi uuesti üles võtta.
-
-- **Haakimisaken.** Täitja voogedastab töö sündmusi kuni 20 sekundit ning saadab vaikse voo ajal iga 10 sekundi järel südamelöögirea. Aknas lõppev töö tagastab tulemuse samas päringus. Pikem töö tagastab tulemuse väärtusega `state: running` ja töö ID-ga pärast `job`-rida, mis kannab masinat ja kattuvaid töid.
-- **Päring.** Seejärel küsib klient aadressilt `GET /v1/jobs/<id>/poll` viimati nähtud reast järgnevad sündmused koos töö olekuga ning pikendab päringute vahet, kuni vastused on tühjad. `POST /v1/jobs/<id>/cancel` tühistab töö. Mõlemad teed rakendavad sama poliitikat kui töö käivitanud käsk ning päring, mis esimesena lõppseisundi näeb, kirjutab auditisündmuse ainult ühe korra.
-- **Piletid.** Iga käivitus kirjutab lisaks pileti CLI seadistuskataloogi (`jobs/<config>.jsonl`). `rdc job wait <id>` ootab tööd ja lõpeb selle väljumiskoodiga; `rdc job list`, `status`, `logs`, `cancel` ja `gc` haldavad ülejäänut. Ctrl-C jälgimise ajal eraldub tühistamata ja väljub koodiga 130. Jälgimine, mille ühendust ei õnnestunud taastada, väljub koodiga 16 ja jätab pileti alles.
-- **Sammud.** Töö järel tehtav, näiteks tulemuse kirjutamine seadistusse või loendi kuvamine, on samm, mis on kirja pandud piletisse ja spoolis. Samm käivitub üks kord seal, kus töö lõppemist esimesena nähakse: käsk ise, `rdc job wait`, järgmise käsu trükitud teade või täitja päring. Nõue esitatakse masinas, mistõttu kaks jälgijat ei käivita kunagi sama sammu.
-- **Kattuvused.** Käivitus, mis kattub sama hoidla või sama masina käimasoleva tööga, trükib hoiatuse käsuga, mis haakub käimasoleva tööga. Kui kattumispoliitika keeldub käivitusest, lõpeb käsk koodiga 15 (`BUSY`) ja keeldumine nimetab kattuvad tööd väljas `overlaps`.
-- **Sammud kliendi äraoleku ajal.** Edusamm käivitub ainult siis, kui töö on `succeeded`, ja tõrkesamm, näiteks tagasivõtmine, ainult siis, kui töö on `failed` või tühistatud. Kui töö lõpeb haakimisaknas, hoiab täitja haakimist alles ka pärast kliendi lahtiühendamist ja käivitab sammud, nii et lühike käsk, mille klient vastuse kaotas, lõpetab oma sammud ikkagi. Sammud käivituvad ainult vaatlejal, kelle seadistus vastab tööd käivitanud seadistusele (haakimist hoidev täitja käivitab need selle seadistuse all, nii et tingimus on täidetud); iga muu seadistus näitab `N steps pending for config <name>`. Järgmise käsu teade käivitab ootel sammud kuni 20 sekundit selle käsu enda väljundi järel ja ainult interaktiivses tekstikäivituses. Valikuga `-o json`, `-q` või MCP kaudu ei käivita see midagi ja trükib stderr-i `steps pending: rdc job wait <id>`. Kuni ükski jälgija pole töö lõppemist näinud, teenus töötab edasi, kuid sammud ootavad: DNS-nimed, sertifikaatide sünkroonimine ja URL-ide loend pärast `repo up`, forki, migreerimise või taastamise varundusgraafikud ning baaskirje, mis teeb järgmisest push'ist deltapush'i. `rdc job list` näitab `steps pending`, kuni need on käivitunud.
-- **Erandid.** Interaktiivsed käsud (`term connect`, `repo tunnel`, `vscode connect`, `repo exec -i` ja `repo logs -f`), kliendipoolsed ülekanded (`repo sync upload`, `download` ja `status` ning `backup upload` ja `download`), `job`-käsud, `serve`, `vscode serve status` ja `stop` ning käsud, mis ei tee ühtegi renet-kutset, näiteks `cluster kubeconfig` ja `machine access push`, ei tööta töödena. Käskude `machine provision` ja `deprovision` kohalikud OpenTofu etapid töötavad kliendil nagu varem. Iga muu masinatasandi käsk on töö.
-- **Säilitus.** Lõppenud kirjutuskaitstud tööd hoitakse ühe tunni ja iga muud lõppenud tööd seitse päeva. Tööd, mille sammu keegi pole nõudnud, hoitakse seitse päeva olenemata klassist, ja käimasolevat tööd ei eemaldata kunagi. Spool mahutab kuni 2000 lõppenud tööd ja 256 MiB, vanimad lõppenud tööd lähevad esimesena; piirid jätavad vahele töö, mille samm on nõudmata, kuni selle seitse päeva on möödas. Puhastus käib töö käivitamisel, kuni kord tunnis. Töö systemd-üksus peatatakse esimesel olekulugemisel või puhastuskäigul, mis näeb tööd lõppenuna.
+Iga masinatasandi käsk töötab masinas tööna, seega katkenud ühendus ei peata tööd kunagi. Lühikesed tööd tagastavad oma tulemuse samas päringus ja pikemad tagastavad töö ID, mida küsida või oodata. Vaata [Tööd, piletid ja päringud](/et/docs/proxy-and-executor-jobs).
 
 ## Seotud
 
-- [Veebikonsool](/et/docs/web-console), sellel mudelil põhinev brauseriklient
-- [Konfiguratsioonisalv](/et/docs/config-storage), null-teadmisega salv, mida CEK kaitseb
+- [Veebikonsool](/et/docs/web-console)
+- [Konfiguratsioonisalv](/et/docs/config-storage)
+- [Turvamudel](/et/docs/security-model)

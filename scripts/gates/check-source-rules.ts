@@ -9,14 +9,15 @@ import { execFileSync } from 'node:child_process';
  *
  * ---- gate ----
  * step: Source-authored lint rules, host-run
- * needs: node
+ * needs: node, submodules
  * selftest: true
+ * run: tsx scripts/gates/check-source-rules.ts --selftest && tsx scripts/__tests__/source-rules.i18n-scope.test.ts && tsx scripts/gates/check-source-rules.ts
  * lane: quality-code
+ * run: tsx scripts/gates/check-source-rules.ts --selftest && tsx scripts/__tests__/source-rules.i18n-scope.test.ts && tsx scripts/gates/check-source-rules.ts
  * why: eslint-rules/ has no type-aware or esquery-dependent rule (finding #4 of PLAN-biome-only-lint.md), so it can run on a small host instead of ESLint; nothing else proves the host and the rules still agree with what ESLint reported before ESLint is retired.
  * ---- end gate ----
  */
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -26,8 +27,22 @@ import {
   RULE_INSTANCES,
   type RuleInstance,
 } from '../data/source-rules.ts';
+import { type ControlCase, runControls, verdictRc } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
-import { type Finding, type RuleModule, runJsonRule, runSourceRule } from '../lib/rule-host.ts';
+import {
+  type AnyNode,
+  type Finding,
+  type PreparedSource,
+  prepareSource,
+  type RuleModule,
+  runJsonRule,
+  runSourceRule,
+} from '../lib/rule-host.ts';
+import { shared } from '../lib/runtmp.js';
+import { foldedControl } from './lib/run-control.js';
+
+/** The file name the rule fixtures lint under: joined at run time, so it is a fixture name and not a path constant the dead-path scan resolves (test_gate_paths_exist). */
+const FIXTURE_COMPONENT = ['packages', 'www', 'src', 'components', 'AccountCta.tsx'].join('/');
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -116,13 +131,20 @@ export async function lintFile(posixPath: string): Promise<TaggedFinding[]> {
   const instances = matchingInstances(posixPath);
   if (instances.length === 0) return [];
   const abs = path.join(REPO_ROOT, posixPath);
+  // Deleted in the working tree and not committed yet: there is no code left to lint. Asked here, where the file is read, so the gate looks at no file outside its declared paths.
+  if (!fs.existsSync(abs)) return [];
   const code = fs.readFileSync(abs, 'utf8');
   const out: TaggedFinding[] = [];
+  // One parse per file for every source instance in scope (rule-host.ts prepareSource): parsing per instance was most of this gate's wall.
+  let prepared: PreparedSource | undefined;
   for (const instance of instances) {
     const rule = await loadRuleModule(instance.modulePath, instance.exportName);
     const run = { filename: abs, cwd: REPO_ROOT, options: instance.options ?? [] };
+    if (instance.kind !== 'json') prepared ??= prepareSource(code, abs);
     const findings =
-      instance.kind === 'json' ? runJsonRule(rule, code, run) : runSourceRule(rule, code, run);
+      instance.kind === 'json'
+        ? runJsonRule(rule, code, run)
+        : runSourceRule(rule, code, run, prepared);
     for (const f of findings) out.push({ ...f, ruleId: instance.ruleId, file: posixPath });
   }
   return out;
@@ -140,7 +162,8 @@ const DISABLE_TOKEN = /\/[/*]\s*eslint-(disable|enable)/;
 function findStaleDirectives(paths: string[]): string[] {
   return paths.filter((rel) => {
     if (!/\.(ts|tsx|js|jsx)$/.test(rel)) return false;
-    return DISABLE_TOKEN.test(fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'));
+    const abs = path.join(REPO_ROOT, rel);
+    return fs.existsSync(abs) && DISABLE_TOKEN.test(fs.readFileSync(abs, 'utf8'));
   });
 }
 
@@ -174,6 +197,10 @@ function readJson(rel: string): Record<string, unknown> {
 }
 
 const EN_CLI = 'packages/cli/src/i18n/locales/en/cli.json';
+/** The portal carries the translated texts the cross-language probes stand on. */
+const PORTAL_LOCALES = 'private/account/web/src/i18n/locales';
+const EN_COMMON = `${PORTAL_LOCALES}/en/common.json`;
+const EN_COMMAND_TEXTS = `${PORTAL_LOCALES}/en/commandTexts.json`;
 const EN_TRANSCRIPT =
   'packages/www/src/data/tutorial-transcripts/en/tutorial-storage-management.json';
 
@@ -201,12 +228,12 @@ function keyPath(obj: unknown, dotted: string): unknown {
 
 /** Two on-disk locale fixtures for the two rules that read `localesDir` directly rather than the linted text: one asymmetric (both rules must fire), one symmetric (both must stay silent). Built once, reused across probes and by `selftest`'s GREEN half. */
 function localeFixtures(): { asymmetric: string; symmetric: string } {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-source-rules-'));
+  const root = fs.mkdtempSync(path.join(shared('check-source-rules-'), 'fx-'));
   const write = (dir: string, en: object, tr: object) => {
     fs.mkdirSync(path.join(dir, 'en'), { recursive: true });
     fs.mkdirSync(path.join(dir, 'tr'), { recursive: true });
-    fs.writeFileSync(path.join(dir, 'en', 'cli.json'), JSON.stringify(en));
-    fs.writeFileSync(path.join(dir, 'tr', 'cli.json'), JSON.stringify(tr));
+    fs.writeFileSync(path.join(dir, 'en', 'common.json'), JSON.stringify(en));
+    fs.writeFileSync(path.join(dir, 'tr', 'common.json'), JSON.stringify(tr));
   };
   const asymmetric = path.join(root, 'asymmetric');
   const symmetric = path.join(root, 'symmetric');
@@ -396,7 +423,7 @@ function buildProbes(): Probe[] {
       kind: 'source',
       modulePath: 'eslint-rules/require-data-track.js',
       exportName: 'requireDataTrack',
-      filePath: 'packages/www/src/components/AccountCta.tsx',
+      filePath: FIXTURE_COMPONENT,
       bad: 'export const X = () => <a href="/en/docs">Docs</a>;\n',
       good: 'export const X = () => <a href="/en/docs" data-track="x">Docs</a>;\n',
       options: [{ elements: ['a', 'button'], exemptParents: [] }],
@@ -406,7 +433,7 @@ function buildProbes(): Probe[] {
       kind: 'source',
       modulePath: 'eslint-rules/seo-no-vague-anchor-text.js',
       exportName: 'seoNoVagueAnchorText',
-      filePath: 'packages/www/src/components/AccountCta.tsx',
+      filePath: FIXTURE_COMPONENT,
       bad: 'export const X = () => <a href="/en/docs" data-track="x">Click here</a>;\n',
       good: 'export const X = () => <a href="/en/docs" data-track="x">Read the docs</a>;\n',
     },
@@ -415,7 +442,7 @@ function buildProbes(): Probe[] {
       kind: 'source',
       modulePath: 'eslint-rules/seo-require-img-alt.js',
       exportName: 'seoRequireImgAlt',
-      filePath: 'packages/www/src/components/AccountCta.tsx',
+      filePath: FIXTURE_COMPONENT,
       bad: 'export const X = () => <img src="/a.png" />;\n',
       good: 'export const X = () => <img src="/a.png" alt="a" />;\n',
     },
@@ -424,7 +451,7 @@ function buildProbes(): Probe[] {
       kind: 'source',
       modulePath: 'eslint-rules/seo-no-hash-breadcrumb-url.js',
       exportName: 'seoNoHashBreadcrumbUrl',
-      filePath: 'packages/www/src/components/AccountCta.tsx',
+      filePath: FIXTURE_COMPONENT,
       bad: 'const breadcrumbItems = [{ name: "S", url: "/en/#solutions" }];\nexport default breadcrumbItems;\n',
       good: 'const breadcrumbItems = [{ name: "S", url: "/en/solutions" }];\nexport default breadcrumbItems;\n',
     },
@@ -433,7 +460,7 @@ function buildProbes(): Probe[] {
       kind: 'source',
       modulePath: 'eslint-rules/seo-no-trailing-slash-internal-link.js',
       exportName: 'seoNoTrailingSlashInternalLink',
-      filePath: 'packages/www/src/components/AccountCta.tsx',
+      filePath: FIXTURE_COMPONENT,
       bad: 'export const X = () => <a href="/en/docs/" data-track="x">Docs</a>;\n',
       good: 'export const X = () => <a href="/en/docs" data-track="x">Docs</a>;\n',
     },
@@ -540,45 +567,48 @@ function buildProbes(): Probe[] {
       kind: 'json',
       modulePath: 'eslint-rules/i18n/cli-flag-consistency.js',
       exportName: 'cliFlagConsistency',
-      filePath: 'packages/cli/src/i18n/locales/tr/cli.json',
-      bad: JSON.stringify({ cli: { description: 'Makineleri --current-ita ile yonet' } }),
-      good: JSON.stringify({ cli: { description: 'Makineleri --current ile yonet' } }),
-      options: [{ localesDir: 'packages/cli/src/i18n/locales' }],
-      precondition: () =>
-        typeof keyPath(readJson(EN_CLI), 'cli.description') === 'string'
+      filePath: `${PORTAL_LOCALES}/tr/commandTexts.json`,
+      bad: rotateSummary('Degeri --current-ita ile yenile'),
+      good: rotateSummary('Degeri --current olmadan yenile'),
+      options: [{ localesDir: PORTAL_LOCALES }],
+      precondition: () => {
+        const value = keyPath(
+          readJson(EN_COMMAND_TEXTS),
+          'commands.config.field.rotate.descriptionShort'
+        );
+        return typeof value === 'string' && value.includes('--current')
           ? null
-          : `${EN_CLI} no longer has cli.description`,
+          : `${EN_COMMAND_TEXTS} commands.config.field.rotate.descriptionShort no longer names --current`;
+      },
     },
     {
       ruleId: 'i18n/no-untranslated-values',
       kind: 'json',
       modulePath: 'eslint-rules/i18n/no-untranslated-values.js',
       exportName: 'noUntranslatedValues',
-      filePath: 'packages/cli/src/i18n/locales/tr/cli.json',
-      bad: JSON.stringify({ cli: { description: EN_CLI_DESCRIPTION() } }),
-      good: JSON.stringify({ cli: { description: 'Turkce farkli bir metin buraya' } }),
-      options: [{ localesDir: 'packages/cli/src/i18n/locales', minLength: 3, allowedPatterns: [] }],
+      filePath: `${PORTAL_LOCALES}/tr/common.json`,
+      bad: JSON.stringify({ repoLicenseIssuancesLabel: EN_ISSUANCES_LABEL() }),
+      good: JSON.stringify({ repoLicenseIssuancesLabel: 'Turkce farkli bir metin buraya' }),
+      options: [{ localesDir: PORTAL_LOCALES, minLength: 3, allowedPatterns: [] }],
       precondition: () =>
-        keyPath(readJson(EN_CLI), 'cli.description') === EN_CLI_DESCRIPTION()
+        EN_ISSUANCES_LABEL().length > 0
           ? null
-          : `${EN_CLI} cli.description no longer matches the probe's copy`,
+          : `${EN_COMMON} no longer has repoLicenseIssuancesLabel`,
     },
     {
       ruleId: 'i18n/interpolation-consistency',
       kind: 'json',
       modulePath: 'eslint-rules/i18n/interpolation-consistency.js',
       exportName: 'interpolationConsistency',
-      filePath: 'packages/cli/src/i18n/locales/tr/cli.json',
-      bad: JSON.stringify({ timing: { step: { configLoaded: 'Yapilandirma yuklendi' } } }),
-      good: JSON.stringify({
-        timing: { step: { configLoaded: 'Yapilandirma {{duration}} icinde yuklendi' } },
-      }),
-      options: [{ localesDir: 'packages/cli/src/i18n/locales' }],
+      filePath: `${PORTAL_LOCALES}/tr/common.json`,
+      bad: JSON.stringify({ currentTeamOption: 'Gecerli ekip' }),
+      good: JSON.stringify({ currentTeamOption: 'Gecerli ekip: {{team}}' }),
+      options: [{ localesDir: PORTAL_LOCALES }],
       precondition: () => {
-        const value = keyPath(readJson(EN_CLI), 'timing.step.configLoaded');
-        return typeof value === 'string' && value.includes('{{duration}}')
+        const value = keyPath(readJson(EN_COMMON), 'currentTeamOption');
+        return typeof value === 'string' && value.includes('{{team}}')
           ? null
-          : `${EN_CLI} timing.step.configLoaded no longer carries {{duration}}`;
+          : `${EN_COMMON} currentTeamOption no longer carries {{team}}`;
       },
     },
     {
@@ -586,12 +616,12 @@ function buildProbes(): Probe[] {
       kind: 'json',
       modulePath: 'eslint-rules/i18n/cross-language-consistency.js',
       exportName: 'crossLanguageConsistency',
-      filePath: path.join(FIXTURES.asymmetric, 'en', 'cli.json'),
+      filePath: path.join(FIXTURES.asymmetric, 'en', 'common.json'),
       bad: JSON.stringify({ a: 'x', b: 'y' }),
       good: JSON.stringify({ a: 'x' }),
       options: [{ localesDir: FIXTURES.asymmetric, sourceLanguage: 'en' }],
       // The rule reads en's keys straight off DISK (loadLocaleKeys(filePath)), never from the linted text, so the GREEN half needs a different fixture directory -- the symmetric one -- not just a different string.
-      goodFilePath: path.join(FIXTURES.symmetric, 'en', 'cli.json'),
+      goodFilePath: path.join(FIXTURES.symmetric, 'en', 'common.json'),
       goodOptions: [{ localesDir: FIXTURES.symmetric, sourceLanguage: 'en' }],
     },
     {
@@ -599,19 +629,22 @@ function buildProbes(): Probe[] {
       kind: 'json',
       modulePath: 'eslint-rules/i18n/translation-coverage.js',
       exportName: 'translationCoverage',
-      filePath: path.join(FIXTURES.asymmetric, 'en', 'cli.json'),
+      filePath: path.join(FIXTURES.asymmetric, 'en', 'common.json'),
       bad: JSON.stringify({ a: 'x', b: 'y' }),
       good: JSON.stringify({ a: 'x' }),
       options: [{ localesDir: FIXTURES.asymmetric, sourceLanguage: 'en', minimumCoverage: 100 }],
-      goodFilePath: path.join(FIXTURES.symmetric, 'en', 'cli.json'),
+      goodFilePath: path.join(FIXTURES.symmetric, 'en', 'common.json'),
       goodOptions: [{ localesDir: FIXTURES.symmetric, sourceLanguage: 'en', minimumCoverage: 100 }],
     },
   ];
 }
 
 const CLI_EN = 'packages/cli/src/i18n/locales/en';
-const EN_CLI_DESCRIPTION = () =>
-  (keyPath(readJson(EN_CLI), 'cli.description') as string | undefined) ?? '';
+const EN_ISSUANCES_LABEL = () =>
+  (keyPath(readJson(EN_COMMON), 'repoLicenseIssuancesLabel') as string | undefined) ?? '';
+/** A command summary of the portal, at the key path its English file has. */
+const rotateSummary = (text: string): string =>
+  JSON.stringify({ commands: { config: { field: { rotate: { descriptionShort: text } } } } });
 const EN_TRANSCRIPT_TEXT = () =>
   (keyPath(readJson(EN_TRANSCRIPT), 'events.0.text') as string | undefined) ?? '';
 
@@ -909,49 +942,181 @@ async function differential(dir: string): Promise<number> {
   return bad === 0 ? 0 : 1;
 }
 
-async function selftest(): Promise<number> {
+/** One rule run as comparable text: its findings, or the error it threw. */
+function runOutcome(run: () => Finding[]): string {
+  try {
+    return JSON.stringify(run());
+  } catch (error) {
+    return `threw ${error instanceof Error ? error.message : String(error)}`;
+  }
+}
+
+/**
+ * THE SHARED PARSE (rule-host.ts prepareSource): lintFile hands one parse of a file to every rule in scope, so a rule that wrote to the AST, its parent links or its scopes would change what the next rule sees. For every source probe's planted text, every source probe rule runs on a fresh parse and then on ONE shared parse, forward and then in reverse order, and each outcome must match its fresh one. The comparator's own control plants a rule that rewrites the AST and requires the reporter after it to differ; a mismatched prepared parse must be refused. Returns the number of failures.
+ */
+async function sharedParseControl(probes: Probe[]): Promise<number> {
   let bad = 0;
+  const live = probes.filter((p) => p.kind === 'source' && !p.precondition?.());
+  const rules = await Promise.all(
+    live.map(async (q) => ({ q, rule: await loadRuleModule(q.modulePath, q.exportName) }))
+  );
+  let pairs = 0;
+  let nonEmpty = 0;
+  const drift: string[] = [];
+  for (const p of live) {
+    const filename = path.isAbsolute(p.filePath) ? p.filePath : path.join(REPO_ROOT, p.filePath);
+    const runOf = (q: Probe) => ({ filename, cwd: REPO_ROOT, options: q.options ?? [] });
+    const fresh = rules.map(({ q, rule }) =>
+      runOutcome(() => runSourceRule(rule, p.bad, runOf(q)))
+    );
+    let prepared: PreparedSource;
+    try {
+      prepared = prepareSource(p.bad, filename);
+    } catch (error) {
+      drift.push(`${p.ruleId}: its planted text does not parse: ${String(error)}`);
+      continue;
+    }
+    const order = [...rules.keys(), ...[...rules.keys()].reverse()];
+    for (const i of order) {
+      const { q, rule } = rules[i];
+      const shared = runOutcome(() => runSourceRule(rule, p.bad, runOf(q), prepared));
+      pairs++;
+      if (fresh[i] !== '[]') nonEmpty++;
+      if (shared !== fresh[i]) drift.push(`${q.ruleId} over ${p.ruleId}'s planted text`);
+    }
+  }
+  if (pairs === 0 || nonEmpty === 0 || drift.length > 0) {
+    bad++;
+    console.error(
+      `✗ shared parse: ${pairs} rule run(s), ${nonEmpty} with findings, ${drift.length} differing from a fresh parse` +
+        drift
+          .slice(0, 10)
+          .map((d) => `\n    ${d}`)
+          .join('')
+    );
+  } else {
+    console.log(
+      `✓ shared parse: ${pairs} rule run(s) over ${live.length} planted text(s) (${nonEmpty} with findings) match a fresh parse in both orders`
+    );
+  }
+
+  // The comparator's control: a rule that rewrites every Identifier's type empties the reporter after it on a shared parse, never on a fresh one.
+  // The visitor maps are built from entries: a literal `Identifier:` key reads to biome as a component defined inside a function.
+  const visit = 'Identifier';
+  const reporter: RuleModule = {
+    meta: { messages: { id: 'identifier' } },
+    create: (context) =>
+      Object.fromEntries([[visit, (node: AnyNode) => context.report({ node, messageId: 'id' })]]),
+  };
+  const mutator: RuleModule = {
+    meta: { messages: {} },
+    create: () =>
+      Object.fromEntries([
+        [
+          visit,
+          (node: AnyNode) => {
+            (node as { type: string }).type = 'RewrittenByAMutatingRule';
+          },
+        ],
+      ]),
+  };
+  const text = 'const alpha = beta;\n';
+  const filename = path.join(REPO_ROOT, 'scripts/__shared_parse_control__.ts');
+  const run = { filename, cwd: REPO_ROOT, options: [] };
+  const freshReport = runOutcome(() => runSourceRule(reporter, text, run));
+  const plantedShared = prepareSource(text, filename);
+  runSourceRule(mutator, text, run, plantedShared);
+  const afterMutator = runOutcome(() => runSourceRule(reporter, text, run, plantedShared));
+  if (freshReport === '[]' || afterMutator === freshReport) {
+    bad++;
+    console.error(
+      `✗ shared parse CONTROL: a rule that rewrites the AST went unseen (fresh ${freshReport.slice(0, 80)}, after it ${afterMutator.slice(0, 80)})`
+    );
+  } else {
+    console.log(
+      "✓ shared parse CONTROL: a rule that rewrites the AST changes the next rule's findings"
+    );
+  }
+  const mismatch = runOutcome(() =>
+    runSourceRule(reporter, `${text}\n`, run, prepareSource(text, filename))
+  );
+  if (!mismatch.startsWith('threw rule-host: a prepared parse')) {
+    bad++;
+    console.error(
+      `✗ shared parse: a prepared parse of other text was not refused (${mismatch.slice(0, 120)})`
+    );
+  } else {
+    console.log('✓ shared parse: a prepared parse of other text is refused');
+  }
+  return bad;
+}
+
+async function selftest(): Promise<number> {
   const probes = [...buildProbes(), ...buildNewHostRuleProbes()];
+  // sharedParseControl keeps its own report and returns its failure count; the probe and scanner controls run through the shared runner.
+  let bad = await sharedParseControl(probes);
+  const cases: ControlCase[] = [];
   for (const probe of probes) {
     const problem = probe.precondition?.();
     if (problem) {
-      console.error(`⚠ ${probe.ruleId}: SPECIMEN STALE: ${problem}`);
-      bad++;
+      cases.push({
+        name: `${probe.ruleId}: specimen is current`,
+        ok: false,
+        detail: `SPECIMEN STALE: ${problem}`,
+      });
       continue;
     }
     const redFindings = await runProbe(probe, probe.bad, 'bad');
     const greenFindings = await runProbe(probe, probe.good, 'good');
     const red = redFindings.length > 0;
     const green = greenFindings.length === 0;
-    if (red && green) {
-      console.log(`✓ ${probe.ruleId}: red with the planted defect, green on the clean sibling`);
-    } else {
-      bad++;
-      if (!red) console.error(`✗ ${probe.ruleId}: did NOT fire on its planted defect`);
-      if (!green)
-        console.error(
-          `✗ ${probe.ruleId}: fired on its CLEAN sibling (${JSON.stringify(greenFindings.map((f) => f.messageId))})`
-        );
-    }
+    const why = [
+      red ? '' : 'did NOT fire on its planted defect',
+      green
+        ? ''
+        : `fired on its CLEAN sibling (${JSON.stringify(greenFindings.map((f) => f.messageId))})`,
+    ]
+      .filter(Boolean)
+      .join('; ');
+    cases.push({
+      name: `${probe.ruleId}: red with the planted defect, green on the clean sibling`,
+      ok: red && green,
+      detail: why,
+    });
   }
 
   const disableHits = findStaleDirectives([
     'scripts/gates/check-source-rules.ts',
     'scripts/lib/rule-host.ts',
   ]);
-  if (disableHits.length > 0) {
-    bad++;
-    console.error(
-      `✗ stale-directive scanner found a token in its own source: ${disableHits.join(', ')}`
-    );
-  } else {
-    console.log('✓ stale-directive scanner finds no eslint-disable/enable token in its own source');
-  }
+  cases.push({
+    name: 'stale-directive scanner finds no eslint-disable/enable token in its own source',
+    ok: disableHits.length === 0,
+    detail: `stale-directive scanner found a token in its own source: ${disableHits.join(', ')}`,
+  });
+  // The rules read what oxc hands over, so a file it rejects must stop the run: its empty program would lint as clean.
+  const parseVerdict = (code: string): string => {
+    try {
+      prepareSource(code, FIXTURE_COMPONENT);
+      return 'parsed';
+    } catch (e) {
+      return (e as Error).message;
+    }
+  };
+  const rejected = parseVerdict('export const X = () => <a>;\n');
+  const parsed = parseVerdict('export const X = () => <a />;\n');
+  cases.push({
+    name: 'a file oxc cannot parse stops the run, and its repaired sibling parses',
+    ok: rejected.startsWith('rule-host: parse error in ') && parsed === 'parsed',
+    detail: `rejected: ${rejected}; repaired: ${parsed}`,
+  });
+  bad += runControls(cases);
 
-  console.log(
-    `${bad === 0 ? '✓' : '✗'} check-source-rules selftest: ${probes.length} probe(s) covering ${RULE_IDS.length} rule id(s)`
+  return verdictRc(
+    bad,
+    `✗ check-source-rules selftest: ${bad} control(s) failed across ${probes.length} probe(s) covering ${RULE_IDS.length} rule id(s)`,
+    `✓ check-source-rules selftest: ${probes.length} probe(s) covering ${RULE_IDS.length} rule id(s)`
   );
-  return bad === 0 ? 0 : 1;
 }
 
 async function main(): Promise<number> {
@@ -985,7 +1150,17 @@ async function main(): Promise<number> {
 
 if (isEntryPoint(import.meta.filename)) {
   main()
-    .then((code) => process.exit(code))
+    .then((code) => {
+      // `--selftest` then runs the two temp-dir harnesses (un-awaited, see lib/run-control.ts); the second starts only when the first left a clean exit code.
+      if (
+        code !== 0 ||
+        !foldedControl(async () => {
+          await import('../__tests__/runtmp.control.ts');
+          if ((process.exitCode ?? 0) === 0) await import('../__tests__/vitest-run-tmp.control.ts');
+        })
+      )
+        process.exit(code);
+    })
     .catch((error: unknown) => {
       console.error('✗ check-source-rules crashed');
       console.error(error);

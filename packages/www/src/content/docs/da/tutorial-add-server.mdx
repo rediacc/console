@@ -1,0 +1,57 @@
+---
+title: "Tilføj din første server"
+description: "Registrer din første server med rdc, klargør den, og forstå, hvordan rdc arbejder sammen med Rediaccs agent på serveren."
+category: "Tutorials"
+tags:
+  - getting-started
+  - operations
+subcategory: essentials
+order: 3
+language: da
+sourceHash: "9564a3394dd46ae9"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Tilføj din første server](/assets/tutorials/tutorial-add-server.cast)
+
+# Tilføj din første server
+
+To værktøjer: `rdc` på din bærbare og Rediaccs agent på serveren. Det er hele Rediaccs arkitektur. Her ser du, hvordan de hænger sammen, før du tilføjer en server.
+
+## Hvorfor to værktøjer?
+
+![rdc på den bærbare, Rediaccs agent på serveren, SSH imellem](/img/tutorials/tutorial-add-server/slide-1.svg)
+
+- **`rdc`** er CLI'en på din bærbare. Her skriver du kommandoer.
+- **Rediaccs agent** kører på serveren. Den håndterer kryptering, Docker og isolation.
+
+Når du kører en kommando lokalt, forbinder `rdc` over SSH og kører den tilsvarende handling på serveren. Du logger aldrig selv ind på dine servere med SSH. Det gør `rdc` for dig.
+
+## Trin 1: Registrer serveren
+
+<TutorialStep number={1} />
+
+Du behøver ikke `rdc config init`. Konfigurationsfilen oprettes automatisk ved første brug, og `rdc` falder tilbage på din almindelige nøgle i `~/.ssh`. Valget af nøgle er bevidst minimalt: har du brug for agent forwarding eller en jump host, så sæt det op i `~/.ssh/config` som sædvanligt. `rdc` tager det i brug.
+
+## Trin 2: Klargør den
+
+<TutorialStep number={2} />
+
+Serveren er klar til at hoste repositories.
+
+## Hvor konfigurationen ligger
+
+CLI'en gemmer alt i `~/.config/rediacc/rediacc.json`, en enkelt fil i almindelig JSON:
+
+<TutorialStep number={3} />
+
+Denne ene fil indeholder dine maskiner, din SSH-nøgle og dine adgangsoplysninger til kryptering. Kopiér den til en anden bærbar, så er du klar til at styre de samme servere derfra.
+
+## Flere konfigurationer
+
+Du kan have flere konfigurationer, én pr. miljø (produktion, staging, udvikling), og skifte mellem dem med flaget `--config` på enhver kommando. Se [opsætning af flere konfigurationer](/da/docs/setup#multiple-configs).
+
+---
+
+Næste: [Opret dit første repository](/da/docs/tutorial-create-repo).

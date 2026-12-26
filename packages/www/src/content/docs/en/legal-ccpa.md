@@ -20,16 +20,16 @@ CCPA focuses on consumer rights related to personal information. Rediacc is a se
 | CCPA Right | Requirement | Rediacc Capability |
 |-----------|-------------|-------------------|
 | Right to know (1798.100) | Disclose categories and purposes of data collected | Audit logs track all data operations. Self-hosted: your organization retains full visibility into what data exists in each repository. |
-| Right to delete (1798.105) | Delete consumer's personal information on request | `rdc repo delete` cryptographically erases the LUKS-encrypted volume. Fork deletion removes cloned copies. |
-| Right to opt-out (1798.120) | Do not sell or share personal information | Self-hosted architecture: no data transfers to Rediacc or any third party. Data stays on your servers. Config store sync uses zero-knowledge encryption. Even the sync server cannot read the data. |
-| Data security (1798.150) | Implement reasonable security measures | LUKS2 AES-256 encryption, network isolation, SSH-only access, isolated Docker daemons, audit logging. Config store uses triple-layer encryption with split-key derivation and rotating single-use tokens. |
+| Right to delete (1798.105) | Delete consumer's personal information on request | `rdc repo delete` cryptographically erases the encrypted repository. Fork deletion removes cloned copies. |
+| Right to opt-out (1798.120) | Do not sell or share personal information | Repository data stays on the customer's servers. Rediacc receives it only as encrypted backups, if the customer uses its hosted backup storage, and as what the hosted command service and the AI chat read, if the customer uses them. Rediacc does not sell personal information. The config store is encrypted on the client, so its server cannot read it. |
+| Data security (1798.150) | Implement reasonable security measures | Per-repository AES-256 encryption at rest, network isolation, SSH-only access, isolated Docker daemons, audit logging. The config store is encrypted on the client. |
 
 ## Service Provider Status
 
-Rediacc as software does not access, process, or store consumer data. Your IT team operates Rediacc on your own infrastructure. No data flows to Rediacc the company. The implications:
+Rediacc has no access to the consumer data in the customer's repositories, except what [the hosted command service](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) and the AI chat read when the customer uses them. The customer's IT team operates Rediacc on the customer's own infrastructure. Rediacc the company does receive account data, license data and telemetry, as the [Privacy Policy](/en/privacy-policy) says, and encrypted configs and backups if the customer uses its hosted storage. The implications:
 
-- Rediacc is not a "service provider" under CCPA (it does not process data on your behalf)
-- No data processing agreement is required with Rediacc for the self-hosted product
+- Without the hosted command service and the AI chat, Rediacc does not process the repository data on the customer's machines
+- For the hosted services, such as config and backup storage, the hosted command service and the AI chat, the [Data Processing Agreement](/en/data-processing-agreement) applies
 - Your CCPA obligations are between your organization and your consumers
 
 ## Data Inventory

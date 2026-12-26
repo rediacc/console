@@ -8,18 +8,23 @@
  * Checks:
  * 1. All languages have all keys (sync check)
  * 2. Non-English files don't have English values (untranslated placeholders)
+ * 3. What a language leaves to English is one of the parts of scripts/lib/english-for-now.ts, and left out as a whole
+ * 4. No page of a customer or a partner takes a text from a file that only the operator reads
  *
  * Usage:
  *   npx tsx scripts/gates/check-translation-completeness.ts
  *   npm run check:i18n:completeness
+ *   npx tsx scripts/gates/check-translation-completeness.ts --locale pl
+ *
+ * Without `--locale` it judges the open languages: a hidden one may be half written, and two writers never wait for
+ * each other. With `--locale` it judges that one language alone, hidden or open, and a tree without it is red.
  *
  * Exit codes:
  *   0 - All translations are complete
  *   1 - Some translations are missing or untranslated
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
+ * step: Translation completeness
  * needs: node, submodules
  * id: check:ci-i18n-completeness
  * lane: quality-i18n
@@ -30,8 +35,19 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DEFAULT_LOCALE, isKnownLocale, isSiteLocale, SITE_LOCALES } from '@rediacc/locales';
+import {
+  halfLeftToEnglish,
+  type LocaleSet,
+  leftToEnglish,
+  operatorTextsElsewhere,
+} from '../lib/english-for-now.js';
+import { isEntryPoint } from '../lib/entry-point.js';
 import { truncatedLines } from '../lib/findings-report.js';
-import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
+import { type Glossary, readGlossary, sameWordsInBoth } from '../lib/glossary.js';
+import { readLocaleList } from '../lib/locale-list.js';
+import { REPO_ROOT } from '../lib/repo-root.js';
+import { requireSubmodule, submodulePath, submoduleRoot } from '../lib/submodule-presence.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -190,7 +206,7 @@ const ALLOWED_IDENTICAL = new Set([
   'Status',
   // Console table column headers (columnLabel_*) kept as loanwords/cognates by several locales for the same reasons documented alongside the mirror
   // entries in eslint.config.js's account-web extraUntranslatedPatterns:
-  // "Commit" has no established local translation in any of the 12 locales (every CLI translation keeps it untranslated); "Backend"/"Provider" are
+  // "Commit" has no established local translation in any of the first 12 locales (every CLI translation keeps it untranslated); "Backend"/"Provider" are
   // loanwords in de/es/fr/it/pt matching packages/cli's own translations;
   // "Repository" is Italian's own established word for the concept (navRepos/reposEmpty in this same console.json use it identically).
   'Commit',
@@ -312,10 +328,33 @@ const ALLOWED_IDENTICAL = new Set([
   'Binary',
   'Enterprise',
   'docker',
-  // Pricing plan names (used as tier identifiers across all locales)
-  'Community',
+  // Pricing plan names kept as proper nouns in every locale (Professional and Enterprise are listed above).
+  // 'Community' is retired as a public name (operator 2026-12-16): the Free plan's name is translated.
   'Business',
   'Emergency',
+  // The account portal's name in the site header (operator 2026-12-16): Latin-script locales keep "Dashboard" as the
+  // UI term; ja/ko/zh/ar/ru use their standard native word, kept distinct from the in-portal "Console".
+  'Dashboard',
+  // The pricing page's vendor comparison (market.items): the vendors' own plan and product names, a citation, and
+  // "Snapshots" with a region, the established loanword in de, es and pt.
+  'Community Edition',
+  'Coolify Cloud',
+  'Hobby',
+  'Growth',
+  'Basic',
+  'Unlimited',
+  'Amazon S3 Pricing 2024',
+  'Snapshots',
+  'Snapshots, Frankfurt',
+  'Snapshots, N. Virginia',
+  // Slider end values and counts on the pricing page: a symbol and a number, or the loanword "app" (es, it, pt)
+  '>{{n}}',
+  '{{n}}+',
+  '{{n}} apps',
+  '{{n}} GB per app',
+  '1 app',
+  '1 machine',
+  '{{n}} machines',
   // Brand tagline and sign-off (must remain identical across all locales)
   'Rediacc — Clone Production. Break Nothing⚡',
   '— Rediacc',
@@ -361,8 +400,86 @@ const ALLOWED_IDENTICAL = new Set([
  * other locale the same value is an untranslated title. Matched by exact value, so
  * "1. Definitions" and every other numbered title is still reported.
  */
+/**
+ * Values that may stay English-identical under ONE key, in every locale. 'Custom' is never a plan name (the plan is Enterprise, operator 2026-12-16); the one key left is the Enterprise comparison cell, where 'Custom' is a quantity (a quoted licence count), kept identical since 2026-12-03 when ten locales still carried the retired '25+'/'50+' figure and check-locale-only-edits admitted no fix but a restore to the English value. Under any other key an identical 'Custom' is an untranslated label.
+ */
+const ALLOWED_IDENTICAL_BY_KEY: Readonly<Record<string, ReadonlySet<string>>> = {
+  'pages.pricing.technicalSummary.values.enterprise.floatingLicenses': new Set(['Custom']),
+  // Topics of blog posts whose word many languages share with English (German Monitoring, French Guide, Italian Scenario).
+  'pages.blog.words.benchmarks': new Set(['Benchmarks']),
+  'pages.blog.words.guide': new Set(['Guide']),
+  'pages.blog.words.monitoring': new Set(['Monitoring']),
+  'pages.blog.words.performance': new Set(['Performance']),
+  'pages.blog.words.postmortem': new Set(['Postmortem']),
+  'pages.blog.words.scenario': new Set(['Scenario']),
+  'pages.blog.words.selfHosted': new Set(['Self-hosted']),
+  'pages.blog.words.tutorial': new Set(['Tutorial']),
+};
+
 const ALLOWED_IDENTICAL_BY_LOCALE: Readonly<Record<string, ReadonlySet<string>>> = {
-  fr: new Set(['1. Introduction']),
+  // 'Assistant' and 'Notifications' are the French words themselves (the settings dialog's Notifications tab and the sidebar's Assistant item, 2026-11-30); in any other locale the same value is an untranslated label. The partner program pages (2026-12-22) add the French words that English spells the same.
+  // Names of cities, in the line on business hours. Each language is listed only where its own spelling is
+  // the English one: "Tallinn" also in German, Estonian, French, Italian, Portuguese and Turkish, but Tallin in Spanish;
+  // "Berlin" also in German, French and Turkish, but Berliin, Berlín, Berlino and Berlim.
+  fr: new Set([
+    'Tallinn',
+    'Berlin',
+    // French has the same word, "la source".
+    'Source',
+    '1. Introduction',
+    'Assistant',
+    'Notifications',
+    'Actions',
+    'Bonus',
+    'Agents',
+    'Conversation',
+    'Correction',
+    'Corrections',
+    'Date',
+    'Direct',
+    'Document',
+    'Europe',
+    'Machines',
+    'Note',
+    'Sources',
+    'Total',
+    'Version',
+    'Version {{version}}',
+    '{{role}}, version {{version}}, {{status}}',
+  ]),
+  // German takes "Version" from the same root, and a bank code is "BIC (optional)" in both.
+  de: new Set([
+    'Tallinn',
+    'Berlin',
+    'BIC (optional)',
+    'Bonus',
+    // The usual German label of a button that opens more about one row.
+    'Details',
+    'Partner',
+    'Version',
+    'Version {{version}}',
+  ]),
+  // "Partner" is the word the Spanish pages already use for the program's partners.
+  es: new Set(['Partner', 'Partners', '{{count}} partner', '{{count}} partners', 'Total', 'Asia']),
+  // "Agent" and "partner" are Estonian words.
+  et: new Set(['Tallinn', 'Agent', 'Partner', '{{count}} partner', 'Number']),
+  tr: new Set(['Tallinn', 'Berlin', 'Bonus']),
+  // "Freelancer" is the usual Portuguese word beside "trabalhador independente".
+  pt: new Set(['Tallinn', 'Freelancer', 'Freelancers', 'Total']),
+  // 'Account' is the established Italian UI word (the settings dialog's Account tab, 2026-11-30); Italian portal
+  // copy already says "account" in running text.
+  it: new Set([
+    'Tallinn',
+    // The continent has the same name in Italian.
+    'Africa',
+    'Account',
+    'Bonus',
+    'Partner',
+    'Account: {{name}}',
+    '{{count}} partner',
+    'Asia',
+    'Email',
+  ]),
 };
 
 // Patterns for strings that should not be translated (placeholders, format strings)
@@ -383,6 +500,8 @@ const PLACEHOLDER_PATTERNS: RegExp[] = [
   /\.id$/, // Section anchor IDs (e.g. sections.introduction.id = "introduction")
   /\.cardClass$/, // CSS class names in solution pages
   /\.icon$/, // Icon identifiers
+  /\.legend\.\d+\.(?:tone|mark|line|empty)$/, // Diagram legend lookup enums: tone (muted, progress, warning, done, fork, failed) indexes DiagramFigure's class table; mark (arrow, block, ...) goes to entrySwatchMark and line (solid, dashed, struck) / empty (nothing, no-access, not-run) to swatchOf, all against the kit's LEGEND_MARKS and swatch table, so a translated value draws a block or no swatch. Only the legend `text` is displayed, and stays checked
+  /^~?[\d.,]+\s?(?:ms|s|%)$/, // A measured value is digits and a unit symbol ("64 ms", "99.96%"), the same in every locale that writes Latin digits
   /\.command$/, // CLI command strings in bottomCta/hero sections
   /\.ctaSlug$/, // CTA slug identifiers for persona pages
   /^~?\$[\d,.]+$/, // Dollar amounts ($0, $990, ~$200, $18,000)
@@ -487,6 +606,8 @@ const PLACEHOLDER_PATTERNS: RegExp[] = [
   // Clone visual service names and ports (technical)
   /\.cloneVisual\.\w+\.services\.\d+\.name$/, // "nginx", "api-server", "postgres"
   /\.cloneVisual\.\w+\.services\.\d+\.port$/, // ":8080", ":5432"
+  // Provinces of Canada and parts of Ukraine: a name is translated where a language has its own (Neufundland), else kept.
+  /^pages\.availability\.areas\.[a-z-]+$/,
   // Citation sources (kept in English)
   /\.statCallouts\.\d+\.source$/, // "Atlassian 2024"
   /\.references\.items?\.\d+\.text$/, // Academic citations and references
@@ -503,6 +624,7 @@ const PLACEHOLDER_PATTERNS: RegExp[] = [
   /\.costVisual\.\w+\.items\.\d+\.name$/, // "dev-alice", "dev-bob"
   /\.costVisual\.\w+\.items\.\d+\.detail$/, // "idle 16h/day"
   // Logo wall categories Stat/metric numeric values (currencies, percentages, measurements)
+  /\.proof\.items\.\d+\.value$/, // "~46 s", measured figure
   /\.statCallouts\.\d+\.number$/, // "$6.9M/yr", "60-80%"
   /\.stats\.\d+\.number$/, // "<5min", "99.99%"
   /^metrics\.items\.\d+\.number$/, // "< 60s", "0 bytes"
@@ -512,8 +634,6 @@ const PLACEHOLDER_PATTERNS: RegExp[] = [
   /\.terminal\.lines\.\d+\.pairs\.\d+\.value$/, // "$0.003/hr", "142ms"
   // Pricing comparison symbols and values (✓, —, numeric values — language-neutral)
   /\.comparison\.categories\.\w+\.rows\.\d+\.(community|professional|business|enterprise)$/, // "✓", "—", "100,000+"
-  // Social proof impact metric values (numeric/percentage — not translated)
-  /\.socialProof\.impact\.(before|after)\.value$/, // "22s", "58%", "0%"
   // Terminal log entries with timestamps (audit trail output)
   /^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/, // "2026-02-27 02:00:14    system    backup.create..."
   /^── .+ ──$/, // "── Scan #147 (2026-02-27 02:00 UTC) ──"
@@ -596,11 +716,11 @@ function flatten(obj: TranslationObject, prefix = ''): Record<string, Translatio
   return result;
 }
 
-function shouldSkipValue(value: TranslationValue, key = '', lang = ''): boolean {
-  if (typeof value !== 'string') return true;
-  if (value.length <= MIN_STRING_LENGTH) return true;
+/** Whether a text is right in a language although it reads as in English. The tool that stamps translations asks here too. */
+export function rightAsInEnglish(value: string, key = '', lang = ''): boolean {
   if (ALLOWED_IDENTICAL.has(value)) return true;
   if (ALLOWED_IDENTICAL_BY_LOCALE[lang]?.has(value)) return true;
+  if (ALLOWED_IDENTICAL_BY_KEY[key]?.has(value)) return true;
   // Check placeholder patterns
   for (const pattern of PLACEHOLDER_PATTERNS) {
     if (pattern.test(key) || pattern.test(value)) return true;
@@ -608,18 +728,26 @@ function shouldSkipValue(value: TranslationValue, key = '', lang = ''): boolean 
   return false;
 }
 
+const shouldSkipValue = (value: TranslationValue, key = '', lang = ''): boolean =>
+  typeof value !== 'string' ||
+  value.length <= MIN_STRING_LENGTH ||
+  rightAsInEnglish(value, key, lang);
+
 /** The CLDR plural categories `Intl.PluralRules` can select. */
 const PLURAL_CATEGORIES = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);
 
 /**
- * PLURAL GROUPS (the account emails' `tCount`, PLAN-account-notices E1): an English parent whose
- * direct leaves are all CLDR categories, `other` among them, and which holds nothing else. Each
- * language holds the categories ITS plural rules select (en one/other, ru one/few/many/other,
- * ja other), so a group's leaves are not mirrored key for key. Which categories a language
- * must hold is check-account-email-templates.ts's job; this gate only stops calling a
- * language-specific category an orphan, or a category the language never selects missing.
+ * PLURAL GROUPS, in the two shapes the catalogs use. NESTED (the account emails' `tCount`, PLAN-account-notices E1): an English parent whose direct leaves are all CLDR categories, `other` among them, and which holds nothing else. SUFFIX (i18next v4, the account web console): an English `<k>_other` beside `<k>` and/or another `<k>_<cat>`, whose categories are `<k>_<cat>` siblings.
+ * Each language holds the categories ITS plural rules select (en one/other, ru one/few/many/other, ja other), so a group's leaves are not mirrored key for key. Which categories a language must hold is check-account-email-templates.ts's job; this gate only stops calling a language-specific category an orphan, or a category the language never selects missing.
  */
-function pluralGroupsOf(keys: string[]): Set<string> {
+interface PluralGroups {
+  /** Nested group parents (`emails.notice.items`). */
+  nested: Set<string>;
+  /** Suffix group bases (`auditTeaserDayCount`, from `auditTeaserDayCount_other`). */
+  suffix: Set<string>;
+}
+
+function pluralGroupsOf(keys: string[]): PluralGroups {
   const leaves = new Map<string, string[]>();
   const descendants = new Map<string, number>();
   for (const key of keys) {
@@ -632,26 +760,43 @@ function pluralGroupsOf(keys: string[]): Set<string> {
       descendants.set(ancestor, (descendants.get(ancestor) ?? 0) + 1);
     }
   }
-  const groups = new Set<string>();
+  const nested = new Set<string>();
   for (const [parent, names] of leaves) {
     if (
       names.includes('other') &&
       names.every((n) => PLURAL_CATEGORIES.has(n)) &&
       descendants.get(parent) === names.length
     ) {
-      groups.add(parent);
+      nested.add(parent);
     }
   }
-  return groups;
+  const keySet = new Set(keys);
+  const suffix = new Set<string>();
+  for (const key of keys) {
+    if (!key.endsWith('_other')) continue;
+    const base = key.slice(0, -'_other'.length);
+    if (!base) continue;
+    const hasSibling =
+      keySet.has(base) ||
+      [...PLURAL_CATEGORIES].some((c) => c !== 'other' && keySet.has(`${base}_${c}`));
+    if (hasSibling) suffix.add(base);
+  }
+  return { nested, suffix };
 }
 
-function leafOf(key: string): string {
-  return key.slice(key.lastIndexOf('.') + 1);
-}
-
-function isPluralLeaf(key: string, groups: Set<string>): boolean {
+/** The CLDR category `key` holds as a leaf of an English plural group, or null when it is no leaf. */
+function pluralCategoryOf(key: string, groups: PluralGroups): string | null {
   const cut = key.lastIndexOf('.');
-  return cut > 0 && groups.has(key.slice(0, cut)) && PLURAL_CATEGORIES.has(key.slice(cut + 1));
+  if (cut > 0 && groups.nested.has(key.slice(0, cut))) {
+    const leaf = key.slice(cut + 1);
+    if (PLURAL_CATEGORIES.has(leaf)) return leaf;
+  }
+  const us = key.lastIndexOf('_');
+  if (us > 0 && groups.suffix.has(key.slice(0, us))) {
+    const category = key.slice(us + 1);
+    if (PLURAL_CATEGORIES.has(category)) return category;
+  }
+  return null;
 }
 
 /** The categories `lang` selects, or null when `lang` is not a valid BCP 47 tag (`pt_BR`). */
@@ -664,7 +809,38 @@ function pluralCategoriesOf(lang: string): Set<string> | null {
   }
 }
 
-function checkLocaleDir(name: string, localeDir: string, flatFiles = false): CheckResult {
+/**
+ * The languages to judge in one tree. `wanted` ones are judged even without a file, because a list read from the disk
+ * alone lets a deleted file define its own absence away. A name outside the list of languages is still judged as found.
+ */
+function languagesToCheck(found: string[], wanted?: readonly string[], only = false): string[] {
+  if (!wanted) return found;
+  const stray = only ? [] : found.filter((lang) => !isKnownLocale(lang));
+  return [...wanted.filter((lang) => lang !== DEFAULT_LOCALE), ...stray];
+}
+
+interface LanguageScope {
+  wanted: readonly string[];
+  /** Judge the wanted languages and nothing else. */
+  only: boolean;
+  /** The parts that a language leaves to English on purpose (scripts/lib/english-for-now.ts). */
+  english?: (lang: string) => string[];
+  /** The same parts in a generated tree, which holds the English text itself. */
+  generated?: (lang: string) => string[];
+  /** The word list of a language: where it gives an English word itself as the translation, the same text is right. */
+  glossary?: (lang: string) => Glossary | null;
+}
+
+/** In a folder a key carries its file, so that `title` of one file never stands in for `title` of another. */
+const inFile = (file: string, key: string): string => `${path.basename(file, '.json')}#${key}`;
+const plainKey = (id: string): string => id.slice(id.indexOf('#') + 1);
+
+function checkLocaleDir(
+  name: string,
+  localeDir: string,
+  flatFiles = false,
+  scope?: LanguageScope
+): CheckResult {
   const errors: string[] = [];
   const warnings: string[] = [];
 
@@ -702,7 +878,7 @@ function checkLocaleDir(name: string, localeDir: string, flatFiles = false): Che
       ) as TranslationObject;
       const flat = flatten(content);
       for (const [key, value] of Object.entries(flat)) {
-        enKeys[key] = value;
+        enKeys[inFile(file, key)] = value;
       }
     }
     languages = fs
@@ -712,6 +888,8 @@ function checkLocaleDir(name: string, localeDir: string, flatFiles = false): Che
           d !== 'en' && !d.startsWith('.') && fs.statSync(path.join(localeDir, d)).isDirectory()
       );
   }
+
+  languages = languagesToCheck(languages, scope?.wanted, scope?.only);
 
   const totalEnKeys = Object.keys(enKeys).length;
   const enPluralGroups = pluralGroupsOf(Object.keys(enKeys));
@@ -725,9 +903,8 @@ function checkLocaleDir(name: string, localeDir: string, flatFiles = false): Che
     // Load language translations
     if (flatFiles) {
       const langFile = path.join(localeDir, `${lang}.json`);
-      if (!fs.existsSync(langFile)) {
-        missing = totalEnKeys;
-      } else {
+      // Without the file every key is missing; the loop over the English keys below counts them.
+      if (fs.existsSync(langFile)) {
         const content = JSON.parse(fs.readFileSync(langFile, 'utf-8')) as TranslationObject;
         const flat = flatten(content);
         Object.assign(langKeys, flat);
@@ -738,18 +915,23 @@ function checkLocaleDir(name: string, localeDir: string, flatFiles = false): Che
       const langDir = path.join(localeDir, lang);
       for (const file of enFiles) {
         const langFile = path.join(langDir, file);
-        if (!fs.existsSync(langFile)) {
-          const enContent = JSON.parse(
-            fs.readFileSync(path.join(enDir, file), 'utf-8')
-          ) as TranslationObject;
-          missing += Object.keys(flatten(enContent)).length;
-          continue;
-        }
+        if (!fs.existsSync(langFile)) continue;
         const content = JSON.parse(fs.readFileSync(langFile, 'utf-8')) as TranslationObject;
-        const flat = flatten(content);
-        Object.assign(langKeys, flat);
+        for (const [key, value] of Object.entries(flatten(content))) {
+          langKeys[inFile(file, key)] = value;
+        }
       }
     }
+
+    const english = scope?.english?.(lang) ?? [];
+    errors.push(
+      ...halfLeftToEnglish(english, Object.keys(langKeys)).map((e) => `[${name}/${lang}] ${e}`)
+    );
+    // The browser's slices are generated and carry the English legal text; there it is neither missing nor untranslated.
+    const generated = scope?.generated?.(lang) ?? [];
+    const isEnglish = (key: string) =>
+      [...english, ...generated].some((part) => key.startsWith(part));
+    const glossary = scope?.glossary?.(lang) ?? null;
 
     // Check for untranslated strings
     const untranslatedKeys: string[] = [];
@@ -761,11 +943,17 @@ function checkLocaleDir(name: string, localeDir: string, flatFiles = false): Che
     }
     const langCategories = resolvedCategories ?? new Set(['other']);
     for (const [key, enValue] of Object.entries(enKeys)) {
+      if (isEnglish(key)) continue;
       if (!(key in langKeys)) {
         // A plural category this language's rules never select is not owed (ja has no `one`).
-        if (isPluralLeaf(key, enPluralGroups) && !langCategories.has(leafOf(key))) continue;
+        const category = pluralCategoryOf(key, enPluralGroups);
+        if (category !== null && !langCategories.has(category)) continue;
         missing++;
-      } else if (langKeys[key] === enValue && !shouldSkipValue(enValue, key, lang)) {
+      } else if (
+        langKeys[key] === enValue &&
+        !shouldSkipValue(enValue, plainKey(key), lang) &&
+        !(glossary && typeof enValue === 'string' && sameWordsInBoth(glossary, enValue))
+      ) {
         untranslated++;
         untranslatedKeys.push(key);
       }
@@ -786,11 +974,13 @@ function checkLocaleDir(name: string, localeDir: string, flatFiles = false): Che
     // always safe; keeping it is always dead weight.
     //
     // One exception, plural groups: a category English lacks but this language's rules select
-    // (ru `few`, ar `two`) is reachable through tCount, so it is not an orphan.
-    const orphanKeys = Object.keys(langKeys).filter(
-      (key) =>
-        !(key in enKeys) && !(isPluralLeaf(key, enPluralGroups) && langCategories.has(leafOf(key)))
-    );
+    // (ru `few`, ar `two`), nested or suffixed, is reachable through tCount or i18next, so it is not an orphan.
+    const orphanKeys = Object.keys(langKeys).filter((key) => {
+      if (isEnglish(key)) return false;
+      if (key in enKeys) return false;
+      const category = pluralCategoryOf(key, enPluralGroups);
+      return category === null || !langCategories.has(category);
+    });
 
     const total = totalEnKeys;
     const untranslatedRatio = total > 0 ? (untranslated / total) * 100 : 0;
@@ -999,6 +1189,91 @@ function controlMissingAndOrphanKeys(): void {
     failures.push('a locale directory name that is not a BCP 47 tag was not reported');
   }
 
+  // SUFFIX plural groups (i18next v4, the account web console): English `<k>` + `<k>_other`, and a language's own categories as `<k>_<cat>` siblings. Must NOT fire: ru `_few`/`_many`, ar `_zero`/`_two`/`_few`/`_many`, ja without an English `_one`. Must fire: ru `_two` (a category ru never selects), and a `_few` key whose base has no English `_other` (not a plural group).
+  for (const f of fs.readdirSync(tmp)) fs.rmSync(path.join(tmp, f));
+  const suffix = {
+    dayCount: '{{count}} record',
+    dayCount_other: '{{count}} records',
+    nested: { streak: '{{count}} day', streak_other: '{{count}} days' },
+    sizes_one: 'one size',
+    sizes_other: 'sizes',
+    label: 'Label',
+  };
+  fs.writeFileSync(path.join(tmp, 'en.json'), JSON.stringify(suffix));
+  fs.writeFileSync(
+    path.join(tmp, 'ru.json'),
+    JSON.stringify({
+      dayCount: 'ru one',
+      dayCount_few: 'ru few',
+      dayCount_many: 'ru many',
+      dayCount_other: 'ru other',
+      nested: { streak: 'ru d', streak_few: 'ru df', streak_many: 'ru dm', streak_other: 'ru do' },
+      sizes_one: 'ru s1',
+      sizes_few: 'ru sf',
+      sizes_many: 'ru sm',
+      sizes_other: 'ru so',
+      label: 'Metka',
+    })
+  );
+  fs.writeFileSync(
+    path.join(tmp, 'ar.json'),
+    JSON.stringify({
+      dayCount: 'ar one',
+      dayCount_zero: 'ar zero',
+      dayCount_two: 'ar two',
+      dayCount_few: 'ar few',
+      dayCount_many: 'ar many',
+      dayCount_other: 'ar other',
+      nested: { streak: 'ar d', streak_other: 'ar do' },
+      sizes_one: 'ar s1',
+      sizes_other: 'ar so',
+      label: 'Wasm',
+    })
+  );
+  fs.writeFileSync(
+    path.join(tmp, 'ja.json'),
+    JSON.stringify({
+      dayCount: 'ja base',
+      dayCount_other: 'ja other',
+      nested: { streak: 'ja d', streak_other: 'ja do' },
+      sizes_other: 'ja so',
+      label: 'Raberu',
+    })
+  );
+  const suffixClean = checkLocaleDir('control', tmp, true);
+  for (const lang of ['ru', 'ar', 'ja']) {
+    const hits = suffixClean.errors.filter((e) => e.includes(`[control/${lang}]`));
+    if (hits.length > 0) {
+      failures.push(`suffix plural categories selected by ${lang} were reported: ${hits[0]}`);
+    }
+  }
+  fs.writeFileSync(
+    path.join(tmp, 'ru.json'),
+    JSON.stringify({
+      dayCount: 'ru one',
+      dayCount_two: 'ru two',
+      dayCount_other: 'ru other',
+      nested: { streak: 'ru d', streak_other: 'ru do' },
+      sizes_one: 'ru s1',
+      sizes_other: 'ru so',
+      label: 'Metka',
+      label_few: 'ru stray',
+    })
+  );
+  const suffixDirty = checkLocaleDir('control', tmp, true);
+  const ruOrphans = suffixDirty.errors.find(
+    (e) => e.includes('[control/ru]') && e.includes('orphan')
+  );
+  if (!ruOrphans?.includes('dayCount_two')) {
+    failures.push('ru `dayCount_two` (a category ru never selects) was not reported as an orphan');
+  }
+  if (!ruOrphans?.includes('label_few')) {
+    failures.push('`label_few` (no English `label_other`, so no plural group) was not an orphan');
+  }
+  if (!ruOrphans?.includes('2 orphan keys')) {
+    failures.push(`ru with exactly 2 planted orphans reported: ${ruOrphans ?? 'nothing'}`);
+  }
+
   fs.rmSync(tmp, { recursive: true, force: true });
   if (failures.length > 0) {
     console.error('\x1b[31m✗\x1b[0m CONTROL FAILED: this gate cannot detect a missing or');
@@ -1063,7 +1338,269 @@ function controlNumberedTitles(): void {
   }
 }
 
+/**
+ * CONTROL for ALLOWED_IDENTICAL_BY_LOCALE: each per-locale exemption holds in its own locale only. "Assistant" and
+ * "Notifications" pass in fr, "Account" passes in it, and the same English-identical value is still reported in
+ * every other locale (including fr "Account" and it "Assistant"), so an exemption that leaked to all locales is red.
+ */
+function controlLocaleIdenticalOnly(): void {
+  const failures: string[] = [];
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'completeness-by-locale-control-'));
+  const en = { a: 'Assistant', n: 'Notifications', c: 'Account' };
+  try {
+    fs.writeFileSync(path.join(tmp, 'en.json'), JSON.stringify(en));
+    for (const lang of ['fr', 'it', 'de']) {
+      fs.writeFileSync(path.join(tmp, `${lang}.json`), JSON.stringify(en));
+    }
+    const stats = checkLocaleDir('control', tmp, true).stats;
+    const reported = (lang: string): string =>
+      [...(stats?.[lang]?.untranslatedKeys ?? [])]
+        .sort((a, b) => Number(a > b) - Number(a < b))
+        .join(',');
+    const expected: Record<string, string> = { fr: 'c', it: 'a,n', de: 'a,c,n' };
+    // 'Custom' is exempt under the Enterprise comparison cell only: as a plan name (it is never one, the plan is
+    // Enterprise) and under any other key the same value is still reported.
+    const plan = {
+      pages: {
+        pricing: {
+          plans: { enterprise: { name: 'Custom' } },
+          technicalSummary: { values: { enterprise: { floatingLicenses: 'Custom' } } },
+        },
+      },
+      other: { heading: 'Custom' },
+    };
+    const planDir = fs.mkdtempSync(path.join(os.tmpdir(), 'completeness-by-key-control-'));
+    try {
+      fs.writeFileSync(path.join(planDir, 'en.json'), JSON.stringify(plan));
+      fs.writeFileSync(path.join(planDir, 'de.json'), JSON.stringify(plan));
+      const got = [...(checkLocaleDir('control', planDir, true).stats?.de?.untranslatedKeys ?? [])];
+      const want = 'other.heading,pages.pricing.plans.enterprise.name';
+      const gotSorted = got.sort((a, b) => Number(a > b) - Number(a < b)).join(',');
+      if (gotSorted !== want) {
+        failures.push(`de: expected [${want}] untranslated for 'Custom', got [${gotSorted}]`);
+      }
+    } finally {
+      fs.rmSync(planDir, { recursive: true, force: true });
+    }
+    for (const [lang, keys] of Object.entries(expected)) {
+      if (reported(lang) !== keys) {
+        failures.push(
+          `${lang}: expected untranslated keys [${keys}], got [${reported(lang)}] (a=Assistant, n=Notifications, c=Account)`
+        );
+      }
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  if (failures.length > 0) {
+    console.error(
+      '\x1b[31m\u2717\x1b[0m CONTROL FAILED: per-locale identical exemptions are not scoped.'
+    );
+    for (const f of failures) console.error(`    ${f}`);
+    process.exit(1);
+  }
+}
+
+/**
+ * CONTROL for the diagram-legend lookup exemptions (tone, mark, line, empty) and the measured-value one: a legend
+ * lookup and a bare measurement pass identical, while the same English word under another key, a legend `text` left
+ * in English and a sentence that merely contains a measurement are still reported. An exemption that swallowed every
+ * legend key, every `.tone` key, or every value that mentions a unit, is red.
+ */
+function controlToneAndMeasure(): void {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'completeness-tone-control-'));
+  const en = {
+    diagram: {
+      legend: [
+        { tone: 'warning', text: 'Secret values in tool output' },
+        {
+          tone: 'muted',
+          mark: 'arrow',
+          line: 'dashed',
+          empty: 'no-access',
+          text: 'Blocked by policy',
+        },
+      ],
+    },
+    other: { tone: 'warning', speed: '64 ms', sentence: 'Copied in 64 ms, finishing setup' },
+  };
+  const de = {
+    diagram: {
+      legend: [
+        { tone: 'warning', text: 'Geheime Werte in der Tool-Ausgabe' },
+        // mark/line/empty stay English (lookup keys); text is left in English on purpose and must be reported
+        {
+          tone: 'muted',
+          mark: 'arrow',
+          line: 'dashed',
+          empty: 'no-access',
+          text: 'Blocked by policy',
+        },
+      ],
+    },
+    other: { tone: 'warning', speed: '64 ms', sentence: 'Copied in 64 ms, finishing setup' },
+  };
+  try {
+    fs.writeFileSync(path.join(tmp, 'en.json'), JSON.stringify(en));
+    fs.writeFileSync(path.join(tmp, 'de.json'), JSON.stringify(de));
+    const got = [...(checkLocaleDir('control', tmp, true).stats?.de?.untranslatedKeys ?? [])]
+      .sort((a, b) => Number(a > b) - Number(a < b))
+      .join(',');
+    const want = 'diagram.legend.1.text,other.sentence,other.tone';
+    if (got !== want) {
+      console.error(
+        `\x1b[31m\u2717\x1b[0m CONTROL FAILED: tone/measure exemptions are not scoped: expected [${want}], got [${got}]`
+      );
+      process.exit(1);
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+/**
+ * CONTROL for the choice of languages: an open language without a file is red, a hidden half-written one is not judged
+ * until it is asked for by name, and asking for one language never reports another.
+ */
+function controlLanguageScope(): void {
+  const failures: string[] = [];
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'completeness-scope-control-'));
+  const write = (lang: string, body: Record<string, string>) =>
+    fs.writeFileSync(path.join(tmp, `${lang}.json`), JSON.stringify(body));
+  write('en', { first: 'The first sentence', second: 'The second sentence' });
+  write('de', { first: 'Der erste Satz' });
+  write('hidden', { first: 'x' });
+  const run = (scope: LanguageScope) => checkLocaleDir('control', tmp, true, scope).errors.join();
+
+  const open = run({ wanted: ['en', 'de', 'fr'], only: false });
+  if (!open.includes('/fr] Missing 2 keys'))
+    failures.push('an open language without a file passed');
+  if (!open.includes('/hidden]')) failures.push('a name outside the list was not judged');
+  const one = run({ wanted: ['de'], only: true });
+  if (!one.includes('/de] Missing 1 keys')) failures.push('the asked language was not judged');
+  if (one.includes('/hidden]') || one.includes('/fr]'))
+    failures.push('another language was judged');
+  write('pl', { first: 'Pierwsze zdanie' });
+  if (run({ wanted: ['de'], only: false }).includes('/pl]')) {
+    failures.push('a hidden language that is half written was judged');
+  }
+  fs.rmSync(tmp, { recursive: true, force: true });
+
+  if (failures.length > 0) {
+    console.error('\x1b[31m\u2717\x1b[0m CONTROL FAILED: the choice of languages is wrong.');
+    for (const f of failures) console.error(`    ${f}`);
+    process.exit(1);
+  }
+}
+
+/**
+ * CONTROL for the parts left to English: a part left out as a whole is silent, half of one and a copy of the English words
+ * are red, the same gap in another language is red, and a file that only shares its keys with another file is missed.
+ */
+function controlLeftToEnglish(): void {
+  const failures: string[] = [];
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'completeness-english-control-'));
+  const write = (file: string, body: Record<string, string>) => {
+    fs.mkdirSync(path.dirname(path.join(tmp, file)), { recursive: true });
+    fs.writeFileSync(path.join(tmp, file), JSON.stringify(body));
+  };
+  const run = () =>
+    checkLocaleDir('control', tmp, false, {
+      wanted: ['en', 'de', 'pl'],
+      only: false,
+      english: (lang) => (lang === 'pl' ? ['admin#'] : []),
+    }).errors.join('\n');
+  write('en/admin.json', { title: 'Everything of the operator' });
+  write('en/orders.json', { title: 'The orders of a customer' });
+  write('de/admin.json', { title: 'Alles vom Betreiber' });
+  write('de/orders.json', { title: 'Bestellungen eines Kunden' });
+  write('pl/orders.json', { title: 'Zamówienia klienta' });
+  if (run() !== '') failures.push(`a part that is left out as a whole was reported: ${run()}`);
+  write('pl/admin.json', { title: 'Everything of the operator' });
+  if (!run().includes('/pl] admin has 1 texts'))
+    failures.push('a copy of the English words passed');
+  fs.rmSync(path.join(tmp, 'pl/admin.json'));
+  fs.rmSync(path.join(tmp, 'de/admin.json'));
+  if (!run().includes('/de] Missing 1 keys')) {
+    failures.push('a missing file passed because another file has the same key');
+  }
+  // The word list: "Download" is the Danish word, "Everything" is not.
+  const list: Glossary = {
+    language: 'pl',
+    keepEnglish: ['Rediacc'],
+    sameInEnglish: ['Bonus'],
+    terms: { a: [{ en: 'Download', term: 'download' }] },
+  };
+  const same = {
+    title: 'Download Rediacc {{n}}',
+    text: 'Download everything',
+    extra: 'Bonus',
+    more: 'Bonus points',
+  };
+  write('en/orders.json', same);
+  write('pl/orders.json', same);
+  const listed = checkLocaleDir('control', tmp, false, {
+    wanted: ['pl'],
+    only: true,
+    english: () => ['admin#'],
+    glossary: () => list,
+  }).stats?.pl?.untranslatedKeys;
+  if (listed?.join() !== 'orders#text,orders#more') {
+    failures.push(`the word list decides wrongly what may stay: ${listed?.join()}`);
+  }
+  fs.rmSync(tmp, { recursive: true, force: true });
+  if (failures.length > 0) {
+    console.error(
+      '\x1b[31m\u2717\x1b[0m CONTROL FAILED: what a language leaves to English is wrong.'
+    );
+    for (const f of failures) console.error(`    ${f}`);
+    process.exit(1);
+  }
+}
+
+function controlOperatorTexts(): void {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'completeness-operator-control-'));
+  const write = (file: string, code: string) => {
+    const full = path.join(tmp, 'private/account/web/src', file);
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, code);
+  };
+  write('pages/admin/Books.tsx', "const { t } = useTranslation('books'); t('admin:title');");
+  write(
+    'pages/Team.tsx',
+    "const { t } = useTranslation('team'); if (role === 'admin') t('admin');"
+  );
+  const clean = operatorTextsElsewhere(tmp);
+  write('pages/Plan.tsx', "const { t } = useTranslation(['orders', 'books']);");
+  write('pages/Activity.tsx', "t('admin:activity.title');");
+  write('lib/nav-config.ts', "item('plan', 'nav:plan');");
+  const found = operatorTextsElsewhere(tmp);
+  fs.rmSync(tmp, { recursive: true, force: true });
+  const names = ['pages/Activity.tsx takes', 'pages/Plan.tsx takes', 'lib/nav-config.ts uses no'];
+  if (clean.length === 0 && found.length === 3 && names.every((n, k) => found[k].includes(n)))
+    return;
+  console.error('\x1b[31m\u2717\x1b[0m CONTROL FAILED: texts of the operator on other pages.');
+  for (const line of [...clean, ...found]) console.error(`    ${line}`);
+  process.exit(1);
+}
+
+/** The language of `--locale`, or null for every open one. A name that cannot be judged ends the run. */
+function askedLocale(argv: readonly string[]): string | null {
+  const at = argv.indexOf('--locale');
+  if (at < 0) return null;
+  const code = argv[at + 1];
+  if (!isKnownLocale(code) || code === DEFAULT_LOCALE) {
+    console.error(
+      `\u2717 --locale takes a language of packages/locales/site-locales.json other than ` +
+        `${DEFAULT_LOCALE}, not ${JSON.stringify(code)}`
+    );
+    process.exit(1);
+  }
+  return code;
+}
+
 function main(): void {
+  const asked = askedLocale(process.argv.slice(2));
   console.log('Translation Completeness Check');
   console.log('============================================================\n');
 
@@ -1071,9 +1608,19 @@ function main(): void {
   controlUntranslatedThreshold();
   controlMissingAndOrphanKeys();
   controlNumberedTitles();
+  controlLocaleIdenticalOnly();
+  controlToneAndMeasure();
+  controlLanguageScope();
+  controlLeftToEnglish();
+  controlOperatorTexts();
 
   const allErrors: string[] = [];
   const allWarnings: string[] = [];
+  const ENGLISH_SETS: Record<LocaleSet, true> = {
+    www: true,
+    'account-web': true,
+    'account-emails': true,
+  };
 
   // Declared-set assertion: every configured locale tree MUST exist. Guarding
   // each set with a bare existsSync (the previous behaviour) meant a tree that
@@ -1093,13 +1640,9 @@ function main(): void {
     dir: string;
     flatFiles?: boolean;
     submoduleMarker?: string;
+    /** A tree that follows after a language opened: with `--locale`, a hidden language may lack it. */
+    later?: boolean;
   }[] = [
-    { name: 'cli', label: 'CLI', dir: path.join(__dirname, '../../packages/cli/src/i18n/locales') },
-    {
-      name: 'shared',
-      label: 'shared',
-      dir: path.join(__dirname, '../../packages/shared/src/i18n/locales'),
-    },
     {
       name: 'www',
       label: 'WWW',
@@ -1111,12 +1654,14 @@ function main(): void {
       label: 'WWW client',
       dir: path.join(__dirname, '../../packages/www/src/i18n/client'),
       flatFiles: true,
+      later: true,
     },
     {
       name: 'www-client-route',
       label: 'WWW client-route',
       dir: path.join(__dirname, '../../packages/www/src/i18n/client-route'),
       flatFiles: true,
+      later: true,
     },
     {
       name: 'account-web',
@@ -1131,6 +1676,10 @@ function main(): void {
       submoduleMarker: submodulePath('private/account/.git'),
     },
   ];
+
+  // Only the mails keep their list of legal texts in the submodule. All other lists, the word lists of the mails too (docs/i18n/glossary), are files of this repository, which is there when the submodule is not.
+  const siteList = readLocaleList(REPO_ROOT);
+  const rootOf = (name: string) => (name === 'account-emails' ? submoduleRoot() : REPO_ROOT);
 
   for (const set of LOCALE_SETS) {
     if (
@@ -1149,9 +1698,26 @@ function main(): void {
       continue;
     }
 
+    const present = (lang: string) =>
+      fs.existsSync(path.join(set.dir, set.flatFiles ? `${lang}.json` : lang));
+    if (asked && set.later && !isSiteLocale(asked) && !present(asked)) {
+      console.log(`Skipping ${set.label} translations: ${asked} is not open there yet\n`);
+      continue;
+    }
     console.log(`Checking ${set.label} translations...`);
-    const { errors, warnings, stats } = checkLocaleDir(set.name, set.dir, set.flatFiles ?? false);
+    const { errors, warnings, stats } = checkLocaleDir(set.name, set.dir, set.flatFiles ?? false, {
+      wanted: asked ? [asked] : SITE_LOCALES,
+      only: asked !== null,
+      english: (lang) =>
+        Object.hasOwn(ENGLISH_SETS, set.name)
+          ? leftToEnglish(rootOf(set.name), set.name as LocaleSet, lang, siteList)
+          : [],
+      generated: (lang) =>
+        set.name.startsWith('www-client') ? leftToEnglish(REPO_ROOT, 'www', lang, siteList) : [],
+      glossary: (lang) => readGlossary(REPO_ROOT, lang),
+    });
     allErrors.push(...errors);
+    if (set.name === 'account-web') allErrors.push(...operatorTextsElsewhere(submoduleRoot()));
     allWarnings.push(...warnings);
 
     if (stats) {
@@ -1190,10 +1756,12 @@ function main(): void {
     process.exit(1);
   }
 
+  if (asked && !isSiteLocale(asked))
+    console.log(`${asked} is hidden; its texts were judged alone.`);
   console.log(
     `\u001B[32m\u2713\u001B[0m All translations are complete (threshold: ${MAX_UNTRANSLATED_PERCENT}% untranslated allowed)`
   );
   process.exit(0);
 }
 
-main();
+if (isEntryPoint(import.meta.filename)) main();

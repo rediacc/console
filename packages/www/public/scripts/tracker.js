@@ -6,7 +6,7 @@
  * 2. Section visibility — IntersectionObserver on section[id]
  * 3. Time on page — buckets at 15/30/60/120/300s
  * 4. Delegated click tracking — data-track attributes
- * 5. UTM capture & session persistence
+ * 5. Visit credit: utm_* and the last solution page, in memory only
  * 6. Rage click detection
  * 7. Engagement scoring
  * 8. 404 page detection
@@ -150,55 +150,31 @@
     }
   });
 
-  // ── 5. UTM Capture & Session Persistence ───────────────────────
-  function captureUtmParams() {
-    if (sessionStorage.getItem('__pa_utm')) return;
-    const params = new URLSearchParams(location.search);
-    const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
-    const utm = {};
-    let hasAny = false;
-    for (const key of keys) {
-      const val = params.get(key);
-      if (val) {
-        utm[key] = val;
-        hasAny = true;
-      }
-    }
-    if (hasAny) sessionStorage.setItem('__pa_utm', JSON.stringify(utm));
+  // ── 5. Visit credit ────────────────────────────────────────────
+  // Read from the address and kept in memory for this page only, never in the browser's storage.
+  // Links inside the site pass it on (src/utils/partner-ref.ts).
+  const utm = {};
+  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
+    const value = new URLSearchParams(location.search).get(key);
+    if (value) utm[key] = value;
   }
 
-  function captureReferrer() {
-    if (sessionStorage.getItem('__pa_referrer') || !document.referrer) return;
+  /** The solution page this page is, or the one of this site that led here. */
+  function lastSolution() {
+    const solution = (pathname) =>
+      /^\/[a-z]{2}(?:-[A-Z][a-z]{3})?\/solutions\/([^/]+)/.exec(pathname)?.[1];
+    const here = solution(location.pathname);
+    if (here) return here;
     try {
-      const ref = new URL(document.referrer);
-      if (ref.hostname !== location.hostname) {
-        sessionStorage.setItem('__pa_referrer', document.referrer);
-      }
+      const from = new URL(document.referrer);
+      return (from.origin === location.origin && solution(from.pathname)) || '';
     } catch {
-      /* invalid referrer */
+      return '';
     }
   }
 
-  function initUtm() {
-    captureUtmParams();
-    captureReferrer();
-
-    // Track last solution page
-    const match = /^\/[a-z]{2}\/solutions\/([^/]+)/.exec(location.pathname);
-    if (match?.[1]) {
-      sessionStorage.setItem('__pa_last_solution', match[1]);
-    }
-  }
-
-  // Expose UTM getter for conversion events
-  window.__pa_get_utm = () => {
-    try {
-      return JSON.parse(sessionStorage.getItem('__pa_utm') ?? '{}');
-    } catch {
-      return {};
-    }
-  };
-  window.__pa_get_referrer = () => sessionStorage.getItem('__pa_referrer') ?? '';
+  window.__pa_get_utm = () => ({ ...utm });
+  window.__pa_get_last_solution = lastSolution;
 
   // ── 6. Rage Click Detection ───────────────────────────────────
   let rageClicks = [];
@@ -270,7 +246,6 @@
     initScrollDepth();
     initSectionVisibility();
     initTimeOnPage();
-    initUtm();
     init404Detection();
     engagementScore = 0;
     engagementQualified = false;

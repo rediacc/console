@@ -30,6 +30,7 @@ const EXPECTED_READ_ONLY = [
   'repository_autostart_list',
   'repository_cat',
   'repository_diff',
+  'repository_exact_browse_status',
   'repository_health',
   'repository_info',
   'repository_limits_show',

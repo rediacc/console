@@ -1,0 +1,88 @@
+{
+  "command": "machine repair",
+  "family": "health-check",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-findings",
+      "titleKey": "console.animations.cmd.machine-repair.steps.read-findings.title",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "renet_run"]
+    },
+    {
+      "id": "snapshot",
+      "titleKey": "console.animations.cmd.machine-repair.steps.snapshot.title",
+      "detailKey": "console.animations.cmd.machine-repair.steps.snapshot.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "apply-fixes",
+      "titleKey": "console.animations.cmd.machine-repair.steps.apply-fixes.title",
+      "detailKey": "console.animations.cmd.machine-repair.steps.apply-fixes.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "recheck",
+      "titleKey": "console.animations.cmd.machine-repair.steps.recheck.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "name",
+      "required": true
+    },
+    "actions": {
+      "from": "output",
+      "path": "actions",
+      "required": true
+    },
+    "findings": {
+      "from": "output",
+      "path": "findings"
+    },
+    "exitCode": {
+      "from": "output",
+      "path": "exitCode"
+    },
+    "maintenanceWindow": {
+      "from": "config",
+      "path": "machines.<name>.maintenanceWindow"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.machine-repair.badge.repaired",
+      "summaryKey": "console.animations.cmd.machine-repair.end.succeeded",
+      "next": "machine health {name}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.machine-repair.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Client-driven chain, not one job: list-all, then one executor call per finding (repository_trim, container_restart, daemons-restart, proxy_acme_fix, repository_repair, backup_snapshot), then a re-read. None of those renet calls emits step events and the CLI emits no per-finding event.",
+    "Per-finding results (ok, failed, planned, skipped, refused, cancelled, gone, covered, operator) exist only in the final actions list; no run_data events.",
+    "A fix that fails or an error left sets exit 2 on a completed run: no event separates 'finished with leftovers' from 'failed'.",
+    "No cancel: the chain lives in the CLI process, there is no job to abort."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/machine/repair.ts:277",
+      "packages/cli/src/commands/machine/repair.ts:297",
+      "packages/cli/src/commands/machine/repair.ts:459",
+      "packages/cli/src/commands/machine/repair.ts:474",
+      "packages/cli/src/commands/machine/repair.ts:491",
+      "packages/cli/src/services/jobs/plans-machine.ts:122"
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+---
+title: "Back-up en herstel"
+description: "Kopieer een draaiende repository naar een tweede machine, haal de eerste offline en haal de gegevens terug."
+category: "Tutorials"
+tags:
+  - backup
+  - migration
+subcategory: advanced
+order: 11
+language: nl
+sourceHash: "bfd0046dcf8f56e7"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Back-up en herstel](/assets/tutorials/tutorial-backup-restore.cast)
+
+# Back-up en herstel
+
+Uw app draait in productie. Maak er een back-up van. `rdc` kopieert een hele repository, de app, de database, de bestanden en de configuratie, naar een tweede machine en haalt die terug wanneer de eerste weg is.
+
+Deze tutorial beschrijft dat niet alleen, maar doet het echt, op twee echte machines. Aan het eind leest u de gegevens weer uit.
+
+## Drie stappen
+
+![Kopiëren, herstellen, bewijzen](/img/tutorials/tutorial-backup-restore/slide-1.svg)
+
+1. **Kopieer** de repository naar een machine die u beheert.
+2. **Herstel** die kopie in een eigen repository.
+3. **Bewijs** het door uw gegevens er weer uit te lezen.
+
+## Stap 1: De gegevens die moeten overleven
+
+<TutorialStep number={1} />
+
+Alles hieronder wordt aan deze ene regel getoetst. Let er bij stap 7 weer op.
+
+## Stap 2: Kopieer de repository naar een tweede machine
+
+<TutorialStep number={2} />
+
+De [tutorial over deltaoverdracht](/nl/docs/tutorial-delta-transfer) laat het incrementele deel hiervan live zien.
+
+Een artefact is geen draaiende repository, en daarom bestaat stap 5.
+
+## Stap 3: De back-upmachine heeft de kopie
+
+<TutorialStep number={3} />
+
+## Stap 4: Ramp
+
+<TutorialStep number={4} />
+
+## Stap 5: Maak van het artefact een repository
+
+<TutorialStep number={5} />
+
+Doe dit eenmaal per machine voordat u het nodig heeft. Een machine die nooit de hele weg heen en terug heeft gemaakt, is niet geback-upt, hoe gezond de pushes er ook uitzien, en herstellen onder een nieuwe naam is veilig op een machine die verkeer verwerkt.
+
+## Stap 6: Koppel de repository aan
+
+<TutorialStep number={6} />
+
+## Stap 7: De gegevens hebben het overleefd
+
+<TutorialStep number={7} />
+
+Leg de twee naast elkaar. Stap 1, uit de oorspronkelijke repository op de primaire machine:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+Stap 7, uit een repository die twee opdrachten geleden nog niet bestond, op andere hardware:
+
+```text
+order-1042 paid 2026-08-16
+```
+
+Dat is de tutorial. Geen melding dat een back-up is gelukt, maar de regel zelf, teruggelezen van een andere machine.
+
+## Stap 8: Back-ups waarmee u terug in de tijd kunt
+
+<TutorialStep number={8} />
+
+Op uw eigen installatie, met een account, is de volledige reeks:
+
+```bash
+rdc backup snapshot my-app
+rdc backup manifests my-app -o json
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
+```
+
+De [handleiding Back-up en herstel](/nl/docs/backup-restore) behandelt snapshots, bewaarbeleid en verificatie volledig.
+
+---
+
+Volgende: [Netwerken en domeinen](/nl/docs/tutorial-networking).

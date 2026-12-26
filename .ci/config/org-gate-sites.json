@@ -1,0 +1,45 @@
+{
+  "note": "PLAN-identity-sso D2: the org-selection sites allowed outside the org gate; shrink-only.",
+  "sites": {
+    "private/account/src/middleware/org-gate.ts": {
+      "count": 3,
+      "reason": "the gate itself: it reads the requested org and checks membership through selectUserOrg (D2)"
+    },
+    "private/account/src/middleware/require-org-2fa.ts": {
+      "count": 2,
+      "reason": "the org 2FA check runs before the gate on /portal/org and reads the requested org only to refuse it too; it grants nothing"
+    },
+    "private/account/src/middleware/sign-in-binding.ts": {
+      "count": 3,
+      "reason": "a local or social sign-in choosing which org a new session binds to, before any session exists (D1); the one place of it"
+    },
+    "private/account/src/routes/test-agent-grant.ts": {
+      "count": 1,
+      "reason": "TEST_MODE seed route: provisions the owner's own org, no request names one"
+    },
+    "private/account/src/routes/test.ts": {
+      "count": 1,
+      "reason": "TEST_MODE seed route, mounted only outside production"
+    },
+    "private/account/src/services/billing.service.ts": {
+      "count": 1,
+      "reason": "resolves a stored org for a billing record, named in D2 as a legitimate service site"
+    },
+    "private/account/src/services/device-code.service.ts": {
+      "count": 2,
+      "reason": "resolves the org stored on a device-code approval at claim, named in D2 as a legitimate service site"
+    },
+    "private/account/src/services/org.service.ts": {
+      "count": 2,
+      "reason": "the service that defines the selection: createOwnedOrg and resolveUserOrg call selectUserOrg internally"
+    },
+    "private/account/src/services/test-seed-config-store.ts": {
+      "count": 1,
+      "reason": "TEST_MODE seed: provisions the seeded user's own org"
+    },
+    "private/account/src/services/test-seed-fix-approval.ts": {
+      "count": 1,
+      "reason": "TEST_MODE seed: provisions the seeded user's own org"
+    }
+  }
+}

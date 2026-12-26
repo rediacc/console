@@ -1,0 +1,74 @@
+{
+  "command": "repo list",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-list.steps.connect.title",
+      "detailKey": "console.animations.cmd.repo-list.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "list-repositories",
+      "titleKey": "console.animations.cmd.repo-list.steps.list-repositories.title",
+      "detailKey": "console.animations.cmd.repo-list.steps.list-repositories.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    },
+    {
+      "id": "resolve-names",
+      "titleKey": "console.animations.cmd.repo-list.steps.resolve-names.title",
+      "detailKey": "console.animations.cmd.repo-list.steps.resolve-names.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "--machine"
+    },
+    "datastore": {
+      "from": "args",
+      "path": "--datastore"
+    },
+    "repositories": {
+      "from": "output",
+      "path": "name",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-list.badge.listed",
+      "summaryKey": "console.animations.cmd.repo-list.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-list.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "read-only: renet prints one JSON listing and no step events (private/renet/pkg/functions/commands/repository.go:727), so the listing step has no real key",
+    "one call enumerates one datastore, so a machine with named datastores needs one run per datastore"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-batch-utils.ts:461",
+      "packages/cli/src/commands/repo-batch-utils.ts:484",
+      "packages/cli/src/commands/repo-batch-utils.ts:459",
+      "private/renet/pkg/functions/commands/repository.go:727",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/command-kind-session.ts:46"
+    ]
+  }
+}

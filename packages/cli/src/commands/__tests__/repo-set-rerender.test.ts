@@ -29,6 +29,7 @@ const mockGetBackupStrategy = vi.hoisted(() => vi.fn());
 const mockSetRepositoryPlacement = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
+    listRepositories: vi.fn(() => Promise.resolve([])),
     getRepository: mockGetRepository,
     // The create's duplicate check reads the live grand; these tests drive it through getRepository.
     getLiveGrand(this: { getRepository: (n: string) => Promise<unknown> }, name: string) {
@@ -71,6 +72,7 @@ vi.mock('../../services/machine/machine-connection.js', () => ({
 }));
 
 vi.mock('../../services/repo-migrate-license.js', () => ({
+  assertTargetTakesRepo: vi.fn().mockResolvedValue(undefined),
   ensureTargetRepoLicense: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('../../services/repo/repo-key-deployment.js', () => ({
@@ -122,7 +124,7 @@ vi.mock('../repo-backup.js', () => ({
   }),
 }));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: { REPO_PUSH: 'repo push' },
 }));
 vi.mock('../../utils/remote-resolve.js', () => ({
@@ -286,7 +288,7 @@ describe('G4 wiring (source): verbs behind executors and prompts', () => {
 
   it('promote reconciles the machine after the fork ref is renamed, in its settlePromote success step', () => {
     const body = sourceFrom('repo-promote.ts', "bindStepHandler('settlePromote'");
-    const rename = body.indexOf('await configService.removeRepository(forkRef)');
+    const rename = body.indexOf('kept = await keepReplacedData(forkRef');
     const hook = body.indexOf('await reconcileBackupSchedules(machineName)');
     expect(rename).toBeGreaterThan(-1);
     expect(hook).toBeGreaterThan(rename);

@@ -1,0 +1,104 @@
+{
+  "command": "repo replicate refresh",
+  "family": "cow-clone",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "resume",
+  "steps": [
+    {
+      "id": "snapshot",
+      "titleKey": "console.animations.cmd.repo-replicate-refresh.steps.snapshot.title",
+      "detailKey": "console.animations.cmd.repo-replicate-refresh.steps.snapshot.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "renet_run"]
+    },
+    {
+      "id": "hold-replica",
+      "titleKey": "console.animations.cmd.repo-replicate-refresh.steps.hold-replica.title",
+      "detailKey": "console.animations.cmd.repo-replicate-refresh.steps.hold-replica.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "refork",
+      "titleKey": "console.animations.cmd.repo-replicate-refresh.steps.refork.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "bring-up",
+      "titleKey": "console.animations.cmd.repo-replicate-refresh.steps.bring-up.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "publish",
+      "titleKey": "console.animations.cmd.repo-replicate-refresh.steps.publish.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "drop-old-snapshot",
+      "titleKey": "console.animations.cmd.repo-replicate-refresh.steps.drop-old-snapshot.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "ref": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "replicaSet": {
+      "from": "config",
+      "path": "replicaSets.<repo>-replicas",
+      "required": true
+    },
+    "replicas": {
+      "from": "config",
+      "path": "replicaSets.<repo>-replicas.replicas"
+    },
+    "snapshot": {
+      "from": "config",
+      "path": "replicaSets.<repo>-replicas.refreshing"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-replicate-refresh.badge.refreshed",
+      "summaryKey": "console.animations.cmd.repo-replicate-refresh.end.succeeded",
+      "next": "repo replicate status {name}@{machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-replicate-refresh.end.failed",
+      "leftBehind": "backend-check",
+      "cleanup": "repo replicate refresh {name}@{machine}"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "The refresh is a CLI-orchestrated chain of single renet functions (replica_fork, kube_node_label, kube_delete, replica_discard, replica_publish, datastore_snapshot_delete), each its own job through phase(); renet emits no step events and the CLI emits no per-replica progress. The run_planned fallback therefore comes from this overlay's step ids (snapshot, hold-replica, refork, bring-up, publish, drop-old-snapshot), and the fixture is synthetic for that reason.",
+    "No step_progress: the per-replica loop (replica N of M) is printed with outputService.info only, not as an event.",
+    "A failure part-way leaves a replica held down (node label stripped, pod pending); the set records `refreshing` so a rerun resumes, but no event or error_code names the replica.",
+    "Replica sets live in the config, so a run on a machine other than the cluster control machine still drives several machines."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-replicate.ts:139",
+      "packages/cli/src/services/cluster/repo-replicate-refresh.ts:82",
+      "packages/cli/src/services/cluster/repo-replicate-refresh.ts:94",
+      "packages/cli/src/services/cluster/repo-replicate-refresh.ts:136",
+      "packages/cli/src/services/cluster/repo-replicate-refresh.ts:149",
+      "packages/cli/src/services/cluster/repo-replicate-refresh.ts:162",
+      "packages/cli/src/services/cluster/repo-replicate-refresh.ts:169",
+      "packages/cli/src/services/cluster/repo-replicate-refresh.ts:207",
+      "packages/cli/src/services/cluster/repo-replicate-refresh.ts:222",
+      "packages/cli/src/services/cluster/repo-replicate-refresh.ts:240",
+      "packages/cli/src/services/cluster/repo-replicate-phase.ts:126",
+      "packages/cli/src/services/cluster/repo-replicate-phase.ts:136",
+      "packages/cli/src/services/jobs/plans-repo.ts:429"
+    ]
+  }
+}

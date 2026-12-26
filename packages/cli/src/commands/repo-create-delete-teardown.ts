@@ -14,16 +14,16 @@ import { reconcileBackupSchedules } from '../services/backup/repo-change-hook.js
 import { configService } from '../services/config/config-resources.js';
 import { ensureRepositoryNetworkId } from '../services/config/network-id-discovery.js';
 import { outputService } from '../services/core/output.js';
-import { writeStdout } from '../services/core/request-context.js';
+import { writeProgress } from '../services/core/progress-output.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
 import { planStep } from '../services/jobs/steps.js';
 import { ERROR_CODES } from '../types/errors.js';
 import { CliExitError } from '../utils/cli-exit-error.js';
-import { assertCommandPolicy, CMD } from '../utils/command-policy.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { formatStepDuration } from '../utils/timeline.js';
+import { guestsOf, warnOfGuests } from './backup-purge-others.js';
 import {
   type DeletedRepoConfig,
   isFork,
@@ -31,7 +31,7 @@ import {
   settleConfigEntry,
   settleRepoLicense,
 } from './repo-delete-settle.js';
-import { settleRepoJob } from './repo-job-outcome.js';
+import { printRepoResult, settleRepoJob } from './repo-job-outcome.js';
 
 /** Clean up local VS Code SSH artifacts after a repo delete. Non-fatal. */
 async function cleanupDeletedRepoSSH(machineName: string, repoName: string): Promise<void> {
@@ -44,7 +44,7 @@ async function cleanupDeletedRepoSSH(machineName: string, repoName: string): Pro
 /** Log total step duration and mark timeline as rendered. */
 export function renderTimelineTotal(steps: { duration_ms: number }[]): void {
   const totalMs = steps.reduce((sum, s) => sum + s.duration_ms, 0);
-  writeStdout(`\nTotal: ${formatStepDuration(totalMs)}\n`);
+  writeProgress(`\nTotal: ${formatStepDuration(totalMs)}\n`);
   outputService.setTimelineRendered();
 }
 
@@ -134,11 +134,11 @@ export async function handleRepoDelete(
     });
     const { key: target, config: repoConfig } =
       await configService.resolveDestructiveTarget(repoKey);
-    await assertCommandPolicy(CMD.REPO_DELETE, target);
     // Refused before anything is deleted: a fork's lineage is its parent's, and a purge would take the parent's backups with it.
     if (options.purgeBackups && isFork(repoConfig)) {
       throw new ValidationError(t('commands.repo.delete.purgeForkRefused', { repository: target }));
     }
+    if (options.purgeBackups) warnOfGuests(target, await guestsOf(repoConfig.repositoryGuid));
 
     // A definite absence skips the machine dispatch, so the ID is only needed when the image is there.
     if (!imageAbsent) {
@@ -180,6 +180,14 @@ export async function handleRepoDelete(
       t('commands.repo.delete.starting', { repository: target, machine: machineName })
     );
 
+    const printResult = () =>
+      printRepoResult({
+        repository: target,
+        repositoryGuid: repoConfig.repositoryGuid,
+        machine: machineName,
+        action: 'delete',
+      });
+
     // Definite machine-arm absence: the image is already gone, converge straight to the config-side completion (retention/archive messaging).
     if (imageAbsent) {
       await handleDeleteSuccess(
@@ -191,6 +199,7 @@ export async function handleRepoDelete(
         name,
         !!options.purgeBackups
       );
+      printResult();
       return;
     }
 
@@ -217,7 +226,7 @@ export async function handleRepoDelete(
         }),
       ]
     );
-    settleRepoJob('repo delete', outcome, t('commands.repo.delete.failed'));
+    if (settleRepoJob('repo delete', outcome, t('commands.repo.delete.failed'))) printResult();
   } catch (error) {
     handleError(error);
   }

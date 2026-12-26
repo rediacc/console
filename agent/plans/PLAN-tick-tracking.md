@@ -236,6 +236,7 @@ The test prefix below is `PYTHONPATH=.ci .ci/cache/toolchain/uv-tools/bin/pytest
 
 - [ ] T13 [lead] Migration: a clause map for every open Promoted box with landed work, and the five commits linked. Changes: a read-only sonnet survey proposes the clauses per box from the survey file and the box text; the lead writes `--box-clauses` rows; no plan file changes.
   Owns: agent/ledgers/plan-box-progress.jsonl. Accept: `worklist.py --box-audit d778be9d --mixed-unsplit` rc 0, printing nothing. `git diff --exit-code <base> -- agent/plans/` shows no box line changed. `npm run check:ci-plan-boxes`, `npm run check:ci-plan-record` and `npm run check:ci-plan-implementation` rc 0. CONTROL: the same `--mixed-unsplit` command, run before the rows are written, exits 1 and lists afa91934 (H2: offline recipe landed in ec099603d, live run owed) among its rows.
+  Note (2026-12-12): still open. It waits on the read-only clause survey and the `--box-clauses` rows for the open Promoted boxes with landed work.
 
 - [x] T14 [lead] Docs. Changes: the writers-now brief gains the Plan-Box line; step 6 runs `land <id> --ticks`; step 7 starts from `--box-audit --live-owed`; the CLAUDE.md lease paragraph names the trailer; `docs/agent-reference/plan-records.md` gains the progress ledger and the audit; `.claude/skills/pr-epics/trailers.md` puts Plan-Box beside PR-TASK.
   Owns: .claude/commands/writers-now.md, CLAUDE.md, docs/agent-reference/plan-records.md, .claude/skills/pr-epics/trailers.md. Accept: `npm run check:ci-prose-style` and `npm run check:ci-plan-citations` rc 0. `PYTEST .claude/rediacc_hooks/tests/test_wl_report_tick.py -q` still rc 0, since it reads the doc. CONTROL: `grep -c "Plan-Box:" .claude/commands/writers-now.md CLAUDE.md .claude/skills/pr-epics/trailers.md` prints a non-zero count for each file, and 0 for each on the base commit.
@@ -252,6 +253,7 @@ The test prefix below is `PYTHONPATH=.ci .ci/cache/toolchain/uv-tools/bin/pytest
   - `worklist.py --box-audit d778be9d <plan>` no longer lists the box;
   - `npm run check:ci-plan-implementation` rc 0;
   - `./run.sh worktree gc --write --id <id>` rc 0.
+  Note (2026-12-12): still open. It waits on one real G5 box going through /writers-now with a Plan-Box trailer and landing with `land <id> --ticks --run`; T13 comes first.
 
   The command transcript goes in Verification notes.
 

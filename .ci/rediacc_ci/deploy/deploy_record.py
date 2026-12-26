@@ -53,7 +53,7 @@ from rediacc_ci import log, paths
 from rediacc_ci.core import awscli
 from rediacc_ci.core import wrangler as wrangler_cmd
 from rediacc_ci.deploy import console_executor, deploy_proxy, executor_artifacts
-from rediacc_ci.enterprise import registry
+from rediacc_ci.enterprise import control_db, registry
 
 SELF = "rediacc_ci.deploy.deploy_record"
 SCHEMA = 1
@@ -260,6 +260,14 @@ def d1_bookmark(cwd: pathlib.Path, database: str, config: str) -> str:
             % (database, status, "; " + err.strip().splitlines()[-1] if err.strip() else "")
         )
     return bookmark
+
+
+def export_record_path() -> pathlib.Path:
+    """Where `deploy_account` leaves the sealed-export record of a run (`$D1_EXPORT_RECORD`, else `.backups/d1-export-record.json` under the repo root), read by `cmd_after`."""
+    override = os.environ.get("D1_EXPORT_RECORD")
+    if override:
+        return pathlib.Path(override)
+    return pathlib.Path(__file__).resolve().parents[3] / ".backups" / "d1-export-record.json"
 
 
 def restore_command(database: str, bookmark: str, config: str) -> str:
@@ -514,16 +522,23 @@ def control_execute_argv(database: str, sql: str) -> list[str]:
 
 
 def wrangler_control_write(database: str, sql: str) -> None:
-    """The production transport: `wrangler d1 execute <database> --remote` from a neutral directory, so no worker config is picked up. Raises RecordError; the swap point of the tests."""
+    """The production transport: `wrangler d1 execute <database> --remote` from a neutral directory, so no worker config is picked up. npx reads no PATH and finds no install from a temporary directory ("npx canceled due to missing packages", finding e69747ea), so the argv runs the pinned binary by its absolute path (`wrangler.resolve` over `control_db.wrangler_env`), as `rings_run.d1_query` does. Raises RecordError; the swap point of the tests."""
+    env = control_db.wrangler_env()
     with tempfile.TemporaryDirectory(prefix="deploy-record-") as tmp:
         try:
+            argv = wrangler_cmd.resolve(control_execute_argv(database, sql), pathlib.Path(tmp), env)
             proc = subprocess.run(
-                control_execute_argv(database, sql),
+                argv,
                 cwd=tmp,
+                env=env,
                 capture_output=True,
                 text=True,
                 check=False,
             )
+        except wrangler_cmd.WranglerNotInstalledError as exc:
+            raise RecordError(
+                "wrangler d1 execute %s could not run: %s" % (database, exc)
+            ) from None
         except OSError as exc:
             raise RecordError(
                 "wrangler d1 execute %s could not run: %s" % (database, exc)
@@ -644,6 +659,19 @@ def manifest_sha256s(manifest: dict, version: str) -> dict[str, str]:
     return {name: str(entry["sha256"]) for name, entry in sorted(files.items())}
 
 
+def staged_tree_sha256s(proxy_dir: pathlib.Path) -> dict[str, str]:
+    """The hashes of the tree-built stage under `proxy_dir` (`executor_artifacts stage-local`, version `0.0.0-local`), read locally with no R2. No stage yet is an empty table: `proxy-deploy` stages the tree after this record, and `after --manifest` carries what it staged."""
+    path = proxy_dir / "stage" / executor_artifacts.MANIFEST
+    if not path.is_file():
+        return {}
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise RecordError("the staged manifest %s cannot be read: %s" % (path, exc)) from None
+    files = executor_artifacts.parse_manifest(text, executor_artifacts.LOCAL_VERSION)
+    return {name: str(entry["sha256"]) for name, entry in sorted(files.items())}
+
+
 # ---- before -----------------------------------------------------------------
 
 
@@ -749,17 +777,22 @@ def take_before(
     bookmark = d1_bookmark(account_dir, database, acfg)
     proxy_exists, proxy_version = worker_version(proxy_dir, pcfg, proxy)
 
+    tree_built = company is not None and company.bench
     try:
         pointer = None if company is not None else read_json_object(pointer_key(target, region))
-        manifest = read_json_object(
-            executor_artifacts.key_for(version, executor_artifacts.MANIFEST)
-        )
-        if manifest is None:
-            raise RecordError(
-                "executor artifacts v%s are not staged (no %s): the proxy cannot be built, so nothing is deployed"
-                % (version, executor_artifacts.key_for(version, executor_artifacts.MANIFEST))
+        if tree_built:
+            # A bench company's image is built from the tree (`deploy_proxy.stage_bench`): no release manifest exists for it and its credentials profile binds no R2, so the staged tree manifest is the source, the same one `after --manifest` reads.
+            sha256s = staged_tree_sha256s(proxy_dir)
+        else:
+            manifest = read_json_object(
+                executor_artifacts.key_for(version, executor_artifacts.MANIFEST)
             )
-        sha256s = manifest_sha256s(manifest, version)
+            if manifest is None:
+                raise RecordError(
+                    "executor artifacts v%s are not staged (no %s): the proxy cannot be built, so nothing is deployed"
+                    % (version, executor_artifacts.key_for(version, executor_artifacts.MANIFEST))
+                )
+            sha256s = manifest_sha256s(manifest, version)
     except executor_artifacts.ArtifactError as exc:
         raise RecordError(str(exc)) from None
     if pointer is not None:
@@ -790,7 +823,11 @@ def take_before(
             "version_before": proxy_version,
             "release_before": previous_release,
         },
-        "executor_manifest": {"version": version, "sha256": sha256s},
+        "executor_manifest": {
+            "version": version,
+            "sha256": sha256s,
+            **({"source": "tree"} if tree_built else {}),
+        },
         "rollback": rollback_commands(
             target,
             region,
@@ -1050,7 +1087,17 @@ def cmd_rollback(args: argparse.Namespace, repo_root: pathlib.Path) -> int:
                 % (prior, live, release)
             )
             status = _run_child(
-                deploy_proxy_argv(*target_argv(before, repo_root), "--version", release)
+                deploy_proxy_argv(
+                    *target_argv(before, repo_root),
+                    "--version",
+                    release,
+                    # The record is what entitles the child to it: deploy_proxy takes the flag for the company and the release this record names, and for nobody else.
+                    *(
+                        ["--as-rollback", str(pathlib.Path(args.before).resolve())]
+                        if company is not None
+                        else []
+                    ),
+                )
             )
             if status != 0:
                 failures.append("the redeploy of proxy release v%s exited %d" % (release, status))
@@ -1080,6 +1127,7 @@ def build_record(
     enable_outcome: str,
     rollback_outcome: str,
     account_smoke_rc: int | None = None,
+    preview_outcome: str = "",
 ) -> dict:
     proxy_record = proxy_record or {}
     smoke_rc = proxy_record.get("smoke_rc")
@@ -1088,6 +1136,8 @@ def build_record(
     record["recorded_at"] = now()
     record["account"]["version_after"] = account_after if account_known else "UNKNOWN"
     record["account"]["smoke_rc"] = account_smoke_rc
+    # A company deploy runs the release preview stage first (rediacc_ci.deploy.release_preview); its outcome is a row of the record.
+    record["preview"] = {"stage_outcome": preview_outcome or "not run"}
     record["proxy"]["version_after"] = proxy_record.get("version_id")
     record["proxy"]["previous_version_id"] = proxy_record.get("previous_version_id")
     record["proxy"]["rollback_command"] = proxy_record.get("rollback")
@@ -1211,9 +1261,12 @@ def cmd_after(args: argparse.Namespace, repo_root: pathlib.Path) -> int:
         args.enable_outcome,
         args.rollback_outcome,
         args.account_smoke_rc,
+        args.preview_outcome,
     )
     fetched = record["executor_manifest"].get("fetched_sha256")
-    if fetched is not None and fetched != record["executor_manifest"]["sha256"]:
+    # A bench company's image is built from the tree (`deploy_proxy.stage_bench`), never from the release's artifacts, so its staged manifest is not compared with the release's; both stay in the record.
+    tree_built = company is not None and company.bench
+    if fetched is not None and not tree_built and fetched != record["executor_manifest"]["sha256"]:
         problems.append(
             "the fetched executor manifest differs from the staged one the before record read"
         )
@@ -1223,6 +1276,15 @@ def cmd_after(args: argparse.Namespace, repo_root: pathlib.Path) -> int:
     except RecordError as exc:
         log.error(shown("%s after: %s" % (SELF, exc)))
         return 1
+    export_path = export_record_path()
+    if export_path.is_file():
+        exported = read_json(export_path, "the D1 export record")
+        record["d1"] = {
+            **record.get("d1", {}),
+            "export": {
+                key: exported.get(key) for key in ("object_key", "sha256", "recipients", "bookmark")
+            },
+        }
     write_json(pathlib.Path(args.out), record)
     if company is not None:
         try:
@@ -1327,6 +1389,7 @@ def _parser() -> argparse.ArgumentParser:
     af.add_argument("--rollback-outcome", default="", choices=OUTCOMES)
     af.add_argument("--out", required=True)
     af.add_argument("--account-smoke-rc", type=int, default=None)
+    af.add_argument("--preview-outcome", default="", choices=OUTCOMES)
     af.add_argument("--sink", default="", choices=("", *SINKS, CONTROL_SINK))
     af.add_argument("--channel", default="", choices=("", *CHANNELS))
     af.add_argument("--ring", default="", choices=("", *RINGS), help="company: its release ring")

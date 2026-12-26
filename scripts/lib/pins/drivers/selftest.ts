@@ -20,12 +20,20 @@ import { runControls } from '../../controls.js';
 import { isEntryPoint } from '../../entry-point.js';
 import { policyPath } from '../../policy-paths.js';
 import { REPO_ROOT } from '../../repo-root.js';
+import { askReleaseList, RELEASES_PER_PAGE } from '../../upstream.js';
 // driver.js first: the driver modules use its exports only inside functions, but a driver as
 // the entry point would evaluate the table before the drivers finish (see ./index.ts).
-import { type DriverContext, type PinPlan, PlanRefused } from '../driver.js';
+import {
+  type DriverContext,
+  driverFor,
+  type PinPlan,
+  PlanRefused,
+  registerDrivers,
+} from '../driver.js';
+import { lineOf } from '../lines.js';
 import { loadRegistry, type PinEntry, type PinRegistry } from '../registry.js';
 import { soakClearsAt, iso as soakIso } from '../soak.js';
-import { majorLineOf } from '../status.js';
+import { viewOf } from '../status.js';
 import { actionsDriver } from './actions.js';
 import { cephImageDriver } from './cephimage.js';
 import { dockerDriver } from './docker.js';
@@ -33,6 +41,7 @@ import { gomodDriver } from './gomod.js';
 import {
   deferredCount,
   deferredNames,
+  fileLinkedDependents,
   inRangePlan,
   inRangeReleases,
   judgeOverrides,
@@ -42,6 +51,7 @@ import {
   overrideDrift,
   overrideTarget,
   type Packument,
+  readPlan,
   stepsOf,
 } from './npm.js';
 import { osCephHostDriver } from './os.js';
@@ -49,10 +59,14 @@ import { planBiomeSchema } from './pin-manifests.js';
 import { realProviderDriver } from './realprovider.js';
 import { type Deps, T8_MUTANTS, type T8Mutant } from './shared.js';
 
+const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 const DAY = 86_400_000;
 const NOW = Date.parse('2026-10-14T12:00:00Z');
 const OLD = Date.parse('2026-08-01T00:00:00Z');
 const FRESH = Date.parse('2026-10-14T06:00:00Z');
+// Ubuntu YY.MM tags count as released only from the month after (isUnreleasedDistroTag, 8fb234219e), so the cases that list 26.10 and 27.04 read a clock past both; their stamps stay NOW-relative.
+const UBUNTU_NOW = Date.parse('2027-06-01T00:00:00Z');
 const iso = (ms: number): string => new Date(ms).toISOString();
 const sha = (c: string): string => c.repeat(40);
 
@@ -765,6 +779,48 @@ async function realProviderCases(): Promise<Array<{ name: string; ok: boolean; d
       plan.changes[0].includes('NEEDS LIVE VERIFICATION'),
     detail: JSON.stringify(plan),
   });
+  // A release list is never asked at per_page=100 (opentofu answers 504 at that size, #d245e52c): the driver pages at
+  // RELEASES_PER_PAGE, reads on past a full page, and stops at the short one.
+  {
+    const asked: string[] = [];
+    const full = (n: number, from: number) =>
+      Array.from({ length: n }, (_, i) => rel(`browser-v2026.${from + i}.0`));
+    const paged = realProviderDriver(
+      () =>
+        deps({
+          github: (p) => {
+            asked.push(p);
+            return p.endsWith('&page=1') ? full(RELEASES_PER_PAGE, 100) : full(3, 200);
+          },
+        }).deps
+    );
+    const pi = await paged.inspect(e, ctx);
+    out.push({
+      name: 'real-provider: the release list is read in pages of 25, never per_page=100, and past a full page',
+      ok:
+        asked.length === 2 &&
+        asked.every((p) => p.includes(`per_page=${RELEASES_PER_PAGE}&`)) &&
+        pi.releases.some((r) => r.version === '2026.200.0'),
+      detail: JSON.stringify(asked),
+    });
+    const askedList: string[] = [];
+    const list = (await askReleaseList(
+      async (p) => {
+        askedList.push(p);
+        return p.includes('&page=') ? [{ tag_name: 'v0' }] : full(RELEASES_PER_PAGE, 1);
+      },
+      'o/r',
+      'o/r'
+    )) as unknown[];
+    out.push({
+      name: 'askReleaseList: pages of 25 up to the short page, joined; never per_page=100',
+      ok:
+        askedList.length === 2 &&
+        askedList.every((p) => p.includes(`per_page=${RELEASES_PER_PAGE}`)) &&
+        list.length === RELEASES_PER_PAGE + 1,
+      detail: JSON.stringify({ askedList, n: list.length }),
+    });
+  }
   return out;
 }
 
@@ -936,8 +992,11 @@ async function dockerCases(
     ],
     next: null,
   });
-  const ui = await dockerDriver(() => deps({ json: ubHub }).deps, mutant).inspect(ub, cu);
-  const up = await dockerDriver(() => deps({ json: ubHub }).deps, mutant).plan(
+  const ui = await dockerDriver(() => deps({ json: ubHub }, UBUNTU_NOW).deps, mutant).inspect(
+    ub,
+    cu
+  );
+  const up = await dockerDriver(() => deps({ json: ubHub }, UBUNTU_NOW).deps, mutant).plan(
     ub,
     ui.releases.find((r) => r.version === 'ubuntu:26.04') as (typeof ui.releases)[number],
     cu
@@ -954,23 +1013,60 @@ async function dockerCases(
     detail: JSON.stringify(uw),
   });
   const line26 = ui.releases.map((r) => (r as { lineFirstMs?: number | null }).lineFirstMs);
+  // ubuntu reads depth 2 (the `lines` row): 26.04 and 26.10 are two lines, each dated by its own oldest tag.
   out.push({
-    name: "docker: a re-pushed tag's line is dated by the oldest push among tags created after the line began, not by its own stamp",
-    ok: line26.length === 2 && line26.every((ms) => ms === NOW - 268 * DAY),
+    name: "docker: a re-pushed tag's line is dated by the oldest push among tags created after the line began, not by its own stamp, and 26.10 is its own line",
+    ok: line26.length === 2 && line26[0] === NOW - 26 * DAY && line26[1] === NOW - 268 * DAY,
     detail: JSON.stringify(ui.releases),
   });
-  // CONTROL, the other direction: a line that genuinely began last week reads last week.
-  const fresh = await dockerDriver(
+  // A version line deeper than the first number (plan #ef324e18): python 3.15 is dated by the 3.15 tags, never by a decade of 3.x tags beside it.
+  const py = entry('image:cloud-switch-python');
+  const pyRoot = tree({
+    'packages/json/templates/networking/cloud-switch/web/Dockerfile':
+      'FROM python:3.9-slim\nCMD ["python"]\n',
+    'scripts/data/docker-image-freshness-baseline.json': '[]\n',
+  });
+  const pyInsp = await dockerDriver(
     () =>
       deps({
         json: () => ({
           results: [
-            { name: '27.04', id: 2000, last_updated: iso(NOW - 6 * DAY) },
-            { name: 'resolute-20260106', id: 1049, last_updated: iso(NOW - 268 * DAY) },
+            { name: '3.15-slim', id: 9000, last_updated: iso(NOW - 2 * DAY) },
+            { name: '3.15.0-slim', id: 9001, last_updated: iso(NOW - 20 * DAY) },
+            { name: '3.10-slim', id: 200, last_updated: iso(NOW - 3 * DAY) },
+            { name: '3.10.0-slim', id: 201, last_updated: iso(NOW - 1800 * DAY) },
+            { name: '3.9-slim', id: 100, last_updated: iso(NOW - 3 * DAY) },
           ],
           next: null,
         }),
       }).deps,
+    mutant
+  ).inspect(py, ctxOf(pyRoot));
+  const pyLine = (v: string) =>
+    (pyInsp.releases.find((r) => r.version === v) as { lineFirstMs?: number | null } | undefined)
+      ?.lineFirstMs;
+  out.push({
+    name: 'docker: a young python 3.15 line inside an old 3.x reads young (dated by its own 3.15 tags), and the 3.10 line reads old',
+    ok:
+      pyLine('python:3.15-slim') === NOW - 20 * DAY &&
+      pyLine('python:3.10-slim') === NOW - 1800 * DAY,
+    detail: JSON.stringify(pyInsp.releases),
+  });
+  // CONTROL, the other direction: a line that genuinely began last week reads last week.
+  const fresh = await dockerDriver(
+    () =>
+      deps(
+        {
+          json: () => ({
+            results: [
+              { name: '27.04', id: 2000, last_updated: iso(NOW - 6 * DAY) },
+              { name: 'resolute-20260106', id: 1049, last_updated: iso(NOW - 268 * DAY) },
+            ],
+            next: null,
+          }),
+        },
+        UBUNTU_NOW
+      ).deps,
     mutant
   ).inspect(ub, cu);
   out.push({
@@ -979,6 +1075,30 @@ async function dockerCases(
       (fresh.releases[0] as { lineFirstMs?: number | null } | undefined)?.lineFirstMs ===
       NOW - 6 * DAY,
     detail: JSON.stringify(fresh.releases),
+  });
+
+  // CONTROL, a development image is no release (isUnreleasedDistroTag): under the fixed NOW clock a 26.10 and a 27.04 tag yield no release, and the same listing under UBUNTU_NOW yields both.
+  const futureHub = () => ({
+    results: [
+      { name: '26.10', id: 3000, last_updated: iso(NOW - 3 * DAY) },
+      { name: '27.04', id: 3001, last_updated: iso(NOW - 2 * DAY) },
+    ],
+    next: null,
+  });
+  const early = await dockerDriver(() => deps({ json: futureHub }).deps, mutant).inspect(ub, cu);
+  const late = await dockerDriver(() => deps({ json: futureHub }, UBUNTU_NOW).deps, mutant).inspect(
+    ub,
+    cu
+  );
+  const lateVersions = late.releases.map((r) => r.version).sort(byCodeUnit);
+  out.push({
+    name: 'docker: CONTROL a future ubuntu tag (26.10, 27.04) is no release under the fixed clock and is one past its release month',
+    ok:
+      early.releases.length === 0 &&
+      lateVersions.length === 2 &&
+      lateVersions[0] === 'ubuntu:26.10' &&
+      lateVersions[1] === 'ubuntu:27.04',
+    detail: JSON.stringify({ early: early.releases, late: late.releases }),
   });
 
   // THE DIGEST MOVES WITH THE TAG (#d4b2a051): a FROM pinned by tag AND index digest gets both rewritten.
@@ -1095,7 +1215,7 @@ async function dockerCases(
       ri.releases.length === 1 &&
       redig?.verdict?.eligible === true &&
       !redig.verdict.why.includes('--major') &&
-      majorLineOf(rdLabel) === 26,
+      lineOf(rdLabel, 1)?.key === '26',
     detail: JSON.stringify(ri),
   });
   const rp = redig ? await rd.plan(pn, redig, rc).catch((e: Error) => e) : null;
@@ -1155,6 +1275,145 @@ async function dockerCases(
       freshRd.releases[0].verdict.why.includes(soakIso(clears)),
     detail: JSON.stringify({ clears, releases: freshRd.releases }),
   });
+  // A patch of the pinned line is no major (2026-11-27: `pins status` listed image:proxy-node as major-only with node:26.13.1-slim offered, because the core read the label `node:26.13.1-slim` whole and found no leading number). Through viewOf, the classifier the CLI runs.
+  const patchTree = tree({
+    'workers/proxy/Dockerfile': `FROM node:26.13.0-slim AS build\nFROM node:26.13.0-slim@${dA}\nCMD ["node"]\n`,
+    'scripts/data/docker-image-freshness-baseline.json': '[]\n',
+  });
+  const patchHub = (u: string): unknown =>
+    u.includes('/tags/26.13.0-slim')
+      ? { digest: dA, tag_last_pushed: iso(OLD) }
+      : {
+          results: [
+            { name: '27.0.0-slim', last_updated: iso(OLD) },
+            { name: '26.13.1-slim', last_updated: iso(OLD) },
+            { name: '26.13.0-slim', last_updated: iso(OLD) },
+          ],
+          next: null,
+        };
+  registerDrivers({ docker: dockerDriver(() => deps({ json: patchHub }).deps, mutant) });
+  const patchWorld = {
+    root: patchTree,
+    reg: REG,
+    fixture: null,
+    mutant: null,
+    nowMs: NOW,
+    windowMs: DAY,
+  };
+  const patchView = await viewOf(patchWorld, ctxOf(patchTree), pn);
+  out.push({
+    name: 'docker: a patch of the pinned line (node:26.13.1-slim over 26.13.0-slim) is bumpable and takes no major, the 27 series beside it stays a major',
+    ok:
+      patchView.state === 'bumpable' &&
+      patchView.target?.version === 'node:26.13.1-slim' &&
+      patchView.takesMajor === false,
+    detail: JSON.stringify(patchView),
+  });
+  // CONTROL, the other direction: with only the next series offered, the pin is major-only, so the fix did not turn every candidate into a patch.
+  registerDrivers({
+    docker: dockerDriver(
+      () =>
+        deps({
+          json: (u: string) =>
+            u.includes('/tags/26.13.0-slim')
+              ? { digest: dA, tag_last_pushed: iso(OLD) }
+              : {
+                  results: [
+                    { name: '27.0.0-slim', last_updated: iso(OLD) },
+                    { name: '26.13.0-slim', last_updated: iso(OLD) },
+                  ],
+                  next: null,
+                },
+        }).deps,
+      mutant
+    ),
+  });
+  const majorView = await viewOf(patchWorld, ctxOf(patchTree), pn);
+  out.push({
+    name: 'docker: CONTROL only the next series offered (node:27.0.0-slim over 26.13.0-slim) is major-only',
+    ok: majorView.state === 'major-only',
+    detail: JSON.stringify(majorView),
+  });
+  // ca913d6b.1: a series move published inside the window is offered but never eligible; the --major variants further down send the same driver answer through viewOf with allowMajor, the path that moved traefik early.
+  const freshSeries = await dockerDriver(
+    () =>
+      deps({
+        json: (u: string) =>
+          u.includes('/tags/26.13.0-slim')
+            ? { digest: dA, tag_last_pushed: iso(OLD) }
+            : {
+                results: [
+                  { name: '26.13.1-slim', last_updated: iso(FRESH) },
+                  { name: '26.13.0-slim', last_updated: iso(OLD) },
+                ],
+                next: null,
+              },
+      }).deps,
+    mutant
+  ).inspect(pn, ctxOf(patchTree));
+  const fv = freshSeries.releases.find((r) => r.version === 'node:26.13.1-slim')?.verdict;
+  out.push({
+    name: 'docker: a series move published inside the release-age window is not eligible and names when it clears',
+    ok: fv?.eligible === false && fv.clearsAt === soakClearsAt(FRESH, DAY),
+    detail: JSON.stringify(freshSeries.releases),
+  });
+  // b3e34b2d.1 and .2: a series tag with no date fails closed, a dated tag past the window is eligible (CONTROL), and --major (allowMajor through viewOf) never waives the window.
+  const seriesWorld = (tags: Array<{ name: string; last_updated?: string }>) =>
+    dockerDriver(
+      () =>
+        deps({
+          json: (u: string) =>
+            u.includes('/tags/26.13.0-slim')
+              ? { digest: dA, tag_last_pushed: iso(OLD) }
+              : {
+                  results: [...tags, { name: '26.13.0-slim', last_updated: iso(OLD) }],
+                  next: null,
+                },
+        }).deps,
+      mutant
+    );
+  const verdictOf = async (tags: Array<{ name: string; last_updated?: string }>) =>
+    (await seriesWorld(tags).inspect(pn, ctxOf(patchTree))).releases.find(
+      (r) => r.version === 'node:26.13.1-slim'
+    )?.verdict;
+  const priorDocker = driverFor(pn, ctxOf(patchTree));
+  const majorStateOf = async (tags: Array<{ name: string; last_updated?: string }>) => {
+    registerDrivers({ docker: seriesWorld(tags) });
+    try {
+      return await viewOf(patchWorld, ctxOf(patchTree), pn, { allowMajor: true });
+    } finally {
+      if (priorDocker) registerDrivers({ docker: priorDocker });
+    }
+  };
+  const undated = await verdictOf([{ name: '26.13.1-slim' }]);
+  const pastWindow = await verdictOf([{ name: '26.13.1-slim', last_updated: iso(OLD) }]);
+  const undatedMajor = await majorStateOf([{ name: '26.13.1-slim' }]);
+  const freshMajor = await majorStateOf([{ name: '26.13.1-slim', last_updated: iso(FRESH) }]);
+  const pastMajor = await majorStateOf([{ name: '26.13.1-slim', last_updated: iso(OLD) }]);
+  out.push({
+    name: 'docker: a series tag with no date is not eligible (fails closed)',
+    ok: undated?.eligible === false,
+    detail: JSON.stringify(undated),
+  });
+  out.push({
+    name: 'docker: CONTROL a dated series tag past the window is eligible',
+    ok: pastWindow?.eligible === true,
+    detail: JSON.stringify(pastWindow),
+  });
+  out.push({
+    name: 'docker: with --major a series tag with no date or inside the window stays deferred, past the window it is bumpable',
+    ok:
+      undatedMajor.state === 'deferred' &&
+      freshMajor.state === 'deferred' &&
+      pastMajor.state === 'bumpable',
+    detail: JSON.stringify({ undatedMajor, freshMajor, pastMajor }),
+  });
+  // 69d3f098.1: the swaps above must not leak the last series world into later cases.
+  out.push({
+    name: 'docker: the registered driver is restored after the --major series swaps',
+    ok: priorDocker !== null && driverFor(pn, ctxOf(patchTree)) === priorDocker,
+    detail: 'driverFor(pn) differs from the driver registered before the swaps',
+  });
   return out;
 }
 
@@ -1212,6 +1471,78 @@ function biomeSchemaCases(): Array<{ name: string; ok: boolean; detail?: string 
     {
       name: 'biome schema: a schema already at the planned version is not rewritten',
       ok: same === null,
+    },
+  ];
+}
+
+// ---- npm: lockfiles of file: dependents follow a changed manifest (2026-11-27) ---------------
+
+function fileDependentCases(): Array<{ name: string; ok: boolean; detail?: string }> {
+  const pkg = (deps: Record<string, string> = {}, field = 'dependencies'): string =>
+    JSON.stringify({ name: 'x', version: '0.0.0-dev', [field]: deps });
+  const shared = '{"name":"@rediacc/shared","version":"0.0.0-dev"}';
+  const root = tree({
+    'package.json': '{"name":"root","workspaces":["packages/*"]}',
+    'package-lock.json': '{}',
+    'packages/shared/package.json': shared,
+    'workers/proxy/package.json': pkg(),
+    'workers/proxy/package-lock.json': '{}',
+    'private/account/package.json': pkg({ '@rediacc/shared': 'file:../../packages/shared' }),
+    'private/account/package-lock.json': '{}',
+    'private/account/e2e/package.json': pkg(
+      { '@rediacc/shared': 'file:../../../packages/shared' },
+      'devDependencies'
+    ),
+    'private/account/e2e/package-lock.json': '{}',
+    'private/account/web/package.json': pkg({ react: '19.0.0' }),
+    'private/account/web/package-lock.json': '{}',
+  });
+  const plan = (cwd: string, args: string[]) =>
+    stepsOf(
+      ctxOf(root),
+      entry('npm'),
+      [
+        { cwd, args, label: 'step', packages: [{ name: 'a', current: '1.0.0', latest: '1.1.0' }] },
+      ] as never,
+      '11.0.0'
+    ).steps;
+  const passes = (steps: ReturnType<typeof plan>): string[] =>
+    steps
+      .filter((s) => s.label.startsWith('lockfile pass for a file: dependent'))
+      .map((s) => s.cwd);
+  const sharedRun = passes(plan(root, ['install', '-w=packages/shared', 'a@1.1.0']));
+  const proxyRun = passes(plan(path.join(root, 'workers/proxy'), ['update', 'a']));
+  const pure = fileLinkedDependents(
+    [path.join(root, 'packages/shared')],
+    [
+      {
+        abs: path.join(root, 'private/account'),
+        manifest: pkg({ s: 'file:../../packages/shared' }),
+      },
+      {
+        abs: path.join(root, 'private/account/web'),
+        manifest: pkg({ s: 'file:../../packages/www' }),
+      },
+      { abs: path.join(root, 'private/account/e2e'), manifest: pkg({ s: '^1.0.0' }) },
+      { abs: path.join(root, 'workers/proxy'), manifest: null },
+      { abs: path.join(root, 'workers/www'), manifest: '{not json' },
+    ]
+  );
+  return [
+    {
+      name: 'file: dependents: a project linking the changed directory is named, one linking another directory, a registry range, an absent and an unreadable manifest are not',
+      ok: JSON.stringify(pure) === JSON.stringify([path.join(root, 'private/account')]),
+      detail: JSON.stringify(pure),
+    },
+    {
+      name: 'file: dependents: a run writing packages/shared/package.json ends with a lockfile pass in each project linking it (dependencies and devDependencies alike), and none in the unlinked one',
+      ok: JSON.stringify(sharedRun) === JSON.stringify(['private/account', 'private/account/e2e']),
+      detail: JSON.stringify(sharedRun),
+    },
+    {
+      name: 'file: dependents (control): a run writing only a manifest nothing links adds no such pass',
+      ok: proxyRun.length === 0,
+      detail: JSON.stringify(proxyRun),
     },
   ];
 }
@@ -1547,7 +1878,48 @@ async function allCases(mutant?: T8Mutant) {
     ...(await realProviderCases()),
     ...(await dockerCases(mutant)),
     ...biomeSchemaCases(),
+    ...fileDependentCases(),
     ...(await npmOverrideCases()),
+    ...planReadCases(),
+  ];
+}
+
+// ---- npm: an empty --plan-json answer is retried once and names its cause ---------------------
+
+function planReadCases(): Array<{ name: string; ok: boolean; detail?: string }> {
+  const good = `PLAN-JSON ${JSON.stringify({ nowMs: 1, minReleaseAgeMs: 0, steps: [], majors: [], tooNew: [], manifests: ['.'] })}`;
+  let calls = 0;
+  const flaky = readPlan(() => {
+    calls++;
+    return calls === 1
+      ? { status: 0, stdout: 'Checking dependency versions...\n', stderr: '' }
+      : { status: 0, stdout: `${good}\n`, stderr: '' };
+  });
+  let msg = '';
+  let emptyCalls = 0;
+  try {
+    readPlan(() => {
+      emptyCalls++;
+      return {
+        status: 0,
+        stdout: 'Checking dependency versions...\n',
+        stderr: 'boom: registry gone\n',
+      };
+    });
+  } catch (e) {
+    msg = (e as Error).message;
+  }
+  return [
+    {
+      name: 'npm plan read: one empty --plan-json answer is retried and the second answer is used',
+      ok: calls === 2 && flaky.manifests.length === 1,
+      detail: `calls=${calls}`,
+    },
+    {
+      name: 'npm plan read: two empty answers throw naming the child stderr cause (not only stdout)',
+      ok: emptyCalls === 2 && msg.includes('stderr: boom: registry gone') && msg.includes('twice'),
+      detail: msg,
+    },
   ];
 }
 

@@ -8,13 +8,18 @@ BOTH DIRECTIONS, AND A CONTROL PER REFUSAL CLASS. The admitted shapes (a live cr
 from __future__ import annotations
 
 import datetime
+import hashlib
 import importlib.util
 import os
 import pathlib
+import re
 import signal
 import subprocess
 import sys
 import threading
+
+import pytest
+from rediacc_ci.core import allowlist
 
 from rediacc_hooks.guards import _backup_push
 
@@ -156,6 +161,15 @@ def test_daily_create_is_admitted_and_a_move_refused(tmp_path, monkeypatch, caps
     assert "never moved" in err
 
 
+def test_snapshot_stamp_reads_the_stamp_and_a_name_without_one_is_a_value_error():
+    """Review d226ddbf.2: `_snapshot_stamp` raises ValueError, not AttributeError, for a name with no stamp. Its one caller takes names `gitlab_branch_name` admitted, and that admits a snapshot only with a stamp, so the raise is unreachable from a push."""
+    name = GH.GITLAB_SNAPSHOT + "20261216T1200Z"
+    assert GH._snapshot_stamp(name) == datetime.datetime(2026, 12, 16, 12, 0, tzinfo=datetime.UTC)
+    assert GH.gitlab_branch_name(GH.GITLAB_BRANCH_SPACE + GH.GITLAB_SNAPSHOT + "no-stamp") == ""
+    with pytest.raises(ValueError, match="no snapshot stamp"):
+        GH._snapshot_stamp(GH.GITLAB_SNAPSHOT + "no-stamp")
+
+
 def test_snapshot_delete_follows_retention(tmp_path, monkeypatch, capsys):
     w, one, _ = _two(tmp_path)
     now = datetime.datetime(2026, 11, 11, 12, 0, tzinfo=datetime.UTC)
@@ -224,21 +238,34 @@ def test_a_lookalike_url_is_refused(tmp_path, monkeypatch, capsys):
     assert rc == 1
 
 
-def test_a_submodule_pushes_only_to_its_own_pin(tmp_path, monkeypatch, capsys):
+# Written out, not read from `BACKUP_PATHS`: a wrong pin there is what this test has to catch.
+GROUP_URL = "https://gitlab.rediacc.io/rediacc-org/github/%s.git"
+PINNED = ("renet", "account", "elite", "ai-lab")
+
+
+@pytest.mark.parametrize("name", PINNED)
+def test_a_submodule_pushes_only_to_its_own_pin(tmp_path, monkeypatch, capsys, name):
     w = World(tmp_path / "c")
-    sub = w.root / "private" / "renet"
+    sub = w.root / "private" / name
     sub.mkdir(parents=True)
     _git(sub, "init", "-q", "-b", "main")
     (sub / "f").write_text("x\n", encoding="utf-8")
     _git(sub, "add", "-A")
     _git(sub, "commit", "-q", "-m", "seed")
     head = _git(sub, "rev-parse", "HEAD")
-    _git(w.root, "update-index", "--add", "--cacheinfo", "160000,%s,private/renet" % head)
+    _git(w.root, "update-index", "--add", "--cacheinfo", "160000,%s,private/%s" % (head, name))
     _git(w.root, "commit", "-q", "-m", "pin")
-    assert GH.backup_repo_key(str(sub)) == "private/renet"
-    rc, err = _push(monkeypatch, capsys, sub, [(head, LIVE, ZERO)], url=RENET_URL)
+    assert GH.backup_repo_key(str(sub)) == "private/" + name
+    rc, err = _push(monkeypatch, capsys, sub, [(head, LIVE, ZERO)], url=GROUP_URL % name)
     assert rc == 0, err
-    assert _push(monkeypatch, capsys, sub, [(head, LIVE, ZERO)], url=CONSOLE_URL)[0] == 1
+    for other in ("console", *PINNED):
+        if other != name:
+            url = GROUP_URL % other
+            assert _push(monkeypatch, capsys, sub, [(head, LIVE, ZERO)], url=url)[0] == 1, other
+
+
+def test_every_pin_of_the_hook_is_tested():
+    assert {rel for rel in GH.BACKUP_PATHS if rel} == {"private/" + name for name in PINNED}
 
 
 # ------------------------------------------------------------------ the scans
@@ -269,6 +296,116 @@ def test_a_removed_secret_line_is_not_an_added_one(tmp_path, monkeypatch, capsys
     tip = w.commit("drop", "cfg.txt", "token=\n")
     rc, err = _push(monkeypatch, capsys, w.root, [(tip, LIVE, ZERO)])
     assert rc == 0, err
+
+
+# A KNOWN SYNTHETIC FIXTURE IS NOT A KEY (PR-TASK 29d3123a, measured 2026-12-05): `73a2b777b5` and `93a6433f23` added the boot-matrix SES fixture, an AWS-key-id-shaped literal no AWS account issued, and every backup sync of 1121-1 was refused on it for three days. `BACKUP_SECRET_FIXTURES` admits that one literal (by its sha256) in those two paths only; the controls keep every other AWS-shaped value and every other path refused.
+SES_FIXTURE = "AKIA" + "BOOTMATRIX000000"
+SES_OTHER = "AKIA" + "BOOTMATRIX000001"
+BOOT_MATRIX = "workers/account/src/__tests__/boot-matrix.test.ts"
+BOOT_MATRIX_ENTERPRISE = "workers/account/src/__tests__/boot-matrix-enterprise.test.ts"
+
+
+def _ses_line(value: str) -> str:
+    return "const ENV = {\n  AWS_SES_ACCESS_KEY_ID: '%s',\n};\n" % value
+
+
+def test_the_synthetic_ses_fixture_in_both_boot_matrix_paths_is_admitted_and_named(
+    tmp_path, monkeypatch, capsys
+):
+    w = World(tmp_path / "c")
+    one = w.commit("boot matrix", BOOT_MATRIX, _ses_line(SES_FIXTURE))
+    tip = w.commit("enterprise boot matrix", BOOT_MATRIX_ENTERPRISE, _ses_line(SES_FIXTURE))
+    rc, err = _push(monkeypatch, capsys, w.root, [(tip, LIVE, ZERO)])
+    assert rc == 0, err
+    # Admitted, never silently: each admitted hit is printed with its commit and path, and the value is not.
+    assert "synthetic fixture" in err, err
+    assert "%s %s" % (one[:12], BOOT_MATRIX) in err, err
+    assert "%s %s" % (tip[:12], BOOT_MATRIX_ENTERPRISE) in err, err
+    assert SES_FIXTURE not in err
+
+
+def test_control_another_aws_shaped_value_in_the_fixture_path_is_refused(
+    tmp_path, monkeypatch, capsys
+):
+    w = World(tmp_path / "c")
+    tip = w.commit("boot matrix", BOOT_MATRIX, _ses_line(SES_OTHER))
+    rc, err = _push(monkeypatch, capsys, w.root, [(tip, LIVE, ZERO)])
+    assert rc == 1, err
+    assert "secret shape" in err
+    assert SES_OTHER not in err
+
+
+def test_control_the_fixture_literal_in_another_path_is_refused(tmp_path, monkeypatch, capsys):
+    w = World(tmp_path / "c")
+    tip = w.commit("ses config", "workers/account/src/ses.ts", _ses_line(SES_FIXTURE))
+    rc, err = _push(monkeypatch, capsys, w.root, [(tip, LIVE, ZERO)])
+    assert rc == 1, err
+    assert "secret shape" in err
+
+
+def test_control_a_real_shape_beside_the_fixture_on_one_line_is_refused(
+    tmp_path, monkeypatch, capsys
+):
+    w = World(tmp_path / "c")
+    line = "  KEYS: ['%s', '%s'],\n" % (SES_FIXTURE, SES_OTHER)
+    tip = w.commit("boot matrix", BOOT_MATRIX, line)
+    rc, err = _push(monkeypatch, capsys, w.root, [(tip, LIVE, ZERO)])
+    assert rc == 1, err
+
+
+def test_control_a_path_prefix_config_does_not_move_the_fixture_out_of_its_path(
+    tmp_path, monkeypatch, capsys
+):
+    """`diff.noprefix` in the user's git config would turn `+++ b/<path>` into `+++ <path>`; the scan pins its own prefixes, so the path it reads is the same either way."""
+    w = World(tmp_path / "c")
+    _git(w.root, "config", "diff.noprefix", "true")
+    tip = w.commit("boot matrix", BOOT_MATRIX, _ses_line(SES_FIXTURE))
+    rc, err = _push(monkeypatch, capsys, w.root, [(tip, LIVE, ZERO)])
+    assert rc == 0, err
+
+
+def test_each_fixture_entry_is_a_valid_exception():
+    """Every entry names exact paths (no glob), a 64-hex sha256, and a `BLOCKER:` reason the shared validator accepts; the SES entry hashes to the boot-matrix literal and nothing else."""
+    assert GH.BACKUP_SECRET_FIXTURES, "the fixture allowlist is empty"
+    for entry in GH.BACKUP_SECRET_FIXTURES:
+        assert re.fullmatch(r"[0-9a-f]{64}", entry["sha256"]), entry
+        for path in entry["paths"]:
+            assert not any(ch in path for ch in "*?["), path
+        reason = entry["reason"]
+        assert reason.startswith("BLOCKER: "), reason
+        rejection = allowlist.validate_reason(
+            entry["sha256"], reason[len("BLOCKER: ") :], "githooks.py"
+        )
+        assert rejection is None, rejection
+    digest = hashlib.sha256(SES_FIXTURE.encode()).hexdigest()
+    ses = [e for e in GH.BACKUP_SECRET_FIXTURES if e["sha256"] == digest]
+    assert len(ses) == 1
+    assert set(ses[0]["paths"]) == {BOOT_MATRIX, BOOT_MATRIX_ENTERPRISE}
+
+
+def test_a_kept_record_without_an_operator_answer_is_refused():
+    """Control: an entry marked kept_in_tree whose reason carries no ASKED: minute fails the gone-from-tree rule's exemption."""
+    entry = {"kept_in_tree": "x", "reason": "BLOCKER: no answer named here"}
+    assert not re.search(r"ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z", entry["reason"])
+
+
+def test_the_admitted_fixture_is_gone_from_the_tree():
+    """The entry only covers history: the fixture files at HEAD carry a value off the AWS key shape, so nothing new can lean on the exception."""
+    for entry in GH.BACKUP_SECRET_FIXTURES:
+        if entry.get("kept_in_tree"):
+            # A record that stays at HEAD by design (a key ledger), never a fixture: admitted only on an operator answer.
+            assert re.search(r"ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z", entry["reason"]), entry[
+                "reason"
+            ]
+            continue
+        for path in entry["paths"]:
+            text = (REPO_ROOT / entry.get("repo", ".") / path).read_text(encoding="utf-8")
+            for shape in GH._secret_scanner()(text):
+                for m in re.finditer(shape, text):
+                    assert hashlib.sha256(m.group(0).encode()).hexdigest() != entry["sha256"], (
+                        "%s still carries an admitted fixture literal; change it to a value off the key shape"
+                        % path
+                    )
 
 
 # A PEM HEADER IS NOT A KEY (PR-TASK 79b7e92e, measured 2026-11-19): `0bfa82fdf4dc` added a scrubber test fixture whose PEM block carries the six-character body `MIIabc`, and every backup sync of 1104-1 was refused on it while the Stop hook kept telling agents to run the sync. The shape now counts only with a key body of `PEM_MIN_BODY`+ base64 characters, the smallest real private key (PKCS#8 Ed25519); the controls below keep every key-sized body refused.

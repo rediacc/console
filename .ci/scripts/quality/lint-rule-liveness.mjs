@@ -98,6 +98,10 @@ const REACH_FLOOR = { 'custom/require-testid': 20 };
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 
 const EN_CLI = 'packages/cli/src/i18n/locales/en/cli.json';
+/** The portal carries the translated texts the cross-language probes stand on. */
+const PORTAL_LOCALES = 'private/account/web/src/i18n/locales';
+const EN_COMMON = `${PORTAL_LOCALES}/en/common.json`;
+const EN_COMMAND_TEXTS = `${PORTAL_LOCALES}/en/commandTexts.json`;
 const EN_TRANSCRIPT =
   'packages/www/src/data/tutorial-transcripts/en/tutorial-storage-management.json';
 
@@ -123,7 +127,7 @@ const zeroPositionalLeaves = () => {
   return leaves;
 };
 
-const EN_CLI_DESCRIPTION = 'Manage machines, repositories, and deployments over SSH';
+const EN_ISSUANCES_LABEL = 'Monthly repo license issuances';
 const EN_TRANSCRIPT_TEXT =
   'Fill the repository most of the way and check: the filesystem is getting tight.';
 
@@ -159,16 +163,24 @@ const preconditions = {
     }
     return null;
   },
-  cliDescriptionKeyExists: () => {
-    if (typeof readJson(EN_CLI).cli?.description !== 'string') {
-      return `${EN_CLI} no longer has cli.description, and cli-flag-consistency only checks key paths that exist in the English source`;
+  rotateSummaryNamesTheFlag: () => {
+    const value = readJson(EN_COMMAND_TEXTS).commands?.config?.field?.rotate?.descriptionShort;
+    if (typeof value !== 'string' || !value.includes('--current')) {
+      return `${EN_COMMAND_TEXTS} commands.config.field.rotate.descriptionShort no longer names --current, and cli-flag-consistency compares the flags of a key that exists in the English source`;
     }
     return null;
   },
-  cliDescriptionMatchesSpecimen: () => {
-    const value = readJson(EN_CLI).cli?.description;
-    if (value !== EN_CLI_DESCRIPTION) {
-      return `${EN_CLI} cli.description is now ${JSON.stringify(value)}; the specimen copies the OLD English text, so it is no longer byte-identical and no-untranslated-values has nothing to report`;
+  issuancesLabelMatchesSpecimen: () => {
+    const value = readJson(EN_COMMON).repoLicenseIssuancesLabel;
+    if (value !== EN_ISSUANCES_LABEL) {
+      return `${EN_COMMON} repoLicenseIssuancesLabel is now ${JSON.stringify(value)}; the specimen copies the OLD English text, so it is no longer byte-identical and no-untranslated-values has nothing to report`;
+    }
+    return null;
+  },
+  currentTeamHasTeam: () => {
+    const value = readJson(EN_COMMON).currentTeamOption;
+    if (typeof value !== 'string' || !value.includes('{{team}}')) {
+      return `${EN_COMMON} currentTeamOption is now ${JSON.stringify(value)} and no longer carries {{team}}, so a translation without it loses nothing`;
     }
     return null;
   },
@@ -196,6 +208,12 @@ const MATRIX = {
     code: 'export const c = new SFTPClient();\n',
     // The `allow` list (no-direct-sftp-client.js:38, set at eslint.config.js:631)
     // exempts machine-connection.ts, so the probe must not be that file.
+  },
+  'custom/no-direct-guard-call': {
+    // A command file judging the policy beside decide(): the evaluator call fires from any
+    // file outside the rule's DEFAULT_ALLOW_EVALUATE (no-direct-guard-call.js).
+    filePath: 'packages/cli/src/commands/backup.ts',
+    code: "import { evaluatePolicy } from '@rediacc/shared/policy';\nexport const v = evaluatePolicy({}, {});\n",
   },
   'custom/no-hardcoded-cli-text': {
     filePath: 'packages/cli/src/commands/backup.ts',
@@ -337,38 +355,44 @@ const MATRIX = {
     code: JSON.stringify({ cli: { description: 'Use --zzz-not-a-flag now' } }, null, 2),
   },
 
-  // -- packages/cli/src/i18n/locales/tr/cli.json ---------------------------
+  // -- private/account/web/src/i18n/locales/tr ------------------------------
   'i18n/cli-flag-consistency': {
-    filePath: 'packages/cli/src/i18n/locales/tr/cli.json',
-    // The key path must EXIST in the real en/cli.json; the rule returns {} for en/.
-    code: JSON.stringify({ cli: { description: 'Makineleri --current-ita ile yonet' } }, null, 2),
-    precondition: preconditions.cliDescriptionKeyExists,
+    filePath: `${PORTAL_LOCALES}/tr/commandTexts.json`,
+    // The key path must EXIST in the English file of the same name; the rule returns {} for en/.
+    code: JSON.stringify(
+      {
+        commands: {
+          config: { field: { rotate: { descriptionShort: 'Degeri --current-ita ile yenile' } } },
+        },
+      },
+      null,
+      2
+    ),
+    precondition: preconditions.rotateSummaryNamesTheFlag,
   },
   'i18n/no-untranslated-values': {
-    filePath: 'packages/cli/src/i18n/locales/tr/cli.json',
-    // Byte-identical to en AND must survive the allowlist at eslint.config.js:46-81
-    // plus :670-687, which exempts anything with a dot, colon, at-sign or placeholder. cli.description is one of the few en values that qualifies.
-    code: JSON.stringify({ cli: { description: EN_CLI_DESCRIPTION } }, null, 2),
-    precondition: preconditions.cliDescriptionMatchesSpecimen,
+    filePath: `${PORTAL_LOCALES}/tr/common.json`,
+    // Byte-identical to en AND must survive the allowlist of the portal (scripts/data/source-rules.ts), which exempts anything with a dot, colon, at-sign or placeholder.
+    code: JSON.stringify({ repoLicenseIssuancesLabel: EN_ISSUANCES_LABEL }, null, 2),
+    precondition: preconditions.issuancesLabelMatchesSpecimen,
   },
   'i18n/interpolation-consistency': {
-    filePath: 'packages/cli/src/i18n/locales/tr/cli.json',
-    // The nested key path must mirror en exactly; the same string at a flat key
-    // is silent. Rule returns {} for en/.
-    code: JSON.stringify({ timing: { step: { configLoaded: 'Yapilandirma yuklendi' } } }, null, 2),
-    precondition: preconditions.configLoadedHasDuration,
+    filePath: `${PORTAL_LOCALES}/tr/common.json`,
+    // The key path must mirror en exactly. Rule returns {} for en/.
+    code: JSON.stringify({ currentTeamOption: 'Gecerli ekip' }, null, 2),
+    precondition: preconditions.currentTeamHasTeam,
   },
 
   // -- option-override mode ------------------------------------------------- These two never read the linted text beyond a type check: they read English off DISK from localesDir. A text-based liveness probe scores them dead while
   // they work. Probe path and severity stay real; only localesDir moves.
   'i18n/cross-language-consistency': {
-    filePath: EN_CLI,
+    filePath: EN_COMMON,
     code: JSON.stringify({ a: 'x', b: 'y' }, null, 2),
     mode: 'option-dir',
     options: (dir) => ({ localesDir: dir, sourceLanguage: 'en' }),
   },
   'i18n/translation-coverage': {
-    filePath: EN_CLI,
+    filePath: EN_COMMON,
     code: JSON.stringify({ a: 'x', b: 'y' }, null, 2),
     mode: 'option-dir',
     options: (dir) => ({ localesDir: dir, sourceLanguage: 'en', minimumCoverage: 100 }),
@@ -527,8 +551,10 @@ async function sourceRulesUniverse() {
 }
 
 /** Repo-relative `/` paths git TRACKS, submodules included, sorted.
- *  THE SWEEPS BELOW READ THE INDEX, NOT THE DISK. A directory walk from ROOT entered untracked build output (private/bin, packages/shared/dist, .ci/cache/pytest) and a peer's checkout under .claude/worktrees, so the verdict depended on what a previous build had left behind (PLAN-push-decoupling F3). `git ls-files --cached --recurse-submodules` is what CI's checkout holds.
+ *  THE SWEEPS BELOW READ THE INDEX, NOT THE DISK. A directory walk from ROOT entered untracked build output (private/bin, packages/shared/dist, .ci/cache/pytest) and a peer's checkout under .claude/worktrees, so the verdict depended on what a previous build had left behind (PLAN-push-decoupling F3). `git ls-files --cached --recurse-submodules`, less RESTRICTED_SUBMODULES, is what CI's checkout holds.
  *  A FAILED LISTING THROWS (execFileSync raises on a non-zero git) and an EMPTY ONE THROWS TOO: an empty listing would read as "no rule file, no JSX file", which is a green without a run. */
+/** The submodules CI checks out only in an allow-list of jobs (workflow_submodule_deps.py RESTRICTED); quality-content skips them, so the sweeps leave them out locally too. The same list as `RESTRICTED_SUBMODULES` in .ci/rediacc_ci/gitx.py, pinned by test_gitx. */
+const RESTRICTED_SUBMODULES = ['private/ai-lab'];
 let trackedFilesCache;
 function trackedFiles() {
   if (trackedFilesCache) return trackedFilesCache;
@@ -540,12 +566,27 @@ function trackedFiles() {
   if (fs.realpathSync(top) !== fs.realpathSync(ROOT)) {
     throw new Error(`NOT A WORK TREE ROOT: ${ROOT} is inside the work tree at ${top}`);
   }
-  const stdout = execFileSync('git', ['ls-files', '-z', '--cached', '--recurse-submodules'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    maxBuffer: 512 * 1024 * 1024,
-  });
-  const files = stdout.split('\0').filter(Boolean).sort();
+  const ls = (cwd, args) =>
+    execFileSync('git', ['ls-files', '-z', '--cached', ...args], {
+      cwd,
+      encoding: 'utf8',
+      maxBuffer: 512 * 1024 * 1024,
+    })
+      .split('\0')
+      .filter(Boolean);
+  // The superproject name-only, then each checked-out gitlink in its own repository, the restricted ones left out: `--recurse-submodules` opens every submodule's index whatever the pathspec, so a skip has to be a skipped listing.
+  const files = [];
+  for (const entry of ls(ROOT, ['--format=%(objectmode) %(path)'])) {
+    const sp = entry.indexOf(' ');
+    const mode = entry.slice(0, sp);
+    const rel = entry.slice(sp + 1);
+    if (mode !== '160000') files.push(rel);
+    else if (!RESTRICTED_SUBMODULES.includes(rel) && fs.existsSync(path.join(ROOT, rel, '.git')))
+      // One level, no `--recurse-submodules`: no submodule nests another, and path-trace.ts reads that flag as a read of every gitlink.
+      for (const f of ls(path.join(ROOT, rel), [])) files.push(`${rel}/${f}`);
+  }
+  // Code-unit order, as the bare sort gave: the order is part of what the liveness probe hashes.
+  files.sort((a, b) => Number(a > b) - Number(a < b));
   if (files.length === 0) {
     throw new Error(
       `VACUOUS INPUT: git tracks no files under ${ROOT}; the sweeps would verify nothing`
@@ -619,7 +660,7 @@ const jsxCandidates = (files, out) => {
   return out;
 };
 
-// --------------------------------------------------------------------------- Biome half: every GritQL plugin under biome-plugins/ must fire on a planted violation. Biome has no in-memory lint API, and GritQL plugins only evaluate when the CLI target is the project root `.` -- linting a subdirectory or a single file silently runs zero plugins (measured, see .ci/cache/biome-parity/biome-counts.md's "Environmental note", point 1). So the specimens are REAL files, run with `biome lint .` from a project root -- but that root is a MIRROR in an OS temp dir, never the repo itself. The mirror carries the repo's own biome.json VERBATIM and every biome-plugins/*.grit, and each fixture sits at the SAME repo-relative path it would have in the real tree, so each plugin's real `includes` is evaluated against the real path shape. Nothing is written into the shared tree, so a hard kill (which skips every `finally`) cannot leave a planted file or an append to a tracked file behind, and the gate needs no `tree:repo` mutex.
+// --------------------------------------------------------------------------- Biome half: every GritQL plugin under biome-plugins/ must fire on a planted violation. Biome has no in-memory lint API, so the specimens are REAL files. (An older note here said GritQL plugins evaluate only when the CLI target is the project root `.`; under biome 2.6.10 that is false: a planted raw <table> at private/account/web/src/pages/ fired no-raw-table.grit in the real tree with the target set to that file, to pages/ and to private/account/web/src, and in a temp mirror with `.`, measured 2026-12-11 for PLAN-settings-ui-gates.md SU8b. The mirror still runs `biome lint .`, which covers every fixture in one run.) They are run with `biome lint .` from a project root -- but that root is a MIRROR in an OS temp dir, never the repo itself. The mirror carries the repo's own biome.json VERBATIM and every biome-plugins/*.grit, and each fixture sits at the SAME repo-relative path it would have in the real tree, so each plugin's real `includes` is evaluated against the real path shape. Nothing is written into the shared tree, so a hard kill (which skips every `finally`) cannot leave a planted file or an append to a tracked file behind, and the gate needs no `tree:repo` mutex.
 // WHY NOT THE REAL TREE (wave 2 did that, verify3 VERDICT.md N2): it created 7 files, 2 of them in the private/account submodule, and APPENDED to the tracked private/account/src/services/email.service.ts, restoring it only in a `finally`. Under the parallel pool, any reader of the tree saw the planted files; after a SIGKILL the append stayed.
 // WHAT KEEPS THE MIRROR HONEST: a fixture's directory must exist in the real tree (a moved or renamed directory fails here instead of being silently invented in the mirror), and an `append` fixture starts from the real file's current content (read, never written).
 // ---------------------------------------------------------------------------
@@ -627,6 +668,10 @@ const BIOME_BIN = path.join(ROOT, 'node_modules', '.bin', 'biome');
 
 // `var(--ant-` assembled from two pieces: written as one literal, this gate's own source is a no-ant-css-var violation (verify3 VERDICT.md N4 -- `biome lint .` counted 2 errors here).
 const ANT_CSS_VAR_PREFIX = ['var(', '--ant-'].join('');
+
+// no-inline-style-prop's diagnostic, shared by its firing and silent specimens.
+const INLINE_STYLE_MESSAGE =
+  'Inline styles are not allowed. Use utility classes and the --color-* tokens; in the account portal only computed geometry (width, height, position, transform, grid tracks) may be inline.';
 
 // One specimen per file in biome-plugins/. Adding a plugin without adding one here is caught below (missing/stale fixture check), the same discipline the
 // ESLint-side MATRIX enforces against RULE_IDS.
@@ -682,8 +727,100 @@ const BIOME_PLUGIN_FIXTURES = [
     file: 'packages/cli/src/__biome_plugin_liveness_inline_style.tsx',
     mode: 'create',
     code: 'export const BiomePluginLivenessInlineStyle = () => <div className="x" style={{ color: "red" }} />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    // The geometry escape hatch is scoped to private/account/web/src by a `$filename` guard inside the plugin (review finding 6f270f65.1). OUTSIDE that scope a geometry-only style is still refused; if the guard is dropped and the hatch leaks to every surface the plugin runs on, this specimen goes silent and the plugin reads as dead here.
+    plugin: 'no-inline-style-prop',
+    file: 'packages/cli/src/__biome_plugin_liveness_inline_style_geometry.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessInlineGeometry = (p: { w: string }) => <div style={{ width: p.w }} />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    // Inside the hatch's scope a non-geometry property still fires, so the SILENT geometry specimen below is silent because of the hatch, not because the plugin is off there.
+    plugin: 'no-inline-style-prop',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_inline_style.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessAccountInlineStyle = () => <div style={{ color: "red" }} />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    // A valueless `style` (no `$value` to test against the hatch) is still refused inside the hatch's scope (review finding 6f270f65.2, probed 2026-12-11).
+    plugin: 'no-inline-style-prop',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_inline_style_bare.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessBareStyle = () => <span data-x style />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    // The hatch admits an object only when EVERY property is geometry (review finding 6f270f65.3): one geometry key beside a color key is refused, and so are a non-literal value and a spread.
+    plugin: 'no-inline-style-prop',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_inline_style_mixed.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessMixedStyle = (p: { w: string }) => <div style={{ width: p.w, color: "red" }} />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    plugin: 'no-inline-style-prop',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_inline_style_var.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessVarStyle = (p: { s: object }) => <div style={p.s} />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    plugin: 'no-inline-style-prop',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_inline_style_spread.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessSpreadStyle = (p: { s: object }) => <div style={{ ...p.s }} />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    plugin: 'no-raw-table',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_raw_table.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessRawTable = () => <table />;\n',
     message:
-      'Inline styles are not allowed. Use CSS utility classes from global.css or Ant Design component props instead.',
+      'Raw <table> in the account portal. Use DataTable (components/data-table/DataTable.tsx) or Table from components/ui/table.tsx.',
+  },
+  {
+    plugin: 'no-raw-select',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_raw_select.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessRawSelect = () => <select />;\n',
+    message: 'Raw <select> in the account portal. Use Select from components/ui/select.tsx.',
+  },
+  {
+    plugin: 'no-raw-checkbox',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_raw_checkbox.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessRawCheckbox = () => <input type="checkbox" />;\n',
+    message:
+      'Raw checkbox in the account portal. Use the shared Checkbox primitive (components/ui/checkbox.tsx, PLAN-settings-ui-components.md SU4), or Switch from components/ui/switch.tsx for an on/off setting.',
+  },
+  {
+    plugin: 'no-raw-button',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_raw_button.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessRawButton = () => <button type="button">x</button>;\n',
+    message: 'Raw <button> in the account portal. Use Button from components/ui/button.tsx.',
+  },
+  {
+    // Deliberately wider than a literal `<input type="checkbox">` (review finding 6f270f65.4): a conditional that can render a native checkbox fires (the components/ai/chat/QuestionCard.tsx shape), and so does a wrapper element given type checkbox.
+    plugin: 'no-raw-checkbox',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_raw_checkbox_cond.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginLivenessCondCheckbox = (p: { m: boolean }) => <input type={p.m ? "checkbox" : "radio"} />;\n',
+    message:
+      'Raw checkbox in the account portal. Use the shared Checkbox primitive (components/ui/checkbox.tsx, PLAN-settings-ui-components.md SU4), or Switch from components/ui/switch.tsx for an on/off setting.',
+  },
+  {
+    plugin: 'no-raw-checkbox',
+    file: 'private/account/web/src/pages/__biome_plugin_liveness_raw_checkbox_wrapper.tsx',
+    mode: 'create',
+    code: 'declare const Input: (p: { type: string }) => null;\nexport const BiomePluginLivenessWrapperCheckbox = () => <Input type="checkbox" />;\n',
+    message:
+      'Raw checkbox in the account portal. Use the shared Checkbox primitive (components/ui/checkbox.tsx, PLAN-settings-ui-components.md SU4), or Switch from components/ui/switch.tsx for an on/off setting.',
   },
   {
     plugin: 'no-exported-type-alias',
@@ -694,6 +831,97 @@ const BIOME_PLUGIN_FIXTURES = [
       'Do not create type aliases. Use the original type directly instead of creating an alias.',
   },
 ];
+
+// The inline-style hatch admits ONLY the geometry properties the plugin names (worklist #ca53747d). The admitted list is read from the plugin itself, so a property added to the hatch gets its own silent specimen and a widened hatch (a color or a font property joining the list) turns the non-geometry specimens below silent, which fails this run. Each admitted property alone must stay silent; each non-geometry property beside an admitted one must still fire.
+const HATCH_GEOMETRY_PROPS = (() => {
+  const grit = fs.readFileSync(path.join(ROOT, 'biome-plugins/no-inline-style-prop.grit'), 'utf8');
+  const m = grit.match(/\(\?:\(\?:((?:[A-Za-z]+\|)+[A-Za-z]+)\)/);
+  const props = m ? m[1].split('|') : [];
+  if (props.length < 10)
+    throw new Error(
+      'lint-rule-liveness: cannot read the inline-style hatch property list from no-inline-style-prop.grit'
+    );
+  return props;
+})();
+const HATCH_NON_GEOMETRY = ['color', 'background', 'fontSize', 'margin', 'padding', 'opacity'];
+for (const prop of HATCH_NON_GEOMETRY) {
+  BIOME_PLUGIN_FIXTURES.push({
+    plugin: 'no-inline-style-prop',
+    file: `private/account/web/src/pages/__biome_plugin_liveness_hatch_mixed_${prop}.tsx`,
+    mode: 'create',
+    code: `export const HatchMixed = (p: { v: string }) => <div style={{ ${HATCH_GEOMETRY_PROPS[0]}: p.v, ${prop}: p.v }} />;\n`,
+    message: INLINE_STYLE_MESSAGE,
+  });
+  BIOME_PLUGIN_FIXTURES.push({
+    plugin: 'no-inline-style-prop',
+    file: `private/account/web/src/pages/__biome_plugin_liveness_hatch_alone_${prop}.tsx`,
+    mode: 'create',
+    code: `export const HatchAlone = (p: { v: string }) => <div style={{ ${prop}: p.v }} />;\n`,
+    message: INLINE_STYLE_MESSAGE,
+  });
+}
+
+// Specimens a plugin must stay SILENT on: IndexedDB's `IDBDatabase.transaction()` in the browser bundle is not a D1 transaction.
+const BIOME_PLUGIN_SILENT_FIXTURES = [
+  {
+    plugin: 'no-d1-transaction',
+    file: 'private/account/web/src/__biome_plugin_silent_idb.ts',
+    mode: 'create',
+    code: "export function __biomePluginSilentIdb(db: IDBDatabase) {\n  return db.transaction(['store'], 'readwrite');\n}\n",
+    message: 'db.transaction() is not supported on D1. Use sequential awaited operations instead.',
+  },
+  {
+    // The one escape hatch, inside its scope: a geometry-only literal under private/account/web/src is admitted (PLAN-settings-ui-gates.md SU8b).
+    plugin: 'no-inline-style-prop',
+    file: 'private/account/web/src/pages/__biome_plugin_silent_inline_geometry.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginSilentInlineGeometry = (p: { w: string }) => <div style={{ width: p.w }} />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    // Several geometry properties together are still the hatch (6f270f65.3).
+    plugin: 'no-inline-style-prop',
+    file: 'private/account/web/src/pages/__biome_plugin_silent_inline_geometry_multi.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginSilentMultiGeometry = (p: { w: string }) => <div style={{ width: p.w, height: 4, transform: "none", gridColumn: "1 / 3" }} />;\n',
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    // scrollbarGutter is layout geometry and admitted, with a conditional value (SettingsShell pane).
+    plugin: 'no-inline-style-prop',
+    file: 'private/account/web/src/pages/__biome_plugin_silent_inline_scrollbar_gutter.tsx',
+    mode: 'create',
+    code: "export const BiomePluginSilentScrollbarGutter = (p: { d: boolean }) => <div style={{ scrollbarGutter: p.d ? 'stable' : undefined }} />;\n",
+    message: INLINE_STYLE_MESSAGE,
+  },
+  {
+    // A non-checkbox `type` is not a raw checkbox (6f270f65.4).
+    plugin: 'no-raw-checkbox',
+    file: 'private/account/web/src/pages/__biome_plugin_silent_raw_radio.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginSilentRadio = () => <input type="radio" />;\n',
+    message:
+      'Raw checkbox in the account portal. Use the shared Checkbox primitive (components/ui/checkbox.tsx, PLAN-settings-ui-components.md SU4), or Switch from components/ui/switch.tsx for an on/off setting.',
+  },
+  {
+    // The raw-element plugins exclude the primitives themselves (components/ui/** in biome.json).
+    plugin: 'no-raw-table',
+    file: 'private/account/web/src/components/ui/__biome_plugin_silent_raw_table.tsx',
+    mode: 'create',
+    code: 'export const BiomePluginSilentRawTable = () => <table />;\n',
+    message:
+      'Raw <table> in the account portal. Use DataTable (components/data-table/DataTable.tsx) or Table from components/ui/table.tsx.',
+  },
+];
+for (const prop of HATCH_GEOMETRY_PROPS) {
+  BIOME_PLUGIN_SILENT_FIXTURES.push({
+    plugin: 'no-inline-style-prop',
+    file: `private/account/web/src/pages/__biome_plugin_silent_hatch_${prop}.tsx`,
+    mode: 'create',
+    code: `export const HatchSilent = (p: { v: string }) => <div style={{ ${prop}: p.v }} />;\n`,
+    message: INLINE_STYLE_MESSAGE,
+  });
+}
 
 /** What a catch block was handed, as text: its `message` when it has one, else the value itself (a throw can be anything). */
 function thrownMessage(thrown) {
@@ -774,9 +1002,20 @@ async function probeBiomePlugins(gritPlugins) {
       if (refusal) missingDirs.push(refusal);
       else planted.push(fx);
     }
+    const silent = [];
+    for (const fx of BIOME_PLUGIN_SILENT_FIXTURES) {
+      const refusal = await plantInMirror(mirrorRoot, fx);
+      if (refusal) missingDirs.push(refusal);
+      else silent.push(fx);
+    }
     const result = biomeLintJson(mirrorRoot);
     for (const fx of planted) {
-      if (!pluginFired(result, fx.file, fx.message)) dead.push(fx.plugin);
+      if (!pluginFired(result, fx.file, fx.message))
+        dead.push(`${fx.plugin}.grit did not fire on its specimen at ${fx.file}`);
+    }
+    for (const fx of silent) {
+      if (pluginFired(result, fx.file, fx.message))
+        dead.push(`${fx.plugin}.grit fired on a silent specimen at ${fx.file}`);
     }
   } finally {
     await fs.promises.rm(mirrorRoot, { recursive: true, force: true });
@@ -806,7 +1045,9 @@ async function runBiomePluginLiveness() {
     missingDirs,
     dead,
     controlFailures,
+    plugins: new Set(BIOME_PLUGIN_FIXTURES.map((f) => f.plugin)).size,
     total: BIOME_PLUGIN_FIXTURES.length,
+    silent: BIOME_PLUGIN_SILENT_FIXTURES.length,
   };
 }
 
@@ -870,8 +1111,8 @@ function reportBiomeHalf(biomeHalf) {
     ],
     [
       biomeHalf.dead,
-      `${biomeHalf.dead.length} GritQL plugin(s) did NOT fire on a violation planted at its real repo-relative path under the real biome.json (in a temp mirror):`,
-      (plugin) => `    ${plugin}.grit`,
+      `${biomeHalf.dead.length} GritQL specimen(s) got the wrong verdict at their real repo-relative path under the real biome.json (in a temp mirror):`,
+      (line) => `    ${line}`,
       '  Fix the plugin or its biome.json `includes` -- do not lower its scope to hide this.',
     ],
     [
@@ -1112,8 +1353,8 @@ async function main() {
     ]) {
       await fs.promises.mkdir(path.join(dir, 'en'), { recursive: true });
       await fs.promises.mkdir(path.join(dir, 'tr'), { recursive: true });
-      await fs.promises.writeFile(path.join(dir, 'en', 'cli.json'), JSON.stringify(en));
-      await fs.promises.writeFile(path.join(dir, 'tr', 'cli.json'), JSON.stringify(tr));
+      await fs.promises.writeFile(path.join(dir, 'en', 'common.json'), JSON.stringify(en));
+      await fs.promises.writeFile(path.join(dir, 'tr', 'common.json'), JSON.stringify(tr));
     }
 
     const optionRules = [...matrixKeys].filter((r) => MATRIX[r].mode === 'option-dir');
@@ -1379,9 +1620,9 @@ async function main() {
       console.log(`  RECORDED, not fixed: ${rule} -- ${reason}`);
     }
     console.log(
-      `${biomeHalf.total} GritQL plugin(s) under biome-plugins/ each fired on a planted violation ` +
-        'at its real repo-relative path under the verbatim biome.json, in a temp mirror (nothing written to the ' +
-        'tree); 1 control (a broken `includes`) stayed silent.'
+      `${biomeHalf.plugins} GritQL plugin(s) under biome-plugins/ fired on all ${biomeHalf.total} planted violation(s) ` +
+        'at their real repo-relative paths under the verbatim biome.json, in a temp mirror (nothing written to the ' +
+        `tree); ${biomeHalf.silent} silent specimen(s) and 1 control (a broken \`includes\`) stayed silent.`
     );
     return 0;
   } finally {

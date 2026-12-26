@@ -1,0 +1,65 @@
+---
+title: "Live-migrering"
+description: "Flyt et kørende repository med containere og database til en anden maskine med én kommando og et kort stop."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: da
+sourceHash: "02d49a06a05cba6a"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Live-migrering](/assets/tutorials/tutorial-live-migration.cast)
+
+# Live-migrering
+
+> `--checkpoint` accepteres ikke i denne version. Appen starter fra sin disk. Videoen viser en tidligere version og siger, at hukommelsen flyttes med: nu genstarter appen på den nye maskine, og dens hukommelse flyttes ikke med.
+
+Servere bliver udskiftet: hardware ældes, udbydere skifter, regioner flyttes. `rdc repo migrate` flytter et repository til en anden maskine med én kommando. Demoappen `pulse` har en tæller i RAM og skriver sine slag til en database.
+
+## Sådan foregår flytningen
+
+![To faser, minimal nedetid](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+Den første kopi laves, mens appen kører. Derefter stopper appen, ændringerne siden den første kopi følger efter, og appen starter på den nye maskine. Stoppet består af nedlukningen af appen, den sidste kopi og starten på den nye maskine, normalt fra få sekunder til få minutter. Den første kopi er ikke en del af det.
+
+## Trin 1: En tæller i RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
+
+<TutorialStep number={1} />
+
+I optagelsen tæller tælleren op til 5, ét slag hvert femte sekund. Den findes kun i proceshukommelsen: Når processen genstartes, begynder den ved et.
+
+## Trin 2: Migrer det
+{/* proof: move-cutover, move-start */}
+
+<TutorialStep number={2} />
+
+Outputtet viser den første kopi på 2 GB, mens kilden forbliver online, og derefter stoppet: Appen lukker ned, ændringerne siden da følger efter, og appen starter på den nye maskine. Linjen `Downtime` til sidst tæller, indtil de sidste data er ovre, ikke indtil appen kører igen.
+
+## Trin 3: Kontrollér det nye hjem
+
+<TutorialStep number={3} />
+
+På målmaskinen er `pulse` monteret, Docker er oppe, og containerne kører.
+
+## Trin 4: Kilden er stoppet
+
+<TutorialStep number={4} />
+
+Der kører ikke længere noget på kilden: ikke monteret, ingen Docker, nul containere. Den linje, der er tilbage, med et GUID som navn, er ikke appen. Den er grundlaget for den næste [delta-overførsel](/da/docs/tutorial-delta-transfer), så et senere push tilbage er billigt.
+
+## Trin 5: Appen på den nye maskine
+{/* proof: memory-counter, heartbeat-beat */}
+
+<TutorialStep number={5} />
+
+I optagelsen tæller tælleren videre fra 17, fordi den version også flyttede hukommelsen. Nu starter appen fra sin disk: Tælleren begynder ved et igen, og databasen har alle slag fra før flytningen.
+
+---
+
+Næste: [Delta-overførsel](/da/docs/tutorial-delta-transfer).

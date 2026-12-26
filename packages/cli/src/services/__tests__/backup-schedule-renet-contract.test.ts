@@ -41,14 +41,7 @@ type Subcommand = keyof typeof SUBCOMMANDS;
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type FlagType =
-  | 'String'
-  | 'StringArray'
-  | 'StringSlice'
-  | 'Bool'
-  | 'Int'
-  | 'Int64'
-  | 'Duration'
-  | 'Rate';
+  'String' | 'StringArray' | 'StringSlice' | 'Bool' | 'Int' | 'Int64' | 'Duration' | 'Rate';
 
 interface SnapshotFlagSet {
   flags: Map<string, FlagType>;
@@ -175,11 +168,11 @@ function argvProblems(execStart: string, sets: FlagSets): string[] {
   const set = sets[sub];
   const problems: string[] = [];
   for (let i = 3; i < tokens.length; ) {
-    // The report's --reason is one single-quoted word, which systemd and the shell read as one argument.
-    if (tokens[i] === '--reason') {
+    // The report's --detail is one single-quoted word, which systemd and the shell read as one argument.
+    if (tokens[i] === '--detail') {
       const quoted = tokens.slice(i + 1).join(' ');
       if (!/^'[^']*'$/.test(quoted)) {
-        problems.push(`--reason must be one quoted argument, got ${quoted}`);
+        problems.push(`--detail must be one quoted argument, got ${quoted}`);
       }
       break;
     }
@@ -351,7 +344,8 @@ describe('scheduled ExecStart lines parse against renet backup snapshot (G9)', (
     expect(set.verify.flags.get('read-bwlimit')).toBe('Rate');
     expect(set.verify.guidOnly.has('exclude-repo')).toBe(true);
     expect(set.report.flags.get('kind')).toBe('String');
-    expect(set.report.flags.get('reason')).toBe('String');
+    expect(set.report.flags.get('reason-code')).toBe('String');
+    expect(set.report.flags.get('detail')).toBe('String');
     expect(set.report.guidOnly.has('exclude-repo')).toBe(true);
   });
 
@@ -378,8 +372,8 @@ describe('scheduled ExecStart lines parse against renet backup snapshot (G9)', (
     expect(argvProblems('/r backup snapshot --expected-interval soon', set)).toEqual([
       'invalid argument "soon" for --expected-interval: not a duration',
     ]);
-    expect(argvProblems('/r backup report --reason unquoted words', set)).toEqual([
-      '--reason must be one quoted argument, got unquoted words',
+    expect(argvProblems('/r backup report --detail unquoted words', set)).toEqual([
+      '--detail must be one quoted argument, got unquoted words',
     ]);
   });
 

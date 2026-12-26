@@ -1,0 +1,12 @@
+---
+import RoleListing from '../../../components/careers/RoleListing.astro';
+import { CAREERS_ROLE_SLUGS, careersRole } from '../../../config/careers';
+import { careersRoleStaticPaths } from '../../../config/careers-switch';
+import type { Language } from '../../../i18n/types';
+
+export const getStaticPaths = () => careersRoleStaticPaths(CAREERS_ROLE_SLUGS);
+
+const { lang, role } = Astro.params as { lang: Language; role: string };
+---
+
+<RoleListing lang={lang} role={careersRole(role)} />

@@ -1,7 +1,8 @@
 /** Helpers for `backup browse --at` and the lineage a repo record belongs to, split out of backup-storage.ts. */
 
-import { BACKUP_BROWSE_DEFAULTS } from '@rediacc/shared/config/defaults';
+import { BACKUP_BROWSE_DEFAULTS, CLOUD_DEFAULTS } from '@rediacc/shared/config/defaults';
 import { t } from '../i18n/index.js';
+import { backupsElsewhere, SNAPSHOT_ID } from '../services/backup/backup-lines.js';
 import {
   executeWithStoreFallback,
   pickStores,
@@ -12,7 +13,8 @@ import { outputService } from '../services/core/output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
-import { resolveRepoRefLocal } from '../utils/repo-target.js';
+import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
+import { sourceLineageParam } from './backup-purge-others.js';
 import { isLiveMountListing, parseBrowseResult } from './backup-storage-parser.js';
 
 /** The renet `backup browse-at` and `restore-path` verbs exit 18 when the snapshot's listing cannot serve the request. Propagated verbatim, like the quota refusal's 16. */
@@ -38,6 +40,25 @@ export async function resolveLineage(repoRef: string): Promise<string> {
   return lineageOf(repo);
 }
 
+/** A restored app has backups in two lineages, and a listing has those of one. Say what is in the other, and how it is read. */
+export async function sayWhatIsElsewhere(repoRef: string): Promise<void> {
+  const { repoKey } = await resolveRepoRefLocal(repoRef);
+  const repo = await configService.getRepository(repoKey);
+  if (!repo) return;
+  const name = repoKey.replace(/:latest$/, '');
+  for (const line of await backupsElsewhere(lineageOf(repo), repo.repositoryGuid)) {
+    // A machine without a name in the config is for the person to fill in.
+    const machine = line.machineName ?? CLOUD_DEFAULTS.MACHINE_PLACEHOLDER;
+    const what = line.isEarly
+      ? 'Its earlier backups are stored with those of the app it was restored from'
+      : 'Its backups since its licence is its own are stored under it';
+    outputService.info(
+      `"${name}" has more backups than this list. ${what}; the newest from ${line.machine} is ${line.newest}. ` +
+        `To get the state of a time: rdc backup restore ${name}@${machine} -m <machine> --as <name> --at <time>`
+    );
+  }
+}
+
 /**
  * `backup browse --at`: list a stored snapshot from the chunk store instead of the
  * mounted image. Resolves the time or snapshot id to a snapshot id inside each store it
@@ -56,16 +77,28 @@ export async function runBrowseAt(
   if (!repo.credential) {
     throw new ValidationError(t('commands.backup.browse.atNeedsCredential', { name: repoKey }));
   }
-  const lineage = lineageOf(repo);
+  const own = lineageOf(repo);
   // Dynamic: backup.ts statically imports backup-storage.ts, which imports this file, so a static import back would close a cycle.
-  const { resolveSnapshotAt } = await import('./backup.js');
+  const { restoreResolver } = await import('./backup-restore-chunk.js');
+  const resolve = await restoreResolver({
+    // An id is of this repository on whichever machine; a time is looked up on the one it is on.
+    named: {
+      ...{ key: repoKey, guid: repo.repositoryGuid, lineage: own, command: 'browse' as const },
+      ...(SNAPSHOT_ID.test(at) ? {} : { machine: machineName }),
+    },
+    at,
+    anyStream: false,
+    store: options.from,
+    indexed: true,
+  });
+  const { lineage = own } = resolve;
   // A store that fails for its own reasons (a 5xx, a refused grant) hands the listing to the next ranked one, and each store tried resolves the time inside itself.
-  const pick = await pickStores(lineage, options.from);
+  const pick = resolve.pick ?? (await pickStores(lineage, options.from));
+  const source = await sourceLineageParam(repo, lineage);
   const failedMessage = t('commands.backup.browse.failed', { name: repoKey });
   const { result, snapshotId } = await executeWithStoreFallback(
     pick,
-    // A listing is read from the snapshot, so a time with no listing falls back to the nearest one that has it.
-    (store) => resolveSnapshotAt(lineage, at, { anyStream: true }, { indexed: true, store }),
+    resolve,
     (store, snapshotId) =>
       executeRepoFunction(
         'backup_browse_at',
@@ -73,6 +106,7 @@ export async function runBrowseAt(
         machineName,
         {
           lineage,
+          ...source,
           at: snapshotId,
           path: options.path ?? '',
           depth: options.depth ?? BACKUP_BROWSE_DEFAULTS.DEPTH,

@@ -1,0 +1,79 @@
+{
+  "command": "repo flows",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "open-investigation",
+      "titleKey": "console.animations.cmd.repo-flows.steps.open-investigation.title",
+      "detailKey": "console.animations.cmd.repo-flows.steps.open-investigation.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "read-timeline",
+      "titleKey": "console.animations.cmd.repo-flows.steps.read-timeline.title",
+      "detailKey": "console.animations.cmd.repo-flows.steps.read-timeline.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "render-flows",
+      "titleKey": "console.animations.cmd.repo-flows.steps.render-flows.title",
+      "detailKey": "console.animations.cmd.repo-flows.steps.render-flows.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repository": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "since": {
+      "from": "args",
+      "path": "--since"
+    },
+    "until": {
+      "from": "args",
+      "path": "--until"
+    },
+    "rows": {
+      "from": "output",
+      "path": "rows",
+      "required": true
+    },
+    "gaps": {
+      "from": "output",
+      "path": "gaps"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-flows.badge.read",
+      "summaryKey": "console.animations.cmd.repo-flows.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-flows.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "no machine job: the verb reads the account forensics store over HTTP (packages/cli/src/services/forensics/client.ts:379), so there is no renet step and no executor leg",
+    "the timeline read pages up to 1000 times (packages/cli/src/services/forensics/client.ts:394) with no progress event",
+    "opening the investigation needs an elevated approval, which has no event either"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-flows.ts:41",
+      "packages/cli/src/services/forensics/client.ts:379",
+      "packages/cli/src/services/forensics/client.ts:390",
+      "packages/cli/src/services/forensics/rows.ts:81"
+    ]
+  }
+}

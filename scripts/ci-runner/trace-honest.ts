@@ -8,190 +8,107 @@
  *   - `trace` re-runs the gate under strace (path-trace.ts `traceCommand`) and fails on any tracked read outside `paths ∪ GLOBAL_INPUTS ∪ leaf closure`, any listed directory (a missed lookup's nearest tracked directory included) that is neither in `lists` nor reached by a declared `paths` or `names` glob, a name-only `git ls-files` scan without the `names` it folds to (`**`, or its pathspec globs), content read through git (a narrowed `ls-files -s`, a `git diff <file>`) outside `paths`, a history read pinned to a ref that `refs` does not declare, a read inside a submodule whose gitlink is undeclared, any other git history or index read (a gate with paths may locate the repository, and read history only at the refs it declares), and any connection to the network. Each finding names the path and the fix.
  *   - `sparse` builds a directory holding ONLY the declared inputs (copied; a `lists` child or a `names` match that is not declared content enters as an EMPTY placeholder, so its name is there and its bytes are not), the dependency trees (hard-link copies, as quick-clone.ts does, so workspace links resolve inside it), the ignored build output (hard-link copies) and the read-only toolchain caches (symlinks), and runs the gate there. A verdict that differs from the same gate's run in the real tree means it needed something undeclared. It shares no code path with the tracer's attribution, so a blind spot in one (a daemon read, io_uring) is not a blind spot in both.
  *
- * WHICH GATES. Every lock entry with `paths`, `lists` or `names` and `gate: true` that is not carry-exempt or ciOnly is a candidate. `--quick` judges the candidates whose lock entry changed, or one of whose leaf-closure files changed, since the last push (quick-select.ts `resolvePushBase`); an unresolvable base is a failure, never an empty pass. `--rotation <i>/<n>` judges bucket i of n, balanced by measured cost; `--rotation auto` takes i from the UTC day of the year over n = 3. Sparse mode takes the `--sparse-top` (default 10) costliest gates of the selection.
+ * WHICH GATES. Every lock entry with `paths`, `lists` or `names` and `gate: true` that is not carry-exempt or ciOnly is a candidate. `--quick` judges the candidates whose lock entry changed, or one of whose leaf-closure files changed, since the last push (quick-select.ts `resolvePushBase`), and every traced gate whose declared TS modules gained, in that same change, an import its inputs do not name (import-drift.ts read from the push base: static, no strace, so a drifted trace is re-traced without a rotation; `--full` reads the drift since each gate's own ledger tree instead, quickSelection); an unresolvable base is a failure, never an empty pass. The trace pass has a wall budget (`--budget-s`, QUICK_BUDGET_S by default in `--quick`, none otherwise): no trace starts after it, a running one is cut at it, and every gate it left is a named failure. `--rotation <i>/<n>` judges bucket i of n, balanced by measured cost; `--rotation auto` takes i from the UTC day of the year over n = 3. Sparse mode takes the `--sparse-top` (default 10) costliest gates of the selection.
+ *
+ * ALREADY JUDGED. A push base can sit thousands of commits back (2026-12-07: 3,298 unpushed commits on the development branch, 288 of 290 candidates touched, past 300 s), so the touched half alone re-judges the same gates on every run of an unchanged tree. The record of a judged gate is its trace receipt (trace-receipt.ts: the lock entry, the leaf closure and the judge key it traced clean at). `--quick` drops from its touched half every gate whose receipt still matches, so the wall budget goes to work nobody has judged; the import-drift half is never dropped, since a receipt does not cover the declared modules. `--quick --full`, `--mode sparse` or `both` (a receipt vouches for no sparse verdict), a rotation and a named `--gate` drop nothing. A trace that judged a gate clean (exit 0, no finding, not capped, its fingerprint unchanged across its own trace, cleanTrace) writes its receipt when the judge key read after the last trace still equals the one read before the first; a named run writes none, since `trace-receipt.ts --gate` is the seed that names gates and writes its own. A FAIL writes nothing and is judged again on every run.
  *
  * NEVER GREEN ON NOTHING. Zero candidates in the lock is a failure (the gate is not seeing the estate). A selection of zero is green only in `--quick`, and says how many candidates it saw and against which base. A red gate is a finding: its trace may be partial and its sparse verdict is meaningless.
  *
  * Usage:
- *   tsx scripts/ci-runner/trace-honest.ts [--mode trace|sparse|both] [--quick [--base <ref>]] [--rotation <i>/<n>|auto] [--gate <id> ...] [--origin declared|traced] [--sparse-top N] [--jobs N] [--list]
+ *   tsx scripts/ci-runner/trace-honest.ts [--mode trace|sparse|both] [--quick [--base <ref>] [--full]] [--budget-s N] [--rotation <i>/<n>|auto] [--gate <id> ...] [--origin declared|traced] [--sparse-top N] [--jobs N] [--max-log-mb N] [--list]
  *   tsx scripts/ci-runner/trace-honest.ts --selftest
+ *
+ * AS A GATE (check:ci-gate-paths-honest, PLAN-ciquick-cpu.md W3.3). Locally `--quick --mode trace` judges the gates a push changed against the push base, after `--selftest`, whose planted-defect controls no other gate runs. In CI the quality-i18n step installs strace, builds the CLI and passes `--base origin/${GITHUB_BASE_REF:-main}`, since a workflow checkout is detached and no push base resolves from a branch; that lane checks out full history, which the merge-base needs. The full rotation is `--rotation auto --mode both --sparse-top 10`; it runs weekly as the `trace-rotation` job of .github/workflows/ci.yml (the scheduled run, and a dispatch on main), since the drift workflow the plan named was retired (24c9f6ba16) and one 15-minute lane cannot hold the union of setups a third of the estate needs.
+ *
+ * ---- gate ----
+ * id: check:ci-gate-paths-honest
+ * step: Gate paths are honest
+ * run: npx tsx scripts/ci-runner/trace-honest.ts --selftest && npx tsx scripts/ci-runner/trace-honest.ts --quick --mode trace
+ * lane: quality-i18n
+ * needs: node
+ * emit: false
+ * blocker: BLOCKER: the step installs strace, builds the CLI and passes a --base derived from GITHUB_BASE_REF before the gate runs; an emitted step carries one command line, so it would run with no strace and no base and refuse every push.
+ * why: carry is sound only while a gate's declared inputs name everything it reads; a glob that misses one input keeps a green across a change to that input.
+ * ---- end gate ----
  */
-import { spawn, spawnSync } from 'node:child_process';
+import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { policyPath } from '../lib/policy-paths.js';
-import { CARRY_EXEMPT_REL, exemptIdsOf, GLOBAL_INPUTS, matchGlob } from './input-hash.js';
+import { shared as runRoot } from '../lib/runtmp.js';
+import { LEASE_HELD_ENV, spawnWatched } from './exec.js';
+import { GateCores, gateCoresSelftest } from './gate-cores.js';
+import { catBlobs, gainedImports, makeNewImports } from './import-drift.js';
+import { CARRY_EXEMPT_REL, exemptIdsOf, matchGlob } from './input-hash.js';
+import { openLease, type RunnerLease } from './lease-client.js';
 import {
   attribute,
+  DEFAULT_MAX_LOG_MB,
+  installEntrySignals,
   LOCK_REL,
-  type LockEntry,
+  liveGroupCount,
+  logCapCases,
+  moduleCacheRefusal,
   needsClosure,
+  pidRunning,
   REPO_ROOT,
   type RepoView,
   repoView,
+  type TraceRun,
+  tempDisposalCases,
   traceCommand,
   traceRefusal,
-  uncoveredBuildOutput,
+  trackLiveGroup,
+  waitPidGone,
+  writeStraceStub,
 } from './path-trace.js';
 import { leafClosure, resolvePushBase } from './quick-select.js';
+import {
+  BUILD_PRODUCERS,
+  declaredGlobs,
+  type Finding,
+  fixFor,
+  globDeclared,
+  isDeclared,
+  type LockEntry,
+  traceFindings,
+} from './trace-judge.js';
+import { TRACE_LEDGER } from './trace-ledger.js';
+import {
+  type Fingerprint,
+  fingerprint,
+  foldReceipts,
+  judgeKey,
+  RECEIPT_VERSION,
+  type Receipt,
+  readCommit,
+  receiptsPath,
+  straceVersion,
+  validity,
+} from './trace-receipt.js';
 
 /** Read-only toolchain caches the sparse directory links rather than copies (quick-clone.ts LINKED_CACHES). */
 const LINKED_CACHES = ['.ci/cache/toolchain', '.ci/cache/bin', '.venv'];
 const DURATIONS_REL = '.ci/cache/gate-durations.json';
 const UNPRICED_MS = 60_000;
-/** Code-unit order, spelled out so the sort is not a locale question. */
-const byteOrder = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
-
-export interface Finding {
-  id: string;
-  mode: 'trace' | 'sparse';
-  what: string;
-  fix: string;
-}
-
-// ---------------------------------------------------------------------------
-// pure judgement
-// ---------------------------------------------------------------------------
-
-/** The globs a gate's hash already covers: its paths plus the global inputs. */
-export function declaredGlobs(entry: LockEntry): string[] {
-  return [...(entry.paths ?? []), ...GLOBAL_INPUTS];
-}
-
-/** Whether a tracked path is a declared input: matched by a glob, or a file of the gate's leaf closure. */
-export function isDeclared(
-  p: string,
-  globs: readonly string[],
-  leafFiles: ReadonlySet<string>
-): boolean {
-  return leafFiles.has(p) || globs.some((g) => matchGlob(g, p));
-}
-
 /**
- * Whether one declared glob reaches every NEW direct child of `dir` ('' the root) a listing would see: a new file, and a new subdirectory, whose names hash moves only through a file inside it. `D/**` reaches both; `D/*` reaches the file and misses the subdirectory, so it does not declare the listing.
+ * The default wall budget of a `--quick` trace pass, seconds. The gate is `slow` with a 900 s budgetS, which is also its kill timer while it is unmeasured (gate-timeout.ts), so the pass stops starting traces and cuts the running ones at 600 s, leaving the build, the selection and the report room inside that timer. A gate the pass did not finish is a named failure, never a pass. `--budget-s 0` lifts it.
  */
-export function listingDeclared(dir: string, globs: readonly string[]): boolean {
-  const base = dir === '' ? '' : `${dir}/`;
-  const file = `${base}zz-trace-honest-probe`;
-  const nested = `${base}zz-trace-honest-probe/zz-trace-honest-probe`;
-  return globs.some((g) => matchGlob(g, file) && matchGlob(g, nested));
-}
+export const QUICK_BUDGET_S = 600;
 
-/**
- * Whether a declared glob reaches every path a traced glob `g` reaches: the same glob, `**`, a `D/**` above it, or, for a `g` with no `**`, a declared glob matching `g` read as a literal path (a `*` in `g` stands for any one segment piece, which only a wildcard in the declared glob can match). A `g` holding `**` is never covered by a one-level `*`, which is what the literal reading alone would get wrong.
- */
-export function globDeclared(g: string, globs: readonly string[]): boolean {
-  return globs.some(
-    (d) =>
-      d === g ||
-      d === '**' ||
-      (d.endsWith('/**') && g.startsWith(d.slice(0, -2))) ||
-      (!g.includes('**') && matchGlob(d, g))
-  );
-}
-
-function fixFor(entry: LockEntry): string {
-  return entry.pathsOrigin === 'traced'
-    ? `re-trace it: npx tsx scripts/ci-runner/path-trace.ts --gate ${entry.id} --write`
-    : `widen the declared paths of ${entry.id} in scripts/ci-runner/manifest.ts to cover it (then npm run gen:gates-lock), or replace them with a trace: drop its paths and run npx tsx scripts/ci-runner/path-trace.ts --gate ${entry.id} --write`;
-}
-
-/** The honesty findings of one traced run. */
-export function traceFindings(
-  entry: LockEntry,
-  attr: ReturnType<typeof attribute>,
-  exit: number,
-  leafFiles: ReadonlySet<string>,
-  /** Every node the gate reaches through needs (path-trace.ts needsClosure); defaults to its direct needs. */
-  closure: ReadonlySet<string> = new Set(entry.needs ?? [])
-): Finding[] {
-  const out: Finding[] = [];
-  const fix = fixFor(entry);
-  const add = (what: string, f = fix): void => {
-    out.push({ id: entry.id, mode: 'trace', what, fix: f });
-  };
-  if (exit !== 0) {
-    add(
-      `exited ${exit} under the trace, so its read set cannot be vouched for`,
-      `make it green in this tree first: ${entry.run}`
-    );
-  }
-  // path-trace collects every unpinned history read (F2 B5); the first few name the class, the count says the rest exists.
-  const history = attr.gitHistory;
-  for (const e of history.slice(0, 5))
-    add(
-      `reads git history no named ref pins (${e}); a gate whose verdict moves with history cannot declare paths`,
-      `drop its paths (it hashes the whole tree then) or add it to ${CARRY_EXEMPT_REL} with the reason`
-    );
-  if (history.length > 5) add(`and ${history.length - 5} more unpinned history read(s)`);
-  // F2 B5: a history read pinned to named refs is honest once `refs` declares each one, since input-hash.ts hashes the sha each resolves to.
-  const refs = new Set(entry.refs ?? []);
-  for (const r of attr.gitRefs ?? [])
-    if (!refs.has(r))
-      add(
-        `reads git history at ref ${r}, and refs does not declare it, so the ref can move with no input hash moving`,
-        `declare refs: [${JSON.stringify(r)}] on ${entry.id} (re-trace it: npx tsx scripts/ci-runner/path-trace.ts --gate ${entry.id} --write)`
-      );
-  for (const e of attr.gitIndex)
-    add(
-      `enumerates the tracked file list through the git index (${e}), so a new file anywhere can change its verdict`,
-      `drop its paths, so it hashes the whole tree`
-    );
-  // A name-only ls-files scan is honest once the gate declares the names it folds to: the whole name set, or its pathspec globs (F2 B3). A hand-built attribution with scans and no folded globs reads as the whole set.
-  const names = entry.names ?? [];
-  const scanned = attr.gitNameGlobs ?? ((attr.gitNames ?? []).length > 0 ? ['**'] : []);
-  const missingNames = scanned.filter((g) => !globDeclared(g, names));
-  if (missingNames.length > 0)
-    for (const e of (attr.gitNames ?? []).length > 0 ? (attr.gitNames ?? []) : ['git ls-files'])
-      add(
-        `reads the tracked name set through the git index (${e}), and names: [${missingNames.map((g) => `'${g}'`).join(', ')}] is not declared`,
-        `declare names: [${missingNames.map((g) => `'${g}'`).join(', ')}] on ${entry.id} (re-trace it: npx tsx scripts/ci-runner/path-trace.ts --gate ${entry.id} --write)`
-      );
-  // F2 B3/B4: what a narrowed `ls-files -s` or a `git diff <file>` reads through git is content, and the declared paths must reach it.
-  for (const g of attr.gitContentGlobs ?? [])
-    if (!globDeclared(g, declaredGlobs(entry)))
-      add(`reads what ${g} holds through git, outside its paths`);
-  for (const peer of attr.network ?? [])
-    add(
-      `connects to ${peer}, so its verdict can move with nothing in the tree moving`,
-      `drop its paths, lists and names, or add it to ${CARRY_EXEMPT_REL} with the reason`
-    );
-  for (const c of attr.cacheState)
-    add(
-      `reads untracked cache state (${c}), so its verdict can move with no tracked input moving`,
-      `drop its paths, or add it to ${CARRY_EXEMPT_REL} with the reason`
-    );
-  // Each build-output read needs ITS producer among the gate's needs: an unrelated edge covers nothing.
-  for (const b of uncoveredBuildOutput(attr.buildOutput, closure))
-    add(
-      `reads untracked build output ${b} with no needs edge naming its producer, so no input hash moves when that output does`,
-      `add the producer to the needs of ${entry.id} in scripts/ci-runner/manifest.ts`
-    );
-  const globs = declaredGlobs(entry);
-  const reads = [...attr.reads].filter((p) => !isDeclared(p, globs, leafFiles)).sort(byteOrder);
-  const shown = reads.slice(0, 20);
-  for (const p of shown) add(`reads ${p}, outside its paths`);
-  if (reads.length > shown.length)
-    add(`and ${reads.length - shown.length} more undeclared read(s)`);
-  // A listing is declared by `lists` naming the directory, or by a paths or names glob reaching a new child of it.
-  const lists = new Set(entry.lists ?? []);
-  for (const d of [...attr.listed].sort(byteOrder)) {
-    if (!lists.has(d) && !listingDeclared(d, [...globs, ...names])) {
-      const shown = d === '' ? 'the repository root' : `${d}/`;
-      add(
-        `lists ${shown} (or looks up a name there that does not exist), so a new file there changes what it sees, and neither lists nor a declared glob covers it`,
-        `${fixFor(entry)}; or add ${JSON.stringify(d)} to its lists`
-      );
-    }
-  }
-  for (const g of [...attr.gitlinkReads].sort(byteOrder)) {
-    if (!globs.some((x) => x === g || x === `${g}/**`))
-      add(`reads inside submodule ${g}, and neither ${g} nor ${g}/** is declared`);
-  }
-  return out;
+/** The timeout one trace may run under: its own limit, cut to what is left of the pass's budget. Undefined when the budget is spent and the trace must not start; `deadline` Infinity is no budget. */
+export function budgetedTimeoutS(
+  timeoutS: number,
+  deadline: number,
+  now: number
+): number | undefined {
+  if (deadline === Number.POSITIVE_INFINITY) return timeoutS;
+  const left = (deadline - now) / 1000;
+  return left <= 0 ? undefined : Math.min(timeoutS, left);
 }
 
 /** Bucket `index` (1-based) of `of`: the ids dealt longest first onto the lightest bucket, so every bucket costs about the same. */
@@ -251,6 +168,168 @@ export function touchedCandidates(
   return out;
 }
 
+/** What `--quick` judges, and how many traced gates' drift since their own trace it left for `--full`. */
+export interface QuickSelection {
+  selected: Array<{ id: string; why: string }>;
+  /** Traced gates whose drift was read against the run's base, not since their own trace tree (0 under `full`). */
+  sinceBase: number;
+  /** Gates holding a valid receipt whose drift was read since the commit their receipt was traced at (0 under `full`). */
+  sinceReceipt: number;
+  /** Touched gates dropped because their trace receipt still matches (always empty under `full`). */
+  judged: string[];
+}
+
+/** Splits the touched half into the gates still to judge and the ones whose trace receipt (trace-receipt.ts `validity`) still matches their lock entry, leaf closure and the judge `judge`. quickSelection asks about every candidate: `judged` counts the touched ones, `readAt` holds each valid receipt's commit. */
+export function dropReceipted<T extends { id: string }>(
+  touched: readonly T[],
+  receipts: ReadonlyMap<string, Receipt>,
+  byId: ReadonlyMap<string, LockEntry>,
+  fingerprintOf: (e: LockEntry) => Fingerprint,
+  judge: string
+): { kept: T[]; judged: string[]; readAt: Map<string, string> } {
+  const ids = new Set(touched.map((t) => t.id));
+  const mine = new Map([...receipts].filter(([id]) => ids.has(id)));
+  const valid = new Set(validity(mine, byId, fingerprintOf, judge).valid);
+  return {
+    kept: touched.filter((t) => !valid.has(t.id)),
+    judged: touched.filter((t) => valid.has(t.id)).map((t) => t.id),
+    readAt: new Map(
+      [...mine].flatMap(([id, r]): [string, string][] =>
+        valid.has(id) && r.readAt !== undefined ? [[id, r.readAt]] : []
+      )
+    ),
+  };
+}
+
+/** May a trace issue a receipt: no finding, exit 0, a whole log (not capped), a closure inside the walk cap, and the lock entry and leaf closure unchanged across the trace (trace-receipt.ts seed's rules). */
+export function cleanTrace(
+  findings: number,
+  run: { exit: number; capped: boolean },
+  before: Fingerprint,
+  after: Fingerprint
+): boolean {
+  return (
+    findings === 0 &&
+    run.exit === 0 &&
+    !run.capped &&
+    !before.capped &&
+    !after.capped &&
+    before.entry === after.entry &&
+    before.closure === after.closure
+  );
+}
+
+/** Appends a trace receipt for every gate this run traced clean, unless the judge moved while the traces ran (a changed judge vouches for none of them). A write that fails is a warning: the next run judges those gates again. */
+export function writeCleanReceipts(
+  file: string,
+  root: string,
+  clean: ReadonlyArray<{ id: string; fp: Fingerprint; wallS: number }>,
+  judge: string,
+  judgeNow: () => string,
+  /** `readCommit` taken before the first trace; recorded only when it still answers the same now. */
+  readBefore?: string
+): number {
+  try {
+    if (judgeNow() !== judge) {
+      console.error(
+        'trace-honest: WARNING the trace judge changed while the traces ran, so no trace receipt is written'
+      );
+      return 0;
+    }
+    const head = git(root, ['rev-parse', 'HEAD'])?.trim() ?? '';
+    const at = new Date().toISOString();
+    const readAt =
+      readBefore !== undefined && readCommit(root) === readBefore ? readBefore : undefined;
+    const rows = clean.map((c) => {
+      const r: Receipt = {
+        v: RECEIPT_VERSION,
+        gate: c.id,
+        judge,
+        entry: c.fp.entry,
+        closure: c.fp.closure,
+        files: c.fp.files,
+        head,
+        at,
+        cpuS: null,
+        wallS: c.wallS,
+        ...(readAt === undefined ? {} : { readAt }),
+      };
+      return `${JSON.stringify(r)}\n`;
+    });
+    // tree-write: safe appends receipt rows to the receipts file under the git common dir (trace-receipt.ts receiptsPath), not the work tree
+    fs.appendFileSync(file, rows.join(''));
+    return rows.length;
+  } catch (err) {
+    console.error(
+      `trace-honest: WARNING no trace receipt was written (${(err as Error).message}); the next run judges these gates again`
+    );
+    return 0;
+  }
+}
+
+/**
+ * The `--quick` selection. The touched half is touchedCandidates. The drift half (import-drift.ts) reads, by default, only the imports THIS change added to a gate's declared modules: it diffs from `base`, the run's merge base, not from each gate's ledger tree. An import gained in an EARLIER change was that change's run to catch, and `full` (`--quick --full`) reads it again since each trace. Read since the ledger trees, one runner file changed on 2026-12-08 re-traced 79 gates whose declared globs it did not even need to touch, check:ci-account-server among them, and the gate was still running at 29 minutes (#4580b320).
+ *
+ * A gate dropped on its receipt is read since the commit that receipt was traced at (`readAt`): an import its modules held then was under the trace that found it clean. Read since the push base instead, 18,086 changed files back, 121 gates holding a valid receipt were traced again on every run, one of them for 720 s of a 600 s budget (2026-12-23). An import gained after the receipt still selects the gate. A receipt with no `readAt`, or one whose commit this clone does not hold, is read since the base.
+ */
+export function quickSelection(
+  candidates: readonly LockEntry[],
+  baseLock: ReadonlyMap<string, LockEntry>,
+  changed: ReadonlySet<string>,
+  leafFilesOf: (e: LockEntry) => ReadonlySet<string>,
+  ledger: Readonly<Record<string, { tree: string; verdict: string } | undefined>>,
+  gainedOf: (
+    rows: ReadonlyArray<{ e: LockEntry; tree: string }>
+  ) => ReadonlyMap<string, readonly string[] | null>,
+  base: string,
+  full: boolean,
+  /** The already-judged split of the touched half (dropReceipted); never applied under `full`. */
+  drop?: (touched: Array<{ id: string; why: string }>) => {
+    kept: Array<{ id: string; why: string }>;
+    judged: string[];
+    readAt: ReadonlyMap<string, string>;
+  }
+): QuickSelection {
+  const touched = touchedCandidates(candidates, baseLock, changed, leafFilesOf);
+  // The untouched gates are asked about too: one that holds a valid receipt is read since that receipt, as a dropped one is.
+  const hit = new Set(touched.map((x) => x.id));
+  const still = candidates.filter((e) => !hit.has(e.id)).map(({ id }) => ({ id, why: '' }));
+  const split = !full && drop !== undefined ? drop([...touched, ...still]) : undefined;
+  const selected = split === undefined ? touched : split.kept.filter((x) => hit.has(x.id));
+  // A dropped gate stays open to the drift half: its receipt does not cover its declared modules.
+  const have = new Set(selected.map((x) => x.id));
+  const rows = candidates.flatMap((e) => {
+    const row = ledger[e.id];
+    if (have.has(e.id) || e.pathsOrigin !== 'traced' || row?.verdict !== 'paths') return [];
+    return [{ e, tree: full ? row.tree : (split?.readAt.get(e.id) ?? base) }];
+  });
+  const gained = new Map(gainedOf(rows));
+  // Null is a commit this clone does not hold: unknown, never "no import gained". The base is one it does hold.
+  const lost = rows.filter(
+    (r) => !full && r.tree !== base && (gained.get(r.e.id) ?? null) === null
+  );
+  if (lost.length > 0) {
+    for (const r of lost) r.tree = base;
+    for (const [id, g] of gainedOf(lost)) gained.set(id, g);
+  }
+  for (const { e, tree } of rows) {
+    const g = gained.get(e.id);
+    if (g !== null && g !== undefined && g.length > 0)
+      selected.push({
+        id: e.id,
+        why: `its declared modules gained ${g.length} import(s) outside its paths since ${full ? 'its trace' : tree === base ? 'the base' : 'its receipt'} (${g.slice(0, 2).join(', ')})`,
+      });
+  }
+  // A dropped gate the drift half took back is judged in this run, so it is not counted as already judged.
+  const chosen = new Set(selected.map((x) => x.id));
+  return {
+    selected,
+    sinceBase: full ? 0 : rows.filter((r) => r.tree === base).length,
+    sinceReceipt: full ? 0 : rows.filter((r) => r.tree !== base).length,
+    judged: (split?.judged ?? []).filter((id) => hit.has(id) && !chosen.has(id)),
+  };
+}
+
 // ---------------------------------------------------------------------------
 // running
 // ---------------------------------------------------------------------------
@@ -263,17 +342,20 @@ function git(root: string, args: readonly string[]): string | undefined {
 function runPlain(
   cmd: string,
   cwd: string,
-  timeoutS: number
+  timeoutS: number,
+  env: NodeJS.ProcessEnv = process.env
 ): Promise<{ exit: number; tail: string }> {
   return new Promise((resolve) => {
     const chunks: string[] = [];
-    const child = spawn('bash', ['-c', cmd], {
+    // Its own group (the timeout and the signal handler kill it whole), with the runner-death watch: a SIGKILLed trace-honest runs no handler, and the gate would otherwise outlive it.
+    const child = spawnWatched('bash', ['-c', cmd], {
       cwd,
+      env,
       stdio: ['ignore', 'pipe', 'pipe'],
-      detached: true,
     });
-    child.stdout.on('data', (d) => chunks.push(String(d)));
-    child.stderr.on('data', (d) => chunks.push(String(d)));
+    child.stdout?.on('data', (d) => chunks.push(String(d)));
+    child.stderr?.on('data', (d) => chunks.push(String(d)));
+    const untrack = trackLiveGroup(child.pid);
     let timedOut = false;
     const timer = setTimeout(() => {
       timedOut = true;
@@ -285,13 +367,117 @@ function runPlain(
     }, timeoutS * 1000);
     child.on('exit', (code, signal) => {
       clearTimeout(timer);
+      untrack();
       resolve({
         exit: timedOut ? 124 : (code ?? (signal ? 128 : 1)),
         tail: chunks.join('').split('\n').slice(-12).join('\n'),
       });
     });
-    child.on('error', () => resolve({ exit: 127, tail: 'spawn failed' }));
+    child.on('error', () => {
+      // A pid assigned before the error must not stay registered: a later signal would kill -pid, a group that may have been reused.
+      clearTimeout(timer);
+      untrack();
+      resolve({ exit: 127, tail: 'spawn failed' });
+    });
   });
+}
+
+/** Runs a gate under its core grant: the grant's environment (the width every gate is told) is the one the child sees. */
+function runGate(
+  cmd: string,
+  cwd: string,
+  timeoutS: number,
+  grant: { env: NodeJS.ProcessEnv }
+): Promise<{ exit: number; tail: string }> {
+  return runPlain(cmd, cwd, timeoutS, grant.env);
+}
+
+/** The options one traced gate runs under: the grant's environment, never the launcher's own. */
+export function traceOptionsFor(
+  id: string,
+  args: { timeoutS: number; maxLogMb: number },
+  grant: { env: NodeJS.ProcessEnv }
+): { timeoutS: number; label: string; env: NodeJS.ProcessEnv; maxLogMb: number } {
+  return { timeoutS: args.timeoutS, label: id, env: grant.env, maxLogMb: args.maxLogMb };
+}
+
+/** Removes a sparse tree and then hands the grant back: a removal that throws must not keep the tokens held, since the next take would wait on them with no deadline. */
+export async function finishSparse(
+  dir: string | undefined,
+  remove: (dir: string) => void,
+  give: () => Promise<void>
+): Promise<void> {
+  try {
+    if (dir !== undefined) remove(dir);
+  } finally {
+    await give();
+  }
+}
+
+/** The finding for a trace the log limit killed: its read set is partial, so it is never a pass and says how to proceed. */
+export function capFindings(
+  id: string,
+  run: Pick<TraceRun, 'capped' | 'logBytes'>,
+  maxLogMb: number
+): Finding[] {
+  if (!run.capped) return [];
+  return [
+    {
+      id,
+      mode: 'trace',
+      what: `trace-log-cap: strace logs passed ${maxLogMb} MB (${Math.round(run.logBytes / 1048576)} MB written) and the trace was killed, so its read set is partial`,
+      fix: `split the gate or raise --max-log-mb (now ${maxLogMb})`,
+    },
+  ];
+}
+
+/** Free bytes on the filesystem holding `dir` (fs.statfsSync). `TRACE_HONEST_FREE_BYTES` replaces the reading, a seam for the selftest so its controls never depend on the host's real free space. */
+function freeBytes(dir: string): number {
+  const fake = process.env.TRACE_HONEST_FREE_BYTES;
+  if (fake !== undefined && /^\d+$/.test(fake)) return Number(fake);
+  const st = fs.statfsSync(dir);
+  return Number(st.bavail) * Number(st.bsize);
+}
+
+const GIB = 1024 ** 3;
+
+/** What one trace needs free before it starts: its log limit per parallel job, and 20 GiB beside them (D4). */
+export function requiredFreeBytes(jobs: number, maxLogMb: number): number {
+  return jobs * maxLogMb * 1024 * 1024 + 20 * GIB;
+}
+
+/**
+ * Fits the parallel width to the disk: the most jobs (down to 1) whose logs plus the 20 GiB headroom fit `free`. `fits` is false when even one job does not, and `need` is then the one-job requirement, so the caller refuses at once instead of polling.
+ */
+export function fitJobs(
+  free: number,
+  jobs: number,
+  maxLogMb: number
+): { jobs: number; fits: boolean; need: number } {
+  for (let j = Math.max(1, jobs); j >= 1; j--) {
+    const need = requiredFreeBytes(j, maxLogMb);
+    if (free >= need) return { jobs: j, fits: true, need };
+  }
+  return { jobs: 1, fits: false, need: requiredFreeBytes(1, maxLogMb) };
+}
+
+/**
+ * Waits until `need` bytes are free on the log filesystem, polling, and gives up after `maxWaitMs` (10 minutes). `statfs` and `pollMs` are seams for the selftest.
+ */
+export async function waitForFreeSpace(
+  dir: string,
+  need: number,
+  opts: { statfs?: (dir: string) => number; pollMs?: number; maxWaitMs?: number } = {}
+): Promise<{ ok: boolean; free: number; waitedMs: number }> {
+  const statfs = opts.statfs ?? freeBytes;
+  const started = Date.now();
+  for (;;) {
+    const free = statfs(dir);
+    const waitedMs = Date.now() - started;
+    if (free >= need) return { ok: true, free, waitedMs };
+    if (waitedMs >= (opts.maxWaitMs ?? 600_000)) return { ok: false, free, waitedMs };
+    await new Promise((r) => setTimeout(r, opts.pollMs ?? 15_000));
+  }
 }
 
 /** Every `node_modules` directory of the tree, outside other `node_modules`, to depth 4. */
@@ -350,7 +536,7 @@ export function buildSparse(
   entry: LockEntry,
   leafFiles: ReadonlySet<string>
 ): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-honest-sparse-'));
+  const dir = fs.mkdtempSync(path.join(runRoot('trace-honest-'), 'sparse-'));
   try {
     return fillSparse(dir, view, entry, leafFiles);
   } catch (err) {
@@ -372,6 +558,7 @@ function fillSparse(
   const copyReal = (rel: string): void => {
     const dst = path.join(dir, rel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
+    // tree-write: safe copies a real file into dst under `dir`, the throwaway sparse tree this function builds, never the work tree
     const r = spawnSync('cp', ['-a', '--reflink=auto', path.join(view.root, rel), dst]);
     if (r.status !== 0) throw new Error(`cp ${rel} failed: ${r.stderr}`);
   };
@@ -382,6 +569,7 @@ function fillSparse(
     const src = path.join(view.root, rel);
     // A reflink copy is its own inode: a gate rewriting a file in place cannot reach the real one. Tried first, and only where the filesystem has reflinks.
     if (reflinkWorks !== false) {
+      // tree-write: safe reflink copy into dst under `dir`, the throwaway sparse tree
       const r = spawnSync('cp', ['-a', '--reflink=always', src, dst]);
       if (r.status === 0) {
         reflinkWorks = true;
@@ -395,6 +583,7 @@ function fillSparse(
       );
     }
     // No reflinks (ext4): a hard link keeps the sparse tree fast, but shares the inode, so the run is guarded (see verifyLinked).
+    // tree-write: safe hard-link copy into dst under `dir`, the throwaway sparse tree; verifyLinked guards the shared inode
     const r = spawnSync('cp', ['-al', src, dst]);
     if (r.status !== 0) throw new Error(`cp -al ${rel} failed: ${r.stderr}`);
     hardLinked.push(rel);
@@ -663,9 +852,22 @@ function removeSparse(dir: string): void {
     );
 }
 
+/** Which runs touch the trace receipts: a run that traces and names no gate writes them (a named run is the seed's), and only `--quick --mode trace` without `--full` drops a receipted gate (a receipt vouches for no sparse verdict). */
+export function receiptUse(a: Pick<Args, 'quick' | 'full' | 'mode' | 'gates'>): {
+  write: boolean;
+  drop: boolean;
+} {
+  const write = a.mode !== 'sparse' && a.gates.length === 0;
+  return { write, drop: write && a.quick && !a.full && a.mode === 'trace' };
+}
+
 interface Args {
   mode: 'trace' | 'sparse' | 'both';
   quick: boolean;
+  /** `--full`: in `--quick`, read each traced gate's import drift since its own ledger tree, not only the imports this change added. */
+  full: boolean;
+  /** `--budget-s`: the wall budget of the whole trace pass, seconds; 0 is none. A gate not traced inside it is a named failure. */
+  budgetS: number;
   base?: string;
   rotation?: string;
   gates: string[];
@@ -673,6 +875,8 @@ interface Args {
   jobs: number;
   root: string;
   timeoutS: number;
+  /** `--max-log-mb`: the size limit on one trace's strace logs, MB (D4). */
+  maxLogMb: number;
   selftest: boolean;
   /** Print the selection, one `<id>\t<why>` per line, and exit without running anything. */
   list: boolean;
@@ -689,10 +893,10 @@ function count(flag: string, text: string, min: number): number {
 }
 
 /** A finite number of at least `min`, fractions allowed: a NaN or an infinity would arm no timer or one that never fires. */
-function seconds(flag: string, text: string, min: number): number {
+function seconds(flag: string, text: string, min: number, unit = 'seconds'): number {
   const n = Number(text);
   if (text.trim() === '' || !Number.isFinite(n) || n < min)
-    throw new Error(`${flag} takes a number of seconds >= ${min}, got ${text}`);
+    throw new Error(`${flag} takes a number of ${unit} >= ${min}, got ${text}`);
   return n;
 }
 
@@ -700,11 +904,14 @@ function parseArgs(argv: string[]): Args {
   const a: Args = {
     mode: 'trace',
     quick: false,
+    full: false,
+    budgetS: -1,
     gates: [],
     sparseTop: 10,
     jobs: Math.max(1, Math.floor(os.cpus().length / 4)),
     root: REPO_ROOT,
     timeoutS: 1800,
+    maxLogMb: DEFAULT_MAX_LOG_MB,
     selftest: false,
     list: false,
   };
@@ -721,6 +928,8 @@ function parseArgs(argv: string[]): Args {
         throw new Error(`--mode takes trace, sparse or both, got ${m}`);
       a.mode = m;
     } else if (t === '--quick') a.quick = true;
+    else if (t === '--full') a.full = true;
+    else if (t === '--budget-s') a.budgetS = seconds(t, val(), 0);
     else if (t === '--base') a.base = val();
     else if (t === '--rotation') a.rotation = val();
     else if (t === '--gate') a.gates.push(val());
@@ -728,11 +937,14 @@ function parseArgs(argv: string[]): Args {
     else if (t === '--jobs') a.jobs = count(t, val(), 1);
     else if (t === '--root') a.root = path.resolve(val());
     else if (t === '--timeout-s') a.timeoutS = seconds(t, val(), 1);
+    else if (t === '--max-log-mb') a.maxLogMb = seconds(t, val(), 1, 'MB');
     else if (t === '--selftest') a.selftest = true;
     else if (t === '--list') a.list = true;
     else if (t === '--origin') a.origin = val();
     else throw new Error(`unknown argument ${t}`);
   }
+  if (a.full && !a.quick) throw new Error('--full widens --quick and means nothing without it');
+  if (a.budgetS < 0) a.budgetS = a.quick ? QUICK_BUDGET_S : 0;
   return a;
 }
 
@@ -746,21 +958,169 @@ function costOf(root: string): (id: string) => number {
   return (id) => d[id]?.ewma ?? UNPRICED_MS;
 }
 
-async function pool<T>(
-  items: readonly T[],
-  jobs: number,
-  fn: (t: T) => Promise<void>
-): Promise<void> {
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.max(1, jobs) }, async () => {
-      while (next < items.length) await fn(items[next++]);
-    })
-  );
+/**
+ * The cost a rotation deals by: each gate's traced seconds in the TRACKED trace ledger. NOT the gate-durations cache: that file is rewritten by every ci:quick run on the machine, so `--rotation 1/3` and `--rotation 3/3` taken an hour apart dealt from different costs and overlapped, while gates fell between them (2026-11-29: check:ci-guard-mutations sat in bucket 1 and bucket 3 of one tree). From the ledger, one tree always gives the same three buckets.
+ */
+export function ledgerCost(
+  ledger: Readonly<Record<string, { seconds?: number }>>
+): (id: string) => number {
+  return (id) => {
+    const s = ledger[id]?.seconds;
+    return typeof s === 'number' && Number.isFinite(s) && s > 0 ? s * 1000 : UNPRICED_MS;
+  };
 }
 
+/**
+ * The claims one trace takes on the shared checkout. Every trace runs in the real tree, so two gates the runner keeps apart must be kept apart here too: `mutex` is an exclusive claim and `reads` a shared one (the pool.ts isolation contract). A gate that declares a tree write (`writesTree`, or an exclusive `tree:` claim) traces ALONE, since what it writes mid-run lands in every concurrent trace: as build output in its attribution, or as files another gate's runner collects. Measured 2026-11-29 (PR-TASK 79b7e92e): check:test-cli was red under the trace beside check:ci-guard-mutations, whose sandbox sits inside packages/cli, and green run alone; check:ci-account-raw-keys read 95 undeclared files beside check:ci-test-account-web (both `mutex: ['account-vitest']`) and 35 declared ones alone.
+ */
+export interface TraceClaims {
+  alone: boolean;
+  exclusive: readonly string[];
+  shared: readonly string[];
+}
+
+export function traceClaims(e: LockEntry): TraceClaims {
+  const exclusive = Array.isArray(e.mutex) ? e.mutex : [];
+  const shared = Array.isArray(e.reads) ? (e.reads as unknown[]).map(String) : [];
+  const alone =
+    (typeof e.writesTree === 'string' && e.writesTree !== '') ||
+    exclusive.some((m) => m.startsWith('tree:'));
+  return { alone, exclusive, shared };
+}
+
+/** Whether `c` may start beside the traces in `running`: nothing starts beside an alone trace, an alone trace starts only on an idle tree, and otherwise an exclusive claim conflicts with any claim on the same resource. */
+export function mayStart(c: TraceClaims, running: readonly TraceClaims[]): boolean {
+  if (running.length === 0) return true;
+  if (c.alone || running.some((r) => r.alone)) return false;
+  const conflicts = (a: TraceClaims, b: TraceClaims): boolean =>
+    a.exclusive.some((x) => b.exclusive.includes(x) || b.shared.includes(x));
+  return running.every((r) => !conflicts(c, r) && !conflicts(r, c));
+}
+
+/**
+ * The indices of `pending` to start now, in order, given the traces running and the free slots. A pending item that conflicts is skipped and a later one may start, except an ALONE item: once one is next in line, nothing after it is admitted, so the tree drains for it and it cannot starve behind a stream of small traces.
+ */
+export function startable(
+  pending: readonly TraceClaims[],
+  running: readonly TraceClaims[],
+  slots: number
+): number[] {
+  const out: number[] = [];
+  const now = [...running];
+  for (let i = 0; i < pending.length && out.length < slots; i++) {
+    const c = pending[i];
+    if (mayStart(c, now)) {
+      out.push(i);
+      now.push(c);
+      if (c.alone) break;
+    } else if (c.alone) break;
+  }
+  return out;
+}
+
+/** A pool of `jobs` workers that starts an item only when its claims allow it (startable), so the traces of conflicting gates never overlap. */
+export async function claimPool<T>(
+  items: readonly T[],
+  jobs: number,
+  claimsOf: (t: T) => TraceClaims,
+  fn: (t: T) => Promise<void>
+): Promise<void> {
+  const pending = [...items];
+  const running = new Map<T, TraceClaims>();
+  await new Promise<void>((resolve, reject) => {
+    let failed = false;
+    const pump = (): void => {
+      if (failed) return;
+      if (pending.length === 0 && running.size === 0) {
+        resolve();
+        return;
+      }
+      const picks = startable(
+        pending.map(claimsOf),
+        [...running.values()],
+        Math.max(1, jobs) - running.size
+      );
+      // Spliced from the highest index down, so the earlier indices stay valid.
+      const started = picks.map((i) => pending[i]);
+      for (const i of [...picks].reverse()) pending.splice(i, 1);
+      for (const t of started) {
+        running.set(t, claimsOf(t));
+        fn(t).then(
+          () => {
+            running.delete(t);
+            pump();
+          },
+          (err: unknown) => {
+            failed = true;
+            reject(err);
+          }
+        );
+      }
+      if (running.size === 0 && pending.length > 0) {
+        failed = true;
+        reject(new Error('claimPool: nothing running and nothing startable; the claims deadlock'));
+      }
+    };
+    pump();
+  });
+}
+
+/** This gate's own lock id: its needs closure is what the run that invokes it has built. */
+export const SELF_ID = 'check:ci-gate-paths-honest';
+
+/** One producer a selected gate needs and this run cannot vouch was built for it. */
+export interface MissingProducer {
+  node: string;
+  what: string;
+  fix: string;
+}
+
+/**
+ * The producers in a gate's needs closure that this trace cannot stand on: one outside `ownClosure` (the run that invokes this gate builds only its own needs, so nothing built it), or one whose output is absent from the tree. A trace without its build output is red, or reads elsewhere (a missed lookup of the output climbs to a listing of its parent), for want of setup rather than for anything the gate declares, so it is reported as untraced, never judged and never passed. Measured 2026-11-29 (PR-TASK 79b7e92e): nine gates needing build:www were red under the trace in a tree with no packages/www/dist, each also reporting a listing of packages/www/ that was only the missed lookup.
+ */
+export function missingProducers(
+  gateClosure: ReadonlySet<string>,
+  ownClosure: ReadonlySet<string>,
+  outputPresent: (node: string) => boolean
+): MissingProducer[] {
+  const out: MissingProducer[] = [];
+  for (const node of [...gateClosure].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))) {
+    if (!ownClosure.has(node))
+      out.push({
+        node,
+        what: `not traced: it needs ${node}, which ${SELF_ID} does not need, so no run of this gate builds it`,
+        fix: `add ${node} to the needs of ${SELF_ID} in scripts/ci-runner/manifest.ts (then npm run gen:gates-lock), and build it in the CI step that runs this gate`,
+      });
+    else if (!outputPresent(node))
+      out.push({
+        node,
+        what: `not traced: it needs ${node}, and that output is absent from the tree`,
+        fix: `run npm run ${node}, then re-run this gate`,
+      });
+  }
+  return out;
+}
+
+/** Whether a producer's output exists under `root`: any BUILD_PRODUCERS directory it writes. A producer with no row writes nothing this judgement reads, so it counts as present. */
+export function producerOutputPresent(root: string, node: string): boolean {
+  const rows = BUILD_PRODUCERS.filter((x) => x.node === node);
+  return rows.length === 0 || rows.some((x) => fs.existsSync(path.join(root, x.prefix)));
+}
+
+/** The broker main opened, closed by the entry point so a live broker never holds the event loop (or its tokens) past the run. */
+let openedLease: RunnerLease | undefined;
+
 async function main(argv: string[]): Promise<number> {
-  const args = parseArgs(argv);
+  let args: Args;
+  try {
+    args = parseArgs(argv);
+  } catch (e) {
+    // A usage error is one line naming the argument, not a stack trace that reads as a crash.
+    console.error(
+      `trace-honest: ${(e as Error).message} (usage: the header of scripts/ci-runner/trace-honest.ts)`
+    );
+    return 1;
+  }
   if (args.selftest) return selftest();
   const refusal = traceRefusal();
   if (refusal !== undefined && args.mode !== 'sparse') {
@@ -797,6 +1157,22 @@ async function main(argv: string[]): Promise<number> {
     }
     return s;
   };
+  // ALREADY JUDGED: the trace receipts (trace-receipt.ts) are read by --quick and written after a clean trace; a named run is the seed's and touches neither.
+  let receiptsFile: string | undefined;
+  let judge: string | undefined;
+  const judgeNow = (): string =>
+    judgeKey({ codeRoot: REPO_ROOT, policyRoot: args.root, strace: straceVersion() }).key;
+  if (receiptUse(args).write) {
+    try {
+      receiptsFile = receiptsPath(args.root);
+      judge = judgeNow();
+    } catch (err) {
+      receiptsFile = undefined;
+      console.error(
+        `trace-honest: WARNING no trace receipt is read or written (${(err as Error).message}); every touched gate is judged`
+      );
+    }
+  }
   let selected: Array<{ id: string; why: string }> = [];
   let scope = '';
   if (args.gates.length > 0) {
@@ -839,11 +1215,49 @@ async function main(argv: string[]): Promise<number> {
         e,
       ])
     );
-    selected = touchedCandidates(candidates, baseLock, changed, leafFilesOf);
-    scope = `quick: ${changed.size} changed file(s) since ${via} (${mergeBase.slice(0, 10)})`;
+    // A declared module that gained an import in this change (since its own trace under --full): the gate's recorded paths are stale although neither its entry nor its leaf closure changed (quickSelection).
+    const q = quickSelection(
+      candidates,
+      baseLock,
+      changed,
+      leafFilesOf,
+      TRACE_LEDGER,
+      makeNewImports(args.root),
+      mergeBase,
+      args.full,
+      receiptsFile === undefined || judge === undefined || !receiptUse(args).drop
+        ? undefined
+        : (touched) => {
+            const file = receiptsFile as string;
+            const receipts = fs.existsSync(file)
+              ? foldReceipts(fs.readFileSync(file, 'utf8'))
+              : new Map<string, Receipt>();
+            return dropReceipted(
+              touched,
+              receipts,
+              byId,
+              (e) => fingerprint(args.root, e),
+              judge as string
+            );
+          }
+    );
+    selected = q.selected;
+    if (q.judged.length > 0)
+      console.error(
+        `trace-honest: ${q.judged.length} touched gate(s) already judged clean at their current lock entry and leaf closure (trace receipts); \`--quick --full\` judges them again`
+      );
+    if (q.sinceReceipt > 0)
+      console.error(
+        `trace-honest: import drift of ${q.sinceReceipt} receipted gate(s) read since the commit each receipt was traced at`
+      );
+    if (q.sinceBase > 0)
+      console.error(
+        `trace-honest: import drift of ${q.sinceBase} traced gate(s) read since the base (${mergeBase.slice(0, 10)}), NOT since each gate's own trace; \`--quick --full\` reads it since each trace`
+      );
+    scope = `quick${args.full ? ' --full' : ''}: ${changed.size} changed file(s) since ${via} (${mergeBase.slice(0, 10)}); ${q.judged.length} already judged`;
   } else if (args.rotation !== undefined) {
     const { index, of } = rotationIndex(args.rotation, new Date());
-    selected = rotation([...byId.keys()], costOf(args.root), index, of).map((id) => ({
+    selected = rotation([...byId.keys()], ledgerCost(TRACE_LEDGER), index, of).map((id) => ({
       id,
       why: `rotation ${index}/${of}`,
     }));
@@ -871,39 +1285,130 @@ async function main(argv: string[]): Promise<number> {
     );
     return 0;
   }
+  // repoView throws VACUOUS on a root with no tracked file, so a view here always has a subject (review a33009c0.2).
   const view = repoView(args.root);
+  const cacheRefusal =
+    args.mode !== 'sparse' ? moduleCacheRefusal(view.root, view.files, view.gitlinks) : undefined;
+  if (cacheRefusal !== undefined) {
+    console.error(`trace-honest: REFUSED. ${cacheRefusal}`);
+    return 1;
+  }
   const findings: Finding[] = [];
   let traced = 0;
   let sparsed = 0;
+  // Every gate draws its width from the machine-wide core lease (gate-cores.ts): without it six traced vitest gates each took all 24 cores at load 134 (PR-TASK 79b7e92e).
+  const warn = (text: string): void => {
+    process.stderr.write(text);
+  };
+  openedLease = await openLease({ root: REPO_ROOT, warn });
+  console.error(`trace-honest: ${openedLease.note}`);
+  const cores = new GateCores(openedLease, args.jobs, { warn });
+  // THE WALL BUDGET (--budget-s, QUICK_BUDGET_S in --quick): no trace starts after it and a running one is cut at it; each gate it left is named below and fails the pass.
+  const deadline = args.budgetS > 0 ? Date.now() + args.budgetS * 1000 : Number.POSITIVE_INFINITY;
+  const unreached: Array<{ id: string; state: string }> = [];
+  const clean: Array<{ id: string; fp: Fingerprint; wallS: number }> = [];
+  const readBefore = receiptsFile === undefined ? undefined : readCommit(args.root);
   if (args.mode !== 'sparse') {
-    await pool(selected, args.jobs, async ({ id, why }) => {
-      const e = byId.get(id) as LockEntry;
-      const run = await traceCommand(e.run, view.root, { timeoutS: args.timeoutS, label: id });
-      const f = traceFindings(
-        e,
-        attribute(run.access, view),
-        run.exit,
-        leafFilesOf(e),
-        needsClosure(e.id, lockById)
-      );
-      traced++;
-      findings.push(...f);
+    const ownClosure = needsClosure(SELF_ID, lockById);
+    // Size the pool to the disk before any trace starts: fewer jobs when the full width would not fit, an at-once refusal when not even one does.
+    const fit = fitJobs(freeBytes(runRoot('path-trace-')), args.jobs, args.maxLogMb);
+    if (fit.fits && fit.jobs < args.jobs) {
       console.error(
-        `  trace  ${f.length === 0 ? 'PASS' : 'FAIL'}  ${id} (${why}; ${run.seconds}s, ${e.paths?.length ?? 0} glob(s), ${e.lists?.length ?? 0} list(s), ${e.names?.length ?? 0} names glob(s))`
+        `trace-honest: free space fits ${fit.jobs} of ${args.jobs} jobs (${Math.round(fit.need / GIB)} GiB needed); running ${fit.jobs}`
       );
-      if (run.exit !== 0) console.error(run.outputTail.replace(/^/gm, '      | '));
-    });
+    }
+    await claimPool(
+      selected,
+      fit.jobs,
+      ({ id }) => traceClaims(byId.get(id) as LockEntry),
+      async ({ id, why }) => {
+        const e = byId.get(id) as LockEntry;
+        const setup = missingProducers(needsClosure(e.id, lockById), ownClosure, (node) =>
+          producerOutputPresent(view.root, node)
+        );
+        if (setup.length > 0) {
+          traced++;
+          for (const what of setup) findings.push({ id, mode: 'trace', ...what });
+          console.error(
+            `  trace  FAIL  ${id} (not traced: ${setup.map((x) => x.node).join(', ')} not built for it)`
+          );
+          return;
+        }
+        if (budgetedTimeoutS(args.timeoutS, deadline, Date.now()) === undefined) {
+          unreached.push({ id, state: 'not started' });
+          return;
+        }
+        // Wait for room for every parallel trace's logs before each one starts; refuse rather than fill the disk.
+        const space = await waitForFreeSpace(runRoot('path-trace-'), fit.need, {
+          maxWaitMs: fit.fits ? undefined : 0,
+        });
+        if (!space.ok) {
+          traced++;
+          findings.push({
+            id,
+            mode: 'trace',
+            what: `not traced: free space on the log filesystem was ${(space.free / GIB).toFixed(1)} GiB after ${Math.round(space.waitedMs / 60_000)} min, below the ${(fit.need / GIB).toFixed(1)} GiB (${fit.jobs} job x --max-log-mb + 20 GiB) a trace needs`,
+            fix: 'free disk space (the host-temp sweep, or remove old path-trace-* run dirs) or lower --jobs or --max-log-mb, then re-run',
+          });
+          console.error(`  trace  FAIL  ${id} (refused: free space)`);
+          return;
+        }
+        const grant = await cores.take(id);
+        const timeoutS = budgetedTimeoutS(args.timeoutS, deadline, Date.now());
+        if (timeoutS === undefined) {
+          cores.give(grant);
+          unreached.push({ id, state: 'not started' });
+          return;
+        }
+        const before = receiptsFile === undefined ? undefined : fingerprint(args.root, e);
+        const run = await traceCommand(
+          e.run,
+          view.root,
+          traceOptionsFor(id, { ...args, timeoutS }, grant)
+        ).finally(() => cores.give(grant));
+        if (run.exit === 124 && timeoutS < args.timeoutS) {
+          traced++;
+          unreached.push({ id, state: `cut after ${run.seconds}s` });
+          console.error(`  trace  CUT   ${id} (${why}; the ${args.budgetS}s budget ran out)`);
+          return;
+        }
+        const f = run.capped
+          ? capFindings(id, run, args.maxLogMb)
+          : traceFindings(
+              e,
+              attribute(run.access, view),
+              run.exit,
+              leafFilesOf(e),
+              needsClosure(e.id, lockById)
+            );
+        traced++;
+        findings.push(...f);
+        if (before !== undefined) {
+          const after = fingerprint(args.root, e);
+          if (cleanTrace(f.length, run, before, after))
+            clean.push({ id, fp: after, wallS: run.seconds });
+        }
+        console.error(
+          `  trace  ${f.length === 0 ? 'PASS' : 'FAIL'}  ${id} (${why}; ${run.seconds}s, ${e.paths?.length ?? 0} glob(s), ${e.lists?.length ?? 0} list(s), ${e.names?.length ?? 0} names glob(s))`
+        );
+        if (run.exit !== 0) console.error(run.outputTail.replace(/^/gm, '      | '));
+      }
+    );
+    if (receiptsFile !== undefined && clean.length > 0)
+      writeCleanReceipts(receiptsFile, args.root, clean, judge as string, judgeNow, readBefore);
   }
   if (args.mode !== 'trace') {
     const cost = costOf(args.root);
     const top = [...selected].sort((a, b) => cost(b.id) - cost(a.id)).slice(0, args.sparseTop);
+    const serialCores = new GateCores(openedLease, 1, { warn });
     for (const { id } of top) {
       const e = byId.get(id) as LockEntry;
-      const real = await runPlain(e.run, view.root, args.timeoutS);
+      const grant = await serialCores.take(id);
+      const real = await runGate(e.run, view.root, args.timeoutS, grant);
       let dir: string | undefined;
       try {
         dir = buildSparse(view, e, leafFilesOf(e));
-        const sparse = await runPlain(e.run, dir, args.timeoutS);
+        const sparse = await runGate(e.run, dir, args.timeoutS, grant);
         sparsed++;
         const mutated = verifyLinked(dir);
         if (mutated.length > 0) {
@@ -950,9 +1455,22 @@ async function main(argv: string[]): Promise<number> {
           fix: 'fix the declared paths or the build output the gate needs',
         });
       } finally {
-        if (dir !== undefined) removeSparse(dir);
+        await finishSparse(dir, removeSparse, () => serialCores.give(grant));
       }
     }
+  }
+  if (unreached.length > 0) {
+    const ids = unreached.map((u) => u.id);
+    console.error(
+      `trace-honest: the ${args.budgetS}s wall budget ran out before ${unreached.length} of ${selected.length} selected gate(s) were traced; their declared inputs were NOT judged`
+    );
+    for (const u of unreached)
+      findings.push({
+        id: u.id,
+        mode: 'trace',
+        what: `not judged: the ${args.budgetS}s wall budget ran out (${u.state})`,
+        fix: `trace by name, which has no budget: npx tsx scripts/ci-runner/trace-honest.ts --mode trace ${ids.map((id) => `--gate ${id}`).join(' ')}; or raise --budget-s`,
+      });
   }
   if (findings.length > 0) {
     console.error(
@@ -1006,6 +1524,16 @@ async function selftest(): Promise<number> {
     traceFindings(entry, attr(['a/x.ts', 'b.txt', 'a/p/package-lock.json']), 0, new Set())
       .length === 0,
     'CONTROL: declared reads, a global input and nothing else pass'
+  );
+  // K8 (review 6f1df5d5.3): a nested lockfile is declared only when the globs or the leaf closure reach its directory.
+  check(
+    traceFindings(entry, attr(['z/p/package-lock.json']), 0, new Set()).length === 1,
+    'CONTROL: a nested lockfile no declared glob and no leaf reaches is a finding'
+  );
+  check(
+    traceFindings(entry, attr(['z/p/package-lock.json', 'z/p/run.js']), 0, new Set(['z/p/run.js']))
+      .length === 0,
+    'a nested lockfile under a leaf file of the closure is declared'
   );
   // input-hash.ts lists the root `package-lock.json` beside `**/package-lock.json`, so the root lockfile is a global input too.
   check(
@@ -1070,6 +1598,26 @@ async function selftest(): Promise<number> {
     ).length === 1,
     'an unrelated needs entry does not cover build output another node produces'
   );
+  {
+    const unproducedFix = traceFindings(
+      entry,
+      attr([], [], { buildOutput: ['.ci/state/x.json'] }),
+      0,
+      new Set()
+    )[0]?.fix;
+    const producedFix = traceFindings(
+      entry,
+      attr([], [], { buildOutput: ['packages/www/dist/x.html'] }),
+      0,
+      new Set()
+    )[0]?.fix;
+    check(
+      unproducedFix?.includes('carry-exempt.json') === true &&
+        !unproducedFix.includes('add the producer') &&
+        producedFix?.includes('add the producer') === true,
+      'output no node builds is fixed by deleting it or a carry exemption, never by a needs edge; CONTROL: output a node builds still names the needs edge'
+    );
+  }
   check(
     traceFindings(entry, attr([], [], { cacheState: ['.ci/cache/x.json'] }), 0, new Set())
       .length === 1,
@@ -1184,7 +1732,7 @@ async function selftest(): Promise<number> {
     'a network connection is a finding'
   );
   {
-    const pdir = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-honest-place-'));
+    const pdir = fs.mkdtempSync(path.join(runRoot('trace-honest-'), 'place-'));
     try {
       const pview: RepoView = {
         root: '/nowhere',
@@ -1223,6 +1771,21 @@ async function selftest(): Promise<number> {
     r1.join() === 'a,d' && r2.join() === 'b,c',
     'rotation deals longest first onto the lightest bucket, and the buckets partition the set'
   );
+  const ledger = { a: { seconds: 10 }, b: { seconds: 9 }, c: { seconds: 2 }, d: { seconds: 1 } };
+  const ids = ['a', 'b', 'c', 'd'];
+  const lc = ledgerCost(ledger);
+  const dealt = [1, 2].map((i) => rotation(ids, lc, i, 2).join());
+  check(
+    dealt.join('|') === 'a,d|b,c' && lc('zzz') === UNPRICED_MS && lc('a') === 10_000,
+    'a rotation dealt from the tracked trace ledger gives the same buckets as its seconds say, and an unledgered gate is priced at the default'
+  );
+  // CONTROL: the volatile cost the rotation used to read. A cache that re-priced d between two bucket runs moved d into the other bucket, so 1/2 then 2/2 judged d twice or never.
+  const before = rotation(ids, cost, 1, 2).join();
+  const after = rotation(ids, (id) => (id === 'd' ? 50 : cost(id)), 1, 2).join();
+  check(
+    before !== after && rotation(ids, ledgerCost(ledger), 1, 2).join() === dealt[0],
+    'CONTROL: re-pricing one gate in a mutable cost source moves the buckets, which is why the rotation reads the tracked ledger'
+  );
   check(
     rotationIndex('auto', new Date(Date.UTC(2026, 0, 1))).index === 1 &&
       rotationIndex('auto', new Date(Date.UTC(2026, 0, 2))).index === 2,
@@ -1247,11 +1810,491 @@ async function selftest(): Promise<number> {
       'g:lock entry changed|h:leaf closure file tool.ts changed|k:new lock entry',
     'quick selects a changed entry, a changed leaf closure and a new entry'
   );
+  const gi = (before: string[], now: string[], covered: string[] = []): string[] =>
+    gainedImports(
+      ['a.ts'],
+      () => before,
+      () => now,
+      (i) => covered.includes(i)
+    );
+  check(
+    gi(['x.ts'], ['x.ts', 'y.ts']).join() === 'y.ts',
+    'drift: an import absent at the trace and uncovered now is named'
+  );
+  check(
+    gi(['x.ts'], ['x.ts']).length === 0 &&
+      gi([], ['y.ts'], ['y.ts']).length === 0 &&
+      gi(['x.ts'], []).length === 0,
+    'CONTROL: drift ignores an import the trace already saw, a covered one and a dropped one'
+  );
+  {
+    // The quick bound (#4580b320): a lock change touching one gate re-traces that gate, not every gate whose trace drifted in some earlier change.
+    const lockChanged = { ...entry, id: 'q:lock', paths: ['q/**'] };
+    const drifted = { ...entry, id: 'q:drift', paths: ['d/**'] };
+    const declaredHit = { ...entry, id: 'q:declared', paths: ['e/**'] };
+    const qBase = new Map<string, LockEntry>([
+      ['q:lock', { ...lockChanged, paths: ['q/old/**'] }],
+      ['q:drift', drifted],
+      ['q:declared', declaredHit],
+    ]);
+    const ledger = {
+      'q:drift': { tree: 't0', verdict: 'paths' },
+      'q:declared': { tree: 't0', verdict: 'paths' },
+    };
+    // The import-drift oracle as git would answer it: since each trace tree (t0) every traced gate gained an import in some earlier change; since the run's base only the gates in `added` did, in this change.
+    const trees: string[] = [];
+    const oracle =
+      (added: readonly string[]) =>
+      (rows: ReadonlyArray<{ e: LockEntry; tree: string }>): Map<string, string[]> => {
+        for (const r of rows) trees.push(`${r.e.id}@${r.tree}`);
+        return new Map(
+          rows.map((r) => [r.e.id, r.tree === 't0' || added.includes(r.e.id) ? ['z.ts'] : []])
+        );
+      };
+    const pick = (changed: string[], added: string[], full: boolean): QuickSelection =>
+      quickSelection(
+        [lockChanged, drifted, declaredHit],
+        qBase,
+        new Set(changed),
+        () => new Set(),
+        ledger,
+        oracle(added),
+        'BASE',
+        full
+      );
+    const ids = (q: QuickSelection): string => q.selected.map((x) => x.id).join() || 'none';
+    const one = pick([LOCK_REL], [], false);
+    check(
+      ids(one) === 'q:lock' &&
+        one.sinceBase === 2 &&
+        trees.join() === 'q:drift@BASE,q:declared@BASE',
+      `quick: a lock change touching one gate re-traces only that gate, its drift read since the base (got ${ids(one)}; asked ${trees.join()})`
+    );
+    const declared = pick([LOCK_REL, 'e/mod.ts'], ['q:declared'], false);
+    check(
+      ids(declared) === 'q:lock,q:declared',
+      `CONTROL: quick still re-traces a gate whose declared module the change gave a new import (got ${ids(declared)})`
+    );
+    trees.length = 0;
+    const full = pick([LOCK_REL], [], true);
+    check(
+      ids(full) === 'q:lock,q:drift,q:declared' &&
+        full.sinceBase === 0 &&
+        trees.join() === 'q:drift@t0,q:declared@t0',
+      `CONTROL: --quick --full still reads every traced gate's drift since its own trace (got ${ids(full)})`
+    );
+    // ALREADY JUDGED: a touched gate whose receipt still matches is dropped by --quick and never by --full; a moved closure, another judge and no receipt are judged.
+    const fpOf = (e: LockEntry): Fingerprint => ({
+      entry: `E:${e.id}`,
+      closure: e.id === 'r:moved' ? 'C:new' : `C:${e.id}`,
+      files: 1,
+      capped: false,
+    });
+    const rc = (gate: string, judgeId = 'J'): Receipt => ({
+      v: RECEIPT_VERSION,
+      gate,
+      judge: judgeId,
+      entry: `E:${gate}`,
+      closure: `C:${gate}`,
+      files: 1,
+      head: 'h',
+      at: 'now',
+      cpuS: null,
+      wallS: 1,
+    });
+    const rIds = ['r:ok', 'r:moved', 'r:judge', 'r:none'];
+    const rById = new Map(rIds.map((id) => [id, { ...entry, id, paths: [`${id}/**`] }]));
+    const receipts = new Map([
+      ['r:ok', rc('r:ok')],
+      ['r:moved', rc('r:moved')],
+      ['r:judge', rc('r:judge', 'OTHER')],
+    ]);
+    const touched = rIds.map((id) => ({ id, why: 'lock entry changed' }));
+    const split = dropReceipted(touched, receipts, rById, fpOf, 'J');
+    check(
+      split.judged.join() === 'r:ok' &&
+        split.kept.map((x) => x.id).join() === 'r:moved,r:judge,r:none',
+      `judged: only a receipt matching the entry, the closure and the judge drops a touched gate (dropped ${split.judged.join() || 'none'})`
+    );
+    const rBase = new Map<string, LockEntry>(); // every gate is a new lock entry, so all four are touched
+    const rPick = (full: boolean, drift: readonly string[] = []): QuickSelection =>
+      quickSelection(
+        [...rById.values()],
+        rBase,
+        new Set(),
+        () => new Set(),
+        Object.fromEntries(rIds.map((id) => [id, { tree: 't0', verdict: 'paths' }])),
+        (rows) => new Map(rows.map((r) => [r.e.id, drift.includes(r.e.id) ? ['z.ts'] : []])),
+        'BASE',
+        full,
+        (t) => dropReceipted(t, receipts, rById, fpOf, 'J')
+      );
+    const rQuick = rPick(false);
+    check(
+      ids(rQuick) === 'r:moved,r:judge,r:none' && rQuick.judged.join() === 'r:ok',
+      `judged: --quick drops the touched gate its receipt vouches for (got ${ids(rQuick)})`
+    );
+    const rFull = rPick(true);
+    check(
+      ids(rFull) === 'r:ok,r:moved,r:judge,r:none' && rFull.judged.length === 0,
+      `CONTROL: --quick --full drops nothing on a receipt (got ${ids(rFull)})`
+    );
+    const rDrift = rPick(false, ['r:ok']);
+    check(
+      ids(rDrift).split(',').includes('r:ok') && rDrift.judged.length === 0,
+      `CONTROL: a receipted gate whose declared modules drifted is still judged, and not counted as already judged (got ${ids(rDrift)}; judged ${rDrift.judged.join() || 'none'})`
+    );
+    {
+      // THE RECEIPT'S COMMIT. The oracle answers as git would: every gate gained an import since BASE, `late` ones gained another since their receipt's commit, and commit GONE is not in this clone.
+      const ridsAt = ['a:early', 'a:late', 'a:gone', 'a:none', 'a:still'];
+      const at: Record<string, string> = {
+        'a:early': 'R1',
+        'a:late': 'R1',
+        'a:gone': 'GONE',
+        'a:still': 'R1',
+      };
+      const rcAt = new Map(
+        ridsAt.map((id) => [id, { ...rc(id), ...(at[id] === undefined ? {} : { readAt: at[id] }) }])
+      );
+      const byIdAt = new Map(ridsAt.map((id) => [id, { ...entry, id, paths: [`${id}/**`] }]));
+      const asked: string[] = [];
+      const atPick = (full: boolean): QuickSelection =>
+        quickSelection(
+          [...byIdAt.values()],
+          // a:still is untouched: its entry is the base's.
+          new Map([['a:still', byIdAt.get('a:still') as LockEntry]]),
+          new Set(),
+          () => new Set(),
+          Object.fromEntries(ridsAt.map((id) => [id, { tree: 't0', verdict: 'paths' }])),
+          (rows) =>
+            new Map(
+              rows.map((r) => {
+                asked.push(`${r.e.id}@${r.tree}`);
+                if (r.tree === 'GONE') return [r.e.id, null];
+                return [r.e.id, r.tree !== 'R1' || r.e.id === 'a:late' ? ['z.ts'] : []];
+              })
+            ),
+          'BASE',
+          full,
+          (t) => dropReceipted(t, rcAt, byIdAt, fpOf, 'J')
+        );
+      const q = atPick(false);
+      check(
+        !ids(q).includes('a:early') &&
+          !ids(q).includes('a:still') &&
+          q.judged.join() === 'a:early' &&
+          asked[0] === 'a:early@R1',
+        `receipt drift: an import gained before the receipt's commit does not select the gate again, touched or not (got ${ids(q)}; judged ${q.judged.join() || 'none'})`
+      );
+      check(
+        q.selected.some((x) => x.id === 'a:late' && x.why.includes('its receipt')),
+        `CONTROL: an import gained after the receipt still selects the gate (got ${ids(q)})`
+      );
+      check(
+        ids(q).includes('a:gone') &&
+          asked.join().endsWith('a:gone@GONE,a:none@BASE,a:still@R1,a:gone@BASE') &&
+          q.sinceReceipt === 3 &&
+          q.sinceBase === 2,
+        `CONTROL: a receipt whose commit this clone lacks, or that names none, is read since the base (asked ${asked.join()})`
+      );
+      asked.length = 0;
+      const f = atPick(true);
+      check(
+        ids(f) === ridsAt.join() && f.sinceReceipt === 0 && asked.join() === 'a:still@t0',
+        `CONTROL: --quick --full reads no drift from a receipt (got ${ids(f)}; asked ${asked.join() || 'none'})`
+      );
+    }
+    {
+      // The same through git and import-drift.ts, on a repository with a base, a receipt commit and a later one.
+      const rdir = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-honest-at-'));
+      try {
+        const g = (...a: string[]): string =>
+          git(rdir, ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a]) ?? '';
+        const commit = (text: string): string => {
+          fs.writeFileSync(path.join(rdir, 'd/mod.ts'), text);
+          g('add', '-A');
+          g('commit', '-qm', 'c');
+          return g('rev-parse', 'HEAD');
+        };
+        fs.mkdirSync(path.join(rdir, 'd'));
+        for (const n of ['x', 'y', 'z'])
+          fs.writeFileSync(path.join(rdir, `${n}.ts`), 'export {};\n');
+        g('init', '-q');
+        const baseAt = commit("import '../x.js';\n");
+        const receiptAt = commit("import '../x.js';\nimport '../y.js';\n");
+        const e: LockEntry = { ...entry, id: 'at', paths: ['d/**', 'x.ts'], leaves: [] };
+        const file = path.join(rdir, '.git', 'receipts.jsonl');
+        const write = (before: string | undefined): Receipt | undefined => {
+          writeCleanReceipts(
+            file,
+            rdir,
+            [{ id: 'at', fp: fpOf(e), wallS: 1 }],
+            'J',
+            () => 'J',
+            before
+          );
+          return foldReceipts(fs.readFileSync(file, 'utf8')).get('at');
+        };
+        const first = write(readCommit(rdir));
+        const sel = (): string => {
+          const q = quickSelection(
+            [e],
+            new Map(),
+            new Set(),
+            () => new Set(),
+            { at: { tree: baseAt, verdict: 'paths' } },
+            makeNewImports(rdir),
+            baseAt,
+            false,
+            (t) =>
+              dropReceipted(
+                t,
+                foldReceipts(fs.readFileSync(file, 'utf8')),
+                new Map([['at', e]]),
+                fpOf,
+                'J'
+              )
+          );
+          return q.selected.map((x) => x.why).join() || 'none';
+        };
+        const quiet = sel();
+        const later = "import '../x.js';\nimport '../y.js';\nimport '../z.js';\n";
+        fs.writeFileSync(path.join(rdir, 'd/mod.ts'), later);
+        const dirtyWhy = sel();
+        const dirtyAt = readCommit(rdir);
+        commit(later);
+        const committedWhy = sel();
+        check(
+          first?.readAt === receiptAt &&
+            quiet === 'none' &&
+            [dirtyWhy, committedWhy].every((w) => w.includes('since its receipt (z.ts)')),
+          `receipt drift through git: y.ts, gained before the receipt, is quiet, and z.ts, gained after it, selects the gate dirty and committed (${quiet} | ${dirtyWhy} | ${committedWhy})`
+        );
+        const moved = write(receiptAt);
+        check(
+          dirtyAt === undefined &&
+            moved !== undefined &&
+            moved.readAt === undefined &&
+            sel().includes('since the base (y.ts, z.ts)'),
+          `CONTROL: a dirty module names no commit, a HEAD moved under the traces records none, and such a receipt is read since the base (${sel()})`
+        );
+      } finally {
+        fs.rmSync(rdir, { recursive: true, force: true });
+      }
+    }
+    {
+      const use = (argv: string[]): string => {
+        const u = receiptUse(parseArgs(argv));
+        return `${u.write ? 'w' : '-'}${u.drop ? 'd' : '-'}`;
+      };
+      const rows = [
+        use(['--quick', '--mode', 'trace']),
+        use(['--quick', '--mode', 'both']),
+        use(['--quick', '--mode', 'sparse']),
+        use(['--quick', '--full', '--mode', 'trace']),
+        use(['--gate', 'x', '--mode', 'trace']),
+        use(['--rotation', '1/3', '--mode', 'trace']),
+      ];
+      check(
+        rows.join() === 'wd,w-,--,w-,--,w-',
+        `judged: only --quick --mode trace drops on a receipt; both, sparse, --full and a rotation drop nothing, and a named or sparse run writes none (${rows.join()})`
+      );
+    }
+    {
+      // Only a clean, whole, exit-0 trace over an unchanged entry and closure issues a receipt.
+      const fp0: Fingerprint = { entry: 'E', closure: 'C', files: 1, capped: false };
+      const ok = { exit: 0, capped: false };
+      const refused = [
+        cleanTrace(1, ok, fp0, fp0),
+        cleanTrace(0, { exit: 1, capped: false }, fp0, fp0),
+        cleanTrace(0, { exit: 0, capped: true }, fp0, fp0),
+        cleanTrace(0, ok, { ...fp0, capped: true }, fp0),
+        cleanTrace(0, ok, fp0, { ...fp0, entry: 'E2' }),
+        cleanTrace(0, ok, fp0, { ...fp0, closure: 'C2' }),
+      ];
+      check(
+        cleanTrace(0, ok, fp0, fp0) && refused.every((x) => !x),
+        `judged: a receipt only for a clean trace; a finding, a non-zero exit, a capped log, a capped closure and a moved entry or closure each issue none (${refused.join()})`
+      );
+    }
+    {
+      const rdir = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-honest-rc-'));
+      try {
+        const file = path.join(rdir, 'receipts.jsonl');
+        const fp = fpOf(rById.get('r:ok') as LockEntry);
+        const wrote = writeCleanReceipts(
+          file,
+          rdir,
+          [{ id: 'r:ok', fp, wallS: 2 }],
+          'J',
+          () => 'J'
+        );
+        const back = foldReceipts(fs.readFileSync(file, 'utf8'));
+        const moved = writeCleanReceipts(
+          file,
+          rdir,
+          [{ id: 'r:none', fp, wallS: 2 }],
+          'J',
+          () => 'K'
+        );
+        check(
+          wrote === 1 &&
+            validity(back, rById, fpOf, 'J').valid.join() === 'r:ok' &&
+            moved === 0 &&
+            !foldReceipts(fs.readFileSync(file, 'utf8')).has('r:none'),
+          `judged: a clean trace writes a receipt the next --quick reads as valid, and none when the judge moved during the run (wrote ${wrote}, then ${moved})`
+        );
+      } finally {
+        fs.rmSync(rdir, { recursive: true, force: true });
+      }
+    }
+    check(
+      budgetedTimeoutS(1800, Number.POSITIVE_INFINITY, 5) === 1800 &&
+        budgetedTimeoutS(1800, 10_000, 4_000) === 6 &&
+        budgetedTimeoutS(5, 10_000, 4_000) === 5 &&
+        budgetedTimeoutS(1800, 10_000, 10_000) === undefined,
+      'budget: no budget keeps the trace timeout, a budget cuts it to what is left, and a spent budget starts nothing'
+    );
+    const quickArgs = parseArgs(['--quick']);
+    const plainArgs = parseArgs(['--gate', 'x']);
+    let fullAlone = '';
+    try {
+      parseArgs(['--full']);
+    } catch (e) {
+      fullAlone = (e as Error).message;
+    }
+    check(
+      quickArgs.budgetS === QUICK_BUDGET_S &&
+        plainArgs.budgetS === 0 &&
+        parseArgs(['--quick', '--budget-s', '0']).budgetS === 0 &&
+        fullAlone.includes('without it'),
+      `budget: --quick defaults to ${QUICK_BUDGET_S}s, a named run and --budget-s 0 to none, and --full alone is refused (${quickArgs.budgetS}, ${plainArgs.budgetS}, "${fullAlone}")`
+    );
+  }
+  let vacuous = '';
+  try {
+    makeNewImports(os.tmpdir() + '/no-such-repo-for-import-drift')([
+      { e: { ...entry, id: 'v' }, tree: 'x' },
+    ]);
+  } catch (err) {
+    vacuous = String(err);
+  }
+  check(
+    vacuous.includes('VACUOUS') && makeNewImports(REPO_ROOT)([]).size === 0,
+    'drift: an empty tracked listing is refused as VACUOUS, and no rows is not a refusal'
+  );
+  const blobs = catBlobs(REPO_ROOT, ['HEAD:package.json', 'HEAD:no/such/path.ts']);
+  check(
+    blobs.get('HEAD:package.json')?.includes('"name"') === true &&
+      !blobs.has('HEAD:no/such/path.ts'),
+    'drift: catBlobs reads a blob through one git cat-file and omits a missing one'
+  );
   check(
     touchedCandidates([entry], new Map([['g', entry]]), new Set(['zzz']), () => new Set())
       .length === 0,
     'CONTROL: an untouched entry is not selected'
   );
+
+  // Claims: the traces of gates the runner keeps apart never overlap (PR-TASK 79b7e92e).
+  const plainC = traceClaims(entry);
+  const writer = traceClaims({ ...entry, id: 'w', mutex: ['tree:repo'], writesTree: 'x' });
+  const vit = traceClaims({ ...entry, id: 'v', mutex: ['account-vitest'] });
+  check(
+    !plainC.alone && writer.alone && traceClaims({ ...entry, writesTree: 'y' }).alone,
+    'a tree writer (writesTree, or a tree: mutex) traces alone; CONTROL: a plain gate does not'
+  );
+  check(
+    !mayStart(plainC, [writer]) && !mayStart(writer, [plainC]) && mayStart(writer, []),
+    'nothing starts beside an alone trace, and an alone trace starts only on an idle tree'
+  );
+  check(
+    !mayStart(vit, [vit]) &&
+      !mayStart(traceClaims({ ...entry, reads: ['account-vitest'] }), [vit]) &&
+      mayStart(plainC, [vit]) &&
+      mayStart(plainC, [plainC]),
+    'an exclusive mutex conflicts with the same claim, exclusive or shared; CONTROL: plain gates overlap'
+  );
+  check(
+    startable([plainC, writer, plainC], [plainC], 4).join(',') === '0' &&
+      startable([vit, plainC], [vit], 4).join(',') === '1',
+    'an alone trace next in line admits nothing after it; a mutex conflict is skipped for a later item'
+  );
+  {
+    // The pool itself, with timers: a tree writer and two account-vitest gates among plain ones, four slots.
+    const items: Array<{ id: string; c: TraceClaims }> = [
+      { id: 'p1', c: plainC },
+      { id: 'v1', c: vit },
+      { id: 'v2', c: vit },
+      { id: 'w', c: writer },
+      { id: 'p2', c: plainC },
+      { id: 'p3', c: plainC },
+    ];
+    const live = new Set<string>();
+    const overlaps: string[] = [];
+    let peak = 0;
+    await claimPool(
+      items,
+      4,
+      (t) => t.c,
+      async (t) => {
+        for (const o of live)
+          if ((t.id === 'w' || o === 'w') && o !== t.id) overlaps.push(`${t.id}+${o}`);
+          else if (t.id.startsWith('v') && o.startsWith('v')) overlaps.push(`${t.id}+${o}`);
+        live.add(t.id);
+        peak = Math.max(peak, live.size);
+        await new Promise((r) => setTimeout(r, 15));
+        live.delete(t.id);
+      }
+    );
+    check(
+      overlaps.length === 0 && peak >= 2 && peak <= 4,
+      `claimPool never overlaps a tree writer or two account-vitest gates, and still runs plain ones together (overlaps ${overlaps.join(' ') || 'none'}, peak ${peak})`
+    );
+  }
+  check(
+    traceFindings(
+      { ...entry, needs: ['build:www'] },
+      attr([], [], { buildOutput: ['packages/www/.astro/types.d.ts', 'packages/www/.astro'] }),
+      0,
+      new Set()
+    ).length === 0 &&
+      traceFindings(
+        entry,
+        attr([], [], { buildOutput: ['packages/www/.astro/types.d.ts'] }),
+        0,
+        new Set()
+      ).length === 1,
+    'astro build writes packages/www/.astro, so build:www covers a read or listing of it; CONTROL: without that needs edge it fails'
+  );
+  // Setup: a gate whose producer this run did not build, or whose output is absent, is untraced, never judged.
+  const own = new Set(['build:packages', 'build:cli']);
+  const unbuilt = missingProducers(new Set(['build:packages', 'build:www']), own, () => true);
+  check(
+    unbuilt.length === 1 && unbuilt[0].node === 'build:www' && unbuilt[0].fix.includes(SELF_ID),
+    'a needs producer outside the own needs closure of this run is reported, naming the fix'
+  );
+  check(
+    missingProducers(new Set(['build:cli']), own, (n) => n !== 'build:cli')[0]?.node ===
+      'build:cli',
+    'a producer in the closure whose output is absent is reported'
+  );
+  check(
+    missingProducers(new Set(['build:packages', 'build:cli']), own, () => true).length === 0,
+    'CONTROL: a gate whose producers are all built and present is traced'
+  );
+  {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-honest-prod-'));
+    try {
+      const before = producerOutputPresent(tmp, 'build:www');
+      fs.mkdirSync(path.join(tmp, 'packages/www/dist'), { recursive: true });
+      check(
+        !before && producerOutputPresent(tmp, 'build:www') && producerOutputPresent(tmp, 'zz'),
+        'producer output is absent before packages/www/dist exists and present after; a producer with no output row counts as present'
+      );
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }
 
   // Both modes against a fixture repository with one honest and one lying gate.
   const refusal = traceRefusal();
@@ -1259,7 +2302,7 @@ async function selftest(): Promise<number> {
     console.log(`  FAIL  this host cannot trace, so the fixture half cannot run: ${refusal}`);
     return 1;
   }
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-honest-self-'));
+  const dir = fs.mkdtempSync(path.join(runRoot('trace-honest-'), 'self-'));
   try {
     const files: Record<string, string> = {
       'a.txt': 'a',
@@ -1274,7 +2317,8 @@ async function selftest(): Promise<number> {
     const lockRows: LockEntry[] = [
       {
         id: 'g:honest',
-        run: 'cat a.txt >/dev/null',
+        // Red when its env turns the vitest module cache on: the cold-cache control below runs it under VITEST_FS_MODULE_CACHE=1.
+        run: 'test "${VITEST_FS_MODULE_CACHE:-0}" = 0 && cat a.txt >/dev/null',
         gate: true,
         paths: ['a.txt'],
         pathsOrigin: 'traced',
@@ -1283,6 +2327,15 @@ async function selftest(): Promise<number> {
       {
         id: 'g:liar',
         run: 'cat a.txt b.txt >/dev/null',
+        gate: true,
+        paths: ['a.txt'],
+        pathsOrigin: 'traced',
+        leaves: ['tool.sh'],
+      },
+      // Outlives any short --budget-s: the wall-budget control below cuts it.
+      {
+        id: 'g:slow',
+        run: 'cat a.txt >/dev/null && sleep 15',
         gate: true,
         paths: ['a.txt'],
         pathsOrigin: 'traced',
@@ -1359,6 +2412,14 @@ async function selftest(): Promise<number> {
       const r = spawnSync(tsx, [self, '--root', dir, ...a], { encoding: 'utf8' });
       return { status: r.status, err: r.stderr };
     };
+    // A run inside a held lease (exec.ts LEASE_HELD_ENV) takes no machine-wide core token, so a timing control measures the wall budget and not the queue for a token: at load 47 (16 tokens held by 12 runs) g:slow waited past the 3 s budget and was "not started", never "cut".
+    const runHeld = (...a: string[]): { status: number | null; err: string } => {
+      const r = spawnSync(tsx, [self, '--root', dir, ...a], {
+        encoding: 'utf8',
+        env: { ...process.env, [LEASE_HELD_ENV]: '1' },
+      });
+      return { status: r.status, err: r.stderr };
+    };
     for (const mode of ['trace', 'sparse']) {
       const honest = run('--mode', mode, '--gate', 'g:honest');
       check(
@@ -1372,6 +2433,57 @@ async function selftest(): Promise<number> {
         `${mode} mode fails the undeclared-read fixture (rc=${liar.status})`
       );
     }
+    // THE WALL BUDGET: a trace still running at the budget is cut and the gate queued behind it never starts; both are named failures, never a pass.
+    const t0 = Date.now();
+    const cut = runHeld(
+      '--mode',
+      'trace',
+      '--jobs',
+      '1',
+      '--budget-s',
+      '3',
+      '--gate',
+      'g:slow',
+      '--gate',
+      'g:honest'
+    );
+    const cutS = (Date.now() - t0) / 1000;
+    const cutOk =
+      cut.status === 1 &&
+      cut.err.includes('g:slow [trace] not judged: the 3s wall budget ran out (cut after') &&
+      cut.err.includes('g:honest [trace] not judged: the 3s wall budget ran out (not started)') &&
+      cutS < 12;
+    check(
+      cutOk,
+      `a 3 s budget cuts a 15 s trace and names the gate it never started, rc 1 in ${cutS.toFixed(1)}s (rc=${cut.status}) ${cutOk ? '' : cut.err.slice(-800)}`
+    );
+    const roomy = run('--mode', 'trace', '--budget-s', '120', '--gate', 'g:honest');
+    check(
+      roomy.status === 0,
+      `CONTROL: a budget the trace fits inside passes (rc=${roomy.status})`
+    );
+    // The trace forces the vitest module cache off whatever the caller exports, so a warm cache never decides a verdict (PR-TASK 79b7e92e).
+    const warmEnv = spawnSync(tsx, [self, '--root', dir, '--mode', 'trace', '--gate', 'g:honest'], {
+      encoding: 'utf8',
+      env: { ...process.env, VITEST_FS_MODULE_CACHE: '1' },
+    });
+    check(
+      warmEnv.status === 0,
+      `a caller exporting VITEST_FS_MODULE_CACHE=1 still traces the gate with the cache off (rc=${warmEnv.status}) ${warmEnv.status === 0 ? '' : warmEnv.stderr.slice(-400)}`
+    );
+    // A tracked config setting fsModuleCache would beat that env: the trace refuses, and passes again once it is gone.
+    const cachePlant = path.join(dir, 'vitest.config.ts');
+    fs.writeFileSync(cachePlant, 'export default { test: { fsModuleCache: true } };\n');
+    spawnSync('git', ['add', '--', 'vitest.config.ts'], { cwd: dir, env });
+    const planted = run('--mode', 'trace', '--gate', 'g:honest');
+    spawnSync('git', ['rm', '-q', '-f', '--', 'vitest.config.ts'], { cwd: dir, env });
+    const unplanted = run('--mode', 'trace', '--gate', 'g:honest');
+    check(
+      planted.status === 1 &&
+        planted.err.includes('vitest.config.ts sets fsModuleCache') &&
+        unplanted.status === 0,
+      `a tracked config setting fsModuleCache is refused, and the plant removed passes (rc=${planted.status}, then ${unplanted.status})`
+    );
     const py = run('--mode', 'trace', '--gate', 'g:py');
     check(
       py.status === 0,
@@ -1404,22 +2516,47 @@ async function selftest(): Promise<number> {
     for (const flag of ['--sparse-top', '--jobs']) {
       const bad = run(flag, 'abc', '--mode', 'sparse', '--gate', 'g:honest');
       check(
-        bad.status === 1 && bad.err.includes('takes a whole number'),
-        `a non-numeric ${flag} is refused, not read as NaN and a green on nothing (rc=${bad.status})`
+        bad.status === 1 && bad.err.includes('takes a whole number') && !bad.err.includes(' at '),
+        `a non-numeric ${flag} is refused in one line with no stack, not read as NaN and a green on nothing (rc=${bad.status})`
       );
     }
-    const empty = run('--mode', 'trace', '--rotation', '8/8');
+    const empty = run('--mode', 'trace', '--rotation', '9/9');
     check(
       empty.status === 1 && empty.err.includes('a zero selection is green only in --quick'),
-      `an empty rotation bucket (8/8 of 7 candidates) fails outside --quick (rc=${empty.status})`
+      `an empty rotation bucket (9/9 of 8 candidates) fails outside --quick (rc=${empty.status})`
     );
-    const full = run('--rotation', '1/7', '--list');
+    const full = run('--rotation', '1/8', '--list');
     check(
-      full.status === 0 && full.err.includes('selected (rotation 1/7)'),
+      full.status === 0 && full.err.includes('selected (rotation 1/8)'),
       `CONTROL: a non-empty rotation bucket still lists and exits 0 (rc=${full.status})`
     );
-    const tmpSparse = (): number =>
-      fs.readdirSync(os.tmpdir()).filter((f) => f.startsWith('trace-honest-sparse-')).length;
+    // WIRING: main deals the rotation from the tracked ledger, so re-pricing every candidate in the root's gate-durations cache moves no gate between buckets. Against the old cost source this fails: the cache below inverts the order.
+    const listed = (): string =>
+      spawnSync(tsx, [self, '--root', dir, '--rotation', '1/2', '--list'], { encoding: 'utf8' })
+        .stdout;
+    const durRel = path.join(dir, DURATIONS_REL);
+    fs.mkdirSync(path.dirname(durRel), { recursive: true });
+    const lockIds = (
+      JSON.parse(fs.readFileSync(path.join(dir, LOCK_REL), 'utf8')) as LockEntry[]
+    ).map((e) => e.id);
+    fs.writeFileSync(
+      durRel,
+      JSON.stringify(Object.fromEntries(lockIds.map((id, i) => [id, { ewma: (i + 1) * 1000 }])))
+    );
+    const cheapFirst = listed();
+    fs.writeFileSync(
+      durRel,
+      JSON.stringify(
+        Object.fromEntries(lockIds.map((id, i) => [id, { ewma: (lockIds.length - i) * 7919 }]))
+      )
+    );
+    const dearFirst = listed();
+    fs.rmSync(durRel, { force: true });
+    check(
+      cheapFirst !== '' && cheapFirst === dearFirst,
+      'a rotation bucket is the same set whatever the gate-durations cache says, since it deals from the tracked trace ledger'
+    );
+    const tmpSparse = (): number => fs.readdirSync(runRoot('trace-honest-')).length;
     const sparseBefore = tmpSparse();
     let threw = false;
     try {
@@ -1443,7 +2580,7 @@ async function selftest(): Promise<number> {
       threw && tmpSparse() === sparseBefore,
       `a sparse build that throws after mkdtemp removes its directory (threw ${threw}, leaked ${tmpSparse() - sparseBefore})`
     );
-    const sdir = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-honest-sym-'));
+    const sdir = fs.mkdtempSync(path.join(runRoot('trace-honest-'), 'sym-'));
     try {
       const real = path.join(sdir, 'real.txt');
       fs.writeFileSync(real, 'one');
@@ -1544,18 +2681,256 @@ async function selftest(): Promise<number> {
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+  // Temp disposal: real children, a signal mid-build and a SIGKILL.
+  await tempDisposalCases(import.meta.filename, 'trace-honest-', check, false);
+  await plainGroupCases(check);
+  await grantCases(check);
+  await capCases(check);
+  const coreFailures = await gateCoresSelftest();
+  check(
+    coreFailures.length === 0,
+    `gate-cores: per-gate grants out of the machine-wide lease (4 tokens, third take waits until a give; an unleased run still names each width)${coreFailures.length === 0 ? '' : `: ${coreFailures.join('; ')}`}`
+  );
   console.log(`trace-honest selftest: ${n - bad}/${n} passed`);
   return bad === 0 ? 0 : 1;
 }
 
-if (isEntryPoint(import.meta.filename)) {
-  main(process.argv.slice(2)).then(
-    (code) => {
-      process.exitCode = code;
+/**
+ * D5 and review a7298eaa.1: `runPlain` registers its group with the signal handler, and carries the runner-death watch. A child runs a fixture gate that forks a sleeper (inside the gate's own detached group, not the child's), reports how many groups are registered, and is SIGKILLed; the sleeper must be gone 3 s later.
+ */
+async function plainGroupCases(check: (ok: boolean, label: string) => void): Promise<void> {
+  const aux = fs.mkdtempSync(path.join(fs.existsSync('/tmp') ? '/tmp' : os.tmpdir(), 'th-plain-'));
+  try {
+    const pidFile = path.join(aux, 'sleeper.pid');
+    const script = path.join(aux, 'child.mts');
+    fs.writeFileSync(
+      script,
+      `import { tempProbeChild } from ${JSON.stringify(pathToFileURL(import.meta.filename).href)};\ntempProbeChild('plain');\n`
+    );
+    const child: ChildProcess = spawn(process.execPath, [...process.execArgv, script], {
+      env: { ...process.env, TH_SLEEPER_PIDFILE: pidFile },
+      stdio: ['ignore', 'pipe', 'inherit'],
+    });
+    let seen = '';
+    await new Promise<void>((resolve, reject) => {
+      child.stdout?.on('data', (d: Buffer) => {
+        seen += String(d);
+        if (seen.includes('ready')) resolve();
+      });
+      child.on('exit', () => reject(new Error('plain probe child exited before it was ready')));
+    });
+    const live = /live=(\d+)/.exec(seen);
+    let sleeper = 0;
+    for (let i = 0; i < 60 && sleeper === 0; i++) {
+      if (fs.existsSync(pidFile)) sleeper = Number(fs.readFileSync(pidFile, 'utf8').trim()) || 0;
+      else await new Promise((r) => setTimeout(r, 50));
+    }
+    check(
+      live !== null && Number(live[1]) === 1,
+      `runPlain registers its group with the signal handler (registered groups ${live?.[1] ?? 'unread'}, expected 1)`
+    );
+    const aliveBefore = sleeper !== 0 && pidRunning(sleeper);
+    child.kill('SIGKILL');
+    await new Promise<void>((resolve) => child.on('exit', () => resolve()));
+    const gone = sleeper !== 0 && (await waitPidGone(sleeper, 3000));
+    check(
+      aliveBefore && gone,
+      `death watch: a SIGKILLed trace-honest leaves no process of its fixture gate (sleeper pid ${sleeper} alive before ${aliveBefore}, gone within 3 s ${gone})`
+    );
+  } finally {
+    fs.rmSync(aux, { recursive: true, force: true });
+  }
+}
+
+/** 2cefaa4d.1/.2, a7298eaa.3, b1bcc098.2: the grant reaches each gate, a failing removal still gives the tokens back, a spawn error unregisters its group, and a bad `--max-log-mb` names MB. */
+async function grantCases(check: (ok: boolean, label: string) => void): Promise<void> {
+  const grant = { cores: 3, env: { ...process.env, TH_GRANT_PROBE: 'width-3' } };
+  const plain = await runGate('printf %s "$TH_GRANT_PROBE"', process.cwd(), 30, grant);
+  const bare = await runPlain('printf %s "${TH_GRANT_PROBE:-none}"', process.cwd(), 30);
+  check(
+    plain.exit === 0 && plain.tail === 'width-3' && bare.tail === 'none',
+    `runGate passes the grant's environment to the gate (saw ${JSON.stringify(plain.tail)}); CONTROL: a run with no grant sees ${JSON.stringify(bare.tail)}`
+  );
+  const opts = traceOptionsFor('g:x', { timeoutS: 5, maxLogMb: 7 }, grant);
+  check(
+    opts.env.TH_GRANT_PROBE === 'width-3' && opts.label === 'g:x' && opts.maxLogMb === 7,
+    `the traced run's options carry the grant's environment, label and log limit (env ${opts.env.TH_GRANT_PROBE})`
+  );
+  let given = 0;
+  let threw = false;
+  try {
+    await finishSparse(
+      '/x',
+      () => {
+        throw new Error('rm failed');
+      },
+      async () => {
+        given++;
+      }
+    );
+  } catch {
+    threw = true;
+  }
+  check(
+    threw && given === 1,
+    `a sparse removal that throws still gives the grant back (threw ${threw}, given ${given})`
+  );
+  let removed = 0;
+  let given2 = 0;
+  await finishSparse(
+    '/x',
+    () => {
+      removed++;
     },
-    (err: unknown) => {
-      console.error(`trace-honest: ${(err as Error).stack ?? String(err)}`);
-      process.exitCode = 1;
+    async () => {
+      given2++;
     }
   );
+  check(removed === 1 && given2 === 1, 'CONTROL: a clean removal removes once and gives once');
+  const failed = await runPlain('true', '/nonexistent-cwd-for-th-selftest', 30);
+  check(
+    failed.exit === 127 && liveGroupCount() === 0,
+    `a spawn error resolves 127 and leaves no registered group (exit ${failed.exit}, registered ${liveGroupCount()})`
+  );
+  let msg = '';
+  try {
+    parseArgs(['--max-log-mb', '0']);
+  } catch (err) {
+    msg = (err as Error).message;
+  }
+  let msgS = '';
+  try {
+    parseArgs(['--timeout-s', '0']);
+  } catch (err) {
+    msgS = (err as Error).message;
+  }
+  check(
+    msg.includes('MB') && !msg.includes('seconds') && msgS.includes('seconds'),
+    `a bad --max-log-mb names MB, not seconds (${msg}); CONTROL: --timeout-s still says seconds`
+  );
+}
+
+/** D4: a trace the stub pushed past the limit is a `trace-log-cap` finding and never a pass; the free-space wait waits, then refuses. */
+async function capCases(check: (ok: boolean, label: string) => void): Promise<void> {
+  await logCapCases(check);
+  const aux = fs.mkdtempSync(path.join(fs.existsSync('/tmp') ? '/tmp' : os.tmpdir(), 'th-cap-'));
+  try {
+    const stub = writeStraceStub(path.join(aux, 'strace-stub.sh'));
+    const run = await traceCommand('true', process.cwd(), {
+      straceBin: stub,
+      env: { ...process.env, STUB_BYTES: '2000000', STUB_SLEEP: '15' },
+      maxLogMb: 1,
+      capPollMs: 100,
+    });
+    const f = capFindings('g:cap', run, 1);
+    check(
+      f.length === 1 && f[0].what.startsWith('trace-log-cap:') && f[0].fix.includes('--max-log-mb'),
+      `a capped trace is the trace-log-cap finding naming the gate and the way out (${f.map((x) => x.what.slice(0, 40)).join('|')})`
+    );
+    check(
+      capFindings('g:ok', { capped: false, logBytes: 10 }, 1).length === 0,
+      'CONTROL: an uncapped trace gives no trace-log-cap finding'
+    );
+  } finally {
+    fs.rmSync(aux, { recursive: true, force: true });
+  }
+  const need = requiredFreeBytes(2, 100);
+  check(
+    need === 2 * 100 * 1048576 + 20 * 1024 ** 3,
+    `the free-space need is jobs x max-log-mb + 20 GiB (${need})`
+  );
+  const refused = await waitForFreeSpace('/x', need, {
+    statfs: () => 1024,
+    pollMs: 10,
+    maxWaitMs: 60,
+  });
+  check(
+    !refused.ok && refused.waitedMs >= 60,
+    `free space below the need refuses after the wait (ok ${refused.ok}, waited ${refused.waitedMs} ms)`
+  );
+  const reads = [1024, 1024, need];
+  let at = 0;
+  const waited = await waitForFreeSpace('/x', need, {
+    statfs: () => reads[Math.min(at++, reads.length - 1)],
+    pollMs: 10,
+    maxWaitMs: 5000,
+  });
+  check(
+    waited.ok && at === 3,
+    `CONTROL: free space that appears after two polls ends the wait ok (ok ${waited.ok}, polls ${at})`
+  );
+  const enough = await waitForFreeSpace('/x', need, { statfs: () => need, pollMs: 10 });
+  check(enough.ok && enough.waitedMs < 50, 'CONTROL: enough free space starts at once');
+  const full = requiredFreeBytes(6, 8192);
+  const plenty = fitJobs(full + 1, 6, 8192);
+  check(
+    plenty.fits && plenty.jobs === 6,
+    `CONTROL: plenty of space keeps all 6 jobs (${plenty.jobs})`
+  );
+  const fewer = fitJobs(requiredFreeBytes(3, 8192) + 5, 6, 8192);
+  check(
+    fewer.fits && fewer.jobs === 3,
+    `space below the full need but enough for 3 runs 3 jobs (${fewer.jobs})`
+  );
+  const none = fitJobs(requiredFreeBytes(1, 8192) - 1, 6, 8192);
+  check(
+    !none.fits && none.need === requiredFreeBytes(1, 8192),
+    `too little for one job refuses with the one-job need (${none.need})`
+  );
+  const instant = await waitForFreeSpace('/x', none.need, {
+    statfs: () => 1024,
+    pollMs: 10,
+    maxWaitMs: 0,
+  });
+  check(
+    !instant.ok && instant.waitedMs < 50 && instant.free === 1024,
+    'an unfit disk refuses at once, naming free bytes'
+  );
+}
+
+/** The child side of `tempDisposalCases`: builds one real sparse tree in the run dir, installs the entry hook, then idles (mode `noop` only touches the run dir and exits; mode `plain` runs a fixture gate through `runPlain`). */
+export function tempProbeChild(mode: string): void {
+  installEntrySignals();
+  if (mode === 'noop') {
+    runRoot('trace-honest-');
+    return;
+  }
+  if (mode === 'plain') {
+    // The fixture gate backgrounds a sleeper inside the gate's own group and records its pid.
+    void runPlain(
+      'sleep 15 & echo $! > "$TH_SLEEPER_PIDFILE"; wait',
+      process.cwd(),
+      600,
+      process.env
+    );
+    console.log(`live=${liveGroupCount()}`);
+    console.log('ready');
+    setInterval(() => undefined, 1000);
+    return;
+  }
+  const empty = fs.mkdtempSync(path.join(runRoot('trace-honest-'), 'probe-root-'));
+  fs.writeFileSync(path.join(empty, 'a.txt'), 'x');
+  buildSparse(
+    { ...repoView(REPO_ROOT), root: empty, files: ['a.txt'] },
+    { id: 'g:probe', run: 'true', gate: true, paths: ['a.txt'], pathsOrigin: 'traced', leaves: [] },
+    new Set<string>()
+  );
+  console.log('ready');
+  setInterval(() => undefined, 1000);
+}
+
+if (isEntryPoint(import.meta.filename)) {
+  // A SIGTERM or SIGINT kills the traced groups and exits 130, which removes the run dir with every sparse tree and trace log under it.
+  installEntrySignals();
+  main(process.argv.slice(2))
+    .then(
+      (code) => {
+        process.exitCode = code;
+      },
+      (err: unknown) => {
+        console.error(`trace-honest: ${(err as Error).stack ?? String(err)}`);
+        process.exitCode = 1;
+      }
+    )
+    .finally(() => openedLease?.close());
 }

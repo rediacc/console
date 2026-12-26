@@ -12,6 +12,7 @@ import { DEFAULTS } from '@rediacc/shared/config';
 import { configService } from '../config/config-resources.js';
 import { extractRenetToLocal, isSEA } from '../core/embedded-assets.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
+import { childTelemetryEnv } from '../telemetry/telemetry-switch.js';
 
 /**
  * Default timeout for ops commands: 30 minutes, matching the E2E harness's own
@@ -125,6 +126,8 @@ class OpsExecutorService {
       capture?: boolean;
       backend?: OpsBackend;
       timeout?: number;
+      // rdc-only: renet ops has no --debug flag, so it is consumed here (argv echo + REDIACC_DEBUG) and never forwarded.
+      debug?: boolean;
       // Grace between SIGTERM and SIGKILL on timeout. Exposed only so the regression test can drive the real kill path in ~1s instead of 10s.
       sigkillGraceMs?: number;
     } = {}
@@ -138,7 +141,10 @@ class OpsExecutorService {
     const env: Record<string, string> = {
       ...process.env,
       REDIACC_INFRA: backend,
+      ...childTelemetryEnv(),
+      ...(options.debug ? { REDIACC_DEBUG: '1' } : {}),
     };
+    if (options.debug) writeStderr(`[DEBUG] ${renetPath} ${args.join(' ')}\n`);
 
     return new Promise<OpsCommandResult>((resolve, reject) => {
       const child = spawn(renetPath, args, {
@@ -265,11 +271,12 @@ class OpsExecutorService {
   async runOpsStreaming(
     subcommand: string,
     flags: string[] = [],
-    options: { backend?: OpsBackend } = {}
+    options: { backend?: OpsBackend; debug?: boolean } = {}
   ): Promise<number> {
     const result = await this.runOpsCommand(subcommand, flags, {
       capture: false,
       backend: options.backend,
+      debug: options.debug,
     });
     return result.exitCode;
   }

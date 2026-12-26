@@ -76,6 +76,10 @@ MIN_LIFT = 2.0
 MIN_JACCARD = 0.3
 # A next-run red is weaker evidence than a same-run red.
 CONSECUTIVE_WEIGHT = 0.5
+# A run where more gates than this turn red at once (a broken toolchain, a lane red for days) makes every pair look co-failing: 3 such runs alone meet MIN_SUPPORT for every pair among their gates. Its pairs are left out of the co-failure evidence, and its onsets still count against each gate. The 2026-12-08 ledger held 5 such runs, and the co-failure-only largest cluster fell from 15 to 2 without them.
+MASS_FAILURE_ONSETS = 20
+# A cluster pulls every member into a narrow run when one member is red. Past this size (about a tenth of the 430 registered gates) the pull-in costs more than the evidence is worth, so the cluster is refused and named in the report and on stderr.
+MAX_CLUSTER = 40
 # One occurrence is only a candidate.
 COMPANION_MIN_SUPPORT = 2
 # Matches the preflight target.
@@ -533,8 +537,36 @@ def _uf_clusters(nodes: Iterable[str], edges: list[dict[str, Any]]) -> list[list
     return sorted((sorted(g) for g in groups.values() if len(g) > 1), key=lambda g: (-len(g), g))
 
 
+def cap_clusters(
+    clusters: list[list[str]], edges: list[dict[str, Any]]
+) -> tuple[list[list[str]], list[dict[str, Any]]]:
+    """The clusters of at most MAX_CLUSTER gates, and one refusal per larger cluster with its size, its reason and the edge origins that joined it. A refused cluster's gates pull nothing in."""
+    kept: list[list[str]] = []
+    refused: list[dict[str, Any]] = []
+    for c in clusters:
+        if len(c) <= MAX_CLUSTER:
+            kept.append(c)
+            continue
+        members = set(c)
+        origins = _count(e["origin"] for e in edges if e["a"] in members and e["b"] in members)
+        refused.append(
+            {
+                "size": len(c),
+                "members": c,
+                "reason": "cluster of %d gates exceeds MAX_CLUSTER %d, so one red would pull in all %d; joined by %s"
+                % (
+                    len(c),
+                    MAX_CLUSTER,
+                    len(c),
+                    ", ".join("%s %d" % kv for kv in sorted(origins.items())),
+                ),
+            }
+        )
+    return kept, refused
+
+
 def structural_edges(lock: list[dict[str, Any]], root: pathlib.Path) -> list[dict[str, Any]]:
-    """Edges the lock itself implies: a shared `paths` glob, a shared repo-file leaf, `needs`, a shared CI (job, step)."""
+    """Edges the lock itself implies: a shared `paths` glob, a shared repo-file leaf, `needs`, a shared CI (job, step). They are recorded in edges.json and never join a cluster: chained by union-find, the `paths` edges alone joined 274 gates into the 307-gate cluster of the 2026-11-28 model (package.json is a `paths` entry of 201 gates), and the runner already closes `needs` and selects gates by touched paths."""
     by: dict[tuple[str, str], list[str]] = {}
     edges: list[dict[str, Any]] = []
     for e in lock:
@@ -681,14 +713,19 @@ def build(
         real_onsets.setdefault(ep.onset.run, set()).add(ep.subject)
         n_onsets[ep.subject] = n_onsets.get(ep.subject, 0) + 1
     seq_runs = _run_sequences(ledger)
+    mass_runs = {r for r, gs in real_onsets.items() if len(gs) > MASS_FAILURE_ONSETS}
     pair_w: dict[tuple[str, str], float] = {}
-    for gs in real_onsets.values():
+    for rid, gs in real_onsets.items():
+        if rid in mass_runs:
+            continue
         for a in gs:
             for b in gs:
                 if a < b:
                     pair_w[(a, b)] = pair_w.get((a, b), 0.0) + 1.0
     for chain in seq_runs:
         for r0, r1 in itertools.pairwise(chain):
+            if r0 in mass_runs or r1 in mass_runs:
+                continue
             for a in real_onsets.get(r0, ()):
                 for b in real_onsets.get(r1, ()):
                     if a != b:
@@ -711,8 +748,9 @@ def build(
                     "detail": "support %.1f lift %.2f jaccard %.2f" % (w, lift, jac),
                 }
             )
+    # Clusters come from co-failure evidence alone, joined before the structural edges are appended.
+    clusters, refused_clusters = cap_clusters(_uf_clusters(lock_ids | set(gates), edges), edges)
     edges.extend(structural_edges(lock, root))
-    clusters = _uf_clusters(lock_ids | set(gates), edges)
 
     # ---- change-to-red associations
     diff_runs = list(rclasses)
@@ -809,6 +847,8 @@ def build(
         "wall_drift": _wall_drift(by_gs, now),
         "obs": len(ledger.obs),
         "side_class": side_class,
+        "mass_runs": len(mass_runs),
+        "refused_clusters": refused_clusters,
     }
     built = Built(model, edges, all_eps, finding_eps, [], notes)
     built.items = items_for(built, lock)
@@ -1245,6 +1285,16 @@ def report(b: Built, extra: list[str]) -> str:
             len(b.edges),
             ", ".join("%s %d" % kv for kv in sorted(_count(e["origin"] for e in b.edges).items())),
         ),
+        "- cluster guards: %d refused over MAX_CLUSTER %d%s; %d mass-failure run(s) over %d onsets left out of co-failure"
+        % (
+            len(b.notes["refused_clusters"]),
+            MAX_CLUSTER,
+            " (%s)" % "; ".join(r["reason"] for r in b.notes["refused_clusters"])
+            if b.notes["refused_clusters"]
+            else "",
+            b.notes["mass_runs"],
+            MASS_FAILURE_ONSETS,
+        ),
         "- associations: %d (class, gate) pairs over %d classes"
         % (sum(len(v) for v in m["associations"].values()), len(m["associations"])),
         "- companions: %d candidate(s), %d reliable"
@@ -1411,6 +1461,8 @@ def refresh(
             "; PARTIAL: %s unchecked" % ", ".join(partial) if partial else "",
         )
     )
+    for r in b.notes["refused_clusters"]:
+        log.warn("gate_model refresh: REFUSED %s" % r["reason"])
     return 2 if partial else 0
 
 

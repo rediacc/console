@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// R2: reading never writes. `config remote status|versions` are driven through the real command tree; every other read verb (machine status/list, repo list, config show, backup status, subscription status) reads through RemoteResourceState's getters and configService, so those are proven at that entry point: the read surface is exercised against a RemoteConfigAdapter whose push is a spy, and none may call it.
+// R2: reading never writes. `vault status|versions` are driven through the real command tree; every other read verb (machine status/list, repo list, config show, backup status, plan status) reads through RemoteResourceState's getters and configService, so those are proven at that entry point: the read surface is exercised against a RemoteConfigAdapter whose push is a spy, and none may call it.
 
 const { push, storage, mockService } = vi.hoisted(() => ({
   push: vi.fn(),
@@ -19,7 +19,7 @@ const { push, storage, mockService } = vi.hoisted(() => ({
 
 vi.mock('../../adapters/config-file-storage.js', () => ({ configFileStorage: storage }));
 vi.mock('../../services/config/config-resources.js', () => ({ configService: mockService }));
-// `config remote status` asks for the device's secure storage; the host's keyring is not what this test is about, and a CI runner may have none.
+// `vault status` asks for the device's secure storage; the host's keyring is not what this test is about, and a CI runner may have none.
 vi.mock('../../utils/secure-storage.js', () => ({ getSecureStorage: () => ({}) }));
 vi.mock('../../services/core/output.js', () => ({
   outputService: { print: vi.fn(), info: vi.fn(), error: vi.fn(), warn: vi.fn(), success: vi.fn() },
@@ -50,6 +50,7 @@ const doc = {
 
 const { Command } = await import('commander');
 const { registerConfigCommands } = await import('../config.js');
+const { registerVaultCommands } = await import('../config-remote.js');
 const { RemoteResourceState } = await import('../../services/config/resource-state.js');
 
 function adapter() {
@@ -74,18 +75,18 @@ describe('read-only verbs never push', () => {
     const program = new Command();
     program.option('-o, --output <format>', 'format', 'table');
     registerConfigCommands(program);
+    registerVaultCommands(program);
     await program.parseAsync(argv, { from: 'user' });
   }
 
-  it.each([
-    [['config', 'remote', 'status']],
-    [['config', 'remote', 'versions']],
-    [['config', 'remote', 'versions', '--explain']],
-  ])('config %j', async (argv) => {
-    await run(...argv);
-    expect(push).not.toHaveBeenCalled();
-    expect(storage.update).not.toHaveBeenCalled();
-  });
+  it.each([[['vault', 'status']], [['vault', 'versions']], [['vault', 'versions', '--explain']]])(
+    '%j',
+    async (argv) => {
+      await run(...argv);
+      expect(push).not.toHaveBeenCalled();
+      expect(storage.update).not.toHaveBeenCalled();
+    }
+  );
 
   it('the state read surface behind machine/repo/backup/subscription reads pushes nothing', async () => {
     const state = RemoteResourceState.load(

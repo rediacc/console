@@ -1,0 +1,185 @@
+{
+  "captchaRequired": "Atlikite captcha patikrą.",
+  "captchaUnavailable": "Nepavyko įkelti patikros: patikrinkite ryšį arba reklamų blokavimo priemonę.",
+  "captchaRetry": "Įkelti patikrą iš naujo",
+  "common": {
+    "buttons": {
+      "close": "Uždaryti"
+    },
+    "close": "Uždaryti",
+    "search": {
+      "placeholder": "Ieškoti dokumentacijoje, sprendimuose, funkcijose...",
+      "searching": "Ieškoma...",
+      "noResults": "Nieko nerasta",
+      "closeModal": "Uždaryti paiešką",
+      "suggestions": {
+        "title": "Pabandykite:",
+        "differentKeywords": "Kitus raktažodžius arba trumpesnius žodžius",
+        "checkSpelling": "Patikrinti rašybą",
+        "browseSolutions": "Peržiūrėti sprendimų puslapį",
+        "contactSupport": "Susisiekti su pagalbos komanda"
+      },
+      "results": "Paieškos rezultatai",
+      "unavailable": "Paieška neveikia",
+      "unavailableMessage": "Nepavyko įkelti paieškos rodyklės. Atnaujinkite puslapį, o jei problema kartosis, susisiekite su pagalbos komanda."
+    }
+  },
+  "contactModal": {
+    "title": "Susisiekite su mumis",
+    "description": "Turite klausimą ar norite aptarti projektą? Parašykite mums.",
+    "fields": {
+      "name": "Vardas",
+      "namePlaceholder": "Jūsų vardas",
+      "email": "El. paštas",
+      "emailPlaceholder": "jus@imone.lt",
+      "subject": "Tema",
+      "message": "Žinutė",
+      "messagePlaceholder": "Papasakokite apie savo projektą ar klausimą..."
+    },
+    "subjects": {
+      "general": "Bendras klausimas",
+      "technical": "Techninė pagalba",
+      "partnership": "Partnerystė",
+      "disasterRecovery": "Atkūrimas po avarijos",
+      "other": "Kita"
+    },
+    "submit": "Siųsti žinutę",
+    "sending": "Siunčiama...",
+    "success": "Žinutė išsiųsta! Atsakysime per 48 valandas.",
+    "error": "Įvyko klaida. Bandykite dar kartą.",
+    "close": "Uždaryti",
+    "errorRequiredFields": "Įrašykite vardą, el. pašto adresą ir žinutę."
+  },
+  "navigation": {
+    "blog": "Tinklaraštis",
+    "docs": "Dokumentai",
+    "search": "Ieškoti",
+    "selectLanguage": "Pasirinkti kalbą"
+  },
+  "newsletter": {
+    "description": "Vienas trumpas laiškas per mėnesį. Produkto naujienos ir patarimai, kaip laikyti programas savo serveriuose.",
+    "errorGeneric": "Įvyko klaida. Bandykite dar kartą.",
+    "errorRequiredEmail": "Įveskite el. pašto adresą.",
+    "pageDescription": "Trumpas laiškas kartą per mėnesį. Naujos funkcijos, patarimai apie nuosavus serverius ir pamokos, kurias išmokome sunkiuoju būdu.",
+    "pageTitle": "Sekite naujienas",
+    "placeholder": "Jūsų el. pašto adresas",
+    "privacyNote": "Gerbiame jūsų privatumą. Prenumeratos galite bet kada atsisakyti.",
+    "returnPopup": {
+      "title": "Norite, kad parodytume?",
+      "description": "Užsiprenumeruokite produkto naujienas ir susitarkite dėl diegimo kartu su mūsų komanda.",
+      "cta": "Prenumeruoti ir rezervuoti laiką",
+      "close": "Uždaryti langą",
+      "note": "Jūsų el. pašto adresu siunčiame produkto naujienas. Prenumeratos galite bet kada atsisakyti."
+    },
+    "roiGate": {
+      "title": "Gaukite išsamią ROI ataskaitą",
+      "description": "Įveskite el. pašto adresą ir pamatysite visą išlaidų išskaidymą bei sutaupymo analizę.",
+      "unlock": "Peržiūrėti ataskaitą"
+    },
+    "subscribe": "Prenumeruoti",
+    "successMessage": "Patikrinkite pašto dėžutę ir patvirtinkite prenumeratą.",
+    "title": "Naujienlaiškis"
+  },
+  "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "Alberta",
+        "british-columbia": "Britų Kolumbija",
+        "manitoba": "Manitoba",
+        "new-brunswick": "Naujasis Brunsvikas",
+        "newfoundland-and-labrador": "Niufaundlandas ir Labradoras",
+        "northwest-territories": "Šiaurės Vakarų teritorijos",
+        "nova-scotia": "Naujoji Škotija",
+        "nunavut": "Nunavutas",
+        "ontario": "Ontarijas",
+        "prince-edward-island": "Princo Edvardo sala",
+        "quebec": "Kvebekas",
+        "saskatchewan": "Saskačevanas",
+        "yukon": "Jukonas",
+        "crimea": "Krymas",
+        "donetsk": "Donecko sritis",
+        "kherson": "Chersono sritis",
+        "luhansk": "Luhansko sritis",
+        "zaporizhzhia": "Zaporižės sritis",
+        "occupied": "kitos okupuotos teritorijos",
+        "north": "šiaurinė dalis"
+      },
+      "choice": {
+        "guessed": "Nustatyta pagal jūsų ryšį. Jei neteisingai, pakeiskite.",
+        "placeholder": "Pasirinkite"
+      }
+    },
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Susisiekti su pardavimais"
+        }
+      }
+    },
+    "solutionPages": {
+      "leadMagnetButton": {
+        "title": "Gaukite techninę apžvalgą",
+        "description": "Nemokamas PDF techniniams vadovams: 6 puslapiai, anglų kalba. Nuorodą atsiųsime el. paštu.",
+        "buttonLabel": "Atsisiųsti apžvalgą",
+        "dismissLabel": "Uždaryti"
+      },
+      "leadMagnetModal": {
+        "title": "Gaukite techninę apžvalgą",
+        "description": "Įveskite darbo el. paštą. Atsiųsime nuorodą į PDF, kuris yra anglų kalba.",
+        "emailLabel": "Darbo el. paštas",
+        "emailPlaceholder": "you@company.com",
+        "submitLabel": "Atsiųskite man PDF",
+        "sendingLabel": "Siunčiama...",
+        "successTitle": "PDF jau pakeliui",
+        "successBody": "Atvėrėme jį naujame skirtuke ir išsiuntėme nuorodą el. paštu. Šis langas netrukus užsidarys.",
+        "errorGeneric": "Įvyko klaida. Bandykite dar kartą arba rašykite support@rediacc.com.",
+        "captchaRequired": "Atlikite captcha patikrą.",
+        "captchaUnavailable": "Patikros įkelti nepavyko: patikrinkite ryšį arba reklamos blokavimo priemonę.",
+        "captchaRetry": "Įkelti patikrą iš naujo",
+        "disclaimer": "Atsiųsime vieną laišką su nuoroda ir vieną su klausimu, ar norite mūsų naujienlaiškio.",
+        "closeLabel": "Uždaryti",
+        "errorRequiredEmail": "Įveskite savo el. pašto adresą."
+      }
+    }
+  },
+  "placeMenu": {
+    "title": "Vieta ir kalba",
+    "location": "Vieta",
+    "language": "Kalba",
+    "currency": "Valiuta",
+    "noMatch": "Nieko nerasta",
+    "stored": "Jūsų pasirinkimą saugome šiame įrenginyje.",
+    "loading": "Įkeliama",
+    "failed": "Meniu neįsikėlė. Patikrinkite ryšį ir bandykite dar kartą arba pasirinkite kalbą čia."
+  },
+  "regionPicker": {
+    "title": "Pasirinkite paskyros regioną",
+    "subtitle": "Jūsų paskyra, atsiskaitymo duomenys ir konfigūracijos saugomi pasirinktame regione.",
+    "reassurance": "Jūsų programos ir jų duomenys veikia jūsų pačių serveriuose. Rediacc debesijoje laikomos atsarginės kopijos taip pat saugomos tame regione.",
+    "footer": "Pasirinkite artimiausią regioną arba tą, kurio reikalauja jūsų organizacija.",
+    "footerNote": "Po registracijos to pakeisti nebus galima.",
+    "resolving": "Ieškome jūsų regiono...",
+    "countdown": "Po {{seconds}} s nukreipsime į regioną {{region}}.",
+    "countdownAnnounce": "Po {{seconds}} s nukreipsime į regioną {{region}}. Norėdami likti čia, pasirinkite „Atšaukti“, o norėdami kito regiono, „Keisti regioną“.",
+    "cancel": "Atšaukti",
+    "change": "Keisti regioną",
+    "enterprise": "Enterprise klientas?",
+    "lookup": {
+      "description": "Įveskite darbo el. pašto adresą ir rasime jūsų organizacijos prisijungimo puslapį.",
+      "label": "Darbo el. paštas",
+      "placeholder": "jus@imone.lt",
+      "privacy": "Regionui rasti siunčiamas tik domenas. Jūsų el. pašto adresas tik iš anksto įrašomas prisijungimo puslapyje.",
+      "submit": "Tęsti",
+      "checking": "Tikrinama...",
+      "back": "Atgal į regionus",
+      "invalid": "Įveskite įmonės domeną, pavyzdžiui, company.com.",
+      "miss": "Šiam domenui įmonės prisijungimo nerasta. Pasirinkite regioną.",
+      "error": "Paieška šiuo metu neveikia. Pasirinkite regioną."
+    }
+  },
+  "video": {
+    "player": {
+      "chapters": "Skyriai"
+    }
+  }
+}

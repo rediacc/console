@@ -11,7 +11,7 @@
  *
  * A PINNED RUN, `--commit <sha>` (agent/plans/PLAN-push-decoupling.md D1.1), judges a named ancestor of the live HEAD instead of HEAD: the clone resets to that commit, the runner writes `.ci/cache/pinned-receipt.json`, and the whole receipt it archives as `.ci/cache/receipts/<tree>.json` is the copy `block_unverified_push.read_receipt` reads first. A pinned run never writes `.ci/cache/prepush-receipt.json`, so a receipt for a newer tree stays where the push guard reads it. A sha that is not an ancestor of HEAD is refused before the lock or the clone is touched, and a lease is refused as before.
  *
- * DEPENDENCIES ARE A HARD-LINK COPY (`cp -al`), NOT A SYMLINK TO THE LIVE `node_modules`. A symlinked root makes `@rediacc/shared` resolve through `node_modules/@rediacc/shared -> ../../packages/shared` to the LIVE working tree (Node resolves real paths), so the run would judge dirty source while the receipt names HEAD. And a gate that runs `npm ci` in a linked directory (check:ci-account-portal does, in private/account) would empty the live one through the link. In a hard-link copy the relative workspace links resolve inside the clone, an `npm ci` only unlinks the clone's names, and a live `npm install` mid-run leaves the clone's inodes alone. Only the live hidden lockfile matching the HEAD lockfile admits the copy; anything else is a real `npm ci` in the clone. A toolchain cache that is read-only in practice is the one thing linked, and that link is spelled `ln -sfn`.
+ * DEPENDENCIES ARE A HARD-LINK COPY (`cp -al`), NOT A SYMLINK TO THE LIVE `node_modules`. A symlinked root makes `@rediacc/shared` resolve through `node_modules/@rediacc/shared -> ../../packages/shared` to the LIVE working tree (Node resolves real paths), so the run would judge dirty source while the receipt names HEAD. And a gate that runs `npm ci` in a linked directory (check:ci-account-portal does, in private/account) would empty the live one through the link. In a hard-link copy the relative workspace links resolve inside the clone, an `npm ci` only unlinks the clone's names, and a live `npm install` mid-run leaves the clone's inodes alone, npm's own record included, which each copy holds as its own file (`ownInstallRecord`). Only the live hidden lockfile matching the HEAD lockfile admits the copy; anything else is a real `npm ci` in the clone. A toolchain cache that is read-only in practice is the one thing linked, and that link is spelled `ln -sfn`.
  *
  * NEVER A GREEN WITHOUT A JUDGED RECEIPT. A clone that cannot be set up falls back to the shared checkout with one loud line. Whichever tree ran, exit 0 needs a whole receipt written by this run, naming the judged tree, with `exitCode` 0 and an empty `failed`.
  */
@@ -23,7 +23,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { isEntryPoint } from '../lib/entry-point.js';
-import { coveredByCarried, parseCarried } from './report.js';
+import { receiptsPath } from './trace-receipt.js';
 
 const RECEIPT_REL = path.join('.ci', 'cache', 'prepush-receipt.json');
 /** Where a pinned run's runner writes its receipt. Removed before each pinned run, so the runner never advances an earlier pinned receipt and always leaves a whole one to archive. */
@@ -40,7 +40,7 @@ export const NO_CARRY_ENV = 'CI_QUICK_NO_CARRY';
 /** How long a second session waits for the clone before it runs in the shared checkout instead. */
 const LOCK_WAIT_MS = 90 * 60_000;
 const LOCK_POLL_MS = 2_000;
-/** Linked with `ln -sfn` when the live tree has them: pinned tool installs, far too big to copy and addressed by version. */
+/** Linked with `ln -sfn` when the live tree has them: pinned tool installs, far too big to copy and addressed by version, plus `.ci/cache/registry` (Docker Hub tag listings, which change upstream and are shared so every tree reads one listing). */
 const LINKED_CACHES = ['.ci/cache/toolchain', '.ci/cache/bin', '.ci/cache/registry', '.venv'];
 /** Copied once, when the clone has none: seeds its own measurement history. */
 const SEEDED_FILES = ['.ci/cache/gate-durations.json'];
@@ -61,7 +61,7 @@ const SEEDED_BUILDS: readonly SeededBuild[] = [
   { path: 'private/renet/pkg/embed/assets', link: false },
 ];
 /** Flags a whole-lane run in the clone keeps; every other flag names a narrowed or hand-made run. */
-const PASS_THROUGH_FLAGS = new Set(['--verbose', '--merge-output']);
+const PASS_THROUGH_FLAGS = new Set(['--verbose', '--merge-output', '--stop-on-cheap-red']);
 const PASS_THROUGH_VALUE_FLAGS = new Set(['--jobs', '--gate-timeout']);
 
 export type Route =
@@ -264,6 +264,11 @@ export function cloneEnv(
     const value = out[key];
     if (value?.includes(live)) out[key] = value.replace(named, clone);
   }
+  // A caller that is not npm (the review-commit hook starts `--advance-only` through tsx directly) has no
+  // node_modules/.bin on PATH, and every bare `tsx ...` gate then exits 127 in the clone; put the clone's tools first.
+  const bin = path.join(clone, 'node_modules', '.bin');
+  const entries = (out.PATH ?? '').split(path.delimiter).filter(Boolean);
+  if (!entries.includes(bin)) out.PATH = [bin, ...entries].join(path.delimiter);
   out.PWD = clone;
   out[IN_CLONE_ENV] = '1';
   if (fresh) out[NO_CARRY_ENV] = '1';
@@ -432,10 +437,14 @@ export function installedDifference(projectDir: string, hiddenText: string): str
   return undefined;
 }
 
+/** Lockfile directories whose install the gates read (check:deps, the packages/mobile typecheck) although no developer installs them by hand: seeded into every lease and ci:quick clone even with no live node_modules. */
+export const REQUIRED_INSTALL_DIRS: readonly string[] = ['packages/mobile'];
+
 /** Every `<dir>/node_modules` the live tree holds for a tracked `<dir>/package.json` at `commit`, grouped under the lockfile directory that owns it. A workspace member without its own lockfile belongs to the nearest ancestor with one. */
 export function dependencyGroups(
   tracked: readonly string[],
-  hasLiveModules: (dir: string) => boolean
+  hasLiveModules: (dir: string) => boolean,
+  required: readonly string[] = REQUIRED_INSTALL_DIRS
 ): Map<string, string[]> {
   const lockDirs = tracked
     .filter((p) => path.posix.basename(p) === 'package-lock.json')
@@ -453,6 +462,11 @@ export function dependencyGroups(
     }
     if (owner !== undefined) groups.get(owner)?.push(dir);
   }
+  // A required directory is seeded even when the live tree never installed it, so a gate that reads its node_modules (check:deps, check:types:incremental) finds one.
+  for (const dir of required) {
+    const members = groups.get(dir);
+    if (members !== undefined && !members.includes(dir)) members.push(dir);
+  }
   for (const [dir, members] of groups) if (members.length === 0) groups.delete(dir);
   return groups;
 }
@@ -460,6 +474,25 @@ export function dependencyGroups(
 export interface DepsSeams {
   /** A real install in `dir` of the clone. */
   install: (dir: string) => void;
+  /** Where one install per lockfile is kept for later clones to hard-link from; default `~/.cache/rediacc/deps`. */
+  cacheRoot?: string;
+}
+
+function defaultDepsCache(): string {
+  return path.join(process.env['HOME'] ?? os.homedir(), '.cache', 'rediacc', 'deps');
+}
+
+/** The shared install for one lockfile directory. The key holds the directory's package.json beside its lockfile, since `realInstall` runs the `install:natives` script read from it. */
+export function depsCacheEntry(
+  cacheRoot: string,
+  dir: string,
+  lockText: string,
+  pkgText: string
+): string {
+  return path.join(
+    cacheRoot,
+    createHash('sha256').update(`${dir}\n${lockText}\n${pkgText}`).digest('hex')
+  );
 }
 
 function realInstall(dir: string): void {
@@ -493,6 +526,17 @@ const VANISHED_RE = /cannot stat|No such file or directory/;
 export const LINK_ATTEMPTS = 3;
 
 /**
+ * Gives a hard-linked `node_modules` its own `.package-lock.json`. npm rewrites that file in place, so while the inode was shared an install in one lease rewrote the record of the live checkout and of every other lease (2026-12-23: 44 links, and `pins bump` then refused a tree whose record and files disagreed). The packages themselves stay linked, since npm replaces those files instead of writing into them.
+ */
+export function ownInstallRecord(nodeModules: string): void {
+  const record = path.join(nodeModules, '.package-lock.json');
+  if (!fs.existsSync(record)) return;
+  const text = fs.readFileSync(record, 'utf8');
+  cloneFs.remove(record);
+  cloneFs.putState(record, text);
+}
+
+/**
  * `cp -al source dest`, again from scratch when a source entry vanished mid-copy: a concurrent vitest writes and deletes temp files under `node_modules/.vitest-cache`, and one that disappears after `cp` listed it fails the whole copy (a writer lease was refused this way on 2026-11-15). The partial `dest` is removed before each retry; any other failure, and a missing-entry error on the last attempt, is thrown as it is. Returns the attempt that succeeded.
  */
 export function linkTreeRetrying(
@@ -504,6 +548,7 @@ export function linkTreeRetrying(
   for (let attempt = 1; ; attempt++) {
     try {
       io.copy(source, dest);
+      ownInstallRecord(dest);
       return attempt;
     } catch (err) {
       if (attempt >= attempts || !VANISHED_RE.test((err as Error).message)) throw err;
@@ -513,7 +558,7 @@ export function linkTreeRetrying(
 }
 
 /**
- * Dependencies for every lockfile directory the live tree has installed. The live install is hard-link copied when its hidden lockfile matches the lockfile at HEAD, and left alone when the clone already holds that exact install; a difference gets a real `npm ci` in the clone. Returns one line per group that changed.
+ * Dependencies for every lockfile directory the live tree has installed. The live install is hard-link copied when its hidden lockfile matches the lockfile at HEAD, and left alone when the clone already holds that exact install; a difference gets one real `npm ci` per lockfile, kept under `~/.cache/rediacc/deps/<sha256>/`, and every later clone hard-links from that copy. Returns one line per group that changed.
  */
 export function syncDependencies(
   clone: string,
@@ -552,8 +597,60 @@ export function syncDependencies(
         });
       notes.push(`${dir}: hard-linked ${members.length} node_modules from the live install`);
     } else {
-      seams.install(path.join(clone, dir));
-      notes.push(`${dir}: real install, the live node_modules differs (${difference})`);
+      const entry = depsCacheEntry(
+        seams.cacheRoot ?? defaultDepsCache(),
+        dir,
+        lockText,
+        fs.readFileSync(path.join(clone, dir, 'package.json'), 'utf8')
+      );
+      const marker = path.join(entry, '.complete');
+      let how: string;
+      if (fs.existsSync(marker)) {
+        for (const m of members)
+          linkTreeRetrying(
+            path.join(entry, m, 'node_modules'),
+            path.join(clone, m, 'node_modules'),
+            {
+              copy: (source, dest) => void sh('cp', ['-al', source, dest], clone),
+              remove: (dest) => cloneFs.remove(dest),
+            }
+          );
+        how = 'hard-linked from the shared install';
+      } else {
+        seams.install(path.join(clone, dir));
+        // A private copy: the clone's own tree stays writable without touching the cached one. Built beside the entry and renamed, so a half-written entry is never read.
+        const tmp = `${entry}.tmp-${process.pid}`;
+        cloneFs.remove(tmp);
+        const installed = members.every((m) => fs.existsSync(path.join(clone, m, 'node_modules')));
+        for (const m of members) cloneFs.ensureDir(path.dirname(path.join(tmp, m, 'node_modules')));
+        for (const m of installed ? members : [])
+          sh(
+            'cp',
+            ['-a', path.join(clone, m, 'node_modules'), path.join(tmp, m, 'node_modules')],
+            clone
+          );
+        // Every later lease hard-links these inodes, so an in-place write in one lease would change the cache and every other lease. Read-only files turn that write into an EACCES for a non-root process, while a tool that replaces a file (unlink, then create) still works. A root process bypasses the permission bits, so under root the protection does not hold and an in-place write still reaches the shared cache.
+        if (installed) {
+          sh('chmod', ['-R', 'a-w', tmp], clone);
+          sh('find', [tmp, '-type', 'd', '-exec', 'chmod', 'u+w', '{}', '+'], clone);
+        }
+        cloneFs.putState(path.join(tmp, '.complete'), `${dir}\n`);
+        if (!installed) {
+          cloneFs.remove(tmp);
+          how = 'real install, not shared (the install left no node_modules)';
+        } else {
+          try {
+            fs.renameSync(tmp, entry);
+            how = 'real install, now shared';
+          } catch (err) {
+            cloneFs.remove(tmp);
+            how = fs.existsSync(marker)
+              ? 'real install; another seed shared the same install first'
+              : `real install, not shared (${(err as Error).message})`;
+          }
+        }
+      }
+      notes.push(`${dir}: ${how}, the live node_modules differs (${difference})`);
     }
     stamps[dir] = digest;
   }
@@ -640,6 +737,32 @@ export function assertNoSelfLoop(root: string): void {
     throw new Error(`${loop} exists: a self-link inside node_modules`);
 }
 
+/**
+ * The trace receipts of two checkouts as one file, oldest first, so the newest row of a gate is the one that counts. A receipt names the judge and the bytes it vouches for, and its reader recomputes both, so a row that does not fit a checkout is stale there whoever wrote it. A line that is no row is left out.
+ */
+export function mergeReceiptLines(...texts: string[]): string {
+  const rows = new Map<string, string>();
+  for (const line of texts.flatMap((text) => text.split('\n'))) {
+    if (line.trim() === '') continue;
+    try {
+      rows.set(line, String((JSON.parse(line) as { at?: unknown }).at ?? ''));
+    } catch {
+      // Half a row of an interrupted append vouches for nothing.
+    }
+  }
+  const sorted = [...rows].sort(([, a], [, b]) => a.localeCompare(b));
+  return sorted.map(([line]) => `${line}\n`).join('');
+}
+
+/** Hands the clone the trace receipts of the live checkout and its leases, which live in a git directory of their own. */
+function syncTraceReceipts(clone: string, live: string): void {
+  const from = receiptsPath(live);
+  if (!fs.existsSync(from)) return;
+  const to = receiptsPath(clone);
+  const held = fs.existsSync(to) ? fs.readFileSync(to, 'utf8') : '';
+  cloneFs.putState(to, mergeReceiptLines(held, fs.readFileSync(from, 'utf8')));
+}
+
 export interface Prepared {
   clone: string;
   head: string;
@@ -715,6 +838,7 @@ export function prepareClone({ live, clone, seams, commit }: PrepareInput): Prep
   const notes = syncDependencies(clone, live, head, seams);
   syncCaches(clone, live);
   syncBuilds(clone, live);
+  syncTraceReceipts(clone, live);
   assertNoSelfLoop(live);
   assertNoSelfLoop(clone);
   const porcelain = sh('git', ['status', '--porcelain'], clone);
@@ -742,7 +866,9 @@ function lockHolder(lockPath: string): LockBody | undefined {
   }
 }
 
-function pidAlive(pid: number): boolean {
+/** A pid that is not a positive integer names no process: `kill(0, 0)` and `kill(-1, 0)` signal a whole group and succeed, so a lock recording one would never be taken over. */
+export function pidAlive(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
   try {
     process.kill(pid, 0);
     return true;
@@ -831,43 +957,120 @@ export function headCarriedText(live: string): string | undefined {
   return shTry('git', ['show', 'HEAD:.ci/config/carried-reds.json'], live);
 }
 
-/** carried-reds.json text without the entries whose reason is under the push guard's bar (block_unverified_push REASON_MIN 80, STAR_REASON_MIN 160 for `*`): the guard reads such an entry as carrying nothing. Unparseable text passes through for parseCarried to reject. */
-function withReasonBar(text: string | undefined): string | undefined {
-  if (text === undefined) return undefined;
-  try {
-    const doc = JSON.parse(text) as { carried?: unknown };
-    if (!Array.isArray(doc.carried)) return text;
-    doc.carried = doc.carried.filter((e) => {
-      const entry = e as { findings?: unknown; reason?: unknown };
-      const reason = typeof entry.reason === 'string' ? entry.reason : '';
-      return reason.length >= (entry.findings === '*' ? 160 : 80);
-    });
-    return JSON.stringify(doc);
-  } catch {
-    return text;
-  }
+/** A carried finding-key pattern as an anchored regex: `*` matches any run of characters, every other character is literal. The twin of block_unverified_push.carry_pattern_re. */
+function carryPatternRe(glob: string): RegExp {
+  const body = glob
+    .split('*')
+    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('.*');
+  return new RegExp(`^${body}$`, 's');
 }
 
-/** Whether a RED receipt is red only on gates `.ci/config/carried-reds.json` carries, the way the push guard reads it (block_unverified_push.carried_verdict): something failed and every failed gate is carried whole (`*`) or on exactly the keys the receipt recorded for it. Such a run is not green, and its exit stays 1, but it may still be carried forward to HEAD, because the push guard would admit it there (#68452957). Pure. */
+/** The receipt verdicts of a gate that did not run here; the guard does not read a carry of one as stale (block_unverified_push.NOT_RUN_VERDICTS). */
+const NOT_RUN_VERDICTS: ReadonlySet<string> = new Set(['deferred', 'ciOnly', 'blocked']);
+
+/** A non-empty list of non-empty strings. */
+const isKeyList = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.length > 0 && v.every((k) => typeof k === 'string' && k !== '');
+
+/**
+ * carried-reds.json as the push guard's parse_carry_doc reads it, for what `carriedOnly` needs: the whole-gate (`*`) gates, the keyed gates with their keys unioned across entries, and the pattern globs by gate, each from an entry whose reason clears the bar (block_unverified_push REASON_MIN 80, STAR_REASON_MIN 160 for `*`, and for `*` an operator ruling `ASKED:<YYYY-MM-DDTHH:MM>Z` too; an entry under it carries nothing). Undefined (nothing carried) on whatever the guard reads as a schema error: unparseable text, no `version: 2`, no `carried` list, an entry with no gate, an empty key list, a pattern entry beside `findings`, with an empty or match-all glob or with no `expires` date, one gate carried both by `*` and by keys. Also undefined, on the strict side of the guard, when any pattern entry is past its `expires` on `today`: read per entry, before the reason bar, so neither an under-bar entry nor a later entry for the same glob hides it (the guard skips the first and merges the second away); an extra refusal only costs a follow.
+ */
+function readCarry(
+  text: string | undefined,
+  today: string
+):
+  | { star: Set<string>; keyed: Map<string, Set<string>>; patterns: Map<string, string[]> }
+  | undefined {
+  if (text === undefined) return undefined;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (parsed === null || typeof parsed !== 'object') return undefined;
+  const doc = parsed as { version?: unknown; carried?: unknown };
+  if (doc.version !== 2) return undefined;
+  if (!Array.isArray(doc.carried)) return undefined;
+  const star = new Set<string>();
+  const keyed = new Map<string, Set<string>>();
+  const patterns = new Map<string, string[]>();
+  const shapes = new Map<string, 'keys' | '*'>();
+  for (const e of doc.carried) {
+    const x = (e ?? {}) as {
+      gate?: unknown;
+      findings?: unknown;
+      patterns?: unknown;
+      reason?: unknown;
+      expires?: unknown;
+    };
+    if (typeof x.gate !== 'string' || x.gate === '') return undefined;
+    const reason = typeof x.reason === 'string' ? x.reason : '';
+    let shape: 'keys' | '*';
+    if (x.patterns !== undefined && x.patterns !== null) {
+      if (x.findings !== undefined && x.findings !== null) return undefined;
+      if (!isKeyList(x.patterns) || x.patterns.some((g) => /^\*+$/.test(g))) return undefined;
+      if (typeof x.expires !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x.expires)) return undefined;
+      if (x.expires < today) return undefined;
+      shape = 'keys';
+    } else if (x.findings === '*') shape = '*';
+    else if (isKeyList(x.findings)) shape = 'keys';
+    else return undefined;
+    if ((shapes.get(x.gate) ?? shape) !== shape) return undefined;
+    shapes.set(x.gate, shape);
+    if (reason.length < (shape === '*' ? 160 : 80)) continue;
+    // A whole-gate carry with no operator ruling carries nothing (block_unverified_push STAR_ASKED_RE, operator ruling 2026-11-29). ASCII digits, as the Python twin (review ba5e3593.1). The shape only: the push clone has no session transcript, and the push guard proves each ruling minute origin does not carry yet (unproven_star_rulings, review d9aed0b5.1).
+    if (shape === '*' && !/ASKED:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}Z/.test(reason))
+      continue;
+    if (isKeyList(x.patterns))
+      patterns.set(x.gate, [...(patterns.get(x.gate) ?? []), ...x.patterns]);
+    else if (shape === '*') star.add(x.gate);
+    else {
+      const keys = keyed.get(x.gate) ?? new Set<string>();
+      for (const k of x.findings as string[]) keys.add(k);
+      keyed.set(x.gate, keys);
+    }
+  }
+  return { star, keyed, patterns };
+}
+
+/** Whether a RED receipt is red only on gates `.ci/config/carried-reds.json` carries, the way the push guard reads it (block_unverified_push.carried_verdict): something failed and every failed gate is carried whole (`*`, for a gate that recorded no key list), or every string key the receipt recorded for it is a carried key or matches a live pattern (only `*` is special). The twin of wl_review.py `carried_only`, judged by the same rules.
+ * Such a run is not green, and its exit stays 1, but it may still be carried forward to HEAD, because the push guard would admit it there (#68452957). Like the guard it WARNS and does not refuse on a carried key the run did not report (flapping findings) or on a gate carried only by patterns that is not red; it refuses on a schema error (`readCarry`), on a key nothing covers, on a red that recorded no key under a keyed or pattern carry, and on a keyed or `*` carry of a gate that is neither red nor recorded as not run. Stricter than the guard in one place: any pattern entry past its `expires` refuses (`readCarry`). Pure given `today` (UTC `YYYY-MM-DD`); its default reads the clock. */
 export function carriedOnly(
   receipt: ReceiptShape | undefined,
-  carriedText: string | undefined
+  carriedText: string | undefined,
+  today: string = new Date().toISOString().slice(0, 10)
 ): boolean {
   if (receipt === undefined || receipt.whole !== true) return false;
-  const failed = receipt.failed ?? [];
+  const rawFailed: unknown = receipt.failed ?? [];
+  // A `failed` that is not a list of gate ids is a damaged receipt, which the guard refuses (block_unverified_push `failed-damaged`): a non-string entry is never dropped to let the strings beside it decide.
+  if (!Array.isArray(rawFailed) || !rawFailed.every((g) => typeof g === 'string')) return false;
+  const failed = rawFailed as string[];
   // A gate that could not run here (`blocked`) is admitted by the guard as it is, so it does not decide this either.
   if (failed.length === 0) return false;
-  const carried = parseCarried(withReasonBar(carriedText));
-  // A carried gate that is not red is stale, and so is a carried key the gate no longer prints: the guard refuses both.
-  if (carried.some((c) => !failed.includes(c.gate))) return false;
+  const carry = readCarry(carriedText, today);
+  if (carry === undefined) return false;
+  const notRun = new Set(
+    Object.entries(receipt.gates ?? {})
+      .filter(([, g]) => NOT_RUN_VERDICTS.has(g?.verdict ?? ''))
+      .map(([id]) => id)
+  );
+  // A keyed or whole-gate carry of a gate that is neither red nor recorded as not run is stale: the guard refuses it. A gate carried only by patterns that did not fail is a warning there.
+  for (const gate of [...carry.star, ...carry.keyed.keys()])
+    if (!failed.includes(gate) && !notRun.has(gate)) return false;
   return failed.every((id) => {
-    const keys = receipt.findings?.[id] ?? null;
-    if (!coveredByCarried(id, keys, carried)) return false;
-    const entry = carried.find((c) => c.gate === id);
-    return (
-      entry?.findings === '*' ||
-      (keys !== null && new Set(keys).size === new Set(entry?.findings).size)
-    );
+    const raw: unknown = receipt.findings?.[id];
+    // The guard refuses `*` for a gate that records a key list, an empty one included.
+    if (carry.star.has(id)) return !Array.isArray(raw);
+    const named = carry.keyed.get(id);
+    const globs = carry.patterns.get(id) ?? [];
+    if (named === undefined && globs.length === 0) return false;
+    const keys = Array.isArray(raw) ? raw.filter((k): k is string => typeof k === 'string') : [];
+    // A red that names no key is not covered by a keyed or pattern carry: `every` on an empty list would pass it.
+    if (keys.length === 0) return false;
+    const res = globs.map(carryPatternRe);
+    return keys.every((k) => named?.has(k) === true || res.some((re) => re.test(k)));
   });
 }
 
@@ -922,9 +1125,7 @@ export function summaryLines(input: {
 }
 
 export type Follow =
-  | { kind: 'done' }
-  | { kind: 'skip'; why: string }
-  | { kind: 'follow'; why: string };
+  { kind: 'done' } | { kind: 'skip'; why: string } | { kind: 'follow'; why: string };
 
 /** Whether a clone run is followed by a pass at the live HEAD (agent/plans/PLAN-push-decoupling.md D1.2). Only a green first run is followed, or one red only on gates carried-reds.json carries (`firstCarriedOnly`, judged as the push guard judges it): any other red one is repaired before anything is brought forward. A pinned run is followed even when its tree equals HEAD's, because it never writes the latest receipt the push guard reads (the follow pass carries it there). A latest receipt that is whole, green and already vouches for HEAD's tree is a newer receipt, left alone. Pure, so the selftest drives every branch. */
 export function followOf(input: {
@@ -1077,14 +1278,32 @@ function finishWhole(
   return exit;
 }
 
-export async function quickMain(args: readonly string[], seams: QuickSeams): Promise<number> {
+/** K2: the flag a whole-lane run in the kept clone passes the runner, so a red in the preflight (the carry-exempt clock and network gates, the learned leaders) ends the run within about a minute with exit 3 and no receipt. `--keep-going` is the escape that runs the whole lane for every red. */
+export const STOP_ON_PREFLIGHT = '--stop-on-stage-red=preflight';
+
+/** The runner arguments of a lane: `--quick`, the pass-through flags, and the preflight stop on a whole-lane clone run (not an advance, which runs no lane, and not under `--keep-going`). */
+export function laneOf(route: Exclude<Route, { kind: 'refused' }>, keepGoing: boolean): string[] {
+  // Whole-lane only: every pass-through flag is one routeOf lets a clone run keep, so a gate selection (`--only`, `--skip`, `--narrow`) never gets the stop even if a caller builds such a route by hand.
+  const whole = route.pass.every(
+    (arg, i, all) =>
+      PASS_THROUGH_FLAGS.has(arg) ||
+      PASS_THROUGH_VALUE_FLAGS.has(arg) ||
+      PASS_THROUGH_VALUE_FLAGS.has(all[i - 1] ?? '')
+  );
+  const stop = route.kind === 'clone' && whole && !keepGoing && route.advanceOnly !== true;
+  return ['--quick', ...route.pass, ...(stop ? [STOP_ON_PREFLIGHT] : [])];
+}
+
+export async function quickMain(rawArgs: readonly string[], seams: QuickSeams): Promise<number> {
   const startedAt = seams.now();
+  const keepGoing = rawArgs.includes('--keep-going');
+  const args = rawArgs.filter((arg) => arg !== '--keep-going');
   const route = routeOf(args, seams.env, seams.live);
   if (route.kind === 'refused') {
     seams.log(`ci:quick: REFUSED: ${route.why}\n`);
     return 1;
   }
-  const lane = ['--quick', ...route.pass];
+  const lane = laneOf(route, keepGoing);
   if (route.kind === 'here') {
     const whole = route.pass.length === 0;
     seams.log(`ci:quick: running in this checkout, ${seams.live} (${route.why})\n`);
@@ -1292,6 +1511,75 @@ function realSeams(): QuickSeams {
   };
 }
 
+/** `--land-base <sha> -- <run.ts args>`: the batch landing's base run (`.ci/rediacc_ci/dev/worktree_land_run.py` `_batch_base`, `GateCommands.pinned`). */
+export const LAND_BASE_FLAG = '--land-base';
+/** The land base could not use its pinned copy and ran nothing; the landing then runs the base in the checkout (worktree_land_run.py PINNED_UNAVAILABLE). */
+export const LAND_BASE_UNAVAILABLE_EXIT = 75;
+
+/** The land base's own kept clone, beside ci:quick's and never shared with it, so a base run neither waits behind a whole lane nor moves the clone a ci:quick run judges. */
+export function landBaseCloneDir(live: string, env: NodeJS.ProcessEnv): string {
+  return `${cloneDirFor(live, env)}-land-base`;
+}
+
+/**
+ * THE LAND BASE (worklist #514f8f11). A batch landing reads its base (the touched gates over the pre-pick tree) with the land lock released, so other lands pick meanwhile; in the shared checkout a land that moved HEAD under the run cost every gate its diff touched its reading (23 of 101 timed batches lost 852 readings). Here the run reads a kept clone pinned at `<sha>`, an ancestor of the live HEAD, so whatever lands meanwhile, the reading is of `<sha>` alone.
+ *
+ * The runner gets exactly what `npm run ci --` gives it: `--selftest`, then the arguments after `--`, with stdout and stderr passed through, so the caller reads its `--json` report and `--report-file` as before; this wrapper's own lines go to stderr. Anything that keeps the copy from being used (a sha that is not an ancestor of HEAD, another base run holding the clone, a clone that cannot be set up) exits LAND_BASE_UNAVAILABLE_EXIT with the reason on stderr and runs nothing.
+ */
+export async function landBaseMain(args: readonly string[], seams: QuickSeams): Promise<number> {
+  const sha = args[1];
+  if (args[0] !== LAND_BASE_FLAG || sha === undefined || sha.startsWith('-') || args[2] !== '--') {
+    seams.log(`land-base: usage: quick-clone.ts ${LAND_BASE_FLAG} <sha> -- <run.ts args>\n`);
+    return 2;
+  }
+  const unavailable = (why: string): number => {
+    seams.log(`land-base: UNAVAILABLE, nothing ran: ${why}\n`);
+    return LAND_BASE_UNAVAILABLE_EXIT;
+  };
+  const pin = pinnedCommit(seams.live, sha);
+  if ('why' in pin) return unavailable(pin.why);
+  const clone = landBaseCloneDir(seams.live, seams.env);
+  const lockPath = `${clone}.lock`;
+  // Asked once, never waited on: a second base run is another batch, and the checkout serves it as before.
+  if (!(await seams.acquire(lockPath, 0)))
+    return unavailable(`another land base run holds ${lockPath}`);
+  try {
+    let prepared: Prepared;
+    try {
+      prepared = seams.prepare({ live: seams.live, clone, commit: pin.sha });
+    } catch (err) {
+      return unavailable(
+        `the copy at ${pin.sha.slice(0, 12)} could not be set up: ${(err as Error).message}`
+      );
+    }
+    seams.log(
+      `land-base: judging ${prepared.head.slice(0, 12)} tree ${prepared.tree.slice(0, 12)} in the pinned copy ${prepared.clone}\n`
+    );
+    for (const note of prepared.notes) seams.log(`land-base: ${note}\n`);
+    return await selftestThenLane(
+      seams,
+      prepared.clone,
+      args.slice(3),
+      cloneEnv(seams.env, seams.live, prepared.clone, prepared.fresh)
+    );
+  } finally {
+    fs.rmSync(lockPath, { force: true });
+  }
+}
+
+/** The real seams of a land base: every line of its own on stderr, since the caller reads the runner's stdout. */
+function landBaseSeams(): QuickSeams {
+  const seams = realSeams();
+  return {
+    ...seams,
+    log: (text) => {
+      process.stderr.write(text);
+    },
+    // acquireLock's own holder line speaks of ci:quick waiting, which a land base never does; landBaseMain names the held lock itself.
+    acquire: (lockPath, waitMs) => acquireLock(lockPath, () => undefined, waitMs),
+  };
+}
+
 /** Real git over scratch repositories, with the live tree's `git status` compared byte for byte. Every case names what reverting its code would do. */
 export async function quickCloneSelftest(
   tmpDir: string
@@ -1335,6 +1623,26 @@ export async function quickCloneSelftest(
       other.includes('Permission denied') && !calls.includes('remove-other'),
       `CONTROL: a failure that is not a vanished entry must throw at once, got ${other || 'no error'}`
     );
+    // The install record is the copy's own, while a package file stays linked.
+    // tree-write: safe the only caller passes os.tmpdir(), and the folder is removed below
+    const ownRoot = fs.mkdtempSync(path.join(tmpDir, 'own-record-'));
+    const from = path.join(ownRoot, 'from');
+    const to = path.join(ownRoot, 'to');
+    cloneFs.ensureDir(from);
+    cloneFs.putState(path.join(from, '.package-lock.json'), 'live');
+    cloneFs.putState(path.join(from, 'pkg.js'), 'pkg');
+    linkTreeRetrying(from, to, {
+      copy: (source, dest) => void sh('cp', ['-al', source, dest], ownRoot),
+      remove: (dest) => cloneFs.remove(dest),
+    });
+    const links = (dir: string, name: string) => fs.statSync(path.join(dir, name)).nlink;
+    check(
+      links(to, '.package-lock.json') === 1 &&
+        fs.readFileSync(path.join(to, '.package-lock.json'), 'utf8') === 'live',
+      'the install record of a linked node_modules must be its own file with the same text'
+    );
+    check(links(to, 'pkg.js') === 2, 'CONTROL: a package file stays hard-linked');
+    cloneFs.remove(ownRoot);
     // A missing-entry error that is not a concurrent tool's temp file is retried too: the text cannot tell them apart (VANISHED_RE).
     let missingCopies = 0;
     try {
@@ -1433,6 +1741,15 @@ export async function quickCloneSelftest(
       routeAt(['--jobs', '4', '--verbose'], plain).kind === 'clone',
       'a flag that keeps the lane whole must still route to the clone'
     );
+    const cheapStop = routeAt(['--stop-on-cheap-red'], plain);
+    check(
+      cheapStop.kind === 'clone' && cheapStop.pass.join() === '--stop-on-cheap-red',
+      `--stop-on-cheap-red must run the whole lane in the clone and reach the runner, got ${JSON.stringify(cheapStop)}`
+    );
+    check(
+      routeAt(['--stop-on-nothing'], plain).kind === 'here',
+      'CONTROL: an unknown flag must still stay in this checkout'
+    );
     for (const flag of ['--list', '--only', '--narrow', '--receipt-out', '--here'])
       check(routeAt([flag], plain).kind === 'here', `${flag} must stay in this checkout`);
     check(
@@ -1465,6 +1782,11 @@ export async function quickCloneSelftest(
     check(
       moved.PATH === '/clone/node_modules/.bin:/usr/bin',
       `PATH must lead to the clone's tools, got ${moved.PATH}`
+    );
+    const bare = cloneEnv({ PATH: '/usr/bin' } as NodeJS.ProcessEnv, '/live/tree', '/clone', true);
+    check(
+      bare.PATH === '/clone/node_modules/.bin:/usr/bin',
+      `a caller without npm's PATH entry must still reach the clone's tools, got ${bare.PATH}`
     );
     check(moved.CLAUDE_PROJECT_DIR === '/clone', 'CLAUDE_PROJECT_DIR must name the clone');
     check(moved.OTHER === '/live/tree-sibling/x', 'CONTROL: a sibling path must not be rewritten');
@@ -1690,7 +2012,26 @@ export async function quickCloneSelftest(
     write(path.join(live, 'second.txt'), 'second\n');
     git(live, 'add', 'second.txt');
     git(live, 'commit', '-q', '-m', 'second', '--', 'second.txt');
+    // The live checkout's trace receipts reach the clone, whose own rows stay; per gate the newest row is last.
+    const row = (gate: string, at: string, who: string) => JSON.stringify({ gate, at, who });
+    const receiptsOf = (dir: string) => path.join(dir, '.git', 'rediacc-trace-receipts.jsonl');
+    write(
+      receiptsOf(live),
+      `${row('g:a', '2026-01-02', 'live')}\n${row('g:b', '2026-01-01', 'live')}\n{"gate":"g:c"`
+    );
+    write(
+      receiptsOf(clone),
+      `${row('g:a', '2026-01-01', 'clone')}\n${row('g:b', '2026-01-03', 'clone')}\n`
+    );
     const second = prepareClone({ live, clone });
+    const merged = fs.readFileSync(receiptsOf(clone), 'utf8').trim().split('\n');
+    const newest = new Map(
+      merged.map((l) => JSON.parse(l) as { gate: string; who: string }).map((x) => [x.gate, x.who])
+    );
+    check(
+      merged.length === 4 && newest.get('g:a') === 'live' && newest.get('g:b') === 'clone',
+      `the clone must hold the receipts of both checkouts, the newest last, got ${merged.join(' ')}`
+    );
     check(!second.fresh, 'the second prepare must reuse the clone');
     check(
       git(clone, 'rev-parse', 'HEAD') === git(live, 'rev-parse', 'HEAD'),
@@ -2000,6 +2341,44 @@ export async function quickCloneSelftest(
       /carried \d+, ran \d+, wall \d+ s/.test(routed.log) &&
         routed.log.includes('in the kept clean clone'),
       `the summary line must give the counts and the place, got: ${routed.log}`
+    );
+    // K2: the clone lane stops on a preflight red; --keep-going is the escape; a preflight red (runner exit 3, no receipt) is the run's exit, not a follow pass.
+    check(
+      routed.calls[1].args.includes(STOP_ON_PREFLIGHT),
+      `K2: a whole-lane clone run must pass ${STOP_ON_PREFLIGHT}, got ${JSON.stringify(routed.calls[1].args)}`
+    );
+    const keptGoing = await drive({ receipt: greenAtTree, args: ['--keep-going'] });
+    check(
+      keptGoing.calls.length === 2 &&
+        !keptGoing.calls[1].args.some((arg) => arg.startsWith('--stop-on-stage-red')) &&
+        !keptGoing.calls[1].args.includes('--keep-going'),
+      `K2 CONTROL: --keep-going must run the whole lane, and the runner never sees the flag, got ${JSON.stringify(keptGoing.calls)}`
+    );
+    check(
+      !laneOf({ kind: 'clone', pass: [], noCarry: false, advanceOnly: true }, false).includes(
+        STOP_ON_PREFLIGHT
+      ) && !laneOf({ kind: 'here', why: 'x', pass: [] }, false).includes(STOP_ON_PREFLIGHT),
+      'K2 CONTROL: an advance and a shared-checkout run never take the stop'
+    );
+    const stopped = await quickMain([], {
+      live: fs.mkdtempSync(path.join(root, 'stop-')),
+      env: { HOME: root } as NodeJS.ProcessEnv,
+      log: () => undefined,
+      prepare: (input) => ({
+        clone: input.clone,
+        head: 'H',
+        tree: 'T',
+        branch: 'topic',
+        fresh: false,
+        notes: [],
+      }),
+      runner: (_cwd, runArgs) => Promise.resolve(runArgs[0] === '--selftest' ? 0 : 3),
+      acquire: () => Promise.resolve(true),
+      now: () => Date.now() - 1000,
+    });
+    check(
+      stopped === 3,
+      `K2: a preflight stop (runner exit 3, no receipt) must be the run's exit, got ${stopped}`
     );
     const fellBack = await drive({
       prepare: () => {
@@ -2314,7 +2693,11 @@ export async function quickCloneSelftest(
     ): string =>
       JSON.stringify({
         version: 2,
-        carried: entries.map((e) => ({ reason: 'r'.repeat(e.findings === '*' ? 160 : 80), ...e })),
+        carried: entries.map((e) => ({
+          reason:
+            e.findings === '*' ? `${'r'.repeat(160)} ASKED:2026-11-27T15:26Z` : 'r'.repeat(80),
+          ...e,
+        })),
       });
     const redOn = (
       failed: string[],
@@ -2333,13 +2716,169 @@ export async function quickCloneSelftest(
         !carriedOnly(redOn(['a', 'c']), doc(star)) &&
         carriedOnly({ ...redOn(['a']), blocked: ['x'] }, doc(star)) &&
         !carriedOnly(redOn(['b'], { b: ['k1', 'k9'] }), doc(keyed)) &&
-        !carriedOnly(redOn(['b'], { b: ['k1'] }), doc(keyed)) &&
+        carriedOnly(redOn(['b'], { b: ['k1'] }), doc(keyed)) &&
         !carriedOnly(redOn(['b']), doc(keyed)) &&
         !carriedOnly(redOn(['a']), doc(star, keyed)) &&
         !carriedOnly({ whole: true, exitCode: 0, failed: [] }, doc(star)) &&
         !carriedOnly(redOn(['a']), undefined) &&
-        !carriedOnly(redOn(['a']), doc({ ...star, reason: 'r'.repeat(159) })),
-      'carriedOnly mirrors the push guard: red only on gates carried whole or on exactly their recorded keys; a gate that could not run does not count against it; an uncarried gate, a new or stale key, a keyless red, a stale carried gate, a green receipt, a missing file or an entry under the reason bar is not'
+        !carriedOnly({ ...redOn(['a']), failed: ['a', 5] as unknown as string[] }, doc(star)) &&
+        !carriedOnly(redOn(['a']), doc({ ...star, reason: 'r'.repeat(159) })) &&
+        !carriedOnly(redOn(['a']), doc({ ...star, reason: 'r'.repeat(200) })) &&
+        !carriedOnly(
+          redOn(['a']),
+          doc({ ...star, reason: `${'r'.repeat(200)} ASKED:2026-11-2T15:26Z` })
+        ),
+      'carriedOnly mirrors the push guard: red only on gates carried whole or on carried keys; a gate that could not run does not count against it; an uncarried gate, a new key, a keyless red, a stale carried gate, a green receipt, a missing file, an entry under the reason bar, or a "*" entry with no well-formed ASKED: ruling however long is not'
+    );
+    // R3: a carried key the run did not report is a warning in the guard, not a refusal; a pattern carries the keys it matches until its expiry day; a new red is still not carried.
+    const patDoc = (expires: string | undefined, ...globs: string[]): string =>
+      JSON.stringify({
+        version: 2,
+        carried: [
+          {
+            gate: 'p',
+            patterns: globs,
+            reason: 'r'.repeat(80),
+            ...(expires === undefined ? {} : { expires }),
+          },
+        ],
+      });
+    const slow = redOn(['p'], { p: ['pytest-slow:tests/a.py::t1', 'pytest-slow:tests/b.py::t2'] });
+    check(
+      carriedOnly(redOn(['b'], { b: ['k1'] }), doc(keyed)),
+      'R3: a carried key the run did not report (stale key) is carried'
+    );
+    check(
+      carriedOnly(slow, patDoc('2026-12-01', 'pytest-slow:*'), '2026-11-28') &&
+        carriedOnly(slow, patDoc('2026-11-28', 'pytest-slow:*'), '2026-11-28'),
+      'R3: keys an unexpired pattern matches are carried, through the expiry day'
+    );
+    check(
+      !carriedOnly(slow, patDoc('2026-11-27', 'pytest-slow:*'), '2026-11-28'),
+      'R3 CONTROL: an expired pattern carries nothing'
+    );
+    check(
+      !carriedOnly(
+        redOn(['p'], { p: ['pytest-slow:tests/a.py::t1', 'other:new'] }),
+        patDoc('2026-12-01', 'pytest-slow:*'),
+        '2026-11-28'
+      ) && !carriedOnly(redOn(['b'], { b: ['k1', 'k9'] }), doc(keyed)),
+      'R3 CONTROL: a new red no key or pattern covers is not carried'
+    );
+    // Review findings: expiry is read before the reason bar, an empty key list is no cover, and the stop is whole-lane only.
+    const shortPat = JSON.stringify({
+      version: 2,
+      carried: [{ gate: 'p', patterns: ['pytest-slow:*'], reason: 'short', expires: '2026-11-27' }],
+    });
+    check(
+      !carriedOnly(slow, shortPat, '2026-11-28') &&
+        !carriedOnly(
+          slow,
+          patDoc('2026-12-01', 'pytest-slow:*').replace('r'.repeat(80), 'short'),
+          '2026-11-28'
+        ),
+      'R3 review: an under-bar pattern past its expiry refuses, and an unexpired under-bar pattern carries nothing'
+    );
+    check(
+      !carriedOnly(redOn(['b'], { b: [] }), doc(keyed)) &&
+        !carriedOnly(
+          redOn(['p'], { p: [] }),
+          patDoc('2026-12-01', 'pytest-slow:*'),
+          '2026-11-28'
+        ) &&
+        carriedOnly(redOn(['a']), doc(star)) &&
+        !carriedOnly(redOn(['a'], { a: [] }), doc(star)),
+      'R3 review: a red naming no key is not carried by a keyed or pattern carry; a whole-gate carry is, for a gate that recorded no key list (the guard refuses `*` beside a recorded list, even an empty one)'
+    );
+    // The twin of wl_review.carried_only, judged by the same rules (test-review-mark.py holds the Python cases against the guard itself).
+    const raw = (carried: unknown[], extra: Record<string, unknown> = { version: 2 }): string =>
+      JSON.stringify({ ...extra, carried });
+    const LONG = 'r'.repeat(200);
+    // A `*` entry carries only with an operator ruling in its reason (block_unverified_push STAR_ASKED_RE).
+    const STAR_LONG = `${LONG} ASKED:2026-11-27T15:26Z`;
+    const livePat = { gate: 'p', patterns: ['pytest-slow:*'], reason: LONG, expires: '2999-01-01' };
+    const keyedB = { gate: 'b', findings: ['k1', 'k2'], reason: LONG };
+    const day = '2026-11-28';
+    check(
+      !carriedOnly(slow, raw([{ ...livePat, patterns: ['**'] }]), day) &&
+        !carriedOnly(slow, raw([livePat], {}), day) &&
+        !carriedOnly(
+          redOn(['b'], { b: ['k1'] }),
+          raw([keyedB, { ...keyedB, findings: [] }]),
+          day
+        ) &&
+        !carriedOnly(
+          redOn(['b'], {}),
+          raw([keyedB, { gate: 'b', findings: '*', reason: LONG }]),
+          day
+        ),
+      'schema errors the guard refuses refuse here: a match-all pattern, no version 2, an empty key list, one gate carried by `*` and by keys'
+    );
+    check(
+      carriedOnly(redOn(['b'], { b: ['k1'] }), raw([keyedB, livePat]), day) &&
+        carriedOnly(
+          { ...redOn(['b'], { b: ['k1'] }), gates: { a: { verdict: 'deferred' } } },
+          raw([keyedB, { gate: 'a', findings: '*', reason: STAR_LONG }]),
+          day
+        ) &&
+        !carriedOnly(
+          redOn(['b'], { b: ['k1'] }),
+          raw([keyedB, { gate: 'a', findings: '*', reason: STAR_LONG }]),
+          day
+        ) &&
+        carriedOnly(
+          redOn(['b'], { b: ['k1', 'k3'] }),
+          raw([keyedB, { gate: 'b', findings: ['k3'], reason: LONG }]),
+          day
+        ),
+      'a pattern-only carry of a gate that is not red is no refusal, a keyed or `*` carry of a gate that did not run is not stale (one that ran green is), and keyed entries for one gate union their keys'
+    );
+    check(
+      carriedOnly(
+        redOn(['p'], { p: ['pytest-slow:a', 5 as unknown as string] }),
+        raw([livePat]),
+        day
+      ) &&
+        !carriedOnly(redOn(['p'], { p: [5 as unknown as string] }), raw([livePat]), day) &&
+        !carriedOnly(
+          redOn(['p'], { p: ['pytest-slow:a'] }),
+          raw([{ ...livePat, patterns: ['pytest-slow:[ab]', 'pytest-slow?a'] }]),
+          day
+        ),
+      'a non-string recorded key is dropped as the guard drops it, and only `*` is special in a pattern'
+    );
+    check(
+      !carriedOnly(
+        redOn(['p'], { p: ['pytest-slow:a'] }),
+        raw([livePat, { ...livePat, expires: '2000-01-01' }]),
+        day
+      ) &&
+        carriedOnly(
+          redOn(['p'], { p: ['pytest-slow:a'] }),
+          raw([{ ...livePat, expires: day }]),
+          day
+        ) &&
+        !carriedOnly(
+          redOn(['p'], { p: ['pytest-slow:a'] }),
+          raw([{ ...livePat, expires: day }]),
+          '2026-11-29'
+        ),
+      'stricter than the guard: an expired pattern entry refuses beside a later entry for the same glob; expiry is read against the given day, through it and not after'
+    );
+    check(
+      !laneOf({ kind: 'clone', pass: ['--only', 'x'], noCarry: false }, false).includes(
+        STOP_ON_PREFLIGHT
+      ) &&
+        laneOf(
+          { kind: 'clone', pass: ['--jobs', '4', '--verbose'], noCarry: false },
+          false
+        ).includes(STOP_ON_PREFLIGHT),
+      'the preflight stop is for a whole-lane run: a gate selection never gets it, the pass-through flags still do'
+    );
+    check(
+      !carriedOnly(slow, patDoc(undefined, 'pytest-slow:*'), '2026-11-28') &&
+        !carriedOnly(redOn(['p']), patDoc('2026-12-01', 'pytest-slow:*'), '2026-11-28'),
+      'R3 CONTROL: a pattern with no expires is a schema error, and a keyless red is not covered by a pattern'
     );
     {
       const repo = fs.mkdtempSync(path.join(root, 'head-carried-'));
@@ -2531,6 +3070,134 @@ export async function quickCloneSelftest(
       ) === undefined,
       'CONTROL: a tree at the right position from another repository is no lease of it'
     );
+    // THE LAND BASE (worklist #514f8f11), over real git and the real prepareClone: a land that moves the live checkout while the base runs changes nothing the run reads, the runner gets `--selftest` then exactly the arguments after `--`, and every way the copy cannot be used exits LAND_BASE_UNAVAILABLE_EXIT with nothing run.
+    {
+      const live = path.join(root, 'land-base-live');
+      git(root, 'init', '-q', '-b', 'main', live);
+      write(path.join(live, 'a.txt'), 'base\n');
+      git(live, 'add', '-A');
+      git(live, 'commit', '-q', '-m', 'base');
+      const baseSha = git(live, 'rev-parse', 'HEAD');
+      write(path.join(live, 'a.txt'), 'next\n');
+      git(live, 'add', '-A');
+      git(live, 'commit', '-q', '-m', 'next');
+      const env = { HOME: root, CI_QUICK_CLONE_DIR: path.join(root, 'land-base-kept', 'clone') };
+      const landBase = async (
+        args: string[],
+        over: { acquire?: boolean; prepare?: (input: PrepareInput) => Prepared } = {}
+      ): Promise<{
+        exit: number;
+        calls: { cwd: string; args: string[] }[];
+        read: string[];
+        log: string;
+      }> => {
+        const calls: { cwd: string; args: string[] }[] = [];
+        const read: string[] = [];
+        let log = '';
+        const exit = await landBaseMain(args, {
+          live,
+          env,
+          log: (text) => {
+            log += text;
+          },
+          prepare: over.prepare ?? prepareClone,
+          runner: (cwd, runArgs) => {
+            calls.push({ cwd, args: runArgs });
+            if (runArgs[0] === '--selftest') return Promise.resolve(0);
+            // Another land moves the live checkout while the base runs.
+            write(path.join(live, 'a.txt'), `moved ${calls.length}\n`);
+            git(live, 'add', '-A');
+            git(live, 'commit', '-q', '-m', `moved ${calls.length}`);
+            read.push(
+              fs.readFileSync(path.join(cwd, 'a.txt'), 'utf8'),
+              fs.readFileSync(path.join(live, 'a.txt'), 'utf8')
+            );
+            return Promise.resolve(0);
+          },
+          acquire: () => Promise.resolve(over.acquire ?? true),
+          now: () => Date.now(),
+        });
+        return { exit, calls, read, log };
+      };
+      const ran = await landBase([
+        LAND_BASE_FLAG,
+        baseSha.slice(0, 10),
+        '--',
+        '--only',
+        'g:a',
+        '--json',
+      ]);
+      const kept = landBaseCloneDir(live, env);
+      check(
+        ran.exit === 0 &&
+          ran.calls.length === 2 &&
+          ran.calls[0].args.join(' ') === '--selftest' &&
+          ran.calls[1].args.join(' ') === '--only g:a --json' &&
+          ran.calls.every((c) => c.cwd === kept),
+        `the land base must run --selftest, then the arguments after --, both in ${kept}; got exit ${ran.exit}, ${JSON.stringify(ran.calls)}: ${ran.log}`
+      );
+      check(
+        ran.read[0] === 'base\n',
+        `the run must read the pinned commit while the live checkout moves, got ${JSON.stringify(ran.read[0])}`
+      );
+      check(
+        ran.read[1] === 'moved 2\n',
+        `CONTROL: the live checkout must really have moved during the run, got ${JSON.stringify(ran.read[1])}`
+      );
+      check(
+        kept !== cloneDirFor(live, env),
+        'the land base must keep its own clone, never the one ci:quick judges in'
+      );
+      check(
+        !fs.existsSync(`${kept}.lock`),
+        'the land base must release its lock when the run ends'
+      );
+      const busy = await landBase([LAND_BASE_FLAG, baseSha, '--', '--only', 'g:a'], {
+        acquire: false,
+      });
+      check(
+        busy.exit === LAND_BASE_UNAVAILABLE_EXIT &&
+          busy.calls.length === 0 &&
+          busy.log.includes('holds'),
+        `a held clone must exit ${LAND_BASE_UNAVAILABLE_EXIT} with nothing run, got ${busy.exit}, ${busy.calls.length} call(s): ${busy.log}`
+      );
+      const stranger = path.join(root, 'land-base-stranger');
+      git(root, 'init', '-q', '-b', 'main', stranger);
+      write(path.join(stranger, 's.txt'), 's\n');
+      git(stranger, 'add', '-A');
+      git(stranger, 'commit', '-q', '-m', 's');
+      git(live, 'fetch', '-q', stranger, 'main');
+      const notAncestor = await landBase([
+        LAND_BASE_FLAG,
+        git(live, 'rev-parse', 'FETCH_HEAD'),
+        '--',
+        '--only',
+        'g:a',
+      ]);
+      check(
+        notAncestor.exit === LAND_BASE_UNAVAILABLE_EXIT &&
+          notAncestor.calls.length === 0 &&
+          notAncestor.log.includes('not an ancestor'),
+        `a sha that is not an ancestor of HEAD must exit ${LAND_BASE_UNAVAILABLE_EXIT} with nothing run, got ${notAncestor.exit}: ${notAncestor.log}`
+      );
+      const broken = await landBase([LAND_BASE_FLAG, baseSha, '--', '--only', 'g:a'], {
+        prepare: () => {
+          throw new Error('PLANTED setup failure');
+        },
+      });
+      check(
+        broken.exit === LAND_BASE_UNAVAILABLE_EXIT &&
+          broken.calls.length === 0 &&
+          broken.log.includes('PLANTED setup failure') &&
+          !fs.existsSync(`${kept}.lock`),
+        `a copy that cannot be set up must exit ${LAND_BASE_UNAVAILABLE_EXIT} with the reason, nothing run and the lock released, got ${broken.exit}: ${broken.log}`
+      );
+      const usage = await landBase([LAND_BASE_FLAG, baseSha, '--only', 'g:a']);
+      check(
+        usage.exit === 2 && usage.calls.length === 0,
+        `a land base without -- must be a usage error, got ${usage.exit}`
+      );
+    }
   } catch (err) {
     failures.push(`threw: ${(err as Error).stack ?? String(err)}`);
   } finally {
@@ -2540,12 +3207,15 @@ export async function quickCloneSelftest(
 }
 
 if (isEntryPoint(import.meta.filename)) {
-  quickMain(process.argv.slice(2), realSeams())
+  const argv = process.argv.slice(2);
+  (argv[0] === LAND_BASE_FLAG ? landBaseMain(argv, landBaseSeams()) : quickMain(argv, realSeams()))
     .then((code) => {
       process.exitCode = code;
     })
     .catch((err: unknown) => {
-      process.stderr.write(`ci:quick: ${err instanceof Error ? err.message : String(err)}\n`);
+      process.stderr.write(
+        `${argv[0] === LAND_BASE_FLAG ? 'land-base' : 'ci:quick'}: ${err instanceof Error ? err.message : String(err)}\n`
+      );
       process.exitCode = 1;
     });
 }

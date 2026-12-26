@@ -1,6 +1,6 @@
 ---
-title: Folha de Consulta do CLI RDC
-description: "Referência rápida para rdc: configs, repositórios, máquinas, sincronização e contentores. Conjunto completo de opções: adicione --help a qualquer comando."
+title: Guia Rápido da CLI RDC
+description: "Referência rápida dos comandos rdc usados em todas as implementações. Acrescente --help a qualquer comando para ver o conjunto completo de opções."
 category: Guides
 tags:
   - cli
@@ -8,161 +8,95 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: pt
-sourceHash: "c0ca05a2167060d2"
-sourceCommit: "3bd4b6e7faf8cd6cb396d19e31b222cbc97d1ff4"
+sourceHash: "bbf37c5a3d5103fd"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
-# Folha de Consulta do CLI RDC
+# Guia Rápido da CLI RDC
 
-Nem todos os comandos `rdc` estão listados aqui, apenas os que surgem em todas as implementações. Para ver o conjunto completo de opções, execute qualquer comando rdc com `--help`. Casos extremos e opções raramente utilizadas estão na referência completa.
+Os comandos que surgem em todas as implementações, agrupados por tarefa. Um repositório é indicado por uma ref: `name`, `name:tag` para um fork, opcionalmente `name@machine`. Os comandos de backup e migração estão no [Guia Rápido de Backups](/pt/docs/rdc-cheat-sheet-backup). Execute qualquer comando com `--help` para ver todas as opções.
 
-## Ciclo de Vida do Repositório
-
-| Comando | Descrição |
-|---------|-------------|
-| `rdc repo create <repo> -m <machine>` | Criar um novo repositório numa máquina |
-| `rdc repo up <repo>@<machine>` | Implementar ou atualizar um repositório |
-| `rdc repo down <repo>@<machine>` | Parar um repositório |
-| `rdc repo delete <repo>@<machine>` | Eliminar um repositório |
-| `rdc repo fork <repo>@<machine> --tag <tag>` | Fazer fork de um repositório (quase instantâneo, reflink BTRFS) |
-| `rdc repo promote <repo>:<tag>` | Promover um fork validado a produção com o nome do repositório original |
-| `rdc repo list` | Listar todos os repositórios com nome e GUID |
-| `rdc repo resize <repo> --size <size>` | Redimensionar o volume de um repositório parado |
-| `rdc repo expand <repo> --size <size>` | Expandir no próprio local o volume de um repositório em execução |
-
-## Segredos por Repositório
-
-Credenciais de implantação apenas de escrita. `get` devolve apenas o digest. O valor nunca é devolvido. Consulte [Repositórios § Segredos](/pt/docs/repositories#secrets) para o guia completo.
+## Ciclo de vida do repositório
 
 | Comando | Descrição |
 |---------|-------------|
-| `rdc repo secret set <repo> --key <KEY> --value <val> [--mode env\|file] --current ""` | Criar um novo segredo (`--current ""` para a primeira escrita) |
-| `rdc repo secret set <repo> --key <KEY> --value <val> --current <prev>` | Substituir um segredo existente (precondição estilo passwd) |
-| `rdc repo secret set <repo> --key <KEY> --value <val> --rotate-secret` | Substituir sem verificar o valor anterior (registado como rotação) |
-| `rdc repo secret list <repo>` | Listar nomes de segredos e modos de entrega (nunca valores, nunca digests) |
-| `rdc repo secret get <repo> --key <KEY>` | Mostrar digest e modo do segredo (sem valor em texto simples, jamais) |
-| `rdc repo secret unset <repo> --key <KEY> --current <prev>` | Eliminar um segredo |
-| `rdc repo secret unset <repo> --key <KEY> --rotate-secret` | Eliminar sem verificar o valor anterior |
+| `rdc repo create <repo> -m <machine> --size <size>` | Cria um repositório |
+| `rdc repo up <repo>` | Monta e implementa um repositório |
+| `rdc repo down <repo>` | Pára um repositório; `--unmount` também o bloqueia |
+| `rdc repo list [-m <machine>]` | Lista os repositórios |
+| `rdc repo fork <repo> --tag <tag>` | Fork quase instantâneo que partilha os dados não alterados; `--up` inicia-o |
+| `rdc repo promote <repo>:<tag>` | Promove um fork validado para produção |
+| `rdc repo resize <repo> --size <size>` | Redimensiona um repositório parado; `repo expand` aumenta um em execução |
+| `rdc repo delete <repo>` | Elimina um repositório |
 
-> Os forks não herdam segredos. Defina-os no fork explicitamente com `rdc repo secret set <repo>:<tag>`.
+## Listas exatas de ficheiros para cópias de segurança
 
-## Backup e Restauro
-
-| Comando | Descrição |
-|---------|-------------|
-| `rdc repo push ... --bwlimit <limit>` | Limitar a largura de banda rsync durante o envio (p. ex. `10M`) |
-| `rdc repo pull ... --bwlimit <limit>` | Limitar a largura de banda rsync durante a receção |
-| `rdc repo push ... --checkpoint` | Criar checkpoint dos contentores antes de enviar |
-| `rdc backup manifests <repo-ref>` | Listar os snapshots guardados no armazenamento fragmentado |
-| `rdc backup browse <repo-ref>` | Listar os ficheiros contidos num repositório (local, só leitura) |
-| `rdc backup snapshot <repo>` | Enviar um snapshot para armazenamento fragmentado: inventário completo primeiro, células alteradas depois |
-| `rdc backup snapshot <repo> --dry-run` | Planear o snapshot sem enviar; relata o que se moveria |
-| `rdc backup verify <repo>` | Verificar a âncora de backup de um repositório face ao armazenamento fragmentado |
-| `rdc backup usage` | Mostrar os bytes armazenados no armazenamento fragmentado face à sua quota |
-| `rdc backup restore <repo> --as <name> --at <snapshot-id> -m <machine> --up` | Restaurar um snapshot do armazenamento em chunks com um novo nome |
-| `rdc backup retention <repo>` | Mostrar a política de retenção que o servidor impõe a uma linhagem de repositório |
-| `rdc backup retention preview <repo>` | Mostrar o que a próxima passagem apagaria e o espaço que liberta |
-| `rdc backup retention set <repo> --keep-daily 7 [--stream <id>]` | Declarar a retenção de uma linhagem ou de um fluxo de backup |
-| `rdc backup retention clear <repo> [--stream <id>]` | Remover a política; todos os snapshots são mantidos |
-| `rdc backup snapshots delete <repo> <snapshot-id>` | Apagar um snapshot; os seus dados exclusivos são libertados pelo GC seguinte |
-
-## Migração de Repositório
+`rdc backup browse --at` mostra os ficheiros de um snapshot guardado. Para um repositório que não arranca sozinho no arranque do sistema, essa lista é lida dos ficheiros ativos e pode diferir um pouco do snapshot. Os ficheiros restaurados estão corretos em qualquer dos casos. A navegação exata torna a lista exata. Está desativada por predefinição e precisa de cryptsetup 2.7 ou mais recente na máquina.
 
 | Comando | Descrição |
 |---------|-------------|
-| `rdc repo migrate <repo>@<machine> --to <machine>` | Mover um repositório entre máquinas |
-| `rdc repo migrate ... --provision` | Provisionar no destino antes de transferir |
-| `rdc repo migrate ... --checkpoint` | Criar checkpoint antes de migrar |
-| `rdc repo migrate ... --skip-dns` | Ignorar atualização de DNS após migração |
-| `rdc repo migrate ... --bwlimit <limit>` | Limitar a largura de banda de transferência |
+| `rdc repo exact-browse enable <repo>` | Ativa; começa na próxima montagem. `--yes` salta a pergunta |
+| `rdc repo exact-browse disable <repo>` | Desativa e remove a chave de imediato; `-m <machine>` em vez de um repositório abrange a máquina inteira |
+| `rdc repo exact-browse status <repo>` | Mostra a definição; `keyActive` indica se a chave está em memória |
 
-## Estratégias de Backup
+Enquanto o repositório está montado, uma segunda cópia da sua chave de encriptação permanece na memória do kernel. Os programas não a conseguem ler e nunca é escrita em disco. O root da máquina pode usá-la para abrir outras cópias do repositório. Deve ficar desativada numa máquina cujo kernel corre com `lockdown=confidentiality`: aí, dá ao root um poder que o root não tem de outra forma.
 
-| Comando | Descrição |
-|---------|-------------|
-| `rdc backup strategy set <name> --destination <name> --cron <expr> --mode <hot\|cold> --enable` | Criar ou atualizar uma estratégia de backup nomeada |
-| `rdc backup strategy list` | Listar todas as estratégias de backup definidas |
-| `rdc backup strategy show <name>` | Mostrar detalhes de uma estratégia |
-| `rdc backup strategy remove <name>` | Remover uma estratégia |
-| `rdc backup schedule -m <machine>` | Implementar estratégias de backup configuradas numa máquina |
+Depois de `disable`, `status` tem de mostrar `keyActive` como `no`. Na máquina, `sudo keyctl search @u logon rediacc:vk:<guid>` não encontra então nenhuma chave.
 
-## Operações de Backup
+## Segredos por repositório
+
+Credenciais de implementação só de escrita. O `get` devolve um digest, nunca o valor. Os forks não herdam segredos, por isso defina-os explicitamente no fork. Consulte [Repositórios](/pt/docs/repositories-secrets).
 
 | Comando | Descrição |
 |---------|-------------|
-| `rdc backup schedule -m <machine>` | Implementar estratégias associadas como temporizadores systemd |
-| `rdc backup schedule -m <machine> --dry-run` | Pré-visualizar unidades de temporizador sem implementar (tokens mascarados) |
-| `rdc backup run -m <machine>` | Executar todas as estratégias associadas imediatamente |
-| `rdc backup run <name> -m <machine>` | Executar uma estratégia específica imediatamente |
-| `rdc backup status -m <machine>` | Mostrar estado do temporizador e resultados de tarefas recentes |
-| `rdc backup status <name> -m <machine>` | Mostrar estado de uma estratégia específica |
-| `rdc backup cancel -m <machine>` | Cancelar backups em execução |
-| `rdc backup cancel <name> -m <machine>` | Cancelar um backup específico em execução |
+| `rdc repo secret set <repo> --key <KEY> --value - --current ""` | Cria um segredo, com o valor lido do stdin; `--mode env\|file` escolhe a entrega |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | Retira um segredo, com o seu valor lido do stdin como prova; depois defina o novo. `--rotate-secret` dispensa a verificação e é auditado |
+| `rdc repo secret list <repo>` | Nomes e modos de entrega |
+| `rdc repo secret get <repo> --key <KEY>` | Digest e modo |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | Elimina um segredo |
 
-## Gestão de Máquinas
+## Máquinas
 
 | Comando | Descrição |
 |---------|-------------|
-| `rdc machine status <machine>` | Estado completo da máquina (sistema, contentores, serviços, repositórios, rede) |
-| `rdc machine status <machine> --system` | Apenas informação do sistema |
-| `rdc machine status <machine> --containers` | Apenas lista de contentores |
-| `rdc machine status <machine> --repositories` | Apenas lista de repositórios |
-| `rdc machine status <machine> --services` | Apenas lista de serviços |
-| `rdc machine status <machine> --network` | Apenas informação de rede |
-| `rdc machine status <machine> --block-devices` | Apenas informação de dispositivos de bloco |
-| `rdc machine list` | Listar todas as máquinas na config |
-| `rdc machine setup <machine>` | Executar o provisionamento inicial da máquina |
-| `rdc machine health <machine>` | Verificar o estado de uma máquina |
-| `rdc machine scan-keys <machine>` | Atualizar as chaves de host SSH após uma reconstrução |
-| `rdc machine prune <machine>` | Remover recursos não utilizados da máquina |
-| `rdc machine deprovision <machine>` | Desprovicionar completamente uma máquina |
+| `rdc machine add <machine> --ip <host> --user <user>` | Regista uma máquina |
+| `rdc machine setup <machine>` | Aprovisiona uma máquina |
+| `rdc machine status <machine>` | Estado completo; acrescente `--system`, `--containers`, `--repositories`, `--services`, `--network` ou `--block-devices` para restringir |
+| `rdc machine prune <machine>` | Remove recursos órfãos; `--dry-run` pré-visualiza |
+| `rdc machine deprovision <machine>` | Destrói uma máquina aprovisionada na nuvem |
 
-## Terminal e Sincronização
+## Terminal, contentores e sincronização
 
 | Comando | Descrição |
 |---------|-------------|
-| `rdc term connect <machine>` | Abrir terminal SSH para a máquina |
-| `rdc term connect <repo>@<machine>` | Abrir terminal SSH para o repositório (define DOCKER_HOST) |
-| `rdc term connect <machine> -c "<command>"` | Executar um comando na máquina |
-| `rdc repo sync upload <repo>@<machine> --local <paths...>` | Carregar um ou mais ficheiros/diretórios locais para o repositório |
-| `rdc repo sync upload <repo>@<machine> --local <file> --remote-file <path>` | Carregar um único ficheiro local para um caminho remoto explícito |
-| `rdc repo sync download <repo>@<machine> --local <dir>` | Transferir o diretório do repositório localmente |
-| `rdc repo sync download <repo>@<machine> --remote-file <path> --local <dir>` | Transferir um único ficheiro remoto para um diretório local |
-| `rdc vscode connect <repo>@<machine>` | Abrir sessão VS Code Remote SSH |
-| `rdc vscode list` | Listar as configurações SSH criadas por `vscode connect` |
-| `rdc vscode cleanup --all` | Remover todas as configurações SSH escritas por `vscode connect` |
-| `rdc repo tunnel <repo> -c <container> --port <port>` | Encaminhar a porta de um contentor via SSH |
+| `rdc term connect <machine\|repo>` | Shell numa máquina, ou dentro de um repositório |
+| `rdc term connect <repo> -c "<command>"` | Executa um comando e termina |
+| `rdc repo sync upload <repo> --local <paths...>` | Envia ficheiros ou diretórios |
+| `rdc repo sync download <repo> --local <dir>` | Transfere um diretório |
+| `rdc repo logs <repo> -c <container> --follow` | Transmite os registos de um contentor |
+| `rdc repo exec <repo> -c <container> -- <command>` | Executa um comando num contentor; `-i` para uma shell |
+| `rdc repo tunnel <repo> -c <container> --port <port>` | Reencaminha uma porta de um contentor |
+| `rdc vscode connect <repo>` | Sessão SSH remota; `--browser` serve o editor num navegador |
 
 ## Configuração
 
 | Comando | Descrição |
 |---------|-------------|
-| `rdc config init <name>` | Criar um ficheiro de config nomeado |
-| `rdc config list` | Listar todas as configs nesta máquina |
-| `rdc config set machine <alias>` | Apontar um alias para outra máquina |
-| `rdc machine add <machine> --ip <host> --user <user>` | Adicionar uma máquina à config |
-| `rdc backup strategy set ...` | Definir uma estratégia de backup nomeada |
-| `rdc --config <name> <command>` | Usar um ficheiro de config nomeado |
+| `rdc config init <name>` | Cria uma configuração com nome |
+| `rdc config list` | Lista as configurações; `show` e `current` inspecionam |
+| `rdc --config <name> <command>` | Executa com uma configuração com nome |
+| `rdc doctor` | Verifica a toolchain e a configuração |
 
 ## Feedback
 
 | Comando | Descrição |
 |---------|-------------|
-| `rdc feedback report --last` | Prévia de um relatório criado a partir do comando com falha mais recente; adicione `--yes` para enviar |
-| `rdc feedback report --command <n>` | Reportar um comando registrado (1 é o mais recente) |
-| `rdc feedback report --list-recent` | Listar os comandos registrados e sair |
-| `rdc feedback report --message <text> [--kind bug\|feedback\|docs]` | Reportar uma nota sem um comando com falha |
-| `rdc feedback list [--status <list>]` | Listar relatórios com id, impressão digital, status e datas; um relatório corrigido mostra `fixed-in-v<version>` |
-| `rdc feedback show <id>` | Mostrar um relatório por id ou prefixo único |
+| `rdc feedback report --last` | Pré-visualiza um relatório do comando falhado mais recente; `--yes` envia-o |
+| `rdc feedback list` | Acompanha os relatórios |
 
-## Depuração e Saída de Emergência
+## Relacionado
 
-| Comando | Descrição |
-|---------|-------------|
-| `rdc repo logs <repo>@<machine> -c <container> --lines 200 --follow` | Transmitir os registos de um contentor (preferido) |
-| `rdc repo exec <repo>@<machine> -c <container> -- <command>` | Executar um comando num contentor (preferido) |
-| `rdc repo exec <repo>@<machine> -c <container> -i -- bash` | Abrir uma shell interativa num contentor |
-| `rdc term connect <repo>@<machine> -c "docker ps"` | Listar contentores num repositório |
-| `rdc term connect <repo>@<machine> -c "docker logs <name>"` | Obter registos do contentor |
-| `rdc term connect <repo>@<machine> -c "docker exec <name> <cmd>"` | Executar comando num contentor |
-| `rdc term connect <repo>@<machine> -c "docker restart <name>"` | Reiniciar um contentor |
+- [Guia Rápido de Backups](/pt/docs/rdc-cheat-sheet-backup)
+- [Referência da CLI](/pt/docs/cli-application)
+- [Ferramentas](/pt/docs/tools)
+- [Resolução de Problemas](/pt/docs/troubleshooting)

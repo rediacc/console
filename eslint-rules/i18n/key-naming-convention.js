@@ -1,4 +1,4 @@
-import { memberKey, objectMembers, joinPath } from './shared/json-ast.js';
+import { joinPath, memberKey, objectMembers } from './shared/json-ast.js';
 
 /**
  * ESLint rule to enforce naming conventions for translation keys.

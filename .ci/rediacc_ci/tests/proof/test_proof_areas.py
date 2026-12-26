@@ -18,7 +18,7 @@ from rediacc_ci.drills import vm_check
 from rediacc_ci.proof import surfaces as S
 
 ROOT = paths.repo_root()
-AREA_NAMES = ("license", "functions", "migrate", "multi-vm", "ceph", "kube", "backup")
+AREA_NAMES = ("license", "functions", "migrate", "multi-vm", "ceph", "kube", "route", "backup")
 RENET_TEST_MAP = ROOT / ".ci" / "config" / "renet-test-map.json"
 
 
@@ -45,7 +45,7 @@ def _renet_files() -> list[str]:
 # ----------------------------------------------------------------------------- the loader
 
 
-def test_the_live_map_carries_the_seven_areas_in_order() -> None:
+def test_the_live_map_carries_the_eight_areas_in_order() -> None:
     assert S.AREAS == AREA_NAMES
     for name in AREA_NAMES:
         area = S.MAP.areas[name]

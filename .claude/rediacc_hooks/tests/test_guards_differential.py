@@ -53,6 +53,7 @@ import subprocess
 import time
 import types
 import typing
+from typing import Any
 
 import pytest
 
@@ -185,7 +186,7 @@ FIXTURE_BUILDERS = {
     "git-ahead": lambda p: _build_repo(p, "0831-1", 2),
     # The same branch, fully pushed. The ALLOW side of the same guard.
     "git-synced": lambda p: _build_repo(p, "0831-1", 0),
-    # On main, where /pr-merge deliberately ends.
+    # On main, where /r-land deliberately ends.
     "git-main": lambda p: _build_repo(p, "main", 2),
     # This checkout's SHAPE, synthetic and pinned. The key keeps its historical name because three guards' `ENVS` name it; `_synthetic_this_worktree` above carries why a clone of the live tree was retired for goldens.
     "this-worktree-snapshot": _synthetic_this_worktree,
@@ -199,7 +200,7 @@ FIXTURE_BUILDERS = {
 #   * `block_stale_pr_branch_date` falls back to `ev.cwd`, which the harness set to the live checkout, so about 57 records carried its current branch (`0923-1`) and a next-branch suggestion computed from its real refs. Every new branch anyone cut moved the golden.
 #   * `block_host_toolchain_run` asks the real PATH whether `ruff`/`go`/`shfmt` are executable and walks the real tree for `.venv` / `node_modules`, both through `hookio.repo_root()`, which is the module's own location and ignores every variable the harness sets. Nine records flipped on a host where `packages/cli/node_modules` or `~/.local/bin/ruff` was absent.
 #
-# So each gets a synthetic world, built once per session like every other fixture here, and the harness hands it over rather than the guard being changed: `cwd` for the branch guard, and a `repo_root` plus a PATH tail made only of the fixture's own `bin/` for the toolchain guard. The guard's code path is untouched; only the world it looks at stops being this machine.
+# So each gets a synthetic world, built once per session like every other fixture here, and the harness hands it over: `cwd` for the branch guard, and a `repo_root` plus a PATH tail made only of the fixture's own `bin/` for the toolchain guard. These two guards' code paths were not changed; later, `block_premature_ready` and `block_second_open_pr` gained an `ev.field("cwd")` fallback (see CWD_WORLDS below), so for them the harness hands the world through the payload's `cwd`. Either way only the world a guard looks at stops being this machine.
 #
 #   * `block_commit_of_live_writer_file` planted its session under the munged path of the checkout running pytest and ran there, so from a lease tree (whose `wl_core.project_root` is the main checkout) every case failed open and its DEFECT changed no answer (#d7056e06). It runs in its own `live-writer-world` repository.
 #   * `block_premature_ready` resolved a selector-less `gh pr ready` against `git -C . branch --show-current`, the PYTEST PROCESS's directory, whatever `cwd` the harness handed the event. Its goldens were frozen on a checkout with a branch; CI's `actions/checkout` of a pull_request is a DETACHED merge commit, where the same read prints nothing and the guard takes its "no current branch" refusal instead. Six records went red in CI only (run 37649744806, #6f901a98). The guard now falls back to `ev.cwd`, and the harness hands it `console-pr-checkout`.
@@ -207,6 +208,7 @@ CWD_WORLDS = {
     "block_stale_pr_branch_date": "stale-branch-checkout",
     "block_premature_ready": "console-pr-checkout",
     "block_commit_of_live_writer_file": "live-writer-world",
+    "block_second_open_pr": "console-pr-checkout",
 }
 HOST_WORLDS = {"block_host_toolchain_run": "toolchain-host"}
 
@@ -577,7 +579,11 @@ def edge_cases(module):
     }
     with _pinned_tz(EDGE_CLOCK_TZ):
         exec(compile(source, module.__file__, "exec"), namespace)
-    return namespace.get("EDGE_CASES", [])
+    # A table moved out to `guard_cases/` (CR5) is served by the module's `__getattr__` forwarder, which a bare dict lookup on the re-evaluated namespace never reaches: a clock-reading guard whose table moved dropped ALL of its edge cases from the recording without a word (block_settled_questions, 61 cases, found 2026-12-05).
+    if "EDGE_CASES" in namespace:
+        return namespace["EDGE_CASES"]
+    forward = namespace.get("__getattr__")
+    return forward("EDGE_CASES") if forward is not None else []
 
 
 # --------------------------------------------------------------------------- Building the case list ---------------------------------------------------------------------------
@@ -613,7 +619,7 @@ def build_cases():
     """
     harvested, stats = guardcorpus.harvest_cases()
     pool = sorted({payload for _, payload, _, _ in harvested})
-    own = {}
+    own: dict[Any, Any] = {}
     for guard, payload, label, suite_rc in harvested:
         own.setdefault(guard, []).append((label, payload, suite_rc))
 
@@ -949,6 +955,26 @@ def test_the_case_environment_names_no_host(fixture_work):
         os.environ.update(saved)
 
 
+def test_no_guard_loses_edge_cases_to_the_clock_freeze():
+    """`edge_cases(module)` answers every case the module declares, for the clock readers too.
+
+    The re-evaluated namespace of a clock reader used to be read with a bare `.get("EDGE_CASES")`, which is empty for a guard whose table is forwarded by `__getattr__`; the differential then replayed none of that guard's edge cases and a regolden refused for 59 lost ids. Both sides are held: every clock reader keeps its full table, and a non-reader is unchanged.
+    """
+    readers = sorted(CLOCK_READERS)
+    assert readers, "no clock reader is seen; the freeze would be vacuous"
+    short = [
+        (
+            stem,
+            len(edge_cases(guards.load(stem))),
+            len(getattr(guards.load(stem), "EDGE_CASES", [])),
+        )
+        for stem in guards.stems()
+        if len(edge_cases(guards.load(stem))) != len(getattr(guards.load(stem), "EDGE_CASES", []))
+    ]
+    assert short == [], short
+    assert len(edge_cases(guards.load("block_settled_questions"))) > 0
+
+
 def test_the_frozen_clock_reaches_the_guard_and_straddles(fixture_work):
     """The freeze is real, honours TZ, and makes the two clocks disagree on every run.
 
@@ -1093,9 +1119,15 @@ def test_a_selectorless_flip_on_a_detached_head_is_refused(fixture_work):
     assert got["rc"] == "2", got
     assert "(no PR named and no current branch)" in got["err"], got
     # Controls: the same flip on a branch, and a named PR on the detached head, both reach gh and pass.
-    assert python_fields(stem, bare, {}, green, fixture_work)["rc"] == "0"
+    on_branch = fixture_path(fixture_work, "console-pr-checkout")
+    # The fixture is a bare checkout with no PR behind its branch, so the flip is judged on its own head receipt and refused there. What the control pins is that the selector RESOLVED to the fixture's branch (`#0923-1`) instead of the detached refusal, in a world independent of where pytest runs.
+    got = python_fields(stem, bare, {}, green, fixture_work, cwd=on_branch)
+    assert "(no PR named and no current branch)" not in got["err"], got
+    assert "PR #0923-1" in got["err"], got
     named = edge_payload(module, "gh pr ready 42")
-    assert python_fields(stem, named, {}, green, fixture_work, cwd=detached)["rc"] == "0"
+    got = python_fields(stem, named, {}, green, fixture_work, cwd=detached)
+    assert "(no PR named and no current branch)" not in got["err"], got
+    assert "PR #42" in got["err"], got
 
 
 @pytest.mark.parametrize("stem", SPREAD_STEMS)

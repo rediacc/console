@@ -1,6 +1,6 @@
 ---
 title: "Добавление первого сервера"
-description: "Зарегистрируйте первый сервер с помощью rdc, подготовьте его и поймите архитектуру rdc + renet."
+description: "Зарегистрируйте первый сервер с помощью rdc, подготовьте его и поймите, как rdc работает с агентом Rediacc на сервере."
 category: "Tutorials"
 tags:
   - getting-started
@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 3
 language: ru
-sourceHash: "4d5a5d467f554d08"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "9564a3394dd46ae9"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,16 +18,16 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Добавление первого сервера
 
-Два инструмента: `rdc` на вашем ноутбуке, `renet` на сервере. Это вся архитектура Rediacc. Вот как они взаимодействуют перед добавлением сервера.
+Два инструмента: `rdc` на вашем ноутбуке, агент Rediacc на сервере. Это вся архитектура Rediacc. Вот как они взаимодействуют перед добавлением сервера.
 
 ## Почему два инструмента?
 
-![rdc on laptop, renet on server, SSH between](/img/tutorials/tutorial-add-server/slide-1.svg)
+![rdc on laptop, the Rediacc agent on server, SSH between](/img/tutorials/tutorial-add-server/slide-1.svg)
 
 - **`rdc`** это интерфейс командной строки на вашем ноутбуке. Здесь вы вводите команды.
-- **`renet`** это оркестратор на сервере. Он управляет шифрованием, Docker и изоляцией.
+- **Агент Rediacc** работает на сервере. Он отвечает за шифрование, Docker и изоляцию.
 
-Когда вы выполняете команду локально, `rdc` подключается по SSH и выполняет `renet` на сервере. Вы никогда не подключаетесь к серверам вручную через SSH. `rdc` делает это за вас.
+Когда вы выполняете команду локально, `rdc` подключается по SSH и выполняет соответствующую операцию на сервере. Вы никогда не подключаетесь к серверам вручную через SSH. `rdc` делает это за вас.
 
 ## Шаг 1: Зарегистрируйте сервер
 
@@ -51,8 +51,8 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 ## Несколько конфигураций
 
-Вы можете хранить несколько конфигураций, по одной для каждого окружения (production, staging, dev), и переключаться между ними с флагом `--config` на любой команде. См. [настройка нескольких конфигураций](/en/docs/setup#multiple-configs).
+Вы можете хранить несколько конфигураций, по одной для каждого окружения (production, staging, dev), и переключаться между ними с флагом `--config` на любой команде. См. [настройка нескольких конфигураций](/ru/docs/setup#multiple-configs).
 
 ---
 
-Далее: [Создание первого репозитория](/en/docs/tutorial-create-repo).
+Далее: [Создание первого репозитория](/ru/docs/tutorial-create-repo).

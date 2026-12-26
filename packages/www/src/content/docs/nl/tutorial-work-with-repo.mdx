@@ -1,0 +1,60 @@
+---
+title: "Werken met uw repository"
+description: "Tunnel een poort naar uw browser, voer opdrachten uit in de sandbox en synchroniseer bestanden tussen uw laptop en de repository."
+category: "Tutorials"
+tags:
+  - repositories
+  - cli
+subcategory: essentials
+order: 6
+language: nl
+sourceHash: "9402fb39d5435a36"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: werken met uw repository](/assets/tutorials/tutorial-work-with-repo.cast)
+
+# Werken met uw repository
+
+Uw app draait, maar tot nu toe heeft u die alleen via `docker ps` gezien. Drie opdrachten dekken het dagelijkse werk: **tunnel** om de app in een browser te zien, **term** om opdrachten in de sandbox uit te voeren, **sync** om bestanden tussen uw laptop en de repository te verplaatsen.
+
+## De dagelijkse drie
+
+![Tunnel, term, sync](/img/tutorials/tutorial-work-with-repo/slide-1.svg)
+
+1. **Tunnel**: open uw app in een browser.
+2. **Term**: voer een opdracht uit in de sandbox.
+3. **Sync**: verplaats bestanden heen en weer.
+
+## Tunnel: bekijk uw app in een browser
+
+De app draait op de server, niet op uw laptop. Stuur een poort van een container door via SSH:
+
+<TutorialStep number={1} />
+
+Open het adres dat de opdracht toont, bijvoorbeeld `localhost:3000`, in uw browser. Daar staat uw app. Druk op `Ctrl+C` wanneer u klaar bent.
+
+## Term: voer opdrachten uit in de repository
+
+Sla VS Code over wanneer u alleen een shell nodig heeft. Ga de sandbox van de repository in en voer wat u wilt uit op de Docker-daemon ervan:
+
+<TutorialStep number={2} />
+
+U ziet alleen de containers van `my-app`, hetzelfde beeld als in VS Code.
+
+## Sync: verplaats bestanden tussen laptop en repository
+
+Bekijk eerst een voorbeeld als u twijfelt. `--dry-run` toont wat er zou veranderen zonder werkelijk te kopiëren:
+
+<TutorialStep number={3} />
+
+Klopt het voorbeeld, voer de upload dan echt uit:
+
+<TutorialStep number={4} />
+
+Tunnel, term, sync. Drie opdrachten dekken de dagelijkse cyclus.
+
+---
+
+Volgende: [VS Code in uw browser](/nl/docs/tutorial-vscode-browser).

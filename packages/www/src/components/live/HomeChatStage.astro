@@ -1,0 +1,65 @@
+---
+/**
+ * The home hero's one player (HomeChatPlayer.tsx, home-acts.ts), ready to drop into a ProductStage's default slot
+ * with `recents="home"`; the /ai hero plays its own chats with it (`chats`, src/data/sample-chats aiChats). Resolves on the server what the island needs and nothing more: per chat, either its run
+ * picture (the scenario's events with invented names, the plain labels of its steps, its caption set, the fork's
+ * browser windows, the backup's proofs) or the vulnerability story (its run, cues and summary card); the portal
+ * strings the chat parts read and the families' few console strings (the lang's catalog over English).
+ *
+ * The fixtures are synthetic: the caption under every chat says the run is an illustration with made-up names
+ * and timings.
+ */
+import '@rediacc/account-ui/tokens.generated.css';
+import '@rediacc/account-ui/ui.generated.css';
+import { homeChats, type SampleChat } from '../../data/sample-chats';
+import type { Language } from '../../i18n/types';
+import { createTranslator } from '../../i18n/utils';
+import HomeChatPlayer from './HomeChatPlayer';
+import { approvalStrings, chatStrings } from './chat-stage-data';
+import { pickConsoleStrings } from './family-replay-data';
+import { intentLabelsOf } from './intent';
+import { playerChatsOf } from './player-chats';
+import { NAV_TEXT, PASSKEY_TEXT } from './step-captions';
+import '../../styles/live.css';
+import './live-cards.css';
+// Every family held for server rendering (replay-families.ts); server only, so the island stays light.
+import './replay-families-server';
+// The question card's player held for server rendering (question-chat-lazy.ts); server only, like the families.
+import './question-chat-server';
+// The story chat held for server rendering (live-chat-lazy.ts); server only, like the question card's player.
+import './live-chat-server';
+
+interface Props {
+  lang: Language;
+  /** The chats the player tells, in order (default: the home hero's). */
+  chats?: readonly SampleChat[];
+}
+
+const { lang, chats: told = homeChats } = Astro.props;
+const { t } = createTranslator(lang);
+const { aiChat, aiTimeline, catalog } = await chatStrings(lang);
+// Each chat with its own engine (player-chats.ts): the large run picture, or the story.
+const { chats, families } = playerChatsOf(told, t, catalog);
+const resources = {
+  aiChat,
+  aiTimeline,
+  console: { ...pickConsoleStrings(catalog, families), approvals: approvalStrings(catalog) },
+};
+---
+
+<HomeChatPlayer
+  client:visible
+  lang={lang}
+  resources={resources}
+  chats={chats}
+  placeholder={t('home.stage.ask')}
+  caption={t('home.stage.illustration')}
+  chatCount={t(...NAV_TEXT.chat)}
+  intentLabels={intentLabelsOf(t)}
+  passkey={{
+    sheet: t(...PASSKEY_TEXT.sheet),
+    note: t(...PASSKEY_TEXT.note),
+    accepted: t(...PASSKEY_TEXT.accepted),
+    approve: t(...PASSKEY_TEXT.approve),
+  }}
+/>

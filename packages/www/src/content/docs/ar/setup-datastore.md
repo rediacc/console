@@ -1,0 +1,77 @@
+---
+title: مخازن البيانات
+description: حدّد حجم مجمّع التخزين الذي يحتفظ بالمستودعات المشفّرة وكبّره واختر واجهته الخلفية.
+category: "Guides"
+tags:
+  - getting-started
+  - storage
+subcategory: setup
+order: 3.1
+language: ar
+sourceHash: "8b5c69a747065ee2"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+---
+
+# مخازن البيانات
+
+مخزن البيانات هو مجمّع التخزين على الجهاز الذي يحتفظ بمستودعاته المشفّرة. ينشئ `rdc machine setup` مخزن بيانات محلياً افتراضياً، على قرص الخادم نفسه. تلائم هذه الواجهة الخلفية تقريباً كل نشر على جهاز واحد ولا تحتاج إلى أي شيء غير الخادم.
+
+## تحديد حجم مخزن البيانات
+
+يقبل `--datastore-size` في `rdc machine setup` نسبة من القرص المتاح (`95%`، وهي الافتراضية) أو حجماً مطلقاً مثل `50G` أو `1T`. وتُحدَّد أحجام المستودعات بشكل منفصل عند `repo create` ويمكنها أن تكبر أثناء التشغيل، فلا داعي للحجز الزائد.
+
+افحص المساحة الحرة على جهاز:
+
+```bash
+rdc machine status server-1 --system
+```
+
+## تكبير مخزن البيانات
+
+غيّر الحجم أثناء التشغيل، مسمّياً مخزن البيانات الذي يطبعه `rdc datastore list`:
+
+```bash
+rdc datastore resize ds-server-1 --size 200G
+```
+
+تُكبَّر أحجام المستودعات داخل مخزن البيانات بشكل منفصل بـ `rdc repo expand` (قيد التشغيل) أو `rdc repo resize` (متوقف).
+
+## استخدام Ceph لتخزين مشترك
+
+للتخزين المشترك أو القابل للتوسع أفقياً، أنشئ مخزن البيانات على عنقود Ceph خارجي بدلاً من ذلك. يعيش مخزن البيانات على صورة كتل Ceph ‏(RBD)، ويمكن نقله بين الأجهزة، والتفرّع عليه سريع بقدر سرعته على مخزن بيانات محلي.
+
+```bash
+rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image datastore-server1 --size 100G
+```
+
+| الخيار | الوصف |
+|--------|-------------|
+| `--backend <type>` | `local` (مدعوم بملف، يبقى على الجهاز) أو `rbd` (Ceph، قابل للنقل بين الأجهزة) |
+| `--pool <name>` | مجمّع Ceph، و`rbd` افتراضياً |
+| `--image <name>` | اسم صورة RBD، واسم مخزن البيانات افتراضياً |
+| `--cluster <name>` | يربط مخزن البيانات بعنقود Kubernetes؛ فلا يحتفظ حينها إلا بمستودعات Kubernetes |
+
+تخزّن الإعدادات أسماء المجمّع والصورة فقط. وتبقى مفاتيح Ceph على الأجهزة.
+
+## إنشاء مستودع على مخزن بيانات مسمّى
+
+```bash
+rdc repo create my-app --datastore ds-server-1 --size 10G
+```
+
+## نقل مخزن بيانات أو سحبه من الخدمة
+
+| المهمة | الأمر |
+|------|---------|
+| عرض الحالة | `rdc datastore status <datastore>` |
+| إلحاقه بجهاز آخر | `rdc datastore attach <datastore> --to <machine>` |
+| فصله عن جهازه | `rdc datastore detach <datastore>` |
+| تفرّع مخزن بيانات | `rdc datastore fork <datastore> --tag <tag>` |
+| الحذف | `rdc datastore delete <datastore>` |
+
+## ذات صلة
+
+- [إعداد الجهاز](/ar/docs/setup) للبداية بثلاثة أوامر
+- [البنية](/ar/docs/architecture) لمقارنة الواجهتين الخلفيتين
+- [Kubernetes](/ar/docs/kubernetes) للعناقيد والوحدات الدائمة
+- [المستودعات](/ar/docs/repositories) لإنشاء المستودعات وتغيير أحجامها

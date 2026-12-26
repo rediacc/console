@@ -16,7 +16,9 @@ THREE THINGS THIS HOOK DELIBERATELY DOES NOT DO:
    emitted once per session per band, only after STATE.md has been rewritten
    past the crossing, and it is framed as a repo procedure naming its own
    source rather than as a system command, for the reason above.
-2. It does not repeat. One statement per band per epoch. A reminder attached
+2. It does not repeat. One statement per band per epoch, plus one
+   new-context reading per compaction epoch (the first tool call after a
+   compaction), whatever the band. A reminder attached
    to every tool result would be noise inside a minute, and noise is how a
    real signal gets ignored.
 3. It does not block. Every failure path exits 0 with empty stdout. The cost
@@ -214,6 +216,7 @@ def main():
                 "epoch": int(st.get("epoch", 0)) + 1,
                 "band": -1,
                 "reset_reason": "usage_drop",
+                "reset_at": B.utc_stamp(),
                 # Carried across the reset on purpose: the window did not change because the conversation was summarised. high_water deliberately does NOT survive -- it is a fact about the epoch that just ended.
                 "window_floor": st.get("window_floor"),
                 "threshold_corrected": st.get("threshold_corrected"),
@@ -228,17 +231,37 @@ def main():
             st["state_mtime"] = mtime
             st["state_written_usage"] = usage
 
+        # THE NEW-CONTEXT READING (operator request 2026-12-07, worklist a43284ad). The ladder below speaks only at a crossing, so a context fresh from compaction, below every band, heard nothing, and the last figure in view was the pre-compaction late-band note. One reading per epoch, regardless of band; the epoch counter is the dedupe key. Epoch 0 with a boundary in
+        # the tail is a compaction this state never saw (a swept or fresh state file), so it opens epoch 1 here.
+        reading = None
+        epoch_now = int(st.get("epoch", 0))
+        if st.get("epoch_read") != epoch_now:
+            hit = B.newest_lead_boundary(transcript)
+            if hit or epoch_now > 0:
+                if epoch_now == 0:
+                    epoch_now = 1
+                    st["epoch"] = 1
+                at = B.utc_stamp(hit[0]) if hit else st.get("reset_at")
+                reading = B.epoch_reading(usage, res["threshold"], epoch_now, at, session_id)
+            st["epoch_read"] = epoch_now
+
         band = B.band_for(usage, res["threshold"])
         st["usage"] = usage
         st["threshold"] = res["threshold"]
         st["model"] = model
 
         # THE RETRO ORDER (agent/plans/PLAN-stop-hook-retro-20260924.md R20260924.11). A crossing only records `retro_due`; the order waits for the first tool call after STATE.md was rewritten past that crossing, so the recovery document is written before any retro work starts. The ledger, not this state file, is the dedupe record: this file is reset on every epoch.
-        texts = []
+        texts = [reading] if reading else []
         # A crossing that arrives while an earlier order is still unfired queues behind it instead of replacing it (usage can climb from under "early" to past "late" before STATE.md is rewritten once), so each band keeps its own order and they fire one per rewrite, oldest first.
         queued = st.get("retro_queue") or []
         due = st.get("retro_due")
-        if due and mtime is not None and mtime > float(due.get("at") or 0):
+        # NOT WHILE A REBASE IS HALTED (worklist #b07162cf): the order is a row of the TRACKED agent/ledgers/stop-hook-retros.jsonl, and one unstaged tracked change makes `git rebase --continue` refuse. `retro_due` stays pending, so the first tool call after the operation ends places the order.
+        if (
+            due
+            and mtime is not None
+            and mtime > float(due.get("at") or 0)
+            and not B.operation_in_progress(project)
+        ):
             st.pop("retro_due", None)
             if queued:
                 st["retro_due"] = queued.pop(0)

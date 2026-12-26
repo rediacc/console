@@ -14,13 +14,15 @@ No other guard reads the process table, so only those three guards' cases need t
 THE ASSERTIONS ARE THE DIFFERENTIAL'S OWN, UNCHANGED. Every test below calls the differential's helpers (`python_fields`, `golden_for`, `case_env`, ...) through the module object, never by importing a `test_*` name into this namespace (pytest would collect it a second time here). The two anti-vacuity controls are parametrised per guard in both files: a guard's verdict depends only on its own cases, so splitting the loop by stem changes scheduling and nothing else. `test_the_partition_covers_every_guard` is what proves the two halves together still cover every guard exactly once.
 """
 
+import fcntl
+import importlib
 import os
 import subprocess
 import time
 
 import pytest
 
-from rediacc_hooks import guards
+from rediacc_hooks import guards, proc
 from rediacc_hooks.guards import block_bash_write_to_running_script as guard
 from rediacc_hooks.tests import test_guards_differential as gd
 
@@ -51,9 +53,26 @@ def test_the_partition_covers_every_guard():
     )
 
 
-def test_a_dead_process_world_is_rebuilt(fixture_work):
-    """A running-script world whose shells died comes back before the next case (#af1d1d05)."""
+def test_a_dead_process_world_is_rebuilt(fixture_work, monkeypatch):
+    """A running-script world whose shells died comes back before the next case (#af1d1d05).
+
+    SLOW TEST #3d3a3a9e: 151.7 s on a loaded machine, against 0.15 s alone. The world's fixed-path flock waits up to 300 s for a peer's pytest run, and that wait is not what this test proves, so it is bounded to 3 s here (the builder itself proceeds after its wait, the same way). The rebuild below is still real: the shells are killed and polled, never slept on.
+    """
     stem = "block_bash_write_to_running_script"
+    table = importlib.import_module("rediacc_hooks.tests.guard_cases." + stem)
+
+    def bounded_lock(world):
+        deadline = time.monotonic() + 3.0
+        fd = os.open(os.path.join(world, ".lock"), os.O_CREAT | os.O_RDWR, 0o600)
+        while time.monotonic() < deadline:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                time.sleep(0.05)
+        table._LOCK_FDS.append(fd)
+
+    monkeypatch.setattr(table, "_hold_world_lock", bounded_lock)
     module = guards.load(stem)
     extra = {label: env for label, env, _ in gd.environments(module)}["running"]
     gd.case_env(stem, extra, {}, fixture_work)
@@ -110,15 +129,15 @@ def test_kill_stale_takes_a_non_leader_script_s_child_and_spares_its_group(tmp_p
         children: list[int] = []
         deadline = time.monotonic() + 10
         while not children and time.monotonic() < deadline:
-            scripts = [p for p in guard.proc.pids() if str(script) in (guard.proc.cmdline(p) or "")]
-            children = [c for p in scripts for c in guard.proc.children_named(p, "sleep")]
+            scripts = [p for p in proc.pids() if str(script) in (proc.cmdline(p) or "")]
+            children = [c for p in scripts for c in proc.children_named(p, "sleep")]
             time.sleep(0.02)
         assert children, "CONTROL: the fixture script never started its sleep"
         guard._kill_stale((str(script),))
         deadline = time.monotonic() + 5
-        while any(guard.proc.running(c) for c in children) and time.monotonic() < deadline:
+        while any(proc.running(c) for c in children) and time.monotonic() < deadline:
             time.sleep(0.02)
-        assert not any(guard.proc.running(c) for c in children)
+        assert not any(proc.running(c) for c in children)
         assert bystander.poll() is None, "the group's other member was killed with the script"
     finally:
         bystander.kill()
@@ -127,17 +146,17 @@ def test_kill_stale_takes_a_non_leader_script_s_child_and_spares_its_group(tmp_p
 
 @pytest.mark.parametrize("backend", ["proc", "ps"])
 def test_ppid_reads_the_parent_on_both_backends(monkeypatch, backend):
-    monkeypatch.setenv(guard.proc.BACKEND_ENV, backend)
-    assert guard.proc.ppid(os.getpid()) == os.getppid()
+    monkeypatch.setenv(proc.BACKEND_ENV, backend)
+    assert proc.ppid(os.getpid()) == os.getppid()
     # CONTROL: a pid nothing runs under answers None, not a parent.
-    assert guard.proc.ppid(2**22 + 1) is None
-    assert guard.proc.running(os.getpid())
-    assert not guard.proc.running(2**22 + 1)
+    assert proc.ppid(2**22 + 1) is None
+    assert proc.running(os.getpid())
+    assert not proc.running(2**22 + 1)
     # A killed child nobody has collected yet is a zombie: in the table, and not running.
     child = subprocess.Popen(["true"])
     deadline = time.monotonic() + 5
-    while guard.proc.running(child.pid) and time.monotonic() < deadline:
+    while proc.running(child.pid) and time.monotonic() < deadline:
         time.sleep(0.02)
-    assert guard.proc.comm(child.pid) is not None
-    assert not guard.proc.running(child.pid)
+    assert proc.comm(child.pid) is not None
+    assert not proc.running(child.pid)
     child.wait()

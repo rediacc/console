@@ -1,0 +1,118 @@
+{
+  "code": "IT",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Registro delle Imprese",
+      "url": "https://www.registroimprese.it/"
+    },
+    {
+      "name": "Agenzia delle Entrate",
+      "url": "https://www.agenziaentrate.gov.it/portale/"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "If you introduce customers regularly (procacciatore d'affari), you enter the business register (Registro delle Imprese).",
+        "If you do it only now and then, you cannot enter it.",
+        "Steady promotion falls under the special rules for commercial agents."
+      ],
+      "links": [
+        {
+          "name": "Procacciatore d'affari, Camera di commercio di Torino",
+          "url": "https://www.to.camcom.it/procacciatore-daffari"
+        },
+        {
+          "name": "Procacciatore d'affari, Camera di Commercio Vicenza",
+          "url": "https://www.vi.camcom.it/it/aprire-un-attivita/attivita-con-requisiti/procacciatore-d-affari-info-su-attivita-libera-occasionale/"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "One online form (Comunicazione Unica) to the business register also covers your VAT number (partita IVA) and social insurance (INPS).",
+        "You must report the start within 30 days."
+      ],
+      "links": [
+        {
+          "name": "Comunicazione Unica d'Impresa",
+          "url": "https://www.registroimprese.it/comunicazione-unica-d-impresa"
+        },
+        {
+          "name": "Procacciatore d'affari, Camera di commercio di Torino",
+          "url": "https://www.to.camcom.it/procacciatore-daffari"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": [
+        "In Rome, registration costs 18 euros in fees and 17.50 euros in stamp duty.",
+        "The yearly chamber fee in 2026 is 53 euros for a small sole business."
+      ],
+      "links": [
+        {
+          "name": "Diritti di segreteria e bolli imprese individuali",
+          "url": "https://www.rm.camcom.it/pagina3375_diritti-di-segreteria-e-bolli-imprese-individuali.html"
+        },
+        {
+          "name": "Diritto Annuale 2026",
+          "url": "https://www.rm.camcom.it/pagina4190_diritto-annuale-2026.html"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "With income up to 85,000 euros a year, you can use the flat-rate scheme (regime forfetario).",
+        "The tax is 15% of a part of your income, for some new businesses 5% for five years.",
+        "You cannot use it in 2026 if your wages in 2025 were above 35,000 euros, unless that job ended.",
+        "The VAT limit is the same, but services to businesses in other EU countries need an entry in the VIES list."
+      ],
+      "links": [
+        {
+          "name": "Regime forfetario",
+          "url": "https://www.agenziaentrate.gov.it/portale/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
+        },
+        {
+          "name": "Italy SME rules",
+          "url": "https://sme-vat-rules.ec.europa.eu/national-vat-rules/italy-sme-rules_en"
+        },
+        {
+          "name": "Inclusione archivio Vies",
+          "url": "https://www.agenziaentrate.gov.it/portale/schede/istanze/inclusione-archivio-vies/scheda-info-partite-iva_intra"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "As a rule, public employees may not run a trade.",
+        "If the business is your regular and main work, you must join the INPS traders' fund.",
+        "With unemployment benefit (NASpI), you report your expected income to INPS within one month.",
+        "Citizens of non-EU countries need a residence permit that allows self-employed work."
+      ],
+      "links": [
+        {
+          "name": "Testo unico degli impiegati civili dello Stato, art. 60",
+          "url": "https://www.normattiva.it/atto/caricaDettaglioAtto?atto.articolo.numero=060&atto.codiceRedazionale=057U0003&atto.dataPubblicazioneGazzetta=1957-01-25"
+        },
+        {
+          "name": "Iscrizione Gestione Commercianti",
+          "url": "https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50172.iscrizione-gestione-commercianti.html"
+        },
+        {
+          "name": "NASpI",
+          "url": "https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50593.naspi-indennit-mensile-di-disoccupazione.html"
+        },
+        {
+          "name": "Imprenditori extra UE",
+          "url": "https://www.vi.camcom.it/it/aprire-un-attivita/sono-straniero-e-voglio-aprire-un-attivita-economica/Imprenditori-extra-UE.html"
+        }
+      ]
+    }
+  }
+}

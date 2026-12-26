@@ -1,0 +1,79 @@
+{
+  "command": "job cancel",
+  "family": "destructive",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "resolve-target",
+      "titleKey": "console.animations.cmd.job-cancel.steps.resolve-target.title",
+      "detailKey": "console.animations.cmd.job-cancel.steps.resolve-target.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "read-status",
+      "titleKey": "console.animations.cmd.job-cancel.steps.read-status.title",
+      "detailKey": "console.animations.cmd.job-cancel.steps.read-status.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "confirm",
+      "titleKey": "console.animations.cmd.job-cancel.steps.confirm.title",
+      "detailKey": "console.animations.cmd.job-cancel.steps.confirm.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "cancel-job",
+      "titleKey": "console.animations.cmd.job-cancel.steps.cancel-job.title",
+      "detailKey": "console.animations.cmd.job-cancel.steps.cancel-job.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "jobId": {
+      "from": "args",
+      "path": "job-id",
+      "required": true
+    },
+    "machine": {
+      "from": "args",
+      "path": "machine"
+    },
+    "status": {
+      "from": "output",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.job-cancel.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.job-cancel.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.cmd.job-cancel.end.cancelled",
+      "leftBehind": "none"
+    }
+  },
+  "backendGaps": [
+    "No step events: cancel is one renet job cancel call after a status read.",
+    "A finished job is reported as already finished with exit 0 and no cancel; that is a fourth end state.",
+    "The cancel is requested, not confirmed: the job finalizes as cancelled later, and the command does not wait."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/job.ts:477",
+      "packages/cli/src/commands/job.ts:496",
+      "packages/cli/src/commands/job.ts:509",
+      "packages/cli/src/services/executor/job-remote.ts:198"
+    ]
+  }
+}

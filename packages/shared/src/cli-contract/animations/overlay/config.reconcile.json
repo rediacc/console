@@ -1,0 +1,73 @@
+{
+  "command": "config reconcile",
+  "family": "health-check",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "list-machines",
+      "titleKey": "console.animations.cmd.config-reconcile.steps.list-machines.title",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "renet_run"]
+    },
+    {
+      "id": "reconcile-state",
+      "titleKey": "console.animations.cmd.config-reconcile.steps.reconcile-state.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machines": {
+      "from": "args",
+      "path": "machine",
+      "required": false
+    },
+    "dryRun": {
+      "from": "args",
+      "path": "dry-run",
+      "required": false
+    },
+    "report": {
+      "from": "output",
+      "path": "machinesSeen",
+      "required": true
+    },
+    "unreachable": {
+      "from": "output",
+      "path": "unreachable",
+      "required": false
+    },
+    "conflicts": {
+      "from": "output",
+      "path": "conflicts",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.config-reconcile.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.config-reconcile.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "One list-all job per machine under one group; the reconcile runs once in whichever ticket finishes last, so the steps are per machine, not one timeline.",
+    "The two emits are client-side job plan steps (plans-machine.ts), not renet step_start events; renet list-all streams no steps (the executor adds renet_run).",
+    "No machine is reported as done while the group waits; unreachable machines only appear in the final report (exit 6 when none was reachable)."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/config-reconcile.ts:115",
+      "packages/cli/src/commands/config-reconcile.ts:139",
+      "packages/cli/src/commands/config-reconcile.ts:243",
+      "packages/cli/src/commands/config-reconcile.ts:244",
+      "packages/cli/src/services/jobs/plans-machine.ts:65"
+    ]
+  }
+}

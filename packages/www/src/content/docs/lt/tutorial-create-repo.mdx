@@ -1,0 +1,52 @@
+---
+title: "Pirmosios saugyklos sukūrimas"
+description: "Sukurkite šifruotą saugyklą savo serveryje ir atverkite ją VS Code."
+category: "Tutorials"
+tags:
+  - getting-started
+  - repositories
+subcategory: essentials
+order: 4
+language: lt
+sourceHash: "3f5fb1e0411fa389"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: pirmosios saugyklos sukūrimas](/assets/tutorials/tutorial-create-repo.cast)
+
+# Pirmosios saugyklos sukūrimas
+
+Rediacc saugykla yra vienas šifruotas failas jūsų serveryje. Prijunkite jį ir gausite aplanką su savo Docker demonu ir savo programos duomenimis, atskirtą nuo visko kito tame serveryje.
+
+Įsivaizduokite tai kaip USB atmintinę gamybinei aplinkai: kol nenaudojamas, tai failas, o paleistas veikia kaip serveris.
+
+## Diske failas, prijungus aplinka
+
+![Šifruotas failas prijungiamas kaip izoliuotas aplankas](/img/tutorials/tutorial-create-repo/slide-1.svg)
+
+Diske jis užšifruotas savo raktu. Prijungę gaunate:
+
+- Atskirą Docker demoną (atskirtą nuo pagrindinio kompiuterio demono)
+- Programos duomenis šifruotame tome
+- Savo IP adresus, kurie nesikerta su niekuo kitu tame serveryje
+
+Saugyklas galima perkelti. Kopijuokite jas tarp įrenginių, darykite atsargines kopijas arba atšakokite (atšakos sukuriamos beveik akimirksniu ir per pastovų laiką: 100 GB saugykla atšakojama taip pat greitai kaip 1 GB). Kiekviena saugykla atskirta nuo visų kitų tame pačiame serveryje. Šis izoliavimas ir yra esmė.
+
+## Sukurkite saugyklą
+
+<TutorialStep number={1} />
+
+Taip sukuriama 2 GB šifruota saugykla ir ji prijungiama. Patikrinkite:
+
+<TutorialStep number={2} />
+
+## Atverkite ją VS Code
+
+<TutorialStep number={3} />
+
+VS Code atsidaro saugyklos viduje per SSH. Darbo sritis sąmoningai pradžioje tuščia. Viskas, ką čia sukursite, lieka šifruotame tome ir yra nematoma visoms kitoms saugykloms tame serveryje.
+
+---
+
+Toliau: [pirmosios programos diegimas](/lt/docs/tutorial-deploy-app).

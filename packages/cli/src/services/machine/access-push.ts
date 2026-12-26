@@ -10,7 +10,7 @@
  * pass through a shell.
  */
 
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import {
   type AccessConfig,
   canonicalKeyBlob,
@@ -29,6 +29,12 @@ import {
   parseAuthorizedKeys,
   planAccessRewrite,
 } from './authorized-keys.js';
+import {
+  accessUploadName,
+  FLUSH_FUNCTION,
+  lockSshDirectory,
+  SWEEP_FUNCTION,
+} from './authorized-keys-rewrite.js';
 import { type MachineConnectionLease, machineConnections } from './machine-connection.js';
 
 /** Exit code of the compare-and-swap exec when the live file no longer matches what was read. */
@@ -223,14 +229,14 @@ function parseSessionProbe(output: string): { home: string; clientAddress?: stri
 }
 
 /**
- * The compare-and-swap: move `tmp` over `file` only when the live file still
+ * The compare-and-swap: move `tmp` over `file` (the file behind it when it is a symlink, which stays) only when the live file still
  * hashes to `expected` (`absent` when it did not exist). On a mismatch the temp
  * file is removed and the script exits 3. Only paths and a hex digest are
  * interpolated, each shell-quoted; the file contents never reach the shell.
  *
- * The swap is not atomic. POSIX gives no conditional rename, and other writers
- * of authorized_keys (ssh-copy-id, an editor, rdc's repo-key deployment) take no
- * lock, so a write landing between the hash and the `mv` is overwritten. The
+ * The swap is not atomic. POSIX gives no conditional rename. rdc's repo-key
+ * deployment and renet wait for the lock taken here; other writers of
+ * authorized_keys (ssh-copy-id, an editor) take none, so a write landing between the hash and the `mv` is overwritten. The
  * check catches every change made while the push read, planned and uploaded,
  * which is the window that lasts seconds; every preparatory step (modes) runs
  * before the hash, so the residual window is the two adjacent commands
@@ -240,11 +246,20 @@ export function buildSwapScript(dir: string, file: string, tmp: string, expected
   return [
     'set -eu',
     `d=${shellQuote(dir)}; f=${shellQuote(file)}; t=${shellQuote(tmp)}; want=${shellQuote(expected)}`,
-    'mkdir -p "$d"; chmod 700 "$d"; chmod 600 "$t"',
+    FLUSH_FUNCTION,
+    'mkdir -p "$d"; chmod 700 "$d"; chmod 600 "$t"; flush "$t"',
+    lockSshDirectory('"$d"'),
+    SWEEP_FUNCTION,
+    // A rename over a symlink would replace the link and leave its target behind, so the real file is replaced, or created when only the file is missing, as the repo commands do (authorized-keys-rewrite.ts). A link into a missing directory ends here with an error.
+    'real=$f; if [ -L "$f" ]; then real=$(readlink -f "$f"); fi',
+    'sweep "$d" "${real%/*}"',
+    // The move must be a rename, so the new file lies beside the real one, which may be on another file system.
+    'if [ "$real" != "$f" ]; then n="${real%/*}/${t##*/}"; cp "$t" "$n"; chmod 600 "$n"; flush "$n"; rm -f "$t"; t=$n; fi',
     'if command -v sha256sum >/dev/null 2>&1; then sum() { sha256sum < "$1"; }; else sum() { shasum -a 256 < "$1"; }; fi',
     'if [ -e "$f" ]; then have=$(sum "$f"); have=${have%% *}; else have=absent; fi',
     `if [ "$have" != "$want" ]; then rm -f "$t"; exit ${ACCESS_CAS_MISMATCH_EXIT}; fi`,
-    'mv -f "$t" "$f"',
+    'mv -f "$t" "$real"',
+    'flush "${real%/*}"',
   ].join('\n');
 }
 
@@ -263,7 +278,7 @@ async function writePlan(
   const { machineName, dir, path, exists, recorded, text } = target;
   // The temp file is written into .ssh, so .ssh must exist before the swap's own mkdir.
   if (!exists) await sftp.exec(`mkdir -p -m 700 ${shellQuote(dir)}`);
-  const tmp = `${dir}/.authorized_keys.rdc-${randomBytes(8).toString('hex')}`;
+  const tmp = `${dir}/${accessUploadName()}`;
   await sftp.writeFile(tmp, Buffer.from(text, 'utf8'));
   let code: number;
   try {

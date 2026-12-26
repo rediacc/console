@@ -6,6 +6,7 @@
  */
 
 import type { SFTPClient } from '../../remote/sftp/index.js';
+import { RENET_UNCHANGED_DETAIL } from '../../utils/timeline.js';
 import { acquireRemoteRenet, type RenetAccess } from '../renet/renet-execution.js';
 import { runJobExecution } from './detached-execution.js';
 import type { ExecuteOptions, ExecuteResult } from './types.js';
@@ -38,16 +39,39 @@ export function commandKindAccess(name: string): RenetAccess {
 
 type Machine = Parameters<typeof acquireRemoteRenet>[2];
 
+/** One executor-side step of a call, as `ExecuteResult.cliSteps` keeps it. */
+type CliStep = NonNullable<ExecuteResult['cliSteps']>[number];
+
+/** The name of the machine leg of a call whose renet run streamed no step of its own. */
+export const RENET_RUN_STEP = 'renet_run';
+
+/**
+ * Add the machine leg of a finished call, `renet_run` from `startMs` to now, when renet streamed no
+ * step of its own: a `list-all` or `repository_health` run reports none, so its whole machine time
+ * was missing from the run's timing (worklist 3b7bc3fd: 24 of 36 seconds of a `machine health`
+ * run had no leg). A call handed back as a running job has no end yet and adds nothing.
+ */
+export function pushRenetRunStep(
+  cliSteps: CliStep[],
+  result: ExecuteResult,
+  startMs: number
+): void {
+  if (result.state === 'running' || (result.steps?.length ?? 0) > 0) return;
+  cliSteps.push({ name: RENET_RUN_STEP, duration_ms: Date.now() - startMs, startedAtMs: startMs });
+}
+
 export async function runCommandKindSession(
   sftp: SFTPClient,
   config: { renetPath: string },
   machine: Machine,
   sshPrivateKey: string,
   options: ExecuteOptions,
-  startTime: number
+  timing: { startTime: number; cliSteps: CliStep[] }
 ): Promise<ExecuteResult> {
+  const { startTime, cliSteps } = timing;
   const kind = options.commandKind?.name ?? options.functionName;
-  const { remotePath } = await acquireRemoteRenet(
+  const provisionStart = Date.now();
+  const { remotePath, uploaded } = await acquireRemoteRenet(
     commandKindAccess(kind),
     config,
     machine,
@@ -59,7 +83,15 @@ export async function runCommandKindSession(
     },
     sftp
   );
+  // The version check and any upload are the kind's provisioning leg, as for a function session.
+  cliSteps.push({
+    name: 'renet_provision',
+    duration_ms: Date.now() - provisionStart,
+    startedAtMs: provisionStart,
+    ...(!uploaded && { detail: RENET_UNCHANGED_DETAIL }),
+  });
   // No vault: the kind's argv comes from `--args`. A payload kind sends its blob where a vault goes, and renet reads nothing else from stdin but the secret prefix.
+  const runStart = Date.now();
   const result = await runJobExecution(
     remotePath,
     options.commandKind?.payload ?? '',
@@ -67,5 +99,12 @@ export async function runCommandKindSession(
     machine,
     sshPrivateKey
   );
-  return { ...result, durationMs: Date.now() - startTime };
+  pushRenetRunStep(cliSteps, result, runStart);
+  // The config, connect, provisioning and machine legs ride the result, as a function session's do.
+  return {
+    ...result,
+    durationMs: Date.now() - startTime,
+    cliSteps: [...cliSteps],
+    allSteps: [...cliSteps, ...(result.steps ?? [])],
+  };
 }

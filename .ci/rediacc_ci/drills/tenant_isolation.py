@@ -19,7 +19,7 @@ import shlex
 import shutil
 from typing import TYPE_CHECKING, Any
 
-from rediacc_ci.drills import vm_ssh
+from rediacc_ci.drills import lib, vm_ssh
 from rediacc_ci.drills.upgrade_converge import new_docker_socket
 from rediacc_ci.well_known import DATASTORE_PATH
 
@@ -68,6 +68,21 @@ ROOT_TESTS: tuple[tuple[str, str, str, str, tuple[str, ...]], ...] = (
             "TestEBPF_Bind4LoopbackRewrite",
             "TestEBPF_ExecEntryStaysWhileACgroupHoldsProcesses",
         ),
+    ),
+    # Root tests that fail without root, nft or a cgroup2 tree, so the fleet is the lane that runs them (operator ruling ASKED:2026-12-02T19:40Z).
+    (
+        "RD",
+        "renet-egress.test",
+        "./pkg/egress",
+        "root",
+        ("TestRootScriptEnforcesInANetns",),
+    ),
+    (
+        "RE",
+        "renet-daemon.test",
+        "./pkg/daemon",
+        "root",
+        ("TestReadOnlyDataViewThroughKernel",),
     ),
 )
 ROOT_TEST_DIR = "vmc-i1-tests"
@@ -629,11 +644,12 @@ class _LiveI1:
             "" if res.rc == 0 else self.ev(res),
         ):
             return
-        label = self.ctx.shell(
-            self.ref_b,
+        # The label as B's own daemon reports it is what the inspection is checked against, and no rdc command reports a label, so the raw read names itself (lib.raw_read_env).
+        label_read = (
             "docker ps --filter label=com.docker.compose.service=%s --format '{{.Label \"rediacc.service_ip\"}}'"
-            % self.svc_b,
+            % self.svc_b
         )
+        label = self.ctx.shell(self.ref_b, label_read, lib.raw_read_env(label_read))
         label_ip = (label.out.strip().splitlines() or [""])[0].strip()
         insp, doc = self.inspect(nid)
         ok, why = service_entry_verdict(doc, nid, self.svc_b, label_ip)
@@ -675,7 +691,10 @@ class _LiveI1:
             "echo %s | docker run --rm -i --network host %s nc -vv -w 3 %s %d 2>&1; echo NC_RC=$?"
             % (marker, IMAGE, ip, LISTEN_PORT),
         )
-        logs = self.ctx.shell(self.ref_a, "docker logs %s 2>&1" % self.listener)
+        # `rdc repo logs` is the dedicated read the CLI's agent guard names for `docker logs` in `term connect -c`; renet runs `docker logs --tail <n>` on A's daemon.
+        logs = self.ctx.rdc(
+            "repo", "logs", self.ref_a, "--container", self.listener, "--lines", "100"
+        )
         ok, why = cross_connect_verdict(cross.out, logs.out if logs.rc == 0 else None, marker)
         self.check(
             "I1.5 a plain docker run in B cannot connect to A's %s:%d (EPERM)" % (ip, LISTEN_PORT),

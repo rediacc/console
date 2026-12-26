@@ -13,6 +13,212 @@
     "processes": 2,
     "why": "W5's stated target, recorded so the gap is a number. Today's value is in measured.tools.Bash; the gate enforces that it cannot drift without an edit here, not the target. D4 moved it from 12 to 3 on 2026-09-21: one harness command per (event, matcher) pattern, members listed in .claude/rediacc_hooks/lifecycle.py."
   },
+  "perCall": {
+    "$why": [
+      "The TRUE per-call Python process count for one Bash tool call, lifecycle fan-out included, which `measured` (harness commands only) cannot see: the harness starts 3 commands for a Bash call, and before agent/plans/PLAN-tooling-speed.md SP4 the post-bash and post-tool runners started one more Python process per member, 16 in all.",
+      "Since SP4 the advisory members of post-bash and post-tool run inside their runner (lifecycle.run_inprocess); pre-bash keeps the dispatcher, a blocking guard chain, as its one member process.",
+      "Measured by .claude/rediacc_hooks/tests/test_lifecycle_inprocess.py with a sitecustomize that logs every Python interpreter the three harness commands start; that test fails in BOTH directions when the live count leaves these numbers. REDIACC_HOOK_INPROCESS=off measures the old fan-out (16) as its control."
+    ],
+    "tool": "Bash",
+    "pythonProcesses": {
+      "pre-bash": 2,
+      "post-bash": 1,
+      "post-tool": 1,
+      "total": 4
+    },
+    "beforeSP4": 16
+  },
+  "budgets": {
+    "$why": [
+      "The two-way budgets of agent/plans/PLAN-tooling-code-reduction.md D6 (CR8): processes per Bash call, guard chain latency p50, lines per guard and test seconds per guard. Each table is {slack, max}; a measurement above `max` GREW, one under `max * (1 - slack)` SHRANK and must be repinned, so the ceilings only move down unless a change raises one by hand with its reason.",
+      "Measured from committed files only, so CI and a laptop agree: processesPerCall from perCall above, chainLatencyP50Ms from .ci/config/hook-ledger.json (the ledger snapshot), guardLines from .claude/rediacc_hooks/guards/<stem>.py, guardTestSeconds from the units of .ci/config/lane-durations.json (a unit named test_<stem>* or test-<stem>*, plus the two suites every guard shares, keyed by unit id).",
+      "Checked by `python3 .claude/hooks/stop/wl_hookreport.py --check-budgets`; `--write-budgets` lowers and adds ceilings and refuses to raise one.",
+      "stopP50Ms is OWED: the Stop p50 needs the per-check timing of PLAN-tooling-speed.md SP3, which is not on this tree. It carries no number until then, and nothing reads its absence as zero.",
+      "2026-12-08: block_gate_contract_shell_write raised 452 -> 491 by hand. The guard reached 491 lines on 1121-1 through the landed review fixes 9a1b346a6a (keyword paths, opaque write targets, methods run at import) and 9776d8670d (a path handed to a function or a readable script is no registry write); the check stayed red on the branch tip until this repin.",
+      "2026-12-08: block_long_sleep raised 275 -> 370 by hand. The guard grew when it learned to read sleeps written into script files and run from them (51127084dd); the same tip check was red on it.",
+      "2026-12-08: block_gate_contract_shell_write raised 491 -> 548 by hand. The guard grew through 7f28c55c5e (a function writing its argument is a gate-registry write); the land queue deferred every lease touching the guards on this red.",
+      "2026-12-08: block_long_sleep raised 370 -> 373 by hand. The guard grew through c578e7900e (a Monitor command is judged against the background-call rules); the land queue deferred every lease touching the guards on this red.",
+      "2026-12-08: block_user_only_command_shell_write raised 499 -> 516 by hand. The guard grew through 847ee40b46 (an unreadable program counts as a model-invocation write only when something names one); the land queue deferred every lease touching the guards on this red.",
+      "2026-12-08: block_user_only_command_shell_write raised 516 -> 521 for #aad21e64: a directory counts as an unreadable program source only to a copy or an interpreter run, so `cd <tree>` before an in-place edit and run of a guard test no longer reads as a model-invocation write, and an unreadable program counts as one only when the command names a scope path, the key or the exception list, never the bare word `commands`.",
+      "2026-12-08: block_writer_brief raised 534 -> 562 by hand. The guard grew through dda3a3bb5d (the writer-brief guard re-reads a writing lease before refusing); the land queue deferred every lease touching the guards on this red.",
+      "2026-12-09: block_writer_brief raised 562 -> 580 by hand. The guard grew through two landed fixes: the lagged-snapshot recheck of a writing lease before refusing (dda3a3bb5d, with the never-land skip folded in by 1c6907dfc6) and the refusal of a Works-In-Lease spawn into a slimmed lease with the reseed command (61737b451a); both landed together when lease 1053 was resolved with both sides kept, and the tip check stayed red at 580.",
+      "2026-12-08: block_worktree_add raised 2112 -> 2435 by hand. The guard grew through the review fixes queued in leases d778be9d-1143 and d778be9d-1145 (a6d0a620.1: escapes read as the character they spell, decoded JS phrases); the tip guard is 2060 lines, inside the slack of the new ceiling; the land queue deferred every lease touching the guards on this red.",
+      "Raised by hand on 2026-12-08 to the measured size, both guards having grown past their pin through landed fixes: block_gate_contract_shell_write 452 to 507 (import-reading and unreadable-module refusals, review e8851dda.2 and .5) and the long-wait guard 275 to 370 (landed growth that left the tip red).",
+      "2026-12-08: block_gate_contract_shell_write raised 548 -> 564 by hand. The guard reads what an importer names and refuses an unreadable module (aa43d875a8), landed on top of the tip size of 548; the lease refresh found it red at 564.",
+      "2026-12-08: block_review_file_shell_write raised 1729 -> 1743 by hand. The guard grew through 2b3fb942fc (a temp-directory variable no longer reads as a review path) and the check stayed red on the branch tip; the hole sweep a43284ad touches no line of it but needs the check green.",
+      "2026-12-08: block_unasked_release raised 1183 -> 1187 by hand. The sweep a43284ad reads a Python program's write calls through shellscan.python_writes_to, so a path joined on another line, an aliased import or a loop over a list reaches the release clone too.",
+      "2026-12-09: raised by hand for items #0462d302 and #0a9a1a3d and review 2b3fb942.1 (PR-TASK a43284ad). block_bash_write_to_running_script 316 -> 349: an archive extraction is a write into its destination and keeps the broad scan, refused while a shell runs a script under it (the process-table reading `running_under` stays in the guard; the extraction readers moved to shellscan), and a path the command line hands a Python program is read off it.",
+      "block_review_file_shell_write 1743 -> 1751, block_unasked_release 1187 -> 1188, block_user_only_command_shell_write 521 -> 522: each reads the words its command line hands a Python write (shellscan.python_handed_words); the review guard also withdraws the temp-directory reading after a default assignment of TMPDIR.",
+      "block_worktree_add 2435 -> 2436: a default assignment or any binding of TMPDIR, TEMP or TMP withholds the temp-repo admission.",
+      "2026-12-09: block_worktree_add raised 2436 -> 2444 by hand for item #e262d96e (PR-TASK a43284ad): `_may_be_git` judges a program name whose last path part is literal by that part alone, so an edited run.sh no longer reads as a git run with an unknown verb; NAME_PART_UNKNOWN and its comment keep a glob, brace or expansion in the last part unknown.",
+      "2026-12-08: block_commit_on_main raised 662 -> 686 by hand. The guard reached 686 lines through 5ce30e5e55 (a function definition read outside quotes, harmless GIT_TRACE variables) and bf8b7bb0ce (a same-run GIT_EXEC_PATH, PATH, GIT_DIR or config-file prefix).",
+      "2026-12-10: block_commit_on_main raised 686 -> 710 by hand (PR-TASK a43284ad): 54d0548301 judged a redirect by the file it writes wherever it lives and added patch-id to PLAIN_VERBS (#d997f61d), then the fix of reviews 54d05483.1 and 54d05483.3 made an unreadable git exec path clear no redirect and documented the link reading; check:ci-hook-exec-baseline red 709 > 686 held family:ci-hook in the land queue.",
+      "2026-12-10: block_gate_contract_shell_write raised 564 -> 569 by hand (PR-TASK a43284ad): 2210af837a (the resolved path of an inline program's registry name) landed 5 lines past the ceiling without a raise, and the family:ci-hook repair needs the check green; this lease touches no line of the guard.",
+      "2026-12-09: block_worktree_add raised 2444 -> 2482 by hand for review 8be36133.1 (PR-TASK a43284ad): the literal-last-part branch of `_may_be_git` holds only when the program name's directory, as typed, cannot split; `_name_words` finds the typed word on the command line (a quoted payload included) and `_directory_may_split` reads its unquoted pieces.",
+      "2026-12-10: block_uncapped_heavy_run raised 114 -> 120 by hand (PR-TASK a43284ad): b76af7ef06 made the heavy-run refusal paste the wrapper of the tree that holds the run instead of a submodule root, which grew the guard by 6 lines; the area family:ci-hook stayed red on it and held leases 849 and 1293.",
+      "2026-12-10: block_rebase_over_foreign_dirt raised 368 -> 393 by hand (PR-TASK a43284ad): b38622d1fc fixed reviews 4e49fcfe.1, 6cb9a004.1 and 6b1924a2.1 and grew the guard by 29 lines (pull_rebase_args skips the value of a pull option that takes one, so `git pull --rebase -X theirs` reads its remote right) without raising the budget; check:ci-hook-exec-baseline red 393 > 368 held every lease touching family:ci-hook in the land queue (entries 1175 to 1217).",
+      "2026-12-10: block_worktree_add raised 2482 -> 2489 by hand (PR-TASK a43284ad): the two 2026-12-09 raises above (2444 -> 2482 for review 8be36133.1, 2444 -> 2451 for the named-escape reading 622eaed43f) were each measured from 2444 and landed separately, so the ceiling kept only the first; the guard measures 2489 with both changes on the tip, and check:ci-hook-exec-baseline held family:ci-hook open for five leases.",
+      "2026-12-09: block_worktree_add raised 2444 -> 2451 by hand for reviews 8611c2f1.1/.2 and cce0ec10.1-.3 (PR-TASK a43284ad): `_decode_escape` reads `\\N{name}` as the character it names through unicodedata, a break for an unknown name or a control character, and the two blank lines before `_mentions_worktree` are restored.",
+      "2026-12-09: block_agent_store_shell_write raised 463 -> 628 by hand, the measured size after the fix of reviews 692504d9.1 and 692504d9.2: a write whose path reaches the program's argv or environment is judged by what the command line hands it, every call is read by the name it stands for (import aliases, assigned names, literal getattr), and a link or moved entry brought into a temporary directory withdraws the temporary reading. Review 2796c99e.1: commit 2796c99e claimed a repin of this guard to 344 its diff did not carry; this line is the repin.",
+      "2026-12-09: block_writer_brief raised 562 -> 580 by hand. The guard is 580 lines on the live tip (61737b451a) and the check was already red there before this lease; the lease touches no line of it.",
+      "2026-12-10: block_agent_store_shell_write raised 628 -> 639 by hand for review ff72dc20.1 (PR-TASK a43284ad): a name bound to a bound method, an alias of it, a literal getattr or functools.partial keeps its receiver and bound arguments when called (`w = p.write_text; w('x')` is a write of p), and partial(f)(...) and methodcaller('n')(o) are read as the calls they make.",
+      "2026-12-20: block_gate_contract_shell_write raised 636 -> 639 by hand (PR-TASK a43284ad): 3f21c30ab7 (text left unread past the nesting cap) and 9271512e8b (a python run judged by its own stdin) were each measured inside the ceiling from their own lease base and landed separately, so the tip measures 639; check:ci-hook-exec-baseline held family:ci-hook open in the land queue.",
+      "2026-12-09: block_long_sleep raised 373 -> 413 by hand for item #8b22a059 (PR-TASK a43284ad). The refresh of lease d778be9d-909 onto 936119bec1 joins its inert-Python reading (`_inert_python`, `_inert_stdin_bodies`, the `executors` parameter of `_reaches_a_process`) with the data-heredoc reading afdcd8610f landed meanwhile (`_data_bodies`, `_reads_as_data`); each fit the budget alone and together they measure 413.",
+      "2026-12-09: block_long_sleep raised 413 -> 421 by hand for review f445b5e0.3 (PR-TASK a43284ad): `_runs_text` is shared by `_data_bodies`, the inert-stdin heredoc reading and the by-path script reduction, so an inert Python program that writes a pause is read whole beside a run that can execute what it wrote (`bash f`, `./f`).",
+      "2026-12-11: block_long_sleep raised 421 -> 423 by hand (PR-TASK a43284ad): the refresh of lease d778be9d-909 onto 4b9395b5e8 brings 7b07e96d65, whose prose reflow grew the guard by 2 lines on the tip; measured 423.",
+      "2026-12-13: block_agent_store_shell_write 639 -> 641, block_gate_contract_shell_write 569 -> 571, block_long_sleep 423 -> 428, block_review_file_shell_write 1751 -> 1753 by hand (PR-TASK a43284ad). The growth is 7d9d76c46b, which type-cleaned the guards (an `Any` import, annotated empty containers, a split comprehension; no behaviour change); shrinking would undo the annotations the python-types gate demands, so the budgets follow the measured size.",
+      "2026-12-14: raised by hand to the measured tip sizes for #fb23ca14 (PR-TASK a43284ad); each growth is a landed fix or feature after the raise 52c31db41c, none of it dead code.",
+      "block_worktree_add 2489 -> 2755: af7d7b706a (a JS test whose adds run in its own temp repo, 2605), c063303067 (a script an earlier clause of the same command rewrites, 2707), b0546c5c45 (a rewrite judged only in the typed command, tee by its stdin, 2746), 78344509d8 (a <> descriptor is a read, an unreadable copy a rewrite, 2755). block_plan_concurrency 354 -> 396: 4c897e73f8 (a writer whose Owns overlap a side session's area).",
+      "block_agent_store_shell_write 641 -> 659: 62df89fcac (an agent/plans write once a fold passes its bounds, 647) and 9a5ec81bf4 (a cut path fold under agent/plans, 659). block_admin_merge 451 -> 455: f4b0e9f35e (the operational-reason PR label admits a refused plan group). block_uncapped_heavy_run 120 -> 123: 107125e451 (go, script files and oddly named npm scripts judged heavy).",
+      "2026-12-14: block_gate_contract_shell_write raised 571 -> 631 by hand for #a3948f56 (PR-TASK a43284ad): a strace run is judged by its -o file and the command it traces (`_strace_run`, `_traced_only`), so `strace -o /tmp/t tsx <reader> --lock <lock>` is a read where it was refused as an unread command handed the lock.",
+      "2026-12-14: block_worktree_add raised 2755 -> 2789 by hand for #2271ce1b (PR-TASK a43284ad): the command a `lease_weight.py [--heavy] <root>` or `systemd-run` run starts is judged as typed in its directory (`_wrapped`, with `run` split into `_refusal`), so an edited script spelling the verb, and the typed verb itself, no longer run through the memory-cap wrapper with rc 0.",
+      "2026-12-15: raised by hand to the measured tip sizes for #e2ba9b29 (PR-TASK a43284ad), the tip being red on guardLines; each growth is a landed feature, none of it dead code, and a shrink would be a refactor with no behaviour change asked for here. block_admin_merge 455 -> 658: 7fbcdfa635 (+179, the operational-reason label comes from the operator, not the refused session: the label-event and ledger reading), then 7051e26df7, e8d98e8e87, e688efec7b and 709f52fdda (curl and label-send reading). block_lease_boundary 167 -> 213: ec16eff187 (submodule store writes and core.worktree writes refused in a lease). block_worktree_add 2789 -> 2809: the lease_weight and systemd-run wrapper reading of f640f91f09 after the 2789 pin.",
+      "2026-12-15: raised by hand to the measured sizes after refresh onto aeeed41d11 (PR-TASK a43284ad, lease d778be9d-1640): block_gate_contract_shell_write 631 -> 636, block_lease_boundary 213 -> 235, block_review_file_shell_write 1753 -> 1756 (each landed at the tip past its ceiling), block_worktree_add 2809 -> 2818 (the launcher-unopened refusal, the -c payload $0 reading and the wrapper-only rewrite skip of this lease).",
+      "2026-12-16: block_worktree_add raised 2818 -> 2848 by hand (PR-TASK a43284ad), the tip being red on guardLines (2848 > 2818): the growth is landed security fixes, none of it dead code, c3eb787cd3 (an installed tool run by path), d09342598c (a launch the walk left unopened past its nesting cap), 8fc680db99 (a -c payload $0 stays a possible git run) and 3f21c30ab7 (text left unread past the nesting cap); a 30-line shrink would be a refactor of a security guard with no behaviour change asked for.",
+      "2026-12-16: block_uncapped_heavy_run raised 123 -> 149 by hand (PR-TASK 9f92c43e, Land-Repair family:ci-hook), the tip being red on guardLines (149 > 123); each growth is a landed fix of the memory-cap guard, none of it dead code. 661436857b (+1, only a --heavy launch through the repo's lease_weight.py counts as capped), 4e5f57b928 (+23, the wrapper-trust check: `_tree_root`, `_where` and `_wrappers_trusted` accept only the tree's own lease_weight.py, review 4361b4ef.2), 777d49ac55 (+7, that wrapper is trusted only while git tracks it unchanged, #97191955, review 4e5f57b9.1), and d971c84466 (+2, systemd-run, strace and lease_weight.py walked as launchers).",
+      "2026-12-16: block_worktree_add raised 2960 -> 3016 by hand (2848 -> 2902 as written, rebased onto the 2960 raise of e64f9f21f8) for reviews d55f205c.1-.3 (PR-TASK a43284ad), in the commit `fix(hooks): a source formatter is trusted only as the pinned toolchain binary`: `_pinned_formatter` and `_pinned_tools` resolve the writer to `.ci/cache/toolchain/uv-tools/bin/<name>`, `_plain_name` keeps a writer or feeder typed by path or shadowed by PATH, a function or an alias from being read by its basename, and OUTPUT_OPTION reads every spelling of an output option.",
+      "2026-12-16: block_worktree_add raised 3016 -> 3035 by hand (2902 -> 2920 as written, rebased onto the 2960 raise of e64f9f21f8) for review d55f205c.2 (PR-TASK a43284ad), in the commit `fix(hooks): an option's attached value is a landing of the run that names it`, after 254b938774: `_earlier_rewrite` reads `--outfile=$F` and `-o$F` of a writing run as a landing (OPTION_VALUE, `_word_pattern`), since `shellscan.write_records` records neither.",
+      "2026-12-19: block_worktree_add raised 3035 -> 3047 by hand (2920 -> 2930 as written, rebased onto the 2960 raise of e64f9f21f8) for reviews 926f23c4.1, 926f23c4.2, 545ed833.2 and 545ed833.3 (PR-TASK a43284ad), in the commit `fix(hooks): the pinned formatter is a link into a uv tool environment, option values are output options only`: the pinned-tool check, the env-prefixed feeder and the typed option-value match.",
+      "2026-12-22: block_worktree_add raised 3047 -> 3052 by hand (3047 as written before the rebase, 3052 after it onto b282190e88) for reviews d55f205c.1-.3 (PR-TASK a43284ad): the landed `shellscan.unknown_pattern` replaced the guard's own copy of the pattern builder, and the rebased commits keep `_word_pattern` as a thin call to it and the typed-path pattern beside the cwd-joined one.",
+      "2026-12-26: block_session_kill added at 266 (242 lines measured) and block_wrapped_bench_wipe added at 194 (177 lines measured), each pinned at measured * (1 + slack / 2) as --write-budgets pins a new key (PR-TASK a43284ad). The first landed in a466104407 without a budget; the second is the pre-bash guard refusing a bench wipe under `timeout`, piped through `tail` or `head`, or sent to /dev/null."
+    ],
+    "processesPerCall": {
+      "slack": 0.25,
+      "max": {
+        "Bash": 5
+      }
+    },
+    "chainLatencyP50Ms": {
+      "slack": 0.5,
+      "max": {
+        "pre-agent": 406.1,
+        "pre-ask": 191.6,
+        "pre-bash": 231.6,
+        "pre-edit": 189.9,
+        "pre-yield": 301.9
+      }
+    },
+    "guardLines": {
+      "slack": 0.2,
+      "max": {
+        "block_adhoc_sanctioned": 102,
+        "block_admin_merge": 658,
+        "block_agent_browser_repo_output": 180,
+        "block_agent_state_shape": 91,
+        "block_agent_store_shell_write": 659,
+        "block_away_questions": 66,
+        "block_backup_unverified_push": 395,
+        "block_bash_write_to_running_script": 349,
+        "block_binary_deploy": 251,
+        "block_blanket_git_add": 134,
+        "block_cf_create_outside_inventory": 67,
+        "block_cf_create_outside_inventory_shell": 71,
+        "block_ci_polling": 58,
+        "block_ci_reverse_poll": 48,
+        "block_ci_skip_token": 66,
+        "block_cli_bundle": 128,
+        "block_commit_meta": 459,
+        "block_commit_of_live_writer_file": 248,
+        "block_commit_on_main": 710,
+        "block_compacted_plan_edit": 281,
+        "block_deploy_target_without_row": 92,
+        "block_deploy_target_without_row_shell": 197,
+        "block_destructive_git_restore": 1096,
+        "block_edit_of_running_script": 119,
+        "block_effort_line_edit": 93,
+        "block_effort_line_shell_write": 94,
+        "block_gate_contract_edit": 165,
+        "block_gate_contract_shell_write": 639,
+        "block_git_amend": 136,
+        "block_git_empty_commit": 163,
+        "block_git_force_push": 306,
+        "block_git_hook_bypass": 170,
+        "block_guarded_path_edit": 83,
+        "block_host_toolchain_run": 842,
+        "block_idle_with_ready_work": 73,
+        "block_inline_python": 168,
+        "block_inline_workflow_run": 128,
+        "block_isolated_resume": 132,
+        "block_issue_create": 264,
+        "block_land_scripts": 99,
+        "block_landing_one_way": 334,
+        "block_lease_boundary": 235,
+        "block_live_proof_ledger_shell_write": 882,
+        "block_long_sleep": 428,
+        "block_merge_with_unpushed": 197,
+        "block_missing_npm_script": 239,
+        "block_no_review_ineligible": 83,
+        "block_nondraft_pr_create": 160,
+        "block_nonstandard_branch_name": 106,
+        "block_origin_clone": 942,
+        "block_pathspecless_git_commit": 128,
+        "block_plan_box_rewrite": 472,
+        "block_plan_concurrency": 396,
+        "block_plan_without_depends": 443,
+        "block_plan_without_tasks": 256,
+        "block_pr_freeze_commit": 119,
+        "block_premature_ready": 151,
+        "block_prose_style_commit": 457,
+        "block_prose_style_edit": 282,
+        "block_protected_files": 616,
+        "block_protected_files_edit": 104,
+        "block_push_to_protected_branch": 693,
+        "block_push_with_unrecorded_reviews": 197,
+        "block_raw_ci_read": 99,
+        "block_raw_pr_body_edit": 680,
+        "block_rebase_over_foreign_dirt": 393,
+        "block_renet_untested_push": 440,
+        "block_review_file_shell_write": 1756,
+        "block_roundlog_truncate": 2169,
+        "block_second_branch": 204,
+        "block_second_open_pr": 541,
+        "block_self_matching_pgrep": 266,
+        "block_session_kill": 266,
+        "block_settled_questions": 572,
+        "block_shape_lessons": 91,
+        "block_short_wake_timeout": 240,
+        "block_ssh_docker": 66,
+        "block_ssh_file_write": 86,
+        "block_stale_pr_branch_date": 251,
+        "block_suppressions": 231,
+        "block_suppressions_shell_write": 319,
+        "block_unasked_release": 1188,
+        "block_uncapped_heavy_run": 112,
+        "block_unlinked_commit_author": 446,
+        "block_unproven_bulk_transform": 1072,
+        "block_unpushed_submodule_pin": 214,
+        "block_unsatisfiable_pid_wait": 198,
+        "block_unscoped_formatter_run": 724,
+        "block_untagged_commit": 373,
+        "block_unverified_push": 2858,
+        "block_user_only_command": 107,
+        "block_user_only_command_shell_write": 522,
+        "block_vm_unverified_push": 778,
+        "block_worktree_add": 3052,
+        "block_writer_brief": 580,
+        "warn_hook_change": 65,
+        "warn_remote_drift": 217,
+        "warn_staged_shape_duplication": 439,
+        "warn_stale_index": 101,
+        "warn_submodule_deletions": 110,
+        "warn_writer_brief": 235,
+        "block_wrapped_bench_wipe": 194
+      }
+    },
+    "guardTestSeconds": {
+      "slack": 0.5,
+      "max": {
+        "block_admin_merge": 5.1,
+        "block_origin_clone": 22.6,
+        "block_settled_questions": 19.1,
+        "pytest:.claude/rediacc_hooks/tests/test_guards_differential.py": 423.6,
+        "pytest:.claude/rediacc_hooks/tests/test_hooks_delegates.py": 672.9
+      }
+    },
+    "stopP50Ms": {
+      "owed": "PLAN-tooling-speed.md SP3: run_stop as a registry writing each check's duration into the blocklog row"
+    }
+  },
   "probeTools": {
     "AskUserQuestion": "the third PreToolUse matcher. Its chain is the shortest, which makes it the row that notices a guard being added to every chain by habit.",
     "Bash": "the tool W5's '2 processes per Bash tool call' target is stated about. This row IS the target, and it is 3 today, down from 12 at the D4 collapse.",
@@ -22,9 +228,10 @@
     "MultiEdit": "inside the anchored Edit-family alternation.",
     "NotebookEdit": "inside the anchored Edit-family alternation. The rarest of the four, which is why it is listed rather than assumed to track Edit.",
     "Read": "the highest-frequency tool in a session, and the floor row that a new wildcard PostToolUse entry would move first.",
-    "Task": "a subagent launch. Listed because a hook added here multiplies by the number of subagents, not by the number of turns. It grew from 1 to 2 on 2026-09-24, deliberately: the `pre-agent` pattern (matcher `^(Agent|Task)$`) runs guards/block_agent_cap.py, the spawn-time half of the operator's 4-writer cap (agent/plans/PLAN-parallel-writer-roster.md).",
+    "Task": "a subagent launch. Listed because a hook added here multiplies by the number of subagents, not by the number of turns. It grew from 1 to 2 on 2026-09-24, deliberately: the `pre-agent` pattern (matcher `^(Agent|Task)$`) runs the spawn-time guards, first the writer cap (retired by agent/plans/PLAN-unlimited-writers.md) and now block_plan_concurrency and warn_writer_brief.",
     "TodoWrite": "a wildcard-only tool whose name contains `Write`; it is the anchored-alternation counterpart of BashOutput and it is NOT ambiguous, which is the evidence that anchoring is what removes the ambiguity.",
-    "Write": "inside the anchored Edit-family alternation."
+    "Write": "inside the anchored Edit-family alternation.",
+    "Yield": "the PreToolUse `^Yield$` matcher: the pre-yield chain runs once per wait for a background task, so its row is the cost of that hook beside the wildcard PostToolUse floor."
   },
   "ambiguousMatchers": {
     "BashOutput": {
@@ -36,8 +243,8 @@
     }
   },
   "measured": {
-    "entryCount": 14,
-    "patternCount": 14,
+    "entryCount": 15,
+    "patternCount": 15,
     "tools": {
       "AskUserQuestion": {
         "search": {
@@ -168,6 +375,18 @@
         "fullmatch": {
           "PreToolUse": 1,
           "PostToolUse": 1,
+          "total": 2
+        }
+      },
+      "Yield": {
+        "fullmatch": {
+          "PostToolUse": 1,
+          "PreToolUse": 1,
+          "total": 2
+        },
+        "search": {
+          "PostToolUse": 1,
+          "PreToolUse": 1,
           "total": 2
         }
       }

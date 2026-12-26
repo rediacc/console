@@ -14,9 +14,10 @@ import { placementViewFromConfig, resolveMachine } from '../services/addressing/
 import { configService } from '../services/config/config-resources.js';
 import { machineExists } from '../services/config/machine-gone-repos.js';
 import { outputService } from '../services/core/output.js';
-import { assertCommandPolicy, CMD } from '../utils/command-policy.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
+import { guestsOf, warnOfGuests } from './backup-purge-others.js';
 import { isFork, settleCloudBackups, settleRepoLicense } from './repo-delete-settle.js';
+import { printRepoResult } from './repo-job-outcome.js';
 
 /**
  * The machine `ref`'s placement names when the config no longer has it; undefined when the machine
@@ -43,10 +44,10 @@ export async function deleteOnGoneMachine(
   const parsed = parseRef(ref);
   const repoKey = parsed.tag ? `${parsed.name}:${parsed.tag}` : parsed.name;
   const { key: target, config: repoConfig } = await configService.resolveDestructiveTarget(repoKey);
-  await assertCommandPolicy(CMD.REPO_DELETE, target);
   if (options.purgeBackups && isFork(repoConfig)) {
     throw new ValidationError(t('commands.repo.delete.purgeForkRefused', { repository: target }));
   }
+  if (options.purgeBackups) warnOfGuests(target, await guestsOf(repoConfig.repositoryGuid));
 
   if (options.dryRun) {
     outputService.print(
@@ -82,4 +83,10 @@ export async function deleteOnGoneMachine(
   outputService.info(t('commands.repo.delete.restoreHint', { guid: repoConfig.repositoryGuid }));
   await settleCloudBackups(target, repoConfig, !!options.purgeBackups);
   await settleRepoLicense(target, repoConfig);
+  printRepoResult({
+    repository: target,
+    repositoryGuid: repoConfig.repositoryGuid,
+    machine,
+    action: 'delete',
+  });
 }

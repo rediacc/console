@@ -1,0 +1,67 @@
+{
+  "command": "machine gpu list",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-inventory",
+      "titleKey": "console.animations.cmd.machine-gpu-list.steps.read-inventory.title",
+      "detailKey": "console.animations.cmd.machine-gpu-list.steps.read-inventory.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "renet_run"]
+    },
+    {
+      "id": "render-report",
+      "titleKey": "console.animations.cmd.machine-gpu-list.steps.render-report.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "name",
+      "required": true
+    },
+    "gpus": {
+      "from": "output",
+      "path": "inventory.gpus",
+      "required": true
+    },
+    "devices": {
+      "from": "output",
+      "path": "inventory.specs"
+    },
+    "grants": {
+      "from": "output",
+      "path": "grants"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.machine-gpu-list.badge.listed",
+      "summaryKey": "console.animations.cmd.machine-gpu-list.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.machine-gpu-list.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "`renet system gpu-list --output json` (machine_gpu_list) emits no step_start or step_done: the machine leg only appears as the executor's renet_run.",
+    "The only named step is the client ticket step renderGpuList, which runs after the job ends."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/machine/gpu.ts:146",
+      "packages/cli/src/commands/machine/gpu.ts:158",
+      "packages/cli/src/commands/machine/gpu.ts:164",
+      "private/renet/pkg/functions/commands/system.go:506",
+      "packages/cli/src/services/executor/local-executor.ts:409"
+    ]
+  }
+}

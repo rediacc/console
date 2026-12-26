@@ -8,6 +8,8 @@ IDEMPOTENT. `ensure` lists the account's databases first and creates only a miss
 
 A REMOVED COMPANY FREES ITS NAME. 0001 now declares the partial unique index `companies_live_name ON companies(name) WHERE state <> 'removed'` directly, so a fresh database is right from the start and a removed row's name can be reused. Databases created before that change still carry the old inline `name TEXT NOT NULL UNIQUE` (a removed row kept its name forever and `enterprise add` of the same name failed at the control-row insert, 2026-11-14, proof-loss-eu), so `ensure` keeps a LEGACY REBUILD (`NAME_REBUILD_SQL`) that runs whenever the stored table definition still carries an inline UNIQUE: same columns, same rows and ids, the constraint replaced by the partial index. It is a no-op on a database that already has the index, and can be deleted once every control database (bench and production, all regions) has passed through an `ensure` since 0001 changed. The removed row keeps its name and id, so `list --all` still lists it beside a live row of the same name; `export` and `remove` resolve a name to the live row only (`registry.Registry.find`).
 
+THE RECIPIENT COLUMNS. `companies.contact_email` and `companies.alerts_email` hold the company's `--contact-email` and `--alerts-email` ("" mails ROOT_EMAIL), so `enterprise reapply` pushes them again. They come from the migration `registry.MAIL_MIGRATION_REL`, which `ensure` applies after 0001 and after the legacy rebuild whenever the stored companies definition lacks either column (`mail_columns_present`); the rebuild recreates the table from its own column list, so it runs only over the inline-UNIQUE form, which predates the columns (`apply_name_rebuild` checks that itself).
+
 THE QUERY TRANSPORT. `transport(runner)` is the `registry.Query` the registry and `enterprise add` read and write through: `wrangler d1 execute <db> --remote --json --command <sql>`. wrangler binds no parameters, so `bind` inlines each `?` as a quoted literal (single quotes doubled), counting placeholders outside string literals only and refusing a count mismatch.
 
 A FAILED CALL CARRIES WRANGLER'S STATED CAUSE (`failure_tail`): the `error` of its `--json` stdout, then its last stderr lines (`stderr_tail`: ANSI stripped, blank lines dropped, the last three lines, each cut to 200 characters). Query rows are never quoted, because they hold company labels, and a failed query masks every string value it bound (`mask_values`, applied to each line BEFORE the cut), because D1 can echo the inlined SQL in an error; a short bound value is masked only as a quoted SQL literal, so it does not rewrite ordinary words.
@@ -25,12 +27,14 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Callable, Mapping, Sequence
 from typing import NamedTuple
 
 from rediacc_ci import paths
 from rediacc_ci.core import wrangler
 from rediacc_ci.enterprise import registry
+from rediacc_ci.housekeeping import cf_inventory
 from rediacc_ci.ops import bench_preflight
 
 SELF = "rediacc_ci.enterprise.control_db"
@@ -66,6 +70,11 @@ class Completed(NamedTuple):
 
 
 Runner = Callable[..., Completed]
+
+
+# What wrangler prints when the connection to Cloudflare broke before an answer, and the waits before a reading statement is asked again.
+DROPPED = "fetch failed"
+READ_PAUSES_S = (2.0, 5.0)
 
 
 class ControlDbError(RuntimeError):
@@ -169,14 +178,33 @@ def name_unique_inline(database: str, *, runner: Runner) -> bool:
     return bool(rows) and bool(NAME_UNIQUE.search(str(rows[0].get("sql") or "")))
 
 
-def apply_name_rebuild(database: str, *, runner: Runner) -> None:
-    """Rebuild `companies` so the name is unique among live rows only."""
+def apply_name_rebuild(database: str, *, runner: Runner) -> bool:
+    """Rebuild `companies` so the name is unique among live rows only, when the stored definition still carries the inline UNIQUE; True when it ran. Any other table is left alone, because the rebuild's column list would drop the recipient columns."""
+    if not name_unique_inline(database, runner=runner):
+        return False
     with tempfile.TemporaryDirectory(prefix="control-db-sql-") as tmp:
         path = pathlib.Path(tmp) / "companies-live-name.sql"
         path.write_text(NAME_REBUILD_SQL, encoding="utf-8")
         done = _call(runner, execute_argv(database, file=str(path)))
     if done.rc != 0:
         raise _failure("rebuilding companies in %s" % database, done)
+    return True
+
+
+def mail_columns_present(database: str, *, runner: Runner) -> bool:
+    """True when the stored `companies` definition names every column of `registry.MAIL_COLUMNS`."""
+    rows = query(database, TABLE_SQL_PROBE, [], runner=runner)
+    sql = str(rows[0].get("sql") or "") if rows else ""
+    return all(re.search(r"\b%s\b" % column, sql) for column in registry.MAIL_COLUMNS)
+
+
+def apply_mail_migration(
+    database: str, *, runner: Runner, root: pathlib.Path | None = None
+) -> None:
+    path = (root or paths.repo_root()) / registry.MAIL_MIGRATION_REL
+    done = _call(runner, execute_argv(database, file=str(path)))
+    if done.rc != 0:
+        raise _failure("adding the company recipient columns to %s" % database, done)
 
 
 class Ensured(NamedTuple):
@@ -275,11 +303,24 @@ def list_argv() -> list[str]:
     return [*wrangler.ARGV, "d1", "list", "--json"]
 
 
+def placement_flags(where: str, jurisdiction: str = "") -> list[str]:
+    """`--jurisdiction <j>` when the region has one (the location hint is ignored then), else `--location <where>`."""
+    return ["--jurisdiction", jurisdiction] if jurisdiction else ["--location", where]
+
+
 def create_argv(name: str, where: str, jurisdiction: str = "") -> list[str]:
-    """`wrangler d1 create`: `--jurisdiction <j>` when the region has one (the location hint is ignored then), else `--location <where>`."""
-    if jurisdiction:
-        return [*wrangler.ARGV, "d1", "create", name, "--jurisdiction", jurisdiction]
-    return [*wrangler.ARGV, "d1", "create", name, "--location", where]
+    """The D1 create argv `cf_inventory.create_argv` builds, with `placement_flags`."""
+    return cf_inventory.create_argv("d1", name, placement_flags(where, jurisdiction))
+
+
+# A control database is permanent infrastructure the `control-<region>` and `control-bench-<region>` pattern rows of .ci/config/cloud-inventory.json carry (agent/plans/PLAN-cloud-inventory.md, INV1).
+CONTROL_CLAIM = cf_inventory.Claim(
+    owner=".ci/rediacc_ci/enterprise/control_db.py",
+    purpose="a region's Enterprise control database",
+    carried_by=cf_inventory.REGISTERED,
+)
+# The claim of a name the caller has already claimed through `cf_inventory.claim_for` (onboarding's company database): `create` registers nothing more.
+PRECLAIMED_CLAIM = cf_inventory.Claim(owner="", purpose="", carried_by=cf_inventory.PRECLAIMED)
 
 
 def execute_argv(name: str, *, sql: str | None = None, file: str | None = None) -> list[str]:
@@ -351,15 +392,32 @@ def database_ids(runner: Runner) -> dict[str, str]:
 
 
 def ensure_database(
-    name: str, region: str, *, runner: Runner, bench: bool = False
+    name: str,
+    region: str,
+    *,
+    runner: Runner,
+    bench: bool = False,
+    claim: cf_inventory.Claim,
 ) -> tuple[str, bool]:
-    """`(uuid, created)` for the D1 database `name`, created in the region's jurisdiction (else its location) when missing."""
+    """`(uuid, created)` for the D1 database `name`, created in the region's jurisdiction (else its location) when missing. The create goes through `cf_inventory.create`, which checks or registers CLAIM first (`ensure` passes CONTROL_CLAIM, carried by the control pattern rows). CLAIM has no default: a caller that has already claimed the name through `cf_inventory.claim_for` (onboarding's company database) says so with PRECLAIMED_CLAIM, so the registry guarantee never lapses by omission."""
     known = database_ids(runner)
     if name in known:
         return known[name], False
-    done = _call(runner, create_argv(name, location(region), jurisdiction(region, bench=bench)))
+    flags = placement_flags(location(region), jurisdiction(region, bench=bench))
+    try:
+        done = cf_inventory.create(
+            "d1",
+            name,
+            claim,
+            run=lambda argv: _call(runner, argv),
+            extra=flags,
+        )
+    except cf_inventory.InventoryError as exc:
+        raise ControlDbError(
+            "the D1 database cannot be registered: %s" % mask_names(str(exc), [name])
+        ) from None
     if done.rc != 0:
-        raise _failure("wrangler d1 create %s" % name, done)
+        raise _failure("creating the D1 database %s" % name, done)
     uuid = database_ids(runner).get(name)
     if not uuid:
         raise ControlDbError("%s was created but is not listed afterwards" % name)
@@ -367,8 +425,16 @@ def ensure_database(
 
 
 def query(database: str, sql: str, params: Sequence[object], *, runner: Runner) -> list[dict]:
-    """The rows of one statement on a remote D1 database. Raises ControlDbError (a RuntimeError, so the registry names the region)."""
-    done = _call(runner, execute_argv(database, sql=bind(sql, list(params))))
+    """The rows of one statement on a remote D1 database. Raises ControlDbError (a RuntimeError, so the registry names the region). A SELECT whose connection dropped is asked again; a statement that writes is sent once, since it may have arrived."""
+    argv = execute_argv(database, sql=bind(sql, list(params)))
+    done = _call(runner, argv)
+    for pause in READ_PAUSES_S:
+        dropped = done.rc != 0 and DROPPED in (done.stderr + done.stdout).lower()
+        reads = sql.lstrip().upper().startswith("SELECT") and ";" not in sql.strip().rstrip(";")
+        if not dropped or not reads:
+            break
+        time.sleep(pause)
+        done = _call(runner, argv)
     if done.rc != 0:
         raise _failure("wrangler d1 execute on %s" % database, done, params)
     answer = parse_json(done.stdout)
@@ -402,17 +468,21 @@ def apply_migration(database: str, *, runner: Runner, root: pathlib.Path | None 
 
 
 def ensure(region: str, *, bench: bool, runner: Runner = run_wrangler) -> Ensured:
-    """Create the region's control database when missing, and migrate it when it has no schema."""
+    """Create the region's control database when missing, migrate it when it has no schema, rebuild a legacy companies table, then add the recipient columns when missing (in that order: the rebuild's column list predates them)."""
     if runner is run_wrangler:
         require_token()
     database = registry.control_database(region, bench)
-    uuid, created = ensure_database(database, region, runner=runner, bench=bench)
+    uuid, created = ensure_database(
+        database, region, runner=runner, bench=bench, claim=CONTROL_CLAIM
+    )
     applied = False
     if not migrated(database, runner=runner):
         apply_migration(database, runner=runner)
         applied = True
-    if name_unique_inline(database, runner=runner):
-        apply_name_rebuild(database, runner=runner)
+    if apply_name_rebuild(database, runner=runner):
+        applied = True
+    if not mail_columns_present(database, runner=runner):
+        apply_mail_migration(database, runner=runner)
         applied = True
     return Ensured(database, uuid, created, applied)
 

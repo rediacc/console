@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 import sys
 from typing import TYPE_CHECKING
 
@@ -30,6 +31,8 @@ ME = "d778be9d"
 AT = "2026-10-08T09:00:00Z"
 EPOCH = "2026-10-02T07:09:03Z"
 AFTER = "2026-10-08T00:00:00Z"
+# The subject of the `fx` branch commit and of the default record (`record`, `Fixture.plant`).
+SUBJECT = "feat: change"
 BEFORE = "2026-09-01T00:00:00Z"
 
 FIXED = "fixed %s | %s %s" % ("b" * 40, ME, AT)
@@ -54,13 +57,15 @@ def _git(repo: pathlib.Path, *args: str, date: str = "") -> None:
     assert result.rc == 0, harness.render_output(result)
 
 
-def record(sha: str, findings: list[tuple[str, ...]]) -> str:
+def record(
+    sha: str, findings: list[tuple[str, ...]], subject: str = SUBJECT, repo: str = "console"
+) -> str:
     """A `.md` record in the shape `wl_review.render` writes (the parts the CI parser reads). A finding is (severity, resolution) or (severity, resolution, class); the `Class:` line sits before `Resolution:` as `wl_review.render` places it."""
     lines = [
-        "# Review %s: feat: change" % sha[:8],
+        "# Review %s: %s" % (sha[:8], subject),
         "",
         "Commit: %s" % sha,
-        "Repo: console",
+        "Repo: %s" % repo,
         "Branch: %s" % BRANCH,
         "Reviewed-At: %s" % AT,
         "Diff: 100 bytes, 1 files, truncated: no",
@@ -96,20 +101,36 @@ class Fixture:
         _git(self.repo, "update-ref", "refs/remotes/origin/main", "HEAD")
         _git(self.repo, "checkout", "-q", "-b", BRANCH)
 
-    def commit(self, rel: str, *, date: str = AFTER, write: bool = True) -> None:
+    def commit(self, rel: str, *, date: str = AFTER, write: bool = True, message: str = "") -> None:
         self.n += 1
         path = self.repo / rel
         if write:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("change %d\n" % self.n, encoding="utf-8")
         _git(self.repo, "add", "--", rel)
-        _git(self.repo, "commit", "-q", "-m", "change %d" % self.n, date=date)
+        _git(self.repo, "commit", "-q", "-m", message or "change %d" % self.n, date=date)
 
-    def plant(self, findings: list[tuple[str, ...]], sha: str = "c" * 40) -> pathlib.Path:
+    def side_commit(self, subject: str) -> str:
+        """The sha of a real commit the branch does not hold (an unlanded lease commit): made on a side branch, then left."""
+        _git(self.repo, "checkout", "-q", "-b", "side-%d" % self.n)
+        self.commit("side/%d.py" % self.n, message=subject)
+        sha = subprocess.run(
+            ["git", "-C", str(self.repo), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        _git(self.repo, "checkout", "-q", BRANCH)
+        return sha
+
+    def plant(
+        self, findings: list[tuple[str, ...]], sha: str = "c" * 40, **record_kw: str
+    ) -> pathlib.Path:
+        """A record of `sha`. The default record's subject is the `fx` branch commit's (SUBJECT), so it describes a commit the branch holds, as a rebased one does: its sha is not in the range, its subject is."""
         d = self.repo / "agent" / "reviews" / BRANCH
         d.mkdir(parents=True, exist_ok=True)
         path = d / ("%s.md" % sha)
-        path.write_text(record(sha, findings), encoding="utf-8")
+        path.write_text(record(sha, findings, **record_kw), encoding="utf-8")
         return path
 
     def run(self, **env: str) -> harness.RunResult:
@@ -130,7 +151,7 @@ class Fixture:
 @pytest.fixture
 def fx(tmp_path: pathlib.Path) -> Fixture:
     f = Fixture(tmp_path)
-    f.commit("src/a.py")
+    f.commit("src/a.py", message=SUBJECT)
     return f
 
 
@@ -343,6 +364,74 @@ def test_only_the_live_directory_is_judged(gate, fx):
     gate.log_pass("a deferral in another branch's directory is ignored")
 
 
+# --------------------------------------------------------------------------- a record of a commit not on the branch
+
+LEASE_SHA = "9" * 40
+
+
+def test_a_record_of_a_commit_not_on_the_branch_is_listed_not_judged(gate, fx):
+    """PLAN-local-load-github-feed.md LG10: an unlanded lease commit's open high finding is about code the branch does not hold. It is printed, counted, and does not refuse."""
+    fx.plant([("low", FIXED)])
+    sha = fx.side_commit("fix(z): only in a lease")
+    fx.plant([("high", "open")], sha=sha, subject="fix(z): only in a lease")
+    result = fx.run()
+    gate.assert_exit(0, result, "a record of a commit the branch does not hold is not judged")
+    gate.assert_contains(result.out, "NOT ON THIS BRANCH", "it is printed, every run")
+    gate.assert_contains(result.out, "1 open finding(s), 1 blocking", "with its findings counted")
+    gate.log_pass("an unlanded lease commit's open high is listed, not refused")
+
+
+def test_an_edited_commit_line_or_title_is_judged_not_set_aside(gate, fx):
+    """b28cfbad.1: the record file is not a witness. A Commit: line edited to no commit object, or a title edited away from the sha's own subject, fails closed into judgment."""
+    fx.plant([("low", FIXED)])
+    real = fx.side_commit("fix(z): only in a lease")
+    fx.plant([("high", "open")], sha="8" * 40, subject="fix(z): only in a lease")
+    gate.assert_exit(1, fx.run(), "a Commit: line naming no commit object is judged")
+    (fx.repo / "agent" / "reviews" / BRANCH / ("%s.md" % ("8" * 40))).unlink()
+    fx.plant([("high", "open")], sha=real, subject="fix(q): a title edited in the record")
+    gate.assert_exit(1, fx.run(), "a title the sha's own subject does not carry is judged")
+    gate.log_pass("an edited Commit: line or title is judged, not set aside")
+
+
+def test_control_the_same_finding_on_a_branch_commit_refuses(gate, fx):
+    fx.plant([("low", FIXED)])
+    fx.plant([("high", "open")], sha=LEASE_SHA, subject=SUBJECT)
+    gate.assert_exit(1, fx.run(), "the same open high on the branch's own commit refuses")
+    gate.log_pass("the open high on a branch commit still refuses")
+
+
+def test_a_record_of_a_commit_landed_by_cherry_pick_is_judged(gate, fx):
+    fx.plant([("low", FIXED)], sha="e" * 40)
+    fx.commit("src/b.py", message="fix(z): landed\n\n(cherry picked from commit %s)" % LEASE_SHA)
+    fx.plant([("high", "open")], sha=LEASE_SHA, subject="fix(z): only in a lease")
+    gate.assert_exit(1, fx.run(), "a lease commit landed with -x is on the branch")
+    gate.log_pass("a record whose commit landed by cherry-pick -x is judged")
+
+
+@pytest.mark.parametrize(
+    ("label", "subject", "titled"),
+    [
+        ("same subject", "fix(z): rebased onto main", "fix(z): rebased onto main"),
+        ("a 160-character title", "fix(z): " + "w" * 200, ("fix(z): " + "w" * 200)[:160]),
+    ],
+)
+def test_a_record_of_a_rebased_commit_is_judged_by_its_subject(gate, fx, label, subject, titled):
+    fx.plant([("low", FIXED)], sha="e" * 40)
+    fx.commit("src/b.py", message=subject)
+    fx.plant([("high", "open")], sha=LEASE_SHA, subject=titled)
+    gate.assert_exit(1, fx.run(), "a rebased commit (%s) is on the branch" % label)
+    gate.log_pass("a rebased commit's record is judged (%s)" % label)
+
+
+def test_a_submodule_record_is_always_judged(gate, fx):
+    fx.plant([("low", FIXED)], sha="e" * 40)
+    fx.plant(
+        [("high", "open")], sha=LEASE_SHA, subject="fix(z): in a submodule", repo="private/account"
+    )
+    gate.assert_exit(1, fx.run(), "a submodule commit is never in the console range")
+    gate.log_pass("a submodule record is judged")
+
+
 # --------------------------------------------------------------------------- the selftest
 
 
@@ -350,7 +439,7 @@ def test_selftest_exits_zero_and_counts_its_controls(gate):
     result = harness.run([sys.executable, str(SHIM), "--selftest"])
     gate.assert_exit(0, result, "the selftest")
     count = int(result.out.strip().splitlines()[-1].split(" control(s)")[0])
-    gate.assert_eq(count >= 41, True, "the selftest ran at least its floor of controls")
+    gate.assert_eq(count >= 54, True, "the selftest ran at least its floor of controls")
     gate.log_pass("the selftest passes %d controls" % count)
 
 

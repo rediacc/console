@@ -1,0 +1,119 @@
+{
+  "command": "repo create",
+  "family": "lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.steps.connect.title",
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "license",
+      "titleKey": "console.animations.steps.license.title",
+      "emits": ["license"],
+      "internal": []
+    },
+    {
+      "id": "create-image",
+      "titleKey": "console.animations.steps.createImage.title",
+      "emits": ["repo_create"],
+      "internal": []
+    },
+    {
+      "id": "mount",
+      "titleKey": "console.animations.steps.mount.title",
+      "emits": ["luks_mount"],
+      "internal": []
+    },
+    {
+      "id": "docker",
+      "titleKey": "console.animations.steps.docker.title",
+      "emits": ["docker_daemon"],
+      "internal": []
+    },
+    {
+      "id": "finish",
+      "titleKey": "console.animations.steps.finish.title",
+      "emits": ["step_claim"],
+      "internal": ["identityRefresh", "reconcileBackupSchedules"]
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "name",
+      "required": true
+    },
+    "machine": {
+      "from": "args",
+      "path": "--machine"
+    },
+    "datastore": {
+      "from": "args",
+      "path": "--datastore"
+    },
+    "size": {
+      "from": "args",
+      "path": "--size"
+    },
+    "guid": {
+      "from": "config",
+      "path": "repositories.<name>.repositoryGuid",
+      "required": true
+    },
+    "networkId": {
+      "from": "config",
+      "path": "repositories.<name>.networkId"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.end.repoCreated.badge",
+      "summaryKey": "console.animations.end.repoCreated.summary",
+      "next": "repo up {repo}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.end.repoCreateFailed.summary",
+      "leftBehind": "backend-check",
+      "cleanup": "repo delete {repo} -m {machine}"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.end.repoCreateCancelled.summary",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "run_planned is not emitted yet (D3): the CLI fallback plan from this overlay is used until renet announces its step keys",
+    "step_progress is not emitted: no bytes or item counters exist for this command (D3 progress events do not exist yet)",
+    "executor legs `account`, `routing`, `executor_start` exist only on a served run (request-timing.ts), not in a local `rdc` run",
+    "`docker_daemon` is skipped by --no-docker and `luks_mount` by skip-mount: the steps a run skips are known only from the args, renet announces no plan",
+    "the kube runtime arm (repo create --datastore <cluster datastore>) has no step emitter: Timer.Start is called only by the docker orchestrator, so a kube create draws one indeterminate machine step (renet_run)",
+    "a failed create rolls back inside renet (CreateWithDocker cleanupSteps) and in the CLI (rollbackCreate step) with no event naming either; left-behind needs a backend check"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/local-executor-provision.ts:100",
+      "private/renet/pkg/orchestration/workflows.go:606",
+      "private/renet/pkg/orchestration/workflows.go:628",
+      "private/renet/pkg/orchestration/workflows.go:660",
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "packages/cli/src/services/jobs/step-timing.ts:44",
+      "packages/cli/src/commands/repo-create-delete.ts:73",
+      "packages/cli/src/services/renet/renet-license-contract.ts:138"
+    ]
+  }
+}

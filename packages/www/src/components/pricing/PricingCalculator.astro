@@ -1,0 +1,1777 @@
+---
+/**
+ * "Get a written quote" (PLAN-pricing-public-calculator.md Design 5, R2 and R8; reshaped by
+ * PLAN-pricing-audience-tabs.md R9): the details behind the "Size it" block above the table.
+ *
+ * Size it's four counts are the figures here (the `size-it:match` event): machines run in a month, users, repositories
+ * and the largest application's size, so the estimate names the same plan and licenses as the block. The form asks
+ * neither machines nor users again; the size question and the repositories field open on the block's figures, an answer
+ * the visitor gives here replaces them, and moving that slider again puts the block's back. An organization size the
+ * visitor has not picked follows the people. The estimate runs once the section comes into view, so a page view alone
+ * sends nothing. There is no term to choose: a paid list result shows both totals, the yearly first
+ * (one `y1` estimate carries the monthly total as monthlyPerYearCents), and no large self-serve headline price, which
+ * Size it already shows. Enterprise shows its price per license first and the year's list total last, below 100 licenses
+ * only (operator decision 2026-12-23, quote-reasons.ts pricedOnRequest). Buying directly opens the portal's
+ * upgrade with the plan and licenses (plan-upgrade.ts planUpgradeHref); the Startup line opens its application
+ * (startupApplyHref).
+ *
+ * Two visible questions: how big the organization is, and how big its largest application is.
+ * The first fills the CPUs with a typical figure that the result card names as an assumption; "More details"
+ * shows it and the repositories prefilled, and a figure the visitor edits is marked "your figure" and never overwritten. Eligibility
+ * for free Professional is folded in, by its rules (Terms: individuals for personal or non-commercial use; companies
+ * under 50 staff and under USD 500,000 revenue plus funding): "Just me", 2-10 and 11-49 answer one revenue question
+ * in the result, since a one-person business qualifies as a small company and not as an individual; personal or
+ * non-commercial use is one toggle and education or open source another, because their free Professional user caps
+ * differ (freeProfessionalUserCap: 2 and 10), and the result shows the cap of the answer given. The eligibility sent
+ * is always one the account accepts (no `unspecified`: an unanswered revenue question is sent as an organization
+ * without the revenue answer, which the resolver prices at list), and a failed estimate shows the translated error,
+ * never the server's text. The
+ * Startup programme is one line on a paid result. A paid result offers a partner offer inline
+ * (Turnstile loads only then); free results link straight on, a free Professional one to the
+ * portal application with the kind the answers name (freeProfessionalApplyHref; Rediacc answers
+ * within 24 hours).
+ *
+ * Every string is rendered on the server through `t()` and handed to the script as one JSON
+ * attribute. The script posts to the account worker's `POST /pricing/estimate` and
+ * `POST /pricing/quote`; reasons come back structured (private/account plan-resolver.ts) and
+ * are worded here from translated templates.
+ *
+ * The one consent box sends `sharePartner` and `shareContact` together; its wording is the
+ * server's OFFER_CONSENT text, held equal to `${ns}.quote.consentShare` by the account
+ * integration test.
+ *
+ * Who buys (buyer.ts) decides what the result shows: a business the price without VAT and the offer by mail, a private
+ * person in the EU the total in euros with VAT, and the order in the account. A business reads the price list of its location,
+ * which goes with the request; the currency shown is the one of the server's answer (`price.currency`).
+ *
+ * A partner code in the page's address (`?ref=`) goes with the quote (utils/partner-ref.ts); such
+ * a request goes to Rediacc itself, and the form says so.
+ */
+import {
+  FREE_PROFESSIONAL_LIMITS,
+  freeProfessionalUserCap,
+  PLAN_LIMITS,
+} from '@rediacc/shared/subscription/constants';
+import { ACCOUNT_PATH } from '../../config/links';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import type { BuyerTexts } from './buyer-prices';
+import type { EnterpriseTexts } from './enterprise-price';
+import { freeProfessionalApplyHref, startupApplyHref } from './free-professional-apply';
+import type { IncludedTexts } from './included-at-no-charge';
+import LicenseContactNote from './LicenseContactNote.astro';
+import PricingBuyerChoice from './PricingBuyerChoice.astro';
+import { MACHINE_RULE, machineRuleParams, type RowId, SELF_SERVE_MACHINES } from './plan-table';
+import { formattersFor, renderCell } from './plan-table-render';
+import { planPriceCents } from '../pricing-plans';
+import { planUpgradeHref } from './plan-upgrade';
+
+interface Props {
+  lang: Language;
+  /** The strings of the buyer choice, shared with the plan table. */
+  buyerTexts: BuyerTexts;
+}
+
+const { lang, buyerTexts } = Astro.props;
+const { t } = createTranslator(lang);
+const ns = 'pages.pricing.calculator';
+/** Enterprise's list price per license a year. It stands wherever a total does not. */
+const enterpriseListCents = planPriceCents('ENTERPRISE', 'annual');
+const enterpriseListPrice = formattersFor(lang).money(enterpriseListCents / 100);
+
+/**
+ * Typical figures per organization size. They are assumptions shown to the visitor, never
+ * measurements. Sources: users who need console access follow IT staff ratios of 1:18 to 1:75
+ * and Eurostat's 2024 ICT-specialist shares by enterprise size; CPUs follow the ControlUp VM
+ * study (about 5 vCPU on average, so 8 is the common small server and 16 to 32 the larger
+ * ones); repositories (one per application with its database and files) are an assumption
+ * scaled with headcount; machines have no published evidence and are an assumption.
+ * Size it's counts replace users, repositories and machines as soon as its script runs.
+ */
+const BANDS = {
+  solo: { users: 1, repositories: 3, machines: 1, cpus: 8 }, // just me
+  micro: { users: 2, repositories: 5, machines: 1, cpus: 8 }, // 2 to 10 people
+  small: { users: 3, repositories: 10, machines: 2, cpus: 16 }, // 11 to 49
+  medium: { users: 6, repositories: 20, machines: 3, cpus: 16 }, // 50 to 250
+  large: { users: 20, repositories: 40, machines: 8, cpus: 32 }, // over 250
+} as const;
+const bands = Object.keys(BANDS) as (keyof typeof BANDS)[];
+
+/**
+ * The largest application's size, rounded down to the plan limit at each boundary
+ * (PLAN_LIMITS.maxRepositorySizeGb: Free account 10, Professional 100, Business 500). Server
+ * data sizes follow Brent Ozar's ConstantCare 2026 figures (most databases under 100 GB, a long
+ * tail into terabytes). "Over 1 TB" sends a size above Business, which is quoted.
+ */
+const SIZES = { under10: 10, upto100: 100, upto1t: 500, over1t: 1025 } as const;
+const sizes = [...Object.keys(SIZES), 'unsure'] as const;
+/**
+ * "Not sure": a conservative default per kind of application, shown as an assumption. Files and
+ * media and analytics or logs grow large (100 GB to 1 TB band); ERP or accounting and anything
+ * else sit in the 10 to 100 GB band.
+ */
+const KIND_SIZES = { files: 500, erp: 100, analytics: 500, other: 100 } as const;
+const appKinds = Object.keys(KIND_SIZES) as (keyof typeof KIND_SIZES)[];
+
+const names = {
+  FREE: t('pages.pricing.plans.free.name'),
+  COMMUNITY: t('pages.pricing.plans.community.short'),
+  PROFESSIONAL_FREE: t('pages.pricing.plans.professionalFree.name'),
+  PROFESSIONAL: t('pages.pricing.plans.professional.name'),
+  BUSINESS: t('pages.pricing.plans.business.name'),
+  ENTERPRISE: t('pages.pricing.plans.enterprise.name'),
+};
+
+/**
+ * What free Professional holds for a small organization (FREE_PROFESSIONAL_MACHINES, and 2 users, operator decision
+ * 2026-12-17): the revenue question is asked only when these fit.
+ */
+const FREE_PRO_FIT = {
+  users: freeProfessionalUserCap('organization'),
+  repositories: FREE_PROFESSIONAL_LIMITS.maxRepositories,
+  cpus: FREE_PROFESSIONAL_LIMITS.maxCpusPerMachine,
+  sizeGb: PLAN_LIMITS.PROFESSIONAL.maxRepositorySizeGb,
+  machines: MACHINE_RULE.freeProfessional,
+};
+
+/**
+ * The Enterprise limits in the result card read as the plan table reads them (operator decision 2026-12-17): no
+ * limit on users, repositories and CPUs, and each figure a quote may raise as "Set in your quote (default <value>)".
+ */
+const tableText = (key: string, params?: Record<string, string | number>) => t(key, params);
+const ENTERPRISE_LIMIT_ROWS: Record<string, RowId> = {
+  maxUsers: 'users',
+  maxRepositories: 'repositories',
+  maxRepositorySizeGb: 'repoSize',
+  maxCpusPerMachine: 'cpus',
+  maxRepoLicenseIssuancesPerMonth: 'setups',
+};
+const enterpriseLimits = Object.fromEntries(
+  Object.entries(ENTERPRISE_LIMIT_ROWS).map(([key, row]) => {
+    const cell = renderCell(row, 'enterprise', tableText, formattersFor(lang));
+    // The figure alone: the sentence under it belongs to the table.
+    return [key, cell.type === 'text' ? cell.lines[0].text : cell.text];
+  })
+);
+
+/** Free Professional's user cap by the answer given (the resolver of an older account worker reports 10 for all). */
+const FREE_PRO_USERS = {
+  general: freeProfessionalUserCap('individual'),
+  education: freeProfessionalUserCap('education'),
+};
+
+const labels = {
+  buyer: buyerTexts,
+  bands: BANDS,
+  freeProFit: FREE_PRO_FIT,
+  freeProUsers: FREE_PRO_USERS,
+  machinesPerLicense: MACHINE_RULE.perLicense,
+  // The per-license monthly prices in US cents, for a reply that carries no monthly total (an older account worker).
+  monthlyCents: {
+    PROFESSIONAL: planPriceCents('PROFESSIONAL', 'monthly'),
+    BUSINESS: planPriceCents('BUSINESS', 'monthly'),
+  } as Record<string, number>,
+  math: t(`${ns}.result.math`),
+  yearly: t('pages.pricing.sizeIt.result.yearly'),
+  vatPlus: t('pages.pricing.sizeIt.result.vatPlus'),
+  // One large app and a large Enterprise have no total (quote-reasons.ts pricedOnRequest), but the list price per license.
+  // The page's own dollar price stands in `enterprise.listPrice`; the script needs the cents for another list.
+  enterpriseListCents,
+  sizes: SIZES,
+  kindSizes: KIND_SIZES,
+  loading: t(`${ns}.result.loading`),
+  error: t(`${ns}.result.error`),
+  unlimited: t(`${ns}.limits.unlimited`),
+  fairUse: t(`${ns}.limits.fairUse`),
+  perLicense: t(`${ns}.limits.perLicense`),
+  sizeUpTo: t(`${ns}.limits.sizeUpTo`),
+  enterpriseLimits,
+  enterprise: {
+    rate: t(`${ns}.result.enterprise.rate`),
+    net: t(`${ns}.result.enterprise.net`),
+    covers: t(`${ns}.result.enterprise.covers`),
+    year: t(`${ns}.result.enterprise.year`),
+    onRequest: t(`${ns}.result.enterprise.onRequest`),
+    listPrice: enterpriseListPrice,
+    vat: t('pages.pricing.sizeIt.result.vatPlus'),
+  } satisfies EnterpriseTexts,
+  freeExtras: {
+    valued: t(`${ns}.result.enterprise.free.valued`),
+    plain: t(`${ns}.result.enterprise.free.plain`),
+    seat: t(`${ns}.result.enterprise.free.seat`),
+    review: t(`${ns}.result.enterprise.free.review`),
+    seats: t(`${ns}.result.enterprise.free.seats`),
+    drills: t(`${ns}.result.enterprise.free.drills`),
+    support: t(`${ns}.result.enterprise.free.support`),
+  } satisfies IncludedTexts,
+  // What the price holds beside the limits, as the price list has it (private/account catalog.default.ts).
+  enterpriseIncludes: [
+    t(`${ns}.result.enterprise.support`),
+    t(`${ns}.result.enterprise.seats`),
+  ],
+  estimate: t(`${ns}.result.estimate`),
+  headlineFree: t(`${ns}.result.plan.FREE`),
+  price: {
+    totals: t(`${ns}.result.totals`),
+    freeLicense: t(`${ns}.result.freeLicense`),
+    freeAccount: t(`${ns}.result.freeAccount`),
+    freeProfessional: t(`${ns}.result.freeProfessional`),
+    freeProfessionalNote: t(`${ns}.result.freeProfessionalNote`),
+  },
+  assumed: t(`${ns}.result.assumed`),
+  usersOne: t(`${ns}.result.usersOne`),
+  usersMany: t(`${ns}.result.usersMany`),
+  reposOne: t(`${ns}.result.reposOne`),
+  reposMany: t(`${ns}.result.reposMany`),
+  machinesOne: t(`${ns}.result.machinesOne`),
+  machinesMany: t(`${ns}.result.machinesMany`),
+  sizePhrase: {
+    none: t(`${ns}.size.phrase.none`),
+    under10: t(`${ns}.size.phrase.under10`),
+    upto100: t(`${ns}.size.phrase.upto100`),
+    upto1t: t(`${ns}.size.phrase.upto1t`),
+    over1t: t(`${ns}.size.phrase.over1t`),
+    exact: t(`${ns}.size.phrase.exact`),
+    over: t(`${ns}.size.phrase.over`),
+  },
+  kindPhrase: Object.fromEntries(appKinds.map((k) => [k, t(`${ns}.size.assumedKind.${k}`)])),
+  names,
+  why: {
+    cheaper: t(`${ns}.why.cheaper`),
+    beyondFree: t(`${ns}.why.beyondFree`, machineRuleParams(formattersFor(lang).number)),
+    headroom: t(`${ns}.why.headroom`),
+    and: t(`${ns}.why.and`),
+    or: t(`${ns}.why.or`),
+    sizeBusiness: t(`${ns}.why.sizeBusiness`),
+    enterpriseMinimum: t(`${ns}.reasons.enterpriseMinimum`),
+    qualifySpecial: t(`${ns}.why.qualifySpecial`),
+    qualifyOrg: t(`${ns}.why.qualifyOrg`),
+    freeProMiss: {
+      users: t(`${ns}.why.freeProMiss.users`),
+      repositories: t(`${ns}.why.freeProMiss.repositories`),
+      machines: t(`${ns}.why.freeProMiss.machines`),
+      cpus: t(`${ns}.why.freeProMiss.cpus`),
+      size: t(`${ns}.why.freeProMiss.size`),
+    },
+    needMoreOrg: t(`${ns}.why.needMoreOrg`),
+    needMoreSpecial: t(`${ns}.why.needMoreSpecial`),
+    cond: {
+      size: t(`${ns}.why.cond.size`),
+      users: t(`${ns}.why.cond.users`),
+      repositories: t(`${ns}.why.cond.repositories`),
+      machines: t(`${ns}.why.cond.machines`),
+      usersOne: t(`${ns}.why.cond.usersOne`),
+      machinesOne: t(`${ns}.why.cond.machinesOne`),
+      cpus: t(`${ns}.why.cond.cpus`),
+      setups: t(`${ns}.why.cond.setups`),
+    },
+    grow: {
+      size: t(`${ns}.why.grow.size`),
+      users: t(`${ns}.why.grow.users`),
+      repositories: t(`${ns}.why.grow.repositories`),
+    },
+  },
+  limits: {
+    maxUsers: t(`${ns}.limits.users`),
+    maxRepositories: t(`${ns}.limits.repositories`),
+    maxRepositorySizeGb: t(`${ns}.limits.size`),
+    maxCpusPerMachine: t(`${ns}.limits.cpus`),
+    maxRepoLicenseIssuancesPerMonth: t(`${ns}.limits.setups`),
+  },
+  ctaOffer: t(`${ns}.cta.offer`),
+  ctaRequest: t(`${ns}.cta.request`),
+  recap: t(`${ns}.offer.recap`),
+  licenseOne: t(`${ns}.offer.licenseOne`),
+  licenseMany: t(`${ns}.offer.licenseMany`),
+  quoteNumber: t(`${ns}.quote.number`),
+  // One large app, or from 100 licenses: the quote shows no total, so the form promises no price hold (public-quote-pdf.ts).
+  quoteNumberQuoted: t(`${ns}.quote.numberQuoted`),
+  micro: t(`${ns}.offer.micro`),
+  microQuoted: t(`${ns}.offer.microQuoted`),
+  microRediacc: t(`${ns}.offer.microRediacc`),
+  microRediaccQuoted: t(`${ns}.offer.microRediaccQuoted`),
+  quoteWorking: t(`${ns}.quote.working`),
+  quoteError: t(`${ns}.quote.error`),
+  quoteCountryClosed: t(`${ns}.quote.countryClosed`),
+  quoteCountryNotYet: t(`${ns}.quote.countryNotYet`),
+  quoteByReseller: t(`${ns}.quote.byReseller`),
+  quoteYearlyOnly: t(`${ns}.quote.yearlyOnly`),
+  quoteTextChanged: t(`${ns}.quote.textChanged`),
+  quoteSeeCountry: t('pages.pricing.notSold.button'),
+  quoteCaptcha: t(`${ns}.quote.captcha`),
+  next: {
+    partner: t(`${ns}.offer.done.nextPartner`),
+    rediacc: t(`${ns}.offer.done.nextRediacc`),
+    none: t(`${ns}.offer.done.nextDirect`),
+  },
+};
+
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+const ciMode =
+  String(import.meta.env.PUBLIC_CI_MODE ?? '').toLowerCase() === 'true' ||
+  String(import.meta.env.PUBLIC_CI_MODE ?? '') === '1';
+const captchaKey = ciMode ? '' : siteKey;
+---
+
+<section
+  id="quote"
+  class="pc-section section-light"
+  data-pricing-calculator
+  data-lang={lang}
+  data-captcha-key={captchaKey}
+  data-labels={JSON.stringify(labels)}
+>
+  <div class="container pc-container">
+    <h2>{t(`${ns}.heading`)}</h2>
+    <p class="pc-lead">{t(`${ns}.description`)}</p>
+
+    <div class="pc-grid">
+      <form class="pc-form" id="pc-form" data-pc-form>
+        <!-- #pc-eligibility: the plan table's "Check if you qualify" lands on the first question. -->
+        <fieldset class="pc-group" id="pc-eligibility" tabindex="-1">
+          <legend>{t(`${ns}.band.legend`)}</legend>
+          <div class="pc-segments">
+            {bands.map((band) => (
+              <label class="pc-segment">
+                <input type="radio" name="band" value={band} />
+                <span>{t(`${ns}.band.options.${band}`)}</span>
+              </label>
+            ))}
+          </div>
+          <!-- One compact line: "Professional is free for: education or open source · personal or non-commercial use". -->
+          <p class="pc-specials">
+            <span class="pc-specials-lead">{t(`${ns}.band.specialLead`)}</span>
+            <button type="button" class="pc-link-button pc-special" data-pc-special="education" aria-pressed="false">{t(`${ns}.band.specialEducation`)}</button>
+            <span class="pc-specials-sep" aria-hidden="true">·</span>
+            <button type="button" class="pc-link-button pc-special" data-pc-special="noncommercial" aria-pressed="false">{t(`${ns}.band.specialNoncommercial`)}</button>
+          </p>
+        </fieldset>
+
+        <fieldset class="pc-group">
+          <legend>{t(`${ns}.size.legend`)}</legend>
+          <p class="pc-tip">{t(`${ns}.size.help`)}</p>
+          <div class="pc-segments">
+            {sizes.map((size) => (
+              <label class="pc-segment">
+                <input type="radio" name="size" value={size} />
+                <span>{t(`${ns}.size.options.${size}`)}</span>
+              </label>
+            ))}
+          </div>
+          <fieldset class="pc-group pc-kind" data-pc-kind hidden>
+            <legend>{t(`${ns}.size.kindLegend`)}</legend>
+            <div class="pc-segments">
+              {appKinds.map((kind) => (
+                <label class="pc-segment">
+                  <input type="radio" name="appKind" value={kind} />
+                  <span>{t(`${ns}.size.kinds.${kind}`)}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </fieldset>
+
+        <details class="pc-fold" id="pc-more" data-pc-more>
+          <summary>{t(`${ns}.more.summary`)}</summary>
+          <!-- One layout per field, on shared rows (subgrid): the label, the input, then any help text below it, so the
+               two inputs always line up. -->
+          <div class="pc-fold-body pc-more-grid">
+            <div class="pc-field">
+              <label for="pc-repositories">{t(`${ns}.fields.repositories`)} <span class="pc-yours" data-pc-yours="repositories" hidden>{t(`${ns}.more.yours`)}</span></label>
+              <input id="pc-repositories" type="number" name="repositories" min="0" max="1000000" step="1" inputmode="numeric" data-pc-assumed="repositories" />
+            </div>
+            <div class="pc-field">
+              <label for="pc-cpus">{t(`${ns}.fields.cpus`)} <span class="pc-yours" data-pc-yours="cpus" hidden>{t(`${ns}.more.yours`)}</span></label>
+              <input id="pc-cpus" type="number" name="largestMachineCpus" min="1" max="4096" step="1" inputmode="numeric" aria-describedby="pc-cpus-tip" data-pc-assumed="cpus" />
+              <p class="pc-tip" id="pc-cpus-tip">{t(`${ns}.fields.cpusTip`)}</p>
+            </div>
+          </div>
+        </details>
+      </form>
+
+      <div class="pc-result" id="pc-result" data-pc-result aria-live="polite">
+        <p class="pc-empty" data-pc-empty>{t(`${ns}.result.empty`)}</p>
+        <div class="pc-body" data-pc-body hidden>
+          <h3 class="pc-tier" data-pc-tier></h3>
+          <div class="pc-route" data-pc-revenue hidden>
+            <p class="pc-route-q" id="pc-revenue-q">{t(`${ns}.eligibility.revenue`)}</p>
+            <div class="pc-yesno" role="group" aria-labelledby="pc-revenue-q" aria-describedby="pc-revenue-note">
+              <button type="button" class="pc-chip" data-pc-revenue-answer="yes" aria-pressed="false">{t(`${ns}.eligibility.yes`)}</button>
+              <button type="button" class="pc-chip" data-pc-revenue-answer="no" aria-pressed="false">{t(`${ns}.eligibility.no`)}</button>
+            </div>
+            <p class="pc-tip" id="pc-revenue-note">{t(`${ns}.eligibility.review`)}</p>
+          </div>
+          <PricingBuyerChoice lang={lang} id="calculator" />
+          <div class="pc-price-row">
+            <p class="pc-price" data-pc-price></p>
+            <p class="pc-sub" data-pc-vat hidden></p>
+          </div>
+          <p class="pc-sub" data-pc-about hidden></p>
+          <p class="pc-sub" data-pc-buyer-note role="status"></p>
+          <p class="pc-sub" data-pc-breakdown hidden></p>
+          <p class="pc-sub" data-pc-year hidden></p>
+
+          <div class="pc-block">
+            <p class="pc-block-title">{t(`${ns}.result.includes`)}</p>
+            <ul class="pc-limits" data-pc-limits></ul>
+            <!-- Enterprise's services, as the price list has them (private/account catalog.default.ts): one included, the rest optional. -->
+            <p class="pc-sub" data-pc-optional hidden>{t(`${ns}.result.enterprise.optional`)}</p>
+          </div>
+          <!-- What an order of this size includes at no charge (included-at-no-charge.ts), never with a threshold or a total. -->
+          <div class="pc-block" data-pc-free hidden>
+            <ul class="pc-limits" data-pc-free-list></ul>
+            <p class="pc-sub" data-pc-free-more>{t(`${ns}.result.enterprise.free.more`)}</p>
+          </div>
+          <div class="pc-block" data-pc-why-block hidden>
+            <p class="pc-block-title">{t(`${ns}.result.why`)}</p>
+            <p class="pc-why" data-pc-why></p>
+          </div>
+          <!-- Beside an Enterprise price. -->
+          <div class="pc-block" data-pc-before hidden>
+            <p class="pc-block-title">{t(`${ns}.before.heading`)}</p>
+            <ul class="pc-limits">
+              <li data-pc-smaller>{t(`${ns}.before.smaller`, { machines: formattersFor(lang).number(SELF_SERVE_MACHINES) })}</li>
+              <li><a href="#stop-paying">{t('pages.pricing.trustSection.heading')}</a></li>
+              <li>{t(`${ns}.before.held`)}</li>
+            </ul>
+          </div>
+          <p class="pc-assumes">
+            <span data-pc-assumes></span>
+            <button type="button" class="pc-link-button" data-pc-edit aria-controls="pc-more">{t(`${ns}.result.edit`)}</button>
+          </p>
+          <p class="pc-startup" data-pc-startup hidden>
+            {t(`${ns}.eligibility.startup`)} <a href={startupApplyHref()}>{t(`${ns}.eligibility.apply`)}</a>
+          </p>
+
+          <div class="pc-cta">
+            <button type="button" class="btn btn-primary" data-pc-cta-offer aria-expanded="false" aria-controls="pc-offer" hidden>
+              <span data-pc-offer-label>{t(`${ns}.cta.offer`)}</span>
+            </button>
+            <a class="btn btn-primary" href={ACCOUNT_PATH} data-pc-cta-account data-account-mode="signup" hidden>{t(`${ns}.cta.createAccount`)}</a>
+            <a class="btn btn-primary" href={freeProfessionalApplyHref()} data-pc-cta-apply hidden>{t(`${ns}.cta.apply`)}</a>
+            <a class="btn btn-primary" href={`/${lang}/install`} data-pc-cta-cli hidden>{t(`${ns}.cta.installCli`)}</a>
+            <a class="pc-secondary-link" href={planUpgradeHref('professional', 1)} data-pc-cta-direct hidden>{t(`${ns}.cta.buyDirect`)}</a>
+          </div>
+          <p class="pc-error" data-pc-error role="alert" hidden></p>
+
+          <div class="pc-offer" id="pc-offer" data-pc-offer hidden>
+            <form class="pc-offer-form" data-pc-quote>
+              <p class="pc-recap" data-pc-recap></p>
+              <label class="pc-field">
+                <span>{t(`${ns}.offer.email`)}</span>
+                <input type="email" name="email" autocomplete="email" maxlength="254" required data-pc-email />
+              </label>
+              <label class="pc-field">
+                <span>{t(`${ns}.quote.company`)}</span>
+                <input type="text" name="company" autocomplete="organization" maxlength="256" data-pc-company />
+              </label>
+              <label class="pc-check"><input type="checkbox" name="share" data-pc-share /> <span>{t(`${ns}.quote.consentShare`)}</span></label>
+              <div data-pc-captcha></div>
+              <button type="submit" class="btn btn-primary" data-pc-submit>{t(`${ns}.offer.submit`)}</button>
+              <LicenseContactNote lang={lang} />
+              <p class="pc-note" data-pc-micro="partner">{t(`${ns}.offer.micro`)}</p>
+              <p class="pc-note" data-pc-micro="rediacc" hidden>{t(`${ns}.offer.microRediacc`)}</p>
+              <p class="pc-note" data-pc-partner-paid hidden>{t(`${ns}.offer.partnerPaid`)}</p>
+              <p class="pc-note">{t(`${ns}.offer.privacy`)} <a href={`/${lang}/privacy-policy`}>{t(`${ns}.offer.privacyLink`)}</a></p>
+              <p class="pc-status" data-pc-status role="status"></p>
+            </form>
+            <div class="pc-done" data-pc-done tabindex="-1" hidden>
+              <p class="pc-block-title">{t(`${ns}.offer.done.heading`)}</p>
+              <p data-pc-done-number></p>
+              <p><a data-pc-pdf target="_blank" rel="noopener noreferrer">{t(`${ns}.quote.download`)}</a></p>
+              <p class="pc-note" data-pc-done-next></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { LIST_CURRENCIES, type ListCurrency, priceInList } from '@rediacc/shared/subscription/price-lists';
+  import { buyerStore, listToday, moneyFormatter as buyerMoneyFormatter, NO_FIGURE, privatePrice } from './buyer';
+  import { aboutText, type BuyerTexts, buyerNote, vatLabel, yearlyNote } from './buyer-prices';
+  import { createCalculatorEstimator } from './calculator-estimator';
+  import { freeProfessionalApplyHref } from './free-professional-apply';
+  import { moneyFormatter } from '../../utils/money';
+  import { partnerCodeFromSearch } from '../../utils/partner-ref';
+  import { enterprisePrice, type EnterpriseTexts } from './enterprise-price';
+  import { type IncludedService, type IncludedTexts, includedLines } from './included-at-no-charge';
+  import { planUpgradeHref } from './plan-upgrade';
+  import { canStartOnBusiness, pricedOnRequest, quotedForAppSize } from './quote-reasons';
+  import type { QuoteForm } from './quote-form';
+  import { askedSizeGb, askedSizeWords } from './quote-size';
+
+  type Dict = Record<string, string>;
+  type Figures = { users: number; repositories: number; machines: number; cpus: number };
+  interface Labels {
+    buyer: BuyerTexts;
+    bands: Record<string, Figures>;
+    freeProFit: Figures & { sizeGb: number };
+    freeProUsers: { general: number; education: number };
+    machinesPerLicense: number;
+    monthlyCents: Record<string, number>;
+    math: string;
+    /** The year alone, where no monthly price is possible. */
+    yearly: string;
+    vatPlus: string;
+    enterpriseListCents: number;
+    sizes: Record<string, number>;
+    kindSizes: Record<string, number>;
+    loading: string;
+    error: string;
+    unlimited: string;
+    fairUse: string;
+    perLicense: string;
+    sizeUpTo: string;
+    enterpriseLimits: Dict;
+    enterprise: EnterpriseTexts;
+    enterpriseIncludes: string[];
+    freeExtras: IncludedTexts;
+    estimate: string;
+    headlineFree: string;
+    price: Dict;
+    assumed: string;
+    usersOne: string;
+    usersMany: string;
+    reposOne: string;
+    reposMany: string;
+    machinesOne: string;
+    machinesMany: string;
+    sizePhrase: Dict;
+    kindPhrase: Dict;
+    names: Dict;
+    why: {
+      cheaper: string;
+      beyondFree: string;
+      headroom: string;
+      and: string;
+      or: string;
+      sizeBusiness: string;
+      enterpriseMinimum: string;
+      qualifySpecial: string;
+      qualifyOrg: string;
+      freeProMiss: Record<'users' | 'repositories' | 'machines' | 'cpus' | 'size', string>;
+      needMoreOrg: string;
+      needMoreSpecial: string;
+      cond: Dict;
+      grow: Dict;
+    };
+    limits: Dict;
+    ctaOffer: string;
+    ctaRequest: string;
+    recap: string;
+    licenseOne: string;
+    licenseMany: string;
+    quoteNumber: string;
+    quoteNumberQuoted: string;
+    micro: string;
+    microQuoted: string;
+    microRediacc: string;
+    microRediaccQuoted: string;
+    quoteWorking: string;
+    quoteError: string;
+    quoteCountryClosed: string;
+    quoteCountryNotYet: string;
+    quoteByReseller: string;
+    quoteSeeCountry: string;
+    quoteYearlyOnly: string;
+    quoteTextChanged: string;
+    quoteCaptcha: string;
+    next: { partner: string; rediacc: string; none: string };
+  }
+  interface Price {
+    state: 'free' | 'startup' | 'list' | 'custom';
+    /** The price list of the visitor's country; an older account worker sends none and means dollars. */
+    currency?: ListCurrency;
+    billing: 'monthly' | 'annual';
+    perLicenceCents: number;
+    listPerPeriodCents: number;
+    pricePerPeriodCents: number;
+    monthlyPerYearCents?: number;
+  }
+  /** One structured reason from the plan resolver (private/account plan-resolver.ts PlanReason). */
+  interface Reason {
+    code: string;
+    tier: string;
+    pricingBasis: string;
+    dimension?: string;
+    needed?: number;
+    allowed?: number;
+    nextTier?: string;
+    nextPricingBasis?: string;
+    message: string;
+  }
+  interface Resolution {
+    tier: string;
+    pricingBasis: string;
+    floatingLicences: number;
+    price: Price;
+    limits: Record<string, number | string | boolean | null>;
+    fairUse?: { newLicences: number; windowHours: number };
+    termSavingsPct?: Record<string, number>;
+    reasons: Reason[];
+    /** From 100 licenses it carries no total (private/account visitor-resolution.ts); pricedOnRequest never reads one there. */
+    estimate?: { recurringAnnual: number };
+    /** The services an order of this size has at no charge. */
+    included?: IncludedService[];
+  }
+  const ACCOUNT_API = `${window.location.origin}/account/api/v1`;
+  const LIMIT_CODES = new Set([
+    'licence-range',
+    'user-cap',
+    'repo-cap',
+    'cpu-ceiling',
+    'setup-cap',
+    'size-cap',
+  ]);
+  /** Figures behind "More details": a reason on one of these opens it on a paid result. */
+  const DETAIL_DIMENSIONS = new Set(['users', 'repositories', 'machines', 'cpus']);
+  /** The bands that answer the revenue question (under 50 staff): a one-person business is a small company. */
+  const SMALL_ORG_BANDS = new Set(['solo', 'micro', 'small']);
+  /** The plan one step up, for the "you'd need" line. */
+  const NEXT_PLAN: Record<string, string> = {
+    FREE: 'COMMUNITY',
+    COMMUNITY: 'PROFESSIONAL',
+    PROFESSIONAL_FREE: 'PROFESSIONAL',
+    PROFESSIONAL: 'BUSINESS',
+    BUSINESS: 'ENTERPRISE',
+  };
+  /** The more-details inputs, by the figure they hold; machines and users are Size it's sliders. */
+  const FIGURE_INPUTS: Partial<Record<keyof Figures, string>> = {
+    repositories: 'repositories',
+    cpus: 'largestMachineCpus',
+  };
+  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function init(root: HTMLElement): void {
+    const labels = JSON.parse(root.dataset.labels ?? '{}') as Labels;
+    const lang = root.dataset.lang ?? 'en';
+    const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const form = $<HTMLFormElement>('[data-pc-form]');
+    const kindBox = $('[data-pc-kind]');
+    const more = $<HTMLDetailsElement>('[data-pc-more]');
+    const specials = root.querySelectorAll<HTMLButtonElement>('[data-pc-special]');
+    const emptyEl = $('[data-pc-empty]');
+    const body = $('[data-pc-body]');
+    const tierEl = $('[data-pc-tier]');
+    const revenueBox = $('[data-pc-revenue]');
+    const priceEl = $('[data-pc-price]');
+    const buyerNoteEl = $('[data-pc-buyer-note]');
+    const breakdownEl = $('[data-pc-breakdown]');
+    const netEl = $('[data-pc-vat]');
+    const aboutEl = $('[data-pc-about]');
+    const yearEl = $('[data-pc-year]');
+    const optionalEl = $('[data-pc-optional]');
+    const freeEl = $('[data-pc-free]');
+    const freeList = $('[data-pc-free-list]');
+    const freeMore = $('[data-pc-free-more]');
+    const beforeEl = $('[data-pc-before]');
+    const smallerEl = $('[data-pc-smaller]');
+    const limitsEl = $('[data-pc-limits]');
+    const whyBlock = $('[data-pc-why-block]');
+    const whyEl = $('[data-pc-why]');
+    const assumesEl = $('[data-pc-assumes]');
+    const startupEl = $('[data-pc-startup]');
+    // `hidden` is typed string | boolean ("until-found"); this element only ever takes booleans.
+    const errorEl = $('[data-pc-error]') as HTMLElement & { hidden: boolean };
+    const offerButton = $<HTMLButtonElement>('[data-pc-cta-offer]');
+    const offerLabel = $('[data-pc-offer-label]');
+    const ctaAccount = $('[data-pc-cta-account]');
+    const ctaApply = $<HTMLAnchorElement>('[data-pc-cta-apply]');
+    const ctaCli = $('[data-pc-cta-cli]');
+    const ctaDirect = $<HTMLAnchorElement>('[data-pc-cta-direct]');
+    const offer = $('[data-pc-offer]');
+    const quoteForm = $<HTMLFormElement>('[data-pc-quote]');
+    const recapEl = $('[data-pc-recap]');
+    const microEl = $('[data-pc-micro="partner"]');
+    const microRediaccEl = $('[data-pc-micro="rediacc"]');
+    const emailInput = $<HTMLInputElement>('[data-pc-email]');
+    const statusEl = $('[data-pc-status]');
+    const submitButton = $<HTMLButtonElement>('[data-pc-submit]');
+
+    const locale = lang === 'en' ? 'en-US' : lang;
+    const count = new Intl.NumberFormat(locale);
+    const fill = (tpl: string, values: Record<string, string>) =>
+      tpl.replace(/\{\{(\w+)\}\}/g, (_m, k: string) => values[k] ?? '');
+    /** What a business pays, in the currency of the server's answer: without VAT and in whole units. */
+    const listMoney = Object.fromEntries(
+      LIST_CURRENCIES.map((currency) => [currency, moneyFormatter(lang, { currency: currency.toUpperCase() })])
+    ) as Record<ListCurrency, (amount: number) => string>;
+    /** Enterprise's list price per license a year in the same list. */
+    const enterpriseListPrice = (currency: ListCurrency): string =>
+      listMoney[currency](priceInList(labels.enterpriseListCents, listToday(currency)) / 100);
+    const store = buyerStore();
+    const buyerMoney = buyerMoneyFormatter(lang);
+    const isPrivate = () => store.choice().buyer === 'consumer';
+    const nameKey = (tier: string, basis?: string) =>
+      tier === 'PROFESSIONAL' && basis === 'free-eligible' ? 'PROFESSIONAL_FREE' : tier;
+    const planName = (key: string) => labels.names[key] ?? key;
+    const plural = (n: number, one: string, many: string) =>
+      n === 1 ? one : fill(many, { n: count.format(n) });
+    const radio = (name: string) => (form.elements.namedItem(name) as RadioNodeList | null)?.value ?? '';
+
+    // ── State: the answers, the revenue answer, the special-use toggle (the eligibility kind it
+    // answers, or '' when off), the visitor's own figures.
+    let revenue: boolean | null = null;
+    let specialUse: '' | 'education' | 'noncommercial' = '';
+    const own: Partial<Figures> = {};
+    /** Size it's counts, and its largest app until the visitor answers the size question here. */
+    let block: { machines: number; people: number; size: number; apps: number } | null = null;
+    let blockSize: number | undefined;
+    const inputKeys = Object.keys(FIGURE_INPUTS) as (keyof Figures)[];
+    const input = (key: keyof Figures) =>
+      form.elements.namedItem(FIGURE_INPUTS[key] ?? '') as HTMLInputElement;
+
+    function figures(): Figures {
+      const band = labels.bands[radio('band')] ?? labels.bands.solo;
+      return {
+        users: block?.people ?? band.users,
+        repositories: own.repositories ?? block?.apps ?? band.repositories,
+        machines: block?.machines ?? band.machines,
+        cpus: own.cpus ?? band.cpus,
+      };
+    }
+
+    /** Fill the more-details inputs with the block's and the band's figures, never over a figure the visitor gave. */
+    function syncInputs(): void {
+      const f = figures();
+      for (const key of inputKeys) {
+        if (own[key] === undefined) input(key).value = String(f[key]);
+        root.querySelector<HTMLElement>(`[data-pc-yours="${key}"]`)!.hidden = own[key] === undefined;
+      }
+    }
+
+    function sizeGb(): number | undefined {
+      if (blockSize !== undefined) return askedSizeGb(blockSize, labels.sizes.under10);
+      const size = radio('size');
+      if (size === 'unsure') return labels.kindSizes[radio('appKind')];
+      return labels.sizes[size];
+    }
+
+    /**
+     * Always a kind the account accepts. Personal or non-commercial use and education are eligible on their own; a
+     * one-person business, like any company under 50 staff, qualifies only with the revenue answer (unanswered, it is
+     * left out and the plan is priced at list until the visitor says yes).
+     */
+    function eligibility(): Record<string, unknown> {
+      const band = radio('band');
+      if (specialUse) return { kind: specialUse };
+      if (SMALL_ORG_BANDS.has(band)) {
+        return {
+          kind: 'organization',
+          government: false,
+          staffUnder50: true,
+          ...(revenue === null ? {} : { revenuePlusFundingUnder500k: revenue }),
+        };
+      }
+      return { kind: 'organization', staffUnder50: false };
+    }
+
+    function readInput() {
+      const f = figures();
+      const gb = sizeGb();
+      return {
+        // The fewest licenses for the machines, one at a time; the resolver adds what the repositories need and holds
+        // the free plans to their own monthly figure.
+        floatingLicences: Math.ceil(f.machines / labels.machinesPerLicense),
+        machinesPerMonth: f.machines,
+        largestMachineCpus: f.cpus,
+        users: f.users,
+        repositories: f.repositories,
+        ...(gb ? { largestRepositoryGb: gb } : {}),
+        // Sent at 0 (the server's default) so an account worker that still requires the field accepts the input.
+        setupsPerMonth: 0,
+        // One yearly estimate: its monthlyPerYearCents is twelve monthly payments, so both totals come from it.
+        term: 'y1',
+        eligibility: eligibility(),
+      };
+    }
+
+    /**
+     * The price line: a free plan's $0, the Enterprise price per license, or both totals of a self-serve plan, the yearly
+     * first (no headline figure: the Size it block above shows the same totals), with the per-license breakdown.
+     */
+    function renderPrice(resolution: Resolution): string {
+      const { price } = resolution;
+      const p = labels.price;
+      breakdownEl.hidden = true;
+      yearEl.hidden = true;
+      netEl.hidden = true;
+      aboutEl.hidden = true;
+      priceEl.classList.toggle('pc-price-totals', price.state === 'list' || price.state === 'startup');
+      if (price.state === 'free') {
+        const zero = buyerMoney.zero(store.view());
+        if (resolution.tier === 'FREE') return fill(p.freeLicense, { price: zero });
+        if (resolution.tier === 'COMMUNITY') return fill(p.freeAccount, { price: zero });
+        breakdownEl.textContent = p.freeProfessionalNote;
+        breakdownEl.hidden = false;
+        return fill(p.freeProfessional, { price: zero });
+      }
+      // Enterprise is not offered to private buyers; the line below the price says so.
+      if (price.state === 'custom' && isPrivate()) return '';
+      if (price.state === 'custom') return renderEnterprise(resolution);
+      const licences = Math.max(1, resolution.floatingLicences);
+      const view = store.view();
+      const net = vatLabel(view, labels.buyer);
+      netEl.textContent = net;
+      netEl.hidden = net === '';
+      // A private person pays the euro list with VAT, which is no conversion of the dollar price.
+      const paid = view.state === 'gross' ? privatePrice(resolution.tier, licences, 'annual', view) : null;
+      // No figure, no sentence about one.
+      if (view.state !== 'net' && !paid) return NO_FIGURE;
+      const inList = listMoney[price.currency ?? 'usd'];
+      const show = (cents: number) =>
+        view.state === 'net' ? inList(cents / 100) : buyerMoney.paid(cents, view);
+      const yearly = paid?.pricePerPeriodCents ?? price.pricePerPeriodCents;
+      breakdownEl.hidden = false;
+      // The price math, as Size it shows it: plan × licenses × price per license = the yearly total.
+      breakdownEl.textContent = fill(labels.math, {
+        licenses: licences === 1 ? labels.licenseOne : fill(labels.licenseMany, { n: count.format(licences) }),
+        price: show(yearly / licences),
+        yearly: show(yearly),
+        vat: view.state === 'net' ? labels.vatPlus : net,
+      });
+      // An older account worker sends no monthly total, and no currency either: its prices are dollars.
+      const perMonth = labels.monthlyCents[resolution.tier];
+      const monthlyYear =
+        (paid ?? price).monthlyPerYearCents ?? (perMonth ? perMonth * licences * 12 : yearly);
+      showAbout(yearly);
+      // Without a monthly price there is nothing to save against.
+      if (view.yearly) return fill(labels.yearly, { yearly: show(yearly) });
+      return fill(p.totals, {
+        yearly: show(yearly),
+        monthly: show(monthlyYear / 12),
+        saved: show(Math.max(0, monthlyYear - yearly)),
+      });
+    }
+
+    /** The year in local money, for a price that stands above it. */
+    function showAbout(yearlyCents: number): void {
+      const hint = store.hint(yearlyCents);
+      aboutEl.hidden = hint === null;
+      aboutEl.textContent = hint ? aboutText(labels.buyer.aboutLine, hint, store.view(), lang) : '';
+    }
+
+    /** Enterprise: the price per license, what it covers, and the year's total below 100 licenses (enterprise-price.ts). */
+    function renderEnterprise(resolution: Resolution): string {
+      const currency = resolution.price.currency ?? 'usd';
+      const texts = { ...labels.enterprise, listPrice: enterpriseListPrice(currency) };
+      const price = enterprisePrice(resolution, texts, labels.machinesPerLicense, {
+        money: listMoney[currency],
+        count: (n) => count.format(n),
+      });
+      for (const [el, text] of [
+        [netEl, price.net],
+        [breakdownEl, price.covers],
+        [yearEl, price.year],
+      ] as const) {
+        el.textContent = text;
+        el.hidden = text === '';
+      }
+      return price.headline;
+    }
+
+    /** The services this order includes at no charge. One large app has no order value yet, so it names none. */
+    function renderExtras(resolution: Resolution): void {
+      const { tier, reasons, included, price } = resolution;
+      freeEl.hidden = tier !== 'ENTERPRISE' || isPrivate();
+      const { lines, more } = includedLines(
+        quotedForAppSize(tier, reasons) ? [] : (included ?? []),
+        labels.freeExtras,
+        listMoney[price.currency ?? 'usd']
+      );
+      freeList.replaceChildren(
+        ...lines.map((line) => {
+          const li = document.createElement('li');
+          li.textContent = line;
+          return li;
+        })
+      );
+      freeList.hidden = lines.length === 0;
+      freeMore.hidden = !more;
+    }
+
+    /** Free Professional's users follow the answer: 10 for education and open source, 2 for everyone else. */
+    const freeProUsers = () =>
+      specialUse === 'education' ? labels.freeProUsers.education : labels.freeProUsers.general;
+    const PER_LICENSE_TIERS = new Set(['PROFESSIONAL', 'BUSINESS']);
+    function limitValue(resolution: Resolution, key: string): string {
+      const value = resolution.limits[key];
+      // Enterprise reads the plan table's words: no limit, or a default the quote may raise.
+      if (resolution.tier === 'ENTERPRISE' && labels.enterpriseLimits[key]) {
+        return labels.enterpriseLimits[key];
+      }
+      if (key === 'maxRepositorySizeGb') {
+        return fill(labels.sizeUpTo, { gb: count.format(Number(value ?? 0)) });
+      }
+      if (key === 'maxRepoLicenseIssuancesPerMonth' && value === null && resolution.fairUse) {
+        return fill(labels.fairUse, {
+          n: count.format(resolution.fairUse.newLicences),
+          hours: count.format(resolution.fairUse.windowHours),
+        });
+      }
+      if (key === 'maxUsers' && resolution.pricingBasis === 'free-eligible') {
+        return count.format(freeProUsers());
+      }
+      if (value === null || value === undefined) return labels.unlimited;
+      // Paid Professional and Business scale repositories per license: name both numbers.
+      const licences = resolution.floatingLicences;
+      if (
+        key === 'maxRepositories' &&
+        typeof value === 'number' &&
+        licences > 1 &&
+        PER_LICENSE_TIERS.has(resolution.tier) &&
+        resolution.pricingBasis === 'paid'
+      ) {
+        return fill(labels.perLicense, {
+          per: count.format(value / licences),
+          total: count.format(value),
+        });
+      }
+      return typeof value === 'number' ? count.format(value) : String(value);
+    }
+
+    /** A condition clause for one limit ("no more than 25 people needed access"). */
+    const clause = (tpl: string | undefined, n: number) =>
+      tpl ? fill(tpl, { n: count.format(n) }) : '';
+    /** The cheaper-plan clause, with its own wording when the limit is one. */
+    const condition = (dim: string, n: number) =>
+      clause((n === 1 ? labels.why.cond[`${dim}One`] : undefined) ?? labels.why.cond[dim], n);
+    const join = (parts: string[], word: string) =>
+      parts.filter(Boolean).join(` ${word} `);
+
+    /** "Why this plan": the cheaper plan and what would make it fit, then the headroom. */
+    function why(resolution: Resolution): { text: string[]; details: boolean } {
+      const landed = nameKey(resolution.tier, resolution.pricingBasis);
+      const w = labels.why;
+      const text: string[] = [];
+      // The free route first.
+      if (landed === 'PROFESSIONAL_FREE') {
+        text.push(specialUse ? w.qualifySpecial : w.qualifyOrg);
+      }
+      // A small organization whose figures free Professional cannot hold is told so, not asked.
+      if (
+        SMALL_ORG_BANDS.has(radio('band')) &&
+        !specialUse &&
+        revenue !== true &&
+        resolution.price.state !== 'free' &&
+        !fitsFreePro()
+      ) {
+        text.push(freeProMissText());
+      }
+      // The cheaper plan: the closest tier whose limits pointed at the plan we landed on.
+      // An organization is not served by the single-user free tiers, so they are not named to it.
+      const solo = radio('band') === 'solo';
+      const decisive = resolution.reasons.filter(
+        (r) =>
+          LIMIT_CODES.has(r.code) &&
+          r.dimension &&
+          nameKey(r.nextTier ?? 'ENTERPRISE', r.nextPricingBasis) === landed &&
+          (solo || (r.tier !== 'FREE' && r.tier !== 'COMMUNITY'))
+      );
+      const closest = decisive.at(-1);
+      const sameTier = closest
+        ? decisive.filter((r) => r.tier === closest.tier && r.pricingBasis === closest.pricingBasis)
+        : [];
+      // The eligible prospect free Professional could not hold: say so with its limits.
+      const freeProMiss = resolution.reasons.some(
+        (r) => LIMIT_CODES.has(r.code) && nameKey(r.tier, r.pricingBasis) === 'PROFESSIONAL_FREE'
+      );
+      if (freeProMiss && resolution.price.state !== 'free') {
+        text.push(freeProMissText() || w.beyondFree);
+      } else if (closest) {
+        text.push(
+          fill(w.cheaper, {
+            plan: planName(nameKey(closest.tier, closest.pricingBasis)),
+            conditions: join(
+              sameTier.slice(0, 2).map((r) => condition(r.dimension ?? '', r.allowed ?? 0)),
+              w.and
+            ),
+          })
+        );
+      }
+      if (radio('size') === 'upto1t' || (radio('size') === 'unsure' && sizeGb() === 500)) {
+        text.push(w.sizeBusiness);
+      }
+      const minimum = resolution.reasons.find(
+        (r) => r.code === 'enterprise-size' && (r.needed ?? 0) < (r.allowed ?? 0)
+      );
+      if (minimum && !quotedForAppSize(resolution.tier, resolution.reasons)) {
+        text.push(fill(w.enterpriseMinimum, { allowed: count.format(minimum.allowed ?? 0) }));
+      }
+      // A visitor who qualifies but fits a smaller free plan hears that free Professional is there
+      // too, in place of the headroom line (the smallest free plan comes first, resolver order).
+      const eligible = specialUse || (SMALL_ORG_BANDS.has(radio('band')) && revenue === true);
+      const next = NEXT_PLAN[landed];
+      if (eligible && (landed === 'FREE' || landed === 'COMMUNITY')) {
+        text.push(specialUse ? w.needMoreSpecial : w.needMoreOrg);
+      } else if (next) {
+        const l = resolution.limits;
+        const grow: string[] = [];
+        if (landed !== 'PROFESSIONAL_FREE' && typeof l.maxRepositorySizeGb === 'number') {
+          grow.push(clause(w.grow.size, l.maxRepositorySizeGb));
+        }
+        const users = resolution.pricingBasis === 'free-eligible' ? freeProUsers() : l.maxUsers;
+        if (typeof users === 'number') grow.push(clause(w.grow.users, users));
+        if (grow.length < 2 && typeof l.maxRepositories === 'number') {
+          grow.push(clause(w.grow.repositories, l.maxRepositories));
+        }
+        text.push(
+          fill(w.headroom, {
+            plan: planName(landed),
+            next: planName(next),
+            conditions: join(grow.slice(0, 2), w.or),
+          })
+        );
+      }
+      return {
+        text,
+        details: sameTier.some((r) => DETAIL_DIMENSIONS.has(r.dimension ?? '')),
+      };
+    }
+
+    function assumptionText(): string {
+      const f = figures();
+      const size = radio('size');
+      const kind = radio('appKind');
+      // The figure the request sends, never the slider's own when that is smaller.
+      const asked = askedSizeWords(sizeGb() ?? 0, labels.sizes.upto1t);
+      const sizeText =
+        blockSize !== undefined
+          ? clause(labels.sizePhrase[asked.phrase], asked.gb)
+          : size === 'unsure' && kind
+          ? (labels.kindPhrase[kind] ?? '')
+          : (labels.sizePhrase[size && size !== 'unsure' ? size : 'none'] ?? '');
+      return fill(labels.assumed, {
+        users: plural(f.users, labels.usersOne, labels.usersMany),
+        repositories: plural(f.repositories, labels.reposOne, labels.reposMany),
+        size: sizeText,
+        machines: plural(f.machines, labels.machinesOne, labels.machinesMany),
+        cpus: count.format(f.cpus),
+      });
+    }
+
+    let current: Resolution | null = null;
+    let detailsSignature = '';
+
+    function recap(resolution: Resolution): string {
+      const n = resolution.floatingLicences;
+      const plan = planName(nameKey(resolution.tier, resolution.pricingBasis));
+      if (pricedOnRequest(resolution)) {
+        const price = enterpriseListPrice(resolution.price.currency ?? 'usd');
+        return `${plan}: ${fill(labels.enterprise.rate, { price })}`;
+      }
+      return fill(labels.recap, {
+        plan,
+        licenses: n === 1 ? labels.licenseOne : fill(labels.licenseMany, { n: count.format(n) }),
+        price: priceEl.textContent ?? '',
+      });
+    }
+
+    function renderCta(resolution: Resolution): void {
+      const paid = resolution.price.state === 'list' || resolution.price.state === 'custom';
+      const free = resolution.price.state === 'free';
+      // The offer by mail is for businesses; a private buyer orders in the account.
+      offerButton.hidden = !paid || isPrivate();
+      ctaDirect.hidden = resolution.price.state !== 'list';
+      // Buying directly opens the portal's upgrade with this plan and its licenses, yearly. A private buyer has only this way.
+      const tier = resolution.tier === 'BUSINESS' ? 'business' : 'professional';
+      ctaDirect.href = planUpgradeHref(tier, resolution.floatingLicences);
+      ctaDirect.classList.toggle('btn', isPrivate());
+      ctaDirect.classList.toggle('btn-primary', isPrivate());
+      ctaDirect.classList.toggle('pc-secondary-link', !isPrivate());
+      ctaCli.hidden = !(free && resolution.tier === 'FREE');
+      // Free Professional applies in the portal: the deep link carries the kind the answers name.
+      const freePro = free && resolution.pricingBasis === 'free-eligible';
+      ctaAccount.hidden = !(free && resolution.tier !== 'FREE') || freePro;
+      ctaApply.hidden = !freePro;
+      if (freePro) ctaApply.href = freeProfessionalApplyHref(String(eligibility().kind ?? ''));
+      startupEl.hidden = resolution.price.state !== 'list' || isPrivate();
+      offerLabel.textContent = resolution.tier === 'ENTERPRISE' ? labels.ctaRequest : labels.ctaOffer;
+      if (offerButton.hidden) setOffer(false);
+      recapEl.textContent = recap(resolution);
+      const onRequest = pricedOnRequest(resolution);
+      microEl.textContent = onRequest ? labels.microQuoted : labels.micro;
+      microRediaccEl.textContent = onRequest ? labels.microRediaccQuoted : labels.microRediacc;
+    }
+
+    /** Below the price, for a private buyer: what it includes and when each plan ends, or why there is no figure. */
+    function renderBuyer({ price }: Resolution): void {
+      const view = store.view();
+      let note = '';
+      if (price.state === 'custom') note = isPrivate() ? labels.buyer.businessOnly : '';
+      else if (price.state !== 'free' && view.state !== 'net') {
+        note = buyerNote(view, store.choice().country, labels.buyer, lang);
+      } else if (price.state !== 'free' && view.yearly) note = yearlyNote(view, labels.buyer);
+      buyerNoteEl.textContent = note;
+      buyerNoteEl.hidden = note === '';
+    }
+
+    function flash(): void {
+      if (reducedMotion()) return;
+      priceEl.classList.remove('pc-flash');
+      void priceEl.offsetWidth;
+      priceEl.classList.add('pc-flash');
+    }
+
+    /** Whether the current figures fit free Professional (an unknown size constrains nothing). */
+    /**
+     * The first free Professional limit the figures pass, said simply ("Free Professional covers up to 2 users; you
+     * need 5."), or '' when they all fit. The users cap is the answer's (education and open source 10, else 2).
+     */
+    function freeProMissText(): string {
+      const f = figures();
+      const cap = labels.freeProFit;
+      const gb = sizeGb() ?? 0;
+      const checks: [keyof Labels['why']['freeProMiss'], number, number][] = [
+        ['users', f.users, freeProUsers()],
+        ['machines', f.machines, cap.machines],
+        ['repositories', f.repositories, cap.repositories],
+        ['cpus', f.cpus, cap.cpus],
+        ['size', gb, cap.sizeGb],
+      ];
+      const miss = checks.find(([, needed, limit]) => needed > limit);
+      if (!miss) return '';
+      const [dim, needed, limit] = miss;
+      return fill(labels.why.freeProMiss[dim], { limit: count.format(limit), n: count.format(needed) });
+    }
+
+    function fitsFreePro(): boolean {
+      const f = figures();
+      const cap = labels.freeProFit;
+      return (
+        f.users <= cap.users &&
+        f.repositories <= cap.repositories &&
+        f.machines <= cap.machines &&
+        f.cpus <= cap.cpus &&
+        (sizeGb() ?? 0) <= cap.sizeGb
+      );
+    }
+
+    /**
+     * The revenue question is asked only when its answer changes the result: a paid result, for a
+     * 2-10 or 11-49 organization whose eligibility is not yet established, with figures free
+     * Professional would hold.
+     */
+    function revenueMatters(resolution: Resolution): boolean {
+      return (
+        SMALL_ORG_BANDS.has(radio('band')) &&
+        !specialUse &&
+        revenue !== true &&
+        resolution.price.state !== 'free' &&
+        fitsFreePro()
+      );
+    }
+
+    function renderRevenue(resolution: Resolution): void {
+      revenueBox.hidden = !revenueMatters(resolution);
+      root.querySelectorAll<HTMLButtonElement>('[data-pc-revenue-answer]').forEach((b) => {
+        const yes = b.dataset.pcRevenueAnswer === 'yes';
+        b.setAttribute('aria-pressed', String(revenue !== null && revenue === yes));
+      });
+    }
+
+    function render(resolution: Resolution): void {
+      current = resolution;
+      errorEl.hidden = true;
+      const key = nameKey(resolution.tier, resolution.pricingBasis);
+      tierEl.textContent = fill(labels.estimate, {
+        plan: key === 'FREE' ? labels.headlineFree : planName(key),
+      });
+      renderRevenue(resolution);
+      const before = priceEl.dataset.value;
+      priceEl.textContent = renderPrice(resolution);
+      renderBuyer(resolution);
+      priceEl.dataset.value = priceEl.textContent;
+      if (before !== undefined && before !== priceEl.textContent) flash();
+      limitsEl.replaceChildren(
+        ...Object.entries(labels.limits).map(([limit, label]) => {
+          const li = document.createElement('li');
+          li.textContent = `${label}: ${limitValue(resolution, limit)}`;
+          return li;
+        })
+      );
+      const enterprise = resolution.tier === 'ENTERPRISE';
+      if (enterprise) {
+        for (const text of labels.enterpriseIncludes) {
+          const li = document.createElement('li');
+          li.textContent = text;
+          limitsEl.append(li);
+        }
+      }
+      optionalEl.hidden = !enterprise;
+      renderExtras(resolution);
+      beforeEl.hidden = !enterprise || pricedOnRequest(resolution);
+      smallerEl.hidden = !canStartOnBusiness(resolution.tier, resolution.reasons);
+      const reasons = why(resolution);
+      // Short: the two most telling sentences (the free route or the limit that rules it out, then the headroom).
+      whyEl.textContent = reasons.text.filter(Boolean).slice(0, 2).join(' ');
+      whyBlock.hidden = reasons.text.length === 0;
+      // Open "More details" when one of its figures forces a paid plan; once per new cause.
+      const forced = reasons.details && resolution.price.state !== 'free';
+      const signature = forced ? key : '';
+      if (signature && signature !== detailsSignature) more.open = true;
+      detailsSignature = signature;
+      assumesEl.textContent = assumptionText();
+      renderCta(resolution);
+    }
+
+    let timer: number | undefined;
+    let asked = store.wanted();
+    const estimate = createCalculatorEstimator<Resolution>({
+      url: `${ACCOUNT_API}/pricing/estimate`,
+      labels,
+      readInput: () => {
+        asked = store.wanted();
+        return { ...readInput(), ...asked };
+      },
+      priceEl,
+      errorEl,
+      // They keep their room, so the card does not jump.
+      setStale: (on) => body.classList.toggle('pc-stale', on),
+      render: (resolution) => {
+        // Before the figures, so that the whole page has one currency.
+        current = resolution;
+        store.answered(asked, resolution.price.currency ?? 'usd');
+        render(resolution);
+      },
+    });
+
+    function schedule(): void {
+      kindBox.hidden = radio('size') !== 'unsure';
+      syncInputs();
+      const answered = radio('band') !== '';
+      emptyEl.hidden = answered;
+      body.hidden = !answered;
+      window.clearTimeout(timer);
+      // Nothing is sent until the section is in view (a prefilled size alone is not a question asked).
+      if (!answered || !inView) return;
+      timer = window.setTimeout(() => void estimate(), 300);
+    }
+
+    // Any answer or figure.
+    let bandChosen = false;
+    root.addEventListener('change', (event) => {
+      if (quoteForm.contains(event.target as Node)) return;
+      if ((event.target as Element).closest('[data-buyer-choice]')) return;
+      if ((event.target as HTMLInputElement).name === 'band') {
+        revenue = null;
+        bandChosen = true;
+      }
+      // The visitor's own answer to the size question replaces the slider's figure.
+      if ((event.target as HTMLInputElement).name === 'size') blockSize = undefined;
+      schedule();
+    });
+
+    // Size it's counts are the visitor's figures here; an organization size the visitor has not picked follows the
+    // people (one person is "just me").
+    let inView = !('IntersectionObserver' in window);
+    const bandFor = (people: number) =>
+      people <= 1 ? 'solo' : people <= 10 ? 'micro' : people <= 49 ? 'small' : people <= 250 ? 'medium' : 'large';
+    /** The size answer an app of this many GB falls in ("100 GB-1 TB" for 600 GB). */
+    const sizeFor = (gb: number) =>
+      gb <= labels.sizes.under10
+        ? 'under10'
+        : gb <= labels.sizes.upto100
+          ? 'upto100'
+          : gb < labels.sizes.over1t
+            ? 'upto1t'
+            : 'over1t';
+    const check = (name: string, value: string) => {
+      const el = form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${value}"]`);
+      if (el) el.checked = true;
+    };
+    type BlockCounts = NonNullable<typeof block>;
+    const prefill = (size: BlockCounts) => {
+      // A slider that moved wins over the answer given here before it; the others leave that answer alone.
+      if (size.size !== block?.size) {
+        blockSize = size.size;
+        check('size', sizeFor(size.size));
+      }
+      if (size.apps !== block?.apps) delete own.repositories;
+      block = { machines: size.machines, people: size.people, size: size.size, apps: size.apps };
+      if (!bandChosen) check('band', bandFor(size.people));
+      schedule();
+    };
+    document.addEventListener('size-it:match', (event) =>
+      prefill((event as CustomEvent<BlockCounts>).detail)
+    );
+    const sized = document.querySelector<HTMLElement>('[data-size-it]')?.dataset.matchDetail;
+    if (sized) prefill(JSON.parse(sized) as BlockCounts);
+    if (!inView) {
+      const seen = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          inView = true;
+          seen.disconnect();
+          schedule();
+        },
+        { rootMargin: '200px 0px' }
+      );
+      seen.observe(root);
+    }
+    form.addEventListener('submit', (event) => event.preventDefault());
+
+    // A figure the visitor types is theirs: marked, and never overwritten by a band change.
+    root.querySelectorAll<HTMLInputElement>('[data-pc-assumed]').forEach((el) => {
+      el.addEventListener('input', () => {
+        const key = el.dataset.pcAssumed as keyof Figures;
+        const value = Number(el.value);
+        if (el.value === '' || !Number.isFinite(value)) return;
+        own[key] = Math.max(Number(el.min), Math.round(value));
+        schedule();
+      });
+    });
+
+    // Two toggles, at most one on: education or open source, or non-commercial use.
+    specials.forEach((button) =>
+      button.addEventListener('click', () => {
+        const kind = button.dataset.pcSpecial === 'education' ? 'education' : 'noncommercial';
+        specialUse = specialUse === kind ? '' : kind;
+        specials.forEach((b) =>
+          b.setAttribute('aria-pressed', String(b.dataset.pcSpecial === specialUse))
+        );
+        schedule();
+      })
+    );
+    root.querySelectorAll<HTMLButtonElement>('[data-pc-revenue-answer]').forEach((b) =>
+      b.addEventListener('click', () => {
+        revenue = b.dataset.pcRevenueAnswer === 'yes';
+        schedule();
+      })
+    );
+
+    // "Edit" under the assumptions opens More details on its first field.
+    $('[data-pc-edit]').addEventListener('click', () => {
+      more.open = true;
+      more.querySelector<HTMLInputElement>('input')?.focus();
+    });
+
+    // "Check if you qualify" anywhere on the page: the first question, where eligibility starts.
+    const eligibilityStart = $('#pc-eligibility');
+    function toEligibility(): void {
+      eligibilityStart.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
+      eligibilityStart.focus({ preventScroll: true });
+    }
+    document.querySelectorAll<HTMLAnchorElement>('a[href="#pc-eligibility"]').forEach((a) =>
+      a.addEventListener('click', (event) => {
+        event.preventDefault();
+        history.replaceState(null, '', '#pc-eligibility');
+        toEligibility();
+      })
+    );
+    if (window.location.hash === '#pc-eligibility') toEligibility();
+
+    // The offer form, expanded inline. What it does (quote-form.ts) is fetched when somebody reaches for its button.
+    let loading: Promise<QuoteForm> | undefined;
+    let wired = false;
+    const loadOffer = (): Promise<QuoteForm> =>
+      (loading ??= import('./quote-form').then(({ quoteForm: wire }) => {
+        const form = wire({
+          root,
+          api: ACCOUNT_API,
+          lang,
+          labels,
+          partnerCode,
+          answers: () => ({ input: readInput(), ...store.wanted() }),
+          shown: () => current,
+          enterpriseListPrice,
+        });
+        wired = true;
+        return form;
+      }));
+    const forgetOffer = () => (loading = undefined);
+    const reachForOffer = () => void loadOffer().catch(forgetOffer);
+    offerButton.addEventListener('pointerenter', reachForOffer);
+    offerButton.addEventListener('focus', reachForOffer);
+    // The browser must never send the form itself: it would put the email into the address. A press before the script is
+    // there waits for it, says so, and is sent then.
+    quoteForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (wired) return;
+      const say = (text: string, busy: boolean) => {
+        statusEl.textContent = text;
+        submitButton.disabled = busy;
+      };
+      say(labels.quoteWorking, true);
+      loadOffer().then(
+        (form) => {
+          form.opened();
+          say('', false);
+          quoteForm.requestSubmit();
+        },
+        () => {
+          forgetOffer();
+          say(labels.quoteError, false);
+        }
+      );
+    });
+    function setOffer(open: boolean): void {
+      offer.hidden = !open;
+      offerButton.setAttribute('aria-expanded', String(open));
+      if (!open) return;
+      if (current) recapEl.textContent = recap(current);
+      if (!quoteForm.hidden) emailInput.focus();
+      loadOffer().then(
+        (form) => form.opened(),
+        () => {
+          forgetOffer();
+          statusEl.textContent = labels.quoteError;
+        }
+      );
+    }
+    offerButton.addEventListener('click', () => setOffer(Boolean(offer.hidden)));
+
+    // A request with a partner's code goes to Rediacc itself, and that partner is paid when the
+    // customer buys: the form says both (rulings D14 and D27).
+    const partnerCode = partnerCodeFromSearch(window.location.search);
+    $('[data-pc-partner-paid]').hidden = !partnerCode;
+    $('[data-pc-micro="partner"]').hidden = Boolean(partnerCode);
+    $('[data-pc-micro="rediacc"]').hidden = !partnerCode;
+
+    store.subscribe(() => {
+      if (!current) return;
+      render(current);
+      // The answer is in the list of the location it was asked for.
+      if ((current.price.currency ?? 'usd') !== store.list().currency) schedule();
+    });
+    schedule();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-pricing-calculator]').forEach(init);
+</script>
+
+<style>
+  .pc-section {
+    padding: 4rem 0;
+  }
+  /* `hidden` must win over the display of .btn, grids and flex rows inside the calculator. */
+  .pc-section [hidden] {
+    display: none;
+  }
+  .pc-container h2 {
+    margin-bottom: 0.5rem;
+  }
+  .pc-lead {
+    max-width: 48rem;
+    margin-bottom: 2rem;
+  }
+  .pc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .pc-form {
+    display: grid;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+  .pc-group {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .pc-group legend,
+  .pc-field > label {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  .pc-segments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .pc-segment {
+    position: relative;
+  }
+  .pc-segment input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .pc-segment > span {
+    display: inline-block;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.3;
+  }
+  .pc-segment input:checked + span {
+    border-color: var(--color-brand-primary);
+    background: var(--color-brand-fill);
+    color: var(--color-on-brand);
+    font-weight: 600;
+  }
+  .pc-segment input:focus-visible + span,
+  .pc-chip:focus-visible,
+  .pc-link-button:focus-visible,
+  .pc-fold summary:focus-visible,
+  .pc-group:focus-visible {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: 2px;
+  }
+  .pc-tip {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+  }
+  .pc-kind {
+    margin-top: 0.5rem;
+  }
+  .pc-field {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+  .pc-field input {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.375rem;
+    font: inherit;
+    min-width: 0;
+  }
+  .pc-yours {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-brand-primary);
+  }
+  .pc-fold {
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+  }
+  .pc-fold summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .pc-fold-body {
+    margin-top: 0.75rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .pc-more-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+  }
+  /* Each field spans the grid's three rows (label, input, help), so the inputs share one row. */
+  .pc-more-grid > .pc-field {
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    gap: 0.25rem;
+    align-items: end;
+  }
+  .pc-more-grid .pc-tip {
+    align-self: start;
+    font-size: 0.875rem;
+  }
+  .pc-check {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+  .pc-result {
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    background: var(--color-bg);
+    position: sticky;
+    top: 6rem;
+    min-width: 0;
+  }
+  .pc-body {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .pc-empty {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .pc-block-title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+  .pc-tier {
+    font-size: 1.5rem;
+    margin: 0;
+  }
+  /* No estimate yet, or none to be had: a heading without words is not announced. */
+  .pc-tier:empty {
+    display: none;
+  }
+  .pc-route {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-brand-primary);
+    border-radius: 0.5rem;
+  }
+  .pc-route-q {
+    margin: 0;
+  }
+  .pc-yesno {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .pc-chip {
+    padding: 0.375rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .pc-chip[aria-pressed='true'] {
+    border-color: var(--color-brand-primary);
+    background: var(--color-brand-fill);
+    color: var(--color-on-brand);
+    font-weight: 600;
+  }
+  .pc-price-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+  .pc-price {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+    border-radius: 0.25rem;
+  }
+  /* A self-serve plan's two totals: a line, not a headline (the Size it block shows the headline). */
+  .pc-price.pc-price-totals {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  /* Amounts of an older question: they go, their room stays. */
+  .pc-stale :is([data-pc-buyer-note], [data-pc-vat], [data-pc-breakdown], [data-pc-year], [data-pc-free], [data-pc-before]) {
+    visibility: hidden;
+  }
+
+  .pc-sub,
+  .pc-why,
+  .pc-assumes,
+  .pc-startup,
+  .pc-note,
+  .pc-status,
+  .pc-recap {
+    margin: 0;
+  }
+  /* One scale in the estimate card: the title, the price line, body text at 0.9375rem, and every muted line (the
+     maths, the assumptions, the Startup line, notes) at 0.875rem in the secondary grey. */
+  .pc-sub,
+  .pc-assumes,
+  .pc-startup,
+  .pc-note {
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .pc-why,
+  .pc-limits {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .pc-block {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .pc-limits {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
+  .pc-link-button {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: var(--color-brand-primary);
+    text-decoration: underline;
+    cursor: pointer;
+    text-align: start;
+  }
+  .pc-specials {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.375rem;
+    margin: 0;
+    font-size: 0.875rem;
+  }
+  .pc-specials-lead {
+    color: var(--color-text-secondary);
+  }
+  .pc-specials-sep {
+    color: var(--color-text-tertiary);
+  }
+  .pc-special[aria-pressed='true'] {
+    font-weight: 600;
+  }
+  .pc-error {
+    color: var(--color-error);
+    margin: 0;
+  }
+  .pc-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+  }
+  .pc-secondary-link {
+    color: var(--color-brand-primary);
+  }
+  .pc-offer {
+    border-top: 1px solid var(--color-border);
+    padding-top: 1rem;
+  }
+  .pc-offer-form,
+  .pc-done {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .pc-done p {
+    margin: 0;
+  }
+  .pc-recap {
+    font-weight: 600;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pc-flash {
+      animation: pc-flash 0.8s ease-out;
+    }
+  }
+  @keyframes pc-flash {
+    from {
+      background: var(--color-brand-glow);
+    }
+    to {
+      background: transparent;
+    }
+  }
+  @media (max-width: 800px) {
+    .pc-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pc-result {
+      position: static;
+    }
+    .pc-more-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

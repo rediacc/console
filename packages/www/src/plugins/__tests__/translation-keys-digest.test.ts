@@ -4,72 +4,82 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogDigest } from '../translation-keys.mjs';
 
+type Roots = { cli: string; site: string };
+
 describe('catalogDigest', () => {
-  let root: string;
-  beforeEach(() => {
-    root = mkdtempSync(path.join(tmpdir(), 'catalog-digest-'));
-    mkdirSync(path.join(root, 'en'));
-    mkdirSync(path.join(root, 'de'));
-    writeFileSync(path.join(root, 'en', 'cli.json'), '{"a":"1"}');
-    writeFileSync(path.join(root, 'de', 'cli.json'), '{"a":"2"}');
-  });
-  afterEach(() => rmSync(root, { recursive: true, force: true }));
-
-  it('is stable for unchanged catalogs and changes with any catalog byte', () => {
-    const before = catalogDigest(root);
-    expect(catalogDigest(root)).toBe(before);
-    writeFileSync(path.join(root, 'de', 'cli.json'), '{"a":"3"}');
-    expect(catalogDigest(root)).not.toBe(before);
-  });
-
-  it('binds each catalog to its language directory', () => {
-    const single = (lang: string) => {
-      const dir = mkdtempSync(path.join(tmpdir(), 'catalog-digest-'));
-      mkdirSync(path.join(dir, lang));
-      writeFileSync(path.join(dir, lang, 'cli.json'), '{"b":"1"}');
-      return dir;
-    };
-    const inEn = single('en');
-    const inDe = single('de');
-    try {
-      expect(catalogDigest(inEn)).not.toBe(catalogDigest(inDe));
-    } finally {
-      rmSync(inEn, { recursive: true, force: true });
-      rmSync(inDe, { recursive: true, force: true });
+  const made: string[] = [];
+  /** A pair of catalog roots in a new directory, the website files written in the given order. */
+  const make = (site: Record<string, unknown>): Roots => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'catalog-digest-'));
+    made.push(dir);
+    const roots = { cli: path.join(dir, 'cli.json'), site: path.join(dir, 'site') };
+    mkdirSync(roots.site);
+    writeFileSync(roots.cli, '{"a":"1"}');
+    for (const [lang, cliReference] of Object.entries(site)) {
+      const file = path.join(roots.site, `${lang}.json`);
+      writeFileSync(file, JSON.stringify({ home: 'x', cliReference }));
     }
+    return roots;
+  };
+  let roots: Roots;
+  beforeEach(() => {
+    roots = make({ en: { t: '1' }, de: { t: '2' } });
+  });
+  afterEach(() => {
+    for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true });
   });
 
-  it('reads only .json files', () => {
-    const before = catalogDigest(root);
-    writeFileSync(path.join(root, 'en', 'notes.txt'), 'ignored');
-    expect(catalogDigest(root)).toBe(before);
-    writeFileSync(path.join(root, 'en', 'extra.json'), '{}');
-    expect(catalogDigest(root)).not.toBe(before);
+  it('is stable for unchanged catalogs and changes with a text of rdc', () => {
+    const before = catalogDigest(roots);
+    expect(catalogDigest(roots)).toBe(before);
+    writeFileSync(roots.cli, '{"a":"3"}');
+    expect(catalogDigest(roots)).not.toBe(before);
+  });
+
+  it('changes with a frame text of any language, and with no other text of the website', () => {
+    const before = catalogDigest(roots);
+    const de = path.join(roots.site, 'de.json');
+    writeFileSync(de, JSON.stringify({ home: 'y', cliReference: { t: '2' } }));
+    expect(catalogDigest(roots)).toBe(before);
+    writeFileSync(de, JSON.stringify({ home: 'x', cliReference: { t: '3' } }));
+    expect(catalogDigest(roots)).not.toBe(before);
+  });
+
+  it('binds each frame text to its language', () => {
+    const german = make({ en: {}, de: { t: '1' } });
+    const french = make({ en: {}, fr: { t: '1' } });
+    expect(catalogDigest(german)).not.toBe(catalogDigest(french));
+  });
+
+  it('reads only the catalog of a language', () => {
+    const before = catalogDigest(roots);
+    writeFileSync(path.join(roots.site, 'notes.txt'), 'ignored');
+    writeFileSync(path.join(roots.site, '.translation-hashes.json'), '{"cliReference":{"t":"9"}}');
+    expect(catalogDigest(roots)).toBe(before);
+    writeFileSync(path.join(roots.site, 'fr.json'), '{"cliReference":{"t":"9"}}');
+    expect(catalogDigest(roots)).not.toBe(before);
+  });
+
+  it('reads the catalog of a language with a script', () => {
+    const before = catalogDigest(roots);
+    writeFileSync(path.join(roots.site, 'zh-Hant.json'), '{"cliReference":{"t":"9"}}');
+    expect(catalogDigest(roots)).not.toBe(before);
   });
 
   it('digests the same catalogs identically however they were created', () => {
-    const other = mkdtempSync(path.join(tmpdir(), 'catalog-digest-'));
-    try {
-      // Created in the opposite order, so only the sort makes the digests agree.
-      mkdirSync(path.join(other, 'de'));
-      mkdirSync(path.join(other, 'en'));
-      writeFileSync(path.join(other, 'de', 'cli.json'), '{"a":"2"}');
-      writeFileSync(path.join(other, 'en', 'cli.json'), '{"a":"1"}');
-      expect(catalogDigest(other)).toBe(catalogDigest(root));
-    } finally {
-      rmSync(other, { recursive: true, force: true });
-    }
+    // Created in the opposite order, so only the sort makes the digests agree.
+    expect(catalogDigest(make({ de: { t: '2' }, en: { t: '1' } }))).toBe(catalogDigest(roots));
   });
 
-  it('digests a missing locales directory as empty instead of throwing', () => {
-    const missing = path.join(root, 'absent');
+  it('digests missing catalogs as empty instead of throwing', () => {
+    const missing = { cli: path.join(roots.site, 'no.json'), site: path.join(roots.site, 'no') };
     expect(() => catalogDigest(missing)).not.toThrow();
-    expect(catalogDigest(missing)).not.toBe(catalogDigest(root));
+    expect(catalogDigest(missing)).not.toBe(catalogDigest(roots));
   });
 
   it('skips a dangling symlink entry instead of throwing', () => {
-    const before = catalogDigest(root);
-    symlinkSync(path.join(root, 'nowhere'), path.join(root, 'broken'));
-    expect(catalogDigest(root)).toBe(before);
+    const before = catalogDigest(roots);
+    symlinkSync(path.join(roots.site, 'nowhere'), path.join(roots.site, 'fr.json'));
+    expect(catalogDigest(roots)).toBe(before);
   });
 });

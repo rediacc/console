@@ -750,6 +750,7 @@ MATRIX_GITLINKS = {
     "private/account": SHA_A,
     "private/elite": SHA_A,
     "private/homebrew-tap": SHA_A,
+    "private/ai-lab": SHA_A,
 }
 
 
@@ -773,11 +774,13 @@ def want_workers(cand: str, gitlinks: dict | None = None) -> str:
     )
 
 
-# PLAN-ci-time-budget T2.12 shards each of the five distro legs nine ways (ruling #d7502b7d): 45 API jobs, plus the three E2E Full Integration legs (ruling #12755b25: ubuntu in two, fedora in one) on the same closure. The full-integration legs come first so ALL_FIVE[-1] stays a workers leg.
+# PLAN-ci-time-budget T2.12 shards each of the five distro legs nine ways (ruling #d7502b7d): 45 API jobs, plus the five E2E Full Integration legs (ruling #12755b25: ubuntu in four, fedora in one) on the same closure. The full-integration legs come first so ALL_FIVE[-1] stays a workers leg.
 DISTROS = ("ubuntu-24.04", "debian-13", "fedora-43", "opensuse-16.0", "oracle-10")
 ALL_LEGS = (
-    "E2E Full Integration (ubuntu-24.04, 1/2)",
-    "E2E Full Integration (ubuntu-24.04, 2/2)",
+    "E2E Full Integration (ubuntu-24.04, 1/4)",
+    "E2E Full Integration (ubuntu-24.04, 2/4)",
+    "E2E Full Integration (ubuntu-24.04, 3/4)",
+    "E2E Full Integration (ubuntu-24.04, 4/4)",
     "E2E Full Integration (fedora-43, 1/1)",
     *(f"E2E Workers ({d}, {i}/9)" for d in DISTROS for i in range(1, 10)),
 )
@@ -800,14 +803,14 @@ def test_matrix_key_needs_every_leg(gate):
     # `wc -l` on the twin's `printf '%s\n'` counts the legs, one per line.
     gate.assert_eq(
         len([ln for ln in result.out.split("\n") if ln != ""]),
-        48,
-        "e2e_workers declares forty-eight matrix legs (five distros x nine shards, plus three full-integration legs)",
+        50,
+        "e2e_workers declares fifty matrix legs (five distros x nine shards, plus five full-integration legs)",
     )
 
     # FIRE 1: one leg absent from the run entirely.
     cand = matrix_candidate(*ALL_FIVE[:-1])
     v = ev(gate, want_workers(cand))
-    gate.assert_eq(jget(v, "greenlit"), "false", "47 green legs out of 48 must NOT greenlight")
+    gate.assert_eq(jget(v, "greenlit"), "false", "49 green legs out of 50 must NOT greenlight")
     gate.assert_contains(
         jget(v, "trail"),
         "job-not-run@E2E Workers (oracle-10, 9/9)",
@@ -835,12 +838,12 @@ def test_matrix_key_needs_every_leg(gate):
     gate.assert_eq(jget(v, "greenlit"), "true", "all five legs green DOES greenlight")
     gate.assert_eq(jget(v, "runId"), "60", "naming the run that proved it")
 
-    # And a moved pointer on ANY ONE of the four pinned submodules withdraws it, so the multi-submodule rule 2 is not satisfied by the first entry.
+    # And a moved pointer on ANY ONE of the five pinned submodules withdraws it, so the multi-submodule rule 2 is not satisfied by the first entry.
     one_moved = dict(MATRIX_GITLINKS)
     one_moved["private/elite"] = SHA_B
     v = ev(gate, want_workers(cand, one_moved))
     gate.assert_eq(
-        jget(v, "greenlit"), "false", "one moved pointer of four withdraws the greenlight"
+        jget(v, "greenlit"), "false", "one moved pointer of five withdraws the greenlight"
     )
     gate.assert_contains(jget(v, "trail"), "pointer-differs", "refused as pointer-differs")
     gate.log_pass("a matrix key needs every leg green; four of five is not evidence (case 10)")

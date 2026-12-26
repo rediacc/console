@@ -152,7 +152,7 @@ def test_54_a_commit_moves_the_signature_and_55_buys_slack_not_immunity(wl):
     wl.say("answer\n\n## Remaining\n| #7 | thing | pending, me |")
     wl.check("allow", "", "a commit resets the tasks+head counter")
 
-    last = None
+    last = ""
     for round_number in (4, 5, 6):
         with (wl.proj / "f").open("a", encoding="utf-8") as handle:
             handle.write("c%d\n" % round_number)

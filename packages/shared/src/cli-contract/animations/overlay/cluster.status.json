@@ -1,0 +1,48 @@
+{
+  "command": "cluster status",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "none",
+  "steps": [
+    {
+      "id": "read-config",
+      "titleKey": "console.animations.cmd.cluster-status.steps.read-config.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "cluster": {
+      "from": "args",
+      "path": "cluster"
+    },
+    "clusters": {
+      "from": "config",
+      "path": "clusters",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.cluster-status.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.cluster-status.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Read-only: reads the local config only (getCluster / listClusters); no job, no step events, nothing to animate beyond a loading state.",
+    "Reports configured pools, not live node health."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/cluster/index.ts:135",
+      "packages/cli/src/commands/cluster/index.ts:137",
+      "packages/cli/src/commands/cluster/index.ts:140"
+    ]
+  }
+}

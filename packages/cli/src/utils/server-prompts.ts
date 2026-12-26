@@ -11,6 +11,7 @@ import { writeStderr } from '../services/core/request-context.js';
 import type { TlsMethod } from '../services/server/types.js';
 import { TLS_METHODS } from '../services/server/types.js';
 import { ValidationError } from './errors.js';
+import { promptWhileSeen } from './seen-question.js';
 
 export type MachineAnswer =
   | { kind: 'existing'; name: string }
@@ -37,18 +38,9 @@ const TLS_LABELS: Record<TlsMethod, string> = {
   byo: 'commands.server.prompts.tlsByo',
 };
 
-type PromptFn = (questions: Record<string, unknown>[]) => Promise<Record<string, unknown>>;
-
-async function loadPrompt(): Promise<PromptFn> {
-  // Lazy: rxjs and the prompt graph load only when a question is shown.
-  const inquirer = await import('inquirer');
-  return inquirer.createPromptModule() as unknown as PromptFn;
-}
-
 async function ask<T>(question: Record<string, unknown>): Promise<T> {
-  const prompt = await loadPrompt();
-  const answer = await prompt([{ ...question, name: 'value' }]);
-  return answer.value as T;
+  const answer = await promptWhileSeen<{ value: T }>([{ ...question, name: 'value' }]);
+  return answer.value;
 }
 
 const required = (value: string) =>

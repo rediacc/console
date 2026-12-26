@@ -1,0 +1,143 @@
+name: CI - Mobile iOS
+
+# The store app's iOS builds (agent/plans/PLAN-ai-security-fixes-mobile.md,
+# Design J7, box MO7): the simulator `.app` and an unsigned `.xcarchive` of the
+# Capacitor shell in packages/mobile, built on a macOS runner, plus a smoke that
+# boots a simulator, installs the `.app`, launches it and screenshots it. All
+# three are uploaded as artifacts. Nothing is signed: there is no Apple
+# developer account yet (ruling ASKED:2026-12-01T12:41Z). On a push to main the
+# `publish` job puts the zipped simulator build and its SHA-256 file on R2
+# under mobile/edge/, which the www downloads page lists (box MO8).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - packages/mobile/**
+      - .github/workflows/ci-mobile-ios.yml
+      - .ci/rediacc_ci/testrun/ios_sim_smoke.py
+      - .ci/rediacc_ci/deploy/upload_mobile_to_r2.py
+  pull_request:
+    paths:
+      - packages/mobile/**
+      - .github/workflows/ci-mobile-ios.yml
+      - .ci/rediacc_ci/testrun/ios_sim_smoke.py
+      - .ci/rediacc_ci/deploy/upload_mobile_to_r2.py
+
+# Every job below declares its own permissions, so this workflow-level default
+# is deliberately empty: a job added without a block gets nothing and fails
+# loudly, rather than silently inheriting a scope nobody audited it for.
+permissions: {}
+
+# A newer commit on a pull request supersedes the older run; main queues, so a
+# publish is never cut off halfway.
+concurrency:
+  group: ci-mobile-ios-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: iOS simulator app, unsigned archive and smoke
+    runs-on: macos-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-workspace
+
+      # packages/mobile is a standalone npm tree (its own package-lock.json, not a root workspace).
+      - name: Install packages/mobile dependencies
+        run: npm ci --prefix packages/mobile
+
+      - name: Build the simulator app
+        run: |
+          npx tsx packages/mobile/scripts/mobile.ts ios sim
+          test -d packages/mobile/ios/build/sim/App.app
+
+      - name: Build the unsigned archive
+        run: |
+          npx tsx packages/mobile/scripts/mobile.ts ios archive --unsigned
+          test -d packages/mobile/ios/build/App.xcarchive
+
+      - name: "Smoke: boot a simulator, install and launch the app"
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.testrun.ios_sim_smoke packages/mobile/ios/build/sim/App.app "$RUNNER_TEMP/ios-smoke.png"
+
+      # The simulator build is published zipped (rediacc_ci.deploy.upload_mobile_to_r2.ARTIFACTS);
+      # ditto keeps the bundle's symlinks and attributes, which a plain zip would drop.
+      - name: Stage the builds under their published names
+        run: |
+          mkdir -p "$RUNNER_TEMP/mobile"
+          ditto -c -k --keepParent packages/mobile/ios/build/sim/App.app "$RUNNER_TEMP/mobile/rediacc-ios-simulator.zip"
+          ditto -c -k --keepParent packages/mobile/ios/build/App.xcarchive "$RUNNER_TEMP/mobile/rediacc-ios-unsigned.xcarchive.zip"
+
+      - name: Upload the simulator app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: mobile-ios-sim-app
+          path: ${{ runner.temp }}/mobile/rediacc-ios-simulator.zip
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Upload the unsigned archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: mobile-ios-xcarchive
+          path: ${{ runner.temp }}/mobile/rediacc-ios-unsigned.xcarchive.zip
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Upload the smoke screenshot
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: mobile-ios-smoke-screenshot
+          path: ${{ runner.temp }}/ios-smoke.png
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    name: Publish the iOS simulator build to R2
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/profiler
+        with:
+          runner-label: ubuntu-latest
+
+      - name: Install the pinned aws CLI
+        uses: ./.github/actions/setup-aws
+
+      - name: Fetch secrets from Bitwarden
+        # LIVE: the BWS_ values below are read by the upload step.
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            CLOUDFLARE_R2_ACCESS_KEY_ID > BWS_CLOUDFLARE_R2_ACCESS_KEY_ID
+            CLOUDFLARE_R2_ENDPOINT > BWS_CLOUDFLARE_R2_ENDPOINT
+            CLOUDFLARE_R2_SECRET_ACCESS_KEY > BWS_CLOUDFLARE_R2_SECRET_ACCESS_KEY
+
+      - name: Download the simulator build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: mobile-ios-sim-app
+          path: ${{ runner.temp }}/mobile
+
+      - name: Upload the build and its SHA-256 file to R2
+        env:
+          CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ env.BWS_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ env.BWS_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_R2_ENDPOINT: ${{ env.BWS_CLOUDFLARE_R2_ENDPOINT }}
+          MOBILE_DIR: ${{ runner.temp }}/mobile
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.upload_mobile_to_r2 "$MOBILE_DIR/rediacc-ios-simulator.zip"

@@ -15,13 +15,13 @@
  *   FUNCTION WORDS identify the language a piece of text IS. High precision, Latin-script
  *     only, because a stopword list is a Latin-alphabet instrument.
  *   WRITING SYSTEM answers whether any of a locale's own script is present at all. This is
- *     the only instrument available for ar/ja/ko/ru/zh.
+ *     the only instrument available for ar/bg/el/ja/ko/ru/th/zh/zh-Hant.
  * A finding requires another language's function words to be present AND the locale's own
  * evidence to be absent, so a shared loanword, a cognate or a bare product name cannot
  * trip it.
  */
 
-import { isSiteLocale, NON_ENGLISH_LOCALES, SITE_LOCALES } from '@rediacc/locales';
+import { isKnownLocale, isSiteLocale, NON_ENGLISH_LOCALES, SITE_LOCALES } from '@rediacc/locales';
 
 /**
  * A site locale with no way to judge it. Thrown AT STARTUP, before any scanning.
@@ -222,6 +222,324 @@ export const STOPWORDS: Record<string, string[]> = {
     'kas',
     'sest',
   ],
+  // The lists below were counted on the texts of 2026-12-24: each word is at least 25 times as frequent in its language as
+  // in every other one of the list. A word that a neighbor shares (Danish and Swedish, Czech and Slovak) is left out.
+  nl: [
+    'een',
+    'het',
+    'uw',
+    'niet',
+    'voor',
+    'deze',
+    'heeft',
+    'geen',
+    'worden',
+    'wordt',
+    'zijn',
+    'naar',
+    'elke',
+    'bij',
+    'nog',
+    'alleen',
+    'zonder',
+    'kunnen',
+    'hebben',
+    'ook',
+  ],
+  pl: [
+    'jest',
+    'lub',
+    'dla',
+    'tylko',
+    'przez',
+    'ponownie',
+    'jeśli',
+    'albo',
+    'tego',
+    'gdy',
+    'możesz',
+    'przed',
+    'więc',
+    'jeszcze',
+    'już',
+    'twój',
+    'przy',
+    'być',
+    'też',
+    'nie',
+  ],
+  sv: [
+    'och',
+    'inte',
+    'till',
+    'att',
+    'ett',
+    'av',
+    'från',
+    'ditt',
+    'varje',
+    'bort',
+    'dina',
+    'finns',
+    'dess',
+    'tillbaka',
+    'väntar',
+    'först',
+    'innan',
+    'våra',
+    'något',
+    'vid',
+  ],
+  da: [
+    'og',
+    'til',
+    'ikke',
+    'denne',
+    'kunne',
+    'hver',
+    'tilbage',
+    'dine',
+    'dette',
+    'uden',
+    'intet',
+    'hvis',
+    'endnu',
+    'indtil',
+    'bliver',
+    'også',
+    'hvor',
+    'stadig',
+    'allerede',
+    'vores',
+  ],
+  // The next words of fi, lv, lt and ro also stand in an older list. Each is dropped there once its language opens.
+  fi: [
+    'ja',
+    'ei',
+    'voi',
+    'vain',
+    'tämä',
+    'ennen',
+    'joka',
+    'vielä',
+    'ovat',
+    'joten',
+    'sitä',
+    'kaikki',
+    'kuin',
+    'mitä',
+    'jälkeen',
+    'eikä',
+    'ilman',
+    'että',
+    'myös',
+    'mukaan',
+    'sitten',
+    'itse',
+    'enintään',
+  ],
+  cs: [
+    'nebo',
+    'jen',
+    'znovu',
+    'pokud',
+    'které',
+    'není',
+    'můžete',
+    'může',
+    'jsou',
+    'který',
+    'podle',
+    'všechny',
+    'která',
+    'této',
+    'když',
+    'lze',
+    'jsme',
+    'proto',
+    'jste',
+    'jeho',
+  ],
+  sk: [
+    'alebo',
+    'zatiaľ',
+    'všetky',
+    'keď',
+    'podľa',
+    'iba',
+    'kým',
+    'preto',
+    'tejto',
+    'viac',
+    'späť',
+    'najprv',
+    'bol',
+    'môžu',
+    'bola',
+    'tohto',
+    'najviac',
+    'niečo',
+    'možno',
+  ],
+  sl: [
+    'lahko',
+    'mogoče',
+    'kot',
+    'brez',
+    'kaj',
+    'tudi',
+    'tega',
+    'nato',
+    'zdaj',
+    'vsako',
+    'morda',
+    'koli',
+    'najprej',
+    'dokler',
+    'prek',
+    'preden',
+    'tukaj',
+    'oziroma',
+    'vendar',
+    'ampak',
+  ],
+  hr: [
+    'ili',
+    'nije',
+    'koji',
+    'prije',
+    'koje',
+    'kao',
+    'ovaj',
+    'ništa',
+    'nakon',
+    'svaki',
+    'ovu',
+    'koja',
+    'ovo',
+    'možda',
+    'ovdje',
+    'prema',
+    'nisu',
+    'svaka',
+    'koju',
+    'ovom',
+  ],
+  hu: [
+    'egy',
+    'vagy',
+    'minden',
+    'nincs',
+    'csak',
+    'saját',
+    'hogy',
+    'sikerült',
+    'újra',
+    'ezt',
+    'kérjük',
+    'előtt',
+    'már',
+    'nélkül',
+    'ezért',
+    'által',
+    'lehet',
+    'itt',
+    'alatt',
+    'szerint',
+  ],
+  ro: [
+    'are',
+    'pentru',
+    'cu',
+    'sau',
+    'care',
+    'acest',
+    'poate',
+    'dacă',
+    'fiecare',
+    'aceasta',
+    'fost',
+    'sunt',
+    'după',
+    'fără',
+    'doar',
+    'încă',
+    'înainte',
+    'puteți',
+    'când',
+    'toate',
+    'prin',
+  ],
+  lv: [
+    'ja',
+    'kas',
+    'par',
+    'pēc',
+    'līdz',
+    'tikai',
+    'lūdzu',
+    'pirms',
+    'vēlreiz',
+    'tāpēc',
+    'notiek',
+    'savu',
+    'katrā',
+    'nevar',
+    'vairāk',
+    'netiek',
+    'vispirms',
+    'tagad',
+    'joprojām',
+    'vai',
+    'arī',
+    'jūsu',
+    'lai',
+  ],
+  lt: [
+    'ją',
+    'arba',
+    'kaip',
+    'gali',
+    'yra',
+    'jei',
+    'savo',
+    'nuo',
+    'nėra',
+    'todėl',
+    'pagal',
+    'kai',
+    'apie',
+    'prie',
+    'prieš',
+    'reikia',
+    'galite',
+    'kol',
+    'jis',
+    'daugiau',
+    'būti',
+  ],
+  id: [
+    'yang',
+    'anda',
+    'tidak',
+    'ini',
+    'untuk',
+    'dapat',
+    'dengan',
+    'atau',
+    'dari',
+    'ada',
+    'pada',
+    'sudah',
+    'dalam',
+    'jika',
+    'hanya',
+    'setiap',
+    'belum',
+    'tanpa',
+    'sebelum',
+    'setelah',
+  ],
 };
 /**
  * The writing system each non-Latin locale is supposed to use.
@@ -240,6 +558,23 @@ export const NATIVE_SCRIPT: Record<string, RegExp> = {
   ko: /[가-힯ᄀ-ᇿ]/,
   ru: /[Ѐ-ӿ]/,
   zh: /[一-鿿]/,
+  bg: /[Ѐ-ӿ]/,
+  el: /[Ͱ-Ͽἀ-῿]/,
+  th: /[฀-๿]/,
+  'zh-Hant': /[一-鿿]/,
+};
+/**
+ * Letters that a language never writes and its neighbor in the same script does. The script alone cannot tell Russian in
+ * a Bulgarian file, or simplified characters in a traditional one, and function words are no help there: both would pass
+ * as translated. The characters are frequent ones whose traditional form is another character in every use.
+ */
+export const LETTERS_OF_A_NEIGHBOR: Readonly<Record<string, { lang: string; letters: RegExp }>> = {
+  bg: { lang: 'ru', letters: /[ыэё]/i },
+  'zh-Hant': {
+    lang: 'zh',
+    letters:
+      /[请户个发机时务会数复证无们为开过账备该运并单费对试库将报录这计条储间仓钥设记动许应订测结认关问没组员选额从码织载国续读验项价确阅产页写删检变签来处标启创显连权税业环仅议现规号网状给联暂经则审锁态输称队团书获题链择还欧]/,
+  },
 };
 /**
  * Terms that legitimately stay in Latin script in every locale. They are stripped BEFORE
@@ -341,7 +676,7 @@ const TECHNICAL_TERMS = new Set([
  *
  * Runs AT MODULE LOAD, so it fires with no locale tree present at all. That is the point:
  * the locale universe comes from `@rediacc/locales`, which is the same declaration the
- * rest of the repo builds against, so adding a fourteenth locale there turns this gate red
+ * rest of the repo builds against, so a language that opens without data turns this gate red
  * immediately rather than the next time someone happens to look.
  */
 export function assertDetectionCoverage(
@@ -350,7 +685,7 @@ export function assertDetectionCoverage(
 ): void {
   // A typo in a detection key is silent otherwise: `NATIVE_SCRIPT.jp` would simply never match the `ja` directory, and the locale would read as covered while being skipped.
   for (const key of [...Object.keys(stopwords), ...Object.keys(nativeScript)]) {
-    if (!isSiteLocale(key)) {
+    if (!isKnownLocale(key)) {
       throw new Error(
         `Detection data names "${key}", which is not a site locale.\n` +
           `Known: ${SITE_LOCALES.join(', ')}. Fix the typo, or declare the locale in ` +
@@ -399,15 +734,14 @@ export function flatten(
  * Rather than hand-curate the overlap away and get it wrong again, drop it mechanically.
  */
 export const DISCRIMINATIVE: Record<string, Set<string>> = (() => {
+  // A hidden language takes no word away from an open one, so the data of a language can wait here until it opens.
+  const open = Object.entries(STOPWORDS).filter(([lang]) => isSiteLocale(lang));
   const counts = new Map<string, number>();
-  for (const words of Object.values(STOPWORDS)) {
+  for (const [, words] of open) {
     for (const w of new Set(words)) counts.set(w, (counts.get(w) ?? 0) + 1);
   }
   return Object.fromEntries(
-    Object.entries(STOPWORDS).map(([lang, words]) => [
-      lang,
-      new Set(words.filter((w) => counts.get(w) === 1)),
-    ])
+    open.map(([lang, words]) => [lang, new Set(words.filter((w) => counts.get(w) === 1))])
   );
 })();
 

@@ -1,7 +1,7 @@
 ---
-sourceHash: "7131eacdf2a43da5"
+sourceHash: "2655892f756dd63a"
 title: Päranddandmebaasi skaleerimine
-description: Skaleerige päranddandmebaase ilma andmeid migreerida, kasutades reaalajas andmereplikatsiooni ja päringujaotust.
+description: "Skaleeri pärandandmebaase ilma migratsioonita: kopeeri andmed regulaarselt teistesse serveritesse ja jaota lugemispäringud."
 category: Use Cases
 tags:
   - migration
@@ -13,7 +13,7 @@ language: et
 
 > **Teie päranddandmebaas pidurdab teid. Vabanege sellest, ilma seda lõhkumata.**
 
-**Märkus:** See on **kasutusnäide**, mis demonstreerib, kuidas Rediacc seda probleemi lahendada saab. Idufirmana esindavad need stsenaariumid potentsiaalseid rakendusi, mitte lõpetatud juhtumiuuringuid.
+**Märkus:** See on **kasutusnäide**, mis demonstreerib, kuidas Rediacc seda probleemi lahendada saab. Rediacc on idufirma ning need stsenaariumid on võimalikud rakendused, mitte lõpetatud juhtumiuuringud.
 
 **Kriisistsenaarium:** Vaatamata serverite kümnekordisele skaleerimisele Kubernetesiga paranes jõudlus vaid kaks korda. Kliendid kaeblesid aeglaste päringute üle, kulud kasvasid rahuldamatute tulemustega ning maine oli ohus.
 
@@ -21,7 +21,7 @@ language: et
 
 Organisatsiooni teenused pilvekeskkonnas **ei suutnud päringutele vastata**. Lahendusena tegi tarkvarameeskond järgmist:
 * Viis läbi **horisontaalse skaleerimise Kubernetesiga** ja **suurendas serverite arvu kümme korda**
-* Jõudlus paranes siiski **vaid kaks korda**
+* Nägi, et jõudlus paranes **vaid kaks korda**
 
 **Kitsaskoha tuvastamine:**
 * Selgus, et probleemi allikas on **päranddandmebaas, mida ei saa skaleerida**
@@ -39,31 +39,31 @@ Organisatsiooni teenused pilvekeskkonnas **ei suutnud päringutele vastata**. La
 
 ## Rediacc'i lahendus
 
-Süsteemiinsener Yüksel kasutas Rediacc'i ristvarukoopia funktsiooni:
+Süsteemiinsener Yüksel kasutab Rediacci ristvarukoopia funktsiooni:
 
 ![Legacy DB Scaling](/img/legacy-scaling.svg)
 
-### 1. **Reaalajas andmereplikatsioon**
+### 1. **Regulaarsed andmekoopiad**
 * Muudatused päranddandmebaasis edastati teistele serveritele **10--15-minutiliste intervallidega**
-* Sünkrooniti **ainult muutunud andmed** -- **ribalaius vähenes 95%**
+* **Edastatakse ainult muutunud andmed**, mitte kogu andmebaas
 
 ### 2. **Päringujaotus**
-* Lugemispäringud **jagati mitme masina vahel**
+* Lugemispäringud **jagati mitme masina vahel**. Klastris jagab Rediacc need ise. Üksikute serverite puhul peab rakendus need sinna ise saatma
 * Kirjutamisoperatsioonid jäid **põhiandmebaasi**, et tagada järjepidevus
 
-### 3. **Tasuta skaleerimine**
-* Pärandsüsteemi toetati lisaserveritega **ilma seda muutmata**
+### 3. **Odav skaleerimine**
+* Pärandandmebaasi toetati lisaserveritega **ilma seda muutmata**
 * Uut riistvara pole vaja osta -- **pilvservereid renditi tunni kaupa** kulude optimeerimiseks
 
 ## Tulemus
 
 **Jõudluse kasv:**
-* Päringute aeg lühenes **55 sekundilt 7 sekundini**
-* Süsteemi maht kasvas **8 korda**
+* Lugemispäringud jaotuvad mitme serveri vahel, nii et põhiandmebaas vastab vähematele
+* Lugemispäringute jaoks saab vajadusel servereid lisada
 
 **Kulude kontroll:**
-* Säästud pärandsüsteemi ümberkirjutamata jätmisest -- **rahalised vahendid säilisid**
+* Pärandsüsteemi ei tulnud ümber kirjutada -- **rahalised vahendid säilisid**
 
 **Ajasääst:**
-* Lahendus juurutati **3 nädala jooksul**
-* Kliendikaebus lahendati **99,99% ulatuses (sõltuvalt hetktõmmiste vahelise kogu andmemahu uuendussuhtest)**
+* Vaja pole ei ümberkirjutamist ega üleminekut teisele andmebaasile
+* Koopiad on kuni 15 minutit vanad. See sobib aruannete ja otsingute jaoks, mitte päringuteks, mis vajavad kõige uuemaid andmeid

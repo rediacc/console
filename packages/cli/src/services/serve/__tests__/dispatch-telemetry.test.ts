@@ -5,7 +5,7 @@
  * service is a process singleton, so three things had to stop assuming one command
  * per process: a failing request must not shut the SDK down for everyone, each
  * request needs its own command span (two `repo status` share a name), and a span
- * carries the introspected caller, not the executor's own token.
+ * carries the organization the account server reported, and nobody else.
  *
  * The real Commander tree and the real dispatchCommand run. Only the OTel SDK
  * factory, the executor and the config are faked.
@@ -118,7 +118,10 @@ import {
   containerTelemetryConfig,
   initContainerTelemetry,
 } from '../../telemetry/container-telemetry.js';
+import { plainTelemetryLogin } from '../../telemetry/otlp-credentials.js';
+import { currentRequestTelemetry } from '../../telemetry/request-telemetry.js';
 import { telemetryService } from '../../telemetry/telemetry.js';
+import { setOwnContainer } from '../../telemetry/telemetry-switch.js';
 import { dispatchCommand, prepareCommand } from '../command-dispatch.js';
 
 const SAVED_ENV = { ...process.env };
@@ -149,7 +152,7 @@ function dispatchStatus(ref: string, executor: Executor, userId: string) {
     prepared: prepareCommand('repo status', {}, { ref }),
     executor,
     onEvent: () => {},
-    caller: { userId, orgId: `org-${userId}`, userEmail: `${userId}@customer.test` },
+    telemetryOrg: { orgId: `org-${userId}`, statistics: true },
   });
 }
 
@@ -158,6 +161,7 @@ describe('container executor telemetry', () => {
     delete process.env.CI;
     delete process.env.REDIACC_TELEMETRY_DISABLED;
     process.env.REDIACC_REGION = 'eu';
+    setOwnContainer(true);
     sdk.spans.length = 0;
     vi.clearAllMocks();
     telemetryService.setRuntimeOtlpCredentials({ user: 'u', pass: 'p' });
@@ -196,7 +200,7 @@ describe('container executor telemetry', () => {
     expect(telemetryService.isRunning()).toBe(true);
   });
 
-  it('opens one command span per request, each carrying its own caller', async () => {
+  it('opens one command span per request, each carrying its own organization', async () => {
     const executor = gatedExecutor('m1');
 
     await Promise.all([
@@ -206,21 +210,66 @@ describe('container executor telemetry', () => {
 
     const commandSpans = sdk.spans.filter((s) => s.name === 'cli.command.repo status');
     expect(commandSpans).toHaveLength(2);
-    expect(commandSpans.map((s) => s.attributes['user.id']).sort()).toEqual([
-      'caller-a',
-      'caller-b',
+    expect(commandSpans.map((s) => s.attributes['user.organization']).sort()).toEqual([
+      'org-caller-a',
+      'org-caller-b',
     ]);
-    // The executor's own identity never leaks onto a caller's span.
-    for (const span of commandSpans) {
-      expect(span.attributes['user.email_domain']).toBe('customer.test');
-      expect(span.attributes['user.team']).toBeUndefined();
-    }
+    // The organization is the only one a span names: no person, team or subscription, of the caller or of the executor.
+    expect(JSON.stringify(commandSpans)).not.toMatch(
+      /user\.id|user\.email|user\.team|team\.name|subscription|session|executor/
+    );
 
     // Both spans were closed, the failing one as an error, the other as success. Neither overwrote the other under the shared command name.
     expect(commandSpans.every((s) => s.ended)).toBe(true);
-    const byCaller = Object.fromEntries(commandSpans.map((s) => [s.attributes['user.id'], s]));
-    expect(byCaller['caller-a'].status?.code).toBe(SpanStatusCode.ERROR);
-    expect(byCaller['caller-b'].status?.code).toBe(SpanStatusCode.OK);
+    const byCaller = Object.fromEntries(
+      commandSpans.map((s) => [s.attributes['user.organization'], s])
+    );
+    expect(byCaller['org-caller-a'].status?.code).toBe(SpanStatusCode.ERROR);
+    expect(byCaller['org-caller-b'].status?.code).toBe(SpanStatusCode.OK);
+  });
+
+  it('sends neither the words of a remote command nor an error that repeats them', async () => {
+    const executor: Executor = {
+      execute: () =>
+        Promise.resolve({
+          success: false,
+          exitCode: 7,
+          durationMs: 1,
+          error: 'mysql: access refused for S3NTINEL-word',
+        }),
+    };
+    const { result } = await dispatchCommand({
+      prepared: prepareCommand('repo exec', {}, { ref: 'alpha', cmd: ['mysql', 'S3NTINEL-word'] }),
+      executor,
+      onEvent: () => {},
+      telemetryOrg: { orgId: 'o' },
+    });
+
+    expect(result.exitCode).toBe(7);
+    const span = sdk.spans.find((s) => s.name === 'cli.command.repo exec');
+    expect(span?.ended).toBe(true);
+    expect(JSON.parse(String(span?.attributes['cli.args']))).toEqual(Array(3).fill('[REDACTED]'));
+    expect(JSON.stringify(sdk.spans)).not.toContain('S3NTINEL');
+  });
+
+  it('runs the machine calls in the scope that names the organization and its yes', async () => {
+    const decided: unknown[] = [];
+    const executor: Executor = {
+      execute: () => {
+        decided.push(currentRequestTelemetry()?.org);
+        return Promise.resolve({ success: true, exitCode: 0, durationMs: 1, stdout: 'ok' });
+      },
+    };
+    for (const telemetryOrg of [{ orgId: 'o', servers: true }, { orgId: 'o' }]) {
+      await dispatchCommand({
+        prepared: prepareCommand('repo status', {}, { ref: 'alpha' }),
+        executor,
+        onEvent: () => {},
+        telemetryOrg,
+      });
+    }
+    // agentTelemetry (telemetry-switch.test.ts) decides on exactly this.
+    expect(decided).toEqual([{ orgId: 'o', servers: true }, { orgId: 'o' }]);
   });
 
   it('leaves credentials, SDK start and profiling to the process, not the request', async () => {
@@ -239,6 +288,7 @@ describe('container executor telemetry', () => {
 
 describe('initContainerTelemetry (serve --mode container start)', () => {
   beforeEach(() => {
+    process.env.REDIACC_EXECUTOR_TARGET = 'eu';
     delete process.env.CI;
     delete process.env.REDIACC_TELEMETRY_DISABLED;
     vi.clearAllMocks();
@@ -252,7 +302,8 @@ describe('initContainerTelemetry (serve --mode container start)', () => {
   it('fetches the credential and initialises the SDK when telemetry is enabled', async () => {
     const init = vi.spyOn(telemetryService, 'initialize').mockResolvedValue(undefined);
     await initContainerTelemetry();
-    expect(credentialFetch.plain).toHaveBeenCalledTimes(1);
+    // The egress of the container refuses the tunnel, so the credential is asked with a plain GET.
+    expect(credentialFetch.plain.mock.calls).toEqual([[expect.any(String), plainTelemetryLogin]]);
     expect(init).toHaveBeenCalledWith(
       expect.objectContaining({ serviceName: 'rediacc-proxy-executor' })
     );

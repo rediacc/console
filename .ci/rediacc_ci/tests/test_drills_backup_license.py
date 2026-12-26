@@ -25,7 +25,7 @@ import typing
 import pytest
 
 from rediacc_ci import paths, well_known
-from rediacc_ci.core import run_verbs
+from rediacc_ci.core import ops_fleet, run_verbs
 from rediacc_ci.drills import backup, lib, vm_ssh, wire
 from rediacc_ci.drills import license as license_drill
 from rediacc_ci.tests import differential as diff
@@ -146,10 +146,20 @@ def _norm(text: str) -> str:
     text = text.replace(backup.LOCAL_BUCKET, "rediacc-backups")
     # The tools line differs on purpose (Rule T 1/2: the port needs neither curl nor node).
     text = re.sub(r"   curl [^\n]*\n", "   <TOOLS>\n", text)
+    # The port's ops VM remedies name the dev config (`rediacc_ci.core.ops_fleet`, 2026-11-30); the bash twin printed the bare production form.
+    text = text.replace(ops_fleet.rdc_ops(), "./rdc.sh ops")
+    # A refusal that exits before any assertion ends the port in an abort row and the summary table (`Drill.abort`, 7e2e812d02, 2026-12-05, so vm:check never judges "rc=1 with no summary"); the bash twin printed neither. The block is dropped whole: it starts at the abort row and runs to the `FAILED` line the table ends on.
+    text = re.sub(
+        r"  01  FAIL  the drill stopped before its assertions finished[^\n]*\n\n=== drill \w+ summary ===\n(?:[^\n]*\n)*?  drill \w+ FAILED\n",
+        "",
+        text,
+    )
     # `--seed-repo` is a port-only flag (Rule T 7), so the usage line the bash twin prints lacks it.
     text = text.replace(" [--seed-repo]", "")
-    # Legs n to u are port-only: the bash twin retired into a golden before they existed, so every leg list it prints ends at m. The port's list is the bash's plus `n` to `s` as whole tokens at the END of a list (`DEFAULT_LEGS`), and `n` to `u` in the lists that name every leg (`KNOWN_LEGS`, usage); `t` and `u` are opt-in and never in the default list. Anchored to that, so a list that loses n or o, or a longer token that merely starts with `n`, still differs. When the bash list changes, the golden is re-recorded and this line goes with the port-only legs (review dfc10e27.1-.3).
-    text = re.sub(r"(?<=\bm)(,|, )n\1o\1p\1q\1r\1s(?:\1t\1u(?:\1v\1w\1x)?)?(?![\w,])", "", text)
+    # Legs n to u are port-only: the bash twin retired into a golden before they existed, so every leg list it prints ends at m. The port's list is the bash's plus `n` to `s` as whole tokens at the END of a list (`DEFAULT_LEGS`), and `n` to `u` in the lists that name every leg (`KNOWN_LEGS`, usage); `t` and `u` are opt-in and never in the default list; `y` ends both. Anchored to that, so a list that loses n or o, or a longer token that merely starts with `n`, still differs. When the bash list changes, the golden is re-recorded and this line goes with the port-only legs (review dfc10e27.1-.3).
+    text = re.sub(
+        r"(?<=\bm)(,|, )n\1o\1p\1q\1r\1s(?:\1t\1u(?:\1v\1w\1x)?)?(?:\1y)?(?![\w,])", "", text
+    )
     return re.sub(r"   python [^\n]*\n", "   <TOOLS>\n", text)
 
 
@@ -728,7 +738,7 @@ class _FakeLicense(license_drill.License):
 @pytest.mark.parametrize(
     "refusal",
     [
-        '{"error":"Maximum machines (3) reached.","code":"MAX_MACHINES_REACHED"}',
+        '{"error":"You already have 3 new machines.","code":"NEW_MACHINES_REACHED"}',
         "",
         "<html>502</html>",
     ],
@@ -762,10 +772,92 @@ def test_the_meter_baseline_names_a_phantom_machine(machines: list[dict], passes
     drill.init()
     try:
         lic = _FakeLicense(drill, license_drill.Options())
-        lic.status_text = wire.compact({"machines": machines})
+        lic.status_text = wire.compact({"machines": {"machines": machines}})
         assert lic.claimed_machine_ids() == sorted(m["machineId"] for m in machines)
         lic.assert_meter_baseline()
         assert (drill.failures == 0) is passes
+    finally:
+        drill.teardown()
+
+
+class _MeterLicense(_FakeLicense):
+    """The account server's count: one setup per app and machine a month. `fork_costs` and `new_app_costs` are how far each issuance moves (setups, machines)."""
+
+    setups, machines = 1, 1
+    new_app_costs = (1, 0)
+    status_text = '{"machines":{"machines":[{"machineId":"own-id"}]}}'
+
+    def meter_snapshot(self) -> str:
+        return "%d:%d" % (self.setups, self.machines)
+
+    def move(self, cost: tuple[int, int]) -> None:
+        self.setups += cost[0]
+        self.machines += cost[1]
+
+    def activate_repo_for(self, machine_id: str) -> str:
+        assert machine_id == "own-id", "the control is an app on the machine under test"
+        self.move(self.new_app_costs)
+        return ""
+
+
+@pytest.mark.usefixtures("drill_root")
+@pytest.mark.parametrize(
+    ("fork_costs", "new_app_costs", "failures"),
+    [
+        ((0, 0), (1, 0), 0),
+        ((1, 0), (1, 0), 2),  # the copy counted as a setup
+        ((0, 1), (1, 0), 2),  # the copy counted as a machine
+        ((0, 0), (0, 0), 1),  # nothing is counted at all
+        ((0, 0), (1, 1), 1),  # the control counted a machine
+    ],
+)
+def test_leg_a_proves_a_copy_counts_nothing_and_a_new_app_one_setup(
+    fork_costs: tuple[int, int], new_app_costs: tuple[int, int], failures: int
+) -> None:
+    """2026-12-24: the drill still demanded that a datastore fork moves the count, which it has not since one setup covers one app on one machine a month."""
+    drill = lib.Drill("license", selftest=False, keep_work=False)
+    drill.init()
+    try:
+        lic = _MeterLicense(drill, license_drill.Options())
+        lic.new_app_costs = new_app_costs
+        before = lic.meter_snapshot()
+        lic.move(fork_costs)
+        lic.assert_fork_counts_nothing(before)
+        assert drill.failures == failures
+    finally:
+        drill.teardown()
+
+
+class _UnreadableMeter(_MeterLicense):
+    """A server whose answer holds no count."""
+
+    def meter_snapshot(self) -> str:
+        return "undefined:undefined"
+
+
+@pytest.mark.usefixtures("drill_root")
+@pytest.mark.parametrize("machines", [[], [{"machineId": "own-id"}, {"machineId": "second"}]])
+def test_leg_as_control_needs_exactly_one_machine(machines: list[dict]) -> None:
+    drill = lib.Drill("license", selftest=False, keep_work=False)
+    drill.init()
+    try:
+        lic = _MeterLicense(drill, license_drill.Options())
+        lic.status_text = wire.compact({"machines": {"machines": machines}})
+        lic.assert_fork_counts_nothing(lic.meter_snapshot())
+        assert drill.failures == 1
+        assert lic.meter_snapshot() == "1:1", "no app was issued for a machine that is none"
+    finally:
+        drill.teardown()
+
+
+@pytest.mark.usefixtures("drill_root")
+def test_leg_a_does_not_pass_on_an_unreadable_count() -> None:
+    drill = lib.Drill("license", selftest=False, keep_work=False)
+    drill.init()
+    try:
+        lic = _UnreadableMeter(drill, license_drill.Options())
+        lic.assert_fork_counts_nothing("undefined:undefined")
+        assert drill.failures == 1
     finally:
         drill.teardown()
 
@@ -1559,8 +1651,8 @@ def test_the_port_only_legs_strip_is_anchored() -> None:
 
 def test_the_port_still_lists_legs_n_and_o() -> None:
     """Review dfc10e27.1: the differential strips n and o from the port's lists, so this pins that the port really prints them, and that the opt-in legs t and u stay out of the default."""
-    assert backup.DEFAULT_LEGS.endswith(",m,n,o,p,q,r,s")
-    assert backup.KNOWN_LEGS[-12:] == [
+    assert backup.DEFAULT_LEGS.endswith(",m,n,o,p,q,r,s,y")
+    assert backup.KNOWN_LEGS[-13:] == [
         "m",
         "n",
         "o",
@@ -1573,6 +1665,7 @@ def test_the_port_still_lists_legs_n_and_o() -> None:
         "v",
         "w",
         "x",
+        "y",
     ]
     for opt_in in ("t", "u", "v", "w", "x"):
         assert opt_in not in backup.DEFAULT_LEGS.split(",")

@@ -1,0 +1,95 @@
+name: Promote Draft
+
+# On a green edge release GitHub flips the waiting development draft PR ready and opens the
+# next draft (merge groups MG9, design D5, ruling R1). The judge is
+# `rediacc_ci.dev.promote_remote`; its docstring carries the premises (landing_promote's
+# steps 2-5, code-complete read from the plan-groups verdict) and every refusal. The local
+# half is `./run.sh worktree landing --promote --adopt`, which rebases a `needs-rebase`
+# draft and moves the two trees.
+#
+# A FULL NO-OP UNTIL THE OPERATOR SWITCHES IT ON. While `.ci/config/merge-loop.json` holds
+# `"promote_draft": false` the first step prints that and every later step is skipped: no
+# secret is fetched, no token is minted, nothing is read or written on GitHub. Switching it
+# on is the group's wire step (MG10).
+#
+# DEFAULT-BRANCH CODE ONLY. workflow_run runs the default branch's copy of this file, the
+# job's if: refuses a dispatch from any other branch, and the checkout is pinned to the
+# default branch: the draft head is fetched as an object, never checked out or executed.
+#
+# TRIGGERS. The edge release completing on main is the promotion moment. A push to the
+# draft reaches the judge through its Console CI run completing (a pull_request trigger
+# would run the PR's own copy of this file), which is how a draft rebased by --adopt gets
+# promoted. workflow_dispatch is the manual nudge.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["CD - Release to Edge", "Console CI"]
+    types: [completed]
+
+# Every job declares its own permissions.
+permissions: {}
+
+# One promotion at a time, and never cancelled half way: ready, ref, draft and comment
+# are separate writes.
+concurrency:
+  group: promote-draft
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: Promote Draft
+    # A dispatch runs the file from the branch the dispatcher picks; only the default
+    # branch's copy may hold the write token (check:ci-workflow-invariants). A failed edge
+    # release promotes nothing, so its completion is not judged at all.
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name != 'workflow_run' ||
+       github.event.workflow_run.name != 'CD - Release to Edge' ||
+       github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-slim
+    timeout-minutes: 10 # CHECK 3: slim jobs must declare <= 14
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch || 'main' }}
+          persist-credentials: false
+          # git cherry and merge-base need main's history and the draft head.
+          fetch-depth: 0
+
+      - uses: ./.github/actions/profiler
+        with:
+          runner-label: ubuntu-slim
+
+      - name: Read the promote_draft switch
+        id: switch
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.ci.auto_merge --enabled promote_draft
+
+      - name: Fetch secrets from Bitwarden
+        if: steps.switch.outputs.on == 'true'
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
+            GITHUB_APP_ID > BWS_APP_ID
+
+      # The App token, not GITHUB_TOKEN: a draft PR opened with GITHUB_TOKEN raises no
+      # pull_request event, so CI would never run on the next draft.
+      - uses: ./.github/actions/app-token
+        if: steps.switch.outputs.on == 'true'
+        id: app-token
+        with:
+          client-id: ${{ env.BWS_APP_ID }}
+          private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
+          preset: cd
+          repositories: console
+
+      - name: Promote the waiting draft
+        if: steps.switch.outputs.on == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.dev.promote_remote

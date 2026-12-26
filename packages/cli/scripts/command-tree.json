@@ -21,6 +21,12 @@
       "defaultValue": null
     },
     {
+      "flags": "--confirm-grand <name>",
+      "descriptionKey": "options.confirmGrand",
+      "mandatory": false,
+      "defaultValue": null
+    },
+    {
       "flags": "--fields <fields>",
       "descriptionKey": "options.fields",
       "mandatory": false,
@@ -45,6 +51,12 @@
       "defaultValue": null
     },
     {
+      "flags": "--allow-stored-key",
+      "descriptionKey": "options.allowStoredKey",
+      "mandatory": false,
+      "defaultValue": null
+    },
+    {
       "flags": "-b, --background",
       "descriptionKey": "options.background",
       "mandatory": false,
@@ -61,7 +73,7 @@
       "subcommands": [
         {
           "name": "list",
-          "descriptionKey": "commands.job.list.description",
+          "descriptionKey": "commands.job.list.descriptionShort",
           "options": [
             {
               "flags": "-m, --machine <name>",
@@ -81,7 +93,7 @@
         },
         {
           "name": "status",
-          "descriptionKey": "commands.job.status.description",
+          "descriptionKey": "commands.job.status.descriptionShort",
           "options": [
             {
               "flags": "-m, --machine <name>",
@@ -102,7 +114,7 @@
         },
         {
           "name": "logs",
-          "descriptionKey": "commands.job.logs.description",
+          "descriptionKey": "commands.job.logs.descriptionShort",
           "options": [
             {
               "flags": "-m, --machine <name>",
@@ -141,7 +153,7 @@
         },
         {
           "name": "cancel",
-          "descriptionKey": "commands.job.cancel.description",
+          "descriptionKey": "commands.job.cancel.descriptionShort",
           "options": [
             {
               "flags": "-m, --machine <name>",
@@ -228,7 +240,7 @@
         },
         {
           "name": "gc",
-          "descriptionKey": "commands.job.gc.description",
+          "descriptionKey": "commands.job.gc.descriptionShort",
           "options": [
             {
               "flags": "-m, --machine <name>",
@@ -281,6 +293,30 @@
               "descriptionKey": "options.sshPort",
               "mandatory": false,
               "defaultValue": "22"
+            },
+            {
+              "flags": "--ask-password",
+              "descriptionKey": "commands.machine.add.optionAskPassword",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--password-env <var>",
+              "descriptionKey": "commands.machine.add.optionPasswordEnv",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--password <value>",
+              "descriptionKey": "commands.machine.add.optionPassword",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--host-key <fingerprint>",
+              "descriptionKey": "commands.machine.add.optionHostKey",
+              "mandatory": false,
+              "defaultValue": null
             }
           ],
           "arguments": [
@@ -291,6 +327,26 @@
               "defaultValue": null
             }
           ],
+          "subcommands": []
+        },
+        {
+          "name": "fingerprint",
+          "descriptionKey": "commands.machine.fingerprint.description",
+          "options": [
+            {
+              "flags": "--ip <address>",
+              "descriptionKey": "commands.machine.fingerprint.optionIp",
+              "mandatory": true,
+              "defaultValue": null
+            },
+            {
+              "flags": "--port <port>",
+              "descriptionKey": "options.sshPort",
+              "mandatory": false,
+              "defaultValue": "22"
+            }
+          ],
+          "arguments": [],
           "subcommands": []
         },
         {
@@ -328,11 +384,11 @@
         },
         {
           "name": "list",
-          "descriptionKey": "commands.machine.list.description",
+          "descriptionKey": "commands.machine.list.descriptionShort",
           "options": [
             {
               "flags": "--search <text>",
-              "descriptionKey": "options.searchInField",
+              "descriptionKey": "options.searchInName",
               "mandatory": false,
               "defaultValue": null
             },
@@ -354,8 +410,15 @@
         },
         {
           "name": "scan-keys",
-          "descriptionKey": "commands.machine.scanKeys.description",
-          "options": [],
+          "descriptionKey": "commands.machine.scanKeys.descriptionShort",
+          "options": [
+            {
+              "flags": "--dry-run",
+              "descriptionKey": "options.dryRun",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
           "arguments": [
             {
               "name": "name",
@@ -518,7 +581,7 @@
         },
         {
           "name": "health",
-          "descriptionKey": "commands.machine.health.description",
+          "descriptionKey": "commands.machine.health.descriptionShort",
           "options": [],
           "arguments": [
             {
@@ -577,7 +640,7 @@
         },
         {
           "name": "provision",
-          "descriptionKey": "commands.machine.provision.description",
+          "descriptionKey": "commands.machine.provision.descriptionShort",
           "options": [
             {
               "flags": "--provider <name>",
@@ -644,7 +707,7 @@
           "options": [
             {
               "flags": "--force",
-              "descriptionKey": "options.yes",
+              "descriptionKey": "commands.machine.deprovision.optionForce",
               "mandatory": false,
               "defaultValue": null
             },
@@ -842,152 +905,6 @@
           "subcommands": []
         },
         {
-          "name": "provider",
-          "descriptionKey": "commands.machine.provider.description",
-          "options": [],
-          "arguments": [],
-          "subcommands": [
-            {
-              "name": "add",
-              "descriptionKey": "commands.machine.provider.add.description",
-              "options": [
-                {
-                  "flags": "--provider <source>",
-                  "descriptionKey": "commands.machine.provider.add.optionProvider",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--source <source>",
-                  "descriptionKey": "commands.machine.provider.add.optionSource",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--token-env <var>",
-                  "descriptionKey": "commands.machine.provider.add.optionTokenEnv",
-                  "mandatory": true,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--region <region>",
-                  "descriptionKey": "commands.machine.provider.add.optionRegion",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--type <type>",
-                  "descriptionKey": "commands.machine.provider.add.optionInstanceType",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--image <image>",
-                  "descriptionKey": "commands.machine.provider.add.optionImage",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--ssh-user <user>",
-                  "descriptionKey": "commands.machine.provider.add.optionSshUser",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--resource <type>",
-                  "descriptionKey": "commands.machine.provider.add.optionResource",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--label-attr <attr>",
-                  "descriptionKey": "commands.machine.provider.add.optionLabelAttr",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--region-attr <attr>",
-                  "descriptionKey": "commands.machine.provider.add.optionRegionAttr",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--size-attr <attr>",
-                  "descriptionKey": "commands.machine.provider.add.optionSizeAttr",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--image-attr <attr>",
-                  "descriptionKey": "commands.machine.provider.add.optionImageAttr",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--ipv4-output <attr>",
-                  "descriptionKey": "commands.machine.provider.add.optionIpv4Output",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--ipv6-output <attr>",
-                  "descriptionKey": "commands.machine.provider.add.optionIpv6Output",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--ssh-key-attr <attr>",
-                  "descriptionKey": "commands.machine.provider.add.optionSshKeyAttr",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--ssh-key-format <format>",
-                  "descriptionKey": "commands.machine.provider.add.optionSshKeyFormat",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--ssh-key-resource <type>",
-                  "descriptionKey": "commands.machine.provider.add.optionSshKeyResource",
-                  "mandatory": false,
-                  "defaultValue": null
-                }
-              ],
-              "arguments": [
-                {
-                  "name": "name",
-                  "required": true,
-                  "variadic": false,
-                  "defaultValue": null
-                }
-              ],
-              "subcommands": []
-            },
-            {
-              "name": "remove",
-              "descriptionKey": "commands.machine.provider.remove.description",
-              "options": [],
-              "arguments": [
-                {
-                  "name": "name",
-                  "required": true,
-                  "variadic": false,
-                  "defaultValue": null
-                }
-              ],
-              "subcommands": []
-            },
-            {
-              "name": "list",
-              "descriptionKey": "commands.machine.provider.list.description",
-              "options": [],
-              "arguments": [],
-              "subcommands": []
-            }
-          ]
-        },
-        {
           "name": "infra",
           "descriptionKey": "commands.machine.infra.description",
           "options": [],
@@ -1052,7 +969,7 @@
             },
             {
               "name": "show",
-              "descriptionKey": "commands.machine.infra.show.description",
+              "descriptionKey": "commands.machine.infra.show.descriptionShort",
               "options": [],
               "arguments": [
                 {
@@ -1086,18 +1003,18 @@
               "subcommands": []
             },
             {
-              "name": "cert",
-              "descriptionKey": "commands.machine.infra.cert.description",
+              "name": "tls",
+              "descriptionKey": "commands.machine.infra.tls.description",
               "options": [],
               "arguments": [],
               "subcommands": [
                 {
                   "name": "pull",
-                  "descriptionKey": "commands.machine.infra.cert.pull.description",
+                  "descriptionKey": "commands.machine.infra.tls.pull.description",
                   "options": [
                     {
                       "flags": "--no-prune",
-                      "descriptionKey": "commands.machine.infra.cert.pull.optionNoPrune",
+                      "descriptionKey": "commands.machine.infra.tls.pull.optionNoPrune",
                       "mandatory": false,
                       "defaultValue": null
                     },
@@ -1120,7 +1037,7 @@
                 },
                 {
                   "name": "push",
-                  "descriptionKey": "commands.machine.infra.cert.push.description",
+                  "descriptionKey": "commands.machine.infra.tls.push.description",
                   "options": [
                     {
                       "flags": "--debug",
@@ -1141,14 +1058,14 @@
                 },
                 {
                   "name": "status",
-                  "descriptionKey": "commands.machine.infra.cert.status.description",
+                  "descriptionKey": "commands.machine.infra.tls.status.description",
                   "options": [],
                   "arguments": [],
                   "subcommands": []
                 },
                 {
                   "name": "clear",
-                  "descriptionKey": "commands.machine.infra.cert.clear.description",
+                  "descriptionKey": "commands.machine.infra.tls.clear.description",
                   "options": [],
                   "arguments": [],
                   "subcommands": []
@@ -1225,7 +1142,7 @@
             },
             {
               "name": "show",
-              "descriptionKey": "commands.machine.access.show.description",
+              "descriptionKey": "commands.machine.access.show.descriptionShort",
               "options": [],
               "arguments": [
                 {
@@ -1259,6 +1176,191 @@
               "subcommands": []
             }
           ]
+        },
+        {
+          "name": "enrol",
+          "descriptionKey": "commands.machine.enrol.description",
+          "options": [
+            {
+              "flags": "--password-env <var>",
+              "descriptionKey": "commands.machine.enrol.optionPasswordEnv",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--user <user>",
+              "descriptionKey": "commands.machine.enrol.optionUser",
+              "mandatory": false,
+              "defaultValue": "root"
+            },
+            {
+              "flags": "--role <role>",
+              "descriptionKey": "commands.machine.enrol.optionRole",
+              "mandatory": false,
+              "defaultValue": "admin"
+            },
+            {
+              "flags": "--notice-file <path>",
+              "descriptionKey": "commands.machine.enrol.optionNoticeFile",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "machine",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        }
+      ]
+    },
+    {
+      "name": "provider",
+      "descriptionKey": "commands.provider.description",
+      "options": [],
+      "arguments": [],
+      "subcommands": [
+        {
+          "name": "add",
+          "descriptionKey": "commands.provider.add.description",
+          "options": [
+            {
+              "flags": "--provider <source>",
+              "descriptionKey": "commands.provider.add.optionProvider",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--source <source>",
+              "descriptionKey": "commands.provider.add.optionSource",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--token-env <var>",
+              "descriptionKey": "commands.provider.add.optionTokenEnv",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--region <region>",
+              "descriptionKey": "commands.provider.add.optionRegion",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--type <type>",
+              "descriptionKey": "commands.provider.add.optionInstanceType",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--image <image>",
+              "descriptionKey": "commands.provider.add.optionImage",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--ssh-user <user>",
+              "descriptionKey": "commands.provider.add.optionSshUser",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--resource <type>",
+              "descriptionKey": "commands.provider.add.optionResource",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--label-attr <attr>",
+              "descriptionKey": "commands.provider.add.optionLabelAttr",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--region-attr <attr>",
+              "descriptionKey": "commands.provider.add.optionRegionAttr",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--size-attr <attr>",
+              "descriptionKey": "commands.provider.add.optionSizeAttr",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--image-attr <attr>",
+              "descriptionKey": "commands.provider.add.optionImageAttr",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--ipv4-output <attr>",
+              "descriptionKey": "commands.provider.add.optionIpv4Output",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--ipv6-output <attr>",
+              "descriptionKey": "commands.provider.add.optionIpv6Output",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--ssh-key-attr <attr>",
+              "descriptionKey": "commands.provider.add.optionSshKeyAttr",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--ssh-key-format <format>",
+              "descriptionKey": "commands.provider.add.optionSshKeyFormat",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--ssh-key-resource <type>",
+              "descriptionKey": "commands.provider.add.optionSshKeyResource",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "name",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "remove",
+          "descriptionKey": "commands.provider.remove.description",
+          "options": [],
+          "arguments": [
+            {
+              "name": "name",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "list",
+          "descriptionKey": "commands.provider.list.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": []
         }
       ]
     },
@@ -1276,7 +1378,7 @@
           "subcommands": [
             {
               "name": "set",
-              "descriptionKey": "commands.backup.strategy.set.description",
+              "descriptionKey": "commands.backup.strategy.set.descriptionShort",
               "options": [
                 {
                   "flags": "--destination <name>",
@@ -1335,6 +1437,18 @@
                 {
                   "flags": "--exclude <repos>",
                   "descriptionKey": "commands.backup.strategy.set.optionExclude",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--include-forks",
+                  "descriptionKey": "commands.backup.strategy.set.optionIncludeForks",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--no-include-forks",
+                  "descriptionKey": "commands.backup.strategy.set.optionNoIncludeForks",
                   "mandatory": false,
                   "defaultValue": null
                 },
@@ -1399,7 +1513,7 @@
             },
             {
               "name": "bind",
-              "descriptionKey": "commands.backup.strategy.bind.description",
+              "descriptionKey": "commands.backup.strategy.bind.descriptionShort",
               "options": [
                 {
                   "flags": "-m, --machine <name>",
@@ -1420,7 +1534,7 @@
             },
             {
               "name": "unbind",
-              "descriptionKey": "commands.backup.strategy.unbind.description",
+              "descriptionKey": "commands.backup.strategy.unbind.descriptionShort",
               "options": [
                 {
                   "flags": "-m, --machine <name>",
@@ -1441,7 +1555,7 @@
             },
             {
               "name": "remove",
-              "descriptionKey": "commands.backup.strategy.remove.description",
+              "descriptionKey": "commands.backup.strategy.remove.descriptionShort",
               "options": [
                 {
                   "flags": "--destination <name>",
@@ -1468,14 +1582,14 @@
             },
             {
               "name": "list",
-              "descriptionKey": "commands.backup.strategy.list.description",
+              "descriptionKey": "commands.backup.strategy.list.descriptionShort",
               "options": [],
               "arguments": [],
               "subcommands": []
             },
             {
               "name": "show",
-              "descriptionKey": "commands.backup.strategy.show.description",
+              "descriptionKey": "commands.backup.strategy.show.descriptionShort",
               "options": [],
               "arguments": [
                 {
@@ -1491,7 +1605,7 @@
         },
         {
           "name": "schedule",
-          "descriptionKey": "commands.backup.schedule.description",
+          "descriptionKey": "commands.backup.schedule.descriptionShort",
           "options": [
             {
               "flags": "-m, --machine <name>",
@@ -1518,6 +1632,12 @@
               "defaultValue": null
             },
             {
+              "flags": "--adopt-origin",
+              "descriptionKey": "commands.backup.schedule.optionAdoptOrigin",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--debug",
               "descriptionKey": "options.debug",
               "mandatory": false,
@@ -1535,6 +1655,12 @@
               "flags": "-m, --machine <name>",
               "descriptionKey": "options.machine",
               "mandatory": true,
+              "defaultValue": null
+            },
+            {
+              "flags": "--repo <name>",
+              "descriptionKey": "commands.backup.run.optionRepo",
+              "mandatory": false,
               "defaultValue": null
             },
             {
@@ -1583,7 +1709,7 @@
         },
         {
           "name": "cancel",
-          "descriptionKey": "commands.backup.cancel.description",
+          "descriptionKey": "commands.backup.cancel.descriptionShort",
           "options": [
             {
               "flags": "-m, --machine <name>",
@@ -1610,7 +1736,7 @@
         },
         {
           "name": "usage",
-          "descriptionKey": "commands.backup.usage.description",
+          "descriptionKey": "commands.backup.usage.descriptionShort",
           "options": [],
           "arguments": [],
           "subcommands": []
@@ -1650,7 +1776,7 @@
         },
         {
           "name": "verify",
-          "descriptionKey": "commands.backup.verify.description",
+          "descriptionKey": "commands.backup.verify.descriptionShort",
           "options": [
             {
               "flags": "--deep",
@@ -1746,7 +1872,7 @@
         },
         {
           "name": "snapshot",
-          "descriptionKey": "commands.backup.snapshot.description",
+          "descriptionKey": "commands.backup.snapshot.descriptionShort",
           "options": [
             {
               "flags": "--reseed",
@@ -1968,14 +2094,14 @@
           "subcommands": [
             {
               "name": "show",
-              "descriptionKey": "commands.backup.immutability.show.description",
+              "descriptionKey": "commands.backup.immutability.show.descriptionShort",
               "options": [],
               "arguments": [],
               "subcommands": []
             },
             {
               "name": "set",
-              "descriptionKey": "commands.backup.immutability.set.description",
+              "descriptionKey": "commands.backup.immutability.set.descriptionShort",
               "options": [],
               "arguments": [
                 {
@@ -1991,7 +2117,7 @@
         },
         {
           "name": "undelete",
-          "descriptionKey": "commands.backup.undelete.description",
+          "descriptionKey": "commands.backup.undelete.descriptionShort",
           "options": [],
           "arguments": [
             {
@@ -2038,7 +2164,7 @@
         },
         {
           "name": "reconcile",
-          "descriptionKey": "commands.backup.reconcile.description",
+          "descriptionKey": "commands.backup.reconcile.descriptionShort",
           "options": [
             {
               "flags": "--dry-run",
@@ -2065,7 +2191,7 @@
         },
         {
           "name": "repair",
-          "descriptionKey": "commands.backup.repair.description",
+          "descriptionKey": "commands.backup.repair.descriptionShort",
           "options": [
             {
               "flags": "--dry-run",
@@ -2125,7 +2251,7 @@
           "subcommands": [
             {
               "name": "sync",
-              "descriptionKey": "commands.backup.tocKey.sync.description",
+              "descriptionKey": "commands.backup.tocKey.sync.descriptionShort",
               "options": [
                 {
                   "flags": "--replace",
@@ -2221,7 +2347,7 @@
             },
             {
               "flags": "--checkpoint",
-              "descriptionKey": "commands.backup.download.optionCheckpoint",
+              "descriptionKey": "commands.repo.down.checkpointOption",
               "mandatory": false,
               "defaultValue": null
             },
@@ -2258,6 +2384,12 @@
             {
               "flags": "--from <storeId>",
               "descriptionKey": "commands.backup.download.optionFrom",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--update [file]",
+              "descriptionKey": "commands.backup.download.optionUpdate",
               "mandatory": false,
               "defaultValue": null
             }
@@ -2499,6 +2631,32 @@
       "options": [],
       "arguments": [],
       "subcommands": [
+        {
+          "name": "import-check",
+          "descriptionKey": "commands.repo.importCheck.description",
+          "options": [
+            {
+              "flags": "-m, --machine <name>",
+              "descriptionKey": "commands.repo.importCheck.optionMachine",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--path <dir>",
+              "descriptionKey": "commands.repo.importCheck.optionPath",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--to <machine>",
+              "descriptionKey": "commands.repo.importCheck.optionTo",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [],
+          "subcommands": []
+        },
         {
           "name": "create",
           "descriptionKey": "commands.repo.create.description",
@@ -2771,7 +2929,7 @@
         },
         {
           "name": "status",
-          "descriptionKey": "commands.repo.status.description",
+          "descriptionKey": "commands.repo.status.descriptionShort",
           "options": [
             {
               "flags": "--debug",
@@ -2798,7 +2956,7 @@
         },
         {
           "name": "list",
-          "descriptionKey": "commands.repo.list.description",
+          "descriptionKey": "commands.repo.list.descriptionShort",
           "options": [
             {
               "flags": "-m, --machine <name>",
@@ -2830,7 +2988,7 @@
         },
         {
           "name": "health",
-          "descriptionKey": "commands.repo.health.description",
+          "descriptionKey": "commands.repo.health.descriptionShort",
           "options": [
             {
               "flags": "--debug",
@@ -2899,6 +3057,113 @@
             }
           ],
           "subcommands": []
+        },
+        {
+          "name": "exact-browse",
+          "descriptionKey": "commands.repo.exactBrowse.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": [
+            {
+              "name": "enable",
+              "descriptionKey": "commands.repo.exactBrowse.enable.description",
+              "options": [
+                {
+                  "flags": "-y, --yes",
+                  "descriptionKey": "options.yes",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--debug",
+                  "descriptionKey": "options.debug",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--skip-router-restart",
+                  "descriptionKey": "options.skipRouterRestart",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "ref",
+                  "required": true,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "disable",
+              "descriptionKey": "commands.repo.exactBrowse.disable.description",
+              "options": [
+                {
+                  "flags": "-m, --machine <name>",
+                  "descriptionKey": "commands.repo.machineOption",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--debug",
+                  "descriptionKey": "options.debug",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--skip-router-restart",
+                  "descriptionKey": "options.skipRouterRestart",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "ref",
+                  "required": false,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "status",
+              "descriptionKey": "commands.repo.exactBrowse.status.description",
+              "options": [
+                {
+                  "flags": "-m, --machine <name>",
+                  "descriptionKey": "commands.repo.machineOption",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--debug",
+                  "descriptionKey": "options.debug",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--skip-router-restart",
+                  "descriptionKey": "options.skipRouterRestart",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "ref",
+                  "required": false,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            }
+          ]
         },
         {
           "name": "cat",
@@ -2981,13 +3246,25 @@
             },
             {
               "flags": "--checkpoint",
-              "descriptionKey": "commands.repo.fork.checkpointOption",
+              "descriptionKey": "commands.repo.down.checkpointOption",
               "mandatory": false,
               "defaultValue": null
             },
             {
               "flags": "--immutable",
               "descriptionKey": "commands.repo.fork.immutableOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--read-only",
+              "descriptionKey": "commands.repo.fork.readOnlyOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--writable <path>",
+              "descriptionKey": "commands.repo.fork.writableOption",
               "mandatory": false,
               "defaultValue": null
             },
@@ -3069,6 +3346,60 @@
             {
               "flags": "--skip-router-restart",
               "descriptionKey": "options.skipRouterRestart",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "ref",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "flows",
+          "descriptionKey": "commands.repo.flows.description",
+          "options": [
+            {
+              "flags": "--since <when>",
+              "descriptionKey": "commands.repo.rowsSinceOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--until <when>",
+              "descriptionKey": "commands.repo.rowsUntilOption",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "ref",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "opens",
+          "descriptionKey": "commands.repo.opens.description",
+          "options": [
+            {
+              "flags": "--since <when>",
+              "descriptionKey": "commands.repo.rowsSinceOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--until <when>",
+              "descriptionKey": "commands.repo.rowsUntilOption",
               "mandatory": false,
               "defaultValue": null
             }
@@ -3287,6 +3618,12 @@
                   "descriptionKey": "commands.repo.admin.archive.purge.description",
                   "options": [
                     {
+                      "flags": "--all",
+                      "descriptionKey": "commands.repo.admin.archive.purge.allOption",
+                      "mandatory": false,
+                      "defaultValue": null
+                    },
+                    {
                       "flags": "-y, --yes",
                       "descriptionKey": "options.yes",
                       "mandatory": false,
@@ -3360,7 +3697,7 @@
               "subcommands": [
                 {
                   "name": "enable",
-                  "descriptionKey": "commands.repo.admin.autostart.enable.description",
+                  "descriptionKey": "commands.repo.admin.autostart.enable.descriptionShort",
                   "options": [
                     {
                       "flags": "--debug",
@@ -3387,7 +3724,7 @@
                 },
                 {
                   "name": "disable",
-                  "descriptionKey": "commands.repo.admin.autostart.disable.description",
+                  "descriptionKey": "commands.repo.admin.autostart.disable.descriptionShort",
                   "options": [
                     {
                       "flags": "--debug",
@@ -3414,7 +3751,7 @@
                 },
                 {
                   "name": "list",
-                  "descriptionKey": "commands.repo.admin.autostart.list.description",
+                  "descriptionKey": "commands.repo.admin.autostart.list.descriptionShort",
                   "options": [
                     {
                       "flags": "-m, --machine <name>",
@@ -3558,9 +3895,48 @@
               "arguments": [],
               "subcommands": [
                 {
+                  "name": "adopt",
+                  "descriptionKey": "commands.repo.admin.orphan.adopt.description",
+                  "options": [
+                    {
+                      "flags": "--key-of <repository>",
+                      "descriptionKey": "commands.repo.admin.orphan.adopt.keyOfOption",
+                      "mandatory": true,
+                      "defaultValue": null
+                    },
+                    {
+                      "flags": "--as <name>",
+                      "descriptionKey": "commands.repo.admin.orphan.adopt.asOption",
+                      "mandatory": false,
+                      "defaultValue": null
+                    },
+                    {
+                      "flags": "--debug",
+                      "descriptionKey": "options.debug",
+                      "mandatory": false,
+                      "defaultValue": null
+                    }
+                  ],
+                  "arguments": [
+                    {
+                      "name": "ref",
+                      "required": true,
+                      "variadic": false,
+                      "defaultValue": null
+                    }
+                  ],
+                  "subcommands": []
+                },
+                {
                   "name": "list",
                   "descriptionKey": "commands.repo.admin.orphan.list.description",
                   "options": [
+                    {
+                      "flags": "--executor-events <file>",
+                      "descriptionKey": "commands.repo.admin.orphan.list.executorEventsOption",
+                      "mandatory": false,
+                      "defaultValue": null
+                    },
                     {
                       "flags": "--debug",
                       "descriptionKey": "options.debug",
@@ -3943,6 +4319,18 @@
                   "defaultValue": null
                 },
                 {
+                  "flags": "--egress <policy>",
+                  "descriptionKey": "commands.repo.policy.set.egressOption",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--egress-shells <mode>",
+                  "descriptionKey": "commands.repo.policy.set.egressShellsOption",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
                   "flags": "--force",
                   "descriptionKey": "commands.repo.policy.set.forceOption",
                   "mandatory": false,
@@ -4024,7 +4412,7 @@
             },
             {
               "flags": "--checkpoint",
-              "descriptionKey": "commands.repo.push.optionCheckpoint",
+              "descriptionKey": "commands.repo.down.checkpointOption",
               "mandatory": false,
               "defaultValue": null
             },
@@ -4168,7 +4556,7 @@
             },
             {
               "flags": "--checkpoint",
-              "descriptionKey": "commands.repo.migrate.optionCheckpoint",
+              "descriptionKey": "commands.repo.down.checkpointOption",
               "mandatory": false,
               "defaultValue": null
             },
@@ -4552,6 +4940,12 @@
                   "defaultValue": null
                 },
                 {
+                  "flags": "--force",
+                  "descriptionKey": "options.forceMirror",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
                   "flags": "--verify",
                   "descriptionKey": "options.verifyChecksum",
                   "mandatory": false,
@@ -4814,6 +5208,18 @@
                   "defaultValue": "file"
                 },
                 {
+                  "flags": "--fork <policy>",
+                  "descriptionKey": "commands.repo.secret.forkOption",
+                  "mandatory": false,
+                  "defaultValue": "none"
+                },
+                {
+                  "flags": "--test-value <value>",
+                  "descriptionKey": "commands.repo.secret.testValueOption",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
                   "flags": "--current <value>",
                   "descriptionKey": "commands.repo.secret.currentOption",
                   "mandatory": false,
@@ -4940,24 +5346,24 @@
           ]
         },
         {
-          "name": "permission",
-          "descriptionKey": "commands.repo.permission.description",
+          "name": "privilege",
+          "descriptionKey": "commands.repo.privilege.description",
           "options": [],
           "arguments": [],
           "subcommands": [
             {
               "name": "grant",
-              "descriptionKey": "commands.repo.permission.grant.description",
+              "descriptionKey": "commands.repo.privilege.grant.description",
               "options": [
                 {
                   "flags": "--root",
-                  "descriptionKey": "commands.repo.permission.grant.rootOption",
+                  "descriptionKey": "commands.repo.privilege.grant.rootOption",
                   "mandatory": false,
                   "defaultValue": null
                 },
                 {
                   "flags": "--path <path>",
-                  "descriptionKey": "commands.repo.permission.grant.pathOption",
+                  "descriptionKey": "commands.repo.privilege.grant.pathOption",
                   "mandatory": false,
                   "defaultValue": null
                 },
@@ -4980,17 +5386,17 @@
             },
             {
               "name": "revoke",
-              "descriptionKey": "commands.repo.permission.revoke.description",
+              "descriptionKey": "commands.repo.privilege.revoke.description",
               "options": [
                 {
                   "flags": "--root",
-                  "descriptionKey": "commands.repo.permission.revoke.rootOption",
+                  "descriptionKey": "commands.repo.privilege.revoke.rootOption",
                   "mandatory": false,
                   "defaultValue": null
                 },
                 {
                   "flags": "--path <path>",
-                  "descriptionKey": "commands.repo.permission.revoke.pathOption",
+                  "descriptionKey": "commands.repo.privilege.revoke.pathOption",
                   "mandatory": false,
                   "defaultValue": null
                 },
@@ -5013,7 +5419,7 @@
             },
             {
               "name": "show",
-              "descriptionKey": "commands.repo.permission.show.description",
+              "descriptionKey": "commands.repo.privilege.show.description",
               "options": [
                 {
                   "flags": "--debug",
@@ -5033,6 +5439,116 @@
               "subcommands": []
             }
           ]
+        },
+        {
+          "name": "freeze",
+          "descriptionKey": "commands.repo.freeze.description",
+          "options": [
+            {
+              "flags": "--maintenance-page",
+              "descriptionKey": "commands.repo.freeze.maintenancePageOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--max <duration>",
+              "descriptionKey": "commands.repo.freeze.maxOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--debug",
+              "descriptionKey": "options.debug",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "ref",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "thaw",
+          "descriptionKey": "commands.repo.thaw.description",
+          "options": [
+            {
+              "flags": "--debug",
+              "descriptionKey": "options.debug",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "ref",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "route",
+          "descriptionKey": "commands.repo.route.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": [
+            {
+              "name": "switch",
+              "descriptionKey": "commands.repo.route.switch.description",
+              "options": [
+                {
+                  "flags": "--to <fork>",
+                  "descriptionKey": "commands.repo.route.switch.toOption",
+                  "mandatory": true,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--debug",
+                  "descriptionKey": "options.debug",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "parent",
+                  "required": true,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "reset",
+              "descriptionKey": "commands.repo.route.reset.description",
+              "options": [
+                {
+                  "flags": "--debug",
+                  "descriptionKey": "options.debug",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "parent",
+                  "required": true,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            }
+          ]
         }
       ]
     },
@@ -5044,7 +5560,7 @@
       "subcommands": [
         {
           "name": "init",
-          "descriptionKey": "commands.config.init.description",
+          "descriptionKey": "commands.config.init.descriptionShort",
           "options": [
             {
               "flags": "--ssh-key <path>",
@@ -5061,6 +5577,12 @@
             {
               "flags": "--master-password <password>",
               "descriptionKey": "commands.config.init.optionMasterPassword",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--master-password-file <path>",
+              "descriptionKey": "commands.config.init.optionMasterPasswordFile",
               "mandatory": false,
               "defaultValue": null
             },
@@ -5083,14 +5605,14 @@
         },
         {
           "name": "list",
-          "descriptionKey": "commands.config.list.description",
+          "descriptionKey": "commands.config.list.descriptionShort",
           "options": [],
           "arguments": [],
           "subcommands": []
         },
         {
           "name": "show",
-          "descriptionKey": "commands.config.show.description",
+          "descriptionKey": "commands.config.show.descriptionShort",
           "options": [
             {
               "flags": "--reveal",
@@ -5104,14 +5626,135 @@
         },
         {
           "name": "current",
-          "descriptionKey": "commands.config.current.description",
+          "descriptionKey": "commands.config.current.descriptionShort",
           "options": [],
           "arguments": [],
           "subcommands": []
         },
         {
+          "name": "master-password",
+          "descriptionKey": "commands.config.masterPassword.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": [
+            {
+              "name": "set",
+              "descriptionKey": "commands.config.masterPassword.set.descriptionShort",
+              "options": [
+                {
+                  "flags": "--password-file <path>",
+                  "descriptionKey": "commands.config.masterPassword.optionPasswordFile",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "name",
+                  "required": false,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "change",
+              "descriptionKey": "commands.config.masterPassword.change.descriptionShort",
+              "options": [
+                {
+                  "flags": "--password-file <path>",
+                  "descriptionKey": "commands.config.masterPassword.optionPasswordFile",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "name",
+                  "required": false,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "remove",
+              "descriptionKey": "commands.config.masterPassword.remove.descriptionShort",
+              "options": [
+                {
+                  "flags": "--yes",
+                  "descriptionKey": "options.yes",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "name",
+                  "required": false,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            }
+          ]
+        },
+        {
+          "name": "seal",
+          "descriptionKey": "commands.config.seal.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": [
+            {
+              "name": "status",
+              "descriptionKey": "commands.config.seal.status.descriptionShort",
+              "options": [],
+              "arguments": [
+                {
+                  "name": "name",
+                  "required": false,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "on",
+              "descriptionKey": "commands.config.seal.on.descriptionShort",
+              "options": [],
+              "arguments": [
+                {
+                  "name": "name",
+                  "required": false,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "off",
+              "descriptionKey": "commands.config.seal.off.descriptionShort",
+              "options": [],
+              "arguments": [
+                {
+                  "name": "name",
+                  "required": false,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            }
+          ]
+        },
+        {
           "name": "delete",
-          "descriptionKey": "commands.config.delete.description",
+          "descriptionKey": "commands.config.delete.descriptionShort",
           "options": [],
           "arguments": [
             {
@@ -5125,7 +5768,7 @@
         },
         {
           "name": "set",
-          "descriptionKey": "commands.config.set.description",
+          "descriptionKey": "commands.config.set.descriptionShort",
           "options": [],
           "arguments": [
             {
@@ -5145,7 +5788,7 @@
         },
         {
           "name": "clear",
-          "descriptionKey": "commands.config.clear.description",
+          "descriptionKey": "commands.config.clear.descriptionShort",
           "options": [],
           "arguments": [
             {
@@ -5159,7 +5802,7 @@
         },
         {
           "name": "recover",
-          "descriptionKey": "commands.config.recover.description",
+          "descriptionKey": "commands.config.recover.descriptionShort",
           "options": [
             {
               "flags": "-y, --yes",
@@ -5223,12 +5866,6 @@
               "descriptionKey": "commands.config.prune.goneMachineReposOption",
               "mandatory": false,
               "defaultValue": null
-            },
-            {
-              "flags": "--grace-days <days>",
-              "descriptionKey": "commands.config.prune.graceDaysOption",
-              "mandatory": false,
-              "defaultValue": null
             }
           ],
           "arguments": [],
@@ -5261,20 +5898,6 @@
           "subcommands": []
         },
         {
-          "name": "rotate-cek",
-          "descriptionKey": "commands.config.rotateCek.description",
-          "options": [
-            {
-              "flags": "--api-url <url>",
-              "descriptionKey": "options.serverUrl",
-              "mandatory": false,
-              "defaultValue": null
-            }
-          ],
-          "arguments": [],
-          "subcommands": []
-        },
-        {
           "name": "ssh",
           "descriptionKey": "commands.config.ssh.description",
           "options": [],
@@ -5282,18 +5905,12 @@
           "subcommands": [
             {
               "name": "set",
-              "descriptionKey": "commands.config.ssh.set.description",
+              "descriptionKey": "commands.config.ssh.set.descriptionShort",
               "options": [
                 {
                   "flags": "--key <path>",
                   "descriptionKey": "commands.config.ssh.set.optionKey",
                   "mandatory": true,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--embed",
-                  "descriptionKey": "commands.config.ssh.set.optionEmbed",
-                  "mandatory": false,
                   "defaultValue": null
                 }
               ],
@@ -5302,14 +5919,14 @@
             },
             {
               "name": "show",
-              "descriptionKey": "commands.config.ssh.show.description",
+              "descriptionKey": "commands.config.ssh.show.descriptionShort",
               "options": [],
               "arguments": [],
               "subcommands": []
             },
             {
               "name": "remove",
-              "descriptionKey": "commands.config.ssh.remove.description",
+              "descriptionKey": "commands.config.ssh.remove.descriptionShort",
               "options": [],
               "arguments": [],
               "subcommands": []
@@ -5369,7 +5986,7 @@
             },
             {
               "name": "remove",
-              "descriptionKey": "commands.config.access.remove.description",
+              "descriptionKey": "commands.config.access.remove.descriptionShort",
               "options": [],
               "arguments": [
                 {
@@ -5415,144 +6032,7 @@
             },
             {
               "name": "list",
-              "descriptionKey": "commands.config.access.list.description",
-              "options": [],
-              "arguments": [],
-              "subcommands": []
-            }
-          ]
-        },
-        {
-          "name": "remote",
-          "descriptionKey": "commands.config.remote.description",
-          "options": [],
-          "arguments": [],
-          "subcommands": [
-            {
-              "name": "enable",
-              "descriptionKey": "commands.config.remote.enable.description",
-              "options": [
-                {
-                  "flags": "--master-password",
-                  "descriptionKey": "commands.config.remote.enable.optionMasterPassword",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--master-password-stdin",
-                  "descriptionKey": "commands.config.remote.enable.optionMasterPasswordStdin",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--api-url <url>",
-                  "descriptionKey": "options.serverUrl",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--force",
-                  "descriptionKey": "commands.config.remote.enable.optionForce",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "--config-id <id>",
-                  "descriptionKey": "commands.config.remote.enable.optionConfigId",
-                  "mandatory": false,
-                  "defaultValue": null
-                }
-              ],
-              "arguments": [],
-              "subcommands": []
-            },
-            {
-              "name": "disable",
-              "descriptionKey": "commands.config.remote.disable.description",
-              "options": [
-                {
-                  "flags": "--local",
-                  "descriptionKey": "commands.config.remote.disable.optionLocal",
-                  "mandatory": false,
-                  "defaultValue": null
-                },
-                {
-                  "flags": "-y, --yes",
-                  "descriptionKey": "options.yes",
-                  "mandatory": false,
-                  "defaultValue": null
-                }
-              ],
-              "arguments": [],
-              "subcommands": []
-            },
-            {
-              "name": "status",
-              "descriptionKey": "commands.config.remote.status.description",
-              "options": [],
-              "arguments": [],
-              "subcommands": []
-            },
-            {
-              "name": "versions",
-              "descriptionKey": "commands.config.remote.versions.description",
-              "options": [
-                {
-                  "flags": "--explain",
-                  "descriptionKey": "commands.config.remote.versions.optionExplain",
-                  "mandatory": false,
-                  "defaultValue": null
-                }
-              ],
-              "arguments": [],
-              "subcommands": []
-            },
-            {
-              "name": "restore",
-              "descriptionKey": "commands.config.remote.restore.description",
-              "options": [
-                {
-                  "flags": "-y, --yes",
-                  "descriptionKey": "options.yes",
-                  "mandatory": false,
-                  "defaultValue": null
-                }
-              ],
-              "arguments": [
-                {
-                  "name": "version",
-                  "required": true,
-                  "variadic": false,
-                  "defaultValue": null
-                }
-              ],
-              "subcommands": []
-            },
-            {
-              "name": "master-password",
-              "descriptionKey": "commands.config.remote.masterPassword.description",
-              "options": [],
-              "arguments": [],
-              "subcommands": [
-                {
-                  "name": "change",
-                  "descriptionKey": "commands.config.remote.masterPassword.change.description",
-                  "options": [
-                    {
-                      "flags": "--new-master-password-stdin",
-                      "descriptionKey": "commands.config.remote.masterPassword.change.optionNewMasterPasswordStdin",
-                      "mandatory": false,
-                      "defaultValue": null
-                    }
-                  ],
-                  "arguments": [],
-                  "subcommands": []
-                }
-              ]
-            },
-            {
-              "name": "refresh",
-              "descriptionKey": "commands.config.remote.refresh.description",
+              "descriptionKey": "commands.config.access.list.descriptionShort",
               "options": [],
               "arguments": [],
               "subcommands": []
@@ -5629,7 +6109,7 @@
                 },
                 {
                   "flags": "--current <value>",
-                  "descriptionKey": "commands.config.field.unset.optionCurrent",
+                  "descriptionKey": "commands.config.field.set.optionCurrent",
                   "mandatory": false,
                   "defaultValue": null
                 }
@@ -5690,6 +6170,12 @@
               "defaultValue": null
             },
             {
+              "flags": "--redacted",
+              "descriptionKey": "commands.config.edit.optionRedacted",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--apply <file>",
               "descriptionKey": "commands.config.edit.optionApply",
               "mandatory": false,
@@ -5719,7 +6205,7 @@
           "subcommands": [
             {
               "name": "log",
-              "descriptionKey": "commands.config.audit.log.description",
+              "descriptionKey": "commands.config.audit.log.descriptionShort",
               "options": [
                 {
                   "flags": "--since <spec>",
@@ -5745,14 +6231,14 @@
             },
             {
               "name": "tail",
-              "descriptionKey": "commands.config.audit.tail.description",
+              "descriptionKey": "commands.config.audit.tail.descriptionShort",
               "options": [],
               "arguments": [],
               "subcommands": []
             },
             {
               "name": "verify",
-              "descriptionKey": "commands.config.audit.verify.description",
+              "descriptionKey": "commands.config.audit.verify.descriptionShort",
               "options": [],
               "arguments": [],
               "subcommands": []
@@ -5795,6 +6281,141 @@
       ]
     },
     {
+      "name": "vault",
+      "descriptionKey": "commands.vault.description",
+      "options": [],
+      "arguments": [],
+      "subcommands": [
+        {
+          "name": "enable",
+          "descriptionKey": "commands.vault.enable.description",
+          "options": [
+            {
+              "flags": "--machine-secret <id>",
+              "descriptionKey": "commands.vault.enable.optionMachineSecret",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--api-url <url>",
+              "descriptionKey": "options.serverUrl",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--force",
+              "descriptionKey": "commands.vault.enable.optionForce",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--reseal",
+              "descriptionKey": "commands.vault.enable.optionReseal",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--config-id <id>",
+              "descriptionKey": "commands.vault.enable.optionConfigId",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--name <name>",
+              "descriptionKey": "commands.vault.enable.optionName",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
+          "name": "disable",
+          "descriptionKey": "commands.vault.disable.description",
+          "options": [
+            {
+              "flags": "--local",
+              "descriptionKey": "commands.vault.disable.optionLocal",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "-y, --yes",
+              "descriptionKey": "options.yes",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
+          "name": "status",
+          "descriptionKey": "commands.vault.status.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
+          "name": "versions",
+          "descriptionKey": "commands.vault.versions.description",
+          "options": [
+            {
+              "flags": "--explain",
+              "descriptionKey": "commands.vault.versions.optionExplain",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
+          "name": "restore",
+          "descriptionKey": "commands.vault.restore.description",
+          "options": [
+            {
+              "flags": "-y, --yes",
+              "descriptionKey": "options.yes",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "version",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "refresh",
+          "descriptionKey": "commands.vault.refresh.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
+          "name": "rotate-key",
+          "descriptionKey": "commands.vault.rotateKey.description",
+          "options": [
+            {
+              "flags": "--api-url <url>",
+              "descriptionKey": "options.serverUrl",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [],
+          "subcommands": []
+        }
+      ]
+    },
+    {
       "name": "doctor",
       "descriptionKey": "commands.doctor.description",
       "options": [],
@@ -5802,32 +6423,40 @@
       "subcommands": []
     },
     {
-      "name": "credits",
-      "descriptionKey": "commands.credits.description",
-      "options": [
-        {
-          "flags": "--licenses",
-          "descriptionKey": "options.licenses",
-          "mandatory": false,
-          "defaultValue": null
-        }
-      ],
-      "arguments": [],
-      "subcommands": []
-    },
-    {
       "name": "legal",
-      "descriptionKey": "commands.legal.description",
-      "options": [
-        {
-          "flags": "--json",
-          "descriptionKey": "options.json",
-          "mandatory": false,
-          "defaultValue": null
-        }
-      ],
+      "descriptionKey": "commands.legal.groupDescription",
+      "options": [],
       "arguments": [],
-      "subcommands": []
+      "subcommands": [
+        {
+          "name": "terms",
+          "descriptionKey": "commands.legal.description",
+          "options": [
+            {
+              "flags": "--json",
+              "descriptionKey": "options.json",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
+          "name": "credits",
+          "descriptionKey": "commands.credits.description",
+          "options": [
+            {
+              "flags": "--licenses",
+              "descriptionKey": "options.licenses",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [],
+          "subcommands": []
+        }
+      ]
     },
     {
       "name": "feedback",
@@ -5904,6 +6533,277 @@
       ]
     },
     {
+      "name": "incident",
+      "descriptionKey": "commands.incident.description",
+      "options": [],
+      "arguments": [],
+      "subcommands": [
+        {
+          "name": "status",
+          "descriptionKey": "commands.incident.status.description",
+          "options": [],
+          "arguments": [
+            {
+              "name": "id",
+              "required": false,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "declare",
+          "descriptionKey": "commands.incident.declare.description",
+          "options": [
+            {
+              "flags": "--since <when>",
+              "descriptionKey": "commands.repo.rowsSinceOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--until <when>",
+              "descriptionKey": "commands.repo.rowsUntilOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--aware-at <when>",
+              "descriptionKey": "commands.incident.declare.awareAtOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--resume <id>",
+              "descriptionKey": "commands.incident.declare.resumeOption",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "ref",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "close",
+          "descriptionKey": "commands.incident.close.description",
+          "options": [],
+          "arguments": [
+            {
+              "name": "id",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "export",
+          "descriptionKey": "commands.incident.export.description",
+          "options": [
+            {
+              "flags": "--out <dir>",
+              "descriptionKey": "commands.incident.export.outOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--stage <stage>",
+              "descriptionKey": "commands.incident.export.stageOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--format <format>",
+              "descriptionKey": "commands.incident.export.formatOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--force",
+              "descriptionKey": "options.forceOutput",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "id",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        }
+      ]
+    },
+    {
+      "name": "forensics",
+      "descriptionKey": "commands.forensics.description",
+      "options": [],
+      "arguments": [],
+      "subcommands": [
+        {
+          "name": "verify",
+          "descriptionKey": "commands.forensics.verify.description",
+          "options": [
+            {
+              "flags": "--dir <path>",
+              "descriptionKey": "commands.forensics.verify.dirOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--report <file>",
+              "descriptionKey": "commands.forensics.verify.reportOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--id <report-id>",
+              "descriptionKey": "commands.forensics.verify.idOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--since <when>",
+              "descriptionKey": "commands.forensics.verify.sinceOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--until <when>",
+              "descriptionKey": "commands.forensics.verify.untilOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--machine-key <machine=hex>",
+              "descriptionKey": "commands.forensics.verify.machineKeyOption",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
+          "name": "level",
+          "descriptionKey": "commands.forensics.level.description",
+          "options": [],
+          "arguments": [
+            {
+              "name": "ref",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            },
+            {
+              "name": "level",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        }
+      ]
+    },
+    {
+      "name": "advisory",
+      "descriptionKey": "commands.advisory.description",
+      "options": [],
+      "arguments": [],
+      "subcommands": [
+        {
+          "name": "list",
+          "descriptionKey": "commands.advisory.list.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
+          "name": "show",
+          "descriptionKey": "commands.advisory.show.description",
+          "options": [],
+          "arguments": [
+            {
+              "name": "advisory-id",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "check",
+          "descriptionKey": "commands.advisory.check.description",
+          "options": [],
+          "arguments": [
+            {
+              "name": "advisory-id",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            },
+            {
+              "name": "repo-ref",
+              "required": false,
+              "variadic": true,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "import",
+          "descriptionKey": "commands.advisory.import.description",
+          "options": [],
+          "arguments": [
+            {
+              "name": "file",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        }
+      ]
+    },
+    {
+      "name": "stack",
+      "descriptionKey": "commands.stack.description",
+      "options": [],
+      "arguments": [],
+      "subcommands": [
+        {
+          "name": "propose",
+          "descriptionKey": "commands.stack.propose.description",
+          "options": [],
+          "arguments": [
+            {
+              "name": "repo-ref",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        }
+      ]
+    },
+    {
       "name": "version",
       "descriptionKey": "commands.version.description",
       "options": [
@@ -5915,6 +6815,56 @@
         }
       ],
       "arguments": [],
+      "subcommands": []
+    },
+    {
+      "name": "telemetry",
+      "descriptionKey": "commands.telemetry.description",
+      "options": [],
+      "arguments": [],
+      "subcommands": [
+        {
+          "name": "off",
+          "descriptionKey": "commands.telemetry.off.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
+          "name": "on",
+          "descriptionKey": "commands.telemetry.on.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
+          "name": "status",
+          "descriptionKey": "commands.telemetry.status.description",
+          "options": [
+            {
+              "flags": "--json",
+              "descriptionKey": "options.json",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [],
+          "subcommands": []
+        }
+      ]
+    },
+    {
+      "name": "completion",
+      "descriptionKey": "commands.completion.description",
+      "options": [],
+      "arguments": [
+        {
+          "name": "shell",
+          "required": true,
+          "variadic": false,
+          "defaultValue": null
+        }
+      ],
       "subcommands": []
     },
     {
@@ -6020,6 +6970,12 @@
             {
               "flags": "--control-ds-pool <pool>",
               "descriptionKey": "commands.cluster.create.controlDsPoolOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--embedded-registry",
+              "descriptionKey": "commands.cluster.create.embeddedRegistryOption",
               "mandatory": false,
               "defaultValue": null
             },
@@ -6178,7 +7134,7 @@
           "descriptionKey": "commands.cluster.migrate.description",
           "options": [
             {
-              "flags": "--to <dest-cluster>",
+              "flags": "--to <machine>",
               "descriptionKey": "commands.cluster.migrate.toOption",
               "mandatory": true,
               "defaultValue": null
@@ -6366,12 +7322,6 @@
               "descriptionKey": "options.external",
               "mandatory": false,
               "defaultValue": null
-            },
-            {
-              "flags": "--reset-home",
-              "descriptionKey": "options.resetHome",
-              "mandatory": false,
-              "defaultValue": null
             }
           ],
           "arguments": [
@@ -6475,7 +7425,7 @@
           "subcommands": [
             {
               "name": "status",
-              "descriptionKey": "commands.vscode.serve.status.description",
+              "descriptionKey": "commands.vscode.serve.status.descriptionShort",
               "options": [
                 {
                   "flags": "--server-provider <id>",
@@ -6496,7 +7446,7 @@
             },
             {
               "name": "stop",
-              "descriptionKey": "commands.vscode.serve.stop.description",
+              "descriptionKey": "commands.vscode.serve.stop.descriptionShort",
               "options": [
                 {
                   "flags": "--server-provider <id>",
@@ -6518,15 +7468,69 @@
           ]
         },
         {
+          "name": "expose",
+          "descriptionKey": "commands.vscode.expose.description",
+          "options": [
+            {
+              "flags": "--debug",
+              "descriptionKey": "options.debug",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--skip-router-restart",
+              "descriptionKey": "options.skipRouterRestart",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "ref",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "unexpose",
+          "descriptionKey": "commands.vscode.unexpose.description",
+          "options": [
+            {
+              "flags": "--debug",
+              "descriptionKey": "options.debug",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--skip-router-restart",
+              "descriptionKey": "options.skipRouterRestart",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "ref",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
           "name": "list",
-          "descriptionKey": "commands.vscode.list.description",
+          "descriptionKey": "commands.vscode.list.descriptionShort",
           "options": [],
           "arguments": [],
           "subcommands": []
         },
         {
           "name": "cleanup",
-          "descriptionKey": "commands.vscode.cleanup.description",
+          "descriptionKey": "commands.vscode.cleanup.descriptionShort",
           "options": [
             {
               "flags": "--all",
@@ -6546,7 +7550,7 @@
         },
         {
           "name": "check",
-          "descriptionKey": "commands.vscode.check.description",
+          "descriptionKey": "commands.vscode.check.descriptionShort",
           "options": [
             {
               "flags": "--insiders",
@@ -6635,6 +7639,56 @@
       "subcommands": []
     },
     {
+      "name": "preview",
+      "descriptionKey": "commands.preview.description",
+      "options": [],
+      "arguments": [],
+      "subcommands": [
+        {
+          "name": "use",
+          "descriptionKey": "commands.preview.use.description",
+          "options": [
+            {
+              "flags": "--accept-format-change",
+              "descriptionKey": "commands.preview.use.acceptFormatChange",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "name",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "leave",
+          "descriptionKey": "commands.preview.leave.description",
+          "options": [
+            {
+              "flags": "--machine <name>",
+              "descriptionKey": "commands.preview.leave.machine",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
+          "name": "status",
+          "descriptionKey": "commands.preview.status.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": []
+        }
+      ]
+    },
+    {
       "name": "ops",
       "descriptionKey": "commands.ops.description",
       "options": [],
@@ -6642,7 +7696,7 @@
       "subcommands": [
         {
           "name": "up",
-          "descriptionKey": "commands.ops.up.description",
+          "descriptionKey": "commands.ops.up.descriptionShort",
           "options": [
             {
               "flags": "--force",
@@ -6687,6 +7741,24 @@
               "defaultValue": null
             },
             {
+              "flags": "--windows <ids>",
+              "descriptionKey": "options.opsWindows",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--discard-snapshots <vms>",
+              "descriptionKey": "options.opsDiscardSnapshots",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--discard-disks <vms>",
+              "descriptionKey": "options.opsDiscardDisks",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--debug",
               "descriptionKey": "options.debug",
               "mandatory": false,
@@ -6698,11 +7770,17 @@
         },
         {
           "name": "down",
-          "descriptionKey": "commands.ops.down.description",
+          "descriptionKey": "commands.ops.down.descriptionShort",
           "options": [
             {
               "flags": "--backend <backend>",
               "descriptionKey": "options.opsBackend",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--discard-snapshots <vms>",
+              "descriptionKey": "options.opsDiscardSnapshots",
               "mandatory": false,
               "defaultValue": null
             },
@@ -6718,7 +7796,7 @@
         },
         {
           "name": "status",
-          "descriptionKey": "commands.ops.status.description",
+          "descriptionKey": "commands.ops.status.descriptionShort",
           "options": [
             {
               "flags": "--backend <backend>",
@@ -6732,7 +7810,7 @@
         },
         {
           "name": "ssh",
-          "descriptionKey": "commands.ops.ssh.description",
+          "descriptionKey": "commands.ops.ssh.descriptionShort",
           "options": [
             {
               "flags": "--vm-id <id>",
@@ -6764,7 +7842,7 @@
         },
         {
           "name": "setup",
-          "descriptionKey": "commands.ops.setup.description",
+          "descriptionKey": "commands.ops.setup.descriptionShort",
           "options": [
             {
               "flags": "--debug",
@@ -6778,7 +7856,7 @@
         },
         {
           "name": "check",
-          "descriptionKey": "commands.ops.check.description",
+          "descriptionKey": "commands.ops.check.descriptionShort",
           "options": [],
           "arguments": [],
           "subcommands": []
@@ -7112,6 +8190,12 @@
               "defaultValue": null
             },
             {
+              "flags": "--forget-record",
+              "descriptionKey": "commands.datastore.delete.forgetOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--debug",
               "descriptionKey": "options.debug",
               "mandatory": false,
@@ -7131,30 +8215,42 @@
       ]
     },
     {
-      "name": "subscription",
-      "descriptionKey": "commands.subscription.description",
+      "name": "auth",
+      "descriptionKey": "commands.auth.description",
       "options": [],
       "arguments": [],
       "subcommands": [
         {
           "name": "login",
-          "descriptionKey": "commands.subscription.login.description",
+          "descriptionKey": "commands.auth.login.description",
           "options": [
             {
-              "flags": "-t, --token <token>",
+              "flags": "-t, --token <source>",
               "descriptionKey": "options.apiToken",
               "mandatory": false,
               "defaultValue": null
             },
             {
+              "flags": "--token-env <var>",
+              "descriptionKey": "commands.auth.login.optionTokenEnv",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--password-stdin",
-              "descriptionKey": "commands.subscription.login.optionPasswordStdin",
+              "descriptionKey": "commands.auth.login.optionPasswordStdin",
               "mandatory": false,
               "defaultValue": null
             },
             {
               "flags": "--server <url>",
               "descriptionKey": "options.serverUrl",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--org <id>",
+              "descriptionKey": "commands.auth.login.optionOrg",
               "mandatory": false,
               "defaultValue": null
             }
@@ -7164,11 +8260,11 @@
         },
         {
           "name": "register",
-          "descriptionKey": "commands.subscription.register.description",
+          "descriptionKey": "commands.auth.register.description",
           "options": [
             {
               "flags": "--email <address>",
-              "descriptionKey": "commands.subscription.register.optionEmail",
+              "descriptionKey": "commands.auth.register.optionEmail",
               "mandatory": true,
               "defaultValue": null
             },
@@ -7184,18 +8280,18 @@
         },
         {
           "name": "logout",
-          "descriptionKey": "commands.subscription.logout.description",
+          "descriptionKey": "commands.auth.logout.description",
           "options": [],
           "arguments": [],
           "subcommands": []
         },
         {
-          "name": "proxy-token",
-          "descriptionKey": "commands.subscription.proxyToken.description",
+          "name": "token",
+          "descriptionKey": "commands.auth.token.description",
           "options": [
             {
               "flags": "--json",
-              "descriptionKey": "commands.subscription.proxyToken.jsonOption",
+              "descriptionKey": "commands.auth.token.jsonOption",
               "mandatory": false,
               "defaultValue": null
             }
@@ -7205,7 +8301,22 @@
         },
         {
           "name": "status",
-          "descriptionKey": "commands.subscription.status.description",
+          "descriptionKey": "commands.auth.status.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": []
+        }
+      ]
+    },
+    {
+      "name": "plan",
+      "descriptionKey": "commands.plan.description",
+      "options": [],
+      "arguments": [],
+      "subcommands": [
+        {
+          "name": "status",
+          "descriptionKey": "commands.plan.status.description",
           "options": [
             {
               "flags": "-m, --machine <name>",
@@ -7215,7 +8326,7 @@
             },
             {
               "flags": "--all",
-              "descriptionKey": "commands.subscription.status.optionAll",
+              "descriptionKey": "commands.plan.status.optionAll",
               "mandatory": false,
               "defaultValue": null
             }
@@ -7224,50 +8335,95 @@
           "subcommands": []
         },
         {
-          "name": "notices",
-          "descriptionKey": "commands.subscription.notices.description",
-          "options": [
-            {
-              "flags": "--all",
-              "descriptionKey": "commands.subscription.notices.optionAll",
-              "mandatory": false,
-              "defaultValue": null
-            },
-            {
-              "flags": "--unread",
-              "descriptionKey": "commands.subscription.notices.optionUnread",
-              "mandatory": false,
-              "defaultValue": null
-            },
-            {
-              "flags": "--mark-read",
-              "descriptionKey": "commands.subscription.notices.optionMarkRead",
-              "mandatory": false,
-              "defaultValue": null
-            }
-          ],
+          "name": "machines",
+          "descriptionKey": "commands.plan.machines.description",
+          "options": [],
           "arguments": [],
-          "subcommands": []
+          "subcommands": [
+            {
+              "name": "list",
+              "descriptionKey": "commands.plan.machines.list.description",
+              "options": [],
+              "arguments": [],
+              "subcommands": []
+            },
+            {
+              "name": "remove",
+              "descriptionKey": "commands.plan.machines.remove.description",
+              "options": [
+                {
+                  "flags": "-y, --yes",
+                  "descriptionKey": "options.yes",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "machine",
+                  "required": true,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "undo",
+              "descriptionKey": "commands.plan.machines.undo.description",
+              "options": [],
+              "arguments": [
+                {
+                  "name": "machine",
+                  "required": true,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "extra",
+              "descriptionKey": "commands.plan.machines.extra.description",
+              "options": [
+                {
+                  "flags": "--off",
+                  "descriptionKey": "commands.plan.machines.extra.optionOff",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "machine",
+                  "required": true,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            }
+          ]
         },
         {
           "name": "retire",
-          "descriptionKey": "commands.subscription.retire.description",
+          "descriptionKey": "commands.plan.retire.description",
           "options": [
             {
               "flags": "--force",
-              "descriptionKey": "commands.subscription.retire.optionForce",
+              "descriptionKey": "commands.plan.retire.optionForce",
               "mandatory": false,
               "defaultValue": null
             },
             {
               "flags": "--expired",
-              "descriptionKey": "commands.subscription.retire.optionExpired",
+              "descriptionKey": "commands.plan.retire.optionExpired",
               "mandatory": false,
               "defaultValue": null
             },
             {
-              "flags": "--dry-run",
-              "descriptionKey": "commands.subscription.retire.optionDryRun",
+              "flags": "--apply",
+              "descriptionKey": "commands.plan.retire.optionApply",
               "mandatory": false,
               "defaultValue": null
             }
@@ -7283,8 +8439,36 @@
           "subcommands": []
         },
         {
+          "name": "redeem",
+          "descriptionKey": "commands.plan.redeem.description",
+          "options": [],
+          "arguments": [
+            {
+              "name": "code",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "upgrade",
+          "descriptionKey": "commands.plan.upgrade.description",
+          "options": [
+            {
+              "flags": "--no-open",
+              "descriptionKey": "commands.plan.upgrade.optionNoOpen",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
           "name": "refresh",
-          "descriptionKey": "commands.subscription.refresh.description",
+          "descriptionKey": "commands.plan.refresh.description",
           "options": [
             {
               "flags": "-m, --machine <name>",
@@ -7300,7 +8484,7 @@
             },
             {
               "flags": "--adopt-origin",
-              "descriptionKey": "commands.subscription.refresh.adoptOrigin",
+              "descriptionKey": "commands.plan.refresh.adoptOrigin",
               "mandatory": false,
               "defaultValue": null
             }
@@ -7311,6 +8495,32 @@
       ]
     },
     {
+      "name": "notices",
+      "descriptionKey": "commands.notices.description",
+      "options": [
+        {
+          "flags": "--all",
+          "descriptionKey": "commands.subscription.notices.optionAll",
+          "mandatory": false,
+          "defaultValue": null
+        },
+        {
+          "flags": "--unread",
+          "descriptionKey": "commands.subscription.notices.optionUnread",
+          "mandatory": false,
+          "defaultValue": null
+        },
+        {
+          "flags": "--mark-read",
+          "descriptionKey": "commands.subscription.notices.optionMarkRead",
+          "mandatory": false,
+          "defaultValue": null
+        }
+      ],
+      "arguments": [],
+      "subcommands": []
+    },
+    {
       "name": "mcp",
       "descriptionKey": "commands.mcp.description",
       "options": [],
@@ -7318,7 +8528,7 @@
       "subcommands": [
         {
           "name": "serve",
-          "descriptionKey": "commands.mcp.serve.description",
+          "descriptionKey": "commands.mcp.serve.descriptionShort",
           "options": [
             {
               "flags": "--config <name>",
@@ -7352,13 +8562,37 @@
           "flags": "--host <host>",
           "descriptionKey": "commands.serve.optionHost",
           "mandatory": false,
-          "defaultValue": "0.0.0.0"
+          "defaultValue": null
+        },
+        {
+          "flags": "--tls-cert <path>",
+          "descriptionKey": "commands.serve.optionTlsCert",
+          "mandatory": false,
+          "defaultValue": null
+        },
+        {
+          "flags": "--tls-key <path>",
+          "descriptionKey": "commands.serve.optionTlsKey",
+          "mandatory": false,
+          "defaultValue": null
         },
         {
           "flags": "--mode <mode>",
           "descriptionKey": "commands.serve.optionMode",
           "mandatory": false,
           "defaultValue": "daemon"
+        },
+        {
+          "flags": "--machine-key-init",
+          "descriptionKey": "commands.serve.optionMachineKeyInit",
+          "mandatory": false,
+          "defaultValue": null
+        },
+        {
+          "flags": "--machine-key <key-id>",
+          "descriptionKey": "commands.serve.optionMachineKey",
+          "mandatory": false,
+          "defaultValue": null
         }
       ],
       "arguments": [],
@@ -7513,6 +8747,36 @@
               "defaultValue": null
             },
             {
+              "flags": "--signer <fingerprint>",
+              "descriptionKey": "commands.server.install.optionSigner",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--ai <choice>",
+              "descriptionKey": "commands.server.install.optionAi",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--ai-slots <n>",
+              "descriptionKey": "commands.server.install.optionAiSlots",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--ai-ctx <tokens>",
+              "descriptionKey": "commands.server.install.optionAiCtx",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--ai-kv <type>",
+              "descriptionKey": "commands.server.install.optionAiKv",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--bws-project <id>",
               "descriptionKey": "commands.server.install.optionBwsProject",
               "mandatory": false,
@@ -7543,7 +8807,7 @@
         },
         {
           "name": "status",
-          "descriptionKey": "commands.server.status.description",
+          "descriptionKey": "commands.server.status.descriptionShort",
           "options": [
             {
               "flags": "-m, --machine <name>",
@@ -7597,6 +8861,12 @@
               "defaultValue": null
             },
             {
+              "flags": "--signer <fingerprint>",
+              "descriptionKey": "commands.server.install.optionSigner",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--force",
               "descriptionKey": "commands.server.upgrade.optionForce",
               "mandatory": false,
@@ -7633,11 +8903,17 @@
         },
         {
           "name": "backup",
-          "descriptionKey": "commands.server.backup.description",
+          "descriptionKey": "commands.server.backup.descriptionShort",
           "options": [
             {
               "flags": "--out <file>",
               "descriptionKey": "commands.server.backup.optionOut",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--force",
+              "descriptionKey": "options.forceOutput",
               "mandatory": false,
               "defaultValue": null
             },
@@ -7665,40 +8941,47 @@
           "subcommands": []
         },
         {
-          "name": "licence",
-          "descriptionKey": "commands.server.licence.description",
-          "options": [
-            {
-              "flags": "--cert <file>",
-              "descriptionKey": "commands.server.install.optionCert",
-              "mandatory": false,
-              "defaultValue": null
-            },
-            {
-              "flags": "-m, --machine <name>",
-              "descriptionKey": "commands.server.optionMachine",
-              "mandatory": false,
-              "defaultValue": null
-            },
-            {
-              "flags": "--repo <name>",
-              "descriptionKey": "commands.server.optionRepo",
-              "mandatory": false,
-              "defaultValue": null
-            }
-          ],
-          "arguments": [
-            {
-              "name": "domain",
-              "required": true,
-              "variadic": false,
-              "defaultValue": null
-            }
-          ],
+          "name": "cert",
+          "descriptionKey": "commands.server.cert.description",
+          "options": [],
+          "arguments": [],
           "subcommands": [
             {
+              "name": "apply",
+              "descriptionKey": "commands.server.licence.descriptionShort",
+              "options": [
+                {
+                  "flags": "--cert <file>",
+                  "descriptionKey": "commands.server.install.optionCert",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "-m, --machine <name>",
+                  "descriptionKey": "commands.server.optionMachine",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--repo <name>",
+                  "descriptionKey": "commands.server.optionRepo",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "domain",
+                  "required": true,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            },
+            {
               "name": "mint",
-              "descriptionKey": "commands.server.licence.mint.description",
+              "descriptionKey": "commands.server.licence.mint.descriptionShort",
               "options": [
                 {
                   "flags": "--request <file>",
@@ -7710,6 +8993,12 @@
                   "flags": "--out <file>",
                   "descriptionKey": "commands.server.licence.mint.optionOut",
                   "mandatory": true,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--force",
+                  "descriptionKey": "options.forceOutput",
+                  "mandatory": false,
                   "defaultValue": null
                 }
               ],
@@ -7749,6 +9038,36 @@
             {
               "flags": "--with-cli <platforms>",
               "descriptionKey": "commands.server.bundle.optionWithCli",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--no-models",
+              "descriptionKey": "commands.server.bundle.optionNoModels",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--no-ai",
+              "descriptionKey": "commands.server.bundle.optionNoAi",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--ai-model <id:quant>",
+              "descriptionKey": "commands.server.bundle.optionAiModel",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--ai-for-vram <GB>",
+              "descriptionKey": "commands.server.bundle.optionAiForVram",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--force",
+              "descriptionKey": "options.forceOutput",
               "mandatory": false,
               "defaultValue": null
             }

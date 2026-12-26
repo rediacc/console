@@ -25,10 +25,7 @@ def run(gate, env: dict[str, str] | None = None) -> harness.RunResult:
     return harness.run([npx, "tsx", str(GATE)], cwd=paths.repo_root(), env=env)
 
 
-def test_real_tree_passes(gate):
-    result = run(gate)
-    gate.assert_exit(0, result, "the real tree must pass; every fetch is verified or allowlisted")
-    gate.log_pass("real tree passes")
+# THE REAL-TREE GREEN CASE `test_real_tree_passes` LEFT THIS FILE (PLAN-ciquick-cpu.md W16): `check:ci-unverified-downloads` (ci-quality.yml quality-security) runs this same `check-unverified-downloads.ts` over the real tree on every run, and exit 0 was this case's only assertion.
 
 
 def test_controls_run_every_invocation(gate):
@@ -57,7 +54,11 @@ def test_allowlist_is_load_bearing(gate, tmp_path):
     """An empty allowlist strips the four real exemptions, so the gate must go red on the tree's genuinely-unverifiable fetches. This is the vacuity guard: it proves the allowlist is doing work rather than the gate having nothing to find."""
     allow = tmp_path / "allow"
     allow.write_text("", encoding="utf-8")
-    result = run(gate, env={"UNVERIFIED_DOWNLOAD_ALLOWLIST": str(allow)})
+    # CI off for this run: GitHub's test job may not hold private/ai-lab (RESTRICTED in workflow_submodule_deps.py), and under CI its absence is a refusal of its own, tested below, which hid the finding asked for here.
+    result = run(
+        gate,
+        env={"UNVERIFIED_DOWNLOAD_ALLOWLIST": str(allow), "CI": "", "GITHUB_ACTIONS": ""},
+    )
     gate.assert_exit(
         1, result, "with an empty allowlist the tree's curl|bash fetches must be reported"
     )

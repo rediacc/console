@@ -1,99 +1,89 @@
 ---
-title: システム要件
-description: Rediaccを実行するためのシステム要件とサポートされているプラットフォーム。
-category: Guides
+title: "要件"
+description: "Rediaccを実行するための、対応するワークステーションとサーバーのプラットフォーム。"
+category: "Guides"
 tags:
   - getting-started
 subcategory: setup
 order: 0
 language: ja
-sourceHash: "6f8d0e423a4f4171"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "d5b45fda77dda0a1"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
-# システム要件
+# 要件
 
-ほとんどは標準的なLinuxサーバーのセットアップです。いくつかの詳細はRediaccの動作方法に固有なため、開始前に確認してください。
+関わるマシンは2種類です。`rdc` CLIを実行するワークステーションと、リポジトリをホストする1台以上のサーバーです。ワークステーションがSSHでサーバーを操作するため、双方の要件は異なります。
 
-## ワークステーション（コントロールプレーン）
+## ワークステーション
 
-`rdc` CLIはワークステーション上で動作し、SSH経由でリモートサーバーをオーケストレーションします。
+| プラットフォーム | 最小要件 |
+|----------|---------|
+| macOS | 12（Monterey）、IntelまたはApple Silicon |
+| Linux x86_64 | glibc 2.31以降（Ubuntu 20.04、Debian 11、Fedora 34以降） |
+| Windows | 10。PowerShellインストーラー経由 |
 
-| プラットフォーム | 最小バージョン | 備考 |
-|----------|----------------|-------|
-| macOS | 12 (Monterey)+ | IntelおよびApple Siliconに対応 |
-| Linux (x86_64) | 任意のモダンなディストリビューション | glibc 2.31+ (Ubuntu 20.04+, Debian 11+, Fedora 34+) |
-| Windows | 10+ | PowerShellインストーラーによるネイティブサポート |
+ワークステーションには、SSHキーペアと、各サーバーのSSHポート（既定は22）へのネットワークアクセスも必要です。Alpine 3.19以降とArch Linuxも、CLIはインストールできますが、サーバーにはできません。[インストール](/ja/docs/installation)を参照してください。
 
-**追加要件：**
-- SSHキーペア（例：`~/.ssh/id_ed25519` または `~/.ssh/id_rsa`）
-- SSHポート（デフォルト：22）でリモートサーバーへのネットワークアクセス
+## サーバー
 
-## リモートサーバー（データプレーン）
+サーバーは、Rediaccエージェントをrootとして実行します。エージェントは、各リポジトリを暗号化された状態に保ち、それぞれに分離された専用のDockerデーモンを用意します。どのツールがどこで動くかは、[CLIとサーバーエージェント](/ja/docs/cli-and-server-agent)を参照してください。
 
-`renet`バイナリはリモートサーバー上でroot権限で動作します。暗号化ディスクイメージ、隔離されたDockerデーモン、サービスオーケストレーションを管理します。
+### 対応するオペレーティングシステム
 
-どのツールを使うべきか迷う場合は、[rdc vs renet](/en/docs/rdc-vs-renet) を参照してください。簡単に言うと、通常の操作には `rdc` を使用し、高度なサーバーサイドのタスクにのみ `renet` を直接使用してください。
+5つのディストリビューションが、すべてのプルリクエストでテストされており、サポートされるのはこれらだけです。すべて`x86_64`で動作します。
 
-### サポートされているオペレーティングシステム
+| OS | バージョン | カーネル | 強制アクセス制御 |
+|----|---------|--------|--------------------------|
+| Ubuntu | 24.04 LTS（推奨） | 6.8 | AppArmor |
+| Debian | 13 | 6.12 | AppArmorが利用可能 |
+| Fedora | 43 | 6.12 | SELinux enforcing |
+| openSUSE Leap | 16.0 | 6.4以降 | AppArmor |
+| Oracle Linux | 10（UEKを使用） | UEK | SELinux enforcing |
 
-リモートサーバーは `renet` バイナリを実行し、リポジトリごとに暗号化・隔離されたDockerデーモンをホストします。以下の5つのディストリビューションは、すべてのプルリクエストでCI上のBridge Workersマトリックスによってテストされており、公式にサポートされている唯一のものです：
+Dockerがあるそのほかのsystemdディストリビューションでも動作する場合がありますが、予告なく、アップグレード時に壊れる可能性があります。
 
-| OS | バージョン | デフォルトカーネル | 備考 |
-|----|---------|----------------|-------|
-| Ubuntu | 24.04 LTS | 6.8 | 推奨。AppArmormがデフォルトで有効。 |
-| Debian | 13 (Trixie) | 6.12 | Debian 12も動作します（カーネル6.1以上が必要）。 |
-| Fedora | 43 | 6.12 | SELinuxがデフォルトでenforcing。 |
-| openSUSE Leap | 16.0 | 6.4+ | AppArmormがデフォルトで有効。 |
-| Oracle Linux | 10 | UEK 7+ | btrfsモジュールを保持するUEKを使用。SELinuxがデフォルトでenforcing。下記「なぜUEK？」を参照。 |
+Rediaccの暗号化ストレージには、標準のRHEL 10のカーネルに含まれていないカーネルのストレージモジュールが必要です。そのため、Rocky Linux 10、AlmaLinux 10、RHEL 10はサーバーにできません。Oracle Linux 10は、Unbreakable Enterprise Kernel（UEK）にそれが含まれているため、サーバーにできます。
 
-すべての行は `x86_64` です。`arm64` はビルドされますが、すべてのサーバーOSで継続的にテストされているわけではありません。特定のディストリビューションで必要な場合はIssueを開いてください。systemd、Dockerサポート、cryptsetupを備えた他のLinuxディストリビューションでも動作する可能性がありますが、公式にはサポートされておらず、アップグレード時に予告なく動作しなくなる場合があります。
+### Oracle Linux 10：Landlockを有効にする
 
-#### なぜUEK？（そしてなぜRocky 10 / ストックRHEL 10はサポートされないのか）
-
-Rediaccの暗号化ストレージバックエンドには、ツリー内の `btrfs` カーネルモジュールが必要です。**RHEL 10のストックカーネルにはそれが含まれていません**：`modprobe btrfs` は "Module btrfs not found" で失敗し、`dnf search btrfs` は何も返しません。Rocky Linux 10とAlmaLinux 10は同じカーネルを継承しているため、Rediaccサーバーとして動作させることができません。
-
-Oracle Linux 10はデフォルトで **Unbreakable Enterprise Kernel (UEK)** を使用しており、btrfsが組み込まれています。これがサポートリストに載っている唯一のRHEL互換ターゲットです。RHELファミリーのサーバーを使用しなければならない場合は、UEK付きのOracle Linux 10を使用してください。（この決定の根拠は `.github/workflows/ct-tests.yml` のCI Bridge Workersマトリックスにあります。）
-
-Oracle Linux 10 では、Landlock は UEK に組み込まれていますが、既定の起動時 LSM リストには含まれていません。リポジトリキーのシェルと転送には Landlock が必要なため、起動時に有効化して再起動してください。
+LandlockはUEKに組み込まれていますが、既定のブートリストには含まれておらず、リポジトリのシェルと転送に必要です。追加して、再起動します。
 
 ```bash
 sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),landlock"
 ```
 
-再起動後、`renet sandbox-exec --detect` が AVAILABLE を報告します。
+### セキュリティポリシー
 
-#### ワークステーション専用（CLIインストールターゲット）
+セットアップは、独自のSELinuxポリシーやAppArmorのプロファイルをインストールしません。リポジトリのコンテナーは、すべての対応OSで、ホストの既定のコンテナーポリシーのもとで動作します。唯一の例外は、チェックポイントとリストア用にラベルを付けたコンテナーで、AppArmorによる制限なしで動作します。より厳格なコンテナーの制限が必要なホストは、デプロイの前に設定する必要があります。セットアップ中の拒否については、[Rediaccのルール](/ja/docs/rules-of-rediacc)と[トラブルシューティング](/ja/docs/troubleshooting)を参照してください。
 
-`rdc` CLIはAlpine 3.19+（`gcompat`互換レイヤー付きのAPK、自動インストール）およびArch Linux（ローリング、pacman経由）にもクリーンにインストールできます。これらはクライアントサイドのインストールパスのみです（[インストール](/en/docs/installation)を参照）。`renet`サーバーターゲットとしてはサポートされていません。
+### アカウントとリソース
 
-### OSごとのセキュリティポリシー
+- `sudo`権限を持つユーザー。パスワードなしが望ましい
+- `~/.ssh/authorized_keys`にある、ワークステーションの公開鍵
+- 少なくとも20 GBの空きディスク。大きなワークロードには、さらに必要です
+- Dockerイメージをプルするためのインターネットアクセス、またはプライベートレジストリ
 
-リポジトリごとのDockerデーモンとリポジトリコンテナ自体は、すべてのサポート対象OSで**デフォルトのコンテナラベル**で実行されます。`rdc machine setup` はカスタムSELinuxポリシーやAppArmorプロファイルをインストールしません。OSごとの動作：
+### セットアップでインストールされるもの
 
-- **Ubuntu 24.04、openSUSE Leap 16.0**：AppArmormがデフォルトで有効です。デフォルトのdocker-containerプロファイルが適用されます。追加のセットアップは不要です。
-- **Fedora 43、Oracle Linux 10**：SELinuxがenforcing状態で実行されます。リポジトリごとのデーモンは、標準の `container_t` コンテキストでコンテナにラベルを付けます。カスタムSELinuxポリシーは不要です。
-- **CRIU**（チェックポイント/リストア）は、`apparmor=unconfined` でAppArmorプロファイルをバイパスする唯一のケースです。アップストリームCRIUのAppArmormサポートがまだ安定していないためです。[Rediaccのルール](/en/docs/rules-of-rediacc)のCRIUに関する注記を参照してください。
+`rdc machine setup`は、Docker、containerd、ディスク暗号化のツール、Rediaccエージェントをインストールします。手動でインストールする必要があるものはありません。`--offline`を指定した場合は、Dockerとそのツールが、すでに存在している必要があります。
 
-SELinux AVCの拒否またはAppArmorの拒否でセットアップステップが失敗した場合は、[トラブルシューティング](/en/docs/troubleshooting)の「ディストリビューション固有のセットアップの問題」を参照してください。
+**複数のマシン。** まずは1台のサーバーで十分です。それを超えて広げるには、最大4つの手順があり、どれも任意です。
 
-### サーバーの前提条件
+1. **1台のサーバー。** `rdc machine setup`は、サーバー自身のディスク上に、ローカルのデータストアを作成します。[データストア](/ja/docs/setup-datastore)を参照してください。
+2. **複数のサーバー。** `rdc repo push <repo> --to <machine>`は、リポジトリを別のサーバーへコピーし、`rdc repo migrate <repo> --to <machine>`は、短時間の停止だけで移します。[マシン間のコピー](/ja/docs/backup-restore-machine-copy)と[リポジトリを移行する](/ja/docs/repositories-migrate)を参照してください。
+3. **共有ストレージ。** 外部のCephクラスター上のデータストアは、データを多数のディスクとマシンに分散します。同時にデータストアを保持するのは1台のマシンで、`rdc datastore attach <datastore> --to <machine>`で別のマシンへ移せるため、故障したマシンのストレージを引き継げます(`--force`は、きれいに手放さなかった保持元を遮断します)。[Cephで共有ストレージを使う](/ja/docs/setup-datastore#use-ceph-for-shared-storage)を参照してください。
+4. **クラスター。** `rdc cluster create`は、Kubernetes(k3s)クラスターを構築します。ボリュームがCeph上にあれば、`rdc cluster fork`と`rdc cluster migrate`で、稼働中のクラスター全体を、同じCephストレージ上のほかのマシンへコピーまたは移動できます。[Kubernetes](/ja/docs/kubernetes)と[Kubernetesクラスター](/ja/docs/kubernetes-clusters)を参照してください。
 
-- `sudo`権限を持つユーザーアカウント（パスワードなしのsudo推奨）
-- `~/.ssh/authorized_keys`にSSH公開鍵が追加済みであること
-- 最低20 GBの空きディスク容量（ワークロードに応じてさらに必要）
-- Dockerイメージ取得のためのインターネットアクセス（またはプライベートレジストリ）
+クラスターの各ノードは1台のマシンとして数えます。[マシンとクラスター](/ja/docs/subscription-licensing-slots#clusters)を参照してください。
 
-### 自動インストール
+## ローカルの仮想マシン
 
-`rdc machine setup`コマンドは、リモートサーバーに以下をインストールします：
+`rdc ops`でデプロイをローカルでテストするには、LinuxのKVM、またはmacOSのQEMUが必要です。[実験的なVM](/ja/docs/experimental-vms)を参照してください。
 
-- **Docker** と **containerd**（コンテナランタイム）
-- **cryptsetup**（LUKS ディスク暗号化）
-- **renet** バイナリ（SFTP経由でアップロード）
+## 関連ページ
 
-これらを手動でインストールする必要はありません。
-
-## ローカル仮想マシン（オプション）
-
-`rdc ops` を使用してローカルでデプロイメントをテストする場合、ワークステーションに仮想化サポートが必要です：LinuxではKVM、macOSではQEMU。セットアップ手順とプラットフォームの詳細については、[実験的なVM](/en/docs/experimental-vms) ガイドを参照してください。
+- [インストール](/ja/docs/installation)
+- [マシンのセットアップ](/ja/docs/setup)
+- [クイックスタート](/ja/docs/quick-start)
+- [制限とクォータ](/ja/docs/limits)と[サブスクリプションとライセンス](/ja/docs/subscription-licensing)：プランごとのマシンの上限

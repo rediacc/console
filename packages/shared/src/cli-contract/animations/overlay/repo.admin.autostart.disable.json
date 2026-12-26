@@ -1,0 +1,73 @@
+{
+  "command": "repo admin autostart disable",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-admin-autostart-disable.steps.connect.title",
+      "detailKey": "console.animations.cmd.repo-admin-autostart-disable.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "erase-credential",
+      "titleKey": "console.animations.cmd.repo-admin-autostart-disable.steps.erase-credential.title",
+      "detailKey": "console.animations.cmd.repo-admin-autostart-disable.steps.erase-credential.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    },
+    {
+      "id": "remove-unit",
+      "titleKey": "console.animations.cmd.repo-admin-autostart-disable.steps.remove-unit.title",
+      "detailKey": "console.animations.cmd.repo-admin-autostart-disable.steps.remove-unit.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repository": {
+      "from": "args",
+      "path": "ref"
+    },
+    "machine": {
+      "from": "args",
+      "path": "--machine"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-admin-autostart-disable.badge.disabled",
+      "summaryKey": "console.animations.cmd.repo-admin-autostart-disable.end.succeeded",
+      "next": "repo list -m {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-admin-autostart-disable.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet emits no step_start/step_done for this verb (private/renet/cmd/renet), so the machine leg has only the executor renet_run timing and no real step keys",
+    "the unit is removed only when no repository keeps autostart, and renet reports neither the decision nor its outcome",
+    "removeAutostartService only logs a warning when systemctl or the unit file removal fails (private/renet/cmd/renet/repository_autostart.go:1261), so the run succeeds with the unit still installed",
+    "no error_code on a failed step, so the failure frame cannot name a cause",
+    "without a ref the verb runs repository_autostart_disable_all, which carries no per-repo events"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-extended.ts:307",
+      "packages/cli/src/commands/repo-extended.ts:324",
+      "private/renet/cmd/renet/repository_autostart.go:584",
+      "private/renet/cmd/renet/repository_autostart.go:618",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/command-kind-session.ts:46"
+    ]
+  }
+}

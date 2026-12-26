@@ -5,7 +5,7 @@ Sibling of `test_proxies_linux_packages.py`; see that file for why the two invoc
 ONE CASE DRIVES THE REAL `private/renet` (57 packages, ~12 s per side with a warm build cache -- was 60 before the fifth exclusion alternative). The rest use a SYNTHETIC module with no external dependencies, because the real one is 947 MB and because the interesting branches -- an empty candidate set, an exclusion that swallows everything, a package excluded on nothing but a
 `testutil.` mention -- cannot be produced by asking the real tree nicely.
 
-K=5 LEDGER: `.ci/shadow/w7p6-proxy-go-unit.observations.jsonl`, re-recorded
+K=5 LEDGER: the ledger (deleted in commit:936280cd35), re-recorded
 2026-09-10 after the fifth (`Getuid`) exclusion alternative landed -- a real gap this time, not only a documentation fix: `pkg/storage` (and the `os.Getuid()`-gated `pkg/repository`, `pkg/filesystem`) used to sit in the
 non-root subset and hard-fail under `CI=true`.
 """
@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import typing
 
 import pytest
@@ -38,6 +39,9 @@ FIXTURE_FILES = (
     TWIN_REL,
     ".ci/scripts/test/proxies/proxy-lib.sh",
     ".ci/rediacc_ci/__init__.py",
+    # the port's `__main__` block refuses an unknown argument through the shared parser first
+    ".ci/rediacc_ci/quality/__init__.py",
+    ".ci/rediacc_ci/quality/gate_args.py",
     ".ci/rediacc_ci/core/__init__.py",
     ".ci/rediacc_ci/core/proxyx.py",
     ".ci/rediacc_ci/proxies/__init__.py",
@@ -120,6 +124,48 @@ def build_fixture(
     return fixture
 
 
+# ONE BUILD CACHE PER SESSION (PLAN-ciquick-cpu.md W18). Each fixture used to carry its own `.gocache`, so every `go test` over a synthetic module rebuilt the standard library packages `testing` pulls in, once per side per case. The build cache is safe to share between concurrent `go` processes and holds compiled packages only: both sides run `go test -count=1`, so no
+# TEST RESULT is ever served from it, and the byte-for-byte comparison of the two sides cannot see the difference.
+_GOCACHE: dict[str, str] = {}
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _shared_gocache(tmp_path_factory: pytest.TempPathFactory) -> None:
+    # A cache directory kept under `.ci/cache` (ignored by git) outlives the session, so a second run starts warm; it holds compiled packages keyed by their content, which is what makes sharing it safe. A fresh checkout starts cold and the warm-up below pays once.
+    cache = ROOT / ".ci" / "cache" / "proxies-go-unit-gocache"
+    cache.mkdir(parents=True, exist_ok=True)
+    _GOCACHE["dir"] = str(cache)
+    _prewarm_gocache(tmp_path_factory.mktemp("gowarm"))
+
+
+def _prewarm_gocache(work: pathlib.Path) -> None:
+    """Compile the standard library packages `go test` pulls in ONCE, here, in the session's shared setup. Measured 2026-11-29: the first fixture case over a cold cache cost 18 s of CPU in `go test` (parallel compiles of `testing` and its dependencies), and the next ones 2 s; the cost belongs to the cache, not to whichever case ran first. A failed warm-up changes nothing: the cases then build for themselves."""
+    if shutil.which("go") is None:
+        return
+    (work / "go.mod").write_text("module warm\n\ngo 1.21\n", encoding="utf-8")
+    (work / "warm_test.go").write_text(
+        'package warm\n\nimport "testing"\n\nfunc TestWarm(t *testing.T) {}\n', encoding="utf-8"
+    )
+    env = {**os.environ, "GOCACHE": _GOCACHE["dir"], "GOFLAGS": "-mod=mod", "HOME": str(work)}
+    try:
+        subprocess.run(
+            ["go", "test", "-count=1", "./..."],
+            cwd=work,
+            env=env,
+            capture_output=True,
+            check=False,
+            timeout=600,
+        )
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        # A hung or unlaunchable warm-up is the same "changes nothing" as a failed one: the session autouse fixture must not error every case in the module. It is said once, so a go build that costs the full timeout on every session is not silent (review 0c6f1a63.1).
+        print("go cache warm-up abandoned: %s" % type(exc).__name__, file=sys.stderr)
+        return
+
+
+# On an agent's PATH `go` is the shim of `go_lease.py`, which prints a waiting line on stderr while no core token is free, and that line then differs from the recorded output. The run around this test already holds its cores, so the children say so and the shim takes this width without waiting.
+CORES_HELD = {"CI_CORE_LEASE_HELD": "1", "CI_RUNNER_CORES": "2"}
+
+
 def _env(fixture: pathlib.Path, path: str | None = None) -> dict[str, str]:
     home = fixture / ".home"
     home.mkdir(parents=True, exist_ok=True)
@@ -128,10 +174,11 @@ def _env(fixture: pathlib.Path, path: str | None = None) -> dict[str, str]:
         "HOME": str(home),
         "LC_ALL": "C",
         "LANG": "C",
-        "GOCACHE": str(fixture / ".gocache"),
+        "GOCACHE": _GOCACHE["dir"],
         "GOFLAGS": "-mod=mod",
         "PYTHONPATH": str(fixture / ".ci"),
         "PYTHONDONTWRITEBYTECODE": "1",
+        **CORES_HELD,
     }
 
 
@@ -225,6 +272,7 @@ def _real_tree_env() -> dict[str, str]:
         "LANG": "C",
         "PYTHONPATH": str(ROOT / ".ci"),
         "PYTHONDONTWRITEBYTECODE": "1",
+        **CORES_HELD,
     }
 
 
@@ -804,3 +852,28 @@ def test_the_real_tree_runs_the_chunk_store_tests() -> None:
     assert report
     assert "in the subset" in report[0]
     assert int(report[0].split(", ")[1].split()[0]) > 0
+
+
+def test_a_hung_warmup_changes_nothing(tmp_path, monkeypatch):
+    """Review 3a601865.1: `_prewarm_gocache` swallows a warm-up timeout, so the session fixture does not error every case."""
+
+    def hang(*_args, **_kwargs):
+        raise subprocess.TimeoutExpired(cmd="go", timeout=600)
+
+    monkeypatch.setattr(shutil, "which", lambda _name: "/usr/bin/go")
+    monkeypatch.setattr(subprocess, "run", hang)
+    monkeypatch.setitem(_GOCACHE, "dir", str(tmp_path / "cache"))
+    _prewarm_gocache(tmp_path)
+
+
+def test_an_unlaunchable_warmup_changes_nothing_and_says_so(tmp_path, monkeypatch, capsys):
+    """Review 0c6f1a63.2: the OSError arm of the warm-up's except tuple, and the note the abandoned warm-up prints."""
+
+    def missing(*_args, **_kwargs):
+        raise FileNotFoundError("go")
+
+    monkeypatch.setattr(shutil, "which", lambda _name: "/usr/bin/go")
+    monkeypatch.setattr(subprocess, "run", missing)
+    monkeypatch.setitem(_GOCACHE, "dir", str(tmp_path / "cache"))
+    _prewarm_gocache(tmp_path)
+    assert "go cache warm-up abandoned: FileNotFoundError" in capsys.readouterr().err

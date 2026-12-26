@@ -1,56 +1,90 @@
 ---
 title: "SOC 2 Uyumluluğu"
-description: "SOC 2'nin özü: denetçiler kontrollerinizin çalıştığına dair kanıt isterler. Rediacc size günlükleri, değişiklik yönetimi izini ve denetçilerin talep edecekleri her şeyi sağlar."
+description: "Rediacc'ın denetim günlüğünün, değişiklik iş akışının ve erişim denetimlerinin SOC 2 Güven Hizmeti Ölçütleri kanıtını nasıl desteklediği."
 category: "Legal"
 tags:
   - compliance
 subcategory: frameworks
 order: 2
 language: tr
-sourceHash: "8ccd82a1265e268e"
-sourceCommit: "5fab1177d6ceae5211c25cf8fa0176d67259d40e"
+sourceHash: "7f531fdad77fda7b"
+sourceCommit: "f13ca893b5c60fbb2c6ec3aef3522bbdcfc6e837"
 ---
 
-SOC 2'yi biliyorum çünkü denetim toplantılarında bulundum. Denetçiler, kontrollerinizin gerçekten çalıştığını kontrol etmek için AICPA çerçevesini kullanırlar; sadece söze inanmak değil. Beş Güven Hizmeti Kriterleri: güvenlik, kullanılabilirlik, işleme bütünlüğü, gizlilik ve mahremiyet.
+SOC 2, AICPA'nın bir güvence çerçevesidir. Bir denetçi, bir kuruluşun kontrollerinin beş Güven Hizmeti Ölçütüne göre çalışıp çalışmadığını sınar: güvenlik, erişilebilirlik, işleme bütünlüğü, gizlilik ve mahremiyet. Referans: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
 
-Referans: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
+Rediacc, kendi sunucunuzda barındırılan araçlar için bir SOC 2 raporuna sahip değildir ve bir kuruluşu uyumlu hâle getiremez. Bir denetçinin örnekleyebileceği teknik kontroller ve kanıt sağlar.
 
-## Güven Hizmeti Kriterleri Eşlemesi
+## Ölçüt Eşlemesi
 
-| Güven ilkesi | Kriter | Rediacc Yeteneği |
-|-------------|--------|-----------------|
-| **Güvenlik** (CC6) | Mantıksal erişim kontrolleri, şifreleme | Durağan halde LUKS2 AES-256 şifreleme. Kimlik bilgileri yalnızca operatörün yerel yapılandırmasında (`~/.config/rediacc/`) saklanır, asla sunucuda değil. SSH anahtar tabanlı erişim. Depo başına izole Docker daemon'ları. |
-| **Kullanılabilirlik** (A1) | Sistem kurtarma ve dayanıklılık | `rdc repo push/pull` ile SSH, S3, B2, Azure veya GDrive'a şifreli uzak site kopyaları. Anlık geri alma için CoW anlık görüntüleri. Kesintisiz değişiklikler için fork tabanlı yükseltmeler. |
-| **İşleme bütünlüğü** (PI1) | Doğru ve eksiksiz işleme | Belirleyici Rediaccfile yaşam döngüsü kancaları (`up`/`down`) tutarlı dağıtımlar sağlar. `rdc repo admin validate` beklenmedik kapanmalar veya yedekleme işlemlerinden sonra depo bütünlüğünü ve yedekleme sağlığını doğrular. |
-| **Gizlilik** (C1) | Yetkisiz erişime karşı veri koruması | Benzersiz LUKS kimlik bilgileri ile depo başına şifreleme. iptables, ayrı Docker daemon'ları ve loopback IP alt ağları ile ağ izolasyonu. Farklı depolardan konteynerler birbirini göremez. Sıfır bilgi yapılandırma deposu yapılandırmaları yüklenmeden önce istemci tarafında şifreler. Sunucu yalnızca çözemediği opak blob'lar saklar. |
-| **Mahremiyet** (P1-P8) | Kişisel veri işleme | Kendi sunucunuzda barındırma: işlemler sırasında veri çıkışı yok. Tüm veri erişimi için denetim izi. Şifreleme anahtar yönetimi müşteri kontrolünde. Yapılandırma deposu bölünmüş anahtar türetme (passkey PRF + sunucu sırrı) kullanır, böylece hiçbir taraf tek başına verilere erişemez. |
+| Ölçüt | Rediacc yeteneği |
+|----------|--------------------|
+| Güvenlik (CC6) | Depo başına durağan şifreleme, makinelere SSH anahtarıyla erişim, depo başına bir Docker daemon'u ve ağ. Kimlik bilgileri müşterinin yapılandırmasında tutulur. |
+| Erişilebilirlik (A1) | `rdc repo push` ve `rdc repo pull` ile şifreli yedekler, geri alma için fork'lar. Bkz. [Yedekleme Hedefleri](/tr/docs/backup-destinations). |
+| İşleme bütünlüğü (PI1) | Rediaccfile `up` ve `down` kancaları dağıtımları tekrarlanabilir kılar. `rdc repo admin validate` depo bütünlüğünü denetler. |
+| Gizlilik (C1) | Depo başına şifreleme ve yalıtım. Yapılandırma deposu istemcide şifrelenir ve sunucu yalnızca şifreli veri tutar. |
+| Mahremiyet (P1-P8) | Depo verileri, şifreli olan barındırılan yedekler ile [barındırılan komut hizmetinin](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ve yapay zekâ sohbetinin okudukları dışında müşterinin makinelerinde kalır. Şifreleme kimlik bilgileri müşterinin yapılandırmasında tutulur. |
 
 ## Denetim İzi
 
-Rediacc 70+ farklı olay türünü kaydeder. Kullanıcı işlemleri, sistem değişiklikleri, yapılandırma güncellemeleri, erişim kontrolü değişiklikleri, güvenlik olayları, fork işlemleri, denetim izleri. Çok gibi gelebilir, ama denetçiler gerçekten bunu görmek isterler.
+Denetim günlüğü şunları kaydeder:
 
-- **Kimlik doğrulama**: giriş, çıkış, parola değişiklikleri, 2FA etkinleştirme/devre dışı bırakma, oturum iptali
-- **Yetkilendirme**: API token oluşturma/iptali, rol değişiklikleri, ekip üyeliği
-- **Yapılandırma**: yapılandırma deposu push/pull, üye yönetimi, erişim hataları (IP uyuşmazlığı, SDK reddi)
-- **Lisanslama**: depo lisans verilişi, makine yuvası izleme, abonelik değişiklikleri
-- **Makine işlemleri**: depo oluştur/başlat/durdur/sil, fork, yedekleme push/pull, dosya senkronizasyonu, terminal oturumları
+- **Kimlik doğrulama.** Oturum açma, oturum kapatma, parola değişiklikleri, iki aşamalı doğrulama değişiklikleri ve oturum iptali.
+- **Yetkilendirme.** API token oluşturma ve iptali, rol değişiklikleri ve ekip üyeliği.
+- **Yapılandırma.** Yapılandırma deposu push ve pull, üye yönetimi ve erişim hataları.
+- **Lisanslama.** Lisans düzenleme ve abonelik değişiklikleri.
+- **Makine işlemleri.** Depo oluşturma, başlatma, durdurma ve silme, fork, yedek push ve pull, dosya eşitleme ve terminal oturumları.
 
-Bu günlüklere ulaşmanın iki yolu var. Yönetici panosu kullanıcı, ekip ve tarih filtrelemesi ile. Org yöneticileri için portal aktivite sayfası tür ve tarih filtrelemesi ile, kendi araçlarınıza aktarabileceğiniz bir JSON dışa aktarma seçeneğiyle birlikte. Makine işlemleri sistem günlüklerinize de kaydedilir, böylece çok katmanlı korumaya sahip olursunuz.
+Kuruluş yöneticileri portal etkinlik sayfasında türe ve tarihe göre filtreler ve kendi araçları için JSON dışa aktarır. Bkz. [Hesap Güvenliği](/tr/docs/account-security).
 
 ## Değişiklik Yönetimi
 
-Fork'lar değişiklik yönetimini denetlenebilir hale getirir: her fork, test edebileceğiniz, gözden geçirebileceğiniz ve tanıtabileceğiniz ya da silebileceğiniz canlı durum kopyasıdır; her adım bir aktöre zaman damgasıyla kaydedilmiştir.
+Fork, üretim durumundan başlayan, incelenebilir bir değişiklik yolu sağlar.
 
-1. Üretim deposunu fork'lama (`rdc repo fork`)
-2. Fork üzerinde değişiklikleri uygulama ve test etme
-3. Fork'u bağımsız olarak doğrulama
-4. Fork'u üretime yükseltme (`rdc repo promote`)
+1. Üretim deposunu `rdc repo fork` ile fork'layın.
+2. Değişikliği fork üzerinde uygulayın ve test edin.
+3. Fork'u `rdc repo promote` ile yükseltin.
 
-Her adım zaman damgaları ve aktör kimliği ile kaydedilir.
+Makine işlemleri denetim günlüğüne zaman damgası ve işlemi yapan kimlikle kaydedilir. Onay ve inceleme adımları kuruluşun kendi sürecidir; çünkü günlük neyin yapıldığını gösterir, onaylanıp onaylanmadığını göstermez.
 
-## Erişim Kontrolü
+## Erişim Denetimi
 
-- **Makine erişimi**: Yalnızca SSH anahtar kimlik doğrulaması. Parola tabanlı SSH yok.
-- **API token'ları**: Kapsamlı izinler, isteğe bağlı IP bağlama, ekipten çıkarılma durumunda otomatik iptal.
-- **Depo izolasyonu**: Her depo kendi Docker daemon soketine sahiptir. Bir depoya erişim, aynı makinedeki diğerine erişim sağlamaz.
-- **Yapılandırma deposu token'ları**: İlk kullanımda IP bağlama, 24 saatlik otomatik süre sona erme ve eşzamanlılık için 3 isteklik tolerans penceresi ile tek kullanımlık dönen token'lar. X25519 anahtar değişimi ile anında iptal özellikli üye erişim yönetimi.
+- **Makineler.** SSH anahtarıyla kimlik doğrulama.
+- **API token'ları.** Kapsamlı izinler ve isteğe bağlı IP bağlama. Bir üye ekipten ayrıldığında token'lar iptal edilir.
+- **Depolar.** Bir depoya erişim, aynı makinedeki başka bir depoya erişim vermez.
+- **Yapılandırma deposu.** Dönen token'lar ve anında üye iptali. Bkz. [Yapılandırma Depolama](/tr/docs/config-storage).
+
+## Kuruluş Güvenlik Ayarları
+
+Sahipler ve yöneticiler bu kontrolleri portaldaki Kuruluş güvenliği sayfasından tüm kuruluş için belirler. Aynı sayfadaki uyumluluk dışa aktarımı her ayarı geçerli değeri, her güvenlik seviyesindeki değeri ve aşağıdaki ölçütlerle birlikte listeler; böylece bir denetçi dışa aktarımdan aldığı örneği bu tabloyla karşılaştırabilir. Bkz. [Kuruluş Güvenliği](/tr/docs/organization-security).
+
+| Ayar | Dışa aktarım anahtarı | SOC 2 ölçütleri |
+|---|---|---|
+| İki faktörlü doğrulamayı zorunlu kıl | `identity.twoFactorRequired` | CC6.1, CC6.2 |
+| İki faktörlü doğrulama süre tanıma (gün) | `identity.twoFactorGraceDays` | CC6.1 |
+| Oturum boşta kalma zaman aşımı (dakika) | `session.idleMinutes` | CC6.1 |
+| Oturum süresi (saat) | `session.absoluteHours` | CC6.1 |
+| API belirteci azami süresi (gün) | `token.apiMaxDays` | CC6.1, CC6.2 |
+| API belirteçlerinin süresi dolmalı | `token.apiExpiryRequired` | CC6.1, CC6.2 |
+| Aracı yetkisi azami süresi (gün) | `token.agentGrantMaxDays` | CC6.1, CC6.3 |
+| Gözetimsiz pencere azami süresi (saat) | `console.unattendedMaxHours` | CC6.3, CC8.1 |
+| Zorunlu güvenlik e-postaları | `notice.mandatorySecurityMails` | CC7.2 |
+| Davet alan adları | `membership.inviteDomains` | CC6.2 |
+| Depo boşta kilitleme azami süresi (dakika) | `config.maxIdleLockMinutes` | CC6.1 |
+| Onay penceresi azami süresi (dakika) | `config.approvalWindowMaxMinutes` | CC6.1, CC6.3 |
+| Riskli izin | `config.dangerousAllow` | CC6.3, CC8.1 |
+| Anahtar değişiminden sonra yeniden davet et | `config.reinviteAfterKeyChange` | CC6.2, CC6.3 |
+| Ek doğrulama alt sınırı | `config.stepupMinimum` | CC6.1 |
+| Yapay zekâ modları kapalı | `console.aiModesDisabled` | CC6.3, CC8.1 |
+| SSH geçişi ufku (gün) | `config.sshPassHorizonDays` | CC6.1, CC6.2 |
+| Deponun başka bir kuruluş tarafından devralınması | `repository.takeover` | CC6.2, CC6.3 |
+| Kilidi açmak için passkey iste | `config.requirePasskey` | CC6.1 |
+| Ayrı onay anahtarı | `config.requireSeparateApprovalKey` | CC6.1, CC6.3 |
+| Ekip yalıtımı | `config.teamIsolation` | CC6.1, CC6.3 |
+| Güvenlik iletişim kişisi | `notice.securityContact` | CC7.3 |
+
+## İlgili sayfalar
+
+- [Uyumluluğa genel bakış](/tr/docs/legal-overview)
+- [Güvenlik Modeli](/tr/docs/security-model)
+- [Depolar](/tr/docs/repositories)

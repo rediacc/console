@@ -1,0 +1,49 @@
+{
+  "command": "config clear",
+  "family": "destructive",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "clear-defaults",
+      "titleKey": "console.animations.cmd.config-clear.steps.clear-defaults.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "key": {
+      "from": "args",
+      "path": "key",
+      "required": false
+    },
+    "defaults": {
+      "from": "config",
+      "path": "defaults",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.config-clear.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.config-clear.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Local config write; no step events.",
+    "No key argument clears every default (clearDefaults); the previous values are not reported, so the renderer cannot show what went."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/config.ts:478",
+      "packages/cli/src/commands/config.ts:486",
+      "packages/cli/src/commands/config.ts:489"
+    ]
+  }
+}

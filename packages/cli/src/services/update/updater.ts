@@ -1,12 +1,14 @@
 import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
-import { get as httpGet } from 'node:http';
+import { get as httpGet, type IncomingMessage } from 'node:http';
 import { get as httpsGet } from 'node:https';
 import { dirname, join } from 'node:path';
 import { UPDATE_DEFAULTS } from '@rediacc/shared/config/defaults';
 import { WK_RELEASES_ORIGIN } from '@rediacc/shared/config/well-known.generated';
+import type { CliConsentTextName } from '@rediacc/shared/legal';
 import type { ReleaseChannel } from '@rediacc/shared/update/types';
 import { compareVersions } from '@rediacc/shared/utils';
+import { consentText } from '../../i18n/consent.js';
 import { type UpdateManifest } from '../../types/index.js';
 import { debugLog } from '../../utils/debug.js';
 import {
@@ -28,11 +30,13 @@ import {
   reconstruct,
   remoteRanges,
 } from './delta.js';
+import { ManifestSignatureError, verifiedManifest } from './manifest-signature.js';
 import { getStagedBinaryPath, readUpdateState, writeUpdateState } from './update-state.js';
 
 const DEFAULT_MANIFEST_BASE_URL = `${WK_RELEASES_ORIGIN}/cli`;
 const CHECK_TIMEOUT_MS = 3000;
 const DOWNLOAD_TIMEOUT_MS = 120_000;
+const MAX_REDIRECTS = 5;
 
 /** Resolve the releases base URL from the active config or default. */
 export function getReleasesBaseUrl(): string {
@@ -56,19 +60,39 @@ export function getManifestUrl(channel?: ReleaseChannel): string {
   return `${getReleasesBaseUrl()}/${ch}/manifest.json`;
 }
 
+/** A release host that refuses the country the request comes from. The message is the text the user reads. */
+class DownloadRefusedError extends Error {
+  constructor(public readonly textName: CliConsentTextName) {
+    super(consentText(textName));
+  }
+}
+
+/** The error of a download that was not answered with 200. Only 451 is the refusal of a country; a 403 has many reasons. */
+function httpError(status: number | undefined): Error {
+  if (status === 451) return new DownloadRefusedError('cliUpdateClosedPlace');
+  return new Error(`HTTP ${status}`);
+}
+
 export interface UpdateCheckResult {
+  /** The text of a refusal the user must see. Every other failed check stays silent. */
+  refusal?: string;
   updateAvailable: boolean;
   currentVersion: string;
   latestVersion?: string;
   releaseNotesUrl?: string;
   manifest?: UpdateManifest;
+  /** Text key of the reason when a release manifest arrived and its signature did not hold. */
+  refused?: string;
 }
 
 export interface UpdateResult {
   success: boolean;
   fromVersion: string;
   toVersion: string;
+  /** The i18n key of the failure, or the message of an error that has none. */
   error?: string;
+  /** The text of a refusal; it stands in the place of `error`. */
+  refusal?: string;
 }
 
 /**
@@ -79,20 +103,56 @@ function getHttpGetter(url: string) {
 }
 
 /**
+ * Where a redirect leads, or a throw for one that is not followed: a target that is not https, or one
+ * hop too many. `followed` counts the redirects already taken to reach `from`.
+ */
+function redirectTarget(from: string, location: string, followed: number): string {
+  if (followed >= MAX_REDIRECTS) throw new Error(`More than ${MAX_REDIRECTS} redirects`);
+  const target = new URL(location, from);
+  if (target.protocol !== 'https:') {
+    throw new Error(`Refused a redirect that is not https: ${target.href}`);
+  }
+  return target.href;
+}
+
+/**
+ * The request that answers a redirect, or null when `res` is none. `again` repeats the request at the new
+ * place with the raised count.
+ */
+function followRedirect<T>(
+  url: string,
+  res: IncomingMessage,
+  followed: number,
+  again: (target: string, followed: number) => Promise<T>
+): Promise<T> | null {
+  const { statusCode = 0, headers } = res;
+  if (statusCode < 300 || statusCode >= 400 || !headers.location) return null;
+  res.resume();
+  try {
+    return again(redirectTarget(url, headers.location, followed), followed + 1);
+  } catch (err) {
+    return Promise.reject(err);
+  }
+}
+
+/**
  * Make an HTTP request and collect response body as a Buffer.
  * Handles redirects, status codes, and timeouts.
  */
-function httpRequestBuffer(url: string, timeoutMs: number): Promise<Buffer> {
+function httpRequestBuffer(url: string, timeoutMs: number, followed = 0): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const getter = getHttpGetter(url);
     const req = getter(url, { headers: { 'User-Agent': `rdc/${VERSION}` } }, (res) => {
-      if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        httpRequestBuffer(res.headers.location, timeoutMs).then(resolve, reject);
+      const next = followRedirect(url, res, followed, (target, count) =>
+        httpRequestBuffer(target, timeoutMs, count)
+      );
+      if (next !== null) {
+        next.then(resolve, reject);
         return;
       }
 
       if (res.statusCode !== 200) {
-        reject(new Error(`HTTP ${res.statusCode}`));
+        reject(httpError(res.statusCode));
         return;
       }
 
@@ -134,16 +194,28 @@ export function downloadFile(
   destPath: string,
   onProgress?: (downloaded: number, total: number) => void
 ): Promise<void> {
+  return downloadFollowing(url, destPath, onProgress, 0);
+}
+
+function downloadFollowing(
+  url: string,
+  destPath: string,
+  onProgress: ((downloaded: number, total: number) => void) | undefined,
+  followed: number
+): Promise<void> {
   return new Promise((resolve, reject) => {
     const getter = getHttpGetter(url);
     const req = getter(url, { headers: { 'User-Agent': `rdc/${VERSION}` } }, (res) => {
-      if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        downloadFile(res.headers.location, destPath, onProgress).then(resolve, reject);
+      const next = followRedirect(url, res, followed, (target, count) =>
+        downloadFollowing(target, destPath, onProgress, count)
+      );
+      if (next !== null) {
+        next.then(resolve, reject);
         return;
       }
 
       if (res.statusCode !== 200) {
-        reject(new Error(`HTTP ${res.statusCode}`));
+        reject(httpError(res.statusCode));
         return;
       }
 
@@ -188,13 +260,14 @@ export async function computeSha256(filePath: string): Promise<string> {
 export { compareVersions };
 
 /**
- * Fetch the update manifest from the primary manifest URL.
+ * Fetch the update manifest from the primary manifest URL. A signed manifest is verified, and only its
+ * signed payload is returned.
  */
 export async function fetchManifest(
   timeoutMs: number = CHECK_TIMEOUT_MS,
   channel?: ReleaseChannel
 ): Promise<UpdateManifest> {
-  return await fetchJson<UpdateManifest>(getManifestUrl(channel), timeoutMs);
+  return await verifiedManifest(await fetchJson<unknown>(getManifestUrl(channel), timeoutMs));
 }
 
 /**
@@ -223,6 +296,9 @@ export async function checkForUpdate(): Promise<UpdateCheckResult> {
     // directions.
     //
     // Debug-only, so the user's experience is unchanged, but a broken manifest stops being undiagnosable.
+    if (err instanceof DownloadRefusedError) result.refusal = err.message;
+    // A refused signature is the exception: it is told apart, so `rdc update` never answers it with "up to date".
+    if (err instanceof ManifestSignatureError) result.refused = err.message;
     debugLog(`update check failed: ${err instanceof Error ? err.message : String(err)}`, 'update');
   }
 
@@ -431,6 +507,10 @@ function handleUpdateError(err: unknown): UpdateResult {
       toVersion: err.stagedVersion,
       error: 'commands.update.errors.binaryBusy',
     };
+  }
+  if (err instanceof DownloadRefusedError) {
+    telemetryService.trackEvent('update.manual.failed', { error: err.textName });
+    return { success: false, fromVersion: VERSION, toVersion: VERSION, refusal: err.message };
   }
   const message = err instanceof Error ? err.message : 'commands.update.errors.unknown';
   telemetryService.trackEvent('update.manual.failed', { error: message });

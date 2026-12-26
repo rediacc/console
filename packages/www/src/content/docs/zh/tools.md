@@ -1,252 +1,109 @@
 ---
-title: 工具
-description: 文件同步、终端访问、VS Code 集成和 CLI 更新。
-category: Guides
+title: "工具"
+description: "通过 SSH 同步文件、打开终端、隧道转发端口，并把 VS Code 连接到机器和仓库。"
+category: "Guides"
 tags:
   - cli
   - operations
 subcategory: cli-tools
 order: 9
 language: zh
-sourceHash: "87078fbf0b283224"
-sourceCommit: "b39f3ac8c45abda7c2352e34ec9c3305eda9e946"
+sourceHash: "ed4f3cb2dd242aa0"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # 工具
 
-Rediacc 提供四个工具用于日常远程工作：基于 SSH 的文件同步、SSH 终端、VS Code 集成和 CLI 自更新。四个工具都通过 SSH 运行。远程端无需代理或守护程序。如果您需要图形界面，那么这个页面不是您要找的。
+以下命令涵盖了机器和仓库上的日常工作：`repo sync` 移动文件，`term` 打开 shell，`repo logs` 和 `repo exec` 访问容器，`vscode` 打开编辑器。它们都通过 SSH 运行。CLI 的自我更新见[安装](/zh/docs/installation)。
 
-## 文件同步 (sync)
+## 同步文件
 
-使用 SSH 上的 rsync 在工作站和远程仓库之间传输文件。
-
-### 上传文件
-
-`--local` 接受一个或多个路径。每个路径可以是文件或目录。文件落地到 `<remote>/<basename>`；目录内容合并到 `<remote>/`。对于单个文件，建议使用 `--remote-file` 明确指定文件的目标路径。
+`repo sync` 通过 SSH 使用 rsync。远程路径相对于仓库的挂载点。
 
 ```bash
-# 目录（内容合并到远程）
+# Directory contents merge into the remote directory
 rdc repo sync upload my-app --local ./src --remote /app/src
 
-# 单个文件放入远程目录（保留基础名称）
-rdc repo sync upload my-app --local ./config.yml --remote /app/conf
-
-# 单个文件，明确指定目标路径
+# Single file with an explicit destination
 rdc repo sync upload my-app --local ./config.yml --remote-file /app/conf/config.yml
 
-# 一次调用中的多个源
-rdc repo sync upload my-app --local a.yml b.yml ./assets --remote /app
-```
-
-`--remote` 和 `--remote-file` 互斥。`--remote-file` 要求恰好一个 `--local` 路径指向文件。
-
-`--mirror` 不能与文件源组合使用；它会删除远程目录中的同级文件。
-
-### 下载文件
-
-对于目录使用 `--remote`（默认），对于单个文件使用 `--remote-file`。两个标志互斥。
-
-```bash
-# 目录
+# Download a directory, or one file into an existing local directory
 rdc repo sync download my-app --remote /app/data --local ./data
+rdc repo sync download my-app --remote-file /app/conf/config.yml --local ./conf
 
-# 单个文件：--local 必须是现有目录
-rdc repo sync download my-app --remote-file /app/conf/config.yml --local ./local-conf
 ```
 
-### 检查同步状态
+上传时 `--local` 可以接受多个路径。`--remote` 和 `--remote-file` 互斥，`--remote-file` 只接受一个本地文件。
 
-```bash
-rdc repo sync status my-app
-```
-
-### 选项
-
-| 选项 | 说明 |
+| 选项 | 描述 |
 |--------|-------------|
-| `-m, --machine <name>` | 目标机器 |
-| `<ref>`(位置参数) | 目标仓库引用：`name`、`name:tag`，可选 `@machine` |
-| `--local <paths...>` | 一个或多个本地文件或目录路径（上传）或本地目标目录（下载） |
-| `--remote <path>` | 远程目录（相对于仓库挂载点） |
-| `--remote-file <path>` | 远程文件路径，用于单文件上传或下载（`--remote` 的替代项） |
-| `--dry-run` | 预览更改，不实际传输 |
-| `--mirror` | 将源镜像到目标，删除多余文件（仅限目录源） |
-| `--verify` | 传输后验证校验和 |
-| `--confirm` | 交互式确认，带详细视图 |
-| `--exclude <patterns...>` | 排除文件模式 |
-| `--skip-router-restart` | 操作后跳过重启路由服务器 |
+| `--dry-run` | 预览更改而不传输 |
+| `--mirror` | 删除目标位置多余的文件；仅限目录作为源 |
+| `--verify` | 传输之后验证校验和 |
+| `--exclude <patterns...>` | 跳过匹配的路径 |
 
-## SSH 终端 (term)
-
-打开到机器或仓库环境的交互式 SSH 会话。
-
-### 简写语法
-
-最快的连接方式：
-
-```bash
-rdc term connect server-1                    # 连接到机器
-rdc term connect my-app             # 连接到仓库
-```
-
-### 运行命令
-
-无需打开交互式会话即可执行命令：
-
-```bash
-rdc term connect server-1 -c "uptime"
-rdc term connect my-app -c "docker ps"
-```
-
-连接到仓库时，`DOCKER_HOST` 会自动设置为该仓库的隔离 Docker 套接字，因此 `docker ps` 只显示该仓库的容器。
-
-### connect 子命令
-
-或使用 `connect` 子命令实现相同结果，并带有显式标志：
+## 打开终端
 
 ```bash
 rdc term connect server-1
 rdc term connect my-app
+rdc term connect my-app -c "docker ps"
 ```
 
-### 容器操作
+机器名称会打开服务器上的 shell。仓库名称会在仓库沙箱内打开 shell，其 `DOCKER_HOST` 指向仓库自己的守护进程，所以 `docker ps` 只列出它的容器。`-c` 运行一条命令后退出。
 
-直接与运行中的容器交互：
+## 访问容器
 
 ```bash
-# 在容器内打开 shell
-rdc repo exec my-app -c <container> -i -- bash
-
-# 查看容器日志
-rdc repo logs my-app -c <container>
-
-# 实时跟踪日志
 rdc repo logs my-app -c <container> --follow
-
-# 查看容器统计信息
-rdc repo exec my-app -c <container> -i -- bash --container-action stats
-
-# 在容器中执行命令
 rdc repo exec my-app -c <container> -- ls -la
+rdc repo exec my-app -c <container> -i -- bash
 ```
 
-| 选项 | 命令 | 说明 |
-|--------|------|-------------|
-| `-c, --container <name>` | 两者 | 仓库内的目标容器 |
-| `--lines <n>` | `repo logs` | 显示的日志行数 |
-| `-f, --follow` | `repo logs` | 实时跟踪日志 |
-| `--timestamps` | `repo logs` | 为每行添加时间戳前缀 |
-| `-i, --interactive` | `repo exec` | 保持 stdin 开启(shell 需要) |
-| `-u, --user <user>` | `repo exec` | 以指定用户身份运行 |
+两条命令都用 `-c` 指定容器。`repo logs` 还接受 `--lines <n>` 和 `--timestamps`。`repo exec` 接受 `-i` 以保持 stdin 打开（shell 需要它）和 `-u <user>`。
 
-## VS Code 集成 (vscode)
+整台机器上的容器状态来自 `rdc machine status server-1 --containers`。
 
-在 VS Code 中打开远程 SSH 会话，已预配置正确的 SSH 设置。
+## 转发端口
 
-### 连接到仓库
+```bash
+rdc repo tunnel my-app -c db --port 5432 --local 15432
+```
+
+隧道会打开一个可以访问容器的本地端口。不带 `--port` 时，命令会检测唯一运行中容器的端口。
+
+## 使用 VS Code
+
+安装 [Remote - SSH](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh) 扩展，然后：
 
 ```bash
 rdc vscode connect my-app
 ```
 
-此命令会：
-1. 检测您的 VS Code 安装
-2. 在 `~/.ssh/config` 中配置 SSH 连接
-3. 为会话持久化 SSH 密钥
-4. 使用远程 SSH 连接打开 VS Code 到仓库路径
+该命令会找到 VS Code，写入 SSH 配置，并在仓库路径处打开一个 Remote SSH 窗口。相关命令：
 
-### 列出已配置的连接
+`rdc vscode list` 显示它创建的连接，`rdc vscode cleanup` 移除它们（`--all` 移除全部），`rdc vscode check` 验证 VS Code 和扩展。
 
-```bash
-rdc vscode list
-```
+### 浏览器中的 VS Code
 
-### 清理连接
-
-```bash
-rdc vscode cleanup
-```
-
-移除不再需要的 VS Code SSH 配置。
-
-### 检查配置
-
-```bash
-rdc vscode check
-```
-
-验证 VS Code 安装、Remote SSH 扩展和活动连接。
-
-> **前提条件：** 在 VS Code 中安装 [Remote - SSH](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh) 扩展。
-
-### 在浏览器中使用 VS Code
-
-没有本地 VS Code？从仓库沙盒内部启动编辑器服务端，在任意浏览器中打开：
+没有本地 VS Code 时，可以在仓库沙箱内提供编辑器服务，并在任何浏览器中打开它：
 
 ```bash
 rdc vscode connect my-app --browser
 ```
 
-此命令会：
-1. 在机器上一次性安装开源编辑器服务端（只读共享路径，校验和验证）
-2. 在仓库沙盒内启动，文件树、集成终端和每个子进程看到的都与仓库看到的完全一致
-3. 打开 SSH 隧道到本地端口，并使用每会话令牌 URL 启动浏览器
+编辑器服务器会在机器上安装一次，并运行在沙箱内，所以文件树和终端看到的恰好是仓库所看到的。SSH 隧道和每个会话的 URL 会打开浏览器。隧道关闭之后服务器继续运行，所以重新连接会复用它。用 `rdc vscode serve status my-app` 和 `rdc vscode serve stop my-app` 管理它。
 
-关闭隧道后服务端继续运行；重新连接时直接复用。管理命令：
-
-```bash
-rdc vscode serve status my-app
-rdc vscode serve stop my-app
-```
-
-| 选项 | 说明 |
+| 选项 | 描述 |
 |--------|-------------|
-| `--no-open` | 打印 URL 而不是启动浏览器 |
-| `--url-only` | 在标准输出打印一行 URL（用于脚本）并保持隧道连接 |
-| `--local <port>` | 选择本地隧道端口 |
-| `--server-provider <id>` | 编辑器服务端实现：`openvscode`（默认）或 `code-server` |
-| `--server-archive <file>` | 从机器上预置的压缩包安装（无需联网） |
+| `--no-open` | 打印 URL，而不是打开浏览器 |
+| `--url-only` | 为脚本打印一行 URL 并保持隧道 |
+| `--server-provider <id>` | `openvscode`（默认）或 `code-server` |
+| `--server-archive <file>` | 从机器上已有的压缩包安装，无需互联网 |
 
-支持 Linux、macOS、Windows 或平板。本地唯一的要求是一个浏览器。
+## 相关内容
 
-## CLI 更新 (update)
-
-保持 `rdc` CLI 为最新版本。
-
-### 检查更新
-
-```bash
-rdc update --check-only
-```
-
-### 应用更新
-
-```bash
-rdc update
-```
-
-更新会就地下载并应用。CLI 会自动为您的平台（Linux、macOS 或 Windows）选择正确的二进制文件。新版本将在下次运行时生效。
-
-### 回滚
-
-```bash
-rdc update --rollback
-```
-
-恢复到之前安装的版本。仅在应用更新后可用。
-
-### 更新状态
-
-```bash
-rdc update --status
-```
-
-显示当前版本、更新通道和自动更新配置。
-
-#### 发布通道
-
-```bash
-rdc update --channel edge      # 连续部署的生产更新（默认）
-rdc update --channel stable    # 从 edge 经过 7 天稳定期后提升
-rdc update --status            # 显示当前通道和版本信息
-```
+- [仓库](/zh/docs/repositories)
+- [CLI 与服务器代理](/zh/docs/cli-and-server-agent)
+- [速查表](/zh/docs/rdc-cheat-sheet)
+- [故障排除](/zh/docs/troubleshooting)

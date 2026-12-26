@@ -732,7 +732,7 @@ def read_checksums(directory: pathlib.Path) -> dict[str, str]:
 def formula_findings(
     original: str, rewritten: str, version: str, checksums: dict[str, str]
 ) -> list[str]:
-    """The rewritten formula, judged WITHOUT the rewrite's awk: each binary's `url` line must be followed by a `sha256` line carrying THAT binary's checksum, the version line must name `version`, and nothing else may change."""
+    """The rewritten formula, judged WITHOUT the rewrite's awk: each binary's `url` line must be followed by a `sha256` line carrying THAT binary's checksum, the version line must name `version`, and nothing else may change but the licence line, which must say what the release step writes."""
     found: list[str] = []
     lines = rewritten.splitlines()
     if not re.search(r'^\s*version "%s"\s*$' % re.escape(bare(version)), rewritten, re.MULTILINE):
@@ -747,15 +747,27 @@ def formula_findings(
             found.append(
                 "the sha256 after %s's url is %r, not its checksum" % (name, following.strip())
             )
+    licences = [ln.strip() for ln in lines if re.match(r"^\s*license\b", ln)]
+    if licences != [update_homebrew_tap.LICENSE_LINE]:
+        found.append(
+            "the formula does not say %r after the rewrite but %r"
+            % (update_homebrew_tap.LICENSE_LINE, licences)
+        )
     before = original.splitlines()
     if len(before) != len(lines):
         found.append("the rewrite changed the line count (%d -> %d)" % (len(before), len(lines)))
     else:
         changed = [b for a, b in zip(before, lines, strict=True) if a != b]
-        stray = [ln for ln in changed if not re.match(r'^\s*(version|sha256) "', ln)]
+        # The release step also rewrites the licence line, on purpose and to one text only.
+        stray = [
+            ln
+            for ln in changed
+            if not re.match(r'^\s*(version|sha256) "', ln)
+            and ln.strip() != update_homebrew_tap.LICENSE_LINE
+        ]
         if stray:
             found.append(
-                "the rewrite changed a line that is neither version nor sha256: %r"
+                "the rewrite changed a line that is neither version, sha256 nor the licence: %r"
                 % stray[0].strip()
             )
     return found

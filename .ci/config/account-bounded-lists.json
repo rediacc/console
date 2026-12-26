@@ -1,0 +1,820 @@
+{
+  "entries": [
+    {
+      "file": "pages/Authorize.tsx",
+      "site": "Authorize request.choices.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the device-code number match offers exactly three choices (newMatchChallenge in src/services/device-code.service.ts), so the grid never passes three buttons"
+    },
+    {
+      "file": "pages/BillingProfile.tsx",
+      "site": "BillingProfile rows.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the fields of one billing form are a literal array of at most eight rows (legal name, address, country, US state, email, VAT number) in the component itself"
+    },
+    {
+      "file": "pages/ConfigKeySlots.tsx",
+      "site": "ConfigKeySlots <table> rows:slots",
+      "kind": "bounded",
+      "reason": "BLOCKER: one key slot per unlock method and SLOT_METHODS in packages/shared config-crypto/slots.ts holds two, so the table holds at most two slot rows plus the unfinished-passkey row"
+    },
+    {
+      "file": "pages/ConfigMembers.tsx",
+      "site": "ConfigMembers orgMembers.map",
+      "kind": "debt",
+      "reason": "BLOCKER: a native select over every organization member grows with the org; it moves to a searchable member picker that queries the members route with q and limit"
+    },
+    {
+      "file": "pages/ConfigRemote.tsx",
+      "site": "ConfigRemote configOptions.map",
+      "kind": "debt",
+      "reason": "BLOCKER: one button per stored config of every team the user reaches grows with the org; it moves to a searchable picker or DataTable over the config list route"
+    },
+    {
+      "file": "pages/OrgIdentity.tsx",
+      "site": "OrgIdentity connections.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: an organization holds at most MAX_CONNECTIONS_PER_ORG (10) single sign-on connections (src/services/identity/connection.service.ts), so the connection cards never pass ten"
+    },
+    {
+      "file": "pages/SecurityIncident.tsx",
+      "site": "SecurityIncident published.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: an incident publishes at most three stages (early_warning, notification, final per the stage union in web/src/api/types.ts), one card each"
+    },
+    {
+      "file": "pages/Team.tsx",
+      "site": "Team nonOwnerMembers.map",
+      "kind": "debt",
+      "reason": "BLOCKER: the ownership-transfer select lists every non-owner member and grows with the team; it moves to a searchable member picker that queries the members route with q and limit"
+    },
+    {
+      "file": "pages/__crawl-controls/index.tsx",
+      "site": "Rows <table> rows:fixed",
+      "kind": "control",
+      "reason": "BLOCKER: a dev-only planted defect behind import.meta.env.DEV: the C1 crawler controls project must report this list as longer than its page size (PLAN-ui-defect-classes C1)"
+    },
+    {
+      "file": "pages/admin/Activity.tsx",
+      "site": "AdminActivityPage allTypes.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: one filter button per delegation event type, the union of KNOWN_DELEGATION_EVENT_TYPES and the server-emitted types seen in loaded rows; the rows themselves are on DataTable"
+    },
+    {
+      "file": "pages/admin/AdminInvoices.tsx",
+      "site": "AdminInvoices stats.revenueByCurrency.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: one revenue card per billing currency in the invoice stats, bounded by the currencies the billing provider is configured to charge in"
+    },
+    {
+      "file": "pages/admin/ContactOverview.tsx",
+      "site": "ContactOverview <Table> rows:Object.entries(data.bySubject)",
+      "kind": "bounded",
+      "reason": "BLOCKER: counts grouped by contact subject, which the contact route validates against the contactSubjects enum in src/types/contact.ts, one row per enum value at most"
+    },
+    {
+      "file": "pages/admin/ContractTransfers.tsx",
+      "site": "Pick options.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the choices are the two readers or SUPPORTED_LANGUAGES (packages/shared i18n/types.ts, 13), or the company records, which a person enters one by one with the register details (saveCompany in src/services/seller-companies.service.ts); customers never add one"
+    },
+    {
+      "file": "pages/admin/ContractTransfers.tsx",
+      "site": "Objection choices.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the answers to an objection are the DECISIONS constant of the same file (stays, ends, taken_back), so at most three buttons"
+    },
+    {
+      "file": "pages/admin/NewsletterOverview.tsx",
+      "site": "NewsletterOverview <Table> rows:Object.entries(data.bySource)",
+      "kind": "debt",
+      "reason": "BLOCKER: counts grouped by newsletter source, a free-text field the public subscribe route accepts as any [a-zA-Z0-9_-] string up to 100 characters, so the row count is unbounded; the route needs a source enum or the table a top-N cut with an other row"
+    },
+    {
+      "file": "pages/admin/CustomerDetail.tsx",
+      "site": "LockoutStatus <Table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: a key and value table over the fixed lockout fields of one customer, written out cell by cell with no map"
+    },
+    {
+      "file": "pages/admin/CustomerDetail.tsx",
+      "site": "CustomerDetailPage <Table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: a key and value table over a literal array of one customer's profile fields; its row count is the length of that literal"
+    },
+    {
+      "file": "pages/admin/EuSales.tsx",
+      "site": "EuSales list.problems.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: one alert per kind of problem, and the kind union of EuSalesList in src/services/eu-sales-list.service.ts has four; the server collects the invoice numbers of a kind into one entry"
+    },
+    {
+      "file": "pages/admin/FeedbackReports.tsx",
+      "site": "GroupReports reports.map",
+      "kind": "debt",
+      "reason": "BLOCKER: every feedback report of one fingerprint renders as a block and a frequent crash fingerprint gathers thousands; it moves to DataTable over a paged reports-by-fingerprint route"
+    },
+    {
+      "file": "pages/admin/HomeVat.tsx",
+      "site": "HomeVat report.problems.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: one alert per kind of problem, and the server groups by the kind union of HomeVatReturn in src/services/home-vat-return.service.ts (four kinds)"
+    },
+    {
+      "file": "pages/admin/Overview.tsx",
+      "site": "AdminOverview <Table> rows:Object.entries(data.byPlan)",
+      "kind": "bounded",
+      "reason": "BLOCKER: subscription counts grouped by plan, one row per plan of the fixed plan catalog"
+    },
+    {
+      "file": "pages/admin/Overview.tsx",
+      "site": "AdminOverview <Table> rows:Object.entries(data.byStatus)",
+      "kind": "bounded",
+      "reason": "BLOCKER: subscription counts grouped by status, one row per value of the subscription status enum"
+    },
+    {
+      "file": "pages/admin/PartnerDetail.tsx",
+      "site": "PartnerDetailView <Table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: a key and value table over the fixed fields of one partner record, written out cell by cell with no map"
+    },
+    {
+      "file": "pages/admin/PrivateOrders.tsx",
+      "site": "PrivateOrders state.missing.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the missing things come from PRIVATE_ORDER_NEEDS in src/services/private-orders.service.ts, which holds five"
+    },
+    {
+      "file": "pages/admin/QuoteDeliveries.tsx",
+      "site": "QuoteDeliveries services.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the included services of one quote, at most one per service of its price list (includedServices loops over catalog.services.catalog in src/pricing/included-services.ts)"
+    },
+    {
+      "file": "pages/admin/QuoteDeliveries.tsx",
+      "site": "QuoteDeliveries all .filter((d) => d !== live).map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the earlier answers for one service of one quote, out of one server page of at most LIST_MAX_LIMIT (100, src/utils/list-page.ts) deliveries of that quote"
+    },
+    {
+      "file": "pages/admin/QuoteDeliveries.tsx",
+      "site": "Steps open.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the next steps of one delivery come from the Form union of the same file (decline, takeBack, confirm, pay), so at most four buttons"
+    },
+    {
+      "file": "pages/admin/QuoteDetail.tsx",
+      "site": "DefRow <TableRow> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: one label and value row component of the quote detail tables, each call site passing one field of one quote"
+    },
+    {
+      "file": "pages/admin/QuoteDetail.tsx",
+      "site": "QuoteDetailView <Table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: a key and value table over the fixed fields of one quote, written out row by row with no map"
+    },
+    {
+      "file": "pages/admin/QuoteDetail.tsx",
+      "site": "GrantCard <Table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: a key and value table over the fixed fields of one partner grant, written out row by row with no map"
+    },
+    {
+      "file": "pages/admin/QuoteDetail.tsx",
+      "site": "GrantSuccessPanel result.warnings.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the grant answer carries at most four warnings, one per failure branch pushed in src/services/partner-grant.service.ts"
+    },
+    {
+      "file": "pages/admin/QuoteDetail.tsx",
+      "site": "GrantRecordTable <Table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: a key and value table over the fixed fields of one grant record, written out row by row with no map"
+    },
+    {
+      "file": "pages/admin/QuoteDetail.tsx",
+      "site": "QuoteDetailView order.featureCuts.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the features left out of one quote are a filter over featureCuts.features of its price list (resolveFeatureCuts in src/pricing/partner-engine.ts), eight in src/pricing/catalog.default.ts"
+    },
+    {
+      "file": "pages/admin/QuoteDetail.tsx",
+      "site": "QuoteDetailView <Table> rows:order.services",
+      "kind": "bounded",
+      "reason": "BLOCKER: the paid and included service lines of one quote, at most one per service of its price list (services.catalog in src/pricing/catalog.default.ts), under one total row"
+    },
+    {
+      "file": "pages/admin/RefundDialog.tsx",
+      "site": "RefundDialog before.data.refunds.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the refunds of one invoice; recordRefund in src/services/invoice.service.ts refuses every amount above what the customer has paid and not got back (heldOf), so the list ends with the money of that invoice"
+    },
+    {
+      "file": "pages/admin/RefundDialog.tsx",
+      "site": "RefundDialog partners.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the partners with a share in one customer: the live introduction is unique per customer (idx_referral_attributions_customer_live in src/db/partner-program-schema.ts), plus the agents whose share in it a person approved"
+    },
+    {
+      "file": "pages/admin/SellingCountries.tsx",
+      "site": "PlaceDetails notes.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: a literal array of three optional notes of one country (the law, the consumer note, our own note) in the component itself"
+    },
+    {
+      "file": "pages/admin/SellingCountries.tsx",
+      "site": "SellingCountries shown.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the filter buttons come from the FILTERS constant of the same file, which holds four"
+    },
+    {
+      "file": "pages/admin/ServiceCredits.tsx",
+      "site": "Levels promises.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: one row per recovery level, and the server maps RECOVERY_LEVELS (src/db/schema.ts), which holds three"
+    },
+    {
+      "file": "pages/admin/SubscriptionDetail.tsx",
+      "site": "AdminSubscriptionDetail <Table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: a key and value table over the fixed fields of one subscription, written out row by row with no map"
+    },
+    {
+      "file": "pages/admin/VatReturns.tsx",
+      "site": "VatReturns report.problems.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: one alert per kind of problem, and forQuarter in src/services/vat-return.service.ts pushes each of its three kinds (currency, rate_missing, place) at most once"
+    },
+    {
+      "file": "pages/admin/interviews/InterviewDetail.tsx",
+      "site": "InterviewDetail detail.questions .filter((question) => detail.unanswered.includes(question.id)).map",
+      "kind": "bounded",
+      "reason": "BLOCKER: a filter over the fixed interview questions, INTERVIEW_QUESTION_IDS in src/services/interview/types.ts, which holds nine"
+    },
+    {
+      "file": "pages/admin/partner-program/AgreementDialogs.tsx",
+      "site": "DraftDialog contractLines(terms.values, role, t).map",
+      "kind": "bounded",
+      "reason": "BLOCKER: one line per term of one contract, from the TERMS constant in web/src/pages/admin/partner-program/settings-fields.ts filtered by role"
+    },
+    {
+      "file": "pages/admin/partner-program/AgreementDialogs.tsx",
+      "site": "AgreementDialog agreementTexts(text).map",
+      "kind": "bounded",
+      "reason": "BLOCKER: one section per language of one agreement, and agreementTexts in web/src/components/AgreementText.tsx pushes at most three (English, German, Lithuanian)"
+    },
+    {
+      "file": "pages/admin/partner-program/AgreementDialogs.tsx",
+      "site": "AgreementDialog blocks.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the example blocks after the text of one agreement: adminOf in src/services/partner-agreement.service.ts returns two for an agent, at most one for a reseller and none for a referral partner"
+    },
+    {
+      "file": "pages/admin/partner-program/Agreements.tsx",
+      "site": "TermsWarning open.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: one alert per role and settings version that is not signed yet: three AGREEMENT_ROLES times the version in force and at most 20 coming ones (upcoming has limit(20) in src/services/program-settings.service.ts)"
+    },
+    {
+      "file": "pages/admin/partner-program/PayDialog.tsx",
+      "site": "BankAccount rows.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: a literal array of the three parts of one bank account (holder, IBAN, BIC) in the component itself"
+    },
+    {
+      "file": "pages/calculator/Result.tsx",
+      "site": "Operator <Table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: the comparison has one row per sales channel, the CHANNELS constant of the same file, which holds four"
+    },
+    {
+      "file": "pages/console/AiProviders.tsx",
+      "site": "Providers saveState.issues.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: client-side RdcConfigSchema parse issues of the one config being saved, not a server list; the gate's state-level taint sees setSaveState also take the save answer, and the count is bounded by that config's fields"
+    },
+    {
+      "file": "pages/console/AiProviders.tsx",
+      "site": "Providers names.map",
+      "kind": "debt",
+      "reason": "BLOCKER: box T2-console, a console list page another writer is moving onto DataTable now; delete this entry and lower CEILING when it lands. one card per AI provider profile in the config, which a user can add without a cap; it moves to DataTable or gains a profile cap in the config schema"
+    },
+    {
+      "file": "pages/console/Audit.tsx",
+      "site": "Audit view.teaser.days.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the audit teaser answers the last seven days (auditReadService.teaser, days = 7 in src/services/audit-read.service.ts), one line each"
+    },
+    {
+      "file": "pages/console/ConfigEditor.tsx",
+      "site": "Editor saveState.issues.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: client-side schema parse issues of the one config being saved, not a server list; the gate's state-level taint sees setSaveState also take the save answer, and the count is bounded by that config's fields"
+    },
+    {
+      "file": "pages/console/Console.tsx",
+      "site": "ResourcesPanel hubTiles(resources, failedRuns).map",
+      "kind": "bounded",
+      "reason": "BLOCKER: hubTiles returns a literal array of the console hub tiles; the fetched resources only fill each tile's count"
+    },
+    {
+      "file": "pages/console/Permissions.tsx",
+      "site": "PermissionsEditor saveState.issues.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: client-side schema parse issues of the one config being saved, not a server list; the gate's state-level taint sees setSaveState also take the save answer, and the count is bounded by that config's fields"
+    },
+    {
+      "file": "pages/console/ResourceFamilyDetail.tsx",
+      "site": "FamilyDetailBody <Table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: a key and value table over the fields of one resource, bounded by that resource family's field list"
+    },
+    {
+      "file": "pages/partner/DealDetail.tsx",
+      "site": "PartnerDealDetail timeline.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: one timeline step per deal stage reached, bounded by the fixed deal stage sequence"
+    },
+    {
+      "file": "pages/partner/DealRegister.tsx",
+      "site": "PartnerDealRegister customers.map",
+      "kind": "debt",
+      "reason": "BLOCKER: a native select over every customer of the partner grows with the partner's book; it moves to a searchable customer picker that queries the customers route with q and limit"
+    },
+    {
+      "file": "pages/partner/Drill.tsx",
+      "site": "DrillFlow question.options.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: a practice question has exactly four options, which the certification route validates with length(4) in src/routes/root-partner-certification.ts"
+    },
+    {
+      "file": "pages/partner/Drill.tsx",
+      "site": "DrillSummary questions.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the daily drill draws five questions (dailyQuestions, count = 5 in web/src/data/practice-questions.ts)"
+    },
+    {
+      "file": "pages/partner/Drill.tsx",
+      "site": "DrillSummary result.newBadges.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the badges newly earned in one drill, bounded by the fixed badge catalog the badges.* translation keys name"
+    },
+    {
+      "file": "pages/partner/Offers.tsx",
+      "site": "CreateOfferModal customers.map",
+      "kind": "debt",
+      "reason": "BLOCKER: a native select over every customer of the partner grows with the partner's book; it moves to a searchable customer picker that queries the customers route with q and limit"
+    },
+    {
+      "file": "pages/partner/Study.tsx",
+      "site": "PartnerStudy trackModules.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the modules of one study track, bounded by the authored certification content of that track"
+    },
+    {
+      "file": "pages/partner/offer/OfferProposal.tsx",
+      "site": "OfferProposal sections.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: one section per proposal section kind, keyed by kind, so a quote holds at most one of each kind"
+    },
+    {
+      "file": "pages/partner/offer/components/CashTiming.tsx",
+      "site": "CashTiming <table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: the payment schedule of one offer term, bounded by the billing periods of the longest term in the pricing catalog"
+    },
+    {
+      "file": "pages/partner/offer/components/TermTable.tsx",
+      "site": "TermTable <table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: one row per contract term the quote compares, bounded by the term lengths of the pricing catalog"
+    },
+    {
+      "file": "pages/partner/offer/proposal/ProposalSections.tsx",
+      "site": "ProposalSectionView <table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: the line items of one proposal section, bounded by the catalog items that section kind can carry"
+    },
+    {
+      "file": "pages/partner/offer/proposal/ProposalSections.tsx",
+      "site": "ProposalSectionView <table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: the line items of a second proposal section kind, bounded by the catalog items that section kind can carry"
+    },
+    {
+      "file": "pages/partner/offer/proposal/ProposalSections.tsx",
+      "site": "ProposalSectionView <table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: the line items of a third proposal section kind, bounded by the catalog items that section kind can carry"
+    },
+    {
+      "file": "pages/partner/offer/sections/CapacitySection.tsx",
+      "site": "ThresholdTable <table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: one row per capacity tier of the pricing catalog"
+    },
+    {
+      "file": "pages/partner/offer/sections/PartnerDiscountSection.tsx",
+      "site": "PartnerDiscountSection <table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: one row per partner size tier of the pricing catalog"
+    },
+    {
+      "file": "pages/partner/offer/sections/ServiceSection.tsx",
+      "site": "ServiceSection <tr> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: one row component of the service section table, each call site passing one service option of the pricing catalog"
+    },
+    {
+      "file": "pages/partner/offer/sections/ServiceSection.tsx",
+      "site": "ServiceSection <table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: one row per service option of the pricing catalog"
+    },
+    {
+      "file": "pages/partner/offer/sections/ServiceSection.tsx",
+      "site": "SlaTable <table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: one row per SLA level a service option offers in the pricing catalog"
+    },
+    {
+      "file": "pages/partner/offer/sections/SetupSection.tsx",
+      "site": "SetupSection <table> rows:fixed",
+      "kind": "bounded",
+      "reason": "BLOCKER: one row per setup tier of the pricing catalog"
+    },
+    {
+      "file": "pages/console/Audit.tsx",
+      "site": "Audit meta.chain.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the chain strip holds one entry per day the current audit page covers (console-audit.ts returns page.chain for the events of one page, at most 100 events), so it is bounded by the page size"
+    },
+    {
+      "file": "pages/earnings/StatementView.tsx",
+      "site": "StatementBody others .filter((line) => line.kind === 'invoiced_late').map",
+      "kind": "bounded",
+      "reason": "BLOCKER: lines of one issued statement: each names an earlier monthly statement of the same partner whose own invoice came late, and a statement stands in such a line only once (the NOT EXISTS on invoiced_late in src/services/partner-ledger.ts)"
+    },
+    {
+      "file": "pages/interview/Correction.tsx",
+      "site": "Correction turns.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the turns of one talk, and the server ends a talk after at most MAX_TALK_MINUTES (10, src/services/interview/session.service.ts)"
+    },
+    {
+      "file": "pages/interview/WrittenForm.tsx",
+      "site": "Answers form.questions.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the fixed questions of the written form, INTERVIEW_QUESTION_IDS in src/services/interview/types.ts, which holds nine"
+    },
+    {
+      "file": "pages/join/QuestionsStep.tsx",
+      "site": "QuestionsStep questions.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the fixed questions of joining, JOIN_QUESTIONS in src/services/partner-join-rules.ts, which holds five"
+    },
+    {
+      "file": "pages/join/TermsStep.tsx",
+      "site": "TermsStep <Table> rows:rows",
+      "kind": "bounded",
+      "reason": "BLOCKER: the fee table of one contract, which a partner reads whole before signing; programFeeSettingsSchema in src/pricing/partner-fee-engine.ts refuses more than MOST_STEPS (20) rows"
+    },
+    {
+      "file": "pages/join/TermsStep.tsx",
+      "site": "TermsStep data.bonus.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the bonus steps of one contract; programFeeSettingsSchema in src/pricing/partner-fee-engine.ts refuses more than MOST_STEPS (20)"
+    },
+    {
+      "file": "pages/leaderboard/Leaderboard.tsx",
+      "site": "Milestones milestones.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the server maps MILESTONES in src/services/leaderboard.service.ts, the four range starts after the first"
+    },
+    {
+      "file": "pages/leaderboard/Leaderboard.tsx",
+      "site": "Top10 rows.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the server cuts the list at LIST_LENGTH (10) in src/services/leaderboard.service.ts"
+    },
+    {
+      "file": "pages/partner-chat/PartnerChat.tsx",
+      "site": "Conversation messages.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the chat keeps only the newest MAX_MESSAGES (100, a constant of the same file) of its messages, and the server allows MESSAGES_PER_DAY (30) questions a day"
+    },
+    {
+      "file": "pages/partner/OfferTasks.tsx",
+      "site": "OfferTasks tasks.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the offers this partner still has to send, a work queue that empties with each one sent; tasksOf in src/services/offer-promise.service.ts reads the oldest BATCH (200) of them"
+    },
+    {
+      "file": "pages/partner/offer/sections/WhoDelivers.tsx",
+      "site": "WhoDelivers services.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the included services of one offer, at most one per service of its price list (includedServices in src/pricing/included-services.ts)"
+    },
+    {
+      "file": "components/AchievementsCard.tsx",
+      "site": "AchievementsCard badges.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the badges are the constants badgeCatalog and programBadgeCatalog in web/src/data/badge-catalog.ts; the server only says which of them are earned"
+    },
+    {
+      "file": "components/AgreementBanner.tsx",
+      "site": "AgreementBanner signatureNeeded.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: one alert per role, and useProgramSwitches filters the constant AGREEMENT_ROLES, which holds three"
+    },
+    {
+      "file": "components/CountryQuestions.tsx",
+      "site": "CountryAsks asked.sentences.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: at most one sentence for each of the two countries of one partner (countryQuestions in src/services/country-rules.ts)"
+    },
+    {
+      "file": "components/CountryQuestions.tsx",
+      "site": "CountryAsks asked.asks.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the questions of the rules of the two countries of one partner; a rule lists only keys of COUNTRY_ASK_TYPES (src/services/country-rules.ts)"
+    },
+    {
+      "file": "components/NoticeBell.tsx",
+      "site": "NoticeBell notices.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/PartnerOffersSection.tsx",
+      "site": "PartnerOffersSection <table> rows:offers",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/PushAlerts.tsx",
+      "site": "PushAlerts devices.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ReauthStep.tsx",
+      "site": "ReauthMethods shown.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ReauthStep.tsx",
+      "site": "ReauthMethods others.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/RedeemCard.tsx",
+      "site": "RedeemCard redemptions.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/RedeemForm.tsx",
+      "site": "RedeemForm preview.effects.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/SecurityIncidentBanner.tsx",
+      "site": "SecurityIncidentBanner shown.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/TwoFactorSetup.tsx",
+      "site": "TwoFactorSetup backupCodes.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ai/chat/SessionRunsPanel.tsx",
+      "site": "SessionRunsPanel families.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ai/chat/SessionRunsPanel.tsx",
+      "site": "SessionRunsPanel shown.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ai/chat/ShareDialog.tsx",
+      "site": "ShareDialog state.candidates.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ai/chat/ShareDialog.tsx",
+      "site": "ShareDialog state?.shares.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/ai/timeline/Cards.tsx",
+      "site": "ResultTable <table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/billing/OpenInvoicesCard.tsx",
+      "site": "OpenInvoicesCard invoices.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the unpaid invoices of one organization, a queue that empties with each payment; openFor in src/services/open-invoice.service.ts reads at most 50, the earliest due first, and each needs its own bank details"
+    },
+    {
+      "file": "components/billing/OverduePopup.tsx",
+      "site": "Popup invoices.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the due invoices out of the open ones of one organization, of which openFor in src/services/open-invoice.service.ts reads at most 50"
+    },
+    {
+      "file": "components/billing/ServiceCreditsCard.tsx",
+      "site": "ServiceCreditsCard own.freeHours.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the late recoveries of one organization with free work; forOrg in src/services/service-credit.service.ts reads the newest 20"
+    },
+    {
+      "file": "components/config/ApproverList.tsx",
+      "site": "ApproverList rows.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MD of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/config/ConfigIsolationSettings.tsx",
+      "site": "ConfigIsolationSettings status.revoked.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MD of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/config/MyMachineAccess.tsx",
+      "site": "MyMachineAccess rows.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MD of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/config/RecoveryUsageTable.tsx",
+      "site": "RecoveryUsageTable <table> rows:log.members",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MD of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/config/RecoveryUsageTable.tsx",
+      "site": "RecoveryUsageTable <table> rows:log.uses",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MD of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/config/keys/KeyChangeWizard.tsx",
+      "site": "KeyChangeWizard notCompared.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MD of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/config-editor/MergeConflictsDialog.tsx",
+      "site": "MergeConflictsDialog <table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/config-editor/NodeDetail.tsx",
+      "site": "RecordTable <Table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/config-editor/ReviewChangesDialog.tsx",
+      "site": "ReviewChangesDialog <table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/console/CommandPalette.tsx",
+      "site": "renderPages pageRows.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: a filter over the pages of the portal menu, the constant entries of web/src/lib/nav-config.ts"
+    },
+    {
+      "file": "components/console/CommandPalette.tsx",
+      "site": "renderSettings settingsRows.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: a filter over the sections of the settings dialog, the constant entries of web/src/lib/nav-config.ts"
+    },
+    {
+      "file": "components/console/CommandPalette.tsx",
+      "site": "renderActions actionRows.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the actions among the constant entries of web/src/lib/nav-config.ts plus the fixed actions written in the component itself"
+    },
+    {
+      "file": "pages/Pay.tsx",
+      "site": "Details way.fields.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the details of one bank transfer, at most the payee, the 13 constant fields of WAY_FIELDS and the bank"
+    },
+    {
+      "file": "pages/Pay.tsx",
+      "site": "OpenInvoicePage others.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the ways to pay in one currency, at most one of each constant WAY_KINDS and our own bank account"
+    },
+    {
+      "file": "components/console/DangerousAllowBanner.tsx",
+      "site": "DangerousAllowStart lengths.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/console/ResultView.tsx",
+      "site": "PayloadView <Table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/console/ResultView.tsx",
+      "site": "PayloadView <Table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/console/StepTimingPanel.tsx",
+      "site": "StepTable <table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/console/palette/PaletteRuns.tsx",
+      "site": "PaletteRuns runs.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/console/runs/RunPanel.tsx",
+      "site": "RunPanel rows.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/console/runs/RunStatusBar.tsx",
+      "site": "RunStatusBar live.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/console/runs/RunStatusBar.tsx",
+      "site": "RunStatusBar lost.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/forensics/TopDestinations.tsx",
+      "site": "TopDestinations <table> rows:fixed",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "components/machines/CpuCeilingNotice.tsx",
+      "site": "CpuCeilingNotice over.map",
+      "kind": "debt",
+      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
+    },
+    {
+      "file": "pages/admin/LaterInvoiceDialog.tsx",
+      "site": "Seen problems.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: one line for each check of one invoice before it is written (DraftProblem in src/services/invoice-draft.ts), and those checks are a fixed list in the code"
+    },
+    {
+      "file": "pages/admin/LaterInvoices.tsx",
+      "site": "SignedLaterInvoices (plans ?? []).map",
+      "kind": "bounded",
+      "reason": "BLOCKER: each entry is a card with a table of its own periods, no row; the server answers at most 100 signed order forms, those that wait for a person first (MOST_PLANS in src/services/later-invoice-views.ts)"
+    },
+    {
+      "file": "pages/ConfigIsolation.tsx",
+      "site": "ConfigIsolation [...new Set(others?.map((m) => m.readIn))].map",
+      "kind": "bounded",
+      "reason": "BLOCKER: one block for each store that a member of this change reads in: the organization store when isolation is turned on, one for each team of the organization when it is turned off (src/services/config-isolation.service.ts), and the people in a block have their own list"
+    },
+    {
+      "file": "pages/admin/SecurityIncidents.tsx",
+      "site": "AdminSecurityIncidents current.stages.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the stages of one incident are those of its regimes, a fixed list in packages/shared/src/incident of a few for each regime"
+    },
+    {
+      "file": "pages/admin/SubscriptionAddons.tsx",
+      "site": "AddOnsPanel view.available.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the options of one select are the add-ons of the price list in the code (src/pricing/catalog.default.ts), one today"
+    }
+  ]
+}

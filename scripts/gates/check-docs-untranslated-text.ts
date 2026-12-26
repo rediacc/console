@@ -34,8 +34,7 @@
  *   1 - Untranslated text detected (blocking)
  *
  * ---- gate ----
- * kind: shared-step
- * step: i18n
+ * step: Docs untranslated text
  * needs: node
  * id: check:ci-i18n-docs-untranslated
  * lane: quality-i18n
@@ -46,8 +45,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NON_ENGLISH_LOCALES } from '@rediacc/locales';
-import { globSync } from 'glob';
+import { DEFAULT_LOCALE, localesOn } from '@rediacc/locales';
 import { printTruncated, truncatedLines } from '../lib/findings-report.js';
 import {
   contentWords,
@@ -57,14 +55,16 @@ import {
   norm,
   stripNonLanguage,
 } from '../lib/language-detect.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Configuration
 const DOCS_DIR = path.join(__dirname, '../../packages/www/src/content/docs');
+const REPO_ROOT = path.join(__dirname, '../..');
 
 // Languages to check (excluding English)
-const NON_ENGLISH_LANGS = NON_ENGLISH_LOCALES;
+const NON_ENGLISH_LANGS = localesOn('docs').filter((lang) => lang !== DEFAULT_LOCALE);
 
 // =============================================================================
 // PATTERN-BASED DETECTION (Layer 1)
@@ -80,11 +80,12 @@ const ENGLISH_PATTERNS = [
 
   // Common instruction patterns
   /\b(Click|Select|Enter|Choose|Pick|Use|Find|See|Watch|Review|Check)\s+the\s+\*\*/i,
-  // NOTE: "option"/"section" dropped — cross-language cognates (FR/ES/IT/DE "Option", "section"/"sezione") false-positived on correctly-translated non-English docs.
-  /\*\*\s*(button|field|menu|tab|link|icon|checkbox|dropdown|list|panel|window|dialog|modal|form|input|label|setting|configuration)\b/i,
+  // NOTE: "option"/"section"/"configuration" dropped — cross-language cognates (FR/ES/IT/DE "Option", "section"/"sezione") false-positived on correctly-translated non-English docs.
+  // The word behind a bold name ("**Save** button"). At the start of a bold text it may be a word of the language: Polish "Link", Danish "tab" (loss).
+  /[^\s*.:!?]\*\*\s+(button|field|menu|tab|link|icon|checkbox|dropdown|list|panel|window|dialog|modal|form|input|label|setting)\b/i,
 
-  // Instruction endings
-  /\b(button|option|field|section|window|dialog|form|panel|tab|menu)\s*\.$/i,
+  // Instruction endings. \b knows ASCII letters only and would see the word "tab" in Estonian "töötab".
+  /(?<!\p{L})(button|option|field|section|window|dialog|form|panel|tab|menu)\s*\.$/iu,
   /\b(if applicable|if needed|if necessary|as needed|when prompted|when required)\s*[.)]/i,
 
   // Common English phrases in documentation
@@ -119,6 +120,7 @@ const SKIP_PATTERNS = [
   /^\s*$/, // Empty lines
   /^\|/, // Table rows
   /^<!--/, // HTML comments
+  /^\{\/\*/, // MDX comments
 ];
 
 /**
@@ -499,7 +501,7 @@ function extractTextParts(content: string): {
 
     // Skip non-prose lines
     if (/^\s*$/.test(line)) continue;
-    if (/^<!--/.test(line)) continue;
+    if (/^<!--/.test(line) || /^\{\/\*/.test(line)) continue;
     if (/^!\[/.test(line)) continue;
     if (/^\|/.test(line)) continue;
 
@@ -663,7 +665,12 @@ function extractProseBlocks(content: string): ProseBlock[] {
       continue;
     }
     if (inCodeBlock) continue;
-    if (/^\s*$/.test(line) || /^<!--/.test(line) || /^!\[/.test(line) || /^\|/.test(line)) {
+    if (
+      /^\s*$/.test(line) ||
+      /^(?:<!--|\{\/\*)/.test(line) ||
+      /^!\[/.test(line) ||
+      /^\|/.test(line)
+    ) {
       flush();
       continue;
     }
@@ -858,6 +865,29 @@ function controlLayer3(): void {
     'none'
   );
 
+  // The end of a word is no word: Estonian "töötab" ends like "tab". The twin is the English word.
+  for (const [line, wanted] of [
+    ['Rakendus käivitub ja töötab.', 'none'],
+    ['Open the settings tab.', 'some'],
+  ] as const) {
+    expect(`"${line}", by patterns`, detectUntranslatedText(line) ? 1 : 0, wanted);
+  }
+
+  // A comment is one line of English to every layer. The twin is the same words as text.
+  const words = ENGLISH_PARAGRAPH.replaceAll('\n', ' ');
+  for (const [form, line, wanted] of [
+    ['an MDX comment', `{/* ${words} */}`, 'none'],
+    ['an HTML comment', `<!-- ${words} -->`, 'none'],
+    ['the same words as text', words, 'some'],
+  ] as const) {
+    const doc = `${GERMAN_DOC}\n${line}\n`;
+    const name = `${form} in a German document, by`;
+    expect(`${name} blocks`, analyzeProseBlocks(write('comment.mdx', doc), 'de').length, wanted);
+    const counted = extractTextParts(doc).bodyText.includes('instant recovery points') ? 1 : 0;
+    expect(`${name} characters`, counted, wanted);
+    expect(`${name} lines`, SKIP_PATTERNS.some((p) => p.test(line)) ? 0 : 1, wanted);
+  }
+
   fs.rmSync(tmp, { recursive: true, force: true });
   if (failures.length > 0) {
     console.error('\x1b[31m✗\x1b[0m Layer 3 CONTROL FAILED. This gate cannot detect the');
@@ -904,7 +934,7 @@ function main(): void {
       continue;
     }
 
-    const mdFiles = globSync(`${langDir}/**/*.{md,mdx}`);
+    const mdFiles = trackedGlob(`${langDir}/**/*.{md,mdx}`, { root: REPO_ROOT });
     let langPatternIssues = 0;
     filesScanned += mdFiles.length;
 

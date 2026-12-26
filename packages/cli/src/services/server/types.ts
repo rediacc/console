@@ -7,7 +7,15 @@
  */
 
 export type TlsMethod = 'letsencrypt' | 'cloudflare' | 'byo';
+/**
+ * `auto` is the one mode that installs: the logged-in account's delegation cert. `free` stays a
+ * choice only so the install can refuse it by name: the anonymous FREE licence never runs an
+ * on-premise server (operator ruling 2026-11-23), which takes a registered account (COMMUNITY or up).
+ */
 export type LicenceMode = 'auto' | 'free';
+
+/** The KV cache types `--ai-kv` admits (the sizing rule's KV element sizes). */
+export const AI_KV_TYPES = ['f16', 'q8_0'] as const;
 
 export const TLS_METHODS: readonly TlsMethod[] = ['letsencrypt', 'cloudflare', 'byo'] as const;
 export const LICENCE_MODES: readonly LicenceMode[] = ['auto', 'free'] as const;
@@ -24,8 +32,21 @@ export interface ReleaseHost {
   baseUrl(): string;
   /** GET `url` as text; throws a `ServerError` naming the URL when the host does not answer 2xx. */
   fetchText(url: string): Promise<string>;
-  /** GET `url` into the file `dest`; throws a `ServerError` naming the URL when the host does not answer 2xx. */
-  download(url: string, dest: string): Promise<void>;
+  /** GET `url` into the file `dest` (mode 0o755 unless `mode` is given); throws a `ServerError` naming the URL when the host does not answer 2xx. */
+  download(url: string, dest: string, mode?: number): Promise<void>;
+  /**
+   * GET `url` into `dest`, hashing as it streams and continuing a partial `dest` with a `Range` request when the host
+   * honours one. A partial file already `expectedBytes` long (or longer) that does not hash to `expectedSha256` is
+   * removed first, since a range past its end would answer 416 on every run. A continuation whose sha256 is not
+   * `expectedSha256` is discarded and fetched once from the start.
+   * Returns the sha256 of the file written; the caller refuses a mismatch.
+   */
+  downloadResume(
+    url: string,
+    dest: string,
+    expectedSha256: string,
+    expectedBytes: number
+  ): Promise<string>;
 }
 
 export interface ProcResult {
@@ -62,7 +83,6 @@ export type IssueOutcome =
   | { kind: 'issued'; cert: IssuedCert }
   | { kind: 'no-login' }
   | { kind: 'missing-scope' }
-  | { kind: 'plan-disallows'; message: string }
   | { kind: 'other-key'; certId: string; message: string };
 
 /** One `bws secret list` row, as far as the backup reads it. */
@@ -112,6 +132,8 @@ export interface ServerDeps {
   bwsList(): Promise<BwsRow[]>;
   /** One value-carrying write through `bws-write.ts`, the value on stdin. */
   bwsWrite(request: BwsWriteRequest): Promise<void>;
+  /** Whether the config holds a registered account's login (a subscription token with its subscription id). */
+  hasAccountLogin(): boolean;
   /** `POST /delegation/issue` under the logged-in config's token. */
   issueCert(delegatedPublicKey: string): Promise<IssueOutcome>;
   /** Run a local program (`docker save` for `--local-image`); resolves to its exit code. */

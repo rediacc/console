@@ -11,19 +11,23 @@
 import {
   CONSENT_NOTICES,
   consentNotice,
+  documentVersions,
+  isPublished,
   LEGAL_ENTITY,
   LEGAL_URLS,
   satisfies,
   termsAt,
 } from '@rediacc/shared/legal';
-import i18n from 'i18next';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
+import { consentText } from '../../i18n/consent.js';
 import { t } from '../../i18n/index.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
 import { ValidationError } from '../../utils/errors.js';
 import { askConfirm } from '../../utils/prompt.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import { configService } from '../config/config-resources.js';
+import { type ConsentLanguage, consentLanguage } from '../core/context-language.js';
+import { writeStderr, yesGiven } from '../core/request-context.js';
 
 /** The two methods the CLI gives an acceptance by. */
 type CliTermsMethod = 'cli-prompt' | 'cli-flag-unattended';
@@ -42,34 +46,45 @@ interface StoredTermsAcceptance {
   sha256: string;
   acceptedAt: string;
   method: CliTermsMethod;
+  /** The language the notice was shown in. A record written before this field has none. */
+  language?: string;
 }
-
-type SiteLocale = keyof typeof CONSENT_NOTICES;
 
 /** Set by the global `--accept-terms` option for this process. */
 let acceptTermsFlag = false;
 /** The acceptance in force for this process, so one run asks once. */
 let processAcceptance: TermsAcceptance | undefined;
 
-/** Record the global `--accept-terms` option. */
+/**
+ * Record the global `--accept-terms` option. The flag also travels as `RDC_ACCEPT_TERMS=1`, the way
+ * `--yes` travels as `REDIACC_YES`: the licence pre-flight of `repo create` runs in the executor
+ * daemon, a separate process that never sees this module's state, only the environment it was
+ * spawned under (and a client whose environment differs reaches a daemon of its own).
+ */
 export function setAcceptTermsFlag(value: boolean): void {
   acceptTermsFlag = value;
+  if (value) process.env.RDC_ACCEPT_TERMS = '1';
+  else restoreInheritedAcceptTerms();
+}
+
+/** The value the process was launched with, so a cleared flag leaves the environment as it came. */
+const inheritedAcceptTerms = process.env.RDC_ACCEPT_TERMS;
+
+function restoreInheritedAcceptTerms(): void {
+  if (inheritedAcceptTerms === undefined) delete process.env.RDC_ACCEPT_TERMS;
+  else process.env.RDC_ACCEPT_TERMS = inheritedAcceptTerms;
 }
 
 /** Test seam: forget the process-wide flag and acceptance. */
 export function resetTermsStateForTests(): void {
   acceptTermsFlag = false;
   processAcceptance = undefined;
+  restoreInheritedAcceptTerms();
 }
 
 /** Whether `--accept-terms` or `RDC_ACCEPT_TERMS=1` is set. `--yes` is deliberately not consulted. */
 function acceptsTermsUnattended(): boolean {
   return acceptTermsFlag || process.env.RDC_ACCEPT_TERMS === '1';
-}
-
-function currentLocale(): SiteLocale {
-  const lang = (i18n.language || 'en').split('-')[0];
-  return lang in CONSENT_NOTICES ? (lang as SiteLocale) : 'en';
 }
 
 /** The newest Terms version: what a FREE request must have accepted. */
@@ -84,11 +99,11 @@ function fillTokens(text: string): string {
     .replaceAll('{{legalName}}', LEGAL_ENTITY.legalName);
 }
 
-/** The canonical notice for `method` in the CLI language, else English; a catalog with neither is a build defect. */
+/** The canonical notice for `method` in the consent language, which is the language the record names, after the statement about the closed places; a catalog without it is a build defect. */
 function noticeFor(method: CliTermsMethod): string {
-  const text = consentNotice(method, currentLocale()) || consentNotice(method, 'en');
+  const text = consentNotice(method, consentLanguage());
   if (!text) throw new Error(`legal: no ${method} consent notice in the shared legal module`);
-  return fillTokens(text);
+  return `${consentText('cliPlaceStatement')}\n${fillTokens(text)}`;
 }
 
 /** The refusal an unattended run without the flag gets: it names the flag, the env var and the URL. */
@@ -96,22 +111,30 @@ function termsRefusalMessage(): string {
   return noticeFor('cli-flag-unattended');
 }
 
-function toBody(
-  stored: Pick<StoredTermsAcceptance, 'version' | 'sha256' | 'method'>
-): TermsAcceptance {
+/** The language a stored acceptance was given in. A record that names none the notices are written in sends the language of today. An rdc older than the field drops it when it writes the same config, so a config shared with one can reach that case again. */
+function languageRead(stored: Pick<StoredTermsAcceptance, 'language'>): ConsentLanguage {
+  const { language } = stored;
+  return language !== undefined && Object.hasOwn(CONSENT_NOTICES, language)
+    ? (language as ConsentLanguage)
+    : consentLanguage();
+}
+
+/** The four fields the account server takes; the language travels as `locale`, which every server knows. */
+function toBody(stored: StoredTermsAcceptance): TermsAcceptance {
   return {
     version: stored.version,
     sha256: stored.sha256,
-    locale: currentLocale(),
+    locale: languageRead(stored),
     method: stored.method,
   };
 }
 
-/** The cached acceptance when it still satisfies the latest version, else undefined. */
+/** The cached acceptance when it still satisfies the latest version and names a published one, else undefined. */
 async function cachedAcceptance(): Promise<StoredTermsAcceptance | undefined> {
   const stored = (await configService.getCurrent())?.state?.terms;
   if (!stored) return undefined;
-  return satisfies(stored.version, latestTerms().version) ? stored : undefined;
+  const isOffered = isPublished(stored.version, documentVersions('terms-of-service'), new Date());
+  return isOffered && satisfies(stored.version, latestTerms().version) ? stored : undefined;
 }
 
 async function storeAcceptance(stored: StoredTermsAcceptance): Promise<void> {
@@ -128,7 +151,7 @@ function isInteractiveHuman(): boolean {
     process.stdin.isTTY === true &&
     process.stdout.isTTY === true &&
     !isAgentEnvironment() &&
-    process.env.REDIACC_YES !== '1'
+    !yesGiven()
   );
 }
 
@@ -152,7 +175,7 @@ export async function ensureTermsAcceptance(): Promise<TermsAcceptance> {
     method = 'cli-flag-unattended';
   } else if (isInteractiveHuman()) {
     if (!(await askConfirm(noticeFor('cli-prompt'), false))) {
-      throw new ValidationError(t('errors.terms.declined'));
+      throw new ValidationError(consentText('cliTermsDeclined'));
     }
     method = 'cli-prompt';
   } else {
@@ -164,8 +187,15 @@ export async function ensureTermsAcceptance(): Promise<TermsAcceptance> {
     sha256: latest.sha256,
     acceptedAt: new Date().toISOString(),
     method,
+    language: consentLanguage(),
   };
   await storeAcceptance(stored);
+  // Once per machine and version, so a person who inherited the flag can see it. stdout stays the command's own output.
+  if (method === 'cli-flag-unattended') {
+    writeStderr(
+      `${t('errors.terms.acceptedByFlag', { version: latest.version, flag: '--accept-terms', env: 'RDC_ACCEPT_TERMS=1' })}\n`
+    );
+  }
   processAcceptance = toBody(stored);
   return processAcceptance;
 }

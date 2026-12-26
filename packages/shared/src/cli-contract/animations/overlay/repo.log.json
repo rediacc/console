@@ -1,0 +1,74 @@
+{
+  "command": "repo log",
+  "family": "history",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.repoLog.steps.connect.title",
+      "detailKey": "console.animations.repoLog.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "renet_run"],
+      "progress": "none"
+    },
+    {
+      "id": "walk",
+      "titleKey": "console.animations.repoLog.steps.walk.title",
+      "detailKey": "console.animations.repoLog.steps.walk.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "items"
+    },
+    {
+      "id": "render",
+      "titleKey": "console.animations.repoLog.steps.render.title",
+      "detailKey": "console.animations.repoLog.steps.render.detail",
+      "emits": ["step_claim"],
+      "internal": [],
+      "progress": "none"
+    }
+  ],
+  "data": {
+    "tip": {
+      "from": "config",
+      "path": "repositories.<ref>.headCommit (or the GUID of an immutable commit)",
+      "required": true
+    },
+    "entries": {
+      "from": "output",
+      "path": "entries",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.repoLog.succeeded.badge",
+      "summaryKey": "console.animations.repoLog.succeeded.summary"
+    },
+    "failed": {
+      "summaryKey": "console.animations.repoLog.failed.summary",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet repository log has no StepTimer and emits no events: the CommitParent walk (repository_log.go:63) is one tight loop over the state mirrors, so the walk step maps to no emitter; its natural progress is items_done per entry, which needs a step_progress the walk does not send",
+    "the entries (guid, message, author, parent, committed_at, immutable) arrive only as the job's captured stdout, which the renderRepoLog ticket step parses (repo-branching.ts:203) and prints; a served run returns them as the result document, so the commit graph draws from the final result, never incrementally",
+    "a commit unknown on the machine ends the walk with a bare GUID entry (repository_log.go:69), a truncated graph with no event or flag to say so",
+    "a read-only command: it has no cancel, no destructive state and no left-behind, so those end states are none; the CLI steps are recorded after the fact, never streamed"
+  ],
+  "source": {
+    "files": [
+      "private/renet/cmd/renet/repository_log.go:63",
+      "private/renet/cmd/renet/repository_log.go:83",
+      "packages/cli/src/commands/repo-branching.ts:203",
+      "packages/cli/src/commands/repo-branching.ts:233",
+      "packages/cli/src/services/jobs/plans-repo.ts:352",
+      "packages/cli/src/services/jobs/run-job.ts:293",
+      "packages/cli/src/services/jobs/step-timing.ts:33"
+    ]
+  }
+}

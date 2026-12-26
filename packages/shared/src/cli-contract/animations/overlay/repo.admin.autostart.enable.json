@@ -1,0 +1,78 @@
+{
+  "command": "repo admin autostart enable",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-admin-autostart-enable.steps.connect.title",
+      "detailKey": "console.animations.cmd.repo-admin-autostart-enable.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "store-credential",
+      "titleKey": "console.animations.cmd.repo-admin-autostart-enable.steps.store-credential.title",
+      "detailKey": "console.animations.cmd.repo-admin-autostart-enable.steps.store-credential.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    },
+    {
+      "id": "install-unit",
+      "titleKey": "console.animations.cmd.repo-admin-autostart-enable.steps.install-unit.title",
+      "detailKey": "console.animations.cmd.repo-admin-autostart-enable.steps.install-unit.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repository": {
+      "from": "args",
+      "path": "ref"
+    },
+    "machine": {
+      "from": "args",
+      "path": "--machine"
+    },
+    "networkId": {
+      "from": "config",
+      "path": "repositories.networkId"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-admin-autostart-enable.badge.enabled",
+      "summaryKey": "console.animations.cmd.repo-admin-autostart-enable.end.succeeded",
+      "next": "repo list -m {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-admin-autostart-enable.end.failed",
+      "leftBehind": "backend-check",
+      "cleanup": "repo status {repository}"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet emits no step_start/step_done for this verb (private/renet/cmd/renet), so the machine leg has only the executor renet_run timing and no real step keys",
+    "the credential store and the systemd unit install are one renet call with no step between them",
+    "a failed systemd unit install is only a warning (private/renet/cmd/renet/repository_autostart.go:542), so the run succeeds with the unit missing",
+    "no error_code on a failed step, so the failure frame cannot name a cause",
+    "without a ref the verb runs repository_autostart_enable_all, which carries no per-repo events"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-extended.ts:252",
+      "packages/cli/src/commands/repo-extended.ts:269",
+      "private/renet/cmd/renet/repository_autostart.go:477",
+      "private/renet/cmd/renet/repository_autostart.go:541",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/command-kind-session.ts:46"
+    ]
+  }
+}

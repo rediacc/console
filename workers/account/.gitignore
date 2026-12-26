@@ -1,2 +1,3 @@
 enterprise.*.toml
 !enterprise.template.toml
+.generated/

@@ -8,8 +8,10 @@ import importlib
 import io
 import json
 import os
+import re
 import shutil
 import sqlite3
+import subprocess
 import sys
 import types
 import urllib.error
@@ -20,7 +22,9 @@ import pytest
 from rediacc_ci import __main__ as entry
 from rediacc_ci import paths
 from rediacc_ci.core import run_verbs, wrangler
-from rediacc_ci.enterprise import cli, configs, dns, lab, onboarding, registry
+from rediacc_ci.enterprise import cli, company_report, configs, dns, lab, onboarding, registry
+from rediacc_ci.housekeeping import cf_inventory
+from rediacc_ci.well_known import PRODUCT_DOMAIN
 
 _REAL_LIVE_CF_ROWS = onboarding.live_cf_rows
 
@@ -108,6 +112,7 @@ def _req(**kw) -> onboarding.Request:
         "storage_gb": 100,
         "max_machines": 50,
         "max_storage_gb": 1024,
+        "country": "DE",
     }
     base.update(kw)
     return onboarding.Request(**base)
@@ -122,6 +127,64 @@ def _run(world, req, rec, **kw):
         now=lambda: T0,
         **kw,
     )
+
+
+# --- telling ops-health ------------------------------------------------------------
+
+
+def _telling(rec, answer, sent):
+    """The add's actions with the real `report` step over a fake ops-health."""
+
+    def send(method, url, token, body):
+        sent.append((method, url, token, body))
+        return answer[0]
+
+    teller = company_report.Teller({company_report.INGEST_ENV: "tok"}, send, lambda _seconds: None)
+    return {**rec.actions(), "report": onboarding.report_step(teller)}
+
+
+def test_an_add_that_cannot_tell_ops_health_fails_and_the_same_add_tells_it_later():
+    world, rec = World(), Recorder()
+    sent: list = []
+    answer: list[tuple[int, dict]] = [(503, {"error": "down"})]
+    actions = _telling(rec, answer, sent)
+
+    def run(at):
+        return onboarding.run(
+            _req(), query=world.query, actions=actions, new_id=lambda: next(IDS), now=lambda: at
+        )
+
+    out = run(T0)
+    assert out.rc == 1
+    assert "step report failed" in out.error
+    assert "./run.sh enterprise report %s" % out.company_id in out.error
+    assert "acme" not in out.error
+    # The company is active, so the failure says what is left and nothing is undone.
+    assert world.rows("control-eu", "SELECT state FROM companies") == [{"state": "active"}]
+    assert len(sent) == company_report.TRIES
+    answer[0] = (200, {"ok": True, "kept": False})
+    again = run("2027-01-01T00:00:00Z")
+    assert (again.rc, again.changed) == (0, ("report",))
+    method, url, token, body = sent[-1]
+    assert (method, url.rsplit("/", 1)[1], token) == ("POST", "companies", "tok")
+    # The time it became active, not the time of the repeat; the masked key, no name and no id.
+    key = cf_inventory.company_id_key(out.company_id)
+    assert body == {"key": key, "region": "eu", "state": "active", "since": T0}
+    rows = world.rows("control-eu", "SELECT action FROM audit ORDER BY id")
+    assert [r["action"] for r in rows] == ["add", "report"]
+
+
+def test_a_bench_add_tells_ops_health_nothing():
+    world, rec = World(bench=True), Recorder()
+    sent: list = []
+    out = onboarding.run(
+        _req(bench=True),
+        query=world.query,
+        actions=_telling(rec, [(500, {})], sent),
+        new_id=lambda: next(IDS),
+        now=lambda: T0,
+    )
+    assert (out.rc, sent) == (0, [])
 
 
 # --- validation ------------------------------------------------------------------
@@ -152,6 +215,10 @@ def test_a_bench_company_is_placed_only_in_a_deployable_bench_region(monkeypatch
         ({"max_storage_gb": None}, "--max-storage-gb is required"),
         ({"max_machines": 0}, "--max-machines must be"),
         ({"max_storage_gb": -5}, "--max-storage-gb must be"),
+        ({"country": None}, "--country is required"),
+        ({"country": "UK"}, "not a country code"),
+        ({"country": "de"}, "not a country code"),
+        ({"country": ""}, "not a country code"),
         ({"lookup_domain": "gmail.com"}, "free-mail"),
         ({"owner": "boss@gmail.com"}, "free-mail"),
         ({"bench": True, "region": "asia"}, "bench"),
@@ -287,6 +354,21 @@ def test_a_drifted_config_runs_configs_and_deploy_again_then_converges():
     assert rec.calls == []
 
 
+def test_a_converge_run_includes_secrets_before_deploy_in_step_order():
+    """2026-11-28 live run: a drifted resume skipped `secrets`, so the derived OPS_HEALTH_INGEST_TOKEN never reached the Worker and the heartbeat sent nothing."""
+    assert "secrets" in onboarding.CONVERGE_STEPS
+    steps = onboarding.CONVERGE_STEPS
+    assert steps.index("secrets") < steps.index("deploy")
+    assert list(steps) == [s for s in onboarding.STEPS if s in steps]
+    world = World()
+    rec = Digests()
+    assert _run(world, _req(), rec).rc == 0
+    rec.calls.clear()
+    rec.digest = "d-2"
+    assert _run(world, _req(), rec).rc == 0
+    assert rec.calls.index("secrets") < rec.calls.index("deploy")
+
+
 def test_a_refused_stop_after_a_drifted_resume_prints_no_rerun_message():
     """Review 0d0ae336.1: the refusal returns with nothing rerun, so the line "configs and deploy run again" must not print."""
     world = World()
@@ -356,7 +438,7 @@ def test_a_drifted_config_on_a_company_with_a_failed_deploy_reruns_from_configs(
     rec.calls.clear()
     out = _run(world, _req(), rec)
     assert out.rc == 0, out.error
-    assert rec.calls[:2] == ["configs", "deploy"]
+    assert rec.calls[:3] == ["configs", "secrets", "deploy"]
 
 
 def test_a_failed_step_is_recorded_and_retried_on_resume():
@@ -485,8 +567,9 @@ def _ctx(world, details=None, **kw):
 def test_live_d1_step_creates_the_company_database_through_control_db(monkeypatch):
     seen = []
 
-    def ensure(name, region, *, runner):
+    def ensure(name, region, *, runner, claim):
         del runner
+        assert claim is onboarding.control_db.PRECLAIMED_CLAIM
         seen.append((name, region))
         return "11111111-2222-4333-8444-555555555555", True
 
@@ -550,6 +633,51 @@ def test_live_buckets_step_creates_buckets_and_queues():
     assert ["queues", "create", "backup-replicate-acme-dlq"] in calls
 
 
+@pytest.mark.parametrize("bench", [True, False])
+def test_every_company_resource_step_claims_lab_or_control_d1(monkeypatch, tmp_path, bench):
+    """Review 0d383cfd.4: the d1, buckets and deploy steps claim every company resource they create, as a lab row for a lab company (bench `acme`) and carried by the control database for any other, so a company name reaches the registry only as a lab row. Control: the two arms differ, so a step wired to the wrong claim fails one of them."""
+    claimed: list[tuple[str, str, str, str]] = []
+
+    def spy(kind, name, claim, **_kw):
+        claimed.append((kind, name, claim.cls, claim.carried_by))
+        if kind == "container":
+            # The deploy step's last claim: stop it here, before any deploy runs.
+            raise onboarding.cf_inventory.InventoryError("planted stop")
+
+    monkeypatch.setattr(onboarding.cf_inventory, "claim_for", spy)
+    monkeypatch.setattr(
+        onboarding.control_db,
+        "ensure_database",
+        lambda *_a, **_k: ("11111111-2222-4333-8444-555555555555", True),
+    )
+    _tree(tmp_path)
+    ctx = _ctx(World(bench=bench), {"d1": "11111111-2222-4333-8444-555555555555"}, bench=bench)
+    actions = onboarding.live_actions(
+        runner=lambda *_a, **_k: Proc(0),
+        out_root=tmp_path,
+        root=tmp_path,
+        ensure_dns=lambda _c: "ok",
+    )
+    actions["d1"](ctx)
+    actions["buckets"](ctx)
+    with pytest.raises(onboarding.OnboardingError, match="container cannot be registered"):
+        actions["deploy"](ctx)
+    assert [(k, n) for k, n, _c, _b in claimed] == [
+        ("d1", "account-acme"),
+        ("bucket", "configs-acme"),
+        ("bucket", "backups-acme"),
+        ("bucket", "audit-acme"),
+        ("queue", "backup-replicate-acme"),
+        ("queue", "backup-replicate-acme-dlq"),
+        ("queue", "forensics-compact-acme"),
+        ("script", "account-acme"),
+        ("script", onboarding.names.proxy_worker("acme")),
+        ("container", onboarding.names.proxy_container_app("acme")),
+    ]
+    want = ("lab", "") if bench else ("infra", onboarding.cf_inventory.CONTROL_D1)
+    assert {(c, b) for _k, _n, c, b in claimed} == {want}
+
+
 def test_live_buckets_step_reuses_what_the_list_shows_and_never_creates_it():
     calls = []
 
@@ -558,15 +686,18 @@ def test_live_buckets_step_reuses_what_the_list_shows_and_never_creates_it():
         args = argv[len(wrangler.ARGV) :]
         calls.append(args)
         if "list" in args and args[0] == "r2":
-            return Proc(0, "name: configs-acme\nname: backups-acme\n")
+            return Proc(0, "name: configs-acme\nname: backups-acme\nname: audit-acme\n")
         if "list" in args:
             return Proc(0, "backup-replicate-acme-dlq\n")
         return Proc(0)
 
     onboarding.live_actions(runner=runner)["buckets"](_ctx(World()))
     created = [c for c in calls if "create" in c]
-    # only the queue is created: its -dlq sibling is listed, and must not match it
-    assert created == [["queues", "create", "backup-replicate-acme"]]
+    # only the queues are created: the -dlq sibling is listed, and must not match the backup queue
+    assert created == [
+        ["queues", "create", "backup-replicate-acme"],
+        ["queues", "create", "forensics-compact-acme"],
+    ]
 
 
 def test_live_buckets_step_control_creates_when_the_list_is_empty():
@@ -579,7 +710,7 @@ def test_live_buckets_step_control_creates_when_the_list_is_empty():
         return Proc(0)
 
     onboarding.live_actions(runner=runner)["buckets"](_ctx(World()))
-    assert len([c for c in calls if "create" in c]) == 4
+    assert len([c for c in calls if "create" in c]) == 6
 
 
 def test_live_buckets_step_does_not_read_exists_from_a_create_error():
@@ -963,6 +1094,31 @@ def test_live_deploy_step_deploys_proxy_then_account_with_each_own_config(tmp_pa
     assert account_argv[account_argv.index("--company-id") + 1] == "c0123456789abcdef"
 
 
+@pytest.mark.parametrize("version", ["", "5.0.0"])
+def test_live_deploy_step_names_the_release_to_the_proxy_deploy_alone(tmp_path, version):
+    _tree(tmp_path)
+    ctx = _ctx(World(), {"d1": "11111111-2222-4333-8444-555555555555"})
+    onboarding.live_actions(runner=None, out_root=tmp_path)["configs"](ctx)
+    ran: list[list[str]] = []
+
+    def deploy(_module: str, argv: list[str]) -> int:
+        ran.append(argv)
+        return 0
+
+    onboarding.live_actions(
+        runner=None,
+        out_root=tmp_path,
+        portal=_portal_ok,
+        deploy=deploy,
+        root=tmp_path,
+        ensure_dns=lambda _c: "ok",
+        version=version,
+    )["deploy"](ctx)
+    named = [argv[argv.index("--version") + 1] for argv in ran if "--version" in argv]
+    assert named == ([version] if version else [])
+    assert ("--version" in ran[0]) is bool(version)
+
+
 def test_live_deploy_step_claims_the_wildcard_before_the_proxy_smoke_runs(tmp_path):
     """The proxy deploy smoke-tests the company's proxy host, whose record the wildcard claim creates: a first deploy cannot pass when the claim waits for the route step."""
     _tree(tmp_path)
@@ -1131,7 +1287,7 @@ def test_a_failed_deploy_names_the_childs_stated_cause_with_the_label_masked(tmp
     def deploy(module, _argv):
         if module.endswith("deploy_account"):
             return onboarding.Ran(
-                1, "Portal smoke UNKNOWN on https://acme.rediacc.cloud: answered 403"
+                1, f"Portal smoke UNKNOWN on https://acme.{PRODUCT_DOMAIN}: answered 403"
             )
         return 0
 
@@ -1366,8 +1522,22 @@ def test_live_secrets_step_hands_the_company_to_the_provisioner():
     assert "1 created" in detail
 
 
+@pytest.mark.parametrize("bench", [True, False])
+def test_live_secrets_step_hands_the_requests_bench_flag_to_the_provisioner(bench):
+    """Review 1611ad23.1: `plan.request.bench` reaches the company the provisioner gets, so a bench company is never given a derived production ingest token."""
+    got = []
+
+    def provision(company):
+        got.append(company)
+        return types.SimpleNamespace(created=[], reused=[], pushed=[])
+
+    actions = onboarding.live_actions(runner=None, provision=provision)
+    actions["secrets"](_ctx(World(bench=bench), bench=bench))
+    assert got[0].bench is bench
+
+
 def test_live_secrets_step_without_a_provisioner_refuses_by_name():
-    with pytest.raises(onboarding.OnboardingError, match="--bws-project"):
+    with pytest.raises(onboarding.OnboardingError, match="--bao-path"):
         onboarding.live_actions(runner=None)["secrets"](_ctx(World()))
 
 
@@ -1427,7 +1597,9 @@ def test_control_row_registers_the_scope_the_signer_reads_and_bootstrap_sends_it
     _account_actions(fake)["bootstrap"](ctx)
     sent = fake.calls[0][2]
     assert sent["subscriptionId"] == rows[0]["subscription_id"]
-    assert sent["maxActivations"] == rows[0]["max_machines"] == 50
+    assert sent["orderMachines"] == rows[0]["max_machines"] == 50
+    assert sent["billingCountry"] == "DE"
+    assert sent["maxActivations"] == 10
     assert sent["maxRepositorySizeGb"] == rows[0]["max_storage_gb"]
     assert sent["maxActivations"] != 1
 
@@ -1439,8 +1611,17 @@ def test_bootstrap_sends_the_limits_a_changed_scope_row_holds():
     world.query(ctx.plan.database, "UPDATE scope SET max_machines = 7, max_storage_gb = 30", [])
     fake = FakeAccount(201)
     _account_actions(fake)["bootstrap"](ctx)
-    assert fake.calls[0][2]["maxActivations"] == 7
+    assert fake.calls[0][2]["orderMachines"] == 7
+    # Seven machines take two licenses; the machines stay seven.
+    assert fake.calls[0][2]["maxActivations"] == 2
     assert fake.calls[0][2]["maxRepositorySizeGb"] == 30
+
+
+def test_the_machines_per_license_are_those_of_the_product():
+    source = (paths.repo_root() / "packages/shared/src/subscription/constants.ts").read_text()
+    found = re.search(r"export const MACHINES_PER_LICENSE = (\d+);", source)
+    assert found is not None
+    assert int(found.group(1)) == onboarding.MACHINES_PER_LICENSE
 
 
 def test_bootstrap_without_a_scope_row_refuses_before_calling_the_worker():
@@ -1460,10 +1641,12 @@ def test_live_bootstrap_creates_through_the_account_route():
     assert body["companyId"] == "c0123456789abcdef"
     assert set(body) == {
         "companyId",
+        "billingCountry",
         "ownerEmail",
         "storageGb",
         "subscriptionId",
         "maxActivations",
+        "orderMachines",
         "maxRepositorySizeGb",
     }
     assert detail == "created"
@@ -1512,19 +1695,19 @@ def test_live_bootstrap_without_a_company_key_source_never_falls_back_to_the_env
 ):
     monkeypatch.setenv(onboarding.ACCOUNT_KEY_ENV, "shared-key")
     fake = FakeAccount()
-    with pytest.raises(onboarding.OnboardingError, match="bws-project"):
+    with pytest.raises(onboarding.OnboardingError, match="bao-path"):
         onboarding.live_actions(runner=None, post=fake)["bootstrap"](_seeded_ctx(World()))
     assert fake.calls == []
 
 
-def test_live_api_key_reads_the_company_entry_from_the_project(monkeypatch):
+def test_live_api_key_reads_the_company_entry_from_the_bao_path(monkeypatch):
     class Store:
         def read(self, names):
             assert names == ["c0123456789abcdef_ACCOUNT_SERVER_API_KEY"]
             return {names[0]: "k-company"}
 
-    monkeypatch.setattr(onboarding.secrets.BwsStore, "from_env", lambda *_a, **_k: Store())
-    assert onboarding.live_api_key("proj", {})("c0123456789abcdef") == "k-company"
+    monkeypatch.setattr(onboarding.secrets.BaoStore, "from_env", lambda *_a, **_k: Store())
+    assert onboarding.live_api_key("enterprise")("c0123456789abcdef") == "k-company"
 
 
 def test_live_invite_posts_the_owner_mail_route():
@@ -1774,9 +1957,9 @@ def test_cli_add_parses_into_a_request():
     rc = cli.main(
         [
             "add", "acme", "--region", "us", "--owner", "o@acme.example", "--storage-gb", "50",
-            "--max-machines", "12", "--max-storage-gb", "300",
+            "--max-machines", "12", "--max-storage-gb", "300", "--country", "US",
             "--allow-ip", "192.0.2.1", "--allow-ip", "192.0.2.0/24", "--unlisted",
-            "--lookup-domain", "acme.example", "--bench", "--bws-project", "p1",
+            "--lookup-domain", "acme.example", "--bench", "--bao-path", "p1",
         ],
         add=add,
     )  # fmt: skip
@@ -1789,12 +1972,13 @@ def test_cli_add_parses_into_a_request():
         storage_gb=50,
         max_machines=12,
         max_storage_gb=300,
+        country="US",
         allow_ips=("192.0.2.1", "192.0.2.0/24"),
         unlisted=True,
         lookup_domain="acme.example",
         bench=True,
     )
-    assert opts.bws_project == "p1"
+    assert opts.bao_path == "p1"
 
 
 def test_cli_add_returns_the_outcome_rc_and_prints_the_error(capsys):
@@ -1816,6 +2000,8 @@ def test_cli_add_returns_the_outcome_rc_and_prints_the_error(capsys):
                 "1",
                 "--max-storage-gb",
                 "1",
+                "--country",
+                "DE",
             ],
             add=add,
         )
@@ -1825,11 +2011,16 @@ def test_cli_add_returns_the_outcome_rc_and_prints_the_error(capsys):
 
 
 @pytest.mark.parametrize(
-    ("drop", "flag"), [("--max-machines", "max-machines"), ("--max-storage-gb", "max-storage-gb")]
+    ("drop", "flag"),
+    [
+        ("--max-machines", "max-machines"),
+        ("--max-storage-gb", "max-storage-gb"),
+        ("--country", "country"),
+    ],
 )
 def test_cli_add_without_a_limit_is_a_usage_error_naming_the_flag(drop, flag, capsys):
     """Review cbaa9996.1: both limits are argparse-required, so omitting one is exit 2 like --storage-gb, before the add runs."""
-    limits = {"--max-machines": "12", "--max-storage-gb": "300"}
+    limits = {"--max-machines": "12", "--max-storage-gb": "300", "--country": "DE"}
     base = ["add", "acme", "--region", "eu", "--owner", "o@acme.example", "--storage-gb", "5"]
     rest = [x for k, v in limits.items() if k != drop for x in (k, v)]
     assert cli.main(base + rest, add=_never) == 2
@@ -1838,7 +2029,7 @@ def test_cli_add_without_a_limit_is_a_usage_error_naming_the_flag(drop, flag, ca
 
 def test_cli_add_with_both_limits_runs_the_real_validation_and_steps():
     """Review cbaa9996.2: THE CONTROL runs the real run over the fake world, not a stub that skips check_request."""
-    limits = ["--max-machines", "12", "--max-storage-gb", "300"]
+    limits = ["--max-machines", "12", "--max-storage-gb", "300", "--country", "DE"]
     base = ["add", "acme", "--region", "eu", "--owner", "o@acme.example", "--storage-gb", "5"]
     world, rec = World(), Recorder()
     seen: list[onboarding.Request] = []
@@ -1859,7 +2050,7 @@ def test_given_limits_reach_the_scope_row_and_the_bootstrap_body():
     assert (rows[0]["max_machines"], rows[0]["max_storage_gb"]) == (9, 77)
     fake = FakeAccount(201)
     _account_actions(fake)["bootstrap"](ctx)
-    assert fake.calls[0][2]["maxActivations"] == 9
+    assert fake.calls[0][2]["orderMachines"] == 9
     assert fake.calls[0][2]["maxRepositorySizeGb"] == 77
 
 
@@ -1970,7 +2161,7 @@ def test_lifecycle_context_binds_the_registry_and_the_live_adapters_lazily(tmp_p
     for seam, call in ((ctx.exporter, "dump_d1"), (ctx.teardown, "undeploy")):
         with pytest.raises(FakeLifecycle.LifecycleError, match="CLOUDFLARE_API_TOKEN"):
             getattr(seam, call)(company)
-    with pytest.raises(FakeLifecycle.LifecycleError, match="--bws-project"):
+    with pytest.raises(FakeLifecycle.LifecycleError, match="--bao-path"):
         ctx.store.read(["x"])
 
 
@@ -2249,3 +2440,56 @@ def test_build_portal_strips_only_the_sitekey_among_its_binds(tmp_path, monkeypa
     assert onboarding.build_portal(tmp_path, env) == 0
     assert calls[0]["VITE_TURNSTILE_SITE_KEY"] == "0xKEY"
     assert calls[0]["VITE_OTHER"] == "  keep \n"
+
+
+def test_a_production_company_is_deployed_from_a_checkout_of_its_release_alone(tmp_path):
+    """The CLI and renet come from the release, both Workers from the tree: from any other commit the two would not fit together."""
+
+    def git(*args: str) -> None:
+        name = [
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t.example",
+            "-c",
+            "core.hooksPath=/dev/null",
+        ]
+        subprocess.run(["git", *name, *args], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q")
+    (tmp_path / "f").write_text("1", encoding="utf-8")
+    git("add", "f")
+    git("commit", "-qm", "one")
+    assert "--version" in onboarding.release_refusal("", tmp_path)
+    for odd in ("5.0", "v5.0.0", "5.0.0-branch.abcdef1", "5.0.0\n"):
+        assert "not a release" in onboarding.release_refusal(odd, tmp_path)
+    assert "does not know the tag v5.0.0" in onboarding.release_refusal("5.0.0", tmp_path)
+    git("tag", "-am", "release", "v5.0.0")
+    assert onboarding.release_refusal("5.0.0", tmp_path) == ""
+    (tmp_path / "0999_stray.sql").write_text("DROP TABLE t;", encoding="utf-8")
+    assert "new files" in onboarding.release_refusal("5.0.0", tmp_path)
+    (tmp_path / "0999_stray.sql").unlink()
+    (tmp_path / "f").write_text("2", encoding="utf-8")
+    assert "changed or new files" in onboarding.release_refusal("5.0.0", tmp_path)
+    git("commit", "-qam", "two")
+    assert "not at v5.0.0" in onboarding.release_refusal("5.0.0", tmp_path)
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "workers/proxy/enterprise.acme.toml",
+        "workers/account/enterprise.acme.toml",
+        "workers/proxy/stage/renet",
+        "workers/account/dist/account/index.html",
+        "workers/account/.wrangler/tmp",
+        "workers/proxy/.wrangler/tmp",
+        ".ci/cache/live-deploys/x.json",
+    ],
+)
+def test_what_a_deploy_writes_into_the_tree_is_ignored_by_git(path):
+    """Else the second run of an `add` that stopped half way would refuse its own checkout."""
+    done = subprocess.run(
+        ["git", "check-ignore", "-q", path], cwd=onboarding.paths.repo_root(), check=False
+    )
+    assert done.returncode == 0

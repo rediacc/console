@@ -55,3 +55,26 @@ def test_a_prompt_over_200_kb_reaches_the_model_through_the_real_launch_path(stu
     seen = json.loads(stub.read_text())
     assert seen["stdin_len"] == 250_000 + len("PLAN BODY")
     assert seen["argv_max"] < 10_000
+
+
+SHAPE_PLAN = "# PLAN x\n\nFirst-Seen: 2026-12-18\n\n## Tasks\n- [ ] A1 a box\n"
+
+
+def test_an_unloadable_shape_rule_refuses_instead_of_admitting_the_plan(monkeypatch):
+    """aafc924b.2: `--plan-new` refuses when the plan-shape rule cannot be loaded, rather than admitting the plan unread."""
+    gh = wlfix.import_wl("wl_gh")
+
+    def broken(_module):
+        raise ImportError("no module named rediacc_ci")
+
+    monkeypatch.setattr(gh, "import_ci", broken)
+    with pytest.raises(P.RecordError) as err:
+        P._shape_findings(SHAPE_PLAN, "agent/plans/PLAN-x.md")
+    assert "cannot read the plan-shape rule" in str(err.value)
+    assert "no module named rediacc_ci" in str(err.value)
+
+
+def test_control_a_loadable_shape_rule_returns_its_date_and_findings():
+    since, findings = P._shape_findings(SHAPE_PLAN, "agent/plans/PLAN-x.md")
+    assert since
+    assert findings

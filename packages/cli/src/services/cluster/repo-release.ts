@@ -101,6 +101,13 @@ export function getCanaryForRepo(repoKey: string): Promise<CanarySet | undefined
 }
 
 /**
+ * Non-root uid the canary pod runs as. A namespace enforcing the PSA `restricted`
+ * profile rejects a pod that may run as root, and the default canary image
+ * (traefik/whoami) declares no USER, so the uid is set explicitly.
+ */
+const CANARY_RUN_AS_USER = 65532;
+
+/**
  * Render the canary overlay: one Deployment running the new image + one
  * Service annotated with the router's canary contract. Pure; kube_apply stamps
  * namespace/cluster context on top (author-set annotations are preserved).
@@ -133,9 +140,21 @@ spec:
         app: ${name}
         ${REPLICA_LABEL}: ${name}
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: ${CANARY_RUN_AS_USER}
+        runAsGroup: ${CANARY_RUN_AS_USER}
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: canary
           image: ${input.image}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: ${CANARY_RUN_AS_USER}
+            capabilities:
+              drop: ["ALL"]
           ports:
             - containerPort: ${input.port}
           env:

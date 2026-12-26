@@ -36,16 +36,16 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { globSync } from 'glob';
 import { GREEN, NC, RED } from '../lib/console.js';
+import { controlRecorder, runControls } from '../lib/controls.js';
 import { refuseFindings } from '../lib/findings-report.js';
-
 import {
   baselineAdditions,
   renderRefusal,
   sharedSelftestCases,
   writeBaselineVerdict,
 } from '../lib/shrink-only-baseline.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const WWW = path.join(ROOT, 'packages/www');
@@ -136,13 +136,16 @@ export function mentionedTokens(source: string): Set<string> {
 }
 
 function sheets(): string[] {
-  return [...globSync(`${WWW}/public/styles/**/*.css`), ...globSync(`${WWW}/src/styles/**/*.css`)];
+  return [
+    ...trackedGlob(`${WWW}/public/styles/**/*.css`, { root: ROOT }),
+    ...trackedGlob(`${WWW}/src/styles/**/*.css`, { root: ROOT }),
+  ];
 }
 
 function sources(): string[] {
   return [
-    ...globSync(`${WWW}/src/**/*.{astro,tsx,ts,jsx,js,md,mdx}`),
-    ...globSync(`${WWW}/public/**/*.js`),
+    ...trackedGlob(`${WWW}/src/**/*.{astro,tsx,ts,jsx,js,md,mdx}`, { root: ROOT }),
+    ...trackedGlob(`${WWW}/public/**/*.js`, { root: ROOT }),
   ];
 }
 
@@ -202,11 +205,7 @@ function findDead(): string[] {
 }
 
 function selftest(): number {
-  let bad = 0;
-  const check = (label: string, ok: boolean) => {
-    console.log(`  ${ok ? `${GREEN}PASS${NC}` : `${RED}FAIL${NC}`}  ${label}`);
-    if (!ok) bad++;
-  };
+  const { cases, check } = controlRecorder();
   const d = definedClasses(
     '.alpha { color: red } /* .commented {} */ .beta:hover, .gamma::after {}'
   );
@@ -292,7 +291,7 @@ function selftest(): number {
   // THE SHRINK-ONLY COMPOSITION RULE, shared with every other baselined gate here.
   for (const c of sharedSelftestCases()) check(c.name, c.ok);
 
-  return bad;
+  return runControls(cases);
 }
 
 function main(): void {

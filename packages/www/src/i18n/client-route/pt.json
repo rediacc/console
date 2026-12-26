@@ -9,6 +9,62 @@
     }
   },
   "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Cancelar contratos aqui",
+        "intro": "Aqui pode cancelar um plano pago sem iniciar sessão. O plano continua ativo até ao fim do período que já pagou. Recebe de imediato um e-mail com a data e a hora.",
+        "button": "Cancelar agora",
+        "declaration": "Cancelo o contrato indicado abaixo.",
+        "doneTitle": "O seu cancelamento chegou",
+        "otherAsk": "Fez uma encomenda como particular nos últimos 14 dias?"
+      },
+      "withdraw": {
+        "title": "Retratar-se do contrato",
+        "intro": "Se fez a encomenda como particular, pode retratar-se no prazo de 14 dias, sem indicar o motivo. Se o último dia for num fim de semana ou feriado, conta o dia útil seguinte. Recebe de imediato um e-mail com a data e a hora.",
+        "button": "Confirmar a retratação",
+        "declaration": "Retrato-me do contrato indicado abaixo.",
+        "doneTitle": "A sua retratação chegou",
+        "otherAsk": "Quer terminar um plano que já está ativo há mais tempo?"
+      },
+      "fields": {
+        "name": "Nome",
+        "accountEmail": "Endereço de e-mail da sua conta",
+        "contractRef": "Número da fatura ou do contrato (opcional)",
+        "cause": "Tipo de cancelamento",
+        "reason": "Motivo",
+        "when": "Fim do contrato",
+        "day": "Dia",
+        "receiptEmail": "Outro endereço de e-mail para a confirmação (opcional)"
+      },
+      "hints": {
+        "accountEmail": "Com ele encontramos o seu contrato.",
+        "contractRef": "Está na sua fatura. Também encontramos o contrato sem ele.",
+        "receiptEmail": "Caso contrário, a confirmação vai para o endereço da sua conta."
+      },
+      "cause": {
+        "ordinary": "Cancelamento normal",
+        "forCause": "Cancelamento por justa causa"
+      },
+      "when": {
+        "earliest": "O mais cedo possível",
+        "day": "Num dia determinado"
+      },
+      "sending": "A enviar...",
+      "errors": {
+        "required": "Indique o seu nome e o endereço de e-mail da sua conta.",
+        "day": "Escolha o dia.",
+        "failed": "Não chegou até nós. Tente novamente ou envie-nos um e-mail."
+      },
+      "done": {
+        "mail": "Enviámos-lhe uma confirmação por e-mail. Também a pode guardar aqui.",
+        "noMail": "Já a recebemos, mas o e-mail ainda não saiu. Guarde a confirmação aqui.",
+        "save": "Guardar a confirmação",
+        "received": "Recebido",
+        "reference": "Referência",
+        "next": "O proprietário da conta recebe também um e-mail com um botão que executa o pedido de imediato. Se o botão não for utilizado, um de nós trata disso. Em ambos os casos, a sua declaração conta a partir da hora indicada acima."
+      },
+      "byMail": "Também nos pode escrever:"
+    },
     "downloads": {
       "meta": {
         "title": "CLI Rediacc para Todas as Plataformas | Rediacc",
@@ -47,13 +103,32 @@
       },
       "installation": {
         "title": "Instruções de Instalação",
-        "cli": "CLI: Descarregue o binário para a sua plataforma, torne-o executável (chmod +x em Linux/macOS) e coloque-o no seu PATH."
+        "cli": "CLI: Descarregue o ficheiro para o seu sistema. No Linux/macOS, abra um terminal e execute 'chmod +x filename' para o tornar executável. Depois, mova-o para /usr/local/bin."
       },
+      "closedPlaces": "Este software contém cifragem. O direito da União Europeia proíbe o seu fornecimento à Rússia, à Bielorrússia e à Coreia do Norte e a sua utilização nesses países. Não são emitidas licenças lá.",
       "requirements": {
         "title": "Requisitos do Sistema",
         "windows": "Windows 10 ou posterior (64 bits)",
         "macos": "macOS 11 (Big Sur) ou posterior",
         "linux": "Distribuição Linux moderna com glibc 2.28+"
+      },
+      "mobile": {
+        "title": "Versões de teste não assinadas",
+        "description": "Versões de teste da aplicação móvel da Rediacc, geradas a partir da branch main mais recente. Não são assinadas e ainda não estão na App Store nem no Google Play, por isso confirme o checksum SHA-256 antes de instalar.",
+        "checksum": "Checksum SHA-256",
+        "pending": "Ainda não publicado",
+        "androidApk": {
+          "name": "APK de depuração para Android",
+          "note": "Instala-se diretamente num telemóvel Android ou num emulador."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (não assinado)",
+          "note": "O formato que o Google Play aceita. Para testes, use com o bundletool."
+        },
+        "iosSimulator": {
+          "name": "Build para o Simulador do iOS",
+          "note": "Um .app comprimido para o Simulador do Xcode. Não corre em iPhone."
+        }
       }
     },
     "install": {

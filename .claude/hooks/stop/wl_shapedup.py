@@ -109,7 +109,7 @@ def harness_is_real(harness, root=None):
     """Does the named module exist on disk? A claim of prior consolidation is exactly the claim most worth checking, and one `os.path.exists` checks it."""
     if not harness:
         return False
-    root = root or os.getcwd()
+    root = root or C.project_root(C.project_start()) or os.getcwd()
     cand = harness.split(":")[0].strip()
     return bool(cand) and os.path.exists(os.path.join(root, cand))
 
@@ -158,7 +158,7 @@ def instances_import(harness, instances, root=None):
     stem = _module_stem(harness)
     if not stem or not instances:
         return False
-    root = root or os.getcwd()
+    root = root or C.project_root(C.project_start()) or os.getcwd()
     for inst in instances:
         path = os.path.join(root, str(inst).rsplit(":", 1)[0])
         try:

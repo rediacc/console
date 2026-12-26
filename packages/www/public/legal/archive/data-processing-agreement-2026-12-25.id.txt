@@ -1,0 +1,118 @@
+Perjanjian Pemrosesan Data
+Tanggal berlaku: 28 Januari 2027
+
+1. Ruang Lingkup dan Peran
+
+Perjanjian Pemrosesan Data ini (“DPA”) merupakan bagian dari Ketentuan Layanan <https://www.rediacc.com/id/terms-of-service> antara Rediacc OÜ (“Rediacc”, “Prosesor”) dan Pelanggan, apabila Pelanggan menggunakan Layanan sebagai bisnis dan Rediacc memproses Data Pribadi Pelanggan atas nama Pelanggan. Istilah yang didefinisikan dalam Ketentuan Layanan memiliki arti yang sama di sini. DPA ini ditulis dalam bahasa Inggris. Terjemahan disediakan hanya untuk kemudahan. Jika suatu terjemahan berbeda dari versi bahasa Inggris, versi bahasa Inggris yang berlaku.
+
+Untuk Data Pribadi Pelanggan, Pelanggan adalah pengendali (atau prosesor yang bertindak untuk pengendalinya sendiri) dan Rediacc adalah prosesor (atau subprosesor). Untuk Akun milik Pelanggan sendiri, catatan penagihan, penerimaan Ketentuan, dan keamanan, serta untuk telemetri yang telah disetujui oleh seseorang atau pemilik organisasi untuk dikirim dari perangkat atau server, Rediacc adalah pengendali yang mandiri, sebagaimana dijelaskan dalam Kebijakan Privasi <https://www.rediacc.com/id/privacy-policy>, dan DPA ini tidak berlaku atas pemrosesan tersebut. Perintah, argumen, nama mesin dan repositori, pesan kesalahan, dan keluaran yang diproses oleh layanan perintah yang di-hosting adalah Data Pribadi Pelanggan sejauh memuat data pribadi. Rediacc memprosesnya hanya atas nama Pelanggan.
+
+Selain dukungan dan layanan yang dipesan Pelanggan, Rediacc memproses Data Pelanggan dari Mesin Pelanggan dalam bentuk yang dapat dibaca dalam kasus berikut, yang dijelaskan di Bagian 4: bukti forensik jaringan, apabila Pelanggan mengaktifkan forensik untuk suatu repositori; layanan perintah yang di-hosting, yaitu layanan di balik konsol web, proses terjadwal, dan MCP jarak jauh; dan Asisten AI. Penyimpanan konfigurasi terenkripsi dan cadangan yang di-hosting Rediacc dienkripsi dengan kunci yang tidak disimpan Rediacc dalam bentuk yang dapat dibaca. Ketika layanan perintah yang di-hosting menjalankan suatu perintah, layanan itu membuka bagian-bagian konfigurasi di memori kerja dan membuangnya saat perintah berakhir. Bagian-bagian itu adalah mesin dan repositori yang dikerjakan perintah, serta selalu kunci SSH dan pengaturan umum konfigurasi. Perintah atas semua mesin membuka semua mesin dan repositori serta token penyedia cloud, dan perintah pada konfigurasi itu sendiri dapat membuka seluruh konfigurasi. Untuk MCP jarak jauh dan proses terjadwal, layanan itu membuka mesin dan repositori yang telah disetujui Pelanggan untuknya, beserta kunci SSH dan pengaturan umum, dan dapat mempertahankannya di memori kerja sampai persetujuan itu berakhir, untuk MCP jarak jauh juga di antara panggilan. Proses terjadwal yang sudah dimulai dapat berlanjut setelah jendela waktunya jika orang yang membuka jendela memilih demikian, tetapi tidak setelah persetujuan kedaluwarsa. Asisten AI berbeda: selama mengerjakan suatu jawaban, layanan perintah yang di-hosting membuka di memori kerja seluruh konfigurasi yang dipakai obrolan, termasuk data akses. Salah satu alasannya adalah bahwa sebelum teks dikirim ke model, layanan itu hanya dapat menyamarkan rahasia yang diketahuinya. Dari kunci penyedia model, layanan itu hanya membuka kunci yang dipakai obrolan, jika ada. Beberapa perintah menulis satu kunci SSH ke file sementara saat terhubung dan menghapusnya sesudahnya.
+
+DPA ini tidak mencakup server akun yang dijalankan Pelanggan di infrastrukturnya sendiri. Atas data di server tersebut, hanya Pelanggan yang bertanggung jawab, dan Rediacc bukan pengendali maupun prosesor. Bagian 2.5 Kebijakan Privasi <https://www.rediacc.com/id/privacy-policy> mencantumkan apa yang dikirim server semacam itu ke Rediacc. Jika Rediacc melihat Data Pribadi Pelanggan di server tersebut selama memberikan dukungan, DPA ini berlaku atas dukungan tersebut.
+
+2. Definisi
+
+- “Hukum Pelindungan Data” berarti Peraturan Umum Pelindungan Data Uni Eropa (Peraturan (EU) 2016/679, “GDPR”), UK GDPR, dan hukum pelindungan data lain yang berlaku atas pemrosesan berdasarkan DPA ini.
+- “Data Pribadi Pelanggan” berarti data pribadi yang diproses Rediacc atas nama Pelanggan dalam menyediakan Platform, seperti nama dan alamat email Pengguna Berwenang dan anggota tim yang diundang oleh Pelanggan, data terenkripsi yang disimpan Pelanggan di Platform, dan data pribadi dalam obrolan, perintah, dan hasil dari layanan perintah yang di-hosting dan Asisten AI.
+- “Pelanggaran Data Pribadi”, “pemrosesan”, “pengendali”, “prosesor”, dan “subjek data” memiliki arti sebagaimana diberikan dalam GDPR.
+- “SCC” berarti klausul kontraktual standar yang disetujui oleh Keputusan Pelaksanaan Komisi Eropa (EU) 2021/914.
+- “Subprosesor” berarti pihak ketiga yang dilibatkan Rediacc untuk memproses Data Pribadi Pelanggan.
+
+3. Pemrosesan Berdasarkan Instruksi
+
+Rediacc memproses Data Pribadi Pelanggan hanya berdasarkan instruksi terdokumentasi dari Pelanggan, yaitu Ketentuan Layanan, DPA ini, serta penggunaan dan konfigurasi Layanan oleh Pelanggan, kecuali hukum mewajibkan lain, dan dalam hal itu Rediacc memberi tahu Pelanggan sebelum pemrosesan kecuali hukum melarangnya. Rediacc memberi tahu Pelanggan jika Rediacc berpendapat bahwa suatu instruksi melanggar Hukum Pelindungan Data.
+
+Pelanggan menginstruksikan Rediacc untuk mencatat nama perintah, nama opsi, durasi, hasil, pesan kesalahan yang telah dibersihkan, dan ID organisasi saat layanan perintah yang di-hosting berjalan, untuk mengoperasikan dan mengamankan layanan tersebut serta menemukan dan memperbaiki kesalahan di dalamnya. Rediacc menghapus catatan tersebut paling lambat setelah 40 hari. Ketentuan ini tidak mencakup laporan aktivitas. Pelanggan juga menginstruksikan Rediacc untuk menyimpan laporan atas setiap perintah yang dijalankan rdc atau layanan perintah yang di-hosting untuk Pelanggan: ID orang, organisasi, dan token API, perintahnya, nama mesin dan repositori, hasil, durasi, versi, dan pesan kesalahan yang telah dibersihkan. Pelanggan melihat laporan ini di log aktivitasnya. Laporan tersebut dihapus setelah tiga bulan.
+
+Pelanggan mengizinkan Rediacc untuk menurunkan angka total dari catatan yang disebut di atas, yaitu jumlah, durasi, dan tingkat kesalahan setiap perintah per versi produk, dan menggunakannya untuk menyempurnakan layanan perintah yang di-hosting dan Rediacc CLI. Angka total tersebut tidak memuat nama, pengenal, argumen, pesan kesalahan, atau keluaran, dan Rediacc tidak berupaya mengaitkannya dengan orang atau pelanggan. Rediacc adalah pengendali untuk langkah ini. Pelanggan dapat mencabut izin ini kapan saja di pengaturan organisasi, untuk masa depan. Layanan berfungsi sama tanpa izin ini.
+
+Pelanggan memberi instruksi kepada Rediacc melalui penggunaan Asisten AI: permintaan, persetujuan, dan kebijakan yang ditetapkannya, termasuk langkah yang berjalan tanpa pertanyaan. Jika pemilik atau administrator Pelanggan menghubungkan penyedia model, hal itu merupakan instruksi untuk mengirim obrolan, hasil perintah, bahasa portal, dan peran pengguna kepada penyedia tersebut. Jika pemilik atau administrator mengaktifkan pengiriman nama pengguna, nama tim pengguna, dan nama organisasi, hal itu merupakan instruksi untuk mengirimnya ke model yang sedang digunakan. Catatan persetujuan memuat orangnya dan nama perintahnya. Rincian lebih lanjut hanya disimpan selama 30 hari yang disebut di Bagian 4.
+
+4. Rincian Pemrosesan
+
+- Pokok dan tujuan: menyediakan Platform, termasuk pengelolaan Akun dan tim, penerbitan lisensi, penyimpanan konfigurasi terenkripsi, penyimpanan cadangan yang di-hosting Rediacc, dan dukungan, serta, pada paket berbayar apabila Pelanggan mengaktifkannya untuk suatu repositori, bukti forensik jaringan yang melayani keamanan repositori tersebut dan penyelidikan insiden
+- Durasi: masa berlaku Ketentuan Layanan, ditambah periode penghapusan di Bagian 11
+- Sifat pemrosesan: pengumpulan, penyimpanan, pengiriman, pengambilan, dan penghapusan
+- Kategori subjek data: Pengguna Berwenang milik Pelanggan, anggota tim yang diundang dan kontak mitra, serta orang yang alamat jaringannya muncul dalam catatan aliran jaringan suatu repositori, seperti klien yang terhubung ke layanan yang dijalankan Pelanggan
+- Kategori data pribadi: nama, alamat email, organisasi dan peran, data autentikasi (hash kata sandi, kunci publik passkey), alamat jaringan dan user agent sesi, serta data pribadi apa pun di dalam data terenkripsi yang disimpan Pelanggan di Platform; untuk bukti forensik, metadata aliran jaringan (alamat, port, jumlah byte dan paket, waktu), nama dan jawaban DNS, nama proses dan pengenal proses, serta path file sensitif yang dibuka suatu proses
+- Kategori khusus: tidak ada yang dimaksudkan; Pelanggan tidak boleh menyimpan data kategori khusus di Platform tanpa enkripsi. Pelanggan tidak menggunakan Asisten AI pada repositori yang log atau filenya memuat kategori khusus data pribadi (misalnya data kesehatan) atau informasi yang tunduk pada rahasia profesi, kecuali hal ini telah disepakati secara tertulis. Untuk Rediacc AI tidak ada pengecualian
+- Bukti forensik, alamat: alamat tujuan aliran keluar disimpan utuh karena alamat tersebut adalah buktinya. Alamat klien dari aliran masuk ditulis ke catatan dengan dipotong hingga bagian jaringannya (/24 untuk IPv4, /48 untuk IPv6), dan alamat utuhnya dikirim dalam bagian terpisah dari batch yang sama
+- Bukti forensik, retensi: bukti disimpan sampai batas kuota penyimpanan paket Pelanggan, dan file harian tertua dihapus lebih dahulu setelah kuota penuh. Suatu batch dikunci terhadap penghapusan selama 7 hari, dan bukti dari insiden yang dinyatakan Pelanggan ditahan hingga 30 hari setelah insiden ditutup
+- Bukti forensik, dasar: Rediacc memprosesnya hanya berdasarkan instruksi terdokumentasi dari Pelanggan, yaitu dengan Pelanggan mengaktifkan forensik untuk suatu repositori
+- Asisten AI dan layanan perintah yang di-hosting: untuk menjawab permintaan Pelanggan dan menjalankan perintahnya, Rediacc memproses obrolan, perintah, data akses yang diuraikan di Bagian 1, hasil perintah, serta nama mesin dan repositori, beserta data pribadi apa pun di dalamnya. Orang yang bersangkutan adalah pengguna milik Pelanggan dan setiap orang yang datanya ada dalam log, file, atau database yang dibaca. Di Asisten AI, obrolan, perintah, dan hasilnya dikirim ke model yang sedang digunakan. Model juga mendapat bahasa portal dan peran pengguna yang menulis. Hanya jika pemilik atau administrator Pelanggan mengaktifkannya, model juga mendapat nama pengguna tersebut, nama tim pengguna tersebut, dan nama organisasi. Rediacc tidak menambahkan alamat email. Jawaban dapat mengulang detail ini dan disimpan bersama percakapan. Data akses dibuang saat perintah berakhir, untuk MCP jarak jauh dan proses terjadwal selambat-lambatnya saat persetujuan berakhir, atau, di Asisten AI, ketika jawaban dan setiap pekerjaan atau tugas latar belakang yang dimulainya telah berakhir. Percakapan disimpan terenkripsi dan dihapus 30 hari setelah perubahan terakhirnya. Hasil disimpan terenkripsi selama 30 hari. Rincian setiap proses, seperti orang, perintah, mesin, repositori, dan status hasil, disimpan selama 30 hari dalam bentuk yang dapat dibaca Rediacc. Laporan aktivitas pada Bagian 3 disimpan selama tiga bulan. 200 perintah terakhir seorang pengguna konsol web, dengan nilai dalam isian yang dibuat untuk rahasia disamarkan, disimpan sampai pengguna tersebut keluar dari organisasi atau organisasi itu dihapus
+
+5. Kerahasiaan
+
+Rediacc memastikan bahwa setiap orang yang diberi wewenang untuk memproses Data Pribadi Pelanggan terikat oleh kewajiban kerahasiaan.
+
+6. Keamanan
+
+Rediacc menerapkan langkah teknis dan organisasi yang sesuai berdasarkan Pasal 32 GDPR, termasuk:
+
+- enkripsi selama pengiriman (TLS 1.2 atau yang lebih baru) dan saat disimpan, serta enkripsi sisi klien atas penyimpanan konfigurasi dan cadangan yang di-hosting Rediacc dengan kunci yang tidak disimpan Rediacc dalam bentuk yang dapat dibaca
+- akses ke sistem produksi terbatas pada personel yang berwenang, dengan autentikasi multifaktor
+- pemisahan logis data pelanggan, dan penyimpanan menurut wilayah; untuk database akun, wilayah adalah preferensi lokasi dan bukan jaminan
+- pencatatan log dan pemantauan sistem produksi, serta pengujian berkala atas langkah keamanan
+- penyamaran rahasia yang diketahui Layanan sebelum teks dikirim ke model AI; rahasia yang tidak diketahui dan data pribadi tidak disamarkan, dan rahasia dengan kurang dari enam karakter tidak selalu disamarkan
+
+7. Subprosesor
+
+Pelanggan memberi wewenang kepada Rediacc untuk melibatkan Subprosesor. Rediacc mengikat setiap Subprosesor melalui perjanjian pada kewajiban pelindungan data yang diminta Pasal 28(4) GDPR, dan tetap bertanggung jawab atas pelaksanaan oleh Subprosesornya. Subprosesor saat ini adalah:
+
+- Cloudflare, Inc. (Amerika Serikat; jaringan global): hosting portal akun dan API (Workers), database akun (D1), penyimpanan cadangan yang di-hosting Rediacc dan penyimpanan objek (R2), pengiriman konten dan DNS, perlindungan bot pada formulir (Turnstile), kontainer tempat layanan perintah yang di-hosting dan Asisten AI berjalan, dan penyimpanan laporan aktivitas (Analytics Engine). Hanya jika Pelanggan telah menyetujui teks tentang Rediacc AI: meneruskan ke Anthropic semua yang diterima Anthropic (AI Gateway), dan log pemanggilan ini, tanpa pertanyaan dan jawaban
+- Amazon Web Services, Inc. (Amazon Simple Email Service, di wilayah AWS yang melayani wilayah akun Pelanggan): pengiriman email transaksional seperti tautan masuk, pemberitahuan, dan faktur
+- Hostinger (server virtual di Uni Eropa): hosting endpoint telemetri dan observabilitas (otlp.rediacc.io) yang menerima Data Telemetri dan log layanan
+- Anthropic Ireland, Limited (Irlandia; pemrosesan di Amerika Serikat, Eropa, Asia, dan Australia, penyimpanan di Amerika Serikat; untuk pemeriksaan keselamatan, dukungan, dan insiden keamanan juga di negara lain tempat Anthropic atau grupnya bekerja), hanya jika Pelanggan telah menyetujui teks tentang Rediacc AI: menjawab obrolan dengan model AI. Setelah penyamaran yang dijelaskan dalam Bagian 6, perusahaan ini menerima obrolan, hasil perintah, nama mesin dan repositori, serta detail tentang pengguna yang disebut di Bagian 4
+
+Rediacc memberikan pemberitahuan sekurang-kurangnya tiga puluh (30) hari sebelum menambah atau mengganti Subprosesor, dengan memperbarui halaman ini dan mengirim pemberitahuan ke email Akun. Pelanggan boleh mengajukan keberatan dengan alasan pelindungan data yang wajar dalam jangka waktu tersebut. Jika para pihak tidak dapat menyelesaikan keberatan itu, Pelanggan boleh mengakhiri Layanan yang terdampak dan menerima pengembalian biaya prabayar untuk periode setelah pengakhiran.
+
+Analitik situs web (Plausible) tidak memproses Data Pribadi Pelanggan dan diatur dalam Kebijakan Privasi.
+
+Penyedia model yang dihubungkan Pelanggan ke Asisten AI dengan kuncinya sendiri, atau ke agen AI miliknya sendiri, bukan Subprosesor, karena Pelanggan yang memilihnya, memiliki perjanjian dengannya, dan menginstruksikan Rediacc untuk mengirim teks ke sana. Obrolan dan keluaran alat yang dikirim ke penyedia tersebut diatur oleh perjanjian Pelanggan sendiri dengannya. Rediacc tetap bertanggung jawab atas pemrosesannya sendiri, sebelum teks dikirim dan setelah jawaban kembali. Penyedia Rediacc AI berbeda: Rediacc yang memilih mereka dan memiliki perjanjian dengan mereka. Mereka adalah Subprosesor dan tercantum dalam daftar di atas, juga jika Pelanggan memiliki perjanjian sendiri dengan perusahaan yang sama. Teks tentang Rediacc AI yang disetujui Pelanggan menyebutkan nama mereka. Perjanjian Rediacc dengan Anthropic tidak mengizinkan Anthropic melatih modelnya dengan teks Rediacc AI. Model di server milik Pelanggan sendiri tidak melibatkan penyedia model.
+
+Jika pemilik atau administrator Pelanggan telah menyetujui teks tentang Rediacc AI di portal akun atau pada Formulir Pesanan, perusahaan yang disebut di dalamnya diberi wewenang untuk Rediacc AI sejak saat itu. Jangka waktu pemberitahuan di atas tidak berlaku bagi mereka untuk fungsi ini. Jangka waktu itu berlaku untuk setiap perusahaan lain yang ditambahkan Rediacc di kemudian hari. Tanpa persetujuan ini, Rediacc AI tidak berfungsi bagi Pelanggan, dan Rediacc tidak mengirim teks apa pun ke Anthropic untuk Rediacc AI.
+
+8. Transfer Internasional
+
+Apabila Data Pribadi Pelanggan ditransfer ke negara di luar Wilayah Ekonomi Eropa yang tidak memiliki keputusan kecukupan, SCC dimasukkan ke dalam DPA ini melalui rujukan: Modul Dua (pengendali ke prosesor) apabila Pelanggan adalah pengendali, dan Modul Tiga (prosesor ke prosesor) apabila Pelanggan adalah prosesor. Untuk SCC: klausul docking opsional (Klausul 7) berlaku; Klausul 9(a) Opsi 2 (otorisasi umum) berlaku dengan jangka waktu pemberitahuan di Bagian 7; rumusan opsional dalam Klausul 11 tidak berlaku; Klausul 17 dan 18 memilih hukum dan pengadilan Estonia; serta Lampiran I dan II diisi oleh Bagian 1, 4, dan 6 dan Lampiran III oleh Bagian 7 DPA ini.
+
+Untuk transfer yang tunduk pada UK GDPR, International Data Transfer Addendum yang diterbitkan oleh UK Information Commissioner berlaku bersama SCC. Rediacc mengandalkan EU-US Data Privacy Framework bagi Subprosesor yang tersertifikasi berdasarkan kerangka tersebut.
+
+Jika Pelanggan menghubungkan penyedia modelnya sendiri di negara di luar Wilayah Ekonomi Eropa, Pelanggan menginstruksikan transfer ini dan mengatur dasar hukumnya dengan penyedianya. Rediacc tetap memegang kewajibannya sendiri berdasarkan Bab V GDPR.
+
+Untuk Rediacc AI, Subprosesor yang menjawab adalah Anthropic Ireland, Limited, sebuah perusahaan di Uni Eropa. Anthropic dapat memproses teks di Amerika Serikat, Eropa, Asia, dan Australia, dan menyimpan data di Amerika Serikat. Untuk pemeriksaan keselamatan, dukungan, dan insiden keamanan, Anthropic juga dapat memproses teks di negara lain tempat Anthropic atau grupnya bekerja. Perjanjiannya dengan Rediacc mengikat setiap perusahaan yang dipakainya pada kewajiban pelindungan data yang pada pokoknya sama dengan kewajibannya sendiri. Perjanjian tersebut memuat SCC untuk kasus-kasus ketika hukum mewajibkannya. Cloudflare meneruskan obrolan dalam jaringan di seluruh dunia. Perjanjian Rediacc dengan Cloudflare memuat SCC.
+
+9. Permintaan Subjek Data dan Bantuan
+
+Rediacc segera meneruskan kepada Pelanggan setiap permintaan dari subjek data tentang Data Pribadi Pelanggan dan tidak menjawabnya sendiri, kecuali atas instruksi Pelanggan. Dengan memperhatikan sifat pemrosesan, Rediacc membantu Pelanggan dalam menjawab permintaan tersebut dan dalam memenuhi kewajibannya berdasarkan Pasal 32 sampai 36 GDPR, termasuk penilaian dampak pelindungan data dan konsultasi sebelumnya.
+
+10. Pelanggaran Data Pribadi
+
+Rediacc memberi tahu Pelanggan tanpa penundaan yang tidak semestinya, dan dalam hal apa pun dalam tujuh puluh dua (72) jam, setelah mengetahui adanya Pelanggaran Data Pribadi yang menyangkut Data Pribadi Pelanggan. Pemberitahuan itu menguraikan, sejauh diketahui, sifat pelanggaran, kategori dan perkiraan jumlah subjek data serta catatan yang terdampak, akibat yang mungkin timbul, dan tindakan yang telah diambil atau diusulkan. Rediacc mengambil langkah yang wajar untuk mengendalikan dan mengatasi pelanggaran tersebut.
+
+11. Penghapusan atau Pengembalian
+
+Pada akhir Layanan, Pelanggan dapat mengekspor Data Pribadi Pelanggan dalam tiga puluh (30) hari. Setelah itu Rediacc menghapus Data Pribadi Pelanggan dari sistem aktif, dan dari cadangan dalam sembilan puluh (90) hari setelah itu, kecuali hukum mewajibkan Rediacc menyimpannya atau Bagian 21 Ketentuan Layanan memperpanjang waktu ini.
+
+Laporan aktivitas menurut Bagian 3 dihapus secara otomatis, paling lambat tiga bulan setelah perintah yang dijelaskannya.
+
+Jika Pelanggan menghapus cadangan yang di-hosting Rediacc, Rediacc mulai menghilangkannya setelah masa tunggu tujuh (7) hari, kecuali Pelanggan telah menetapkan masa lain. Pada umumnya, penghilangan selesai dalam tujuh (7) hari berikutnya. Jika Pelanggan menghapus repositori tetapi tidak menghapus cadangannya yang di-hosting Rediacc, dan perangkat lunak melaporkan hal ini kepada Rediacc, Rediacc menyimpan yang terbaru dari cadangan tersebut selama sembilan puluh (90) hari lalu mulai menghapusnya. Masa sembilan puluh (90) hari ini dimulai setelah masa tunggu yang sama, atau lebih lambat jika perangkat lunak lebih dahulu mempertahankan repositori yang dihapus itu di Mesin Pelanggan selama suatu waktu atau masih mencoba mencadangkannya. Pelanggan dapat menghapus cadangan ini lebih awal; dalam hal itu berlaku dua kalimat pertama paragraf ini. Jika tidak ada laporan seperti itu, cadangan terbaru repositori tersebut tetap disimpan sampai Pelanggan menghapusnya atau sampai Layanan berakhir. Cadangan terbaru dari salinan (fork) repositori yang telah dihapus tetap disimpan sampai Pelanggan menghapus cadangan repositori asli dan salinannya sekaligus, atau sampai Layanan berakhir. Rediacc menyimpan versi-versi sebelumnya dari konfigurasi yang disimpan pada Rediacc, dalam bentuk terenkripsi. Ketika konfigurasi itu disimpan lagi, Rediacc menghilangkan versi yang lebih lama dari sembilan (9) bulan, kecuali seratus (100) versi terbaru. Versi sebelumnya dapat memuat nama dan kunci repositori yang telah dihapus Pelanggan.
+
+Jika Pelanggan telah memakai Rediacc AI, Anthropic pada umumnya menghapus teks dalam tiga puluh (30) hari. Jika pemeriksaan keselamatannya menandai suatu teks sebagai pelanggaran aturannya, Anthropic dapat menyimpan teks ini sampai dua (2) tahun dan hasil pemeriksaannya sampai tujuh (7) tahun, serta lebih lama jika hukum mewajibkannya. Log pemanggilan di Cloudflare tidak memuat pertanyaan dan jawaban, dan dihapus setelah paling lama tiga puluh (30) hari.
+
+12. Audit
+
+Rediacc menyediakan bagi Pelanggan informasi yang diperlukan untuk menunjukkan kepatuhan terhadap Pasal 28 GDPR, terutama melalui jawaban tertulis atas kuesioner keamanan yang wajar serta melalui laporan audit dan sertifikasi yang tersedia milik Rediacc dan Subprosesornya. Jika informasi itu tidak cukup atau otoritas pengawas mewajibkannya, Pelanggan dapat melakukan audit, atas biayanya sendiri, dengan pemberitahuan tiga puluh (30) hari sebelumnya, pada jam kerja, tidak lebih dari sekali setahun, dengan kewajiban menjaga kerahasiaan dan dengan cara yang tidak mengganggu Layanan atau pelanggan lain.
+
+13. Tanggung Jawab dan Urutan Prioritas
+
+Tanggung jawab setiap pihak berdasarkan DPA ini tunduk pada pembatasan dalam Ketentuan Layanan, kecuali jika Hukum Pelindungan Data tidak mengizinkannya. Jika DPA ini bertentangan dengan Ketentuan Layanan, DPA ini yang berlaku untuk pemrosesan Data Pribadi Pelanggan; jika SCC bertentangan dengan DPA ini, SCC yang berlaku.
+
+14. Sumber DPA Ini
+
+Sebagian DPA ini diadaptasi dari Common Paper Data Processing Agreement Standard Terms Version 1.1 (commonpaper.com/standards/data-processing-agreement/1.1 <https://commonpaper.com/standards/data-processing-agreement/1.1>), yang diterbitkan oleh Common Paper, Inc. di bawah lisensi Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Teksnya telah diubah: disusun ulang, dipersingkat, dan disesuaikan dengan Layanan. Common Paper, Inc. tidak mendukung atau mengesahkan DPA ini.
+
+Ada pertanyaan?
+
+Untuk pertanyaan tentang Perjanjian Pemrosesan Data ini, atau untuk mengajukan keberatan terhadap suatu Subprosesor, hubungi kami di contact@rediacc.com <mailto:contact@rediacc.com>.

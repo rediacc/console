@@ -1,0 +1,80 @@
+{
+  "command": "repo health",
+  "family": "health-check",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-health.steps.connect.title",
+      "detailKey": "console.animations.cmd.repo-health.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "run-health-functions",
+      "titleKey": "console.animations.cmd.repo-health.steps.run-health-functions.title",
+      "detailKey": "console.animations.cmd.repo-health.steps.run-health-functions.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    },
+    {
+      "id": "print-verdict",
+      "titleKey": "console.animations.cmd.repo-health.steps.print-verdict.title",
+      "detailKey": "console.animations.cmd.repo-health.steps.print-verdict.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repository": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "level": {
+      "from": "output",
+      "path": "level",
+      "required": true
+    },
+    "files": {
+      "from": "output",
+      "path": "files"
+    },
+    "exitCode": {
+      "from": "output",
+      "path": "exitCode"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-health.badge.checked",
+      "summaryKey": "console.animations.cmd.repo-health.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-health.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet evaluates every Rediaccfile health() in one call and prints one JSON report (private/renet/cmd/renet/repository_health.go:103), with no per-check step events, so checks cannot tick one by one",
+    "the verdict is the exit code (0 ok, 1 warning, 2 error), and a warning or error is a completed run that ends with a non-zero code, which the failed frame must not read as a crash",
+    "a repo with no health() reports level none, which is neither healthy nor failed"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-health.ts:37",
+      "packages/cli/src/commands/repo-health.ts:207",
+      "packages/cli/src/commands/repo-health.ts:232",
+      "private/renet/cmd/renet/repository_health.go:103",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/command-kind-session.ts:46"
+    ]
+  }
+}

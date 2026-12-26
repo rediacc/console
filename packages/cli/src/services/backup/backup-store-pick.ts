@@ -134,8 +134,7 @@ export function isStoreFailure(failure: AttemptFailure): boolean {
 export type Attempt<T> = { ok: true; value: T } | { ok: false; failure: AttemptFailure };
 
 export type FallbackResult<T> =
-  | { ok: true; store: string; value: T }
-  | { ok: false; store: string; failure: AttemptFailure };
+  { ok: true; store: string; value: T } | { ok: false; store: string; failure: AttemptFailure };
 
 /**
  * Run `attempt` on each store in order until one succeeds. A failure moves on only when it is the store's and the pick
@@ -286,7 +285,7 @@ export async function executeWithStoreFallback(
     }
   );
   if (served.ok) {
-    if (served.store !== HOME_STORE || pick.explicit || fellBack) {
+    if (served.store !== HOME_STORE || pick.explicit || pick.stores.length > 1 || fellBack) {
       outputService.info(t('commands.backup.restore.storeServed', { store: served.store }));
     }
     return { result: served.value, store: served.store, snapshotId: served.snapshotId };
@@ -305,14 +304,39 @@ export interface StoreStatus {
   verify: 'ok' | 'failed' | '-';
   /** `enabled`, or the `disabled -- <reason>` the store carries. */
   cleanup: string;
+  /** Absent on a ticket an older rdc has written. Repositories whose OWN backup from this machine is overdue here. The newest snapshot above is of any of them. */
+  stopped?: string[];
+  /** Repositories of the machine that have no snapshot of their own here. */
+  none?: string[];
+}
+
+/** One repository the config has on the machine. A fork is one of its own. */
+export interface OwnRepository {
+  name: string;
+  guid: string;
 }
 
 /** The destinations of each strategy (store ids) and what each store reports. */
 export interface StatusTargets {
   byStrategy: Record<string, string[]>;
+  /** Every repository of the machine together. */
   stores: Record<string, StoreStatus>;
+  /** Per unit, only the repositories that it covers: one that runs must not stand for another unit that does not. */
+  units?: Record<string, Record<string, StoreStatus>>;
   /** Per strategy, each replicate destination's target store mapped to the store it copies from. */
   replicas?: Record<string, Record<string, string>>;
+  /** Forks that no schedule covers. A fork is backed up on request only, so this is no finding. */
+  optional?: string[];
+  /** Forks that the timers on the machine still back up, though the config leaves them out: a schedule from before. */
+  olderSchedule?: string[];
+  /** Apps that the config schedules and the timers on the machine leave out. The worst case: nothing else shows it. */
+  leftOut?: { name: string; strategy: string }[];
+  /** Units whose command was not in what the machine answered. */
+  unseen?: string[];
+  /** Why the timers could not be read at all. */
+  timersUnread?: string;
+  /** What the columns `stopped` and `noBackup` cannot say; absent when they can be believed. */
+  doubt?: 'machine-unknown' | 'unreadable';
 }
 
 /**
@@ -333,6 +357,12 @@ export function copyLag(source: StoreStatus | undefined, target: StoreStatus | u
 interface StatusStream {
   storeId?: string;
   lineageGuid: string;
+  repositoryGuid?: string | null;
+  machineId?: string | null;
+  /** The account's verdict: past the time of the next run, and past the grace. */
+  overdue?: boolean;
+  /** At rest: the repository is backed up in another lineage since (backup-lines.ts). An older server does not send it. */
+  replaced?: boolean;
   lastRunAt: string | null;
   lastRunStatus: string | null;
   newestSnapshotAt: string | null;
@@ -365,56 +395,153 @@ function later(a: string | null, b: string | null): string | null {
   );
 }
 
-/** One status per store id, from the streams of these lineages. Pure. */
+/**
+ * One status per store id, from the machine's own streams. Pure.
+ *
+ * A stream belongs to a repository by its GUID and to the machine by its code, never by the lineage: a fork has the lineage of
+ * its app, and so has the image that was kept on another machine, and either would hide that the app's own backup has stopped.
+ * `codes` empty means that the config has not recorded the machine's code yet, and then the machine is not told apart.
+ */
 export function summarizeStatus(
   response: StatusResponse,
-  lineages: ReadonlySet<string>
+  repositories: OwnRepository[],
+  codes: string[]
 ): Record<string, StoreStatus> {
   const cleanup = new Map(
     (response.stores ?? []).map((s) => [s.storeId, s.cleanup ?? CLEANUP_ENABLED])
   );
-  const out: Record<string, StoreStatus> = {};
-  for (const stream of response.streams.filter((s) => lineages.has(s.lineageGuid))) {
+  const names = new Map(repositories.map(({ guid, name }) => [guid, name.replace(/:latest$/, '')]));
+  const isOwn = ({ repositoryGuid, machineId }: StatusStream) =>
+    names.has(repositoryGuid ?? '') && (codes.length === 0 || codes.includes(machineId ?? ''));
+  // After a reinstall the machine has a new code. What it stored under the earlier one goes on no more, and says nothing once
+  // the repository is backed up under the new one.
+  const renewed = new Set(
+    response.streams.filter((s) => s.machineId === codes[0]).map((s) => s.repositoryGuid)
+  );
+  const isOver = ({ repositoryGuid, machineId }: StatusStream) =>
+    codes.length > 0 && machineId !== codes[0] && renewed.has(repositoryGuid);
+  const empty = (id: string): StoreStatus => ({
+    lastRunAt: null,
+    lastRunStatus: null,
+    newestSnapshotAt: null,
+    verify: '-',
+    cleanup: cleanup.get(id) ?? CLEANUP_ENABLED,
+    stopped: [],
+    none: [],
+  });
+  // A store that has nothing from this machine is listed too: that is what somebody must see.
+  const out: Record<string, StoreStatus> = Object.fromEntries(
+    [HOME_STORE, ...cleanup.keys()].map((id) => [id, empty(id)])
+  );
+  const own = response.streams.filter((s) => isOwn(s) && !isOver(s));
+  for (const stream of own) {
     const id = stream.storeId ?? HOME_STORE;
-    const known: StoreStatus = out[id] ?? {
-      lastRunAt: null,
-      lastRunStatus: null,
-      newestSnapshotAt: null,
-      verify: '-',
-      cleanup: cleanup.get(id) ?? CLEANUP_ENABLED,
-    };
-    const newerRun = later(known.lastRunAt, stream.lastRunAt) === stream.lastRunAt;
-    out[id] = {
-      lastRunAt: later(known.lastRunAt, stream.lastRunAt),
-      lastRunStatus: newerRun ? stream.lastRunStatus : known.lastRunStatus,
-      newestSnapshotAt: later(known.newestSnapshotAt, stream.newestSnapshotAt),
-      verify: mergeVerify(known.verify, stream.lastVerifyStatus),
-      cleanup: known.cleanup,
-    };
+    out[id] = withStream((out[id] as StoreStatus | undefined) ?? empty(id), stream);
+  }
+  for (const [id, status] of Object.entries(out)) {
+    const here = own.filter(({ storeId }) => (storeId ?? HOME_STORE) === id);
+    const namesOf = (is: (guid: string) => boolean) =>
+      repositories.filter(({ guid }) => is(guid)).map(({ guid }) => names.get(guid) ?? guid);
+    status.stopped = namesOf((guid) =>
+      here.some((s) => s.repositoryGuid === guid && s.overdue && !s.replaced)
+    );
+    status.none = namesOf(
+      (guid) => !here.some((s) => s.repositoryGuid === guid && s.newestSnapshotAt !== null)
+    );
   }
   return out;
 }
 
 /**
- * The stores' statuses for these lineages, from the account's status route. An unreadable route (an older account
- * server answers 404, any other failure too) adds nothing: status never fails on it, and its columns stay `-`.
+ * The repositories whose backup counts, and the forks that no schedule covers, by name. `forks` is what the config proves to be one
+ * (`knownForks`), the same that a schedule leaves out. Where nobody can tell what a unit covers, every repository counts.
  */
-export async function readStoreStatuses(lineages: string[]): Promise<Record<string, StoreStatus>> {
+export function splitOptional<R extends { name: string; config: { repositoryGuid: string } }>(
+  repositories: R[],
+  units: { repoGuids?: string[] }[],
+  forks: ReadonlySet<string>
+): { counted: R[]; optional: string[] } {
+  if (units.some(({ repoGuids }) => repoGuids === undefined)) {
+    return { counted: repositories, optional: [] };
+  }
+  const covered = new Set(units.flatMap(({ repoGuids = [] }) => repoGuids));
+  const isOptional = ({ config: { repositoryGuid } }: R) =>
+    forks.has(repositoryGuid) && !covered.has(repositoryGuid);
+  return {
+    counted: repositories.filter((repo) => !isOptional(repo)),
+    optional: repositories.filter(isOptional).map(({ name }) => name),
+  };
+}
+
+/** {@link summarizeStatus} for each unit whose repositories are known. */
+export function summarizeUnits(
+  response: StatusResponse,
+  repositories: OwnRepository[],
+  codes: string[],
+  units: { unitName: string; repoGuids?: string[] }[]
+): Record<string, Record<string, StoreStatus>> {
+  return Object.fromEntries(
+    units.flatMap(({ unitName, repoGuids }) => {
+      if (!repoGuids) return [];
+      const covered = repositories.filter(({ guid }) => repoGuids.includes(guid));
+      return [[unitName, summarizeStatus(response, covered, codes)]];
+    })
+  );
+}
+
+function withStream(known: StoreStatus, stream: StatusStream): StoreStatus {
+  // Nothing is run, verified or expected there any more. What it has stored is still a backup of the repository.
+  if (stream.replaced) {
+    return { ...known, newestSnapshotAt: later(known.newestSnapshotAt, stream.newestSnapshotAt) };
+  }
+  const newerRun = later(known.lastRunAt, stream.lastRunAt) === stream.lastRunAt;
+  return {
+    ...known,
+    lastRunAt: later(known.lastRunAt, stream.lastRunAt),
+    lastRunStatus: newerRun ? stream.lastRunStatus : known.lastRunStatus,
+    newestSnapshotAt: later(known.newestSnapshotAt, stream.newestSnapshotAt),
+    verify: mergeVerify(known.verify, stream.lastVerifyStatus),
+  };
+}
+
+/**
+ * The stores' statuses for these repositories of one machine, from the account's status route. An unreadable route (an older account
+ * server answers 404, any other failure too) is undefined: status never fails on it, and says that it does not know.
+ */
+export async function readStoreStatuses(
+  repositories: OwnRepository[],
+  codes: string[],
+  units: { unitName: string; repoGuids?: string[] }[]
+): Promise<Required<Pick<StatusTargets, 'stores' | 'units'>> | undefined> {
   try {
     const response = await accountServerFetch<StatusResponse | undefined>(
       '/account/api/v1/backups/status'
     );
-    return response && Array.isArray(response.streams)
-      ? summarizeStatus(response, new Set(lineages))
-      : {};
+    if (!response || !Array.isArray(response.streams)) return undefined;
+    return {
+      stores: summarizeStatus(response, repositories, codes),
+      units: summarizeUnits(response, repositories, codes, units),
+    };
   } catch {
-    return {};
+    return undefined;
   }
+}
+
+/** A listed store says its own run, `-` when it has none; only an unlisted store keeps the unit's columns. */
+function storeRun(known: Pick<StoreStatus, 'lastRunAt' | 'lastRunStatus'> | undefined): {
+  lastRun?: string;
+  result?: string;
+} {
+  if (!known) return {};
+  return {
+    lastRun: known.lastRunAt ?? '-',
+    result: known.lastRunAt ? (known.lastRunStatus ?? '-') : '-',
+  };
 }
 
 /**
  * One printed row per destination store of the row's strategy (`home` when it names none), carrying that store's
- * last run and outcome (the unit's own when the account has none), newest snapshot, last verify and clean-up state.
+ * last run and outcome (the unit's own only when the account lists no status for the store), newest snapshot, last verify and clean-up state.
  */
 export function expandStatusRows<R extends { strategy: string; unit: string }>(
   rows: R[],
@@ -427,16 +554,17 @@ export function expandStatusRows<R extends { strategy: string; unit: string }>(
   verify: string;
   cleanup: string;
   copyLag: string;
+  stopped: string;
+  noBackup: string;
 })[] {
   return rows.flatMap((row) => {
     const { strategy, unit, ...rest } = row;
     const stores = targets?.byStrategy[strategy];
     return (stores && stores.length > 0 ? stores : [HOME_STORE]).map((store) => {
-      const known = targets?.stores[store];
+      const here = targets?.units?.[unit] ?? targets?.stores;
+      const known = here?.[store];
       const from = targets?.replicas?.[strategy]?.[store];
-      const run = known?.lastRunAt
-        ? { lastRun: known.lastRunAt, result: known.lastRunStatus ?? '-' }
-        : {};
+      const run = storeRun(known);
       return {
         strategy,
         unit,
@@ -446,7 +574,9 @@ export function expandStatusRows<R extends { strategy: string; unit: string }>(
         newestSnapshot: known?.newestSnapshotAt ?? '-',
         verify: known?.verify ?? '-',
         cleanup: known?.cleanup ?? CLEANUP_ENABLED,
-        copyLag: from === undefined ? '-' : copyLag(targets?.stores[from], known),
+        copyLag: from === undefined ? '-' : copyLag(here?.[from], known),
+        stopped: known?.stopped?.join(', ') || '-',
+        noBackup: known?.none?.join(', ') || '-',
       };
     });
   });

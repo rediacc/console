@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 1
 language: es
-sourceHash: "c64a66a4ac73c751"
-sourceCommit: "b3a23cc367115224b37a5eb572f3cd011a334a87"
+sourceHash: "8334c6fcdc1b42d4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -24,7 +24,7 @@ Instalar `rdc` son tres pasos: abre la página de instalación, elige tu sistema
 
 ![Resumen de los tres pasos](/img/tutorials/tutorial-installation/slide-1.svg)
 
-1. Abre la [página de instalación](/en/install).
+1. Abre la [página de instalación](/es/install).
 2. Elige tu sistema operativo.
 3. Copia el comando de instalación y pégalo en tu terminal.
 
@@ -38,8 +38,6 @@ La página de instalación genera el comando adecuado para ti. En Windows (Power
 iwr -useb https://www.rediacc.com/install.ps1 | iex
 ```
 
-> El prefijo `time` es un truco de shell que imprime cuánto tardó un comando. Lo usamos a lo largo de esta serie para que puedas ver la velocidad real de cada paso. Es opcional; puedes omitirlo si no lo necesitas.
-
 ## Paso 2: Verificar la instalación
 
 <TutorialStep number={2} />
@@ -48,14 +46,16 @@ Ejecuta `rdc doctor` para verificar Node, SSH y el resto de las dependencias de 
 
 ## Por qué `rdc` vive en tu laptop
 
-![rdc en tu laptop, renet en el servidor](/img/tutorials/tutorial-installation/slide-2.svg)
+![rdc en tu laptop, el agente de Rediacc en el servidor](/img/tutorials/tutorial-installation/slide-2.svg)
 
-`rdc` es el CLI en tu laptop. El servidor ejecuta un componente separado llamado `renet`, que `rdc` provisiona y controla por SSH. Nunca necesitas conectarte por SSH a un servidor manualmente. `rdc` lo hace por ti. Ese es el modelo: una herramienta en tu máquina, nada que administrar directamente en el servidor.
+`rdc` es el CLI en tu laptop. El servidor ejecuta el agente de Rediacc, que `rdc` instala y controla por SSH. Nunca necesitas conectarte por SSH a un servidor manualmente. `rdc` lo hace por ti. Ese es el modelo: una herramienta en tu máquina, nada que administrar directamente en el servidor.
 
-Cubriremos la configuración de renet en los próximos dos tutoriales. Es más complejo que la instalación del CLI, pero solo lo haces una vez por máquina.
+Cubriremos la configuración del servidor en los próximos dos tutoriales. Es más complejo que la instalación del CLI, pero solo lo haces una vez por máquina.
+
+Cada tutorial es independiente: prepara la máquina, la configuración y los repositorios que usa, y nada de lo que deja un tutorial pasa al siguiente.
 
 Cada tutorial es autónomo: prepara la máquina, la configuración y los repositorios que usa, y lo que deja un tutorial no pasa al siguiente.
 
 ---
 
-Siguiente: [Configuración de claves SSH](/en/docs/tutorial-ssh-keys).
+Siguiente: [Configuración de claves SSH](/es/docs/tutorial-ssh-keys).

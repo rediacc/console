@@ -1,0 +1,86 @@
+---
+title: "安全模型：核准、金鑰變更與復原"
+description: "通行密鑰的角色、危險指令如何核准、組織金鑰變更時會發生什麼，以及哪些可以復原。"
+category: Guides
+tags:
+  - security
+  - account
+subcategory: account
+order: 14.3
+language: zh-Hant
+sourceHash: "ed66a23f2d519ccb"
+---
+
+# 安全模型：核准、金鑰變更與復原
+
+本頁說明用於解鎖與核准的通行密鑰、危險指令的核准模式、金鑰變更與復原。更完整的模型請參閱[安全模型](/zh-Hant/docs/security-model)。
+
+## 通行密鑰角色
+
+| 角色 | 通行密鑰 | 用途 |
+|---|---|---|
+| 解鎖金鑰 | 支援 PRF 的通行密鑰：安全金鑰、手機、iCloud 鑰匙圈、Google 密碼管理工具、1Password | 開啟設定檔 |
+| 核准金鑰 | 任何通行密鑰，包含 Bitwarden | 簽署核准；永遠不能開啟設定檔 |
+
+預設情況下，能解鎖的通行密鑰同時負責兩項工作。成員或組織可以要求使用獨立的核准金鑰。每位成員保有復原碼與第二把解鎖金鑰。
+
+## 核准
+
+- **安全模式（預設）。** 每個危險指令觸碰一次。每次核准只簽署該指令，且只有效一次。
+- **危險允許。** 由組織啟用（預設關閉）。成員可開啟 15 分鐘到 8 小時，開啟期間顯示橫幅，設定檔鎖定時即結束。
+- **不涵蓋的項目。** 即使開啟「危險允許」，主儲存庫（Grand repo）與刪除整個儲存庫仍會詢問，且「危險允許」不涵蓋 AI 提議的指令。AI 在某些步驟前會詢問成員，其他步驟可能不經詢問就執行。
+- **排程例行工作。** 安全檢查、備份與健康檢查只會在已核准的機器與儲存庫上套用管理員預先核准的修復類型。其他任何操作都要等待人員處理。
+
+## 哪些指令需要通行密鑰
+
+在網頁主控台中，下列指令需要通行密鑰。其他所有指令不需要通行密鑰即可執行。預覽（`--dry-run`，或在給出 `--apply` 之前只做預覽的指令）不會變更任何內容，也不需要通行密鑰。
+
+| 類別 | 指令 |
+|---|---|
+| 儲存庫 | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| 備份 | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| 機器 | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| 叢集與資料儲存區 | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| 設定檔與保險庫 | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| 其他 | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+有些指令只在特定情況下需要：
+
+- **在原始儲存庫上執行，而非副本：**`repo merge` 和 `repo pull`。
+- **使用會購買機器的選項時：**`repo push --provision` 和 `repo migrate --provision`。
+- **使用會捨棄資料的選項時：**`ops up --discard-snapshots` 和 `ops up --discard-disks`。
+- **使用密碼首次登入機器時：**`machine add --password`。
+
+此清單說明指令如何確認，並不表示每個指令都能在網頁主控台中執行。
+
+## 金鑰變更
+
+變更組織金鑰會產生四項影響：
+
+1. 代碼經管理員比對的每位現有成員都會收到新金鑰。
+2. 每個設定檔及其歷史都會以新金鑰重新加密。
+3. 伺服器自身的密鑰會更換。
+4. 已移除的成員什麼都收不到。
+
+兩組代碼透過通話或當面比對：管理員輸入每位成員的代碼，每位成員則在使用新金鑰之前輸入保險庫代碼。伺服器不會列出其中任何一組代碼。組織也可以改為在金鑰變更後重新邀請每位成員。
+
+## 哪些可以復原
+
+![解鎖與復原途徑](/img/security-unlock-recovery.svg)
+
+| 情況 | 復原方式 |
+|---|---|
+| 裝置遺失 | 用第二把解鎖金鑰解鎖，然後新增替代金鑰 |
+| 解鎖金鑰遺失 | 用復原套件解鎖，然後註冊新的解鎖金鑰 |
+| 復原套件遺失 | 用可運作的解鎖金鑰重新產生；先前列印的套件即失效 |
+| 全部遺失 | 由擁有者或管理員重新加入該成員 |
+| 最後一位金鑰持有者遺失全部 | 無法復原，因此才要求第二把解鎖金鑰與第二位金鑰持有者 |
+| 成員遭移除 | 其金鑰與權杖立即失效 |
+
+若刪除解鎖金鑰、移除成員或成員退出會使金鑰持有者少於兩位且沒有復原碼，伺服器會拒絕該操作。
+
+## 相關內容
+
+- [安全模型](/zh-Hant/docs/security-model)
+- [安全公告](/zh-Hant/docs/security-advisories#approvals)
+- [AI 代理程式的安全與防護機制](/zh-Hant/docs/ai-agents-safety)

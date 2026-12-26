@@ -1,0 +1,101 @@
+{
+  "command": "backup snapshot",
+  "family": "backup-vault",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "resume",
+  "steps": [
+    {
+      "id": "reach",
+      "titleKey": "console.animations.cmd.backup-snapshot.step.reach.title",
+      "detailKey": "console.animations.cmd.backup-snapshot.step.reach.detail",
+      "emits": [],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.backup-snapshot.step.connect.title",
+      "detailKey": "console.animations.cmd.backup-snapshot.step.connect.detail",
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": []
+    },
+    {
+      "id": "upload",
+      "titleKey": "console.animations.cmd.backup-snapshot.step.upload.title",
+      "detailKey": "console.animations.cmd.backup-snapshot.step.upload.detail",
+      "emits": [],
+      "internal": ["renet_run", "backup_snapshot"],
+      "progress": "none"
+    },
+    {
+      "id": "record",
+      "titleKey": "console.animations.cmd.backup-snapshot.step.record.title",
+      "detailKey": "console.animations.cmd.backup-snapshot.step.record.detail",
+      "emits": ["step_claim"],
+      "internal": ["recordBackupRun", "recordBackupRunFailed"]
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "repo-ref",
+      "required": true
+    },
+    "machine": {
+      "from": "machine-state",
+      "path": "repo list -> machine",
+      "required": true
+    },
+    "snapshotId": {
+      "from": "output",
+      "path": "BackupSnapshotRecord.snapshotId"
+    },
+    "bytesUploaded": {
+      "from": "output",
+      "path": "BackupSnapshotRecord.bytesUploaded"
+    },
+    "chunksAlreadyPresent": {
+      "from": "output",
+      "path": "BackupSnapshotRecord.chunksAlreadyPresent"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.backup-snapshot.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-snapshot.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.cmd.backup-snapshot.end.cancelled",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "backup_snapshot streams no step events: its StepTimer is the silent one (private/renet/cmd/renet/backup_snapshot_cold.go:259), and the cold phases cold_down, cold_sync, cold_verify, cold_stage and cold_up travel only inside the final record as `coldSteps` (backup_snapshot.go:100), which the executor does not fold into step events (it folds a top-level `steps` array only, pkg/functions/executor_local.go:830).",
+    "no step for the inventory pass, hashing, chunk upload or commit, and no step_progress: bytes uploaded, chunks present and chunks missing exist only in the final record, so the upload step draws indeterminate.",
+    "the record is read only because captureOutput is set (backup-storage-snapshot.ts:237); a live view needs a run_data event for snapshotId and bytesUploaded.",
+    "no left_behind event: a failed or cancelled run leaves a staged copy (`<guid>.new` anchor) that only a later run or repo delete clears.",
+    "a --dry-run plans only and plans no record steps, so the record step is absent from that run."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/command-kind-session.ts:46",
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "packages/cli/src/commands/backup-storage-snapshot.ts:239",
+      "packages/cli/src/services/jobs/plans-repo.ts:64",
+      "private/renet/cmd/renet/backup_snapshot_cold.go:259",
+      "private/renet/cmd/renet/backup_snapshot.go:100"
+    ]
+  }
+}

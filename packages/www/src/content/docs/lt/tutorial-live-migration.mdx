@@ -1,0 +1,65 @@
+---
+title: "Perkėlimas veikiant"
+description: "Viena komanda ir su trumpa prastova perkelkite veikiančią saugyklą į kitą įrenginį kartu su konteineriais ir duomenų baze."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: lt
+sourceHash: "02d49a06a05cba6a"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: perkėlimas veikiant](/assets/tutorials/tutorial-live-migration.cast)
+
+# Perkėlimas veikiant
+
+> Parinktis `--checkpoint` šioje versijoje nepriimama. Programa paleidžiama iš savo disko. Įraše rodoma ankstesnė versija ir sakoma, kad kartu perkeliama ir atmintis: dabar naujame įrenginyje programa paleidžiama iš naujo, o jos atmintis neperkeliama.
+
+Serveriai keičiami: aparatinė įranga sensta, keičiasi teikėjai, keliamasi į kitus regionus. `rdc repo migrate` viena komanda perkelia saugyklą į kitą įrenginį. Demonstracinė programa `pulse` laiko skaitiklį RAM ir įrašo jo dūžius į duomenų bazę.
+
+## Kaip vyksta perkėlimas
+
+![Du etapai, minimali prastova](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+Pirmoji kopija daroma programai veikiant. Tada programa sustabdoma, perkeliami per tą laiką atsiradę pakeitimai, ir ji paleidžiama naujame įrenginyje. Prastovą sudaro programos sustabdymas, šis paskutinis kopijavimas ir paleidimas naujame įrenginyje, paprastai nuo kelių sekundžių iki kelių minučių. Pirmoji kopija į ją neįeina.
+
+## 1 žingsnis: skaitiklis RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
+
+<TutorialStep number={1} />
+
+Įraše skaitiklis pakyla iki 5, po vieną dūžį kas penkias sekundes. Jis gyvena tik proceso atmintyje: paleidus procesą iš naujo, skaičiavimas prasideda nuo vieneto.
+
+## 2 žingsnis: perkelkite
+{/* proof: move-cutover, move-start */}
+
+<TutorialStep number={2} />
+
+Išvestyje matyti pirmoji 2 GB kopija, kol šaltinis tebeveikia, o tada prastova: programa sustabdoma, perkeliami per tą laiką atsiradę pakeitimai, ir ji paleidžiama naujame įrenginyje. `Downtime` eilutė pabaigoje skaičiuoja laiką iki tol, kol perkeliami paskutiniai duomenys, o ne kol programa vėl pradeda veikti.
+
+## 3 žingsnis: patikrinkite naują vietą
+
+<TutorialStep number={3} />
+
+Paskirties įrenginyje `pulse` prijungta, Docker veikia, konteineriai paleisti.
+
+## 4 žingsnis: šaltinis sustabdytas
+
+<TutorialStep number={4} />
+
+Šaltinyje niekas nebeveikia: neprijungta, be Docker, nulis konteinerių. Likusi eilutė, kurioje vietoj pavadinimo yra GUID, nėra programa. Tai pagrindas kitam [delta perkėlimui](/lt/docs/tutorial-delta-transfer), todėl vėlesnis siuntimas atgal bus pigus.
+
+## 5 žingsnis: programa naujame įrenginyje
+{/* proof: memory-counter, heartbeat-beat */}
+
+<TutorialStep number={5} />
+
+Įraše skaitiklis tęsia nuo 17, nes ta versija perkėlė ir atmintį. Dabar programa paleidžiama iš savo disko: skaitiklis vėl prasideda nuo vieneto, o duomenų bazėje yra visi dūžiai iki perkėlimo.
+
+---
+
+Toliau: [Delta perkėlimas](/lt/docs/tutorial-delta-transfer).

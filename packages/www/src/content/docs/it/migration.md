@@ -1,6 +1,6 @@
 ---
-title: "Guida alla Migrazione"
-description: "Migra i progetti esistenti in repository Rediacc cifrati."
+title: "Guida alla migrazione"
+description: "Sposta un progetto esistente, con i suoi file, servizi Docker e database, in un repository Rediacc cifrato."
 category: "Guides"
 tags:
   - migration
@@ -8,104 +8,82 @@ tags:
 subcategory: data-protection
 order: 11
 language: it
-sourceHash: "53730ef01c5acb58"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "4501bb7c04b05623"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
-# Guida alla Migrazione
+# Guida alla migrazione
 
-Migra un progetto esistente -- file, servizi Docker, database -- da un server tradizionale o da un ambiente di sviluppo locale in un repository Rediacc cifrato.
+Un progetto esistente, su un server tradizionale o su una macchina di sviluppo, passa in un repository cifrato in sei passaggi: creare il repository, caricare i file, correggere la proprietà, aggiungere un Rediaccfile, adattare il file compose e avviare i servizi. Come prerequisiti servono la [CLI rdc](/it/docs/installation) installata e una macchina che ha completato la [configurazione della macchina](/it/docs/setup).
 
-## Prerequisiti
+Un repository contiene l'app e i suoi dati. Il sistema operativo del server di origine non viene spostato.
 
-- CLI `rdc` installato ([Installazione](/en/docs/installation))
-- Una macchina aggiunta e configurata ([Setup](/en/docs/setup))
-- Spazio su disco sufficiente sul server per il tuo progetto (verifica con `rdc machine status`)
+## Controllare prima l'app
 
-## Passo 1: Crea un Repository
+`rdc repo import-check` controlla un'app dove gira oggi e ne prepara lo spostamento. Il comando legge soltanto: non modifica nulla sull'origine, non vi installa nulla e non esegue nessuno dei passaggi che stampa.
 
-Crea un repository cifrato dimensionato per il tuo progetto. Alloca spazio extra per le immagini Docker e i dati dei container.
+```bash
+rdc machine add old-server --ip 192.0.2.10 --user admin
+rdc repo import-check -m old-server --to server-1
+```
+
+L'origine è una macchina Linux che accetta la chiave SSH della configurazione. Non serve `rdc machine setup`. Senza `-m` il comando controlla il computer su cui è in esecuzione, e `--path <dir>` controlla un albero di sorgenti.
+
+Il report inizia con una riga per ogni app e il relativo esito:
+
+| Esito | Significato |
+|---------|---------|
+| pronta | Un repository accetta il file compose così com'è |
+| servono modifiche | Un repository lo accetta dopo le modifiche elencate |
+| serve prima un container | L'app gira fuori da un container, o i suoi sorgenti non hanno un Dockerfile |
+| non si può spostare così com'è | Un repository rifiuta un'impostazione usata dall'app, oppure l'app funziona solo su Windows |
+| sconosciuta | Qualcosa non è stato possibile leggerlo, e il report dice cosa |
+
+Un'app pronta, o che richiede modifiche, riceve anche una dimensione per il repository, una bozza di Rediaccfile e i comandi dello spostamento in ordine. Il report nomina i secret e non ne mostra mai i valori. Termina con ciò che non è stato controllato. Con `-o json` un agente IA legge lo stesso report.
+
+Un database non va copiato file per file mentre sta scrivendo. I passaggi fermano l'app per la copia e poi la riavviano.
+
+Una macchina Windows non può essere ispezionata. Il comando lo dice e stampa invece una checklist. Con `--path` legge i progetti .NET di un albero di sorgenti e indica quali di essi possono girare su Linux.
+
+## 1. Creare un repository
+
+Dimensionalo per il progetto più le immagini Docker e i dati dei container.
 
 ```bash
 rdc repo create my-project -m server-1 --size 20G
 ```
 
-> **Suggerimento:** Puoi ridimensionare in seguito con `rdc repo resize` se necessario, ma il repository deve essere smontato prima. È più semplice iniziare con spazio sufficiente.
+Un repository fermo si può ingrandire con `rdc repo resize`, e uno in esecuzione con `rdc repo expand`.
 
-## Passo 2: Carica i Tuoi File
+## 2. Caricare i file
 
-Usa `rdc repo sync upload` per trasferire i file del tuo progetto nel repository.
-
-```bash
-# Anteprima di ciò che verrà trasferito (nessuna modifica effettuata)
-rdc repo sync upload my-project --local ./my-project --dry-run
-
-# Carica i file
-rdc repo sync upload my-project --local ./my-project
-```
-
-Il repository deve essere montato prima del caricamento. Se non lo è già:
+Monta il repository senza avviare i servizi, mostra l'anteprima del trasferimento, poi carica.
 
 ```bash
 rdc repo up my-project --no-start
+rdc repo sync upload my-project --local ./my-project --dry-run
+rdc repo sync upload my-project --local ./my-project
 ```
 
-Per sincronizzazioni successive in cui vuoi che il remoto corrisponda esattamente alla tua directory locale:
+Le sincronizzazioni successive che devono coincidere esattamente con la directory locale aggiungono `--mirror`, che elimina i file remoti non presenti in locale. Eseguila prima con `--dry-run`. Altre opzioni sono in [Strumenti](/it/docs/tools).
 
-```bash
-rdc repo sync upload my-project --local ./my-project --mirror
-```
+## 3. Correggere la proprietà dei file
 
-> Il flag `--mirror` elimina i file sul remoto che non esistono localmente. Usa prima `--dry-run` per verificare.
-
-## Passo 3: Correggi la Proprietà dei File
-
-I file caricati arrivano con l'UID del tuo utente locale (ad esempio, 1000). Rediacc usa un utente universale (UID 7111) in modo che VS Code, le sessioni terminale e gli strumenti abbiano accesso coerente. Esegui il comando di proprietà per convertire:
+Ogni file caricato porta la proprietà dell'utente locale. I file del repository hanno un unico proprietario comune, così VS Code, terminali e strumenti hanno tutti lo stesso accesso. Questo comando lo applica:
 
 ```bash
 rdc repo admin ownership my-project
 ```
 
-### Esclusione Consapevole di Docker
+Quando esistono container Docker, il comando individua le loro directory di dati scrivibili e le salta, perché servizi come MariaDB o Nextcloud sono proprietari dei propri file con i propri utenti.
 
-Se i container Docker sono in esecuzione (o sono stati eseguiti), il comando di proprietà rileva automaticamente le loro directory di dati scrivibili e **le salta**. Questo evita di rompere i container che gestiscono i propri file con UID diversi (ad esempio, MariaDB usa UID 999, Nextcloud usa UID 33).
+- Eseguilo dopo il caricamento.
+- Eseguilo di nuovo dopo il primo `repo up` quando le directory di dati vanno escluse. Prima che i container siano stati eseguiti non viene escluso nulla, e i container ricreano i propri dati al primo avvio.
+- `--uid <uid>` seleziona un proprietario diverso per i file legacy. Per i nuovi repository mantieni il valore predefinito.
 
-Il comando riporta ciò che fa:
+## 4. Aggiungere un Rediaccfile
 
-```
-Excluding Docker volume: database/data
-Excluding Docker volume: redis/data
-Ownership set to UID 7111 (245 changed, 4 skipped, 0 errors)
-```
-
-### Quando Eseguirlo
-
-- **Dopo aver caricato i file**, per convertire il tuo UID locale a 7111
-- **Dopo aver avviato i container**, se vuoi che le directory dei volumi Docker vengano auto-escluse. Se i container non sono stati ancora avviati, non ci sono volumi da escludere e tutte le directory vengono cambiate di proprietà (il che va bene, i container ricreeranno i loro dati al primo avvio)
-
-### Modalità Forzata
-
-Per saltare il rilevamento dei volumi Docker e cambiare proprietà di tutto, incluse le directory dei dati dei container:
-
-```bash
-rdc repo admin ownership my-project
-```
-
-> **Attenzione:** Questo potrebbe rompere i container in esecuzione. Fermali prima con `rdc repo down` se necessario.
-
-### UID Personalizzato
-
-Per impostare un UID diverso da quello predefinito 7111:
-
-```bash
-rdc repo admin ownership my-project --uid 1000
-```
-
-> **Attenzione:** `7111` è l'UID universale di Rediacc usato ovunque (corrisponde all'utente `rediacc` integrato nell'immagine del devcontainer). Sovrascrivilo con `--uid` solo per compatibilità con file appartenenti a un UID esterno specifico. **Non** è un target di migrazione. I nuovi repository dovrebbero mantenere il valore predefinito.
-
-## Passo 4: Configura il Tuo Rediaccfile
-
-Crea un `Rediaccfile` nella radice del tuo progetto. Questo script Bash definisce come i tuoi servizi vengono avviati e fermati.
+Il `Rediaccfile` nella radice del progetto definisce come i servizi si avviano e si fermano.
 
 ```bash
 #!/bin/bash
@@ -119,191 +97,36 @@ down() {
 }
 ```
 
-Le due funzioni del ciclo di vita:
+Usa `renet compose --`, il comando dell'agente Rediacc sulla macchina, mai `docker compose` o `sudo docker`. Il wrapper aggiunge la rete host, gli indirizzi per servizio e il rilevamento dei servizi su cui si basano i repository, e un semplice `docker compose` viene rifiutato in fase di convalida. Anche `sudo` elimina `DOCKER_HOST`, il che manda i container al daemon di sistema. Per i dettagli del ciclo di vita vedi [Servizi](/it/docs/services).
 
-| Funzione | Scopo | Comportamento in caso di errore |
-|----------|---------|----------------|
-| `up()` | Avvia i servizi | Il fallimento della radice è critico; i fallimenti nelle sottodirectory vengono registrati e l'esecuzione continua |
-| `down()` | Ferma i servizi | Best-effort: tenta sempre tutto |
+## 5. Adattare il file compose
 
-> **Importante:** Usa sempre `renet compose --` invece di `docker compose` nel tuo Rediaccfile. Il wrapper `renet compose` impone la rete host, le capacità di checkpoint/restore CRIU, l'allocazione IP e il service discovery richiesti da renet-proxy. Usare `docker compose` direttamente bypassa tutto ciò e verrà rifiutato durante la validazione.
->
-> Non usare mai nemmeno `sudo docker`: `sudo` reimposta le variabili d'ambiente incluso `DOCKER_HOST`, il che causa la creazione di container sul daemon Docker di sistema invece del daemon isolato del repository. Le funzioni del Rediaccfile vengono già eseguite con privilegi sufficienti.
+Rimuovi le mappature `ports:` e `network_mode`, e collega i servizi tramite il nome. Per i dettagli e un esempio prima e dopo vedi [Migrare i file Compose](/it/docs/migration-compose).
 
-Vedi [Servizi](/en/docs/services) per i dettagli completi su Rediaccfile, layout multi-servizio e ordine di esecuzione.
-
-## Passo 5: Configura la Rete dei Servizi
-
-Rediacc esegue un daemon Docker isolato per repository. I servizi usano `network_mode: host` e si legano a IP di loopback univoci in modo da poter usare porte standard senza conflitti tra repository.
-
-### Adattamento del docker-compose.yml
-
-**Prima (tradizionale):**
-
-```yaml
-services:
-  postgres:
-    image: postgres:16
-    ports:
-      - "5432:5432"
-    volumes:
-      - ./data/postgres:/var/lib/postgresql/data
-    environment:
-      POSTGRES_PASSWORD: secret
-
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-
-  app:
-    image: my-app:latest
-    ports:
-      - "8080:8080"
-    environment:
-      DATABASE_URL: postgresql://postgres:secret@postgres:5432/mydb
-      REDIS_URL: redis://redis:6379
-```
-
-**Dopo (Rediacc):**
-
-```yaml
-services:
-  postgres:
-    image: postgres:16
-    volumes:
-      - ./data/postgres:/var/lib/postgresql/data
-    environment:
-      POSTGRES_PASSWORD: secret
-
-  redis:
-    image: redis:7-alpine
-
-  app:
-    image: my-app:latest
-    environment:
-      DATABASE_URL: postgresql://postgres:secret@postgres:5432/mydb
-      REDIS_URL: redis://redis:6379
-      LISTEN_ADDR: 0.0.0.0:8080
-```
-
-Modifiche chiave:
-
-1. **Rimuovi i mapping `ports:`** - `renet compose` usa la rete host e rimuove automaticamente i mapping delle porte
-2. **Rimuovi `network_mode: host`** - `renet compose` lo aggiunge per te
-3. **Le politiche di restart sono sicure da mantenere** - renet le rimuove automaticamente per la compatibilità con CRIU e il watchdog del router recupera automaticamente i container fermati
-4. **Usa i nomi dei servizi per le connessioni tra servizi** (ad esempio `postgres`, `redis`) - renet inietta ogni nome di servizio come hostname risolvibile. Non incorporare IP raw nelle stringhe di connessione che vengono memorizzate in database o file di configurazione; usa il nome del servizio per mantenere l'isolamento del fork
-5. **Il binding è automatico** - il kernel riscrive `bind()` all'IP di loopback corretto. I servizi possono usare `0.0.0.0` o `localhost`
-
-Le variabili `{SERVICE}_IP` sono ancora disponibili se ne hai bisogno, ma il binding esplicito non è più necessario. Il binding avviene automaticamente. La convenzione di denominazione: maiuscolo, trattini sostituiti con underscore, con suffisso `_IP`. Ad esempio, `listmonk-app` diventa `LISTMONK_APP_IP`.
-
-Vedi [Rete dei Servizi](/en/docs/services#service-networking-rediaccjson) per i dettagli sull'assegnazione degli IP e su `.rediacc.json`.
-
-## Passo 6: Avvia i Servizi
-
-Monta il repository (se non già montato) e avvia tutti i servizi:
+## 6. Avviare i servizi
 
 ```bash
 rdc repo up my-project
-```
-
-Questo farà:
-1. Montare il repository cifrato
-2. Avviare il daemon Docker isolato
-3. Auto-generare `.rediacc.json` con le assegnazioni IP dei servizi
-4. Eseguire `up()` da tutti i Rediaccfile
-
-Verifica che i tuoi container siano in esecuzione:
-
-```bash
 rdc machine status server-1 --containers
 ```
 
-## Passo 7: Abilita l'Avvio Automatico (Opzionale)
+`repo up` monta il repository, avvia il suo daemon Docker ed esegue `up()` dai Rediaccfile. Per avviare i servizi automaticamente dopo un riavvio del server, esegui `rdc repo admin autostart enable my-project`, che memorizza una chiave sul server così chiunque abbia i privilegi di root può montare il repository. Vedi [Avvio automatico al boot](/it/docs/services-autostart).
 
-Per impostazione predefinita, i repository devono essere montati e avviati manualmente dopo un riavvio del server. Abilita l'avvio automatico in modo che i tuoi servizi si avviino automaticamente:
+## Database e dipendenze
 
-```bash
-rdc repo admin autostart enable my-project
-```
+Per i progetti con un database, come WordPress con MariaDB o un'API con Redis, carica i file, esegui `repo up` in modo che i container creino le proprie directory di dati, poi esegui la correzione della proprietà. Un database che contiene già dati viene fermato sull'origine prima di copiarne i file, oppure spostato con il suo strumento di dump. Salta `node_modules` nel caricamento e installa le dipendenze in `up()`.
 
-Ti verrà chiesta la passphrase del repository.
+## Risoluzione dei problemi
 
-> **Nota sulla sicurezza:** L'avvio automatico memorizza un keyfile LUKS sul server. Chiunque abbia accesso root può montare il repository senza la passphrase. Vedi [Avvio Automatico](/en/docs/services#autostart-on-boot) per i dettagli.
+| Sintomo | Soluzione |
+|---------|-----|
+| Permesso negato dopo il caricamento | Esegui `rdc repo admin ownership my-project` |
+| Un container ha smesso di funzionare dopo la correzione della proprietà | Fermalo con `rdc repo down`, elimina la directory di dati di quel container ed esegui `rdc repo up`; il container la ricrea |
+| Un container non si avvia | Leggi `rdc repo logs my-project -c <container>` e verifica che il servizio sia stato avviato con `renet compose` |
 
-## Scenari di Migrazione Comuni
+## Correlati
 
-### WordPress / PHP con Database
-
-```
-my-wordpress/
-├── Rediaccfile
-├── docker-compose.yml
-├── app/                    # WordPress files (UID 33 when running)
-├── database/data/          # MariaDB data (UID 999 when running)
-└── wp-content/uploads/     # User uploads
-```
-
-1. Carica i file del progetto
-2. Avvia prima i servizi (`rdc repo up`) in modo che i container creino le loro directory di dati
-3. Esegui la correzione della proprietà; le directory dei dati di MariaDB e dell'app vengono auto-escluse
-
-### Node.js / Python con Redis
-
-```
-my-api/
-├── Rediaccfile
-├── docker-compose.yml
-├── src/                    # Application source
-├── node_modules/           # Dependencies
-└── redis-data/             # Redis persistence (UID 999 when running)
-```
-
-1. Carica il progetto (considera di escludere `node_modules` e di scaricarli in `up()`)
-2. Esegui la correzione della proprietà dopo che i container sono stati avviati
-
-### Progetto Docker Personalizzato
-
-Per qualsiasi progetto con servizi Docker:
-
-1. Carica i file del progetto
-2. Adatta `docker-compose.yml` (vedi Passo 5)
-3. Crea un `Rediaccfile` con le funzioni del ciclo di vita
-4. Esegui la correzione della proprietà
-5. Avvia i servizi
-
-## Risoluzione dei Problemi
-
-### Permesso Negato Dopo il Caricamento
-
-I file hanno ancora il tuo UID locale. Esegui il comando di proprietà:
-
-```bash
-rdc repo admin ownership my-project
-```
-
-### Il Container Non Si Avvia
-
-Verifica che i servizi siano in esecuzione e controlla i loro log:
-
-```bash
-# Verifica gli IP assegnati
-rdc term connect my-project -c "cat .rediacc.json"
-
-# Controlla i log del container
-rdc term connect my-project -c "docker logs <container-name>"
-```
-
-### Conflitto di Porte tra Repository
-
-Ogni repository ottiene IP di loopback univoci, e il kernel riscrive automaticamente le chiamate `bind()` all'IP corretto. I conflitti di porte tra repository non si verificano. Se vedi comportamenti inattesi, verifica che i servizi siano avviati tramite `renet compose` (non `docker compose`). Per connettersi **ad** altri servizi, usa il nome del servizio (ad esempio `postgres`) invece degli IP raw. I nomi dei servizi vengono risolti correttamente in ogni fork.
-
-### La Correzione della Proprietà Rompe i Container
-
-Se hai eseguito `rdc repo admin ownership` e un container ha smesso di funzionare, i file di dati del container sono stati cambiati di proprietà. Ferma il container, elimina la sua directory di dati e riavvia. Il container la ricrea:
-
-```bash
-rdc repo down my-project
-# Elimina la directory di dati del container (ad esempio, database/data)
-rdc repo up my-project
-```
+- [Migrare i file Compose](/it/docs/migration-compose)
+- [Servizi](/it/docs/services)
+- [Regole di Rediacc](/it/docs/rules-of-rediacc)
+- [Backup e ripristino](/it/docs/backup-restore)

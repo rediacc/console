@@ -163,7 +163,10 @@ async function probeFence(db: D1Database): Promise<boolean> {
 interface FenceState {
   frozen: boolean;
   checkedAt: number;
-  pending: Promise<boolean> | null;
+  /** Probes started so far; a probe's number orders it against the others even when the clock reads the same. */
+  started: number;
+  /** The number of the probe whose answer is cached. */
+  applied: number;
 }
 
 /** The statement shapes the wrapper passes through; a D1PreparedStatement satisfies it. */
@@ -190,28 +193,32 @@ export class D1Fence {
     return this.raw.get(db) ?? db;
   }
 
-  /** Whether the fence row is present, from the isolate cache when fresh. */
-  frozen(db: D1Database): Promise<boolean> {
+  /**
+   * Whether the fence row is present, from the isolate cache when fresh. Only the answer is
+   * shared across requests, never a lookup in flight: a D1 promise belongs to the request that
+   * started it, and a second request awaiting it is refused by the runtime ("This promise was
+   * created by a request that has since ended"), which surfaced as a 500 on whatever write it
+   * guarded (bench crawl 2026-12-01, every config token rotation that met an expired TTL while
+   * another request's lookup ran). Each request whose cache is stale runs its own probe.
+   */
+  async frozen(db: D1Database): Promise<boolean> {
     const target = this.unwrap(db);
     let state = this.states.get(target);
     if (!state) {
-      state = { frozen: false, checkedAt: Number.NEGATIVE_INFINITY, pending: null };
+      state = { frozen: false, checkedAt: Number.NEGATIVE_INFINITY, started: 0, applied: 0 };
       this.states.set(target, state);
     }
-    const current = state;
-    if (this.now() - current.checkedAt < this.ttlMs) return Promise.resolve(current.frozen);
-    if (current.pending !== null) return current.pending;
-    const pending: Promise<boolean> = probeFence(target)
-      .then((frozen) => {
-        current.frozen = frozen;
-        current.checkedAt = this.now();
-        return frozen;
-      })
-      .finally(() => {
-        if (current.pending === pending) current.pending = null;
-      });
-    current.pending = pending;
-    return pending;
+    if (this.now() - state.checkedAt < this.ttlMs) return state.frozen;
+    const started = this.now();
+    const order = ++state.started;
+    const frozen = await probeFence(target);
+    // Concurrent stale-cache requests each probe, so an older probe can resolve after a newer one: it answers its own caller but never overwrites a newer cached answer. Probes are ordered by a start counter, not the clock, so two that start in the same millisecond still have an older and a newer.
+    if (order > state.applied) {
+      state.applied = order;
+      state.frozen = frozen;
+      state.checkedAt = started;
+    }
+    return frozen;
   }
 
   /** Throws 503 WRITES_FROZEN when the fence is up. */

@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 32
 language: ko
-sourceHash: "e0fb319a9e477324"
+sourceHash: "edd35d6dee0db98a"
 sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
 ---
 
@@ -17,21 +17,20 @@ sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
 ## 빠른 설정
 
 1. CLI 설치: `curl -fsSL https://www.rediacc.com/install.sh | bash`
-2. [AGENTS.md 템플릿](/en/docs/agents-md-template)을 프로젝트 루트에 `.cursorrules`로 복사
+2. [AGENTS.md 템플릿](/ko/docs/agents-md-template)을 프로젝트 루트에 `.cursorrules`로 복사
 3. Cursor에서 프로젝트 열기
 
 Cursor는 시작 시 `.cursorrules`를 읽습니다. 중요한 점은 컨텍스트 윈도우 한계가 있으므로, 일반적인 보일러플레이트보다는 실제 사용하는 머신과 레포지토리 정보에 집중해서 파일을 작성하는 것이 좋습니다.
 
 ## .cursorrules 구성
 
-Rediacc 인프라 컨텍스트를 담은 `.cursorrules`를 프로젝트 루트에 생성하세요. 완전한 버전은 [AGENTS.md 템플릿](/en/docs/agents-md-template)을 참조하세요.
+Rediacc 인프라 컨텍스트를 담은 `.cursorrules`를 프로젝트 루트에 생성하세요. 완전한 버전은 [AGENTS.md 템플릿](/ko/docs/agents-md-template)을 참조하세요.
 
 포함해야 할 주요 섹션:
 
 - CLI 도구 이름(`rdc`) 및 설치 방법
 - `--output json` 플래그가 포함된 공통 명령
-- 아키텍처 개요 (리포지토리 격리, Docker 데몬)
-- 용어 규칙 (어댑터, 모드 아님)
+- 아키텍처 개요 (리포지터리 격리, Docker 데몬)
 
 ## 터미널 통합
 

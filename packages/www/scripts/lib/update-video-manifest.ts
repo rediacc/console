@@ -27,11 +27,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WK_MEDIA_ORIGIN } from '../../../shared/src/config/well-known.generated.js';
+import { WWW_ROOT } from './repo-root.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const MANIFEST_PATH = path.join(__dirname, '../../src/data/video-manifest.json');
-const CDN_BASE_URL = WK_MEDIA_ORIGIN;
+const MANIFEST_PATH = path.join(WWW_ROOT, 'src/data/video-manifest.json');
 
 type MediaKind = 'tutorials' | 'solutions';
 
@@ -119,12 +117,7 @@ export function asSparse(manifest: VideoManifest): SparseVideoManifest {
 
 export function loadManifest(): VideoManifest {
   if (!existsSync(MANIFEST_PATH)) {
-    return {
-      generatedAt: new Date().toISOString(),
-      baseUrl: CDN_BASE_URL,
-      tutorials: {},
-      solutions: {},
-    };
+    throw new Error(`video manifest not found at ${MANIFEST_PATH}`);
   }
   return JSON.parse(readFileSync(MANIFEST_PATH, 'utf8')) as VideoManifest;
 }

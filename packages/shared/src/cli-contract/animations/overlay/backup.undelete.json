@@ -1,0 +1,62 @@
+{
+  "command": "backup undelete",
+  "family": "backup-vault",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "reach",
+      "titleKey": "console.animations.cmd.backup-undelete.step.reach.title",
+      "detailKey": "console.animations.cmd.backup-undelete.step.reach.detail",
+      "emits": [],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "cancel-delete",
+      "titleKey": "console.animations.cmd.backup-undelete.step.cancel-delete.title",
+      "detailKey": "console.animations.cmd.backup-undelete.step.cancel-delete.detail",
+      "emits": [],
+      "internal": ["account-api POST /backups/snapshots/:snapshotId/undelete"]
+    }
+  ],
+  "data": {
+    "snapshotId": {
+      "from": "args",
+      "path": "snapshot-id",
+      "required": true
+    },
+    "undeleted": {
+      "from": "output",
+      "path": "undeleted",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.backup-undelete.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-undelete.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "the command is one account HTTP call from the executor (packages/cli/src/commands/backup-immutability.ts:104) with no machine and no renet job, so no step event covers it beyond the request legs; the cancel-delete step has no emitter and the run draws it from the final result.",
+    "`undeleted: false` is a success exit with no change (the row was not waiting for deletion, backup-storage.service.ts:4264); the end states have no frame for it, so the frame reads the output field.",
+    "a 404 NOT_FOUND (deletion already final, never committed, or a team outside the lineage, routes/backups.ts:571) is the one failure and carries no error_code in a step event."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/commands/backup-immutability.ts:116",
+      "private/account/src/routes/backups.ts:561",
+      "private/account/src/services/backup-storage.service.ts:4246"
+    ]
+  }
+}

@@ -40,19 +40,19 @@ const interest = Astro.url.searchParams.get('interest') || '';
 
           <div class="contact-methods">
             <div class="contact-method">
-              <h3>{t('pages.contact.info.methods.general.title')}</h3>
+              <h2>{t('pages.contact.info.methods.general.title')}</h2>
               <p><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
             </div>
 
             <div class="contact-method">
-              <h3>{t('pages.contact.info.methods.technicalSupport.title')}</h3>
+              <h2>{t('pages.contact.info.methods.technicalSupport.title')}</h2>
               <p>{t('pages.contact.info.methods.technicalSupport.description')}</p>
             </div>
           </div>
         </div>
 
         <div class="contact-form-section">
-          <ContactForm interest={interest} client:load />
+          <ContactForm lang={lang} interest={interest} client:load />
         </div>
       </div>
     </div>
@@ -96,7 +96,7 @@ const interest = Astro.url.searchParams.get('interest') || '';
   border: 1px solid var(--color-border);
 }
 
-.contact-method h3 {
+.contact-method h2 {
   margin-bottom: var(--space-2);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
@@ -131,7 +131,8 @@ const interest = Astro.url.searchParams.get('interest') || '';
 
 @media (max-width: 48rem) {
   .contact-grid {
-    grid-template-columns: 1fr;
+    /* The interest list is as wide as its longest option; 0 lets the column be narrower than that. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-8);
   }
 

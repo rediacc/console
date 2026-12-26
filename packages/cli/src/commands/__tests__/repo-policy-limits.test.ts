@@ -56,9 +56,8 @@ vi.mock('../../services/config/config-resources.js', () => ({
   configService: { getRepository: mocks.getRepository },
 }));
 
-const { registerRepoPolicyCommand, cpuMaxCores, limitRows, limitParamsOf } = await import(
-  '../repo-policy.js'
-);
+const { registerRepoPolicyCommand, cpuMaxCores, limitRows, limitParamsOf, egressLine } =
+  await import('../repo-policy.js');
 
 async function run(argv: string[]): Promise<void> {
   const program = new Command();
@@ -215,5 +214,90 @@ describe('rdc repo policy get <ref> adds the limits table', () => {
       { limit: 'RAM volume', value: '256M' },
     ]);
     expect((await limitRows({})).every((r) => r.value === '-')).toBe(true);
+  });
+});
+
+describe('rdc repo policy set --egress (PLAN-ai-security-fixes-mobile RV2)', () => {
+  it('sends the egress spec to repository_policy_set for a fork, with no limits call', async () => {
+    mocks.getRepository.mockResolvedValue({ repositoryGuid: 'f-app', grandGuid: 'g-app' });
+    await run(['set', 'x', '--egress', 'registry']);
+    expect(mocks.runCommandJob).toHaveBeenCalledTimes(1);
+    const [verb, call] = mocks.runCommandJob.mock.calls[0] as [
+      string,
+      { functionName: string; params: Record<string, unknown> },
+    ];
+    expect(verb).toBe('repo policy set');
+    expect(call.functionName).toBe('repository_policy_set');
+    expect(call.params).toEqual({ name: 'f-app', egress: 'registry' });
+    expect(limitCalls()).toHaveLength(0);
+  });
+
+  it('refuses --egress on a grand repository and without a ref, before any dispatch', async () => {
+    await expect(run(['set', 'x', '--egress', 'none'])).rejects.toThrow(
+      'commands.repo.policy.egressGrand'
+    );
+    await expect(run(['set', '-m', 'm1', '--egress', 'none'])).rejects.toThrow(
+      'commands.repo.policy.egressNeedsRef'
+    );
+    expect(mocks.runCommandJob).not.toHaveBeenCalled();
+  });
+});
+
+describe('rdc repo policy set --egress-shells (worklist b8c5a61b)', () => {
+  it('sends egress_shells to repository_policy_set for a fork, alone or beside --egress', async () => {
+    mocks.getRepository.mockResolvedValue({ repositoryGuid: 'f-app', grandGuid: 'g-app' });
+    await run(['set', 'x', '--egress-shells', 'exempt']);
+    await run(['set', 'x', '--egress', 'none', '--egress-shells', 'bound']);
+    const params = mocks.runCommandJob.mock.calls.map(
+      (c) => (c[1] as { params: Record<string, unknown> }).params
+    );
+    expect(params).toEqual([
+      { name: 'f-app', egress_shells: 'exempt' },
+      { name: 'f-app', egress: 'none', egress_shells: 'bound' },
+    ]);
+    expect(limitCalls()).toHaveLength(0);
+  });
+
+  it('refuses a grand repository, a missing ref and an unknown value, before any dispatch', async () => {
+    await expect(run(['set', 'x', '--egress-shells', 'exempt'])).rejects.toThrow(
+      'commands.repo.policy.egressGrand'
+    );
+    await expect(run(['set', '-m', 'm1', '--egress-shells', 'exempt'])).rejects.toThrow(
+      'commands.repo.policy.egressShellsNeedsRef'
+    );
+    mocks.getRepository.mockResolvedValue({ repositoryGuid: 'f-app', grandGuid: 'g-app' });
+    await expect(run(['set', 'x', '--egress-shells', 'open'])).rejects.toThrow();
+    expect(mocks.runCommandJob).not.toHaveBeenCalled();
+  });
+});
+
+describe('egressLine', () => {
+  it('adds the shells line to a restricting policy, never to an open one', () => {
+    expect(egressLine({ egress: 'registry', egress_shells: 'exempt' })).toContain(
+      'commands.repo.policy.egress.shellsExempt'
+    );
+    expect(
+      egressLine({ egress: { effective: 'registry', enforced: true, shells: 'bound' } })
+    ).toContain('commands.repo.policy.egress.shellsBound');
+    expect(egressLine({ egress: { effective: 'open', shells: 'exempt' } })).not.toContain('shells');
+    expect(egressLine({ egress: 'none' })).not.toContain('shells');
+    // The set answer follows the same rule: an open policy binds nothing, so no shells line.
+    expect(egressLine({ egress: 'open', egress_shells: 'exempt' })).not.toContain('shells');
+  });
+
+  it('reads the set answer (a string) and the get answer (an object)', () => {
+    expect(egressLine({ egress: 'registry', egress_pending: 'later' })).toContain(
+      'commands.repo.policy.egress.pending'
+    );
+    expect(egressLine({ egress: 'none', egress_result: {} })).toContain(
+      'commands.repo.policy.egress.enforced'
+    );
+    expect(egressLine({ egress: { effective: 'open', enforced: false } })).toContain(
+      'commands.repo.policy.egress.effective'
+    );
+    expect(egressLine({ egress: { error: 'bad json' } })).toContain(
+      'commands.repo.policy.egress.unreadable'
+    );
+    expect(egressLine({ effective: {} })).toBeUndefined();
   });
 });

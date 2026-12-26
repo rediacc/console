@@ -7,6 +7,10 @@ import { auditService } from '../../core/audit.js';
 import { outputService } from '../../core/output.js';
 import { localExecutorService } from '../../executor/local-executor.js';
 import {
+  isRepoProvisioningFunction,
+  isRestoreLicenseFunction,
+} from '../../renet/renet-license-contract.js';
+import {
   __setHealthGateClock,
   __setHealthGateDelay,
   forkCluster,
@@ -556,6 +560,33 @@ describe('describeMigrateAttachFailure', () => {
       expect(msg).toMatch(/--new-node-ip 10\.0\.0\.5/);
     }
   );
+});
+
+describe('C5: a fork or a rehearsal on existing nodes brings no new machine (PLAN-license-machines)', () => {
+  it.each([
+    [
+      'fork',
+      () => forkCluster('prod', { tag: 'joseph', cluster: 'dest', writes: 'local', up: true }),
+    ],
+    ['rehearsal', () => rehearseCluster('prod', { cluster: 'dest', tag: 'r1' })],
+  ])('%s', async (_name, run) => {
+    stubOutput();
+    stubConfig({ prod: cephCluster, dest: cephCluster });
+    const add = vi.spyOn(configService, 'addMachine').mockResolvedValue(undefined as never);
+    const exec = execMock('prod');
+    await run();
+    expect(add).not.toHaveBeenCalled();
+    const calls = exec.mock.calls.map(([call]) => call);
+    // Only nodes of the two clusters are touched.
+    const strangers = calls.map((c) => c.machineName).filter((m) => !/^(prod|dest)-/.test(m));
+    expect(strangers).toEqual([]);
+    // Nothing that takes a license before it runs: a machine enters the count by a license and by nothing else.
+    const licensed = calls
+      .map((c) => c.functionName)
+      .filter((f) => isRepoProvisioningFunction(f) || isRestoreLicenseFunction(f));
+    expect(licensed).toEqual([]);
+    expect(isRepoProvisioningFunction('repository_create')).toBe(true);
+  });
 });
 
 describe('rehearseCluster (P3 ephemeral throwaway fork → gate → discard)', () => {

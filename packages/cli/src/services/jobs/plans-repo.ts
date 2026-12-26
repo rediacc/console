@@ -1,5 +1,6 @@
 /** Job plans of the J4 and J16 conversion boxes: repo and backup verbs (see plans.ts). */
 
+import { WK_ETC_DIR } from '@rediacc/shared/config/well-known.generated';
 import type { JobPlan } from './plans-types.js';
 
 export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
@@ -81,6 +82,9 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
       'reportRestoreStats',
       'reportRestoreDamage',
       'rollbackRestoreRegistration',
+      'ownRestoredLicence',
+      'sayFirstBackup',
+      'sayRulesLeftBehind',
       'reportRestorePath',
       'reportRestorePathFailure',
       'restoreDeploy',
@@ -119,6 +123,31 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     timeout: '10m',
     box: 'J16',
     steps: ['renderAutostartList'],
+  },
+  'repo exact-browse disable': {
+    form: 'single',
+    fn: 'repository_exact_browse_disable',
+    lock: 'repo-exclusive',
+    timeout: '10m',
+    box: 'J16',
+    steps: ['renderExactBrowse'],
+    note: 'with -m it runs repository_exact_browse_disable_all, which overlap.go classes machine-exclusive',
+  },
+  'repo exact-browse enable': {
+    form: 'single',
+    fn: 'repository_exact_browse_enable',
+    lock: 'repo-exclusive',
+    timeout: '10m',
+    box: 'J16',
+    steps: ['renderExactBrowse'],
+  },
+  'repo exact-browse status': {
+    form: 'single',
+    fn: 'repository_exact_browse_status',
+    lock: 'read',
+    timeout: '10m',
+    box: 'J16',
+    steps: ['renderExactBrowse'],
   },
   'repo admin fsck': {
     form: 'compound',
@@ -265,6 +294,40 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     box: 'J16',
     steps: ['reportRepoGc'],
   },
+  // PLAN-ai-security-fixes-mobile RV3: overlap.go classifies repository_freeze and repository_thaw by the repository_ prefix (repo-exclusive): both pause or resume the repository's containers.
+  'repo freeze': {
+    form: 'precondition',
+    fn: 'repository_freeze',
+    lock: 'repo-exclusive',
+    timeout: '10m',
+    box: 'J16',
+    steps: ['renderFreezeResult'],
+  },
+  'repo thaw': {
+    form: 'precondition',
+    fn: 'repository_thaw',
+    lock: 'repo-exclusive',
+    timeout: '10m',
+    box: 'J16',
+    steps: ['renderThawResult'],
+  },
+  // PLAN-ai-security-fixes-mobile RV4: the parent is the job's repository; repo-exclusive by the repository_ prefix in overlap.go.
+  'repo route switch': {
+    form: 'precondition',
+    fn: 'repository_route_switch',
+    lock: 'repo-exclusive',
+    timeout: '10m',
+    box: 'J16',
+    steps: ['renderRouteResult'],
+  },
+  'repo route reset': {
+    form: 'precondition',
+    fn: 'repository_route_reset',
+    lock: 'repo-exclusive',
+    timeout: '10m',
+    box: 'J16',
+    steps: ['renderRouteResult'],
+  },
   'repo gpu grant': {
     form: 'precondition',
     fn: 'repository_gpu_grant',
@@ -281,7 +344,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     box: 'J16',
     steps: ['mirrorGpuGrants'],
   },
-  'repo permission grant': {
+  'repo privilege grant': {
     form: 'precondition',
     fn: 'repository_permission_grant',
     lock: 'repo-exclusive',
@@ -289,7 +352,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     box: 'J16',
     steps: ['mirrorLifecycleGrants'],
   },
-  'repo permission revoke': {
+  'repo privilege revoke': {
     form: 'precondition',
     fn: 'repository_permission_revoke',
     lock: 'repo-exclusive',
@@ -297,7 +360,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     box: 'J16',
     steps: ['mirrorLifecycleGrants'],
   },
-  'repo permission show': {
+  'repo privilege show': {
     form: 'single',
     fn: 'repository_permission_show',
     lock: 'read',
@@ -336,6 +399,14 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     timeout: '10m',
     box: 'J16',
     steps: ['advanceHeadCommit'],
+  },
+  'forensics level': {
+    form: 'single',
+    fn: 'forensics_level',
+    lock: 'read',
+    timeout: '10m',
+    box: 'J16',
+    note: `overlap.go classifies forensics_level by its default rule (read): the level file it writes under ${WK_ETC_DIR}/forensics touches none of the repository's data`,
   },
   'repo policy get': {
     form: 'single',
@@ -380,7 +451,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     timeout: '24h',
     box: 'J16',
     steps: ['replicateTail', 'recordReplicaSet'],
-    note: 'replica_fork on control, then the tail step: replica_attach, a licence and datastore_volumes_open per fork, then replica_publish on control',
+    note: 'replica_fork on control, then the tail step: replica_attach, a license and datastore_volumes_open per fork, then replica_publish on control',
   },
   'repo replicate refresh': {
     form: 'compound',
@@ -423,5 +494,21 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     timeout: '24h',
     box: 'J16',
     steps: ['renderRepoTrim'],
+  },
+  // PLAN-vscode-browser-exposure V3: one job each; expose prints the editor's URL as its step. Its first run on a machine pulls the code-server image, so it takes the long class.
+  'vscode expose': {
+    form: 'single',
+    fn: 'repository_vscode_expose',
+    lock: 'repo-exclusive',
+    timeout: '24h',
+    box: 'J16',
+    steps: ['printVscodeExpose'],
+  },
+  'vscode unexpose': {
+    form: 'single',
+    fn: 'repository_vscode_unexpose',
+    lock: 'repo-exclusive',
+    timeout: '10m',
+    box: 'J16',
   },
 };

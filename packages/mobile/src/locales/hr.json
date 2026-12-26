@@ -1,0 +1,21 @@
+{
+  "title": "Odaberite poslužitelj",
+  "explain": "Odaberite Rediacc poslužitelj na kojem se nalazi ovaj račun. Primjer: tvrtka koja sama vodi Rediacc unosi https://rediacc.example.com.",
+  "cloudHeading": "Rediacc oblak",
+  "savedHeading": "Spremljeni poslužitelji",
+  "customHeading": "Drugi poslužitelj",
+  "customLabel": "Adresa poslužitelja",
+  "connect": "Poveži se",
+  "checking": "Provjera poslužitelja…",
+  "remove": "Ukloni",
+  "errEmpty": "Unesite adresu poslužitelja.",
+  "errInvalid": "Ovo nije valjana web-adresa.",
+  "errInsecure": "Poslužitelj mora koristiti https.",
+  "errUnreachable": "Poslužitelj nije dostupan. Provjerite adresu i mrežu.",
+  "errNotRediacc": "Na ovoj adresi nije odgovorio nijedan Rediacc poslužitelj.",
+  "errApiVersion": "Na ovom poslužitelju radi verzija koju aplikacija ne podržava. Ažurirajte aplikaciju ili poslužitelj.",
+  "offlineTitle": "Nema veze",
+  "offlineBody": "Poslužitelj se nije mogao učitati. Provjerite mrežu i pokušajte ponovno.",
+  "retry": "Pokušaj ponovno",
+  "changeServer": "Odaberi drugi poslužitelj"
+}

@@ -5,6 +5,7 @@ CONTROL FIRST. The real tree must pass `--check`, and every unplanted config mus
 
 from __future__ import annotations
 
+import datetime
 import json
 import re
 import shutil
@@ -17,11 +18,10 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.deploy import proxy_configs as pc
+from rediacc_ci.tests.retired_hosts import RETIRED_BENCH_HOST, RETIRED_PROXY_BENCH_HOST
 from rediacc_ci.well_known import (
-    BENCH_RETIRING_ORIGIN,
     PROXY_ASIA_HOST,
     PROXY_BENCH_HOST,
-    PROXY_BENCH_RETIRING_HOST,
     PROXY_EU_HOST,
     PROXY_US_HOST,
 )
@@ -53,12 +53,24 @@ def plant(text: str, old: str, new: str) -> str:
 
 
 def copy_tree(dest: pathlib.Path) -> pathlib.Path:
+    """The configs of the tree, with Rediacc AI off in production whatever the tree says, so that a test turns it on itself."""
     shutil.copy2(ROOT / pc.REGIONS_REL, dest / pc.REGIONS_REL)
+    switch = dest.joinpath(*pc.AI_SWITCH_REL)
+    switch.parent.mkdir(parents=True)
+    doc = json.loads(ROOT.joinpath(*pc.AI_SWITCH_REL).read_text(encoding="utf-8"))
+    switch.write_text(json.dumps({**doc, "production": "off"}), encoding="utf-8")
+    consent = dest.joinpath(*pc.AI_CONSENT_REL)
+    consent.parent.mkdir(parents=True)
+    consent.write_text("export const AI_CONSENT_VERSION = 2;\n", encoding="utf-8")
     for rel in (pc.PROXY_REL, pc.ACCOUNT_REL):
         target = dest.joinpath(*rel)
         target.mkdir(parents=True)
         for path in ROOT.joinpath(*rel).glob(pc.CONFIG_GLOB):
             shutil.copy2(path, target / path.name)
+    for region in ("eu", "us", "asia"):
+        path = dest.joinpath(*pc.ACCOUNT_REL) / TARGETS[region].config
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace('REDIACC_AI = "on"', 'REDIACC_AI = "off"'), encoding="utf-8")
     return dest
 
 
@@ -268,6 +280,31 @@ def test_the_drill_var_in_the_dev_config_is_refused() -> None:
     )
     out = refusals(text, "dev")
     assert "vars.EGRESS_DRILL_PROBE is not one a dev config may carry" in out, out
+
+
+def test_the_held_back_ai_tier_is_offered_on_the_eu_bench_alone() -> None:
+    assert tomllib.loads(real("bench-eu"))["vars"]["AI_BENCH_TIERS"] == "standard"
+    for key in ("eu", "us", "asia", "dev"):
+        text = plant(real(key), "[vars]\n", '[vars]\nAI_BENCH_TIERS = "standard"\n')
+        out = refusals(text, key)
+        assert "vars.AI_BENCH_TIERS is not one a %s config may carry" % key in out, out
+
+
+def test_a_shared_server_and_a_bench_name_themselves_in_place_of_a_company() -> None:
+    for key in ("eu", "us", "asia", "bench-eu", "bench-us", "bench-asia"):
+        want = "bench" if key.startswith("bench") else "shared"
+        assert tomllib.loads(real(key))["vars"]["AI_COMPANY_ID"] == want, key
+        # Never the shape of a company id, so no company can be taken for either.
+        assert not re.match(r"c[0-9a-f]", want)
+        out = refusals(plant(real(key), 'AI_COMPANY_ID = "%s"\n' % want, ""), key)
+        assert any("vars.AI_COMPANY_ID is None" in line for line in out), out
+
+
+@pytest.mark.parametrize("value", ["", "gold", "standard, premium"])
+def test_an_unknown_bench_tier_is_refused(value: str) -> None:
+    text = plant(real("bench-eu"), 'AI_BENCH_TIERS = "standard"', 'AI_BENCH_TIERS = "%s"' % value)
+    out = refusals(text, "bench-eu")
+    assert any("vars.AI_BENCH_TIERS is" in line and "not a comma" in line for line in out), out
 
 
 def test_a_missing_v2_migration_is_refused() -> None:
@@ -514,6 +551,9 @@ def test_a_regional_bench_target_is_read_from_the_regions_bench_object(rid: str)
         "ACCOUNT_URL": "https://" + bench["host"],
         "REGION": rid,
         "ENVIRONMENT": "bench",
+        "AI_GATEWAY_ACCOUNT_ID": pc.AI_GATEWAY_ACCOUNT_ID,
+        "AI_GATEWAY_ID": "rediacc-bench",
+        "AI_COMPANY_ID": "bench",
     }
     assert {s for _, s, _ in target.services} == {bench["workerName"]}
     # Control: the home bench stays the hand-written one, with the drill var allowed.
@@ -567,9 +607,7 @@ def test_a_regional_bench_toml_with_no_bench_object_is_no_known_target(
 def test_the_home_bench_object_must_agree_with_well_known(tmp_path: pathlib.Path) -> None:
     root = copy_tree(tmp_path)
     doc = json.loads((root / pc.REGIONS_REL).read_text(encoding="utf-8"))
-    next(r for r in doc["regions"] if r["id"] == "eu")["bench"]["host"] = (
-        BENCH_RETIRING_ORIGIN.removeprefix("https://")
-    )
+    next(r for r in doc["regions"] if r["id"] == "eu")["bench"]["host"] = RETIRED_BENCH_HOST
     (root / pc.REGIONS_REL).write_text(json.dumps(doc), encoding="utf-8")
     out = pc.check(root)
     assert any("WK_BENCH_ORIGIN is" in r for r in out), out
@@ -634,37 +672,39 @@ def test_a_placeholder_database_id_is_allowed_only_while_the_bench_is_not_deploy
     ), out
 
 
-# --- the eu bench serves its renamed and its pre-ruling proxy host side by side (PLAN-multi-region-bench M1) ---
+# --- the eu bench routes only its renamed proxy host (PLAN-multi-region-bench M4 retired the second proxy host) ---
 
 
-def test_the_eu_bench_routes_name_the_new_host_first_then_the_retiring_one() -> None:
-    assert TARGETS["bench-eu"].routes == (PROXY_BENCH_HOST, PROXY_BENCH_RETIRING_HOST)
+def test_the_eu_bench_routes_only_the_bench_eu_host() -> None:
+    assert TARGETS["bench-eu"].routes == (PROXY_BENCH_HOST,)
     assert refusals(real("bench-eu"), "bench-eu") == []
 
 
-def test_an_eu_bench_config_that_dropped_the_new_route_is_refused() -> None:
+def test_an_eu_bench_config_that_dropped_its_route_is_refused() -> None:
     text = plant(
         real("bench-eu"),
-        '  { pattern = "%s", custom_domain = true },\n' % PROXY_BENCH_HOST,
+        '  { pattern = "%s", custom_domain = true }\n' % PROXY_BENCH_HOST,
         "",
     )
     out = refusals(text, "bench-eu")
-    assert any(r.startswith("routes are [%r]" % PROXY_BENCH_RETIRING_HOST) for r in out), out
+    assert any(r.startswith("routes are []") for r in out), out
 
 
-def test_an_eu_bench_config_that_dropped_the_retiring_route_is_refused_until_the_table_empties() -> (
-    None
-):
+def test_an_eu_bench_config_that_routes_the_retired_host_is_refused() -> None:
     text = plant(
         real("bench-eu"),
-        ',\n  { pattern = "%s", custom_domain = true }' % PROXY_BENCH_RETIRING_HOST,
-        "",
+        '  { pattern = "%s", custom_domain = true }' % PROXY_BENCH_HOST,
+        '  { pattern = "%s", custom_domain = true },\n  { pattern = "%s", custom_domain = true }'
+        % (PROXY_BENCH_HOST, RETIRED_PROXY_BENCH_HOST),
     )
     out = refusals(text, "bench-eu")
-    assert any(r.startswith("routes are [%r]" % PROXY_BENCH_HOST) for r in out), out
+    assert any(
+        r.startswith("routes are [") and "not exactly [%r]" % PROXY_BENCH_HOST in r for r in out
+    ), out
+    assert any(RETIRED_PROXY_BENCH_HOST in r for r in out), out
 
 
-def test_a_regional_bench_without_a_retiring_host_keeps_exactly_one_route() -> None:
+def test_a_regional_bench_keeps_exactly_one_route() -> None:
     assert TARGETS["bench-us"].routes == (_bench_row("us")["bench"]["proxyHost"],)
 
 
@@ -682,3 +722,273 @@ def test_a_bench_target_owns_the_bench_token_and_its_own_region(key: str) -> Non
     text = plant(real(key), 'name = "%s"' % name, 'name = "%s-%s"' % (name, other))
     out = refusals(text, key)
     assert any("names %s, which is not %s" % (other, key) in r for r in out), out
+
+
+# ---- the switch of Rediacc AI in the account configs ----
+
+
+CONTRACTS = "2027-01-10 the operator: the data contracts with the model companies"
+
+
+CLEANED = "2026-12-20 cyber: seen green in eu, us and asia"
+FINAL = {"2": {"sha256": "x", "final": "2027-01-10 the operator: the text of the lawyers"}}
+
+
+def set_switch(
+    tree: pathlib.Path,
+    production: str,
+    contracts: object,
+    texts: object = FINAL,
+    cleaned: object = CLEANED,
+    stopped: object = "floor",
+) -> None:
+    doc = {
+        "production": production,
+        "production_since": "2026-12-25",
+        "contracts_in_place": contracts,
+        "log_cleanup_seen": cleaned,
+        "stopped_calls": stopped,
+        "consent_texts": texts,
+    }
+    tree.joinpath(*pc.AI_SWITCH_REL).write_text(json.dumps(doc), encoding="utf-8")
+
+
+def turn(tree: pathlib.Path, name: str, old: str, new: str) -> None:
+    path = tree.joinpath(*pc.ACCOUNT_REL) / name
+    path.write_text(plant(path.read_text(encoding="utf-8"), old, new), encoding="utf-8")
+
+
+def test_rediacc_ai_is_what_the_switch_file_says_in_production_and_on_on_every_bench() -> None:
+    for key in ("eu", "us", "asia", "bench-eu", "bench-us", "bench-asia"):
+        text = (ROOT.joinpath(*pc.ACCOUNT_REL) / TARGETS[key].config).read_text(encoding="utf-8")
+        want = "on" if key.startswith("bench") else pc.production_ai_switch(ROOT)
+        assert tomllib.loads(text)["vars"][pc.AI_SWITCH_VAR] == want, key
+
+
+@pytest.mark.parametrize("name", ["wrangler.eu.toml", "wrangler.us.toml", "wrangler.asia.toml"])
+def test_a_production_config_that_switches_rediacc_ai_on_is_refused(
+    tmp_path: pathlib.Path, name: str
+) -> None:
+    tree = copy_tree(tmp_path)
+    set_switch(tree, "off", "", stopped="")
+    turn(tree, name, 'REDIACC_AI = "off"', 'REDIACC_AI = "on"')
+    hits = [r for r in pc.check(tree) if name in r]
+    assert any("vars.REDIACC_AI is 'on'" in r and "says 'off' for production" in r for r in hits)
+
+
+@pytest.mark.parametrize("contracts", ["", None, True, "yes", "2027-01-10", "2027-01-10 someone:"])
+def test_production_needs_the_line_about_the_contracts(
+    tmp_path: pathlib.Path, contracts: object
+) -> None:
+    tree = copy_tree(tmp_path)
+    set_switch(tree, "on", contracts)
+    turn(tree, "wrangler.eu.toml", 'REDIACC_AI = "off"', 'REDIACC_AI = "on"')
+    assert any("contracts_in_place is" in r and "wrangler.eu.toml" in r for r in pc.check(tree))
+
+
+GREEN = "seen green in eu, us and asia"
+REGION_IDS = ["eu", "us", "asia"]
+
+
+@pytest.mark.parametrize(
+    "cleaned",
+    [
+        "",
+        None,
+        True,
+        "2026-12-20",
+        "cyber: " + GREEN,
+        "2026-12-20 cyber: not green in eu, us and asia",
+        "2026-12-20 cyber: not " + GREEN,
+        "2026-12-20 cyber: never " + GREEN,
+        "2026-12-20 cyber: " + GREEN + ", or not",
+        "2026-12-20 cyber: seen green in eu and us",
+        "2026-12-20 cyber: seen green in Europe, us and asia",
+        "2026-12-20 eu us asia: seen green",
+        "2026-02-30 cyber: " + GREEN,
+    ],
+)
+def test_production_waits_until_the_log_cleanup_was_seen_in_every_region(
+    tmp_path: pathlib.Path, cleaned: object
+) -> None:
+    tree = copy_tree(tmp_path)
+    set_switch(tree, "on", CONTRACTS, cleaned=cleaned)
+    with pytest.raises(
+        pc.ConfigError, match=r"log_cleanup_seen is .*seen green in eu, us and asia"
+    ):
+        pc.production_ai_switch(tree)
+    set_switch(tree, "on", CONTRACTS)
+    assert pc.production_ai_switch(tree) == "on"
+
+
+@pytest.mark.parametrize(
+    ("seen", "since", "today", "why"),
+    [
+        ("2026-12-26", "2026-12-26", "2026-12-26", ""),
+        ("2026-12-19", "2026-12-26", "2026-12-26", ""),
+        ("2026-12-18", "2026-12-26", "2026-12-26", "not within the 7 days"),
+        ("2026-12-27", "2026-12-26", "2026-12-26", "not within the 7 days"),
+        ("2026-12-26", "2026-12-27", "2026-12-26", "a day that has not come"),
+        ("2026-12-26", "", "2026-12-26", "not the day of the switch"),
+        ("2026-12-26", None, "2026-12-26", "not the day of the switch"),
+        ("2026-12-26", "tomorrow", "2026-12-26", "not the day of the switch"),
+        # A deploy long after the switch reads the same lines.
+        ("2026-12-26", "2026-12-26", "2027-09-01", ""),
+    ],
+)
+def test_the_look_at_the_log_cleanup_counts_to_the_day_of_the_switch(
+    seen: str, since: object, today: str, why: str
+) -> None:
+    doc = {"log_cleanup_seen": "%s cyber: %s" % (seen, GREEN), "production_since": since}
+    said = pc.cleanup_refusal(doc, REGION_IDS, datetime.date.fromisoformat(today))
+    assert why in said
+    assert bool(said) is bool(why)
+
+
+def test_with_that_line_production_may_be_on_and_must_be_on_everywhere(
+    tmp_path: pathlib.Path,
+) -> None:
+    tree = copy_tree(tmp_path)
+    set_switch(tree, "on", CONTRACTS)
+    for name in ("wrangler.eu.toml", "wrangler.us.toml"):
+        turn(tree, name, 'REDIACC_AI = "off"', 'REDIACC_AI = "on"')
+    hits = [r for r in pc.check(tree) if pc.AI_SWITCH_VAR in r]
+    assert len(hits) == 1, hits
+    assert "wrangler.asia.toml" in hits[0]
+
+
+@pytest.mark.parametrize("line", ["", 'REDIACC_AI = ""\n', "REDIACC_AI = true\n"])
+def test_a_shared_config_says_the_switch_in_words(tmp_path: pathlib.Path, line: str) -> None:
+    tree = copy_tree(tmp_path)
+    for name, value in (("wrangler.eu.toml", "off"), ("wrangler.bench-eu.toml", "on")):
+        turn(tree, name, 'REDIACC_AI = "%s"\n' % value, line)
+        assert any(name in r and "not off or on" in r for r in pc.check(tree)), name
+
+
+def test_a_switch_file_that_cannot_be_read_refuses_production(tmp_path: pathlib.Path) -> None:
+    tree = copy_tree(tmp_path)
+    tree.joinpath(*pc.AI_SWITCH_REL).unlink()
+    assert any("rediacc-ai.json cannot be read" in r for r in pc.check(tree))
+
+
+def test_production_waits_for_the_final_consent_text(tmp_path: pathlib.Path) -> None:
+    tree = copy_tree(tmp_path)
+    set_switch(tree, "on", CONTRACTS)
+    assert pc.production_ai_switch(tree) == "on"
+    consent = tree.joinpath(*pc.AI_CONSENT_REL)
+    consent.write_text("export const AI_CONSENT_VERSION = 3;\n", encoding="utf-8")
+    with pytest.raises(pc.ConfigError, match="does not say that version 3 of the text"):
+        pc.production_ai_switch(tree)
+    consent.unlink()
+    with pytest.raises(pc.ConfigError, match="cannot be read"):
+        pc.production_ai_switch(tree)
+
+
+@pytest.mark.parametrize(
+    "texts",
+    [
+        None,
+        {},
+        {"1": FINAL["2"]},
+        {"2": {"sha256": "x", "final": ""}},
+        {"2": {"sha256": "x", "final": "yes"}},
+        {"2": {"sha256": "x"}},
+    ],
+)
+def test_a_consent_text_nobody_called_final_keeps_production_off(
+    tmp_path: pathlib.Path, texts: object
+) -> None:
+    tree = copy_tree(tmp_path)
+    set_switch(tree, "on", CONTRACTS, texts)
+    with pytest.raises(pc.ConfigError, match="does not say that version 2 of the text"):
+        pc.production_ai_switch(tree)
+
+
+def test_the_real_list_names_the_version_in_force() -> None:
+    text = ROOT.joinpath(*pc.AI_CONSENT_REL).read_text(encoding="utf-8")
+    version = pc.AI_CONSENT_VERSION_RE.search(text)
+    doc = json.loads(ROOT.joinpath(*pc.AI_SWITCH_REL).read_text(encoding="utf-8"))
+    assert version
+    assert version[1] in doc["consent_texts"]
+
+
+def test_a_text_nobody_called_final_holds_up_nothing_while_production_is_off(
+    tmp_path: pathlib.Path,
+) -> None:
+    tree = copy_tree(tmp_path)
+    set_switch(tree, "off", "", {})
+    assert pc.production_ai_switch(tree) == "off"
+
+
+CALLER_SIGNAL = "enable_request_signal"
+
+
+def test_only_the_benches_hear_that_a_caller_has_gone() -> None:
+    """Production gets the flag in a step of its own, once the bench has shown what it changes."""
+    carry = {
+        key for key in TARGETS if CALLER_SIGNAL in tomllib.loads(real(key))["compatibility_flags"]
+    }
+    assert carry == {"bench-eu", "bench-us", "bench-asia"}
+
+
+@pytest.mark.parametrize("key", ["eu", "us", "asia", "dev"])
+def test_the_caller_signal_flag_outside_the_benches_is_refused(key: str) -> None:
+    text = plant(real(key), '["nodejs_compat"]', '["nodejs_compat", "%s"]' % CALLER_SIGNAL)
+    assert any("compatibility_flags" in r for r in refusals(text, key)), refusals(text, key)
+
+
+def test_a_company_config_is_rendered_without_the_caller_signal_flag() -> None:
+    assert pc.compatibility_flags("c0123456789abcdef") == ["nodejs_compat"]
+
+
+# ---- how far the nightly cost check trusts the log for a stopped call ----
+
+
+SHARED = ("wrangler.eu.toml", "wrangler.us.toml", "wrangler.asia.toml")
+BENCHES = ("wrangler.bench-eu.toml", "wrangler.bench-us.toml", "wrangler.bench-asia.toml")
+
+
+def test_the_benches_trust_the_log_and_production_says_what_the_file_says() -> None:
+    for names, want in ((BENCHES, "trust"), (SHARED, pc.production_stopped_calls(ROOT))):
+        for name in names:
+            text = (ROOT.joinpath(*pc.ACCOUNT_REL) / name).read_text(encoding="utf-8")
+            assert tomllib.loads(text)["vars"][pc.STOPPED_CALLS_VAR] == want, name
+
+
+@pytest.mark.parametrize("stopped", ["", None, "yes", True])
+def test_production_is_not_switched_on_before_somebody_decided(
+    tmp_path: pathlib.Path, stopped: object
+) -> None:
+    tree = copy_tree(tmp_path)
+    set_switch(tree, "on", CONTRACTS, stopped=stopped)
+    with pytest.raises(pc.ConfigError, match="stopped_calls is"):
+        pc.production_ai_switch(tree)
+    for decided in pc.STOPPED_CALLS_VALUES:
+        set_switch(tree, "on", CONTRACTS, stopped=decided)
+        assert pc.production_ai_switch(tree) == "on"
+
+
+@pytest.mark.parametrize(
+    ("name", "old", "new"),
+    [
+        ("wrangler.eu.toml", "", "trust"),
+        ("wrangler.asia.toml", "", "floor"),
+        ("wrangler.bench-eu.toml", "trust", "floor"),
+        ("wrangler.bench-us.toml", "trust", ""),
+    ],
+)
+def test_a_config_that_decides_by_itself_is_refused(
+    tmp_path: pathlib.Path, name: str, old: str, new: str
+) -> None:
+    tree = copy_tree(tmp_path)
+    set_switch(tree, "off", "", stopped="")
+    line = 'AI_STOPPED_CALLS = "%s"'
+    for shared in SHARED:
+        path = tree.joinpath(*pc.ACCOUNT_REL) / shared
+        text = path.read_text(encoding="utf-8")
+        path.write_text(re.sub(r'AI_STOPPED_CALLS = "\w*"', line % "", text), encoding="utf-8")
+    assert not [r for r in pc.check(tree) if pc.STOPPED_CALLS_VAR in r]
+    turn(tree, name, line % old, line % new)
+    hits = [r for r in pc.check(tree) if pc.STOPPED_CALLS_VAR in r]
+    assert len(hits) == 1, hits
+    assert name in hits[0]

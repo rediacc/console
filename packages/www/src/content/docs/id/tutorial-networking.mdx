@@ -1,0 +1,69 @@
+---
+title: "Jaringan & Domain"
+description: "Buat aplikasi Anda dapat diakses di internet dengan domain, TLS otomatis, dan reverse proxy Traefik."
+category: "Tutorials"
+tags:
+  - networking
+  - containers
+subcategory: advanced
+order: 12
+language: id
+sourceHash: "28b73ad625e54724"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Jaringan dan domain](/assets/tutorials/tutorial-networking.cast)
+
+# Jaringan & Domain
+
+Aplikasi Anda sudah berjalan, tetapi belum ada yang bisa menjangkaunya. Tutorial ini memberi Anda domain sungguhan, TLS otomatis melalui Let's Encrypt, dan proxy Traefik yang menemukan kontainer Anda secara otomatis. Anda memerlukan domain di Cloudflare dan sebuah token API.
+
+## Empat langkah
+
+![Token, konfigurasi, push, deploy](/img/tutorials/tutorial-networking/slide-1.svg)
+
+1. **Ambil** token API Cloudflare Anda.
+2. **Konfigurasikan** infrastruktur di `rdc`.
+3. **Push** ke server Anda.
+4. **Deploy** proxy.
+
+## Langkah 1: Token API Cloudflare
+
+Di dasbor Cloudflare, buka **My Profile → API Tokens** dan buat token dengan izin **Zone DNS Edit**. Salin nilai token. Anda hanya akan melihatnya sekali.
+
+## Langkah 2: Konfigurasi infrastruktur
+
+Beri tahu `rdc` IP publik Anda, domain dasar, email sertifikat, dan token tersebut. `--cert-email` dan `--cf-dns-token` dipakai bersama oleh semua mesin Anda, jadi cukup diatur sekali.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+## Langkah 3: Push ke server
+
+<TutorialStep number={3} />
+
+Langkah ini membuat record DNS di Cloudflare secara otomatis dan menyiapkan konfigurasi proxy di server Anda.
+
+## Langkah 4: Deploy proxy
+
+Proxy itu sendiri belum berjalan. Deploy proxy dari templat bawaan `proxy`, di dalam repositori kecil bernama `infra`:
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+<TutorialStep number={6} />
+
+Selesai. Traefik sekarang berjalan. Aplikasi Anda dapat diakses di:
+
+```
+myapp.my-app.my-server.yourdomain.com
+```
+
+Traefik menemukan kontainer Anda setiap 5 detik. Sertifikat TLS diperoleh otomatis dari Let's Encrypt. Tidak perlu konfigurasi proxy manual.
+
+---
+
+Berikutnya: [Mode Produksi](/id/docs/tutorial-production-mode).

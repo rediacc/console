@@ -1,0 +1,57 @@
+---
+title: "Pridanie prvého servera"
+description: "Zaregistrujte prvý server v rdc, pripravte ho a pochopte, ako rdc spolupracuje s agentom Rediacc na serveri."
+category: "Tutorials"
+tags:
+  - getting-started
+  - operations
+subcategory: essentials
+order: 3
+language: sk
+sourceHash: "9564a3394dd46ae9"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: Pridanie prvého servera](/assets/tutorials/tutorial-add-server.cast)
+
+# Pridanie prvého servera
+
+Dva nástroje: `rdc` na vašom notebooku a agent Rediacc na serveri. To je celá architektúra Rediacc. Skôr než pridáte server, pozrite sa, ako sú prepojené.
+
+## Prečo dva nástroje?
+
+![rdc na notebooku, agent Rediacc na serveri, medzi nimi SSH](/img/tutorials/tutorial-add-server/slide-1.svg)
+
+- **`rdc`** je CLI na vašom notebooku. Tu píšete príkazy.
+- **Agent Rediacc** beží na serveri. Stará sa o šifrovanie, Docker a izoláciu.
+
+Keď spustíte príkaz u seba, `rdc` sa pripojí cez SSH a spustí zodpovedajúcu operáciu na serveri. Na servery sa nikdy neprihlasujete cez SSH ručne. `rdc` to urobí za vás.
+
+## Krok 1: Registrácia servera
+
+<TutorialStep number={1} />
+
+`rdc config init` netreba. Konfiguračný súbor sa vytvorí automaticky pri prvom použití a `rdc` použije váš štandardný kľúč `~/.ssh`. Výber kľúča je zámerne minimálny. Ak potrebujete presmerovanie agenta alebo jump host, nastavte ich ako zvyčajne v `~/.ssh/config`; `rdc` ich prevezme.
+
+## Krok 2: Príprava servera
+
+<TutorialStep number={2} />
+
+Server je pripravený hostiť repozitáre.
+
+## Kde je konfigurácia
+
+CLI ukladá všetko do `~/.config/rediacc/rediacc.json`, jedného obyčajného súboru JSON:
+
+<TutorialStep number={3} />
+
+V tomto jednom súbore sú vaše stroje, kľúč SSH a prístupové údaje k šifrovaniu. Skopírujte ho na iný notebook a môžete z neho ovládať tie isté servery.
+
+## Viacero konfigurácií
+
+Môžete mať viacero konfigurácií, jednu pre každé prostredie (produkcia, staging, dev), a pri ľubovoľnom príkaze vybrať jednu z nich prepínačom `--config`. Pozrite si [nastavenie viacerých konfigurácií](/sk/docs/setup#multiple-configs).
+
+---
+
+Ďalej: [Vytvorenie prvého repozitára](/sk/docs/tutorial-create-repo).

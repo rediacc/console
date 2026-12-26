@@ -1,0 +1,470 @@
+{
+  "schema": 1,
+  "guards": {
+    "min_active": 20,
+    "max_edits_per_run": 5,
+    "retire_after_runs_without_finding": 10
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "text": "Where does work wait longest, and who is supposed to move it?",
+      "group": "waiting",
+      "sources": [
+        "holds",
+        "stuck",
+        "worktrees",
+        "land-queue-events"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q2",
+      "text": "What has waited longer than last run?",
+      "group": "waiting",
+      "sources": [
+        "holds",
+        "worktrees",
+        "change"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q3",
+      "text": "What waits on something that is itself waiting?",
+      "group": "waiting",
+      "sources": [
+        "holds",
+        "stuck",
+        "chain-roots"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q4",
+      "text": "What waits with no owner named?",
+      "group": "waiting",
+      "sources": [
+        "holds",
+        "worktrees",
+        "tasks-in-flight",
+        "live-targets"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q5",
+      "text": "What went into each stage and what came out?",
+      "group": "in-versus-out",
+      "sources": [
+        "rounds-vs-landings",
+        "land-queue-events"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q6",
+      "text": "Which stage's backlog grew?",
+      "group": "in-versus-out",
+      "sources": [
+        "rounds-vs-landings",
+        "worktrees",
+        "change"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q7",
+      "text": "What finished one stage and never entered the next?",
+      "group": "in-versus-out",
+      "sources": [
+        "worktrees",
+        "landing-logs",
+        "projection"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q8",
+      "text": "What was done twice?",
+      "group": "in-versus-out",
+      "sources": [
+        "land-queue-events",
+        "landing-logs"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q9",
+      "text": "What did the machine spend the most time on that produced nothing?",
+      "group": "wasted-effort",
+      "sources": [
+        "ci-quick-runs",
+        "landing-logs",
+        "proof-timings"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q10",
+      "text": "What was retried most?",
+      "group": "wasted-effort",
+      "sources": [
+        "land-queue-events",
+        "landing-logs"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q11",
+      "text": "What ran whose result nothing reads?",
+      "group": "wasted-effort",
+      "sources": [
+        "ledgers",
+        "ci-quick-runs"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q12",
+      "text": "What ran on input that had not changed?",
+      "group": "wasted-effort",
+      "sources": [
+        "ci-quick-runs",
+        "receipts",
+        "landing-logs"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 1,
+        "since_finding": 2,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q25",
+      "text": "Which checks fire most without leading to work, and did the tuner demote them? If not, why not?",
+      "group": "wasted-effort",
+      "sources": [
+        "ledgers"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 1,
+        "since_finding": 1,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q13",
+      "text": "What is refused most?",
+      "group": "refusals",
+      "sources": [
+        "hook-refusals",
+        "landing-logs"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q14",
+      "text": "Which refusal repeats from the same cause?",
+      "group": "refusals",
+      "sources": [
+        "hook-refusals",
+        "landing-logs"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q15",
+      "text": "Which refusal has no stated way forward?",
+      "group": "refusals",
+      "sources": [
+        "landing-logs",
+        "hook-refusals"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q16",
+      "text": "What should have happened by now and has not?",
+      "group": "absences",
+      "sources": [
+        "unpushed",
+        "receipts",
+        "holds"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q17",
+      "text": "Which log or ledger stopped growing?",
+      "group": "absences",
+      "sources": [
+        "ledgers"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q18",
+      "text": "What was promised and never recorded as done?",
+      "group": "absences",
+      "sources": [
+        "tasks-in-flight",
+        "blind-spot-history",
+        "holds"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q19",
+      "text": "Which check passes without having looked?",
+      "group": "trust",
+      "sources": [
+        "ci-quick-runs",
+        "landing-logs"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q20",
+      "text": "Which verdict is assigned without being tested?",
+      "group": "trust",
+      "sources": [
+        "landing-logs",
+        "projection"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q21",
+      "text": "Which number does the system report about itself that nothing verifies?",
+      "group": "trust",
+      "sources": [
+        "projection",
+        "live-targets",
+        "proof-timings"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q22",
+      "text": "Which assumption in this command's own text has nobody checked this week?",
+      "group": "trust",
+      "sources": [
+        "command-text"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q23",
+      "text": "Which number got worse since last run?",
+      "group": "change",
+      "sources": [
+        "change"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q24",
+      "text": "Did the last marked run name a top fix (top_fix in agent/ledgers/unblock-runs.jsonl)? If yes, which change-slice number did it move and by how much; if no, how many runs in a row named none?",
+      "group": "change",
+      "sources": [
+        "change"
+      ],
+      "added": "2026-12-09",
+      "history": {
+        "asked": 3,
+        "findings": 1,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q26",
+      "text": "Which lease has a landed event and still shows unlanded commits, or still defers a dependent as unlanded? Name the lease, the count of landed events and the dependents.",
+      "group": "trust",
+      "sources": [
+        "land-queue-events",
+        "worktrees",
+        "stuck"
+      ],
+      "added": "2026-12-11",
+      "history": {
+        "asked": 3,
+        "findings": 3,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q27",
+      "text": "Which lease that a hold or a live target waits on has (a) a queue entry with no start event (how old, how many batches started since) or (b) no open queue entry at all after its last deferral (how many deferrals, how many startable boxes behind it)?",
+      "group": "waiting",
+      "sources": [
+        "holds",
+        "land-queue-events",
+        "lease-history",
+        "live-targets"
+      ],
+      "added": "2026-12-11",
+      "history": {
+        "asked": 2,
+        "findings": 2,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    },
+    {
+      "id": "q28",
+      "text": "How many rows of agent/ledgers/unblock-runs.jsonl are newer than the bank's newest last_asked, and which of them named a top fix without a recorded question pass?",
+      "group": "trust",
+      "sources": [
+        "question-bank",
+        "change"
+      ],
+      "added": "2026-12-17",
+      "history": {
+        "asked": 1,
+        "findings": 1,
+        "since_finding": 0,
+        "last_asked": "2026-12-17"
+      }
+    }
+  ],
+  "retired": []
+}

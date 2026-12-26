@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import os
+import pathlib
 import stat
+import subprocess
+import sys
 
 from rediacc_ci.dev import lease_pytest as lp
 
@@ -54,3 +58,19 @@ def test_a_removed_verb_is_refused_even_when_the_wrapper_exists(tmp_path, capsys
         assert lp.run([verb, "x"], tmp_path) == 2
     assert not marker.exists()
     assert "Usage" in capsys.readouterr().err
+
+
+def test_run_by_path_without_pythonpath_imports_its_package(tmp_path):
+    script = pathlib.Path(lp.__file__).resolve()
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    done = subprocess.run(
+        [sys.executable, str(script)],
+        cwd=str(tmp_path),
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert "ModuleNotFoundError" not in done.stderr, done.stderr
+    assert done.returncode == 1, (done.returncode, done.stderr)
+    assert "run it inside a checkout" in done.stderr, done.stderr

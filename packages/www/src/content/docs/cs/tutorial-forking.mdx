@@ -1,0 +1,116 @@
+---
+title: "Fork repozitáře"
+description: "Naklonujte celý repozitář (aplikaci, databázi, soubory) během sekund. Jakákoli velikost. Žádné místo na disku navíc."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 8
+language: cs
+sourceHash: "6811b8679315bca8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: fork repozitáře](/assets/tutorials/tutorial-forking.cast)
+
+# Fork repozitáře
+
+Vytvořte fork celého produkčního prostředí (aplikace, databáze, konfiguračních souborů) během sekund. Jakákoli velikost. Žádné místo na disku navíc. Forků můžete vytvořit, kolik chcete.
+
+Heslo zní: **naklonujte produkci, nic nerozbijte.**
+
+## Připravte si něco, o co můžete přijít
+
+Nejprve běžící aplikaci přidejte soubor, na kterém si izolaci forku ověříte. Otevřete repozitář ve VS Code a potom v repozitáři vytvořte značkovací soubor:
+
+```bash
+rdc vscode connect my-app
+```
+
+```bash
+echo "Hello from production" > index.html
+```
+
+Teď vytvořte fork.
+
+## Fork
+
+<TutorialStep number={1} />
+
+![Z původního repozitáře se větví nezávislé klony](/img/tutorials/tutorial-forking/slide-1.svg)
+
+Jeden příkaz. Naklonoval všechno (aplikaci, databázi, konfigurační soubory) a trvalo to jen sekundy. Spusťte ho znovu a dostanete další nezávislý klon.
+
+## Proč je to tak rychlé?
+
+![Sdílet odkaz na složku trvá stejně dlouho bez ohledu na velikost složky](/img/tutorials/tutorial-forking/slide-2.svg)
+
+Fork nezměněná data s původním repozitářem sdílí, místo aby je kopíroval, takže velikost původního repozitáře nemá na dobu vytvoření forku žádný vliv. Další místo na disku fork zabírá, jen když se mění.
+
+![1 GB, 100 GB, 1 TB. Pokaždé stejný čas.](/img/tutorials/tutorial-forking/slide-3.svg)
+
+Je to jako sdílet odkaz na složku: na velikosti nezáleží. 1 GB, 100 GB, 1 TB. Pokaždé stejný čas.
+
+## Co je sdílené a co je vaše
+
+![Mnoho zrcadel, jedno slunce: společný základ, vaše změny jsou vaše](/img/tutorials/tutorial-forking/slide-4.svg)
+
+Představte si původní repozitář jako pevný zdroj. Váš fork začíná jako jeho totožný obraz. Co do forku zapíšete, zůstane ve forku. Původní repozitář se nezmění, ať na něj ukazuje jakýkoli počet forků.
+
+> Slunce do ruky nevezmete, ale můžete ho držet v zrcadle.
+
+## Co když se původní repozitář později změní?
+
+![Fork je zmrazená fotografie; původní repozitář plyne dál jako řeka](/img/tutorials/tutorial-forking/slide-5.svg)
+
+Teď si představte snímek. Při vytvoření forku zmrazíte původní repozitář přesně v tom okamžiku. Původní repozitář jde dál. Váš fork ne.
+
+Když se původní repozitář později změní, váš fork zůstane stejný.
+
+> Řeku v ruce neudržíte, ale můžete ji udržet na fotografii.
+
+## Zabrané místo na disku neroste
+
+![Pět forků 100GB repozitáře, dohromady stále asi 100 GB](/img/tutorials/tutorial-forking/slide-6.svg)
+
+Proto se vám disk nezaplní. Pět forků repozitáře o velikosti 100 GB? Dohromady stále asi 100 GB. Místo navíc zabere jen to, co v jednotlivých forcích změníte.
+
+> Klidně vytvořte pět forků. Váš disk si toho ani nevšimne.
+
+## Co forky *nedědí*: tajné údaje repozitáře
+
+Fork je kopie disku původního repozitáře, takže vše, co má produkce uložené na disku, je i ve forku: soubor `.env`, klíč v konfiguračním souboru, heslo na svazku databáze. Fork nedědí [tajné údaje repozitáře](/cs/docs/repositories-secrets) (`rdc repo secret`): jsou uložené odděleně od disku, takže fork začíná s prázdnou mapou tajných údajů. Produkční přihlašovací údaje uložené tímto způsobem zůstávají v produkci a odchozí síť nového forku začíná s [pravidlem odchozího provozu](/cs/docs/repositories-limits#fork-egress) `registry`. Tutoriál [Správa tajných údajů](/cs/docs/tutorial-managing-secrets) přesouvá přihlašovací údaje mimo disk.
+
+## Ověření izolace
+
+Vypište oba repozitáře vedle sebe:
+
+<TutorialStep number={2} />
+
+Uvidíte, že `my-app` a `my-app:experiment` běží souběžně. V původním repozitáři je značkovací soubor přesně tam, kde byl:
+
+<TutorialStep number={3} />
+
+Teď proveďte destruktivní změnu, ale jen uvnitř forku:
+
+<TutorialStep number={4} />
+
+Vraťte se do původního repozitáře a zkontrolujte ho:
+
+<TutorialStep number={5} />
+
+Značkovací soubor tu stále je, nedotčený. Změny forku zůstaly ve forku. Stejné obrazy, oddělení démoni Dockeru, oddělené souborové systémy.
+
+## Úklid
+
+Až skončíte, stačí fork odstranit:
+
+<TutorialStep number={6} />
+
+Původní repozitář zůstane přesně tak, jak byl. **Vytvořte fork, experimentujte, rozbíjejte, odstraňte.** Bez rizika.
+
+---
+
+Dále: [Izolace forků v praxi](/cs/docs/tutorial-fork-isolation).

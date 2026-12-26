@@ -1,0 +1,60 @@
+---
+title: "Bekerja dengan Repositori Anda"
+description: "Buat terowongan port ke browser, jalankan perintah di dalam sandbox, dan sinkronkan file antara laptop dan repositori."
+category: "Tutorials"
+tags:
+  - repositories
+  - cli
+subcategory: essentials
+order: 6
+language: id
+sourceHash: "9402fb39d5435a36"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Bekerja dengan repositori Anda](/assets/tutorials/tutorial-work-with-repo.cast)
+
+# Bekerja dengan Repositori Anda
+
+Aplikasi Anda berjalan, tetapi sejauh ini Anda hanya melihatnya lewat `docker ps`. Tiga perintah mencakup alur kerja harian: **tunnel** untuk melihat aplikasi di browser, **term** untuk menjalankan perintah di dalam sandbox, **sync** untuk memindahkan file antara laptop dan repositori.
+
+## Tiga perintah harian
+
+![Tunnel, term, sync](/img/tutorials/tutorial-work-with-repo/slide-1.svg)
+
+1. **Tunnel**: buka aplikasi Anda di browser.
+2. **Term**: jalankan perintah di dalam sandbox.
+3. **Sync**: pindahkan file masuk dan keluar.
+
+## Tunnel: lihat aplikasi Anda di browser
+
+Aplikasi berjalan di server, bukan di laptop Anda. Teruskan port sebuah kontainer melalui SSH:
+
+<TutorialStep number={1} />
+
+Buka alamat yang ditampilkan perintah itu, misalnya `localhost:3000`, di browser. Aplikasi Anda ada di sana. Tekan `Ctrl+C` jika sudah selesai.
+
+## Term: jalankan perintah di dalam repositori
+
+Lewati VS Code jika Anda hanya memerlukan shell. Masuk ke sandbox repositori dan jalankan apa saja terhadap daemon Docker-nya:
+
+<TutorialStep number={2} />
+
+Anda hanya melihat kontainer milik `my-app`, tampilan yang sama dengan yang Anda lihat di VS Code.
+
+## Sync: pindahkan file antara laptop dan repositori
+
+Tampilkan pratinjau dulu jika ragu. `--dry-run` menunjukkan apa yang akan berubah tanpa benar-benar menyalin:
+
+<TutorialStep number={3} />
+
+Jika pratinjaunya sudah benar, jalankan unggahan yang sebenarnya:
+
+<TutorialStep number={4} />
+
+Tunnel, term, sync. Tiga perintah mencakup siklus harian.
+
+---
+
+Berikutnya: [VS Code di Browser Anda](/id/docs/tutorial-vscode-browser).

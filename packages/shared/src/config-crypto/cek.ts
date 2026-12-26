@@ -14,6 +14,7 @@ import {
   importAesKey,
   randomBytes,
 } from './aes.js';
+import { CekCompanionsMissingError, cekCompanions } from './cek-companions.js';
 import { HKDF_INFO } from './constants.js';
 import { hkdfDeriveKey } from './hkdf.js';
 
@@ -47,7 +48,7 @@ export function deriveWrappingKey(
 
   // Use a fixed salt for wrapping key derivation (domain separation via info string)
   const salt = new TextEncoder().encode('rediacc-wrapping-salt-v1');
-  return hkdfDeriveKey(combined, salt, HKDF_INFO.WRAPPING_KEY);
+  return hkdfDeriveKey(combined, salt, HKDF_INFO.WRAPPING_KEY, true);
 }
 
 /**
@@ -58,8 +59,16 @@ export function deriveWrappingKey(
  * @returns Base64-encoded wrapped CEK
  */
 export async function cekWrap(cek: CryptoKey, wrappingKey: CryptoKey): Promise<string> {
+  // A non-extractable CEK is wrapped by the custodian that still holds its bytes.
+  const wrap = cek.extractable ? undefined : cekCompanions(cek)?.wrap;
+  if (wrap) return wrap(wrappingKey);
+  if (!cek.extractable) throw new CekCompanionsMissingError();
   const cekRaw = await exportAesKey(cek);
-  return aesEncryptToString(wrappingKey, cekRaw);
+  try {
+    return await aesEncryptToString(wrappingKey, cekRaw);
+  } finally {
+    cekRaw.fill(0);
+  }
 }
 
 /**

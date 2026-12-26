@@ -22,7 +22,7 @@ G = wlfix.import_wl("wl_gh")
 STOP_DIR = pathlib.Path(G.__file__).resolve().parent
 WL_GH = STOP_DIR / "wl_gh.py"
 REPO = STOP_DIR.parents[2]
-REGISTRY = REPO / ".ci" / "policy" / "worklist-env-registry.json"
+REGISTRY = REPO / ".ci" / "config" / "env-manifest.json"
 
 
 @pytest.fixture(autouse=True)
@@ -74,14 +74,34 @@ def test_g2_a_non_zero_exit_is_none_and_the_reason(fake):
     assert "HTTP 404" in err
 
 
-def test_g3_a_timeout_is_none_and_is_not_retried(fake):
+def test_g3_one_timeout_is_retried_once_and_the_second_attempt_answers(monkeypatch, fake):
+    monkeypatch.setattr(G, "GH_READ_PAUSE_S", 2)
+    naps: list[float] = []
+    f = fake(subprocess.TimeoutExpired(["gh"], 25), (0, '{"ok": true}', ""))
+    assert G.call(["api", "x"], timeout=25, sleep=naps.append) == ({"ok": True}, "")
+    assert len(f.calls) == 2, "one gh timeout must not blind the read"
+    assert naps == [2], "the hook's own bound, not gh_retry's 5 s"
+
+
+def test_g3b_a_timeout_twice_is_still_blind_and_bounded_to_the_attempts(fake):
     f = fake(subprocess.TimeoutExpired(["gh"], 25))
     data, err = G.call(["api", "x"], timeout=25)
     assert data is None
-    assert "timed out" in err
-    assert len(f.calls) == 1, (
-        "a timeout is not a transient fault, so it must not double the hook's wait"
-    )
+    assert "exited 124" in err
+    assert "timed out after 25s" in err, "the reason names the spawn's own timeout"
+    assert len(f.calls) == G.GH_READ_ATTEMPTS == 2
+
+
+def test_g3c_an_injected_runner_answering_124_is_retried_whatever_its_stderr():
+    answers = [(G.RC_TIMEOUT, "", ""), (0, '{"ok": true}', "")]
+    seen: list[list[str]] = []
+
+    def run(argv):
+        seen.append(argv)
+        return answers[len(seen) - 1]
+
+    assert G.call(["api", "x"], run=run) == ({"ok": True}, "")
+    assert len(seen) == 2
 
 
 def test_g4_a_spawn_failure_is_none_and_the_reason(fake):
@@ -293,6 +313,20 @@ def test_g16_a_spent_budget_answers_124_without_spawning(fake):
     assert len(f.calls) == 2
 
 
+def test_g16b_a_spent_budget_is_not_retried_or_slept_on(fake):
+    """The budget's own rc 124 is final: a retry could only spend the same budget again and add a pause per read."""
+    f = fake((0, "{}", ""))
+    naps: list[float] = []
+    # the deadline is fixed at 0.0 + 45 and every later read of the clock is past it
+    ticks = iter([0.0, 100.0, 100.0, 100.0, 100.0])
+    run = G.runner("/r", timeout=20, budget_s=45, clock=lambda: next(ticks))
+    data, err = G.call(["api", "x"], run=run, sleep=naps.append)
+    assert data is None
+    assert "budget" in err
+    assert naps == [], "no pause before a retry that cannot spawn"
+    assert f.calls == []
+
+
 # ---- the cache helpers ----
 
 
@@ -429,7 +463,7 @@ def test_t13b_no_hook_module_spawns_gh_outside_wl_gh():
 
 
 def test_t13c_wl_gh_is_sealed_and_its_bounds_are_literals():
-    reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    reg = json.loads(REGISTRY.read_text(encoding="utf-8"))["worklist"]
     entry = reg["sealed_modules"].get(".claude/hooks/stop/wl_gh.py")
     assert entry, "wl_gh.py is not in %s sealed_modules" % REGISTRY
     pins = entry.get("literals") or {}
@@ -438,3 +472,13 @@ def test_t13c_wl_gh_is_sealed_and_its_bounds_are_literals():
         "control: the scanner must see a planted read"
     )
     assert R.scan_env_any(WL_GH.read_text(encoding="utf-8"), "wl_gh.py") == []
+
+
+def test_a_cache_loads_where_the_platform_has_no_getuid(tmp_path, monkeypatch):
+    """5f716ec0.1 and 9e34e7c2.1: without os.getuid (off POSIX) the owner check is skipped, so cache_load reads the file instead of raising AttributeError. Control: with getuid present a file of this user loads."""
+    p = tmp_path / "c.json"
+    p.write_text('{"at": 1}', encoding="utf-8")
+    assert G.cache_load(p) == {"at": 1}
+    monkeypatch.delattr(G.os, "getuid")
+    assert G.cache_load(p) == {"at": 1}
+    assert G.cache_load(tmp_path / "absent.json") is None

@@ -1,0 +1,4 @@
+{
+  "note": "PLAN-ui-themes TH6: known theme contrast findings, read by scripts/gates/check-theme-contrast.ts; shrink-only. A finding with no entry fails, an entry no finding matches fails as stale, and each entry carries a BLOCKER: reason.",
+  "violations": {}
+}

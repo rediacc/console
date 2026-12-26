@@ -1,0 +1,78 @@
+---
+title: "Certifikáty TLS"
+description: "Automatické certifikáty Let's Encrypt, pokrytí zástupnými certifikáty, export certifikátů do repozitáře a synchronizace mezipaměti na klientovi."
+category: "Guides"
+tags:
+  - networking
+  - security
+subcategory: workloads
+order: 6.2
+language: cs
+sourceHash: "e4f19b9d0ef98f0e"
+---
+
+# Certifikáty TLS
+
+Certifikáty se vydávají automaticky přes Let's Encrypt s ověřením Cloudflare DNS-01. Přihlašovací údaje se nastavují jednou pro konfiguraci a sdílejí je všechny stroje. Obnovení probíhá na stroji přibližně 30 dní před vypršením a není potřeba nic dělat.
+
+## Nastavte vydávání
+
+1. Vytvořte Cloudflare API token s oprávněním `Zone:DNS:Edit` pro domény, které chcete zabezpečit.
+2. Uložte ho a odešlete konfiguraci:
+
+   ```bash
+   printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token -
+   rdc machine infra push server-1
+   ```
+
+Bez tokenu nelze vydat zástupné certifikáty. HTTP funguje dál, HTTPS ne.
+
+## Co dostane která trasa
+
+- **Automatické trasy** používají zástupný certifikát pro každý repozitář, `*.marketing.server-1.example.com`, o který se požádá při prvním `rdc repo up`.
+- **Forky** znovu používají zástupný certifikát původního repozitáře a nikdy nevyvolají novou žádost.
+- **Trasy s vlastní doménou** (`rediacc.domain`) používají zástupný certifikát na úrovni stroje, `*.server-1.example.com`.
+- **Trasám s `tls.certresolver=letsencrypt`** se přidají zástupná jména odvozená z názvu hostitele dané trasy.
+
+## Použití certifikátu uvnitř kontejneru
+
+Služba, která si soubory certifikátu čte sama, například poštovní server, si o to řekne štítkem `rediacc.cert_export=true` na svém směrovaném kontejneru. Stroj pak zapíše do připojeného repozitáře certifikáty pro hostitele uvedené v pravidlech Traefik daného repozitáře:
+
+```
+<repo mount>/data/tls/<domain>/cert.pem
+<repo mount>/data/tls/<domain>/key.pem
+```
+
+Exportují se jen vlastní hostitelé repozitáře, takže žádný repozitář nemůže dostat certifikát jiného. Soubory se obnovují každých pár minut a při každé změně tras. Adresář připojte v souboru compose jen pro čtení. Soubor compose v podadresáři, například `mail/`, se k němu dostane přes nadřazený adresář:
+
+```yaml
+volumes:
+  - ../data/tls/mail.example.com/:/etc/dms/tls-acme/:ro
+```
+
+Pokud `data/tls/<domain>/` zůstává prázdný, zkontrolujte tři věci:
+
+1. Směrovaný kontejner má štítek `rediacc.cert_export=true`.
+2. Doména se vyskytuje v některém z jeho pravidel Traefik `Host` nebo `HostSNI` a má vydaný certifikát.
+3. Export je nainstalovaný. `rdc machine infra push <machine>` ho instaluje společně s proxy; v případě pochybností příkaz spusťte znovu.
+
+## Mezipaměť certifikátů na klientovi
+
+CLI uchovává v konfiguraci komprimovanou kopii vydaných certifikátů, podle základní domény. Díky ní může certifikáty sdílet více strojů a slouží jako offline inventář.
+
+| Akce | Příkaz |
+|---|---|
+| Stáhnout ze stroje | `rdc machine infra tls pull <machine>` |
+| Odeslat na stroj | `rdc machine infra tls push <machine>` |
+| Stáhnout při kontrole stavu | `rdc machine status <machine> --sync-certs` |
+| Zobrazit mezipaměť | `rdc machine infra tls status` |
+| Odstranit zastaralé položky | `rdc config prune --certs-only` |
+
+`rdc repo up` stahuje certifikáty automaticky, když je uložená kopie pro základní doménu starší než 6 hodin. `rdc machine infra push` pošle mezipaměť na stroj a přednost má certifikát s delší platností. Každé stažení pročistí zastaralé položky automatických tras a certifikáty prošlé déle než 7 dní.
+
+## Související
+
+- [Síť](/cs/docs/networking)
+- [Směrovací štítky](/cs/docs/networking-labels)
+- [DNS a porty](/cs/docs/networking-dns-ports)
+- [Nastavení stroje](/cs/docs/setup#infrastructure-configuration)

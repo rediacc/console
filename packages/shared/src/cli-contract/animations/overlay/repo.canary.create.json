@@ -1,0 +1,111 @@
+{
+  "command": "repo canary create",
+  "family": "traffic",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.steps.connect.title",
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "snapshot",
+      "titleKey": "console.animations.steps.canarySnapshot.title",
+      "emits": [],
+      "internal": ["datastore_snapshot_create", "renet_run"]
+    },
+    {
+      "id": "apply",
+      "titleKey": "console.animations.steps.apply.title",
+      "emits": ["step_claim"],
+      "internal": ["recordCanary", "kube_apply", "setStateBucket"]
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "cluster": {
+      "from": "config",
+      "path": "repositories.<ref>.kubeCluster",
+      "required": true
+    },
+    "image": {
+      "from": "args",
+      "path": "--image",
+      "required": true
+    },
+    "port": {
+      "from": "args",
+      "path": "--port",
+      "required": true
+    },
+    "weight": {
+      "from": "args",
+      "path": "--weight",
+      "required": true
+    },
+    "service": {
+      "from": "args",
+      "path": "--service"
+    },
+    "replicas": {
+      "from": "args",
+      "path": "--replicas"
+    },
+    "undoSnapshot": {
+      "from": "args",
+      "path": "release-undo-<epoch-ms>"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.end.canaryCreated.badge",
+      "summaryKey": "console.animations.end.canaryCreated.summary",
+      "next": "repo canary weight {repo} --weight {weight}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.end.canaryCreateFailed.summary",
+      "leftBehind": "backend-check",
+      "cleanup": "repo canary remove {repo}"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.end.canaryCreateCancelled.summary",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "run_planned is not emitted yet (D3): the CLI fallback plan from this overlay is used until renet announces its step keys",
+    "executor legs `account`, `routing`, `executor_start` exist only on a served run (request-timing.ts), not in a local `rdc` run",
+    "renet `datastore snapshot create --group` (the release-undo group snapshot) emits no step events: the synthesized `renet_run` is its only step, with no per-datastore progress",
+    "the overlay apply (`kube_apply` on the control node) runs inside the CLI step handler recordCanary, a second machine call: its own executor legs are not streamed into the run, only the claim exec appears as `step_claim`, so the apply has no visible step of its own and its time hides under `step_claim`",
+    "the managed set is recorded in the CLI config (setStateBucket canaries) after the apply: an apply that succeeds and a config write that fails leaves a live canary unrecorded, no event reports it",
+    "refused for a docker-placed repo (errors.repo.canaryNeedsCluster) before the job: a ValidationError, never a step; the canary is a kube-cluster feature"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/jobs/step-timing.ts:33",
+      "packages/cli/src/services/executor/command-kind-session.ts:46",
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/local-executor.ts:409",
+      "packages/cli/src/services/executor/command-kind-session.ts:60",
+      "packages/cli/src/services/jobs/step-timing.ts:44",
+      "packages/cli/src/commands/repo-canary.ts:51",
+      "packages/cli/src/commands/repo-canary.ts:83",
+      "packages/cli/src/commands/repo-canary.ts:120"
+    ]
+  }
+}

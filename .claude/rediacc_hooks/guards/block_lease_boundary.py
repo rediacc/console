@@ -11,8 +11,11 @@ REFUSED IN A LEASE:
   git branch that makes, moves, copies or deletes a branch; update-ref; symbolic-ref with a target
   git commit whose committed paths hold a gitlink or anything under `agent/`
   gh pr <anything>; a `gh api` call that writes
+  git submodule update, init, sync, absorbgitdirs, deinit, add, set-url; a git config that writes `core.worktree`
 
 `merge`, `pull`, `am`, `update-ref`, `symbolic-ref` and a branch delete are beyond the plan's list: each is the same act by another verb, and a lease's refs are the live checkout's.
+
+THE SHARED SUBMODULE STORE (#fc1415d1, 2026-12-13). A submodule's git dir lives once under the common dir (`.git/modules/<path>`), so its config is the main checkout's too. A writer's `git submodule update --checkout private/account` in a lease rewrote that store's `core.worktree` to the lease path and broke the main checkout's submodule until a hand repair. The verbs that write the store or the superproject's shared config are refused. `status`, `summary` and a bare `git submodule` pass. `foreach` passes only when the command it runs is itself allowed: its string is judged act by act as if typed in the lease (`git submodule foreach 'git submodule update'` and `... 'git config core.worktree /x'` are refused). A `git config` that removes or renames the whole `core` section is a write of `core.worktree` too. A read of `core.worktree` passes, and so does a `git config` that only reads `core.worktree` (one operand, `--get*`, `get`, `--list`) or a transient `git -c core.worktree=...`.
 
 THE GIT-LEVEL TWIN. `pre-commit` and `pre-push` in `.claude/rediacc_hooks/git/` refuse a lease's gitlink and `agent/**` commits and every push, for a subprocess this hook never sees, and refuse a pin push from every repository.
 
@@ -21,13 +24,15 @@ OUT OF REACH, stated: a verb inside an interpreter program or a script. For a co
 
 import os
 import re
-import subprocess
 
 from rediacc_hooks import commit_policy, hookio, shellscan
+from rediacc_hooks.guards import tables
+
+__getattr__ = tables("block_lease_boundary", "EDGE_CASES", "ENVS", "FIXTURES", "_lease_world")
 
 CHAIN = "pre-bash"
 OWN_SUITE = True
-ORDER = 68
+ORDER = 67
 
 # The verdict itself. With it gone every act in a lease goes through.
 DEFECT = ("if reason:", "if False:")
@@ -39,7 +44,32 @@ MESSAGE = (
 ALWAYS_REFUSED = frozenset(
     ("push", "switch", "cherry-pick", "rebase", "merge", "pull", "am", "worktree")
 )
-JUDGED = ALWAYS_REFUSED | {"checkout", "branch", "update-ref", "symbolic-ref", "commit"}
+JUDGED = ALWAYS_REFUSED | {
+    "checkout",
+    "branch",
+    "update-ref",
+    "symbolic-ref",
+    "commit",
+    "submodule",
+    "config",
+}
+SUBMODULE_WRITES = frozenset(
+    ("update", "init", "sync", "absorbgitdirs", "deinit", "add", "set-url")
+)
+SHARED_STORE = (
+    "the submodule git dir under .git/modules is shared with the main checkout, so this rewrites "
+    "its config (core.worktree) for every tree. `./run.sh worktree refresh <id>` seeds the "
+    "lease's submodules at their gitlinks."
+)
+CONFIG_READ_FLAGS = frozenset(
+    ("--get", "--get-all", "--get-regexp", "--get-urlmatch", "--list", "-l", "--show-origin")
+)
+CONFIG_WRITE_FLAGS = frozenset(("--unset", "--unset-all", "--replace-all", "--add", "--edit", "-e"))
+SECTION_FLAGS = frozenset(("--remove-section", "--rename-section"))
+SECTION_VERBS = frozenset(("remove-section", "rename-section"))
+CONFIG_WITH_VALUE = frozenset(
+    ("--file", "-f", "--blob", "--type", "--default", "--comment", "--value")
+)
 PREFILTER = re.compile(r"\b(?:git|gh)\b")
 
 
@@ -65,6 +95,53 @@ def _branch_writes(args):
         return True
     parsed = shellscan.git_args("branch", args)
     return parsed.on("delete") or parsed.on("D")
+
+
+def _submodule_verb(args):
+    """The `git submodule` subcommand past its own options; "" for the bare form, a status."""
+    return next((word for word in args if not word.startswith("-")), "")
+
+
+def _config_writes_worktree(args):
+    """Does this `git config` write `core.worktree`? A read (one operand, `--get*`, `get`, `--list`) does not."""
+    operands = []
+    k = 0
+    while k < len(args):
+        word = args[k]
+        if word in CONFIG_WITH_VALUE:
+            k += 2
+            continue
+        if not word.startswith("-"):
+            operands.append(word)
+        k += 1
+    flags = {word.split("=", 1)[0] for word in args if word.startswith("-")}
+    sections = flags & SECTION_FLAGS or {operands[0]} & SECTION_VERBS if operands else set()
+    if sections and any(word.lower() == "core" for word in operands):
+        return True
+    if not any(word.lower() == "core.worktree" for word in operands):
+        return False
+    if flags & CONFIG_WRITE_FLAGS:
+        return True
+    if operands[0] in ("set", "unset", "rename-section", "remove-section", "edit"):
+        return True
+    if flags & CONFIG_READ_FLAGS or operands[0] in ("get", "list"):
+        return False
+    return len(operands) > 1
+
+
+def _foreach_reason(args, repo, here, base):
+    """The first refusal among the acts of a `git submodule foreach` command string, judged as if typed in the lease."""
+    words = [word for word in args if not word.startswith("-")]
+    inner = " ".join(words[1:])
+    for run_ in shellscan.every_run(inner):
+        if _judged(run_):
+            if run_.name.rsplit("/", 1)[-1] == "gh":
+                reason = _gh_reason(run_)
+            else:
+                reason = _git_reason(run_, inner, repo, here, base)
+            if reason:
+                return "inside `git submodule foreach`: " + reason
+    return ""
 
 
 def _commit_reason(run_, cmd, repo, base):
@@ -94,6 +171,15 @@ def _git_reason(run_, cmd, repo, here, base):
         return "`git update-ref` writes a ref, and a lease's refs are the live checkout's."
     if sub == "symbolic-ref" and len([word for word in args if not word.startswith("-")]) > 1:
         return "this `git symbolic-ref` moves HEAD, and a lease stays on its detached HEAD."
+    if sub == "submodule" and _submodule_verb(args) in SUBMODULE_WRITES:
+        return "`git submodule %s` does not run in a lease: %s" % (
+            _submodule_verb(args),
+            SHARED_STORE,
+        )
+    if sub == "submodule" and _submodule_verb(args) == "foreach":
+        return _foreach_reason(args, repo, here, base)
+    if sub == "config" and _config_writes_worktree(args):
+        return "a `git config` write of core.worktree does not run in a lease: %s" % SHARED_STORE
     if sub == "commit":
         return _commit_reason(run_, cmd, repo, base)
     return ""
@@ -135,54 +221,6 @@ def _verdict(cmd, base):
         if reason:
             return reason, lease
     return "", ""
-
-
-def _lease_world(path):
-    """A checkout with one linked tree below its holder; the path returned is the tree, so an event with no `cwd` starts inside it."""
-    env = dict(
-        os.environ,
-        GIT_AUTHOR_NAME="Fixture",
-        GIT_AUTHOR_EMAIL="fixture@example.invalid",
-        GIT_COMMITTER_NAME="Fixture",
-        GIT_COMMITTER_EMAIL="fixture@example.invalid",
-        GIT_AUTHOR_DATE="2026-01-01T00:00:00+00:00",
-        GIT_COMMITTER_DATE="2026-01-01T00:00:00+00:00",
-        GIT_CONFIG_GLOBAL="/dev/null",
-        GIT_CONFIG_SYSTEM="/dev/null",
-    )
-    path.mkdir(parents=True)
-    tree = path / ".claude" / "worktrees" / "w"
-    for argv in (
-        ["init", "-q", "--initial-branch=main"],
-        ["commit", "-q", "--allow-empty", "-m", "seed"],
-        ["branch", "0923-1"],
-        ["worktree", "add", "-q", "--detach", str(tree), "HEAD"],
-    ):
-        subprocess.run(["git", *argv], cwd=str(path), check=True, capture_output=True, env=env)
-    return tree
-
-
-FIXTURES = {"lease-tree": _lease_world}
-
-ENVS: list[tuple[str, dict[str, str], dict[str, str]]] = [
-    ("lease", {"CLAUDE_PROJECT_DIR": "{FIXTURE:lease-tree}"}, {}),
-    ("main-checkout", {"CLAUDE_PROJECT_DIR": "{FIXTURE:git-main}"}, {}),
-]
-
-EDGE_CASES = [
-    ("a push", "git push origin HEAD:0923-1"),
-    ("a pin push", "git push origin HEAD:refs/worktrees/x"),
-    ("a switch", "git switch main"),
-    ("a new branch", "git switch -c x"),
-    ("a checkout of a branch", "git checkout 0923-1"),
-    ("a cherry-pick", "git cherry-pick HEAD"),
-    ("gh pr", "gh pr create --title x --body y"),
-    ("a wrapper", "sh -c 'git push origin HEAD:0923-1'"),
-    ("control: status", "git status"),
-    ("control: log", "git log -1"),
-    ("control: prose", "echo git push origin HEAD:0923-1"),
-    ("control: a checkout of paths", "git checkout -- x"),
-]
 
 
 def run(ev):

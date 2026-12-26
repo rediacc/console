@@ -17,9 +17,12 @@ import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { ValidationError } from '../../utils/errors.js';
 import { shellQuote } from '../../utils/shell-quote.js';
+import { expectedAccountServerOrigin, originOf } from '../account/account-origin.js';
 import { getSubscriptionServerUrl } from '../account/subscription-auth.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import { configService } from '../config/config-resources.js';
+
+export { expectedAccountServerOrigin };
 
 /** The renet functions that mint a chunk-store session from the installed repository licence. */
 const BACKUP_SESSION_FUNCTIONS: ReadonlySet<string> = new Set([
@@ -38,22 +41,8 @@ function isBackupSessionFunction(functionName: string): boolean {
   return BACKUP_SESSION_FUNCTIONS.has(functionName);
 }
 
-/** The origin of a URL, or undefined when it is not one. */
-function originOf(url: string): string | undefined {
-  try {
-    return new URL(url).origin;
-  } catch {
-    return undefined;
-  }
-}
-
 /** The renet function param that holds a session verb to this config's account server (the verb's `--expect-account-server`). */
 const EXPECT_ACCOUNT_SERVER_PARAM = 'expect_account_server';
-
-/** The active config's account-server origin, the one every licence a backup verb presents must name. */
-export function expectedAccountServerOrigin(): string | undefined {
-  return originOf(getSubscriptionServerUrl());
-}
 
 /**
  * `params` with the expected account-server origin added for a backup-session function, so renet itself refuses a
@@ -154,9 +143,8 @@ export async function assertBackupStoreUniverse(
   const repositoryGuid = (await configService.getRepository(repoName))?.repositoryGuid;
   if (!repositoryGuid || !GUID_PATTERN.test(repositoryGuid)) return;
 
-  const serverUrl = getSubscriptionServerUrl();
-  // A server URL that does not parse still gates: it matches no licence origin, so any installed licence refuses.
-  const expected = originOf(serverUrl) ?? serverUrl;
+  // A server URL that does not parse, or an executor told no public address, still gates: the raw URL matches no licence origin, so any installed licence refuses.
+  const expected = expectedAccountServerOrigin() ?? getSubscriptionServerUrl();
   const installed = await readInstalledLicenseOrigins(sftp, repositoryGuid);
   if (installed === undefined) {
     throw new ValidationError(

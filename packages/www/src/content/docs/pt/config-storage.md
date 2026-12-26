@@ -1,6 +1,6 @@
 ---
 title: Armazenamento de Configuração
-description: Sincronização de configuração encriptada no dispositivo, com desbloqueio por passkey, palavra-passe mestra ou código de recuperação
+description: Sincronização encriptada da configuração da CLI entre dispositivos e membros da equipa, com chaves de desbloqueio, aprovações e configurações por equipa
 category: Guides
 tags:
   - account
@@ -8,175 +8,122 @@ tags:
 subcategory: account
 order: 8
 language: pt
-sourceHash: "060357b48d8c7154"
-sourceCommit: "aee63ccd11bc025872eb1192b448e790b67f4489"
+sourceHash: "3182e96ad172917d"
+sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
 # Armazenamento de Configuração
 
-O armazenamento de configuração sincroniza uma configuração do CLI entre dispositivos. As configurações são encriptadas no dispositivo com uma chave de encriptação de conteúdo (CEK) que o servidor nunca detém. A secção [Segurança](#security) indica exatamente o que isso protege e o que não protege.
+O armazenamento de configuração mantém as configurações da CLI de uma organização sincronizadas entre dispositivos e membros da equipa. As configurações são encriptadas no dispositivo antes do envio, pelo que o servidor guarda apenas texto cifrado e nunca tem uma chave que abra alguma. A página [Segurança](/pt/docs/config-storage-security) explica contra o que isso protege e contra o que não protege.
 
-## Métodos de desbloqueio (slots de chave)
+## Como funciona
 
-Existe uma CEK por armazenamento, protegida de forma independente para cada método de desbloqueio, à semelhança dos slots de chave do LUKS. Qualquer slot individual abre a mesma chave, e os slots podem ser adicionados ou removidos sem reencriptar os seus dados:
+- **Chave da organização.** Uma chave encripta as configurações de todas as equipas, a menos que o [isolamento por equipa](#team-isolation) esteja ativo. Cada membro tem uma cópia selada.
+- **Formas de desbloquear.** Uma chave de desbloqueio, que é uma passkey que abre o cofre, ou o código de recuperação. Qualquer uma das duas opções abre a configuração.
+- **Chaves de aprovação.** Qualquer passkey. Assina os comandos perigosos e nunca abre a configuração.
 
-| Método | O que é | Notas |
-|--------|-----------|-------|
-| **Passkey** | Passkey WebAuthn com a extensão PRF | A opção mais forte; protegida por hardware |
-| **Palavra-passe mestra** | Uma palavra-passe à sua escolha, reforçada com PBKDF2-SHA256 (600.000 iterações) | Funciona sem hardware compatível com PRF; também permite a inscrição headless do CLI |
-| **Código de recuperação** | Um código gerado no formato `RC1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX` | Mostrado apenas uma vez na criação; guarde-o num local seguro |
+O desbloqueio é por dispositivo. Depois de um desbloqueio, o trabalho diário com a CLI não exige nenhum toque na passkey.
 
-Todos os métodos alimentam o mesmo processo: o slot produz um segredo que se combina com um segredo guardado no servidor para desbloquear a CEK. Nenhuma das duas metades é suficiente por si só, e o segredo do slot nunca chega ao servidor. Um slot de palavra-passe mestra é o mais fraco dos três: o servidor tem tudo o que é necessário para testar tentativas de palavra-passe offline, por isso a palavra-passe tem de ser forte. Os slots de passkey e de código de recuperação não têm esta fraqueza.
+## Configurar
 
-Os slots são geridos no portal, na página Armazenamento de Configuração. As organizações que queiram exigir desbloqueio apenas por hardware podem ativar a política **exigir passkey**, que recusa e revoga slots não-passkey em todo o armazenamento.
+Pré-requisitos: autenticação de dois fatores na conta, um fornecedor de passkeys com suporte PRF (ou um telemóvel por QR) e Chrome 133+, Edge 133+, Firefox 130+ ou Safari 17+.
 
-O desbloqueio é feito por dispositivo: desbloqueia uma vez num dispositivo novo e, a partir daí, as operações diárias do CLI (push/pull) funcionam sem tocar numa passkey ou introduzir uma palavra-passe.
-
-## Pré-requisitos
-
-- **Autenticação de dois fatores** ativada na sua conta
-- Para o método de **passkey**: um fornecedor de passkey com suporte PRF, como uma chave de segurança FIDO2 (por exemplo, YubiKey), iCloud Keychain, Google Password Manager, 1Password ou Dashlane
-- **Browser**: Chrome 133+, Edge 133+, Firefox 130+ ou Safari 17+
-
-O requisito de PRF aplica-se apenas ao slot de passkey. Os métodos de palavra-passe mestra e código de recuperação funcionam em qualquer browser suportado.
-
-## Configuração
-
-1. Navegue até **Armazenamento de Configuração** na barra lateral e clique em **Configurar Armazenamento de Configuração**
-2. A lista de verificação de requisitos valida o seu browser, 2FA e estado da sessão
-3. Escolha o primeiro método de desbloqueio e clique em **Criar armazenamento de configuração**:
-   - **Passkey**, se o seu provedor suportar PRF: você toca a chave de segurança duas vezes, uma para registrá-la e outra para derivar as chaves de criptografia.
-   - **Senha mestra**, que funciona em qualquer navegador, inclusive com provedores de passkey sem PRF, como o Bitwarden.
-   - Opcionalmente, um **código de recuperação**, exibido uma única vez, para guardar antes de o armazenamento ser criado.
-4. Configuração concluída. A CLI guarda o segredo de desbloqueio no chaveiro do seu sistema operacional.
-
-Uma passkey pode ser adicionada depois na página Config Storage. Mantenha pelo menos dois métodos de desbloqueio, para que um autenticador perdido ou incompatível não bloqueie seu acesso.
-
-## Compatibilidade de Fornecedores PRF
-
-| Fornecedor | Suporte PRF | Plataformas |
-|----------|:-----------:|-----------|
-| YubiKey / chaves de segurança FIDO2 | ✅ | Windows 11, macOS, Linux |
-| iCloud Keychain | ✅ | macOS 15+, iOS 18+ |
-| Google Password Manager | ✅ | Android |
-| 1Password | ✅ | Android, iOS |
-| Dashlane | ✅ | Multiplataforma |
-| Extensão Bitwarden | ❌ | Use antes uma palavra-passe mestra |
-| Windows Hello | ❌ | Não suportado |
-
-## Inscrição headless do CLI
-
-Uma máquina sem browser (um servidor, um executor de CI, um daemon executor) pode inscrever-se num armazenamento existente através do método de palavra-passe mestra:
+1. Abra **Cofre** nas definições do portal e clique em **Configurar o cofre**.
+2. Registe uma chave de desbloqueio e clique em **Criar armazenamento de configuração**.
+3. Guarde o **kit de recuperação**. A configuração não termina sem ele.
+4. Adicione uma segunda chave de desbloqueio, para que perder um dispositivo não signifique ficar bloqueado.
+5. Ligue a CLI:
 
 ```bash
-rdc config remote enable --master-password
+rdc vault enable
 ```
 
-Requisitos:
+O comando imprime uma ligação e um código de emparelhamento. Abra a ligação num navegador com sessão iniciada na mesma conta, confirme o código e desbloqueie. Os detalhes estão em [Inscrição e sincronização](/pt/docs/config-storage-sync).
 
-- Um **slot de palavra-passe mestra** já provisionado através do portal (é o browser que detém a chave durante o provisionamento, pelo que este passo em si não pode ser headless)
-- Um **token de API com o âmbito `config:enroll`** para autenticar o pedido
+## Chaves de desbloqueio e chaves de aprovação
 
-A inscrição é uma leitura: o CLI obtém os parâmetros KDF públicos do slot e a chave protegida, deriva o segredo da palavra-passe localmente e desbloqueia a CEK no próprio dispositivo. Isto concede ao dispositivo a capacidade de desencriptar e sincronizar a configuração; não altera o armazenamento.
+Por omissão, uma passkey faz os dois papéis quando consegue desbloquear. Um membro ou a organização inteira pode exigir uma chave de aprovação separada. A compatibilidade das passkeys e o kit de recuperação estão em [Chaves e recuperação](/pt/docs/config-storage-keys).
 
-## Como as chaves chegam ao seu CLI
+## Aprovações
 
-`rdc config remote enable` (e `rdc config rotate-cek`) entregam o segredo de desbloqueio ao CLI através do servidor da conta. O CLI e o browser nunca comunicam diretamente, pelo que o processo funciona da mesma forma num servidor sem browser, no WSL com o browser no Windows ou num telemóvel.
+Um comando perigoso altera ou elimina dados numa máquina ou num repositório.
 
-1. Inicie primeiro sessão no CLI com `rdc subscription login`. O servidor associa o pedido a essa conta.
-2. O CLI cria um pedido de curta duração e apresenta uma ligação e um **código de emparelhamento** como `7KQ2-M9XD-P4RT`. A ligação guarda tudo o que transporta depois do `#`, parte que os browsers nunca enviam a um servidor.
-3. Abra a ligação em qualquer browser com sessão iniciada na mesma conta. Um pedido de outra conta é recusado.
-4. Quando a página pedir, introduza o código de emparelhamento que aparece no seu terminal. O botão de desbloqueio fica desativado até o código coincidir.
-5. Desbloqueie com a sua passkey ou palavra-passe mestra. O browser sela a chave para o CLI e o servidor limita-se a retransmitir um blob que não consegue ler.
-6. O CLI desencripta o blob, guarda o segredo no chaveiro do sistema operativo e indica que a operação foi concluída.
+- **Modo seguro (predefinido).** Cada comando perigoso pede um toque na chave de aprovação, válido uma só vez para esse comando.
+- **Permitir por sua conta e risco.** Desativado por omissão. Um proprietário ou administrador ativa-o para a organização, e depois um membro liga-o durante 15 minutos a 8 horas. Um aviso permanece visível até terminar.
+- **Não abrangido.** Os repositórios grand e as eliminações de repositórios inteiros também perguntam enquanto Permitir por sua conta e risco está ligado, e Permitir por sua conta e risco não abrange os comandos que uma IA propõe. A IA pergunta-lhe antes de alguns passos, e outros passos podem correr sem uma pergunta.
 
-O pedido expira ao fim de 10 minutos. Prima **Ctrl+C** no CLI para o cancelar: o CLI pede ao servidor que descarte a ligação, que deixa de funcionar de imediato, e a página indica que deve executar o comando outra vez. Se esse pedido não chegar, a ligação continua utilizável até o pedido expirar. Se a ligação for aberta depois de expirar, ou depois de um redirecionamento de início de sessão ter perdido a parte a seguir ao `#`, execute o comando novamente.
+## Configurações por equipa
 
-O código de emparelhamento é derivado da chave que vai dentro da ligação. Se alguém trocar a ligação pela sua, o código no seu terminal não coincidirá com o que a página espera, pelo que nada é libertado.
+Uma definição da organização decide quantas configurações uma equipa pode ter. Um proprietário ou administrador altera-a na página Cofre depois de confirmar a sua identidade.
 
-Isto protege contra a adulteração da ligação e contra um retransmissor que troque ou forje um blob. Não protege contra um servidor que sirva código de página modificado: a página que abre é servida pelo servidor da conta, e as chaves estão tão seguras quanto esse código. A mesma confiança aplica-se a todas as páginas do portal que lidam com a chave da configuração.
-
-## Ativação e leituras offline
-
-`rdc config remote enable` liga a configuração ativa ao armazenamento. Quando o armazenamento está vazio, a ativação **semeia-o a partir da sua configuração local atual**: os recursos locais são enviados como a primeira versão do armazenamento e depois obtidos de volta para comprovar a ida e volta. Quando o armazenamento já tem conteúdo, a ativação concilia com ele em vez de o sobrescrever (aborta em caso de divergência genuína, a menos que passe `--force`).
-
-Depois de ativada, a configuração mantém uma **cache de leitura** completa, encriptada em repouso com o mesmo mecanismo de qualquer configuração local, para que o armazenamento continue utilizável quando o servidor de conta estiver inacessível:
-
-- **As leituras funcionam offline.** O conteúdo em cache é servido com um aviso de desatualização no stderr, identificado com a versão e o carimbo de data/hora em cache (`cachedVersion` / `cachedAt`).
-- **As escritas exigem o servidor e falham de forma fechada.** Não existe fila de escrita offline: uma escrita que não consiga alcançar o servidor termina em erro e indica o servidor. Se um comando de escrita foi bem-sucedido, a alteração está no servidor.
-- **As edições concorrentes a partir de duas máquinas** resolvem-se por obtenção-repetição-reenvio (pull-replay-repush): o servidor só aceita um envio sobre a versão que substitui, e o envio perdedor é repetido sobre a cópia atualizada, pelo que uma edição simultânea noutro local não é sobrescrita.
-- **Uma configuração local** (sem bloco `remote`) não é afetada por nada disto e funciona totalmente offline.
-
-## O que sincroniza
-
-Tudo numa configuração é sincronizado, incluindo o ID de rede de cada repositório, exceto estes campos locais ao dispositivo: `schemaVersion`, `version`, `remote`, `encryption`, `renetPath`, `credentials.masterPasswordVerifier`, e os campos de sessão `account.accountServer` e `account.e2ePublicKey`. Iniciar e terminar sessão é por dispositivo.
-
-## Versões e restauro
-
-O servidor mantém as últimas 50 versões de cada configuração.
-
-```bash
-rdc config remote versions
-rdc config remote restore <version>
-```
-
-Um restauro publica o conteúdo antigo como uma nova versão sobre a atual; nunca recua o número de versão. Todos os dispositivos recebem o conteúdo restaurado na próxima obtenção (pull), e o restauro fica registado no registo de auditoria.
-
-## Rotação de chaves
-
-Rodar a CEK do armazenamento volta a protegê-la sob uma nova geração:
-
-- Os **códigos de recuperação são sempre invalidados** pela rotação; gere e guarde um novo depois
-- Um **slot de palavra-passe mestra** só sobrevive se a palavra-passe for reintroduzida durante o assistente de rotação
-- Um slot deixado numa geração mais antiga é reportado como obsoleto em vez de falhar com um erro de desencriptação críptico
-- Os tokens de configuração dos outros membros são revogados, e um dispositivo que ainda tenha a chave antiga é instruído a reativar com `rdc config remote enable`
-
-## Gestão de Membros
-
-O armazenamento de configuração tem âmbito por organização. Os membros são geridos via portal web:
-
-- **Ver membros**: Armazenamento de Configuração → Membros
-- **Adicionar membro**: Atualmente apenas via CLI (interface web planeada)
-- **Remover membro**: Clique no botão de remoção na página Membros (requer 2FA + reautenticação)
-
-As proteções de segurança impedem a remoção do último membro ativo ou a remoção de si próprio.
-
-As configurações no armazenamento têm ainda âmbito por equipa, mas esse âmbito é **controlo de acesso do lado do servidor, não isolamento criptográfico**: uma única CEK à escala da organização encripta as configurações de todas as equipas, e o servidor impõe quais as equipas que um membro pode ler.
-
-## Segurança
-
-**O que está protegido.** As configurações armazenadas são confidenciais perante um comprometimento do armazenamento do servidor e perante um operador passivo. Cada blob está vinculado ao seu armazenamento, configuração, equipa e versão, pelo que o servidor não pode trocar o blob de uma configuração pelo de outra nem alterá-lo sem ser detetado.
-
-**O que não está protegido.** Um operador que sirva código malicioso no portal pode ler a chave no browser. Um operador também pode reter a versão mais recente de um dispositivo que nunca a viu.
-
-| O servidor consegue | O servidor não consegue |
+| Definição | Comportamento |
 |---|---|
-| Ver os IDs de configuração, equipas, números de versão, carimbos de data/hora, tamanhos dos blobs, quantos campos uma configuração contém e o tipo de cada campo, e os endereços IP dos clientes | Ver nomes de máquinas, repositórios ou armazenamentos (são ofuscados) ou qualquer valor de configuração |
-| Recusar, atrasar ou eliminar configurações e o seu histórico | Servir o conteúdo de uma configuração como se fosse outra, ou editá-lo, sem que o dispositivo detete isso |
-| Servir uma versão antiga a um dispositivo que nunca viu uma mais recente | Servir ao CLI uma versão mais antiga do que outra que já viu: o CLI recusa-a |
-| Testar tentativas de palavra-passe mestra offline | Abrir um slot de passkey ou de código de recuperação |
+| **Uma** (predefinido) | Cada equipa tem uma única configuração. |
+| **Várias** | Uma equipa pode ter mais do que uma. |
 
-Outras proteções:
+- As organizações que já tinham várias configurações para uma equipa começam em **Várias**. Voltar a **Uma** é recusado enquanto alguma equipa tiver mais do que uma.
+- A primeira configuração de uma equipa é a sua **predefinida**, e a consola abre-a. Eliminar a predefinida promove a configuração restante mais antiga da equipa.
+- Em **Uma**, o `rdc vault enable` numa equipa que já tem uma configuração oferece-se para a associar. Sem terminal, termina com um erro que indica o id da configuração. Execute de novo com `--config-id <id>` para associar.
 
-- **Chave dividida**: a desencriptação requer tanto o segredo do slot (no dispositivo) como o segredo do servidor
-- **A eliminação exige conhecimento**: remover um valor confirmado de uma configuração exige provar que o valor era conhecido, para que um agente com acesso parcial não consiga eliminar campos silenciosamente
-- **Tokens rotativos**: cada pedido roda o token de configuração; um token está vinculado ao endereço IP do seu primeiro uso e expira ao fim de 7 dias
-- **Revogação**: remover um membro elimina de imediato os seus slots de chave e tokens; o que já tinha obtido permanece no seu dispositivo, e uma rotação da CEK impede que uma chave que tenha guardado abra versões posteriores
+## Nomear configurações
 
-## Resolução de Problemas
+Uma configuração pode ter um nome, como `prod-eu`. O nome é encriptado no navegador ou na CLI antes do envio, por isso o servidor guarda apenas texto cifrado e nunca o lê. Os nomes são únicos dentro de uma equipa, comparados sem distinguir maiúsculas nem espaços a mais, e têm de 1 a 64 caracteres. Uma configuração sem nome mostra o seu id curto.
 
-| Erro | Causa | Solução |
-|-------|-------|-----|
-| PRF não suportado | O autenticador não tem a extensão PRF | Use YubiKey, iCloud Keychain, 1Password ou Dashlane, ou adicione um slot de palavra-passe mestra |
-| X25519 não suportado | Versão do browser demasiado antiga | Atualize para Chrome 133+, Edge 133+, Firefox 130+ ou Safari 17+ |
-| Já configurado | Existe um armazenamento para a sua organização | Visite /account/config-storage para gerir |
-| Armazenamento de configuração não configurado | Servidor sem armazenamento de blobs | Contacte o seu administrador para configurar R2/RustFS |
-| Token expirado | Sem atividade durante 7 dias, ou a máquina mudou de rede | Renovado automaticamente através do login; se não houver login guardado, execute `rdc subscription login` ou `rdc config remote enable` |
-| A configuração voltou numa versão mais antiga | O servidor devolveu uma cópia mais antiga do que a que este dispositivo já tinha visto | Nada mudou localmente; tente novamente e reporte se persistir |
-| Não é possível remover o último membro | Bloquearia o armazenamento permanentemente | Adicione primeiro outro membro |
-| Slot obsoleto | O slot é anterior à última rotação de chaves | Adicione o slot novamente (os códigos de recuperação têm de ser regenerados após cada rotação) |
+```bash
+rdc vault enable --name prod-eu
+```
 
-## Relacionados
+- **Nome existente.** A CLI associa-se à configuração com esse nome na equipa, sem perguntar.
+- **Nome novo.** A CLI cria uma configuração com esse nome.
+- **Nome já usado.** O comando termina e indica o id da configuração existente. Escolha outro nome ou passe `--config-id <id>` para associar.
+- **Predefinição.** Sem `--name`, usa-se o nome da configuração local.
 
-- [Consola Web](/pt/docs/web-console), desbloquear o armazenamento no browser para executar comandos
-- [Proxy e Executor](/pt/docs/proxy-and-executor), como a chave desbloqueada é concedida a um executor
+No portal, **Dar nome** dá nome a uma configuração sem nome e renomear altera-o. Uma mudança de chave volta a encriptar todos os nomes.
+
+## Alterações de outros membros
+
+Quando outro membro faz push, o portal toma conhecimento da nova versão em cinco minutos, ou de imediato ao receber o foco, e todos os leitores veem quem a escreveu.
+
+- **Toast.** Um portal desbloqueado carrega sozinho a versão mais recente e mostra um toast como `v43 by <name>, 2 min ago: machines/x changed`, com os dois primeiros caminhos alterados e a contagem dos restantes.
+- **Bloqueado.** Um portal bloqueado não carrega nada e mostra `Config changed (v43 by <name>). Unlock to load.`, uma vez por versão.
+- **Fusão no editor.** O editor de configuração nunca substitui alterações não guardadas. Mostra um banner a indicar que existe uma versão mais recente e faz a fusão ao guardar: as edições de campos diferentes combinam-se, e um campo alterado nos dois lados é listado para que cada linha mantenha a edição própria ou adote a outra versão. Guardar fica desativado até cada linha ser escolhida e o resultado passar a verificação do esquema.
+- **CLI.** O `rdc vault status` mostra a versão em cache e a do servidor, com quem a escreveu e quando. Offline, imprime `serverVersion: unknown`. Um push que continua em conflito após três tentativas indica a versão do servidor e o autor e remete para `rdc vault refresh`.
+
+## Isolamento por equipa
+
+Por predefinição, as configurações de todas as equipas partilham uma chave da organização, e o servidor decide quem lê cada equipa. Com o isolamento por equipa ativo, cada equipa tem o seu próprio armazenamento de configurações e a sua própria chave, por isso um membro de uma equipa não tem nenhuma chave para as configurações de outra equipa.
+
+A passagem de uma organização para um armazenamento por equipa não está disponível nesta versão. Uma organização que já tinha passado mantém os armazenamentos das equipas e pode voltar atrás.
+
+### O que os membros veem
+
+- **Portal.** O desbloqueio seguinte abre os armazenamentos das equipas do membro. Quando o membro abre um armazenamento pela primeira vez, o portal pede o seu código do cofre, que um proprietário ou administrador lê em voz alta numa chamada ou pessoalmente.
+- **CLI.** O primeiro comando após a alteração informa que a configuração mudou de sítio. Se o dispositivo já tiver acesso ao armazenamento da equipa, basta executar o comando novamente. Caso contrário, a mensagem mostra o comando `rdc vault enable` a executar.
+
+### Desativar
+
+Só um proprietário o pode fazer, em `/account/config-storage/isolation` no portal, com **Desativar o isolamento de equipas**. O navegador move cada versão guardada de volta para o armazenamento da organização e elimina os armazenamentos das equipas. Antes disso, o proprietário escreve o código de cada membro que só tinha o armazenamento de uma equipa. A página mostra depois a ligação com a qual esses membros abrem o armazenamento da organização.
+
+As configurações de equipa ficam só de leitura até a mudança terminar. Se o separador fechar, volta-se a abrir a página: ela continua com as equipas que faltam.
+
+### O que não protege
+
+- **Cópias anteriores.** Quem tinha a chave da organização antes da alteração continua a poder abrir cópias feitas antes dela, como uma cache offline ou uma cópia de segurança. O isolamento protege o que é escrito depois.
+- **A configuração ao nível da organização.** Não está isolada, por isso um segredo que uma equipa não pode ver não deve estar lá.
+- **Proprietários e administradores.** Podem abrir o armazenamento de todas as equipas.
+- **Um servidor hostil.** Fornece o código do portal, pelo que poderia ler o que o navegador decifra.
+
+Após a alteração, [muda-se a chave da organização](/pt/docs/config-storage-keys#change-the-organization-key), para que a chave antiga de ex-membros deixe de abrir a configuração ao nível da organização.
+
+## Ainda não disponível
+
+- Escolher no portal outra configuração predefinida.
+- A passagem de uma organização para um armazenamento de configurações por equipa.
+
+## Relacionado
+
+- [Chaves e recuperação](/pt/docs/config-storage-keys), passkeys, kit de recuperação, membros e mudança de chave
+- [Inscrição e sincronização](/pt/docs/config-storage-sync), inscrição sem interface, leituras offline, versões
+- [Segurança](/pt/docs/config-storage-security), proteção, limites e resolução de problemas
+- [Modelo de Segurança](/pt/docs/security-model), quem pode ver o quê
+- [Consola Web](/pt/docs/web-console), desbloqueio no navegador

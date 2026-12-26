@@ -1,10 +1,10 @@
 """Port of `scripts/drills/license.sh` (1071 lines): the live licensing battery, on real machines.
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.drills.license [--legs a,b,c,d,e,f] [--selftest] [--no-restart] [--seed-repo] [--vm <ip>] [--vm2 <ip>] [--ssh-user <u>] [--ssh-key <p>] [--keep-work]
+    PYTHONPATH=.ci python3 -m rediacc_ci.drills.license [--legs a,b,c,d,e,f,g,h,i] [--selftest] [--no-restart] [--seed-repo] [--vm <ip>] [--vm2 <ip>] [--ssh-user <u>] [--ssh-key <p>] [--keep-work]
 
 THIS ONE COSTS REAL RESOURCES, so it says so before it does anything and refuses to start when the machines are not already there. It never provisions them: bringing up VMs is minutes of the operator's hardware.
 
-LEGS, one licensing claim each. a: a DATASTORE FORK RE-METERS (the fork's datastoreId is re-minted, so the repo inside reads `missing`, a reissue claims a fresh slot, and the parent's licence is untouched). b: a PLAIN MIGRATION DOES NOT (`datastore attach --to` carries the descriptor, and so the identity, along; `repo migrate` moves the repo out of its datastore and legitimately re-meters). c: RENEWAL FROM A CREDENTIAL-LESS MACHINE (the installed blob carries its own renewalUrl and its signature is the credential). d: RENEWAL REFUSAL ON A LAPSED SUBSCRIPTION, with the code surfaced. e: SOFT CLAIM OVER CAP (past maxActivations renewal still succeeds and the overage is visible; only new issuance blocks). f: THE DTO BOUNDARY (chainHash, and on a delegated deployment delegationCert, survive the HTTP response, with a planted-strip control).
+LEGS, one licensing claim each. a: a DATASTORE FORK NEEDS ITS OWN LICENCE AND COUNTS NOTHING (the fork's datastoreId is re-minted, so the repo inside reads `missing` and is issued its own licence, the parent's is untouched; the setups count one per app and machine a month, and the copy is the same app on the same machine). b: a PLAIN MIGRATION KEEPS THE LICENCE (`datastore attach --to` carries the descriptor, and so the identity, along; `repo migrate` moves the repo out of its datastore, and there a new licence is right). c: RENEWAL FROM A CREDENTIAL-LESS MACHINE (the installed blob carries its own renewalUrl and its signature is the credential). d: RENEWAL REFUSAL ON A LAPSED SUBSCRIPTION, with the code surfaced. e: THE NEW MACHINES AT ONCE (past the number the plan allows a further new machine is refused and nothing is recorded, every renewal succeeds, and giving a new machine back frees its place at once). f: THE DTO BOUNDARY (chainHash, and on a delegated deployment delegationCert, survive the HTTP response, with a planted-strip control). g, h and i: a machine that loses power, the released version 4.0.1, and a restart past day 30 without a server (`license_machines`).
 
 COST. Legs b through e need the basic cluster (b needs the second worker, so the cluster is `ops up` without the Ceph trio at least); leg a needs Ceph (the full cluster); leg f needs no machine. The preflight reports which legs the machines present can support and refuses the rest by name.
 
@@ -41,20 +41,23 @@ import uuid
 from typing import TYPE_CHECKING
 
 from rediacc_ci import log
-from rediacc_ci.drills import lib, vm_check, vm_ssh, wire
+from rediacc_ci.core.ops_fleet import rdc_ops
+from rediacc_ci.drills import lib, license_machines, vm_check, vm_ssh, wire
 from rediacc_ci.release import renet_key_gate
 
 if TYPE_CHECKING:
     import pathlib
 
-KNOWN_LEGS = ["a", "b", "c", "d", "e", "f"]
+KNOWN_LEGS = ["a", "b", "c", "d", "e", "f", "g", "h", "i"]
+# Legs g, h and i cut power, install an older renet and move a clock (drills/license_machines.py), so they run only when named.
+DEFAULT_LEGS = "a,b,c,d,e,f"
 USAGE = (
     "Usage: ./run.sh drill license [--legs a,b,c,d,e,f] [--selftest] "
     "[--no-restart] [--seed-repo] [--vm <ip>] [--vm2 <ip>] [--ssh-user <u>] [--ssh-key <p>]"
 )
 DRILL_PASSWORD = "DrillLicense123!"
-# The activation cap this drill starts from, seeded explicitly rather than inherited from the dev server's default, so leg e asserts against a number this file owns and teardown restores that same number.
-START_MAX_ACTIVATIONS = 3
+# The licences this drill's subscription starts with, seeded explicitly rather than inherited from the dev server's default.
+START_LICENCES = 3
 # A fleet-lock wait of at least this many seconds makes the drill read the VM preflights again (`run_all`).
 FLEET_REWAIT_S = 1.0
 CONFIG_NAME = "drill-license"
@@ -79,7 +82,7 @@ class Options:
     def __init__(self) -> None:
         self.restart_gateway = True
         self.seed_repo = False
-        self.legs = "a,b,c,d,e,f"
+        self.legs = DEFAULT_LEGS
         self.net_base = os.environ.get("VM_NET_BASE") or "192.168.111"
         self.vm_ip = self.net_base + ".11"
         self.vm2_ip = self.net_base + ".12"
@@ -94,7 +97,7 @@ class Options:
 
     def needs_vm(self) -> bool:
         """True when any selected leg touches a machine. Leg f is the only one that does not, so `--legs f` skips every VM-shaped precondition."""
-        return any(self.enabled(leg) for leg in "abcde")
+        return any(self.enabled(leg) for leg in "abcdeghi")
 
 
 def parse_args(argv: list[str], opts: Options) -> int | None:
@@ -149,52 +152,123 @@ PRECLEAN_QUIET = "is not registered on this machine"
 """The one renet error the pre-clean expects: the datastore is not on this machine (a fresh VM, or a previous run that cleaned up after itself). Every other failure is reported."""
 
 
+_REPORT = (
+    "fail=0\n"
+    "report() {\n"
+    '    printf \'%(who)s FAILED: %%s (rc=%%s)\\n\' "$1" "$2" >&2\n'
+    "    printf '%%s\\n' \"$3\" | grep -v '^[[:space:]]*$' | tail -n 3 | sed 's/^/    /' >&2\n"
+    "    fail=1\n"
+    "}\n"
+    "step() {\n"
+    '    out=$("$@" 2>&1) && return 0\n'
+    "    rc=$?\n"
+    "    case \"$out\" in *'%(quiet)s'*) return 0 ;; esac\n"
+    '    report "$*" "$rc" "$out"\n'
+    "}\n"
+)
+_WIPE_LICENCES = (
+    "step sudo rm -rf /var/lib/rediacc/license/repos \\\n"
+    "    /var/lib/rediacc/license/datastores \\\n"
+    "    /var/lib/rediacc/license/failed \\\n"
+    "    /var/lib/rediacc/license/renew-state.json \\\n"
+    "    /var/lib/rediacc/license/chain-state.json\n"
+)
+# The fork before its parent. `delete_apps` is what a caller does to the parent's repositories before it is detached.
+_REMOVE_DATASTORES = (
+    "errf=$(mktemp)\n"
+    "trap 'rm -f \"$errf\"' EXIT\n"
+    'list=$(sudo %(renet)s datastore list --json 2>"$errf") || { report \'datastore list --json\' "$?" "$(cat "$errf")"; exit 1; }\n'
+    "for ds in %(ds)s:%(tag)s %(ds)s; do\n"
+    "    row=$(printf '%%s' \"$list\" | python3 -c \"import json,sys; d=next((d for d in json.load(sys.stdin) if d.get('name')=='$ds'),None); print('' if d is None else d.get('state','?')+' '+d.get('mountPath',''))\" 2>&1) || { report \"read $ds from the datastore list\" \"$?\" \"$row\"; continue; }\n"
+    '    [ -n "$row" ] || continue\n'
+    '    read -r state mount <<< "$row"\n'
+    '    if [ "$state" = attached ]; then\n'
+    '        listing=$(sudo %(renet)s repository list --datastore "$mount" --json 2>"$errf") || { report "repository list --datastore $mount" "$?" "$(cat "$errf")"; listing=\'[]\'; }\n'
+    "        repos=$(printf '%%s' \"$listing\" | python3 -c \"import json,sys; [print(r['name'], r.get('network_id',0)) for r in json.load(sys.stdin) if r.get('mounted')]\" 2>&1) || { report \"read the mounted repos in $mount\" \"$?\" \"$repos\"; repos=''; }\n"
+    "        while read -r guid nid; do\n"
+    '            [ -n "$guid" ] || continue\n'
+    '            step sudo %(renet)s repository unmount --name "$guid" --network-id "$nid" --datastore "$mount" --stop-docker --force\n'
+    '        done <<< "$repos"\n'
+    "    fi\n"
+    '    if [ "$ds" != "${ds%%:*}" ]; then\n'
+    '        step sudo %(renet)s datastore detach --name "$ds" --discard\n'
+    "        continue\n"
+    "    fi\n"
+    "%(delete_apps)s"
+    '    [ "$state" = attached ] && step sudo %(renet)s datastore detach --name "$ds"\n'
+    '    step sudo %(renet)s datastore delete --name "$ds"\n'
+    "done\n"
+)
+_DELETE_APPS = (
+    '    if [ "$state" = attached ]; then\n'
+    "        apps=$(printf '%%s' \"$listing\" | python3 -c \"import json,sys; [print(r['name'], r.get('network_id',0)) for r in json.load(sys.stdin) if not r['name'].startswith('.')]\" 2>&1) || { report \"read the repos in $mount\" \"$?\" \"$apps\"; apps=''; }\n"
+    "        while read -r guid nid; do\n"
+    '            [ -n "$guid" ] || continue\n'
+    '            step sudo %(renet)s repository delete --name "$guid" --network-id "$nid" --datastore "$mount" --force --stop-docker\n'
+    '        done <<< "$apps"\n'
+    "    fi\n"
+)
+# Whatever still names the datastore after renet's own delete is said and fails the script, its boot unit included: removing that here would hide a delete that leaves it.
+_SAY_WHAT_IS_LEFT = (
+    "for scope in %(scopes)s; do\n"
+    '    for dir in "$licences/datastores/$scope/repos" "$licences/datastores/$scope"; do\n'
+    '        sudo test ! -d "$dir" || step sudo rmdir "$dir"\n'
+    "    done\n"
+    "done\n"
+    'left=$(sudo %(renet)s datastore list --json 2>"$errf") || report \'datastore list --json\' "$?" "$(cat "$errf")"\n'
+    'case "$left" in *\'"%(ds)s"\'* | *\'"%(ds)s:\'*) report "a datastore of the drill is still registered" 1 "$left" ;; esac\n'
+    'left=$(sudo grep -lsE "/mnt/rediacc-ds/%(ds)s([-/ ]|$)" "$units"/rediacc-*.service)\n'
+    '[ -z "$left" ] || report "a unit still names the datastore" 1 "$left"\n'
+)
+
+
 def preclean_script(renet: str) -> str:
     """The machine-side pre-clean of leg a. The installed licence store is machine-local and SURVIVES every datastore this drill deletes, so a machine that has run the drill before holds blobs for repos and datastores that no longer exist; legs c-e are only deterministic on a machine whose licences all belong to THIS run. Mounted repos inside a drill datastore are unmounted first (a datastore with a mounted repo refuses to detach), the fork is discarded with `detach --discard` before the parent, and the parent is detached (when attached) and deleted.
 
     SILENT ONLY ON THE EXPECTED. Every step used to end in `>/dev/null 2>&1`, so after a VM crash left drill-ds registered but held detached, the parent's delete failed for a reason nobody saw and the NEXT step, `datastore create`, failed with "already exists". Now a step that fails with anything but `PRECLEAN_QUIET` prints `PRECLEAN FAILED: <command> (rc=N)` and the tail of its output on stderr, and the script exits 1; the caller reports it before the create it would otherwise break."""
+    return (_REPORT + _WIPE_LICENCES + _REMOVE_DATASTORES + "exit $fail\n") % {
+        "ds": DATASTORE_NAME,
+        "tag": FORK_TAG,
+        "renet": renet,
+        "quiet": PRECLEAN_QUIET,
+        "who": "PRECLEAN",
+        "delete_apps": "",
+    }
+
+
+def cleanup_script(
+    renet: str,
+    guid: str,
+    scopes: list[str],
+    units: str = "/etc/systemd/system",
+    licences: str = lib.LICENSE_ROOT,
+) -> str:
+    """What removes on one machine everything legs a and b made: the fork, the app in the datastore with its container unit, the datastore with its image and boot unit, and this app's licences (`guid`, in the datastore identities `scopes`). Other apps' licences stay. A step that fails is reported like the pre-clean's, and so is anything still there at the end."""
+    bad = [v for v in [guid, *scopes] if v and not lib.is_repo_guid(v)]
+    if bad:
+        raise ValueError("not an id: %s" % ", ".join(repr(v) for v in bad))
+    values = {
+        "ds": DATASTORE_NAME,
+        "tag": FORK_TAG,
+        "renet": renet,
+        "quiet": PRECLEAN_QUIET,
+        "who": "CLEANUP",
+        "scopes": " ".join(v for v in scopes if v),
+    }
+    purge = ""
+    if guid:
+        # In a shell of its own: the shared script ends with `exit`.
+        purge = "purged=$(\n%s) || report 'purge the licences of %s' 1 \"$purged\"\n" % (
+            lib.purge_license_state_script([guid], renet),
+            guid,
+        )
     return (
-        "fail=0\n"
-        "report() {\n"
-        '    printf \'PRECLEAN FAILED: %%s (rc=%%s)\\n\' "$1" "$2" >&2\n'
-        "    printf '%%s\\n' \"$3\" | grep -v '^[[:space:]]*$' | tail -n 3 | sed 's/^/    /' >&2\n"
-        "    fail=1\n"
-        "}\n"
-        "step() {\n"
-        '    out=$("$@" 2>&1) && return 0\n'
-        "    rc=$?\n"
-        "    case \"$out\" in *'%(quiet)s'*) return 0 ;; esac\n"
-        '    report "$*" "$rc" "$out"\n'
-        "}\n"
-        "step sudo rm -rf /var/lib/rediacc/license/repos \\\n"
-        "    /var/lib/rediacc/license/datastores \\\n"
-        "    /var/lib/rediacc/license/failed \\\n"
-        "    /var/lib/rediacc/license/renew-state.json \\\n"
-        "    /var/lib/rediacc/license/chain-state.json\n"
-        "errf=$(mktemp)\n"
-        "trap 'rm -f \"$errf\"' EXIT\n"
-        'list=$(sudo %(renet)s datastore list --json 2>"$errf") || { report \'datastore list --json\' "$?" "$(cat "$errf")"; exit 1; }\n'
-        "for ds in %(ds)s:%(tag)s %(ds)s; do\n"
-        "    row=$(printf '%%s' \"$list\" | python3 -c \"import json,sys; d=next((d for d in json.load(sys.stdin) if d.get('name')=='$ds'),None); print('' if d is None else d.get('state','?')+' '+d.get('mountPath',''))\" 2>&1) || { report \"read $ds from the datastore list\" \"$?\" \"$row\"; continue; }\n"
-        '    [ -n "$row" ] || continue\n'
-        '    read -r state mount <<< "$row"\n'
-        '    if [ "$state" = attached ]; then\n'
-        '        listing=$(sudo %(renet)s repository list --datastore "$mount" --json 2>"$errf") || { report "repository list --datastore $mount" "$?" "$(cat "$errf")"; listing=\'[]\'; }\n'
-        "        repos=$(printf '%%s' \"$listing\" | python3 -c \"import json,sys; [print(r['name'], r.get('network_id',0)) for r in json.load(sys.stdin) if r.get('mounted')]\" 2>&1) || { report \"read the mounted repos in $mount\" \"$?\" \"$repos\"; repos=''; }\n"
-        "        while read -r guid nid; do\n"
-        '            [ -n "$guid" ] || continue\n'
-        '            step sudo %(renet)s repository unmount --name "$guid" --network-id "$nid" --datastore "$mount" --stop-docker --force\n'
-        '        done <<< "$repos"\n'
-        "    fi\n"
-        '    if [ "$ds" != "${ds%%:*}" ]; then\n'
-        '        step sudo %(renet)s datastore detach --name "$ds" --discard\n'
-        "        continue\n"
-        "    fi\n"
-        '    [ "$state" = attached ] && step sudo %(renet)s datastore detach --name "$ds"\n'
-        '    step sudo %(renet)s datastore delete --name "$ds"\n'
-        "done\n"
-        "exit $fail\n"
-        % {"ds": DATASTORE_NAME, "tag": FORK_TAG, "renet": renet, "quiet": PRECLEAN_QUIET}
+        (_REPORT % values)
+        + ("units='%s'\nlicences='%s'\n" % (units, licences))
+        + (_REMOVE_DATASTORES % {**values, "delete_apps": _DELETE_APPS % values})
+        + purge
+        + (_SAY_WHAT_IS_LEFT % values)
+        + "exit $fail\n"
     )
 
 
@@ -206,6 +280,15 @@ def _go_buildinfo(binary: str) -> str:
         ).stdout
     except OSError:
         return ""
+
+
+class LicenseDrill(lib.Drill):
+    """`lib.Drill` plus the environment only this run's account server receives, for the legs that need a database and a backup store of their own."""
+
+    gateway_extra: dict[str, str]
+
+    def gateway_env(self) -> dict[str, str]:
+        return {**super().gateway_env(), **getattr(self, "gateway_extra", {})}
 
 
 class License:
@@ -222,11 +305,15 @@ class License:
         self.ceph_vms_running = False
         self.ceph_available = False
         self.subscription_lapsed = False
-        self.cap_lowered = False
+        self.order_set = False
         # This run's licensed repository on --vm: set by leg a's create or by --seed-repo, and the scope of every machine-side read.
         self.repo_guid = ""
         self.seeded = False
         self.seed_removed = False
+        # Leg a's datastore, its fork and the app in it exist from its create on; `datastore_ids` are the identities their licences are filed under.
+        self.datastore_made = False
+        self.datastore_ids: list[str] = []
+        self.machine_legs = license_machines.MachineLegs(self)
 
     @property
     def work(self) -> pathlib.Path:
@@ -292,17 +379,24 @@ class License:
         base = self.o.net_base
         self.d.out.write(
             "\n  This drill runs against the ops VM cluster. It does NOT provision anything.\n\n"
-            "    legs b,c,d,e   need the BASIC cluster   ./rdc.sh ops up --basic\n"
+            "    legs b,c,d,e   need the BASIC cluster   %(basic)s\n"
             "                   2 VMs: %(b)s.1 (bridge) + %(b)s.11 (worker)\n"
             "                   about 4 GB RAM and 16 GB disk each\n\n"
-            "    leg  a         needs the FULL cluster   ./rdc.sh ops up\n"
+            "    leg  a         needs the FULL cluster   %(full)s\n"
             "                   6 VMs including the three Ceph nodes %(b)s.21/.22/.23\n"
             "                   about 24 GB RAM and ~190 GB disk in total\n"
             "                   (a datastore fork is RBD-only; a local-backend fork is\n"
             "                    refused outright, so leg a cannot run without Ceph)\n\n"
             "    leg  f         needs no VM at all: it is an HTTP-boundary assertion\n\n"
-            "  VMs persist across sessions and are torn down only by ./rdc.sh ops down.\n"
-            "  Selected legs: %(legs)s\n\n" % {"b": base, "legs": self.o.legs}
+            "  VMs persist across sessions and are torn down only by %(down)s.\n"
+            "  Selected legs: %(legs)s\n\n"
+            % {
+                "b": base,
+                "legs": self.o.legs,
+                "basic": rdc_ops("up", "--basic"),
+                "full": rdc_ops("up"),
+                "down": rdc_ops("down"),
+            }
         )
         self.d.out.flush()
 
@@ -373,6 +467,10 @@ class License:
                 missing.append(
                     "REDIACC_ALLOW_GRAND_REPO=*   (leg a: repo create, leg b: repo down)"
                 )
+        if o.enabled("h") and not os.environ.get("REDIACC_ALLOW_GRAND_REPO"):
+            missing.append(
+                "REDIACC_ALLOW_GRAND_REPO=*   (leg h: the released version asks for it on every machine)"
+            )
         if not missing:
             d.note(
                 "required overrides are present (the CLI still verifies they predate this session)"
@@ -503,7 +601,7 @@ class License:
             [self.rdc, "ops", "status", "-o", "json"],
             capture_output=True,
             text=True,
-            env=d.cli_env(),
+            env=d.probe_env(),
             check=False,
         )
         if proc.returncode != 0:
@@ -513,14 +611,14 @@ class License:
         d.note("running VMs: %s" % (" ".join(running) or "<none>"))
         if o.needs_vm() and o.vm_ip not in running:
             log.error("Worker VM %s is not running, and legs a-e need it." % o.vm_ip)
-            log.error("Provision it first:  ./rdc.sh ops up --basic")
+            log.error("Provision it first:  %s" % rdc_ops("up", "--basic"))
             log.error("Or run only the VM-less leg:  ./run.sh drill license --legs f")
             raise SystemExit(1)
         if o.enabled("b") and o.vm2_ip not in running:
             log.error(
                 "Leg b (migration) needs a SECOND machine at %s, which is not running." % o.vm2_ip
             )
-            log.error("Provision the full cluster:  ./rdc.sh ops up")
+            log.error("Provision the full cluster:  %s" % rdc_ops("up"))
             raise SystemExit(1)
         # The Ceph VMs being up is necessary, not sufficient: `preflight_ceph` asks the workers, after the ssh preflight has proved the key.
         self.ceph_vms_running = ("%s.21" % o.net_base) in running
@@ -532,7 +630,7 @@ class License:
             log.error(
                 "A local-backend datastore fork is refused by design, so this leg cannot be faked."
             )
-            log.error("Provision the full cluster:  ./rdc.sh ops up")
+            log.error("Provision the full cluster:  %s" % rdc_ops("up"))
             log.error("Or drop the leg:            ./run.sh drill license --legs b,c,d,e,f")
             raise SystemExit(1)
         if not self.ceph_vms_running:
@@ -569,7 +667,7 @@ class License:
                 "Provision Ceph with its client distribution (a stray PROVISION_CEPH_CLUSTER=false"
             )
             log.error("in a parent .env otherwise wins):")
-            log.error("    PROVISION_CEPH_CLUSTER=1 VM_CEPH_NODES='21 22 23' ./rdc.sh ops up")
+            log.error("    PROVISION_CEPH_CLUSTER=1 VM_CEPH_NODES='21 22 23' %s" % rdc_ops("up"))
             log.error("Or drop the leg:            ./run.sh drill license --legs b,c,d,e,f")
             raise SystemExit(1)
         d.note("ceph available: no (%s)" % "; ".join("%s: %s" % (host, gap) for host, gap in gaps))
@@ -595,13 +693,15 @@ class License:
         if not host:
             log.error("No interface on the %s.0/24 VM network, so no address the" % o.net_base)
             log.error("machines could reach this gateway at. The ops bridge (renet<N>) is created")
-            log.error("by ./rdc.sh ops up; without it leg c cannot be honest about renewal.")
+            log.error("by %s; without it leg c cannot be honest about renewal." % rdc_ops("up"))
             raise SystemExit(1)
         d.host = host
         d.note("gateway advertised at %s (reachable from the VMs and from here)" % d.host)
 
     def setup_gateway(self) -> None:
         d = self.d
+        if isinstance(d, LicenseDrill):
+            d.gateway_extra = self.machine_legs.gateway_extra()
         if self.o.restart_gateway:
             d.restart_gateway()
         else:
@@ -617,7 +717,7 @@ class License:
         d = self.d
         d.step("Setup: dev subscription and API token")
         d.account_ensure_login(self.email, DRILL_PASSWORD)
-        d.account_ensure_subscription(self.email, "PROFESSIONAL", START_MAX_ACTIVATIONS)
+        d.account_ensure_subscription(self.email, "PROFESSIONAL", START_LICENCES)
         self.jar = http.cookiejar.MozillaCookieJar(str(self.work / "cookies.txt"))
         if not d.account_session(self.email, DRILL_PASSWORD, self.jar):
             raise SystemExit(1)
@@ -626,7 +726,7 @@ class License:
             self.jar,
             self.subscription_id,
             "drill-license",
-            ["license:read", "license:activate", "subscription:read"],
+            ["license:read", "license:activate", "subscription:read", "backup:read"],
         )
         d.note("subscription %s" % self.subscription_id)
         # A separate root+elevated session for the admin edits legs d and e need.
@@ -661,7 +761,7 @@ class License:
 
     def setup_config(self) -> None:
         d, o = self.d, self.o
-        d.step("Setup: config, machines and subscription login")
+        d.step("Setup: config, machines and auth login")
         self.cli(
             "config",
             "init",
@@ -678,20 +778,22 @@ class License:
         self.cli("config", "ssh", "set", "--key", o.ssh_key)
         # `--token -` reads the token from stdin, so it never enters argv (worklist #773eccc5).
         self.d.setup_run(
-            [self.rdc, "subscription", "login", "--token", "-", "--server", self.server_url],
+            [self.rdc, "auth", "login", "--token", "-", "--server", self.server_url],
             stdin_text=self.api_token,
         )
         # `rdc machine add` also writes an SSH alias into the user's real home (on WSL, into the WINDOWS home), which no sandbox here can contain: reported, unavoidable for a drill that must drive a registered machine.
         self.cli("machine", "add", MACHINE_NAME, "--ip", o.vm_ip, "--user", o.ssh_user)
-        if o.enabled("b"):
+        if o.enabled("b") or o.enabled("g"):
             self.cli("machine", "add", MACHINE2_NAME, "--ip", o.vm2_ip, "--user", o.ssh_user)
         # Setup steps, not assertions: as assertions they produced a cascade (the provisioning failure reported once, then the renet-on-PATH check failing too with empty streams). `setup_run` aborts on the FIRST failure with both streams printed.
-        self.cli("machine", "setup", MACHINE_NAME)
+        self.cli("machine", "setup", MACHINE_NAME, "--yes")
         d.setup_run(self.ssh_argv(o.vm_ip, "command -v %s" % o.vm_renet))
         d.note("renet provisioned on %s" % o.vm_ip)
 
     def teardown_hook(self) -> None:
-        """Restore anything the drill changed on the SUBSCRIPTION, because those edits outlive the work directory: a suspended subscription or a cap of 1 left behind makes the next run fail for a reason that has nothing to do with what it tests. A repo `--seed-repo` created and the run did not get to remove (`remove_seeded_repo`) is deleted here too, with its licence state, and a failure is a warning. The VMs themselves are deliberately NOT torn down: they are the operator's."""
+        """Put the machines right after legs g to i (`license_machines.restore`), then restore anything the drill changed on the SUBSCRIPTION, because those edits outlive the work directory: a suspended subscription or a cap of 1 left behind makes the next run fail for a reason that has nothing to do with what it tests. A repo `--seed-repo` created and the run did not get to remove (`remove_seeded_repo`) is deleted here too, with its licence state, and a failure is a warning; so is what legs a and b made (`remove_datastore`). The VMs themselves are deliberately NOT torn down: they are the operator's."""
+        self.machine_legs.restore()
+        self.remove_datastore()
         if self.seeded and not self.seed_removed:
             # The run stopped before its own removal step; the fixture still goes, reported rather than asserted.
             self.seed_removed = True
@@ -722,15 +824,13 @@ class License:
                     )
         if self.admin_jar is None or not self.subscription_id:
             return
-        if self.subscription_lapsed or self.cap_lowered:
+        if self.subscription_lapsed or self.order_set:
             try:
-                self.patch_subscription(
-                    {"status": "active", "maxActivations": START_MAX_ACTIVATIONS}
-                )
+                self.patch_subscription({"status": "active", "orderNewMachines": None})
             except OSError as exc:
                 log.warn(
-                    "teardown: restoring the subscription (status=active, maxActivations=%d) failed: %s"
-                    % (START_MAX_ACTIVATIONS, exc)
+                    "teardown: restoring the subscription (status=active, no order numbers) failed: %s"
+                    % exc
                 )
 
     # ------------------------------------------------------------------ shared probes
@@ -749,8 +849,8 @@ class License:
         _, text = wire.http_call("GET", "%s/portal/subscription" % self.api_base(), jar=self.jar)
         parsed = wire.parse(text)
         used = wire.lookup(parsed, "repoLicenseIssuances.effectiveUsed")
-        activations = wire.lookup(parsed, "activations")
-        return "%s:%s" % (_js_text(used), _js_text(activations))
+        machines = wire.lookup(parsed, "machines.newMachines")
+        return "%s:%s" % (_js_text(used), _js_text(machines))
 
     def license_status(self) -> str:
         return wire.http_call("GET", "%s/licenses/status" % self.api_base(), headers=self.bearer())[
@@ -761,10 +861,10 @@ class License:
         """Issue a repo licence for a machine over raw HTTP and return the whole response."""
         body = {
             "machineId": machine_id,
-            "clientMachineId": machine_id,
             "repositoryGuid": str(uuid.uuid4()),
             "kind": "grand",
             "requestedSizeGb": 1,
+            "purpose": "new",
         }
         return wire.http_call(
             "POST", "%s/licenses/activate-repo" % self.api_base(), wire.compact(body), self.bearer()
@@ -786,7 +886,7 @@ class License:
     def claimed_machine_ids(self) -> list[str]:
         """The machine ids this drill's subscription has an activation row for."""
         parsed = wire.parse(self.license_status())
-        machines = wire.lookup(parsed, "machines")
+        machines = wire.lookup(parsed, "machines.machines")
         if not isinstance(machines, list):
             return []
         return sorted(
@@ -798,7 +898,7 @@ class License:
     def assert_meter_baseline(self) -> None:
         """THE STARTING METER IS A PRECONDITION, NOT AN OBSERVATION. Each run mints its own user and subscription, so the meter starts empty by construction and the only way to hold more than the one machine under test is for that machine to have been counted under a SECOND id.
         That happened on 2026-10-01 (first run on a fresh Ceph fleet: activations 2, not 1; the account DB showed the repo's first issuance by 42e1cfb3..., the reissue a minute later by c99b905a..., the id `sudo renet machine-id` reports for the VM). Two causes were found and fixed at the root: renet's `GetMachineID` hashed the MAC of every non-blocklisted interface, so a transient veth/tap/bridge moved the id (it now counts only device-backed Ethernet with a permanent address, read from sysfs), and the CLI fell back to a NON-ROOT `renet machine-id`, which hashes without the root-only product_uuid (that fallback is gone and renet refuses the non-root read).
-        Every later cap-dependent step (leg e's seed of 3, leg f's third machine) would fail with 'Maximum machines reached', far from the cause, so the baseline is still asserted here, where the cause is in sight, and a mismatch names the foreign ids."""
+        Leg e counts the new machines from here, so the baseline is still asserted here, where the cause is in sight, and a mismatch names the foreign ids."""
         d, o = self.d, self.o
         _, own = self.ssh_out(o.vm_ip, "sudo %s machine-id" % o.vm_renet)
         own = own.strip()
@@ -850,8 +950,10 @@ class License:
         for line in stderr.strip().splitlines() or ["<no stderr; ssh itself may have failed>"]:
             log.warn("  %s" % line)
 
-    def datastore_entry(self, name: str) -> dict:
-        _, out = self.ssh_out(self.o.vm_ip, "sudo %s datastore list --json" % self.o.vm_renet)
+    def datastore_entry(self, name: str, host: str = "") -> dict:
+        _, out = self.ssh_out(
+            host or self.o.vm_ip, "sudo %s datastore list --json" % self.o.vm_renet
+        )
         parsed = wire.parse(out)
         if isinstance(parsed, list):
             for entry in parsed:
@@ -871,9 +973,11 @@ class License:
 
     def leg_a_fork_remeters(self) -> None:
         d, o = self.d, self.o
-        d.step("Leg a: forking a datastore re-meters the repo inside it")
+        d.step("Leg a: a forked datastore needs its own licence and counts no further setup")
         self.leg_a_preclean()
 
+        # From here on something may exist, a create that fails half way included.
+        self.datastore_made = True
         # The ops provisioner creates pool rediacc_rbd_pool, not the rbd default.
         d.run(
             [
@@ -893,6 +997,7 @@ class License:
         )
         # The preflight catches the common case from here, but it cannot evaluate the CLI's ancestry check on an override that IS set. If the CLI refuses, report the precondition rather than a bare assertion failure.
         if "blocked in agent mode" in d.stderr_text():
+            self.datastore_made = False
             self.agent_override_blocked_message(
                 ["REDIACC_ALLOW_CLUSTER_OPS=*  (rejected by the CLI's ancestry check)"]
             )
@@ -926,6 +1031,7 @@ class License:
         d.last_cmd = "renet repository license-status --all-datastores (parent)"
         d.assert_equal("valid", parent_status, "the parent repo's licence is valid")
         d.assert_not_equal("", parent_ds, "and it is scoped to a real datastoreId")
+        self.datastore_ids = [parent_ds]
 
         self.assert_meter_baseline()
         before = self.meter_snapshot()
@@ -948,6 +1054,7 @@ class License:
 
         entry = self.datastore_entry("%s:%s" % (DATASTORE_NAME, FORK_TAG))
         fork_ds = wire.jstr(entry.get("datastoreId"))
+        self.datastore_ids.append(fork_ds)
         d.last_cmd = "renet datastore list --json"
         d.assert_not_equal(
             parent_ds,
@@ -963,7 +1070,7 @@ class License:
             "missing", status, "the repo inside the clone reads 'missing' under the new scope (S8b)"
         )
 
-        d.run([self.rdc, "subscription", "refresh", "-m", MACHINE_NAME])
+        d.run([self.rdc, "plan", "refresh", "-m", MACHINE_NAME])
         d.assert_exit(0, "a refresh reissues for the new scope")
 
         status = self.fork_status(fork_mount)
@@ -976,13 +1083,72 @@ class License:
             "and the PARENT's licence is still valid (S8d: the fork did not steal it)",
         )
 
+        self.assert_fork_counts_nothing(before)
+
+    def assert_fork_counts_nothing(self, before: str) -> None:
+        """The setups count one per (app, machine) a month (`claimRepoLicenseIssuanceSlot` in private/account), and a datastore fork keeps the app's guid and its machine, so its licence is a second paper for a setup already counted. Machines are counted, not copies. THE CONTROL: a new app on the same machine moves the setups by exactly one and the machines by none; without it a counter that stands still would pass. That app is a row of this run's own subscription and nothing on any machine, so there is nothing to clean up."""
+        d = self.d
         after = self.meter_snapshot()
-        d.assert_not_equal(
-            before,
-            after,
-            "the reissue claimed a slot: the subscription's meter moved (%s -> %s)"
-            % (before, after),
+        d.last_cmd = "GET /portal/subscription (setups:new machines, after the fork's licence)"
+        d.assert_equal(before, after, "the copy's licence counts no further setup and no machine")
+        machine_ids = self.claimed_machine_ids()
+        if len(machine_ids) != 1:
+            d.last_cmd = "GET /licenses/status (machines claimed after the fork)"
+            d.assert_equal("one machine", ", ".join(machine_ids), "control: only this machine")
+            return
+        self.activate_repo_for(machine_ids[0])
+        setups, _, machines = before.partition(":")
+        want = "%d:%s" % (int(setups) + 1, machines) if setups.isdigit() else "a number of setups"
+        d.last_cmd = "GET /portal/subscription (after a new app on the same machine)"
+        d.assert_equal(
+            want,
+            self.meter_snapshot(),
+            "control: a new app on the same machine counts exactly one setup and no machine",
         )
+
+    def remove_datastore(self) -> list[str]:
+        """Remove what legs a and b made on both machines; the answer names what is still there. The datastore comes home first, since only the machine that made the app has its container unit. A machine that holds the datastore goes before one that only remembers it: the first removes the image, the second its record."""
+        o, d = self.o, self.d
+        if not self.datastore_made:
+            return []
+        self.datastore_made = False
+        hosts = [o.vm_ip, o.vm2_ip] if o.enabled("b") else [o.vm_ip]
+        held = {h: self.datastore_entry(DATASTORE_NAME, h).get("state") for h in hosts}
+        if held[o.vm_ip] != "attached" and any(held.values()):
+            attach = [self.rdc, "datastore", "attach", DATASTORE_NAME, "--to", MACHINE_NAME]
+            proc = subprocess.run(
+                attach, capture_output=True, text=True, env=d.cli_env(), check=False
+            )
+            if proc.returncode != 0:
+                log.warn("the datastore did not come home (exit %d)" % proc.returncode)
+            held = {h: self.datastore_entry(DATASTORE_NAME, h).get("state") for h in hosts}
+        script = cleanup_script(
+            o.vm_renet, self.repo_guid, [i for i in self.datastore_ids if lib.is_repo_guid(i)]
+        )
+        left = []
+        for host in sorted(hosts, key=lambda h: held[h] != "attached"):
+            proc = subprocess.run(
+                self.ssh_argv(host, "bash -s"),
+                input=script,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if proc.returncode != 0:
+                left.append("the drill's datastore on %s" % host)
+                log.error("LEFT BEHIND: %s (exit %d)" % (left[-1], proc.returncode))
+                for line in proc.stderr.strip().splitlines() or ["<no stderr; ssh itself failed>"]:
+                    log.error("  %s" % line)
+        return left
+
+    def clear_datastore(self) -> None:
+        """`remove_datastore` at the end of a run that got there, as an assertion."""
+        if not self.datastore_made:
+            return
+        self.d.step("Removing the datastore, its fork and the app in it")
+        left = ", ".join(self.remove_datastore())
+        self.d.last_cmd = "the cleanup script on every machine legs a and b used"
+        self.d.assert_equal("", left, "everything legs a and b made is gone")
 
     # ------------------------------------------------------------------ leg b
 
@@ -1182,62 +1348,75 @@ class License:
 
     # ------------------------------------------------------------------ leg e
 
-    def leg_e_soft_claim_over_cap(self) -> None:
-        """WHICH MACHINE GOES OVER, and why this leg needs a second one at all. The cap is on MACHINES, and over-limit is positional: an activation row is over the cap when its INDEX among the subscription's rows, ordered by id, reaches maxActivations (subscription.service.ts, touchActivationSoftClaim). The first machine to claim is never over the cap, so a second machine is part of the SETUP, activated over raw HTTP (the claim under test is about the metering, not renet) and BEFORE the cap drops, because new issuance past the cap blocks hard by design and only renewal soft-claims."""
-        d, o = self.d, self.o
-        d.step("Leg e: past the cap, renewal still succeeds and the overage is visible")
-        # Start from a known cap rather than a hoped-for one, so "the cap moved" is an assertion instead of an assumption.
-        status_json = self.license_status()
-        d.last_cmd = "GET /licenses/status (before lowering the cap)"
-        d.assert_equal(
-            str(START_MAX_ACTIVATIONS),
-            lib.json_get(status_json, "maxMachines"),
-            "the subscription starts at the cap this drill seeded (%d)" % START_MAX_ACTIVATIONS,
-        )
+    def new_machines(self) -> int:
+        """How many machines of the subscription are in their first days, as the account server counts them."""
+        count = wire.lookup(wire.parse(self.license_status()), "machines.newMachines")
+        return count if isinstance(count, int) else -1
 
-        second_machine = secrets.token_hex(32)
-        activated = self.activate_repo_for(second_machine)
-        d.last_cmd = "POST /licenses/activate-repo (a second machine, still under the cap)"
+    def leg_e_new_machines_at_once(self) -> None:
+        """A drill cannot wait the 7 days after which a machine counts, so the machines over the plan are proven against the server's clock in private/account/tests/integration/license-machines.test.ts. What a real run can reach is the number of NEW machines at once. An order names it here (`orderNewMachines`), one above what the run already uses, so the next machine is the last that fits. The machines are activated over raw HTTP: the claim under test is the count, not renet."""
+        d, o = self.d, self.o
+        d.step(
+            "Leg e: a further new machine is refused, renewals are not, and giving one back frees its place"
+        )
+        before = self.new_machines()
+        limit = before + 1
+        self.patch_subscription({"orderNewMachines": limit})
+        self.order_set = True
+        d.note("the order allows %d new machines at once; %d in use" % (limit, before))
+
+        second, third = secrets.token_hex(32), secrets.token_hex(32)
+        activated = self.activate_repo_for(second)
+        d.last_cmd = "POST /licenses/activate-repo (the last new machine that fits)"
         d.assert_equal(
             "string",
             wire.typeof(wire.lookup(wire.parse(activated), "license.payload")),
-            "a second machine claims a slot while the subscription is still under its cap",
+            "the last new machine that fits gets its licence",
         )
 
-        # Lowering the cap on a LIVE subscription is the only way to reach an overage, and it is also the realistic one (a downgrade). /test/ensure-subscription would delete this subscription and orphan its licences.
-        self.patch_subscription({"maxActivations": 1})
-        self.cap_lowered = True
-        d.note("maxActivations lowered to 1, below the two machines already claiming")
+        self.capture("POST /licenses/activate-repo (one more)", self.activate_repo_for(third))
+        self.aj("code", "NEW_MACHINES_REACHED", "one more new machine is refused, by name")
+        d.last_cmd = "GET /licenses/status (after the refusal)"
+        self.av(
+            third in self.claimed_machine_ids(), False, "and the refused machine is not recorded"
+        )
 
-        # The first machine is still within the cap, so its own results are not flagged; what it proves is that a subscription in overage does not break the renewals of the machines still inside it.
         self.ssh_run(o.vm_ip, "sudo %s license renew --force --output json" % o.vm_renet)
-        d.assert_exit(0, "renew exits 0 while the subscription is over its cap")
+        d.assert_exit(0, "renew exits 0 while no new machine fits")
         self.av(
             _result_any(self.mine(self.stdout_field("results")), "outcome", "renewed"),
             True,
-            "renewal SUCCEEDS over the cap (soft claim: meter honestly, never block)",
+            "renewal SUCCEEDS: a machine that runs is never refused for the count",
         )
-
-        renewed = self.renew_blob_for(second_machine, activated)
-        self.capture("POST /licenses/renew (the machine that is past the cap)", renewed)
+        self.capture(
+            "POST /licenses/renew (the last new machine)", self.renew_blob_for(second, activated)
+        )
         d.assert_equal(
             "string",
             wire.typeof(self.stdout_field("license.payload")),
-            "the over-cap machine's renewal is honoured, not refused",
-        )
-        self.aj("overLimit", True, "and the renewed result is flagged overLimit")
-
-        status_json = self.license_status()
-        d.last_cmd = "GET /licenses/status (after the overage)"
-        count = wire.lookup(wire.parse(status_json), "overLimitCount")
-        d.assert_not_equal(
-            "0",
-            wire.jstr(count) if count not in (wire.MISSING, None, 0, "") else "0",
-            "/licenses/status reports the overage (overLimitCount > 0)",
+            "the newest machine renews as well",
         )
 
-        self.patch_subscription({"maxActivations": START_MAX_ACTIVATIONS})
-        self.cap_lowered = False
+        self.capture(
+            "POST /licenses/machines/:id/remove (by the login that added it)",
+            wire.http_call(
+                "POST",
+                "%s/licenses/machines/%s/remove" % (self.api_base(), second),
+                "{}",
+                self.bearer(),
+            )[1],
+        )
+        self.aj("newMachines", before, "giving a new machine back frees its place at once")
+        again = self.activate_repo_for(third)
+        d.last_cmd = "POST /licenses/activate-repo (after the place is free)"
+        d.assert_equal(
+            "string",
+            wire.typeof(wire.lookup(wire.parse(again), "license.payload")),
+            "and the refused machine now gets its licence",
+        )
+
+        self.patch_subscription({"orderNewMachines": None})
+        self.order_set = False
 
     # ------------------------------------------------------------------ leg f
 
@@ -1314,6 +1493,7 @@ class License:
         self.preflight_ssh()
         self.preflight_ceph()
         self.preflight_agent_overrides()
+        self.machine_legs.preflight()
         # The fleet lock after the read-only preflights and before the first VM write: `machine setup` uploads renet to the worker that vm:check, the e2e-local setup and `./rdc.sh ops` also drive. The preflights stay outside it, so a refusal there never waits on a running vm:check.
         if o.needs_vm() and not d.hold_fleet("legs %s on %s" % (o.legs, o.vm_ip)):
             return 1
@@ -1337,12 +1517,14 @@ class License:
             ("b", self.leg_b_migration_does_not_remeter),
             ("c", self.leg_c_credentialless_renewal),
             ("d", self.leg_d_refusal_on_lapse),
-            ("e", self.leg_e_soft_claim_over_cap),
+            ("e", self.leg_e_new_machines_at_once),
             ("f", self.leg_f_dto_boundary),
         ):
             if o.enabled(leg):
                 fn()
+        self.machine_legs.run()
         self.remove_seeded_repo()
+        self.clear_datastore()
         return d.summary()
 
 
@@ -1370,7 +1552,7 @@ def main(argv: list[str]) -> int:
     code = parse_args(rest, opts)
     if code is not None:
         return code
-    drill = lib.Drill("license", selftest=selftest, keep_work=keep_work)
+    drill = LicenseDrill("license", selftest=selftest, keep_work=keep_work)
     # This drill targets only the disposable local ops VMs, so a renet built from a dirty private/renet tree may be uploaded to them.
     drill.extra_env["REDIACC_ALLOW_DIRTY_RENET"] = "1"
     drill.init()
@@ -1380,9 +1562,11 @@ def main(argv: list[str]) -> int:
         rc = license_drill.run_all()
     except SystemExit as exc:
         rc = int(exc.code) if isinstance(exc.code, int) else 1
+        if rc != 0:
+            drill.abort("the drill stopped before its assertions finished (exit %d)" % rc)
     except (lib.GatewayError, OSError) as exc:
         log.error(str(exc))
-        rc = 1
+        rc = drill.abort("the drill stopped before its assertions finished: %s" % exc)
     finally:
         with contextlib.suppress(Exception):
             license_drill.teardown_hook()

@@ -1,0 +1,118 @@
+# Task: Rebuild Rediacc docs around a "proof" system, add automated screenshots, and fix the portal UX issues found in review
+
+## How to work
+1. **Plan first, then stop for approval.** Before editing anything, read the repo, the existing plans/roadmaps/issues/TODOs, the docs site, the CI setup, and the translation pipeline. Produce one plan that:
+   - lists every existing plan or in-flight work that overlaps with this task, and says for each: already done / keep as is / merge into this plan / conflicts (with a proposed resolution);
+   - groups the work into phases with clear exit criteria;
+   - flags any finding below that you believe is already fixed or wrong (verify against the code, don't trust this list blindly).
+   Wait for my approval before large edits. Then follow your normal plan → implement → land cycle.
+2. Treat the existing docs as **probably outdated**. Expect large rewrites, splits, and deletions. Don't preserve text just because it exists.
+3. Use **Sonnet sub-agents** for bulk doc rewriting and verification, the same way we already do for translations. Keep the orchestration, the proof-system code and the final review in the main agent.
+4. All verification, including screenshots, runs against **local instances** (local portal + API + executor + test machines/fixtures), never against bench or production.
+
+---
+
+## Part A — Documentation information architecture
+
+### Problems found (bench-eu portal, Dec 2026)
+"View docs" buttons on portal pages link to long, loosely related concept or CLI pages instead of explaining the screen:
+
+| Portal screen | Currently links to | Problem |
+|---|---|---|
+| Inventory `/account/dashboard` | `/docs/account-management` (~1.4k words) | Never mentions Inventory or its cards (backup storage, machine slots, AI credits, offline state, "Request more"). Mostly delegation certificates. |
+| Machines | `/docs/setup#step-2-add-a-machine` (~1.9k) | CLI setup guide (`rdc` ×56), not the Machines screen. |
+| Machine detail | `/docs/monitoring` (~3.1k) | CLI command reference (`rdc` ×44). |
+| Console | `/docs/web-console` (~1k) | Closest match, but conceptual, no UI screenshots. |
+| Jobs | `/docs/proxy-and-executor` (~2.2k) | Architecture page; never explains the Jobs list or statuses. |
+| Audit | `/docs/siem-integration#console-audit` | **Broken anchor**; `#console-audit` doesn't exist. |
+| New chat | `/docs/ai-console#assistant-chat` | Verify. |
+| Settings → Certificates / Invoices / Plan / Members | sections of `account-management` | Same long page; Settings → Language has no docs link. |
+
+The CLI reference `/docs/cli-application` is a single page of ~16.8k words, 194 tables, 247 code blocks and 632 anchors.
+
+Factual drift already spotted: the docs' plan table says Business includes 1 machine, but the portal shows a Business plan with 20 machine slots. Verify all plan/limit tables against the code.
+
+### Target structure (Cloudflare-style: short, task-oriented, well organized)
+- **Portal UI section: one page per screen** (Inventory, Machines, Machine detail, Console, Runs, Jobs, Job detail, Audit, Chat, and each Settings section). Template: 2–5 sentence purpose → annotated screenshot → what each card/field/status/button means → common tasks (short steps) → Related links. Target under ~500 words.
+- **CLI reference: one page per command group** (`/docs/cli/<group>`), with an anchor per command, **generated from the CLI's own command definitions/help text**, so the portal command popup, `--help` and the docs share one source.
+- **Concepts / Architecture**: proxy & executor, SIEM, delegation certificates, security model, etc. Kept, but no longer the target of "View docs" buttons.
+- **A single registry** (e.g. `docs-links.ts`/JSON) mapping portal route/component → doc slug + anchor. Every "View docs" button and every command-popup docs link reads from it. CI fails if a target page or anchor doesn't exist.
+- Redirects for every moved or split page, in all locales.
+
+---
+
+## Part B — "Proof" system to catch outdated docs
+
+Goal: every factual claim in the docs is tied to the code that makes it true. When that code changes, CI flags the doc, and an agent either confirms it is still correct or updates it.
+
+Requirements (design the details, then present them in the plan):
+1. **Proof annotations** in doc source (frontmatter and/or inline per section/claim) pointing at code: file + symbol or marked region (prefer symbol/region markers over raw line numbers, which drift on unrelated edits; support a line range as a fallback). Store a **content hash** of the referenced code at the time the doc was last verified.
+2. **CI check** recomputes the hashes. On mismatch it reports: doc page, section, proof reference, old vs new code diff. Missing files/symbols are hard failures. Also report docs sections with **no proofs** (coverage metric; ratchet it up over time).
+3. **Agent triage loop**: for each flagged section, a Sonnet sub-agent reads the code diff and the doc section and returns either **APPROVE** (still correct → re-stamp hash) or **EDIT** (proposed rewrite + reason). The main agent reviews and applies. After the English source changes, the existing translation sub-agent pipeline re-translates the affected sections only.
+4. **Generated-content checks**: CLI command coverage (every `rdc` command and group has a summary, a docs page/anchor, and an entry in the portal popup); plan/limit tables generated from or checked against the code that defines them; the docs-link registry validated (Part A).
+5. Proofs for UI pages point at the React components/routes they describe, so UI changes also flag the page and its screenshots (Part C).
+6. Run it locally with one command and in CI; output a readable report (markdown/JSON) the agent can consume.
+
+Initial rollout: add proofs while rewriting each page in Part A, rather than retrofitting old text that is about to be replaced.
+
+---
+
+## Part C — Automated screenshots from local instances
+
+- Playwright (or what the repo already uses) scripts that start the **local** stack with **seeded, deterministic fixtures**: fixed org/user, named machines (online and offline), repos, jobs (succeeded and failed), runs, audit events, plan, frozen clock.
+- Mask or freeze volatile values (IDs, timestamps, durations) so screenshots are stable.
+- One script per docs UI page; capture full screens plus focused element crops; optionally numbered callouts for the annotated screenshots.
+- Light/dark and locales: decide in the plan (at least English, light). Translated pages may reuse English screenshots unless UI text matters.
+- Screenshots are tied into the proof system: when a referenced component changes, the screenshot is regenerated and visually diffed, and the diff is part of the agent's review.
+- Never capture real customer data or secrets.
+
+---
+
+## Part D — Product / UX fixes (verify each in code first; some may already be planned or fixed)
+
+### Runs / Console / command execution
+- **Naming and placement**: the Console page says "Run any of the 259 rdc commands from your browser" but has **no command input**. The input lives in the bottom-right **"Runs"** drawer, whose name means history. Proposal: separate executing from history. Give the Console page (or a bottom dock with "Terminal | Runs" tabs, like VS Code) a primary command input with inline output; Runs stays the history/activity view. Chat's "Open in console", docs examples and Recipes prefill that same input. Clarify or merge **Jobs vs Runs** (both in the sidebar plus a Jobs card on Console).
+- **Command suggestion popup** (Runs input):
+  - About 190px tall even though the panel uses most of the viewport; the detail pane scrolls in the same tiny box and cuts off "View docs". Size it to the available space; give the detail pane its own height and pin "View docs".
+  - 22 of 30 top-level groups have no description (advisory, auth, backup, cluster, config, datastore, feedback, forensics, incident, job, legal, machine, mcp, ops, plan, preview, provider, repo, server, stack, term, tools, vault, vscode). The group detail pane shows only "Commands in this group: N". Generate descriptions from the CLI source.
+  - Group-level "View docs" links to the top of `cli-application` without an anchor (e.g. `feedback`, even though `#cli-local-group-feedback` exists). Command-level links do work (`#cli-local-machine-status`).
+  - Groups with no docs section at all: advisory, auth, notices, plan, provider, stack, vault.
+  - On focus, the 9th item (`feedback`) is pre-highlighted instead of nothing/first.
+  - Validation fires while typing a valid prefix: `rdc machine st` shows "rdc machine has no 'st'" although `status` matches.
+  - The usage line substitutes the current machine into the placeholder (`rdc machine status [hostinger] [options]`) while the example uses `prod-1`; confusing.
+
+### Runs list and Job details
+- **Job detail page is broken**: opening a succeeded job (`repo list` on hostinger, `/account/console/jobs/hostinger/j18ed7eb73944fa90-c6dac2ee`) shows the raw code `contract_version_mismatch`, a Retry button and an empty "Steps" card. The page loads data via `POST /account/api/v1/console/exec` → **409**. Likely a portal ↔ CLI/executor contract version mismatch. Viewing a past job should read stored results, not depend on a live exec against the machine.
+- **"Job details" appears on some runs only** (6 of 14 sampled). Missing on all failed runs, `machine list` and `job logs`. Failed runs need it most. Make it consistent or explain why it's absent.
+- Job page title is the raw job ID; use "<command> on <machine>" with the ID as secondary text. Show errors as human-readable sentences with a next step, not codes.
+- "Retry" is ambiguous (reload vs re-run on the machine). Rename to "Reload" or "Run again" according to what it does; confirm before re-running.
+- The Runs drawer stays open over the job page after clicking "Job details"; close it or move it aside.
+- Expanded run output is raw JSON. For the failed `machine status` on test1, the actionable message (`SSH_HOST_KEY_UNPINNED` … pin it with `rdc machine scan-keys <machine>`) is buried in `errors[].message`. Render errors readably, with a "Run fix" action that prefills the command.
+- An internal step name `ai_turn` is shown with a green check inside a Failed run; the run duration shows 0s while the step shows 4,868 ms.
+- Investigate: opening the job page seemed to create a console session (`POST /console/session`, `/cek`, `/configs/session-token`), the org config version went v1242 → v1243 during the visit, and Settings shows **Active sessions: 191**. Check whether page views create sessions or config writes.
+
+### Chat
+- In a past conversation, the feedback flow inserted its internal instruction prompt ("Ask with question cards… between `<feedback-draft>`…") as a message attributed to the user. It should be a hidden action or system message.
+- The assistant didn't say up front that it has no tool for `rdc advisory`; it ran other checks instead. It also can't run `--help`. Consider a read-only tool for `--help`/command listing, and have the assistant state missing capabilities immediately.
+- Bars in the "Used in this session" panel have no legend or tooltip.
+- "Recent conversations" on the new chat page duplicates the sidebar Recents.
+- (Ignore "Untitled" conversations; they exist for historical reasons.)
+
+### Inventory
+- The "AI credits: 0 credits left · Request more" card conflicts with Settings → Usage ("Rediacc AI credits are not part of this plan") and with chat running on the org's own Anthropic provider. Show "Using your own provider" or hide the card.
+
+### Settings (modal under the user menu)
+- Personal and organization settings are mixed. Group them as "Your account" (Account, Notifications, Language) vs "Organization" (Usage, Plan, Invoices, Members, Permissions, AI providers, Tokens, Certificates, Vault, Agents).
+- Language appears in 3 places (user menu, Settings sidebar, Account → "Your preferences"); keep one.
+- Nav labels don't match page titles: Notifications → "Communications", Usage → "Overview", Account → "Account Settings".
+- The Account page is about 1.5k words in one scroll (profile, name change, password, passkeys, 2FA, devices, preferences, org default, broadcasts); split it into sub-sections or tabs.
+- Raw event codes are shown to users ("Latest activity: `config.executor.session_granted`"; Vault → Recent Activity). Render readable text with relative time.
+- The URL doesn't change between Settings sections; make each section deep-linkable.
+- The user menu header shows the email twice when no name is set.
+- The close (×) button and "Open as full page" overlap in the modal's top-right corner.
+- The Language section has no heading or docs link; the other docs links point into the long `account-management` page (fix via Part A).
+
+---
+
+## Deliverable for the planning step
+A single plan document containing: the reconciliation with existing plans, the phased plan (A–D, with dependencies; Part B's tooling should land early so rewritten pages are born with proofs), the proof annotation format with one worked example, the CI report format, the fixture/screenshot approach, open questions for me, and a first batch of pages to rewrite as a pilot (suggest: Inventory, Runs, Job detail, `cli/machine`).

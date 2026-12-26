@@ -1,60 +1,58 @@
 ---
-title: "Ce que la conformité requiert vraiment"
-description: "Rediacc s'exécute sur votre infrastructure. Vous contrôlez vos données. Voici comment cela s'aligne avec les principaux cadres de conformité."
+title: "Ce que la conformité exige réellement"
+description: "Comment l'architecture auto-hébergée de Rediacc correspond aux principaux cadres de conformité, et où la responsabilité reste celle du client."
 category: "Legal"
 tags:
   - compliance
 subcategory: foundations
 order: 0
 language: fr
-sourceHash: "f3c999aa355997c6"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "3ac5b816ec5cb564"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
-Rediacc s'exécute entièrement sur votre infrastructure. Lors du clonage, des sauvegardes et des déploiements, vos données restent sur vos machines. Vous êtes à la fois le responsable du traitement et le prestataire de traitement. Aucun SaaS tiers, aucun accès externe.
+Rediacc s'exécute sur les propres machines du client. Les données des dépôts restent sur ces machines pendant les forks et les déploiements, et le client en est à la fois responsable du traitement et sous-traitant. Rediacc est le sous-traitant de ce que lisent [le service de commandes hébergé](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) et le chat IA, lorsque le client les utilise. Les sauvegardes hébergées sont stockées chiffrées, et le client détient les clés. Les pages de cette section mettent en correspondance les capacités techniques de Rediacc avec des réglementations précises, avec des liens vers le texte officiel.
 
-Nous mettons en correspondance les capacités techniques de Rediacc avec les exigences majeures de conformité. Chaque page détaille une réglementation spécifique avec des références au texte juridique officiel.
+Ces pages décrivent comment l'architecture répond à une exigence. Aucune n'est un avis juridique ni une certification. Les politiques, les procédures, la formation et les audits par des tiers restent le travail du client.
 
-## Matrice de conformité
+## Cadres
 
-| Cadre | Portée | Capacités clés de Rediacc |
-|-------|--------|---------------------------|
-| [RGPD](/fr/docs/legal-gdpr) | Protection des données et vie privée dans l'UE | Clonage CoW sur la même machine, chiffrement LUKS2, magasin de configuration à connaissance nulle, journalisation d'audit, droit à l'effacement via `rdc repo delete` |
-| [SOC 2](/fr/docs/legal-soc2) | Critères de services de confiance pour les organisations de services | Chiffrement au repos, synchronisation de configuration à connaissance nulle, isolation réseau, piste d'audit, sauvegarde et récupération |
-| [HIPAA](/fr/docs/legal-hipaa) | Protection des informations de santé aux États-Unis | Chiffrement LUKS2, magasin de configuration à connaissance nulle, accès SSH uniquement, Docker daemons isolés, sécurité de transmission |
-| [CCPA](/fr/docs/legal-ccpa) | Droits de confidentialité des consommateurs californiens | Auto-hébergé (pas de vente/partage de données), chiffrement à connaissance nulle, suppression chiffrée, inventaire des données par dépôt |
-| [ISO 27001](/fr/docs/legal-iso27001) | Contrôles de gestion de la sécurité de l'information | Gestion des actifs, contrôles cryptographiques, magasin de configuration à connaissance nulle, contrôle d'accès, sécurité opérationnelle |
-| [PCI DSS](/fr/docs/legal-pci-dss) | Protection des données de cartes de paiement | Segmentation réseau par architecture, chiffrement obligatoire, journalisation d'audit, réduction du périmètre via l'auto-hébergement |
-| [NIS2 et DORA](/fr/docs/legal-nis2-dora) | Cybersécurité et résilience financière de l'UE | Élimination des risques liés à la chaîne d'approvisionnement, tests de résilience via clonage CoW, chiffrement, détection d'incidents |
-| [Souveraineté des données](/fr/docs/legal-data-sovereignty) | Lois mondiales sur la résidence des données (PIPL, LGPD, KVKK, PIPA et autres) | Auto-hébergé = les données ne quittent jamais votre juridiction. Pas de transferts transfrontaliers, pas d'évaluations d'adéquation |
+| Cadre | Portée | Page |
+|-----------|-------|------|
+| RGPD | Protection des données dans l'UE | [RGPD](/fr/docs/legal-gdpr) |
+| SOC 2 | Critères des services de confiance | [SOC 2](/fr/docs/legal-soc2) |
+| HIPAA | Informations de santé aux États-Unis | [HIPAA](/fr/docs/legal-hipaa) |
+| CCPA | Droits à la vie privée en Californie | [CCPA](/fr/docs/legal-ccpa) |
+| ISO 27001 | Mesures de sécurité de l'information | [ISO 27001](/fr/docs/legal-iso27001) |
+| PCI DSS | Données de cartes de paiement | [PCI DSS](/fr/docs/legal-pci-dss) |
+| NIS2 et DORA | Cybersécurité et résilience financière dans l'UE | [NIS2 et DORA](/fr/docs/legal-nis2-dora) |
+| Lois sur la résidence des données | PIPL, LGPD, KVKK, PIPA et autres | [Souveraineté des données](/fr/docs/legal-data-sovereignty) |
 
-## Fondations architecturales
+## Fondations communes
 
-Voici ce qui les relie : chaque cadre de conformité dans cette section revient à la même fondation technique.
+Chaque page de cadre renvoie aux mêmes capacités.
 
-- **Chiffrement au repos** : Chaque dépôt est chiffré en LUKS2 AES-256. Les identifiants sont stockés uniquement dans la configuration locale de l'opérateur, jamais sur le serveur.
-- **Isolation réseau** : Chaque dépôt dispose de son propre Docker daemon, sous-réseau IP loopback (/26) et règles iptables. Les conteneurs de différents dépôts ne peuvent pas communiquer entre eux.
-- **Clonage copy-on-write** : `rdc repo fork` utilise des reflinks du système de fichiers (`cp --reflink=always`). Les données sont dupliquées sur la même machine sans aucun transfert réseau.
-- **Journalisation d'audit** : Plus de 70 types d'événements couvrant l'authentification (connexion, 2FA, changements de mot de passe, révocation de session), le cycle de vie des jetons API, les opérations du magasin de configuration, l'activité d'abonnement/licence et les opérations CLI au niveau machine (cycle de vie du dépôt, sauvegarde, synchronisation, sessions terminales). Accessible via le tableau de bord d'administration et la page d'activité du portail (avec filtrage au niveau de l'organisation et export JSON). Les opérations au niveau machine sont également enregistrées dans vos journaux système pour la défense en profondeur.
-- **Sauvegarde chiffrée** : `rdc repo push/pull` transfère les données via SSH. La destination de sauvegarde reçoit des volumes chiffrés LUKS.
-- **Magasin de configuration à connaissance nulle** : Synchronisation chiffrée optionnelle des configurations entre appareils. Les configurations sont chiffrées côté client avec AES-256-GCM avant l'envoi. Le serveur ne stocke que des blobs opaques. Le serveur ne peut pas lire les clés SSH, les identifiants, les adresses IP ou les données de configuration en clair. La dérivation de clé utilise passkey PRF extension + HKDF avec séparation de domaine. L'accès des membres est géré via l'échange de clés X25519, et la révocation est immédiate.
+- **Chiffrement au repos.** Chaque dépôt est chiffré au repos avec sa propre clé. Les identifiants des dépôts sont conservés dans la configuration du client.
+- **Isolation.** Chaque dépôt s'exécute dans son propre daemon Docker avec son propre réseau : les conteneurs de dépôts différents ne communiquent donc pas.
+- **Forks locaux.** `rdc repo fork` fait une copie sur la même machine en quelques secondes, sans transfert réseau.
+- **Sauvegarde chiffrée.** `rdc repo push` et `rdc repo pull` déplacent des volumes chiffrés par SSH. Voir [Destinations de sauvegarde](/fr/docs/backup-destinations).
+- **Journal d'audit.** L'authentification, les tokens d'API, les opérations du stockage de configuration, les licences et les opérations de la CLI sur les machines sont enregistrés. Les administrateurs de l'organisation les lisent sur la page d'activité du portail ; un export est fourni sur demande par l'intermédiaire du support.
+- **Stockage de configuration facultatif.** Les configurations sont chiffrées côté client avant l'envoi, et le serveur ne détient que du texte chiffré. Voir [Stockage de configuration](/fr/docs/config-storage).
+- **Preuves d'incident.** Les forfaits payants ajoutent des horloges d'incident. Les enregistrements de flux réseau par dépôt sont prévus et ne sont pas encore disponibles sur les comptes que Rediacc héberge. Voir [Réponse aux incidents](/fr/docs/incident-response).
 
-Pour plus de détails sur ces capacités, consultez [Architecture](/fr/docs/architecture), [Dépôts](/fr/docs/repositories), [Stockage de configuration](/fr/docs/config-storage) et [Sécurité du compte](/fr/docs/account-security).
+## Ce qui n'est pas couvert
 
-## Pourquoi c'est important
+Le service de comptes (portail, licences, journal d'audit, stockage de configuration) est exploité par Rediacc chez Cloudflare, une entreprise américaine, et traite des données de compte comme les e-mails des membres et les événements d'audit. La région choisie détermine où vivent ces données : voir [Régions de données](/fr/docs/data-regions).
 
-Les manquements à la conformité sont coûteux. Vraiment coûteux. Les cas ci-dessous montrent des problèmes que l'architecture de Rediacc empêche structurellement :
+## Acceptation des conditions
 
-| Incident | Amende | Ce qui a mal tourné |
-|----------|--------|---------------------|
-| [Meta : transferts de données UE-US](https://www.dataprotection.ie/en/news-media/press-releases/Data-Protection-Commission-announces-conclusion-of-inquiry-into-Meta-Ireland) | 1,2 Md EUR | Des données personnelles transférées au-delà des frontières sans garanties adéquates. Auto-hébergé signifie aucun transfert. |
-| [Equifax : données non chiffrées](https://www.ftc.gov/news-events/news/press-releases/2019/07/equifax-pay-575-million-part-settlement-ftc-cfpb-states-related-2017-data-breach) | 700 M USD | 147 millions d'enregistrements stockés sans chiffrement avec une segmentation réseau insuffisante. LUKS2 est obligatoire, pas optionnel. |
-| [Target : mouvement latéral](https://oag.ca.gov/news/press-releases/attorney-general-becerra-target-settles-record-185-million-credit-card-data) | 18,5 M USD | Les attaquants ont pivoté d'un fournisseur HVAC vers les systèmes de paiement via un réseau plat. L'isolation par dépôt empêche cela. |
-| [Anthem : PHI non chiffrées](https://www.hhs.gov/hipaa/for-professionals/compliance-enforcement/agreements/anthem/index.html) | 16 M USD | 79 millions de dossiers de santé stockés sans chiffrement. LUKS2 AES-256 est toujours actif. |
-| [Blackbaud : cascade de brèche SaaS](https://www.sec.gov/newsroom/press-releases/2023-48) | 49,5 M USD | Un ransomware chez un fournisseur SaaS a exposé les données de plus de 13 000 organisations clientes. Auto-hébergé signifie qu'une brèche du fournisseur ne peut pas atteindre vos données. |
-| [British Airways : segmentation insuffisante](https://www.edpb.europa.eu/news/national-news/2019/ico-statement-intention-fine-british-airways-ps18339m-under-gdpr-data_en) | 20 M GBP | Les attaquants ont injecté du code malveillant en raison de contrôles réseau inadéquats. Les Docker daemons isolés et iptables empêchent l'accès latéral. |
-| [Google : droit à l'effacement](https://www.edpb.europa.eu/news/national-news/2019/cnils-restricted-committee-imposes-financial-penalty-50-million-euros_en) | 50 M EUR | Difficulté à effacer complètement les données dans les systèmes distribués. L'effacement cryptographique via la destruction LUKS est instantané et complet. |
+La page Conditions d'utilisation, à **/account/terms**, enregistre qu'un membre a accepté les Conditions d'utilisation en vigueur. Elle apparaît lorsqu'une nouvelle version prend effet. Un compte qui a déjà accepté voit la version acceptée avec un bouton **Continuer**.
 
-## Avis important
+- **Accepter et continuer** enregistre l'acceptation de la version en vigueur et revient à la page demandée.
+- **Consulter** ouvre les Conditions d'utilisation et la Politique de confidentialité publiées, depuis l'avis de mise à jour et depuis la carte Mentions légales des paramètres du compte. La carte liste aussi chaque version publiée et la date d'acceptation du membre.
 
-Ces pages expliquent comment l'architecture de Rediacc s'aligne avec les exigences de conformité. Mais voici la réalité : la conformité est plus vaste que le simple logiciel. Vous aurez besoin de politiques, de procédures, de formation et probablement d'audits tiers. Rediacc gère la partie infrastructure. Travaillez avec vos équipes juridique et de conformité pour le reste.
+## Voir aussi
+
+- [Architecture](/fr/docs/architecture)
+- [Dépôts](/fr/docs/repositories)
+- [Sécurité du compte](/fr/docs/account-security)

@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 14
 language: pt
-sourceHash: "7c50de2cdb61c8df"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "836439802a3ccefd"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -46,11 +46,11 @@ Mostra cada repositório com o seu tamanho, estado de montagem, estado Docker e 
 
 <TutorialStep number={4} />
 
-O comando `query` sem filtros dá-lhe a imagem completa: informação do sistema, repositórios e contentores. Adicione `--system`, `--containers`, `--repositories`, `--services`, `--network` ou `--block-devices` para restringir-se a essa secção.
+O comando `rdc machine status` sem filtros dá-lhe a imagem completa: informação do sistema, repositórios e contentores. Adicione `--system`, `--containers`, `--repositories`, `--services`, `--network` ou `--block-devices` para restringir-se a essa secção.
 
 ## Verificação local
 
-`rdc doctor` verifica a sua configuração local (Node, chave SSH, `renet`, Docker), independentemente de qualquer servidor específico:
+`rdc doctor` verifica a sua configuração local (Node, chave SSH, o agente Rediacc, Docker), independentemente de qualquer servidor específico:
 
 <TutorialStep number={5} />
 

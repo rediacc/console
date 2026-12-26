@@ -34,7 +34,7 @@ def _by_file(name):
 controls = _by_file("controls")
 runtmp = _by_file("runtmp")
 
-CONTROL_FLOOR = 376  # 336 before the PLAN-push-decoupling N1 `Needs:` controls; 330 before the #55b1f90b controls (Plan none serves no plan, owns_line_problem both ways, a disjoint planless spawn beside a live exclusive); 320 before the review 9450761b and dfb34f9d controls (submodule overlap, one .gitmodules read, the serving-plan mutex and Owns-none exclusive); 319 before the 2026-10-28 disjoint-writer control (an exclusive plan refuses only an overlap); 271 before PLAN-tested-on-bench V3 added the 48 Live-Proof grammar and waiver controls; 253 before PLAN-plan-preflight PF1 added the eight Revalidated controls; 90 before PLAN-plan-priority-concurrency T1/T2 added the X grammar, set_x, linked_plan (now read by wl_planconc.item_plan), the overlap table, spawn_verdict and order_key controls; 216 before the X_FIELDS_REQUIRED migration flag and its "not judged before the migration" control were deleted
+CONTROL_FLOOR = 405  # 376 before the PLAN-box-lease-binding BB8 box-rule controls (brief_boxes, the land and judge refusals, the plan-only note, JUDGED-PARTIAL admitted, a raising reader failing open, the rule-off control); 336 before the PLAN-push-decoupling N1 `Needs:` controls; 330 before the #55b1f90b controls (Plan none serves no plan, owns_line_problem both ways, a disjoint planless spawn beside a live exclusive); 320 before the review 9450761b and dfb34f9d controls (submodule overlap, one .gitmodules read, the serving-plan mutex and Owns-none exclusive); 319 before the 2026-10-28 disjoint-writer control (an exclusive plan refuses only an overlap); 271 before PLAN-tested-on-bench V3 added the 48 Live-Proof grammar and waiver controls; 253 before PLAN-plan-preflight PF1 added the eight Revalidated controls; 90 before PLAN-plan-priority-concurrency T1/T2 added the X grammar, set_x, linked_plan (now read by wl_planconc.item_plan), the overlap table, spawn_verdict and order_key controls; 216 before the X_FIELDS_REQUIRED migration flag and its "not judged before the migration" control were deleted
 T = controls.Controls("plandeps", floor=CONTROL_FLOOR)
 check = T.check
 
@@ -1068,6 +1068,162 @@ check(
     "mutex",
 )
 
+# --------------------------------------------------------------------------- the box rule (PLAN-box-lease-binding D5 / BB8).
+# `bindings` is a fake of `wl_boxaudit.bindings`: {(plan rel, sig): row}. Every refusal has its admitted twin, and the control is the rule off (no reader).
+BOUND = {
+    ("agent/plans/PLAN-f.md", "aaaa1111"): {
+        "state": "IN-FLIGHT",
+        "lease": "d778be9d-7",
+        "commits": 2,
+        "live": False,
+    },
+    ("agent/plans/PLAN-f.md", "bbbb2222"): {
+        "state": "LANDED-AWAITING-TICK",
+        "landed": ["0123456789abcdef0123"],
+    },
+    ("agent/plans/PLAN-f.md", "cccc3333"): {
+        "state": "JUDGED-PARTIAL",
+        "remaining": ["the docs clause"],
+        "owed": "code",
+    },
+}
+
+
+def bread():
+    return BOUND
+
+
+def braise():
+    raise RuntimeError("no lease store")
+
+
+def svb(text, read=bread, serving=("PLAN-f.md",)):
+    return X.spawn_verdict(set(serving), {}, xi, None, boxes=X.brief_boxes(text), bindings=read)
+
+
+check(
+    "box: brief_boxes reads the trailer and the item-link forms",
+    sorted(
+        X.brief_boxes(
+            "Plan-Box: PLAN-f.md#aaaa1111 clauses=all; PLAN-g.md [bbbb2222]; PLAN-h.md#zz"
+        )
+    ),
+    [("PLAN-f.md", "aaaa1111"), ("PLAN-g.md", "bbbb2222")],
+)
+_b_in = svb("box PLAN-f.md#aaaa1111")
+check("box b1: a box bound to an unlanded lease refuses the writer", _b_in.kind, "box-bound")
+check(
+    "box b1: the refusal carries the land command",
+    "./run.sh worktree land d778be9d-7 --all --me <me>" in _b_in.lines[0],
+    True,
+)
+check(
+    "box b1: CONTROL, the rule off (no reader) admits the same brief",
+    X.spawn_verdict(
+        {"PLAN-f.md"}, {}, xi, None, boxes=X.brief_boxes("box PLAN-f.md#aaaa1111")
+    ).allow,
+    True,
+)
+_b_landed = svb("box PLAN-f.md [bbbb2222]")
+check("box b2: a landed unticked box refuses the writer", _b_landed.kind, "box-bound")
+check(
+    "box b2: the refusal carries the judge command and the landed sha",
+    (
+        "--plan-tick <me> agent/plans/PLAN-f.md bbbb2222 <evidence> --investigate present <kind>:<token> <kind>:<token> --write"
+        in _b_landed.lines[0]
+        and "--plan-investigate <me> agent/plans/PLAN-f.md bbbb2222 partial --owed code <kind>:<token> <kind>:<token> -- <note> --write"
+        in _b_landed.lines[0],
+        "0123456789ab" in _b_landed.lines[0],
+    ),
+    (True, True),
+)
+_b_plan = svb("Plan: PLAN-f.md")
+check("box b3: a brief naming only the plan is admitted", _b_plan.allow, True)
+check(
+    "box b3: its note lists the plan's bound boxes and not the judged-partial one",
+    (
+        "PLAN-f.md#aaaa1111 IN-FLIGHT" in _b_plan.note,
+        "PLAN-f.md#bbbb2222 LANDED-AWAITING-TICK" in _b_plan.note,
+        "cccc3333" in _b_plan.note,
+    ),
+    (True, True, False),
+)
+check(
+    "box b3: CONTROL, a plan with no bound box carries no note",
+    svb("Plan: PLAN-g.md", serving=("PLAN-g.md",)).note,
+    "",
+)
+check("box b4: a JUDGED-PARTIAL box is admitted", svb("box PLAN-f.md#cccc3333").allow, True)
+check("box b4: an unbound box is admitted", svb("box PLAN-f.md#dddd4444").allow, True)
+_b_raise = svb("box PLAN-f.md#aaaa1111", read=braise)
+check(
+    "box b5: a reader that raises admits, and the note says why",
+    (_b_raise.allow, "could not be read (RuntimeError: no lease store)" in _b_raise.note),
+    (True, True),
+)
+check(
+    "box b6: a planless brief naming a bound box is refused too",
+    svb("box PLAN-f.md#aaaa1111", serving=()).kind,
+    "box-bound",
+)
+check(
+    "box b7: the box rule refuses before the file rules, also for an isolated spawn",
+    X.spawn_verdict(
+        {"PLAN-f.md"},
+        LIVE_F,
+        xi,
+        None,
+        isolated=True,
+        boxes=X.brief_boxes("PLAN-f.md#bbbb2222"),
+        bindings=bread,
+    ).kind,
+    "box-bound",
+)
+check(
+    "box b8: a plan-only brief with a note still meets the file rules",
+    X.spawn_verdict(
+        {"PLAN-f.md"}, {"PLAN-g.md": ["writer g1g1g1g1"]}, xi, None, boxes=set(), bindings=bread
+    ).kind,
+    "overlap",
+)
+
+
+def _read_twice():
+    import sys
+    import types
+
+    calls = []
+
+    def fake_bindings(root):
+        calls.append(root)
+        raise OSError("lease store unreadable")
+
+    fake: typing.Any = types.ModuleType("wl_boxaudit")
+    fake.bindings = fake_bindings
+    saved = sys.modules.get("wl_boxaudit")
+    sys.modules["wl_boxaudit"] = fake
+    raised = 0
+    try:
+        read = X.box_reader("/fixture/root")
+        for _ in range(2):
+            try:
+                read()
+            except OSError:
+                raised += 1
+    finally:
+        if saved is None:
+            sys.modules.pop("wl_boxaudit", None)
+        else:
+            sys.modules["wl_boxaudit"] = saved
+    return raised, len(calls)
+
+
+check(
+    "box b9: the guard's reader calls bindings once and keeps its exception for the second read",
+    _read_twice(),
+    (2, 1),
+)
+
 # --------------------------------------------------------------------------- rank and order_key (section 2).
 
 
@@ -1206,6 +1362,31 @@ check(
     "task: a box ticked by hand with no evidence line does not",
     tstate("PLAN-y.md#T2"),
     D.LIVE,
+)
+LONG_BOXES = (
+    "\n## Tasks\n\n"
+    "- [x] T1 a box whose evidence sits under a longer body\n"
+    "    Depends on: none.\n    Owns: a/**.\n    Accept: true rc 0\n"
+    "    (ticked) 2026-12-20T15:53Z by cafe0000: abc1234\n"
+    "- [x] T2 a box ticked by hand, its neighbour's evidence below the next box\n"
+    "- [ ] T3 open\n    (ticked) 2026-12-20T15:53Z by cafe0000: belongs to nobody\n"
+    "- [x] T4 a box whose evidence follows a blank line\n\n"
+    "    (ticked) 2026-12-20T15:53Z by cafe0000: def5678\n"
+)
+check(
+    "task: an evidence line four lines under its box still completes the edge",
+    tstate("PLAN-y.md#T1", boxes=LONG_BOXES),
+    D.COMPLETE,
+)
+check(
+    "task: a ticked line under the NEXT box does not count for the box above it",
+    tstate("PLAN-y.md#T2", boxes=LONG_BOXES),
+    D.LIVE,
+)
+check(
+    "task: an evidence line after a blank line under its box still completes the edge",
+    tstate("PLAN-y.md#T4", boxes=LONG_BOXES),
+    D.COMPLETE,
 )
 check("task: the whole-plan twin of the open box is live too", tstate("PLAN-y.md"), D.LIVE)
 check("task: a retro-style id resolves", tstate("PLAN-y.md#R20260924.3"), D.LIVE)
@@ -1788,5 +1969,67 @@ check(
     sorted(set(D.RUNNER_NEEDS.values()) - set(D.NEEDS_VALUES)),
     [],
 )
+
+# Review 5749d81e: the proof-tiers.json search from a private hook copy (found at cwd, found in an ancestor of the same repository, refused outside it, not found raising).
+_PT = pathlib.Path(".ci") / "config" / "proof-tiers.json"
+
+
+def _pt_tree(root, repo=True, with_map=True):
+    root = pathlib.Path(root).resolve()
+    if repo:
+        (root / ".git").mkdir(parents=True, exist_ok=True)
+    if with_map:
+        (root / _PT).parent.mkdir(parents=True, exist_ok=True)
+        (root / _PT).write_text(
+            json.dumps({"surfaces": {"a": {"live": ["bench", "vm"]}}}), encoding="utf-8"
+        )
+    return root
+
+
+def _pt_found(hook_file, cwd):
+    try:
+        return D._find_proof_tiers(hook_file, cwd)
+    except FileNotFoundError:
+        return "raised"
+
+
+with tempfile.TemporaryDirectory() as _td:
+    _r = _pt_tree(pathlib.Path(_td) / "repo")
+    _hook = pathlib.Path(_td) / "private-hook" / "wl_plandeps.py"
+    check("proof-tiers: found at the cwd itself", _pt_found(_hook, _r), _r / _PT)
+    (_r / "sub" / "deep").mkdir(parents=True)
+    check(
+        "proof-tiers: found in an ancestor of the cwd inside the same repository",
+        _pt_found(_hook, _r / "sub" / "deep"),
+        _r / _PT,
+    )
+    check(
+        "proof-tiers: LIVE_TARGETS read through the cwd copy",
+        D._live_targets(_hook, _r),
+        ("bench", "vm"),
+    )
+    _outer = _pt_tree(pathlib.Path(_td) / "outer", repo=False)
+    (_outer / "norepo").mkdir()
+    check(
+        "proof-tiers: a map above a cwd with no repository is refused",
+        _pt_found(_hook, _outer / "norepo"),
+        "raised",
+    )
+    _inner = _pt_tree(_outer / "inner", with_map=False)
+    check(
+        "proof-tiers: a map beyond the cwd's repository root is refused",
+        _pt_found(_hook, _inner),
+        "raised",
+    )
+    _hook_in_repo = (
+        _pt_tree(pathlib.Path(_td) / "other", with_map=False) / "hooks" / "wl_plandeps.py"
+    )
+    check(
+        "proof-tiers: a cwd in a different repository than the hook is refused",
+        _pt_found(_hook_in_repo, _r),
+        "raised",
+    )
+    _empty = _pt_tree(pathlib.Path(_td) / "empty", with_map=False)
+    check("proof-tiers: not found raises FileNotFoundError", _pt_found(_hook, _empty), "raised")
 
 T.exit()

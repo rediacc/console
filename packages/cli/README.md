@@ -6,7 +6,7 @@ Command-line interface for Rediacc operations. Manage machines, repositories, st
 |---|---|
 | Binary | `rdc` |
 | Node | `>=22.0.0` |
-| License | MIT |
+| License | [Rediacc Source License](https://github.com/rediacc/console/blob/main/LICENSE), not open source |
 
 ## Installation
 
@@ -41,8 +41,9 @@ rdc repo up --name app:prod -m web-1
 rdc config show
 
 # Pointer-addressed field editing with knowledge-gate
-rdc config field set /credentials/cfDnsApiToken \
-    --current "$OLD_TOKEN" --new "$NEW_TOKEN"
+# A secret comes from stdin (-), one per call: take the old one out, then set the new one
+printf '%s' "$OLD_TOKEN" | rdc config field unset --pointer /credentials/cfDnsApiToken --current -
+printf '%s' "$NEW_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current null --new -
 
 # Full editor with redacted JSONC projection (humans only)
 rdc config edit
@@ -54,8 +55,9 @@ See the [canonical CLI reference](https://www.rediacc.com/en/docs/cli-applicatio
 
 `rdc` detects AI coding assistants (Claude Code, Cursor, Gemini CLI, Copilot CLI) via environment signals and `/proc` ancestry, then applies a reduced permission set:
 
-- Sensitive writes require the knowledge-gate (`--current <old>`)
-- Interactive editor, `--reveal`, and direct machine SSH are refused unless the operator has set an ancestry-verified `REDIACC_ALLOW_CONFIG_EDIT` override
+- Sensitive writes require the knowledge-gate (`--current -`, with the old value on stdin)
+- `rdc config edit` (interactive, `--apply`, `--reveal`) is refused for every agent, with no override; agents inspect with `rdc config edit --dump --redacted` and write one field at a time with `rdc config field set --current`
+- Direct machine SSH is refused unless the operator has set an ancestry-verified `REDIACC_ALLOW_GRAND_REPO=*` override
 - Every mutation / refusal / `--reveal` grant is written to a hash-chained JSONL log at `~/.config/rediacc/audit.log.jsonl` — inspect with `rdc config audit {log, tail, verify}`
 
 See the [AI Agent Safety & Guardrails](https://www.rediacc.com/en/docs/ai-agents-safety) doc for the full firewall matrix and worked examples.
@@ -89,14 +91,14 @@ Two encryption modes:
 - **`encryption.mode === "plaintext"`** (default) — keys and secrets are stored as-is, protected by filesystem permissions (`0600`). Redaction still applies to every read-path in the CLI.
 - **`encryption.mode === "master-password"`** — each sensitive field is individually AES-GCM-encrypted at rest. One master-password prompt per session caches the derived key; commands that don't touch secrets skip the prompt entirely.
 
-For zero-knowledge server-side enforcement (per-field HMAC commitments, anti-downgrade), enable `config remote` to sync the config to the encrypted config store.
+For checks on the server that read no value (per-field HMAC commitments, anti-downgrade), enable `config remote` to sync the config to the encrypted config store.
 
 ## Global options
 
 ```
 -o, --output <format>    Output format: table, json, yaml, csv (default: table)
 --config <name>          Use a specific named config (default: rediacc)
--l, --lang <code>        Language: en|de|es|fr|ja|ar|ru|tr|zh
+-l, --lang <code>        Language of the texts that ask for consent, such as the Terms of Service; all other output is English
 -V, --version            Show version
 -h, --help               Show help
 ```
@@ -108,6 +110,10 @@ npm run test:unit                # Unit tests (Vitest)
 npm run test                     # E2E tests (Playwright) — all projects
 npm run test:report              # View HTML report
 ```
+
+## Closed countries
+
+This software contains encryption. European Union law forbids its supply to, and its use in, Russia, Belarus and North Korea. Licenses are not issued there.
 
 ## Development
 
@@ -133,7 +139,7 @@ src/
   services/           # Business logic (config-resources, mutation-gate, audit-log)
   adapters/           # Platform adapters (config-file-storage, remote-config-adapter, crypto)
   providers/          # State provider abstraction (local vs remote)
-  i18n/               # Internationalization (9 languages)
+  i18n/               # English texts (locales/en/cli.json) and the consent texts in the language of the person
   utils/              # Shared utilities (agent-guard, editor-launcher, errors, spinners)
 tests/
   tests/              # Playwright E2E tests (organized by project)

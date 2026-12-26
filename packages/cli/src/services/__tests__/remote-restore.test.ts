@@ -5,6 +5,13 @@ const { mockPullOrPurge, mockWriteRemoteCache } = vi.hoisted(() => ({
   mockWriteRemoteCache: vi.fn(),
 }));
 
+const who = vi.hoisted(() => ({ agent: false, judge: vi.fn() }));
+// These cases are a person's, but one; what an agent is refused is in services/config/__tests__/config-writers-agent.test.ts.
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => who.agent,
+}));
+vi.mock('../policy/lineage-owner.js', () => ({ assertAgentMayTakeBackups: who.judge }));
 vi.mock('../config/remote-cache.js', () => ({
   pullOrPurge: mockPullOrPurge,
   writeRemoteCache: mockWriteRemoteCache,
@@ -34,7 +41,7 @@ function adapterWith(old: RdcConfig) {
   };
 }
 
-describe('config remote restore (T16)', () => {
+describe('vault restore (T16)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -79,6 +86,40 @@ describe('config remote restore (T16)', () => {
     expect(confirm).toHaveBeenCalledWith(3);
     expect(adapter.push).not.toHaveBeenCalled();
     expect(mockWriteRemoteCache).not.toHaveBeenCalled();
+  });
+
+  it('an agent is asked about what a rule about old backups covers again in the old version', async () => {
+    const version = (include: string[] | undefined) => ({
+      ...doc(['alpha']),
+      resources: {
+        repositories: {
+          shop: { grand: 'latest', tags: { latest: { repositoryGuid: 'one' } } },
+          mail: { grand: 'latest', tags: { latest: { repositoryGuid: 'two' } } },
+        },
+        backupStrategies: {
+          nightly: { schedule: '0 3 * * *', destinations: [], include, retention: { keepLast: 1 } },
+        },
+      },
+    });
+    const restore = (now: string[] | undefined, old: string[] | undefined) => {
+      const config = version(now) as unknown as RdcConfig;
+      mockPullOrPurge.mockResolvedValueOnce({ config, version: 3, sdkEpoch: 1 });
+      const adapter = adapterWith(version(old) as unknown as RdcConfig);
+      const done = restoreRemoteVersion(adapter as unknown as RemoteConfigAdapter, 'cfg', 1);
+      return { adapter, done };
+    };
+    who.agent = true;
+    who.judge.mockRejectedValueOnce(new Error('refused'));
+    const wider = restore(['shop'], undefined);
+    await expect(wider.done).rejects.toThrow('refused');
+    expect(who.judge.mock.calls).toEqual([['two']]);
+    expect(wider.adapter.push).not.toHaveBeenCalled();
+    who.judge.mockClear();
+    const narrower = restore(undefined, ['shop']);
+    await narrower.done;
+    expect(who.judge).not.toHaveBeenCalled();
+    expect(narrower.adapter.push).toHaveBeenCalled();
+    who.agent = false;
   });
 
   it('refuses to restore the current version', async () => {

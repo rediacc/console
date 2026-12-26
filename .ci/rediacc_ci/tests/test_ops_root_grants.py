@@ -11,6 +11,7 @@ import functools
 import json
 import os
 import pathlib
+import re
 import shutil
 import sqlite3
 import stat
@@ -23,6 +24,7 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.ops import root_grants as mod
+from rediacc_ci.testrun import onprem_license_account
 
 ROOT = paths.repo_root()
 DRIZZLE = ROOT / "private" / "account" / "drizzle"
@@ -65,7 +67,8 @@ BENCH_ENV = {
     "ROOT_EMAIL": EMAIL,
     "BENCH_ROOT_PASSWORD": BENCH_PW,
     "BENCH_ROOT_TOTP_SEED": SEED,
-    "BENCH_STORE_MASTER_PASSWORD": MASTER_PW,
+    "REDIACC_MACHINE_SECRET": "RM1-fixture-secret",
+    "REDIACC_MACHINE_SECRET_ID": "fixture-secret-id",
 }
 ENVS = {
     "root-grants": READ_ENV,
@@ -1100,5 +1103,110 @@ def test_an_edge_apply_never_posts_the_test_partner(env: dict) -> None:
             ]
             == 0
         )
+    finally:
+        conn.close()
+
+
+def test_an_agent_bench_org_is_never_the_personal_org() -> None:
+    desired = mod.load_config(ROOT).desired(mod.select_targets(mod.load_config(ROOT), "edge-us")[0])
+    agent = "e1b2c3d4-0000-4000-8000-000000000009"
+    orgs = [
+        {"id": PERSONAL_ORG, "name": "Personal", "data_region": "eu", "profile_count": 0},
+        {"id": agent, "name": "Agent bench 2", "data_region": "eu", "profile_count": 0},
+    ]
+    report = mod.plan(mod.Snapshot({"id": ROOT_ID, "role": "customer"}, orgs), desired, "us", NOW)
+    assert "personal_org.ambiguous" not in [s["code"] for s in report["skipped"]]
+    assert agent[:8] not in repr(report)
+    # Control: two ordinary orgs still report ambiguous.
+    orgs[1]["name"] = "Agent benchmark"
+    control = mod.plan(mod.Snapshot({"id": ROOT_ID, "role": "customer"}, orgs), desired, "us", NOW)
+    assert [s["code"] for s in control["skipped"]] == ["personal_org.ambiguous"]
+
+
+# ---- closed organizations, and the one of the self-hosted test stack ----------------------------
+
+SECOND_ORG = "e1b2c3d4-0000-4000-8000-000000000009"
+CLOSED = {"closed_at": "2026-12-24T18:00:00.000Z", "purged_at": None}
+PURGED = {"closed_at": "2026-12-24T18:00:00.000Z", "purged_at": "2027-01-23T03:00:00.000Z"}
+
+
+def _owned(org_id: str, name: str = "Personal", **more: object) -> dict:
+    return {"id": org_id, "name": name, "data_region": "eu", "profile_count": 0, **more}
+
+
+def _report(orgs: list[dict], target_id: str = "edge-us") -> dict:
+    config = mod.load_config(ROOT)
+    target = mod.select_targets(config, target_id)[0]
+    snap = mod.Snapshot({"id": ROOT_ID, "role": "root"}, orgs)
+    return mod.plan(snap, config.desired(target), "eu", NOW, bench=target.kind == "bench")
+
+
+def _skips(report: dict) -> list[str]:
+    return [s["code"] for s in report["skipped"]]
+
+
+@pytest.mark.parametrize(
+    ("state", "word"), [(CLOSED, "closed since 2026-12-24"), (PURGED, "purged since 2027-01-23")]
+)
+def test_a_closed_org_is_named_but_not_counted_and_not_red(state: dict, word: str) -> None:
+    report = _report([_owned(PERSONAL_ORG), _owned(SECOND_ORG, "Premium bench", **state)])
+    assert "personal_org.ambiguous" not in _skips(report)
+    assert "personal_org.absent" not in _skips(report)
+    lines = mod.format_report("edge-us", report)
+    named = [line for line in lines if SECOND_ORG[:8] in line]
+    assert len(named) == 1, lines
+    assert named[0].startswith("  skipped org.closed: ")
+    assert word in named[0]
+    assert "org.closed" not in mod.RED_SKIPS
+    # Control: restored, it counts again.
+    restored = _report([_owned(PERSONAL_ORG), _owned(SECOND_ORG, closed_at=None, purged_at=None)])
+    assert _skips(restored) == ["personal_org.ambiguous"]
+
+
+def test_a_closed_only_personal_org_stays_red() -> None:
+    report = _report([_owned(PERSONAL_ORG, "Personal", **CLOSED)])
+    assert _skips(report) == ["org.closed", "personal_org.absent"]
+    assert "its owner restores it" in report["skipped"][1]["reason"]
+    assert mod.verdict(report) == 1
+    # Another closed org beside no personal one is no excuse either.
+    assert mod.verdict(_report([_owned(SECOND_ORG, "Agent bench", **CLOSED)])) == 1
+
+
+def test_the_test_stacks_org_is_left_out_on_bench_alone() -> None:
+    orgs = [_owned(PERSONAL_ORG), _owned(SECOND_ORG, onprem_license_account.ORG_NAME)]
+    # Whichever comes first, the grant is for the operator's own one.
+    for listed in (orgs, orgs[::-1]):
+        # In the wrong region both, so that the plan has something to do and names the org it does it to.
+        report = _report([{**o, "data_region": "us"} for o in listed], "bench-eu")
+        assert "personal_org.ambiguous" not in _skips(report)
+        granted = {act["subject"]["idPrefix"] for act in report["actions"]}
+        assert PERSONAL_ORG[:8] in granted
+        assert SECOND_ORG[:8] not in granted
+    assert _skips(_report(orgs, "edge-us")) == ["personal_org.ambiguous"]
+    # The exact name: a near one counts on bench too.
+    orgs[1]["name"] += " 2"
+    assert _skips(_report(orgs, "bench-eu")) == ["personal_org.ambiguous"]
+
+
+def test_the_read_answers_closed_orgs_and_a_database_from_before_the_columns(
+    tmp_path: pathlib.Path,
+) -> None:
+    shutil.copyfile(_template(), tmp_path / "db.sqlite")
+    conn = _connect(tmp_path / "db.sqlite")
+    try:
+        add_user(conn, ROOT_ID, EMAIL, "root")
+        add_org(conn, PERSONAL_ORG, ROOT_ID, "cust-root")
+        add_org(conn, SECOND_ORG, ROOT_ID, "cust-second")
+        closed = str(CLOSED["closed_at"])
+        conn.execute("UPDATE organizations SET closed_at = ? WHERE id = ?", (closed, SECOND_ORG))
+        sql = mod.GRANTS_SQL[0].replace("@USER@", ROOT_ID)
+        rows = {r["id"]: r["closed_at"] for r in conn.execute(sql)}
+        assert rows == {PERSONAL_ORG: None, SECOND_ORG: closed}
+        conn.executescript(
+            "CREATE TABLE old AS SELECT * FROM organizations;"
+            "ALTER TABLE old DROP COLUMN closed_at; ALTER TABLE old DROP COLUMN purged_at;"
+        )
+        old = [dict(r) for r in conn.execute(re.sub(r"\borganizations\b", "old", sql))]
+        assert [(r["closed_at"], r["purged_at"]) for r in old] == [(None, None)] * 2
     finally:
         conn.close()

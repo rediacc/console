@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: tr
-sourceHash: "0d297fb9552dcfeb"
-sourceCommit: "43aec6b89a55f69f994476d3a124e749d4d2223f"
+sourceHash: "7b8ccd6f83ee5671"
+sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 ---
 
 Kaliforniya Tüketici Gizlilik Yasası (CCPA), Kaliforniya'daki tüketicilere kişisel bilgileri üzerinde haklar tanıyan bir eyalet yasasıdır. Bu haklar arasında hangi verilerin toplandığını bilme hakkı, silme hakkı ve satışını reddetme hakkı yer alır.
@@ -22,16 +22,16 @@ CCPA, kişisel bilgilerle ilgili tüketici haklarına odaklanır. Rediacc, sizin
 | CCPA Hakkı | Gereksinim | Rediacc Yeteneği |
 |-----------|-----------|-----------------|
 | Bilme hakkı (1798.100) | Toplanan verilerin kategorilerini ve amaçlarını açıklama | Denetim günlükleri tüm veri işlemlerini takip eder. Kendi sunucunuzda barındırma: kuruluşunuz her depodaki verilerin tam görünürlüğünü korur. |
-| Silme hakkı (1798.105) | Talep üzerine tüketicinin kişisel bilgilerini silme | `rdc repo delete` LUKS ile şifrelenmiş birimi kriptografik olarak siler. Fork silme işlemi klonlanmış kopyaları tamamen kaldırır. |
-| Reddetme hakkı (1798.120) | Kişisel bilgileri satmama veya paylaşmama | Kendi sunucunuzda barındırma mimarisi: Rediacc'a veya herhangi bir üçüncü tarafa veri aktarımı yapılmaz. Veriler sunucularınızda kalır. Yapılandırma deposu senkronizasyonu sıfır bilgi şifrelemesi kullanır. Senkronizasyon sunucusu bile verileri okuyamaz. |
-| Veri güvenliği (1798.150) | Makul güvenlik önlemlerini uygulama | LUKS2 AES-256 şifreleme, ağ izolasyonu, yalnızca SSH erişimi, izole Docker daemon'ları, denetim günlüğü. Yapılandırma deposu, bölünmüş anahtar türetme ve dönen tek kullanımlık token'lar ile üç katmanlı şifreleme kullanır. |
+| Silme hakkı (1798.105) | Talep üzerine tüketicinin kişisel bilgilerini silme | `rdc repo delete` şifreli depoyu kriptografik olarak siler. Fork silme işlemi klonlanmış kopyaları tamamen kaldırır. |
+| Reddetme hakkı (1798.120) | Kişisel bilgileri satmama veya paylaşmama | Depo verileri sunucularınızda kalır. Rediacc bunları yalnızca barındırdığı yedek depolamayı kullanırsanız şifreli yedekler olarak ve barındırılan komut hizmetini ve yapay zekâ sohbetini kullanırsanız bunların okudukları olarak alır. Rediacc kişisel bilgileri satmaz. Yapılandırma deposu istemcide şifrelenir, bu nedenle sunucusu onu okuyamaz. |
+| Veri güvenliği (1798.150) | Makul güvenlik önlemlerini uygulama | Depo başına bekleme sırasında AES-256 şifreleme, ağ izolasyonu, yalnızca SSH erişimi, izole Docker daemon'ları, denetim günlüğü. Yapılandırma deposu istemcide şifrelenir. |
 
 ## Hizmet Sağlayıcı Durumu
 
-Yazılım olarak Rediacc, tüketici verilerine erişmez, işlemez veya depolamaz. BT ekibiniz Rediacc'ı kendi altyapınızda işletir. Rediacc şirketine hiçbir veri akmaz. Sonuçları:
+Rediacc'ın depolarınızdaki tüketici verilerine, [barındırılan komut hizmetini](/tr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) ve yapay zekâ sohbetini kullandığınızda bunların okudukları dışında erişimi yoktur. BT ekibiniz Rediacc'ı kendi altyapınızda işletir. Rediacc şirketi ise [Gizlilik Politikası](/tr/privacy-policy)'nda belirtildiği gibi hesap verilerini, lisans verilerini ve telemetriyi, barındırdığı depolamayı kullanırsanız şifreli yapılandırmaları ve yedekleri alır. Sonuçları:
 
-- Rediacc, CCPA kapsamında bir "hizmet sağlayıcı" değildir (sizin adınıza veri işlemez)
-- Kendi sunucunuzda barındırılan ürün için Rediacc ile veri işleme sözleşmesi gerekmez
+- Barındırılan komut hizmeti ve yapay zekâ sohbeti olmadan Rediacc, müşterinin makinelerindeki depo verilerini işlemez
+- Yapılandırma ve yedek depolama, barındırılan komut hizmeti ve yapay zekâ sohbeti gibi barındırılan hizmetler için [Veri İşleme Sözleşmesi](/tr/data-processing-agreement) geçerlidir
 - CCPA yükümlülükleriniz kuruluşunuz ile tüketicileriniz arasındadır
 
 ## Veri Envanteri

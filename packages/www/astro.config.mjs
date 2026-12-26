@@ -13,15 +13,23 @@ import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import sitemap, { ChangeFreqEnum } from '@astrojs/sitemap';
-import { WK_SITE_ORIGIN } from '../shared/src/config/well-known.generated.ts';
+import { LOCALE_HREFLANGS, SITE_LOCALES } from '@rediacc/locales';
+import { WK_ACCOUNT_DEV_PORT, WK_SITE_ORIGIN } from '../shared/src/config/well-known.generated.ts';
+import { careersEnabled, sitemapIncludes } from './src/config/careers-switch.ts';
+import consentCspIntegration from './src/integrations/consent-csp.ts';
 import jsonGeneratorIntegration from './src/integrations/json-generator.ts';
+import minifyPublicScriptsIntegration from './src/integrations/minify-public-scripts.ts';
 import routeManifestIntegration from './src/integrations/route-manifest-generator.ts';
 import { rehypeStableHeadingIds } from './src/plugins/rehype-stable-heading-ids.mjs';
 import { remarkDocsCliLinks } from './src/plugins/remark-docs-cli-links.ts';
-import { catalogDigest } from './src/plugins/translation-keys.mjs';
+import { remarkPlanLimits } from './src/plugins/remark-plan-limits.ts';
 import { remarkResolveTranslations } from './src/plugins/remark-resolve-translations.ts';
 import { remarkTutorialEmbed } from './src/plugins/remark-tutorial-embed.ts';
 import { remarkVideoEmbed } from './src/plugins/remark-video-embed.ts';
+import { catalogDigest } from './src/plugins/translation-keys.mjs';
+import { growthVideoPlugin } from './src/plugins/vite-growth-video.ts';
+import { stripTestIdsPlugin } from './src/plugins/vite-strip-test-ids.ts';
+import { isEnglishStandIn } from './src/utils/help-pages.ts';
 
 // Integration that writes a fresh search index into the BUILD OUTPUT, where it overwrites the committed packages/www/public copies Astro has just copied there; the site fetches /search-index-<lang>.json (src/components/SearchModal.tsx). Written on `astro:build:done` into `dir`, beside json-generator and route-manifest-generator, and never into public/: the old `astro:build:start`
 // hook rewrote 14 tracked files on every build. A failure fails the BUILD, since swallowing it would ship whatever index public/ happened to hold.
@@ -38,6 +46,26 @@ const searchIndexIntegration = {
 };
 
 // https://astro.build/config
+// The highlighter's default theme writes a comment as #6A737D, 3.05:1 on the block's own #24292e. The block is dark in both themes, so a comment takes the muted text colour for dark grounds instead (5.72:1). check:ci-browser-smoke reads the result on a built docs page.
+const readableComments = {
+  name: 'readable-comments',
+  /** @param {{ properties?: Record<string, unknown> }} node */
+  span(node) {
+    const style = node.properties?.style;
+    if (node.properties && typeof style === 'string')
+      node.properties.style = style.replace(
+        /color:#6A737D/i,
+        'color:var(--color-text-on-dark-muted)'
+      );
+  },
+};
+
+/** The homepage of a language. */
+const HOMEPAGE = new RegExp(`/(${SITE_LOCALES.join('|')})/?$`);
+
+/** @param {string[]} folders */
+const siteFolders = (folders) => folders.map((f) => fileURLToPath(new URL(f, import.meta.url)));
+
 export default defineConfig({
   site: process.env.PUBLIC_SITE_URL || WK_SITE_ORIGIN,
   trailingSlash: 'never',
@@ -50,24 +78,15 @@ export default defineConfig({
       priority: 0.7,
       lastmod: new Date(),
 
+      // The careers area is listed only while its build switch is on (src/config/careers-switch.ts).
+      filter: (page) =>
+        sitemapIncludes(page, careersEnabled(process.env.PUBLIC_CAREERS_ENABLED)) &&
+        !isEnglishStandIn(new URL(page).pathname),
+
       // Internationalization support
       i18n: {
         defaultLocale: 'en',
-        locales: {
-          en: 'en',
-          de: 'de-DE',
-          es: 'es-ES',
-          fr: 'fr-FR',
-          ja: 'ja-JP',
-          ar: 'ar',
-          ru: 'ru-RU',
-          tr: 'tr-TR',
-          zh: 'zh-CN',
-          et: 'et-EE',
-          ko: 'ko-KR',
-          pt: 'pt-PT',
-          it: 'it-IT',
-        },
+        locales: LOCALE_HREFLANGS,
       },
 
       // Optimize XML file size by excluding unused namespaces
@@ -83,7 +102,7 @@ export default defineConfig({
         const url = item.url;
 
         // Homepage - highest priority
-        if (url.match(/\/(en|de|es|fr|ja|ar|ru|tr|zh|et|ko|pt|it)\/?$/)) {
+        if (HOMEPAGE.test(url)) {
           item.priority = 1.0;
           item.changefreq = ChangeFreqEnum.WEEKLY;
         }
@@ -92,8 +111,8 @@ export default defineConfig({
           item.priority = 1.0;
           item.changefreq = ChangeFreqEnum.WEEKLY;
         }
-        // Solutions pages - high priority
-        else if (url.includes('/solutions/')) {
+        // Solutions and sector pages - high priority (a sector builds only once published, src/config/sectors.ts)
+        else if (url.includes('/solutions/') || url.match(/\/industries(\/|$)/)) {
           item.priority = 0.9;
           item.changefreq = ChangeFreqEnum.MONTHLY;
         }
@@ -144,45 +163,15 @@ export default defineConfig({
     searchIndexIntegration,
     jsonGeneratorIntegration(),
     routeManifestIntegration(),
+    // public/scripts/*.js are copied verbatim; this minifies the copies in dist (16.5 KB of every page's eager JavaScript, check:ci-client-bundle-budget).
+    minifyPublicScriptsIntegration(),
+    // The hosts of the consent tools that are on (src/config/consent-tools.json), into dist/_headers only.
+    consentCspIntegration(),
   ],
   output: 'static',
   // Astro 7 defaults to 'jsx', which drops whitespace that spans a line break between inline elements: a 'jsx' build of this site rendered the skip links as "Skip to main contentSkip to navigation" and the docs breadcrumb as "Home/". true keeps the HTML-collapsing behavior the templates were written against.
   compressHTML: true,
-  redirects: {
-    '/en/team': '/en/company',
-    '/de/team': '/de/company',
-    '/es/team': '/es/company',
-    '/fr/team': '/fr/company',
-    '/ja/team': '/ja/company',
-    '/ar/team': '/ar/company',
-    '/ru/team': '/ru/company',
-    '/tr/team': '/tr/company',
-    '/zh/team': '/zh/company',
-    '/et/team': '/et/company',
-    '/ko/team': '/ko/company',
-    '/pt/team': '/pt/company',
-    '/it/team': '/it/company',
-
-    /* The `/[lang]/solutions` index route was deleted and the constellation it
-       existed to hold moved onto the homepage, under `id="solutions"` (see
-       SPHomePage.astro). These keep the thirteen published URLs landing on the
-       figure instead of on a 404. The root `/solutions` is NOT in this map: a
-       page file, pages/solutions.astro, already claims that path and issues the
-       301 itself. */
-    '/en/solutions': '/en#solutions',
-    '/de/solutions': '/de#solutions',
-    '/es/solutions': '/es#solutions',
-    '/fr/solutions': '/fr#solutions',
-    '/ja/solutions': '/ja#solutions',
-    '/ar/solutions': '/ar#solutions',
-    '/ru/solutions': '/ru#solutions',
-    '/tr/solutions': '/tr#solutions',
-    '/zh/solutions': '/zh#solutions',
-    '/et/solutions': '/et#solutions',
-    '/ko/solutions': '/ko#solutions',
-    '/pt/solutions': '/pt#solutions',
-    '/it/solutions': '/it#solutions',
-  },
+  redirects: Object.fromEntries(SITE_LOCALES.map((lang) => [`/${lang}/team`, `/${lang}/company`])),
   build: {
     assets: 'assets',
   },
@@ -190,17 +179,69 @@ export default defineConfig({
     define: {
       __APP_VERSION__: JSON.stringify(version),
     },
+    // Dev only (`apply: 'serve'`, configureServer and no build hook): serves /assets/videos/solutions/... from the growth pipeline's originals, which are no longer copied into public/.
+    // A build never sees it, and check:ci-dist-solution-videos fails one whose HTML names that path. See src/plugins/vite-growth-video.ts.
+    plugins: [
+      growthVideoPlugin(),
+      // Build only: the shared chat's test markers that nothing on the site selects by stay out of what a visitor downloads.
+      stripTestIdsPlugin({
+        components: siteFolders(['./src', '../../private/account/ui/src']),
+        readers: siteFolders([
+          './src',
+          './public/scripts',
+          './public/styles',
+          '../../private/account/ui/src',
+        ]),
+      }),
+    ],
+    // Dev only: `server.proxy` is read by `astro dev` alone (a build and `astro preview` never see it), so the pricing calculator's same-origin `/account/api/v1` calls reach a local account API.
+    // The default is the dev gateway's port (`./run.sh account dev`, GATEWAY_PORT 4800); ACCOUNT_DEV_ORIGIN points it at another local account server.
+    server: {
+      proxy: {
+        '/account/api': {
+          target: process.env.ACCOUNT_DEV_ORIGIN || `http://127.0.0.1:${WK_ACCOUNT_DEV_PORT}`,
+          changeOrigin: true,
+        },
+      },
+    },
     resolve: {
       // React 19 ships its own compiler runtime. `react-compiler-runtime` is the polyfill Video.js imports (308 `import { c }` sites) so React 17 and 18 can run compiled code; on React 19 its first branch returns `React.__COMPILER_RUNTIME.c`, the same one-line `useMemoCache` call `react/compiler-runtime` exports, and the rest of its 5,465 B is a fallback that can never run.
       // The alias drops that fallback from the click-to-play player chunk (check:ci-client-bundle-budget holds it under a 300,000 B ceiling). A React below 19 has no `react/compiler-runtime`, so this fails the build loudly rather than mis-rendering. Pinned by src/__tests__/react-compiler-runtime-alias.test.ts.
-      alias: [{ find: /^react-compiler-runtime$/, replacement: 'react/compiler-runtime' }],
+      alias: [
+        { find: /^react-compiler-runtime$/, replacement: 'react/compiler-runtime' },
+        // UI shared with the account portal (private/account/ui, operator ruling 2026-12-13): source-only, so the
+        // alias is the whole link. The www build therefore needs the private/account submodule.
+        {
+          find: /^@rediacc\/account-ui(\/.*)?$/,
+          replacement: `${fileURLToPath(new URL('../../private/account/ui/src', import.meta.url))}$1`,
+        },
+        // The shared UI's i18next and react-i18next, as the small subset its islands use (src/components/live/i18n-lite,
+        // parity pinned key by key against the real library in its test): 55 KB less in the hero player's chunk.
+        {
+          find: /^i18next$/,
+          replacement: fileURLToPath(
+            new URL('./src/components/live/i18n-lite/i18next.ts', import.meta.url)
+          ),
+        },
+        {
+          find: /^react-i18next$/,
+          replacement: fileURLToPath(
+            new URL('./src/components/live/i18n-lite/react-i18next.tsx', import.meta.url)
+          ),
+        },
+      ],
+      // The shared components import React and i18next from their own folder; dedupe keeps one copy of each, so
+      // hooks and the i18n context work across both trees.
+      dedupe: ['react', 'react-dom', 'i18next', 'react-i18next'],
     },
   },
   markdown: {
+    shikiConfig: { transformers: [readableComments] },
     processor: unified({
       remarkPlugins: [
         remarkVideoEmbed,
         remarkTutorialEmbed,
+        remarkPlanLimits,
         remarkDocsCliLinks,
         [remarkResolveTranslations, { catalogDigest: catalogDigest() }],
       ],

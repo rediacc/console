@@ -11,10 +11,12 @@
  */
 
 import { getEffectiveConfigName } from '../config/config-name.js';
+import { outputService } from '../core/output.js';
 import type { ExecuteOptions } from '../executor/types.js';
 import { invocationMinter } from './attach.js';
 import { runCommandJob } from './command-job.js';
 import { ScratchStore } from './scratch-store.js';
+import { judgeStep, withIdentities } from './step-guards.js';
 import {
   bindStepHandler,
   type PlannedStep,
@@ -60,11 +62,11 @@ interface GroupStepWire {
   params: Record<string, string | number | boolean>;
 }
 
-function stepsToWire(steps: PlannedStep[] | undefined): GroupStepWire[] {
-  return (steps ?? []).map((s) => ({ name: s.name, params: s.params }));
+function stepsToWire(steps: PlannedStep[]): GroupStepWire[] {
+  return steps.map((s) => ({ name: s.name, params: s.params }));
 }
 
-function toWire(steps: PlannedStep[] | undefined): string {
+function toWire(steps: PlannedStep[]): string {
   return JSON.stringify(stepsToWire(steps));
 }
 
@@ -77,8 +79,16 @@ function fromWire(raw: unknown): GroupStepWire[] {
 
 async function runWire(steps: GroupStepWire[], ctx: StepContext): Promise<void> {
   for (const step of steps) {
+    const stepCtx = { ...ctx, params: step.params };
+    const { refusal, open } = await judgeStep(step.name, stepCtx);
+    // Not decided: the group's own step fails with it, and is tried again.
+    if (refusal && open) throw new Error(refusal);
+    if (refusal) {
+      outputService.warn(refusal);
+      continue;
+    }
     const handler = await resolveStepHandler(step.name);
-    await handler({ ...ctx, params: step.params });
+    await handler(stepCtx);
   }
 }
 
@@ -153,18 +163,22 @@ export async function runJobGroup(
   // From the invocation, so a retried request settles the group its first attempt's members report to. The scratch store's names take no colon.
   const group = invocationMinter().next('group').replaceAll(':', '.');
   const expected = members.map((m) => m.machineName);
+  // What the group's own steps are meant for, as for a command's (step-guards.ts).
+  const machine = expected[0] ?? '';
+  const success = await withIdentities(groupStepsOf.success ?? [], machine);
+  const failure = await withIdentities(groupStepsOf.failure ?? [], machine);
   const gates = [
     planStep('groupMemberSucceeded', {
       group,
       expected: expected.join(','),
-      onSuccess: toWire(groupStepsOf.success),
-      onFailure: toWire(groupStepsOf.failure),
+      onSuccess: toWire(success),
+      onFailure: toWire(failure),
     }),
     planStep('groupMemberFailed', {
       group,
       expected: expected.join(','),
-      onSuccess: toWire(groupStepsOf.success),
-      onFailure: toWire(groupStepsOf.failure),
+      onSuccess: toWire(success),
+      onFailure: toWire(failure),
     }),
   ];
   const scratch = new ScratchStore(getEffectiveConfigName());
@@ -175,8 +189,8 @@ export async function runJobGroup(
         await settleMember(
           scratch,
           { group, machine: member.machineName, expected, ok: false, reason },
-          { jobId: '', machine: member.machineName, params: {}, state: 'failed' },
-          { success: [], failure: stepsToWire(groupStepsOf.failure) }
+          { jobId: '', machine: member.machineName, params: {}, state: 'failed', own: true },
+          { success: [], failure: stepsToWire(failure) }
         );
       })
     )

@@ -59,10 +59,11 @@ function serve(bytes: Buffer) {
   };
 }
 
-/** Everything left under the tools dir, relative, so a test can prove nothing was placed. */
+/** Everything left under the tools dir, relative and with `/` on every platform, so a test can prove nothing was placed. */
 async function tree(root: string): Promise<string[]> {
   try {
-    return (await readdir(root, { recursive: true })).map(String).sort();
+    const names = await readdir(root, { recursive: true });
+    return names.map((name) => name.replaceAll('\\', '/')).sort();
   } catch {
     return [];
   }

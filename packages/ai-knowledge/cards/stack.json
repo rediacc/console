@@ -1,0 +1,28 @@
+{
+  "stack propose": {
+    "purpose": "Proposes stack labels from the running containers of a repository.",
+    "for": ["propose stack labels", "suggest labels for the containers"],
+    "notFor": [],
+    "questions": [
+      "propose stack labels",
+      "suggest labels for the containers",
+      "label the stack",
+      "what stack labels fit this repo",
+      "generate stack labels"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Proposes stack labels from the running containers of a repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/stack.ts",
+        "symbol": "commands.stack.propose.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "662b5cf00c477f3dac740da9648052b4abcbfe0697d4e3a59e16a01694103373"
+    }
+  }
+}

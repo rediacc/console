@@ -1,0 +1,4 @@
+node_modules/
+www/
+ios/build/
+e2e-report/

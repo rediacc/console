@@ -39,7 +39,7 @@ import time
 import uuid
 from typing import TYPE_CHECKING
 
-from rediacc_ci import log
+from rediacc_ci import log, paths
 from rediacc_ci.core import account
 from rediacc_ci.core import account_lifecycle as lifecycle
 from rediacc_ci.drills import backup_check_trigger, lib, wire
@@ -551,19 +551,26 @@ def main(argv: list[str]) -> int:
             file=sys.stderr,
         )
         return 2
+    if commit and not selftest:
+        pinned = backup_check_trigger.pinned_run(paths.repo_root(), "backup-onprem", argv, commit)
+        if pinned is not None:
+            return pinned
     drill = lib.Drill("backup-onprem", selftest=selftest, keep_work=keep_work)
     drill.commit = commit
-    drill.init()
-    rc = 1
-    try:
-        rc = OnPrem(drill).run_all()
-    except SystemExit as exc:
-        rc = int(exc.code) if isinstance(exc.code, int) else 1
-    except OSError as exc:
-        log.error(str(exc))
+    with lib.exit_on_signals():
+        drill.init()
         rc = 1
-    finally:
-        drill.teardown()
+        try:
+            rc = OnPrem(drill).run_all()
+        except SystemExit as exc:
+            rc = int(exc.code) if isinstance(exc.code, int) else 1
+            if rc != 0:
+                drill.abort("the drill stopped before its assertions finished (exit %d)" % rc)
+        except OSError as exc:
+            log.error(str(exc))
+            rc = drill.abort("the drill stopped before its assertions finished: %s" % exc)
+        finally:
+            drill.teardown()
     # The on-premise half of the backup receipt (box J4).
     backup_check_trigger.record_drill(drill, backup_check_trigger.ONPREM_HALF, rc)
     return rc

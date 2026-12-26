@@ -1,91 +1,64 @@
 ---
 title: "数据主权"
-description: "Rediacc 的自托管架构如何满足全球各司法管辖区的数据驻留和主权要求。"
+description: "Rediacc 的自托管架构如何支持全球各司法管辖区的数据驻留和主权要求。"
 category: "Legal"
 tags:
   - compliance
 subcategory: foundations
 order: 7
 language: zh
-sourceHash: "af327ad5729b1cab"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "3326dac0ddf1fdf6"
+sourceCommit: "21963d4f18e02ccb192010cbfe0da54c7bfd291c"
 ---
 
-许多国家要求其公民的个人数据在国境内存储和处理。Rediacc 的自托管架构在设计上满足这些要求：数据保留在您的机器上、您的数据中心、您的管辖区内。克隆期间数据不会离开机器，也没有第三方 SaaS 处理您的数据。
+许多国家要求个人数据在本国境内存储和处理，或限制向境外传输。Rediacc 中的仓库数据保留在客户选择的机器上，所以把这些机器放在所要求的司法管辖区，数据就留在那里。分叉在同一台机器上创建，备份会发送到 Rediacc 的托管存储，或客户配置的目的地。
 
-## 为什么自托管解决数据主权问题
+本页列出相关的法律。某个具体部署是否满足某项法律，取决于机器和备份目的地所在的位置，这由客户决定。
 
-跨境数据传输是云计算中最困难的合规问题。每个管辖区都有不同的规则、充分性决定和传输机制。自托管消除了整个类别：
+## 自托管带来的变化
 
-- **无跨境传输**：CoW 克隆（`cp --reflink=always`）在同一机器上复制数据
-- **无第三方处理者**：Rediacc 在您的基础设施上运行，而非 Rediacc 的服务器
-- **无需充分性评估**：数据从不离开管辖区，传输规则不适用
-- **无标准合同条款**：没有需要监管的国际数据流
+| 属性 | 托管式 SaaS | 自托管 Rediacc |
+|----------|-------------|---------------------|
+| 仓库数据的位置 | 提供商的数据中心 | 客户的机器 |
+| 仓库数据的跨境传输 | 取决于提供商 | 运行中的数据没有，[托管命令服务](/zh/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)和 AI 聊天读取的内容除外。使用 Rediacc AI 时，聊天会发送给 Anthropic，它可以在美国、欧洲、亚洲和澳大利亚处理这些聊天，并在美国存储数据。备份发送到账户所在区域，或客户选择的目的地 |
+| 加密凭证 | 通常由提供商管理 | 保存在客户的配置中 |
+| 预发布副本 | 可能脱离客户的控制 | 同一台机器上的分叉 |
 
-## 管辖区覆盖
+## 不在本地的内容
 
-### 欧盟
+Rediacc 账户服务（门户、许可、审计日志、可选的配置存储）由 Rediacc 托管在注册时选择的区域。它保存的是账户数据、加密的配置数据块，以及在您使用 Rediacc 托管的备份存储时的加密备份。它无法读取其中的仓库数据。[托管命令服务](/zh/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long)和 AI 聊天则不同：它们在工作期间以可读形式处理命令、命令的输出以及它们读取的内容。每种数据类型存放在哪里，以及哪些位置有保证、哪些是尽力而为，请参见[数据区域](/zh/docs/data-regions)。
 
-[GDPR](https://gdpr-info.eu/) 限制将个人数据传输到欧盟/EEA 以外，除非目的地提供充分保护。Schrems II 裁决使欧美隐私盾无效，[Meta 被罚 12 亿欧元](https://www.dataprotection.ie/en/news-media/press-releases/Data-Protection-Commission-announces-conclusion-of-inquiry-into-Meta-Ireland)展示了跨境传输错误的代价。
+除非客户在自己的服务器上运行该服务，否则它运行在美国公司 Cloudflare 上。在 EU 区域，配置、托管备份和审计文件存储在欧盟。配置和备份用客户持有的密钥加密；账户数据在 Cloudflare 处可读。任何带账户的方案都可以改为在自己的服务器上运行账户服务：参见[本地部署安装](/zh/docs/on-premise)。这样的服务器需要由 Rediacc 签名的证书。证书过期后，机器不再接受该服务器新签发或续期的许可证。仓库的复制和迁移也要等到续期后才能进行。运行中的应用继续运行。
 
-在欧盟部署的自托管 Rediacc 将所有数据保留在欧盟境内。不需要传输机制。条款级映射请参见 [GDPR 合规](/zh/docs/legal-gdpr)。
+## 司法管辖区
 
-### 中国
+每个条目都指明了法律，以及自托管所能应对的规则类型。依赖它之前，请核对现行文本。
 
-[《个人信息保护法》(PIPL)](http://www.npc.gov.cn/npc/c30834/202108/a8c4e3672c74491a80b53a172bb753fe.shtml) 要求中国公民的个人数据存储在中国境内。跨境传输需要网信办 (CAC) 安全评估。中国基础设施上的自托管 Rediacc 完全避免 CAC 安全评估。
+| 司法管辖区 | 法律 | 相关规则 |
+|--------------|-----|---------------|
+| 欧盟 | [GDPR](https://gdpr-info.eu/) | 向欧盟/欧洲经济区以外传输需要传输机制。参见 [GDPR 合规](/zh/docs/legal-gdpr)。 |
+| 中国 | [PIPL](http://www.npc.gov.cn/npc/c30834/202108/a8c4e3672c74491a80b53a172bb753fe.shtml) | 跨境传输可能需要安全评估。 |
+| 巴西 | [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) | 安全措施以及对国际传输的限制。 |
+| 印度 | [DPDP Act, 2023](https://www.meity.gov.in/content/digital-personal-data-protection-act-2023) | 政府可以限制向其指定国家的传输。 |
+| 土耳其 | [KVKK](https://kvkk.gov.tr/en/) | 国际传输受到限制。 |
+| 韩国 | [PIPA](https://www.pipc.go.kr/eng/index.do) | 对存储和传输中的个人数据加密。 |
+| 日本 | [APPI](https://www.ppc.go.jp/en/legal/) | 传输要求接收方提供充分的保护。 |
+| 澳大利亚 | [Privacy Act 1988](https://www.legislation.gov.au/C2004A03712/latest/text) | 关于境外披露的 APP 8 和关于安全的 APP 11。 |
+| 阿拉伯联合酋长国 | [Federal Decree-Law 45/2021](https://u.ae/en/about-the-uae/digital-uae/data/data-protection-laws) | 安全措施以及受限的传输。 |
+| 沙特阿拉伯 | [PDPL](https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2.pdf) | 传输限制以及本地化期望。 |
+| 新加坡 | [PDPA](https://sso.agc.gov.sg/Act/PDPA2012) | 合理的安全措施和传输限制。 |
+| 俄罗斯 | [Federal Law 242-FZ](https://pd.rkn.gov.ru/) | 俄罗斯公民的个人数据存储在俄罗斯境内的服务器上。 |
 
-### 巴西
+对于要求加密或安全措施的法律，每个仓库的静态加密和每个仓库的隔离是 Rediacc 提供的技术措施。
 
-[LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) 要求充分的安全措施并限制国际传输。在巴西自托管消除了传输顾虑，并通过 LUKS2 加密和网络隔离满足第 46 条的技术措施要求。
+## 让数据留在司法管辖区内
 
-### 印度
+1. 在所要求的国家或地区运行机器。
+2. 把备份目的地指向同一司法管辖区内的存储。参见[备份目标位置](/zh/docs/backup-destinations)。
+3. 选择与法律要求相符的账户区域。这个选择是永久的。
 
-[DPDP 法案（2023）](https://www.meity.gov.in/content/digital-personal-data-protection-act-2023)限制向不在政府批准列表中的国家传输。在印度基础设施上自托管意味着无论哪些国家被列入黑名单都不会发生传输。印度的政府和国防部门强烈偏好本地部署方案。
+## 相关内容
 
-### 土耳其
-
-[KVKK（第 6698 号法律）](https://kvkk.gov.tr/en/)以复杂的充分性要求限制国际传输。土耳其不在欧盟充分性列表上，因此跨境传输需要明确批准。在土耳其自托管完全消除了这一问题。
-
-### 韩国
-
-[PIPA](https://www.pipc.go.kr/eng/index.do) 是全球最严格的法律之一，明确要求在存储和传输过程中加密个人数据。LUKS2 AES-256 直接满足此要求。罚款最高可达收入的 3%。
-
-### 日本
-
-[APPI](https://www.ppc.go.jp/en/legal/) 限制跨境传输，除非接收国提供充分保护。在日本自托管避免了传输限制，并符合市场对本地部署方案的文化偏好。
-
-### 澳大利亚
-
-[《1988 年隐私法》](https://www.legislation.gov.au/C2004A03712/latest/text)要求披露实体对海外接收方的数据处理承担责任（APP 8）。自托管完全消除了这一责任。LUKS2 加密和网络隔离在 APP 11 下提供了具体的"合理步骤"。
-
-### 阿联酋
-
-[联邦法令第 45/2021 号](https://u.ae/en/about-the-uae/digital-uae/data/data-protection-laws)要求充分的安全措施并限制跨境传输。阿联酋的政府和金融部门强烈偏好本地部署。
-
-### 沙特阿拉伯
-
-[PDPL](https://sdaia.gov.sa/en/SDAIA/about/Documents/Personal%20Data%20English%20V2.pdf) 要求沙特居民的个人数据在沙特阿拉伯境内存储和处理。自托管直接满足这一严格的本地化要求。
-
-### 新加坡
-
-[PDPA](https://sso.agc.gov.sg/Act/PDPA2012) 要求合理的安全性并限制跨境传输。在新加坡（主要的 APAC 数据枢纽）自托管可满足东盟运营的区域合规要求。
-
-### 俄罗斯
-
-[联邦法律 242-FZ](https://pd.rkn.gov.ru/) 要求俄罗斯公民的个人数据存储在俄罗斯境内的服务器上。违规可导致网站被封锁。在俄罗斯领土上自托管通过架构提供合规。
-
-## 模式
-
-在所有管辖区中，合规等式相同：
-
-| 属性 | 云/SaaS | 自托管 Rediacc |
-|------|--------|---------------|
-| 数据位置 | 提供商的数据中心（可能跨境） | 您的机器，您的管辖区 |
-| 需要传输机制 | 是（SCC、充分性、同意） | 否（不发生传输） |
-| 第三方处理者责任 | 是 | 否 |
-| 加密控制 | 提供商管理的密钥 | 您的 LUKS 凭据，本地存储 |
-| 克隆/暂存数据 | 可能跨境或脱离您的控制 | 同一机器上的 CoW，同一管辖区 |
-
-## 托管服务：区域数据驻留
-
-对于托管版 Rediacc 服务（非自托管）的用户，数据驻留通过区域基础设施实现。共提供三个区域：欧盟、北美东部和亚太地区。每个区域运行独立的数据库和存储，区域之间不存在数据流动。只有 EU 配置存储受有保证的司法管辖区约束（Cloudflare R2 的 EU 司法管辖限制）；数据库的位置以及 US 和亚太地区的存储使用 Cloudflare 位置提示，属于尽力而为。事务性邮件通过 AWS SES 发送；欧盟和美国使用专用区域端点，亚太地区使用欧盟端点（eu-central-1）。完整技术细节请参阅[数据区域](/zh/docs/data-regions)。
+- [合规概览](/zh/docs/legal-overview)
+- [数据区域](/zh/docs/data-regions)
+- [GDPR 合规](/zh/docs/legal-gdpr)

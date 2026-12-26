@@ -1,5 +1,6 @@
 import type { Command } from 'commander';
 import { t } from '../../i18n/index.js';
+import { confirmLicenseContact } from '../../services/account/license-contact.js';
 import { createCloudMachine, destroyCloudMachine } from '../../services/tofu/index.js';
 import { handleError } from '../../utils/errors.js';
 
@@ -48,6 +49,7 @@ export function registerCloudCommands(machine: Command, _program: Command): void
   // machine provision
   machine
     .command('provision')
+    .summary(t('commands.machine.provision.descriptionShort'))
     .description(t('commands.machine.provision.description'))
     .argument('<name>', t('options.name'))
     .requiredOption('--provider <name>', t('commands.machine.provision.optionProvider'))
@@ -60,6 +62,7 @@ export function registerCloudCommands(machine: Command, _program: Command): void
     .option('--debug', t('options.debug'))
     .action(async (name: string, options) => {
       try {
+        await confirmLicenseContact();
         await createCloudMachine(name, options.provider, {
           region: options.region,
           instanceType: options.type,
@@ -78,6 +81,7 @@ export function registerCloudCommands(machine: Command, _program: Command): void
   // machine deprovision
   machine
     .command('deprovision')
+    .summary(t('commands.machine.deprovision.descriptionShort'))
     .description(t('commands.machine.deprovision.description'))
     .argument('<name>', t('options.name'))
     .option('--force', t('commands.machine.deprovision.optionForce'))
@@ -88,15 +92,8 @@ export function registerCloudCommands(machine: Command, _program: Command): void
         // Read before the machine leaves the config: afterwards its repos still name it, and nothing else can.
         const repoKeys = await reposOn(name);
         if (!options.force) {
-          const { createInterface } = await import('node:readline');
-          const rl = createInterface({ input: process.stdin, output: process.stdout });
-          const answer = await new Promise<string>((resolve) => {
-            rl.question(`${t('commands.machine.deprovision.confirm', { name })} (y/N) `, resolve);
-          });
-          rl.close();
-          if (answer.toLowerCase() !== 'y') {
-            return;
-          }
+          const { askConfirm } = await import('../../utils/prompt.js');
+          if (!(await askConfirm(t('commands.machine.deprovision.confirm', { name })))) return;
         }
 
         await destroyCloudMachine(name, {

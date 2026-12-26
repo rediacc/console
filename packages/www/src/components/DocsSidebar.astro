@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import type { Language } from '../i18n/types';
 import { createTranslator } from '../i18n/utils';
+import { helpPagesOf } from '../utils/help-pages';
 import { getBaseSlug } from '../utils/slug';
 import { makeCategoryLabel, makeSubcategoryLabel, subcategoriesFor } from '../utils/docs-categories';
 import '../styles/sidebar-shared.css';
@@ -16,8 +17,7 @@ const { currentLang, currentUrl, visibleCategory } = Astro.props as Props;
 
 // Fetch all docs for navigation
 const allDocs = await getCollection('docs');
-const docs = allDocs
-  .filter((doc) => doc.data.language === currentLang)
+const docs = helpPagesOf(currentLang, allDocs)
   .sort((a, b) => {
     const categorySort = (a.data.category || 'other').localeCompare(
       b.data.category || 'other'
@@ -296,7 +296,7 @@ const categoryStates = visibleCategories.map(category => {
     text-transform: uppercase;
     letter-spacing: var(--tracking-wide);
     cursor: pointer;
-    text-align: left;
+    text-align: start;
     font-family: inherit;
   }
 

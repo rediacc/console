@@ -20,12 +20,9 @@ import {
 import { DEFAULT_DATASTORE } from '../services/account/license-machine.js';
 import { type LicenceRow, licenceRows } from '../services/account/license-retire.js';
 import type { RemoteRepoLicenseScanEntry } from '../services/account/license-types.js';
-import {
-  getSubscriptionScopeMismatch,
-  getSubscriptionServerUrl,
-  getSubscriptionTokenState,
-  type SubscriptionTokenState,
-} from '../services/account/subscription-auth.js';
+import { warnOverPlan } from '../services/account/licensed-machines.js';
+import { planName } from '../services/account/plan-name.js';
+import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { isMachineReadable } from '../services/core/output-format.js';
@@ -39,15 +36,20 @@ import {
 } from '../services/renet/renet-execution.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { withSpinner } from '../utils/spinner.js';
+import { renderPlanMachines } from './plan-machines.js';
 import {
-  outputSubscriptionScope,
   renderMachineActivationStatus,
   renderRepoBatchRefreshSummary,
 } from './subscription-output.js';
 import { executeRepoLicenseRefresh } from './subscription-repo-refresh.js';
-import { renderLicenceView, renderMachineTable } from './subscription-status-view.js';
 import { renderRepoLicenseTable } from './subscription-repo-table.js';
+import { outputSubscriptionScope } from './subscription-scope-output.js';
+import { renderLicenceView } from './subscription-status-view.js';
 import { executeTokenFreeMachineRefresh } from './subscription-token-free.js';
+import {
+  assertSubscriptionScopeMatchesConfig,
+  unreadyTokenDiagnostic,
+} from './subscription-token-guard.js';
 
 export { executeRepoLicenseRefresh };
 
@@ -55,44 +57,6 @@ export interface SubscriptionCommandContext {
   machine: Awaited<ReturnType<typeof configService.getLocalMachine>>;
   sshPrivateKey: string;
   remoteRenetPath: string;
-}
-
-type UnreadyTokenState = Exclude<SubscriptionTokenState, { kind: 'ready' }>;
-
-/**
- * Each non-ready token kind's diagnostic: prints the kind's context line and returns the kind's message. The Record is keyed by every non-ready kind, so a new SubscriptionTokenState kind fails tsc here until it has its own entry.
- */
-const UNREADY_TOKEN_DIAGNOSTICS: Record<UnreadyTokenState['kind'], () => string> = {
-  missing: () => {
-    outputService.info(
-      t('commands.subscription.status.serverWouldUse', { server: getSubscriptionServerUrl() })
-    );
-    return t('errors.subscription.notLoggedIn');
-  },
-};
-
-/**
- * The one diagnostic for a token that is not ready, which a failing verb throws and the best-effort activation section prints (review 8b3374e0.1: the status verb had bypassed it, so every non-ready kind read as "not logged in").
- * A kind with no entry is a programming error, never reported as "not logged in".
- */
-export function unreadyTokenDiagnostic(tokenState: UnreadyTokenState): string {
-  const diagnostic = Object.hasOwn(UNREADY_TOKEN_DIAGNOSTICS, tokenState.kind)
-    ? UNREADY_TOKEN_DIAGNOSTICS[tokenState.kind]
-    : undefined;
-  if (!diagnostic) {
-    throw new Error(`Unhandled subscription token state: ${JSON.stringify(tokenState)}`);
-  }
-  return diagnostic();
-}
-
-export async function assertSubscriptionScopeMatchesConfig(tokenState: {
-  teamName?: string;
-}): Promise<void> {
-  const configTeamName = await configService.getTeam();
-  const mismatch = getSubscriptionScopeMismatch(tokenState, configTeamName);
-  if (mismatch) {
-    throw new ValidationError(mismatch);
-  }
 }
 
 /**
@@ -114,7 +78,7 @@ async function resolveMachineContext(
     localConfig,
     machine,
     sshPrivateKey,
-    { skipRouterRestart: true, machineName }
+    { machineName }
   );
   return { machine, sshPrivateKey, remoteRenetPath };
 }
@@ -133,7 +97,7 @@ async function resolveSubscriptionCommandContext(
 }
 
 /**
- * `subscription status` with no `-m`: the account view. No token is a failure, not a status:
+ * `plan status` with no `-m`: the account view. No token is a failure, not a status:
  * the verb exited 0 printing "Not logged in" (empty stdout under `-o json`), so automation read
  * an absent token as a valid one, and the next `repo create` refused with tokenRequired (vm:check P4, 2026-10-15).
  */
@@ -158,7 +122,7 @@ export async function executeSubscriptionStatus(options: { all?: boolean } = {})
     outputService.print(subscriptionStatusData(status, config?.liveGuids, rows), format);
     return;
   }
-  outputRemoteStatus(status, rows, options.all === true);
+  await outputRemoteStatus(status, rows, options.all === true);
 }
 
 /** The structured form of the account view, for `-o json|yaml|csv`: the same facts the table prints. */
@@ -173,13 +137,12 @@ function subscriptionStatusData(
     team: status.teamName ?? null,
     plan: status.planCode,
     status: status.status,
-    machineSlots: status.machineSlots,
+    machines: status.machines,
     repoLicenseIssuances: status.repoLicenseIssuances,
     repoLicenses:
       recent && configGuids
         ? { ...splitRepoLicensesByConfig(recent, configGuids), scope: 'config' }
         : { ...status.repoLicenses, scope: 'account' },
-    overLimitCount: status.machineSlots.machines.filter((m) => m.overLimit).length,
     ...(rows && {
       licences: rows.map((row) => ({
         guid: row.guid,
@@ -231,7 +194,7 @@ function outputAccountLicenseCounts(
   >['repoLicenses']
 ) {
   outputService.report(
-    t('commands.subscription.status.remoteRepoLicenses', {
+    t('commands.plan.status.remoteRepoLicenses', {
       totalTrackedRepos: repoLicenses.totalTrackedRepos,
       validCount: repoLicenses.validCount,
       refreshRecommendedCount: repoLicenses.refreshRecommendedCount,
@@ -240,27 +203,25 @@ function outputAccountLicenseCounts(
   );
 }
 
-function outputRemoteStatus(
+async function outputRemoteStatus(
   status: Awaited<ReturnType<typeof fetchSubscriptionLicenseReportOrThrow>>,
   rows?: LicenceRow[],
   all = false
-) {
+): Promise<void> {
   if (!status) return;
-  outputService.report(t('commands.subscription.status.remote'));
+  outputService.report(t('commands.plan.status.remote'));
   outputSubscriptionScope({
     orgName: status.orgName,
     teamName: status.teamName,
   });
-  outputService.report(t('commands.subscription.status.remotePlan', { plan: status.planCode }));
-  outputService.report(t('commands.subscription.status.remoteStatus', { status: status.status }));
   outputService.report(
-    t('commands.subscription.status.remoteMachineActivations', {
-      active: status.machineSlots.active,
-      max: status.machineSlots.max,
+    t('commands.plan.status.remotePlan', {
+      plan: planName(status.planCode, status.pricingBasis),
     })
   );
+  outputService.report(t('commands.plan.status.remoteStatus', { status: status.status }));
   outputService.report(
-    t('commands.subscription.status.remoteRepoLicenseIssuances', {
+    t('commands.plan.status.remoteRepoLicenseIssuances', {
       used: status.repoLicenseIssuances.used,
       limit: status.repoLicenseIssuances.limit,
     })
@@ -270,22 +231,17 @@ function outputRemoteStatus(
       ? status.repoLicenseIssuances.used / status.repoLicenseIssuances.limit
       : 0;
   if (issuanceUsage >= 1) {
-    outputService.warn(t('commands.subscription.status.issuanceLimitReached'));
+    outputService.warn(t('commands.plan.status.issuanceLimitReached'));
   } else if (issuanceUsage >= 0.95) {
-    outputService.warn(t('commands.subscription.status.issuanceUsageHigh95'));
+    outputService.warn(t('commands.plan.status.issuanceUsageHigh95'));
   } else if (issuanceUsage >= 0.8) {
-    outputService.warn(t('commands.subscription.status.issuanceUsageHigh80'));
+    outputService.warn(t('commands.plan.status.issuanceUsageHigh80'));
   }
   if (rows) renderLicenceView(rows, all);
   else outputAccountLicenseCounts(status.repoLicenses);
-  renderMachineTable(status.machineSlots.machines);
-
-  // Soft-claim (design decision 2): a renewal never fails for being over the cap, it just flags the row. Nothing else would tell the operator that the fleet has outgrown its plan until the next NEW repository is refused, so the count is called out rather than left to be spotted row by row.
-  const overLimitCount = status.machineSlots.machines.filter((m) => m.overLimit).length;
-  if (overLimitCount > 0) {
-    outputService.warn(
-      t('commands.subscription.status.overLimitSummary', { count: overLimitCount })
-    );
+  await renderPlanMachines(status.machines);
+  if (status.machines.overSince !== null) {
+    warnOverPlan(status.machines);
   }
 }
 
@@ -312,7 +268,7 @@ async function renderActivationSection(
     );
     renderMachineActivationStatus(machineName, activation);
   } catch {
-    outputService.warn(t('commands.subscription.status.parseFailed'));
+    outputService.warn(t('commands.plan.status.parseFailed'));
   }
 }
 
@@ -340,14 +296,14 @@ function licenseJobFailure(
 }
 
 /**
- * `subscription status -m <machine>`: one `license-status` job on the machine. The activation section and the
+ * `plan status -m <machine>`: one `license-status` job on the machine. The activation section and the
  * per-repo license table are its `renderSubscriptionStatus` step, so a ticket handed back early prints nothing
  * half-done. The step is best-effort for the activation part, as the section always was.
  */
 export async function executeMachineStatus(machineName: string): Promise<void> {
   const machine = await configService.getLocalMachine(machineName);
   const outcome = await runCommandJob(
-    'subscription status',
+    'plan status',
     {
       functionName: 'license-status',
       machineName,
@@ -415,7 +371,7 @@ function runRepoBatchRefresh(
   adoptOrigin: boolean
 ): Promise<RepoBatchRefreshResult> {
   return withSpinner(
-    t('commands.subscription.refresh.repos.refreshing'),
+    t('commands.plan.refresh.repos.refreshing'),
     () =>
       refreshRepoLicensesBatch(
         machineName,
@@ -427,12 +383,12 @@ function runRepoBatchRefresh(
         scanned,
         { adoptOrigin }
       ),
-    t('commands.subscription.refresh.repos.refreshed')
+    t('commands.plan.refresh.repos.refreshed')
   );
 }
 
 /**
- * `subscription refresh`, routed by its flags: none = account, -m = machine, --repo = one repo. `--adopt-origin` moves a
+ * `plan refresh`, routed by its flags: none = account, -m = machine, --repo = one repo. `--adopt-origin` moves a
  * machine's licences in one batch (-m) or reissues one repo's (--repo); a plain refresh refuses a foreign origin either way.
  */
 export async function executeSubscriptionRefresh(options: {
@@ -441,11 +397,11 @@ export async function executeSubscriptionRefresh(options: {
   adoptOrigin?: boolean;
 }): Promise<void> {
   if (options.machine && options.repo) {
-    throw new ValidationError(t('commands.subscription.refresh.targetExclusive'));
+    throw new ValidationError(t('commands.plan.refresh.targetExclusive'));
   }
   const adoptOrigin = options.adoptOrigin === true;
   if (adoptOrigin && !options.machine && !options.repo) {
-    throw new ValidationError(t('commands.subscription.refresh.adoptOriginNeedsTarget'));
+    throw new ValidationError(t('commands.plan.refresh.adoptOriginNeedsTarget'));
   }
   if (options.repo) {
     // --repo derives its own machine from the ref, so it never needs -m.
@@ -459,7 +415,7 @@ export async function executeSubscriptionRefresh(options: {
   await executeAccountRefresh();
 }
 
-/** `subscription refresh` with no flags: re-read the account state from the server. */
+/** `plan refresh` with no flags: re-read the account state from the server. */
 export async function executeAccountRefresh(): Promise<void> {
   const tokenState = getSubscriptionTokenState();
   if (tokenState.kind !== 'ready') {
@@ -468,18 +424,18 @@ export async function executeAccountRefresh(): Promise<void> {
   await assertSubscriptionScopeMatchesConfig(tokenState.token);
 
   const status = await withSpinner(
-    t('commands.subscription.refresh.account.refreshing'),
+    t('commands.plan.refresh.account.refreshing'),
     () => fetchSubscriptionLicenseReportOrThrow(),
-    t('commands.subscription.refresh.account.refreshed')
+    t('commands.plan.refresh.account.refreshed')
   );
   if (!status) {
-    throw new ValidationError(t('commands.subscription.refresh.account.failed'));
+    throw new ValidationError(t('commands.plan.refresh.account.failed'));
   }
-  outputRemoteStatus(status);
+  await outputRemoteStatus(status);
 }
 
 /**
- * `subscription refresh -m <machine>`: reissue every repo license on the machine. The token gate and the renet upload
+ * `plan refresh -m <machine>`: reissue every repo license on the machine. The token gate and the renet upload
  * come first, outside the job. The machine read is one `license-scan` job; the account call and the license writes are
  * its `renderSubscriptionRefresh` step, so a ticket handed back early issues nothing.
  */
@@ -492,14 +448,14 @@ export async function executeMachineRefresh(
   if (getSubscriptionTokenState().kind === 'missing') {
     // That renewal goes to each blob's own renewalUrl, so it can never move a licence to this config's server.
     if (adoptOrigin) {
-      throw new ValidationError(t('commands.subscription.refresh.adoptOriginNeedsLogin'));
+      throw new ValidationError(t('commands.plan.refresh.adoptOriginNeedsLogin'));
     }
     await executeTokenFreeMachineRefresh(await resolveMachineContext(machineName, 'provision'));
     return;
   }
   const context = await resolveSubscriptionCommandContext(machineName);
   const outcome = await runCommandJob(
-    'subscription refresh',
+    'plan refresh',
     {
       functionName: 'license-scan',
       machineName,
@@ -527,6 +483,6 @@ bindStepHandler('renderSubscriptionRefresh', async ({ machine, output, params })
     parseJsonArray<RemoteRepoLicenseScanEntry>('license-scan', output),
     params.adoptOrigin === true
   );
-  outputService.success(t('commands.subscription.refresh.success'));
+  outputService.success(t('commands.plan.refresh.success'));
   renderRepoBatchRefreshSummary(batchSummary);
 });

@@ -1,0 +1,58 @@
+---
+title: "Nasazení první aplikace"
+description: "Spusťte kontejnerizovanou aplikaci z vestavěné šablony pomocí `rdc repo up`."
+category: "Tutorials"
+tags:
+  - getting-started
+  - containers
+subcategory: essentials
+order: 5
+language: cs
+sourceHash: "2742ef87fc64bef1"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: Nasazení první aplikace](/assets/tutorials/tutorial-deploy-app.cast)
+
+# Nasazení první aplikace
+
+Máte prázdný repozitář. `rdc` obsahuje vestavěné šablony, takže skutečné aplikace rozběhnete, aniž byste psali `docker-compose` od nuly. Vyberte šablonu, použijte ji a spusťte.
+
+## Vybrat, použít, spustit
+
+![Vyberte šablonu, použijte ji a spusťte](/img/tutorials/tutorial-deploy-app/slide-1.svg)
+
+## Krok 1: Výběr
+
+<TutorialStep number={1} />
+
+Najdete tu hotové sestavy pro běžné aplikace: Postgres, Redis, webové servery a další.
+
+## Krok 2: Použití
+
+<TutorialStep number={2} />
+
+Hotovo. Soubory šablony se zkopírovaly do repozitáře.
+
+## Krok 3: Co přibylo
+
+<TutorialStep number={3} />
+
+Dva soubory: `docker-compose.yml` popisuje kontejnery a `Rediaccfile` určuje, co se stane při spuštění a zastavení aplikace (její hooky životního cyklu `up` a `down`). `2>/dev/null` skryje logy o připojování, takže se zobrazí jen výpis souborů.
+
+## Krok 4: Spuštění
+
+<TutorialStep number={4} />
+
+CLI spustí kontejnery, připojí šifrovaný svazek a zapojí izolovaného démona Dockeru pro tento repozitář. (Už jste přes VS Code uvnitř sandboxu repozitáře? Stejný výsledek přímo v sandboxu dá `renet dev up`.)
+
+## Krok 5: Ověření
+
+<TutorialStep number={5} />
+
+`docker ps` tady vypíše jen kontejnery tohoto repozitáře. Ostatní repozitáře na stejném serveru mají samostatné démony Dockeru: jejich kontejnery odsud vůbec nejsou vidět. O tuto izolaci jde: testujte volně, aniž byste se dotkli sousedních služeb.
+
+---
+
+Dále: [Práce s repozitářem](/cs/docs/tutorial-work-with-repo).

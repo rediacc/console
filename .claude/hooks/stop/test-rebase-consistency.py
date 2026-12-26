@@ -357,8 +357,8 @@ def run() -> int:
         merged_verdicts = {"agent-r": {".": RB.behind_base(lease_r, head_r, p1, "main")}}
         text = RB.behind_block(merged_verdicts, True)
         control(
-            "RB2: after the merge a behind lease's block names /branch-rebase and the RB4 proof commands",
-            "/branch-rebase main" in text
+            "RB2: after the merge a behind lease's block names /r-rebase and the RB4 proof commands",
+            "/r-rebase main" in text
             and "--git rebase-proof" in text
             and "wl_review.py --check" in text
             and "agent-r" in text,

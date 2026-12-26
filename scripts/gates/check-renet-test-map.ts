@@ -476,7 +476,12 @@ function writeReceipt(r: Receipt): string {
 // --------------------------------------------------------------------------- git
 
 function git(cwd: string, args: string[], env?: NodeJS.ProcessEnv): string | undefined {
-  const r = spawnSync('git', args, { cwd, encoding: 'utf-8', env: env ?? process.env });
+  const r = spawnSync('git', args, {
+    cwd,
+    encoding: 'utf-8',
+    env: env ?? process.env,
+    maxBuffer: 256 * 1024 * 1024,
+  });
   return r.status === 0 ? r.stdout.trim() : undefined;
 }
 

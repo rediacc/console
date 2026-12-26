@@ -6,7 +6,7 @@
  * ONE PASS, NO BUDGET (agent/plans/PLAN-prepush-full-cpu.md part 2, operator ruling 2026-10-05). A 90 s p90 wall budget used to admit touched slow gates cheapest first and drop the rest as `budget` or `unpriced`, which made every pre-push two scheduler passes: the lane, then a `--only` run of each drop. The drops are gone; every touched slow gate is admitted, and the cores scheduler starts the long ones at t=0 so the fast gates fill around them.
  *
  * WHAT "TOUCHED" MEANS, in the inclusive direction on purpose (a false touch costs a gate's run; a missed one is a deferral nobody sees):
- *   1. any declared `paths` glob matches a changed file;
+ *   1. any declared `paths` glob matches a changed file, or a changed file lies inside GLOBAL_INPUTS (input-hash.ts hashes those into every scoped gate, so a scoped gate, `lists`/`names` ones included, is touched by them; a whole-tree gate is left to rule 4). Under `ownGlobal` (`--narrow`) a runner file (`RUNNER_OWN_GLOBS`) is no such input: it touches the gates whose own paths or leaves reach it, the `RUNNER_MECHANISM_GATES`, and for a lock change the gates whose rows moved (finding #90ddbb41);
  *   2. a `leaves` entry that is a repo file changed, or any file it imports, followed transitively (TS/JS relative specifiers, Python `rediacc_ci.*` and relative imports). Command leaves (`tsc`, `biome`, `knip`) name no file and add nothing;
  *   3. package.json changed AND the gate's npm script text differs from the base, following `npm run <x>` references, which is how parity resolves a `run` to its leaves;
  *   1b. NAME-SHAPED INPUTS (PLAN-ciquick-cpu W2.4, input-hash.ts): a changed file lies anywhere under a `lists` directory ('' is the root), or matches a `names` glob, or the gate declares `refs` and the change set is not empty. The change set is a list of paths with no add/edit split, and a file deeper than a listed directory may sit in a NEW child directory, so any path under it counts: an edit is a false touch, a missed added child would be a deferral nobody sees;
@@ -20,6 +20,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { GLOBAL_INPUTS, lockfileReachedBy } from './input-hash';
 
 export interface SlowCandidate {
   readonly id: string;
@@ -101,6 +102,22 @@ function resolvePy(root: string, fromFile: string, mod: string): string[] {
   return out;
 }
 
+/** The repo files a TS module's source `text` imports directly through a relative specifier (one hop, `import type` included: a static over-approximation of what tsx loads), resolved against the tree at `root`. Empty for any other file kind. */
+export function tsImportsOfText(root: string, file: string, text: string): string[] {
+  if (!/\.(m|c)?[jt]sx?$/.test(file)) return [];
+  const specs = [
+    ...text.matchAll(/(?:import|export)\s[^'"`;]*?from\s*['"](\.{1,2}\/[^'"]+)['"]/g),
+    ...text.matchAll(/(?:import|require)\s*\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g),
+    ...text.matchAll(/^\s*import\s+['"](\.{1,2}\/[^'"]+)['"]/gm),
+  ].map((m) => m[1]);
+  const out = new Set<string>();
+  for (const sp of specs) {
+    const hit = resolveTs(root, file, sp);
+    if (hit !== undefined) out.add(hit);
+  }
+  return [...out];
+}
+
 /**
  * The repo files a gate's file leaves reach through imports, leaves included. Bounded by `cap` so a pathological graph cannot stall the lane; hitting the cap is reported by the caller as a touch on the leaf itself, which is the inclusive answer.
  */
@@ -159,6 +176,54 @@ export function leafClosure(
   return { files, capped: false };
 }
 
+/** The GLOBAL_INPUTS a narrow reading scopes to the gates that declare them (`ownGlobal`): the runner's own sources and its lock. The root lockfiles, the toolchain pin and pyproject.toml stay wide, since a dependency or toolchain bump can move what any gate does. */
+export const RUNNER_OWN_GLOBS: readonly string[] = ['scripts/ci-runner/**'];
+/** The gates lock, whose rows a narrow reading diffs (`lockRowsChanged`). */
+export const LOCK_FILE = 'scripts/ci-runner/gates.lock.json';
+/** The gates that judge how gates are selected and run, selected by any runner change under `ownGlobal`: the runner's selftests, the gate contract, and gen-gates (the lock against the manifest, and check-ci-parity). */
+export const RUNNER_MECHANISM_GATES: readonly string[] = [
+  'check:ci-runner-selftest',
+  'check:ci-gate-contract',
+  'check:ci-gen-gates',
+];
+
+/** The gate ids whose rows differ between two texts of gates.lock.json: changed, added or removed, in first-seen order (after, then the removed ones). Undefined when either side is missing, unparseable or not an array of rows, which the caller reads as "every scoped gate" and says so. */
+export function lockRowsChanged(
+  before: string | undefined,
+  after: string | undefined
+): string[] | undefined {
+  const rows = (text: string | undefined): Map<string, string> | undefined => {
+    if (text === undefined) return undefined;
+    let doc: unknown;
+    try {
+      doc = JSON.parse(text);
+    } catch {
+      return undefined;
+    }
+    if (!Array.isArray(doc)) return undefined;
+    const out = new Map<string, string>();
+    for (const row of doc) {
+      const id = (row as { id?: unknown } | null)?.id;
+      if (typeof id !== 'string') return undefined;
+      out.set(id, JSON.stringify(row));
+    }
+    return out;
+  };
+  const a = rows(before);
+  const b = rows(after);
+  if (a === undefined || b === undefined) return undefined;
+  const ids = [...b.keys()].filter((id) => a.get(id) !== b.get(id));
+  for (const id of a.keys()) if (!b.has(id)) ids.push(id);
+  return ids;
+}
+
+/** The own scope of GLOBAL_INPUTS (finding #90ddbb41): a changed file matching `globs` selects only the gates whose own paths or leaves reach it, the `mechanism` gates, and, when the lock changed, the gates `lockRows` names (every scoped gate when `lockRows` is undefined). */
+export interface OwnGlobal {
+  readonly globs: readonly string[];
+  readonly mechanism: readonly string[];
+  readonly lockRows: readonly string[] | undefined;
+}
+
 export interface TouchInputs {
   readonly root: string;
   readonly changed: readonly string[];
@@ -168,6 +233,8 @@ export interface TouchInputs {
   readonly scriptsBase: Readonly<Record<string, string>> | undefined;
   /** Rule 4, the whole-tree fail-open: a gate with no `paths` is touched by any change. Default true (the `--quick` lane must not drop a gate it cannot place); `--narrow` passes false, since it would otherwise select every path-less gate on any edit. */
   readonly failOpen?: boolean;
+  /** The own scope of GLOBAL_INPUTS (`OwnGlobal`): `--narrow` passes it, so a runner file runs the gates that declare it and the mechanism gates rather than every scoped gate. Absent (the `--quick` lane), every GLOBAL_INPUTS file touches every scoped gate, as the input hash does. */
+  readonly ownGlobal?: OwnGlobal;
 }
 
 /** The first changed file a candidate's `lists`, `names` or `refs` reaches, with the reason, or undefined (rule 1b). */
@@ -208,6 +275,54 @@ export function touchedSlow(candidates: readonly SlowCandidate[], input: TouchIn
       const hit = input.changed.find((f) => input.matches(f, c.paths ?? []));
       if (hit !== undefined) {
         touches.push({ id: c.id, why: `${hit} matches its paths` });
+        continue;
+      }
+    }
+    const own = input.ownGlobal;
+    const ownHit =
+      own === undefined ? undefined : input.changed.find((f) => input.matches(f, own.globs));
+    if (own !== undefined && ownHit !== undefined) {
+      if (own.mechanism.includes(c.id)) {
+        touches.push({
+          id: c.id,
+          why: `${ownHit} is a runner file, and this gate judges how gates are selected and run`,
+        });
+        continue;
+      }
+      if (
+        changed.has(LOCK_FILE) &&
+        (own.lockRows === undefined ? !readsWholeTree(c) : own.lockRows.includes(c.id))
+      ) {
+        touches.push({
+          id: c.id,
+          why:
+            own.lockRows === undefined
+              ? `${LOCK_FILE} changed and its rows could not be compared with the base, so every scoped gate counts (the wide fallback)`
+              : `its row in ${LOCK_FILE} changed`,
+        });
+        continue;
+      }
+    }
+    if (!readsWholeTree(c)) {
+      // Under `ownGlobal` a file its globs match is no wide input: it reached this gate above, or reaches it through the gate's own paths or leaves.
+      const globalHit = input.changed.find(
+        (f) =>
+          input.matches(f, GLOBAL_INPUTS) && !(own !== undefined && input.matches(f, own.globs))
+      );
+      if (globalHit !== undefined) {
+        touches.push({
+          id: c.id,
+          why: `${globalHit} is a GLOBAL_INPUTS file every scoped gate hashes`,
+        });
+        continue;
+      }
+      // K8: a nested workspace lockfile is hashed into the gates whose paths or leaves reach its directory (input-hash.ts lockfileReachedBy), so a change to it touches exactly those.
+      const lockHit = input.changed.find((f) => lockfileReachedBy(f, c.paths ?? [], c.leaves));
+      if (lockHit !== undefined) {
+        touches.push({
+          id: c.id,
+          why: `${lockHit} is a workspace lockfile its paths or leaves reach`,
+        });
         continue;
       }
     }
@@ -420,6 +535,117 @@ export function quickSelectSelftest(
       'a change to a Python module a leaf imports must select it'
     );
     check(pick(['docs/a.md']).join() === 'slow:paths', 'a declared paths glob must still select');
+    // RULE 1, GLOBAL_INPUTS: input-hash.ts hashes them into every scoped gate, so a change inside them touches every scoped gate (the twin of select.ts globalTouched, review 9a666914.1).
+    const globalPick = pick(['scripts/ci-runner/manifest.ts']);
+    check(
+      ['slow:touched', 'slow:untouched', 'slow:paths', 'slow:py'].every((id) =>
+        globalPick.includes(id)
+      ),
+      `a change inside GLOBAL_INPUTS must select every path-scoped slow gate, got ${globalPick.join(',')}`
+    );
+    const globalNamed = touchedSlow(
+      [{ id: 'slow:listed', run: 'npm run slow:listed', lists: ['cfg'], leaves: [] }],
+      {
+        root,
+        changed: ['uv.lock'],
+        matches,
+        scriptsNow: scripts,
+        scriptsBase: scripts,
+        failOpen: false,
+      }
+    );
+    // K8 (review 6f1df5d5.2): a nested workspace lockfile touches exactly the gates whose paths or leaves reach its directory.
+    check(
+      pick(['g/package-lock.json']).join() === 'slow:touched,slow:untouched' &&
+        pick(['other/package-lock.json']).join() === 'slow:untouched',
+      'a nested lockfile must select the gates whose leaf files (g/) or paths (other/) reach its directory, and only those'
+    );
+    check(
+      pick(['zz/package-lock.json']).length === 0,
+      'CONTROL: a nested lockfile no paths glob and no leaf reaches selects no path-scoped slow gate'
+    );
+    check(
+      globalNamed.length === 1,
+      'a change inside GLOBAL_INPUTS must select a lists-scoped gate with no paths, under --narrow too'
+    );
+    // THE OWN SCOPE (`ownGlobal`, what --narrow passes, finding #90ddbb41): a runner file counts only for the gates that declare it, plus the mechanism gates; a lock change adds the gates whose rows moved.
+    const runnerCands: SlowCandidate[] = [
+      ...cands,
+      {
+        id: 'slow:declares',
+        run: 'npm run slow:declares',
+        paths: ['scripts/ci-runner/**'],
+        leaves: [],
+      },
+      { id: 'slow:mech', run: 'npm run slow:mech', leaves: [] },
+    ];
+    const ownPick = (changed: string[], lockRows?: readonly string[]): string[] =>
+      touchedSlow(runnerCands, {
+        root,
+        changed,
+        matches,
+        scriptsNow: scripts,
+        scriptsBase: scripts,
+        failOpen: false,
+        ownGlobal: { globs: RUNNER_OWN_GLOBS, mechanism: ['slow:mech'], lockRows },
+      }).map((t) => t.id);
+    check(
+      ownPick(['scripts/ci-runner/trace-ledger.ts']).join() === 'slow:declares,slow:mech',
+      `under ownGlobal a runner file must select only the gates that declare it and the mechanism gates, got ${ownPick(['scripts/ci-runner/trace-ledger.ts']).join(',')}`
+    );
+    check(
+      ownPick([LOCK_FILE], ['slow:paths']).join() === 'slow:paths,slow:declares,slow:mech',
+      `under ownGlobal a lock change must add exactly the gates whose rows moved, got ${ownPick([LOCK_FILE], ['slow:paths']).join(',')}`
+    );
+    const blindLock = ownPick([LOCK_FILE], undefined);
+    check(
+      [
+        'slow:touched',
+        'slow:untouched',
+        'slow:paths',
+        'slow:py',
+        'slow:declares',
+        'slow:mech',
+      ].every((id) => blindLock.includes(id)),
+      `CONTROL: a lock change whose rows cannot be compared must fall back to every scoped gate, got ${blindLock.join(',')}`
+    );
+    check(
+      ownPick(['uv.lock']).join() ===
+        'slow:touched,slow:untouched,slow:paths,slow:py,slow:declares',
+      `CONTROL: a root lockfile stays a wide input under ownGlobal (a dependency can move any gate), got ${ownPick(['uv.lock']).join(',')}`
+    );
+    check(
+      ownPick(['g/touched.ts']).join() === 'slow:touched',
+      'CONTROL: under ownGlobal a gate leaf change still selects its gate, and nothing runner-shaped'
+    );
+    check(
+      ownPick(['docs/a.md']).join() === 'slow:paths',
+      'CONTROL: under ownGlobal a docs change selects only its paths gate'
+    );
+    check(
+      lockRowsChanged(
+        JSON.stringify([{ id: 'a', paths: ['x'] }, { id: 'b' }, { id: 'c' }]),
+        JSON.stringify([{ id: 'a', paths: ['y'] }, { id: 'b' }, { id: 'd' }])
+      )?.join() === 'a,d,c',
+      'lockRowsChanged must name a changed row, a removed row and an added row, and no unchanged one'
+    );
+    check(
+      lockRowsChanged(undefined, '[]') === undefined &&
+        lockRowsChanged('[]', '{ nope') === undefined &&
+        lockRowsChanged('{}', '[]') === undefined,
+      'CONTROL: an unreadable or non-array lock side gives undefined (the wide fallback), never an empty diff'
+    );
+    check(
+      touchedSlow([corpus], {
+        root,
+        changed: ['uv.lock'],
+        matches,
+        scriptsNow: scripts,
+        scriptsBase: scripts,
+        failOpen: false,
+      }).length === 0,
+      'CONTROL: under failOpen false a whole-tree gate is not selected by a GLOBAL_INPUTS change (it is no scoped gate)'
+    );
     // The npm script half, both directions.
     check(
       pick(['package.json'], matches, { ...scripts, inner: 'c-old' }).join() === 'slow:untouched',

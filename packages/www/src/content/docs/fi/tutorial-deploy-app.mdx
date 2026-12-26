@@ -1,0 +1,58 @@
+---
+title: "Ensimmäisen sovelluksen käyttöönotto"
+description: "Käynnistä konttisovellus valmiista mallipohjasta komennolla `rdc repo up`."
+category: "Tutorials"
+tags:
+  - getting-started
+  - containers
+subcategory: essentials
+order: 5
+language: fi
+sourceHash: "2742ef87fc64bef1"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Opetusohjelma: ensimmäisen sovelluksen käyttöönotto](/assets/tutorials/tutorial-deploy-app.cast)
+
+# Ensimmäisen sovelluksen käyttöönotto
+
+Sinulla on tyhjä säilö. `rdc` sisältää valmiita mallipohjia, joten voit käynnistää oikeita sovelluksia kirjoittamatta `docker-compose`-tiedostoa alusta. Valitse mallipohja, ota se käyttöön ja käynnistä sovellus.
+
+## Valitse, ota käyttöön, käynnistä
+
+![Valitse mallipohja, ota se käyttöön ja käynnistä sovellus](/img/tutorials/tutorial-deploy-app/slide-1.svg)
+
+## Vaihe 1: Valitse
+
+<TutorialStep number={1} />
+
+Tarjolla on valmiita kokoonpanoja tavallisille sovelluksille: Postgres, Redis, verkkopalvelimet ja muuta.
+
+## Vaihe 2: Ota käyttöön
+
+<TutorialStep number={2} />
+
+Valmis. Tämä kopioi mallipohjan tiedostot säilöön.
+
+## Vaihe 3: Katso, mitä säilöön tuli
+
+<TutorialStep number={3} />
+
+Kaksi tiedostoa: `docker-compose.yml` kuvaa kontit, ja `Rediaccfile` määrittää, mitä tapahtuu, kun sovellus käynnistyy ja pysähtyy (sen `up`- ja `down`-elinkaarikoukut). `2>/dev/null` piilottaa yhteyslokit, joten vain tiedostoluettelo näkyy.
+
+## Vaihe 4: Käynnistä
+
+<TutorialStep number={4} />
+
+CLI käynnistää kontit, liittää salatun taltion ja ottaa säilölle käyttöön eristetyn Docker-daemonin. (Oletko jo säilön hiekkalaatikossa VS Coden kautta? `renet dev up` on vastaava vaihtoehto hiekkalaatikon sisällä.)
+
+## Vaihe 5: Tarkista
+
+<TutorialStep number={5} />
+
+`docker ps` luettelee täällä vain tämän säilön kontit. Saman palvelimen muut säilöt ajavat erillisiä Docker-daemoneita: niiden kontit eivät näy lainkaan tästä säilöstä. Juuri tämä eristys on tarkoitus: testaa vapaasti koskematta viereisiin palveluihin.
+
+---
+
+Seuraavaksi: [Työskentely säilön kanssa](/fi/docs/tutorial-work-with-repo).

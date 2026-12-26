@@ -1,0 +1,4 @@
+{
+  "_comment": "check:ci-health-coverage (.ci/scripts/quality/check_health_coverage.py) exemptions: a region or verify script that may lack a probe on a route behind the account middleware, each with its BLOCKER reason. SHRINK-ONLY: every run prints each entry, an entry whose gap is closed reds as STALE, and --drain removes only stale entries. Never add an entry to get past the gate; add the probe.",
+  "exemptions": []
+}

@@ -13,6 +13,7 @@ import pathlib
 import re
 import subprocess
 import sys
+from typing import Any
 
 import pytest
 
@@ -52,7 +53,7 @@ DISPATCH_RE = re.compile(r"rediacc_hooks/dispatch\.py\"?\s+--chain\s+([a-z-]+)")
 
 def block_commands(block):
     """One block's commands as they really run, with any collapsed entry expanded."""
-    out = []
+    out: list[Any] = []
     for hook in block.get("hooks", []) or []:
         out.extend(m["command"] for m in lifecycle.expand(hook.get("command", "")))
     return out
@@ -157,7 +158,7 @@ def test_chain_order_is_unique_per_chain():
     """
     collisions = []
     for chain in guards.CHAINS:
-        seen = {}
+        seen: dict[Any, Any] = {}
         for module in guards.by_chain(chain):
             if module.ORDER in seen:
                 collisions.append(

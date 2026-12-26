@@ -7,7 +7,7 @@
     "intro": "Adding Your First Server",
     "two-tool-architecture": "How Rediacc connects to your server",
     "cast-step-0": "Step 1: Register the server",
-    "cast-step-1": "Step 2: Provision renet",
+    "cast-step-1": "Step 2: Install the Rediacc agent",
     "cast-step-2": "Step 3: Inspect the config file",
     "outro": "Next: Creating Your First Repository"
   },
@@ -28,7 +28,7 @@
       "text": "Next we provision the server. This installs renet and creates the encrypted datastore.",
       "afterText": "Done. Renet is installed and the datastore is ready.",
       "cardLabel": "Setup Machine",
-      "prose": "Provision the server. This installs renet and creates the encrypted datastore."
+      "prose": "Provision the server. This installs the Rediacc agent and creates the encrypted datastore."
     },
     {
       "id": "tutorial-add-server-03",

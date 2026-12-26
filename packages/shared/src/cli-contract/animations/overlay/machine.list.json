@@ -1,0 +1,52 @@
+{
+  "command": "machine list",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-machines",
+      "titleKey": "console.animations.cmd.machine-list.steps.read-machines.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machines": {
+      "from": "output",
+      "path": "name",
+      "required": true
+    },
+    "address": {
+      "from": "output",
+      "path": "ip"
+    },
+    "datastore": {
+      "from": "output",
+      "path": "datastore"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.machine-list.badge.listed",
+      "summaryKey": "console.animations.cmd.machine-list.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.machine-list.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Reads the config's machine list only: no step events, no machine contact. The result is the table."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/machine/register.ts:316",
+      "packages/cli/src/commands/machine/register.ts:327",
+      "packages/cli/src/commands/machine/register.ts:345"
+    ]
+  }
+}

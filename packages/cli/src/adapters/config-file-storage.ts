@@ -5,76 +5,63 @@ import { basename, join } from 'node:path';
 import {
   createEmptyRdcConfig,
   hasRemoteConfig,
+  isSealed,
   type MigrationContext,
   parseConfig,
   type RdcConfig,
   RdcConfigSchema,
   runMigrations,
+  SEAL_KEYRING_ID,
   stringifyConfig,
+  usesKeyring,
+  usesMasterPassword,
 } from '@rediacc/shared/config-schema';
 import { getConfigDir } from '@rediacc/shared/paths';
 import lockfile from 'proper-lockfile';
 import { getSubscriptionTokenFile } from '../services/account/subscription-auth.js';
-import { currentRequestConfig, type RequestConfigScope } from '../services/core/request-context.js';
+import { uncut } from '../services/core/closed-output.js';
+import { replaySavedEdit } from '../services/core/config-delta.js';
+import { currentRequestConfig } from '../services/core/request-context.js';
+import { parseJsonText } from '../utils/json-text.js';
 import {
   decryptConfigFields,
+  discardSealedFields,
   encryptConfigFields,
   injectEncryptedStubs,
 } from './config-field-crypto.js';
+import {
+  createBackup,
+  ensureConfigFile,
+  ensureDirectory,
+  readBackupInfo,
+  removeIfPresent,
+  writeBackup,
+} from './config-file-backup.js';
+import {
+  encryptionOfText,
+  hasLegacyBlobs,
+  hasUnopenedBlobs,
+  isReservedFile,
+  refuseInRequestScope,
+  sealIdentity,
+  sealUpgrade,
+  upgradeVerifier,
+  writeScoped,
+} from './config-file-ops.js';
+import { dropKey, mintKey, SealKeyLostError } from './config-seal-key.js';
 import { nodeCryptoProvider } from './crypto.js';
+
+export { resetFileStoreRefusalNotice } from './config-file-ops.js';
 
 const CONFIG_DIR = getConfigDir();
 const DEFAULT_CONFIG_NAME = 'rediacc';
 
-/** Files in config dir that are not config files */
-const EXCLUDED_FILES = new Set(['update-state.json', 'server.json', 'api-token.json']);
-
 /**
- * True for JSON files in the config dir that are NOT rdc configs: the updater
- * state, and subscription device tokens (api-token-<config>.json, written by
- * services/subscription-auth.ts).
- *
- * `server.json` and the bare `api-token.json` are legacy artifacts from the
- * pre-universe layout; they are never configs. The CLI no longer reads or
- * writes them, but a stray file with either name would otherwise be parsed as
- * a config named `server`/`api-token`, so they stay on the exclusion list.
+ * Called when a sealed config's keyring key is lost (D7): services/config/seal-recovery.ts pulls the
+ * config from its store and re-seals it under a new key. The read or write that hit the loss runs
+ * once more after the handler returns; a second loss propagates.
  */
-function isReservedFile(fileName: string): boolean {
-  return EXCLUDED_FILES.has(fileName) || fileName.startsWith('api-token-');
-}
-
-/**
- * Refuse a file-level operation (create, delete, restore) inside a request that
- * runs against a request-scoped config: there is no file behind it to act on.
- */
-function refuseInRequestScope(what: string, name: string): void {
-  if (currentRequestConfig()) {
-    throw new Error(
-      `Cannot ${what} config "${name}" here: this command runs against the config granted for its session, not a config file.`
-    );
-  }
-}
-
-/**
- * Apply a write to a request-scoped config, in memory only. A spec write is
- * counted, so the executor can say it was not persisted.
- */
-function writeScoped(
-  scope: RequestConfigScope,
-  updater: (config: RdcConfig) => RdcConfig,
-  bumpVersion: boolean
-): RdcConfig {
-  const updated = updater(scope.config);
-  scope.config = bumpVersion ? { ...updated, version: updated.version + 1 } : updated;
-  if (bumpVersion) scope.specWrites += 1;
-  // The memoized resource view was built from the previous config.
-  scope.resourceState = undefined;
-  return scope.config;
-}
-
-function isMasterPassword(config: RdcConfig): boolean {
-  return config.encryption?.mode === 'master-password';
-}
+export type SealKeyLostHandler = (name: string, error: SealKeyLostError) => Promise<void>;
 
 /**
  * Storage adapter for per-file CLI configuration with file locking.
@@ -96,6 +83,7 @@ export type RemoteStateWriter = (
 export class ConfigFileStorage {
   private readonly cache = new Map<string, RdcConfig>();
   private remoteStateWriter: RemoteStateWriter | null = null;
+  private sealKeyLostHandler: SealKeyLostHandler | null = null;
   /**
    * Config names whose file lock the CURRENT async call chain holds. Re-entrancy is a property of
    * the call chain, not of the instance: a per-name counter on the instance made every concurrent
@@ -118,70 +106,76 @@ export class ConfigFileStorage {
   }
 
   /**
-   * Resolve the master password for encrypt/decrypt transforms. Prefers the
-   * REDIACC_MASTER_PASSWORD env, else the interactive resolver (lazy import to
-   * avoid an adapters→services module cycle at eval time).
+   * The master password of `config`, checked against its verifier (process cache, then
+   * REDIACC_MASTER_PASSWORD, then a prompt). Lazy import, to avoid an adapters-to-services module
+   * cycle at eval time.
    */
-  private async requirePassword(): Promise<string> {
-    if (process.env.REDIACC_MASTER_PASSWORD) return process.env.REDIACC_MASTER_PASSWORD;
+  private async requirePassword(config: RdcConfig): Promise<string> {
     const { requireMasterPassword } = await import('../services/core/master-password.js');
-    return requireMasterPassword();
+    return requireMasterPassword(config);
+  }
+
+  /** The password a seal transform of `config` needs, or undefined when its key has no password part. */
+  private passwordFor(config: RdcConfig): Promise<string | undefined> {
+    if (usesMasterPassword(config.encryption?.mode) || hasLegacyBlobs(config)) {
+      return this.requirePassword(config);
+    }
+    return Promise.resolve(undefined);
   }
 
   private async encryptConfig(config: RdcConfig): Promise<RdcConfig> {
-    if (!isMasterPassword(config)) return config;
-    return encryptConfigFields(config, await this.requirePassword());
+    if (!isSealed(config)) return config;
+    return encryptConfigFields(config, await this.passwordFor(config));
   }
 
   private async decryptConfig(config: RdcConfig): Promise<RdcConfig> {
-    if (!isMasterPassword(config)) return config;
-    const fields = config.encryption?.encryptedFields;
-    if (!fields || Object.keys(fields).length === 0) return config;
-    return decryptConfigFields(config, await this.requirePassword());
+    if (!isSealed(config) || !hasUnopenedBlobs(config)) return config;
+    return decryptConfigFields(config, await this.passwordFor(config));
   }
 
   /**
-   * Copy the current config file to a .bak backup.
-   * Skips silently if the source file does not exist (first-ever write).
+   * Run `operation`; when it hits a lost seal key and a handler is registered, let the handler
+   * recover (D7) and run `operation` once more. Without a handler the error propagates.
    */
-  private async createBackup(name: string): Promise<void> {
-    const configPath = this.getPath(name);
-    const backupPath = this.getBackupPath(name);
+  private async withSealRecovery<T>(name: string, operation: () => Promise<T>): Promise<T> {
     try {
-      await fs.copyFile(configPath, backupPath);
-      await fs.chmod(backupPath, 0o600);
+      return await operation();
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-        return;
-      }
-      throw error;
+      const handler = this.sealKeyLostHandler;
+      if (!(error instanceof SealKeyLostError) || !handler) throw error;
+      const recovered: Promise<void> = handler(name, error);
+      await recovered;
+      this.cache.delete(name);
+      return operation();
     }
   }
 
-  private async ensureDirectory(): Promise<void> {
-    try {
-      await fs.mkdir(this.configDir, { recursive: true, mode: 0o700 });
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
-        throw error;
-      }
-    }
+  /**
+   * Register the D7 recovery (services/config/seal-recovery.ts). When a write hit the loss, the
+   * handler runs inside that write's file lock, so its own cache write takes the lock re-entrantly.
+   */
+  setSealKeyLostHandler(handler: SealKeyLostHandler | null): void {
+    this.sealKeyLostHandler = handler;
   }
 
-  private async ensureConfigFile(name: string): Promise<void> {
-    await this.ensureDirectory();
-    const configPath = this.getPath(name);
-    try {
-      await fs.access(configPath);
-    } catch {
-      const emptyConfig = createEmptyRdcConfig();
-      try {
-        // 'wx': never truncate a file a concurrent caller created (and may already have written to) since the access check.
-        await fs.writeFile(configPath, stringifyConfig(emptyConfig), { mode: 0o600, flag: 'wx' });
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-      }
-    }
+  private createBackup(name: string): Promise<string | null> {
+    return createBackup(this.getPath(name), this.getBackupPath(name));
+  }
+
+  private ensureDirectory(): Promise<void> {
+    return ensureDirectory(this.configDir);
+  }
+
+  private ensureConfigFile(name: string): Promise<void> {
+    return ensureConfigFile(this.configDir, this.getPath(name));
+  }
+
+  /**
+   * Get metadata about a backup file.
+   * Returns null if no backup exists.
+   */
+  getBackupInfo(name: string = DEFAULT_CONFIG_NAME) {
+    return readBackupInfo(this.getBackupPath(name));
   }
 
   /**
@@ -206,7 +200,15 @@ export class ConfigFileStorage {
       return operation();
     }
 
-    // Acquire lock
+    return uncut(() => this.runLocked(name, configPath, operation));
+  }
+
+  /** Acquire the lock, run, release: never cut in between by an output nobody reads any more. */
+  private async runLocked<T>(
+    name: string,
+    configPath: string,
+    operation: () => Promise<T>
+  ): Promise<T> {
     const release = await lockfile.lock(configPath, {
       stale: 45000,
       retries: {
@@ -226,8 +228,20 @@ export class ConfigFileStorage {
   }
 
   private migrationContext(): MigrationContext {
+    // One answer per migration run: the unchecked resolver never fills the password cache, so without this every blob decrypt would prompt again.
+    let password: Promise<string> | undefined;
     return {
-      getMasterPassword: () => this.requirePassword(),
+      // A v2-era file has no v2 verifier to check against; the blob's own decrypt rejects a wrong password.
+      getMasterPassword: () => {
+        password ??= import('../services/core/master-password.js').then((mp) =>
+          mp.resolveUncheckedMasterPassword()
+        );
+        // A rejected prompt is not remembered, so a retry within the run asks again.
+        password.catch(() => {
+          password = undefined;
+        });
+        return password;
+      },
       // The v2 compound-blob unpack needs AES-GCM. The schema package is runtime-portable and carries no crypto provider, so the host injects one.
       decryptLegacyBlob: (data, password) => nodeCryptoProvider.decrypt(data, password),
     };
@@ -261,14 +275,15 @@ export class ConfigFileStorage {
   /** Migrate and strictly parse the at-rest text of a config file. */
   private async parseAtRest(
     content: string,
-    name: string
+    name: string,
+    context = `config "${name}"`
   ): Promise<{ config: RdcConfig; migrated: boolean }> {
-    const raw = JSON.parse(content) as unknown;
+    const raw = parseJsonText(content) as unknown;
     const migration = await runMigrations(raw, this.migrationContext());
     // Hydrate encrypted leaves with type-valid stubs so the strict parse of the at-rest form succeeds without prompting for the master password. Sensitive values are decrypted lazily (loadDecrypted / update), never at load.
     const hydrated = injectEncryptedStubs(migration.config as RdcConfig);
     return {
-      config: parseConfig(RdcConfigSchema, hydrated, `config "${name}"`),
+      config: parseConfig(RdcConfigSchema, hydrated, context),
       migrated: migration.migrated,
     };
   }
@@ -281,7 +296,8 @@ export class ConfigFileStorage {
       await fs.readFile(this.getPath(name), 'utf-8'),
       name
     );
-    if (migrated) await this.saveUnlocked(config, name);
+    // A sealed config's at-rest copy carries blobs that only a key or a password can re-seal; a public load must touch neither (D4), so its migrated shape lands with the next decrypted write instead.
+    if (migrated && !isSealed(config)) await this.saveUnlocked(config, name, true, false);
   }
 
   /**
@@ -313,30 +329,96 @@ export class ConfigFileStorage {
     const scoped = currentRequestConfig();
     if (scoped) return scoped.config;
 
-    const config = await this.load(name);
-    return this.decryptConfig(config);
+    const decrypted = await this.withSealRecovery(name, async () =>
+      this.decryptConfig(await this.load(name))
+    );
+    await this.persistVerifierUpgrade(name, decrypted);
+    return decrypted;
   }
 
   /**
-   * Save a config atomically. Encrypts per field when in master-password mode.
-   * Bumps the version counter unless `bumpVersion` is false (state writes).
+   * After a read that verified a legacy master-password verifier, write it back as v2 under the lock
+   * (D8). Inside a held lock the enclosing write rewrites it. Best-effort: a read-only filesystem
+   * must not fail the read.
    */
-  private async saveUnlocked(config: RdcConfig, name: string, bumpVersion = true): Promise<void> {
+  private async persistVerifierUpgrade(name: string, config: RdcConfig): Promise<void> {
+    const verifier = config.credentials?.masterPasswordVerifier;
+    if (!verifier || !usesMasterPassword(config.encryption?.mode)) return;
+    if (this.heldLocks.getStore()?.has(name)) return;
+    const mp = await import('../services/core/master-password.js');
+    if (!mp.isLegacyVerifier(verifier) || !mp.isVerifiedMasterPassword(config.id, verifier)) return;
+    try {
+      await this.mutate(name, (current) => current, false, { createIfMissing: false });
+    } catch {
+      // The next write rewrites it.
+    }
+  }
+
+  /**
+   * Save a config atomically. Seals per field in every sealed mode, and on a remote-enabled config
+   * upgrades to a keyring seal first (D5) unless `transform` is false (the migration persist, which
+   * must touch no key and prompt for nothing). Bumps the version counter unless `bumpVersion` is
+   * false (state writes).
+   *
+   * Order: a newly minted keyring key is stored BEFORE the temp-file rename and deleted when the
+   * write does not land, so the file never names a key secure storage lacks. When the seal identity
+   * changes (seal, re-seal, unseal, password change), `.bak` is overwritten with the new bytes.
+   *
+   * The bytes are read back the way the next load reads them before they replace the file: a value the schema refuses would
+   * make every later command on the config fail, so the write fails instead and the old file stays.
+   */
+  private async saveUnlocked(
+    config: RdcConfig,
+    name: string,
+    bumpVersion = true,
+    transform = true
+  ): Promise<void> {
     await this.ensureDirectory();
-    await this.createBackup(name);
+    const previousText = await this.createBackup(name);
+    const previous = previousText === null ? undefined : encryptionOfText(previousText);
     const configPath = this.getPath(name);
 
     const versioned: RdcConfig = bumpVersion ? { ...config, version: config.version + 1 } : config;
-    const encrypted = await this.encryptConfig(versioned);
+    const upgraded = transform
+      ? await sealUpgrade(versioned, name, previous)
+      : { config: versioned };
 
-    // `pid.Date.now()` alone can collide: two saveUnlocked calls for the SAME name that land in the same millisecond compute the identical tempPath. Whichever renames second then hits ENOENT, because the first already moved that path away (observed live: run 30512465488, storage.test.ts's "should not corrupt file under concurrent writes", a lock-window race under CI-runner load that did not reproduce under local stress testing). The random suffix makes every tempPath unique regardless of timing.
-    const tempPath = `${configPath}.tmp.${process.pid}.${Date.now()}.${randomUUID()}`;
-    const content = stringifyConfig(encrypted);
+    let encrypted: RdcConfig;
+    let content: string;
+    try {
+      const prepared = transform
+        ? await upgradeVerifier(upgraded.config, (c) => this.requirePassword(c))
+        : upgraded.config;
+      encrypted = await this.encryptConfig(prepared);
 
-    await fs.writeFile(tempPath, content, { mode: 0o600 });
-    await fs.rename(tempPath, configPath);
+      // `pid.Date.now()` alone can collide: two saveUnlocked calls for the SAME name that land in the same millisecond compute the identical tempPath. Whichever renames second then hits ENOENT, because the first already moved that path away (observed live: run 30512465488, storage.test.ts's "should not corrupt file under concurrent writes", a lock-window race under CI-runner load that did not reproduce under local stress testing). The random suffix makes every tempPath unique regardless of timing.
+      const tempPath = `${configPath}.tmp.${process.pid}.${Date.now()}.${randomUUID()}`;
+      content = stringifyConfig(encrypted);
+      await this.parseAtRest(content, name, `config "${name}", which was not saved`);
 
+      await fs.writeFile(tempPath, content, { mode: 0o600 });
+      await fs.rename(tempPath, configPath);
+    } catch (error) {
+      if (upgraded.minted) await dropKey(upgraded.minted).catch(() => undefined);
+      throw error;
+    }
+
+    // The rename landed, so the cache holds the new file whatever happens to the backup below.
     this.cache.set(name, encrypted);
+
+    if (previousText !== null && sealIdentity(previous) !== sealIdentity(encrypted.encryption)) {
+      await this.overwriteBackup(name, content);
+    }
+  }
+
+  /** Overwrite `.bak` with the new bytes. A failed write drops the stale `.bak` first: it still holds the pre-seal bytes, and a copy that stays one rename away from plaintext is worse than none. */
+  private async overwriteBackup(name: string, content: string): Promise<void> {
+    try {
+      await writeBackup(this.getBackupPath(name), content);
+    } catch (error) {
+      await removeIfPresent(this.getBackupPath(name)).catch(() => undefined);
+      throw error;
+    }
   }
 
   /**
@@ -346,7 +428,9 @@ export class ConfigFileStorage {
   async save(config: RdcConfig, name: string = DEFAULT_CONFIG_NAME): Promise<void> {
     const scoped = currentRequestConfig();
     if (scoped) {
-      writeScoped(scoped, () => config, true);
+      // The caller saves a whole document built from the copy it read; replay only its edit, so a replay after a lost compare-and-swap keeps what another device wrote.
+      const read = scoped.readCopy;
+      await writeScoped(scoped, (newest) => replaySavedEdit(newest, read, config), 'spec');
       return;
     }
     await this.withLock(name, async () => {
@@ -358,22 +442,63 @@ export class ConfigFileStorage {
     name: string,
     updater: (config: RdcConfig) => RdcConfig,
     bumpVersion: boolean,
-    opts: { createIfMissing?: boolean } = {}
+    opts: { createIfMissing?: boolean; discardSealed?: boolean } = {}
   ): Promise<RdcConfig> {
     const scoped = currentRequestConfig();
-    if (scoped) return Promise.resolve(writeScoped(scoped, updater, bumpVersion));
+    if (scoped) return writeScoped(scoped, updater, bumpVersion ? 'spec' : 'state');
+    if (opts.discardSealed) {
+      return this.withLock(name, () => this.rekeyedWrite(name, updater, bumpVersion), opts);
+    }
     return this.withLock(
       name,
-      async () => {
-        this.cache.delete(name);
-        const raw = await this.loadUnlocked(name);
-        const plain = await this.decryptConfig(raw);
-        const updated = updater(plain);
-        await this.saveUnlocked(updated, name, bumpVersion);
-        return this.cache.get(name)!;
-      },
+      () =>
+        this.withSealRecovery(name, async () => {
+          this.cache.delete(name);
+          const raw = await this.loadUnlocked(name);
+          const plain = await this.decryptConfig(raw);
+          const updated = updater(plain);
+          await this.saveUnlocked(updated, name, bumpVersion);
+          return this.cache.get(name)!;
+        }),
       opts
     );
+  }
+
+  /**
+   * The write that recovers a lost seal key (D7): the sealed leaves of the at-rest file are dropped
+   * instead of opened, the updater supplies their replacements (a pull), and the result is sealed under
+   * a freshly minted key. The new key is stored before the rename, deleted when the write does not land,
+   * and the old entry is deleted once it has. A stacked config keeps its password and kdf salt.
+   */
+  private async rekeyedWrite(
+    name: string,
+    updater: (config: RdcConfig) => RdcConfig,
+    bumpVersion: boolean
+  ): Promise<RdcConfig> {
+    this.cache.delete(name);
+    const raw = await this.loadUnlocked(name);
+    const updated = updater(discardSealedFields(raw));
+    const previousKey = raw.encryption?.keyringId;
+    if (!usesKeyring(raw.encryption?.mode)) {
+      await this.saveUnlocked(updated, name, bumpVersion);
+      return this.cache.get(name)!;
+    }
+    const keyringId = await mintKey();
+    try {
+      await this.saveUnlocked(
+        {
+          ...updated,
+          encryption: { ...updated.encryption, mode: raw.encryption!.mode, keyringId },
+        },
+        name,
+        bumpVersion
+      );
+    } catch (error) {
+      await dropKey(keyringId).catch(() => undefined);
+      throw error;
+    }
+    if (previousKey) await dropKey(previousKey).catch(() => undefined);
+    return this.cache.get(name)!;
   }
 
   /**
@@ -393,7 +518,7 @@ export class ConfigFileStorage {
    */
   async updateState(name: string, updater: (config: RdcConfig) => RdcConfig): Promise<RdcConfig> {
     const scoped = currentRequestConfig();
-    if (scoped) return writeScoped(scoped, updater, false);
+    if (scoped) return writeScoped(scoped, updater, 'state');
     // A STATE write must never CREATE a config file. Status is subordinate to the config's existence: when the file is gone (the tutorial preambles `rm` it between runs; `config prune` removes it), a background writer , the executor daemon's post-request provision bookkeeping above all, must not resurrect an empty config. Observed live: the daemon recreated the file between a preamble's `rm` and its `config init`, which then died on "Config already exists" and cascaded through the whole tutorial sequence. Callers of updateState are best-effort by contract, so a missing config surfaces as a rejected promise they already tolerate.
     try {
       await fs.access(this.getPath(name));
@@ -429,16 +554,23 @@ export class ConfigFileStorage {
    * copy, not declared intent). Same contract as updateState: never bumps the
    * version counter, never resurrects a deleted config, a cache refresh
    * racing a `config delete` must not bring the file back from the dead.
+   *
+   * `discardSealed` is the key-loss recovery (D7): the sealed leaves are dropped instead of opened, the
+   * updater supplies them from a pull, and the result is sealed under a new key.
    */
-  async updateCache(name: string, updater: (config: RdcConfig) => RdcConfig): Promise<RdcConfig> {
+  async updateCache(
+    name: string,
+    updater: (config: RdcConfig) => RdcConfig,
+    opts: { discardSealed?: boolean } = {}
+  ): Promise<RdcConfig> {
     const scoped = currentRequestConfig();
-    if (scoped) return writeScoped(scoped, updater, false);
+    if (scoped) return writeScoped(scoped, updater, 'cache');
     try {
       await fs.access(this.getPath(name));
     } catch {
       throw new Error(`Config "${name}" does not exist; refusing to create it for a cache write`);
     }
-    return this.mutate(name, updater, false, { createIfMissing: false });
+    return this.mutate(name, updater, false, { createIfMissing: false, ...opts });
   }
 
   /**
@@ -466,20 +598,20 @@ export class ConfigFileStorage {
   }
 
   /**
-   * List available config names (*.json in config dir, excluding system files).
+   * List available config names (*.json in config dir, excluding system files). A listing starts a new reading: the
+   * copies this process holds are dropped, so the next `load` of each name reads its file.
+   *
+   * @throws when the directory cannot be read: "no configs" would be a wrong answer to a caller that deletes by it.
    */
   async list(): Promise<string[]> {
     if (currentRequestConfig()) return [DEFAULT_CONFIG_NAME];
     await this.ensureDirectory();
-    try {
-      const files = await fs.readdir(this.configDir);
-      return files
-        .filter((f) => f.endsWith('.json') && !isReservedFile(f))
-        .map((f) => basename(f, '.json'))
-        .sort();
-    } catch {
-      return [];
-    }
+    const files = await fs.readdir(this.configDir);
+    this.cache.clear();
+    return files
+      .filter((f) => f.endsWith('.json') && !isReservedFile(f))
+      .map((f) => basename(f, '.json'))
+      .sort();
   }
 
   /**
@@ -517,6 +649,7 @@ export class ConfigFileStorage {
       throw new Error('Cannot delete the default config "rediacc"');
     }
     const configPath = this.getPath(name);
+    const sealKey = await this.sealKeyOf(name);
     try {
       await fs.unlink(configPath);
     } catch (error) {
@@ -525,21 +658,21 @@ export class ConfigFileStorage {
       }
       throw new Error(`Config "${name}" not found`);
     }
+    // The file that named the seal key is gone, so the key is dead weight in the keyring (D10).
+    if (sealKey) await dropKey(sealKey).catch(() => undefined);
     // The config file is gone: the cache entry goes with it even when a later unlink fails.
     this.cache.delete(name);
+    await removeIfPresent(this.getBackupPath(name));
+    await removeIfPresent(getSubscriptionTokenFile(name, this.configDir));
+  }
+
+  /** The `keyringId` the config file names, read without touching secure storage; undefined when unsealed or unreadable. */
+  private async sealKeyOf(name: string): Promise<string | undefined> {
     try {
-      await fs.unlink(this.getBackupPath(name));
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-        throw error;
-      }
-    }
-    try {
-      await fs.unlink(getSubscriptionTokenFile(name, this.configDir));
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-        throw error;
-      }
+      const keyringId = (await this.loadUnlocked(name)).encryption?.keyringId;
+      return keyringId && SEAL_KEYRING_ID.test(keyringId) ? keyringId : undefined;
+    } catch {
+      return undefined;
     }
   }
 
@@ -563,29 +696,6 @@ export class ConfigFileStorage {
       this.cache.delete(name);
       return this.loadUnlocked(name);
     });
-  }
-
-  /**
-   * Get metadata about a backup file.
-   * Returns null if no backup exists.
-   */
-  async getBackupInfo(
-    name: string = DEFAULT_CONFIG_NAME
-  ): Promise<{ path: string; version: number; id: string; modifiedAt: Date } | null> {
-    const backupPath = this.getBackupPath(name);
-    try {
-      const stat = await fs.stat(backupPath);
-      const content = await fs.readFile(backupPath, 'utf-8');
-      const config = JSON.parse(content) as RdcConfig;
-      return {
-        path: backupPath,
-        version: config.version,
-        id: config.id,
-        modifiedAt: stat.mtime,
-      };
-    } catch {
-      return null;
-    }
   }
 
   /**

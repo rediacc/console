@@ -1,6 +1,6 @@
 """Company lifecycle after `enterprise add`: list, update, suspend, export and remove.
 
-Every verb is a plain function over a `Context` whose seams are injected, so tests drive them over in-memory control databases and recording fakes and never reach Cloudflare, bws or AWS. The production seams (a D1 query transport, an exporter over the D1 and R2 APIs, a teardown over wrangler and the Cloudflare API, the enterprise bws store) are built by the caller.
+Every verb is a plain function over a `Context` whose seams are injected, so tests drive them over in-memory control databases and recording fakes and never reach Cloudflare, OpenBao or AWS. The production seams (a D1 query transport, an exporter over the D1 and R2 APIs, a teardown over wrangler and the Cloudflare API, the enterprise OpenBao store) are built by the caller.
 
 The rules of PLAN-enterprise-isolation.md (Design, *Company lifecycle*; ruling 10):
 
@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
 
 from rediacc_ci.deploy import proxy_configs as pc
-from rediacc_ci.enterprise import control_db, registry, secrets
+from rediacc_ci.enterprise import company_report, control_db, registry, secrets
 
 if TYPE_CHECKING:
     import pathlib
@@ -72,8 +72,12 @@ class Target:
         return "backups-%s" % self.name
 
     @property
-    def buckets(self) -> tuple[str, str]:
-        return (self.configs_bucket, self.backups_bucket)
+    def audit_bucket(self) -> str:
+        return "audit-%s" % self.name
+
+    @property
+    def buckets(self) -> tuple[str, str, str]:
+        return (self.configs_bucket, self.backups_bucket, self.audit_bucket)
 
 
 class Exporter(Protocol):
@@ -109,6 +113,8 @@ class Context:
     env: Mapping[str, str] = field(default_factory=dict)
     now: Callable[[], str] = lambda: ""
     actor: str = "operator"
+    # How ops-health is told a change of state (`company_report`); None takes the live way, with the token of `env`.
+    teller: company_report.Teller | None = None
 
     @property
     def bench(self) -> bool:
@@ -126,6 +132,8 @@ class RemoveResult:
     company_id: str
     data_deleted: bool
     steps: list[str]
+    # Why ops-health was not told of the removal, with the command that repeats it; empty when it was.
+    untold: str = ""
 
 
 # --- shared helpers ------------------------------------------------------------------
@@ -166,6 +174,16 @@ def load_company(ctx: Context, name: str) -> Target:
     row = ctx.registry.find(name)
     if row is None:
         raise LifecycleError("no company named %s" % name)
+    return _target(row)
+
+
+def load_by_id(ctx: Context, company_id: str) -> Target | None:
+    """The company of that opaque id, a removed one too, or None: a removed company's name can be another's by now."""
+    row = next((r for r in ctx.registry.companies() if r["id"] == company_id), None)
+    return _target(row) if row else None
+
+
+def _target(row: Mapping[str, Any]) -> Target:
     return Target(
         id=row["id"],
         name=row["name"],
@@ -203,6 +221,19 @@ def _touch(ctx: Context, company: Target, state: str) -> None:
     )
 
 
+def _report(ctx: Context, company: Target) -> None:
+    """Tell ops-health the state just written; a bench company is not watched. The write stands when this fails, so the error says both."""
+    if ctx.bench:
+        return
+    teller = ctx.teller or company_report.Teller(ctx.env)
+    try:
+        company_report.tell(
+            ctx.query, _db(ctx, company), company.id, teller=teller, now=ctx.now(), actor=ctx.actor
+        )
+    except company_report.ReportError as exc:
+        raise LifecycleError(str(exc)) from None
+
+
 # --- list ----------------------------------------------------------------------------
 
 LIST_SQL = (
@@ -234,6 +265,10 @@ def suspend(ctx: Context, name: str, *, resume: bool = False) -> Target:
         )
     _audit(ctx, company, "resume" if resume else "suspend")
     _touch(ctx, company, "active" if resume else "suspended")
+    try:
+        _report(ctx, company)
+    except LifecycleError as exc:
+        raise LifecycleError("%s, but %s" % ("resumed" if resume else "suspended", exc)) from None
     return company
 
 
@@ -379,7 +414,11 @@ def missing_buckets(ctx: Context, name: str) -> list[str]:
 
 
 def export(ctx: Context, name: str, *, accept_missing_buckets: Sequence[str] = ()) -> pathlib.Path:
-    """Dump the D1 database, copy both buckets and keep the durable secrets under `<export_root>/<company id>/`. The manifest, with `complete` and a hash per file, is written last, so an interrupted export never looks finished. A company whose removal already deleted a bucket keeps its earlier completed export (`_kept_mid_removal`), with a note on stderr. A bucket named in `accept_missing_buckets` is exported as a recorded gap (`missing_buckets` in the manifest) when it answers 404, and refused when it exists (before any earlier export is touched, and on the kept-export path too), so the flag never hides data. The kept export is returned as it is: its manifest is not rewritten, so an accepted gap is recorded only by an export that runs."""
+    """Dump the D1 database, copy the configs, backups and audit buckets and keep the durable secrets under `<export_root>/<company id>/`. The manifest, with `complete` and a hash per file, is written last, so an interrupted export never looks finished.
+
+    A company whose removal already deleted a bucket keeps its earlier completed export (`_kept_mid_removal`), with a note on stderr.
+    A bucket named in `accept_missing_buckets` is exported as a recorded gap (`missing_buckets` in the manifest) when it answers 404, and refused when it exists (before any earlier export is touched, and on the kept-export path too), so the flag never hides data.
+    The kept export is returned as it is: its manifest is not rewritten, so an accepted gap is recorded only by an export that runs."""
     _refuse_ci(ctx)
     company = load_company(ctx, name)
     accepted = sorted(set(accept_missing_buckets))
@@ -608,7 +647,13 @@ def remove(
             run("delete secret", ctx.teardown.delete_secret, secret)
     _audit(ctx, company, "remove", {"data_deleted": delete_data, "steps": len(steps)})
     _touch(ctx, company, "removed")
-    return RemoveResult(company_id=company.id, data_deleted=delete_data, steps=steps)
+    result = RemoveResult(company_id=company.id, data_deleted=delete_data, steps=steps)
+    try:
+        _report(ctx, company)
+    except LifecycleError as exc:
+        # The company is gone whatever ops-health knows of it.
+        result.untold = str(exc)
+    return result
 
 
 # --- command wrappers ----------------------------------------------------------------
@@ -656,7 +701,7 @@ def cmd_update(ctx: Context, name: str, *, out: Out = print, **changes: Any) -> 
     out("updated: %s" % ", ".join(sorted(result.changes)))
     if result.redeploy_needed:
         out(
-            "the allowlist reaches the Worker on its next deploy: run `enterprise release` for this company"
+            "the allowlist reaches the Worker on its next deploy: run `enterprise reapply <key>` for this company (the change is config drift, so configs, secrets and deploy run)"
         )
     return 0
 
@@ -693,4 +738,47 @@ def cmd_remove(
             "data deleted" if result.data_deleted else "data kept (D1, buckets, secrets)",
         )
     )
+    if result.untold:
+        out("enterprise remove: the company is removed, but %s" % result.untold)
+        return 1
     return 0
+
+
+def report(ctx: Context, company_ids: Sequence[str] = ()) -> tuple[list[str], list[str]]:
+    """Tell ops-health the state of the named companies, by id, or of every company of the registry; (told, failures). One failure does not stop the others."""
+    if ctx.bench:
+        raise LifecycleError("a bench company is not watched, so ops-health is told nothing of it")
+    rows = {
+        str(row["id"]): (registry.control_database(region), str(row["state"]))
+        for region, found in ctx.registry.read_all(company_report.ALL_SQL).items()
+        for row in found
+    }
+    unknown = [cid for cid in company_ids if cid not in rows]
+    if unknown:
+        raise LifecycleError("no company %s in the registry" % ", ".join(unknown))
+    told: list[str] = []
+    failed: list[str] = []
+    teller = ctx.teller or company_report.Teller(ctx.env)
+    for cid, (database, state) in rows.items():
+        if cid not in company_ids if company_ids else state == "onboarding":
+            continue
+        try:
+            now = company_report.tell(
+                ctx.query, database, cid, teller=teller, now=ctx.now(), actor=ctx.actor
+            )
+            told.append("company %s: told %s" % (cid, now))
+        except company_report.ReportError as exc:
+            failed.append(str(exc))
+    return told, failed
+
+
+def cmd_report(ctx: Context, company_ids: Sequence[str] = (), *, out: Out = print) -> int:
+    try:
+        told, failed = report(ctx, company_ids)
+    except REFUSALS as exc:
+        out("enterprise report: %s" % exc)
+        return 1
+    for line in (*told, *failed):
+        out(line)
+    out("%d told, %d not told" % (len(told), len(failed)))
+    return 1 if failed else 0

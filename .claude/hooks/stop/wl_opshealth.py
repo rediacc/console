@@ -22,6 +22,7 @@ import sys
 import time
 import uuid
 
+import wl_common
 import wl_core as C
 import wl_schedred
 import worklist_messages as M
@@ -47,6 +48,8 @@ _REFRESH_ARGV = ("-m", "rediacc_ci.ops.ops_health", "refresh", "--lock-held")
 REFRESHER_REL = ".ci/rediacc_ci/ops/ops_health.py"
 _ROW_LINES = 14
 CLAIMED, TRACKED_HERE, PEER = "claimed", "tracked-here", "peer"
+# Cache checks a red of which is reported under their own effort key, so `ops-health-red` never repeats them: `ci-presence` is wl_cipresence's (agent/plans/PLAN-preprod-simulation.md M2).
+OWN_KEY_CHECKS = frozenset({"ci-presence"})
 
 
 def cache_dir(root):
@@ -104,7 +107,8 @@ def _guarded(root, fn, default):
         d.mkdir(parents=True, exist_ok=True)
     try:
         guard = os.open(str(d / GUARD_NAME), os.O_RDWR | os.O_CREAT, 0o644)
-    except OSError:
+    except OSError as exc:
+        wl_common.name_failure("wl_opshealth._guarded", exc, GUARD_NAME)
         return default
     try:
         fcntl.flock(guard, fcntl.LOCK_EX)
@@ -143,6 +147,8 @@ def process_start(pid):
 
 def pid_alive(pid, start=None):
     """True when `pid` names a running process: not a zombie, and when `start` is given, the same process that recorded it rather than a reused pid. A pid owned by another user counts as running."""
+    if not isinstance(pid, int) or pid <= 0:
+        return False
     try:
         os.kill(pid, 0)
     except PermissionError:
@@ -161,7 +167,10 @@ def lock_record(path):
     """The lock's JSON record, or None when it cannot be read (a lock mid-write, or a foreign one)."""
     try:
         rec = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as exc:
+        wl_common.name_failure("wl_opshealth.lock_record", exc, path.name)
         return None
     return rec if isinstance(rec, dict) else None
 
@@ -233,7 +242,10 @@ def recent_attempt(root, now):
     """True when a refresher was started less than RETRY_S before `now`."""
     try:
         at = float(json.loads((cache_dir(root) / LAST_NAME).read_text(encoding="utf-8"))["at"])
-    except (OSError, ValueError, KeyError, TypeError):
+    except FileNotFoundError:
+        return False
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        wl_common.name_failure("wl_opshealth.recent_attempt", exc, LAST_NAME)
         return False
     # A clock stepped back puts `at` ahead of `now`: the distance either way counts, so the backoff holds across a small step (review 368858a0.1).
     return abs(now - at) < RETRY_S
@@ -338,6 +350,8 @@ def red_rows(doc):
     for name, entry in sorted((doc.get("checks") or {}).items()):
         if not isinstance(entry, dict) or entry.get("state") != "red":
             continue
+        if name in OWN_KEY_CHECKS:
+            continue
         if name == "machines":
             for row in entry.get("rows") or []:
                 if isinstance(row, dict) and row.get("state") == "red":
@@ -380,18 +394,18 @@ def signature(subjects):
     return hashlib.sha256("\n".join(sorted(subjects)).encode("utf-8")).hexdigest()[:16]
 
 
-def tracking_items(items):
+def tracking_items(items, track_re=TRACK_RE):
     return [
         it
         for it in items or ()
-        if it.get("state") in _OPEN_STATES and TRACK_RE.match(str(it.get("text") or ""))
+        if it.get("state") in _OPEN_STATES and track_re.match(str(it.get("text") or ""))
     ]
 
 
-def _owner(worklist, items, session_id, stem, run_id):
-    """(CLAIMED | TRACKED_HERE | PEER, owner prefix)."""
+def _owner(worklist, items, session_id, stem, run_id, track_re=TRACK_RE):
+    """(CLAIMED | TRACKED_HERE | PEER, owner prefix). `track_re` names the items that track the red; wl_cipresence passes its own tag."""
     sid8 = (session_id or "")[:8]
-    tracked = tracking_items(items)
+    tracked = tracking_items(items, track_re)
     if tracked:
         if any(C.owned_by_me(it.get("owner"), session_id) for it in tracked):
             return TRACKED_HERE, sid8

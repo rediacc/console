@@ -1,23 +1,31 @@
-import type { Command } from 'commander';
+/** Default output format when parent program is unavailable */
+
+import { type Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { getSubscriptionServerUrl } from '../services/account/subscription-auth.js';
+import { rdcCommand } from '../services/config/config-name.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
-import type { OutputFormat, RdcConfig, RemoteConfig } from '../types/index.js';
-import { hasRemoteConfig } from '../types/index.js';
+import {
+  hasRemoteConfig,
+  type OutputFormat,
+  type RdcConfig,
+  type RemoteConfig,
+} from '../types/index.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { askConfirm } from '../utils/prompt.js';
+import { type SecureStorage } from '../utils/secure-storage.js';
 import { withSpinner } from '../utils/spinner.js';
 import {
   applyHandoff,
   checkEnablePrerequisites,
-  requireLoginToken,
   storageKeyInUseElsewhere,
-  storeHandoffCredentials,
 } from './config-remote-enable.js';
-import { runRelayHandoff, tryOpenBrowser } from './config-remote-relay.js';
+import { runRelayHandoff } from './config-remote-relay.js';
+import { rotateCek } from './config-remote-rotate.js';
 
-/** Default output format when parent program is unavailable */
+export { rotateCek, waitForGeneration } from './config-remote-rotate.js';
+
 const DEFAULT_OUTPUT_FORMAT: OutputFormat = 'table';
 
 // ─── Enable Flow ───────────────────────────────────────────────────────── (finalizeEnable / applyHandoff / storeHandoffCredentials live in config-remote-enable.ts; the relay transport lives in config-remote-relay.ts.)
@@ -25,7 +33,7 @@ const DEFAULT_OUTPUT_FORMAT: OutputFormat = 'table';
 async function enableRelay(
   apiUrl: string,
   configName: string,
-  opts: { force?: boolean; configId?: string } = {}
+  opts: { force?: boolean; configId?: string; name?: string } = {}
 ): Promise<void> {
   // Before any portal link: no login token, or a missing 2FA, refuses here instead of mid-flow in the browser.
   const { token, email } = await checkEnablePrerequisites(apiUrl);
@@ -33,7 +41,7 @@ async function enableRelay(
   await applyHandoff(payload, configName, opts);
 
   outputService.success(
-    t('commands.config.remote.enable.success', { name: configName, apiUrl: payload.apiUrl })
+    t('commands.vault.enable.success', { name: configName, apiUrl: payload.apiUrl })
   );
 }
 
@@ -44,7 +52,7 @@ async function disableRemote(configName: string): Promise<void> {
   const localConfig = await configFileStorage.load(configName);
 
   if (!hasRemoteConfig(localConfig)) {
-    throw new ValidationError(t('commands.config.remote.disable.notEnabled'));
+    throw new ValidationError(t('commands.vault.disable.notEnabled'));
   }
 
   const remote = localConfig.remote;
@@ -56,6 +64,8 @@ async function disableRemote(configName: string): Promise<void> {
   const secureStorage = getSecureStorage();
 
   const adapter = new RemoteConfigAdapter(remote, configName, remoteTokenStorage, secureStorage);
+  const { assertAgentMayUnlink } = await import('./config-remote-unlink.js');
+  await assertAgentMayUnlink(configName, remote.apiUrl, false, () => Promise.resolve(adapter));
 
   // Disable is deliberately SERVER-ONLY: restoring from the offline cache
   // could silently lose another device's newer writes. Reads may cache-serve;
@@ -69,7 +79,7 @@ async function disableRemote(configName: string): Promise<void> {
     const { RemoteUnreachableError } = await import('../adapters/remote-config-adapter.js');
     if (error instanceof RemoteUnreachableError) {
       throw new ValidationError(
-        t('commands.config.remote.disable.serverRequired', { server: remote.apiUrl })
+        t('commands.vault.disable.serverRequired', { server: remote.apiUrl })
       );
     }
     const { closedServerPath } = await import('./config-remote-unlink.js');
@@ -80,11 +90,17 @@ async function disableRemote(configName: string): Promise<void> {
   // `defaults.language` comes from the store like the rest of `defaults` (operator ruling D3, all synced): a remote config
   // holds no device-only language, so preferring the local copy here only brought back a stale cached value.
   const { overlayDeviceLocal } = await import('../services/config/remote-cache.js');
+  const { unsealForLocal, releaseSealKey } = await import('../services/config/seal-recovery.js');
+  let released: string | undefined;
   await configFileStorage.update(configName, (local) => {
     const restored: RdcConfig = overlayDeviceLocal(fullConfig, local);
     delete restored.remote;
-    return restored;
+    // The config leaves its store: it is unsealed in this same write (D10), and its keyring entry goes once the write has landed.
+    const unsealed = unsealForLocal(restored);
+    released = unsealed.released;
+    return unsealed.config;
   });
+  await releaseSealKey(configName, released);
 
   // Clean up credentials. The slot secret belongs to the (store, user) enrollment, which another local config may
   // share: it goes only when no other config names it (F17 sibling).
@@ -93,21 +109,105 @@ async function disableRemote(configName: string): Promise<void> {
     await secureStorage.delete(remote.storageKeyId);
   }
 
-  outputService.success(t('commands.config.remote.disable.success', { name: configName }));
+  outputService.success(t('commands.vault.disable.success', { name: configName }));
 }
 
 // ─── Status Flow ─────────────────────────────────────────────────────────
 
-function statusLabel(accessLoss: 'key-missing' | 'rejected' | null, connected: boolean): string {
+function statusLabel(accessLoss: AccessLoss, connected: boolean): string {
   if (accessLoss === 'key-missing') return 'device-key-missing';
   if (accessLoss === 'rejected') return 'device-cannot-open';
   return connected ? 'connected' : 'error';
 }
 
-function accessLossKey(accessLoss: 'key-missing' | 'rejected') {
-  return accessLoss === 'key-missing'
-    ? 'commands.config.remote.status.deviceKeyMissing'
-    : 'commands.config.remote.status.deviceCannotOpen';
+/** The message for an access loss; a missing key reads as lost only when this device enrolled the config. */
+function accessLossKey(accessLoss: 'key-missing' | 'rejected', enrolledHere: boolean) {
+  if (accessLoss === 'rejected') return 'commands.vault.status.deviceCannotOpen';
+  return enrolledHere
+    ? 'commands.vault.status.deviceKeyMissing'
+    : 'commands.vault.status.deviceNotEnrolled';
+}
+
+type AccessLoss = 'key-missing' | 'rejected' | null;
+
+async function openRemoteAdapter(
+  remote: RemoteConfig,
+  configName: string,
+  secureStorage: SecureStorage
+) {
+  const { RemoteConfigAdapter } = await import('../adapters/remote-config-adapter.js');
+  const { remoteTokenStorage } = await import('../adapters/remote-token-storage.js');
+  return new RemoteConfigAdapter(remote, configName, remoteTokenStorage, secureStorage);
+}
+
+async function testRemoteServer(
+  remote: RemoteConfig,
+  configName: string,
+  secureStorage: SecureStorage
+): Promise<boolean> {
+  try {
+    return await (await openRemoteAdapter(remote, configName, secureStorage)).testConnection();
+  } catch {
+    return false;
+  }
+}
+
+/** The server's head of this config: one list request, 'unknown' when it cannot be had (status stays a read). */
+async function fetchServerHead(
+  remote: RemoteConfig,
+  configName: string,
+  secureStorage: SecureStorage
+): Promise<Record<string, unknown>> {
+  try {
+    const entry = (
+      await (await openRemoteAdapter(remote, configName, secureStorage)).listConfigs()
+    ).find((candidate) => candidate.configId === remote.configId);
+    if (!entry) return { serverVersion: 'unknown' };
+    return {
+      serverVersion: entry.version,
+      serverUpdatedAt: entry.lastModified,
+      serverUpdatedBy: entry.updatedBy ?? '-',
+    };
+  } catch {
+    return { serverVersion: 'unknown' };
+  }
+}
+
+interface RemoteProbe {
+  connected: boolean;
+  /** null: unknown, the server could not be asked (status stays a read and reports what is known locally). */
+  deviceCanOpen: boolean | null;
+  accessLoss: AccessLoss;
+  head: Record<string, unknown>;
+}
+
+async function probeRemote(
+  remote: RemoteConfig,
+  configName: string,
+  secureStorage: SecureStorage
+): Promise<RemoteProbe> {
+  let connected = false;
+  let deviceCanOpen: boolean | null = null;
+  let accessLoss: AccessLoss = null;
+  try {
+    // The same question `enable` asks before it re-enrolls this device; it never prompts or unlocks.
+    const { deviceAccessLoss } = await import('./config-remote-reenroll.js');
+    accessLoss = await deviceAccessLoss(remote, configName);
+    deviceCanOpen = accessLoss === null;
+    // Reachability is its own proof: a healthy local key says nothing about the server.
+    if (deviceCanOpen) connected = await testRemoteServer(remote, configName, secureStorage);
+  } catch {
+    // Server unreachable, or an error that says nothing about this device's credentials: fall back to a plain connection test.
+    connected = await testRemoteServer(remote, configName, secureStorage);
+  }
+  // A device that cannot open the store asks the server nothing more; an unreachable server has no head to show.
+  let head: Record<string, unknown> = {};
+  if (accessLoss === null) {
+    head = connected
+      ? await fetchServerHead(remote, configName, secureStorage)
+      : { serverVersion: 'unknown' };
+  }
+  return { connected, deviceCanOpen, accessLoss, head };
 }
 
 async function showStatus(configName: string, format: OutputFormat): Promise<void> {
@@ -120,43 +220,13 @@ async function showStatus(configName: string, format: OutputFormat): Promise<voi
   }
 
   const remote = config.remote;
-  let connected = false;
-  // null: unknown, the server could not be asked (status stays a read and reports what is known locally).
-  let deviceCanOpen: boolean | null = null;
-  let accessLoss: 'key-missing' | 'rejected' | null = null;
-
-  // Outside the try: a device with no usable secure storage is told so, with the remedy, instead of reading "error".
+  // Outside the probe: a device with no usable secure storage is told so, with the remedy, instead of reading "error".
   const { getSecureStorage } = await import('../utils/secure-storage.js');
-  const secureStorage = getSecureStorage();
-
-  const testServer = async (): Promise<boolean> => {
-    try {
-      const { RemoteConfigAdapter } = await import('../adapters/remote-config-adapter.js');
-      const { remoteTokenStorage } = await import('../adapters/remote-token-storage.js');
-      const adapter = new RemoteConfigAdapter(
-        remote,
-        configName,
-        remoteTokenStorage,
-        secureStorage
-      );
-      return await adapter.testConnection();
-    } catch {
-      return false;
-    }
-  };
-
-  try {
-    // The same question `enable` asks before it re-enrolls this device; it never prompts or unlocks.
-    const { deviceAccessLoss } = await import('./config-remote-reenroll.js');
-    accessLoss = await deviceAccessLoss(remote, configName);
-    deviceCanOpen = accessLoss === null;
-    // Reachability is its own proof: a healthy local key says nothing about the server.
-    if (deviceCanOpen) connected = await testServer();
-  } catch {
-    // Server unreachable, or an error that says nothing about this device's credentials: fall back to a plain connection test.
-    connected = await testServer();
-  }
-
+  const { connected, deviceCanOpen, accessLoss, head } = await probeRemote(
+    remote,
+    configName,
+    getSecureStorage()
+  );
   const status = statusLabel(accessLoss, connected);
 
   outputService.print(
@@ -170,11 +240,18 @@ async function showStatus(configName: string, format: OutputFormat): Promise<voi
       teamId: remote.teamId ?? '-',
       cachedVersion: remote.cachedVersion ?? '-',
       cachedAt: remote.cachedAt ?? '-',
+      ...head,
     },
     format
   );
   if (accessLoss !== null && format !== 'json') {
-    outputService.warn(t(accessLossKey(accessLoss)));
+    const { remoteTokenStorage } = await import('../adapters/remote-token-storage.js');
+    const enrolledHere = await remoteTokenStorage.enrolledHere(configName);
+    outputService.warn(
+      t(accessLossKey(accessLoss, enrolledHere), {
+        cmd: rdcCommand('vault enable', configName),
+      })
+    );
   }
 }
 
@@ -185,7 +262,7 @@ async function refreshRemote(configName: string): Promise<void> {
   const config = await configFileStorage.load(configName);
 
   if (!hasRemoteConfig(config)) {
-    throw new ValidationError(t('commands.config.remote.refresh.notEnabled'));
+    throw new ValidationError(t('commands.vault.refresh.notEnabled'));
   }
 
   // Clear cached remote config in configService
@@ -204,9 +281,9 @@ async function refreshRemote(configName: string): Promise<void> {
 
   const { pullOrPurge, writeRemoteCache } = await import('../services/config/remote-cache.js');
   const pulled = await withSpinner(
-    t('commands.config.remote.refresh.pulling'),
+    t('commands.vault.refresh.pulling'),
     () => pullOrPurge(adapter, configName),
-    t('commands.config.remote.refresh.pulled')
+    t('commands.vault.refresh.pulled')
   );
   const { config: pulledConfig, version } = pulled;
 
@@ -216,7 +293,7 @@ async function refreshRemote(configName: string): Promise<void> {
   await writeRemoteCache(configName, pulledConfig, version);
   if (replaced) {
     outputService.warn(
-      t('commands.config.remote.refresh.replacedLocal', {
+      t('commands.vault.refresh.replacedLocal', {
         config: configName,
         version: String(version),
         changes: replaced,
@@ -224,7 +301,7 @@ async function refreshRemote(configName: string): Promise<void> {
     );
   }
 
-  outputService.success(t('commands.config.remote.refresh.success', { version: String(version) }));
+  outputService.success(t('commands.vault.refresh.success', { version: String(version) }));
 }
 
 // ─── Versions and Restore (T16) ─────────────────────────────────────────
@@ -232,7 +309,7 @@ async function refreshRemote(configName: string): Promise<void> {
 /** The active config's remote adapter; refuses a config that is not remote. */
 async function activeRemoteAdapter() {
   const adapter = await configService.getActiveRemoteAdapter();
-  if (!adapter) throw new ValidationError(t('commands.config.remote.refresh.notEnabled'));
+  if (!adapter) throw new ValidationError(t('commands.vault.refresh.notEnabled'));
   return adapter;
 }
 
@@ -257,15 +334,15 @@ async function showVersions(
       rows.map(({ unreadable, ...row }) => ({
         ...row,
         changes: unreadable
-          ? t('commands.config.remote.versions.explainUnreadable', { reason: unreadable })
-          : (row.changes ?? t('commands.config.remote.versions.explainFirst')),
+          ? t('commands.vault.versions.explainUnreadable', { reason: unreadable })
+          : (row.changes ?? t('commands.vault.versions.explainFirst')),
       })),
       format
     );
     return;
   }
   if (versions.length === 0 && format === DEFAULT_OUTPUT_FORMAT) {
-    outputService.info(t('commands.config.remote.versions.empty', { config: configName }));
+    outputService.info(t('commands.vault.versions.empty', { config: configName }));
     return;
   }
   outputService.print(versions, format);
@@ -284,7 +361,7 @@ async function restoreVersion(
   const confirm = async (current: number) =>
     opts.yes === true ||
     askConfirm(
-      t('commands.config.remote.restore.confirm', {
+      t('commands.vault.restore.confirm', {
         version: String(version),
         config: configName,
         current: String(current),
@@ -297,7 +374,7 @@ async function restoreVersion(
     return;
   }
   outputService.success(
-    t('commands.config.remote.restore.success', {
+    t('commands.vault.restore.success', {
       restored: String(result.restoredFrom),
       config: configName,
       version: String(result.version),
@@ -305,219 +382,136 @@ async function restoreVersion(
   );
 }
 
-// ─── CEK Rotation ────────────────────────────────────────────────────────
-
-/**
- * Rotate the org-wide config encryption key.
- *
- * The rotation itself CANNOT run headlessly. It re-encrypts every config in the
- * organization, so the server gates it behind a 2FA-backed, freshly
- * re-authenticated (elevated) portal session, and the CLI holds config tokens,
- * never a portal session. So this command drives the browser, exactly as
- * `config remote enable` already does for the other session-gated config steps.
- *
- * Two browser trips, and both are load-bearing:
- *   1. The wizard, which performs the rotation.
- *   2. The credential handoff over the server relay (config-remote-relay.ts),
- *      because the rotation deliberately revokes this device's wrapped CEK.
- *      Without step 2 the local config still holds the OLD key and every
- *      subsequent pull would fail to decrypt.
- */
-/** How long `rotate-cek` waits for the browser wizard, and how often it asks the server. */
-const ROTATION_WAIT_MS = 30 * 60 * 1000;
-const ROTATION_POLL_MS = 5000;
-
-/**
- * Poll the store's CEK generation until it passes `before`: true once the rotation is done, false when the wait
- * runs out with nothing rotated. Exported for its test.
- */
-export async function waitForGeneration(
-  read: () => Promise<number | undefined>,
-  before: number,
-  options: { timeoutMs?: number; intervalMs?: number; sleep?: (ms: number) => Promise<void> } = {}
-): Promise<boolean> {
-  const timeoutMs = options.timeoutMs ?? ROTATION_WAIT_MS;
-  const intervalMs = options.intervalMs ?? ROTATION_POLL_MS;
-  const sleep = options.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
-  for (let waited = 0; waited < timeoutMs; waited += intervalMs) {
-    await sleep(intervalMs);
-    if (((await read()) ?? 0) > before) return true;
-  }
-  return false;
-}
-
-export async function rotateCek(configName: string, apiUrl: string): Promise<void> {
-  const { configFileStorage } = await import('../adapters/config-file-storage.js');
-  const config = await configFileStorage.load(configName);
-
-  if (!hasRemoteConfig(config)) {
-    throw new ValidationError(t('commands.config.rotateCek.notEnabled', { name: configName }));
-  }
-  // The re-link in step 2 needs the login token; refuse before the rotation, not after it revoked this device.
-  const loginToken = requireLoginToken(apiUrl);
-
-  outputService.warn(t('commands.config.rotateCek.warning'));
-  const confirmed = await askConfirm(t('commands.config.rotateCek.confirm'), false);
-  if (!confirmed) {
-    outputService.info(t('commands.config.rotateCek.cancelled'));
-    return;
-  }
-
-  // THE SERVER SAYS WHEN THE ROTATION IS DONE, not the user. This used to ask "Did the browser report the rotation as complete?", and both wrong answers lied: a yes before the rotation re-linked the old key and printed "now encrypted under the new key"; a no after it printed "nothing changed" to a device whose key was already stale (operator, 2026-09-26).
-  const { RemoteConfigAdapter } = await import('../adapters/remote-config-adapter.js');
-  const { remoteTokenStorage } = await import('../adapters/remote-token-storage.js');
-  const { getSecureStorage } = await import('../utils/secure-storage.js');
-  const current = new RemoteConfigAdapter(
-    config.remote,
-    configName,
-    remoteTokenStorage,
-    getSecureStorage()
-  );
-  const before = (await current.storeGeneration()) ?? 0;
-
-  const wizardUrl = `${apiUrl}/account/config-storage/rotate-key`;
-  outputService.info(t('commands.config.rotateCek.openWizard'));
-  outputService.info(`  ${wizardUrl}`);
-  outputService.info('');
-  await tryOpenBrowser(wizardUrl);
-
-  const rotated = await withSpinner(
-    t('commands.config.rotateCek.waiting'),
-    () => waitForGeneration(() => current.storeGeneration(), before),
-    t('commands.config.rotateCek.detected')
-  );
-  if (!rotated) {
-    throw new ValidationError(t('commands.config.rotateCek.timedOut'));
-  }
-
-  // The rotation revoked this device's key. Re-acquire it over the same relay `config remote enable` uses; the pointer file is already correct, so only the stored token + wrapped CEK are replaced.
-  outputService.info(t('commands.config.rotateCek.resync'));
-  const payload = await runRelayHandoff(apiUrl, loginToken, undefined);
-  const stored = await storeHandoffCredentials(payload, configName);
-  // The pointer file is already correct; a re-handoff may omit configId, so fall back to the enrolled pointer's.
-  const remote: RemoteConfig = {
-    ...stored,
-    configId: stored.configId ?? config.remote.configId,
-  };
-
-  // Prove the new key actually decrypts the freshly rotated blob before declaring success, a silent stale key is the whole failure mode here.
-  const adapter = new RemoteConfigAdapter(
-    remote,
-    configName,
-    remoteTokenStorage,
-    getSecureStorage()
-  );
-  const { config: verifiedConfig, version } = await withSpinner(
-    t('commands.config.rotateCek.verifying'),
-    () => adapter.pull(),
-    t('commands.config.rotateCek.verified')
-  );
-
-  // The rotation rewrote every blob server-side; the offline cache must follow, or a later offline read would serve pre-rotation content.
-  const { writeRemoteCache } = await import('../services/config/remote-cache.js');
-  await writeRemoteCache(configName, verifiedConfig, version);
-
-  outputService.success(
-    t('commands.config.rotateCek.success', { name: configName, version: String(version) })
-  );
-}
-
-// ─── Command Registration ────────────────────────────────────────────────
-
-/** The finalize options the `enable` flags carry. */
-function enableOptions(options: { force?: boolean; configId?: string }): {
+/** The finalize options the `enable` flags carry. Exported for its test. */
+export function enableOptions(
+  options: { force?: boolean; configId?: string; name?: string },
+  configName: string
+): {
   force: boolean;
   configId?: string;
+  name: string;
+  nameTyped: boolean;
 } {
   return {
     force: Boolean(options.force),
+    name: options.name ?? configName,
+    // A typed name outranks the config the portal made the member pick; the default name does not.
+    nameTyped: options.name !== undefined,
     ...(options.configId ? { configId: options.configId } : {}),
   };
 }
 
-/** A first enable: the master password's slot (headless) or the portal relay handoff. */
+/** A first enable: a machine secret (headless) or the portal relay handoff. */
 async function enableFirst(
   configName: string,
-  options: { apiUrl?: string; force?: boolean; configId?: string },
-  useMasterPassword: boolean,
-  masterPassword: string | undefined
+  options: {
+    apiUrl?: string;
+    force?: boolean;
+    configId?: string;
+    name?: string;
+    machineSecret?: string;
+  }
 ): Promise<void> {
   const apiUrl = options.apiUrl ?? getSubscriptionServerUrl();
-  const opts = enableOptions(options);
-  if (useMasterPassword) {
-    const { enableMasterPassword } = await import('./config-remote-master-password.js');
-    await enableMasterPassword(apiUrl, configName, { ...opts, masterPassword });
+  const opts = enableOptions(options, configName);
+  if (options.machineSecret) {
+    const { enableMachineSecret } = await import('./config-remote-machine-secret.js');
+    // The secret's own scope names the config, so a typed name never moves it elsewhere.
+    const scoped = { ...opts, nameTyped: false };
+    await enableMachineSecret(apiUrl, configName, options.machineSecret, scoped);
   } else {
     await enableRelay(apiUrl, configName, opts);
   }
 }
 
-/** The master password under --master-password-stdin (never argv): read before anything else so a refusal leaves nothing behind. */
-async function readMasterPasswordStdin(): Promise<string> {
-  const { readStdinValue } = await import('../utils/stdin.js');
-  const masterPassword = await readStdinValue();
-  if (!masterPassword) {
-    throw new ValidationError(t('commands.config.remote.enable.masterPasswordStdinEmpty'));
+/**
+ * `enable` on a config that is already linked. It is refused only while this device can still open
+ * the config. Once its credentials are gone (the keyring that held the slot secret did not outlive a
+ * reboot, the token chain died with no login to renew it, the key was rotated), it enrolls THIS
+ * device again against the same store: `disable` needs those same credentials, so it was never a way
+ * out. A config the server holds in an envelope older than v5 is re-sealed from this device's cache.
+ */
+async function enableLinked(
+  configName: string,
+  remote: RemoteConfig,
+  options: { apiUrl?: string; configId?: string; machineSecret?: string; reseal?: boolean }
+): Promise<void> {
+  const { enrollmentUsable, reenroll } = await import('./config-remote-reenroll.js');
+  const { RemoteEnvelopeTooOldError } = await import('../adapters/remote-config-errors.js');
+  let usable: boolean;
+  try {
+    usable = await enrollmentUsable(remote, configName);
+  } catch (error) {
+    // The server holds an envelope older than v5: the credentials work, and the one way forward is re-sealing this device's cache over it.
+    if (!(error instanceof RemoteEnvelopeTooOldError)) throw error;
+    const { resealOldEnvelope } = await import('./config-remote-reseal.js');
+    await resealOldEnvelope(configName, remote, error, { reseal: options.reseal });
+    return;
   }
-  return masterPassword;
+  if (usable) {
+    throw new ValidationError(
+      t('commands.vault.enable.alreadyEnabled', {
+        name: configName,
+        cmd: rdcCommand('vault disable', configName),
+      })
+    );
+  }
+  await reenroll(configName, remote, {
+    machineSecret: options.machineSecret,
+    apiUrl: options.apiUrl,
+    configId: options.configId,
+  });
 }
 
-export function registerRemoteCommands(configCommand: Command): void {
-  const remote = configCommand
-    .command('remote')
-    .description(t('commands.config.remote.description'));
+/** `rdc vault enable|disable|status|versions|restore|refresh|rotate-key`: the encrypted config store synced through the account server. */
+export function registerVaultCommands(program: Command): void {
+  const vault = program
+    .command('vault')
+    .summary(t('commands.vault.descriptionShort'))
+    .description(t('commands.vault.description'));
 
-  // remote enable
-  remote
+  // vault enable
+  vault
     .command('enable')
-    .description(t('commands.config.remote.enable.description'))
-    .option('--master-password', t('commands.config.remote.enable.optionMasterPassword'))
-    .option('--master-password-stdin', t('commands.config.remote.enable.optionMasterPasswordStdin'))
-    .option('--api-url <url>', t('commands.config.remote.enable.optionApiUrl'))
-    .option('--force', t('commands.config.remote.enable.optionForce'))
-    .option('--config-id <id>', t('commands.config.remote.enable.optionConfigId'))
+    .summary(t('commands.vault.enable.descriptionShort'))
+    .description(t('commands.vault.enable.description'))
+    .option('--machine-secret <id>', t('commands.vault.enable.optionMachineSecret'))
+    .option('--api-url <url>', t('commands.vault.enable.optionApiUrl'))
+    .option('--force', t('commands.vault.enable.optionForce'))
+    .option('--reseal', t('commands.vault.enable.optionReseal'))
+    .option('--config-id <id>', t('commands.vault.enable.optionConfigId'))
+    .option('--name <name>', t('commands.vault.enable.optionName'))
     .action(async (options) => {
       try {
-        const useMasterPassword = Boolean(options.masterPassword || options.masterPasswordStdin);
-        const stdinMasterPassword = options.masterPasswordStdin
-          ? await readMasterPasswordStdin()
-          : undefined;
+        // The machine secret's scope names the config; a second selector could only disagree with it.
+        if (options.machineSecret && options.configId) {
+          throw new ValidationError(t('commands.vault.enable.machineSecretConfigIdConflict'));
+        }
         const configName = configService.getEffectiveConfigName();
         const { configFileStorage } = await import('../adapters/config-file-storage.js');
         const config = await configFileStorage.load(configName);
 
-        // Before any portal link or password prompt: an enrollment ends by storing this device's slot secret, so a device with nowhere to keep it is refused here and not after the browser ceremony.
+        // Before any portal link or secret prompt: an enrollment ends by storing this device's slot secret, so a device with nowhere to keep it is refused here and not after the browser ceremony.
         const { getSecureStorage } = await import('../utils/secure-storage.js');
         getSecureStorage();
 
-        // A linked config is refused only while this device can still open it. Once its credentials are gone (the keyring that held the slot secret did not outlive a reboot, the token chain died with no login to renew it, the key was rotated), enable enrolls THIS device again against the same store: `disable` needs those same credentials, so it was never a way out.
         if (hasRemoteConfig(config)) {
-          const { enrollmentUsable, reenroll } = await import('./config-remote-reenroll.js');
-          if (await enrollmentUsable(config.remote, configName)) {
-            throw new ValidationError(
-              t('commands.config.remote.enable.alreadyEnabled', { name: configName })
-            );
-          }
-          await reenroll(configName, config.remote, {
-            masterPassword: useMasterPassword,
-            masterPasswordValue: stdinMasterPassword,
-            apiUrl: options.apiUrl,
-            configId: options.configId,
-          });
+          await enableLinked(configName, config.remote, options);
           return;
         }
 
-        await enableFirst(configName, options, useMasterPassword, stdinMasterPassword);
+        await enableFirst(configName, options);
       } catch (error) {
         handleError(error);
       }
     });
 
-  // remote disable
-  remote
+  // vault disable
+  vault
     .command('disable')
-    .description(t('commands.config.remote.disable.description'))
-    .option('--local', t('commands.config.remote.disable.optionLocal'))
+    .summary(t('commands.vault.disable.descriptionShort'))
+    .description(t('commands.vault.disable.description'))
+    .option('--local', t('commands.vault.disable.optionLocal'))
     .option('-y, --yes', t('options.yes'))
     .action(async (options: { local?: boolean; yes?: boolean }) => {
       try {
@@ -533,42 +527,43 @@ export function registerRemoteCommands(configCommand: Command): void {
       }
     });
 
-  // remote status
-  remote
+  // vault status
+  vault
     .command('status')
-    .description(t('commands.config.remote.status.description'))
+    .summary(t('commands.vault.status.descriptionShort'))
+    .description(t('commands.vault.status.description'))
     .action(async () => {
       try {
         const configName = configService.getEffectiveConfigName();
-        const program = configCommand.parent;
-        const format = (program?.opts().output ?? DEFAULT_OUTPUT_FORMAT) as OutputFormat;
+        const format = (program.opts().output ?? DEFAULT_OUTPUT_FORMAT) as OutputFormat;
         await showStatus(configName, format);
       } catch (error) {
         handleError(error);
       }
     });
 
-  // remote versions
-  remote
+  // vault versions
+  vault
     .command('versions')
-    .description(t('commands.config.remote.versions.description'))
-    .option('--explain', t('commands.config.remote.versions.optionExplain'))
+    .summary(t('commands.vault.versions.descriptionShort'))
+    .description(t('commands.vault.versions.description'))
+    .option('--explain', t('commands.vault.versions.optionExplain'))
     .action(async (options: { explain?: boolean }) => {
       try {
         const configName = configService.getEffectiveConfigName();
-        const program = configCommand.parent;
-        const format = (program?.opts().output ?? DEFAULT_OUTPUT_FORMAT) as OutputFormat;
+        const format = (program.opts().output ?? DEFAULT_OUTPUT_FORMAT) as OutputFormat;
         await showVersions(configName, format, options.explain === true);
       } catch (error) {
         handleError(error);
       }
     });
 
-  // remote restore
-  remote
+  // vault restore
+  vault
     .command('restore')
-    .description(t('commands.config.remote.restore.description'))
-    .argument('<version>', t('commands.config.remote.restore.argVersion'))
+    .summary(t('commands.vault.restore.descriptionShort'))
+    .description(t('commands.vault.restore.description'))
+    .argument('<version>', t('commands.vault.restore.argVersion'))
     .option('-y, --yes', t('options.yes'))
     .action(async (version: string, options: { yes?: boolean }) => {
       try {
@@ -579,40 +574,31 @@ export function registerRemoteCommands(configCommand: Command): void {
       }
     });
 
-  // remote master-password change
-  remote
-    .command('master-password')
-    .description(t('commands.config.remote.masterPassword.description'))
-    .command('change')
-    .summary(t('commands.config.remote.masterPassword.change.descriptionShort'))
-    .description(t('commands.config.remote.masterPassword.change.description'))
-    .option(
-      '--new-master-password-stdin',
-      t('commands.config.remote.masterPassword.change.optionNewMasterPasswordStdin')
-    )
-    .action(async (options: { newMasterPasswordStdin?: boolean }) => {
+  // vault refresh
+  vault
+    .command('refresh')
+    .summary(t('commands.vault.refresh.descriptionShort'))
+    .description(t('commands.vault.refresh.description'))
+    .action(async () => {
       try {
-        const { changeMasterPassword, resolveNewMasterPassword } = await import(
-          './config-remote-master-password-change.js'
-        );
-        // Read first: a refused master password leaves no session or server write behind.
-        const newMasterPassword = await resolveNewMasterPassword(
-          options.newMasterPasswordStdin === true
-        );
-        await changeMasterPassword(configService.getEffectiveConfigName(), newMasterPassword);
+        const configName = configService.getEffectiveConfigName();
+        await refreshRemote(configName);
       } catch (error) {
         handleError(error);
       }
     });
 
-  // remote refresh
-  remote
-    .command('refresh')
-    .description(t('commands.config.remote.refresh.description'))
-    .action(async () => {
+  // vault rotate-key, destructive, org-wide (Q3): it rotates the ORGANIZATION's key, not this device's link.
+  vault
+    .command('rotate-key')
+    .summary(t('commands.vault.rotateKey.descriptionShort'))
+    .description(t('commands.vault.rotateKey.description'))
+    .option('--api-url <url>', t('commands.vault.rotateKey.optionApiUrl'))
+    .action(async (options: { apiUrl?: string }) => {
       try {
         const configName = configService.getEffectiveConfigName();
-        await refreshRemote(configName);
+        const apiUrl = options.apiUrl ?? getSubscriptionServerUrl();
+        await rotateCek(configName, apiUrl);
       } catch (error) {
         handleError(error);
       }

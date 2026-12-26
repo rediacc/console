@@ -1,0 +1,1612 @@
+{
+  "$comment": [
+    "Written ONLY by `python3 .claude/hooks/stop/wl_hookreport.py --snapshot` from the local",
+    "guard chain ledger .ci/cache/hook-ledger/chains.jsonl (dispatch.run_chain, CR7). No session id.",
+    "Read by `--check-snapshot` (freshness registry, nightly) and by the chainLatencyP50Ms budget."
+  ],
+  "refreshed_at": "2026-12-06T20:28:22Z",
+  "window": {
+    "from": "2026-12-03T23:05:59Z",
+    "to": "2026-12-06T20:28:21Z",
+    "days": 2.89,
+    "rows": 32716,
+    "sessions": 8
+  },
+  "chains": {
+    "pre-agent": {
+      "runs": 4464,
+      "p50_ms": 324.9,
+      "p90_ms": 801.3
+    },
+    "pre-ask": {
+      "runs": 158,
+      "p50_ms": 156.5,
+      "p90_ms": 487.3
+    },
+    "pre-bash": {
+      "runs": 26194,
+      "p50_ms": 185.3,
+      "p90_ms": 382.3
+    },
+    "pre-edit": {
+      "runs": 1335,
+      "p50_ms": 151.9,
+      "p90_ms": 421.6
+    },
+    "pre-yield": {
+      "runs": 565,
+      "p50_ms": 241.5,
+      "p90_ms": 13570.5
+    }
+  },
+  "guards": {
+    "block_adhoc_sanctioned": {
+      "chain": "pre-bash",
+      "fires": 51,
+      "slow_runs": 16,
+      "slow_p50_ms": 25.4
+    },
+    "block_admin_merge": {
+      "chain": "pre-bash",
+      "fires": 80,
+      "slow_runs": 7,
+      "slow_p50_ms": 33.0
+    },
+    "block_agent_browser_repo_output": {
+      "chain": "pre-bash",
+      "fires": 40,
+      "slow_runs": 7,
+      "slow_p50_ms": 21.3
+    },
+    "block_agent_state_shape": {
+      "chain": "pre-edit",
+      "fires": 40,
+      "slow_runs": 4,
+      "slow_p50_ms": 26.6
+    },
+    "block_agent_store_shell_write": {
+      "chain": "pre-bash",
+      "fires": 11,
+      "slow_runs": 283,
+      "slow_p50_ms": 32.9
+    },
+    "block_away_questions": {
+      "chain": "pre-ask",
+      "fires": 1,
+      "slow_runs": 8,
+      "slow_p50_ms": 330.3
+    },
+    "block_backup_unverified_push": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 0,
+      "slow_p50_ms": null
+    },
+    "block_bash_write_to_running_script": {
+      "chain": "pre-bash",
+      "fires": 2,
+      "slow_runs": 61,
+      "slow_p50_ms": 28.0
+    },
+    "block_binary_deploy": {
+      "chain": "pre-bash",
+      "fires": 40,
+      "slow_runs": 0,
+      "slow_p50_ms": null
+    },
+    "block_blanket_git_add": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 78,
+      "slow_p50_ms": 26.9
+    },
+    "block_cf_create_outside_inventory": {
+      "chain": "pre-edit",
+      "fires": 0,
+      "slow_runs": 12,
+      "slow_p50_ms": 32.2
+    },
+    "block_cf_create_outside_inventory_shell": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 76,
+      "slow_p50_ms": 35.3
+    },
+    "block_ci_polling": {
+      "chain": "pre-bash",
+      "fires": 40,
+      "slow_runs": 1,
+      "slow_p50_ms": 24.5
+    },
+    "block_ci_reverse_poll": {
+      "chain": "pre-bash",
+      "fires": 40,
+      "slow_runs": 1,
+      "slow_p50_ms": 762.1
+    },
+    "block_ci_skip_token": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 1,
+      "slow_p50_ms": 46.2
+    },
+    "block_cli_bundle": {
+      "chain": "pre-bash",
+      "fires": 40,
+      "slow_runs": 5,
+      "slow_p50_ms": 27.8
+    },
+    "block_commit_meta": {
+      "chain": "pre-bash",
+      "fires": 55,
+      "slow_runs": 2473,
+      "slow_p50_ms": 31.7
+    },
+    "block_commit_of_live_writer_file": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 153,
+      "slow_p50_ms": 1161.0
+    },
+    "block_commit_on_main": {
+      "chain": "pre-bash",
+      "fires": 6,
+      "slow_runs": 29,
+      "slow_p50_ms": 28.8
+    },
+    "block_compacted_plan_edit": {
+      "chain": "pre-edit",
+      "fires": 0,
+      "slow_runs": 0,
+      "slow_p50_ms": null
+    },
+    "block_deploy_target_without_row": {
+      "chain": "pre-edit",
+      "fires": 0,
+      "slow_runs": 1,
+      "slow_p50_ms": 182.0
+    },
+    "block_deploy_target_without_row_shell": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 45,
+      "slow_p50_ms": 42.8
+    },
+    "block_destructive_git_restore": {
+      "chain": "pre-bash",
+      "fires": 18,
+      "slow_runs": 1528,
+      "slow_p50_ms": 25.3
+    },
+    "block_edit_of_running_script": {
+      "chain": "pre-edit",
+      "fires": 0,
+      "slow_runs": 5,
+      "slow_p50_ms": 27.6
+    },
+    "block_gate_contract_edit": {
+      "chain": "pre-edit",
+      "fires": 0,
+      "slow_runs": 14,
+      "slow_p50_ms": 52.8
+    },
+    "block_gate_contract_shell_write": {
+      "chain": "pre-bash",
+      "fires": 24,
+      "slow_runs": 80,
+      "slow_p50_ms": 45.0
+    },
+    "block_git_amend": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 32,
+      "slow_p50_ms": 25.2
+    },
+    "block_git_empty_commit": {
+      "chain": "pre-bash",
+      "fires": 1,
+      "slow_runs": 13,
+      "slow_p50_ms": 27.8
+    },
+    "block_git_force_push": {
+      "chain": "pre-bash",
+      "fires": 40,
+      "slow_runs": 641,
+      "slow_p50_ms": 26.8
+    },
+    "block_git_hook_bypass": {
+      "chain": "pre-bash",
+      "fires": 1,
+      "slow_runs": 2,
+      "slow_p50_ms": 24.4
+    },
+    "block_guarded_path_edit": {
+      "chain": "pre-edit",
+      "fires": 0,
+      "slow_runs": 1,
+      "slow_p50_ms": 41.1
+    },
+    "block_host_toolchain_run": {
+      "chain": "pre-bash",
+      "fires": 41,
+      "slow_runs": 11,
+      "slow_p50_ms": 23.0
+    },
+    "block_idle_with_ready_work": {
+      "chain": "pre-yield",
+      "fires": 106,
+      "slow_runs": 208,
+      "slow_p50_ms": 11130.8
+    },
+    "block_inline_python": {
+      "chain": "pre-edit",
+      "fires": 0,
+      "slow_runs": 150,
+      "slow_p50_ms": 99.0
+    },
+    "block_inline_workflow_run": {
+      "chain": "pre-edit",
+      "fires": 0,
+      "slow_runs": 2,
+      "slow_p50_ms": 32.0
+    },
+    "block_issue_create": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 0,
+      "slow_p50_ms": null
+    },
+    "block_land_scripts": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 5,
+      "slow_p50_ms": 34.0
+    },
+    "block_landing_one_way": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 4,
+      "slow_p50_ms": 22.7
+    },
+    "block_lease_boundary": {
+      "chain": "pre-bash",
+      "fires": 128,
+      "slow_runs": 4,
+      "slow_p50_ms": 57.9
+    },
+    "block_live_proof_ledger_shell_write": {
+      "chain": "pre-bash",
+      "fires": 4,
+      "slow_runs": 107,
+      "slow_p50_ms": 47.5
+    },
+    "block_long_sleep": {
+      "chain": "pre-bash",
+      "fires": 24,
+      "slow_runs": 2,
+      "slow_p50_ms": 28.9
+    },
+    "block_merge_with_unpushed": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 2,
+      "slow_p50_ms": 23.0
+    },
+    "block_missing_npm_script": {
+      "chain": "pre-bash",
+      "fires": 16,
+      "slow_runs": 4,
+      "slow_p50_ms": 38.7
+    },
+    "block_no_review_ineligible": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 0,
+      "slow_p50_ms": null
+    },
+    "block_nondraft_pr_create": {
+      "chain": "pre-bash",
+      "fires": 40,
+      "slow_runs": 13,
+      "slow_p50_ms": 23.9
+    },
+    "block_nonstandard_branch_name": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 4713,
+      "slow_p50_ms": 29.2
+    },
+    "block_origin_clone": {
+      "chain": "pre-bash",
+      "fires": 137,
+      "slow_runs": 1278,
+      "slow_p50_ms": 35.0
+    },
+    "block_pathspecless_git_commit": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 3,
+      "slow_p50_ms": 29.7
+    },
+    "block_plan_box_rewrite": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 49,
+      "slow_p50_ms": 164.7
+    },
+    "block_plan_concurrency": {
+      "chain": "pre-agent",
+      "fires": 271,
+      "slow_runs": 4121,
+      "slow_p50_ms": 133.2
+    },
+    "block_plan_without_depends": {
+      "chain": "pre-edit",
+      "fires": 4,
+      "slow_runs": 26,
+      "slow_p50_ms": 452.8
+    },
+    "block_plan_without_tasks": {
+      "chain": "pre-edit",
+      "fires": 0,
+      "slow_runs": 108,
+      "slow_p50_ms": 150.3
+    },
+    "block_pr_freeze_commit": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 10,
+      "slow_p50_ms": 30.0
+    },
+    "block_premature_ready": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 8,
+      "slow_p50_ms": 28.9
+    },
+    "block_prose_style_commit": {
+      "chain": "pre-bash",
+      "fires": 2,
+      "slow_runs": 56,
+      "slow_p50_ms": 27.5
+    },
+    "block_prose_style_edit": {
+      "chain": "pre-edit",
+      "fires": 3,
+      "slow_runs": 180,
+      "slow_p50_ms": 34.8
+    },
+    "block_protected_files": {
+      "chain": "pre-bash",
+      "fires": 40,
+      "slow_runs": 1054,
+      "slow_p50_ms": 31.4
+    },
+    "block_protected_files_edit": {
+      "chain": "pre-edit",
+      "fires": 0,
+      "slow_runs": 0,
+      "slow_p50_ms": null
+    },
+    "block_push_to_protected_branch": {
+      "chain": "pre-bash",
+      "fires": 40,
+      "slow_runs": 21,
+      "slow_p50_ms": 27.2
+    },
+    "block_push_with_unrecorded_reviews": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 0,
+      "slow_p50_ms": null
+    },
+    "block_raw_ci_read": {
+      "chain": "pre-bash",
+      "fires": 10,
+      "slow_runs": 0,
+      "slow_p50_ms": null
+    },
+    "block_raw_pr_body_edit": {
+      "chain": "pre-bash",
+      "fires": 40,
+      "slow_runs": 7,
+      "slow_p50_ms": 24.2
+    },
+    "block_rebase_over_foreign_dirt": {
+      "chain": "pre-bash",
+      "fires": 1,
+      "slow_runs": 1,
+      "slow_p50_ms": 25.2
+    },
+    "block_renet_untested_push": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 1,
+      "slow_p50_ms": 21.4
+    },
+    "block_review_file_shell_write": {
+      "chain": "pre-bash",
+      "fires": 8,
+      "slow_runs": 338,
+      "slow_p50_ms": 32.2
+    },
+    "block_roundlog_truncate": {
+      "chain": "pre-bash",
+      "fires": 5,
+      "slow_runs": 38,
+      "slow_p50_ms": 30.4
+    },
+    "block_second_branch": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 1,
+      "slow_p50_ms": 21.4
+    },
+    "block_second_open_pr": {
+      "chain": "pre-bash",
+      "fires": 40,
+      "slow_runs": 44,
+      "slow_p50_ms": 2012.0
+    },
+    "block_self_matching_pgrep": {
+      "chain": "pre-bash",
+      "fires": 74,
+      "slow_runs": 2,
+      "slow_p50_ms": 26.5
+    },
+    "block_settled_questions": {
+      "chain": "pre-ask",
+      "fires": 54,
+      "slow_runs": 55,
+      "slow_p50_ms": 260.8
+    },
+    "block_shape_lessons": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 1577,
+      "slow_p50_ms": 26.4
+    },
+    "block_short_wake_timeout": {
+      "chain": "pre-bash",
+      "fires": 13,
+      "slow_runs": 0,
+      "slow_p50_ms": null
+    },
+    "block_ssh_docker": {
+      "chain": "pre-bash",
+      "fires": 40,
+      "slow_runs": 8,
+      "slow_p50_ms": 25.7
+    },
+    "block_ssh_file_write": {
+      "chain": "pre-bash",
+      "fires": 41,
+      "slow_runs": 7,
+      "slow_p50_ms": 22.1
+    },
+    "block_stale_pr_branch_date": {
+      "chain": "pre-bash",
+      "fires": 160,
+      "slow_runs": 32,
+      "slow_p50_ms": 29.3
+    },
+    "block_suppressions": {
+      "chain": "pre-edit",
+      "fires": 52,
+      "slow_runs": 205,
+      "slow_p50_ms": 43.1
+    },
+    "block_suppressions_shell_write": {
+      "chain": "pre-bash",
+      "fires": 14,
+      "slow_runs": 17,
+      "slow_p50_ms": 29.1
+    },
+    "block_unasked_release": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 4,
+      "slow_p50_ms": 26.9
+    },
+    "block_unlinked_commit_author": {
+      "chain": "pre-bash",
+      "fires": 285,
+      "slow_runs": 99,
+      "slow_p50_ms": 34.8
+    },
+    "block_unproven_bulk_transform": {
+      "chain": "pre-bash",
+      "fires": 44,
+      "slow_runs": 180,
+      "slow_p50_ms": 56.1
+    },
+    "block_unpushed_submodule_pin": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 2,
+      "slow_p50_ms": 33.7
+    },
+    "block_unsatisfiable_pid_wait": {
+      "chain": "pre-bash",
+      "fires": 1,
+      "slow_runs": 0,
+      "slow_p50_ms": null
+    },
+    "block_unscoped_formatter_run": {
+      "chain": "pre-bash",
+      "fires": 16,
+      "slow_runs": 2,
+      "slow_p50_ms": 27.7
+    },
+    "block_untagged_commit": {
+      "chain": "pre-bash",
+      "fires": 84,
+      "slow_runs": 26,
+      "slow_p50_ms": 33.4
+    },
+    "block_unverified_push": {
+      "chain": "pre-bash",
+      "fires": 40,
+      "slow_runs": 52,
+      "slow_p50_ms": 586.9
+    },
+    "block_user_only_command": {
+      "chain": "pre-edit",
+      "fires": 11,
+      "slow_runs": 1,
+      "slow_p50_ms": 29.2
+    },
+    "block_user_only_command_shell_write": {
+      "chain": "pre-bash",
+      "fires": 1,
+      "slow_runs": 179,
+      "slow_p50_ms": 30.0
+    },
+    "block_vm_unverified_push": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 1,
+      "slow_p50_ms": 27.5
+    },
+    "block_worktree_add": {
+      "chain": "pre-bash",
+      "fires": 340,
+      "slow_runs": 1562,
+      "slow_p50_ms": 30.0
+    },
+    "block_writer_brief": {
+      "chain": "pre-agent",
+      "fires": 107,
+      "slow_runs": 2100,
+      "slow_p50_ms": 33.3
+    },
+    "warn_hook_change": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 33,
+      "slow_p50_ms": 35.9
+    },
+    "warn_remote_drift": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 3,
+      "slow_p50_ms": 27.9
+    },
+    "warn_staged_shape_duplication": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 57,
+      "slow_p50_ms": 29.5
+    },
+    "warn_stale_index": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 252,
+      "slow_p50_ms": 204.6
+    },
+    "warn_submodule_deletions": {
+      "chain": "pre-bash",
+      "fires": 0,
+      "slow_runs": 162,
+      "slow_p50_ms": 84.6
+    },
+    "warn_writer_brief": {
+      "chain": "pre-agent",
+      "fires": 0,
+      "slow_runs": 967,
+      "slow_p50_ms": 48.5
+    }
+  },
+  "overlaps": [
+    [
+      "block_admin_merge",
+      "block_unlinked_commit_author",
+      55,
+      0.73
+    ],
+    [
+      "block_stale_pr_branch_date",
+      "block_unlinked_commit_author",
+      46,
+      0.65
+    ],
+    [
+      "block_admin_merge",
+      "block_stale_pr_branch_date",
+      44,
+      0.72
+    ],
+    [
+      "block_adhoc_sanctioned",
+      "block_admin_merge",
+      40,
+      0.57
+    ],
+    [
+      "block_adhoc_sanctioned",
+      "block_stale_pr_branch_date",
+      40,
+      0.7
+    ],
+    [
+      "block_agent_browser_repo_output",
+      "block_unlinked_commit_author",
+      40,
+      0.56
+    ],
+    [
+      "block_agent_state_shape",
+      "block_unlinked_commit_author",
+      40,
+      0.56
+    ],
+    [
+      "block_ci_polling",
+      "block_unlinked_commit_author",
+      40,
+      0.56
+    ],
+    [
+      "block_ci_reverse_poll",
+      "block_push_to_protected_branch",
+      40,
+      1.0
+    ],
+    [
+      "block_ci_reverse_poll",
+      "block_second_open_pr",
+      40,
+      1.0
+    ],
+    [
+      "block_ci_reverse_poll",
+      "block_unlinked_commit_author",
+      40,
+      0.56
+    ],
+    [
+      "block_cli_bundle",
+      "block_commit_meta",
+      40,
+      0.73
+    ],
+    [
+      "block_cli_bundle",
+      "block_raw_pr_body_edit",
+      40,
+      1.0
+    ],
+    [
+      "block_cli_bundle",
+      "block_stale_pr_branch_date",
+      40,
+      0.87
+    ],
+    [
+      "block_cli_bundle",
+      "block_unlinked_commit_author",
+      40,
+      0.56
+    ],
+    [
+      "block_commit_meta",
+      "block_raw_pr_body_edit",
+      40,
+      0.73
+    ],
+    [
+      "block_commit_meta",
+      "block_stale_pr_branch_date",
+      40,
+      0.66
+    ],
+    [
+      "block_git_force_push",
+      "block_unlinked_commit_author",
+      40,
+      0.56
+    ],
+    [
+      "block_nondraft_pr_create",
+      "block_stale_pr_branch_date",
+      40,
+      0.87
+    ],
+    [
+      "block_nondraft_pr_create",
+      "block_unlinked_commit_author",
+      40,
+      0.56
+    ],
+    [
+      "block_protected_files",
+      "block_unlinked_commit_author",
+      40,
+      0.56
+    ],
+    [
+      "block_push_to_protected_branch",
+      "block_second_open_pr",
+      40,
+      1.0
+    ],
+    [
+      "block_push_to_protected_branch",
+      "block_unlinked_commit_author",
+      40,
+      0.56
+    ],
+    [
+      "block_raw_pr_body_edit",
+      "block_stale_pr_branch_date",
+      40,
+      0.87
+    ],
+    [
+      "block_raw_pr_body_edit",
+      "block_unlinked_commit_author",
+      40,
+      0.56
+    ],
+    [
+      "block_second_open_pr",
+      "block_unlinked_commit_author",
+      40,
+      0.56
+    ],
+    [
+      "block_ssh_file_write",
+      "block_unlinked_commit_author",
+      40,
+      0.56
+    ],
+    [
+      "block_unlinked_commit_author",
+      "block_unproven_bulk_transform",
+      40,
+      0.54
+    ],
+    [
+      "block_admin_merge",
+      "block_cli_bundle",
+      39,
+      0.65
+    ],
+    [
+      "block_admin_merge",
+      "block_commit_meta",
+      39,
+      0.52
+    ],
+    [
+      "block_admin_merge",
+      "block_raw_pr_body_edit",
+      39,
+      0.65
+    ],
+    [
+      "block_binary_deploy",
+      "block_ssh_docker",
+      39,
+      1.0
+    ],
+    [
+      "block_ci_reverse_poll",
+      "block_protected_files",
+      39,
+      0.95
+    ],
+    [
+      "block_git_force_push",
+      "block_ssh_file_write",
+      39,
+      0.93
+    ],
+    [
+      "block_nondraft_pr_create",
+      "block_unproven_bulk_transform",
+      39,
+      0.89
+    ],
+    [
+      "block_protected_files",
+      "block_push_to_protected_branch",
+      39,
+      0.95
+    ],
+    [
+      "block_protected_files",
+      "block_second_open_pr",
+      39,
+      0.95
+    ],
+    [
+      "block_stale_pr_branch_date",
+      "block_unproven_bulk_transform",
+      39,
+      0.78
+    ],
+    [
+      "block_unlinked_commit_author",
+      "block_unverified_push",
+      39,
+      0.55
+    ],
+    [
+      "block_admin_merge",
+      "block_agent_browser_repo_output",
+      38,
+      0.62
+    ],
+    [
+      "block_admin_merge",
+      "block_ci_polling",
+      38,
+      0.62
+    ],
+    [
+      "block_admin_merge",
+      "block_nondraft_pr_create",
+      38,
+      0.62
+    ],
+    [
+      "block_admin_merge",
+      "block_suppressions",
+      38,
+      0.52
+    ],
+    [
+      "block_admin_merge",
+      "block_unproven_bulk_transform",
+      38,
+      0.59
+    ],
+    [
+      "block_host_toolchain_run",
+      "block_unlinked_commit_author",
+      38,
+      0.52
+    ],
+    [
+      "block_host_toolchain_run",
+      "block_unverified_push",
+      38,
+      0.93
+    ],
+    [
+      "block_adhoc_sanctioned",
+      "block_ci_reverse_poll",
+      37,
+      0.69
+    ],
+    [
+      "block_adhoc_sanctioned",
+      "block_cli_bundle",
+      37,
+      0.69
+    ],
+    [
+      "block_adhoc_sanctioned",
+      "block_commit_meta",
+      37,
+      0.54
+    ],
+    [
+      "block_adhoc_sanctioned",
+      "block_push_to_protected_branch",
+      37,
+      0.69
+    ],
+    [
+      "block_adhoc_sanctioned",
+      "block_raw_pr_body_edit",
+      37,
+      0.69
+    ],
+    [
+      "block_adhoc_sanctioned",
+      "block_second_open_pr",
+      37,
+      0.69
+    ],
+    [
+      "block_adhoc_sanctioned",
+      "block_settled_questions",
+      37,
+      0.54
+    ],
+    [
+      "block_admin_merge",
+      "block_agent_state_shape",
+      37,
+      0.6
+    ],
+    [
+      "block_admin_merge",
+      "block_ci_reverse_poll",
+      37,
+      0.6
+    ],
+    [
+      "block_admin_merge",
+      "block_push_to_protected_branch",
+      37,
+      0.6
+    ],
+    [
+      "block_admin_merge",
+      "block_second_open_pr",
+      37,
+      0.6
+    ],
+    [
+      "block_admin_merge",
+      "block_ssh_file_write",
+      37,
+      0.59
+    ],
+    [
+      "block_binary_deploy",
+      "block_host_toolchain_run",
+      37,
+      0.88
+    ],
+    [
+      "block_binary_deploy",
+      "block_unlinked_commit_author",
+      37,
+      0.51
+    ],
+    [
+      "block_ci_polling",
+      "block_ssh_file_write",
+      37,
+      0.84
+    ],
+    [
+      "block_ci_reverse_poll",
+      "block_stale_pr_branch_date",
+      37,
+      0.76
+    ],
+    [
+      "block_cli_bundle",
+      "block_nondraft_pr_create",
+      37,
+      0.86
+    ],
+    [
+      "block_commit_meta",
+      "block_nondraft_pr_create",
+      37,
+      0.64
+    ],
+    [
+      "block_host_toolchain_run",
+      "block_ssh_docker",
+      37,
+      0.88
+    ],
+    [
+      "block_nondraft_pr_create",
+      "block_raw_pr_body_edit",
+      37,
+      0.86
+    ],
+    [
+      "block_push_to_protected_branch",
+      "block_stale_pr_branch_date",
+      37,
+      0.76
+    ],
+    [
+      "block_second_open_pr",
+      "block_stale_pr_branch_date",
+      37,
+      0.76
+    ],
+    [
+      "block_ssh_docker",
+      "block_unlinked_commit_author",
+      37,
+      0.51
+    ],
+    [
+      "block_adhoc_sanctioned",
+      "block_protected_files",
+      36,
+      0.65
+    ],
+    [
+      "block_admin_merge",
+      "block_git_force_push",
+      36,
+      0.57
+    ],
+    [
+      "block_admin_merge",
+      "block_protected_files",
+      36,
+      0.57
+    ],
+    [
+      "block_agent_browser_repo_output",
+      "block_suppressions",
+      36,
+      0.64
+    ],
+    [
+      "block_agent_state_shape",
+      "block_ci_polling",
+      36,
+      0.82
+    ],
+    [
+      "block_agent_state_shape",
+      "block_git_force_push",
+      36,
+      0.82
+    ],
+    [
+      "block_binary_deploy",
+      "block_unverified_push",
+      36,
+      0.86
+    ],
+    [
+      "block_ci_polling",
+      "block_git_force_push",
+      36,
+      0.82
+    ],
+    [
+      "block_cli_bundle",
+      "block_unproven_bulk_transform",
+      36,
+      0.77
+    ],
+    [
+      "block_commit_meta",
+      "block_unproven_bulk_transform",
+      36,
+      0.58
+    ],
+    [
+      "block_git_force_push",
+      "block_unproven_bulk_transform",
+      36,
+      0.77
+    ],
+    [
+      "block_protected_files",
+      "block_stale_pr_branch_date",
+      36,
+      0.72
+    ],
+    [
+      "block_raw_pr_body_edit",
+      "block_unproven_bulk_transform",
+      36,
+      0.77
+    ],
+    [
+      "block_ssh_docker",
+      "block_unverified_push",
+      36,
+      0.86
+    ],
+    [
+      "block_agent_browser_repo_output",
+      "block_agent_state_shape",
+      35,
+      0.78
+    ],
+    [
+      "block_agent_browser_repo_output",
+      "block_ci_polling",
+      35,
+      0.78
+    ],
+    [
+      "block_agent_state_shape",
+      "block_ssh_file_write",
+      35,
+      0.76
+    ],
+    [
+      "block_git_force_push",
+      "block_nondraft_pr_create",
+      35,
+      0.78
+    ],
+    [
+      "block_git_force_push",
+      "block_stale_pr_branch_date",
+      35,
+      0.69
+    ],
+    [
+      "block_protected_files",
+      "block_unverified_push",
+      35,
+      0.8
+    ],
+    [
+      "block_ssh_file_write",
+      "block_unproven_bulk_transform",
+      35,
+      0.71
+    ],
+    [
+      "block_adhoc_sanctioned",
+      "block_nondraft_pr_create",
+      34,
+      0.6
+    ],
+    [
+      "block_agent_state_shape",
+      "block_settled_questions",
+      34,
+      0.57
+    ],
+    [
+      "block_ci_polling",
+      "block_settled_questions",
+      34,
+      0.57
+    ],
+    [
+      "block_ci_reverse_poll",
+      "block_cli_bundle",
+      34,
+      0.74
+    ],
+    [
+      "block_ci_reverse_poll",
+      "block_commit_meta",
+      34,
+      0.56
+    ],
+    [
+      "block_ci_reverse_poll",
+      "block_raw_pr_body_edit",
+      34,
+      0.74
+    ],
+    [
+      "block_ci_reverse_poll",
+      "block_unverified_push",
+      34,
+      0.76
+    ],
+    [
+      "block_cli_bundle",
+      "block_push_to_protected_branch",
+      34,
+      0.74
+    ],
+    [
+      "block_cli_bundle",
+      "block_second_open_pr",
+      34,
+      0.74
+    ],
+    [
+      "block_commit_meta",
+      "block_push_to_protected_branch",
+      34,
+      0.56
+    ],
+    [
+      "block_commit_meta",
+      "block_second_open_pr",
+      34,
+      0.56
+    ],
+    [
+      "block_host_toolchain_run",
+      "block_protected_files",
+      34,
+      0.74
+    ],
+    [
+      "block_nondraft_pr_create",
+      "block_ssh_file_write",
+      34,
+      0.72
+    ],
+    [
+      "block_push_to_protected_branch",
+      "block_raw_pr_body_edit",
+      34,
+      0.74
+    ],
+    [
+      "block_push_to_protected_branch",
+      "block_unverified_push",
+      34,
+      0.76
+    ],
+    [
+      "block_raw_pr_body_edit",
+      "block_second_open_pr",
+      34,
+      0.74
+    ],
+    [
+      "block_second_open_pr",
+      "block_unverified_push",
+      34,
+      0.76
+    ],
+    [
+      "block_ssh_file_write",
+      "block_stale_pr_branch_date",
+      34,
+      0.64
+    ],
+    [
+      "block_adhoc_sanctioned",
+      "block_unproven_bulk_transform",
+      33,
+      0.54
+    ],
+    [
+      "block_agent_browser_repo_output",
+      "block_ssh_file_write",
+      33,
+      0.69
+    ],
+    [
+      "block_ci_reverse_poll",
+      "block_host_toolchain_run",
+      33,
+      0.7
+    ],
+    [
+      "block_cli_bundle",
+      "block_protected_files",
+      33,
+      0.7
+    ],
+    [
+      "block_commit_meta",
+      "block_protected_files",
+      33,
+      0.53
+    ],
+    [
+      "block_git_force_push",
+      "block_settled_questions",
+      33,
+      0.54
+    ],
+    [
+      "block_host_toolchain_run",
+      "block_push_to_protected_branch",
+      33,
+      0.7
+    ],
+    [
+      "block_host_toolchain_run",
+      "block_second_open_pr",
+      33,
+      0.7
+    ],
+    [
+      "block_protected_files",
+      "block_raw_pr_body_edit",
+      33,
+      0.7
+    ],
+    [
+      "block_agent_browser_repo_output",
+      "block_git_force_push",
+      32,
+      0.67
+    ],
+    [
+      "block_agent_state_shape",
+      "block_unproven_bulk_transform",
+      32,
+      0.63
+    ],
+    [
+      "block_binary_deploy",
+      "block_protected_files",
+      32,
+      0.68
+    ],
+    [
+      "block_ci_polling",
+      "block_unproven_bulk_transform",
+      32,
+      0.63
+    ],
+    [
+      "block_cli_bundle",
+      "block_git_force_push",
+      32,
+      0.67
+    ],
+    [
+      "block_cli_bundle",
+      "block_ssh_file_write",
+      32,
+      0.65
+    ],
+    [
+      "block_commit_meta",
+      "block_git_force_push",
+      32,
+      0.51
+    ],
+    [
+      "block_commit_meta",
+      "block_ssh_file_write",
+      32,
+      0.5
+    ],
+    [
+      "block_git_force_push",
+      "block_raw_pr_body_edit",
+      32,
+      0.67
+    ],
+    [
+      "block_nondraft_pr_create",
+      "block_settled_questions",
+      32,
+      0.52
+    ],
+    [
+      "block_protected_files",
+      "block_ssh_docker",
+      32,
+      0.68
+    ],
+    [
+      "block_raw_pr_body_edit",
+      "block_ssh_file_write",
+      32,
+      0.65
+    ],
+    [
+      "block_settled_questions",
+      "block_ssh_file_write",
+      32,
+      0.51
+    ],
+    [
+      "block_adhoc_sanctioned",
+      "block_unverified_push",
+      31,
+      0.53
+    ],
+    [
+      "block_agent_state_shape",
+      "block_nondraft_pr_create",
+      31,
+      0.63
+    ],
+    [
+      "block_agent_state_shape",
+      "block_stale_pr_branch_date",
+      31,
+      0.56
+    ],
+    [
+      "block_agent_state_shape",
+      "block_suppressions",
+      31,
+      0.51
+    ],
+    [
+      "block_binary_deploy",
+      "block_ci_reverse_poll",
+      31,
+      0.65
+    ],
+    [
+      "block_binary_deploy",
+      "block_push_to_protected_branch",
+      31,
+      0.65
+    ],
+    [
+      "block_binary_deploy",
+      "block_second_open_pr",
+      31,
+      0.65
+    ],
+    [
+      "block_ci_polling",
+      "block_nondraft_pr_create",
+      31,
+      0.63
+    ],
+    [
+      "block_ci_polling",
+      "block_stale_pr_branch_date",
+      31,
+      0.56
+    ],
+    [
+      "block_ci_polling",
+      "block_suppressions",
+      31,
+      0.51
+    ],
+    [
+      "block_ci_reverse_poll",
+      "block_nondraft_pr_create",
+      31,
+      0.63
+    ],
+    [
+      "block_ci_reverse_poll",
+      "block_ssh_docker",
+      31,
+      0.65
+    ],
+    [
+      "block_nondraft_pr_create",
+      "block_push_to_protected_branch",
+      31,
+      0.63
+    ],
+    [
+      "block_nondraft_pr_create",
+      "block_second_open_pr",
+      31,
+      0.63
+    ],
+    [
+      "block_push_to_protected_branch",
+      "block_ssh_docker",
+      31,
+      0.65
+    ],
+    [
+      "block_second_open_pr",
+      "block_ssh_docker",
+      31,
+      0.65
+    ],
+    [
+      "block_stale_pr_branch_date",
+      "block_unverified_push",
+      31,
+      0.57
+    ],
+    [
+      "block_ci_reverse_poll",
+      "block_unproven_bulk_transform",
+      30,
+      0.57
+    ],
+    [
+      "block_host_toolchain_run",
+      "block_stale_pr_branch_date",
+      30,
+      0.54
+    ],
+    [
+      "block_nondraft_pr_create",
+      "block_protected_files",
+      30,
+      0.6
+    ],
+    [
+      "block_push_to_protected_branch",
+      "block_unproven_bulk_transform",
+      30,
+      0.57
+    ],
+    [
+      "block_second_open_pr",
+      "block_unproven_bulk_transform",
+      30,
+      0.57
+    ],
+    [
+      "block_binary_deploy",
+      "block_stale_pr_branch_date",
+      29,
+      0.52
+    ],
+    [
+      "block_ci_polling",
+      "block_cli_bundle",
+      29,
+      0.57
+    ],
+    [
+      "block_ci_polling",
+      "block_raw_pr_body_edit",
+      29,
+      0.57
+    ],
+    [
+      "block_protected_files",
+      "block_unproven_bulk_transform",
+      29,
+      0.54
+    ],
+    [
+      "block_ssh_docker",
+      "block_stale_pr_branch_date",
+      29,
+      0.52
+    ],
+    [
+      "block_agent_browser_repo_output",
+      "block_unproven_bulk_transform",
+      28,
+      0.51
+    ],
+    [
+      "block_agent_state_shape",
+      "block_cli_bundle",
+      28,
+      0.54
+    ],
+    [
+      "block_agent_state_shape",
+      "block_raw_pr_body_edit",
+      28,
+      0.54
+    ],
+    [
+      "block_cli_bundle",
+      "block_unverified_push",
+      28,
+      0.55
+    ],
+    [
+      "block_raw_pr_body_edit",
+      "block_unverified_push",
+      28,
+      0.55
+    ],
+    [
+      "block_agent_browser_repo_output",
+      "block_nondraft_pr_create",
+      27,
+      0.51
+    ],
+    [
+      "block_cli_bundle",
+      "block_host_toolchain_run",
+      27,
+      0.51
+    ],
+    [
+      "block_host_toolchain_run",
+      "block_raw_pr_body_edit",
+      27,
+      0.51
+    ]
+  ]
+}

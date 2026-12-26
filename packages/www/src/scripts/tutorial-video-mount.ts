@@ -15,8 +15,10 @@
 
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ensurePlayerStyles } from './tutorial-video-styles';
 import type { TutorialSourceSet } from '../components/TutorialVideoPlayer';
+import type { CaptionKit } from '../components/tutorial-video/captions';
+import type { PipMode } from '../utils/picture-in-picture';
+import { ensurePlayerStyles } from './tutorial-video-styles';
 
 /** Resolve once React has actually rendered the <video>, or null if it never does.
  *
@@ -59,6 +61,21 @@ function parseSources(raw: string | undefined): Record<string, SourceSet> | unde
   }
 }
 
+/**
+ * `data-pip`, set only by the video dialogs (the theater, the solution map's modal), to 'off' in Firefox:
+ * utils/picture-in-picture.ts `dialogPipMode`. Anything else, including absent on every inline mount, is 'on'.
+ */
+function pipModeOf(raw: string | undefined): PipMode {
+  return raw === 'off' ? 'off' : 'on';
+}
+
+let captions: CaptionKit | undefined;
+
+/** The help pages hand in what paints the words of their videos (tutorial-video-captions.ts). */
+export function holdCaptions(kit: CaptionKit): void {
+  captions = kit;
+}
+
 export async function mountPlayers(els: HTMLElement[]) {
   const containers = els;
   if (containers.length === 0) return;
@@ -90,6 +107,7 @@ function mountPlayer(
   // One JSON attribute holding <locale> -> {mp4, poster, vtt, chapters, words}, written
   // by remark-tutorial-embed.ts at build time. A malformed or absent attribute leaves `sources` undefined, and the player then renders without a language picker on the five URLs above -- exactly the behaviour it had before the picker existed.
   const sources = parseSources(el.dataset.sources);
+  const pictureInPicture = pipModeOf(el.dataset.pip);
 
   const root = createRoot(el);
   root.render(
@@ -99,10 +117,12 @@ function mountPlayer(
       subtitlesSrc,
       chaptersSrc,
       wordsSrc,
+      captions,
       verticalSrc,
       title,
       lang,
       sources,
+      pictureInPicture,
     })
   );
 }

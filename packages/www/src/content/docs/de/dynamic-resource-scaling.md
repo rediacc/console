@@ -8,13 +8,13 @@ tags:
 subcategory: scaling
 order: 1
 language: de
-sourceHash: "3b4e598914ece1c4"
-sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
+sourceHash: "ba3896538af7b133"
+sourceCommit: "d827daeabdb59af00e59890ab4f49b5136912f6d"
 ---
 
 > **Ist Ihre Cloud-Architektur starr? Bauen Sie mit grenzenloser Flexibilität.**
 
-**Hinweis:** Dies ist ein **Anwendungsbeispiel**, das zeigt, wie Rediacc dieses Problem lösen kann. Als Startup stellen diese Szenarien potenzielle Anwendungen und keine abgeschlossenen Fallstudien dar.
+**Hinweis:** Dies ist ein **Anwendungsbeispiel**, das zeigt, wie Rediacc dieses Problem lösen kann. Rediacc ist ein Startup, und diese Szenarien sind mögliche Anwendungen, keine abgeschlossenen Fallstudien.
 
 **Krisenszenario:** Die KI-Trainingszeiten wurden **zwei- bis dreimal verlängert**, was zu Projektverzögerungen führte. Während sie auf Ressourcen warteten, erlitten die Ingenieure erhebliche Produktivitätsverluste, was den Wettbewerbsvorteil des Unternehmens gefährdete.
 
@@ -42,26 +42,25 @@ Systemingenieur Yüksel entwickelt **ein Hybridmodell** mit Rediacc:
 
 ### 1. **Sofortige Cloud-Migration** 
 * Während der Bürozeiten werden On-Premise-Dienste **mit allen Daten und Konfigurationen** in die Cloud geklont. 
-* 100 TB Daten werden in 9 Minuten synchronisiert, indem dank Rediacc **nur die geänderten Teile** übertragen werden
 
 ### 2. **Dynamische Skalierung** 
 * Server in der Cloud-Umgebung werden **so viel gemietet, wie für das KI-Training benötigt wird** 
-* Die Verarbeitungsleistung kann je nach Bedarf **um das Zehnfache erhöht** werden
+* Die Rechenleistung wächst mit der Zahl der gemieteten Server
 
 ### 3. **Nachtsynchronisation** 
-* Am Ende des Arbeitstages werden **alle Änderungen in der Cloud** **automatisch** in die lokale Umgebung übernommen 
+* Am Ende des Arbeitstages **holt das Team die Cloud-Kopie zurück** in die lokale Umgebung
 * Nachts arbeitende Ingenieure können ihren Betrieb mit **aktuellen Daten** fortsetzen
 
 ## Ergebnis
 
 **Kostenvorteil:** 
-* Durch **die stündliche Miete von Cloud-Ressourcen** konnten die monatlichen Kosten um **60 %** gesenkt werden. 
+* Cloud-Server werden **stundenweise** gemietet, nur solange sie gebraucht werden
 * Die Notwendigkeit, lokale Server zu aktualisieren, wurde **eliminiert**
 
 **Leistungssteigerung:** 
-* Die KI-Trainingszeiten wurden von **8 Stunden auf 1,5 Stunden** reduziert. 
-* Die Produktivität der Ingenieure stieg um **40 %**
+* Das Training läuft auf gemieteten Servern und wartet nicht mehr auf die eigenen
+* Entwickler warten während der Bürozeiten nicht mehr auf einen freien Server
 
 **Flexibles Arbeiten:** 
-* **Datenkonsistenz** zwischen Cloud- und On-Premise-Umgebungen wurde nahtlos sichergestellt 
-* Teams in der Nachtschicht **hatten sofortigen Zugriff auf aktuelle Daten**
+* Die zurückgeholte Kopie ersetzt die lokale, deshalb wird **immer nur auf einer Seite** gearbeitet
+* Die Nachtschicht arbeitet mit **dem Stand der letzten Übertragung**

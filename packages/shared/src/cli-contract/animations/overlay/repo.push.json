@@ -1,0 +1,123 @@
+{
+  "$schema": "../../../../../../agent/programs/run-animations/package/schema/command-animation.schema.json",
+  "command": "repo push",
+  "family": "transfer",
+  "status": "implemented",
+  "preview": "cross-machine",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "prepare",
+      "titleKey": "console.animations.repoPush.steps.prepare.title",
+      "detailKey": "console.animations.repoPush.steps.prepare.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "license"]
+    },
+    {
+      "id": "snapshot",
+      "titleKey": "console.animations.repoPush.steps.snapshot.title",
+      "detailKey": "console.animations.repoPush.steps.snapshot.detail",
+      "emits": ["snapshot"],
+      "internal": ["checkpoint"]
+    },
+    {
+      "id": "transfer",
+      "titleKey": "console.animations.repoPush.steps.transfer.title",
+      "detailKey": "console.animations.repoPush.steps.transfer.detail",
+      "emits": ["transfer"],
+      "internal": ["renet_run", "preseed"],
+      "progress": "bytes"
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "<ref>",
+      "required": true
+    },
+    "source": {
+      "from": "config",
+      "path": "repositories[ref].machine",
+      "required": true
+    },
+    "target": {
+      "from": "args",
+      "path": "--to",
+      "required": true
+    },
+    "transferMode": {
+      "from": "output",
+      "path": "push_result.transferMode",
+      "required": false
+    },
+    "imageBytes": {
+      "from": "output",
+      "path": "push_result.size",
+      "required": false
+    },
+    "bytes": {
+      "from": "output",
+      "path": "push_result.transferredBytes",
+      "required": false
+    },
+    "transferMs": {
+      "from": "output",
+      "path": "push_result.transferMs",
+      "required": false
+    },
+    "deltaBase": {
+      "from": "output",
+      "path": "push_result.deltaBase",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.repoPush.end.badge",
+      "summaryKey": "console.animations.repoPush.end.succeeded",
+      "next": "backup restore {repo} --as {repo} -m {target} --up"
+    },
+    "failed": {
+      "summaryKey": "console.animations.repoPush.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.repoPush.end.cancelled",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "The disk-room check on the target has no step and no event: nothing in backup_push.go checks free space on the target before the rsync (the snapshot's ValidateSpace is local), so no `room` step and no `targetFree` data exist.",
+    "The push_result line (size, transferredBytes, transferMode, deltaBase, transferMs) is printed only when REDIACC_REPOSITORY is empty and the output format is not json (backup_push.go:396); it arrives as output text after the step events, not as a run_data event, so the finished run cannot show bytes sent from events.",
+    "The repo, source and target names are command arguments and config, and no run_data event carries them, so the family draws generic Source and Target boxes until a run_data emitter names them.",
+    "The left_behind check (remoteLeftBehind, backup_push.go:460) reports the temp image with its size and state but never a cleanup command, since the next push removes a stale temp itself (backup_push.go:560); the overlay therefore carries no cleanup template.",
+    "Cancel is `job cancel` only; a cancelled push ends the rsync through its context and surfaces as a failed transfer step (transfer_failed) with the left_behind check, never a cancelled step.",
+    "The post-push successors (reportPushStats, recordPushBase, syncCommitMeta) run in the CLI as job steps and emit no step events; they cannot be drawn as steps."
+  ],
+  "source": {
+    "files": [
+      "private/renet/cmd/renet/literals.go:12",
+      "private/renet/cmd/renet/backup_push.go:248",
+      "private/renet/cmd/renet/ceph_root.go:19",
+      "private/renet/cmd/renet/backup_push.go:259",
+      "private/renet/cmd/renet/backup_push.go:297",
+      "private/renet/cmd/renet/backup_run_events.go:16",
+      "private/renet/cmd/renet/backup_run_events.go:108",
+      "private/renet/cmd/renet/backup_push.go:350",
+      "private/renet/cmd/renet/backup_push.go:359",
+      "private/renet/cmd/renet/backup_push.go:361",
+      "private/renet/cmd/renet/backup_push.go:460",
+      "private/renet/pkg/output/steps.go:75",
+      "packages/cli/src/commands/repo-backup.ts:303",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/local-executor-provision.ts:100",
+      "packages/cli/src/services/executor/command-kind-session.ts:46",
+      "packages/cli/src/services/serve/server.ts:363",
+      "private/account/src/routes/console.ts:1437"
+    ]
+  }
+}

@@ -8,22 +8,21 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
+import pathlib
 import shutil
 import subprocess
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.core import awscli, common
+from rediacc_ci.core import wrangler as wrangler_cmd
 from rediacc_ci.deploy import console_executor as ce
 from rediacc_ci.deploy import deploy_account as da
 from rediacc_ci.deploy import deploy_proxy as dp
 from rediacc_ci.deploy import deploy_record as dr
 from rediacc_ci.deploy import executor_artifacts
-
-if TYPE_CHECKING:
-    import pathlib
 
 NAME = "acmecorp"
 COMPANY_ID = "c0a1b2c3d4e5f607"
@@ -40,10 +39,19 @@ main = "src/index.ts"
 binding = "DB"
 database_name = "account-%s"
 database_id = "00000000-0000-0000-0000-000000000000"
+
+[[services]]
+binding = "AI_COSTS"
+service = "ai-costs-eu"
+entrypoint = "AiCosts"
+props = { companyId = "c0a1b2c3d4e5f607" }
 """
 PROXY_TOML = """name = "proxy-%s"
 main = "src/index.ts"
 routes = [{ pattern = "%s-proxy.%s", zone_name = "%s" }]
+
+[vars]
+AI_COMPANY_ID = "c0a1b2c3d4e5f607"
 """
 
 
@@ -547,6 +555,96 @@ def test_a_bench_company_record_goes_to_the_bench_control_database(root, fakes, 
     assert fakes["control"][0][0] == "control-bench-eu"
 
 
+def bench_before_args(root: pathlib.Path, out: pathlib.Path, bench: bool) -> argparse.Namespace:
+    return dr._parser().parse_args(
+        [
+            "before",
+            *account_args(root),
+            *(["--company-bench"] if bench else []),
+            "--proxy-config",
+            str(proxy_cfg(root)),
+            "--version",
+            VERSION,
+            "--out",
+            str(out),
+        ]
+    )
+
+
+@pytest.fixture
+def no_r2(fakes, monkeypatch):
+    """The real R2 reader with no R2 credentials, as the bench profile deploy-proxy-bench-eu binds them."""
+    for name in ("CLOUDFLARE_R2_ENDPOINT", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(dr, "read_json_object", READ_JSON_OBJECT)
+    return fakes
+
+
+READ_JSON_OBJECT = dr.read_json_object
+
+
+def test_a_bench_company_before_hashes_the_staged_tree_and_never_reads_r2(root, no_r2, tmp_path):
+    """The 2026-11-25 bench rerun failed `before` on `CLOUDFLARE_R2_ENDPOINT must be set`: a bench company's image is built from the tree, so its before record reads the staged tree manifest and never the release's."""
+    stage = root / "workers" / "proxy" / "stage"
+    stage.mkdir()
+    files = {name: {"sha256": "e" * 64, "size": 1} for name in MANIFEST_FILES}
+    (stage / executor_artifacts.MANIFEST).write_text(
+        json.dumps({"version": executor_artifacts.LOCAL_VERSION, "git_sha": "abc", "files": files})
+    )
+    out = tmp_path / "before.json"
+    assert dr.cmd_before(bench_before_args(root, out, bench=True), root) == 0
+    manifest = json.loads(out.read_text())["executor_manifest"]
+    assert manifest["sha256"] == dict.fromkeys(MANIFEST_FILES, "e" * 64)
+    assert manifest["source"] == "tree"
+    assert no_r2["aws"] == []
+
+
+@pytest.mark.usefixtures("no_r2")
+def test_a_bench_company_before_with_nothing_staged_records_an_empty_table(root, tmp_path):
+    out = tmp_path / "before.json"
+    assert dr.cmd_before(bench_before_args(root, out, bench=True), root) == 0
+    assert json.loads(out.read_text())["executor_manifest"]["sha256"] == {}
+
+
+@pytest.mark.usefixtures("no_r2")
+def test_a_stable_company_before_without_r2_still_fails_loudly(root, tmp_path):
+    """Control: a stable company's image is the release's, so its before record reads the release manifest and refuses without R2."""
+    with pytest.raises(dr.RecordError, match="CLOUDFLARE_R2_ENDPOINT must be set"):
+        dr.cmd_before(bench_before_args(root, tmp_path / "before.json", bench=False), root)
+
+
+@pytest.mark.parametrize(("bench", "rc", "status"), [(True, 0, "deployed"), (False, 1, "failed")])
+def test_only_a_bench_company_skips_the_staged_manifest_comparison(
+    root, fakes, tmp_path, bench, rc, status
+):
+    """A bench company's image is built from the tree, so its staged manifest differing from the release's is not a failure (the 2026-11-22 proof-ring-canary deploy failed on exactly that); a stable company's still is (control)."""
+    out = tmp_path / "before.json"
+    flags = ["--company-bench"] if bench else []
+    ns = dr._parser().parse_args(
+        [
+            "before",
+            *account_args(root),
+            *flags,
+            "--proxy-config",
+            str(proxy_cfg(root)),
+            "--version",
+            VERSION,
+            "--out",
+            str(out),
+        ]
+    )
+    dr.cmd_before(ns, root)
+    staged = tmp_path / "staged.json"
+    tree = {name: {"sha256": "f" * 64} for name in MANIFEST_FILES}
+    staged.write_text(json.dumps({"files": tree}))
+    args = after_args(out, tmp_path, "--sink", "control", "--ring", "small")
+    args.manifest = str(staged)
+    assert dr.cmd_after(args, root) == rc
+    record = json.loads((tmp_path / "record.json").read_text())
+    assert record["executor_manifest"]["fetched_sha256"] == dict.fromkeys(MANIFEST_FILES, "f" * 64)
+    assert "'%s'" % status in fakes["control"][0][1]
+
+
 @pytest.mark.parametrize("sink", [[], ["--sink", "r2", "--channel", "edge"]])
 def test_a_company_record_refuses_every_sink_but_control(root, fakes, tmp_path, sink):
     before = company_before(root, tmp_path)
@@ -623,8 +721,13 @@ def test_the_control_transport_runs_wrangler_d1_execute_remote_from_a_neutral_di
         return subprocess.CompletedProcess(argv, 0, "[]", "")
 
     monkeypatch.setattr(subprocess, "run", fake)
+    pinned = pathlib.Path("/pinned/node_modules/.bin/wrangler")
+    monkeypatch.setattr(wrangler_cmd, "binary", lambda _cwd, _env=None: pinned)
     dr.wrangler_control_write("control-eu", "SELECT 1;")
     argv, kw = calls[0]
+    # The pinned binary by its absolute path: npx reads no PATH from a temporary directory (finding e69747ea).
+    assert argv[0] == str(pinned)
+    assert "npx" not in argv
     assert argv[-7:] == [
         "d1",
         "execute",
@@ -637,7 +740,18 @@ def test_the_control_transport_runs_wrangler_d1_execute_remote_from_a_neutral_di
     assert kw["cwd"] != str(paths.repo_root())
 
 
+def test_the_control_transport_names_a_missing_wrangler_before_any_child(monkeypatch):
+    def missing(_cwd, _env=None):
+        raise wrangler_cmd.WranglerNotInstalledError("wrangler is not installed for /tmp/x")
+
+    monkeypatch.setattr(wrangler_cmd, "binary", missing)
+    monkeypatch.setattr(subprocess, "run", lambda *_a, **_k: pytest.fail("a child ran"))
+    with pytest.raises(dr.RecordError, match="control-eu could not run: wrangler is not installed"):
+        dr.wrangler_control_write("control-eu", "x")
+
+
 def test_the_control_transport_maps_a_duplicate_row_to_write_once(monkeypatch):
+    monkeypatch.setattr(wrangler_cmd, "binary", lambda _cwd, _env=None: pathlib.Path("/w"))
     monkeypatch.setattr(
         subprocess,
         "run",
@@ -690,6 +804,8 @@ def test_bootstrap_and_rollback_name_the_company_in_their_children(root, tmp_pat
     assert closed[0][1].company_id == COMPANY_ID
     assert children
     assert "--company" in children[0]
+    # The record itself goes along: the child takes the flag for its company and release alone.
+    assert children[0][children[0].index("--as-rollback") + 1] == str(before.resolve())
     assert "1.4.1" in children[0]
 
 
@@ -717,8 +833,8 @@ def lroot(tmp_path: pathlib.Path) -> pathlib.Path:
     """A scratch repo root whose company carries a distinctive label."""
     shutil.copy(paths.repo_root() / "regions.json", tmp_path / "regions.json")
     for kind, text in (
-        ("account", ACCOUNT_TOML % (LABEL, LABEL)),
-        ("proxy", PROXY_TOML % (LABEL, LABEL, DOMAIN, DOMAIN)),
+        ("account", (ACCOUNT_TOML % (LABEL, LABEL)).replace(COMPANY_ID, LABEL_ID)),
+        ("proxy", (PROXY_TOML % (LABEL, LABEL, DOMAIN, DOMAIN)).replace(COMPANY_ID, LABEL_ID)),
     ):
         folder = tmp_path / "workers" / kind
         folder.mkdir(parents=True)
@@ -848,6 +964,7 @@ def account_fakes(lroot, monkeypatch):
     monkeypatch.setattr(da, "portal_sitekey_refusal", lambda *_unused: None)
     monkeypatch.setattr(da, "check_services", lambda *_unused: None)
     monkeypatch.setattr(da, "check_queues", lambda *_unused, **_kw: [])
+    monkeypatch.setattr(da, "build_commit", lambda _dir: "e" * 40)
     monkeypatch.setattr(da, "portal_smoke", lambda *_unused: None)
 
 
@@ -979,6 +1096,119 @@ def test_the_proxy_rollback_logs_no_label(lroot, capsys):
     out = capsys.readouterr()
     assert LABEL_ID in out.err
     assert LABEL not in out.out + out.err
+
+
+def _before_record(lroot, edit=lambda _record: None):
+    """The before record of a deploy that replaced VERSION, as `deploy_record before` writes it."""
+    record: dict[str, Any] = {
+        "phase": "before",
+        "target": "company",
+        "region": "eu",
+        "version": "9.9.9",
+        "company": dr.company_record_part(ltarget(lroot)),
+        "proxy": {"version_before": PROXY_LIVE, "release_before": VERSION},
+    }
+    edit(record)
+    path = lroot / "before.json"
+    path.write_text(json.dumps(record), encoding="utf-8")
+    return str(path)
+
+
+def _putting_back(lroot, how):
+    if how == "--rollback":
+        return ["--rollback", PROXY_LIVE]
+    return ["--version", VERSION, "--as-rollback", _before_record(lroot)]
+
+
+def _old_proxy_config(lroot, edit=lambda text: text):
+    cfg = lroot / "workers" / "proxy" / ("enterprise.%s.toml" % LABEL)
+    text = PROXY_TOML % (LABEL, LABEL, DOMAIN, DOMAIN)
+    cfg.write_text(edit(text.replace('AI_COMPANY_ID = "%s"\n' % COMPANY_ID, "")))
+
+
+@pytest.mark.usefixtures("proxy_fakes")
+@pytest.mark.parametrize("how", ["--rollback", "--as-rollback"])
+def test_a_rollback_goes_on_over_a_config_whose_ai_variables_alone_are_old(lroot, capsys, how):
+    how = _putting_back(lroot, how)
+    _old_proxy_config(lroot)
+    assert dp.main([*lflags(lroot, "proxy"), *how]) == 0
+    err = capsys.readouterr().err
+    assert "ROLLBACK GOES ON WITH AN OLD CONFIG of company %s: vars.AI_COMPANY_ID" % LABEL_ID in err
+    assert "./run.sh enterprise reapply %s --deploy" % LABEL_ID in err
+    assert LABEL not in err
+    # A plain deploy stays refused, and so does a rollback when anything else is wrong too.
+    assert dp.main([*lflags(lroot, "proxy"), "--version", VERSION]) == 1
+    assert "refused: vars.AI_COMPANY_ID" in capsys.readouterr().err
+    _old_proxy_config(lroot, lambda text: text.replace("src/index.ts", "src/other.ts"))
+    assert dp.main([*lflags(lroot, "proxy"), *how]) == 1
+    assert "main is" in capsys.readouterr().err
+
+
+@pytest.mark.usefixtures("proxy_fakes")
+@pytest.mark.parametrize("how", ["--rollback", "--as-rollback"])
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ('AI_COMPANY_ID = "c0000000000000bad"', "AI_COMPANY_ID"),
+        ('AI_COMPANY_ID = "shared"', "AI_COMPANY_ID"),
+        ('AI_COMPANY_ID = ""', "AI_COMPANY_ID"),
+        ('AI_GATEWAY_ID = "rediacc-nowhere"', "AI_GATEWAY_ID"),
+        ('AI_GATEWAY_ID = "rediacc-bench"', "AI_GATEWAY_ID"),
+    ],
+)
+def test_a_rollback_never_puts_back_somebody_elses_ai_account(lroot, capsys, how, line, name):
+    """A missing variable is an old config; another value would book the calls on another company or gateway."""
+    how = _putting_back(lroot, how)
+    _old_proxy_config(lroot, lambda text: text.replace("[vars]\n", "[vars]\n%s\n" % line, 1))
+    assert dp.main([*lflags(lroot, "proxy"), *how]) == 1
+    err = capsys.readouterr().err
+    assert "refused: vars.%s is " % name in err
+    assert "ROLLBACK GOES ON" not in err
+    assert "./run.sh enterprise reapply %s --deploy" % LABEL_ID in err
+    assert LABEL not in err
+
+
+@pytest.mark.usefixtures("proxy_fakes")
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda r: r["company"].update(id="c0000000000000bad"),
+        lambda r: r.update(region="us"),
+        lambda r: r["company"].update(proxy_config="/elsewhere/enterprise.toml"),
+        lambda r: r["proxy"].update(release_before="0.0.1"),
+        lambda r: r["proxy"].update(release_before=None),
+        lambda r: r["proxy"].update(version_before=None),
+        lambda r: r.update(phase="after"),
+        lambda r: r.update(target="stable"),
+        lambda r: r.pop("company"),
+        lambda r: r.update(proxy="x"),
+    ],
+)
+def test_as_rollback_takes_only_the_recorded_company_and_release(lroot, capsys, edit):
+    """Otherwise a missing AI_COMPANY_ID would pass on any deploy whose caller types the flag."""
+    _old_proxy_config(lroot)
+    flags = [*lflags(lroot, "proxy"), "--version", VERSION, "--as-rollback"]
+    assert dp.main([*flags, _before_record(lroot)]) == 0
+    capsys.readouterr()
+    assert dp.main([*flags, _before_record(lroot, edit)]) == 1
+    err = capsys.readouterr().err
+    assert "--as-rollback is refused" in err
+    assert "ROLLBACK GOES ON" not in err
+    assert LABEL not in err
+
+
+@pytest.mark.usefixtures("proxy_fakes")
+def test_as_rollback_without_a_readable_record_is_refused(lroot, capsys):
+    _old_proxy_config(lroot)
+    flags = [*lflags(lroot, "proxy"), "--version", VERSION, "--as-rollback"]
+    assert dp.main([*flags, str(lroot / "none.json")]) == 1
+    assert "--as-rollback is refused" in capsys.readouterr().err
+    assert dp.main(flags) == 2
+
+
+def test_as_rollback_is_for_a_company_alone(capsys):
+    assert dp.main(["--target", "stable", "--region", "eu", "--as-rollback", "x.json"]) == 1
+    assert "--as-rollback is refused without --company" in capsys.readouterr().err
 
 
 @pytest.mark.usefixtures("proxy_fakes")

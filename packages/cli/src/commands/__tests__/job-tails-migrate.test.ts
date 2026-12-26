@@ -44,6 +44,7 @@ vi.mock('../../services/repo/repo-key-deployment.js', () => ({
   deployRepoKeyIfNeeded: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('../../services/repo-migrate-license.js', () => ({
+  assertTargetTakesRepo: vi.fn().mockResolvedValue(undefined),
   ensureTargetRepoLicense: vi.fn().mockResolvedValue(undefined),
 }));
 const mockReconcile = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
@@ -62,7 +63,7 @@ vi.mock('../repo-backup.js', () => ({
   }),
 }));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: { REPO_PUSH: 'repo push' },
 }));
 vi.mock('../../utils/remote-resolve.js', () => ({
@@ -162,9 +163,9 @@ describe('repo migrate (the compound class: one repository_migrate job and a pla
     expect(jobCalls.map((o) => o.functionName)).toEqual(['repository_migrate']);
     expect(jobCalls[0].machineName).toBe('src-machine');
     expect(jobCalls[0].jobSteps?.map((s) => s.name)).toEqual([
-      'migratePlacement',
+      'migratePlacement-guarded',
       'reportMigrateResult',
-      'migrateComplete',
+      'migrateComplete-guarded',
     ]);
     expect(plainCalls()).toEqual([]);
     expect(mockSetRepositoryPlacement).not.toHaveBeenCalled();
@@ -187,9 +188,9 @@ describe('repo migrate (the compound class: one repository_migrate job and a pla
     });
     expect(mockReconcile.mock.calls.map((c) => c[0])).toEqual(['src-machine', 'dst-machine']);
     expect(store.tickets()[0].stepsDone).toEqual([
-      'migratePlacement',
+      'migratePlacement-guarded',
       'reportMigrateResult',
-      'migrateComplete',
+      'migrateComplete-guarded',
     ]);
   });
 

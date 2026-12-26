@@ -1,38 +1,45 @@
 /**
- * Rotation Tests — the full org-wide CEK rotation sequence, real crypto only.
+ * Key change tests — the org-wide CEK change sequence, real crypto only.
  *
- * Drives the exact path the portal wizard and `rdc config rotate-cek` share:
- * push a config under the old CEK, re-encrypt it under a new one, distribute
- * the new CEK (self-wrap for the initiator, X25519 handoff for everyone else),
- * and prove every party can decrypt afterwards — and that the old CEK cannot.
+ * Push a config under the old CEK, re-encrypt it under a new CEK and a new
+ * content key, seal the new CEK to every member's member key, re-wrap the
+ * initiator's slot, and prove every party can decrypt afterwards, that the old
+ * CEK and the old content key cannot, and that a member opens the seal with the
+ * private key one of their slots unwraps.
  *
  * Imports go through the '@rediacc/shared/config-crypto/rotation' subpath on
  * purpose: rotation is deliberately kept out of the barrel (import-cycle
  * guard), so this test also pins that the subpath consumers use keeps working.
  */
 
-import type { RotationIdentity } from '@rediacc/shared/config-crypto/rotation';
+// From the package as well: a compared key is recognized only by the copy of the module that made it.
+import { ownMemberKey } from '@rediacc/shared/config-crypto';
 import {
   distributeNewCek,
   generateCek,
   reencryptConfig,
+  rotatedConfigKey,
 } from '@rediacc/shared/config-crypto/rotation';
 import { describe, expect, it } from 'vitest';
 import type { RdcConfig } from '../../config-schema/index.js';
 import { buildConfigPushPayload, decryptConfigPullPayload } from '../../config-schema/index.js';
 import {
-  cekHandoffDecrypt,
   cekUnwrap,
   deriveWrappingKey,
   exportAesKey,
+  generateMemberKeyPair,
   generateSdkMaster,
   generateServerSecret,
   importAesKey,
+  memberKeySlotRef,
+  openCekSeal,
   randomBytes,
   sdkDerive,
   toBase64,
+  unwrapEnvelopeConfigKey,
+  unwrapMemberPrivateKey,
+  wrapMemberPrivateKey,
 } from '../index.js';
-import type { CekHandoffBlob } from '../types.js';
 
 /** Every payload of this file lives in one store; a reader binds to the config it asked for. */
 const STORE_ID = 'store-1';
@@ -78,11 +85,10 @@ const TEST_CONFIG: RdcConfig = {
   encryption: { mode: 'plaintext' },
 };
 
-describe('CEK rotation', () => {
-  it('reencryptConfig + distributeNewCek: initiator and handed-off member both decrypt', async () => {
-    // ── Store state before rotation ──
+describe('org key change', () => {
+  it('reencryptConfig + distributeNewCek: initiator and sealed member both decrypt, old keys are dead', async () => {
+    // ── Store state before the change ──
     const sdkMaster = generateSdkMaster();
-    const serverSecret = generateServerSecret();
     const oldCek = await generateCek();
 
     const pullEpoch = 5913166;
@@ -97,25 +103,39 @@ describe('CEK rotation', () => {
       sdkEpoch: pullEpoch,
       sdkDerived: sdkForPull,
       cek: oldCek,
+      cekGeneration: 1,
       teamId: 'team-1',
     });
 
-    // ── Rotation: re-encrypt under a NEW CEK ──
+    // ── Re-encrypt under a NEW CEK and a NEW content key ──
     const newCek = await generateCek();
+    const newConfigKey = await rotatedConfigKey(pulled.envelope, 2);
     const reencrypted = await reencryptConfig({
       pulled,
       oldCek,
       newCek,
+      newConfigKey,
       sdkDerivedForPull: sdkForPull,
       sdkDerivedForPush: sdkForPush,
       sdkEpoch: pushEpoch,
       version: 2,
+      newCekGeneration: 2,
       storeId: STORE_ID,
       configId: TEST_CONFIG.id,
       teamId: 'team-1',
     });
 
     expect(reencrypted.envelope.version).toBe(2);
+    // The content key is rotated: the next key version, wrapped under the new CEK generation.
+    expect(reencrypted.envelope.envelopeVersion).toBe(5);
+    expect(reencrypted.envelope.configKeyVersion).toBe(
+      (pulled.envelope.configKeyVersion as number) + 1
+    );
+    expect(reencrypted.envelope.cekGeneration).toBe(2);
+    const binding = readerBinding(reencrypted);
+    const newKey = await unwrapEnvelopeConfigKey(reencrypted.envelope, newCek, binding);
+    const pulledKey = await unwrapEnvelopeConfigKey(pulled.envelope, oldCek, binding);
+    expect(toBase64(await exportAesKey(newKey))).not.toBe(toBase64(await exportAesKey(pulledKey)));
     expect(reencrypted.envelope.sdkEpoch).toBe(pushEpoch);
     // Fresh FCK salt: the old envelope's commitment HMACs must be dead.
     expect(reencrypted.envelope.commitments.fckSalt).not.toBe(pulled.envelope.commitments.fckSalt);
@@ -129,31 +149,32 @@ describe('CEK rotation', () => {
       })
     ).rejects.toThrow();
 
-    // ── Distribution: initiator self-wrap + member handoff ──
+    // ── Distribution: initiator slot re-wrap + a seal per member ──
+    const newServerSecret = generateServerSecret();
     const initiatorPrf = randomBytes(32);
-    const initiatorWrappingKey = await deriveWrappingKey(initiatorPrf, serverSecret);
-    const memberKeyPair = await crypto.subtle.generateKey({ name: 'X25519' }, true, ['deriveBits']);
-    const memberSpki = new Uint8Array(
-      await crypto.subtle.exportKey('spki', memberKeyPair.publicKey)
-    );
+    const initiatorWrappingKey = await deriveWrappingKey(initiatorPrf, newServerSecret);
+    const initiatorParams = { method: 'passkey' as const, credentialId: 'cred-i' };
 
-    const identities: RotationIdentity[] = [
-      { userId: 'initiator', x25519PublicKey: 'unused-for-self' },
-      { userId: 'member', x25519PublicKey: toBase64(memberSpki) },
-    ];
+    const member = await generateMemberKeyPair();
+    const memberPrf = randomBytes(32);
+    const memberSlotRef = memberKeySlotRef({ method: 'passkey', credentialId: 'cred-m' });
+    const wrapCtx = { storeId: STORE_ID, userId: 'member', slotRef: memberSlotRef, generation: 1 };
+    const memberWrap = await wrapMemberPrivateKey(member.privateKey, memberPrf, wrapCtx);
 
-    const { wrappedCek, handoffs } = await distributeNewCek({
+    const { slots, seals } = await distributeNewCek({
       newCek,
-      selfUserId: 'initiator',
-      wrappingKey: initiatorWrappingKey,
-      identities,
+      storeId: STORE_ID,
+      cekGeneration: 2,
+      members: [{ key: await ownMemberKey(member.privateKey, 'member'), memberKeyGeneration: 1 }],
+      slots: [{ method: 'passkey', kdfParams: initiatorParams, wrappingKey: initiatorWrappingKey }],
     });
 
-    // Initiator is wrapped directly, never handed off.
-    expect(handoffs.map((h) => h.targetUserId)).toEqual(['member']);
+    expect(seals.map((s) => s.targetUserId)).toEqual(['member']);
+    expect(slots).toHaveLength(1);
+    expect(slots[0].kdfParams).toEqual(initiatorParams);
 
-    // Initiator: unwrap own wrapped CEK → decrypt the re-encrypted config.
-    const initiatorCek = await cekUnwrap(wrappedCek, initiatorWrappingKey);
+    // Initiator: unwrap the re-wrapped slot → decrypt the re-encrypted config.
+    const initiatorCek = await cekUnwrap(slots[0].wrappedCek, initiatorWrappingKey);
     const initiatorView = await decryptConfigPullPayload(reencrypted, {
       cek: initiatorCek,
       sdkDerived: sdkForPush,
@@ -161,9 +182,14 @@ describe('CEK rotation', () => {
     });
     expect(initiatorView.machines).toEqual({ prod: { ip: '10.0.0.1', user: 'rediacc' } });
 
-    // Member: accept the handoff → unwrap → decrypt.
-    const blob = JSON.parse(handoffs[0].encryptedCek) as CekHandoffBlob;
-    const memberCekRaw = await cekHandoffDecrypt(blob, memberKeyPair.privateKey);
+    // Member: unwrap the member key with the slot secret → open the seal → decrypt.
+    const memberPrivate = await unwrapMemberPrivateKey(memberWrap, memberPrf, wrapCtx);
+    const memberCekRaw = await openCekSeal(seals[0].sealedCek, memberPrivate, {
+      storeId: STORE_ID,
+      userId: 'member',
+      cekGeneration: 2,
+      memberKeyGeneration: 1,
+    });
     expect(toBase64(memberCekRaw)).toBe(toBase64(await exportAesKey(newCek)));
 
     const memberCek = await importAesKey(memberCekRaw);
@@ -183,5 +209,80 @@ describe('CEK rotation', () => {
     expect(memberView.clusters).toEqual(TEST_CONFIG.resources?.clusters);
     expect(memberView.backupStrategies).toEqual(TEST_CONFIG.resources?.backupStrategies);
     expect(memberView.deletedRepositories).toEqual(TEST_CONFIG.resources?.deletedRepositories);
+  });
+
+  it("an archived version is re-encrypted at its own number under the config's one new content key", async () => {
+    const sdkMaster = generateSdkMaster();
+    const sdk = await sdkDerive(sdkMaster, 5913166);
+    const oldCek = await generateCek();
+    const newCek = await generateCek();
+    const base = {
+      storeId: STORE_ID,
+      sdkEpoch: 5913166,
+      sdkDerived: sdk,
+      cek: oldCek,
+      cekGeneration: 1,
+      teamId: 'team-1',
+    };
+    const v1 = await buildConfigPushPayload(TEST_CONFIG, { ...base, version: 1 });
+    const v2 = await buildConfigPushPayload(TEST_CONFIG, { ...base, version: 2 });
+    const newConfigKey = await rotatedConfigKey(v2.envelope, 2);
+    const common = {
+      oldCek,
+      newCek,
+      newConfigKey,
+      sdkDerivedForPull: sdk,
+      sdkDerivedForPush: sdk,
+      sdkEpoch: 5913166,
+      newCekGeneration: 2,
+      storeId: STORE_ID,
+      configId: TEST_CONFIG.id,
+      teamId: 'team-1',
+    };
+    const archived = await reencryptConfig({ ...common, pulled: v1, version: 1 });
+    const current = await reencryptConfig({ ...common, pulled: v2, version: 3 });
+    expect(archived.envelope.version).toBe(1);
+    expect(archived.envelope.configKeyVersion).toBe(current.envelope.configKeyVersion);
+    const view = await decryptConfigPullPayload(archived, {
+      cek: newCek,
+      sdkDerived: sdk,
+      binding: readerBinding(archived),
+    });
+    expect(view.machines).toEqual({ prod: { ip: '10.0.0.1', user: 'rediacc' } });
+    await expect(
+      decryptConfigPullPayload(archived, {
+        cek: oldCek,
+        sdkDerived: sdk,
+        binding: readerBinding(archived),
+      })
+    ).rejects.toThrow();
+  });
+
+  it('refuses a content key bound to another CEK generation', async () => {
+    const sdk = await sdkDerive(generateSdkMaster(), 5913166);
+    const oldCek = await generateCek();
+    const pulled = await buildConfigPushPayload(TEST_CONFIG, {
+      storeId: STORE_ID,
+      version: 1,
+      sdkEpoch: 5913166,
+      sdkDerived: sdk,
+      cek: oldCek,
+      cekGeneration: 1,
+    });
+    await expect(
+      reencryptConfig({
+        pulled,
+        oldCek,
+        newCek: await generateCek(),
+        newConfigKey: await rotatedConfigKey(pulled.envelope, 3),
+        sdkDerivedForPull: sdk,
+        sdkDerivedForPush: sdk,
+        sdkEpoch: 5913166,
+        version: 2,
+        newCekGeneration: 2,
+        storeId: STORE_ID,
+        configId: TEST_CONFIG.id,
+      })
+    ).rejects.toThrow(/generation/);
   });
 });

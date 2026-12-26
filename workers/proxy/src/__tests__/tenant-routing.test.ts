@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import worker, { type Env } from '../index';
 import type { ExecutorIssuerRpc } from '../issued-token';
-import type { PinAnswer } from '../org-executor';
+import type { PinAnswer } from '../org-executor-support';
 
 /** Which org a caller token belongs to; anything else is refused. */
 const ORG_OF: Record<string, string> = { rdt_a: 'org-a', rdt_b: 'org-b' };
@@ -130,13 +130,13 @@ describe('front door', () => {
   });
 
   // #a0bd852b: `rdc --proxy <url>` with a login token got a 401 that named neither the scope it lacked nor the verb that mints one.
-  it('names the proxy:exec scope and `rdc subscription proxy-token` in the 401', async () => {
+  it('names the proxy:exec scope and `rdc auth token` in the 401', async () => {
     const response = await worker.fetch(call('rdt_login_token'), env(issuer()));
 
     expect(response.status).toBe(401);
     const { error } = (await response.json()) as { error: string };
     expect(error).toContain('proxy:exec');
-    expect(error).toContain('rdc subscription proxy-token');
+    expect(error).toContain('rdc auth token');
   });
 
   it('answers 401 for no bearer and never asks the issuer', async () => {

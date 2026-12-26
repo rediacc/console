@@ -8,12 +8,12 @@
     <circle cx="164" cy="288" r="6"/>
   </g>
   <!-- Equality tie -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)" stroke-width="6">
+  <g style="stroke:var(--illustration-accent,#526822)" stroke-width="6">
     <line x1="360" y1="205" x2="440" y2="205"/>
     <line x1="360" y1="245" x2="440" y2="245"/>
   </g>
   <!-- Test copy, identical -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
+  <g style="stroke:var(--illustration-accent,#526822)">
     <rect x="480" y="130" width="200" height="190" rx="14"/>
     <line x1="512" y1="175" x2="648" y2="175"/>
     <line x1="512" y1="215" x2="648" y2="215"/>

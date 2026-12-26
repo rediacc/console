@@ -1,0 +1,118 @@
+{
+  "country": "BG",
+  "source": {
+    "name": "National public-holiday statute of BG, as a rule table in packages/shared/scripts/refresh-holiday-calendars.ts",
+    "url": "https://europa.eu/youreurope/citizens/work/work-abroad/public-holidays/index_en.htm"
+  },
+  "retrievedAt": "2026-12-14",
+  "years": {
+    "2026": [
+      {
+        "date": "2026-01-01",
+        "name": "New Year's Day"
+      },
+      {
+        "date": "2026-03-03",
+        "name": "Liberation Day"
+      },
+      {
+        "date": "2026-04-10",
+        "name": "Orthodox Good Friday"
+      },
+      {
+        "date": "2026-04-12",
+        "name": "Orthodox Easter Sunday"
+      },
+      {
+        "date": "2026-04-13",
+        "name": "Orthodox Easter Monday"
+      },
+      {
+        "date": "2026-05-01",
+        "name": "Labour Day"
+      },
+      {
+        "date": "2026-05-06",
+        "name": "St George's Day"
+      },
+      {
+        "date": "2026-05-24",
+        "name": "Cyrillic Alphabet Day"
+      },
+      {
+        "date": "2026-09-06",
+        "name": "Unification Day"
+      },
+      {
+        "date": "2026-09-22",
+        "name": "Independence Day"
+      },
+      {
+        "date": "2026-12-24",
+        "name": "Christmas Eve"
+      },
+      {
+        "date": "2026-12-25",
+        "name": "Christmas Day"
+      },
+      {
+        "date": "2026-12-26",
+        "name": "Boxing Day"
+      }
+    ],
+    "2027": [
+      {
+        "date": "2027-01-01",
+        "name": "New Year's Day"
+      },
+      {
+        "date": "2027-03-03",
+        "name": "Liberation Day"
+      },
+      {
+        "date": "2027-04-30",
+        "name": "Orthodox Good Friday"
+      },
+      {
+        "date": "2027-05-01",
+        "name": "Labour Day"
+      },
+      {
+        "date": "2027-05-02",
+        "name": "Orthodox Easter Sunday"
+      },
+      {
+        "date": "2027-05-03",
+        "name": "Orthodox Easter Monday"
+      },
+      {
+        "date": "2027-05-06",
+        "name": "St George's Day"
+      },
+      {
+        "date": "2027-05-24",
+        "name": "Cyrillic Alphabet Day"
+      },
+      {
+        "date": "2027-09-06",
+        "name": "Unification Day"
+      },
+      {
+        "date": "2027-09-22",
+        "name": "Independence Day"
+      },
+      {
+        "date": "2027-12-24",
+        "name": "Christmas Eve"
+      },
+      {
+        "date": "2027-12-25",
+        "name": "Christmas Day"
+      },
+      {
+        "date": "2027-12-26",
+        "name": "Boxing Day"
+      }
+    ]
+  }
+}

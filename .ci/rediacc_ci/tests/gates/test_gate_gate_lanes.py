@@ -105,6 +105,7 @@ process.stdout.write(JSON.stringify({
   plans: {
     security4: planned('quality-security', 4),
     i18n4: planned('quality-i18n', 4),
+    content4: planned('quality-content', 4),
     code8: planned('quality-code', 8),
     code4: planned('quality-code', 4),
     www2: planned('quality-www-build', 2),
@@ -113,7 +114,7 @@ process.stdout.write(JSON.stringify({
   refusals: {
     branchOver: refusal('quality-branch', laneEntries('quality-branch').length + 1),
     www5: refusal('quality-www-build', 5),
-    submodule2: refusal('quality-submodule-branches', 2),
+    secureStorage2: refusal('quality-secure-storage', 2),
     nowhere2: refusal('quality-nowhere', 2),
     code1: refusal('quality-code', 1),
     go2: refusal('quality-go', 2),
@@ -126,7 +127,7 @@ process.stdout.write(JSON.stringify({
     JSON.stringify(plan('quality-security', 4)) === JSON.stringify(plan('quality-security', 4)),
   heavyFloors: { 'quality-code': heavyFloor('quality-code') },
   lintStepIds: stepIds('quality-code', 'Lint'),
-  sharedStepIds: stepIds('quality-i18n', 'i18n cross-locale'),
+  sharedStepIds: stepIds('quality-content', 'Dead CSS'),
   // Map does not survive JSON.stringify (it serialises to `{}`), so pull out plain
   // values before this whole object is stringified once at the end.
   d2: (() => {
@@ -434,7 +435,7 @@ def test_no_shard_is_empty(gate):
 def test_the_shards_are_balanced_on_weight(gate):
     """T-SCHED B2 D1 moved this fixture off `security4`. Before the step-merge, `quality-security`'s 149-id `Quality-gate unit tests` step was NOT one unit, so the packer could spread its ids across shards for an even weight -- a plan real CI cannot run, since gate-bind can attach one conjunct to that one step. After the merge the 149 ids were (correctly) ONE unit and `security4`
     was unbalanceable: 150 of 166 entries sat in a single indivisible block. 6e713d7cc (2026-09-26) later gave that block a job of its own (`quality-gate-tests`), which is WHY `security4` is a fine union/disjointness/non-empty fixture again today but no longer the dominant-step example -- see
-    `test_a_dominant_single_step_lane_is_correctly_unbalanceable`, which moved to `quality-i18n`. `quality-code` divides on real step boundaries and balances for real regardless of where the dominant step lives; it is the box's own worked example (D1/D2) of a lane the mechanism suits."""
+    `test_a_lane_whose_dominant_step_dissolved_balances`, which moved to `quality-i18n` and flipped when CR4d split its step. `quality-code` divides on real step boundaries and balances for real regardless of where the dominant step lives; it is the box's own worked example (D1/D2) of a lane the mechanism suits."""
     gate.log_test("balance on `weight`, which is the rule the box states")
     plan = probe(gate)["plans"]["code8"]
     weights = [s["weight"] for s in plan["shards"]]
@@ -447,20 +448,22 @@ def test_the_shards_are_balanced_on_weight(gate):
     gate.log_pass("shard weights %s are balanced" % weights)
 
 
-def test_a_dominant_single_step_lane_is_correctly_unbalanceable(gate):
+def test_a_lane_whose_dominant_step_dissolved_balances(gate):
     """The negative space of the test above, named rather than left implicit. THIS WAS `quality-security` UNTIL 6e713d7cc (2026-09-26) moved its 149-id `Quality-gate unit tests` step to a new `quality-gate-tests` job of its own, which correctly left quality-security's remaining 18 entries evenly packable (`test_the_shards_are_balanced_on_weight`'s box would now accept it too). The
-    same shape lives in `quality-i18n` instead: 27 of its 40 entries are one hand-written `i18n` step, so no packer can spread that unit without proposing a plan gate-bind cannot realize. This is exactly the shape T-SCHED B2's own later measurement used to prefer `quality-code` over quality-security, and it still holds for whichever lane the dominant step lands in next."""
-    gate.log_test("quality-i18n's dominant step correctly resists balance")
+    same shape then lived in `quality-i18n`: 24 of its entries rode one hand-written `i18n` step, so no packer could spread that unit, and this test asserted the lane stayed lopsided. CR4d (PLAN-tooling-code-reduction.md) gave each of those 24 ids its own step, so the dominant unit is gone and the lane now divides on real step boundaries. The assertion flips with it: a 4-shard plan of quality-i18n balances, and a step that re-merged those ids into one unit would turn this red."""
+    gate.log_test("quality-i18n, its dominant step dissolved, balances on weight")
     plan = probe(gate)["plans"]["i18n4"]
+    if plan is None:
+        gate.log_fail("quality-i18n refused a 4-shard plan, so there is no balance to judge")
     weights = [s["weight"] for s in plan["shards"]]
-    if max(weights) - min(weights) <= 2:
+    if max(weights) - min(weights) > 2:
         gate.log_fail(
-            "shard weights %s are balanced; quality-i18n's 27-id naturalization step "
-            "should make that impossible, so either the lock or the merge changed "
-            "underneath this control" % weights
+            "shard weights %s spread by %d; with each former `i18n` id on its own step "
+            "the lane should pack evenly, so a shared step came back underneath this "
+            "control" % (weights, max(weights) - min(weights))
         )
     gate.assertions += 1
-    gate.log_pass("quality-i18n stays lopsided (%s), as its structure demands" % weights)
+    gate.log_pass("quality-i18n balances (%s) now that no single step dominates it" % weights)
 
 
 def test_a_mutex_group_never_splits(gate):
@@ -555,18 +558,18 @@ def test_the_ceiling_is_units_not_entries(gate):
     message = probe(gate)["refusals"]["www5"]
     gate.assert_contains(
         message,
-        "only 2 indivisible unit(s) (17 entries",
+        "only 2 indivisible unit(s) (18 entries",
         "the refusal must count units and SAY it counted entries too",
     )
     gate.log_pass("the ceiling is units, not entries: 17 www-build entries are 2 units")
 
 
 def test_a_lane_with_zero_lock_entries_refuses(gate):
-    """ANTI-VACUITY as a refusal in the planner itself. `quality-submodule-branches` is a real job in the workflow that no lock entry names, so this case is driven by the tree rather than by a fixture."""
+    """ANTI-VACUITY as a refusal in the planner itself. `quality-secure-storage` is a real job in the workflow that no lock entry names, so this case is driven by the tree rather than by a fixture."""
     gate.log_test("a lane with ZERO lock entries is a planner that cannot see the tree")
-    message = probe(gate)["refusals"]["submodule2"]
+    message = probe(gate)["refusals"]["secureStorage2"]
     gate.assert_contains(message, "ZERO entries in the lock", "an empty lane must refuse")
-    gate.log_pass("a lane with zero lock entries refuses (quality-submodule-branches is real)")
+    gate.log_pass("a lane with zero lock entries refuses (quality-secure-storage is real)")
 
 
 def test_a_lane_the_workflow_does_not_define_refuses(gate):
@@ -613,21 +616,23 @@ def test_step_merge_lowered_the_floor_enough_to_shard_code_at_four(gate):
 
 
 def test_a_step_shared_group_never_splits(gate):
-    """`check:ci-i18n-cross-locale` and its three siblings all carry `ci.step: 'i18n cross-locale'` -- one emitted step. A plan that put two of them on different legs would be unrealisable: gate-bind can attach exactly one conjunct to that one step. (The five `check:lint*` ids this test used to drive collapsed into one `check:lint` when biome replaced eslint, which left no shared step in `quality-code`.)"""
+    """The ids that carry quality-content's `ci.step: 'Dead CSS'` share one emitted step. A plan that put two of them on different legs would be unrealisable: gate-bind can attach exactly one conjunct to that one step. (The five `check:lint*` ids this test used to drive collapsed into one `check:lint` when biome replaced eslint, and CR4d gave each of the 24 ids on quality-i18n's shared `i18n` step its own step, so the test moved to the next live shared group.)"""
     gate.log_test("ids sharing one emitted step land in the same shard")
-    plan = probe(gate)["plans"]["i18n4"]
+    plan = probe(gate)["plans"]["content4"]
     ids = probe(gate)["sharedStepIds"]
     # The control: a group of one id cannot split, so a lock change that dissolves the group would turn this test into a pass over nothing.
     if len(ids) < 2:
         gate.log_fail(
-            "the 'i18n cross-locale' step carries %d id(s); the test needs a shared step" % len(ids)
+            "the shared 'Dead CSS' step carries %d id(s); the test needs a shared step" % len(ids)
         )
     gate.assertions += 1
+    if plan is None:
+        gate.log_fail("quality-content refused a 4-shard plan, so there is no placement to judge")
     homes = {_home_of(plan, gid) for gid in ids}
     if len(homes) != 1:
         gate.log_fail("the shared step's ids span shards %s; one `run:` cannot honour that" % homes)
     gate.assertions += 1
-    gate.log_pass("every id riding the 'i18n cross-locale' step lands in the same shard")
+    gate.log_pass("every id riding the shared 'Dead CSS' step lands in the same shard")
 
 
 def test_two_heavies_in_one_mutex_group_shard_because_they_never_coexist(gate):

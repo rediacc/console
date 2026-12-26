@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 import stat
 
@@ -147,6 +148,50 @@ def test_an_unreadable_secret_list_is_a_named_error(tmp_path):
         deploy_bench._remove_retired_secrets(tmp_path, lambda *_a, **_k: "no json here")
 
 
+def test_a_secret_shadowing_a_var_is_deleted_before_the_deploy_and_nothing_else(tmp_path):
+    """Cloudflare refuses a [vars] key named like a secret the Worker holds, so the forensics bucket and region secrets of an earlier push go before the deploy that declares them as vars."""
+    held = [*deploy_bench.SHADOWED_SECRETS, "ACCOUNT_FORENSICS_S3_ENDPOINT", "ROOT_EMAIL"]
+    run, calls = _lister(held)
+    removed = deploy_bench._remove_retired_secrets(
+        tmp_path, run, names=deploy_bench.SHADOWED_SECRETS
+    )
+    assert removed == list(deploy_bench.SHADOWED_SECRETS)
+    assert sorted(c[-3] for c in calls if "delete" in c) == sorted(deploy_bench.SHADOWED_SECRETS)
+
+
+def test_a_worker_holding_no_shadowing_secret_deletes_nothing(tmp_path):
+    run, calls = _lister(["ACCOUNT_FORENSICS_S3_ENDPOINT", "ROOT_EMAIL"])
+    assert (
+        deploy_bench._remove_retired_secrets(tmp_path, run, names=deploy_bench.SHADOWED_SECRETS)
+        == []
+    )
+    assert not any("delete" in c for c in calls)
+
+
+def _no_such_worker(*_a, **_k):
+    raise deploy_bench.DeployError("wrangler secret list failed: Worker not found")
+
+
+def test_a_first_deploy_with_no_worker_yet_skips_the_pre_deploy_removal(tmp_path):
+    assert (
+        deploy_bench._remove_retired_secrets(
+            tmp_path, _no_such_worker, names=deploy_bench.SHADOWED_SECRETS, missing_ok=True
+        )
+        == []
+    )
+
+
+def test_the_after_deploy_removal_still_fails_on_an_unlistable_worker(tmp_path):
+    with pytest.raises(deploy_bench.DeployError, match="Worker not found"):
+        deploy_bench._remove_retired_secrets(tmp_path, _no_such_worker)
+
+
+def test_the_deploy_removes_shadowing_secrets_before_wrangler_deploy():
+    src = inspect.getsource(deploy_bench._deploy)
+    shadow = src.index("names=SHADOWED_SECRETS")
+    assert shadow < src.index('"deploy", "--config"')
+
+
 def test_the_deploy_removes_retired_secrets_then_smokes(monkeypatch, tmp_path):
     events: list[list[str]] = []
     _world(monkeypatch, tmp_path, events)
@@ -162,37 +207,42 @@ def test_the_deploy_removes_retired_secrets_then_smokes(monkeypatch, tmp_path):
     monkeypatch.setattr(deploy_bench, "_remove_retired_secrets", remove)
     monkeypatch.setattr(deploy_bench, "smoke", smoke)
     deploy_bench._deploy(deploy_bench.cf_auth.Auth(token="t"), tmp_path)
-    assert seen == ["rm", "smoke"]
+    assert seen == ["rm", "rm", "smoke"]
 
 
 def test_smoke_failing_on_500_makes_main_exit_nonzero(monkeypatch, capsys):
-    with pytest.raises(deploy_bench.DeployError, match=r"server-info answered 500"):
-        deploy_bench.smoke(lambda _u: 500, lambda _s: None)
+    with pytest.raises(deploy_bench.DeployError, match=r"server-info answered 500, expected 200"):
+        deploy_bench.smoke(lambda _u: (500, ""), lambda _s: None)
     monkeypatch.setattr(deploy_bench, "_reexec_under_profile", lambda _a, _r="eu": None)
     monkeypatch.setattr(deploy_bench.shutil, "which", lambda _c: "/bin/x")
     auth = deploy_bench.cf_auth.Auth(token="t")
     monkeypatch.setattr(deploy_bench.cf_auth, "resolve", lambda _a: auth)
     monkeypatch.setattr(deploy_bench.cf_auth, "self_destruct", lambda _a: None)
 
-    def failing(_a, _r, *_x):
-        deploy_bench.smoke(lambda _u: 500, lambda _s: None)
+    def failing(_a, _r, *_x, **_kw):
+        deploy_bench.smoke(lambda _u: (500, ""), lambda _s: None)
 
     monkeypatch.setattr(deploy_bench, "_deploy", failing)
     assert deploy_bench.main([]) == 1
     assert "answered 500" in capsys.readouterr().err
 
 
-def test_smoke_passes_on_200_and_retries_a_propagation_lag():
+def test_smoke_passes_on_every_expected_code_and_retries_a_propagation_lag():
     urls: list[str] = []
-    answers = iter([502, 200])
+    answered: set[str] = set()
 
     def fetch(url):
         urls.append(url)
-        return next(answers)
+        path = url.split(deploy_bench.DOMAIN)[1]
+        if path.endswith("/health") and path not in answered:
+            answered.add(path)
+            return 502, ""
+        return (401 if path.endswith("/portal/me") else 200), ""
 
     waits: list[float] = []
     deploy_bench.smoke(fetch, waits.append)
-    assert urls == ["https://%s/account/api/v1/.well-known/server-info" % deploy_bench.DOMAIN] * 2
+    assert len(urls) == 5
+    assert any(u.endswith("/portal/me") for u in urls)
     assert len(waits) == 1
 
 
@@ -201,11 +251,11 @@ def test_smoke_stops_asking_after_its_attempts():
 
     def fetch(_u):
         n.append(1)
-        return 0
+        return 0, "refused"
 
     with pytest.raises(deploy_bench.DeployError, match="answered 0"):
         deploy_bench.smoke(fetch, lambda _s: None)
-    assert len(n) == deploy_bench.SMOKE_ATTEMPTS
+    assert len(n) == deploy_bench.SMOKE_ATTEMPTS * 4
 
 
 def test_an_unset_path_leaves_no_empty_entry(monkeypatch, tmp_path):
@@ -214,13 +264,3 @@ def test_an_unset_path_leaves_no_empty_entry(monkeypatch, tmp_path):
     path = control_db.wrangler_env(root=tmp_path)["PATH"]
     assert path.startswith(str(bin_dir))
     assert "" not in path.split(":"), "an empty PATH entry searches the working directory"
-
-
-def test_a_missing_curl_reads_as_no_answer(monkeypatch):
-    def missing(*_a, **_k):
-        raise FileNotFoundError("curl")
-
-    monkeypatch.setattr(deploy_bench.subprocess, "run", missing)
-    assert deploy_bench._http_status("https://bench.example/") == 0
-    with pytest.raises(deploy_bench.DeployError):
-        deploy_bench.smoke(sleep=lambda _s: None)

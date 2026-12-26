@@ -1,9 +1,9 @@
 """Differential: `rediacc_ci.deploy.sync_media_to_r2` against its twin `.ci/scripts/deploy/sync-media-to-r2.sh`.
 
-A RECORDING FAKE `aws` ON A SCRATCH PATH. Nothing here reaches Cloudflare R2: the fake logs its exact argv, answers from the environment, and the only real credential name in the file is an environment KEY, never a value. `.ci/shadow/w7p5a-status.json` records this path as blocked only for the "one real run" clause and says in as many words that the mocked parity ledger is a
+A RECORDING FAKE `aws` ON A SCRATCH PATH. Nothing here reaches Cloudflare R2: the fake logs its exact argv, answers from the environment, and the only real credential name in the file is an environment KEY, never a value. the ledger (deleted in commit:936280cd35) records this path as blocked only for the "one real run" clause and says in as many words that the mocked parity ledger is a
 separate, achievable piece of work. This is that piece.
 
-THE CALL LOG IS COMPARED AS WELL AS THE TWO STREAMS, and for an UPLOAD script it is the half that matters. What gets printed is three `Syncing ...` lines and a three-line closing recipe, none of it derived from what moved; the entire observable effect is which local directory went to which prefix, with which headers. A port that dropped `--cache-control` would print identical
+THE CALL LOG IS COMPARED AS WELL AS THE TWO STREAMS, and for an UPLOAD script it is the half that matters. What gets printed is one `Syncing ...` line per leg and a three-line closing recipe, none of it derived from what moved; the entire observable effect is which local directory went to which prefix, with which headers. A port that dropped `--cache-control` would print identical
 output and exit 0 while publishing objects that expire in an hour instead of a year, and a port that appended `--delete` in the wrong position would look identical too. `test_planted_defect_is_caught` plants the first of those.
 
 `--cache-control` IS ONE ARGV ELEMENT CONTAINING A SPACE, so the fake records argv tab-separated and echoes it `shlex.quote`d. A space-joined log cannot tell
@@ -66,7 +66,7 @@ ACCESS_KEY = "fixture-access-key"
 SIGNING_KEY = "fixture-signing-key"
 ENDPOINT = "https://r2.example.invalid"
 
-# The three legs, as the RELATIVE local paths the twin builds from REPO_ROOT.
+# The two legs, as the RELATIVE local paths the twin builds from REPO_ROOT. SOLUTIONS_DIR was the twin's third leg; it is retired (the port's module docstring) and stays in the fixture layout as a STALE tree, so every default run also proves a leftover `public/assets/videos/` is never uploaded.
 TUTORIALS_DIR = "packages/www/public/assets/tutorials/video"
 SOLUTIONS_DIR = "packages/www/public/assets/videos"
 AUDIO_DIR = "packages/www/public/assets/tutorials/audio"
@@ -81,7 +81,7 @@ argv = sys.argv[1:]
 with open(os.environ["FAKE_CALL_LOG"], "a") as fh:
     fh.write("aws\\t" + "\\t".join(argv) + "\\n")
 
-# THE LEDGER LINE. shadow-gate.ts classifies every line starting with an arrow
+# THE LEDGER LINE. the shadow gate (commit:bf054adcd4) classifies every line starting with an arrow
 # or a tick as CHATTER before any --finding-re is consulted, and this script
 # reports through nothing else, so a message-text regex can never produce a
 # finding and every ledger row would read VACUOUS_BOTH_EMPTY. Echoing argv under
@@ -196,11 +196,18 @@ def _run(subject: str, tree: pathlib.Path, args: list[str], **kw):
         box["calls"] = calls
         return proc.returncode, proc.stdout, proc.stderr
 
+    def port():
+        # A Rule-T re-record (`regolden --source port`): the twin is gone, so a case whose answer the port deliberately changed (the retired solutions leg) is recorded from the port, with the reason stamped on every record that moved.
+        proc, calls = _exec(PORT_REL, tree, args, **kw)
+        box["calls"] = calls
+        return proc.returncode, proc.stdout, proc.stderr
+
     rc, out, err, live = diff.twin_run(
         TWIN_REL,
         [*args, repr(sorted(kw.items()))],
         bash,
         extras={"calls": lambda: "\n".join(box["calls"])},
+        port=port,
         work=(tree.parent,),
     )
     calls = [_renamed(line) for line in live["calls"].split("\n") if line]
@@ -240,8 +247,8 @@ CLOSING = (
 )
 
 
-def test_the_default_run_uploads_three_prefixes_in_order(tmp_path: pathlib.Path) -> None:
-    """THE WHOLE CONTRACT, PINNED AGAINST LITERAL BYTES rather than against the port's own helpers, so a change in both would still be caught. Three calls, in the twin's order, each carrying the endpoint, the one-year `Cache-Control` as a SINGLE argument, and `--no-progress`."""
+def test_the_default_run_uploads_two_prefixes_in_order(tmp_path: pathlib.Path) -> None:
+    """THE WHOLE CONTRACT, PINNED AGAINST LITERAL BYTES rather than against the port's own helpers, so a change in both would still be caught. Two calls, in the twin's order, each carrying the endpoint, the one-year `Cache-Control` as a SINGLE argument, and `--no-progress`. The fixture also holds a stale `public/assets/videos/`, and NOTHING goes to `videos/`: the solutions leg is retired, and a `--delete` sync of that tree would have emptied the published solution videos."""
     old, new, old_calls, new_calls = run_both(tmp_path, [])
     tree = _tree(tmp_path)
     assert old.returncode == 0
@@ -249,12 +256,6 @@ def test_the_default_run_uploads_three_prefixes_in_order(tmp_path: pathlib.Path)
         (
             f"aws\ts3\tsync\t{tree}/packages/www/public/assets/tutorials/video/\t"
             f"s3://{MEDIA_BUCKET}/tutorials/video/\t"
-            f"--endpoint-url\t{ENDPOINT}\t"
-            "--cache-control\tpublic, max-age=31536000\t--no-progress"
-        ),
-        (
-            f"aws\ts3\tsync\t{tree}/packages/www/public/assets/videos/\t"
-            f"s3://{MEDIA_BUCKET}/videos/\t"
             f"--endpoint-url\t{ENDPOINT}\t"
             "--cache-control\tpublic, max-age=31536000\t--no-progress"
         ),
@@ -267,10 +268,10 @@ def test_the_default_run_uploads_three_prefixes_in_order(tmp_path: pathlib.Path)
     ]
     assert old.stderr == (
         f"→ Syncing {tree}/packages/www/public/assets/tutorials/video/ -> s3://{MEDIA_BUCKET}/tutorials/video/\n"
-        f"→ Syncing {tree}/packages/www/public/assets/videos/ -> s3://{MEDIA_BUCKET}/videos/\n"
         f"→ Syncing {tree}/packages/www/public/assets/tutorials/audio/ -> s3://{MEDIA_BUCKET}/tutorials/audio/\n"
         + CLOSING
     )
+    assert all(f"s3://{MEDIA_BUCKET}/videos/" not in c for c in new_calls)
     _assert_agree(old, new, "default", old_calls, new_calls)
 
 
@@ -325,10 +326,17 @@ def test_tutorials_only_uploads_one_prefix(tmp_path: pathlib.Path) -> None:
     _assert_agree(old, new, "tutorials-only", old_calls, new_calls)
 
 
-def test_solutions_only_uploads_one_prefix(tmp_path: pathlib.Path) -> None:
-    old, new, old_calls, new_calls = run_both(tmp_path, ["--solutions-only"])
-    assert len(old_calls) == 1
-    assert f"s3://{MEDIA_BUCKET}/videos/" in old_calls[0]
+def test_solutions_only_is_refused_by_name(tmp_path: pathlib.Path) -> None:
+    """The retired leg's flag is refused before any credential check, with a message that says where the solution videos went, and nothing is uploaded. Driven with aws and the access key absent, so the refusal is the parse loop's and not a credential's."""
+    old, new, old_calls, new_calls = run_both(
+        tmp_path,
+        ["--solutions-only"],
+        drop="aws",
+        drop_env=("CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID",),
+    )
+    assert new.returncode == 1
+    assert new.stderr == f"✗ {port.SOLUTIONS_RETIRED}\n"
+    assert new_calls == []
     _assert_agree(old, new, "solutions-only", old_calls, new_calls)
 
 
@@ -341,9 +349,9 @@ def test_audio_only_uploads_one_prefix(tmp_path: pathlib.Path) -> None:
 
 def test_the_only_flags_are_not_additive_and_the_last_one_wins(tmp_path: pathlib.Path) -> None:
     """Each `--*-only` arm assigns ALL THREE booleans, so the flags overwrite rather than accumulate. A port that OR-ed them would upload two prefixes where the twin uploads one, and would still print a plausible log."""
-    old, new, old_calls, new_calls = run_both(tmp_path, ["--audio-only", "--solutions-only"])
+    old, new, old_calls, new_calls = run_both(tmp_path, ["--audio-only", "--tutorials-only"])
     assert len(old_calls) == 1, "the two flags accumulated instead of overwriting"
-    assert f"s3://{MEDIA_BUCKET}/videos/" in old_calls[0]
+    assert f"s3://{MEDIA_BUCKET}/tutorials/video/" in old_calls[0]
     _assert_agree(old, new, "last-only-wins", old_calls, new_calls)
 
 
@@ -396,29 +404,36 @@ def test_missing_aws_is_refused_after_the_access_key_and_before_the_secret(
     _assert_agree(old, new, "missing-aws", old_calls, new_calls)
 
 
-def test_defect_require_var_checks_only_its_first_argument(tmp_path: pathlib.Path) -> None:
-    """THE DEFECT, PINNED, and it is the shape of the 2026-08-28 incident this repository's pre-bash hook still warns about. The twin passes THREE names to
-    `require_var` and `common.sh:131-137` reads `local var_name="$1"`, so two
-    documented-as-required credentials are never checked. `set -u` catches them only when UNSET, so an EXPORTED-EMPTY secret and an EXPORTED-EMPTY endpoint sail through: `aws` is handed `--endpoint-url` followed by the empty string, the closing recipe prints, and the run exits 0.
+@pytest.mark.parametrize(
+    "name",
+    ["CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY", "CLOUDFLARE_R2_MEDIA_ENDPOINT"],
+)
+def test_an_exported_empty_secret_or_endpoint_is_refused_before_any_aws_call(
+    tmp_path: pathlib.Path, name: str
+) -> None:
+    """REPAIRED DEFECT. The twin's `require_var` read only its first argument, so an exported-EMPTY secret or endpoint reached `aws` as `--endpoint-url ""`, the closing recipe printed and the run exited 0, the shape of the 2026-08-28 incident. The port refuses each one on stderr with exit 1 and makes no `aws` call.
 
-    Reproduced because agreement with the live twin is the deliverable;
-    repaired, this test goes red and names the port that must follow.
-    """
-    old, new, old_calls, new_calls = run_both(
-        tmp_path,
-        ["--audio-only"],
-        CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY="",
-        CLOUDFLARE_R2_MEDIA_ENDPOINT="",
+    The control is the next test: the same run with every credential set uploads."""
+    tree = _tree(tmp_path)
+    _layout(tree, ALL_DIRS)
+    new, new_calls = _exec(
+        PORT_REL, tree, ["--audio-only"], **typing.cast("dict[str, typing.Any]", {name: ""})
     )
-    assert old.returncode == 0, "the twin started validating the other two names"
-    assert old.stderr.endswith(CLOSING)
-    assert len(old_calls) == 1
-    assert "\t--endpoint-url\t\t--cache-control\t" in old_calls[0], (
-        "the empty endpoint is no longer passed through verbatim"
-    )
-    assert port.REQUIRE_VAR_CHECKS_ONLY_ITS_FIRST_ARGUMENT
-    assert port.AN_EMPTY_CREDENTIAL_IS_NOT_CAUGHT
-    _assert_agree(old, new, "empty-credentials", old_calls, new_calls)
+    assert new.returncode == 1
+    assert new_calls == [], "aws was called with an empty credential"
+    assert f"Required environment variable '{name}' is not set" in new.stderr
+    assert "Sync complete" not in new.stderr
+
+
+def test_control_a_set_secret_and_endpoint_still_reach_aws(tmp_path: pathlib.Path) -> None:
+    """The control for the refusal above: with all three credentials set the same run uploads and exits 0, so the refusal is the empty value and not the leg or the flag."""
+    tree = _tree(tmp_path)
+    _layout(tree, ALL_DIRS)
+    new, new_calls = _exec(PORT_REL, tree, ["--audio-only"])
+    assert new.returncode == 0
+    assert len(new_calls) == 1
+    assert f"--endpoint-url\t{ENDPOINT}\t" in new_calls[0]
+    assert new.stderr.endswith(CLOSING)
 
 
 def test_divergence_set_u_names_the_bash_file_and_line(tmp_path: pathlib.Path) -> None:
@@ -479,47 +494,46 @@ def test_a_failing_aws_ends_the_run_with_its_status_and_no_further_legs(
 def test_a_missing_directory_is_a_warning_and_the_other_legs_still_run(
     tmp_path: pathlib.Path,
 ) -> None:
-    """`sync_dir` answers a missing local directory with `return 0`, so one absent prefix does not stop the other two. The warning names the LOCAL path, which is the only place the reader learns which leg was skipped."""
-    old, new, old_calls, new_calls = run_both(tmp_path, [], dirs=(TUTORIALS_DIR, AUDIO_DIR))
+    """`sync_dir` answers a missing local directory with `return 0`, so one absent prefix does not stop the other. The warning names the LOCAL path, which is the only place the reader learns which leg was skipped."""
+    old, new, old_calls, new_calls = run_both(tmp_path, [], dirs=(TUTORIALS_DIR,))
     tree = _tree(tmp_path)
     assert old.returncode == 0
-    assert len(old_calls) == 2
-    assert f"⚠ Skipping {tree}/{SOLUTIONS_DIR}/ (not present locally)\n" in old.stderr
-    assert all(f"s3://{MEDIA_BUCKET}/videos/" not in c for c in old_calls)
+    assert len(old_calls) == 1
+    assert f"⚠ Skipping {tree}/{AUDIO_DIR}/ (not present locally)\n" in old.stderr
+    assert all(f"s3://{MEDIA_BUCKET}/tutorials/audio/" not in c for c in old_calls)
     _assert_agree(old, new, "one-missing-leg", old_calls, new_calls)
 
 
-def test_defect_a_run_that_uploads_nothing_still_says_complete(tmp_path: pathlib.Path) -> None:
-    """THE DEFECT, PINNED, AND IT IS THE VACUITY CLASS IN A SCRIPT WHOSE ONLY JOB
-    IS TO MOVE BYTES. With none of the three directories present the run makes ZERO `aws` calls, prints three warnings and then `Sync complete. Verify
-    with:` plus its two recipe lines, and exits 0. Nothing counts the skips, so
-    "it said complete" is not evidence that anything was published.
+def test_a_run_that_uploads_nothing_fails_and_does_not_say_complete(
+    tmp_path: pathlib.Path,
+) -> None:
+    """REPAIRED DEFECT, THE VACUITY CLASS in a script whose only job is to move bytes. With none of the directories present the twin made ZERO `aws` calls, printed a warning per leg, then `Sync complete.` and exited 0. The port prints a warning per leg (two, now the solutions leg is retired), one error naming the cause, no closing recipe, and exits 1.
 
-    Reproduced because agreement with the live twin is the deliverable;
-    repaired, this test goes red and names the port that must follow.
-    """
-    old, new, old_calls, new_calls = run_both(tmp_path, [], dirs=())
-    assert old.returncode == 0, "the twin started refusing a no-op run"
-    assert old_calls == [], "something was uploaded from an empty tree"
-    assert old.stderr.count("⚠ Skipping ") == 3
-    assert old.stderr.endswith(CLOSING)
-    assert port.A_RUN_THAT_UPLOADS_NOTHING_STILL_SAYS_COMPLETE
-    _assert_agree(old, new, "uploads-nothing", old_calls, new_calls)
+    The control for the failure is the partial-skip test above, where one leg runs and the run still exits 0."""
+    tree = _tree(tmp_path)
+    _layout(tree, ())
+    new, new_calls = _exec(PORT_REL, tree, [])
+    assert new.returncode == 1
+    assert new_calls == [], "something was uploaded from an empty tree"
+    assert new.stderr.count("⚠ Skipping ") == 2
+    assert new.stderr.endswith(f"✗ {port.NOTHING_SYNCED}\n")
+    assert "Sync complete" not in new.stderr
 
 
 def test_defect_a_file_where_a_directory_belongs_is_reported_as_absent(
     tmp_path: pathlib.Path,
 ) -> None:
-    """`[[ ! -d ]]` cannot tell a regular file from an absent path, so a half-finished write at `packages/www/public/assets/videos` produces `(not present locally)`. Fails closed, with a diagnosis that names the wrong thing; `os.path.isdir` reproduces it exactly."""
+    """`[[ ! -d ]]` cannot tell a regular file from an absent path, so a half-finished write at `packages/www/public/assets/tutorials/audio` produces `(not present locally)`. Fails closed, with a diagnosis that names the wrong thing; `os.path.isdir` reproduces it exactly.
+
+    PORT ONLY since the solutions leg retired: the twin's answer was frozen on `--solutions-only`, which the port now refuses by name, so the twin half of this case has nothing left to say about the audio leg. The port fails the run, since it synced nothing (see the uploads-nothing test)."""
     tree = _tree(tmp_path)
-    for subject in (TWIN_REL, PORT_REL):
-        _layout(tree, ())
-        (tree / "packages/www/public/assets").mkdir(parents=True, exist_ok=True)
-        (tree / SOLUTIONS_DIR).write_text("not a directory", encoding="utf-8")
-        proc, calls = _run(subject, tree, ["--solutions-only"])
-        assert proc.returncode == 0
-        assert calls == []
-        assert proc.stderr.startswith(f"⚠ Skipping {tree}/{SOLUTIONS_DIR}/ (not present locally)\n")
+    _layout(tree, ())
+    (tree / "packages/www/public/assets/tutorials").mkdir(parents=True, exist_ok=True)
+    (tree / AUDIO_DIR).write_text("not a directory", encoding="utf-8")
+    proc, calls = _exec(PORT_REL, tree, ["--audio-only"])
+    assert proc.returncode == 1
+    assert calls == []
+    assert proc.stderr.startswith(f"⚠ Skipping {tree}/{AUDIO_DIR}/ (not present locally)\n")
     assert port.A_FILE_IN_A_DIRECTORYS_PLACE_IS_REPORTED_AS_ABSENT
 
 
@@ -528,16 +542,16 @@ def test_a_symlink_to_a_directory_is_synced_not_skipped(tmp_path: pathlib.Path) 
     that answered `Path.is_dir(follow_symlinks=False)` would pass every other
     test in this file."""
     tree = _tree(tmp_path)
-    real = tmp_path / "elsewhere-videos"
+    real = tmp_path / "elsewhere-audio"
     real.mkdir(exist_ok=True)
-    for subject in (TWIN_REL, PORT_REL):
-        _layout(tree, ())
-        (tree / "packages/www/public/assets").mkdir(parents=True, exist_ok=True)
-        (tree / SOLUTIONS_DIR).symlink_to(real, target_is_directory=True)
-        proc, calls = _run(subject, tree, ["--solutions-only"])
-        assert proc.returncode == 0
-        assert len(calls) == 1, "a symlinked media directory was skipped"
-        assert f"s3://{MEDIA_BUCKET}/videos/" in calls[0]
+    # PORT ONLY, for the reason the previous test gives.
+    _layout(tree, ())
+    (tree / "packages/www/public/assets/tutorials").mkdir(parents=True, exist_ok=True)
+    (tree / AUDIO_DIR).symlink_to(real, target_is_directory=True)
+    proc, calls = _exec(PORT_REL, tree, ["--audio-only"])
+    assert proc.returncode == 0
+    assert len(calls) == 1, "a symlinked media directory was skipped"
+    assert f"s3://{MEDIA_BUCKET}/tutorials/audio/" in calls[0]
 
 
 def test_pure_helpers() -> None:
@@ -545,7 +559,7 @@ def test_pure_helpers() -> None:
     assert port.BUCKET == MEDIA_BUCKET
     assert port.CACHE_CONTROL == "public, max-age=31536000"
     assert port.TUTORIALS == ("packages/www/public/assets/tutorials/video/", "tutorials/video/")
-    assert port.SOLUTIONS == ("packages/www/public/assets/videos/", "videos/")
+    assert not hasattr(port, "SOLUTIONS"), "the retired solutions leg is back"
     assert port.AUDIO == ("packages/www/public/assets/tutorials/audio/", "tutorials/audio/")
     assert port.CLOSING_LINES[0] == "Sync complete. Verify with:"
     assert port.CLOSING_LINES[1].startswith("  aws s3 sync --dryrun <local-dir> ")
@@ -553,11 +567,14 @@ def test_pure_helpers() -> None:
     assert port.CLOSING_LINES[2] == ("  curl -sI " + MEDIA_ORIGIN + "/<path>")
 
     default = port.parse_args([])
-    assert (default.tutorials, default.solutions, default.audio) == (True, True, True)
+    assert (default.tutorials, default.audio) == (True, True)
     assert (default.dry_run, default.delete) == (False, False)
-    assert default.selected() == [port.TUTORIALS, port.SOLUTIONS, port.AUDIO]
+    assert default.selected() == [port.TUTORIALS, port.AUDIO]
     assert port.parse_args(["--audio-only"]).selected() == [port.AUDIO]
-    assert port.parse_args(["--audio-only", "--solutions-only"]).selected() == [port.SOLUTIONS]
+    assert port.parse_args(["--audio-only", "--tutorials-only"]).selected() == [port.TUTORIALS]
+    with pytest.raises(port.RetiredFlagError) as retired:
+        port.parse_args(["--audio-only", "--solutions-only"])
+    assert str(retired.value) == port.SOLUTIONS_RETIRED
     assert port.parse_args(["--delete"]).delete is True
     assert port.parse_args(["--delete"]).dry_run is False
     assert port.parse_args(["--dry-run"]).delete is False
@@ -582,14 +599,17 @@ def test_pure_helpers() -> None:
         "--no-progress",
     ]
 
-    assert port.require_secret_key({port.SIGNING_KEY_ENV: ""}) == ""
+    assert port.require_secret_key({port.SIGNING_KEY_ENV: "k"}) == "k"
+    with pytest.raises(port.common.RefusalError):
+        port.require_secret_key({port.SIGNING_KEY_ENV: ""})
+    with pytest.raises(port.common.RefusalError):
+        port.require_endpoint({port.ENDPOINT_ENV: ""})
     with pytest.raises(port.UnboundVariableError) as caught:
         port.require_secret_key({port.SIGNING_KEY_ENV: None})
     assert str(caught.value) == "CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY: unbound variable"
 
-    # `--audio-only` selects the audio leg and NOT the other two: the negative half of the control, without which a helper that returned all three legs
+    # `--audio-only` selects the audio leg and NOT the other: the negative half of the control, without which a helper that returned both legs
     # for every input would still pass everything above.
-    assert port.SOLUTIONS not in port.parse_args(["--audio-only"]).selected()
     assert port.TUTORIALS not in port.parse_args(["--audio-only"]).selected()
 
 
@@ -613,7 +633,7 @@ def test_planted_defect_is_caught(tmp_path: pathlib.Path) -> None:
     bad, bad_calls = _run(mutant, tree, [])
     assert bad.returncode == old.returncode == 0, "the plant is invisible in the exit code"
     assert bad.stderr == old.stderr, "the plant is invisible on stderr"
-    assert len(bad_calls) == len(old_calls) == 3, "the plant even keeps the call COUNT"
+    assert len(bad_calls) == len(old_calls) == 2, "the plant even keeps the call COUNT"
     assert bad_calls != old_calls, "the mutant still sent the one-year Cache-Control"
     assert all("max-age=60" in c for c in bad_calls)
 

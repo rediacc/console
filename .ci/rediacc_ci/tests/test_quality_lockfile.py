@@ -8,7 +8,7 @@ WHY A DIFFERENTIAL FOR THE DISCOVERY. `find . -name package-lock.json -not -path
 can fail for the right reason.
 
 The whole gate is what the committed shadow ledger
-`.ci/shadow/w7p2-lockfile.observations.jsonl` compares over five distinct trees;
+the ledger (deleted in commit:936280cd35) compares over five distinct trees;
 this file covers the seams that ledger cannot isolate.
 """
 
@@ -79,6 +79,15 @@ def test_the_real_tree_installs_the_pin_everywhere() -> None:
     """PROPERTY D ON THE REAL TREE, with no npm run: every setup-node site is the composite, and every Dockerfile that installs a project tree installs the pin first."""
     root = paths.repo_root()
     assert lf.ci_npm_findings(root, lf.npm_pin(root)) == []
+
+
+def test_the_real_ai_lab_lockfile_is_discovered_when_checked_out() -> None:
+    """ai-lab's lockfile is walked like account's, so its canonical form and install pin are judged."""
+    root = paths.repo_root()
+    # ai-lab is kept off every job outside `workflow_submodule_deps.RESTRICTED`, so the claim is an equivalence: the lockfile is discovered exactly when the submodule is checked out.
+    checked_out = (root / "private" / "ai-lab" / ".git").exists()
+    found = lf.discover(root)
+    assert ("private/ai-lab/package-lock.json" in found) == checked_out, found
 
 
 def test_a_bare_setup_node_step_is_a_finding(tmp_path: pathlib.Path) -> None:
@@ -259,7 +268,7 @@ def test_a_lockfile_with_no_sibling_manifest_is_skipped_loudly(
 ) -> None:
     """SKIPPED, NOT SILENT, AND STILL EXIT 0.
 
-    The quality-security job checks out without submodules, so this state is legitimate. The twin warns twice -- once per lockfile and once in a summary -- and `scripts/lib/shadow-gate.ts` classifies a `⚠` line as a FINDING, so a port that downgraded either warning to chatter would show up as a mismatch.
+    The quality-security job checks out without submodules, so this state is legitimate. The twin warns twice -- once per lockfile and once in a summary -- and the shadow gate (commit:bf054adcd4) classifies a `⚠` line as a FINDING, so a port that downgraded either warning to chatter would show up as a mismatch.
     """
     root = tmp_path / "tree"
     _make(root, ["package-lock.json"])

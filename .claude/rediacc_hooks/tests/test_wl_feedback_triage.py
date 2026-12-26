@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 import pytest
 import wl_feedback_triage as F
 import wl_standdown
+from rediacc_ci.feedback import link
 
 from rediacc_hooks.tests import wlfix
 
@@ -117,5 +118,91 @@ def test_the_advisory_rides_the_allow_queue_at_advise_level():
     assert 'vadd("feedback-triage-due"' not in source
     assert re.search(r'"feedback-triage-due",\s*_ft,', source)
     table = json.loads((wlfix.STOP_DIR.parent.parent / "config" / "effort.json").read_text("utf-8"))
-    assert table["checks"]["feedback-triage-due"] == {"advise": "low"}
+    assert table["checks"]["feedback-triage-due"] == {"block": "advise"}
     assert "feedback-triage-due" not in wl_standdown.CORE
+
+
+def _snapshot(root: pathlib.Path, *rows: dict) -> None:
+    path = root / "agent" / "ledgers" / "feedback-snapshot.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"version": 2, "fingerprints": list(rows)}), encoding="utf-8")
+
+
+def _note(i: int, status: str, days: int, source: str = "ai-context") -> dict:
+    day = (NOW - datetime.timedelta(days=days)).date().isoformat()
+    return {
+        "id": "%012x" % i,
+        "status": status,
+        "fixed_in": None,
+        "source": source,
+        "first_seen": day,
+    }
+
+
+def _fresh_root(tmp_path: pathlib.Path) -> pathlib.Path:
+    return make_root(tmp_path, run_ages_h=[1.0])
+
+
+def test_an_8_day_old_untriaged_note_speaks_and_names_the_id(tmp_path):
+    root = _fresh_root(tmp_path)
+    _snapshot(root, _note(1, "new", 8))
+    text = F.due(root, NOW)
+    assert text is not None
+    assert "1 ai-context note(s)" in text
+    assert "000000000001" in text
+    assert F.COMMAND in text
+
+
+def test_a_7_calendar_day_old_note_is_silent_even_past_midnight(tmp_path):
+    """Review a3d9e7ce.1: first_seen 7 days back is 7.5 days of epoch seconds at noon, and the gate calls it not over 7."""
+    root = _fresh_root(tmp_path)
+    _snapshot(root, _note(1, "new", 7))
+    assert NOW.hour >= 1
+    assert F.due(root, NOW) is None
+
+
+def test_a_6_day_old_note_is_silent(tmp_path):
+    root = _fresh_root(tmp_path)
+    _snapshot(root, _note(1, "new", 6))
+    assert F.due(root, NOW) is None
+
+
+@pytest.mark.parametrize("status", ["quarantined", "confirmed", "planned", "fixed", "rejected"])
+def test_a_note_with_a_verdict_is_silent_at_30_days(tmp_path, status):
+    root = _fresh_root(tmp_path)
+    _snapshot(root, _note(1, status, 30))
+    assert F.due(root, NOW) is None
+
+
+def test_an_old_cli_report_is_not_a_note(tmp_path):
+    root = _fresh_root(tmp_path)
+    _snapshot(root, _note(1, "new", 30, source="cli"))
+    assert F.due(root, NOW) is None
+
+
+def test_a_version_1_snapshot_row_is_silent(tmp_path):
+    root = _fresh_root(tmp_path)
+    path = root / "agent" / "ledgers" / "feedback-snapshot.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(
+        json.dumps(
+            {"version": 1, "fingerprints": [{"id": "a" * 12, "status": "new", "fixed_in": None}]}
+        ),
+        encoding="utf-8",
+    )
+    assert F.due(root, NOW) is None
+
+
+def test_at_most_five_ids_are_named_oldest_first(tmp_path):
+    root = _fresh_root(tmp_path)
+    _snapshot(root, *[_note(i, "screening", 8 + i) for i in range(1, 8)])
+    text = F.due(root, NOW)
+    assert text is not None
+    assert "7 ai-context note(s)" in text
+    named = re.findall(r"\b0{11}[0-9a-f]\b", text)
+    assert named == ["%012x" % i for i in (7, 6, 5, 4, 3)]
+    assert text.count("...") == 1
+
+
+def test_the_hook_constant_equals_the_gate_constant():
+    assert F.AI_CONTEXT_VERDICT_DAYS == link.AI_CONTEXT_VERDICT_DAYS

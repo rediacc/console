@@ -23,7 +23,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SITE_LOCALES } from '@rediacc/locales';
+import { localesOn } from '@rediacc/locales';
 
 import { parseRdcCommand } from '../../packages/www/scripts/lib/cli-reference-catalog.js';
 
@@ -251,8 +251,8 @@ function validateStoryboardStep(step: ManifestStep, issues: Issue[]): void {
   // The fallback is now gone (build-account-onboarding.ts::resolveProse REFUSES), so this loop and that refusal say the same thing. Both are worth having: the builder fails at generation time, this fails in the gate lane
   // with every offending language listed at once instead of one per run.
   //
-  // SITE_LOCALES rather than a list written here, deliberately: a hand-rolled locale set is what produced a 379-key blind spot in this repo before.
-  for (const lang of SITE_LOCALES) {
+  // The list of languages rather than one written here, deliberately: a hand-rolled locale set is what produced a 379-key blind spot in this repo before.
+  for (const lang of localesOn('media')) {
     if (lang === 'en') continue;
     const localised = readTranscript(step.tutorial, lang);
     if (!localised || !Array.isArray(localised.events)) {

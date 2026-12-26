@@ -24,8 +24,9 @@ import {
   COORDINATOR_TIMEOUT_MS,
   type ExecutorRecord,
   executorEnv,
+  executorTarget,
   READY_TIMEOUT_MS,
-} from '../org-executor';
+} from '../org-executor-support';
 import { flush, harness, IMAGE_V1, IMAGE_V2, LEASE, ORG, T0 } from './helpers/org-executor-harness';
 
 beforeEach(() => {
@@ -40,7 +41,7 @@ afterEach(() => {
 });
 
 describe('start', () => {
-  it('boots the container with exactly the four env names and no issued token', async () => {
+  it('boots the container with exactly the five env names and no issued token', async () => {
     const h = harness();
     await h.ready;
     expect(await h.executor.pin(ORG, 0, 'light')).toEqual({
@@ -52,6 +53,7 @@ describe('start', () => {
     expect(Object.keys(env).sort((a, b) => a.localeCompare(b))).toEqual([
       'REDIACC_ACCOUNT_SERVER',
       'REDIACC_EXECUTOR_ORG_ID',
+      'REDIACC_EXECUTOR_TARGET',
       'REDIACC_REGION',
       'REDIACC_TOKEN',
     ]);
@@ -60,10 +62,40 @@ describe('start', () => {
       REDIACC_ACCOUNT_SERVER: `http://${ACCOUNT_EGRESS_HOST}`,
       REDIACC_REGION: 'us',
       REDIACC_EXECUTOR_ORG_ID: ORG,
+      REDIACC_EXECUTOR_TARGET: 'dev',
     });
     expect(JSON.stringify(env)).not.toMatch(/rdt_/);
     expect(executorEnv({}, ORG).REDIACC_REGION).toBe('eu');
     expect(executorEnv({ REGION: '' }, ORG).REDIACC_REGION).toBe('eu');
+  });
+
+  it("names the account server's public address from the Worker's own ACCOUNT_URL, and nothing when it has none", () => {
+    // The container calls account.internal; what it compares and writes to a machine is the public address.
+    const url = 'https://bench-eu.example.test';
+    expect(executorEnv({ ACCOUNT_URL: url }, ORG)).toMatchObject({
+      REDIACC_ACCOUNT_SERVER: `http://${ACCOUNT_EGRESS_HOST}`,
+      REDIACC_ACCOUNT_PUBLIC_URL: url,
+    });
+    expect(executorEnv({}, ORG)).not.toHaveProperty('REDIACC_ACCOUNT_PUBLIC_URL');
+    expect(executorEnv({ ACCOUNT_URL: ' ' }, ORG)).not.toHaveProperty('REDIACC_ACCOUNT_PUBLIC_URL');
+  });
+
+  it('names the executor target from REGION and ENVIRONMENT, and hands over the identity key when held', () => {
+    expect(executorTarget({ REGION: 'us', ENVIRONMENT: 'edge' })).toBe('us');
+    expect(executorTarget({ REGION: 'asia', ENVIRONMENT: 'bench' })).toBe('bench-asia');
+    expect(executorTarget({})).toBe('dev');
+    // A company Worker signs as `company`, with its own certified key, never as a shared target.
+    expect(executorTarget({ REGION: 'eu', ENVIRONMENT: 'stable' })).toBe('company');
+    expect(executorTarget({ REGION: 'eu', ENVIRONMENT: 'preview' })).toBe('preview-eu');
+    const keyed = executorEnv(
+      { REGION: 'eu', ENVIRONMENT: 'bench', EXECUTOR_IDENTITY_KEY: ' k ' },
+      ORG
+    );
+    expect(keyed.REDIACC_EXECUTOR_TARGET).toBe('bench-eu');
+    expect(keyed.REDIACC_EXECUTOR_IDENTITY_KEY).toBe('k');
+    expect(executorEnv({ EXECUTOR_IDENTITY_KEY: '' }, ORG)).not.toHaveProperty(
+      'REDIACC_EXECUTOR_IDENTITY_KEY'
+    );
   });
 
   it('starts with the image from images.executor, enableInternet true, and the size class instance', async () => {

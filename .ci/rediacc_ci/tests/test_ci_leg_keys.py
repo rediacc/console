@@ -26,12 +26,7 @@ BUILD = "rediacc_ci.infra.build_renet"
 SHARED_RENET = "renet-test-binary"
 
 # (workflow file, job id) -> why the job may hold the production key.
-WORKER_SECRET_PUSHERS: dict[tuple[str, str], str] = {
-    (
-        "cd-deploy-worker.yml",
-        "deploy",
-    ): "pushes the www Worker's secrets, which still read the key; account Workers sign through LICENSE_SIGNER since PLAN-enterprise-isolation S4",
-}
+WORKER_SECRET_PUSHERS: dict[tuple[str, str], str] = {}
 
 # (workflow file, job id) -> the CI leg outside this box's files that still maps the key. Shrink-only.
 PENDING_CI_LEGS: dict[tuple[str, str], str] = {}
@@ -111,12 +106,25 @@ def test_no_ci_leg_maps_the_production_private_key(file: str, text: str) -> None
     )
 
 
-@pytest.mark.parametrize(("file", "job"), sorted({**WORKER_SECRET_PUSHERS, **PENDING_CI_LEGS}))
-def test_every_listed_holder_still_holds_the_key(file: str, job: str) -> None:
-    """Shrink-only: an entry whose job no longer maps the key is stale and must leave the list."""
-    assert job in key_holders((WORKFLOWS / file).read_text()), (
-        f"{file} {job} no longer maps {KEY}; drop its entry"
-    )
+def stale_holders(listed: dict[tuple[str, str], str], texts: dict[str, str]) -> list[str]:
+    """The listed `file job` pairs whose job no longer maps the key."""
+    return [
+        f"{file} {job}"
+        for file, job in sorted(listed)
+        if job not in key_holders(texts.get(file, ""))
+    ]
+
+
+def test_every_listed_holder_still_holds_the_key() -> None:
+    """Shrink-only: an entry whose job no longer maps the key is stale and must leave the list. No entry is the goal, so it is one test and not one per entry."""
+    listed = {**WORKER_SECRET_PUSHERS, **PENDING_CI_LEGS}
+    assert stale_holders(listed, dict(_workflows())) == [], f"drop them: they no longer map {KEY}"
+
+
+def test_a_listed_job_without_the_key_is_stale() -> None:
+    text = f"jobs:\n  holds:\n    env:\n      {KEY}: x\n  clean:\n    env:\n      OTHER: x\n"
+    listed = {("a.yml", "holds"): "", ("a.yml", "clean"): "", ("gone.yml", "holds"): ""}
+    assert stale_holders(listed, {"a.yml": text}) == ["a.yml clean", "gone.yml holds"]
 
 
 def test_no_workflow_asks_start_account_for_an_env_pair() -> None:
@@ -254,10 +262,10 @@ def test_control_the_bws_prefixed_alias_is_found() -> None:
 
 
 def test_control_a_suffixed_key_name_is_found_and_a_longer_name_is_not() -> None:
-    """The lookahead refuses only a following letter or digit, so `ACCOUNT_ED25519_PRIVATE_KEY_DEV` still counts as the key while `ACCOUNT_ED25519_PRIVATE_KEYS` does not."""
+    """The lookahead refuses only a following letter or digit, so the DEV spelling of the private key still counts as the key while `ACCOUNT_ED25519_PRIVATE_KEYS` does not."""
     suffixed = CLEAN.replace(
         "ACCOUNT_ED25519_PUBLIC_KEY > BWS_ACCOUNT_ED25519_PUBLIC_KEY",
-        "ACCOUNT_ED25519_PRIVATE_KEY_DEV > BWS_X",
+        "ACCOUNT_ED25519_PRIVATE_KEY" + "_DEV > BWS_X",
     )
     assert key_holders(suffixed) == ["leg"]
     longer = CLEAN.replace(

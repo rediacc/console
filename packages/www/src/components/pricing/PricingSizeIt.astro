@@ -1,0 +1,666 @@
+---
+/**
+ * "Size it" and the audience switch (PLAN-pricing-audience-tabs.md PT1b, PT11; R9b; four sliders by operator decision
+ * 2026-12-22): a block as wide as the plan table, in two columns from 64rem. Its left part
+ * is the result with no box: the cheapest plan that fits, the fewest licenses that cover the counts, the yearly total
+ * with "or $0 if you qualify" beside it when the size fits free Professional ("for education and open source" where only
+ * their user limit holds it; a link to the eligibility question), what the licenses cover, then the monthly total with the yearly saving, what the same price still covers in one
+ * line ("Same price up to 5 machines, 25 people, 100 GB per app and 100 apps.", size-it-included.ts), the price math
+ * ("Business × 3 licenses × $690 per license = $2,070 a year, plus VAT where applicable") in a tip beside the license
+ * line, and its action. Its right part is a panel with four rows, one per slider: the machines
+ * run, the people who use Rediacc, the largest app and the number of apps. A row is a label at the start, the track and
+ * the value in bold at the end, in a column as wide as its widest value, so no track moves while a value grows. The
+ * stops grow faster and faster, and an open band on each track runs from the thumb to the furthest stop at the same
+ * price with the other sliders where they are. Under the rows sits the license helper.
+ * Every price is what the chosen buyer pays (PricingBuyerChoice.astro, buyer.ts). Under both parts, centred on the block, the switch: a segmented control "Individuals" | "Teams
+ * and companies" | "All plans" (a tablist whose panel is the table). The matched column of the table is lit
+ * (`size-it:match`, PricingPlanTable.astro).
+ *
+ * No layout shift, on load or after. The page carries the opening state of Individuals, written on the server with the
+ * script's own words (size-it-words.ts); an inline script at the block's start (size-it-boot.ts) shows the block before
+ * the first paint and hands the table its columns, and any other opening (a link with a size, #teams, remembered
+ * values) keeps its place unseen (`data-pending`) until the script writes it. The result is as tall as its tallest state
+ * from the first paint: unseen copies of the longest states share its cell. The script then measures every state in the
+ * real width, on load and again on a resize or when the buyer changes, so moving a slider never moves the table.
+ *
+ * Every figure comes from the constants: what each plan holds, the stops and the prices are size-it-model.ts
+ * sizeItModel, handed to the script as JSON; the arithmetic is size-it.ts, the calculator's rules. The license count is
+ * the minimum, one machine at a time for each, and the line under the price says so. Enterprise is never priced: its
+ * button opens the quote form, and a certified partner or Rediacc sells it.
+ *
+ * The page opens on Individuals at its default size; #teams opens the teams' one; #all shows all five plans at the
+ * sliders' values; ?machines=N&people=M&size=GB&apps=K wins over any of them, and any of the four is enough; the slider
+ * values the visitor set are remembered (localStorage, written when a slider moves and never on opening the page), so a
+ * reload or a link to #all keeps the size; the button stands in the address alone (size-it.ts sizeItStart). The switch follows the sliders: a size of the other audience (size-it.ts audienceFor) switches it
+ * and says so once. A button sets its audience's default size only until the visitor has a size of their own (a slider
+ * moved, a link, an earlier visit); after that it changes the table alone, and where the table lacks the size's plan a
+ * note in the helper's place names it and leads to it, until a slider moves (operator decision 2026-12-22). Narrower than the table's two columns the block stacks
+ * (result, sliders, switch); on a phone the label and the value share a line above the track and the result is also a bar pinned to the
+ * bottom of the viewport while the price line is off the screen. Until a slider moves, Teams and companies shows a typical
+ * team's figures and says so on the panel's edge, also under All plans (size-it.ts isExample). Without script the block and the switch stay hidden and the table
+ * shows all five plans.
+ */
+import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import AccountLink from '../AccountLink.astro';
+import InfoTip from '../InfoTip.astro';
+import { MACHINE_RULE } from './plan-table';
+import { formattersFor } from './plan-table-render';
+import { planUpgradeHref } from './plan-upgrade';
+import { SIZE_IT_FIELDS, stopFraction, stopIndex, type SizeItField, type SizeItPlan } from './size-it';
+import { BOOT_CONFIG, bootScript, sizeItBoot } from './size-it-boot';
+import { reachOf } from './size-it-included';
+import { longestSizes, sizeItModel } from './size-it-model';
+import { sizeItWords, type SizeItText } from './size-it-words';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+const S = 'pages.pricing.sizeIt';
+const fmt = formattersFor(lang);
+const model = sizeItModel();
+
+const PLANS: readonly SizeItPlan[] = ['community', 'professional', 'business', 'enterprise'];
+/** Plan names, a literal t() per plan so the key-usage gates see each key. */
+const names: Record<SizeItPlan, string> = {
+  community: t('pages.pricing.plans.community.short'),
+  professional: t('pages.pricing.plans.professional.name'),
+  business: t('pages.pricing.plans.business.name'),
+  enterprise: t('pages.pricing.plans.enterprise.name'),
+};
+
+/** Free Professional beside the paid price: in the table's words, or for whom alone it is open at the size. */
+const freeFor = {
+  everyone: t(`${S}.result.free`, { price: '{{price}}' }),
+  special: t(`${S}.result.freeSpecial`, { price: '{{price}}' }),
+};
+/** "or $0 if you qualify", split around the linked words. */
+const [freeBefore = '', freeAfter = ''] = t(`${S}.result.orFree`).split('{{free}}');
+
+/** A figure stays on one line with its unit: "100 GB" never breaks between them. */
+const glued = (template: string) => template.replace('{{n}} ', '{{n}}\u00a0');
+const gbText = glued(t('pages.pricing.table.values.gb'));
+
+/** The script's words: templates it fills, so no English lives in the script. */
+const text: SizeItText = {
+  example: t(`${S}.example`),
+  over: t(`${S}.over`),
+  overShort: t(`${S}.overShort`),
+  orMoreShort: t(`${S}.orMoreShort`),
+  gb: gbText,
+  free: t(`${S}.dock.free`),
+  freeNote: t(`${S}.result.freeNote`),
+  yearly: t(`${S}.result.yearly`),
+  freeFor,
+  spokenFree: { everyone: t(`${S}.result.spokenFree`), special: t(`${S}.result.spokenFreeSpecial`) },
+  licenses: {
+    one: t(`${S}.licenses.one`),
+    many: t(`${S}.licenses.many`),
+    free: t(`${S}.licenses.free`),
+  },
+  monthly: t(`${S}.result.monthly`),
+  quoted: t('pages.pricing.calculator.result.enterprise.rate', { price: '{{price}}' }),
+  quotedNet: t('pages.pricing.calculator.result.enterprise.net'),
+  dockPaid: t(`${S}.dock.paid`),
+  dockPaidOrFree: t(`${S}.dock.paidOrFree`),
+  math: t(`${S}.result.math`),
+  vatPlus: t(`${S}.result.vatPlus`),
+  vatGross: t('pages.pricing.ui.buyer.priceGross'),
+  licenseOne: t(`${S}.licenseOne`),
+  licenseMany: t(`${S}.licenseMany`),
+  switched: { you: t(`${S}.switched.you`), teams: t(`${S}.switched.teams`) },
+  elsewhere: {
+    you: t(`${S}.elsewhere.free`),
+    teams: t(`${S}.elsewhere.plan`),
+    show: {
+      you: t(`${S}.elsewhere.show`, { view: t(`${S}.audience.you`) }),
+      teams: t(`${S}.elsewhere.show`, { view: t(`${S}.audience.teams`) }),
+    },
+  },
+  value: {
+    machines: {
+      one: t(`${S}.machines.valueOne`),
+      many: t(`${S}.machines.valueMany`),
+      more: t(`${S}.machines.valueMore`),
+    },
+    people: {
+      one: t(`${S}.people.valueOne`),
+      many: t(`${S}.people.valueMany`),
+      more: t(`${S}.people.valueMore`),
+    },
+    // An app's size reads as its label shows it: "50 GB".
+    size: { one: '', many: '', more: '' },
+    apps: {
+      one: t(`${S}.apps.valueOne`),
+      many: t(`${S}.apps.valueMany`),
+      more: t(`${S}.apps.valueMore`),
+    },
+  },
+  names,
+  // What the price still covers, computed by the script (size-it-included.ts); Enterprise has no total.
+  included: {
+    same: t(`${S}.included.same`),
+    sameAnyPeople: t(`${S}.included.sameAnyPeople`),
+    onlyAnyPeople: t(`${S}.included.onlyAnyPeople`),
+    free: t(`${S}.included.free`),
+    full: t(`${S}.included.full`),
+    size: glued(t(`${S}.included.size`)),
+    enterprise: t(`${S}.points.enterprise`, {
+      n: fmt.number(PLAN_LIMIT_TABLE.ENTERPRISE.floatingLicences.min),
+    }),
+    largeApp: t(`${S}.points.largeApp`, {
+      size: gbText.replace('{{n}}', fmt.number(Math.max(...model.offers.map((offer) => offer.size)))),
+    }),
+  },
+};
+
+/** A slider's names, a literal t() per key so the key-usage gates see each one. */
+const words: Record<SizeItField, { label: string; tip?: string }> = {
+  machines: { label: t(`${S}.machines.label`), tip: t(`${S}.machines.tip`) },
+  people: { label: t(`${S}.people.label`) },
+  size: { label: t(`${S}.size.label`), tip: t('pages.pricing.calculator.size.help') },
+  apps: { label: t(`${S}.apps.label`), tip: t(`${S}.apps.tip`) },
+};
+const lines = sizeItWords(model, text, lang);
+/** The state the page is written in: Individuals' opening size. The boot script hides it when the page opens on another. */
+const opening = model.defaults.you;
+const result = lines.result(opening);
+/** The longest states, one of each text: unseen under the shown one, they hold the result's height from the first paint. */
+const longest = longestSizes(model).map((counts) => lines.result(counts));
+const fields = SIZE_IT_FIELDS.map((id) => {
+  const stops = model.stops[id];
+  const index = stopIndex(stops, opening[id]);
+  const reach = reachOf(model, opening, id)?.stop ?? index;
+  return {
+    id,
+    label: words[id].label,
+    tip: words[id].tip,
+    last: stops.length - 1,
+    index,
+    value: lines.shownValue(id, opening[id]),
+    valueText: lines.valueText(id, opening[id]),
+    // The last stop's words are the widest value: unseen, they hold the value column's width.
+    widest: lines.lastValue(id),
+    toEnd: reach === stops.length - 1,
+    included: reach > index,
+    style: `--si-fill: ${stopFraction(stops, index)}; --si-reach: ${stopFraction(stops, reach)}`,
+  };
+});
+
+const tabs = [
+  { id: 'you', label: t(`${S}.audience.you`) },
+  { id: 'teams', label: t(`${S}.audience.teams`) },
+  { id: 'all', label: t(`${S}.audience.all`) },
+] as const;
+
+const track = { 'data-track': 'cta_click', 'data-track-label': 'pricing-size-it' };
+/** The plan buttons' first link: one license, yearly; the script rewrites it as the sliders move. */
+const upgrade = (plan: SizeItPlan) =>
+  plan === 'professional' || plan === 'business' ? planUpgradeHref(plan, 1) : undefined;
+---
+
+<!-- #you, #teams and #all stay anchors in the page without script, right above the table. -->
+<div class="si-anchor" id="you"><div class="si-anchor" id="teams"><div class="si-anchor" id="all">
+  <section class="si" data-size-it data-lang={lang} data-model={JSON.stringify(model)} data-text={JSON.stringify(text)} aria-labelledby="si-title" hidden>
+    <script is:inline set:html={bootScript(sizeItBoot, BOOT_CONFIG)} />
+    <h2 class="sr-only" id="si-title">{t(`${S}.title`)}</h2>
+    <!-- The result, no box. -->
+    <div class="si-result">
+      <div class="si-result-text">
+        <div class="si-state">
+          <p class="si-plan"><strong data-si-plan>{result.name}</strong></p>
+          <!-- The yearly price, its amount large between the words around it, with the free option beside it when the size
+               fits free Professional; Enterprise has its list price per license, in words. -->
+          <p class="si-price"><span data-si-price-before hidden={!result.before}>{result.before}</span> <span class="si-num" data-si-price>{result.amount}</span> <span data-si-price-after hidden={!result.after}>{result.after}</span> <span class="si-price-words" data-si-quoted hidden></span> <span class="si-or-free" data-si-or-free hidden={!result.free}>{freeBefore}<a href="#pc-eligibility" {...track} data-track-dest="eligibility" data-si-free-text>{result.free}</a>{freeAfter}</span></p>
+          <!-- What the licenses cover, with the price math in its tip. -->
+          <p class="si-covers" data-si-covers-line hidden={!result.covers}><span data-si-covers>{result.covers}</span> <InfoTip class="si-math-tip" label={result.covers} id="si-math-text" data-si-math-tip hidden /></p>
+          <p class="si-sub" data-si-sub hidden={!result.sub}>{result.sub}</p>
+          <!-- What the price still covers, with the mark its stretch has on the tracks. -->
+          <p class="si-included-line"><span class="si-key" data-si-key aria-hidden="true" hidden={!result.marked}></span><span data-si-included-line>{result.included}</span></p>
+        </div>
+        {longest.map((state) => (
+          <div class="si-state si-ghost" aria-hidden="true" data-nosnippet>
+            <p class="si-plan"><strong>{state.name}</strong></p>
+            <p class="si-price">{state.before && <span>{state.before}</span>} <span class="si-num">{state.amount}</span> <span>{state.after}</span> {state.free && <span class="si-or-free">{freeBefore}{state.free}{freeAfter}</span>}</p>
+            <p class="si-covers">{state.covers} {state.math && <span class="info-tip si-math-tip"><span class="info-tip-icon">i</span></span>}</p>
+            {state.sub && <p class="si-sub">{state.sub}</p>}
+            <p class="si-included-line"><span class="si-key"></span>{state.included}</p>
+          </div>
+        ))}
+      </div>
+      <div class="si-actions">
+        {PLANS.map((plan) => (
+          <span class="si-cta" data-si-cta={plan} hidden={plan !== 'community'}>
+            {plan === 'community' ? (
+              <AccountLink label={t('pages.pricing.finalCta.buttons.startFree')} mode="signup" className="btn btn-primary" trackEvent="cta_click" trackLabel="pricing-size-it" trackDest={plan} />
+            ) : plan === 'enterprise' ? (
+              <>
+                <a href="#quote" class="btn btn-primary" {...track} data-track-dest={plan}>{t('pages.pricing.ui.cta.enterprise.primary')}</a>
+                <a href={`/${lang}/partners/find`} class="si-free" {...track} data-track-dest="partners">{t('pages.pricing.partnerStrip.cta')}</a>
+              </>
+            ) : (
+              <AccountLink href={upgrade(plan)} label={t('pages.pricing.table.cta.paid', { plan: names[plan] })} className="btn btn-primary" trackEvent="cta_click" trackLabel="pricing-size-it" trackDest={plan} />
+            )}
+          </span>
+        ))}
+      </div>
+    </div>
+    <!-- A row per slider in a panel: its label, its track and its value. -->
+    <div class="si-right">
+      <!-- On the panel's top edge, where it takes no room: these are a typical team's figures, not the visitor's. -->
+      <p class="si-example">{text.example}</p>
+      <div class="si-panel">
+        {fields.map((field) => (
+          <div class="si-row">
+            <div class="si-name">
+              <label class="si-label" for={`si-${field.id}-range`}>{field.label}</label>
+              {field.tip && <InfoTip label={field.label} id={`si-${field.id}-tip`} text={field.tip} control={`si-${field.id}-range`} />}
+            </div>
+            <div class:list={["si-track", field.toEnd && "si-to-end"]} data-si-track={field.id} style={field.style}>
+              {/* From the thumb to the furthest stop at the same price; the line under the price says it in words. */}
+              <span class="si-included" data-si-included={field.id} aria-hidden="true" hidden={!field.included}></span>
+              <input id={`si-${field.id}-range`} class="si-range" type="range" min="0" max={field.last} step="1" value={field.index} aria-valuetext={field.valueText} aria-describedby={field.id === 'machines' ? 'si-machines-help' : undefined} data-si-range={field.id} />
+            </div>
+            {/* The slider reads its value itself (aria-valuetext), so the visible one is not read a second time. */}
+            <div class="si-amount" aria-hidden="true">
+              <span class="si-value" data-si-value={field.id}>{field.value}</span>
+              <span class="si-value si-ghost">{field.widest}</span>
+            </div>
+          </div>
+        ))}
+        <div class="si-foot">
+          <!-- First, so its own place is the helper's. -->
+          <p class="si-elsewhere" data-si-elsewhere hidden><span data-si-elsewhere-text></span> <button type="button" class="si-elsewhere-show" data-si-elsewhere-show></button></p>
+          <!-- The license count is the minimum, one machine at a time; the machines section says how they are counted. While
+               the shown view lacks the size's plan, the note that says so takes this line's place. -->
+          <p class="si-helper" id="si-machines-help">{t(`${S}.machines.helper`, { newDays: fmt.number(MACHINE_RULE.newDays) })}</p>
+          <div class="si-foot-row">
+            <a class="si-helper-link" href="#machines-at-work" data-track="cta_click" data-track-label="pricing-size-it" data-track-dest="machines-at-work">{t(`${S}.machines.helperLink`)}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- The switch, centred between the block and the table: three buttons whose panel is the table. -->
+    <div class="si-tabs" role="tablist" aria-label={t(`${S}.audience.label`)} data-si-switch>
+      {tabs.map((tab) => (
+        <button type="button" role="tab" class="si-tab" id={`si-tab-${tab.id}`} data-si-tab={tab.id} aria-selected={tab.id === 'you' ? 'true' : 'false'} aria-controls="plan-table" tabindex={tab.id === 'you' ? 0 : -1}>{tab.label}</button>
+      ))}
+    </div>
+    <p class="sr-only" aria-live="polite" data-si-switched></p>
+    <p class="sr-only" aria-live="polite" data-si-live></p>
+  </section>
+</div></div></div>
+
+<!-- Phones: the result pinned to the bottom of the viewport while its price line is off the screen. The live line above speaks;
+     this one only repeats it. -->
+<div class="si-dock" data-si-dock hidden>
+  <p class="si-dock-text">
+    <strong data-si-dock-plan></strong>
+    <span data-si-dock-price></span>
+  </p>
+  <div class="si-dock-actions">
+    {PLANS.map((plan) => (
+      <span class="si-cta" data-si-cta={plan} hidden>
+        {plan === 'community' ? (
+          <AccountLink label={t('pages.pricing.finalCta.buttons.startFree')} mode="signup" className="btn btn-primary" trackEvent="cta_click" trackLabel="pricing-size-it-dock" trackDest={plan} />
+        ) : plan === 'enterprise' ? (
+          <a href="#quote" class="btn btn-primary" data-track="cta_click" data-track-label="pricing-size-it-dock" data-track-dest={plan}>{t('pages.pricing.ui.cta.enterprise.primary')}</a>
+        ) : (
+          <AccountLink href={upgrade(plan)} label={t('pages.pricing.table.cta.paid', { plan: names[plan] })} className="btn btn-primary" trackEvent="cta_click" trackLabel="pricing-size-it-dock" trackDest={plan} />
+        )}
+      </span>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { buyerStore } from './buyer';
+  import { keepFocusRoom } from './focus-room';
+  import { planUpgradeHref } from './plan-upgrade';
+  import {
+    audienceFor,
+    audienceFromHash,
+    elsewhereFor,
+    isExample,
+    SIZE_IT_FIELDS,
+    SIZE_KEY,
+    sizeItFit,
+    sizeItStart,
+    stopFraction,
+    stopIndex,
+    stopValue,
+    viewDefaults,
+    type Audience,
+    type AudienceView,
+    type SizeItCounts,
+    type SizeItField,
+    type SizeItModel,
+    type SizeItPlan,
+  } from './size-it';
+  import { reachOf } from './size-it-included';
+  import { sizeItWords, type SizeItResult, type SizeItText } from './size-it-words';
+
+  const root = document.querySelector<HTMLElement>('[data-size-it]');
+  const switchRow = root?.querySelector<HTMLElement>('[data-si-switch]');
+  const dock = document.querySelector<HTMLElement>('[data-si-dock]');
+  if (root && switchRow) {
+    const model = JSON.parse(root.dataset.model ?? '{}') as SizeItModel;
+    const text = JSON.parse(root.dataset.text ?? '{}') as SizeItText;
+    const lang = root.dataset.lang ?? 'en';
+    const words = sizeItWords(model, text, lang);
+    const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const each = <T,>(of: (field: SizeItField) => T) =>
+      Object.fromEntries(SIZE_IT_FIELDS.map((field) => [field, of(field)])) as Record<SizeItField, T>;
+    const ranges = each((field) => q<HTMLInputElement>(`[data-si-range="${field}"]`));
+    const values = each((field) => q(`[data-si-value="${field}"]`));
+    const tracks = each((field) => q(`[data-si-track="${field}"]`));
+    const stretches = each((field) => q(`[data-si-included="${field}"]`));
+    const tabs = [...switchRow.querySelectorAll<HTMLButtonElement>('[data-si-tab]')];
+    const planEl = q('[data-si-plan]');
+    const coversEl = q('[data-si-covers]');
+    const coversLine = q('[data-si-covers-line]');
+    const priceEl = q('[data-si-price]');
+    const beforeEl = q('[data-si-price-before]');
+    const afterEl = q('[data-si-price-after]');
+    const quotedEl = q('[data-si-quoted]');
+    const subEl = q('[data-si-sub]');
+    const mathTip = q('[data-si-math-tip]');
+    const resultEl = q('.si-result');
+    const includedEl = q('[data-si-included-line]');
+    const keyEl = q('[data-si-key]');
+    const orFree = q('[data-si-or-free]');
+    const freeEl = q('[data-si-free-text]');
+    const footEl = q('.si-foot');
+    const elsewhereEl = q('[data-si-elsewhere]');
+    const elsewhereText = q('[data-si-elsewhere-text]');
+    const elsewhereShow = q('[data-si-elsewhere-show]');
+    const live = q('[data-si-live]');
+    const switchedLine = q('[data-si-switched]');
+    const dockPlan = dock?.querySelector<HTMLElement>('[data-si-dock-plan]');
+    const dockPrice = dock?.querySelector<HTMLElement>('[data-si-dock-price]');
+
+    const counts: SizeItCounts = { ...model.defaults.you };
+    let view: AudienceView = 'you';
+    // Who buys, chosen above the table (PricingBuyerChoice.astro): every price here is what that buyer pays.
+    const buyer = buyerStore();
+    let matched: SizeItPlan = 'community';
+    // Whether the size is the visitor's: a slider moved, or it came from a link or an earlier visit. Until then a button
+    // sets its own defaults; after, it only changes which plans the table shows.
+    let own = false;
+    let moved = false;
+    let priceInView = true;
+    // Whether the live line has said that the figures are an example; again when they become one again.
+    let exampleSaid = false;
+
+    /**
+     * The thumb rests on the stop at or below the count, the track filled up to it and marked on to the furthest
+     * stop at the same price; the value and the value text say the count itself.
+     */
+    function showCounts(): void {
+      for (const field of SIZE_IT_FIELDS) {
+        const n = counts[field];
+        const index = stopIndex(model.stops[field], n);
+        ranges[field].value = String(index);
+        const reach = reachOf(model, counts, field)?.stop ?? index;
+        tracks[field].style.setProperty('--si-fill', String(stopFraction(model.stops[field], index)));
+        tracks[field].style.setProperty('--si-reach', String(stopFraction(model.stops[field], reach)));
+        // At the last stop the band runs to the track's end, not only to where the thumb would rest.
+        tracks[field].classList.toggle('si-to-end', reach === model.stops[field].length - 1);
+        stretches[field].hidden = reach === index;
+        ranges[field].setAttribute('aria-valuetext', words.valueText(field, n));
+        values[field].textContent = words.shownValue(field, n);
+      }
+    }
+
+    const showDock = () => {
+      // Whenever the price line is off the screen, above or below, though the block's other lines be on it.
+      if (dock) dock.hidden = priceInView;
+    };
+
+    /**
+     * Shows a button's plans. `address` writes the button into the address (#you, #teams, #all); the opening view does
+     * not, since a fragment in the address while the page is still loading makes the browser jump to it.
+     */
+    function setView(next: AudienceView, announce: boolean, address = true): void {
+      const changed = next !== view;
+      view = next;
+      tabs.forEach((tab) => {
+        const selected = tab.dataset.siTab === view;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+      // The address names the button (#you, #teams, #all) without a jump.
+      const hash = `#${view}`;
+      if (address && location.hash !== hash && (location.hash === '' || audienceFromHash(location.hash))) {
+        history.replaceState(history.state, '', `${location.pathname}${location.search}${hash}`);
+      }
+      if (changed && announce && next !== 'all') {
+        switchedLine.textContent = text.switched[next];
+      }
+    }
+
+    /** A line its state has nothing for is left out; the result's reserved height keeps the table where it is. */
+    const line = (el: HTMLElement, value: string) => {
+      el.textContent = value;
+      el.hidden = value === '';
+    };
+
+    /** The result for a size: words only, no event and no switch (the height probe paints with it too). */
+    function paint(size: SizeItCounts): SizeItResult {
+      const state = words.result(size, buyer.view());
+      planEl.textContent = state.name;
+      coversEl.textContent = state.covers;
+      coversLine.hidden = state.covers === '';
+      line(beforeEl, state.before);
+      line(priceEl, state.amount);
+      line(afterEl, state.after);
+      line(quotedEl, state.quoted);
+      line(subEl, state.sub);
+      mathTip.hidden = state.math === '';
+      mathTip.querySelector('[role="tooltip"]')!.textContent = state.math;
+      mathTip.querySelector('button')!.setAttribute('aria-label', state.covers);
+      includedEl.textContent = state.included;
+      keyEl.hidden = !state.marked;
+      freeEl.textContent = state.free;
+      orFree.hidden = state.free === '';
+      document
+        .querySelectorAll<HTMLElement>('[data-si-cta]')
+        .forEach((cta) => (cta.hidden = cta.dataset.siCta !== state.plan));
+      return state;
+    }
+
+    /**
+     * The result's height is its tallest state's: each plan at the size that makes its words longest, with the free
+     * option where it can show. Measured with the real words in the real width, then the current state is painted.
+     */
+    /** A slider's stops with the others small, for one person and for more than everyone's free Professional: every license count the stops can ask for. */
+    const small: SizeItCounts = { machines: 1, people: 1, size: 1, apps: 1 };
+    const walk = (field: 'machines' | 'apps') =>
+      [1, model.freeProEveryone + 1].flatMap((people) => model.stops[field].map((n) => ({ ...small, people, [field]: n })));
+    const PROBES: SizeItCounts[] = [...walk('machines'), ...walk('apps')];
+    function reserve(): void {
+      resultEl.style.minHeight = '';
+      let tallest = 0;
+      for (const size of PROBES) {
+        paint(size);
+        tallest = Math.max(tallest, resultEl.getBoundingClientRect().height);
+      }
+      resultEl.style.minHeight = `${Math.ceil(tallest)}px`;
+    }
+
+    /** Says that the shown view lacks the size's plan, and where it is. '' when it shows it. */
+    function showElsewhere(): string {
+      const other = elsewhereFor(model, view, counts);
+      elsewhereEl.hidden = other === null;
+      footEl.toggleAttribute('data-elsewhere', other !== null);
+      if (!other) return '';
+      elsewhereText.textContent = text.elsewhere[other].replace('{{plan}}', text.names[matched]);
+      elsewhereShow.textContent = text.elsewhere.show[other];
+      return `${elsewhereText.textContent} ${elsewhereShow.textContent}.`;
+    }
+
+    /** `follow`: a slider moved, so the switch goes with the size. A button the visitor pressed stays until then. */
+    function render(follow = false): void {
+      const fit = sizeItFit(model, counts);
+      matched = fit.plan;
+      // A size of the other audience switches it, and says so once. All plans shows every plan, so it stays.
+      if (follow && view !== 'all') {
+        const audience = audienceFor(model, counts);
+        if (audience !== view) setView(audience, true);
+      }
+      showElsewhere();
+      const state = paint(counts);
+      // The plan buttons ask the portal for this many licenses, yearly.
+      if (matched === 'professional' || matched === 'business') {
+        const href = planUpgradeHref(matched, fit.licenses);
+        document
+          .querySelectorAll<HTMLAnchorElement>(`[data-si-cta="${matched}"] a[href^="/account"]`)
+          .forEach((a) => a.setAttribute('href', href));
+      }
+      const example = isExample(model, counts, own);
+      root!.toggleAttribute('data-example', example);
+      live.textContent = example && !exampleSaid ? `${text.example}. ${state.spoken}` : state.spoken;
+      exampleSaid = example;
+      if (dockPlan) dockPlan.textContent = state.name;
+      if (dockPrice) dockPrice.textContent = state.dock;
+      showDock();
+      try {
+        // Only a size the visitor set here is remembered: opening the page or a link stores nothing.
+        if (moved) localStorage.setItem(SIZE_KEY, JSON.stringify(counts));
+      } catch {
+        /* storage unavailable: the size lasts the visit */
+      }
+      // Kept on the block too, for the scripts that run after this one (the table, the calculator, the final call).
+      // `audience` is null for All plans: the table shows all five.
+      const detail = { plan: matched, audience: view === 'all' ? null : view, licenses: fit.licenses, example, ...counts };
+      root!.dataset.matchDetail = JSON.stringify(detail);
+      document.dispatchEvent(new CustomEvent('size-it:match', { detail }));
+    }
+
+    function setCounts(next: SizeItCounts): void {
+      Object.assign(counts, next);
+      showCounts();
+      render();
+    }
+
+    // A slider stop is a count: "over 195" is 196.
+    for (const field of SIZE_IT_FIELDS) {
+      ranges[field].addEventListener('input', () => {
+        own = true;
+        moved = true;
+        counts[field] = stopValue(model.stops[field], Number(ranges[field].value));
+        showCounts();
+        render(true);
+      });
+    }
+
+    /**
+     * A button shows its plans. The sliders take its defaults only while the size is not the visitor's own; after that
+     * the button changes the table alone, and a note says where the size's plan is when the table lacks it.
+     */
+    function choose(next: AudienceView): void {
+      setView(next, false);
+      if (!own && next !== 'all' && audienceFor(model, counts) !== next) setCounts(viewDefaults(model, next));
+      else render();
+      switchedLine.textContent = showElsewhere();
+    }
+    elsewhereShow.addEventListener('click', () => {
+      const other = elsewhereFor(model, view, counts);
+      if (!other) return;
+      choose(other);
+      // The button is gone with its note: the tab it chose takes the focus.
+      tabs.find((tab) => tab.dataset.siTab === other)?.focus();
+    });
+    const viewOf = (tab: HTMLElement): AudienceView => audienceFromHash(`#${tab.dataset.siTab ?? ''}`) ?? 'you';
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => choose(viewOf(tab)));
+      // Arrow keys move along the tablist and select (automatic activation).
+      tab.addEventListener('keydown', (event) => {
+        const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+        const edge = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1;
+        if (!step && edge < 0) return;
+        event.preventDefault();
+        // Right to left, the arrows follow the row as it is drawn.
+        const dir = getComputedStyle(tab).direction === 'rtl' ? -step : step;
+        const target = tabs[edge >= 0 ? edge : (i + dir + tabs.length) % tabs.length];
+        target.focus();
+        choose(viewOf(target));
+      });
+    });
+
+    // Another buyer pays another price: the words are measured again.
+    buyer.subscribe(() => {
+      reserve();
+      render();
+    });
+
+    /** How much of the price line must show for the bar to stay away: half a line cannot be read. */
+    const PRICE_SEEN = 0.75;
+    /** Where the site header ends: the language question or a notice may stand above it. */
+    const navBottom = () =>
+      (document.getElementById('navigation') ?? document.querySelector('.nav'))?.getBoundingClientRect().bottom ?? 80;
+    if (dock && 'IntersectionObserver' in window) {
+      new IntersectionObserver(
+        (entries) => {
+          priceInView = (entries.at(-1)?.intersectionRatio ?? 1) >= PRICE_SEEN;
+          showDock();
+        },
+        // Under the site header is off the screen too.
+        { rootMargin: `-${Math.round(navBottom())}px 0px 0px`, threshold: PRICE_SEEN }
+      ).observe(q('.si-price'));
+    }
+    keepFocusRoom(dock, document.querySelector<HTMLElement>('[data-pt]'));
+
+    function scrollHere(): void {
+      const top = root!.getBoundingClientRect().top + window.scrollY - navBottom() - 16;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+    }
+
+    let storedSize: unknown = null;
+    try {
+      // The button was stored here until 2026-12-23; the address alone holds it now.
+      localStorage.removeItem('rediacc_pricing_audience');
+      storedSize = JSON.parse(localStorage.getItem(SIZE_KEY) ?? 'null');
+    } catch {
+      /* storage unavailable or not a size: the page opens at its defaults */
+    }
+    const start = sizeItStart(model, location.hash, location.search, storedSize);
+    own = start.own;
+    root.hidden = false;
+    setView(start.audience, false, false);
+    reserve();
+    setCounts(start.counts);
+    delete root.dataset.pending;
+    // A new width rewraps the words: measure again (the size stays).
+    let resizeTimer: number | undefined;
+    let lastWidth = resultEl.getBoundingClientRect().width;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        const width = resultEl.getBoundingClientRect().width;
+        if (width === lastWidth) return;
+        lastWidth = width;
+        reserve();
+        render();
+      }, 150);
+    });
+    // The web font can rewrap the words after the first paint.
+    void document.fonts?.ready.then(() => {
+      reserve();
+      render();
+    });
+    if (start.addressed) window.addEventListener('load', () => scrollHere(), { once: true });
+    // A link to #you, #teams or #all inside the page (or the back button) opens that button.
+    window.addEventListener('hashchange', () => {
+      const next = audienceFromHash(location.hash);
+      if (!next) return;
+      choose(next);
+      scrollHere();
+    });
+  }
+</script>

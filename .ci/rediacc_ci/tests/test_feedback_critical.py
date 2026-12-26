@@ -224,6 +224,80 @@ def test_e_controls():
     assert critical.evaluate(_item(), NOW, repro="reproduced", category="config") == []
 
 
+# ---- (f) -----------------------------------------------------------------------------------------
+
+
+def _ctx(**extra):
+    base = {
+        "source": "ai-context",
+        "kind": "feedback",
+        "commandPath": "ai-context/commands",
+        "errorCode": "commands",
+        "errorMessage": "repo up",
+        "reportCount": 3,
+        "category": "ctx-commands",
+    }
+    return _item(**{**base, **extra})
+
+
+def test_f_fires_on_three_ctx_commands_reports_citing_a_command():
+    (trigger,) = critical.evaluate(_ctx(), NOW)
+    assert trigger.code == "f"
+    assert trigger.default == "document the existing name, no rename"
+
+
+def test_f_control_two_reports_short_of_it_do_not_fire():
+    assert critical.evaluate(_ctx(reportCount=1), NOW) == []
+    assert critical.evaluate(_ctx(reportCount=2), NOW) == []
+
+
+def test_f_controls_other_categories_resolved_status_and_no_command_cite():
+    assert critical.evaluate(_ctx(category="ctx-docs"), NOW) == []
+    assert critical.evaluate(_ctx(status="fixed"), NOW) == []
+    assert critical.evaluate(_ctx(errorMessage="Backup Guide!"), NOW) == []
+    assert critical.evaluate(_ctx(errorMessage=""), NOW) == []
+
+
+def test_f_reads_the_category_of_the_classifier_outcome():
+    item = _ctx()
+    item["category"] = None
+    cls = classify.parse_reply(
+        json.dumps(
+            {
+                "meaningful": True,
+                "safe_to_reproduce": False,
+                "suspicious": False,
+                "category": "ctx-commands",
+                "core_path": False,
+                "summary": "a command text leaves out a step",
+            }
+        ),
+        source="ai-context",
+    )
+    outcome = classify.Outcome(item["fingerprint"], cls)
+    assert _codes(critical.evaluate(item, NOW, outcome=outcome)) == ["f"]
+
+
+def test_f_deferral_asks_rename_alias_or_document_and_the_worklist_accepts_it():
+    now = datetime.now(UTC)
+    (trigger,) = critical.evaluate(_ctx(), now)
+    text = critical.defer_text(trigger, now)
+    assert ": Rename, alias or document? WHY: " in text
+    assert "DEFAULT: document the existing name, no rename. NOT-BEFORE:" in text
+    assert _wl_core().DEFAULT_TOKEN.search(text)
+    argv = critical.defer_argv(trigger, "ab12cd34", "deadbeef", now)
+    assert argv[2:5] == ["--defer", "ab12cd34", "deadbeef"]
+    assert "notes ask about a command name" in critical.item_text(trigger, "ab12cd34")
+
+
+def test_other_deferrals_keep_the_generic_question():
+    now = datetime.now(UTC)
+    (trigger,) = critical.evaluate(_item(kind="docs"), now, repro="reproduced", category="docs")
+    assert ": act on the default? WHY: PLAN-rdc-feedback R8 routes" in critical.defer_text(
+        trigger, now
+    )
+
+
 # ---- not critical by itself ----------------------------------------------------------------------
 
 

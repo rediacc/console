@@ -168,6 +168,8 @@ def test_a_classified_file_that_disappears_is_a_finding(renet: pathlib.Path) -> 
         # cephpkg's pins, plans and embedded Ceph keys shape no image; only fingerprint.go is an input.
         "pkg/infra/cephpkg/cephpkg.go",
         "pkg/infra/cephpkg/keys/RPM-GPG-KEY-CentOS-SIG-Storage",
+        # sshexec's output capture only reports what a command printed; it does not shape what the bake runs.
+        "pkg/infra/sshexec/capture.go",
         "cmd/renet/main.go",
         "cmd/renet/repository_up.go",
         "cmd/renet/setup_command_test.go",
@@ -194,9 +196,13 @@ def test_touching_an_excluded_path_leaves_the_key_unchanged(renet: pathlib.Path,
         "cmd/renet/gpu_keys/CDF6BA43.pub",
         "cmd/renet/gpu_keys/1940C73E.pub",
         "cmd/renet/gpu_keys/3A8B5622.pub",
+        "cmd/renet/command_templates.go",
         "pkg/infra/pkgset/pkgset.go",
         "pkg/infra/opsconfig/images.go",
         "pkg/infra/image/one_shot_builder.go",
+        # the ssh/scp argv and deadlines and the remote path quoting the builder sends its commands through (review 855a7b7a.1)
+        "pkg/infra/sshexec/sshexec.go",
+        "pkg/infra/sshexec/remote.go",
         "pkg/config/paths.go",
         "pkg/embed/embed.go",
         "embed-assets.lock.json",
@@ -211,6 +217,23 @@ def test_control_touching_an_included_path_changes_the_key(renet: pathlib.Path, 
     else:
         _append(path, "\n// touched by test_infra_vm_bake_key\n" if rel.endswith(".go") else "\n")
     assert _key(renet) != before
+
+
+def test_the_command_templates_setup_renders_are_classified_and_hashed(
+    renet: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """setup_command.go renders aptMirrorSedFormat and the Docker key and repo templates from command_templates.go onto the baked disk; leaving the file unclassified is a finding, and hashing it moves the key."""
+    cmd_files = vbk.PACKAGES["cmd/renet"]
+    assert isinstance(cmd_files, dict)
+    assert cmd_files["command_templates.go"] == vbk.HASH
+    assert vbk.findings(renet) == []
+    # CONTROL: the same tree with the file unclassified reds, naming the symbol and the file.
+    unclassified = {k: v for k, v in cmd_files.items() if k != "command_templates.go"}
+    monkeypatch.setitem(vbk.PACKAGES, "cmd/renet", unclassified)
+    problems = vbk.findings(renet)
+    assert any("aptMirrorSedFormat" in p and "command_templates.go" in p for p in problems), (
+        problems
+    )
 
 
 def test_the_bake_driver_is_a_key_source() -> None:

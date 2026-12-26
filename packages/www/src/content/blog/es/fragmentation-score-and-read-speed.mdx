@@ -1,0 +1,81 @@
+---
+title: "Una puntuación de fragmentación alta no significa lecturas lentas. Lo medimos."
+description: "Los repositorios con mucha actividad y sus copias de larga vida muestran una puntuación de fragmentación alta en el informe de almacenamiento. En SSD no costó velocidad de lectura en nuestra prueba, y los forks siguen compartiendo espacio en disco."
+author: Rediacc
+publishedDate: 2026-05-25T00:00:00.000Z
+updatedDate: 2026-12-17
+category: guide
+tags:
+  - storage
+  - performance
+  - benchmarks
+  - monitoring
+featured: false
+language: es
+audience: "Equipos que ejecutan bases de datos y contenedores con mucha actividad en repositorios de Rediacc y leen el informe de almacenamiento"
+readerProblem: "El informe de almacenamiento marca los repositorios con muchas escrituras con una puntuación de fragmentación alta, y el instinto es hacer una limpieza que podría ralentizarlo todo o llenar el disco."
+benefit: "Los repositorios de larga vida y con muchas escrituras, y sus copias, siguen siendo rápidos en SSD, y el uso de disco se mantiene predecible porque nada reescribe los datos compartidos."
+proofSource:
+  - packages/www/src/content/blog/en/fragmentation-score-and-read-speed.mdx
+  - packages/www/src/content/docs/en/monitoring-storage.md
+sourceHash: "0081ccd51f3bb983"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+---
+
+> **En resumen.** Los equipos que ejecutan bases de datos en Rediacc ven una puntuación de fragmentación alta en sus repositorios más activos y se preguntan si las lecturas se están ralentizando y si deberían limpiarlo. En nuestra prueba sobre almacenamiento SSD, un repositorio con una puntuación 16 veces mayor leyó igual de rápido (149 MB/s frente a 143 MB/s) y respondió antes a las lecturas aleatorias pequeñas (719 frente a 957 microsegundos), así que la puntuación no requiere ninguna acción y los forks siguen compartiendo su espacio en disco.
+
+## El problema
+
+`rdc machine status --storage-health` muestra el tamaño de cada repositorio, cuánto de él es exclusivo y una puntuación de fragmentación. Las bases de datos y las cargas de contenedores escriben en trozos pequeños y aleatorios todo el día, así que sus repositorios muestran una puntuación alta, a menudo etiquetada como "high".
+
+El reflejo heredado de años de discos giratorios es desfragmentar. En una máquina llena de copias, ese reflejo tiene un coste: una limpieza que reescribe datos le daría a cada fork y a cada snapshot su propia copia privada de unos datos que ahora comparten. El uso de disco se dispararía y, en una máquina casi llena, la limpieza fallaría a medio camino.
+
+La pregunta de verdad es si la puntuación cuesta algo.
+
+## Qué cambia
+
+- **Sin penalización de lectura en SSD.** Una puntuación alta no ralentiza las lecturas de la aplicación en almacenamiento flash, así que los repositorios activos y de larga vida siguen siendo rápidos con el tiempo.
+- **El uso de disco se mantiene predecible.** Rediacc no incluye ningún comando de desfragmentación, así que nada reescribe los datos compartidos y los forks y snapshots siguen compartiendo espacio.
+- **Un número mejor que vigilar.** La columna Divergence muestra qué parte de un repositorio es exclusiva suya, que es el disco que una limpieza liberaría de verdad.
+
+La [guía de monitorización del almacenamiento](/es/docs/monitoring-storage) explica cada columna.
+
+## Cómo se ve
+
+```bash
+rdc machine status --storage-health
+```
+
+Lee las columnas en este orden:
+
+1. **Allocated** y **Unique**: lo que ocupa el repositorio en el pool y la parte que solo le pertenece a él.
+2. **Divergence**: la proporción exclusiva de este repositorio. Un fork recién creado está cerca del 0 % porque lo comparte casi todo con su padre. Un repositorio con muchas escrituras desde que se hizo el fork sube hacia el 100 %.
+3. **Frag**: informativa. Es alta con cargas de bases de datos y contenedores, y no predice la velocidad de lectura en SSD.
+
+Para limpiar, los bytes están donde la divergencia es alta. Borrar un repositorio con poca divergencia no libera casi nada, porque sus datos están compartidos.
+
+## Pruebas
+
+Medido en una máquina de producción en vivo. Dos repositorios en extremos opuestos de la escala, uno con una puntuación de fragmentación 16 veces mayor que el otro. Las lecturas fueron directas a disco, sin pasar por la caché.
+
+| Medida | Puntuación alta | Puntuación baja |
+|---|---|---|
+| Lectura secuencial | **149 MB/s** | 143 MB/s |
+| Latencia de lectura aleatoria de 4K | **719 µs** | 957 µs |
+| Lecturas aleatorias de 4K por segundo | **1390** | 1045 |
+| Recorrido en segundo plano del repositorio completo | 3,19 s | 0,74 s |
+
+El repositorio más fragmentado no fue más lento; las pequeñas diferencias se explican por el tamaño de los archivos y la caché. El único coste medible son unos segundos más de recorrido en segundo plano, que afectan a tareas como el informe de almacenamiento, no a la aplicación.
+
+La máquina era un servidor virtual sobre SSD en un host compartido, lo que fija el techo absoluto en unos 145 MB/s y 1000 lecturas por segundo para ambos repositorios.
+
+## Límites
+
+- **Solo almacenamiento flash.** El resultado vale para SSD. En discos giratorios, la fragmentación cuesta tiempo de búsqueda y la puntuación merece más peso.
+- **Una máquina, dos repositorios.** Otro hardware da otras cifras absolutas. El hallazgo es la comparación entre puntuación alta y baja.
+- **Los recorridos en segundo plano crecen con la puntuación.** Las tareas que recorren un repositorio entero, como el análisis de almacenamiento, tardan unos segundos más en los más fragmentados.
+- **Sin limpieza manual.** Un equipo que quiera una puntuación más baja no tiene ningún comando de Rediacc para ello, por diseño.
+
+## Siguiente paso
+
+Ejecuta `rdc machine status --storage-health` en una máquina y lee primero Divergence, con la [guía de monitorización del almacenamiento](/es/docs/monitoring-storage) abierta.

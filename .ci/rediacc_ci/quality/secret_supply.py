@@ -30,11 +30,11 @@ THE TWO HALVES, AND WHY THEY ARE ONE GATE.
 
 THE HALVES CHECK EACH OTHER, WHICH IS WHY THEY SHARE A FILE AND A GATE:
 
-  * `ci-shared` is false unless the vault map holds the name.
-  * `ci-shared-alias` is false unless `dotenv.aliases` names the store entry and
+  * `release` is false unless the vault map holds the name.
+  * `release-alias` is false unless `dotenv.aliases` names the store entry and
     the vault map holds THAT name.
   * `dev-shared` and `admin-bootstrap` are false if it does -- a value seeded
-    into `ci-shared` instead is a DEV credential in the PRODUCTION store, which
+    into `release` instead is a DEV credential in the PRODUCTION store, which
     is the exact confusion this box's plan line names ("Dev keys come from
     `dev-shared`, not from production"), so it reds rather than passing as done.
   * `dev.defaults.env` and `dev.local.env` are refused for any name the manifest
@@ -45,7 +45,7 @@ THE HALVES CHECK EACH OTHER, WHICH IS WHY THEY SHARE A FILE AND A GATE:
 So the dotenv table cannot be filled in with wishes, even though the file it describes is invisible to CI.
 
 WHAT IS RUNNABLE TODAY AND WHAT IS NOT, stated up front because the seeding is blocked and a gate that pretends otherwise is worse than no gate. The `dev-shared` project DOES NOT EXIST. Verified against the live vault on 2026-09-09: `bws` 2.1.0 has six verbs and no service-account verb, `bw` 2026.8.0 exposes only org item moves, and the organization holds exactly ONE project,
-`ci-shared`, with all 58 secrets. Only the web vault can create a project, so the seeding is `door:operator-only`.
+`release`, with all 58 secrets. Only the web vault can create a project, so the seeding is `door:operator-only`.
 
 THIS GATE DOES NOT WAIT FOR THAT. It is red-or-green today, on the tree as it is, because what it checks is the AGREEMENT between the recorded state and the derived state -- not the presence of the project. And it starts enforcing the seeded state with no edit to itself: a seeded name lands in `.ci/config/bws-secret-map.json` at the next refresh, leaves the derived residue, and its
 entry reds as RESOLVED with instructions to drain it. The blocked names are PRINTED BY NAME on every run, the way the landmark gate prints its two exempt pages, so the debt cannot go quiet while it waits.
@@ -63,7 +63,7 @@ of accumulating a table of names nobody has looked at since.
 
 NAMES ONLY, NEVER VALUES, and it is enforced by shape rather than by care: the only thing this module extracts from `.env` is the text to the LEFT of the first
 `=`. `.ci/lib/bws-env.sh:16-18` states the same rule for the fetch helper and the
-reason applies here with more force, because a gate's output is a log surface and this repository is public. The one opaque identifier this file does carry is the `ci-shared` project UUID, which `.ci/config/bws-secret-map.json` already holds in the clear; it is pinned so that a map regenerated against a DIFFERENT project reds instead of silently reshaping the residue.
+reason applies here with more force, because a gate's output is a log surface and this repository is public. The one opaque identifier this file does carry is the `release` project UUID, which `.ci/config/bws-secret-map.json` already holds in the clear; it is pinned so that a map regenerated against a DIFFERENT project reds instead of silently reshaping the residue.
 
 ANTI-VACUITY, and none of it is `n > 0` on a number that is supposed to fall.
 
@@ -107,6 +107,23 @@ WHAT THIS GATE DOES NOT CLAIM, so nobody reads more into a green than is there:
     instead of a silence.
 
 Exit 1 on any finding or refusal, 2 on a failed control.
+
+---- gate ----
+needs-not: submodules
+blocker: BLOCKER: `private/account/` appears in a message and in the local arm, which reads a gitignored file when present; the CI arm reads the workflow, and an absent submodule is the case that message names as expected.
+step: Secret supply
+needs: none
+lane: quality-static
+selftest: true
+why: a name the env manifest declares vault-supplied that no vault holds is a
+     credential whose supply is unstated, and nothing in this tree could name
+     that set. Only the FIRST line of this field survives the parser, so the
+     rest is for a human: the same file carries the truncation spec for
+     private/account/.env, one destination per assigned name, each destination
+     a claim checked against the vault map rather than a note. The dev-shared
+     and admin-bootstrap seedings are door:operator-only and every blocked name
+     is printed in full on every run
+---- end gate ----
 """
 
 from __future__ import annotations
@@ -128,6 +145,8 @@ from rediacc_ci.core import bws_env
 SPEC_REL = ".ci/config/secret-supply.json"
 MANIFEST_REL = ".ci/config/env-manifest.json"
 MAP_REL = ".ci/config/bws-secret-map.json"
+# The names OpenBao alone holds stand here (`classes.openbao_only`), and nowhere in the Bitwarden map.
+BAO_MAP_REL = ".ci/config/bao-secret-map.json"
 DOTENV_REL = "private/account/.env"
 
 # The shard whose definition is "supplied by the vault or by a GitHub secret". NOT called SECRET_SHARD: ruff's S105 reads any constant whose NAME contains `secret` and whose value is a string literal as a hardcoded password, and the right answer to a false positive is a better name rather than a per-line suppression this repo's lint gate refuses anyway. Same reason the fixture
@@ -146,7 +165,7 @@ BOOTSTRAP_KIND = "bootstrap-irreducible"
 #
 # True -> the name MUST be in the vault map False -> the name must NOT be in the vault map
 IN_VAULT = {
-    "ci-shared": True,
+    "release": True,
     "dev-shared": False,
     "admin-bootstrap": False,
     "dev.defaults.env": False,
@@ -157,7 +176,7 @@ IN_VAULT = {
 }
 
 # The destination whose store entry has ANOTHER name, recorded in `dotenv.aliases` (PLAN-account-env-to-bws T11, Q4: the `_DEV` keypair and the EU SES alias).
-ALIAS_DEST = "ci-shared-alias"
+ALIAS_DEST = "release-alias"
 
 # The only destination a bootstrap credential may take.
 BOOTSTRAP_DEST = "token-file"
@@ -182,6 +201,16 @@ class RefusalError(Exception):
 
 
 # --------------------------------------------------------------------------- pure helpers, exported so the controls can drive them without a filesystem ---------------------------------------------------------------------------
+
+
+def why_text(value: object) -> str:
+    """The stated reason of an entry or profile, as one stripped string.
+
+    A `why` is a string, or a list of strings when a long reason is wrapped one sentence run per element (the array form R18 asks of JSON prose). A list of blanks, or of non-strings (`[null]`), is as unreasoned as a blank string, so the string elements are joined before the emptiness test rather than the list's own repr being tested.
+    """
+    if isinstance(value, list):
+        return " ".join(part for part in value if isinstance(part, str)).strip()
+    return str(value or "").strip()
 
 
 def dotenv_names(text: str) -> set[str]:
@@ -265,7 +294,7 @@ def evaluate_residue(spec, residue: set[str], vault: set[str]) -> list[str]:
                 "A kind nobody defined is a classification nobody agreed to."
                 % (name, kind, ", ".join(sorted(kinds)))
             )
-        if not str(entry.get("why", "")).strip():
+        if not why_text(entry.get("why")):
             findings.append(
                 "NO REASON %s: every entry states why its supply is what it is. An "
                 "unreasoned classification is the shape a suppression takes when nobody "
@@ -383,15 +412,15 @@ def evaluate_dotenv(spec, vault: set[str], shard: set[str]) -> list[str]:
                 )
         if want is True and name not in vault:
             findings.append(
-                "FALSE DESTINATION %s -> ci-shared: %s does not hold that name, so the "
+                "FALSE DESTINATION %s -> release: %s does not hold that name, so the "
                 "claim that the value is already in the vault is false. Seed it, or give "
                 "it the destination it really has." % (name, MAP_REL)
             )
         if want is False and name in vault:
             findings.append(
                 "FALSE DESTINATION %s -> %s: %s already holds that name. If the seeding "
-                "landed, the destination is now `ci-shared` and this row must say so; if "
-                "a DEV value was seeded into `ci-shared`, that is the production store "
+                "landed, the destination is now `release` and this row must say so; if "
+                "a DEV value was seeded into `release`, that is the production store "
                 "and the value is in the wrong place." % (name, dest, MAP_REL)
             )
         if dest in PLAINTEXT_DESTS and name in shard:
@@ -432,7 +461,7 @@ def evaluate_consumers(spec, vault: set[str]) -> list[str]:
         if not isinstance(body, dict):
             findings.append("MALFORMED PROFILE %s: not an object." % profile)
             continue
-        if not str(body.get("why", "")).strip():
+        if not why_text(body.get("why")):
             findings.append(
                 "NO REASON PROFILE %s: every profile states which command runs under it "
                 "and why it needs what it binds." % profile
@@ -440,6 +469,12 @@ def evaluate_consumers(spec, vault: set[str]) -> list[str]:
         token = body.get("passes_token", False)
         if not isinstance(token, bool):
             findings.append("MALFORMED PROFILE %s: `passes_token` must be true or false." % profile)
+        token_file = body.get("token_file", "")
+        if not isinstance(token_file, str) or "/" in token_file or token_file.startswith("."):
+            findings.append(
+                "MALFORMED PROFILE %s: `token_file` must be a bare file name in the token directory."
+                % profile
+            )
         seen: dict[str, str] = {}
         total = 0
         for half in ("required", "optional"):
@@ -462,7 +497,9 @@ def evaluate_consumers(spec, vault: set[str]) -> list[str]:
                     continue
                 store, local = parsed
                 total += 1
-                if store not in vault:
+                # A profile with its own token_file reads another Bitwarden project (admin), which the release map cannot see; every OPTIONAL name of such a profile is exempt (today only CF_ROTATION_TOKEN is one), and its required ones still have to resolve until they leave release.
+                other_store = bool(body.get("token_file")) and half == "optional"
+                if store not in vault and not other_store:
                     findings.append(
                         "UNRESOLVED SPEC %s: %s -- %s does not hold %s, so `exec --profile %s` "
                         "would refuse or bind nothing." % (profile, line, MAP_REL, store, profile)
@@ -556,6 +593,15 @@ def read_spec(root: pathlib.Path):
     return spec
 
 
+def openbao_alone(root: pathlib.Path) -> set[str]:
+    """The names OpenBao alone holds, each with a path in its map. No map means none, so such a name then reads as unresolved, never as held."""
+    if not (root / BAO_MAP_REL).is_file():
+        return set()
+    doc = _load(root, BAO_MAP_REL)
+    placed = doc.get("secrets") or {}
+    return {n for n in (doc.get("classes") or {}).get("openbao_only") or [] if placed.get(n)}
+
+
 def run(root=None):
     """(findings, stats) for the real tree. Refuses rather than guessing."""
     root = pathlib.Path(root or paths.repo_root())
@@ -577,15 +623,15 @@ def run(root=None):
             "`%s` shard as unstated, and a refresh that produced an empty map is a "
             "broken refresh, not an empty vault." % (MAP_REL, STORE_SHARD)
         )
+    vault |= openbao_alone(root)
 
-    pinned = spec.get("ci_shared_project")
-    if pinned and vault_doc.get("project") != pinned:
+    pinned = spec.get("release_project")
+    mapped = (vault_doc.get("projects") or {}).get("release")
+    if pinned and mapped != pinned:
         raise RefusalError(
-            "%s was generated against project %r and %s pins %r. The residue is derived "
+            "%s maps `release` to project %r and %s pins %r. The residue is derived "
             "by subtracting that map; a map for a DIFFERENT project reshapes it for a "
-            "reason that has nothing to do with the tree. If a second project now exists, "
-            "the map has to say which secret came from which before this gate can "
-            "subtract it." % (MAP_REL, vault_doc.get("project"), SPEC_REL, pinned)
+            "reason that has nothing to do with the tree." % (MAP_REL, mapped, SPEC_REL, pinned)
         )
 
     residue = derive_residue(shard, vault)
@@ -726,9 +772,12 @@ _MANIFEST = {
         "harness": ["FIX_PLAIN"],
     }
 }
-_MAP = {"project": "fixture-project", "secrets": {"FIX_HELD": {}, "FIX_ALIAS_SRC": {}}}
+_MAP: dict[str, Any] = {
+    "projects": {"release": "fixture-project"},
+    "secrets": {"FIX_HELD": {}, "FIX_ALIAS_SRC": {}},
+}
 _SPEC: dict[str, Any] = {
-    "ci_shared_project": "fixture-project",
+    "release_project": "fixture-project",
     "bootstrap_names": ["FIX_UNSTATED"],
     "kinds": {
         "bootstrap-irreducible": "the one that cannot come from the store it opens",
@@ -766,13 +815,13 @@ _SPEC: dict[str, Any] = {
         "path": "private/account/.env",
         "destinations": {
             "token-file": "the bootstrap token's own file",
-            "ci-shared": "already in the vault",
-            "ci-shared-alias": "in the vault under another name",
+            "release": "already in the vault",
+            "release-alias": "in the vault under another name",
             "dev-shared": "blocked",
             "dev.defaults.env": "a committed plain file",
         },
         "names": {
-            "FIX_HELD": "ci-shared",
+            "FIX_HELD": "release",
             "FIX_PLAIN": "dev.defaults.env",
             "FIX_ROUTED_CRED": "dev-shared",
         },
@@ -923,11 +972,11 @@ def selftest() -> bool:
     # ---- destination claims are CHECKED, not believed ----------------------
     with tempfile.TemporaryDirectory() as tmp:
         lying = copy.deepcopy(_SPEC)
-        lying["dotenv"]["names"]["FIX_PLAIN"] = "ci-shared"
+        lying["dotenv"]["names"]["FIX_PLAIN"] = "release"
         root = _fixture(tmp, spec=lying)
         check(
-            "CONTROL: a `ci-shared` destination the vault does not hold reds",
-            any(f.startswith("FALSE DESTINATION FIX_PLAIN -> ci-shared") for f in _findings(root)),
+            "CONTROL: a `release` destination the vault does not hold reds",
+            any(f.startswith("FALSE DESTINATION FIX_PLAIN -> release") for f in _findings(root)),
         )
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -982,10 +1031,10 @@ def selftest() -> bool:
     # ---- aliases and consumer profiles are CHECKED, not believed ------------
     with tempfile.TemporaryDirectory() as tmp:
         aliased = copy.deepcopy(_SPEC)
-        aliased["dotenv"]["names"]["FIX_PLAIN"] = "ci-shared-alias"
+        aliased["dotenv"]["names"]["FIX_PLAIN"] = "release-alias"
         root = _fixture(tmp, spec=aliased)
         check(
-            "CONTROL: a `ci-shared-alias` row with no alias recorded reds",
+            "CONTROL: a `release-alias` row with no alias recorded reds",
             any(f.startswith("ALIAS OF NOTHING FIX_PLAIN") for f in _findings(root)),
         )
         aliased["dotenv"]["aliases"] = {"FIX_PLAIN": "FIX_NOT_IN_VAULT"}
@@ -1007,16 +1056,35 @@ def selftest() -> bool:
         stray["dotenv"]["aliases"] = {"FIX_HELD": "FIX_ALIAS_SRC"}
         root = _fixture(tmp + "/d", spec=stray)
         check(
-            "CONTROL: an alias for a row not routed `ci-shared-alias` reds",
+            "CONTROL: an alias for a row not routed `release-alias` reds",
             any(f.startswith("STRAY ALIAS FIX_HELD") for f in _findings(root)),
         )
 
+    fixture_file_name = (
+        "fix-profile-file"  # a file name under ~/.config/rediacc, never a credential
+    )
     with tempfile.TemporaryDirectory() as tmp:
         bad = copy.deepcopy(_SPEC)
         bad["consumers"]["fix-profile"]["required"].append("FIX_NOT_IN_VAULT > FIX_X")
         root = _fixture(tmp, spec=bad)
         check(
             "CONTROL: a profile spec naming a store entry the map lacks reds",
+            any(f.startswith("UNRESOLVED SPEC fix-profile") for f in _findings(root)),
+        )
+        own = copy.deepcopy(_SPEC)
+        own["consumers"]["fix-profile"].update(token_file=fixture_file_name)
+        own["consumers"]["fix-profile"]["optional"].append("FIX_OTHER_PROJECT")
+        root = _fixture(tmp + "/t1", spec=own)
+        check(
+            "ANTI-SILENCER: an optional name of a token_file profile (another project) is not judged by the release map",
+            not any(f.startswith("UNRESOLVED SPEC fix-profile") for f in _findings(root)),
+        )
+        own = copy.deepcopy(_SPEC)
+        own["consumers"]["fix-profile"].update(token_file=fixture_file_name)
+        own["consumers"]["fix-profile"]["required"].append("FIX_NOT_IN_VAULT > FIX_X")
+        root = _fixture(tmp + "/t2", spec=own)
+        check(
+            "CONTROL: a required name of a token_file profile the map lacks still reds",
             any(f.startswith("UNRESOLVED SPEC fix-profile") for f in _findings(root)),
         )
         bad = copy.deepcopy(_SPEC)
@@ -1032,6 +1100,20 @@ def selftest() -> bool:
         check(
             "CONTROL: a profile with no reason reds",
             any(f.startswith("NO REASON PROFILE fix-profile") for f in _findings(root)),
+        )
+        bad = copy.deepcopy(_SPEC)
+        bad["consumers"]["fix-profile"]["why"] = [" ", "", None]
+        root = _fixture(tmp + "/c2", spec=bad)
+        check(
+            "CONTROL: a profile whose wrapped reason is all blanks reds",
+            any(f.startswith("NO REASON PROFILE fix-profile") for f in _findings(root)),
+        )
+        good = copy.deepcopy(_SPEC)
+        good["consumers"]["fix-profile"]["why"] = ["the fixture's one", "consumer."]
+        root = _fixture(tmp + "/c3", spec=good)
+        check(
+            "CONTROL: a profile with a reason wrapped across elements is silent",
+            not any(f.startswith("NO REASON PROFILE fix-profile") for f in _findings(root)),
         )
         bad = copy.deepcopy(_SPEC)
         bad["consumers"]["fix-profile"]["optional"].append("FIX_HELD")
@@ -1165,6 +1247,20 @@ def selftest() -> bool:
             "CONTROL: an entry with a blank reason reds",
             any(f.startswith("NO REASON FIX_UNSTATED") for f in _findings(root)),
         )
+        bad = copy.deepcopy(_SPEC)
+        bad["residue"]["FIX_UNSTATED"]["why"] = [" ", None]
+        root = _fixture(tmp + "/e2", spec=bad)
+        check(
+            "CONTROL: an entry whose wrapped reason is blanks and a null reds",
+            any(f.startswith("NO REASON FIX_UNSTATED") for f in _findings(root)),
+        )
+        good = copy.deepcopy(_SPEC)
+        good["residue"]["FIX_UNSTATED"]["why"] = ["held back", "on purpose."]
+        root = _fixture(tmp + "/e3", spec=good)
+        check(
+            "CONTROL: an entry with a reason wrapped across elements is silent",
+            not any(f.startswith("NO REASON FIX_UNSTATED") for f in _findings(root)),
+        )
 
     # ---- anti-vacuity refusals ---------------------------------------------
     with tempfile.TemporaryDirectory() as tmp:
@@ -1211,7 +1307,7 @@ def selftest() -> bool:
 
     with tempfile.TemporaryDirectory() as tmp:
         moved = copy.deepcopy(_MAP)
-        moved["project"] = "some-other-project"
+        moved["projects"] = {"release": "some-other-project"}
         check(
             "REFUSAL: a map generated against a different project is a refusal",
             _refuses(_fixture(tmp, vault_map=moved)),
@@ -1258,4 +1354,7 @@ def selftest() -> bool:
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse("check_secret_supply.py", sys.argv[1:], switches=("--selftest",))
     raise SystemExit(main(sys.argv[1:]))

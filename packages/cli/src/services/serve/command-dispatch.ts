@@ -33,13 +33,15 @@
 
 import type { ContractCommand, ContractOption } from '@rediacc/shared/cli-contract';
 import { getCommand } from '@rediacc/shared/cli-contract';
-import type { JobOverlap } from '@rediacc/shared/cli-contract/wire';
+import type { CommandRequest, JobOverlap } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { Command } from 'commander';
 import { CommanderError } from 'commander';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import { createCli } from '../../cli.js';
 import { namedFailureOf } from '../../utils/errors.js';
+import { CONFIRM_CONTEXT, promptRefusal } from '../../utils/prompt-refusal.js';
+import { withExecutorPrincipal } from '../account/executor-principal.js';
 import { configService } from '../config/config-resources.js';
 import {
   type CommandRequestContext,
@@ -47,16 +49,27 @@ import {
   createRequestConfigScope,
   DispatchExit,
   joinStdout,
+  type RequestProof,
   runInRequestContext,
 } from '../core/request-context.js';
 import type { ExecuteResult, Executor, RenetEvent } from '../executor/types.js';
+import { type ForensicsTicket, withForensicsTicket } from '../forensics/client.js';
 import { RequestIdMinter, withInvocationMinter } from '../jobs/attach.js';
 import {
   currentRequestTelemetry,
   runWithRequestTelemetry,
-  type TelemetryCaller,
+  type TelemetryOrg,
 } from '../telemetry/request-telemetry.js';
 import { telemetryService } from '../telemetry/telemetry.js';
+import { missingMandatoryProblem, optionValueProblem } from './contract-values.js';
+import { stampedStep } from './request-timing.js';
+import { currentRunConfig } from './sliced-config.js';
+
+/** The source a Commander option reports when no flag, env or config set it. */
+const DEFAULT_OPTION_SOURCE = 'cli';
+
+/** The place a step runs when no table row names one. */
+const DEFAULT_STEP_PLACE = 'executor';
 
 /** A request the executor refuses before running anything. Answered as a 400. */
 export class CommandRejected extends Error {
@@ -78,6 +91,14 @@ export class CommandRejected extends Error {
 export interface PreparedCommand {
   entry: ContractCommand;
   argv: string[];
+  /**
+   * The secret channel: each secret placeholder token argv carries, mapped to its value. The value
+   * never sits on argv, so no argv reader (telemetry, the audit, a judge, an error that echoes the
+   * command) sees it; {@link resolveSecretsBeforeAction} hands it to the action after parsing.
+   */
+  secrets?: ReadonlyMap<string, string>;
+  /** What the route proved about the request. Set by the route after its own checks, never by prepareCommand. */
+  proof?: RequestProof;
 }
 
 export interface DispatchArgs {
@@ -108,11 +129,43 @@ export interface DispatchArgs {
    * none); a daemon omits it and runs against its enrolled config file.
    */
   config?: RdcConfig;
+  /** The organization the command runs for and what its owner allows, for the telemetry (telemetryOrgOf). */
+  telemetryOrg?: TelemetryOrg;
   /**
-   * Who asked, as the account server introspected the caller. Telemetry attributes
-   * the command's spans to this and not to the executor's own token.
+   * The single-use forensics read ticket of the request (PLAN-forensics-investigation D8): the
+   * forensics reads redeem it once and read as the approving owner's agent. Absent, those reads
+   * refuse, since the executor's own token carries no `forensics:read`.
    */
-  caller?: TelemetryCaller;
+  forensicsTicket?: ForensicsTicket;
+  /**
+   * The introspected caller's token id. A container-mode dispatch (the one that carries `config`) sends its licence calls to the executor routes on this principal's behalf (services/account/executor-principal.ts); absent, those calls fail named. So does a daemon where the server asks for it (`callerRoutes`).
+   */
+  principalTokenId?: string;
+  /** The dispatch runs in a daemon, which reaches the account server itself. */
+  daemon?: boolean;
+  /** The server of this daemon wants the caller named (SessionPrincipal.callerRoutes). */
+  callerRoutes?: boolean;
+  /** The caller is an AI agent (CommandRequest.agent, or a call over MCP). */
+  agent?: boolean;
+  /**
+   * Awaited before each machine call that is not a probe (PLAN-config-unlock-security Design E4):
+   * a run on a config slice hands its pending config change to the client here and waits until the
+   * client saved it, so the machine never acts on a change the config does not hold. A throw fails
+   * the command before the call.
+   */
+  beforeMachineCall?: () => Promise<void>;
+}
+
+/** What a dispatch needs to act for `principal`, from the executor that serves it. */
+export function callerOf(
+  mode: 'container' | 'daemon',
+  principal: { tokenId?: string; callerRoutes?: true }
+): Pick<DispatchArgs, 'principalTokenId' | 'daemon' | 'callerRoutes'> {
+  return {
+    ...(principal.tokenId ? { principalTokenId: principal.tokenId } : {}),
+    ...(mode === 'daemon' ? { daemon: true } : {}),
+    ...(principal.callerRoutes ? { callerRoutes: true } : {}),
+  };
 }
 
 export interface DispatchOutcome {
@@ -141,15 +194,15 @@ export interface DispatchOutcome {
    * the audit would otherwise record `undefined` for it.
    */
   machineName?: string;
-  /**
-   * Config changes the command made that were NOT persisted, because it ran
-   * against a request-scoped config. Zero on a daemon, whose writes land on disk.
-   */
-  unpersistedConfigWrites: number;
+  /** The params of the call `functionName` names, observed with it: the audit reads the repository identity out of them. */
+  functionParams?: Record<string, unknown>;
 }
 
 /** The error code of a refusal that carries none of its own: another job holds the scope. */
 const BUSY_ERROR_CODE = 'BUSY';
+
+/** The error code of a command refused at its question, because its caller had not confirmed it. */
+const UNCONFIRMED_ERROR_CODE = 'UNCONFIRMED';
 
 /**
  * Commands the executor will not run, however the policy is written.
@@ -169,13 +222,15 @@ const BUSY_ERROR_CODE = 'BUSY';
  *     CALLER's disk, so proxied it reads or writes the EXECUTOR's filesystem
  *     instead. `repo sync upload --local /root/.ssh/id_rsa` would exfiltrate the
  *     executor's own files.
- *   - LOCAL EFFECT / `other` and `config` plane (config ssh show, config show,
- *     self-update, the MCP server): acts on the executor's own process or returns
- *     its held config in plaintext. `config ssh show` would hand back the
- *     executor's SSH private key; `rdc update` would replace its running binary.
+ *   - LOCAL EFFECT / `other` and `config` plane (config ssh show, self-update,
+ *     the MCP server): acts on the executor's own process or returns its held
+ *     config in plaintext. `config ssh show` would hand back the executor's SSH
+ *     private key; `rdc update` would replace its running binary.
  *
- * Only the `machine` plane, non-interactive and not otherwise excluded, is left,
- * which is exactly what `proxyCapable` marks. Policy is a SEPARATE, later gate:
+ * What is left is the `machine` plane, non-interactive and not otherwise
+ * excluded, plus the config and `other` plane commands of EXECUTOR_SERVED
+ * (packages/shared/src/cli-contract/executor-served.ts), which act only on the
+ * request-scoped session config; that is exactly what `proxyCapable` marks. Policy is a SEPARATE, later gate:
  * a command can be proxyable and still denied by the org's rules. This one is not
  * about who may run it, but about whether it can be run remotely at all.
  *
@@ -198,12 +253,17 @@ function assertDispatchable(entry: ContractCommand): void {
  * An undeclared key is REFUSED rather than ignored. Ignoring it would let a
  * caller quietly believe an option took effect; and were it ever appended
  * blindly, it would be argv injection into the executor's own CLI. Nothing here
- * builds a flag the contract did not declare.
+ * builds a flag the contract did not declare. A mandatory option left out is
+ * refused too, before Commander would.
  */
-function buildFlags(entry: ContractCommand, params: Record<string, unknown>): string[] {
+function buildFlags(
+  entry: ContractCommand,
+  params: Record<string, unknown>,
+  secrets?: ReadonlyMap<string, string>
+): string[] {
   const byLong = new Map<string, ContractOption>(entry.options.map((o) => [o.long, o]));
 
-  return Object.entries(params).flatMap(([key, value]) => {
+  const flags = Object.entries(params).flatMap(([key, value]) => {
     const option = byLong.get(key);
     if (!option) {
       const declared = entry.options.map((o) => `--${o.long}`).join(', ') || '(none)';
@@ -212,8 +272,11 @@ function buildFlags(entry: ContractCommand, params: Record<string, unknown>): st
       );
     }
     if (value === undefined || value === null) return [];
-    return option.valueTaking ? valueFlag(option, value) : switchFlag(option, value);
+    return option.valueTaking ? valueFlag(option, value, secrets) : switchFlag(option, value);
   });
+  const missing = missingMandatoryProblem(entry, params);
+  if (missing !== undefined) throw new CommandRejected(missing);
+  return flags;
 }
 
 /** A switch is present or absent. "--flag false" is not a thing Commander understands. */
@@ -224,8 +287,15 @@ function switchFlag(option: ContractOption, value: unknown): string[] {
   return value ? [`--${option.long}`] : [];
 }
 
-/** A value-taking flag, repeated once per value when the option is variadic. */
-function valueFlag(option: ContractOption, value: unknown): string[] {
+/**
+ * A value-taking flag, repeated once per value when the option is variadic. Each value must be one
+ * of the option's `choices` and fit its `format` (contract-values.ts), as the CLI would require.
+ */
+function valueFlag(
+  option: ContractOption,
+  value: unknown,
+  secrets?: ReadonlyMap<string, string>
+): string[] {
   const values = Array.isArray(value) ? value : [value];
   if (!option.variadic && values.length > 1) {
     throw new CommandRejected(`--${option.long} takes a single value.`);
@@ -234,7 +304,18 @@ function valueFlag(option: ContractOption, value: unknown): string[] {
     if (typeof item === 'object') {
       throw new CommandRejected(`--${option.long} takes a text value.`);
     }
-    return [`--${option.long}`, String(item)];
+    const text = String(item);
+    // A secret token is checked by its value, and a refusal never quotes that value.
+    const secret = secrets?.get(text);
+    const problem = optionValueProblem(option, secret ?? text);
+    if (problem !== undefined) {
+      throw new CommandRejected(
+        secret === undefined
+          ? problem
+          : `--${option.long} does not take the secret value put into it.`
+      );
+    }
+    return [`--${option.long}`, text];
   });
 }
 
@@ -283,11 +364,12 @@ export function buildPositionals(
 /**
  * The argv a local `rdc` would have been given.
  *
- * `--output json` and `--yes` are forced, never taken from the caller: the
- * executor has no terminal, so it must never render a table and must never stop
- * at a confirmation prompt that nobody will ever answer. Both are root options,
- * so they lead, exactly as `rdc --output json --yes repo fork ...` does on a
- * laptop (the same shape services/../commands/mcp/executor.ts shells out with).
+ * `--output json` is forced, never taken from the caller: the executor has no
+ * terminal, so it must never render a table. `--yes` is there only for a
+ * confirmed command. Without it a command that asks before it acts is refused at
+ * its question (utils/prompt.ts), as a laptop run with no terminal is. Both are
+ * root options, so they lead, exactly as `rdc --output json --yes repo fork ...`
+ * does on a laptop.
  *
  * Positionals sit between the path and the flags, bare, so real Commander parses
  * them exactly as a laptop's shell would have handed them over.
@@ -295,16 +377,55 @@ export function buildPositionals(
 export function buildArgv(
   entry: ContractCommand,
   params: Record<string, unknown>,
-  positionals: Record<string, unknown> = {}
+  positionals: Record<string, unknown> = {},
+  secrets?: ReadonlyMap<string, string>,
+  confirmed = true
 ): string[] {
   return [
     '--output',
     'json',
-    '--yes',
+    ...(confirmed ? ['--yes'] : []),
     ...entry.path,
     ...buildPositionals(entry, positionals),
-    ...buildFlags(entry, params),
+    ...buildFlags(entry, params, secrets),
   ];
+}
+
+/**
+ * Hand the action each secret's value in place of its token, after Commander parsed the argv that
+ * holds only the token. The swap runs as the last preAction hook, so the root hook's telemetry has
+ * already read the token; the action's options, its processed arguments and its raw `args` carry
+ * the value. Only a whole option value or a whole argument equal to a token is replaced.
+ */
+export function resolveSecretsBeforeAction(
+  program: Command,
+  secrets: ReadonlyMap<string, string>
+): void {
+  const swap = (value: unknown): unknown => {
+    if (typeof value === 'string') return secrets.get(value) ?? value;
+    if (Array.isArray(value)) return value.map(swap);
+    return value;
+  };
+  const changed = (before: unknown, after: unknown): boolean =>
+    JSON.stringify(before) !== JSON.stringify(after);
+  program.hook('preAction', (_hooked, action) => {
+    for (let command: Command | null = action; command; command = command.parent) {
+      for (const option of command.options) {
+        const key = option.attributeName();
+        const value = command.getOptionValue(key);
+        const swapped = swap(value);
+        if (changed(value, swapped)) {
+          command.setOptionValueWithSource(
+            key,
+            swapped,
+            command.getOptionValueSource(key) ?? DEFAULT_OPTION_SOURCE
+          );
+        }
+      }
+    }
+    action.processedArgs = action.processedArgs.map(swap);
+    action.args = action.args.map((arg) => secrets.get(arg) ?? arg);
+  });
 }
 
 /**
@@ -356,37 +477,112 @@ function inertResult(durationMs: number): ExecuteResult {
 }
 
 /**
- * Run one command and return what it did.
+ * Check one request and turn it into argv.
  *
- * The ExecuteResult is the one the command's own machine work produced, so a
- * console sees exactly what the CLI would have shown. A command that touched no
- * machine (a config-plane read) still succeeds, with its answer in stdout.
+ * `confirmed` is false only where the request came from a caller who may not have
+ * confirmed (`/v1/command`, see {@link isConfirmed}). The AI and unattended paths
+ * confirm by their own approvals before they get here.
  */
 export function prepareCommand(
   pathKey: string,
   params: Record<string, unknown>,
-  positionals: Record<string, unknown> = {}
+  positionals: Record<string, unknown> = {},
+  secrets?: ReadonlyMap<string, string>,
+  confirmed = true
 ): PreparedCommand {
   const entry = getCommand(pathKey);
   if (!entry) {
     throw new CommandRejected(`There is no "rdc ${pathKey}" command.`);
   }
   assertDispatchable(entry);
-  return { entry, argv: buildArgv(entry, params, positionals) };
+  const argv = buildArgv(entry, params, positionals, secrets, confirmed);
+  return secrets && secrets.size > 0 ? { entry, argv, secrets } : { entry, argv };
+}
+
+/** Whether the caller of a `/v1/command` request confirmed it: by the request's own field, or by the command's `--yes`. */
+export function isConfirmed(request: Pick<CommandRequest, 'confirmed' | 'params'>): boolean {
+  return request.confirmed === true || request.params.yes === true;
+}
+
+/** The renet functions that make an image; their call params carry the new GUID (audit.ts MADE_GUID_PARAM). */
+const IMAGE_MAKING_FUNCTIONS: ReadonlySet<string> = new Set([
+  'repository_create',
+  'repository_fork',
+]);
+
+/** How a machine call ranks for the dispatch's record of what the command ran (see dispatchCommand). */
+const CALL_RANK = { none: 0, probe: 1, call: 2, image: 3 } as const;
+
+function callRankOf(options: { functionName: string; probe?: boolean }): number {
+  if (IMAGE_MAKING_FUNCTIONS.has(options.functionName)) return CALL_RANK.image;
+  return options.probe === true ? CALL_RANK.probe : CALL_RANK.call;
+}
+
+/**
+ * The account calls of a dispatch name its caller: always when it was handed a config (the container tier, and a daemon's
+ * unattended work and agent grants), and for a daemon's own config where its server asks for it. A caller without a token
+ * id is then refused by name; the executor's own token never stands in for them.
+ */
+function withCallerPrincipal<T>(args: DispatchArgs, fn: () => T): T {
+  if (!args.config && !(args.daemon && args.callerRoutes)) return fn();
+  const principal = {
+    tokenId: args.principalTokenId,
+    agent: args.agent === true,
+    ...(args.daemon ? { sealed: true } : {}),
+    ...(args.config ? {} : { unlistedIsOwn: true }),
+  };
+  return withExecutorPrincipal(principal, fn);
+}
+
+/** Where an executor-side step of a call spends its time; a step not named here is the executor's. */
+const CLI_STEP_PLACES: Readonly<Record<string, NonNullable<RenetEvent['place']>>> = {
+  ssh_connect: 'network',
+  renet_provision: 'network',
+  machine_verify: 'machine',
+  // The machine time of a renet run that streamed no step of its own (command-kind-session.ts).
+  renet_run: 'machine',
+};
+
+/**
+ * The executor-side steps of one machine call (config, SSH connect, provisioning, licence) as step
+ * events with their measured start and place, so a run's timing names them beside renet's steps
+ * (operator report 2026-12-01).
+ */
+export function cliStepEvents(result: Pick<ExecuteResult, 'cliSteps'>): RenetEvent[] {
+  return (result.cliSteps ?? []).flatMap((step) => {
+    if (typeof step.startedAtMs !== 'number') return [];
+    return [
+      {
+        type: 'step_done' as const,
+        name: step.name,
+        duration_ms: step.duration_ms,
+        started_at_ms: step.startedAtMs,
+        place: CLI_STEP_PLACES[step.name] ?? DEFAULT_STEP_PLACE,
+        ts: new Date(step.startedAtMs + step.duration_ms).toISOString(),
+      },
+    ];
+  });
 }
 
 export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutcome> {
   const { argv } = args.prepared;
   const started = Date.now();
+  // Every relayed step carries its start on this executor's clock, so the run's timing draws
+  // renet's steps and the executor's own on one axis.
+  const onEvent: DispatchArgs['onEvent'] = (event, line) => args.onEvent(stampedStep(event), line);
 
   // Per-dispatch config freshness: configService memoizes a ResourceState view per process, which in a long-lived serve process freezes the repository/machine world at first use while clients may rewrite the config between dispatches, the same staleness class the executor daemon hit (it built vaults from a boot snapshot). Reset both layers up front.
   configFileStorage.clearCache();
   configService.resetResourceView();
 
-  // The result of the LAST machine call the command made. A command can make several (fork then up); the caller cares about how the command as a whole ended, which is the final one, or a failure at any point.
+  // The result of the LAST machine call the command made. A command can make several (fork then up); the caller cares about how the command as a whole ended, which is the final one, or a failure at any point. A probe (a read the command makes for its own next step, ExecuteOptions.probe) never displaces a real call: the licence identity refresh after a fork runs a `license-scan` probe, and taking that as the command's result handed the caller a table of every repository licence on the machine in place of the fork's own result.
   let lastResult: ExecuteResult | undefined;
+  let lastResultFromProbe = false;
   let functionName: string | undefined;
   let machineName: string | undefined;
+  let functionParams: Record<string, unknown> | undefined;
+  // What the recorded call is, ranked: an image-making call outranks a plain call, which outranks a probe. A later call is recorded only when it ranks at least as high, so the audit names the fork, not the licence scan after it.
+  let recordedRank: number = CALL_RANK.none;
 
   // Every machine call a served command makes is one job, attached for the window the executor seam sets and handed back as a ticket when it outlives it: the executor cannot assume the client's connection outlives the work. `onJobStarted` fires once per job so the route can announce the job line. A client-supplied request id is the invocation id: each call of the command mints `<id>:<machine>:<seq>` from it, so a retried POST attaches to the jobs the first one started and a second call of the same command is its own job.
   const minter = args.requestId ? new RequestIdMinter(args.requestId) : undefined;
@@ -394,8 +590,15 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
   let refusedOverlaps: JobOverlap[] | undefined;
   const recordingExecutor: Executor = {
     async execute(options) {
-      functionName = options.functionName;
-      machineName = options.machineName;
+      // An image-making call (create, fork) is what the audit event traces an orphaned image back to, so a later call of the same command (fork then up) does not displace it. The event's success and exit code stay the command's own (a failing `up` after a good fork is a failed `repo fork`), and its `commandPath` names the command, so the function here says which image was made, not which call failed.
+      const rank = callRankOf(options);
+      if (rank >= recordedRank) {
+        functionName = options.functionName;
+        machineName = options.machineName;
+        functionParams = options.params;
+        recordedRank = rank;
+      }
+      if (args.beforeMachineCall && options.probe !== true) await args.beforeMachineCall();
       let result: ExecuteResult;
       try {
         result = await args.executor.execute({
@@ -417,7 +620,12 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
         if (held) refusedOverlaps = held;
         throw error;
       }
-      lastResult = result;
+      for (const step of cliStepEvents(result)) onEvent(step);
+      const probe = options.probe === true;
+      if (!probe || lastResult === undefined || lastResultFromProbe) {
+        lastResult = result;
+        lastResultFromProbe = probe;
+      }
       return result;
     },
   };
@@ -426,54 +634,104 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
     output: createOutputState(),
     stdout: [],
     stderr: [],
-    onEvent: args.onEvent,
+    onEvent,
     executor: recordingExecutor,
     ...(args.background ? { background: true } : {}),
-    ...(args.config ? { config: createRequestConfigScope(args.config) } : {}),
+    ...(args.principalTokenId ? { caller: args.principalTokenId } : {}),
+    ...(args.agent ? { agent: true } : {}),
+    ...(args.prepared.proof ? { proof: args.prepared.proof } : {}),
+    // The session store's newest document, not the snapshot the caller holds: a chat turn passes the config it loaded at the turn's start to every tool call, so a fork registered by one call was missing from the next call's `repo list` (bench-eu 2026-11-30).
+    ...(args.config ? { config: createRequestConfigScope(currentRunConfig(args.config)) } : {}),
   };
 
+  const parse = async () => {
+    const program = createCli();
+    harden(program, context.stderr);
+    if (args.prepared.secrets?.size) resolveSecretsBeforeAction(program, args.prepared.secrets);
+    try {
+      await program.parseAsync(argv, { from: 'user' });
+      return { failed: false as const };
+    } catch (error) {
+      endFailedCommandSpan(error, Date.now() - started);
+      return { failed: true as const, error };
+    }
+  };
+  const parseInContext = () => withCallerPrincipal(args, () => runInRequestContext(context, parse));
+  // The forensics reads of this dispatch see its ticket, or null so that they refuse.
   const outcome = await runWithRequestTelemetry(
-    args.caller,
+    args.telemetryOrg,
     () =>
       withInvocationMinter(minter, () =>
-        runInRequestContext(context, async () => {
-          const program = createCli();
-          harden(program, context.stderr);
-          try {
-            await program.parseAsync(argv, { from: 'user' });
-            return { failed: false as const };
-          } catch (error) {
-            endFailedCommandSpan(error, Date.now() - started);
-            return { failed: true as const, error };
-          }
-        })
+        withForensicsTicket(args.forensicsTicket ?? null, () => parseInContext())
       ),
     'command'
   );
 
   const { text: stdout, bytes: stdoutBytes } = joinStdout(context.stdout);
   const stderr = context.stderr.join('\n');
-  const unpersistedConfigWrites = context.config?.specWrites ?? 0;
   const common = {
     stdout,
     ...(stdoutBytes ? { stdoutBytes } : {}),
     stderr,
     functionName,
     machineName,
-    unpersistedConfigWrites,
+    ...(functionParams ? { functionParams } : {}),
   };
 
   if (!outcome.failed) {
     const result = lastResult ?? inertResult(Date.now() - started);
-    return { result: withRequestedExit(result, context.exitCode), ...common };
+    const settled = withUnsavedWrite(
+      withRequestedExit(result, context.exitCode),
+      context.config?.writeFailure
+    );
+    return { result: settled, ...common };
   }
 
-  const failure = toFailure(outcome.error, lastResult, Date.now() - started, stderr);
+  const failure = withWriteFailure(
+    toFailure(outcome.error, lastResult, Date.now() - started, stderr),
+    context.config?.writeFailure
+  );
   // A BUSY refusal is a structured result: the code, and the jobs that hold the scope with their attach commands.
   const refused = refusedOverlaps
     ? { ...failure, errorCode: failure.errorCode ?? BUSY_ERROR_CODE, overlaps: refusedOverlaps }
     : failure;
-  return { result: refused, ...common };
+  // The question travels with the refusal, so a client on a terminal can ask it.
+  const question = context.confirmQuestion;
+  const result =
+    question === undefined
+      ? refused
+      : {
+          ...refused,
+          error: promptRefusal(CONFIRM_CONTEXT),
+          errorCode: UNCONFIRMED_ERROR_CODE,
+          confirmQuestion: question,
+        };
+  return { result, ...common };
+}
+
+/**
+ * Name a failure after the config write the request scope refused
+ * (CONFIG_WRITE_UNAVAILABLE). The command's handleError flattened the thrown
+ * refusal into an exit, so its code survives only on the scope. A failed machine
+ * call keeps its own code: it is how the command as a whole ended.
+ */
+function withWriteFailure(failure: ExecuteResult, writeFailure: string | undefined): ExecuteResult {
+  if (!writeFailure || failure.errorCode) return failure;
+  return { ...failure, errorCode: writeFailure };
+}
+
+/**
+ * A command that caught the refused or failed config write and still exited 0
+ * did not save its change, so the served result fails with the write's code
+ * instead of reporting a success the config store never saw.
+ */
+export function withUnsavedWrite(
+  result: ExecuteResult,
+  writeFailure: string | undefined
+): ExecuteResult {
+  // A success that carries an errorCode of its own still did not save: the write refusal replaces it, because that is the code a caller must act on.
+  if (!writeFailure || !result.success) return result;
+  return { ...result, success: false, exitCode: result.exitCode || 1, errorCode: writeFailure };
 }
 
 /** The overlaps a refused start carried (JobOverlapRefusedError), or undefined for any other error. */

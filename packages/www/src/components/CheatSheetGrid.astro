@@ -141,7 +141,7 @@ const cards = splitIntoCards(await Astro.slots.render('default'));
       right: 0;
       height: 10px;
       line-height: 10px;
-      font-family: var(--cs-font, 'Inter', sans-serif);
+      font-family: var(--cs-font, var(--font-family));
       font-size: 7px;
       font-weight: 600;
       color: #0e7490;

@@ -47,6 +47,55 @@ export const ERROR_CODES = {
 } as const satisfies Record<ErrorCode, ErrorCode>;
 
 /**
+ * What the first login of `machine add` with a password answers with (services/machine/add-with-password.ts). The web
+ * console and the AI card tell the failures apart by these names, so a served command carries them on its result too.
+ */
+export type FirstLoginErrorCode =
+  | 'HOST_KEY_CHANGED'
+  | 'PASSWORD_REFUSED'
+  | 'PASSWORD_LOGIN_OFF'
+  | 'SECOND_FACTOR'
+  | 'PASSWORD_EXPIRED'
+  | 'KEY_NOT_ACCEPTED'
+  | 'UNREACHABLE';
+
+const FIRST_LOGIN_EXIT_CODES: Record<FirstLoginErrorCode, number> = {
+  HOST_KEY_CHANGED: EXIT_CODES.STATE_MISMATCH,
+  PASSWORD_REFUSED: EXIT_CODES.PERMISSION_DENIED,
+  PASSWORD_LOGIN_OFF: EXIT_CODES.PERMISSION_DENIED,
+  SECOND_FACTOR: EXIT_CODES.PERMISSION_DENIED,
+  PASSWORD_EXPIRED: EXIT_CODES.PERMISSION_DENIED,
+  KEY_NOT_ACCEPTED: EXIT_CODES.PERMISSION_DENIED,
+  UNREACHABLE: EXIT_CODES.NETWORK_ERROR,
+};
+
+export const FIRST_LOGIN_ERROR_CODES: ReadonlySet<string> = new Set(
+  Object.keys(FIRST_LOGIN_EXIT_CODES)
+);
+
+/** The exit codes a caller may retry as is: the network, a rate limit, the API. */
+const RETRYABLE_EXIT_CODES: ReadonlySet<number> = new Set([
+  EXIT_CODES.NETWORK_ERROR,
+  EXIT_CODES.RATE_LIMITED,
+  EXIT_CODES.API_ERROR,
+]);
+
+export function isRetryableExitCode(exitCode: number): boolean {
+  return RETRYABLE_EXIT_CODES.has(exitCode);
+}
+
+/**
+ * The EXIT_CODES name of an exit code (`6` is `NETWORK_ERROR`), or `EXIT_<n>` for a
+ * code the CLI propagates without naming it (renet's 10 and 18, a remote command's own).
+ */
+export function exitCodeName(exitCode: number): string {
+  for (const [name, value] of Object.entries(EXIT_CODES)) {
+    if (value === exitCode && name !== 'SUCCESS') return name;
+  }
+  return `EXIT_${exitCode}`;
+}
+
+/**
  * Map an ERROR_CODES string to its process exit code (spec/03 §1). The sibling
  * of `httpStatusToExitCode` (types/index.ts): that one turns an HTTP status into
  * an exit code, this one turns a stable error-code name into one, so a thrown
@@ -73,6 +122,7 @@ export function errorToExitCode(code: string): number {
     [ERROR_CODES.INFRA_FAILED]: EXIT_CODES.INFRA_FAILED,
     [ERROR_CODES.BUSY]: EXIT_CODES.BUSY,
     [ERROR_CODES.DETACHED]: EXIT_CODES.DETACHED,
+    ...FIRST_LOGIN_EXIT_CODES,
   };
   return map[code] ?? EXIT_CODES.GENERAL_ERROR;
 }
@@ -111,4 +161,6 @@ export interface CliError {
   guidance?: string;
   /** Structured next-action hint, rendered in both JSON and TTY output. */
   next?: NextAction;
+  /** Facts a program needs to act on the failure; the JSON envelope carries them as its `data`. */
+  data?: Record<string, unknown>;
 }

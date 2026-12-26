@@ -8,6 +8,7 @@ Nothing here starts a real gateway: the gateway cases use a fake `run.sh` and a 
 from __future__ import annotations
 
 import gc
+import hashlib
 import http.cookiejar
 import http.server
 import io
@@ -15,6 +16,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import socket
 import stat
 import subprocess
@@ -26,6 +28,7 @@ import typing
 import pytest
 
 from rediacc_ci import paths
+from rediacc_ci.core import terms_notice
 from rediacc_ci.drills import lib, wire
 from rediacc_ci.tests import differential as diff
 from rediacc_ci.well_known import ACCOUNT_DEV_PORT
@@ -200,6 +203,60 @@ def test_the_scripted_run_matches_bash() -> None:
     assert _mask(b[2]) == _mask(p[2])
     assert "drill t FAILED" in p[1]
     assert "--- assertion 06 FAILED: a failing json assertion" in p[2]
+
+
+WRAPPED_STDERR = (
+    "Config server http://127.0.0.1:1 is unreachable; serving config\\n"
+    "from the offline cache. Changes cannot be saved until the server\\n"
+    "is reachable.\\n"
+)
+
+
+def test_stderr_needle_matches_prose_the_cli_hard_wrapped() -> None:
+    """The CLI wraps stderr prose to 80 columns when it is not a TTY, so a sentence can span lines (vm:check A2.2, 2026-12-03)."""
+    body = (
+        "d.run(['sh', '-c', 'printf %%s \"$W\" >&2'], env={'W': %r})\n"
+        "d.assert_stderr_contains('Changes cannot be saved until the server is reachable.', 'wrapped sentence')\n"
+        "d.assert_stderr_not_contains('Changes cannot be saved until the server is reachable.', 'not-contains fails')\n"
+        "d.assert_stderr_contains('absent sentence', 'missing needle fails')\n"
+    ) % WRAPPED_STDERR.replace("\\n", "\n")
+    code, out, err = _run_port(body)
+    assert code == 1
+    assert "FAIL" in out
+    assert "--- assertion 02 FAILED: not-contains fails" in err
+    assert "--- assertion 03 FAILED: missing needle fails" in err
+    assert "assertion 01 FAILED" not in err
+
+
+class _FixedStderr(lib.Drill):
+    def __init__(self, text: str) -> None:
+        self._text = text
+
+    def stderr_text(self) -> str:
+        return self._text
+
+
+@pytest.mark.parametrize(
+    ("needle", "stderr", "expected"),
+    [
+        (" ab", "xab", False),
+        (" ab", "x ab", True),
+        (" ab", "x\nab", True),
+        ("ab ", "abx", False),
+        ("ab ", "ab\nx", True),
+        (" ab", "ab", True),
+        ("a b", "a\nb", True),
+        ("ab", "xab", True),
+        (" ", "a\nb", True),
+        (" ", "ab", False),
+        ("\n", "a b", True),
+        ("", "ab", True),
+    ],
+)
+def test_stderr_needle_edge_whitespace_needs_a_boundary(
+    needle: str, stderr: str, expected: bool
+) -> None:
+    assert _FixedStderr(stderr)._stderr_has(needle) is expected
 
 
 @pytest.mark.parametrize(
@@ -580,6 +637,34 @@ def test_wait_started_names_a_gateway_that_exited(
     assert "bws-env: no token" in err
 
 
+def test_failed_gateway_start_keeps_the_logs_and_prints_the_stack_tails(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The work dir is deleted at teardown, and run.sh names the real cause only in `.account-logs/`: both survive the failure."""
+    root = _fake_root(tmp_path, "#!/bin/bash\necho 'Astro failed to start on port 4802'\nexit 3\n")
+    (root / ".account-logs").mkdir()
+    (root / ".account-logs/astro.log").write_text(
+        "noise\nHeading structure diverges: ASTRO-CAUSE\n"
+    )
+    monkeypatch.setenv("REDIACC_CI_ROOT", str(root))
+    drill = lib.Drill("t")
+    drill.init()
+    monkeypatch.setattr(drill, "note", lambda *_a: None)
+    monkeypatch.setattr(drill, "step", lambda *_a: None)
+    try:
+        with pytest.raises(lib.GatewayError):
+            drill.restart_gateway()
+    finally:
+        drill.teardown()
+    err = capsys.readouterr().err
+    assert "ASTRO-CAUSE" in err
+    kept = sorted((root / ".ci/cache/drills").glob("t-*/gateway.log"))
+    assert len(kept) == 1
+    assert "Astro failed to start" in kept[0].read_text()
+    assert "ASTRO-CAUSE" in (kept[0].parent / "astro.log").read_text()
+    assert str(kept[0].parent) in err
+
+
 # ---------------------------------------------------------------- offline shim
 
 
@@ -631,15 +716,18 @@ class _Account(http.server.BaseHTTPRequestHandler):
     refuse_accept: typing.ClassVar[bool] = False
     enrolled: typing.ClassVar[bool] = False
     refuse_enable: typing.ClassVar[bool] = False
+    totp_refusals: typing.ClassVar[int] = 0
     refuse_elevate: typing.ClassVar[bool] = False
+    logged_in: typing.ClassVar[bool] = False
+    elevated: typing.ClassVar[bool] = False
 
     def _body(self) -> str:
         length = int(self.headers.get("Content-Length") or 0)
         return self.rfile.read(length).decode() if length else ""
 
-    def _reply(self, payload: dict, cookie: str | None = None) -> None:
+    def _reply(self, payload: dict, cookie: str | None = None, status: int = 200) -> None:
         raw = json.dumps(payload).encode()
-        self.send_response(200)
+        self.send_response(status)
         if cookie:
             self.send_header("Set-Cookie", cookie)
         self.send_header("Content-Length", str(len(raw)))
@@ -653,8 +741,10 @@ class _Account(http.server.BaseHTTPRequestHandler):
             if self.twofa:
                 self._reply({"challengeToken": "chal"})
             else:
+                type(self).logged_in = True
                 self._reply({"user": {"id": "u1"}}, "session=abc; Path=/")
         elif self.path.endswith("/auth/2fa/verify"):
+            type(self).logged_in = True
             self._reply({"user": {"id": "u1"}}, "session=abc; Path=/")
         elif self.path.endswith("/portal/terms/accept"):
             if self.refuse_accept:
@@ -663,6 +753,9 @@ class _Account(http.server.BaseHTTPRequestHandler):
                 type(self).terms_accepted = True
                 self._reply({"accepted": True, "version": "2026-01-01"})
         elif self.path.endswith("/test/elevate"):
+            # Elevation is per session: it lands only on sessions that already exist.
+            if self.logged_in and not self.refuse_elevate:
+                type(self).elevated = True
             self._reply({"error": "User not found"} if self.refuse_elevate else {"elevated": True})
         elif self.path.endswith("/auth/2fa/setup"):
             self._reply({"secret": "JBSWY3DPEHPK3PXP", "uri": "otpauth://x"})
@@ -685,7 +778,14 @@ class _Account(http.server.BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         self.seen.append(("GET", self.path, self.headers.get("Cookie") or ""))
         if "totp-code" in self.path:
-            self._reply({"code": "123456"})
+            if type(self).totp_refusals > 0:
+                type(self).totp_refusals -= 1
+                self._reply(
+                    {"error": "No unspent TOTP step left in this window; wait for the next"},
+                    status=429,
+                )
+            else:
+                self._reply({"code": "123456"})
         elif self.path.endswith("/auth/2fa/status"):
             self._reply({"enabled": self.enrolled or self.twofa})
         elif self.path.endswith("/portal/terms"):
@@ -693,7 +793,11 @@ class _Account(http.server.BaseHTTPRequestHandler):
                 self._reply({"satisfied": True})
             else:
                 self._reply(
-                    {"satisfied": False, "current": {"version": "2026-01-01", "sha256": "a" * 64}}
+                    {
+                        "satisfied": False,
+                        "current": {"version": "2026-01-01", "sha256": "a" * 64},
+                        "consentVariant": "US",
+                    }
                 )
         elif self.path.endswith("/portal/subscription"):
             if not self.terms_accepted:
@@ -705,7 +809,10 @@ class _Account(http.server.BaseHTTPRequestHandler):
 
     def do_PUT(self) -> None:
         self.seen.append(("PUT", self.path, self._body()))
-        self._reply({"ok": True})
+        if "/admin/" in self.path and not self.elevated:
+            self._reply({"error": "elevation required"}, status=403)
+        else:
+            self._reply({"ok": True})
 
     def log_message(self, *_args: object) -> None:
         return
@@ -717,9 +824,12 @@ def account(
 ) -> typing.Iterator[tuple[lib.Drill, http.cookiejar.CookieJar]]:
     _Account.seen = []
     _Account.twofa = False
+    _Account.totp_refusals = 0
     _Account.enrolled = False
     _Account.refuse_enable = False
     _Account.refuse_elevate = False
+    _Account.logged_in = False
+    _Account.elevated = False
     _Account.terms_accepted = True
     _Account.refuse_accept = False
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Account)
@@ -728,6 +838,9 @@ def account(
         "gateway_port=%d\nstarted=1\n" % server.server_address[1]
     )
     monkeypatch.setenv("REDIACC_CI_ROOT", str(tmp_path))
+    consent = tmp_path.joinpath(*terms_notice.CONSENT_REL)
+    consent.parent.mkdir(parents=True)
+    shutil.copy(ROOT.joinpath(*terms_notice.CONSENT_REL), consent)
     drill = lib.Drill("t")
     jar = http.cookiejar.MozillaCookieJar(str(tmp_path / "jar.txt"))
     yield drill, jar
@@ -762,6 +875,46 @@ def test_the_headless_login_chain_completes_a_two_factor_challenge(
     assert json.loads(verify) == {"challengeToken": "chal", "code": "123456"}
 
 
+def test_a_spent_totp_window_waits_for_the_next_step_instead_of_failing(
+    account: tuple[lib.Drill, http.cookiejar.CookieJar],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The seam answers 429 once a window's two steps are spent (a third login inside 30 s): the drill waits for the next window and asks again."""
+    drill, jar = account
+    _Account.twofa = True
+    _Account.totp_refusals = 1
+    sleeps: list[float] = []
+    monkeypatch.setattr(lib.time, "sleep", sleeps.append)
+    assert drill.account_session("a@b.c", "pw", jar)
+    assert len(sleeps) == 1
+    assert 0 < sleeps[0] <= 31
+    verify = next(body for _m, path, body in _Account.seen if path.endswith("/auth/2fa/verify"))
+    assert json.loads(verify)["code"] == "123456"
+
+
+def test_a_totp_seam_that_never_answers_still_fails_by_name(
+    account: tuple[lib.Drill, http.cookiejar.CookieJar],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    drill, jar = account
+    _Account.twofa = True
+    _Account.totp_refusals = 99
+    monkeypatch.setattr(lib.time, "sleep", lambda _s: None)
+    assert not drill.account_session("a@b.c", "pw", jar)
+
+
+def test_an_aborted_drill_still_prints_a_summary_with_the_reason(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    drill = lib.Drill("t")
+    assert drill.abort("login failed for x") == 1
+    out = capsys.readouterr().out
+    assert "drill t summary" in out
+    assert "FAIL" in out
+    assert "login failed for x" in out
+    assert "drill t FAILED" in out
+
+
 def _accept_calls() -> list[str]:
     return [body for _m, path, body in _Account.seen if path.endswith("/portal/terms/accept")]
 
@@ -773,7 +926,13 @@ def test_a_session_with_unaccepted_terms_accepts_once_then_reads_the_subscriptio
     _Account.terms_accepted = False
     assert drill.account_session("a@b.c", "pw", jar)
     assert [json.loads(b) for b in _accept_calls()] == [
-        {"version": "2026-01-01", "sha256": "a" * 64, "locale": "en", "method": "web-checkbox"}
+        {
+            "version": "2026-01-01",
+            "sha256": "a" * 64,
+            "locale": "en",
+            "method": "web-checkbox",
+            "shownNoticeSha256": terms_notice.shown_notice_sha256("US", "en", ROOT),
+        }
     ]
     assert drill.account_subscription_id(jar) == "sub-1"
 
@@ -871,6 +1030,7 @@ def test_the_dev_only_routes_and_the_admin_chain(
     drill.account_ensure_subscription("a@b.c", "PROFESSIONAL", 7)
     assert drill.account_admin_session("a@b.c", "pw", jar)
     drill.account_patch_subscription(jar, "sub-1", {"status": "suspended"})
+    assert _Account.elevated
     posted = [p.split("/v1")[1] for m, p, _b in _Account.seen if m == "POST"]
     assert posted[:3] == [
         "/test/ensure-login",
@@ -887,6 +1047,15 @@ def test_the_dev_only_routes_and_the_admin_chain(
         "/account/api/v1/admin/subscriptions/sub-1",
         '{"status": "suspended"}',
     ) in _Account.seen
+
+
+def test_a_patch_the_account_refuses_raises_with_its_status(
+    account: tuple[lib.Drill, http.cookiejar.CookieJar],
+) -> None:
+    drill, jar = account
+    assert drill.account_session("a@b.c", "pw", jar)
+    with pytest.raises(lib.GatewayError, match="403"):
+        drill.account_patch_subscription(jar, "sub-1", {"status": "suspended"})
 
 
 def test_common_args_match_the_bash_parser(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1033,17 +1202,18 @@ def test_purge_refuses_anything_but_a_lowercase_guid(bad: str) -> None:
         lib.purge_license_state_script([PURGE_A, bad])
 
 
-def test_a_gateway_running_before_the_restart_is_left_running_after_teardown(
+def test_teardown_stops_the_drills_gateway_even_when_it_replaced_a_running_one(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """2026-11-11: `drill backup` stopped a running dev gateway and killed its own at exit, so a later `vm:check --changed` found none."""
+    """2026-12-09: a healthy gateway found by `restart_gateway` made the teardown detach the drill's replacement, so every drill that restarted a running stack left a gateway on port 4900 for nobody."""
     drill, killed = _fake_gateway_drill(tmp_path, monkeypatch)
     monkeypatch.setattr(drill, "gateway_alive", lambda: True)
     monkeypatch.setattr(drill, "stop_worktree_stack", lambda: None)
     drill.restart_gateway()
     assert drill.gateway_preexisted
     drill.teardown()
-    assert killed == []
+    assert {pid for pid, _sig in killed} == {424242}
+    assert drill.gateway_proc is None
 
 
 def test_no_gateway_before_the_restart_means_teardown_kills_ours(
@@ -1154,3 +1324,122 @@ def test_a_backup_scope_mint_needs_a_jar_account_session_logged_in(
     del second
     gc.collect()
     assert len(drill.session_emails) == before - 1
+
+
+def test_a_fleet_probe_runs_in_a_config_home_of_its_own(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """vm:check A2.3 (2026-11-27): `rdc ops status` ran under the operator's default config, a remote config whose token could not be renewed here, and the license drill stopped at its preflight. The probe gets a config home under the work dir and no REDIACC_CONFIG; `cli_env` (the control) still carries both as the sandbox set them."""
+    monkeypatch.setenv("REDIACC_CONFIG", "rediacc")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "operator-home"))
+    drill = lib.Drill("t")
+    drill.work = tmp_path / "work"
+    drill.work.mkdir()
+    probe = drill.probe_env()
+    assert probe["XDG_CONFIG_HOME"] == str(drill.work / "probe-home")
+    assert (drill.work / "probe-home").is_dir()
+    assert "REDIACC_CONFIG" not in probe
+    control = drill.cli_env()
+    assert control["XDG_CONFIG_HOME"] == str(tmp_path / "operator-home")
+    assert control["REDIACC_CONFIG"] == "rediacc"
+
+
+def test_a_fleet_probe_before_init_is_refused() -> None:
+    """a38c35e9.1: the probe's config home lives under the work dir, so `probe_env` before `init` refuses instead of building a home under an unset path."""
+    drill = lib.Drill("t")
+    assert drill.work is None
+    with pytest.raises(RuntimeError, match="probe_env\\(\\) before init\\(\\)"):
+        drill.probe_env()
+
+
+def test_raw_read_marker_names_one_command() -> None:
+    """The REDIACC_DRILL_RAW_READ value the CLI's dedicated-wrapper guard accepts: the sha256 hex of the exact command (agent-guard.ts isNamedDrillRawRead)."""
+    cmd = "docker ps"
+    want = hashlib.sha256(cmd.encode()).hexdigest()
+    assert lib.raw_read_env(cmd) == {"REDIACC_DRILL_RAW_READ": want}
+    argv = [*lib.raw_read_argv(cmd), "./rdc.sh", "term", "connect", "m", "-c", cmd]
+    assert argv[:2] == ["env", "REDIACC_DRILL_RAW_READ=" + want]
+    assert lib.strip_raw_read(argv) == (True, argv[2:])
+    assert lib.strip_raw_read(argv[2:]) == (False, argv[2:])
+    with pytest.raises(ValueError, match="does not name"):
+        lib.strip_raw_read([*lib.raw_read_argv("docker logs x"), "./rdc.sh", "-c", cmd])
+
+
+_SIGNALLED_DRILL = """
+import sys, time
+sys.path.insert(0, %(ci)r)
+from rediacc_ci.drills import backup_onprem
+
+
+def run_all(self):
+    drill = self.d
+    drill.wait_gateway_started = lambda *_a: None
+    drill.restart_gateway()
+    print("READY", flush=True)
+    time.sleep(15)
+    return 0
+
+
+backup_onprem.OnPrem.run_all = run_all
+backup_onprem.backup_check_trigger.record_drill = lambda *_a, **_k: None
+sys.exit(backup_onprem.main([]))
+"""
+
+
+@pytest.mark.parametrize("sig", [signal.SIGTERM, signal.SIGHUP])
+def test_a_signalled_drill_stops_the_gateway_it_started_and_exits_128_plus_signal(
+    tmp_path: pathlib.Path, sig: int
+) -> None:
+    """Python skips `finally` on SIGTERM and SIGHUP, so a stopped backup drill left its gateway running; `exit_on_signals` makes the signal a normal exit."""
+    pidfile = tmp_path / "gateway.pid"
+    root = _fake_root(tmp_path, '#!/bin/bash\necho $$ >"%s"\nexec sleep 15\n' % pidfile)
+    drill_py = tmp_path / "drill.py"
+    drill_py.write_text(_SIGNALLED_DRILL % {"ci": str(ROOT / ".ci")})
+    proc = subprocess.Popen(
+        [sys.executable, str(drill_py)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        env={
+            "PATH": os.environ.get("PATH", ""),
+            "REDIACC_CI_ROOT": str(root),
+            "HOME": str(tmp_path),
+        },
+    )
+    try:
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            if line.strip() == "READY":
+                break
+        else:
+            pytest.fail("the drill never started its gateway")
+        for _ in range(100):
+            if pidfile.exists() and pidfile.read_text().strip():
+                break
+            time.sleep(0.1)
+        gateway = int(pidfile.read_text())
+        os.kill(gateway, 0)
+        proc.send_signal(sig)
+        proc.communicate(timeout=30)
+        rc = proc.returncode
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.communicate()
+    assert rc == 128 + sig
+    time.sleep(0.5)
+    with pytest.raises(ProcessLookupError):
+        os.kill(gateway, 0)
+
+
+def test_exit_on_signals_restores_the_previous_handlers() -> None:
+    before = {sig: signal.getsignal(sig) for sig in lib.STOP_SIGNALS}
+    with lib.exit_on_signals():
+        caught: list[int | str | None] = []
+        try:
+            os.kill(os.getpid(), signal.SIGTERM)
+            time.sleep(1)
+        except SystemExit as exc:
+            caught.append(exc.code)
+        assert caught == [128 + signal.SIGTERM]
+    assert {sig: signal.getsignal(sig) for sig in lib.STOP_SIGNALS} == before

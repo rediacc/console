@@ -4,9 +4,10 @@ import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
-import { assertCommandPolicy, CMD } from '../utils/command-policy.js';
-import { handleError, ValidationError } from '../utils/errors.js';
-import { executeRepoFunction } from '../utils/repo-executor.js';
+import { probeRepoMounted } from '../services/repo/repo-mount-check.js';
+import { ERROR_CODES } from '../types/errors.js';
+import { handleError, PreconditionValidationError, ValidationError } from '../utils/errors.js';
+import { executeRepoFunction, recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { assertMachineExists } from './_validate.js';
 import { type AutostartListOptions, handleAutostartList } from './repo-autostart-list.js';
@@ -71,6 +72,38 @@ async function executeMachineFunction(
 }
 
 /**
+ * `repo resize` is offline: renet refuses a mounted repo. Refuse it here first, with a structured STATE_MISMATCH and the
+ * command that unmounts it, instead of letting the job fail with a bare renet error. A failed probe passes (preflight
+ * never blocks on a flaky probe); renet's own refusal still backs it.
+ */
+export async function assertRepoUnmountedForResize(
+  ref: string,
+  repoKey: string,
+  machineName: string
+): Promise<void> {
+  const repoConfig = await configService.getRepository(repoKey);
+  if (!repoConfig) return;
+  const datastore = await recordedDatastoreMount(repoKey);
+  const mounted = await probeRepoMounted(repoConfig.repositoryGuid, machineName, {
+    ...(datastore !== undefined && { datastore }),
+  });
+  if (mounted !== true) return;
+  throw new PreconditionValidationError(
+    t('errors.repoResizeMounted', { repository: ref, machine: machineName }),
+    {
+      summary: t('errors.repoResizeMountedNext'),
+      options: [
+        {
+          description: t('errors.repoResizeMountedNext'),
+          run: `rdc repo down ${ref} --unmount`,
+        },
+      ],
+    },
+    ERROR_CODES.STATE_MISMATCH
+  );
+}
+
+/**
  * Register extended repo commands: fork, resize, expand, validate,
  * autostart, ownership, and template.
  */
@@ -98,7 +131,7 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
       ) => {
         try {
           const { repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
-          await assertCommandPolicy(CMD.REPO_RESIZE, repoKey);
+          await assertRepoUnmountedForResize(ref, repoKey, machineName);
           await executeRepoFunction(
             'repository_resize',
             repoKey,
@@ -145,7 +178,6 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
       ) => {
         try {
           const { repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
-          await assertCommandPolicy(CMD.REPO_EXPAND, repoKey);
           await executeRepoFunction(
             'repository_expand',
             repoKey,
@@ -201,7 +233,6 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
       ) => {
         try {
           const { repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
-          await assertCommandPolicy(CMD.REPO_ADMIN_VALIDATE, repoKey);
           await executeRepoFunction(
             'repository_validate',
             repoKey,
@@ -236,6 +267,7 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
   // the reason rather than silently doing nothing.
   autostart
     .command('enable')
+    .summary(t('commands.repo.admin.autostart.enable.descriptionShort'))
     .description(t('commands.repo.admin.autostart.enable.description'))
     .argument('[ref]', t('options.repoRef'))
     .option('--debug', t('options.debug'))
@@ -252,7 +284,6 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
         try {
           if (ref) {
             const { repoKey, machineName } = await resolveAutostartRef(ref);
-            await assertCommandPolicy(CMD.REPO_ADMIN_AUTOSTART_ENABLE, repoKey);
             await executeRepoFunction(
               'repository_autostart_enable',
               repoKey,
@@ -291,6 +322,7 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
 
   autostart
     .command('disable')
+    .summary(t('commands.repo.admin.autostart.disable.descriptionShort'))
     .description(t('commands.repo.admin.autostart.disable.description'))
     .argument('[ref]', t('options.repoRef'))
     .option('--debug', t('options.debug'))
@@ -307,7 +339,6 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
         try {
           if (ref) {
             const { repoKey, machineName } = await resolveAutostartRef(ref);
-            await assertCommandPolicy(CMD.REPO_ADMIN_AUTOSTART_DISABLE, repoKey);
             await executeRepoFunction(
               'repository_autostart_disable',
               repoKey,
@@ -346,6 +377,7 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
 
   autostart
     .command('list')
+    .summary(t('commands.repo.admin.autostart.list.descriptionShort'))
     .description(t('commands.repo.admin.autostart.list.description'))
     .requiredOption('-m, --machine <name>', t('commands.repo.machineOption'))
     .option('--debug', t('options.debug'))
@@ -385,7 +417,6 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
         try {
           const params = ownershipParams(options);
           const { repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
-          await assertCommandPolicy(CMD.REPO_ADMIN_OWNERSHIP, repoKey);
           // The dry run's answer is the list renet prints on stdout; without capturing it the list reached the terminal only under --debug.
           const listing = options.rootOwned === true && options.dryRun === true;
 
@@ -470,7 +501,6 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
         try {
           const templateName = options.template;
           const resolved = await resolveRepoRef(ref);
-          await assertCommandPolicy(CMD.REPO_ADMIN_TEMPLATE, resolved.repoKey);
 
           let tmplBase64: string;
 

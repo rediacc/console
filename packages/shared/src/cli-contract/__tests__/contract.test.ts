@@ -6,19 +6,27 @@
  * consumers (web console, proxy client, executor) rely on, and that its derived
  * fields are self-consistent.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { CLI_CONTRACT, CLI_CONTRACT_VERSION } from '../data/contract.generated.js';
 import { RESOURCE_DISCOVERY } from '../discovery.js';
-import { CONTRACT_LANGUAGES, translate } from '../i18n.js';
+import { EXECUTOR_SERVED } from '../executor-served.js';
 import {
   commandsByDomain,
   commandsForContext,
   getCommand,
   proxyCapableCommands,
 } from '../index.js';
-import { ContractStringsSchema, checkContractInvariants, parseCliContract } from '../validation.js';
+import {
+  ContractStringsSchema,
+  checkContractInvariants,
+  EXECUTOR_SERVED_COMMANDS,
+  parseCliContract,
+} from '../validation.js';
+
+/** Code-point order, so the comparison never depends on a locale. */
+const byCodePoint = (a: string, b: string): number => Number(a > b) - Number(a < b);
 
 /**
  * Read as an asset rather than imported: a static import of a 348KB JSON makes
@@ -95,17 +103,15 @@ describe('CLI contract', () => {
     expect(CLI_CONTRACT.version).toBe(CLI_CONTRACT_VERSION);
   });
 
-  it('ships a bundle for every declared language', () => {
-    expect([...CLI_CONTRACT.languages].sort((a, b) => Number(a > b) - Number(a < b))).toEqual(
-      [...CONTRACT_LANGUAGES].sort((a, b) => Number(a > b) - Number(a < b))
-    );
+  it('is English only: one declared language and one text file', () => {
+    expect(CLI_CONTRACT.languages).toEqual(['en']);
+    expect(readdirSync(fileURLToPath(new URL('../data/i18n/', import.meta.url)))).toEqual([
+      'en.json',
+    ]);
 
-    for (const lang of CLI_CONTRACT.languages) {
-      const path = fileURLToPath(new URL(`../data/i18n/${lang}.json`, import.meta.url));
-      const bundle = JSON.parse(readFileSync(path, 'utf-8'));
-      expect(ContractStringsSchema.safeParse(bundle).success, `${lang} bundle`).toBe(true);
-      expect(Object.keys(bundle).length).toBeGreaterThan(0);
-    }
+    const en = readJson('../data/i18n/en.json') as Record<string, string>;
+    expect(ContractStringsSchema.safeParse(en).success).toBe(true);
+    expect(Object.keys(en).length).toBeGreaterThan(1000);
   });
 
   it('every descriptionKey resolves in the English bundle', () => {
@@ -115,18 +121,19 @@ describe('CLI contract', () => {
     expect(missingDescriptionKeys(en)).toEqual([]);
   });
 
-  it('falls back to the English label when a key is missing or null', () => {
-    expect(translate({}, null, 'Deploy a repository')).toBe('Deploy a repository');
-    expect(translate({}, 'commands.absent', 'Deploy a repository')).toBe('Deploy a repository');
-    expect(translate({ 'commands.x': 'Dagit' }, 'commands.x', 'Deploy')).toBe('Dagit');
-  });
-
-  it('proxyCapable implies a machine plane and a non-interactive command', () => {
+  it('proxyCapable implies a non-interactive command, and an off-machine one only through EXECUTOR_SERVED', () => {
     for (const cmd of CLI_CONTRACT.commands) {
-      if (cmd.proxyCapable) {
-        expect(cmd.plane, cmd.pathKey).toBe('machine');
-        expect(cmd.interactive, cmd.pathKey).toBe(false);
-      }
+      if (cmd.proxyCapable) expect(cmd.interactive, cmd.pathKey).toBe(false);
+    }
+    // PLAN-rmcp-local-mcp LM10 (D57): the 29 config and `other` plane commands of the surface table run on the executor against the session config. A command joins this set only through the EXECUTOR_SERVED table of the generator, so the count is a drift alarm, and none of them is a machine job. 29 -> 32: PLAN-forensics-investigation FI11 serves `incident status`, `repo flows` and `repo opens` with the single-use read ticket. 32 -> 46: the config-plane commands the console runs through the executor (`config set|clear`, `config field set|unset|list`, `backup strategy set|bind|unbind|remove`, `machine access set|remove`, `machine infra set`, `machine infra tls clear|status`), each pushed back through the config writeback. 46 -> 48: `advisory list` and `advisory show` (CL1), served read-only. 48 -> 49: `repo canary status` (PLAN-canary-on-clusters C7), served read-only like `repo replicate status`. 49 -> 50: `machine fingerprint`, which reads the host keys of the address in the request and nothing of the config.
+    const offMachine = CLI_CONTRACT.commands.filter((c) => c.proxyCapable && c.plane !== 'machine');
+    expect(offMachine).toHaveLength(50);
+    expect(offMachine.map((c) => c.pathKey).sort(byCodePoint)).toEqual(
+      [...EXECUTOR_SERVED_COMMANDS].sort(byCodePoint)
+    );
+    for (const cmd of offMachine) {
+      expect(cmd.detachable, cmd.pathKey).toBe(false);
+      expect(cmd.detachBlockedReason, cmd.pathKey).toMatch(/without --background/);
     }
 
     // A pinned count is a deliberate drift alarm: it fires when the proxy-capable
@@ -153,7 +160,7 @@ describe('CLI contract', () => {
     //
     // 89 -> 90: `rdc job wait` landed (PLAN-detached-jobs J5). It follows a machine job over SSH like the other `job *` verbs, which are proxy-capable and never detachable (they read the spool).
     //
-    // 90 -> 93: `repo permission grant`, `repo permission revoke` and `repo permission show` landed. Each runs a repository_permission_* renet function on the machine that holds the repository and is non-interactive, so all three are proxy-capable and detachable like `repo gpu grant`.
+    // 90 -> 93: `repo privilege grant`, `repo privilege revoke` and `repo privilege show` landed. Each runs a repository_permission_* renet function on the machine that holds the repository and is non-interactive, so all three are proxy-capable and detachable like `repo gpu grant`.
     //
     // 93 -> 94: `repo health` (PLAN-health-checks-local G3) runs repository_health on the machine that holds the repository, non-interactive, so proxy-capable and detachable like `repo status`.
     //
@@ -161,7 +168,19 @@ describe('CLI contract', () => {
     //
     // 96 -> 97: `rdc job dismiss` landed. It acknowledges a ticket in the machine's job spool over SSH like the other `job *` verbs, which are proxy-capable and never detachable.
     // 97 -> 96: `machine prune` judges --orphaned-repos and --prune-unknown against the caller's configs, so it is excluded from proxying.
-    expect(proxyCapableCommands().length).toBe(96);
+    //
+    // 96 -> 132: PLAN-rmcp-local-mcp LM10 (D57). Seven machine-plane commands left PROXY_EXCLUSIONS (`backup check`, `backup repair`, `backup toc-key sync`, `machine converge`, `machine prune`, `machine scan-keys`, `config reconcile`), because the executor holds the session config their reason named as the caller's, and 29 config and `other` plane commands joined through EXECUTOR_SERVED.
+    // 132 -> 133: `forensics level` (PLAN-forensics-investigation FI8) joined the machine plane as one forensics_level job.
+    // 133 -> 136: FI11 serves `incident status`, `repo flows` and `repo opens` through EXECUTOR_SERVED with the single-use forensics read ticket.
+    // 136 -> 138: `vscode expose` and `vscode unexpose` (PLAN-vscode-browser-exposure V3) run repository_vscode_expose and repository_vscode_unexpose on the machine that holds the repository, non-interactive, so proxy-capable.
+    // 138 -> 141: PLAN-ai-security-fixes-mobile CL1 (`advisory check`, `advisory list`, `advisory show`).
+    // 141 -> 155: the 14 config-plane commands that joined EXECUTOR_SERVED with the console fix of 2026-12-01.
+    // 155 -> 159: `repo freeze`, `repo thaw`, `repo route switch` and `repo route reset` (PLAN-ai-security-fixes-mobile RV1-RV4) run repository_freeze, repository_thaw, repository_route_switch and repository_route_reset on the machine that holds the repository, non-interactive, so proxy-capable.
+    // 159 -> 160: `stack propose` (PLAN-ai-security-fixes-mobile SL2) reads the repository's containers on its machine, non-interactive, so proxy-capable.
+    // 160 -> 161: `repo canary status` (PLAN-canary-on-clusters C7) joins EXECUTOR_SERVED, read-only against the session config.
+    // 161 -> 162: `machine fingerprint` joins EXECUTOR_SERVED, a read of one address.
+    // 162 -> 165: `repo exact-browse enable`, `disable` and `status` (PLAN-backup-toc-exact-opt-in X2) run the repository_exact_browse_* renet functions on the repository's machine, non-interactive once --yes answers, so proxy-capable.
+    expect(proxyCapableCommands().length).toBe(165);
   });
 
   it('every refusal carries a reason, and every proxyable command carries none', () => {
@@ -181,25 +200,25 @@ describe('CLI contract', () => {
       'repo sync upload',
       'repo sync download',
       'repo sync status',
-      'machine infra cert pull',
+      'machine infra tls pull',
       'cluster kubeconfig',
-      'machine scan-keys',
-      'config reconcile',
     ];
-    // Caller-held secrets: the executor would restart repo daemons with its own env secrets, not the caller's.
-    excluded.push('machine converge');
     // Rewrites the machine's authorized_keys, including the executor's own key's line: an executor never changes its own access (PLAN-ssh-key-source-ranges C1).
     excluded.push('machine access push');
+    // First contact takes a password typed at the caller's terminal and pins the host key into the caller's config (PLAN-machine-access-approvals MA15).
+    excluded.push('machine enrol');
     // Client-side rsync of the encrypted repo image to or from the operator's own disk (PLAN-backup-local-image C1).
     excluded.push('backup download', 'backup upload');
     // The operator's credential or token drives them: the listing key, the passphrase checks and the repair's account calls (PLAN-backup-integrity C3 to C5, S2).
-    excluded.push('backup check', 'backup churn', 'backup repair', 'backup toc-key sync');
+    excluded.push('backup churn');
     // `rdc server` finds the box through the caller's install record, drives child commands and prints the server's keys; `server install` is interactive (PLAN-enterprise-tenants C7).
-    excluded.push('server status', 'server upgrade', 'server backup', 'server licence');
+    excluded.push('server status', 'server upgrade', 'server backup', 'server cert apply');
     // Judged against every config the caller can read: an executor would judge against its own configs and could delete an image the caller's config names.
     excluded.push('repo admin orphan list', 'repo admin orphan delete');
-    // `machine prune --orphaned-repos` and `--prune-unknown` share that verdict, and the flags decide at runtime, so the whole verb is excluded.
-    excluded.push('machine prune');
+    // It gives a disk key of the caller's config to a disk, at the caller's terminal only.
+    excluded.push('repo admin orphan adopt');
+    // Reads a source tree on the caller's disk (--path) or the caller's own computer, and asks the caller's renet for the verdict.
+    excluded.push('repo import-check');
 
     for (const pathKey of excluded) {
       const cmd = getCommand(pathKey);
@@ -270,22 +289,25 @@ describe('CLI contract', () => {
       'datastore create --backend=local|rbd',
       'datastore fork --writes=local|ceph',
       'machine converge --policy=epoch|always',
-      // A4 .choices() sweep: machine list --sort, machine provider add --ssh-key-format, repo migrate/pull/push --strategy, and the three vscode --server-provider commands are the eight enums added this wave.
+      // A4 .choices() sweep: machine list --sort, provider add --ssh-key-format, repo migrate/pull/push --strategy, and the three vscode --server-provider commands are the eight enums added this wave.
       'machine list --sort=name|ip|user|port|datastore',
-      'machine provider add --ssh-key-format=inline_list|resource_id',
-      'ops down --backend=kvm|qemu',
-      'ops ssh --backend=kvm|qemu',
-      'ops status --backend=kvm|qemu',
-      'ops up --backend=kvm|qemu',
+      'ops down --backend=kvm|qemu|hyperv',
+      'ops ssh --backend=kvm|qemu|hyperv',
+      'ops status --backend=kvm|qemu|hyperv',
+      'ops up --backend=kvm|qemu|hyperv',
+      'provider add --ssh-key-format=inline_list|resource_id',
       'repo merge --resolve=ours|theirs',
       'repo migrate --strategy=auto|physical|shared',
       'repo policy set --auto-grow=true|false',
       'repo policy set --auto-trim=true|false',
+      'repo policy set --egress-shells=bound|exempt',
       'repo pull --strategy=auto|physical|shared',
       'repo push --strategy=auto|physical|shared',
+      'repo secret set --fork=none|placeholder|test-value',
       'repo secret set --mode=env|file',
       'serve --mode=daemon|container',
       'server bundle --arch=amd64|arm64',
+      'server install --ai-kv=f16|q8_0',
       'server install --licence=auto|free',
       'server install --tls=letsencrypt|cloudflare|byo',
       'vscode connect --server-provider=openvscode|code-server',
@@ -360,26 +382,34 @@ describe('CLI contract', () => {
   });
 
   it('pins the detachable set to the J0b machine-plane job audit', () => {
-    // agent/plans/PLAN-detached-jobs.md, "J0b machine-plane job audit": every proxyable machine-plane command runs as one machine job (section 14) except the rows whose form is `exempt`. The proxyable exempt rows are exactly these six, each with its reason in DETACH_EXCLUSIONS. A command added to the machine plane joins the detachable set by default, and this list changes with it, which is the point: the set is decided, never drifted into.
+    // agent/plans/PLAN-detached-jobs.md, "J0b machine-plane job audit": every proxyable machine-plane command runs as one machine job (section 14) except the rows whose form is `exempt`. The proxyable exempt rows are exactly these twelve, each with its reason in DETACH_EXCLUSIONS (`stack propose`, PLAN-ai-security-fixes-mobile SL2, runs two fixed listings per container from the operator side). A command added to the machine plane joins the detachable set by default, and this list changes with it, which is the point: the set is decided, never drifted into.
     const exceptions = CLI_CONTRACT.commands
-      .filter((c) => c.proxyCapable && c.domain !== 'job' && !c.detachable)
+      .filter((c) => c.proxyCapable && c.plane === 'machine' && c.domain !== 'job' && !c.detachable)
       .map((c) => c.pathKey)
       .sort((a, b) => a.localeCompare(b));
     expect(exceptions).toEqual([
+      'advisory check',
+      'backup check',
+      'backup repair',
+      'backup toc-key sync',
       'cluster destroy',
       'datastore list',
       'machine deprovision',
-      'machine infra cert push',
+      'machine infra tls push',
+      'machine scan-keys',
+      'stack propose',
       'vscode serve status',
       'vscode serve stop',
     ]);
     const detachable = CLI_CONTRACT.commands.filter((c) => c.detachable).map((c) => c.pathKey);
-    // 81 -> 82: `repo health` (one repository_health read job, its print a step).
-    // 82 -> 84: `repo repair` and `machine repair` (PLAN-health-checks-local X2, X4).
-    expect(detachable).toHaveLength(83);
-    // 84 -> 83: `machine prune` is not proxy-capable, so not detachable.
-    expect(getCommand('machine prune')?.proxyCapable).toBe(false);
-    expect(getCommand('machine prune')?.detachable).toBe(false);
+    // 81 -> 82: `repo health` (one repository_health read job, its print a step). 82 -> 84: `repo repair` and `machine repair` (PLAN-health-checks-local X2, X4). 84 -> 83: `machine prune` was not proxy-capable, so not detachable.
+    // 83 -> 86: LM10 (D57) made seven machine-plane commands of the surface table proxy-capable; `machine prune`, `machine converge` and `config reconcile` run as machine jobs, and the other four are section 24 exceptions above. 86 -> 87: `forensics level` (FI8), a CONVERTED single-call job of plans-repo.ts.
+    // 87 -> 89: `vscode expose` and `vscode unexpose` (PLAN-vscode-browser-exposure V3), CONVERTED single-call jobs of plans-repo.ts. 89 -> 90: `advisory check` (CL1), a detachable machine-plane probe.
+    // 90 -> 93: `repo freeze`, `repo thaw`, `repo route switch` and `repo route reset`, repo-exclusive single-call machine jobs of plans-repo.ts. `advisory check` is not detachable: its DETACH_EXCLUSIONS row (several renet calls across repositories) is listed above, so the earlier 89 -> 90 note for it was wrong.
+    // 93 -> 96: `repo exact-browse enable`, `disable` and `status` (X2), single-call machine jobs of plans-repo.ts.
+    expect(detachable).toHaveLength(96);
+    expect(getCommand('machine prune')?.proxyCapable).toBe(true);
+    expect(getCommand('machine prune')?.detachable).toBe(true);
     // The J0 covered verbs and the J0b converted rows a conversion box owns are all jobs; spot the four forms (single call, precondition fold, command-kind, multi-call).
     for (const pathKey of [
       'repo list',
@@ -399,9 +429,14 @@ describe('CLI contract', () => {
       fileURLToPath(new URL('../../../../cli/scripts/generate-cli-contract.ts', import.meta.url)),
       'utf-8'
     );
+    // The two exclusion tables live in the curation module the generator imports, so their keys are read from that file's text.
+    const curation = readFileSync(
+      fileURLToPath(new URL('../../../../cli/scripts/lib/contract-curation.ts', import.meta.url)),
+      'utf-8'
+    );
     const tableKeys = (name: string): Record<string, string> => {
       const block =
-        new RegExp(`const ${name}[^=]*=\\s*\\{([\\s\\S]*?)\\n\\};`).exec(source)?.[1] ?? '';
+        new RegExp(`const ${name}[^=]*=\\s*\\{([\\s\\S]*?)\\n\\};`).exec(curation)?.[1] ?? '';
       return Object.fromEntries(
         [...block.matchAll(/^ {2}'([^']+)':/gm)].map((m) => [m[1] as string, ''])
       );
@@ -411,24 +446,35 @@ describe('CLI contract', () => {
     const generatorStale = new Function(
       'PROXY_EXCLUSIONS',
       'DETACH_EXCLUSIONS',
+      'EXECUTOR_SERVED',
       'livePathKeys',
       `return ${expression.replaceAll(' as const', '')};`
     ) as (
       proxy: Record<string, string>,
       detach: Record<string, string>,
+      served: Record<string, string>,
       live: Set<string>
     ) => Array<readonly [string, string]>;
     const proxy = tableKeys('PROXY_EXCLUSIONS');
     const detach = tableKeys('DETACH_EXCLUSIONS');
+    // EXECUTOR_SERVED lives in this package (executor-served.ts) and the curation module re-exports it.
+    expect(curation).toMatch(
+      /export \{ EXECUTOR_SERVED \} from '@rediacc\/shared\/cli-contract\/executor-served';/
+    );
+    const served = { ...EXECUTOR_SERVED };
     expect(Object.keys(proxy).length).toBeGreaterThan(0);
     expect(Object.keys(detach).length).toBeGreaterThan(0);
+    expect(Object.keys(served).length).toBeGreaterThan(0);
     const live = new Set(CLI_CONTRACT.commands.map((c) => c.pathKey));
-    expect(generatorStale(proxy, detach, live)).toEqual([]);
-    expect(generatorStale(proxy, { ...detach, 'repo no-such-verb': '' }, live)).toEqual([
+    expect(generatorStale(proxy, detach, served, live)).toEqual([]);
+    expect(generatorStale(proxy, { ...detach, 'repo no-such-verb': '' }, served, live)).toEqual([
       ['repo no-such-verb', 'DETACH_EXCLUSIONS'],
     ]);
-    expect(generatorStale({ ...proxy, 'repo no-such-proxy': '' }, detach, live)).toEqual([
+    expect(generatorStale({ ...proxy, 'repo no-such-proxy': '' }, detach, served, live)).toEqual([
       ['repo no-such-proxy', 'PROXY_EXCLUSIONS'],
+    ]);
+    expect(generatorStale(proxy, detach, { ...served, 'repo no-such-served': '' }, live)).toEqual([
+      ['repo no-such-served', 'EXECUTOR_SERVED'],
     ]);
   });
 
@@ -548,5 +594,29 @@ describe('CLI contract', () => {
     const set = getCommand('repo secret set');
     expect(set?.options.find((o) => o.long === 'value')?.sensitive).toBe(true);
     expect(set?.options.find((o) => o.long === 'key')?.sensitive).toBeUndefined();
+  });
+});
+
+describe('proxyCapable on a non-executor command', () => {
+  it('fails validation for a planted proxyCapable local-only command and passes the real contract', () => {
+    const local = CLI_CONTRACT.commands.find(
+      (c) => c.plane !== 'machine' && !c.proxyCapable && !EXECUTOR_SERVED_COMMANDS.has(c.pathKey)
+    );
+    if (!local) throw new Error('fixture: no non-executor off-machine command');
+    const planted = {
+      ...CLI_CONTRACT,
+      commands: [
+        {
+          ...local,
+          interactive: false,
+          proxyCapable: true,
+          proxyBlockedReason: undefined,
+        },
+      ],
+    };
+    expect(checkContractInvariants(planted)).toContain(
+      `${local.pathKey}: proxyCapable but plane is "${local.plane}" and the command is not executor-served`
+    );
+    expect(checkContractInvariants(CLI_CONTRACT)).toEqual([]);
   });
 });

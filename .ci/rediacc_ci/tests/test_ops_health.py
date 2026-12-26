@@ -258,6 +258,7 @@ class Combined(Fleet):
             "cf_usage_report": 0,
             "dmarc_reports": 0,
             "root_grants": 0,
+            "ci_run_presence": 0,
         }
         self.sub_rc.update(sub_rc or {})
 
@@ -292,6 +293,7 @@ def test_refresh_writes_cache_posts_ingest_and_runs_under_profiles(tmp_path):
     posted = sorted(b["source"] for m, u, h, b in web.calls if m == "POST")
     assert posted == [
         "local-cf-usage",
+        "local-ci-presence",
         "local-machine-m1",
         "local-portal-captcha",
         "local-root-grants",
@@ -305,6 +307,28 @@ def test_refresh_writes_cache_posts_ingest_and_runs_under_profiles(tmp_path):
     assert "--profile telemetry-probe" in " ".join(argv_by_mod["telemetry_delivery"])
     assert "--profile cf-usage-report" in " ".join(argv_by_mod["cf_usage_report"])
     assert "bws_env" not in " ".join(argv_by_mod["portal_captcha"])
+
+
+def test_ci_presence_runs_as_source_local_ci_presence_and_a_red_is_posted(tmp_path):
+    """PLAN-preprod-simulation M2: a PR head with no Console CI run is red under `local-ci-presence`, which the Worker's emergency class mails; a green twin posts green."""
+    for rc, want in ((1, "red"), (0, "green"), (2, "unknown")):
+        root = tmp_path / ("rc%d" % rc)
+        root.mkdir()
+        runner, web = Combined(sub_rc={"ci_run_presence": rc}), Web(status_doc())
+        _rc, doc = run_refresh(root, runner, web)
+        assert doc["checks"]["ci-presence"]["state"] == want
+        assert any("rediacc_ci.ops.ci_run_presence" in " ".join(a) for a, _e in runner.calls)
+        assert oh.sources_of("ci-presence", doc["checks"]["ci-presence"]).keys() == {
+            "local-ci-presence"
+        }
+    assert (
+        oh.ttl_s(oh.load_config(pathlib.Path(__file__).resolve().parents[3]), "ci-presence")
+        == 15 * 60
+    )
+    emergency = json.loads(
+        (pathlib.Path(__file__).resolve().parents[3] / ".ci/config/ops-health.json").read_text()
+    )["alert_classes"]["emergency"]
+    assert "local-ci-presence" in emergency
 
 
 def test_dmarc_runs_as_a_local_only_check_its_red_never_posted(tmp_path):
@@ -322,6 +346,7 @@ def test_dmarc_runs_as_a_local_only_check_its_red_never_posted(tmp_path):
     assert "local-dmarc" not in posted
     assert posted == [
         "local-cf-usage",
+        "local-ci-presence",
         "local-machine-m1",
         "local-portal-captcha",
         "local-root-grants",
@@ -442,6 +467,7 @@ def test_refresh_without_named_configs_posts_no_machine_verdict(tmp_path):
     posted = sorted(b["source"] for m, u, h, b in web.calls if m == "POST")
     assert posted == [
         "local-cf-usage",
+        "local-ci-presence",
         "local-portal-captcha",
         "local-root-grants",
         "local-telemetry",
@@ -467,7 +493,7 @@ def test_unchanged_state_appends_no_ledger_row(tmp_path):
     web = Web(status_doc())
     run_refresh(tmp_path, Combined(), web, force=True)
     first = len(ledger_rows(tmp_path))
-    assert first == 6  # first sight of each source
+    assert first == 7  # first sight of each source
     run_refresh(tmp_path, Combined(), web, force=True, now=NOW + datetime.timedelta(minutes=1))
     assert len(ledger_rows(tmp_path)) == first
 
@@ -490,7 +516,7 @@ def test_failed_ingest_is_recorded_and_does_not_fail_refresh(tmp_path):
     rc, doc = run_refresh(tmp_path, Combined(), web)
     assert rc == 0
     assert doc["ingest"]["posted"] == []
-    assert len(doc["ingest"]["errors"]) == 5
+    assert len(doc["ingest"]["errors"]) == 6
     assert "500" in doc["ingest"]["errors"][0]
 
 
@@ -521,7 +547,8 @@ def test_only_due_checks_run(tmp_path):
     run_refresh(tmp_path, Combined(), web)
     runner = Combined()
     run_refresh(tmp_path, runner, web, now=NOW + datetime.timedelta(minutes=20))
-    assert runner.calls == []  # machines 30 min, the rest longer
+    # machines 30 min, ci-presence 15 min, the rest longer: only the 15-minute presence read is due at 20 minutes.
+    assert [a for a, _e in runner.calls if "ci_run_presence" not in " ".join(a)] == []
     runner2 = Combined()
     run_refresh(tmp_path, runner2, web, now=NOW + datetime.timedelta(minutes=31))
     joined = [" ".join(a) for a, _e in runner2.calls]
@@ -584,18 +611,95 @@ def test_target_sha_mismatch_is_red_with_deploy_command():
 
     def term(argv, env, _timeout):
         assert env["REDIACC_NO_PROVISION"] == "1"
-        assert "term" in argv
-        assert "connect" in argv
+        assert argv[-5:] == ["repo", "cat", "ops@box", "--remote-file", "targets.json"]
         return oh.Result(0, body)
 
     env = {**ENV, "OPS_HEALTH_TARGETS_REF": "ops@box", "OPS_HEALTH_TARGETS_PATH": "targets.json"}
     red = oh.offbox_check(CFG, env, Web(status_doc(sha="stale")), term, NOW, with_targets=True)
     assert red["rc"] == 1
     assert "ops.targets.drift" in red["detail"]
+    assert "drift:targets" in red["keys"]
     assert "rediacc_ci.ops.deploy_ops_health --targets-ref ops@box" in red["detail"]
     assert "--targets-path targets.json --write" in red["detail"]
     ok = oh.offbox_check(CFG, env, Web(status_doc(sha=good)), term, NOW, with_targets=True)
     assert ok["rc"] == 0, ok["detail"]
+    assert "drift:targets" not in ok["keys"]
+
+
+def test_the_committed_targets_default_resolves_to_eu_bench_and_an_override_wins():
+    cfg = oh.load_config(oh.repo_root())
+    assert oh.targets_source(cfg, {}) == ("ops@hostinger", "ops-targets.json", "eu-bench")
+    env = {
+        "OPS_HEALTH_TARGETS_REF": "x@y",
+        "OPS_HEALTH_TARGETS_PATH": "p.json",
+        "OPS_HEALTH_TARGETS_CONFIG": "other",
+    }
+    assert oh.targets_source(cfg, env) == ("x@y", "p.json", "other")
+    seen = {}
+
+    def term(argv, _env, _timeout):
+        seen["argv"] = argv
+        return oh.Result(0, "body")
+
+    rc, _why = oh.targets_drift("stale", {}, term, cfg)
+    assert rc == 1
+    assert "eu-bench" in seen["argv"]
+    assert "ops@hostinger" in seen["argv"]
+
+
+def test_targets_read_goes_through_repo_cat_remote_file_not_term_connect():
+    """The agent policy refuses `term connect -c`, so the drift read uses `repo cat <ref> --remote-file <path>` (worklist 93e72921 item 5)."""
+    seen = {}
+
+    def runner(argv, env, _timeout):
+        seen["argv"] = argv
+        seen["env"] = env
+        return oh.Result(0, "body")
+
+    env = {
+        "OPS_HEALTH_TARGETS_REF": "ops@hostinger",
+        "OPS_HEALTH_TARGETS_PATH": "ops-targets.json",
+        "OPS_HEALTH_TARGETS_CONFIG": "eu-bench",
+        "OPS_HEALTH_RDC": "/x/rdc",
+    }
+    rc, _why = oh.targets_drift(hashlib.sha256(b"body").hexdigest(), env, runner)
+    assert rc == 0
+    assert seen["argv"] == [
+        "/x/rdc",
+        "--config",
+        "eu-bench",
+        "repo",
+        "cat",
+        "ops@hostinger",
+        "--remote-file",
+        "ops-targets.json",
+    ]
+    assert "term" not in seen["argv"]
+    assert "connect" not in seen["argv"]
+    assert seen["env"]["REDIACC_NO_PROVISION"] == "1"
+
+
+def test_a_refused_targets_read_is_a_named_unreadable_error_not_drift():
+    """A refusal (non-zero rc with the policy text on stderr) is rc 2 and names the reason, so it is neither green nor a false drift."""
+
+    def refused(_argv, _env, _timeout):
+        return oh.Result(1, "", "Error: agent policy refuses this command")
+
+    env = {"OPS_HEALTH_TARGETS_REF": "ops@box", "OPS_HEALTH_TARGETS_PATH": "t.json"}
+    rc, why = oh.targets_drift("sha", env, refused)
+    assert rc == 2
+    assert "reading ops@box:t.json failed (rc 1)" in why
+    assert "agent policy refuses this command" in why
+
+
+def test_a_timed_out_targets_read_is_unreadable():
+    def slow(_argv, _env, _timeout):
+        return oh.Result(-1, "", "", timed_out=True)
+
+    env = {"OPS_HEALTH_TARGETS_REF": "ops@box", "OPS_HEALTH_TARGETS_PATH": "t.json"}
+    rc, why = oh.targets_drift("sha", env, slow)
+    assert rc == 2
+    assert "failed (rc timeout)" in why
 
 
 def test_offbox_without_targets_ref_does_not_read_the_repo():
@@ -720,6 +824,34 @@ def test_gate_unreadable_status_exits_2():
     assert gate(Web(status_doc(verdict="unknown"))) == 2
 
 
+def test_gate_prints_one_finding_key_per_red_row(capsys):
+    probe = {"probe": "tls-x", "state": "red", "since": "2026-11-06T10:00:00Z", "detail": "6 days"}
+    ingest = {"source": "local-machine-l1vm", "state": "red", "at": "2026-11-29T05:23:04Z"}
+    doc = status_doc(verdict="red", probes=[probe])
+    doc["ingest"] = [ingest, {"source": "ci-drift", "state": "green"}]
+    assert gate(Web(doc)) == 1
+    keys = [
+        line[len("::finding::") :]
+        for line in capsys.readouterr().err.splitlines()
+        if line.startswith("::finding::")
+    ]
+    assert keys == ["probe:tls-x", "ingest:local-machine-l1vm"]
+
+
+def test_gate_stale_cron_and_unreadable_status_print_keys(capsys):
+    assert gate(Web(status_doc(cron_age_min=31))) == 1
+    assert "::finding::stale:last-cron" in capsys.readouterr().err
+    assert gate(Web(status_doc(verdict="unknown"))) == 2
+    assert "::finding::verdict:unknown" in capsys.readouterr().err
+    assert gate(Web(None, status_code=503)) == 2
+    assert "::finding::status:unreadable" in capsys.readouterr().err
+
+
+def test_gate_green_prints_no_finding(capsys):
+    assert gate(Web(status_doc())) == 0
+    assert "::finding::" not in capsys.readouterr().err
+
+
 def test_gate_with_no_env_or_config_origin_reads_the_registered_origin(monkeypatch):
     env = {k: v for k, v in ENV.items() if k != "OPS_HEALTH_URL"}
     monkeypatch.setattr(oh, "load_config", lambda _root: {})
@@ -744,9 +876,11 @@ def test_control_gate_with_a_configured_origin_and_no_env_url_reads_it(monkeypat
 
 def test_gate_script_runs_the_module_entry():
     script = pathlib.Path(oh.repo_root()) / ".ci/scripts/quality/check_ops_health.py"
-    text = script.read_text(encoding="utf-8")
+    module = pathlib.Path(oh.repo_root()) / ".ci/rediacc_ci/quality/ops_health.py"
+    text = module.read_text(encoding="utf-8")
     assert "ops_health" in text
     assert "gate_main" in text
+    assert "rediacc_ci.quality.ops_health" in script.read_text(encoding="utf-8")
     proc = subprocess.run(
         [str(script), "--help"], capture_output=True, text=True, check=False, timeout=60
     )
@@ -1007,6 +1141,15 @@ def test_health_rc1_with_no_json_is_red_not_unreadable():
 def test_health_rc0_with_no_json_stays_unreadable():
     out = machines(Fleet(health=(0, None)))
     assert out["rows"][0]["rc"] == 2
+
+
+def test_unreadable_listing_names_its_cause():
+    out = machines(Fleet(listing=None))
+    row = out["rows"][0]
+    assert row["rc"] == 2
+    (why,) = row["unreadable"]
+    assert "printed no listing" in why
+    assert "rc 0" in why
 
 
 def test_a_machine_two_configs_share_keeps_both_verdicts_in_the_sources():
@@ -1301,7 +1444,7 @@ def test_every_bench_config_gets_the_hint(config):
 @pytest.mark.parametrize(
     ("config", "stdout"),
     [
-        ("eu-remote", ERR_ENVELOPE),  # a 403 from another config is not the bench allowlist
+        ("rediacc", ERR_ENVELOPE),  # a 403 from another config is not the bench allowlist
         (None, ERR_ENVELOPE),  # the default config is not bench
         ("eu-bench", FOREIGN_FAILURE),  # a bench failure that is not a 403
         ("eu-bench-old", ERR_ENVELOPE),  # another config whose name merely contains bench
@@ -1324,7 +1467,7 @@ def test_bench_hint_helper_both_directions():
     assert oh.bench_hint("eu-bench", "HTTP/2 403") == oh.BENCH_403_MAYBE_HINT
     assert oh.bench_hint("bench", "GENERAL_ERROR: HTTP 403") == oh.BENCH_403_MAYBE_HINT
     assert oh.bench_hint("eu-bench", "processed 403 items") == ""
-    assert oh.bench_hint("eu-remote", "GENERAL_ERROR: HTTP 403") == ""
+    assert oh.bench_hint("rediacc", "GENERAL_ERROR: HTTP 403") == ""
     assert oh.bench_hint(None, "GENERAL_ERROR: HTTP 403") == ""
 
 
@@ -1416,3 +1559,16 @@ def test_ledger_states_reads_the_newest_transition_per_source(tmp_path):
     )
     assert oh.ledger_states(tmp_path) == {"a": "green", "b": "unknown"}
     assert oh.ledger_states(tmp_path / "nowhere") == {}
+
+
+def test_a_long_envelope_error_keeps_its_code_and_cause():
+    """An envelope error leads with its cause; the 2026-11-29 l1vm row showed only "...So will a stale" because the tail was kept."""
+    message = "Host key mismatch for 192.168.111.11. " + "x" * 400 + " So will a stale pin."
+    stdout = json.dumps(
+        {"success": False, "errors": [{"code": "LOCAL_EXECUTION_FAILED", "message": message}]}
+    )
+    text = oh.failure_text(oh.Result(1, stdout, ""), limit=120)
+    assert text.startswith("LOCAL_EXECUTION_FAILED: Host key mismatch"), text
+    assert text.endswith("...")
+    tail = oh.failure_text(oh.Result(1, "", "progress\n" * 50 + "fatal: the real cause"), limit=40)
+    assert tail.endswith("fatal: the real cause"), tail

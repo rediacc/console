@@ -1,0 +1,52 @@
+---
+title: "Izolacija forka v praksi"
+description: "Naredite fork delujoče aplikacije PostgreSQL + pgAdmin in jo urejajte vzporedno z izvirnikom: viden dokaz, da so forki neodvisni."
+category: "Tutorials"
+tags:
+  - forking
+  - containers
+subcategory: advanced
+order: 9
+language: sl
+sourceHash: "3d9e0c6fc14cf243"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vadnica: izolacija forka v praksi](/assets/tutorials/tutorial-fork-isolation.cast)
+
+# Izolacija forka v praksi
+
+[Vadnica o forkanju](/sl/docs/tutorial-forking) je pokazala ukaze. Ta pokaže, kaj pomenijo: delujoča aplikacija s podatkovno zbirko, kopirana v nekaj sekundah, ki jo prosto urejate v brskalniku, izvirnik pa tega ne opazi.
+
+## Izhodišče
+
+![Delujoča podatkovna zbirka in njen dvojček](/img/tutorials/tutorial-fork-isolation/slide-1.svg)
+
+Pravi PostgreSQL z vmesnikom pgAdmin, v živo na strežniku. Fork je takojšen dvojček vsega tega: ob nastanku enaki podatki, nato popolnoma ločeni življenji.
+
+## 1. korak: delujoča aplikacija
+
+<TutorialStep number={1} />
+
+## 2. korak: naredite fork
+
+<TutorialStep number={2} />
+
+Video v brskalniku odpre oba pgAdmina. Izvirnik zahteva prijavo, ker produkcija ostane zaščitena. Fork se odpre neposredno v delovni mizi: forki so peskovniki za enkratno uporabo, zato se zapora umakne (o tem odloči repozitorij sam glede na to, ali je fork).
+
+## 3. korak: dva svetova, en strežnik
+
+<TutorialStep number={3} />
+
+V forku kar koli urejajte, brišite ali pokvarite. Izvirnik deluje naprej. V trenutku forkanja so tabele enake, potem sta za vedno neodvisna.
+
+## 4. korak: zavrzite ga
+
+<TutorialStep number={4} />
+
+Nekaj sekund za ustvarjanje, nekaj sekund za zavrženje. Zato »klonirajte produkcijo, ne pokvarite ničesar« postane vsakodnevna navada in ne poseben dogodek.
+
+---
+
+Naprej: [Upravljanje skrivnosti](/sl/docs/tutorial-managing-secrets).

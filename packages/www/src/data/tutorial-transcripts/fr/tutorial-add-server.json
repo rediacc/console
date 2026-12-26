@@ -19,7 +19,7 @@
       "text": "Maintenant, nous enregistrons le serveur depuis la ligne de commande en fournissant son nom, son adresse IP et l'utilisateur SSH. Les clés hôtes sont scannées automatiquement pour un accès sécurisé.",
       "afterText": "Serveur enregistré. Les clés hôtes ont été scannées automatiquement.",
       "cardLabel": "Configurer Machine",
-      "prose": "Provisionnez le serveur. Cela installe renet et crée le datastore chiffré."
+      "prose": "Provisionnez le serveur. Cela installe l'agent Rediacc et crée le datastore chiffré."
     },
     {
       "id": "tutorial-add-server-03",
@@ -50,7 +50,7 @@
     "intro": "Ajouter votre premier serveur",
     "two-tool-architecture": "Comment Rediacc se connecte à votre serveur",
     "cast-step-0": "Étape 1 : Enregistrer le serveur",
-    "cast-step-1": "Étape 2 : Provisionner renet",
+    "cast-step-1": "Étape 2 : Installer l'agent Rediacc",
     "cast-step-2": "Étape 3 : Inspecter le fichier de config",
     "outro": "Suivant : Créer votre premier repository"
   }

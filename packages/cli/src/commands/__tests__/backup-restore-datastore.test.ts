@@ -82,11 +82,8 @@ vi.mock('../../services/executor/repo-license-context.js', () => ({
 vi.mock('../../services/repo/repo-key-deployment.js', () => ({
   deployRepoKeyIfNeeded: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('../../utils/agent-guard.js', () => ({
-  assertAgentRepoCreate: vi.fn().mockResolvedValue(undefined),
-}));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: new Proxy({}, { get: (_t, p) => String(p) }),
 }));
 vi.mock('../_validate.js', () => ({ assertMachineExists: vi.fn().mockResolvedValue(undefined) }));
@@ -175,13 +172,13 @@ describe('backup restore honours --datastore (#74)', () => {
  * way, repo-fork.ts, `credential: parentConfig.credential`).
  */
 describe('backup restore --as without --at mints a new identity', () => {
-  it('registers a fresh GUID, not the source GUID, and keeps the lineage', async () => {
+  it('registers a fresh GUID, not the source GUID, as a new root with no grandGuid', async () => {
     await run(['restore', 'store1:src', '--as', 'copy', '--machine', 'm1', '-y']);
 
     const [, config] = mockAddRepository.mock.calls[0];
     expect(config.repositoryGuid).not.toBe('guid-src');
     expect(config.repositoryGuid).toMatch(/^[0-9a-f-]{36}$/);
-    expect(config.grandGuid).toBe('guid-src');
+    expect(config.grandGuid).toBeUndefined();
     expect(config.credential).toBe(SOURCE_CREDENTIAL);
   });
 

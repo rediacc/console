@@ -1,3 +1,4 @@
+import { RADIUS } from '@rediacc/account-ui/visual-kit/tokens';
 import React, { useCallback, useMemo, useState } from 'react';
 import Overlay from '../Overlay';
 import { PRESETS, SLIDER_CONFIGS } from './cost-presets';
@@ -24,9 +25,8 @@ interface Props {
   /**
    * Passed in rather than looked up here, deliberately.
    *
-   * This is an island. Reading the locale inside one means `useLanguage`, which returns
-   * 'en' on the server and corrects itself after hydration, so the server HTML ships
-   * English on every locale (inherited decision I17). The caller already has a
+   * This is an island. Reading the locale from the address inside one gives English on the
+   * server, so the server HTML ships English on every locale (inherited decision I17). The caller already has a
    * locale-correct translator; it hands the one string down.
    */
   closeLabel: string;
@@ -77,7 +77,7 @@ const SPCostCalculator: React.FC<Props> = ({ content, preset, closeLabel, thumb 
     <div className="sp-calculator">
       <div className="sp-calc-header">
         <svg viewBox="0 0 24 24">
-          <rect x="4" y="2" width="16" height="20" rx="2" />
+          <rect x="4" y="2" width="16" height="20" rx={RADIUS.cell} />
           <line x1="8" y1="6" x2="16" y2="6" />
           <line x1="8" y1="10" x2="10" y2="10" />
           <line x1="12" y1="10" x2="14" y2="10" />
@@ -156,7 +156,7 @@ const SPCostCalculator: React.FC<Props> = ({ content, preset, closeLabel, thumb 
             "open the calculator" asks for work before giving anything; this one answers
             the question at the default inputs and offers the sliders to whoever wants to
             disagree. `headerTitle` is reused as the button label because it is already an
-            action phrase in all 13 locales, so this costs no new i18n keys. */}
+            action phrase in every locale, so this costs no new i18n keys. */}
         <button
           type="button"
           className="sp-calc-trigger"

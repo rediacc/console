@@ -44,11 +44,16 @@ import sys
 import time
 from typing import Any
 
+import wl_common
 import wl_core as C
+import wl_store as S
 
 # One index line must fit in a single atomic append. 4096 is PIPE_BUF on Linux;
 # 1024 leaves headroom for every platform's weaker guarantee and is still ~5x a typical line.
 INDEX_LINE_MAX = 1024
+# The harness's own answer to an accepted StructuredOutput call, and how much of a transcript's end is read for it.
+WORKFLOW_ACCEPTED = "Structured output provided successfully"
+WORKFLOW_TAIL_BYTES = 16384
 # Below this many characters, an agent's final message is an acknowledgement rather than a report. Calibrated against a measured capture: a real teammate's in-transcript final message runs 1.5-6 KB, so 200 separates "said nothing" from "said something terse" without mislabelling either.
 SILENT_FLOOR = int(os.environ.get("WORKLIST_REPORT_SILENT_FLOOR", "200"))
 # The SendMessage recipients that are the lead (agent/plans/PLAN-tick-tracking.md, Design 5). A send to anyone else is an order or a reply between sub-agents: it is counted as `out`, so the row still shows the agent ran, and it is never stored as the agent's report.
@@ -210,6 +215,37 @@ def is_phantom(agent_type, transcript):
     return not str(agent_type or "").strip() and not _resolves(transcript)
 
 
+def _is_accepted_output(line):
+    """Is this transcript line the harness's acceptance itself? A result that only quotes the sentence, such as a read of this file, is longer than it."""
+    try:
+        content = json.loads(line)["message"]["content"]
+    except (ValueError, KeyError, TypeError):
+        return False
+    return isinstance(content, list) and any(
+        isinstance(c, dict)
+        and c.get("type") == "tool_result"
+        and c.get("content") == WORKFLOW_ACCEPTED
+        for c in content
+    )
+
+
+def is_workflow_return(transcript):
+    """Did this agent hand its result to the workflow that started it?
+
+    A workflow agent with a schema answers through its StructuredOutput tool and ends with no text, so its stop read as `[SILENT]` and blocked the lead once per agent (2026-12-24, seven of eight still running). The workflow holds the result and reports it in its own notification. One whose output was never accepted is still captured: the marker is the harness's acceptance, read from the transcript's tail."""
+    path = str(transcript or "")
+    if "/subagents/workflows/" not in path:
+        return False
+    try:
+        with open(path, "rb") as fh:
+            fh.seek(0, os.SEEK_END)
+            fh.seek(max(0, fh.tell() - WORKFLOW_TAIL_BYTES))
+            lines = fh.read().splitlines()
+    except OSError:
+        return False
+    return any(_is_accepted_output(ln) for ln in lines[-4:])
+
+
 def read_index(store, max_bytes=INDEX_READ_MAX_BYTES):
     """Parseable index lines, oldest first. An UNPARSEABLE line is skipped, never fatal -- same rule every event-log reader follows, and the reason a crash mid-append cannot wedge the inbox.
 
@@ -289,12 +325,14 @@ def read_marks(store, reader):
     return marks
 
 
-def unread(store, branch=None, reader=None, peer_live=None):
+def unread(store, branch=None, reader=None, peer_live=None, record=True):
     """Reports this READER has not marked read, oldest first, on `branch`.
 
     Branch filtering is on the REPORT, not on the read mark: a report captured
     while the tree was on branch X is about work on X, and surfacing it to a
     session that has since moved to Y is noise, not memory.
+
+    `record=False` is the read-only form a listing uses (review 89ef4cd0.3): the superseded interim captures are skipped the same way but no `read` mark is written.
 
     AN INTERIM WAIT IS HELD, NOT DROPPED (agent/plans/PLAN-stop-hook-retro-20260924.md R.7). A silent capture carrying `interim` was an agent ending its turn to wait on its own shell. While that agent is still waiting it is not a report yet; once a later capture from the same agent exists it is `superseded` and marked read. If the agent stops waiting with no later capture, the entry is unread again: it fails closed."""
     marks = read_marks(store, reader)
@@ -311,10 +349,12 @@ def unread(store, branch=None, reader=None, peer_live=None):
         ev = rejudge(store, row)
         if ev.get("relay"):
             continue
+        if _held_by_parent(ev):
+            continue
         if ev.get("interim"):
             base = str(ev["id"]).split("-", 1)[0]
             if any(str(e.get("id") or "").split("-", 1)[0] == base for e in entries[pos + 1 :]):
-                if reader:
+                if reader and record:
                     _append_line(
                         read_path(store),
                         {
@@ -345,7 +385,7 @@ def _foreign_and_stale(entry, reader):
     age = C.stamp_age_min(entry.get("at"))
     if age is None:
         return False
-    return age >= float(os.environ.get("WORKLIST_DEAD_HOURS", "24")) * 60
+    return age >= S.dead_hours() * 60
 
 
 def _foreign_and_live(entry, reader, peer_live):
@@ -362,6 +402,44 @@ def _foreign_and_live(entry, reader, peer_live):
         return False
 
 
+def _lineage(entry):
+    """(agent id, metas of its directory) for an entry whose transcript is `<dir>/agent-<id>.jsonl`, else ("", {}).
+
+    The meta files sit beside the transcript, so the report's own `transcript` field is the whole path to them: no roster scan and no session id. A transcript that is not an agent's, or a directory that cannot be read, answers an empty lineage, which holds nothing (the entry stays visible)."""
+    import wl_roster
+
+    path = pathlib.Path(str(entry.get("transcript") or ""))
+    name = path.name
+    if not (name.startswith("agent-") and name.endswith(".jsonl")):
+        return "", {}
+    return name[len("agent-") : -len(".jsonl")], wl_roster.metas_view(path.parent)
+
+
+def _unfinished_children(entry):
+    """The ids of the agents whose meta names this entry's agent as parent and is not marked finished."""
+    aid, metas = _lineage(entry)
+    if not aid:
+        return []
+    return [k for k, m in metas.items() if m.get("parent") == aid and not m.get("finished")]
+
+
+def _held_by_parent(entry):
+    """True for the report of a depth-2 agent that its parent has not taken yet (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.7).
+
+    A sub-agent's own sub-agents report to it, and it relays what matters to the lead, so the child's report is the parent's inbox item. It is held while the parent is not `finished`, and while the parent's transcript holds a completed notification for the child (the parent has it in hand). A parent that finished without such a notification will never relay it, so the report is the lead's: visible. An entry with no meta, a depth-1 agent, or a parent with no meta of its own is never held."""
+    aid, metas = _lineage(entry)
+    meta = metas.get(aid) if aid else None
+    if not meta or not isinstance(meta.get("depth"), int) or meta["depth"] < 2:
+        return False
+    parent = metas.get(meta.get("parent") or "")
+    if not parent:
+        return False
+    if not parent.get("finished"):
+        return True
+    delivered, _cur = delivered_ids(parent.get("jsonl"), require_result=False)
+    return short_id(aid) in delivered
+
+
 def _still_waiting(entry, now=None):
     """True while the agent behind an interim capture is still alive on work of its own, read from its transcript alone.
 
@@ -374,6 +452,9 @@ def _still_waiting(entry, now=None):
     path = str(entry.get("transcript") or "")
     if not path:
         return False
+    # An agent whose own sub-agents are unfinished is waiting on them (R20261202.7).
+    if _unfinished_children(entry):
+        return True
     jsonl = pathlib.Path(path)
     now = time.time() if now is None else now
     if wl_roster.transcript_armed(jsonl, now) or armed_monitors(jsonl, now):
@@ -733,7 +814,8 @@ def delivered_ids(transcript_path, cursor=None, require_result=True):
         with path.open("rb") as fh:
             fh.seek(off)
             blob = fh.read()
-    except OSError:
+    except OSError as exc:
+        wl_common.name_failure("wl_report.delivered_ids", exc, path)
         return ids, cur
     cut = blob.rfind(b"\n")
     if cut >= 0:
@@ -894,12 +976,14 @@ def capture(
         return None
     if is_phantom(agent_type, transcript):
         return None  # a main-loop turn, not a sub-agent report; see is_phantom
+    if is_workflow_return(transcript):
+        return None  # its result is the workflow's to report; see is_workflow_return
     body_key = _body_key(body)
-    kin = 0
+    captured = 0
     for ev in read_index(store):
         ident = str(ev["id"])
         if ident == rid or ident.startswith(rid + "-"):
-            kin += 1
+            captured += 1
             prior = str(ev.get("bkey", ""))
             if not prior:
                 # A LEGACY ENTRY, written before bodies were keyed. It cannot be compared, so it keeps the OLD id-only dedup. Without this the first `--scan` after this change would re-capture every one of the 349 reports already indexed, as `-2` duplicates.
@@ -907,8 +991,8 @@ def capture(
             # THE SAME REPORT ARRIVING TWICE is what dedup is for: the hook captures at the stop, `--scan` self-heals over the same agent later, and both produce byte-identical bodies.
             if prior == body_key:
                 return None
-    if kin:
-        rid = "%s-%d" % (rid, kin + 1)
+    if captured:
+        rid = "%s-%d" % (rid, captured + 1)
     for ev in read_index(store):
         if str(ev["id"]) == rid:
             return None
@@ -1000,6 +1084,8 @@ def capture(
             "tx": tx,
             # The shell a SILENT capture's agent ended its turn to wait on (agent/plans/PLAN-stop-hook-retro-20260924.md R.7); `unread` holds such an entry while that wait lasts. Only a silent capture carries it: a report with substance is never held.
             **({"interim": interim} if interim and silent else {}),
+            # A report WITH substance whose agent still had a shell or Monitor armed at capture is a mid-wait message ("waiting on X"), not a closing summary; wl_stuckshell reads this so it never calls such an agent finished (2026-11-23 hostinger runner false positive).
+            **({"armed": interim} if interim and not silent else {}),
             "title": title,
             "transcript": str(transcript or ""),
             "src": source,
@@ -1029,10 +1115,10 @@ def _branch_of(start):
 
 
 def handle_subagent_stop(event):
-    """A CAPTURE HOOK MUST NEVER WEDGE A SUB-AGENT'S STOP. Every failure path here exits 0 with no output: an unwritable store, a full disk or a malformed payload costs a lost report, while raising would cost the agent its exit."""
+    """A CAPTURE HOOK MUST NEVER WEDGE A SUB-AGENT'S STOP. Every failure path here exits 0 with no output: an unwritable store, a full disk or a malformed payload costs a lost report, while raising would cost the agent its exit. Returns the block reason of `subagent_resume` ("" for none)."""
     agent_id = event.get("agent_id")
     if not agent_id:
-        return  # main thread, not a subagent
+        return ""  # main thread, not a subagent
     start = C.project_start(event)
     store = store_root(start)
     transcript = event.get("agent_transcript_path") or ""
@@ -1061,7 +1147,13 @@ def handle_subagent_stop(event):
                 # An agent that ended its turn to wait on a Monitor alone is interim too.
                 mons = armed_monitors(pathlib.Path(transcript), time.time())
                 interim = mons[-1] if mons else ""
-    capture(
+    if tx == "ok" and not interim:
+        # An agent that ended its turn while its own sub-agents still run is waiting on them. The reads inside are guarded for OSError and ValueError already (`load_metas`); any other error is a defect that must surface, as the Monitor read above says (review 89ef4cd0.2).
+        with contextlib.suppress(OSError, ValueError):
+            kids = _unfinished_children({"transcript": transcript})
+            if kids:
+                interim = "agents:%d" % len(kids)
+    entry = capture(
         store,
         _branch_of(start),
         agent_id=agent_id,
@@ -1077,6 +1169,175 @@ def handle_subagent_stop(event):
         tx=tx,
         interim=interim,
     )
+    me8 = str(event.get("session_id") or "")[:8]
+    root = C.project_root(start)
+    with contextlib.suppress(Exception):
+        # The finished marker host_temp.py sweeps after its grace (PLAN-host-temp-disposal D6); swallowed like every follow-up here.
+        import wl_worktrees
+
+        wl_worktrees.mark_finished(root, agent_id, transcript, interim)
+    queued = 0
+    tick_error = ""
+    if me8:
+        # Each follow-up is swallowed on its own, after the capture: a broken queue must not cost the report, and a broken log must not cost the queue. A queue that fails is NAMED, on stderr and in the stop-log row, so the lost TICK row is findable (review e31b42fa.2).
+        try:
+            queued = queue_report_ticks(root, me8, agent_id, final, body)
+        except Exception as exc:
+            tick_error = "%s: %s" % (type(exc).__name__, exc)
+            print(
+                "wl_report: the TICK rows of agent %s were not queued (%s)"
+                % (str(agent_id)[:64], tick_error),
+                file=sys.stderr,
+            )
+    fold_error = _fold(root, me8, agent_id, final, body, transcript, interim) if me8 else ""
+    armed = ""
+    with contextlib.suppress(Exception):
+        armed = armed_final_shell(entry, interim, transcript)
+    return subagent_resume(root, me8, event, final, queued, tick_error, fold_error, armed)
+
+
+def _fold(root, me8, agent_id, final, body, transcript, interim):
+    """Rail 2: fold the finished report onto the agent's leased item (wl_reportfold); the failure string for the stop-log row, never a raise."""
+    try:
+        import wl_reportfold
+
+        return wl_reportfold.fold_safely(root, me8, agent_id, final, body, transcript, interim)
+    except Exception as exc:
+        return "%s: %s" % (type(exc).__name__, exc)
+
+
+# ---- SubagentStop follow-ups: the pending-tick queue and the API-error resume ----
+
+# The text an API-error death leaves as the agent's last message, measured on 2026-11-19 (agent a7795c6bbb38b95da: `API Error: No response from API (waited 3m, then 10m on the retry)...`) and in the parent's task-notification (`Agent terminated early due to an API error: ...`). Anchored at the START: a report that merely QUOTES one of these phrases is a report, not a death.
+API_ERROR_RE = re.compile(
+    r"^\s*(?:API Error\b|Agent terminated early due to an API error|No response from API)",
+    re.IGNORECASE,
+)
+# How many times the hook itself sends one agent back to work after an API-error stop. Each block costs a turn, and an outage that kills the agent twice is an outage the lead should see rather than a loop the hook keeps feeding.
+RESUME_SELF_MAX = int(os.environ.get("WORKLIST_RESUME_SELF_MAX", "2"))
+RESUME_REASON = (
+    "Your run was cut by an API error; check your tree state, commit verified work, finish, "
+    "and send the report."
+)
+
+
+def looks_api_error(text):
+    """True when `text` is an API-error stop rather than a report (API_ERROR_RE)."""
+    return bool(API_ERROR_RE.match(str(text or "")))
+
+
+def stop_log_path(root, me8):
+    """`<root>/.claude/hooks/context/state/<me8>-subagent-stop.jsonl` (gitignored): one row per SubagentStop this session's agents fire, which is what MEASURES whether the event fires on an API-error death at all."""
+    return pathlib.Path(
+        root, ".claude", "hooks", "context", "state", "%s-subagent-stop.jsonl" % me8
+    )
+
+
+def queue_report_ticks(root, me8, agent_id, final, body):
+    """Queue the `present`/`done` TICK rows of the agent's final message (else of the assembled body, which holds its SendMessage reports) for `worklist.py --apply-ticks`. Returns how many rows were queued."""
+    import wl_planbox
+
+    rows = wl_planbox.parse_tick(final)
+    if not wl_planbox.queueable(rows):
+        rows = wl_planbox.parse_tick(body)
+    return len(wl_planbox.queue_ticks(root, me8, agent_id, rows, C.stamp_now()))
+
+
+# A FINAL REPORT WITH ITS OWN SHELL STILL ARMED (operator ruling 2026-12-05, wl_stucksub). Sub-agent a3f15bad3fb0a0e0d delivered its report with daemon shell bij5nzcn2 (`./run.sh account dev`) still armed and sat "waiting on 1 shell" for six hours: the harness holds an agent until every shell it armed notifies, and a daemon never does. The stop is blocked ONCE (ARMED_FINAL_MAX, counted like the API-error resumes in the stop log), so the agent either stops the shell or says the report is interim; a second stop passes whatever it says, because a wedged sub-agent costs more than a held one.
+ARMED_FINAL_MAX = 1
+ARMED_FINAL_REASON = (
+    "This report reads as final, yet background shell %s that this agent started is still "
+    "armed, so the harness keeps the agent waiting until it exits. Stop it (KillShell or "
+    "TaskStop %s) if the work is done, or state in the report that it is interim and what it "
+    "waits on."
+)
+
+
+def armed_final_shell(entry, interim, transcript):
+    """The id of the background Bash shell `interim` when the captured index row `entry` would be a final report (`wl_stuckshell.is_final`) but for that armed shell; "" otherwise. A Monitor (no `"backgroundTaskId"` launch in the transcript) and the agent's own sub-agents (`agents:N`) are the agent's declared ways to wait, and answer ""."""
+    if not isinstance(entry, dict) or not interim or str(interim).startswith("agents:"):
+        return ""
+    import wl_stuckshell as S
+
+    # `armed` (a report with substance) and `interim` (a silent one) both record the very shell asked about here, so the row is judged without them.
+    if not S.is_final({k: v for k, v in entry.items() if k not in ("armed", "interim")}):
+        return ""
+    data = pathlib.Path(transcript).read_bytes()
+    return interim if (b'"backgroundTaskId":"%s"' % str(interim).encode()) in data else ""
+
+
+def _stop_log_count(root, me8, agent_id, field):
+    """How many stop-log rows for `agent_id` carry a true `field`."""
+    n = 0
+    try:
+        text = stop_log_path(root, me8).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return 0
+    for line in text.splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict) and row.get("agent") == agent_id and row.get(field):
+            n += 1
+    return n
+
+
+def self_resumes(root, me8, agent_id):
+    """How many times this hook already blocked `agent_id`'s stop to resume it."""
+    return _stop_log_count(root, me8, agent_id, "resumed")
+
+
+def armed_final_blocks(root, me8, agent_id):
+    """How many times this hook already blocked `agent_id`'s stop on a final report with a shell armed."""
+    return _stop_log_count(root, me8, agent_id, "armed_final")
+
+
+def subagent_resume(root, me8, event, final, queued=0, tick_error="", fold_error="", armed=""):
+    """Log this SubagentStop, and return the block reason, or "" for none. Never raises.
+
+    Two reasons block, both only while `stop_hook_active` is false: an API-error stop the hook has resumed fewer than RESUME_SELF_MAX times (RESUME_REASON), and a final-shaped report whose agent still has background shell `armed` (`armed_final_shell`) that the hook has blocked on fewer than ARMED_FINAL_MAX times (ARMED_FINAL_REASON), returned only once its stop-log row is written, since that row is the cap. The API-error resume wins when both apply."""
+    agent_id = str(event.get("agent_id") or "")
+    api = looks_api_error(final)
+    active = bool(event.get("stop_hook_active"))
+    resume = False
+    hold = False
+    with contextlib.suppress(Exception):
+        resume = bool(
+            api and not active and me8 and self_resumes(root, me8, agent_id) < RESUME_SELF_MAX
+        )
+    with contextlib.suppress(Exception):
+        hold = bool(
+            armed
+            and not resume
+            and not active
+            and me8
+            and armed_final_blocks(root, me8, agent_id) < ARMED_FINAL_MAX
+        )
+    logged = False
+    if me8:
+        with contextlib.suppress(Exception):
+            _append_line(
+                stop_log_path(root, me8),
+                {
+                    "ev": "subagent-stop",
+                    "at": C.stamp_now(),
+                    "agent": agent_id[:64],
+                    "api_error": api,
+                    "active": active,
+                    "ticks": int(queued),
+                    "tick_error": str(tick_error or "")[:300],
+                    # Rail 2's report fold, named like a lost TICK row: "" when it ran or had nothing to do.
+                    "fold_error": str(fold_error or "")[:300],
+                    "resumed": resume,
+                    "armed_final": hold,
+                },
+            )
+            logged = True
+    if resume:
+        return RESUME_REASON
+    # Only a block the log recorded is returned: the log is what caps it, so an unwritable log must not turn the one block into a wedge.
+    return ARMED_FINAL_REASON % (armed, armed) if hold and logged else ""
 
 
 def surface_block(store, branch, hook_path, reader):
@@ -1453,6 +1714,19 @@ MODES = (
 )
 
 
+def _peer_live(start):
+    """The Stop hook's session-liveness reading as `unread` takes it, or None when it cannot be built (every report then stays visible)."""
+    try:
+        worklist = C.worklist_for(start)
+    except (OSError, ValueError):
+        # No temp directory to hold the worklist path, or a start path that resolves to nothing: the liveness cannot be built, and None keeps every report visible.
+        # The set is complete for worklist_for (mkdir: OSError; resolve of a NUL path: ValueError; a symlink loop does not raise on 3.13+); anything else is a defect and must surface. Proof: test_pl1..4 in test_wl_report_scope.py.
+        return None
+    # THE TRANSCRIPT SOURCE NEEDS ITS DIRECTORY (2026-12-07): with no `projects_dir` session_liveness skips a peer's transcript, so a running peer whose worklist artifacts were older than LIVE_MIN read `idle` and its 8 writer reports blocked another session's stop.
+    projects = C.projects_dirs(C.project_root(start))
+    return lambda owner: S.session_liveness(worklist, owner, projects)[0] == "live"
+
+
 def _hook_path():
     return "python3 %s" % pathlib.Path(__file__).resolve()
 
@@ -1472,9 +1746,12 @@ def main(argv):
     mode = argv[0]
 
     if mode == "--subagent-stop":
-        # Swallowed on purpose -- see handle_subagent_stop's docstring.
+        # Swallowed on purpose -- see handle_subagent_stop's docstring. The one output is the documented SubagentStop `decision: block`, which keeps an agent cut by an API error running, or holds once a final report whose own shell is still armed, with the reason as its next instruction (subagent_resume).
+        reason = ""
         with contextlib.suppress(Exception):
-            handle_subagent_stop(_stdin_event())
+            reason = handle_subagent_stop(_stdin_event()) or ""
+        if reason:
+            sys.stdout.write(json.dumps({"decision": "block", "reason": reason}) + "\n")
         return 0
     if mode in ("--session-start", "--post-compact"):
         hook_event = "SessionStart" if mode == "--session-start" else "PostCompact"
@@ -1508,7 +1785,28 @@ def main(argv):
         entries = [rejudge(store, e) for e in entries]
         if "--unread" in rest:
             before = len(entries)
-            entries = [e for e in entries if str(e["id"]) not in marks and not e.get("relay")]
+            # THE HOOK'S OWN READING (R20261122.2): `unread` also holds a live peer's reports, other sessions' stale ones, interim waits and a child its parent has not taken, so the CLI lists exactly the reports the Stop hook counts and says how many it held back.
+            here = {str(e["id"]) for e in entries}
+            counted = [
+                e
+                for e in unread(
+                    store,
+                    None if "--all" in rest else branch,
+                    who,
+                    peer_live=_peer_live(start),
+                    record=False,
+                )
+                if str(e["id"]) in here
+            ]
+            held = len(
+                [e for e in entries if str(e["id"]) not in marks and not e.get("relay")]
+            ) - len(counted)
+            entries = counted
+            if held > 0:
+                print(
+                    "(%d unread held back: a live peer's report, an interim wait, a child its parent has not taken, or a stale foreign one)"
+                    % held
+                )
         if not entries:
             # TWO DIFFERENT FACTS, and one sentence used to state both. "no reports indexed" was printed for an index holding 349 entries all of which this reader had read, which reads as "the capture mechanism is broken" when the truth is "you are up to date" -- exactly the wrong direction to be wrong in for a mechanism whose whole job is to prove an agent said something.
             if "--unread" in rest and before:

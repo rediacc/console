@@ -97,7 +97,7 @@ corresponds to tool-count **2970**, matching the gate reference exactly.
 | 6 | Attach-time auto node-label | **NOT DONE, and now live-witnessed** (e2e T10: a node-pinned local PV needs the label; the suite must call `kube_node_label` explicitly). `datastore attach` does not auto-label. Disposition below. | **DEFERRED to P4** (recommended, with the fix location named) |
 | 7 | Overlay-fill auto-grow wiring | **DONE and properly wired.** `growThinPools` (`cmd/renet/thin_pool_maintain.go:51`) with `NeedsGrow`/`GrowTarget` threshold logic, online grow, convergent no-op on a half-grown pool. **It has a real scheduled caller**: `cmd/renet/repository_maintain.go:185`, and `repository maintain --all --json` is exactly the `ExecStart` of the storage-maintain timer (`pkg/daemon/storage_maintain_timer.go:34`). 5 unit tests (`thin_test.go:142-270`). I checked this specifically for the #26 zero-caller pattern; it does not apply. | **DISCHARGED** |
 | 8 | `--secrets-encryption` guidance -> P7 docs | Unchanged, still a P7 docs item. | **CARRIED to P7** |
-| 9 | Minor sweeps | `cluster evict --force` now wired (`cluster-membership.ts:186,219-224`: refuses on held datastores unless `--force`, which warns and names the honest manual path). Remainder (stale comment `node_lifecycle_unit.go:87`, `--operation` default, `REDIACC_SKIP_MACHINE_ACTIVATION` teaching error, 2-OSD pool accommodation staying test-only) still open. | **PARTIAL** -> P4 list |
+| 9 | Minor sweeps | `cluster evict --force` now wired (`cluster-membership.ts:186,219-224`: refuses on held datastores unless `--force`, which warns and names the honest manual path). Remainder (stale comment `node_lifecycle_unit.go:87`, `--operation` default, the retired activation-skip switch teaching error, 2-OSD pool accommodation staying test-only) still open. | **PARTIAL** -> P4 list |
 
 ---
 
@@ -262,7 +262,7 @@ helper-cluster-then-`kube_uninstall` dance to produce a bare machine. Candidate 
     deviation-rulings section above). No P4 action.
 12. **Minor sweeps still open** from spec/08 carry-in 9: stale self-heal comment
     (`node_lifecycle_unit.go:87`); reconsider the `--operation` default (recommend
-    required-no-default); teaching error naming `REDIACC_SKIP_MACHINE_ACTIVATION=1` (it has
+    required-no-default); teaching error naming the retired activation-skip switch (it has
     now bitten three separate agents); `installCeph`'s 2-OSD `size 2 / min_size 1`
     accommodation must stay test-only and never become a product default.
 13. **P6 e2e carry-over:** drop suite 16's now-redundant test-side `csiNodeDown` (since #26,

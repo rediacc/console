@@ -187,7 +187,15 @@ DEVELOPMENT COMMANDS:
   dev                 Start the www (marketing site) development server
   (rdc)               Use ./rdc.sh instead (standalone CLI runner)
   worktree <cmd>      Manage git worktrees (create, switch, prune, list)
+  side start|finish|status
+                      A side session: a second AI session in its own lease and tmux window
   backup-ref sync     Back up the checked-out branch to refs/backup/ on GitLab
+  advisory look       Look at the public lists of security holes and work new ones off
+                      (./run.sh advisory --help names every form)
+  escrow [--check]    Copy the disk keys of hostinger's apps into the operator's Bitwarden vault
+                      (a person runs it; `escrow status --names` reads no key)
+  i18n lock --surface <s>
+                      Regenerate and commit one surface's translation hash manifest (and its gitlink)
   legal-entity sync|verify
                       Project the SELLER_* vault entries into packages/shared/src/legal/
                       entity.generated.{json,ts}, or verify that projection (field names only)
@@ -244,11 +252,14 @@ DRILL COMMANDS (scripted walkthroughs; non-zero exit on any failed assertion):
                       Plant one failing assertion; the run MUST exit non-zero
 
 ENTERPRISE COMMANDS (one company's own Workers, database and buckets):
-  enterprise add <company> --region <r> --owner <mail> --storage-gb <n>
+  enterprise add <company> --region <r> --owner <mail> --country <XX> --storage-gb <n>
                       Onboard a company, resumable; --bench uses bench control and signers
   enterprise list     List the companies of every region (--all includes removed)
   enterprise update <company>   Change limits, the IP allowlist or the ring override
   enterprise suspend <company>  Suspend a company (--resume clears it)
+  enterprise report <company id>|--all  Tell the off-box alerter the state of a company again
+  enterprise credits <company>  Grant, refund or list its Rediacc AI credits
+  enterprise country <company>  Name the country of its billing address
   enterprise export <company>   Export its database, buckets and durable secrets
   enterprise remove <company>   Undeploy after an export (--delete-data --confirm <company>)
   enterprise release  Release the company Workers ring by ring
@@ -282,7 +293,7 @@ MAINTENANCE:
 QUICK START:
   ./run.sh setup          # One-time setup
   ./run.sh dev            # Start www development
-  ./rdc.sh --dev subscription login # Run a CLI command against the dev config
+  ./rdc.sh --dev auth login # Run a CLI command against the dev config
 
 REQUIREMENTS:
   Node.js v%(node)s.x (https://nodejs.org/)

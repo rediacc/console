@@ -1,0 +1,58 @@
+---
+title: "Diegimas"
+description: "Viena komanda įdiekite rdc CLI nešiojamajame kompiuteryje ir patikrinkite jį su rdc doctor."
+category: "Tutorials"
+tags:
+  - getting-started
+  - cli
+subcategory: essentials
+order: 1
+language: lt
+sourceHash: "8334c6fcdc1b42d4"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: diegimas](/assets/tutorials/tutorial-installation.cast)
+
+# Diegimas
+
+`rdc` įdiegiama trimis žingsniais: atverkite diegimo puslapį, pasirinkite operacinę sistemą, įklijuokite komandą į terminalą. Visa tai paprastai užtrunka minutę ar dvi.
+
+## Trys žingsniai
+
+![Trijų žingsnių apžvalga](/img/tutorials/tutorial-installation/slide-1.svg)
+
+1. Atverkite [diegimo puslapį](/lt/install).
+2. Pasirinkite operacinę sistemą.
+3. Nukopijuokite diegimo komandą ir įklijuokite ją į terminalą.
+
+## 1 žingsnis: įdiekite CLI
+
+<TutorialStep number={1} />
+
+Diegimo puslapis sugeneruoja jums tinkamą komandą. Sistemoje Windows (PowerShell) atitinkama vienos eilutės komanda yra tokia:
+
+```powershell
+iwr -useb https://www.rediacc.com/install.ps1 | iex
+```
+
+## 2 žingsnis: patikrinkite diegimą
+
+<TutorialStep number={2} />
+
+Įvykdykite `rdc doctor`, kad patikrintumėte Node, SSH ir kitas `rdc` priklausomybes ir sužinotumėte apie trūkumus.
+
+## Kodėl `rdc` veikia jūsų kompiuteryje
+
+![rdc jūsų kompiuteryje, Rediacc agentas serveryje](/img/tutorials/tutorial-installation/slide-2.svg)
+
+`rdc` yra CLI jūsų nešiojamajame kompiuteryje. Serveryje veikia Rediacc agentas, kurį `rdc` įdiegia ir valdo per SSH. Jums niekada nereikia patiems jungtis prie serverio per SSH. Tai daro `rdc`. Toks ir yra modelis: vienas įrankis jūsų kompiuteryje, serveryje tiesiogiai nieko tvarkyti nereikia.
+
+Serverio sąranką aptarsime kitose dviejose pamokose. Ji sudėtingesnė nei CLI diegimas, bet kiekvienam įrenginiui atliekama tik kartą.
+
+Kiekviena pamoka savarankiška: joje parengiami naudojami įrenginys, konfigūracija ir saugyklos, o tai, kas lieka po vienos pamokos, į kitą neperkeliama.
+
+---
+
+Toliau: [SSH rakto konfigūravimas](/lt/docs/tutorial-ssh-keys).

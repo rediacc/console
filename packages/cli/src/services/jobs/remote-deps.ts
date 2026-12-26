@@ -22,7 +22,7 @@ import { ProxyClient } from '../executor/proxy-client.js';
 import type { RenetEvent } from '../executor/types.js';
 import { liveRepoExists, type NoticeDeps, type TicketObservation } from './finished-notice.js';
 import type { JobWaitDeps } from './job-wait.js';
-import { type Ticket, TicketStore } from './ticket-store.js';
+import { followedByProxy, type Ticket, TicketStore } from './ticket-store.js';
 
 export function openTicketStore(): TicketStore {
   return new TicketStore(getEffectiveConfigName());
@@ -49,9 +49,7 @@ function proxyClientFor(url: string): ProxyClient {
       const state = getSubscriptionTokenState();
       if (state.kind !== 'ready') {
         return Promise.reject(
-          new Error(
-            'Following a proxied job needs an account login. Run "rdc subscription login" first.'
-          )
+          new Error('Following a proxied job needs an account login. Run "rdc auth login" first.')
         );
       }
       return Promise.resolve(state.token.token);
@@ -92,7 +90,7 @@ export async function followProxyTicket(
  * renet without the flag, a proxy ticket).
  */
 async function resolveStartingTicket(ticket: Ticket): Promise<string | null | undefined> {
-  if (ticket.via?.kind === 'proxy' || !ticket.machine) return undefined;
+  if (followedByProxy(ticket) || !ticket.machine) return undefined;
   try {
     return await withConnection(ticket.machine, async (conn) => {
       const stdout = await runJobCommand(
@@ -151,7 +149,7 @@ export function liveNoticeDeps(): NoticeDeps {
     repoExists: liveRepoExists,
     resolveStarting: resolveStartingTicket,
     observe: (ticket): Promise<TicketObservation | undefined> => {
-      if (ticket.via?.kind === 'proxy' || !ticket.machine || !ticket.jobId) {
+      if (followedByProxy(ticket) || !ticket.machine || !ticket.jobId) {
         return Promise.resolve(undefined);
       }
       const jobId = ticket.jobId;

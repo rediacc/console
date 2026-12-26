@@ -2,7 +2,7 @@
 name = "@@NAME@@"
 main = "src/index.ts"
 compatibility_date = "2026-01-20"
-compatibility_flags = ["nodejs_compat"]
+@@COMPATIBILITY_FLAGS@@
 upload_source_maps = true
 
 # The executor is reached through the account origin's own subdomain, so a client needs no new
@@ -16,7 +16,15 @@ ACCOUNT_URL = "@@ACCOUNT_URL@@"
 REGION = "@@REGION@@"
 ENVIRONMENT = "@@ENVIRONMENT@@"
 EXECUTOR_CAP = "@@EXECUTOR_CAP@@"
-EXECUTOR_HEAVY_CAP = "@@EXECUTOR_HEAVY_CAP@@"@@EXTRA_VARS@@
+EXECUTOR_HEAVY_CAP = "@@EXECUTOR_HEAVY_CAP@@"
+AI_GATEWAY_ACCOUNT_ID = "@@AI_GATEWAY_ACCOUNT_ID@@"
+AI_GATEWAY_ID = "@@AI_GATEWAY_ID@@"
+AI_COMPANY_ID = "@@AI_COMPANY_ID@@"@@EXTRA_VARS@@
+
+# Secrets (never in this file, never put by hand): rediacc_ci.deploy.deploy_proxy uploads them from
+# our stores with each deploy. AI_GATEWAY_TOKEN is a gateway-scoped Cloudflare token the AiEgress
+# entrypoint (src/ai-egress.ts) sends as `cf-aig-authorization`; AI_ANTHROPIC_KEY is our Anthropic
+# key, sent as `x-api-key` on Premium calls only. The container holds neither.
 
 # Introspection goes through this binding, not a public fetch: this Worker and the account
 # Worker share the rediacc.cloud zone, and a same-zone subrequest never reaches another Worker
@@ -36,6 +44,14 @@ entrypoint = "CloudflareInternal"
 binding = "ISSUER"
 service = "@@ACCOUNT_SERVICE@@"
 entrypoint = "ExecutorIssuer"
+
+# The per-org AI credit ledger: the account Worker's CreditLedgerGate entrypoint answers reserve,
+# commit and release for AiEgress (PLAN-console-ai-credits.md D1, D4). Grants and refunds are
+# reachable only from the account Worker's own routes, never through this binding.
+[[services]]
+binding = "CREDITS"
+service = "@@ACCOUNT_SERVICE@@"
+entrypoint = "CreditLedgerGate"
 
 # The deployed version id, which /v1/ready reports so a deploy smoke can tell the new version
 # answers rather than the old one ("deploy success means the rollout started").

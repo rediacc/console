@@ -1,0 +1,100 @@
+{
+  "command": "repo down",
+  "family": "lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.steps.connect.title",
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "sessions",
+      "titleKey": "console.animations.steps.sessions.title",
+      "emits": ["sessions_end"],
+      "internal": []
+    },
+    {
+      "id": "services",
+      "titleKey": "console.animations.steps.composeDown.title",
+      "emits": ["compose_down"],
+      "internal": []
+    },
+    {
+      "id": "stop-docker",
+      "titleKey": "console.animations.steps.dockerStop.title",
+      "emits": ["docker_stop"],
+      "internal": []
+    },
+    {
+      "id": "unmount",
+      "titleKey": "console.animations.steps.unmount.title",
+      "emits": ["luks_unmount"],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "machine": {
+      "from": "config",
+      "path": "repositories.<ref>.machine",
+      "required": true
+    },
+    "unmount": {
+      "from": "args",
+      "path": "--unmount"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.end.repoDown.badge",
+      "summaryKey": "console.animations.end.repoDown.summary",
+      "next": "repo up {repo}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.end.repoDownFailed.summary",
+      "leftBehind": "backend-check",
+      "cleanup": "repo down {repo} --unmount"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.end.repoDownCancelled.summary",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "run_planned is not emitted yet (D3): the CLI fallback plan from this overlay is used until renet announces its step keys",
+    "step_progress is not emitted: no bytes or item counters exist for this command (D3 progress events do not exist yet)",
+    "executor legs `account`, `routing`, `executor_start` exist only on a served run (request-timing.ts), not in a local `rdc` run",
+    "`sessions_end` is a Record emitted only when --unmount ends at least one session; `docker_stop` and `luks_unmount` only with --unmount: a bare down runs `compose_down` alone, known only from the args",
+    "`compose_down` is always step_done without detail even when down() failed (downErr is returned later), so a failed down() does not mark its step failed",
+    "the kube runtime arm has no step emitter; a kube down draws one indeterminate machine step (renet_run)"
+  ],
+  "source": {
+    "files": [
+      "private/renet/pkg/orchestration/up_down_workflows.go:422",
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "private/renet/pkg/orchestration/sessions.go:44",
+      "private/renet/pkg/orchestration/up_down_workflows.go:410",
+      "private/renet/pkg/orchestration/up_down_workflows.go:422",
+      "private/renet/pkg/orchestration/workflows.go:540",
+      "private/renet/pkg/orchestration/workflows.go:519",
+      "private/renet/pkg/orchestration/up_down_workflows.go:333",
+      "packages/cli/src/commands/repo.ts:305"
+    ]
+  }
+}

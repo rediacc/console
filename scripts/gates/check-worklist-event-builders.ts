@@ -34,6 +34,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { type ControlCase, runControls } from '../lib/controls.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIR = path.join(ROOT, '.claude', 'hooks', 'stop');
@@ -43,23 +44,38 @@ const DIR = path.join(ROOT, '.claude', 'hooks', 'stop');
 const STATEFUL = new Set(['lease', 'add', 'state', 'md']);
 
 /**
- * The only functions permitted to construct a stateful event, each with the
- * reason it is not a rebuild. A rebuild -- reconstructing an item's state from
+ * The only functions permitted to construct a stateful event, keyed
+ * `<repo path>::<function>`, each with the reason it is not a rebuild. A bare
+ * function name is not a key: `plant_dated_lease` in any other file has
+ * earned nothing (review be9c5171.1). A rebuild -- reconstructing an item's state from
  * a fold -- belongs in snapshot_events and nowhere else.
  */
+const W = '.claude/hooks/stop/wl_store.py';
+const QU = '.claude/hooks/stop/test-lease-quoted-until.py';
 const ALLOWED: Record<string, string> = {
-  snapshot_events: 'THE shared builder: the one place a fold becomes events again',
-  load: 'the markdown mirror: its `md` event describes the FILE on disk, diffed against the store, never a fold rebuild',
-  add_item: 'the --add verb: a genuinely new item, with a fresh id',
-  add_items:
+  [`${W}::snapshot_events`]: 'THE shared builder: the one place a fold becomes events again',
+  [`${W}::load`]:
+    'the markdown mirror: its `md` event describes the FILE on disk, diffed against the store, never a fold rebuild',
+  [`${W}::add_item`]: 'the --add verb: a genuinely new item, with a fresh id',
+  [`${W}::add_items`]:
     'add_item and the --add-many verb: genuinely new items with fresh ids, one append; no fold is rebuilt',
-  set_state: 'the --tick/--defer verbs: one real state change to one named item',
-  lease_item: 'the --lease verb: a real, newly created lease, not a re-emitted one',
-  migrate_items:
+  [`${W}::set_state`]: 'the --tick/--defer verbs: one real state change to one named item',
+  [`${W}::lease_item`]: 'the --lease verb: a real, newly created lease, not a re-emitted one',
+  [`${W}::migrate_items`]:
     'the --migrate verb: its `add` is a NEW item and its `state` closes the original; both are real changes, not a reconstruction',
-  plant_historical_peer_event:
-    'test-backlog.py fixture: one raw 2020-dated `add` in a scratch store so a peer reads IDLE; no fold is rebuilt, and add_item would stamp now',
+  [`${QU}::plant_dated_lease`]:
+    'test fixture: a raw `lease` with a caller-chosen `at` and `until` (past or future) in a scratch store, so the quoted-until misfire and its renewals can be replayed; no fold is rebuilt, and lease_item would stamp now',
+  ['.claude/hooks/stop/test-red-unrouted.py::_note']:
+    'test fixture: a raw `lease` note shaped like the spawn-track resume event, planted in a scratch store to test routing; no fold is rebuilt',
+  [`${QU}::plant_dated_add`]:
+    'test fixture: a raw `add` dated four hours back in a scratch store, beside the dated leases above; no fold is rebuilt',
 };
+
+/** The ALLOWED key for a function in a file: `<repo path>::<function>`. Both
+ *  halves must match, so an allowed name defined in any other file is refused. */
+function allowKey(relFile: string, fn: string): string {
+  return `${relFile.split(path.sep).join('/')}::${fn}`;
+}
 
 /** Floor for the corpus: see the VACUOUS refusal in main(). */
 const MIN_EMISSIONS = 10;
@@ -89,7 +105,11 @@ function enclosingFn(lines: string[], idx: number): string {
   return '<module>';
 }
 
-function scan(files: string[]): Finding[] {
+function scan(
+  files: string[],
+  root: string = ROOT,
+  allowed: Record<string, string> = ALLOWED
+): Finding[] {
   const out: Finding[] = [];
   for (const f of files) {
     const lines = fs.readFileSync(f, 'utf-8').split('\n');
@@ -100,14 +120,29 @@ function scan(files: string[]): Finding[] {
       const ev = m[1] as string;
       if (!STATEFUL.has(ev)) return;
       const fn = enclosingFn(lines, i);
-      if (fn in ALLOWED) return;
-      out.push({ file: path.relative(ROOT, f), line: i + 1, fn, ev });
+      const rel = path.relative(root, f);
+      if (Object.hasOwn(allowed, allowKey(rel, fn))) return;
+      out.push({ file: rel, line: i + 1, fn, ev });
     });
   }
   return out;
 }
 
+/** ALLOWED keys that name no live `def`: a bare name, a missing file, or a
+ *  function the file no longer defines. */
+function staleAllowances(allowed: Record<string, string>, root: string): string[] {
+  return Object.keys(allowed).filter((key) => {
+    const cut = key.lastIndexOf('::');
+    if (cut <= 0) return true;
+    const abs = path.join(root, key.slice(0, cut));
+    if (!fs.existsSync(abs)) return true;
+    const fn = key.slice(cut + 2);
+    return !new RegExp(`^\\s*def\\s+${fn}\\s*\\(`, 'm').test(fs.readFileSync(abs, 'utf-8'));
+  });
+}
+
 function selftest(): void {
+  const cases: ControlCase[] = [];
   const tmp = fs.mkdtempSync(path.join(process.env.TMPDIR ?? '/tmp', 'wleb-'));
   const clean = path.join(tmp, 'clean.py');
   fs.writeFileSync(
@@ -120,11 +155,11 @@ function selftest(): void {
       '',
     ].join('\n')
   );
-  if (scan([clean]).length !== 0) {
-    console.error('  FAIL  CONTROL: the shared builder itself was reported');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: an emission inside the shared builder is allowed');
+  cases.push({
+    name: 'CONTROL: an emission inside the shared builder is allowed',
+    ok: !(scan([clean], tmp, { 'clean.py::snapshot_events': 'selftest' }).length !== 0),
+    detail: 'CONTROL: the shared builder itself was reported',
+  });
 
   // EVERY DECLARED VARIANT, not a sample. The plant is the exact defect -- a
   // second rebuild path of its own -- but running it for `lease` alone leaves
@@ -144,16 +179,31 @@ function selftest(): void {
       ].join('\n')
     );
     const found = scan([planted]);
-    if (found.length !== 1 || found[0]?.fn !== 'some_other_rebuild' || found[0]?.ev !== kind) {
-      console.error(
-        `  FAIL  the planted "${kind}" builder was NOT caught: ${JSON.stringify(found)}`
-      );
-      process.exit(1);
-    }
+    cases.push({
+      name: `a second hand-rolled builder is caught for the "${kind}" stateful kind`,
+      ok: found.length === 1 && found[0]?.fn === 'some_other_rebuild' && found[0].ev === kind,
+      detail: `the planted "${kind}" builder was NOT caught: ${JSON.stringify(found)}`,
+    });
   }
-  console.log(
-    `  PASS  a second hand-rolled builder is caught for all ${STATEFUL.size} stateful kind(s)`
-  );
+
+  // AN ALLOWED NAME IN A FOREIGN FILE IS STILL REFUSED. Each allowance names
+  // one function in one file; the same name defined anywhere else has earned
+  // nothing, so every allowed function name is planted in a file the
+  // allowlist does not name and must be caught (review be9c5171.1).
+  for (const key of Object.keys(ALLOWED)) {
+    const fn = key.slice(key.lastIndexOf('::') + 2);
+    const foreign = path.join(tmp, `foreign-${fn}.py`);
+    fs.writeFileSync(
+      foreign,
+      [`def ${fn}(fold):`, '    return [{"ev": "lease", "id": r} for r in fold]', ''].join('\n')
+    );
+    const found = scan([foreign]);
+    cases.push({
+      name: `the allowed function name "${fn}" is refused outside its own file`,
+      ok: found.length === 1 && found[0]?.fn === fn,
+      detail: `"${fn}" in a file the allowlist does not name was NOT caught: ${JSON.stringify(found)}`,
+    });
+  }
 
   // A non-stateful event must not be policed: over-blocking teaches people to
   // route around the gate, which is how a guard dies.
@@ -162,18 +212,34 @@ function selftest(): void {
     brief,
     ['def anything(x):', '    return {"ev": "brief", "by": x}', ''].join('\n')
   );
-  if (scan([brief]).length !== 0) {
-    console.error('  FAIL  CONTROL: a non-stateful event was policed');
-    process.exit(1);
-  }
-  console.log('  PASS  CONTROL: a report-only event is out of scope');
+  cases.push({
+    name: 'CONTROL: a report-only event is out of scope',
+    ok: !(scan([brief]).length !== 0),
+    detail: 'CONTROL: a non-stateful event was policed',
+  });
+
+  // The stale-allowance check, both directions: the live key passes, and a
+  // bare name, a missing file and a vanished function are each reported.
+  const staleProbe = {
+    'clean.py::snapshot_events': 'live',
+    snapshot_events: 'bare name',
+    'gone.py::snapshot_events': 'missing file',
+    'clean.py::vanished_fn': 'missing function',
+  };
+  const stale = staleAllowances(staleProbe, tmp);
+  cases.push({
+    name: 'a stale or bare ALLOWED key is reported, a live one is not',
+    ok: !(stale.join(',') !== 'snapshot_events,gone.py::snapshot_events,clean.py::vanished_fn'),
+    detail: `stale-allowance check misjudged: ${JSON.stringify(stale)}`,
+  });
   fs.rmSync(tmp, { recursive: true, force: true });
+  if (runControls(cases) !== 0) process.exit(1);
 }
 
 function main(): void {
   if (process.argv.includes('--selftest')) {
     selftest();
-    console.log('check-worklist-event-builders: selftest ok (3 controls)');
+    console.log('check-worklist-event-builders: selftest ok');
     return;
   }
   if (!fs.existsSync(DIR)) {
@@ -206,6 +272,19 @@ function main(): void {
     process.exit(1);
   }
 
+  // A STALE ALLOWANCE IS A FAILURE. An entry whose file or function is gone
+  // allows nothing today and would silently allow whatever next takes the name.
+  const stale = staleAllowances(ALLOWED, ROOT);
+  if (stale.length > 0) {
+    console.error(`✗ ${stale.length} ALLOWED entry(ies) name no live function:`);
+    for (const k of stale) console.error(`  ${k}`);
+    console.error(
+      '\n  Each key is `<repo path>::<function>` and must name a def that exists. Delete the\n' +
+        '  entry, or correct its path, in scripts/gates/check-worklist-event-builders.ts.'
+    );
+    process.exit(1);
+  }
+
   const findings = scan(files);
   if (findings.length > 0) {
     console.error(`✗ ${findings.length} event emission(s) outside the shared builder:\n`);
@@ -217,7 +296,7 @@ function main(): void {
         '  Two copies of that shape already diverged once: both re-emitted a lease for an\n' +
         '  item carrying until/worker, and the fold reads a lease as ">", so finished work\n' +
         '  came back as in-flight (39 of 189 items, 2026-09-04).\n' +
-        '  If this really is a new legitimate emitter, add it to ALLOWED in\n' +
+        '  If this really is a new legitimate emitter, add `<file>::<function>` to ALLOWED in\n' +
         '  scripts/gates/check-worklist-event-builders.ts with the reason it is not a rebuild.'
     );
     process.exit(1);

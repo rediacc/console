@@ -1,0 +1,116 @@
+---
+title: "分叉儲存庫"
+description: "在數秒內複製整個儲存庫（應用程式、資料庫、檔案）。任何大小。不占用額外磁碟空間。"
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 8
+language: zh-Hant
+sourceHash: "6811b8679315bca8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![教學：分叉儲存庫](/assets/tutorials/tutorial-forking.cast)
+
+# 分叉儲存庫
+
+在數秒內分叉整個正式環境（應用程式、資料庫、設定檔案）。任何大小。不占用額外磁碟空間。想分叉幾次都可以。
+
+口號：**複製正式環境，什麼都不弄壞。**
+
+## 先準備一些可以弄丟的東西
+
+首先，給執行中的應用程式一個檔案，好讓您能證明分叉是隔離的。在 VS Code 中開啟儲存庫，然後在儲存庫內建立一個標記檔案：
+
+```bash
+rdc vscode connect my-app
+```
+
+```bash
+echo "Hello from production" > index.html
+```
+
+現在建立分叉。
+
+## 分叉
+
+<TutorialStep number={1} />
+
+![父儲存庫展開成多個獨立的副本](/img/tutorials/tutorial-forking/slide-1.svg)
+
+一個指令。它複製了一切（應用程式、資料庫、設定檔案），而且只花了數秒。再執行一次，就會得到另一個獨立的副本。
+
+## 為什麼這麼快？
+
+![不論資料夾多大，分享資料夾連結的速度都一樣](/img/tutorials/tutorial-forking/slide-2.svg)
+
+分叉與父儲存庫共用未變更的資料，而不是複製它，因此父儲存庫的大小完全不影響分叉所需的時間。分叉只有在發生變更時才占用額外的磁碟空間。
+
+![1 GB、100 GB、1 TB。每次時間都一樣。](/img/tutorials/tutorial-forking/slide-3.svg)
+
+就像分享資料夾的連結：大小無關緊要。1 GB、100 GB、1 TB。每次時間都一樣。
+
+## 哪些是共用的，哪些是您的
+
+![許多面鏡子，一個太陽：共用的基底，您的變更屬於您](/img/tutorials/tutorial-forking/slide-4.svg)
+
+把父儲存庫想成一個固定的光源。您的分叉一開始與它完全相同。寫入分叉，寫入的內容就留在分叉中。不論有多少分叉指向父儲存庫，它都不會改變。
+
+> 您握不住太陽，但可以把它留在鏡子裡。
+
+## 如果父儲存庫之後改變了呢？
+
+![分叉是一張定格的照片；父儲存庫像河流一樣繼續流動](/img/tutorials/tutorial-forking/slide-5.svg)
+
+現在想像快照。分叉的瞬間，您就把父儲存庫定格在那一刻。父儲存庫繼續往前走，您的分叉不會。
+
+如果父儲存庫之後有變更，您的分叉仍停留在原來的狀態。
+
+> 您握不住河流，但可以把它留在照片裡。
+
+## 磁碟用量維持平穩
+
+![一個 100 GB 儲存庫的五個分叉，總計仍約 100 GB](/img/tutorials/tutorial-forking/slide-6.svg)
+
+這就是您的磁碟不會爆滿的原因。一個 100 GB 儲存庫分叉五次？總計仍約 100 GB。您只需為每個分叉中變更的部分付出磁碟空間。
+
+> 想分叉五次就分叉五次。您的磁碟根本不會察覺。
+
+## 分叉*不會*繼承的東西：各儲存庫的機密
+
+分叉是父儲存庫磁碟的副本，因此正式環境存在磁碟上的任何東西也會出現在分叉中：`.env` 檔案、設定檔案中的金鑰、資料庫磁碟區中的密碼。分叉不會繼承的是[儲存庫機密](/zh-Hant/docs/repositories-secrets)（`rdc repo secret`）：它們與磁碟分開存放，因此分叉一開始的機密對照表是空的。存放在那裡的正式環境認證資訊留在正式環境，新分叉的對外網路則從 `registry` [對外流量政策](/zh-Hant/docs/repositories-limits#fork-egress)開始。[管理機密](/zh-Hant/docs/tutorial-managing-secrets)教學會說明如何將認證資訊移出磁碟。
+
+## 驗證隔離
+
+同時列出兩個儲存庫：
+
+<TutorialStep number={2} />
+
+您會看到 `my-app` 與 `my-app:experiment` 同時執行。在原本的儲存庫中，標記檔案就在您原來放置的地方：
+
+<TutorialStep number={3} />
+
+現在做一個破壞性的變更，但只在分叉內：
+
+<TutorialStep number={4} />
+
+回到原本的儲存庫檢查：
+
+<TutorialStep number={5} />
+
+標記檔案仍然在這裡，未受影響。分叉的變更留在分叉中。相同的映像檔，各自獨立的 Docker 常駐程式與檔案系統。
+
+## 清理
+
+完成後，直接刪除分叉：
+
+<TutorialStep number={6} />
+
+原本的儲存庫完全保持原狀。**分叉、實驗、弄壞、刪除。** 毫無風險。
+
+---
+
+下一篇：[分叉隔離實際操作](/zh-Hant/docs/tutorial-fork-isolation)。

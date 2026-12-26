@@ -55,4 +55,5 @@ type TelemetryDetailValue = string | number | boolean | null | undefined;
  * Context object for telemetry events.
  */
 type TelemetryContext = Record<string, TelemetryDetailValue>;
+
 export type { TelemetryContext };

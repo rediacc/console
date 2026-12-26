@@ -25,7 +25,7 @@
  * event stream, so the client's render path is identical in both modes.
  */
 
-import type { JobOverlap, JobState } from '@rediacc/shared/cli-contract/wire';
+import type { JobOverlap, JobState, WireEventType } from '@rediacc/shared/cli-contract/wire';
 
 /**
  * One step of a `job start --steps` plan, as renet keeps it in the spool. The
@@ -43,7 +43,8 @@ interface JobStepPlan {
 
 /** Structured event from renet's NDJSON events protocol. */
 export interface RenetEvent {
-  type: 'log' | 'step_start' | 'step_done' | 'output' | 'result';
+  /** Every wire event type, the run event contract's (PLAN-run-animations D3) included. */
+  type: WireEventType;
   ts?: string;
   name?: string;
   msg?: string;
@@ -51,6 +52,14 @@ export interface RenetEvent {
   duration_ms?: number;
   detail?: string;
   data?: unknown;
+  /** The step's start in epoch milliseconds on the executor's clock (serve/request-timing.ts). */
+  started_at_ms?: number;
+  /** Where the step spends its time; a renet step without one is the machine's. */
+  place?: 'account' | 'routing' | 'executor' | 'network' | 'machine';
+  /** `step_retry`: the attempt now starting (1-based), of how many, and why the last one failed (wire.ts). */
+  attempt?: number;
+  max_attempts?: number;
+  reason?: string;
 }
 
 /**
@@ -60,10 +69,7 @@ export interface RenetEvent {
  * mutating verb used to run first.
  */
 export type RepoExpectation =
-  | 'repo_present'
-  | 'repo_absent'
-  | 'repo_unmounted'
-  | 'ceph_datastores_exist';
+  'repo_present' | 'repo_absent' | 'repo_unmounted' | 'ceph_datastores_exist';
 
 /** A machine referenced by an operation besides the primary target (backup peers). */
 export interface ExtraMachine {
@@ -252,6 +258,8 @@ export interface ExecuteResult {
   errorCode?: string;
   /** Actionable guidance for operators or automation */
   errorGuidance?: string;
+  /** The question a served command was refused at, because its caller had not confirmed it. */
+  confirmQuestion?: string;
   /**
    * The machine address an `EGRESS_UNREACHABLE` connect never got an answer from. Set only for that code; `rdc serve` sends it in the egress-unreachable report and removes it before the result line is written.
    */
@@ -281,6 +289,8 @@ export interface ExecuteResult {
    * goes on, and `rdc job wait <id>` follows it.
    */
   state?: JobState;
+  /** When the job ended, by the machine's own clock. */
+  finishedAt?: string;
   /** True when the job finished inside the attach window. */
   attached?: boolean;
   /** The network ID `job start` allocated for a `network_id: "auto"` vault (section 14). */
@@ -290,7 +300,7 @@ export interface ExecuteResult {
   /** Step timing from renet (parsed from JSON output) */
   steps?: { name: string; duration_ms: number; detail?: string }[];
   /** CLI-side step timing (config, SSH connect, provision, verify, license) */
-  cliSteps?: { name: string; duration_ms: number; startedAtMs?: number }[];
+  cliSteps?: { name: string; duration_ms: number; detail?: string; startedAtMs?: number }[];
   /** All steps combined (CLI overhead + renet execution) */
   allSteps?: { name: string; duration_ms: number; detail?: string }[];
 }

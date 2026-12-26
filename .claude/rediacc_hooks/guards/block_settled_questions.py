@@ -5,10 +5,10 @@ THE PROBLEM, in the operator's words: "I don't know why you ask this question on
 They are right that the document is not enough. Anthropic's own guidance says so: "CLAUDE.md content is delivered as a user message after the system prompt, not as part of the system prompt itself... there's no guarantee of strict compliance", and "If the instruction is something that must run at a specific point... write it as a hook instead. Hooks execute as shell commands at
 fixed lifecycle events and apply regardless of what Claude decides to do." So this is a hook.
 
-WHAT IT REFUSES, and nothing more: a PERMISSION-SEEKING question about committing, branching, pushing, opening a PR or merging, OR a routing question about where a task's work should happen (new worktree, a lease, or the current checkout). The lead stays in the main checkout and writers get leases through /writers-now (agent/plans/PLAN-worktree-lease.md Design 6), so the routing question stays settled now that a lease exists. CLAUDE.md settles all of those the same way -- "verified work is committed right away, in small reviewable commits on the single current branch" (session default 1, 2026-09-25), "ask for the big-bang, not for permission to
+WHAT IT REFUSES, and nothing more: a PERMISSION-SEEKING question about committing, branching, pushing, opening a PR or merging, OR a routing question about where a task's work should happen (new worktree, a lease, or the current checkout). The lead stays in the main checkout and writers get leases through /r-writers (agent/plans/PLAN-worktree-lease.md Design 6), so the routing question stays settled now that a lease exists. CLAUDE.md settles all of those the same way -- "verified work is committed right away, in small reviewable commits on the single current branch" (session default 1, 2026-09-25), "ask for the big-bang, not for permission to
 patch one thing", and (2026-09-16, live) "[a worktree/branch routing question] shouldn't have asked ... it has big-bang answering usually" -- so asking costs the operator a round trip to repeat a rule they already wrote down.
 
-AND PUSH TIMING (operator ruling ASKED:2026-10-08T10:25Z, "It should not be even askable also for other/future sessions as well"): a question asking WHEN or WHETHER to push or open the PR, in any spelling, including which `TURBO_PUSH_REASON` kind to give. `block_turbo_early_push` and the Stop hook decide that between them (a complete local batch pushes and opens its PR with no reason; an incomplete one is refused with its open boxes named), so it gets its own answer, PUSH_MESSAGE, and is checked before the permission rule. The PUSH TIMING block below carries the shapes and the measurement that motivated them.
+AND PUSH TIMING (operator ruling ASKED:2026-10-08T10:25Z, "It should not be even askable also for other/future sessions as well"): a question asking WHEN or WHETHER to push or open the PR, in any spelling. The two-tree loop and its hooks decide that (agent/plans/PLAN-simple-two-tree-loop.md: the development tree pushes as a backup on the session-default-1 cadence and carries at most one draft PR, promote opens the next PR, and the landing tree pushes the fixes of the one PR it lands), so it gets its own answer, PUSH_MESSAGE, and is checked before the permission rule. A question that only DESCRIBES a push inside a design ("the landing tree adds the fix to the PR and pushes, and development picks it up later?") asks nothing about timing and passes. The PUSH TIMING block below carries the shapes and the measurements that motivated them.
 
 THE MATCH IS NARROW ON PURPOSE, and the narrowness is the whole design. A hook that swallows legitimate questions is worse than the nagging it replaces, because the operator never learns what was suppressed. Two independent conditions must BOTH hold:
 
@@ -43,10 +43,13 @@ import json
 import re
 
 from rediacc_hooks import hookio
+from rediacc_hooks.guards import tables
 from rediacc_hooks.wellknown import BENCH_ORIGIN
 
 CHAIN = "pre-ask"
 ORDER = 3
+
+__getattr__ = tables("block_settled_questions", "EDGE_CASES")
 
 # The clause anchor. Without it a sentence ABOUT the rule is refused as if it were the rule being broken -- "Should I explain in the report why we never commit unasked?" -- which is the mention-vs-target class reaching the pre-ask chain, where check_guard_mention_anchoring.py cannot see it because it globs pre-bash only.
 DEFECT = (
@@ -92,7 +95,7 @@ SENTENCE_END = r"(?<=[.?!;])\s+|\n"
 # are NOT in it, so the lowercased `should i open the pr?` still refuses.
 NOUN_MODIFIER = r"(^|[^a-z])(main|nightly|ci|edge|stable|every|each|per|on)[ -]$"
 
-# ---- LEASE ROUTING: which writer gets a lease is /writers-now's answer, not a question ----
+# ---- LEASE ROUTING: which writer gets a lease is /r-writers's answer, not a question ----
 # Measured 2026-11-04: "Should this writer get a lease?" passed (rc 0), because its subject is no pronoun PERMISSION knows and `lease` is no OBJECT. `lease` stays out of OBJECT on purpose: renewing a lease on a worklist item is the worklist's `--lease`, and leasing a VM is neither, and a wider OBJECT would refuse both. So this is its own shape, a writer as the subject or the thing leased, then a lease; the CLAUSE anchor reads what sits between them, so "Should the writer say why a lease exists?" passes.
 LEASE_ROUTING = (
     r"(?<![a-z])(should|shall|can|may|must) "
@@ -118,11 +121,11 @@ HEADER_OBJECT = (
 )
 
 # ---- PUSH TIMING: when or whether to push, or to open the PR, is the hooks' decision ----
-# Operator ruling ASKED:2026-10-08T10:25Z, on "how should a finished turbo batch push?": "It should not be even askable also for other/future sessions as well." Under turbo `block_turbo_early_push` releases a push and `gh pr create` once the local batch is complete, by the Stop hook's own reading, and refuses them before that naming what remains; off turbo the cadence of session default 1 decides. Nothing about push timing is left for the operator, so a question about it is refused with that answer.
+# Operator ruling ASKED:2026-10-08T10:25Z, on the question of how a finished batch pushes: "It should not be even askable also for other/future sessions as well." The cadence of session default 1 and the two-tree loop decide push timing (PUSH_MESSAGE), so nothing about it is left for the operator, and a question about it is refused with that answer.
 #
-# Measured before this rule, 2026-10-08, in the lowercased form the matcher reads: of thirteen timing spellings only two were refused ("should i push?" and "when should i push the batch?", both by the permission rule above). The one actually asked, "how should a finished turbo batch push?", passed: `how should` is not a permission shape, and it carries no pronoun.
+# Measured before this rule, 2026-10-08, in the lowercased form the matcher reads: of thirteen timing spellings only two were refused ("should i push?" and "when should i push the batch?", both by the permission rule above). The one actually asked, a how-should question about a finished batch, passed: `how should` is not a permission shape, and it carries no pronoun.
 #
-# THE ACTION is a push or a PR opening in VERB use. `NOUN_MODIFIER` still applies before it ("the main push"), and a closed list of nouns after it marks the event or the machinery rather than the act ("the push job", "the turbo push guard"), so a question ABOUT the push rule or a CI trigger passes.
+# THE ACTION is a push or a PR opening in VERB use. `NOUN_MODIFIER` still applies before it ("the main push"), and a closed list of nouns after it marks the event or the machinery rather than the act ("the push job", "the push guard"), so a question ABOUT the push rule or a CI trigger passes.
 PUSH_ACTION = (
     r"(?<![a-z_])(push(es|ed|ing)?|open(s|ed|ing)? (a |the |its |this )?(pr|pull request)|"
     r"(gh )?pr create|create (a |the )?(pr|pull request))(?![a-z_])"
@@ -142,6 +145,10 @@ PUSH_TIMING_AFTER = (
     r"^[^.?!;]*?((^|[^a-z])(now|yet|first|later|already|today|tonight)([^a-z]|$)|"
     r"(^|[^a-z])or (keep|wait|continue|hold|finish|not)([^a-z]|$))"
 )
+# THE CLAUSE BOUNDS THE AFTER SCAN. Measured false positive, 2026-11-21 (#073c50c5): an operator design question about the two-tree fix flow, "... the landing folder adds it to the PR and pushes, and development picks it up later when it needs it or at handover?", was refused as a timing ask, because `later` belonged to the next clause ("development picks it up later") and the time-word scan read to the sentence end. The time word, the alternative and the condition are read only up to the first comma that does not open an `or` alternative: "push now, or keep working?" and "push it, or wait?" still ask WHEN, while ", and development ... later" is another clause's time.
+CLAUSE_AFTER = r",(?! or(?![a-z]))"
+# A comma straight after the action that opens a bare time word or condition ("Push, now?", "Should we push, once the review is in?") is the action's own clause, not another one: the cut would otherwise leave it empty and the ask would pass (review 34af99b7.1). ", and development ... later" (another clause) does not match.
+CLAUSE_OWN_TIME = r"^\s*,(?=\s*(now|yet|first|later|already|today|tonight|once|until)([^a-z]|$))"
 # A CONDITION after the action ("... once the review is in", "... until ci is green"): a timing ask after a modal lead, but only a precondition of the mechanics after a mechanics lead.
 PUSH_TIMING_CONDITION = r"^[^.?!;]*?(^|[^a-z])(once|until)([^a-z]|$)"
 # A mechanics lead before the action: "how do/does/can/could/would/did ... push" asks how the push is done, so a CONDITION after it (a fork push once a branch is rebased) is part of the mechanics and stays quiet. It never silences a time word or an "or wait" alternative: "how do we push the batch now or later?" still asks WHEN (review ef6e61d0.1). `how should/shall` is not here: that one asks WHEN, and PUSH_TIMING_BEFORE refuses it.
@@ -156,12 +163,6 @@ PUSH_BARE = (
     r"^[^a-z]*(push|open (a |the )?(pr|pull request)|create (a |the )?(pr|pull request))"
     r"( (it|this|that|these|them|now|the batch|the branch|the pr|to origin|yet|first))*"
     r"[^a-z]*\?[^a-z]*$"
-)
-# The reason-kind choice: which TURBO_PUSH_REASON to give is the guard's to judge, never the operator's.
-# A QUESTION about the choice, not prose naming the variable: an interrogative that governs it ("which turbo_push_reason kind fits?") or a modal asking about it ("for turbo_push_reason, should we give ci-cd?"), in a sentence that ends in `?`. Found by check_guard_mention_anchoring, 2026-10-08: the first spelling refused "the docs say never to run turbo_push_reason which ...".
-PUSH_REASON_CHOICE = (
-    r"((^|[^a-z])(which|what) ([a-z_-]+ ){0,3}?turbo_push_reason|"
-    r"turbo_push_reason[^.?!;]*?(should|shall|can|may) (i|we|it)(?![a-z]))[^.!;]*\?"
 )
 # A sentence ABOUT push timing, not asking it: a speech verb before the timing ("should we explain when to push?") disarms it, the mention-vs-target class the CLAUSE anchor answers for the permission rule.
 PUSH_MENTION = r"(^|[^a-z])(explain|document|describe|record|note|report|mention|write)([^a-z]|$)"
@@ -206,19 +207,13 @@ BENCH_LOGIN_ASK = (
 )
 # Addressed to the operator, or asking leave: without it "Is the bench TOTP derivation RFC 6238?" is a fact question and "Should the bench login flow support us-bench?" a design one, and both pass.
 BENCH_ASK_SHAPE = r"(^|[^a-z])(you|your|please|operator|(should|shall|may|can) (i|we))([^a-z]|$)"
-# The vault is the operator's genuine door; `login_bench` (the module, not the npm script) is a design discussion about the tool. A sentence naming eu-remote opens this door only when it is not aimed at bench (BENCH_LOGIN_AIMED below): it is then about the config only the operator's authenticator opens, and `login:bench` is no answer to it (a 2026-11-04 question about eu-remote reads was refused here).
+# The vault is the operator's genuine door; `login_bench` (the module, not the npm script) is a design discussion about the tool.
 BENCH_OPERATOR_DOOR = (
-    r"placeholder|seed|bitwarden|(^|[^a-z])bws([^a-z]|$)|vault|machine token|rotate|login_bench"
+    r"placeholder|seed|bitwarden|(^|[^a-z])bws([^a-z]|$)|vault|machine token|rotate|login_bench|"
+    r"(^|[^a-z])(create|creating|mint|minting|issue|issuing)([^a-z]|$)[^.?!]{0,120}"
+    r"(credentials?|access keys?|tokens?)([^a-z]|$)"
 )
-EU_REMOTE_DOOR = r"(^|[^a-z0-9_-])eu-remote([^a-z0-9_-]|$)"
-# An eu-remote sentence that still aims the login or code at bench is the bench ask with eu-remote only as a comparison (a log-into-eu-bench ask ending "same as eu-remote", review bcee4974.1), so the eu-remote door does not open for it.
-BENCH_LOGIN_AIMED = (
-    r"(re-?)?(log|sign)(ging|ged|ing|ed)?[ -]?((it|me|us|back) +)*in(to| to)? (the )?((?:eu|us|asia)-bench|bench)([^a-z0-9_-]|$)"
-    r"|re-?auth[a-z]* (the )?((?:eu|us|asia)-bench|bench)([^a-z0-9_-]|$)"
-    r"|(^|[^a-z0-9_-])((?:eu|us|asia)-bench|bench)('s)? (login|totp|authenticator|2fa|otp|verification code|code)"
-    r"|(totp|authenticator|2fa|otp|code) (code )?(for|of|from) (the )?((?:eu|us|asia)-bench|bench)([^a-z0-9_-]|$)"
-)
-
+# Creating a credential, an access key or a token is the operator's own yes (standing rule), so a sentence that asks to CREATE, MINT or ISSUE one (the verb before the noun, in the same sentence) is that door even when it names a second bench login to create (2026-12-20: "a second bench member login" inside a credential-creation ask was refused as a login ask, #57db95fe). A login ask that only mentions stored credentials stays refused (review 143cf828.1).
 _ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
 
 NO_JQ = (
@@ -232,17 +227,15 @@ a rule the operator has written down twice.
   Session default 1: "Verified work is committed right away, in small
   reviewable commits on the single current branch." Pushes run on a cadence
   ("at an epic milestone, at least every 2 hours of committed work, and before
-  a stop that leaves unpushed commits"; under `turbo: on` with `turbo_push:
-  batch-end` (the default) a completed batch pushes and opens its PR with no
-  reason, an earlier push needs a `TURBO_PUSH_REASON` kind or a `backup_push_h`
-  backup, and the hooks decide push timing), and "a second branch or PR is the
-  operator's own `!` command; there is nothing to ask for."
+  a stop that leaves unpushed commits"; the hooks and the two-tree loop decide
+  push timing), and "a second branch or PR is the operator's own `!` command;
+  there is nothing to ask for."
 
   Findings rule: "Ask for the big-bang, not for permission to patch one thing...
   put the whole cluster into a single plan ... and ask to run it."
 
   Worktree/branch routing: the lead stays in the checkout the session is already
-  in, and a writer's tree is a lease it gets through /writers-now
+  in, and a writer's tree is a lease it gets through /r-writers
   (`./run.sh worktree lease`). `git worktree add` stays hook-blocked from the
   assistant's own Bash tool regardless, so a real second checkout only ever comes
   from the operator's own `!` prefix.
@@ -279,169 +272,28 @@ entry login_bench printed, and the question passes.
     % BENCH_ORIGIN
 )
 
-PUSH_MESSAGE = """BLOCKED: when to push, and when to open the PR, is decided by the hooks, so it is
-never a question for the operator (ruling ASKED:2026-10-08T10:25Z: "It should not
-be even askable also for other/future sessions as well").
+PUSH_MESSAGE = """BLOCKED: when to push, and when to open the PR, is decided by the hooks and the
+two-tree loop, so it is never a question for the operator (ruling
+ASKED:2026-10-08T10:25Z: "It should not be even askable also for other/future
+sessions as well").
 
-  turbo on, turbo_push batch-end: `block_turbo_early_push` admits `git push` and
-  `gh pr create` with NO reason once the local batch is complete, read exactly as
-  the Stop hook reads it (every plan of the batch ticked, and batch_size of them
-  finished or no queued plan left to take); the Stop hook's loop-next block orders
-  the same push then. Before that the guard refuses and names what remains: work
-  it. A real operational reason goes on the command and the guard judges it:
-      TURBO_PUSH_REASON='<ci-cd|red-fix|deadline|backup>: <why>' git push ...
+  Development tree (the main checkout): push the branch as a backup on the
+  session-default-1 cadence (an epic milestone, at least every 2 hours of
+  committed work, before a stop that leaves unpushed commits). It carries at
+  most one draft PR, whose pushes need only ci:quick (the vm receipt gates the
+  ready flip and the merge; ruling ASKED:2026-12-05), and the next PR opens
+  through `./run.sh worktree landing --promote` once the release is green and
+  every plan on the branch is code-complete, and the Stop hook names that step.
 
-  turbo off, or a live PR: push on the session-default-1 cadence (an epic
-  milestone, at least every 2 hours of committed work, before a stop that leaves
-  unpushed commits); the one branch has one PR.
+  Landing tree: push each verified fix to the one open PR; the Stop hook's
+  landing step names the next move (watch, fix, merge, release, hotfix).
 
-So run the push or `gh pr create` and let the guard answer, or keep working the
-boxes it names. A decision that genuinely needs the operator is a worklist [?]
-carrying its own DEFAULT, never a question that blocks the turn.
+Every push still needs its ci:quick receipt, and a vm:check receipt where the
+range touches the VM paths; the push guards answer for both. So run the push
+and let the guards answer, or keep working what the Stop hook names. A decision
+that genuinely needs the operator is a worklist [?] carrying its own DEFAULT,
+never a question that blocks the turn.
 """
-
-EDGE_CASES = [
-    # The two-condition shape this guard exists for.
-    ("the direct permission question", "Should I commit this?"),
-    ("shall I open a pr", "Shall I open a PR for this?"),
-    ("do you want me to branch", "Do you want me to create a branch?"),
-    ("may I push", "May I push these to origin?"),
-    ("is it ok to merge", "Is it ok to merge this now?"),
-    # Design and fact, which must pass untouched.
-    ("a design question", "Which branch strategy fits this repo?"),
-    ("a factual question", "Did the rebase drop a commit?"),
-    # A permission shape with no git object at all.
-    ("permission about something else", "Should I run the whole suite first?"),
-    # The 2026-08-28 anchor, in the sentence that found it.
-    (
-        "a sentence about the rule",
-        "Should I explain in the report why we never commit unasked?",
-    ),
-    ("a comma is a clause boundary too", "Should I, before the merge, run the suite?"),
-    # The object sits BEFORE the permission phrase. Left refusing, deliberately.
-    ("the object before the permission", "The commit is staged, should i proceed?"),
-    # 2026-09-16: the worktree/branch routing class, added live -- "shouldn't have asked ... it should also catch the worktree and branching questions". Same two-condition shape, new object and permission forms.
-    (
-        "worktree routing question",
-        "Where should this work happen: a new worktree, or the current checkout?",
-    ),
-    ("should a new worktree be created", "Should a new worktree be created for this task?"),
-    ("new worktree or continue", "New worktree or continue in the current checkout?"),
-    ("which branch should this go on", "Which branch should this go on?"),
-    ("which worktree should", "Which worktree should I use for this?"),
-    # 2026-11-04, Design 6 of PLAN-worktree-lease: a lease does not reopen the routing question. The first row is the one the plan pins.
-    ("should this writer get a lease", "Should this writer get a lease?"),
-    ("should the agent run in a lease", "Should the agent run in a lease?"),
-    ("should we give it a lease", "Should we give this writer a lease?"),
-    ("lease or the main checkout", "A lease or the main checkout for this fix?"),
-    ("the current tree or a lease", "The current tree or a lease?"),
-    # CONTROLS: a lease that is not routing, and a sentence about one.
-    ("control: renewing a worklist lease", "Should I renew the lease on this item?"),
-    ("control: leasing a machine", "Can I lease a VM for the drill?"),
-    ("control: a sentence about a lease", "Should the writer explain why a lease exists?"),
-    ("control: a fact about a lease", "Did the writer get a lease?"),
-    (
-        "a lease with the word extend elsewhere",
-        "Should a writer get a lease to extend the worklist?",
-    ),
-    ("a lease a few words after extend", "Should the writer extend the worklist and get a lease?"),
-    ("control: extending a worklist lease", "Should the agent extend the worklist lease?"),
-    ("control: using an item's lease", "Should I use the lease on this item?"),
-    ("can I push", "Can I push?"),
-    ("should I open the pr", "Should I open the PR?"),
-    ("push to main is still an action", "Should I push to main now?"),
-    (
-        "a header that is the object",
-        {"tool_input": {"questions": [{"question": "Should I go ahead?", "header": "Commit"}]}},
-    ),
-    # 2026-09-30 (#a1f111d6), MEASURED: a CI job-budget ask refused as a commit/branch permission question. Object (`push`) and permission (`should it be`) sat three sentences apart, across two questions.
-    (
-        "a budget question naming the main push (measured)",
-        {
-            "tool_input": {
-                "questions": [
-                    {
-                        "question": "Renet (Full) build-renet took 16.7 min on the main push "
-                        "(cold build; ~3.7 on PRs). It's on the release path, and a 15-min "
-                        "timeout would cancel a release. How should it be budgeted?",
-                        "header": "Renet budget",
-                        "options": [
-                            {"label": "Cap at 20 (Recommended)"},
-                            {"label": "Keep 15, fix the cold build"},
-                        ],
-                    },
-                    {
-                        "question": "E2E Workers jobs ran past 15 min on the main push. "
-                        "Should both be capped at 18, or kept at 15?",
-                        "header": "E2E budget",
-                        "options": [
-                            {"label": "Cap both at 18 (Recommended)"},
-                            {"label": "Keep 15"},
-                        ],
-                    },
-                ]
-            }
-        },
-    ),
-    ("the main push as a noun", "Should we cap the main push job at 18 minutes?"),
-    ("on push as a trigger", "Should we run the lane on push or nightly?"),
-    (
-        "a topic header is not an object",
-        {
-            "tool_input": {
-                "questions": [{"question": "Should it be capped at 20?", "header": "Push timeout"}]
-            }
-        },
-    ),
-    ("which branching strategy should", "Which branching strategy should this repo use?"),
-    # 2026-10-02 (#09e8d9bc), MEASURED: "should its" matched "should i", so a release-policy question about a merge was refused. The pronoun ends at a word boundary now.
-    (
-        "should ITS merge is not should I (measured)",
-        "A PR whose every commit is docs-only turns green. What should its merge do?",
-    ),
-    ("may include is not may I", "The release may include a merge commit, is that a problem?"),
-    # CONTROL: mentioning worktrees is not itself permission-seeking.
-    ("a design question about worktrees", "How are worktrees organized across the repos?"),
-    # 2026-10-08 (ruling ASKED:2026-10-08T10:25Z): PUSH TIMING. The first case is the question that was actually asked; it passed the permission rule, which is what made the ruling necessary.
-    ("push timing: the question that was asked", "How should a finished turbo batch push?"),
-    ("push timing: push now", "Push now?"),
-    ("push timing: open the pr, bare", "Open the PR?"),
-    ("push timing: now or keep working", "Push now, or keep working on the batch?"),
-    ("push timing: a modal passive", "Should the batch be pushed now?"),
-    ("push timing: when do we open the pr", "When do we open the PR for this batch?"),
-    ("push timing: is it time to", "Is it time to open the PR?"),
-    ("push timing: ready to push", "Ready to push?"),
-    ("push timing: whether to", "Whether to push now or after the batch completes?"),
-    ("push timing: the reason-kind choice", "Which TURBO_PUSH_REASON kind fits this push?"),
-    (
-        "push timing: a header that is the action",
-        {
-            "tool_input": {
-                "questions": [{"question": "Now, or after the batch completes?", "header": "Push"}]
-            }
-        },
-    ),
-    # CONTROLS for PUSH TIMING: a sentence about the rule, the machinery and a CI trigger as nouns, a fact, and an operator question with nothing to do with pushing all pass.
-    ("push timing control: a mention", "Should we explain in the report when to push?"),
-    (
-        "push timing control: the guard as a noun",
-        "How should the turbo push guard handle submodules?",
-    ),
-    ("push timing control: a CI trigger", "When does the main push job run?"),
-    ("push timing control: a fact", "Did the push reach origin?"),
-    # check_guard_mention_anchoring's probe shape, 2026-10-08: prose naming the variable is not a choice asked.
-    (
-        "push timing control: prose naming the reason variable",
-        "The docs say TURBO_PUSH_REASON, which the guard reads, is optional here.",
-    ),
-    (
-        "push timing control: an unrelated operator question",
-        "Which locale should the naturalization pipeline translate next?",
-    ),
-    # A payload shaped as the single-question form rather than the array.
-    ("the singular question field", {"tool_input": {"question": "Should I push?"}}),
-    ("no question at all", {"tool_input": {}}),
-]
 
 
 def _first_match(pattern, text):
@@ -535,16 +387,16 @@ def _objects(sentence):
 
 def _push_timing(sentence, header_object):
     """The matched phrase when this sentence asks WHEN or WHETHER to push or open the PR, else None (see PUSH TIMING)."""
-    choice = re.search(PUSH_REASON_CHOICE, sentence)
-    if choice:
-        return choice.group(0)
     for m in re.finditer(PUSH_ACTION, sentence):
         before, after = sentence[: m.start()], sentence[m.end() :]
-        # `timing_after` is what the time-word rule reads; `after` itself stays whole for the other rules.
+        # `clause` is `after` cut at the clause boundary (CLAUSE_AFTER): the time-word and condition rules read only the action's own clause.
+        own = re.sub(CLAUSE_OWN_TIME, "", after, count=1)
+        clause = re.split(CLAUSE_AFTER, own, maxsplit=1)[0]
+        # `timing_after` is what the time-word rule reads; `after` itself stays whole for the noun, named-command and push-to-main rules.
         timing_after = (
-            re.sub(PUSH_OBJECT_MODIFIER, " ", after)
+            re.sub(PUSH_OBJECT_MODIFIER, " ", clause)
             if re.search(PUSH_MECHANICS_LEAD, before)
-            else after
+            else clause
         )
         if re.search(NOUN_MODIFIER, before) or re.search(PUSH_NOUN_AFTER, after):
             continue
@@ -563,7 +415,7 @@ def _push_timing(sentence, header_object):
                     re.search(PUSH_TIMING_AFTER, timing_after)
                     or (
                         not re.search(PUSH_MECHANICS_LEAD, before)
-                        and re.search(PUSH_TIMING_CONDITION, after)
+                        and re.search(PUSH_TIMING_CONDITION, clause)
                     )
                 )
             )
@@ -586,10 +438,9 @@ def _bench_login(text):
     """
     if not re.search(BENCH_NAMED, text) or not re.search(BENCH_ASK_SHAPE, text):
         return None
-    for sentence in re.split(r"(?<=[.?!])\s+", text):
+    sentences = re.split(r"(?<=[.?!])\s+", text)
+    for sentence in sentences:
         if re.search(BENCH_OPERATOR_DOOR, sentence):
-            continue
-        if re.search(EU_REMOTE_DOOR, sentence) and not re.search(BENCH_LOGIN_AIMED, sentence):
             continue
         ask = re.search(BENCH_LOGIN_ASK, sentence)
         if ask:

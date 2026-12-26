@@ -1,336 +1,85 @@
 ---
-title: "Gitライクなブランチ管理"
-description: "コピーオンライトフォークをgitコミットとして扱う：フォークをイミュータブルなコミットとして凍結し、ブランチに名前を付け、コミットを書き込み可能なフォークにチェックアウトし、履歴を確認し、実行中のリポジトリを変更することなくマージする。"
-category: Reference
+title: "Git風のブランチ"
+description: "フォークをgitのコミットとして扱います。フォークを不変のコミットに固定し、ブランチに名前を付け、コミットを書き込み可能なフォークにチェックアウトし、履歴をたどります。"
+category: "Reference"
 tags:
   - forking
   - repositories
 subcategory: commands
 order: 41
 language: ja
-sourceHash: "7aaa25bc83dfcf5b"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "bc3cbc366cf18cbc"
+sourceCommit: "00f0d9ca6834ec1c2f44ded20bc1e8c7b8ca887a"
 ---
 
-# Gitライクなブランチ管理
+# Git風のブランチ
 
-Rediaccリポジトリは、コピーオンライトフォークを基盤とするgitライクなバージョニングをサポートしています。各イミュータブルフォークは**コミット**です。バイト単位で安定した、マウントを拒否する凍結イメージです。ブランチはコミットを指す名前付きrefです。`rdc repo checkout`はコミットをリファリンクで書き込み可能なワーキングフォークにクローンし、`rdc repo merge`は実行中のリポジトリをその場で変更することなく2つの履歴ラインを結合します。
+Rediaccは、瞬時に作成されるフォークを、git風の履歴に変えます。**コミット**は、固定された、バイト単位で変化しないフォークで、マウントできません。**ブランチ**は、コミットを指す名前です。`rdc repo checkout`は、コミットを書き込み可能なフォークに戻し、`rdc repo merge`は、2つの履歴の流れを統合します。
 
-このモデルは2つのストアに対応しています。**マシンはオブジェクトストア**：コミットはデータストア上に存在するイミュータブルなフォークイメージです。**CLIコンフィグはrefストア**：ブランチ名、現在の`HEAD`、reflogはマシンではなくローカルコンフィグに存在します。これはgitが`.git/objects`と`.git/refs`の間で使用するのと同じ分割です。
+コミットはマシンが保持します。ブランチ名、`HEAD`、リフログは、ローカルのCLIのconfigが保持します。これは、gitがオブジェクトと参照を分けているのと同じ分担です。
 
-## 使用する場面
+## 使いどころ
 
-フォークに名前を付ける価値が生まれたときにブランチを使用してください。AIエージェントが本番のフォークで動作し、結果が良好で、後で戻るかプロモートできる凍結された名前付きチェックポイントが欲しい場合：`rdc repo commit`で凍結し、`rdc repo branch`で名前を付けます。リスクのある移行の前に、ワーキングフォークをコミットして、絶対に変更されない正確なロールバックポイントを確保します（イミュータブルコミットはマウントを拒否するため、何も書き込めません）。2つのチェックポイントを比較するには、`rdc repo diff`がコピーオンライトの共通祖先を共有する任意の2つのコミット間で動作します。レビュー済みの作業ラインをターゲットフォークに戻すには、`rdc repo merge`がリファリンクのクローンで結果を構築してアトミックに入れ替えるため、実行中のターゲットがマージ中に破損することはありません。
+- 本番のフォークでAIエージェントが実行した結果など、残す価値のあるフォークを固定して、名前を付けます。
+- リスクのある移行の前にコミットして、変更されないロールバックのポイントを得ます。
+- 任意の2つのコミットを、[`rdc repo diff`](/ja/docs/repo-diff)で比較します。
+- レビュー済みの作業の流れを、[`rdc repo merge`](/ja/docs/repo-branching-merge)で戻します。
 
-`rdc repo fork`の代替として使い捨てのコピーだけが必要な場合には使わないでください。プレーンフォークは一時的なテスト単位として適切な単位です。コミットは、状態を保持、命名、またはリリースする価値があるときに有効です。
+使い捨てのコピーには、通常の`rdc repo fork`で十分です。コミットが役立つのは、状態に名前を付けたり、配布したりする価値があるときです。
 
-## コミットとフォークの関係
-
-リポジトリはbtrfsプール上の1つのLUKSイメージファイルです。フォークはそのイメージの定数時間リファリンクであるため、1 GBのリポジトリと100 GBのリポジトリのフォークにかかるコストは同じです。**コミット**はイミュータブルとしてマークされたフォークです。renetはマウントを拒否し、イメージを永久にバイト安定した状態に保ちます。このバイト安定性が、コミットを信頼性の高いロールバックポイントおよびクロスマシンデルタプッシュの決定論的なベースにする理由です。
-
-`rdc repo commit`はコミットメッセージ、作成者、タイムスタンプ、および親コミットをボリューム**内**（メタデータがプッシュ時にイメージと一緒に移動するよう）に記録し、ボリューム外にもミラーします（`rdc repo log`が何もアンロックせずに履歴を確認できるよう）。コミットしたワーキングフォークは変更されずそのまま維持されます。gitがコミット後にワーキングツリーをそのままにするのと同様です。
-
-## コマンド
-
-### rdc repo commit
-
-マウントされたワーキングフォークを新しいイミュータブルコミットに凍結します。
+## コミット
 
 ```bash
-rdc repo commit <fork> --message "<message>"
+rdc repo commit my-app:work --message "schema migration applied"
+rdc repo commit my-app:work --message "nightly snapshot" --author ci-bot
 ```
 
-| オプション | 説明 | デフォルト |
-|--------|-------------|---------|
-| `<ref>`（位置引数） | コミットするワーキングフォーク。マウント済みであること。必須。 | required |
-| `--message <msg>` | コミットメッセージ。必須。 | required |
-| `--author <author>` | コミットメタデータに記録されるコミット作成者。 | unset |
-| `--debug` | stderrへの詳細な診断情報。 | off |
+フォークは、マウントされている必要があります。コミットには、メッセージ、作成者、時刻、親が記録され、作業用フォークは変わらずに続きます。不変のリポジトリへのコミットは拒否されます。先に、書き込み可能なフォークにチェックアウトしてください。
 
-新しいコミットはローカルコンフィグに`immutable: true`として登録され、ワーキングフォークの`headCommit`がそれを指すように更新されます。イミュータブルなリポジトリのコミットは拒否されます。まず書き込み可能なフォークにチェックアウトしてください。
-
-### rdc repo branch
-
-ワーキングフォークの現在のコミットを指す名前付きブランチrefを作成します。
+## ブランチ
 
 ```bash
-rdc repo branch <fork> --branch <name>
+rdc repo branch my-app:work --branch staging
 ```
 
-| オプション | 説明 | デフォルト |
-|--------|-------------|---------|
-| `--branch <branch>` | 新しいブランチの名前。必須。 | required |
-| `<ref>`（位置引数） | ブランチが指す、現在のコミットを持つワーキングフォーク。必須。 | required |
+これは、ローカルのconfigに名前を記録するだけです。フォークには、少なくとも1つのコミットが必要です。
 
-これはコンフィグのみの操作です。マシンでは何も実行されません。ブランチrefは名前をワーキングフォークの`headCommit`にマッピングするため、フォークには少なくとも1つのコミットが必要です。
-
-### rdc repo checkout
-
-イミュータブルコミット（またはブランチの先端）をリファリンクで新しい書き込み可能なワーキングフォークにクローンします。
+## チェックアウト
 
 ```bash
-rdc repo checkout <commit> --tag <newFork>
-rdc repo checkout <branchName> --from <fork> --tag <newFork>
+rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test
+rdc repo checkout staging --from my-app:work --tag staging-copy
 ```
 
-| オプション | 説明 | デフォルト |
-|--------|-------------|---------|
-| `<commit-or-branch-ref>`（位置引数） | チェックアウトするコミットGUID。`--from`指定時はブランチ名。必須。 | required |
-| `--tag <name>` | 新しい書き込み可能なワーキングフォークの名前。必須。 | required |
-| `--from <workingFork>` | このワーキングフォークのブランチセットで`--ref`をブランチ名として解決します。 | direct commit |
-| `--debug` | stderrへの詳細な診断情報。 | off |
-| `--skip-router-restart` | ルーター再起動ステップをスキップします。 | off |
+最初の形式は、コミットを完全なGUIDでチェックアウトします。このGUIDは`rdc repo commit`が表示します。短縮したGUIDは見つかりません。`--from`を付けると、最初の引数は、その作業用フォークのブランチ名になります。チェックアウトは、リポジトリのサイズにかかわらず、ほぼ瞬時に完了します。
 
-チェックアウトはフォークリファリンクパスを再利用するため、リポジトリサイズに関わらずほぼ瞬時で定数時間です。新しいワーキングフォークの`headCommit`はチェックアウトされたコミットに設定されます。
-
-### rdc repo log
-
-ワーキングフォークまたはコミットから到達可能なコミット履歴を確認します。
+## 履歴をたどる
 
 ```bash
-rdc repo log <fork>
+rdc repo log my-app:work
+rdc repo log my-app:work -o json
 ```
 
-| オプション | 説明 | デフォルト |
-|--------|-------------|---------|
-| `<ref>`（位置引数） | 履歴ウォークの起点となるワーキングフォークまたはコミット。必須。 | required |
-| `-o json` | コミット履歴をJSONとして出力。 | `table` |
-| `--debug` | stderrへの詳細な診断情報。 | off |
+`log`は、コミット時に記録された親のチェーンを、何もマウントせずに、新しい順に読み取ります。JSONの結果には、`success`、`start`、`entries`の配列があります。各エントリには、`guid`、`parent`、`immutable`があり、設定されている場合は、`message`、`author`、`committed_at`もあります。
 
-`log`は`rdc repo commit`によって記録された親チェーンを確認し、ボリューム外の状態ミラーを読み取るため、コミットはアンロックまたはマウントされません。読み取り専用です。
+## 不変のフォーク
 
-### rdc repo merge
-
-ライブターゲットをその場で変更することなく、ソースコミットまたはフォークをターゲットワーキングフォークにマージします。
+`rdc repo fork --immutable`は、別のコミットなしで、固定されたフォークを1手順で作成します。[差分転送](/ja/docs/repo-branching-delta)のために、2台のマシンで同一である必要があるベースとして役立ちます。
 
 ```bash
-rdc repo merge <target> --from <source>
-rdc repo merge <target> --from <source> --resolve theirs
+rdc repo fork my-app --tag baseline-v1 --immutable
 ```
 
-| オプション | 説明 | デフォルト |
-|--------|-------------|---------|
-| `<ref>`（位置引数） | マージ先のターゲットワーキングフォーク。必須。 | required |
-| `--from <source>` | マージ元のソースコミットまたはフォーク。必須。 | required |
-| `--force` | まずマウントまたは実行中のターゲットを停止してからマージします。ライブマウントを変更することはありません。 | off |
-| `--resolve <ours\|theirs>` | ファイル単位の3方向マージ：ソースのファイル単位の変更をターゲットに適用し、両側で変更されたファイルにはソース版を保持（`ours`）または採用（`theirs`）します。全体イメージの取り込みには省略します。 | off |
-| `--base <guid>` | 3方向マージの共通祖先コミット（`--resolve`と共に使用）。デフォルトはソースコミットの親、またはターゲットの現在のコミット。 | auto |
-| `--debug` | stderrへの詳細な診断情報。 | off |
-
-結果はリファリンクのクローンで構築され、クラッシュセーフなマーカーの背後でアトミックに入れ替えられるため、マージが中断されてもオリジナルのターゲットは無傷のままです。マウントまたは実行中のターゲットは`--force`なしでは拒否されます。`--force`はターゲットを入れ替え前にクリーンにシャットダウンします。
-
-`--resolve`なしでは、マージは全体イメージの取り込み（ターゲットがソースになります）です。`--resolve`ありでは、ソースコミットの記録された親に対するファイル単位の3方向マージです。一方のみで変更されたファイルはその側から取得され、両側で変更されたファイルはフラグで解決されます。競合するパスが報告されます。
-
-### rdc repo gc
-
-マシン上のブランチまたはHEADから到達できないイミュータブルコミットオブジェクトをガベージコレクションします。
-
-```bash
-rdc repo gc -m <machine>            # ドライランプレビュー（デフォルト）
-rdc repo gc --apply -m <machine>    # 到達不能なコミットを削除
-```
-
-| オプション | 説明 | デフォルト |
-|--------|-------------|---------|
-| `-m, --machine <name>` | コレクションするマシン。必須。 | required |
-| `--apply` | 到達不能なコミットを実際に削除します（省略した場合はドライランプレビュー）。 | off |
-| `--debug` | stderrへの詳細な診断情報。 | off |
-
-到達可能性はローカルコンフィグ（refストア）から計算されます。各ブランチの先端とHEADを親チェーンをたどって到達可能なコミットのセットです。そのセット外のマシン上のイミュータブルコミットは到達不能です。マウントされたオブジェクトやワーキングフォークは収集されません。
-
-### rdc repo admin fsck
-
-マシン上に存在するオブジェクトに対してコンフィグのrefを検証します。
-
-```bash
-rdc repo admin fsck -m <machine>
-```
-
-| オプション | 説明 | デフォルト |
-|--------|-------------|---------|
-| `-m, --machine <name>` | チェックするマシン。必須。 | required |
-
-ダングリングref（マシン上にオブジェクトのないGUIDを指すブランチの先端またはHEAD）と孤立コミット（どのrefにも到達されないマシン上のイミュータブルコミット）を報告します。読み取り専用です。孤立したものは`rdc repo gc --apply`で回収してください。
-
-### イミュータブルフォーク
-
-`rdc repo fork --immutable`は、新しいフォークを作成時に読み取り専用としてマークし、別の`commit`ステップなしにコミット相当のベースを生成します。
-
-```bash
-rdc repo fork <name> --tag <tag> --immutable
-```
-
-イミュータブルフォークはマウントを拒否し、イメージを永久にバイト安定した状態に保ちます。これはクロスマシンデルタプッシュのための凍結ベースとして有用です。ベースは両端で同一である必要があります。変更を加えるには、書き込み可能なコピーにチェックアウト（または再フォーク）してください。
-
-## 例
-
-### ワーキングフォークをコミットする
-
-```bash
-$ rdc repo commit myapp:work --message "schema migration applied"
-Committed 4f3c2a1b9d8e: schema migration applied
-```
-
-### 明示的な作成者でコミットする
-
-```bash
-$ rdc repo commit myapp:work --message "nightly snapshot" --author ci-bot
-Committed 7a1b2c3d4e5f: nightly snapshot
-```
-
-### 現在のコミットにブランチ名を付ける
-
-```bash
-$ rdc repo branch myapp:work --branch staging
-Branch "staging" -> 4f3c2a1b9d8e
-```
-
-### コミットを新しい書き込み可能なフォークにチェックアウトする
-
-```bash
-$ rdc repo checkout 4f3c2a1b9d8e --tag rollback-test
-```
-
-### ブランチの先端を名前でチェックアウトする
-
-`--from`を使用すると、`--ref`の値は指定されたワーキングフォークのブランチ名として解決されます：
-
-```bash
-$ rdc repo checkout staging --from myapp:work --tag staging-copy
-```
-
-### 履歴を確認する
-
-```bash
-$ rdc repo log myapp:work
-commit 4f3c2a1b9d8e
-  Author: ci-bot  Date: 2026-05-29T10:14:02Z
-  schema migration applied
-commit 9d8e7a1b2c3d
-  Author: ci-bot  Date: 2026-05-28T22:01:55Z
-  initial import
-```
-
-### JSONとして履歴を確認する
-
-`-o json`は構造化されたウォークを新しい順に出力します：
-
-```bash
-$ rdc repo log myapp:work -o json
-{
-  "success": true,
-  "start": "4f3c2a1b9d8e",
-  "entries": [
-    {
-      "guid": "4f3c2a1b9d8e",
-      "message": "schema migration applied",
-      "author": "ci-bot",
-      "parent": "9d8e7a1b2c3d",
-      "committed_at": "2026-05-29T10:14:02Z",
-      "immutable": true
-    }
-  ]
-}
-```
-
-### 2つのコミットをdiffする
-
-`rdc repo diff`はコピーオンライトの共通祖先を共有するため、任意の2つのコミット間で動作します。1つのコミットをチェックアウトし、別のコミットとdiffします：
-
-```bash
-$ rdc repo checkout 4f3c2a1b9d8e --tag review
-$ rdc repo diff review --base myapp:work
-M  db/schema.sql
-
-1 file changed: 0 added, 1 modified, 0 deleted, 0 renamed
-```
-
-完全なdiffリファレンスは[rdc repo diff](/ja/docs/repo-diff)を参照してください。
-
-### レビュー済みのラインをマージして戻す
-
-```bash
-$ rdc repo merge myapp:main --from myapp:work
-Merged myapp:work into myapp:main
-```
-
-### 実行中のターゲットにマージする
-
-マウントまたは実行中のターゲットは`--force`なしでは拒否されます。`--force`は先にターゲットを停止します：
-
-```bash
-$ rdc repo merge myapp:main --from myapp:work --force
-Merged myapp:work into myapp:main
-```
-
-### ファイル単位の3方向マージ
-
-同じコミットからチェックアウトした2つのフォーク（`feature`と`hotfix`）がそれぞれいくつかのファイルを変更しました。`--resolve theirs`はソース（`hotfix`）をターゲット（`feature`）に適用します。一方のみで変更されたファイルはその側から取得され、両側で変更されたファイルはソースに解決されます。ベースは共通祖先から自動検出されます（または`--base`で固定します）：
-
-```bash
-$ rdc repo merge myapp:feature --from myapp:hotfix --resolve theirs
-Merged myapp:hotfix into myapp:feature (three-way); 1 conflict(s) resolved --theirs: [config/app.yaml]
-```
-
-`config/app.yaml`は両側で変更されており、ソースに解決されました。`hotfix`のみが追加したファイルは適用され、`feature`のみが変更したファイルは保持されます。競合パスが報告されるため、レビューできます。
-
-### イミュータブルベースを直接作成する
-
-```bash
-$ rdc repo fork myapp --tag baseline-v1 --immutable
-```
-
-## デルタプッシュとプル
-
-イミュータブルでバイト安定なイメージは、**ブロックレベルのデルタ転送**の基盤でもあります。同じイミュータブルベースが2つのマシンに存在する場合、プッシュまたはプルはそのベースに対して変更されたブロックを計算し、暗号化されたイメージ全体をスキャンする代わりにそれだけを転送できます。変更されたブロックが少ない1 GBのリポジトリはメガバイト単位で転送されます。
-
-通常、ベースを手動で指定する必要はありません。フルプッシュ後、CLIは両マシンにプッシュされたイメージをイミュータブルベースとして保持して記録するため、**次の**プッシュは自動的にデルタのみを送信します。フラグなしで、対象マシンに既に存在するフォークでも同様です。（既存フォークの*フル*再プッシュには`--force`が必要です。デルタを適用するのではなくイメージ全体を置き換えるためです。）特定のベースを固定するには`--delta-base <guid>`を使用し、変更されたブロックの検出方法を制御するには`--strategy <auto|physical|shared>`を使用します（`auto`はほぼすべてのケースで正しい選択です）。
-
-```bash
-# 最初のプッシュはフル転送で、両端に再利用可能なベースを保持します。
-$ rdc repo push myapp:work --to backup-1
-
-# ローカルで変更した後、次のプッシュは変更されたブロックのみを送信します。フラグ不要。
-$ rdc repo push myapp:work --to backup-1
-
-# 明示的なベースを固定します（両マシンに存在するイミュータブルコミット）。
-$ rdc repo push myapp:work --to backup-1 --delta-base 4f3c2a1b9d8e
-
-# デルタはマシンソースからの逆方向（プル）でも動作します。
-$ rdc repo pull myapp:work --from backup-1 --delta-base 4f3c2a1b9d8e
-
-# --forceで既存のローカルリポジトリを（上書きして）再プルします。
-$ rdc repo pull myapp:work --from backup-1 --force
-```
-
-デルタ転送はマシン間（FIEMAPベースを持つリモート）にのみ適用されます。クラウドオブジェクトストレージへのプッシュは常にフルイメージを転送します。ベースは両端でバイト同一である必要があります。イミュータブルコミットまたは`--immutable`フォークが保証するのがまさにこれです。
-
-## JSONスキーマ
-
-`rdc repo log <repo> --output json`はrenetの結果を標準エンベロープでラップします。確認された履歴は`entries`に新しい順で格納されます：
-
-| フィールド | 型 | 説明 |
-|-------|------|-------------|
-| `success` | boolean | ウォークが完了したかどうか。 |
-| `start` | string | ウォークを開始したGUID。 |
-| `entries` | array | コミットごとに1つのオブジェクト、新しい順。 |
-| `entries[].guid` | string | コミットGUID。 |
-| `entries[].message` | string | コミットメッセージ。空の場合は省略。 |
-| `entries[].author` | string | コミット作成者。空の場合は省略。 |
-| `entries[].parent` | string | 親コミットGUID。ルートでは省略。 |
-| `entries[].committed_at` | string | RFC 3339コミットタイムスタンプ。未設定の場合は省略。 |
-| `entries[].immutable` | boolean | コミットが読み取り専用としてマークされているかどうか（実際のコミットでは常にtrue）。 |
-
-エンベロープフィールドと非TTY環境でJSONを出力する自動検出ルールについては、[JSON出力リファレンス](/ja/docs/ai-agents-json-output)を参照してください。
-
-## 制限事項
-
-- **refはローカルです。** ブランチ名、`HEAD`、reflogはマシンではなくCLIコンフィグに存在します。コミットを別のマシンにプッシュすると、コミットオブジェクトとそのボリューム内メタデータが送信されますが、ブランチrefはコンフィグ側の概念です。
-- **コミットはマウントを拒否します。** それが目的です。イミュータビリティがコミットをバイト安定にします。コミットを実行または編集するには、まず書き込み可能なワーキングフォークにチェックアウトしてください。
-- **マージ解決はファイルレベルであり、行レベルではありません。** 全体イメージの取り込み（`--resolve`なし）とファイル単位の3方向マージ（`--resolve ours|theirs`）の両方がサポートされています。3方向マージはフラグに従ってファイル全体単位で競合を解決します。ファイル内の行レベルのhunkやマージマーカーは生成されません。
-- **履歴は親チェーンです。** `rdc repo log`はコミット時に記録された単一の`parent`リンクをたどります。クエリされたマシンにメタデータが存在しないコミットに到達すると停止します。
-
-## 関連項目
-
-- [rdc repo diff](/ja/docs/repo-diff). 関連する任意の2つのコミットまたはフォーク間のファイルレベルのdiff。
-- [リポジトリ](/ja/docs/repositories). リポジトリの作成、フォーク、マウント、操作。
+## 制限
+
+- ブランチ名、`HEAD`、リフログは、マシンではなく、ローカルのconfigにあります。コミットをプッシュすると、コミットは送られますが、ブランチ名は送られません。
+- コミットはマウントできません。実行や編集をするには、チェックアウトします。
+- 履歴は、1本の親のチェーンです。`log`は、問い合わせたマシンでメタデータが欠けているコミットで止まります。
+
+## 関連ページ
+
+- [マージと整理](/ja/docs/repo-branching-merge)
+- [差分のプッシュとプル](/ja/docs/repo-branching-delta)
+- [rdc repo diff](/ja/docs/repo-diff)
+- [リポジトリ](/ja/docs/repositories)
+- [ブランチのチュートリアル](/ja/docs/tutorial-branching)

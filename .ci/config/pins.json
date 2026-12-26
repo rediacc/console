@@ -3,7 +3,8 @@
   "submodules": {
     "scanned": [
       "private/renet",
-      "private/account"
+      "private/account",
+      "private/ai-lab"
     ],
     "unscanned": [
       {
@@ -21,6 +22,11 @@
       "repo": ".",
       "glob": "agent/**",
       "reason": "BLOCKER: agent/ holds session records (worklists, reviews, plans) that quote a version as the history of a bump; rewriting them on the next bump would falsify the record, so they are never copies"
+    },
+    {
+      "repo": ".",
+      "glob": "packages/shared/src/pq-kat/__tests__/fixtures/sources.json",
+      "reason": "BLOCKER: the known-answer fixtures record the Go and Node toolchains they were minted on (platforms.go.runtime); a toolchain bump does not mint them again, so rewriting the text on the next bump would falsify that provenance, and a per-line ignore would go dead the moment the bump moved the value"
     }
   ],
   "entries": [
@@ -52,7 +58,8 @@
           "repo": ".",
           "files": [
             "package-lock.json",
-            "workers/*/package-lock.json"
+            "workers/*/package-lock.json",
+            "packages/mobile/package-lock.json"
           ]
         },
         {
@@ -62,6 +69,13 @@
             "package-lock.json",
             "web/package-lock.json",
             "e2e/package-lock.json"
+          ]
+        },
+        {
+          "scanner": "npm-lockfile",
+          "repo": "private/ai-lab",
+          "files": [
+            "package-lock.json"
           ]
         }
       ],
@@ -128,8 +142,7 @@
       "gates": [
         "check:actions",
         "check:ci-actions-allowlist",
-        "check:ci-gate-bind",
-        "check:ci-gates-lock"
+        "check:ci-gen-gates"
       ],
       "scope": [
         {
@@ -406,6 +419,22 @@
           "file": "embed-assets.lock.json",
           "role": "version",
           "json": "/components/zot/version",
+          "expect": 1
+        },
+        {
+          "repo": "private/renet",
+          "file": "pkg/infra/docker/service.go",
+          "role": "version",
+          "match": "zot-linux-amd64:v(?<value>\\d+\\.\\d+\\.\\d+)\"",
+          "label": "pkg/infra/docker/service.go zot container image",
+          "expect": 1
+        },
+        {
+          "repo": "private/renet",
+          "file": "pkg/infra/opsconfig/config.go",
+          "role": "version",
+          "match": "zot-linux-amd64:v(?<value>\\d+\\.\\d+\\.\\d+)\"",
+          "label": "pkg/infra/opsconfig/config.go zot container image",
           "expect": 1
         },
         {
@@ -826,7 +855,7 @@
         ".ci/policy/.devcontainer-upgrade-blocklist"
       ],
       "gates": [
-        "check:ci-devcontainer-pins"
+        "check:ci-pin-freshness"
       ],
       "sites": [
         {
@@ -874,7 +903,7 @@
         ".ci/policy/.devcontainer-upgrade-blocklist"
       ],
       "gates": [
-        "check:ci-devcontainer-pins"
+        "check:ci-pin-freshness"
       ],
       "sites": [
         {
@@ -923,7 +952,7 @@
         ".ci/policy/.devcontainer-upgrade-blocklist"
       ],
       "gates": [
-        "check:ci-devcontainer-pins"
+        "check:ci-pin-freshness"
       ],
       "sites": [
         {
@@ -956,7 +985,7 @@
         ".ci/policy/.devcontainer-upgrade-blocklist"
       ],
       "gates": [
-        "check:ci-devcontainer-pins"
+        "check:ci-pin-freshness"
       ],
       "sites": [
         {
@@ -989,7 +1018,7 @@
         ".ci/policy/.devcontainer-upgrade-blocklist"
       ],
       "gates": [
-        "check:ci-devcontainer-pins"
+        "check:ci-pin-freshness"
       ],
       "sites": [
         {
@@ -1065,6 +1094,39 @@
           "file": ".devcontainer/Dockerfile",
           "role": "version",
           "arg": "GOIMPORTS_VERSION",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "devcontainer:go-licenses",
+      "kind": "leaf",
+      "name": "go-licenses",
+      "driver": "devcontainer",
+      "source": {
+        "type": "go-list",
+        "module": "github.com/google/go-licenses"
+      },
+      "goModule": "github.com/google/go-licenses",
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.devcontainer-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".ci/rediacc_ci/infra/build_renet.py",
+          "role": "version",
+          "match": "^GO_LICENSES_VERSION = \"(?<value>v[0-9][^\"]*)\"",
+          "label": ".ci/rediacc_ci/infra/build_renet.py GO_LICENSES_VERSION",
           "expect": 1
         }
       ],
@@ -1311,6 +1373,57 @@
       "literals": []
     },
     {
+      "id": "cli-tool:code-server",
+      "kind": "leaf",
+      "name": "code-server release rdc installs for the browser VS Code (moves with image:vscode-code-server)",
+      "driver": "toolchain",
+      "source": {
+        "type": "github-release",
+        "repo": "coder/code-server",
+        "tagPrefix": "v"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": "packages/cli/src/remote/vscode-server/code-server.ts",
+          "role": "version",
+          "match": "^const VERSION = '(?<value>[^']+)';$",
+          "label": "code-server.ts VERSION",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/src/remote/vscode-server/code-server.ts",
+          "role": "sha256:x64",
+          "match": "^  'linux-x64': \\{\\n    url: [^\\n]+\\n    sha256: '(?<value>[0-9a-f]{64})',$",
+          "label": "code-server.ts ARTIFACTS['linux-x64'].sha256",
+          "asset": "code-server-{version}-linux-amd64.tar.gz",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/src/remote/vscode-server/code-server.ts",
+          "role": "sha256:arm64",
+          "match": "^  'linux-arm64': \\{\\n    url: [^\\n]+\\n    sha256: '(?<value>[0-9a-f]{64})',$",
+          "label": "code-server.ts ARTIFACTS['linux-arm64'].sha256",
+          "asset": "code-server-{version}-linux-arm64.tar.gz",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
       "id": "toolchain:go",
       "kind": "leaf",
       "name": "Go toolchain",
@@ -1378,7 +1491,16 @@
           "expect": 1
         }
       ],
-      "derive": [],
+      "derive": [
+        {
+          "run": "./build.sh detect_wasm ../account/src/services/forensics-detect/wasm",
+          "cwd": "private/renet",
+          "writes": [
+            { "repo": "private/account", "file": "src/services/forensics-detect/wasm/detect.wasm" },
+            { "repo": "private/account", "file": "src/services/forensics-detect/wasm/detect-wasm.json" }
+          ]
+        }
+      ],
       "literals": [
         {
           "re": "(?<![\\w.])(?:go ?|GO_VERSION=)?(?<value>1\\.\\d+\\.\\d+)(?![\\w.])"
@@ -1935,6 +2057,57 @@
       "literals": []
     },
     {
+      "id": "toolchain:sonobuoy",
+      "kind": "leaf",
+      "name": "sonobuoy (CNCF conformance runner, local lab only)",
+      "driver": "toolchain",
+      "source": {
+        "type": "github-release",
+        "repo": "vmware-tanzu/sonobuoy",
+        "tagPrefix": "v"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".ci/rediacc_ci/ops/k8s_conformance.py",
+          "role": "version",
+          "match": "^SONOBUOY_VERSION = \"(?<value>[^\"]+)\"$",
+          "label": "k8s_conformance.py SONOBUOY_VERSION",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": ".ci/rediacc_ci/ops/k8s_conformance.py",
+          "role": "sha256:linux-amd64",
+          "match": "^SONOBUOY_SHA256_LINUX_AMD64 = \"(?<value>[0-9a-f]{64})\"$",
+          "label": "k8s_conformance.py SONOBUOY_SHA256_LINUX_AMD64",
+          "asset": "sonobuoy_{version}_linux_amd64.tar.gz",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": ".ci/rediacc_ci/ops/k8s_conformance.py",
+          "role": "sha256:linux-arm64",
+          "match": "^SONOBUOY_SHA256_LINUX_ARM64 = \"(?<value>[0-9a-f]{64})\"$",
+          "label": "k8s_conformance.py SONOBUOY_SHA256_LINUX_ARM64",
+          "asset": "sonobuoy_{version}_linux_arm64.tar.gz",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
       "id": "toolchain:shfmt",
       "kind": "leaf",
       "name": "shfmt",
@@ -2162,6 +2335,457 @@
           "match": "^(?<value>[0-9a-f]{64})  tofu_[^_]+_windows_arm64\\.zip$",
           "label": "the recorded signed SHA256SUMS, windows-arm64",
           "asset": "tofu_{version}_windows_arm64.zip",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "cli-tool:msys2-rsync",
+      "kind": "leaf",
+      "name": "MSYS2 rsync (rdc tools install rsync)",
+      "driver": "toolchain",
+      "source": {
+        "type": "msys2-repo",
+        "package": "rsync"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "version",
+          "match": "^    \\{ name: 'rsync', version: '(?<value>[^']+)', sha256: '[0-9a-f]{64}' \\},$",
+          "label": "MSYS2_RSYNC_PIN rsync version",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "sha256:x86-64",
+          "match": "^    \\{ name: 'rsync', version: '[^']+', sha256: '(?<value>[0-9a-f]{64})' \\},$",
+          "label": "MSYS2_RSYNC_PIN rsync sha256",
+          "asset": "https://repo.msys2.org/msys/x86_64/rsync-{version}-x86_64.pkg.tar.zst",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "cli-tool:msys2-msys2-runtime",
+      "kind": "leaf",
+      "name": "MSYS2 MSYS2 runtime (rdc tools install rsync)",
+      "driver": "toolchain",
+      "source": {
+        "type": "msys2-repo",
+        "package": "msys2-runtime"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "version",
+          "match": "^    \\{ name: 'msys2-runtime', version: '(?<value>[^']+)', sha256: '[0-9a-f]{64}' \\},$",
+          "label": "MSYS2_RSYNC_PIN msys2-runtime version",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "sha256:x86-64",
+          "match": "^    \\{ name: 'msys2-runtime', version: '[^']+', sha256: '(?<value>[0-9a-f]{64})' \\},$",
+          "label": "MSYS2_RSYNC_PIN msys2-runtime sha256",
+          "asset": "https://repo.msys2.org/msys/x86_64/msys2-runtime-{version}-x86_64.pkg.tar.zst",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "cli-tool:msys2-libiconv",
+      "kind": "leaf",
+      "name": "MSYS2 libiconv (rdc tools install rsync)",
+      "driver": "toolchain",
+      "source": {
+        "type": "msys2-repo",
+        "package": "libiconv"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "version",
+          "match": "^    \\{ name: 'libiconv', version: '(?<value>[^']+)', sha256: '[0-9a-f]{64}' \\},$",
+          "label": "MSYS2_RSYNC_PIN libiconv version",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "sha256:x86-64",
+          "match": "^    \\{ name: 'libiconv', version: '[^']+', sha256: '(?<value>[0-9a-f]{64})' \\},$",
+          "label": "MSYS2_RSYNC_PIN libiconv sha256",
+          "asset": "https://repo.msys2.org/msys/x86_64/libiconv-{version}-x86_64.pkg.tar.zst",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "cli-tool:msys2-libidn2",
+      "kind": "leaf",
+      "name": "MSYS2 libidn2 (rdc tools install rsync)",
+      "driver": "toolchain",
+      "source": {
+        "type": "msys2-repo",
+        "package": "libidn2"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "version",
+          "match": "^    \\{ name: 'libidn2', version: '(?<value>[^']+)', sha256: '[0-9a-f]{64}' \\},$",
+          "label": "MSYS2_RSYNC_PIN libidn2 version",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "sha256:x86-64",
+          "match": "^    \\{ name: 'libidn2', version: '[^']+', sha256: '(?<value>[0-9a-f]{64})' \\},$",
+          "label": "MSYS2_RSYNC_PIN libidn2 sha256",
+          "asset": "https://repo.msys2.org/msys/x86_64/libidn2-{version}-x86_64.pkg.tar.zst",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "cli-tool:msys2-libintl",
+      "kind": "leaf",
+      "name": "MSYS2 libintl (rdc tools install rsync)",
+      "driver": "toolchain",
+      "source": {
+        "type": "msys2-repo",
+        "package": "libintl"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "version",
+          "match": "^    \\{ name: 'libintl', version: '(?<value>[^']+)', sha256: '[0-9a-f]{64}' \\},$",
+          "label": "MSYS2_RSYNC_PIN libintl version",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "sha256:x86-64",
+          "match": "^    \\{ name: 'libintl', version: '[^']+', sha256: '(?<value>[0-9a-f]{64})' \\},$",
+          "label": "MSYS2_RSYNC_PIN libintl sha256",
+          "asset": "https://repo.msys2.org/msys/x86_64/libintl-{version}-x86_64.pkg.tar.zst",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "cli-tool:msys2-liblz4",
+      "kind": "leaf",
+      "name": "MSYS2 liblz4 (rdc tools install rsync)",
+      "driver": "toolchain",
+      "source": {
+        "type": "msys2-repo",
+        "package": "liblz4"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "version",
+          "match": "^    \\{ name: 'liblz4', version: '(?<value>[^']+)', sha256: '[0-9a-f]{64}' \\},$",
+          "label": "MSYS2_RSYNC_PIN liblz4 version",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "sha256:x86-64",
+          "match": "^    \\{ name: 'liblz4', version: '[^']+', sha256: '(?<value>[0-9a-f]{64})' \\},$",
+          "label": "MSYS2_RSYNC_PIN liblz4 sha256",
+          "asset": "https://repo.msys2.org/msys/x86_64/liblz4-{version}-x86_64.pkg.tar.zst",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "cli-tool:msys2-libopenssl",
+      "kind": "leaf",
+      "name": "MSYS2 libopenssl (rdc tools install rsync)",
+      "driver": "toolchain",
+      "source": {
+        "type": "msys2-repo",
+        "package": "libopenssl"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "version",
+          "match": "^    \\{ name: 'libopenssl', version: '(?<value>[^']+)', sha256: '[0-9a-f]{64}' \\},$",
+          "label": "MSYS2_RSYNC_PIN libopenssl version",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "sha256:x86-64",
+          "match": "^    \\{ name: 'libopenssl', version: '[^']+', sha256: '(?<value>[0-9a-f]{64})' \\},$",
+          "label": "MSYS2_RSYNC_PIN libopenssl sha256",
+          "asset": "https://repo.msys2.org/msys/x86_64/libopenssl-{version}-x86_64.pkg.tar.zst",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "cli-tool:msys2-libunistring",
+      "kind": "leaf",
+      "name": "MSYS2 libunistring (rdc tools install rsync)",
+      "driver": "toolchain",
+      "source": {
+        "type": "msys2-repo",
+        "package": "libunistring"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "version",
+          "match": "^    \\{ name: 'libunistring', version: '(?<value>[^']+)', sha256: '[0-9a-f]{64}' \\},$",
+          "label": "MSYS2_RSYNC_PIN libunistring version",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "sha256:x86-64",
+          "match": "^    \\{ name: 'libunistring', version: '[^']+', sha256: '(?<value>[0-9a-f]{64})' \\},$",
+          "label": "MSYS2_RSYNC_PIN libunistring sha256",
+          "asset": "https://repo.msys2.org/msys/x86_64/libunistring-{version}-x86_64.pkg.tar.zst",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "cli-tool:msys2-libxxhash",
+      "kind": "leaf",
+      "name": "MSYS2 libxxhash (rdc tools install rsync)",
+      "driver": "toolchain",
+      "source": {
+        "type": "msys2-repo",
+        "package": "libxxhash"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "version",
+          "match": "^    \\{ name: 'libxxhash', version: '(?<value>[^']+)', sha256: '[0-9a-f]{64}' \\},$",
+          "label": "MSYS2_RSYNC_PIN libxxhash version",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "sha256:x86-64",
+          "match": "^    \\{ name: 'libxxhash', version: '[^']+', sha256: '(?<value>[0-9a-f]{64})' \\},$",
+          "label": "MSYS2_RSYNC_PIN libxxhash sha256",
+          "asset": "https://repo.msys2.org/msys/x86_64/libxxhash-{version}-x86_64.pkg.tar.zst",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "cli-tool:msys2-libzstd",
+      "kind": "leaf",
+      "name": "MSYS2 libzstd (rdc tools install rsync)",
+      "driver": "toolchain",
+      "source": {
+        "type": "msys2-repo",
+        "package": "libzstd"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "version",
+          "match": "^    \\{ name: 'libzstd', version: '(?<value>[^']+)', sha256: '[0-9a-f]{64}' \\},$",
+          "label": "MSYS2_RSYNC_PIN libzstd version",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "sha256:x86-64",
+          "match": "^    \\{ name: 'libzstd', version: '[^']+', sha256: '(?<value>[0-9a-f]{64})' \\},$",
+          "label": "MSYS2_RSYNC_PIN libzstd sha256",
+          "asset": "https://repo.msys2.org/msys/x86_64/libzstd-{version}-x86_64.pkg.tar.zst",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "cli-tool:msys2-popt",
+      "kind": "leaf",
+      "name": "MSYS2 popt (rdc tools install rsync)",
+      "driver": "toolchain",
+      "source": {
+        "type": "msys2-repo",
+        "package": "popt"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "version",
+          "match": "^    \\{ name: 'popt', version: '(?<value>[^']+)', sha256: '[0-9a-f]{64}' \\},$",
+          "label": "MSYS2_RSYNC_PIN popt version",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/tools/msys2-rsync-pin.generated.ts",
+          "role": "sha256:x86-64",
+          "match": "^    \\{ name: 'popt', version: '[^']+', sha256: '(?<value>[0-9a-f]{64})' \\},$",
+          "label": "MSYS2_RSYNC_PIN popt sha256",
+          "asset": "https://repo.msys2.org/msys/x86_64/popt-{version}-x86_64.pkg.tar.zst",
           "expect": 1
         }
       ],
@@ -3349,6 +3973,303 @@
       "literals": []
     },
     {
+      "id": "toolchain:claude-code",
+      "kind": "leaf",
+      "name": "Claude Code (PR review workflow)",
+      "driver": "toolchain",
+      "source": {
+        "type": "npm-registry",
+        "package": "@anthropic-ai/claude-code"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": ["check:ci-pin-registry"],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".github/workflows/ops-claude-review.yml",
+          "role": "version",
+          "match": "^\\s+CLAUDE_CODE_VERSION: '(?<value>[^']+)'",
+          "label": "ops-claude-review.yml CLAUDE_CODE_VERSION",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "toolchain:jdk",
+      "kind": "leaf",
+      "name": "Temurin JDK 21 (mobile)",
+      "driver": "toolchain",
+      "source": {
+        "type": "github-release",
+        "repo": "adoptium/temurin21-binaries",
+        "tagPrefix": "jdk-"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-toolchain-pins",
+        "check:ci-toolchain-env-dockerfile-sync"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "version",
+          "env": "JDK_VERSION",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "sha256:linux-x86-64",
+          "env": "JDK_SHA256_LINUX_X86_64",
+          "expect": 1,
+          "asset": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-{version}/OpenJDK21U-jdk_x64_linux_hotspot_{version_}.tar.gz"
+        },
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "sha256:linux-aarch64",
+          "env": "JDK_SHA256_LINUX_AARCH64",
+          "expect": 1,
+          "asset": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-{version}/OpenJDK21U-jdk_aarch64_linux_hotspot_{version_}.tar.gz"
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "toolchain:gradle",
+      "kind": "leaf",
+      "name": "Gradle (mobile)",
+      "driver": "toolchain",
+      "source": {
+        "type": "github-release",
+        "repo": "gradle/gradle",
+        "tagPrefix": "v"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-toolchain-pins",
+        "check:ci-toolchain-env-dockerfile-sync"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "version",
+          "env": "GRADLE_VERSION",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "sha256:any",
+          "env": "GRADLE_SHA256",
+          "expect": 1,
+          "asset": "https://services.gradle.org/distributions/gradle-{version}-bin.zip"
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "toolchain:maestro",
+      "kind": "leaf",
+      "name": "Maestro CLI (mobile e2e)",
+      "driver": "toolchain",
+      "source": {
+        "type": "github-release",
+        "repo": "mobile-dev-inc/maestro",
+        "tagPrefix": "cli-"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-toolchain-pins",
+        "check:ci-toolchain-env-dockerfile-sync"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "version",
+          "env": "MAESTRO_VERSION",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "sha256:any",
+          "env": "MAESTRO_SHA256",
+          "expect": 1,
+          "asset": "https://github.com/mobile-dev-inc/maestro/releases/download/cli-{version}/maestro.zip"
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "toolchain:android-cmdline-tools",
+      "kind": "leaf",
+      "name": "Android command-line tools",
+      "driver": "toolchain",
+      "source": {
+        "type": "android-repo",
+        "package": "cmdline-tools"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-toolchain-pins",
+        "check:ci-toolchain-env-dockerfile-sync"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "version",
+          "env": "ANDROID_CMDLINE_TOOLS_VERSION",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "sha256:linux",
+          "env": "ANDROID_CMDLINE_TOOLS_SHA256_LINUX",
+          "expect": 1,
+          "asset": "https://dl.google.com/android/repository/commandlinetools-linux-{version}_latest.zip"
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "toolchain:android-build-tools",
+      "kind": "leaf",
+      "name": "Android build-tools",
+      "driver": "toolchain",
+      "source": {
+        "type": "android-repo",
+        "package": "build-tools"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-toolchain-pins",
+        "check:ci-toolchain-env-dockerfile-sync"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "version",
+          "env": "ANDROID_BUILD_TOOLS_VERSION",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "toolchain:android-api",
+      "kind": "leaf",
+      "name": "Android platform API level",
+      "driver": "toolchain",
+      "source": {
+        "type": "none",
+        "reason": "BLOCKER: the API level is the compileSdk the app builds against and moves with the Capacitor and Android Gradle plugin line, the operator's choice, and sdkmanager has no release feed to compare."
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-toolchain-pins",
+        "check:ci-toolchain-env-dockerfile-sync"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "version",
+          "env": "ANDROID_PLATFORM",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "toolchain:android-image-tag",
+      "kind": "leaf",
+      "name": "Android emulator image flavour",
+      "driver": "toolchain",
+      "source": {
+        "type": "none",
+        "reason": "BLOCKER: the emulator image flavour (google_apis or google_apis_playstore) is the operator's choice, and sdkmanager has no release feed to compare."
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-toolchain-pins",
+        "check:ci-toolchain-env-dockerfile-sync"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "version",
+          "env": "ANDROID_SYSTEM_IMAGE_TAG",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
       "id": "breakpoint:cloudflared",
       "kind": "leaf",
       "name": "cloudflared",
@@ -3546,6 +4467,33 @@
       "literals": []
     },
     {
+      "id": "toolchain:ming-tts",
+      "kind": "leaf",
+      "name": "Ming-3.0-tts runtime commit of the TTS container (English narration)",
+      "driver": "toolchain",
+      "source": {
+        "type": "none",
+        "reason": "BLOCKER: inclusionAI/Ming-3.0-tts publishes no release and no tag (the runtime is a git repository, pinned by commit), so no pins source has a newer version to name; a move is a manual choice made with the transformers 4.57.6 constraint the Dockerfile comment records and the narration engine's decode-mask patch"
+      },
+      "safety": {
+        "mode": "assisted",
+        "major": "assisted"
+      },
+      "holds": [],
+      "gates": ["check:ci-pin-registry"],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".ci/media/tts/Dockerfile",
+          "role": "version",
+          "arg": "MING_TTS_COMMIT",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
       "id": "image:devcontainer-base",
       "kind": "leaf",
       "name": "devcontainer base image",
@@ -3698,6 +4646,46 @@
           "file": "workers/proxy/Dockerfile",
           "role": "digest",
           "match": "^FROM node:[^@\\s]+@(?<value>sha256:[0-9a-f]{64})$",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "image:vscode-code-server",
+      "kind": "leaf",
+      "name": "codercom/code-server image renet runs for the browser-exposed VS Code (the tag and its multi-arch index digest; moves with cli-tool:code-server)",
+      "driver": "docker",
+      "source": {
+        "type": "dockerhub",
+        "image": "codercom/code-server"
+      },
+      "safety": {
+        "mode": "assisted",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry"
+      ],
+      "sites": [
+        {
+          "repo": "private/renet",
+          "file": "cmd/renet/repository_vscode.go",
+          "role": "version",
+          "match": "^\\tvscodeImage = \"(?<value>codercom/code-server:[^@\"]+)@sha256:[0-9a-f]{64}\"$",
+          "label": "cmd/renet/repository_vscode.go vscodeImage tag",
+          "expect": 1
+        },
+        {
+          "repo": "private/renet",
+          "file": "cmd/renet/repository_vscode.go",
+          "role": "digest",
+          "match": "^\\tvscodeImage = \"codercom/code-server:[^@\"]+@(?<value>sha256:[0-9a-f]{64})\"$",
+          "label": "cmd/renet/repository_vscode.go vscodeImage digest",
           "expect": 1
         }
       ],
@@ -4070,7 +5058,7 @@
       },
       "holds": [],
       "gates": [
-        "check:ci-real-provider-pins"
+        "check:ci-pin-freshness"
       ],
       "sites": [
         {
@@ -4107,7 +5095,7 @@
       },
       "holds": [],
       "gates": [
-        "check:ci-real-provider-pins"
+        "check:ci-pin-freshness"
       ],
       "sites": [
         {
@@ -4699,6 +5687,13 @@
           "role": "version",
           "match": "^[ \\t]*image:[ \\t]*[\"']?(?<value>collabora/code:v?\\d[^\\s\"'@#]*)",
           "expect": 1
+        },
+        {
+          "repo": "private/renet",
+          "file": "pkg/compose/testdata/nextcloud-aio.compose.yaml",
+          "role": "version",
+          "match": "^[ \\t]*image:[ \\t]*[\"']?(?<value>collabora/code:v?\\d[^\\s\"'@#]*)",
+          "expect": 1
         }
       ],
       "derive": [],
@@ -4801,70 +5796,6 @@
       "literals": []
     },
     {
-      "id": "cli-template:app-postgres-criu.node",
-      "kind": "leaf",
-      "name": "node in the app-postgres-criu CLI template",
-      "driver": "docker",
-      "source": {
-        "type": "dockerhub",
-        "image": "node"
-      },
-      "safety": {
-        "mode": "assisted",
-        "major": "assisted"
-      },
-      "holds": [
-        ".ci/policy/.pins-upgrade-blocklist"
-      ],
-      "gates": [
-        "check:ci-pin-registry",
-        "check:ci-pin-freshness"
-      ],
-      "sites": [
-        {
-          "repo": ".",
-          "file": "packages/cli/templates/app-postgres-criu/docker-compose.yml",
-          "role": "version",
-          "match": "^[ \\t]*image:[ \\t]*[\"']?(?<value>node:v?\\d[^\\s\"'@#]*)",
-          "expect": 1
-        }
-      ],
-      "derive": [],
-      "literals": []
-    },
-    {
-      "id": "cli-template:app-postgres-criu.postgres",
-      "kind": "leaf",
-      "name": "postgres in the app-postgres-criu CLI template",
-      "driver": "docker",
-      "source": {
-        "type": "dockerhub",
-        "image": "postgres"
-      },
-      "safety": {
-        "mode": "assisted",
-        "major": "assisted"
-      },
-      "holds": [
-        ".ci/policy/.pins-upgrade-blocklist"
-      ],
-      "gates": [
-        "check:ci-pin-registry",
-        "check:ci-pin-freshness"
-      ],
-      "sites": [
-        {
-          "repo": ".",
-          "file": "packages/cli/templates/app-postgres-criu/docker-compose.yml",
-          "role": "version",
-          "match": "^[ \\t]*image:[ \\t]*[\"']?(?<value>postgres:v?\\d[^\\s\"'@#]*)",
-          "expect": 1
-        }
-      ],
-      "derive": [],
-      "literals": []
-    },
-    {
       "id": "cli-template:app-postgres.node",
       "kind": "leaf",
       "name": "node in the app-postgres CLI template",
@@ -4954,6 +5885,45 @@
           "file": "packages/cli/templates/elite/docker-compose.yml",
           "role": "digest",
           "match": "^[ \\t]*image:[ \\t]*[\"']?rustfs/rustfs(?::[^\\s\"'@#]+)?@(?<value>sha256:[0-9a-f]{64})",
+          "expect": 2
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "cli-template:elite.llama.cpp",
+      "kind": "leaf",
+      "name": "ghcr.io/ggml-org/llama.cpp in the elite CLI template",
+      "driver": "docker",
+      "source": {
+        "type": "none",
+        "reason": "BLOCKER: ghcr.io serves this image, and the OCI tag list it answers carries no publish date, so the release-age window cannot be applied and no pins source type reads it (dockerhub and quay-tags cover the registries the other images use); a dated source for ghcr.io is the change that would judge it"
+      },
+      "safety": {
+        "mode": "assisted",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry",
+        "check:ci-pin-freshness"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": "packages/cli/templates/elite/docker-compose.yml",
+          "role": "version",
+          "match": "^[ \\t]*image:[ \\t]*[\"']?(?<value>ghcr\\.io/ggml-org/llama\\.cpp:[^\\s\"'@#]*)",
+          "expect": 2
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/templates/elite/docker-compose.yml",
+          "role": "digest",
+          "match": "^[ \\t]*image:[ \\t]*[\"']?ghcr\\.io/ggml-org/llama\\.cpp(?::[^\\s\"'@#]+)?@(?<value>sha256:[0-9a-f]{64})",
           "expect": 2
         }
       ],
@@ -5307,6 +6277,190 @@
           "role": "version",
           "match": "^[ \\t]*image:[ \\t]*[\"']?(?<value>traefik:v?\\d[^\\s\"'@#]*)",
           "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": "packages/cli/src/services/server/bundle/images.ts",
+          "role": "version",
+          "match": "TRAEFIK_REF = '(?<value>traefik:v?\\d[^']*)'",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": ".ci/rediacc_ci/core/devbox.py",
+          "role": "version",
+          "match": "^DEVBOX_PROXY_IMAGE = \"(?<value>traefik:v?\\d[^\"]*)\"",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": ".ci/config/constants.sh",
+          "role": "version",
+          "match": "^readonly DEVBOX_PROXY_IMAGE=\"(?<value>traefik:v?\\d[^\"]*)\"",
+          "expect": 1
+        },
+        {
+          "repo": "private/renet",
+          "file": "scripts/ci-test.sh",
+          "role": "version",
+          "match": "pull_with_retry (?<value>traefik:v?\\d[^\\s]*)",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "image:llama-cpp-server",
+      "kind": "leaf",
+      "name": "llama.cpp server image (CUDA build) of the ai-lab engine, by build tag and manifest digest",
+      "driver": "toolchain",
+      "source": {
+        "type": "ghcr-image",
+        "image": "ggml-org/llama.cpp",
+        "imageTagPrefix": "server-cuda-b"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [],
+      "gates": [
+        "check:ci-pin-registry",
+        "check:ci-pin-freshness"
+      ],
+      "sites": [
+        {
+          "repo": "private/ai-lab",
+          "file": "engine/compose.yml",
+          "role": "version",
+          "match": "^[ \\t]+image: ghcr\\.io/ggml-org/llama\\.cpp:server-cuda-b(?<value>\\d+)@sha256:[0-9a-f]{64}$",
+          "expect": 1
+        },
+        {
+          "repo": "private/ai-lab",
+          "file": "engine/compose.yml",
+          "role": "sha256:image",
+          "match": "^[ \\t]+image: ghcr\\.io/ggml-org/llama\\.cpp:server-cuda-b\\d+@sha256:(?<value>[0-9a-f]{64})$",
+          "asset": "server-cuda-b{version}",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "model:gemma-4-12b-qat",
+      "kind": "leaf",
+      "name": "Gemma 4 12B QAT Q4_0 GGUF of the ai-lab engine (the publisher's file)",
+      "driver": "toolchain",
+      "source": {
+        "type": "hf-file",
+        "repo": "google/gemma-4-12B-it-qat-q4_0-gguf",
+        "file": "gemma-4-12b-it-qat-q4_0.gguf"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [],
+      "gates": [
+        "check:ci-pin-registry",
+        "check:ci-pin-freshness"
+      ],
+      "sites": [
+        {
+          "repo": "private/ai-lab",
+          "file": "engine/models.env",
+          "role": "version",
+          "env": "GEMMA_QAT_REVISION",
+          "expect": 1
+        },
+        {
+          "repo": "private/ai-lab",
+          "file": "engine/models.env",
+          "role": "sha256:file",
+          "env": "GEMMA_QAT_SHA256",
+          "asset": "gemma-4-12b-it-qat-q4_0.gguf",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "model:bge-m3-q8",
+      "kind": "leaf",
+      "name": "bge-m3 Q8_0 GGUF of the ai-lab engine (a third-party conversion; BAAI publishes no GGUF)",
+      "driver": "toolchain",
+      "source": {
+        "type": "hf-file",
+        "repo": "gpustack/bge-m3-GGUF",
+        "file": "bge-m3-Q8_0.gguf"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [],
+      "gates": [
+        "check:ci-pin-registry",
+        "check:ci-pin-freshness"
+      ],
+      "sites": [
+        {
+          "repo": "private/ai-lab",
+          "file": "engine/models.env",
+          "role": "version",
+          "env": "BGE_M3_REVISION",
+          "expect": 1
+        },
+        {
+          "repo": "private/ai-lab",
+          "file": "engine/models.env",
+          "role": "sha256:file",
+          "env": "BGE_M3_SHA256",
+          "asset": "bge-m3-Q8_0.gguf",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "image:ai-lab-engine-gate",
+      "kind": "leaf",
+      "name": "busybox image of the ai-lab engine's loopback forwarder (the tag and its multi-arch index digest)",
+      "driver": "docker",
+      "source": {
+        "type": "dockerhub",
+        "image": "busybox"
+      },
+      "safety": {
+        "mode": "assisted",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry",
+        "check:ci-pin-freshness"
+      ],
+      "sites": [
+        {
+          "repo": "private/ai-lab",
+          "file": "engine/compose.yml",
+          "role": "version",
+          "match": "^[ \\t]+image: (?<value>busybox:[^@\\s]+)@sha256:[0-9a-f]{64}$",
+          "expect": 1
+        },
+        {
+          "repo": "private/ai-lab",
+          "file": "engine/compose.yml",
+          "role": "digest",
+          "match": "^[ \\t]+image: busybox:[^@\\s]+@(?<value>sha256:[0-9a-f]{64})$",
+          "expect": 1
         }
       ],
       "derive": [],
@@ -5337,13 +6491,6 @@
     {
       "scanner": "literal",
       "repo": "private/renet",
-      "file": "Dockerfile",
-      "match": "both declare `go 1\\.26\\.0`",
-      "reason": "BLOCKER: the comment records the go directive measured in that release when the csi-builder base was chosen; a bump re-measures it rather than renaming the version"
-    },
-    {
-      "scanner": "literal",
-      "repo": "private/renet",
       "file": "pkg/kube/csidriver/crds.go",
       "match": "client/config/crd",
       "reason": "BLOCKER: names the external-snapshotter release the embedded VolumeSnapshot CRDs were vendored from; it moves only when the CRDs are re-vendored from the new tag, which a version bump alone does not do (PLAN-pins-command survey item 4)"
@@ -5360,5 +6507,123 @@
       "file": "tests/fixtures/docker-compose-with-ports.yml",
       "reason": "BLOCKER: a sample compose file listed in private/renet/tests/README.md as a test fixture, which no test, build or deploy pulls (nothing in renet references the path), so its image tags are sample input rather than a deployed version"
     }
-  ]
+  ],
+  "lines": {
+    "dockerhub:alpine": {
+      "depth": 2,
+      "why": "alpine releases in 3.x branches (3.23, 3.24), each its own package set and support window"
+    },
+    "dockerhub:busybox": {
+      "depth": 2,
+      "why": "busybox releases in 1.x lines (1.37, 1.38), each its own applet set"
+    },
+    "dockerhub:arangodb": {
+      "depth": 2,
+      "why": "arangodb numbers its release lines 3.x (3.11, 3.12), and a 3.x move changes the storage engine defaults"
+    },
+    "dockerhub:caddy": {
+      "depth": 1,
+      "why": "caddy 2 is semver: a 2.x minor keeps the Caddyfile and API compatible"
+    },
+    "dockerhub:cassandra": {
+      "depth": 2,
+      "why": "cassandra numbers its release lines x.y (4.0, 4.1, 5.0), each with its own sstable format and support window"
+    },
+    "dockerhub:clickhouse/clickhouse-server": {
+      "depth": 2,
+      "why": "clickhouse numbers its releases YY.M (24.3, 24.8), each a release line with its own settings changes"
+    },
+    "dockerhub:codercom/code-server": {
+      "depth": 1,
+      "why": "code-server keeps major 4 and moves its minor with each monthly VS Code release, so a 4.x minor is a routine step on one line"
+    },
+    "dockerhub:collabora/code": {
+      "depth": 2,
+      "why": "collabora numbers its releases YY.MM (25.04, 26.04), and the parts after that are builds of one release"
+    },
+    "dockerhub:couchdb": {
+      "depth": 1,
+      "why": "couchdb is semver: a 3.x minor keeps the data and HTTP API compatible"
+    },
+    "dockerhub:dpage/pgadmin4": {
+      "depth": 1,
+      "why": "pgadmin4 ships a 9.x minor every month as a routine release; only the leading number is a line"
+    },
+    "dockerhub:elasticsearch": {
+      "depth": 1,
+      "why": "elasticsearch is semver: the index format and settings change on the leading number"
+    },
+    "dockerhub:golang": {
+      "depth": 2,
+      "why": "Go numbers its release lines 1.x (1.26, 1.27), each with its own language and toolchain changes"
+    },
+    "dockerhub:influxdb": {
+      "depth": 1,
+      "why": "influxdb is semver: a 2.x minor keeps the data and API compatible"
+    },
+    "dockerhub:kibana": {
+      "depth": 1,
+      "why": "kibana is semver and moves with elasticsearch on the leading number"
+    },
+    "dockerhub:mariadb": {
+      "depth": 2,
+      "why": "mariadb numbers its release series x.y (10.11, 11.4), each run through mariadb-upgrade"
+    },
+    "dockerhub:mysql": {
+      "depth": 2,
+      "why": "mysql numbers its release lines x.y (8.0, 8.4 LTS, 9.x innovation), each upgrading the data dictionary"
+    },
+    "dockerhub:neo4j": {
+      "depth": 1,
+      "why": "neo4j numbers its lines by the leading number (5, then calendar years 2025, 2026)"
+    },
+    "dockerhub:nginx": {
+      "depth": 2,
+      "why": "nginx numbers its branches 1.x (an odd mainline, an even stable), and the leading 1 never moves"
+    },
+    "dockerhub:node": {
+      "depth": 1,
+      "why": "node numbers its release lines by the leading number (24, 26)"
+    },
+    "dockerhub:nvidia/cuda": {
+      "depth": 2,
+      "why": "CUDA numbers its toolkit releases x.y (13.0, 13.5), each with its own runtime libraries and driver floor"
+    },
+    "dockerhub:otel/opentelemetry-collector-contrib": {
+      "depth": 2,
+      "why": "the collector is 0.x, where every minor is a release that can rename or drop config keys"
+    },
+    "dockerhub:percona": {
+      "depth": 2,
+      "why": "percona server follows the mysql release lines x.y (8.0, 8.4), each upgrading the data dictionary"
+    },
+    "dockerhub:postgres": {
+      "depth": 1,
+      "why": "postgres numbers its majors by the leading number (16, 17, 18)"
+    },
+    "dockerhub:python": {
+      "depth": 2,
+      "why": "python numbers its feature releases 3.x (3.13, 3.14), each with its own C API and removals"
+    },
+    "dockerhub:rabbitmq": {
+      "depth": 2,
+      "why": "rabbitmq numbers its release series x.y (3.13, 4.0, 4.1), each with its own feature flags"
+    },
+    "dockerhub:redis": {
+      "depth": 1,
+      "why": "redis is semver: the RDB format moves on the leading number"
+    },
+    "dockerhub:solr": {
+      "depth": 1,
+      "why": "solr is semver: the index format moves on the leading number"
+    },
+    "dockerhub:traefik": {
+      "depth": 2,
+      "why": "traefik numbers its releases v3.x, and a minor adds and deprecates providers and options"
+    },
+    "dockerhub:ubuntu": {
+      "depth": 2,
+      "why": "ubuntu numbers its releases YY.MM (24.04, 26.04), each its own distribution"
+    }
+  }
 }

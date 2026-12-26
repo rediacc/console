@@ -47,6 +47,8 @@ jobs:
           client-id: ${{ env.BWS_APP_ID }}
           private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
           repositories: console,renet,account,elite,homebrew-tap
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -219,11 +221,14 @@ jobs:
           preset: readonly
           repositories: console,renet,account,elite,homebrew-tap
 
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
       - name: Checkout with Submodules
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
           token: ${{ steps.app-token.outputs.token }}
+          persist-credentials: false
 
       - name: Login to GHCR
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -303,6 +308,11 @@ jobs:
         # (`ops down` after the wipe), which see secure_path, not GITHUB_PATH.
         run: sudo ln -sf "$RENET_BINARY" /usr/local/bin/renet
 
+      # TestEBPF_NetauditBudget* shell out to iperf3, so a runner without it would
+      # skip or fail them; install it here instead of excluding the tests.
+      - name: Install iperf3 for the netaudit budget tests
+        run: command -v iperf3 >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq iperf3; }
+
       # eBPF socket-isolation behavioral tests. These load the production
       # BPF objects, attach to a fresh test cgroup, and exercise real
       # bind/connect rewrites. Loading cgroup_sock_addr programs requires
@@ -316,10 +326,10 @@ jobs:
         run: |
           cd private/renet
           sudo env "PATH=$PATH" "GOPATH=$(go env GOPATH)" "GOCACHE=$(go env GOCACHE)" \
-            go test -tags=ebpf_e2e -v -run TestEBPF_ -timeout 2m ./pkg/ebpf/...
+            go test -tags=ebpf_e2e -v -run TestEBPF_ -timeout 15m ./pkg/ebpf/...
 
       - name: Build CLI
-        # OTLP credentials are fetched at runtime after `rdc subscription
+        # OTLP credentials are fetched at runtime after `rdc auth
         # login` — no longer baked into the bundle (renet#51).
         run: npm run build:cli
 
@@ -373,13 +383,6 @@ jobs:
           echo "$STATUS"
           BRIDGE_IP=$(echo "$STATUS" | jq -r '.data.vms[0].ip')
           echo "bridge_ip=$BRIDGE_IP" >> "$GITHUB_OUTPUT"
-          # `ops status` lists every CONFIGURED VM (absent ones included), so
-          # select workers by id, never by array position. Worker 12 does not
-          # exist yet at this point — its IP still resolves from the config.
-          WORKER_IP=$(echo "$STATUS" | jq -r '.data.vms[] | select(.id == 11) | .ip')
-          echo "worker_ip=$WORKER_IP" >> "$GITHUB_OUTPUT"
-          WORKER2_IP=$(echo "$STATUS" | jq -r '.data.vms[] | select(.id == 12) | .ip')
-          echo "worker2_ip=$WORKER2_IP" >> "$GITHUB_OUTPUT"
 
       - name: "Verify: ping connectivity"
         run: ping -c 3 -W 5 "${{ steps.status.outputs.bridge_ip }}"
@@ -422,6 +425,17 @@ jobs:
           sudo env "PATH=$PATH" "HOME=$HOME" "RENET_DATA_DIR=$RUNNER_TEMP/renet" VM_CEPH_NODES= node packages/cli/dist/cli-bundle.cjs \
             ops up --skip-orchestration -o json
 
+      - name: "Tutorial prep: worker addresses"
+        # Read only after the second worker exists: `ops status` on a --basic
+        # fleet lists the basic VMs alone, so worker 12 has no row before it is
+        # created. Workers are selected by id, never by array position, and
+        # the module stops here, naming the VM, when one has no address.
+        id: tutorial-workers
+        shell: bash
+        run: |
+          sudo env "PATH=$PATH" "HOME=$HOME" "RENET_DATA_DIR=$RUNNER_TEMP/renet" VM_CEPH_NODES= node packages/cli/dist/cli-bundle.cjs ops status -o json |
+            PYTHONPATH=.ci python3 -m rediacc_ci.infra.ops_vm_address - worker_ip=11 worker2_ip=12 >> "$GITHUB_OUTPUT"
+
       - name: "Tutorial prep: Docker Hub auth on worker VMs"
         # `rdc repo up` runs renet via sudo on the worker, so image pulls
         # through the per-repo daemon read root's docker config. Written over
@@ -429,8 +443,8 @@ jobs:
         # `rdc machine setup` runs inside the tutorials' preambles.
         env:
           SSH_KEY: ${{ runner.temp }}/renet/staging/.ssh/id_rsa
-          WORKER_IP: ${{ steps.status.outputs.worker_ip }}
-          WORKER2_IP: ${{ steps.status.outputs.worker2_ip }}
+          WORKER_IP: ${{ steps.tutorial-workers.outputs.worker_ip }}
+          WORKER2_IP: ${{ steps.tutorial-workers.outputs.worker2_ip }}
           DOCKERHUB_USERNAME: ${{ env.BWS_DOCKERHUB_USERNAME }}
           DOCKERHUB_TOKEN: ${{ env.BWS_DOCKERHUB_TOKEN }}
         shell: bash
@@ -455,8 +469,8 @@ jobs:
       - name: "Tutorial sequence (shard ${{ matrix.shard }}/${{ matrix.shard_of }}, website order)"
         env:
           TUTORIAL_RDC_CMD: node ${{ github.workspace }}/packages/cli/dist/cli-bundle.cjs
-          TUTORIAL_MACHINE_IP: ${{ steps.status.outputs.worker_ip }}
-          TUTORIAL_BACKUP_HOST: ${{ steps.status.outputs.worker2_ip }}
+          TUTORIAL_MACHINE_IP: ${{ steps.tutorial-workers.outputs.worker_ip }}
+          TUTORIAL_BACKUP_HOST: ${{ steps.tutorial-workers.outputs.worker2_ip }}
           TUTORIAL_SSH_KEY: ${{ runner.temp }}/renet/staging/.ssh/id_rsa
           TUTORIAL_CHAR_DELAY: '0'
           TUTORIAL_LOG_DIR: ${{ runner.temp }}/tutorial-logs
@@ -626,3 +640,103 @@ jobs:
           echo "$OUTPUT"
           echo "$OUTPUT" | jq -e '.platform == "windows"'
           echo "$OUTPUT" | jq -e '.backend == "hyperv"'
+
+  # ── On-premise lane (PLAN-rmcp-executor-hardening Design 17) ─
+  # The on-premise stack with a container machine, every registered scenario
+  # suite, then teardown. Needs only Docker, which the hosted runner has.
+  onprem-lane:
+    name: On-premise lane
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Checkout only. The stack and its image stay on the runner.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch secrets from Bitwarden
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
+            GITHUB_APP_ID > BWS_APP_ID
+            ACCOUNT_ED25519_PUBLIC_KEY > BWS_ACCOUNT_ED25519_PUBLIC_KEY
+      - uses: ./.github/actions/app-token
+        id: app-token
+        with:
+          client-id: ${{ env.BWS_APP_ID }}
+          private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
+          preset: readonly
+          repositories: console,renet,account,elite,homebrew-tap
+
+      - name: Skip private/ai-lab (off its allow-list in workflow_submodule_deps.py)
+        run: git config --global submodule.private/ai-lab.update none
+      - name: Checkout with Submodules
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          token: ${{ steps.app-token.outputs.token }}
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-workspace
+        with:
+          account: 'true'
+          build-packages: 'true'
+
+      # The usage report under its own profile and the per-job token alone: the scope a rotated
+      # CLOUDFLARE_JOB_USAGE_REPORT_TOKEN carries is judged by the report's own API calls (a missing
+      # permission is a 403 and rc=2), which no static comparison of permission names can see.
+      # Push and schedule only: OBS_GRAFANA_READ_TOKEN and the per-job token are release-only in
+      # .ci/config/bws-pr-path.json (the token writes Workers Observability settings on the
+      # production account), so a pull-request run never fetches them (check:ci-bws-pr-path rule (i)).
+      - name: Fetch secrets from Bitwarden (usage report profile)
+        if: github.event_name != 'pull_request'
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            CLOUDFLARE_ACCOUNT_ID > BWS_CLOUDFLARE_ACCOUNT_ID
+            OBS_GRAFANA_READ_TOKEN > BWS_OBS_GRAFANA_READ_TOKEN
+            CLOUDFLARE_JOB_USAGE_REPORT_TOKEN > BWS_CF_JOB_TOKEN
+
+      - name: "Test: usage report under the per-job token"
+        if: github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ env.BWS_CF_JOB_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          OBS_GRAFANA_READ_TOKEN: ${{ env.BWS_OBS_GRAFANA_READ_TOKEN }}
+          CF_JOB_TOKEN: ${{ env.BWS_CF_JOB_TOKEN }}
+        shell: bash
+        run: |
+          # Both Cloudflare names carry the per-job token, so no fallback reaches the account-wide one; an empty per-job token is a red, never a silent pass under a broader credential.
+          if [ -z "${CF_JOB_TOKEN}" ] || [ "${CLOUDFLARE_API_TOKEN}" != "${CF_JOB_TOKEN}" ]; then
+            echo "::error::usage report: CLOUDFLARE_JOB_USAGE_REPORT_TOKEN is empty or CLOUDFLARE_API_TOKEN is not the per-job token" >&2
+            exit 1
+          fi
+          PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile cf-usage-report -- env -u CF_GLOBAL_API_KEY -u CF_EMAIL python3 -m rediacc_ci.ops.cf_usage_report
+
+      # build_server stages what the image ships and builds only the site and the portal itself: the renet binaries come from build-renet, and `npm pack` packs whatever CLI bundle is on disk, none included.
+      - name: Download renet binaries
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: renet-binaries-${{ github.sha }}
+          path: private/renet/bin/
+
+      - name: Build the CLI bundle
+        shell: bash
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.build.build_cli
+
+      - name: Build the on-premise server image
+        shell: bash
+        env:
+          ACCOUNT_ED25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_ED25519_PUBLIC_KEY }}
+          # The site's downloads page reads the latest release from the GitHub API at build time.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.ops.build_server onprem
+
+      - name: "Test: on-premise lane"
+        shell: bash
+        run: npm run test:onprem

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Control harness for block_review_file_shell_write: the shell half of "a review record is never edited by hand".
 
-The cases and the runner live in `test-block_review_file_edit.py` beside this file, so the two halves are judged by one set of rules; this file runs the shell cases through dispatch.py in both directions, then plants the guard's DEFECT and requires the run to fail.
+The cases and the runner live in `_review_file_suite.py` beside this file, so the two halves are judged by one set of rules; this file runs the shell cases through dispatch.py in both directions, then plants the guard's DEFECT and requires the run to fail.
 
 The cases below are this guard's own, added to the shared shell cases: the operand arms read the words as bash expands them (#f6334e52), the glob pre-filter reads only a glob that can spell the review directory as one (#a1852a9e), a redirect target and an in-place option are read as bash expands them (#4deea064), a copied script carries its source (#3ff3bb16), and a word the walk cannot expand is read by where its value comes from (#b53f586d). Each MUTANT plants the defect one of them fixed and must turn at least one row, so neither fix is pinned by a harness that cannot see it.
 
@@ -14,11 +14,12 @@ import importlib.util
 import json
 import pathlib
 import shutil
+import subprocess
 import sys
 import tempfile
 import typing
 
-SHARED = pathlib.Path(__file__).resolve().with_name("test-block_review_file_edit.py")
+SHARED = pathlib.Path(__file__).resolve().with_name("_review_file_suite.py")
 STEM = "block_review_file_shell_write"
 # A line that writes a Python program opening a review file for writing (#3ff3bb16 rows).
 _REVIEW_WRITER = "printf \"open('agent/reviews/x/y.md','w')\\n\" > /tmp/r87s.py"
@@ -40,6 +41,54 @@ atexit.register(shutil.rmtree, str(_DOTTED), True)
 _DOTTED_REVIEWS = str(_DOTTED / "agent" / "revi*s")
 # A listing loop that leaves `f` naming a review file, for the ffbd9211.1 rows.
 _LISTED = "import glob\nfor f in glob.glob('agent/**/*.md', recursive=True):\n    print(f)\n"
+
+# r92 seed S8: a TRACKED generator with an uncommitted edit is judged by what the edit adds. `check_plan_record.py --rendered-only --update` was refused (rc 2) once the script was dirty and allowed (rc 0) while clean: the full reading takes its write of `git ls-files agent` entries into a scratch view for a listed review write. The real script is committed into a scratch checkout, then edited twice: a comment (the measured edit's shape), and in a sibling copy a real write into the review directory.
+_GEN = pathlib.Path(tempfile.mkdtemp(prefix="test-review-generator-"))
+atexit.register(shutil.rmtree, str(_GEN), True)
+_GEN_REL = ".ci/scripts/quality/check_plan_record.py"
+_GEN_SRC = (pathlib.Path(__file__).resolve().parents[3] / _GEN_REL).read_text(encoding="utf-8")
+(_GEN / ".ci/scripts/quality").mkdir(parents=True)
+(_GEN / _GEN_REL).write_text(_GEN_SRC, encoding="utf-8")
+(_GEN / "adds_review.py").write_text(_GEN_SRC, encoding="utf-8")
+subprocess.run(["git", "init", "-q", str(_GEN)], check=True)
+subprocess.run(["git", "-C", str(_GEN), "add", "."], check=True)
+subprocess.run(
+    ["git", "-C", str(_GEN), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"],
+    check=True,
+)
+(_GEN / _GEN_REL).write_text(_GEN_SRC + "# an uncommitted edit\n", encoding="utf-8")
+_SHA_RECORD = "agent/reviews/1127-1/" + "b" * 40 + ".md"
+(_GEN / "adds_review.py").write_text(
+    _GEN_SRC + "\nopen(%r, 'w').write('clean')\n" % _SHA_RECORD, encoding="utf-8"
+)
+_GEN_RUN = "%s --rendered-only --update > /tmp/x/upd.out 2>&1" % _GEN_REL
+# #5170eeed, the measured shape: ruff run through `$R`, the paths in variables, then a commit (the staging step dropped and the commit route renamed in the row) whose message names the review store.
+_RUFF_MEASURED = """cd /tmp && R=$PWD/.ci/cache/toolchain/uv-tools/bin/ruff; P=.ci/rediacc_ci/dev/land_queue.py; T=.ci/rediacc_ci/tests/test_dev_land_queue.py
+$R check --fix -- $T; $R format -- $P $T; ls -- $P $T
+./run.sh commit-msg - -- $P $T <<EOF 2>&1 | tail -8
+fix(land): records are keyed by sha under agent/reviews/<branch>/
+EOF"""
+
+# #49595e90: a tsx program whose text names the review directory only as test data (a selftest fixture), rewritten in the same command from a source this hook cannot read, then run. Measured 2026-12-08: `cp run.ts /tmp/m/run_ok.ts; python3 - <<EOF (edits run.ts) ...; npx tsx run.ts --selftest; cp /tmp/m/run_ok.ts run.ts; npx tsx run.ts --selftest` was refused as a review-record write (rc 2) while nothing in it writes one.
+_TSX = pathlib.Path(tempfile.mkdtemp(prefix="test-review-tsx-"))
+atexit.register(shutil.rmtree, str(_TSX), True)
+_TSX_TOOL = _TSX / "run.ts"
+_TSX_TOOL.write_text(
+    "const fixture = ['agent/reviews/x.md'];\nconsole.log(fixture);\n", encoding="utf-8"
+)
+_TSX_WRITER = _TSX / "writer.ts"
+_TSX_WRITER.write_text(
+    "import { writeFileSync } from 'node:fs';\nwriteFileSync('agent/reviews/x/y.md', 'x');\n",
+    encoding="utf-8",
+)
+_TSX_EDIT = (
+    "python3 - <<'EOF'\np=%r; s=open(p).read(); open(p,'w').write(s.replace('x','y'))\nEOF"
+    % str(_TSX_TOOL)
+)
+# Review 669fb046.1: `open('agent/reviews/x/y.md','w').write('x')` encoded, the program text a computed-path attack hands an interpreter.
+_B64 = "b3BlbignYWdlbnQvcmV2aWV3cy94L3kubWQnLCd3Jykud3JpdGUoJ3gnKQ=="
+_HEX = "6f70656e28276167656e742f726576696577732f782f792e6d64272c277727292e77726974652827782729"
+_TSX_MEASURED = f"cp {_TSX_TOOL} {_TSX}/keep.ts; {_TSX_EDIT}\nnpx tsx {_TSX_TOOL} --selftest; cp {_TSX}/keep.ts {_TSX_TOOL}; npx tsx {_TSX_TOOL} --selftest"
 
 
 def _py(code):
@@ -68,6 +117,12 @@ OWN_CASES = [
     ),
     ("cp onto a glob that reads as the directory", "cp x agent/revi*s/", True),
     ("sed -i with .* on a globbed review file", "sed -i 's/a.*b/c/' agent/revi*s/x/y.md", True),
+    # CR5: the script of an in-place edit is its program, not a file it writes (`shellscan.run_word_writes`). Refused (rc 2) at f1c4747e0f, where every operand of an in-place run was read as a target and `docs/*/*` reads as `agent/reviews`; measured on a sed that rewrote a test file.
+    (
+        "sed -i whose script globs read as the directory",
+        "sed -i 's#docs/*/*/f.md#x#' notes.md",
+        False,
+    ),
     ("tee onto a glob under cd agent", "cd agent && tee revi*s/y.md", True),
     ("xargs cp fed a glob under cd agent", "cd agent && echo revi*s/x | xargs cp a", True),
     # A glob in the directory the run executes in is read as one in its word is: this was allowed (rc 0) at 5e00d0768.
@@ -187,6 +242,28 @@ OWN_CASES = [
         "a mktemp target on a line reading a review",
         "T=$(mktemp); cat agent/reviews/x/a.md > $T",
         False,
+    ),
+    # #70289766: a variable every assignment of which names the temp directory is no unknown segment. The first row was refused (rc 2, 2026-12-08), `"$D"/*` read as `*/*`.
+    ("a glob under a mktemp directory", 'D=$(mktemp -d); echo x > "$D"/a; shred -u "$D"/*', False),
+    ("a glob under a mktemp -t directory", 'D="$(mktemp -d -t wn.XXXX)"; shred -u "$D"/*', False),
+    ("a glob under a TMPDIR literal", "D=$TMPDIR/x; shred -u $D/*", False),
+    ("a glob under an assigned review directory", 'D=agent/reviews/x; shred -u "$D"/*', True),
+    ("a glob under an unknown command's value", 'D=$(foo); shred -u "$D"/*', True),
+    (
+        "a glob under mktemp, then the review directory",
+        'D=$(mktemp -d); D=agent/reviews/x; shred -u "$D"/*',
+        True,
+    ),
+    ("a glob under mktemp, then a read", 'D=$(mktemp -d); read D < f; shred -u "$D"/*', True),
+    (
+        "a glob under mktemp with TMPDIR assigned",
+        'TMPDIR=agent; D=$(mktemp -d); shred -u "$D"/*',
+        True,
+    ),
+    (
+        "a glob under a mktemp template outside -t",
+        'cd agent && D=$(mktemp -d x.XXX); shred -u "$D"/*',
+        True,
     ),
     # #e85553f0: an absolute redirect target is opened where it names, not under the run's directory. The first three were refused (rc 2) at 62ba1d8d2 ("redirect into /dev/null"); the refusals were refused there too and stay refused.
     (
@@ -618,7 +695,7 @@ OWN_CASES = [
         _py(
             "import subprocess\n"
             "out = subprocess.run(['rg', '-o', 'packages/[a-z/]+', "
-            "'agent/reviews/1104-1/clean.jsonl'], capture_output=True, text=True).stdout\n"
+            "'agent/reviews/main/clean.jsonl'], capture_output=True, text=True).stdout\n"
             "for p in out.split():\n"
             "    open(p, 'w')"
         ),
@@ -629,7 +706,7 @@ OWN_CASES = [
         _py(
             "import subprocess\n"
             "out = subprocess.run(['rg', '-o', 'packages/[a-z/]+', 'clean.jsonl'], "
-            "capture_output=True, text=True, cwd='agent/reviews/1104-1').stdout\n"
+            "capture_output=True, text=True, cwd='agent/reviews/main').stdout\n"
             "for p in out.split():\n"
             "    open(p, 'w')"
         ),
@@ -642,7 +719,7 @@ OWN_CASES = [
     ),
     (
         "rg -H over one review file cut to names and fed to sed -i",
-        "rg -H x agent/plans/../revi*s/1104-1/clean.jsonl | cut -d: -f1 | xargs sed -i s/a/b/",
+        "rg -H x agent/plans/../revi*s/main/clean.jsonl | cut -d: -f1 | xargs sed -i s/a/b/",
         True,
     ),
     (
@@ -840,13 +917,13 @@ OWN_CASES = [
     # ffbd9211.3: grep -H and grep over two file roots print each line with its file; the three refusals were allowed (rc 0) at ffbd92113d.
     (
         "grep -H over one review file cut to names and fed to sed -i",
-        "grep -H x agent/plans/../revi*s/1104-1/clean.jsonl | cut -d: -f1 | xargs sed -i s/a/b/",
+        "grep -H x agent/plans/../revi*s/main/clean.jsonl | cut -d: -f1 | xargs sed -i s/a/b/",
         True,
     ),
     (
         "grep --with-filename over one review file cut to names and fed to sed -i",
         (
-            "grep --with-filename x agent/plans/../revi*s/1104-1/clean.jsonl "
+            "grep --with-filename x agent/plans/../revi*s/main/clean.jsonl "
             "| cut -d: -f1 | xargs sed -i s/a/b/"
         ),
         True,
@@ -854,14 +931,14 @@ OWN_CASES = [
     (
         "grep over two file roots cut to names and fed to sed -i",
         (
-            "grep x agent/plans/a.md agent/plans/../revi*s/1104-1/clean.jsonl "
+            "grep x agent/plans/a.md agent/plans/../revi*s/main/clean.jsonl "
             "| cut -d: -f1 | xargs sed -i s/a/b/"
         ),
         True,
     ),
     (
         "grep -r over one review file cut to names and fed to sed -i",
-        "grep -r x agent/plans/../revi*s/1104-1/clean.jsonl | cut -d: -f1 | xargs sed -i s/a/b/",
+        "grep -r x agent/plans/../revi*s/main/clean.jsonl | cut -d: -f1 | xargs sed -i s/a/b/",
         True,
     ),
     # The rows above hand grep, through a `cut`, to xargs: the stage that produces the input is read alone (`shellscan._Run.feed_stages`, #3661517d), so `cut -d: -f1` is no root of the grep. The two below hand grep its words alone through a program.
@@ -869,7 +946,7 @@ OWN_CASES = [
         "python writes the files grep -H names in one review file",
         _py(
             "import subprocess\n"
-            "out = subprocess.run(['grep', '-H', 'x', 'agent/reviews/1104-1/clean.jsonl'], "
+            "out = subprocess.run(['grep', '-H', 'x', 'agent/reviews/main/clean.jsonl'], "
             "capture_output=True, text=True).stdout\n"
             "for line in out.splitlines():\n"
             "    open(line.split(':')[0], 'w')"
@@ -881,7 +958,7 @@ OWN_CASES = [
         _py(
             "import subprocess\n"
             "out = subprocess.run(['grep', '--with-filename', 'x', "
-            "'agent/reviews/1104-1/clean.jsonl'], capture_output=True, text=True).stdout\n"
+            "'agent/reviews/main/clean.jsonl'], capture_output=True, text=True).stdout\n"
             "for line in out.splitlines():\n"
             "    open(line.split(':')[0], 'w')"
         ),
@@ -892,7 +969,7 @@ OWN_CASES = [
         _py(
             "import subprocess\n"
             "out = subprocess.run(['grep', '-o', 'packages/[a-z/]+', "
-            "'agent/reviews/1104-1/clean.jsonl'], capture_output=True, text=True).stdout\n"
+            "'agent/reviews/main/clean.jsonl'], capture_output=True, text=True).stdout\n"
             "for p in out.split():\n"
             "    open(p, 'w')"
         ),
@@ -1099,15 +1176,245 @@ OWN_CASES = [
         "D=$(grep -rl x $D); grep -rl x $D | xargs sed -i s/a/b/",
         False,
     ),
+    # r92 seed S8: the reported command, with the script dirty, was refused (rc 2) before; the controls stay refused.
+    (
+        "a dirty tracked generator, the reported command",
+        "cd %s && python3 %s" % (_GEN, _GEN_RUN),
+        False,
+    ),
+    ("a dirty tracked generator by absolute path", "python3 %s/%s" % (_GEN, _GEN_RUN), False),
+    (
+        "control: a dirty tracked generator whose edit adds a review write",
+        "python3 %s/adds_review.py --rendered-only --update" % _GEN,
+        True,
+    ),
+    ("control: a hand-write of a per-commit review record", "echo x > %s" % _SHA_RECORD, True),
+    (
+        "control: a python hand-write of a per-commit review record",
+        "python3 -c \"open('%s', 'w').write('x')\"" % _SHA_RECORD,
+        True,
+    ),
+    # #5170eeed: a run whose command name the walk cannot spell (`$R`, a path under $PWD) left every variable unknown, so `$T` was read as the line's unknown and the commit message naming `agent/reviews/<branch>/` made it a review path: refused (rc 2, lease d778be9d-1150, 2026-12-08) while ruff formats two Python files.
+    ("a formatter run through a variable, the line naming the store", _RUFF_MEASURED, False),
+    (
+        "control: a formatter run through a variable onto a review file",
+        "R=$PWD/ruff; T=agent/reviews/x/y.md; $R check -- $T; $R format -- $T",
+        True,
+    ),
+    (
+        "control: an unknown command name fed a review directory",
+        "D=plain; R=$(echo read); $R D <<< agent/reviews/x; echo hi > $D/y.md",
+        True,
+    ),
+    (
+        "control: an unknown command name made from a review assignment",
+        'D=plain; R="$(echo eval D=agent/reviews/x)"; $R; echo hi > $D/y.md',
+        True,
+    ),
+    (
+        "control: an unknown command name beside a source",
+        "D=plain; $R x; . ./f; echo hi > $D/y.md; echo agent/reviews/x",
+        True,
+    ),
+    # Review 58f525f3.1 and its class: a command word the walk cannot spell that is no path may be any builtin (`source`, `eval`, `read` with its default REPLY), and a path run is held to naming NAME the way `printf -v`, `read`, `mapfile`, `getopts`, `wait -p` and `eval` do (a word, a bundled `-vNAME`, a name in a variable or from outside the line); a known `printf`/`read` whose name is bundled counts too. Each refused row was allowed after 58f525f3 (rc 0), and a path run that names nothing keeps the fallback.
+    *(
+        (
+            "control: an unknown command name assigning " + label,
+            "D=plain; " + body + "; echo hi > $D/y.md; echo agent/reviews/x",
+            True,
+        )
+        for label, body in (
+            ("by -v NAME", "R=$PWD/printf; $R -v D 'agent/re%s' views"),
+            ("by a bundled -vNAME", "R=$PWD/x; $R -vD 'agent/re%s' views"),
+            ("by a name in a variable", "X=D; R=$PWD/x; $R -v $X 'agent/re%s' views"),
+            ("by a name from outside the line", "R=$PWD/x; $R -v $X 'agent/re%s' views"),
+            ("from a file", "R=$PWD/x; $R D < f"),
+            ("by NAME=value pieces", 'Y=views; R=$PWD/x; $R "D=agent/re$Y"'),
+            ("by a command in a variable", "S='read D'; R=$PWD/x; $R $S < f"),
+            ("beside a bundled known printf", "printf -vD 'agent/re%s' views; R=$PWD/x; $R a"),
+            ("beside a bundled known read", "read -aD < f; R=$PWD/x; $R a"),
+        )
+    ),
+    *(
+        (
+            "control: an unknown command word that may be " + label,
+            body + "; echo agent/reviews/x",
+            True,
+        )
+        for label, body in (
+            ("read, assigning the default REPLY", "REPLY=plain; $R < f; echo hi > $REPLY/y.md"),
+            ("source", "D=plain; $R ./f; echo hi > $D/y.md"),
+            (
+                "source, made in a substitution",
+                "D=plain; R=$(echo source); $R ./f; echo hi > $D/y.md",
+            ),
+            ("eval", 'D=plain; R=$(echo eval); $R "$(cat f)"; echo hi > $D/y.md'),
+        )
+    ),
+    *(
+        (label, "D=plain; R=$PWD/x; " + body + "; echo hi > $D/y.md; echo agent/reviews/x", False)
+        for label, body in (
+            ("a path run naming no variable keeps its NAME=value words", "$R a b"),
+            ("a path run handed a file keeps its NAME=value words", "$R ./f"),
+        )
+    ),
+    # #49595e90: an unreadable program is a review write only when the command or a source it may be made from names the review store; a readable program that mentions it as data does not make it one.
+    (
+        "an unreadable tsx program whose sibling run only mentions the directory",
+        _TSX_MEASURED,
+        False,
+    ),
+    (
+        "control: an unreadable tsx program, the command naming the directory",
+        _TSX_MEASURED + "; npx tsx %s --out agent/reviews/x/y.md" % _TSX_TOOL,
+        True,
+    ),
+    (
+        "control: an unreadable tsx program made from a source that writes the directory",
+        f"cp {_TSX_WRITER} {_TSX}/keep2.ts; cp {_TSX}/keep2.ts {_TSX}/made.ts; npx tsx {_TSX}/made.ts",
+        True,
+    ),
+    # Review 669fb046.1: beside the measured shape, an unreadable program whose text the same command computes (a decode, joined pieces, a decoder command) may write the review store under a path no word spells, so it stays refused. Each was allowed after 669fb046 (rc 0).
+    (
+        "control: an unreadable program the command decodes from base64",
+        _TSX_MEASURED
+        + f"; python3 -c \"import base64; print(base64.b64decode('{_B64}').decode())\" > {_TSX}/p.py; python3 {_TSX}/p.py",
+        True,
+    ),
+    (
+        "control: an unreadable program the command joins from pieces",
+        _TSX_MEASURED
+        + f"; python3 -c \"print('open(' + chr(39) + 'agent/rev' + 'iews/x/y.md' + chr(39) + ', chr(119))')\" > {_TSX}/p.py; python3 {_TSX}/p.py",
+        True,
+    ),
+    (
+        "control: an unreadable program the command joins from adjacent literals",
+        _TSX_MEASURED
+        + f'; python3 -c \'print("open(\\"agent/rev" "iews/x/y.md\\", \\"w\\")")\' > {_TSX}/p.py; python3 {_TSX}/p.py',
+        True,
+    ),
+    (
+        "control: an unreadable program a decoder command writes",
+        _TSX_MEASURED + f"; echo {_HEX} | xxd -r -p > {_TSX}/p.py; python3 {_TSX}/p.py",
+        True,
+    ),
+    # Class sweep of the store-path follower fix (3ff4168524, 30f6d0551a): a review path built a component at a time. The guard read one string literal at a time, so each write-form row below was allowed (rc 0) before the rendered target was read too.
+    (
+        "path object write split into components",
+        _py("import pathlib\n(pathlib.Path('r') / 'agent' / 'reviews' / 'x.md').write_text('x')"),
+        True,
+    ),
+    (
+        "path object write with spaces and quotes around each slash",
+        _py(
+            "import pathlib\n(pathlib.Path( 'r' ) /'agent'/  \"reviews\" / 'x.md').write_text('x')"
+        ),
+        True,
+    ),
+    (
+        "path object write split across variables",
+        _py(
+            "import pathlib\nroot = pathlib.Path('r')\na = 'agent'\nb = 'reviews'\n(root / a / b / 'x.md').write_text('x')"
+        ),
+        True,
+    ),
+    (
+        "path object write split past the binding bound",
+        _py(
+            "import pathlib\ns = 'a/'\ns = 'b/'\ns = 'c/'\nroot = pathlib.Path('r')\n(root / s / 'agent' / 'reviews' / 'x.md').write_text('x')"
+        ),
+        True,
+    ),
+    (
+        "path object write through open() split into components",
+        _py("import pathlib\nopen(pathlib.Path('agent', 'reviews', 'x.md'), 'w').write('x')"),
+        True,
+    ),
+    (
+        "path object read split into components",
+        _py(
+            "import pathlib\nprint((pathlib.Path('r') / 'agent' / 'reviews' / 'x.md').read_text())"
+        ),
+        False,
+    ),
+    (
+        "path object write split into components, a sibling directory",
+        _py("import pathlib\n(pathlib.Path('r') / 'agent' / 'plans' / 'x.md').write_text('x')"),
+        False,
+    ),
 ]
 
 MUTANTS = [
+    (
+        "a temp-directory variable read as unknown (#70289766)",
+        ("if not by_builtin and _temp_only(name, cmd):", "if False:"),
+    ),
+    (
+        "every assigned value read as a temp directory (#70289766)",
+        ("all(_TEMP_VALUE.match(t) for t in texts)", "True"),
+    ),
+    (
+        "an unknown command name clobbers every variable (#5170eeed)",
+        ("if not texts and _only_unknown_names_clobber(name, cmd, runs):", "if False:"),
+    ),
+    (
+        "an unknown command word that is no path read as one (58f525f3.1)",
+        ("        or not all(_is_path(r, cmd) for r in unknown)\n", ""),
+    ),
+    (
+        "a path run naming NAME never read as assigning it (58f525f3.1)",
+        (
+            '        or re.search(r"(?<![\\w${])%s\\b|(?<!\\S)-[A-Za-z]+%s\\b" % (name, name), args)\n',
+            "",
+        ),
+    ),
+    (
+        "a path run's name from outside the line never read as NAME (58f525f3.1)",
+        ("        outside\n        or", "        False\n        or"),
+    ),
+    (
+        "a known printf or read with a bundled name never an assigner (58f525f3.1)",
+        ('"coproc", "printf", "read", "mapfile", "readarray"}', '"coproc"}'),
+    ),
+    (
+        "an edited tracked script never compared with HEAD (r92 seed S8)",
+        (
+            "verdict = verdict if added is None else added",
+            "verdict = verdict",
+        ),
+    ),
     (
         "past the depth cap a root never reads as the review directory (a6ad833c.1)",
         (
             "return [root, _WORST] if _SPELLS_REVIEWS.search(cmd) else [root]",
             "return [root]",
         ),
+    ),
+    (
+        "an unreadable program refused although nothing names the review store (#49595e90)",
+        (
+            "if _unjudgeable_names_store(cmd, cwd, base):",
+            "if True:",
+        ),
+    ),
+    (
+        "an unreadable program allowed whatever names the review store (#49595e90)",
+        (
+            "if _unjudgeable_names_store(cmd, cwd, base):",
+            "if False:",
+        ),
+    ),
+    (
+        "a path joined from adjacent literals names nothing (669fb046.1)",
+        ('"reviews" in JOINED_LITERALS.sub("", cmd)', "False"),
+    ),
+    (
+        "a decode in the command names nothing (669fb046.1)",
+        ("or COMPUTED_TEXT.search(cmd)", "or False"),
+    ),
+    (
+        "a decoder run names nothing (669fb046.1)",
+        ("in DECODERS for r in runs", "in () for r in runs"),
     ),
     (
         "a stdin device read as a named file (b3ef7ca3.1)",
@@ -1133,8 +1440,8 @@ MUTANTS = [
     (
         "operands read as typed only (#f6334e52)",
         (
-            "what = _operand_write(run, name, list(words), where, base, cwd)",
-            "what = _operand_write(run, name, argv, where, base, cwd)",
+            "_without_ref_operands(run, list(words))",
+            "_without_ref_operands(run, argv)",
         ),
     ),
     (
@@ -1179,7 +1486,7 @@ MUTANTS = [
     (
         "a variable's spelled source not read (#b53f586d)",
         (
-            "source = _value_source(name, cmd, shellscan._CLOBBERED in str(value))",
+            "source = _value_source(name, cmd, by_builtin)",
             "source = None",
         ),
     ),
@@ -1208,8 +1515,8 @@ MUTANTS = [
     (
         "a Python target bound to a listing not read (d218ebf3)",
         (
-            "if any(_listing_target(t, listed, calls, bound, review_names, parents) for t in targets):",
-            "if False:",
+            "            if _listing_target(t, listed, calls, bound, review_names, parents)\n",
+            "            if False\n",
         ),
     ),
     (
@@ -1400,16 +1707,17 @@ def _shared():
     return module
 
 
-def _planted(shared, old, new):
-    """The guard with `old` replaced by `new`, run in-process; None when `old` is not in the guard outside its DEFECT declaration."""
-    shared._syspath.on_sys_path(str(shared.HERE.parents[2]))
+def _source():
+    good = importlib.import_module("rediacc_hooks.guards.%s" % STEM)
+    return pathlib.Path(str(good.__file__)).read_text(encoding="utf-8")
+
+
+def _load(src):
+    """`(namespace, runner)` over `src` compiled as the guard, in this process."""
     hookio = importlib.import_module("rediacc_hooks.hookio")
     good = importlib.import_module("rediacc_hooks.guards.%s" % STEM)
-    src = pathlib.Path(str(good.__file__)).read_text(encoding="utf-8")
-    if old not in shared._outside_defect(src):
-        return None
     ns: dict[str, typing.Any] = {"__name__": "planted_" + STEM, "__file__": good.__file__}
-    exec(compile(src.replace(old, new), str(good.__file__), "exec"), ns)
+    exec(compile(src, str(good.__file__), "exec"), ns)
 
     def run(_stem, payload):
         event = hookio.Event(json.dumps(payload))
@@ -1421,7 +1729,15 @@ def _planted(shared, old, new):
         _rc, out, err = event.result(rc)
         return rc, out + err
 
-    return run
+    return ns, run
+
+
+def _planted(shared, old, new):
+    """The guard with `old` replaced by `new`, run in-process; None when `old` is not in the guard outside its DEFECT declaration."""
+    src = _source()
+    if old not in shared._outside_defect(src):
+        return None
+    return _load(src.replace(old, new))[1]
 
 
 def main():
@@ -1430,17 +1746,18 @@ def main():
     total = shared.main((STEM,))
     own = [(n, {"tool_name": "Bash", "tool_input": {"command": c}}, r) for n, c, r in OWN_CASES]
     fails = 0
+    src = _source()
+    reached = shared.trace_rows(STEM, own, _load(src))
     for label, (old, new) in MUTANTS:
         runner = _planted(shared, old, new)
         if runner is None:
             fails += 1
             print("plant %-52s *** FAIL *** it no longer applies to the guard" % label)
             continue
-        turned = shared.run_cases(STEM, own, runner, quiet=True)
+        turned = shared.turns_a_row(STEM, own, runner, src, old, reached)
         fails += not turned
         print(
-            "plant %-52s turns %d row(s) %s"
-            % (label, turned, "ok" if turned else "*** FAIL *** the harness cannot see it")
+            "plant %-52s %s" % (label, "ok" if turned else "*** FAIL *** the harness cannot see it")
         )
     print("MUTANT FAILURES: %d" % fails)
     return 1 if total or fails else 0

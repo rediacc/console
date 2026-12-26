@@ -1,0 +1,79 @@
+---
+title: "TLS-sertifikaadid"
+description: "Automaatsed Let's Encrypti sertifikaadid, metamärgi katvus, sertifikaatide eksportimine hoidlasse ja kliendi vahemälu sünkroonimine."
+category: "Guides"
+tags:
+  - networking
+  - security
+subcategory: workloads
+order: 6.2
+language: et
+sourceHash: "e4f19b9d0ef98f0e"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+---
+
+# TLS-sertifikaadid
+
+Sertifikaadid antakse automaatselt välja Let's Encrypti kaudu Cloudflare'i DNS-01 väljakutsega. Mandaadid seatakse üks kord konfiguratsiooni kohta ja neid jagavad kõik masinad. Uuendamine toimub masinas umbes 30 päeva enne aegumist ilma tegevuseta.
+
+## Väljastamise seadistamine
+
+1. Loo Cloudflare'i API token õigusega `Zone:DNS:Edit` kaitstavatel domeenidel.
+2. Salvesta see ja tee konfiguratsiooni push:
+
+   ```bash
+   printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token -
+   rdc machine infra push server-1
+   ```
+
+Ilma tokenita ei saa metamärgisertifikaate välja anda. HTTP töötab edasi ja HTTPS mitte.
+
+## Mida iga marsruut saab
+
+- **Automaatsed marsruudid** kasutavad hoidlapõhist metamärki `*.marketing.server-1.example.com`, mida küsitakse esimesel `rdc repo up`.
+- **Hargnemised** taaskasutavad lähtehoidla metamärki ega käivita uut päringut.
+- **Kohandatud domeeni marsruudid** (`rediacc.domain`) kasutavad masinataseme metamärki `*.server-1.example.com`.
+- **Marsruudid sildiga `tls.certresolver=letsencrypt`** saavad metamärgi nimed marsruudi hostinimest lisatuna.
+
+## Sertifikaadi kasutamine konteineri sees
+
+Teenus, mis loeb sertifikaadifaile ise, näiteks postiserver, valib selle sildiga `rediacc.cert_export=true` oma marsruudistatud konteineril. Masin kirjutab siis selle hoidla Traefiki reeglites nimetatud hostide sertifikaadid hoidla haakepunkti:
+
+```
+<repo mount>/data/tls/<domain>/cert.pem
+<repo mount>/data/tls/<domain>/key.pem
+```
+
+Eksporditakse ainult hoidla enda hostid, seega ei saa ükski hoidla teise sertifikaati. Failid uuenevad iga mõne minuti järel ja iga kord, kui marsruudid muutuvad. Haagi kataloog compose-failist kirjutuskaitstuna. Alamkataloogis, näiteks `mail/`, olev compose-fail jõuab selleni ülemkataloogi kaudu:
+
+```yaml
+volumes:
+  - ../data/tls/mail.example.com/:/etc/dms/tls-acme/:ro
+```
+
+Kui `data/tls/<domain>/` jääb tühjaks, kontrolli kolme asja:
+
+1. Marsruudistatud konteineril on silt `rediacc.cert_export=true`.
+2. Domeen esineb ühes selle Traefiki reeglis `Host` või `HostSNI` ja sellel on väljastatud sertifikaat.
+3. Eksport on paigaldatud. `rdc machine infra push <machine>` paigaldab selle koos proksiga; kahtluse korral käivita see uuesti.
+
+## Kliendipoolne sertifikaadivahemälu
+
+CLI hoiab konfiguratsioonis väljastatud sertifikaatide tihendatud koopiat, võtmeks baasdomeen. See laseb mitmel masinal sertifikaate jagada ja toimib võrguühenduseta inventarina.
+
+| Toiming | Käsk |
+|---|---|
+| Tõmba masinast | `rdc machine infra tls pull <machine>` |
+| Saada masinasse | `rdc machine infra tls push <machine>` |
+| Tõmba oleku kontrollimisel | `rdc machine status <machine> --sync-certs` |
+| Näita vahemälu | `rdc machine infra tls status` |
+| Eemalda aegunud kirjed | `rdc config prune --certs-only` |
+
+`rdc repo up` tõmbab automaatselt, kui baasdomeeni vahemällu salvestatud koopia on vanem kui 6 tundi. `rdc machine infra push` saadab vahemälu masinasse ja võidab pikema aegumisega sertifikaat. Iga tõmme kärbib aegunud automaatmarsruutide kirjed ja sertifikaadid, mis on aegunud üle 7 päeva.
+
+## Seotud
+
+- [Võrgundus](/et/docs/networking)
+- [Marsruutimissildid](/et/docs/networking-labels)
+- [DNS ja pordid](/et/docs/networking-dns-ports)
+- [Masina ülesseadmine](/et/docs/setup#infrastructure-configuration)

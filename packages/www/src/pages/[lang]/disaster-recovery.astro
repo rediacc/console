@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import BillingToggle from '../../components/BillingToggle.astro';
+import AccountLink from '../../components/AccountLink.astro';
 import CfPricingCard from '../../components/CfPricingCard.astro';
 import FAQSection from '../../components/FAQSection.astro';
 import { createTranslator } from '../../i18n/utils';
@@ -17,9 +17,10 @@ const { t, ta, to } = createTranslator(lang);
 
 const ns = 'pages.disasterRecovery';
 
-// Annual price is an explicit 15% off the 12-month rate, matching the shared
-// "Save 15%" billing-toggle label.
-const annualFrom = (monthly: number) => Math.round(monthly * 12 * 0.85);
+// The yearly price of an engagement is 15% off twelve monthly payments. It is not the year of a plan, which
+// costs ten months (YEAR_COSTS_MONTHS): a ruling for the plans changes nothing here. Each card shows both prices (the monthly one, then "or $X/yr"), so there is no billing toggle.
+const SERVICE_YEAR_SHARE = 0.85;
+const annualFrom = (monthly: number) => Math.round(monthly * 12 * SERVICE_YEAR_SHARE);
 
 // These are human-delivered recovery engagements, not software subscriptions,
 // so the tiers are named for the engagement. They used to reuse Professional /
@@ -53,7 +54,6 @@ type PlanId = 'assessment' | 'program' | 'retainer';
 const buildMetrics = (planId: string) =>
   technicalMetrics.map((metric: any) => ({
     label: metric.label,
-    tooltip: metric.tooltip,
     value: technicalValues?.[planId as PlanId]?.[metric.key as keyof typeof technicalValues[PlanId]] ?? '—',
   }));
 ---
@@ -75,8 +75,8 @@ const buildMetrics = (planId: string) =>
       </div>
     </section>
 
-    <!-- Pricing Toggle & Cards -->
-    <section id="plans" class="pricing-content section-light" data-pricing-scope>
+    <!-- Engagement cards: both prices on each -->
+    <section id="plans" class="pricing-content section-light" data-pricing-scope data-list-prices data-lang={lang}>
       <div class="cf-pricing-container">
         <div class="pricing-overview">
           <div class="pricing-overview-copy">
@@ -90,13 +90,13 @@ const buildMetrics = (planId: string) =>
           </ul>
         </div>
 
-        <BillingToggle lang={lang} />
-
         <div class:list={['cf-pricing-grid', allPlans.length === 2 ? 'two-up' : 'three-up']}>
           {allPlans.map(plan => (
-            <CfPricingCard plan={plan} metrics={buildMetrics(plan.id)} lang={lang} namespace="disasterRecovery" />
+            <CfPricingCard plan={plan} metrics={buildMetrics(plan.id)} lang={lang} />
           ))}
         </div>
+
+        <p class="pricing-tax-note" data-usd-template={t(`${ns}.ui.businessNote`, { currency: '{currency}' })}>{t(`${ns}.ui.businessNote`, { currency: 'USD' })}</p>
 
         <!-- Trust Section -->
         <div class="trust-section">
@@ -188,9 +188,13 @@ const buildMetrics = (planId: string) =>
         <h2>{t(`${ns}.finalCta.heading`)}</h2>
         <p>{t(`${ns}.finalCta.description`)}</p>
         <div class="cta-actions">
-          <a href={EXTERNAL_LINKS.SCHEDULE_CONSULTATION} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-large" aria-label={`${t(`${ns}.finalCta.buttons.startFree`)} (${t('common.aria.opensInNewTab')})`}>
-            {t(`${ns}.finalCta.buttons.startFree`)}
-          </a>
+          <AccountLink
+            label={t(`${ns}.finalCta.buttons.startFree`)}
+            className="btn btn-primary btn-large"
+            trackEvent="cta_click"
+            trackLabel="disaster-recovery-final-cta-account"
+            trackDest="account"
+          />
           <a href={EXTERNAL_LINKS.SCHEDULE_CONSULTATION} target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-large" aria-label={`${t(`${ns}.finalCta.buttons.talkToSales`)} (${t('common.aria.opensInNewTab')})`}>
             {t(`${ns}.finalCta.buttons.talkToSales`)}
           </a>
@@ -199,3 +203,12 @@ const buildMetrics = (planId: string) =>
     </section>
   </article>
 </BaseLayout>
+
+<script>
+  import { buyerStore } from '../../components/pricing/buyer';
+  import { wireListPrices } from '../../components/pricing/buyer-prices';
+
+  document
+    .querySelectorAll<HTMLElement>('[data-list-prices]')
+    .forEach((scope) => wireListPrices(scope, buyerStore()));
+</script>

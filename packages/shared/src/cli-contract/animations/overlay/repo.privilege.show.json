@@ -1,0 +1,61 @@
+{
+  "command": "repo privilege show",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-privilege-show.steps.connect.title",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "read-grant",
+      "titleKey": "console.animations.cmd.repo-privilege-show.steps.read-grant.title",
+      "detailKey": "console.animations.cmd.repo-privilege-show.steps.read-grant.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    }
+  ],
+  "data": {
+    "ref": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "root": {
+      "from": "output",
+      "path": "lifecycle.root",
+      "required": true
+    },
+    "paths": {
+      "from": "output",
+      "path": "lifecycle.paths"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.repo-privilege-show.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-privilege-show.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "repository_permission_show emits no step events; the read is one renet_run leg.",
+    "The renderPermissionShow step also writes the lifecycle grant back into the local config (setRepositoryLifecycle), a side effect no event reports."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-permission.ts:131",
+      "packages/cli/src/commands/repo-permission.ts:148",
+      "packages/cli/src/commands/repo-permission.ts:175",
+      "private/renet/pkg/functions/commands/repository.go:1749"
+    ]
+  }
+}

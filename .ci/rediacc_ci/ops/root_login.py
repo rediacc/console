@@ -38,11 +38,13 @@ from typing import NamedTuple
 from urllib.parse import urlsplit
 
 from rediacc_ci import log, paths
+from rediacc_ci.core import bws_env
+from rediacc_ci.core import regions as region_reader
 from rediacc_ci.ops import login_bench, totp
 
 PROFILE = "root-login"
 TARGETS = ("stable", "edge")
-REGIONS = ("eu", "us", "asia")
+REGIONS = region_reader.Lazy(region_reader.region_ids)
 EMAIL_ENV = "ROOT_EMAIL"
 PW_ENV = "ROOT_PASSWORD"
 SEED_ENV = "ROOT_TOTP_SEED"
@@ -64,10 +66,14 @@ PROBES = {
     "audit": "/admin/activity?type=root_token.session_opened,root_token.call,root_token.ip_bound&pageSize=5",
 }
 CAPTCHA_REFUSAL = "Captcha verification required"
-USAGE = (
-    "usage: root_login --target %s --region %s [--check | --probe %s | --control | --rotate | --password]"
-    % ("|".join(TARGETS), "|".join(REGIONS), "|".join(PROBES))
-)
+
+
+def usage() -> str:
+    return (
+        "usage: root_login --target %s --region %s [--check | --probe %s | --control | --rotate | --password]"
+        % ("|".join(TARGETS), "|".join(REGIONS), "|".join(PROBES))
+    )
+
 
 Runner = Callable[[Sequence[str], Mapping[str, str]], int]
 
@@ -127,18 +133,18 @@ def parse_args(argv: Sequence[str]) -> Options:
             switches.add(flag[2:])
             i += 1
         else:
-            raise RootLoginError("unknown argument %r\n%s" % (flag, USAGE), rc=2)
+            raise RootLoginError("unknown argument %r\n%s" % (flag, usage()), rc=2)
     target, region = found.get("target", ""), found.get("region", "")
     if target not in TARGETS:
-        raise RootLoginError("--target must be one of %s\n%s" % (", ".join(TARGETS), USAGE), rc=2)
+        raise RootLoginError("--target must be one of %s\n%s" % (", ".join(TARGETS), usage()), rc=2)
     if region not in REGIONS:
-        raise RootLoginError("--region must be one of %s\n%s" % (", ".join(REGIONS), USAGE), rc=2)
+        raise RootLoginError("--region must be one of %s\n%s" % (", ".join(REGIONS), usage()), rc=2)
     probe = found.get("probe", "")
     if probe and probe not in PROBES:
-        raise RootLoginError("--probe must be one of %s\n%s" % (", ".join(PROBES), USAGE), rc=2)
+        raise RootLoginError("--probe must be one of %s\n%s" % (", ".join(PROBES), usage()), rc=2)
     if len(switches) + (1 if probe else 0) > 1:
         raise RootLoginError(
-            "--check, --probe, --control, --rotate and --password exclude each other\n%s" % USAGE,
+            "--check, --probe, --control, --rotate and --password exclude each other\n%s" % usage(),
             rc=2,
         )
     return Options(
@@ -583,7 +589,7 @@ def rotate(
     capture: Callable[[Sequence[str], Mapping[str, str]], tuple[int, str]],
     region: str,
 ) -> None:
-    """Mint the successor, then write it to the same Bitwarden entry through the vault writer's child environment (never argv). The old token lives an hour more, so a failed write is recoverable by a rerun."""
+    """Mint the successor, then write it to the same Bitwarden entry through the vault writer's child environment (never argv). The old token lives an hour more but the server refuses to rotate it twice (409), so a successor no store took needs a new token from the portal."""
     status, answer = client.post("/admin/root-token/rotate", {})
     token = answer.get("token")
     if status != 201 or not isinstance(token, str) or not token.startswith(VALUE_PREFIX):
@@ -605,14 +611,21 @@ def rotate(
         ],
         child,
     )
-    if rc != 0:
+    note = bws_env.stored_note(rc)
+    if note is None:
         raise RootLoginError(
-            "the successor token was minted but writing %s to Bitwarden failed (exit %d); the old "
-            "token stays valid for about an hour: rerun --rotate" % (_bws_entry(entry), rc)
+            "the successor token was minted but writing %s failed: %s. The old token ends in "
+            "about an hour and cannot be rotated again, so unless Bitwarden turns out to hold the "
+            "successor, mint a token in the portal and store it as %s"
+            % (_bws_entry(entry), bws_env.unstored_note(rc), entry)
         )
     if out:
         print(out, end="" if out.endswith("\n") else "\n")
     print("token rotated and stored as %s" % entry)
+    if note:
+        raise RootLoginError(
+            "the new token of %s is in use; do not rotate again. %s" % (entry, note)
+        )
 
 
 def _reexec_under_profile(argv: Sequence[str], run: Runner) -> int | None:

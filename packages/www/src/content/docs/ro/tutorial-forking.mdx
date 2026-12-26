@@ -1,0 +1,116 @@
+---
+title: "Crearea unui fork al unui depozit"
+description: "Clonați un depozit întreg (aplicație, bază de date, fișiere) în câteva secunde. Orice dimensiune. Zero spațiu suplimentar pe disc."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 8
+language: ro
+sourceHash: "6811b8679315bca8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: crearea unui fork al unui depozit](/assets/tutorials/tutorial-forking.cast)
+
+# Crearea unui fork al unui depozit
+
+Faceți în câteva secunde un fork al unui întreg mediu de producție (aplicația, baza de date, fișierele de configurație). Orice dimensiune. Zero spațiu suplimentar pe disc. Faceți câte forkuri doriți.
+
+Deviza: **clonați producția, nu stricați nimic.**
+
+## Pregătiți ceva de pierdut
+
+Mai întâi, dați aplicației pornite un fișier, ca să puteți dovedi izolarea forkului. Deschideți depozitul în VS Code, apoi creați în el un fișier marcator:
+
+```bash
+rdc vscode connect my-app
+```
+
+```bash
+echo "Hello from production" > index.html
+```
+
+Acum creați un fork.
+
+## Fork
+
+<TutorialStep number={1} />
+
+![Depozitul părinte se ramifică în clone independente](/img/tutorials/tutorial-forking/slide-1.svg)
+
+O singură comandă. A clonat totul (aplicația, baza de date, fișierele de configurație) în câteva secunde. Rulați-o din nou și obțineți încă o clonă independentă.
+
+## De ce este atât de rapid?
+
+![Partajarea unui link către un dosar durează la fel, indiferent de mărimea dosarului](/img/tutorials/tutorial-forking/slide-2.svg)
+
+Un fork partajează datele neschimbate cu depozitul părinte în loc să le copieze, deci mărimea părintelui nu influențează niciodată durata. Forkul ocupă spațiu suplimentar pe disc numai pe măsură ce se schimbă.
+
+![1 GB, 100 GB, 1 TB. Același timp, de fiecare dată.](/img/tutorials/tutorial-forking/slide-3.svg)
+
+Este ca și cum ați trimite un link către un folder: dimensiunea nu contează. 1 GB, 100 GB, 1 TB. Același timp, de fiecare dată.
+
+## Ce este comun și ce este al dumneavoastră
+
+![Multe oglinzi, un singur soare: baza este comună, modificările sunt ale dumneavoastră](/img/tutorials/tutorial-forking/slide-4.svg)
+
+Gândiți-vă la depozitul părinte ca la o sursă fixă. Forkul dumneavoastră începe ca o imagine identică a ei. Scrieți în fork și scrierile rămân în fork. Părintele nu se schimbă, oricâte forkuri pornesc de la el.
+
+> Nu puteți ține soarele în mână, dar îl puteți ține într-o oglindă.
+
+## Și dacă părintele se schimbă ulterior?
+
+![Un fork este o fotografie înghețată; părintele curge mai departe ca un râu](/img/tutorials/tutorial-forking/slide-5.svg)
+
+Gândiți-vă acum la un instantaneu. Când faceți un fork, înghețați părintele exact în acel moment. Părintele merge mai departe. Forkul dumneavoastră nu.
+
+Dacă depozitul părinte se schimbă ulterior, forkul rămâne unde era.
+
+> Nu puteți ține un râu în mână, dar îl puteți ține într-o fotografie.
+
+## Spațiul ocupat rămâne constant
+
+![Cinci forkuri ale unui depozit de 100 GB, tot aproximativ 100 GB în total](/img/tutorials/tutorial-forking/slide-6.svg)
+
+De aceea discul nu se umple. Cinci forkuri ale unui depozit de 100 GB? Tot aproximativ 100 GB în total. Plătiți spațiu pe disc numai pentru ce schimbați în fiecare fork.
+
+> Faceți fork de cinci ori, dacă vreți. Discul nici nu va observa.
+
+## Ce *nu* moștenesc forkurile: secretele depozitului
+
+Un fork este o copie a discului părintelui, deci tot ce păstrează producția pe disc se află și în fork: un fișier `.env`, o cheie dintr-un fișier de configurație, o parolă dintr-un volum de bază de date. Ce nu moștenește forkul sunt [secretele depozitului](/ro/docs/repositories-secrets) (`rdc repo secret`): ele se păstrează separat de disc, așa că un fork pornește cu o listă de secrete goală. Datele de autentificare de producție păstrate acolo rămân la producție, iar traficul de ieșire al unui fork nou pornește cu [politica de ieșire](/ro/docs/repositories-limits#fork-egress) `registry`. Tutorialul [Gestionarea secretelor](/ro/docs/tutorial-managing-secrets) mută datele de autentificare de pe disc.
+
+## Verificați izolarea
+
+Listați cele două depozite unul lângă altul:
+
+<TutorialStep number={2} />
+
+Veți vedea că `my-app` și `my-app:experiment` rulează în același timp. În original, fișierul marcator este exact unde l-ați lăsat:
+
+<TutorialStep number={3} />
+
+Acum faceți o modificare distructivă, dar numai în fork:
+
+<TutorialStep number={4} />
+
+Reveniți la original și verificați:
+
+<TutorialStep number={5} />
+
+Fișierul marcator este tot acolo, neatins. Modificările forkului au rămas în fork. Aceleași imagini, daemoni Docker separați, sisteme de fișiere separate.
+
+## Curățare
+
+Când ați terminat, ștergeți pur și simplu forkul:
+
+<TutorialStep number={6} />
+
+Originalul rămâne exact cum era. **Faceți fork, experimentați, stricați, ștergeți.** Fără risc.
+
+---
+
+Mai departe: [Izolarea forkurilor în acțiune](/ro/docs/tutorial-fork-isolation).

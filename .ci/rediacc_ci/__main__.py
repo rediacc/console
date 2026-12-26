@@ -81,9 +81,29 @@ VERBS: tuple[Verb, ...] = (
         entry="worktree_main",
     ),
     Verb(
+        name="side",
+        summary="start | finish | status of a side session (a second AI session in its own lease and tmux window)",
+        module="rediacc_ci.dev.side_session",
+    ),
+    Verb(
         name="backup-ref",
         summary="sync | list | restore | prune | status of refs/backup/<branch>/ on the GitLab remote",
         module="rediacc_ci.dev.backup_ref",
+    ),
+    Verb(
+        name="advisory",
+        summary="look | show | tick | draft | review | approve | status: the watch over the public lists of security holes",
+        module="rediacc_ci.advisory_watch.cli",
+    ),
+    Verb(
+        name="escrow",
+        summary="copy the disk keys of hostinger's apps into the operator's Bitwarden vault (a person runs it)",
+        module="rediacc_ci.ops.repo_credential_escrow",
+    ),
+    Verb(
+        name="i18n",
+        summary="lock --surface <s>: regenerate and commit one surface's translation hash manifest",
+        module="rediacc_ci.dev.i18n_lock",
     ),
     Verb(
         name="legal-entity",

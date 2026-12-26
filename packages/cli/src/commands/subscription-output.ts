@@ -3,31 +3,27 @@ import type {
   MachineActivationStatus,
   RepoBatchRefreshResult,
 } from '../services/account/license.js';
+import { UNTRACKED_REPO_ERROR } from '../services/account/license-batch.js';
 import { outputService } from '../services/core/output.js';
+import { setExitCode } from '../services/core/request-context.js';
 
-export function outputSubscriptionScope(input: {
-  orgName?: string;
-  teamName?: string;
-  serverUrl?: string;
-}): void {
-  if (input.serverUrl) {
-    outputService.report(`Server: ${input.serverUrl}`);
-  }
-  if (input.orgName) {
-    outputService.report(`Organization: ${input.orgName}`);
-  }
-  if (input.teamName) {
-    outputService.report(`Team: ${input.teamName}`);
-  }
-}
-
+/**
+ * Print the batch summary and set the exit code. A repo the config does not track is not this config's to license: it
+ * is counted as skipped and never fails the run. Every other entry in `failures` (a server refusal, a licence held by
+ * another account server, an unready token) fails it with exit 1.
+ */
 export function renderRepoBatchRefreshSummary(batchSummary: RepoBatchRefreshResult): void {
+  const untracked = batchSummary.failures.filter((f) => f.error === UNTRACKED_REPO_ERROR);
+  const failures = batchSummary.failures.filter((f) => f.error !== UNTRACKED_REPO_ERROR);
+  const skipped =
+    untracked.length > 0 ? `, skipped ${untracked.length} (not tracked in this config)` : '';
   outputService.report(
-    `Repo licenses: scanned ${batchSummary.scanned}, issued ${batchSummary.issued}, refreshed ${batchSummary.refreshed}, unchanged ${batchSummary.unchanged}, failed ${batchSummary.failed}`
+    `Repo licenses: scanned ${batchSummary.scanned}, issued ${batchSummary.issued}, refreshed ${batchSummary.refreshed}, unchanged ${batchSummary.unchanged}, failed ${failures.length}${skipped}`
   );
   for (const failure of batchSummary.failures) {
     outputService.warn(`${failure.repositoryGuid}: ${failure.error}`);
   }
+  if (failures.length > 0) setExitCode(1);
 }
 
 export function renderMachineActivationStatus(
@@ -87,6 +83,10 @@ export function formatRuntimeRepoLicenseStatus(entry: {
       return 'invalid signature';
     case 'identity_mismatch':
       return 'identity mismatch';
+    case 'org_bound':
+      return 'bound to another organization';
+    case 'clock_rollback':
+      return 'clock set back';
     default:
       return 'unknown';
   }

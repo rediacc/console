@@ -9,17 +9,35 @@ WHY. The system `python3` has no pytest, so `python3 -m pytest` reports `No modu
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import pathlib
 import subprocess
 import sys
+
+try:
+    from rediacc_ci.dev import git_bounded
+except ImportError:
+    # Run by path, `.ci` is not on the path: put it there, as pane_scope.py does.
+    _SPEC = importlib.util.spec_from_file_location(
+        "_rediacc_paths", pathlib.Path(__file__).resolve().parents[1] / "paths.py"
+    )
+    if _SPEC is None or _SPEC.loader is None:
+        raise ImportError("cannot load the bootstrap module") from None
+    _PATHS = importlib.util.module_from_spec(_SPEC)
+    _SPEC.loader.exec_module(_PATHS)
+    _PATHS.on_sys_path(pathlib.Path(__file__).resolve().parents[2])
+    from rediacc_ci.dev import git_bounded
 
 PYTEST_REL = pathlib.PurePath(".ci", "cache", "toolchain", "uv-tools", "bin", "pytest")
 USAGE = "Usage: lease_pytest.py pytest [<pytest args>...]\n"
 
 
 def _git(top, *args):
-    done = subprocess.run(["git", *args], cwd=str(top), capture_output=True, text=True, check=False)
+    """stdout stripped, or "" when git fails. A git stopped at its bound exits with the line naming it."""
+    done = git_bounded.run(["git", *args], cwd=str(top), capture_output=True, text=True)
+    if done.timed_out:
+        raise SystemExit("lease_pytest: %s" % git_bounded.stderr_text(done))
     return done.stdout.strip() if done.returncode == 0 else ""
 
 

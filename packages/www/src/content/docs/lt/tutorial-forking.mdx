@@ -1,0 +1,116 @@
+---
+title: "Saugyklos atšakos kūrimas"
+description: "Klonuokite visą saugyklą (programą, duomenų bazę, failus) per kelias sekundes. Bet kokio dydžio. Jokios papildomos vietos diske."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 8
+language: lt
+sourceHash: "6811b8679315bca8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: saugyklos atšakos kūrimas](/assets/tutorials/tutorial-forking.cast)
+
+# Saugyklos atšakos kūrimas
+
+Visos gamybinės aplinkos (programos, duomenų bazės, konfigūracijos failų) atšaką sukurkite per kelias sekundes. Bet kokio dydžio. Jokios papildomos vietos diske. Atšakų darykite tiek, kiek norite.
+
+Šūkis: **klonuokite gamybinę aplinką, nieko nesugadinkite.**
+
+## Paruoškite, ką galima prarasti
+
+Pirmiausia įdėkite į veikiančią programą failą, kuriuo įrodysite atšakos izoliaciją. Atverkite saugyklą programoje VS Code, tada joje sukurkite žymeklio failą:
+
+```bash
+rdc vscode connect my-app
+```
+
+```bash
+echo "Hello from production" > index.html
+```
+
+Dabar padarykite atšaką.
+
+## Atšakos kūrimas
+
+<TutorialStep number={1} />
+
+![Pirminė saugykla išsiskleidžia į nepriklausomus klonus](/img/tutorials/tutorial-forking/slide-1.svg)
+
+Viena komanda. Ji nuklonavo viską (programą, duomenų bazę, konfigūracijos failus) per kelias sekundes. Paleiskite ją dar kartą ir gausite dar vieną nepriklausomą kloną.
+
+## Kodėl taip greitai?
+
+![Dalytis aplanko nuoroda trunka vienodai, kad ir koks būtų aplanko dydis](/img/tutorials/tutorial-forking/slide-2.svg)
+
+Atšaka nepakeistus duomenis naudoja bendrai su pirmine saugykla, o ne juos kopijuoja, todėl pirminės saugyklos dydis neturi įtakos, kiek trunka atšakos kūrimas. Papildomos vietos diske atšaka užima tik tiek, kiek keičiasi.
+
+![1 GB, 100 GB, 1 TB. Kaskart tas pats laikas.](/img/tutorials/tutorial-forking/slide-3.svg)
+
+Tai tarsi dalytis nuoroda į aplanką: dydis nesvarbus. 1 GB, 100 GB, 1 TB. Kaskart tas pats laikas.
+
+## Kas bendra, o kas jūsų
+
+![Daug veidrodžių, viena saulė: bendras pagrindas, o jūsų pakeitimai priklauso jums](/img/tutorials/tutorial-forking/slide-4.svg)
+
+Įsivaizduokite pirminę saugyklą kaip nekintantį šaltinį. Jūsų atšaka prasideda kaip identiškas jo vaizdas. Rašykite į atšaką, ir įrašai liks atšakoje. Pirminė saugykla nesikeičia, kad ir kiek atšakų į ją rodytų.
+
+> Saulės rankose neišlaikysite, bet veidrodyje ją išlaikyti galite.
+
+## O jei pirminė saugykla vėliau pasikeis?
+
+![Atšaka yra sustingusi nuotrauka; pirminė saugykla teka toliau kaip upė](/img/tutorials/tutorial-forking/slide-5.svg)
+
+Dabar pagalvokite apie momentinę kopiją. Darydami atšaką, užfiksuojate pirminę saugyklą būtent tą akimirką. Pirminė saugykla keičiasi toliau. Jūsų atšaka nesikeičia.
+
+Jei pirminė saugykla vėliau pasikeis, jūsų atšaka liks ten, kur buvo.
+
+> Upės nesulaikysite, bet nuotraukoje ją išlaikyti galite.
+
+## Užimama vieta diske nedidėja
+
+![Penkios 100 GB saugyklos atšakos, iš viso vis tiek apie 100 GB](/img/tutorials/tutorial-forking/slide-6.svg)
+
+Todėl jūsų diskas neprisipildo. Penkios 100 GB saugyklos atšakos? Iš viso vis tiek apie 100 GB. Vieta diske naudojama tik tam, ką pakeičiate kiekvienoje atšakoje.
+
+> Jei norite, darykite atšaką penkis kartus. Jūsų diskas to net nepajus.
+
+## Ko atšakos *nepaveldi*: saugyklos paslaptys
+
+Atšaka yra pirminės saugyklos disko kopija, todėl viskas, ką gamybinė aplinka laiko diske, yra ir atšakoje: `.env` failas, raktas konfigūracijos faile, slaptažodis duomenų bazės tome. Atšaka nepaveldi [saugyklos paslapčių](/lt/docs/repositories-secrets) (`rdc repo secret`): jos laikomos atskirai nuo disko, todėl atšaka prasideda su tuščiu paslapčių sąrašu. Ten laikomi gamybinės aplinkos prisijungimo duomenys lieka gamybinėje aplinkoje, o naujos atšakos išeinančiam srautui iš pradžių taikoma `registry` [išeinančio srauto politika](/lt/docs/repositories-limits#fork-egress). Pamokoje [Paslapčių tvarkymas](/lt/docs/tutorial-managing-secrets) prisijungimo duomenys iškeliami iš disko.
+
+## Patikrinkite izoliaciją
+
+Parodykite abi saugyklas greta:
+
+<TutorialStep number={2} />
+
+Pamatysite, kad `my-app` ir `my-app:experiment` veikia vienu metu. Pradinėje saugykloje žymeklio failas yra ten, kur jį palikote:
+
+<TutorialStep number={3} />
+
+Dabar atlikite ardomąjį pakeitimą, bet tik atšakoje:
+
+<TutorialStep number={4} />
+
+Grįžkite į pradinę saugyklą ir patikrinkite:
+
+<TutorialStep number={5} />
+
+Žymeklio failas vis dar čia, nepaliestas. Atšakos pakeitimai liko atšakoje. Tie patys atvaizdai, atskiri Docker demonai, atskiros failų sistemos.
+
+## Susitvarkykite
+
+Baigę tiesiog ištrinkite atšaką:
+
+<TutorialStep number={6} />
+
+Pradinė saugykla lieka lygiai tokia, kokia buvo. **Darykite atšaką, eksperimentuokite, gadinkite, ištrinkite.** Jokios rizikos.
+
+---
+
+Toliau: [Atšakų izoliacija praktikoje](/lt/docs/tutorial-fork-isolation).

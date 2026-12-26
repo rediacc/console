@@ -1,198 +1,92 @@
 ---
-title: "Risoluzione dei Problemi"
-description: "Soluzioni per i problemi più comuni con SSH, configurazione, repository, servizi e Docker."
+title: "Risoluzione dei problemi"
+description: "Soluzioni per i problemi comuni di SSH, configurazione, repository, servizi, Docker e terminale, e come contattare il supporto."
 category: "Guides"
 tags:
   - operations
 subcategory: operations
 order: 10
 language: it
-sourceHash: "5ffc0205fecd8950"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "872f870150eec9b2"
+sourceCommit: "79992ed9c5402e9ca4182f9e7c3652c1d3f7b50d"
 ---
 
-# Risoluzione dei Problemi
+# Risoluzione dei problemi
 
-Problemi comuni e come risolverli. In caso di dubbio, inizia con `rdc doctor` per eseguire una diagnostica completa.
+La maggior parte dei problemi compare in pochi posti: la connessione SSH, la configurazione della macchina, i servizi di un repository o il suo daemon Docker. Inizia con `rdc doctor`, che controlla la CLI, l'agente Rediacc, Docker e la configurazione attiva e termina con `0`, `1` (avvisi) o `2` (errori).
 
-## Connessione SSH Fallita
+## La connessione SSH fallisce
 
-- Verifica di poter connetterti manualmente: `ssh -i ~/.ssh/id_ed25519 deploy@203.0.113.50`
-- Esegui `rdc machine scan-keys server-1` per aggiornare le chiavi host
-- Controlla che la porta SSH corrisponda: `--port 22`
-- Testa con un comando semplice: `rdc term connect server-1 -c "hostname"`
+1. Verifica la connessione con `rdc term connect server-1 -c "hostname"`. Controlla DNS, porta SSH e autenticazione con chiave in un solo passaggio.
+2. Conferma indirizzo, utente e porta con `rdc machine list`.
+3. Connettiti a mano con `ssh -i ~/.ssh/id_ed25519 deploy@203.0.113.50` per distinguere un problema della CLI da uno di rete.
+4. Aggiorna le chiavi host con `rdc machine scan-keys server-1`.
 
-## Mancata Corrispondenza della Chiave Host
+## Chiave host non corrispondente
 
-Se un server è stato reinstallato o le sue chiavi SSH sono cambiate, vedrai "host key verification failed":
+Un server reinstallato o chiavi SSH cambiate producono "host key verification failed". Recupera le chiavi nuove, il che aggiorna la configurazione:
 
 ```bash
 rdc machine scan-keys server-1
 ```
 
-Questo recupera le chiavi host aggiornate e aggiorna la tua configurazione.
+## La configurazione della macchina fallisce
 
-## Configurazione della Macchina Fallita
+- L'utente SSH richiede `sudo` senza password.
+- Il server richiede spazio libero su disco.
+- Riesegui con `--debug` per un output dettagliato: `rdc machine setup server-1 --debug`.
 
-- Assicurati che l'utente SSH abbia accesso sudo senza password, oppure configura `NOPASSWD` per i comandi richiesti
-- Controlla lo spazio su disco disponibile sul server
-- Esegui con `--debug` per output dettagliato: `rdc machine setup server-1 --debug`
+Le cause specifiche delle distribuzioni (SELinux, AppArmor, gestori di pacchetti, un modulo del kernel mancante) sono in [Risoluzione dei problemi: distribuzioni](/it/docs/troubleshooting-distributions).
 
-## Problemi di Configurazione Specifici per Distribuzione
+## La creazione del repository fallisce
 
-I cinque sistemi operativi server ufficialmente supportati (Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0, Oracle Linux 10) sono distribuiti con policy di sicurezza e gestori di pacchetti diversi. La maggior parte delle configurazioni "funziona subito"; i casi seguenti coprono quelli che non lo fanno.
+- Conferma che la configurazione della macchina sia stata completata, così il datastore esiste.
+- Controlla lo spazio libero su disco.
+- Esegui di nuovo la configurazione per reinstallare l'agente Rediacc se manca.
 
-### Negazioni SELinux (Fedora 43, Oracle Linux 10)
+## I servizi non si avviano
 
-Entrambi eseguono SELinux in modalità enforcing. rdc setup non installa una policy SELinux personalizzata; il daemon Docker per repository viene eseguito nel contesto standard `container_t`. Se la configurazione fallisce con negazioni AVC, controlla il log di audit e identifica il dominio:
-
-```bash
-sudo ausearch -m AVC -ts recent | head -40
-# Oppure:
-sudo tail -f /var/log/audit/audit.log | grep AVC
-```
-
-Se una negazione punta al binario renet o a un percorso file specifico, la correzione è quasi sempre rietichettare (`restorecon -v /path`) piuttosto che disabilitare SELinux. Come soluzione temporanea mentre indaghi, `sudo setenforce 0` porta il sistema in modalità permissive. Riabilita con `sudo setenforce 1` una volta confermato che la rietichettatura sia stabile.
-
-### Negazioni AppArmor (Ubuntu 24.04, openSUSE Leap 16.0)
-
-Entrambi eseguono AppArmor per impostazione predefinita; il daemon Docker per repository usa il profilo container predefinito. Se un container all'interno di un repository viene bloccato:
+1. Controlla che il Rediaccfile sia Bash valido.
+2. Controlla che chiami `renet compose --`, non `docker compose` ([Servizi](/it/docs/services)).
+3. Controlla che le immagini si possano scaricare, per esempio con `renet compose -- pull` in `up()`.
+4. Leggi i log dei container:
 
 ```bash
-dmesg | grep -i apparmor
-sudo aa-status
-```
-
-CRIU è il caso noto che colpisce AppArmor. Renet imposta automaticamente `security_opt: apparmor=unconfined` sui container etichettati con `rediacc.checkpoint=true`. Non dovresti dover configurare profili AppArmor tu stesso per altro. Consulta le note su CRIU in [Rules of Rediacc](/en/docs/rules-of-rediacc).
-
-### Firme di errore del gestore di pacchetti
-
-| OS | Gestore pacchetti | Errore tipico | Risoluzione |
-|----|-----------------|---------------|------------|
-| Ubuntu / Debian | apt-get | `File has unexpected size (N != M). Mirror sync in progress?` | Cache edge Cloudflare dietro l'origine. Riprova `apt-get update` dopo circa 15 secondi; il controllo di integrità passa al prossimo tentativo. |
-| Fedora / Oracle | dnf | `Problem: nothing provides rediacc-cli` | I metadati del repository RPM nella cache su disco sono obsoleti. Esegui `sudo dnf clean all && sudo dnf makecache`. |
-| openSUSE | zypper | `Repository 'rediacc' needs to be refreshed.` | Esegui `sudo zypper refresh rediacc` una volta; le installazioni successive dovrebbero funzionare. |
-
-### Modulo btrfs mancante (RHEL 10 / Rocky Linux 10 / AlmaLinux 10)
-
-Se `rdc machine setup` o `renet system check-btrfs` fallisce con:
-
-```
-Module btrfs not found
-```
-
-...il server sta eseguendo il kernel stock di RHEL 10, che non include il modulo btrfs in-tree. Non si tratta di un bug di Rediacc; RHEL 10 ha rimosso btrfs intenzionalmente. La correzione è eseguire **Oracle Linux 10**. Oracle 10 usa per impostazione predefinita l'Unbreakable Enterprise Kernel (UEK), che mantiene btrfs. Consulta [Requirements -> Why UEK?](/en/docs/requirements) per la storia completa.
-
-## Creazione del Repository Fallita
-
-- Verifica che la configurazione sia stata completata: la directory del datastore deve esistere
-- Controlla lo spazio su disco sul server
-- Assicurati che il binario renet sia installato (esegui nuovamente la configurazione se necessario)
-
-## I Servizi Non Si Avviano
-
-- Controlla la sintassi del Rediaccfile: deve essere Bash valido
-- Assicurati che il tuo Rediaccfile usi `renet compose --` (non `docker compose`)
-- Verifica che le immagini Docker siano accessibili (considera `renet compose -- pull` in `up()`)
-- Controlla i log del container usando il socket Docker del repository:
-
-```bash
-rdc repo logs my-app -c <container-name>
-```
-
-Oppure visualizza tutti i container:
-
-```bash
+rdc repo logs my-app@server-1 -c <container-name>
 rdc machine status server-1 --containers
 ```
 
-## Errori di Permesso Negato
+## Permesso negato
 
-- Le operazioni sui repository richiedono i privilegi di root sul server (renet viene eseguito tramite `sudo`)
-- Verifica che il tuo utente SSH sia nel gruppo `sudo`
-- Controlla che la directory del datastore abbia i permessi corretti
+- Le operazioni sui repository passano da `sudo` sul server, quindi l'utente SSH deve poterlo usare.
+- Controlla i permessi della directory del datastore.
 
-## Problemi con il Socket Docker
+## Problemi con Docker
 
-Ogni repository ha il proprio daemon Docker. Quando esegui comandi Docker manualmente, devi specificare il socket corretto:
+Container sul Docker dell'host invece che su quello del repository, nessuna rete dentro `docker run` e un daemon che fallisce dopo un aggiornamento dell'agente Rediacc sono trattati in [Risoluzione dei problemi: Docker](/it/docs/troubleshooting-docker).
 
-```bash
-# Usando rdc term (configurato automaticamente):
-rdc term connect my-app -c "docker ps"
+## Errori di permesso in VS Code
 
-# Oppure manualmente con il socket:
-docker -H unix:///var/run/rediacc/net-2816/docker-2816.sock ps
-```
+Un errore come `scp: ... Permission denied` su `rdc vscode connect` deriva da file lasciati da una sessione di una versione più vecchia dell'agente Rediacc. Le versioni attuali riparano la proprietà alla connessione. Se l'errore persiste, [riavvia il daemon del repository](/it/docs/troubleshooting-docker) e connettiti di nuovo.
 
-Sostituisci `2816` con l'ID di rete del tuo repository (trovabile in `rediacc.json` o `rdc repo status`).
+## Il terminale non si apre
 
-## `docker run` non ha rete, `apt update` fallisce, `curl` si blocca
+- Esegui i comandi in linea con `rdc term connect server-1 -c "ls -la"`.
+- Aggiungi `--external` per forzare una finestra di terminale separata.
+- Su Linux, installa `gnome-terminal`, `xterm` o un altro emulatore di terminale.
 
-All'interno di una shell di repository, eseguire un container senza `--network host` ti fornisce un container isolato con solo un'interfaccia loopback, senza DNS e senza connettività in uscita. Comandi come `apt update`, `pip install`, `curl https://...`, o qualsiasi richiesta di rete falliranno immediatamente con errori DNS.
+## Contattare il supporto
 
-Questo è intenzionale. Il modello di rete di Rediacc è **host networking per ogni servizio**, imposto da `renet compose`. Un bridge Docker predefinito con NAT aggirerebbe l'isolamento loopback a livello kernel che impedisce a un repo di raggiungere i servizi di un altro repo, quindi il daemon Docker per repository (`FlavorRediacc`) è configurato con `"bridge": "none"` e `"iptables": false`. Non esiste un bridge instradabile a cui un container `docker run` normale possa connettersi. (I daemon Hub per utente (`FlavorHub`) utilizzati dagli ambienti di sviluppo sono l'eccezione: abilitano bridge e iptables in modo che i container dell'utente abbiano connettività di rete in uscita.)
+Quando queste soluzioni non bastano, la pagina Support del portale (`/account/support`) invia un messaggio al team Rediacc. Le risposte sono previste entro 48 ore.
 
-**Per ottenere accesso alla rete in un container ad hoc, usa host networking:**
+1. Esegui `rdc doctor` e conserva il suo output.
+2. Scegli un oggetto: General Inquiry, Technical Support, Partnership, Disaster Recovery oppure Other.
+3. Descrivi il problema con il comando, il testo dell'errore e la macchina coinvolta.
+4. Seleziona **Send Message**.
 
-```bash
-# All'interno di una shell di repository (rdc term connect <repo>)
-docker run --rm --network host -it ubuntu bash
-# Ora apt update, curl, pip install funzionano tutti.
-```
+## Correlati
 
-**Per i servizi di produzione, usa un Rediaccfile con `renet compose`** invece di `docker run` diretto. `renet compose` inietta automaticamente `network_mode: host`, etichette IP di servizio ed etichette di routing Traefik. Consulta [Services](/en/docs/services) per i dettagli.
-
-## VS Code: Permesso Negato sui File Sandbox
-
-Quando ci si connette con `rdc vscode connect <repo>` dopo una sessione VS Code precedente, le versioni precedenti di renet producevano errori come `scp: .../.vscode-server/vscode-cli-*.tar.gz: Permission denied`. La causa: proprietà mista dei file all'interno della directory sandbox, dove sia l'utente SSH che l'utente interno `rediacc` avevano scritto file.
-
-Le versioni moderne di renet risolvono questo problema:
-
-- Creando lo spazio di lavoro sandbox per repository (`/mnt/rediacc/.interim/sandbox/<repo>/`) con gruppo `rediacc` e il bit set-group-ID (mode `2775`), in modo che ogni file scritto al di sotto erediti il gruppo corretto.
-- Applicando umask `002` all'interno del runtime sandbox in modo che i nuovi file vengano creati con permesso di scrittura per il gruppo (`0664`/`0775`).
-- Normalizzando un sottoalbero `.vscode-server/` esistente all'avvio in modo che i file obsoleti precedenti alla correzione vengano riparati automaticamente.
-
-Se vedi ancora errori di permesso, riavvia il daemon Docker del repository una volta con `sudo systemctl restart rediacc-docker-<network-id>` da una shell sulla macchina in modo che la normalizzazione venga eseguita, poi riprova `rdc vscode connect`.
-
-## Il Daemon Non Si Avvia Dopo un Aggiornamento di renet
-
-Prima di ogni avvio, `renet daemon start-foreground` riscrive `daemon.json` e `containerd.toml` nella directory di configurazione del repository dai template correnti, quindi un repository la cui configurazione è stata generata da una versione precedente di renet acquisisce automaticamente il nuovo formato. Non è necessario eseguire alcun comando di migrazione né rigenerare manualmente l'unità systemd. Riavvia semplicemente il servizio:
-
-```bash
-sudo systemctl restart rediacc-docker-<network-id>
-```
-
-Se l'unità continua a fallire, controlla il journal per un errore specifico:
-
-```bash
-sudo journalctl -u rediacc-docker-<network-id> --no-pager -n 50
-```
-
-## Container Creati sul Daemon Docker Sbagliato
-
-Se i tuoi container appaiono sul daemon Docker del sistema host invece del daemon isolato del repository, la causa più comune è l'uso di `sudo docker` all'interno di un Rediaccfile.
-
-`sudo` reimposta le variabili d'ambiente, quindi `DOCKER_HOST` viene perso e Docker usa il socket di sistema (`/var/run/docker.sock`). Rediacc blocca questo automaticamente, ma se lo incontri:
-
-- **Usa `docker` direttamente**, le funzioni del Rediaccfile vengono già eseguite con privilegi sufficienti
-- Se devi usare sudo, usa `sudo -E docker` per preservare le variabili d'ambiente
-- Controlla il tuo Rediaccfile per eventuali comandi `sudo docker` e rimuovi il `sudo`
-
-## Il Terminale Non Funziona
-
-Se `rdc term` non riesce ad aprire una finestra del terminale:
-
-- Usa la modalità inline con `-c` per eseguire comandi direttamente:
-  ```bash
-  rdc term connect server-1 -c "ls -la"
-  ```
-- Forza il terminale esterno con `--external` se la modalità inline ha problemi
-- Su Linux, assicurati di avere `gnome-terminal`, `xterm` o un altro emulatore di terminale installato
-
-## Esegui la Diagnostica
-
-```bash
-rdc doctor
-```
-
-Questo controlla il tuo ambiente, l'installazione di renet, la configurazione e lo stato di autenticazione. Ogni controllo riporta OK, Avviso o Errore con una breve spiegazione.
+- [Monitoraggio](/it/docs/monitoring)
+- [Risoluzione dei problemi: Docker](/it/docs/troubleshooting-docker)
+- [Servizi](/it/docs/services)
+- [Requisiti](/it/docs/requirements)

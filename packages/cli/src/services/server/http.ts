@@ -2,6 +2,7 @@
  * HTTPS to the installed server: the health wait, the free-tier probe and the owner account.
  */
 
+import { type ConsentVariant, consentNoticeFor } from '@rediacc/shared/legal';
 import { ONPREM_FREE_TIER_LOCAL_PATH } from '@rediacc/shared/subscription/onprem-free-tier';
 import { t } from '../../i18n/index.js';
 import { ServerError } from './box.js';
@@ -123,8 +124,14 @@ export async function createOwner(
   const terms = (await step('GET', '/portal/terms', undefined, cookie)).body as {
     satisfied?: boolean;
     current?: { version?: string; sha256?: string };
+    consentVariant?: ConsentVariant;
   };
-  if (terms.satisfied === false && terms.current?.version && terms.current.sha256) {
+  if (
+    terms.satisfied === false &&
+    terms.current?.version &&
+    terms.current.sha256 &&
+    terms.consentVariant
+  ) {
     await step(
       'POST',
       '/portal/terms/accept',
@@ -133,6 +140,7 @@ export async function createOwner(
         sha256: terms.current.sha256,
         locale: 'en',
         method: 'web-checkbox',
+        shownNoticeSha256: consentNoticeFor('web-checkbox', 'en', terms.consentVariant).sha256,
       },
       cookie
     );

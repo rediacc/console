@@ -9,9 +9,9 @@ import { assertLandlockSelected } from './landlock';
 import { loginCliToAccount } from './licence';
 import { RenetFunctionsTestRunner } from './renet-functions/RenetFunctionsTestRunner';
 
-// Shared by suites 23a (migrate routing, keep-source, reconcile) and 23b (migrate ordering, failed target, gc race): the two-worker fleet wiring, the isolated e2e-cli config, the config and bridge probes, and a teardown that removes exactly the repositories one suite names.
+// Shared by suites 23a (migrate routing, keep-source, reconcile), 23b (migrate ordering, failed target, gc race), 23c (a grand with its forks migrated) and 23d (a fork pushed beside its grand): the two-worker fleet wiring, the isolated e2e-cli config, the config and bridge probes, and a teardown that removes exactly the repositories one suite names.
 //
-// Both suites write the same e2e-cli config and 23a asserts that an UNFILTERED `config reconcile` reports no conflict, so the two must never run at the same time against one fleet. CI runs them in separate legs of the full-integration job, each on its own fleet. The vm:check cli-migrate-23 leg (.ci/config/proof-tiers.json) and a local run take both files in ONE playwright invocation on one fleet, which is safe only because `--workers 1` with `fullyParallel: false` runs the test-23 project one file at a time, 23a then 23b by file name, so they are never concurrent.
+// All four suites write the same e2e-cli config and 23a asserts that an UNFILTERED `config reconcile` reports no conflict, so no two may run at the same time against one fleet. CI runs them in separate legs of the full-integration job, each on its own fleet. The vm:check cli-migrate-23 leg (.ci/config/proof-tiers.json) and a local run take all four files in ONE playwright invocation on one fleet, which is safe only because `--workers 1` with `fullyParallel: false` runs the test-23 project one file at a time, 23a to 23d by file name, so they are never concurrent.
 
 const workers = (process.env.VM_WORKERS ?? '').trim().split(/\s+/).filter(Boolean);
 export const canRun = workers.length >= 2;
@@ -71,6 +71,70 @@ export class CliMigrateSuite {
     return fam.tags?.[fam.grand ?? 'latest']?.repositoryGuid;
   };
 
+  // The GUID of one tag of a family (a fork's own image), read from the same config file.
+  readonly guidOfTag = async (name: string, tag: string): Promise<string | undefined> =>
+    (await this.readCliConfig()).resources?.repositories?.[name]?.tags?.[tag]?.repositoryGuid;
+
+  // Fork `name` on machine-11 under `tag` (brought up, so its filesystem is mounted and writable); the fork's GUID is remembered for the teardown sweep.
+  readonly forkRepo = async (name: string, tag: string): Promise<string> => {
+    const fork = await this.cli.run(['repo', 'fork', `${name}@${M1}`, '--tag', tag, '--up']);
+    expect(fork.code, `repo fork ${name}:${tag}: ${fork.stderr.slice(-600)}`).toBe(0);
+    const guid = await this.guidOfTag(name, tag);
+    expect(guid, `fork registered no GUID for ${name}:${tag}`).toBeTruthy();
+    this.guids[`${name}:${tag}`] = guid;
+    this.extraGuids.add(guid!);
+    return guid!;
+  };
+
+  // Write `mib` MiB of random bytes into a mounted repository on <runner>, flushed to disk.
+  readonly writeRandom = async (
+    runner: RenetFunctionsTestRunner,
+    guid: string,
+    file: string,
+    mib: number
+  ): Promise<void> => {
+    const res = await runner.executeViaBridge(
+      `sudo dd if=/dev/urandom of="${DS}/mounts/${guid}/${file}" bs=1M count=${mib} conv=fsync status=none`
+    );
+    expect(res.code, `write ${mib} MiB into ${guid}: ${res.stderr.slice(-400)}`).toBe(0);
+  };
+
+  readonly unmount = async (runner: RenetFunctionsTestRunner, guid: string): Promise<void> => {
+    const res = await runner.executeViaBridge(
+      `sudo renet repository unmount --name ${guid} --datastore ${DS}`
+    );
+    expect(res.code, `unmount ${guid}: ${res.stderr.slice(-400)}`).toBe(0);
+  };
+
+  // Bytes an image references (the "Total" column of `btrfs filesystem du`), shared or not. The "Exclusive" column cannot measure sharing between family members: every machine push reflink-retains the pushed image as a delta base on the destination (packages/cli/src/commands/repo-delta.ts applyPushDeltaParams), so an image with no relative at all still reads Exclusive 0 (vm:check 2026-12-05, control image `353685504 0 353685504`).
+  readonly imageTotalBytes = async (
+    runner: RenetFunctionsTestRunner,
+    guid: string
+  ): Promise<number> => {
+    const res = await runner.executeViaBridge(
+      `sudo btrfs filesystem du --raw -s ${imagePath(guid)}`
+    );
+    expect(res.code, `btrfs filesystem du ${guid}: ${res.stderr.slice(-400)}`).toBe(0);
+    const row = res.stdout.trim().split('\n').at(-1) ?? '';
+    const total = Number(row.trim().split(/\s+/)[0]);
+    expect(Number.isFinite(total) && total > 0, `unparsable du row: ${row}`).toBe(true);
+    return total;
+  };
+
+  // Data bytes allocated on the datastore filesystem, after a commit: the difference across a transfer is what the transfer stored, which a reflink (shared) extent does not add to.
+  readonly dataUsedBytes = async (runner: RenetFunctionsTestRunner): Promise<number> => {
+    const res = await runner.executeViaBridge(
+      `sudo btrfs filesystem sync ${DS} && sudo btrfs filesystem df -b ${DS}`
+    );
+    expect(res.code, `btrfs filesystem df ${DS}: ${res.stderr.slice(-400)}`).toBe(0);
+    const row = res.stdout.split('\n').find((l) => /^Data,/.test(l.trim())) ?? '';
+    const used = Number(/used=(\d+)/.exec(row)?.[1]);
+    expect(Number.isFinite(used) && used > 0, `no Data row in: ${res.stdout.slice(-400)}`).toBe(
+      true
+    );
+    return used;
+  };
+
   // Bridge-side cross-check: does renet on <runner> report the repo present? The CLI claims placement; the bridge is ground truth (07 §9). TRANSCRIPT-CONFIRMED live: storage speaks GUID (#93) — the raw repository_list carries the GUID as the repo's name, never the config name — and with --debug the listing rides the logrus stream (stderr), so both channels are grepped.
   readonly repoPresentOnBridge = async (
     runner: RenetFunctionsTestRunner,
@@ -111,8 +175,12 @@ export class CliMigrateSuite {
   ];
 
   // Create a repo on machine-11, bring it up and install a Rediaccfile whose `up()` runs the body `upBody(guid)` returns, on whichever machine brings the repo up. The file lives in the repo image, so migrate carries it to the target.
-  readonly seedRepo = async (name: string, upBody: (guid: string) => string): Promise<string> => {
-    const create = await this.cli.run(['repo', 'create', name, '-m', M1, '--size', '1G']);
+  readonly seedRepo = async (
+    name: string,
+    upBody: (guid: string) => string,
+    size = '1G'
+  ): Promise<string> => {
+    const create = await this.cli.run(['repo', 'create', name, '-m', M1, '--size', size]);
     expect(create.code, `repo create ${name}: ${create.stderr}`).toBe(0);
     const guid = await this.guidOf(name);
     expect(guid, `create registered no GUID for ${name}`).toBeTruthy();
@@ -137,7 +205,9 @@ export class CliMigrateSuite {
     await this.cli.initConfig(SSH_KEY);
     // renet enforces licensing, so `repo create` must issue a licence: the config logs in to the account server first.
     const login = await loginCliToAccount(this.cli);
-    expect(login.code, `subscription login: ${login.stderr.slice(-600)}`).toBe(0);
+    expect(login.code, `auth login: ${login.stdout.slice(-600)}${login.stderr.slice(-600)}`).toBe(
+      0
+    );
     await this.cli.addMachine(M1, M1_IP, SSH_USER);
     await this.cli.addMachine(M2, M2_IP, SSH_USER);
 

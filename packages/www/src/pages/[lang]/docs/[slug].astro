@@ -4,44 +4,24 @@ import DocsLayout from '../../../layouts/DocsLayout.astro';
 import CheatSheetGrid from '../../../components/CheatSheetGrid.astro';
 import { DEFAULT_LANGUAGE } from '../../../i18n/language-utils';
 import type { Language } from '../../../i18n/types';
+import { helpAddresses } from '../../../utils/help-pages';
 import { getBaseSlug } from '../../../utils/slug';
 
 export async function getStaticPaths() {
-  const docs = await getCollection('docs');
-  const paths = [];
-
-  for (const doc of docs) {
-    const lang = (doc.data.language || DEFAULT_LANGUAGE) as Language;
-    const baseSlug = getBaseSlug(doc.id);
-
-    // Find all translations of this doc (match by base slug)
-    const translations = docs
-      .filter((d) => getBaseSlug(d.id) === baseSlug)
-      .map((d) => ({
-        lang: (d.data.language || DEFAULT_LANGUAGE) as Language,
-        url: `/${d.data.language || DEFAULT_LANGUAGE}/docs/${baseSlug}`,
-      }));
-
-    paths.push({
-      params: { lang, slug: baseSlug },
-      props: { doc, translations },
-    });
-  }
-
-  return paths;
+  return helpAddresses(await getCollection('docs')).map(({ lang, slug, doc }) => ({
+    params: { lang, slug },
+    props: { doc },
+  }));
 }
 
-const { doc, translations } = Astro.props as {
-  doc: any;
-  translations: Array<{ lang: Language; url: string }>;
-};
+const { doc } = Astro.props as { doc: any };
 
 const { Content } = await render(doc);
 const currentLang = (doc.data.language || DEFAULT_LANGUAGE) as Language;
 
 const baseSlug = getBaseSlug(doc.id);
 
-// Check if this is a fallback (English content shown for Spanish request)
+// English under another language, while its help pages follow
 const isFallback = Astro.params.lang !== currentLang;
 
 // Cheat-sheet style docs render as a printable card grid instead of an article.
@@ -52,7 +32,6 @@ const useCardGrid = doc.data.cardGrid === true;
   frontmatter={doc.data}
   url={`/${Astro.params.lang}/docs/${baseSlug}`}
   currentLang={Astro.params.lang as Language}
-  availableLanguages={translations}
   showFallbackNotice={isFallback}
   tocTrackingSelector={useCardGrid ? '.cs-cards section h2' : undefined}
 >

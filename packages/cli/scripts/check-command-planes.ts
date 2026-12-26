@@ -66,6 +66,7 @@ import {
   instrumentRegistration,
   leafModules,
   MACHINE_MARKERS,
+  markersExcusing,
   type Reach,
 } from './lib/plane-rules.js';
 
@@ -77,7 +78,7 @@ const registeredIn = instrumentRegistration(SRC);
 
 const { cli } = await import('../src/cli.js');
 const { getCommandPlane } = await import('../src/config/command-planes.js');
-const { createDescriptionResolver, loadLocale, walkContractCommands } = await import(
+const { createDescriptionResolver, loadEnglish, walkContractCommands } = await import(
   './lib/command-tree-lib.js'
 );
 
@@ -87,26 +88,36 @@ const { createDescriptionResolver, loadLocale, walkContractCommands } = await im
  * must state where it is registered so its plane claims can be checked.
  */
 const DOMAIN_MODULES = new Map<string, string>([
+  ['advisory', 'commands/advisory.ts'],
+  ['auth', 'commands/auth.ts'],
   ['backup', 'commands/backup.ts'],
   ['cluster', 'commands/cluster/index.ts'],
   ['config', 'commands/config.ts'],
-  ['credits', 'commands/credits.ts'],
   ['datastore', 'commands/datastore.ts'],
   ['doctor', 'commands/doctor.ts'],
   ['feedback', 'commands/feedback.ts'],
+  ['forensics', 'commands/forensics.ts'],
+  ['incident', 'commands/incident.ts'],
   ['legal', 'commands/legal.ts'],
   ['version', 'commands/version.ts'],
+  ['completion', 'commands/completion.ts'],
   ['tools', 'commands/tools.ts'],
   ['job', 'commands/job.ts'],
   ['machine', 'commands/machine/index.ts'],
   ['mcp', 'commands/mcp/index.ts'],
+  ['notices', 'commands/notices.ts'],
   ['ops', 'commands/ops/index.ts'],
+  ['plan', 'commands/subscription.ts'],
+  ['preview', 'commands/preview.ts'],
+  ['provider', 'commands/machine/provider.ts'],
   ['repo', 'commands/repo.ts'],
   ['serve', 'commands/serve.ts'],
   ['server', 'commands/server.ts'],
-  ['subscription', 'commands/subscription.ts'],
+  ['stack', 'commands/stack.ts'],
+  ['telemetry', 'commands/telemetry.ts'],
   ['term', 'commands/term.ts'],
   ['update', 'commands/update.ts'],
+  ['vault', 'commands/config-remote.ts'],
   ['vscode', 'commands/vscode.ts'],
 ]);
 
@@ -129,15 +140,17 @@ const OVERRIDES = new Map<
       // The override excuses exactly these modules. Everything else in the graph is still judged against the markers.
       excusedModules: [
         'services/tofu/executor',
+        'services/tofu/plan-judge',
         'services/tofu/provider-pins.generated',
+        'services/tofu/provider-update-rules.json',
         'services/tofu/tf-generator',
       ],
       reason:
         'Graph says machine-touching via commands/tools.ts -> services/tofu/executor.ts. tools ' +
         'only uses the executor to resolve and version-check the local OpenTofu binary ' +
         '(resolveTofu); the executor module also runs tofu apply for machine provision, which ' +
-        'is the edge tools never traverses. provider-pins.generated (the pinned provider lock table) and ' +
-        'tf-generator (pure string rendering of the tofu config) are imported by the executor and reach nothing. Drop this override if the binary lookup moves out ' +
+        'is the edge tools never traverses. provider-pins.generated (the pinned provider lock table), ' +
+        'tf-generator (pure string rendering of the tofu config) and plan-judge (reads the JSON of a plan against the rules in provider-update-rules.json, no process and no network) are imported by the executor and reach nothing. Drop this override if the binary lookup moves out ' +
         'of executor.ts.',
     },
   ],
@@ -160,24 +173,11 @@ const OVERRIDES = new Map<
 
 const reachOf = createReachability(SRC);
 
-/** MACHINE_MARKERS with each excused module removed: a directory marker is expanded to its files, minus the excused ones. */
-function markersExcusing(excused: readonly string[]): string[] {
-  const stem = (file: string): string => file.replace(/\.tsx?$/, '');
-  return MACHINE_MARKERS.flatMap((marker) => {
-    const dir = path.join(SRC, marker);
-    if (!excused.some((m) => m.startsWith(marker)) || !fs.existsSync(dir)) return [marker];
-    if (!fs.statSync(dir).isDirectory()) return [marker];
-    return fs
-      .readdirSync(dir)
-      .map((f) => `${marker}/${stem(f)}`)
-      .filter((m) => !excused.includes(m));
-  });
-}
 const reachability = (entry: string): Reach => reachOf(path.relative(SRC, entry));
 
 const report = process.argv.includes('--report');
 
-const resolver = createDescriptionResolver(loadLocale('en'));
+const resolver = createDescriptionResolver(loadEnglish());
 const commands = walkContractCommands(cli, resolver);
 
 const byDomain = new Map<string, string[]>();
@@ -219,7 +219,7 @@ for (const [domain, paths] of [...byDomain].sort(byKey)) {
   if (override?.excusedModules) {
     const rest = createReachability(
       SRC,
-      markersExcusing(override.excusedModules)
+      markersExcusing(SRC, override.excusedModules)
     )(path.relative(SRC, entry));
     if (rest.machineTouching) {
       violations.push(

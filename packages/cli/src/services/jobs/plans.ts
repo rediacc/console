@@ -43,6 +43,10 @@ const NO_RENET =
 
 /** Machine-plane commands that do not become jobs, each with its section 24 reason. */
 export const JOB_EXCEPTIONS: Readonly<Record<string, string>> = {
+  'advisory check':
+    'one inspect and up to sixteen probe commands per container across every repository named, driven from the operator side, so there is no single machine job (section 24)',
+  'stack propose':
+    'read-only container calls per running container of one repository, driven from the operator side and changing nothing, so there is no single machine job (section 24)',
   'job cancel': SPOOL,
   'job dismiss': SPOOL,
   'job gc': SPOOL,
@@ -56,10 +60,14 @@ export const JOB_EXCEPTIONS: Readonly<Record<string, string>> = {
   'backup churn': 'a client-side loop of probes that must forget its base when it ends',
   'backup repair': OPERATOR_CREDENTIAL,
   'backup toc-key sync': OPERATOR_CREDENTIAL,
+  'repo import-check':
+    'one fixed read-only script over SSH or on this computer, with no renet call on the source (section 24)',
   'repo sync download': LOCAL_SYNC,
   'repo sync status': LOCAL_SYNC,
   'repo sync upload': LOCAL_SYNC,
   'repo tunnel': INTERACTIVE,
+  'preview leave':
+    "interactive and local: asks before it switches each touched server's renet over SSH, then replaces the local CLI (section 24)",
   'term connect': INTERACTIVE,
   'vscode connect': INTERACTIVE,
   serve: 'the executor daemon itself (section 24)',
@@ -68,17 +76,21 @@ export const JOB_EXCEPTIONS: Readonly<Record<string, string>> = {
   'vscode serve stop':
     'runs a script as the repo user, not root, and a job runs as a root unit (J0b finding 9)',
   'cluster destroy':
-    'local tofu or KVM teardown and HTTP only, with no SSH leg (section 24 tofu row)',
+    'local tofu or KVM teardown and HTTP (section 24 tofu row) after one attached kube_uninstall job per machine that stays; the teardown must not start before those finished',
   'cluster kubeconfig': NO_RENET,
   'machine access push': NO_RENET,
-  'machine infra cert pull': NO_RENET,
-  'machine infra cert push':
+  'machine infra tls pull': NO_RENET,
+  'machine infra tls push':
     'one raw write of a local file with no renet call (J0b, proposed; the alternative is a cert-write allow-list entry)',
   'machine deprovision': 'local tofu destroy and config removal, with no SSH leg (J0b finding 6)',
+  'machine enrol':
+    'a first-contact password login driven from the operator side: the password is taken once and must never enter a job spool, ticket or log, and the host key is pinned into the local config, so it is not run as a job (section 24)',
   'machine scan-keys':
-    'local ssh-keyscan; the config write is the command (section 24 not-proxyable row)',
+    'local ssh2 host-key read; the config write is the command (section 24 not-proxyable row)',
   'datastore list': 'reads config and state only, with no machine call',
   // Not proxyable (PROXY_EXCLUSIONS): the verdict reads every config the caller can read, which a job unit on the machine cannot.
+  'repo admin orphan adopt':
+    'reads the list of the machine and writes the config of the caller; the machine is not changed (not proxyable)',
   'repo admin orphan delete':
     "judges the GUID against the caller's configs before its one delete call (not proxyable)",
   'repo admin orphan list':
@@ -88,7 +100,7 @@ export const JOB_EXCEPTIONS: Readonly<Record<string, string>> = {
   'server status': 'reads the box over SSH and HTTPS, with no renet call',
   'server backup': 'reads the recovery bundle over SSH, with no renet call',
   'server upgrade': SERVER_STEPS,
-  'server licence': SERVER_STEPS,
+  'server cert apply': SERVER_STEPS,
 };
 
 /**
@@ -119,12 +131,19 @@ export const CONVERTED: ReadonlySet<string> = new Set<string>([
   'repo diff',
   'repo gpu grant',
   'repo gpu revoke',
-  'repo permission grant',
-  'repo permission revoke',
-  'repo permission show',
+  // PLAN-ai-security-fixes-mobile RV3, RV4: one job each, its report the step.
+  'repo freeze',
+  'repo thaw',
+  'repo route switch',
+  'repo route reset',
+  'repo privilege grant',
+  'repo privilege revoke',
+  'repo privilege show',
   'repo list',
   'repo policy get',
   'repo policy set',
+  // PLAN-forensics-investigation FI8: one forensics_level job.
+  'forensics level',
   // One first job each, then a tail step that starts the further jobs, because a fork's licence needs the id the fork mints.
   'repo replicate',
   'repo replicate refresh',
@@ -147,6 +166,9 @@ export const CONVERTED: ReadonlySet<string> = new Set<string>([
   'repo admin template apply',
   'repo admin validate',
   'repo delete',
+  'repo exact-browse disable',
+  'repo exact-browse enable',
+  'repo exact-browse status',
   'repo exec',
   'repo expand',
   'repo gc',
@@ -155,6 +177,9 @@ export const CONVERTED: ReadonlySet<string> = new Set<string>([
   'repo prune',
   'repo resize',
   'repo trim',
+  // PLAN-vscode-browser-exposure V3: one repository_vscode_expose or repository_vscode_unexpose job each.
+  'vscode expose',
+  'vscode unexpose',
   // J17: backup run is one backup-unit job; its ad-hoc form stages a oneshot unit first.
   'backup run',
   // J17: list is one backup_list read job with its table as a step; cancel is one backup-cancel job naming every unit; schedule is one backup-schedule job carrying the unit bodies as its stdin payload, with retention seeding and the DR nudge as steps.
@@ -175,9 +200,9 @@ export const CONVERTED: ReadonlySet<string> = new Set<string>([
   'machine restart-services',
   'machine setup',
   'machine status',
-  // J20: subscription status -m is one license-status job and subscription refresh -m one license-scan job; the activation section, the license table and the account call with the license writes are their steps.
-  'subscription refresh',
-  'subscription status',
+  // J20: plan status -m is one license-status job and plan refresh -m one license-scan job; the activation section, the license table and the account call with the license writes are their steps.
+  'plan refresh',
+  'plan status',
   // J19: datastore verbs are one job each (attach relocation, fork --attach-to and delete on an attached datastore chain
   // their later phases as steps); each cluster verb is one job per phase, one ticket per phase; a phase that touches every member (the ceph prerequisites of cluster create) starts one job per member under one ticket group (job-group.ts).
   'cluster create',

@@ -24,12 +24,15 @@ import os
 import pathlib
 import re
 import shlex
-import subprocess
 
 from rediacc_hooks import commit_policy, hookio, shellscan
-from rediacc_hooks.guards import _repo_scope
+from rediacc_hooks.guards import _backup_push, _repo_scope, tables
 from rediacc_hooks.guards import block_prose_style_commit as PSC
 from rediacc_hooks.guards import block_unverified_push as PUSH
+
+__getattr__ = tables(
+    "block_unproven_bulk_transform", "EDGE_CASES", "ENVS", "FIXTURES", "_bulk_staged_world"
+)
 
 CHAIN = "pre-bash"
 OWN_SUITE = True
@@ -150,11 +153,14 @@ LEDGER_RECORD = re.compile(r"^agent/reviews/.+/clean\.jsonl$")
 
 
 def _commit_shas(shas, cwd):
-    """The subset of `shas` that name a commit object in the repository at `cwd` (one `git cat-file --batch-check` call)."""
+    """The subset of `shas` that name a commit object in the repository at `cwd` (one `git cat-file --batch-check` call).
+
+    NEVER A LAZY FETCH (#1198cd5a). Most of these shas are submodule commits the console does not hold, and in a blob:none partial clone git asked the promisor remote for each one in turn, about 0.8 s apiece: a review-directory commit naming 2,093 records spent 120 s here and the whole chain timed out open. `hookio.run` carries GIT_NO_LAZY_FETCH=1, so an object missing locally reads `missing`, which is not a commit, the safe answer for this guard (the record then counts toward scale, unless a submodule checkout holds it). A timed-out or failed run is the empty set, the same safe answer.
+    """
     if not shas:
         return set()
     ordered = sorted(shas)
-    done = subprocess.run(
+    done = hookio.run(
         ["git", "cat-file", "--batch-check=%(objecttype)"],
         input="".join("%s\n" % sha for sha in ordered),
         capture_output=True,
@@ -172,7 +178,7 @@ def _commit_shas(shas, cwd):
 def _submodule_dirs(cwd):
     """The submodule checkouts `.gitmodules` names under `cwd`, each that exists on disk."""
     root = cwd or "."
-    done = subprocess.run(
+    done = hookio.run(
         ["git", "config", "-f", ".gitmodules", "--get-regexp", r"^submodule\..*\.path$"],
         capture_output=True,
         text=True,
@@ -833,16 +839,24 @@ def _pr_targets(cmd, ev, root, cwd):
 
 def run(ev):
     cmd = ev.field("tool_input", "command")
+    # A push of nothing but `refs/backup/**` to its repository's pinned GitLab project is a backup: it moves no branch and needs no proof (box G5 of PLAN-local-first-delivery, `_backup_push`; operator ruling 2026-12-07: backups to GitLab pass, GitHub pushes stay proof-gated).
+    if _backup_push.admitted(ev, cmd):
+        return hookio.ALLOW
     scan = shellscan._command_substitution(shellscan.scan_target(cmd))
     root = ev.env("CLAUDE_PROJECT_DIR", "") or hookio.git_out(["rev-parse", "--show-toplevel"])
 
     # ANOTHER REPO'S STAGED COUNT IS NOT THIS GUARD'S BUSINESS.
     # Same class of defect as block_untagged_commit / block_unverified_push / block_blanket_git_add (see shellscan.target_root's own docstring): reproduced live 2026-09-23, a writer's `git -C <scratchpad fixture> commit` (equally: a leading `cd <fixture> &&`) was refused citing 255 staged files, which was CONSOLE's own count, never the fixture's.
     # `root`/CLAUDE_PROJECT_DIR is only the right tree to judge when the command does not name a different one itself. `target_root` returns "" for an unresolvable hint, so a bogus `-C` path does NOT exempt a command: the guard falls through and keeps judging `root`.
-    if shellscan.target_root(scan, root, verb="commit", cmd=cmd) != "":
+    # The hint is placed from the tool call's `cwd`, the way bash and git compose a `cd` and a `-C` (`_repo_scope.placed_top`), and it stands the guard down only for a toplevel that is neither this root nor the `cwd`'s own, whose index the count below reads. Resolved from the root instead (`shellscan.target_root`), `cd ../.. && git commit` typed in `<root>/packages/cli` landed in the root's grandparent and the commit was admitted uncounted (class sweep of 2026-12-02). A doubt judges here.
+    expected = _repo_scope.text_matches(PSC.GIT_COMMIT, scan)
+    _cwd = ev.field("cwd")
+    base = _cwd if _cwd and os.path.isabs(_cwd) else root
+    top = _repo_scope.placed_top(cmd, base, _repo_scope.verb_is("commit"), expected, root)
+    here = commit_policy.toplevel(base) or root
+    if top and os.path.realpath(top) not in {os.path.realpath(root), os.path.realpath(here)}:
         return hookio.ALLOW
     # The event's `cwd` names a target too when the command names none (#381462dc): measured 2026-11-11, a 30-path commit with `cwd` in a `/tmp` `git init` was refused, since `target_root` reads only `cd` and `-C`. `_repo_scope.elsewhere` admits only when every `git commit` lands in a repository with a git common dir of its own (or in no repository, outside this tree).
-    expected = _repo_scope.text_matches(PSC.GIT_COMMIT, scan)
     if _repo_scope.elsewhere(
         cmd, ev.field("cwd") or None, root, _repo_scope.verb_is("commit"), expected
     ):
@@ -968,48 +982,3 @@ def _warn_range_split(ev, cmd, verb):
             shellscan.earlier_mutators(cmd, verb, {"commit"}), verb, "the commits in the range"
         )
     )
-
-
-EDGE_CASES = [
-    ("a bulk commit with no proof quoted", 'git commit -m "reflow the tree"'),
-    ("a small commit, well under threshold", 'git commit -m "fix: a small thing"'),
-    ("a plain command is not a target", "ls -la"),
-    ("gh pr view is not a write", "gh pr view 1"),
-    ("git log is not git commit", 'git log --grep "shape_cluster_diff.py"'),
-]
-
-
-def _bulk_staged_world(target):
-    """A scratch repo with a bulk-sized change already staged, so the commit branch has something to refuse."""
-    target.mkdir(parents=True, exist_ok=True)
-    quiet = {
-        "capture_output": True,
-        "env": {
-            "PATH": "/usr/bin:/bin:/usr/local/bin",
-            "HOME": "/nonexistent",
-            "GIT_AUTHOR_NAME": "Fixture",
-            "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
-            "GIT_COMMITTER_NAME": "Fixture",
-            "GIT_COMMITTER_EMAIL": "fixture@example.invalid",
-            "GIT_CONFIG_GLOBAL": "/dev/null",
-            "GIT_CONFIG_SYSTEM": "/dev/null",
-        },
-    }
-
-    def run_git(*args):
-        subprocess.run(["git", "-C", str(target), *args], check=True, **quiet)
-
-    run_git("init", "-q", "-b", "main")
-    (target / "base.txt").write_text("x\n", encoding="utf-8")
-    run_git("add", ".")
-    run_git("commit", "-q", "-m", "base")
-    for i in range(BULK_FILE_THRESHOLD + 2):
-        (target / ("bulk-%02d.py" % i)).write_text("x = %d\n" % i, encoding="utf-8")
-    run_git("add", ".")
-    return target
-
-
-FIXTURES = {"bulk-staged": _bulk_staged_world}
-
-# CLAUDE_PROJECT_DIR is the guard's fallback working directory when the payload carries none, so pointing it at the fixture is what puts the staged files under the commit case.
-ENVS = [("bulk-staged", {"CLAUDE_PROJECT_DIR": "{FIXTURE:bulk-staged}"}, {})]

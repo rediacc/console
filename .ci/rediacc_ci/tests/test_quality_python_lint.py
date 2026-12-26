@@ -1,6 +1,6 @@
 """`rediacc_ci.quality.python_lint`, driven against the bytes its bash twin printed.
 
-WHILE BOTH COPIES EXISTED a bash child ran the REAL `.ci/scripts/quality/check-python-lint.sh` over a git fixture with stdout and stderr captured SEPARATELY, and its bytes were compared against the port's. Same recipe as the committed ledger, `.ci/shadow/w7p2-python-lint.observations.jsonl`, which holds equivalence over six distinct trees. The twin has now been deleted and
+WHILE BOTH COPIES EXISTED a bash child ran the REAL `.ci/scripts/quality/check-python-lint.sh` over a git fixture with stdout and stderr captured SEPARATELY, and its bytes were compared against the port's. Same recipe as the committed ledger, the ledger (deleted in commit:936280cd35), which holds equivalence over six distinct trees. The twin has now been deleted and
 every case that executed it compares against `goldens/python-lint/`, which holds the twin's OWN recorded output, captured from the tracked script on its last day in the tree. The provenance header of each golden carries the blob sha, so `git cat-file -p <sha>` still yields the program that printed those bytes.
 
 WHAT MADE THE FREEZE POSSIBLE, because it was blocked on exactly this for two sessions. `build()` used to `copytree` the LIVE `.ci/rediacc_ci/core/` into every specimen to clear `MIN_PY_FILES`, and the twin prints the corpus SIZE on every run, so a recording taken on any given day would have red the next time a peer added a module to one of the fastest-moving directories in the
@@ -15,7 +15,7 @@ F821, and would prove nothing -- which is the exact trap the twin's comment desc
 TWO THINGS THIS FILE PROVES THAT THE LEDGER CANNOT.
 
   * THE FILE FLOOR fires with a `VACUOUS INPUT` message, and
-    `scripts/lib/shadow-gate.ts` classifies that vocabulary as a REFUSAL, which
+    the shadow gate (commit:bf054adcd4) classifies that vocabulary as a REFUSAL, which
     SUSPENDS the comparison rather than ruling on it. So the floor case is
     unrecordable by construction and lives here.
   * EXIT 77 requires a PATH with neither ruff nor uvx on it. That is an
@@ -50,20 +50,20 @@ PACKAGE_FILES = ("__init__.py", "log.py", "paths.py", "controls.py", "proc.py", 
 
 # PADDING, AND WHY IT IS SYNTHETIC RATHER THAN REAL.
 #
-# The specimen needs more than `MIN_PY_FILES` (10) files before the gate will rule on it at all, and the six `PACKAGE_FILES` plus the two quality-module files come to 8.
+# The specimen needs more than `MIN_PY_FILES` (10) files before the gate will rule on it at all, and the six `PACKAGE_FILES` plus the three quality-module files (`gate_args` rides with the gate) come to 9.
 # This used to be made up by copytree-ing the LIVE `.ci/rediacc_ci/core/` in, which made every case here a hostage to that directory's current contents: `core/` is one of the fastest-growing directories in the repo, and a peer's half-written module landing there turns "a clean corpus passes" red for a reason that has nothing to do with this gate.
 # Measured 2026-09-23: an in-flight `core/devbox.py` awaiting `ruff format` reds 3 of the 15 tests in this file.
 #
 # That coupling is fatal rather than merely annoying, because the twin is on its way out. The moment `check-python-lint.sh` is deleted, this differential's output gets frozen as a golden, and a golden that moves whenever a stranger adds a module cannot be re-recorded -- only hand-edited, which `.ci/rediacc_ci/tests/frozen.py:4-5` says defeats the point of freezing it.
 #
 # So the count is made up by files this file OWNS. One bare assignment each, which the repo's real `pyproject.toml` accepts as clean: `select = ["ALL"]` but with the `D` docstring rules and `INP001` ignored, which is the same reason the `probe_ok_lib.py` case below asserts exit 0 on `y = 2`.
-PAD_FILES = 4
+PAD_FILES = 3
 
 
 def _pad(root: pathlib.Path) -> None:
     """Fixed synthetic files, enough to carry the specimen over `MIN_PY_FILES`.
 
-    8 real files + 4 here = 12 against a floor of 10, before any case's own `extra` files. Deliberately NOT called for the floor case, which needs to stay under.
+    9 real files + 3 here = 12 against a floor of 10, before any case's own `extra` files. Deliberately NOT called for the floor case, which needs to stay under.
     """
     for i in range(PAD_FILES):
         target = root / ".ci" / "rediacc_ci" / ("_pad%d.py" % i)
@@ -96,7 +96,9 @@ def build(
     shutil.copy2(src / "pyproject.toml", root / "pyproject.toml")
     shutil.copy2(src / ".devcontainer" / "toolchain.env", root / ".devcontainer" / "toolchain.env")
     # `.ci/cache/` holds the planted control file. Gitignored on purpose: "a crashed run cannot leave a stray .py that enumerate_py would pick up".
-    (root / ".gitignore").write_text(".ci/cache/\n", encoding="utf-8")
+    # The gate's entry point imports `gate_args`, so it is always on disk, but it is only part of the linted corpus (git-tracked) when padding is on: the floor case's recorded golden names exactly 8 files and must stay at 8.
+    ignored = "" if with_padding else ".ci/rediacc_ci/quality/gate_args.py\n"
+    (root / ".gitignore").write_text(".ci/cache/\n" + ignored, encoding="utf-8")
     if host_toolchain:
         # The port's last resolver rungs read the bootstrap toolchain under the fixture's own root, which holds none, so a host whose PATH ruff is not at the pin (a pin bump lands before every host reinstalls) answered 77 for every case. The real toolchain is linked in, under the gitignored `.ci/cache/`; the missing-ruff case builds without it.
         real_toolchain = src / ".ci" / "cache" / "toolchain"
@@ -107,7 +109,7 @@ def build(
         shutil.copy2(src / ".ci" / "rediacc_ci" / name, root / ".ci" / "rediacc_ci" / name)
     if with_padding:
         _pad(root)
-    for name in ("__init__.py", "%s.py" % MODULE):
+    for name in ("__init__.py", "gate_args.py", "%s.py" % MODULE):
         shutil.copy2(
             src / ".ci" / "rediacc_ci" / "quality" / name,
             root / ".ci" / "rediacc_ci" / "quality" / name,
@@ -256,7 +258,7 @@ def test_a_clean_run_still_prints_ruffs_own_pass_line(tmp_path):
 def test_the_file_floor_refuses_rather_than_reporting_clean(tmp_path):
     """`ruff check` with no paths exits 0, so a shrinking input reads as clean.
 
-    NOT IN THE LEDGER: the refusal says `VACUOUS INPUT`, and `scripts/lib/shadow-gate.ts` treats that vocabulary as a suspended comparison rather than a verdict. Byte equality can rule on it, so it lived here while the twin did and its recording lives here now.
+    NOT IN THE LEDGER: the refusal says `VACUOUS INPUT`, and the shadow gate (commit:bf054adcd4) treats that vocabulary as a suspended comparison rather than a verdict. Byte equality can rule on it, so it lived here while the twin did and its recording lives here now.
     """
     want_exit, want_out, want_err = split_golden(frozen.read(SLUG, slug(FLOOR_CASE)))
     returncode, stdout, stderr = run_port(build(tmp_path, {}, with_padding=False))
@@ -410,14 +412,14 @@ def test_the_twin_is_gone_and_its_recording_names_it() -> None:
 def test_the_recorded_green_is_not_vacuously_equal() -> None:
     """Two implementations that both print nothing agree about nothing.
 
-    Three of the eight recordings exit 0, and a port could match any of them by printing nothing at all if the recording were empty. The green path must still SAY what it measured, on STDOUT, and leave STDERR clean; the refusals are the other way round. The split is the twin's, and `scripts/lib/shadow-gate.ts` reads the two streams differently, so a recording that had
+    Three of the eight recordings exit 0, and a port could match any of them by printing nothing at all if the recording were empty. The green path must still SAY what it measured, on STDOUT, and leave STDERR clean; the refusals are the other way round. The split is the twin's, and the shadow gate (commit:bf054adcd4) reads the two streams differently, so a recording that had
     collapsed both onto one stream would weaken every comparison above without failing any of them.
     """
     green = split_golden(frozen.read(SLUG, slug("a clean corpus passes")))
     refusal = split_golden(frozen.read(SLUG, slug(NO_RUFF_CASE)))
     assert green[0] == 0
     assert refusal[0] == gate.EXIT_CANNOT_RUN
-    assert "%d Python file(s) pass" % (len(PACKAGE_FILES) + PAD_FILES + 2) in green[1]
+    assert "%d Python file(s) pass" % (len(PACKAGE_FILES) + PAD_FILES + 3) in green[1]
     assert green[2] == "", "the green case leaked a finding onto stderr"
     assert refusal[1] == "", "the refusal leaked onto stdout"
     assert refusal[2].strip() != ""

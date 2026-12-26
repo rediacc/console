@@ -110,36 +110,26 @@ if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${CI:-}" != "true" ]; then
     NC=$'\033[0m'
 fi
 
-# Everything this script installs lives here. .ci/cache/ is gitignored and
-# per-checkout, so two checkouts never fight over one binary and `git status`
-# stays clean.
-UV_DIR="$ROOT/.ci/cache/toolchain/uv-${UV_VERSION}"
-TOOL_DIR="$ROOT/.ci/cache/toolchain/uv-tools"
-TOOL_BIN_DIR="$TOOL_DIR/bin"
-# The pinned aws CLI, one directory per version, so a bump never runs a half-replaced
-# install: `bin/aws` is what the resolvers' cache rung asks for.
-AWS_DIR="$ROOT/.ci/cache/toolchain/aws-cli/${AWSCLI_VERSION}"
-AWS_CACHE_BIN="$AWS_DIR/bin/aws"
-# The pinned agg (asciinema gif generator, the tutorial renderer's cast rasteriser): one
-# directory per version, a single static binary in it.
-AGG_DIR="$ROOT/.ci/cache/toolchain/agg/${AGG_VERSION}"
-AGG_CACHE_BIN="$AGG_DIR/agg"
-# The pinned cosign (sigstore): the signed-checksum pins (scripts/pins/signed-release.ts) need
-# it. One directory per version, a single static binary in it.
-COSIGN_DIR="$ROOT/.ci/cache/toolchain/cosign/${COSIGN_VERSION}"
-COSIGN_CACHE_BIN="$COSIGN_DIR/cosign"
-
-# The wrapper's inputs: uv's real pytest and the interpreter of the same tool
-# environment (the pinned Python, so core_lease.py runs on what pytest runs on),
-# and the lease module itself. Absolute, because a session runs the wrapper from
-# any directory. The marker line is how a wrapper is told from uv's symlink: only
-# a file carrying it is ever removed or overwritten here.
+# Everything this script installs lives under ONE toolchain directory, and that
+# directory is named by the checkout that PHYSICALLY OWNS it.
 #
-# A lease tree's .ci/cache/toolchain is a symlink to the main checkout's, so the
-# wrapper written here is the SAME file every tree runs. Its paths are therefore
-# rooted at the checkout that physically owns the toolchain, not at a lease's
-# $ROOT: a bootstrap inside a lease used to write the lease's own path into the
-# shared wrapper, and pytest broke everywhere once that lease was collected
+# .ci/cache/ is gitignored and per-checkout, so two checkouts never fight over one
+# binary and `git status` stays clean. A lease tree is the exception: its
+# .ci/cache/toolchain is a symlink to the main checkout's, so `uv-tools/bin` and
+# `aws-cli/<v>/bin` are ONE directory every tree reads. `uv tool install` and AWS's
+# installer write absolute links, and a console script's shebang, from the directory
+# they are TOLD to write to, without resolving it. Told the lease's spelling, a run
+# inside a lease wrote `bin/ruff -> <lease>/.ci/cache/toolchain/uv-tools/ruff/bin/ruff`
+# and a `#!<lease>/.../pytest/bin/python` shebang into the shared tools, and both died
+# when the lease was collected (2026-12-19: every ruff floor failed with "cannot
+# execute" and ten leases were deferred as lint failures). So every install path here
+# is spelled from the owner, never from a lease's $ROOT: a bootstrap in a lease
+# installs into the owner's directory under the owner's own paths, and links
+# written there outlive any lease.
+#
+# The same owner roots the wrapper's paths (REAL_PYTEST below): the wrapper written
+# here is the SAME file every tree runs, and a bootstrap inside a lease once wrote the
+# lease's own path into it, so pytest broke everywhere once that lease was collected
 # (2026-11-11, `pytest wrapper: .../worktrees/agent-.../pytest is missing`).
 # When the owner cannot be derived (no `readlink -f`, or a shared cache outside
 # any checkout's .ci/cache), the paths fall back to $ROOT (c473373f.1).
@@ -158,10 +148,34 @@ if [ -d "$ROOT/.ci/cache/toolchain" ]; then
         fi
     fi
 fi
-REAL_PYTEST="$TOOL_OWNER_ROOT/.ci/cache/toolchain/uv-tools/pytest/bin/pytest"
-REAL_PYTHON="$TOOL_OWNER_ROOT/.ci/cache/toolchain/uv-tools/pytest/bin/python"
+UV_DIR="$TOOL_OWNER_ROOT/.ci/cache/toolchain/uv-${UV_VERSION}"
+TOOL_DIR="$TOOL_OWNER_ROOT/.ci/cache/toolchain/uv-tools"
+TOOL_BIN_DIR="$TOOL_DIR/bin"
+# The pinned aws CLI, one directory per version, so a bump never runs a half-replaced
+# install: `bin/aws` is what the resolvers' cache rung asks for.
+AWS_DIR="$TOOL_OWNER_ROOT/.ci/cache/toolchain/aws-cli/${AWSCLI_VERSION}"
+AWS_CACHE_BIN="$AWS_DIR/bin/aws"
+# The pinned agg (asciinema gif generator, the tutorial renderer's cast rasteriser): one
+# directory per version, a single static binary in it.
+AGG_DIR="$TOOL_OWNER_ROOT/.ci/cache/toolchain/agg/${AGG_VERSION}"
+AGG_CACHE_BIN="$AGG_DIR/agg"
+# The pinned cosign (sigstore): the signed-checksum pins (scripts/pins/signed-release.ts) need
+# it. One directory per version, a single static binary in it.
+COSIGN_DIR="$TOOL_OWNER_ROOT/.ci/cache/toolchain/cosign/${COSIGN_VERSION}"
+COSIGN_CACHE_BIN="$COSIGN_DIR/cosign"
+
+# The wrapper's inputs: uv's real pytest and the interpreter of the same tool
+# environment (the pinned Python, so core_lease.py runs on what pytest runs on),
+# and the lease module itself. Absolute, because a session runs the wrapper from
+# any directory. The marker line is how a wrapper is told from uv's symlink: only
+# a file carrying it is ever removed or overwritten here.
+REAL_PYTEST="$TOOL_DIR/pytest/bin/pytest"
+REAL_PYTHON="$TOOL_DIR/pytest/bin/python"
 LEASE_PY="$TOOL_OWNER_ROOT/.ci/rediacc_ci/core_lease.py"
 WRAPPER_MARK="# rediacc core-lease pytest wrapper"
+# The go shim's engine and marker (write_go_shim, below).
+GO_LEASE_PY="$TOOL_OWNER_ROOT/.ci/rediacc_ci/go_lease.py"
+GO_SHIM_MARK="# rediacc core-lease go shim"
 
 # The platform, derived. Same two-axis mapping .ci/scripts/lib/toolchain.sh uses
 # for shfmt and shellcheck, and for the same reason: hardcoding `linux` there
@@ -230,6 +244,16 @@ resolve_uv() {
     return 1
 }
 
+# Why the pytest at $1, of version $2, is not the pinned tool. At the pinned version it is the
+# PyYAML installed with it that is off its pin, and naming two equal versions explained nothing.
+pytest_absent_reason() {
+    if [ "$2" = "$PYTEST_VERSION" ]; then
+        printf 'pytest %s found at %s, but its PyYAML is not at the pin %s; run .ci/bootstrap.sh' "$2" "$1" "${PYYAML_VERSION:-(none)}"
+    else
+        printf 'pytest %s found at %s, pin is %s' "${2:-of unknown version}" "$1" "$PYTEST_VERSION"
+    fi
+}
+
 resolve_pytest() {
     if [ -n "${PYTEST_BIN:-}" ]; then
         printf '%s' "$PYTEST_BIN"
@@ -240,8 +264,13 @@ resolve_pytest() {
         printf '%s' "$at_pin"
         return 0
     fi
-    if [ -x "$TOOL_BIN_DIR/pytest" ] &&
-        [ "$(toolchain_probe_version pytest "$TOOL_BIN_DIR/pytest" 2>/dev/null)" = "$PYTEST_VERSION" ]; then
+    # The cached tool is reused only when pytest AND the PyYAML installed with it sit
+    # at their pins (pytest-xdist has its own pin rung): a PyYAML bump left the old
+    # tool env behind, and a pytest-only probe kept running it (2026-11-22). An empty
+    # pin never matches, so a tool env that cannot import yaml is not reused.
+    if [ -x "$TOOL_BIN_DIR/pytest" ] && [ -n "${PYYAML_VERSION:-}" ] &&
+        [ "$(toolchain_probe_version pytest "$TOOL_BIN_DIR/pytest" 2>/dev/null)" = "$PYTEST_VERSION" ] &&
+        [ "$("$TOOL_DIR/pytest/bin/python" -c 'import yaml; print(yaml.__version__)' 2>/dev/null)" = "$PYYAML_VERSION" ]; then
         printf '%s' "$TOOL_BIN_DIR/pytest"
         return 0
     fi
@@ -657,9 +686,9 @@ install_pytest() {
     unwrap_pytest || return 1
     UV_TOOL_DIR="$TOOL_DIR" UV_TOOL_BIN_DIR="$TOOL_BIN_DIR" \
         "$uv" tool install --quiet --with "PyYAML==${PYYAML_VERSION}" "pytest==${PYTEST_VERSION}" || {
-        echo "${RED}bootstrap${NC}: uv tool install pytest failed" >&2
-        return 1
-    }
+            echo "${RED}bootstrap${NC}: uv tool install pytest failed" >&2
+            return 1
+        }
     [ -x "$TOOL_BIN_DIR/pytest" ] || {
         echo "${RED}bootstrap${NC}: uv reported success but $TOOL_BIN_DIR/pytest is not there" >&2
         return 1
@@ -679,9 +708,9 @@ install_xdist() {
     UV_TOOL_DIR="$TOOL_DIR" UV_TOOL_BIN_DIR="$TOOL_BIN_DIR" \
         "$uv" tool install --quiet --force \
         --with "pytest-xdist==${PYTEST_XDIST_VERSION}" --with "PyYAML==${PYYAML_VERSION}" "pytest==${PYTEST_VERSION}" || {
-        echo "${RED}bootstrap${NC}: uv tool install pytest-xdist failed" >&2
-        return 1
-    }
+            echo "${RED}bootstrap${NC}: uv tool install pytest-xdist failed" >&2
+            return 1
+        }
     # VERIFIED BY ASKING PYTEST, not by trusting uv's exit code. A plugin that
     # installed into the wrong environment, or that pytest refuses to load,
     # leaves `-n` failing at gate time with a message about an unknown option --
@@ -716,9 +745,9 @@ install_ruff() {
     # A separate uv tool from pytest, so neither install can reinstall or unpin the other.
     UV_TOOL_DIR="$TOOL_DIR" UV_TOOL_BIN_DIR="$TOOL_BIN_DIR" \
         "$uv" tool install --quiet --force "ruff==${RUFF_VERSION}" || {
-        echo "${RED}bootstrap${NC}: uv tool install ruff failed" >&2
-        return 1
-    }
+            echo "${RED}bootstrap${NC}: uv tool install ruff failed" >&2
+            return 1
+        }
     # Verified by asking the binary, not by trusting uv's exit code.
     got="$(toolchain_probe_version ruff "$TOOL_BIN_DIR/ruff" 2>/dev/null)"
     [ "$got" = "$RUFF_VERSION" ] || {
@@ -806,6 +835,89 @@ write_pytest_wrapper() {
     done
 }
 
+# THE GO SHIM. Go sizes `-p` and GOMAXPROCS to every core and reads no config a
+# checkout could set, so one `go test ./...` took about 16 cores outside the
+# core lease (2026-12-03). `~/.local/bin/go`, first on the session PATH and the
+# symlink `./run.sh setup` makes, becomes a marked script: `go build|test|vet|
+# install` run .ci/rediacc_ci/go_lease.py, which caps both at the lease grant,
+# and every other verb execs the real go. The real go's path is kept on a
+# comment line, so a rerun finds it after the symlink is gone.
+
+# True when $1 is a shim this script wrote: a regular file carrying the marker.
+is_go_shim() {
+    [ -f "$1" ] && [ ! -L "$1" ] && grep -qF "$GO_SHIM_MARK" "$1"
+}
+
+# The shim's text for the real go $1, on stdout. %q-quoted paths, as the pytest
+# wrapper's; the engine comes from the invoking checkout, the installed one is
+# the fallback, and a missing engine still runs go.
+go_shim_text() {
+    local real python lease
+    printf -v real '%q' "$1"
+    printf -v python '%q' "$REAL_PYTHON"
+    printf -v lease '%q' "$GO_LEASE_PY"
+    cat <<EOF
+#!/usr/bin/env bash
+$GO_SHIM_MARK, written by .ci/bootstrap.sh; do not edit.
+# real go: $1
+# go build|test|vet|install take -p and GOMAXPROCS from the machine-wide core
+# lease (.ci/rediacc_ci/go_lease.py); every other verb runs the real go untouched.
+real=$real
+if [ ! -x "\$real" ]; then
+    echo "go shim: \$real is missing; run 'bash .ci/bootstrap.sh install' to rewrite the shim" >&2
+    exit 127
+fi
+case "\${1:-}" in
+    build | test | vet | install | -C | -C=*) ;;
+    *) exec "\$real" "\$@" ;;
+esac
+lease=$lease
+top=\$(git rev-parse --show-toplevel 2>/dev/null) && [ -f "\$top/.ci/rediacc_ci/go_lease.py" ] && lease="\$top/.ci/rediacc_ci/go_lease.py"
+[ -f "\$lease" ] || exec "\$real" "\$@"
+python=$python
+[ -x "\$python" ] || python=python3
+exec "\$python" "\$lease" --real "\$real" -- "\$@"
+EOF
+}
+
+# Write the shim over ~/.local/bin/go, atomically and only when the text
+# differs. Only over a symlink (the setup's own) or an earlier shim: any other
+# file there is not this script's to replace. Nothing in CI, and nothing when
+# there is no go to wrap.
+write_go_shim() {
+    local bindir target real tmp
+    [ "${CI:-}" = "true" ] && return 0
+    bindir="${HOME:-/nonexistent}/.local/bin"
+    target="$bindir/go"
+    if [ -L "$target" ]; then
+        real="$(readlink "$target" 2>/dev/null || true)"
+        case "$real" in
+            /*) ;;
+            ?*) real="$bindir/$real" ;;
+        esac
+    elif is_go_shim "$target"; then
+        real="$(sed -n 's/^# real go: //p' "$target" | head -1)"
+    else
+        [ -e "$target" ] && echo "${YELLOW}skip${NC} $target is not a symlink this setup made; the go shim is not written"
+        return 0
+    fi
+    if [ -z "$real" ] || [ ! -x "$real" ]; then
+        echo "${YELLOW}skip${NC} $target names no executable go (${real:-nothing}); the go shim is not written"
+        return 0
+    fi
+    if is_go_shim "$target" && [ "$(cat "$target")" = "$(go_shim_text "$real")" ]; then
+        echo "${GREEN}ok${NC}   $target already leases its cores through go_lease.py"
+        return 0
+    fi
+    tmp="$bindir/.go.shim.$$"
+    if ! { go_shim_text "$real" >"$tmp" && chmod 755 "$tmp" && mv -f "$tmp" "$target"; }; then
+        rm -f "$tmp"
+        echo "${RED}bootstrap${NC}: could not write the go shim at $target" >&2
+        return 1
+    fi
+    echo "${GREEN}ok${NC}   $target leases its cores through go_lease.py (real go: $real)"
+}
+
 # One row per tool. `want` is always printed next to `have`, because "pytest:
 # ok" tells the reader nothing about WHICH pytest answered.
 report_row() {
@@ -836,7 +948,7 @@ report() {
         done
         if [ -n "$other" ]; then
             other_version="$(toolchain_probe_version pytest "$other" 2>/dev/null || true)"
-            report_row pytest "$PYTEST_VERSION" "${YELLOW}ABSENT${NC} (pytest ${other_version:-of unknown version} found at $other, pin is $PYTEST_VERSION)"
+            report_row pytest "$PYTEST_VERSION" "${YELLOW}ABSENT${NC} ($(pytest_absent_reason "$other" "$other_version"))"
         else
             report_row pytest "$PYTEST_VERSION" "${YELLOW}ABSENT${NC}"
         fi
@@ -996,6 +1108,7 @@ case "${1:-install}" in
             write_pytest_wrapper || exit 1
             echo "${GREEN}ok${NC}   $TOOL_BIN_DIR/pytest leases its cores through core_lease.py"
         fi
+        write_go_shim || exit 1
         exit 0
         ;;
     *)

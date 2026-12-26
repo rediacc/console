@@ -1,0 +1,104 @@
+---
+title: "서버 레퍼런스: 명령"
+description: "서버의 리포지터리, compose, 데몬, 프록시, 상태, 유지 관리를 위한 rdc 명령과, 서버 자체에서 실행하는 몇 가지 명령."
+category: "Concepts"
+tags:
+  - operations
+  - cli
+subcategory: architecture
+order: 3.1
+language: ko
+sourceHash: "ecd5150168eeeb3d"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+---
+
+# 서버 레퍼런스: 명령
+
+모든 서버 작업에는 워크스테이션에서 실행되고, 자격 증명을 처리하고, 머신을 해석하는 `rdc` 명령이 있습니다. 몇 가지 명령은 Rediaccfile 안이나 `rdc term connect`로 연 root 셸에서, 서버 자체에서 실행됩니다. 모든 플래그는 각 명령에 `--help`를 붙여 확인하세요. 워크플로는 [서버 레퍼런스](/ko/docs/server-reference)를 참고하세요.
+
+## 리포지터리
+
+| 작업 | 명령 |
+|---|---|
+| 목록 | `rdc repo list -m server-1` |
+| 세부 정보 | `rdc repo status my-app` |
+| 생성 | `rdc repo create my-app -m server-1 --size 2G` |
+| 시작(마운트 후 `up()`) | `rdc repo up my-app` |
+| 중지(`down()`) | `rdc repo down my-app` |
+| 포크(크기와 관계없이 몇 초 만에 준비) | `rdc repo fork my-app --tag {tag}` |
+| 실행 중 확장 | `rdc repo expand my-app --size 4G` |
+| 모든 데이터와 함께 삭제 | `rdc repo delete my-app` |
+
+## Compose와 Docker
+
+Rediaccfile 안에서 `up()`과 `down()`은 서버의 Rediacc 에이전트 명령인 `renet compose`로 서비스를 시작하고 중지합니다.
+
+```bash
+renet compose -- up -d
+renet compose -- down
+```
+
+워크스테이션에서는 `rdc`로 로그를 읽고 컨테이너에서 명령을 실행합니다.
+
+```bash
+rdc repo logs my-app -c {container}
+rdc repo exec my-app -c {container} -- ps aux
+```
+
+compose는 `docker-compose.yml`이 있는 디렉터리에서 실행하세요.
+
+## 상태
+
+```bash
+rdc machine status server-1        # system, repositories, containers and services
+rdc repo list -m server-1          # repositories with status and disk usage
+rdc repo status my-app             # one repository: mount, daemon, containers, disk
+```
+
+## 데몬
+
+각 리포지터리에는 리포지터리와 함께 시작되고 중지되는 자체 Docker 데몬이 있습니다.
+
+```bash
+rdc repo status my-app             # is the daemon running
+rdc repo health my-app             # run the repository's health checks
+rdc repo repair my-app             # run its repair steps, then check again
+```
+
+## 프록시
+
+```bash
+rdc machine infra show server-1    # proxy, DNS and certificate configuration
+rdc machine infra push server-1    # apply it to the machine
+```
+
+서버에서는 `sudo renet proxy status`, `sudo renet proxy routes`, `sudo renet proxy health`가 프록시, 라우트, 라우트 상태를 보고합니다. 라우트는 컨테이너 레이블에서 옵니다. [네트워킹](/ko/docs/networking)을 참고하세요.
+
+## 백업
+
+`rdc backup snapshot`과 `rdc repo push` 또는 `rdc repo pull`을 사용하세요. 이 명령들이 자격 증명과 머신 해석을 관리합니다. [백업 및 복원](/ko/docs/backup-restore)을 참고하세요.
+
+## 유지 관리
+
+```bash
+rdc machine prune server-1 --dry-run   # preview leftover resources
+rdc machine prune server-1             # remove them
+rdc datastore list server-1            # datastores on the machine
+rdc datastore status <datastore>       # one datastore: usage, repositories, snapshots
+rdc repo trim -m server-1              # return freed space to the datastore
+rdc machine repair server-1            # run the safe fixes for health findings
+```
+
+## 파일 시스템 샌드박스
+
+`rdc term connect my-app`이나 `rdc vscode connect my-app`으로 리포지터리에 연 셸 세션은 해당 리포지터리의 파일로만 제한됩니다. 이 제한은 서버가 적용하며, 따로 설정할 것은 없습니다.
+
+## Hub
+
+`renet hub`는 서버에서 사용자별 환경을 설치하고 관리합니다. [Hub](/ko/docs/hub)를 참고하세요.
+
+## 관련 문서
+
+- [서버 레퍼런스](/ko/docs/server-reference)
+- [서버 레퍼런스: 스토리지](/ko/docs/server-reference-storage)
+- [CLI와 서버 에이전트](/ko/docs/cli-and-server-agent)

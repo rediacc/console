@@ -14,27 +14,37 @@ import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
+import { ownersByStream } from '../services/backup/backup-lines.js';
 import { recordBackupRun } from '../services/backup/backup-runs-state.js';
 import { outputService } from '../services/core/output.js';
-import { setExitCode } from '../services/core/request-context.js';
+import { setExitCode, writeStderr } from '../services/core/request-context.js';
 import { planStep } from '../services/jobs/steps.js';
+import { excludes, oneOf, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { createGuidResolver, loadGuidMap } from '../utils/guid-resolver.js';
+import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
-import { resolveRepoRef, resolveRepoRefLocal } from '../utils/repo-target.js';
+import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
+import { resolveRepoRef } from '../utils/repo-target.js';
 import { registerBackupCheck } from './backup-check.js';
 import { registerBackupChurn } from './backup-churn.js';
 import { registerBackupImmutability } from './backup-immutability.js';
+import { assertNamesTheApp } from './backup-named.js';
 import { registerBackupReconcile } from './backup-reconcile.js';
 import { registerBackupRepair } from './backup-repair.js';
 import { registerBackupRetention, registerBackupSnapshots } from './backup-retention-commands.js';
-import { RENET_NO_LISTING_EXIT, resolveLineage, runBrowseAt } from './backup-storage-browse.js';
+import {
+  RENET_NO_LISTING_EXIT,
+  resolveLineage,
+  runBrowseAt,
+  sayWhatIsElsewhere,
+} from './backup-storage-browse.js';
 import { registerBackupSnapshot } from './backup-storage-snapshot.js';
 import { runStoreVerify } from './backup-store-verify.js';
 import { registerBackupTocKey } from './backup-toc-key.js';
 
 /** GET /backups/usage, subscription aggregate + per-lineage breakdown. */
-interface BackupUsageResponse {
+export interface BackupUsageResponse {
   subscriptionId: string;
   /** The physical total the store holds: live plus waiting. */
   storedBytes: number;
@@ -62,6 +72,8 @@ interface BackupUsageResponse {
     chunkCount: number;
     logicalBytes: number;
     updatedAt: string;
+    /** Its repository was deleted then. An older server does not send it. */
+    orphanedAt?: string | null;
   }[];
 }
 
@@ -100,6 +112,7 @@ export interface BackupManifestsResponse {
 function registerBackupUsage(backup: Command): void {
   backup
     .command('usage')
+    .summary(t('commands.backup.usage.descriptionShort'))
     .description(t('commands.backup.usage.description'))
     .action(async () => {
       try {
@@ -172,10 +185,33 @@ function registerBackupUsage(backup: Command): void {
           { key: 'updated', header: 'Updated' },
         ];
         outputService.print(outputService.format(rows, format, columns));
+        sayDeletedSources(usage.lineages, resolve);
       } catch (error) {
         handleError(error);
       }
     });
+}
+
+/** What is left under a deleted repository: its own backups expire, those of others stored there stay and count. */
+function sayDeletedSources(
+  lineages: BackupUsageResponse['lineages'],
+  resolve: (guid: string) => string
+): void {
+  const now = new Date().toISOString();
+  const deleted = new Map(
+    lineages.flatMap((l) =>
+      l.orphanedAt && l.orphanedAt <= now ? [[l.lineageGuid, l.orphanedAt]] : []
+    )
+  );
+  for (const [lineage, since] of deleted) {
+    const name = resolve(lineage);
+    const isNamed = name !== lineage;
+    const what = isNamed ? `"${name}"` : `The repository with the lineage ${lineage}`;
+    const target = isNamed ? name : `--lineage ${lineage}`;
+    outputService.info(
+      `${what} is deleted since ${since.slice(0, 10)}. Its own backups expire. Those of forks, and of apps that were restored from it, stay and count against the backup storage. What a purge of all of it would delete: rdc backup purge ${target} --dry-run`
+    );
+  }
 }
 
 interface ManifestsOptions {
@@ -203,11 +239,18 @@ function manifestsQuery(options: ManifestsOptions): string[] {
 /** `YYYY-MM-DD HH:MM` of an ISO instant. */
 const minuteOf = (iso: string): string => iso.replace('T', ' ').slice(0, 16);
 
+/** The machine a snapshot came from, marked when the config has the repository somewhere else. */
+const machineCell = (owner?: { machine: string; isOldPlace: boolean }): string => {
+  if (!owner) return '-';
+  return owner.isOldPlace ? `${owner.machine} (not its place now)` : owner.machine;
+};
+
 /** `backup manifests [repo-ref]`, the server snapshot index, optionally scoped. */
 function registerBackupManifests(backup: Command): void {
   backup
     .command('manifests')
     .argument('[repo-ref]', t('options.repoRef'))
+    .summary(t('commands.backup.manifests.descriptionShort'))
     .description(t('commands.backup.manifests.description'))
     .option('--limit <n>', t('commands.backup.manifests.optionLimit'))
     .option('--before <cursor>', t('commands.backup.manifests.optionBefore'))
@@ -221,6 +264,8 @@ function registerBackupManifests(backup: Command): void {
         assertHostedBackupAccount();
         outputService.info(t('commands.backup.manifests.fetching'));
         if (lineage) query.unshift(`lineage=${encodeURIComponent(lineage)}`);
+        // On the first page only: the pages are those of one lineage.
+        if (repoRef && options.before === undefined) await sayWhatIsElsewhere(repoRef);
         const result = await accountServerFetch<BackupManifestsResponse>(
           `/account/api/v1/backups/manifests${query.length > 0 ? `?${query.join('&')}` : ''}`
         );
@@ -239,13 +284,24 @@ function registerBackupManifests(backup: Command): void {
           (a, b) => createdMs(b.createdAt) - createdMs(a.createdAt)
         );
 
+        // A family's listing has the snapshots of its forks and of every machine it was on.
+        const owners = sorted.length > 0 ? await ownersByStream() : undefined;
+        if (!owners && sorted.length > 0) {
+          outputService.warn(t('commands.backup.manifests.ownersUnknown'));
+        }
+        const ownerOf = (m: BackupManifestEntry) => owners?.get(m.streamId);
+
         const format = getOutputFormat();
         if (format !== 'table') {
-          // Every wire field stays; `repo` is the one addition.
-          outputService.print(
-            { ...result, manifests: sorted.map((m) => ({ ...m, repo: nameOf(m.lineageGuid) })) },
-            format
-          );
+          // Every wire field stays; `repo` (the family) and whose snapshot it is are added.
+          const described = sorted.map((m) => {
+            const { repository, repositoryGuid, machine, machineId, isFork, isOldPlace } =
+              ownerOf(m) ?? {};
+            const owner = { repository, repositoryGuid, machine, machineId, isFork, isOldPlace };
+            const known = Object.entries(owner).map(([key, value]) => [key, value ?? null]);
+            return { ...m, repo: nameOf(m.lineageGuid), ...Object.fromEntries(known) };
+          });
+          outputService.print({ ...result, manifests: described }, format);
           return;
         }
         if (sorted.length === 0) {
@@ -257,7 +313,8 @@ function registerBackupManifests(backup: Command): void {
         // Ids read `<timestamp>Z-<hash>`: the timestamp is the Snapshot column already, so the short form is the first 8 hash characters. Full ids stay in `-o json`.
         const shortId = (id: string): string => (id.split('-').pop() ?? id).slice(0, 8);
         const rows = sorted.map((m) => ({
-          repo: repoOf(m.lineageGuid),
+          repo: ownerOf(m)?.repository ?? repoOf(m.lineageGuid),
+          machine: machineCell(ownerOf(m)),
           snapshot: m.createdAt.replace('T', ' ').replace(/\..*$/, '').replace(/Z$/, ''),
           id: shortId(m.snapshotId),
           parent: m.parentSnapshotId ? shortId(m.parentSnapshotId) : '-',
@@ -271,6 +328,7 @@ function registerBackupManifests(backup: Command): void {
 
         const columns = [
           { key: 'repo', header: 'Repo' },
+          { key: 'machine', header: 'Machine' },
           { key: 'snapshot', header: 'Snapshot' },
           { key: 'id', header: 'Id' },
           { key: 'parent', header: 'Parent' },
@@ -340,6 +398,8 @@ function registerBackupBrowse(backup: Command): void {
           if (options.from !== undefined && !options.at) {
             throw new ValidationError(t('commands.backup.browse.fromNeedsAt'));
           }
+          // Without a time it lists the mounted image, which is no backup.
+          if (options.at) await assertNamesTheApp(repoRef, { reads: true });
           const { repoKey, machineName } = await resolveRepoRef(repoRef);
           let snapshotId = '';
           let result: Awaited<ReturnType<typeof executeRepoFunction>>;
@@ -388,6 +448,7 @@ function registerBackupBrowse(backup: Command): void {
         }
       }
     );
+  rulesOn(backup, 'browse', [requires('from', 'at')]);
 }
 
 /**
@@ -400,6 +461,7 @@ function registerBackupVerify(backup: Command): void {
   backup
     .command('verify')
     .argument('<repo-ref>', t('options.repoRef'))
+    .summary(t('commands.backup.verify.descriptionShort'))
     .description(t('commands.backup.verify.description'))
     .option('--deep', t('commands.backup.verify.optionDeep'))
     .option('--store', t('commands.backup.verify.optionStore'))
@@ -438,25 +500,26 @@ function registerBackupVerify(backup: Command): void {
             const { repoKey } = await resolveRepoRefLocal(repoRef);
             const verdict = await runStoreVerify(await resolveLineage(repoRef));
             const format = getOutputFormat();
+            const clean = verdict.missing.length === 0 && verdict.corrupt.length === 0;
+            // An empty or unclean verdict fails the run; set before the print so the JSON envelope says success:false.
+            if (verdict.checked === 0 || !clean) setExitCode(1);
             outputService.print(verdict, format === 'table' ? 'json' : format);
             // A lineage with no stored chunks verified nothing: it is not recorded or reported as verified.
             if (verdict.checked === 0) {
               outputService.warn(t('commands.backup.verify.storeEmpty', { name: repoKey }));
               await recordBackupRun(repoKey, { kind: 'verify', status: 'empty' });
-              setExitCode(1);
               return;
             }
-            const clean = verdict.missing.length === 0 && verdict.corrupt.length === 0;
             await recordBackupRun(repoKey, {
               kind: 'verify',
               status: clean ? 'verified' : 'mismatch',
             });
-            if (!clean) setExitCode(1);
             return;
           }
+          await assertNamesTheApp(repoRef);
           const { repoKey, machineName } = await resolveRepoRef(repoRef);
           const level = options.deep ? 'full' : 'spot';
-          await executeRepoFunction(
+          const result = await executeRepoFunction(
             'backup_verify',
             repoKey,
             machineName,
@@ -465,6 +528,8 @@ function registerBackupVerify(backup: Command): void {
             {
               debug: options.debug,
               captureOutput: true,
+              // The failure is rendered below, after the records: renet's "see records above" points at the per-repository records it wrote to stdout, which the captured run hides from the generic rendering.
+              failureIsAnswer: true,
               // The verdict print and the run record are steps on the job's ticket, so nothing says "verified" before the job has verified anything (PLAN-detached-jobs J4). The verdict is structured data, printed as structured data in every mode. On a failure executeRepoFunction renders the failure (envelope and exit code), and renet's
               // verdict rides its output tail; printing the verdict too would put a SECOND JSON document on stdout, so no failure step prints.
               job: {
@@ -483,11 +548,25 @@ function registerBackupVerify(backup: Command): void {
               failed: t('commands.backup.verify.failed', { name: repoKey }),
             }
           );
+          if (!result.success && result.state !== 'running') {
+            // On stderr, so a JSON run keeps exactly one document (the failure envelope) on stdout.
+            const records = result.stdout?.trim();
+            if (records) writeStderr(`${records}\n`);
+            renderLocalExecutionFailure(
+              result,
+              result.error ?? t('commands.backup.verify.failed', { name: repoKey })
+            );
+          }
         } catch (error) {
           handleError(error);
         }
       }
     );
+  rulesOn(backup, 'verify', [
+    requires('restore-to', 'restore-test'),
+    excludes('restore-test', ['deep', 'store']),
+    oneOf(['deep', 'store']),
+  ]);
 }
 
 export { snapshotUploadParams } from './backup-storage-snapshot.js';

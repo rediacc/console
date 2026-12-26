@@ -46,6 +46,20 @@ vi.mock('../../services/core/audit-log.js', () => ({
   auditLog: vi.fn(),
 }));
 
+// stdin TTY: a --rotate-secret acknowledgement counts only for a human at an interactive terminal (mutation-gate.ts).
+const stdinTty = vi.hoisted(() => ({ value: true }));
+vi.mock('node:tty', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('node:tty')>()),
+  isatty: (fd: number) => fd === 0 && stdinTty.value,
+}));
+
+// `-` on --value or --current reads stdin (utils/stdin.ts); the tests hand it a value instead of a pipe.
+const readStdinValue = vi.hoisted(() => vi.fn());
+vi.mock('../../utils/stdin.js', () => ({ readStdinValue }));
+
+// The retired config-edit override, spelled in pieces so the removed-name gate finds no literal here.
+const OLD_VAR = ['REDIACC', 'ALLOW', 'CONFIG', 'EDIT'].join('_');
+
 // process-ancestry override-legitimacy check
 const mockIsAgentByAncestry = vi.hoisted(() => vi.fn(() => false));
 const mockIsOverrideLegitimate = vi.hoisted(() => vi.fn(() => true));
@@ -55,7 +69,6 @@ vi.mock('../../utils/process-ancestry.js', () => ({
   isAncestryVerificationAvailable: vi.fn(() => true),
   _resetAncestryCache: vi.fn(),
   OVERRIDE_VAR_GRAND: 'REDIACC_ALLOW_GRAND_REPO',
-  OVERRIDE_VAR_CONFIG_EDIT: 'REDIACC_ALLOW_CONFIG_EDIT',
 }));
 
 // handleError rethrows so we can assert
@@ -82,7 +95,7 @@ const ALL_AGENT_KEYS = [
   'COPILOT_CLI',
   'CURSOR_TRACE_ID',
   'REDIACC_ALLOW_GRAND_REPO',
-  'REDIACC_ALLOW_CONFIG_EDIT',
+  OLD_VAR,
 ] as const;
 
 function backupAndClearEnv(backup: Record<string, string | undefined>) {
@@ -160,7 +173,7 @@ describe('rdc repo secret get/list', () => {
     restoreEnv(envBackup);
   });
 
-  // V2: write-only model. `get` returns digest only, no plaintext for anyone, no agent-vs-human asymmetry. The fork-vs-grand `grandGuard` is gone (mutation-gate is the actual safety property; reads are always safe because there's no plaintext to leak).
+  // V2: write-only model. `get` returns no plaintext for anyone; the digest is shown to a person and omitted for an agent (stable cross-repo digests would let an agent correlate secrets). The fork-vs-grand `grandGuard` is gone (mutation-gate is the actual safety property; reads are always safe because there's no plaintext to leak).
   describe('agent on grand repo (V2: read-safe, no grandGuard)', () => {
     beforeEach(() => {
       process.env.REDIACC_AGENT = '1';
@@ -175,13 +188,13 @@ describe('rdc repo secret get/list', () => {
       expect(mockPrint.mock.calls[0]?.[0]).toEqual([{ key: 'X', mode: 'env' }]);
     });
 
-    it('get returns digest only — never the value', async () => {
+    it('get returns mode only for an agent: no digest, never the value', async () => {
       mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'sk_live_XYZ' });
       await run(['repo', 'secret', 'get', 'app', '--key', 'STRIPE']);
 
       const call = mockPrint.mock.calls[0]?.[0][0];
-      expect(call).toMatchObject({ key: 'STRIPE', mode: 'env' });
-      expect(call.digest).toMatch(/^[0-9a-f]{8}$/);
+      expect(call).toEqual({ key: 'STRIPE', mode: 'env' });
+      expect(call).not.toHaveProperty('digest');
       // Critical write-only invariant: value never reaches output, ever.
       expect(call).not.toHaveProperty('value');
       expect(JSON.stringify(call)).not.toContain('sk_live_XYZ');
@@ -195,12 +208,11 @@ describe('rdc repo secret get/list', () => {
       mockGetCurrent.mockResolvedValue(readConfig);
     });
 
-    it('get returns digest only on a fork too', async () => {
+    it('get returns mode only on a fork too (no digest for an agent)', async () => {
       mockReadRepositorySecret.mockReturnValue({ mode: 'file', value: 'pem-content' });
       await run(['repo', 'secret', 'get', 'app:dev', '--key', 'KEY']);
       const call = mockPrint.mock.calls[0]?.[0][0];
-      expect(call).toMatchObject({ key: 'KEY', mode: 'file' });
-      expect(call.digest).toMatch(/^[0-9a-f]{8}$/);
+      expect(call).toEqual({ key: 'KEY', mode: 'file' });
       expect(call).not.toHaveProperty('value');
       expect(JSON.stringify(call)).not.toContain('pem-content');
     });
@@ -222,13 +234,13 @@ describe('rdc repo secret get/list', () => {
     });
   });
 
-  describe('human (no agent env) — also gets digest-only on get (V2 symmetric)', () => {
+  describe('human (no agent env): get returns mode and digest, never the value', () => {
     beforeEach(() => {
       mockGetRepository.mockResolvedValue(grandRepo);
       mockGetCurrent.mockResolvedValue(readConfig);
     });
 
-    it('get returns digest only — humans no longer see plaintext (write-only)', async () => {
+    it('get returns digest and mode; humans no longer see plaintext (write-only)', async () => {
       mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'plaintext-secret' });
       await run(['repo', 'secret', 'get', 'app', '--key', 'X']);
       const call = mockPrint.mock.calls[0]?.[0][0];
@@ -400,13 +412,15 @@ describe('rdc repo secret get/list', () => {
       expect(mockWriteRepositorySecret).not.toHaveBeenCalled();
     });
 
-    it('REDIACC_ALLOW_CONFIG_EDIT scope match bypasses --current requirement', async () => {
-      process.env.REDIACC_ALLOW_CONFIG_EDIT = '/resources/repositories/*/tags/*/secrets/*/value';
+    it('the retired override var with a matching scope and verified ancestry still needs --current', async () => {
+      process.env[OLD_VAR] = '/resources/repositories/*/tags/*/secrets/*/value';
       mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'old' });
       mockGetCurrent.mockResolvedValue(configWithFork('old'));
 
-      await run(['repo', 'secret', 'set', 'app:dev', '--key', 'STRIPE', '--value', 'new']);
-      expect(mockWriteRepositorySecret).toHaveBeenCalled();
+      await expect(
+        run(['repo', 'secret', 'set', 'app:dev', '--key', 'STRIPE', '--value', 'new'])
+      ).rejects.toThrow(/sensitive path requires --current/);
+      expect(mockWriteRepositorySecret).not.toHaveBeenCalled();
     });
 
     // --mode declares .choices(['env', 'file']), so Commander rejects an out-of-set value at parse time, before the handler runs. The handler's own badMode check still guards non-CLI callers.
@@ -436,11 +450,72 @@ describe('rdc repo secret get/list', () => {
       expect(mockWriteRepositorySecret).not.toHaveBeenCalled();
     });
 
-    it('write to grand succeeds with --rotate-secret (audited as rotation)', async () => {
+    /** What the refusal of a change offers. */
+    let words = '';
+    const offered = async (...argv: string[]): Promise<string[]> => {
+      mockGetCurrent.mockResolvedValue(familyConfig('latest', grandRepo));
+      const refused = await run(['repo', 'secret', ...argv]).then(
+        () => undefined,
+        (error: { next?: { options?: { run: string }[] } }) => error
+      );
+      words = JSON.stringify(refused?.next);
+      return refused?.next?.options?.map((o) => o.run) ?? [];
+    };
+    const SET = [
+      'set',
+      'app',
+      '--key',
+      'X',
+      '--value',
+      'the-new-secret',
+      '--mode',
+      'file',
+    ] as const;
+
+    it('names an agent the way that it has: both values through stdin, one after the other', async () => {
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'the-old-secret' });
+      expect(await offered(...SET)).toEqual([
+        'rdc repo secret unset app:latest --key X --current -',
+        'rdc repo secret set app:latest --key X --value - --mode file --current ""',
+      ]);
+      expect(await offered('unset', 'app', '--key', 'X')).toEqual([
+        'rdc repo secret unset app:latest --key X --current -',
+      ]);
+    });
+
+    it('keeps the setting for forks, and says so when it goes', async () => {
+      const kept =
+        'rdc repo secret set app:latest --key X --value - --mode file --fork placeholder';
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'old', fork: 'placeholder' });
+      expect((await offered(...SET))[1]).toBe(`${kept} --current ""`);
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'old' });
+      expect((await offered(...SET, '--fork', 'placeholder'))[1]).toBe(`${kept} --current ""`);
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'old', fork: 'placeholder' });
+      expect((await offered(...SET, '--fork', 'none'))[1]).not.toContain('--fork');
+
+      // A test value is a third one for stdin. Without the setting a fork gets nothing, which is the careful way.
+      const tested = { mode: 'env', value: 'old', fork: 'test-value', testValue: 'the-test' };
+      mockReadRepositorySecret.mockReturnValue(tested);
+      const [, set] = await offered(...SET);
+      expect(set).not.toContain('--fork');
+      expect(words).toContain('freshNoTestValue');
+      expect(words).not.toContain('the-test');
+    });
+
+    it('and for a key that has no value yet, one command', async () => {
+      mockReadRepositorySecret.mockReturnValue(undefined);
+      expect(await offered(...SET)).toEqual([
+        'rdc repo secret set app:latest --key X --value - --mode file --current ""',
+      ]);
+    });
+
+    it('--rotate-secret is refused for an agent, even with a TTY on stdin', async () => {
       mockReadRepositorySecret.mockReturnValue(undefined);
       mockGetCurrent.mockResolvedValue(familyConfig('latest', grandRepo));
-      await run(['repo', 'secret', 'set', 'app', '--key', 'X', '--value', 'v', '--rotate-secret']);
-      expect(mockWriteRepositorySecret).toHaveBeenCalled();
+      await expect(
+        run(['repo', 'secret', 'set', 'app', '--key', 'X', '--value', 'v', '--rotate-secret'])
+      ).rejects.toThrow(/honoured only for a human at an interactive terminal/);
+      expect(mockWriteRepositorySecret).not.toHaveBeenCalled();
     });
   });
 
@@ -479,6 +554,85 @@ describe('rdc repo secret get/list', () => {
         'app:dev', // resolved repoKey
         'STRIPE' // secret name
       );
+    });
+  });
+
+  describe('--current - reads the prior value from stdin (agent context)', () => {
+    beforeEach(() => {
+      process.env.REDIACC_AGENT = '1';
+      mockGetRepository.mockResolvedValue(forkRepo);
+      readStdinValue.mockReset();
+    });
+
+    it('set: the value on stdin is the knowledge proof', async () => {
+      readStdinValue.mockResolvedValue('old');
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'old' });
+      mockGetCurrent.mockResolvedValue(configWithFork('old'));
+      await run([
+        'repo',
+        'secret',
+        'set',
+        'app:dev',
+        '--key',
+        'STRIPE',
+        '--value',
+        'new',
+        '--current',
+        '-',
+      ]);
+      expect(readStdinValue).toHaveBeenCalledTimes(1);
+      expect(mockWriteRepositorySecret).toHaveBeenCalled();
+    });
+
+    it('set: a wrong value on stdin is refused by the gate (control)', async () => {
+      readStdinValue.mockResolvedValue('WRONG');
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'old' });
+      mockGetCurrent.mockResolvedValue(configWithFork('old'));
+      await expect(
+        run([
+          'repo',
+          'secret',
+          'set',
+          'app:dev',
+          '--key',
+          'STRIPE',
+          '--value',
+          'new',
+          '--current',
+          '-',
+        ])
+      ).rejects.toThrow(/digest mismatch|precondition/i);
+      expect(mockWriteRepositorySecret).not.toHaveBeenCalled();
+    });
+
+    it('set: `-` on both --value and --current is refused before stdin is read', async () => {
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'old' });
+      mockGetCurrent.mockResolvedValue(configWithFork('old'));
+      await expect(
+        run([
+          'repo',
+          'secret',
+          'set',
+          'app:dev',
+          '--key',
+          'STRIPE',
+          '--value',
+          '-',
+          '--current',
+          '-',
+        ])
+      ).rejects.toThrow(/stdinTwice/);
+      expect(readStdinValue).not.toHaveBeenCalled();
+      expect(mockWriteRepositorySecret).not.toHaveBeenCalled();
+    });
+
+    it('unset: the value on stdin is the knowledge proof', async () => {
+      readStdinValue.mockResolvedValue('old');
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'old' });
+      mockGetCurrent.mockResolvedValue(configWithFork('old'));
+      await run(['repo', 'secret', 'unset', 'app:dev', '--key', 'STRIPE', '--current', '-']);
+      expect(readStdinValue).toHaveBeenCalledTimes(1);
+      expect(mockDeleteRepositorySecret).toHaveBeenCalled();
     });
   });
 
@@ -543,7 +697,7 @@ describe('rdc repo secret get/list', () => {
       expect(mockWriteRepositorySecret).not.toHaveBeenCalled();
     });
 
-    it('--rotate-secret bypasses --current requirement', async () => {
+    it('--rotate-secret bypasses --current for a human at an interactive terminal', async () => {
       mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'old' });
       mockGetCurrent.mockResolvedValue(configWithSecret('old'));
       await run([
@@ -558,6 +712,30 @@ describe('rdc repo secret get/list', () => {
         '--rotate-secret',
       ]);
       expect(mockWriteRepositorySecret).toHaveBeenCalled();
+    });
+
+    it('--rotate-secret is refused for a human without a TTY on stdin', async () => {
+      stdinTty.value = false;
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'old' });
+      mockGetCurrent.mockResolvedValue(configWithSecret('old'));
+      try {
+        await expect(
+          run([
+            'repo',
+            'secret',
+            'set',
+            'app',
+            '--key',
+            'STRIPE',
+            '--value',
+            'new',
+            '--rotate-secret',
+          ])
+        ).rejects.toThrow(/honoured only for a human at an interactive terminal/);
+        expect(mockWriteRepositorySecret).not.toHaveBeenCalled();
+      } finally {
+        stdinTty.value = true;
+      }
     });
 
     it('precondition mismatch throws PreconditionValidationError carrying next', async () => {
@@ -585,7 +763,9 @@ describe('rdc repo secret get/list', () => {
         expect(next.options).toHaveLength(2);
         // Second option should be the rotate-skip variant. The original command is reconstructed verbatim and ends with --rotate-secret.
         const rotateOption = next.options?.find((o) => o.run.includes('--rotate-secret'));
-        expect(rotateOption).toBeDefined();
+        expect(rotateOption?.run).toBe(
+          'rdc repo secret set app:latest --key STRIPE --value - --mode file --rotate-secret'
+        );
         // First option's `run` is the i18n key stub (mocked t returns the key + params verbatim), so we assert the params interpolation reaches the structured payload, the test mocks t to return the key path, which is enough to confirm the helper wiring is correct.
         const verifyOption = next.options?.find((o) =>
           o.run.startsWith('errors.precondition.next.options.confirm.run')

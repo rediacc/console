@@ -1,6 +1,6 @@
 ---
 title: "Live-Migration"
-description: "Verschieben Sie ein laufendes Repository - Container, Datenbank und Prozessspeicher eingeschlossen - mit einem einzigen Befehl auf eine andere Maschine mit minimaler Ausfallzeit."
+description: "Verschieben Sie ein laufendes Repository - Container und Datenbank eingeschlossen - mit einem einzigen Befehl und kurzer Ausfallzeit auf eine andere Maschine."
 category: "Tutorials"
 tags:
   - migration
@@ -8,8 +8,8 @@ tags:
 subcategory: advanced
 order: 16
 language: de
-sourceHash: "b5880d0a3b9ea59a"
-sourceCommit: "4c8e5f6dcaf6b6317e8e0f5cf3715f1a547e0c4e"
+sourceHash: "02d49a06a05cba6a"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -18,25 +18,29 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 # Live-Migration
 
-Server werden ersetzt: Hardware altert, Anbieter wechseln, Regionen verschieben sich. `rdc repo migrate` verschiebt ein laufendes Repository mit einem einzigen Befehl auf eine andere Maschine, und mit `--checkpoint` macht sogar der Prozessspeicher den Trip mit. Die Demo-App `pulse` hält einen Zähler im RAM; nach dem Umzug zählt sie weiter, statt von vorn zu beginnen.
+> `--checkpoint` wird in dieser Version nicht akzeptiert. Die App startet von ihrem Datenträger aus. Das Video zeigt eine frühere Version und sagt, dass der Speicherinhalt mit umzieht: Jetzt startet die App auf der neuen Maschine neu, und ihr Speicherinhalt zieht nicht mit um.
+
+Server werden ersetzt: Hardware altert, Anbieter wechseln, Regionen verschieben sich. `rdc repo migrate` verschiebt ein Repository mit einem einzigen Befehl auf eine andere Maschine. Die Demo-App `pulse` hält einen Zähler im RAM und schreibt ihre Herzschläge in eine Datenbank.
 
 ## So läuft der Umzug ab
 
 ![Zwei Phasen, minimale Ausfallzeit](/img/tutorials/tutorial-live-migration/slide-1.svg)
 
-Phase eins kopiert den Großteil der Daten, während die App weiterläuft. Phase zwei sichert die laufenden Prozesse per CRIU (für Container mit Label `rediacc.checkpoint=true`), überträgt das finale Delta samt Prozesszustand und setzt alles auf der neuen Maschine fort. Die Ausfallzeit ist das Delta, nicht die Datenmenge.
+Die erste Kopie entsteht, während die App läuft. Dann stoppt die App, die Änderungen seither folgen, und sie startet auf der neuen Maschine. Die Ausfallzeit besteht aus dem Herunterfahren der App, dieser letzten Kopie und dem Start auf der neuen Maschine, meist Sekunden bis wenige Minuten. Die erste Kopie zählt nicht dazu.
 
-## Schritt 1: Der Beweis - ein Zähler im RAM
+## Schritt 1: Ein Zähler im RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
 
 <TutorialStep number={1} />
 
-`memory counter=6` und steigt, einmal pro fünf Sekunden. Der Zähler lebt nur im Prozessspeicher. Würde der Prozess neu starten, begänne er bei eins.
+In der Aufnahme steigt der Zähler bis 5, ein Herzschlag alle fünf Sekunden. Er lebt nur im Prozessspeicher: Wenn der Prozess neu startet, beginnt er bei eins.
 
-## Schritt 2: Live migrieren
+## Schritt 2: Migrieren
+{/* proof: move-cutover, move-start */}
 
 <TutorialStep number={2} />
 
-Die Ausgabe erzählt den Umzug: Phase eins überträgt die 2 GB Hauptdaten, während die Quelle online bleibt, dann gibt die Cutover-Zeile die tatsächliche `DOWNTIME` aus: einige Dutzend Megabyte und ungefähr zwanzig Sekunden - für ein zwei Gigabyte großes Repository.
+Die Ausgabe zeigt die erste Kopie von 2 GB, während die Quelle online bleibt, dann die Ausfallzeit: Die App fährt herunter, die Änderungen seither folgen, und sie startet auf der neuen Maschine. Die Zeile `Downtime` am Ende zählt, bis die letzten Daten drüben sind, nicht bis die App wieder läuft.
 
 ## Schritt 3: Das neue Zuhause prüfen
 
@@ -48,15 +52,14 @@ Auf dem Ziel ist `pulse` eingehängt, Docker läuft, Container sind aktiv.
 
 <TutorialStep number={4} />
 
-Die Quelle listet das Repository noch, aber ehrlich: nicht eingehängt, kein Docker, null Container. Dort läuft nichts mehr. Das Image wird absichtlich behalten als Basis für den nächsten [Delta Transfer](/de/docs/tutorial-delta-transfer), sodass ein zukünftiger Push zurück günstig ist.
+Auf der Quelle läuft nichts mehr: nicht eingehängt, kein Docker, null Container. Die Zeile, die übrig bleibt und eine GUID als Namen hat, ist nicht die App. Sie ist die Basis für den nächsten [Delta Transfer](/de/docs/tutorial-delta-transfer), sodass ein späterer Push zurück günstig ist.
 
-## Schritt 5: Der Zähler zählte weiter
+## Schritt 5: Die App auf der neuen Maschine
+{/* proof: memory-counter, heartbeat-beat */}
 
 <TutorialStep number={5} />
 
-`memory counter=17`, dann 18, 19, 20... Er machte genau dort weiter, wo der Checkpoint ihn eingefroren hatte, statt bei eins neu anzufangen. Das ist Prozessspeicher, der den Trip macht; die App hat nie bemerkt, dass sie die Maschine gewechselt hat.
-
-> Ohne `--checkpoint` verschiebt migrate trotzdem Daten und Container; sie starten auf dem Ziel frisch neu, statt mittendrin weiterzumachen.
+In der Aufnahme zählt der Zähler bei 17 weiter, weil jene Version auch den Speicher mitgenommen hat. Jetzt startet die App von ihrem Datenträger aus: Der Zähler beginnt wieder bei eins, und die Datenbank hat jeden Herzschlag von vor dem Umzug.
 
 ---
 

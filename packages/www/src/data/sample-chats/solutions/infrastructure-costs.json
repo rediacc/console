@@ -1,0 +1,112 @@
+{
+  "id": "infrastructure-costs",
+  "title": "Delete the shop load-test copy",
+  "family": "destructive",
+  "fixture": "frames",
+  "source": "repo delete name:tag: contract.json (repo delete, \"pass name:tag to target a fork\"); overlay repo.delete.json (destructive). No TTL exists, so the copy is deleted on request. Cards v2 (2026-12-14): repo delete is destructive: on a fork (this copy) it waits for one Approve click, on a grand for a passkey tap (GR8 approval table, operator 2026-12-18). No card: the person named the copy, and a card must not duplicate the one command approval (alignment study rule 6). Cards fix (2026-12-14): rdc repo status shop:loadtest@fra-1 reads first and runs on its own (a read, autonomy.ts severity none).",
+  "intent": {
+    "worry": "My load test is done and its copy still takes disk",
+    "result": "The fork is stopped, unmounted and erased; shop keeps running.",
+    "alternates": [
+      "I made five test copies and need two of them gone",
+      "A demo copy is finished and I want it removed"
+    ],
+    "alsoWhen": "A server is running low on disk space"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "The load test is done. Delete the shop copy so its disk space comes back"
+    },
+    {
+      "role": "assistant",
+      "text": "shop:loadtest is stopped and is a copy of shop. Deleting it keeps no copy, so it needs your approval.",
+      "runs": [
+        {
+          "toolCallId": "r1",
+          "runId": "run-infrastructure-costs-r1",
+          "pathKey": "repo status",
+          "commandLine": "rdc repo status shop:loadtest@fra-1",
+          "ok": true,
+          "summary": "shop:loadtest@fra-1  stopped, a fork of shop"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "r1",
+              "toolName": "repo_status",
+              "input": {
+                "ref": "shop:loadtest@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-infrastructure-costs-r1",
+              "output": "shop:loadtest@fra-1  stopped, a fork of shop"
+            }
+          ]
+        },
+        {
+          "textChars": 101,
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "repo_delete",
+              "input": {
+                "ref": "shop:loadtest@fra-1"
+              },
+              "outcome": "held",
+              "reason": "Waiting for your approval"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "repo delete",
+          "params": {},
+          "positionals": {
+            "ref": "shop:loadtest@fra-1"
+          },
+          "commandLine": "rdc repo delete shop:loadtest@fra-1",
+          "label": "Delete shop:loadtest"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "Deleted shop:loadtest on fra-1 and freed its disk. shop itself was not touched.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-infrastructure-costs-01",
+          "pathKey": "repo delete",
+          "commandLine": "rdc repo delete shop:loadtest@fra-1",
+          "ok": true,
+          "summary": "deleted shop:loadtest@fra-1 (stopped, unmounted, erased)"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "repo_delete",
+              "input": {
+                "ref": "shop:loadtest@fra-1"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-infrastructure-costs-01",
+              "output": "deleted shop:loadtest@fra-1 (stopped, unmounted, erased)"
+            }
+          ]
+        },
+        {
+          "textChars": 79
+        }
+      ]
+    }
+  ]
+}

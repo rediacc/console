@@ -393,11 +393,42 @@ function buildSourceCode(text: string, nodeScope: Map<AnyNode, HostScope>): Host
   };
 }
 
-/** Run one rule's `Type(node)` visitors over JS/TS/JSX source. */
-export function runSourceRule(rule: RuleModule, code: string, run: RunOptions): Finding[] {
-  const { program, nodeScope } = parseSource(code, run.filename);
-  const lineStarts = computeLineStarts(code);
-  const sourceCode = buildSourceCode(code, nodeScope);
+/** One parse of one file, shared by every rule run over it: the AST, its parent links and scopes, the line table and the source-code view. No rule writes to any of them. */
+export interface PreparedSource {
+  code: string;
+  filename: string;
+  program: AnyNode;
+  lineStarts: number[];
+  sourceCode: HostSourceCode;
+}
+
+/**
+ * Parse `code` once for several `runSourceRule` calls. check-source-rules.ts runs about four rule instances per file over some 7,200 files, and parsing per instance was most of its wall: 89 s of 132 s under a loaded lease on 2026-12-07 against 18 s for one parse per file, which put the gate past its 300 s kill timer in `npm run ci -- --narrow` (worklist #991475b7).
+ */
+export function prepareSource(code: string, filename: string): PreparedSource {
+  const { program, nodeScope } = parseSource(code, filename);
+  return {
+    code,
+    filename,
+    program,
+    lineStarts: computeLineStarts(code),
+    sourceCode: buildSourceCode(code, nodeScope),
+  };
+}
+
+/** Run one rule's `Type(node)` visitors over JS/TS/JSX source, on `prepared` when given (it must be the parse of this same `code` and filename) or on a fresh parse. */
+export function runSourceRule(
+  rule: RuleModule,
+  code: string,
+  run: RunOptions,
+  prepared?: PreparedSource
+): Finding[] {
+  if (prepared && (prepared.code !== code || prepared.filename !== run.filename)) {
+    throw new Error(
+      `rule-host: a prepared parse of ${prepared.filename} was handed a run over ${run.filename} with ${prepared.code === code ? 'the same' : 'different'} text`
+    );
+  }
+  const { program, lineStarts, sourceCode } = prepared ?? prepareSource(code, run.filename);
   const findings: Finding[] = [];
   const context: HostContext = {
     options: run.options ?? [],

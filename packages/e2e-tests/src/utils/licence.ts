@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { type ConsentVariant, consentNoticeFor } from '@rediacc/shared/legal';
 import { DEFAULT_DATASTORE_PATH } from '../constants';
 import type { CliResult, CliRunner } from './CliRunner';
 import type { ExecResult } from './renet-functions/types';
@@ -326,10 +327,14 @@ async function localGateway(): Promise<string> {
  * gates every `/portal` route behind the Terms (403 TERMS_ACCEPTANCE_REQUIRED), and a seeded test
  * user has never seen them. Mirrors `account_accept_terms` in .ci/rediacc_ci/drills/lib.py.
  */
-async function acceptCurrentTerms(session: AccountSession, server: string): Promise<void> {
+export async function acceptCurrentTerms(
+  session: { must: AccountSession['must'] },
+  server: string
+): Promise<void> {
   const status = (await session.must('GET', '/portal/terms')) as {
     satisfied?: boolean;
     current?: { version?: string; sha256?: string };
+    consentVariant?: ConsentVariant;
   };
   if (typeof status.satisfied !== 'boolean') {
     throw new Error(`${server} /portal/terms answered no satisfied flag`);
@@ -337,11 +342,13 @@ async function acceptCurrentTerms(session: AccountSession, server: string): Prom
   if (status.satisfied) return;
   const { version, sha256 } = status.current ?? {};
   if (!version || !sha256) throw new Error(`${server} /portal/terms names no current version`);
+  if (!status.consentVariant) throw new Error(`${server} /portal/terms names no consentVariant`);
   const accepted = (await session.must('POST', '/portal/terms/accept', {
     version,
     sha256,
     locale: 'en',
     method: 'web-checkbox',
+    shownNoticeSha256: consentNoticeFor('web-checkbox', 'en', status.consentVariant).sha256,
   })) as { accepted?: boolean };
   if (accepted.accepted !== true) throw new Error(`${server} refused the Terms acceptance`);
 }
@@ -393,6 +400,18 @@ export async function ensureAccountToken(): Promise<string> {
   return `account server ${server}, token minted for ${LOCAL_EMAIL} (subscription ${subscriptionId})`;
 }
 
+/** Name of the environment variable that carries the API token to `rdc auth login --token-env`. */
+export const ACCOUNT_TOKEN_ENV = 'E2E_ACCOUNT_API_TOKEN';
+
+/**
+ * argv for `rdc auth login`. The CLI refuses a literal `--token <value>` (the token would show in
+ * the process list), so the token rides the child environment, which CliRunner.create inherits
+ * from process.env, and argv names only the variable.
+ */
+export function accountLoginArgs(server: string): string[] {
+  return ['auth', 'login', '--server', server, '--token-env', ACCOUNT_TOKEN_ENV];
+}
+
 /**
  * Log a CLI config in to the account server, so `rdc repo create` / `fork` can
  * issue the licence renet demands. Run after `initConfig`.
@@ -408,5 +427,5 @@ export function loginCliToAccount(cli: CliRunner): Promise<CliResult> {
         '[licence] REDIACC_ACCOUNT_SERVER and E2E_ACCOUNT_API_TOKEN must both be set for the CLI to license a repository.\n',
     });
   }
-  return cli.run(['subscription', 'login', '--server', server, '--token', token]);
+  return cli.run(accountLoginArgs(server));
 }

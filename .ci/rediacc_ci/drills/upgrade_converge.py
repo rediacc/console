@@ -23,7 +23,7 @@ from rediacc_ci.drills import lib, vm_ssh
 from rediacc_ci.well_known import DATASTORE_PATH, RUNTIME_DIR
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Mapping, Sequence
 
 STEP = "U1"
 
@@ -262,6 +262,41 @@ def dry_run_reports_zero_stale(report_json: str) -> bool:
     return not any(isinstance(e, dict) and e.get("stale_reasons") for e in plan)
 
 
+def stale_findings(report_json: str) -> str:
+    """What a failed `dry_run_reports_zero_stale` leaves to read: one `name action/reason net=<id> [reasons]` entry per plan entry that names a stale reason, then the summary counts. The step's evidence was `_clip`ped to 200 characters, which cut the report off before its plan (vm:check run 0239, 2026-12-07), so the stale repos stayed unnamed. "" when the report does not parse."""
+    try:
+        doc = json.loads(report_json)
+    except (ValueError, TypeError):
+        return ""
+    if isinstance(doc, dict) and isinstance(doc.get("data"), dict):
+        doc = doc["data"]
+    if not isinstance(doc, dict):
+        return ""
+    parts: list[str] = []
+    plan = doc.get("plan")
+    for e in plan if isinstance(plan, list) else []:
+        if not (isinstance(e, dict) and e.get("stale_reasons")):
+            continue
+        what = (
+            "%s/%s" % (e.get("action", "?"), e["reason"])
+            if e.get("reason")
+            else e.get("action", "?")
+        )
+        parts.append(
+            "%s %s net=%s [%s]"
+            % (
+                e.get("name") or e.get("guid", "?"),
+                what,
+                e.get("network_id", "?"),
+                ",".join(map(str, e["stale_reasons"])),
+            )
+        )
+    summary = doc.get("summary")
+    if isinstance(summary, dict):
+        parts.append(" ".join("%s=%s" % (k, v) for k, v in summary.items()))
+    return "; ".join(parts)
+
+
 # The renet job spool and unit prefix (private/renet/pkg/jobs/jobs.go: `/var/lib/rediacc/jobs/<id>/`, `rediacc-job-<id>.service`).
 JOBS_SPOOL_DIR = "/var/lib/rediacc/jobs"
 JOB_UNIT_GLOB = "rediacc-job-*"
@@ -437,38 +472,27 @@ class _LiveU1:
         self.symlink.symlink_to(target)
 
     def _make_config(self) -> bool:
-        """The throwaway config: a copy of the dev config this run already seeded (so it carries the gateway's address and E2E key), with `renetPath` pointed at the symlink. The symlink starts on the CURRENT binary: the CLI creates the repos through renet jobs, which the old binary cannot run."""
+        """The throwaway config: a copy of the config this run's CLI calls read (`run_config_name`: the dev config once P4 minted, else the default config whose stored token P4 kept), with its token file when that is the run's credential, and `renetPath` pointed at the symlink. The symlink starts on the CURRENT binary: the CLI creates the repos through renet jobs, which the old binary cannot run."""
         self._point_symlink(self.new_bin)
-        dev_json = self._config_path("dev")
         target = self._config_path(self.cfg)
-        if not dev_json.exists():
-            self.ctx.check(
-                STEP,
-                "the dev config exists to seed the U1 config from",
-                False,
-                evidence="no %s; P4 did not mint under the dev config" % dev_json,
-            )
-            return False
-        try:
-            doc = json.loads(dev_json.read_text())
-        except (OSError, ValueError) as exc:
-            self.ctx.check(
-                STEP,
-                "the dev config parses to seed the U1 config from",
-                False,
-                evidence="%s: %s" % (dev_json, exc),
-            )
-            return False
-        doc["renetPath"] = str(self.symlink)
-        # A fresh identity so the two configs are distinct universes on disk; the schema requires a valid UUID here, so set one rather than drop the field.
-        doc["id"] = str(uuid.uuid4())
-        # Created 0600 from the first byte: the copy carries the gateway E2E key, and write-then-chmod leaves a window where another local user can read it.
-        fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        # O_CREAT keeps the mode of a file left by an earlier run, so the mode is set on the open descriptor before the secret is written.
-        os.fchmod(fd, 0o600)
-        with os.fdopen(fd, "w") as handle:
-            handle.write(json.dumps(doc, indent=2) + "\n")
+        source = self.ctx.cli_config_name()
+        # Marked before the write, so a half-written pair (config without token) is still torn down.
         self.created_cfg = True
+        failed = seed_throwaway_config(
+            target.parent,
+            source,
+            self.cfg,
+            str(self.symlink),
+            carry_token=not self.ctx.token,
+        )
+        if failed:
+            self.ctx.check(
+                STEP,
+                "the U1 config is seeded from the run's config %s" % source,
+                False,
+                evidence=failed,
+            )
+            return False
         listed = self.crdc("machine", "list", "-o", "json")
         names = [str(m.get("name")) for m in _data_list(listed.out)] if listed.rc == 0 else []
         if self.ctx.machine not in names:
@@ -563,7 +587,7 @@ class _LiveU1:
         """Point the symlink at the current renet and run `rdc machine setup`, so the provision cache sees a new mtime/size and uploads the new binary; the setup converge pass then moves the stale daemons onto net-<N>/."""
         self._point_symlink(self.new_bin)
         self._clear_provision_cache()
-        setup = self.crdc("machine", "setup", self.ctx.machine, timeout=1800)
+        setup = self.crdc("machine", "setup", self.ctx.machine, "--yes", timeout=1800)
         return self.ctx.check(
             STEP, "rdc machine setup uploads the current renet and converges", setup.rc == 0, setup
         )
@@ -646,8 +670,13 @@ class _LiveU1:
     def _assert_dry_run_clean(self) -> None:
         res = self.crdc("machine", "converge", self.ctx.machine, "--dry-run", "--json")
         ok = res.rc == 0 and dry_run_reports_zero_stale(res.out)
+        findings = "" if ok else stale_findings(res.out)
         self.ctx.check(
-            STEP, "a second converge --dry-run reports zero stale", ok, res, evidence=_clip(res.out)
+            STEP,
+            "a second converge --dry-run reports zero stale",
+            ok,
+            res,
+            evidence=_clip(findings or res.out, 1500),
         )
 
     def _teardown(self) -> None:
@@ -670,11 +699,11 @@ class _LiveU1:
             if gone.rc != 0:
                 left.append("U1 grand %s not deleted (rc=%d)" % (self.parent, gone.rc))
         revert = self.ctx.rdc(
-            "machine", "setup", self.ctx.machine, refuse=False, timeout=1800, extra_env={}
+            "machine", "setup", self.ctx.machine, "--yes", refuse=False, timeout=1800, extra_env={}
         )
         if revert.rc != 0:
             left.append(
-                "worker not reverted to the dev-config renet (machine setup rc=%d: %s)"
+                "worker not reverted to the run's config renet (machine setup rc=%d: %s)"
                 % (revert.rc, _clip(revert.err[-400:] or revert.out[-400:]))
             )
         self._delete_config_files(left)
@@ -686,15 +715,7 @@ class _LiveU1:
         valid = [g for g in guids if lib.is_repo_guid(g)]
         if not valid:
             return ""
-        res = self.ctx.rdc(
-            "term",
-            "connect",
-            self.ctx.machine,
-            "-c",
-            lib.purge_license_state_script(valid),
-            refuse=False,
-            extra_env=self.cfg_env(),
-        )
+        res = self.ctx.purge_on_worker(valid, extra_env=self.cfg_env())
         return (
             ""
             if res.rc == 0
@@ -863,6 +884,64 @@ class OldLayoutBringUp:
         return True
 
 
+DEFAULT_CLI_CONFIG = "rediacc"
+
+
+def run_config_name(environ: Mapping[str, str], dev_config: bool) -> str:
+    """The config every `./rdc.sh` call of the run reads, picked the way rdc.sh's `selected_config_name` picks it: `dev` once P4 minted on the dev gateway (RDC_DEV=1 selects it), else REDIACC_CONFIG, else `rediacc`.
+
+    P4 keeps the default config when that config's stored token is valid on the dev gateway, so a throwaway config seeded from `dev` alone holds neither the run's repositories nor its credential: run vmc-11230811-bb4659 (2026-11-23) ran on a default config logged in to a production account server, and U1 and U2 met the Free License terms refusal while K1.6 read "is not in this config"."""
+    return "dev" if dev_config else (environ.get("REDIACC_CONFIG") or DEFAULT_CLI_CONFIG)
+
+
+def _write_private(path: pathlib.Path, text: str) -> None:
+    """Write `text` at mode 0600 from the first byte: a config copy carries the gateway E2E key and repo credentials, a token copy the token, and write-then-chmod leaves a window where another local user can read either."""
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    # O_CREAT keeps the mode of a file left by an earlier run, so the mode is set on the open descriptor before the secret is written.
+    os.fchmod(fd, 0o600)
+    with os.fdopen(fd, "w") as handle:
+        handle.write(text)
+
+
+def seed_throwaway_config(
+    config_dir: pathlib.Path,
+    source: str,
+    target: str,
+    renet_path: str,
+    *,
+    carry_token: bool,
+) -> str:
+    """Write `<target>.json` as a copy of `<source>.json` (the run's own config, `run_config_name`) with `renetPath` set and a fresh identity. Returns "" on success, else what failed.
+
+    `carry_token` is True when the run's credential is `<source>`'s stored token (P4 minted nothing): the CLI reads a stored token per config name (`api-token-<name>.json`), so the copy gets the token file too, and a missing one is a failure here rather than a later `repo create` that falls through to the Free License terms. A minted token travels in the child environment and needs no file. `config_files` names both copies for the teardown.
+    """
+    source_json = config_dir / ("%s.json" % source)
+    try:
+        doc = json.loads(source_json.read_text())
+    except (OSError, ValueError) as exc:
+        return "the run's config %s does not read: %s" % (source_json, exc)
+    if not isinstance(doc, dict):
+        return "the run's config %s is not a JSON object" % source_json
+    token_text = ""
+    if carry_token:
+        token_file = config_dir / ("api-token-%s.json" % source)
+        try:
+            token_text = token_file.read_text()
+        except OSError as exc:
+            return "the run holds no minted token and %s does not read: %s" % (token_file, exc)
+    doc["renetPath"] = renet_path
+    # A fresh identity so the two configs are distinct universes on disk; the schema requires a valid UUID here, so set one rather than drop the field.
+    doc["id"] = str(uuid.uuid4())
+    target_json = config_dir / ("%s.json" % target)
+    try:
+        _write_private(target_json, json.dumps(doc, indent=2) + "\n")
+        if carry_token:
+            _write_private(config_files(target_json, target)[1], token_text)
+    except OSError as exc:
+        return "the throwaway config %s was not written: %s" % (target_json, exc)
+    return ""
+
+
 def config_files(path: pathlib.Path, name: str) -> tuple[pathlib.Path, ...]:
     """Every file a throwaway config leaves beside `path`: the config, its token, and the `.bak` copy the CLI writes on each save. The copy carries the same E2E key, repo credentials and ssh keys as the config, and a teardown that skipped it left one per run in ~/.config/rediacc (found 2026-10-30, 26 of them)."""
     return (path, path.with_name("api-token-%s.json" % name), path.with_name("%s.json.bak" % name))
@@ -937,6 +1016,7 @@ __all__ = [
     "runtime_stamp_path",
     "runtime_view_script",
     "runtime_view_verdict",
+    "stale_findings",
     "stamp_is_current",
     "upgrade_hint",
 ]

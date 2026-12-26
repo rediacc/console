@@ -43,6 +43,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { globSync } from 'glob';
+import { controlRecorder, runControls } from '../lib/controls.js';
 import { printTruncated } from '../lib/findings-report.js';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -106,15 +107,7 @@ function findOffenders(strings: readonly string[]): string[] {
 }
 
 function selftest(): number {
-  let failures = 0;
-  const check = (name: string, ok: boolean) => {
-    if (ok) {
-      console.log(`ok   control: ${name}`);
-    } else {
-      console.log(`FAIL control: ${name}`);
-      failures++;
-    }
-  };
+  const { cases, check } = controlRecorder();
 
   check(
     'a file:line baseline entry is detected',
@@ -155,7 +148,7 @@ function selftest(): number {
     })()
   );
 
-  return failures;
+  return runControls(cases);
 }
 
 function main(): number {
@@ -178,6 +171,7 @@ function main(): number {
       {
         cwd: REPO_ROOT,
         encoding: 'utf8',
+        maxBuffer: 256 * 1024 * 1024,
       }
     )
       .split('\n')

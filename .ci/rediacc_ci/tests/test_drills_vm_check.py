@@ -5,7 +5,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import fcntl
+import hashlib
 import importlib.util
 import io
 import json
@@ -20,20 +22,21 @@ import sys
 import tempfile
 import threading
 import time
+import types
 import uuid
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
-from rediacc_ci import paths, well_known
-from rediacc_ci.core import prepare_lock, run_verbs
+from rediacc_ci import paths, runtmp, well_known
+from rediacc_ci.core import ops_fleet, prepare_lock, run_verbs
 from rediacc_ci.drills import vm_check
 from rediacc_ci.proof import vm_tier as receipt_mod
-from rediacc_ci.well_known import DATASTORE_PATH
+from rediacc_ci.well_known import ACCOUNT_DEFAULT_ORIGIN, DATASTORE_PATH
 
 if TYPE_CHECKING:
-    import types
+    from collections.abc import Callable
 
 TREE = "a" * 40
 HEAD = "e" * 40
@@ -96,6 +99,8 @@ def drill_passed(name: str, count: int = 12) -> tuple[int, str]:
 TOKEN = "tok-PLANTED-7f3a9c2e1b5d4a60"
 NET = "192.168.111"
 # The CLI's redirect pattern (packages/cli/src/utils/repo-context-guard.ts FILE_WRITE_PATTERNS).
+# The V1.3 rows whose raw read is their point (the session reaches its own daemon); `renet compose -- ps` is matched by suffix, after the `cd <mount> &&`.
+RAW_READS = frozenset({"docker ps"})
 FILE_WRITE = re.compile(r"\b(cat|echo|printf|base64)\b[^|;&]*>>?\s*(?!/dev/null\b)(?!&)\S")
 BRIDGE = NET + ".1"
 WORKER = NET + ".11"
@@ -105,7 +110,7 @@ HOST_ADDR = NET + ".254"
 GATEWAY = "http://%s:48123" % HOST_ADDR
 TOKEN_REQUIRED = (
     "Subscription token required. Either set REDIACC_SUBSCRIPTION_TOKEN env var, "
-    "or run `rdc subscription login` in your terminal."
+    "or run `rdc auth login` in your terminal."
 )
 PARENT = "vmcheck-base"
 # 2026-10-14T18:00:00Z
@@ -142,6 +147,18 @@ MUTANTS = {
     "write-guard-not-passed": (
         "            self._positive(ref, desc, command, WRITE_ROW_ENV)\n",
         "            self._positive(ref, desc, command)\n",
+    ),
+    "raw-read-not-passed": (
+        '        self._positive(ref, "docker ps", "docker ps", lib.raw_read_env("docker ps"))\n',
+        '        self._positive(ref, "docker ps", "docker ps")\n',
+    ),
+    "raw-read-compose-not-passed": (
+        '            self._positive(ref, "renet compose -- ps", compose_ps, lib.raw_read_env(compose_ps))\n',
+        '            self._positive(ref, "renet compose -- ps", compose_ps)\n',
+    ),
+    "refusal-on-stderr-only": (
+        "        refused = refusal_line(res.err) or refusal_line(res.out)\n",
+        "        refused = refusal_line(res.err)\n",
     ),
     "evidence-stdout-first": (
         '                evidence or (remote_evidence(res) if res is not None and not ok else "")\n',
@@ -200,6 +217,11 @@ MUTANTS = {
 }
 
 
+def strip_config(args: list[str]) -> list[str]:
+    """`args` without a leading `--config <name>`, as the CLI reads the verb after it."""
+    return args[2:] if args[:1] == ["--config"] and len(args) > 1 else list(args)
+
+
 class World(vm_check.Host):
     """An in-memory fleet answering every command the check issues."""
 
@@ -209,7 +231,7 @@ class World(vm_check.Host):
         self.running = list(over.pop("running", (BRIDGE, WORKER)))
         self.kvm = over.pop("kvm", True)
         # (free bytes, reclaimable VM-disk bytes) of the VM disk directory; a roomy host unless a test plants less.
-        self.disk = over.pop("disk", (10**15, 0))
+        self.disk = over.pop("disk", (10**15, {}))
         self.built = over.pop("built", PTR)
         self.modified = over.pop("modified", False)
         self.rebuild_fixes = over.pop("rebuild_fixes", True)
@@ -224,6 +246,11 @@ class World(vm_check.Host):
         self.dev_list_err = over.pop("dev_list_err", "")
         self.os_release = over.pop("os_release", "ubuntu 24.04")
         self.stored_ok = over.pop("stored_ok", False)
+        # /proc/mounts as the host reads it: /tmp on the root disk unless a test mounts a tmpfs there; `mounts_error` makes the read fail.
+        self.mounts = over.pop("mounts", "/dev/sda1 / ext4 rw 0 0\n")
+        self.mounts_error = over.pop("mounts_error", "")
+        # The account server the default config names; the dev gateway unless a test plants a production origin.
+        self.stored_server = over.pop("stored_server", "http://localhost:%s" % GATEWAY_PORT)
         self.repos: dict[str, str] = {g: "guid-" + g for g in over.pop("grands", (PARENT,))}
         # The worker's renet lists the grands; an `extra_repos` entry is a config entry only (the P5 sweep's input), and a leftover on the worker is planted with `worker_extra`.
         self.worker_grands = set(self.repos)
@@ -236,6 +263,8 @@ class World(vm_check.Host):
                 else "guid-" + name.replace(":", "-")
             )
         self.ro_breach = over.pop("ro_breach", False)
+        # What A's session finds at B's mount path: "absent" (nothing there), "stub" (the detached mount's stub directory, mode 000, no mountpoint), "restricted" (B's real mount, visible with a restrictive mode: `ls` refuses with the stub's exact line, and `mountpoint` says it is one) or "denied-elsewhere" (`ls` fails with `Permission denied` on another path, not B's mount).
+        self.b_mount = over.pop("b_mount", "absent")
         self.purge_rc = over.pop("purge_rc", 0)
         self.purge_out = over.pop("purge_out", "PURGED\n")
         self.purges: list[str] = []
@@ -260,6 +289,8 @@ class World(vm_check.Host):
         self.sftp_refusal = over.pop("sftp_refusal", None)
         # The live ops VM image: the CLI's file-write guard refuses `echo x > f` through `term connect` unless REDIACC_SKIP_FILE_WRITE_GUARD=1 (False: a CLI that no longer honours the variable), vi is absent, and the grand holds no compose file.
         self.write_guard_honours_skip = over.pop("write_guard_honours_skip", True)
+        # The CLI's dedicated-wrapper guard (agent-guard.ts assertNotDedicatedWrapper, since c8fa5cbacc) refuses V1.3's `docker ps` and `renet compose -- ps` in an agent session, on stdout as the live run vmc-12071538-d68932 saw it, unless REDIACC_DRILL_RAW_READ names the command by its sha256 (False: a CLI that no longer honours the marker).
+        self.dedicated_guard_honours_marker = over.pop("dedicated_guard_honours_marker", True)
         self.vi = over.pop("vi", False)
         # The vi probe's exit when vi is absent: 1 is `command -v` saying so, anything else a probe that failed.
         self.vi_probe_rc = over.pop("vi_probe_rc", 1)
@@ -314,13 +345,25 @@ class World(vm_check.Host):
         self.external: dict[str, tuple[int, str]] = dict(over.pop("external", {}))
         self.e2e_resets = over.pop("e2e_resets", False)
         self.bash_cmds: list[str] = []
+        # A side effect of an external leg's `bash -c` command before it is answered (it may write the account-server pid file, or raise as a signal would).
+        self.on_bash: Any = over.pop("on_bash", None)
+        # The processes T may stop (`Host.process_cwd`, `Host.stop_process_group`): a pid's working directory, every group stop asked for, and the reason a stop fails ("" stops it).
+        self.proc_cwds: dict[int, str] = dict(over.pop("proc_cwds", {}))
+        self.stopped_groups: list[int] = []
+        self.stop_refusal: str = over.pop("stop_refusal", "")
         # The worker's own inventory (P3's leftover check): renet lists the grands the config holds, each with an active daemon, plus `worker_extra` repositories (renet's `list repositories --json` shape) and `worker_units` ({network id: ACTIVE state}) an earlier run left; `inventory_rc` fails the probe.
         self.worker_extra: list[dict[str, Any]] = list(over.pop("worker_extra", ()))
         self.worker_units: dict[int, str] = dict(over.pop("worker_units", {}))
         self.inventory_rc = over.pop("inventory_rc", 0)
         self.inventory_probes = 0
         # Root disk bytes by VM ip for `PROBE_ROOT_DISK` (absent: 100 GiB; None: the probe fails).
-        self.disks: dict[str, int | None] = dict(over.pop("disks", {}))
+        self.disks: dict[str, int | str | None] = dict(over.pop("disks", {}))
+        # The disks a recreated fleet has after `ops down` + `ops up` (None: the recipe's VM_DSK does not reach them, so they stay as they were).
+        self.disks_after_down: dict[str, int | None] | None = over.pop("disks_after_down", None)
+        # The renewalUrl of the grand's installed licence as `PROBE_LICENSE_SCAN` reports it (None: a licence naming none), and that probe's rc (non-zero: unreadable).
+        self.grand_renewal_url: str | None = over.pop("grand_renewal_url", None)
+        self.license_scan_rc = over.pop("license_scan_rc", 0)
+        self.license_scans = 0
         assert not over, over
         self.store = root / "remote-store"
         self.mnt = root / "mnt"
@@ -347,6 +390,14 @@ class World(vm_check.Host):
     def drive_root(self) -> str:
         return str(self.mnt)
 
+    def stored_account_server(self, _environ: Any) -> str:
+        return self.stored_server
+
+    def proc_mounts(self) -> str:
+        if self.mounts_error:
+            raise OSError(self.mounts_error)
+        return self.mounts
+
     def vm_net_address(self, net_base: str) -> str | None:
         assert net_base == NET
         return self.vm_net_addr
@@ -361,7 +412,7 @@ class World(vm_check.Host):
     def sleep(self, seconds: float) -> None:
         self.mono += seconds
 
-    def disk_space(self, _disk_dir: str) -> tuple[int, int]:
+    def disk_space(self, _disk_dir: str) -> tuple[int, dict[int, int]]:
         return self.disk
 
     def kill_suites(self) -> None:
@@ -420,13 +471,20 @@ class World(vm_check.Host):
                 return vm_check.Result(0, HASH + "\n")
             if argv[-1] == vm_check.PROBE_OS_RELEASE:
                 return vm_check.Result(0, self.os_release + "\n")
+            if "repository license-status --all-datastores" in argv[-1]:
+                self.purges.append(argv[-1])
+                return vm_check.Result(self.purge_rc, self.purge_out)
             if argv[-1] == vm_check.PROBE_ROOT_DISK:
                 size = self.disks.get(argv[-2].rsplit("@", 1)[-1], 100 * vm_check.GIB)
                 if size is None:
                     return vm_check.Result(255, "", "ssh: connect to host: No route to host")
+                if isinstance(size, str):
+                    return vm_check.Result(0, size + "\n")
                 return vm_check.Result(0, "%d\n" % size)
             if argv[-1] == "sudo sh -c %s" % shlex.quote(vm_check.inventory_script()):
                 return self._inventory()
+            if argv[-1] == vm_check.PROBE_LICENSE_SCAN:
+                return self._license_scan()
             if argv[-1].startswith("sudo install -d -o root -g root -m 755 "):
                 path = shlex.split(argv[-1])[-1]
                 guid, rel = path[len(vm_check.MOUNTS) + 1 :].split("/", 1)
@@ -470,6 +528,7 @@ class World(vm_check.Host):
 
     def _rdc(self, args: list[str], env: dict[str, str]) -> vm_check.Result:
         ok = vm_check.Result(0)
+        args = strip_config(args)
         head = tuple(args[:2])
         if args == ["--version"]:
             if self.rebuild_fixes:
@@ -495,6 +554,8 @@ class World(vm_check.Host):
             return ok
         if head == ("ops", "down"):
             self.running = []
+            if self.disks_after_down is not None:
+                self.disks = dict(self.disks_after_down)
             return ok
         if head == ("machine", "list"):
             if self.dev_list_err and self.config_of(env) == "dev":
@@ -516,7 +577,7 @@ class World(vm_check.Host):
             self.datastore = True
             self.list_refusal = ""
             return ok
-        if head == ("subscription", "status"):
+        if head == ("plan", "status"):
             if self._undecryptable(env):
                 return vm_check.Result(1, "", "Decryption failed")
             if self.stored_ok or (self._minted(env) and not self.minted_check_err):
@@ -622,9 +683,10 @@ class World(vm_check.Host):
             return ok
         if head == ("term", "connect"):
             if ":" not in args[2]:
-                # A machine-level shell: only the licence purge goes there.
-                self.purges.append(args[4])
-                return vm_check.Result(self.purge_rc, self.purge_out)
+                # What the CLI answers an agent session without REDIACC_ALLOW_GRAND_REPO: the purge of an ops VM goes over ssh (purge_on_worker).
+                return vm_check.Result(
+                    2, "", 'Direct "renet repository" is not allowed in agent mode.\n'
+                )
             return self._shell(args[2], args[4], env)
         if args[:3] == ["repo", "sync", "upload"] and "--remote-file" in args:
             local = pathlib.Path(args[args.index("--local") + 1])
@@ -668,8 +730,19 @@ class World(vm_check.Host):
             return vm_check.Result(0, "%s%s/mnt/rediacc/mounts/x\n" % (vm_check.URI_PREFIX, alias))
         return ok
 
+    def process_cwd(self, pid: int) -> str | None:
+        return self.proc_cwds.get(pid)
+
+    def stop_process_group(self, pid: int) -> str:
+        self.stopped_groups.append(pid)
+        if not self.stop_refusal:
+            self.proc_cwds.pop(pid, None)
+        return self.stop_refusal
+
     def _bash(self, command: str) -> vm_check.Result:
         self.bash_cmds.append(command)
+        if self.on_bash is not None:
+            self.on_bash(command)
         for key, (rc, out) in self.external.items():
             if key in command:
                 return vm_check.Result(rc, out, "", 1000)
@@ -707,6 +780,21 @@ class World(vm_check.Host):
             ]
         )
         return vm_check.Result(0, out + "\n")
+
+    def _license_scan(self) -> vm_check.Result:
+        """renet's `repository license-scan --output json`: a log line on stdout, then one entry per repository, the grand's carrying `grand_renewal_url`."""
+        self.license_scans += 1
+        if self.license_scan_rc:
+            return vm_check.Result(self.license_scan_rc, "", "sudo: a password is required")
+        entries = []
+        for name, guid in sorted(self.repos.items()):
+            entry: dict[str, Any] = {"repositoryGuid": guid, "requestedSizeGb": 2}
+            if name == PARENT and self.grand_renewal_url:
+                entry["currentRenewalUrl"] = self.grand_renewal_url
+            entries.append(entry)
+        return vm_check.Result(
+            0, 'time="x" level=info msg="Licensed to: vm-check"\n' + json.dumps(entries) + "\n"
+        )
 
     def _repo_data(self) -> list[dict[str, str]]:
         return [
@@ -770,6 +858,18 @@ class World(vm_check.Host):
     def _shell(self, ref: str, command: str, env: dict[str, str]) -> vm_check.Result:
         tag = ref.split(":", 1)[1]
         mine = self.guid(tag)
+        if command in RAW_READS or command.endswith("renet compose -- ps"):
+            named = (
+                env.get(vm_check.lib.DRILL_RAW_READ) == hashlib.sha256(command.encode()).hexdigest()
+            )
+            if not (named and self.dedicated_guard_honours_marker):
+                program = "renet" if "renet" in command else "docker"
+                return vm_check.Result(
+                    2,
+                    'Agents cannot run "%s" this way: the command only wraps a read that has a dedicated rdc command.\n\nRun this instead:\n  rdc machine status --containers\n'
+                    % program,
+                    "\u2192 Preparing CLI development build\n",
+                )
         skip = env.get(vm_check.SKIP_FILE_WRITE_GUARD) == "1" and self.write_guard_honours_skip
         if FILE_WRITE.search(command) and not skip:
             return vm_check.Result(
@@ -781,6 +881,28 @@ class World(vm_check.Host):
         foreign = [g for n, g in self.repos.items() if g != mine and g in command]
         if command.startswith(("chmod 0777", "touch -m")) and foreign and not self.ro_breach:
             return vm_check.Result(1, "", "chmod: changing permissions: Read-only file system")
+        if command.startswith("ls -A ") and foreign:
+            if self.ro_breach:
+                return vm_check.Result(0, ".rediacc.json\n")
+            path = shlex.split(command)[-1]
+            if self.b_mount in ("stub", "restricted"):
+                return vm_check.Result(
+                    2, "", "ls: cannot open directory '%s': Permission denied" % path
+                )
+            if self.b_mount == "denied-elsewhere":
+                return vm_check.Result(
+                    2, "", "ls: cannot open directory '/srv/other': Permission denied"
+                )
+            return vm_check.Result(
+                2, "", "ls: cannot access '%s': No such file or directory" % path
+            )
+        if command.startswith("mountpoint ") and foreign:
+            path = shlex.split(command)[-1]
+            if self.ro_breach or self.b_mount == "restricted":
+                return vm_check.Result(0, "%s is a mountpoint\n" % path)
+            if self.b_mount in ("stub", "denied-elsewhere"):
+                return vm_check.Result(1, "%s is not a mountpoint\n" % path)
+            return vm_check.Result(32, "", "mountpoint: %s: No such file or directory" % path)
         written = re.fullmatch(r"echo vmc > (\S+)", command)
         if written:
             self.written.add(written.group(1))
@@ -862,6 +984,10 @@ class World(vm_check.Host):
     # ------------------------------------------------------------------ views
 
     def rdc_calls(self) -> list[list[str]]:
+        """Every `./rdc.sh` argv with a leading `--config <name>` removed, so an absence check (`c[:2] == ["ops", "up"]`) still sees a configured call; `raw_rdc_calls` keeps it."""
+        return [strip_config(c) for c in self.raw_rdc_calls()]
+
+    def raw_rdc_calls(self) -> list[list[str]]:
         return [c[1:] for c in self.calls if c[0] == self.rdc_path]
 
     def suite_calls(self) -> list[tuple[list[str], dict[str, str]]]:
@@ -909,6 +1035,8 @@ class FakeAccount:
         self.healthy_after_restart = healthy_after_restart
         self.restarts: list[pathlib.Path] = []
         self.detached = 0
+        # How often the run left the gateway to the drill's teardown (`own`), in a proof tree outside the proof cycle.
+        self.owned = 0
 
     def gateway_healthy(self) -> bool:
         return self.healthy
@@ -928,6 +1056,9 @@ class FakeAccount:
 
     def detach(self) -> None:
         self.detached += 1
+
+    def own(self) -> None:
+        self.owned += 1
 
     def mint(self, password: str) -> str:
         assert len(password) >= 24
@@ -956,6 +1087,16 @@ def _tmp_workdirs(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.delenv("DRILL_KEEP_WORK", raising=False)
 
 
+# The real settings reader, kept before the fixture below replaces it in every case.
+REAL_VM_LEGS_MODE = vm_check.vm_legs_mode
+
+
+@pytest.fixture(autouse=True)
+def _vm_legs_local(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every case drives `main` under `vm_legs=local`, so an external leg of a touched area runs on the fake fleet: these cases test the legs themselves. The fixture roots carry no agent/plans/QUEUE.md, so the real reader would answer the default `github` and defer every leg. The `vm_legs` cases below set their own mode, and `test_vm_legs_mode_reads_the_queue_settings` drives the real reader."""
+    monkeypatch.setattr(vm_check, "vm_legs_mode", lambda _root: (receipt_mod.VM_LEGS_LOCAL, []))
+
+
 def run_check(
     tmp_path: pathlib.Path,
     world: World,
@@ -966,12 +1107,15 @@ def run_check(
     modified: bool | None = False,
     digest: str | None = ADIGEST,
     inputs: str | None = DIGEST,
+    **extra: Any,
 ) -> tuple[int, str, dict[str, Any]]:
     out = io.StringIO()
     environ = {
         "HOME": str(tmp_path / "home"),
         "PATH": os.environ.get("PATH", ""),
         "VM_NET_BASE": NET,
+        # The account-server pid file an external leg writes (`vm_check.LEG_SERVER_PID_FILE`) lives here, never in the host's /tmp.
+        "RUNNER_TEMP": str(tmp_path / "runner-temp"),
         **(env or {}),
     }
     rc = m.main(
@@ -989,6 +1133,7 @@ def run_check(
         account_digest_fn=lambda _root: digest,
         u1_fn=stub_u1,
         extra_fns=STUB_EXTRA,
+        **extra,
     )
     latest = world.root / receipt_mod.CACHE_DIR / receipt_mod.LATEST
     receipt = json.loads(latest.read_text()) if latest.exists() else {}
@@ -1088,7 +1233,7 @@ def scenario_a_non_ops_worker_never_gets_a_grand_created(
 def scenario_minted_token_runs_under_the_dev_config(
     m: types.ModuleType, tmp_path: pathlib.Path
 ) -> None:
-    """The 05:4xZ failure, rebuilt: a token minted on the dev gateway is checked under the default config, whose E2E key is production's, and `subscription status` fails "Decryption failed"."""
+    """The 05:4xZ failure, rebuilt: a token minted on the dev gateway is checked under the default config, whose E2E key is production's, and `plan status` fails "Decryption failed"."""
     world = make_world(tmp_path)
     rc, out, receipt = run_check(tmp_path, world, m=m)
     assert rc == vm_check.EXIT_VERIFIED, out
@@ -1226,6 +1371,40 @@ def scenario_sftp_failure_status_on_b_is_a_refusal(
     assert [r["verdict"] for r in refused] == ["ok", "ok"], refused
 
 
+def scenario_only_raw_read_rows_name_themselves(
+    m: types.ModuleType, tmp_path: pathlib.Path
+) -> None:
+    """vmc-12071538-d68932 (2026-12-07): V1.3's `docker ps` and `renet compose -- ps` were refused by the CLI's dedicated-wrapper guard. Each row's child alone carries REDIACC_DRILL_RAW_READ, naming its own command."""
+    world = make_world(tmp_path)
+    rc, out, receipt = run_check(tmp_path, world, m=m)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    carried = []
+    for args, env in _rdc_envs(world):
+        marker = env.get(vm_check.lib.DRILL_RAW_READ)
+        if marker is None:
+            continue
+        assert args[:2] == ["term", "connect"], args
+        assert marker == hashlib.sha256(args[4].encode()).hexdigest(), args
+        carried.append(args[4])
+    assert carried[:1] == ["docker ps"], carried
+    assert len(carried) == 2, carried
+    assert carried[1].endswith("renet compose -- ps"), carried
+    for desc in ("docker ps", "renet compose -- ps"):
+        assert [r["verdict"] for r in _rows(receipt, "V1.3") if r["desc"] == "A: " + desc] == ["ok"]
+
+
+def scenario_an_unhonoured_raw_read_marker_is_agent_policy_refused(
+    m: types.ModuleType, tmp_path: pathlib.Path
+) -> None:
+    """The CLI writes its refusal on stdout in an agent session; vmc-12071538-d68932 read it as a plain FAILED step because only stderr was searched."""
+    world = make_world(tmp_path, dedicated_guard_honours_marker=False)
+    rc, out, receipt = run_check(tmp_path, world, m=m)
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert receipt["reason"]["class"] == "agent-policy-refused", receipt["reason"]
+    assert 'Agents cannot run "docker"' in receipt["reason"]["detail"], receipt["reason"]
+    assert world.forks_left() == []
+
+
 def scenario_an_unhonoured_write_override_is_agent_policy_refused(
     m: types.ModuleType, tmp_path: pathlib.Path
 ) -> None:
@@ -1301,9 +1480,9 @@ def scenario_a_skipped_drill_is_not_verified(m: types.ModuleType, tmp_path: path
     assert receipt["reason"]["class"] == "account-drill-skipped", receipt["reason"]
     assert "A2.1 drill universe" in receipt["reason"]["detail"], receipt["reason"]
     assert receipt["phases"]["account"]["ran"] is False
-    # All three drills ran before the run stopped, and no renet step followed.
+    # All three drills ran, and the renet steps still followed (KEEP GOING: they need no drill).
     assert len(world.drill_calls()) == 3, world.drill_calls()
-    assert not [c for c in world.rdc_calls() if c[:2] == ["repo", "fork"]]
+    assert [c for c in world.rdc_calls() if c[:2] == ["repo", "fork"]]
 
 
 def write_gateway_record(root: pathlib.Path, account: str, started: str = GATEWAY_STARTED) -> None:
@@ -1410,6 +1589,9 @@ SCENARIOS = {
     "reuse-stale-gateway": scenario_a_gateway_older_than_the_account_worktree_is_restarted,
     "drill-env-leaks-token": scenario_no_drill_or_suite_env_carries_a_credential,
     "skip-write-guard-globally": scenario_only_write_rows_skip_the_file_write_guard,
+    "raw-read-not-passed": scenario_only_raw_read_rows_name_themselves,
+    "raw-read-compose-not-passed": scenario_only_raw_read_rows_name_themselves,
+    "refusal-on-stderr-only": scenario_an_unhonoured_raw_read_marker_is_agent_policy_refused,
     "write-guard-not-passed": scenario_only_write_rows_skip_the_file_write_guard,
     "evidence-stdout-first": scenario_remote_stderr_reaches_the_evidence,
     "no-compose-upload": scenario_compose_file_is_uploaded_into_fork_a_only,
@@ -1500,7 +1682,7 @@ def test_a_clean_run_is_verified_and_its_receipt_admits_the_tree(tmp_path: pathl
         assert receipt_mod.admit(world.root, TREE, DIGEST, sides).ok, sides
     ids = _ids(receipt)
     assert {"P0", "P1", "P2", "P3", "P4", *A_STEPS, *V_STEPS, "T"} <= set(ids)
-    # Run order: A0 after P1 and before P4; A2 runs beside the A1 worker and its rows come first; A1's rows are recorded at the join, after A2 and before P5 (the suites themselves run beside P0-P3 and A2).
+    # Run order: A0 after P1 and before P4; A2 and the renet phase run beside the A1 worker and their rows come first; A1's rows are recorded at the join, the battery's last step (the suites themselves run beside P0-P3, A2 and the renet phase).
     order = [
         ids.index(s)
         for s in (
@@ -1512,11 +1694,12 @@ def test_a_clean_run_is_verified_and_its_receipt_admits_the_tree(tmp_path: pathl
             "P3",
             "A2.1",
             "A2.3",
+            "P5",
+            "U1",
             "A1.1",
             "A1.2",
             "A1.3",
             "A1.4",
-            "P5",
         )
     ]
     assert order == sorted(order), ids
@@ -1862,10 +2045,11 @@ def test_shell_refused_needs_the_target_path_for_a_not_visible_answer() -> None:
 
 
 def test_sftp_denial_is_linear_on_a_long_server_line() -> None:
+    # CPU time, not wall clock: at load 48 (a fleet run beside the suite, 2026-12-03) the wall-clock bound flaked while the regex itself took milliseconds.
     line = "Couldn't x " * 4000 + 'on "/p" '
-    started = time.monotonic()
+    started = time.process_time()
     assert not vm_check.sftp_refused(line)
-    assert time.monotonic() - started < 2.0
+    assert time.process_time() - started < 2.0
 
 
 def test_a_valid_stored_token_mints_nothing_and_keeps_the_default_config(
@@ -1885,6 +2069,24 @@ def test_a_valid_stored_token_mints_nothing_and_keeps_the_default_config(
     assert ["machine", "scan-keys", "vm11"] in world.rdc_calls()
 
 
+def test_a_valid_stored_production_token_takes_the_dev_config_path(
+    tmp_path: pathlib.Path,
+) -> None:
+    """A production token stored in the default config is no proof the dev gateway works: P4 mints and P2 registers the worker in the dev config."""
+    world = make_world(
+        tmp_path,
+        stored_ok=True,
+        stored_server=ACCOUNT_DEFAULT_ORIGIN,
+        machines=[{"name": "prod-1", "ip": PROD_IP}],
+    )
+    account = FakeAccount()
+    rc, out, _ = run_check(tmp_path, world, account=account)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert account.minted == 1
+    assert any(e.get("RDC_DEV") == "1" for e in world.envs)
+    assert "dev" in world.written_in
+
+
 def _rdc_envs(world: World) -> list[tuple[list[str], dict[str, str]]]:
     return [
         (c[1:], e) for c, e in zip(world.calls, world.envs, strict=True) if c[0] == world.rdc_path
@@ -1894,13 +2096,13 @@ def _rdc_envs(world: World) -> list[tuple[list[str], dict[str, str]]]:
 def test_a_minted_token_runs_every_later_cli_call_under_the_dev_config(
     tmp_path: pathlib.Path,
 ) -> None:
-    """2026-10-15T05:4xZ: the token minted on the dev gateway met the default config's production E2E key and `subscription status` failed "Decryption failed"."""
+    """2026-10-15T05:4xZ: the token minted on the dev gateway met the default config's production E2E key and `plan status` failed "Decryption failed"."""
     world = make_world(tmp_path)
     default_machines = [dict(m) for m in world.machines]
     rc, out, _ = run_check(tmp_path, world)
     assert rc == vm_check.EXIT_VERIFIED, out
     calls = _rdc_envs(world)
-    first_status = next(i for i, (a, _e) in enumerate(calls) if a[:2] == ["subscription", "status"])
+    first_status = next(i for i, (a, _e) in enumerate(calls) if a[:2] == ["plan", "status"])
     # The stored-token probe reads the default config; everything after it reads the dev one.
     assert "RDC_DEV" not in calls[first_status][1]
     later = calls[first_status + 1 :]
@@ -1994,6 +2196,10 @@ def test_a_cold_fleet_is_started_with_the_image_and_brought_down(tmp_path: pathl
     assert receipt["fleet"]["mode"] == vm_check.COLD
     calls = world.rdc_calls()
     assert ["ops", "up", "--basic", "--os", "ubuntu-24.04"] in calls
+    # The fleet verbs name the dev config, never the production default an unflagged ./rdc.sh reads.
+    raw = world.raw_rdc_calls()
+    assert ops_fleet.ops_argv("up", "--basic", "--os", "ubuntu-24.04") in raw
+    assert raw[-1] == ops_fleet.ops_argv("down")
     assert calls[-1] == ["ops", "down"]
     assert world.running == []
 
@@ -2422,10 +2628,10 @@ def test_an_account_only_change_is_verified_with_the_account_phase_alone(
     scenario_account_only_runs_the_account_phase_and_no_renet_step(vm_check, tmp_path)
 
 
-def test_a_red_suite_ends_the_run_failed_at_the_join_and_t_still_tears_down(
+def test_a_red_suite_fails_the_run_and_the_renet_phase_still_runs(
     tmp_path: pathlib.Path,
 ) -> None:
-    """Case 4, restated for R3 and V3: the suites run beside P0-P3 and A2, so the fleet steps and the drills ran before the red result was read; the run ends FAILED at the join, with no P5 row, and T tears the forks down."""
+    """Case 4, restated for keep-going: the suites run beside P0-P3 and A2, and a red suite no longer ends the run at the join: the renet phase depends on no account step, so P5 and every renet step run and record their rows, the run still ends FAILED on the red suite, and T tears the forks down. CONTROL: with the old early return at the join, no P5 row exists and this test fails."""
     world = make_world(
         tmp_path, suites={"A1.1": (1, "running 412 tests\nFAIL src/licenses.test.ts\n3 failed\n")}
     )
@@ -2435,7 +2641,7 @@ def test_a_red_suite_ends_the_run_failed_at_the_join_and_t_still_tears_down(
     detail = receipt["reason"]["detail"]
     assert detail.startswith("A1.1: npm run check:ci-account-server (61 s)"), detail
     assert "rc=1: running 412 tests | FAIL src/licenses.test.ts | 3 failed" in detail, detail
-    # All four suites ran and are recorded in order; the fleet steps P0-P3 ran before the join; nothing after it ran.
+    # All four suites ran and are recorded in order, at the join after the renet phase.
     a1 = [r for r in receipt["steps"] if r["id"].startswith("A1")]
     assert [r["id"] for r in a1] == ["A1.1", "A1.2", "A1.3", "A1.4"]
     assert [r["verdict"] for r in a1] == ["FAIL", "ok", "ok", "ok"]
@@ -2443,7 +2649,12 @@ def test_a_red_suite_ends_the_run_failed_at_the_join_and_t_still_tears_down(
     assert {"P0", "P1", "P2", "P3"} <= set(ids)
     assert ids.index("P3") < ids.index("A2.1") < ids.index("A1.1")
     assert len(world.drill_calls()) == 3
-    assert "P5" not in ids
+    assert set(V_STEPS) <= set(ids), ids
+    assert all(r["verdict"] == "ok" for r in receipt["steps"] if r["id"] in V_STEPS)
+    assert receipt["phases"]["renet"]["ran"] is True
+    assert max(ids.index(s) for s in V_STEPS) < ids.index("A1.1"), ids
+    # The renet phase has already run when the join sees the red suite, so the notice names nothing still to run (this world has no external leg).
+    assert "the account phase has a finding; nothing else is planned on this run" in out, out
     assert "T" in ids
     assert world.forks_left() == []
     assert receipt["phases"]["account"]["ran"] is False
@@ -2492,7 +2703,7 @@ def test_a1_starts_before_p0_returns_and_is_still_running_when_it_does(
 def test_a2_runs_before_the_a1_join_and_a_failing_join_still_fails_the_battery(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """V3: A2 overlaps the A1 worker, so `a2_drills` is called while the thread is still unjoined. CONTROL: with a green A1 the order is a2 then join then P5; a red join ends the run FAILED even though A2 was green, and P5 never runs."""
+    """V3: A2 overlaps the A1 worker, so `a2_drills` is called while the thread is still unjoined. CONTROL: with a green A1 the order is a2 then join then P5; a red join ends the run FAILED even though A2 was green, and P5 still runs (it depends on no account step)."""
     events: list[str] = []
     real_join = vm_check.VmCheck.a1_join
     real_a2 = vm_check.VmCheck.a2_drills
@@ -2517,7 +2728,7 @@ def test_a2_runs_before_the_a1_join_and_a_failing_join_still_fails_the_battery(
     assert events == ["a2:thread_unjoined=True", "join"], events
     ids = _ids(receipt)
     assert {"A2.1", "A2.2", "A2.3", "A1.3"} <= set(ids)
-    assert "P5" not in ids
+    assert "P5" in ids
     assert receipt["phases"]["account"]["ran"] is False
 
 
@@ -2643,8 +2854,8 @@ def test_a_failed_license_assertion_is_failed_naming_the_drill(tmp_path: pathlib
     detail = receipt["reason"]["detail"]
     assert detail.startswith("A2.3: drill license"), detail
     assert "1 of 10 assertions failed" in detail, detail
-    # A red account phase stops before the renet steps.
-    assert not [i for i in _ids(receipt) if i in V_STEPS], _ids(receipt)
+    # A red account phase no longer stops the renet steps: they depend on none of it.
+    assert set(V_STEPS) <= set(_ids(receipt)), _ids(receipt)
     assert world.forks_left() == []
 
 
@@ -2660,9 +2871,12 @@ def test_a_drill_that_stops_in_its_preflight_is_account_drill_setup(
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
     assert receipt["reason"]["class"] == "account-drill-setup", receipt["reason"]
     assert "A2.2 drill transfer: rc=1 with no summary line" in receipt["reason"]["detail"]
-    # The license drill still ran after it; nothing was asserted against the renet side.
+    # The license drill still ran after it, the A1 rows were still recorded at the join (run vmc-12050505-46e357 lost them), and the renet side still ran: none of it depends on the transfer drill. CONTROL: with the drill's NotVerifiedError stopping the run, no A1 row and no fork exist.
     assert len(world.drill_calls()) == 3
-    assert not [c for c in world.rdc_calls() if c[:2] == ["repo", "fork"]]
+    assert [i for i in _ids(receipt) if i.startswith("A1")] == ["A1.1", "A1.2", "A1.3", "A1.4"]
+    assert [c for c in world.rdc_calls() if c[:2] == ["repo", "fork"]]
+    assert receipt["phases"]["renet"]["ran"] is True
+    assert receipt["status"] == receipt_mod.NOT_VERIFIED
 
 
 def test_a_skipped_drill_is_account_drill_skipped(tmp_path: pathlib.Path) -> None:
@@ -2697,6 +2911,47 @@ def test_with_no_record_the_gateway_is_started_recorded_and_left_running(
     assert read_gateway_record(world.root)["account"] == ADIGEST
     assert "no healthy dev gateway answers; starting it" in out, out
     assert "dev gateway: started on port %s, left running" % GATEWAY_PORT in out, out
+
+
+def test_in_a_proof_tree_outside_the_proof_cycle_the_started_gateway_stops_with_the_run(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Worklist #3439da4f: a gateway A0 started and detached in the proof tree outlived the run by a day and made the next proof cycle refuse its freeze. Outside the proof cycle a proof-tree run leaves it to the drill's teardown, which stops its process group. CONTROL: under the proof cycle (`PROOF_CYCLE_ENV`), which stops it when the cycle ends, it is detached for the cycle's next run."""
+    monkeypatch.setattr(vm_check, "is_proof_tree_at", lambda _root: True)
+    world = make_world(tmp_path)
+    account = FakeAccount(healthy=False)
+    rc, out, _receipt = run_check(tmp_path, world, account=account)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert (account.detached, account.owned) == (0, 1)
+    assert "is not the proof cycle's, so the gateway stops with the run" in out, out
+    assert "recorded and stopped with the run" in out, out
+    world = make_world(tmp_path)
+    account = FakeAccount(healthy=False)
+    rc, out, _receipt = run_check(
+        tmp_path, world, account=account, env={vm_check.PROOF_CYCLE_ENV: "1"}
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert (account.detached, account.owned) == (1, 0)
+
+
+def test_a_failed_gateway_start_in_a_proof_tree_is_left_to_the_teardown(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(vm_check, "is_proof_tree_at", lambda _root: True)
+    world = make_world(tmp_path)
+    account = FakeAccount(healthy=False, restart_error="exit 1")
+    rc, out, receipt = run_check(tmp_path, world, account=account)
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert receipt["reason"]["class"] == "account-gateway"
+    assert (account.detached, account.owned) == (0, 1)
+
+
+def test_the_drill_account_own_makes_the_teardown_stop_a_replacing_gateway() -> None:
+    """`own` clears `gateway_preexisted`, which would make `lib.Drill.teardown` detach the replacement instead of stopping it."""
+    drill = vm_check.lib.Drill("vmcheck", stdout=io.StringIO())
+    drill.gateway_preexisted = True
+    vm_check.DrillAccount(drill).own()
+    assert drill.gateway_preexisted is False
 
 
 def test_a_matching_record_reuses_the_gateway(tmp_path: pathlib.Path) -> None:
@@ -3201,6 +3456,87 @@ def test_a_grand_present_on_the_worker_is_never_forgotten(tmp_path: pathlib.Path
     assert _creates(world) == []
 
 
+FOREIGN_RENEWAL = "http://%s:4801/account/api/v1/licenses/renew" % HOST_ADDR
+
+
+def test_a_grand_licensed_by_another_gateway_is_replaced_before_any_fork(
+    tmp_path: pathlib.Path,
+) -> None:
+    """2026-12-21 (vmc-12212014-d97864): the grand held a licence from the main checkout's gateway, the run's forks one from the proof tree's, and renet refused every fork's up phase as bound to another organization."""
+    world = make_world(tmp_path, grand_renewal_url=FOREIGN_RENEWAL, uuid_forks=True)
+    old_guid = str(uuid.uuid5(uuid.NAMESPACE_OID, PARENT))
+    world.repos[PARENT] = old_guid
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    calls = world.rdc_calls()
+    delete = calls.index(["repo", "delete", PARENT, "-y"])
+    create = calls.index(["repo", "create", PARENT, "-m", vm_check.OPS_WORKER_NAME, "--size", "2G"])
+    first_fork = next(i for i, c in enumerate(calls) if c[:2] == ["repo", "fork"])
+    assert delete < create < first_fork, calls
+    assert any(old_guid in script for script in world.purges), world.purges
+    assert "holds a licence from http://%s:4801" % HOST_ADDR in out, out
+    rows = [r for r in receipt["steps"] if r["id"] == "P5"]
+    assert len(rows) == 1, rows
+    assert rows[0]["verdict"] == "ok", rows
+    assert "replaced the grand licensed by http://%s:4801" % HOST_ADDR in rows[0]["evidence"], rows
+
+
+@pytest.mark.parametrize(
+    "over",
+    [
+        {"grand_renewal_url": GATEWAY + "/account/api/v1/licenses/renew"},
+        {"grand_renewal_url": None},
+        {"grand_renewal_url": FOREIGN_RENEWAL, "license_scan_rc": 1},
+    ],
+    ids=["same-gateway", "no-renewal-url", "unreadable-scan"],
+)
+def test_a_grand_licensed_by_this_run_or_unread_is_kept(
+    tmp_path: pathlib.Path, over: dict[str, Any]
+) -> None:
+    world = make_world(tmp_path, **over)
+    rc, out, _receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert world.license_scans == 1
+    assert ["repo", "delete", PARENT, "-y"] not in world.rdc_calls()
+    assert _creates(world) == []
+    if over.get("license_scan_rc"):
+        assert "the grand's licence origin is unread" in out, out
+
+
+def test_a_foreign_licensed_grand_off_the_ops_network_is_the_operators(
+    tmp_path: pathlib.Path,
+) -> None:
+    world = make_world(
+        tmp_path, grand_renewal_url=FOREIGN_RENEWAL, machines=NON_OPS_MACHINES, stored_ok=True
+    )
+    world.stored_server = GATEWAY
+    rc, out, receipt = run_check(tmp_path, world, "--machine", "prod-1")
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert receipt["reason"]["class"] == "parent-grand-foreign-licence", receipt["reason"]
+    assert "./rdc.sh repo delete %s -y" % PARENT in receipt["reason"]["detail"]
+    assert ["repo", "delete", PARENT, "-y"] not in world.rdc_calls()
+
+
+def test_a_failed_delete_of_a_foreign_licensed_grand_is_not_verified(
+    tmp_path: pathlib.Path,
+) -> None:
+    world = make_world(tmp_path, grand_renewal_url=FOREIGN_RENEWAL, undeletable_suffix=PARENT)
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert receipt["reason"]["class"] == "parent-grand-foreign-licence", receipt["reason"]
+    assert "device busy" in receipt["reason"]["detail"]
+    assert _creates(world) == []
+
+
+def test_renewal_origin_and_scan_entries() -> None:
+    assert vm_check.renewal_origin("http://h:1/a/b") == "http://h:1"
+    assert vm_check.renewal_origin("not a url") == ""
+    assert vm_check.scan_entries('log\n[{"repositoryGuid": "g"}]\n') == [{"repositoryGuid": "g"}]
+    assert vm_check.scan_entries("no array") is None
+    assert vm_check.scan_entries("[1, 2]") is None
+    assert vm_check.scan_entries("[broken") is None
+
+
 def test_a_missing_grand_absent_from_config_is_created_without_a_forget(
     tmp_path: pathlib.Path,
 ) -> None:
@@ -3246,7 +3582,7 @@ def test_a_worker_without_a_datastore_is_set_up_then_the_grand_is_created(
     assert rc == vm_check.EXIT_VERIFIED, out
     worker = vm_check.OPS_WORKER_NAME
     setups = [c for c in world.rdc_calls() if c[:2] == ["machine", "setup"]]
-    assert setups == [["machine", "setup", worker]], setups
+    assert setups == [["machine", "setup", worker, "--yes"]], setups
     assert len(_creates(world)) == 2
     assert PARENT in world.repos
 
@@ -3260,7 +3596,7 @@ def test_a_stale_config_entry_on_a_worker_without_a_datastore_is_forgotten_set_u
     assert rc == vm_check.EXIT_VERIFIED, out
     assert len(_forgets(world)) == 1
     setups = [c for c in world.rdc_calls() if c[:2] == ["machine", "setup"]]
-    assert setups == [["machine", "setup", vm_check.OPS_WORKER_NAME]], setups
+    assert setups == [["machine", "setup", vm_check.OPS_WORKER_NAME, "--yes"]], setups
     assert PARENT in world.repos
 
 
@@ -3367,7 +3703,13 @@ def _subscription(**over: Any) -> dict[str, Any]:
         "expiresAt": None,
         "repoLicenseIssuances": {"used": 12, "limit": 2000},
         "maxActivations": 5,
-        "machineSlots": {"active": 1, "max": 5},
+        "machines": {
+            "covered": 25,
+            "counted": 1,
+            "newMachines": 2,
+            "newAtOnce": 25,
+            "allWait": False,
+        },
     }
     body.update(over)
     return body
@@ -3387,7 +3729,14 @@ def _subscription(**over: Any) -> dict[str, Any]:
         ({"expiresAt": "soon"}, "unreadable expiresAt"),
         ({"repoLicenseIssuances": {"used": 1960, "limit": 2000}}, "1960 of 2000"),
         ({"repoLicenseIssuances": None}, "no repoLicenseIssuances"),
-        ({"machineSlots": {"active": 5, "max": 5}}, "machine slots full (5 of 5)"),
+        (
+            {"machines": {"newMachines": 25, "newAtOnce": 25, "allWait": False}},
+            "no new machine fits (25 of 25)",
+        ),
+        (
+            {"machines": {"covered": 25, "counted": 26, "allWait": True}},
+            "new work waits on all machines",
+        ),
     ],
 )
 def test_subscription_reuse_refusal(over: dict[str, Any], why: str) -> None:
@@ -3979,7 +4328,7 @@ def test_a_fleet_that_cannot_be_brought_up_is_a_real_not_verified(
     leg = _leg(receipt, "multi-vm", "multi-machine-11")
     assert leg["status"] == "not-verified", leg
     assert "the fleet could not be brought up" in leg["detail"]
-    assert "./rdc.sh ops up rc=1" in leg["detail"]
+    assert "./rdc.sh --config dev ops up rc=1" in leg["detail"]
     assert "domain failed to start" in leg["detail"]
     assert world.bash_cmds == []
     assert receipt["phases"]["renet"]["ran"] is True
@@ -4047,27 +4396,114 @@ def test_a_failed_env_write_is_not_verified_and_the_suite_never_runs(
     assert len(world.bash_cmds) == 1
 
 
-def test_a_battery_failure_skips_the_external_legs(
+def test_a_battery_failure_still_runs_the_external_legs(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Keep-going: an external leg depends on no battery assertion (its fleet comes from P0-P4 and its own recipe), so a red V-step no longer skips it; the leg's own row is judged and the run stays FAILED on the V-step. CONTROL: with the old skip, no bash command runs and the leg is not-run."""
     world = make_world(tmp_path, running=TWO_WORKERS, ro_breach=True)
     rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
     assert rc == vm_check.EXIT_FAILED, out
-    assert world.bash_cmds == []
-    assert "external leg(s) not run: the base battery already failed" in out
-    assert _leg(receipt, "multi-vm", "multi-machine-11")["status"] == "not-run"
+    assert len(world.bash_cmds) == 2, world.bash_cmds
+    assert "the external legs still run" in out, out
+    assert _rows(receipt, "X.multi-machine-11")[0]["verdict"] == "ok"
+    assert _leg(receipt, "multi-vm", "multi-machine-11")["status"] == "ok"
+    assert receipt["status"] == receipt_mod.FAILED
+
+
+def test_one_run_records_every_independent_failure(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Tonight's chain in one run: a red account suite, a red V-step and a red external leg are three independent findings, and the receipt holds a FAIL row for each, with the reason naming the first and counting the rest. CONTROL: a run that stops at its first red records only A1.1."""
+    failing = e2e_output(reachable="passed", push_pull="failed")
+    world = make_world(
+        tmp_path,
+        running=TWO_WORKERS,
+        ro_breach=True,
+        suites={"A1.1": (1, "FAIL a.test.ts\n1 failed\n")},
+        external={"11-multi-machine": (1, failing)},
+    )
+
+    def trigger(self: vm_check.VmCheck) -> bool:
+        self.areas = frozenset({"multi-vm"})
+        self.trigger_info = {
+            "base": "origin/main",
+            "via": "test",
+            "hits": ["private/renet/x.go", "private/account/src/x.ts"],
+            "sides": ["account", "renet"],
+            "areas": ["multi-vm"],
+        }
+        return True
+
+    monkeypatch.setattr(vm_check.VmCheck, "_evaluate_trigger", trigger)
+    rc, out, receipt = run_check(tmp_path, world, "--changed")
+    assert rc == vm_check.EXIT_FAILED, out
+    failed = [r["id"] for r in receipt["steps"] if r["verdict"] == "FAIL"]
+    assert "A1.1" in failed, failed
+    assert any(i.startswith("V1.") for i in failed), failed
+    assert "X.multi-machine-11" in failed, failed
+    detail = receipt["reason"]["detail"]
+    assert "more failed:" in detail, detail
+    assert "X.multi-machine-11" in detail, detail
+
+
+def test_a_failed_v11_skips_only_the_steps_that_need_the_forks(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """V1.2-V1.7 and the extra drills that drag V1.1 in need the forks V1.1 failed to make, so each is a skip row naming V1.1; U1 and the extra drills that need only P5 still run. CONTROL: the old early return records no U1 row and no skip row."""
+
+    def red_forks(self: vm_check.VmCheck) -> bool:
+        return self.check("V1.1", "fork refused (planted)", False, evidence="planted")
+
+    monkeypatch.setattr(vm_check.VmCheck, "v1_1_forks", red_forks)
+    world = make_world(tmp_path)
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_FAILED, out
+    needs_forks = [
+        s for s in V_STEPS if s not in ("P5", "V1.1") and "V1.1" in vm_check.VmCheck._ONLY_DEPS[s]
+    ]
+    assert {"V1.2", "V1.7"} <= set(needs_forks), needs_forks
+    for step in needs_forks:
+        rows = _rows(receipt, step)
+        assert [r["verdict"] for r in rows] == ["skip"], (step, rows)
+        assert "needs V1.1, which failed" in rows[0]["desc"], rows
+    independent = [s for s in V_STEPS if s not in needs_forks and s not in ("P5", "V1.1")]
+    assert "U1" in independent
+    for step in independent:
+        assert [r["verdict"] for r in _rows(receipt, step)] == ["ok"], step
+    assert receipt["reason"]["detail"].startswith("V1.1: fork refused (planted)"), receipt
+
+
+def test_a_missing_parent_skips_its_dependents_and_runs_the_rest(tmp_path: pathlib.Path) -> None:
+    """P5 cannot judge (no grand on a non-ops worker): every step that needs P5 is a skip row naming it, U1 still runs, and the run stays NOT_VERIFIED parent-grand-missing. CONTROL: a run stopped by P5 records no U1 row."""
+    world = make_world(tmp_path, **NOT_VERIFIED_CASES["parent-grand-missing"])
+    rc, out, receipt = run_check(tmp_path, world, "--machine", "prod-1")
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert receipt["reason"]["class"] == "parent-grand-missing"
+    assert [r["verdict"] for r in _rows(receipt, "U1")] == ["ok"], _ids(receipt)
+    assert [r["verdict"] for r in _rows(receipt, "V1.1")] == ["skip"]
+    assert (
+        "needs P5, which could not judge (parent-grand-missing" in _rows(receipt, "V1.1")[0]["desc"]
+    )
 
 
 @pytest.mark.parametrize(
     ("up", "want"),
     [
-        ("./rdc.sh ops up --basic", ({}, ["ops", "up", "--basic"])),
-        ("./rdc.sh ops up", ({}, ["ops", "up"])),
+        ("./rdc.sh --config dev ops up --basic", ({}, ["--config", "dev", "ops", "up", "--basic"])),
+        ("./rdc.sh --config dev ops up", ({}, ["--config", "dev", "ops", "up"])),
         (
-            "VM_WORKERS='11 12' VM_CEPH_NODES='21 22 23' ./rdc.sh ops up",
-            ({"VM_WORKERS": "11 12", "VM_CEPH_NODES": "21 22 23"}, ["ops", "up"]),
+            "VM_WORKERS='11 12' VM_CEPH_NODES='21 22 23' ./rdc.sh --config dev ops up",
+            (
+                {"VM_WORKERS": "11 12", "VM_CEPH_NODES": "21 22 23"},
+                ["--config", "dev", "ops", "up"],
+            ),
         ),
-        ("./rdc.sh ops up --os ubuntu-24.04", ({}, ["ops", "up", "--os", "ubuntu-24.04"])),
+        (
+            "./rdc.sh --config dev ops up --os ubuntu-24.04",
+            ({}, ["--config", "dev", "ops", "up", "--os", "ubuntu-24.04"]),
+        ),
+        # A bare `./rdc.sh ops up` runs under the production default config (review c124eedc.2).
+        ("./rdc.sh ops up", None),
         ("./rdc.sh ops up --basic, then group B as ct-tests.yml does", None),
         ("private/renet/bin/renet ops up --force", None),
         ("./rdc.sh ops down", None),
@@ -4112,32 +4548,80 @@ def _sized_two_workers(monkeypatch: pytest.MonkeyPatch, up: str) -> None:
     monkeypatch.setitem(vm_check.trigger.MAP.fleets, "two-workers", fleet)
 
 
+def _lifecycle(world: World) -> list[list[str]]:
+    return [c for c in world.rdc_calls() if c[:2] in (["ops", "up"], ["ops", "down"])]
+
+
 @pytest.mark.parametrize("size", [18 * vm_check.GIB, int(47.9 * vm_check.GIB)])
-def test_a_running_fleet_with_smaller_disks_than_its_vm_dsk_is_refused_with_the_commands(
+def test_a_running_fleet_with_smaller_disks_than_its_vm_dsk_is_recreated_once_and_runs_the_leg(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, size: int
 ) -> None:
-    """Fleet run 12: worker .11 had been created at the default size, the leg's recipe asks VM_DSK=48, and the reuse ran suite 31 into `insufficient disk space`. A running VM is left alone by `ops up`, and like P3's fleet-os-mismatch nothing tears a running fleet down, so the leg is NOT_VERIFIED naming `ops down` and the recipe."""
-    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh ops up")
-    world = make_world(tmp_path, running=TWO_WORKERS, disks={WORKER: size})
+    """Fleet run 12 ran suite 31 into `insufficient disk space` on a worker created at the default size, and a refusal left the fleet as it was, so the leg could never go green by itself. The ops VMs are development-only: vm:check recreates the fleet with the recipe's VM_DSK once, measures again and runs the leg."""
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
+    world = make_world(
+        tmp_path,
+        running=TWO_WORKERS,
+        disks={WORKER: size},
+        disks_after_down={WORKER: 48 * vm_check.GIB, NET + ".12": 48 * vm_check.GIB},
+    )
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert _leg(receipt, "multi-vm", "multi-machine-11")["status"] == "ok"
+    assert "recreating it" in out
+    assert "fleet two-workers recreated for its disks and brought up with" in out
+    assert [c[:2] for c in _lifecycle(world)] == [["ops", "down"], ["ops", "up"]]
+    # Measured before the recreate (both workers) and again after it (both).
+    assert sorted(_disk_probes(world)) == sorted([WORKER, NET + ".12"] * 2)
+
+
+def test_a_fleet_whose_disks_stay_short_after_the_recreate_is_refused_naming_every_size(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The recreate happens once: a recipe whose VM_DSK does not reach the disk ends NOT_VERIFIED naming each worker's measured size, the adequate one too (`.12` was not the short one)."""
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
+    world = make_world(
+        tmp_path,
+        running=TWO_WORKERS,
+        disks={WORKER: 18 * vm_check.GIB, NET + ".12": 60 * vm_check.GIB},
+    )
     rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
     assert receipt["reason"]["class"] == "area-not-verified"
     leg = _leg(receipt, "multi-vm", "multi-machine-11")
     assert leg["status"] == "not-verified", leg
     assert "fleet-disk-too-small" in leg["detail"]
-    assert "%s has %.1f GiB of VM_DSK=48" % (WORKER, size / vm_check.GIB) in leg["detail"]
-    assert NET + ".12 has" not in leg["detail"]
-    assert "`VM_DSK=48 ./rdc.sh ops down && VM_DSK=48 ./rdc.sh ops up`" in leg["detail"]
-    assert "never tears a running fleet down" in out
+    assert "was recreated once" in leg["detail"]
+    assert "VM_DSK=48 ./rdc.sh --config dev ops down" in out
+    assert "%s has 18.0 GiB of VM_DSK=48" % WORKER in leg["detail"]
+    assert NET + ".12 has 60.0 GiB, enough for VM_DSK=48" in leg["detail"]
     assert world.bash_cmds == []
-    assert not [c for c in world.rdc_calls() if c[:2] in (["ops", "up"], ["ops", "down"])]
-    assert sorted(_disk_probes(world)) == sorted([WORKER, NET + ".12"])
+    assert [c[:2] for c in _lifecycle(world)] == [["ops", "down"], ["ops", "up"]]
+
+
+def test_a_failed_ops_down_for_a_short_disk_names_its_failure(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
+    world = make_world(tmp_path, running=TWO_WORKERS, disks={WORKER: 18 * vm_check.GIB})
+    real = world._rdc
+
+    def failing(args: list[str], env: dict[str, str]) -> vm_check.Result:
+        if tuple(strip_config(args)[:2]) == ("ops", "down"):
+            return vm_check.Result(4, "", "virsh: domain busy")
+        return real(args, env)
+
+    monkeypatch.setattr(world, "_rdc", failing)
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    leg = _leg(receipt, "multi-vm", "multi-machine-11")
+    assert "ops down rc=4" in leg["detail"]
+    assert "domain busy" in leg["detail"]
 
 
 def test_a_running_fleet_whose_disks_meet_vm_dsk_is_reused(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh ops up")
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
     world = make_world(
         tmp_path,
         running=TWO_WORKERS,
@@ -4147,7 +4631,8 @@ def test_a_running_fleet_whose_disks_meet_vm_dsk_is_reused(
     assert rc == vm_check.EXIT_VERIFIED, out
     assert _leg(receipt, "multi-vm", "multi-machine-11")["status"] == "ok"
     assert "fleet two-workers reused" in out
-    assert not [c for c in world.rdc_calls() if c[:2] == ["ops", "up"]]
+    assert "recreating it" not in out
+    assert _lifecycle(world) == []
     # One probe per worker; the bridge is not a worker.
     assert sorted(_disk_probes(world)) == sorted([WORKER, NET + ".12"])
 
@@ -4159,7 +4644,7 @@ def test_a_superset_fleet_already_running_is_reused_when_its_disks_are_big_enoug
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Finding #162202f1: the 6-VM fleet left by the ceph legs runs every VM of a smaller fleet, so the leg runs on its own VMs and the extra VMs are left alone."""
-    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh ops up")
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
     disks = dict.fromkeys(SUPERSET, 48 * vm_check.GIB)
     world = make_world(tmp_path, running=SUPERSET, disks=disks)
     rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
@@ -4173,7 +4658,7 @@ def test_a_superset_fleet_missing_a_needed_vm_is_still_brought_up(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """CONTROL: running VMs that are not the ones the leg needs (.12 is missing) do not stand in for it, so the leg fails when `ops up` fails."""
-    _sized_two_workers(monkeypatch, "./rdc.sh ops up")
+    _sized_two_workers(monkeypatch, "./rdc.sh --config dev ops up")
     running = [BRIDGE, WORKER, NET + ".21", NET + ".22"]
     world = make_world(tmp_path, running=running, ops_up_rc=1)
     rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
@@ -4184,20 +4669,22 @@ def test_a_superset_fleet_missing_a_needed_vm_is_still_brought_up(
     assert world.bash_cmds == []
 
 
-def test_a_superset_fleet_with_a_small_disk_on_a_needed_vm_is_refused(
+def test_a_superset_fleet_with_a_small_disk_on_a_needed_vm_is_recreated(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """CONTROL: the ceph fleet's workers carry the default disk (19.5 GiB), below VM_DSK=48, so a superset reuse is refused as fleet-disk-too-small. Disk size, not the extra VMs, is what failed fleet run 17's worker legs."""
-    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh ops up")
+    """The ceph fleet's workers carry the default disk (19.5 GiB), below VM_DSK=48 (fleet run 17's worker legs): the fleet is recreated by the recipe, whose own VMs then run the leg."""
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
     disks = dict.fromkeys(SUPERSET, 48 * vm_check.GIB)
     disks[WORKER] = int(19.5 * vm_check.GIB)
-    world = make_world(tmp_path, running=SUPERSET, disks=disks)
-    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
-    assert rc == vm_check.EXIT_NOT_VERIFIED, out
-    leg = _leg(receipt, "multi-vm", "multi-machine-11")
-    assert "fleet-disk-too-small" in leg["detail"]
-    assert "%s has 19.5 GiB of VM_DSK=48" % WORKER in leg["detail"]
-    assert world.bash_cmds == []
+    world = make_world(
+        tmp_path,
+        running=SUPERSET,
+        disks=disks,
+        disks_after_down=dict.fromkeys(SUPERSET, 48 * vm_check.GIB),
+    )
+    rc, out, _receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert [c[:2] for c in _lifecycle(world)] == [["ops", "down"], ["ops", "up"]]
 
 
 def test_a_fleet_with_an_unrunnable_recipe_still_has_its_disks_probed(
@@ -4212,6 +4699,10 @@ def test_a_fleet_with_an_unrunnable_recipe_still_has_its_disks_probed(
     leg = _leg(receipt, "multi-vm", "multi-machine-11")
     assert "fleet-disk-too-small" in leg["detail"]
     assert "%s has 18.0 GiB of VM_DSK=48" % WORKER in leg["detail"]
+    assert NET + ".12 has 100.0 GiB, enough for VM_DSK=48" in leg["detail"]
+    assert "recreate fleet two-workers with" in leg["detail"]
+    # No runnable recipe: nothing to recreate it with, so vm:check runs no ops command.
+    assert _lifecycle(world) == []
     assert sorted(_disk_probes(world)) == sorted([WORKER, NET + ".12"])
 
 
@@ -4232,7 +4723,7 @@ def test_a_fleet_whose_recipe_sets_no_vm_dsk_is_reused_without_a_disk_probe(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Every real recipe that brings up 192.168.111.11 now sets VM_DSK=48, so the no-VM_DSK case is a recipe of the test's own.
-    _sized_two_workers(monkeypatch, "./rdc.sh ops up")
+    _sized_two_workers(monkeypatch, "./rdc.sh --config dev ops up")
     world = make_world(tmp_path, running=TWO_WORKERS, disks={WORKER: 18 * vm_check.GIB})
     rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
     assert rc == vm_check.EXIT_VERIFIED, out
@@ -4243,13 +4734,15 @@ def test_a_fleet_whose_recipe_sets_no_vm_dsk_is_reused_without_a_disk_probe(
 def test_an_unreadable_root_disk_is_not_taken_for_a_big_one(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh ops up")
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
     world = make_world(tmp_path, running=TWO_WORKERS, disks={WORKER: None})
     rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
     leg = _leg(receipt, "multi-vm", "multi-machine-11")
     assert "fleet-disk-unreadable" in leg["detail"]
     assert "No route to host" in leg["detail"]
+    assert "%s unmeasured: ssh rc=255" % WORKER in leg["detail"]
+    assert _lifecycle(world) == []
     assert world.bash_cmds == []
 
 
@@ -4270,8 +4763,8 @@ def test_disk_floors_cover_the_workers_of_each_vm_dsk_plan_only() -> None:
     fleet = vm_check.trigger.Fleet(
         "f",
         ("192.168.111.1", "192.168.111.11", "192.168.112.5", "192.168.112.51"),
-        "./rdc.sh ops up --basic",
-        ("VM_DSK=64 VM_NET_BASE=192.168.112 VM_BRIDGE=5 ./rdc.sh ops up",),
+        "./rdc.sh --config dev ops up --basic",
+        ("VM_DSK=64 VM_NET_BASE=192.168.112 VM_BRIDGE=5 ./rdc.sh --config dev ops up",),
     )
     plans = vm_check.fleet_up_plans(fleet)
     assert plans is not None
@@ -4329,6 +4822,49 @@ def test_classify_e2e_reads_the_last_attempt_and_refuses_an_empty_or_setup_faile
     # Colour escapes do not hide a result line.
     coloured = "\x1b[32m" + e2e_output() + "\x1b[0m"
     assert vm_check.classify_e2e(result(0, coloured))[0] == "ok"
+
+
+def test_classify_e2e_names_a_refused_reset_not_the_zero_skip_gate_it_passed() -> None:
+    """The 2026-12-08 ceph-workers-13-14 leg: the bridge setup's soft reset was refused by renet's disk check in about a second, the zero-skip gate then PASSED, and the detail blamed that gate and showed only its pass line."""
+    text = (
+        "Step 1: Performing VM soft reset...\n"
+        "[renet:err] cluster startup failed: Refusing to provision: VM disk directory /x has 63.3 GiB"
+        " free (short by 2.3 GiB).\n"
+        "Setup failed: Error: VM reset failed - cannot proceed with tests\n"
+        "[TextFileReporter] Summary: reports/bridge-ceph-workers-logs/summary.txt\n"
+        "[TextFileReporter] E2E_SKIPPED=0\n"
+    )
+    err = "Running E2E tests (workers: 1)...\nZero-skip gate: 0 skipped tests\nE2E tests failed\n"
+    outcome, detail, _ = vm_check.classify_e2e(vm_check.Result(1, text, err))
+    assert outcome == "not-verified"
+    assert "zero-skip" not in detail, detail
+    assert "stopped before its tests" in detail, detail
+    assert "Refusing to provision" in detail, detail
+    # The gate's own refusals still read as the gate.
+    refusal = "Zero-skip gate: 2 test(s) were SKIPPED (must be 0)."
+    outcome, detail, _ = vm_check.classify_e2e(vm_check.Result(1, "", refusal + "\n"))
+    assert "the zero-skip gate refused the run" in detail, detail
+
+
+def test_classify_e2e_names_a_run_that_ended_without_its_end_marker() -> None:
+    """The 2026-12-12 k8s-15 leg: the last test line passed, the process vanished, and the gate failed closed on the missing sentinel; the detail blamed a refused skip and quoted the passing line."""
+    gate = (
+        "Zero-skip gate ON but no E2E_SKIPPED sentinel found (TextFileReporter missing?)."
+        " Failing closed."
+    )
+    outcome, detail, _ = vm_check.classify_e2e(
+        vm_check.Result(1, e2e_output(a="passed"), "--- stderr\n" + gate + "\n")
+    )
+    assert outcome == "not-verified"
+    assert "ended without its end marker" in detail, detail
+    assert "no E2E_SKIPPED sentinel found" in detail, detail
+    assert "Failing closed" in detail, detail
+    assert "refused" not in detail, detail
+    # Control: a real skip keeps the skip wording, sentinel or not.
+    outcome, detail, _ = vm_check.classify_e2e(
+        vm_check.Result(1, e2e_output(a="passed", b="skipped"), "")
+    )
+    assert "1 test(s) skipped under --fail-on-skip" in detail, detail
 
 
 def test_only_accepts_an_external_leg_and_still_refuses_an_unknown_name(capsys):
@@ -4392,6 +4928,7 @@ def _order_stub(only: set[str]) -> Any:
         "p4_rebind",
         "p3_keys",
         "p3_leftovers",
+        "_renet_phase",
     ):
         setattr(stub, name, rec(name))
     stub.say = lambda _text: None
@@ -4785,7 +5322,7 @@ def test_an_external_leg_command_runs_under_its_fleet_recipe_environment(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The leg's `bash -c` receives the fleet recipe's VM_DSK, so its e2e setup resets the fleet at the recipe's disk size and not the default."""
-    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh ops up")
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
     world = make_world(tmp_path, running=TWO_WORKERS)
     run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
     bash_envs = [e for c, e in zip(world.calls, world.envs, strict=True) if c[:2] == ["bash", "-c"]]
@@ -4962,7 +5499,7 @@ class _StaleRenetWorld(World):
 def test_a_failure_that_stopped_the_battery_never_merges_to_verified(
     tmp_path: pathlib.Path,
 ) -> None:
-    """V1.1 FAILED and the battery returned, so V1.2 to the extra steps never ran: a passing V1.1 alone leaves a ledger with no row for them, which is NOT_VERIFIED, so nothing is written and the FAILED receipt stays."""
+    """V1.1 FAILED, so V1.2 to the extra steps that need its forks are skip rows: a passing V1.1 alone leaves those skip rows in the ledger, which is NOT_VERIFIED, so nothing is written and the FAILED receipt stays. A skip row never merges a run to VERIFIED."""
     root = tmp_path / "repo"
     root.mkdir()
     rc, out = run_merge(tmp_path, _StaleRenetWorld(root))
@@ -4970,7 +5507,7 @@ def test_a_failure_that_stopped_the_battery_never_merges_to_verified(
     world = make_world(tmp_path)
     before = archived(world)
     assert receipt_mod.failed_step_ids(before) == ["V1.1"]
-    assert "V1.2" not in _ids(before)
+    assert [r["verdict"] for r in _rows(before, "V1.2")] == ["skip"]
     rc, out = run_merge(tmp_path, world, "--only", "V1.1")
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
     assert "--only merge not written: the merged ledger would be NOT_VERIFIED (phase-not-run" in out
@@ -4978,20 +5515,19 @@ def test_a_failure_that_stopped_the_battery_never_merges_to_verified(
     assert not receipt_mod.admit(world.root, TREE, DIGEST, {"renet"}).ok
 
 
-def test_a_red_a1_run_ends_at_the_join_so_a_green_only_leaves_the_ledger_incomplete(
+def test_a_red_a1_run_keeps_going_so_a_green_only_a1_merges_to_verified(
     tmp_path: pathlib.Path,
 ) -> None:
-    """A red A1 suite ends the run at the join, after P1 read the renet identity and before A2 and the renet steps, so a green `--only A1.1` merges into a ledger with no row for them: NOT_VERIFIED, nothing written, and the FAILED receipt stays."""
+    """KEEP GOING: a red A1 suite no longer ends the run at the join, so A2 and every renet step recorded their ok rows, and a green `--only A1.1` (the one failed step rerun) merges into a ledger that is then whole: VERIFIED, and the push guard admits the tree. CONTROL: the old stop at the join left no renet row, and the same merge stayed NOT_VERIFIED."""
     red = make_world(tmp_path, suites={"A1.1": (1, "FAIL x\n1 failed\n")})
     rc, out = run_merge(tmp_path, red)
     assert rc == vm_check.EXIT_FAILED, out
     world = make_world(tmp_path)
-    before = archived(world)
+    assert receipt_mod.failed_step_ids(archived(world)) == ["A1.1"]
     rc, out = run_merge(tmp_path, world, "--only", "A1.1")
-    assert rc == vm_check.EXIT_NOT_VERIFIED, out
-    assert "--only merge not written: the merged ledger would be NOT_VERIFIED" in out, out
-    assert archived(world) == before
-    assert not receipt_mod.admit(world.root, TREE, DIGEST, {"account"}).ok
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "now VERIFIED" in out, out
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"account"}).ok
 
 
 def test_a_verified_receipt_takes_no_merge(tmp_path: pathlib.Path) -> None:
@@ -5001,7 +5537,7 @@ def test_a_verified_receipt_takes_no_merge(tmp_path: pathlib.Path) -> None:
     rc, out = run_merge(tmp_path, world, "--only", "V1.2")
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
     assert "--only refused before touching any fleet" in out, out
-    assert "only a FAILED receipt takes an --only run" in out, out
+    assert "is VERIFIED, and only a FAILED receipt, or a NOT_VERIFIED one" in out, out
     assert archived(world) == before
 
 
@@ -5061,7 +5597,7 @@ def test_the_disk_preflight_refuses_with_renets_numbers_and_the_cleanup_hint() -
     legs = _ceph_legs()
     gib = vm_check.GIB
     msg = vm_check.disk_preflight(
-        legs, "/var/lib/libvirt/images/rediacc-vms", int(45.9 * gib), int(24.4 * gib)
+        legs, "/var/lib/libvirt/images/rediacc-vms", int(45.9 * gib), {1: int(24.4 * gib)}
     )
     assert "45.9 GiB free" in msg, msg
     assert "24.4 GiB more" in msg, msg
@@ -5075,9 +5611,32 @@ def test_the_disk_preflight_admits_a_roomy_directory() -> None:
     """The control: the same legs with enough free space (or reclaim) are not refused."""
     legs = _ceph_legs()
     gib = vm_check.GIB
-    assert vm_check.disk_preflight(legs, "/d", 90 * gib, 0) == ""
-    assert vm_check.disk_preflight(legs, "/d", 50 * gib, 40 * gib) == ""
-    assert vm_check.disk_preflight([], "/d", 0, 0) == ""
+    assert vm_check.disk_preflight(legs, "/d", 90 * gib, {}) == ""
+    assert vm_check.disk_preflight(legs, "/d", 50 * gib, {11: 40 * gib}) == ""
+    assert vm_check.disk_preflight([], "/d", 0, {}) == ""
+
+
+def test_the_disk_preflight_refuses_where_renet_refused_the_k8s_multinode_leg() -> None:
+    """The 2026-12-14 proof-cycle refusal: "VM disk directory /var/lib/libvirt/images/rediacc-vms has 55.4 GiB free, and the VM disks this run replaces free 22.9 GiB more, but this run needs about 86.0 GiB (short by 7.8 GiB)". renet credits only the disks of the VMs the run recreates (`reclaimedDiskBytes(created)`); the disks of another group's VMs (bridge 5, worker 51) in the same directory free nothing for it."""
+    legs = [
+        (a, leg)
+        for a, leg in vm_check.external_legs(vm_check.trigger.AREAS)
+        if leg.id == "k8s-multinode-17-24"
+    ]
+    assert legs
+    gib = vm_check.GIB
+    # renet printed rounded values; these unrounded ones print the same (55.36 + 22.86 + 7.78 = 86.0).
+    own = {1: 3.0, 11: 3.8, 12: 3.5, 21: 4.2, 22: 4.2, 23: 4.16}
+    assert round(sum(own.values()), 2) == 22.86
+    reclaim = {vm: int(size * gib) for vm, size in own.items()}
+    reclaim.update({5: 5 * gib, 51: 4 * gib})
+    msg = vm_check.disk_preflight(
+        legs, "/var/lib/libvirt/images/rediacc-vms", int(55.36 * gib), reclaim
+    )
+    assert "55.4 GiB free" in msg, msg
+    assert "22.9 GiB more" in msg, msg
+    assert "about 86.0 GiB" in msg, msg
+    assert "short by 7.8 GiB" in msg, msg
 
 
 def _run_disk(tmp_path: pathlib.Path, world: World, *argv: str) -> tuple[int, str]:
@@ -5110,7 +5669,7 @@ def test_a_changed_run_refuses_a_full_disk_before_any_phase(
 ) -> None:
     """Through `main`: a run whose touched areas reach the ceph legs stops before the lock or any VM command when the disk cannot hold the fleet; a roomy host runs them."""
     gib = vm_check.GIB
-    world = make_world(tmp_path, disk=(int(45.9 * gib), int(24.4 * gib)))
+    world = make_world(tmp_path, disk=(int(45.9 * gib), {1: int(24.4 * gib)}))
     rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"ceph"})
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
     assert receipt == {}, "a refused run writes no receipt"
@@ -5118,7 +5677,7 @@ def test_a_changed_run_refuses_a_full_disk_before_any_phase(
     assert "about 86.0 GiB" in out, out
     assert world.rdc_calls() == []
     assert lock_is_free(tmp_path)
-    roomy = make_world(tmp_path, disk=(200 * gib, 0))
+    roomy = make_world(tmp_path, disk=(200 * gib, {}))
     _rc, out, _receipt = run_areas(tmp_path, monkeypatch, roomy, {"ceph"})
     assert "Refusing to start" not in out, out
     assert roomy.rdc_calls(), "the roomy run reached the fleet"
@@ -5127,13 +5686,13 @@ def test_a_changed_run_refuses_a_full_disk_before_any_phase(
 def test_an_only_leg_run_refuses_a_full_disk_and_a_roomy_one_starts(tmp_path: pathlib.Path) -> None:
     gib = vm_check.GIB
     plant_failed_archive(tmp_path)
-    world = make_world(tmp_path, disk=(int(45.9 * gib), int(24.4 * gib)))
+    world = make_world(tmp_path, disk=(int(45.9 * gib), {1: int(24.4 * gib)}))
     rc, out = _run_disk(tmp_path, world, "--only", "ceph-08-09-12c")
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
     assert "Refusing to start: VM disk directory" in out, out
     assert world.rdc_calls() == []
     # Control: the same run on a roomy host gets past the preflight.
-    roomy = make_world(tmp_path, disk=(200 * gib, 0))
+    roomy = make_world(tmp_path, disk=(200 * gib, {}))
     _rc, out = _run_disk(tmp_path, roomy, "--only", "ceph-08-09-12c")
     assert "Refusing to start" not in out, out
     assert "iteration run" in out, out
@@ -5342,7 +5901,7 @@ def test_a_missing_renet_binary_is_installed_once_then_the_list_is_read_again(
     rc, out, _receipt = run_check(tmp_path, world)
     assert rc == vm_check.EXIT_VERIFIED, out
     setups = [c for c in world.rdc_calls() if c[:2] == ["machine", "setup"]]
-    assert setups == [["machine", "setup", vm_check.OPS_WORKER_NAME]], setups
+    assert setups == [["machine", "setup", vm_check.OPS_WORKER_NAME, "--yes"]], setups
 
 
 def test_a_failed_renet_install_ends_the_list_as_fleet_unavailable(tmp_path: pathlib.Path) -> None:
@@ -5375,17 +5934,17 @@ class DyingSuiteWorld(World):
 
 
 @pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
-def test_an_a1_thread_that_dies_on_an_unlisted_exception_does_not_let_a2_and_p5_proceed(
+def test_an_a1_thread_that_dies_on_an_unlisted_exception_fails_the_join_and_records_no_a1_row(
     tmp_path: pathlib.Path,
 ) -> None:
-    """f28c7b8f.2: the join sees fewer results than suites and no recorded error, and fails instead of reporting only the rows that exist."""
+    """f28c7b8f.2: the join sees fewer results than suites and no recorded error, and fails instead of reporting only the rows that exist. The join ends the battery, so P5 has run beside the thread; the run is still not VERIFIED and carries no A1 row."""
     root = tmp_path / "repo"
     root.mkdir()
     world = DyingSuiteWorld(root)
     rc, out, receipt = run_check(tmp_path, world)
     assert rc != vm_check.EXIT_VERIFIED, out
     assert "the A1 suite thread ended after 0 of 4 suites" in out
-    assert "P5" not in _ids(receipt)
+    assert not [s for s in _ids(receipt) if s.startswith("A1.")], _ids(receipt)
 
 
 def test_only_a1_runs_just_the_named_suite_on_the_serial_path(tmp_path: pathlib.Path) -> None:
@@ -5406,23 +5965,26 @@ def test_the_host_disk_probe_counts_reclaimable_disks_and_reads_a_missing_dir_at
     """fe1ccb29.2: `World` overrides `disk_space`, so the real probe runs here against a real directory."""
     disks = tmp_path / "vms" / "nested"
     disks.mkdir(parents=True)
-    (disks / "rediacc-vm-sys.11").write_bytes(b"x" * 8192)
-    (tmp_path / "vms" / "rediacc-vm-ceph-disk.21").write_bytes(b"y" * 8192)
+    (disks / "rediacc-vm-sys.ubuntu24.04.11.qcow2").write_bytes(b"x" * 8192)
+    (tmp_path / "vms" / "rediacc-vm-ceph-disk.ubuntu24.04.21.qcow2").write_bytes(b"y" * 8192)
+    (disks / "rediacc-vm-seed.ubuntu24.04.11.img").write_bytes(b"s" * 8192)
     (disks / "unrelated.img").write_bytes(b"z" * 8192)
     free, reclaim = vm_check.Host.disk_space(cast("Any", SimpleNamespace()), str(tmp_path / "vms"))
     assert free > 0
-    assert reclaim >= 2 * 8192
+    assert set(reclaim) == {11, 21}, reclaim
+    assert reclaim[11] >= 8192
+    assert reclaim[21] >= 8192
     # Control: the unrelated file is not credited, so a directory holding only it reclaims nothing.
     other = tmp_path / "other"
     other.mkdir()
     (other / "unrelated.img").write_bytes(b"z" * 8192)
-    assert vm_check.Host.disk_space(cast("Any", SimpleNamespace()), str(other))[1] == 0
+    assert vm_check.Host.disk_space(cast("Any", SimpleNamespace()), str(other))[1] == {}
     # A directory that does not exist is read at its nearest existing parent and reclaims nothing.
     free_missing, reclaim_missing = vm_check.Host.disk_space(
         cast("Any", SimpleNamespace()), str(tmp_path / "absent" / "deeper")
     )
     assert free_missing > 0
-    assert reclaim_missing == 0
+    assert reclaim_missing == {}
 
 
 def test_the_host_disk_probe_skips_a_file_that_vanishes_and_counts_the_rest(
@@ -5431,20 +5993,20 @@ def test_the_host_disk_probe_skips_a_file_that_vanishes_and_counts_the_rest(
     """Review 45f61995.1: a disk that disappears between the walk and its stat is skipped alone; the count goes on. Control: without the vanishing file both disks are counted."""
     vms = tmp_path / "vms"
     vms.mkdir()
-    (vms / "rediacc-vm-sys.11").write_bytes(b"x" * 8192)
-    (vms / "rediacc-vm-ceph-disk.21").write_bytes(b"y" * 8192)
+    (vms / "rediacc-vm-sys.ubuntu24.04.11.qcow2").write_bytes(b"x" * 8192)
+    (vms / "rediacc-vm-ceph-disk.ubuntu24.04.21.qcow2").write_bytes(b"y" * 8192)
     _, both = vm_check.Host.disk_space(cast("Any", SimpleNamespace()), str(vms))
-    assert both >= 2 * 8192
+    assert set(both) == {11, 21}
     real_stat = pathlib.Path.stat
 
     def stat(self: pathlib.Path, *args: Any, **kwargs: Any) -> Any:
-        if self.name == "rediacc-vm-sys.11":
+        if self.name == "rediacc-vm-sys.ubuntu24.04.11.qcow2":
             raise FileNotFoundError(self.name)
         return real_stat(self, *args, **kwargs)
 
     monkeypatch.setattr(pathlib.Path, "stat", stat)
     _, one = vm_check.Host.disk_space(cast("Any", SimpleNamespace()), str(vms))
-    assert 8192 <= one < both
+    assert set(one) == {21}
 
 
 def test_plan_disk_need_arithmetic_for_basic_other_bridges_and_overrides() -> None:
@@ -5457,3 +6019,2345 @@ def test_plan_disk_need_arithmetic_for_basic_other_bridges_and_overrides() -> No
     assert vm_check.plan_disk_need(other_bridge, []) == int((8 + 16) * 0.25 * gib)
     env = {"VM_DSK": "10", "VM_CEPH_DISK_SIZE": "20", "VM_WORKERS": "11", "VM_CEPH_NODES": "21 22"}
     assert vm_check.plan_disk_need(env, []) == int((8 + 10 * 3 + 20 * 2) * 0.25 * gib)
+
+
+# --------------------------------------------------------------------------- --commit: a pinned run from the kept clone (PLAN-push-decoupling R5)
+
+
+def _pinned_run(
+    tmp_path: pathlib.Path,
+    before: Callable[[pathlib.Path], object] | None = None,
+    **extra: Any,
+) -> tuple[int, str, World, pathlib.Path, pathlib.Path]:
+    live = tmp_path / "live"
+    clone = tmp_path / "clone"
+    live.mkdir()
+    clone.mkdir()
+    if before is not None:
+        before(live)
+    (live / ".account-state").write_text("gateway_port=4111\n")
+    world = World(clone)
+    out = io.StringIO()
+    environ = {
+        "HOME": str(tmp_path / "home"),
+        "PATH": "%s/node_modules/.bin:/usr/bin" % live,
+        "CLAUDE_PROJECT_DIR": str(live),
+        "npm_config_user_agent": "npm",
+        "VM_NET_BASE": NET,
+    }
+    rc = vm_check.main(
+        ["--commit", "abc1234", "--keep-work", "--wait", "0"],
+        pin_fn=lambda _live, _spec, _env: (clone, HEAD),
+        root=live,
+        host=world,
+        account=FakeAccount(),
+        lock=vm_check.Lock(tmp_path / "vm-check.lock"),
+        out=out,
+        environ=environ,
+        inputs_fn=lambda _root: DIGEST,
+        account_modified_fn=lambda _root: False,
+        dirty_fn=lambda _root, _surfaces: False,
+        renet_modified_fn=lambda _root: False,
+        account_digest_fn=lambda _root: ADIGEST,
+        u1_fn=stub_u1,
+        extra_fns=STUB_EXTRA,
+        **extra,
+    )
+    return rc, out.getvalue(), world, live, clone
+
+
+def test_a_pinned_run_builds_and_reads_only_clone_paths_and_files_the_receipt_under_the_tree(
+    tmp_path: pathlib.Path,
+) -> None:
+    rc, out, world, live, clone = _pinned_run(tmp_path)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    # Every rdc call, the renet build check and the CLI build go through the clone's own files.
+    assert world.rdc_calls()
+    leaked = [c for c in world.calls if str(live) in " ".join(c)]
+    assert not leaked, leaked
+    for env in world.envs:
+        assert not [v for v in env.values() if str(live) in v]
+        assert not [k for k in env if k.startswith("npm_")]
+    # The receipt: the clone holds its own latest, the main checkout gets only the pinned tree's archive.
+    archive = live / receipt_mod.CACHE_DIR / ("%s.json" % TREE)
+    assert archive.is_file()
+    assert json.loads(archive.read_text())["tree"] == TREE
+    assert not (live / receipt_mod.CACHE_DIR / receipt_mod.LATEST).exists()
+    assert (clone / receipt_mod.CACHE_DIR / receipt_mod.LATEST).is_file()
+    # The main checkout's gateway record and state are untouched.
+    assert not (live / receipt_mod.CACHE_DIR / vm_check.GATEWAY_RECORD).exists()
+    assert (live / ".account-state").read_text() == "gateway_port=4111\n"
+
+
+def test_a_pinned_receipt_that_cannot_be_filed_ends_the_run_not_verified(
+    tmp_path: pathlib.Path,
+) -> None:
+    """9387f6ba.1: a failed copy into the main checkout left VERIFIED and EXIT_VERIFIED with no archive for the push guard. A plain file where the receipt folder's first component goes makes the copy raise OSError."""
+
+    def block(live: pathlib.Path) -> None:
+        (live / pathlib.PurePath(receipt_mod.CACHE_DIR).parts[0]).write_text("not a folder")
+
+    rc, out, _world, live, _clone = _pinned_run(tmp_path, before=block)
+    assert "could not be filed" in out, out
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert "vm:check VERIFIED" not in out, out
+    assert not (live / receipt_mod.CACHE_DIR / ("%s.json" % TREE)).exists()
+    # ef59d037.2: the receipt the clone keeps carries the downgrade, so it never contradicts the exit code.
+    kept = json.loads((_clone / receipt_mod.CACHE_DIR / receipt_mod.LATEST).read_text())
+    assert kept["status"] == receipt_mod.NOT_VERIFIED, kept["status"]
+    assert kept["reason"]["class"] == "pinned-receipt-not-filed", kept["reason"]
+
+
+def test_a_pinned_only_merge_files_the_receipt_in_the_main_checkout(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """9387f6ba.2: the merge path of an `--only` run calls `_publish_pinned` after writing the merged receipt, and a failed filing downgrades its VERIFIED."""
+    calls: list[str] = []
+    answers = iter([True, False])
+
+    def publish(_self: Any) -> bool:
+        calls.append("publish")
+        return next(answers)
+
+    monkeypatch.setattr(vm_check.VmCheck, "_publish_pinned", publish)
+    rc, out = run_merge(tmp_path, make_world(tmp_path, ro_breach=True))
+    assert rc == vm_check.EXIT_FAILED, out
+    calls.clear()
+    world_merge = make_world(tmp_path)
+    rc, out = run_merge(tmp_path, world_merge, "--only", "V1.2")
+    assert calls == ["publish"], calls
+    # The second answer is False, so the merge's VERIFIED is downgraded.
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    # ef59d037.3: the unfiled merge leaves the FAILED receipt on disk, never the merged VERIFIED one.
+    assert archived(world_merge)["status"] == receipt_mod.FAILED
+    assert not archived(world_merge).get("merged")
+    assert vm_check.VmCheck._unfiled(receipt_mod.VERIFIED, None)[0] == receipt_mod.NOT_VERIFIED
+    assert vm_check.VmCheck._unfiled(receipt_mod.FAILED, None) == (receipt_mod.FAILED, None)
+
+
+def test_a_pin_that_cannot_run_is_refused_before_the_lock_or_the_fleet(
+    tmp_path: pathlib.Path,
+) -> None:
+    world = make_world(tmp_path)
+    out = io.StringIO()
+    rc = vm_check.main(
+        ["--commit", "abc1234", "--keep-work", "--wait", "0"],
+        pin_fn=lambda _live, _spec, _env: "the kept clone sits at nothing",
+        root=world.root,
+        host=world,
+        account=FakeAccount(),
+        lock=vm_check.Lock(tmp_path / "vm-check.lock"),
+        out=out,
+        environ={"HOME": str(tmp_path / "home"), "VM_NET_BASE": NET},
+    )
+    assert rc == vm_check.EXIT_FAILED
+    assert world.calls == []
+    assert lock_is_free(tmp_path)
+
+
+def test_a_lease_is_still_refused_with_or_without_a_pin(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    main_tree = tmp_path / "main"
+    fake = SimpleNamespace(lease_main=lambda _root: main_tree)
+    real = vm_check.importlib.import_module
+    monkeypatch.setattr(
+        vm_check.importlib, "import_module", lambda n: fake if n == "wl_core" else real(n)
+    )
+    for argv in (["--commit", "abc1234"], []):
+        refusal = vm_check.lease_refusal(tmp_path / "lease", argv)
+        assert refusal is not None
+        assert "is a lease of" in refusal
+    assert vm_check.lease_refusal(tmp_path / "lease", ["--dry-run"]) is None
+
+
+def test_the_fleet_lock_file_name_is_unchanged() -> None:
+    assert vm_check.LOCK_NAME == "rediacc-vm-check.lock"
+    assert vm_check.lock_path({"XDG_RUNTIME_DIR": "/nonexistent-dir"}).name in {
+        "rediacc-vm-check.lock",
+        "rediacc-vm-check-%d.lock" % os.getuid(),
+    }
+
+
+def test_commit_does_not_combine_with_dry_run() -> None:
+    with pytest.raises(SystemExit):
+        vm_check.parse_args(["--commit", "abc1234", "--dry-run"], {})
+    assert vm_check.parse_args(["--commit", " abc1234 "], {}).commit == "abc1234"
+    assert vm_check.parse_args([], {}).commit == ""
+
+
+# --------------------------------------------------------------------------- PT2: --commit with --changed, holding the kept clone (agent/plans/PLAN-proof-tree.md D4)
+
+
+def test_commit_combines_with_changed() -> None:
+    """PT2 case 1, the parse half. Its control: the old refusal ("--commit judges the whole pinned tree") restored makes this raise SystemExit."""
+    opts = vm_check.parse_args(["--commit", "abc1234", "--changed"], {})
+    assert opts.commit == "abc1234"
+    assert opts.changed is True
+
+
+def _vcs(cwd: pathlib.Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", "-C", str(cwd), "-c", "user.email=t@t", "-c", "user.name=t", *args],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
+def _commit_file(repo: pathlib.Path, rel: str, text: str) -> str:
+    path = repo / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    _vcs(repo, "add", rel)
+    _vcs(repo, "commit", "-q", "-m", rel)
+    return _vcs(repo, "rev-parse", "HEAD")
+
+
+def test_a_pinned_changed_run_selects_phases_from_the_pinned_diff(tmp_path: pathlib.Path) -> None:
+    """PT2 case 1, the trigger half: the pinned commit touches only the CLI remote code (renet side); the main checkout's later commit touches packages/shared/src (account side). The pinned run diffs the pinned commit against its push base in the main checkout, so only the renet phase is required."""
+    live = tmp_path / "live"
+    live.mkdir()
+    _vcs(live, "init", "-q", "-b", "work")
+    base = _commit_file(live, "README.md", "base\n")
+    _vcs(live, "update-ref", "refs/remotes/origin/work", base)
+    pinned = _commit_file(live, "packages/cli/src/remote/pinned.ts", "export const p = 1;\n")
+    _commit_file(live, "packages/shared/src/later.ts", "export const l = 1;\n")
+    clone = tmp_path / "clone"
+    subprocess.run(["git", "clone", "-q", str(live), str(clone)], check=True)
+    _vcs(clone, "checkout", "-q", "--detach", pinned)
+    world = World(clone)
+    check = _bare_check(
+        tmp_path,
+        world,
+        opts=vm_check.Options(changed=True, commit=pinned),
+        publish_root=live,
+    )
+    check.head = pinned
+    check.tree = _vcs(clone, "rev-parse", "HEAD^{tree}")
+    assert check._evaluate_trigger() is True
+    assert check.phases["renet"]["required"] is True
+    assert check.phases["account"]["required"] is False, check.trigger_info
+    assert check.trigger_info["sides"] == ["renet"]
+    assert check.trigger_info["hits"] == ["packages/cli/src/remote/pinned.ts"], check.trigger_info
+    assert check.trigger_info["base"] == "origin/work"
+
+
+def test_a_pinned_commit_already_below_the_push_base_selects_nothing(
+    tmp_path: pathlib.Path,
+) -> None:
+    """The merge base is the PINNED commit's, not the main checkout HEAD's. Its control: with push_base's HEAD merge base kept, the clone's tree (the pinned commit) is diffed against the later pushed commit, the removal of packages/shared/src/later.ts reads as an account hit, and the trigger fires."""
+    live = tmp_path / "live"
+    live.mkdir()
+    _vcs(live, "init", "-q", "-b", "work")
+    _commit_file(live, "README.md", "base\n")
+    pinned = _commit_file(live, "packages/cli/src/remote/pinned.ts", "export const p = 1;\n")
+    later = _commit_file(live, "packages/shared/src/later.ts", "export const l = 1;\n")
+    _vcs(live, "update-ref", "refs/remotes/origin/work", later)
+    clone = tmp_path / "clone"
+    subprocess.run(["git", "clone", "-q", str(live), str(clone)], check=True)
+    _vcs(clone, "checkout", "-q", "--detach", pinned)
+    check = _bare_check(
+        tmp_path,
+        World(clone),
+        opts=vm_check.Options(changed=True, commit=pinned),
+        publish_root=live,
+    )
+    check.head = pinned
+    check.tree = _vcs(clone, "rev-parse", "HEAD^{tree}")
+    assert check._evaluate_trigger() is False, check.trigger_info
+
+
+def test_a_second_pinned_run_while_the_clone_lock_is_held_is_refused_naming_the_holder(
+    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """PT2 case 2: a live holder (another pinned run, or ci:quick in the clone) refuses the run before the lock, the fleet or the gateway is touched, and leaves the holder's lock as it was."""
+    holder = subprocess.Popen(["sleep", "30"])
+    body = json.dumps({"pid": holder.pid, "at": "2026-12-03T14:00:00.000Z"})
+    try:
+
+        def plant(_live: pathlib.Path) -> None:
+            (tmp_path / "clone.lock").write_text(body)
+
+        rc, out, world, _live, _clone = _pinned_run(tmp_path, before=plant)
+    finally:
+        holder.kill()
+        holder.wait()
+    assert rc == vm_check.EXIT_FAILED, out
+    err = capsys.readouterr().err
+    assert "held by pid %d since 2026-12-03T14:00:00.000Z" % holder.pid in err, err
+    assert world.calls == []
+    assert (tmp_path / "clone.lock").read_text() == body
+    assert lock_is_free(tmp_path)
+
+
+def test_a_pinned_run_holds_the_clone_lock_for_its_whole_run_and_releases_it(
+    tmp_path: pathlib.Path,
+) -> None:
+    """The lock names this process while the run's steps run, and is gone after; a lock left by a dead pid is taken over."""
+    dead = subprocess.Popen(["true"])
+    dead.wait()
+    lock_file = tmp_path / "clone.lock"
+    seen: list[Any] = []
+
+    class Watched(World):
+        def run(self, argv, env=None, timeout=None) -> vm_check.Result:
+            if not seen:
+                seen.append(json.loads(lock_file.read_text())["pid"])
+            return super().run(argv, env, timeout)
+
+    live = tmp_path / "live"
+    clone = tmp_path / "clone"
+    live.mkdir()
+    clone.mkdir()
+    (live / ".account-state").write_text("gateway_port=4111\n")
+    lock_file.write_text(json.dumps({"pid": dead.pid, "at": "x"}))
+    world = Watched(clone)
+    out = io.StringIO()
+    rc = vm_check.main(
+        ["--commit", "abc1234", "--keep-work", "--wait", "0"],
+        pin_fn=lambda _live, _spec, _env: (clone, HEAD),
+        root=live,
+        host=world,
+        account=FakeAccount(),
+        lock=vm_check.Lock(tmp_path / "vm-check.lock"),
+        out=out,
+        environ={"HOME": str(tmp_path / "home"), "VM_NET_BASE": NET},
+        inputs_fn=lambda _root: DIGEST,
+        account_modified_fn=lambda _root: False,
+        dirty_fn=lambda _root, _surfaces: False,
+        renet_modified_fn=lambda _root: False,
+        account_digest_fn=lambda _root: ADIGEST,
+        u1_fn=stub_u1,
+        extra_fns=STUB_EXTRA,
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out.getvalue()
+    assert seen == [os.getpid()]
+    assert not lock_file.exists()
+
+
+def test_a_clone_that_moves_while_the_lock_is_taken_is_refused(tmp_path: pathlib.Path) -> None:
+    answers = iter([(tmp_path / "clone", HEAD), (tmp_path / "clone", "9" * 40)])
+    (tmp_path / "clone").mkdir()
+    rc = vm_check.main(
+        ["--commit", "abc1234", "--keep-work", "--wait", "0"],
+        pin_fn=lambda _live, _spec, _env: next(answers),
+        root=tmp_path,
+        host=make_world(tmp_path),
+        account=FakeAccount(),
+        lock=vm_check.Lock(tmp_path / "vm-check.lock"),
+        out=io.StringIO(),
+        environ={"HOME": str(tmp_path / "home"), "VM_NET_BASE": NET},
+    )
+    assert rc == vm_check.EXIT_FAILED
+    assert not (tmp_path / "clone.lock").exists()
+
+
+@pytest.mark.parametrize("pid", [0, -1, -4242])
+def test_a_clone_lock_naming_pid_zero_or_a_negative_pid_is_stale(
+    tmp_path: pathlib.Path, pid: int
+) -> None:
+    """Review 78d676c7.2: `os.kill(0, 0)` signals the caller's own process group and a negative pid a whole group, so either answers "alive" and the lock was never taken over. No process has such a pid, so the lock is stale and taken. CONTROL: a lock naming this live process is refused (test_release_never_removes_a_lock_another_process_took)."""
+    assert vm_check._pid_alive(pid) is False
+    path = vm_check.clone_lock_path(tmp_path / "clone")
+    path.write_text(json.dumps({"pid": pid, "at": "x"}))
+    assert vm_check.hold_clone_lock(tmp_path / "clone", pid=os.getpid()) == path
+    assert json.loads(path.read_text())["pid"] == os.getpid()
+
+
+def test_release_never_removes_a_lock_another_process_took(tmp_path: pathlib.Path) -> None:
+    path = vm_check.clone_lock_path(tmp_path / "clone")
+    assert path == tmp_path / "clone.lock"
+    assert vm_check.hold_clone_lock(tmp_path / "clone", pid=os.getpid()) == path
+    assert "held by pid %d" % os.getpid() in str(vm_check.hold_clone_lock(tmp_path / "clone"))
+    path.write_text(json.dumps({"pid": 1, "at": "x"}))
+    vm_check.release_clone_lock(path)
+    assert path.exists()
+
+
+@pytest.mark.parametrize("body", ["", "{not json", "[]"])
+def test_an_old_unreadable_clone_lock_is_taken_over(tmp_path: pathlib.Path, body: str) -> None:
+    """Review 78d676c7.1: a run killed between the O_EXCL create and the write leaves an empty or garbled lock that names no pid; once it is older than the write window it is stale and taken over, instead of refusing every later pinned run with `held by pid unknown`."""
+    path = vm_check.clone_lock_path(tmp_path / "clone")
+    path.write_text(body)
+    old = time.time() - vm_check.GARBLED_LOCK_GRACE_S - 5
+    os.utime(path, (old, old))
+    assert vm_check.hold_clone_lock(tmp_path / "clone", pid=os.getpid()) == path
+    assert json.loads(path.read_text())["pid"] == os.getpid()
+
+
+def test_a_fresh_unreadable_clone_lock_is_left_to_its_writer(tmp_path: pathlib.Path) -> None:
+    """The control: a lock that names no pid yet but is younger than the write window may be a run between its create and its write, so it is refused naming that, never taken over."""
+    path = vm_check.clone_lock_path(tmp_path / "clone")
+    path.write_text("")
+    got = vm_check.hold_clone_lock(tmp_path / "clone", pid=os.getpid())
+    assert isinstance(got, str), got
+    assert "names no pid yet" in got, got
+    assert path.read_text() == ""
+
+
+# --------------------------------------------------------------------------- PT4: the receipt carries inputsBy (agent/plans/PLAN-proof-tree.md D2)
+
+
+def test_a_receipt_carries_inputs_by_when_surfaces_gives_it(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    by = {"renet": "1" * 64, "account": "2" * 64}
+    monkeypatch.setattr(vm_check.trigger, "inputs_by", lambda _root: dict(by), raising=False)
+    world = make_world(tmp_path)
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt["inputsBy"] == by
+    assert receipt["inputs"] == DIGEST
+
+
+def test_a_receipt_has_no_inputs_by_without_the_function(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delattr(vm_check.trigger, "inputs_by", raising=False)
+    rc, out, receipt = run_check(tmp_path, make_world(tmp_path))
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "inputsBy" not in receipt
+
+
+@pytest.mark.parametrize("gave", [None, {}])
+def test_a_receipt_has_no_inputs_by_when_the_function_gives_nothing(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, gave: Any
+) -> None:
+    """Review 71c7e56c.1: `inputs_by` present but answering None or an empty map gave nothing, so the receipt carries no `inputsBy` and is judged whole-tier. CONTROL: test_a_receipt_carries_inputs_by_when_surfaces_gives_it."""
+    monkeypatch.setattr(vm_check.trigger, "inputs_by", lambda _root: gave, raising=False)
+    rc, out, receipt = run_check(tmp_path, make_world(tmp_path))
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "inputsBy" not in receipt, receipt.get("inputsBy")
+
+
+def test_a_receipt_carries_product_by_beside_inputs_by(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """INSTRUMENT-STALE ADMISSION: the receipt records `surfaces.product_by` as `productBy`, so the live recorder can admit it across a drill-script-only edit."""
+    product = {"renet": "3" * 64, "account": "4" * 64}
+    monkeypatch.setattr(vm_check.trigger, "product_by", lambda _root: dict(product))
+    rc, out, receipt = run_check(tmp_path, make_world(tmp_path))
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt[vm_check.receipt_mod.PRODUCT_BY] == product
+    monkeypatch.setattr(vm_check.trigger, "product_by", lambda _root: None)
+    _rc, _out, bare = run_check(tmp_path, make_world(tmp_path))
+    assert vm_check.receipt_mod.PRODUCT_BY not in bare
+
+
+def test_kept_clone_dir_follows_the_ci_quick_formula(tmp_path: pathlib.Path) -> None:
+    live = tmp_path / "live"
+    live.mkdir()
+    key = hashlib.sha256(str(live.resolve()).encode()).hexdigest()[:8]
+    got = vm_check.kept_clone_dir(live, {"XDG_CACHE_HOME": str(tmp_path / "c")})
+    assert got == tmp_path / "c" / "rediacc" / "ci-quick-clones" / ("live-%s" % key)
+    assert vm_check.kept_clone_dir(live, {"CI_QUICK_CLONE_DIR": str(tmp_path / "x")}) == (
+        tmp_path / "x"
+    )
+
+
+def test_resolve_pin_refuses_a_clone_not_at_the_commit_and_a_non_ancestor(
+    tmp_path: pathlib.Path,
+) -> None:
+    def vcs(cwd: pathlib.Path, *args: str) -> str:
+        return subprocess.run(
+            ["git", "-C", str(cwd), "-c", "user.email=t@t", "-c", "user.name=t", *args],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+
+    live = tmp_path / "live"
+    live.mkdir()
+    vcs(live, "init", "-q")
+    for name in ("a", "b"):
+        (live / name).write_text(name)
+        vcs(live, "add", name)
+        vcs(live, "commit", "-q", "-m", name)
+    first = vcs(live, "rev-parse", "HEAD~1")
+    tip = vcs(live, "rev-parse", "HEAD")
+    clone = tmp_path / "clone"
+    subprocess.run(["git", "clone", "-q", str(live), str(clone)], check=True)
+    env = {"CI_QUICK_CLONE_DIR": str(clone)}
+    vcs(clone, "checkout", "-q", "--detach", first)
+    assert vm_check.resolve_pin(live, first, env) == (clone, first)
+    assert "sits at" in str(vm_check.resolve_pin(live, tip, env))
+    assert "names no commit" in str(vm_check.resolve_pin(live, "f" * 40, env))
+    vcs(live, "checkout", "-q", "--detach", first)
+    assert "not an ancestor" in str(vm_check.resolve_pin(live, tip, env))
+
+
+TMPFS_MOUNTS = "/dev/sda1 / ext4 rw 0 0\ntmpfs /tmp tmpfs rw,usrquota 0 0\n"
+
+
+def _tmpdirs(world: World) -> set[str | None]:
+    return {e.get("TMPDIR") for e in world.envs}
+
+
+def test_a_tmpfs_tmp_gives_every_child_a_disk_tmpdir(tmp_path: pathlib.Path) -> None:
+    world = make_world(tmp_path, mounts=TMPFS_MOUNTS)
+    rc, out, _ = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    dirs = _tmpdirs(world)
+    assert len(dirs) == 1, dirs
+    (chosen,) = dirs
+    assert chosen
+    cache = world.root / receipt_mod.CACHE_DIR
+    assert pathlib.Path(chosen).parent == cache
+    assert pathlib.Path(chosen).name.startswith("vm-check-tmp-")
+    assert pathlib.Path(chosen).is_dir()
+
+
+def test_the_disk_tmpdir_is_removed_at_exit_and_a_dead_one_is_swept(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    registered: list[tuple[Any, tuple[Any, ...], dict[str, Any]]] = []
+    monkeypatch.setattr(
+        "rediacc_ci.runtmp.atexit.register",
+        lambda fn, *a, **kw: registered.append((fn, a, kw)),
+    )
+    world = make_world(tmp_path, mounts=TMPFS_MOUNTS)
+    cache = world.root / receipt_mod.CACHE_DIR
+    cache.mkdir(parents=True, exist_ok=True)
+    dead = subprocess.Popen(["true"])
+    dead.wait()
+    stale = cache / runtmp.stamp("vm-check-tmp-", dead.pid)
+    stale.mkdir()
+    rc, out, _ = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    (chosen,) = _tmpdirs(world)
+    assert chosen
+    assert pathlib.Path(chosen).is_dir()
+    assert not stale.exists(), "the next run sweeps a killed run's directory"
+    assert [a[0] for _, a, _ in registered] == [chosen], registered
+    for fn, a, kw in registered:
+        fn(*a, **kw)
+    assert not pathlib.Path(chosen).exists(), "the exit handler removes the run directory"
+
+
+def test_a_disk_tmp_leaves_tmpdir_unset(tmp_path: pathlib.Path) -> None:
+    world = make_world(tmp_path)
+    rc, out, _ = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert _tmpdirs(world) == {None}
+
+
+def test_an_exported_tmpdir_wins_over_the_tmpfs_rule(tmp_path: pathlib.Path) -> None:
+    world = make_world(tmp_path, mounts=TMPFS_MOUNTS)
+    rc, out, _ = run_check(tmp_path, world, env={"TMPDIR": "/var/tmp/mine"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert _tmpdirs(world) == {"/var/tmp/mine"}
+
+
+def test_an_unreadable_proc_mounts_is_named_and_leaves_tmpdir_unset(
+    tmp_path: pathlib.Path,
+) -> None:
+    world = make_world(tmp_path, mounts_error="Permission denied")
+    rc, out, _ = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "/proc/mounts is unreadable (Permission denied)" in out, out
+    assert _tmpdirs(world) == {None}
+
+
+def test_tmp_is_tmpfs_follows_the_longest_mount_point() -> None:
+    assert vm_check.tmp_is_tmpfs(TMPFS_MOUNTS)
+    assert not vm_check.tmp_is_tmpfs("/dev/sda1 / ext4 rw 0 0\n")
+    assert not vm_check.tmp_is_tmpfs("tmpfs /run tmpfs rw 0 0\n/dev/sda1 / ext4 rw 0 0\n")
+    assert not vm_check.tmp_is_tmpfs(TMPFS_MOUNTS + "/dev/sdb1 /tmp ext4 rw 0 0\n")
+    assert not vm_check.tmp_is_tmpfs("tmpfs /tmpx tmpfs rw 0 0\n/dev/sda1 / ext4 rw 0 0\n")
+
+
+def test_a_stored_dev_token_on_the_wrong_gateway_port_is_not_the_dev_gateway(
+    tmp_path: pathlib.Path,
+) -> None:
+    """e8cecd5e.2: a loopback server on another port is no proof; P4 mints."""
+    world = make_world(tmp_path, stored_ok=True, stored_server="http://localhost:1")
+    account = FakeAccount()
+    rc, out, _ = run_check(tmp_path, world, account=account)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert account.minted == 1
+
+
+def test_a_stored_token_on_the_vm_network_address_is_the_dev_gateway(
+    tmp_path: pathlib.Path,
+) -> None:
+    """e8cecd5e.2 control: the VM-network address on the gateway port keeps the stored token."""
+    world = make_world(
+        tmp_path, stored_ok=True, stored_server="http://%s:%s" % (HOST_ADDR, GATEWAY_PORT)
+    )
+    account = FakeAccount()
+    rc, out, _ = run_check(tmp_path, world, account=account)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert account.minted == 0
+
+
+class _GatewayNeverHealthyForP4(FakeAccount):
+    """A0 sees a running gateway (`gateway_state`); P4's own health ask fails."""
+
+    def gateway_healthy(self) -> bool:
+        return False
+
+
+def test_a_valid_token_on_a_foreign_server_with_no_gateway_does_not_call_the_token_refused(
+    tmp_path: pathlib.Path,
+) -> None:
+    """e8cecd5e.1: the token was accepted; only its server is wrong."""
+    world = make_world(tmp_path, stored_ok=True, stored_server=ACCOUNT_DEFAULT_ORIGIN)
+    rc, out, receipt = run_check(tmp_path, world, account=_GatewayNeverHealthyForP4())
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    detail = json.dumps(receipt["reason"])
+    assert "stored token is valid but its account server is not the dev gateway" in detail
+    assert "is refused" not in detail
+
+
+def test_a_refused_stored_token_with_no_gateway_still_says_refused(tmp_path: pathlib.Path) -> None:
+    world = make_world(tmp_path, stored_ok=False)
+    rc, out, receipt = run_check(tmp_path, world, account=_GatewayNeverHealthyForP4())
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert "the stored token is refused and no healthy dev gateway" in json.dumps(receipt["reason"])
+
+
+# --------------------------------------------------------------------------- PT1: A1 as a ci:quick receipt leg (agent/plans/PLAN-proof-tree.md D1)
+
+A1_GATES = {"A1.1": "check:ci-account-server", "A1.2": "check:ci-test-account-web"}
+VITEST_SCRIPTS = ("check:ci-account-server", "check:ci-test-account-web")
+
+
+def _ci_quick_receipt(
+    root: pathlib.Path, head_tree: str, verdicts: dict[str, str] | None = None
+) -> None:
+    """A schema 2 ci:quick receipt archived under `head_tree`, with the A1 gates judged `verdicts` (default ok)."""
+    verdicts = verdicts or dict.fromkeys(A1_GATES.values(), "ok")
+    doc = {
+        "schema": 2,
+        "headTree": head_tree,
+        "whole": True,
+        "exitCode": 0,
+        "gates": {
+            gate: {
+                "inputHash": "1" * 64,
+                "defHash": "2" * 64,
+                "filesHash": "3" * 64,
+                "inputs": {"globs": ["private/account"], "files": [], "scripts": [gate]},
+                "verdict": verdict,
+            }
+            for gate, verdict in verdicts.items()
+        },
+    }
+    folder = root / receipt_mod.CI_QUICK_ARCHIVE
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / ("%s.json" % head_tree)).write_text(json.dumps(doc))
+
+
+def _npm_scripts(world: World) -> list[str]:
+    return [c[4] for c in world.calls if c[:1] == ["npm"]]
+
+
+def test_the_a1_gate_map_names_the_two_vitest_gates() -> None:
+    assert receipt_mod.a1_gates() == A1_GATES
+
+
+def test_a_ci_quick_receipt_at_this_tree_proves_a1_and_starts_no_vitest(
+    tmp_path: pathlib.Path,
+) -> None:
+    """PT1 case 1. Its control: with `a1_judge` back to running every suite (the A1 leg judged as before), A1.1 and A1.2 run and `legs` is absent, so this test fails."""
+    world = make_world(tmp_path)
+    _ci_quick_receipt(world.root, TREE)
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt.get("legs", {}).get("A1") == {
+        "source": "ci-quick",
+        "receipt": {"A1.1": TREE, "A1.2": TREE},
+    }, receipt.get("legs")
+    ran = _npm_scripts(world)
+    assert not set(VITEST_SCRIPTS) & set(ran), ran
+    # The typechecks are in no ci:quick gate of the same scope, so they still run.
+    assert ran == ["typecheck", "typecheck:web"], ran
+    a1 = {r["id"]: r for r in receipt["steps"] if r["id"].startswith("A1")}
+    assert list(a1) == ["A1.1", "A1.2", "A1.3", "A1.4"]
+    assert all(r["verdict"] == "ok" for r in a1.values()), a1
+    assert "ci:quick receipt %s, same tree" % TREE[:12] in a1["A1.1"]["desc"], a1["A1.1"]
+    assert "ci-quick check:ci-account-server ok" in a1["A1.1"]["evidence"], a1["A1.1"]
+    assert receipt["phases"]["account"]["ran"] is True
+    assert "A1: carried from ci:quick: A1.1 (check:ci-account-server" in out, out
+
+
+def test_without_a_ci_quick_receipt_the_suites_run_with_vitest_max_workers(
+    tmp_path: pathlib.Path,
+) -> None:
+    """PT1 case 2: no receipt, so all four suites run, never bare: VITEST_MAX_WORKERS is the run's core grant."""
+    world = make_world(tmp_path)
+    rc, out, receipt = run_check(tmp_path, world, env={"CI_RUNNER_CORES": "4"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt["legs"]["A1"] == {"source": "ran", "run": receipt["runId"]}
+    assert _npm_scripts(world) == [s for _id, s, _p in vm_check.ACCOUNT_SUITES]
+    suite_envs = [e for c, e in zip(world.calls, world.envs, strict=True) if c[:1] == ["npm"]]
+    assert [e.get("VITEST_MAX_WORKERS") for e in suite_envs] == ["4"] * 4, suite_envs
+    assert "A1: the suites run with VITEST_MAX_WORKERS=4" in out, out
+
+
+def _bare_check(tmp_path: pathlib.Path, world: World, **over: Any) -> vm_check.VmCheck:
+    environ = {"TMPDIR": str(tmp_path), **over.pop("environ", {})}
+    return vm_check.VmCheck(
+        root=world.root,
+        opts=over.pop("opts", vm_check.Options()),
+        host=world,
+        account=FakeAccount(),
+        work=tmp_path,
+        lock=vm_check.Lock(tmp_path / "l"),
+        out=io.StringIO(),
+        environ=environ,
+        **over,
+    )
+
+
+def test_suite_env_is_never_bare(tmp_path: pathlib.Path) -> None:
+    """A caller's VITEST_MAX_WORKERS stays; else the core grant; else CORE_SLOTS. A zero or junk value is not a bound."""
+    world = make_world(tmp_path)
+
+    def env_of(environ: dict[str, str]) -> str:
+        return _bare_check(tmp_path, world, environ=environ).suite_env()["VITEST_MAX_WORKERS"]
+
+    assert env_of({"VITEST_MAX_WORKERS": "3", "CI_RUNNER_CORES": "8"}) == "3"
+    assert env_of({"CI_RUNNER_CORES": "8"}) == "8"
+    assert env_of({}) == str(vm_check.CORE_SLOTS)
+    assert env_of({"VITEST_MAX_WORKERS": "0", "CI_RUNNER_CORES": "junk"}) == str(
+        vm_check.CORE_SLOTS
+    )
+
+
+def test_a_mismatched_gate_input_hash_runs_the_suites(tmp_path: pathlib.Path) -> None:
+    """PT1 case 3: a green receipt at ANOTHER tree whose recorded input hashes are not what this tree hashes to covers nothing, so the suites run."""
+    world = make_world(tmp_path)
+    _ci_quick_receipt(world.root, "9" * 40)
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt["legs"]["A1"]["source"] == "ran"
+    assert set(VITEST_SCRIPTS) <= set(_npm_scripts(world))
+    assert "no ci:quick receipt covers A1.1 (receipt 999999999999:" in out, out
+
+
+def test_a_green_gate_is_carried_and_only_the_red_one_runs(tmp_path: pathlib.Path) -> None:
+    """Per-step carry: a ci:quick receipt at this tree judged A1.1's gate ok and A1.2's red, so A1.1 is carried from the receipt and only A1.2's suite (plus the two typechecks) runs; the red one is still run, never carried. CONTROL: with the leg judged whole again (one red gate runs both suites), check:ci-account-server is among the scripts run and `carried` is absent, so this test fails."""
+    world = make_world(tmp_path)
+    _ci_quick_receipt(
+        world.root, TREE, {"check:ci-account-server": "ok", "check:ci-test-account-web": "fail"}
+    )
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt["legs"]["A1"] == {
+        "source": "ran",
+        "run": receipt["runId"],
+        "carried": {"A1.1": TREE},
+    }, receipt["legs"]
+    assert _npm_scripts(world) == ["check:ci-test-account-web", "typecheck", "typecheck:web"]
+    a1 = {r["id"]: r for r in receipt["steps"] if r["id"].startswith("A1")}
+    assert list(a1) == ["A1.1", "A1.2", "A1.3", "A1.4"]
+    assert "ci:quick receipt %s, same tree" % TREE[:12] in a1["A1.1"]["desc"], a1["A1.1"]
+    assert "judged check:ci-test-account-web fail" in out, out
+    assert "A1: carried from ci:quick: A1.1 (check:ci-account-server" in out, out
+
+
+def test_a_red_carried_candidate_still_fails_the_run(tmp_path: pathlib.Path) -> None:
+    """Nothing that should fail may pass: the suite a receipt does not carry runs, and its red row fails the run even though the other step was carried."""
+    world = make_world(tmp_path, suites={"A1.2": (1, "FAIL web.test.ts\n1 failed\n")})
+    _ci_quick_receipt(
+        world.root, TREE, {"check:ci-account-server": "ok", "check:ci-test-account-web": "fail"}
+    )
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_FAILED, out
+    assert receipt["reason"]["detail"].startswith("A1.2: npm run check:ci-test-account-web"), out
+
+
+def test_a_changed_input_of_one_gate_reruns_just_that_suite(tmp_path: pathlib.Path) -> None:
+    """The silent control of the carry: A1.2's gate is ok at this tree, while A1.1's only ok verdict is at another tree whose recorded input hashes this tree does not reproduce (an input changed), so A1.1 runs and A1.2 is carried."""
+    world = make_world(tmp_path)
+    _ci_quick_receipt(world.root, "9" * 40, {"check:ci-account-server": "ok"})
+    _ci_quick_receipt(world.root, TREE, {"check:ci-test-account-web": "ok"})
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt["legs"]["A1"]["carried"] == {"A1.2": TREE}, receipt["legs"]
+    assert "check:ci-account-server" in _npm_scripts(world)
+    assert "check:ci-test-account-web" not in _npm_scripts(world)
+
+
+def test_a_pinned_run_judges_a1_against_the_main_checkouts_receipts(
+    tmp_path: pathlib.Path,
+) -> None:
+    """ci:quick files its receipts in the main checkout, so a pinned run (root = the kept clone) reads them there."""
+    rc, out, world, _live, clone = _pinned_run(
+        tmp_path, before=lambda live: _ci_quick_receipt(live, TREE)
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    kept = json.loads((clone / receipt_mod.CACHE_DIR / receipt_mod.LATEST).read_text())
+    assert kept["legs"]["A1"]["source"] == "ci-quick", kept.get("legs")
+    assert not set(VITEST_SCRIPTS) & set(_npm_scripts(world))
+
+
+def test_a_judge_that_cannot_read_runs_the_suites_and_says_why(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Running is never the unsafe direction: an unreadable map or receipt store runs the suites, loudly."""
+
+    def broken() -> dict[str, str]:
+        raise OSError("map unreadable")
+
+    monkeypatch.setattr(receipt_mod, "a1_gates", broken)
+    world = make_world(tmp_path)
+    _ci_quick_receipt(world.root, TREE)
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "the ci:quick receipt leg could not be judged (map unreadable)" in out, out
+    assert receipt["legs"]["A1"]["source"] == "ran"
+    assert set(VITEST_SCRIPTS) <= set(_npm_scripts(world))
+
+
+def test_an_only_a1_run_records_a_covered_step_from_the_receipt(tmp_path: pathlib.Path) -> None:
+    """`--only A1.1` (the serial `a1_suites` of the merge path) applies the same leg: a covered step is recorded from the receipt and its suite does not run."""
+    world = make_world(tmp_path)
+    check = _bare_check(tmp_path, world, opts=vm_check.Options(only=frozenset({"A1.1"})))
+    check.tree = TREE
+    check.run_id = "vmc-x"
+    _ci_quick_receipt(world.root, TREE)
+    assert check.a1_suites() is True
+    assert _npm_scripts(world) == []
+    assert [r["id"] for r in check.steps] == ["A1.1"]
+    assert check.legs["A1"] == {"source": "ci-quick", "receipt": {"A1.1": TREE}}
+
+
+# --------------------------------------------------------------------------- PT13: per-leg reuse (agent/plans/PLAN-proof-tree.md D8)
+
+ACCOUNT_TREE = "7" * 40
+OTHER_HASH = "6" * 64
+CLI_DIGEST = "c1" * 32
+# The whole-tier digest after an account-only commit: every account surface is in it, so it moves.
+ACCOUNT_MOVED_DIGEST = "5" * 64
+RENET_STEPS = vm_check.PHASE_STEPS[vm_check.SIDE_RENET]
+
+
+class LegWorld(World):
+    """A World whose tree and renet binary hash are set per run: `tree` is HEAD^{tree} and `renet_hash` is both the local binary's sha256 and the hash the worker reports, so V1.1's deploy check holds at either."""
+
+    def __init__(self, root: pathlib.Path, tree: str = TREE, renet_hash: str = HASH) -> None:
+        super().__init__(root)
+        self.tree_id = tree
+        self.renet_hash = renet_hash
+
+    def sha256(self, path: pathlib.Path) -> str | None:
+        return self.renet_hash if path.name == "renet" else None
+
+    def run(self, argv, env=None, timeout=None) -> vm_check.Result:
+        if argv[0] == "ssh" and argv[-1] == vm_check.PROBE_RENET_HASH:
+            self.calls.append(list(argv))
+            self.envs.append(dict(env or {}))
+            return vm_check.Result(0, self.renet_hash + "\n")
+        return super().run(argv, env, timeout)
+
+    def _git(self, args: list[str]) -> vm_check.Result:
+        if tuple(args) == ("rev-parse", "HEAD^{tree}"):
+            return vm_check.Result(0, self.tree_id + "\n")
+        return super()._git(args)
+
+
+def leg_key(_root: pathlib.Path, sha: str) -> dict[str, str] | None:
+    """The renet leg key of a fixture tree: the binary's sha256 and a cli-remote digest no account commit moves."""
+    return {"renetSha256": sha, "cliRemote": CLI_DIGEST} if sha else None
+
+
+def _forks(world: World) -> list[list[str]]:
+    return [c for c in world.rdc_calls() if c[:2] == ["repo", "fork"]]
+
+
+def _first_renet_run(tmp_path: pathlib.Path, key_fn: Any) -> dict[str, Any]:
+    world = LegWorld(make_world(tmp_path).root)
+    rc, out, receipt = run_check(tmp_path, world, renet_leg_key_fn=key_fn)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert len(_forks(world)) == 2, world.rdc_calls()
+    return receipt
+
+
+def keyed_on_leg_inputs(_inputs: str) -> Any:
+    return leg_key
+
+
+def keyed_on_whole_tier(inputs: str) -> Any:
+    """The control's key: the binary's sha256 beside the whole-tier `inputs` digest of the run, which every account surface is in."""
+    return lambda _root, sha: {"renetSha256": sha, "cliRemote": inputs} if sha else None
+
+
+def scenario_account_only_commit_reuses_the_renet_legs(
+    tmp_path: pathlib.Path, key_for: Any = keyed_on_leg_inputs
+) -> None:
+    """PT13 case 1: after a VERIFIED full run, an account-only commit moves the tree and the whole-tier digest but neither the renet binary nor the cli-remote digest, so every renet and client leg is reused from that receipt and only the account legs run. `key_for(inputs)` is the leg key function of a run whose whole-tier digest is `inputs`."""
+    first = _first_renet_run(tmp_path, key_for(DIGEST))
+    assert first["legs"]["renet"] == {
+        "source": "ran",
+        "run": first["runId"],
+        "key": key_for(DIGEST)(tmp_path, HASH),
+    }, first["legs"]
+    world = LegWorld(make_world(tmp_path).root, tree=ACCOUNT_TREE)
+    rc, out, receipt = run_check(
+        tmp_path,
+        world,
+        inputs=ACCOUNT_MOVED_DIGEST,
+        renet_leg_key_fn=key_for(ACCOUNT_MOVED_DIGEST),
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt["tree"] == ACCOUNT_TREE
+    assert _forks(world) == [], "a reused renet phase forks nothing: %s" % world.rdc_calls()
+    assert receipt["legs"]["renet"] == {
+        "source": "reused",
+        "receipt": {"runId": first["runId"], "tree": TREE},
+        "key": {"renetSha256": HASH, "cliRemote": CLI_DIGEST},
+    }, receipt["legs"]
+    rows = {r["id"]: r for r in receipt["steps"]}
+    for step in RENET_STEPS:
+        assert rows[step]["verdict"] == "ok", rows.get(step)
+        # A reused leg names its source receipt.
+        assert first["runId"] in rows[step]["desc"], rows[step]
+        assert TREE[:12] in rows[step]["evidence"], rows[step]
+    assert [r["id"] for r in receipt["steps"] if r["id"] in RENET_STEPS] == list(RENET_STEPS)
+    # Only the account legs ran: every account step has a row, and its suites and drills were called.
+    assert set(A_STEPS) <= set(rows), sorted(rows)
+    assert _npm_scripts(world) == [s for _id, s, _p in vm_check.ACCOUNT_SUITES]
+    assert receipt["phases"]["renet"] == {"required": True, "ran": True}
+    assert receipt["phases"]["account"] == {"required": True, "ran": True}
+    assert "renet legs reused from VERIFIED receipt %s" % first["runId"] in out, out
+
+
+def test_an_account_only_commit_reuses_every_renet_and_client_leg(tmp_path: pathlib.Path) -> None:
+    scenario_account_only_commit_reuses_the_renet_legs(tmp_path)
+
+
+def test_the_control_keyed_on_the_whole_tier_digest_runs_every_leg(
+    tmp_path: pathlib.Path,
+) -> None:
+    """PT13's control: reuse keyed on the whole-tier `inputs` digest, which an account-only commit moves, runs every renet leg again, so case 1 fails under it."""
+    with pytest.raises(AssertionError, match="a reused renet phase forks nothing"):
+        scenario_account_only_commit_reuses_the_renet_legs(tmp_path, keyed_on_whole_tier)
+
+
+def test_a_changed_renet_sha256_runs_the_renet_legs(tmp_path: pathlib.Path) -> None:
+    """PT13 case 2: a rebuilt renet binary is a new key, so the renet legs run and the receipt records them as ran under the new key."""
+    first = _first_renet_run(tmp_path, leg_key)
+    world = LegWorld(make_world(tmp_path).root, tree=ACCOUNT_TREE, renet_hash=OTHER_HASH)
+    rc, out, receipt = run_check(
+        tmp_path, world, inputs=ACCOUNT_MOVED_DIGEST, renet_leg_key_fn=leg_key
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert len(_forks(world)) == 2, world.rdc_calls()
+    assert receipt["legs"]["renet"] == {
+        "source": "ran",
+        "run": receipt["runId"],
+        "key": {"renetSha256": OTHER_HASH, "cliRemote": CLI_DIGEST},
+    }
+    assert not [r for r in receipt["steps"] if first["runId"] in r["desc"]]
+    assert "renet legs run: " in out, out
+    assert "another renet sha256" in out, out
+
+
+def test_a_changed_cli_remote_digest_runs_the_renet_legs(tmp_path: pathlib.Path) -> None:
+    _first_renet_run(tmp_path, leg_key)
+    world = LegWorld(make_world(tmp_path).root, tree=ACCOUNT_TREE)
+    rc, out, receipt = run_check(
+        tmp_path,
+        world,
+        inputs=ACCOUNT_MOVED_DIGEST,
+        renet_leg_key_fn=lambda _root, sha: {"renetSha256": sha, "cliRemote": "c2" * 32},
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert len(_forks(world)) == 2
+    assert receipt["legs"]["renet"]["source"] == "ran"
+    assert "cli-remote digest" in out, out
+
+
+def test_a_failed_run_is_never_a_source(tmp_path: pathlib.Path) -> None:
+    """Only a VERIFIED receipt is a source: a run that ran the renet legs but FAILED an account suite leaves them to be run again."""
+    world = LegWorld(make_world(tmp_path).root)
+    world.suites["A1.3"] = (1, "error TS2304\n")
+    rc, out, receipt = run_check(tmp_path, world, renet_leg_key_fn=leg_key)
+    assert rc == vm_check.EXIT_FAILED, out
+    world = LegWorld(make_world(tmp_path).root, tree=ACCOUNT_TREE)
+    rc, out, receipt = run_check(
+        tmp_path, world, inputs=ACCOUNT_MOVED_DIGEST, renet_leg_key_fn=leg_key
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert len(_forks(world)) == 2
+    assert receipt["legs"]["renet"]["source"] == "ran"
+
+
+def test_an_unreadable_key_runs_the_renet_legs_and_records_no_key(tmp_path: pathlib.Path) -> None:
+    """Running is never the unsafe direction: no key (no binary hash, an unreadable digest) runs the legs, and a receipt with no key can never be a source."""
+    _first_renet_run(tmp_path, leg_key)
+    world = LegWorld(make_world(tmp_path).root, tree=ACCOUNT_TREE)
+    rc, out, receipt = run_check(
+        tmp_path, world, inputs=ACCOUNT_MOVED_DIGEST, renet_leg_key_fn=lambda _r, _s: None
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert len(_forks(world)) == 2
+    assert receipt["legs"]["renet"] == {"source": "ran", "run": receipt["runId"]}
+    assert "no renet leg key" in out, out
+
+
+def test_a_pinned_run_reuses_the_renet_legs_from_the_main_checkouts_receipt(
+    tmp_path: pathlib.Path,
+) -> None:
+    """The proof tree's pinned run files its receipts in the main checkout, so its source receipt is read there, never in the kept clone."""
+    (tmp_path / "seed").mkdir()
+    (tmp_path / "pin").mkdir()
+    first = _first_renet_run(tmp_path / "seed", leg_key)
+    rc, out, world, _live, clone = _pinned_run(
+        tmp_path / "pin",
+        before=lambda live: receipt_mod.write(live, first),
+        renet_leg_key_fn=leg_key,
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert _forks(world) == [], world.rdc_calls()
+    kept = json.loads((clone / receipt_mod.CACHE_DIR / receipt_mod.LATEST).read_text())
+    assert kept["legs"]["renet"]["source"] == "reused"
+    assert kept["legs"]["renet"]["receipt"] == {"runId": first["runId"], "tree": TREE}
+
+
+def test_v1_2_requires_b_mount_to_be_invisible_to_a() -> None:
+    """V1.2 reads A's listing of B's mount: a refused, path-naming answer is the row's pass, a listing that succeeds is its failure."""
+    b = "%s/guid-b" % vm_check.MOUNTS
+    assert vm_check.shell_refused("ls: cannot access '%s': No such file or directory" % b, b)
+    assert not vm_check.shell_refused("ls: cannot access '/other': No such file or directory", b)
+
+
+def test_v1_2_listing_accepts_the_stub_directory_refusal_naming_b_mount() -> None:
+    """The live refusal is `ls: cannot open directory '<mount>': Permission denied` inside a GENERAL_ERROR envelope; a listing that succeeds or a refusal naming another path stays a failure."""
+    b = "%s/guid-b" % vm_check.MOUNTS
+    env = '{ "message": "SSH exited with code 2: ls: cannot open directory \'%s\': Permission denied" }'
+    assert vm_check.listing_refused(env % b, b)
+    assert not vm_check.listing_refused(env % "/other", b)
+    assert not vm_check.listing_refused("", b)
+    assert not vm_check.shell_refused(env % b, b)
+
+
+def test_v1_2_listing_permission_denied_counts_only_in_the_stub_shape() -> None:
+    """Only `ls: cannot open directory '<B mount>': Permission denied`, the exact quoted path, is the stub refusal; a `Permission denied` on a path under B's mount, on a sibling mount whose name starts with B's, or in any other wording is not."""
+    b = "%s/guid-b" % vm_check.MOUNTS
+    env = '{ "message": "SSH exited with code 2: %s" }'
+    stub = "ls: cannot open directory '%s': Permission denied" % b
+    assert vm_check.listing_refused(env % stub, b)
+    assert vm_check.listing_refused(stub + "\n", b)
+    for other in (
+        "ls: cannot open directory '%s/data': Permission denied" % b,
+        "ls: cannot open directory '%s2': Permission denied" % b,
+        "ls: cannot access '%s/.rediacc.json': Permission denied" % b,
+        "sudo: unable to open %s: Permission denied" % b,
+        "Permission denied (publickey). %s" % b,
+    ):
+        assert not vm_check.listing_refused(env % other, b), other
+
+
+def test_v1_2_visibility_row_fails_when_a_can_list_b(tmp_path: pathlib.Path) -> None:
+    rc, out = run_merge(tmp_path, make_world(tmp_path, ro_breach=True))
+    assert rc != 0
+    assert "cannot list B's mount" in out, out
+
+
+# --------------------------------------------------------------------------- the proof tree as its own pinned clone (working-tree design section 6)
+
+
+def _proof_git(cwd: pathlib.Path, *args: str) -> str:
+    return subprocess.run(
+        [
+            "git",
+            "-C",
+            str(cwd),
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "-c",
+            "protocol.file.allow=always",
+            *args,
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
+def _proof_world(
+    tmp_path: pathlib.Path, reason: str = "proof"
+) -> tuple[pathlib.Path, pathlib.Path, str]:
+    """A main checkout with one submodule and two commits, and a linked tree locked with `reason` at the tip, its submodule initialised. Returns (main, tree, tip)."""
+    sub = tmp_path / "sub"
+    sub.mkdir()
+    _proof_git(sub, "init", "-q")
+    (sub / "s").write_text("s")
+    _proof_git(sub, "add", "s")
+    _proof_git(sub, "commit", "-q", "-m", "s")
+    main = tmp_path / "main"
+    main.mkdir()
+    _proof_git(main, "init", "-q")
+    (main / "a").write_text("a")
+    _proof_git(main, "add", "a")
+    _proof_git(main, "commit", "-q", "-m", "a")
+    _proof_git(main, "submodule", "add", "-q", str(sub), "mod")
+    _proof_git(main, "commit", "-q", "-m", "mod")
+    tip = _proof_git(main, "rev-parse", "HEAD")
+    tree = tmp_path / "main-proof"
+    _proof_git(
+        main, "worktree", "add", "-q", "--detach", "--lock", "--reason", reason, str(tree), tip
+    )
+    _proof_git(tree, "submodule", "update", "-q", "--init")
+    return main, tree, tip
+
+
+def _no_kept_clone(tmp_path: pathlib.Path) -> dict[str, str]:
+    return {"XDG_CACHE_HOME": str(tmp_path / "cache"), "HOME": str(tmp_path / "home")}
+
+
+def test_a_clean_proof_tree_at_the_pin_is_its_own_clone(tmp_path: pathlib.Path) -> None:
+    _main, tree, tip = _proof_world(tmp_path)
+    assert vm_check.resolve_pin(tree, tip, _no_kept_clone(tmp_path)) == (tree, tip)
+    assert vm_check.resolve_pin(tree, tip[:10], _no_kept_clone(tmp_path)) == (tree, tip)
+
+
+def test_a_dirty_proof_tree_is_refused_naming_the_path(tmp_path: pathlib.Path) -> None:
+    _main, tree, tip = _proof_world(tmp_path)
+    (tree / "a").write_text("changed")
+    got = vm_check.resolve_pin(tree, tip, _no_kept_clone(tmp_path))
+    assert isinstance(got, str), got
+    assert "not clean" in got, got
+    # The porcelain row itself: the bare " a" is also in the fixed text "; a pinned run proves".
+    assert "( M a)" in got, got
+
+
+def test_an_untracked_path_in_the_proof_tree_is_refused(tmp_path: pathlib.Path) -> None:
+    _main, tree, tip = _proof_world(tmp_path)
+    (tree / "stray").write_text("x")
+    got = vm_check.resolve_pin(tree, tip, _no_kept_clone(tmp_path))
+    assert isinstance(got, str), got
+    assert "not clean" in got, got
+    assert "stray" in got, got
+
+
+def test_a_proof_submodule_off_its_gitlink_is_refused(tmp_path: pathlib.Path) -> None:
+    _main, tree, tip = _proof_world(tmp_path)
+    (tree / "mod" / "t").write_text("t")
+    _proof_git(tree / "mod", "add", "t")
+    _proof_git(tree / "mod", "commit", "-q", "-m", "t")
+    got = vm_check.resolve_pin(tree, tip, _no_kept_clone(tmp_path))
+    assert isinstance(got, str), got
+    assert "not clean" in got, got
+    assert " mod" in got, got
+
+
+def test_a_submodule_row_off_its_gitlink_is_refused_past_a_clean_status(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # `git status --ignore-submodules=none` already shows a moved submodule, so the porcelain branch answers first in a real tree; a status that reads clean beside a `+` row pins the `submodule status` branch on its own.
+    _main, tree, tip = _proof_world(tmp_path)
+    real = vm_check.trigger.make_git
+
+    def make_git(cwd: pathlib.Path) -> Callable[[list[str]], str | None]:
+        inner = real(cwd)
+
+        def git(args: list[str]) -> str | None:
+            if args[:1] == ["status"]:
+                return ""
+            if args[:2] == ["submodule", "status"]:
+                return "+%s mod (heads/main)" % ("1" * 40)
+            return inner(args)
+
+        return git
+
+    monkeypatch.setattr(vm_check.trigger, "make_git", make_git)
+    got = vm_check.resolve_pin(tree, tip, _no_kept_clone(tmp_path))
+    assert isinstance(got, str), got
+    assert "submodule off its gitlink (+%s mod" % ("1" * 40) in got, got
+
+
+def test_a_proof_submodule_with_dirty_content_is_refused(tmp_path: pathlib.Path) -> None:
+    _main, tree, tip = _proof_world(tmp_path)
+    (tree / "mod" / "s").write_text("changed")
+    got = vm_check.resolve_pin(tree, tip, _no_kept_clone(tmp_path))
+    assert isinstance(got, str), got
+    assert "not clean" in got, got
+    assert " mod" in got, got
+
+
+def test_a_submodule_ignore_setting_cannot_hide_a_dirty_submodule(tmp_path: pathlib.Path) -> None:
+    _main, tree, tip = _proof_world(tmp_path)
+    _proof_git(tree, "config", "submodule.mod.ignore", "all")
+    (tree / "mod" / "s").write_text("changed")
+    got = vm_check.resolve_pin(tree, tip, _no_kept_clone(tmp_path))
+    assert isinstance(got, str), got
+    assert "not clean" in got, got
+    assert " mod" in got, got
+
+
+def test_a_tree_locked_for_another_reason_still_needs_the_kept_clone(
+    tmp_path: pathlib.Path,
+) -> None:
+    _main, tree, tip = _proof_world(tmp_path, reason="lease")
+    got = vm_check.resolve_pin(tree, tip, _no_kept_clone(tmp_path))
+    assert isinstance(got, str), got
+    assert "kept clone" in got, got
+    assert "sits at no commit" in got, got
+
+
+def test_a_proof_tree_pinned_below_its_head_still_needs_the_kept_clone(
+    tmp_path: pathlib.Path,
+) -> None:
+    _main, tree, _tip = _proof_world(tmp_path)
+    first = _proof_git(tree, "rev-parse", "HEAD~1")
+    got = vm_check.resolve_pin(tree, first, _no_kept_clone(tmp_path))
+    assert isinstance(got, str), got
+    assert "kept clone" in got, got
+
+
+def test_an_explicit_clone_dir_wins_over_the_proof_tree(tmp_path: pathlib.Path) -> None:
+    main, tree, tip = _proof_world(tmp_path)
+    clone = tmp_path / "seated"
+    subprocess.run(["git", "clone", "-q", str(main), str(clone)], check=True)
+    _proof_git(clone, "checkout", "-q", "--detach", tip)
+    env = {**_no_kept_clone(tmp_path), "CI_QUICK_CLONE_DIR": str(clone)}
+    assert vm_check.resolve_pin(tree, tip, env) == (clone, tip)
+
+
+# --------------------------------------------------------------------------- --failed: rerun just what the current receipt failed or skipped
+
+
+@pytest.mark.parametrize(
+    ("other", "message"),
+    [
+        (["--only", "V1.2"], "--failed reads its steps from the current receipt"),
+        (["--dry-run"], "--failed reruns steps; --dry-run judges nothing"),
+        (["--windows-client", "192.168.111.30"], "--windows-client does not combine with --failed"),
+    ],
+)
+def test_failed_parses_and_refuses_what_it_cannot_combine_with(
+    capsys: pytest.CaptureFixture[str], other: list[str], message: str
+) -> None:
+    """Each pairing is refused by its own --failed rule, read from the parser's message, so another parser error firing first does not pass the test (review c5a643f3.2)."""
+    assert vm_check.parse_args(["--failed"], {}).failed is True
+    assert vm_check.parse_args([], {}).failed is False
+    with pytest.raises(SystemExit):
+        vm_check.parse_args(["--failed", *other], {})
+    err = capsys.readouterr().err
+    assert message in err, err
+
+
+def _receipt_with(rows: list[tuple[str, str]], **over: Any) -> dict[str, Any]:
+    return {
+        "status": receipt_mod.FAILED,
+        "tree": TREE,
+        "runId": "vmc-base",
+        "reason": {"class": "step-failed", "detail": "x"},
+        "teardown": {"ok": True, "leftovers": []},
+        "steps": [{"id": sid, "verdict": verdict, "desc": sid} for sid, verdict in rows],
+        **over,
+    }
+
+
+def test_failed_rerun_ids_maps_failed_and_skipped_rows_to_only_ids() -> None:
+    """A FAIL or skip row of a nameable step is rerun by its id; a failed external leg row `X.<leg>` by its leg id; ok rows and the infra chain are not rerun."""
+    receipt = _receipt_with(
+        [
+            ("P0", "ok"),
+            ("A1.1", "FAIL"),
+            ("V1.1", "FAIL"),
+            ("V1.2", "skip"),
+            ("U1", "ok"),
+            ("X.multi-machine-11", "FAIL"),
+            ("XR", "ok"),
+            ("T", "ok"),
+        ]
+    )
+    ids, why = vm_check.failed_rerun_ids(receipt, TREE)
+    assert why == "", why
+    assert ids == frozenset({"A1.1", "V1.1", "V1.2", "multi-machine-11"}), ids
+
+
+@pytest.mark.parametrize(
+    ("receipt", "want"),
+    [
+        (None, "no current vm:check receipt"),
+        (
+            _receipt_with([("V1.2", "FAIL")], tree="9" * 40),
+            "is for tree 999999999999, not this tree",
+        ),
+        (_receipt_with([("V1.2", "ok")], status=receipt_mod.VERIFIED), "is VERIFIED"),
+        (_receipt_with([("XR", "FAIL")]), "XR, which --only cannot rerun"),
+        (_receipt_with([("V1.2", "FAIL"), ("--", "FAIL")]), "stopped part-way"),
+    ],
+)
+def test_failed_rerun_ids_refuses_by_name(receipt: dict[str, Any] | None, want: str) -> None:
+    ids, why = vm_check.failed_rerun_ids(receipt, TREE)
+    assert ids == frozenset()
+    assert want in why, why
+
+
+def test_failed_reruns_only_the_red_suite_and_merges_to_verified(tmp_path: pathlib.Path) -> None:
+    """End to end: a red A1.1 makes the receipt FAILED; `--failed` reruns A1.1 alone (no other suite, no fork) through `--only`, and the merge makes the receipt VERIFIED. CONTROL: a plain `--only` with no ids is refused, so the ids came from the receipt."""
+    red = make_world(tmp_path, suites={"A1.1": (1, "FAIL x\n1 failed\n")})
+    rc, out = run_merge(tmp_path, red)
+    assert rc == vm_check.EXIT_FAILED, out
+    world = make_world(tmp_path)
+    rc, out = run_merge(tmp_path, world, "--failed")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "--failed reruns A1.1 from receipt" in out, out
+    assert _npm_scripts(world) == ["check:ci-account-server"], _npm_scripts(world)
+    assert not [c for c in world.rdc_calls() if c[:2] == ["repo", "fork"]]
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"account"}).ok
+
+
+def test_failed_reruns_a_failed_step_and_the_steps_it_skipped(tmp_path: pathlib.Path) -> None:
+    """V1.1 failed, so V1.2-V1.7 and the extra drills that need its forks are skip rows; `--failed` reruns V1.1 and every skipped step, and the merge (which takes a skipped step as repairable) makes the receipt VERIFIED. CONTROL: `--only V1.1` alone stays NOT_VERIFIED (test_a_failure_that_stopped_the_battery_never_merges_to_verified)."""
+    root = tmp_path / "repo"
+    root.mkdir()
+    rc, out = run_merge(tmp_path, _StaleRenetWorld(root))
+    assert rc == vm_check.EXIT_FAILED, out
+    base = archived(make_world(tmp_path))
+    skipped = sorted(r["id"] for r in base["steps"] if r["verdict"] == "skip")
+    needs_forks = sorted(
+        s for s in V_STEPS if s not in ("P5", "V1.1") and "V1.1" in vm_check.VmCheck._ONLY_DEPS[s]
+    )
+    assert skipped == needs_forks, (skipped, needs_forks)
+    assert {"V1.2", "V1.7"} <= set(skipped)
+    world = make_world(tmp_path)
+    rc, out = run_merge(tmp_path, world, "--failed")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    # The rerun is exactly V1.1 and the steps it skipped, read from the run's own line and record (review c5a643f3.3).
+    assert "--failed reruns %s from receipt" % ", ".join(sorted(["V1.1", *skipped])) in out, out
+    merged = archived(world)["merged"][-1]
+    assert merged["steps"] == sorted(["V1.1", *skipped]), merged
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"renet"}).ok
+
+
+def test_failed_on_a_verified_tree_is_refused_before_any_fleet_work(tmp_path: pathlib.Path) -> None:
+    run_merge(tmp_path, make_world(tmp_path))
+    world = make_world(tmp_path)
+    rc, out = run_merge(tmp_path, world, "--failed")
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert "--failed refused before touching any fleet" in out, out
+    assert "is VERIFIED" in out, out
+    assert world.rdc_calls() == []
+
+
+# --------------------------------------------------------------------------- review findings 882a9d3e and 656e5b07
+
+
+def test_a_step_whose_prerequisite_was_skipped_is_skipped_too(tmp_path: pathlib.Path) -> None:
+    """Review 882a9d3e.2: a two-level chain A <- B <- C, where C names only B. A failed, so B is skipped; C must be skipped as well (it needs B's inputs), naming B. CONTROL: D needs nothing and still runs."""
+    check = _bare_check(tmp_path, make_world(tmp_path))
+    cast("Any", check)._ONLY_DEPS = {"B": ("A",), "C": ("B",), "D": ()}
+    check.broken["A"] = "failed"
+    ran: list[str] = []
+
+    def step(name: str) -> Any:
+        def fn() -> bool:
+            ran.append(name)
+            return check.check(name, "ran %s" % name, True)
+
+        return fn
+
+    for name in ("B", "C", "D"):
+        check._guarded(name, step(name))
+    assert ran == ["D"], ran
+    rows = {r["id"]: r for r in check.steps}
+    assert rows["B"]["verdict"] == "skip"
+    assert rows["C"]["verdict"] == "skip", rows["C"]
+    assert "needs B, which was skipped" in rows["C"]["desc"], rows["C"]
+    assert rows["D"]["verdict"] == "ok"
+
+
+def test_the_keep_going_notice_on_an_account_only_run_names_no_renet_phase(
+    tmp_path: pathlib.Path,
+) -> None:
+    """Review 882a9d3e.3: an account-only run with a red suite runs no renet phase and no external leg, so the notice says nothing else is planned. CONTROL: a both-sides run says the renet phase still runs (test_a_red_suite_fails_the_run_and_the_renet_phase_still_runs)."""
+    world = account_only_world(tmp_path, suites={"A1.1": (1, "FAIL x\n1 failed\n")})
+    rc, out, _receipt = run_check(tmp_path, world, "--changed")
+    assert rc == vm_check.EXIT_FAILED, out
+    assert "the account phase has a finding; nothing else is planned on this run" in out, out
+    assert "the renet phase" not in out.split("account phase has a finding", 1)[1].splitlines()[0]
+
+
+def test_a_recreate_that_leaves_the_fleet_running_is_measured_again(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review 656e5b07.1: `ops down` exits 0 but the short VM keeps running, so `ops status` reads every ip running after the recreate; the disks are measured again and the still-short disk is refused, never reused. CONTROL: a running fleet whose disks meet VM_DSK is reused (test_a_running_fleet_whose_disks_meet_vm_dsk_is_reused)."""
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
+    world = make_world(tmp_path, running=TWO_WORKERS, disks={WORKER: 18 * vm_check.GIB})
+    real = world._rdc
+
+    def sticky_down(args: list[str], env: dict[str, str]) -> vm_check.Result:
+        if tuple(strip_config(args)[:2]) == ("ops", "down"):
+            return vm_check.Result(0, "")
+        return real(args, env)
+
+    monkeypatch.setattr(world, "_rdc", sticky_down)
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    leg = _leg(receipt, "multi-vm", "multi-machine-11")
+    assert "fleet-disk-too-small" in leg["detail"], leg
+    assert "was recreated once" in leg["detail"], leg
+    assert "reused" not in leg["detail"], leg
+    assert world.bash_cmds == []
+    assert _disk_probes(world).count(WORKER) == 2, _disk_probes(world)
+
+
+def test_an_unparseable_disk_size_is_named_as_such(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review 656e5b07.2: ssh exits 0 with text that is no size; the refusal says `unparseable size: <text>`, never `ssh rc=0`."""
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
+    world = make_world(tmp_path, running=TWO_WORKERS, disks={WORKER: "lsblk: not found"})
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    leg = _leg(receipt, "multi-vm", "multi-machine-11")
+    assert "%s unmeasured: unparseable size: lsblk: not found" % WORKER in leg["detail"], leg
+    assert "ssh rc=0" not in leg["detail"], leg
+
+
+# --------------------------------------------------------------------------- review 52177afc.1: V1.2 proves B's mount is not mounted in A's session
+
+
+def _mount_rows(receipt: dict[str, Any]) -> list[dict[str, Any]]:
+    return [r for r in _rows(receipt, "V1.2") if "mountpoint" in r["desc"]]
+
+
+def test_a_real_b_mount_with_a_restrictive_mode_fails_v12(tmp_path: pathlib.Path) -> None:
+    """Review 52177afc.1: B's real mount visible to A with a restrictive mode refuses `ls` with the stub's exact line, so the listing row alone passes; `mountpoint` from A's session says it IS a mountpoint, and V1.2 fails. CONTROL: test_the_detached_stub_passes_v12_through_mountpoint."""
+    world = make_world(tmp_path, b_mount="restricted")
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_FAILED, out
+    rows = _mount_rows(receipt)
+    assert [r["verdict"] for r in rows] == ["FAIL"], rows
+    assert "is a mountpoint" in rows[0]["evidence"], rows
+    assert receipt["reason"]["detail"].startswith("V1.2"), receipt["reason"]
+
+
+@pytest.mark.parametrize("b_mount", ["stub", "absent"])
+def test_the_detached_stub_passes_v12_through_mountpoint(
+    tmp_path: pathlib.Path, b_mount: str
+) -> None:
+    """The control: the detached stub (`is not a mountpoint`) and a path A cannot see at all (`No such file or directory`) both pass the mountpoint row, and the run is VERIFIED."""
+    world = make_world(tmp_path, b_mount=b_mount)
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert [r["verdict"] for r in _mount_rows(receipt)] == ["ok"], _rows(receipt, "V1.2")
+
+
+@pytest.mark.parametrize(
+    ("text", "want"),
+    [
+        (f"{DATASTORE_PATH}/mounts/b is not a mountpoint\n", True),
+        (f"mountpoint: {DATASTORE_PATH}/mounts/b: No such file or directory", True),
+        (f"{DATASTORE_PATH}/mounts/b is a mountpoint\n", False),
+        (f"{DATASTORE_PATH}/mounts/b2 is not a mountpoint\n", False),
+        (f"{DATASTORE_PATH}/mounts/b/x is not a mountpoint\n", False),
+        ("", False),
+        ('{ "success": false, "command": "term connect" }', False),
+    ],
+)
+def test_mount_absent_reads_only_a_positive_answer_for_the_exact_path(
+    text: str, want: bool
+) -> None:
+    assert vm_check.mount_absent(text, f"{DATASTORE_PATH}/mounts/b") is want
+
+
+def test_an_only_run_that_wants_no_vitest_suite_writes_no_a1_leg(tmp_path: pathlib.Path) -> None:
+    """Review f8785b6f.1: `--only A1.3` wants no step the A1 gate map names, so no vitest suite is judged or run; the run records no `legs.A1` (a merge would otherwise replace the base receipt's real ci-quick record with a false `ran` one) and claims no receipt is missing. CONTROL: `--only A1.1` still records its leg (test_an_only_a1_run_records_a_covered_step_from_the_receipt)."""
+    world = make_world(tmp_path)
+    check = _bare_check(tmp_path, world, opts=vm_check.Options(only=frozenset({"A1.3"})))
+    check.tree = TREE
+    check.run_id = "vmc-x"
+    assert check.a1_suites() is True
+    assert _npm_scripts(world) == ["typecheck"], _npm_scripts(world)
+    assert "A1" not in check.legs, check.legs
+    assert "no ci:quick receipt covers" not in cast("Any", check.out).getvalue(), cast(
+        "Any", check.out
+    ).getvalue()
+
+
+def test_an_only_renet_step_run_never_consults_renet_reuse(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review a3c01f19.1: an `--only V1.2` run asks to run V1.2, so it must never take the renet rows from an earlier VERIFIED receipt. `renet_reuse` is planted to answer "reused" and record the call; the run never calls it and V1.2 forks and runs. CONTROL: a full run does consult it (the PT13 reuse tests)."""
+    asked: list[str] = []
+
+    real = vm_check.VmCheck.renet_reuse
+
+    def planted(self: vm_check.VmCheck) -> bool:
+        # The full run `_run_only` plants first is not the run under test: it reuses nothing.
+        if not self.opts.only:
+            return real(self)
+        asked.append("renet_reuse")
+        return True
+
+    monkeypatch.setattr(vm_check.VmCheck, "renet_reuse", planted)
+    world = make_world(tmp_path, stored_ok=True)
+    _rc, text, _ = _run_only(tmp_path, world, "V1.2")
+    assert asked == [], asked
+    assert [c for c in world.rdc_calls() if c[:2] == ["repo", "fork"]]
+    assert "reused from VERIFIED receipt" not in text
+
+
+def _listing_row(receipt: dict[str, Any]) -> dict[str, Any]:
+    rows = [r for r in _rows(receipt, "V1.2") if r["desc"].startswith("A cannot list B's mount")]
+    assert len(rows) == 1, _rows(receipt, "V1.2")
+    return rows[0]
+
+
+def test_the_v12_listing_row_passes_on_the_stub_refusal_of_b_mount_itself(
+    tmp_path: pathlib.Path,
+) -> None:
+    """Review 52177afc.2, the row itself rather than the helper: A's `ls` of B's mount exits non-zero with `Permission denied` on B's mount path (the detached stub), and the V1.2 listing row is ok and keeps that line as evidence."""
+    world = make_world(tmp_path, b_mount="stub")
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    row = _listing_row(receipt)
+    assert row["verdict"] == "ok", row
+    assert "Permission denied" in row["evidence"], row
+
+
+def test_the_v12_listing_row_fails_on_a_permission_denied_elsewhere(tmp_path: pathlib.Path) -> None:
+    """The control: `Permission denied` on another path (not B's mount) is no refusal of B's mount, so the listing row FAILs and the run is FAILED on V1.2, although `ls` exited non-zero and `mountpoint` says nothing is mounted."""
+    world = make_world(tmp_path, b_mount="denied-elsewhere")
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_FAILED, out
+    assert _listing_row(receipt)["verdict"] == "FAIL", _listing_row(receipt)
+    assert receipt["reason"]["detail"].startswith("V1.2: A cannot list B's mount"), receipt[
+        "reason"
+    ]
+
+
+class SuiteWaitsForForksWorld(World):
+    """A world whose A1.1 suite blocks until V1.1 has started (5 s at most) and records whether it saw it, so a battery that joins A1 before the renet phase leaves the suite waiting out its timeout."""
+
+    def __init__(self, root: pathlib.Path, **over: Any) -> None:
+        super().__init__(root, **over)
+        self.v1_1_started = threading.Event()
+        self.suite_saw_forks: list[bool] = []
+
+    def run_suite(self, argv, env=None, timeout=None) -> vm_check.Result:
+        if list(argv)[4:5] == ["check:ci-account-server"]:
+            self.suite_saw_forks.append(self.v1_1_started.wait(5))
+        return super().run_suite(argv, env, timeout)
+
+
+def test_a1_joins_at_the_end_of_the_battery_so_the_suites_overlap_the_renet_phase(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Rank 3 of the 2026-12-08 proof-cycle consultation: `a1_join` ran before `renet_reuse` and `_renet_phase`, so the fleet idled while the sequential account suites finished (780-1,340 s per full run). The join now ends `_battery`, so A1.1 is still running when V1.1 starts. CONTROL: with the join before the renet phase, the suite waits out its 5 s and records False. The rows and the verdict are the same as before, only their order moves."""
+    world = SuiteWaitsForForksWorld(tmp_path / "repo")
+    (tmp_path / "repo").mkdir(exist_ok=True)
+    real_v11 = vm_check.VmCheck.v1_1_forks
+    events: list[str] = []
+
+    def watched_v11(self: Any, *args: Any) -> Any:
+        events.append("v1.1:thread_unjoined=%s" % (self.a1_thread is not None))
+        world.v1_1_started.set()
+        return real_v11(self, *args)
+
+    monkeypatch.setattr(vm_check.VmCheck, "v1_1_forks", watched_v11)
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert world.suite_saw_forks == [True], world.suite_saw_forks
+    assert events == ["v1.1:thread_unjoined=True"], events
+    ids = _ids(receipt)
+    assert {"A1.1", "A1.2", "A1.3", "A1.4", "A2.1", "P5", "V1.1", "U1"} <= set(ids), ids
+    # The A1 rows now follow the renet phase's.
+    assert max(i for i, s in enumerate(ids) if s == "U1") < min(
+        i for i, s in enumerate(ids) if s.startswith("A1.")
+    ), ids
+
+
+# --------------------------------------------------------------------------- --sides: narrow the required phases
+
+
+def test_sides_parses_and_refuses_what_it_cannot_narrow() -> None:
+    assert vm_check.parse_args(["--sides", "account"], {}).sides == {"account"}
+    assert vm_check.parse_args(["--sides", "renet, account"], {}).sides == {"account", "renet"}
+    assert vm_check.parse_args([], {}).sides == frozenset()
+    for argv in (
+        ["--sides", "moon"],
+        ["--sides", ","],
+        ["--sides", "account", "--only", "V1.2"],
+        ["--sides", "account", "--failed"],
+        ["--sides", "account", "--dry-run"],
+        ["--sides", "account", "--windows-client", "192.168.111.50"],
+    ):
+        with pytest.raises(SystemExit):
+            vm_check.parse_args(argv, {})
+
+
+def run_sides(
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+    world: World,
+    areas: set[str],
+    *argv: str,
+) -> tuple[int, str, dict[str, Any]]:
+    """A `--changed` run on `world` whose trigger is set by hand: both sides required and `areas` touched."""
+
+    def trigger(self: vm_check.VmCheck) -> bool:
+        self.areas = frozenset(areas)
+        self.trigger_info = {
+            "base": "origin/main",
+            "via": "test",
+            "hits": ["private/renet/x.go", "private/account/x.ts"],
+            "sides": ["account", "renet"],
+            "areas": [a for a in vm_check.trigger.AREAS if a in areas],
+        }
+        return True
+
+    monkeypatch.setattr(vm_check.VmCheck, "_evaluate_trigger", trigger)
+    return run_check(tmp_path, world, "--changed", *argv)
+
+
+def test_sides_account_runs_no_renet_phase_no_area_leg_and_records_the_narrowing(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Rank 1 of the 2026-12-08 proof-cycle consultation, the vm:check half: `--sides account` on a change that touched both sides and the ceph and backup areas runs the account phase alone: no renet step, no external leg, no disk preflight, no backup receipt leg, and the receipt records what it dropped. The receipt admits an account push and is phase-missing for a renet one. CONTROL: the same run without `--sides` refuses the full disk before any phase."""
+    gib = vm_check.GIB
+    tight = (int(45.9 * gib), {1: int(24.4 * gib)})
+    world = make_world(tmp_path, disk=tight)
+    rc, out, receipt = run_sides(tmp_path, monkeypatch, world, {"ceph", "backup"})
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert "Refusing to start: VM disk directory" in out, out
+    world = make_world(tmp_path, disk=tight)
+    rc, out, receipt = run_sides(
+        tmp_path, monkeypatch, world, {"ceph", "backup"}, "--sides", "account"
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "narrowed to account" in out, out
+    ids = _ids(receipt)
+    assert {"A1.1", "A1.4", "A2.1"} <= set(ids), ids
+    assert not set(V_STEPS) & set(ids), ids
+    assert not [s for s in ids if s.startswith("X.")], ids
+    assert receipt["phases"] == {
+        "account": {"required": True, "ran": True},
+        "renet": {"required": False, "ran": False},
+    }
+    assert receipt["trigger"]["sides"] == ["account", "renet"]
+    assert receipt["trigger"]["areas"] == []
+    assert receipt["trigger"]["narrowed"] == {
+        "sides": ["account"],
+        "dropped": ["renet"],
+        "areas": ["ceph", "backup"],
+    }
+    assert receipt.get("areas", {}) == {}
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"account"}).ok
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"renet"}).code == "phase-missing"
+
+
+def test_sides_renet_keeps_the_areas_and_drops_the_account_phase(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = make_world(tmp_path)
+    rc, out, receipt = run_sides(tmp_path, monkeypatch, world, set(), "--sides", "renet")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    ids = _ids(receipt)
+    assert "V1.1" in ids
+    assert not [s for s in ids if s.startswith("A1.")], ids
+    assert receipt["trigger"]["narrowed"] == {
+        "sides": ["renet"],
+        "dropped": ["account"],
+        "areas": [],
+    }
+    assert receipt["phases"]["account"] == {"required": False, "ran": False}
+
+
+def test_sides_naming_no_required_side_verifies_nothing_and_touches_no_fleet(
+    tmp_path: pathlib.Path,
+) -> None:
+    world = account_only_world(tmp_path)
+    rc, out, receipt = run_check(tmp_path, world, "--changed", "--sides", "renet")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "names no side this change requires" in out, out
+    assert receipt == {}
+    assert world.rdc_calls() == []
+
+
+def test_a_sides_run_never_replaces_a_same_tree_verified_archive_that_ran_more_sides(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A full VERIFIED run archives TREE with both phases; a later `--sides account` run of the same tree keeps its record under runs/ and leaves receipt.json and the archive byte-identical. CONTROL: with no archive the narrowed run writes both (test_sides_account_runs_no_renet_phase_no_area_leg_and_records_the_narrowing)."""
+    world = make_world(tmp_path)
+    rc, out, full = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    folder = world.root / receipt_mod.CACHE_DIR
+    archive = folder / ("%s.json" % TREE)
+    before = (archive.read_bytes(), (folder / receipt_mod.LATEST).read_bytes())
+    world = make_world(tmp_path)
+    rc, out, latest = run_sides(tmp_path, monkeypatch, world, set(), "--sides", "account")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "ran the renet phase this narrowed run did not, so it stays" in out, out
+    assert (archive.read_bytes(), (folder / receipt_mod.LATEST).read_bytes()) == before
+    assert latest["runId"] == full["runId"]
+    records = list((folder / receipt_mod.RUNS_DIR).glob("*/receipt.json"))
+    narrowed = [json.loads(p.read_text()) for p in records]
+    assert [r["trigger"].get("narrowed", {}).get("sides") for r in narrowed] == [["account"]]
+
+
+def test_an_account_run_then_a_renet_run_of_one_commit_pair_into_one_full_receipt(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Operator ruling ASKED:2026-12-09T08:20Z (worklist #a618a72d): `--sides account`, then `--sides renet` on the same commit, write one paired receipt that admits both sides, as a full run does. CONTROL: the account run alone is phase-missing for renet."""
+    world = make_world(tmp_path)
+    rc, out, first = run_sides(tmp_path, monkeypatch, world, set(), "--sides", "account")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"renet"}).code == "phase-missing"
+    world = make_world(tmp_path)
+    rc, out, latest = run_sides(tmp_path, monkeypatch, world, set(), "--sides", "renet")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "are one full proof" in out, out
+    assert [e["runId"] for e in latest["paired"]] == [first["runId"], latest["paired"][1]["runId"]]
+    assert "narrowed" not in latest["trigger"]
+    assert latest["phases"]["account"]["ran"]
+    assert latest["phases"]["renet"]["ran"]
+    archive = json.loads((world.root / receipt_mod.CACHE_DIR / ("%s.json" % TREE)).read_text())
+    assert archive == latest
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"account", "renet"}).ok
+    assert receipt_mod.full_proof(latest, latest["head"])[0]
+
+
+def test_a_renet_run_of_another_commit_does_not_pair_with_the_account_archive(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The archived account run proved another commit of the same tree: no pair, the renet record goes to runs/ only, and the archive stays."""
+    world = make_world(tmp_path)
+    rc, out, first = run_sides(tmp_path, monkeypatch, world, set(), "--sides", "account")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    folder = world.root / receipt_mod.CACHE_DIR
+    archive = folder / ("%s.json" % TREE)
+    moved = {**first, "head": "7" * 40}
+    archive.write_text(json.dumps(moved), encoding="utf-8")
+    (folder / receipt_mod.LATEST).write_text(json.dumps(moved), encoding="utf-8")
+    before = archive.read_bytes()
+    world = make_world(tmp_path)
+    rc, out, latest = run_sides(tmp_path, monkeypatch, world, set(), "--sides", "renet")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "different commits" in out, out
+    assert "runs/ only" in out, out
+    assert archive.read_bytes() == before
+    assert "paired" not in latest
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"renet"}).code == "phase-missing"
+
+
+# ----------------------------------------------------------------------------- the account server an external leg leaves
+
+
+def _plant_leg_server(
+    tmp_path: pathlib.Path, world: World, pid: int, *, before: str = ""
+) -> pathlib.Path:
+    """The leg's e2e command writes the account-server pid file as `start_account` does (the server runs from private/account of this run's root); `before` is the file's text before the run."""
+    # The name `rediacc_ci.testrun.start_account.run` writes, spelled out so the test does not lean on the module under test.
+    pid_file = tmp_path / "runner-temp" / "account-for-e2e.pid"
+    pid_file.parent.mkdir(parents=True, exist_ok=True)
+    if before:
+        pid_file.write_text(before + "\n")
+
+    def write(command: str) -> None:
+        if "rediacc_ci.testrun.e2e" in command:
+            pid_file.write_text("%d\n" % pid)
+            world.proc_cwds[pid] = str(world.root.resolve() / "private" / "account")
+
+    world.on_bash = write
+    return pid_file
+
+
+def test_teardown_stops_the_account_server_an_external_leg_left_running(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """2026-12-10: leg backup-large-2g's `start_backup_plane` left `npm exec tsx src/entry/node.ts` (PORT=4900) running in its own session after the run ended, holding the proof tree, and the next proof cycle's freeze refused. T stops the process group of the pid the leg recorded."""
+    world = make_world(tmp_path)
+    _plant_leg_server(tmp_path, world, 4242)
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert world.stopped_groups == [4242], out
+    assert "stopped the account server an external leg left running (pid 4242" in out, out
+    assert receipt["teardown"] == {"ok": True, "leftovers": []}
+    assert _rows(receipt, "T")[0]["desc"] == "teardown clean"
+
+
+def test_teardown_stops_the_leg_server_after_an_interrupt_mid_leg(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """SIGINT or SIGTERM during the leg raises RunInterruptedError there; T still runs in `finally` and stops the server the leg already recorded."""
+    world = make_world(tmp_path)
+    pid_file = _plant_leg_server(tmp_path, world, 5151)
+    planted = world.on_bash
+
+    def interrupted(command: str) -> None:
+        planted(command)
+        if pid_file.is_file() and "rediacc_ci.testrun.e2e" in command:
+            raise vm_check.RunInterruptedError("signal SIGTERM")
+
+    world.on_bash = interrupted
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert receipt["reason"]["class"] == "interrupted", receipt["reason"]
+    assert world.stopped_groups == [5151], out
+
+
+def test_a_leg_server_that_will_not_stop_is_a_teardown_leftover(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = make_world(tmp_path, stop_refusal="process group 4242 of pid 4242 still runs")
+    _plant_leg_server(tmp_path, world, 4242)
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert receipt["reason"]["class"] == "teardown-failed", receipt["reason"]
+    assert any("account server pid 4242" in x for x in receipt["teardown"]["leftovers"]), receipt
+
+
+def test_teardown_leaves_a_pid_file_this_run_did_not_write_and_a_server_outside_its_root(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """CONTROL: the pid the file named before the run is an earlier run's, and a pid running from another tree is not this run's; neither is signalled."""
+    world = make_world(tmp_path)
+    _plant_leg_server(tmp_path, world, 4242, before="4242")
+    rc, out, _receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert world.stopped_groups == [], out
+    world = make_world(tmp_path)
+    pid_file = _plant_leg_server(tmp_path, world, 6363)
+    pid_file.unlink(missing_ok=True)
+
+    def elsewhere(command: str) -> None:
+        if "rediacc_ci.testrun.e2e" in command:
+            pid_file.write_text("6363\n")
+            world.proc_cwds[6363] = "/home/someone/other-tree/private/account"
+
+    world.on_bash = elsewhere
+    rc, out, _receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert world.stopped_groups == [], out
+    assert "outside" in out, out
+    assert "left alone" in out, out
+
+
+def _run_with_a_real_leg_server(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, *, kill: bool
+) -> tuple[subprocess.Popen[bytes], str]:
+    """A whole run whose external leg leaves a REAL process (a session leader, as `npx tsx` is) named in the account-server pid file. The world's teardown stop is the real `Host.stop_process_group` when `kill`, and a planted no-op when not. Returns the child and the run's output; the caller kills the child."""
+    child = subprocess.Popen(["sleep", "300"], start_new_session=True)
+    world = make_world(tmp_path)
+    _plant_leg_server(tmp_path, world, child.pid)
+    real = vm_check.Host()
+    monkeypatch.setattr(
+        world, "stop_process_group", lambda pid: real.stop_process_group(pid) if kill else ""
+    )
+    _rc, out, _receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    return child, out
+
+
+def _gone(child: subprocess.Popen[bytes]) -> bool:
+    try:
+        child.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        return False
+    return True
+
+
+def test_the_account_server_an_external_leg_spawned_has_exited_when_the_drill_ends(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Regression gate (worklist #45f1e06a): the other teardown tests read the fake's `stopped_groups`. Here the leg's server is a real process and the assertion is that it has exited when the run returns. Red when the teardown stop is skipped (the planted-defect test below shows the child still running)."""
+    child, out = _run_with_a_real_leg_server(tmp_path, monkeypatch, kill=True)
+    try:
+        assert _gone(child), "the leg's server outlived the drill: " + out
+    finally:
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(child.pid, signal.SIGKILL)
+        child.wait(timeout=10)
+
+
+def test_a_teardown_that_skips_the_stop_leaves_the_leg_server_running_and_the_gate_sees_it(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Planted defect for the test above: with the teardown's stop skipped the real child is still running after the run, which is the state the gate asserts against."""
+    child, _out = _run_with_a_real_leg_server(tmp_path, monkeypatch, kill=False)
+    try:
+        assert not _gone(child)
+    finally:
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(child.pid, signal.SIGKILL)
+        child.wait(timeout=10)
+
+
+def test_host_stop_process_group_stops_a_real_session_and_its_grandchild(
+    tmp_path: pathlib.Path,
+) -> None:
+    """The real `Host.stop_process_group` on a real process: a session leader (`npx`'s place) with a grandchild (the server's), recorded by the grandchild's pid as `start_account` records the listener. Both are gone after the stop."""
+    marker = tmp_path / "grandchild.pid"
+    leader = subprocess.Popen(
+        ["bash", "-c", 'sleep 300 & echo $! > "$1"; wait', "bash", str(marker)],
+        start_new_session=True,
+    )
+    try:
+        for _ in range(100):
+            if marker.is_file() and marker.read_text().strip():
+                break
+            time.sleep(0.05)
+        grandchild = int(marker.read_text().strip())
+        assert os.getpgid(grandchild) == leader.pid
+        assert vm_check.Host().stop_process_group(grandchild) == ""
+        leader.wait(timeout=10)
+        with pytest.raises(ProcessLookupError):
+            os.killpg(leader.pid, 0)
+    finally:
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(leader.pid, signal.SIGKILL)
+    assert vm_check.Host().stop_process_group(grandchild) == "", "a pid already gone is no leftover"
+
+
+def test_a_gateway_teardown_revives_in_a_proof_tree_stops_with_the_run(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The revival honours `gateway_outlives_run` as A0's start does: in a proof tree outside the proof cycle it is left to the drill's teardown (`own`), never detached to hold the tree. CONTROL: under the proof cycle it is detached."""
+    monkeypatch.setattr(vm_check, "is_proof_tree_at", lambda _root: True)
+    account = _GatewayDiesBeforeTeardown()
+    rc, out, _receipt = run_check(tmp_path, make_world(tmp_path), account=account)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    # A0 started it (no record of a gateway this runner started) and teardown revived it: both are this run's.
+    assert len(account.restarts) == 2, account.restarts
+    assert "teardown: the dev gateway was gone" in out, out
+    assert (account.detached, account.owned) == (0, 2)
+    account = _GatewayDiesBeforeTeardown()
+    rc, out, _receipt = run_check(
+        tmp_path, make_world(tmp_path), account=account, env={vm_check.PROOF_CYCLE_ENV: "1"}
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert len(account.restarts) == 2, account.restarts
+    assert (account.detached, account.owned) == (2, 0)
+
+
+# ----------------------------------------------------------------------------- a leg left unproven by infrastructure (PR-TASK a43284ad)
+
+
+def _not_verified_receipt(rows: list[dict[str, Any]], **over: Any) -> dict[str, Any]:
+    """A NOT_VERIFIED receipt as a full run leaves it when every leg but one external leg was proven: `area-not-verified`, a clean teardown, the renet phase run."""
+    return {
+        "status": receipt_mod.NOT_VERIFIED,
+        "tree": TREE,
+        "runId": "vmc-base",
+        "reason": {"class": "area-not-verified", "detail": "1 area leg(s) not proven"},
+        "teardown": {"ok": True, "leftovers": []},
+        "phases": {
+            "renet": {"required": True, "ran": True},
+            "account": {"required": False, "ran": False},
+        },
+        "steps": rows,
+        "areas": {
+            "multi-vm": {
+                "legs": [
+                    {
+                        "id": "multi-machine-11",
+                        "kind": "external",
+                        "status": "not-verified",
+                        "detail": "x",
+                    }
+                ]
+            }
+        },
+        **over,
+    }
+
+
+_NV_LEG = {
+    "id": "X.multi-machine-11",
+    "verdict": "FAIL",
+    "outcome": "not-verified",
+    "desc": "multi-vm/multi-machine-11 on fleet two-workers: the fleet could not be brought up",
+}
+_OK_ROWS = [{"id": s, "verdict": "ok", "desc": s} for s in ("P0", "P1", "V1.1", "U1")]
+
+
+def test_a_not_verified_receipt_whose_only_shortfall_is_an_infra_leg_is_rerun_and_merges_to_verified(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """vm:check vmc-12100154-955c6c: every leg proven but one, whose two-workers fleet refused to start ("Refusing to start VMs: the 21504 MB they need ..."), so the receipt is NOT_VERIFIED `area-not-verified`. `--failed` reruns exactly that leg (no battery step, no fork) and the merge makes the receipt VERIFIED, one the push guard admits."""
+    rc, out, receipt = run_areas(
+        tmp_path, monkeypatch, make_world(tmp_path, ops_up_rc=1), {"multi-vm"}
+    )
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert receipt["reason"]["class"] == "area-not-verified", receipt["reason"]
+    assert _rows(receipt, "X.multi-machine-11")[0]["outcome"] == "not-verified"
+    # The guard reads it as no admission, so the push stays blocked.
+    assert not receipt_mod.admit(tmp_path / "repo", TREE, DIGEST, {"renet"}).ok
+    world = make_world(tmp_path, running=TWO_WORKERS)
+    rc, out, _record = run_check(tmp_path, world, "--failed")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "--failed reruns multi-machine-11 from receipt %s" % receipt["runId"] in out, out
+    assert "merged into the NOT_VERIFIED receipt of tree" in out, out
+    assert not [c for c in world.rdc_calls() if c[:2] == ["repo", "fork"]], "no battery step reran"
+    assert len(world.bash_cmds) == 2, world.bash_cmds
+    merged = archived(world)
+    assert merged["status"] == receipt_mod.VERIFIED, merged["reason"]
+    assert merged["reason"] is None
+    assert merged["merged"][-1]["steps"] == ["X.multi-machine-11"], merged["merged"]
+    assert _leg(merged, "multi-vm", "multi-machine-11")["status"] == "ok"
+    # The merged receipt is one the push guard reads with no new field: it validates and admits.
+    assert receipt_mod.validate(merged) == [], receipt_mod.validate(merged)
+    assert set(merged) - set(receipt) == {"merged"}, set(merged) - set(receipt)
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"renet"}).ok
+
+
+def test_only_names_just_the_legs_a_not_verified_receipt_left_unproven(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`--only` on that NOT_VERIFIED receipt takes the unproven leg and nothing else: a battery step is refused before any fleet work. CONTROL: the leg itself starts."""
+    run_areas(tmp_path, monkeypatch, make_world(tmp_path, ops_up_rc=1), {"multi-vm"})
+    world = make_world(tmp_path, running=TWO_WORKERS)
+    rc, out = run_merge(tmp_path, world, "--only", "V1.2")
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert "--only refused before touching any fleet" in out, out
+    assert (
+        "takes only a rerun of the external legs it left not-verified (multi-machine-11), not V1.2"
+        in out
+    ), out
+    assert world.rdc_calls() == []
+    world = make_world(tmp_path, running=TWO_WORKERS)
+    rc, out = run_merge(tmp_path, world, "--only", "multi-machine-11")
+    assert "refused before touching any fleet" not in out, out
+    assert rc == vm_check.EXIT_VERIFIED, out
+
+
+def test_a_not_verified_receipt_for_a_non_leg_reason_stays_refused_before_any_fleet_work(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The same receipt with another NOT_VERIFIED class (an agent-guard refusal) is not a leg shortfall: `--failed` and `--only` refuse it by name and touch nothing."""
+    _rc, _out, receipt = run_areas(
+        tmp_path, monkeypatch, make_world(tmp_path, ops_up_rc=1), {"multi-vm"}
+    )
+    receipt["reason"] = {"class": "agent-policy-refused", "detail": "refused: grand repo"}
+    receipt_mod.write(tmp_path / "repo", receipt)
+    for argv in (("--failed",), ("--only", "multi-machine-11")):
+        world = make_world(tmp_path, running=TWO_WORKERS)
+        rc, out = run_merge(tmp_path, world, *argv)
+        assert rc == vm_check.EXIT_NOT_VERIFIED, out
+        assert "refused before touching any fleet" in out, out
+        assert "NOT_VERIFIED agent-policy-refused" in out, out
+        assert world.rdc_calls() == [], world.rdc_calls()
+
+
+@pytest.mark.parametrize(
+    ("receipt", "want"),
+    [
+        (
+            _not_verified_receipt([*_OK_ROWS, _NV_LEG], reason={"class": "teardown-failed"}),
+            "NOT_VERIFIED teardown-failed",
+        ),
+        (
+            _not_verified_receipt([*_OK_ROWS, _NV_LEG], reason={"class": "phase-not-run"}),
+            "NOT_VERIFIED phase-not-run",
+        ),
+        (
+            _not_verified_receipt(
+                [*_OK_ROWS, _NV_LEG], teardown={"ok": False, "leftovers": ["fork x"]}
+            ),
+            "left resources behind",
+        ),
+        (
+            _not_verified_receipt(
+                [*_OK_ROWS, _NV_LEG, {"id": "--", "verdict": "FAIL", "desc": "stopped"}]
+            ),
+            "stopped part-way",
+        ),
+        (
+            _not_verified_receipt(
+                [*_OK_ROWS, _NV_LEG],
+                phases={"renet": {"required": True, "ran": False}, "account": {}},
+            ),
+            "did not run the required renet phase",
+        ),
+        (
+            _not_verified_receipt(
+                [*_OK_ROWS, {"id": "V1.2", "verdict": "skip", "desc": "skipped"}, _NV_LEG]
+            ),
+            "has V1.2, which is not an external leg left not-verified",
+        ),
+        (
+            _not_verified_receipt([*_OK_ROWS, {**_NV_LEG, "outcome": None}]),
+            "has X.multi-machine-11, which is not an external leg left not-verified",
+        ),
+        (_not_verified_receipt(list(_OK_ROWS)), "names no external leg left not-verified"),
+        (
+            _not_verified_receipt(
+                [*_OK_ROWS, _NV_LEG],
+                areas={
+                    "backup": {
+                        "legs": [
+                            {
+                                "id": "backup-drills",
+                                "kind": "receipt",
+                                "status": "not-verified",
+                                "detail": "x",
+                            }
+                        ]
+                    }
+                },
+            ),
+            "backup/backup-drills (receipt not-verified)",
+        ),
+    ],
+)
+def test_leg_rerun_refusal_keeps_every_refusal_that_guards_correctness(
+    receipt: dict[str, Any], want: str
+) -> None:
+    why = vm_check.leg_rerun_refusal(receipt)
+    assert why is not None, receipt
+    assert want in why, why
+    ids, said = vm_check.failed_rerun_ids(receipt, TREE)
+    assert ids == frozenset()
+    assert want in said, said
+
+
+def test_leg_rerun_refusal_admits_one_infra_leg_and_failed_rerun_ids_names_it() -> None:
+    """CONTROL of the refusals above: the same receipt with nothing but the not-verified leg is admitted, and `--failed` names that leg alone."""
+    receipt = _not_verified_receipt([*_OK_ROWS, _NV_LEG, {"id": "T", "verdict": "ok"}])
+    assert vm_check.leg_rerun_refusal(receipt) is None
+    assert vm_check.failed_rerun_ids(receipt, TREE) == (frozenset({"multi-machine-11"}), "")
+
+
+def test_a_failed_receipt_with_a_not_verified_leg_keeps_the_failed_rules() -> None:
+    """A real failed assertion mixed with a leg left not-verified makes the receipt FAILED: `--failed` takes it under the FAILED rules (every FAIL and skip row, the leg included), never the leg-only path, and the merge is `vm_tier.merge_refusal`'s."""
+    receipt = _receipt_with(
+        [("P0", "ok"), ("V1.2", "FAIL"), ("X.multi-machine-11", "FAIL"), ("T", "ok")]
+    )
+    receipt["steps"][2]["outcome"] = "not-verified"
+    assert vm_check.failed_rerun_ids(receipt, TREE) == (
+        frozenset({"V1.2", "multi-machine-11"}),
+        "",
+    )
+    assert "is FAILED, not NOT_VERIFIED" in (vm_check.leg_rerun_refusal(receipt) or "")
+    assert "is FAILED, not NOT_VERIFIED" in (vm_check.leg_merge_refusal(receipt, {}) or "")
+
+
+def test_leg_merge_refusal_holds_the_run_and_identity_rules() -> None:
+    """The run side of a leg merge: a named row the base did not leave not-verified, a run whose leg row is not ok, and a run on another renet build are each refused by name."""
+    base = _not_verified_receipt([*_OK_ROWS, _NV_LEG], inputs=DIGEST, dirty=False, submodules={})
+    run = {
+        "runId": "vmc-run",
+        "tree": TREE,
+        "inputs": DIGEST,
+        "dirty": False,
+        "submodules": {},
+        "status": receipt_mod.NOT_VERIFIED,
+        "reason": {"class": "only-partial"},
+        "teardown": {"ok": True, "leftovers": []},
+        "only": ["X.multi-machine-11"],
+        "steps": [{"id": "X.multi-machine-11", "verdict": "ok"}],
+    }
+    extra = vm_check.leg_merge_refusal(base, {**run, "only": ["V1.2"]})
+    assert "names V1.2, which the NOT_VERIFIED receipt did not leave not-verified" in (extra or "")
+    red = vm_check.leg_merge_refusal(
+        base, {**run, "steps": [{"id": "X.multi-machine-11", "verdict": "skip"}]}
+    )
+    assert "rows are not all ok" in (red or ""), red
+    again = vm_check.leg_merge_refusal(base, {**run, "runId": "vmc-base"})
+    assert "already part of this receipt" in (again or ""), again
+
+
+# ----------------------------------------------------------------------------- vm_legs (agent/plans/PLAN-local-load-github-feed.md R3, box LG5)
+
+GITHUB_CMD = "npm run vm:check -- --commit %s --only multi-machine-11"
+
+
+def _mode(monkeypatch: pytest.MonkeyPatch, mode: str) -> None:
+    monkeypatch.setattr(vm_check, "vm_legs_mode", lambda _root: (mode, []))
+
+
+def test_vm_legs_mode_reads_the_queue_settings(tmp_path: pathlib.Path) -> None:
+    """The real reader: no QUEUE.md is the default `github`; a fence line is read; a bad value is `github` and a problem."""
+    assert REAL_VM_LEGS_MODE(tmp_path) == (receipt_mod.VM_LEGS_GITHUB, [])
+    queue = tmp_path / "agent" / "plans" / "QUEUE.md"
+    queue.parent.mkdir(parents=True)
+    queue.write_text(
+        "# Plan queue\n\n## Settings\n\n```stop-hook\neffort: on\nvm_legs: local\n```\n\n## Promoted\n",
+        encoding="utf-8",
+    )
+    assert REAL_VM_LEGS_MODE(tmp_path) == (receipt_mod.VM_LEGS_LOCAL, [])
+    queue.write_text(queue.read_text(encoding="utf-8").replace("local", "remote"), encoding="utf-8")
+    mode, problems = REAL_VM_LEGS_MODE(tmp_path)
+    assert mode == receipt_mod.VM_LEGS_GITHUB
+    assert any("expected local|compare|github" in p for p in problems), problems
+
+
+def test_vm_legs_mode_fails_closed_to_local_when_the_reader_will_not_import(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review 355cb905.2: a settings reader that cannot load answers no setting, so every external leg runs here (`local`), never the permissive `github`, and the failure is named. CONTROL: the same root with the reader importable answers the default `github`."""
+    assert REAL_VM_LEGS_MODE(tmp_path) == (receipt_mod.VM_LEGS_GITHUB, [])
+    real = vm_check.importlib.import_module
+
+    def broken(name: str, *args: Any, **kw: Any) -> Any:
+        if name == "wl_planqueue":
+            raise ImportError("planted: no module named wl_planqueue")
+        return real(name, *args, **kw)
+
+    monkeypatch.setattr(vm_check.importlib, "import_module", broken)
+    mode, problems = REAL_VM_LEGS_MODE(tmp_path)
+    assert mode == receipt_mod.VM_LEGS_LOCAL
+    assert len(problems) == 1, problems
+    assert "planted: no module named wl_planqueue" in problems[0]
+    assert "every external leg runs here" in problems[0]
+
+
+def test_vm_legs_local_skips_no_external_leg(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`local` keeps every external leg of the touched areas: each runs here and records its `X.<leg>` row, and nothing is deferred."""
+    _mode(monkeypatch, receipt_mod.VM_LEGS_LOCAL)
+    world = make_world(tmp_path)
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    legs = vm_check.external_legs({"multi-vm"})
+    assert legs
+    for _area, leg in legs:
+        assert _rows(receipt, vm_check.external_row(leg)), leg.id
+    assert receipt["vmLegs"] == {"mode": "local", "deferred": [], "compared": []}
+    assert "left to GitHub" not in out
+    assert world.bash_cmds, "no leg command ran"
+
+
+def test_vm_legs_github_defers_the_external_leg_and_prints_its_command(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`github` runs no external leg: the run is VERIFIED on its battery, the leg is recorded as deferred with its area's GitHub jobs and the local command, and the command is printed. CONTROL: the same world under `local` ran the leg (the case above)."""
+    _mode(monkeypatch, receipt_mod.VM_LEGS_GITHUB)
+    world = make_world(tmp_path)
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert world.bash_cmds == []
+    assert not _rows(receipt, "X.multi-machine-11")
+    command = GITHUB_CMD % receipt["head"]
+    assert receipt["vmLegs"] == {
+        "mode": "github",
+        "deferred": [
+            {
+                "area": "multi-vm",
+                "leg": "multi-machine-11",
+                "ciJobs": list(vm_check.trigger.MAP.areas["multi-vm"].ci_jobs),
+                "command": command,
+            }
+        ],
+        "compared": [],
+    }
+    leg = _leg(receipt, "multi-vm", "multi-machine-11")
+    assert leg["status"] == vm_check.LEG_DEFERRED, leg
+    assert command in leg["detail"]
+    assert "run it here with: %s" % command in out, out
+    # The push guard's reader admits it; the ready flip's stand-in judges the deferred leg.
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"renet"}).ok
+    refused = receipt_mod.admit(
+        world.root,
+        TREE,
+        DIGEST,
+        {"renet"},
+        stand_in=lambda r: receipt_mod.stand_in_refusal(r, {}),
+    )
+    assert refused.code == "legs-deferred", refused
+    assert command in refused.message, refused
+
+
+def test_the_printed_only_command_runs_cold_and_ends_the_deferral(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The `--only <leg>` a `github` run printed is admitted with no FAILED receipt (`_only_refusal`), runs the leg, and merges into the VERIFIED receipt, which then defers nothing. CONTROL: `--only` of a step the receipt did not defer is still refused."""
+    _mode(monkeypatch, receipt_mod.VM_LEGS_GITHUB)
+    world = make_world(tmp_path)
+    rc, out, _receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    before = archived(world)
+    assert receipt_mod.deferred_leg_ids(before) == {"multi-machine-11"}
+    refused_rc, refused = run_merge(tmp_path, world, "--only", "V1.2")
+    assert refused_rc == vm_check.EXIT_NOT_VERIFIED, refused
+    assert "or a VERIFIED one for the legs it deferred under vm_legs (multi-machine-11)" in refused
+    assert archived(world) == before
+    rc, out = run_merge(tmp_path, world, "--only", "multi-machine-11")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "--only refused" not in out, out
+    assert "merged into the VERIFIED receipt" in out, out
+    after = archived(world)
+    assert after["status"] == receipt_mod.VERIFIED
+    assert receipt_mod.deferred_legs(after) == []
+    assert [r["verdict"] for r in _rows(after, "X.multi-machine-11")] == ["ok"]
+    assert _leg(after, "multi-vm", "multi-machine-11")["status"] == "ok"
+    assert receipt_mod.validate(after) == []
+    assert receipt_mod.admit(
+        world.root, TREE, DIGEST, {"renet"}, stand_in=lambda _r: "never asked"
+    ).ok
+
+
+def test_an_only_run_of_a_deferred_leg_is_refused_before_the_fleet_when_teardown_left_resources(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review 355cb905.1: a VERIFIED receipt whose teardown left resources takes no `--only` merge, so the `--only <leg>` run is refused before any fleet work (`_only_refusal` asks `vm_tier.only_base_refusal`), not after an `ops up --force`. CONTROL: the same receipt with a clean teardown starts the leg (the case above)."""
+    _mode(monkeypatch, receipt_mod.VM_LEGS_GITHUB)
+    world = make_world(tmp_path)
+    rc, out, _receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    dirty = {**archived(world), "teardown": {"ok": False, "leftovers": ["fork x"]}}
+    receipt_mod.write(world.root, dirty)
+    calls = len(world.calls)
+    rc, out = run_merge(tmp_path, world, "--only", "multi-machine-11")
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert "--only refused before touching any fleet" in out, out
+    assert "teardown left resources behind" in out, out
+    assert not [c for c in world.calls[calls:] if c[:2] == ["bash", "-c"]], "no leg ran"
+    assert archived(world) == dirty
+
+
+def test_vm_legs_compare_runs_the_leg_and_lists_it_for_the_ready_flip(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _mode(monkeypatch, receipt_mod.VM_LEGS_COMPARE)
+    world = make_world(tmp_path)
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert _rows(receipt, "X.multi-machine-11")[0]["verdict"] == "ok"
+    assert receipt["vmLegs"]["mode"] == "compare"
+    assert receipt["vmLegs"]["deferred"] == []
+    assert [e["leg"] for e in receipt["vmLegs"]["compared"]] == ["multi-machine-11"]
+    said = receipt_mod.compare_disagreements(receipt, {"e2e_workers": receipt_mod.JOB_RED})
+    assert said, said
+    assert "passed on the local VMs" in said[0]
+
+
+def test_the_purge_takes_ssh_on_an_ops_vm_and_the_guarded_cli_anywhere_else() -> None:
+    """The verdict must not depend on who started the session, and only the test network leaves the CLI's guard (review 39050f18)."""
+    guid = "bc5c037b-3737-4c76-a17e-a71d2a0fe420"
+
+    def purge(ip: str) -> tuple[list[list[str]], list[tuple]]:
+        ssh_calls: list[list[str]] = []
+        rdc_calls: list[tuple] = []
+
+        def ssh(argv: list[str], **_kw: Any) -> vm_check.Result:
+            ssh_calls.append(list(argv))
+            return vm_check.Result(0, "PURGED\n")
+
+        def rdc(*args: str, **kw: Any) -> vm_check.Result:
+            rdc_calls.append((args, kw))
+            return vm_check.Result(0, "PURGED\n")
+
+        ctx: Any = types.SimpleNamespace(
+            machine="worker", ssh_user="u", ssh_key="k", environ={}, rdc=rdc
+        )
+        ctx.host = types.SimpleNamespace(run=ssh)
+        ctx._machine_ip = lambda: ip
+        res = vm_check.VmCheck.purge_on_worker(ctx, [guid], extra_env={"REDIACC_CONFIG": "u2"})
+        assert res.rc == 0
+        return ssh_calls, rdc_calls
+
+    ssh_calls, rdc_calls = purge("192.168.111.11")
+    assert [c[0] for c in ssh_calls] == ["ssh"]
+    assert guid in ssh_calls[0][-1]
+    assert rdc_calls == []
+    for other in ("203.0.113.7", "192.168.111.11.example.com", ""):
+        ssh_calls, rdc_calls = purge(other)
+        assert ssh_calls == [], other
+        [(args, kw)] = rdc_calls
+        assert args[:4] == ("term", "connect", "worker", "-c")
+        assert guid in args[4]
+        assert kw == {"refuse": False, "extra_env": {"REDIACC_CONFIG": "u2"}}

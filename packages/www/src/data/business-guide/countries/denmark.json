@@ -1,0 +1,101 @@
+{
+  "code": "DK",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "Virk",
+      "url": "https://virk.dk/"
+    },
+    {
+      "name": "Skattestyrelsen",
+      "url": "https://skat.dk/en-us/businesses/own-business/starting-a-business"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "If you run an activity to earn money, you register it as a sole proprietorship (enkeltmandsvirksomhed).",
+        "A pure hobby business does not need to be registered.",
+        "The tax agency (Skattestyrelsen) decides which of the two it is."
+      ],
+      "links": [
+        {
+          "name": "Hvornår er din virksomhed en hobbyvirksomhed?",
+          "url": "https://virksomhedsguiden.dk/content/ydelser/hvornaar-er-din-virksomhed-en-hobbyvirksomhed/468fac1e-990e-447c-b8c1-a8975adc2e8e/"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You register online at virk.dk with your personal MitID.",
+        "You then get a business number (CVR-nummer), often within a few hours."
+      ],
+      "links": [
+        {
+          "name": "Registrer din virksomhed",
+          "url": "https://skat.dk/borger/unge-og-studerende/selvstaendig/registrer-din-virksomhed"
+        },
+        {
+          "name": "Personligt ejet mindre virksomhed (PMV)",
+          "url": "https://virksomhedsguiden.dk/content/ydelser/personligt-ejet-mindre-virksomhed-pmv/515861e9-b3ed-4c4c-8284-643e4ff45c15/"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": ["In 2026 a sole proprietorship pays no registration fee."],
+      "links": [
+        {
+          "name": "Establish a business",
+          "url": "https://businessindenmark.virk.dk/guidance/services-contact-point/Establish-a-business-in-Denmark/"
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "You enter your expected profit in your preliminary income assessment (forskudsopgørelse) and pay tax during the year.",
+        "You must register for VAT when your taxable sales are above 50,000 kroner in a calendar year.",
+        "Below this limit you must still register if you sell services to EU businesses abroad that owe the VAT themselves."
+      ],
+      "links": [
+        {
+          "name": "Tax on own business",
+          "url": "https://skat.dk/en-us/businesses/own-business/tax-on-own-business"
+        },
+        {
+          "name": "Opret enkeltmandsvirksomhed, PMV eller I/S",
+          "url": "https://virksomhedsguiden.dk/content/ydelser/oprettelse-af-personligt-ejet-virksomhed/6648b3af-e7cf-4f56-9897-c8b1ae1a24b1/"
+        },
+        {
+          "name": "D.A.14.4 Øvrige registreringer af virksomheder ML §§ 50 - 50 c",
+          "url": "https://info.skat.dk/data.aspx?oid=1921220"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "If you get unemployment benefit (dagpenge), you need permission from your unemployment fund (a-kasse) for a side business.",
+        "If you get a study grant (SU), business profit usually counts as your own income.",
+        "If your residence permit is for one employer, you can apply for permission for a side business."
+      ],
+      "links": [
+        {
+          "name": "Dagpenge som selvstændig",
+          "url": "https://virksomhedsguiden.dk/content/ydelser/dagpenge-som-selvstaendig/b9b0254f-d96b-44a8-b021-a0d4f5b87bd2/"
+        },
+        {
+          "name": "Indkomst fra egen virksomhed",
+          "url": "https://www.su.dk/su/naar-du-faar-su/saa-meget-maa-du-tjene/saadan-beregner-du-din-indkomst/indkomst-fra-egen-virksomhed"
+        },
+        {
+          "name": "Bibeskæftigelse",
+          "url": "https://www.nyidanmark.dk/da/Du-vil-ans%C3%B8ge/Arbejde/Bibesk%C3%A6ftigelse"
+        }
+      ]
+    }
+  }
+}

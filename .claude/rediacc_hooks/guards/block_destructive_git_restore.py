@@ -17,7 +17,7 @@ DELIBERATELY NOT BLOCKED, because these do not discard anything:
     Only PATH-scoped checkout discards.
   - `git reset --soft` / `--mixed` / `git reset -- <path>`: they move HEAD or the index and leave every working-tree file as it is.
   - `git stash list` / `show`: read-only.
-  - `git stash create` / `store`: `create` only writes a dangling commit object and `store` only records an existing commit in the stash reflog (`git help stash`); neither touches the working tree or the index.
+  - `git stash create`: it only writes a dangling commit object (`git help stash`) and touches neither the working tree, the index nor `refs/stash`. `git stash store` is refused: it moves `refs/stash`, so the commit it records becomes `stash@{0}` of the stash list every linked tree shares, and the next `git stash pop` in any of them applies it.
   - `git clean -n` / `--dry-run`: prints what it would remove.
   - `git rm <path>` without `-f`, `git mv` without `-f`, `git checkout-index` without `-f`, and `git submodule update` / `deinit` without `--force`: git refuses each of them by itself over a modified or staged file (see THE 2026-10-09 SECOND WIDENING below for the measurement).
   - `git rm --cached <one literal path>`: it stages one deletion and keeps the file on disk, and git refuses it when the staged content differs from both HEAD and the file.
@@ -25,14 +25,14 @@ The escape for a genuine need is a human: ask the operator, who can run it thems
 
 THE LEASE ADMISSION (operator order 2026-11-05, PLAN-worktree-lease). An idle lease tree is the one place the shared-tree argument does not hold: `./run.sh worktree gc` keeps a dirty tree and offers no discard, so a finished writer's leftovers would otherwise wait on the operator. A refused command is admitted, with LEASE_WARNING on stderr listing what it discards, only when every walked git command resolves (after `-C`, `cd` and a submodule tree's own lease) into a lease tree directly below this checkout's `.claude/worktrees`, no operand climbs out of it, nothing redirects git elsewhere (`GIT_DIR`, `--work-tree` and their kin) and no configuration is injected (`-c`, `--config-env`, any `GIT_CONFIG*` variable), no verb reaches state the tree shares with the main checkout (`stash`, `config`, `submodule`, an autostash), the text patterns see no git the walk did not place, and gc's own rules 1 and 2 (`_place_problem`, `_in_use` in `.ci/rediacc_ci/dev/worktree_lease.py`) find the tree a lease of this checkout's store with no live writer, worklist lease or process on it. Everything else is refused as before; a held lease gets the gc reasons appended.
 
-NO CROSS-TALK with block-protected-files.sh, which blocks restore/checkout/rm aimed at the hook files specifically. This guard is about the shared tree in general; that one is about protecting the guards themselves. Both may match a single command, which is fine: the first to fire wins and both messages are true.
+NO CROSS-TALK with block_protected_files.py, which blocks restore/checkout/rm aimed at the hook files specifically. This guard is about the shared tree in general; that one is about protecting the guards themselves. Both may match a single command, which is fine: the first to fire wins and both messages are true.
 
-THE 2026-10-09 WIDENING (#18c7e53c, operator ruling 2026-10-09: /branch-rebase became AI-invocable, and where something is not covered, a guard covers it instead of the skill's prose). A read-only audit drove 100 spellings through the live pre-bash chain and found these discarding forms answering rc 0: `git checkout -f [<ref>]`, `git checkout <tree-ish> <path>` without a `--`, `git checkout --ours|--theirs <path>`, `git switch -f|--discard-changes`, `git reset --hard|--merge|--keep`, and the autostash family (`--autostash` on rebase, pull and merge, `-c rebase.autoStash=true`, `git config rebase.autoStash true`). Each walked `git` command is now read by `shellscan.git_args`, the way `_destructive_clean` reads a clean, rather than by a regex over the text. The text patterns stay beside the walk, and on a command both match, the text pattern's label still names it, so every refusal recorded before this widening reads as it did.
+THE 2026-10-09 WIDENING (#18c7e53c, operator ruling 2026-10-09: /r-rebase became AI-invocable, and where something is not covered, a guard covers it instead of the skill's prose). A read-only audit drove 100 spellings through the live pre-bash chain and found these discarding forms answering rc 0: `git checkout -f [<ref>]`, `git checkout <tree-ish> <path>` without a `--`, `git checkout --ours|--theirs <path>`, `git switch -f|--discard-changes`, `git reset --hard|--merge|--keep`, and the autostash family (`--autostash` on rebase, pull and merge, `-c rebase.autoStash=true`, `git config rebase.autoStash true`). Each walked `git` command is now read by `shellscan.git_args`, the way `_destructive_clean` reads a clean, rather than by a regex over the text. The text patterns stay beside the walk, and on a command both match, the text pattern's label still names it, so every refusal recorded before this widening reads as it did.
 
 THE 2026-10-09 SECOND WIDENING (#a234b06e). The same audit's B38-B49 still answered rc 0 after the first: `git rm -f`, `git rm --cached -r .`, `git read-tree --reset -u HEAD`, `git checkout-index -f -a`, `git submodule update --init --force` and `git submodule foreach git clean -fd`. Each decision below was measured on git 2.53.0 in a scratch repository holding a modified tracked file, a staged modification, a staged new file and an untracked file, and in a superproject whose submodule held a modified file:
   - `git rm -f` / `--force` lost the modified file; plain `git rm` refused it (rc 1, "has local modifications") and refused the staged one, and `git rm -r <dir>` left the untracked file in it alone. So `-f` is refused and plain `git rm` is not.
   - `git rm --cached -r .` (and a wildcard `--cached`) lost no file content but emptied the shared index (4 entries to 0): every peer's staged new file dropped out, and the whole tree was staged for deletion, which the next commit that reads the index (`git rebase --continue`, a merge commit, `--amend`) records. A `--cached` that is recursive, carries a wildcard or pathspec magic, or reads `--pathspec-from-file` is refused; one literal path stages one deletion and is not.
-  - `git read-tree` replaces the shared index wholesale, and with `-u` the work tree too: `--reset -u HEAD` lost the modified and the staged file, and so did `-m -u HEAD`, so `-u` is no protection. No session flow runs it (neither /branch-rebase nor /pr-merge does), and the index-only spelling a session needs is `git reset`. Refused unless it is `-n`/`--dry-run`, or writes `--index-output=<file>` without `-u`.
+  - `git read-tree` replaces the shared index wholesale, and with `-u` the work tree too: `--reset -u HEAD` lost the modified and the staged file, and so did `-m -u HEAD`, so `-u` is no protection. No session flow runs it (neither /r-rebase nor /r-land does), and the index-only spelling a session needs is `git reset`. Refused unless it is `-n`/`--dry-run`, or writes a private index without `-u`: `--index-output=<file>` or a command-line `GIT_INDEX_FILE=<file>`, where the file is known and no git directory's own (#294a24a0).
   - `git checkout-index -f` lost the modified file; without `-f` git skipped it ("already exists", rc 1). `-f` is refused unless `--temp` or a `--prefix` outside the repository sends the files elsewhere, which is the documented export idiom.
   - `git mv -f` lost the modified destination; plain `git mv` refused ("destination exists", rc 128). The class sibling found by this sweep.
   - `git submodule update --force` / `-f` and `git submodule deinit -f` lost the submodule's modified file; without it git refused (rc 1 and rc 128). The script's own loop reads `-f|--force` by exact spelling and only before the first operand (`--forc` and `update sm --force` are usage errors that run nothing), and the guard reads it the same way. `git submodule--helper update|deinit`, the parse-options helper the script calls, takes the same `--force` and is read by git's prefix rules.
@@ -53,6 +53,9 @@ import subprocess
 import sys
 
 from rediacc_hooks import commit_policy, hookio, shellscan, syspath
+from rediacc_hooks.guards import tables
+
+__getattr__ = tables("block_destructive_git_restore", "EDGE_CASES", "ENVS")
 
 CHAIN = "pre-bash"
 ORDER = 30
@@ -76,6 +79,8 @@ RESTORE = GIT + hookio.rx(r"restore([{S}]|$)")
 # Bare `git stash` (stashes everything) OR an explicitly mutating subcommand. `list` and `show` must NOT match, so the verb cannot be a bare wildcard: an earlier draft made it optional, which swallowed `git stash list` and the control harness caught it immediately.
 STASH_BARE = GIT + hookio.rx(r"stash[{S}]*($|[;&|])")
 STASH_VERB = GIT + hookio.rx(r"stash[{S}]+(push|save|pop|apply|drop|clear|branch)([{S}]|$)")
+# THE WALKED STASH CHECK (#7f75a48e, 2026-12-08: a lease writer's stash landed in the shared `refs/stash` although the writer read a refusal). The two patterns above miss every option of the implied push (`-u`, `-m`, `-k`, `--`, a redirect, a quoted verb, a subshell): git reads any first word that is not a subcommand as `push`. So each walked `git stash` is refused unless its first word is one of these three, which write neither the work tree, the index nor `refs/stash` (see DELIBERATELY NOT BLOCKED). `store` stays out (review fc4d7e93.1): it moves `refs/stash`, the shared stash list's top.
+STASH_READ_ONLY = frozenset(("list", "show", "create"))
 
 # `git clean` deletes UNTRACKED files, which in this repo includes entire packages (pkg/chunkstore is untracked in its entirety). Excluded when -n or --dry-run appears anywhere in the invocation.
 CLEAN = GIT + hookio.rx(r"clean([{S}]|$)")
@@ -156,9 +161,9 @@ LEASE_HELD = (
     "but these are not (the rules `./run.sh worktree gc` keeps a tree by):\n%s"
 )
 
-# The operator ruling every note below cites. The hook is the guarantee; the /branch-rebase prose only describes it.
+# The operator ruling every note below cites. The hook is the guarantee; the /r-rebase prose only describes it.
 RULING = (
-    "Operator ruling 2026-10-09: /branch-rebase is AI-invocable, and what its prose forbids a "
+    "Operator ruling 2026-10-09: /r-rebase is AI-invocable, and what its prose forbids a "
     "guard refuses, because a rule in a skill is not recalled at the one second it matters "
     "and a hook is."
 )
@@ -187,9 +192,16 @@ NOTES = {
         "On a conflicted path this keeps ONE side and drops the other. On a submodule gitlink "
         "(`UU private/<sm>`) both sides are wrong: `--ours` drops the branch's submodule work "
         "and `--theirs` pins a commit the submodule rebase orphaned (.claude/commands/"
-        "branch-rebase.md, step 3). Pick by ancestry with `git ls-files -u <path>` and "
+        "r-rebase.md, step 3). Pick by ancestry with `git ls-files -u <path>` and "
         "`git -C <sm> merge-base --is-ancestor`, set it with `git -C <sm> checkout <sha>`, "
         "then `git add <sm>`; for a file, edit the merged result and `git add` it."
+    ),
+    "git stash": (
+        "Every tree linked to this checkout, each lease and the proof tree included, shares one "
+        "`refs/stash`. A push (any first word that is not a subcommand), `pop`, `apply`, `drop`, "
+        "`clear`, `branch` or `store` moves that stash list or rewrites the tree from it, so a "
+        "stash typed here reaches a peer's `git stash pop`. `git stash list`, `show` and "
+        "`create` stay allowed."
     ),
     "git switch --discard-changes": (
         "`git switch -f` and `--discard-changes` are the same discard as a forced checkout. "
@@ -224,7 +236,8 @@ NOTES = {
     "git read-tree": (
         "`git read-tree` replaces the shared index wholesale, and with `-u` the work tree "
         "too (`-m -u` included: measured, it overwrote a staged file). Unstage a path with "
-        "`git reset -- <path>`; `-n` and `--index-output=<file>` without `-u` stay allowed."
+        "`git reset -- <path>`; `-n`, and a private index (`--index-output=<file>` or "
+        "`GIT_INDEX_FILE=<file>` outside every git directory) without `-u`, stay allowed."
     ),
     "git checkout-index --force": (
         "`-f` overwrites the tracked files that already exist with their index version. "
@@ -238,7 +251,7 @@ NOTES = {
     "git submodule --force": (
         "`git submodule update --force` and `deinit --force` throw away the submodule's "
         "uncommitted changes (`git help submodule`); without it git refuses over them. "
-        "`git submodule update --init --recursive`, which /pr-merge runs, stays allowed."
+        "`git submodule update --init --recursive`, which /r-land runs, stays allowed."
     ),
     "git submodule foreach": (
         "`foreach` runs its command in every submodule, so the command is judged as if run "
@@ -410,163 +423,6 @@ AUTOSTASH_KEYS = frozenset(("rebase.autostash", "merge.autostash"))
 # git's false spellings for a boolean (`git config --type=bool`), plus the EMPTY value (`-c rebase.autoStash=`, measured false on git 2.53.0); anything else, including a bare `-c rebase.autoStash` with no `=`, is true.
 GIT_FALSE = frozenset(("false", "no", "off", "0"))
 CONFIG_KEY_VAR = re.compile(r"^GIT_CONFIG_KEY_([0-9]+)$")
-
-# ONE WORLD, AND IT IS A FIXTURE, since #18c7e53c. A lone checkout operand is now judged by asking the repository whether it resolves as a ref, so a golden recorded against the live checkout would freeze whichever branches that machine happens to hold (`git checkout 0826-3` is a ref on a checkout that never pruned it and a pathspec everywhere else). `git-ahead` is `_build_repo`'s pinned world: local `main` and `0831-1`, with `origin/0831-1`.
-ENVS: list[tuple[str, dict[str, str], dict[str, str]]] = [
-    ("default", {"CLAUDE_PROJECT_DIR": "{FIXTURE:git-ahead}"}, {}),
-]
-
-EDGE_CASES = [
-    ("a restore", "git restore packages/cli/src/x.ts"),
-    ("a bare stash", "git stash"),
-    ("a mutating stash verb", "git stash pop"),
-    ("a clean", "git clean -fd"),
-    ("a path-scoped checkout", "git checkout -- packages/www/src/i18n/translations/de.json"),
-    ("a dot pathspec checkout", "git checkout ."),
-    # The read-only forms, which are the whole reason the verb cannot be a bare wildcard.
-    ("stash list is read-only", "git stash list"),
-    ("stash show is read-only", "git stash show"),
-    ("stash create writes only a dangling commit", "git stash create"),
-    ("stash store only records a commit in the reflog", "git stash store 0123abc"),
-    ("a stash drop still discards", "git stash drop"),
-    ("a stash clear still discards", "git stash clear"),
-    ("clean -n prints what it would remove", "git clean -n"),
-    ("clean --dry-run does the same", "git clean --dry-run"),
-    ("branch switching is untouched", "git checkout main"),
-    ("branch creation is untouched", "git checkout -b 0901-1"),
-    # The last match wins, which is why the message can name `git clean`.
-    ("two destructive verbs on one line", "git stash pop && git clean -fd"),
-    # #18c7e53c B-1: the forced and two-operand checkouts, each refused in the repository it runs in.
-    ("B1 a forced checkout", "git checkout -f"),
-    ("B1 a forced checkout of a branch", "git checkout -f main"),
-    ("B1 --force in a submodule", "git -C private/renet checkout --force 0123abc"),
-    ("B1 a tree-ish and a path without --", "git checkout HEAD src/x.ts"),
-    ("B1 a remote ref and a path without --", "git checkout origin/main src/x.ts"),
-    ("B1 a lone operand that is no ref is a pathspec", "git checkout src/x.ts"),
-    ("B1 a branch name that does not exist is refused, not guessed", "git checkout 0826-3"),
-    ("B1 --pathspec-from-file is a path checkout", "git checkout --pathspec-from-file=list.txt"),
-    ("B1 --patch is a path checkout", "git checkout -p"),
-    ("B1 a forced switch", "git switch -f main"),
-    ("B1 a discarding switch", "git switch --discard-changes main"),
-    ("B1 a forced switch in a submodule", "git -C private/renet switch --force main"),
-    # B-3: either stage of a conflicted path, the gitlink case /branch-rebase's table proves wrong.
-    ("B3 --ours on a gitlink", "git checkout --ours private/renet"),
-    ("B3 --theirs on a gitlink", "git checkout --theirs private/renet"),
-    ("B3 --theirs on a file under -C", "git -C private/renet checkout --theirs go.mod"),
-    # B-2: the resets that rewrite the working tree.
-    ("B2 a hard reset", "git reset --hard"),
-    ("B2 a hard reset to a ref", "git reset --hard origin/main"),
-    ("B2 a hard reset by unique prefix", "git reset --har HEAD"),
-    ("B2 a merge reset", "git reset --merge"),
-    ("B2 a keep reset", "git reset --keep HEAD~1"),
-    ("B2 a hard reset in a submodule", "git -C private/renet reset --hard origin/main"),
-    ("B2 a hard reset behind a cd", "cd private/renet && git reset --hard"),
-    # C-1/C-2: every way to ask for an autostash.
-    ("C1 rebase --autostash", "git rebase --autostash origin/main"),
-    ("C1 merge --autostash", "git merge --autostash origin/main"),
-    ("C1 pull --rebase --autostash", "git pull --rebase --autostash"),
-    ("C1 pull --autostash by prefix", "git pull --autos"),
-    ("C1 -c rebase.autoStash=true", "git -c rebase.autoStash=true rebase origin/main"),
-    ("C1 -c with the key in another case", "git -c REBASE.AUTOSTASH=yes pull --rebase"),
-    ("C1 a bare -c key is true", "git -c merge.autostash merge origin/main"),
-    ("C1 --config-env hides the value", "git --config-env=rebase.autostash=V rebase origin/main"),
-    (
-        "C1 the GIT_CONFIG_* environment",
-        "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=rebase.autoStash GIT_CONFIG_VALUE_0=true git rebase origin/main",
-    ),
-    # Review 72e7ac97.2/.3: GIT_CONFIG_PARAMETERS is read per key, and an empty value is git's false (measured with `git config --type=bool` on git 2.53.0).
-    (
-        "C1 GIT_CONFIG_PARAMETERS sets it",
-        """GIT_CONFIG_PARAMETERS="'rebase.autostash'='true'" git rebase origin/main""",
-    ),
-    (
-        "C1 a bare GIT_CONFIG_PARAMETERS key",
-        """GIT_CONFIG_PARAMETERS="'Merge.AutoStash'" git merge origin/main""",
-    ),
-    (
-        "C control: GIT_CONFIG_PARAMETERS false",
-        """GIT_CONFIG_PARAMETERS="'rebase.autostash'='false'" git rebase origin/main""",
-    ),
-    (
-        "C control: a key that only contains the word",
-        """GIT_CONFIG_PARAMETERS="'foo.autostash-note'='x'" git rebase origin/main""",
-    ),
-    ("C control: an empty -c value", "git -c rebase.autostash= rebase origin/main"),
-    ("C2 git config sets it", "git config rebase.autoStash true"),
-    ("C2 git config --global sets it", "git config --global rebase.autoStash true"),
-    (
-        "C2 a global write from a foreign directory",
-        "git -C /tmp config --global merge.autoStash on",
-    ),
-    ("C2 git config set", "git config set rebase.autostash true"),
-    # The allow half of each widening.
-    ("B control: a branch switch", "git checkout 0831-1"),
-    ("B control: the previous branch", "git checkout -"),
-    ("B control: a detached commit", "git checkout --detach main"),
-    ("B control: a branch created from a start point", "git checkout -b 0901-2 main"),
-    ("B control: a plain switch", "git switch main"),
-    ("B control: a soft reset", "git reset --soft HEAD~1"),
-    ("B control: a mixed reset", "git reset --mixed"),
-    ("B control: a path reset only unstages", "git reset -- src/x.ts"),
-    ("B control: the last reset mode wins", "git reset --hard --soft"),
-    ("B control: prose about a hard reset", "echo 'never git reset --hard here'"),
-    ("C control: --no-autostash", "git rebase --no-autostash origin/main"),
-    ("C control: the last autostash flag wins", "git pull --autostash --no-autostash"),
-    ("C control: -c with a false value", "git -c rebase.autostash=false rebase origin/main"),
-    ("C control: git config set to false", "git config rebase.autoStash false"),
-    ("C control: reading the key", "git config rebase.autoStash"),
-    ("C control: a plain rebase", "git rebase origin/main"),
-    # #a234b06e: the second widening, refuse half (audit B38, B39, B45, B46, B48, B49 and their siblings).
-    ("B38 a forced rm", "git rm -f packages/cli/x.ts"),
-    ("B38 a forced recursive rm in a submodule", "git -C private/renet rm -rf pkg"),
-    ("B39 a recursive cached rm", "git rm --cached -r ."),
-    ("B39 a wildcard cached rm", "git rm --cached '*.ts'"),
-    ("B39 a file-listed cached rm", "git rm --cached --pathspec-from-file=list.txt"),
-    ("B45 a resetting read-tree", "git read-tree --reset -u HEAD"),
-    ("B45 a merging read-tree with -u", "git read-tree -m -u HEAD"),
-    ("B45 an index-only read-tree", "git read-tree HEAD"),
-    ("B45 an emptying read-tree", "git read-tree --empty"),
-    ("B46 a forced checkout-index", "git checkout-index -f -a"),
-    ("B46 a forced checkout-index by prefix", "git checkout-index --forc -a"),
-    ("B46 a forced checkout-index into the tree", "git checkout-index -fa --prefix=sub/"),
-    ("sibling: a forced mv", "git mv -f a.txt b.txt"),
-    ("B48 a forced submodule update", "git submodule update --init --force"),
-    ("B48 -f on update", "git submodule --quiet update -f"),
-    ("B48 a forced deinit", "git submodule deinit -f private/renet"),
-    ("B48 the helper's update by prefix", "git submodule--helper update --forc"),
-    ("B49 foreach clean", "git submodule foreach git clean -fd"),
-    ("B49 foreach a quoted stash", "git submodule foreach 'git stash; git status'"),
-    ("B49 foreach a hard reset, recursive", "git submodule foreach --recursive git reset --hard"),
-    ("B49 foreach under -C", "git -C private/renet submodule foreach git checkout -- ."),
-    ("B49 foreach of a foreach", "git submodule foreach git submodule foreach git clean -fd"),
-    ("B49 the helper's foreach", "git submodule--helper foreach -- git clean -fd"),
-    (
-        "B49 a foreign foreach still writes the global config",
-        "git -C /tmp submodule foreach git config --global rebase.autoStash true",
-    ),
-    # The allow half: git refuses each of these over uncommitted work by itself.
-    ("B38 control: a plain rm", "git rm packages/cli/x.ts"),
-    ("B38 control: a dry-run forced rm", "git rm -rf -n packages"),
-    ("B39 control: one cached path", "git rm --cached packages/cli/x.ts"),
-    ("B45 control: a dry-run read-tree", "git read-tree -n --reset -u HEAD"),
-    ("B45 control: read-tree into another index file", "git read-tree --index-output=i.idx HEAD"),
-    ("B46 control: checkout-index without -f", "git checkout-index -a"),
-    ("B46 control: an export outside the tree", "git checkout-index -f -a --prefix=/tmp/export/"),
-    ("B46 control: temp files", "git checkout-index -f --temp -a"),
-    ("sibling control: a plain mv", "git mv a.txt b.txt"),
-    ("B48 control: /pr-merge's update", "git submodule update --init --recursive"),
-    ("B48 control: --force after an operand is a pathspec", "git submodule update x --force"),
-    ("B48 control: --forc is a usage error", "git submodule update --forc"),
-    ("B48 control: a plain deinit", "git submodule deinit private/renet"),
-    ("B49 control: foreach a read", "git submodule foreach git status"),
-    ("B49 control: foreach a fetch", "git submodule foreach 'git fetch origin --prune'"),
-    ("B49 control: foreach -- is a usage error", "git submodule foreach -- git clean -fd"),
-    ("B49 control: foreach a dry-run clean", "git submodule foreach git clean -n"),
-    ("B49 control: a foreign foreach clean", "git -C /tmp submodule foreach git clean -fd"),
-    # The lease admission: a holder path that is no lease tree of this checkout stays refused. The admitted direction needs a real idle lease, which test-block_destructive_git_restore.py builds.
-    ("lease: a holder path that is no lease", "git -C .claude/worktrees/agent-x clean -fd"),
-    ("lease: a holder path, discarding by rm -f", "git -C .claude/worktrees/agent-x rm -f a"),
-]
 
 
 def _is_inside(target, root):
@@ -763,14 +619,34 @@ def _rm_refusal(args):
     return None
 
 
-def _read_tree_refusal(args):
-    """The label for a walked `git read-tree` that writes the shared index or the work tree, else None."""
+def _private_index(value, repo, cwd):
+    """Whether `value`, an index path handed to git (`GIT_INDEX_FILE`, `--index-output`), names a private file: known (no unresolved expansion, not empty) and, read against the repository top (where git resolves it, measured on git 2.53.0) and against the shell directory alike, no file directly inside a git directory (one holding `HEAD`), which is where every shared index lives: `.git/index`, a linked tree's `worktrees/<id>/index`, a submodule's `modules/<name>/index` (#294a24a0)."""
+    if not value or shellscan._UNRESOLVED in value:
+        return False
+    for start in {repo, cwd}:
+        real = os.path.realpath(os.path.join(start, value))
+        if os.path.isfile(os.path.join(os.path.dirname(real), "HEAD")):
+            return False
+    return True
+
+
+def _read_tree_refusal(args, env, repo, cwd):
+    """The label for a walked `git read-tree` that writes the shared index or the work tree, else None.
+
+    The index it writes is `--index-output=<file>`, else `GIT_INDEX_FILE` from the command line, else the shared one. A private file there leaves the shared index untouched, so it is admitted without `-u` (#294a24a0: `GIT_INDEX_FILE=<private> git read-tree HEAD` was refused, and `--index-output` naming the shared index itself was admitted)."""
     parsed = _parse(READ_TREE, args)
     if parsed.on("dry-run"):
         return None
-    if parsed.values("index-output") and not parsed.on("u"):
-        return None
-    return "git read-tree"
+    if parsed.on("u"):
+        return "git read-tree"
+    outputs = parsed.values("index-output")
+    if outputs:
+        target = outputs[-1]
+    elif "GIT_INDEX_FILE" in env:
+        target = env["GIT_INDEX_FILE"]
+    else:
+        return "git read-tree"
+    return None if _private_index(target, repo, cwd) else "git read-tree"
 
 
 def _checkout_index_refusal(args, repo):
@@ -784,12 +660,12 @@ def _checkout_index_refusal(args, repo):
     return "git checkout-index --force"
 
 
-def _plain_refusal(sub, args, repo):
-    """The label for a walked `git rm|read-tree|checkout-index|mv` that discards in `repo`, else None."""
+def _plain_refusal(sub, args, repo, env=None, cwd=None):
+    """The label for a walked `git rm|read-tree|checkout-index|mv` that discards in `repo`, else None. `env` and `cwd` are the run's command-line environment and shell directory, which only `read-tree` reads."""
     if sub == "rm":
         return _rm_refusal(args)
     if sub == "read-tree":
-        return _read_tree_refusal(args)
+        return _read_tree_refusal(args, env or {}, repo, cwd or repo)
     if sub == "checkout-index":
         return _checkout_index_refusal(args, repo)
     parsed = _parse(MV, args)
@@ -891,6 +767,36 @@ def _submodule_refusal(sub, args, repo, root, depth):
     return None
 
 
+def _under_a_repository(path):
+    """Whether `path` or a directory above it holds a `.git` entry, or is itself a git dir (`HEAD` beside `objects`): the places a git command could find a repository."""
+    here = os.path.realpath(path)
+    while True:
+        if os.path.lexists(os.path.join(here, ".git")) or (
+            os.path.isfile(os.path.join(here, "HEAD"))
+            and os.path.isdir(os.path.join(here, "objects"))
+        ):
+            return True
+        parent = os.path.dirname(here)
+        if parent == here:
+            return False
+        here = parent
+
+
+def _shares_stash(repo, root):
+    """Whether a stash typed in `repo` may touch `root`'s `refs/stash`: True when both `--git-common-dir` reads agree, and True when EITHER read fails (fail closed: an unreadable value proves no separation) unless no repository sits at or above `repo`, where git answers rc 128 and touches no `refs/stash`; False when both are readable and name different repositories."""
+    repo_dir, root_dir = (
+        commit_policy.git(
+            ["rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=d, foreign=True
+        )
+        for d in (repo, root)
+    )
+    if not repo_dir and root_dir and not _under_a_repository(repo):
+        return False
+    if not repo_dir or not root_dir:
+        return True
+    return os.path.realpath(repo_dir) == os.path.realpath(root_dir)
+
+
 def _walked_refusal(cmd, root, base, depth=0):
     """`(label, note, wide)` for the last walked git command in `cmd` that discards uncommitted work in this checkout, else None.
 
@@ -910,6 +816,9 @@ def _walked_refusal(cmd, root, base, depth=0):
         repo = commit_policy.scoped_repo(run, base, root, created, trees=trees)
         # Either bound tree is this checkout (box LT11): the landing tree is shared with the landing session the same way.
         foreign = bool(repo) and not commit_policy.is_ours(repo, root, trees)
+        # A stash writes `refs/stash`, which every tree linked to this checkout shares (#7f75a48e), so a linked tree outside it (the proof tree) is not foreign for a stash.
+        if foreign and sub == "stash" and _shares_stash(repo, root):
+            foreign = False
         # A foreign `foreach` is still read, for a payload whose write is wide; nothing else of a foreign repository is this guard's business.
         if foreign and not wide and sub not in ("submodule", "submodule--helper"):
             continue
@@ -930,10 +839,14 @@ def _walked_refusal(cmd, root, base, depth=0):
             parsed = shellscan.git_args("switch", args)
             if parsed.on("force") or parsed.on("discard-changes"):
                 hit = ("git switch --discard-changes", {})
+        elif sub == "stash" and (not args or args[0] not in STASH_READ_ONLY):
+            hit = ("git stash", {})
         elif sub == "reset" and _reset_mode(args) in RESET_DISCARDS:
             hit = ("git reset --hard", {})
         elif sub in ("rm", "read-tree", "checkout-index", "mv"):
-            label = _plain_refusal(sub, args, repo)
+            label = _plain_refusal(
+                sub, args, repo, run.env, commit_policy.effective_dir(run, base, created)
+            )
             hit = (label, {}) if label else None
         elif sub in ("submodule", "submodule--helper"):
             # Already a finished note: a foreach note carries the payload's own verdict.

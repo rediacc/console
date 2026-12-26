@@ -1,0 +1,636 @@
+{
+  "backup browse": {
+    "purpose": "Lists the files inside a repository or, with the at option, inside a stored backup snapshot.",
+    "for": ["what files are in the backup", "browse a backup snapshot"],
+    "notFor": [],
+    "questions": [
+      "what files are in the backup",
+      "browse a backup snapshot",
+      "list files inside a snapshot",
+      "look inside a stored backup",
+      "show the files a repo contains"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the files inside a repository or, with the at option, inside a stored backup snapshot.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-storage.ts",
+        "symbol": "commands.backup.browse.description"
+      }
+    ],
+    "review": {
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "fae28eb325c3dd796dd322c3d21e20477a302cd40d9da872f6e8162604a50fcd"
+    }
+  },
+  "backup cancel": {
+    "purpose": "Cancels a backup that is currently running on a remote machine.",
+    "for": ["stop the running backup", "cancel the backup"],
+    "notFor": [],
+    "questions": [
+      "stop the running backup",
+      "cancel the backup",
+      "abort a backup in progress",
+      "kill the backup job on the machine",
+      "a backup was started by mistake, stop it"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Cancels a backup that is currently running on a remote machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-ops.ts",
+        "symbol": "commands.backup.cancel.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "669a745f766b5b0160647c563decae3efdf493cf8013e7e401dd3174fdfa7320"
+    }
+  },
+  "backup check": {
+    "purpose": "Proves the newest snapshot of a repository from its machine opens with the passphrase, by restoring one file. Check a fork as name:tag.",
+    "for": ["can the backup be opened", "test that a snapshot is restorable"],
+    "notFor": [],
+    "questions": [
+      "can the backup be opened",
+      "test that a snapshot is restorable",
+      "prove the backup passphrase works",
+      "check a stored snapshot",
+      "verify this backup can be restored"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Proves the newest snapshot of a repository from its machine opens with the passphrase, by restoring one file. Check a fork as name:tag.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-check.ts",
+        "symbol": "commands.backup.check.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-25",
+      "sourceHash": "e26e8e66bebe7a485b0af46e2a77ad4f3ffd0eaf98f2800877c959b4011a636c"
+    }
+  },
+  "backup immutability show": {
+    "purpose": "Shows the delayed deletion window currently in force for stored backups.",
+    "for": ["how long before a backup delete takes effect", "show the immutability window"],
+    "notFor": [],
+    "questions": [
+      "how long before a backup delete takes effect",
+      "show the immutability window",
+      "what is the delayed delete period",
+      "is the backup protected from deletion",
+      "show backup deletion delay"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the delayed deletion window currently in force for stored backups.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-immutability.ts",
+        "symbol": "commands.backup.immutability.show.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-25",
+      "sourceHash": "aca4cb668901b9f2b6689a10988f5566e7c592aea3a0ff3ff1036bcd21885572"
+    }
+  },
+  "backup list": {
+    "purpose": "Lists the backup artifacts that exist on a machine.",
+    "for": ["what backups exist", "list backups on a machine"],
+    "notFor": [
+      {
+        "use": "backup manifests",
+        "when": "the snapshots in the cloud backup store are wanted, not the files that lie on one machine"
+      }
+    ],
+    "questions": [
+      "what backups exist",
+      "list backups on a machine",
+      "show the backup artifacts",
+      "which backups exist",
+      "what can be restored from"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the backup artifacts that exist on a machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup.ts",
+        "symbol": "commands.backup.list.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "494a3893e75af459e0e178c0c8c334ceaf997986eb24711cb6a8c4a7131253b9"
+    }
+  },
+  "backup manifests": {
+    "purpose": "Lists recorded snapshot manifests, each with its repository and machine. A named repository includes its forks and every machine it was on.",
+    "for": ["show backup manifests", "list snapshot manifests"],
+    "notFor": [],
+    "questions": [
+      "show backup manifests",
+      "list snapshot manifests",
+      "which snapshots are recorded on the server",
+      "what snapshots does the server know",
+      "list recorded backup snapshots"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists recorded snapshot manifests, each with its repository and machine. A named repository includes its forks and every machine it was on.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-storage.ts",
+        "symbol": "commands.backup.manifests.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "fae28eb325c3dd796dd322c3d21e20477a302cd40d9da872f6e8162604a50fcd"
+    }
+  },
+  "backup reconcile": {
+    "purpose": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes backup data.",
+    "for": ["fix the backup storage numbers", "the stored bytes ledger is wrong"],
+    "notFor": [],
+    "questions": [
+      "fix the backup storage numbers",
+      "the stored bytes ledger is wrong",
+      "reconcile backup usage with the store",
+      "backup usage does not match the store",
+      "reset the stored bytes ledger"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes backup data.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-reconcile.ts",
+        "symbol": "commands.backup.reconcile.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "426328cff7dbe1a4cc84352a393d49dd038042a977cdb9f3d680c97da32933f3"
+    }
+  },
+  "backup repair": {
+    "purpose": "Re-uploads backup data the store lost or holds wrong, using this machine's copy.",
+    "for": ["the backup store lost data", "repair a damaged backup"],
+    "notFor": [],
+    "questions": [
+      "the backup store lost data",
+      "repair a damaged backup",
+      "re-upload missing backup data",
+      "fix corrupted data in the backup store",
+      "backup verify found damage, repair it"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Re-uploads backup data the store lost or holds wrong, using this machine's copy.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-repair.ts",
+        "symbol": "commands.backup.repair.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "b9f4540fcbeb2c95fb5f0a1e34fa90e28f3c8c194e09fd144458be797ece63af"
+    }
+  },
+  "backup restore": {
+    "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. A bare name means the app and is refused when only its fork is left; name a fork as name:tag.",
+    "for": [
+      "restore the backup",
+      "bring a backup back as a repository",
+      "restore a single file from a backup"
+    ],
+    "notFor": [],
+    "questions": [
+      "restore the backup",
+      "bring a backup back as a repository",
+      "recover a repo from a snapshot",
+      "restore a backup onto another machine",
+      "rebuild a repo from its backup",
+      "get one deleted file back from a backup"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Restores a backup as a repository, also renamed or elsewhere; at picks a time, path only files (needs at). A bare name means the app, refused if only a fork is left; a fork is name:tag.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup.ts",
+        "symbol": "commands.backup.restore.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "494a3893e75af459e0e178c0c8c334ceaf997986eb24711cb6a8c4a7131253b9"
+    }
+  },
+  "backup retention preview": {
+    "purpose": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
+    "for": ["what would retention delete", "preview the next backup sweep"],
+    "notFor": [],
+    "questions": [
+      "what would retention delete",
+      "preview the next backup sweep",
+      "how much space will retention free",
+      "which snapshots will be pruned",
+      "dry run of backup retention"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-retention-commands.ts",
+        "symbol": "commands.backup.retention.preview.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "56e9d62785a84ecdab8ed16fa193962255d8a4bc7d95155e832a9e83f9f4fba6"
+    }
+  },
+  "backup run": {
+    "purpose": "Runs a machine's backup strategies now. repo limits the run to one repository; name a fork as name:tag. Without repo a fork runs only if its strategy takes it.",
+    "for": ["back up now", "run a backup immediately"],
+    "notFor": [],
+    "questions": [
+      "back up now",
+      "run a backup immediately",
+      "take a backup of the repo",
+      "start a backup right away",
+      "make a backup before changing something"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Runs a machine's backup strategies now. repo limits the run to one repository; name a fork as name:tag. Without repo a fork runs only if its strategy takes it.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-ops.ts",
+        "symbol": "commands.backup.run.description"
+      }
+    ],
+    "review": {
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "669a745f766b5b0160647c563decae3efdf493cf8013e7e401dd3174fdfa7320"
+    }
+  },
+  "backup schedule": {
+    "purpose": "Deploys a machine's backup schedule; a fork only on request. On a real machine an AI agent may not deploy what ends an original's backup or makes it rarer. dry_run previews.",
+    "for": ["install the backup schedule", "deploy scheduled backups to a machine"],
+    "notFor": [],
+    "questions": [
+      "install the backup schedule",
+      "deploy scheduled backups to a machine",
+      "turn on timed backups",
+      "push the backup timers to the server",
+      "make backups run automatically"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Deploys a machine's backup schedule; a fork only on request. On a real machine an AI agent may not deploy what ends an original's backup or makes it rarer. dry_run previews.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-ops.ts",
+        "symbol": "commands.backup.schedule.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "669a745f766b5b0160647c563decae3efdf493cf8013e7e401dd3174fdfa7320"
+    }
+  },
+  "backup snapshot": {
+    "purpose": "Uploads a backup snapshot: everything the first time, then only what changed.",
+    "for": ["upload a snapshot to the store", "take an incremental backup snapshot"],
+    "notFor": [],
+    "questions": [
+      "upload a snapshot to the store",
+      "take an incremental backup snapshot",
+      "snapshot to the backup store",
+      "push a snapshot of the repo to backup storage",
+      "create a store snapshot"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Uploads a backup snapshot: everything the first time, then only what changed.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-storage-snapshot.ts",
+        "symbol": "commands.backup.snapshot.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-25",
+      "sourceHash": "d59a8701799e689b3d457a6121aa55edd63f67fcbca76c3ad05632b5bf6e8a3e"
+    }
+  },
+  "backup status": {
+    "purpose": "Shows backup and timer state on a machine. Exit 1: a backup is missed or stopped, or a timer leaves out an original. Exit 2: units or timers cannot be read. Unscheduled forks are optional.",
+    "for": ["are the backups running", "show backup status"],
+    "notFor": [],
+    "questions": [
+      "are the backups running",
+      "show backup status",
+      "did the scheduled backup run",
+      "check the backup timers",
+      "what is the backup state on this machine"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows backup and timer state on a machine. Exit 1: a backup is missed or stopped, or a timer leaves out an original. Exit 2: units or timers cannot be read. Unscheduled forks are optional.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-ops.ts",
+        "symbol": "commands.backup.status.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "669a745f766b5b0160647c563decae3efdf493cf8013e7e401dd3174fdfa7320"
+    }
+  },
+  "backup strategy bind": {
+    "purpose": "Binds a backup strategy to a machine in the config. Its timers start only when backup schedule runs for that machine.",
+    "for": ["attach a backup strategy to a machine", "use this strategy on that machine"],
+    "notFor": [],
+    "questions": [
+      "attach a backup strategy to a machine",
+      "use this strategy on that machine",
+      "bind a strategy",
+      "apply a backup strategy to a server",
+      "make a machine follow a strategy"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Binds a backup strategy to a machine in the config. Its timers start only when backup schedule runs for that machine.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.bind.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
+    }
+  },
+  "backup strategy list": {
+    "purpose": "Lists every backup strategy that is defined.",
+    "for": ["what backup strategies exist", "list backup strategies"],
+    "notFor": [],
+    "questions": [
+      "what backup strategies exist",
+      "list backup strategies",
+      "show the strategies",
+      "which strategies are configured",
+      "show all backup plans"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists every backup strategy that is defined.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.list.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
+    }
+  },
+  "backup strategy remove": {
+    "purpose": "Removes a backup strategy or one destination. A bound strategy also needs unbind. Timers already on a machine run on until backup schedule runs there.",
+    "for": ["delete a backup strategy", "remove a backup destination"],
+    "notFor": [],
+    "questions": [
+      "delete a backup strategy",
+      "remove a backup destination",
+      "drop this strategy",
+      "get rid of a backup plan",
+      "remove where backups are sent"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Removes a backup strategy or one destination. A bound strategy also needs unbind. Timers already on a machine run on until backup schedule runs there.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.remove.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
+    }
+  },
+  "backup strategy set": {
+    "purpose": "Creates or updates a backup strategy. Forks are covered only by include_forks, or name:tag or name:* in include. retention deletes what it does not keep of covered originals; two different rules for one app send neither, and a rule already on the server stays. A served request may not set it; an AI agent is judged for each repository it reaches, and the product AI may not widen it.",
+    "for": ["create a backup strategy", "change how often backups run"],
+    "notFor": [],
+    "questions": [
+      "create a backup strategy",
+      "change how often backups run",
+      "add a backup destination",
+      "update a strategy",
+      "set the backup retention"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Creates or updates a backup strategy. Forks need include_forks, name:tag or name:*. retention deletes the rest; an AI agent may be refused it or more repositories. Differing rules send neither.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.set.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
+    }
+  },
+  "backup strategy show": {
+    "purpose": "Shows the details of one backup strategy.",
+    "for": ["show a backup strategy", "what does this strategy do"],
+    "notFor": [],
+    "questions": [
+      "show a backup strategy",
+      "what does this strategy do",
+      "display strategy details",
+      "how is this strategy configured",
+      "read the backup plan"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the details of one backup strategy.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.show.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
+    }
+  },
+  "backup strategy unbind": {
+    "purpose": "Unbinds a backup strategy from a machine in the config. Timers already on the machine run on until backup schedule runs there.",
+    "for": ["detach a strategy from a machine", "stop backups on this machine"],
+    "notFor": [],
+    "questions": [
+      "detach a strategy from a machine",
+      "stop backups on this machine",
+      "unbind a backup strategy",
+      "remove the strategy from the server",
+      "machine should no longer use this strategy"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Unbinds a backup strategy from a machine in the config. Timers already on the machine run on until backup schedule runs there.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-strategy.ts",
+        "symbol": "commands.backup.strategy.unbind.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
+    }
+  },
+  "backup toc-key sync": {
+    "purpose": "Installs a repository's listing key on its machine, or replaces a different one.",
+    "for": ["install the listing key", "sync the table of contents key"],
+    "notFor": [],
+    "questions": [
+      "install the listing key",
+      "sync the table of contents key",
+      "backup browse cannot list files, fix the key",
+      "replace the repo listing key",
+      "push the toc key to the machine"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Installs a repository's listing key on its machine, or replaces a different one.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-toc-key.ts",
+        "symbol": "commands.backup.tocKey.sync.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-25",
+      "sourceHash": "c69aefab9392a0ed8cf3ae3d4ade5668d126d399505466db37f8b45a787f8fc4"
+    }
+  },
+  "backup undelete": {
+    "purpose": "Cancels a delayed snapshot delete before it takes effect.",
+    "for": ["undo a snapshot delete", "a snapshot was deleted by mistake"],
+    "notFor": [],
+    "questions": [
+      "undo a snapshot delete",
+      "a snapshot was deleted by mistake",
+      "cancel a pending backup deletion",
+      "recover a snapshot marked for deletion",
+      "stop the delayed delete"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Cancels a delayed snapshot delete before it takes effect.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-immutability.ts",
+        "symbol": "commands.backup.undelete.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-25",
+      "sourceHash": "aca4cb668901b9f2b6689a10988f5566e7c592aea3a0ff3ff1036bcd21885572"
+    }
+  },
+  "backup usage": {
+    "purpose": "Shows backup storage quota, stored bytes and the usage of each repository.",
+    "for": ["how much backup space is in use", "show the backup quota"],
+    "notFor": [],
+    "questions": [
+      "how much backup space is in use",
+      "show the backup quota",
+      "backup storage usage per repo",
+      "is the backup limit near",
+      "how big are the backups"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows backup storage quota, stored bytes and the usage of each repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-storage.ts",
+        "symbol": "commands.backup.usage.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "fae28eb325c3dd796dd322c3d21e20477a302cd40d9da872f6e8162604a50fcd"
+    }
+  },
+  "backup verify": {
+    "purpose": "Verifies a repository's backup anchor against the backup store.",
+    "for": ["verify the backups", "is the backup intact"],
+    "notFor": [],
+    "questions": [
+      "verify the backups",
+      "is the backup intact",
+      "check the anchor against the store",
+      "is all backup data present",
+      "validate backup integrity"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Verifies a repository's backup anchor against the backup store.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/backup-storage.ts",
+        "symbol": "commands.backup.verify.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck-restamp",
+      "at": "2026-12-25",
+      "sourceHash": "fae28eb325c3dd796dd322c3d21e20477a302cd40d9da872f6e8162604a50fcd"
+    }
+  }
+}

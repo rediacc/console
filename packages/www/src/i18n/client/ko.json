@@ -3,13 +3,10 @@
   "captchaUnavailable": "인증을 불러오지 못했으니 인터넷 연결이나 광고 차단 프로그램을 확인해 주세요.",
   "captchaRetry": "인증 다시 불러오기",
   "common": {
-    "close": "닫기",
-    "logoAlt": "Rediacc - 인프라 자동화 플랫폼",
     "buttons": {
-      "close": "닫기",
-      "learnMore": "자세히 알아보기",
-      "getStarted": "시작하기"
+      "close": "닫기"
     },
+    "close": "닫기",
     "search": {
       "placeholder": "문서, 솔루션, 기능 검색...",
       "searching": "검색 중...",
@@ -25,27 +22,6 @@
       "results": "검색 결과",
       "unavailable": "검색 사용 불가",
       "unavailableMessage": "검색 인덱스를 불러올 수 없습니다. 페이지를 새로 고침하거나, 문제가 지속되면 지원팀에 문의해 주세요."
-    },
-    "aria": {
-      "mainNavigation": "기본 탐색",
-      "previousImage": "이전 이미지",
-      "nextImage": "다음 이미지",
-      "zoomIn": "확대",
-      "zoomOut": "축소",
-      "resetZoom": "확대/축소 초기화",
-      "closeImageModal": "이미지 모달 닫기",
-      "imageViewer": "이미지 뷰어",
-      "opensInNewTab": "새 탭에서 열기",
-      "tableOfContents": "목차",
-      "docsSections": "문서 섹션",
-      "documentationNavigation": "문서 탐색",
-      "breadcrumbNavigation": "이동 경로 탐색",
-      "rediaccHome": "Rediacc 홈"
-    },
-    "skipNavigation": {
-      "skipToMainContent": "메인 콘텐츠로 건너뛰기",
-      "skipToNavigation": "탐색으로 건너뛰기",
-      "skipToFooter": "푸터로 건너뛰기"
     }
   },
   "contactModal": {
@@ -74,120 +50,20 @@
     "close": "닫기",
     "errorRequiredFields": "이름, 이메일, 메시지를 입력해 주세요."
   },
-  "documentation": {
-    "categories": {
-      "tutorials": "튜토리얼",
-      "guides": "가이드",
-      "concepts": "개념",
-      "reference": "참조",
-      "useCases": "사용 사례",
-      "legal": "법적 고지"
-    }
-  },
-  "footer": {
-    "columns": {
-      "product": "제품",
-      "organization": "조직",
-      "legal": "법적"
-    },
-    "productLinks": {
-      "solutions": "솔루션",
-      "overview": "개요",
-      "pricing": "요금제",
-      "professionalServices": "전문 서비스",
-      "partners": "파트너 프로그램",
-      "disasterRecovery": "재해 복구"
-    },
-    "organizationLinks": {
-      "aboutUs": "회사 소개",
-      "company": "회사",
-      "contact": "문의"
-    },
-    "legalLinks": {
-      "termsOfService": "서비스 약관",
-      "privacyPolicy": "개인정보 처리방침",
-      "cookiePolicy": "쿠키 정책",
-      "refundPolicy": "환불 정책",
-      "telemetryPolicy": "텔레메트리 정책",
-      "legalInformation": "법적 정보",
-      "acceptableUsePolicy": "허용 가능한 사용 정책",
-      "dataProcessingAgreement": "데이터 처리 계약",
-      "serviceLevelAgreement": "서비스 수준 계약",
-      "enterpriseLicense": "Enterprise 라이선스"
-    },
-    "legalDisclosure": {
-      "summary": "{{companyName}} | 등록 코드 {{registryCode}} | 부가세 번호 {{vatNumber}} |",
-      "fullLegalInformation": "전체 법적 정보"
-    }
-  },
   "navigation": {
-    "moreOptions": "추가 옵션",
-    "home": "홈",
     "blog": "블로그",
     "docs": "문서",
-    "contact": "문의",
-    "downloads": "다운로드",
-    "install": "설치",
-    "pricing": "요금제",
-    "toggleMenu": "메뉴 열기/닫기",
     "search": "검색",
-    "selectLanguage": "언어 선택",
-    "languageSelectionMenu": "언어 선택 메뉴",
-    "login": "로그인",
-    "footerNavigation": "사이트 탐색",
-    "roiCalculator": "ROI 계산기",
-    "solutions": "솔루션",
-    "disasterRecovery": "재해 복구",
-    "viewAllSolutions": "모든 솔루션 보기",
-    "builtForYourRole": "역할에 맞게 설계됨",
-    "builtForYou": "나를 위해 만들어진",
-    "forDevops": "DevOps 엔지니어용",
-    "forCtos": "CTO용",
-    "forCeos": "CEO 및 창업자용",
-    "partners": "파트너",
-    "personas": {
-      "devops": {
-        "tagline": "더 빠르게 배포. 즉시 복구. 편안한 잠자리.",
-        "cta": "무료로 시작하기"
-      },
-      "cto": {
-        "tagline": "TCO 60% 절감. 자체 하드웨어로 확장.",
-        "cta": "데모 예약"
-      },
-      "ceo": {
-        "tagline": "예측 가능한 비용. 벤더 종속 없음.",
-        "cta": "요금제 보기"
-      },
-      "ai-agent": {
-        "tagline": "CLI 우선. JSON 출력. 에이전트 네이티브.",
-        "cta": "문서 보기"
-      }
-    },
-    "forAiAgents": "AI 에이전트용",
-    "account": "계정",
-    "learn": "학습",
-    "browseAllDocs": "전체 문서 보기"
+    "selectLanguage": "언어 선택"
   },
   "newsletter": {
-    "title": "뉴스레터",
     "description": "매달 짧은 이메일 하나. 제품 소식과 자체 호스팅 팁을 보내드려요.",
-    "pageTitle": "최신 소식 받아보기",
-    "pageDescription": "매달 한 번, 짧은 이메일로 새로운 기능, 자체 호스팅 팁, 그리고 우리가 배운 경험들을 나눠요.",
-    "placeholder": "이메일 주소",
-    "subscribe": "구독하기",
-    "successMessage": "받은 편지함에서 구독을 확인해 주세요",
     "errorGeneric": "뭔가 잘못됐어요. 다시 시도해 주세요.",
-    "confirmed": "구독이 확인됐어요! 함께해서 기뻐요",
-    "unsubscribed": "구독이 취소됐어요. 떠나셔서 아쉬워요",
-    "blogCta": {
-      "title": "이 글 재미있었어요?",
-      "description": "매달 자체 호스팅 가이드와 제품 뉴스를 보내는데, 받아보실래요?"
-    },
-    "roiGate": {
-      "title": "자세한 ROI 보고서 받기",
-      "description": "이메일을 입력하면 비용 분석과 절감액을 자세하게 확인할 수 있어요.",
-      "unlock": "보고서 보기"
-    },
+    "errorRequiredEmail": "이메일 주소를 입력해 주세요.",
+    "pageDescription": "매달 한 번, 짧은 이메일로 새로운 기능, 자체 호스팅 팁, 그리고 우리가 배운 경험들을 나눠요.",
+    "pageTitle": "최신 소식 받아보기",
+    "placeholder": "이메일 주소",
+    "privacyNote": "개인정보는 소중하게 보호돼요. 언제든 구독을 취소할 수 있습니다.",
     "returnPopup": {
       "title": "직접 안내를 받아보고 싶으신가요?",
       "description": "제품 소식을 구독하고 우리 팀과 함께 실시간 설정 상담을 받아보세요.",
@@ -195,20 +71,61 @@
       "close": "팝업 닫기",
       "note": "이메일은 제품 소식을 보내는 데만 사용돼요. 언제든 구독을 취소할 수 있어요."
     },
-    "privacyNote": "개인정보는 소중하게 보호돼요. 언제든 구독을 취소할 수 있습니다.",
-    "errorRequiredEmail": "이메일 주소를 입력해 주세요."
+    "roiGate": {
+      "title": "자세한 ROI 보고서 받기",
+      "description": "이메일을 입력하면 비용 분석과 절감액을 자세하게 확인할 수 있어요.",
+      "unlock": "보고서 보기"
+    },
+    "subscribe": "구독하기",
+    "successMessage": "받은 편지함에서 구독을 확인해 주세요",
+    "title": "뉴스레터"
   },
   "pages": {
+    "availability": {
+      "areas": {
+        "alberta": "앨버타",
+        "british-columbia": "브리티시컬럼비아",
+        "manitoba": "매니토바",
+        "new-brunswick": "뉴브런즈윅",
+        "newfoundland-and-labrador": "뉴펀들랜드 래브라도",
+        "northwest-territories": "노스웨스트 준주",
+        "nova-scotia": "노바스코샤",
+        "nunavut": "누나부트",
+        "ontario": "온타리오",
+        "prince-edward-island": "프린스에드워드아일랜드",
+        "quebec": "퀘벡",
+        "saskatchewan": "서스캐처원",
+        "yukon": "유콘",
+        "crimea": "크림반도",
+        "donetsk": "도네츠크주",
+        "kherson": "헤르손주",
+        "luhansk": "루한스크주",
+        "zaporizhzhia": "자포리자주",
+        "occupied": "그 밖의 점령 지역",
+        "north": "북부"
+      },
+      "choice": {
+        "guessed": "접속 정보로 추정했어요. 다르면 바꿔 주세요.",
+        "placeholder": "선택하세요"
+      }
+    },
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "영업팀과 상담하기"
+        }
+      }
+    },
     "solutionPages": {
       "leadMagnetButton": {
         "title": "기술 브리프 받기",
-        "description": "CISO, CTO, 시니어 엔지니어를 위해 작성된 군더더기 없는 PDF입니다. 나중에 다시 찾을 수 있도록 링크를 이메일로 보내드립니다.",
+        "description": "기술 책임자를 위한 6쪽짜리 무료 영어 PDF입니다. 링크를 이메일로 보내드립니다.",
         "buttonLabel": "브리프 다운로드",
         "dismissLabel": "닫기"
       },
       "leadMagnetModal": {
         "title": "기술 브리프 받기",
-        "description": "업무용 이메일을 입력해 주세요. PDF 링크를 보내드리고 받은 편지함에도 사본을 남겨드립니다.",
+        "description": "업무용 이메일을 입력해 주세요. PDF 링크를 보내드립니다. PDF는 영어로 되어 있습니다.",
         "emailLabel": "업무용 이메일",
         "emailPlaceholder": "you@company.com",
         "submitLabel": "PDF 보내주세요",
@@ -219,122 +136,27 @@
         "captchaRequired": "캡차 인증을 완료해 주세요.",
         "captchaUnavailable": "인증을 불러오지 못했으니 인터넷 연결이나 광고 차단 프로그램을 확인해 주세요.",
         "captchaRetry": "인증 다시 불러오기",
-        "disclaimer": "이메일 한 통. 마케팅 리스트 없음. 원 클릭으로 구독 취소.",
+        "disclaimer": "링크를 담은 이메일 한 통과, 뉴스레터를 원하시는지 묻는 이메일 한 통을 보내드립니다.",
         "closeLabel": "닫기",
         "errorRequiredEmail": "이메일 주소를 입력해 주세요."
-      },
-      "environmentCloning": {
-        "hero": {
-          "title": "60초 만에 프로덕션 복제"
-        }
-      },
-      "infrastructureCosts": {
-        "hero": {
-          "title": "유휴 환경 비용 지불을 중단하세요"
-        }
-      },
-      "productionParity": {
-        "hero": {
-          "title": "프로덕션과 정확히 일치하는 개발 환경."
-        }
-      },
-      "integrations": {
-        "hero": {
-          "title": "기존 워크플로에 바로 연결"
-        }
-      },
-      "immutableBackups": {
-        "hero": {
-          "title": "랜섬웨어가 건드릴 수 없는 백업"
-        }
-      },
-      "migrationSafety": {
-        "hero": {
-          "title": "데이터 노출 걱정 없이 마이그레이션하세요"
-        }
-      },
-      "instantRecovery": {
-        "hero": {
-          "title": "전체 환경을 몇 분 안에 복구"
-        }
-      },
-      "safeOsTesting": {
-        "hero": {
-          "title": "위험 없이 OS 업데이트를 테스트하세요"
-        }
-      },
-      "retentionCompliance": {
-        "hero": {
-          "title": "법이 요구하는 기간만큼 데이터를 보관하세요"
-        }
-      },
-      "cloudOutageProtection": {
-        "hero": {
-          "title": "AWS가 다운되어도 귀사는 계속 운영됩니다"
-        }
-      },
-      "failoverTesting": {
-        "hero": {
-          "title": "필요하기 전에 페일오버를 테스트하세요"
-        }
-      },
-      "backupVerification": {
-        "hero": {
-          "title": "모든 백업이 자동으로 검증됩니다."
-        }
-      },
-      "vulnerabilityManagement": {
-        "hero": {
-          "title": "공격자가 오기 전에 취약점을 수정하세요"
-        }
-      },
-      "aiPentesting": {
-        "hero": {
-          "title": "프로덕션을 복제하고, AI가 공격하게 하세요."
-        }
-      },
-      "encryption": {
-        "hero": {
-          "title": "귀하의 키. 귀하의 암호화. 예외 없음."
-        }
-      },
-      "continuousSecurityTesting": {
-        "hero": {
-          "title": "연간이 아닌 지속적으로 보안을 테스트하세요."
-        }
-      },
-      "auditTrail": {
-        "hero": {
-          "title": "모든 작업이 기록됩니다. 숨겨진 것은 없습니다."
-        }
-      },
-      "dataSovereignty": {
-        "hero": {
-          "title": "인증서가 아닌 아키텍처로 주권을 실현합니다."
-        }
-      },
-      "rapidRecovery": {
-        "hero": {
-          "title": "며칠이 아닌 몇 분 안에 복구."
-        }
-      },
-      "kubernetesClusterMobility": {
-        "hero": {
-          "title": "실행 중인 Kubernetes 클러스터를 포크하거나 이동하세요"
-        }
-      },
-      "vendorLockIn": {
-        "hero": {
-          "title": "귀사의 인프라. 귀사의 선택. 언제나."
-        }
       }
     }
   },
+  "placeMenu": {
+    "title": "위치 및 언어",
+    "location": "위치",
+    "language": "언어",
+    "currency": "통화",
+    "noMatch": "결과가 없습니다",
+    "stored": "선택한 내용은 이 기기에 저장됩니다.",
+    "loading": "불러오는 중",
+    "failed": "메뉴를 불러오지 못했습니다. 연결을 확인하고 다시 시도하거나 여기에서 언어를 선택하세요."
+  },
   "regionPicker": {
-    "title": "데이터를 어디에 저장할까요?",
-    "subtitle": "계정, 결제, 구성 정보는 선택한 리전에 저장되며 절대 다른 곳으로 이전되지 않습니다.",
-    "reassurance": "귀하의 서버 데이터와 백업은 귀하의 인프라에 그대로 남습니다.",
-    "footer": "가장 가까운 리전 또는 조직 규정에 맞는 리전을 선택하세요. 가입 후에는 변경할 수 없습니다.",
+    "title": "계정 리전을 선택하세요",
+    "subtitle": "계정, 결제, 구성 정보는 선택한 리전에 속합니다.",
+    "reassurance": "앱과 그 데이터는 귀하의 서버에서 실행됩니다. Rediacc가 호스팅하는 백업도 해당 리전에 저장됩니다.",
+    "footer": "가장 가까운 리전 또는 조직 규정에 맞는 리전을 선택하세요.",
     "footerNote": "가입 후에는 변경할 수 없습니다.",
     "resolving": "지역을 확인하는 중...",
     "countdown": "{{seconds}}초 후 다음 지역으로 이동합니다: {{region}}",
@@ -353,16 +175,6 @@
       "invalid": "company.com과 같은 회사 도메인을 입력하세요.",
       "miss": "해당 도메인의 회사 로그인을 찾지 못했습니다. 대신 지역을 선택하세요.",
       "error": "지금은 조회할 수 없습니다. 대신 지역을 선택하세요."
-    }
-  },
-  "solutions": {
-    "categories": {
-      "ransomware": "랜섬웨어 공격 극복",
-      "multi-cloud": "멀티 클라우드",
-      "backups": "신뢰할 수 있는 백업",
-      "encryption": "암호화 관리",
-      "dev-env": "개발 환경",
-      "defense": "사전 방어"
     }
   },
   "video": {

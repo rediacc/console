@@ -202,6 +202,7 @@ function head(): string {
 
 // --------------------------------------------------------------------------- The selftest: the pure contract, both directions.
 
+// Divergent from scripts/lib/controls.ts: check()/finish() are module-level accumulators that main() shares with this selftest, and finish() prints the failed details, so the controls are not a self-contained {name, ok} list.
 function selftest(): number {
   process.stdout.write('changed-selection: controls first, then the verdict\n');
   const cs = (files: string[], origin: ChangeSet['origin'] = 'resolved'): ChangeSet => ({

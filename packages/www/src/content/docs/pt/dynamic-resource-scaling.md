@@ -1,5 +1,5 @@
 ---
-sourceHash: "3b4e598914ece1c4"
+sourceHash: "ba3896538af7b133"
 title: Escalamento Dinâmico de Recursos
 description: Construa arquitetura cloud com flexibilidade ilimitada para treino de IA e cargas de trabalho dinâmicas.
 category: Use Cases
@@ -13,7 +13,7 @@ language: pt
 
 > **A Sua Arquitetura Cloud É Rígida? Construa Com Flexibilidade Ilimitada.**
 
-**Nota:** Este é um **exemplo de caso de uso** que demonstra como a Rediacc pode resolver este problema. Enquanto startup, estes cenários representam aplicações potenciais e não estudos de caso concluídos.
+**Nota:** Este é um **exemplo de caso de uso** que demonstra como a Rediacc pode resolver este problema. A Rediacc é uma startup, e estes cenários são aplicações potenciais, não estudos de caso concluídos.
 
 **Cenário de Crise:** Os tempos de treino de IA **estenderam-se 2 a 3 vezes**, causando atrasos nos projetos. Os engenheiros sofreram perdas significativas de produtividade enquanto aguardavam recursos, ameaçando a vantagem competitiva da organização.
 
@@ -21,7 +21,7 @@ language: pt
 
 Os engenheiros de software da organização estão a ter problemas de desempenho com servidores **on-premise** utilizados para **treino de modelos de IA**:
 * Durante o **horário de escritório** (08:00-17:00), os pedidos ao servidor atingem 99% da capacidade
-* O treino que requer grande poder de processamento faz com que o hardware **seja insuficiente**
+* O treino precisa de muito poder de processamento, e o hardware **não é suficiente**
 
 **Procura de Solução:**
 * O custo de atualização dos servidores **não é considerado adequado** devido a **6 a 7 horas de uso diário**
@@ -41,26 +41,25 @@ O engenheiro de sistemas Yüksel desenvolve **um modelo híbrido** com a Rediacc
 
 ### 1. **Migração Instantânea para Cloud**
 * Durante o horário de escritório, os serviços on-premise são clonados para a cloud **com todos os dados e configurações**
-* 100 TB de dados são sincronizados em 9 minutos transferindo **apenas as partes alteradas** graças à Rediacc
 
 ### 2. **Escalamento Dinâmico**
 * Os servidores no ambiente cloud são alugados **conforme necessário para o treino de IA**
-* O poder de processamento pode ser **aumentado 10 vezes** de acordo com a procura
+* A capacidade de processamento cresce com o número de servidores alugados
 
 ### 3. **Sincronização Noturna**
-* No fim do dia de trabalho, **todas as alterações na cloud** são **automaticamente transferidas** para o ambiente on-premise
+* No fim do dia de trabalho, a equipa **traz a cópia da cloud** de volta para o ambiente on-premise
 * Os engenheiros que trabalham à noite continuam as suas operações com **dados atualizados**
 
 ## Resultado
 
 **Vantagem de Custo:**
-* Ao **alugar recursos cloud à hora**, o custo mensal foi reduzido em **60%**
+* Os servidores na cloud são alugados **à hora**, só enquanto são necessários
 * A necessidade de atualizar os servidores on-premise **foi eliminada**
 
 **Aumento de Desempenho:**
-* Os tempos de treino de IA foram reduzidos de **8 horas para 1,5 horas**
-* A produtividade dos engenheiros aumentou **40%**
+* O treino corre em servidores alugados e já não espera pelos locais
+* Os engenheiros já não esperam por um servidor livre no horário de expediente
 
 **Trabalho Flexível:**
-* A **consistência dos dados** entre ambientes cloud e on-premise foi garantida de forma transparente
-* As equipas do turno noturno **tiveram acesso imediato a dados atualizados**
+* A cópia trazida substitui a local, por isso trabalha-se **num só lado de cada vez**
+* O turno da noite trabalha com **o estado da última transferência**

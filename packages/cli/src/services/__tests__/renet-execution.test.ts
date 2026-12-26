@@ -172,6 +172,9 @@ describe('buildLocalVault', () => {
       const vault = JSON.parse(buildLocalVault(opts));
       expect(vault.task.repository).toBe('guid-grand');
       expect(vault.task.repo_name).toBe('myrepo:latest');
+      const judged = JSON.parse(buildLocalVault({ ...opts, judgedKey: 'myrepo:fix' }));
+      expect(judged.task.repository).toBe('guid-fork');
+      expect(Object.keys(judged.repositories)).toEqual(['guid-fork']);
     });
 
     it('should include network_id when provided as param', () => {

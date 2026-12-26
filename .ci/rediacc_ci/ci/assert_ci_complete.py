@@ -5,7 +5,7 @@ The body of the `CI Complete` gate: fail unless every CI job reached an acceptab
 
 LIVE CALLER: `.github/workflows/ci.yml` runs `PYTHONPATH=.ci python3 -m rediacc_ci.ci.assert_ci_complete` in the `ci-complete` job, with one `RESULT_*` env var per job.
 
-Ledger: `.ci/shadow/w7p6-assert-ci-complete.observations.jsonl` (`npx tsx scripts/lib/shadow-gate.ts --pair w7p6-assert-ci-complete --assert --k 5`).
+Ledger: the ledger (deleted in commit:936280cd35).
 
 -----------------------------------------------------------------------------
 A HOLE IN THE TWIN, FIXED HERE AS A DELIBERATE DELTA (Rule T)
@@ -52,24 +52,33 @@ HARD_REQUIRED = (
 SOFT_REQUIRED = (
     "QUALITY",
     "REVIEW_GATE",
-    "STRIPE_SANDBOX",
     "PACKAGE_TESTS",
     "STAGE_ARTIFACTS",
+    # The push/schedule/dispatch caller of cd-stage.yml; STAGE_ARTIFACTS is the pull-request one (PLAN-pr-path-ephemeral-credentials D2). Exactly one runs per event, so the other is always skipped.
+    "STAGE_ARTIFACTS_RELEASE",
     "LABEL_GUIDE",
     "VALIDATE_INSTALL",
     "VALIDATE_PROMOTE",
     "TESTS",
     "ELITE_RUN_TEST",
     "OPS_TESTS",
+    "WINDOWS_LANE",
     "UPDATE_FLOW_TEST",
     "DEPLOY_PREVIEW",
     "SMOKE_TEST_PREVIEW",
     "BREAKPOINT_LIFECYCLE",
     "CHECK_RELEASE_STATE",
     "E2E_DEPENDENCY_PROBE",
+    # The weekly trace rotation (PLAN-ciquick-cpu W3.3); it runs on the schedule and a dispatch only, so it skips on every pull request and push.
+    "TRACE_ROTATION",
     # cd-preflight runs on push-to-main and same-repo PRs only; a fork PR and the nightly skip it.
     "CD_PREFLIGHT",
+    # The top-level `plan-groups` job (operator rulings 2026-12-05, merge groups R3/D4). Soft here, so a push, a schedule or a dispatch (where the job reads no PR) forgives a skip; `tiers()` lifts it to HARD on a pull_request. It lives in this tuple so `ci_job_aggregation` check 4 still pairs it with its `RESULT_PLAN_GROUPS` env var.
+    "PLAN_GROUPS",
 )
+
+# Jobs promoted from the soft tier to the hard tier when the run is a pull_request. A skip there would mean the plan-group check never ran, and a check that never ran is not a pass.
+PULL_REQUEST_HARD = ("PLAN_GROUPS",)
 
 # The pointer-bump fast path (see `.ci/rediacc_ci/ci/detect_pointer_bump.py`): the three build jobs are DELIBERATELY skipped by ci.yml, so their skips must read as green. Soft still blocks on "failure", so a genuine build failure is not forgiven. RUN_SH_TESTS is NOT skipped on that path, and unlike the twin this list judges it -- see the delta documented above.
 POINTER_BUMP_HARD = ("INITIALIZE",)
@@ -88,10 +97,17 @@ def conclusion(job: str) -> str:
 
 
 def tiers() -> tuple[tuple[str, ...], tuple[str, ...]]:
-    """(hard, soft) for this run, after the pointer-bump fast path is applied."""
+    """(hard, soft) for this run, after the pointer-bump fast path and the pull_request promotion are applied."""
+    hard: tuple[str, ...]
+    soft: tuple[str, ...]
     if os.environ.get("POINTER_BUMP_ONLY", "") == "true":
-        return POINTER_BUMP_HARD, SOFT_REQUIRED + POINTER_BUMP_EXTRA_SOFT
-    return HARD_REQUIRED, SOFT_REQUIRED
+        hard, soft = POINTER_BUMP_HARD, SOFT_REQUIRED + POINTER_BUMP_EXTRA_SOFT
+    else:
+        hard, soft = HARD_REQUIRED, SOFT_REQUIRED
+    if os.environ.get("GITHUB_EVENT_NAME", "") == "pull_request":
+        hard = hard + PULL_REQUEST_HARD
+        soft = tuple(job for job in soft if job not in PULL_REQUEST_HARD)
+    return hard, soft
 
 
 def main(argv: list[str]) -> int:

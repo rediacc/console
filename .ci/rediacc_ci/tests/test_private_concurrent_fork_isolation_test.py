@@ -47,6 +47,8 @@ import pathlib
 import re
 import shutil
 import subprocess
+import sys
+import typing
 
 import pytest
 
@@ -64,6 +66,9 @@ TWIN_REL = pathlib.PurePosixPath(".ci/scripts/private/concurrent-fork-isolation-
 PORT_REL = pathlib.PurePosixPath(".ci/rediacc_ci/private/concurrent_fork_isolation_test.py")
 
 # The four tools whose real behaviour needs hardware or a network. Each returns canned bytes chosen by the FIRST rule whose `match` is a substring of its NUL-joined argv, and each rule's `responses` are consumed in order with the last one repeating, which is how the counter-wait loop is driven to a value.
+# A healthy subject finishes in about a second; this bounds a hang into a named failure.
+SUBJECT_TIMEOUT = 60
+
 CANNED_TOOLS = ("ssh", "rdc", "sleep", "whoami")
 
 # The tools whose real behaviour is hermetic and IS wanted: a passthrough records the argv and then `execv`s the real binary, so `grep -q` still returns a real status and `tee` still writes a real file. Recording a fake here would make the pipeline arms untestable, and stubbing them would make the file contents unobservable.
@@ -322,11 +327,11 @@ def _run(
     binder: str,
     argv: tuple[str, ...] = (),
     env_extra: dict[str, str] | None = None,
-) -> dict[str, object]:
+) -> dict[str, typing.Any]:
     """One subject's five observables. The TWIN's come from its frozen golden (PLAN-retire-bash-oracles B3); the port is driven live."""
     if subject != TWIN_REL:
         return _live(subject, root, tmp_path, binder, argv, env_extra)
-    cell: dict[str, dict[str, object]] = {}
+    cell: dict[str, dict[str, typing.Any]] = {}
 
     def side(which: pathlib.PurePosixPath):
         def run():
@@ -369,7 +374,7 @@ def _live(
     binder: str,
     argv: tuple[str, ...] = (),
     env_extra: dict[str, str] | None = None,
-) -> dict[str, object]:
+) -> dict[str, typing.Any]:
     """Drive one subject from a NEUTRAL cwd and collect all five observables.
 
     The fakes' state file and call log are removed FIRST, so the second subject sees the same canned sequence as the first rather than continuing it.
@@ -389,6 +394,8 @@ def _live(
         "PYTHONDONTWRITEBYTECODE": "1",
         # The port imports `rediacc_ci.log`; the COPY under the fixture is what runs, so the package has to come from the real checkout. This is the only thing the fixture borrows from outside itself.
         "PYTHONPATH": str(ROOT / ".ci"),
+        # The frozen answers are those of a run with the checkpoint fork.
+        "CHECKPOINT_FORK": "1",
     }
     for name, value in (env_extra or {}).items():
         if value is None:
@@ -397,14 +404,20 @@ def _live(
             env[name] = value
 
     runner = "bash" if subject.suffix == ".sh" else "python3"
-    proc = subprocess.run(
-        [runner, str(root / subject), *argv],
-        capture_output=True,
-        env=env,
-        cwd=str(cwd),
-        check=False,
-        timeout=600,
-    )
+    try:
+        proc = subprocess.run(
+            [runner, str(root / subject), *argv],
+            capture_output=True,
+            env=env,
+            cwd=str(cwd),
+            check=False,
+            timeout=SUBJECT_TIMEOUT,
+        )
+    except subprocess.TimeoutExpired as exc:
+        pytest.fail(
+            "%s did not finish within %s s (a hung subject, not a divergence); stderr so far: %r"
+            % (subject, SUBJECT_TIMEOUT, (exc.stderr or b"")[-400:])
+        )
     log = tmp_path.resolve() / "calls.log"
     raw = log.read_text(encoding="utf-8") if log.exists() else ""
     calls, drifting = _split_drifting(_records(raw))
@@ -813,6 +826,15 @@ def test_a_healthy_run_is_not_refused(tmp_path):
         )
 
 
+def test_without_being_asked_for_no_fork_is_made_with_a_checkpoint(tmp_path):
+    """rdc refuses `--checkpoint` in this version, so a run that would use it could never pass."""
+    root = _fixture(tmp_path)
+    out = _run(PORT_REL, root, tmp_path, _binder(tmp_path), env_extra={"CHECKPOINT_FORK": ""})
+    assert out["exit"] == 0, out["stderr"]
+    assert "PASS: parent + fork running, distinct binds, no foreign containers\n" in out["stderr"]
+    assert not [line for line in out["calls"] if "--checkpoint" in line], out["calls"]
+
+
 def test_the_wildcard_bind_is_the_reason_the_script_exists(tmp_path):
     """renet#60 IS `0.0.0.0:5432`. If this stops firing the script is certifying nothing, whichever subject runs it."""
     root = _fixture(tmp_path)
@@ -1043,3 +1065,20 @@ def test_a_fragment_of_a_line_still_stops_the_script(monkeypatch):
     state.ssh_user, state.vm_ip, state.ssh_key = "u", "h", "k"
     with pytest.raises(port._ExitScriptError):
         port._first_counter_socket(state)
+
+
+def test_a_hung_subject_fails_fast_with_a_named_message(tmp_path, monkeypatch):
+    """CONTROL: a subject that never exits becomes a bounded, named failure rather than a 600 s timeout."""
+    monkeypatch.setattr(sys.modules[__name__], "SUBJECT_TIMEOUT", 1)
+    root = _fixture(tmp_path)
+    (root / PORT_REL).write_text("import time\ntime.sleep(300)\n", encoding="utf-8")
+    binder = _binder(tmp_path)
+    with pytest.raises(pytest.fail.Exception, match="did not finish within 1 s"):
+        _live(PORT_REL, root, tmp_path, binder)
+
+
+def test_the_agent_rm_guard_is_not_the_rm_the_harness_resolves():
+    """CONTROL: the shim that recursed on a restricted PATH is off PATH for every test."""
+    found = shutil.which("rm")
+    assert found is not None
+    assert "/.claude/rm-guard/" not in found

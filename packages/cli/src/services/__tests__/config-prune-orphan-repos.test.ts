@@ -1,6 +1,15 @@
-import type { RdcConfig } from '@rediacc/shared/config-schema';
-import { describe, expect, it } from 'vitest';
-import { findOrphanRepos, pruneOrphanStateRepos } from '../config/config-prune.js';
+import { metaForPointer, type RdcConfig, RdcConfigSchema } from '@rediacc/shared/config-schema';
+import { describe, expect, it, vi } from 'vitest';
+import type { RepositoryConfig } from '../../types/index.js';
+import {
+  applyConfigPrune,
+  findOrphanRepos,
+  pruneOrphanStateRepos,
+} from '../config/config-prune.js';
+import { takeArchivedRepository } from '../config/config-resources-archive.js';
+import * as syncedWrite from '../config/synced-write.js';
+
+vi.mock('../config/synced-write.js', () => ({ updateSyncedConfig: vi.fn() }));
 
 type Repos = NonNullable<NonNullable<RdcConfig['resources']>['repositories']>;
 
@@ -161,5 +170,53 @@ describe('pruneOrphanStateRepos', () => {
 
   it('is a no-op when there is no state block', () => {
     expect(pruneOrphanStateRepos(configWith({}))).toEqual([]);
+  });
+});
+
+describe('config prune --orphan-repos', () => {
+  it('moves the entry into the archive with its disk key, tag by tag, and deletes no key', async () => {
+    const cfg = withState(
+      configWith({
+        shop: {
+          grand: 'latest',
+          tags: {
+            latest: {
+              repositoryGuid: '72d630f2-5d46-49c5-aac5-f53c48dbab91',
+              credential: 'key-a',
+              secrets: { TOKEN: { mode: 'env', value: 'v1' } },
+            },
+            dev: {
+              repositoryGuid: '33333333-3333-4333-8333-333333333333',
+              grandGuid: '72d630f2-5d46-49c5-aac5-f53c48dbab91',
+              credential: 'key-b',
+            },
+          },
+        },
+      }),
+      { shop: { latest: { networkId: 16192 } } }
+    );
+    vi.spyOn(syncedWrite, 'updateSyncedConfig').mockImplementation(
+      (_name, edit) => Promise.resolve(void edit(cfg)) as never
+    );
+    await applyConfigPrune({ orphanRepos: true });
+    expect(cfg.resources?.repositories).toEqual({});
+    expect(cfg.resources?.deletedRepositories).toMatchObject([
+      { name: 'shop', tag: 'latest', credential: 'key-a' },
+      { name: 'shop', tag: 'dev', credential: 'key-b' },
+    ]);
+    // Nobody has deleted the app, so its deploy secrets go along and come back with it.
+    const secrets = { TOKEN: { mode: 'env', value: 'v1' } };
+    const stored = RdcConfigSchema.parse(cfg).resources?.deletedRepositories ?? [];
+    expect(stored[0].secrets).toEqual(secrets);
+    const live = {} as Record<string, RepositoryConfig>;
+    takeArchivedRepository(live, [...stored], stored[0].repositoryGuid, 'shop');
+    expect(live.shop.secrets).toEqual(secrets);
+    // Its network number is free again.
+    expect(cfg.state?.repos).toEqual({});
+  });
+
+  it.each(['value', 'testValue'])('an archived secret is sealed like a live one: %s', (field) => {
+    const archived = metaForPointer(`/resources/deletedRepositories/0/secrets/TOKEN/${field}`);
+    expect(archived).toMatchObject({ kind: 'secret' });
   });
 });

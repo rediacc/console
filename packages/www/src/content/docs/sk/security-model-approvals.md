@@ -1,0 +1,86 @@
+---
+title: "Bezpečnostný model: schvaľovanie, zmena kľúča a obnova"
+description: "Úlohy prístupových kľúčov, schvaľovanie nebezpečných príkazov, čo sa stane pri zmene kľúča organizácie a čo sa dá obnoviť."
+category: Guides
+tags:
+  - security
+  - account
+subcategory: account
+order: 14.3
+language: sk
+sourceHash: "ed66a23f2d519ccb"
+---
+
+# Bezpečnostný model: schvaľovanie, zmena kľúča a obnova
+
+Táto stránka opisuje prístupové kľúče, ktoré odomykajú a schvaľujú, režimy schvaľovania nebezpečných príkazov, zmenu kľúča a obnovu. Širší model je na stránke [Bezpečnostný model](/sk/docs/security-model).
+
+## Úlohy prístupových kľúčov
+
+| Úloha | Prístupový kľúč | Účel |
+|---|---|---|
+| Odomykací kľúč | Prístupový kľúč s PRF: bezpečnostný kľúč, telefón, iCloud Keychain, Google Password Manager, 1Password | Otvára konfiguráciu |
+| Schvaľovací kľúč | Ľubovoľný prístupový kľúč vrátane Bitwarden | Podpisuje schválenia, konfiguráciu nikdy neotvára |
+
+Predvolene robí obe úlohy jeden prístupový kľúč, ak dokáže odomykať. Člen alebo organizácia môže vyžadovať samostatný schvaľovací kľúč. Každý člen má kód na obnovenie a druhý odomykací kľúč.
+
+## Schvaľovanie
+
+- **Bezpečný režim (predvolený).** Jedno potvrdenie na každý nebezpečný príkaz. Každé schválenie podpisuje presne tento príkaz a platí raz.
+- **Rizikové povolenie.** Povoľuje ho organizácia (predvolene vypnuté). Člen ho zapne na 15 minút až 8 hodín, počas platnosti sa zobrazuje banner a skončí sa, keď sa konfigurácia zamkne.
+- **Nevzťahuje sa.** Zmeny hlavných (grand) repozitárov a odstránenie celého repozitára vyžadujú schválenie aj vtedy, keď je Rizikové povolenie zapnuté, a Rizikové povolenie sa nevzťahuje na príkazy, ktoré navrhne AI. AI sa pred niektorými krokmi pýta člena a iné kroky môžu prebehnúť bez otázky.
+- **Plánované rutiny.** Bezpečnostné kontroly, zálohy a kontroly stavu uplatňujú len typy opráv, ktoré správca vopred schválil, a len na schválených strojoch a repozitároch. Všetko ostatné čaká na človeka.
+
+## Ktoré príkazy vyžadujú prístupový kľúč
+
+Vo webovej konzole tieto príkazy vyžadujú prístupový kľúč. Každý iný príkaz sa spustí bez neho. Náhľad (`--dry-run` alebo príkaz, ktorý len zobrazuje náhľad, kým nedostane `--apply`) nič nemení a prístupový kľúč nepotrebuje.
+
+| Oblasť | Príkazy |
+|---|---|
+| Repozitáre | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Zálohy | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Stroje | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Klastre a dátové úložiská | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Konfigurácia a trezor | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Ostatné | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Niektoré príkazy ho vyžadujú len v určitých prípadoch:
+
+- **Pri pôvodnom repozitári, nie pri kópii:** `repo merge` a `repo pull`.
+- **S prepínačom, ktorý kúpi stroj:** `repo push --provision` a `repo migrate --provision`.
+- **S prepínačom, ktorý zahodí dáta:** `ops up --discard-snapshots` a `ops up --discard-disks`.
+- **S heslom na prvé prihlásenie k stroju:** `machine add --password`.
+
+Zoznam hovorí, ako sa príkaz potvrdzuje, a nie to, že každý príkaz sa dá spustiť vo webovej konzole.
+
+## Zmena kľúča
+
+Zmena kľúča organizácie má štyri účinky:
+
+1. Nový kľúč dostane každý súčasný člen, ktorého kód správca porovnal.
+2. Každá konfigurácia a jej história sa prešifrujú novým kľúčom.
+3. Vlastné tajomstvo servera sa vymení.
+4. Odobratí členovia nedostanú nič.
+
+Dva kódy sa porovnávajú telefonicky alebo osobne: správca zadá kód každého člena a každý člen zadá kód trezoru skôr, než sa nový kľúč použije. Server nezobrazuje ani jeden z týchto kódov. Organizácia môže namiesto toho po zmene kľúča znova pozvať všetkých členov.
+
+## Čo sa dá obnoviť
+
+![Cesty odomknutia a obnovy](/img/security-unlock-recovery.svg)
+
+| Situácia | Obnova |
+|---|---|
+| Stratené zariadenie | Odomknite druhým odomykacím kľúčom a potom pridajte náhradu |
+| Stratené odomykacie kľúče | Odomknite súpravou na obnovenie a potom zaregistrujte nový odomykací kľúč |
+| Stratená súprava | Vygenerujte ju znova pomocou funkčného odomykacieho kľúča. Starý výtlačok prestane platiť |
+| Stratené všetko | Vlastník alebo správca člena znova pridá |
+| Posledný držiteľ kľúča stratí všetko | Nedá sa obnoviť, preto Rediacc žiada o druhý odomykací kľúč a druhého držiteľa kľúča |
+| Člen bol odobratý | Jeho kľúče a tokeny sa okamžite zrušia |
+
+Server odmietne odstránenie odomykacieho kľúča, odobratie člena alebo odchod člena, ak by zostali menej ako dvaja držitelia kľúča a žiadny kód na obnovenie.
+
+## Súvisiace
+
+- [Bezpečnostný model](/sk/docs/security-model)
+- [Bezpečnostné upozornenia](/sk/docs/security-advisories#approvals)
+- [Bezpečnosť AI agentov a poistky](/sk/docs/ai-agents-safety)

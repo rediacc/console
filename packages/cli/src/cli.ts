@@ -1,38 +1,66 @@
 import { CLI_CONTRACT_VERSION, getCommand } from '@rediacc/shared/cli-contract';
-import { TELEMETRY_SUBSCRIPTION_SOURCES } from '@rediacc/shared/telemetry';
 import { Command } from 'commander';
+import { registerAdvisoryCommand } from './commands/advisory.js';
+import { registerAuthCommands } from './commands/auth.js';
 import { registerBackupCommands } from './commands/backup.js';
 import { registerClusterCommands } from './commands/cluster/index.js';
+import {
+  createCompleteProgram,
+  isCompleteInvocation,
+  registerCompletionCommand,
+} from './commands/completion.js';
 import { registerConfigCommands } from './commands/config.js';
-import { registerCreditsCommand } from './commands/credits.js';
+import { registerVaultCommands } from './commands/config-remote.js';
 import { registerDatastoreCommands } from './commands/datastore.js';
 import { registerDoctorCommand } from './commands/doctor.js';
 import { registerExecutorDaemonCommands } from './commands/executor-daemon.js';
 import { registerFeedbackCommand } from './commands/feedback.js';
+import { registerForensicsCommand } from './commands/forensics.js';
+import { registerIncidentCommand } from './commands/incident.js';
 import { registerJobCommands } from './commands/job.js';
 import { registerLegalCommand } from './commands/legal.js';
 import { registerMachineCommands } from './commands/machine/index.js';
+import { registerProviderCommands } from './commands/machine/provider.js';
 import { registerMcpCommands } from './commands/mcp/index.js';
+import { registerNoticesCommand } from './commands/notices.js';
 import { registerOpsCommands } from './commands/ops/index.js';
+import { printPreviewBanner, registerPreviewCommand } from './commands/preview.js';
 import { registerRepoCommands } from './commands/repo.js';
 import { registerServeCommand } from './commands/serve.js';
 import { registerServerCommands } from './commands/server.js';
 import { registerShortcuts } from './commands/shortcuts.js';
-import { registerSubscriptionCommands } from './commands/subscription.js';
+import { registerStackCommand } from './commands/stack.js';
+import { registerPlanCommands } from './commands/subscription.js';
+import { registerTelemetryCommand } from './commands/telemetry.js';
 import { registerTermCommands } from './commands/term.js';
 import { registerToolsCommands } from './commands/tools.js';
 import { registerUpdateCommand } from './commands/update.js';
 import { registerVersionCommand } from './commands/version.js';
 import { registerVSCodeCommands } from './commands/vscode.js';
-import { changeLanguage, initI18n, SUPPORTED_LANGUAGES, t } from './i18n/index.js';
+import { t } from './i18n/index.js';
 import { setFreeLicenseRegion } from './services/account/free-license.js';
 import { getSubscriptionTokenState } from './services/account/subscription-auth.js';
 import { setAcceptTermsFlag } from './services/account/terms.js';
 import { configService } from './services/config/config-resources.js';
 import { setInvocationCommand } from './services/config/push-visibility.js';
+import { registerSealRecovery } from './services/config/seal-recovery.js';
+import { setAllowStoredKeyFlag } from './services/config/stored-key-consent.js';
 import { auditService } from './services/core/audit.js';
+import { setOutputUse } from './services/core/closed-output.js';
+import { outputUseOf } from './services/core/command-output-use.js';
+import {
+  chooseConsentLanguage,
+  handedOverConsentLanguage,
+  setConsentLanguage,
+} from './services/core/context-language.js';
 import { outputService } from './services/core/output.js';
-import { currentRequestContext, exitProcess } from './services/core/request-context.js';
+import {
+  commandOutcome,
+  currentRequestConfig,
+  currentRequestContext,
+  exitProcess,
+  noteYes,
+} from './services/core/request-context.js';
 import { setBackgroundRequested } from './services/executor/executor-factory.js';
 import {
   assertDetachable,
@@ -48,6 +76,8 @@ import {
   startNoticeCheck,
 } from './services/jobs/finished-notice.js';
 import { liveNoticeDeps } from './services/jobs/remote-deps.js';
+import { type CommandInputs, setProcessCommand } from './services/telemetry/command-span-inputs.js';
+import { configNames } from './services/telemetry/config-names.js';
 import {
   initContainerTelemetry,
   isContainerServe,
@@ -61,13 +91,20 @@ import { isTelemetryDisabled, telemetryService } from './services/telemetry/tele
 import type { OutputFormat } from './types/index.js';
 import { isAgentEnvironment } from './utils/agent-guard.js';
 import { attachExamples } from './utils/attach-examples.js';
+import {
+  CONFIRM_GRAND_FLAG,
+  enforceProxiedAgentCommand,
+  enforceRootCommand,
+  setConfirmGrand,
+} from './utils/command-policy.js';
+import { checkCommandRules } from './utils/command-rules.js';
 import { getOutputFormat, handleError, setOutputFormat, ValidationError } from './utils/errors.js';
 import { applyRegistry } from './utils/mode-guard.js';
 import { isDevBuild } from './utils/platform.js';
 import { VERSION } from './version.js';
 
 // Track if i18n has been initialized
-let i18nInitialized = false;
+const EXECUTOR_DAEMON_COMMAND = 'executor-daemon run';
 
 /**
  * Telemetry state of one command run, keyed by the Commander action command and not
@@ -112,41 +149,40 @@ function getFullCommandName(command: Command): string {
   return names.join(' ') || 'unknown';
 }
 
-async function ensureI18n(language: string, explicitLang?: string): Promise<void> {
-  if (!i18nInitialized) {
-    await initI18n(language);
-    i18nInitialized = true;
-  } else if (explicitLang) {
-    await changeLanguage(language);
-  }
+/** The names in this process's config, read only while telemetry is on. */
+let processConfigNames: string[] = [];
+
+/** The inputs of one run as telemetry needs them. The output format and the language are fixed choices, not typed text. */
+function commandInputs(command: Command): CommandInputs {
+  let root = command;
+  while (root.parent) root = root.parent;
+  const globals = { ...root.opts() };
+  delete globals.output;
+  delete globals.lang;
+  const served = currentRequestConfig();
+  const names = served ? configNames(served.config) : processConfigNames;
+  return { args: command.args, options: command.opts(), globals, names };
 }
 
-async function setUserAndSubscriptionContext(): Promise<void> {
-  try {
-    const email = await configService.getUserEmail();
-    const team = await configService.getTeam();
-    const tokenState = getSubscriptionTokenState();
+// The executor daemon runs for the client that spawned it, so it takes the language that client chose from the terminal of the person; its own system language says nothing. Any other command chooses anew, an inherited hand-over included. An executor request without `--lang` sets nothing, so it speaks the language its serving rdc was started with.
+async function applyConsentLanguage(commandPath: string, flag: string | undefined): Promise<void> {
+  if (currentRequestContext() && !flag) return;
+  const handedOver =
+    commandPath === EXECUTOR_DAEMON_COMMAND ? handedOverConsentLanguage() : undefined;
+  setConsentLanguage(
+    handedOver ?? chooseConsentLanguage({ flag, saved: await configService.getLanguage() })
+  );
+}
 
-    if (isAgentEnvironment() && tokenState.kind !== 'ready' && !isDevBuild()) {
+/** An agent without a sign-in reaches a wall on the first licensed command, so it is told early. */
+function warnAgentWithoutToken(): void {
+  try {
+    if (!isAgentEnvironment() || isDevBuild()) return;
+    if (getSubscriptionTokenState().kind !== 'ready') {
       outputService.warn(t('errors.subscription.tokenWarning'));
     }
-    const subscriptionContext =
-      tokenState.kind === 'ready' && tokenState.token.subscriptionId
-        ? {
-            subscriptionId: tokenState.token.subscriptionId,
-            subscriptionSource: TELEMETRY_SUBSCRIPTION_SOURCES.storedToken,
-          }
-        : {};
-
-    if (email || team || Object.keys(subscriptionContext).length > 0) {
-      telemetryService.setUserContext({
-        email: email ?? undefined,
-        teamName: team ?? undefined,
-        ...subscriptionContext,
-      });
-    }
   } catch {
-    // Ignore errors getting user context
+    // An unreadable token file is reported by the command that needs it.
   }
 }
 
@@ -218,13 +254,15 @@ export function createCli(): Command {
     .showHelpAfterError(true)
     .option('-o, --output <format>', t('options.output'), parseOutputFormat, 'table')
     .option('--config <name>', t('options.config'))
-    .option('-l, --lang <code>', t('options.lang', { languages: SUPPORTED_LANGUAGES.join('|') }))
+    .option('-l, --lang <code>', t('options.lang'))
     .option('-q, --quiet', t('options.quiet'))
     .option('-y, --yes', t('options.yes'))
+    .option(`${CONFIRM_GRAND_FLAG} <name>`, t('options.confirmGrand'))
     .option('--fields <fields>', t('options.fields'))
     .option('--proxy <url>', t('options.proxy'))
     .option('--license-region <id>', t('options.licenseRegion'))
     .option('--accept-terms', t('options.acceptTerms'))
+    .option('--allow-stored-key', t('options.allowStoredKey'))
     .option('-b, --background', t('options.background'))
     .hook('preAction', async (thisCommand, actionCommand) => {
       const opts = thisCommand.opts();
@@ -234,14 +272,24 @@ export function createCli(): Command {
         thisCommand.getOptionValueSource('output')
       );
       setOutputFormat(effectiveFormat);
+      // What a closed output means for this command: it ends, or it runs on unseen. A served request prints into its own buffer.
+      if (currentRequestContext() === undefined) {
+        const entry = getCommand(commandPathOf(actionCommand));
+        setOutputUse(outputUseOf(entry, actionCommand, opts.background === true), {
+          quiet: opts.quiet === true,
+          structured: effectiveFormat !== 'table',
+        });
+      }
       thisCommand.setOptionValue('output', effectiveFormat);
       // Set --yes flag globally for prompt bypass
       if (opts.yes) {
-        process.env.REDIACC_YES = '1';
+        noteYes();
         // Commander gives -y to this root option wherever it appears, so a
         // subcommand's own -y/--yes never fires; hand the value down.
         actionCommand.setOptionValue('yes', true);
       }
+      // The confirmation a destructive change to a grand repo asks an agent for (PLAN-rmcp-decide.md D21). Not --yes: the local MCP server passes --yes on every call.
+      setConfirmGrand(opts.confirmGrand as string | undefined);
       // Set --quiet mode to suppress informational output
       if (opts.quiet) {
         outputService.setQuiet(true);
@@ -255,6 +303,9 @@ export function createCli(): Command {
         setFreeLicenseRegion(opts.licenseRegion as string);
       }
       // Accept the Terms of Service for the anonymous Free License without asking (`RDC_ACCEPT_TERMS=1` is the env form)
+      if (opts.allowStoredKey) {
+        setAllowStoredKeyFlag(true);
+      }
       if (opts.acceptTerms) {
         setAcceptTermsFlag(true);
       }
@@ -263,8 +314,21 @@ export function createCli(): Command {
         configService.setRuntimeConfig(opts.config);
       }
 
-      // Initialize or update i18n language. Before the proxy branch: a proxied run still renders here, so it needs its strings.
-      await ensureI18n(opts.lang ?? (await configService.getLanguage()), opts.lang);
+      // The language of the consent texts. Before the proxy branch: a proxied run still renders here.
+      await applyConsentLanguage(
+        commandPathOf(actionCommand),
+        thisCommand.getOptionValue('lang') as string | undefined
+      );
+
+      // The option rules the command declares (utils/command-rules.ts) refuse a broken flag combination before anything else runs: before the proxy, the policy decision and the handler, with a message the contract carries too.
+      try {
+        checkCommandRules(actionCommand);
+      } catch (error) {
+        handleError(error);
+      }
+
+      // While the config is on a preview, every command names it, its licence end and the way back (PLAN-preview-signer.md D8). stderr, so a machine-readable stdout is untouched.
+      if (currentRequestContext() === undefined) printPreviewBanner();
 
       // Fire-and-forget: start the machine work as a detached job and return the instant it starts, leaving it running (finding #2 of the detach handoff). Refuse it up front for a command that cannot become a job, so the operator gets a clear message rather than a flag that silently did nothing. Set before the proxy branch, which never returns.
       if (opts.background) {
@@ -303,6 +367,10 @@ export function createCli(): Command {
         const commandPath = commandPathOf(actionCommand);
         const entry = getCommand(commandPath);
         assertProxyCapable(commandPath, entry?.proxyCapable ?? false, entry?.proxyBlockedReason);
+        // The executor cannot tell an agent from a human, so the agent's opt-in is judged here, before the request leaves (PLAN-rmcp-decide.md D22).
+        // A refusal renders the way an action's own error does (handleError), so a JSON caller gets the envelope.
+        if (entry)
+          await enforceProxiedAgentCommand(commandPath, entry, actionCommand).catch(handleError);
 
         // Never returns: it ends the process with the executor's exit code.
         await runCommandThroughProxy(commandPath, actionCommand, {
@@ -312,32 +380,40 @@ export function createCli(): Command {
           getToken: () => {
             const state = getSubscriptionTokenState();
             if (state.kind !== 'ready') {
-              throw new Error(
-                'Proxy mode needs an account login. Run "rdc subscription login" first.'
-              );
+              throw new Error('Proxy mode needs an account login. Run "rdc auth login" first.');
             }
             return Promise.resolve(state.token.token);
           },
+          getOrgId: async () => (await import('./services/account/license.js')).resolveLoginOrgId(),
         });
       }
 
-      // Telemetry must never gate the user's command. The OTLP credential fetch (unauthenticated, ~100-300ms to the account server) used to be
+      // The CLI's one enforcement point (PLAN-rmcp-decide.md Design 3): every local command is judged once here, before its action runs. A command whose action resolves its own target is named on ACTION_RESOLVED_TARGETS and judged there instead.
+      {
+        const commandPath = commandPathOf(actionCommand);
+        await enforceRootCommand(commandPath, getCommand(commandPath), actionCommand).catch(
+          handleError
+        );
+      }
+
+      // Telemetry must never gate the user's command. The OTLP credential fetch (~100-300ms to the account server) used to be
       // awaited here on EVERY invocation; it now runs CONCURRENTLY with the
       // command. Ordering inside the chain is unchanged (credentials before
-      // `initialize()` so the exporter gets its auth header; user context
-      // after initialize). Executor paths that inject the credentials into renet env await the same memoized fetch, and the postAction hook awaits this chain before ending the command span, so no telemetry is lost, the span's duration comes from the startTime captured here.
+      // `initialize()` so the exporter gets its auth header). Executor paths that inject the credentials into renet env await the same memoized fetch, and the postAction hook awaits this chain before ending the command span, so no telemetry is lost, the span's duration comes from the startTime captured here.
       const commandName = getFullCommandName(actionCommand);
       const startTime = Date.now();
       const spanKey = `${commandName}#${++spanSequence}`;
       outputService.setCommandContext(commandName, startTime);
       // Inside an executor request the SDK already exists (the container initialised it at start), the user is the introspected caller, and profiling is process-wide: none of the per-process setup below applies, only the command span.
       const inRequest = currentRequestContext() !== undefined;
+      if (!inRequest) setProcessCommand(commandName, () => commandInputs(actionCommand));
       const containerServe = !inRequest && isContainerServe(actionCommand);
       const ready = (async () => {
+        // The switch itself is never measured: whoever turns it off, or looks whether it is off, must not send one more report by doing so.
+        if (commandPathOf(actionCommand).startsWith('telemetry ')) return;
         if (inRequest) {
           telemetryService.startCommand(commandName, {
-            args: actionCommand.args,
-            options: actionCommand.opts(),
+            inputs: () => commandInputs(actionCommand),
             spanKey,
           });
           const scope = currentRequestTelemetry();
@@ -350,6 +426,7 @@ export function createCli(): Command {
           return;
         }
         if (!isTelemetryDisabled()) {
+          processConfigNames = configNames(await configService.getCurrent().catch(() => null));
           try {
             const otlpCreds = await fetchCommandOtlpCredentials(actionCommand);
             telemetryService.setRuntimeOtlpCredentials(otlpCreds);
@@ -359,12 +436,10 @@ export function createCli(): Command {
         }
         await telemetryService.initialize({ serviceVersion: VERSION });
         telemetryService.startCommand(commandName, {
-          args: actionCommand.args,
-          options: actionCommand.opts(),
+          inputs: () => commandInputs(actionCommand),
         });
         telemetryService.startProfiling(commandName);
-        // Set user context and subscription state (extracted to reduce complexity)
-        await setUserAndSubscriptionContext();
+        warnAgentWithoutToken();
       })().catch(() => {
         // Telemetry setup failures never surface into the command.
       });
@@ -389,26 +464,14 @@ export function createCli(): Command {
       const duration = ctx ? Date.now() - ctx.startTime : 0;
 
       // A command that reported failure through setExitCode() returns normally and reaches this hook, so its span takes that exit status rather than an unconditional success (inside a dispatch the code lives on the request, on a laptop on process.exitCode).
-      const requested = currentRequestContext()?.exitCode ?? process.exitCode;
-      const exitCode = Number(requested ?? 0) || 0;
-      telemetryService.endCommand(
-        commandName,
-        exitCode === 0
-          ? { success: true, exitCode: 0, duration }
-          : {
-              success: false,
-              exitCode,
-              error: `The command exited with code ${exitCode}.`,
-              duration,
-            },
-        ctx?.spanKey ?? commandName
-      );
+      const outcome = commandOutcome(duration);
+      telemetryService.endCommand(commandName, outcome, ctx?.spanKey ?? commandName);
 
       // The redacted ring buffer behind `rdc feedback report --last`; a failed write never reaches the command.
-      recordCommand({ argv: process.argv.slice(2), exitCode });
+      recordCommand({ argv: process.argv.slice(2), exitCode: outcome.exitCode });
       // JSON mode carries the hint as the envelope's `next` option, so stderr stays clean for the parser.
       if (getOutputFormat() !== 'json')
-        printFeedbackHint({ argv: process.argv.slice(2), exitCode });
+        printFeedbackHint({ argv: process.argv.slice(2), exitCode: outcome.exitCode });
 
       const scope = currentRequestTelemetry();
       if (scope?.open && scope.open.spanKey === ctx?.spanKey) scope.open = undefined;
@@ -422,22 +485,34 @@ export function createCli(): Command {
   // Register all command groups
   registerJobCommands(cli);
   registerMachineCommands(cli);
+  registerProviderCommands(cli);
   registerBackupCommands(cli);
   registerRepoCommands(cli);
+  // A lost keyring key of a sealed config is recovered by a re-pull (D7).
+  registerSealRecovery();
   registerConfigCommands(cli);
+  registerVaultCommands(cli);
   registerDoctorCommand(cli);
-  registerCreditsCommand(cli);
   registerLegalCommand(cli);
   registerFeedbackCommand(cli);
+  registerIncidentCommand(cli);
+  registerForensicsCommand(cli);
+  registerAdvisoryCommand(cli);
+  registerStackCommand(cli);
   registerVersionCommand(cli);
+  registerTelemetryCommand(cli);
+  registerCompletionCommand(cli);
   registerClusterCommands(cli);
   registerTermCommands(cli);
   registerVSCodeCommands(cli);
   registerToolsCommands(cli);
   registerUpdateCommand(cli);
+  registerPreviewCommand(cli);
   registerOpsCommands(cli);
   registerDatastoreCommands(cli);
-  registerSubscriptionCommands(cli);
+  registerAuthCommands(cli);
+  registerPlanCommands(cli);
+  registerNoticesCommand(cli);
   registerMcpCommands(cli);
   registerServeCommand(cli);
   registerServerCommands(cli);
@@ -511,5 +586,9 @@ export function createCli(): Command {
   return cli;
 }
 
-/** The CLI process's program. One process, one parse. */
-export const cli = createCli();
+/**
+ * The CLI process's program. One process, one parse. `rdc __complete` (the shell
+ * completion name lookup) gets a program holding only that command, so it never
+ * builds the full tree and stays out of the contract.
+ */
+export const cli = isCompleteInvocation(process.argv) ? createCompleteProgram() : createCli();

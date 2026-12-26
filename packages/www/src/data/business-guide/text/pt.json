@@ -1,0 +1,650 @@
+{
+  "austria": {
+    "register": [
+      "Precisa de uma licença comercial (Gewerbeberechtigung) se trabalhar de forma independente, regular e com fins lucrativos.",
+      "Mesmo um único ato conta como regular se tenciona repeti-lo."
+    ],
+    "where": [
+      "Regista-se na autoridade distrital da morada do seu negócio, presencialmente ou online através do GISA.",
+      "Com a documentação completa, normalmente pode começar nesse mesmo dia.",
+      "No prazo de um mês, comunica-o também à repartição de finanças (Finanzamt)."
+    ],
+    "cost": [
+      "O registo em si é gratuito (dezembro de 2026).",
+      "Passa a ser membro da Câmara de Economia (WKO) e paga-lhe uma quota anual, que varia."
+    ],
+    "tax": [
+      "Quem trabalha por conta de outrem paga imposto sobre os rendimentos adicionais quando ultrapassam 730 euros por ano.",
+      "Não cobra IVA se o seu volume de negócios não ultrapassou 55.000 euros no ano passado nem os ultrapassa este ano.",
+      "Os pequenos negócios podem pedir um número de IVA (UID) se precisarem dele para trabalhar com empresas de outros países da UE."
+    ],
+    "think": [
+      "Tem de ter 18 anos, e a maioria dos cidadãos de países fora da UE precisa de uma autorização de residência que permita uma atividade comercial.",
+      "O seguro social (SVS) pode isentar muitas pessoas com um lucro até 6.613,20 euros em 2026, exceto do seguro de acidentes.",
+      "Desde 1 de janeiro de 2026, uma pequena atividade independente a par do subsídio de desemprego só é permitida em cinco exceções."
+    ]
+  },
+  "belgium": {
+    "register": [
+      "Regista o seu negócio antes de começar.",
+      "Antes de começar, inscreve-se também numa caixa de seguro social, mesmo que tenha um emprego."
+    ],
+    "where": [
+      "Regista-se sempre através de um balcão de empresas (guichet d'entreprises, ondernemingsloket), também online."
+    ],
+    "cost": [
+      "O registo custa 111,50 euros (dezembro de 2026).",
+      "Pode ativar o seu número de IVA online gratuitamente, ou um balcão de empresas fá-lo por um valor entre 60 e 80 euros."
+    ],
+    "tax": [
+      "A repartição de finanças soma os seus rendimentos de trabalho independente ao salário, e a taxa de imposto sobe com o total.",
+      "Pode pedir uma isenção de IVA se o seu volume de negócios anual for inferior a 25.000 euros (dezembro de 2026).",
+      "As regras da UE exigem também um número de IVA se o seu cliente empresarial noutro país da UE dever o IVA do seu serviço."
+    ],
+    "think": [
+      "Tem de ter 18 anos ou ser legalmente equiparado a um adulto.",
+      "Os cidadãos de países fora do Espaço Económico Europeu e da Suíça precisam de um cartão profissional.",
+      "A par de um emprego principal, não paga contribuições sociais sobre um rendimento anual inferior a 1.922,16 euros (dezembro de 2026).",
+      "Se recebe subsídio de desemprego, declara a atividade ao seu organismo pagador antes de começar."
+    ]
+  },
+  "bulgaria": {
+    "register": [
+      "Se trabalha por conta própria como profissional liberal (свободна професия), tem de se registar.",
+      "Fá-lo no prazo de 7 dias depois de começar."
+    ],
+    "where": [
+      "Primeiro inscreve-se no registo BULSTAT da Agência de Registos (Агенция по вписванията), em papel ou online.",
+      "Online precisa de uma assinatura eletrónica qualificada.",
+      "Depois envia uma declaração à repartição de finanças (НАП), também no prazo de 7 dias depois de começar.",
+      "A Agência de Registos decide até ao fim do dia útil seguinte."
+    ],
+    "cost": ["Em dezembro de 2026, a inscrição no BULSTAT custa 5,11 euros."],
+    "tax": [
+      "Os profissionais liberais costumam deduzir 25 por cento do rendimento como despesas e pagam 10 por cento de imposto sobre o resto, depois das contribuições sociais.",
+      "O limite do IVA é de 51.130 euros por ano em 2026 e de 60.000 euros a partir de 1 de janeiro de 2027.",
+      "Mesmo abaixo do limite, normalmente regista-se para efeitos de IVA se vender serviços a uma empresa de outro país da UE."
+    ],
+    "think": [
+      "Quem trabalha por conta própria paga todos os meses as suas próprias contribuições sociais.",
+      "Desde 1 de agosto de 2026, a base mínima é de 620,20 euros por mês.",
+      "Se também tiver um emprego, as contribuições são devidas sobre os dois rendimentos em conjunto, até um máximo.",
+      "O subsídio de desemprego termina quando começa um trabalho que exige seguro social."
+    ]
+  },
+  "croatia": {
+    "register": [
+      "O trabalho independente e duradouro para obter rendimento é uma atividade de ofício (obrt), e inscreve-a no registo de ofícios (Obrtni registar).",
+      "Os serviços prestados apenas com o seu próprio trabalho podem, em vez disso, ser uma ocupação secundária (sporedno zanimanje), que precisa de uma autorização."
+    ],
+    "where": [
+      "Regista a atividade online com o e-Obrt ou o START, ou presencialmente no serviço do condado ou da cidade de Zagreb.",
+      "No prazo de 8 dias após a inscrição, apresenta-se à repartição de finanças (Porezna uprava)."
+    ],
+    "cost": [
+      "Abrir uma atividade é gratuito.",
+      "A contribuição para a câmara (komorski doprinos) é de 11,40 euros por mês, mas uma primeira atividade não a paga durante dois anos."
+    ],
+    "tax": [
+      "Com receitas até 60.000 euros por ano, a atividade pode pagar um imposto fixo sobre o rendimento (de 203,40 a 1.080 euros em 2026).",
+      "O limite do IVA para pequenos negócios é também de 60.000 euros por ano.",
+      "Mesmo abaixo do limite, tem de pedir um número de IVA se vender serviços a empresas de outros países da UE."
+    ],
+    "think": [
+      "Pode ter uma atividade a par de um emprego, mas paga contribuições para a pensão e a saúde pelos dois.",
+      "Os cidadãos de países fora da UE (e do Espaço Económico Europeu) precisam de uma autorização de trabalho e de um certificado de residência válido."
+    ]
+  },
+  "cyprus": {
+    "register": [
+      "A partir do ano fiscal de 2026, tem de se registar para o imposto sobre o rendimento se tiver rendimentos brutos de um negócio.",
+      "A página oficial não indica nenhum valor mínimo.",
+      "Regista-se também como trabalhador independente nos Serviços de Seguro Social."
+    ],
+    "where": [
+      "Para o imposto sobre o rendimento, regista-se apenas online, no portal Tax For All.",
+      "Para o seguro social, entrega ou envia por correio um formulário ao serviço de seguro social do seu distrito.",
+      "Junta uma cópia do seu cartão de identidade ou passaporte.",
+      "Normalmente recebe o seu número de seguro social no prazo de 1 a 2 semanas."
+    ],
+    "cost": [],
+    "tax": [
+      "A partir de 2026, o imposto sobre os primeiros 22.000 euros de rendimento tributável é de 0%.",
+      "Tem de se registar para efeitos de IVA quando as suas vendas em 12 meses ultrapassam 15.600 euros.",
+      "Segundo as regras da UE, também precisa de um número de IVA se vender serviços pelos quais o IVA é devido pelo seu cliente no estrangeiro."
+    ],
+    "think": [
+      "Como trabalhador independente, paga ao seguro social 16,6% dos seus rendimentos estimados, de três em três meses.",
+      "Pode pedir para pagar antes sobre os seus rendimentos reais.",
+      "Os trabalhadores independentes que não são cipriotas obtêm a autorização de residência no Departamento de Migração."
+    ]
+  },
+  "czechia": {
+    "register": [
+      "O trabalho duradouro por conta própria e com fins lucrativos é uma atividade empresarial (živnost).",
+      "Para isso, precisa de uma licença (živnostenské oprávnění).",
+      "Uma atividade livre (živnost volná) não exige prova de qualificação."
+    ],
+    "where": [
+      "Comunica-a ao serviço de licenças (živnostenský úřad) presencialmente, por correio ou online com o formulário JRF.",
+      "O mesmo formulário também pode informar a segurança social.",
+      "O serviço faz a inscrição no prazo de 5 dias úteis."
+    ],
+    "cost": [
+      "Em dezembro de 2026, a primeira comunicação custa 1.000 coroas em papel ou 800 coroas online."
+    ],
+    "tax": [
+      "Em vez das suas despesas reais, pode deduzir 60 por cento dos rendimentos da atividade, até 1.200.000 coroas.",
+      "O limite do IVA é de 2.000.000 de coroas de volume de negócios num ano civil.",
+      "Mesmo abaixo do limite, um serviço a uma empresa de outro país da UE torna-o normalmente uma pessoa identificada (identifikovaná osoba).",
+      "Nesse caso, tem de se registar para efeitos de IVA no prazo de 15 dias."
+    ],
+    "think": [
+      "A par de um emprego, o seu negócio pode contar como atividade secundária (vedlejší činnost) para o seguro social.",
+      "Comunica à sua seguradora de saúde, no prazo de 8 dias, que começou.",
+      "Enquanto trabalhar por conta própria, não pode estar inscrito como candidato a emprego."
+    ]
+  },
+  "denmark": {
+    "register": [
+      "Se exerce uma atividade para ganhar dinheiro, regista-a como empresa em nome individual (enkeltmandsvirksomhed).",
+      "Uma atividade que é puro passatempo não precisa de registo.",
+      "A agência tributária (Skattestyrelsen) decide qual das duas é."
+    ],
+    "where": [
+      "Regista-se online em virk.dk com o seu MitID pessoal.",
+      "Depois recebe um número de empresa (CVR-nummer), muitas vezes em poucas horas."
+    ],
+    "cost": ["Em 2026, uma empresa em nome individual não paga taxa de registo."],
+    "tax": [
+      "Indica o lucro previsto na sua declaração provisória de rendimentos (forskudsopgørelse) e paga imposto ao longo do ano.",
+      "Tem de se registar para efeitos de IVA quando as suas vendas tributáveis ultrapassam 50.000 coroas num ano civil.",
+      "Abaixo deste limite, tem ainda assim de se registar se vender serviços a empresas de outros países da UE que devem elas próprias o IVA."
+    ],
+    "think": [
+      "Se recebe subsídio de desemprego (dagpenge), precisa de autorização da sua caixa de desemprego (a-kasse) para um negócio secundário.",
+      "Se recebe uma bolsa de estudo (SU), o lucro do negócio conta normalmente como rendimento próprio.",
+      "Se a sua autorização de residência é para um único empregador, pode pedir autorização para um negócio secundário."
+    ]
+  },
+  "estonia": {
+    "register": [
+      "Um empresário em nome individual (FIE) tem de pedir a inscrição no registo comercial antes de a atividade começar.",
+      "Também pode trabalhar através de uma conta de empreendedor (ettevõtluskonto) num banco.",
+      "Se essa conta receber mais de 40.000 euros num ano civil, tem de se registar."
+    ],
+    "where": [
+      "Faz o pedido online no registo comercial e assina com uma assinatura digital.",
+      "No procedimento rápido, a inscrição é feita no prazo de um dia útil."
+    ],
+    "cost": [
+      "Em 2026, a taxa do Estado para um empresário em nome individual é de 20 euros.",
+      "Abrir uma conta de empreendedor é gratuito."
+    ],
+    "tax": [
+      "Numa conta de empreendedor, o banco retém pelo menos 20% de imposto, e não pode deduzir despesas.",
+      "Um empresário em nome individual paga 22% de imposto sobre o rendimento em 2026.",
+      "Tem de se registar para efeitos de IVA quando as suas vendas na Estónia passam de 40.000 euros num ano.",
+      "Segundo as regras da UE, também precisa de um número de IVA para vender serviços pelos quais o IVA é devido pelo cliente."
+    ],
+    "think": [
+      "Um empresário em nome individual paga normalmente o imposto social por adiantamento, 877,14 euros por trimestre em 2026 e 936,54 euros em 2027.",
+      "Não o paga se o seu empregador já pagar por si pelo menos o mesmo valor de imposto social.",
+      "Com uma conta de empreendedor ou como empresário em nome individual em atividade, não pode inscrever-se como desempregado."
+    ]
+  },
+  "finland": {
+    "register": [
+      "Torna-se empresário em nome individual (toiminimi) com uma comunicação de início e recebe um número de empresa (Business ID).",
+      "A maioria dos empresários em nome individual que vivem no Espaço Económico Europeu não tem de se inscrever no registo comercial.",
+      "Com um serviço de faturação (kevytyrittäjä), pode trabalhar sem um Business ID próprio."
+    ],
+    "where": [
+      "Envia a comunicação online no MyTax, o serviço da administração fiscal, ou em papel.",
+      "Online recebe o Business ID de imediato.",
+      "Para o registo comercial, usa o serviço em ytj.fi."
+    ],
+    "cost": ["Em 2026, a comunicação de início ao registo comercial custa 75 euros."],
+    "tax": [
+      "Paga imposto por adiantamento ou pede uma taxa mais alta no seu cartão fiscal pessoal.",
+      "Tem de se registar para efeitos de IVA quando o seu volume de negócios ultrapassa 20.000 euros num ano civil.",
+      "Abaixo deste limite, tem ainda assim de se registar se vender serviços a empresas de outros países da UE que devem elas próprias o IVA."
+    ],
+    "think": [
+      "A partir dos 18 anos precisa de um seguro de pensão (YEL), também a par de um emprego, se se verificarem duas condições.",
+      "O trabalho dura quatro meses e o seu rendimento de trabalho é de pelo menos 9.423,09 euros por ano (2026).",
+      "Se trabalha a tempo inteiro para o Estado ou um município, tem sempre de informar o seu empregador.",
+      "Se está desempregado, um funcionário verifica ao fim de quatro meses se o seu negócio é apenas a tempo parcial."
+    ]
+  },
+  "france": {
+    "register": [
+      "Tem de registar o seu negócio (immatriculation), também se o tiver a par de um emprego.",
+      "A forma simplificada para uma só pessoa é a microempresa (micro-entreprise)."
+    ],
+    "where": [
+      "Regista-se online no balcão único das formalidades das empresas (Guichet unique).",
+      "Precisa de um documento de identificação, de um comprovativo de morada e de uma declaração assinada sobre condenações penais."
+    ],
+    "cost": [
+      "Registar uma microempresa é gratuito (dezembro de 2026).",
+      "Só os agentes comerciais (agents commerciaux) pagam uma taxa, que é de 23,21 euros."
+    ],
+    "tax": [
+      "O regime fiscal da microempresa aplica-se a serviços até um volume de negócios anual de 83.600 euros (2026).",
+      "A administração fiscal deduz uma parte fixa para despesas, e paga imposto sobre o rendimento pelo resto.",
+      "Não cobra IVA nos serviços se o seu volume de negócios do ano passado não ultrapassou 37.500 euros.",
+      "Mesmo assim, precisa de um número de IVA para trabalhar com empresas de outros países da UE."
+    ],
+    "think": [
+      "Tem de ser maior de idade, e aplicam-se condições especiais aos cidadãos de países fora da UE.",
+      "Um contrato de trabalho a tempo inteiro pode proibir uma segunda atividade.",
+      "Os funcionários públicos precisam de autorização do seu superior antes de começar.",
+      "O subsídio de desemprego pode continuar em parte em certas condições."
+    ]
+  },
+  "germany": {
+    "register": [
+      "Regista uma atividade comercial (Gewerbe) quando a começa, também se a tiver a par de um emprego."
+    ],
+    "where": [
+      "Regista-se no serviço de atividades comerciais (Gewerbeamt) do seu município, e muitos municípios oferecem isto online.",
+      "No prazo de um mês, envia também online um questionário fiscal à repartição de finanças (Finanzamt)."
+    ],
+    "cost": [
+      "O registo custa entre 20 e 60 euros (dezembro de 2026).",
+      "A câmara de comércio (IHK) normalmente não pede quota a negócios de uma só pessoa com um lucro anual até 5.200 euros."
+    ],
+    "tax": [
+      "Em 2026, o imposto sobre o rendimento começa quando o seu rendimento tributável de todas as fontes ultrapassa 12.348 euros.",
+      "Não cobra IVA se o volume de negócios foi no máximo de 25.000 euros no ano passado e é no máximo de 100.000 euros este ano.",
+      "Precisa de um número de IVA (USt-IdNr.) se trabalhar para empresas de outros países da UE."
+    ],
+    "think": [
+      "Os funcionários públicos federais precisam de autorização antes de começar quase qualquer atividade secundária remunerada.",
+      "Se recebe subsídio de desemprego, tem de comunicar a atividade o mais tardar no primeiro dia e ficar abaixo das 15 horas por semana.",
+      "Uma autorização de residência para estudos só cobre o trabalho por conta de outrem, por isso o trabalho independente precisa de uma autorização adicional."
+    ]
+  },
+  "greece": {
+    "register": [
+      "Comunica o início do seu negócio à autoridade tributária (ΑΑΔΕ) antes da sua primeira transação.",
+      "Também se inscreve no registo comercial (Γ.Ε.ΜΗ.) se pelo menos um dos seus códigos de atividade for comercial."
+    ],
+    "where": [
+      "Os cidadãos da UE maiores de idade que vivem na Grécia podem dar os dois passos online em gov.gr.",
+      "Precisa dos seus códigos Taxisnet, mas de nenhum documento.",
+      "Todos os outros passam pela repartição de finanças e pelo registo comercial."
+    ],
+    "cost": [
+      "Abrir um negócio em nome individual em gov.gr não custa nada.",
+      "Depois, o registo comercial cobra a um negócio em nome individual uma taxa anual de 30 euros."
+    ],
+    "tax": [
+      "O lucro do negócio soma-se ao salário e é tributado segundo a mesma tabela.",
+      "A lei presume um lucro anual mínimo, mesmo que o seu lucro real seja mais baixo.",
+      "Pode escolher a isenção de IVA para pequenos negócios se for novo ou se vendeu até 10.000 euros no ano passado.",
+      "Segundo as regras da UE, continua a precisar de um número de IVA para vender serviços pelos quais o IVA é devido pelo seu cliente no estrangeiro."
+    ],
+    "think": [
+      "As contribuições de um emprego podem ser descontadas das que deve como novo trabalhador independente.",
+      "Não pode pedir o subsídio de desemprego para trabalhadores por conta de outrem enquanto trabalhar por conta própria.",
+      "Se vem de fora da UE, a sua autorização de residência tem de permitir a atividade empresarial."
+    ]
+  },
+  "hungary": {
+    "register": [
+      "Para um trabalho regular, com fins lucrativos e por sua conta e risco, regista-se como empresário em nome individual (egyéni vállalkozó).",
+      "Pode começar no dia em que fica inscrito no registo.",
+      "Tem de ser maior de idade."
+    ],
+    "where": [
+      "Regista-se na administração fiscal (NAV), online com o seu acesso do Estado (ügyfélkapu) ou presencialmente num balcão de atendimento.",
+      "Também se regista na sua câmara de comércio regional no prazo de 5 dias úteis."
+    ],
+    "cost": [
+      "Registar-se como empresário em nome individual é gratuito.",
+      "A contribuição anual para a câmara (kamarai hozzájárulás) é de 5.000 florins."
+    ],
+    "tax": [
+      "Com o imposto forfetário (átalányadózás), pode normalmente deduzir 45 por cento dos rendimentos como despesas, até 38.736.000 florins de rendimentos em 2026.",
+      "O limite do IVA é de 20 milhões de florins por ano em 2026 e de 22 milhões em 2027.",
+      "Mesmo abaixo do limite, precisa de um número de IVA da UE (közösségi adószám) para vender serviços a uma empresa de outro país da UE."
+    ],
+    "think": [
+      "A par de um emprego de pelo menos 36 horas por semana, paga seguro social apenas sobre os rendimentos que tem realmente.",
+      "Em 2026, o pequeno imposto fixo (kata) termina quando uma empresa lhe paga, também se for estrangeira.",
+      "O subsídio de desemprego normalmente termina quando se torna empresário em nome individual."
+    ]
+  },
+  "ireland": {
+    "register": [
+      "Tem de se registar como trabalhador independente na Revenue, a administração fiscal, se o seu rendimento líquido do negócio ultrapassar 5.000 euros.",
+      "Os trabalhadores por conta de outrem com rendimentos adicionais mais baixos declaram-nos no formulário Form 12."
+    ],
+    "where": [
+      "Regista-se online com o Revenue Online Service (ROS) e precisa de um número Personal Public Service (PPS).",
+      "Se usar um nome comercial, regista-o no Companies Registration Office no prazo de um mês."
+    ],
+    "cost": ["Um nome comercial custa 20 euros online ou 40 euros em papel (dezembro de 2026)."],
+    "tax": [
+      "Paga imposto sobre o rendimento, seguro social (PRSI) e a Universal Social Charge sobre o seu lucro.",
+      "Tem de se registar para efeitos de IVA quando o seu volume de negócios de serviços ultrapassa 42.500 euros por ano.",
+      "Para trabalhar com empresas de outros países da UE, pede o estatuto de IVA «Intra-EU».",
+      "As regras da UE exigem-no se o IVA do seu serviço for devido pelo cliente."
+    ],
+    "think": [
+      "A partir de 5.000 euros de rendimento independente em 2026, paga pelo menos 650 euros de seguro social (PRSI).",
+      "Os cidadãos do Espaço Económico Europeu, da Suíça e do Reino Unido não precisam de autorização para abrir um negócio.",
+      "Os estudantes de outros países com a autorização «Stamp 2» podem ter um emprego ocasional com horas limitadas."
+    ]
+  },
+  "italy": {
+    "register": [
+      "Se apresenta clientes com regularidade (procacciatore d'affari), inscreve-se no registo de empresas (Registro delle Imprese).",
+      "Se o fizer só de vez em quando, não se pode inscrever.",
+      "A promoção estável segue as regras especiais dos agentes comerciais."
+    ],
+    "where": [
+      "Um único formulário online (Comunicazione Unica) ao registo de empresas serve também para o seu número de IVA (partita IVA) e o seguro social (INPS).",
+      "Tem de comunicar o início no prazo de 30 dias."
+    ],
+    "cost": [
+      "Em Roma, o registo custa 18 euros de taxas e 17,50 euros de imposto do selo.",
+      "A quota anual da câmara em 2026 é de 53 euros para um pequeno negócio em nome individual."
+    ],
+    "tax": [
+      "Com rendimentos até 85.000 euros por ano, pode usar o regime forfetário (regime forfetario).",
+      "O imposto é de 15% sobre uma parte dos seus rendimentos, e para alguns negócios novos de 5% durante cinco anos.",
+      "Não o pode usar em 2026 se o seu salário em 2025 ultrapassou 35.000 euros, a não ser que esse emprego tenha terminado.",
+      "O limite do IVA é o mesmo, mas os serviços a empresas de outros países da UE exigem a inscrição na lista VIES."
+    ],
+    "think": [
+      "Em regra, os funcionários públicos não podem exercer uma atividade comercial.",
+      "Se o negócio for o seu trabalho habitual e principal, tem de se inscrever no fundo dos comerciantes do INPS.",
+      "Se recebe subsídio de desemprego (NASpI), comunica ao INPS o rendimento previsto no prazo de um mês.",
+      "Os cidadãos de países fora da UE precisam de uma autorização de residência que permita o trabalho independente."
+    ]
+  },
+  "latvia": {
+    "register": [
+      "Tem de registar a sua atividade económica (saimnieciskā darbība) na administração fiscal antes de começar.",
+      "Alguns trabalhos não estão abertos a quem está registado apenas aí.",
+      "Os agentes comerciais, por exemplo, têm de estar no registo de empresas (Uzņēmumu reģistrs)."
+    ],
+    "where": [
+      "Regista-se online no sistema EDS da administração fiscal ou presencialmente num centro de atendimento.",
+      "A administração fiscal regista-o no prazo de três dias úteis."
+    ],
+    "cost": ["Em 2026, o registo na administração fiscal é gratuito."],
+    "tax": [
+      "Em 2026 paga 25,5% de imposto sobre o rendimento por um lucro até 105.300 euros.",
+      "A outra via é o imposto das microempresas, de 25% do volume de negócios, mas não com um registo normal de IVA.",
+      "Tem de se registar para efeitos de IVA quando as suas vendas em 12 meses ultrapassam 50.000 euros.",
+      "Antes de vender um serviço a uma empresa de outro país da UE, tem de se registar para efeitos de IVA, seja qual for o valor das suas vendas."
+    ],
+    "think": [
+      "No imposto geral sobre o rendimento, também paga por si o seguro social.",
+      "Em 2026 é de 10% dos seus rendimentos abaixo de 780 euros por mês, e muito mais a partir de 780 euros.",
+      "Não pode obter o estatuto de desempregado num mês em que tenha rendimentos do negócio."
+    ]
+  },
+  "lithuania": {
+    "register": [
+      "Tem de avisar a administração fiscal (VMI) pelo menos um dia útil antes de começar uma atividade individual (individuali veikla).",
+      "Isto significa que trabalha de forma independente, repetidamente, e quer ganhar dinheiro.",
+      "Um negócio ocasional sem caráter empresarial não conta."
+    ],
+    "where": [
+      "Envia o pedido online no autosserviço da VMI (VMI Savitarna), por telefone ou num serviço com marcação.",
+      "O certificado (pažyma) está pronto no prazo de cinco dias úteis."
+    ],
+    "cost": [],
+    "tax": [
+      "Em 2026, o imposto sobre o rendimento é, na prática, de 5% por um lucro anual até 20.000 euros, e depois sobe até 20%.",
+      "Pode deduzir as suas despesas reais ou simplesmente 30% dos seus rendimentos.",
+      "Tem de se registar para efeitos de IVA quando as suas vendas na Lituânia ultrapassam 45.000 euros neste ano civil ou no anterior.",
+      "Os serviços prestados noutro país da UE também podem trazer esta obrigação, seja qual for o valor das suas vendas."
+    ],
+    "think": [
+      "Sobre estes rendimentos paga também seguro social e seguro de saúde.",
+      "Sem um emprego ou um seguro do Estado, paga seguro de saúde todos os meses, 80,48 euros em 2026.",
+      "Se não for de um país da UE ou da EFTA, precisa de uma autorização de residência lituana válida para se registar."
+    ]
+  },
+  "luxembourg": {
+    "register": [
+      "Antes de começar quase qualquer atividade económica regular, precisa de uma autorização de estabelecimento (autorisation d'établissement)."
+    ],
+    "where": [
+      "Pede-a online em MyGuichet.lu com um certificado LuxTrust, ou com marcação na House of Entrepreneurship.",
+      "O serviço decide normalmente no prazo de três meses depois de ter todos os seus documentos.",
+      "Depois regista-se no centro de segurança social (CCSS) e, se necessário, para efeitos de IVA."
+    ],
+    "cost": ["O imposto do selo da autorização é de 50 euros (dezembro de 2026)."],
+    "tax": [
+      "Os trabalhadores por conta de outrem têm de entregar uma declaração de rendimentos quando os rendimentos adicionais ultrapassam 600 euros líquidos por ano.",
+      "Não cobra IVA enquanto o seu volume de negócios anual não ultrapassar 50.000 euros.",
+      "Mesmo assim, tem de se registar para efeitos de IVA antes de vender um serviço a uma empresa de outro país da UE."
+    ],
+    "think": [
+      "Se ganhar no máximo um terço do salário mínimo anual, pode pedir a isenção das contribuições sociais.",
+      "A atividade isenta não lhe dá então cobertura de saúde, acidentes ou pensão.",
+      "Se recebe subsídio de desemprego, tem de declarar todos os rendimentos de trabalho remunerado, também do trabalho ocasional.",
+      "Os cidadãos de países fora da UE precisam primeiro de uma autorização de residência para trabalhadores independentes."
+    ]
+  },
+  "malta": {
+    "register": [
+      "Regista-se como trabalhador independente na Jobsplus e regista-se para efeitos de IVA.",
+      "A página oficial não indica nenhum valor mínimo."
+    ],
+    "where": [
+      "Regista-se com o formulário online da Business 1st ou vai ao seu balcão.",
+      "Leva um cartão de identidade ou passaporte válido e os seus números de segurança social e de imposto sobre o rendimento, se os souber.",
+      "Os cidadãos malteses usam o número do cartão de identidade como número fiscal."
+    ],
+    "cost": [],
+    "tax": [
+      "O limite do IVA para pequenos negócios é de 35.000 euros por ano (registo segundo o artigo 11).",
+      "Abaixo do limite, também tem de se registar segundo o artigo 12 antes de vender serviços a empresas de outros países da UE.",
+      "Há regras especiais do imposto sobre o rendimento para o trabalho a tempo parcial a par de um emprego a tempo inteiro, até 12.000 euros por ano."
+    ],
+    "think": [
+      "As regras fiscais especiais também abrangem pensionistas e estudantes a tempo inteiro, e exigem o registo na Jobsplus.",
+      "Se ganhar mais de 910 euros por ano com a sua própria atividade, a lei da segurança social chama-lhe «self-occupied».",
+      "Quem é «self-occupied» paga contribuições da classe dois (Class Two), a não ser que se aplique uma isenção.",
+      "Os cidadãos de países fora da UE precisam de uma licença de emprego, que só é dada em casos excecionais."
+    ]
+  },
+  "netherlands": {
+    "register": [
+      "Tem de se registar se trabalhar de forma independente, ganhar dinheiro com isso e atender regularmente pessoas que não são família nem amigos.",
+      "Regista-se o mais tardar uma semana depois de começar."
+    ],
+    "where": [
+      "Preenche o formulário online da Câmara de Comércio (KVK) e depois vai a um balcão com o seu documento de identificação.",
+      "A KVK passa os seus dados à administração fiscal (Belastingdienst), que lhe escreve no prazo de cerca de duas semanas."
+    ],
+    "cost": ["Paga 85,15 euros uma única vez (2026)."],
+    "tax": [
+      "Se a administração fiscal o considerar empresário, declara o seu lucro para o imposto sobre o rendimento antes de 1 de maio.",
+      "Com o regime dos pequenos negócios (KOR), não cobra IVA até um volume de negócios de 20.000 euros por ano.",
+      "Com clientes estrangeiros, pode ainda assim ter de entregar uma declaração de IVA pontual.",
+      "As regras da UE exigem também um número de IVA se o seu cliente empresarial noutro país da UE dever o IVA do seu serviço."
+    ],
+    "think": [
+      "Sobre o seu lucro paga também uma contribuição para o seguro de saúde calculada pelo rendimento (Zvw).",
+      "Com subsídio de desemprego (WW), comunica todos os meses todas as horas dedicadas ao seu negócio, e estas podem reduzir o subsídio."
+    ]
+  },
+  "poland": {
+    "register": [
+      "Uma pequena atividade pode ficar sem registo (działalność nierejestrowana) até 10.813,50 zlótis de rendimentos por trimestre em 2026.",
+      "Se ultrapassar este limite, regista um negócio no prazo de 7 dias.",
+      "Também não pode ter tido nenhum negócio nos últimos 60 meses."
+    ],
+    "where": [
+      "Regista-se no registo de empresas CEIDG, apenas online, em Biznes.gov.pl.",
+      "Assina com uma assinatura eletrónica, por exemplo um perfil de confiança (profil zaufany).",
+      "A sua inscrição aparece até ao dia útil seguinte."
+    ],
+    "cost": ["O registo no CEIDG é gratuito."],
+    "tax": [
+      "Um negócio registado pode escolher um imposto forfetário sobre os rendimentos (ryczałt), sem deduzir despesas, até 2 milhões de euros por ano.",
+      "O limite do IVA para pequenos negócios é de 240.000 zlótis por ano em 2026.",
+      "Antes de vender serviços a uma empresa de outro país da UE, precisa de um número de IVA da UE (VAT UE).",
+      "Isto não põe fim à sua isenção de IVA."
+    ],
+    "think": [
+      "Se o seu emprego pagar pelo menos o salário mínimo, não precisa de pagar seguro social (ZUS) por um negócio registado.",
+      "O seguro de saúde paga-se normalmente pelos dois.",
+      "O trabalho com um contrato de prestação de serviços põe fim ao estatuto de desempregado, mesmo que a sua atividade não esteja registada.",
+      "Para os estrangeiros, o direito à atividade sem registo é limitado."
+    ]
+  },
+  "portugal": {
+    "register": [
+      "Abre atividade nas Finanças antes de começar, também se tiver um emprego.",
+      "Só um único trabalho isolado (ato isolado) está dispensado disto."
+    ],
+    "where": [
+      "Regista-se online no Portal das Finanças ou presencialmente num serviço de Finanças.",
+      "Indica o código da sua atividade, as vendas previstas e a sua conta bancária.",
+      "As Finanças informam a Segurança Social por si."
+    ],
+    "cost": ["Os trabalhadores independentes têm de ter um seguro de acidentes de trabalho."],
+    "tax": [
+      "Até 200.000 euros por ano, o regime simplificado tributa apenas uma percentagem dos seus rendimentos.",
+      "O limite do IVA para pequenos negócios em 2026 é de 15.000 euros por ano.",
+      "Mesmo abaixo do limite, os serviços a empresas de outros países da UE exigem um número de IVA e uma declaração recapitulativa."
+    ],
+    "think": [
+      "Não tem de pagar contribuições para a Segurança Social nos primeiros 12 meses.",
+      "Em 2026 pode continuar isento com um emprego noutra empresa que pague pelo menos 537,13 euros por mês.",
+      "Para isso, o seu rendimento relevante de trabalho independente tem de ser, em média, inferior a 2.148,52 euros por mês.",
+      "Os cidadãos de países fora da UE precisam de um visto ou de uma autorização de residência para trabalho independente."
+    ]
+  },
+  "romania": {
+    "register": [
+      "Tem de se registar antes de começar, por exemplo como pessoa singular autorizada (persoană fizică autorizată, PFA).",
+      "Isto vale para a atividade empresarial duradoura, ocasional e temporária."
+    ],
+    "where": [
+      "Faz o pedido no serviço do registo comercial (oficiul registrului comerțului), ao balcão, por correio ou online.",
+      "Online precisa de uma assinatura eletrónica qualificada.",
+      "O certificado chega no prazo de 3 dias úteis."
+    ],
+    "cost": ["Por lei, o registo comercial não cobra nenhuma taxa por esta inscrição."],
+    "tax": [
+      "Paga 10 por cento de imposto sobre o seu rendimento líquido anual.",
+      "Para algumas atividades pode usar-se um rendimento fixo (normă de venit), se o rendimento do ano passado não ultrapassou 25.000 euros.",
+      "O limite do IVA é de 395.000 lei por ano.",
+      "Mesmo abaixo do limite, normalmente regista-se para efeitos de IVA antes de prestar um serviço a uma empresa de outro país da UE."
+    ],
+    "think": [
+      "Pode ter uma PFA e ser trabalhador por conta de outrem ao mesmo tempo.",
+      "Em 2026 paga pelo menos 2.430 lei de contribuição de saúde sobre um rendimento líquido, a não ser que o seu salário tenha sido suficientemente alto.",
+      "O subsídio de desemprego termina se o seu rendimento mensal do negócio ultrapassar o valor de referência (indicator social de referință)."
+    ]
+  },
+  "slovakia": {
+    "register": [
+      "O trabalho duradouro por conta própria, em seu próprio nome e com fins lucrativos, é uma atividade empresarial (živnosť).",
+      "Tem de ter 18 anos para abrir uma atividade."
+    ],
+    "where": [
+      "Comunica-a ao serviço de licenças (živnostenský úrad) em papel ou online em slovensko.sk.",
+      "Online precisa de uma assinatura eletrónica qualificada.",
+      "O serviço dá-lhe o certificado no prazo de 3 dias úteis."
+    ],
+    "cost": [
+      "Em dezembro de 2026, uma atividade livre (voľná živnosť) não custa nada online e custa 7 euros em papel."
+    ],
+    "tax": [
+      "Sem registo de IVA, pode deduzir 60 por cento dos seus rendimentos como despesas, até 20.000 euros por ano.",
+      "Em 2026, a taxa do imposto sobre o rendimento é de 15 por cento para rendimentos empresariais até 100.000 euros.",
+      "O limite do IVA é de 50.000 euros de volume de negócios num ano civil.",
+      "Mesmo abaixo do limite, normalmente regista-se para efeitos de IVA antes de vender um serviço a uma empresa de outro país da UE."
+    ],
+    "think": [
+      "Para quem começa por conta própria, o seguro social tem início cerca de seis meses depois.",
+      "Nessa altura paga, no princípio, 131,34 euros por mês (139,61 euros em 2027).",
+      "É assim também a par de um emprego.",
+      "O trabalho por conta própria põe fim à sua inscrição como candidato a emprego."
+    ]
+  },
+  "slovenia": {
+    "register": [
+      "Uma pessoa que faz negócios de forma independente é um empresário em nome individual (samostojni podjetnik, s.p.).",
+      "Só pode começar quando estiver no registo de empresas (Poslovni register Slovenije)."
+    ],
+    "where": [
+      "Regista-se online no portal SPOT com um certificado digital ou num balcão SPOT.",
+      "No prazo de 8 dias após a inscrição, envia os seus dados à administração fiscal (FURS) e regista-se no seguro social."
+    ],
+    "cost": [
+      "O registo é gratuito.",
+      "A par de um emprego a tempo inteiro, paga contribuições fixas de cerca de 113 euros por mês (desde abril de 2026)."
+    ],
+    "tax": [
+      "Pode usar despesas forfetárias (normirani odhodki) se os rendimentos do seu negócio foram, em média, no máximo de 50.000 euros nos últimos dois anos.",
+      "A par de um emprego, são 80 por cento dos rendimentos até 12.500 euros e depois 40 por cento até 30.000 euros.",
+      "O limite do IVA é de 60.000 euros de volume de negócios por ano.",
+      "Mesmo abaixo do limite, normalmente precisa de um número de IVA antes de vender serviços a uma empresa de outro país da UE."
+    ],
+    "think": [
+      "A par de um emprego a tempo inteiro, o seu seguro social principal continua a ser o do emprego (popoldanski s.p.).",
+      "Se passar a trabalhar por conta própria, sai do registo de desempregados.",
+      "Os cidadãos de países fora da UE, do Espaço Económico Europeu e da Suíça precisam de uma autorização."
+    ]
+  },
+  "spain": {
+    "register": [
+      "Antes de começar uma atividade económica, regista-se na administração fiscal (Agencia Tributaria).",
+      "Se trabalhar por conta própria com regularidade, regista-se também como trabalhador independente (autónomo) na segurança social, mesmo que tenha um emprego."
+    ],
+    "where": [
+      "Para a administração fiscal, envia o formulário 036 online ou entrega-o presencialmente.",
+      "Para a segurança social, usa o portal Importass.",
+      "Aí regista-se no dia em que começa ou até 60 dias antes."
+    ],
+    "cost": [
+      "Se se registar como trabalhador independente pela primeira vez, as contribuições podem ser de 80 euros por mês durante 12 meses."
+    ],
+    "tax": [
+      "Com vendas até 600.000 euros por ano, pode calcular o lucro de forma simplificada (estimación directa simplificada).",
+      "A Espanha não tem isenção de IVA para pequenos negócios.",
+      "Para vender serviços a empresas de outros países da UE, precisa de um número de IVA (NIF-IVA) do registo ROI."
+    ],
+    "think": [
+      "Com um emprego e trabalho independente ao mesmo tempo, pode recuperar 50% das contribuições pagas em excesso para riscos comuns.",
+      "Os funcionários públicos precisam de aprovação oficial (compatibilidad) antes de começar uma atividade privada.",
+      "Se recebe subsídio de desemprego, pergunte no prazo de 15 dias após o início se o pode manter.",
+      "Os cidadãos de países fora da UE precisam de uma autorização de trabalho e de residência."
+    ]
+  },
+  "sweden": {
+    "register": [
+      "Tem um negócio (näringsverksamhet) se trabalhar de forma independente, regular e para obter lucro.",
+      "Alguns trabalhos avulsos não contam como negócio.",
+      "Um empresário em nome individual deve, em regra, ter aprovação para o F-skatt."
+    ],
+    "where": [
+      "Regista-se na agência tributária (Skatteverket) em verksamt.se. Precisa de uma identificação eletrónica.",
+      "Se também tiver um emprego, pode pedir o FA-skatt, que cobre os dois."
+    ],
+    "cost": ["Em 2026 não custa nada pedir o F-skatt ou registar-se para efeitos de IVA."],
+    "tax": [
+      "Sobre o lucro paga imposto sobre o rendimento e as suas próprias contribuições sociais (egenavgifter). As contribuições completas são de 28,97% em 2026.",
+      "Até 120.000 coroas de vendas num ano civil, normalmente não tem de se registar para efeitos de IVA.",
+      "Tem de se registar se vender serviços a outros países da UE e tiver de os declarar (periodisk sammanställning)."
+    ],
+    "think": [
+      "Quem tem um negócio normalmente não recebe subsídio de desemprego. Uma exceção é um pequeno negócio que teve durante pelo menos seis meses a par de um emprego.",
+      "O lucro de um negócio conta como rendimento para o apoio ao estudo (CSN).",
+      "Com uma autorização de trabalho, pode ter um negócio a par do emprego, mas o emprego tem de continuar a ser o motivo principal da sua estadia."
+    ]
+  }
+}

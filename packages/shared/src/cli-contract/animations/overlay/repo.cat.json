@@ -1,0 +1,71 @@
+{
+  "command": "repo cat",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-cat.steps.connect.title",
+      "detailKey": "console.animations.cmd.repo-cat.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "read-file",
+      "titleKey": "console.animations.cmd.repo-cat.steps.read-file.title",
+      "detailKey": "console.animations.cmd.repo-cat.steps.read-file.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    },
+    {
+      "id": "write-bytes",
+      "titleKey": "console.animations.cmd.repo-cat.steps.write-bytes.title",
+      "detailKey": "console.animations.cmd.repo-cat.steps.write-bytes.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repository": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "path": {
+      "from": "args",
+      "path": "--remote-file",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-cat.badge.read",
+      "summaryKey": "console.animations.cmd.repo-cat.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-cat.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "read-only: renet prints one RDC_CAT_B64 marker line (packages/cli/src/commands/repo-cat.ts:34) and no step events, so the read has no real step key",
+    "no progress events for a read of up to 50 MiB",
+    "the file bytes ride stdout, so the run row must never carry them (the animation shows size and range only)"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-cat.ts:50",
+      "packages/cli/src/commands/repo-cat.ts:118",
+      "packages/cli/src/commands/repo-cat.ts:132",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/command-kind-session.ts:46"
+    ]
+  }
+}

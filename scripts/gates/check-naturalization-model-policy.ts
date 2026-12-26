@@ -35,6 +35,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { type ControlCase, runControls } from '../lib/controls.js';
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LEDGER = path.join(ROOT, 'packages/www/src/i18n/translations/.naturalized-hashes.json');
 
@@ -61,7 +63,7 @@ export function offendingModels(models: Record<string, string>): Finding[] {
 }
 
 function selftest(): boolean {
-  const cases: { name: string; ok: boolean }[] = [
+  const cases: ControlCase[] = [
     {
       name: 'CONTROL: a model outside the policy set IS reported',
       ok: offendingModels({ tr: 'kimi' }).length === 1,
@@ -96,12 +98,7 @@ function selftest(): boolean {
       ok: offendingModels({}).length === 0,
     },
   ];
-  let bad = 0;
-  for (const c of cases) {
-    console.log(`  ${c.ok ? 'PASS' : 'FAIL'}  ${c.name}`);
-    if (!c.ok) bad++;
-  }
-  return bad === 0;
+  return runControls(cases) === 0;
 }
 
 function main(): number {

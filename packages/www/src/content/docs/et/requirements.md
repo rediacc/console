@@ -1,99 +1,89 @@
 ---
 title: Nõuded
-description: Süsteeminõuded ja toetatud platvormid Rediacci käitamiseks.
+description: Toetatud töökoha- ja serveriplatvormid Rediacci käitamiseks.
 category: Guides
 tags:
   - getting-started
 subcategory: setup
 order: 0
 language: et
-sourceHash: "6f8d0e423a4f4171"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "d5b45fda77dda0a1"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # Nõuded
 
-Enamik on tavaline Linux serveri seadistamine. Mõned detailid on Rediacci-spetsiifilised, mistõttu kontrollige neid enne alustamist.
+Kasutusel on kaks masinat: töökoht, mis käitab CLI-d `rdc`, ja üks või mitu serverit, mis hoidlaid majutavad. Töökoht juhib servereid SSH kaudu, seega erinevad nõuded mõlemal poolel.
 
-## Tööjaam (juhtimistasand)
+## Töökoht
 
-`rdc` CLI töötab teie tööjaamas ja korraldab kaugservereid SSH kaudu.
+| Platvorm | Miinimum |
+|----------|---------|
+| macOS | 12 (Monterey), Intel või Apple Silicon |
+| Linux x86_64 | glibc 2.31 või uuem (Ubuntu 20.04, Debian 11, Fedora 34 või uuem) |
+| Windows | 10, PowerShelli paigaldaja kaudu |
 
-| Platvorm | Minimaalne versioon | Märkused |
-|----------|----------------|-------|
-| macOS | 12 (Monterey)+ | Intel ja Apple Silicon toetatud |
-| Linux (x86_64) | Mis tahes kaasaegne distributsioon | glibc 2.31+ (Ubuntu 20.04+, Debian 11+, Fedora 34+) |
-| Windows | 10+ | Natiivne tugi PowerShelli installija kaudu |
+Töökoht vajab ka SSH-võtmepaari ja võrguligipääsu iga serveri SSH-pordile (vaikimisi 22). Alpine 3.19+ ja Arch Linux saavad samuti CLI-d paigaldada, kuid mitte serveritena. Vaata [Installimine](/et/docs/installation).
 
-**Täiendavad nõuded:**
-- SSH võtmepaar (nt `~/.ssh/id_ed25519` või `~/.ssh/id_rsa`)
-- Võrguühendus teie kaugserveri SSH-pordiga (vaikimisi: 22)
+## Server
 
-## Kaugserver (andmetasand)
-
-`renet` binaarne käivitub kaugserveritel root-õigustega. See haldab krüpteeritud kettapilte, isoleeritud Dockeri deemoneid ja teenuste orkestreerimist.
-
-Kui te pole kindel, millist binaari kasutada, vaadake [rdc vs renet](/en/docs/rdc-vs-renet). Lühidalt: kasutage `rdc`-d tavapärasteks toiminguteks ja otsest `renet`-i ainult täpsemateks kaugpoolseteks ülesanneteks.
+Server käitab Rediacci agenti juurena. See hoiab iga hoidla krüpteerituna ja annab igaühele oma eraldatud Dockeri deemoni. Selle kohta, milline tööriist kus töötab, vaata [CLI ja serveriagent](/et/docs/cli-and-server-agent).
 
 ### Toetatud operatsioonisüsteemid
 
-Kaugserverid käitavad `renet` binaari ja majutavad krüpteeritud, repositooriumipõhiseid Dockeri deemoneid. Järgmist viit distributsiooni katsetatakse Bridge Workers maatriksis CI-s igal tõmbetaotlusel ja need on ainsad ametlikult toetatud:
+Viit distributsiooni testitakse igal pull-requestil ja need on ainsad toetatud. Kõik töötavad arhitektuuril `x86_64`.
 
-| OS | Versioon | Vaikimisi kernel | Märkused |
-|----|---------|----------------|-------|
-| Ubuntu | 24.04 LTS | 6.8 | Soovitatav. AppArmor on vaikimisi lubatud. |
-| Debian | 13 (Trixie) | 6.12 | Debian 12 töötab samuti (kernel 6.1 minimaalselt). |
-| Fedora | 43 | 6.12 | SELinux jõustataval režiimil vaikimisi. |
-| openSUSE Leap | 16.0 | 6.4+ | AppArmor on vaikimisi lubatud. |
-| Oracle Linux | 10 | UEK 7+ | Kasutab UEK-i, mis säilitab btrfs-mooduli. SELinux jõustataval režiimil vaikimisi. Vaadake allpool jaotist "Miks UEK?" |
+| OS | Versioon | Tuum | Kohustuslik ligipääsukontroll |
+|----|---------|--------|--------------------------|
+| Ubuntu | 24.04 LTS (soovitatav) | 6.8 | AppArmor |
+| Debian | 13 | 6.12 | AppArmor saadaval |
+| Fedora | 43 | 6.12 | SELinux jõustav |
+| openSUSE Leap | 16.0 | 6.4+ | AppArmor |
+| Oracle Linux | 10, koos UEK-ga | UEK | SELinux jõustav |
 
-Kõik read on `x86_64`. `arm64` on ehitatud, kuid mitte pidevalt testitud iga serveri OS-i jaoks; avage probleem, kui vajate seda konkreetsel distributsioonil. Teised Linuxi distributsioonid koos systemd, Dockeri toe ja cryptsetup'iga võivad töötada, kuid neid ei toetata ametlikult ja need võivad uuendustega etteteatamata katkeda.
+Teised systemd distributsioonid koos Dockeriga võivad töötada, kuid võivad uuendusel märkamatult katki minna.
 
-#### Miks UEK? (ja miks Rocky 10 / standardne RHEL 10 ei ole toetatud)
+Rediacci krüptitud salvestus vajab tuuma salvestusmoodulit, mida RHEL 10 tavaline tuum ei sisalda, seega ei saa Rocky Linux 10, AlmaLinux 10 ja RHEL 10 olla serverid. Oracle Linux 10 saab, sest selle Unbreakable Enterprise Kernel (UEK) sisaldab seda.
 
-Rediacci krüpteeritud salvestusserveri taustarakendus nõuab puusisest `btrfs` kerneli moodulit. **RHEL 10 standardne kernel saadetakse ilma selleta**: `modprobe btrfs` ebaõnnestub teatega "Module btrfs not found" ja `dnf search btrfs` ei tagasta midagi. Rocky Linux 10 ja AlmaLinux 10 pärivad sama kerneli ja seetõttu ei saa töötada Rediacci serveritena.
+### Oracle Linux 10: Landlocki lubamine
 
-Oracle Linux 10 kasutab vaikimisi **Unbreakable Enterprise Kernel (UEK)**, mis hoiab btrfs-i sisseehitatuna. See on ainus RHEL-ühilduv sihtmärk toetatud loendis. Kui peate käitama RHEL-perekonna serverit, kasutage Oracle Linux 10 koos UEK-iga. (Selle otsuse tõde elab `.github/workflows/ct-tests.yml`-s CI Bridge Workers maatriksina.)
-
-Oracle Linux 10-s on Landlock UEK-sse sisse ehitatud, kuid vaikimisi alglaadimise LSM-loendis seda pole. Repositooriumivõtmega shellid ja ülekanded vajavad seda, seega lubage see alglaadimisel ja taaskäivitage:
+Landlock on UEK-sse sisse ehitatud, kuid puudub vaike-alglaadimisloendist ning hoidla kestad ja ülekanded vajavad seda. Lisa see ja taaskäivita:
 
 ```bash
 sudo grubby --update-kernel=ALL --args="lsm=$(cat /sys/kernel/security/lsm),landlock"
 ```
 
-Pärast taaskäivitust teatab `renet sandbox-exec --detect` olekut AVAILABLE.
+### Turvapoliitikad
 
-#### Ainult tööjaam (CLI installimise sihtmärgid)
+Seadistus ei paigalda kohandatud SELinuxi poliitikat ega AppArmori profiili. Hoidla konteinerid töötavad hosti vaikekonteineripoliitika all igas toetatud OS-is. Ainus erand on kontrollpunkti ja taastamise jaoks märgitud konteiner, mis töötab ilma AppArmori piiramiseta. Hostid, mis vajavad konteineri rangemat piiramist, peavad selle seadistama enne juurutamist. Seadistuse ajal ilmnevate keeldude kohta vaata [Rediacci reeglid](/et/docs/rules-of-rediacc) ja [Probleemide lahendamine](/et/docs/troubleshooting).
 
-`rdc` CLI installitakse samuti puhtalt Alpine 3.19+-le (APK koos `gcompat` ühilduvuskihiga, installitakse automaatselt) ja Arch Linuxile (jooksev, pacmani kaudu). Need on ainult klientpoolsed installimisteed (vaadake [Installimine](/en/docs/installation)) ja neid ei toetata `renet` serveri sihtmärkidena.
+### Konto ja ressursid
 
-### Turvapoliitikad OS-i kaupa
+- Kasutaja `sudo` õigustega, eelistatavalt paroolita
+- Töökoha avalik võti failis `~/.ssh/authorized_keys`
+- Vähemalt 20 GB vaba ketast, suuremate töökoormuste jaoks rohkem
+- Internetiligipääs Dockeri tõmmiste toomiseks või privaatne register
 
-Repositooriumipõhine Dockeri deemon ja repositooriumi konteinerid ise töötavad **vaikimisi konteinerisiltidega** kõigil toetatud OS-del. `rdc machine setup` ei installi kohandatud SELinuxi poliitikaid ega AppArmori profiile. Käitumine OS-i kaupa:
+### Seadistusega paigaldatu
 
-- **Ubuntu 24.04, openSUSE Leap 16.0**: AppArmor on vaikimisi lubatud. Rakendub vaikimisi docker-container profiil; lisaseadistust ei nõuta.
-- **Fedora 43, Oracle Linux 10**: SELinux töötab jõustataval režiimil. Repositooriumipõhine deemon märgistab konteinerid standardse `container_t` kontekstiga. Kohandatud SELinuxi poliitika pole vajalik.
-- **CRIU** (kontrollpunkt/taastamine) on ainuke juhtum, mis möödub AppArmori profiilist koos `apparmor=unconfined`-ga, kuna ülalvoolne CRIU AppArmori tugi pole veel stabiilne. Vaadake CRIU märkusi [Rediacci reeglites](/en/docs/rules-of-rediacc).
+`rdc machine setup` paigaldab Dockeri, containerd'i, ketta krüpteerimise tööriistad ja Rediacci agendi. Ühtegi neist pole vaja käsitsi paigaldada. Lipuga `--offline` peavad Docker ja selle tööriistad juba olemas olema.
 
-Kui seadistamise samm ebaõnnestub SELinuxi AVC-keeldumiste või AppArmori tagasilükkamistega, vaadake [Tõrkeotsing](/en/docs/troubleshooting) → Distributsioonipõhised seadistusprobleemid.
+**Rohkem kui üks masin.** Alustamiseks piisab ühest serverist. Sellest kaugemale kasvamine võtab kuni neli sammu, kõik valikulised:
 
-### Serveri eeltingimused
+1. **Üks server.** `rdc machine setup` loob kohaliku andmehoidla serveri enda kettale. Vaata [Andmehoidlad](/et/docs/setup-datastore).
+2. **Mitu serverit.** `rdc repo push <repo> --to <machine>` kopeerib hoidla teise serverisse ja `rdc repo migrate <repo> --to <machine>` viib selle sinna vaid lühikese peatusega. Vaata [Masinatevahelised koopiad](/et/docs/backup-restore-machine-copy) ja [Hoidla migreerimine](/et/docs/repositories-migrate).
+3. **Jagatud salvestus.** Välise Cephi klastri andmehoidla jaotab oma andmed paljude ketaste ja masinate vahel. Seda hoiab korraga üks masin ning `rdc datastore attach <datastore> --to <machine>` viib selle teisele, nii et rikkis masina salvestuse saab üle võtta (`--force` blokeerib hoidja, kes seda puhtalt ei loovutanud). Vaata [Cephi kasutamine jagatud salvestuseks](/et/docs/setup-datastore#use-ceph-for-shared-storage).
+4. **Klastrid.** `rdc cluster create` ehitab Kubernetese (k3s) klastri. Kui selle köited on Cephis, kopeerivad `rdc cluster fork` ja `rdc cluster migrate` terve töötava klastri teistele samas Cephi salvestuses olevatele masinatele või viivad selle sinna. Vaata [Kubernetes](/et/docs/kubernetes) ja [Kubernetese klastrid](/et/docs/kubernetes-clusters).
 
-- Kasutajakonto `sudo` õigustega (paroolita sudo on soovitatav)
-- Teie SSH avalik võti lisatud `~/.ssh/authorized_keys`-sse
-- Vähemalt 20 GB vaba kettaruumi (rohkem sõltuvalt töökoormusest)
-- Interneti juurdepääs Dockeri piltide tõmbamiseks (või privaatne register)
+Iga klastri sõlm loetakse üheks masinaks. Vaata [Masinad ja klastrid](/et/docs/subscription-licensing-slots#clusters).
 
-### Installitakse automaatselt
+## Kohalikud virtuaalmasinad
 
-`rdc machine setup` käsk installib kaugserverile järgmised:
+Juurutuste kohalik testimine käsuga `rdc ops` vajab KVM-i Linuxis või QEMU-d macOS-is. Vaata [Eksperimentaalsed VM-id](/et/docs/experimental-vms).
 
-- **Docker** ja **containerd** (konteineri käitusaeg)
-- **cryptsetup** (LUKS-ketta krüpteerimine)
-- **renet** binaarne (üles laaditud SFTP kaudu)
+## Seotud
 
-Te ei pea neid käsitsi installima.
-
-## Kohalikud virtuaalmasinad (valikuline)
-
-Kui soovite juurutusi kohalikult testida kasutades `rdc ops`, vajab teie tööjaam virtualiseerimise tuge: KVM Linuxil või QEMU macOS-il. Vaadake seadistusetappide ja platvormi üksikasjade jaoks [Eksperimentaalsete VM-ide](/en/docs/experimental-vms) juhendit.
+- [Installimine](/et/docs/installation)
+- [Masina ülesseadmine](/et/docs/setup)
+- [Kiirjuhend](/et/docs/quick-start)
+- [Piirangud ja kvoodid](/et/docs/limits) ja [Tellimus ja litsentsid](/et/docs/subscription-licensing) paketi masinapiirangute jaoks

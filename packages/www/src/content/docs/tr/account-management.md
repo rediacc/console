@@ -1,138 +1,76 @@
 ---
 title: Hesap Yönetimi
-description: 'Rediacc''ta organizasyonlar, ekipler, üyeler ve abonelikler.'
+description: Rediacc'ta kuruluşlar, üyeler, roller ve ekipler.
 category: Guides
 tags:
   - account
 subcategory: account
 order: 12
 language: tr
-sourceHash: d84a733762750312
-sourceCommit: 23543669cd22bce3f14d69a0886bac8a12061412
+sourceHash: "150de50f3b9d6cab"
+sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
-### Organizasyonlar
+# Hesap Yönetimi
 
-Bir hesap oluşturduğunuzda Rediacc sizin için otomatik olarak bir organizasyon oluşturur. Bu organizasyon, burada sahip olduğunuz her şeyin üst düzey kapsayıcısıdır: makineler, depolar, abonelikler ve davet ettiğiniz kişiler. İkinci bir organizasyonu yanlışlıkla oluşturamazsınız. Hesap başına tam olarak bir organizasyon vardır ve her ekip ile kaynak ona bağlanır.
+Bir hesap kaydettiğinizde otomatik olarak bir kuruluş oluşturulur. Kuruluş; makinelerin, depoların, aboneliklerin ve bunlar üzerinde çalışmaya davet edilen kişilerin en üst düzey kapsayıcısıdır. Hesap başına tam olarak bir kuruluş vardır ve her ekip ile kaynak ona bağlıdır. Planlar, faturalandırma ve lisanslama [Abonelik ve Lisanslama](/tr/docs/subscription-licensing) sayfasında anlatılır.
 
 ![Registration Flow](/img/account-registration-flow.svg)
 
-Her organizasyonun sahip olduğu özellikler:
-- Benzersiz bir ad (varsayılan olarak e-posta adresiniz)
-- Bir abonelik planı (yeni hesaplar Professional veya Business planında 14 günlük ücretsiz denemeyle başlar; aşağıdaki Abonelikler ve Planlar bölümüne bakın)
-- Varsayılan bir ekip (tüm üyeler otomatik olarak katılır)
+## Kuruluşlar
 
-### Üyeler ve Roller
+Her kuruluşun benzersiz bir adı (varsayılan olarak sahibin e-postası), bir aboneliği ve her üyenin otomatik katıldığı varsayılan bir ekibi vardır. Yeni hesaplar Ücretsiz planla başlar. Kayıt sırasında seçilen veri bölgesi kalıcıdır ve portaldaki bölge rozeti bunu gösterir. Bkz. [Veri Bölgeleri](/tr/docs/data-regions).
 
-Organizasyonlar üç rolü destekler:
+## Plan limitleri
+
+Her plan, bir aboneliğin taşıdığı lisans sayısını ve bunlardan doğan limitleri belirler. Bir lisans en fazla 5 makineyi kapsar. Bir makinenin nasıl sayıldığı için [Makineler ve Kümeler](/tr/docs/subscription-licensing-slots) sayfasına bakın.
+
+| Plan | Lisanslar | Makineler | Depo boyutu (GB) | Aylık kurulum | Kullanıcılar | Depolar | Makine başına CPU |
+|---|---|---|---|---|---|---|---|
+| Ücretsiz lisans | 1 | Sınırsız sayıda | 3 | 0 | 1 | 1 | 16 |
+| Ücretsiz | 1 | 2 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 |
+| Professional | 1 ile {{limit:PROFESSIONAL.floatingMax}} arası | Lisans başına 5 | {{limit:PROFESSIONAL.repoSizeGb}} | Lisans başına {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} |
+| Business | 1 ile {{limit:BUSINESS.floatingMax}} arası | Lisans başına 5 | {{limit:BUSINESS.repoSizeGb}} | Lisans başına {{limit:BUSINESS.issuancesPerMonth}} | Sınır yok | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} ve üzeri | Lisans başına 5 | {{limit:ENTERPRISE.repoSizeGb}} | Lisans başına {{limit:ENTERPRISE.issuancesPerMonth}} | Sınır yok | Sınır yok | Sınır yok |
+
+Enterprise'ta depo boyutu ve aylık kurulum, bir Enterprise teklifinin yükseltebileceği varsayılan değerlerdir. Fiyatlar [fiyatlandırma sayfasındadır](/tr/pricing).
+
+## Üyeler ve roller
 
 ![Role Hierarchy](/img/account-role-hierarchy.svg)
 
-| Rol | Yetenekler |
-|-----|-----------|
-| **Owner** | Tam kontrol: faturalama, sahiplik aktarımı, tüm üyeleri ve ekipleri yönetme |
-| **Admin** | Üyeleri davet etme ve kaldırma, ekip oluşturma ve yönetme, API tokenlerini iptal etme |
-| **Member** | Organizasyon verilerini görüntüleme, API tokenleri oluşturma, atanan ekiplere erişim |
+| Rol | Yetkiler |
+|---|---|
+| Owner (Sahip) | Tam denetim: faturalandırma, sahiplik devri, tüm üyeler ve ekipler |
+| Admin (Yönetici) | Üye davet etme ve çıkarma, ekipleri yönetme, API token'larını iptal etme |
+| Member (Üye) | Kuruluş verilerini görüntüleme, API token'ı oluşturma, atanan ekipleri kullanma |
 
-Üye davet etme:
-```bash
-# Portal üzerinden: Organizasyon > Üyeler > Davet Et
-# Veya API aracılığıyla
-```
+Faturalandırmayı yalnızca sahip yönetir: plan başlatma, fatura profilini değiştirme, yükseltme veya iptal etme. İptal edilen bir plan, ödenmiş dönemin sonuna kadar sürer ve hesap ardından Ücretsiz plana geçer. Bkz. [İptal ve cayma](/tr/docs/subscription-licensing#cancelling-and-withdrawing).
 
-Bir üye kaldırıldığında, API tokenleri ve config storage tokenleri otomatik olarak iptal edilir.
+### Üye davet etme
 
-### Ekipler
+1. Portalda **Organization > Members** sayfasını açın.
+2. **Üye Davet Et** altında iş e-postasını girin.
+3. **Davet Gönder** seçeneğini seçin. Davet kabul edilene kadar beklemede kalır.
 
-Ekipler, bir organizasyon içinde kaynakları sınırlandırmanıza olanak tanır. Her organizasyon varsayılan bir ekiple başlar.
+Bekleyen davetler planın kullanıcı limitine sayılır. Bir üyeyi çıkarmak, API token'larını ve yapılandırma depolama token'larını hemen iptal eder.
+
+## Ekipler
+
+Ekipler, bir kuruluş içindeki kaynakları kapsamlandırır. Her kuruluş varsayılan bir ekiple başlar.
 
 ![Team Structure](/img/account-team-structure.svg)
 
-Ekip rolleri:
-- **Team Admin**: Ekip içinde üye ekleyebilir/kaldırabilir
-- **Member**: Ekip kapsamındaki kaynaklara erişebilir
+| Ekip rolü | Yetkiler |
+|---|---|
+| Team Admin (Ekip Yöneticisi) | Ekibin üyelerini ekleme ve çıkarma |
+| Member (Üye) | Ekibin kaynaklarını kullanma |
 
-Organizasyon sahipleri ve yöneticileri, açık üyelik olmadan tüm ekiplere otomatik olarak erişebilir.
+Kuruluş sahipleri ve yöneticileri, üye olmadan tüm ekiplere erişebilir.
 
-### Abonelikler ve Planlar
+## İlgili sayfalar
 
-Rediacc dört plan sunar:
-
-| Plan | Makineler | Depo Lisansı/ay | Delegasyon sertifikası varsayılan / maks | Özellikler |
-|------|-----------|-----------------|----------------------------------------|------------|
-| COMMUNITY | 1 | 100 | 15g / 30g | Temel |
-| PROFESSIONAL | 1 | 2.000+ | 60g / 120g | İzin grupları, denetim günlüğü, özel marka, öncelikli destek |
-| BUSINESS | 1 | 5.000+ | 90g / 180g | Ceph, gelişmiş analitik, kuyruk önceliği, gelişmiş kuyruk |
-| ENTERPRISE | Özel | 15.000+ | 120g / 365g | Özel hesap yöneticisi |
-
-![Subscription Flow](/img/account-subscription-flow.svg)
-
-Professional ve Business self-servis planlardır ve her biri bir makine içerir; çok makineli Enterprise ise ortaklarımız aracılığıyla satılır. Yeni kayıtlar Professional veya Business planında 14 günlük ücretsiz denemeyle başlar; kayıt sırasında bir kredi kartı alınır, ilk ücretlendirme ise yalnızca deneme süresi bittiğinde yapılır. Deneme sırasında iptal ederseniz, sonradan ücretli planı iptal ederseniz veya bir ödemeyi kaçırırsanız hesabınız ücretsiz Community planına (bir makine, depo başına 10 GB, ayda 100 kurulum) düşer. Tüm planlar 3 günlük bir ek süre ile başlar. Makine aktivasyonları ekip bazında izlenir ve hareketsizlik sonrası otomatik olarak serbest bırakılır. Makine lisansı ile depo lisansı modeli hakkında ayrıntılı bilgi için [Abonelik ve Lisanslama](/tr/docs/subscription-licensing) sayfasına bakın.
-
-### Faturalama
-
-Yalnızca organizasyonun **sahibi** faturlamayı yönetebilir:
-- Plan başlatmak veya yükseltmek için Stripe ödeme oturumu oluşturma
-- Ödeme yöntemi değişiklikleri için Stripe faturalama portalına erişim
-- Faturalama portalından planı iptal etme veya değiştirme; iptal etmek hesabı ücretsiz Community planına düşürür
-
-### Veri Bölgesi
-
-Hesabınız, kayıt sırasında seçtiğiniz veri bölgesinde depolanır (AB, ABD veya Asya Pasifik). Bu tercih kalıcıdır. Portaldaki bölge rozeti, verilerinizin hangi bölgede bulunduğunu gösterir. Ayrıntılar için [Veri Bölgeleri](/en/docs/data-regions) sayfasına bakın.
-
-### Edge Kanalı
-
-Hesabınız Edge kanalındaysa, portal kenar çubuğunda "Edge" rozeti görünür. Edge hesapları 2X Community sınırlarına sahiptir ancak ücretli planlara erişim yoktur. Edge ile Stable arasındaki farklar için [Yayın Kanalları](/en/docs/release-channels) sayfasına bakın.
-
-### Delegasyon Sertifikaları
-
-Şirket içi ve hava boşluklu dağıtımlar için müşteri portalındaki **/account/delegation-certs** sayfasından kendi delegasyon sertifikalarınızı yönetebilirsiniz. Bu sayfa, plan düzeyinden bağımsız olarak tüm müşterilere görünür; yalnızca katman başına geçerlilik varsayılanları farklılık gösterir.
-
-#### Rol Kısıtlamaları
-
-| Eylem | Org Owner | Org Admin | Member |
-|-------|-----------|-----------|--------|
-| Sertifikaları listeleme / görüntüleme / indirme | ✓ | ✓ | ✓ |
-| Yeni sertifika oluşturma | ✓ | ✓ | ✗ |
-| Sertifika iptal etme | ✓ | ✓ | ✗ |
-| Otomatik yenileme tokeni oluşturma | ✓ | ✓ | ✗ |
-| Hava boşluklu yenileme isteğini işleme | ✓ | ✓ | ✗ |
-
-Üyeler listeyi görebilir ve mevcut sertifikaları indirebilir (sertifikayı bir makine filosuna dağıtmak için kullanışlıdır), ancak yalnızca sahipler ve yöneticiler sertifika oluşturabilir veya iptal edebilir.
-
-#### Tek Aktif Sertifika Zorunluluğu
-
-Bir abonelikte **aynı anda yalnızca bir aktif delegasyon sertifikası** bulunabilir. Her şirket içi kurulum, aylık ve makine başına kotaları kendi yerel defterine göre uygular; birden fazla aktif sertifika, uzlaştırma imkansız şekilde efektif kotayı çoğaltır.
-
-Bir tane zaten aktifken ikinci sertifika oluşturmaya çalışırsanız, portal iki seçenekli bir iletişim kutusu gösterir:
-
-- **Yenile (önerilen)** - mevcut zinciri uzatır. Daha önce düzenlenmiş tüm depo lisansları yenilenen sertifika altında çalışmaya devam eder. Aynı şirket içi kurulumda süresi dolmak üzere olan bir sertifikayı döndürürken bu seçeneği kullanın.
-- **İptal Et ve Yeni Oluştur** - mevcut zinciri atar ve baştan başlar. ESKİ sertifikanın validUntil tarihi geçtikten sonra daha önce düzenlenmiş depo lisansları doğrulanamaz hale gelir. Yalnızca farklı bir imzalama anahtarıyla yeni bir şirket içi kuruluma geçiş yaptığınızda veya ele geçirilmiş bir anahtardan kurtarırken kullanın.
-
-Ayrı ortamlara (üretim + hazırlık + DR + çok bölgeli) ihtiyaç duyuyorsanız, her kurulum için ayrı bir abonelik satın alın.
-
-#### Otomatik Yenileme Başlangıcı
-
-Şirket içi otomatik yenilemeyi etkinleştirmek için Delegasyon Sertifikaları sayfasındaki **Otomatik yenileme tokeni al** düğmesine tıklayın. Bu, `delegation:renew` kapsamlı bir api tokeni (kalıcı, süre sonu yok) oluşturur ve şirket içi `.env` dosyanıza yapıştırmanız gereken değerleri gösterir:
-
-```
-UPSTREAM_URL=https://www.rediacc.com
-UPSTREAM_API_KEY=rdt_<token>
-```
-
-Token **yalnızca** delegasyon sertifikası yenilemesine izin verir. Başka hiçbir kaynağı okuyamaz veya değiştiremez. Bu, `delegation:renew` tokeni oluşturmanın tek yoludur; normal `/portal/api-tokens` akışı bu kapsamı içermez.
-
-#### Hava Boşluklu Yenileme
-
-Şirket içi kurulumunuzun giden HTTPS erişimi yoksa çevrimdışı manifest akışını kullanın:
-
-1. Şirket içi yönetici sayfasında **Yenileme isteğini indir** düğmesine tıklayın. Şirket içi sistem, yerel zincir başını içeren imzalı bir manifest oluşturur.
-2. Manifesti yukarı akış sistemine aktarın (USB, şifreli e-posta veya herhangi bir kanal).
-3. Yukarı akış portalında **Yenileme isteğini yükle** seçeneğine tıklayın ve manifesti seçin. Yukarı akış, manifest imzasını doğrular, yeni bir sertifika düzenler ve bunu indirilebilir bir `.json` olarak döndürür.
-4. Yeni sertifikayı şirket içi ortama geri aktarın ve şirket içi yönetici sayfası aracılığıyla yükleyin.
-
-Yukarı akış, 7 günden eski manifestleri reddeder. Adım adım kurulum için [Şirket İçi Kurulum](/en/docs/on-premise) sayfasına, kriptografik tasarım için [Lisans Zinciri ve Delegasyon](/en/docs/license-chain) sayfasına bakın.
-
-#### Hız Sınırı
-
-Sertifika oluşturma, başarısız girişimler dahil (çakışma spam'i, geçersiz giriş) abonelik başına **24 saatlik yuvarlanan periyotta 10 girişim** ile sınırlandırılmıştır. Limite ulaşırsanız portal, tekrar deneyebileceğiniz zamanı belirten bir `Retry-After` değeri gösterir.
+- [Hesap Güvenliği ve API](/tr/docs/account-security)
+- [Abonelik ve Lisanslama](/tr/docs/subscription-licensing)
+- [Yetki devri sertifikaları](/tr/docs/license-chain-delegation)
+- [Portal Bildirimleri ve E-posta Bildirimleri](/tr/docs/portal-notifications)

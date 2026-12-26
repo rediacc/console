@@ -11,8 +11,8 @@ Tests for the two COMPATIBILITY ENTRY POINTS W10 phase 3 left behind, and for th
   3. The controls plant a broken shim and require every one of those assertions
      to fire, because a forwarding test that has never been watched failing
      proves only that something ran.
-  4. The ACCEPTED SURFACE of each relocated program is frozen as a SET: the seven
-     flags upload-r2.sh parses and the five environment variables run-in-tts.sh
+  4. The ACCEPTED SURFACE of each relocated program is frozen as a SET: the eight
+     flags upload-r2.sh parses and the environment variables run-in-tts.sh
      reads. Renaming `--defer-manifest` breaks private/growth's publish just as
      thoroughly as moving the file, and it would be caught by nothing at all.
 
@@ -48,11 +48,12 @@ R2_REAL = ".ci/media/tools/upload-r2.sh"
 TTS_CONTEXT = ".ci/media/tts"
 
 # THE FROZEN SURFACES. These two lists ARE the cross-repo contract. Adding an entry is a widening and is fine. REMOVING or RENAMING one is a breaking change that has to land in private/generative or private/growth in the same wave.
-UPLOAD_FLAGS_FROZEN = "--defer-manifest --engine --field --file --key --kind --lang"
-TTS_ENV_FROZEN = (
-    "MEDIA_GPU_LOCK_DIR MEDIA_GPU_LOCK_FILE MEDIA_HF_CACHE MEDIA_MODELS_VOLUME MEDIA_TTS_ "
-    "REDIACC_NO_DOCKER"
-)
+# 2026-12-21: --remote-name joins (a widening): the solution publisher uploads from the pipeline's originals, whose file names carry the language, under the site's bucket key.
+UPLOAD_FLAGS_FROZEN = "--defer-manifest --engine --field --file --key --kind --lang --remote-name"
+# 2026-12-16 (later): MEDIA_TTS_MING_MODEL_ID joins: English narrates on Ming-3.0-tts, and the offline-when-complete check names its snapshot (a caller may point it at another repo id).
+# 2026-12-16: MEDIA_HF_CACHE and MEDIA_MODELS_VOLUME left with the ~/.cache and named-volume mounts (no caller in private/generative or private/growth sets either); the weights now come from one host directory, MEDIA_TTS_MODELS_DIR (default private/generative/.models).
+# 2026-12-17: MEDIA_GPU_HELD joins: a GPU-budget holder's tokens forwarded to its children (gpu_lock.py NESTING), so a nested request inside the container never queues behind a partial waiter.
+TTS_ENV_FROZEN = "MEDIA_GPU_HELD MEDIA_GPU_LOCK_DIR MEDIA_GPU_LOCK_FILE MEDIA_TTS_ MEDIA_TTS_MING_MODEL_ID MEDIA_TTS_MODELS_DIR REDIACC_NO_DOCKER"
 
 # ARGV WITH TEETH. An empty string and an argument holding spaces are the two shapes a careless forward destroys, and both are shapes a real caller passes.
 SHIM_ARGV = ["--kind", "solutions", "--key", "a slug with spaces", "--lang", "", "--field", "mp4"]
@@ -125,7 +126,11 @@ def tts_env_names(path: pathlib.Path) -> str:
         for line in path.read_text(encoding="utf-8").splitlines()
         if not re.match(r"^\s*#", line)
     ]
-    return " ".join(sorted(set(ENV_RE.findall("\n".join(code)))))
+    # Names .ci/media/portable.sh ASSIGNS (MEDIA_SHA256, the platform seam) are set by the sourced helper,
+    # not read from a caller's environment, so they are not part of the cross-repo surface.
+    portable = (ROOT / ".ci/media/portable.sh").read_text(encoding="utf-8")
+    assigned = set(re.findall(r"^\s*([A-Z][A-Z0-9_]*)=", portable, re.MULTILINE))
+    return " ".join(sorted(set(ENV_RE.findall("\n".join(code))) - assigned))
 
 
 def test_the_relocation_landed_and_the_old_context_is_gone(gate):
@@ -142,11 +147,12 @@ def test_the_relocation_landed_and_the_old_context_is_gone(gate):
             "%s/Dockerfile does not exist -- the wrapper builds this directory by name"
             % TTS_CONTEXT
         )
-    if not (ROOT / TTS_CONTEXT / "generative-pyproject.toml").is_file():
-        gate.log_fail(
-            "%s/generative-pyproject.toml does not exist -- the Dockerfile COPYs it by name"
-            % TTS_CONTEXT
-        )
+    # The wrapper's content-hash tag reads both by name too, so a missing one breaks --print-tag as well as the build.
+    for name in ("generative-pyproject.toml", "tts-lock.txt"):
+        if not (ROOT / TTS_CONTEXT / name).is_file():
+            gate.log_fail(
+                "%s/%s does not exist -- the Dockerfile COPYs it by name" % (TTS_CONTEXT, name)
+            )
 
     # THE OLD CONTEXT MUST BE GONE, not merely unused. Two build contexts, one of them stale, is how a session spends an hour wondering why an edited Dockerfile changed nothing about the image.
     if (ROOT / ".ci" / "docker" / "tts").exists():
@@ -281,6 +287,17 @@ def test_the_forwarding_assertion_can_fail(gate, tmp_path):
     )
 
 
+def test_the_tts_wrapper_prints_its_content_hash_tag(gate):
+    # Pre-flight (private/growth pipeline_common.preflight) compares this tag with the local image, so its shape is part of the contract: rediacc/tts:<12 hex>, derived from the image context and nothing else, with docker absent.
+    with harness.fake_bin("+bash +dirname +sha256sum +cut"):
+        result = harness.run([str(ROOT / TTS_SHIM), "--print-tag"], cwd="/")
+    gate.assert_exit(0, result, "--print-tag must succeed without docker")
+    tag = result.out.strip()
+    if not re.fullmatch(r"rediacc/tts:[0-9a-f]{12}", tag):
+        gate.log_fail("--print-tag printed %r, not rediacc/tts:<12 hex>" % tag)
+    gate.log_pass("--print-tag prints rediacc/tts:<12 hex> through the old path, docker absent")
+
+
 def test_the_real_tts_chain_runs_with_docker_absent(gate):
     # REDIACC_NO_DOCKER=1 is the wrapper's own host escape hatch, documented in its
     # header. It is what makes this drivable with docker absent, and it exercises the whole file down to the exec rather than a special test path.
@@ -339,7 +356,7 @@ def test_the_cross_repo_surfaces_are_frozen(gate):
         "sets these by name",
     )
     gate.log_pass(
-        "the seven upload flags and the six narration environment names match their frozen sets"
+        "the eight upload flags and the narration environment names match their frozen sets"
     )
 
 
@@ -367,17 +384,17 @@ def test_the_surface_freeze_can_fail(gate, tmp_path):
 
     env_mutant = mutants / "run-in-tts.sh"
     wrapper = (ROOT / TTS_REAL).read_text(encoding="utf-8")
-    if "MEDIA_HF_CACHE" not in wrapper:
+    if "MEDIA_TTS_MODELS_DIR" not in wrapper:
         gate.log_fail(
             "the variable mutation anchor is missing, so this control would pass for the "
             "wrong reason"
         )
     env_mutant.write_text(
-        wrapper.replace("MEDIA_HF_CACHE", "MEDIA_HF_CACHE_RENAMED"), encoding="utf-8"
+        wrapper.replace("MEDIA_TTS_MODELS_DIR", "MEDIA_TTS_WEIGHTS_DIR"), encoding="utf-8"
     )
     if tts_env_names(env_mutant) == TTS_ENV_FROZEN:
         gate.log_fail(
-            "renaming MEDIA_HF_CACHE did not change the extracted variable set, so the "
+            "renaming MEDIA_TTS_MODELS_DIR did not change the extracted variable set, so the "
             "freeze is measuring nothing"
         )
 

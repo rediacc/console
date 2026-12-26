@@ -1,6 +1,6 @@
 ---
 title: JSON 输出参考
-description: rdc CLI JSON 输出格式、信封模式、错误处理和代理发现命令的完整参考。
+description: rdc JSON 输出信封、错误字段、下一步操作提示和试运行输出的参考。
 category: Reference
 tags:
   - ai-agents
@@ -8,222 +8,125 @@ tags:
 subcategory: ai-agents
 order: 51
 language: zh
-sourceHash: "fa5406e6f4dcdd08"
-sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
+sourceHash: "baed6a002b65c46c"
+sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
-所有 `rdc` 命令均输出结构化 JSON，可直接传入脚本或 AI 代理。
+每个 `rdc` 命令都可以把结果输出为一个 JSON 信封，这样脚本或 AI 代理解析的是固定结构，而不是文本。当 `rdc` 在没有终端的情况下运行（通过管道、在子 shell 中或由代理拉起）时，输出会自动切换为 JSON。添加 `--output json`（或 `-o json`）可强制使用 JSON。
 
-## 启用 JSON 输出
-
-### 显式标志
-
-```bash
-rdc machine status prod-1 --output json
-rdc machine status prod-1 -o json
-```
-
-### 自动检测
-
-当 `rdc` 在非 TTY 环境中运行（管道、子 shell 或由 AI 代理启动）时，输出会自动切换为 JSON。无需标志。
-
-```bash
-# Produces JSON automatically
-result=$(rdc machine status prod-1)
-```
-
-## JSON 信封
-
-每个 JSON 响应使用一致的信封格式：
+## 信封
 
 ```json
 {
   "success": true,
-  "command": "machine query",
-  "data": {
-    "name": "prod-1",
-    "status": "running",
-    "repositories": []
-  },
+  "command": "machine status",
+  "data": { "name": "prod-1" },
   "errors": null,
   "warnings": [],
-  "metrics": {
-    "duration_ms": 142
-  }
+  "metrics": { "duration_ms": 142 }
 }
 ```
 
 | 字段 | 类型 | 描述 |
 |-------|------|-------------|
-| `success` | `boolean` | 命令是否成功完成 |
-| `command` | `string` | 完整命令路径（例如 `"machine query"`、`"repo up"`） |
-| `data` | `object \| array \| null` | 成功时的命令特定数据，错误时为 `null` |
-| `errors` | `array \| null` | 失败时的错误对象，成功时为 `null` |
-| `warnings` | `string[]` | 执行期间收集的非致命警告 |
-| `metrics` | `object` | 执行元数据 |
+| `success` | boolean | 命令是否完成 |
+| `command` | string | 完整的命令路径，例如 `repo up` |
+| `data` | object、array 或 null | 成功时的负载，出错时为 `null` |
+| `errors` | array 或 null | 失败时的错误对象，成功时为 `null` |
+| `warnings` | string[] | 非致命警告 |
+| `metrics` | object | 执行元数据，例如 `duration_ms` |
 
-## 错误响应
+要减少 token 用量，可以用 `--fields` 把负载限制在选定的键上：
 
-失败的命令返回带有恢复提示的结构化错误：
-
-```json
-{
-  "success": false,
-  "command": "machine query",
-  "data": null,
-  "errors": [
-    {
-      "code": "NOT_FOUND",
-      "message": "Machine \"prod-2\" not found",
-      "retryable": false,
-      "guidance": "Verify the resource name with \"rdc machine status\" or \"rdc repo list\""
-    }
-  ],
-  "warnings": [],
-  "metrics": {
-    "duration_ms": 12
-  }
-}
+```bash
+rdc machine status prod-1 --containers -o json --fields name,status,repository
 ```
 
-### 错误字段
+## 错误
+
+失败的命令会返回 `success: false`、`data: null` 以及一个或多个错误对象。
 
 | 字段 | 类型 | 描述 |
 |-------|------|-------------|
-| `code` | `string` | 机器可读的错误代码（规范列表见 `ERROR_CODES` 常量） |
-| `message` | `string` | 人类可读的描述 |
-| `retryable` | `boolean` | 重试相同命令是否可能成功 |
-| `guidance` | `string` | 自由文本提示（已过时，结构化操作数据请使用 `next`） |
-| `next` | `object?` | 结构化的下一步操作提示（存在时）。详见下文 |
+| `code` | string | 稳定的机器可读代码，例如 `NOT_FOUND` |
+| `message` | string | 供人阅读的描述 |
+| `retryable` | boolean | 重试时同一命令是否可能成功 |
+| `guidance` | string | 自由文本提示（旧字段，建议使用 `next`） |
+| `next` | object | 结构化的下一步操作提示，仅在有明确恢复办法的错误中出现 |
 
-### 结构化 `next` 操作提示
+只有 `NETWORK_ERROR`、`RATE_LIMITED` 和 `API_ERROR` 可以重试，托管 MCP 服务器的 `REDIACC_RATE_LIMITED` 在消息所写的秒数后也可以重试。认证、未找到和参数无效的错误需要先修复。
 
-对于 `PRECONDITION_MISMATCH` 等高价值错误码，错误对象会包含 `next` 字段，提供可直接呈现给用户的精确命令。并非所有错误码都携带此字段，仅有明确恢复路径的错误才会包含。**代理应将 `next.options[].run` 原样转达给用户，而不是自行合成命令。** 这能有效避免代理凭空捏造不存在命令的情况，此类问题比你想象的更常见。
+### MCP 工具调用返回的错误码
+
+MCP 工具的返回结果会在 `structuredContent.code` 中带上同样的错误码。除 CLI 约定的错误码外，MCP 层还有五个自己的错误码，托管服务器另外增加 `REDIACC_RATE_LIMITED`。
+
+| 错误码 | 含义 |
+|------|------|
+| `REDIACC_GRANT_EXPIRED` | 授权已过期。返回结果带有 `reauthUrl`，可用来获取新的授权。 |
+| `REDIACC_GRANT_REVOKED` | 授权已在账户中被撤销。 |
+| `REDIACC_KEY_ROTATED` | 创建授权之后配置密钥已轮换，授权需要重新授权。 |
+| `POLICY_DENIED` | 用户的选择加入设置或组织的策略上限不允许使用该工具。 |
+| `NEEDS_CONFIRMATION` | 调用需要用户先确认才会执行。 |
+| `REDIACC_RATE_LIMITED` | 同一授权每分钟超过 60 次调用，或同时进行的调用超过 5 个。消息中会写明需要等待的秒数。 |
+
+执行配置变更命令的执行器还可能返回 `CONFIG_WRITE_UNAVAILABLE`、`CONFIG_WRITE_FAILED` 或 `AUDIT_UNAVAILABLE`，执行器丢失的会话则返回 `EXECUTOR_SESSION_UNKNOWN`。参见[代理与执行器](/zh/docs/proxy-and-executor)。
+
+### 结构化的下一步操作提示
+
+对于 `PRECONDITION_MISMATCH` 之类的错误，`next` 会列出应提供给用户的确切命令。代理会原样转述 `next.options[].run`，绝不自行编造命令。
 
 ```json
 {
   "errors": [{
     "code": "PRECONDITION_MISMATCH",
-    "message": "--current digest mismatch (expected 3264f8ee…, got 611dfd8a…)",
+    "message": "--current digest mismatch",
     "next": {
       "summary": "Provide the current value or acknowledge rotation.",
       "options": [
-        {
-          "description": "Re-read current digest, then retry with --current",
-          "run": "rdc repo secret get mail --key STRIPE_KEY"
-        },
-        {
-          "description": "Skip the precondition (rotation, audited)",
-          "run": "rdc repo secret set mail --key STRIPE_KEY --value <new> --mode file --rotate-secret"
-        }
+        { "description": "Look at the digest of the current value again, then retry with --current -, which reads the value from stdin",
+          "run": "rdc repo secret get mail --key STRIPE_KEY" }
       ]
     }
   }]
 }
 ```
 
-Schema：
+`next.summary` 是一行决策说明，`next.options[]` 列出各个备选方案，每个选项都有一个 `description` 和一条 `run` 命令。
 
-| 字段 | 类型 | 描述 |
-|-------|------|-------------|
-| `next.summary` | `string` | 用户需要做出决策的单行说明 |
-| `next.options[]` | `array` | 可供用户选择的具体操作列表 |
-| `next.options[].description` | `string` | 该选项的人类可读说明 |
-| `next.options[].run` | `string` | 精确的 CLI 命令，原样转达给用户 |
+### 失败提示与反馈
 
-### 失败提示与反馈选项
+命令失败后（除用法错误之外的任何非零退出），`rdc` 会向 stderr 打印 `Unexpected? rdc feedback report --last`。在 JSON 输出中，同样的指引会加入 `next.options[]`。用法错误以及失败的 `rdc feedback` 命令不会显示该提示。设置 `REDIACC_FEEDBACK_HINT=0` 可以关闭它。
 
-命令失败后(除用法错误外的任何非零退出),`rdc` 会向 stderr 打印 `Unexpected? rdc feedback report --last`。在 JSON 输出中,同样的指引会作为运行 `rdc feedback report --last` 的选项追加到 `next.options[]`;没有 `next` 的错误会补上一个,并附一段询问该失败是否出乎意料的摘要。用法错误、失败的 `rdc feedback` 命令以及由 `rdc serve` 处理的请求不会出现该提示。`REDIACC_FEEDBACK_HINT=0` 可将其关闭。
+`rdc feedback report` 会如实打印将要发送的内容。在传入 `--yes` 或有人确认之前，不会发送任何内容。
 
-report 命令会原样打印将要发送的内容。不带 `--yes` 时,智能体会得到该预览和发送所用的命令;在传入 `--yes` 或有人确认之前,不会发送任何内容。
+## 试运行
 
-### 可重试错误
-
-以下错误类型标记为 `retryable: true`：
-
-- **NETWORK_ERROR**, SSH 连接或网络故障
-- **RATE_LIMITED**, 请求过多，等待后重试
-- **API_ERROR**, 暂时性后端故障
-
-不可重试的错误（身份验证、未找到、无效参数）需要修正后才能重试。
-
-## 过滤输出
-
-使用 `--fields` 将输出限制为特定键，减少 token 用量：
-
-```bash
-rdc machine status prod-1 --containers -o json --fields name,status,repository
-```
-
-## 模拟运行输出
-
-破坏性命令支持 `--dry-run` 来预览将要发生的操作：
+以下命令接受 `--dry-run`，并在 `data` 中用 `"dryRun": true` 报告将会发生什么：`repo up`、`repo down`、`repo delete`、`repo sync upload` 和 `repo sync download`。其他接受它的命令可在 `rdc <command> --help` 中查看。
 
 ```bash
 rdc repo delete mail@prod-1 --dry-run -o json
 ```
 
-```json
-{
-  "success": true,
-  "command": "repo delete",
-  "data": {
-    "dryRun": true,
-    "repository": "mail",
-    "machine": "prod-1",
-    "guid": "a1b2c3d4-..."
-  },
-  "errors": null,
-  "warnings": [],
-  "metrics": {
-    "duration_ms": 8
-  }
-}
-```
-
-支持 `--dry-run` 的命令：`repo up`、`repo down`、`repo delete`、`snapshot delete`、`sync upload`、`sync download`。
-
-## 解析示例
-
-### Shell (jq)
+## 解析信封
 
 ```bash
-status=$(rdc machine status prod-1 -o json | jq -r '.data.status')
+status=$(rdc machine status prod-1 -o json | jq -r '.data.name')
 ```
-
-### Python
 
 ```python
 import subprocess, json
 
-result = subprocess.run(
-    ["rdc", "machine", "query", "--name", "prod-1", "-o", "json"],
-    capture_output=True, text=True
-)
-envelope = json.loads(result.stdout)
-
-if envelope["success"]:
-    print(envelope["data"]["status"])
-else:
+out = subprocess.run(["rdc", "machine", "status", "prod-1", "-o", "json"],
+                     capture_output=True, text=True).stdout
+envelope = json.loads(out)
+if not envelope["success"]:
     error = envelope["errors"][0]
-    if error["retryable"]:
-        # retry logic
-        pass
-    else:
-        print(f"Error: {error['message']}")
-        print(f"Fix: {error['guidance']}")
+    print(error["message"], error["retryable"])
 ```
 
-### Node.js
+## 相关内容
 
-```javascript
-import { execFileSync } from 'child_process';
-
-const raw = execFileSync('rdc', ['machine', 'query', '--name', 'prod-1', '-o', 'json'], { encoding: 'utf-8' });
-const { success, data, errors } = JSON.parse(raw);
-
-if (!success) {
-  const { message, retryable, guidance } = errors[0];
-  throw new Error(`${message} (retryable: ${retryable}, fix: ${guidance})`);
-}
-```
+- [AI 代理安全](/zh/docs/ai-agents-safety)
+- [AGENTS.md 模板](/zh/docs/agents-md-template)
+- [MCP 服务器设置](/zh/docs/ai-agents-mcp)
+- [远程 MCP 服务器](/zh/docs/ai-agents-mcp-remote)

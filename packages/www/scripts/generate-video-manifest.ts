@@ -1,7 +1,14 @@
 #!/usr/bin/env -S npx tsx
 /**
  * Build packages/www/src/data/video-manifest.json from scratch by scanning
- * the local tutorial/solution video files on disk.
+ * the local tutorial video files on disk.
+ *
+ * SOLUTION VIDEOS ARE NOT SCANNED. They are no longer copied into public/: the
+ * growth pipeline's `--publish-www` uploads them straight from its originals
+ * (private/growth/video_pipeline/processing/<slug>/video/) and records each
+ * entry itself, so public/ holds no solution file to scan. The existing
+ * manifest's `solutions` map is carried over unchanged; to rebuild it, re-run
+ * the publish there.
  *
  * Two uses:
  *   1. One-time backfill (this migration): the 642 files were already synced
@@ -30,6 +37,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WK_MEDIA_ORIGIN } from '../../shared/src/config/well-known.generated.js';
 import {
+  loadManifest,
   type ManifestAsset,
   saveManifest,
   type VideoManifest,
@@ -38,7 +46,6 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WWW_PUBLIC = path.join(__dirname, '../public/assets');
 const TUTORIALS_DIR = path.join(WWW_PUBLIC, 'tutorials/video');
-const SOLUTIONS_DIR = path.join(WWW_PUBLIC, 'videos/solutions');
 
 function hashFile(filePath: string): { size: number; sha256: string } {
   const buf = readFileSync(filePath);
@@ -86,32 +93,13 @@ function scanTutorials(manifest: VideoManifest): { files: number } {
   return { files };
 }
 
-function scanSolutions(manifest: VideoManifest): { files: number } {
-  let files = 0;
-  if (!statOrNull(SOLUTIONS_DIR)) return { files };
-  for (const lang of listLangDirs(SOLUTIONS_DIR)) {
-    const langDir = path.join(SOLUTIONS_DIR, lang);
-    const entries = readdirSync(langDir);
-    const mp4s = entries.filter((f) => f.endsWith('.mp4') && !f.endsWith('.vertical.mp4'));
-    for (const mp4 of mp4s) {
-      const slug = mp4.slice(0, -'.mp4'.length);
-      const fields: [string, string][] = [
-        ['mp4', `${slug}.mp4`],
-        ['vertical', `${slug}.vertical.mp4`],
-        ['poster', `${slug}.poster.jpg`],
-      ];
-      manifest.solutions[slug] ??= {};
-      manifest.solutions[slug][lang] ??= {};
-      for (const [field, filename] of fields) {
-        const absPath = path.join(langDir, filename);
-        if (!statOrNull(absPath)) continue;
-        const bucketKey = `videos/solutions/${lang}/${filename}`;
-        manifest.solutions[slug][lang][field] = asset(bucketKey, absPath);
-        files++;
-      }
-    }
+/** The current manifest's solutions, or none when the manifest itself is missing or unreadable (the disaster-recovery case). */
+function existingSolutions(): VideoManifest['solutions'] {
+  try {
+    return loadManifest().solutions;
+  } catch {
+    return {};
   }
-  return { files };
 }
 
 function statOrNull(p: string) {
@@ -127,18 +115,18 @@ function main(): void {
     generatedAt: new Date().toISOString(),
     baseUrl: WK_MEDIA_ORIGIN,
     tutorials: {},
-    solutions: {},
+    // Carried over, not rebuilt: see the header (publish.py owns these entries).
+    solutions: existingSolutions(),
   };
 
   const t = scanTutorials(manifest);
-  const s = scanSolutions(manifest);
   saveManifest(manifest);
 
   const tutorialCount = Object.keys(manifest.tutorials).length;
   const solutionCount = Object.keys(manifest.solutions).length;
   console.log(
     `Wrote video-manifest.json: ${tutorialCount} tutorials (${t.files} files), ` +
-      `${solutionCount} solutions (${s.files} files)`
+      `${solutionCount} solutions (carried over from the existing manifest)`
   );
 }
 

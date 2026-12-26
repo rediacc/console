@@ -9,8 +9,8 @@ import {
   RENET_SETUP_TIMEOUT_MS,
 } from '../constants';
 import { InfrastructureManager } from '../utils/infrastructure/InfrastructureManager';
-import { ensureAccountToken } from '../utils/licence';
 import { ensureLandlockActiveOnAll } from '../utils/landlockBoot';
+import { ensureAccountToken } from '../utils/licence';
 import { log } from '../utils/log';
 import { getOpsManager } from '../utils/renet-functions/OpsManager';
 

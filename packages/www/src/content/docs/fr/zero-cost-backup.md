@@ -1,34 +1,29 @@
 ---
-title: "Environnements de développement similaires à la production en quelques minutes"
-description: "Réduisez la configuration de l'environnement de développement de quelques jours à quelques minutes grâce à la déduplication au niveau des blocs."
+title: "Des sauvegardes qui ne copient que ce qui a changé"
+description: "Sauvegardez chaque jour une grande base de données et ne stockez que les données modifiées depuis le dernier passage."
 category: Use Cases
 tags:
-  - forking
+  - backup
   - storage
-subcategory: development
+subcategory: resilience
 order: 7
 language: fr
-sourceHash: "a9c98112fe890a13"
-sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
+sourceHash: "c81d9aebd85c1470"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
-> **Réduisez la configuration de l'environnement de quelques jours à quelques minutes grâce à l'architecture de stockage avec déduplication intelligente.**
+> **Sauvegarder chaque jour, ne copier que ce qui a changé.**
 
-**Remarque :** Il s'agit d'un **exemple de cas d'utilisation** montrant comment Rediacc accélère le travail de développement. Nous sommes une startup sans clients payants pour l'instant ; traitez donc ceci comme un scénario pour lequel nous avons conçu le produit, et non comme une étude de cas aboutie.
+**Remarque :** Il s'agit d'un **exemple de cas d'utilisation** montrant comment Rediacc sauvegarde une grande base de données. Nous sommes une startup sans clients payants pour l'instant ; traitez donc ceci comme un scénario pour lequel nous avons conçu le produit, et non comme une étude de cas aboutie. Une telle taille exige une commande Enterprise qui l'autorise : sans elle, une application peut contenir jusqu'à 1 To.
 
 ## Le problème
 
-Mehmet gère le DevOps dans une entreprise de commerce électronique. Son équipe a besoin d'**environnements de type production** pour les tests, la préparation et le développement. Voici pourquoi :
+Mehmet gère le DevOps dans une entreprise de commerce électronique. L'équipe fait chaque jour une **copie complète** de sa base de données de 10 To.
 
 **Là où l'ancienne approche échoue :**
-* La configuration d'environnements de type production prend **heures ou jours** 
-* Les développeurs attendent le provisionnement de l'infrastructure pour terminer les tests 
-* Les incohérences de l'environnement entraînent des problèmes de « fonctionne sur ma machine »
-
-Les cycles de développement traînaient en longueur car la création d'un nouvel environnement prenait des jours. Ce goulot d'étranglement :
-
-* Ralentissement significatif de la **vitesse de développement** 
-* Création de dépendances et de temps d'attente dans le pipeline de développement
+* Chaque copie complète lit, envoie et stocke **à nouveau les 10 To**
+* Le stockage se remplit, alors que peu de choses changent d'un jour à l'autre
+* Une copie prend des heures et déborde sur les heures de travail
 
 ## Impact de la crise
 
@@ -44,26 +39,26 @@ Mehmet a découvert Rediacc. Avec cet outil :
 ![Diagramme de sauvegarde](/img/backup-optimization.svg)
 
 ### Technologie de sauvegarde intelligente 
-* **Des sauvegardes complètes semblent avoir été effectuées**, mais seules les **données modifiées** sont physiquement stockées 
+* Chaque sauvegarde se restaure comme une **sauvegarde complète**, mais seules les **données modifiées** sont physiquement stockées
 * Par exemple, s'il y a des **modifications quotidiennes moyennes de 100 Go** dans une base de données de 10 To, le système **enregistre uniquement ces 100 Go**. 
-* Les sauvegardes fonctionnent **de manière complète et transparente pendant la restauration**, même si elles sont stockées sous forme de fichier unique
+* Chaque instantané se **restaure directement**, sans chaîne d'incréments. Les secrets stockés dans Rediacc ne reviennent pas avec lui et sont redéfinis avec `rdc repo secret set`
 
 ### Avantages clés
 
 **1. Économies de coûts** 
-* Même avec **100 Go** de modifications quotidiennes dans une base de données de 10 To, le coût de stockage mensuel est limité à **~3 To** (c'était **~300 To** avec l'ancien système)
+* Avec **100 Go** de modifications par jour, un mois de sauvegardes quotidiennes ajoute **environ 3 To** aux 10 To de départ, au lieu de **300 To** de copies complètes quotidiennes
 
 **2. Compatible avec toutes les technologies**
-* Rediacc ne se limite pas à SQL Server. Il fonctionne de manière compatible avec **MySQL, PostgreSQL, MongoDB** et toutes les autres bases de données 
+* Rediacc sauvegarde le disque entier d'un dépôt ; il fonctionne donc avec toute base de données qui s'y exécute, par exemple **MySQL, PostgreSQL, MongoDB** ou SQL Server
 * Pas besoin de **savoir-faire séparé** pour différents systèmes
 
 **3. Cycles plus rapides, moins de matériel**
-* Le temps de sauvegarde est réduit de **heures à minutes** 
-* La charge sur les ressources disque et réseau diminue de 99,99 % (en fonction du taux de mise à jour du total des données entre les instantanés)
+* Les sauvegardes suivantes n'envoient que ce qui a changé et durent donc moins longtemps que la première
+* Dans cet exemple, chaque sauvegarde suivante copie **99 % de données en moins** qu'une copie complète (100 Go au lieu de 10 To)
 
 ## Résultat
 
 Avec Rediacc, l'équipe :
-* Réduction des coûts de stockage de **99,99 % (en fonction du taux de mise à jour du total des données entre les instantanés)** 
+* Occupe **environ 13 To** après un mois dans cet exemple, au lieu de 300 To
 * Processus de sauvegarde et de restauration standardisés 
 * A répondu à tous ses besoins avec **une solution unique** pour différents systèmes de bases de données

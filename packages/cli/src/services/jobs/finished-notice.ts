@@ -20,19 +20,23 @@
  */
 
 import { t } from '../../i18n/index.js';
+import { personIsHere } from '../../utils/person-here.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
+import { uncut } from '../core/closed-output.js';
 import { writeStderr } from '../core/request-context.js';
 import { formatAge } from './duration.js';
 import {
   abandonedLine,
-  liveStepRunnerDeps,
   runTicketSteps,
   type StepRunnerDeps,
+  type StepRunReport,
 } from './run-job.js';
+import { liveStepRunnerDeps } from './run-job-live.js';
 import { pendingStepNames } from './steps.js';
 import {
   type ExpiredReason,
   isTerminalTicketState,
+  mayRetrySteps,
   type Ticket,
   TicketStore,
 } from './ticket-store.js';
@@ -192,15 +196,24 @@ export async function checkPendingTickets(deps: NoticeDeps): Promise<void> {
   }
 }
 
+/** A finished ticket that owes something, or a start that never confirmed a job id. */
+function expiresByAge(ticket: Ticket): boolean {
+  if (ticket.jobId) return isTerminalTicketState(ticket.state);
+  return ticket.state === 'starting';
+}
+
 /**
- * Give up on finished tickets that owe something for over a week. No machine call, so it runs in
- * `pending-only` mode too. Never rejects.
+ * Give up on tickets nothing resolved in a week: finished ones that owe something, and starts
+ * that never confirmed a job id. No machine call, so it runs in `pending-only` mode too, which is
+ * the only mode a scripted (non-TTY, so JSON) run ever takes: a starting ticket whose machine
+ * could not be asked used to reach the age expiry only through the machine check, which such a
+ * run never makes, so it stayed in `rdc job list` for good. Never rejects.
  */
 function expireOldTickets(deps: Pick<NoticeDeps, 'store' | 'write' | 'now'>): void {
   try {
     const now = (deps.now ?? Date.now)();
     for (const ticket of deps.store.pending()) {
-      if (!(ticket.jobId && isTerminalTicketState(ticket.state))) continue;
+      if (!expiresByAge(ticket)) continue;
       if ((ageMs(ticket, now) ?? 0) >= TICKET_EXPIRE_AFTER_MS) expire(deps, ticket, 'age');
     }
   } catch {
@@ -303,6 +316,22 @@ function printPendingSteps(deps: Pick<NoticeDeps, 'store' | 'write'>): void {
   }
 }
 
+function sayWhatIsLeft(
+  deps: Pick<NoticeDeps, 'write'>,
+  ticket: Ticket,
+  report: StepRunReport
+): void {
+  if (ticket.open && report.open.length > 0) deps.write(pendingLine(ticket));
+  if (report.gated.length > 0) {
+    deps.write(
+      t('commands.job.steps.pendingForConfig', {
+        count: report.gated.length,
+        config: ticket.config ?? '-',
+      })
+    );
+  }
+}
+
 /**
  * Run the steps finished tickets owe, starting none after the budget. A step
  * already started runs to its end. Never rejects.
@@ -313,7 +342,9 @@ export async function runNoticeSteps(
 ): Promise<void> {
   try {
     const now = deps.now ?? Date.now;
-    const owing = finishedTickets(deps.store).filter((tk) => pendingStepNames(tk).length > 0);
+    const owing = finishedTickets(deps.store).filter(
+      (tk) => pendingStepNames(tk).length > 0 && mayRetrySteps(tk, now(), personIsHere())
+    );
     if (owing.length === 0) return;
     const deadline = now() + budgetMs;
     const stepDeps = deps.steps ?? (await liveStepRunnerDeps(deps.store));
@@ -323,16 +354,10 @@ export async function runNoticeSteps(
         ticket,
         { state: ticket.state, exitCode: ticket.exitCode, finishedAt: ticket.finishedAt },
         { ...stepDeps, now },
-        { deadline }
+        // Why a step stays open has been said in full once.
+        { deadline, brief: ticket.open !== undefined }
       );
-      if (report.gated.length > 0) {
-        deps.write(
-          t('commands.job.steps.pendingForConfig', {
-            count: report.gated.length,
-            config: ticket.config ?? '-',
-          })
-        );
-      }
+      sayWhatIsLeft(deps, ticket, report);
     }
   } catch {
     // swallowed on purpose
@@ -400,7 +425,8 @@ export async function finishNotice(
   await dropOrphanedTickets(current.deps);
   expireOldTickets(current.deps);
   if (current.deps.interactive ?? Boolean(process.stderr.isTTY)) {
-    await runNoticeSteps(current.deps);
+    // The steps belong to an earlier change, so a reading command they ride on does not cut them.
+    await uncut(() => runNoticeSteps(current.deps));
   }
   printFinishedNotices(current.deps);
 }

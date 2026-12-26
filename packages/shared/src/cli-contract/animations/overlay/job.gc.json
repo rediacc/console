@@ -1,0 +1,78 @@
+{
+  "command": "job gc",
+  "family": "destructive",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.job-gc.steps.connect.title",
+      "detailKey": "console.animations.cmd.job-gc.steps.connect.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "confirm",
+      "titleKey": "console.animations.cmd.job-gc.steps.confirm.title",
+      "detailKey": "console.animations.cmd.job-gc.steps.confirm.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "collect-jobs",
+      "titleKey": "console.animations.cmd.job-gc.steps.collect-jobs.title",
+      "detailKey": "console.animations.cmd.job-gc.steps.collect-jobs.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "report-removed",
+      "titleKey": "console.animations.cmd.job-gc.steps.report-removed.title",
+      "detailKey": "console.animations.cmd.job-gc.steps.report-removed.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "machine",
+      "required": true
+    },
+    "olderThan": {
+      "from": "args",
+      "path": "older-than"
+    },
+    "removed": {
+      "from": "output",
+      "path": "removed"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.job-gc.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.job-gc.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.cmd.job-gc.end.cancelled",
+      "leftBehind": "none"
+    }
+  },
+  "backendGaps": [
+    "No step events: collection is one renet job gc call that returns the removed ids at the end.",
+    "No progress events while jobs are removed; running jobs are skipped by renet and not reported."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/job.ts:572",
+      "packages/cli/src/commands/job.ts:578",
+      "packages/cli/src/commands/job.ts:587",
+      "packages/cli/src/services/executor/job-remote.ts:225"
+    ]
+  }
+}

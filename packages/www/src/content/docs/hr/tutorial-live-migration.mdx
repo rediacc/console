@@ -1,0 +1,65 @@
+---
+title: "Migracija uživo"
+description: "Premjestite pokrenuti repozitorij, uključujući spremnike i bazu podataka, na drugi stroj jednom naredbom i uz kratak zastoj."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: hr
+sourceHash: "02d49a06a05cba6a"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vodič: migracija uživo](/assets/tutorials/tutorial-live-migration.cast)
+
+# Migracija uživo
+
+> Zastavica `--checkpoint` u ovoj se verziji ne prihvaća. Aplikacija se pokreće sa svojeg diska. Snimka prikazuje raniju verziju i kaže da se premješta i memorija: sada se aplikacija na novom stroju pokreće iznova, a njezina se memorija ne premješta.
+
+Poslužitelji se mijenjaju: hardver stari, mijenjaju se pružatelji usluga i regije. `rdc repo migrate` jednom naredbom premješta repozitorij na drugi stroj. Demo aplikacija `pulse` drži brojač u RAM-u i zapisuje njegove otkucaje u bazu podataka.
+
+## Kako se seli
+
+![Dvije faze, minimalan zastoj](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+Prva kopija izrađuje se dok aplikacija radi. Zatim se aplikacija zaustavlja, prenose se promjene nastale u međuvremenu i aplikacija se pokreće na novom stroju. Zastoj čine zaustavljanje aplikacije, to posljednje kopiranje i pokretanje na novom stroju, obično od nekoliko sekundi do nekoliko minuta. Prva kopija nije njegov dio.
+
+## 1. korak: brojač u RAM-u
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
+
+<TutorialStep number={1} />
+
+Na snimci brojač raste do 5, jedan otkucaj svakih pet sekundi. Postoji samo u memoriji procesa: kad se proces ponovno pokrene, kreće od jedan.
+
+## 2. korak: migracija
+{/* proof: move-cutover, move-start */}
+
+<TutorialStep number={2} />
+
+Ispis prikazuje prvu kopiju od 2 GB dok izvor ostaje dostupan, a zatim zastoj: aplikacija se zaustavlja, prenose se promjene nastale u međuvremenu i aplikacija se pokreće na novom stroju. Redak `Downtime` na kraju mjeri vrijeme dok se ne prenesu posljednji podaci, a ne dok aplikacija ponovno ne proradi.
+
+## 3. korak: provjera na novom stroju
+
+<TutorialStep number={3} />
+
+Na odredištu je `pulse` montiran, Docker radi, spremnici su pokrenuti.
+
+## 4. korak: izvor je zaustavljen
+
+<TutorialStep number={4} />
+
+Na izvoru više ništa ne radi: nije montiran, Docker ne radi, nula spremnika. Redak koji je ostao, s GUID-om umjesto imena, nije aplikacija. To je osnova za sljedeći [prijenos razlika](/hr/docs/tutorial-delta-transfer), pa je kasniji push natrag jeftin.
+
+## 5. korak: aplikacija na novom stroju
+{/* proof: memory-counter, heartbeat-beat */}
+
+<TutorialStep number={5} />
+
+Na snimci brojač nastavlja od 17 jer je ta verzija premjestila i memoriju. Sada se aplikacija pokreće sa svojeg diska: brojač opet kreće od jedan, a baza podataka ima svaki otkucaj od prije preseljenja.
+
+---
+
+Dalje: [Prijenos razlika](/hr/docs/tutorial-delta-transfer).

@@ -8,13 +8,13 @@ tags:
 subcategory: scaling
 order: 1
 language: es
-sourceHash: "3b4e598914ece1c4"
-sourceCommit: "8b37b0a2c25c0ba7e5a8a63c8d3ed0da48b78a10"
+sourceHash: "ba3896538af7b133"
+sourceCommit: "d827daeabdb59af00e59890ab4f49b5136912f6d"
 ---
 
 > **¿Es rígida su arquitectura en la nube? Construya con flexibilidad ilimitada.**
 
-**Nota:** Este es un **ejemplo de caso de uso** que demuestra cómo Rediacc puede resolver este problema. Como startup, estos escenarios representan aplicaciones potenciales en lugar de estudios de casos completos.
+**Nota:** Este es un **ejemplo de caso de uso** que demuestra cómo Rediacc puede resolver este problema. Rediacc es una startup, y estos escenarios son aplicaciones potenciales, no estudios de casos completos.
 
 **Escenario de crisis:** Los tiempos de entrenamiento de IA **se extendieron 2 o 3 veces**, lo que provocó retrasos en el proyecto. Los ingenieros experimentaron una pérdida significativa de productividad mientras esperaban recursos, lo que amenazó la ventaja competitiva de la empresa.
 
@@ -42,26 +42,25 @@ El ingeniero de sistemas Yüksel desarrolla **un modelo híbrido** con Rediacc:
 
 ### 1. **Migración instantánea a la nube** 
 * Durante el horario de oficina, los servicios locales se clonan en la nube **con todos los datos y configuraciones** 
-* Se sincronizan 100 TB de datos en 9 minutos transfiriendo **sólo las partes cambiadas** gracias a Rediacc
 
 ### 2. **Escalado dinámico** 
 * Se alquilan servidores en el entorno de la nube **tanto como sea necesario para la capacitación en IA** 
-* La potencia de procesamiento se puede **aumentar 10 veces** según la demanda
+* La capacidad de cálculo crece con el número de servidores alquilados
 
 ### 3. **Sincronización nocturna** 
-* Al final de la jornada laboral, **todos los cambios en la nube** se **extraen automáticamente** al entorno local 
+* Al final de la jornada laboral, el equipo **trae la copia de la nube** de vuelta al entorno local
 *Los ingenieros que trabajan de noche continúan sus operaciones con **datos actualizados**
 
 ## Resultado
 
 **Ventaja de costos:** 
-* Al **alquilar recursos de la nube por horas**, el costo mensual se redujo en un **60 %** 
+* Los servidores en la nube se alquilan **por horas**, solo mientras hacen falta
 * Se eliminó la necesidad de actualizar los servidores locales **
 
 **Aumento de rendimiento:** 
-* Los tiempos de entrenamiento de IA se redujeron de **8 horas a 1,5 horas** 
-* La productividad de los ingenieros aumentó un **40%**
+* El entrenamiento se ejecuta en servidores alquilados y ya no espera a los locales
+* Los ingenieros ya no esperan un servidor libre en horario de oficina
 
 **Trabajo flexible:** 
-* **La coherencia de los datos** entre los entornos locales y de nube se garantizó sin problemas 
-* Los equipos del turno de noche **tuvieron acceso instantáneo a datos actualizados**
+* La copia traída sustituye a la local, así que se trabaja **en un solo lado a la vez**
+* El turno de noche trabaja con **el estado de la última transferencia**

@@ -40,11 +40,15 @@ vi.mock('../../services/executor/executor-factory.js', () => ({
 }));
 vi.mock('../../services/executor/local-executor.js', () => ({ parseCapturedJson: JSON.parse }));
 vi.mock('../../utils/command-policy.js', () => ({
-  assertCommandPolicy: vi.fn().mockResolvedValue(undefined),
+  enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: { DATASTORE_DELETE: 'datastore delete' },
 }));
 vi.mock('../_validate.js', () => ({ assertMachineExists: vi.fn() }));
-vi.mock('../../utils/prompt.js', () => ({ askConfirm: vi.fn().mockResolvedValue(true) }));
+vi.mock('../../utils/prompt.js', () => ({
+  askConfirm: vi.fn().mockResolvedValue(true),
+  askInPerson: vi.fn().mockResolvedValue(true),
+}));
+vi.mock('../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => false }));
 vi.mock('../../services/core/output.js', () => ({
   outputService: { info: vi.fn(), success: vi.fn(), warn: vi.fn(), print: vi.fn() },
 }));
@@ -71,7 +75,10 @@ async function runDelete(...extra: string[]): Promise<void> {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  m.getDatastore.mockResolvedValue({ name: 'tier1' });
+  m.getDatastore.mockResolvedValue({
+    name: 'tier1',
+    backend: { kind: 'rbd', pool: 'p', image: 'i' },
+  });
   m.listDatastoreState.mockResolvedValue({});
   m.reposInDatastore.mockResolvedValue([]);
   m.childDatastores.mockResolvedValue([]);
@@ -95,8 +102,13 @@ describe('datastore delete references', () => {
     expect(m.forgetDatastore).not.toHaveBeenCalled();
   });
 
-  it('deletes the record when there are no children', async () => {
-    await runDelete();
+  it('--forget-record does not cover children, and forgets the record when there are none', async () => {
+    m.childDatastores.mockResolvedValue(['fork-a']);
+    const err = (await runDelete('--forget-record').catch((e: unknown) => e)) as CliExitError;
+    expect(err.exitCode).toBe(12);
+    expect(m.forgetDatastore).not.toHaveBeenCalled();
+    m.childDatastores.mockResolvedValue([]);
+    await runDelete('--forget-record');
     expect(m.forgetDatastore).toHaveBeenCalledWith('tier1');
   });
 });

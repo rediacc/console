@@ -1,0 +1,58 @@
+---
+title: "Upravljanje shrambe"
+description: "Povečujte repozitorije med delovanjem brez nedelovanja, s trim vrnite izbrisani prostor in obe opravili prepustite samodejnemu pravilu."
+category: "Tutorials"
+tags:
+  - storage
+  - operations
+subcategory: advanced
+order: 18
+language: sl
+sourceHash: "42985e69ebcc6bfe"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vadnica: upravljanje shrambe](/assets/tutorials/tutorial-storage-management.cast)
+
+# Upravljanje shrambe
+
+Naj vam nikoli več ne zmanjka prostora na disku. Povečajte poln repozitorij, medtem ko njegovi vsebniki tečejo, izbrisane bloke vrnite v bazen in nato stroj naučite, da oboje počne samodejno.
+
+## En bazen, rastoči repozitoriji
+
+![En bazen, rastoči repozitoriji](/img/tutorials/tutorial-storage-management/slide-1.svg)
+
+Vsak repozitorij je datoteka v enem skupnem bazenu shrambe podatkov. Repozitoriji rastejo med delovanjem; brisanje podatkov v repozitoriju samo po sebi ne sprosti ničesar. Šele **trim** vrne bloke v bazen.
+
+## Povečanje med delovanjem, brez nedelovanja
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Sproščanje prostora s trim
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+## Prepustite samodejnemu delovanju
+
+<TutorialStep number={6} />
+
+<TutorialStep number={7} />
+
+Stroj zdaj repozitorij poveča, ko preseže prag (do zgornje meje, ki ste jo izrecno določili), in po urniku izvaja trim. Za to skrbi časovnik storage-maintain, lastnega opravila cron ne potrebujete.
+
+## Pregled stanja
+
+<TutorialStep number={8} />
+
+Poraba po repozitorijih, stanje bazena in koliko vam prihranijo podatki, ki si jih delijo forki, z enim ukazom.
+
+## Končali ste
+
+Osemnajst vadnic: namestite, povežite, uvedite, urejajte od koder koli, brez strahu delajte forke, varno hranite skrivnosti, zares varnostno kopirajte, pojdite v živo, spremljajte, upravljajte različice, selite, sinhronizirajte in nikoli ne ostanite brez prostora. Vaši strežniki so spet vaši.

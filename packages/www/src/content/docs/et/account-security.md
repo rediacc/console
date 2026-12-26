@@ -1,6 +1,6 @@
 ---
 title: Konto turvalisus ja API ülevaade
-description: Autentimine, API-tokenid, seansihaldus ja õiguste mudel.
+description: Sisselogimisviisid, API tokenid, seansid, õiguste mudel ja CLI autentimine.
 category: Guides
 tags:
   - account
@@ -8,115 +8,88 @@ tags:
 subcategory: account
 order: 13
 language: et
-sourceHash: "55c979711279a92e"
-sourceCommit: "b39f3ac8c45abda7c2352e34ec9c3305eda9e946"
+sourceHash: "a28aac8898e51ee2"
+sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
-### Autentimine
+# Konto turvalisus ja API
 
-Rediacc toetab mitut autentimismeetodit:
+Rediacc autentib portaalis inimesi, skripte ja agente API tokenite kaudu ning CLI-d seadmekoodi voo kaudu. Kolm õigustekihti otsustavad, mida igaüks teha tohib.
+
+## Sisselogimisviisid
 
 ![Autentimise voog](/img/account-auth-flow.svg)
 
-- **Parool**: Traditsiooniline e-posti ja parooliga sisselogimine
-- **Magic Link**: Paroolivaba sisselogimine e-posti lingi kaudu (15-minutine kehtivus)
-- **Kahefaktoriline autentimine (2FA)**: TOTP-põhine varuoodidega
+- **Parool.** E-post ja parool.
+- **Võlulink.** Paroolivaba link e-postiga, kehtib 15 minutit.
+- **Kaheastmeline autentimine.** Autentimisrakendus (TOTP) koos varukoodidega. Kui kaheastmeline autentimine on sees, vajab sisselogimine parooli või võlulinki ja 6-kohalist koodi.
+- **Lingitud kontod.** Lehel **Seaded** lingitud Google'i, GitHubi, Microsofti või GitLabi konto võimaldab sisse logida ilma paroolita. Nii alanud seanss peab enne mandaatide muutmist tõendama kohalikku tegurit, näiteks autentimisrakenduse koodi. Vaata [Ühekordne sisselogimine ja lingitud kontod](/et/docs/single-sign-on).
 
-Kui 2FA on lubatud, nõuab sisselogimine nii teie parooli (või magic linki) kui ka 6-kohaline TOTP-koodi.
+Halda profiili, parooli ja kaheastmelist autentimist lehel [Tegevus, seansid ja seaded](/et/docs/account-security-activity).
 
-### API-tokenid
+Kui 2FA seadistus on varukoodid kuvanud, märgib nupp `Olen oma koodid salvestanud`, et need on talletatud. Konto seadetes olev nupp **Kinnita varukoodid** teeb sama ka hiljem. Koodide uuesti loomine tühistab kinnituse ning turvakontrollnimekirja rida Varukoodid on salvestatud järgib seda. Organisatsiooni omanikud ja adminid näevad liikmete kaheastmelise autentimise olekut lehel [Organisatsiooni turvalisus](/et/docs/organization-security).
 
-API-tokenid autendivad masinatevahelisi toiminguid (CLI litsentsi aktiveerimine, olekukontrollid).
+## API tokenid
 
-![API-tokeni elutsükkel](/img/account-api-token-lifecycle.svg)
+API tokenid autentivad masinatevahelisi toiminguid, näiteks litsentsi aktiveerimist ja olekukontrolle.
 
-**Ulatused:**
-- `license:read` - Tellimuse ja litsentsi oleku pärimine
-- `license:activate` - Masinate aktiveerimine ja repo-litsentside väljastamine
-- `subscription:read` - Tellimuse üksikasjade lugemine
+![API tokeni elutsükkel](/img/account-api-token-lifecycle.svg)
 
-**Turvafunktsioonid:**
-- IP-sidumine: token kehtib ainult oma esimese päringu IP-aadressilt; uue aadressi jaoks on vaja TOTP-kontrolli või uut sisselogimist (vt allpool)
-- Meeskonna piirang: tokeneid saab piirata konkreetse meeskonnaga
-- Automaatne tühistamine: tokenid tühistatakse, kui looja eemaldatakse organisatsioonist
+1. Ava portaalis **Märgid** ja vali **+ Loo token**.
+2. Vali ulatused ja soovi korral meeskond.
+3. Kopeeri token. Väärtus näidatakse üks kord.
 
-Tokeni loomine:
-```bash
-# Portaali kaudu: API Tokens > Create
-# Tokeni väärtus kuvatakse üks kord - salvestage see turvaliselt
-```
+Token on seotud oma esimese päringu IP-aadressiga, seda saab piirata ühe meeskonnaga ja see tühistatakse, kui selle looja organisatsioonist lahkub.
 
-#### Kui IP-aadress muutub
+### Kui IP-aadress muutub
 
-Ühe IP-aadressiga seotud token lükatakse igalt teiselt aadressilt tagasi, näiteks kui internetiteenuse pakkuja annab uue aadressi. CLI tõstab tokeni ise ümber:
+Token lükatakse tagasi igalt aadressilt peale oma, näiteks kui internetiteenuse pakkuja annab uue.
 
-- **Interaktiivne terminal, 2FA sees**: CLI küsib autentimisrakenduse 6-kohalist koodi, tõstab tokeni uuele aadressile ja käivitab käsu uuesti. Varukoodid tõstmiseks ei sobi.
-- **Skriptid ja CI (terminalita)**: käsk ebaõnnestub ja nimetab mõlemad lahendused: käivita üks kord interaktiivses terminalis mis tahes `rdc` käsk (näiteks `rdc subscription status`) ja sisesta kood või käivita `rdc subscription login`.
-- **2FA väljas**: tokenit ei saa tõsta. `rdc subscription login` väljastab uue ja kui 2FA on sees, piisab järgmisel tõstmisel koodist.
-- **Valed koodid**: 5 valet koodi 15 minuti jooksul lukustavad tõstmise, esmalt 5 minutiks ja seejärel iga kord kaks korda kauemaks, kuni 1 tunnini. Pärast 4 lukustust on tõstmine selle tokeni jaoks keelatud kuni järgmise `rdc subscription login` käivitamiseni.
-- **Executori tokeneid**, mille IP-sidumine on `unbound` või `cloudflare`, see ei puuduta.
+- **Interaktiivne terminal, kaheastmeline autentimine sees.** CLI küsib 6-kohalist koodi, viib tokeni uuele aadressile ja kordab käsku. Varukoode viimiseks ei aktsepteerita.
+- **Skriptid ja CI.** Käsk ebaõnnestub ja nimetab kaks parandust: käivita interaktiivses terminalis mis tahes `rdc` käsk üks kord, näiteks `rdc auth status`, ja sisesta kood, või käivita `rdc auth login`.
+- **Kaheastmeline autentimine väljas.** Tokenit ei saa viia. `rdc auth login` annab uue.
+- **Valed koodid.** 5 valet koodi 15 minuti jooksul lukustavad viimise, esmalt 5 minutiks ja seejärel iga kord kaks korda pikemaks, kuni 1 tunnini. Pärast 4 lukustust ei saa tokenit viia enne järgmist `rdc auth login`.
 
-Iga tõstmine on näha portaali tegevuslogis koos vana ja uue aadressiga.
+Iga viimine ilmub portaali tegevuslogis vana ja uue aadressiga.
 
-### Seadme koodivogu
-
-CLI saab peata masinatel autentida seadme koodivogu abil:
-
-![Seadme koodivogu](/img/account-device-code-flow.svg)
+## CLI sisselogimine
 
 ```bash
-rdc subscription login
-# Kuvatakse: Enter code XXXX-XXXX-XX at https://www.rediacc.com/account/authorize
-# Pärast kinnitamist saab CLI mandaadid automaatselt
+rdc auth login
 ```
 
-[Konfiguratsioonihoidla](/et/docs/config-storage) sidumine konfiguratsiooniga kasutab eraldi päringut, mis samuti käib läbi kontoserveri. See on seotud kontoga, millega CLI on sisse logitud, link hoiab oma saladusi `#` järel, et need serverilogidesse ei jõuaks, ja kasutaja sisestab kinnituslehel terminalist sidumiskoodi. Päring aegub 10 minuti pärast.
+Käsk prindib koodi ja aadressi, näiteks `/account/authorize`. Koodi kinnitamine brauseris lõpetab sisselogimise, mis töötab ka peata masinatel. Automatiseerimiseks anna token käsuga `rdc auth login --token -` või sea `REDIACC_TOKEN`.
 
-### Konfiguratsioonihoidla
+[Konfiguratsioonisalv](/et/docs/config-storage) kasutab eraldi kinnitust, mis on seotud sisselogitud kontoga ja aegub 10 minuti pärast. [Turvamudel](/et/docs/security-model) selgitab, kes mida näha saab.
 
-Krüpteeritud serveripoolse sünkroonimisega konfiguratsiooni jaoks vaadake täielikku juhendit jaotisest [Konfiguratsioonihoidla](/et/docs/config-storage). Konfiguratsioonihoidla kasutab:
-- Nullteadmiste krüpteerimist (server ei näe kunagi lihtteksti)
-- Passkey-põhist võtme tuletamist (WebAuthn + PRF)
-- Päringupõhiselt pöörlevaid tokeneid
+## Seansid
 
-### Seansi turvalisus
+| Seanss | Eluiga | Uuendamine |
+|---|---|---|
+| Ligipääs | 15 minutit | Automaatne värskendusseansi kaudu |
+| Värskendus | 7 päeva | Roteeritakse igal kasutamisel |
+| Kõrgendatud | 10 minutit | Vajab uuesti autentimist |
 
-| Tokeni tüüp | Kehtivus | Salvestus | Värskendamine |
-|-------------|----------|-----------|---------------|
-| Juurdepääsutoken (JWT) | 15 minutit | HttpOnly küpsis | Automaatne värskendustoken kaudu |
-| Värskendustoken | 7 päeva | HttpOnly küpsis | Pöördutakse igal kasutamisel |
-| Kõrgendatud seanss | 10 minutit | Serveripoolne | Käivitatakse taasautentimisega |
+Kõrgendatud seansid kaitsevad tundlikke toiminguid: parooli ja e-posti muutmist, kaheastmelise autentimise seadistust, omandi üleandmist ja hävitavaid administraatoritoiminguid.
 
-Kõrgendatud seansid on vajalikud tundlike toimingute jaoks: parooli muutmine, e-posti muutmine, 2FA seadistamine, omandiõiguse üleandmine ja hävitavad adminitoimingud.
+## Õiguste kihid
 
-### Lubade mudel
+![Õiguste voog](/img/account-permission-flow.svg)
 
-Rediacc kasutab kolme sõltumatut lubade kihti:
+1. **Süsteemirollid.** Ligipääs süsteemi haldamisele.
+2. **Organisatsiooni roll.** Omanik, administraator või liige.
+3. **Meeskonna roll.** Meeskonna administraator või liige. Organisatsiooni omanikud ja administraatorid jätavad meeskonnakontrollid vahele.
 
-![Lubade voog](/img/account-permission-flow.svg)
+Meeskonna ressursile esitatud päring peab läbima iga kehtiva kihi.
 
-**Kiht 1: Süstemiroll** - Määrab juurdepääsu süsteemiadministreerimise lõpp-punktidele.
+## AI agendid
 
-**Kiht 2: Organisatsiooni roll** - Kontrollib, mida kasutaja saab oma organisatsioonis teha (omanik, admin, liige).
+`rdc` liigitab iga väljakutse keskkonnasignaalide ja protsessipõlvnemise põhjal inimeseks või agendiks. Agendid saavad vähendatud õiguste hulga ja iga otsus kirjutatakse CLI kohalikku auditilogisse, mis on fail masinas, kus `rdc` töötab. Kontrolli logi käsuga `rdc config audit verify`. Täielik maatriks on lehel [AI agendi ohutus ja turvamehhanismid](/et/docs/ai-agents-safety).
 
-**Kiht 3: Meeskonna roll** - Piirab juurdepääsu konkreetsetele meeskonna ressurssidele (team_admin, member). Organisatsiooni omanikud ja adminid mööduvad meeskonna rollikontrollidest.
+## Seotud
 
-Iga API-päring läbib järjestikku kõik kohaldatavad kihid. Meeskonnale piiratud lõpp-punkti päring peab täitma seansi autentimise, org-liikmesuse ja meeskonnale juurdepääsu tingimused.
-
-### Uuenduskanalid
-
-CLI toetab kahte väljalaskekanali:
-- **edge** (vaikimisi): Pidevalt juurutatud tootmine, uuendatakse igal ühendamisel peaharusse
-- **stable**: Tõstetud edge'ist pärast 7-päevast leotust; valige see konservatiivse uuenduskaadentsi jaoks
-
-```bash
-rdc update --channel stable    # Lülitu stable-kanalile
-rdc update --channel edge      # Lülitu tagasi edge-kanalile
-rdc update --status            # Kuva praegune kanal
-```
-
-### CLI turvahoiak AI-agentide jaoks
-
-Koodiagendid, kes käivitavad `rdc`, on tõeline ohupind, seega käsitleme neid eraldi põhimõttena. Iga `rdc` käivitamine klassifitseeritakse käivitamisel **inimeseks** või **agendiks** keskkonnasignaalide põhjal (CLAUDECODE, GEMINI_CLI, COPILOT_CLI, CURSOR_TRACE_ID, REDIACC_AGENT) koos Linuxi `/proc` esivanemate läbimisega. Tuvastamine on parimate jõupingutuste põhine. Sihikindel ümbris saab keskkonna muutujaid võltsida, mis on põhjus, miks esivanem on oluline. Agendid saavad vähendatud lubade komplekti: tundlikud konfiguratsioonide muutmised nõuavad teadmiseväravat (`--current <vana>`), interaktiivne redaktor keeldutakse ilma esivanemate kontrollitud `REDIACC_ALLOW_CONFIG_EDIT` alistamiseta, ja `--reveal` mis tahes kuvamiskäsul on blokeeritud. Iga otsus (lubamine, keeldumine või `--reveal` andmine) kirjutab ühe räsiaheldatud JSONL-rea faili `~/.config/rediacc/audit.log.jsonl`. Käivitage `rdc config audit verify`, et kontrollida ahela terviklust.
-
-Vaadake AI-agentide täielikku maatriksit jaotisest [AI-agendi turvalisus ja kaitsemehhanismid](/et/docs/ai-agents-safety), sealhulgas teadmisevärava töönäidiseid ja ulatuse alistamise mehhanisme.
+- [Kontohaldus](/et/docs/account-management)
+- [Tegevus, seansid ja seaded](/et/docs/account-security-activity)
+- [Ühekordne sisselogimine ja lingitud kontod](/et/docs/single-sign-on)
+- [Turvamudel](/et/docs/security-model)
+- [Väljalaskekanalid](/et/docs/release-channels)

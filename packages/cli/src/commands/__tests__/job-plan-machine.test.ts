@@ -48,6 +48,10 @@ vi.mock('../../services/core/request-context.js', async (orig) => ({
   writeStdout: vi.fn(),
   writeStderr: vi.fn(),
 }));
+const contactMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock('../../services/account/license-contact.js', () => ({
+  confirmLicenseContact: contactMock,
+}));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
     // m1 is registered with a datastore for every test in this file: machine health reads it into the list-all args
@@ -82,7 +86,7 @@ vi.mock('../../services/tofu/provider-resolver.js', () => ({
 }));
 vi.mock('../../services/tofu/tf-generator.js', () => ({ generateTfJson: () => ({}) }));
 vi.mock('../../services/renet/machine-bootstrap.js', () => ({
-  scanHostKeys: () => '',
+  scanHostKeys: () => Promise.reject(new Error('host-key scan is not exercised here')),
   waitForSSH: async () => undefined,
 }));
 vi.mock('../../services/renet/renet-execution.js', () => ({
@@ -379,7 +383,7 @@ describe('machine provision', () => {
     await provision('--base-domain', 'example.com');
 
     expect(executed).toHaveLength(1);
-    expect(stepNames(executed[0])).toEqual(['setMachineInfra', 'pushProvisionedInfra']);
+    expect(stepNames(executed[0])).toEqual(['setMachineInfra-guarded', 'pushProvisionedInfra']);
     const infra = JSON.parse(String(executed[0].jobSteps?.[0].params.infra));
     expect(infra).toMatchObject({ baseDomain: 'example.com', publicIPv4: '203.0.113.7' });
   });

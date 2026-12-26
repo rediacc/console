@@ -10,7 +10,7 @@ THE PROOF, in order (every step fail-safe to `pointer_bump_only=false`), carried
   2. The baseline must carry a successful "CI Complete" check run.
   3. The NET diff baseline..HEAD must be gitlink-only (review records again admitted). For each net gitlink move each move old->new must be tree-identical (commit tree SHAs equal => byte-identical content) AND new must be an ancestor of the submodule's main (compare NEW...main => main is 'ahead' of or 'identical' to NEW).
 
-REVIEW RECORDS ARE ADMITTED beside gitlinks, in the walk and in the net diff. `/pr-merge` commits the pointer bump and then that commit's review record (`agent/reviews/<branch>/<sha>.md`, `clean.jsonl`) on top; before this, the review commit was the first non-pointer commit, became the baseline, and every merge ran the full CI (run 39381207152). Review records are not product content and the quality job still runs and reads them. Anything else (another path, `agent/reviewsX/`, a mode change, a symlink, a rename) still means `pointer_bump_only=false`.
+REVIEW RECORDS ARE ADMITTED beside gitlinks, in the walk and in the net diff. `/r-land` commits the pointer bump and then that commit's review record (`agent/reviews/<branch>/<sha>.md`, `clean.jsonl`) on top; before this, the review commit was the first non-pointer commit, became the baseline, and every merge ran the full CI (run 39381207152). Review records are not product content and the quality job still runs and reads them. Anything else (another path, `agent/reviewsX/`, a mode change, a symlink, a rename) still means `pointer_bump_only=false`.
 
 ENVIRONMENT: `GITHUB_EVENT_NAME` (only `pull_request` can fast-path), `GITHUB_REPOSITORY` (the console slug, for the check-runs lookup), `CHECKS_TOKEN` (plain GITHUB_TOKEN; checks:read on console), `GITHUB_PAT` (app token; contents:read on the submodule repos), `GITHUB_STEP_SUMMARY` (optional; receives the proof line). Every `gh` call exports the token it uses as `GH_TOKEN`.
 
@@ -18,7 +18,7 @@ LIVE. `rediacc_ci.ci.initialize` calls `main` in process (its step 4), and `init
 
 NOT A REGISTERED GATE. It carries no `---- gate ----` header (checked with `scripts/lib/gate-header.ts`'s own OPEN pattern, not by eye), so nothing in `scripts/ci-runner` selects it; it is a workflow STEP that writes two outputs. This port carries no header either, for the same reason.
 
-Ledger: `.ci/shadow/w7p6-detect-pointer-bump.observations.jsonl` (`npx tsx scripts/lib/shadow-gate.ts --pair w7p6-detect-pointer-bump --assert --k 5`).
+Ledger: the ledger (deleted in commit:936280cd35).
 
 -----------------------------------------------------------------------------
 `git`, `gh`, `jq` AND `sed` ARE CALLED, NOT REIMPLEMENTED
@@ -118,6 +118,7 @@ import sys
 
 from rediacc_ci import log
 from rediacc_ci.core import common, gh_retry
+from rediacc_ci.dev import git_bounded
 
 # `WALK_CAP=5` (twin :44). The deepen asks for WALK_CAP + 1 because the walk
 # needs each commit's PARENT as well as the commit.
@@ -211,11 +212,11 @@ def git(args: list[str], *, quiet_stderr: bool = False) -> tuple[int, str]:
     stderr is INHERITED unless the caller asked for `2>/dev/null`, because the twin lets git explain itself on every call that is not explicitly silenced.
     """
     _flush()
-    proc = subprocess.run(
+    proc = git_bounded.run(
         ["git", *args],
+        timeout=git_bounded.bound_for(args),
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL if quiet_stderr else None,
-        check=False,
     )
     return proc.returncode, proc.stdout.decode("utf-8", "surrogateescape").rstrip("\n")
 
@@ -238,7 +239,7 @@ def gh_api(args: list[str], token: str) -> tuple[int, str]:
 def is_review_record_line(line: str) -> bool:
     """A `diff-tree -r --raw` line that adds, edits or deletes a regular file under `agent/reviews/`.
 
-    DELIBERATE EXTENSION OF THE TWIN. `/pr-merge` commits the pointer bump and then the per-commit review record of that commit (`agent/reviews/<branch>/<sha>.md`, `clean.jsonl`) on top, so without this the review commit becomes the baseline and the fast path can never fire (Console CI run 39381207152 ran in full). Review records are bookkeeping, not product content, and the quality job still runs under the fast path and reads them.
+    DELIBERATE EXTENSION OF THE TWIN. `/r-land` commits the pointer bump and then the per-commit review record of that commit (`agent/reviews/<branch>/<sha>.md`, `clean.jsonl`) on top, so without this the review commit becomes the baseline and the fast path can never fire (Console CI run 39381207152 ran in full). Review records are bookkeeping, not product content, and the quality job still runs under the fast path and reads them.
 
     Fail-closed: the path must start with `agent/reviews/` exactly (`agent/reviewsX/` and `agent/plans/` do not), the line must have exactly one tab (so a rename or copy with two paths is refused), and both modes must be a regular file or absent (`100644`, `100755`, `000000`), so a symlink, gitlink or tree is refused.
     """

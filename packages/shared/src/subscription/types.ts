@@ -5,6 +5,8 @@
  * Used by account-server, renet, and CLI.
  */
 
+import type { ForensicsClaim } from '../forensics/claim.js';
+
 /**
  * Subscription plan codes.
  */
@@ -19,24 +21,20 @@ export type SubscriptionStatus = 'ACTIVE' | 'INACTIVE' | 'EXPIRED' | 'SUSPENDED'
  * Feature availability flags per subscription plan.
  */
 export interface FeatureFlags {
-  /** Custom permission groups */
-  permissionGroups: boolean;
-  /** Ceph distributed storage */
-  ceph: boolean;
-  /** Queue priority management */
-  queuePriority: boolean;
-  /** Advanced analytics dashboard */
-  advancedAnalytics: boolean;
-  /** Priority support access */
-  prioritySupport: boolean;
-  /** Audit logging */
-  auditLog: boolean;
-  /** Advanced queue features */
-  advancedQueue: boolean;
-  /** Custom branding (remove "Powered by") */
-  customBranding: boolean;
-  /** Dedicated account manager */
-  dedicatedAccount: boolean;
+  /** Social sign-in (google, github, microsoft, gitlab) */
+  socialSignIn: boolean;
+  /** Per-org OIDC connection */
+  orgSso: boolean;
+  /** DNS TXT verified domains */
+  verifiedDomains: boolean;
+  /** Just-in-time provisioning */
+  jitProvisioning: boolean;
+  /** SSO enforcement for the org */
+  ssoEnforcement: boolean;
+  /** SCIM 2.0 provisioning */
+  scim: boolean;
+  /** IdP group to team mapping */
+  groupMapping: boolean;
 }
 
 /**
@@ -72,6 +70,8 @@ export interface SubscriptionData {
   maxRepositorySizeGb: number;
   /** Maximum successful repo-license issuances per UTC calendar month */
   maxRepoLicenseIssuancesPerMonth: number;
+  /** Logical-CPU ceiling per machine; null or absent means unlimited. Recorded for the licence, enforced by the account server */
+  maxCpusPerMachine?: number | null;
   /** Feature flags for this plan */
   features: FeatureFlags;
 
@@ -111,11 +111,24 @@ export interface SignedSubscriptionBlob {
 
 export type RepoLicenseKind = 'grand' | 'fork';
 
+/**
+ * The plan basis a v3 licence names (PLAN-free-tier-org-binding D1): `free` on the Free plan (and any no-charge
+ * subscription that is not free Professional), `free-eligible` on free Professional, `paid` on a paid plan.
+ */
+export type RepoLicenseBasis = 'free' | 'free-eligible' | 'paid';
+
+/** The licence blob versions a parser accepts: 2, and 3 with the organization claims of D1. */
+export type RepoLicenseVersion = 2 | 3;
+
 export interface RepoLicense {
-  version: 2;
+  /**
+   * 2, or 3 when the blob carries the organization claims below (PLAN-free-tier-org-binding D1). The claims are
+   * additive, so a reader that knows only v2 ignores them.
+   */
+  version: RepoLicenseVersion;
   subscriptionId: string;
   machineId: string;
-  clientMachineId: string;
+  clientMachineId?: string;
   repositoryGuid: string;
   grandGuid: string;
   kind: RepoLicenseKind;
@@ -146,6 +159,23 @@ export interface RepoLicense {
   prevChainHash: string;
   issuedByEmail?: string;
   companyName?: string;
+  /**
+   * The forensics claim (PLAN-forensics-shipping D9), stamped at issue and renewal from
+   * the plan and the repo's forensics settings. Absent on blobs issued before it existed,
+   * which renet reads as disabled.
+   */
+  forensics?: ForensicsClaim;
+  /** v3: the organization the repository is licensed to (its binding org). Absent on v2. */
+  orgId?: string;
+  /** v3: the plan basis of that organization's subscription at issue. Absent on v2. */
+  basis?: RepoLicenseBasis;
+  /** v3: whether the organization ever paid; renet keeps the long machine grace when true. Absent on v2. */
+  everPaid?: boolean;
+  /**
+   * v3, optional: the organization the repository came from, set only on the first blob issued after an
+   * owner-approved transfer, so a renet that bound the repository to that organization admits the new one.
+   */
+  transferFrom?: string;
 }
 
 export interface SignedRepoLicense {
@@ -186,7 +216,12 @@ export interface DelegationCert {
   version: 1;
   subscriptionId: string;
   planCode: PlanCode;
+  /** The machines the own server covers at the same time. */
   maxMachines: number;
+  /** The new machines it allows at once; absent on a certificate from before this field, which follows the plan. */
+  maxNewMachines?: number;
+  /** The licenses sold, which scale the limits the certificate does not carry itself. */
+  licenses?: number;
   maxRepositorySizeGb: number;
   maxRepoLicenseIssuancesPerMonth: number;
   /**
@@ -197,6 +232,12 @@ export interface DelegationCert {
    * backups default to the plan value when read.
    */
   storageQuotaBytes?: number;
+  /**
+   * Forensic-capture quota in bytes. Optional for the same reason as
+   * `storageQuotaBytes`: certs issued before forensics shipping carry none and
+   * read the plan value.
+   */
+  forensicsQuotaBytes?: number;
   /** Upper bound on the chain sequence number */
   maxTotalIssuances: number;
   /** Base64 SPKI Ed25519 public key of the on-premise server */
@@ -230,14 +271,21 @@ export type ApiTokenScope =
   // Proxy plane (rdc serve): `proxy:exec` lets a client submit commands to an executor, `proxy:admin` lets it manage the executor itself. `proxy:admin` is privileged (owner/admin only); `proxy:exec` is creatable by any member.
   | 'proxy:exec'
   | 'proxy:admin'
-  // Config plane: `config:enroll` lets a headless CLI add a password key slot to its own config-store membership (rdc config remote enable --master-password). Creatable by any member — not privileged.
+  // `proxy:attest` marks the executor leg token the account server mints for itself (routes/console-executor.ts `executorHeaders`): the executor trusts a field the account attests in a forwarded body (the answerer's approver role on a fix question card) only from a token carrying it. Never creatable through the token API, so neither a browser nor a CLI ever holds it.
+  | 'proxy:attest'
+  // Config plane: `config:enroll` lets a headless CLI enroll against a machine secret and add its key slot to its own config-store membership (rdc vault enable --machine-secret). Creatable by any member — not privileged.
   | 'config:enroll'
+  // Campaign plane: `campaign:redeem` lets a CLI login redeem a campaign code for its creator's org (`rdc plan redeem <code>`, POST /redeem/token). Creatable by any member, like the portal's redeem route, and part of every CLI login.
+  | 'campaign:redeem'
   // Backup plane: `backup:read` lets a CLI query the subscription's backup storage state through the tunnel (usage, manifest index, verify). Read-only, creatable by any member — not privileged. The MACHINE never holds this: it commits its own manifests via the license-blob storage session.
   | 'backup:read'
   // `backup:manage` declares the server-enforced GFS retention policy, which SCHEDULES DELETIONS. It is deliberately not folded into `backup:read`: a token minted to show a usage bar must not be able to shrink history.
   | 'backup:manage'
   // `backup:restore` mints a restore session for one lineage from an API token (POST /backups/restore-session), so the CLI can rebuild an image straight from the chunk store with no machine. Privileged (owner/admin), team-scoped tokens only, and never part of a member's CLI login: it turns a token into a download credential.
-  | 'backup:restore';
+  | 'backup:restore'
+  // Forensics plane (PLAN-forensics-investigation D7): `forensics:read` reads the incident timeline, flows, file opens and chain material (`rdc incident status|export`, `rdc repo flows|opens`, `rdc forensics verify`); `incident:manage` declares and closes incidents. Both privileged (owner/admin only).
+  | 'forensics:read'
+  | 'incident:manage';
 
 /**
  * API token for machine authentication.
@@ -277,7 +325,7 @@ export interface OrganizationSubscription {
 }
 
 /**
- * Billing period for Stripe subscriptions.
+ * Billing period for plan pricing.
  */
 export type BillingPeriod = 'monthly' | 'annual';
 
@@ -292,6 +340,35 @@ export interface PlanPricing {
 }
 
 /**
+ * How a subscription on a plan code is paid for (PLAN-pricing-plan-model.md Design 1).
+ * 'free-eligible' exists only on PROFESSIONAL: free Professional is the PROFESSIONAL plan
+ * code with the free limits, so renet needs no new plan code. Every other subscription is
+ * 'paid', including the zero-priced FREE and COMMUNITY floors.
+ */
+export type PricingBasis = 'free-eligible' | 'paid';
+
+/**
+ * The plan dimensions PLAN_LIMITS cannot carry, because PLAN_LIMITS is the flat number map
+ * the generated subscription schema hands renet as `map[string]map[string]int`.
+ * `null` means unlimited (for repositories on ENTERPRISE: per quote, set by the
+ * per-subscription override).
+ */
+export interface PlanCaps {
+  /** Organization members, active plus pending invitations. Never scaled per licence. */
+  maxUsers: number | null;
+  /** ORIGINAL repositories only; a fork never counts. */
+  maxRepositories: number | null;
+  /** Logical CPUs per machine, as the OS reports them (hyperthreads and vCPUs included). */
+  maxCpusPerMachine: number | null;
+}
+
+/** Self-serve floating-licence count a plan sells; `max: null` is open-ended (quoted). */
+export interface FloatingLicenceRange {
+  min: number;
+  max: number | null;
+}
+
+/**
  * Display metadata for a subscription plan.
  */
 export interface PlanMetadata {
@@ -299,14 +376,22 @@ export interface PlanMetadata {
   description: string;
   paid: boolean;
   featured: boolean;
-  /** Purchasable via self-serve checkout. False = fallback-only (COMMUNITY) or partner-only (ENTERPRISE). */
+  /** Purchasable via self-serve checkout. False for every plan (no checkout; paid plans are sold through partners or an account link). */
   selfServe: boolean;
   /**
    * The web console (browser-driven command execution through an executor) is
-   * available on this plan. Off for COMMUNITY: the console runs real commands
-   * against real machines on the operator's behalf, which is a paid capability.
+   * available on this plan. Off for COMMUNITY until the free-usage meter
+   * (PLAN-console-ai-credits.md AC19) lands: ruling RD1 gives COMMUNITY the
+   * console metered by that free allowance, so the flag flips when the meter
+   * is wired, not because the console is a paid-only capability.
    */
   webConsole: boolean;
+  /**
+   * The Rediacc-hosted AI tier (prepaid credits) is available on this plan.
+   * Grants and reservations both check it; the provider choice shows the
+   * Rediacc tier only for an entitled org.
+   */
+  rediaccAiCredits: boolean;
 }
 
 /**

@@ -1,8 +1,6 @@
 ---
-title: Console Web
-description: >-
-  Exécutez tout le CLI rdc depuis votre navigateur, avec formulaires,
-  sélecteurs de ressources et historique des exécutions
+title: Console web
+description: Exécutez toute la CLI rdc depuis le navigateur avec des formulaires, des sélecteurs de ressources, des approbations et un historique des exécutions
 category: Guides
 tags:
   - cli
@@ -10,50 +8,57 @@ tags:
 subcategory: cli-tools
 order: 8
 language: fr
-sourceHash: "972ed654ae294102"
-sourceCommit: "5197d1c0349438c2bff2442377a5166d0b8214b6"
+sourceHash: "ce58fbd1a08359b1"
+sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
-# Console Web
+# Console web
 
-La console web est une interface navigateur qui couvre l'intégralité du CLI `rdc`. Chaque commande du CLI apparaît dans la console avec un formulaire, une validation, des sélecteurs de ressources et un bouton Exécuter. Il n'y a pas d'ensemble de fonctionnalités « web » séparé : la console est générée à partir du contrat CLI, si bien que toute commande présente dans le CLI se retrouve aussi dans la console, et les nouvelles commandes apparaissent automatiquement.
+La console web est une interface de navigateur au-dessus de la CLI `rdc`, à `/account/console`. Elle est générée à partir du contrat de la CLI : chaque commande a donc un formulaire avec validation et sélecteurs de ressources, et les nouvelles commandes apparaissent automatiquement. Chaque commande qui peut [passer par un proxy](/fr/docs/proxy-and-executor#what-can-run-through-a-proxy) a aussi un bouton **Exécuter**.
 
-Elle se trouve dans le portail web, à `/account/console`.
+La console est une fonctionnalité payante, masquée sur le forfait Gratuit, et soumise à des rôles : un administrateur de l'organisation contrôle donc qui la voit.
 
-## Disponibilité
+## Déverrouiller la configuration
 
-La console web est une fonctionnalité payante. Elle est incluse dans les plans payants et masquée sur le plan Communauté. L'accès est également soumis aux rôles, un administrateur d'organisation peut donc contrôler qui la voit.
+La console lit les machines, les dépôts et les autres ressources dans le [stockage de configuration](/fr/docs/config-storage) chiffré et les déchiffre dans le navigateur.
 
-## Son lien avec le stockage de configuration
+- **Verrouillée**, le catalogue de commandes et tous les formulaires peuvent être parcourus.
+- **Déverrouillée**, les commandes s'exécutent et les sélecteurs se remplissent à partir de la configuration. Déverrouillez avec une clé de déverrouillage ou le code de récupération.
 
-La console lit vos ressources (machines, dépôts, etc.) depuis votre store de configuration chiffré, et ne déchiffre cette configuration que dans le navigateur. Concrètement :
+Un déverrouillage sert tous les onglets ouverts, et un rechargement reste déverrouillé. Les secrets apparaissent masqués, et une seule valeur à la fois est révélée pendant 2 minutes. La configuration se verrouille à la demande, à la déconnexion ou après la durée d'inactivité choisie par le membre (de 5 minutes à 4 heures, 30 minutes par défaut), plafonnée par l'organisation. Lorsqu'une équipe détient plusieurs configurations, la console ouvre celle par défaut de l'équipe. Voir [Configurations par équipe](/fr/docs/config-storage#configs-per-team).
 
-- **Tant qu'elle est verrouillée**, vous pouvez tout de même parcourir le catalogue complet des commandes, ouvrir le formulaire de n'importe quelle commande et lire ses paramètres. Cela fonctionne sans aucune configuration préalable.
-- **Pour exécuter des commandes et utiliser les sélecteurs**, vous devez d'abord déverrouiller votre store de configuration (passkey, mot de passe principal ou code de récupération, voir [Stockage de configuration](/fr/docs/config-storage)). Les boutons Exécuter, les pages de ressources et les sélecteurs de ressources dépendent tous de la session déverrouillée.
+## Exécuter une commande
 
-La clé déchiffrée ne reste qu'en mémoire du navigateur. Rafraîchir la page verrouille de nouveau la console, et 30 minutes d'inactivité la verrouillent automatiquement.
+1. Trouvez la commande dans le catalogue ou avec la palette de commandes (Cmd-K ou Ctrl-K).
+2. Remplissez le formulaire. Les sélecteurs listent les machines, les dépôts, les datastores, les stockages, les clusters, les fournisseurs cloud et les stratégies de sauvegarde, et une valeur saisie à la main est aussi acceptée.
+3. Cliquez sur **Exécuter**. La commande et les clés des parties de la configuration que le service ouvre pour elle voyagent chiffrées vers le service de commandes, et la sortie revient en flux. Voir [ce qu'ouvre le service de commandes hébergé, et pendant combien de temps](/fr/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+4. Copiez la ligne de commande CLI équivalente affichée sur le formulaire dans un terminal ou un script.
 
-## Sélecteurs de ressources
+Les sélecteurs filtrent de façon dépendante : choisir une machine restreint le sélecteur de dépôts à celle-ci, et un constructeur de références compose `name:tag@machine`. Certains sélecteurs exécutent une commande en direct, par exemple les conteneurs d'une machine.
 
-Une fois déverrouillés, les formulaires de commande remplacent les champs de texte libre par des sélecteurs alimentés par votre configuration déchiffrée : machines, dépôts, datastores, stockages, clusters, fournisseurs cloud et stratégies de sauvegarde. Certains sélecteurs sont résolus en direct plutôt qu'à partir de la configuration, en exécutant une commande, par exemple les conteneurs d'une machine ou les snapshots d'un datastore.
+Beaucoup de commandes qui modifient la configuration, comme `config set` ou `machine add`, s'exécutent aussi sur le service de commandes. Le service renvoie la modification, et le navigateur la vérifie et l'enregistre. Les commandes qui ne peuvent pas s'y exécuter, comme `config edit`, vont à l'éditeur de configuration de la console, où la modification est chiffrée et envoyée. Voir [Proxy et exécuteur](/fr/docs/proxy-and-executor) pour savoir quelles commandes s'exécutent à distance.
 
-Les sélecteurs se filtrent les uns les autres : choisissez une machine et le sélecteur de dépôt se restreint à cette machine. Pour les références de dépôt, un constructeur de référence compose la forme complète `nom:tag@machine` à partir des choix individuels. Les sélecteurs sont des aides, pas des contraintes, vous pouvez toujours saisir une valeur manuellement.
+## Approbations
 
-## Exécuter des commandes
+Une commande dangereuse modifie ou supprime des données sur une machine ou un dépôt et exige une approbation.
 
-Le navigateur ne détient jamais de clé SSH ni d'adresse machine. Quand vous cliquez sur Exécuter, la console n'envoie que l'intention de la commande, quelle commande et quels paramètres, et un executor résout tout le reste et l'exécute. Voir [Proxy et executor](/fr/docs/proxy-and-executor) pour le fonctionnement détaillé et savoir quelles commandes peuvent s'exécuter ainsi.
+- **Mode sûr (par défaut).** La console affiche la commande complète et demande un toucher de la clé d'approbation, valable une seule fois pour cette commande.
+- **Autorisation à risque.** Lorsque l'organisation l'active, un membre l'active pour 15 minutes à 8 heures. Une bannière indique l'heure de fin, et l'autorisation prend fin plus tôt lorsque la configuration se verrouille.
+- **Non couvert.** Les dépôts grand et les suppressions de dépôts entiers demandent aussi une approbation pendant que l'Autorisation à risque est activée, et l'Autorisation à risque ne couvre pas les commandes qu'une IA propose. L'IA vous demande votre accord avant certaines étapes, et d'autres étapes peuvent s'exécuter sans question.
 
-Les commandes qui se contentent de modifier votre configuration (par exemple créer une entrée machine) ne s'exécutent jamais à distance. La console les route vers l'éditeur de configuration intégré, où la modification est chiffrée et poussée comme n'importe quel autre changement de configuration.
+Par défaut, la passkey de déverrouillage approuve aussi. Voir [Clés de déverrouillage et clés d'approbation](/fr/docs/config-storage#unlock-keys-and-approval-keys).
 
-Chaque formulaire affiche aussi la ligne de commande CLI équivalente, de sorte que tout ce que vous configurez dans la console peut être copié directement dans un terminal ou un script.
+## Ajouter une machine
 
-## Se repérer dans la console
+Le service de commandes ne se connecte qu'aux machines dont l'identité d'hôte est enregistrée. Pour une nouvelle machine, la console affiche l'empreinte, et un administrateur la confirme une fois. Une clé d'hôte modifiée est refusée jusqu'à ce qu'un administrateur confirme la nouvelle.
 
-- **Pages de ressources** : machines, dépôts et jobs ont chacun des pages de liste et de détail, avec les commandes pertinentes attachées comme actions.
-- **Palette de commandes** : appuyez sur Cmd-K (Ctrl-K) pour rejoindre n'importe quelle commande ou ressource par son nom.
-- **Historique des exécutions** : les exécutions passées sont conservées par session, pour que vous puissiez revoir la sortie et relancer avec les mêmes paramètres.
+## Naviguer
+
+- **Les pages de ressources** listent les machines, les dépôts et les tâches, avec les commandes attachées comme actions.
+- **L'historique des exécutions** conserve les exécutions passées par session, pour revoir la sortie et relancer avec les mêmes paramètres.
 
 ## Voir aussi
 
-- [Stockage de configuration](/fr/docs/config-storage), configurer et déverrouiller le store de configuration chiffré
-- [Proxy et executor](/fr/docs/proxy-and-executor), le modèle d'exécution derrière le bouton Exécuter
+- [Stockage de configuration](/fr/docs/config-storage)
+- [Proxy et exécuteur](/fr/docs/proxy-and-executor)
+- [Modèle de sécurité](/fr/docs/security-model)

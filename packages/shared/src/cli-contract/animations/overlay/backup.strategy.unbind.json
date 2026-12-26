@@ -1,0 +1,61 @@
+{
+  "command": "backup strategy unbind",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "unbind-machine",
+      "titleKey": "console.animations.cmd.backup-strategy-unbind.steps.unbind-machine.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "drop-replication",
+      "titleKey": "console.animations.cmd.backup-strategy-unbind.steps.drop-replication.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "strategy": {
+      "from": "args",
+      "path": "strategy",
+      "required": true
+    },
+    "machine": {
+      "from": "args",
+      "path": "--machine",
+      "required": true
+    },
+    "strategyConfig": {
+      "from": "config",
+      "path": "backupStrategies",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.backup-strategy-unbind.badge.unbound",
+      "summaryKey": "console.animations.cmd.backup-strategy-unbind.end.succeeded",
+      "next": "backup schedule -m {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-strategy-unbind.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Config-local write plus replication-rule deletion on the account server; no step events from any backend.",
+    "Units already deployed on the machine stay until the next backup schedule run; nothing reports them."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/backup-strategy.ts:425",
+      "packages/cli/src/commands/backup-strategy.ts:426"
+    ]
+  }
+}

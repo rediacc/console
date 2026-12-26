@@ -1,27 +1,42 @@
 ---
-title: "O blog do Rediacc: histórias de guerra e guias práticos"
-description: "É aqui que publico histórias de guerra, guias práticos e notas de produto sobre o Rediacc."
+title: "O blog do Rediacc: incidentes, correções e resultados medidos"
+description: "O que este blog aborda: incidentes reais, os passos que os resolveram e resultados medidos que ajudam uma equipa a decidir como proteger os seus servidores."
 author: Rediacc Team
 publishedDate: 2025-01-20
+updatedDate: 2026-12-17
 category: announcement
 tags:
-  - anúncio
-  - boas-vindas
+  - announcement
+  - welcome
 featured: true
 language: pt
-sourceHash: "73ff9dafe4309f78"
-sourceCommit: "4e60a12e0664cdee5ad9079a7b75e2d05980d0f5"
+audience: "Equipas que gerem os seus próprios servidores e querem menos noites más"
+readerProblem: "A maior parte do que se escreve sobre infraestrutura ou vende um produto ou explica o funcionamento interno, e nenhuma das duas coisas ajuda uma equipa a decidir o que fazer na segunda-feira."
+benefit: "Artigos curtos construídos em torno de um problema, dos passos que o resolvem e de um resultado medido."
+proofSource:
+  - packages/www/src/content/docs/en/quick-start.md
+sourceHash: "4c4c8ae141414df4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+translatedFrom: en
 ---
 
 # Bem-vindo ao Blog do Rediacc
 
-Então, este é o blog. Pode esperar histórias de guerra de anos a gerir servidores. Análises aprofundadas sobre como o Rediacc funciona. De vez em quando, um relato de incidente das 3 da manhã.
+Uma equipa que gere os seus próprios servidores tem uma lista curta de receios: uma atualização que corre mal, uma base de dados apagada, uma auditoria a que não consegue responder. Este blog pega num desses problemas de cada vez e mostra os passos que o resolveram, com os números que medimos.
 
-## O Que Esperar
+## O que cada artigo oferece ao leitor
 
-- **Tutoriais**: Guias passo a passo para tarefas comuns
-- **Anúncios**: Atualizações de produto e novas funcionalidades
-- **Estudos de Caso**: Exemplos reais do Rediacc em ação
-- **Boas Práticas**: Dicas e truques da nossa equipa
+- **Primeiro o problema**: quem o tem e quanto custa quando corre mal.
+- **O resultado**: o que muda para a equipa, dito antes de qualquer detalhe do produto.
+- **Os passos**: comandos documentados que se podem repetir em qualquer máquina.
+- **Provas com condições**: resultados medidos e a configuração em que foram medidos.
+- **Limites**: o que a abordagem não cobre, dito com clareza.
 
-Novas publicações quando tenho algo real para dizer. Não quando um calendário mo diz.
+## O que esperar
+
+- **Análises de incidentes**: o que aconteceu, o que aguentou e o que o leitor pode verificar nos seus próprios servidores.
+- **Guias**: uma tarefa, do início ao fim, com os comandos.
+- **Anúncios**: o que uma nova funcionalidade permite a uma equipa fazer que antes não conseguia.
+- **Notas de conformidade**: o que um regulamento exige e que partes as ferramentas conseguem resolver.
+
+Publicamos quando há algo útil a dizer, não por calendário. A forma mais rápida de experimentar as ideias daqui é o [guia de início rápido](/pt/docs/quick-start).

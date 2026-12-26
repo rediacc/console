@@ -1,0 +1,102 @@
+{
+  "command": "repo prune",
+  "family": "storage",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-prune.steps.connect.title",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "scan",
+      "titleKey": "console.animations.cmd.repo-prune.steps.scan.title",
+      "detailKey": "console.animations.cmd.repo-prune.steps.scan.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    },
+    {
+      "id": "reclaim",
+      "titleKey": "console.animations.cmd.repo-prune.steps.reclaim.title",
+      "detailKey": "console.animations.cmd.repo-prune.steps.reclaim.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "trim",
+      "titleKey": "console.animations.cmd.repo-prune.steps.trim.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "ref": {
+      "from": "args",
+      "path": "ref"
+    },
+    "apply": {
+      "from": "args",
+      "path": "--apply"
+    },
+    "offline": {
+      "from": "args",
+      "path": "--offline"
+    },
+    "classes": {
+      "from": "output",
+      "path": "classes",
+      "required": true
+    },
+    "estimate": {
+      "from": "output",
+      "path": "estimate"
+    },
+    "trimmedBytes": {
+      "from": "output",
+      "path": "trimmed_bytes"
+    },
+    "downtimeSeconds": {
+      "from": "output",
+      "path": "downtime_seconds"
+    },
+    "refused": {
+      "from": "output",
+      "path": "refused"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-prune.badge.reclaimed",
+      "summaryKey": "console.animations.cmd.repo-prune.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-prune.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.cmd.repo-prune.end.cancelled",
+      "leftBehind": "none"
+    }
+  },
+  "backendGaps": [
+    "renet repository docker-prune builds one JSON record and emits no step events: scan, reclaim, offline window and fstrim all run inside one renet_run leg.",
+    "The offline window stops the repository daemon; a failure mid-window can leave it stopped, and nothing reports it (leftBehind is a backend check).",
+    "The cancelled end state is only the local confirm prompt for --offline (declined, nothing started); a running prune cannot be cancelled.",
+    "A refusal arrives as record.refused in a successful job with exit code 1, not as a failed run with an error_code."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-prune.ts:165",
+      "packages/cli/src/commands/repo-prune.ts:219",
+      "packages/cli/src/commands/repo-prune.ts:233",
+      "private/renet/pkg/functions/commands/repository.go:1766",
+      "private/renet/cmd/renet/repository_docker_prune.go:351",
+      "private/renet/cmd/renet/repository_docker_prune.go:401",
+      "private/renet/cmd/renet/repository_docker_prune.go:495"
+    ]
+  }
+}

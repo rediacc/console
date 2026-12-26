@@ -1,0 +1,89 @@
+{
+  "command": "repo admin ownership",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-admin-ownership.steps.connect.title",
+      "detailKey": "console.animations.cmd.repo-admin-ownership.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "detect-volumes",
+      "titleKey": "console.animations.cmd.repo-admin-ownership.steps.detect-volumes.title",
+      "detailKey": "console.animations.cmd.repo-admin-ownership.steps.detect-volumes.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    },
+    {
+      "id": "chown-tree",
+      "titleKey": "console.animations.cmd.repo-admin-ownership.steps.chown-tree.title",
+      "detailKey": "console.animations.cmd.repo-admin-ownership.steps.chown-tree.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repository": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "uid": {
+      "from": "args",
+      "path": "--uid"
+    },
+    "rootOwned": {
+      "from": "args",
+      "path": "--root-owned"
+    },
+    "dryRun": {
+      "from": "args",
+      "path": "--dry-run"
+    },
+    "changed": {
+      "from": "output",
+      "path": "changed"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-admin-ownership.badge.owned",
+      "summaryKey": "console.animations.cmd.repo-admin-ownership.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-admin-ownership.end.failed",
+      "leftBehind": "backend-check",
+      "cleanup": "repo admin ownership {repository} --root-owned --undo"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.cmd.repo-admin-ownership.end.cancelled",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "renet emits no step_start/step_done for this verb (private/renet/cmd/renet), so the machine leg has only the executor renet_run timing and no real step keys",
+    "the Docker volume detection and the recursive chown are log lines (private/renet/cmd/renet/repository_ownership.go:193), not step events",
+    "no progress events for the changed, skipped and error counts, which renet only prints at the end",
+    "the dry run lists paths as plain stdout lines, not as events",
+    "the mount-path error uses the repository_apply_template i18n key (private/renet/cmd/renet/repository_ownership.go:180)"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-extended.ts:388",
+      "packages/cli/src/commands/repo-ownership-params.ts:10",
+      "private/renet/cmd/renet/repository_ownership.go:157",
+      "private/renet/cmd/renet/repository_ownership.go:193",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/command-kind-session.ts:46"
+    ]
+  }
+}

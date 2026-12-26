@@ -1,0 +1,76 @@
+{
+  "command": "cluster create",
+  "family": "machine-lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "resume",
+  "steps": [
+    {
+      "id": "provision",
+      "titleKey": "console.animations.cmd.cluster-create.steps.provision.title",
+      "detailKey": "console.animations.cmd.cluster-create.steps.provision.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "bootstrap",
+      "titleKey": "console.animations.cmd.cluster-create.steps.bootstrap.title",
+      "detailKey": "console.animations.cmd.cluster-create.steps.bootstrap.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "install-components",
+      "titleKey": "console.animations.cmd.cluster-create.steps.install-components.title",
+      "detailKey": "console.animations.cmd.cluster-create.steps.install-components.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "cluster": {
+      "from": "args",
+      "path": "cluster",
+      "required": true
+    },
+    "clusterConfig": {
+      "from": "config",
+      "path": "clusters.<cluster>",
+      "required": true
+    },
+    "members": {
+      "from": "config",
+      "path": "machines.<cluster>-<pool>-<n>"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.cluster-create.end.succeeded",
+      "next": "cluster status {cluster}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.cluster-create.end.failed",
+      "leftBehind": "backend-check",
+      "cleanup": "cluster destroy {cluster} --force"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events: the verb is a client-side chain of renet jobs, and no renet cluster function (kube.go, ceph.go, datastore.go) uses the StepTimer.",
+    "Provision (tofu or KVM), SSH wait, host-key scan and DNS are local CLI legs that emit nothing; only outputService.info lines exist.",
+    "Install phase dispatches ceph_* and kube_* renet jobs one by one with no group-level progress event.",
+    "No error_code in the failure; the CLI throws a plain Error naming the failed function and machine (cluster-job.ts:103).",
+    "plans-machine.ts lists steps (updateClusterRecord, materializeClusterMachines, recordClusterAudit) for this verb that createCluster never plans."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/cluster/cluster-provision.ts:254",
+      "packages/cli/src/services/cluster/cluster-provision.ts:269",
+      "packages/cli/src/services/cluster/cluster-provision.ts:279",
+      "packages/cli/src/services/cluster/cluster-provision.ts:284",
+      "packages/cli/src/services/cluster/cluster-provision.ts:286",
+      "packages/cli/src/services/cluster/cluster-provision.ts:292"
+    ]
+  }
+}

@@ -220,11 +220,12 @@
 .code-block pre {
   margin: 0;
   padding: var(--space-4) var(--space-5);
+  color: #cdd6f4;
   overflow-x: auto;
 }
 
 .code-block code {
-  font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  font-family: var(--font-family-mono);
   font-size: var(--font-size-sm);
   line-height: 1.7;
   color: #cdd6f4;

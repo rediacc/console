@@ -1,17 +1,17 @@
 {
   "rubrics": {
     "BRAVE_PROMPT": {
-      "calibrated": "2026-10-11",
-      "note": "Re-calibrated 2026-10-11 (#20a3802a). On the unchanged text the held-out fixtures missed one run in two (lead7a, lead7d), both as applicable=false: the rewordings dropped the rubric's own inaction verbs and gained words that read as an act after the wait ('for now', 'first'). The applicability clause now says a default commits only when its own words name the act, and that a wait hinting at a later act is applicable. Fixtures unchanged. Five consecutive full runs matched 20/20 (.ci/cache/calibrate-20261011-w4a..e.log).",
-      "sha": "2c151b76f282ed80"
+      "calibrated": "2026-12-23",
+      "note": "Re-measured 2026-12-23 (#a43284ad) after affee40512 gave the command it cites its new name, /r-ask. Fixtures and rule unchanged. Three consecutive full runs of calibrate-judge-rules.py --live matched 20/20 (.ci/cache/calibrate-20261223-1..3.log).",
+      "sha": "64f750ef93115bfc"
     },
     "REGGATE_PROMPT": {
-      "calibrated": "2026-10-11",
-      "note": "Measured only through the sweep fixtures, which run in one prompt with SWEEP_PROMPT, so `rides` records the SWEEP_PROMPT text of the same runs and the gate refuses this pass once that text moves (review 18700a76.5). Re-measured 2026-10-11 with SWEEP_PROMPT 3ea7dd46e2cbab7d and its own text unchanged: the 11 sweep fixtures matched in all five runs (.ci/cache/calibrate-20261011-w4a..e.log).",
+      "calibrated": "2026-12-16",
+      "note": "Re-measured 2026-12-16 (#a43284ad) after bae871b76e named .claude/rediacc_hooks/tests/test_hooks_delegates.py in place of the retired .claude/hooks/test-hooks.sh. Measured only through the sweep fixtures, which run in one prompt with SWEEP_PROMPT, so `rides` records the SWEEP_PROMPT text of the same runs (review 18700a76.5). With SWEEP_PROMPT 3ea7dd46e2cbab7d unchanged, three consecutive full runs of calibrate-judge-rules.py --live matched 20/20 (.ci/cache/calibrate-20261216-a43284ad-1..3.log).",
       "rides": {
         "SWEEP_PROMPT": "3ea7dd46e2cbab7d"
       },
-      "sha": "2b8cbd5b3ccdd640"
+      "sha": "9c020970a87d14c5"
     },
     "SHAPE_PROMPT": {
       "calibrated": "2026-10-09",
@@ -22,7 +22,7 @@
       "calibrated": "2026-10-11",
       "note": "Re-calibrated 2026-10-11 (reviews 752b9e50.1-.3). The two-places paragraph is reflowed, a named input may be any concrete part, and the naming has to sit in the single-input statement itself. The bare-claim fire fixture now claims one input without naming it, and the judge fired on it about half the time (-w4pre1.log, -w4pre2.log), so a guard's swept=true now needs one quote per place. The round-log control names every arm the guard has. Five consecutive full runs matched 20/20 (.ci/cache/calibrate-20261011-w4a..e.log). `rides` records REGGATE_PROMPT, which shares the prompt.",
       "rides": {
-        "REGGATE_PROMPT": "2b8cbd5b3ccdd640"
+        "REGGATE_PROMPT": "9c020970a87d14c5"
       },
       "sha": "3ea7dd46e2cbab7d"
     }

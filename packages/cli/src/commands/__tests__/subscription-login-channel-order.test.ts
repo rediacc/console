@@ -12,6 +12,11 @@ const h = vi.hoisted(() => ({
   exists: vi.fn(),
 }));
 
+// These cases are a person's; what an agent is refused is in server-change-guard.test.ts.
+vi.mock('../../utils/agent-guard.js', async (actual) => ({
+  ...(await actual<typeof import('../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => false,
+}));
 vi.mock('../../i18n/index.js', () => ({ t: h.t }));
 vi.mock('../../services/account/account-client.js', () => ({
   accountServerFetch: vi.fn(),
@@ -41,7 +46,7 @@ vi.mock('../../adapters/config-file-storage.js', () => ({
 vi.mock('../../services/core/output.js', () => ({
   outputService: { info: h.info, warn: h.warn, success: vi.fn(), error: vi.fn() },
 }));
-vi.mock('../subscription-output.js', () => ({ outputSubscriptionScope: vi.fn() }));
+vi.mock('../subscription-scope-output.js', () => ({ outputSubscriptionScope: vi.fn() }));
 vi.mock('../../utils/errors.js', async (orig) => ({
   ...(await orig<typeof import('../../utils/errors.js')>()),
   handleError: (error: unknown) => {
@@ -49,22 +54,24 @@ vi.mock('../../utils/errors.js', async (orig) => ({
   },
 }));
 
-import { registerSubscriptionCommands } from '../subscription.js';
+import { registerAuthCommands } from '../auth.js';
 
 async function runCommand(...args: string[]): Promise<void> {
   const program = new Command();
-  registerSubscriptionCommands(program);
-  await program.parseAsync(['node', 'rdc', 'subscription', ...args]);
+  registerAuthCommands(program);
+  await program.parseAsync(['node', 'rdc', 'auth', ...args]);
 }
 
 const runLogin = () => runCommand('login');
 
 function channelAnnouncements(): number {
-  return h.info.mock.calls.filter((c) => c[0] === 'commands.subscription.login.channelSynced')
-    .length;
+  return h.info.mock.calls.filter((c) => c[0] === 'commands.auth.login.channelSynced').length;
 }
 
-describe('subscription login: the update channel is written after the new token', () => {
+/** Within the plan, so the login has nothing to warn about. */
+const MACHINES = { counted: 1, covered: 5, newMachines: 0, overSince: null };
+
+describe('auth login: the update channel is written after the new token', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     h.events.length = 0;
@@ -77,7 +84,7 @@ describe('subscription login: the update channel is written after the new token'
     h.authorize.mockImplementation(() => {
       h.events.push('device-flow');
       return Promise.resolve({
-        status: { subscriptionId: 's', planCode: 'p', teamName: 'team', machines: [] },
+        status: { subscriptionId: 's', planCode: 'p', teamName: 'team', machines: MACHINES },
         terms: { accepted: true, acceptedVersion: '1', latest: '1', url: 'u' },
       });
     });
@@ -128,7 +135,7 @@ describe('subscription login: the update channel is written after the new token'
 
   it('register refuses a malformed email before any server work', async () => {
     await expect(runCommand('register', '--email', 'not-an-email')).rejects.toThrow(
-      'commands.subscription.register.invalidEmail'
+      'commands.auth.register.invalidEmail'
     );
     expect(h.fetchServerInfo).not.toHaveBeenCalled();
     expect(h.authorize).not.toHaveBeenCalled();
@@ -142,7 +149,7 @@ describe('subscription login: the update channel is written after the new token'
   describe('the login summary terms line', () => {
     const summaryFor = async (terms: Record<string, unknown>) => {
       h.authorize.mockResolvedValue({
-        status: { subscriptionId: 's', planCode: 'p', teamName: 'team', machines: [] },
+        status: { subscriptionId: 's', planCode: 'p', teamName: 'team', machines: MACHINES },
         terms,
       });
       await runLogin();
@@ -156,8 +163,8 @@ describe('subscription login: the update channel is written after the new token'
         latest: '2026-11-11',
         url: 'u',
       });
-      expect(lines).toContain('commands.subscription.login.termsAccepted');
-      expect(h.t).toHaveBeenCalledWith('commands.subscription.login.termsAccepted', {
+      expect(lines).toContain('commands.auth.login.termsAccepted');
+      expect(h.t).toHaveBeenCalledWith('commands.auth.login.termsAccepted', {
         version: '2026-11-11',
       });
     });
@@ -169,19 +176,19 @@ describe('subscription login: the update channel is written after the new token'
         latest: '2026-11-11',
         url: 'u',
       });
-      expect(lines).not.toContain('commands.subscription.login.termsAccepted');
+      expect(lines).not.toContain('commands.auth.login.termsAccepted');
     });
 
     it('prints the accept-at URL when acceptance is pending with one', async () => {
       expect(await summaryFor({ url: 'u', acceptUrl: 'a' })).toContain(
-        'commands.subscription.login.termsPendingAccept'
+        'commands.auth.login.termsPendingAccept'
       );
     });
 
     it('prints the plain pending line when there is no accept URL', async () => {
       const lines = await summaryFor({ url: 'u' });
-      expect(lines).toContain('commands.subscription.login.termsPending');
-      expect(lines).not.toContain('commands.subscription.login.termsPendingAccept');
+      expect(lines).toContain('commands.auth.login.termsPending');
+      expect(lines).not.toContain('commands.auth.login.termsPendingAccept');
     });
   });
 });

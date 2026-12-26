@@ -1,0 +1,83 @@
+{
+  "command": "repo admin template apply",
+  "family": "storage",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "load-template",
+      "titleKey": "console.animations.cmd.repo-admin-template-apply.steps.load-template.title",
+      "detailKey": "console.animations.cmd.repo-admin-template-apply.steps.load-template.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-admin-template-apply.steps.connect.title",
+      "detailKey": "console.animations.cmd.repo-admin-template-apply.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "write-files",
+      "titleKey": "console.animations.cmd.repo-admin-template-apply.steps.write-files.title",
+      "detailKey": "console.animations.cmd.repo-admin-template-apply.steps.write-files.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    }
+  ],
+  "data": {
+    "repository": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "template": {
+      "from": "args",
+      "path": "--template",
+      "required": true
+    },
+    "file": {
+      "from": "args",
+      "path": "--file"
+    },
+    "grand": {
+      "from": "args",
+      "path": "--grand"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-admin-template-apply.badge.applied",
+      "summaryKey": "console.animations.cmd.repo-admin-template-apply.end.succeeded",
+      "next": "repo up {repository}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-admin-template-apply.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet emits no step_start/step_done for this verb (private/renet/cmd/renet), so the machine leg has only the executor renet_run timing and no real step keys",
+    "the template is embedded or read locally by the CLI before any job starts, with no event for that leg",
+    "renet writes the compose file, the Rediaccfile and each file as log lines (private/renet/cmd/renet/repository_apply_template.go:101), with no per-file event",
+    "a run without --template-stdin returns success having applied nothing (private/renet/cmd/renet/repository_apply_template.go:66)",
+    "no error_code on a failed step, so the failure frame cannot name a cause"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-extended.ts:509",
+      "private/renet/cmd/renet/repository_apply_template.go:66",
+      "private/renet/cmd/renet/repository_apply_template.go:93",
+      "private/renet/cmd/renet/repository_apply_template.go:101",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/command-kind-session.ts:46"
+    ]
+  }
+}

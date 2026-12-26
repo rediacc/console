@@ -1,21 +1,37 @@
+import { PREVIEW_WORKERS_HOST } from '@rediacc/shared/config/preview-host';
 import {
   WK_ACCOUNT_DEFAULT_ORIGIN,
   WK_BENCH_ORIGIN,
+  WK_CONSOLE_ORIGIN,
+  WK_SANDBOX_ORIGIN,
   WK_SITE_ORIGIN,
 } from '@rediacc/shared/config/well-known.generated';
 import { BAKED_IN_REGIONS } from '@rediacc/shared/regions';
 import { describe, expect, it } from 'vitest';
-import { buildPortalRedirectUrl, getHostKind, isMarketingHost } from '../marketing-host';
+import {
+  buildPortalRedirectUrl,
+  getHostKind,
+  isAnalyticsHost,
+  isMarketingHost,
+  sectionForPath,
+} from '../marketing-host';
 
 const BENCH_HOST = new URL(WK_BENCH_ORIGIN).host;
 const EU_HOST = new URL(WK_ACCOUNT_DEFAULT_ORIGIN).host;
 const SITE_HOST = new URL(WK_SITE_ORIGIN).host;
+const PREVIEW_HOST = `pv-amber-river-stone.${PREVIEW_WORKERS_HOST}`;
+const SANDBOX_HOST = new URL(WK_SANDBOX_ORIGIN).host;
+const CONSOLE_HOST = new URL(WK_CONSOLE_ORIGIN).host;
 
 describe('getHostKind', () => {
   it.each([
     [SITE_HOST, 'marketing'],
     ['pr-477.rediacc.workers.dev', 'preview'],
     ['anything.rediacc.workers.dev', 'preview'],
+    // A pull-request preview, in its own account.
+    [PREVIEW_HOST, 'preview'],
+    // Control: another account's workers.dev host is no preview.
+    ['pv-amber-river-stone.someone-else.workers.dev', 'portal'],
     ['localhost', 'localhost'],
     [EU_HOST, 'portal'],
     ...BAKED_IN_REGIONS.map((r) => [r.domain, 'portal'] as const),
@@ -34,12 +50,45 @@ describe('isMarketingHost', () => {
 
   it('PR previews serve their own portal and must NOT open the picker', () => {
     expect(isMarketingHost('pr-477.rediacc.workers.dev')).toBe(false);
+    expect(isMarketingHost(PREVIEW_HOST)).toBe(false);
   });
 
   it('portal and on-prem hosts navigate directly', () => {
     expect(isMarketingHost(EU_HOST)).toBe(false);
     expect(isMarketingHost(BENCH_HOST)).toBe(false);
     expect(isMarketingHost('intranet.customer.example')).toBe(false);
+  });
+});
+
+describe('isAnalyticsHost', () => {
+  it('is true only for the production marketing host', () => {
+    expect(isAnalyticsHost(SITE_HOST)).toBe(true);
+  });
+
+  it.each([
+    SANDBOX_HOST,
+    CONSOLE_HOST,
+    'pr-477.rediacc.workers.dev',
+    'localhost',
+    EU_HOST,
+    BENCH_HOST,
+    'intranet.customer.example',
+  ])('is false for %s', (hostname) => {
+    expect(isAnalyticsHost(hostname)).toBe(false);
+  });
+});
+
+describe('sectionForPath', () => {
+  it.each([
+    ['/', 'home'],
+    ['/en', 'home'],
+    ['/en/docs/quickstart', 'docs'],
+    ['/docs/quickstart', 'docs'],
+    ['/de/blog/some-post', 'blog'],
+    ['/en/pricing', 'marketing'],
+    ['/pt-BR/solutions/backup', 'marketing'],
+  ] as const)('%s -> %s', (path, section) => {
+    expect(sectionForPath(path)).toBe(section);
   });
 });
 

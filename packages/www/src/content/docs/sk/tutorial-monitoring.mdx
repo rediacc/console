@@ -1,0 +1,64 @@
+---
+title: "Monitorovanie"
+description: "Sledujte stav serverov a repozitárov naživo zo svojho notebooku pomocou príkazov rdc machine."
+category: "Tutorials"
+tags:
+  - operations
+  - cli
+subcategory: advanced
+order: 14
+language: sk
+sourceHash: "836439802a3ccefd"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: Monitorovanie](/assets/tutorials/tutorial-monitoring.cast)
+
+# Monitorovanie
+
+Vaša aplikácia je nasadená a zálohovaná. Teraz ju udržte v dobrom stave. Na to slúži rdc. `rdc` vám z notebooku ukáže úplný obraz ľubovoľného servera (stav, kontajnery, repozitáre).
+
+## Tri veci, ktoré môžete skontrolovať
+
+![Stav, kontajnery, repozitáre](/img/tutorials/tutorial-monitoring/slide-1.svg)
+
+## Stav: informácie o systéme
+
+<TutorialStep number={1} />
+
+Uvidíte dobu behu systému, využitie disku a stav úložiska. Ak niečo nie je v poriadku, všimnete si to.
+
+## Kontajnery
+
+<TutorialStep number={2} />
+
+Pre každý kontajner dostanete názov, stav, kontrolu stavu, CPU a pamäť a repozitár, ktorému patrí.
+
+## Repozitáre
+
+<TutorialStep number={3} />
+
+Uvidíte každý repozitár: jeho veľkosť, stav pripojenia, stav démona Docker a využitie disku.
+
+## Všetko naraz
+
+<TutorialStep number={4} />
+
+`rdc machine status` bez prepínačov vám dá úplný obraz: informácie o systéme, repozitáre a kontajnery. Pridaním `--system`, `--containers`, `--repositories`, `--services`, `--network` alebo `--block-devices` výstup zúžite iba na danú časť.
+
+## Lokálna kontrola
+
+`rdc doctor` skontroluje vaše lokálne nastavenie (Node, kľúč SSH, agenta Rediacc, Docker) nezávisle od konkrétneho servera:
+
+<TutorialStep number={5} />
+
+## Základy máte za sebou
+
+Teraz viete inštalovať, konfigurovať, nasadzovať, forkovať, spúšťať do ostrej prevádzky, automaticky štartovať, zálohovať a monitorovať: všetko z vášho terminálu a na vašich vlastných serveroch.
+
+Nasleduje pokročilá časť: verzujte repozitáre ako kód.
+
+---
+
+Ďalej: [Vetvenie: commit a návrat](/sk/docs/tutorial-branching).

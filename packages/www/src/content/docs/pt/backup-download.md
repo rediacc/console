@@ -1,6 +1,6 @@
 ---
-title: "Download de backup"
-description: "Copia a imagem encriptada de um repositório para um diretório local ou uma unidade externa, atualiza-a no local nas execuções seguintes ou reconstrói-a diretamente a partir do armazenamento de backup, sem qualquer máquina."
+title: "Transferência de Backups"
+description: "Copie a imagem encriptada de um repositório para um diretório local ou uma unidade externa, mantenha um ficheiro por snapshot ou reconstrua-a a partir do armazenamento de backups sem nenhuma máquina."
 category: "Guides"
 tags:
   - backup
@@ -8,97 +8,71 @@ tags:
 subcategory: data-protection
 order: 8
 language: pt
-sourceHash: "c52e6a0471befc30"
+sourceHash: "a7b5d3a1952d18ee"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
-# Download de backup
+# Transferência de Backups
 
-`rdc backup download` mantém uma cópia da imagem encriptada de um repositório num diretório local ou numa unidade externa. A cópia é o mesmo texto cifrado que está na máquina, pelo que nada é desencriptado pelo caminho. A credencial que a abre fica na configuração, o que faz da inscrição no [config storage](/pt/docs/config-storage) a forma de a manter segura. Sem a credencial, a imagem não pode ser aberta.
+O `rdc backup download` mantém uma cópia da imagem encriptada de um repositório num diretório local ou numa unidade externa. A cópia é o mesmo texto cifrado que está na máquina, e a chave de disco que a abre fica na configuração, pelo que a inscrição no [armazenamento de configuração](/pt/docs/config-storage) é a forma de a manter segura. Sem a chave de disco, a imagem não pode ser aberta.
 
-Há duas origens. Uma máquina em execução é a predefinida. O armazenamento de backup é a outra, selecionada com `--store`.
-
-## Download a partir de uma máquina
+## Transferir a partir de uma máquina
 
 ```bash
 rdc backup download mail@prod --to /mnt/usb
 ```
 
-`--to` indica um diretório existente e com permissão de escrita. Nunca é criado, por isso a unidade deve ser montada antes. A imagem fica em `<machine>/<name>.<tag>.img`, com um ficheiro `.state.json` ao lado.
+1. Monte a unidade. O `--to` tem de ser um diretório existente e com permissão de escrita, e nunca é criado.
+2. Execute o comando. Cada execução faz um snapshot temporário do repositório, envia as diferenças com rsync e compara um sha256 com o snapshot da máquina.
+3. Encontre a imagem em `<machine>/<name>.<tag>.<time>.img`, com um ficheiro `.state.json` ao lado.
 
-Cada execução tira um snapshot novo do repositório, mantido apenas enquanto a transferência dura, envia as diferenças com rsync e compara um sha256 do resultado com o snapshot da máquina.
+Cada execução escreve um ficheiro próprio, por isso as cópias anteriores mantêm-se. Para poupar transferência e espaço, acrescente `--update`: a execução transforma então a cópia anterior mais recente no novo snapshot por delta do rsync, e o destino precisa de espaço para uma cópia, não duas. A cópia mais antiga deixa de existir, e a saída indica os dois snapshots. `--update <file>` escolhe outra cópia. O espaço livre é verificado primeiro.
 
-| Flag | Efeito |
-|------|--------|
-| `--all -m <machine>` | Copiar todos os repositórios grand colocados na máquina |
-| `--include-forks` | Com `--all`, copiar também os forks |
-| `--bwlimit <rate>` | Limitar a largura de banda de rede, por exemplo `100Mbps` ou `12.5M` |
-| `--checkpoint` | Fazer checkpoint e congelar o repositório antes do snapshot (backup a quente) |
-| `--retries <n>` | Novas tentativas dentro da execução após uma falha de rede (predefinição 3) |
-| `--skip-verify` | Saltar a comparação sha256; o checksum do próprio rsync continua a correr |
-| `--skip-space-check` | Avisar em vez de recusar quando o destino pode não ter espaço livre |
+Opções úteis: `--all -m <machine>` copia todos os repositórios grand da máquina (`--include-forks` acrescenta os forks), `--bwlimit <rate>` limita a largura de banda (`100Mbps`, `12.5M`), `--retries <n>` define as tentativas após uma falha de rede (predefinido 3), `--skip-verify` dispensa a comparação sha256 e `--skip-space-check` avisa em vez de recusar quando o espaço livre pode ser insuficiente.
 
-### Atualizar a cópia
+### Execuções interrompidas
 
-Uma segunda execução atualiza a imagem existente no local através do delta do rsync. Uma execução semanal envia apenas o que mudou, e o destino precisa de espaço para uma cópia da imagem, não para duas. Antes de uma execução começar, o espaço livre é verificado face ao tamanho da imagem, e `--skip-space-check` transforma uma recusa num aviso.
+O ficheiro de estado regista o `status`, que se mantém `incomplete` (não utilizável) até uma execução ser verificada. Depois de uma interrupção, execute o mesmo comando de novo. Só são enviadas as diferenças, e termina com 0 quando o estado passa a `complete`.
 
-### Execuções interrompidas e retoma
+### Requisitos e unidades
 
-O ficheiro de estado regista `status`. O valor é `incomplete` desde antes de o primeiro byte ser escrito até uma execução ser verificada, e uma imagem `incomplete` não é utilizável. Ctrl-C, uma ligação perdida ou um processo terminado à força deixam-na assim. Voltar a executar o mesmo comando retoma, e só as diferenças são enviadas. O comando termina com código 0 quando o estado passa a `complete`.
+A transferência exige o rsync 3.1.3 ou superior localmente, sem recurso a SFTP. No macOS execute `brew install rsync`, porque o openrsync incluído não o consegue executar. No Windows, instale o MSYS2 com rsync ou use a aplicação de ambiente de trabalho. O FAT32 não suporta ficheiros com mais de 4 GiB, e a execução é recusada. O exFAT sem suporte para ficheiros esparsos guarda o tamanho aparente completo.
 
-### Requisitos
-
-A transferência precisa de rsync 3.1.3 ou posterior neste computador e não tem alternativa por SFTP. As distribuições Linux incluem-no. No macOS, `brew install rsync` substitui o openrsync fornecido de origem, que não consegue executar a transferência. No Windows, instala-se o MSYS2 com o pacote rsync, ou usa-se a aplicação de ambiente de trabalho.
-
-### Unidades externas
-
-O sistema de ficheiros do destino decide o que cabe.
-
-- **FAT32** não consegue guardar um ficheiro com mais de 4 GiB, e o comando recusa a execução.
-- **exFAT** sem suporte para ficheiros esparsos guarda a imagem com o seu tamanho aparente completo, pelo que a verificação de espaço livre conta esse tamanho.
-- Um **snapshot copy-on-write** tirado localmente do destino (btrfs, ZFS, APFS) mantém versões anteriores da imagem. Cada atualização no local custa então os blocos alterados além dos antigos.
-
-## Download a partir do armazenamento de backup
+## Transferir a partir do armazenamento de backups
 
 ```bash
 export REDIACC_TOKEN=<api-token>
 rdc backup download mail --store --to /mnt/usb
-```
-
-`--store` reconstrói a imagem diretamente a partir do armazenamento de chunks, sem qualquer máquina envolvida. O token em `REDIACC_TOKEN` precisa dos scopes `backup:read` e `backup:restore`. Um login da CLI nunca inclui `backup:restore`, por isso o token cria-se na página API Tokens do portal. Tem de pertencer a uma equipa e ter sido criado por um proprietário ou administrador atual da organização.
-
-`--store` aceita exatamente um nome de repositório. Não aceita `-m`, `--checkpoint`, `--all`, `--include-forks`, `--bwlimit`, `--retries`, `--skip-verify` nem `--skip-space-check`: a obtenção a partir do armazenamento tem a sua própria retoma e verifica cada chunk.
-
-A imagem é escrita em `<dir>/<name>.<tag>.img`. Uma obtenção interrompida mantém a cópia parcial, e o mesmo comando retoma a partir dela.
-
-### Escolher um snapshot com `--at`
-
-Por predefinição, obtém-se o snapshot mais recente. `--at <time|snapshot>` seleciona outro, seja uma hora em ISO 8601 ou um id de snapshot. Aplica-se apenas com `--store`.
-
-```bash
 rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 ```
 
-Numa plataforma que não seja Linux, a imagem obtida está encriptada e não pode ser aberta localmente. Envia-se para uma máquina Linux com `rdc backup upload`.
+O `--store` reconstrói a imagem a partir do armazenamento de chunks sem nenhuma máquina envolvida. Recebe exatamente um nome de repositório e nenhuma das opções de transferência de máquina acima, porque a obtenção do armazenamento verifica todos os chunks e retoma por si.
+
+- **Token.** O `REDIACC_TOKEN` precisa dos âmbitos `backup:read` e `backup:restore`. Um início de sessão da CLI nunca traz `backup:restore`, por isso crie o token na página API Tokens do portal, numa equipa, como proprietário ou administrador da organização.
+- **Snapshot.** É obtido o mais recente do repositório indicado. Um fork tem snapshots próprios, por isso indique-o como `name:tag`. O `--at <time|snapshot>` escolhe outro, e o `--from <storeId>` lê um [armazenamento](/pt/docs/backup-destinations) indicado.
+- **Script.** Quando os backups do repositório vêm de duas máquinas e o `rdc` não consegue saber qual é a pretendida, um script é recusado. Indique a máquina uma vez, como `mail@<machine>`, e o mesmo comando funciona todas as noites. Para uma máquina que não está na configuração, a recusa apresenta um código a usar em vez do nome.
+- **Retoma.** Uma obtenção interrompida mantém a cópia parcial, e o mesmo comando continua.
+
+A imagem é escrita em `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` é a hora UTC e o id curto do snapshot, por isso cada snapshot mantém o seu próprio ficheiro e um download nunca altera outro. Fora do Linux permanece encriptada e não pode ser aberta localmente, por isso envie-a para uma máquina Linux com `rdc backup upload`.
+
+Para poupar transferência e espaço, `--update <file>` transforma uma imagem mais antiga do mesmo diretório no snapshot obtido. A imagem mais antiga deixa de existir, e a saída indica os dois snapshots.
 
 ## Enviar uma cópia de volta
 
 ```bash
-rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
+rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
-`rdc backup upload` envia uma imagem descarregada para uma máquina e regista-a como um novo repositório. A transferência retoma após uma interrupção, e a máquina verifica o sha256 e o cabeçalho LUKS antes de colocar a imagem. O ficheiro de estado ao lado da imagem fornece a credencial. Quando esse ficheiro se perde, `--from-repo <name>` indica o repositório que a fornece.
+O `rdc backup upload` envia uma imagem transferida para uma máquina e regista-a como um novo repositório. A transferência retoma após uma interrupção, e a máquina verifica o sha256 e confirma que a imagem é um repositório encriptado válido antes de a colocar. O ficheiro de estado ao lado da imagem fornece a chave de disco, ou o `--from-repo <name>` indica o repositório que a fornece quando o ficheiro se perdeu. Outras opções: `--as <name>` dá nome ao repositório, `--datastore <name>` escolhe o datastore, `--up` inicia-o, `--bwlimit` e `--retries` equivalem às da transferência, e `--skip-verify` dispensa a comparação sha256.
 
-| Flag | Efeito |
-|------|--------|
-| `--as <name>` | Nome do novo repositório (predefinição: o nome da imagem) |
-| `--datastore <name>` | Colocar a imagem num datastore indicado pelo nome |
-| `--from-repo <name>` | Fornecer a credencial e a linhagem quando o ficheiro de estado é inutilizável |
-| `--bwlimit <rate>`, `--retries <n>` | Iguais aos do download |
-| `--up` | Iniciar o repositório depois de registado |
-| `--skip-verify` | Saltar a comparação com o sha256 registado no download |
+Uma imagem enviada traz de volta os dados próprios do cliente. A sua primeira licença nunca espera por causa do número de máquinas, mesmo que o repositório arranque dias depois ou a partir de outro computador com a mesma configuração. Se a conta não conhecer o repositório de onde a imagem foi copiada, a licença conta como trabalho novo, e o `rdc` avisa antes da transferência. Um `rdc` mais antigo que altere a configuração antes dessa primeira licença perde a origem, e a licença conta então como trabalho novo: atualizar primeiro cada `rdc` que use a configuração.
 
 ## Snapshots de transferência obsoletos
 
-Uma transferência terminada à força pode deixar o seu snapshot na máquina. `rdc machine status` conta os snapshots de transferência obsoletos no resumo do pool, e `rdc machine prune <machine> --dry-run` lista-os. Executar `rdc machine prune <machine>` remove-os.
+Uma transferência terminada à força pode deixar o seu snapshot para trás. O `rdc machine prune <machine>` remove-o (`--dry-run` lista primeiro).
 
-Ver [Backup e Restauro](/pt/docs/backup-restore) para os snapshots para o armazenamento de chunks.
+## Relacionado
+
+- [Cópia de Segurança e Restauro](/pt/docs/backup-restore)
+- [Cópias de máquina para máquina](/pt/docs/backup-restore-machine-copy)
+- [Limpeza](/pt/docs/pruning)

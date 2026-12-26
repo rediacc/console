@@ -1,0 +1,75 @@
+Pinigų grąžinimo politika
+Įsigaliojimo data: 2027 m. sausio 28 d.
+
+1. Apžvalga
+
+Šioje Pinigų grąžinimo politikoje išdėstytos pinigų grąžinimo už Rediacc platformos prenumeratas ir profesionalias paslaugas sąlygos. Norime, kad būtumėte patenkinti mūsų paslaugomis, ir prašymus grąžinti pinigus nagrinėjame sąžiningai ir skaidriai. Ši politika neriboja jokios teisės, kurią jums suteikia įstatymas.
+
+Jei pirkote iš perpardavėjo, prašykite, kad kainą grąžintų perpardavėjas, nes mokėjote jam. Jūsų teisės mūsų atžvilgiu pagal įstatymą išlieka.
+
+2. Platformos prenumeratos
+
+Rediacc siūlo kelis prenumeratos lygius mūsų infrastruktūros automatizavimo platformai. Mokamoms prenumeratoms taikomos šios sąlygos:
+
+2.1 Nemokamas lygis
+
+Free planas nieko nekainuoja ir nereikalauja mokėjimo duomenų, todėl pinigų grąžinimas netaikomas. Tai atsarginis planas, į kurį jūsų paskyra grįžta pasibaigus mokamai prenumeratai.
+
+2.2 Mokami lygiai
+
+Už mokamas prenumeratas (Professional ir Business) atsiskaitoma iš anksto kas mėnesį arba kas metus. Kainos nurodytos mūsų kainų puslapyje <https://www.rediacc.com/lt/pricing>. Dėl Enterprise planų susitariama atskirai, per įgaliotą partnerį arba tiesiogiai su Rediacc. Kadangi šios paslaugos teikiamos skaitmeniniu būdu ir ištekliai skiriami prasidėjus mokamai prenumeratai, pinigai už prenumeratas paprastai negrąžinami. Tai neriboja pinigų grąžinimo, kurį jums suteikia jūsų šalies įstatymas, pavyzdžiui, dėl trūkumo.
+
+Tačiau taikomos šios taisyklės:
+
+- Sąskaita išrašoma iš anksto: už Professional ir Business sąskaitos faktūros iš anksto išrašomos kas mėnesį arba kas metus. Free planui mokėti nereikia, todėl komanda gali išbandyti produktą prieš pirkdama.
+- Paslaugos sutrikimas: jei platformoje yra ilga prastova (daugiau kaip 48 valandas iš eilės), kurios priežastis nėra planinė priežiūra, galite prašyti kredito už sutrikimo dienas. Kaip ir Paslaugų kreditas, jis sumažina kitas jūsų sąskaitas faktūras ir pinigais neišmokamas. Jei prenumerata baigiasi, kol jis nepanaudotas, pratęsiame prenumeratą tiek dienų, už kiek sumoka likutis. Jei dėl to paties sutrikimo pagal Paslaugų lygio sutartį <https://www.rediacc.com/lt/service-level-agreement> jums priklauso ir Paslaugų kreditas, gaunate didesnįjį iš dviejų, o ne abu.
+- Atsiskaitymo klaidos: jei iš jūsų nuskaityta neteisingai (pvz., pinigai nuskaityti du kartus arba už netinkamą lygį), grąžinsime visą klaidingai nuskaitytą sumą.
+- Vartotojo sutarties atsisakymas: jei esate vartotojas ir per keturiolika (14) dienų atsisakote savo užsakymo, pinigus grąžiname taip, kaip nurodyta pranešime apie teisę atsisakyti sutarties, pateiktame Paslaugų teikimo sąlygose <https://www.rediacc.com/lt/terms-of-service>.
+- Rediacc AI kreditai: paprastai už nepanaudotus kreditus pinigų negrąžiname. Pinigus už kreditus, už kuriuos sumokėjote ir kurių nepanaudojote, grąžiname tik tada, jei (a) nutraukiame Rediacc AI teikimą, (b) nutraukiame jūsų Enterprise Prenumeratą ir dėl to nėra jūsų kaltės, (c) jūs ją nutraukiate dėl svarbios priežasties, kurią sukėlėme mes, (d) ji baigiasi, nes nesutinkate su mūsų daromu pakeitimu, dėl kurio Paslaugų teikimo sąlygos ar Duomenų tvarkymo sutartis leidžia ją nutraukti (sutarties perkėlimas kitai įmonei, naujas Pagalbinis duomenų tvarkytojas ar naujos Sąlygos), arba (e) to reikalauja įstatymas. Šiais atvejais pinigus už juos grąžiname be prašymo. Už kreditus, kuriuos suteikėme be mokėjimo, pinigų niekada negrąžiname. Išsamiau nurodyta Paslaugų teikimo sąlygų <https://www.rediacc.com/lt/terms-of-service> 7.1 skyriuje.
+
+2.3 Metinės prenumeratos
+
+Metines prenumeratas galima nutraukti bet kada. Nutraukus prenumeratą, prieiga išlieka iki dabartinio atsiskaitymo laikotarpio pabaigos, tada jūsų paskyra grįžta į Free planą. Už likusius metinės prenumeratos mėnesius jokia pinigų dalis negrąžinama, nebent teisę į grąžinimą jums suteikia Paslaugų teikimo sąlygos arba įstatymas. Verslininko metinė prenumerata po metų pratęsiama, nebent ji nutraukiama anksčiau arba Paslaugų teikimo sąlygų 7.3 skyriuje nurodyta, kad ji baigiasi. Vartotojo metinė prenumerata po metų baigiasi ir savaime nepratęsiama.
+
+3. Profesionalios paslaugos
+
+Profesionalios paslaugos siūlomos tik verslininkams. Rediacc teikia profesionalias paslaugas, įskaitant architektūros peržiūras, pagalbą perkeliant, individualių integracijų kūrimą ir skirtąją pagalbą, už kurias atsiskaitoma komerciniame pasiūlyme arba užsakymo formoje nurodytu valandiniu įkainiu. Taikomos šios pinigų grąžinimo sąlygos:
+
+- Prieš pradedant darbą: visa suma grąžinama, jei sutartį nutraukiate, kol dar neatlikta jokio darbo
+- Teikiant paslaugas: sąskaita faktūra išrašoma tik už dirbtas valandas. Už nepanaudotas iš anksto apmokėtas valandas pinigai grąžinami
+- Ginčai dėl kokybės: jei esate nepatenkinti, greitai mums apie tai praneškite, kad galėtume tai ištaisyti. Jūsų teisės pagal įstatymą išlieka.
+- Minimali apimtis: kai kuriems paslaugų paketams taikomas minimalus įsipareigojimas. Nutraukus sutartį nepasibaigus minimaliam laikotarpiui, gali būti taikomas nutraukimo mokestis, kaip nurodyta jūsų paslaugų sutartyje
+
+4. Kaip prašyti grąžinti pinigus
+
+Norėdami prašyti grąžinti pinigus, parašykite el. laišką adresu contact@rediacc.com <mailto:contact@rediacc.com> ir nurodykite:
+
+- Jūsų paskyros el. pašto adresą
+- Prenumeratą arba paslaugą, už kurią prašote grąžinti pinigus
+- Prašymo grąžinti pinigus priežastį
+- Susijusius užsakymų ar sąskaitų faktūrų numerius
+
+Į visus prašymus grąžinti pinigus siekiame atsakyti per 5 darbo dienas.
+
+5. Pinigų grąžinimo vykdymas
+
+Dėl prašymo grąžinti pinigus sprendžiame nepagrįstai nedelsdami. Patvirtintą grąžintiną sumą sumokame per keturiolika (14) dienų nuo tada, kai patvirtiname pinigų grąžinimą. Pinigai, kuriuos pagal įstatymą vartotojas turi teisę atgauti po sutarties atsisakymo, kainos sumažinimo ar sutarties pabaigos, sumokami per keturiolika (14) dienų nuo tada, kai mus pasiekia jo pareiškimas. Pinigus grąžiname banko pavedimu į sąskaitą, iš kurios gautas mokėjimas, sąskaitos faktūros valiuta. Savo banko išlaidas apmokame mes. Pinigų grąžinimas, kurį įstatymas suteikia vartotojui, vartotojui nieko nekainuoja. Gaunate kreditinę PVM sąskaitą faktūrą. Sutinkate, kad šiuo mokėjimu pareiga grąžinti pinigus yra įvykdyta, taip pat ir tada, kai už jus sumokėjo kitas asmuo. Jei tos sąskaitos nebėra, mokame į kitą jūsų pačių vardu atidarytą sąskaitą, kai įrodote mums, kad ji jūsų. Kitiems asmenims pinigų negrąžiname, nebent to reikalauja įstatymas.
+
+Kaip greitai po to suma atsiras jūsų sąskaitos išraše, priklauso nuo jūsų banko ar mokėjimo paslaugų tiekėjo.
+
+6. Kas negrąžinama
+
+Pinigai už toliau nurodytus dalykus negrąžinami, nebent teisę juos atgauti jums suteikia įstatymas arba Paslaugų teikimo sąlygos:
+
+- Jau prasidėję atsiskaitymo laikotarpiai, už kuriuos išrašyta sąskaita faktūra, išskyrus 2.2 skyriuje nurodytus atvejus
+- Jau suteiktos ir priimtos profesionalių paslaugų valandos
+- Mokesčiai, atsiradę dėl to, kad pažeidėte Paslaugų teikimo sąlygas <https://www.rediacc.com/lt/terms-of-service>
+- Nepanaudoti Rediacc AI kreditai, išskyrus 2.2 skyriuje nurodytus atvejus
+
+7. Šios politikos pakeitimai
+
+Šią Pinigų grąžinimo politiką kartkartėmis galime atnaujinti. Pakeitimai skelbiami šiame puslapyje su atnaujinta įsigaliojimo data. Sandoriui taikoma politika, galiojusi jūsų pirkimo metu.
+
+Turite klausimų?
+
+Jei turite klausimų apie pinigų grąžinimą ar jums reikia pagalbos, rašykite mums adresu contact@rediacc.com <mailto:contact@rediacc.com>.

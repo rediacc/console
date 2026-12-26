@@ -67,8 +67,9 @@ describe('job step bindings', () => {
     const get = vi
       .spyOn(configService, 'getRepository')
       .mockResolvedValue({ repositoryGuid: 'g-1' } as never);
+    vi.spyOn(configService, 'getRepositoryKey').mockResolvedValue('app:latest');
     const remove = vi
-      .spyOn(configService, 'removeRepository')
+      .spyOn(configService, 'archiveRepository')
       .mockResolvedValue(undefined as never);
     vi.spyOn(outputService, 'warn').mockImplementation(() => undefined);
 
@@ -76,7 +77,7 @@ describe('job step bindings', () => {
     await handler(ctx({ state: 'failed', params: { repo: 'app', guid: 'g-1' } }));
 
     expect(get).toHaveBeenCalledWith('app');
-    expect(remove).toHaveBeenCalledWith('app');
+    expect(remove).toHaveBeenCalledWith('app:latest');
   });
 
   it('rollbackCreate leaves a same-named repo registered after the failure alone', async () => {
@@ -84,7 +85,7 @@ describe('job step bindings', () => {
       repositoryGuid: 'g-newer',
     } as never);
     const remove = vi
-      .spyOn(configService, 'removeRepository')
+      .spyOn(configService, 'archiveRepository')
       .mockResolvedValue(undefined as never);
 
     const handler = await resolveStepHandler('rollbackCreate');
@@ -95,7 +96,7 @@ describe('job step bindings', () => {
 
   it('rollbackCreate refuses a plan that carries no GUID', async () => {
     const remove = vi
-      .spyOn(configService, 'removeRepository')
+      .spyOn(configService, 'archiveRepository')
       .mockResolvedValue(undefined as never);
 
     const handler = await resolveStepHandler('rollbackCreate');

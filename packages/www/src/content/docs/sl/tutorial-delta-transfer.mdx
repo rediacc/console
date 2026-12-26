@@ -1,0 +1,54 @@
+---
+title: "Prenos razlik"
+description: "Prvi prenos na drug stroj kopira vse; vsak naslednji prenese samo spremenjene bloke, in to samodejno."
+category: "Tutorials"
+tags:
+  - backup
+  - storage
+subcategory: advanced
+order: 17
+language: sl
+sourceHash: "ce0065704f6c7d18"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vadnica: prenos razlik](/assets/tutorials/tutorial-delta-transfer.cast)
+
+# Prenos razlik
+
+Repozitorij dvakrat pošljite na drug stroj. Prvi prenos prenese vse. Drugi prenese samo tisto, kar se je spremenilo: isti ukaz, brez zastavic, brez vodenja evidence. In tega vam ni treba verjeti na besedo, ker izpis ukaza push natančno pokaže, koliko se je preneslo.
+
+## Bloki, ne bajti
+
+![Bloki, ne bajti](/img/tutorials/tutorial-delta-transfer/slide-1.svg)
+
+Po prvem prenosu CLI na obeh strojih obdrži enako nespremenljivo osnovno sliko. Naslednji prenos primerja bloke s to osnovo in pošlje samo razliko.
+
+## 1. korak: osnovni prenos
+
+<TutorialStep number={1} />
+
+Izpis to jasno pove: `2.0 GB transferred in 44.4s (full)`. Prenesla se je celotna slika, na obeh straneh pa je ostala enaka osnova za razlike.
+
+## 2. korak: nekaj spremenite
+
+<TutorialStep number={2} />
+
+## 3. korak: pošljite razliko
+
+<TutorialStep number={3} />
+
+Isti ukaz, povsem drugačna vrstica: `50.8 MB transferred in 5.7s (delta vs base ..., image 2.0 GB)`. Spremenilo se je petdeset megabajtov, zato se je od dvogigabajtne slike preneslo približno petdeset megabajtov.
+
+## 4. korak: usklajeno v nekaj sekundah
+
+<TutorialStep number={4} />
+
+Oba stroja imata isti repozitorij, osvežen za ceno spremembe in ne velikosti. Urne varnostne kopije med stroji niso več drage.
+
+> Želite to določiti sami? `--delta-base <guid>` določi osnovo za primerjavo, `--strategy` pa izbere algoritem za bločne razlike. Privzeto se oboje določi samo.
+
+---
+
+Naprej: [Upravljanje shrambe](/sl/docs/tutorial-storage-management).

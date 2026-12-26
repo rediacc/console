@@ -6,9 +6,10 @@
  *   1. ACME cert-cache entries whose anchor (GUID / repo name / machine)
  *      is no longer in the active config.
  *   2. Expired archived repositories, `resources.deletedRepositories[]`
- *      entries whose `deletedAt` is older than `defaults.pruneGraceDays`
- *      (default 7). In-grace entries are kept for accidental-delete
- *      recovery.
+ *      entries whose `deletedAt` is older than ARCHIVE_RETENTION_DAYS
+ *      (90, as long as the server keeps their backups). Younger entries are
+ *      kept, and so is one of any age that holds the only copy of a disk key:
+ *      a person purges it by its GUID.
  *   3. Dangling cross-references (machine→strategy, strategy→repo).
  *   4. References to a machine the config no longer has (#80f7476a): `state.licenseRefresh` and
  *      `pushState` entries are dropped (runtime records, no secrets); repository entries placed on
@@ -21,17 +22,31 @@
 
 import { gunzipSync, gzipSync } from 'node:zlib';
 import type { ArchivedRepository, RdcConfig } from '@rediacc/shared/config-schema';
+import { type KeyHolder, liveKeyHolders } from '@rediacc/shared/config-slices';
+import { t } from '../../i18n/index.js';
 import { parseRepoRef } from '../../utils/config-schema.js';
+import { ValidationError } from '../../utils/errors.js';
 import { type ConfigAnchors, pruneCertsByAnchor } from '../account/cert-cache.js';
-import { type DroppedRef, pruneDanglingRefs } from './config-refs-prune.js';
+import { currentRequestConfig } from '../core/request-context.js';
+import {
+  type DroppedRef,
+  type FollowedRef,
+  type KeptRef,
+  pruneDanglingRefs,
+  type RefsPruneResult,
+} from './config-refs-prune.js';
 import { configService } from './config-resources.js';
+import {
+  ARCHIVE_RETENTION_DAYS,
+  archiveKeyOf,
+  expiredRecords,
+} from './config-resources-archive.js';
 import { buildArchivedRecord } from './config-resources-resolve.js';
+import { flattenRepositories } from './flat-repositories.js';
+import { storedGrandTag } from './grand-tag.js';
 import { findGoneMachineRepos, type GoneMachineRepo, machineExists } from './machine-gone-repos.js';
-import { flattenRepositories } from './resource-state.js';
 import { updateSyncedConfig } from './synced-write.js';
 
-/** Default archive grace period if not set in config. Mirrors `prune.ts`. */
-const DEFAULT_GRACE_DAYS = 7;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export interface ConfigPruneOptions {
@@ -41,14 +56,13 @@ export interface ConfigPruneOptions {
   certsOnly?: boolean;
   archivesOnly?: boolean;
   refsOnly?: boolean;
-  /** Override the archive grace window for this invocation. */
-  graceDays?: number;
   /** Drop in-grace archives too (mirrors `config repository purge-archived`). */
   purgeArchived?: boolean;
+  /** The only records that may go, by `archiveKeyOf`: those a person has seen. One that was archived since then stays. */
+  mayGo?: ReadonlySet<string>;
   /**
-   * Remove repository entries that are placed on no machine. Opt-in: a repo
-   * entry carries its LUKS credential and SSH key, so dropping one is
-   * unrecoverable if the image turns out to exist somewhere after all.
+   * Move repository entries that are placed on no machine into the archive. Never dropped: an entry
+   * holds the key of its disk, which can exist somewhere after all.
    */
   orphanRepos?: boolean;
   /**
@@ -56,6 +70,8 @@ export interface ConfigPruneOptions {
    * dropped: the credential stays restorable until the archive grace expires.
    */
   goneMachineRepos?: boolean;
+  /** A person has said that apps nobody can find leave the backup strategies. */
+  dropIncludes?: boolean;
 }
 
 export interface CertPruneEntry {
@@ -71,19 +87,31 @@ export interface ArchiveGraceEntry {
   daysRemaining: number;
 }
 
+interface ArchiveClasses {
+  expired: ArchivedRepository[];
+  lastKeys: ArchivedRepository[];
+  inGrace: ArchiveGraceEntry[];
+}
+
 export interface ConfigPruneAnalysis {
   /** Cert names that would be (or were) removed from the cache. */
   staleCerts: CertPruneEntry[];
   /** Archived repos whose grace expired and would be (or were) purged. */
   expiredArchives: ArchivedRepository[];
+  /** Archived repos past their grace that stay, as the last holder of a disk key: a person purges one by its GUID. */
+  lastKeyArchives: ArchivedRepository[];
   /** Archived repos still in grace, kept, listed for visibility. */
   graceArchives: ArchiveGraceEntry[];
   /** Cross-reference values that would be (or were) dropped. */
   droppedRefs: DroppedRef[];
-  /** Soft warnings: references flagged rather than auto-removed (none since the storages family was retired). */
+  /** Names in a strategy that follow their app to its new name. */
+  followedRefs: FollowedRef[];
+  /** Names in an include list that stay although nothing answers to them. */
+  keptRefs: KeptRef[];
+  /** What to say about the names that stay. */
   warnings: string[];
   /**
-   * Repository entries placed on no machine. Always reported; only removed when
+   * Repository entries placed on no machine. Always reported; only archived when
    * `orphanRepos` is set.
    */
   orphanRepos: OrphanRepoEntry[];
@@ -245,38 +273,41 @@ export function pruneCertCacheBuckets(config: RdcConfig, anchors: ConfigAnchors)
   return removed;
 }
 
-/** Categorize archives as expired vs in-grace based on `deletedAt`. */
+/**
+ * Categorize archives by `deletedAt`: still kept, or past ARCHIVE_RETENTION_DAYS. Of the latter, one whose disk key no other
+ * record and no `live` entry holds is kept as well (`lastKeys`).
+ */
 export function classifyArchives(
   archives: ArchivedRepository[],
-  graceDays: number,
+  live: readonly KeyHolder[],
   now: Date = new Date()
-): { expired: ArchivedRepository[]; inGrace: ArchiveGraceEntry[] } {
-  const cutoffMs = now.getTime() - graceDays * MS_PER_DAY;
-  const expired: ArchivedRepository[] = [];
+): ArchiveClasses {
+  const cutoffMs = now.getTime() - ARCHIVE_RETENTION_DAYS * MS_PER_DAY;
   const inGrace: ArchiveGraceEntry[] = [];
   for (const a of archives) {
     const ts = Date.parse(a.deletedAt);
     if (Number.isNaN(ts)) continue;
-    if (ts < cutoffMs) {
-      expired.push(a);
-    } else {
+    if (ts >= cutoffMs) {
       const daysAgo = Math.floor((now.getTime() - ts) / MS_PER_DAY);
       inGrace.push({
         name: a.name,
         guid: a.repositoryGuid,
         daysAgo,
-        daysRemaining: Math.max(0, graceDays - daysAgo),
+        daysRemaining: Math.max(0, ARCHIVE_RETENTION_DAYS - daysAgo),
       });
     }
   }
-  return { expired, inGrace };
+  return { ...expiredRecords(archives, live, now.getTime()), inGrace };
 }
 
 const EMPTY_ANALYSIS: ConfigPruneAnalysis = {
   staleCerts: [],
   expiredArchives: [],
+  lastKeyArchives: [],
   graceArchives: [],
   droppedRefs: [],
+  followedRefs: [],
+  keptRefs: [],
   warnings: [],
   orphanRepos: [],
   orphanStateRepos: [],
@@ -309,39 +340,66 @@ function selectBuckets(options: ConfigPruneOptions): {
  */
 function prunePass(cfg: RdcConfig, options: ConfigPruneOptions): ConfigPruneAnalysis {
   const { wantCerts, wantArchives, wantRefs } = selectBuckets(options);
-  const graceDays = options.graceDays ?? cfg.defaults?.pruneGraceDays ?? DEFAULT_GRACE_DAYS;
 
+  const archive = [...(cfg.resources?.deletedRepositories ?? [])];
   // Archives FIRST so the cert anchors below are computed against the post-prune resource set; otherwise certs whose anchor is in expiredArchives would be classified as live and survive the run.
-  const arch = wantArchives
-    ? mutateAndExtractArchives(cfg, graceDays, Boolean(options.purgeArchived))
-    : { expired: [] as ArchivedRepository[], inGrace: [] as ArchiveGraceEntry[] };
+  const arch: ArchiveClasses = wantArchives
+    ? mutateAndExtractArchives(cfg, options, liveKeyHolders(cfg.resources?.repositories))
+    : { expired: [], lastKeys: [], inGrace: [] };
 
   const goneMachineRepos = findGoneMachineRepos(cfg);
-  if (options.goneMachineRepos) archiveGoneMachineRepos(cfg, goneMachineRepos);
+  if (options.goneMachineRepos) archiveFamilies(cfg, goneMachineRepos);
   const goneMachineState = wantRefs || options.goneMachineRepos ? pruneGoneMachineState(cfg) : [];
 
   const staleCerts = wantCerts ? pruneCertCacheBuckets(cfg, buildConfigAnchors(cfg)) : [];
-  const refs = wantRefs
-    ? pruneDanglingRefs(cfg)
-    : { dropped: [] as DroppedRef[], warnings: [] as string[] };
+  archive.push(...(cfg.resources?.deletedRepositories ?? []));
+  const refs: Omit<RefsPruneResult, 'cleaned'> = wantRefs
+    ? pruneDanglingRefs(cfg, { dropIncludes: options.dropIncludes, archive })
+    : { dropped: [], followed: [], kept: [], warnings: [] };
 
   // Reported whichever bucket filter is active: an orphan repo entry is worth surfacing even when the operator asked for a narrower run, because it is the one leftover that silently carries secrets.
   const orphanRepos = findOrphanRepos(cfg);
-  if (options.orphanRepos) removeOrphanRepos(cfg, orphanRepos);
-  // Runs after removal so entries dropped above have their state records collected in the same pass rather than needing a second invocation.
-  const orphanStateRepos = pruneOrphanStateRepos(cfg);
+  if (options.orphanRepos) archiveFamilies(cfg, orphanRepos);
+  // Runs after that so entries dropped above have their state records collected in the same pass rather than needing a second invocation.
+  // A name that stays in a strategy keeps its record: the network id in it can still show where the app went.
+  const orphanStateRepos = pruneOrphanStateRepos(cfg, namedByStrategies(cfg));
 
   return {
     staleCerts,
     expiredArchives: arch.expired,
+    lastKeyArchives: arch.lastKeys,
     graceArchives: arch.inGrace,
     droppedRefs: refs.dropped,
+    followedRefs: refs.followed,
+    keptRefs: refs.kept,
     warnings: refs.warnings,
     orphanRepos,
     orphanStateRepos,
     goneMachineRepos,
     goneMachineState,
   };
+}
+
+const namedByStrategies = (cfg: RdcConfig): Set<string> =>
+  new Set(
+    Object.values(cfg.resources?.backupStrategies ?? {})
+      .flatMap(({ include }) => include ?? [])
+      .map((ref) => parseRepoRef(ref).name)
+  );
+
+/**
+ * Refuse a run on the config of an agent grant. A grant opens the base sections and the machines and
+ * repositories it was approved for (config-slices `scopedPointers`), never the strategies or the archive, so
+ * the sweep would drop what it merely cannot see. The recorder of a grant's document names no slice; the one
+ * of a console run names the leaves of the whole document. The imports are lazy: a laptop run opens no slice.
+ */
+async function refuseGrantConfig(): Promise<void> {
+  const config = currentRequestConfig()?.config;
+  if (!config) return;
+  const { sliceRecorderOf } = await import('../serve/sliced-config.js');
+  if (sliceRecorderOf(config)?.pointers.size === 0) {
+    throw new ValidationError(t('commands.config.prune.refusedForGrant'));
+  }
 }
 
 /**
@@ -351,6 +409,7 @@ function prunePass(cfg: RdcConfig, options: ConfigPruneOptions): ConfigPruneAnal
 export async function analyzeConfigPrune(
   options: ConfigPruneOptions = {}
 ): Promise<ConfigPruneAnalysis> {
+  await refuseGrantConfig();
   const config = await configService.getCurrent();
   if (!config) return structuredClone(EMPTY_ANALYSIS);
   // Deep-clone so the analysis pass leaves the in-memory config untouched.
@@ -380,29 +439,12 @@ export function findOrphanRepos(cfg: RdcConfig): OrphanRepoEntry[] {
         ('datastore' in placement && Boolean(placement.datastore)));
     if (placed) continue;
 
-    const grandTag = repo.grand ? repo.tags[repo.grand] : undefined;
+    const pointer = storedGrandTag(name, repo);
+    const grandTag = pointer ? repo.tags[pointer] : undefined;
     orphans.push({ name, guid: grandTag?.repositoryGuid });
   }
 
   return orphans;
-}
-
-/**
- * Remove the given repository entries from `cfg` in-place.
- *
- * Also drops the matching `state.repos.<name>` runtime record. Per-repo runtime
- * status lives there rather than on the resource entry, and nothing else prunes
- * it, leaving it behind strands that repo's `networkId` in the allocation
- * space, so a later repo create can believe an ID is taken when no repo owns it.
- */
-function removeOrphanRepos(cfg: RdcConfig, orphans: OrphanRepoEntry[]): void {
-  const repos = cfg.resources?.repositories;
-  const stateRepos = cfg.state?.repos;
-
-  for (const { name } of orphans) {
-    if (repos) delete repos[name];
-    if (stateRepos) delete stateRepos[name];
-  }
 }
 
 /**
@@ -414,11 +456,14 @@ function removeOrphanRepos(cfg: RdcConfig, orphans: OrphanRepoEntry[]): void {
  * collects them, and each one strands a `networkId` in the allocation space
  * that no live repo owns.
  */
-export function pruneOrphanStateRepos(cfg: RdcConfig): OrphanStateRepo[] {
+export function pruneOrphanStateRepos(
+  cfg: RdcConfig,
+  stillNamed: ReadonlySet<string> = new Set()
+): OrphanStateRepo[] {
   const stateRepos = cfg.state?.repos;
   if (!stateRepos) return [];
 
-  const live = new Set(Object.keys(cfg.resources?.repositories ?? {}));
+  const live = new Set([...Object.keys(cfg.resources?.repositories ?? {}), ...stillNamed]);
   const dropped: OrphanStateRepo[] = [];
 
   for (const name of Object.keys(stateRepos)) {
@@ -434,7 +479,7 @@ export function pruneOrphanStateRepos(cfg: RdcConfig): OrphanStateRepo[] {
  * Move every tag of each listed family into `resources.deletedRepositories` (the same record
  * `repo delete --archive-config` writes), and drop the family and its `state.repos` runtime.
  */
-function archiveGoneMachineRepos(cfg: RdcConfig, gone: GoneMachineRepo[]): void {
+function archiveFamilies(cfg: RdcConfig, gone: readonly { name: string }[]): void {
   const families = cfg.resources?.repositories;
   if (!cfg.resources || !families || gone.length === 0) return;
   const flat = flattenRepositories(families, cfg.state?.repos);
@@ -442,7 +487,7 @@ function archiveGoneMachineRepos(cfg: RdcConfig, gone: GoneMachineRepo[]): void 
   for (const { name } of gone) {
     const keys = Object.keys(families[name]?.tags ?? {}).map((tag) => `${name}:${tag}`);
     archived.push(
-      ...keys.filter((key) => key in flat).map((key) => buildArchivedRecord(key, flat[key]))
+      ...keys.filter((key) => key in flat).map((key) => buildArchivedRecord(key, flat[key], false))
     );
     delete families[name];
     if (cfg.state?.repos) delete cfg.state.repos[name];
@@ -501,16 +546,18 @@ function dropGonePushEntries(cfg: RdcConfig, runtime: RepoRuntimeRecord, prefix:
 /** Classify and remove expired archives from `cfg` in-place; return both lists. */
 function mutateAndExtractArchives(
   cfg: RdcConfig,
-  graceDays: number,
-  purgeAll: boolean
-): { expired: ArchivedRepository[]; inGrace: ArchiveGraceEntry[] } {
+  { purgeArchived, mayGo }: ConfigPruneOptions,
+  holders: readonly KeyHolder[]
+): ArchiveClasses {
   const all = cfg.resources?.deletedRepositories ?? [];
-  const cls = purgeAll
-    ? { expired: all, inGrace: [] as ArchiveGraceEntry[] }
-    : classifyArchives(all, graceDays);
+  const found: ArchiveClasses = purgeArchived
+    ? { expired: all, lastKeys: [], inGrace: [] }
+    : classifyArchives(all, holders);
+  const expired = found.expired.filter((a) => mayGo?.has(archiveKeyOf(a)) ?? true);
+  const cls = { ...found, expired };
   if (cfg.resources && cls.expired.length > 0) {
-    const expiredGuids = new Set(cls.expired.map((e) => e.repositoryGuid));
-    cfg.resources.deletedRepositories = all.filter((a) => !expiredGuids.has(a.repositoryGuid));
+    // By record, not by GUID: a repository that was restored and deleted again has a second, younger one.
+    cfg.resources.deletedRepositories = all.filter((a) => !cls.expired.includes(a));
     if (cfg.resources.deletedRepositories.length === 0) {
       delete cfg.resources.deletedRepositories;
     }
@@ -527,6 +574,7 @@ function mutateAndExtractArchives(
 export async function applyConfigPrune(
   options: ConfigPruneOptions = {}
 ): Promise<ConfigPruneAnalysis> {
+  await refuseGrantConfig();
   let analysis = structuredClone(EMPTY_ANALYSIS);
   await updateSyncedConfig(configService.getEffectiveConfigName(), (cfg) => {
     analysis = prunePass(cfg, options);

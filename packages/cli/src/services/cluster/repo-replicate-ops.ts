@@ -22,10 +22,7 @@
  */
 
 import type { ReplicaSet } from '@rediacc/shared/config-schema';
-import {
-  assertMachineSlotsAvailable,
-  partialPlacementGuidance,
-} from '../account/license-preflight.js';
+import { t } from '../../i18n/index.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { bindStepHandler, planStep } from '../jobs/steps.js';
@@ -100,6 +97,24 @@ interface CreatePlan {
   debug?: boolean;
 }
 
+/**
+ * What is left when a placement across machines stops part-way, and what to run next. It is not rolled back: undoing the
+ * placed machines would destroy working deployments. Running the command again finishes the rest.
+ */
+function partialPlacementGuidance(input: {
+  placed: string[];
+  remaining: string[];
+  command: string;
+}): string {
+  return t('errors.license.partialPlacement', {
+    placed: input.placed.length,
+    placedNames: input.placed.join(', ') || '-',
+    remaining: input.remaining.length,
+    remainingNames: input.remaining.join(', ') || '-',
+    command: input.command,
+  });
+}
+
 function placementFailure(error: unknown, set: ReplicaSet, placed: string[]): unknown {
   if (error instanceof ClusterPhasePendingError) return error;
   const machines = [...new Set(set.replicas.map((r) => r.node))];
@@ -131,10 +146,6 @@ export async function replicateRepo(options: ReplicateOptions): Promise<void> {
     );
   }
   const set = await placingRecord(options, setName, nodes, existing);
-  // Replicas land round-robin, so the machines this touches are the distinct nodes the rotation reaches, fewer than `replicas` when replicas outnumber nodes. Asked before anything is recorded or started, because everything after it is placement.
-  await assertMachineSlotsAvailable({
-    machineCount: new Set(set.replicas.map((r) => r.node)).size,
-  });
   await recordReplicaSet(setName, set);
 
   outputService.info(

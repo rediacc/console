@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "seq": 7,
+  "alg": "ed25519",
+  "created_at": "2026-12-06T00:00:00Z",
+  "models": [
+    {
+      "id": "fixture-12b",
+      "family": "fixture",
+      "rank": 1,
+      "params_total": 12,
+      "params_active": 12,
+      "arch": "fixture",
+      "files": [
+        {
+          "quant": "Q4_0",
+          "qat": true,
+          "repo": "fixture/repo",
+          "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "path": "fixture-12b-q4_0.gguf",
+          "bytes": 28,
+          "sha256": "c5f070ccb523bf60b2ef8336a978d8d21ad8cd2779f8233672fcc1c4e56f858c",
+          "file_type": "gguf"
+        }
+      ],
+      "license": {
+        "spdx": "apache-2.0",
+        "link": "https://example.invalid/license",
+        "file_sha256": "c693279643b8cd5d248172d9c22cb7cf4ed163a3c98c8a3f69c2717edd3eacb7"
+      },
+      "ctx_max": 131072,
+      "kv": {
+        "block_count": 4,
+        "shared_kv_layers": 0,
+        "head_count_kv": [2, 2, 2, 2],
+        "key_length": 256,
+        "value_length": 256,
+        "key_length_swa": 256,
+        "value_length_swa": 256,
+        "sliding_window": 1024,
+        "swa_pattern": [1, 1, 1, 0]
+      },
+      "overhead_mib": 1200,
+      "tool_calling": { "template": true, "first_step_pct": 90, "sim_success_pct": 80 },
+      "llama_cpp_min_build": "b13024",
+      "published_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "id": "fixture-embed",
+      "family": "fixture",
+      "rank": 2,
+      "params_total": 12,
+      "params_active": 12,
+      "arch": "fixture",
+      "files": [
+        {
+          "quant": "Q4_0",
+          "qat": true,
+          "repo": "fixture/repo",
+          "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "path": "fixture-embed.gguf",
+          "bytes": 23,
+          "sha256": "acd41ca57fbe67dced6f88c09f67cb1bc974e08b7f526bda21b177f6cfac7d0d",
+          "file_type": "gguf"
+        }
+      ],
+      "license": {
+        "spdx": "apache-2.0",
+        "link": "https://example.invalid/license",
+        "file_sha256": "c693279643b8cd5d248172d9c22cb7cf4ed163a3c98c8a3f69c2717edd3eacb7"
+      },
+      "ctx_max": 131072,
+      "kv": {
+        "block_count": 4,
+        "shared_kv_layers": 0,
+        "head_count_kv": [2, 2, 2, 2],
+        "key_length": 256,
+        "value_length": 256,
+        "key_length_swa": 256,
+        "value_length_swa": 256,
+        "sliding_window": 1024,
+        "swa_pattern": [1, 1, 1, 0]
+      },
+      "overhead_mib": 1200,
+      "tool_calling": { "template": true, "first_step_pct": 90, "sim_success_pct": 80 },
+      "llama_cpp_min_build": "b13024",
+      "published_at": "2026-12-01T00:00:00Z"
+    }
+  ]
+}

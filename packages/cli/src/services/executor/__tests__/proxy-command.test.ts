@@ -10,7 +10,7 @@
 import { getCommand } from '@rediacc/shared/cli-contract';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import { Command } from 'commander';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProxyClient } from '../proxy-client.js';
 import { ProxyStreamTruncatedError, ProxyVersionMismatchError } from '../proxy-client-support.js';
 import {
@@ -19,8 +19,15 @@ import {
   BACKGROUND_UNSAFE,
   paramsFromCommand,
   proxyUrlFor,
+  runConfirmed,
   withoutCapturedOutput,
 } from '../proxy-command.js';
+
+// Run by a person: the request then carries nothing about an agent.
+vi.mock('../../../utils/agent-guard.js', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  isAgentEnvironment: () => false,
+}));
 
 /**
  * Parse argv with a throwaway Commander tree and hand back the action command.
@@ -49,6 +56,65 @@ function parse(argv: string[]): Command {
 
 /** The contract entry for a real command, so the test speaks the same list the wire does. */
 const REPO_CAT = getCommand('repo cat');
+
+const askConfirm = vi.hoisted(() => vi.fn<(question: string) => Promise<boolean>>());
+vi.mock('../../../utils/prompt.js', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  askConfirm,
+}));
+
+describe('runConfirmed', () => {
+  const originalIsTTY = process.stdin.isTTY;
+  const refused = {
+    success: false,
+    exitCode: 2,
+    stdout: '',
+    stderr: '',
+    confirmQuestion: 'Delete demo?',
+  };
+  const done = { success: true, exitCode: 0, stdout: 'deleted', stderr: '' };
+  const terminal = (value: boolean | undefined) =>
+    Object.defineProperty(process.stdin, 'isTTY', { value, configurable: true });
+
+  beforeEach(() => {
+    vi.stubEnv('REDIACC_YES', '');
+    askConfirm.mockReset();
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    terminal(originalIsTTY);
+  });
+
+  it('without a terminal the refusal is the answer, and nothing is sent again', async () => {
+    terminal(undefined);
+    const run = vi.fn((confirmed: boolean) => Promise.resolve(confirmed ? done : refused));
+    expect(await runConfirmed(run)).toBe(refused);
+    expect(run.mock.calls).toEqual([[false]]);
+    expect(askConfirm).not.toHaveBeenCalled();
+  });
+
+  it('on a terminal it asks the question, and sends the command again only after a yes', async () => {
+    terminal(true);
+    const run = vi.fn((confirmed: boolean) => Promise.resolve(confirmed ? done : refused));
+    askConfirm.mockResolvedValueOnce(true);
+    expect(await runConfirmed(run)).toBe(done);
+    expect(askConfirm).toHaveBeenCalledWith('Delete demo?');
+    expect(run.mock.calls).toEqual([[false], [true]]);
+
+    run.mockClear();
+    askConfirm.mockResolvedValueOnce(false);
+    expect(await runConfirmed(run)).toBeUndefined();
+    expect(run.mock.calls).toEqual([[false]]);
+  });
+
+  it('REDIACC_YES=1, which --yes sets, confirms the first request', async () => {
+    terminal(undefined);
+    vi.stubEnv('REDIACC_YES', '1');
+    const run = vi.fn((confirmed: boolean) => Promise.resolve(confirmed ? done : refused));
+    expect(await runConfirmed(run)).toBe(done);
+    expect(run.mock.calls).toEqual([[true]]);
+  });
+});
 
 describe('withoutCapturedOutput', () => {
   it('drops the stdout a running result line carried, so the -o json ticket is the only stdout', () => {
@@ -96,6 +162,18 @@ describe('paramsFromCommand', () => {
     expect(params).not.toHaveProperty('skipRouterRestart');
   });
 
+  it('sends a negated switch the operator gave, and nothing when it was not given', () => {
+    const entry = getCommand('repo up');
+    if (!entry) throw new Error('repo up is missing from the contract');
+    const up = (argv: string[]) => {
+      const command = new Command('up').option('--no-start').option('--no-wait').exitOverride();
+      return paramsFromCommand(entry, command.parse(argv, { from: 'user' }));
+    };
+
+    expect(up(['--no-start'])).toEqual({ 'no-start': true });
+    expect(up([])).toEqual({});
+  });
+
   it('sends nothing for a switch the operator did not pass', () => {
     const entry = getCommand('repo cat');
     if (!entry) throw new Error('repo cat is missing from the contract');
@@ -140,9 +218,9 @@ describe('assertProxyCapable', () => {
 describe('proxyUrlFor', () => {
   const URL = 'https://proxy.example.test';
 
-  it('never routes `subscription proxy-token` through the proxy, from the env or the flag', () => {
-    expect(proxyUrlFor('subscription proxy-token', undefined, URL)).toBeUndefined();
-    expect(proxyUrlFor('subscription proxy-token', URL, URL)).toBeUndefined();
+  it('never routes `auth token` through the proxy, from the env or the flag', () => {
+    expect(proxyUrlFor('auth token', undefined, URL)).toBeUndefined();
+    expect(proxyUrlFor('auth token', URL, URL)).toBeUndefined();
   });
 
   it('routes every other command by the flag first, then the env', () => {
@@ -321,5 +399,32 @@ describe('ProxyClient', () => {
   it('is pointed at a command the contract actually has', () => {
     // Guards the fixtures above: a rename would otherwise quietly gut this file.
     expect(REPO_CAT).toBeDefined();
+  });
+
+  it('says the caller confirmed only when the run was confirmed', async () => {
+    const sent: { confirmed?: boolean }[] = [];
+    const client = clientWith((_url, init) => {
+      sent.push(JSON.parse(String(init?.body)));
+      return Promise.resolve(
+        ndjson([
+          {
+            kind: 'result',
+            result: {
+              success: false,
+              exitCode: 2,
+              durationMs: 1,
+              errorCode: 'UNCONFIRMED',
+              confirmQuestion: 'Delete demo?',
+            },
+          },
+        ])
+      );
+    });
+    const go = (confirmed: boolean) =>
+      client.run('repo delete', {}, { ref: 'demo' }, () => {}, undefined, { confirmed });
+
+    expect((await go(false)).confirmQuestion).toBe('Delete demo?');
+    await go(true);
+    expect(sent.map((s) => s.confirmed)).toEqual([undefined, true]);
   });
 });

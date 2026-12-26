@@ -39,8 +39,9 @@
  * trust PT_PHDR and for the older AT_PHDR computation derived from the first
  * PT_LOAD. postject picks an unrelated vaddr and relies on PT_PHDR alone.
  */
-import fs from 'node:fs';
+
 import { Buffer } from 'node:buffer';
+import fs from 'node:fs';
 import { alignUp, findSentinelFuse, readAt, streamBlob, writeAll, writeZeros } from './common.mjs';
 
 const PT_LOAD = 1;

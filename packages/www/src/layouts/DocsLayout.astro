@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import DocsSidebar from '../components/DocsSidebar.astro';
 import DocsTopTabs from '../components/DocsTopTabs.astro';
+import CliReferenceModal from '../components/docs/CliReferenceModal.astro';
 import DocsSearchMount from '../components/DocsSearchMount';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import DocsPageActions from '../components/DocsPageActions.astro';
@@ -9,6 +10,7 @@ import LlmsInlineScript from '../components/LlmsInlineScript.astro';
 import StructuredData from '../components/StructuredData.astro';
 import type { Language } from '../i18n/types';
 import { createTranslator } from '../i18n/utils';
+import { helpLanguagesOf } from '../utils/help-pages';
 import { generateTOCFromHtml } from '../utils/sidebar-behavior';
 import '../styles/sidebar-shared.css';
 import '../styles/article-content.css';
@@ -49,6 +51,9 @@ const DOCS_SEARCH_CATEGORIES = ['Documentation'] as const;
 // Extract slug for markdown alternate link
 const slugMatch = url.match(/\/docs\/([^/]+)\/?$/);
 const docSlug = slugMatch ? slugMatch[1] : '';
+// An English page under another language says so to a screen reader, and reads from the left on an Arabic page.
+const textLang = showFallbackNotice ? 'en' : undefined;
+const textDir = showFallbackNotice ? 'ltr' : undefined;
 const mdUrl = docSlug ? `/${currentLang}/docs/${docSlug}.md` : '';
 
 // Generate breadcrumbs
@@ -104,6 +109,8 @@ for (const entry of toc as TocEntry[]) {
   title={`${frontmatter.title} | Rediacc`}
   description={frontmatter.description}
   lang={currentLang}
+  canonical={showFallbackNotice ? new URL(Astro.url.pathname.replace(/^\/[^/]+/, '/en'), Astro.site).href : undefined}
+  translatedInto={docSlug ? helpLanguagesOf(docSlug) : undefined}
 >
   {mdUrl && <link slot="head" rel="alternate" type="text/markdown" href={mdUrl} />}
   {/* `docs-shell-browse` is TOTAL -- it replaces the whole track list with one track --
@@ -134,7 +141,7 @@ for (const entry of toc as TocEntry[]) {
             type="button"
             class="docs-search-trigger"
             data-docs-search-open
-            aria-label={t('documentation.searchDocs')}
+            title={t('documentation.searchDocs')}
           >
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
               <circle cx="8" cy="8" r="6" />
@@ -232,7 +239,7 @@ for (const entry of toc as TocEntry[]) {
               <div class="fallback-notice-icon">ℹ️</div>
               <div class="fallback-notice-content">
                 <strong class="fallback-notice-title">{t('pages.docs.fallbackNotice.title')}</strong>
-                <p class="fallback-notice-message"><Sentences text={t('pages.docs.fallbackNotice.message')} lang={lang} /></p>
+                <p class="fallback-notice-message"><Sentences text={t('pages.docs.fallbackNotice.message')} lang={currentLang} /></p>
               </div>
             </div>
           )}
@@ -246,7 +253,7 @@ for (const entry of toc as TocEntry[]) {
                   anywhere in the codebase, so a reader who arrived from search or from a
                   link never saw the picture drawn for the page they were on. Resolved by
                   filename convention from the URL slug, which IS the base slug in every
-                  locale (see [slug].astro's getStaticPaths), so all 13 locales share one
+                  locale (see [slug].astro's getStaticPaths), so all locales share one
                   file and none of them needs a lookup table.
 
                   alt="" because the picture restates the title and the category the page
@@ -265,17 +272,17 @@ for (const entry of toc as TocEntry[]) {
                 />
               )}
               <div class="article-header-main">
-                <h1 class="article-title">{frontmatter.title}</h1>
+                <h1 class="article-title" lang={textLang} dir={textDir}>{frontmatter.title}</h1>
                 {mdUrl && <DocsPageActions currentLang={currentLang} mdUrl={mdUrl} />}
               </div>
 
               {frontmatter.description && (
-                <p class="article-description">{frontmatter.description}</p>
+                <p class="article-description" lang={textLang} dir={textDir}>{frontmatter.description}</p>
               )}
             </header>
           )}
 
-          <div class="article-content">
+          <div class="article-content" lang={textLang} dir={textDir}>
             <slot />
           </div>
         </article>
@@ -342,7 +349,8 @@ for (const entry of toc as TocEntry[]) {
   {/* Headless: it renders the modal and nothing else. Kept OUTSIDE .docs-shell
       so the island wrapper element is never a child of a layout container that
       might count it. */}
-  <DocsSearchMount client:idle categories={DOCS_SEARCH_CATEGORIES} scope="docs" />
+  <CliReferenceModal lang={currentLang} />
+  <DocsSearchMount client:idle lang={currentLang} categories={DOCS_SEARCH_CATEGORIES} scope="docs" />
 
   <div id="docs-i18n" hidden
     data-copied={t('documentation.copied')}
@@ -551,7 +559,7 @@ for (const entry of toc as TocEntry[]) {
         var theme = resolve();
         document.documentElement.dataset.theme = theme;
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.content = theme === 'dark' ? '#0f0f10' : '#4a7c3f';
+        if (meta) meta.content = theme === 'dark' ? '#0f0f10' : '#526822';
       }
 
       function syncChecked(root) {
@@ -679,6 +687,21 @@ for (const entry of toc as TocEntry[]) {
     // the first 40px of the heading text. Deep links still work: the ids come
     // from remark, not from that script.
     (function() {
+      // The copy icon, built node by node: no HTML string reaches a sink, so the page needs no Trusted Types policy for it.
+      function copyIcon(size) {
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        var attrs = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' };
+        Object.keys(attrs).forEach(function(k) { svg.setAttribute(k, attrs[k]); });
+        var rect = document.createElementNS(ns, 'rect');
+        rect.setAttribute('x', '9'); rect.setAttribute('y', '9'); rect.setAttribute('width', '13'); rect.setAttribute('height', '13'); rect.setAttribute('rx', '2');
+        var path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1');
+        svg.appendChild(rect);
+        svg.appendChild(path);
+        return svg;
+      }
+
       function initCodeCopy() {
         var i18n = document.getElementById('docs-i18n');
         var copyLabel = (i18n && i18n.dataset.copyCode) || 'Copy code';
@@ -693,7 +716,7 @@ for (const entry of toc as TocEntry[]) {
           btn.className = 'code-copy';
           btn.setAttribute('aria-label', copyLabel);
           btn.title = copyLabel;
-          btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+          btn.appendChild(copyIcon('14'));
 
           btn.addEventListener('click', function() {
             var code = pre.querySelector('code');
@@ -857,11 +880,11 @@ for (const entry of toc as TocEntry[]) {
           lbtn.className = 'line-copy';
           // The name when there is one, the position when there is not. Both
           // reuse the existing label rather than adding a translation key, so
-          // this needs no locale delta across the 13 languages.
+          // this needs no locale delta across the languages.
           var label = copyLabel + ' (' + (unit.name || ((idx + 1) + '/' + units.length)) + ')';
           lbtn.setAttribute('aria-label', label);
           lbtn.title = label;
-          lbtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+          lbtn.appendChild(copyIcon('12'));
 
           lbtn.addEventListener('click', function(ev) {
             ev.stopPropagation();
@@ -892,6 +915,7 @@ for (const entry of toc as TocEntry[]) {
   </script>
 
   <!-- Tutorial video hydration: mounts TutorialVideoPlayer for any .tutorial-video-container on the page. -->
+  <script src="../scripts/tutorial-video-captions.ts"></script>
   <script src="../scripts/tutorial-video-hydrate.ts"></script>
 
   <style>
@@ -902,7 +926,7 @@ for (const entry of toc as TocEntry[]) {
        and the five-track grid below decides where the void goes. */
     .docs-shell {
       padding: calc(var(--nav-top-offset) + var(--space-4)) var(--space-4) var(--space-8) var(--space-4);
-      font-family: 'Inter', var(--font-family);
+      font-family: var(--font-family);
 
       /* The rail's sticky top has to clear the fixed nav AND the sticky docs
          chrome under it. --docs-chrome-height is the chrome's height; it is
@@ -1094,7 +1118,7 @@ for (const entry of toc as TocEntry[]) {
       display: inline-flex;
       align-items: center;
       gap: var(--space-2);
-      max-inline-size: 14rem;
+      max-inline-size: 16rem;
       padding: var(--space-1) var(--space-3);
       border: 1px solid var(--color-border);
       border-radius: var(--radius-sm);
@@ -1775,7 +1799,8 @@ for (const entry of toc as TocEntry[]) {
 
     .article-content :global(pre .code-copy.copied) {
       opacity: 1;
-      color: var(--color-success, #7fa03f);
+      /* The block is dark in both themes. */
+      color: var(--color-success-on-dark);
     }
 
     /* Coarse pointers have no hover, so the control is always visible there. */

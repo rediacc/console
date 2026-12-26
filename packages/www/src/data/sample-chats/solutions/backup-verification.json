@@ -1,0 +1,57 @@
+{
+  "id": "backup-verification",
+  "title": "Prove the accounting backup restores",
+  "family": "health-check",
+  "fixture": "synthetic",
+  "source": "backup verify --restore-test: contract.json (\"Restore the anchor's snapshot under a throwaway name straight from the store, compare it with the anchor, record the result and delete the copy\"); docs backup-restore-verify.md (marks the snapshot proven).",
+  "intent": {
+    "worry": "Our backup says completed. Does it really restore?",
+    "result": "A test restore from the store, compared with the source.",
+    "alternates": [
+      "Our last restore drill was a year ago",
+      "I want proof for an audit that backups work"
+    ],
+    "alsoWhen": "The backup store was moved to a new provider"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Prove last night's accounting backup really restores, before we ever need it"
+    },
+    {
+      "role": "assistant",
+      "text": "Last night's snapshot restored from the store under a throwaway name and matched the source, so it is now marked proven. The throwaway copy was deleted.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-backup-verification-01",
+          "pathKey": "backup verify",
+          "commandLine": "rdc backup verify accounting --restore-test",
+          "ok": true,
+          "summary": "accounting: restore test passed, snapshot 02:10 proven; throwaway copy deleted"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "backup_verify",
+              "input": {
+                "repo-ref": "accounting",
+                "restore-test": true
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-backup-verification-01",
+              "output": "accounting: restore test passed, snapshot 02:10 proven; throwaway copy deleted"
+            }
+          ]
+        },
+        {
+          "textChars": 152
+        }
+      ]
+    }
+  ]
+}

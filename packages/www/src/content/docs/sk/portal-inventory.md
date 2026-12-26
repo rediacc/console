@@ -1,0 +1,43 @@
+---
+title: "Inventár v portáli"
+description: "Domovská stránka Inventár s pásom využitia pre úložisko záloh, stroje a AI kredity a s jednou stavovou kartou pre každý stroj."
+category: Guides
+tags:
+  - account
+subcategory: account
+order: 15
+language: sk
+sourceHash: "3308d220a8f2548e"
+---
+
+# Inventár v portáli
+
+Inventár je domovská stránka portálu na **/account/dashboard**. Na prvý pohľad odpovedá na dve otázky: koľko z balíka sa využíva a či je každý stroj v poriadku.
+
+## Pás využitia
+
+Pás nad kartami obsahuje tri dlaždice v tomto poradí:
+
+- **Úložisko záloh** ukazuje, koľko hosťovaného priestoru na zálohy z kvóty balíka je využitého. Keď stroje za posledných 24 hodín hlásia neúspešné zálohy, dlaždica doplní ich počet a počet strojov, ktoré odpovedali.
+- **Stroje** ukazuje, koľko strojov sa počíta z počtu, ktorý balík pokrýva, a koľko z nich je nových. Nový stroj sa začne počítať po 7 dňoch.
+- **AI kredity** ukazuje zostávajúce kredity alebo `Používa sa váš vlastný poskytovateľ`, keď organizácia používa vlastného poskytovateľa modelov.
+
+Každá dlaždica sa vyplní, keď príde jej vlastná odpoveď, takže pomalá odpoveď nikdy neblokuje ostatné.
+
+## Karty strojov
+
+Pod pásom má každý stroj z odomknutej konfigurácie jednu kartu. Karta stroja, ktorý je online, zobrazuje:
+
+- Ukazovatele **Dátové úložisko**, **Pamäť** a **Kontajnery**.
+- Operačný systém, počet vCPU a čas behu.
+- Repozitáre zoskupené podľa stavu: bežiace, pripojené alebo zastavené.
+- **Zálohy**: počet zálohovaných a overených repozitárov, vek posledného behu a varovanie, keď bežiaci repozitár nemá zálohu.
+- Štítky s certifikátmi a dátumom, keď najbližší vyprší, s poslednou kontrolou úložiska (scrub) a s platnými licenciami.
+
+Stroj, ktorý neodpovedá, má kartu Offline s radou skontrolovať, či je zapnutý a dostupný. Tlačidlo obnovenia na karte znova načíta iba tento stroj. **Zobraziť stroj** otvorí vlastnú stránku stroja.
+
+Karty potrebujú odomknutú konfiguráciu. Kým je zamknutá, stránka namiesto nich zobrazí upozornenie o zamknutí. Keď balík neobsahuje webovú konzolu, stránka zobrazí odkaz na balík, a keď odomknutá konfigurácia neobsahuje žiadny stroj, stránka to uvedie.
+
+## Požiadanie o viac
+
+Každá dlaždica využitia má pre správcov organizácie tlačidlo **Požiadať o viac**. Otvorí dialóg, ktorý sa opýta na požadované množstvo a voliteľnú poznámku. Odoslaním sa žiadosť podá a dlaždica potom namiesto tlačidla zobrazuje čakajúce množstvo. Pre každý druh môže byť naraz otvorená iba jedna žiadosť.

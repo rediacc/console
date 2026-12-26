@@ -1,0 +1,67 @@
+Acceptable Use Policy
+Effective Date: January 28, 2027
+
+1. Scope
+
+This Acceptable Use Policy ("Policy") applies to everyone who uses the Services of Rediacc OÜ ("Rediacc"), including the CLI, the Renet Agent, the account portal, the API, hosted backup storage and the Free license. It forms part of the Terms of Service <https://www.rediacc.com/en/terms-of-service>, and terms defined there have the same meaning here. This Policy is written in English. Translations are provided for convenience only. If a translation differs from the English version, the English version governs.
+
+The Repositories run on Machines that Rediacc does not control. This Policy still applies to what is deployed with the Services, and the Customer is responsible for every Authorized User and every automation of its own under its Account or on its Machines. For the AI Assistant, Section 12 of the Terms of Service applies.
+
+2. Prohibited Content
+
+The Services must not be used to store, host, distribute or process:
+
+- child sexual abuse material, or content that sexually exploits or endangers minors
+- content that infringes or misappropriates intellectual property, privacy or other rights of others
+- malware, ransomware, spyware, botnet controllers or other code designed to harm systems or data
+- content that is unlawful where it is hosted or accessed, including terrorist content and illegal hate speech
+- personal data processed without a lawful basis
+
+3. Prohibited Activities
+
+The Services must not be used to:
+
+- gain or attempt unauthorized access to any system, network, account or data, including Rediacc's
+- scan, probe, penetration test or load test Rediacc infrastructure without Rediacc's prior written permission
+- launch or facilitate denial-of-service attacks, or operate open proxies, open relays or anonymization services for abuse
+- send unsolicited bulk communications (spam), or conduct phishing or fraud
+- mine cryptocurrency on the Platform or on hosted backup storage
+- impersonate any person or entity, or misrepresent an affiliation
+- violate export control or sanctions laws
+- violate any applicable law or regulation
+- change the AI Assistant into a high-risk AI system in the sense of the EU AI Act (Regulation (EU) 2024/1689), or use it for such a purpose, for example as a safety component of critical infrastructure, or to control a medical device or a system on which the life of a person directly depends. Normal administration of servers is allowed, also for a hospital or an operator of such infrastructure
+- let the AI Assistant decide about a job, a credit, schooling, insurance or a public benefit of a person. Normal administration of servers and user accounts is allowed
+- get around the questions, limits or policies of the AI Assistant, or make it answer its own requests for approval
+- use Rediacc AI against the rules of use of the company that provides the model. The text that you accept before the first use of Rediacc AI links to these rules
+- use the AI Assistant on repositories whose logs or files hold special categories of personal data (for example health data) or information under professional secrecy, unless we agreed to this in writing. For Rediacc AI there is no exception
+
+4. Abuse of the Platform and of Free Plans
+
+The following are prohibited:
+
+- circumventing or attempting to circumvent license validation, Machine limits, rate limits, size limits or other technical limits
+- obtaining Free licenses or Accounts in volume, through rotating network addresses or Machine identifiers, or by other means designed to evade the Free license limits
+- interfering with or placing an unreasonable load on the Platform, or using it in a way that degrades service for others
+- reselling, redistributing or offering the Services to third parties as a managed service without Rediacc's prior written consent
+- sharing Account credentials or API tokens outside the Authorized Users of the Account
+- threatening our staff with violence or other serious harm, or harassing or gravely insulting them again after a warning. After an insult, Rediacc as a first step only limits the contact, for example to email, and does not stop a paid service because of it. A complaint, criticism, a bad review or a legal claim is none of this
+
+5. Security Research
+
+Good faith security research is welcome when it is reported to contact@rediacc.com <mailto:contact@rediacc.com> with the subject "Security", avoids privacy violations, data destruction and service degradation, and is limited to Accounts and Machines the researcher owns. Rediacc does not take action against research that follows these conditions.
+
+6. Reporting Violations
+
+Suspected violations of this Policy can be reported to contact@rediacc.com <mailto:contact@rediacc.com> with the subject "Abuse". Copyright complaints follow the procedure in the Copyright Complaints section of the Terms of Service <https://www.rediacc.com/en/terms-of-service>. Reports of illegal content are handled under the EU Digital Services Act where it applies.
+
+7. Enforcement
+
+Rediacc may investigate suspected violations. The measures are a warning, the removal of content on the Platform, a suspension or the end of the contract, and a report of unlawful activity to the competent authorities. Notice, conditions, what goes on and how you can object follow only from Section 21 of the Terms of Service <https://www.rediacc.com/en/terms-of-service>. If Rediacc acts because of your content, it tells you what is concerned and for how long, the facts, whether a program took part in the decision, the rule or law, and how you can object. You get this at the latest when the measure starts, unless the law forbids it.
+
+8. Changes to This Policy
+
+Rediacc may update this Policy under the change procedure in the Terms of Service <https://www.rediacc.com/en/terms-of-service>.
+
+Questions?
+
+If you have questions about this Acceptable Use Policy, or need to report abuse, contact us at contact@rediacc.com <mailto:contact@rediacc.com>.

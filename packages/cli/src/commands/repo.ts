@@ -8,8 +8,9 @@ import { parseCapturedJson } from '../services/executor/renet-output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
-import { assertCommandPolicy, CMD } from '../utils/command-policy.js';
+import { oneOf, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
+import { assertNoCheckpoint } from '../utils/no-checkpoint.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { jobsOfStatusRecord, runningJobLines } from './machine/status.js';
@@ -23,10 +24,21 @@ import { registerRepoCatCommand } from './repo-cat.js';
 import { registerRepoContainerCommands } from './repo-container.js';
 import { registerRepoCreateDeleteCommands } from './repo-create-delete.js';
 import { registerRepoDiffCommand } from './repo-diff.js';
+import { registerRepoExactBrowseCommand } from './repo-exact-browse.js';
 import { registerExtendedRepoCommands } from './repo-extended.js';
+import { registerRepoFlowsCommands } from './repo-flows.js';
 import { registerRepoForkCommand } from './repo-fork.js';
+import {
+  type FreezeStatus,
+  freezeLine,
+  type RouteSwitchStatus,
+  registerRepoFreezeCommands,
+  routeSwitchLine,
+} from './repo-freeze.js';
 import { registerRepoGpuCommands } from './repo-gpu.js';
 import { registerRepoHealthCommand } from './repo-health.js';
+import { registerRepoImportCheckCommand } from './repo-import-check.js';
+import { printRepoResult } from './repo-job-outcome.js';
 import { registerRepoMaintenanceCommands } from './repo-maintenance.js';
 import { registerRepoMigrateCommand } from './repo-migrate.js';
 import { registerRepoPermissionCommands } from './repo-permission.js';
@@ -50,7 +62,6 @@ interface RepoUpSingleOptions {
 
 async function handleSingleRepoUp(ref: string, options: RepoUpSingleOptions): Promise<void> {
   const { name, repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
-  await assertCommandPolicy(CMD.REPO_UP, repoKey);
 
   // `--no-start` folds the retired `repo mount`: LUKS open / PV generation without running the Rediaccfile up() steps.
   const noStart = options.start === false;
@@ -106,7 +117,7 @@ async function handleSingleRepoUp(ref: string, options: RepoUpSingleOptions): Pr
     await deployRepoKeyIfNeeded(repoKey, machineName);
   }
   // The DNS, certificate and URL steps ride the job's ticket and run once the containers are up (PLAN-detached-jobs J4).
-  await executeRepoFunction(
+  const result = await executeRepoFunction(
     functionName,
     repoKey,
     machineName,
@@ -123,6 +134,15 @@ async function handleSingleRepoUp(ref: string, options: RepoUpSingleOptions): Pr
     },
     messages
   );
+  // A failure printed its own error envelope, and a job handed back as a ticket has deployed nothing yet.
+  if (!result.success || result.state === 'running') return;
+  const deployed = await configService.getRepository(repoKey);
+  printRepoResult({
+    repository: repoKey,
+    repositoryGuid: deployed?.repositoryGuid,
+    machine: machineName,
+    action: noStart ? 'mount' : 'up',
+  });
 }
 
 // executeRepoFunction imported from ../utils/repo-executor.js
@@ -143,11 +163,26 @@ export function printRepoStatusRecord(stdout: string | undefined, repoName: stri
   outputService.print(record, format === 'table' ? 'json' : format);
   // The jobs on this repo's GUID ride in the record (JSON output carries them as is); the text view adds the attach rows.
   if (format !== 'table') return;
+  // A write freeze and a route switch ride in the record too (renet `freeze`, `route_switch`); the text view names each in one line.
+  for (const line of statusStateLines(record)) outputService.info(line);
   const [header, ...rows] = runningJobLines(jobsOfStatusRecord(record), () => repoName);
   if (header) {
     outputService.info(`\n${header}`);
     for (const row of rows) outputService.info(row);
   }
+}
+
+/** The freeze and route switch lines of a `repository_status` record, empty when the repository is in neither. */
+export function statusStateLines(record: unknown): string[] {
+  if (!record || typeof record !== 'object') return [];
+  const { freeze, route_switch: routeSwitch } = record as {
+    freeze?: FreezeStatus;
+    route_switch?: RouteSwitchStatus;
+  };
+  const lines: string[] = [];
+  if (freeze?.frozen) lines.push(freezeLine(freeze));
+  if (routeSwitch?.parent_guid) lines.push(routeSwitchLine(routeSwitch));
+  return lines;
 }
 
 /** The success step of `repo status`: print the record the job captured. */
@@ -171,6 +206,7 @@ export function registerRepoCommands(program: Command): void {
     repo.addHelpText('after', t('help.repo.keyConcepts'));
   }
 
+  registerRepoImportCheckCommand(repo);
   registerRepoCreateDeleteCommands(repo);
 
   // repo up [ref], positional ref (single), or --all --machine <m> (batch).
@@ -258,16 +294,15 @@ export function registerRepoCommands(program: Command): void {
         }
       ) => {
         try {
+          assertNoCheckpoint(options.checkpoint);
           if (ref) {
             if (options.all || options.machine) {
               throw new ValidationError(t('commands.repo.batchRefConflict', { verb: 'down' }));
             }
             const { name, repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
-            await assertCommandPolicy(CMD.REPO_DOWN, repoKey);
 
             const params: Record<string, unknown> = {};
             if (options.unmount) params.unmount = true;
-            if (options.checkpoint) params.checkpoint = true;
 
             if (options.dryRun) {
               const repo = await configService.getRepository(repoKey);
@@ -284,7 +319,7 @@ export function registerRepoCommands(program: Command): void {
               return;
             }
 
-            await executeRepoFunction(
+            const result = await executeRepoFunction(
               'repository_down',
               repoKey,
               machineName,
@@ -299,6 +334,14 @@ export function registerRepoCommands(program: Command): void {
                 failed: t('commands.repo.down.failed'),
               }
             );
+            if (!result.success || result.state === 'running') return;
+            const stopped = await configService.getRepository(repoKey);
+            printRepoResult({
+              repository: repoKey,
+              repositoryGuid: stopped?.repositoryGuid,
+              machine: machineName,
+              action: options.unmount ? 'unmount' : 'down',
+            });
           } else {
             if (!options.all) {
               throw new ValidationError(t('commands.repo.batchNeedRefOrAll', { verb: 'down' }));
@@ -317,6 +360,7 @@ export function registerRepoCommands(program: Command): void {
   // repo status <ref>
   repo
     .command('status')
+    .summary(t('commands.repo.status.descriptionShort'))
     .description(t('commands.repo.status.description'))
     .argument('<ref>', t('options.repoRef'))
     .option('--debug', t('options.debug'))
@@ -388,17 +432,21 @@ export function registerRepoCommands(program: Command): void {
   // repo list, the whole config's repos, narrowed by where they LIVE. A datastore is the honest unit now (a repo lives in a datastore; the machine is wherever that datastore happens to be attached today), so --datastore joins --machine.
   repo
     .command('list')
+    .summary(t('commands.repo.list.descriptionShort'))
     .description(t('commands.repo.list.description'))
     .option('-m, --machine <name>', t('commands.repo.machineOption'))
     .option('--datastore <name>', t('commands.repo.list.datastoreOption'))
     .option('--debug', t('options.debug'))
     .option('--skip-router-restart', t('options.skipRouterRestart'))
     .action(handleRepoList);
+  rulesOn(repo, 'list', [oneOf(['machine', 'datastore'])]);
   registerRepoHealthCommand(repo);
   registerRepoRepairCommand(repo);
+  registerRepoExactBrowseCommand(repo);
   registerRepoCatCommand(repo);
   registerRepoForkCommand(repo);
   registerRepoDiffCommand(repo);
+  registerRepoFlowsCommands(repo);
   registerRepoBranchingCommands(repo);
   // The `repo admin` parent is created ONCE and handed to every registrar that hangs a leaf off it (§5.4's plumbing subtree spans two files).
   const admin = createRepoAdminCommand(repo, program);
@@ -416,4 +464,5 @@ export function registerRepoCommands(program: Command): void {
   registerRepoSecretCommands(repo);
   registerRepoGpuCommands(repo);
   registerRepoPermissionCommands(repo);
+  registerRepoFreezeCommands(repo);
 }

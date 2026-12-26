@@ -15,7 +15,7 @@ skipped by every reader. Session-doc crash = tempfile + os.replace, old doc
 survives. Compact crash = tempfile + os.replace, log intact. Sync crash
 after fold, before append = nothing written, next invocation re-syncs.
 
-The sidecars (.sessions, .loop, .reggate-*, .cistate-*, .cimark-*, .civerdict-*, .ciwatch-*, .ciqueue-*, .stuck-*, .croncount-*, .blocks-*, .state-*, .events.*, .lastevent-*, .reaped-*, .agentstate.*, .epics, .resprofile.*) keep their v5-v9 formats and names: their shapes are pinned by the suite and by living sessions, and consolidating them
+The sidecars (.sessions, .loop, .reggate-*, .cistate-*, .cimark-*, .civerdict-*, .ciwatch-*, .ciqueue-*, .stuck-*, .croncount-*, .blocks-*, .state-*, .events.*, .lastevent-*, .reaped-*, .agentstate.*, .epics) keep their v5-v9 formats and names: their shapes are pinned by the suite and by living sessions, and consolidating them
 buys nothing. New v10 state (liveness ladder, task ages, judge cache, autonomy windows, STATE.md world-signature) lives in ONE new per-session doc, <worklist>.state-<prefix>.json.
 
 THIS LIST IS LOAD-BEARING, not documentation. .ci/scripts/quality/ check_tracked_sidecars.py parses it to decide what git must never track, so a sidecar missing from it is a sidecar the gate is blind to. That already happened: .waiter-* and .state-* were absent when the gate was written, so a planted tracked heartbeat passed cleanly. It happened AGAIN and was found
@@ -39,10 +39,12 @@ import pathlib
 import re
 import socket
 import subprocess
+import sys
 import tempfile
 import time
 from typing import Any
 
+import wl_common
 import wl_core as C
 import wl_leasehelp as LH
 import wl_plandeps as PD
@@ -211,7 +213,7 @@ def agent_session_slug(me):
 def agent_session_dir(root, me):
     """agent/<session>/ -- ONE session's own notes, and the reason the tree moved out of a single shared STATE.md on 2026-08-14: a peer can no longer overwrite what it cannot address. Peers stay VISIBLE as siblings (agent_peer_sections below); they simply stop being writable.
 
-    NO BRANCH COMPONENT since 2026-08-18 (operator decision: "avoid using branch name in folder path, instead let's only use the session name"). The branch was never the right key for this document and the tree showed it: ONE session, 97604f47, owned three STATE.md files at once -- under `main`, `0815-1` and `backup-storage` -- because a `/pr-merge` moved the checkout under a live
+    NO BRANCH COMPONENT since 2026-08-18 (operator decision: "avoid using branch name in folder path, instead let's only use the session name"). The branch was never the right key for this document and the tree showed it: ONE session, 97604f47, owned three STATE.md files at once -- under `main`, `0815-1` and `backup-storage` -- because a `/r-land` moved the checkout under a live
     session and the hook silently started writing somewhere else. Its compact-recovery document is exactly the artifact that must not fork when the branch does. The session id is stable for the session's whole life, which is the lifetime this document has; a branch is not.
 
     Two consequences fall straight out and are load-bearing, not incidental: a DETACHED HEAD no longer makes the check blind (there is no branch to resolve), and a rebase or a branch rename can no longer strand a session's only recovery document at a path nothing reads.
@@ -274,6 +276,11 @@ def is_plan_stub(path):
 
 
 def plan_stub_target(path):
+    """`_plan_stub_target(path)`, probed once per file state and process."""
+    return C.file_memo("plan-stub", path, lambda: _plan_stub_target(path))
+
+
+def _plan_stub_target(path):
     """The path a stub points FORWARD to, or "" when `path` is not a stub.
 
     The same two-halves test `is_plan_stub` applies, returning the target instead of a bool, so a reader that has to FOLLOW the pointer does not parse the header a second time. `citation_state` is the reason it exists: a stub is five lines, so `agent/PLAN-x.md:3684` resolves to a real file and a line number past its end unless the hop is taken.
@@ -336,7 +343,8 @@ def _git_tracked_set(root):
             text=True,
             check=False,
         )
-    except OSError:
+    except OSError as exc:
+        wl_common.name_failure("wl_store._git_tracked_set", exc, root)
         return None
     if out.returncode != 0:
         return None
@@ -373,7 +381,7 @@ def agent_traps_path(root):
 
 
 def agent_session_dirs(root):
-    """Every session directory under agent/, name-sorted, minus the reserved names. [] when the tree is absent or unreadable, never an exception: peer visibility is a courtesy to the reader and must never be able to fail a stop."""
+    """Every session directory under agent/, name-sorted, minus the reserved names. [] when the tree is absent (silent) or unreadable (named on stderr), never an exception: peer visibility is a courtesy to the reader and must never be able to fail a stop."""
     try:
         return sorted(
             (
@@ -383,7 +391,10 @@ def agent_session_dirs(root):
             ),
             key=lambda p: p.name,
         )
-    except OSError:
+    except FileNotFoundError:
+        return []
+    except OSError as exc:
+        wl_common.name_failure("wl_store.agent_session_dirs", exc, root)
         return []
 
 
@@ -431,7 +442,10 @@ def agent_next_action(root, owner, limit=1500):
             .joinpath("STATE.md")
             .read_text(encoding="utf-8", errors="replace")
         )
-    except OSError:
+    except FileNotFoundError:
+        return ""
+    except OSError as exc:
+        wl_common.name_failure("wl_store.agent_next_action", exc, owner)
         return ""
     i = text.find("## Next action")
     if i < 0:
@@ -523,7 +537,10 @@ def trap_entries(root):
     """
     try:
         text = agent_traps_path(root).read_text(encoding="utf-8", errors="replace")
-    except OSError:
+    except FileNotFoundError:
+        return []
+    except OSError as exc:
+        wl_common.name_failure("wl_store.trap_entries", exc, "TRAPS.md")
         return []
     entries = []
     fence = ""
@@ -623,7 +640,10 @@ def live_intent(worklist, session_id, now=None):
     live, expired = None, None
     try:
         rows = p.read_text(encoding="utf-8", errors="replace").splitlines()
-    except OSError:
+    except FileNotFoundError:
+        return None, None
+    except OSError as exc:
+        wl_common.name_failure("wl_store.live_intent", exc, p.name)
         return None, None
     for line in rows:
         try:
@@ -647,25 +667,92 @@ def live_intent(worklist, session_id, now=None):
 # ---- per-session state doc --------------------------------------------------
 
 
-def load_state(worklist, session_id):
-    """The v10 per-session doc. A corrupt or missing doc is the empty default: every consumer treats absent keys as first sight, which can delay a nudge by one stop but can never fail open on an obligation check."""
+# ONE STATE WRITE PER STOP (agent/plans/PLAN-tooling-speed.md D1). A Stop run saved this doc up to 19 times. Inside a batch, save_state serializes the doc at once (so a later mutation the caller did not save is not written) and keeps the text in memory; load_state reads the pending text first; the batch's end writes each pending doc once. A batch is either the
+# `state_batch()` context (its exit flushes on success and on an exception alike), or the whole of a Stop process (worklist.py running with `_RUN["stop"]` set), which flushes from atexit: after the final emit's sys.exit and after an uncaught exception. A process killed by a signal loses that stop's state writes, which load_state's contract already absorbs: a missing key
+# is first sight, never an obligation passed. WORKLIST_READ_MEMO=off writes at once, as before.
+_PENDING_STATE: dict[str, str] = {}
+_STATE_BATCH = {"depth": 0, "atexit": False}
+STATE_FLUSHES = {"n": 0}
+
+
+def _stop_process():
+    """True when this process is worklist.py running a Stop (its `_RUN["stop"]` flag), the one process shape that batches without asking."""
+    run = getattr(sys.modules.get("__main__"), "_RUN", None)
+    return isinstance(run, dict) and bool(run.get("stop"))
+
+
+def _state_deferred():
+    if not C.read_memo_on():
+        return False
+    if _STATE_BATCH["depth"] > 0:
+        return True
+    if _stop_process():
+        if not _STATE_BATCH["atexit"]:
+            import atexit
+
+            atexit.register(flush_state)
+            _STATE_BATCH["atexit"] = True
+        return True
+    return False
+
+
+def _write_state_text(p, text):
+    """tempfile + os.replace: single writer (per-session), atomic on crash."""
     try:
-        d = json.loads(state_path(worklist, session_id).read_text(encoding="utf-8"))
+        fd, tmp = tempfile.mkstemp(dir=str(p.parent), prefix=p.name)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+        os.replace(tmp, p)
+    except OSError:
+        pass
+
+
+def flush_state():
+    """Write every pending state doc once. A second call with nothing pending writes nothing."""
+    if not _PENDING_STATE:
+        return
+    pending = dict(_PENDING_STATE)
+    _PENDING_STATE.clear()
+    for path, text in pending.items():
+        _write_state_text(pathlib.Path(path), text)
+    STATE_FLUSHES["n"] += 1
+
+
+@contextlib.contextmanager
+def state_batch():
+    """Collect save_state writes and flush them once when the outermost batch ends, whether it ends normally or by an exception."""
+    _STATE_BATCH["depth"] += 1
+    try:
+        yield
+    finally:
+        _STATE_BATCH["depth"] -= 1
+        if _STATE_BATCH["depth"] == 0:
+            flush_state()
+
+
+def load_state(worklist, session_id):
+    """The v10 per-session doc. A corrupt or missing doc is the empty default (corrupt or unreadable is named once on stderr, missing is silent): every consumer treats absent keys as first sight, which can delay a nudge by one stop but can never fail open on an obligation check."""
+    p = state_path(worklist, session_id)
+    try:
+        pending = _PENDING_STATE.get(str(p))
+        d = json.loads(pending if pending is not None else p.read_text(encoding="utf-8"))
         return d if isinstance(d, dict) else {}
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        wl_common.name_failure("wl_store.load_state", exc, p.name)
         return {}
 
 
 def save_state(worklist, session_id, doc):
-    """tempfile + os.replace: single writer (per-session), atomic on crash."""
+    """Write the doc, or hold it for the batch's one flush (see ONE STATE WRITE PER STOP)."""
     p = state_path(worklist, session_id)
-    try:
-        fd, tmp = tempfile.mkstemp(dir=str(p.parent), prefix=p.name)
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(doc, f, indent=1)
-        os.replace(tmp, p)
-    except OSError:
-        pass
+    text = json.dumps(doc, indent=1)
+    if _state_deferred():
+        _PENDING_STATE[str(p)] = text
+        return
+    _PENDING_STATE.pop(str(p), None)
+    _write_state_text(p, text)
 
 
 # ---- the event log ----------------------------------------------------------
@@ -711,7 +798,7 @@ def _append_lines(path, lock_path, payloads):
 
     The one implementation is `rediacc_ci.core.jsonl_append.append_lines` (one os.write per batch; a last byte that is not a newline gets one prepended, so a torn fragment stays its own unparseable line). `_flock` is passed so a lockless platform still gets the worklist's own refusal.
     """
-    _jsonl_append().append_lines(path, lock_path, payloads, lock=_flock)
+    _jsonl_append().append_lines(path, lock_path, _redact_payloads(payloads), lock=_flock)
 
 
 # --------------------------------------------------------------------------- THE TRACKED STORE. agent/worklist/<writer8>.jsonl, one append-only file per WRITER identity, committed like every other artifact under agent/.
@@ -725,6 +812,15 @@ def _append_lines(path, lock_path, payloads):
 #
 # ONLY THE LOG MOVED. Every sidecar named in this module's docstring is per-machine runtime state (locks, caches, transcripts, briefs, .lastevent) and stays in TMPDIR. The lock is still the TMPDIR one: one machine, N sessions, one flock, which is exactly the scope a lock can cover.
 STORE_DIR_NAME = "worklist"
+
+
+def dead_hours():
+    """WORKLIST_DEAD_HOURS as a positive number of hours, 24 when unset, not a number, or zero or below: a typo in the variable must not raise on every Stop, and a value of 0 would make every idle, remote or unknown writer qualify as finished at once."""
+    try:
+        hours = float(os.environ.get("WORKLIST_DEAD_HOURS", "24"))
+    except ValueError:
+        return 24.0
+    return hours if hours > 0 else 24.0
 
 
 def store_dir(root=None):
@@ -786,6 +882,35 @@ def journal_dir(root=None):
     return gd / JOURNAL_DIR_NAME if gd is not None else None
 
 
+# THE STOP-HOOK LEDGERS' HOME (agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.8). The block log, the judge log, the admissions log and the tick-refusal log used to sit beside the worklist under $TMPDIR/claude-worklist, which a reboot or a tmp sweep empties: a retro window that spans one then counts nothing. They live in <git-common-dir>/rediacc-worklist/ now, shared by every tree of the repository and untracked; the file NAME is unchanged, so a reader that globs for `*.blocklog-*.jsonl` still finds it. DISABLED under $WORKLIST_STORE_DIR for the reason the journal is (a fixture or another tree's store has no business writing into this checkout's git dir), and where there is no git dir; the ledger then stays beside the worklist as before.
+LEDGER_DIR_NAME = "rediacc-worklist"
+
+
+def ledger_dir(root=None):
+    """The ledger directory (`<git-common-dir>/rediacc-worklist`), or None when there is no git dir or the store is overridden. Not created here."""
+    if os.environ.get("WORKLIST_STORE_DIR"):
+        return None
+    if root is None:
+        root = C.project_root(C.project_start())
+    dirs = C._git_dirs(pathlib.Path(root))
+    return dirs[1] / LEDGER_DIR_NAME if dirs is not None else None
+
+
+def ledger_path(legacy, root=None):
+    """Where a ledger is WRITTEN: `legacy` (its old path beside the worklist) moved into the ledger directory, same file name; `legacy` itself when there is no ledger directory. The directory is not made here: a writer makes its file's parent (`ledger_open`)."""
+    legacy = pathlib.Path(legacy)
+    d = ledger_dir(root)
+    return legacy if d is None else d / legacy.name
+
+
+def ledger_paths(legacy, root=None):
+    """Every path a ledger may be READ from: the old path beside the worklist, then the ledger directory's, when the two differ."""
+    legacy = pathlib.Path(legacy)
+    d = ledger_dir(root)
+    new = d / legacy.name if d is not None else legacy
+    return [legacy] if new == legacy else [legacy, new]
+
+
 def journal_twin(path, root=None):
     """The journal file mirroring tracked store file `path`, or None when `path` is not in the store or there is no journal."""
     jd = journal_dir(root)
@@ -804,6 +929,8 @@ def _journal_append(path, payloads, root=None):
     twin = journal_twin(path, root)
     if twin is None:
         return
+    # Redacted here too, in place and idempotently: the twin is a tracked file, so its own door does not lean on each caller having redacted the same list first.
+    payloads = _redact_payloads(payloads)
     with contextlib.suppress(OSError):
         twin.parent.mkdir(parents=True, exist_ok=True)
         _jsonl_append().append_lines(twin, twin.parent / ".lock", payloads, lock=_flock)
@@ -811,6 +938,7 @@ def _journal_append(path, payloads, root=None):
 
 def append_store_lines(path, lock_path, payloads, root=None):
     """Append JSONL to a tracked store file AND its journal twin. The one write path for any sidecar living in store_dir (epics.jsonl)."""
+    payloads = _redact_payloads(payloads)
     _append_lines(path, lock_path, payloads)
     _journal_append(path, payloads, root)
 
@@ -818,7 +946,10 @@ def append_store_lines(path, lock_path, payloads, root=None):
 def _read_text(path):
     try:
         return pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
-    except OSError:
+    except FileNotFoundError:
+        return None
+    except OSError as exc:
+        wl_common.name_failure("wl_store._read_text", exc, path)
         return None
 
 
@@ -919,14 +1050,11 @@ _BRANCH_CACHE = {}
 
 
 def _branch_of(root):
-    """Cached: git_branch shells out, and this runs on every append."""
+    """Cached: git_branch shells out, and this runs on every append. git_branch already answers "" for a detached HEAD or a git that cannot run, so nothing is caught here: anything else it raises is a defect to see."""
     root = own_tree(root)
     key = str(root)
     if key not in _BRANCH_CACHE:
-        try:
-            _BRANCH_CACHE[key] = C.git_branch(root) or ""
-        except Exception:
-            _BRANCH_CACHE[key] = ""
+        _BRANCH_CACHE[key] = C.git_branch(root) or ""
     return _BRANCH_CACHE[key]
 
 
@@ -952,9 +1080,10 @@ def append_events(worklist, payloads, writer=None, root=None):
         root = C.project_root(C.project_start())
     br = _branch_of(root)
     hh = host_hash()
+    # Redacted BEFORE either write, so the tracked file and its journal twin carry the same clean bytes.
+    payloads = _redact_payloads(payloads)
     for ev in payloads:
         if isinstance(ev, dict):
-            _redact_secret_shapes(ev)
             ev.setdefault("h", hh)
             if br:
                 ev.setdefault("br", br)
@@ -996,6 +1125,80 @@ def _read_events(worklist, root=None):
 
     THE SORT IS LOAD-BEARING. File name order is not time order, and after a merge one file can hold events older than another's first line. Sorting by the stamp (which is `%Y-%m-%dT%H:%M:%SZ`, so lexical order is chronological) is what makes a union of histories fold to the same state as one history.
     """
+    key = _events_sig(worklist, root) if C.read_memo_on() else None
+    if key is not None and key in _EVENTS_MEMO:
+        EVENTS_MEMO_STATS["hit"] += 1
+        return list(_EVENTS_MEMO[key])
+    out = _read_events_uncached(worklist, root)
+    EVENTS_MEMO_STATS["miss"] += 1
+    if key is not None:
+        if len(_EVENTS_MEMO) >= 4:
+            _EVENTS_MEMO.clear()
+        _EVENTS_MEMO[key] = out
+        return list(out)
+    return out
+
+
+# ---- ONE EVENT-LOG READ PER STOP (agent/plans/PLAN-tooling-speed.md D1) ------
+#
+# The Stop run re-read and re-folded the store about ten times (run_stop, wl_roster, wl_planqueue, wl_schedred, wl_prreview, wl_retro), 9 MB each time. The parsed events and the Fold are memoized per process, keyed on the (path, mtime_ns, size) of every file the read touches: each tracked store file, each journal file and the legacy log. Any append moves a size, so a
+# write between two loads is re-read (the control in test_wl_stop_speed_reads.py). A stat that races a write stores newer bytes under the older key, which costs one extra read on the next call and can never serve a stale world. WORKLIST_READ_MEMO=off turns both memos off.
+EVENTS_MEMO_STATS = {"hit": 0, "miss": 0}
+READ_MEMO_STATS = {"hit": 0, "miss": 0}
+_EVENTS_MEMO: dict[tuple, list] = {}
+_FOLD_MEMO: dict[tuple, Any] = {}
+
+
+def clear_read_memo():
+    _EVENTS_MEMO.clear()
+    _FOLD_MEMO.clear()
+    EVENTS_MEMO_STATS.update(hit=0, miss=0)
+    READ_MEMO_STATS.update(hit=0, miss=0)
+    STATE_FLUSHES["n"] = 0
+
+
+def _file_sig(path):
+    try:
+        st = os.stat(path)
+    except OSError:
+        return (str(path), None, None)
+    return (str(path), st.st_mtime_ns, st.st_size)
+
+
+def _events_sig(worklist, root=None):
+    """The memo key of one store read: every file _read_events would open, with its mtime and size."""
+    sigs: list[tuple] = []
+    sd = store_dir(root)
+    with contextlib.suppress(OSError):
+        sigs.extend(_file_sig(f) for f in sorted(sd.glob("*.jsonl")))
+    jd = journal_dir(root)
+    if jd is not None:
+        with contextlib.suppress(OSError):
+            sigs.extend(_file_sig(f) for f in sorted(jd.glob("*.jsonl")))
+    sigs.append(_file_sig(events_path(worklist)))
+    return (str(sd), str(jd), tuple(sigs))
+
+
+def _copy_value(v):
+    if isinstance(v, dict):
+        return dict(v)
+    if isinstance(v, list):
+        return list(v)
+    return v
+
+
+def _copy_fold(fold):
+    """A Fold no caller shares: its item dicts, their nested dicts and lists, the lineage and the statuses are fresh containers (the strings inside are immutable)."""
+    return Fold(
+        [{k: _copy_value(v) for k, v in r.items()} for r in fold.items],
+        fold.md_hash,
+        [dict(e) for e in fold.lineage],
+        statuses={k: _copy_value(v) for k, v in fold.statuses.items()},
+        retired=[{k: _copy_value(v) for k, v in r.items()} for r in getattr(fold, "retired", ())],
+    )
+
+
+def _read_events_uncached(worklist, root=None):
     out = []
     # Tracked files, then the checkout journal's lines they lack (see THE CHECKOUT JOURNAL).
     for text in _store_texts(root):
@@ -1007,29 +1210,6 @@ def _read_events(worklist, root=None):
     # (at, ns): the stamp orders across machines and the nanosecond counter orders within a second on this one. A missing ns sorts first inside its second, which is where an older event belongs.
     out.sort(key=event_order)
     return out
-
-
-# A phase or lineage event line, matched on the raw text so a reader that needs only those two kinds never parses the whole log.
-_PHASE_LINE = re.compile(r'"ev":\s*"(?:phase|lineage)"')
-
-
-def phase_fold(worklist, root=None):
-    """A Fold carrying only the `phase` and `lineage` events: the spawn guard's read (guards/block_focus_spawn.py), which runs on every Agent call and must not pay for a full fold of the log. Same files and same order as _read_events; lines of any other kind are never parsed."""
-    out = []
-    texts = _store_texts(root)
-    legacy = events_path(worklist)
-    if legacy.exists():
-        text = _read_text(legacy)
-        if text is not None:
-            texts.append(text)
-    for text in texts:
-        out.extend(
-            _parse_events("\n".join(ln for ln in text.splitlines() if _PHASE_LINE.search(ln)))
-        )
-    out.sort(key=event_order)
-    phase: dict[Any, Any] = {}
-    _records, _md, _cli, _h, lineage = _fold_events(out, phase=phase)
-    return Fold([], "", lineage, phase=phase)
 
 
 def item_key(owner, text):
@@ -1066,54 +1246,87 @@ def parse_md_items(md_bytes):
     return out
 
 
+def _stale_until(text, until):
+    """`text` with every `until:<stamp>Z` it quotes renamed `was-until=` when the item holds a structured lease `until`.
+
+    THE STRUCTURED LEASE WINS. `wl_core.lease_state` regexes the first `until:` token of the whole line, so a note that quoted an old one ("the hook shows until:...T10:29Z") sat ahead of the real, later token and kept a renewed item reported as an expired lease (2026-12-08, #5fd145bb)."""
+    if not until:
+        return text
+    return C.LEASE.sub(lambda m: m.group(0).replace("until:", "was-until=", 1), text)
+
+
 def _render_line(rec):
     """The legacy one-line shape, so every consumer that greps or regexes worklist lines (the battery, the suite's needles, the reggate token scan) keeps working against fold output byte-for-byte for md-origin items."""
     tag = "(%s) " % rec["owner"] if rec["owner"] else ""
-    line = "- [%s] %s%s" % (rec["state"], tag, rec["text"])
-    if rec.get("until") and "until:" not in rec["text"]:
+    text = _stale_until(rec["text"], rec.get("until"))
+    line = "- [%s] %s%s" % (rec["state"], tag, text)
+    if rec.get("until") and not C.LEASE.search(text):
         line += " until:%s" % rec["until"]
     if rec.get("worker") and "worker:" not in rec["text"]:
         line += " worker:%s" % rec["worker"]
     return line
 
 
+def _blocked_suffix(rec, note):
+    """The "BLOCKED_BY #<ids>: <reason>" segment for an item whose blocking note was overwritten, one group per distinct reason so a later blocker never inherits an earlier one's note; "" when nothing needs showing."""
+    refs = LH.blocked_by(rec.get("text", ""))
+    if not refs:
+        return ""
+    per_ref = rec.get("blocked_notes") or {}
+    fallback = str(rec.get("blocked_note", "")).strip()
+    groups: dict[str, list[str]] = {}
+    for ref in refs:
+        why = str(per_ref.get(ref) or fallback).strip()
+        if why and why != note:
+            groups.setdefault(why, []).append(ref)
+    return "".join(
+        "  BLOCKED_BY #%s: %s" % (",#".join(rs), why[:120]) for why, rs in groups.items()
+    )
+
+
 def brief_text(rec, cap=None):
-    """basetext + LATEST note only -- the v14 display identity.
+    """basetext + LATEST note + the blocking reason when it differs -- the v14 display identity.
 
     rec['text'] accumulates every state/lease note forever; one live item reached ~20 concatenated update lines and every block that mentioned it printed them all. Logic (DEFAULT_TOKEN scans, lease_state, the reggate token scan) still reads the FULL line; only human-facing rendering goes through here. Items folded before v14 have no basetext, so the fallback splits at the first
-    double space, which is exactly the join the accumulator uses. With a cap, base and note split it roughly in half so the newest information survives truncation."""
+    double space, which is exactly the join the accumulator uses. An in-flight item whose blocking note was overwritten by a later update appends a `BLOCKED_BY #<ids>: <reason>` segment, one per distinct reason. With a cap, the blocked segment counts against it (cut to a third of the cap, floor division, at most), so the whole line is never longer than the cap, and base and note split the rest roughly in half so the newest information survives truncation."""
     base = (rec.get("basetext") or "").strip()
     if not base:
         base = str(rec.get("text", "")).strip().split("  ", 1)[0]
     note = str(rec.get("lastnote", "")).strip()
+    # An in-flight item whose blocking note was overwritten by a later update still shows why it waits.
+    blocked = _blocked_suffix(rec, note)
+    if cap and blocked:
+        blocked = blocked[: cap // 3]
+    room = max(cap - len(blocked), 0) if cap else 0
     if not note or note == base or note in base:
-        return base[:cap] if cap else base
+        return (base[:room] if cap else base) + blocked
     if cap:
-        half = max(30, cap // 2 - 6)
-        return "%s ... LATEST: %s" % (base[:half], note[:half])
-    return "%s  LATEST: %s" % (base, note)
+        sep = " ... LATEST: "
+        if room <= len(sep) + 2:
+            return base[:room] + blocked
+        half = (room - len(sep)) // 2
+        return "%s%s%s%s" % (base[:half], sep, note[:half], blocked)
+    return "%s  LATEST: %s%s" % (base, note, blocked)
 
 
 def brief_line(rec):
     """brief_text in the one-line item shape, until:/worker: tail included so a displayed lease still names its worker and expiry."""
     tag = "(%s) " % rec["owner"] if rec["owner"] else ""
-    txt = brief_text(rec)
+    txt = _stale_until(brief_text(rec), rec.get("until"))
     line = "- [%s] %s%s" % (rec["state"], tag, txt)
-    if rec.get("until") and "until:" not in txt:
+    if rec.get("until") and not C.LEASE.search(txt):
         line += " until:%s" % rec["until"]
     if rec.get("worker") and "worker:" not in txt:
         line += " worker:%s" % rec["worker"]
     return line
 
 
-def _fold_events(events, statuses=None, phase=None):
+def _fold_events(events, statuses=None):
     """(records, md_keys, cli_ids, last_md_hash, lineage). Chronological single pass; a later event wins, which is exactly the right answer for the one real conflict (a CLI tick vs a later deliberate markdown re-open).
 
     `lineage` is the list of proven compaction edges, in order. It is a LIST and not a fold-to-latest: a session can compact more than once, and the chain a276391d -> 74de73ca -> ... is only resolvable if every hop survives.
 
-    `statuses`, when a dict is passed, receives the `status` events (`worklist.py --status`) folded per WORKER rather than per item: {worker: {"last": <newest event>, "reset_at": <at of the newest event that was not silent>}}. An out-parameter rather than a sixth return value, so the existing five-way unpacks stay exactly as they are.
-
-    `phase`, when a dict is passed, receives the newest `phase` event per OWNER (`worklist.py --phase`, agent/plans/PLAN-stop-hook-effort.md): {owner8: event}. An event with no owner is dropped, because `owned_by_me(None, ...)` is True and an untagged phase would bind every session."""
+    `statuses`, when a dict is passed, receives the `status` events (`worklist.py --status`) folded per WORKER rather than per item: {worker: {"last": <newest event>, "reset_at": <at of the newest event that was not silent>}}. An out-parameter rather than a sixth return value, so the existing five-way unpacks stay exactly as they are."""
     records, md_keys, cli_ids = {}, set(), set()
     lineage = []
     last_md_hash = ""
@@ -1139,8 +1352,9 @@ def _fold_events(events, statuses=None, phase=None):
                 rec.setdefault("upd", rec["first"])
                 md_keys.add(k)
             for c in ev.get("chg") or []:
-                rec = records.get(c.get("k"))
-                if rec is not None:
+                chg_rec = records.get(c.get("k"))
+                if chg_rec is not None:
+                    rec = chg_rec
                     rec["state"] = c.get("s", rec["state"])
                     rec["md_s"] = c.get("s", rec.get("md_s", " "))
                     rec["upd"] = at
@@ -1174,9 +1388,7 @@ def _fold_events(events, statuses=None, phase=None):
                     slot["reset_at"] = at
             continue
         elif kind == "phase":
-            # THE SESSION PHASE (wl_standdown). About the SESSION, not an item: it never stamps a record. Chronological, so the latest event per owner wins.
-            if phase is not None and ev.get("o"):
-                phase[str(ev["o"])[:8]] = dict(ev)
+            # A session phase from the deleted `--phase` verb (agent/plans/PLAN-simple-two-tree-loop.md B10). The log is append-only, so old ones stay; they never stamp a record and nothing reads them.
             continue
         elif kind == "add":
             rid = ev.get("id")
@@ -1202,17 +1414,73 @@ def _fold_events(events, statuses=None, phase=None):
             if isinstance(ev.get("lw"), list):
                 # COMPACT CARRY-OVER of the lease history below: a compacted log has no lease events for a done item, and the judge's `item-writers` fix-set is joined on exactly that history.
                 records[rid]["lease_workers"] = [str(w) for w in ev["lw"] if w]
+            if ev.get("rb"):
+                # COMPACT CARRY-OVER of a retirement (PLAN-worklist-retirement.md WR1): its batch and reason, so `--unretire --batch` still finds the row after a compaction.
+                records[rid]["retire_batch"] = str(ev["rb"])
+                records[rid]["retire_why"] = str(ev.get("rw", ""))
+            if isinstance(ev.get("am"), dict) and ev["am"].get("aid"):
+                # COMPACT CARRY-OVER of a live arm (agent/plans/PLAN-armed-actions.md Design 1): the arm, its latch and its start stamp, so an arm survives compact_store with the same `aid`.
+                records[rid]["arm"] = dict(ev["am"])
             cli_ids.add(rid)
+        elif kind in ("arm", "armfire", "armstart", "disarm"):
+            # ARMED ACTIONS (agent/plans/PLAN-armed-actions.md Design 1). `aid` names one arm generation: an `armfire`, `armstart` or `disarm` naming another `aid` than the item's current arm is stale and ignored, an `arm` naming a new `aid` starts a fresh generation (verdict and latch reset, which is how a deliberate re-arm works), a second `armfire` for one `aid` is a no-op (first wins), and an `arm` replayed with the `aid` the item already carries (a compaction's `am` plus a peer's surviving copy) keeps the latch.
+            arm_rec = records.get(ev.get("id"))
+            aid = str(ev.get("aid") or "")
+            if arm_rec is None or not aid:
+                continue
+            rec = arm_rec
+            cur = rec.get("arm") if isinstance(rec.get("arm"), dict) else None
+            if kind == "arm":
+                if cur is not None and cur.get("aid") == aid:
+                    continue
+                rec["arm"] = {
+                    "aid": aid,
+                    "when": [str(t) for t in ev.get("when") or []],
+                    "run": str(ev.get("run") or ""),
+                    "cmd": str(ev.get("cmd") or ""),
+                    "sha": str(ev.get("sha") or ""),
+                    "lease": str(ev.get("lease") or ""),
+                    "exp": str(ev.get("exp") or ""),
+                    "at": at,
+                    "by": str(ev.get("by") or ""),
+                    "fired_at": "",
+                    "verdict": "",
+                    "why": "",
+                    "started_at": "",
+                }
+                rec["upd"] = at
+                continue
+            if cur is None or cur.get("aid") != aid:
+                continue
+            if kind == "armfire":
+                verdict = str(ev.get("v") or "")
+                if not cur.get("verdict") and verdict in ("fired", "expired", "void"):
+                    cur["verdict"] = verdict
+                    cur["why"] = str(ev.get("why") or "")
+                    cur["fired_at"] = at
+                # Hook-written: it never stamps `upd`, so a latch does not reset the liveness ladder.
+                continue
+            if kind == "armstart":
+                if cur.get("verdict") and not cur.get("started_at"):
+                    cur["started_at"] = at
+                    rec["upd"] = at
+                continue
+            # disarm
+            rec.pop("arm", None)
+            rec["upd"] = at
+            continue
         elif kind == "reassign":
             # v19: an item's OWNER moves to a live session. Appended, never rewritten, like every other event here -- that is what makes the lock-free fold sound, and it keeps the log truthful about who actually wrote the item. Only the `o` field moves; `by` on the original events still names the phantom, because it really did write them.
-            rec = records.get(ev.get("id"))
-            if rec is not None:
+            owner_rec = records.get(ev.get("id"))
+            if owner_rec is not None:
+                rec = owner_rec
                 rec["owner"] = ev.get("o")
                 rec["upd"] = at
-        elif kind in ("state", "update", "lease", "unlease", "tomb", "triage"):
-            rec = records.get(ev.get("id"))
-            if rec is None:
+        elif kind in ("state", "update", "lease", "unlease", "tomb", "untomb", "triage"):
+            ev_rec = records.get(ev.get("id"))
+            if ev_rec is None:
                 continue
+            rec = ev_rec
             if kind == "state":
                 rec["state"] = ev.get("s", rec["state"])
                 note = str(ev.get("note", "")).strip()
@@ -1234,6 +1502,9 @@ def _fold_events(events, statuses=None, phase=None):
                 for _ref in LH.blocked_by(note):
                     if _ref not in _have:
                         rec["text"] = (rec["text"] + "  BLOCKED_BY:#" + _ref).strip()
+                        # The note that introduced the block is the reason; `lastnote` is overwritten by the next --update, so the reason is kept apart for the display line and the judge's BLOCKED fact.
+                        rec["blocked_note"] = note
+                        rec.setdefault("blocked_notes", {})[_ref] = note
             elif kind == "lease":
                 rec["state"] = ">"
                 rec["until"] = str(ev.get("until", ""))
@@ -1247,7 +1518,7 @@ def _fold_events(events, statuses=None, phase=None):
                 # The lease's OWN time, kept apart from `upd`: the roster counts a lease as a fresh status, and `upd` also moves on an --update, which is prose from the lead and deliberately not a status.
                 rec["lease_at"] = at
                 note = str(ev.get("note", "")).strip()
-                # The CURRENT lease's own note, kept apart from `lastnote` (which an --update overwrites): a `HOLD_FOR:#<id>` slot reservation is read from it (wl_roster, agent/plans/PLAN-stop-hook-retro-20260924.md R.5).
+                # The CURRENT lease's own note, kept apart from `lastnote` (which an --update overwrites): the queue lease's `HELD_BY:<plan>` stamp rides it (wl_cli `--lease`, agent/plans/PLAN-plan-priority-concurrency.md section 5b).
                 rec["lease_note"] = note or str(ev.get("lnote", "")).strip()
                 if note:
                     rec["lastnote"] = note
@@ -1266,6 +1537,16 @@ def _fold_events(events, statuses=None, phase=None):
                     rec["lastnote"] = note
             elif kind == "tomb":
                 rec["state"] = "~"
+                # A retirement (`--retire`, PLAN-worklist-retirement.md WR1) names its batch and reason, so `--unretire` can return the batch.
+                if ev.get("batch"):
+                    rec["retire_batch"] = str(ev["batch"])
+                    rec["retire_why"] = str(ev.get("why", ""))
+            elif kind == "untomb":
+                # THE RETIREMENT UNDO (`--unretire`): a retired row returns to plain open; a row in any other state is left as it is.
+                if rec["state"] == "~":
+                    rec["state"] = " "
+                    rec.pop("retire_batch", None)
+                    rec.pop("retire_why", None)
             elif kind == "triage":
                 # v16: the size verdict --triage recorded for this finding. Only 'plan-subagent' carries a plan path, and the guide probes that path on disk, so a "big" finding whose design was never written is visible instead of forgotten.
                 rec["triage"] = {
@@ -1283,15 +1564,15 @@ class Fold:
     line (rendered legacy shape), first/upd stamps, origin, until/worker.
     """
 
-    def __init__(self, items, md_hash, lineage=(), statuses=None, phase=None):
+    def __init__(self, items, md_hash, lineage=(), statuses=None, retired=None):
         self.items = items
+        # The rows a `--retire` batch closed (state '~' with a batch id, PLAN-worklist-retirement.md WR1), kept apart from `items` so no reader of live work sees them, and kept at all so a compaction re-emits them and `--unretire` still finds its batch.
+        self.retired = list(retired or [])
         self.md_hash = md_hash
         self.lineage = list(lineage)
         self.by_id = {r["id"]: r for r in items}
         # {worker: {"last", "reset_at"}} from `status` events; see _fold_events.
         self.statuses = dict(statuses or {})
-        # {owner8: newest phase event}; see _fold_events and wl_standdown.active_phase.
-        self.phase = dict(phase or {})
 
     def aliases_of(self, session_id):
         """Every id proven to be the same conversation as `session_id`.
@@ -1333,15 +1614,20 @@ def load(worklist, sync=True):
             md_bytes = b""
     md_hash = hashlib.sha1(md_bytes).hexdigest()[:16]
 
+    # THE FOLD MEMO (see ONE EVENT-LOG READ PER STOP). Keyed on the markdown's hash and the store's file signatures; stored only for a world where the markdown and the log already agree, which is exactly when sync and read-only loads fold to the same items.
+    memo_on = C.read_memo_on()
+    if memo_on:
+        hit = _FOLD_MEMO.get((str(worklist), md_hash, _events_sig(worklist)))
+        if hit is not None:
+            READ_MEMO_STATS["hit"] += 1
+            return _bind_fold(_copy_fold(hit))
+    READ_MEMO_STATS["miss"] += 1
+
     statuses_box: list[dict[Any, Any]] = [{}]
-    phase_box: list[dict[Any, Any]] = [{}]
 
     def build(events):
         statuses_box[0] = {}
-        phase_box[0] = {}
-        records, md_keys, cli_ids, last_h, lin = _fold_events(
-            events, statuses=statuses_box[0], phase=phase_box[0]
-        )
+        records, md_keys, cli_ids, last_h, lin = _fold_events(events, statuses=statuses_box[0])
         return records, md_keys, cli_ids, last_h, lin
 
     def diff(records, md_keys, parsed, at):
@@ -1357,6 +1643,8 @@ def load(worklist, sync=True):
         return add, chg, dele
 
     parsed = parse_md_items(md_bytes)
+    # The signature is taken BEFORE each read the fold is built from, so an append that lands after the read can only make the stored key older than the store, which misses next time; a signature taken after the fold keyed a fold lacking that append to the newer store (review 8cadbea5.1).
+    sig_box = [_events_sig(worklist)]
     records, md_keys, cli_ids, last_h, lineage = build(_read_events(worklist))
     if last_h != md_hash:
         at = C.stamp_now()
@@ -1364,6 +1652,7 @@ def load(worklist, sync=True):
             with open(events_lock_path(worklist), "w") as lock:
                 _flock(lock, LOCK_EX)
                 # Re-fold under the lock: another syncer may have won.
+                sig_box[0] = _events_sig(worklist)
                 records, md_keys, cli_ids, last_h, lineage = build(_read_events(worklist))
                 if last_h != md_hash:
                     add, chg, dele = diff(records, md_keys, parsed, at)
@@ -1385,11 +1674,12 @@ def load(worklist, sync=True):
                     try:
                         size = os.fstat(fd).st_size
                         blob = b"" if not size or os.pread(fd, 1, size - 1) == b"\n" else b"\n"
-                        blob += (json.dumps(ev, separators=(",", ":")) + "\n").encode("utf-8")
+                        blob += _store_line(ev).encode("utf-8")
                         os.write(fd, blob)
                     finally:
                         os.close(fd)
                     _journal_append(_md_target, [ev])
+                    sig_box[0] = _events_sig(worklist)
                     records, md_keys, cli_ids, last_h, lineage = build(_read_events(worklist))
         else:
             # Read-only view: overlay the parsed markdown without writing.
@@ -1411,16 +1701,26 @@ def load(worklist, sync=True):
             for k in dele:
                 md_keys.discard(k)
 
-    items = []
+    items, retired = [], []
     for k in list(md_keys) + [i for i in cli_ids if i not in md_keys]:
         rec = records.get(k)
+        if rec is not None and rec.get("state") == "~" and rec.get("retire_batch"):
+            retired.append(dict(rec))
         if rec is None or rec.get("state") == "~":
             continue
         rec = dict(rec)
         rec["line"] = _render_line(rec)
         items.append(rec)
     items.sort(key=lambda r: (r.get("first", ""), r["id"]))
-    fold = Fold(items, md_hash, lineage, statuses=statuses_box[0], phase=phase_box[0])
+    fold = Fold(items, md_hash, lineage, statuses=statuses_box[0], retired=retired)
+    if memo_on and last_h == md_hash:
+        if len(_FOLD_MEMO) >= 4:
+            _FOLD_MEMO.clear()
+        _FOLD_MEMO[(str(worklist), md_hash, sig_box[0])] = _copy_fold(fold)
+    return _bind_fold(fold)
+
+
+def _bind_fold(fold):
     # BIND ONCE, HERE, and only for the identity this process actually resolved to. Every ownership question downstream goes through wl_core.owned_by_me, so binding at the single load point is what makes the compaction fix impossible to roll out half-applied. A process with no resolvable identity binds nothing and behaves exactly as it did before lineage existed.
     me = C.resolve_session_id()
     if me:
@@ -1435,8 +1735,11 @@ def add_item(worklist, by, text, state=" ", owner=None, root=None):
     return add_items(worklist, by, [text], state, owner, root=root)[0]
 
 
-def add_items(worklist, by, texts, state=" ", owner=None, root=None):
-    """One add event per text, all written by a single append under one lock. -> their ids, in order."""
+def add_items(worklist, by, texts, state=" ", owner=None, root=None, sink=None):
+    """One add event per text, all written by a single append under one lock. -> their ids, in order.
+
+    `sink` (a list) takes the events instead of the store, for a caller that writes them together with others in one `append_events` call (wl_spawntrack: an add and its lease); `worklist` and `root` are then unused.
+    """
     events = [
         {
             "ev": "add",
@@ -1449,7 +1752,10 @@ def add_items(worklist, by, texts, state=" ", owner=None, root=None):
         }
         for text in texts
     ]
-    append_events(worklist, events, root=root)
+    if sink is not None:
+        sink.extend(events)
+    else:
+        append_events(worklist, events, root=root)
     return [ev["id"] for ev in events]
 
 
@@ -1485,27 +1791,28 @@ def triage_item(worklist, by, item_id, verdict, reason, plan=""):
     append_events(worklist, [ev])
 
 
-def lease_item(worklist, by, item_id, until, worker, note="", worker_verified=False):
-    """Record a lease, INCLUDING whether the worker was verifiable when taken.
+def lease_item(worklist, by, item_id, until, worker, note="", worker_verified=False, sink=None):
+    """Record a lease, INCLUDING whether the worker was verifiable when taken. `sink` (a list) takes the event instead of the store, as in `add_items`.
 
     That bit is the difference between "this worker died" and "this worker was never something the OS could confirm". The liveness ladder used to conflate them: any id absent from the harness snapshot was reported as gone, so an Agent leased by NAME -- which can never appear in a background-task list -- was accused of being dead while it was demonstrably writing files. The caller
     already computes this at lease time to print its warning; it simply threw the answer away.
     """
-    append_events(
-        worklist,
-        [
-            {
-                "ev": "lease",
-                "id": item_id,
-                "at": C.stamp_now(),
-                "by": by,
-                "until": until,
-                "worker": worker,
-                "note": note,
-                "worker_verified": bool(worker_verified),
-            }
-        ],
-    )
+    events = [
+        {
+            "ev": "lease",
+            "id": item_id,
+            "at": C.stamp_now(),
+            "by": by,
+            "until": until,
+            "worker": worker,
+            "note": note,
+            "worker_verified": bool(worker_verified),
+        }
+    ]
+    if sink is not None:
+        sink.extend(events)
+    else:
+        append_events(worklist, events)
 
 
 def status_event(worklist, by, worker, size, mtime, inflight="", silent=False):
@@ -1530,35 +1837,91 @@ def status_event(worklist, by, worker, size, mtime, inflight="", silent=False):
     )
 
 
-def phase_event(worklist, by, owner, mode, branch="", pr=None, why="operator", at=None):
-    """Record a phase switch for `owner`: `babysit` or `merge` winds a PR down, `build` ends that (agent/plans/PLAN-stop-hook-effort.md; the wind-down rules are agent/plans/PLAN-stop-hook-focus-mode.md section 1).
-
-    `branch` is the PR's head ref, deliberately NOT `br`: append_events stamps `br` with the checkout branch at write time, and writing `build` from `main` after a merge must not rewrite which PR the phase was on. `owner` must be non-empty (see _fold_events). `at` is passed only by the hook's PR-number fill-in (`why: pr-resolved`), which must neither renew the 24-hour cap nor read as a new phase.
-    """
-    owner = str(owner or "")[:8]
-    if not owner:
-        raise ValueError("a phase event needs an owner")
+def retire_items(worklist, by, rows, batch):
+    """Append one `tomb` event per `(item id, why)` of `rows`, each carrying `batch`, in ONE `append_events` call (PLAN-worklist-retirement.md WR1)."""
+    at = C.stamp_now()
     append_events(
         worklist,
         [
-            {
-                "ev": "phase",
-                "at": at or C.stamp_now(),
-                "by": str(by or owner)[:8],
-                "o": owner,
-                "mode": str(mode),
-                "branch": str(branch or ""),
-                "pr": int(pr) if pr not in (None, "") else None,
-                "why": str(why or "operator"),
-            }
+            {"ev": "tomb", "id": item_id, "at": at, "by": by, "why": why, "batch": batch}
+            for item_id, why in rows
         ],
     )
+
+
+def unretire_items(worklist, by, item_ids):
+    """Append one `untomb` event per id of `item_ids` in one call: each retired row returns to plain open."""
+    at = C.stamp_now()
+    append_events(worklist, [{"ev": "untomb", "id": i, "at": at, "by": by} for i in item_ids])
 
 
 def tomb_item(worklist, by, item_id, why):
     append_events(
         worklist,
         [{"ev": "tomb", "id": item_id, "at": C.stamp_now(), "by": by, "why": why}],
+    )
+
+
+def arm_item(worklist, by, item_id, when, run="", cmd="", sha="", lease="", exp="", at=None):
+    """Append one `arm` event (agent/plans/PLAN-armed-actions.md Design 1) and return its `aid`. `when` is the validated token list (`wl_armed.parse_when`); the caller sets exactly one of `run` (a brief path) and `cmd` (a command line)."""
+    import wl_armed as A
+
+    at = at or C.stamp_now()
+    aid = A.arm_id(item_id, at, list(when))
+    append_events(
+        worklist,
+        [
+            {
+                "ev": "arm",
+                "id": item_id,
+                "at": at,
+                "by": by,
+                "aid": aid,
+                "when": list(when),
+                "run": run,
+                "cmd": cmd,
+                "sha": sha,
+                "lease": lease,
+                "exp": exp,
+            }
+        ],
+    )
+    return aid
+
+
+def armfire_item(worklist, by, item_id, aid, verdict, why):
+    """Append the latch of one arm: `v` is fired, expired or void, `why` the evidence each token read. Written by the Stop hook only (`wl_armed.sweep`); any other verdict raises ValueError."""
+    if verdict not in ("fired", "expired", "void"):
+        raise ValueError("armfire verdict %r is not fired, expired or void" % (verdict,))
+    append_events(
+        worklist,
+        [
+            {
+                "ev": "armfire",
+                "id": item_id,
+                "at": C.stamp_now(),
+                "by": by,
+                "aid": aid,
+                "v": verdict,
+                "why": str(why or ""),
+            }
+        ],
+    )
+
+
+def armstart_item(worklist, by, item_id, aid):
+    """Append the `armstart` that consumes a latched arm."""
+    append_events(
+        worklist,
+        [{"ev": "armstart", "id": item_id, "at": C.stamp_now(), "by": by, "aid": aid}],
+    )
+
+
+def disarm_item(worklist, by, item_id, aid, why):
+    """Append the `disarm` that removes an arm."""
+    append_events(
+        worklist,
+        [{"ev": "disarm", "id": item_id, "at": C.stamp_now(), "by": by, "aid": aid, "why": why}],
     )
 
 
@@ -1575,7 +1938,13 @@ def deferral_justification(rec):
 
 
 def classify_items(
-    fold, session_id, live_worker_ids=None, order_key=None, in_scope=None, dep_graph=None
+    fold,
+    session_id,
+    live_worker_ids=None,
+    order_key=None,
+    in_scope=None,
+    dep_graph=None,
+    land_waiting=None,
 ):
     """(open_items, others, deferred, in_flight, queued) as display strings / recs, the v2-v9 state machine unchanged: open blocks, [?] is reported, fresh [>] is allowed-and-reported, an expired or invalid lease fails closed into an open item.
 
@@ -1589,6 +1958,17 @@ def classify_items(
 
     `dep_graph` is the plan graph (`wl_plandeps.Graph`, agent/plans/PLAN-plan-dependencies.md section 2c). With it, an open item linked to a plan (`PLAN-x.md [<sig>]`) whose dependencies are unfinished is `waiting` (left out of `open_items`, `rec["waiting_plans"]` names the roots) ONLY when every root is tracked by some open, deferred or leased item; an untracked root or a Depends-On cycle fails closed to open and the display line says where to start. Without it no plan wait exists, which is today's behaviour."""
     open_items, others, deferred, in_flight = [], {}, [], []
+    # THE LAND QUEUE'S WAIT (worklist #db384c4). `land_waiting()` returns the lease ids the land queue lists as pending, running or deferred (never a held one), or None when the queue cannot be read. Read at most once per call, and only for an expired `land:<lease>` item.
+    _lw: list = []
+
+    def land_wait_ids():
+        if not _lw:
+            try:
+                _lw.append(land_waiting() if land_waiting is not None else None)
+            except Exception:
+                _lw.append(None)
+        return _lw[0]
+
     # (rank, display) pairs for this session's open list, sorted once at the end.
     ranked: list[tuple[Any, str]] = []
     # (rank, rec) pairs for this session's out-of-scope open items, same rank.
@@ -1649,6 +2029,16 @@ def classify_items(
             elif ls == "expired" and rec.get("worker") and rec["worker"] in (live_worker_ids or ()):
                 rec["lease_tolerated"] = True
                 in_flight.append(rec)
+            elif (
+                ls == "expired"
+                and LH.is_land_worker(rec.get("worker"))
+                and (_ids := land_wait_ids()) is not None
+                and rec["worker"][len(LH.LAND_WORKER_PREFIX) :] in _ids
+            ):
+                # AN ITEM WAITING IN THE LAND QUEUE stays in flight past its `until` (capped at 120 minutes) while the queue lists its lease as pending, running or deferred: the queue's own readers decide, and the item expires only when the lease lands, is held never-land or leaves the queue. Otherwise every 2 hours the hook listed 20 to 80 such items as expired and the lead renewed them by hand.
+                rec["lease_tolerated"] = True
+                rec["land_waiting"] = True
+                in_flight.append(rec)
             elif ls == "expired" and LH.waiting_on(rec, by_id):
                 # AN EXPIRED LEASE WAITING ON ANOTHER ITEM is `waiting`, not open, whatever its worker (agent/plans/PLAN-stop-hook-retro-20260925.md R20260925.5, widened 2026-10-04). It once applied to `worker:queue` alone, while N_LEASE_FAILED_CLOSED named `BLOCKED_BY:#<blocker>` as the remedy for EVERY expired lease: on 2026-10-04 #6512e909 (a PR review that follows CI) took the named remedy and the next stop refused it word for word. The blocker is still open and still holds the turn, so nothing is hidden. Its lease expired while the item it declared BLOCKED_BY is still open, so there is nothing to start and nothing to renew; failing closed here cost a turn on 2026-09-24 (#bea10927, waiting on A3). Only the explicit token counts (Decision 4), and the blocker chain's root still blocks as an ordinary item.
                 rec["waiting_on"] = LH.waiting_on(rec, by_id)
@@ -1684,19 +2074,36 @@ def owner_age_hours(owner, projects_dir):
 
 # --------------------------------------------------------------------------- LIVENESS, from artifacts and nothing else.
 #
-# ONE definition, shared by /migrate's refusal and the Stop hook's handoff block, because two definitions of "is that session still running" drift and the expensive direction is the silent one: moving work out from under a session that is still doing it.
+# ONE definition, shared by /r-migrate's refusal and the Stop hook's handoff block, because two definitions of "is that session still running" drift and the expensive direction is the silent one: moving work out from under a session that is still doing it.
 #
 # The four verdicts and what each MEANS, stated because "remote" is the one that surprises people: live an artifact on THIS machine says it acted recently -> never migrate idle artifacts exist here, all older than LIVE_MIN -> migratable
 #   remote  no local artifact at all; its events carry a foreign host hash. It
-# may well still be running over there. This machine CANNOT know, and pretending otherwise would be the vacuous check this repo keeps finding. The safeguard is not a timer, it is the operator: /migrate lists it, says so in the option text, and moves nothing unasked. unknown no events by that prefix anywhere -> nothing to migrate
+# may well still be running over there. This machine CANNOT know, and pretending otherwise would be the vacuous check this repo keeps finding. The safeguard is not a timer, it is the operator: /r-migrate lists it, says so in the option text, and moves nothing unasked. unknown no events by that prefix anywhere -> nothing to migrate
 LIVE_MIN = int(os.environ.get("WORKLIST_LIVE_MIN", "30"))
 
 
-def session_liveness(worklist, prefix, projects_dir=None, events=None):
-    """(verdict, evidence). Evidence names the artifact and its age, never a bare verdict: a refusal a reader cannot check is a refusal they will route around."""
+def default_projects_dir(root=None):
+    """The real transcript directories of this repo (`C.projects_dirs`), for a caller that has no event to take them from. An empty list means no directory exists and is what `owner_age_hours` reads as "cannot say"."""
+    return C.projects_dirs(root if root is not None else C.project_root(C.project_start()))
+
+
+def session_liveness(worklist, prefix, projects_dir, events=None):
+    """(verdict, evidence). Evidence names the artifact and its age, never a bare verdict: a refusal a reader cannot check is a refusal they will route around.
+
+    `projects_dir` is REQUIRED and may not be None (2026-12-07): omitting it skipped the transcript check, so a running peer whose only fresh artifact was its transcript read idle. A caller with no directory in hand passes `default_projects_dir(root)`; "" or an empty list still means the directory is absent, which is a stated "cannot say", not a skipped check."""
+    if projects_dir is None:
+        raise TypeError(
+            "session_liveness: projects_dir is None; pass the transcript directory "
+            "(wl_store.default_projects_dir(root)), the transcript check may not be skipped"
+        )
     p = str(prefix or "")[:8]
     if not p:
         return "unknown", "no prefix given"
+    # A source that cannot be read is not evidence of absence: each failure is named in the evidence of whatever verdict the remaining sources reach, so "idle" read off a broken brief file says so (agent/plans/PLAN-silent-failure-sweep.md SF4).
+    unread: list[str] = []
+
+    def said(verdict, evidence):
+        return verdict, evidence + ("" if not unread else " (unread: %s)" % "; ".join(unread))
 
     # 1. .lastevent-<p>.json -- written on EVERY full stop, so a running session always has a fresh one.
     le = worklist.with_suffix(".lastevent-%s.json" % p)
@@ -1704,9 +2111,9 @@ def session_liveness(worklist, prefix, projects_dir=None, events=None):
         if le.exists():
             age_min = (time.time() - le.stat().st_mtime) / 60.0
             if age_min <= LIVE_MIN:
-                return "live", ".lastevent-%s.json written %d min ago" % (p, age_min)
-    except OSError:
-        pass
+                return said("live", ".lastevent-%s.json written %d min ago" % (p, age_min))
+    except OSError as exc:
+        unread.append(".lastevent-%s.json (%s: %s)" % (p, type(exc).__name__, exc))
 
     # 2. the .sessions brief, the oracle the brief check already forces every live session to refresh.
     try:
@@ -1714,17 +2121,18 @@ def session_liveness(worklist, prefix, projects_dir=None, events=None):
         if when is not None:
             age_min = (C.utcnow() - when).total_seconds() / 60.0
             if age_min <= SESSION_BRIEF_STALE_MIN:
-                return "live", "session brief refreshed %d min ago" % age_min
-    except Exception:
-        pass
+                return said("live", "session brief refreshed %d min ago" % age_min)
+    except (OSError, ValueError, TypeError) as exc:
+        unread.append("the session brief (%s: %s)" % (type(exc).__name__, exc))
 
-    # 3. its transcript on this machine.
+    # 3. its transcript on this machine. A transcript removed between the glob and the stat raises OSError.
     try:
         h = owner_age_hours(p, projects_dir)
-    except Exception:
+    except OSError as exc:
         h = None
+        unread.append("its transcript (%s: %s)" % (type(exc).__name__, exc))
     if h is not None and h * 60.0 <= LIVE_MIN:
-        return "live", "transcript written %d min ago" % (h * 60.0)
+        return said("live", "transcript written %d min ago" % (h * 60.0))
 
     # 4. its own newest event, but only when that event came from THIS host -- a foreign host's timestamp says nothing about a process here.
     if events is None:
@@ -1737,22 +2145,23 @@ def session_liveness(worklist, prefix, projects_dir=None, events=None):
         if at > newest:
             newest, newest_host = at, str(ev.get("h") or "")
     if not newest:
-        return "unknown", "no events by %s in the store" % p
+        return said("unknown", "no events by %s in the store" % p)
     if newest_host and newest_host == mine_host:
-        try:
-            age_min = (C.utcnow() - C.parse_stamp(newest)).total_seconds() / 60.0
-        except Exception:
-            age_min = None
+        when = C.parse_stamp(newest)
+        age_min = None if when is None else (C.utcnow() - when).total_seconds() / 60.0
+        if when is None:
+            unread.append("its newest event stamp `%s` does not parse" % newest[:40])
         if age_min is not None and age_min <= LIVE_MIN:
-            return "live", "wrote to the store %d min ago on this machine" % age_min
+            return said("live", "wrote to the store %d min ago on this machine" % age_min)
 
     # REMOTE requires POSITIVE evidence of another host. Without a host stamp the honest answer is `idle` (no artifact here), not a claim about a machine this one has never seen.
     if h is None and not le.exists() and newest_host and newest_host != mine_host:
-        return "remote", (
+        return said(
+            "remote",
             "last seen %s on another host; this machine cannot tell whether it "
-            "is still running" % newest
+            "is still running" % newest,
         )
-    return "idle", "no artifact here newer than %d min (newest event %s)" % (LIVE_MIN, newest)
+    return said("idle", "no artifact here newer than %d min (newest event %s)" % (LIVE_MIN, newest))
 
 
 def snapshot_events(fold, by="compact"):
@@ -1762,13 +2171,26 @@ def snapshot_events(fold, by="compact"):
     """
     at = C.stamp_now()
     out = []
+    md_retired = [r for r in getattr(fold, "retired", ()) if r["origin"] == "md"]
     md_add = [
         {"k": r["id"], "s": r["state"], "o": r["owner"], "t": r["text"], "at": r["first"]}
-        for r in fold.items
+        for r in [*fold.items, *md_retired]
         if r["origin"] == "md"
     ]
     if md_add:
         out.append({"ev": "md", "at": at, "h": fold.md_hash, "add": md_add})
+    # A retired markdown-origin row keeps its retirement: its `md` add is followed by the `tomb` carrying batch and why, since the cli branch below skips non-cli rows (review finding e1c52069.3).
+    out.extend(
+        {
+            "ev": "tomb",
+            "id": r["id"],
+            "at": at,
+            "by": by,
+            "why": r.get("retire_why", ""),
+            "batch": r.get("retire_batch", ""),
+        }
+        for r in md_retired
+    )
     out.extend(
         [
             {
@@ -1792,7 +2214,7 @@ def snapshot_events(fold, by="compact"):
         for ev in (getattr(fold, "phase", None) or {}).values()
         if ev.get("mode") != "build"
     )
-    for r in fold.items:
+    for r in [*fold.items, *getattr(fold, "retired", ())]:
         if r["origin"] != "cli":
             continue
         add_ev = {
@@ -1818,6 +2240,18 @@ def snapshot_events(fold, by="compact"):
             add_ev["lw"] = list(r["lease_workers"])
         if r.get("mg"):
             add_ev["mg"] = r["mg"]
+        if r["state"] == "~" and r.get("retire_batch"):
+            add_ev["rb"] = r["retire_batch"]
+            add_ev["rw"] = r.get("retire_why", "")
+        # A LIVE ARM rides its item's `add` (agent/plans/PLAN-armed-actions.md Design 1): the fold drops unknown events and this builder re-emits only what it names, so an arm left out here is lost at the first compaction. A started arm is consumed and a done or tombstoned item makes its arm inert, so neither is carried.
+        _arm = r.get("arm")
+        if (
+            isinstance(_arm, dict)
+            and _arm.get("aid")
+            and not _arm.get("started_at")
+            and r["state"] not in ("x", "~")
+        ):
+            add_ev["am"] = dict(_arm)
         out.append(add_ev)
         # ONLY FOR AN ITEM THAT IS ACTUALLY IN FLIGHT. The fold's lease arm sets
         # state = ">" unconditionally, and a DONE item that was leased at some
@@ -1832,7 +2266,7 @@ def snapshot_events(fold, by="compact"):
                     "by": by,
                     "until": r.get("until", ""),
                     "worker": r.get("worker", ""),
-                    # `lnote`, not `note`: the lease's own note survives compaction (a HOLD_FOR reservation lives in it) without the fold re-appending it to `text` or overwriting a later `lastnote`.
+                    # `lnote`, not `note`: the lease's own note survives compaction (a queue lease's HELD_BY stamp lives in it) without the fold re-appending it to `text` or overwriting a later `lastnote`.
                     **({"lnote": r["lease_note"]} if r.get("lease_note") else {}),
                 }
             )
@@ -1840,14 +2274,23 @@ def snapshot_events(fold, by="compact"):
 
 
 # Shapes that must never reach a TRACKED file. Not an exhaustive secret detector and not sold as one: it catches the classes that have actually turned up in this repo's own artifacts, at the door, where the cost of a false positive is retyping one note.
+#
+# ONE TABLE, (kind, pattern). The kind is what a redaction leaves behind (`[redacted:<kind>]`) and what secret_kinds_in names, so a reader learns WHAT was there and never the value. check:ci-tracked-credentials reads this block textually (each `re.compile(r"...")`, keyed by its literal prefix) and fails when a shape here is one it cannot detect; that gate is in turn wider than this table
+# was until 2026-11-24 (ASIA/AIDA/AROA ids, gho_/ghu_/ghs_/ghr_ tokens, Stripe `sk_live_`/`sk_test_` keys), so those rows are here too. The rows the gate keys on keep a literal prefix (`ghp_`, `AKIA`, ...); the widening rows open with a group, which the gate's prefix read skips rather than mistaking for an untaught shape. Keep every pattern free of a double quote and
+# of a flags argument, or the gate's read stops seeing it.
+#
+# THE PATTERN STRING IS A CONTRACT. secret_shapes_in returns each row's `.pattern`, and the pre-push backup scan (.claude/rediacc_hooks/git/githooks.py) compares one against its own `PEM_SHAPE` to judge a header by the key body after it, so the private-key row's pattern stays the bare header. The redactor consumes the body separately (`_PEM_BLOCK_RE`).
 _SECRET_SHAPES = (
-    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY"),
-    re.compile(r"\bghp_[A-Za-z0-9]{36}\b"),
-    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}"),
-    re.compile(r"\bAKIA[A-Z0-9]{16}\b"),
-    re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}"),
-    re.compile(r"\bwhsec_[A-Za-z0-9]{24,}"),
-    re.compile(r"\bsk-[A-Za-z0-9]{32,}"),
+    ("private-key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY")),
+    ("github-token", re.compile(r"\bghp_[A-Za-z0-9]{36}\b")),
+    ("github-token", re.compile(r"\b(gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}\b")),
+    ("github-token", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}")),
+    ("aws-key-id", re.compile(r"\bAKIA[A-Z0-9]{16}\b")),
+    ("aws-key-id", re.compile(r"\b(ASIA|AIDA|AROA)[A-Z0-9]{16}\b")),
+    ("slack-token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}")),
+    ("stripe-webhook-secret", re.compile(r"\bwhsec_[A-Za-z0-9]{24,}")),
+    ("api-key", re.compile(r"\bsk-[A-Za-z0-9]{32,}")),
+    ("stripe-key", re.compile(r"\b(sk_live|sk_test)_[A-Za-z0-9]{20,}")),
 )
 
 _CONFLICT_RE = re.compile(r"^(<<<<<<<|=======|>>>>>>>)")
@@ -1855,28 +2298,80 @@ _CONFLICT_RE = re.compile(r"^(<<<<<<<|=======|>>>>>>>)")
 
 _AWS_KEY_ID_KEEP = re.compile(r"\b(AKIA|ASIA|AIDA|AROA)[0-9A-Z]{12}([0-9A-Z]{4})\b")
 
+# A private key's header AND BODY. The header alone is a shape; the base64 lines after it are the secret, so this consumes the header (its closing dashes optional, a mangled paste still carries the body), any RFC1421 `Proc-Type:`/`DEK-Info:` lines and every base64 run of 16+ characters (a length no prose word reaches) across real or escaped newlines, plus a shorter final line when the END line follows it, up to an optional END line.
+_PEM_BLOCK_RE = re.compile(
+    r"-----BEGIN [A-Z ]*PRIVATE KEY-*"
+    r"(?:(?:\s|\\[nr])*(?:(?:Proc-Type|DEK-Info):[^\n\\]*|[A-Za-z0-9+/=]{16,}))*"
+    r"(?:(?:\s|\\[nr])*[A-Za-z0-9+/=]{1,15}(?=(?:\s|\\[nr])*-----END))?"
+    r"(?:(?:\s|\\[nr])*-----END [A-Z ]*PRIVATE KEY-----)?"
+)
+
 
 def redact_secret_shapes(text):
-    """`text` with every secret shape replaced: an AWS key id keeps its prefix and last four characters (enough to tell keys apart), any other shape becomes `[redacted]`."""
+    """`text` with every secret shape replaced: an AWS key id keeps its prefix and last four characters (enough to tell keys apart, and too short for any detector to read as an id), a private key loses its body with its header, any other shape becomes `[redacted:<kind>]`."""
     out = _AWS_KEY_ID_KEEP.sub(r"\1...\2", str(text))
-    for shape in _SECRET_SHAPES:
-        out = shape.sub("[redacted]", out)
+    out = _PEM_BLOCK_RE.sub("[redacted:private-key]", out)
+    for kind, shape in _SECRET_SHAPES:
+        out = shape.sub("[redacted:%s]" % kind, out)
     return out
 
 
+def _redact_walk(v):
+    """(`v` with every string redacted, whether anything changed). Keys, nested values, lists and tuples are all walked; a changed container comes back as a dict or list, the shape json writes anyway."""
+    if isinstance(v, str):
+        if not secret_shapes_in(v):
+            return v, False
+        return redact_secret_shapes(v), True
+    if isinstance(v, dict):
+        pairs = [(_redact_walk(k), _redact_walk(x)) for k, x in v.items()]
+        if not any(kc or xc for (_, kc), (_, xc) in pairs):
+            return v, False
+        return {k: x for (k, _), (x, _) in pairs}, True
+    if isinstance(v, (list, tuple)):
+        items = [_redact_walk(x) for x in v]
+        if not any(c for _, c in items):
+            return v, False
+        return [x for x, _ in items], True
+    return v, False
+
+
 def _redact_secret_shapes(ev):
-    """Redact one event in place AT THE DOOR, over its serialized JSON so keys, nested values and any container type json writes are all covered: the store is tracked, and on 2026-11-10 an `add` whose text quoted an AWS key id went straight into agent/worklist because only the lint read these shapes. No shape's pattern matches a quote or a backslash, so a match never spans a JSON delimiter or escape, and the replacements carry neither, so the text stays valid JSON."""
-    text = json.dumps(ev)
-    if not secret_shapes_in(text):
-        return
-    clean = json.loads(redact_secret_shapes(text))
-    ev.clear()
-    ev.update(clean)
+    """Redact one event in place. Walks the DECODED strings rather than the serialized JSON: a token right after a newline sits behind a `\\n` escape in JSON text, where `\\b` sees no word boundary, and a private key's body spans newlines only the decoded string shows."""
+    clean, changed = _redact_walk(ev)
+    if changed:
+        ev.clear()
+        ev.update(clean)
+
+
+def _redact_payloads(payloads):
+    """The payload list every tracked append writes: dicts redacted IN PLACE (so a journal twin written from the same list is clean too), a bare string replaced."""
+    out = []
+    for p in payloads:
+        if isinstance(p, dict):
+            _redact_secret_shapes(p)
+            out.append(p)
+        else:
+            out.append(_redact_walk(p)[0])
+    return out
+
+
+def _store_line(ev):
+    """One redacted JSONL line, for every writer that serializes events itself (compaction, the legacy import, the markdown sync) instead of going through `_append_lines`. On 2026-11-10 `compact` re-published an AWS key id from an item added before the door existed, because these writers each called json.dumps on their own."""
+    if isinstance(ev, dict):
+        _redact_secret_shapes(ev)
+    return json.dumps(ev, separators=(",", ":")) + "\n"
 
 
 def secret_shapes_in(text):
-    """Which secret shapes a string carries. Names the SHAPE, never the match: echoing the value back is the thing being prevented."""
-    return [r.pattern for r in _SECRET_SHAPES if r.search(str(text or ""))]
+    """Which secret shapes a string carries, as each row's pattern string (the pre-push scan keys on the private-key one). Names the SHAPE, never the match: echoing the value back is the thing being prevented."""
+    s = str(text or "")
+    return list(dict.fromkeys(r.pattern for _kind, r in _SECRET_SHAPES if r.search(s)))
+
+
+def secret_kinds_in(text):
+    """Which secret KINDS a string carries, each once: the names a redaction leaves behind, for a message a person reads."""
+    s = str(text or "")
+    return list(dict.fromkeys(kind for kind, r in _SECRET_SHAPES if r.search(s)))
 
 
 def compact_store(worklist, root=None, me=None, projects_dir=None):
@@ -1892,6 +2387,8 @@ def compact_store(worklist, root=None, me=None, projects_dir=None):
     """
     if root is None:
         root = C.project_root(C.project_start())
+    if projects_dir is None:
+        projects_dir = default_projects_dir(root)
     d = store_dir(root)
     try:
         files = sorted(d.glob("*.jsonl"))
@@ -1902,10 +2399,13 @@ def compact_store(worklist, root=None, me=None, projects_dir=None):
     me8 = agent_session_slug((me or C.resolve_session_id() or "compact")[:8])
     fold = load(worklist, sync=False)
     events = _read_events(worklist, root)
-    dead_h = float(os.environ.get("WORKLIST_DEAD_HOURS", "24"))
+    dead_h = dead_hours()
     keep, clear = [], []
     for f in files:
         writer = f.stem
+        # epics.jsonl is a sidecar in this directory, not a writer's event log: the fold never carries it, so clearing it would destroy every epic.
+        if writer == "epics":
+            continue
         if writer == me8 or writer.startswith("_"):
             clear.append(f)
             continue
@@ -1916,10 +2416,14 @@ def compact_store(worklist, root=None, me=None, projects_dir=None):
                 newest = str(ev.get("at") or "")
         old_enough = True
         if newest:
-            try:
-                old_enough = (C.utcnow() - C.parse_stamp(newest)).total_seconds() / 3600.0 >= dead_h
-            except Exception:
-                old_enough = False
+            when = C.parse_stamp(newest)
+            # An unparseable stamp cannot prove the writer old, so its sidecar is kept, and the kept row says why.
+            old_enough = when is not None and (C.utcnow() - when).total_seconds() / 3600.0 >= dead_h
+            if when is None:
+                why = "%s; its newest event stamp `%s` does not parse, so its age is unknown" % (
+                    why,
+                    newest[:40],
+                )
         if verdict in ("idle", "remote", "unknown") and old_enough:
             clear.append(f)
         else:
@@ -1946,7 +2450,7 @@ def compact_store(worklist, root=None, me=None, projects_dir=None):
         fd, tmp = tempfile.mkstemp(dir=str(d), prefix="compact")
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             for ev in payload:
-                f.write(json.dumps(ev, separators=(",", ":")) + "\n")
+                f.write(_store_line(ev))
         os.replace(tmp, target)
         for f in clear:
             if f == target:
@@ -2042,7 +2546,7 @@ def import_legacy(worklist, again=False, root=None):
     target.parent.mkdir(parents=True, exist_ok=True)
     with open(target, "w", encoding="utf-8") as f:
         for ev in payload:
-            f.write(json.dumps(ev, separators=(",", ":")) + "\n")
+            f.write(_store_line(ev))
     # Journalled too: the legacy log is renamed below, so a branch without this file would otherwise hold no copy of it at all.
     _journal_append(target, payload, root)
     moved = legacy.with_suffix(".jsonl.imported-%s" % re.sub(r"[^0-9A-Za-z]", "", C.stamp_now()))
@@ -2062,15 +2566,19 @@ def import_legacy(worklist, again=False, root=None):
     )
 
 
-def migrate_candidates(worklist, fold, me, projects_dir=None, events=None):
+def migrate_candidates(worklist, fold, me, projects_dir=None, events=None, root=None):
     """Sessions with un-migrated remaining work that are not demonstrably live.
 
-    Returns a list of dicts, richest first: the operator picks from this and nothing moves until they do.
+    Returns a list of dicts, richest first: the operator picks from this and nothing moves until they do. `root` is the store's checkout root; a worklist path cannot be turned back into one, so a caller that is not standing in the store's project passes it, and the transcript directory and the branch lookup follow it (the cwd's project when None).
     """
+    if root is None:
+        root = C.project_root(C.project_start())
+    if projects_dir is None:
+        projects_dir = default_projects_dir(root)
     me8 = str(me or "")[:8]
     mine = {me8} | set(fold.aliases_of(me8) if hasattr(fold, "aliases_of") else [])
     if events is None:
-        events = _read_events(worklist)
+        events = _read_events(worklist, root)
     already = {str((r.get("mg") or {}).get("from") or "") for r in fold.items if r.get("mg")}
     handed = set()
     for ev in events:
@@ -2088,7 +2596,6 @@ def migrate_candidates(worklist, fold, me, projects_dir=None, events=None):
             continue
         by_owner.setdefault(owner, []).append((rid, rec))
 
-    root = C.project_root(C.project_start())
     my_branch = _branch_of(root)
 
     def _newest_branch_host(owner):
@@ -2258,13 +2765,18 @@ def plan_candidates(root):
     return out
 
 
-def migrate_items(worklist, fold, me, prev, projects_dir=None, events=None):
+def migrate_items(worklist, fold, me, prev, projects_dir=None, events=None, root=None):
     """Re-tag prev's remaining items to me. (moved, refused) or raises ValueError.
 
     RE-TAG, not alias: the operator chose it, and it has the property that matters here -- after the move the items are MINE, so the Stop hook blocks on them exactly as it would on work I typed myself. An alias would have left them owned by a session that no longer exists.
 
     The originals are ticked `[x]` with a note naming the new id. Nothing is deleted and nothing is rewritten; both facts stay in an append-only log, so the history still says who really did the work.
+    `root` is the store's checkout root (see `migrate_candidates`); the cwd's project when None.
     """
+    if root is None:
+        root = C.project_root(C.project_start())
+    if projects_dir is None:
+        projects_dir = default_projects_dir(root)
     me8, prev8 = str(me or "")[:8], str(prev or "")[:8]
     if not me8 or not prev8:
         raise ValueError("both a session and a predecessor are required")
@@ -2275,7 +2787,7 @@ def migrate_items(worklist, fold, me, prev, projects_dir=None, events=None):
             "there is nothing to migrate" % prev8
         )
     if events is None:
-        events = _read_events(worklist)
+        events = _read_events(worklist, root)
     verdict, why = session_liveness(worklist, prev8, projects_dir, events)
     if verdict == "live":
         raise ValueError(
@@ -2338,7 +2850,7 @@ def migrate_items(worklist, fold, me, prev, projects_dir=None, events=None):
                 "at": at,
                 "by": me8,
                 "s": "x",
-                "note": "migrated to #%s (%s) by /migrate" % (new_id, me8),
+                "note": "migrated to #%s (%s) by /r-migrate" % (new_id, me8),
                 "mg": {"to": new_id},
             }
         )
@@ -2351,17 +2863,53 @@ def migrate_items(worklist, fold, me, prev, projects_dir=None, events=None):
     return moved, refused
 
 
-def cleanup_dead_sessions(worklist, fold, session_id, projects_dir):
-    """Tombstone dead sessions' items. Markdown lines are flipped to `~` IN PLACE (os.pwrite of one byte, v4 discipline: file length only grows, so racing appends are safe); CLI-origin items get a `tomb` event. Returns (archived_lines, orphaned_lines, changed)."""
-    dead_h = float(os.environ.get("WORKLIST_DEAD_HOURS", "24"))
+#: A worklist item cited from plan prose: `#` and 8 to 12 hex digits, not glued to a longer word. Ids are 8 (CLI) or 12 (migrated markdown) characters.
+PLAN_ITEM_CITE_RE = re.compile(r"(?<![0-9A-Za-z_])#([0-9a-f]{8,12})(?![0-9A-Za-z_])")
+
+
+def plan_cited_item_ids(root):
+    """Every worklist item id a plan under `agent/` cites as `#<id>` (a `Ruling:` header, a `dropped by ruling #<id>` line, a box's new home). Drafts included: a citation in a plan a session is still writing must resolve as much as one in a committed plan. Unreadable files are skipped."""
+    cited = set()
+    for path in agent_plan_files(root):
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        cited.update(PLAN_ITEM_CITE_RE.findall(text))
+    return cited
+
+
+def cleanup_dead_sessions(worklist, fold, session_id, projects_dir, root=None):
+    """Tombstone dead sessions' items. Markdown lines are flipped to `~` IN PLACE (os.pwrite of one byte, v4 discipline: file length only grows, so racing appends are safe); CLI-origin items get a `tomb` event. Returns (archived_lines, orphaned_lines, changed).
+
+    AN ITEM A PLAN CITES IS NEVER TOMBSTONED (#28742604).
+    A plan's `Ruling:` and `dropped by ruling #<id>` lines resolve against the store with tombstones dropped (`wl_planfile.store_item_states`), so archiving a closed ruling item turned every box it released back into a binding: the 2026-11-26 archive of 725 dead-session items dropped `#d969cb29`, which `PLAN-ci-quick-cpu-scheduling.md` and `PLAN-stop-hook-refactor-enforcement.md` cite, and check:ci-plan-bindings went red until the ruling was re-recorded under a new id.
+    A cited item is left in place, neither archived nor reported as orphaned.
+    The plan scan runs once, at the first item whose dead owner is past WORKLIST_DEAD_HOURS (an archive or an orphan candidate alike, since a cited item is spared from both), so a stop with no such item reads no plan. A scan that fails (root resolution, the plan listing) fails closed: every item counts as cited and the stop archives and orphans nothing, since an empty citation set would tombstone every ruling item a plan names."""
+    dead_h = dead_hours()
     archive_h = float(os.environ.get("WORKLIST_ARCHIVE_HOURS", "168"))
     archived, orphaned, changed = [], [], False
     ages = {}
+    cited_box: list[set[str] | None] = []
 
     def age_of(owner):
         if owner not in ages:
             ages[owner] = owner_age_hours(owner, projects_dir)
         return ages[owner]
+
+    def cited(item_id):
+        if not cited_box:
+            try:
+                base = root if root is not None else C.project_root(C.project_start())
+                cited_box.append(plan_cited_item_ids(pathlib.Path(base)))
+            except Exception as exc:
+                # Any failure, not only I/O and parse errors: an exception escaping here would leave cleanup_dead_sessions instead of failing closed (review 59c0e156.1).
+                sys.stderr.write(
+                    "worklist: dead-session archive skipped, plan citation scan failed: %s: %s\n"
+                    % (type(exc).__name__, exc)
+                )
+                cited_box.append(None)
+        return cited_box[0] is None or item_id in cited_box[0]
 
     # CLI-origin items: same policy, expressed as events.
     for rec in fold.items:
@@ -2370,6 +2918,8 @@ def cleanup_dead_sessions(worklist, fold, session_id, projects_dir):
             continue
         age = age_of(owner)
         if age is None or age < dead_h:
+            continue
+        if cited(rec["id"]):
             continue
         if rec["state"] == "x" or age >= archive_h:
             tomb_item(
@@ -2404,6 +2954,8 @@ def cleanup_dead_sessions(worklist, fold, session_id, projects_dir):
             age = age_of(owner)
             if age is None or age < dead_h:
                 continue  # unknown or alive
+            if cited(item_key(owner, line[m.end() :].strip())):
+                continue  # a plan cites it: archiving would break that citation
             bracket = raw.find(b"[")
             if bracket < 0 or raw[bracket + 1 : bracket + 2] != state.encode():
                 continue
@@ -2495,7 +3047,7 @@ def compact(worklist):
         fd, tmp = tempfile.mkstemp(dir=str(ep.parent), prefix=ep.name)
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             for ev in out:
-                f.write(json.dumps(ev, separators=(",", ":")) + "\n")
+                f.write(_store_line(ev))
         os.replace(tmp, ep)
         print("events log compacted to %d record(s)" % len(out))
 
@@ -2625,8 +3177,10 @@ def loop_state(worklist, session_id):
 AGENT_OWED_RE = re.compile(r"^##[ \t]+Owed ticks\b", re.MULTILINE | re.IGNORECASE)
 
 
-def agent_state_shape(body, owed=None):
-    """Shape verdict for a STATE.md body not yet on disk: thin | bloated | aimless | waitled | unfocused | owing | ok, plus a detail string.
+def agent_state_shape(body, owed=None, armed=None):
+    """Shape verdict for a STATE.md body not yet on disk: thin | bloated | aimless | waitled | unfocused | owing | unarmed | ok, plus a detail string.
+
+    `armed` is the ids of the items this session holds live arms on (`armed_item_ids`, agent/plans/PLAN-armed-actions.md Design 8). When it is non-empty, a body with no `## Armed` section naming each `#<id>` is `unarmed`; None or [] demands nothing. Both the write path and the Stop check's read (`agent_state_state`, given a fold) pass it: an arm is the session's own held work, and the document that survives compaction must name it.
 
     `owed` is the [(plan, sig, verdict)] the box audit finds tickable-now or live-owed in plans this session owns (`wl_boxaudit.owned_owed_cached`, agent/plans/PLAN-tick-tracking.md T12). When it is non-empty, a body with no `## Owed ticks` section is `owing`, refused like `unfocused`; None or [] demands nothing, so every caller that passes no audit keeps today's verdict. Only the write path passes it (`worklist.py --state`, through `_owed_for_state`): the owed demand is a WRITE-TIME rule, and the Stop check's read (`agent_state_state`) deliberately passes none, so a document written before a box became owed is not turned stale by the audit between writes (review a94cd7a7.1).
 
@@ -2638,12 +3192,19 @@ def agent_state_shape(body, owed=None):
 
     The subject is ONE SECTION, not the whole document, so the cap is flat again (see AGENT_STATE_MAX_CHARS).
     """
-    problems = agent_state_problems(body, owed)
+    problems = agent_state_problems(body, owed, armed)
     return problems[0] if problems else ("ok", "%d chars" % len((body or "").strip()))
 
 
-def agent_state_problems(body, owed=None):
-    """EVERY failing shape verdict of a STATE.md body as [(verdict, detail)], in the order thin, bloated, aimless, waitled, unfocused, owing; [] when the body is fine (R20261101.3).
+def armed_item_ids(fold, session_id):
+    """The ids of the items `session_id` owns that carry a live arm (armed, or latched and not started), for the STATE.md `## Armed` demand."""
+    import wl_armed as A
+
+    return [rec["id"] for rec, _arm in A.session_arms(getattr(fold, "items", []), session_id)]
+
+
+def agent_state_problems(body, owed=None, armed=None):
+    """EVERY failing shape verdict of a STATE.md body as [(verdict, detail)], in the order thin, bloated, aimless, waitled, unfocused, owing, unarmed; [] when the body is fine (R20261101.3).
 
     `agent_state_shape` returns the first of these, so the Stop check and the guard keep their one verdict. `--state` prints all of them: a body with two faults reported one per attempt, and four refusals in 20 s were spent while the context was nearly full. A thin body fails nothing else (too short to judge), and a body with no `## Next action` section cannot be `waitled`.
     """
@@ -2694,6 +3255,27 @@ def agent_state_problems(body, owed=None):
                 ),
             )
         )
+    if armed:
+        import wl_armed as A
+
+        missing = A.unnamed_arms(text, list(armed))
+        if missing is None:
+            out.append(
+                (
+                    "unarmed",
+                    "no '## Armed' section, and this session holds %d live arm(s): %s. Name each "
+                    "(`worklist.py --armed-list <me>` prints them)"
+                    % (len(armed), ", ".join("#" + a for a in list(armed)[:8])),
+                )
+            )
+        elif missing:
+            out.append(
+                (
+                    "unarmed",
+                    "the '## Armed' section does not name %d live arm(s): %s"
+                    % (len(missing), ", ".join("#" + a for a in missing[:8])),
+                )
+            )
     return out
 
 
@@ -2814,7 +3396,7 @@ def agent_state_dead(sections, session_id, projects_dir, now=None):
     The caller's own section is NEVER reaped, at any age: a session's own stale section is a nag, not garbage.
     """
     now = time.time() if now is None else now
-    dead_h = float(os.environ.get("WORKLIST_DEAD_HOURS", "24"))
+    dead_h = dead_hours()
     kept, reaped = [], []
     for s in sections:
         if C.same_session(s["owner"], session_id):
@@ -2830,14 +3412,28 @@ def agent_state_dead(sections, session_id, projects_dir, now=None):
 _NEXT_ACTION_ID = re.compile(r"#([0-9a-f]{8,12})\b")
 
 
+_KEYED_HEADINGS = ("## Next action", "## Delegated")
+
+
 def next_action_ids(body):
-    """The `#<id>` item ids named under `## Next action` in one section body, in order."""
-    i = str(body or "").find("## Next action")
-    if i < 0:
-        return []
-    rest = body[i + len("## Next action") :]
-    j = rest.find("\n## ")
-    return _NEXT_ACTION_ID.findall(rest[:j] if j >= 0 else rest)
+    """The `#<id>` item ids named under `## Next action` and `## Delegated` in one section body, each once: the `## Next action` ids first, then the `## Delegated` ids (the order of `_KEYED_HEADINGS`, whichever heading comes first in the document), each group in document order.
+
+    An id that stays open keeps the document "ok" in `agent_state_state` (the documented rule: stale exactly when every named id has left the open states). That is bounded by the item, not by the document: an item whose writer died climbs the 45/90/120 minute liveness ladder and is resolved, which closes it (review 5be6080d.2).
+
+    `## Delegated` counts because the work a writer holds is the next step as surely as the lead's own: a document naming 8 delegated ids, none closed, was re-demanded on every owned-item change because only `## Next action` was read (agent/plans/PLAN-stop-hook-retro-20261125.md friction 2, the 14:09Z rewrite).
+    """
+    text = str(body or "")
+    out = []
+    for heading in _KEYED_HEADINGS:
+        i = text.find(heading)
+        if i < 0:
+            continue
+        rest = text[i + len(heading) :]
+        j = rest.find("\n## ")
+        for found in _NEXT_ACTION_ID.findall(rest[:j] if j >= 0 else rest):
+            if found not in out:
+                out.append(found)
+    return out
 
 
 def state_items_sig(fold, session_id):
@@ -2851,7 +3447,7 @@ def state_items_sig(fold, session_id):
 
 
 def agent_state_state(root, session_id="", cur_sig=None, saved_sig=None, fold=None):
-    """('no-dir'|'missing'|'thin'|'bloated'|'aimless'|'waitled'|'unfocused'|'stale'|'ok', age_min, my_body).
+    """('no-dir'|'missing'|'thin'|'bloated'|'aimless'|'waitled'|'unfocused'|'unarmed'|'stale'|'ok', age_min, my_body). `unarmed` is read only when `fold` is passed (the session's live arms come from it).
 
     WHY THIS EXISTS. Compaction silently drops context, and a session lost a real operator decision that way: the rediacc-autopilot App had already been created, the operator had said so, and after a compact it was reported as blocked-on-operator. The transcript is not the recovery mechanism, because the thing that failed IS the transcript being summarised.
 
@@ -2894,12 +3490,14 @@ def agent_state_state(root, session_id="", cur_sig=None, saved_sig=None, fold=No
             return "missing", None, ""
     body = mine["body"]
     age = max(0.0, (time.time() - mine["ts"]) / 60.0)
-    verdict, _detail = agent_state_shape(body)
+    # The live arms are read only with a fold (agent/plans/PLAN-armed-actions.md Design 8): a caller holding none (the post-compact briefing) judges the shape alone.
+    armed = armed_item_ids(fold, session_id) if fold is not None and session_id else None
+    verdict, _detail = agent_state_shape(body, None, armed)
     if verdict != "ok":
         return verdict, int(age), body
     if age <= AGENT_STATE_STALE_MIN:
         return "ok", int(age), body
-    # JUDGMENT-KEYED (2026-09-24, agent/plans/PLAN-stop-hook-continuity.md P1.2). When `## Next action` names items, the document is stale exactly when every one of them has left the open states: the action it hands a compacted session is then done. When it names none, the owned item set (`state_items_sig`, the caller's `cur_sig`) moving is the trigger.
+    # JUDGMENT-KEYED (2026-09-24, agent/plans/PLAN-stop-hook-continuity.md P1.2). When `## Next action` (or, since 2026-11-25, `## Delegated`) names items, the document is stale exactly when every one of them has left the open states: the action it hands a compacted session is then done. When it names none, the owned item set (`state_items_sig`, the caller's `cur_sig`) moving is the trigger.
     if fold is not None:
         named = next_action_ids(body)
         if named:
@@ -2938,6 +3536,19 @@ def agent_state_briefing(root, session_id, projects_dir=""):
         mine = agent_state_mine(sections, session_id)
         if mine is None:
             mine = next((s for s in sections if s["owner"] == AGENT_STATE_LEGACY_OWNER), None)
+    if mine is not None:
+        # RENDERED AT READ TIME (rail 3): `## Delegated` and `## Waiting to land` come from the store and the lease tool, never from the hand-typed body. A generator that raises leaves a STATE GENERATOR FAILED line, not the old text.
+        import wl_stategen as G
+
+        try:
+            mine = dict(
+                mine,
+                body=G.render_for_briefing(
+                    root, session_id, mine["body"], agent_state_stamp(mine["ts"])
+                ),
+            )
+        except Exception as exc:
+            mine = dict(mine, body=G._fail_both(mine["body"], exc, agent_state_stamp(mine["ts"])))
     live, _dead = agent_state_dead(agent_peer_sections(root, session_id), session_id, projects_dir)
     now = time.time()
     rows = [

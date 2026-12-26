@@ -10,6 +10,8 @@ import pathlib
 import re
 import subprocess
 
+import pytest
+
 from rediacc_ci import paths
 
 CACHE_RE = re.compile(r"fsModuleCachePath:\s*fileURLToPath\(\s*new URL\(\s*'([^']+)'", re.DOTALL)
@@ -59,6 +61,21 @@ def test_each_vitest_config_names_its_own_cache_directory():
         assert target.startswith("../../node_modules/.vitest-cache-"), "%s: %s" % (rel, target)
         assert target not in seen, "%s and %s share the cache %s" % (rel, seen[target], target)
         seen[target] = rel
+
+
+# private/ai-lab checks its own config in tests/module-cache.test.ts: the pytest lane leaves that submodule out.
+SUBMODULE_CONFIGS = (
+    "private/account/vitest.config.ts",
+    "private/account/web/vitest.config.ts",
+)
+
+
+@pytest.mark.parametrize("rel", SUBMODULE_CONFIGS)
+def test_each_submodule_vitest_config_names_a_cache_in_its_own_node_modules(rel):
+    """The scan above leaves `private/` out, so the private configs kept the shared default. Each has its own lockfile, so every run of one wiped the cache of the others: on 2026-12-22 a portal run of 23 minutes went red on `ENOENT ... node_modules/.vitest-cache/<file>` with all 5,317 tests passed."""
+    match = CACHE_RE.search(paths.from_root(*rel.split("/")).read_text(encoding="utf-8"))
+    assert match, "%s leaves vitest's shared default module cache in place" % rel
+    assert re.fullmatch(r"\./node_modules/\.vitest-cache-[a-z-]+", match.group(1)), match.group(1)
 
 
 # The command, not a module path: `vitest/config` and `vitest/node` are imports, so a following '/' ends the match like a '.' or '-' does. The package's own entry files (`vitest/vitest.mjs`, `vitest/dist/cli.js`) are the command run by path.

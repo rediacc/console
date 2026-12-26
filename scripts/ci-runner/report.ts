@@ -16,6 +16,7 @@
  * See agent/plans/PLAN-npm-ci-parallel-parity.md section 4.4.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { receiptFindings } from './findings';
 import type { GateSpec } from './manifest';
@@ -544,11 +545,12 @@ export function coveredByCarried(
   keys: string[] | null,
   carried: readonly CarriedEntry[]
 ): boolean {
-  const e = carried.find((c) => c.gate === id);
-  if (e === undefined) return false;
-  if (e.findings === '*') return true;
+  // A gate may have several entries, one reason each; the push guard joins them (parse_carry_doc).
+  const mine = carried.filter((c) => c.gate === id);
+  if (mine.length === 0) return false;
+  if (mine.some((c) => c.findings === '*')) return true;
   if (keys === null) return false;
-  const set = new Set(e.findings);
+  const set = new Set(mine.flatMap((c) => c.findings));
   return keys.every((k) => set.has(k));
 }
 
@@ -578,6 +580,161 @@ export function openEventSink(file: string | undefined, warn: (text: string) => 
       }
     },
   };
+}
+
+// ---------------------------------------------------------------- the incremental report (--report-file)
+
+/** The `--report-file` row format. A reader refuses a `run` row of another version rather than guessing at it. */
+export const REPORT_VERSION = 1;
+
+/** The `--report-file` sink: the run as JSON lines, written while it happens. */
+export interface ReportSink {
+  readonly file: string | undefined;
+  /** The `run` row; TRUNCATES the file, so one file holds one run. Throws when the file cannot be written. */
+  open(planned: readonly string[], selection: string | undefined): void;
+  /** One `gate` row, appended as the gate settles. */
+  gate(result: GateResult): void;
+  /** The `end` row: the run reached its footer with this exit code. */
+  end(exitCode: number, wallMs: number): void;
+}
+
+/**
+ * A report at `file` (undefined: no report). Each row is one synchronous append, so a runner SIGKILLed between two gates leaves every settled gate in the file; the missing `end` row is what says the run did not finish. `open` throws on a file it cannot write, since the caller asked for a record of the run. A later append that fails warns ONCE and stops writing, which leaves the file without its `end` row: read back, the run is unfinished, never green.
+ */
+export function openReportFile(file: string | undefined, warn: (text: string) => void): ReportSink {
+  let dead = file === undefined;
+  const append = (row: Record<string, unknown>): void => {
+    if (dead || file === undefined) return;
+    try {
+      fs.appendFileSync(file, `${JSON.stringify(row)}\n`);
+    } catch (e) {
+      dead = true;
+      warn(
+        `ci-runner: WARNING: the report file ${file} could not be appended to (${(e as Error).message}); it gets no further row and no end row, so it reads as an unfinished run\n`
+      );
+    }
+  };
+  return {
+    file,
+    open(planned: readonly string[], selection: string | undefined): void {
+      if (file === undefined) return;
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(
+        file,
+        `${JSON.stringify({
+          t: 'run',
+          v: REPORT_VERSION,
+          at: new Date().toISOString(),
+          pid: process.pid,
+          selection: selection ?? null,
+          planned,
+        })}\n`
+      );
+    },
+    gate(result: GateResult): void {
+      append({
+        t: 'gate',
+        id: result.id,
+        gate: result.gate,
+        status: result.status,
+        exitCode: result.exitCode,
+        ms: result.ms,
+        ...(result.timedOutMs === undefined ? {} : { timedOutMs: result.timedOutMs }),
+        ...(result.reason === undefined ? {} : { reason: result.reason }),
+        findings:
+          result.status === 'fail'
+            ? (receiptFindings([result], () => {})[result.id] ?? null)
+            : null,
+        rerun: result.rerun,
+      });
+    },
+    end(exitCode: number, wallMs: number): void {
+      append({ t: 'end', exitCode, wallMs });
+    },
+  };
+}
+
+/** One settled gate, as a `--report-file` holds it. */
+export interface ReportGate {
+  gate: boolean;
+  status: string;
+  exitCode: number | null;
+  ms: number;
+  timedOutMs?: number;
+  findings: string[] | null;
+}
+
+/** A `--report-file` read back. */
+export interface ReportReading {
+  /** Every id the run planned, from its `run` row; empty when the file has none. */
+  planned: string[];
+  settled: Record<string, ReportGate>;
+  /** Planned ids with no `gate` row: never judged. A rerun takes exactly these. */
+  unfinished: string[];
+  /** Whether the `end` row is there. Without it the run was cut short, whatever the settled rows say. */
+  ended: boolean;
+  exitCode: number | null;
+  /** Lines that did not parse (a row cut mid-write) or parsed to an unknown shape; skipped, and counted so a reader can say so. */
+  torn: number;
+  /** Set when the file cannot be trusted at all: no `run` row, or one of another version. */
+  error?: string;
+}
+
+/** Read a `--report-file`'s text. Pure. A killed run reads as `ended: false` with its unfinished ids named; nothing here turns a missing row into a verdict. */
+export function readReport(text: string): ReportReading {
+  const reading: ReportReading = {
+    planned: [],
+    settled: {},
+    unfinished: [],
+    ended: false,
+    exitCode: null,
+    torn: 0,
+  };
+  let sawRun = false;
+  for (const line of text.split('\n')) {
+    if (line.trim() === '') continue;
+    let row: Record<string, unknown> | null;
+    try {
+      const parsed: unknown = JSON.parse(line);
+      row =
+        typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
+          ? (parsed as Record<string, unknown>)
+          : null;
+    } catch {
+      row = null;
+    }
+    if (row === null) {
+      reading.torn += 1;
+      continue;
+    }
+    if (row.t === 'run') {
+      if (row.v !== REPORT_VERSION) {
+        reading.error = `the run row is version ${JSON.stringify(row.v ?? null)}, this reader knows ${REPORT_VERSION}`;
+        return reading;
+      }
+      sawRun = true;
+      reading.planned = Array.isArray(row.planned)
+        ? row.planned.filter((x): x is string => typeof x === 'string')
+        : [];
+    } else if (row.t === 'gate' && typeof row.id === 'string' && typeof row.status === 'string') {
+      reading.settled[row.id] = {
+        gate: row.gate !== false,
+        status: row.status,
+        exitCode: typeof row.exitCode === 'number' ? row.exitCode : null,
+        ms: typeof row.ms === 'number' ? row.ms : 0,
+        ...(typeof row.timedOutMs === 'number' ? { timedOutMs: row.timedOutMs } : {}),
+        findings: Array.isArray(row.findings)
+          ? row.findings.filter((x): x is string => typeof x === 'string')
+          : null,
+      };
+    } else if (row.t === 'end' && typeof row.exitCode === 'number') {
+      reading.ended = true;
+      reading.exitCode = row.exitCode;
+    } else reading.torn += 1;
+  }
+  if (!sawRun) reading.error = 'no run row: the file is empty or is not a --report-file';
+  reading.unfinished = reading.planned.filter((id) => !(id in reading.settled));
+  return reading;
 }
 
 /** What the stream asks of the runner after one gate settles: nothing, or stop on a stage's uncovered reds. */
@@ -721,6 +878,17 @@ export function streamSelftest(): { failures: string[]; assertions: number } {
     'CONTROL: no parsable keys is never covered by a keyed entry'
   );
   check(coveredByCarried('fx:w', null, carried), "a '*' entry covers its gate whatever it printed");
+  const split = parseCarried(
+    '{"version":2,"carried":[{"gate":"fx:s","findings":["k1"]},{"gate":"fx:s","findings":["k2"]}]}'
+  );
+  check(
+    coveredByCarried('fx:s', ['k1', 'k2'], split),
+    'a red whose keys stand in several entries of its gate is covered, as the push guard reads it'
+  );
+  check(
+    !coveredByCarried('fx:s', ['k1', 'k3'], split),
+    'CONTROL: a key in none of the entries uncovers it'
+  );
   check(parseCarried('{').length === 0, 'CONTROL: an unreadable carried-reds covers nothing');
 
   // The stage lines and the stop, with events captured.
@@ -766,7 +934,7 @@ export function streamSelftest(): { failures: string[]; assertions: number } {
   );
   const stopPre = run('preflight', []);
   check(
-    stopPre.stops[1]?.stage === 'preflight' && stopPre.stops[1]?.reds.join() === 'fx:p2',
+    stopPre.stops[1]?.stage === 'preflight' && stopPre.stops[1].reds.join() === 'fx:p2',
     `--stop-on-stage-red=preflight must stop when preflight settles red, got ${JSON.stringify(stopPre.stops)}`
   );
   const stop1 = run('1', []);
@@ -791,5 +959,81 @@ export function streamSelftest(): { failures: string[]; assertions: number } {
       unranked.finish(res('fx:any', 'fail'), 1) === undefined,
     'with ranking off every gate is tail and no stage can stop the run'
   );
+
+  // THE INCREMENTAL REPORT, read back (big-batch landing, G1). A cut run is unfinished, never red; a finished run carries its exit code; a row cut mid-write is skipped and counted.
+  const runRow = JSON.stringify({ t: 'run', v: REPORT_VERSION, planned: ['g:a', 'g:b', 'g:c'] });
+  const okRow = JSON.stringify({ t: 'gate', id: 'g:a', gate: true, status: 'ok', exitCode: 0 });
+  const redRow = JSON.stringify({
+    t: 'gate',
+    id: 'g:b',
+    gate: true,
+    status: 'fail',
+    exitCode: 1,
+    ms: 7,
+    findings: ['k1'],
+  });
+  const cut = readReport(`${runRow}\n${okRow}\n${redRow}\n{"t":"gate","id":"g:c","sta`);
+  check(
+    !cut.ended &&
+      cut.exitCode === null &&
+      cut.unfinished.join() === 'g:c' &&
+      cut.settled['g:a'].status === 'ok' &&
+      cut.settled['g:b'].status === 'fail' &&
+      cut.settled['g:b'].findings?.join() === 'k1' &&
+      cut.torn === 1 &&
+      cut.error === undefined,
+    `a report cut mid-run must read as not ended, with the settled gates kept and the rest unfinished, got ${JSON.stringify(cut)}`
+  );
+  const whole = readReport(
+    `${runRow}\n${okRow}\n${redRow}\n${JSON.stringify({ t: 'gate', id: 'g:c', status: 'ok', exitCode: 0 })}\n${JSON.stringify({ t: 'end', exitCode: 1, wallMs: 9 })}\n`
+  );
+  check(
+    whole.ended && whole.exitCode === 1 && whole.unfinished.length === 0 && whole.torn === 0,
+    `CONTROL: a finished report reads as ended with its exit code and nothing unfinished, got ${JSON.stringify(whole)}`
+  );
+  check(
+    readReport('').error !== undefined &&
+      readReport(`${okRow}\n`).error !== undefined &&
+      readReport(`${JSON.stringify({ t: 'run', v: REPORT_VERSION + 1, planned: [] })}\n`).error !==
+        undefined,
+    'a file with no run row, or a run row of another version, must read as an error and never as an empty green run'
+  );
+  // THE WRITER READ BACK THROUGH THE READER: openReportFile's own rows, not hand-written JSON, so a renamed field or `t` tag in the writer reads as torn or unfinished here.
+  {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'report-roundtrip-'));
+    const file = path.join(dir, 'report.json');
+    const warned: string[] = [];
+    const sink = openReportFile(file, (t) => warned.push(t));
+    sink.open(['w:ok', 'w:red', 'w:never'], 'selftest');
+    sink.gate(res('w:ok', 'ok'));
+    sink.gate({ ...res('w:red', 'fail', '::finding::rule/k9\n'), timedOutMs: 5000 });
+    const midRun = readReport(fs.readFileSync(file, 'utf8'));
+    const settledOk = midRun.settled['w:ok'] as ReportGate | undefined;
+    const settledRed = midRun.settled['w:red'] as ReportGate | undefined;
+    check(
+      !midRun.ended &&
+        midRun.error === undefined &&
+        midRun.torn === 0 &&
+        midRun.planned.join() === 'w:ok,w:red,w:never' &&
+        midRun.unfinished.join() === 'w:never' &&
+        settledOk !== undefined &&
+        settledOk.status === 'ok' &&
+        settledOk.exitCode === 0 &&
+        settledOk.ms === 1500 &&
+        settledRed !== undefined &&
+        settledRed.status === 'fail' &&
+        settledRed.exitCode === 1 &&
+        settledRed.timedOutMs === 5000 &&
+        settledRed.findings?.join() === 'rule/k9',
+      `rows written by openReportFile must read back as settled gates with a missing end row, got ${JSON.stringify(midRun)}`
+    );
+    sink.end(1, 42);
+    const finished = readReport(fs.readFileSync(file, 'utf8'));
+    check(
+      finished.ended && finished.exitCode === 1 && finished.torn === 0 && warned.length === 0,
+      `CONTROL: the end row openReportFile writes must read back as ended with its exit code and no warning, got ${JSON.stringify(finished)} warned=${JSON.stringify(warned)}`
+    );
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
   return { failures, assertions };
 }

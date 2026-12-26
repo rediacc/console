@@ -77,7 +77,11 @@ const SURFACES = ['.claude', 'docs/agent-reference'];
 
 const files = (root: string): string[] =>
   refuseIfEmpty(
-    execFileSync('git', ['ls-files', ...SURFACES], { cwd: root, encoding: 'utf8' })
+    execFileSync('git', ['ls-files', ...SURFACES], {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
+    })
       .split('\n')
       .filter((f) => /\.(md|sh|ts|py)$/.test(f))
       // The gate's own controls quote the shapes it refuses.

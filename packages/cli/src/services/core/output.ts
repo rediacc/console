@@ -4,14 +4,25 @@ import { escapeCSVValue } from '@rediacc/shared/utils';
 import chalk from 'chalk';
 import type CliTable3 from 'cli-table3';
 import { stringify as yamlStringify } from 'yaml';
+import { exitCodeName, isRetryableExitCode } from '../../types/errors.js';
 import type { OutputFormat } from '../../types/index.js';
 import { isMachineReadable } from './output-format.js';
 import {
   createOutputState,
+  currentExitCode,
   currentRequestContext,
   notifyStderr,
   type OutputState,
+  setExitCode,
 } from './request-context.js';
+
+/** One entry of the JSON envelope's `errors[]`: the shape handleError writes, so a parser reads both the same way. */
+interface EnvelopeError {
+  code: string;
+  message: string;
+  retryable: boolean;
+  exitCode: number;
+}
 
 // esbuild statically bundles this literal `require` and wraps cli-table3 (→ string-width → chardet, ~16 ms of module init) in a lazy CJS initializer that only runs the first time a table is actually rendered. A top-level `import` would run it eagerly on every startup, including --version/--help/JSON-output runs that never draw a table.
 declare const require: NodeJS.Require;
@@ -37,8 +48,14 @@ interface TableColumn {
  * a 107-column budget produced an 87-column table of "Vers…"/"Adap…"/"1880…".
  */
 const CELL_PADDING = 2;
-/** Below this a column shows nothing useful, so stop shrinking and overflow honestly. */
+/** The floor every column is shrunk to first: six characters of content beside the padding. */
 const MIN_COL_WIDTH = 8;
+/**
+ * The floor of a second pass, for a table with so many columns that MIN_COL_WIDTH alone still overflows: the
+ * 13-column Repositories section of `rdc machine status` floored at 113 columns in a 107-column recording and the
+ * terminal wrapped every row (2026-12-01). Below this a column shows nothing useful, so stop and overflow honestly.
+ */
+const HARD_MIN_COL_WIDTH = 6;
 
 /**
  * Columns available on the destination terminal.
@@ -81,15 +98,22 @@ function fitColumnWidths(
   const total = () => natural.reduce((a, b) => a + b, 0) + chrome;
   if (total() <= budget) return undefined;
 
-  // Shrink the current widest column by one until it fits or nothing can give.
-  let guard = 10_000;
-  while (total() > budget && guard-- > 0) {
-    let widest = 0;
-    for (let i = 1; i < natural.length; i++) if (natural[i] > natural[widest]) widest = i;
-    if (natural[widest] <= MIN_COL_WIDTH) break;
-    natural[widest] -= 1;
-  }
+  // First to the soft floor, then to the hard one.
+  for (const floor of [MIN_COL_WIDTH, HARD_MIN_COL_WIDTH])
+    shrinkWidest(natural, budget - chrome, floor);
   return natural;
+}
+
+/** Shrink the current widest of `widths` by one until their sum fits `budget` or every column is at `floor`. */
+function shrinkWidest(widths: number[], budget: number, floor: number): void {
+  let sum = widths.reduce((a, b) => a + b, 0);
+  while (sum > budget) {
+    let widest = 0;
+    for (let i = 1; i < widths.length; i++) if (widths[i] > widths[widest]) widest = i;
+    if (widths[widest] <= floor) return;
+    widths[widest] -= 1;
+    sum -= 1;
+  }
 }
 
 /**
@@ -180,6 +204,10 @@ class OutputService {
     }
   }
 
+  isQuiet(): boolean {
+    return this.state.quiet;
+  }
+
   setQuiet(quiet: boolean): void {
     this.state.quiet = quiet;
   }
@@ -193,6 +221,35 @@ class OutputService {
     state.commandName = name;
     state.startTime = startTime;
     state.warnings = [];
+    state.failure = null;
+  }
+
+  /**
+   * Fail the command without throwing: set the exit code and record what failed, so
+   * a JSON envelope printed afterwards says `success: false` and carries the reason.
+   * For a command that still prints its data (per-machine rows, a verdict) when it
+   * fails; a command with nothing to print throws a CliExitError instead.
+   */
+  fail(exitCode: number, message: string): void {
+    this.state.failure = { exitCode, message };
+    setExitCode(exitCode);
+  }
+
+  /**
+   * The failure the JSON envelope reports, derived from the exit code the command has
+   * set so far: a nonzero code is a failed command, whatever data it prints beside it.
+   * A recorded fail() supplies the message; a bare setExitCode() gets one naming the code.
+   */
+  private envelopeError(): EnvelopeError | null {
+    const exitCode = currentExitCode();
+    if (exitCode === undefined) return null;
+    const state = this.state;
+    const name = exitCodeName(exitCode);
+    const message =
+      state.failure?.exitCode === exitCode
+        ? state.failure.message
+        : `${state.commandName ?? DEFAULTS.TELEMETRY.UNKNOWN} failed with exit code ${exitCode} (${name}).`;
+    return { code: name, message, retryable: isRetryableExitCode(exitCode), exitCode };
   }
 
   getCommandName(): string | null {
@@ -251,11 +308,13 @@ class OutputService {
 
   formatJson<T>(data: T): string {
     const state = this.state;
+    // The envelope agrees with the exit code: a command that set a nonzero one before printing is not a success.
+    const error = this.envelopeError();
     const envelope = {
-      success: true,
+      success: error === null,
       command: state.commandName ?? DEFAULTS.TELEMETRY.UNKNOWN,
       data,
-      errors: null,
+      errors: error === null ? null : [error],
       warnings: state.warnings,
       metrics: {
         duration_ms: this.getDurationMs(),

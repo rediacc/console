@@ -1,0 +1,59 @@
+Paslaugų lygio sutartis
+Įsigaliojimo data: 2027 m. sausio 28 d.
+
+1. Taikymo sritis
+
+Ši Paslaugų lygio sutartis („SLA“) yra Paslaugų teikimo sąlygų <https://www.rediacc.com/lt/terms-of-service>, sudarytų tarp Rediacc OÜ („Rediacc“) ir Klientų, turinčių mokamą Prenumeratą (Professional, Business arba Enterprise, nebent Užsakymo formoje nustatytos kitos sąlygos), dalis. Ji netaikoma Nemokamai licencijai, Free planui, Enterprise bandomajai licencijai ar eksperimentinėms funkcijoms. Ši SLA parašyta anglų kalba. Vertimai pateikiami tik patogumui. Jei vertimas skiriasi nuo versijos anglų kalba, pirmenybė teikiama versijai anglų kalba.
+
+SLA apima paskyros portalo ir paskyros API pasiekiamumą Kliento regione („Apimamoji paslauga“). Ji niekada neapima Kliento Įrenginių, Saugyklų, tinklų ar juose veikiančios Vietinio diegimo programinės įrangos, kurie veikia nepriklausomai nuo Apimamosios paslaugos: veikiančios Saugyklos veikia toliau, kai Apimamoji paslauga nepasiekiama. Debesijos paslaugos teikiamos dedant komerciškai pagrįstas pastangas, bet nėra Apimamosios paslaugos dalis. Jūsų pačių eksploatuojamas paskyrų serveris nėra Apimamosios paslaugos dalis. Jei naudojatės tik tokiu serveriu, Paslaugų kreditai neskiriami. DI asistentas, Rediacc AI ir DI modelių tiekėjai nėra Apimamosios paslaugos dalis. Ši SLA nieko nežada dėl to, ar DI atsako, kaip greitai ar kaip teisingai. Jei nepasiekiamas pats paskyros portalas, tai yra Prastova, kaip apibrėžta 2 skyriuje.
+
+2. Apibrėžtys
+
+- „Darbo valandos“ ir „darbo dienos“ turi Paslaugų teikimo sąlygų 1 skyriuje nurodytą reikšmę.
+- „Prastova“ – bent penkių (5) iš eilės einančių minučių laikotarpis, per kurį Apimamoji paslauga į bent penkis procentus tinkamų užklausų atsako serverio klaidomis arba neatsako, kaip išmatuota Rediacc stebėjimo priemonėmis.
+- „Debesijos paslaugos“ – konsolė ir atsarginių kopijų duomenų saugykla, kurias Rediacc eksploatuoja savo pačios infrastruktūroje, neįskaitant Vietinio diegimo programinės įrangos ir nieko, kas veikia Kliento Įrenginiuose.
+- „Mėnesinis pasiekiamumo procentas“ – bendras kalendorinio mėnesio minučių skaičius, atėmus Prastovos minutes, padalytas iš bendro to mėnesio minučių skaičiaus, neįskaitant 5 skyriuje nurodytų įvykių minučių.
+- „Mėnesinis mokestis“ – mokestis, sumokėtas už Prenumeratą už atitinkamą mėnesį (kai atsiskaitoma kartą per metus, viena dvyliktoji metinio mokesčio).
+- „Paslaugų kreditas“ – kreditas, apskaičiuojamas kaip Mėnesinio mokesčio procentinė dalis ir įskaitomas į būsimus mokesčius.
+
+3. Pasiekiamumo įsipareigojimas
+
+Rediacc dės komerciškai pagrįstas pastangas, kad Apimamoji paslauga būtų pasiekiama, o Mėnesinis pasiekiamumo procentas būtų bent 99,5 %.
+
+4. Paslaugų kreditai
+
+Jei Mėnesinis pasiekiamumo procentas yra mažesnis už įsipareigotąjį, Klientas turi teisę gauti šį Paslaugų kreditą:
+
+- mažiau kaip 99,5 %, bet bent 99,0 %: 10 % Mėnesinio mokesčio
+- mažiau kaip 99,0 %: 25 % Mėnesinio mokesčio
+
+Bendra mėnesio Paslaugų kreditų suma neviršija 25 % Mėnesinio mokesčio. Paslaugų kreditai taikomi būsimoms sąskaitoms faktūroms. Visi kartu jie sumažina vieną sąskaitą faktūrą daugiausia perpus; likutis perkeliamas į kitas sąskaitas faktūras. Jie yra būsimų mokesčių sumažinimas, neturi piniginės vertės, neišmokami pinigais ir negali būti perleisti. Jei Prenumerata baigiasi, kai dar yra nepanaudotas Paslaugų kreditas, nemokamai pratęsiame Prenumeratą tiek dienų, kiek jų padengia kreditas pagal paskutinę jūsų kainą. Galite to atsisakyti. Šis laikas yra paslaugos, už kurią sumokėjote, dalis.
+
+5. Išimtys
+
+Prastova neapima nepasiekiamumo, kurį lėmė:
+
+- planinė priežiūra, apie kurią pranešta bent prieš keturiasdešimt aštuonias (48) valandas, iki keturių (4) valandų per mėnesį
+- skubi priežiūra, būtina saugumo pažeidžiamumui pašalinti ar vykstančiai atakai atremti
+- įvykiai, kurių Rediacc negali pagrįstai kontroliuoti, įskaitant interneto ar trečiųjų šalių tinklų gedimus ir plataus masto infrastruktūros, tinklo ir debesijos paslaugų tiekėjų, kurių ištekliuose veikia Apimamoji paslauga, sutrikimus
+- Kliento Įrenginiai, tinklai, programinė įranga, konfigūracija ar prisijungimo duomenys arba bet koks Kliento ar jo Įgaliotųjų naudotojų veikimas ar neveikimas
+- sustabdymas ar nutraukimas pagal Paslaugų teikimo sąlygas arba naudojimas pažeidžiant Priimtino naudojimo politiką
+- eksperimentinės funkcijos arba tai, kad Klientas naudoja nepalaikomą Vietinio diegimo programinės įrangos versiją
+
+Šios išimtys taikomos tik apskaičiuojant Mėnesinį pasiekiamumo procentą ir Paslaugų kreditus. Jos neriboja jūsų teisių pagal Paslaugų teikimo sąlygų 18 ir 19 skyrius. Kad išimtis taikoma, turime įrodyti mes.
+
+6. Prašymas skirti Paslaugų kreditą
+
+Kad gautų Paslaugų kreditą, Klientas per šešiasdešimt (60) dienų nuo atitinkamo mėnesio pabaigos turi išsiųsti prašymą adresu contact@rediacc.com <mailto:contact@rediacc.com> su tema „SLA credit“, nurodydamas Prastovos datas ir laiką bei sutrikusias užklausas. Rediacc per trisdešimt (30) dienų patvirtina arba atmeta prašymą, remdamasi savo stebėjimo duomenimis. Paslaugų kreditus galime įskaityti į pradelstus mokesčius. 7 skyriuje nurodytos teisės nepriklauso nuo šio prašymo.
+
+7. Kitos teisės
+
+Paslaugų kreditas yra fiksuotas mokesčio sumažinimas už neužtikrintą pasiekiamumą. Jis atimamas iš bet kokio tolesnio mokesčio sumažinimo ir iš žalos dėl to paties įvykio atlyginimo. Kitos jūsų teisės pagal įstatymus ir pagal Paslaugų teikimo sąlygų 18, 19 ir 21 skyrius išlieka. Jei Mėnesinis pasiekiamumo procentas yra mažesnis kaip 99,0 % tris (3) mėnesius iš eilės, galite nutraukti Prenumeratą tekstine forma, o mes grąžinsime už laiką po pabaigos sumokėtus mokesčius. Tai neturi poveikio kreditui už ilgiau kaip 48 valandas iš eilės trunkantį sutrikimą pagal Pinigų grąžinimo politikos <https://www.rediacc.com/lt/refund-policy> 2.2 skyrių: už tą patį sutrikimą Klientas gauna didesnįjį iš dviejų kreditų, o ne abu.
+
+8. Šios SLA šaltinis
+
+Šios SLA dalys parengtos pritaikius „Common Paper Service Level Agreement Standard Terms Version 2.0“ (commonpaper.com/standards/service-level-agreement/2.0 <https://commonpaper.com/standards/service-level-agreement/2.0>), kurias Common Paper, Inc. paskelbė pagal „Creative Commons Attribution 4.0 International“ licenciją (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Tekstas pakeistas: jo struktūra pertvarkyta, jis sutrumpintas ir pritaikytas Paslaugoms. Common Paper, Inc. šios SLA nepatvirtina ir neremia.
+
+Turite klausimų?
+
+Jei turite klausimų apie šią Paslaugų lygio sutartį arba norite prašyti Paslaugų kredito, rašykite mums adresu contact@rediacc.com <mailto:contact@rediacc.com>.

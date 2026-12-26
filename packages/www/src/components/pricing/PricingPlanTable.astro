@@ -1,0 +1,666 @@
+---
+/**
+ * The pricing page's one plan table. It replaces the four plan cards and the separate
+ * "Compare Plans in Detail" table: one header per column (name, price, action), six rows in
+ * words, a "Show all limits" fold generated from the constants, the free Professional strip
+ * and the Startup programme strip. Every value comes from plan-table.ts, which reads the
+ * shared plan constants; nothing here is a typed number.
+ *
+ * Every paid column shows both prices: "$55/mo per license", then "or $550/yr (2 months free)", which every price
+ * list keeps (FREE_MONTHS_A_YEAR); there is no Monthly/Annual toggle. The choice of the buyer rewrites both from
+ * `data-base-monthly` and `data-base-annual` with the line's translated template (buyer-prices.ts).
+ *
+ * One column is lit: Business with "Best for growing teams" without script, else the plan the "Size it" block above
+ * the table names (PricingSizeIt.astro, the `size-it:match` event) with "Your size". On a phone the picker then
+ * shows the matched plan beside the next visible one.
+ *
+ * The audience switch (PT11, R9b) filters the columns: Individuals shows No account, Free account and Professional
+ * (the fold adds free Professional), Teams and companies shows Professional, Business and Enterprise (size-it.ts
+ * AUDIENCE_COLUMNS), and All plans or a page without script shows every column. The fold spans the table's width
+ * on the same 20% label column, its section headers span the shown columns only, and the shown plans share the
+ * rest. The rows stay the same rows; the FREE and PAID group headers span the columns shown; neighbouring
+ * plans with the same value share one wide cell, worked out per view (plan-table-facts.ts rowRuns, plan-table-spans.ts).
+ * The phone picker offers the visible plans only. Choose Professional and Choose Business
+ * open the portal's upgrade with the size's licenses (plan-upgrade.ts planUpgradeHref).
+ *
+ * Under each button a small line says what it does, with the count its link carries, and names the limit the
+ * visitor's size passes (plan-table-notes.ts); its longest text is reserved, so nothing moves.
+ *
+ * The plan names head the rows while they scroll; the prices and buttons, a row of their own, stay with them where the
+ * screen is tall enough (plan-table-head.ts).
+ *
+ * Client script: the audience filter, the phone picker (two selects that name the two visible columns) and the lit
+ * column; the tooltips are InfoTip.astro.
+ */
+import { FREE_MONTHS_A_YEAR } from '@rediacc/shared/subscription/constants';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import AccountLink from '../AccountLink.astro';
+import { publishedLists } from '../../config/location-switches';
+import { NO_FIGURE } from './buyer';
+import { freeProfessionalApplyHref } from './free-professional-apply';
+import { planUpgradeHref } from './plan-upgrade';
+import { AUDIENCE_COLUMNS, type Audience } from './size-it';
+import { sizeItModel } from './size-it-model';
+import { bootScript, groupBoot, sharedBoot, tableBoot } from './size-it-boot';
+import { buildPlans } from '../pricing-plans';
+import PlanCell from './PlanCell.astro';
+import RowLabel from './RowLabel.astro';
+import '@rediacc/account-ui/tokens.generated.css';
+import { staticSvg } from '@rediacc/account-ui/visual-kit';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { repositoryPicture } from './repository-picture';
+import {
+  FOLD_COLUMNS,
+  FOLD_FREE_GROUP,
+  FOLD_PAID_GROUP,
+  FOLD_QUALIFY_GROUP,
+  FREE_GROUP,
+  FREE_LICENSE_FACTS,
+  MACHINE_RULE,
+  MAIN_COLUMNS,
+  MAIN_ROWS,
+  PAID_GROUP,
+  SELF_SERVE_MACHINES,
+  workedExample,
+  type ColumnId,
+  type FoldSection,
+  type RowId,
+} from './plan-table';
+import { FOLD_SECTIONS, isMarkRow, rowRuns } from './plan-table-facts';
+import { formattersFor, renderCell, rowLabel } from './plan-table-render';
+import { type NoteData, noteLimits, planNotes } from './plan-table-notes';
+import { pickerBoot } from './plan-table-picker';
+import { applySpans, spanAttributes } from './plan-table-spans';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+const T = 'pages.pricing.table';
+const fmt = formattersFor(lang);
+
+const plans = buildPlans();
+const prices = Object.fromEntries(plans.map((p) => [p.id, p]));
+
+/** Column names. A literal t() per column, so the key-usage gates see each key. */
+const names: Record<ColumnId, string> = {
+  free: t('pages.pricing.plans.free.short'),
+  community: t('pages.pricing.plans.community.short'),
+  professionalFree: t('pages.pricing.plans.professionalFree.name'),
+  professional: t('pages.pricing.plans.professional.name'),
+  business: t('pages.pricing.plans.business.name'),
+  enterprise: t('pages.pricing.plans.enterprise.name'),
+};
+
+/** The picker's option labels: the short names, since a phone select cuts a long one off. */
+const pickerNames: Record<ColumnId, string> = {
+  ...names,
+  professionalFree: t('pages.pricing.plans.professionalFree.short'),
+};
+
+const bestFor: Record<ColumnId, string> = {
+  free: t(`${T}.bestFor.free`),
+  community: t(`${T}.bestFor.community`),
+  professionalFree: t(`${T}.bestFor.professionalFree`),
+  professional: t(`${T}.bestFor.professional`),
+  business: t(`${T}.bestFor.business`),
+  enterprise: t(`${T}.bestFor.enterprise`, { n: fmt.number(SELF_SERVE_MACHINES) }),
+};
+
+const priceNote: Partial<Record<ColumnId, string>> = {
+  free: t(`${T}.priceNote.free`, {
+    name: t('pages.pricing.plans.free.name'),
+    hours: fmt.number(FREE_LICENSE_FACTS.validityHours),
+  }),
+  community: t(`${T}.priceNote.community`, { name: t('pages.pricing.plans.community.name') }),
+  professionalFree: t(`${T}.priceNote.professionalFree`),
+};
+
+const perLicense = t('pages.pricing.ui.perLicense');
+/** Who the prices are for: a business until the visitor chooses (buyer-prices.ts rewrites it with the prices). */
+const withoutVat = t('pages.pricing.ui.buyer.priceNet');
+const perMonth = t('pages.pricing.ui.price.perMonth');
+/** Where lists are published, the dollars may be another country's price, so the script writes the first one. */
+const firstPrice = (usd: number) =>
+  Object.keys(publishedLists()).length > 0 ? NO_FIGURE : fmt.money(usd);
+/** "or $550/yr (2 months free)": the template keeps {{price}} for the script, which fills in the list of the buyer. */
+const yearlyLine = (price: string) => t('pages.pricing.ui.price.orYearlySave', { price, freeMonths: FREE_MONTHS_A_YEAR });
+const yearlyTemplate = t('pages.pricing.ui.price.orYearlySave', { price: '{{price}}', freeMonths: FREE_MONTHS_A_YEAR });
+/** The lit column: Business until the "Size it" bar names a size. */
+const DEFAULT_LIT: ColumnId = 'business';
+const yourSize = t('pages.pricing.sizeIt.yourSize');
+const defaultBadge = t(`${T}.highlight.business`);
+/** A main-table cell's classes: picker-only, the Paid group's divider, and the lit column. */
+const cellClass = (id: ColumnId) =>
+  [!MAIN_COLUMNS.includes(id) && 'pt-picker-only', id === mainPaidStart && 'pt-paid-start', id === DEFAULT_LIT && 'pt-lit']
+    .filter(Boolean)
+    .join(' ');
+// Enterprise has no total here, but its list price per license, for businesses and so without VAT.
+const enterpriseRate = t('pages.pricing.calculator.result.enterprise.rate', { price: fmt.money(prices.enterprise.annual) });
+const enterpriseTemplate = t('pages.pricing.calculator.result.enterprise.rate', { price: '{0}' });
+const enterpriseNet = t('pages.pricing.calculator.result.enterprise.net');
+const zero = fmt.money(0);
+const qualifyText = t('pages.pricing.sizeIt.result.free', { price: zero });
+const qualifyTemplate = t('pages.pricing.sizeIt.result.free', { price: '{0}' });
+
+const groupFree = t(`${T}.groups.free`);
+const groupPaid = t(`${T}.groups.paid`);
+const bestForLabel = t(`${T}.bestForLabel`);
+const planHeader = t(`${T}.planHeader`);
+
+const example = workedExample();
+const exampleText = t(`${T}.example`, {
+  licenses: fmt.number(example.licenses),
+  repositories: fmt.number(example.repositories),
+  setups: fmt.number(example.setups),
+});
+const fairUse = t(`${T}.fairUse.line`, {
+  n: fmt.number(FREE_LICENSE_FACTS.newPerNetwork),
+  hours: fmt.number(FREE_LICENSE_FACTS.windowHours),
+});
+const fairUseTip = t(`${T}.fairUse.tip`);
+
+const sectionTitles: Record<FoldSection, string> = {
+  usage: t(`${T}.fold.sections.usage`),
+  byo: t(`${T}.fold.sections.byo`),
+  backup: t(`${T}.fold.sections.backup`),
+  access: t(`${T}.fold.sections.access`),
+  console: t(`${T}.fold.sections.console`),
+  service: t(`${T}.fold.sections.service`),
+};
+
+/** A note under a section header: Bring your own says once what each of its rows would repeat. */
+const sectionNotes: Partial<Record<FoldSection, string>> = {
+  byo: t(`${T}.fold.sections.byoNote`),
+};
+
+const tr = (key: string, params?: Record<string, string | number>) => t(key, params);
+const cell = (row: RowId, col: ColumnId) => renderCell(row, col, tr, fmt);
+const label = (row: RowId) => rowLabel(row, tr, fmt);
+/** The ids a merged cell's `headers` names: its row's header and the header of each plan it covers. */
+const mainIds = (row: RowId) => ({ row: `pt-row-${row}`, plan: (id: string) => `pt-plan-${id}` });
+const foldIds = (row: RowId) => ({ row: `pt-fold-row-${row}`, plan: (id: string) => `pt-fold-plan-${id}` });
+/** Hint pictures, rendered once on the server as static SVG from the visual kit (no client script). */
+const pictures: Partial<Record<RowId, string>> = {
+  repositories: renderToStaticMarkup(staticSvg(repositoryPicture)),
+};
+/** The first column of the Paid group carries the divider: Professional in the table, free Professional in the fold. */
+const mainPaidStart = PAID_GROUP[0];
+/** In the fold, free Professional is its own group between Free and Paid, so two columns open a group. */
+const foldGroupStarts = new Set<ColumnId>([FOLD_QUALIFY_GROUP[0], FOLD_PAID_GROUP[0]]);
+
+const track = { 'data-track': 'cta_click', 'data-track-label': 'pricing-table' };
+/** The table carries all six columns; free Professional shows only when the phone picker names it. */
+const TABLE_COLUMNS = FOLD_COLUMNS;
+const DEFAULT_A: ColumnId = 'community';
+const DEFAULT_B: ColumnId = 'professional';
+/** The line under each plan button (plan-table-notes.ts); the free license without an account limits the app's size only. */
+const sizeModel = sizeItModel();
+const noteData: NoteData = {
+  text: {
+    one: t(`${T}.ctaNote.one`),
+    many: t(`${T}.ctaNote.many`),
+    over: t(`${T}.ctaNote.over`),
+    more: t(`${T}.values.atLeast`),
+    gb: t(`${T}.values.gb`),
+    short: {
+      machines: t(`${T}.ctaNote.machines`),
+      people: t(`${T}.ctaNote.people`),
+      size: t(`${T}.ctaNote.size`),
+      apps: t(`${T}.ctaNote.apps`),
+    },
+  },
+  does: {
+    free: t(`${T}.ctaNote.free`),
+    community: t(`${T}.ctaNote.community`),
+    enterprise: t(`${T}.ctaNote.enterprise`),
+  },
+  limits: noteLimits(sizeModel, { size: FREE_LICENSE_FACTS.repoSizeGb }),
+};
+const notes = planNotes(sizeModel, noteData, lang);
+/** Several rows merge their cells while the page is parsed. */
+const SPANS = sharedBoot('ptSpans', applySpans);
+/** How many plans of a group an audience shows. */
+const spanIn = (audience: Audience, group: readonly ColumnId[]) =>
+  group.filter((id) => AUDIENCE_COLUMNS[audience].includes(id)).length;
+---
+
+<div class="pt" id="plan-table" data-pt data-a={DEFAULT_A} data-b={DEFAULT_B} data-notes={JSON.stringify(noteData)} data-lit={DEFAULT_LIT} data-lit-default>
+  <!-- Before anything of the table is painted: the columns the "Size it" block opens with (size-it-boot.ts). -->
+  <script is:inline set:html={`${bootScript(tableBoot)};${SPANS.define}`} />
+  <!-- Phones: compare two plans. Two selects name the two visible columns; without script the default pair shows. -->
+  <div class="pt-picker" data-pt-picker>
+    <p class="pt-picker-title" id="pt-picker-title">{t(`${T}.picker.title`)}</p>
+    <div class="pt-picker-fields" role="group" aria-labelledby="pt-picker-title">
+      <label>
+        <span class="sr-only">{t(`${T}.picker.first`)}</span>
+        <select data-pt-select="a" autocomplete="off">
+          {FOLD_COLUMNS.map((id) => <option value={id} selected={id === DEFAULT_A}>{pickerNames[id]}</option>)}
+        </select>
+        <span class="pt-picker-shown" aria-hidden="true" data-pt-shown>{pickerNames[DEFAULT_A]}</span>
+      </label>
+      <label>
+        <span class="sr-only">{t(`${T}.picker.second`)}</span>
+        <select data-pt-select="b" autocomplete="off">
+          {FOLD_COLUMNS.map((id) => <option value={id} selected={id === DEFAULT_B}>{pickerNames[id]}</option>)}
+        </select>
+        <span class="pt-picker-shown" aria-hidden="true" data-pt-shown>{pickerNames[DEFAULT_B]}</span>
+      </label>
+    </div>
+    <label class="pt-diff">
+      <input type="checkbox" data-pt-diff />
+      <span>{t(`${T}.picker.diffOnly`)}</span>
+    </label>
+    <p class="sr-only" role="status" data-pt-swapped data-template={t(`${T}.picker.swapped`)}></p>
+    <script is:inline set:html={bootScript(pickerBoot)} />
+  </div>
+
+  <table class="pt-table">
+    <caption class="sr-only">{t(`${T}.caption`)}</caption>
+    <thead>
+      <tr class="pt-groups">
+        <td></td>
+        <th scope="colgroup" colspan={FREE_GROUP.length} data-pt-group={FREE_GROUP.join(' ')} data-span-you={spanIn('you', FREE_GROUP)} data-span-teams={spanIn('teams', FREE_GROUP)}>{groupFree}</th>
+        <th scope="colgroup" colspan={PAID_GROUP.length} data-pt-group={PAID_GROUP.join(' ')} data-span-you={spanIn('you', PAID_GROUP)} data-span-teams={spanIn('teams', PAID_GROUP)}>{groupPaid}</th>
+        <script is:inline set:html={bootScript(groupBoot)} />
+      </tr>
+      <tr class="pt-names" id="plan-prices">
+        <td class="pt-head-corner"><span class="sr-only">{planHeader}</span></td>
+        {TABLE_COLUMNS.map((id) => (
+          <th scope="col" id={`pt-plan-${id}`} data-col={id} class:list={['pt-plan', cellClass(id)]}>
+            <span class="pt-badge" data-pt-badge-size hidden>{yourSize}</span>
+            {id === DEFAULT_LIT && <span class="pt-badge" data-pt-badge-default>{defaultBadge}</span>}
+            <span class="pt-name">{names[id]}</span>
+          </th>
+        ))}
+      </tr>
+      <tr class="pt-prices">
+        <td></td>
+        {TABLE_COLUMNS.map((id) => {
+          const plan = prices[id];
+          const priced = plan && !plan.free && !plan.contactOnly && plan.monthly > 0;
+          return (
+            <td data-col={id} class={cellClass(id)}>
+              <div class="cf-price-block pt-price">
+                <div>
+                {id === 'enterprise' ? (
+                  <>
+                    <div class="pt-price-quoted" data-usd-template={enterpriseTemplate} data-usd-amounts={prices.enterprise.annual} data-usd-net>{enterpriseRate}</div>
+                    <div class="cf-price-subtitle">{enterpriseNet}</div>
+                  </>
+                ) : priced ? (
+                  <>
+                    <div class="cf-price-line">
+                      <span class="cf-price" data-base-monthly={plan.monthly} data-yearly={plan.annual}>{firstPrice(plan.monthly)}</span>
+                      <span class="cf-price-period" data-price-period>{perMonth}</span>
+                    </div>
+                    <div class="cf-price-subtitle pt-about" data-about data-base-monthly={plan.monthly} data-yearly={plan.annual} hidden></div>
+                    <div class="cf-price-subtitle">{perLicense}<span data-vat-label>, {withoutVat}</span></div>
+                    <div class="cf-price-subtitle cf-annual-note" data-base-annual={plan.annual} data-template={yearlyTemplate}>
+                      {yearlyLine(firstPrice(plan.annual))}
+                    </div>
+                    {id === 'professional' && (
+                      <a class="cf-price-subtitle pt-qualify-link" href="#pay-less" data-usd-template={qualifyTemplate} data-usd-amounts="0">{qualifyText}</a>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div class="cf-price-line"><span class="cf-price" data-base-monthly="0">{zero}</span></div>
+                    <div class="cf-price-subtitle">{priceNote[id]}</div>
+                  </>
+                )}
+                </div>
+                {id !== 'professional' && (
+                  <div class="pt-price-ghost" aria-hidden="true">
+                    <div class="cf-price-line">
+                      <span class="cf-price" data-text={fmt.money(prices.professional.monthly)} />
+                      <span class="cf-price-period" data-text={perMonth} />
+                    </div>
+                    <div class="cf-price-subtitle pt-about" data-about data-base-monthly={prices.professional.monthly} data-yearly={prices.professional.annual} data-text="" hidden />
+                    <div class="cf-price-subtitle" data-text={`${perLicense}, ${withoutVat}`} />
+                    <div class="cf-price-subtitle cf-annual-note" data-monthly-room data-text={yearlyLine(fmt.money(prices.professional.annual))} />
+                    <div class="cf-price-subtitle pt-qualify-link" data-text={qualifyText} />
+                  </div>
+                )}
+              </div>
+              {id === 'free' ? (
+                <a href={`/${lang}/docs/installation`} class="btn btn-secondary pt-cta" {...track} data-track-dest={id}>
+                  {t(`${T}.cta.free`)}
+                </a>
+              ) : id === 'community' ? (
+                <AccountLink
+                  label={t('pages.pricing.finalCta.buttons.startFree')}
+                  mode="signup"
+                  className="btn btn-primary pt-cta"
+                  trackEvent="cta_click"
+                  trackLabel="pricing-table"
+                  trackDest={id}
+                />
+              ) : id === 'professionalFree' ? (
+                <AccountLink
+                  href={freeProfessionalApplyHref()}
+                  label={t(`${T}.cta.apply`)}
+                  className="btn btn-primary pt-cta"
+                  trackEvent="cta_click"
+                  trackLabel="pricing-table"
+                  trackDest={id}
+                />
+              ) : id === 'enterprise' ? (
+                <a href="#quote" class="btn btn-secondary pt-cta" {...track} data-track-dest={id}>
+                  {t('pages.pricing.ui.cta.enterprise.primary')}
+                </a>
+              ) : (
+                <AccountLink
+                  href={planUpgradeHref(id === 'business' ? 'business' : 'professional', 1)}
+                  label={t(`${T}.cta.paid`, { plan: names[id] })}
+                  className="btn btn-secondary pt-cta"
+                  trackEvent="cta_click"
+                  trackLabel="pricing-table"
+                  trackDest={id}
+                />
+              )}
+            </td>
+          );
+        })}
+      </tr>
+      <!-- What each button does. A row of its own, so it scrolls away under the pinned header. -->
+      <tr class="pt-notes-row">
+        <td></td>
+        {TABLE_COLUMNS.map((id) => (
+          <td data-col={id} class={cellClass(id)}>
+            <p class="pt-cta-note">
+              <span data-pt-note>{notes.note(id, sizeModel.defaults.you)}</span>
+              {notes.longest(id).map((text) => <span class="pt-cta-ghost" data-text={text} aria-hidden="true" />)}
+            </p>
+          </td>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="pt-for" data-row>
+        <th scope="row"><RowLabel label={bestForLabel} tip={t(`${T}.bestForTip`)} id="pt-tip-best-for" /></th>
+        {TABLE_COLUMNS.map((id) => <td data-col={id} data-v={bestFor[id]} class={cellClass(id)}>{bestFor[id]}</td>)}
+      </tr>
+      {MAIN_ROWS.map((row) => {
+        const { label: text, tip, tipUsd, example, caption } = label(row);
+        const runs = rowRuns(row, MAIN_COLUMNS);
+        const ids = mainIds(row);
+        return (
+          <tr data-row data-merge={runs && JSON.stringify(runs)}>
+            <th scope="row" id={ids.row}>
+              <RowLabel label={text} tip={tip} tipUsd={tipUsd} id={`pt-tip-${row}`} example={example} picture={pictures[row]} caption={caption} />
+            </th>
+            {TABLE_COLUMNS.map((id) => (
+              <PlanCell cell={cell(row, id)} col={id} tipId={`pt-tip-${row}-${id}`} class={cellClass(id)} span={runs ? spanAttributes(runs, id, ids, DEFAULT_LIT) : undefined} />
+            ))}
+            {runs && <script is:inline set:html={SPANS.call} />}
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+
+  <!-- Both come with the answer of the server, so they stand below the prices and move none of them: why there is no price
+       for a month, and what "about" beside a price means. -->
+  <p class="pricing-yearly-note" data-yearly-note role="status" hidden></p>
+  <p class="pricing-about-note" data-about-note data-base-monthly={prices.professional.monthly} hidden></p>
+
+  <!-- One short line under the table: what a license adds, and what Rediacc-hosted means. Fair use and the free
+       organization rule sit under the full comparison, beside the free plans they concern. -->
+  <p class="pt-notes">{exampleText} {t(`${T}.hostedFootnote`)}</p>
+
+  <!-- Three trust points under the table, linking to the two sections right after it: how machines count, and what
+       happens if you stop paying. -->
+  <ul class="pt-trust">
+    <li><a href="#machines-at-work">{t(`${T}.trustLine.noLicense`, { perLicense: fmt.number(MACHINE_RULE.perLicense) })}</a></li>
+    <li data-monthly-only><a href="#stop-paying">{t(`${T}.trustLine.cancel`)}</a></li>
+    <li><a href="#stop-paying">{t(`${T}.trustLine.keepRunning`)}</a></li>
+  </ul>
+  <p class="pt-byo-line">{t(`${T}.byoLine`)}</p>
+
+  <details class="pt-fold">
+    <summary>{t(`${T}.fold.summary`)}</summary>
+    <div class="pt-fold-body">
+      <table class="pt-fold-table">
+        <caption class="sr-only">{t(`${T}.fold.caption`)}</caption>
+        <colgroup>
+          <col class="pt-col-label" />
+          {FOLD_COLUMNS.map((id) => <col data-col-def={id} />)}
+        </colgroup>
+        <thead>
+          <tr class="pt-groups">
+            <td></td>
+            <th scope="colgroup" colspan={FOLD_FREE_GROUP.length} data-pt-group={FOLD_FREE_GROUP.join(' ')}>{groupFree}</th>
+            <th scope="colgroup" colspan={FOLD_QUALIFY_GROUP.length} class="pt-paid-start" data-pt-group={FOLD_QUALIFY_GROUP.join(' ')}>{t(`${T}.groups.qualify`)}</th>
+            <th scope="colgroup" colspan={FOLD_PAID_GROUP.length} class="pt-paid-start" data-pt-group={FOLD_PAID_GROUP.join(' ')}>{groupPaid}</th>
+          </tr>
+          <tr class="pt-fold-names">
+            <td><span class="sr-only">{planHeader}</span></td>
+            {FOLD_COLUMNS.map((id) => (
+              <th scope="col" id={`pt-fold-plan-${id}`} data-col={id} class:list={[foldGroupStarts.has(id) && 'pt-paid-start']}>{names[id]}</th>
+            ))}
+          </tr>
+        </thead>
+        {(Object.keys(FOLD_SECTIONS) as FoldSection[]).map((section) => (
+          <tbody class="pt-section">
+            <tr class="pt-fold-section">
+              <th scope="rowgroup" colspan={FOLD_COLUMNS.length + 1}>
+                {sectionTitles[section]}
+                {sectionNotes[section] && <span class="pt-section-note">{sectionNotes[section]}</span>}
+              </th>
+            </tr>
+            {FOLD_SECTIONS[section].map((row) => {
+              const { label: text, tip, tipUsd, example, caption } = label(row);
+              const runs = rowRuns(row, FOLD_COLUMNS);
+              const ids = foldIds(row);
+              return (
+                <tr data-row data-merge={runs && JSON.stringify(runs)} class:list={[isMarkRow(row) && 'pt-row-mark']}>
+                  <th scope="row" id={ids.row}>
+                    <RowLabel label={text} tip={tip} tipUsd={tipUsd} id={`pt-fold-tip-${row}`} example={example} picture={pictures[row]} caption={caption} />
+                  </th>
+                  {FOLD_COLUMNS.map((id) => (
+                    <PlanCell cell={cell(row, id)} col={id} tipId={`pt-fold-tip-${row}-${id}`} class={foldGroupStarts.has(id) ? 'pt-paid-start' : undefined} span={runs ? spanAttributes(runs, id, ids) : undefined} />
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        ))}
+        <script is:inline set:html={SPANS.call} />
+      </table>
+      <div class="pt-fold-notes">
+        <p>
+          <RowLabel label={fairUse} tip={fairUseTip} id="pt-tip-fair-use" />
+        </p>
+        <p>{t(`${T}.freeAccounts`)}</p>
+      </div>
+    </div>
+  </details>
+</div>
+
+<script>
+  import { keepHead } from './plan-table-head';
+  import { type NoteData, planNotes } from './plan-table-notes';
+  import { columnOrder, inTableOrder, orderCells, pairAfter, showPicked } from './plan-table-picker';
+  import { applySpans } from './plan-table-spans';
+  import { isUpgradePlan, planUpgradeHref } from './plan-upgrade';
+  import {
+    AUDIENCE_COLUMNS,
+    AUDIENCE_FOLD_COLUMNS,
+    AUDIENCE_PAIR,
+    pairFor,
+    type Audience,
+    type SizeItCounts,
+    type SizeItModel,
+    type SizeItPlan,
+  } from './size-it';
+
+  interface Match extends SizeItCounts {
+    plan: SizeItPlan;
+    audience: Audience | null;
+    /** The figures are the preset of Teams and companies, not the visitor's. */
+    example: boolean;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-pt]').forEach((root) => {
+    // The phone picker: each select names one of the two columns the table and the fold show
+    // under 48rem, and "Show differences only" hides the rows where those two columns agree.
+    const diff = root.querySelector<HTMLInputElement>('[data-pt-diff]');
+    const selects = [...root.querySelectorAll<HTMLSelectElement>('[data-pt-select]')];
+    const mark = () => {
+      const { a, b } = root.dataset;
+      root.querySelectorAll<HTMLElement>('tr[data-row]').forEach((row) => {
+        const va = row.querySelector<HTMLElement>(`[data-col="${a}"]`)?.dataset.v;
+        const vb = row.querySelector<HTMLElement>(`[data-col="${b}"]`)?.dataset.v;
+        row.toggleAttribute('data-same', va === vb);
+      });
+      root.querySelectorAll<HTMLElement>('tbody.pt-section').forEach((section) => {
+        const rows = [...section.querySelectorAll('tr[data-row]')];
+        section.toggleAttribute('data-same', rows.every((row) => row.hasAttribute('data-same')));
+      });
+      root.toggleAttribute('data-diff', diff?.checked === true);
+    };
+    const allPicker = selects[0] ? [...selects[0].options].map((option) => option.value) : [];
+    const phone = matchMedia('(max-width: 48rem)');
+    const paired = () => ({ a: root.dataset.a ?? '', b: root.dataset.b ?? '' });
+    // The one way the two plans are set: the pickers, the columns and their order together (plan-table-picker.ts).
+    const pick = (pair: { a: string; b: string }) => {
+      root.dataset.a = pair.a;
+      root.dataset.b = pair.b;
+      selects.forEach((select) => {
+        select.value = select.dataset.ptSelect === 'a' ? pair.a : pair.b;
+        showPicked(select);
+      });
+      orderCells(root, columnOrder(pair, allPicker, phone.matches));
+    };
+    const swapped = root.querySelector<HTMLElement>('[data-pt-swapped]');
+    const nameOf = (plan: string) => selects[0]?.options[allPicker.indexOf(plan)]?.text ?? '';
+    selects.forEach((select) => {
+      select.addEventListener('change', () => {
+        const { isSwap, ...pair } = pairAfter(paired(), select.dataset.ptSelect === 'a' ? 'a' : 'b', select.value);
+        pick(pair);
+        if (swapped) {
+          const said = (swapped.dataset.template ?? '').replace('{{first}}', nameOf(pair.a)).replace('{{second}}', nameOf(pair.b));
+          swapped.textContent = isSwap ? said : '';
+        }
+        mark();
+      });
+    });
+    diff?.addEventListener('change', mark);
+    mark();
+
+    const table = root.querySelector<HTMLElement>('.pt-table');
+    keepHead(root);
+    let audience: Audience | null = null;
+
+    /**
+     * The audience filter: `data-audience` hides the other columns (CSS), the group headers span the columns shown
+     * (a group with none is hidden), and the picker offers the shown plans only. null shows all five plans, as the page without script does.
+     */
+    function filter(next: Audience | null): void {
+      if (next === audience && root.dataset.filtered !== undefined) return;
+      audience = next;
+      root.dataset.filtered = '';
+      if (next) root.dataset.audience = next;
+      else delete root.dataset.audience;
+      const shown = next ? AUDIENCE_FOLD_COLUMNS[next] : allPicker;
+      root.querySelectorAll<HTMLTableCellElement>('[data-pt-group]').forEach((group) => {
+        const span = (group.dataset.ptGroup ?? '')
+          .split(' ')
+          .filter((col) => shown.includes(col) && (group.closest('.pt-fold-table') || col !== 'professionalFree'))
+          .length;
+        group.hidden = span === 0;
+        group.colSpan = Math.max(1, span);
+      });
+      // A fold section's header spans the label and the shown plans only: a wider span would keep the hidden
+      // columns in the fold's fixed grid and leave an empty strip on the right.
+      root.querySelectorAll<HTMLTableCellElement>('.pt-fold-section th').forEach((th) => {
+        th.colSpan = shown.length + 1;
+      });
+      // The picker: the shown plans only; a pair outside them moves to the audience's opening pair.
+      selects.forEach((select) => {
+        [...select.options].forEach((option) => {
+          const off = !shown.includes(option.value);
+          option.hidden = off;
+          option.disabled = off;
+        });
+      });
+      if (next && (!shown.includes(root.dataset.a ?? '') || !shown.includes(root.dataset.b ?? ''))) {
+        pick(inTableOrder(AUDIENCE_PAIR[next], allPicker));
+      }
+      // The switch's selected button names this table as its panel: an audience's, or All plans.
+      const tab = document.getElementById(`si-tab-${next ?? 'all'}`);
+      if (tab) {
+        root.setAttribute('role', 'tabpanel');
+        root.setAttribute('aria-labelledby', tab.id);
+      } else {
+        root.removeAttribute('role');
+        root.removeAttribute('aria-labelledby');
+      }
+      mark();
+    }
+
+    // The lit column: the plan the "Size it" block names, with "Your size"; without script Business stays lit with
+    // its "Best for growing teams" label. The picker shows that plan beside the next visible one.
+    const light = (plan: string) => {
+      root.dataset.lit = plan;
+      root.removeAttribute('data-lit-default');
+      root.removeAttribute('data-booting');
+      table?.querySelectorAll<HTMLElement>('[data-col]').forEach((el) => {
+        el.classList.toggle('pt-lit', el.dataset.col === plan);
+      });
+      table?.querySelectorAll<HTMLElement>('[data-pt-badge-size]').forEach((badge) => {
+        badge.hidden = badge.closest<HTMLElement>('[data-col]')?.dataset.col !== plan;
+      });
+      table?.querySelectorAll<HTMLElement>('[data-pt-badge-default]').forEach((badge) => {
+        badge.hidden = true;
+      });
+      const visible = audience ? AUDIENCE_COLUMNS[audience] : allPicker.filter((col) => col !== 'professionalFree');
+      pick(inTableOrder(pairFor(plan, visible), allPicker));
+      mark();
+    };
+
+    // Choose Professional and Choose Business ask the portal for the size's licenses, within what each plan sells, and the
+    // line under every button says so.
+    const bar = document.querySelector<HTMLElement>('[data-size-it]');
+    const model = bar ? (JSON.parse(bar.dataset.model ?? '{}') as SizeItModel) : null;
+    const notes = model ? planNotes(model, JSON.parse(root.dataset.notes ?? '{}') as NoteData, document.documentElement.lang) : null;
+    const relink = ({ example, ...counts }: Match) => {
+      if (!notes) return;
+      table?.querySelectorAll<HTMLElement>('[data-pt-note]').forEach((line) => {
+        const plan = line.closest<HTMLElement>('[data-col]')?.dataset.col ?? '';
+        line.textContent = notes.note(plan, counts, !example);
+        // The button stands in the row above its line, in the same column.
+        const licenses = notes.licenses(plan, counts);
+        const link = table.querySelector(`.pt-prices [data-col="${plan}"] a[href*="upgrade="]`);
+        if (link && licenses && isUpgradePlan(plan)) link.setAttribute('href', planUpgradeHref(plan, licenses));
+      });
+    };
+
+    // The merged cells of the view shown, the lit plan and the width; a slider's step that changes none is skipped.
+    let merged = '';
+    const merge = () => {
+      const state = [audience, root.dataset.lit, phone.matches].join();
+      if (state === merged) return;
+      merged = state;
+      applySpans(root);
+    };
+    phone.addEventListener('change', () => {
+      pick(paired());
+      merge();
+    });
+
+    const apply = (match: Match) => {
+      filter(match.audience);
+      light(match.plan);
+      relink(match);
+      merge();
+    };
+    document.addEventListener('size-it:match', (event) => apply((event as CustomEvent<Match>).detail));
+    // The block may have named a size before this script ran: it keeps its last match.
+    if (bar?.dataset.matchDetail) apply(JSON.parse(bar.dataset.matchDetail) as Match);
+  });
+</script>

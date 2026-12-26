@@ -1,3 +1,4 @@
+import { dateTag } from '@rediacc/shared/i18n/types';
 import type { Platform } from '../config/install';
 import { formatBytes } from './format';
 
@@ -51,11 +52,14 @@ export function parseGitHubRelease(release: GitHubRelease, lang: string): Releas
 
   return {
     version: release.tag_name.replace('v', ''),
-    publishedAt: new Date(release.published_at).toLocaleDateString(lang === 'en' ? 'en-US' : lang, {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    }),
+    publishedAt: new Date(release.published_at).toLocaleDateString(
+      dateTag(lang === 'en' ? 'en-US' : lang),
+      {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      }
+    ),
     cliFiles,
   };
 }

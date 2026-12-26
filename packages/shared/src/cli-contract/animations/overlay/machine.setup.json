@@ -1,0 +1,109 @@
+{
+  "command": "machine setup",
+  "family": "machine-lifecycle",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.machine.setup.steps.connect.title",
+      "detailKey": "console.animations.machine.setup.steps.connect.detail",
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "progress": "none"
+    },
+    {
+      "id": "install",
+      "titleKey": "console.animations.machine.setup.steps.install.title",
+      "detailKey": "console.animations.machine.setup.steps.install.detail",
+      "emits": [],
+      "internal": ["renet_run"],
+      "progress": "none"
+    },
+    {
+      "id": "tasks",
+      "titleKey": "console.animations.machine.setup.steps.tasks.title",
+      "detailKey": "console.animations.machine.setup.steps.tasks.detail",
+      "emits": [],
+      "internal": ["step_claim", "postSetupMachineTasks"],
+      "progress": "none"
+    },
+    {
+      "id": "converge",
+      "titleKey": "console.animations.machine.setup.steps.converge.title",
+      "detailKey": "console.animations.machine.setup.steps.converge.detail",
+      "emits": [],
+      "internal": ["step_claim", "convergeAfterSetup"],
+      "progress": "none"
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "<name>",
+      "required": true
+    },
+    "datastore": {
+      "from": "args",
+      "path": "--datastore-path",
+      "required": false
+    },
+    "datastoreSize": {
+      "from": "args",
+      "path": "--datastore-size, else config datastoreSize",
+      "required": false
+    },
+    "setupPhase": {
+      "from": "event",
+      "path": "run.data setupPhase",
+      "required": false
+    },
+    "repoKeys": {
+      "from": "machine-state",
+      "path": "repo keys deployed by postSetupMachineTasks",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.machine.setup.end.succeeded.badge",
+      "summaryKey": "console.animations.machine.setup.end.succeeded.summary",
+      "next": "repo create {repo} -m {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.machine.setup.end.failed.summary",
+      "leftBehind": "none"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.machine.setup.end.cancelled.summary",
+      "leftBehind": "none"
+    }
+  },
+  "backendGaps": [
+    "renet setup reports its phases as `[setup] <phase> start|running|end` marker lines (essentials, docker-repo, docker-install, kernel-modules, gpu, gpu-cdi, criu, total), not as step_start or step_done; the install step has no step events and no byte or item progress (private/renet/cmd/renet/setup_phase.go:187, setup_command.go:271).",
+    "The three tail steps postSetupMachineTasks, convergeAfterSetup and settleSetupFailed run in the CLI after the job; the stream shows only a step_claim leg, not an event named after each step (packages/cli/src/services/jobs/run-job.ts:204).",
+    "settleSetupFailed is the failure tail (router refresh, then the exit code); it has no step in the animation because it is not part of the success path, but it runs on the failed end state.",
+    "The renet binary upload (acquireRemoteRenet) runs before the job and only appears as the renet_provision CLI step; the job-backed cancel path exists once run_cancellable is emitted at onJobStarted."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/machine/register.ts:434",
+      "packages/cli/src/commands/machine/register.ts:458",
+      "packages/cli/src/commands/machine/register.ts:483",
+      "packages/cli/src/commands/machine/register.ts:406",
+      "packages/cli/src/commands/machine/register.ts:411",
+      "packages/cli/src/commands/machine/register.ts:420",
+      "packages/cli/src/services/jobs/steps-conversions-machine.ts:25",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/jobs/run-job.ts:204",
+      "private/renet/cmd/renet/setup_command.go:273",
+      "private/renet/cmd/renet/setup_command.go:317",
+      "private/renet/cmd/renet/setup_phase.go:191"
+    ]
+  }
+}

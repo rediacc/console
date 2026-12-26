@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 
 // The hydrator schedules itself at import against `document`; a node test gives it an empty page.
 vi.stubGlobal('document', {
@@ -6,6 +6,7 @@ vi.stubGlobal('document', {
   querySelectorAll: () => [],
   addEventListener: () => {},
 });
+afterAll(() => vi.unstubAllGlobals());
 
 const mountPlayers = vi.fn();
 vi.mock('../tutorial-video-mount', () => ({

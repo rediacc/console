@@ -57,6 +57,10 @@ export function isHeld(ctx: DriverContext, entry: PinEntry, key: string, nowMs: 
   return false;
 }
 
+/** An asset template with its version placeholders filled: `{version}` verbatim, `{version_}` with `+` as `_` (Temurin names its build `21.0.9+10` in the tag and `21.0.9_10` in the file). */
+export const assetName = (template: string, version: string): string =>
+  template.replaceAll('{version_}', version.replaceAll('+', '_')).replaceAll('{version}', version);
+
 /**
  * The sha256 a `sha256:<arch>` site takes for `version`, from the release's published digests
  * by the site's `asset` filename. A site with no asset, or a release with no digest for it,
@@ -68,7 +72,7 @@ export function digestFor(site: PinSite, version: string, digests: Map<string, s
     throw new PlanRefused(
       `${where}: the registry site names no release asset, so its sha256 cannot be resolved`
     );
-  const asset = site.asset.replaceAll('{version}', version);
+  const asset = assetName(site.asset, version);
   const digest = digests.get(asset);
   if (!digest || !/^[0-9a-f]{64}$/.test(digest))
     throw new PlanRefused(

@@ -87,6 +87,8 @@ CONVERSION_SAMPLES = {
 SAMPLES = {
     "V_SCHEDULED_RED": SCHED_ROW,
     "V_SCHEDULED_RED_TICK": dict(SCHED_ROW, item="i"),
+    "V_SCHEDULED_STALE": SCHED_ROW,
+    "V_SCHEDULED_STALE_TICK": dict(SCHED_ROW, item="i"),
     "N_SCHEDULED_RED_PEER": dict(SCHED_ROW, owner="o"),
     "N_SCHEDULED_GREEN": dict(SCHED_ROW, item="i"),
     "CTX_SCHEDULED_RED_SESSION_START": dict(SCHED_ROW, tracked="untracked", stale=""),

@@ -1,0 +1,75 @@
+{
+  "command": "repo policy set",
+  "family": "storage",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-policy-set.steps.connect.title",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "store-policy",
+      "titleKey": "console.animations.cmd.repo-policy-set.steps.store-policy.title",
+      "detailKey": "console.animations.cmd.repo-policy-set.steps.store-policy.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    },
+    {
+      "id": "apply-limits",
+      "titleKey": "console.animations.cmd.repo-policy-set.steps.apply-limits.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "ref": {
+      "from": "args",
+      "path": "ref"
+    },
+    "machine": {
+      "from": "args",
+      "path": "--machine"
+    },
+    "sizePolicy": {
+      "from": "args",
+      "path": "--auto-grow|--max-quota|--grow-threshold|--grow-step|--grow-when-free-bytes|--auto-trim|--trim-interval"
+    },
+    "limits": {
+      "from": "args",
+      "path": "--memory-max|--memory-high|--cpu-max|--io-max|--pids-max|--ram-volume"
+    },
+    "policy": {
+      "from": "output",
+      "path": "repository_policy_set.stdout"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.repo-policy-set.end.succeeded",
+      "next": "repo policy get {name}@{machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-policy-set.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "repository_policy_set and repository_limits_set emit no step events. The settings job and the limits job are two sequential jobs: a failure in the second leaves the first applied, and nothing reports which half ran.",
+    "No step progress and no error_code; a refused grand-repository egress or limits change is a CLI-side ValidationError before any job starts."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-policy.ts:122",
+      "packages/cli/src/commands/repo-policy.ts:326",
+      "packages/cli/src/commands/repo-policy.ts:458",
+      "private/renet/pkg/functions/commands/repository.go:1498",
+      "private/renet/pkg/functions/commands/repository_limits.go:76"
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-"""`rediacc_ci.release.check_edge_manifest` against its bash twin.
+"""`rediacc_ci.release.check_edge_manifest` against its bash twin, which read any manifest; the port refuses an unsigned one (box UM2), so the manifest-present cases pin that divergence rather than parity.
 
 THE FAKE `curl`, NOT A FAKE URL. The twin's manifest URL (`https://releases.rediacc.com/cli/edge/manifest.json`) is a hardcoded literal with no override hook -- unlike `wait-for-preview-worker.sh`, there is no env var to redirect it at a fixture. So both sides get a fake `curl` placed FIRST on PATH (prepended, not replacing PATH outright: `jq` and `bash` still need to resolve
 normally, and only `curl` is the thing under test). Written in Python with an absolute interpreter path, same reasoning as `test_core_ghx.py`'s `fake_bin`: a shebang script depending on PATH to find its own interpreter defeats the point of controlling PATH in the first place.
@@ -65,6 +65,7 @@ def run_both(
 
 
 def test_a_present_manifest_is_reported_identically(tmp_path: pathlib.Path) -> None:
+    """No longer identical: the divergence of box UM2 (agent/plans/PLAN-fu-signed-updates.md). The twin reported any manifest, the port refuses one with no signature and writes nothing. The signed path is `test_manifest_signature.py`'s. The test's name keys the twin's recorded answer, so it stays."""
     bindir = _make_fake_curl(
         tmp_path, body='{"version":"1.2.3","releaseDate":"2026-09-01T00:00:00Z"}'
     )
@@ -72,11 +73,10 @@ def test_a_present_manifest_is_reported_identically(tmp_path: pathlib.Path) -> N
         tmp_path, bindir
     )
     assert (old_exit, old_err) == (0, "")
-    assert (new_exit, new_err) == (0, "")
     assert old_out == "Edge version: 1.2.3 (released: 2026-09-01T00:00:00Z)\n"
-    assert new_out == old_out
     assert old_output == "version=1.2.3\ndate=2026-09-01T00:00:00Z\nskip=false\n"
-    assert new_output == old_output
+    assert (new_exit, new_out, new_output) == (1, "", "")
+    assert "the manifest is unsigned" in new_err
 
 
 def test_a_missing_manifest_skips_on_both_sides(tmp_path: pathlib.Path) -> None:
@@ -97,16 +97,15 @@ def test_a_missing_manifest_skips_on_both_sides(tmp_path: pathlib.Path) -> None:
 def test_a_manifest_missing_release_date_prints_jq_null_on_both_sides(
     tmp_path: pathlib.Path,
 ) -> None:
-    """`jq -r '.releaseDate'` on an absent field prints the literal string "null", never an empty string -- this is the case that would drift if the port used Python's `None` instead."""
+    """`jq -r '.releaseDate'` on an absent field prints the literal string "null", never an empty string. The port refuses this unsigned body (box UM2); its own "null" for a SIGNED manifest with no date is pinned in `test_manifest_signature.py`. The test's name keys the twin's recorded answer, so it stays."""
     bindir = _make_fake_curl(tmp_path, body='{"version":"9.9.9"}')
-    (old_exit, old_out, _old_err), (new_exit, new_out, _new_err), old_output, new_output = run_both(
-        tmp_path, bindir
+    (old_exit, _old_out, _old_err), (new_exit, _new_out, new_err), old_output, new_output = (
+        run_both(tmp_path, bindir)
     )
     assert old_exit == 0
-    assert new_exit == 0
     assert "date=null" in old_output
-    assert "date=null" in new_output
-    assert old_out == new_out
+    assert (new_exit, new_output) == (1, "")
+    assert "the manifest is unsigned" in new_err
 
 
 def test_missing_github_output_fails_the_same_way_reworded() -> None:

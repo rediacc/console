@@ -27,10 +27,58 @@ def _shared():
     return module
 
 
+# A copy carries its source (#52a62529): files a copy reads, rewritten before every case by `_with_sources`.
+COPY_SOURCES = {
+    "marked.txt": "y = 1  %s: F401\n",
+    "clean.txt": "y = 1\n",
+    "same.txt": None,
+}
+
+
+def _with_sources(shared):
+    """Wrap the shared `_world` so the copy sources exist before every case, mutant runs included."""
+    world = shared._world
+
+    def build():
+        world()
+        for name, body in COPY_SOURCES.items():
+            text = (
+                shared.KEPT_TEXT if body is None else body % ((shared.NQ,) if "%s" in body else ())
+            )
+            (shared.SCRATCH / name).write_text(text, encoding="utf-8")
+
+    shared._world = build
+
+
+def _copy_cases(shared):
+    """Rows measured at d876f7b77d: the cp and mv of a marked source were allowed (rc 0), because a copy's source was never read."""
+    s = shared.SCRATCH
+    return [
+        ("cp of a marked text file onto a code file", "cp %s/marked.txt %s/new.py" % (s, s), True),
+        ("mv of a marked text file onto a code file", "mv %s/marked.txt %s/new.py" % (s, s), True),
+        ("cp of a code file holding a marker", "cp %s %s/dup.py" % (shared.KEPT, s), True),
+        (
+            "cp of a source written by the same marker-naming command",
+            "printf '%s' > %s/w.txt && cp %s/w.txt %s/new.py" % (shared.NQ, s, s, s),
+            True,
+        ),
+        ("cp of a clean source (control)", "cp %s/clean.txt %s/new.py" % (s, s), False),
+        ("mv of a clean source (control)", "mv %s/clean.txt %s/new.py" % (s, s), False),
+        (
+            "cp restoring the markers the file holds (control)",
+            "cp %s/same.txt %s" % (s, shared.KEPT),
+            False,
+        ),
+        ("mv of a code file holding a marker (control)", "mv %s %s/r.py" % (shared.KEPT, s), False),
+        ("cp of a missing source (control)", "cp %s/absent.txt %s/new.py" % (s, s), False),
+    ]
+
+
 def _own_cases(shared):
     """Rows measured at e76fe1061: each refusal was allowed (rc 0), because the redirect target was read as typed (`$F`)."""
     marker = "y = 1  %s: F401" % shared.NQ
     return [
+        *_copy_cases(shared),
         (
             "append through an assigned file name",
             "F=%s; echo '%s' >> $F" % (shared.KEPT, marker),
@@ -72,19 +120,24 @@ def _own_cases(shared):
     ]
 
 
+# The expanded forms (#7b3f34ae) are `shellscan.write_records`' now (CR5): a record per typed and per expanded word, each with its own `append`. These plants put the typed-only reading back into the guard's use of the records.
 MUTANTS = [
     (
         "a redirect's append flag read as typed (#7b3f34ae)",
         (
-            'appends = {target for op, target in _redirects(analysis) if op in (">>", "&>>")}',
-            'appends = {target for op, target in analysis.writes if op in (">>", "&>>")}',
+            "                    if write.append\n",
+            "                    if write.append and write.word in run.writes\n",
         ),
     ),
     (
         "a run's redirect targets read as typed (#7b3f34ae)",
         (
-            "targets = shellscan.redirect_targets(run) + (",
-            "targets = list(run.writes) + (",
+            "            target = write.word\n",
+            (
+                "            target = write.word\n"
+                "            if target not in [*run.writes, *run.argv]:\n"
+                "                continue\n"
+            ),
         ),
     ),
 ]
@@ -119,6 +172,7 @@ def _planted(shared, old, new):
 
 def main():
     shared = _shared()
+    _with_sources(shared)
     own_rows = _own_cases(shared)
     shared.SHELL_CASES = [*shared.SHELL_CASES, *own_rows]
     total = shared.main((STEM,))

@@ -39,6 +39,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { type ControlCase, runControls } from '../lib/controls.js';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 
@@ -73,15 +74,8 @@ function findUnwired(
 }
 
 function selftest(): number {
-  let failures = 0;
-  const check = (name: string, ok: boolean) => {
-    if (ok) {
-      console.log(`ok   control: ${name}`);
-    } else {
-      console.log(`FAIL control: ${name}`);
-      failures++;
-    }
-  };
+  const cases: ControlCase[] = [];
+  const check = (name: string, ok: boolean) => cases.push({ name, ok });
 
   const fakeManifest = `
   {
@@ -151,7 +145,7 @@ function selftest(): number {
     !found.some((f) => f.key === 'check:other-thing')
   );
 
-  return failures;
+  return runControls(cases);
 }
 
 function main(): number {

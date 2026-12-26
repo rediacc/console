@@ -33,7 +33,7 @@ Two root causes the briefing had as one: the injection helper needed BOTH the `a
 
 ## Rulings recorded (implementation in flight this wave)
 
-Derived-routing family — full design + rulings in the wave's design doc and the round log; summary: R1 migrate rewrites placement at END of phase 2 (authority transfer); R2 `:tag` migrate exits 2, multi-tag families refuse (family-loop DEFERRED on the reflink-preservation VM question); R3 source images deleted post-phase-3 with `--keep-source` opt-out (VM-verify `repository_delete`
+Derived-routing family — full design + rulings in the wave's design doc and the round log; summary: R1 migrate rewrites placement at END of phase 2 (authority transfer); R2 `:tag` migrate exits 2, multi-tag families refuse (family-loop DEFERRED on the reflink-preservation VM question; `agent/plans/PLAN-family-loop-migrate.md` carries it, and its M1 measures that question); R3 source images deleted post-phase-3 with `--keep-source` opt-out (VM-verify `repository_delete`
 on an unmounted image first); R4 `classifyFamilyPlacement` gains the observed-on-declared-PLUS-others duplicate conflict; R5 `--accept-observed` scoped to unambiguous machine-arm drift; R6 verifyMount = GUID-presence probe injected once in `resolveRepoRef`, fail-open on probe infrastructure failure. Note for the record: BOTH new flags stale `check:ci-command-tree` AND
 `check:ci-cli-contract` — the "flags need no gate" assumption is wrong; the tree carries per-leaf options.
 
@@ -62,9 +62,9 @@ freshness-deferred until 2026-07-17 UTC, then DEMANDED. Bump rides the push.
     2026-07-16, superseding spec/12's separate-PR note. The verify-don't-churn method
     survived intact (the `unita` false-positive control held).
 11. **Deferred by standing rulings, unchanged from spec/12:** the family-loop migrate
-    (reflink question), #84 PSA/seccomp decision, #87 CSI staging redesign sequencing
-    with #86 worker-node mint, the 188-command tutorial re-record debt, P7's docs
-    rewrite baselines.
+    (reflink question; entry point `agent/plans/PLAN-family-loop-migrate.md`, whose M1 measurement answers it), #84 PSA/seccomp decision, the 188-command tutorial re-record debt,
+    P7's docs rewrite baselines. The #87 CSI staging redesign has since landed as #98, and
+    the #86 worker-node mint is carried by `agent/plans/PLAN-csi-staging-redesign.md`.
 
 12. **Migrate's phase-1 delta base outlives its own prune (found during the routing
     live-verification).** After a clean `repo migrate`, the temporary phase-1 base

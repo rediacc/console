@@ -1,0 +1,142 @@
+name: CI - Mobile Android
+
+# The store app's Android builds (agent/plans/PLAN-ai-security-fixes-mobile.md,
+# Design J7, box MO7): the debug APK and the unsigned release AAB of the
+# Capacitor shell in packages/mobile, both uploaded as artifacts. Nothing is
+# signed: there are no store certificates yet (ruling ASKED:2026-12-01T12:41Z).
+# On a push to main the `publish` job puts both builds and their SHA-256 files
+# on R2 under mobile/edge/, which the www downloads page lists (box MO8).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - packages/mobile/**
+      - .github/workflows/ci-mobile-android.yml
+      - .ci/rediacc_ci/deploy/upload_mobile_to_r2.py
+  pull_request:
+    paths:
+      - packages/mobile/**
+      - .github/workflows/ci-mobile-android.yml
+      - .ci/rediacc_ci/deploy/upload_mobile_to_r2.py
+
+# Every job below declares its own permissions, so this workflow-level default
+# is deliberately empty: a job added without a block gets nothing and fails
+# loudly, rather than silently inheriting a scope nobody audited it for.
+permissions: {}
+
+# A newer commit on a pull request supersedes the older run; main queues, so a
+# publish is never cut off halfway.
+concurrency:
+  group: ci-mobile-android-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Android debug APK and unsigned AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-workspace
+
+      # packages/mobile is a standalone npm tree (its own package-lock.json, not a root workspace).
+      - name: Install packages/mobile dependencies
+        run: npm ci --prefix packages/mobile
+
+      # The JDK, Gradle, the Android command-line tools and the sdkmanager packages at the
+      # .devcontainer/toolchain.env pins, under .ci/cache/toolchain/mobile/.
+      - name: Install the pinned mobile toolchain
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.setup.mobile_toolchain install
+
+      # The picker, server-probe and strings tests (vitest) and the native origin rules (JVM).
+      - name: Unit tests
+        run: |
+          (cd packages/mobile && npx vitest run)
+          eval "$(PYTHONPATH=.ci python3 -m rediacc_ci.setup.mobile_toolchain env)"
+          npx tsx packages/mobile/scripts/mobile.ts android test
+
+      - name: Build the debug APK
+        run: |
+          eval "$(PYTHONPATH=.ci python3 -m rediacc_ci.setup.mobile_toolchain env)"
+          npx tsx packages/mobile/scripts/mobile.ts android debug
+          test -s packages/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Build the unsigned AAB
+        run: |
+          eval "$(PYTHONPATH=.ci python3 -m rediacc_ci.setup.mobile_toolchain env)"
+          npx tsx packages/mobile/scripts/mobile.ts android bundle --unsigned
+          test -s packages/mobile/android/app/build/outputs/bundle/release/app-release.aab
+
+      # The published names (rediacc_ci.deploy.upload_mobile_to_r2.ARTIFACTS).
+      - name: Stage the builds under their published names
+        run: |
+          mkdir -p "$RUNNER_TEMP/mobile"
+          cp packages/mobile/android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/mobile/rediacc-android-debug.apk"
+          cp packages/mobile/android/app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/mobile/rediacc-android-unsigned.aab"
+
+      - name: Upload the debug APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: mobile-android-debug-apk
+          path: ${{ runner.temp }}/mobile/rediacc-android-debug.apk
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Upload the unsigned AAB
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: mobile-android-aab
+          path: ${{ runner.temp }}/mobile/rediacc-android-unsigned.aab
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    name: Publish the Android builds to R2
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/profiler
+        with:
+          runner-label: ubuntu-latest
+
+      - name: Install the pinned aws CLI
+        uses: ./.github/actions/setup-aws
+
+      - name: Fetch secrets from Bitwarden
+        # LIVE: the BWS_ values below are read by the upload step.
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            CLOUDFLARE_R2_ACCESS_KEY_ID > BWS_CLOUDFLARE_R2_ACCESS_KEY_ID
+            CLOUDFLARE_R2_ENDPOINT > BWS_CLOUDFLARE_R2_ENDPOINT
+            CLOUDFLARE_R2_SECRET_ACCESS_KEY > BWS_CLOUDFLARE_R2_SECRET_ACCESS_KEY
+
+      - name: Download the Android builds
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: mobile-android-*
+          path: ${{ runner.temp }}/mobile
+          merge-multiple: true
+
+      - name: Upload the builds and their SHA-256 files to R2
+        env:
+          CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ env.BWS_CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ env.BWS_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_R2_ENDPOINT: ${{ env.BWS_CLOUDFLARE_R2_ENDPOINT }}
+          MOBILE_DIR: ${{ runner.temp }}/mobile
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.upload_mobile_to_r2 "$MOBILE_DIR/rediacc-android-debug.apk" "$MOBILE_DIR/rediacc-android-unsigned.aab"

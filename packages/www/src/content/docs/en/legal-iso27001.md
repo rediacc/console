@@ -1,6 +1,6 @@
 ---
 title: "ISO 27001 Compliance"
-description: "How Rediacc maps to ISO 27001 information security controls for encryption, access management, and operations security."
+description: "How Rediacc maps to ISO 27001 Annex A controls for asset management, cryptography, backup, logging and network security."
 category: "Legal"
 tags:
   - compliance
@@ -8,47 +8,87 @@ tags:
 subcategory: frameworks
 order: 5
 language: en
+proofs:
+  - id: settings-controls
+    ref: packages/shared/src/policy/security-levels.ts#SECURITY_SETTINGS
+    hash: 76066bfd64d0
 ---
 
-Alright. ISO/IEC 27001:2022 is the international standard for information security management systems. Published by ISO/IEC, it is a long document listing controls for encryption, access management, incident response, and dozens of security domains. You almost certainly know what this is. So let me be direct: Rediacc does not address every control in the standard, and we are not going to pretend it does. What follows is an honest map of where Rediacc fits. The current version is ISO/IEC 27001:2022.
+ISO/IEC 27001:2022 is the international standard for information security management systems (ISMS). Reference: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001).
 
-Reference: [ISO/IEC 27001:2022](https://www.iso.org/standard/27001)
+Rediacc is one component of the technical controls in an ISMS. It does not cover every control, and it does not certify an organization. The table maps the controls it supports.
 
-Look, Rediacc is one component of the technical controls layer within an ISMS. The table below maps Rediacc's capabilities to relevant Annex A control domains.
+## Annex A Mapping
 
-## Annex A Controls Mapping
+The 2022 edition groups Annex A into organizational, people, physical and technological controls. The labels below name the control topic.
 
-| Control Domain | Control | Rediacc Capability |
-|---------------|---------|-------------------|
-| **A.8**, Asset management | A.8.1 Inventory of assets | Each repository is a discrete, identifiable asset with a unique GUID. `rdc machine status <machine> --repositories` lists all repositories with size, mount state, and container count. |
-| **A.8**, Asset management | A.8.24 Use of cryptography | LUKS2 AES-256 mandatory encryption on all repositories. Key management: credentials stored in the operator's local config only, never on the server. |
-| **A.9**, Access control | A.9.2 User access management | SSH key authentication. API tokens with IP binding, team scoping, and automatic revocation on team removal. Two-factor authentication (TOTP) support. |
-| **A.10**, Cryptography | A.10.1 Cryptographic controls | LUKS2 with configurable key parameters. Per-repository encryption credentials. All remote transport over SSH. Config store implements zero-knowledge encryption: AES-256-GCM with HKDF key derivation, X25519 member key exchange, and time-windowed SDK keys for instant revocation. |
-| **A.12**, Operations security | A.12.3 Backup | `rdc repo push/pull` with encrypted offsite storage to multiple destinations (SSH, S3, B2, Azure, GDrive). CoW snapshots for point-in-time recovery. `rdc repo admin validate` verifies backup health and repository integrity. |
-| **A.12**, Operations security | A.12.4 Logging and monitoring | 70+ event types (auth, API tokens, config, licensing, machine operations). Machine health monitoring via `rdc machine status`. Container status and resource monitoring. |
-| **A.13**, Communications security | A.13.1 Network security management | Per-repository Docker daemon isolation. iptables rules block cross-repository traffic. Loopback IP subnets (/26) per repository. Reverse proxy with TLS termination for external access. |
-| **A.14**, System development | A.14.2 Security in development | Fork-based development environments provide production parity without production data exposure. Rediaccfile lifecycle hooks enable automated data sanitization in cloned environments. |
+| Control topic | Rediacc capability |
+|---------------|--------------------|
+| Asset inventory | Each repository has a unique GUID. `rdc machine status <machine> --repositories` lists repositories on a machine. |
+| Cryptography | Every repository is encrypted at rest with its own key. Remote operations run over SSH. The config store is encrypted on the client. |
+| Access control | SSH keys, API tokens with IP binding and team scoping, optional two-factor authentication. |
+| Backup | `rdc repo push` and `rdc repo pull` to encrypted destinations. `rdc repo admin validate` checks integrity. See [Backup Destinations](/en/docs/backup-destinations). |
+| Logging and monitoring | The audit log records authentication, API tokens, config store, licensing and machine operations. `rdc machine status` shows machine health. |
+| Network security | One Docker daemon and network per repository, so repositories do not communicate. |
+| Secure development | Forks give test environments with production parity. A fork still holds production data unless sanitized. |
 
 ## Asset Management
 
-This one is straightforward: Rediacc's repository model naturally supports asset inventory requirements:
+Every repository is a discrete asset:
 
-- Every repository has a unique GUID assigned at creation
-- Repositories are enumerable per machine (`rdc machine status --repositories`)
-- Each repository's encryption status, mount state, container count, and disk usage are visible
-- Fork relationships track the lineage of cloned environments
+- It has a GUID assigned at creation.
+- `rdc machine status <machine> --repositories` shows repositories per machine.
+- Fork relationships record where a cloned environment came from.
 
 ## Change Management
 
-This is where it gets interesting: the fork-test-promote workflow aligns with ISO 27001's change management requirements:
+The fork workflow fits a change process:
 
-1. **Fork**: Create an isolated copy of the production environment
-2. **Test**: Apply and validate changes in the fork
-3. **Promote**: Use `rdc repo promote` to swap the fork into production
-4. **Audit**: All operations are logged with timestamps and actor identification
+1. **Fork.** `rdc repo fork` copies the production repository.
+2. **Test.** Apply and validate the change on the fork.
+3. **Promote.** `rdc repo promote` swaps the fork into production.
+4. **Audit.** The audit log records each operation with a timestamp and the acting identity.
 
-## Continuous Improvement
+The audit log shows what was done, not whether the change was approved. Approval stays in the organization's own process.
 
-- Audit log export supports periodic security reviews
-- Machine health checks (`rdc machine status --system`) support operational monitoring
-- `rdc repo admin validate` verifies backup health after each operation
+## Monitoring
+
+- Audit log export supports periodic security reviews.
+- `rdc machine status <machine> --system` shows machine health.
+- `rdc repo admin validate` verifies repository integrity after an unexpected shutdown or a backup.
+
+## Organization Security Settings
+<!-- proof: settings-controls -->
+
+Owners and admins set these controls for the whole organization on the Org security page of the portal. The compliance export on that page lists each setting with its current value, its value at each security level and the Annex A controls below, so an auditor can sample the export against this table. See [Organization Security](/en/docs/organization-security).
+
+| Setting | Export key | Annex A controls |
+|---|---|---|
+| Require two-factor | `identity.twoFactorRequired` | A.5.17, A.8.5 |
+| Two-factor grace (days) | `identity.twoFactorGraceDays` | A.8.5 |
+| Session idle timeout (minutes) | `session.idleMinutes` | A.8.5 |
+| Session lifetime (hours) | `session.absoluteHours` | A.8.5 |
+| API token maximum (days) | `token.apiMaxDays` | A.5.17, A.8.5 |
+| API tokens must expire | `token.apiExpiryRequired` | A.5.18 |
+| Agent grant maximum (days) | `token.agentGrantMaxDays` | A.5.18, A.8.2 |
+| Unattended window maximum (hours) | `console.unattendedMaxHours` | A.8.2 |
+| Mandatory security mails | `notice.mandatorySecurityMails` | A.8.15 |
+| Invite domains | `membership.inviteDomains` | A.5.16 |
+| Store idle lock maximum (minutes) | `config.maxIdleLockMinutes` | A.8.5 |
+| Approval window maximum (minutes) | `config.approvalWindowMaxMinutes` | A.8.2, A.8.5 |
+| Dangerously allow | `config.dangerousAllow` | A.8.2 |
+| Reinvite after key change | `config.reinviteAfterKeyChange` | A.5.18 |
+| Step-up minimum | `config.stepupMinimum` | A.5.17, A.8.5 |
+| AI modes disabled | `console.aiModesDisabled` | A.8.2 |
+| SSH pass horizon (days) | `config.sshPassHorizonDays` | A.5.18, A.8.5 |
+| Repository takeover by another organization | `repository.takeover` | A.5.15, A.5.18 |
+| Require passkey to unlock | `config.requirePasskey` | A.8.5 |
+| Separate approval key | `config.requireSeparateApprovalKey` | A.8.2 |
+| Team isolation | `config.teamIsolation` | A.5.15 |
+| Security contact | `notice.securityContact` | A.5.24 |
+
+## Related
+
+- [Compliance overview](/en/docs/legal-overview)
+- [Architecture](/en/docs/architecture)
+- [Repositories](/en/docs/repositories)

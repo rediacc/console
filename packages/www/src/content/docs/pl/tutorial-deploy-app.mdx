@@ -1,0 +1,58 @@
+---
+title: "Wdrażanie pierwszej aplikacji"
+description: "Uruchom aplikację w kontenerach z wbudowanego szablonu za pomocą `rdc repo up`."
+category: "Tutorials"
+tags:
+  - getting-started
+  - containers
+subcategory: essentials
+order: 5
+language: pl
+sourceHash: "2742ef87fc64bef1"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Samouczek: wdrażanie pierwszej aplikacji](/assets/tutorials/tutorial-deploy-app.cast)
+
+# Wdrażanie pierwszej aplikacji
+
+Masz puste repozytorium. `rdc` ma wbudowane szablony, więc uruchomisz prawdziwe aplikacje bez pisania `docker-compose` od zera. Wybierz szablon, zastosuj go i uruchom.
+
+## Wybierz, zastosuj, uruchom
+
+![Wybierz szablon, zastosuj go i uruchom](/img/tutorials/tutorial-deploy-app/slide-1.svg)
+
+## Krok 1: Wybierz
+
+<TutorialStep number={1} />
+
+Znajdziesz tu gotowe zestawy dla popularnych aplikacji: Postgres, Redis, serwerów WWW i innych.
+
+## Krok 2: Zastosuj
+
+<TutorialStep number={2} />
+
+Gotowe. Pliki szablonu zostały skopiowane do repozytorium.
+
+## Krok 3: Zobacz, co doszło
+
+<TutorialStep number={3} />
+
+Dwa pliki: `docker-compose.yml`, który opisuje kontenery, oraz `Rediaccfile`, który określa, co dzieje się przy uruchamianiu i zatrzymywaniu aplikacji (jej haki cyklu życia `up` i `down`). `2>/dev/null` ukrywa dzienniki połączenia, więc widać tylko listę plików.
+
+## Krok 4: Uruchom
+
+<TutorialStep number={4} />
+
+CLI uruchamia kontenery, montuje zaszyfrowany wolumin i podłącza izolowanego demona Docker dla tego repozytorium. (Jesteś już w piaskownicy repozytorium przez VS Code? `renet dev up` to równoważna alternatywa wewnątrz piaskownicy.)
+
+## Krok 5: Sprawdź
+
+<TutorialStep number={5} />
+
+`docker ps` pokazuje tu tylko kontenery tego repozytorium. Inne repozytoria na tym samym serwerze mają osobne demony Docker: ich kontenerów w ogóle stąd nie widać. O tę izolację właśnie chodzi: testuj swobodnie, nie ruszając sąsiednich usług.
+
+---
+
+Dalej: [Praca z repozytorium](/pl/docs/tutorial-work-with-repo).

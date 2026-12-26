@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schema/theme.schema.json",
+  "id": "watcher",
+  "label": "Watcher",
+  "mode": "dark",
+  "monochrome": false,
+  "font": "mono",
+  "radius": "0rem",
+  "palette": {
+    "background": "#0c0d0e",
+    "card": "#141617",
+    "muted": "#1c1f21",
+    "foreground": "#ececec",
+    "mutedForeground": "#a3a8ab",
+    "primary": "#f5c400",
+    "primaryForeground": "#111111",
+    "border": "#34393c",
+    "destructive": "#ff3b30",
+    "success": "#9be28a",
+    "warning": "#f5c400",
+    "info": "#ffffff"
+  },
+  "run": {
+    "original": "#2dd4bf",
+    "fork": "#c084fc",
+    "partial": "#f5c400",
+    "failed": "#ff3b30",
+    "cancelled": "#8a9196"
+  },
+  "effects": "Corner brackets on cards and tables; uppercase table headers."
+}

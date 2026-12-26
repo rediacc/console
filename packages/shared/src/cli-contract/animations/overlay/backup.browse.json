@@ -1,0 +1,79 @@
+{
+  "command": "backup browse",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.backup-browse.steps.connect.title",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "license"]
+    },
+    {
+      "id": "read-listing",
+      "titleKey": "console.animations.cmd.backup-browse.steps.read-listing.title",
+      "detailKey": "console.animations.cmd.backup-browse.steps.read-listing.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "render",
+      "titleKey": "console.animations.cmd.backup-browse.steps.render.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "repo-ref",
+      "required": true
+    },
+    "at": {
+      "from": "args",
+      "path": "--at"
+    },
+    "path": {
+      "from": "args",
+      "path": "--path"
+    },
+    "entries": {
+      "from": "output",
+      "path": "entries",
+      "required": true
+    },
+    "truncated": {
+      "from": "output",
+      "path": "truncated"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.backup-browse.badge.listed",
+      "summaryKey": "console.animations.cmd.backup-browse.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-browse.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet backup_browse and backup_browse_at emit no step_start/step_done events, so the listing read has no step of its own.",
+    "Only the CLI job step renderBackupBrowse and the executor legs are real; no progress for a large listing.",
+    "Exit 18 (no stored listing) is an exit code only; no error_code in the envelope."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/backup-storage.ts:411",
+      "packages/cli/src/commands/backup-storage.ts:425",
+      "packages/cli/src/commands/backup-storage-browse.ts:104",
+      "packages/cli/src/commands/backup-storage-browse.ts:123",
+      "packages/cli/src/services/jobs/steps-conversions-repo.ts:293",
+      "packages/cli/src/services/executor/local-executor.ts:478"
+    ]
+  }
+}

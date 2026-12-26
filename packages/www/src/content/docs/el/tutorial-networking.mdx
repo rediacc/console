@@ -1,0 +1,69 @@
+---
+title: "Δικτύωση και τομείς"
+description: "Κάντε την εφαρμογή σας προσβάσιμη στο διαδίκτυο με έναν τομέα, αυτόματο TLS και έναν reverse proxy Traefik."
+category: "Tutorials"
+tags:
+  - networking
+  - containers
+subcategory: advanced
+order: 12
+language: el
+sourceHash: "28b73ad625e54724"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Οδηγός: Δικτύωση και τομείς](/assets/tutorials/tutorial-networking.cast)
+
+# Δικτύωση και τομείς
+
+Η εφαρμογή σας εκτελείται, αλλά κανείς δεν έχει ακόμη πρόσβαση σε αυτήν. Αυτός ο οδηγός σας δίνει πραγματικό τομέα, αυτόματο TLS μέσω Let's Encrypt και έναν proxy Traefik που ανακαλύπτει αυτόματα τα κοντέινερ σας. Χρειάζεστε έναν τομέα στο Cloudflare και ένα token API.
+
+## Τέσσερα βήματα
+
+![Token, διαμόρφωση, αποστολή, ανάπτυξη](/img/tutorials/tutorial-networking/slide-1.svg)
+
+1. **Πάρτε** το token API του Cloudflare.
+2. **Διαμορφώστε** την υποδομή στο `rdc`.
+3. **Στείλτε** τη στον διακομιστή σας.
+4. **Αναπτύξτε** τον proxy.
+
+## Βήμα 1: Token API του Cloudflare
+
+Στον πίνακα ελέγχου του Cloudflare, πηγαίνετε στο **My Profile → API Tokens** και δημιουργήστε ένα token με δικαίωμα **Zone DNS Edit**. Αντιγράψτε την τιμή του token. Θα τη δείτε μόνο μία φορά.
+
+## Βήμα 2: Διαμορφώστε την υποδομή
+
+Δώστε στο `rdc` τη δημόσια IP σας, τον βασικό τομέα, το email για τα πιστοποιητικά και το token. Τα `--cert-email` και `--cf-dns-token` είναι κοινά για όλα τα μηχανήματά σας, επομένως τα ορίζετε μόνο μία φορά.
+
+<TutorialStep number={1} />
+
+<TutorialStep number={2} />
+
+## Βήμα 3: Αποστολή στον διακομιστή
+
+<TutorialStep number={3} />
+
+Έτσι δημιουργούνται αυτόματα οι εγγραφές DNS στο Cloudflare και προετοιμάζεται η διαμόρφωση του proxy στον διακομιστή σας.
+
+## Βήμα 4: Ανάπτυξη του proxy
+
+Ο ίδιος ο proxy δεν εκτελείται ακόμη. Αναπτύξτε τον από το ενσωματωμένο πρότυπο `proxy`, μέσα σε ένα μικρό αποθετήριο με όνομα `infra`:
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+<TutorialStep number={6} />
+
+Αυτό ήταν. Το Traefik εκτελείται πλέον. Η εφαρμογή σας είναι προσβάσιμη στη διεύθυνση:
+
+```
+myapp.my-app.my-server.yourdomain.com
+```
+
+Το Traefik ανακαλύπτει τα κοντέινερ σας κάθε 5 δευτερόλεπτα. Τα πιστοποιητικά TLS εκδίδονται αυτόματα από το Let's Encrypt. Δεν χρειάζεται χειροκίνητη διαμόρφωση του proxy.
+
+---
+
+Επόμενο: [Λειτουργία παραγωγής](/el/docs/tutorial-production-mode).

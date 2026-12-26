@@ -1,0 +1,73 @@
+Enterprise programinės įrangos licencija
+Įsigaliojimo data: 2027 m. sausio 28 d.
+
+1. Taikymo sritis ir Užsakymo forma
+
+Ši Enterprise programinės įrangos licencija („Licencija“) taikoma Enterprise Prenumeratoms, įsigytoms iš Rediacc OÜ („Rediacc“) arba per įgaliotą Rediacc partnerį pagal Užsakymo formą. Licencija, Užsakymo forma ir Paslaugų teikimo sąlygos <https://www.rediacc.com/lt/terms-of-service> kartu sudaro sutartį dėl tos Prenumeratos. Jei jos prieštarauja viena kitai, pirmenybė teikiama Užsakymo formai, tada šiai Licencijai, tada Paslaugų teikimo sąlygoms. Ši Licencija parašyta anglų kalba. Vertimai pateikiami tik patogumui. Jei vertimas skiriasi nuo versijos anglų kalba, pirmenybė teikiama versijai anglų kalba.
+
+Kai Enterprise Prenumerata įsigyjama per partnerį, dėl mokesčių ir mokėjimo sąlygų susitaria Klientas ir partneris, o licencijos teises pagal šią Licenciją suteikia ir jos apribojimus nustato Rediacc.
+
+2. Apibrėžtys
+
+- „Licencijuota programinė įranga“ – Vietinio diegimo programinė įranga, įskaitant savo serveriuose diegiamą paskyrų serverio programinę įrangą, skirtą Platformos funkcijoms vykdyti paties Kliento infrastruktūroje, objektinio kodo forma, kartu su Rediacc teikiamais atnaujinimais.
+- „Įrenginių riba“ – Įrenginių, kuriuos Prenumerata apima pagal Paslaugų teikimo sąlygų 6.5 skyrių, skaičius, nurodytas Užsakymo formoje, arba du šimtai (200), kai jis nenurodytas.
+- „Prenumeratos laikotarpis“ – Užsakymo formoje nurodytas laikotarpis, įskaitant pratęsimus.
+- „Partneris“ – perpardavėjas arba paslaugų tiekėjas, kurį Rediacc įgaliojo parduoti Enterprise Prenumeratas.
+
+3. Licencijos suteikimas
+
+Laikantis šios Licencijos ir sumokėjus mokesčius, Rediacc Prenumeratos laikotarpiui suteikia Klientui neišimtinę, neperleidžiamą licenciją be teisės sublicencijuoti: įdiegti ir naudoti Licencijuotą programinę įrangą Klientui priklausančioje ar jo valdomoje infrastruktūroje, neviršijant Įrenginių ribos, tik Kliento ir su juo susijusių subjektų vidiniams verslo tikslams. Rangovai gali naudoti Licencijuotą programinę įrangą Kliento vardu, ir Klientas už juos atsako.
+
+4. Apribojimai
+
+Taikomi Paslaugų teikimo sąlygose nustatyti apribojimai. Be to, Klientas neviršys Įrenginių ribos, išskyrus tiek, kiek leidžia 12 skyrius, neeksploatuos savo serveriuose diegiamo paskyrų serverio niekam kitam, tik Klientui ir su juo susijusiems subjektams, ir neteiks Licencijuotos programinės įrangos trečiosioms šalims kaip debesijos ar valdomos paslaugos, nebent Užsakymo forma tai aiškiai leidžia.
+
+5. Pristatymas, licencijų failai ir tikrinimas
+
+Rediacc pristato Licencijuotą programinę įrangą elektroniniu būdu. Licencijos yra pasirašyti failai, kuriuos Licencijuota programinė įranga patikrina, taip pat ir neprisijungus prie tinklo. Savo serveriuose įdiegtas paskyrų serveris veikia pagal savo atskirą licenciją ir sutarties su Klientu priėmimą registruoja pagal Užsakymo formą, o ne per Platformos priėmimo internetu procedūrą.
+
+6. Pagalba ir atnaujinimai
+
+Rediacc arba Partneris teikia pagalbą ir atnaujinimus Užsakymo formoje nurodytu lygiu. Kai lygis nenurodytas, pagalba teikiama el. paštu darbo dienomis (Paslaugų teikimo sąlygų 1 skyrius), o Licencijuotos programinės įrangos atnaujinimai pateikiami Prenumeratos laikotarpiu.
+
+7. Mokesčiai ir mokėjimas
+
+Mokesčiai, sąskaitų faktūrų išrašymo ir mokėjimo sąlygos nurodomi Užsakymo formoje. Jei Užsakymo formoje nenurodyta kitaip, sąskaitos faktūros turi būti apmokėtos per trisdešimt (30) dienų, į mokesčius už Paslaugas neįskaičiuoti įstatymų nustatyti mokesčiai, o Prenumeratos laikotarpio mokesčių negalima atsisakyti ir jie negrąžinami, išskyrus tai, kas numatyta šioje Licencijoje ar Paslaugų teikimo sąlygose.
+
+8. Nuosavybė
+
+Licencijuota programinė įranga ir visos intelektinės nuosavybės teisės į ją priklauso Rediacc ir jos licenciarams arba jie turi teisę ją licencijuoti. Licencijuota programinė įranga licencijuojama, o ne parduodama, ir jokia teisė nesuteikiama, išskyrus aiškiai nurodytas šioje Licencijoje.
+
+9. Ribota garantija
+
+Rediacc garantuoja, kad devyniasdešimt (90) dienų po pristatymo Licencijuota programinė įranga iš esmės atitiks savo Dokumentaciją. Vienintelė Kliento teisių gynimo priemonė pažeidus šią garantiją yra ta, kad Rediacc ištaiso neatitiktį arba, jei Rediacc negali to padaryti per pagrįstą laiką, bet kuri šalis nutraukia susijusią Prenumeratą, o Rediacc grąžina iš anksto sumokėtus mokesčius už likusį Prenumeratos laikotarpį.
+
+IŠSKYRUS ŠIĄ RIBOTĄ GARANTIJĄ, LICENCIJUOTA PROGRAMINĖ ĮRANGA TEIKIAMA „TOKIA, KOKIA YRA“, IR TAIKOMAS PASLAUGŲ TEIKIMO SĄLYGOSE NUSTATYTAS GARANTIJŲ ATSISAKYMAS. Paslaugų teikimo sąlygų 12 skyriaus pastraipa „Kas lieka Rediacc“ dėl DI asistento taikoma ir čia, taip pat ir po 90 dienų, neviršijant šios Licencijos 10 skyriuje nustatytos ribos.
+
+10. Atsakomybės ribojimas
+
+Kiekvienos šalies bendra atsakomybė, kylanti iš šios Licencijos ar su ja susijusi, apribojama mokesčiais, sumokėtais ar mokėtinais už Prenumeratą pagal Užsakymo formą per dvylika (12) mėnesių iki įvykio, dėl kurio kyla reikalavimas, nebent Užsakymo formoje nustatyta kita suma. Šiai sumai taikomas Paslaugų teikimo sąlygų 19.4 skyrius, kaip nurodyta Paslaugų teikimo sąlygų 19.6 skyriuje. Ši viršutinė riba netaikoma Paslaugų teikimo sąlygų 19.5 skyriuje nurodytai atsakomybei. Ji taip pat neriboja Kliento pareigos sumokėti mokesčius ir kainą už naudojimą be reikiamos licencijos pagal Paslaugų teikimo sąlygų 8.5 skyrių.
+
+11. Gynyba dėl teisių pažeidimo
+
+Paslaugų teikimo sąlygose nustatyta Rediacc pareiga ginti nuo reikalavimų dėl teisių pažeidimo taikoma Licencijuotai programinei įrangai.
+
+12. Patikrinimas
+
+Rediacc debesijos paskyrų serveris skaičiuoja Įrenginius. Savo serveriuose įdiegtas paskyrų serveris, turintis ryšį su Rediacc ar jo neturintis, šiuos skaičius saugo pats ir nepraneša jų Rediacc. Gavęs pagrįstą prašymą, ne dažniau kaip kartą per metus, Klientas raštu patvirtina savo Įrenginių skaičių. Jei įskaičiuojama daugiau Įrenginių, nei apima Įrenginių riba, taikomas Paslaugų teikimo sąlygų 6.5 skyrius. Tai nėra pažeidimas ir savaime nesukuria jokio mokesčio. Jei Klientui reikia didesnės Įrenginių ribos, šalys susitaria dėl pakeistos Užsakymo formos. Jei Klientas neatsako po dviejų priminimų, išsiųstų bent trisdešimties (30) dienų intervalu, o antrasis taip pat Užsakymo formoje nurodytam kontaktiniam asmeniui sutarčių klausimais, Rediacc gali atsisakyti išduoti papildomas licencijas, keisti Užsakymo formą ir suteikti naują Prenumeratos laikotarpį, kol Klientas atsakys. Iki tol Rediacc taip pat gali išduoti Kliento paskyrų serverio sertifikatą trumpesniam laikui, bet kiekvieną kartą bent trisdešimčiai (30) dienų. Veikiančios Saugyklos, licencijų pratęsimai ir atsarginės kopijos tęsiasi. Vien tylėjimas nėra pažeidimas, o ištaisytas atsakymas neturi jokių pasekmių. Tyčia neteisingas atsakymas yra esminis pažeidimas. Taip pat taikoma Paslaugų teikimo sąlygų 21 skyriaus 4 dalis.
+
+13. Galiojimo laikas ir nutraukimas
+
+Ši Licencija galioja Prenumeratos laikotarpiu. Bet kuri šalis gali ją nutraukti dėl esminio pažeidimo, nepašalinto per trisdešimt (30) dienų nuo pranešimo tekstine forma. Jai pasibaigus ar ją nutraukus, Klientas naudoja Licencijuotą programinę įrangą tik taip, kaip tai vis dar leidžia Free planas arba Paslaugų teikimo sąlygų 21 skyrius, ir paprašytas ištrina licencijų failus, kurių tam nereikia. Klientas gali palikti veikti savo serveriuose įdiegtą paskyrų serverį, kad perskaitytų ir eksportuotų savo duomenis. Paslaugų teikimo sąlygų 21 skyrius čia taip pat taikomas sustabdymui, prieštaravimui ir nutraukimui dėl svarbios priežasties. Dėl neapmokėtos Rediacc sąskaitos faktūros Klientui Prenumerata nesibaigia po Paslaugų teikimo sąlygų 7.5 skyriuje nurodytų septynių (7) dienų; vietoj to taikomas Paslaugų teikimo sąlygų 21 skyrius.
+
+14. Eksportas, taikytina teisė ir bendrosios nuostatos
+
+Šiai Licencijai taikomos Paslaugų teikimo sąlygų nuostatos dėl eksporto kontrolės, taikytinos teisės, ginčų sprendimo ir bendrosios nuostatos, nebent Užsakymo formoje nustatytos kitos sąlygos. Paslaugų teikimo sąlygų arbitražo skyrius taikomas tik Klientams, kurių pagrindinė veiklos vieta yra Jungtinėse Valstijose.
+
+15. Šios Licencijos šaltinis
+
+Šios Licencijos dalys parengtos pritaikius „Common Paper Software License Agreement Standard Terms Version 1.1“ (commonpaper.com/standards/software-license-agreement/1.1 <https://commonpaper.com/standards/software-license-agreement/1.1>), kurias Common Paper, Inc. paskelbė pagal „Creative Commons Attribution 4.0 International“ licenciją (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Tekstas pakeistas: jo struktūra pertvarkyta, jis sutrumpintas ir pritaikytas Paslaugoms. Common Paper, Inc. šios Licencijos nepatvirtina ir neremia.
+
+Turite klausimų?
+
+Jei turite klausimų apie Enterprise licencijavimą arba norite gauti Užsakymo formą, rašykite mums adresu contact@rediacc.com <mailto:contact@rediacc.com>.

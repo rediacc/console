@@ -1,4 +1,4 @@
-"""`.ci/scripts/quality/check_guard_mention_anchoring.py`: every alternative is probed, and an anchor counts only where it governs every alternative.
+"""`.ci/rediacc_ci/quality/guard_mention_anchoring.py`: every alternative is probed, and an anchor counts only where it governs every alternative.
 
 THE FINDING THIS FILE PINS (worklist #d53494b0, from the writer of 276a69db9). A draft block_worktree_add pattern `(rediacc_ci(\\.__main__)?[{S}]+worktree|rediacc_ci\\.dev\\.worktree|(^|[^A-Za-z0-9_])worktree\\.py)[{S}]+create` passed the gate at rc 0 while the guard refused `echo the docs say never to run rediacc_ci.dev.worktree create in this repo` at rc 2. Three things let it through: the instantiator rendered each alternation through its FIRST branch only,
 it rendered `[{S}]+` as a literal `x` so that branch's probe could not match anything, and the static tier's anchor test was a substring search for `(^|` that one alternative satisfied for all of them.
@@ -7,7 +7,7 @@ THE SECOND FINDING (worklist #ecb59527). A four-character floor in `probes_of` d
 three-way rule (anchored, worded and silent, or a declared FRAGMENTS entry that is not stale).
 """
 
-import importlib.util
+import importlib
 import pathlib
 import re
 import time
@@ -15,22 +15,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from rediacc_ci import paths
-
-SCRIPTS = paths.from_root(".ci", "scripts", "quality")
-
 
 def _load():
-    # The script's own `import _cipath` shim lives beside it.
-    paths.on_sys_path(SCRIPTS)
-    spec = importlib.util.spec_from_file_location(
-        "check_guard_mention_anchoring_under_test", SCRIPTS / "check_guard_mention_anchoring.py"
-    )
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return importlib.import_module("rediacc_ci.quality.guard_mention_anchoring")
 
 
 gma = _load()
@@ -461,3 +448,87 @@ def test_one_hanging_probe_is_bounded_per_probe_and_judged_alone(
     assert gma.fires_many(guard, ["x", "hang", "y"]) == [True, False, False]
     assert time.monotonic() - start < 20
     assert "1 probe(s) raised or hung" in capsys.readouterr().err
+
+
+# ---- the two FRAGMENTS exemptions of 7d434ffd (kept by operator ruling ASKED:2026-12-16T04:39Z) -------------
+# Review 7d434ffd.3: each declaration excuses exactly one constant of one guard. The rows pin what each pattern admits, that the live entry is what keeps its constant out of the unprobed list, and that a broadened or worded variant of either is reported stale rather than excused.
+_KEPT_FRAGMENTS = (
+    (
+        "block_review_file_shell_write.py",
+        "JOINED_LITERALS",
+        # The intended mention: adjacent quoted literals joined by `+`, `.` or nothing, stripped into one literal that spells the store name the guard then looks for.
+        [
+            ("'agent/rev' + 'iews'", "'agent/reviews'"),
+            ('"rev"."iews"', '"reviews"'),
+            ("'rev''iews'", "'reviews'"),
+        ],
+        # Near misses: a quote beside a word, or two literals with a word between them, are not a join.
+        ["'reviews'", "'rev' x 'iews'", "rev + iews"],
+    ),
+    (
+        "block_worktree_add.py",
+        "POSITIONAL",
+        ["$1", "$@", "${*}", "${9}", "x$@y"],
+        ["$0", "$x", "${HOME}", "$$", "1", "@"],
+    ),
+)
+
+
+def _kept(gname: str, const: str) -> str:
+    return dict(gma.named_patterns(gma.GUARDS / gname))[const]
+
+
+@pytest.mark.parametrize("row", _KEPT_FRAGMENTS, ids=lambda r: f"{r[0]}::{r[1]}")
+def test_a_kept_fragment_admits_exactly_its_intended_mention(row: tuple) -> None:
+    gname, const, admits, refuses = row
+    pat = re.compile(_kept(gname, const))
+    for item in admits:
+        text, stripped = item if isinstance(item, tuple) else (item, None)
+        if stripped is not None:
+            assert pat.sub("", text) == stripped, text
+        assert pat.search(text), f"{const} no longer matches its intended mention {text!r}"
+    for text in refuses:
+        assert not pat.search(text), f"{const} broadened to the near miss {text!r}"
+
+
+@pytest.mark.parametrize("row", _KEPT_FRAGMENTS, ids=lambda r: f"{r[0]}::{r[1]}")
+def test_a_kept_fragment_is_excused_by_its_own_entry_alone(row: tuple) -> None:
+    gname, const = row[0], row[1]
+    guard = gma.GUARDS / gname
+    named = gma.named_patterns(guard)
+    assert (gname, const) in gma.FRAGMENTS
+    assert const not in gma.undeclared_fragments(guard, named, gma.FRAGMENTS)
+    # Removed, the constant is unprobed again: the entry is load-bearing, and nothing else in the gate excuses it.
+    without = {k: v for k, v in gma.FRAGMENTS.items() if k != (gname, const)}
+    assert gma.undeclared_fragments(guard, named, without) == [const]
+    # The entry names one constant of one guard: the same constant under another guard's name is not excused by it.
+    assert gma.undeclared_fragments(
+        guard.with_name("planted_" + gname), [(const, _kept(gname, const))], gma.FRAGMENTS
+    ) == [const]
+
+
+@pytest.mark.parametrize("row", _KEPT_FRAGMENTS, ids=lambda r: f"{r[0]}::{r[1]}")
+@pytest.mark.parametrize(
+    ("variant", "want"),
+    [
+        # Broadened to a worded matcher, the constant is probed like any other and the declaration is stale.
+        (lambda pat: pat + "worktree", "renders a worded instance"),
+        # Anchored at command position, it needs no declaration.
+        (lambda pat: "(^|[;&|(])" + pat, "anchored at command position"),
+    ],
+    ids=["worded", "anchored"],
+)
+def test_a_reshaped_kept_fragment_reports_its_entry_stale(
+    tmp_path: pathlib.Path, row: tuple, variant, want: str
+) -> None:
+    gname, const = row[0], row[1]
+    entry = {(gname, const): gma.FRAGMENTS[(gname, const)]}
+    (tmp_path / gname).write_text("import re\n%s = re.compile(%r)\n" % (const, _kept(gname, const)))
+    # The control: the live pattern under its live entry is not stale, or the rows below prove nothing.
+    assert gma.fragment_findings(entry, tmp_path) == []
+    (tmp_path / gname).write_text(
+        "import re\n%s = re.compile(%r)\n" % (const, variant(_kept(gname, const)))
+    )
+    found = gma.fragment_findings(entry, tmp_path)
+    assert len(found) == 1, found
+    assert want in found[0], found

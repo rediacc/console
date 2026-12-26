@@ -9,6 +9,62 @@
     }
   },
   "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "여기서 계약 해지",
+        "intro": "로그인하지 않고도 유료 요금제를 해지할 수 있습니다. 요금제는 이미 결제한 기간이 끝날 때까지 유지됩니다. 날짜와 시간이 적힌 이메일을 바로 보내 드립니다.",
+        "button": "지금 해지",
+        "declaration": "아래 계약을 해지합니다.",
+        "doneTitle": "해지 신청이 접수되었습니다",
+        "otherAsk": "최근 14일 안에 개인으로 주문하셨나요?"
+      },
+      "withdraw": {
+        "title": "계약 철회",
+        "intro": "개인으로 주문하셨다면 14일 안에 이유를 밝히지 않고 철회할 수 있습니다. 마지막 날이 주말이나 공휴일이면 다음 영업일까지 가능합니다. 날짜와 시간이 적힌 이메일을 바로 보내 드립니다.",
+        "button": "철회 확인",
+        "declaration": "아래 계약을 철회합니다.",
+        "doneTitle": "철회 신청이 접수되었습니다",
+        "otherAsk": "더 오래 이용한 요금제를 끝내고 싶으신가요?"
+      },
+      "fields": {
+        "name": "이름",
+        "accountEmail": "계정 이메일 주소",
+        "contractRef": "청구서 또는 계약 번호(선택 사항)",
+        "cause": "해지 종류",
+        "reason": "이유",
+        "when": "계약 종료",
+        "day": "날짜",
+        "receiptEmail": "확인 메일을 받을 다른 이메일 주소(선택 사항)"
+      },
+      "hints": {
+        "accountEmail": "이 주소로 계약을 찾습니다.",
+        "contractRef": "청구서에 있습니다. 번호가 없어도 계약을 찾을 수 있습니다.",
+        "receiptEmail": "입력하지 않으면 확인 메일은 계정 주소로 갑니다."
+      },
+      "cause": {
+        "ordinary": "일반 해지",
+        "forCause": "중대한 사유에 의한 해지"
+      },
+      "when": {
+        "earliest": "가능한 한 빨리",
+        "day": "특정 날짜에"
+      },
+      "sending": "보내는 중...",
+      "errors": {
+        "required": "이름과 계정 이메일 주소를 입력해 주세요.",
+        "day": "날짜를 선택해 주세요.",
+        "failed": "전달되지 않았습니다. 다시 시도하거나 이메일을 보내 주세요."
+      },
+      "done": {
+        "mail": "확인 이메일을 보내 드렸습니다. 여기에서 저장할 수도 있습니다.",
+        "noMail": "접수되었지만 이메일이 아직 발송되지 않았습니다. 여기에서 확인서를 저장해 주세요.",
+        "save": "확인서 저장",
+        "received": "접수 시각",
+        "reference": "접수 번호",
+        "next": "계정 소유자는 바로 처리할 수 있는 버튼이 담긴 이메일도 받습니다. 버튼을 누르지 않으면 담당자가 처리합니다. 어느 경우든 귀하의 의사표시는 위에 표시된 시각부터 효력이 있습니다."
+      },
+      "byMail": "이메일로 보내셔도 됩니다:"
+    },
     "downloads": {
       "meta": {
         "title": "Rediacc CLI를 모든 플랫폼에서 완전 무료로 다운로드하세요 | Rediacc",
@@ -47,13 +103,32 @@
       },
       "installation": {
         "title": "설치 안내",
-        "cli": "CLI: 시스템에 맞는 파일을 다운로드하세요. Linux/macOS에서는 터미널을 열고 'chmod +x filename'을 실행한 후 /usr/local/bin으로 이동하세요."
+        "cli": "CLI: 시스템에 맞는 파일을 다운로드하세요. Linux/macOS에서는 터미널을 열고 'chmod +x filename'을 실행해 실행 가능하게 만드세요. 그런 다음 /usr/local/bin으로 옮기세요."
       },
+      "closedPlaces": "이 소프트웨어에는 암호화 기능이 포함되어 있습니다. 유럽 연합 법은 러시아, 벨라루스, 북한에 이 소프트웨어를 공급하거나 그곳에서 사용하는 것을 금지합니다. 해당 국가에서는 라이선스를 발급하지 않습니다.",
       "requirements": {
         "title": "시스템 요구 사항",
         "windows": "Windows 10 이상 (64비트)",
         "macos": "macOS 11 (Big Sur) 이상",
         "linux": "glibc 2.28 이상의 최신 Linux 배포판"
+      },
+      "mobile": {
+        "title": "서명되지 않은 테스트 빌드",
+        "description": "최신 main 브랜치로 빌드한 Rediacc 모바일 앱의 테스트 버전입니다. 서명되지 않았고 아직 App Store나 Google Play에 출시되지 않았으므로, 설치 전에 SHA-256 체크섬을 확인하세요.",
+        "checksum": "SHA-256 체크섬",
+        "pending": "아직 게시되지 않음",
+        "androidApk": {
+          "name": "Android 디버그 APK",
+          "note": "Android 휴대폰이나 에뮬레이터에 바로 설치할 수 있습니다."
+        },
+        "androidAab": {
+          "name": "Android App Bundle(서명 없음)",
+          "note": "Google Play에서 받는 형식입니다. 테스트할 때는 bundletool과 함께 사용합니다."
+        },
+        "iosSimulator": {
+          "name": "iOS 시뮬레이터용 빌드",
+          "note": "Xcode 시뮬레이터용으로 압축한 .app 파일입니다. 실제 iPhone에서는 실행되지 않습니다."
+        }
       }
     },
     "install": {

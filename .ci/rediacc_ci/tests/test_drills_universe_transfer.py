@@ -22,7 +22,7 @@ import typing
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.drills import transfer
+from rediacc_ci.drills import lib, transfer
 from rediacc_ci.tests import differential as diff
 
 ROOT = paths.repo_root()
@@ -82,13 +82,13 @@ elif rest[:3] == ["config", "ssh", "set"]:
     cfg = json.load(open(path))
     cfg["ssh"] = open(rest[rest.index("--key") + 1]).read()[:40]
     open(path, "w").write(json.dumps(cfg))
-elif rest[:2] == ["subscription", "login"]:
+elif rest[:2] == ["auth", "login"]:
     server = rest[rest.index("--server") + 1]
     open(tok, "w").write(json.dumps({{"serverUrl": server}}))
     cfg = json.load(open(path))
     cfg["identity"] = os.urandom(4).hex()
     open(path, "w").write(json.dumps(cfg))
-elif rest[:2] == ["subscription", "logout"]:
+elif rest[:2] == ["auth", "logout"]:
     os.path.exists(tok) and os.unlink(tok)
 else:
     sys.stderr.write("fake rdc: unhandled %s\\\\n" % rest)
@@ -250,6 +250,7 @@ def _bash(world: World, script: str, args: list[str], env: dict[str, str]) -> tu
         twin,
         ["args=%r" % (args,), "env=%r" % (_env_key(env, world.root.parent),), "rdc=%s" % rdc_text],
         go,
+        port=lambda: _port(script.removesuffix(".sh"), args, env, world),
         extras={"gateway": lambda: "1" if world.gateway_alive() else "0"},
         work=(str(world.root.parent),),
     )
@@ -318,7 +319,7 @@ with open(os.environ["FAKE_RDC_ARGV_LOG"], "a") as _log:
 def test_universe_logs_in_without_the_token_on_any_argv(
     world: World, tmp_path: pathlib.Path
 ) -> None:
-    """Worklist #773eccc5. The whole live run against a fake `rdc.sh` that records every argv and, for `-`, its stdin: the gateway's minted token reaches `subscription login --token -` on stdin and appears in no argv."""
+    """Worklist #773eccc5. The whole live run against a fake `rdc.sh` that records every argv and, for `-`, its stdin: the gateway's minted token reaches `auth login --token -` on stdin and appears in no argv."""
     token = "rdt_faketoken123456"
     rdc = world.root / "rdc.sh"
     rdc.write_text(
@@ -333,7 +334,7 @@ def test_universe_logs_in_without_the_token_on_any_argv(
     # Worklist #3a8d1f46: the setup note names the token by a sha256 fingerprint, never by its leading characters.
     assert token[:8] not in p[1] + p[2], "a prefix of the token reached the drill's output"
     assert "token sha256:" in p[1]
-    logins = [c for c in calls if c["argv"][:2] == ["subscription", "login"]]
+    logins = [c for c in calls if c["argv"][:2] == ["auth", "login"]]
     assert logins, "the run never logged in"
     for call in logins:
         assert call["argv"][call["argv"].index("--token") + 1] == "-"
@@ -438,3 +439,376 @@ def test_delta_a_reused_gateway_survives_the_drill(world: World) -> None:
     p = _port("universe", ["--no-restart"], env, world)
     assert p[0] == 0
     assert world.gateway_alive()
+
+
+def test_seed_log_line_never_carries_the_machine_secret() -> None:
+    """Review 09a75564.1: the seed body carries the machine secret, so a failure log line must blank it."""
+    secret = "RM1-do-not-print-me"
+    line = transfer._without_secret(
+        '{"storeId": "", "machineSecret": "%s", "machineSecretId": "ms1"}' % secret
+    )
+    assert secret not in line
+    assert "ms1" in line
+    assert transfer._without_secret('{"error": "no store"}') == '{"error": "no store"}'
+    assert "unparseable" in transfer._without_secret("not json")
+    # 9ce9652d.1: a body that is not an object is never echoed, whatever it holds.
+    for body in ('["%s"]' % secret, '"%s"' % secret):
+        out = transfer._without_secret(body)
+        assert secret not in out
+        assert "not a JSON object" in out
+
+
+PRIVATE_KEY = (
+    # The header is split so the tracked-credentials gate does not read this fixture as a key.
+    "-----BEGIN OPENSSH "
+    "PRIVATE KEY-----\n"
+    "b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW\n"
+    "QyNTUxOQAAACBzZWNyZXRzZWNyZXRzZWNyZXRzZWNyZXRzZWNyZXRzZWNyZXQAAAAA\n"
+    "-----END OPENSSH PRIVATE KEY-----\n"
+)
+
+
+def test_key_marker_is_the_longest_body_line() -> None:
+    marker = transfer.key_marker(PRIVATE_KEY)
+    assert marker.startswith("b3BlbnNzaC1rZXktdjE")
+    assert "-----" not in marker
+    assert transfer.key_marker("") == ""
+    # The control: a plaintext cache carries it, a sealed one does not, and no marker never passes blind.
+    assert transfer.holds_key_material('{"ssh": "%s"}' % marker, marker) == "1"
+    assert transfer.holds_key_material('{"ssh": "<sealed>"}', marker) == "0"
+    assert transfer.holds_key_material("{}", "") == "1"
+
+
+def test_cache_encryption_reads_the_mode_and_ignores_garbage() -> None:
+    raw = json.dumps({"encryption": {"mode": "keyring", "keyringId": "rdc:seal:abc"}})
+    assert transfer.cache_encryption(raw) == {"mode": "keyring", "keyringId": "rdc:seal:abc"}
+    for bad in ("", "not json", "[]", '{"encryption": "keyring"}', "{}"):
+        assert transfer.cache_encryption(bad) == {}
+
+
+def test_unlink_seal_key_only_touches_a_seal_entry() -> None:
+    assert transfer.unlink_seal_key("rediacc-drill-keyring-probe") == ""
+    assert transfer.unlink_seal_key("") == ""
+
+
+class _Tools:
+    """A fake `subprocess.run` for keyctl and secret-tool: `held` is where the entry lives (`keyctl`, `secret-service` or nowhere)."""
+
+    def __init__(self, held: str, sticky: bool = False, hang: bool = False) -> None:
+        self.held = held
+        self.sticky = sticky
+        self.hang = hang
+        self.calls: list[list[str]] = []
+
+    def __call__(self, argv: list[str], **_kw: object) -> subprocess.CompletedProcess:
+        self.calls.append(argv)
+        tool, verb = argv[0], argv[1]
+        if tool == "keyctl" and verb == "search":
+            out = "123\n" if self.held == "keyctl" else ""
+            return subprocess.CompletedProcess(argv, 0 if out else 1, out, "")
+        if tool == "keyctl" and verb == "unlink":
+            if not self.sticky:
+                self.held = ""
+            return subprocess.CompletedProcess(argv, 0, "", "")
+        if tool == "secret-tool" and self.hang:
+            raise subprocess.TimeoutExpired(argv, 10)
+        if tool == "secret-tool" and verb == "lookup":
+            return subprocess.CompletedProcess(argv, 0 if self.held == "secret-service" else 1)
+        if tool == "secret-tool" and verb == "clear":
+            if not self.sticky:
+                self.held = ""
+            return subprocess.CompletedProcess(argv, 0)
+        raise AssertionError(argv)
+
+
+@pytest.mark.parametrize("held", ["keyctl", "secret-service", ""])
+def test_unlink_seal_key_finds_the_entry_where_the_cli_stored_it(
+    monkeypatch: pytest.MonkeyPatch, held: str
+) -> None:
+    """A vm:check run found the seal key in the Secret Service while the drill looked only in `@u` and got False."""
+    monkeypatch.setattr(shutil, "which", lambda tool: "/usr/bin/" + tool)
+    tools = _Tools(held)
+    key = "rdc:seal:c7237c76-9591-451e-afb7-2e93f6207f18"
+    assert transfer.unlink_seal_key(key, tools) == held
+    assert tools.held == ""
+    if held == "secret-service":
+        assert ["secret-tool", "clear", "service", "rdc-config", "account", key] in tools.calls
+    # Only the named entry: no call ever carries another description.
+    assert all(key in call or call[1] == "unlink" for call in tools.calls)
+
+
+@pytest.mark.parametrize("held", ["keyctl", "secret-service"])
+def test_unlink_seal_key_reports_an_entry_that_survives_the_removal(
+    monkeypatch: pytest.MonkeyPatch, held: str
+) -> None:
+    """A removal counts only when a second look finds the entry gone: an unlink that returns 0 but leaves the key is `stuck`, never a success."""
+    monkeypatch.setattr(shutil, "which", lambda tool: "/usr/bin/" + tool)
+    tools = _Tools(held, sticky=True)
+    assert transfer.unlink_seal_key("rdc:seal:abc", tools) == "stuck:" + (
+        "keyctl" if held == "keyctl" else "secret-service"
+    )
+
+
+def test_unlink_seal_key_survives_a_hung_secret_tool(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(shutil, "which", lambda tool: "/usr/bin/" + tool)
+    assert (
+        transfer.unlink_seal_key("rdc:seal:abc", _Tools("secret-service", hang=True))
+        == "stuck:secret-service"
+    )
+
+
+def test_unlink_seal_key_removes_a_seal_entry_through_keyctl(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The positive keyctl path: search, unlink the found key id from @u, search again."""
+    monkeypatch.setattr(
+        shutil, "which", lambda tool: "/usr/bin/keyctl" if tool == "keyctl" else None
+    )
+    tools = _Tools("keyctl")
+    assert transfer.unlink_seal_key("rdc:seal:abc", tools) == "keyctl"
+    assert ["keyctl", "unlink", "123", "@u"] in tools.calls
+    assert [c[1] for c in tools.calls] == ["search", "unlink", "search"]
+
+
+def test_the_secret_service_name_is_the_clis_own() -> None:
+    text = (ROOT / "packages/cli/src/utils/secure-storage.ts").read_text()
+    assert "const SERVICE_NAME = '%s';" % transfer.SECRET_SERVICE_NAME in text
+
+
+def test_squash_folds_the_clis_line_wrapping() -> None:
+    wrapped = "Error: Config x was not sealed: REDIACC_SECRET_STORE=file keeps\nkeys in a plain file, so a seal would protect nothing."
+    assert transfer.squash(transfer.FILE_STORE_REFUSAL) in transfer.squash(wrapped)
+    assert transfer.FILE_STORE_REFUSAL not in wrapped
+
+
+def test_the_pinned_notice_and_refusal_are_the_clis_own_lines() -> None:
+    en = json.loads((ROOT / "packages/cli/src/i18n/locales/en/cli.json").read_text())
+    seal = en["commands"]["config"]["seal"]
+    assert transfer.KEY_LOST_NOTICE in seal["keyLostResealed"]
+    assert transfer.FILE_STORE_REFUSAL in seal["fileStoreRefused"]
+
+
+class _Recorder:
+    """The slice of `lib.Drill` the sealed-cache phases use: each assertion lands in `rows` as (kind, expected, actual, description)."""
+
+    def __init__(self, work: pathlib.Path) -> None:
+        self.work = work
+        self.root = work
+        self.rows: list[tuple[str, str, str, str]] = []
+        self.last_cmd = ""
+        self.shim_up = False
+        self.stderr = ""
+        self.code = 0
+
+    def step(self, _text: str) -> None: ...
+    def note(self, _text: str) -> None: ...
+
+    def start_shim(self) -> None:
+        self.shim_up = True
+
+    def stop_shim(self) -> None:
+        self.shim_up = False
+
+    def assert_equal(self, expected: str, actual: str, desc: str) -> None:
+        self.rows.append(("eq", expected, actual, desc))
+
+    def assert_not_equal(self, unexpected: str, actual: str, desc: str) -> None:
+        self.rows.append(("ne", unexpected, actual, desc))
+
+    def assert_exit(self, expected: int, desc: str) -> None:
+        self.rows.append(("exit", str(expected), str(self.code), desc))
+
+    def assert_stderr_contains(self, needle: str, desc: str) -> None:
+        self.rows.append(("err", needle, self.stderr, desc))
+
+    def stderr_text(self) -> str:
+        return self.stderr
+
+    def failed(self) -> list[tuple[str, str, str]]:
+        bad = []
+        for kind, a, b, desc in self.rows:
+            ok = {"eq": a == b, "ne": a != b, "exit": a == b, "err": a in b}[kind]
+            if not ok:
+                bad.append((desc, a, b))
+        return bad
+
+
+def _transfer(tmp_path: pathlib.Path, rec: _Recorder) -> transfer.Transfer:
+    t = transfer.Transfer(typing.cast("lib.Drill", rec), True)
+    t.device1 = str(tmp_path / "device1")
+    os.makedirs(os.path.join(t.device1, "rediacc"))
+    (tmp_path / "id_ed25519").write_text(PRIVATE_KEY)
+    return t
+
+
+def _write_cache(t: transfer.Transfer, body: dict) -> None:
+    with open(t._config_file(t.device1), "w") as handle:
+        json.dump(body, handle)
+
+
+def test_sealed_cache_phase_passes_on_a_sealed_cache_and_a_recovery(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rec = _Recorder(tmp_path)
+    t = _transfer(tmp_path, rec)
+    _write_cache(t, {"encryption": {"mode": "keyring", "keyringId": "rdc:seal:old"}})
+    unlinked: list[str] = []
+
+    def unlink(k: str) -> str:
+        unlinked.append(k)
+        return "keyctl"
+
+    monkeypatch.setattr(transfer, "unlink_seal_key", unlink)
+
+    def cli(_home: str, *_args: str, **_env: str) -> None:
+        # The CLI re-pulls and re-seals: a new keyring id and the notice.
+        _write_cache(t, {"encryption": {"mode": "keyring", "keyringId": "rdc:seal:new"}})
+        rec.stderr = "Config x: " + transfer.KEY_LOST_NOTICE
+
+    monkeypatch.setattr(t, "cli", cli)
+    t.phase_sealed_cache()
+    assert unlinked == ["rdc:seal:old"]
+    assert rec.failed() == []
+    assert len(rec.rows) == 8
+    assert not rec.shim_up
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["key-material-in-cache", "plaintext-mode", "same-keyring-id", "no-notice"],
+)
+def test_sealed_cache_phase_fails_each_broken_claim(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    """The selftest control for each new assertion: break one claim and exactly that assertion fails."""
+    rec = _Recorder(tmp_path)
+    t = _transfer(tmp_path, rec)
+    before = {"mode": "keyring", "keyringId": "rdc:seal:old"}
+    after = {"mode": "keyring", "keyringId": "rdc:seal:new"}
+    body: dict = {"encryption": before}
+    notice = "Config x: " + transfer.KEY_LOST_NOTICE
+    if case == "key-material-in-cache":
+        body["ssh"] = transfer.key_marker(PRIVATE_KEY)
+    elif case == "plaintext-mode":
+        body = {"encryption": {"mode": "plaintext", "keyringId": "rdc:seal:old"}}
+    elif case == "same-keyring-id":
+        after = before
+    elif case == "no-notice":
+        notice = ""
+    _write_cache(t, body)
+    monkeypatch.setattr(transfer, "unlink_seal_key", lambda _k: "keyctl")
+
+    def cli(_home: str, *_args: str, **_env: str) -> None:
+        _write_cache(t, {"encryption": after})
+        rec.stderr = notice
+
+    monkeypatch.setattr(t, "cli", cli)
+    t.phase_sealed_cache()
+    failed = rec.failed()
+    assert len(failed) == 1, failed
+
+
+def _file_store_run(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, seal_code: int, stderr: str
+) -> tuple[_Recorder, list[tuple[tuple[str, ...], str | None]]]:
+    rec = _Recorder(tmp_path)
+    t = _transfer(tmp_path, rec)
+    t.server_url = "http://127.0.0.1:1"
+    monkeypatch.setattr(t, "init_config", lambda _home, _name: None)
+    monkeypatch.setattr(t, "mint_token", lambda _name: None)
+    seen: list[tuple[tuple[str, ...], str | None]] = []
+
+    def cli(_home: str, *args: str, **env: str) -> None:
+        seen.append((args[:2], env.get("REDIACC_SECRET_STORE")))
+        if args[:2] == ("vault", "enable"):
+            # Enrollment on the file store leaves a plaintext cache behind.
+            os.makedirs(os.path.join(_home, "rediacc"), exist_ok=True)
+            with open(t._config_file(_home), "w") as handle:
+                json.dump({"encryption": {"mode": "plaintext"}}, handle)
+        is_seal = args[:2] == ("config", "seal")
+        rec.code = seal_code if is_seal else 0
+        rec.stderr = stderr if is_seal else ""
+
+    monkeypatch.setattr(t, "cli", cli)
+    t.phase_file_store()
+    return rec, seen
+
+
+def test_file_store_phase_passes_on_the_refusal(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rec, seen = _file_store_run(tmp_path, monkeypatch, 2, "Error: " + transfer.FILE_STORE_REFUSAL)
+    assert rec.failed() == []
+    assert all(store == "file" for _args, store in seen)
+    assert [args for args, _s in seen] == [("vault", "enable"), ("config", "seal")]
+
+
+def test_file_store_phase_accepts_a_wrapped_refusal(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    wrapped = transfer.FILE_STORE_REFUSAL.replace("keeps keys", "keeps\nkeys")
+    rec, _seen = _file_store_run(tmp_path, monkeypatch, 2, "Error: " + wrapped)
+    assert rec.failed() == []
+
+
+def test_file_store_phase_fails_when_the_seal_is_not_refused(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rec, _seen = _file_store_run(tmp_path, monkeypatch, 0, "")
+    assert len(rec.failed()) == 2
+
+
+def test_sealed_cache_phase_fails_when_the_seal_key_survives_the_removal(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rec = _Recorder(tmp_path)
+    t = _transfer(tmp_path, rec)
+    _write_cache(t, {"encryption": {"mode": "keyring", "keyringId": "rdc:seal:old"}})
+    monkeypatch.setattr(transfer, "unlink_seal_key", lambda _k: "stuck:secret-service")
+
+    def cli(_home: str, *_args: str, **_env: str) -> None:
+        _write_cache(t, {"encryption": {"mode": "keyring", "keyringId": "rdc:seal:new"}})
+        rec.stderr = transfer.KEY_LOST_NOTICE
+
+    monkeypatch.setattr(t, "cli", cli)
+    t.phase_sealed_cache()
+    assert [desc for desc, _a, _b in rec.failed()] == [
+        "the seal key entry is unlinked from the keyring"
+    ]
+
+
+def test_sealed_cache_phase_fails_a_duplicated_notice(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rec = _Recorder(tmp_path)
+    t = _transfer(tmp_path, rec)
+    _write_cache(t, {"encryption": {"mode": "keyring", "keyringId": "rdc:seal:old"}})
+    monkeypatch.setattr(transfer, "unlink_seal_key", lambda _k: "keyctl")
+
+    def cli(_home: str, *_args: str, **_env: str) -> None:
+        _write_cache(t, {"encryption": {"mode": "keyring", "keyringId": "rdc:seal:new"}})
+        rec.stderr = "%s\n%s" % (transfer.KEY_LOST_NOTICE, transfer.KEY_LOST_NOTICE)
+
+    monkeypatch.setattr(t, "cli", cli)
+    t.phase_sealed_cache()
+    assert len(rec.failed()) == 1
+
+
+def test_file_store_phase_fails_when_the_device_cache_is_missing(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An unreadable cache file used to read as plaintext by default and pass blind."""
+    rec = _Recorder(tmp_path)
+    t = _transfer(tmp_path, rec)
+    t.server_url = "http://127.0.0.1:1"
+    monkeypatch.setattr(t, "init_config", lambda _home, _name: None)
+    monkeypatch.setattr(t, "mint_token", lambda _name: None)
+
+    def cli(_home: str, *args: str, **_env: str) -> None:
+        is_seal = args[:2] == ("config", "seal")
+        rec.code = 2 if is_seal else 0
+        rec.stderr = transfer.FILE_STORE_REFUSAL if is_seal else ""
+
+    monkeypatch.setattr(t, "cli", cli)
+    t.phase_file_store()
+    assert len(rec.failed()) == 2

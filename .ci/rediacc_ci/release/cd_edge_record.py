@@ -21,7 +21,6 @@ import argparse
 import datetime
 import json
 import pathlib
-import subprocess
 import sys
 import tempfile
 from collections.abc import Callable
@@ -29,6 +28,7 @@ from typing import Any
 
 from rediacc_ci import paths
 from rediacc_ci.deploy import deploy_record, executor_artifacts
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.release import local
 
 SELF = "rediacc_ci.release.cd_edge_record"
@@ -182,16 +182,24 @@ def live_read(key: str) -> dict[str, Any] | None:
 
 def git_tree(root: pathlib.Path, sha: str) -> str:
     """The tree of `sha`, refusing when the checkout's HEAD is not that commit."""
-    head = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=False
+    head = git_bounded.run(
+        ["git", "rev-parse", "HEAD"],
+        timeout=git_bounded.GIT_TIMEOUT_S,
+        cwd=root,
+        capture_output=True,
+        text=True,
     )
     if head.returncode != 0 or head.stdout.strip() != sha:
         raise RefusedError(
             "the checkout's HEAD is %r, not the released sha %s"
             % (head.stdout.strip() or head.stderr.strip(), sha)
         )
-    tree = subprocess.run(
-        ["git", "rev-parse", "HEAD^{tree}"], cwd=root, capture_output=True, text=True, check=False
+    tree = git_bounded.run(
+        ["git", "rev-parse", "HEAD^{tree}"],
+        timeout=git_bounded.GIT_TIMEOUT_S,
+        cwd=root,
+        capture_output=True,
+        text=True,
     )
     if tree.returncode != 0:
         raise RefusedError("git rev-parse HEAD^{tree} failed: %s" % tree.stderr.strip())

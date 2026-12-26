@@ -10,9 +10,15 @@ export const HKDF_INFO = {
   SDK_DERIVE: 'rediacc-config-sdk-v1',
   WRAPPING_KEY: 'rediacc-config-wrapping-key-v1',
   FIELD_COMMITMENT: 'rediacc-config-fck-v1',
-  /** Envelope v3: the key that blinds commitment pointers (commitments.ts `derivePointerBlindingKey`). */
+  /** The key that blinds commitment pointers (commitments.ts `derivePointerBlindingKey`). */
   POINTER_BLIND: 'rediacc-config-ptr-v1',
   RECOVERY_SLOT: 'rediacc-recovery-slot-v1',
+  /** A machine secret's wrapping secret (slots.ts `deriveMachineSecretSlotSecret`, D46). */
+  MACHINE_SECRET: 'rediacc-machine-secret-v1',
+  /** The key a config's display name is sealed under (config-label.ts, PLAN-config-modes D4). */
+  CONFIG_LABEL: 'rediacc-config-label-v1',
+  /** The key that blinds a config name for the server's uniqueness index (config-label.ts). */
+  CONFIG_NAME_BLIND: 'rediacc-config-name-blind-v1',
 } as const;
 
 /**
@@ -32,18 +38,14 @@ export function prfEvalSalt(): Uint8Array {
 }
 
 /**
- * The envelope version every client writes. v3 binds the ciphertext to its config (AES-GCM AAD,
- * selective.ts `envelopeAad`) and blinds the commitment pointers; the server refuses any other
- * version on push.
+ * The one envelope version every client reads and writes (PLAN-config-unlock-security Design E5):
+ * the blob is sealed leaf by leaf under keys derived from the config's own content key
+ * (leaf-keys.ts), which the envelope carries wrapped under the CEK (`wrappedConfigKey`,
+ * `configKeyVersion`, `cekGeneration`). Every leaf AAD binds it to its config, version and pointer
+ * (selective.ts `leafAad`). The server refuses any other version on push, and readers refuse any
+ * other version on pull: clean break, no older envelope opens.
  */
-export const ENVELOPE_VERSION = 3;
-
-/**
- * The previous envelope version, READ for one release (operator ruling D2): a store still holding a
- * v2 envelope opens with its blob HMAC and upgrades to v3 on its next push. Delete the v2 read path
- * (selective.ts) the release after.
- */
-export const LEGACY_ENVELOPE_VERSION = 2;
+export const ENVELOPE_VERSION = 5;
 
 /** HMAC info */
 export const HMAC_ALGORITHM = 'SHA-256';

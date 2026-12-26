@@ -1,0 +1,95 @@
+{
+  "command": "repo gc",
+  "family": "storage",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "survey-machine",
+      "titleKey": "console.animations.cmd.repo-gc.steps.survey-machine.title",
+      "detailKey": "console.animations.cmd.repo-gc.steps.survey-machine.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    },
+    {
+      "id": "find-unreachable",
+      "titleKey": "console.animations.cmd.repo-gc.steps.find-unreachable.title",
+      "detailKey": "console.animations.cmd.repo-gc.steps.find-unreachable.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "delete-commits",
+      "titleKey": "console.animations.cmd.repo-gc.steps.delete-commits.title",
+      "detailKey": "console.animations.cmd.repo-gc.steps.delete-commits.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    },
+    {
+      "id": "report",
+      "titleKey": "console.animations.cmd.repo-gc.steps.report.title",
+      "detailKey": "console.animations.cmd.repo-gc.steps.report.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "--machine",
+      "required": true
+    },
+    "apply": {
+      "from": "args",
+      "path": "--apply"
+    },
+    "candidates": {
+      "from": "config",
+      "path": "repositories.immutable"
+    },
+    "results": {
+      "from": "output",
+      "path": "gc_result"
+    },
+    "summary": {
+      "from": "output",
+      "path": "gc_summary"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-gc.badge.collected",
+      "summaryKey": "console.animations.cmd.repo-gc.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-gc.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.cmd.repo-gc.end.cancelled",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "the survey is a separate repository_list probe per recorded datastore (packages/cli/src/commands/repo-maintenance.ts:92) that shows as its own run, not as a step of the gc run",
+    "without --apply the command only prints the candidates and starts no job, so the dry run has no run to animate",
+    "renet prints one gc_result line per candidate and a gc_summary line (private/renet/cmd/renet/repository_gc.go:154) but no step events, so deletion progress is not streamed",
+    "reclaimed bytes are not reported"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-maintenance.ts:97",
+      "packages/cli/src/commands/repo-maintenance.ts:164",
+      "packages/cli/src/commands/repo-maintenance.ts:214",
+      "private/renet/cmd/renet/repository_gc.go:126",
+      "private/renet/cmd/renet/repository_gc.go:154",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/command-kind-session.ts:46"
+    ]
+  }
+}

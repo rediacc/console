@@ -1,0 +1,116 @@
+---
+title: "Fork repozytorium"
+description: "Sklonuj całe repozytorium (aplikację, bazę danych, pliki) w kilka sekund. Dowolny rozmiar. Bez dodatkowego miejsca na dysku."
+category: "Tutorials"
+tags:
+  - forking
+  - repositories
+subcategory: advanced
+order: 8
+language: pl
+sourceHash: "6811b8679315bca8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Samouczek: fork repozytorium](/assets/tutorials/tutorial-forking.cast)
+
+# Fork repozytorium
+
+Zrób fork całego środowiska produkcyjnego (aplikacji, bazy danych, plików konfiguracji) w kilka sekund. Dowolny rozmiar. Bez dodatkowego miejsca na dysku. Forkuj tyle razy, ile chcesz.
+
+Hasło przewodnie: **sklonuj produkcję, niczego nie zepsuj.**
+
+## Przygotuj coś, co można stracić
+
+Najpierw daj działającej aplikacji plik, aby móc sprawdzić izolację forka. Otwórz repozytorium w VS Code, a potem utwórz w nim plik znacznikowy:
+
+```bash
+rdc vscode connect my-app
+```
+
+```bash
+echo "Hello from production" > index.html
+```
+
+Teraz zrób fork.
+
+## Fork
+
+<TutorialStep number={1} />
+
+![Z oryginału powstają niezależne klony](/img/tutorials/tutorial-forking/slide-1.svg)
+
+Jedno polecenie. Sklonowało wszystko (aplikację, bazę danych, pliki konfiguracji) w kilka sekund. Uruchom je ponownie, a dostaniesz kolejny niezależny klon.
+
+## Dlaczego to takie szybkie?
+
+![Udostępnienie linku do folderu trwa tak samo długo bez względu na rozmiar folderu](/img/tutorials/tutorial-forking/slide-2.svg)
+
+Fork współdzieli niezmienione dane z oryginałem, zamiast je kopiować, więc rozmiar oryginału nie ma wpływu na czas tworzenia forka. Fork zajmuje dodatkowe miejsce na dysku tylko w miarę zmian.
+
+![1 GB, 100 GB, 1 TB. Zawsze ten sam czas.](/img/tutorials/tutorial-forking/slide-3.svg)
+
+To jak udostępnienie linku do folderu: rozmiar nie ma znaczenia. 1 GB, 100 GB, 1 TB. Zawsze ten sam czas.
+
+## Co jest wspólne, a co twoje
+
+![Wiele luster, jedno słońce: wspólna podstawa, twoje zmiany należą do ciebie](/img/tutorials/tutorial-forking/slide-4.svg)
+
+Pomyśl o oryginale jak o stałym źródle. Twój fork zaczyna jako jego identyczny obraz. To, co zapisujesz w forku, zostaje w forku. Oryginał się nie zmienia, bez względu na to, ile forków na niego wskazuje.
+
+> Słońca nie utrzymasz w dłoniach, ale możesz je złapać w lustrze.
+
+## A jeśli oryginał później się zmieni?
+
+![Fork to zatrzymane zdjęcie; oryginał płynie dalej jak rzeka](/img/tutorials/tutorial-forking/slide-5.svg)
+
+Teraz pomyśl o migawce. Robiąc fork, utrwalasz stan oryginału z tej właśnie chwili. Oryginał zmienia się dalej. Twój fork nie.
+
+Jeśli oryginał później się zmieni, twój fork pozostaje taki, jaki był.
+
+> Rzeki nie zatrzymasz, ale możesz ją zatrzymać na zdjęciu.
+
+## Zużycie dysku się nie zmienia
+
+![Pięć forków repozytorium 100 GB to wciąż około 100 GB łącznie](/img/tutorials/tutorial-forking/slide-6.svg)
+
+Dlatego dysk się nie zapełnia. Pięć forków repozytorium o rozmiarze 100 GB? To wciąż około 100 GB łącznie. Dysk zajmuje tylko to, co zmienisz w każdym forku.
+
+> Forkuj pięć razy, jeśli chcesz. Dysk nawet tego nie zauważy.
+
+## Czego forki *nie* dziedziczą: sekrety repozytorium
+
+Fork to kopia dysku oryginału, więc wszystko, co produkcja trzyma na dysku, jest też w forku: plik `.env`, klucz w pliku konfiguracji, hasło w woluminie bazy danych. Fork nie dziedziczy natomiast [sekretów repozytorium](/pl/docs/repositories-secrets) (`rdc repo secret`): są przechowywane poza dyskiem, więc fork zaczyna z pustym zestawem sekretów. Poświadczenia produkcyjne trzymane w ten sposób zostają przy produkcji, a ruch wychodzący nowego forka podlega na początku [zasadom ruchu wychodzącego](/pl/docs/repositories-limits#fork-egress) `registry`. Samouczek [Zarządzanie sekretami](/pl/docs/tutorial-managing-secrets) pokazuje, jak przenieść poświadczenia poza dysk.
+
+## Sprawdź izolację
+
+Wyświetl oba repozytoria obok siebie:
+
+<TutorialStep number={2} />
+
+Zobaczysz `my-app` i `my-app:experiment` działające jednocześnie. W oryginale plik znacznikowy jest dokładnie tam, gdzie był:
+
+<TutorialStep number={3} />
+
+Teraz wprowadź niszczącą zmianę, ale tylko w forku:
+
+<TutorialStep number={4} />
+
+Wróć do oryginału i sprawdź:
+
+<TutorialStep number={5} />
+
+Plik znacznikowy nadal tu jest, nietknięty. Zmiany z forka zostały w forku. Te same obrazy, osobne demony Docker, osobne systemy plików.
+
+## Sprzątanie
+
+Gdy skończysz, po prostu usuń fork:
+
+<TutorialStep number={6} />
+
+Oryginał pozostaje dokładnie taki, jaki był. **Zrób fork, eksperymentuj, psuj, usuń.** Bez ryzyka.
+
+---
+
+Dalej: [Izolacja forków w praktyce](/pl/docs/tutorial-fork-isolation).

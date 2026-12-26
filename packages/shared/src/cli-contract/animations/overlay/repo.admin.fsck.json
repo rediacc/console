@@ -1,0 +1,80 @@
+{
+  "command": "repo admin fsck",
+  "family": "health-check",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-admin-fsck.steps.connect.title",
+      "detailKey": "console.animations.cmd.repo-admin-fsck.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "list-machine-objects",
+      "titleKey": "console.animations.cmd.repo-admin-fsck.steps.list-machine-objects.title",
+      "detailKey": "console.animations.cmd.repo-admin-fsck.steps.list-machine-objects.detail",
+      "emits": [],
+      "internal": ["renet_run"]
+    },
+    {
+      "id": "compare-refs",
+      "titleKey": "console.animations.cmd.repo-admin-fsck.steps.compare-refs.title",
+      "detailKey": "console.animations.cmd.repo-admin-fsck.steps.compare-refs.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "--machine",
+      "required": true
+    },
+    "datastores": {
+      "from": "config",
+      "path": "repositories.datastore"
+    },
+    "present": {
+      "from": "output",
+      "path": "fsck_present.guids",
+      "required": true
+    },
+    "dangling": {
+      "from": "config",
+      "path": "repositories.branches"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-admin-fsck.badge.clean",
+      "summaryKey": "console.animations.cmd.repo-admin-fsck.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-admin-fsck.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet prints one fsck_present line per datastore and no step events (private/renet/cmd/renet/repository_fsck.go:97); the ref comparison is CLI-side",
+    "drift is reported as a failed run (exit code 1, packages/cli/src/commands/repo-maintenance.ts:328 reportFsck) although the command itself completed; the end frame needs the drift counts as data",
+    "no progress events while a datastore is listed"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-maintenance.ts:350",
+      "packages/cli/src/commands/repo-maintenance.ts:362",
+      "private/renet/cmd/renet/repository_fsck.go:97",
+      "private/renet/cmd/renet/repository_fsck.go:116",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/command-kind-session.ts:46"
+    ]
+  }
+}

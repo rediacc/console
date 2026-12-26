@@ -1,0 +1,61 @@
+---
+title: "VS Code u pregledniku"
+description: "Otvorite potpuni VS Code na bilo kojem repozitoriju iz bilo kojeg preglednika, bez lokalne instalacije, i pogledajte kako ga sandbox u jezgri zadržava unutar repozitorija."
+category: "Tutorials"
+tags:
+  - cli
+  - containers
+subcategory: essentials
+order: 7
+language: hr
+sourceHash: "5a63146d9e6ee422"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: VS Code in your browser](/assets/tutorials/tutorial-vscode-browser.cast)
+
+# VS Code u pregledniku
+
+Više volite uređivač nego terminal? Jedna naredba poslužuje potpuni VS Code iz sandboxa vašeg repozitorija, dostupan iz bilo kojeg preglednika: na sustavima Linux, macOS i Windows, čak i na tabletu. Lokalno ne treba ništa instalirati.
+
+## Kako radi
+
+![The editor lives in the sandbox](/img/tutorials/tutorial-vscode-browser/slide-1.svg)
+
+Uređivač se ne izvodi na vašem prijenosnom računalu. Izvodi se **unutar sandboxa repozitorija** na poslužitelju, a vaš preglednik dolazi do njega kroz SSH tunel. Stablo datoteka, ugrađeni terminal i sve što iz njega pokrenete vide točno ono što vidi repozitorij, i ništa drugo.
+
+## 1. korak: spajanje
+
+<TutorialStep number={1} />
+
+Pri prvom spajanju na stroj se instalira poslužitelj uređivača, otvorenog koda (s provjerom kontrolnog zbroja, dijeli se samo za čitanje). Nakon toga ponovna spajanja koriste već pokrenuti poslužitelj.
+
+Njime možete upravljati u svako doba:
+
+```bash
+rdc vscode serve status my-app
+rdc vscode serve stop my-app
+```
+
+## 2. korak: rad u pregledniku
+
+Stvarajte mape i datoteke, uređujte, spremajte. Sve se sprema izravno u repozitorij. Radi i ugrađeni terminal, a za njega vrijedi isti sandbox kao i za `rdc term`.
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## 3. korak: zidovi su stvarni
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+Zabrane dolaze iz jezgre, a ne iz konfiguracije. Sve što se izvodi unutar sandboxa (uređivači, terminali, alati za izgradnju, AI agenti) završava na zidovima repozitorija.
+
+> **Lokalni VS Code?** `rdc vscode connect my-app` (bez `--browser`) otvara isti repozitorij u vašem instaliranom programu VS Code putem Remote-SSH.
+
+---
+
+Dalje: [Fork repozitorija](/hr/docs/tutorial-forking).

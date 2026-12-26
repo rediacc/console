@@ -2,8 +2,10 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { debugLog } from '../../utils/debug.js';
 import { commandExists, getPlatform } from '../utils/platform.js';
-import { decodeSSHKey } from './keyManager.js';
+import { decodeSSHKey } from '../utils/sshKeyText.js';
+import { passCertificateFor } from '../utils/sshPassCertificates.js';
 
 /**
  * Default timeout for SSH agent operations in milliseconds (10 seconds)
@@ -12,7 +14,17 @@ import { decodeSSHKey } from './keyManager.js';
 const SSH_AGENT_TIMEOUT_MS = 10000;
 
 /**
- * SSH agent result containing socket path and agent PID
+ * Why rdc never uses an ssh-agent on win32. The Win32-OpenSSH agent service persists every added key
+ * DPAPI-encrypted under HKCU\Software\OpenSSH\Agent\Keys, and the key survives a service stop, Disabled
+ * and a reboot (measured on a Windows 11 VM), so each team and repo key rdc added would stay in the user's
+ * agent for good; `ssh-agent -s` does not run there either. Win32 passes the key file to ssh with -i and
+ * IdentitiesOnly instead, which every caller supports.
+ */
+const WINDOWS_AGENT_REFUSAL =
+  'rdc does not use the Windows ssh-agent service: it keeps every added key in the registry';
+
+/**
+ * SSH agent result containing socket path and agent PID.
  */
 export interface SSHAgentResult {
   socketPath: string;
@@ -26,14 +38,9 @@ export interface SSHAgentResult {
  * @returns Promise resolving to agent socket path and PID
  * @throws Error if SSH agent cannot be started or times out
  */
-export async function startSSHAgent(timeoutMs = SSH_AGENT_TIMEOUT_MS): Promise<SSHAgentResult> {
-  const platform = getPlatform();
-
-  if (platform === 'windows') {
-    // On Windows, check if ssh-agent is available
-    if (!(await commandExists('ssh-agent'))) {
-      throw new Error('ssh-agent not found. Ensure OpenSSH is installed.');
-    }
+export function startSSHAgent(timeoutMs = SSH_AGENT_TIMEOUT_MS): Promise<SSHAgentResult> {
+  if (getPlatform() === 'windows') {
+    return Promise.reject(new Error(WINDOWS_AGENT_REFUSAL));
   }
 
   return new Promise((resolve, reject) => {
@@ -107,13 +114,20 @@ export async function startSSHAgent(timeoutMs = SSH_AGENT_TIMEOUT_MS): Promise<S
  * @param privateKey - SSH private key content
  * @param socketPath - Path to the SSH agent socket
  * @param timeoutMs - Timeout in milliseconds (default: 10000)
+ * @param certificate - OpenSSH certificate line for the key (a member pass); ssh-add loads it from
+ *   `<key>-cert.pub` and the agent then offers key and certificate. Looked up by the key when omitted.
  * @throws Error if key cannot be added or times out
  */
 export async function addKeyToAgent(
   privateKey: string,
   socketPath: string,
-  timeoutMs = SSH_AGENT_TIMEOUT_MS
+  timeoutMs = SSH_AGENT_TIMEOUT_MS,
+  certificate: string | undefined = passCertificateFor(privateKey)
 ): Promise<void> {
+  if (getPlatform() === 'windows') {
+    throw new Error(WINDOWS_AGENT_REFUSAL);
+  }
+
   // Create a temporary file for the key
   const tempDir = join(tmpdir(), 'rediacc-ssh');
   if (!existsSync(tempDir)) {
@@ -127,10 +141,12 @@ export async function addKeyToAgent(
 
   // ssh-add uses libcrypto's stricter PEM parser, CRLF line endings or a missing trailing newline cause "error in libcrypto" even on keys that `ssh -i` accepts. Normalize before writing.
   const normalizedKey = decodeSSHKey(privateKey);
+  const tempCertPath = `${tempKeyPath}-cert.pub`;
 
   try {
     // Write the key to temp file with proper permissions
     writeFileSync(tempKeyPath, normalizedKey, { mode: 0o600 });
+    if (certificate) writeFileSync(tempCertPath, `${certificate.trim()}\n`, { mode: 0o600 });
 
     await new Promise<void>((resolve, reject) => {
       let timedOut = false;
@@ -179,11 +195,13 @@ export async function addKeyToAgent(
       });
     });
   } finally {
-    // Always clean up the temp key file
-    try {
-      unlinkSync(tempKeyPath);
-    } catch {
-      // Ignore cleanup errors
+    // Always clean up the temp key file and its certificate
+    for (const path of [tempKeyPath, tempCertPath]) {
+      try {
+        unlinkSync(path);
+      } catch {
+        // Ignore cleanup errors (no certificate was written for a plain key)
+      }
     }
   }
 }
@@ -196,7 +214,8 @@ export async function addKeyToAgent(
  */
 export async function stopSSHAgent(agentPid: string, gracePeriodMs = 1000): Promise<void> {
   const pid = Number.parseInt(agentPid, 10);
-  if (Number.isNaN(pid)) {
+  // kill(0, ...) and kill(-n, ...) signal a whole process group, never one agent.
+  if (!Number.isInteger(pid) || pid <= 0) {
     return;
   }
 
@@ -225,5 +244,9 @@ export async function stopSSHAgent(agentPid: string, gracePeriodMs = 1000): Prom
  * @returns True if ssh-agent is available
  */
 export function isSSHAgentAvailable(): Promise<boolean> {
+  if (getPlatform() === 'windows') {
+    debugLog('win32: file-based keys, since the ssh-agent service would persist them');
+    return Promise.resolve(false);
+  }
   return commandExists('ssh-agent');
 }

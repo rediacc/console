@@ -16,7 +16,7 @@
  *     the `else echo 0` turned the miss into 0 bytes, and the reissue asked for
  *     the 1 GB floor as though it had measured it.
  *
- * `rdc subscription refresh --repo <ref>` is the live path: it is the only
+ * `rdc plan refresh --repo <ref>` is the live path: it is the only
  * caller that passes no requestedSizeGb, so it is the only one that reaches the
  * probe. These assertions read the exact commands that reached the machine.
  */
@@ -300,7 +300,7 @@ describe('refreshRepoLicenseIdentity: which datastore the size probe measures', 
   });
 
   it("falls back to the caller's recorded placement when the scan cannot answer", async () => {
-    // Empty scan: no licence installed yet. This is the `rdc subscription refresh --repo` first-issuance shape, and the only thing that knows where the repo lives is the placement the caller recorded.
+    // Empty scan: no licence installed yet. This is the `rdc plan refresh --repo` first-issuance shape, and the only thing that knows where the repo lives is the placement the caller recorded.
     const { sftp, exec } = createSftp([scanEntry({})], { [NAMED_MOUNT]: SEVEN_GIB });
 
     await refreshRepoLicenseIdentity(

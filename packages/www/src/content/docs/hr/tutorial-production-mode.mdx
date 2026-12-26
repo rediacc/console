@@ -1,0 +1,61 @@
+---
+title: "Produkcijski način"
+description: "Pokrenite aplikaciju neovisno o svojem prijenosnom računalu i uz automatsko pokretanje neka radi i nakon ponovnog pokretanja poslužitelja."
+category: "Tutorials"
+tags:
+  - operations
+  - containers
+subcategory: advanced
+order: 13
+language: hr
+sourceHash: "edb6a425befcbef8"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Vodič: produkcijski način](/assets/tutorials/tutorial-production-mode.cast)
+
+# Produkcijski način
+
+Dosad ste aplikaciju pokretali iz samog repozitorija pomoću `renet dev up`, naredbe Rediacc agenta na poslužitelju. To je odlično za razvoj. U produkciji svime upravljate sa svojeg prijenosnog računala pomoću `rdc`. Zatvorite računalo i aplikacija nastavlja raditi.
+
+## Razvoj i produkcija
+
+Razlika je jednostavna:
+
+- `renet dev up` izvodi se **unutar repozitorija**. Morate biti povezani.
+- `rdc repo up` pokreće se **s vašeg prijenosnog računala**. Nakon toga veza nije potrebna.
+
+Tri radnje vode vas od razvoja do produkcije:
+
+![Zaustavljanje, pokretanje, automatsko pokretanje](/img/tutorials/tutorial-production-mode/slide-1.svg)
+
+Ako unutar repozitorija još radi sesija `renet dev up`, najprije je ugasite: pokrenite `rdc vscode connect my-app`, a zatim `renet dev down`. Od tog trenutka svime upravljate sa svojeg prijenosnog računala.
+
+## 1. korak: pokretanje u produkcijskom načinu
+
+<TutorialStep number={1} />
+
+`rdc repo up` poziva istu funkciju `up` kao i `renet dev up`. `Rediaccfile` je isti, samo se drukčije poziva, a aplikacija sada nastavlja raditi i nakon što prekinete vezu.
+
+## 2. korak: uključivanje automatskog pokretanja
+
+<TutorialStep number={2} />
+
+Ako se poslužitelj ponovno pokrene, ovaj se repozitorij automatski vraća.
+
+## 3. korak: popis repozitorija s automatskim pokretanjem
+
+<TutorialStep number={3} />
+
+Brza provjera da je vaša aplikacija na popisu za pokretanje uz sustav.
+
+## 4. korak: zaustavljanje s prijenosnog računala
+
+<TutorialStep number={4} />
+
+Jedna naredba za pokretanje, jedna za zaustavljanje. Sve s vašeg prijenosnog računala.
+
+---
+
+Dalje: [Nadzor](/hr/docs/tutorial-monitoring).

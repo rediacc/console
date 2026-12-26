@@ -7,14 +7,20 @@
  * different config sources without either one growing a mode flag.
  */
 
+import type { AiConfigs } from '@rediacc/shared/ai';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
+import type { ExecutorIdentity, RunSlice } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { PolicyDecision } from '@rediacc/shared/policy';
+import type { AiRecorder } from '../ai/recorder.js';
 import type { Executor } from '../executor/types.js';
+import type { AgentGrantSessions } from './agent-grant-session.js';
 import type { AuthVerifier } from './auth.js';
 import type { EgressReportTarget, EgressUnreachableAnswer } from './egress-report.js';
 import type { AuthorizeArgs } from './policy.js';
+import type { RunIndex } from './run-index.js';
 import type { SessionPrincipal, SessionStore } from './sessions.js';
+import type { UnattendedWindows } from './unattended.js';
 
 /** The audit event the executor ships for every command it runs. */
 export interface ExecutorAuditEvent {
@@ -24,6 +30,8 @@ export interface ExecutorAuditEvent {
   functionName?: string;
   machineName?: string;
   params: Record<string, unknown>;
+  /** The params of the renet call `functionName` names, observed like it; never shipped whole (audit.ts reads the repository identity out of them). */
+  functionParams?: Record<string, unknown>;
   success: boolean;
   exitCode: number;
   durationMs: number;
@@ -32,6 +40,8 @@ export interface ExecutorAuditEvent {
   jobId?: string;
   /** `started` for a ticket handed back before the job ended, else the job's terminal state. */
   outcome?: 'started' | 'succeeded' | 'failed' | 'cancelled';
+  /** The command request's id, shipped so the account Worker joins this event to the console run that caused it. */
+  requestId?: string;
 }
 
 export interface ServeCrypto {
@@ -64,6 +74,17 @@ export interface ServeDeps {
    */
   loadConfig: (principal: SessionPrincipal, configSessionId?: string) => Promise<RdcConfig>;
   /**
+   * The document of one run cut to the slice the client sealed beside it (sliced-config.ts,
+   * PLAN-config-unlock-security E12): opened with the slice's leaf keys only, its writes returned
+   * as write intents. Set by the container tier; a daemon reads its own enrolled config and ignores
+   * a slice.
+   */
+  loadSlicedConfig?: (
+    principal: SessionPrincipal,
+    configSessionId: string,
+    slice: RunSlice
+  ) => Promise<RdcConfig>;
+  /**
    * Record with the account server that the bearer's user granted this session
    * its config key (PLAN-backup-program S7). Called once the CEK grant leg
    * succeeds; a failure undoes the grant. Set by the container tier, whose
@@ -83,7 +104,13 @@ export interface ServeDeps {
   ) => Promise<EgressUnreachableAnswer | undefined>;
   /** Throws PolicyDenied when the principal may not run the command. */
   authorize: (args: AuthorizeArgs) => PolicyDecision;
-  /** Ships one audit event per command. Awaited, so a killed process cannot lose it. */
+  /**
+   * Ships one audit event. Awaited, so a killed process cannot lose it. Throws
+   * AuditUnavailableError (audit.ts) when the event could not be delivered: a
+   * mutating command whose `started` event fails is refused before dispatch
+   * (AUDIT_UNAVAILABLE), and an outcome event that fails is reported in the
+   * result instead.
+   */
   audit?: (event: ExecutorAuditEvent) => Promise<void>;
   /**
    * Whether a command's machine work runs detached. Defaults to the contract's
@@ -92,4 +119,44 @@ export interface ServeDeps {
    * harness whose fake executor does not implement the job spool.
    */
   detach?: (entry: ContractCommand) => boolean;
+  /**
+   * Records every dispatched command in the account server's run index
+   * (run-index.ts). Never fails or delays a command; absent in a harness that does not
+   * want the account round trips.
+   */
+  runIndex?: RunIndex;
+  /**
+   * The agent-grant sessions behind `POST /v1/mcp/call` (agent-grant-session.ts). Set by `rdc serve`
+   * in both modes (commands/serve.ts configLoading), always pinned to the executor's org; without it
+   * the route is not registered.
+   */
+  agentGrants?: AgentGrantSessions;
+  /**
+   * Seals and posts each AI chat message to the account server's conversation store
+   * (services/ai/recorder.ts). The account's approval route does not depend on a stored
+   * conversation (it refuses only one held by another user or deleted), so an unrecorded chat or
+   * a full store still has its held calls approved. Absent in a harness that does not want the
+   * account round trips.
+   */
+  aiRecorder?: AiRecorder;
+  /**
+   * The AI profile sources of a chat, team over shared (container-config.ts
+   * `teamOverSharedAiConfigs`). Absent: the request's own config is the only source, which is the
+   * daemon tier's one enrolled config.
+   */
+  aiConfigs?: (
+    principal: SessionPrincipal,
+    config: RdcConfig,
+    configSessionId?: string
+  ) => Promise<AiConfigs>;
+  /**
+   * The unattended windows this executor runs (unattended.ts, PLAN-ai-security-fixes-mobile Design C1-C4). Set by
+   * `rdc serve`; without it `POST /v1/unattended/window` is not registered.
+   */
+  unattended?: UnattendedWindows;
+  /**
+   * The executor identity whose encryption key `GET /v1/identity/encryption-key` signs (PLAN-config-unlock-security
+   * Design E6). `rdc serve` passes the one its environment provisions; absent, the `dev` identity.
+   */
+  identity?: () => Promise<ExecutorIdentity>;
 }

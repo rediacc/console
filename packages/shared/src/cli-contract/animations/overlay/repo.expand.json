@@ -1,0 +1,76 @@
+{
+  "command": "repo expand",
+  "family": "storage",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.repo-expand.steps.connect.title",
+      "detailKey": "console.animations.cmd.repo-expand.steps.connect.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
+    },
+    {
+      "id": "grow-volume",
+      "titleKey": "console.animations.cmd.repo-expand.steps.grow-volume.title",
+      "detailKey": "console.animations.cmd.repo-expand.steps.grow-volume.detail",
+      "emits": ["repo_expand"],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repository": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "size": {
+      "from": "args",
+      "path": "--size",
+      "required": true
+    },
+    "oldSize": {
+      "from": "machine-state",
+      "path": "size"
+    },
+    "newSize": {
+      "from": "output",
+      "path": "size"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-expand.badge.expanded",
+      "summaryKey": "console.animations.cmd.repo-expand.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-expand.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.cmd.repo-expand.end.cancelled",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "one renet step covers the backing file, loop device, LUKS container and filesystem growth (private/renet/pkg/orchestration/resize_workflows.go:433), so those four phases cannot be drawn separately",
+    "no progress events for the backing-file growth",
+    "timeline.ts labels filesystem_expand but no renet code emits it",
+    "no error_code on a failed step, so the failure frame cannot name a cause"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-extended.ts:146",
+      "private/renet/pkg/orchestration/resize_workflows.go:433",
+      "packages/cli/src/utils/timeline.ts:39",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/command-kind-session.ts:46"
+    ]
+  }
+}

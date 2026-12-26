@@ -9,9 +9,13 @@ import {
   getRsyncPreview,
   type RsyncChanges,
   type RsyncExecutorOptions,
+  rsyncUnusableReason,
 } from '../remote/sync/index.js';
 import { writeStdout } from '../services/core/request-context.js';
 import type { getSSHConnectionDetails } from '../services/machine/ssh-connection.js';
+import { askBeforeLoss } from '../utils/output-target.js';
+import { requirePerson } from '../utils/prompt.js';
+import { askWhileSeen } from '../utils/seen-question.js';
 
 export interface SyncUploadOptions {
   team?: string;
@@ -38,8 +42,12 @@ export interface SyncDownloadOptions {
   mirror?: boolean;
   verify?: boolean;
   confirm?: boolean;
+  /** With --mirror: delete the local extras without a question. */
+  force?: boolean;
   exclude?: string[];
   dryRun?: boolean;
+  /** `repo sync status`: also report the files only the local side holds. */
+  localOnly?: boolean;
   [key: string]: unknown;
 }
 
@@ -174,9 +182,17 @@ async function interactiveConfirmation(changes: RsyncChanges): Promise<boolean> 
   });
 
   const ask = (): Promise<string> =>
-    new Promise((resolveAnswer) => {
-      rl.question(t('prompts.syncConfirm'), resolveAnswer);
-    });
+    askWhileSeen(
+      'stdout',
+      () =>
+        new Promise((resolveAnswer) => {
+          rl.question(t('prompts.syncConfirm'), (answer) => {
+            // Into a pipe nothing echoes the Enter: this ends the line, and a pipe without a reader reports itself here.
+            if (process.stdout.isTTY !== true) writeStdout('\n');
+            resolveAnswer(answer);
+          });
+        })
+    );
 
   let answered = false;
   let proceed = false;
@@ -221,6 +237,8 @@ export async function handleConfirmMode(
   options: { confirm?: boolean; dryRun?: boolean }
 ): Promise<boolean> {
   if (!options.confirm || options.dryRun) return true;
+  // `--confirm` asks for a person's look at the changes, so no `--yes` stands in for it.
+  requirePerson(t('commands.sync.confirmQuestion'));
 
   writeStdout(`${t('commands.sync.previewingChanges')}\n`);
 
@@ -240,10 +258,72 @@ export async function handleConfirmMode(
   return true;
 }
 
-export async function handleDryRun(rsyncOptions: RsyncExecutorOptions): Promise<void> {
+/**
+ * Before `repo sync download --mirror` deletes what only the local side holds: ask with the number, or refuse without a
+ * terminal unless `--force`. A `--confirm` run has shown the deletions and been answered already. An rsync that is
+ * missing or cannot start is left to the transfer, which refuses a mirror by name.
+ */
+export async function assertLocalDeletionsAgreed(
+  rsyncOptions: RsyncExecutorOptions,
+  options: { mirror?: boolean; confirm?: boolean; dryRun?: boolean; force?: boolean },
+  localPath: string
+): Promise<void> {
+  if (!options.mirror || options.dryRun || options.confirm || options.force) return;
+  if ((await rsyncUnusableReason()) !== undefined) return;
+  let count: number;
+  try {
+    count = (await getRsyncPreview(rsyncOptions)).deletedFiles.length;
+  } catch (error) {
+    if (isRsyncNotFoundError(error)) return;
+    throw error;
+  }
+  if (count === 0) return;
+  const about = { count, path: localPath };
+  await askBeforeLoss(
+    t('errors.sync.mirrorDeletesQuestion', about),
+    t('errors.sync.mirrorDeletes', about),
+    options
+  );
+}
+
+const LOCAL_ONLY_SHOWN = 10;
+
+/**
+ * `repo sync status` compares in the download direction, where rsync lists a file only the local side holds solely as a
+ * deletion of a mirror run. The preview runs as a mirror, so those deletions are the local-only files: shown under their own
+ * heading, never as pending changes, and never folded into "in sync".
+ */
+export async function handleDryRun(
+  rsyncOptions: RsyncExecutorOptions,
+  opts: { localOnly?: boolean } = {}
+): Promise<void> {
   writeStdout(`${t('commands.sync.dryRunHeader')}\n`);
   const changes = await getRsyncPreview(rsyncOptions);
-  writeStdout(`${formatChangesSummary(changes)}\n`);
+  if (!opts.localOnly) {
+    writeStdout(`${formatChangesSummary(changes)}\n`);
+    return;
+  }
+  const localOnly = changes.deletedFiles;
+  const remoteChanges: RsyncChanges = { ...changes, deletedFiles: [] };
+  if (localOnly.length === 0) {
+    writeStdout(`${formatChangesSummary(remoteChanges)}\n`);
+    return;
+  }
+  const lines: string[] = [];
+  const hasRemoteChanges =
+    remoteChanges.newFiles.length +
+      remoteChanges.modifiedFiles.length +
+      remoteChanges.newDirs.length >
+    0;
+  if (hasRemoteChanges) lines.push(formatChangesSummary(remoteChanges));
+  lines.push(t('commands.sync.status.localOnly', { count: localOnly.length }));
+  for (const name of localOnly.slice(0, LOCAL_ONLY_SHOWN)) lines.push(`  ${name}`);
+  if (localOnly.length > LOCAL_ONLY_SHOWN) {
+    lines.push(
+      t('commands.sync.status.localOnlyMore', { count: localOnly.length - LOCAL_ONLY_SHOWN })
+    );
+  }
+  writeStdout(`${lines.join('\n')}\n`);
 }
 
 export interface SyncConnectionContext {

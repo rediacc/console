@@ -1,5 +1,5 @@
 /**
- * `subscription status` splits the server's repo license counts by membership in the
+ * `plan status` splits the server's repo license counts by membership in the
  * current config, and `repo delete` tells the server the license is retired.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -56,6 +56,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
 const mockFetch = vi.hoisted(() => vi.fn());
 vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch: mockFetch }));
 
+import { planMachines } from '../../services/account/__tests__/plan-machines-fixture.js';
 import { setOutputFormat } from '../../utils/errors.js';
 import { settleRepoLicense } from '../repo-delete-settle.js';
 import { executeSubscriptionStatus, splitRepoLicensesByConfig } from '../subscription-actions.js';
@@ -67,7 +68,7 @@ const recent = [
   { repositoryGuid: 'd', freshness: 'refresh_recommended' },
 ];
 
-describe('subscription status reconcile view', () => {
+describe('plan status reconcile view', () => {
   beforeEach(() => {
     infos.length = 0;
     reports.length = 0;
@@ -93,7 +94,7 @@ describe('subscription status reconcile view', () => {
     mockReport.mockResolvedValue({
       planCode: 'ENTERPRISE',
       status: 'active',
-      machineSlots: { active: 0, max: 1, machines: [] },
+      machines: planMachines({ counted: 0, covered: 1 }),
       repoLicenseIssuances: { used: 0, limit: 10 },
       repoLicenses: {
         totalTrackedRepos: 4,
@@ -112,7 +113,7 @@ describe('subscription status reconcile view', () => {
     expect(out).toContain('status.licencesHeader');
     expect(out).toContain('status.elsewhereSummary');
     expect(out).not.toContain('remoteRepoLicensesInConfig');
-    expect(out).not.toContain('commands.subscription.status.remoteRepoLicenses:');
+    expect(out).not.toContain('commands.plan.status.remoteRepoLicenses:');
   });
 
   it('emits structured data through outputService.print under -o json, with no info lines', async () => {
@@ -120,7 +121,7 @@ describe('subscription status reconcile view', () => {
       orgName: 'Acme',
       planCode: 'ENTERPRISE',
       status: 'active',
-      machineSlots: { active: 1, max: 2, machines: [{ machineId: 'm1', overLimit: true }] },
+      machines: planMachines({ counted: 3, covered: 2, extra: 1 }),
       repoLicenseIssuances: { used: 0, limit: 10 },
       repoLicenses: {
         totalTrackedRepos: 4,
@@ -146,7 +147,7 @@ describe('subscription status reconcile view', () => {
       organization: 'Acme',
       plan: 'ENTERPRISE',
       status: 'active',
-      overLimitCount: 1,
+      machines: { counted: 3, covered: 2, extra: 1 },
       repoLicenses: { totalTrackedRepos: 1, notInConfigCount: 3, scope: 'config' },
     });
   });
@@ -155,7 +156,7 @@ describe('subscription status reconcile view', () => {
     mockReport.mockResolvedValue({
       planCode: 'ENTERPRISE',
       status: 'active',
-      machineSlots: { active: 0, max: 1, machines: [] },
+      machines: planMachines({ counted: 0, covered: 1 }),
       repoLicenseIssuances: { used: 0, limit: 10 },
       repoLicenses: {
         totalTrackedRepos: 4,
@@ -166,7 +167,7 @@ describe('subscription status reconcile view', () => {
     });
     mockListRepos.mockResolvedValue([]);
     await executeSubscriptionStatus();
-    expect(reports.join('\n')).toContain('commands.subscription.status.remoteRepoLicenses:');
+    expect(reports.join('\n')).toContain('commands.plan.status.remoteRepoLicenses:');
   });
 });
 

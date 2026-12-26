@@ -1,6 +1,6 @@
 ---
 title: "마이그레이션 가이드"
-description: "기존 프로젝트를 암호화된 Rediacc 저장소로 마이그레이션합니다."
+description: "기존 프로젝트를 파일, Docker 서비스, 데이터베이스와 함께 암호화된 Rediacc 리포지터리로 옮깁니다."
 category: "Guides"
 tags:
   - migration
@@ -8,104 +8,94 @@ tags:
 subcategory: data-protection
 order: 11
 language: ko
-sourceHash: "53730ef01c5acb58"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+proofs:
+  - id: import-check-verdicts
+    ref: packages/cli/src/services/import-check/types.ts#Verdict
+    hash: '73d9fb475f19'
+  - id: import-check-judge
+    ref: packages/cli/src/services/import-check/report.ts#judge
+    hash: 'cf48604014d0'
+  - id: import-check-script
+    ref: packages/cli/src/services/import-check/collect-script.ts#COLLECT_SCRIPT
+    hash: 'f40bfa07319e'
+sourceHash: "4501bb7c04b05623"
+sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
 # 마이그레이션 가이드
 
-기존 프로젝트, 파일, Docker 서비스, 데이터베이스를 기존 서버나 로컬 개발 환경에서 암호화된 Rediacc 저장소로 마이그레이션합니다.
+기존 서버나 개발 머신에 있는 프로젝트는 여섯 단계로 암호화된 리포지터리로 옮겨집니다. 리포지터리를 만들고, 파일을 업로드하고, 소유권을 바로잡고, Rediaccfile을 추가하고, compose 파일을 조정하고, 서비스를 시작합니다. 사전 요구 사항은 설치된 [rdc CLI](/ko/docs/installation)와 [머신 설정](/ko/docs/setup)을 거친 머신입니다.
 
-## 사전 요구사항
+리포지터리에는 앱과 그 데이터가 담깁니다. 원본 서버의 운영 체제는 옮기지 않습니다.
 
-- `rdc` CLI 설치됨([설치](/en/docs/installation))
-- 머신 추가 및 프로비저닝 완료([설정](/en/docs/setup))
-- 프로젝트를 위한 충분한 디스크 공간(`rdc machine status`로 확인)
+## 먼저 앱 확인하기
 
-## 1단계: 저장소 생성
+<!-- proof: import-check-verdicts, import-check-judge, import-check-script -->
 
-프로젝트에 맞는 크기의 암호화된 저장소를 생성합니다. Docker 이미지와 컨테이너 데이터를 위한 추가 공간을 할당하십시오.
+`rdc repo import-check`는 앱이 지금 실행되는 곳에서 앱을 확인하고 이전을 준비합니다. 읽기만 합니다. 원본에서 아무것도 바꾸지 않고, 아무것도 설치하지 않으며, 출력하는 단계를 하나도 실행하지 않습니다.
+
+```bash
+rdc machine add old-server --ip 192.0.2.10 --user admin
+rdc repo import-check -m old-server --to server-1
+```
+
+원본은 config의 SSH 키를 받아들이는 Linux 머신입니다. `rdc machine setup`은 필요 없습니다. `-m`이 없으면 명령은 실행 중인 컴퓨터를 확인하고, `--path <dir>`는 소스 트리를 확인합니다.
+
+보고서는 앱마다 한 줄의 판정으로 시작합니다.
+
+| 판정 | 의미 |
+|---------|---------|
+| 준비됨 | 리포지터리가 compose 파일을 그대로 받아들입니다 |
+| 변경 필요 | 나열된 변경을 하면 리포지터리가 받아들입니다 |
+| 먼저 컨테이너화 필요 | 앱이 컨테이너 밖에서 실행되거나 소스에 Dockerfile이 없습니다 |
+| 현재 상태로는 옮길 수 없음 | 앱이 쓰는 설정을 리포지터리가 거부하거나, 앱이 Windows에서만 실행됩니다 |
+| 알 수 없음 | 읽을 수 없는 것이 있었으며, 무엇인지 보고서에 나옵니다 |
+
+준비되었거나 변경이 필요한 앱에는 리포지터리 크기, Rediaccfile 초안, 순서대로 정리한 이전 명령도 제공됩니다. 보고서는 시크릿의 이름을 알려 주지만 값은 절대 보여 주지 않습니다. 끝에는 확인하지 않은 항목이 나옵니다. `-o json`을 쓰면 AI 에이전트가 같은 보고서를 읽습니다.
+
+데이터베이스는 쓰기 중에 파일 단위로 복사하면 안 됩니다. 단계에서는 복사하는 동안 앱을 멈추고 이후에 다시 시작합니다.
+
+Windows 머신은 검사할 수 없습니다. 명령은 그렇게 알리고 대신 체크리스트를 출력합니다. `--path`를 쓰면 소스 트리의 .NET 프로젝트를 읽고 어떤 것이 Linux에서 실행될 수 있는지 알려 줍니다.
+
+## 1. 리포지터리 만들기
+
+프로젝트에 Docker 이미지와 컨테이너 데이터를 더한 크기로 정하세요.
 
 ```bash
 rdc repo create my-project -m server-1 --size 20G
 ```
 
-> **팁:** 필요한 경우 나중에 `rdc repo resize`로 크기를 조정할 수 있지만 저장소를 먼저 마운트 해제해야 합니다. 처음부터 충분한 공간으로 시작하는 것이 더 쉽습니다.
+중지된 리포지터리는 `rdc repo resize`로, 실행 중인 리포지터리는 `rdc repo expand`로 키울 수 있습니다.
 
-## 2단계: 파일 업로드
+## 2. 파일 업로드
 
-`rdc repo sync upload`를 사용하여 프로젝트 파일을 저장소로 전송합니다.
-
-```bash
-# 전송될 내용 미리보기(변경 없음)
-rdc repo sync upload my-project --local ./my-project --dry-run
-
-# 파일 업로드
-rdc repo sync upload my-project --local ./my-project
-```
-
-업로드 전에 저장소가 마운트되어 있어야 합니다. 아직 마운트되지 않은 경우:
+서비스를 시작하지 않고 리포지터리를 마운트하고, 전송을 미리 보고, 업로드합니다.
 
 ```bash
 rdc repo up my-project --no-start
+rdc repo sync upload my-project --local ./my-project --dry-run
+rdc repo sync upload my-project --local ./my-project
 ```
 
-원격이 로컬 디렉토리와 정확히 일치하도록 후속 동기화를 수행하려면:
+로컬 디렉터리와 정확히 일치해야 하는 이후 동기화에는 로컬에 없는 원격 파일을 삭제하는 `--mirror`를 추가합니다. 먼저 `--dry-run`으로 실행하세요. 더 많은 옵션은 [도구](/ko/docs/tools)에 있습니다.
 
-```bash
-rdc repo sync upload my-project --local ./my-project --mirror
-```
+## 3. 파일 소유권 바로잡기
 
-> `--mirror` 플래그는 로컬에 존재하지 않는 원격 파일을 삭제합니다. 확인하려면 먼저 `--dry-run`을 사용하십시오.
-
-## 3단계: 파일 소유권 수정
-
-업로드된 파일은 로컬 사용자의 UID(예: 1000)로 도착합니다. Rediacc는 VS Code, 터미널 세션 및 도구 모두가 일관된 접근을 할 수 있도록 범용 사용자(UID 7111)를 사용합니다. 변환하려면 소유권 명령을 실행하십시오.
+업로드된 파일에는 로컬 사용자의 소유권이 붙습니다. 리포지터리 파일에는 공통 소유자 하나가 있으므로 VS Code, 터미널, 도구가 모두 같은 접근 권한을 갖습니다. 다음 명령이 이를 적용합니다.
 
 ```bash
 rdc repo admin ownership my-project
 ```
 
-### Docker 인식 제외
+Docker 컨테이너가 있으면 명령은 컨테이너의 쓰기 가능한 데이터 디렉터리를 감지해서 건너뜁니다. MariaDB나 Nextcloud 같은 서비스가 자체 사용자로 자기 파일을 소유하기 때문입니다.
 
-Docker 컨테이너가 실행 중이거나 실행된 적이 있는 경우 소유권 명령은 쓰기 가능한 데이터 디렉토리를 자동으로 감지하고 **건너뜁니다**. 이는 다른 UID로 자체 파일을 관리하는 컨테이너가 손상되는 것을 방지합니다(예: MariaDB는 UID 999, Nextcloud는 UID 33 사용).
+- 업로드 후에 실행하세요.
+- 데이터 디렉터리를 제외해야 한다면 첫 `repo up` 뒤에 다시 실행하세요. 컨테이너가 실행되기 전에는 아무것도 제외되지 않으며, 컨테이너는 첫 시작에서 데이터를 다시 만듭니다.
+- `--uid <uid>`는 레거시 파일에 다른 소유자를 선택합니다. 새 리포지터리에는 기본값을 유지하세요.
 
-명령은 수행한 작업을 보고합니다.
+## 4. Rediaccfile 추가
 
-```
-Excluding Docker volume: database/data
-Excluding Docker volume: redis/data
-Ownership set to UID 7111 (245 changed, 4 skipped, 0 errors)
-```
-
-### 실행 시점
-
-- **파일 업로드 후**, 로컬 UID를 7111로 변환하기 위해
-- **컨테이너 시작 후**, Docker 볼륨 디렉토리를 자동 제외하려는 경우. 컨테이너가 아직 시작되지 않은 경우 제외할 볼륨이 없으므로 모든 디렉토리가 chown됩니다(괜찮으며 컨테이너가 첫 번째 시작 시 데이터를 다시 생성합니다).
-
-### 강제 모드
-
-컨테이너 데이터 디렉토리를 포함한 모든 것을 Docker 볼륨 감지 없이 chown하려면:
-
-```bash
-rdc repo admin ownership my-project
-```
-
-> **경고:** 이로 인해 실행 중인 컨테이너가 손상될 수 있습니다. 필요한 경우 먼저 `rdc repo down`으로 중지하십시오.
-
-### 사용자 정의 UID
-
-기본값 7111 이외의 UID를 설정하려면:
-
-```bash
-rdc repo admin ownership my-project --uid 1000
-```
-
-> **주의:** `7111`은 모든 곳에서 사용되는 범용 Rediacc UID입니다(devcontainer 이미지에 내장된 `rediacc` 사용자와 일치합니다). 특정 외부 UID가 소유한 파일과의 레거시 호환성을 위해서만 `--uid`로 재정의하십시오. 이것은 **마이그레이션 대상이 아닙니다**. 새 저장소는 기본값을 유지해야 합니다.
-
-## 4단계: Rediaccfile 설정
-
-프로젝트 루트에 `Rediaccfile`을 생성합니다. 이 Bash 스크립트는 서비스가 시작되고 중지되는 방법을 정의합니다.
+프로젝트 루트의 `Rediaccfile`은 서비스가 시작되고 멈추는 방식을 정의합니다.
 
 ```bash
 #!/bin/bash
@@ -119,191 +109,36 @@ down() {
 }
 ```
 
-두 가지 라이프사이클 함수:
+`docker compose`나 `sudo docker`가 아니라 항상 머신의 Rediacc 에이전트 명령인 `renet compose --`를 사용하세요. 이 래퍼는 리포지터리가 의존하는 호스트 네트워킹, 서비스별 주소, 서비스 검색을 더해 주며, 그냥 `docker compose`는 검증 중에 거부됩니다. `sudo`도 `DOCKER_HOST`를 지워서 컨테이너를 시스템 데몬으로 보냅니다. 수명 주기 세부 사항은 [서비스](/ko/docs/services)에 있습니다.
 
-| 함수 | 목적 | 오류 동작 |
-|----------|---------|----------------|
-| `up()` | 서비스 시작 | 루트 실패는 치명적. 서브디렉토리 실패는 기록되고 계속됨 |
-| `down()` | 서비스 중지 | 최선 시도: 항상 모두 시도 |
+## 5. compose 파일 조정
 
-> **중요:** Rediaccfile에서 `docker compose` 대신 항상 `renet compose --`를 사용하십시오. `renet compose` 래퍼는 renet-proxy에 필요한 호스트 네트워킹, CRIU 체크포인트/복원 기능, IP 할당 및 서비스 검색을 강제합니다. `docker compose`를 직접 사용하면 이러한 모든 것이 우회되며 검증 중에 거부됩니다.
->
-> `sudo docker`도 절대 사용하지 마십시오. `sudo`는 `DOCKER_HOST`를 포함한 환경 변수를 재설정하여 컨테이너가 저장소의 격리된 데몬 대신 시스템 Docker 데몬에 생성됩니다. Rediaccfile 함수는 이미 충분한 권한으로 실행됩니다.
+`ports:` 매핑과 `network_mode`를 제거하고 이름으로 서비스를 연결하세요. 자세한 내용과 전후 예시는 [Compose 파일 마이그레이션](/ko/docs/migration-compose)에 있습니다.
 
-Rediaccfile, 다중 서비스 레이아웃 및 실행 순서에 대한 자세한 내용은 [서비스](/en/docs/services)를 참조하십시오.
-
-## 5단계: 서비스 네트워킹 구성
-
-Rediacc는 저장소당 격리된 Docker 데몬을 실행합니다. 서비스는 `network_mode: host`를 사용하고 고유한 루프백 IP에 바인딩하므로 저장소 간 충돌 없이 표준 포트를 사용할 수 있습니다.
-
-### docker-compose.yml 수정
-
-**이전(기존):**
-
-```yaml
-services:
-  postgres:
-    image: postgres:16
-    ports:
-      - "5432:5432"
-    volumes:
-      - ./data/postgres:/var/lib/postgresql/data
-    environment:
-      POSTGRES_PASSWORD: secret
-
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-
-  app:
-    image: my-app:latest
-    ports:
-      - "8080:8080"
-    environment:
-      DATABASE_URL: postgresql://postgres:secret@postgres:5432/mydb
-      REDIS_URL: redis://redis:6379
-```
-
-**이후(Rediacc):**
-
-```yaml
-services:
-  postgres:
-    image: postgres:16
-    volumes:
-      - ./data/postgres:/var/lib/postgresql/data
-    environment:
-      POSTGRES_PASSWORD: secret
-
-  redis:
-    image: redis:7-alpine
-
-  app:
-    image: my-app:latest
-    environment:
-      DATABASE_URL: postgresql://postgres:secret@postgres:5432/mydb
-      REDIS_URL: redis://redis:6379
-      LISTEN_ADDR: 0.0.0.0:8080
-```
-
-주요 변경사항:
-
-1. **`ports:` 매핑 제거** - `renet compose`는 호스트 네트워킹을 사용하고 포트 매핑을 자동으로 제거합니다
-2. **`network_mode: host` 제거** - `renet compose`가 이를 추가합니다
-3. **재시작 정책은 유지해도 됩니다** - renet이 CRIU 호환성을 위해 자동으로 제거하고 라우터 감시자가 중지된 컨테이너를 자동 복구합니다
-4. **서비스 간 연결에 서비스 이름 사용**(예: `postgres`, `redis`) - renet이 모든 서비스 이름을 해석 가능한 호스트명으로 주입합니다. 데이터베이스나 구성 파일에 저장되는 연결 문자열에 원시 IP를 포함하지 마십시오. 포크 격리를 유지하기 위해 서비스 이름을 사용하십시오
-5. **바인딩은 자동입니다** - 커널이 `bind()`를 올바른 루프백 IP로 재작성합니다. 서비스는 `0.0.0.0` 또는 `localhost`를 사용할 수 있습니다
-
-`{SERVICE}_IP` 변수는 여전히 사용 가능하지만 명시적 바인딩은 더 이상 필요하지 않습니다. 바인딩은 자동으로 처리됩니다. 명명 규칙: 대문자, 하이픈을 밑줄로 교체, `_IP` 접미사 추가. 예를 들어 `listmonk-app`은 `LISTMONK_APP_IP`가 됩니다.
-
-IP 할당 및 `.rediacc.json`에 대한 자세한 내용은 [서비스 네트워킹](/en/docs/services#service-networking-rediaccjson)을 참조하십시오.
-
-## 6단계: 서비스 시작
-
-저장소를 마운트하고(아직 마운트되지 않은 경우) 모든 서비스를 시작합니다.
+## 6. 서비스 시작
 
 ```bash
 rdc repo up my-project
-```
-
-이 명령은 다음을 수행합니다.
-1. 암호화된 저장소 마운트
-2. 격리된 Docker 데몬 시작
-3. 서비스 IP 할당이 포함된 `.rediacc.json` 자동 생성
-4. 모든 Rediaccfile에서 `up()` 실행
-
-컨테이너가 실행 중인지 확인합니다.
-
-```bash
 rdc machine status server-1 --containers
 ```
 
-## 7단계: 자동 시작 활성화(선택사항)
+`repo up`은 리포지터리를 마운트하고, Docker 데몬을 시작하고, Rediaccfile의 `up()`을 실행합니다. 서버를 재부팅한 뒤 서비스를 자동으로 시작하려면 `rdc repo admin autostart enable my-project`를 실행하세요. 서버에 키가 저장되므로 root 권한이 있는 누구나 리포지터리를 마운트할 수 있습니다. [부팅 시 자동 시작](/ko/docs/services-autostart)를 참고하세요.
 
-기본적으로 저장소는 서버 재부팅 후 수동으로 마운트하고 시작해야 합니다. 서비스가 자동으로 시작되도록 자동 시작을 활성화하십시오.
+## 데이터베이스와 의존성
 
-```bash
-rdc repo admin autostart enable my-project
-```
-
-저장소 패스프레이즈를 입력하라는 메시지가 표시됩니다.
-
-> **보안 참고:** 자동 시작은 서버에 LUKS 키파일을 저장합니다. 루트 접근 권한이 있는 사람은 패스프레이즈 없이 저장소를 마운트할 수 있습니다. 자세한 내용은 [자동 시작](/en/docs/services#autostart-on-boot)을 참조하십시오.
-
-## 일반적인 마이그레이션 시나리오
-
-### WordPress / 데이터베이스가 있는 PHP
-
-```
-my-wordpress/
-├── Rediaccfile
-├── docker-compose.yml
-├── app/                    # WordPress 파일(실행 중 UID 33)
-├── database/data/          # MariaDB 데이터(실행 중 UID 999)
-└── wp-content/uploads/     # 사용자 업로드
-```
-
-1. 프로젝트 파일 업로드
-2. 서비스를 먼저 시작(`rdc repo up`)하여 컨테이너가 데이터 디렉토리를 생성하도록 함
-3. 소유권 수정 실행. MariaDB 및 앱 데이터 디렉토리는 자동 제외됨
-
-### Redis가 있는 Node.js / Python
-
-```
-my-api/
-├── Rediaccfile
-├── docker-compose.yml
-├── src/                    # 애플리케이션 소스
-├── node_modules/           # 의존성
-└── redis-data/             # Redis 지속성(실행 중 UID 999)
-```
-
-1. 프로젝트 업로드(`node_modules` 제외하고 `up()`에서 가져오는 것 고려)
-2. 컨테이너가 시작된 후 소유권 수정 실행
-
-### 사용자 정의 Docker 프로젝트
-
-Docker 서비스가 있는 모든 프로젝트의 경우:
-
-1. 프로젝트 파일 업로드
-2. `docker-compose.yml` 수정(5단계 참조)
-3. 라이프사이클 함수가 있는 `Rediaccfile` 생성
-4. 소유권 수정 실행
-5. 서비스 시작
+MariaDB가 있는 WordPress나 Redis가 있는 API처럼 데이터베이스가 있는 프로젝트는, 파일을 업로드하고, 컨테이너가 데이터 디렉터리를 만들도록 `repo up`을 실행한 뒤, 소유권 수정을 실행하세요. 이미 데이터가 있는 데이터베이스는 파일을 복사하기 전에 원본에서 중지하거나, 데이터베이스 자체의 덤프 도구로 옮깁니다. 업로드할 때 `node_modules`는 건너뛰고 `up()`에서 의존성을 설치하세요.
 
 ## 문제 해결
 
-### 업로드 후 권한 거부됨
+| 증상 | 해결 |
+|---------|-----|
+| 업로드 후 Permission denied | `rdc repo admin ownership my-project`를 실행하세요 |
+| 소유권 수정 후 컨테이너가 동작하지 않음 | `rdc repo down`으로 멈추고, 그 컨테이너의 데이터 디렉터리를 삭제하고, `rdc repo up`을 실행하세요. 컨테이너가 다시 만듭니다 |
+| 컨테이너가 시작되지 않음 | `rdc repo logs my-project -c <container>`를 읽고 서비스가 `renet compose`로 시작되었는지 확인하세요 |
 
-파일에 아직 로컬 UID가 있습니다. 소유권 명령을 실행하십시오.
+## 관련 문서
 
-```bash
-rdc repo admin ownership my-project
-```
-
-### 컨테이너가 시작되지 않음
-
-서비스가 실행 중인지 확인하고 로그를 검토하십시오.
-
-```bash
-# 할당된 IP 확인
-rdc term connect my-project -c "cat .rediacc.json"
-
-# 컨테이너 로그 확인
-rdc term connect my-project -c "docker logs <container-name>"
-```
-
-### 저장소 간 포트 충돌
-
-각 저장소는 고유한 루프백 IP를 갖으며 커널이 자동으로 `bind()` 호출을 올바른 IP로 재작성합니다. 저장소 간 포트 충돌은 발생하지 않습니다. 예상치 못한 동작이 발생하면 서비스가 `renet compose`를 통해(`docker compose`가 아닌) 시작되었는지 확인하십시오. 다른 서비스에 **연결**할 때는 원시 IP 대신 서비스 이름(예: `postgres`)을 사용하십시오. 서비스 이름은 모든 포크에서 올바르게 해석됩니다.
-
-### 소유권 수정이 컨테이너를 손상시킴
-
-`rdc repo admin ownership`을 실행했는데 컨테이너가 작동을 중지한 경우 컨테이너의 데이터 파일이 chown되었습니다. 컨테이너를 중지하고 데이터 디렉토리를 삭제한 후 재시작하십시오. 컨테이너가 다시 생성합니다.
-
-```bash
-rdc repo down my-project
-# 컨테이너의 데이터 디렉토리 삭제(예: database/data)
-rdc repo up my-project
-```
+- [Compose 파일 마이그레이션](/ko/docs/migration-compose)
+- [서비스](/ko/docs/services)
+- [Rediacc의 규칙](/ko/docs/rules-of-rediacc)
+- [백업 및 복원](/ko/docs/backup-restore)

@@ -21,10 +21,10 @@ import type { BwsRow, BwsWriteRequest } from './types.js';
 const BWS_TIMEOUT_MS = 120_000;
 const WRITER_REL = join('private', 'account', 'scripts', 'rotation', 'bws-write.ts');
 
-/** BWS_ACCESS_TOKEN, else the token file every repo tool reads (`<config dir>/bws-access-token`). */
+/** BWS_ACCESS_TOKEN, else the `release` account's token file every repo tool reads (`<config dir>/bws-release-token`). */
 function bwsEnv(): NodeJS.ProcessEnv {
   if (process.env.BWS_ACCESS_TOKEN) return process.env;
-  const file = process.env.BWS_ACCESS_TOKEN_FILE ?? join(getConfigDir(), 'bws-access-token');
+  const file = process.env.BWS_RELEASE_TOKEN_FILE ?? join(getConfigDir(), 'bws-release-token');
   try {
     const token = readFileSync(file, 'utf-8').trim();
     if (token) return { ...process.env, BWS_ACCESS_TOKEN: token };

@@ -8,9 +8,11 @@ const { mockEnsureRecord, mockSearchRecordsBySuffix, mockDeleteRecord } = vi.hoi
   mockDeleteRecord: vi.fn().mockResolvedValue(undefined),
 }));
 
-vi.mock('../provision/cloudflare-dns.js', () => ({
+vi.mock('../provision/cloudflare-dns.js', async (actual) => ({
+  ...(await actual<typeof import('../provision/cloudflare-dns.js')>()),
   CloudflareDnsClient: class MockCloudflareDnsClient {
     ensureRecord = mockEnsureRecord;
+    mayReadZoneOf = () => Promise.resolve(true);
     searchRecordsBySuffix = mockSearchRecordsBySuffix;
     deleteRecord = mockDeleteRecord;
   },

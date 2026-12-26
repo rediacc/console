@@ -22,6 +22,7 @@ import type { Placement, RdcConfig, RdcState, RepoFamily } from '@rediacc/shared
 import type { ListResult } from '@rediacc/shared/renet-contract/data/list-types.generated';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import { configService } from './config-resources.js';
+import { storedGrandTag } from './grand-tag.js';
 import { updateSyncedConfig } from './synced-write.js';
 
 /** One repository as observed on a machine, keyed by its on-disk GUID. */
@@ -161,7 +162,7 @@ function classifyFamilyPlacement(
   family: RepoFamily,
   observed: Map<string, ObservedRepo[]>
 ): Classified {
-  const grandGuid = family.tags[family.grand].repositoryGuid;
+  const grandGuid = family.tags[storedGrandTag(name, family)].repositoryGuid;
   const machines = [...new Set((observed.get(grandGuid) ?? []).map((s) => s.machine))];
 
   if (family.placement) {

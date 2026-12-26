@@ -1,5 +1,5 @@
 /**
- * `subscription refresh -m <machine>` without a login, split out of subscription-actions.ts to stay within max-lines.
+ * `plan refresh -m <machine>` without a login, split out of subscription-actions.ts to stay within max-lines.
  */
 
 import { t } from '../i18n/index.js';
@@ -10,33 +10,31 @@ import { withSpinner } from '../utils/spinner.js';
 import type { SubscriptionCommandContext } from './subscription-actions.js';
 
 /**
- * `subscription refresh -m <machine>` with no login: renet renews each installed blob that is due, the blob itself being the credential (the same renewal `renewWithoutToken` runs for an expired licence). One line per repo. A blob the server will not renew without an account (a paid licence) is reported as needing login, and a run that renewed nothing for that reason still fails with the login message.
+ * `plan refresh -m <machine>` with no login: renet renews each installed blob that is due, the blob itself being the credential (the same renewal `renewWithoutToken` runs for an expired licence). One line per repo. A blob the server will not renew without an account (a paid licence) is reported as needing login, and a run that renewed nothing for that reason still fails with the login message.
  */
 export async function executeTokenFreeMachineRefresh(
   context: SubscriptionCommandContext
 ): Promise<void> {
   const { results } = await withSpinner(
-    t('commands.subscription.refresh.noLogin.renewing'),
+    t('commands.plan.refresh.noLogin.renewing'),
     () =>
       renewInstalledLicenses(context.machine, context.sshPrivateKey, {
         remoteRenetPath: context.remoteRenetPath,
       }),
-    t('commands.subscription.refresh.noLogin.renewed')
+    t('commands.plan.refresh.noLogin.renewed')
   );
   if (results.length === 0) {
-    outputService.info(t('commands.subscription.refresh.noLogin.none'));
+    outputService.info(t('commands.plan.refresh.noLogin.none'));
     return;
   }
   const tally = { handled: 0, needsLogin: 0, failed: 0 };
   for (const r of results) reportTokenFreeRenewal(r, tally);
   // Not beside a failure: the failed error says a login does not change it, and the refused repos' own lines already name the login.
   if (tally.needsLogin > 0 && tally.failed === 0) {
-    outputService.info(t('commands.subscription.refresh.noLogin.paidNote'));
+    outputService.info(t('commands.plan.refresh.noLogin.paidNote'));
   }
   if (tally.failed > 0) {
-    throw new ValidationError(
-      t('commands.subscription.refresh.noLogin.failed', { count: tally.failed })
-    );
+    throw new ValidationError(t('commands.plan.refresh.noLogin.failed', { count: tally.failed }));
   }
   if (tally.handled === 0) throw new ValidationError(t('errors.subscription.notLoggedIn'));
 }
@@ -50,21 +48,19 @@ function reportTokenFreeRenewal(
   const detail = [r.code, r.message].filter(Boolean).join(': ') || r.outcome;
   if (r.outcome === 'renewed') {
     tally.handled++;
-    outputService.info(t('commands.subscription.refresh.noLogin.repoRenewed', { repositoryGuid }));
+    outputService.info(t('commands.plan.refresh.noLogin.repoRenewed', { repositoryGuid }));
   } else if (r.outcome === 'skipped_fresh') {
     tally.handled++;
-    outputService.info(t('commands.subscription.refresh.noLogin.repoNotDue', { repositoryGuid }));
+    outputService.info(t('commands.plan.refresh.noLogin.repoNotDue', { repositoryGuid }));
   } else if (r.outcome === 'refused') {
     // The server answered 4xx for the blob alone: a licence that needs an account.
     tally.needsLogin++;
     outputService.warn(
-      t('commands.subscription.refresh.noLogin.repoNeedsLogin', { repositoryGuid, detail })
+      t('commands.plan.refresh.noLogin.repoNeedsLogin', { repositoryGuid, detail })
     );
   } else {
     // A transport or server failure, or a blob renet cannot renew: a login would not change it.
     tally.failed++;
-    outputService.warn(
-      t('commands.subscription.refresh.noLogin.repoFailed', { repositoryGuid, detail })
-    );
+    outputService.warn(t('commands.plan.refresh.noLogin.repoFailed', { repositoryGuid, detail }));
   }
 }

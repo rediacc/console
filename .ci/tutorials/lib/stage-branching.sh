@@ -94,9 +94,13 @@ rdc repo up app:work
 # outer filesystem). Double sync settles ext4 -> loop -> btrfs propagation.
 rdc term connect app:work -c 'echo v1 > version.txt && sync && sync'
 rdc repo commit app:work --message 'v1 baseline'
+# The v1 commit's GUID, the base of the diff below. `repo log` walks from the
+# tip, so right after the commit its first entry is the commit just made.
+V1_COMMIT="$(rdc repo log app:work -o json | jq -r '.entries[0].guid')"
 rdc repo branch app:work --branch stable
 rdc term connect app:work -c 'echo v2 > version.txt && sync && sync'
 rdc repo commit app:work --message 'v2 risky change'
+rdc repo diff app:work --base "$V1_COMMIT"
 rdc repo checkout stable --from app:work --tag rollback
 rdc repo up app:rollback
 prewarm_vscode app:rollback

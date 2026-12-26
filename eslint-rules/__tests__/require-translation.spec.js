@@ -33,6 +33,18 @@ export default async ({ sourceRuleTester, runCases }) => {
         },
         // Any other function taking a colon string is not a translation call either.
         { code: withT("return log('scope:detail');"), filename: FILE, options: OPTIONS },
+        // A counted call resolves through the plural forms: `configMergeDescription` exists only as `_one` and `_other`.
+        {
+          code: importedT("t('console:configMergeDescription', { count: 2, version: 3 });"),
+          filename: FILE,
+          options: OPTIONS,
+        },
+        // A key stored flat with its dots resolves, as i18next's ignoreJSONStructure does (`animations.cowClone.fork` is one literal key of console.json).
+        {
+          code: importedT("t('console:animations.cowClone.fork');"),
+          filename: FILE,
+          options: OPTIONS,
+        },
         // An imported `t` with a real namespaced key.
         {
           code: importedT("t('admin:contact.allStatusesOption');"),
@@ -41,6 +53,26 @@ export default async ({ sourceRuleTester, runCases }) => {
         },
       ],
       invalid: [
+        // CONTROL: a flat-key lookalike that is not stored is still reported.
+        {
+          code: importedT("t('console:animations.cowClone.noSuchKey');"),
+          filename: FILE,
+          options: OPTIONS,
+          errors: [{ messageId: 'missingKey' }],
+        },
+        // CONTROL: without a `count` the plural-only key is not found, and a counted key with no plural form is still reported.
+        {
+          code: importedT("t('console:configMergeDescription');"),
+          filename: FILE,
+          options: OPTIONS,
+          errors: [{ messageId: 'missingKey' }],
+        },
+        {
+          code: importedT("t('console:noSuchPluralKey', { count: 2 });"),
+          filename: FILE,
+          options: OPTIONS,
+          errors: [{ messageId: 'missingKey' }],
+        },
         // CONTROL: a missing key through the bound `t` is still reported.
         {
           code: withT("return t('contact.noSuchKeyForTheSpec');"),

@@ -26,9 +26,7 @@ function stubBrowser(response: { ok: boolean; body?: unknown }) {
     location: { origin: 'https://site.test' },
     plausible,
     __pa_get_utm: () => ({ utm_source: 'news' }),
-  });
-  vi.stubGlobal('sessionStorage', {
-    getItem: (key: string) => (key === '__pa_last_solution' ? 'backup' : null),
+    __pa_get_last_solution: () => 'backup',
   });
   return fetchMock;
 }

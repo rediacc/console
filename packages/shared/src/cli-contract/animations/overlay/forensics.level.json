@@ -1,0 +1,93 @@
+{
+  "command": "forensics level",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "load-config",
+      "titleKey": "console.animations.cmd.forensics-level.steps.load-config.title",
+      "detailKey": "console.animations.cmd.forensics-level.steps.load-config.detail",
+      "emits": ["config"],
+      "internal": []
+    },
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.forensics-level.steps.connect.title",
+      "detailKey": "console.animations.cmd.forensics-level.steps.connect.detail",
+      "emits": ["ssh_connect"],
+      "internal": []
+    },
+    {
+      "id": "provision-renet",
+      "titleKey": "console.animations.cmd.forensics-level.steps.provision-renet.title",
+      "detailKey": "console.animations.cmd.forensics-level.steps.provision-renet.detail",
+      "emits": ["renet_provision"],
+      "internal": []
+    },
+    {
+      "id": "verify-machine",
+      "titleKey": "console.animations.cmd.forensics-level.steps.verify-machine.title",
+      "detailKey": "console.animations.cmd.forensics-level.steps.verify-machine.detail",
+      "emits": ["machine_verify"],
+      "internal": []
+    },
+    {
+      "id": "set-level",
+      "titleKey": "console.animations.cmd.forensics-level.steps.set-level.title",
+      "detailKey": "console.animations.cmd.forensics-level.steps.set-level.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "ref": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "level": {
+      "from": "args",
+      "path": "level",
+      "required": true
+    },
+    "machine": {
+      "from": "config",
+      "path": "repositories.machine",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.forensics-level.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.forensics-level.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "The apply step has no emitter: renet forensics level (private/renet/cmd/renet/netaudit.go:295) writes forensics/<guid>.json under the machine's rediacc etc directory and prints one line, with no step_start or step_done.",
+    "The job plan passed to executeRepoFunction has steps: [], so no job step names exist.",
+    "The collector caps the level by plan entitlement later; the command cannot report the effective level."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/forensics.ts:157",
+      "packages/cli/src/commands/forensics.ts:161",
+      "packages/cli/src/utils/timeline.ts:9",
+      "packages/cli/src/utils/timeline.ts:10",
+      "packages/cli/src/utils/timeline.ts:11",
+      "packages/cli/src/utils/timeline.ts:12",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:65",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "private/renet/pkg/functions/commands/forensics.go:54",
+      "private/renet/cmd/renet/netaudit.go:316"
+    ]
+  }
+}

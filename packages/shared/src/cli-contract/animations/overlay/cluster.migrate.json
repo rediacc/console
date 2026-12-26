@@ -1,0 +1,104 @@
+{
+  "command": "cluster migrate",
+  "family": "transfer",
+  "status": "implemented",
+  "preview": "cross-machine",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "adopt-record",
+      "titleKey": "console.animations.cmd.cluster-migrate.steps.adopt-record.title",
+      "detailKey": "console.animations.cmd.cluster-migrate.steps.adopt-record.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "stop-source",
+      "titleKey": "console.animations.cmd.cluster-migrate.steps.stop-source.title",
+      "detailKey": "console.animations.cmd.cluster-migrate.steps.stop-source.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "fence-attach",
+      "titleKey": "console.animations.cmd.cluster-migrate.steps.fence-attach.title",
+      "detailKey": "console.animations.cmd.cluster-migrate.steps.fence-attach.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "rewrite-identity",
+      "titleKey": "console.animations.cmd.cluster-migrate.steps.rewrite-identity.title",
+      "detailKey": "console.animations.cmd.cluster-migrate.steps.rewrite-identity.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "health-gate",
+      "titleKey": "console.animations.cmd.cluster-migrate.steps.health-gate.title",
+      "detailKey": "console.animations.cmd.cluster-migrate.steps.health-gate.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "forget-source",
+      "titleKey": "console.animations.cmd.cluster-migrate.steps.forget-source.title",
+      "detailKey": "console.animations.cmd.cluster-migrate.steps.forget-source.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "cluster": {
+      "from": "args",
+      "path": "cluster",
+      "required": true
+    },
+    "destMachine": {
+      "from": "args",
+      "path": "to",
+      "required": true
+    },
+    "crossSite": {
+      "from": "machine-state",
+      "path": "ceph fsid of dest vs source pools"
+    },
+    "downtimeMs": {
+      "from": "output",
+      "path": "cutover downtime"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.cluster-migrate.end.succeeded",
+      "next": "cluster status {cluster}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.cluster-migrate.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events: the verb is a client-side chain of renet jobs, and no renet cluster function (kube.go, ceph.go, datastore.go) uses the StepTimer.",
+    "Two arms (in-Ceph fenced remap, cross-site copy in cluster-migrate-cross-site.ts); this overlay maps the in-Ceph arm only.",
+    "Cutover downtime is computed client-side (cluster-fork.ts:588) and printed in prose, not emitted as an event.",
+    "An attach failure rolls back to the source, reported only through a thrown message (describeMigrateAttachFailure); no structured rollback state.",
+    "No error_code in the failure; the CLI throws a plain Error naming the failed function and machine (cluster-job.ts:103)."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/cluster/cluster-fork.ts:512",
+      "packages/cli/src/services/cluster/cluster-fork.ts:575",
+      "packages/cli/src/services/cluster/cluster-fork.ts:589",
+      "packages/cli/src/services/cluster/cluster-fork.ts:596",
+      "packages/cli/src/services/cluster/cluster-fork.ts:606",
+      "packages/cli/src/services/cluster/cluster-fork.ts:635",
+      "packages/cli/src/services/cluster/cluster-fork.ts:650",
+      "packages/cli/src/services/cluster/cluster-fork.ts:661",
+      "packages/cli/src/services/cluster/cluster-fork.ts:679",
+      "packages/cli/src/services/cluster/cluster-job.ts:103"
+    ]
+  }
+}

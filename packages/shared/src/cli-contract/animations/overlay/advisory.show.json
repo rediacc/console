@@ -1,0 +1,49 @@
+{
+  "command": "advisory show",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "load-advisories",
+      "titleKey": "console.animations.cmd.advisory-show.steps.load-advisories.title",
+      "detailKey": "console.animations.cmd.advisory-show.steps.load-advisories.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "advisoryId": {
+      "from": "args",
+      "path": "advisory-id",
+      "required": true
+    },
+    "advisory": {
+      "from": "output",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.advisory-show.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.advisory-show.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events: feed fetch, signature verification and lookup are one in-process call.",
+    "An unknown id fails inside pickAdvisory with no error_code the animation can key on."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/advisory.ts:81",
+      "packages/cli/src/commands/advisory.ts:84",
+      "packages/cli/src/services/advisory/source.ts:130"
+    ]
+  }
+}

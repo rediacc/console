@@ -1,6 +1,6 @@
 ---
 title: Zeitreisen-Wiederherstellung
-description: "Stellen Sie vor Wochen gelöschte Daten mithilfe von btrfs-Snapshots wieder her, auch wenn Ihre normalen Sicherungen diese Zeit bereits überschritten haben."
+description: "Stellen Sie vor Wochen gelöschte Daten aus Repository-Snapshots wieder her, auch wenn normale Sicherungen diese Zeit bereits überschritten haben."
 category: Use Cases
 tags:
   - backup
@@ -8,13 +8,13 @@ tags:
 subcategory: resilience
 order: 2
 language: de
-sourceHash: "2fce69fb1631f640"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "e627d20115d988d3"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 > **Wenn andere Daten für immer verlieren, können Sie in die Vergangenheit reisen.**
 
-**Hinweis:** Dies ist ein **Anwendungsbeispiel**, das zeigt, wie Rediacc mit dieser Art von Problem umgeht. Wir sind ein Startup. Das sind realistische Szenarien, für die das Produkt entwickelt wurde, keine Kundenfallstudien, die wir bereits abgeliefert haben.
+**Hinweis:** Dies ist ein **Anwendungsbeispiel**, das zeigt, wie Rediacc mit dieser Art von Problem umgeht. Rediacc ist ein Startup. Das sind realistische Szenarien, für die das Produkt entwickelt wurde, keine abgeschlossenen Fallstudien.
 
 **Krisenszenario:** Ein neuer Mitarbeiter hat vor drei Wochen **versehentlich** kritische Zeilen aus Ihrer Live-Datenbank gelöscht. Ihr Backup-System bewahrt nur 2 Wochen an Verlauf. Mit einem normalen Setup sind diese Daten verloren.
 
@@ -26,19 +26,19 @@ Mehmet ist für die Datenbank einer großen E-Commerce-Plattform zuständig. Ein
 * Vollständige Backups werden einmal pro Woche erstellt
 * **Inkrementelle Backups** werden täglich aufgezeichnet
 
-**Das Dilemma:** Die Löschung erfolgte **vor dem Datum der Vollsicherungen**, sodass die verlorenen Daten in keiner Backup-Datei enthalten sind. Tägliche Backups zeichnen **nur die neuesten Daten auf**, sodass **gelöschte Elemente nicht wiederhergestellt werden können**.
+**Das Dilemma:** Die Löschung erfolgte **vor dem ältesten noch aufbewahrten Backup**, sodass die verlorenen Daten in keiner Backup-Datei enthalten sind. Die täglichen Backups enthalten **nur die Änderungen der letzten 2 Wochen**, sodass **die gelöschten Zeilen nicht wiederhergestellt werden können**.
 
 ## Krisenauswirkungen
 
 Aufgrund verlorener Daten:
-* Kunden können **Rückerstattungsanträge nicht bearbeiten**
+* Das Unternehmen **kann die Rückerstattungsanträge** seiner Kunden **nicht bearbeiten**
 * Im Zahlungssystem treten Inkonsistenzen auf
 * Beschwerden verbreiten sich schnell in den sozialen Medien
 
 **Ergebnisse:**
 * Das Kundensupport-Team steht unter **starkem Druck**
 * Der Ruf des Unternehmens wird **schnell geschädigt**
-* Manuelle Datenwiederherstellungsbemühungen erzielen **nur 15 % Erfolg**
+* Die manuelle Datenrettung bringt **nur einen Teil der Daten** zurück
 
 **Zusätzliche Herausforderung:**
 * Um die Speicherkosten zu senken, behält das Unternehmen **nur die Backups der letzten 2 Wochen**
@@ -51,18 +51,19 @@ Hier ist das Zeitmaschinen-Setup, das Mehmet mit Rediacc aufbaut:
 ![Time Travel Recovery](/img/time-travel-recovery.svg)
 
 ### 1. **Schnappschüsse**
-* Rediacc erstellt automatisch stündlich Snapshots des Systems
+* Eine Backup-Strategie erstellt stündlich einen Snapshot des Repositorys, und eine Aufbewahrungsrichtlinie behält die Snapshots länger als 3 Wochen
 * Diese Schnappschüsse decken auch die Momente unmittelbar vor dem Löschen der Daten ab
 
 ### 2. **Reise in die Vergangenheit**
-* Mehmet wählt das Datum und die Uhrzeit des Löschvorgangs in der Rediacc-Schnittstelle aus
-* Stellt in 1 Minute einen Snapshot des Systems von vor 3 Wochen auf einer neuen Instanz wieder her
+* Mehmet wählt mit `rdc backup restore --at` einen Zeitpunkt kurz vor dem Löschen
+* Der 3 Wochen alte Snapshot wird unter einem neuen Namen neben der Live-Datenbank wiederhergestellt. Wie lange das dauert, hängt von seiner Größe ab
 
 ### 3. **Vollständige Wiederherstellung**
-* Verlorene Daten werden vollständig und konsistent wiederhergestellt
+* Die wiederhergestellte Kopie enthält die gelöschten Zeilen noch. Mehmet kopiert sie zurück in die Live-Datenbank
+* Eine Wiederherstellung bringt die in Rediacc gespeicherten Secrets nicht zurück. Mehmet setzt die für die Kopie nötigen neu mit `rdc repo secret set`
 
 ## Ergebnis
 
-* Der Ruf des Unternehmens wurde **innerhalb von 24 Stunden** wiederhergestellt
-* Finanzieller Verlust wurde um **95 %** verhindert
-* Rediacc hat bewiesen, dass häufige Backups erstellt werden können, **ohne die Speicherkosten zu erhöhen**
+* Die gelöschten Zeilen sind **zurück in der Live-Datenbank**
+* Die Live-Datenbank **lief während der Wiederherstellung weiter**
+* Jeder stündliche Snapshot speicherte **nur die geänderten Daten**

@@ -30,12 +30,16 @@ import { serve } from '@hono/node-server';
 import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
 import {
   cekHandoffEncrypt,
+  execChannelGrantEncrypt,
+  executorSessionBinding,
   exportAesKey,
-  fromBase64,
   generateCek,
+  type SignedSessionOffer,
+  verifyExecutorSessionOffer,
 } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { offerKey, sealToOffer, sealToOfferWithChannel } from './grant-fixture.js';
 
 // The dispatched command runs the real CLI, which would otherwise read the developer's own config from disk. This is the config the EXECUTOR holds.
 vi.mock('../../config/network-id-discovery.js', async (importOriginal) => ({
@@ -258,7 +262,7 @@ describe('proxy loopback', () => {
     ]);
     boot({ executor });
 
-    const { exitCode, stdout } = await runCli(['repo', 'status', 'demo']);
+    const { exitCode, stdout, stderr } = await runCli(['repo', 'status', 'demo']);
 
     expect(exitCode).toBe(0);
 
@@ -269,8 +273,8 @@ describe('proxy loopback', () => {
     expect(calls[0].params).toMatchObject({ repository: 'demo' });
     expect(calls[0].extraMachines).toBeUndefined();
 
-    // The operator sees the same timeline they would have seen locally, because these are renet's own events rendered through the same helpers.
-    expect(stdout).toContain('Snapshot');
+    // The operator sees the same timeline they would have seen locally, because these are renet's own events rendered through the same helpers. The loopback runs the executor in this process and its forced `--output json` sets the process-wide format, so the client renders the timeline to stderr here (a separate laptop process under `-o table` writes it to stdout).
+    expect(stderr).toContain('Snapshot created');
     // renet's raw `output` events are NOT rendered for `repo status`: a local run drops them too, and the verb prints its own record (here the plain-text capture) once, exactly as a local run does.
     expect(stdout).not.toContain('STATUS: running');
     // The record is the one line that is exactly `done`; a substring count would also match any other text containing it.
@@ -357,7 +361,7 @@ describe('proxy loopback', () => {
     boot({ executor });
 
     await expect(runCli(['repo', 'status', 'demo'], MEMBER_TOKEN)).rejects.toThrow(
-      /only owners and admins/i
+      /No policy is configured; members may not run.*An owner or admin must grant access/i
     );
 
     // Policy is enforced BEFORE execution, not after.
@@ -396,7 +400,7 @@ describe('proxy loopback', () => {
     );
   });
 
-  it('grants a CEK over real X25519 and holds it in memory only', async () => {
+  it('grants a sealed channel over real X25519 and holds no key', async () => {
     const { executor } = fakeExecutor([]);
     boot({ executor });
 
@@ -406,24 +410,22 @@ describe('proxy loopback', () => {
       headers: { authorization: `Bearer ${OWNER_TOKEN}` },
     });
     expect(open.status).toBe(200);
-    const { sessionId, publicKey } = (await open.json()) as {
-      sessionId: string;
-      publicKey: string;
-    };
+    const opened = (await open.json()) as { sessionId: string; offer: SignedSessionOffer };
+    // The bare key is not on the wire: the only key to seal to is inside the signed offer.
+    expect(Object.keys(opened).sort((a, b) => a.localeCompare(b))).toEqual(['offer', 'sessionId']);
+    const { sessionId, offer } = opened;
 
-    // 2. Client seals its real CEK to that public key.
-    const cek = await generateCek();
-    const rawCek = await exportAesKey(cek);
-    const executorPublic = await crypto.subtle.importKey(
-      'spki',
-      fromBase64(publicKey) as unknown as ArrayBuffer,
-      { name: 'X25519' },
-      true,
-      []
-    );
-    const blob = await cekHandoffEncrypt(rawCek, executorPublic);
+    // 2. Client verifies the offer against the pinned dev key and seals a v3 channel grant to the offer's key, bound to the session.
+    const verified = await verifyExecutorSessionOffer(offer, {
+      sessionId,
+      orgId: 'org-1',
+      target: 'dev',
+      now: Date.now(),
+    });
+    expect(verified.keyId).toBe('dev-1');
+    const { blob } = await sealToOfferWithChannel(offer);
 
-    // 3. Executor opens it and holds the key for the session.
+    // 3. Executor opens it: the session is sealed and holds a channel, no key.
     const grant = await fetch(`${baseUrl}/v1/session/${sessionId}/cek`, {
       method: 'POST',
       headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },
@@ -431,15 +433,15 @@ describe('proxy loopback', () => {
     });
     expect(grant.status).toBe(200);
 
-    const held = await exportAesKey(sessions.requireCek(sessionId));
-    expect(Buffer.from(held)).toEqual(Buffer.from(rawCek));
+    expect(sessions.isSealed(sessionId)).toBe(true);
 
-    // Closing the session is the only thing that removes the key.
+    // Closing the session removes its channel.
     sessions.close(sessionId);
-    expect(() => sessions.requireCek(sessionId)).toThrow(/unknown or expired/i);
+    expect(sessions.isSealed(sessionId)).toBe(false);
+    expect(sessions.sealedChannel(sessionId)).toBeUndefined();
   });
 
-  it('refuses a CEK grant from a principal who did not open the session (SEC-3)', async () => {
+  it('refuses a grant from a principal who did not open the session (SEC-3)', async () => {
     const { executor } = fakeExecutor([]);
     boot({ executor });
 
@@ -448,22 +450,14 @@ describe('proxy loopback', () => {
       method: 'POST',
       headers: { authorization: `Bearer ${OWNER_TOKEN}` },
     });
-    const { sessionId, publicKey } = (await open.json()) as {
+    const { sessionId, offer } = (await open.json()) as {
       sessionId: string;
-      publicKey: string;
+      offer: SignedSessionOffer;
     };
 
-    const cek = await generateCek();
-    const executorPublic = await crypto.subtle.importKey(
-      'spki',
-      fromBase64(publicKey) as unknown as ArrayBuffer,
-      { name: 'X25519' },
-      true,
-      []
-    );
-    const blob = await cekHandoffEncrypt(await exportAesKey(cek), executorPublic);
+    const { blob } = await sealToOfferWithChannel(offer);
 
-    // A DIFFERENT real user, with a perfectly valid token, tries to complete the owner's grant. The executor refuses, and the session gets no key.
+    // A DIFFERENT real user, with a perfectly valid token, tries to complete the owner's grant. The executor refuses, and the session stays ungranted.
     const grant = await fetch(`${baseUrl}/v1/session/${sessionId}/cek`, {
       method: 'POST',
       headers: { authorization: `Bearer ${MEMBER_TOKEN}`, 'content-type': 'application/json' },
@@ -471,7 +465,70 @@ describe('proxy loopback', () => {
     });
 
     expect(grant.status).toBe(404);
-    expect(() => sessions.requireCek(sessionId)).toThrow(/no config key yet/i);
+    expect(sessions.isSealed(sessionId)).toBe(false);
+  });
+
+  /** Open a session as the owner and post `blob(offer)` as its grant; the answer and the session id. */
+  async function grantWith(
+    blob: (offer: SignedSessionOffer, sessionId: string) => Promise<unknown>
+  ): Promise<{ status: number; body: { code?: string }; sessionId: string }> {
+    const open = await fetch(`${baseUrl}/v1/session`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${OWNER_TOKEN}` },
+    });
+    const { sessionId, offer } = (await open.json()) as {
+      sessionId: string;
+      offer: SignedSessionOffer;
+    };
+    const grant = await fetch(`${baseUrl}/v1/session/${sessionId}/cek`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },
+      body: JSON.stringify(await blob(offer, sessionId)),
+    });
+    return { status: grant.status, body: (await grant.json()) as { code?: string }, sessionId };
+  }
+
+  it('refuses a v1 or v2 grant carrying the CEK with a coded 400, and keeps the session for a v3 one', async () => {
+    const { executor } = fakeExecutor([]);
+    boot({ executor });
+    const raw = await exportAesKey(await generateCek());
+
+    for (const carrying of [
+      async (offer: SignedSessionOffer) => cekHandoffEncrypt(raw, await offerKey(offer)),
+      (offer: SignedSessionOffer) => sealToOffer(raw, offer),
+    ]) {
+      const refused = await grantWith(carrying);
+      expect(refused.status).toBe(400);
+      expect(refused.body.code).toBe('EXECUTOR_GRANT_V2_RETIRED');
+      expect(sessions.isSealed(refused.sessionId)).toBe(false);
+    }
+
+    // Control: a v3 channel grant bound to the session is accepted.
+    const accepted = await grantWith(async (offer) => (await sealToOfferWithChannel(offer)).blob);
+    expect(accepted.status).toBe(200);
+  });
+
+  it('refuses a grant bound to another org or session with a coded 400', async () => {
+    const { executor } = fakeExecutor([]);
+    boot({ executor });
+    for (const other of [
+      (sessionId: string) => ({ sessionId, orgId: 'org-attacker', target: 'dev' }),
+      () => ({ sessionId: 'another-session', orgId: 'org-1', target: 'dev' }),
+      (sessionId: string) => ({ sessionId, orgId: 'org-1', target: 'eu' }),
+    ]) {
+      const refused = await grantWith(
+        async (offer, sessionId) =>
+          (
+            await execChannelGrantEncrypt(
+              await offerKey(offer),
+              executorSessionBinding(other(sessionId))
+            )
+          ).blob
+      );
+      expect(refused.status).toBe(400);
+      expect(refused.body.code).toBe('EXECUTOR_GRANT_UNBOUND');
+      expect(sessions.isSealed(refused.sessionId)).toBe(false);
+    }
   });
 
   it('reports its identity through server-info', async () => {
@@ -571,8 +628,15 @@ describe('proxy loopback', () => {
       positionals: { ref: 'demo' },
     });
 
-    expect(events.map((e) => e.type)).toEqual(['step_start', 'step_done']);
+    // renet's steps verbatim, stamped with their start on the executor's clock and the machine's
+    // place; the executor's own wait to dispatch follows once the dispatch returned.
+    expect(events.map((e) => [e.type, e.name, e.place])).toEqual([
+      ['step_start', 'inspect', 'machine'],
+      ['step_done', 'inspect', 'machine'],
+      ['step_done', 'executor_admit', 'executor'],
+    ]);
     expect(events[1].duration_ms).toBe(12);
+    expect(typeof events[1].started_at_ms).toBe('number');
     expect(results).toHaveLength(1);
     expect((results[0] as ExecuteResult).success).toBe(true);
   });
@@ -683,8 +747,15 @@ describe('proxy loopback', () => {
     ).toEqual(['alpha', 'beta']);
 
     // And each response carries only its OWN events. This is the assertion a global buffer fails: alpha would see beta's events too.
-    const alphaEvents = alpha.events.map((e) => e.msg ?? e.name);
-    const betaEvents = beta.events.map((e) => e.msg ?? e.name);
+    // Each run opens with its own executor_admit leg, exactly one; only that leg is set aside, so any
+    // other executor-side step crossing between the requests still fails the comparison.
+    type Event = { msg?: string; name?: string; place?: string };
+    const admit = (e: Event) => e.place === 'executor' && e.name === 'executor_admit';
+    expect(alpha.events.filter(admit)).toHaveLength(1);
+    expect(beta.events.filter(admit)).toHaveLength(1);
+    const own = (e: Event) => !admit(e);
+    const alphaEvents = alpha.events.filter(own).map((e) => e.msg ?? e.name);
+    const betaEvents = beta.events.filter(own).map((e) => e.msg ?? e.name);
     expect(alphaEvents).toEqual(['event-for-alpha', 'alpha']);
     expect(betaEvents).toEqual(['event-for-beta', 'beta']);
 
@@ -792,7 +863,13 @@ describe('proxy loopback', () => {
     expect(kinds[kinds.length - 1]).toBe('result');
 
     // The event lines carry their spool-line ordinals, for exactly-once re-attach.
-    expect(lines.filter((l) => l.kind === 'event').map((l) => l.line)).toEqual([1, 2]);
+    // The `run_cancellable` event after the job line and the executor's own opening step carry none, since neither was a spool line.
+    expect(lines.filter((l) => l.kind === 'event').map((l) => l.line)).toEqual([
+      undefined,
+      1,
+      2,
+      undefined,
+    ]);
   });
 
   it('poll route rejects a job id renet could not have minted, before any SSH', async () => {

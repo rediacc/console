@@ -1,0 +1,61 @@
+---
+title: "VS Code di Browser Anda"
+description: "Buka VS Code lengkap pada repositori mana pun dari browser mana pun, tanpa instalasi lokal, dan lihat sandbox kernel menjaganya tetap di dalam repositori."
+category: "Tutorials"
+tags:
+  - cli
+  - containers
+subcategory: essentials
+order: 7
+language: id
+sourceHash: "5a63146d9e6ee422"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: VS Code di browser Anda](/assets/tutorials/tutorial-vscode-browser.cast)
+
+# VS Code di Browser Anda
+
+Lebih suka editor daripada terminal? Satu perintah menyajikan VS Code lengkap dari dalam sandbox repositori Anda, yang dapat dibuka dari browser apa pun: Linux, macOS, Windows, bahkan tablet. Tidak ada yang perlu diinstal secara lokal.
+
+## Cara kerjanya
+
+![The editor lives in the sandbox](/img/tutorials/tutorial-vscode-browser/slide-1.svg)
+
+Editor tidak berjalan di laptop Anda. Editor berjalan **di dalam sandbox repositori** di server, dan browser Anda menjangkaunya melalui terowongan SSH. Pohon file, terminal terintegrasi, dan apa pun yang Anda jalankan dari sana melihat persis apa yang dilihat repositori, dan tidak lebih.
+
+## Langkah 1: Sambungkan
+
+<TutorialStep number={1} />
+
+Koneksi pertama menginstal server editor sumber terbuka di mesin (diverifikasi dengan checksum, dibagikan secara hanya baca). Setelah itu, koneksi ulang memakai server yang sudah berjalan.
+
+Kelola kapan saja:
+
+```bash
+rdc vscode serve status my-app
+rdc vscode serve stop my-app
+```
+
+## Langkah 2: Bekerja di browser
+
+Buat folder dan file, edit, simpan. Semuanya langsung masuk ke repositori. Terminal terintegrasi juga berfungsi, dan tunduk pada sandbox yang sama dengan `rdc term`.
+
+<TutorialStep number={2} />
+
+<TutorialStep number={3} />
+
+## Langkah 3: Temboknya nyata
+
+<TutorialStep number={4} />
+
+<TutorialStep number={5} />
+
+Penolakan itu datang dari kernel, bukan dari konfigurasi. Apa pun yang berjalan di dalam sandbox (editor, terminal, alat build, agen AI) berhenti di tembok repositori.
+
+> **VS Code lokal?** `rdc vscode connect my-app` (tanpa `--browser`) membuka repositori yang sama di VS Code yang terpasang di komputer Anda melalui Remote-SSH.
+
+---
+
+Berikutnya: [Membuat Fork Repositori](/id/docs/tutorial-forking).

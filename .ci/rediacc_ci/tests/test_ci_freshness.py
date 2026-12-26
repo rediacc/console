@@ -409,15 +409,21 @@ def _module_file(argv: tuple[str, ...]) -> Path | None:
     return None
 
 
-def test_the_real_registry_names_exactly_the_two_live_artifacts():
+def test_the_real_registry_names_exactly_the_three_live_artifacts():
     entries = fr.load_registry(REAL_ROOT)
     assert [e.artifact for e in entries] == [
         ".ci/config/lane-durations.json",
         ".ci/config/gate-costs.json",
+        ".ci/config/hook-ledger.json",
     ]
     for e in entries:
         assert (REAL_ROOT / e.artifact).is_file(), e.artifact
-        assert set(e.cadence) == {"pr", "nightly"}, "both are bound per PR since 7c845cf3b"
+        if e.artifact == ".ci/config/hook-ledger.json":
+            # LOCAL data (the gitignored guard chain ledger, CR8): a PR run cannot refresh it, so it is nightly only and reads no network.
+            assert e.cadence == ("nightly",), e
+            assert e.network is False, e
+        else:
+            assert set(e.cadence) == {"pr", "nightly"}, "both are bound per PR since 7c845cf3b"
         for argv in (e.check, *e.producers):
             target = _module_file(argv)
             assert target is not None, "%s: %s names no module or script" % (e.artifact, argv)
@@ -646,6 +652,37 @@ def test_the_carried_budget_freshness_entry_names_keys_not_a_wildcard():
                     "lane-durations:no-unit-artifacts:",
                     "lane-durations:drift:",
                     "lane-durations:unpriced-unit:",
+                    "gate-costs:drift:",
+                    "gate-costs:unmeasured:",
                 )
             ), key
             assert "*" not in key, key
+
+
+# --------------------------------------------------------------------------- LG10: an outage verdict is keyed as an outage ---------------------------------------------------------------------------
+
+_LANE_ENTRY = fr.Entry(
+    artifact=".ci/config/lane-durations.json",
+    producers=(),
+    check=("x",),
+    network=True,
+    cadence=("pr",),
+)
+
+
+def test_a_check_that_printed_the_outage_verdict_is_keyed_as_an_outage():
+    out = fr._keyed_output(
+        _LANE_ENTRY,
+        1,
+        "budget_report: gh exited 1\n  UPSTREAM REACHABILITY FAILURE (api.github.com)\n",
+    )
+    assert "::finding::freshness:outage:lane-durations" in out
+
+
+def test_a_crash_that_mentions_the_outage_verdict_is_still_unkeyed_failure():
+    """Control: a traceback is a defect whatever else it printed."""
+    out = fr._keyed_output(
+        _LANE_ENTRY, 1, "UPSTREAM REACHABILITY FAILURE\nTraceback (most recent call last)\n"
+    )
+    assert "freshness:unkeyed-failure:lane-durations" in out
+    assert "freshness:outage" not in out

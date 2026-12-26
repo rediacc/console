@@ -1,6 +1,6 @@
 ---
-title: "Autostart e Recuperação"
-description: "Como funciona o autostart, o reconciliador periódico que recupera repositórios que caem após o arranque, e como inspeccionar o estado de recuperação."
+title: "Arranque Automático e Recuperação"
+description: "Como o arranque automático levanta os repositórios no arranque da máquina, como o reconciliador periódico recupera os repositórios que caem mais tarde e como inspecionar o estado da recuperação."
 category: "Guides"
 tags:
   - operations
@@ -8,122 +8,73 @@ tags:
 subcategory: operations
 order: 5
 language: pt
-sourceHash: "0a87131bd0d87a34"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "03b14ffb143cdc05"
+sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
-# Autostart e Recuperação
+# Arranque Automático e Recuperação
 
-Os repositórios com autostart ativado levantam-se automaticamente no arranque. Se um cair depois, o reconciliador periódico traz-o de volta. Sem avisos. Sem reinício manual.
+Os repositórios com o arranque automático ativado sobem por si no arranque da máquina. Se algum cair depois, um reconciliador periódico repõe-no, sem pedido de confirmação nem reinício manual. Ativar e desativar o arranque automático está descrito em [Serviços: Arranque Automático no Boot](/pt/docs/services-autostart).
 
-Para saber como activar ou desactivar o autostart num repositório, consulte [Serviços: Autostart no Arranque](/pt/docs/services#autostart-on-boot).
+## Como funciona o arranque automático
 
-## Como funciona o autostart
+Ativar o arranque automático acrescenta um ficheiro de chave aleatório como segundo método de desbloqueio do volume encriptado do repositório, para que a máquina o monte sem a chave de disco. A chave de disco continua a funcionar sem alterações. No arranque, a unidade `rediacc-autostart.service` monta cada repositório de arranque automático, inicia o respetivo daemon Docker e executa o hook `up()` do Rediaccfile. No encerramento, executa o `down()`, para o Docker e fecha os volumes.
 
-Quando activa o autostart para um repositório, o Rediacc gera um keyfile LUKS aleatório de 256 bytes e adiciona-o ao slot 1 LUKS do volume encriptado. O keyfile fica guardado em:
+> **Nota de segurança:** o ficheiro de chave abre o repositório sem a chave de disco. Qualquer pessoa com root na máquina pode montar os repositórios de arranque automático. Pondere isso face ao modelo de ameaças antes de ativar o arranque automático em repositórios sensíveis.
 
-```
-{datastore}/.credentials/keys/{guid}.key
-```
+Os repositórios criados antes de existir o desbloqueio rápido por ficheiro de chave pagam, em cada montagem, uma derivação de chave de vários segundos. Convertê-los é uma tarefa do operador na máquina, com o repositório desmontado.
 
-Isto permite à máquina montar o repositório sem pedir a frase-passe. O slot 0 LUKS (a sua frase-passe) não é alterado.
+## O reconciliador periódico
 
-O slot do keyfile utiliza o KDF rápido PBKDF2: um keyfile aleatório de 256 bytes é a sua própria margem de segurança, pelo que um KDF resistente a memória apenas acrescentaria latência na montagem sem acrescentar protecção. As montagens concluem em bem menos de um segundo. Repositórios criados antes desta optimização ainda pagam uma derivação Argon2id de vários segundos por montagem; converta-os no local (repositório desmontado) com o comando de operador `renet repository kdf-migrate --name <guid>` na máquina. O slot 0 mantém Argon2id, a escolha certa para uma frase-passe humana.
+O arranque automático corre uma vez por arranque, e o watchdog do router só reinicia contentores dentro de um repositório montado com um daemon Docker em execução. O reconciliador cobre o resto. A unidade `rediacc-autostart-reconcile.timer` dispara cerca de cada 3 minutos e verifica cada repositório de arranque automático:
 
-No arranque, um serviço systemd one-shot chamado `rediacc-autostart.service` lê a lista de repositórios com autostart activado, monta cada um usando o respectivo keyfile, inicia o daemon Docker por repositório e executa o hook `up()` do Rediaccfile. No encerramento, o serviço executa `down()`, pára o Docker e fecha os volumes LUKS.
+1. O volume está montado?
+2. O daemon Docker está em execução?
+3. Os serviços estão ativos?
 
-> **Nota de segurança:** O keyfile fornece acesso a nível de root ao repositório sem a frase-passe. Qualquer pessoa com acesso root ao servidor pode montar repositórios com autostart activado. Avalie isto em função do seu modelo de ameaça antes de activar o autostart em repositórios sensíveis.
+Quando uma verificação falha, o reconciliador monta o volume, inicia o daemon e executa o `up()`, usando o ficheiro de chave. Os repositórios saudáveis, os repositórios pertencentes a um [backup a frio](/pt/docs/backup-restore-cold) em curso e os repositórios na sua janela de espera são ignorados.
 
-## O hiato de recuperação
+| Camada | Trata de |
+|-------|---------|
+| Watchdog do router | Um contentor que falhou dentro de um repositório saudável |
+| Reconciliador | Um repositório cujo volume ou daemon Docker desapareceu |
 
-O autostart no arranque corre exactamente uma vez por arranque. O watchdog do router, que corre continuamente após isso, apenas reinicia *contentores dentro de um repositório já em execução com um daemon Docker activo*. Não consegue remontar um volume LUKS nem reiniciar um daemon Docker por rede que tenha parado.
+## Espera crescente e marcadores de falha
 
-Isto significa que se o volume LUKS de um repositório for desmontado ou o seu daemon Docker parar depois de o servidor ter arrancado, nem o serviço de arranque nem o watchdog o irão recuperar. Antes de existir o reconciliador, um repositório neste estado ficava parado até um operador intervir.
+Um repositório que não consegue recuperar é tentado de novo com atrasos crescentes.
 
-## Reconciliador periódico
-
-O temporizador systemd `rediacc-autostart-reconcile.timer` dispara aproximadamente a cada 3 minutos e executa `renet repository reconcile`. Para cada repositório com autostart activado, o reconciliador verifica três coisas:
-
-1. O volume LUKS está montado?
-2. O daemon Docker por rede está a correr?
-3. Os serviços do repositório estão activos?
-
-Se alguma verificação falhar, o reconciliador recupera o repositório usando o seu keyfile: monta o volume, inicia o daemon Docker e executa `up()`. Não é necessária qualquer frase-passe.
-
-Os repositórios que estão saudáveis, actualmente em uso por uma execução de backup cold, ou dentro da sua janela de back-off são ignorados.
-
-### Back-off e marcadores de falha persistentes
-
-Um repositório que não consegue recuperar não tenta imediatamente em cada tick. O reconciliador usa back-off exponencial:
-
-| Número de falhas | Espera antes da próxima tentativa |
-|------------------|-----------------------------------|
+| Número de falhas | Espera antes da tentativa seguinte |
+|---------------|------------------------------|
 | 1 | 1 minuto |
 | 2 | 2 minutos |
 | 3 | 5 minutos |
 | 4 | 15 minutos |
-| 5+ | 30 minutos, depois 60 minutos |
+| 5 | 30 minutos |
+| 6 e seguintes | 60 minutos |
 
-Após 5 falhas consecutivas, o reconciliador escreve um ficheiro marcador durável em:
+Após 5 falhas consecutivas, o reconciliador escreve um ficheiro marcador e regista um erro. O marcador sobrevive à rotação dos registos e significa que o repositório precisa de atenção do operador. A recuperação automática continua, com uma tentativa a cada 60 minutos. Uma recuperação bem-sucedida remove o marcador.
 
-```
-/var/lib/rediacc/reconcile/failed/{guid}
-```
+Causas comuns:
 
-Este ficheiro sobrevive à rotação de logs. A sua presença significa que o repositório requer atenção do operador. O reconciliador regista a falha a nível de erro e deixa de tentar a recuperação automática para esse repositório até o marcador ser removido.
+- Uma licença do repositório não fidedigna ou expirada.
+- Um ficheiro de chave eliminado, o que não deixa forma de montar sem a chave de disco.
+- Um Rediaccfile com erro, como um erro de sintaxe ou um `up()` que falha sempre.
 
-Causas comuns de falha de recuperação persistente:
-
-- **Licença do repositório não confiável ou expirada**: a verificação de licença corre antes de `up()`.
-- **Keyfile em falta**: se o keyfile em `{datastore}/.credentials/keys/{guid}.key` foi eliminado, o reconciliador não consegue montar o volume sem uma frase-passe.
-- **Rediaccfile com erros**: um erro de sintaxe ou um hook `up()` que termina sempre com código não-zero.
-
-### Relação com o watchdog do router
-
-O reconciliador e o watchdog do router lidam com diferentes níveis de falha e são concebidos para se complementarem:
-
-| Camada | O que trata |
-|--------|-------------|
-| **Watchdog do router** | Reinícios a nível de contentor dentro de um repositório em execução, montado, com um daemon Docker activo |
-| **Reconciliador (`rediacc-autostart-reconcile.timer`)** | Recuperação a nível de repositório: remontagem LUKS, reinício do daemon Docker, re-execução de `up()` |
-
-Se um único contentor falhar dentro de um repositório saudável, o watchdog trata disso. Se o daemon do repositório inteiro parar, o reconciliador trata disso.
-
-## Inspeccionar o estado de recuperação
-
-### Estado do temporizador e do serviço
+## Inspecionar a recuperação
 
 ```bash
-systemctl status rediacc-autostart-reconcile.timer
 systemctl list-timers rediacc-autostart-reconcile.timer
-```
-
-### Logs do reconciliador
-
-```bash
-journalctl -u rediacc-autostart-reconcile.service
 journalctl -u rediacc-autostart-reconcile.service --since "1 hour ago"
-```
-
-### Marcadores de falha persistentes
-
-Liste os repositórios com marcadores de falha duráveis:
-
-```bash
 ls /var/lib/rediacc/reconcile/failed/
 ```
 
-Cada nome de ficheiro é um GUID de repositório. Use `rdc repo list` para mapear GUIDs a nomes de repositório.
-
-Para remover um marcador depois de ter resolvido o problema subjacente, elimine o ficheiro:
+Cada ficheiro marcador tem o nome do GUID de um repositório. Associe-o a um nome com `rdc repo list`. Depois de corrigida a causa, a tentativa seguinte ocorre no prazo de 60 minutos. Para tentar de novo no ciclo seguinte do temporizador, elimine o marcador e a espera guardada:
 
 ```bash
-rm /var/lib/rediacc/reconcile/failed/{guid}
+rm /var/lib/rediacc/reconcile/failed/<guid> /var/lib/rediacc/reconcile/<guid>.json
 ```
 
-O reconciliador tentará a recuperação novamente no próximo tick do temporizador.
+## Relacionado
 
-## Páginas relacionadas
-
-- [Serviços: Autostart no Arranque](/pt/docs/services#autostart-on-boot): activar e desactivar o autostart, gestão do keyfile
-- [Backup e Restauro](/pt/docs/backup-restore): interacção do backup cold com serviços em execução
+- [Serviços: Arranque Automático no Boot](/pt/docs/services-autostart)
+- [Cópia de Segurança e Restauro](/pt/docs/backup-restore)

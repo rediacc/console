@@ -13,6 +13,7 @@ import pytest
 from rediacc_ci import paths
 from rediacc_ci.core import common
 from rediacc_ci.deploy import deploy_account, deploy_www
+from rediacc_ci.release import legal_notice
 
 if typing.TYPE_CHECKING:
     import pathlib
@@ -43,6 +44,10 @@ def tree(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> pathlib.Pat
     www = tmp_path / "workers" / "www"
     www.mkdir(parents=True)
     (www / "wrangler.toml").write_text('name = "www"\n', encoding="utf-8")
+    # The deploys judge the notice of legal changes; with none declared they ask no server.
+    legal = tmp_path.joinpath(*legal_notice.DOCUMENTS_REL)
+    legal.parent.mkdir(parents=True)
+    legal.write_text('{"documents": {}}', encoding="utf-8")
     monkeypatch.setenv("REDIACC_CI_ROOT", str(tmp_path))
     monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "tok")
     monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acct")

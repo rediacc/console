@@ -1,0 +1,57 @@
+{
+  "command": "repo replicate status",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "resolve-ref",
+      "titleKey": "console.animations.cmd.repo-replicate-status.steps.resolve-ref.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "read-replica-set",
+      "titleKey": "console.animations.cmd.repo-replicate-status.steps.read-replica-set.title",
+      "detailKey": "console.animations.cmd.repo-replicate-status.steps.read-replica-set.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "ref": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "replicaSet": {
+      "from": "config",
+      "path": "replicaSets.<repo>-replicas",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.repo-replicate-status.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-replicate-status.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Config-only read: no machine, SSH or renet call, so no step events and no executor legs exist.",
+    "It reports the recorded set, not live replica health; there is no event for what the machines say."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-replicate.ts:110",
+      "packages/cli/src/commands/repo-replicate.ts:110",
+      "packages/cli/src/commands/repo-replicate.ts:116",
+      "packages/cli/src/services/cluster/repo-replicate.ts:85"
+    ]
+  }
+}

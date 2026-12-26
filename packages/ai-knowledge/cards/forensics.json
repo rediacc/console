@@ -1,0 +1,28 @@
+{
+  "forensics level": {
+    "purpose": "Sets the forensic capture level of a repository.",
+    "for": ["set the forensic level", "turn on forensic capture"],
+    "notFor": [],
+    "questions": [
+      "set the forensic level",
+      "turn on forensic capture",
+      "change how much is recorded",
+      "raise the capture level of a repo",
+      "record file opens and flows for a repo"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Sets the forensic capture level of a repository.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/forensics.ts",
+        "symbol": "commands.forensics.level.description"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-07",
+      "sourceHash": "a0c0eb2005616185543a6e253d080c8193da503a3c64c3f1b34968a9024eb98d"
+    }
+  }
+}

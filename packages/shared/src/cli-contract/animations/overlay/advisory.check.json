@@ -1,0 +1,81 @@
+{
+  "command": "advisory check",
+  "family": "health-check",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "load-advisory",
+      "titleKey": "console.animations.cmd.advisory-check.steps.load-advisory.title",
+      "detailKey": "console.animations.cmd.advisory-check.steps.load-advisory.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "resolve-repos",
+      "titleKey": "console.animations.cmd.advisory-check.steps.resolve-repos.title",
+      "detailKey": "console.animations.cmd.advisory-check.steps.resolve-repos.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "probe-containers",
+      "titleKey": "console.animations.cmd.advisory-check.steps.probe-containers.title",
+      "detailKey": "console.animations.cmd.advisory-check.steps.probe-containers.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "verdicts",
+      "titleKey": "console.animations.cmd.advisory-check.steps.verdicts.title",
+      "detailKey": "console.animations.cmd.advisory-check.steps.verdicts.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "advisoryId": {
+      "from": "args",
+      "path": "advisory-id",
+      "required": true
+    },
+    "repoRefs": {
+      "from": "args",
+      "path": "repo-ref"
+    },
+    "rows": {
+      "from": "output",
+      "path": "rows",
+      "required": true
+    },
+    "failures": {
+      "from": "output",
+      "path": "failures"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.advisory-check.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.advisory-check.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events: probing runs per repository through container_list, container_inspect and container_exec calls, none reported as steps or progress.",
+    "A repository that cannot be read is collected in failures and sets exit code 1 with no error_code; the end state is a partial result, not a thrown error."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/advisory.ts:157",
+      "packages/cli/src/commands/advisory.ts:164",
+      "packages/cli/src/services/advisory/check.ts:61",
+      "packages/cli/src/services/advisory/check.ts:72",
+      "packages/cli/src/services/advisory/runtime.ts:100"
+    ]
+  }
+}

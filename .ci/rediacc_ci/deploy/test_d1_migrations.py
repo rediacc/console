@@ -6,7 +6,7 @@ deleted by an EXIT trap, including on failure; no worker is deployed and no publ
 
 NOTHING HERE REACHES CLOUDFLARE IN A TEST. `npx` (wrangler) is the only tool that carries a credential, so the differential (`.ci/rediacc_ci/tests/test_deploy_test_d1_migrations.py`) puts a RECORDING FAKE
 for it on a scratch PATH with an on-disk D1 state file, and drives both sides
-through it. `.ci/shadow/w7p5a-status.json` records this path as blocked only for the "one real run" clause and says in as many words that the mocked parity ledger is a separate, achievable piece of work. This is that piece.
+through it. the ledger (deleted in commit:936280cd35) records this path as blocked only for the "one real run" clause and says in as many words that the mocked parity ledger is a separate, achievable piece of work. This is that piece.
 
 THE CALL LOG IS THE PRIMARY EVIDENCE. What the run PRINTS is `::group::` directives and one `log_info` line; the observable effect is the ordered set of `npx wrangler d1` invocations, one clone-d1.sh invocation per region, and the bytes of the generated `wrangler-migration-test.toml`.
 
@@ -69,7 +69,7 @@ bash's own refusal names the bash FILE and a bash LINE NUMBER before the twin's 
 
 A SECOND, SMALLER DIVERGENCE: a `cd workers/www` that cannot happen is bash's own `cd: ...: No such file or directory` with the script's path and a line number. This port prints its own sentence, on the same stream, with the same exit status 1.
 
-K=5 LEDGER: `.ci/shadow/w7p6-test-d1-migrations.observations.jsonl`.
+K=5 LEDGER: the ledger (deleted in commit:936280cd35).
 """
 
 from __future__ import annotations
@@ -83,6 +83,7 @@ import sys
 from rediacc_ci import log
 from rediacc_ci.core import common, wrangler
 from rediacc_ci.deploy import clone_d1
+from rediacc_ci.housekeeping import cf_inventory
 
 # This module's own dotted name, the prefix of every diagnostic it prints (the same name `python3 -m` runs it by). A literal, because `__name__` is `__main__` under `-m`.
 SELF = "rediacc_ci.deploy.test_d1_migrations"
@@ -268,15 +269,28 @@ WRANGLER_CWD_REL = clone_d1.WRANGLER_CWD_REL
 
 
 def wrangler_cwd() -> str:
-    """The worker directory the d1 create, info and delete calls run from, under this run's repository root."""
+    """The worker directory the D1 create, info and delete calls run from, under this run's repository root."""
     return str(common.repo_root().joinpath(*WRANGLER_CWD_REL))
 
 
+def placement_flags(location: str, jurisdiction: str = "") -> list[str]:
+    """`--location <region location>` (twin :104, with the location read from regions.json); `--jurisdiction <j>` instead when the region's database has one (Cloudflare ignores the location hint then)."""
+    return ["--jurisdiction", jurisdiction] if jurisdiction else ["--location", location]
+
+
 def create_argv(db_name: str, location: str, jurisdiction: str = "") -> list[str]:
-    """`npx wrangler d1 create "$DB_NAME" --location <region location>` (twin :104, with the location read from regions.json); `--jurisdiction <j>` instead when the region's database has one (Cloudflare ignores the location hint then)."""
-    if jurisdiction:
-        return [*wrangler.ARGV, "d1", "create", db_name, "--jurisdiction", jurisdiction]
-    return [*wrangler.ARGV, "d1", "create", db_name, "--location", location]
+    """The D1 create of `"$DB_NAME"` (twin :104), built by the registry helper `cf_inventory.create_argv` with `placement_flags`."""
+    return cf_inventory.create_argv("d1", db_name, placement_flags(location, jurisdiction))
+
+
+# The clone is a `migration-test-<region>-<run>-<attempt>` instance, a name family the registry's pattern row of that shape carries (agent/plans/PLAN-cloud-inventory.md, INV1), so a run writes no row and an uncovered name is refused before the create.
+CLONE_CLAIM = cf_inventory.Claim(
+    owner=".ci/rediacc_ci/deploy/test_d1_migrations.py",
+    purpose="clone of a regional account D1 the migration test applies migrations to",
+    ttl_hours=24,
+    cls="test",
+    carried_by=cf_inventory.REGISTERED,
+)
 
 
 def info_argv(db_name: str) -> list[str]:
@@ -431,7 +445,18 @@ def _one_region(
 
     print("::group::Test migrations against %s (%s)" % (source_db, region))
 
-    status = _run(create_argv(db_name, location, jurisdiction), cwd=wrangler_cwd())
+    try:
+        status = cf_inventory.create(
+            "d1",
+            db_name,
+            CLONE_CLAIM,
+            run=lambda argv: _run(argv, cwd=wrangler_cwd()),
+            extra=placement_flags(location, jurisdiction),
+        )
+    except cf_inventory.InventoryError as exc:
+        # The registry refused the clone name before any create: the same exit path as a failed create, so the trap still runs.
+        print("%s: %s cannot be registered: %s" % (SELF, db_name, exc), file=sys.stderr, flush=True)
+        raise BashExitError(1) from None
     if status:
         raise BashExitError(status)
 

@@ -10,7 +10,7 @@
 FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
 
 ARG NODE_VERSION=24
-ARG GO_VERSION=1.27.4
+ARG GO_VERSION=1.27.5
 
 # EVERY NETWORK FETCH RETRIES, because one upstream hiccup must not kill a ten-minute
 # multi-arch build that gates every PR.
@@ -149,7 +149,7 @@ RUN find /etc/apt -name 'ubuntu.sources' -o -name 'sources.list' 2>/dev/null \
                 dbus-x11 \
                 netcat-openbsd \
                 gnome-keyring \
-                # keyutils: `rdc config remote` keeps its device secret in the kernel user
+                # keyutils: `rdc vault` keeps its device secret in the kernel user
                 # keyring through keyctl, and since 2026-10-13 the CLI refuses instead of
                 # falling back to a file when keyctl is missing (REDIACC_SECRET_STORE=file is
                 # the explicit opt-in). Without it every devbox would hit that refusal.
@@ -259,8 +259,8 @@ ARG TARGETARCH
 
 # Checksums from go.dev's own index: curl -s 'https://go.dev/dl/?mode=json&include=all'
 # | jq '.[]|select(.version=="go<V>")|.files[]|select(.os=="linux" and .kind=="archive")'
-ARG GO_SHA256_AMD64=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
-ARG GO_SHA256_ARM64=3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92
+ARG GO_SHA256_AMD64=174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
+ARG GO_SHA256_ARM64=6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb
 # Downloaded to a file rather than streamed into tar: a stream cannot be verified
 # before it is extracted, which is the whole point of having a checksum.
 RUN case "$TARGETARCH" in \
@@ -348,16 +348,16 @@ USER vscode
 # installs". Only ONE lane installs these -- this image -- and no gate reads
 # them, so they do not meet it. `ARG <NAME>_VERSION=` is also the only shape
 # scripts/lib/dockerfile-versions.ts parses, which is what lets
-# scripts/gates/check-devcontainer-pin-freshness.ts tell us when one goes stale;
-# see scripts/lib/devcontainer-pin-sources.ts for which of the five it watches
-# and, for the two it cannot, why.
+# check:ci-pin-freshness (the devcontainer driver) tell us when one goes stale;
+# each one is a devcontainer:<base> entry of .ci/config/pins.json, which names
+# its upstream source.
 #
 # NOTE THE MISSING UNDERSCORE in GOLANGCILINT_VERSION. That parser's regex is
 # /^ARG\s+([A-Z0-9]+)_VERSION=/ -- the base carries no underscore, so a
 # GOLANGCI_LINT_VERSION would not match at all and the freshness gate would
 # silently watch nothing. Renaming it means widening the shared parser first.
-ARG GOPLS_VERSION=0.24.0
-ARG DLV_VERSION=1.27.2
+ARG GOPLS_VERSION=0.25.0
+ARG DLV_VERSION=1.28.0
 # staticcheck ships TWO names for one build: the GitHub release is tagged
 # with a calendar version while the Go module version is STATICCHECK_VERSION below (written without the
 # leading v, which the install line adds). `go install` speaks module
@@ -368,8 +368,8 @@ ARG STATICCHECK_VERSION=0.8.2
 # golangci-lint v2 moved to the /v2 module path. Installing the old
 # `github.com/golangci/golangci-lint/cmd/golangci-lint` at a v2 version fails
 # outright, so the path below is not interchangeable with the pre-v2 one.
-ARG GOLANGCILINT_VERSION=2.15.0
-ARG GOIMPORTS_VERSION=0.53.0
+ARG GOLANGCILINT_VERSION=2.16.0
+ARG GOIMPORTS_VERSION=0.54.0
 # The `: "${X_VERSION:?...}"` guards are not decoration: without them an empty
 # build arg silently resolves to `@v`, which Go treats as a floating reference,
 # and the image would quietly ship an unpinned tool again while LOOKING pinned.
@@ -484,8 +484,8 @@ USER root
 # Pinned to an exact release; the values below are whatever the last bump chose.
 # Bumping is a one-line edit per tool; there is deliberately no freshness gate on
 # these two, because a CLI whose version nothing depends on is not worth a red build.
-ARG CODEX_VERSION=0.171.0
-ARG GEMINI_CLI_VERSION=0.70.0
+ARG CODEX_VERSION=0.180.0
+ARG GEMINI_CLI_VERSION=0.74.1
 #
 # NPM_BEFORE is the release-age cutoff (`PYTHONPATH=.ci python3 -m rediacc_ci.core.release_age
 # npm-before`, passed by every build site as a build-arg). A global install resolves its whole
@@ -591,12 +591,12 @@ RUN ARCH=$(dpkg --print-architecture) \
 # is published as `bw-bit-linux-`. Re-read both with, for version V:
 #   curl -s https://api.github.com/repos/bitwarden/clients/releases/tags/cli-v$V \
 #     | jq -r '.assets[]|select(.name|test("bw-bit-linux(-arm64)?-"))|"\(.name) \(.digest)"'
-# scripts/gates/check-devcontainer-pin-freshness.ts watches this pin and rewrites all
-# three ARGs together; the CLI lives in a MONOREPO, so that gate filters tags by
+# check:ci-pin-freshness watches this pin and `npm run pins -- bump devcontainer:bw` rewrites
+# all three ARGs together; the CLI lives in a MONOREPO, so the driver filters tags by
 # the `cli-v` prefix rather than trusting /releases/latest.
-ARG BW_VERSION=2026.11.0
-ARG BW_SHA256_AMD64=bfc7643cbc20f970bf04b994f96489703fcf77217a2384f1743e43848363b0ba
-ARG BW_SHA256_ARM64=39e8336376739bbe5306471df0667793757ef1e243df3846461f66be9166e9d8
+ARG BW_VERSION=2026.11.2
+ARG BW_SHA256_AMD64=977bd4e52e0164285cd0567fc1767d5ce768eb325ca3cf6fde07ae0782f480c1
+ARG BW_SHA256_ARM64=194bb99a8c676440568a432d7411268e4cab5f8eed5a72facf21645f6f2e8730
 RUN ARCH=$(dpkg --print-architecture) \
     && case "$ARCH" in \
     amd64) BW_ASSET="bw-bit-linux-${BW_VERSION}.zip";       BW_SHA="${BW_SHA256_AMD64}" ;; \
@@ -650,19 +650,11 @@ RUN ARCH=$(dpkg --print-architecture) \
     && rm /tmp/bws.zip \
     && bws --version
 
-# bashcov-sup — the resource profiler's wait4 supervisor (source in this directory,
-# so git is the pin). Built here so the devbox has it on PATH; run.sh setup builds
-# the same source onto the host. See agent/plans/PLAN-shell-resource-profiling.md §1c.
-COPY bashcov-sup.c /tmp/bashcov-sup.c
-RUN gcc -O2 -Wall -o /usr/local/bin/bashcov-sup /tmp/bashcov-sup.c \
-    && rm /tmp/bashcov-sup.c \
-    && /usr/local/bin/bashcov-sup -- true
-
 # bottom (btm) — system monitor (https://github.com/ClementTsang/bottom)
-ARG BTM_VERSION=0.15.0
+ARG BTM_VERSION=0.16.0
 # Digests from the release API's `digest` field, same source as the bw pins above.
-ARG BTM_SHA256_AMD64=02aabca9cd9dd41d3fbf3642e96b5a7b266027fd0ba9eb78a96e4c5eeabcd8c8
-ARG BTM_SHA256_ARM64=1b70cef7d66fedc6df227f85d34a4238d99f3e3800cfb3fd14bafb072b6dece9
+ARG BTM_SHA256_AMD64=e0842c9da3e0182d42f187d9d22a5ee4aac89580df507e905cc309d37630eaa2
+ARG BTM_SHA256_ARM64=864ce5a4a61d59e0c61b0c5da241d8c568672c3a33236241f5ba8a58f952ae8c
 RUN ARCH=$(dpkg --print-architecture) \
     && case "$ARCH" in \
     amd64) BTM_SHA="$BTM_SHA256_AMD64" ;; \
@@ -692,7 +684,7 @@ RUN ARCH=$(dpkg --print-architecture) \
 # version of its own, so a bump here moves the devbox and CI together. A devbox that
 # disagreed with CI would be worse than one that is merely behind, because it answers
 # confidently.
-ARG AGENT_BROWSER_VERSION=0.43.0
+ARG AGENT_BROWSER_VERSION=0.45.1
 RUN npm install -g agent-browser@${AGENT_BROWSER_VERSION} --allow-scripts=agent-browser --before "${NPM_BEFORE}" \
     && npm cache clean --force
 

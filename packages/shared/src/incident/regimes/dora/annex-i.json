@@ -1,0 +1,1161 @@
+{
+  "regime": "dora",
+  "template": "annex-i",
+  "source": {
+    "instrument": "Commission Implementing Regulation (EU) 2025/302 of 23 October 2024, Annex I (templates) and Annex II (data glossary)",
+    "eli": "http://data.europa.eu/eli/reg_impl/2025/302/oj",
+    "official_journal": "OJ L, 20.2.2025",
+    "retrievedAt": "2026-12-14",
+    "copiedFrom": "Publications Office text of the Official Journal, field numbers and labels from Annex I, types, choice lists and mandatory columns from Annex II"
+  },
+  "sections": {
+    "general": "General information about the financial entity",
+    "initial": "Content of the initial notification",
+    "intermediate": "Content of the intermediate report",
+    "final": "Content of the final report"
+  },
+  "fields": [
+    {
+      "number": "1.1",
+      "label": "Type of submission",
+      "section": "general",
+      "type": "choice",
+      "choices": [
+        "initial notification",
+        "intermediate report",
+        "final report",
+        "major incident reclassified as non-major"
+      ],
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "1.2",
+      "label": "Name of the entity submitting the report",
+      "section": "general",
+      "type": "text",
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "1.3",
+      "label": "Identification code of the entity submitting the report",
+      "section": "general",
+      "type": "text",
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "1.4",
+      "label": "Type of financial entity affected",
+      "section": "general",
+      "type": "multichoice",
+      "choices": [
+        "credit institution",
+        "payment institution",
+        "exempted payment institution",
+        "account information service provider",
+        "electronic money institution",
+        "exempted electronic money institution",
+        "investment firm",
+        "crypto-asset service provider",
+        "issuer of asset-referenced tokens",
+        "central securities depository",
+        "central counterparty",
+        "trading venue",
+        "trade repository",
+        "manager of alternative investment fund",
+        "management company",
+        "data reporting service provider",
+        "insurance and reinsurance undertaking",
+        "insurance intermediary, reinsurance intermediary and ancillary insurance intermediary",
+        "institution for occupational retirement provision",
+        "credit rating agency",
+        "administrator of critical benchmarks",
+        "crowdfunding service provider",
+        "securitisation repository"
+      ],
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "1.5",
+      "label": "Name of the financial entity affected",
+      "section": "general",
+      "type": "text",
+      "required": {
+        "initial": "conditional",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "initial": "Yes, if the financial entity affected by the incident is different from the entity submitting the report and in case of aggregated reporting",
+        "intermediate": "Yes, if the financial entity affected by the incident is different from the entity submitting the report and in case of aggregated reporting",
+        "final": "Yes, if the financial entity affected by the incident is different from the entity submitting the report and in case of aggregated reporting"
+      }
+    },
+    {
+      "number": "1.6",
+      "label": "LEI code of the financial entity affected",
+      "section": "general",
+      "type": "lei",
+      "required": {
+        "initial": "conditional",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "initial": "Yes, if the financial entity affected by the major ICT-related incident is different from the entity submitting the report and in case of aggregated reporting",
+        "intermediate": "Yes, if the financial entity affected by the major ICT-related incident is different from the entity submitting the report and in case of aggregated reporting",
+        "final": "Yes, if the financial entity affected by the major ICT-related incident is different from the entity submitting the report and in case of aggregated reporting"
+      }
+    },
+    {
+      "number": "1.7",
+      "label": "Primary contact person name",
+      "section": "general",
+      "type": "text",
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "1.8",
+      "label": "Primary contact person email",
+      "section": "general",
+      "type": "text",
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "1.9",
+      "label": "Primary contact person telephone",
+      "section": "general",
+      "type": "text",
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "1.10",
+      "label": "Second contact person name",
+      "section": "general",
+      "type": "text",
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "1.11",
+      "label": "Second contact person email",
+      "section": "general",
+      "type": "text",
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "1.12",
+      "label": "Second contact person telephone",
+      "section": "general",
+      "type": "text",
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "1.13",
+      "label": "Name of the ultimate parent undertaking",
+      "section": "general",
+      "type": "text",
+      "required": {
+        "initial": "conditional",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "initial": "Yes, if the FE belongs to a group",
+        "intermediate": "Yes, if the FE belongs to a group",
+        "final": "Yes, if the FE belongs to a group"
+      }
+    },
+    {
+      "number": "1.14",
+      "label": "LEI code of the ultimate parent undertaking",
+      "section": "general",
+      "type": "lei",
+      "required": {
+        "initial": "conditional",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "initial": "Yes, if the FE belongs to a group",
+        "intermediate": "Yes, if the FE belongs to a group",
+        "final": "Yes, if the FE belongs to a group"
+      }
+    },
+    {
+      "number": "1.15",
+      "label": "Reporting currency",
+      "section": "general",
+      "type": "currency",
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "2.1",
+      "label": "Incident reference code assigned by the financial entity",
+      "section": "initial",
+      "type": "text",
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "2.2",
+      "label": "Date and time of detection of the major ICT-related incident",
+      "section": "initial",
+      "type": "datetime",
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "2.3",
+      "label": "Date and time of classification of the ICT-related incident as major",
+      "section": "initial",
+      "type": "datetime",
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "2.4",
+      "label": "Description of the major ICT-related incident",
+      "section": "initial",
+      "type": "text",
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "2.5",
+      "label": "Classification criteria that triggered the incident report",
+      "section": "initial",
+      "type": "multichoice",
+      "choices": [
+        "clients, financial counterparts and transactions affected",
+        "reputational impact",
+        "duration and service downtime",
+        "geographical spread",
+        "data losses",
+        "critical services affected",
+        "economic impact"
+      ],
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "2.6",
+      "label": "Materiality thresholds for the classification criterion ‘Geographical spread’",
+      "section": "initial",
+      "type": "countries",
+      "required": {
+        "initial": "conditional",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "initial": "Yes, if ‘Geographical spread’ threshold is met",
+        "intermediate": "Yes, if ‘Geographical spread’ threshold is met",
+        "final": "Yes, if ‘Geographical spread’ threshold is met"
+      }
+    },
+    {
+      "number": "2.7",
+      "label": "Discovery of the major ICT-related incident",
+      "section": "initial",
+      "type": "choice",
+      "choices": [
+        "IT Security",
+        "staff",
+        "internal audit",
+        "external audit",
+        "clients",
+        "financial counterparts",
+        "third-party provider",
+        "attacker",
+        "monitoring systems",
+        "authority/agency/ law enforcement body",
+        "other"
+      ],
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "2.8",
+      "label": "Indication whether the major ICT-related incident originates from a third-party provider or another financial entity",
+      "section": "initial",
+      "type": "text",
+      "required": {
+        "initial": "conditional",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "initial": "Yes, if the incident originates from a third-party provider or another financial entity",
+        "intermediate": "Yes, if the incident originates from a third-party provider or another financial entity",
+        "final": "Yes, if the incident originates from a third-party provider or another financial entity"
+      }
+    },
+    {
+      "number": "2.9",
+      "label": "Activation of business continuity plan, if activated",
+      "section": "initial",
+      "type": "boolean",
+      "required": {
+        "initial": "yes",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "2.10",
+      "label": "Other relevant information",
+      "section": "initial",
+      "type": "text",
+      "required": {
+        "initial": "conditional",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "initial": "Yes, if there is other information not covered in the template or if the major ICT-related incident has been reclassified as non-major.",
+        "intermediate": "Yes, if there is other information not covered in the template or if the major ICT-related incident has been reclassified as non-major",
+        "final": "Yes, if there is other information not covered in the template or if the major ICT-related incident has been reclassified as non-major"
+      }
+    },
+    {
+      "number": "3.1",
+      "label": "Incident reference code provided by the competent authority",
+      "section": "intermediate",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if applicable",
+        "final": "Yes, if applicable"
+      }
+    },
+    {
+      "number": "3.2",
+      "label": "Date and time of occurrence of the major ICT-related incident",
+      "section": "intermediate",
+      "type": "datetime",
+      "required": {
+        "initial": "no",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "3.3",
+      "label": "Date and time when services, activities or operations have been recovered",
+      "section": "intermediate",
+      "type": "datetime",
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if data field 3.16. ‘Service downtime’ has been populated",
+        "final": "Yes, if data field 3.16. ‘Service downtime’ has been populated"
+      }
+    },
+    {
+      "number": "3.4",
+      "label": "Number of clients affected",
+      "section": "intermediate",
+      "type": "integer",
+      "required": {
+        "initial": "no",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "3.5",
+      "label": "Percentage of clients affected",
+      "section": "intermediate",
+      "type": "percentage",
+      "required": {
+        "initial": "no",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "3.6",
+      "label": "Number of financial counterparts affected",
+      "section": "intermediate",
+      "type": "integer",
+      "required": {
+        "initial": "no",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "3.7",
+      "label": "Percentage of financial counterparts affected",
+      "section": "intermediate",
+      "type": "percentage",
+      "required": {
+        "initial": "no",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "3.8",
+      "label": "Impact on relevant clients or financial counterparts",
+      "section": "intermediate",
+      "type": "boolean",
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if ‘Relevance of clients and financial counterparts’ threshold is met",
+        "final": "Yes, if ‘Relevance of clients and financial counterparts’ threshold is met"
+      }
+    },
+    {
+      "number": "3.9",
+      "label": "Number of affected transactions",
+      "section": "intermediate",
+      "type": "integer",
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if any transaction has been affected by the incident",
+        "final": "Yes, if any transaction has been affected by the incident"
+      }
+    },
+    {
+      "number": "3.10",
+      "label": "Percentage of affected transactions",
+      "section": "intermediate",
+      "type": "percentage",
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if any transaction has been affected by the incident",
+        "final": "Yes, if any transaction has been affected by the incident"
+      }
+    },
+    {
+      "number": "3.11",
+      "label": "Value of affected transactions",
+      "section": "intermediate",
+      "type": "money",
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if any transactions have been affected by the incident",
+        "final": "Yes, if any transaction has been affected by the incident"
+      }
+    },
+    {
+      "number": "3.12",
+      "label": "Information on whether the numbers are actual or estimates, or whether there has not been any impact",
+      "section": "intermediate",
+      "type": "multichoice",
+      "choices": [
+        "actual figures for clients affected",
+        "actual figures for financial counterparts affected",
+        "actual figures for transactions affected",
+        "estimates for clients affected",
+        "estimates for financial counterparts affected",
+        "estimates for transactions affected",
+        "no impact on clients",
+        "no impact on financial counterparts",
+        "no impact on transactions"
+      ],
+      "required": {
+        "initial": "no",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "3.13",
+      "label": "Reputational impact",
+      "section": "intermediate",
+      "type": "multichoice",
+      "choices": [
+        "the major ICT-related incident has been reflected in the media",
+        "the major ICT-related incident has resulted in repetitive complaints from different clients or financial counterparts on client-facing services or critical business relationships",
+        "the financial entity will not be able to or is likely not to be able to meet regulatory requirements as a result of the major ICT-related incident",
+        "the financial entity will or is likely to lose clients or financial counterparts with a material impact on its business as a result of the major ICT-related incident"
+      ],
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if ‘Reputational impact’ criterion met",
+        "final": "Yes, if ‘Reputational impact’ criterion met"
+      }
+    },
+    {
+      "number": "3.14",
+      "label": "Contextual information about the reputational impact",
+      "section": "intermediate",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if ‘Reputational impact’ criterion met.",
+        "final": "Yes, if ‘Reputational impact’ criterion met."
+      }
+    },
+    {
+      "number": "3.15",
+      "label": "Duration of the major ICT-related incident",
+      "section": "intermediate",
+      "type": "duration",
+      "required": {
+        "initial": "no",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "3.16",
+      "label": "Service downtime",
+      "section": "intermediate",
+      "type": "duration",
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if the incident has caused a service downtime",
+        "final": "Yes, if the incident has caused a service downtime"
+      }
+    },
+    {
+      "number": "3.17",
+      "label": "Information on whether the numbers for duration and service downtime are actual or estimates.",
+      "section": "intermediate",
+      "type": "choice",
+      "choices": [
+        "Actual figures",
+        "Estimates",
+        "Actual figures and estimates",
+        "No information available"
+      ],
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if ‘Duration and service downtime’ criterion met",
+        "final": "Yes, if ‘Duration and service downtime’ criterion met"
+      }
+    },
+    {
+      "number": "3.18",
+      "label": "Types of impact in the Member States",
+      "section": "intermediate",
+      "type": "multichoice",
+      "choices": [
+        "clients",
+        "financial counterparts",
+        "branch of the financial entity",
+        "financial entities within the group carrying out activities in the respective Member State",
+        "financial market infrastructure",
+        "third-party providers that may be common to other financial entities"
+      ],
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if ‘Geographical spread’ threshold is met",
+        "final": "Yes, if ‘Geographical spread’ threshold is met"
+      }
+    },
+    {
+      "number": "3.19",
+      "label": "Description of how the major ICT-related incident has an impact in other Member States",
+      "section": "intermediate",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if ‘Geographical spread’ threshold is met",
+        "final": "Yes, if ‘Geographical spread’ threshold is met"
+      }
+    },
+    {
+      "number": "3.20",
+      "label": "Materiality thresholds for the classification criterion ‘Data losses’",
+      "section": "intermediate",
+      "type": "multichoice",
+      "choices": ["availability", "authenticity", "integrity", "confidentiality"],
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if ‘Data losses’ criterion is met",
+        "final": "Yes, if ‘Data losses’ criterion is met"
+      }
+    },
+    {
+      "number": "3.21",
+      "label": "Description of the data losses",
+      "section": "intermediate",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if ‘Data losses’ criterion is met",
+        "final": "Yes, if ‘Data losses’ criterion is met"
+      }
+    },
+    {
+      "number": "3.22",
+      "label": "Classification criterion ‘Critical services affected’",
+      "section": "intermediate",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "3.23",
+      "label": "Type of the major ICT-related incident",
+      "section": "intermediate",
+      "type": "multichoice",
+      "choices": [
+        "Cybersecurity-related",
+        "Process failure",
+        "System failure",
+        "External event",
+        "Payment-related",
+        "Other (please specify)"
+      ],
+      "required": {
+        "initial": "no",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "3.24",
+      "label": "Other types of incidents",
+      "section": "intermediate",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if ‘other’ type of incidents is selected in data field 3.23",
+        "final": "Yes, if ‘other’ type of incidents is selected in data field 3.23"
+      }
+    },
+    {
+      "number": "3.25",
+      "label": "Threats and techniques used by the threat actor",
+      "section": "intermediate",
+      "type": "multichoice",
+      "choices": [
+        "Social engineering (including phishing)",
+        "(D)DoS",
+        "Identity theft",
+        "Data encryption for impact, including ransomware",
+        "Resource hijacking",
+        "Data exfiltration and manipulation, including identity theft",
+        "Data destruction",
+        "Defacement",
+        "Supply-chain attack",
+        "Other (please specify)"
+      ],
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if the type of the ICT-related incident is ‘cybersecurity-related’ in field 3.23",
+        "final": "Yes, if the type of the ICT-related incident is ‘cybersecurity-related’ in field 3.23"
+      }
+    },
+    {
+      "number": "3.26",
+      "label": "Other types of techniques",
+      "section": "intermediate",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if other’ type of techniques is selected in data field 3.25",
+        "final": "Yes, if other’ type of techniques is selected in data field 3.25"
+      }
+    },
+    {
+      "number": "3.27",
+      "label": "Information about affected functional areas and business processes",
+      "section": "intermediate",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "3.28",
+      "label": "Affected infrastructure components supporting business processes",
+      "section": "intermediate",
+      "type": "choice",
+      "choices": ["Yes", "No", "Information not available"],
+      "required": {
+        "initial": "no",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "3.29",
+      "label": "Information about affected infrastructure components supporting business processes",
+      "section": "intermediate",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if the incident has affected infrastructure components supporting business processes",
+        "final": "Yes, if the incident has affected infrastructure components supporting business processes"
+      }
+    },
+    {
+      "number": "3.30",
+      "label": "Impact on the financial interest of clients",
+      "section": "intermediate",
+      "type": "choice",
+      "choices": ["Yes", "No", "Information not available"],
+      "required": {
+        "initial": "no",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "3.31",
+      "label": "Reporting to other authorities",
+      "section": "intermediate",
+      "type": "multichoice",
+      "choices": [
+        "Police/Law Enforcement",
+        "CSIRT",
+        "Data Protection Authority",
+        "National Cybersecurity Agency",
+        "None",
+        "Other (please specify)"
+      ],
+      "required": {
+        "initial": "no",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "3.32",
+      "label": "Specification of ‘other’ authorities",
+      "section": "intermediate",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if ‘other’ type of authorities have been informed by the financial entity about the major ICT-related incident.",
+        "final": "Yes, if ‘other’ type of authorities have been informed by the financial entity about the major ICT-related incident"
+      }
+    },
+    {
+      "number": "3.33",
+      "label": "Temporary actions/measures taken or planned to be taken to recover from the incident",
+      "section": "intermediate",
+      "type": "boolean",
+      "required": {
+        "initial": "no",
+        "intermediate": "yes",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "3.34",
+      "label": "Description of any temporary actions and measures taken or planned to be taken to recover from the incident",
+      "section": "intermediate",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if temporary actions/measures have been taken or are planned to be taken (data field 3.33)",
+        "final": "Yes, if temporary actions/measures have been taken or are planned to be taken (data field 3.33)"
+      }
+    },
+    {
+      "number": "3.35",
+      "label": "Indicators of compromise",
+      "section": "intermediate",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "conditional",
+        "final": "conditional"
+      },
+      "conditions": {
+        "intermediate": "Yes, if cybersecurity-related is selected as a type of incident in data field 3.23",
+        "final": "Yes, if cybersecurity-related is selected as a type of incident in data field 3.23"
+      }
+    },
+    {
+      "number": "4.1",
+      "label": "High-level classification of root causes of the incident",
+      "section": "final",
+      "type": "multichoice",
+      "choices": [
+        "malicious actions",
+        "process failure",
+        "system failure / malfunction",
+        "human error",
+        "external event"
+      ],
+      "required": {
+        "initial": "no",
+        "intermediate": "no",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "4.2",
+      "label": "Detailed classification of root causes of the incident",
+      "section": "final",
+      "type": "multichoice",
+      "choices": [
+        "malicious actions: deliberate internal actions",
+        "malicious actions: deliberate physical damage/manipulation/theft",
+        "malicious actions: fraudulent actions",
+        "process failure: insufficient monitoring or failure of monitoring and control",
+        "process failure: insufficient/unclear roles and responsibilities",
+        "process failure: ICT risk management process failure",
+        "process failure: insufficient or failure of ICT operations and ICT security operations",
+        "process failure: insufficient or failure of ICT project management",
+        "process failure: inadequacy of internal policies, procedures and documentation",
+        "Process failure: inadequate ICT systems acquisition, development, and maintenance",
+        "process failure: other (please specify)",
+        "system failure: hardware capacity and performance",
+        "system failure: hardware maintenance",
+        "system failure: hardware obsolescence/ageing",
+        "system failure: software compatibility/configuration",
+        "system failure: software performance",
+        "system failure: network configuration",
+        "system failure: physical damage",
+        "system failure: other (please specify)",
+        "human error: omission",
+        "human error: mistake",
+        "human error: skills & knowledge",
+        "human error: inadequate human resources",
+        "human error miscommunication",
+        "human error: other (please specify)",
+        "external event: natural disasters/force majeure",
+        "external event: third-party failures",
+        "external event: other (please specify)"
+      ],
+      "required": {
+        "initial": "no",
+        "intermediate": "no",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "4.3",
+      "label": "Additional classification of root causes of the incident",
+      "section": "final",
+      "type": "multichoice",
+      "choices": [
+        "monitoring of policy adherence",
+        "monitoring of third-party service providers",
+        "monitoring and verification of remediation of vulnerabilities",
+        "identity and access management",
+        "encryption and cryptography",
+        "logging",
+        "failure in specifying accurate risk tolerance levels",
+        "insufficient vulnerability and threat assessments",
+        "inadequate risk treatment measures",
+        "poor management of residual ICT risks",
+        "vulnerability and patch management",
+        "change management",
+        "capacity and performance management",
+        "ICT asset management and information classification",
+        "backup and restore",
+        "error handling",
+        "inadequate ICT systems acquisition, development, and maintenance",
+        "insufficient or failure of software testing"
+      ],
+      "required": {
+        "initial": "no",
+        "intermediate": "no",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "4.4",
+      "label": "Other types of root cause types",
+      "section": "final",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "no",
+        "final": "conditional"
+      },
+      "conditions": {
+        "final": "Yes, if ‘other’ type of root causes is selected in data field 4.2."
+      }
+    },
+    {
+      "number": "4.5",
+      "label": "Information about the root causes of the incident",
+      "section": "final",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "no",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "4.6",
+      "label": "Incident resolution summary",
+      "section": "final",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "no",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "4.7",
+      "label": "Date and time when the incident root cause was addressed",
+      "section": "final",
+      "type": "datetime",
+      "required": {
+        "initial": "no",
+        "intermediate": "no",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "4.8",
+      "label": "Date and time when the incident was resolved",
+      "section": "final",
+      "type": "datetime",
+      "required": {
+        "initial": "no",
+        "intermediate": "no",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "4.9",
+      "label": "Information if the permanent resolution date of the incident differs from the initially planned implementation date",
+      "section": "final",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "no",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "4.10",
+      "label": "Assessment of risk to critical functions for resolution purposes",
+      "section": "final",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "no",
+        "final": "conditional"
+      },
+      "conditions": {
+        "final": "Yes, if the incident poses a risk to critical functions of financial entities under Article 2(1), point 35, of Directive 2014/59/EU"
+      }
+    },
+    {
+      "number": "4.11",
+      "label": "Information relevant for resolution authorities",
+      "section": "final",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "no",
+        "final": "conditional"
+      },
+      "conditions": {
+        "final": "Yes, if the incident has affected the resolvability of the entity or the group"
+      }
+    },
+    {
+      "number": "4.12",
+      "label": "Materiality threshold for the classification criterion ‘Economic impact’",
+      "section": "final",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "no",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "4.13",
+      "label": "Amount of gross direct and indirect costs and losses",
+      "section": "final",
+      "type": "money",
+      "required": {
+        "initial": "no",
+        "intermediate": "no",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "4.14",
+      "label": "Amount of financial recoveries",
+      "section": "final",
+      "type": "money",
+      "required": {
+        "initial": "no",
+        "intermediate": "no",
+        "final": "yes"
+      }
+    },
+    {
+      "number": "4.15",
+      "label": "Information on whether the non-major incidents have been recurring",
+      "section": "final",
+      "type": "text",
+      "required": {
+        "initial": "no",
+        "intermediate": "no",
+        "final": "conditional"
+      },
+      "conditions": {
+        "final": "Yes, if the major incident comprises more than one non-major recurring incidents."
+      }
+    },
+    {
+      "number": "4.16",
+      "label": "Date and time of occurrence of recurring incidents",
+      "section": "final",
+      "type": "datetime",
+      "required": {
+        "initial": "no",
+        "intermediate": "no",
+        "final": "conditional"
+      },
+      "conditions": {
+        "final": "Yes, for recurring incidents"
+      }
+    }
+  ]
+}

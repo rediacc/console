@@ -1,0 +1,57 @@
+---
+/**
+ * Home page proof band: four measured numbers, each linking to a public page
+ * that shows it. Facts sheet: BRIEF section 4 of the cyber side session.
+ *
+ * Internal sources (never shown on the site):
+ *   - 64 ms: reflink copy of a 2 GB repo. packages/www/public/assets/tutorials/tutorial-forking.cast
+ *   - 20.5 s: live migration downtime, 2 GB repo. tutorial-live-migration.cast
+ *   - 4.2 s: final delta of 23.1 MB during that migration. tutorial-live-migration.cast
+ *   - 99.96%: the parent served 4941 of 4943 health samples during a cluster fork.
+ *     docs/design/README.md "What is proven live"; the blog post states it in its TL;DR.
+ * The 63 s disaster-recovery restore (PLAN-backup-program.md) is left out: no public
+ * page states it yet. Add it back once one does.
+ */
+import type { Language } from '../../i18n/types';
+import { createTranslator } from '../../i18n/utils';
+import StatBand from '../visual/StatBand.astro';
+import '../../styles/home-additions.css';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props as Props;
+const { t } = createTranslator(lang);
+
+const items = [
+  {
+    value: t('home.proof.fork.value'),
+    label: t('home.proof.fork.label'),
+    sourceHref: `/${lang}/docs/tutorial-forking`,
+    sourceLabel: t('home.proof.fork.source'),
+  },
+  {
+    value: t('home.proof.migration.value'),
+    label: t('home.proof.migration.label'),
+    sourceHref: `/${lang}/docs/tutorial-live-migration`,
+    sourceLabel: t('home.proof.migration.source'),
+  },
+  {
+    value: t('home.proof.delta.value'),
+    label: t('home.proof.delta.label'),
+    sourceHref: `/${lang}/docs/tutorial-live-migration`,
+    sourceLabel: t('home.proof.delta.source'),
+  },
+  {
+    value: t('home.proof.cluster.value'),
+    label: t('home.proof.cluster.label'),
+    sourceHref: `/${lang}/blog/fork-a-running-kubernetes-cluster`,
+    sourceLabel: t('home.proof.cluster.source'),
+  },
+];
+---
+
+<div class="ha-proof">
+  <StatBand heading={t('home.proof.heading')} items={items} />
+</div>

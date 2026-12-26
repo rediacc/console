@@ -1,0 +1,74 @@
+/**
+ * Whether a run that exited non-zero only reports warnings (bench-eu 2026-12-01, worklist
+ * 3b7bc3fd): `rdc machine health` of a machine with a warning finding exits 1 and prints
+ * `success: false`, and every surface showed the run as a red failure, so the assistant read it as
+ * a crash.
+ *
+ * The verdict reads the structured result, never the command's name: the JSON envelope says
+ * `success: false` and its only error is the exit-1 one, the body names at least one finding, and
+ * every finding is a warning (or informational). A body that says `healthy: true`, a finding of any
+ * other severity, or an error with another exit code keeps the run a failure.
+ */
+
+/** The exit code a warnings-only result ends with (the health verdict's "warnings"). */
+export const WARNINGS_EXIT_CODE = 1;
+
+/** The finding severities a warnings-only result may carry; at least one must be a warning. */
+const WARNING_SEVERITIES: ReadonlySet<string> = new Set(['warning', 'info']);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Whether the envelope's errors are absent or only the exit-1 error the warnings raised. */
+function onlyWarningExit(errors: unknown): boolean {
+  if (errors === null || errors === undefined) return true;
+  if (!Array.isArray(errors)) return false;
+  return errors.every((error) => isRecord(error) && error.exitCode === WARNINGS_EXIT_CODE);
+}
+
+/** Whether `findings` is a non-empty list of warnings (and informational notes) with at least one warning. */
+function warningFindings(findings: unknown): boolean {
+  if (!Array.isArray(findings) || findings.length === 0) return false;
+  let warned = false;
+  for (const finding of findings) {
+    if (!isRecord(finding) || typeof finding.severity !== 'string') return false;
+    if (!WARNING_SEVERITIES.has(finding.severity)) return false;
+    if (finding.severity === 'warning') warned = true;
+  }
+  return warned;
+}
+
+/** Whether one parsed `rdc --output json` envelope is a warnings-only result. */
+export function isWarningsEnvelope(value: unknown): boolean {
+  if (!isRecord(value) || value.success !== false) return false;
+  if (!onlyWarningExit(value.errors)) return false;
+  const data = value.data;
+  if (!isRecord(data)) return false;
+  if (data.healthy === true) return false;
+  if (typeof data.exitCode === 'number' && data.exitCode !== WARNINGS_EXIT_CODE) return false;
+  return warningFindings(data.findings);
+}
+
+/** The JSON document of `printed`, or undefined when it is not one. */
+function parsedJson(printed: string): unknown {
+  const trimmed = printed.trim();
+  if (!trimmed.startsWith('{')) return undefined;
+  try {
+    return JSON.parse(trimmed) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Whether a run that exited with `exitCode` and printed `printed` (its stdout) ended with warnings
+ * only: the exit code is the warnings one and the printed envelope is {@link isWarningsEnvelope}.
+ */
+export function isWarningsOnlyRun(
+  printed: string | undefined,
+  exitCode: number | undefined
+): boolean {
+  if (exitCode !== WARNINGS_EXIT_CODE || !printed) return false;
+  return isWarningsEnvelope(parsedJson(printed));
+}

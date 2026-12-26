@@ -77,21 +77,29 @@ function parseProbe(output: string, tag: string): RemoteSlotProbe {
 /**
  * One exec, two slots. Each slot prints `<TAG>_HASH <hash>` and
  * `<TAG>_VERSION <text>` when its binary exists, or `<TAG>_ABSENT`.
- * A failed exec reads as both slots absent.
+ * A failed exec reads as both slots absent. `alongside` is shell that runs in
+ * the same exec; `extra` holds every line of the output, for what it printed.
  */
 export async function probeRemoteSlots(
   sftp: SFTPClient,
-  paths: RenetSlotPaths
-): Promise<{ slot: RemoteSlotProbe; current: RemoteSlotProbe }> {
+  paths: RenetSlotPaths,
+  alongside?: string
+): Promise<{ slot: RemoteSlotProbe; current: RemoteSlotProbe; extra: Set<string> }> {
   let output = '';
   try {
     output = await sftp.exec(
-      `${probeCommand('SLOT', paths.slot)}; ${probeCommand('CURRENT', paths.current)}`
+      [probeCommand('SLOT', paths.slot), probeCommand('CURRENT', paths.current), alongside]
+        .filter(Boolean)
+        .join('; ')
     );
   } catch {
     output = '';
   }
-  return { slot: parseProbe(output, 'SLOT'), current: parseProbe(output, 'CURRENT') };
+  return {
+    slot: parseProbe(output, 'SLOT'),
+    current: parseProbe(output, 'CURRENT'),
+    extra: new Set(output.split('\n').map((line) => line.trim())),
+  };
 }
 
 function classifyDrift(chosen: RemoteSlotProbe | null, localHash: string): RenetDrift {

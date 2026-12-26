@@ -1,0 +1,60 @@
+---
+title: "Arbejd med dit repository"
+description: "Åbn en tunnel fra en port til din browser, kør kommandoer i sandboxen, og synkroniser filer mellem din bærbare og repositoryet."
+category: "Tutorials"
+tags:
+  - repositories
+  - cli
+subcategory: essentials
+order: 6
+language: da
+sourceHash: "9402fb39d5435a36"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutorial: Arbejd med dit repository](/assets/tutorials/tutorial-work-with-repo.cast)
+
+# Arbejd med dit repository
+
+Din app kører, men indtil nu har du kun set den gennem `docker ps`. Tre kommandoer dækker det daglige arbejde: **tunnel** til at se appen i en browser, **term** til at køre kommandoer i sandboxen og **sync** til at flytte filer mellem din bærbare og repositoryet.
+
+## De tre daglige
+
+![Tunnel, term, sync](/img/tutorials/tutorial-work-with-repo/slide-1.svg)
+
+1. **Tunnel**: åbn din app i en browser.
+2. **Term**: kør en kommando i sandboxen.
+3. **Sync**: flyt filer ind og ud.
+
+## Tunnel: se din app i en browser
+
+Appen kører på serveren, ikke på din bærbare. Videresend en containers port over SSH:
+
+<TutorialStep number={1} />
+
+Åbn den adresse, som kommandoen viser, for eksempel `localhost:3000`, i din browser. Så ser du din app. Tryk på `Ctrl+C`, når du er færdig.
+
+## Term: kør kommandoer inde i repositoryet
+
+Spring VS Code over, når du kun har brug for en shell. Gå ind i repositoryets sandbox, og kør hvad som helst mod dets Docker-daemon:
+
+<TutorialStep number={2} />
+
+Du ser kun containerne for `my-app`, den samme visning som i VS Code.
+
+## Sync: flyt filer mellem bærbar og repository
+
+Se en forhåndsvisning først, hvis du er i tvivl. `--dry-run` viser, hvad der ville blive ændret, uden at kopiere noget:
+
+<TutorialStep number={3} />
+
+Når forhåndsvisningen ser rigtig ud, kan du køre overførslen for alvor:
+
+<TutorialStep number={4} />
+
+Tunnel, term, sync. Tre kommandoer dækker den daglige rutine.
+
+---
+
+Næste: [VS Code i din browser](/da/docs/tutorial-vscode-browser).

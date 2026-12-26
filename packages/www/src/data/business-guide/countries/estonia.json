@@ -1,0 +1,105 @@
+{
+  "code": "EE",
+  "checked": "2026-12-23",
+  "offices": [
+    {
+      "name": "e-Business Register",
+      "url": "https://ariregister.rik.ee/eng"
+    },
+    {
+      "name": "Estonian Tax and Customs Board",
+      "url": "https://www.emta.ee/en/business-client/registration-business/businesses/self-employed-persons"
+    }
+  ],
+  "points": {
+    "register": {
+      "confirmed": true,
+      "text": [
+        "A sole proprietor (FIE) must apply for entry in the business register before the activity starts.",
+        "You can also work through an entrepreneur account (ettevõtluskonto) at a bank.",
+        "If that account receives more than 40,000 euros in a calendar year, you must register."
+      ],
+      "links": [
+        {
+          "name": "Äriseadustik",
+          "url": "https://www.riigiteataja.ee/akt/106072023131"
+        },
+        {
+          "name": "Entrepreneur account",
+          "url": "https://www.emta.ee/en/private-client/taxes-and-payment/taxable-income/entrepreneur-account"
+        }
+      ]
+    },
+    "where": {
+      "confirmed": true,
+      "text": [
+        "You apply online in the business register and sign with a digital signature.",
+        "In the fast procedure the entry is made within one working day."
+      ],
+      "links": [
+        {
+          "name": "FIE-ks registreerimine",
+          "url": "https://www.eesti.ee/et/artikkel/ettevotlus/ettevotte-loomine/fieks-registreerimine"
+        }
+      ]
+    },
+    "cost": {
+      "confirmed": true,
+      "text": [
+        "In 2026 the state fee for a sole proprietor is 20 euros.",
+        "Opening an entrepreneur account is free."
+      ],
+      "links": [
+        {
+          "name": "Riigilõivuseadus",
+          "url": "https://www.riigiteataja.ee/akt/109042026003?leiaKehtiv="
+        }
+      ]
+    },
+    "tax": {
+      "confirmed": true,
+      "text": [
+        "From an entrepreneur account the bank takes at least 20% tax, and you cannot deduct costs.",
+        "A sole proprietor pays 22% income tax in 2026.",
+        "You must register for VAT when your sales in Estonia pass 40,000 euros in a year.",
+        "Under EU rules you also need a VAT number to sell services for which the customer owes the VAT."
+      ],
+      "links": [
+        {
+          "name": "Income tax",
+          "url": "https://www.emta.ee/en/business-client/registration-business/businesses/self-employed-persons/income-tax"
+        },
+        {
+          "name": "Registration as a VAT payer",
+          "url": "https://www.emta.ee/en/business-client/taxes-and-payment/value-added-tax/registration-vat-payer"
+        },
+        {
+          "name": "VAT identification numbers",
+          "url": "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/vat-identification-numbers_en"
+        }
+      ]
+    },
+    "think": {
+      "confirmed": true,
+      "text": [
+        "A sole proprietor usually pays social tax in advance, 877.14 euros per quarter in 2026 and 936.54 euros in 2027.",
+        "You do not pay it if your employer already pays at least as much social tax for you.",
+        "With an entrepreneur account or an active sole proprietorship you cannot register as unemployed."
+      ],
+      "links": [
+        {
+          "name": "When advance payments need not be paid",
+          "url": "https://www.emta.ee/en/business-client/registration-business/businesses/self-employed-persons/when-advance-payments-need-not-be-paid"
+        },
+        {
+          "name": "Maksumuudatused 2027. aastal",
+          "url": "https://www.emta.ee/uudised/maksumuudatused-2027-aastal"
+        },
+        {
+          "name": "Unemployment registration",
+          "url": "https://www.tootukassa.ee/en/services/job-search/unemployment-registration"
+        }
+      ]
+    }
+  }
+}

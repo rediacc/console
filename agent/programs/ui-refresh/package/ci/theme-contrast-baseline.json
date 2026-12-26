@@ -1,0 +1,11 @@
+{
+  "note": "Known violations, shrink-only. A listed violation that no longer occurs fails the gate (stale entry); a new one fails too.",
+  "violations": {
+    "watcher-red.json": ["R4"],
+    "warmth.json": ["R4"]
+  },
+  "why": {
+    "watcher-red.json R4": "Red accent is the style's identity and equals the danger red. Owner decision pending: keep red accent and move danger to another hue + ✕ shape, or make buttons neutral and keep red for highlights only.",
+    "warmth.json R4": "Coral accent is close to the danger red. Same decision as above."
+  }
+}

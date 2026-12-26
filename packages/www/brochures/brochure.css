@@ -1,0 +1,396 @@
+/* The brochures on A4. Colors, fonts and radii are tokens of public/styles/main.css (scripts/lib/brochure-render.ts). */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 210mm;
+  color: var(--color-text);
+  font: 400 10.2pt / 1.45 var(--font-family);
+  font-variant-ligatures: none; /* so that a search for "config" finds it in the PDF */
+  text-rendering: geometricPrecision; /* else the letters keep the widths of the screen */
+  text-wrap: pretty;
+  -webkit-print-color-adjust: exact;
+}
+
+a {
+  color: var(--color-brand-primary);
+}
+
+code {
+  font-family: var(--font-family-mono);
+  font-size: 0.92em;
+}
+
+sup {
+  font-size: 0.7em;
+  line-height: 0;
+}
+
+sup a {
+  padding: 0 0.15em;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ---- The page ---- */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 296.9mm;
+  padding: 15mm 18mm 10mm;
+  break-after: page;
+}
+
+.page:last-child {
+  break-after: auto;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4.5mm;
+  justify-content: space-between;
+  min-height: 0;
+}
+
+.page > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 7mm;
+  padding-top: 3mm;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-tertiary);
+  font-size: 8.5pt;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5mm;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.brand svg {
+  width: 5mm;
+  height: 5mm;
+}
+
+/* ---- The title page ---- */
+.cover {
+  padding-top: 15mm;
+}
+
+.cover .head,
+.cover .imprint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-text-secondary);
+}
+
+.cover .head {
+  margin-bottom: 15mm;
+}
+
+.cover .imprint {
+  margin-top: 8mm;
+  padding-top: 3mm;
+  border-top: 1px solid var(--color-border);
+  font-size: 9.5pt;
+}
+
+.cover .brand {
+  gap: 2.5mm;
+  font-size: 16pt;
+}
+
+.cover .brand svg {
+  width: 10mm;
+  height: 10mm;
+}
+
+h1 {
+  max-width: 165mm;
+  font-size: 34pt;
+  font-weight: 650;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.subtitle {
+  max-width: 150mm;
+  margin-top: 5mm;
+  color: var(--color-text-secondary);
+  font-size: 14pt;
+  line-height: 1.4;
+}
+
+.short {
+  padding: 6mm 7mm;
+  border-left: 1mm solid var(--color-brand-primary);
+  background: var(--color-brand-tint);
+}
+
+.short h2 {
+  margin-bottom: 2.5mm;
+  font-size: 13pt;
+}
+
+.short li {
+  font-size: 11pt;
+}
+
+/* ---- Headings and text ---- */
+h2 {
+  font-size: 21pt;
+  font-weight: 650;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+h3 {
+  margin-bottom: 2mm;
+  font-size: 12.5pt;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+h4 {
+  margin-bottom: 1mm;
+  font-size: 10.5pt;
+  font-weight: 600;
+}
+
+.lead {
+  margin-top: 2.5mm;
+  color: var(--color-text-secondary);
+  font-size: 12pt;
+}
+
+p + p,
+p + ul,
+p + ol {
+  margin-top: 2mm;
+}
+
+ul,
+ol {
+  padding-left: 5.5mm;
+}
+
+li + li {
+  margin-top: 1.5mm;
+}
+
+li::marker {
+  color: var(--color-brand-primary);
+  font-weight: 600;
+}
+
+.bold {
+  font-weight: 600;
+}
+
+/* ---- Blocks ---- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3.5mm;
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+p + .grid,
+p + pre,
+p + table {
+  margin-top: 2.5mm;
+}
+
+.card,
+.number {
+  padding: 4mm 4.5mm;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.number .value {
+  color: var(--color-brand-primary);
+  font-size: 23pt;
+  font-weight: 650;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.2;
+}
+
+.number p + p {
+  margin-top: 1mm;
+  font-size: 9.5pt;
+  line-height: 1.4;
+}
+
+.grid + p {
+  margin-top: 2.5mm;
+  color: var(--color-text-secondary);
+  font-size: 9.5pt;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.3pt;
+  line-height: 1.4;
+}
+
+caption {
+  padding-bottom: 1.5mm;
+  color: var(--color-text-secondary);
+  text-align: left;
+}
+
+th,
+td {
+  padding: 1.5mm 2.5mm;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+tbody th {
+  width: 26%;
+  font-weight: 600;
+}
+
+th:first-child:nth-last-child(4) {
+  width: 21%;
+}
+
+thead th {
+  border-bottom: 1.5px solid var(--color-brand-primary);
+  background: var(--color-brand-tint);
+  font-weight: 600;
+}
+
+pre {
+  padding: 3.5mm 4.5mm;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-light);
+  font-size: 9pt;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+pre + p {
+  margin-top: 2mm;
+}
+
+.comment {
+  color: var(--color-text-secondary);
+}
+
+.block-note {
+  padding: 4mm 5mm;
+  border-left: 1mm solid var(--color-brand-primary);
+  background: var(--color-brand-tint);
+}
+
+.block-note h3 {
+  margin-bottom: 1mm;
+  font-size: 11pt;
+}
+
+.block-sources ol {
+  font-size: 8.8pt;
+  line-height: 1.4;
+}
+
+.block-sources li + li {
+  margin-top: 1mm;
+}
+
+.block-sources a {
+  overflow-wrap: anywhere;
+}
+
+ol + .legal {
+  margin-top: 3mm;
+  color: var(--color-text-secondary);
+  font-size: 9.3pt;
+}
+
+/* ---- Pictures: inline SVG that uses these classes and no colors of its own ---- */
+figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+figcaption {
+  margin-top: 2mm;
+  color: var(--color-text-secondary);
+  font-size: 9.3pt;
+}
+
+svg .box {
+  fill: var(--color-surface);
+  stroke: var(--color-text-tertiary);
+  stroke-width: 1.5;
+}
+
+svg .area {
+  fill: var(--color-brand-tint);
+}
+
+svg .area-plain {
+  fill: var(--color-bg-light);
+}
+
+svg .line {
+  fill: none;
+  stroke: var(--color-text-tertiary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+svg .key {
+  fill: none;
+  stroke: var(--color-brand-primary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+svg text {
+  fill: var(--color-text);
+  font-family: var(--font-family);
+  font-size: 13px;
+}
+
+svg .strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+svg .soft {
+  fill: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+svg .middle {
+  text-anchor: middle;
+}

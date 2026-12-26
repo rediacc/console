@@ -8,6 +8,8 @@ from __future__ import annotations
 import datetime
 import json
 
+import pytest
+
 from rediacc_hooks.tests import wlfix
 
 ME = "d778be9d"
@@ -81,3 +83,44 @@ def test_rs3_the_horizon_is_the_registered_dead_hours_knob(tmp_path, monkeypatch
     assert _ids(store, ME) == ["peer-3h"], (
         "CONTROL: the same report inside a 24h horizon must count"
     )
+
+
+def test_rs4_a_mistyped_dead_hours_falls_back_to_the_default_instead_of_raising(
+    tmp_path, monkeypatch
+):
+    """wl_store.dead_hours is the one reader: `abc` and `0` mean 24h, so a 30-day-old foreign report stays out and a 3h-old one stays in."""
+    store = _store(tmp_path, [("peer-3h", PEER, 3), ("old-peer", PEER, 24 * 30)])
+    for bad in ("abc", "0", "-5"):
+        monkeypatch.setenv("WORKLIST_DEAD_HOURS", bad)
+        assert _ids(store, ME) == ["peer-3h"], bad
+
+
+# _peer_live: the narrowed (OSError, ValueError) set is complete for worklist_for (review 3572f778.1).
+def test_pl1_an_unusable_temp_directory_gives_none(tmp_path, monkeypatch):
+    blocker = tmp_path / "file"
+    blocker.write_text("x", encoding="utf-8")
+    # TMPDIR names a regular file, so mkdir of <TMPDIR>/claude-worklist raises OSError (NotADirectoryError).
+    monkeypatch.setenv("TMPDIR", str(blocker))
+    assert wlfix.import_wl("wl_report")._peer_live(str(tmp_path)) is None
+
+
+def test_pl2_a_start_path_with_a_nul_byte_gives_none(tmp_path, monkeypatch):
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    assert wlfix.import_wl("wl_report")._peer_live("bad\0path") is None
+
+
+def test_pl3_control_a_usable_start_builds_the_liveness_reading(tmp_path, monkeypatch):
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    live = wlfix.import_wl("wl_report")._peer_live(str(tmp_path))
+    assert callable(live), "a buildable worklist path gave no liveness reading"
+
+
+def test_pl4_an_unexpected_exception_is_not_swallowed(tmp_path, monkeypatch):
+    report = wlfix.import_wl("wl_report")
+
+    def boom(_start):
+        raise RuntimeError("defect, not an environment fault")
+
+    monkeypatch.setattr(report.C, "worklist_for", boom)
+    with pytest.raises(RuntimeError):
+        report._peer_live(str(tmp_path))

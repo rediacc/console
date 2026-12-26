@@ -19,7 +19,7 @@
       "text": "Agora vamos registar o servidor a partir da linha de comandos, fornecendo o nome, o endereço IP e o utilizador SSH. As chaves de anfitrião são verificadas automaticamente para acesso seguro.",
       "afterText": "Servidor registado. As chaves de anfitrião foram verificadas automaticamente.",
       "cardLabel": "Configurar Máquina",
-      "prose": "Provisione o servidor. Isso instala o renet e cria o armazenamento de dados criptografado."
+      "prose": "Provisione o servidor. Isso instala o agente Rediacc e cria o armazenamento de dados criptografado."
     },
     {
       "id": "tutorial-add-server-03",
@@ -50,7 +50,7 @@
     "intro": "Adicionando Seu Primeiro Servidor",
     "two-tool-architecture": "Como o Rediacc conecta ao seu servidor",
     "cast-step-0": "Passo 1: Registrar o servidor",
-    "cast-step-1": "Passo 2: Provisionar o renet",
+    "cast-step-1": "Passo 2: Instalar o agente Rediacc",
     "cast-step-2": "Passo 3: Inspecionar o arquivo de configuração",
     "outro": "A seguir: Criando Seu Primeiro Repositório"
   }

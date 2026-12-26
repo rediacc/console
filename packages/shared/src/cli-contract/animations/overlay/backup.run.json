@@ -1,0 +1,79 @@
+{
+  "command": "backup run",
+  "family": "backup-vault",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "reach",
+      "titleKey": "console.animations.cmd.backup-run.step.reach.title",
+      "detailKey": "console.animations.cmd.backup-run.step.reach.detail",
+      "emits": [],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
+    },
+    {
+      "id": "connect",
+      "titleKey": "console.animations.cmd.backup-run.step.connect.title",
+      "detailKey": "console.animations.cmd.backup-run.step.connect.detail",
+      "emits": ["config", "ssh_connect", "renet_provision"],
+      "internal": ["seedStrategyRetention", "stageAdhocUnit"]
+    },
+    {
+      "id": "backup",
+      "titleKey": "console.animations.cmd.backup-run.step.backup.title",
+      "detailKey": "console.animations.cmd.backup-run.step.backup.detail",
+      "emits": [],
+      "internal": ["renet_run", "backup-unit"]
+    }
+  ],
+  "data": {
+    "strategy": {
+      "from": "args",
+      "path": "strategy",
+      "required": false
+    },
+    "machine": {
+      "from": "args",
+      "path": "machine",
+      "required": true
+    },
+    "units": {
+      "from": "config",
+      "path": "backup strategies bound to the machine, as rediacc-backup-<unit>"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.backup-run.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-run.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "renet emits no step_start or step_done for the backup itself: the job is `systemctl start rediacc-backup-<unit>.service` (private/renet/cmd/renet/job_commands.go:1072) and the unit commands (backup push, snapshot, verify) write to the journal, not to the job stream, so no snapshot, chunk or new-versus-reused byte data reaches the run.",
+    "no step_progress: new versus reused bytes need an event from the backup unit.",
+    "retention seeding, ad-hoc unit staging and the renet provisioning in backup-ops.ts:99-125 run before the job over SFTP and emit no step event of their own.",
+    "job cancel ends the `systemctl start` client (job_commands.go runCommandJob); the oneshot unit is expected to keep running, and `backup cancel` is the command that stops units, so cancel is none here until a backend abort exists.",
+    "no left_behind event: a failed run is read through `backup status`."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/serve/request-timing.ts:74",
+      "packages/cli/src/services/serve/request-timing.ts:77",
+      "packages/cli/src/services/serve/request-timing.ts:79",
+      "packages/cli/src/services/serve/server.ts:330",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/command-kind-session.ts:88",
+      "packages/cli/src/services/executor/command-kind-session.ts:46",
+      "packages/cli/src/commands/backup-ops.ts:159",
+      "packages/cli/src/services/jobs/plans-machine.ts:33",
+      "private/renet/cmd/renet/job_commands.go:1073"
+    ]
+  }
+}

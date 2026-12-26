@@ -146,8 +146,8 @@ def verdict(obs: dict) -> list[str]:
         out.append("the image ships renet %r but the staged manifest names %r" % (renet, manifest))
     if obs.get("session_status") != 200:
         out.append(
-            "POST /v1/session with a caller token answered %r, expected 200"
-            % obs.get("session_status")
+            "POST /v1/session with a caller token answered %r, expected 200; body: %s"
+            % (obs.get("session_status"), obs.get("session_body", "").strip()[-300:])
         )
     if "AUTH Bearer %s POST" % EXECUTOR_TOKEN not in obs.get("account_log", ""):
         out.append(
@@ -285,6 +285,23 @@ def selftest() -> bool:
         ),
     ):
         control(label, len(verdict({**HEALTHY, **patch})) == 1)
+    control(
+        "the executor env carries REDIACC_EXECUTOR_TARGET",
+        any(a.startswith("REDIACC_EXECUTOR_TARGET=") for a in _executor_env_args()),
+    )
+    control(
+        "a 503 session is a finding that quotes the response body",
+        any(
+            "EXECUTOR_IDENTITY_MISSING" in f
+            for f in verdict(
+                {
+                    **HEALTHY,
+                    "session_status": 503,
+                    "session_body": '{"code":"EXECUTOR_IDENTITY_MISSING"}',
+                }
+            )
+        ),
+    )
     control("the fake account server answers as assumed", _fake_account_control())
     return failed
 
@@ -342,6 +359,17 @@ def _running(name: str) -> tuple[bool, int | None]:
     return running == "true", int(code)
 
 
+def _executor_env_args() -> list[str]:
+    """The executor container's `-e KEY=VALUE` arguments (the tokenless control container gets none)."""
+    env = (
+        "REDIACC_TOKEN=" + EXECUTOR_TOKEN,
+        "REDIACC_ACCOUNT_SERVER=http://account:%d" % ACCOUNT_PORT,
+        "REDIACC_EXECUTOR_ORG_ID=org-smoke",
+        "REDIACC_EXECUTOR_TARGET=dev",
+    )
+    return [arg for kv in env for arg in ("-e", kv)]
+
+
 def observe(tag: str, suffix: str, manifest_version: str) -> dict:
     """Run the image and collect what verdict() judges."""
     net = "rediacc-proxy-smoke-%s" % suffix
@@ -358,12 +386,10 @@ def observe(tag: str, suffix: str, manifest_version: str) -> dict:
             tag, "node", "-e", FAKE_ACCOUNT_JS,
             check=True,
         )  # fmt: skip
-        # The image's own CMD, with the variables OrgExecutor's env sets (workers/proxy/src/org-executor-support.ts): the token, the account server and the one org the executor is pinned to, which the fake account's introspection names.
+        # The image's own CMD, with the variables OrgExecutor's env sets (workers/proxy/src/org-executor-support.ts): the token, the account server, the one org the executor is pinned to (which the fake account's introspection names) and REDIACC_EXECUTOR_TARGET, without which a container executor refuses every session open with EXECUTOR_IDENTITY_MISSING (503).
         _docker(
             "run", "-d", "--name", executor, "--network", net, "--network-alias", "executor",
-            "-e", "REDIACC_TOKEN=" + EXECUTOR_TOKEN,
-            "-e", "REDIACC_ACCOUNT_SERVER=http://account:%d" % ACCOUNT_PORT,
-            "-e", "REDIACC_EXECUTOR_ORG_ID=org-smoke",
+            *_executor_env_args(),
             tag,
             check=True,
         )  # fmt: skip
@@ -390,9 +416,9 @@ def observe(tag: str, suffix: str, manifest_version: str) -> dict:
         except json.JSONDecodeError:
             obs["server_info"] = {}
 
-        obs["session_status"] = _probe(account, "POST", base + "/v1/session", CALLER_TOKEN).get(
-            "status"
-        )
+        session = _probe(account, "POST", base + "/v1/session", CALLER_TOKEN)
+        obs["session_status"] = session.get("status")
+        obs["session_body"] = str(session.get("body") or session.get("error") or "")
         logs = _docker("logs", account)
         obs["account_log"] = logs.stdout + logs.stderr
 

@@ -1,0 +1,94 @@
+{
+  "command": "backup repair",
+  "family": "health-check",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "scan-store",
+      "titleKey": "console.animations.cmd.backup-repair.steps.scan-store.title",
+      "detailKey": "console.animations.cmd.backup-repair.steps.scan-store.detail",
+      "emits": [],
+      "internal": [],
+      "progress": "items"
+    },
+    {
+      "id": "clear-bad-objects",
+      "titleKey": "console.animations.cmd.backup-repair.steps.clear-bad-objects.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "reupload",
+      "titleKey": "console.animations.cmd.backup-repair.steps.reupload.title",
+      "detailKey": "console.animations.cmd.backup-repair.steps.reupload.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "license"]
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "repo-ref",
+      "required": true
+    },
+    "dryRun": {
+      "from": "args",
+      "path": "--dry-run"
+    },
+    "checked": {
+      "from": "output",
+      "path": "checked",
+      "required": true
+    },
+    "missing": {
+      "from": "output",
+      "path": "missing"
+    },
+    "corrupt": {
+      "from": "output",
+      "path": "corrupt"
+    },
+    "uploaded": {
+      "from": "output",
+      "path": "uploaded"
+    },
+    "unrepairable": {
+      "from": "output",
+      "path": "unrepairable"
+    },
+    "status": {
+      "from": "output",
+      "path": "status",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.backup-repair.badge.repaired",
+      "summaryKey": "console.animations.cmd.backup-repair.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-repair.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events: the scan is a background job started by one POST to /backups/verify and polled at GET /backups/jobs/:id, the clear is POSTs to /backups/chunks/repair (200 hashes per call) and the re-upload is renet backup_repair, which emits no step_start.",
+    "No per-hash progress from the machine leg; only the final record (uploaded, alreadyPresent, unrepairable).",
+    "A partial repair is a status field in the JSON result and a warning line; no error_code."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/backup-store-verify.ts:40",
+      "packages/cli/src/commands/backup-repair.ts:70",
+      "packages/cli/src/commands/backup-repair.ts:91",
+      "packages/cli/src/commands/backup-repair.ts:118",
+      "packages/cli/src/commands/backup-repair.ts:134",
+      "packages/cli/src/commands/backup-repair.ts:141"
+    ]
+  }
+}

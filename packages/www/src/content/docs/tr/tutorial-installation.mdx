@@ -8,8 +8,8 @@ tags:
 subcategory: essentials
 order: 1
 language: tr
-sourceHash: "c64a66a4ac73c751"
-sourceCommit: "b3a23cc367115224b37a5eb572f3cd011a334a87"
+sourceHash: "8334c6fcdc1b42d4"
+sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -24,7 +24,7 @@ import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
 
 ![Three steps overview](/img/tutorials/tutorial-installation/slide-1.svg)
 
-1. [Kurulum sayfasını](/en/install) açın.
+1. [Kurulum sayfasını](/tr/install) açın.
 2. İşletim sisteminizi seçin.
 3. Kurulum komutunu kopyalayıp terminalinize yapıştırın.
 
@@ -38,8 +38,6 @@ Kurulum sayfası sizin için doğru komutu oluşturur. Windows (PowerShell) üze
 iwr -useb https://www.rediacc.com/install.ps1 | iex
 ```
 
-> `time` öneki, bir komutun ne kadar sürdüğünü yazdıran bir kabuk numarasıdır. Bu seriyi boyunca her adımın gerçek hızını görebilmeniz için kullanıyoruz. İsteğe bağlıdır; istemiyorsanız kaldırabilirsiniz.
-
 ## Adım 2: Kurulumu doğrulayın
 
 <TutorialStep number={2} />
@@ -48,14 +46,16 @@ Node, SSH ve `rdc`'nin diğer bağımlılıklarını kontrol etmek ve eksik olan
 
 ## `rdc` neden dizüstü bilgisayarınızda yaşar?
 
-![rdc on your laptop, renet on the server](/img/tutorials/tutorial-installation/slide-2.svg)
+![Dizüstü bilgisayarınızda rdc, sunucuda Rediacc ajanı](/img/tutorials/tutorial-installation/slide-2.svg)
 
-`rdc`, dizüstü bilgisayarınızdaki CLI aracıdır. Sunucu ise `renet` adlı ayrı bir bileşen çalıştırır. `rdc`, SSH üzerinden `renet`'i yapılandırır ve yönetir. Sunucularınıza manuel olarak SSH yapmanıza hiç gerek kalmaz. `rdc` bunu sizin için halleder. Bu şekilde çalışır: makinenizde tek bir araç, sunucuda doğrudan yönetilecek bir şey yok.
+`rdc`, dizüstü bilgisayarınızdaki CLI aracıdır. Sunucu ise Rediacc ajanını çalıştırır; `rdc` bu ajanı SSH üzerinden kurar ve yönetir. Sunucularınıza manuel olarak SSH yapmanıza hiç gerek kalmaz. `rdc` bunu sizin için halleder. Bu şekilde çalışır: makinenizde tek bir araç, sunucuda doğrudan yönetilecek bir şey yok.
 
-renet yapılandırmasını sonraki iki öğreticide ele alacağız. CLI kurulumundan daha karmaşıktır, ancak bunu makine başına yalnızca bir kez yaparsınız.
+Sunucu kurulumunu sonraki iki öğreticide ele alacağız. CLI kurulumundan daha karmaşıktır, ancak bunu makine başına yalnızca bir kez yaparsınız.
+
+Her öğretici kendi başına ayakta durur: kullandığı makineyi, yapılandırmayı ve depoları kendisi kurar; bir öğreticiden kalan hiçbir şey bir sonrakine taşınmaz.
 
 Her öğretici kendi başınadır: kullandığı makineyi, yapılandırmayı ve depoları kurar ve bir öğreticinin geride bıraktığı hiçbir şey bir sonrakine geçmez.
 
 ---
 
-Sonraki: [SSH Anahtar Yapılandırması](/en/docs/tutorial-ssh-keys).
+Sonraki: [SSH Anahtar Yapılandırması](/tr/docs/tutorial-ssh-keys).

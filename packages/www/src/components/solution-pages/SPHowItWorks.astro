@@ -2,6 +2,7 @@
 import { getIcon } from './icons';
 import SPCloneSpark from './SPCloneSpark.astro';
 import type { SolutionRole } from '../../config/solution-pages';
+import { keepUnits } from './units';
 
 interface Service {
   name: string;
@@ -42,15 +43,21 @@ interface PipelineArrow {
 }
 
 interface Props {
-  /* Mechanism taxonomy from src/config/solution-pages.ts. A `property` page's
-     steps are facets of one capability, not an ordered procedure, so numbering
-     them asserts a sequence that does not exist ("Generate / Encrypt / Control",
-     "Open formats / Move with one command / Nothing to lock in"). Those pages
-     render an unnumbered list; copy/test/recover pages keep the numbers. */
+  /* Mechanism taxonomy from src/config/solution-pages.ts. Every role now renders the same numbered circles
+     (F5 review, item 7: the `property` pages' faint unnumbered icons read as a different, unfinished design
+     next to the others); kept so callers need not change. */
   role?: SolutionRole;
+  /**
+   * The mock pictures under the steps (cloneVisual, costVisual, pipelineVisual). The solution page template
+   * (SolutionTemplate.astro) passes false: its hero stage is the picture, and the mocks carried invented sizes and
+   * names. Default true.
+   */
+  visuals?: boolean;
   howItWorks: {
     title: string;
-    steps: { title: string; description: string; icon: string }[];
+    /** `command`: the step's one rdc command, shown as a code chip under its sentence (plain words in the
+     *  sentence, the command in the chip). */
+    steps: { title: string; description: string; icon: string; command?: string }[];
     cloneVisual?: {
       production: ServerCard & { cardClass?: string };
       clone: ServerCard & { cardClass?: string; patchInfo?: string };
@@ -68,44 +75,46 @@ interface Props {
   };
 }
 
-const { howItWorks, role } = Astro.props;
+const { howItWorks, visuals = true } = Astro.props;
 
-/* One marker per step, weighted so it reads as one thing, not two competing ones.
-   Earlier this was a flat numbered circle with no icon at all for ordered steps
-   (a numbered circle AND a same-size icon both saying "step N of 3" was tried and
-   reverted). This keeps that reasoning: the icon is still the dominant glyph, the
-   number is now a small corner badge on it rather than a second equal-weight
-   marker, so a numbered step shows what it does (icon) and where it sits in the
-   sequence (badge) without repeating the same fact twice at the same size. */
-const numbered = role !== 'property';
+/* One marker per step, weighted so it reads as one thing, not two competing ones:
+   the icon in a filled circle is the dominant glyph, the number a small corner
+   badge on it, so a step shows what it does (icon) and where it sits (badge)
+   without repeating the same fact twice at the same size. */
 ---
 
 <section class="sp-how-it-works">
   <div class="sp-how-it-works-inner">
     <h2>{howItWorks.title}</h2>
 
-    <div class:list={['sp-steps', !numbered && 'sp-steps--plain']}>
+    <div class="sp-steps">
       {howItWorks.steps.map((step, i) => (
         <div class="sp-step">
-          {numbered ? (
-            <div class="sp-step-icon-wrap">
-              <div class="sp-step-icon">
-                <Fragment set:html={getIcon(step.icon)} />
-              </div>
-              <span class="sp-step-number-badge">{i + 1}</span>
-            </div>
-          ) : (
+          <div class="sp-step-icon-wrap">
             <div class="sp-step-icon">
               <Fragment set:html={getIcon(step.icon)} />
             </div>
-          )}
+            <span class="sp-step-number-badge">{i + 1}</span>
+          </div>
           <h3>{step.title}</h3>
-          <p>{step.description}</p>
+          <p>{keepUnits(step.description)}</p>
+          {/* Each token unbreakable (a hyphen is a break point otherwise: `--destination` broke as "-- destination"),
+              the spaces between them the only places a line may wrap. */}
+          {step.command && (
+            <code class="sp-step-command">
+              {step.command.split(' ').map((token, j) => (
+                <Fragment>
+                  {j > 0 && ' '}
+                  <span class="sp-step-token">{token}</span>
+                </Fragment>
+              ))}
+            </code>
+          )}
         </div>
       ))}
     </div>
 
-    {howItWorks.cloneVisual && (
+    {visuals && howItWorks.cloneVisual && (
       <div class="sp-clone-visual reveal">
         <div class:list={['sp-server-card', howItWorks.cloneVisual.production.cardClass ?? 'production']}>
           <div class="sp-server-card-header">
@@ -160,7 +169,7 @@ const numbered = role !== 'property';
       </div>
     )}
 
-    {howItWorks.costVisual && (
+    {visuals && howItWorks.costVisual && (
       <div class="sp-cost-visual reveal">
         <div class:list={['sp-cost-card', howItWorks.costVisual.wasteful.cardClass ?? 'wasteful']}>
           <div class="sp-cost-card-header">
@@ -210,7 +219,7 @@ const numbered = role !== 'property';
       </div>
     )}
 
-    {howItWorks.pipelineVisual && (
+    {visuals && howItWorks.pipelineVisual && (
       <div class="sp-pipeline-visual reveal">
         {howItWorks.pipelineVisual.cards.map((card, i) => (
           <Fragment>
@@ -247,6 +256,8 @@ const numbered = role !== 'property';
         ))}
       </div>
     )}
+    {/* The template's row of disclosures under the steps (SolutionTemplate.astro); empty elsewhere. */}
+    <slot />
   </div>
 </section>
 

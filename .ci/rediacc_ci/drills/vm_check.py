@@ -1,10 +1,14 @@
 """`npm run vm:check`: prove the renet side (the repo shell, sync, SFTP and VS Code paths of `rdc` on the ops VMs) and the account side (private/account's suites and the account drills against a fresh dev gateway), and write the receipt the push guard reads.
 
     npm run vm:check [-- --changed] [--os <image>] [--parent <grand>] [--machine <name>] [--wait <s>] [--selftest] [--keep-work]
+    npm run vm:check -- --windows-client <ip> [--rdc-exe <path>]
     npm run vm:check -- [--changed] --dry-run [--paths <path>[,...]]
+    npm run vm:check -- [--changed] --sides <side>[,<side>]
     ./run.sh drill vmcheck [same flags]
 
-AREAS. `.ci/config/proof-tiers.json` `tiers.vm.areas` (agent/plans/PLAN-renet-change-test-triggers.md Design item 3) splits the renet surface into license, functions, migrate, multi-vm, ceph, kube and backup. The areas a change touches are read from the same diff as the sides, with or without `--changed` (a full run cannot be the way past an area); an unresolved push base selects every area. A `vmcheck` leg names steps of this battery and runs on its worker fleet (the license area's A0 and A2.3 run even when the account side is not required). A `receipt` leg is judged by that receipt (the backup area by the backup-check receipt). An `external` leg (an e2e suite on a fleet of its own) runs after the base battery, under the same fleet lock, and only when the battery has no finding (`_external_legs`): this run's forks are torn down first, because an e2e global setup can recreate the VMs; the leg's fleet is reused when every ip runs, else brought up with its `up` recipe (`fleet_up_plan` admits only `[VAR=value ...] ./rdc.sh ops up [flags]`, so a prose recipe is NOT_VERIFIED, never skipped); a running worker whose recipe sets VM_DSK=<N> must have a root disk of N GiB or more (`_undersized`, one ssh per VM), else the leg is NOT_VERIFIED `fleet-disk-too-small` naming `ops down` and the recipe, since `ops up` leaves a running VM alone and, like P3's `fleet-os-mismatch`, nothing here tears a running fleet down; A0 has already made sure the dev gateway answers, which the e2e setup licenses against through .account-state; the leg's commands run from the console root under the suites' scrubbed environment, the last judged by `classify_e2e` from its exit code and TextFileReporter's per-test lines, and the outcome is one `X.<leg id>` row (a failed test is a failed assertion, a fleet, setup or empty run is NOT_VERIFIED). Then XR proves the parent grand is still on the worker and recreates it when the e2e setup removed it. After the run each leg is judged (`judge_areas`, recorded as the receipt's `areas`), and any leg not proven turns a VERIFIED run into NOT_VERIFIED `area-not-verified`, naming the leg, its fleet and the exact commands. A renet path in no area gets the base battery alone.
+AREAS. `.ci/config/proof-tiers.json` `tiers.vm.areas` (agent/plans/PLAN-renet-change-test-triggers.md Design item 3) splits the renet surface into license, functions, migrate, multi-vm, ceph, kube and backup. The areas a change touches are read from the same diff as the sides, with or without `--changed` (a full run cannot be the way past an area); an unresolved push base selects every area. A `vmcheck` leg names steps of this battery and runs on its worker fleet (the license area's A0 and A2.3 run even when the account side is not required). A `receipt` leg is judged by that receipt (the backup area by the backup-check receipt). An `external` leg (an e2e suite on a fleet of its own) runs after the base battery, under the same fleet lock, and only when the battery has no finding (`_external_legs`): this run's forks are torn down first, because an e2e global setup can recreate the VMs; the leg's fleet is reused when every ip runs, else brought up with its `up` recipe (`fleet_up_plan` admits only `[VAR=value ...] ./rdc.sh [--config <name>] ops up [flags]`, and every mapped recipe names the dev config (`rediacc_ci.core.ops_fleet`), so a prose recipe is NOT_VERIFIED, never skipped); a running worker whose recipe sets VM_DSK=<N> must have a root disk of N GiB or more (`_probe_disks`, one ssh per VM), else the fleet is recreated once (`_recreate`: `ops down` of the short recipe group, then its `ops up`, since `ops up` alone leaves a running VM alone and the ops VMs are development-only) and measured again, and only a disk still short is NOT_VERIFIED `fleet-disk-too-small`, naming every probed worker's measured size or `unmeasured: <why>` (a recipe that is not machine-runnable cannot be recreated and is refused with the commands); A0 has already made sure the dev gateway answers, which the e2e setup licenses against through .account-state; the leg's commands run from the console root under the suites' scrubbed environment, the last judged by `classify_e2e` from its exit code and TextFileReporter's per-test lines, and the outcome is one `X.<leg id>` row (a failed test is a failed assertion, a fleet, setup or empty run is NOT_VERIFIED). Then XR proves the parent grand is still on the worker and recreates it when the e2e setup removed it. After the run each leg is judged (`judge_areas`, recorded as the receipt's `areas`), and any leg not proven turns a VERIFIED run into NOT_VERIFIED `area-not-verified`, naming the leg, its fleet and the exact commands. A renet path in no area gets the base battery alone.
+
+TIER B. `--windows-client <ip>` (agent/plans/PLAN-windows-lane.md D14) routes P3's `machine scan-keys`, V1.5's sync round trip, V1.6's `vscode connect --url-only`, `term connect -c` and `doctor` through a Windows client VM as extra `WC-` rows beside the Linux rows, with `rdc.exe` from `--rdc-exe <path>` or the staged bundle on `node`; it makes the renet phase required and does not combine with `--changed` or `--only`. The seam, its staging, its verdicts and its teardown are in `rediacc_ci.drills.vm_check_winclient`; the hooks here are the client's preflight at the top of `_battery`, WC-P3 after P3, the other rows after V1.7, `complete` at the end of `_battery`, and the client's teardown in `_release_forks`.
 
 `--dry-run` prints the plan (the hits, the phases and their steps, each area's legs, suites and CI jobs, and the best verdict the run could reach) and touches nothing; `--paths` replaces the diff with the given console-relative paths, to ask what a change WOULD select.
 
@@ -12,28 +16,33 @@ Design 2 of agent/plans/PLAN-vm-check.md and Design 3 of agent/plans/PLAN-accoun
 
 PHASES. There are two sides, the trigger's `renet` and `account` (`rediacc_ci.proof.surfaces.SIDES`, the VM phases of `.ci/config/proof-tiers.json`). With `--changed` the sides of `Changed.sides` are required; with no `--changed`, or a push base that cannot be resolved, both are. The renet phase is P5 and V1.1-V1.7; the account phase is A1.1-A1.4, A0 and A2.1-A2.3. P0-P4 and T run on every run, P1 included, because the license drill deploys renet too and the receipt check needs `renet.built == renet.pointer` even on an account-only receipt. `phases.<side>.ran` is true only when every step of that phase recorded a row and every such row is ok. The steps, in run order:
 
-  A1  account only. A worker thread starts the suites before P0 and they run beside P0-P3, which need no suite result; A2 runs beside the thread (the drills need no suite result) and the thread is joined after A2 and before P5, and the main thread then records the rows in the order below (so they follow A2's rows), so a red suite no longer stops the run before a VM is touched: it ends the run FAILED at the join, and T tears down what P0-P3 and A2 made. SIGINT and SIGTERM kill the suites' process group. A1.1 `npm run check:ci-account-server`, A1.2 `npm run check:ci-test-account-web`, A1.3 `npm --prefix private/account run typecheck`, A1.4 `npm --prefix private/account run typecheck:web`. Each is one assertion row with its rc and ms; a non-zero rc is a failed row carrying the last three output lines. All four run, and any failure ends the run FAILED at the join.
-  PREFLIGHT  before P0 and before any VM, gateway or suite work: (1) `--only` needs the FAILED receipt archived for this tree (`_only_refusal`), since its rows only ever merge into that receipt and a named leg's e2e setup runs `ops up --force`; with none the run is NOT_VERIFIED, naming why. (2) The external legs the run reaches must fit the VM disk directory (`REDIACC_VM_DISK_DIR`, default /var/lib/libvirt/images/rediacc-vms): the fleet's need is renet's own estimate (`plan_disk_need`, from private/renet/pkg/infra/vm/kvm/diskdir.go `plannedDiskBytes`), and free space plus the disks `ops up --force` replaces must cover it, else NOT_VERIFIED with renet's numbers and the cleanup hint (`disk_preflight`).
+  A1  account only. A worker thread starts the suites before P0 and they run beside P0-P3, which need no suite result; A2 and the renet phase run beside the thread (neither needs a suite result) and the thread is joined at the end of the base battery, after the renet phase and before the external legs, and the main thread then records the rows in the order below (so they follow the renet phase's rows), so a red suite never stops the run: it makes the run FAILED, the external legs still run (KEEP GOING), and T tears down what the run made. SIGINT and SIGTERM kill the suites' process group. A1.1 `npm run check:ci-account-server`, A1.2 `npm run check:ci-test-account-web`, A1.3 `npm --prefix private/account run typecheck`, A1.4 `npm --prefix private/account run typecheck:web`. Each is one assertion row with its rc and ms; a non-zero rc is a failed row carrying the last three output lines. Any failure makes the run FAILED. A1.1 and A1.2 are ci:quick gates, so they are first judged as a receipt leg (agent/plans/PLAN-proof-tree.md D1, `a1_judge`, `vm_tier.a1_leg`, the steps and gates of `tiers.vm.a1_gates`): each step is judged on its own, and a step whose gate a ci:quick receipt judged ok at this tree or at byte-equal gate inputs (a red at this very tree is never outvoted) is CARRIED: its suite does not run and its row is an ok row naming the receipt. Every other suite runs with VITEST_MAX_WORKERS from the core lease (`suite_env`, never bare). The receipt records `legs.A1 = {source: ci-quick, receipt: {step: tree}}` when both were carried, else `legs.A1 = {source: ran, run: <runId>}` with `carried: {step: tree}` naming any carried step. A1.3 and A1.4 always run.
+  VM_LEGS  agent/plans/QUEUE.md `## Settings` `vm_legs` (ruling R3 of agent/plans/PLAN-local-load-github-feed.md, read by `vm_legs_mode` from the main checkout) decides where a whole run proves its external legs: `local` runs every one here; `github` (the default) runs none, records each as deferred in the receipt's `vmLegs` with the GitHub e2e jobs its area maps to (`ci_jobs`) and prints its local reproduction `npm run vm:check -- --commit <sha> --only <leg>`, and a deferred leg is no area shortfall (the ready flip and the merge judge it against those jobs, `vm_tier.stand_in_refusal`); `compare` runs every one here and lists it in `vmLegs.compared`, so the ready flip reports a GitHub job that disagrees. A deferred leg's own `--only` run merges into the VERIFIED receipt of its tree and ends the deferral.
+  PREFLIGHT  before P0 and before any VM, gateway or suite work: (1) `--only` needs the FAILED receipt archived for this tree, or a VERIFIED one that deferred every leg it names under `vm_legs` (`vm_tier.only_base_refusal`) (`_only_refusal`), since its rows only ever merge into that receipt and a named leg's e2e setup runs `ops up --force`; with none the run is NOT_VERIFIED, naming why. A NOT_VERIFIED receipt takes the same rerun of the external legs it left not-verified, and of nothing else, when that is its one shortfall (`leg_rerun_refusal`: class `area-not-verified`, no stop row, a clean teardown, every required phase run, and every row and area leg that is not ok an external leg whose outcome is not-verified, such as a fleet that refused to start for want of memory); the merge then makes it VERIFIED only when every row is proven. A real failed assertion keeps the FAILED rules, and any other NOT_VERIFIED class is refused. (2) The external legs the run reaches must fit the VM disk directory (`REDIACC_VM_DISK_DIR`, default /var/lib/libvirt/images/rediacc-vms): the fleet's need is renet's own estimate (`plan_disk_need`, from private/renet/pkg/infra/vm/kvm/diskdir.go `plannedDiskBytes`), and free space plus the disks `ops up --force` replaces must cover it, else NOT_VERIFIED with renet's numbers and the cleanup hint (`disk_preflight`).
   P0  an exclusive flock on `rediacc-vm-check.lock` in the per-user runtime directory, waited for up to `--wait` seconds (`fleet-busy`). A run that gives up there judged nothing while a holder may still be running, so it writes neither `receipt.json` nor the tree archive: its record goes to `runs/<run id>/receipt.json` (`vm_tier.write_run_record`), and the summary prints where.
   P1  `go version -m private/renet/bin/renet` must carry the submodule HEAD as `vcs.revision` and `vcs.modified=false`; one `./rdc.sh --version` rebuild is tried before `renet-build-mismatch`.
-  A0  account only. The dev gateway does not hot-reload, so it is reused only when it is healthy, the `started=` and `gateway_port=` of `.account-state` equal the record `.ci/cache/vm-check/gateway.json` this runner wrote when it last started one, and that record's `account` equals `rediacc_ci.proof.surfaces.account_worktree_digest`. Otherwise `lib.Drill.restart_gateway` starts it with its log at `.ci/cache/vm-check/gateway.log`, the record is rewritten (mode `started`, or `restarted` when a gateway was already answering), and `detach_gateway` leaves it running after the run for the next one to reuse. A restart rotates every dev password and may move the port, and the run says so. A start that fails, or a gateway still unhealthy after it, is `account-gateway` with the log tail.
-  P4  chooses the config every later CLI call runs under. The stored token is used when `subscription status` accepts it; that verb exits non-zero when the config holds no token at all (before 2026-10-15 it exited 0 printing "Not logged in", so P4 read an absent token as a valid one and `repo create` then refused with "Subscription token required"). Otherwise a token is minted on the running dev gateway for the dedicated login ACCOUNT_LOGIN, with a password generated per run and held in memory (`account-unavailable`). The token reaches `rdc` only as REDIACC_TOKEN in the child environment, beside REDIACC_ACCOUNT_SERVER naming the gateway that minted it: never on argv, never in the config, never printed, never in the receipt, never in a suite's or a drill's environment. A minted token also puts every later CLI call under the dev config (RDC_DEV=1, which makes `./rdc.sh` seed ~/.config/rediacc/dev.json with the gateway's address and E2E key and select it), since the default config carries the production server's E2E key and a dev-gateway response then fails "Decryption failed" (2026-10-15T05:4xZ). The operator's default config is never written on that path; a valid stored token keeps it. The minted token names the gateway at this host's address on the VM network (`wire.bridge_host`, 192.168.111.254), never localhost: the CLI sends every licence request there and the account stamps each licence's renewalUrl from that request, so a localhost token left every fork's and the grand's blob unrenewable from the worker (2026-10-20). With no interface on that network yet (a cold fleet) the token is minted on localhost for the fleet steps and re-minted on the bridge address right after P2, before anything issues a licence. The subscription of ACCOUNT_LOGIN is kept across runs (`subscription_reuse_refusal` names when it is recreated instead), since `/test/ensure-subscription` deletes it and with it every licence an earlier run issued.
+  A0  account only. The dev gateway does not hot-reload, so it is reused only when it is healthy, the `started=` and `gateway_port=` of `.account-state` equal the record `.ci/cache/vm-check/gateway.json` this runner wrote when it last started one, and that record's `account` equals `rediacc_ci.proof.surfaces.account_worktree_digest`. Otherwise `lib.Drill.restart_gateway` starts it with its log at `.ci/cache/vm-check/gateway.log`, the record is rewritten (mode `started`, or `restarted` when a gateway was already answering), and `detach_gateway` leaves it running after the run for the next one to reuse (in a proof tree only under the proof cycle, `gateway_outlives_run`, since the cycle stops it when it ends). A restart rotates every dev password and may move the port, and the run says so. A start that fails, or a gateway still unhealthy after it, is `account-gateway` with the log tail.
+  P4  chooses the config every later CLI call runs under. The stored token is used only when `plan status` accepts it AND the config's account server is the dev gateway of this run, so a production or bench login is never used (since 2026-11-25); that verb exits non-zero when the config holds no token at all (before 2026-10-15 it exited 0 printing "Not logged in", so P4 read an absent token as a valid one and `repo create` then refused with "Subscription token required"). Otherwise a token is minted on the running dev gateway for the dedicated login ACCOUNT_LOGIN, with a password generated per run and held in memory (`account-unavailable`). The token reaches `rdc` only as REDIACC_TOKEN in the child environment, beside REDIACC_ACCOUNT_SERVER naming the gateway that minted it: never on argv, never in the config, never printed, never in the receipt, never in a suite's or a drill's environment. A minted token also puts every later CLI call under the dev config (RDC_DEV=1, which makes `./rdc.sh` seed ~/.config/rediacc/dev.json with the gateway's address and E2E key and select it), since the default config carries the production server's E2E key and a dev-gateway response then fails "Decryption failed" (2026-10-15T05:4xZ). The operator's default config is never written on that path; only a default config that itself points at the dev gateway is kept. The minted token names the gateway at this host's address on the VM network (`wire.bridge_host`, 192.168.111.254), never localhost: the CLI sends every licence request there and the account stamps each licence's renewalUrl from that request, so a localhost token left every fork's and the grand's blob unrenewable from the worker (2026-10-20). With no interface on that network yet (a cold fleet) the token is minted on localhost for the fleet steps and re-minted on the bridge address right after P2, before anything issues a licence. The subscription of ACCOUNT_LOGIN is kept across runs (`subscription_reuse_refusal` names when it is recreated instead), since `/test/ensure-subscription` deletes it and with it every licence an earlier run issued.
   P2  `/dev/kvm` and `virsh` (`no-kvm`); `rdc ops status -o json`: the bridge (.1) and the worker (.11) both running is REUSE, neither is COLD (`ops up --basic`), anything else is `fleet-unavailable`. The worker's machine name comes from `machine list` (`worker-not-in-config`). Under the dev config a worker absent from it is registered as OPS_WORKER_NAME (`machine add`), and a `--machine` name absent from it is `worker-not-in-config` naming the command; a dev config that cannot be listed ("Decryption failed") is `account-unavailable`.
   P3  `machine scan-keys <worker>` before any other ssh, then the worker's /etc/os-release, which under `--os` must match a reused fleet (`fleet-os-mismatch`). A config with no SSH key (`config ssh show` says `embedded: no`) gets the key the ops VMs authorize (`config ssh set --key`, the license drill's step), since the CLI would otherwise offer ~/.ssh/id_rsa or id_ed25519, which the VMs reject; a config holding another key is never overwritten, and a failing `config ssh show` leaves the config alone and lets P5 judge. P3's own os-release probe uses the drill's key, not the CLI's, so its failure stays `fleet-unavailable`; the CLI's key is first used by the leftover check's `repo list`, where an ssh authentication refusal is `worker-ssh-key`.
       Then, also on an `--only` run and before any step creates anything, the LEFTOVER CHECK (`find_fleet_leftovers`): renet's repository list and every `rediacc-docker-*.service` read as root on the worker (`inventory_script`), the newest earlier receipt (`prior_receipt`) and the run's `repo list`. A worker repository counts when the earlier receipt's teardown named it (by guid or name) or its name is this harness's (`harness_repo_name`); a live daemon counts when no repository of the run's config has its network id. Any of them ends the run NOT_VERIFIED `fleet-leftovers`, naming each one with `sudo renet repository delete --name <guid> --force --stop-docker --datastore /mnt/rediacc --network-id <N>` (or `systemctl disable --now` for a daemon with no repository); nothing is deleted, and the leftovers ride into T's leftovers so the next run names them until they are gone. An unreadable inventory is `fleet-leftovers` too, since unchecked is not clean. The one exemption, said aloud, is a config-listed `<parent>:vmc-` fork older than an hour, which P5's sweep deletes on the same run (2026-11-06: run 7 failed U1, K1.5 and K1.9 on run 6's orphan fork and its U2 parent, not on its own tree).
-  A2  account only, against the worker: A2.1 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.universe --no-restart`, A2.2 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.transfer --no-restart`, A2.3 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.license --legs c,d,e,f --no-restart --seed-repo --vm <worker ip>`. Each drill is judged by its summary line (`%d assertions: %d passed, %d failed`, `classify_drill`): a failed assertion is a failed row naming the drill and the failed assertions by number and description (the row's `failedAssertions`, and the head of its evidence); rc 0 with a positive count and the PASSED line is ok; a SKIPPED line, 0 assertions, or rc 0 with no summary line at all is `account-drill-skipped`; anything else, such as a non-zero rc with no summary (a preflight `SystemExit`), is `account-drill-setup`. All three run; a failed row ends the run FAILED, otherwise the first could-not-judge class ends it NOT_VERIFIED. A2 runs before P5 because the license drill deploys `bin/renet` to the worker, and P5 re-uploads that same binary before the V-steps; there is one licensed build, so neither rebuilds it.
-  P5  renet only. The parent must be a grand on the worker. When it is missing and the worker's configured address is on the ops VM network (OPS_VM_NETWORK, the predicate of packages/cli/src/utils/ops-vm.ts), the check creates it with `repo create <parent> -m <worker> --size 2G` under P4's credential, says so and records the creation as a P5 row: the ops VMs are development-only (operator ruling 2026-10-15, .claude/agents/ops-vms.md), so that step is never an operator's. A failed create is `parent-grand-missing` naming the CLI's error; on any other worker a missing grand stays `parent-grand-missing` naming the command for the operator. Stale `vmc-` forks of the parent older than an hour are deleted on every path once `repo list` answers, before the grand is judged (a missing grand that is then created included), nothing else is touched.
+  A2  account only, against the worker: A2.1 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.universe --no-restart`, A2.2 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.transfer --no-restart`, A2.3 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.license --legs c,d,e,f --no-restart --seed-repo --vm <worker ip>`. Each drill is judged by its summary line (`%d assertions: %d passed, %d failed`, `classify_drill`): a failed assertion is a failed row naming the drill and the failed assertions by number and description (the row's `failedAssertions`, and the head of its evidence); rc 0 with a positive count and the PASSED line is ok; a SKIPPED line, 0 assertions, or rc 0 with no summary line at all is `account-drill-skipped`; anything else, such as a non-zero rc with no summary (a preflight `SystemExit`), is `account-drill-setup`. All three run; a failed row makes the run FAILED, otherwise the first could-not-judge class makes it NOT_VERIFIED, and either way the renet phase and the external legs still run and the A1 rows are still recorded at the join (KEEP GOING). A2 runs before P5 because the license drill deploys `bin/renet` to the worker, and P5 re-uploads that same binary before the V-steps; there is one licensed build, so neither rebuilds it.
+  P5  renet only. The parent must be a grand on the worker. When it is missing and the worker's configured address is on the ops VM network (OPS_VM_NETWORK, the predicate of packages/cli/src/utils/ops-vm.ts), the check creates it with `repo create <parent> -m <worker> --size 2G` under P4's credential, says so and records the creation as a P5 row: the ops VMs are development-only (operator ruling 2026-10-15, .claude/agents/ops-vms.md), so that step is never an operator's. A failed create is `parent-grand-missing` naming the CLI's error; on any other worker a missing grand stays `parent-grand-missing` naming the command for the operator. Stale `vmc-` forks of the parent older than an hour are deleted on every path once `repo list` answers, before the grand is judged (a missing grand that is then created included), nothing else is touched. A grand that is present but whose installed licence names another account server than the run's (`grand_licence_origin`, read with PROBE_LICENSE_SCAN) is deleted, its licence state purged, and created again on an ops VM worker, and is `parent-grand-foreign-licence` naming the commands on any other: since renet binds a repository to the organization of its first licence (renet 3b3c7635, PLAN-free-tier-org-binding D2) and a fork carries its grand's binding, a fork licensed by this run's gateway under a grand another gateway licensed is refused at its up phase (2026-12-21, vmc-12212014-d97864: V1.1, G1, L1, K2 and K3 failed `repository is bound to another organization`, the grand licensed by the main checkout's gateway and the forks by the proof tree's).
   V1.1-V1.7  renet only: two forks, cross-repo read-only denial, the positive set, isolation, sync round trip, VS Code URL and SFTP confinement.
-  X   the external legs and XR, described under AREAS; they run after V1.7, U1 and the extra steps, or after A2 when the renet side is not required.
-  T   in `finally`, also after SIGINT and SIGTERM (a handler raises `RunInterruptedError`): `vscode cleanup`, `repo delete` of this run's forks (unless X already tore them down), a `repo list` proving neither tag remains, the purge of the deleted forks' licence state (`lib.purge_license_state_script` through `term connect <worker> -c`, which first proves renet no longer lists the guid: renet keeps a deleted repo's blobs and `license renew` retries every one), `ops down` only for a fleet this run started, then the lock. The P5 sweep purges the licence state of the stale forks it deletes the same way. Leftovers turn a VERIFIED run into NOT_VERIFIED `teardown-failed`; a FAILED run stays FAILED and its detail lists them. A gateway A0 started is detached and stays up.
+  REUSE  renet only, after A2 and before P5 (agent/plans/PLAN-proof-tree.md D8, `renet_reuse`): the renet leg is keyed on the sha256 of the `bin/renet` P1 proved and the cli-remote digest with the renet phase's instrument (`vm_tier.renet_leg_key`). When a VERIFIED receipt (the main checkout's on a pinned run) ran the renet phase at an equal key (`vm_tier.renet_leg_source`), P5, V1.1-V1.7, U1 and the extra drills do not run: each records one ok row naming that receipt's run id and tree, and the receipt records `legs.renet = {source: reused, receipt: {runId, tree}, key}`. Otherwise they run and `legs.renet = {source: ran, run, key}`. An account-only commit moves neither half of the key, so such a run skips the fleet legs; a rebuilt renet, a cli-remote edit or an instrument edit runs them. A `--windows-client` run always runs them.
+  X   the external legs and XR, described under AREAS; they run after the base battery ends with the A1 join (after V1.7, U1 and the extra steps, or after A2 when the renet side is not required), and they run even when the battery has a finding (KEEP GOING).
+KEEP GOING. A finding in a phase step ends neither the phase nor the run: each phase step runs through `_guarded`, and a step that failed or could not judge is BROKEN; a later step whose `_ONLY_DEPS` prerequisites name a broken step is recorded as a skip row (`skipped: needs <id>, which failed`, `which could not judge (<class>: ...)` or `which was skipped (needs <id>)`, a failed prerequisite named before a skipped one) and does not run, and is broken in turn, so a chain of prerequisites skips to its end; every other step runs. So a failed V1.1 skips V1.2-V1.7 and the extra drills that need its forks, a P5 that cannot judge skips every step that needs the parent, and U1 and the steps that need neither still run. The verdict is unchanged in kind: any failed row makes the run FAILED, and its reason names the first failed row and counts the others by id; with no failed row the first could-not-judge class is the reason, and later classes are appended to its detail. P0-P4 and A0 are the run's preconditions, so a NotVerifiedError there, an interrupt or a crash still ends the run.
+  T   in `finally`, also after SIGINT and SIGTERM (a handler raises `RunInterruptedError`): `vscode cleanup`, `repo delete` of this run's forks (unless X already tore them down), a `repo list` proving neither tag remains, the purge of the deleted forks' licence state (`lib.purge_license_state_script` through `term connect <worker> -c`, which first proves renet no longer lists the guid: renet keeps a deleted repo's blobs and `license renew` retries every one), `ops down` only for a fleet this run started, the stop of the account server an external leg left running (`_stop_leg_servers`: `start_backup_plane`'s `start_account` keeps it up in its own session by design and records its listener pid in `${RUNNER_TEMP:-/tmp}/account-for-e2e.pid`; a pid that file came to name during the run and that still runs from inside the run's root has its process group stopped, and one that will not stop is a leftover), then the lock. The P5 sweep purges the licence state of the stale forks it deletes the same way. Leftovers turn a VERIFIED run into NOT_VERIFIED `teardown-failed`; a FAILED run stays FAILED and its detail lists them. A gateway A0 started, or teardown revived, is detached and stays up, except in a proof tree outside the proof cycle, where the drill's teardown stops its process group (`gateway_outlives_run`).
 
-THE RULES. Every VM action goes through `./rdc.sh`. Nothing here sets or clears REDIACC_AGENT, CLAUDECODE or REDIACC_ALLOW_*: a verb the CLI's agent guard refuses ends the run NOT_VERIFIED `agent-policy-refused` with the refusal's first line. The one guard variable set is REDIACC_SKIP_FILE_WRITE_GUARD=1, and only on the child of a V1.3 write row: the CLI's file-write guard (packages/cli/src/utils/repo-context-guard.ts) refuses `echo x > f` through `term connect` in an agent session with "File write detected", and that variable is its documented usability override (docs/environment-variables.md), not a security boundary. The raw `ssh` probes and the `sftp -b` leg are built from the constants below, the leg under `-F` with a config built from the alias block `vscode connect` wrote. Nothing is uploaded with scp. Suites and drills run under this process's environment with DRILL_ENV_SCRUB removed, never under `child_env()`, so a declared keyring skip (DRILL_EXPECT_NO_KEYRING) cannot turn into a pass and the minted token never reaches a drill.
+THE RULES. Every VM action goes through `./rdc.sh`. Nothing here sets or clears REDIACC_AGENT, CLAUDECODE or REDIACC_ALLOW_*: a verb the CLI's agent guard refuses makes the run NOT_VERIFIED `agent-policy-refused` with the refusal's first line (inside a phase step the run goes on with the steps that do not need that one, KEEP GOING). The guard variables set are REDIACC_DRILL_RAW_READ, only on the child of a row whose raw read is its point (V1.3 `docker ps` and `renet compose -- ps`, I1.4, K2), naming that one command by its sha256 (`lib.raw_read_env`) so the CLI's dedicated-wrapper guard lets it through, and REDIACC_SKIP_FILE_WRITE_GUARD=1, only on the child of a V1.3 write row: the CLI's file-write guard (packages/cli/src/utils/repo-context-guard.ts) refuses `echo x > f` through `term connect` in an agent session with "File write detected", and that variable is its documented usability override (docs/environment-variables.md), not a security boundary. The raw `ssh` probes and the `sftp -b` leg are built from the constants below, the leg under `-F` with a config built from the alias block `vscode connect` wrote. Nothing is uploaded with scp. Suites and drills run under this process's environment with DRILL_ENV_SCRUB removed, never under `child_env()`, so a declared keyring skip (DRILL_EXPECT_NO_KEYRING) cannot turn into a pass and the minted token never reaches a drill.
 
 VERDICTS. VERIFIED exit 0 (assertions ran, none failed, every required phase ran, teardown clean); FAILED exit 1 (an assertion failed); NOT_VERIFIED exit 77 (the check could not judge). A required phase whose steps did not all run ok, with no other finding, is NOT_VERIFIED `phase-not-run`. A run that recorded no assertion is never VERIFIED. `--selftest` touches no machine: it feeds one planted failing assertion through the same `verdict` the real run uses and exits non-zero, printing "selftest fired as designed" only when that verdict came out FAILED.
 
 EVIDENCE. Each A1 suite's and A2 drill's full stdout and stderr is kept in `.ci/cache/vm-check/runs/<run id>/<step>-<name>.log` (the newest RUNS_KEEP run directories are kept), its row carries that path as `log`, and the receipt carries the directory as `runDir`. A row's `evidence` stays clipped to 200 bytes, so the log is where a failure is read in full.
 
 `--changed` evaluates `rediacc_ci.proof.surfaces` in worktree mode against the newest commit on the branch whose own receipt the push guard admits, recorded as `trigger.verifiedBase`, or against the push base when there is none (`with_verified_base`, agent/plans/PLAN-vmcheck-incremental.md V2); `--base <ref>` replaces that base with the named ref (recorded as `trigger.base`, `via` `--base`; an unknown ref exits with a message and runs nothing), which is how a run on `main` diffs against a tag; with no hit it prints the no-op line, writes no receipt and exits 0. The receipt is schema 3 (`rediacc_ci.proof.vm_tier`): the shared envelope (`tier`, `tree`, `head`, `dirty`, `inputs`, `surfaces`, `submodules`, `renet`) plus `phases`, `gateway` and `trigger.sides`. Receipts of an earlier schema no longer count, and a run that finds some says so once.
+
+`--sides <side>[,<side>]` (`renet`, `account`) narrows the required phases to the named sides after the trigger has chosen them (`_narrow_sides`): a side the change requires and `--sides` does not name is dropped, and when renet is not named the touched areas are dropped too, so no external leg, disk preflight, receipt leg (the backup check) or area step runs. The receipt records `trigger.narrowed` (`sides`, `dropped`, `areas`) while `trigger.sides` keeps every side the change touched; the push guard reads such a receipt as `phase-missing` for a dropped side and never leaves that side to its VERIFIED base (`vm_tier`, A NARROWED RECEIPT). A narrowed run never replaces a same-tree VERIFIED archive that ran a side it did not: its record goes to `runs/<run id>/receipt.json` (`vm_tier.narrowed_replace_refusal`), unless that archive is the VERIFIED `--sides` run of the other side at the same commit, when the two are one full proof and one paired receipt replaces the archive (`vm_tier.pair`, A NARROWED PAIR; operator ruling ASKED:2026-12-09T08:20Z). Naming no side the change requires verifies nothing, writes no receipt and exits 0, as the no-op line does. It does not combine with `--only`, `--failed` or `--dry-run`, and `--windows-client` needs renet named.
 
 The whole flow runs through `Host` and `Account`, so the tests drive it with a fake host and a fake account and never reach a VM, a gateway or a suite.
 """
@@ -61,10 +70,13 @@ import sys
 import threading
 import time
 import traceback
+import urllib.parse
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol
 
-from rediacc_ci import log, paths
-from rediacc_ci.core import prepare_lock
+from rediacc_ci import log, paths, runtmp
+from rediacc_ci.core import host_slots, prepare_lock
+from rediacc_ci.core.ops_fleet import ops_argv, rdc_ops
+from rediacc_ci.dev import land_phase, land_preflight, land_queue
 from rediacc_ci.drills import (
     backup_check_trigger,
     converge_preflight,
@@ -76,6 +88,7 @@ from rediacc_ci.drills import (
     session_teardown,
     tenant_isolation,
     upgrade_converge,
+    vm_check_winclient,
     vm_ssh,
     wire,
 )
@@ -90,6 +103,8 @@ NAME = "vm:check"
 EXIT_VERIFIED = 0
 EXIT_FAILED = 1
 EXIT_NOT_VERIFIED = 77
+# An unpinned run refused because a land is moving the checkout it would build from (`land_in_progress`).
+EXIT_LAND_RUNNING = 2
 EXIT_CODES = {
     receipt_mod.VERIFIED: EXIT_VERIFIED,
     receipt_mod.FAILED: EXIT_FAILED,
@@ -119,6 +134,8 @@ REUSABLE_STATUSES = ("active", "inactive")
 # The development-only ops VM network, the /24 packages/cli/src/utils/ops-vm.ts exempts from the agent-mode grand guards (VM_NETWORK.BRIDGE_IP in @rediacc/shared). Like that predicate it ignores VM_NET_BASE: an environment variable cannot widen what counts as disposable.
 OPS_VM_NETWORK = "192.168.111"
 GRAND_SIZE = "2G"
+# The worker's installed licences with the account server each renews against (`currentRenewalUrl`), read as root over the drill's ssh: P5 compares the grand's with the run's gateway.
+PROBE_LICENSE_SCAN = "sudo -n renet repository license-scan --all-datastores --output json"
 # The CLI's refusal when the worker's datastore was never prepared ("Machine '<ip>' datastore at /mnt/rediacc is not BTRFS").
 NO_DATASTORE = "is not BTRFS"
 # The CLI's refusal when the config still lists the repo: `ops down` destroys the VMs (and the grand with them) but the local config keeps the entry (VC7(b), 2026-10-20).
@@ -133,6 +150,8 @@ GUARDED_FILE = ".rediacc.json"
 READ_ONLY = "Read-only file system"
 # Since the private repo view (PLAN-sandbox-tenant-separation RB, renet 20a7c86) another repo's mount is detached from a session, so its files are not there at all: the stronger refusal.
 NOT_VISIBLE = "No such file or directory"
+# The detached mount leaves a stub directory a session may traverse but not open: `ls -A <mount>` then fails with `cannot open directory '<mount>': Permission denied`, a genuine refusal as well.
+NOT_LISTABLE = "Permission denied"
 VSCODE_ABSENT = "VS Code not found"
 URI_PREFIX = "vscode-remote://ssh-remote+"
 SYNC_BIG_BYTES = 1024 * 1024
@@ -193,6 +212,26 @@ def shell_refused(text: str, path: str) -> bool:
     """True when a failed remote shell command was refused by the server's side: a read-only filesystem, or the other repo's file absent for NAMING `path`. A `No such file` line that names another path (ssh's own `Warning: Identity file ... not accessible`) is not a refusal."""
     lines = [ln for ln in text.splitlines() if not ln.lstrip().lower().startswith("warning:")]
     return any(READ_ONLY in ln or (NOT_VISIBLE in ln and path in ln) for ln in lines)
+
+
+def listing_refused(text: str, path: str) -> bool:
+    """True when a failed `ls` of another repo's mount was refused: any `shell_refused` form, or the detached mount's stub refusal exactly, `ls: cannot open directory '<path>': Permission denied` with `path` itself quoted. A listing that succeeds, a `Permission denied` on a path under or beside `path` (`<path>/x`, `<path>2`), or one in any other wording is not a refusal."""
+    if shell_refused(text, path):
+        return True
+    stub = re.compile(
+        r"(?:^|[\s:])ls: cannot open directory '%s': %s(?=$|[\s\"])"
+        % (re.escape(path.rstrip("/")), re.escape(NOT_LISTABLE))
+    )
+    lines = [ln for ln in text.splitlines() if not ln.lstrip().lower().startswith("warning:")]
+    return any(stub.search(ln) for ln in lines)
+
+
+def mount_absent(text: str, path: str) -> bool:
+    """True when `mountpoint <path>` (the printing form, never `-q`) said nothing is mounted at `path` in the session: `<path> is not a mountpoint` (the detached mount's stub directory) or `No such file or directory` on a line naming `path` (A cannot see it at all). Only a positive answer for the exact path counts: `is a mountpoint`, a sibling or child path, an empty answer or a CLI envelope is not, so a failed `term connect` can never read as an absent mount."""
+    bare = path.rstrip("/")
+    absent = re.compile(r"(?:^|\s)%s/? is not a mountpoint\s*$" % re.escape(bare))
+    missing = re.compile(r"(?:^|[\s:])%s/?: %s\s*$" % (re.escape(bare), re.escape(NOT_VISIBLE)))
+    return any(absent.search(ln) or missing.search(ln) for ln in text.splitlines())
 
 
 # The CLI's file-write guard, and the one override the V1.3 write rows pass (see THE RULES).
@@ -315,12 +354,19 @@ LEG_FAILED = "failed"
 LEG_NOT_RUN = "not-run"
 LEG_NOT_VERIFIED = "not-verified"
 # An `external` leg's ledger row is `X.<leg id>`; `judge_leg` reads it back by that id.
-EXTERNAL_ROW = "X."
+EXTERNAL_ROW = receipt_mod.EXTERNAL_ROW
+# A leg a `vm_legs=github` run left to GitHub (`VmCheck._external_legs`): no area shortfall, judged at the ready flip.
+LEG_DEFERRED = "deferred"
 # The row that proves the parent grand is still on the worker after the external legs (an e2e global setup may have reset the fleet).
 RESTORE_ROW = "XR"
 # A row's `outcome` when the leg could not be judged (its fleet would not come up, its setup failed, or it ran no test): NOT_VERIFIED, never a failed assertion.
 OUTCOME_NOT_VERIFIED = "not-verified"
+# How `_guarded` marks a step it skipped because a prerequisite was broken; `_blocked_by` names a failed prerequisite before such a one.
+SKIPPED_BROKEN = "was skipped"
 EXTERNAL_TIMEOUT_S = 5400
+# The account server an external leg's `start_backup_plane` starts through `rediacc_ci.testrun.start_account` runs in a session of its own and is left running on success by design (a CI step hands it to the next step), recording its listener pid in `${RUNNER_TEMP:-/tmp}/<LEG_SERVER_PID_FILE>`. A run that left it up held the proof tree past its end and the next proof cycle's freeze refused (2026-12-10, run of 01:50Z: `npm exec tsx src/entry/node.ts`, PORT=4900, started 02:42Z by leg backup-large-2g), so T stops every server whose pid that file came to name during the run (`_stop_leg_servers`).
+LEG_SERVER_PID_FILE = "account-for-e2e.pid"
+LEG_SERVER_GRACE_S = 15.0
 FLEET_UP_TIMEOUT_S = 1800
 # The flags a fleet's `up` recipe may pass to `./rdc.sh ops up` (packages/cli/src/commands/ops/up.ts); `--os` takes a value.
 OPS_UP_FLAGS = frozenset(("--basic", "--parallel", "--lite", "--skip-orchestration", "--force"))
@@ -334,6 +380,17 @@ E2E_TEST_LINE = re.compile(
     re.MULTILINE,
 )
 E2E_SUMMARY_LINE = re.compile(r"\[TextFileReporter\] Summary: (\S+)")
+# The zero-skip gate's two refusals (`testrun/e2e.py judge_skips`); its pass line, "Zero-skip gate: 0 skipped tests", is no refusal.
+E2E_SKIPPED_REFUSED = re.compile(r"Zero-skip gate: [1-9]\d* test\(s\) were SKIPPED")
+E2E_ZERO_SKIP_REFUSED = re.compile(
+    r"Zero-skip gate(?:: [1-9]\d* test\(s\) were SKIPPED| ON but no E2E_SKIPPED sentinel)"
+)
+# Why a run stopped before its tests, most specific first: renet's own refusal (a reset refused by its disk check), then the bridge setup's error.
+E2E_SETUP_CAUSE = (
+    re.compile(r"cluster startup failed: (.+)"),
+    re.compile(r"Setup failed: (.+)"),
+)
+E2E_NO_SENTINEL = re.compile(r"Zero-skip gate ON but no E2E_SKIPPED sentinel found[^\n]*")
 E2E_BAD = ("failed", "timedOut", "interrupted")
 E2E_OK = "ok"
 E2E_FAILED = "failed"
@@ -363,7 +420,7 @@ def plan_ips(
 
 
 def recipe_plan(recipe: str) -> tuple[dict[str, str], list[str]] | None:
-    """(environment, `./rdc.sh` argv) of a fleet's `up` recipe, or None when the recipe is not the machine-runnable shape `[VAR=value ...] ./rdc.sh ops up [flags]` (`test_every_mapped_fleet_is_runnable` holds the live map to it)."""
+    """(environment, `./rdc.sh` argv) of a fleet's `up` recipe, or None when the recipe is not the machine-runnable shape `[VAR=value ...] ./rdc.sh [--config <name>] ops up [flags]` (`test_every_mapped_fleet_is_runnable` holds the live map to it, and `test_ops_remedies` holds every mapped recipe to naming its config)."""
     try:
         words = shlex.split(recipe)
     except ValueError:
@@ -374,10 +431,16 @@ def recipe_plan(recipe: str) -> tuple[dict[str, str], list[str]] | None:
         if match is None:
             return None
         env[match.group(1)] = match.group(2)
-    if words[:3] != ["./rdc.sh", "ops", "up"]:
+    if words[:1] != ["./rdc.sh"]:
+        return None
+    # A bare `./rdc.sh ops up` would run under the default (production) config, the POLICY_UNJUDGED trap, so only the shape that names its config is runnable (review c124eedc.2).
+    if words[1:2] != ["--config"] or len(words) < 3:
+        return None
+    lead = 3
+    if words[lead : lead + 2] != ["ops", "up"]:
         return None
     args = words[1:]
-    rest = words[3:]
+    rest = words[lead + 2 :]
     while rest:
         flag = rest.pop(0)
         if flag in OPS_UP_VALUE_FLAGS and rest and not rest[0].startswith("-"):
@@ -431,7 +494,8 @@ BRIDGE_DISK_GIB = 8
 DEFAULT_VM_DSK_GIB = 16
 DEFAULT_CEPH_DISK_GIB = 32
 DEFAULT_VM_DISK_DIR = "/var/lib/libvirt/images/rediacc-vms"
-RECLAIM_PREFIXES = ("rediacc-vm-sys.", "rediacc-vm-ceph-disk.")
+# A VM's reclaimable disk as renet finds it (driver.go `vmScratchFiles`: `rediacc-vm-*.<id>.*`, the id the last dot-part before the extension), such as `rediacc-vm-sys.ubuntu24.04.11.qcow2` or `rediacc-vm-ceph-disk.ubuntu24.04.21.qcow2`.
+RECLAIM_FILE = re.compile(r"^rediacc-vm-(?:sys|ceph-disk)\.(?:.*\.)?(\d+)\.[^.]+$")
 GIB = 1 << 30
 
 
@@ -441,24 +505,44 @@ def _vm_ids(value: str | None, default: Sequence[int]) -> list[int]:
     return [int(tok) for tok in re.split(r"[\s,]+", value.strip()) if tok.isdigit()]
 
 
-def plan_disk_need(env: Mapping[str, str], args: Sequence[str]) -> int:
-    """Bytes renet's preflight expects one `ops up` plan to allocate (`plannedDiskBytes`, without the base image, which only adds to it): DISK_FILL_RATIO of the bridge's 8 GiB, of VM_DSK for every other VM of the cluster and of VM_CEPH_DISK_SIZE more for each ceph node. `--basic` is the bridge and the first worker; a bridge other than 1 is its own group, whose workers and ceph nodes default to none."""
+def _plan_cluster(env: Mapping[str, str], args: Sequence[str]) -> tuple[int, list[int], list[int]]:
+    """`(bridge, other VMs, ceph nodes)` one `ops up` plan creates. `--basic` is the bridge and the first worker; a bridge other than 1 is its own group, whose workers and ceph nodes default to none."""
     bridge = int(env["VM_BRIDGE"]) if env.get("VM_BRIDGE", "").isdigit() else 1
     own = bridge == 1
     workers = _vm_ids(env.get("VM_WORKERS"), [11, 12] if own else [])
     ceph = _vm_ids(env.get("VM_CEPH_NODES"), [21, 22, 23] if own else [])
+    if "--basic" in args:
+        return bridge, workers[:1], []
+    return bridge, [*workers, *ceph], ceph
+
+
+def plan_vm_ids(env: Mapping[str, str], args: Sequence[str]) -> frozenset[int]:
+    """The VM ids one `ops up` plan creates, the bridge with them: the VMs whose old disks renet credits (`reclaimedDiskBytes(created)`)."""
+    bridge, nodes, _ceph = _plan_cluster(env, args)
+    return frozenset([bridge, *nodes])
+
+
+def plan_disk_need(env: Mapping[str, str], args: Sequence[str]) -> int:
+    """Bytes renet's preflight expects one `ops up` plan to allocate (`plannedDiskBytes`, without the base image, which only adds to it): DISK_FILL_RATIO of the bridge's 8 GiB, of VM_DSK for every other VM of the cluster and of VM_CEPH_DISK_SIZE more for each ceph node."""
+    _bridge, nodes, ceph = _plan_cluster(env, args)
     dsk = int(env["VM_DSK"]) if env.get("VM_DSK", "").isdigit() else DEFAULT_VM_DSK_GIB
     ceph_dsk = (
         int(env["VM_CEPH_DISK_SIZE"])
         if env.get("VM_CEPH_DISK_SIZE", "").isdigit()
         else DEFAULT_CEPH_DISK_GIB
     )
-    if "--basic" in args:
-        nodes, ceph = workers[:1], []
-    else:
-        nodes = [*workers, *ceph]
     virtual = BRIDGE_DISK_GIB + dsk * len(nodes) + ceph_dsk * len(ceph)
     return int(virtual * DISK_FILL_RATIO * GIB)
+
+
+def leg_vm_ids(leg: trigger.Leg) -> frozenset[int]:
+    """Every VM id the fleet of `leg` has `ops up` create, every group of it; empty when a recipe is not runnable."""
+    plans = fleet_up_plans(trigger.MAP.fleets[leg.fleet])
+    return (
+        frozenset().union(*(plan_vm_ids(env, args) for env, args in plans))
+        if plans
+        else frozenset()
+    )
 
 
 def leg_disk_need(leg: trigger.Leg) -> int:
@@ -471,23 +555,24 @@ def disk_preflight(
     legs: Sequence[tuple[str, trigger.Leg]],
     disk_dir: str,
     free: int,
-    reclaim: int,
+    reclaim: Mapping[int, int],
 ) -> str:
-    """ "" when the largest fleet among `legs` fits `disk_dir`, else renet's own refusal with the leg and the cleanup hint. `free` is the bytes available there and `reclaim` the allocated bytes of the VM disks the leg's `ops up --force` deletes first, as renet counts them (it credits no more than the need)."""
-    worst = max(
-        ((leg_disk_need(leg), area, leg) for area, leg in legs),
-        key=lambda t: t[0],
-        default=None,
-    )
-    if worst is None or worst[0] == 0:
+    """ "" when every fleet among `legs` fits `disk_dir`, else renet's own refusal for the leg shortest of room, with the cleanup hint. `free` is the bytes available there and `reclaim` the allocated bytes of each VM's old system and ceph disks there, by VM id: a leg is credited only the disks of the VMs its `ops up --force` recreates, as renet counts them (`reclaimedDiskBytes(created)`, no more than the need). Crediting every VM disk in the directory admitted the 2026-12-14 k8s-multinode run that renet then refused (55.4 GiB free, 22.9 GiB of its own disks, 86.0 GiB needed)."""
+    short: tuple[int, int, int, str, trigger.Leg] | None = None
+    for area, leg in legs:
+        need = leg_disk_need(leg)
+        if need == 0:
+            continue
+        credit = min(sum(reclaim.get(vm, 0) for vm in leg_vm_ids(leg)), need)
+        gap = need - free - credit
+        if gap > 0 and (short is None or gap > short[0]):
+            short = (gap, need, credit, area, leg)
+    if short is None:
         return ""
-    need, area, leg = worst
-    credit = min(reclaim, need)
-    if free + credit >= need:
-        return ""
+    _gap, need, credit, area, leg = short
     return (
         "Refusing to start: VM disk directory %s has %.1f GiB free, and the VM disks `ops up --force` replaces free %.1f GiB more, but %s/%s needs about %.1f GiB (short by %.1f GiB)."
-        " Free space there (`./rdc.sh ops down`, delete stale rediacc VM disks and images) or set REDIACC_VM_DISK_DIR to a larger disk-backed directory; the leg's e2e setup would refuse the same way after the earlier phases had run."
+        " Free space there (`%s`, delete stale rediacc VM disks and images) or set REDIACC_VM_DISK_DIR to a larger disk-backed directory; the leg's e2e setup would refuse the same way after the earlier phases had run."
         % (
             disk_dir,
             free / GIB,
@@ -496,6 +581,7 @@ def disk_preflight(
             leg.id,
             need / GIB,
             (need - free - credit) / GIB,
+            rdc_ops("down"),
         )
     )
 
@@ -522,16 +608,23 @@ def classify_e2e(res: Result) -> tuple[str, str, list[str]]:
             bad,
         )
     if res.rc != 0:
-        if skipped or "Zero-skip gate" in text:
+        tail = last_lines(text) or "no output"
+        no_marker = E2E_NO_SENTINEL.search(text)
+        if no_marker and not skipped and not E2E_SKIPPED_REFUSED.search(text):
+            # The run ended without its end marker (killed or crashed mid-run): the gate failed closed, it did not refuse a skip.
+            why = "the run ended without its end marker"
+            tail = no_marker.group(0).strip()
+            if final:
+                last = list(final)[-1]
+                tail = "%s (last test line: %s, %s)" % (tail, final[last], last)
+        elif skipped or E2E_ZERO_SKIP_REFUSED.search(text):
             why = "%d test(s) skipped under --fail-on-skip" % len(skipped) if skipped else ""
             why = why or "the zero-skip gate refused the run"
         else:
             why = "no test reported a failure, so the run stopped before its tests"
-        return (
-            E2E_NOT_VERIFIED,
-            "rc=%d, %s%s: %s" % (res.rc, why, where, last_lines(text) or "no output"),
-            [],
-        )
+            cause = next((m for p in E2E_SETUP_CAUSE if (m := p.search(text))), None)
+            tail = cause.group(1).strip() if cause else tail
+        return (E2E_NOT_VERIFIED, "rc=%d, %s%s: %s" % (res.rc, why, where, tail), [])
     if not passed:
         return (
             E2E_NOT_VERIFIED,
@@ -593,10 +686,21 @@ def judge_leg(
     rows: Sequence[Mapping[str, Any]],
     receipt_fn: Callable[[str], tuple[bool, str]],
     running: Collection[str] | None,
+    deferred: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> tuple[str, str]:
-    """(status, detail) of one area leg after a run. A `vmcheck` leg is ok only when each of its steps recorded a row and every such row is ok; a `receipt` leg is ok only when `receipt_fn` admits the tree; an `external` leg is judged by the `X.<leg id>` row its run recorded (`VmCheck._external_legs`): ok, failed (a test failed), not-verified (its fleet, setup or test count could not be judged) or not-run (no row: the run stopped before the external legs)."""
+    """(status, detail) of one area leg after a run. A `vmcheck` leg is ok only when each of its steps recorded a row and every such row is ok; a `receipt` leg is ok only when `receipt_fn` admits the tree; an `external` leg is judged by the `X.<leg id>` row its run recorded (`VmCheck._external_legs`): ok, failed (a test failed), not-verified (its fleet, setup or test count could not be judged) or not-run (no row: the run stopped before the external legs). An external leg in `deferred` (its `vmLegs.deferred` entry by leg id) with no row of its own is `deferred`: the run left it to GitHub under `vm_legs=github`."""
     if leg.kind == trigger.LEG_EXTERNAL:
         mine = [r for r in rows if r.get("id") == external_row(leg)]
+        if not mine and deferred and leg.id in deferred:
+            entry = deferred[leg.id]
+            return (
+                LEG_DEFERRED,
+                "left to GitHub job(s) %s under vm_legs=github; local reproduction: %s"
+                % (
+                    ", ".join(entry.get("ciJobs") or []),
+                    entry.get("command"),
+                ),
+            )
         if not mine:
             return LEG_NOT_RUN, "no %s row: the run stopped before the external legs; %s" % (
                 external_row(leg),
@@ -736,28 +840,44 @@ def judge_areas(
     rows: Sequence[Mapping[str, Any]],
     receipt_fn: Callable[[str], tuple[bool, str]],
     running: Collection[str] | None,
+    deferred: Sequence[Mapping[str, Any]] = (),
 ) -> dict[str, dict[str, Any]]:
-    """`{area: {"legs": [{id, kind, status, detail}, ...]}}` in map order, for the receipt and the summary."""
+    """`{area: {"legs": [{id, kind, status, detail}, ...]}}` in map order, for the receipt and the summary. `deferred` is the `vmLegs.deferred` record of the legs left to GitHub (`judge_leg`)."""
+    by_id = {str(e.get("leg")): e for e in deferred}
     out: dict[str, dict[str, Any]] = {}
     for name in trigger.AREAS:
         if name not in areas:
             continue
         legs = []
         for leg in trigger.MAP.areas[name].legs:
-            status, detail = judge_leg(leg, rows, receipt_fn, running)
+            status, detail = judge_leg(leg, rows, receipt_fn, running, by_id)
             legs.append({"id": leg.id, "kind": leg.kind, "status": status, "detail": detail})
         out[name] = {"legs": legs}
     return out
 
 
 def area_shortfall(results: Mapping[str, Mapping[str, Any]]) -> list[str]:
-    """`<area>/<leg>: <detail>` for every leg that is not ok."""
+    """`<area>/<leg>: <detail>` for every leg that is not ok and not deferred to GitHub under `vm_legs=github`."""
     return [
         "%s/%s: %s" % (name, leg["id"], leg["detail"])
         for name, entry in results.items()
         for leg in entry["legs"]
-        if leg["status"] != LEG_OK
+        if leg["status"] not in (LEG_OK, LEG_DEFERRED)
     ]
+
+
+def vm_legs_mode(root: pathlib.Path) -> tuple[str, list[str]]:
+    """(the `vm_legs` mode, problems) from agent/plans/QUEUE.md `## Settings` in the checkout at `root`, read by the one settings reader (`wl_planqueue.settings_for`). A setting the reader doubts is its default, `github`, with the problems it named. A reader that will not import answers no setting at all, so the run fails closed to `local` (every external leg runs here), said as a problem (review 355cb905.2)."""
+    try:
+        paths.on_sys_path(paths.hooks_stop_dir())
+        pq = importlib.import_module("wl_planqueue")
+    except ImportError as exc:
+        return receipt_mod.VM_LEGS_LOCAL, [
+            "the settings reader wl_planqueue could not import (%s), so vm_legs reads nothing and every external leg runs here (local)"
+            % exc
+        ]
+    got, problems = pq.settings_for(root)
+    return got.vm_legs, list(problems)
 
 
 def is_repo_root(root: pathlib.Path) -> bool:
@@ -818,6 +938,44 @@ GATEWAY_LOG = "gateway.log"
 GATEWAY_REUSED = "reused"
 GATEWAY_STARTED = "started"
 GATEWAY_RESTARTED = "restarted"
+# What `_narrowed_outcome` decided for a `--sides` run an archive refuses: its record to runs/ only, or one paired receipt with the archived run (`vm_tier.pair`).
+NARROWED_KEEP = "keep"
+NARROWED_PAIR = "pair"
+# Set to "1" by the proof cycle for the vm:check runs it starts (`proof_cycle._env`). In a proof tree a run without it stops the gateway A0 started (`gateway_outlives_run`): only a cycle stops what is left running in that tree, and a gateway left there by a run outside one blocks the next cycle's freeze (worklist #3439da4f).
+PROOF_CYCLE_ENV = "VM_CHECK_IN_PROOF_CYCLE"
+
+
+def is_proof_tree_at(root: pathlib.Path) -> bool:
+    """`worktree_proof.is_proof_tree`, imported when asked: `rediacc_ci.dev` imports this module."""
+    return bool(importlib.import_module("rediacc_ci.dev.worktree_proof").is_proof_tree(root))
+
+
+def gateway_outlives_run(root: pathlib.Path, environ: Mapping[str, str]) -> bool:
+    """Whether the gateway A0 starts stays up after the run for the next one to reuse: everywhere but a proof tree, and there only under the proof cycle (`PROOF_CYCLE_ENV`), which stops every process it started in that tree when it ends, on every exit path."""
+    if environ.get(PROOF_CYCLE_ENV) == "1":
+        return True
+    return not is_proof_tree_at(root)
+
+
+def live_members(pid: int, group: int | None) -> list[int]:
+    """The pids of process group `group` (or `pid` alone when `group` is None) that are not zombies, read from /proc/<pid>/stat."""
+    found: list[int] = []
+    for entry in (
+        pathlib.Path("/proc").iterdir() if group is not None else [pathlib.Path("/proc/%d" % pid)]
+    ):
+        if not entry.name.isdigit():
+            continue
+        try:
+            stat = (entry / "stat").read_text()
+        except OSError:
+            continue
+        # The command name sits in parentheses and may hold spaces: the fields after its closing parenthesis are state, ppid, pgrp.
+        fields = stat[stat.rfind(")") + 2 :].split()
+        if len(fields) < 3 or fields[0] == "Z":
+            continue
+        if group is None or fields[2] == str(group):
+            found.append(int(entry.name))
+    return found
 
 
 # --------------------------------------------------------------------------- outcomes
@@ -883,6 +1041,12 @@ def verdict(
     """(status, reason) of a run. A failed assertion is the strongest finding, then a could-not-judge class, then a required phase that did not run, then an empty ledger, then the teardown."""
     if failures:
         detail = failures[0]
+        if len(failures) > 1:
+            # Every failed row is in the ledger; the reason names the first and counts the rest by step id, so a reader of the reason alone knows there is more than one finding.
+            detail += "; %d more failed: %s" % (
+                len(failures) - 1,
+                ", ".join(f.split(":", 1)[0] for f in failures[1:]),
+            )
         if leftovers:
             detail += "; teardown left: " + ", ".join(leftovers)
         return receipt_mod.FAILED, {"class": "step-failed", "detail": detail}
@@ -1235,6 +1399,18 @@ class Host:
         """This host's own address on the ops VM network (`wire.bridge_host`), None while no interface sits on it."""
         return wire.bridge_host(net_base)
 
+    def stored_account_server(self, environ: Mapping[str, str]) -> str:
+        """The account server (`account.accountServer`) of the config an unflagged `./rdc.sh` reads (REDIACC_CONFIG, else `rediacc`), "" when the file or the field is absent. Only that one field is read; the token and keys beside it are never touched."""
+        name = (environ.get("REDIACC_CONFIG") or upgrade_converge.DEFAULT_CLI_CONFIG).strip()
+        base = pathlib.Path(environ.get("HOME") or "~").expanduser() / ".config" / "rediacc"
+        try:
+            doc = json.loads((base / ("%s.json" % name)).read_text())
+        except (OSError, ValueError):
+            return ""
+        account = doc.get("account") if isinstance(doc, dict) else None
+        server = account.get("accountServer") if isinstance(account, dict) else None
+        return server.strip() if isinstance(server, str) else ""
+
     def alias_configs(self, environ: Mapping[str, str]) -> list[pathlib.Path]:
         """Every file `vscode connect` may have written its alias to: the Windows home's under the drive mounts first (getSSHHome() on WSL), then $HOME's."""
         found = sorted(pathlib.Path(self.drive_root()).glob("*/Users/*/.ssh/" + ALIAS_CONFIG))
@@ -1243,20 +1419,27 @@ class Host:
             found.append(pathlib.Path(home) / ".ssh" / ALIAS_CONFIG)
         return found
 
-    def disk_space(self, disk_dir: str) -> tuple[int, int]:
-        """(bytes available at `disk_dir`, allocated bytes of the VM system and ceph disks under it): the free space is read at the nearest existing parent, as renet does (`inspectFilesystem`), and the disks are the ones `reclaimedDiskBytes` credits."""
+    def proc_mounts(self) -> str:
+        """The text of /proc/mounts; an unreadable file raises OSError for the caller to name."""
+        return pathlib.Path("/proc/mounts").read_text()
+
+    def disk_space(self, disk_dir: str) -> tuple[int, dict[int, int]]:
+        """(bytes available at `disk_dir`, allocated bytes of the VM system and ceph disks under it by VM id): the free space is read at the nearest existing parent, as renet does (`inspectFilesystem`), and the disks are the ones `reclaimedDiskBytes` credits (`RECLAIM_FILE`)."""
         probe = pathlib.Path(disk_dir)
         while not probe.exists() and probe != probe.parent:
             probe = probe.parent
         stat = os.statvfs(probe)
-        reclaim = 0
+        reclaim: dict[int, int] = {}
         # `os.walk` skips a directory it cannot read and goes on, and a file that vanishes or cannot be stat'ed is skipped alone, so one OSError never ends the count (a short count refuses a fleet that fits).
         for dirpath, _dirs, names in os.walk(disk_dir):
             for name in names:
-                if not name.startswith(RECLAIM_PREFIXES):
+                match = RECLAIM_FILE.match(name)
+                if not match:
                     continue
                 with contextlib.suppress(OSError):
-                    reclaim += (pathlib.Path(dirpath) / name).stat().st_blocks * 512
+                    vm = int(match.group(1))
+                    blocks = (pathlib.Path(dirpath) / name).stat().st_blocks * 512
+                    reclaim[vm] = reclaim.get(vm, 0) + blocks
         return stat.f_bavail * stat.f_frsize, reclaim
 
     def now(self) -> float:
@@ -1268,6 +1451,50 @@ class Host:
     def sleep(self, seconds: float) -> None:
         time.sleep(seconds)
 
+    def process_cwd(self, pid: int) -> str | None:
+        """The working directory of `pid` (/proc/<pid>/cwd), or None when the process is gone or the link is unreadable."""
+        try:
+            return os.readlink("/proc/%d/cwd" % pid)
+        except OSError:
+            return None
+
+    def stop_process_group(self, pid: int) -> str:
+        """Stop the process group `pid` leads or belongs to: SIGTERM, a grace of LEG_SERVER_GRACE_S, then SIGKILL. "" once no member is left (a pid already gone included); else why it still runs. This process's own group is never signalled: only `pid` itself is then."""
+        try:
+            group: int | None = os.getpgid(pid)
+        except ProcessLookupError:
+            return ""
+        except OSError as exc:
+            return "pid %d: its process group is unreadable (%s)" % (pid, exc)
+        if group == os.getpgrp():
+            group = None
+
+        def send(sig: int) -> None:
+            with contextlib.suppress(ProcessLookupError):
+                if group is None:
+                    os.kill(pid, sig)
+                else:
+                    os.killpg(group, sig)
+
+        def gone() -> bool:
+            # A zombie still answers signal 0 but holds no port, cwd or memory: only a member in any other state counts (an unreaped leader stays a zombie until its parent waits).
+            return not live_members(pid, group)
+
+        try:
+            for sig, grace in ((signal.SIGTERM, LEG_SERVER_GRACE_S), (signal.SIGKILL, 5.0)):
+                send(sig)
+                deadline = time.monotonic() + grace
+                while time.monotonic() < deadline:
+                    if gone():
+                        return ""
+                    time.sleep(0.2)
+        except OSError as exc:
+            return "pid %d: the stop failed (%s)" % (pid, exc)
+        return "process group %d of pid %d still runs after SIGTERM and SIGKILL" % (
+            group if group is not None else pid,
+            pid,
+        )
+
 
 class Account(Protocol):
     def gateway_healthy(self) -> bool: ...
@@ -1277,6 +1504,8 @@ class Account(Protocol):
     def restart(self, log_path: pathlib.Path) -> None: ...
 
     def detach(self) -> None: ...
+
+    def own(self) -> None: ...
 
     def mint(self, password: str) -> str: ...
 
@@ -1311,16 +1540,21 @@ def subscription_reuse_refusal(body: Any, now: float) -> str:
         return "unreadable issuance usage %r" % usage
     if limit - used < ISSUANCE_HEADROOM:
         return "%d of %d repo-licence issuances used this month" % (used, limit)
-    slots = body.get("machineSlots")
-    if isinstance(slots, dict) and isinstance(slots.get("active"), int):
-        cap = body.get("maxActivations")
-        if isinstance(cap, int) and slots["active"] >= cap:
-            return "machine slots full (%d of %d)" % (slots["active"], cap)
+    machines = body.get("machines")
+    if isinstance(machines, dict):
+        if machines.get("allWait") is True:
+            return "new work waits on all machines (%s over %s)" % (
+                machines.get("counted"),
+                machines.get("covered"),
+            )
+        new, at_once = machines.get("newMachines"), machines.get("newAtOnce")
+        if isinstance(new, int) and isinstance(at_once, int) and new >= at_once:
+            return "no new machine fits (%d of %d)" % (new, at_once)
     return ""
 
 
 class DrillAccount:
-    """The dev gateway through `lib.Drill`'s helpers. Only A0 starts or restarts it (`restart`), since every start re-randomizes the dev passwords, and a gateway it started is detached so that it outlives the run."""
+    """The dev gateway through `lib.Drill`'s helpers. Only A0 starts or restarts it (`restart`), since every start re-randomizes the dev passwords, and a gateway it started is detached so that it outlives the run (`detach`), or, in a proof tree outside the proof cycle, left to the drill's teardown (`own`)."""
 
     def __init__(self, drill: lib.Drill) -> None:
         self.drill = drill
@@ -1347,6 +1581,10 @@ class DrillAccount:
 
     def detach(self) -> None:
         self.drill.detach_gateway()
+
+    def own(self) -> None:
+        """The drill's teardown stops the gateway this run started (`lib.Drill.stop_gateway`, its whole process group), also when the start replaced a gateway already running, which the teardown would otherwise leave up (`gateway_preexisted`)."""
+        self.drill.gateway_preexisted = False
 
     def mint(self, password: str) -> str:
         """A token for ACCOUNT_LOGIN on the subscription it already holds, recreated only when `subscription_reuse_refusal` says so (`subscription_note` names which). The session calls go over loopback; the token's first use, and with it its IP binding, is the CLI's."""
@@ -1387,6 +1625,20 @@ class DrillAccount:
 
 
 # --------------------------------------------------------------------------- the lock
+
+
+def tmp_is_tmpfs(mounts: str, path: str = "/tmp") -> bool:
+    """Whether `path` lives on a tmpfs, read from /proc/mounts text: the longest mount point that holds it decides (a /tmp without a mount of its own sits on its parent)."""
+    best = ("", "")
+    for line in mounts.splitlines():
+        fields = line.split()
+        if len(fields) < 3:
+            continue
+        point, fstype = fields[1].replace("\\040", " "), fields[2]
+        inside = point in ("/", path) or path.startswith(point.rstrip("/") + "/")
+        if inside and len(point) >= len(best[0]):
+            best = (point, fstype)
+    return best[1] == "tmpfs"
 
 
 def lock_path(environ: Mapping[str, str] | None = None) -> pathlib.Path:
@@ -1537,12 +1789,42 @@ def key_state(raw: str) -> tuple[Any, str]:
     return embedded, "" if embedded is not None else "its JSON has no data.embedded"
 
 
+def renewal_origin(url: str) -> str:
+    """The scheme://host[:port] of an account-server URL, "" when it names none (the CLI's `renewalOrigin`, packages/cli/src/services/account/license-batch.ts, keeps an unparsable URL as itself; here it matches nothing)."""
+    parsed = urllib.parse.urlsplit(url.strip())
+    if not parsed.scheme or not parsed.netloc:
+        return ""
+    return "%s://%s" % (parsed.scheme, parsed.netloc)
+
+
+def scan_entries(out: str) -> list[dict[str, Any]] | None:
+    """The entries of renet's `repository license-scan --output json` answer (a JSON array, possibly after log lines), None when stdout holds no such array."""
+    for i, line in enumerate(out.splitlines()):
+        if line.lstrip().startswith("["):
+            try:
+                data = json.loads("\n".join(out.splitlines()[i:]))
+            except ValueError:
+                return None
+            if isinstance(data, list) and all(isinstance(e, dict) for e in data):
+                return data
+            return None
+    return None
+
+
 def is_ops_vm_ip(ip: str) -> bool:
     """True only for a dotted IPv4 literal inside OPS_VM_NETWORK/24: a hostname, an IPv6 form or a look-alike such as `192.168.111.11.example.com` is not an ops VM."""
     parts = ip.split(".")
     if len(parts) != 4 or not all(p.isascii() and p.isdigit() and int(p) <= 255 for p in parts):
         return False
     return ".".join(parts[:3]) == OPS_VM_NETWORK
+
+
+def refusal_line(text: str) -> str:
+    """The first line of `text` carrying an AGENT_REFUSALS marker, stripped; "" when none does."""
+    for line in text.splitlines():
+        if any(m in line for m in AGENT_REFUSALS):
+            return line.strip()
+    return ""
 
 
 def first_line(text: str) -> str:
@@ -1676,12 +1958,21 @@ class Options:
     selftest: bool = False
     keep_work: bool = False
     net_base: str = DEFAULT_NET_BASE
-    # `--only <id>[,...]` runs P0 plus the named steps alone, to iterate one step without a full run; a run so narrowed writes a run record, never receipt.json, and is never VERIFIED itself (`_finish`). When it names only steps the FAILED receipt of its tree failed, and keeps that receipt's tree and build identity, its rows merge into that receipt, which is re-judged whole (`_merge_into_failed`, `vm_tier.merge_refusal`).
+    # `--only <id>[,...]` runs P0 plus the named steps alone, to iterate one step without a full run; a run so narrowed writes a run record, never receipt.json, and is never VERIFIED itself (`_finish`). When it names only steps the FAILED receipt of its tree failed or skipped, and keeps that receipt's tree and build identity, its rows merge into that receipt, which is re-judged whole (`_merge_into_failed`, `vm_tier.merge_refusal`).
     only: frozenset[str] = frozenset()
     # `--dry-run` prints what the run would prove (sides, phases, areas and their legs) and touches nothing: no lock, no fleet, no gateway, no receipt.
     dry_run: bool = False
     # `--paths <p>[,...]` (only with `--dry-run`) evaluates the given console-relative paths instead of the diff, to ask what a change WOULD select.
     paths: tuple[str, ...] = ()
+    # `--commit <sha>` (agent/plans/PLAN-push-decoupling.md D1.4) runs from the kept ci:quick clone sitting at that ancestor of HEAD, with the clone's own builds and gateway record, and files the receipt archive under the pinned tree. It holds the clone's pid lock (`<clone>.lock`, `hold_clone_lock`) for its whole run and is refused, naming the holder, while another run holds it; with `--changed` it diffs the pinned commit (agent/plans/PLAN-proof-tree.md D4).
+    commit: str = ""
+    # `--windows-client <ip>` (Tier B, PLAN-windows-lane D14) routes the `vm_check_winclient.ROWS` calls through that Windows VM; `--rdc-exe <path>` stages that rdc.exe there instead of the bundle.
+    windows_client: str = ""
+    rdc_exe: str = ""
+    # `--failed` reads the current receipt (`receipt.json`) and, when it is the FAILED receipt of this very tree, reruns exactly its failed and skipped steps and its failed and skipped external legs through the `--only` path (`failed_rerun_ids`), so the merge can repair the receipt; when it is a NOT_VERIFIED receipt of this tree whose one shortfall is external legs left not-verified (`leg_rerun_refusal`), it reruns exactly those legs; any other receipt is refused by name before any fleet work.
+    failed: bool = False
+    # `--sides <side>[,...]` narrows the required phases to the named sides (`_narrow_sides`); empty is no narrowing.
+    sides: frozenset[str] = frozenset()
 
 
 def only_step_ids() -> frozenset[str]:
@@ -1707,9 +1998,39 @@ def parse_args(argv: Sequence[str], environ: Mapping[str, str] | None = None) ->
     parser.add_argument("--machine", default="")
     parser.add_argument("--wait", dest="wait_s", type=float, default=DEFAULT_WAIT_S)
     parser.add_argument("--only", default="")
+    parser.add_argument("--failed", action="store_true")
     parser.add_argument("--dry-run", dest="dry_run", action="store_true")
     parser.add_argument("--paths", action="append", default=[])
+    parser.add_argument("--commit", default="")
+    parser.add_argument("--windows-client", dest="windows_client", default="")
+    parser.add_argument("--rdc-exe", dest="rdc_exe", default="")
+    parser.add_argument("--sides", default=None)
     ns = parser.parse_args(rest)
+    if ns.windows_client:
+        try:
+            ns.windows_client = vm_check_winclient.parse_ip(ns.windows_client)
+        except ValueError as exc:
+            parser.error("--windows-client needs a literal IPv4 address: %s" % exc)
+        if ns.changed:
+            parser.error(
+                "--windows-client rides the whole renet battery, so it does not combine with --changed"
+            )
+        if ns.only:
+            parser.error(
+                "--windows-client does not combine with --only: its rows merge into no receipt"
+            )
+    if ns.rdc_exe:
+        if not ns.windows_client:
+            parser.error(
+                "--rdc-exe stages a CLI on the Windows client, so it needs --windows-client"
+            )
+        if not os.path.isfile(ns.rdc_exe):
+            parser.error("--rdc-exe names no file: %s" % ns.rdc_exe)
+        ns.rdc_exe = os.path.abspath(ns.rdc_exe)
+    ns.commit = ns.commit.strip()
+    if ns.commit and ns.dry_run:
+        parser.error("--commit pins a run; --dry-run reads the diff and judges nothing")
+    # `--commit` with `--changed` diffs the PINNED commit against its own push base (`_evaluate_trigger`, agent/plans/PLAN-proof-tree.md D4).
     paths_ = tuple(p.strip() for chunk in ns.paths for p in chunk.split(",") if p.strip())
     if ns.paths and not paths_:
         parser.error("--paths needs at least one path")
@@ -1717,6 +2038,16 @@ def parse_args(argv: Sequence[str], environ: Mapping[str, str] | None = None) ->
         parser.error("--paths only applies with --dry-run")
     if ns.dry_run and ns.only:
         parser.error("--dry-run and --only do not combine: --only is an iteration run")
+    if ns.failed and ns.only:
+        parser.error(
+            "--failed reads its steps from the current receipt, so it does not combine with --only"
+        )
+    if ns.failed and ns.dry_run:
+        parser.error("--failed reruns steps; --dry-run judges nothing")
+    if ns.failed and ns.windows_client:
+        parser.error(
+            "--windows-client does not combine with --failed: its rows merge into no receipt"
+        )
     if paths_ and ns.base is not None:
         parser.error("--paths replaces the diff, so --base has nothing to name")
     if ns.base is not None:
@@ -1732,6 +2063,27 @@ def parse_args(argv: Sequence[str], environ: Mapping[str, str] | None = None) ->
         parser.error(
             "--only names no step: %s (known: %s)" % (", ".join(unknown), ", ".join(sorted(known)))
         )
+    sides: frozenset[str] = frozenset()
+    if ns.sides is not None:
+        sides = frozenset(s.strip() for s in ns.sides.split(",") if s.strip())
+        if not sides:
+            parser.error("--sides needs at least one side (%s)" % ", ".join(trigger.SIDES))
+        unknown_sides = sorted(sides - set(trigger.SIDES))
+        if unknown_sides:
+            parser.error(
+                "--sides names no side: %s (known: %s)"
+                % (", ".join(unknown_sides), ", ".join(trigger.SIDES))
+            )
+        if only:
+            parser.error("--sides narrows a whole run; --only already names its steps")
+        if ns.failed:
+            parser.error(
+                "--failed reads its steps from the current receipt, so it does not combine with --sides"
+            )
+        if ns.dry_run:
+            parser.error("--sides narrows a run; --dry-run judges nothing")
+        if ns.windows_client and SIDE_RENET not in sides:
+            parser.error("--windows-client rides the renet battery, so --sides must name renet")
     return Options(
         changed=ns.changed,
         base=ns.base or "",
@@ -1745,7 +2097,172 @@ def parse_args(argv: Sequence[str], environ: Mapping[str, str] | None = None) ->
         only=only,
         dry_run=ns.dry_run,
         paths=paths_,
+        commit=ns.commit,
+        windows_client=ns.windows_client,
+        rdc_exe=ns.rdc_exe,
+        failed=ns.failed,
+        sides=sides,
     )
+
+
+# The one NOT_VERIFIED class a `--failed` or `--only` run may repair: the battery, every required phase and the teardown were proven, and only an external leg could not be judged.
+LEG_RERUN_CLASS = "area-not-verified"
+
+
+def unproven_leg_ids(receipt: Mapping[str, Any]) -> list[str]:
+    """The leg ids of the external leg rows of `receipt` that did not pass and whose `outcome` is not-verified (`OUTCOME_NOT_VERIFIED`: the fleet would not come up, a setup command failed, or the suite ran no test), in ledger order, each once. PURE."""
+    out: list[str] = []
+    for row in receipt.get("steps") or []:
+        if not isinstance(row, dict) or row.get("verdict") == "ok":
+            continue
+        sid = str(row.get("id"))
+        leg = sid[len(EXTERNAL_ROW) :]
+        if (
+            sid.startswith(EXTERNAL_ROW)
+            and row.get("outcome") == OUTCOME_NOT_VERIFIED
+            and leg not in out
+        ):
+            out.append(leg)
+    return out
+
+
+def leg_rerun_refusal(receipt: Mapping[str, Any]) -> str | None:
+    """Why the NOT_VERIFIED `receipt` takes no `--failed` or `--only` rerun, or None when it does: it ended `area-not-verified` (LEG_RERUN_CLASS) with no stop row, a clean teardown and every required phase run, and every row that is not ok is an external leg row whose outcome is not-verified and whose leg `--only` can name, and every area leg not ok is such an external leg. A real failed assertion makes a receipt FAILED, which keeps the FAILED rules; any other NOT_VERIFIED class (an agent-guard refusal, a teardown that was not clean, a required phase that did not run, a receipt leg such as the backup check) is refused, since no leg rerun can repair it. PURE."""
+    tree = str(receipt.get("tree"))[:12]
+    if receipt.get("status") != receipt_mod.NOT_VERIFIED:
+        return "the receipt of tree %s is %s, not NOT_VERIFIED" % (tree, receipt.get("status"))
+    cls = (receipt.get("reason") or {}).get("class")
+    if cls != LEG_RERUN_CLASS:
+        return (
+            "the receipt of tree %s is NOT_VERIFIED %s, and only an %s receipt (every leg but an external one proven) takes a leg rerun; run the whole check"
+            % (tree, cls, LEG_RERUN_CLASS)
+        )
+    rows = [r for r in receipt.get("steps") or [] if isinstance(r, dict)]
+    if any(r.get("id") == "--" for r in rows):
+        return "the receipt of tree %s stopped part-way (a `--` row); run the whole check" % tree
+    if (receipt.get("teardown") or {}).get("ok") is not True:
+        return (
+            "the receipt of tree %s left resources behind at teardown; run the whole check" % tree
+        )
+    phases = receipt.get("phases") or {}
+    unrun = sorted(
+        side
+        for side, phase in phases.items()
+        if isinstance(phase, dict) and phase.get("required") and not phase.get("ran")
+    )
+    if unrun:
+        return "the receipt of tree %s did not run the required %s phase; run the whole check" % (
+            tree,
+            " and ".join(unrun),
+        )
+    legs = unproven_leg_ids(receipt)
+    nameable = only_leg_ids()
+    other = [
+        str(r.get("id"))
+        for r in rows
+        if r.get("verdict") != "ok"
+        and not (
+            str(r.get("id")).startswith(EXTERNAL_ROW)
+            and r.get("outcome") == OUTCOME_NOT_VERIFIED
+            and str(r.get("id"))[len(EXTERNAL_ROW) :] in nameable
+        )
+    ]
+    if other:
+        return (
+            "the receipt of tree %s has %s, which is not an external leg left not-verified; run the whole check"
+            % (tree, ", ".join(dict.fromkeys(other)))
+        )
+    if not legs:
+        return "the receipt of tree %s names no external leg left not-verified" % tree
+    stray = [
+        "%s/%s (%s %s)" % (area, leg.get("id"), leg.get("kind"), leg.get("status"))
+        for area, entry in (receipt.get("areas") or {}).items()
+        for leg in (entry or {}).get("legs") or []
+        if leg.get("status") != LEG_OK
+        and not (
+            leg.get("kind") == trigger.LEG_EXTERNAL
+            and leg.get("status") == LEG_NOT_VERIFIED
+            and leg.get("id") in legs
+        )
+    ]
+    if stray:
+        return (
+            "the receipt of tree %s has area legs no leg rerun repairs: %s; run the whole check"
+            % (tree, "; ".join(stray))
+        )
+    return None
+
+
+def leg_merge_refusal(base: dict[str, Any], run: dict[str, Any]) -> str | None:
+    """Why the `--only` run record `run` may not merge into the NOT_VERIFIED receipt `base`, or None: `leg_rerun_refusal` admits the base, the run names only legs the base left not-verified (by row id `X.<leg>`), and the run and identity rules of `vm_tier.merge_refusal` hold unchanged (each named row ok, no failed or stop row, a clean teardown, a narrowed-pass reason, and the same tree, inputs, submodules and renet build). PURE."""
+    refused = leg_rerun_refusal(base)
+    if refused is not None:
+        return refused
+    named = run.get("only")
+    if not (isinstance(named, list) and named and all(isinstance(s, str) for s in named)):
+        return "the run record names no --only steps, so it is not a --only run"
+    if run.get("runId") == base.get("runId") or any(
+        isinstance(e, dict) and e.get("runId") == run.get("runId") for e in base.get("merged") or []
+    ):
+        return "run %s is already part of this receipt" % run.get("runId")
+    repairable = [EXTERNAL_ROW + leg for leg in unproven_leg_ids(base)]
+    extra = [s for s in named if s not in repairable]
+    if extra:
+        return (
+            "the --only run names %s, which the NOT_VERIFIED receipt did not leave not-verified (it left %s)"
+            % (", ".join(extra), ", ".join(repairable))
+        )
+    return receipt_mod._run_refusal(run, named, repairable) or receipt_mod._identity_mismatch(
+        base, run
+    )
+
+
+def failed_rerun_ids(receipt: Mapping[str, Any] | None, tree: str) -> tuple[frozenset[str], str]:
+    """`--failed`: (the `--only` ids to rerun, "") from the current receipt, or (empty, why) when it names nothing this run may rerun. The receipt must be one of `tree` that a `--only` merge takes: a FAILED receipt (`vm_tier.base_refusal`), where every FAIL or skip row becomes its `--only` id (an external leg row `X.<leg>` its leg id) and a row `--only` cannot name refuses the whole rerun by name; or a NOT_VERIFIED receipt whose only unproven rows are external legs left not-verified by infrastructure (`leg_rerun_refusal`), where exactly those legs are rerun. PURE."""
+    if receipt is None:
+        return frozenset(), "no current vm:check receipt (%s/%s); run the whole check" % (
+            receipt_mod.CACHE_DIR,
+            receipt_mod.LATEST,
+        )
+    if receipt.get("tree") != tree:
+        return frozenset(), (
+            "the current receipt (run %s) is for tree %s, not this tree %s; run the whole check"
+            % (receipt.get("runId"), str(receipt.get("tree"))[:12], tree[:12])
+        )
+    if receipt.get("status") == receipt_mod.NOT_VERIFIED:
+        refused = leg_rerun_refusal(receipt)
+        if refused is not None:
+            return frozenset(), "the current receipt (run %s): %s" % (receipt.get("runId"), refused)
+        return frozenset(unproven_leg_ids(receipt)), ""
+    if receipt.get("status") != receipt_mod.FAILED:
+        return frozenset(), (
+            "the current receipt of tree %s (run %s) is %s, and only a FAILED receipt, or a NOT_VERIFIED one whose only unproven rows are external legs left not-verified, names steps to rerun"
+            % (tree[:12], receipt.get("runId"), receipt.get("status"))
+        )
+    refused = receipt_mod.base_refusal(dict(receipt))
+    if refused is not None:
+        return frozenset(), refused
+    steps, legs = only_step_ids(), only_leg_ids()
+    ids: set[str] = set()
+    stuck: list[str] = []
+    for row in receipt.get("steps") or []:
+        if not isinstance(row, dict) or row.get("verdict") not in ("FAIL", "skip"):
+            continue
+        sid = str(row.get("id"))
+        if sid in steps:
+            ids.add(sid)
+        elif sid.startswith(EXTERNAL_ROW) and sid[len(EXTERNAL_ROW) :] in legs:
+            ids.add(sid[len(EXTERNAL_ROW) :])
+        elif sid not in stuck:
+            stuck.append(sid)
+    if stuck:
+        return frozenset(), (
+            "the current receipt failed or skipped %s, which --only cannot rerun; run the whole check"
+            % ", ".join(stuck)
+        )
+    if not ids:
+        return frozenset(), "the current receipt names no failed or skipped step to rerun"
+    return frozenset(ids), ""
 
 
 # --------------------------------------------------------------------------- the check
@@ -1772,8 +2289,34 @@ class VmCheck:
         u1_fn: Callable[[VmCheck], None] = upgrade_converge.run,
         extra_fns: Mapping[str, Callable[[VmCheck], None]] | None = None,
         receipt_fn: Callable[[pathlib.Path, str], tuple[bool, str]] = backup_receipt_admits,
+        publish_root: pathlib.Path | None = None,
+        a1_leg_fn: Callable[
+            [pathlib.Path, str, Mapping[str, str]], Mapping[str, receipt_mod.GateCover]
+        ] = receipt_mod.a1_leg,
+        renet_leg_key_fn: Callable[
+            [pathlib.Path, str], Mapping[str, str] | None
+        ] = receipt_mod.renet_leg_key,
+        vm_legs: str = receipt_mod.VM_LEGS_LOCAL,
     ) -> None:
         self.root = root
+        # Where a whole run proves its external legs (module docstring, VM_LEGS): `local`, `compare` or `github`; `main` reads it with `vm_legs_mode`.
+        if vm_legs not in receipt_mod.VM_LEGS_MODES:
+            raise ValueError(
+                "vm_legs is %r, not one of %s" % (vm_legs, "|".join(receipt_mod.VM_LEGS_MODES))
+            )
+        self.vm_legs = vm_legs
+        # The `vmLegs` record: the legs this run left to GitHub, and under `compare` the legs it ran here to compare.
+        self.deferred: list[dict[str, Any]] = []
+        self.compared: list[dict[str, Any]] = []
+        # The renet leg's reuse key at this root from the built binary's sha256 (`renet_reuse`, `vm_tier.renet_leg_key`); a test injects a stub.
+        self.renet_leg_key_fn = renet_leg_key_fn
+        # Judges the A1 receipt leg (`a1_judge`) against the ci:quick receipts; a test injects a stub.
+        self.a1_leg_fn = a1_leg_fn
+        # The A1 steps a ci:quick receipt covers (`a1_judge`), and the receipt's `legs` record.
+        self.a1_cover: dict[str, receipt_mod.GateCover] = {}
+        self.legs: dict[str, dict[str, Any]] = {}
+        # A pinned run: the main checkout whose `<tree>.json` archive the push guard reads. `root` is then the kept clone, so every build, script and gateway record is the clone's own.
+        self.publish_root = publish_root
         # Judges a `receipt` area leg (the backup-check receipt) for this run's tree; a test injects a stub.
         self.receipt_fn = receipt_fn
         self.opts = opts
@@ -1798,6 +2341,7 @@ class VmCheck:
         self.rdc_sh = str(root / "rdc.sh")
         self.renet_bin = root / trigger.RENET_SUBMODULE / "bin" / "renet"
         self.ssh_user = vm_ssh.default_user(self.environ)
+        self._disk_tmpdir()
         self.ssh_key = vm_ssh.default_key(self.environ)
         self.bridge_ip = opts.net_base + BRIDGE_SUFFIX
         self.worker_ip = opts.net_base + WORKER_SUFFIX
@@ -1806,12 +2350,17 @@ class VmCheck:
         self.assertions = 0
         self.failures: list[str] = []
         self.reason: tuple[str, str] | None = None
+        # KEEP GOING: the steps that failed or could not judge, by id, with why; a later step whose prerequisites (`_ONLY_DEPS`) name one of them is a skip row, never run (`_guarded`).
+        self.broken: dict[str, str] = {}
         self.leftovers: list[str] = []
         # Licence state a P5 sweep could not purge: carried into the T row like a teardown purge, so the run cannot reach VERIFIED over a dead blob.
         self.sweep_leftovers: list[str] = []
         # True once this run's forks and VS Code connection were torn down ahead of the external legs (`_release_forks`), whose e2e setup may recreate the VMs; T then only adds `release_leftovers`.
         self.forks_released = False
         self.release_leftovers: list[str] = []
+        # The account-server pid file an external leg writes (LEG_SERVER_PID_FILE), with its text before the first leg ran: T stops the server of a pid the file came to name during the run (`_stop_leg_servers`).
+        self.leg_server_watch: tuple[pathlib.Path, str] | None = None
+        self.leg_servers_stopped: list[int] = []
         # Run state
         self.token: str | None = None
         self.account_server = ""
@@ -1871,13 +2420,39 @@ class VmCheck:
         self.tree = ""
         self.head = ""
         self.inputs: str | None = None
+        # The per-phase digests `surfaces.inputs_by` gives (agent/plans/PLAN-proof-tree.md D2), None where this tree's surfaces module has no such function.
+        self.inputs_by: dict[str, str] | None = None
+        # The per-phase product digests `surfaces.product_by` gives (the phase surfaces without the instrument), recorded as `productBy` so the live recorder can admit a receipt across a drill-script-only edit.
+        self.product_by: dict[str, str] | None = None
         self.run_id = ""
         self.started_at = 0.0
         self.started_mono = 0.0
         self.b_stat = ""
         self.tags: tuple[str, str] = ("", "")
+        # Tier B's seam (`--windows-client`), None on every other run.
+        self.winclient = (
+            vm_check_winclient.WindowsClient(self, opts.windows_client, opts.rdc_exe)
+            if opts.windows_client
+            else None
+        )
 
     # ------------------------------------------------------------------ output
+
+    def _disk_tmpdir(self) -> None:
+        """Points TMPDIR at a run directory under the receipt cache (`.ci/cache/vm-check/vm-check-tmp-<stamp>`, never the tmpfs-backed work dir) when /tmp is a tmpfs, for every child (CLI calls, suites, drills): a per-user tmpfs quota (usrquota) made the A1.1 server suite fail with EDQUOT on a native host (2026-11-25). An exported TMPDIR is the caller's choice and stays; an unreadable /proc/mounts is said, and the environment is left as found."""
+        if self.environ.get("TMPDIR"):
+            return
+        try:
+            on_tmpfs = tmp_is_tmpfs(self.host.proc_mounts())
+        except OSError as exc:
+            self.say("        /proc/mounts is unreadable (%s); TMPDIR is left unset" % exc)
+            return
+        if not on_tmpfs:
+            return
+        cache = self.root / receipt_mod.CACHE_DIR
+        cache.mkdir(parents=True, exist_ok=True)
+        # A stamped run directory, removed at exit and swept by the next run when this one is killed (PLAN-host-temp-disposal HT8a).
+        self.environ["TMPDIR"] = runtmp.run_dir("vm-check-tmp-", base=str(cache))
 
     def say(self, text: str = "") -> None:
         print(text, file=self.out)
@@ -1995,6 +2570,10 @@ class VmCheck:
         env.setdefault("REDIACC_NO_PROVISION", "0")
         return env
 
+    def cli_config_name(self) -> str:
+        """The config `child_env()` makes every `./rdc.sh` call read: the dev config once P4 minted, else the one P4 kept for its valid stored token. U1, U2 and K1 seed their throwaway configs from it (`upgrade_converge.seed_throwaway_config`)."""
+        return upgrade_converge.run_config_name(self.environ, self.dev_config)
+
     def drill_env(self) -> dict[str, str]:
         """The environment of an A1 suite or an A2 drill: this process's, never `child_env()`, with DRILL_ENV_SCRUB removed and `.ci` on PYTHONPATH by absolute path."""
         env = {k: v for k, v in self.environ.items() if k not in DRILL_ENV_SCRUB}
@@ -2014,14 +2593,16 @@ class VmCheck:
         refuse: bool = True,
         extra_env: Mapping[str, str] | None = None,
     ) -> Result:
-        """`./rdc.sh <args>` with the child environment, plus `extra_env` for this one call. A refusal by the agent guard ends the run (unless `refuse` is False, as in teardown)."""
+        """`./rdc.sh <args>` with the child environment, plus `extra_env` for this one call. A refusal by the agent guard raises NotVerifiedError (unless `refuse` is False, as in teardown): it ends the run in P0-P4 and A0, and inside a phase step `_guarded` records it and the run goes on."""
         env = self.child_env()
         env.update(extra_env or {})
         res = self.host.run([self.rdc_sh, *args], env=env, timeout=timeout)
-        if refuse and res.rc != 0 and any(m in res.err for m in AGENT_REFUSALS):
+        # In an agent session the CLI writes its error as JSON on stdout, so a refusal is looked for on both streams (vmc-12071538-d68932 read a stdout refusal as a plain step failure).
+        refused = refusal_line(res.err) or refusal_line(res.out)
+        if refuse and res.rc != 0 and refused:
             raise NotVerifiedError(
                 "agent-policy-refused",
-                "rdc %s: %s" % (" ".join(args[:3]), first_line(res.err)),
+                "rdc %s: %s" % (" ".join(args[:3]), refused),
             )
         return res
 
@@ -2062,7 +2643,7 @@ class VmCheck:
                 "        %s has no renet binary yet; installing it with ./rdc.sh machine setup %s"
                 % (self.machine, self.machine)
             )
-            setup = self.rdc("machine", "setup", self.machine, timeout=1800)
+            setup = self.rdc("machine", "setup", self.machine, "--yes", timeout=1800)
             if setup.rc != 0:
                 raise NotVerifiedError(
                     "fleet-unavailable",
@@ -2092,10 +2673,23 @@ class VmCheck:
         self.say("\n=== %s %s ===" % (NAME, self.run_id))
         self.tree = self.git("rev-parse", "HEAD^{tree}")
         self.head = self.git("rev-parse", "HEAD")
+        if self.opts.failed:
+            current = receipt_mod.read_latest(self.root)
+            ids, why = failed_rerun_ids(current, self.tree)
+            if why:
+                self.say("vm:check: --failed refused before touching any fleet: %s" % why)
+                return EXIT_NOT_VERIFIED
+            self.opts = dataclasses.replace(self.opts, only=ids)
+            self.say(
+                "vm:check: --failed reruns %s from receipt %s of tree %s"
+                % (", ".join(sorted(ids)), (current or {}).get("runId"), self.tree[:12])
+            )
         if self.opts.changed and not self._evaluate_trigger():
             return EXIT_VERIFIED
         if not self.opts.changed and not self.opts.only:
             self._evaluate_areas()
+        if self.opts.sides and not self._narrow_sides():
+            return EXIT_VERIFIED
         if self.opts.only:
             reason = self._only_refusal()
             if reason:
@@ -2106,39 +2700,114 @@ class VmCheck:
             self.say("vm:check: %s" % reason)
             return EXIT_NOT_VERIFIED
         self.inputs = self.inputs_fn(self.root)
+        inputs_by = getattr(trigger, "inputs_by", None)
+        self.inputs_by = inputs_by(self.root) if inputs_by is not None else None
+        product_by = getattr(trigger, "product_by", None)
+        self.product_by = product_by(self.root) if product_by is not None else None
         self._read_account()
         self._note_old_receipts()
         previous = self._install_signals()
         try:
             self._steps()
         except NotVerifiedError as exc:
-            self.reason = (exc.cls, self.scrub(exc.detail))
+            self._note_reason(exc.cls, exc.detail)
             self.record("--", "stopped: %s" % exc.cls, False, evidence=exc.detail)
         except RunInterruptedError as exc:
-            self.reason = ("interrupted", self.scrub(str(exc)))
+            self._note_reason("interrupted", str(exc), outranks=True)
             self.record("--", "stopped: interrupted", False, evidence=str(exc))
         except CRASHES as exc:
-            self.reason = ("crashed", self.scrub("%s: %s" % (type(exc).__name__, exc)))
+            self._note_reason("crashed", "%s: %s" % (type(exc).__name__, exc), outranks=True)
             log.error("vm:check crashed:\n%s" % self.scrub(traceback.format_exc().rstrip()))
-            self.record("--", "stopped: crashed", False, evidence=self.reason[1])
+            self.record("--", "stopped: crashed", False, evidence=(self.reason or ("", ""))[1])
         finally:
             self._quiet_signals()
             self._teardown()
             self._restore_signals(previous)
         return self._finish()
 
+    def _note_reason(self, cls: str, detail: str, *, outranks: bool = False) -> None:
+        """Record a could-not-judge class. A run that keeps going past one may meet another: the first class stays the run's (unless `outranks`, an interrupt or a crash, which is why the run is incomplete) and every later one is appended to the detail, so no class is lost."""
+        detail = self.scrub(detail)
+        if self.reason is None:
+            self.reason = (cls, detail)
+        elif outranks:
+            self.reason = (cls, "%s; earlier %s: %s" % (detail, *self.reason))
+        else:
+            self.reason = (self.reason[0], "%s; then %s: %s" % (self.reason[1], cls, detail))
+
+    def _blocked_by(self, step_id: str) -> str:
+        """The broken prerequisite of `step_id` (its `_ONLY_DEPS`), or "": one that failed or could not judge is named before one that was only skipped, so the skip row names the root cause."""
+        broken = [dep for dep in self._ONLY_DEPS.get(step_id, ()) if dep in self.broken]
+        roots = [dep for dep in broken if not self.broken[dep].startswith(SKIPPED_BROKEN)]
+        return (roots or broken or [""])[0]
+
+    def _guarded(self, step_id: str, fn: Callable[..., Any], *args: Any) -> Any:
+        """KEEP GOING: run one phase step so a finding in it ends neither the phase nor the run. A step whose prerequisite is broken is recorded as a skip row naming that prerequisite and why, does not run (None), and is broken in turn, so a chain of prerequisites skips to its end. A step that returns False is broken (`failed`); one that raises NotVerifiedError is broken (`could not judge (<class>: ...)`), its class goes to the run's reason, and the run goes on with the steps that do not need it. A RunInterruptedError or a crash still ends the run."""
+        dep = self._blocked_by(step_id)
+        if dep:
+            self.record(step_id, "skipped: needs %s, which %s" % (dep, self.broken[dep]), None)
+            # A skipped step is broken too: a later step that names only it would otherwise run without its inputs.
+            self.broken[step_id] = "%s (needs %s)" % (SKIPPED_BROKEN, dep)
+            return None
+        try:
+            result = fn(*args)
+        except NotVerifiedError as exc:
+            self._note_reason(exc.cls, exc.detail)
+            self.broken[step_id] = "could not judge (%s: %s)" % (exc.cls, first_line(exc.detail))
+            self.record(
+                "--",
+                "%s could not judge: %s; the run keeps going with the steps that do not need it"
+                % (step_id, exc.cls),
+                False,
+                evidence=exc.detail,
+            )
+            return False
+        if result is False:
+            self.broken[step_id] = "failed"
+        return result
+
     def _only_refusal(self) -> str:
-        """Why an `--only` run may not start, or "". An `--only` run writes no receipt.json, and its rows go anywhere only through the merge into the FAILED receipt of its tree (`_merge_into_failed`); with no such receipt it would recreate fleets (a named leg's e2e setup runs `ops up --force`) for a result nothing keeps, and an interrupted one leaves the VMs bare (2026-11-18, run 7). There is no iteration flag: the run must be a whole one first."""
+        """Why an `--only` run may not start, or "". An `--only` run writes no receipt.json, and its rows go anywhere only through the merge into the receipt of its tree (`_merge_into_failed`): a FAILED one, or a VERIFIED one that deferred every leg the run names under `vm_legs=github` (the command such a run printed, `vm_tier.only_base_refusal`), or a NOT_VERIFIED one whose only unproven rows are external legs left not-verified (`leg_rerun_refusal`), and then only those legs may be named. With no such receipt it would recreate fleets (a named leg's e2e setup runs `ops up --force`) for a result nothing keeps, and an interrupted one leaves the VMs bare (2026-11-18, run 7). There is no iteration flag: the run must be a whole one first."""
         base = receipt_mod.read_archive(self.root, self.tree)
         if base is None:
             return (
                 "no receipt is archived for tree %s, so there is nothing to merge this run into; run the whole check first"
                 % self.tree[:12]
             )
+        named = [EXTERNAL_ROW + s if s in only_leg_ids() else s for s in self.opts.only]
+        if (
+            base.get("status") == receipt_mod.VERIFIED
+            and named
+            and set(named) <= set(receipt_mod.deferred_rows(base))
+        ):
+            # The merge's own admission rule, asked before the fleet (review 355cb905.1): a VERIFIED receipt whose teardown left resources takes no merge.
+            return receipt_mod.only_base_refusal(base, named) or ""
+        if base.get("status") == receipt_mod.NOT_VERIFIED:
+            refused = leg_rerun_refusal(base)
+            if refused is not None:
+                return refused
+            legs = unproven_leg_ids(base)
+            extra = sorted(s for s in self.opts.only if s not in legs)
+            if extra:
+                return (
+                    "the NOT_VERIFIED receipt of tree %s takes only a rerun of the external legs it left not-verified (%s), not %s"
+                    % (self.tree[:12], ", ".join(legs), ", ".join(extra))
+                )
+            return ""
         if base.get("status") != receipt_mod.FAILED:
+            deferred = receipt_mod.deferred_leg_ids(base)
             return (
-                "the receipt of tree %s is %s, and only a FAILED receipt takes an --only run; run the whole check"
-                % (self.tree[:12], base.get("status"))
+                "the receipt of tree %s is %s, and only a FAILED receipt, or a NOT_VERIFIED one whose only unproven rows are external legs left not-verified%s, takes an --only run; run the whole check"
+                % (
+                    self.tree[:12],
+                    base.get("status"),
+                    (
+                        ", or a VERIFIED one for the legs it deferred under vm_legs (%s)"
+                        % ", ".join(sorted(deferred))
+                        if deferred
+                        else ""
+                    ),
+                )
             )
         return ""
 
@@ -2148,7 +2817,7 @@ class VmCheck:
             named = self.opts.only & only_leg_ids()
             legs = [(a, leg) for a, leg in external_legs(trigger.AREAS) if leg.id in named]
         else:
-            legs = external_legs(self.areas)
+            legs = self._local_legs()
         if not legs:
             return ""
         disk_dir = self.environ.get("REDIACC_VM_DISK_DIR") or DEFAULT_VM_DISK_DIR
@@ -2156,8 +2825,12 @@ class VmCheck:
         return disk_preflight(legs, disk_dir, free, reclaim)
 
     def _evaluate_trigger(self) -> bool:
-        """True when the trigger fires (or cannot be evaluated); False after printing the no-op line."""
-        git = trigger.make_git(self.root)
+        """True when the trigger fires (or cannot be evaluated); False after printing the no-op line.
+
+        A pinned run (`--commit <sha> --changed`, agent/plans/PLAN-proof-tree.md D4) resolves its base in the main checkout, whose branch and remote refs the kept clone does not carry, and diffs the PINNED commit: the merge base is that of the pinned commit and the push base, the VERIFIED chain is read below the pinned commit from the main checkout's receipts, and the changed paths are the clone's tree (the pinned commit) against that base. Commits the main checkout landed after the pinned one select nothing here."""
+        pinned = self.publish_root is not None
+        base_root = self.publish_root if self.publish_root is not None else self.root
+        git = trigger.make_git(base_root)
         branch = git(["rev-parse", "--abbrev-ref", "HEAD"])
         if self.opts.base:
             commit = git(["rev-parse", "--verify", "--quiet", f"{self.opts.base}^{{commit}}"])
@@ -2168,6 +2841,15 @@ class VmCheck:
             base = trigger.BaseResolution(self.opts.base, "--base", commit, (self.opts.base,), ())
         else:
             base = trigger.push_base(git, branch if branch and branch != "HEAD" else None)
+        if pinned and base.merge_base is not None and base.ref:
+            # push_base answers the merge base of the main checkout's HEAD; a pinned run needs the pinned commit's.
+            base = trigger.BaseResolution(
+                base.ref,
+                base.via,
+                git(["merge-base", self.head, base.ref]),
+                base.tried,
+                base.warnings,
+            )
         for warning in base.warnings:
             self.say("vm:check: %s" % warning)
         if base.merge_base is None:
@@ -2186,7 +2868,9 @@ class VmCheck:
             return True
         verified = None
         if not self.opts.base:
-            base, verified = with_verified_base(self.root, git, base)
+            base, verified = with_verified_base(
+                base_root, git, base, tip=self.head if pinned else "HEAD"
+            )
         merge_base = base.merge_base
         if merge_base is None:
             raise RuntimeError("a verified base keeps the merge base it was built on")
@@ -2218,6 +2902,39 @@ class VmCheck:
         for hit in self.trigger_info["hits"][:10]:
             self.say("  %s" % hit)
         self._say_areas(changed.unmapped)
+        return True
+
+    def _narrow_sides(self) -> bool:
+        """`--sides`: keep required only the sides the trigger chose AND `--sides` names, and when renet is not named drop the touched areas, so no external leg, disk preflight, receipt leg or area step runs. Records `trigger.narrowed` (`vm_tier`, A NARROWED RECEIPT). False, after saying so, when no required side is left: the run then verifies nothing, as the no-op line does."""
+        required = [side for side in trigger.SIDES if self.phases[side]["required"]]
+        kept = [side for side in required if side in self.opts.sides]
+        if not kept:
+            self.say(
+                "vm:check: --sides %s names no side this change requires (%s); nothing to verify"
+                % (",".join(sorted(self.opts.sides)), ", ".join(required) or "none")
+            )
+            return False
+        for side in trigger.SIDES:
+            self.phases[side]["required"] = side in kept
+        dropped_areas = (
+            [a for a in trigger.AREAS if a in self.areas] if SIDE_RENET not in kept else []
+        )
+        if dropped_areas:
+            self.areas = frozenset()
+            self.trigger_info["areas"] = []
+        self.trigger_info[receipt_mod.NARROWED] = {
+            "sides": sorted(self.opts.sides),
+            "dropped": [side for side in required if side not in kept],
+            "areas": dropped_areas,
+        }
+        self.say(
+            "vm:check: --sides narrowed to %s; dropped %s%s"
+            % (
+                ", ".join(kept),
+                ", ".join(side for side in required if side not in kept) or "no side",
+                "; areas left unjudged: %s" % ", ".join(dropped_areas) if dropped_areas else "",
+            )
+        )
         return True
 
     def _say_areas(self, unmapped: Sequence[str]) -> None:
@@ -2345,6 +3062,10 @@ class VmCheck:
 
     def _battery(self) -> None:
         """The base battery: A1, the infra chain, A0, A2 and the renet phase, as the required sides and the touched areas' `vmcheck` legs ask."""
+        if self.winclient:
+            # Tier B rides fork A of the renet battery, so a run that asks for it proves that phase too; the client must answer before any fleet work.
+            self.phases[SIDE_RENET]["required"] = True
+            self.winclient.preflight()
         renet = self.phases[SIDE_RENET]["required"]
         account = self.phases[SIDE_ACCOUNT]["required"]
         self.say(
@@ -2362,42 +3083,88 @@ class VmCheck:
                 "vm:check: area legs run here: %s"
                 % (", ".join(sorted(wanted)) if wanted else "none beyond the phases")
             )
-        # A1 starts before P0 on a worker thread and runs beside P0-P3: the suites need no fleet, so their 97 s hide behind fleet setup. A red suite no longer stops the run before a VM is touched; it ends the run FAILED at `a1_join`, after A2 and before P5, and T tears down what P0-P3 and A2 made.
+        # A1 starts before P0 on a worker thread and runs beside the whole battery: the suites need no fleet, so their time hides behind fleet setup, A2 and the renet phase. A red suite never stops the run: its rows are recorded at `a1_join`, the battery's last step, and it makes the run FAILED while the external legs still run (KEEP GOING).
         if account:
             self.a1_start()
         self.p0_lock()
         self.p1_renet()
         # An external leg's e2e global setup licenses its repositories on the local dev gateway (packages/e2e-tests/src/utils/licence.ts ensureAccountToken reads .account-state), so A0 runs for it too, and before P4: a restart rotates the dev passwords the minted token depends on.
-        if account or "A0" in wanted or external_legs(self.areas):
+        if account or "A0" in wanted or self._local_legs():
             self.a0_gateway()
         # P4 before P2: the account decides which config the fleet, machine and key steps read and write.
         self.p4_account()
         self.p2_fleet()
         self.p4_rebind()
         self.p3_keys()
+        if self.winclient:
+            self.winclient.p3()
         self.p3_leftovers()
-        # A2 runs BEFORE the join, beside the A1 worker: the drills need P4, the gateway and the fleet, not the suites' results. The suites are in-memory vitest and `tsc --noEmit` (no port, no database file, no write to the worker), and the preparation lock orders any rebuild a drill's `./rdc.sh` needs behind them. A red A1 still ends the run, now after A2 instead of before it; its rows are recorded at the join, so they follow A2's.
+        # A2 and the renet phase run BEFORE the join, beside the A1 worker: neither needs the suites' results, so the fleet never idles while the sequential suites finish (780-1,340 s per full run before the join moved last). The suites are in-memory vitest and `tsc --noEmit` (no port, no database file, no write to the worker), and the preparation lock orders any rebuild a step's `./rdc.sh` needs behind them. A red A1 makes the run FAILED without ending it; its rows are recorded at the join, so they follow the renet phase's.
         # A2 before P5: the license drill deploys bin/renet and P5 re-uploads the same binary; neither rebuilds it.
+        # KEEP GOING: a red or unjudged account step no longer ends the run. The A1 thread is always joined (its rows recorded) and the renet phase and the external legs still run, since none of them depends on an account step; the verdict stays FAILED or NOT_VERIFIED on the account finding.
+        account_ok = True
         if account:
-            a2_ok = self.a2_drills()
-            if not self.a1_join() or not a2_ok:
-                return
-        if not account and area_a2 and not self.a2_drills(area_a2):
-            return
-        if not renet:
-            return
-        self.p5_parent()
-        if not self.v1_1_forks():
-            return
-        self.v1_2_cross_repo()
-        self.v1_3_positive()
-        self.v1_4_isolation()
-        self.v1_5_sync()
-        self.v1_6_vscode()
-        self.v1_7_sftp()
-        self.u1_converge()
+            account_ok = self._guarded("A2", self.a2_drills) is not False
+        if not account and area_a2:
+            account_ok = self._guarded("A2", self.a2_drills, area_a2) is not False
+        reused = bool(renet) and self.renet_reuse()
+        if not account_ok:
+            # A2's finding, said before the renet phase: the notice names the renet phase when it runs here (not on an account-only run, not under renet reuse) and the external legs when the touched areas have any.
+            self._say_account_finding(
+                [
+                    *(["the renet phase"] if renet and not reused else []),
+                    *(["the external legs"] if self._local_legs() else []),
+                ]
+            )
+        if renet and not reused:
+            self._renet_phase()
+        # Last, so the suites overlapped everything above. A red suite is said here, naming only the external legs still to run (the renet phase has run); an A2 finding already said it.
+        if account and not self.a1_join() and account_ok:
+            self._say_account_finding(["the external legs"] if self._local_legs() else [])
+
+    def _say_account_finding(self, still: Sequence[str]) -> None:
+        """The KEEP GOING notice: the account phase has a finding, and `still` is what this run will still do."""
+        self.say(
+            "vm:check: the account phase has a finding; %s"
+            % (
+                "%s still run%s, since none depends on it"
+                % (" and ".join(still), "s" if len(still) == 1 else "")
+                if still
+                else "nothing else is planned on this run"
+            )
+        )
+
+    def _renet_phase(self, wants: Callable[[str], bool] | None = None) -> None:
+        """P5, the V-steps, U1 and the extra drills, each through `_guarded`: a step whose prerequisite failed is a skip row, every other step runs. `wants` (the `--only` filter) leaves out a step it refuses."""
+
+        def want(step_id: str) -> bool:
+            return wants is None or wants(step_id)
+
+        if want("P5"):
+            self._guarded("P5", self.p5_parent)
+        if want("V1.1"):
+            self._guarded("V1.1", self.v1_1_forks)
+        for step_id, fn in (
+            ("V1.2", self.v1_2_cross_repo),
+            ("V1.3", self.v1_3_positive),
+            ("V1.4", self.v1_4_isolation),
+            ("V1.5", self.v1_5_sync),
+            ("V1.6", self.v1_6_vscode),
+            ("V1.7", self.v1_7_sftp),
+        ):
+            if want(step_id):
+                self._guarded(step_id, fn)
+        # The Windows client's rows ride fork A, so they need V1.1 as V1.2 does.
+        client = self.winclient if wants is None else None
+        if client and not self._blocked_by("V1.2"):
+            client.v_rows()
+        if want("U1"):
+            self._guarded("U1", self.u1_converge)
         for step_id, _deps, _fn in EXTRA_RENET_STEPS:
-            self.extra_fns[step_id](self)
+            if want(step_id):
+                self._guarded(step_id, self.extra_fns[step_id], self)
+        if client and not self._blocked_by("V1.2"):
+            client.complete()
 
     def _steps_only(self) -> None:
         """A `--only <ids>` run: the infra chain to reach the worker, then just the named steps (and their declared prerequisites). The verdict path never writes receipt.json for it (`_finish`)."""
@@ -2420,33 +3187,35 @@ class VmCheck:
         if account_named:
             self.a1_suites()
             self.a2_drills()
-        if self._only_wants("P5"):
-            self.p5_parent()
-        if self._only_wants("V1.1") and not self.v1_1_forks():
-            return
-        if self._only_wants("V1.2"):
-            self.v1_2_cross_repo()
-        if self._only_wants("V1.3"):
-            self.v1_3_positive()
-        if self._only_wants("V1.4"):
-            self.v1_4_isolation()
-        if self._only_wants("V1.5"):
-            self.v1_5_sync()
-        if self._only_wants("V1.6"):
-            self.v1_6_vscode()
-        if self._only_wants("V1.7"):
-            self.v1_7_sftp()
-        if self._only_wants("U1"):
-            self.u1_converge()
-        for step_id, _deps, _fn in EXTRA_RENET_STEPS:
-            if self._only_wants(step_id):
-                self.extra_fns[step_id](self)
+        self._renet_phase(self._only_wants)
         self._external_legs(legs_named)
 
     # ------------------------------------------------------------------ X: the external legs
 
+    def _local_legs(self) -> list[tuple[str, trigger.Leg]]:
+        """The external legs of the touched areas a whole run runs here: all of them, or none under `vm_legs=github`, which leaves them to GitHub (`_external_legs`)."""
+        if self.vm_legs == receipt_mod.VM_LEGS_GITHUB:
+            return []
+        return external_legs(self.areas)
+
     def _external_legs(self, named: Collection[str] | None = None) -> None:
-        """Run every `external` leg of the touched areas (with `named`, the named legs of any area, touched or not: naming a leg is the request to run it), after the base battery and under the same fleet lock: tear this run's forks down first (an e2e global setup may recreate the VMs), bring each leg's fleet up (or reuse it when every ip already runs), run the leg's commands from the console root, record one `X.<leg id>` row, then prove the parent grand is still on the worker and recreate it when it is not. A run whose battery already has a finding skips them: its verdict cannot become VERIFIED, and an e2e run costs minutes to an hour."""
+        """Run every `external` leg of the touched areas (with `named`, the named legs of any area, touched or not: naming a leg is the request to run it), after the base battery and under the same fleet lock: tear this run's forks down first (an e2e global setup may recreate the VMs), bring each leg's fleet up (or reuse it when every ip already runs), run the leg's commands from the console root, record one `X.<leg id>` row, then prove the parent grand is still on the worker and recreate it when it is not. A run whose battery already has a finding still runs them (KEEP GOING): no leg depends on a battery assertion, and one run then names every independent failure instead of one per hour-long run.
+
+        Under `vm_legs=github` a whole run runs none of them: each is recorded as deferred, with the GitHub jobs its area maps to and its local reproduction command, which is printed (module docstring, VM_LEGS). Under `compare` each leg that runs is listed for the ready flip's comparison. A named leg always runs here."""
+        if named is None:
+            touched = external_legs(self.areas)
+            if self.vm_legs == receipt_mod.VM_LEGS_GITHUB:
+                self._defer_legs(touched)
+                return
+            if self.vm_legs == receipt_mod.VM_LEGS_COMPARE:
+                self.compared = [
+                    {
+                        "area": area,
+                        "leg": leg.id,
+                        "ciJobs": list(trigger.MAP.areas[area].ci_jobs),
+                    }
+                    for area, leg in touched
+                ]
         legs = (
             external_legs(self.areas)
             if named is None
@@ -2455,12 +3224,16 @@ class VmCheck:
         if not legs:
             return
         legs = order_legs(legs)
-        if self.failures:
+        if self.failures or self.broken or self.reason is not None:
+            # KEEP GOING: a leg needs the fleet P0-P4 brought up (a stop there never reaches here) and its own recipe, never a battery assertion, so it runs; the verdict stays FAILED or NOT_VERIFIED on the battery's finding, and the leg's own row is one more finding or none.
             self.say(
-                "vm:check: %d external leg(s) not run: the base battery already failed (%s)"
-                % (len(legs), self.failures[0])
+                "vm:check: the base battery has a finding (%s); the external legs still run, since none depends on a battery step"
+                % (
+                    self.failures[0]
+                    if self.failures
+                    else "; ".join(sorted(self.broken)) or "a step could not judge"
+                )
             )
-            return
         self.say(
             "vm:check: external legs run here, after the base battery: %s"
             % ", ".join("%s/%s" % (area, leg.id) for area, leg in legs)
@@ -2472,26 +3245,64 @@ class VmCheck:
         if ran_any:
             self._restore_parent()
 
+    def _defer_legs(self, legs: Sequence[tuple[str, trigger.Leg]]) -> None:
+        """Record `legs` as left to GitHub under `vm_legs=github` and print, for each, the job(s) that stand in for it and the exact local reproduction command."""
+        if not legs:
+            return
+        self.deferred = [
+            {
+                "area": area,
+                "leg": leg.id,
+                "ciJobs": list(trigger.MAP.areas[area].ci_jobs),
+                "command": receipt_mod.only_command(self.head, leg.id),
+            }
+            for area, leg in legs
+        ]
+        self.say(
+            "vm:check: vm_legs=github: %d external leg(s) left to GitHub; the ready flip reads their e2e jobs on the PR head"
+            % len(self.deferred)
+        )
+        for entry in self.deferred:
+            self.say(
+                "  skipped %s/%s (GitHub job(s) %s); run it here with: %s"
+                % (entry["area"], entry["leg"], ", ".join(entry["ciJobs"]), entry["command"])
+            )
+
     def _ensure_fleet(self, fleet: trigger.Fleet) -> tuple[str, str]:
-        """("", how) when every ip of `fleet` runs, reusing it or bringing it up with its `up` recipe; (why, "") when it cannot be had. Ops VMs are development-only, so bringing a fleet up is never an operator's step; `ops up` without `--force` leaves a running VM alone (renet skipRunningVM), so a superset topology only adds VMs. A fleet this check brings up is left up for the next run, unless the base fleet was cold, whose `ops down` in T takes everything down."""
+        """("", how) when every ip of `fleet` runs, reusing it or bringing it up with its `up` recipe; (why, "") when it cannot be had. Ops VMs are development-only, so bringing a fleet up is never an operator's step; `ops up` without `--force` leaves a running VM alone (renet skipRunningVM), so a superset topology only adds VMs, and a running worker with a disk below its recipe's VM_DSK is recreated once (`ops down` of its group, then the recipe) and measured again. A fleet this check brings up is left up for the next run, unless the base fleet was cold, whose `ops down` in T takes everything down."""
         plans = fleet_up_plans(fleet)
-        running: list[str] = []
-        for env in [p[0] for p in plans] if plans is not None else [{}]:
-            status = self.rdc("ops", "status", "-o", "json", extra_env=env)
-            if status.rc != 0:
-                return "ops status rc=%d: %s" % (status.rc, rdc_failure(status)), ""
-            running += lib.running_ips(status.out)
-        small = self._undersized(fleet, plans, running)
-        if small:
-            return small, ""
+        why, running = self._fleet_running(plans)
+        if why:
+            return why, ""
+        probes = self._probe_disks(fleet, plans, running)
+        short = [p for p in probes if p[3] is not None and p[3] < p[1] * GIB]
+        recreated = ""
+        if short and plans is not None:
+            recreated, why = self._recreate(fleet, plans, sorted({p[2] for p in short}))
+            if why:
+                return why, ""
+            why, running = self._fleet_running(plans)
+            if why:
+                return why, ""
+        elif short or any(p[3] is None for p in probes):
+            return self._fleet_disk_refusal(fleet, probes, ""), ""
         if set(fleet.ips) <= set(running):
+            if recreated:
+                # Every recreate path measures again: an `ops down` that exited 0 but left the short VM running reads as a running fleet here, and its disk is still the old one. A recreate only ever runs with a machine-runnable recipe (`short and plans is not None` above), so `recreated` implies `plans`.
+                again = self._probe_disks(fleet, plans, running)
+                if any(p[3] is None or p[3] < p[1] * GIB for p in again):
+                    return self._fleet_disk_refusal(fleet, again, recreated), ""
             self.ips = list(running) if plans is None else self._own_group(plans, running)
-            return "", "fleet %s reused (%s running)" % (fleet.name, " ".join(fleet.ips))
+            return "", "fleet %s %sreused (%s running)" % (
+                fleet.name,
+                "recreated for its disks, measured again and " if recreated else "",
+                " ".join(fleet.ips),
+            )
         missing = [ip for ip in fleet.ips if ip not in running]
         if plans is None:
             return (
                 "fleet %s needs %s, which do not run, and its up recipe is not the machine-runnable"
-                " shape `[VAR=value ...] ./rdc.sh ops up [flags]`, so vm:check cannot bring it up: %s"
+                " shape `[VAR=value ...] ./rdc.sh --config <name> ops up [flags]`, so vm:check cannot bring it up: %s"
                 % (fleet.name, " ".join(missing), fleet.up),
                 "",
             )
@@ -2525,19 +3336,66 @@ class VmCheck:
         still = [ip for ip in fleet.ips if ip not in running]
         if still:
             return "%s exited 0 but %s still do not run" % (spelled, " ".join(still)), ""
+        if recreated:
+            # The recreated fleet is measured once more: a recipe whose VM_DSK does not reach the disk is refused, never looped on.
+            again = self._probe_disks(fleet, plans, running)
+            if any(p[3] is None or p[3] < p[1] * GIB for p in again):
+                return self._fleet_disk_refusal(fleet, again, recreated), ""
         self.ips = self._own_group(plans, running)
-        return "", "fleet %s brought up with %s in %d s" % (fleet.name, spelled, total_ms // 1000)
+        return "", "fleet %s %sbrought up with %s in %d s" % (
+            fleet.name,
+            "recreated for its disks and " if recreated else "",
+            spelled,
+            total_ms // 1000,
+        )
 
-    def _undersized(
+    def _fleet_running(
+        self, plans: Sequence[tuple[dict[str, str], list[str]]] | None
+    ) -> tuple[str, list[str]]:
+        """(why, []) when an `ops status` fails, else ("", every running ip of every group the recipe names)."""
+        running: list[str] = []
+        for env in [p[0] for p in plans] if plans is not None else [{}]:
+            status = self.rdc("ops", "status", "-o", "json", extra_env=env)
+            if status.rc != 0:
+                return "ops status rc=%d: %s" % (status.rc, rdc_failure(status)), []
+            running += lib.running_ips(status.out)
+        return "", running
+
+    def _recreate(
+        self,
+        fleet: trigger.Fleet,
+        plans: Sequence[tuple[dict[str, str], list[str]]],
+        groups: Sequence[int],
+    ) -> tuple[str, str]:
+        """(commands, "") after `ops down` of each recipe group in `groups` (the bring-up that follows is `ops up` with the recipe's own VM_DSK); ("", why) when a down fails. Ops VMs are development-only, so recreating one for its disk is never an operator's step; it happens once per fleet bring-up and the disk is measured again after."""
+        spelled: list[str] = []
+        for index in groups:
+            env, args = plans[index]
+            down = [*args[: args.index("ops")], "ops", "down"]
+            self.say(
+                "        fleet %s: a running disk is below its recipe's VM_DSK; recreating it (%s, then the recipe's ops up)"
+                % (fleet.name, spell_recipe(env, down))
+            )
+            res = self.rdc(*down, timeout=FLEET_UP_TIMEOUT_S, extra_env=env)
+            if res.rc != 0:
+                return "", "%s rc=%d after %d s: %s" % (
+                    spell_recipe(env, down),
+                    res.rc,
+                    res.ms // 1000,
+                    rdc_failure(res),
+                )
+            spelled.append(spell_recipe(env, down))
+        return " && ".join(spelled), ""
+
+    def _probe_disks(
         self,
         fleet: trigger.Fleet,
         plans: Sequence[tuple[dict[str, str], list[str]]] | None,
         running: Sequence[str],
-    ) -> str:
-        """Why a running fleet is not the one its recipe asks for, or "" when it is: each running worker whose plan sets VM_DSK=<N> must have a root disk of at least N GiB (one ssh per VM). With no runnable recipe (`plans` is None) there is no plan, and the smallest VM_DSK from `loose_disk_floors` is the floor. `ops up` without `--force` leaves a running VM alone, so bringing the fleet up cannot grow it, and like P3's `fleet-os-mismatch` the check never tears a running fleet down: it refuses, naming the commands that recreate it."""
-        short: list[str] = []
-        down: list[int] = []
+    ) -> list[tuple[str, int, int, int | None, str]]:
+        """(ip, VM_DSK GiB, plan index, measured bytes or None, why unmeasured) for each running worker whose plan sets VM_DSK=<N> (one ssh per VM). With no runnable recipe (`plans` is None) the smallest VM_DSK from `loose_disk_floors` is the floor."""
         floors = loose_disk_floors(fleet) if plans is None else disk_floors(fleet, plans)
+        probes: list[tuple[str, int, int, int | None, str]] = []
         for ip, gib, index in floors:
             if ip not in running:
                 continue
@@ -2547,33 +3405,49 @@ class VmCheck:
                 timeout=60,
             )
             size = disk_bytes(res.out) if res.rc == 0 else None
-            if size is None:
-                return (
-                    "fleet-disk-unreadable: fleet %s asks VM_DSK=%d, and the root disk of %s is unreadable over ssh (rc=%d): %s"
-                    % (fleet.name, gib, ip, res.rc, last_lines(res.err or res.out))
-                )
-            if size < gib * GIB:
-                short.append("%s has %.1f GiB of VM_DSK=%d" % (ip, size / GIB, gib))
-                if index not in down:
-                    down.append(index)
+            if size is not None:
+                why = ""
+            elif res.rc == 0:
+                why = "unparseable size: %s" % (last_lines(res.out or res.err) or "<empty output>")
+            else:
+                why = "ssh rc=%d: %s" % (res.rc, last_lines(res.err or res.out))
+            probes.append((ip, gib, index, size, why))
+        return probes
+
+    def _fleet_disk_refusal(
+        self,
+        fleet: trigger.Fleet,
+        probes: Sequence[tuple[str, int, int, int | None, str]],
+        recreated: str,
+    ) -> str:
+        """The NOT_VERIFIED reason of a fleet whose disks are short or unmeasured, naming every probed worker's measured size or `unmeasured: <why>`. `recreated` is the `ops down` already run for it ("" when none could be: an unrunnable recipe, or unmeasured disks with no short one), and the sizes lead, since the row's evidence is clipped."""
+        report = "; ".join(
+            "%s unmeasured: %s" % (ip, why)
+            if size is None
+            else "%s has %.1f GiB of VM_DSK=%d" % (ip, size / GIB, gib)
+            if size < gib * GIB
+            else "%s has %.1f GiB, enough for VM_DSK=%d" % (ip, size / GIB, gib)
+            for ip, gib, _index, size, why in probes
+        )
+        short = [p for p in probes if p[3] is not None and p[3] < p[1] * GIB]
         if not short:
-            return ""
-        commands: list[str] = []
-        if plans is None:
-            commands = ["./rdc.sh ops down", fleet.up]
-        else:
-            for index in down:
-                env, args = plans[index]
-                commands += [spell_recipe(env, ["ops", "down"]), spell_recipe(env, args)]
-        # The row's evidence is clipped to EVIDENCE_MAX bytes, so the commands come first and the reasoning goes to the run's output.
+            return "fleet-disk-unreadable: %s (fleet %s)" % (report, fleet.name)
+        if recreated:
+            self.say(
+                "        fleet %s recreated with `%s` and still short" % (fleet.name, recreated)
+            )
+            return "fleet-disk-too-small: fleet %s was recreated once and is still short: %s" % (
+                fleet.name,
+                report,
+            )
         self.say(
-            "        fleet %s is not reused: `ops up` leaves a running VM alone and vm:check never tears a running fleet down"
+            "        fleet %s is not reused: its recipe is not machine-runnable, so vm:check cannot recreate it"
             % fleet.name
         )
-        return "fleet-disk-too-small: recreate fleet %s with `%s`: %s" % (
+        return "fleet-disk-too-small: %s; recreate fleet %s with `%s`" % (
+            report,
             fleet.name,
-            " && ".join(commands),
-            "; ".join(short),
+            " && ".join([rdc_ops("down"), fleet.up]),
         )
 
     @staticmethod
@@ -2597,6 +3471,7 @@ class VmCheck:
             return False
         self.say("        %s; running %s" % (how, leg.id))
         env = {**self.drill_env(), **recipe_env(fleet)}
+        self._watch_leg_server(env)
         root = shlex.quote(str(self.root))
         total_ms = 0
         res = Result(0)
@@ -2822,7 +3697,7 @@ class VmCheck:
 
     def _cold_start(self) -> None:
         image = self.opts.os_image or self.environ.get("VM_IMAGE") or ""
-        args = ["ops", "up", "--basic"] + (["--os", image] if image else [])
+        args = ops_argv("up", "--basic", *(["--os", image] if image else []))
         # Set before the call, so an interrupt mid-boot still brings the half-started fleet down; a refusal started nothing.
         self.fleet_started = True
         try:
@@ -2940,14 +3815,25 @@ class VmCheck:
         )
 
     def p4_account(self) -> None:
-        stored = self.rdc("subscription", "status", "-o", "json")
-        if stored.rc == 0:
-            self.record("P4", "the config's stored token is valid; nothing minted", True)
+        stored = self.rdc("plan", "status", "-o", "json")
+        if stored.rc == 0 and self._stored_server_is_dev_gateway():
+            self.record(
+                "P4", "the config's stored token is valid on the dev gateway; nothing minted", True
+            )
             return
+        if stored.rc == 0:
+            self.say(
+                "        the config's stored token is valid, but its account server is not the dev gateway; a production token is no proof the gateway works, so a dev token is minted"
+            )
         if not self.account.gateway_healthy():
+            why = (
+                "the stored token is valid but its account server is not the dev gateway"
+                if stored.rc == 0
+                else "the stored token is refused"
+            )
             raise NotVerifiedError(
                 "account-unavailable",
-                "the stored token is refused and no healthy dev gateway answers; start one with ./run.sh account dev",
+                "%s and no healthy dev gateway answers; start one with ./run.sh account dev" % why,
             )
         addr = self.host.vm_net_address(self.opts.net_base) or ""
         self.minted_on_loopback = not addr
@@ -2957,6 +3843,23 @@ class VmCheck:
                 % self.opts.net_base
             )
         self._mint_on(addr or "localhost")
+
+    def _stored_server_is_dev_gateway(self) -> bool:
+        """True when the active config's account server is the dev gateway this run uses: a loopback or VM-network host on the gateway's port."""
+        server = self.host.stored_account_server(self.environ)
+        if not server:
+            return False
+        try:
+            parsed = urllib.parse.urlsplit(server)
+            port = str(parsed.port or "")
+        except ValueError:
+            return False
+        gateway_port = str(self.account.gateway_state().get("port") or "")
+        local = {"localhost", "127.0.0.1", "::1"}
+        vm_addr = self.host.vm_net_address(self.opts.net_base)
+        if vm_addr:
+            local.add(vm_addr)
+        return bool(gateway_port) and port == gateway_port and (parsed.hostname or "") in local
 
     def _mint_on(self, host: str) -> None:
         """Mint a token, check it, and route every later CLI call to the gateway at `host`. The CLI names that server on every licence request, and the account stamps the licence's renewalUrl from it, so `host` is the address the worker reaches it at (wire.bridge_host: measured 2026-10-20, the worker reaches http://192.168.111.254:<port> and every blob minted over localhost carried a renewalUrl it could not)."""
@@ -2982,11 +3885,11 @@ class VmCheck:
             "        "
             + "minted a token for %s (scopes %s)" % (ACCOUNT_LOGIN, ",".join(TOKEN_SCOPES))
         )
-        check = self.rdc("subscription", "status", "-o", "json")
+        check = self.rdc("plan", "status", "-o", "json")
         if check.rc != 0:
             raise NotVerifiedError(
                 "account-unavailable",
-                "subscription status refused the minted token: %s" % rdc_failure(check),
+                "plan status refused the minted token: %s" % rdc_failure(check),
             )
         self.record(
             "P4",
@@ -3053,7 +3956,7 @@ class VmCheck:
                         OPS_VM_NETWORK,
                         ", ".join(grands) or "none",
                         # A cold run boots fresh VMs and `ops down` removes them, so its worker can never hold the grand (2026-10-15T00:27Z); the fleet comes up first, then the grand is created on it.
-                        "./rdc.sh ops up --basic, then " if self.fleet_started else "",
+                        rdc_ops("up", "--basic") + ", then " if self.fleet_started else "",
                         self.opts.parent,
                         self.machine,
                         GRAND_SIZE,
@@ -3065,12 +3968,86 @@ class VmCheck:
                 )
             self._create_grand(ip, grands, swept, sweep)
             return
+        guid = next(
+            (str(e.get("guid", "")) for e in entries if str(e.get("name", "")) == self.opts.parent),
+            "",
+        )
+        foreign = self.grand_licence_origin(guid)
+        if foreign:
+            self._replace_foreign_grand(guid, foreign, names, swept, sweep)
+            return
         self.record(
             "P5",
             "parent grand %s present; %d stale fork(s) swept" % (self.opts.parent, len(swept)),
             True,
             evidence=sweep,
         )
+
+    def run_licence_origin(self) -> str:
+        """The account-server origin this run's CLI asks for licences, which the account stamps into every licence's renewalUrl: the minted gateway, else the server the config an unflagged `./rdc.sh` reads names; "" when neither parses."""
+        return renewal_origin(self.account_server or self.host.stored_account_server(self.environ))
+
+    def grand_licence_origin(self, guid: str) -> str:
+        """The origin of the account server the grand's installed licence renews against, when it is not the run's (`run_licence_origin`); "" when it is the run's, the grand has no licence naming one, or the scan cannot be read (said, and the forks then judge the grand)."""
+        expected = self.run_licence_origin()
+        if not guid or not expected:
+            return ""
+        res = self.probe(PROBE_LICENSE_SCAN)
+        entries = scan_entries(res.out) if res.rc == 0 else None
+        if entries is None:
+            self.say(
+                "        the grand's licence origin is unread (%s rc=%d: %s); the forks judge it"
+                % (
+                    PROBE_LICENSE_SCAN,
+                    res.rc,
+                    last_lines(res.err) or last_lines(res.out) or "no output",
+                )
+            )
+            return ""
+        origins = {
+            renewal_origin(str(e.get("currentRenewalUrl") or ""))
+            for e in entries
+            if e.get("repositoryGuid") == guid and e.get("currentRenewalUrl")
+        }
+        foreign = sorted(o for o in origins if o != expected)
+        return ", ".join(foreign) if foreign and expected not in origins else ""
+
+    def _replace_foreign_grand(
+        self, guid: str, foreign: str, names: Sequence[str], swept: Sequence[str], sweep: str
+    ) -> None:
+        """Delete a grand another account server licensed, purge its licence state and create it again under this run's credential (ops VM workers only, operator ruling 2026-10-15); anywhere else it is `parent-grand-foreign-licence` naming the commands."""
+        expected = self.run_licence_origin()
+        ip = self._machine_ip()
+        delete_args = ("repo", "delete", self.opts.parent, "-y")
+        why = (
+            "grand %s (%s) on %s holds a licence from %s, not this run's account server %s, and renet "
+            "refuses a fork licensed by another organization than the one its grand is bound to"
+            % (self.opts.parent, guid, self.machine, foreign, expected)
+        )
+        if not is_ops_vm_ip(ip):
+            raise NotVerifiedError(
+                "parent-grand-foreign-licence",
+                "%s; the operator replaces it once, outside agent mode: ./rdc.sh %s, then ./rdc.sh repo create %s -m %s --size %s"
+                % (why, " ".join(delete_args), self.opts.parent, self.machine, GRAND_SIZE),
+            )
+        self.say("        %s; replacing it with ./rdc.sh %s" % (why, " ".join(delete_args)))
+        gone = self.rdc(*delete_args, refuse=False, timeout=600)
+        if gone.rc != 0:
+            raise NotVerifiedError(
+                "parent-grand-foreign-licence",
+                "%s, and deleting it failed: ./rdc.sh %s rc=%d: %s"
+                % (why, " ".join(delete_args), gone.rc, rdc_failure(gone)),
+            )
+        replaced = "replaced the grand licensed by %s: ./rdc.sh %s rc=0" % (
+            foreign,
+            " ".join(delete_args),
+        )
+        unpurged = self.purge_licences([guid], "the replaced grand")
+        if unpurged:
+            replaced += "; %s" % unpurged
+            self.sweep_leftovers.append(unpurged)
+        grands = sorted(n for n in names if n and ":" not in n and n != self.opts.parent)
+        self._create_grand(ip, grands, swept, "; ".join(e for e in (replaced, sweep) if e))
 
     def _sweep_stale_forks(
         self, names: Sequence[str], guids: Mapping[str, str] | None = None
@@ -3102,8 +4079,24 @@ class VmCheck:
             self.say("        stale forks: %s" % evidence)
         return swept, evidence
 
+    def purge_on_worker(
+        self, guids: Sequence[str], extra_env: Mapping[str, str] | None = None
+    ) -> Result:
+        """Run `lib.purge_license_state_script` on the worker. An ops VM is reached over the check's own ssh, as drills/license.py does: through `rdc term connect -c` the script's renet call is refused to an agent session the operator started without REDIACC_ALLOW_GRAND_REPO, and the verdict then depended on who started the run (vmc-12240610-c6c1f7, 290 of 291 steps ok). Any other machine keeps the CLI and its guard; `extra_env` picks the rdc config and so belongs to that call alone. The ops VMs are the network the CLI's own machine guard exempts (packages/cli/src/utils/agent-guard.ts, assertAgentMachineAccess) and the only one where this check deletes a grand (operator ruling 2026-10-15)."""
+        script = lib.purge_license_state_script(guids)
+        ip = self._machine_ip()
+        if is_ops_vm_ip(ip):
+            return self.host.run(
+                vm_ssh.ssh_argv(self.ssh_user, self.ssh_key, ip, script),
+                env=self.environ,
+                timeout=120,
+            )
+        return self.rdc(
+            "term", "connect", self.machine, "-c", script, refuse=False, extra_env=extra_env
+        )
+
     def purge_licences(self, guids: Sequence[str], what: str) -> str:
-        """Purge the licence state of deleted repositories on the worker through `term connect <worker> -c` (`lib.purge_license_state_script`, which proves renet no longer lists each guid first). Returns "" when every guid was purged, else the leftover line. A value that is not a repository guid is said and left alone."""
+        """Purge the licence state of deleted repositories on the worker through `purge_on_worker` (`lib.purge_license_state_script`, which proves renet no longer lists each guid first). Returns "" when every guid was purged, else the leftover line. A value that is not a repository guid is said and left alone."""
         valid = [g for g in guids if lib.is_repo_guid(g)]
         odd = [g for g in guids if g and not lib.is_repo_guid(g)]
         if odd:
@@ -3113,14 +4106,7 @@ class VmCheck:
             )
         if not valid or not self.machine:
             return ""
-        res = self.rdc(
-            "term",
-            "connect",
-            self.machine,
-            "-c",
-            lib.purge_license_state_script(valid),
-            refuse=False,
-        )
+        res = self.purge_on_worker(valid)
         if res.rc == 0:
             return ""
         return "licence state of %s (%s; purge rc=%d: %s)" % (
@@ -3219,7 +4205,7 @@ class VmCheck:
                 "        %s has no datastore; preparing it with ./rdc.sh machine setup %s"
                 % (self.machine, self.machine)
             )
-            setup = self.rdc("machine", "setup", self.machine, timeout=1800)
+            setup = self.rdc("machine", "setup", self.machine, "--yes", timeout=1800)
             if setup.rc != 0:
                 raise NotVerifiedError(
                     "parent-grand-missing",
@@ -3260,18 +4246,146 @@ class VmCheck:
 
     # ------------------------------------------------------------------ A
 
+    def renet_reuse(self) -> bool:
+        """PER-LEG REUSE (agent/plans/PLAN-proof-tree.md D8, `vm_tier.renet_leg_key`, `vm_tier.renet_leg_source`): True when a VERIFIED receipt ran the renet phase at this run's key (the sha256 of the `bin/renet` P1 proved and the cli-remote digest with the renet phase's instrument), after recording one ok row per renet phase step naming that receipt, so P5, the V-steps, U1 and the extra drills do not run; `legs.renet` is then `{source: reused, receipt, key}`.
+        Otherwise False with `legs.renet = {source: ran, run, key}` (no `key` when none could be computed), and the legs run. A `--windows-client` run always runs them: its client rows ride fork A. A pinned run reads the main checkout's receipts. A key or a receipt store that cannot be read runs the legs and says why: running is never the unsafe direction."""
+        sha = self.host.sha256(self.renet_bin) or ""
+        try:
+            key = self.renet_leg_key_fn(self.root, sha)
+        except (trigger.MapError, KeyError, OSError, ValueError) as exc:
+            key = None
+            self.say("vm:check: renet legs: the reuse key could not be computed (%s)" % exc)
+        key = dict(key) if key else None
+        if self.winclient:
+            source, why = None, "--windows-client runs its client rows on fork A"
+        else:
+            try:
+                source, why = receipt_mod.renet_leg_source(self.publish_root or self.root, key)
+            except OSError as exc:
+                source, why = None, "the receipts could not be read (%s)" % exc
+        if source is None:
+            self.legs[receipt_mod.RENET_LEG] = {
+                "source": receipt_mod.LEG_RAN,
+                "run": self.run_id,
+                **({"key": key} if key else {}),
+            }
+            self.say("vm:check: renet legs run: %s" % why)
+            return False
+        self.legs[receipt_mod.RENET_LEG] = {
+            "source": receipt_mod.LEG_REUSED,
+            "receipt": dict(source),
+            "key": key,
+        }
+        self.say(
+            "vm:check: renet legs reused from VERIFIED receipt %s (tree %s): renet sha256 %s and cli-remote digest %s unchanged; none of %s runs"
+            % (
+                source["runId"],
+                source["tree"][:12],
+                key["renetSha256"][:12] if key else "",
+                key["cliRemote"][:12] if key else "",
+                ", ".join(PHASE_STEPS[SIDE_RENET]),
+            )
+        )
+        for step_id in PHASE_STEPS[SIDE_RENET]:
+            self.check(
+                step_id,
+                "reused from VERIFIED receipt %s" % source["runId"],
+                True,
+                None,
+                "reused: receipt %s tree %s, same renet sha256 and cli-remote digest"
+                % (source["runId"], source["tree"][:12]),
+            )
+        return True
+
     def a1_suites(self) -> bool:
-        """The four account suites, each an assertion row; True when all exited 0. Under `--only` just the named ones run."""
-        env = self.drill_env()
+        """The four account suites, each an assertion row; True when all exited 0. Under `--only` just the named ones run, and a named step a ci:quick receipt covers (`a1_judge`) is recorded from that receipt."""
+        self.a1_judge()
+        env = self.suite_env()
         green = True
         for step_id, script, package in ACCOUNT_SUITES:
             if self.opts.only and not self._only_wants(step_id):
+                continue
+            if step_id in self.a1_cover:
+                self._record_cover(step_id, script, package)
                 continue
             res = self.host.run(self._suite_argv(script, package), env=env, timeout=SUITE_TIMEOUT_S)
             green = self._record_suite(step_id, script, package, res) and green
         if not green:
             self.say("        an account suite is red")
         return green
+
+    def a1_judge(self) -> None:
+        """THE A1 LEG (agent/plans/PLAN-proof-tree.md D1, `vm_tier.a1_leg`), judged per step: each A1 step `tiers.vm.a1_gates` maps (under `--only`, each such step the run wants) whose gate a ci:quick receipt covers at this tree or at byte-equal gate inputs is CARRIED: its suite does not run and its row is recorded from the receipt. Every other suite runs (`suite_env`, VITEST_MAX_WORKERS from the core lease). `legs.A1` is `{source: ci-quick, receipt}` when every mapped step was carried, else `{source: ran, run}` with `carried: {step: tree}` naming the steps a receipt still covered. A pinned run reads the main checkout's receipts. A judge that cannot read its map or the receipts runs every suite and says why: running is never the unsafe direction."""
+        self.a1_cover = {}
+        try:
+            gates = receipt_mod.a1_gates()
+            wanted = {
+                step: gate
+                for step, gate in gates.items()
+                if not self.opts.only or self._only_wants(step)
+            }
+            if not wanted:
+                # An `--only` run that names no mapped step (`--only A1.3`) runs no vitest suite, so there is no A1 leg to judge or record: a `ran` record here would replace the base receipt's real one in a merge.
+                return
+            covers = self.a1_leg_fn(self.publish_root or self.root, self.tree, wanted)
+        except (trigger.MapError, OSError, ValueError, ImportError) as exc:
+            wanted, covers = {}, {}
+            self.say("vm:check: A1: the ci:quick receipt leg could not be judged (%s)" % exc)
+        self.a1_cover = {step: covers[step] for step in wanted if covers[step].ok}
+        if self.a1_cover:
+            self.say(
+                "vm:check: A1: carried from ci:quick: %s; those suites do not run"
+                % ", ".join(
+                    "%s (%s, receipt %s, same %s)" % (step, c.gate, c.receipt[:12], c.how)
+                    for step, c in self.a1_cover.items()
+                )
+            )
+        if wanted and len(self.a1_cover) == len(wanted):
+            self.legs["A1"] = {
+                "source": receipt_mod.LEG_CI_QUICK,
+                "receipt": {step: c.receipt for step, c in self.a1_cover.items()},
+            }
+            return
+        self.legs["A1"] = {
+            "source": receipt_mod.LEG_RAN,
+            "run": self.run_id,
+            **(
+                {"carried": {step: c.receipt for step, c in self.a1_cover.items()}}
+                if self.a1_cover
+                else {}
+            ),
+        }
+        self.say(
+            "vm:check: A1: the suites run with VITEST_MAX_WORKERS=%s; no ci:quick receipt covers %s"
+            % (
+                self.suite_env()["VITEST_MAX_WORKERS"],
+                "; ".join("%s (%s)" % (step, c.why) for step, c in covers.items() if not c.ok)
+                or "them",
+            )
+        )
+
+    def suite_env(self) -> dict[str, str]:
+        """`drill_env` with VITEST_MAX_WORKERS set, never bare: a caller's positive value stays, else the cores this run holds on the machine-wide pool (`CI_RUNNER_CORES`, which `leased_main` exports), else CORE_SLOTS. Unbounded, the account suites took every core beside the fleet's KVM guests and timed out at load 46 (2026-12-03)."""
+        env = self.drill_env()
+        for key in ("VITEST_MAX_WORKERS", "CI_RUNNER_CORES"):
+            raw = (env.get(key) or "").strip()
+            if raw.isdigit() and int(raw) > 0:
+                env["VITEST_MAX_WORKERS"] = raw
+                return env
+        env["VITEST_MAX_WORKERS"] = str(CORE_SLOTS)
+        return env
+
+    def _record_cover(self, step_id: str, script: str, package: str | None) -> bool:
+        """The ok row of an A1 step a ci:quick receipt covers: no suite ran, and the row names the gate and the receipt."""
+        cover = self.a1_cover[step_id]
+        spelled = "npm %srun %s" % ("--prefix %s " % package if package else "", script)
+        return self.check(
+            step_id,
+            "%s: ci:quick receipt %s, same %s" % (spelled, cover.receipt[:12], cover.how),
+            True,
+            None,
+            "ci-quick %s ok at receipt %s (same %s)" % (cover.gate, cover.receipt[:12], cover.how),
+        )
 
     def _prepare_argv(self) -> list[str]:
         """The A1 thread's first call: the node floor, `ensure_deps` and `ensure_packages_built` of this checkout, each a no-op when its stamp holds."""
@@ -3300,8 +4414,10 @@ class VmCheck:
         return ok
 
     def a1_start(self) -> None:
-        """Start the four account suites on a worker thread. The thread only runs them and keeps each result; every row is recorded by `a1_join` on the main thread, so the ledger is never written from two threads."""
-        env = self.drill_env()
+        """Start the account suites no ci:quick receipt covers (`a1_judge`) on a worker thread. The thread only runs them and keeps each result; every row, a covered one included, is recorded by `a1_join` on the main thread, so the ledger is never written from two threads."""
+        self.a1_judge()
+        env = self.suite_env()
+        to_run = [suite for suite in ACCOUNT_SUITES if suite[0] not in self.a1_cover]
 
         def collect() -> None:
             try:
@@ -3313,7 +4429,7 @@ class VmCheck:
                         % (prep.rc, last_lines(prep.text()))
                     )
                 with prepare_lock.held(str(self.root), shared=True):
-                    for step_id, script, package in ACCOUNT_SUITES:
+                    for step_id, script, package in to_run:
                         res = self.host.run_suite(
                             self._suite_argv(script, package), env=env, timeout=SUITE_TIMEOUT_S
                         )
@@ -3325,7 +4441,7 @@ class VmCheck:
         self.a1_thread.start()
 
     def a1_join(self) -> bool:
-        """Wait for the A1 thread and record its rows in ACCOUNT_SUITES order, with the ids and fields of the serial run; True when all four exited 0. A thread that crashed re-raises here."""
+        """Wait for the A1 thread and record its rows in ACCOUNT_SUITES order, with the ids and fields of the serial run; True when all four exited 0. A thread that crashed re-raises here. `_battery` calls it last, after the renet phase, so the suites overlap the whole battery."""
         thread, self.a1_thread = self.a1_thread, None
         if thread is None:
             return True
@@ -3335,18 +4451,25 @@ class VmCheck:
                 "the A1 suite thread crashed: %s: %s"
                 % (type(self.a1_error).__name__, self.a1_error)
             )
-        if len(self.a1_results) != len(ACCOUNT_SUITES):
-            # The thread died on something CRASHES does not name, with suites still to run: recording the rows that exist would let A2 and P5 proceed with A1 incomplete.
+        expected = len(ACCOUNT_SUITES) - len(self.a1_cover)
+        if len(self.a1_results) != expected:
+            # The thread died on something CRASHES does not name, with suites still to run: recording the rows that exist would judge the run on an incomplete A1.
             raise RuntimeError(
                 "the A1 suite thread ended after %d of %d suites without reporting an error"
-                % (len(self.a1_results), len(ACCOUNT_SUITES))
+                % (len(self.a1_results), expected)
             )
+        ran = {step_id: (script, package, res) for step_id, script, package, res in self.a1_results}
         green = True
-        for step_id, script, package, res in self.a1_results:
-            green = self._record_suite(step_id, script, package, res) and green
+        for step_id, script, package in ACCOUNT_SUITES:
+            if step_id in self.a1_cover:
+                self._record_cover(step_id, script, package)
+                continue
+            green = self._record_suite(step_id, *ran[step_id]) and green
         self.a1_results = []
         if not green:
-            self.say("        an account suite is red; the run ends here, before P5")
+            self.say(
+                "        an account suite is red; the run is FAILED and goes on with the steps that do not need A1"
+            )
         return green
 
     def a1_stop(self) -> None:
@@ -3356,6 +4479,34 @@ class VmCheck:
             return
         self.host.kill_suites()
         thread.join(timeout=30)
+
+    def _publish_pinned(self) -> bool:
+        """Copy the clone's `<tree>.json` archive, and only that, into the main checkout's receipt folder, so the push guard finds it there while a newer tree's `receipt.json` stays untouched. False when the copy failed: the push guard then finds no archive, so the caller must not end the run VERIFIED."""
+        if self.publish_root is None or not self.tree:
+            return True
+        name = "%s.json" % self.tree
+        source = receipt_mod.receipt_dir(self.root) / name
+        target = receipt_mod.receipt_dir(self.publish_root) / name
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            partial = target.with_name(name + ".partial")
+            partial.write_bytes(source.read_bytes())
+            os.replace(partial, target)
+        except OSError as exc:
+            self.say("vm:check: the pinned receipt could not be filed at %s: %s" % (target, exc))
+            return False
+        self.say("vm:check: pinned receipt filed at %s" % target)
+        return True
+
+    @staticmethod
+    def _unfiled(status: str, reason: dict[str, str] | None) -> tuple[str, dict[str, str] | None]:
+        """A VERIFIED verdict whose pinned receipt could not be filed is NOT_VERIFIED: nothing the push guard reads backs it."""
+        if status != receipt_mod.VERIFIED:
+            return status, reason
+        return receipt_mod.NOT_VERIFIED, {
+            "class": "pinned-receipt-not-filed",
+            "detail": "the pinned receipt could not be filed in the main checkout, so the push guard would find no archive",
+        }
 
     def _gateway_paths(self) -> tuple[pathlib.Path, pathlib.Path]:
         folder = receipt_mod.receipt_dir(self.root)
@@ -3415,7 +4566,12 @@ class VmCheck:
                 "        dev gateway %s on port %s (was %s): every dev password rotated, and configs pinned to the old port lose their writes"
                 % (mode, state.get("port") or "?", state.get("port_before") or "none")
             )
-            desc = "dev gateway %s on port %%s (started=%%s), recorded and left running" % mode
+            kept = (
+                "left running"
+                if gateway_outlives_run(self.root, self.environ)
+                else "stopped with the run"
+            )
+            desc = "dev gateway %s on port %%s (started=%%s), recorded and %s" % (mode, kept)
         self.account_info["gateway"] = {
             "mode": mode,
             "port": _as_int(state.get("port")),
@@ -3424,17 +4580,28 @@ class VmCheck:
         self.record("A0", desc % (state.get("port") or "?", state.get("started") or "?"), True)
 
     def _start_gateway(self, log_path: pathlib.Path, before: Mapping[str, Any]) -> dict[str, Any]:
-        """Start the gateway, detach it, and return its new state; `account-gateway` with the log tail when it does not come up healthy."""
+        """Start the gateway, detach it (`gateway_outlives_run`; else the teardown stops it, a failed start included), and return its new state; `account-gateway` with the log tail when it does not come up healthy."""
+        outlives = gateway_outlives_run(self.root, self.environ)
         try:
             self.account.restart(log_path)
         except (lib.GatewayError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
+            if not outlives:
+                self.account.own()
             raise NotVerifiedError(
                 "account-gateway",
                 "./run.sh account dev did not bring a healthy gateway up: %s; log tail: %s"
                 % (exc, self._log_tail(log_path)),
             ) from None
-        # Detached before anything else can fail, so the next run reuses it rather than this run's teardown killing it.
-        self.account.detach()
+        if outlives:
+            # Detached before anything else can fail, so the next run reuses it rather than this run's teardown killing it.
+            self.account.detach()
+        else:
+            # A proof tree outside the proof cycle: the drill's teardown stops the gateway's process group on every exit path, also one that replaced a running gateway (`gateway_outlives_run`).
+            self.account.own()
+            self.say(
+                "        dev gateway: %s is a proof tree and this run is not the proof cycle's, so the gateway stops with the run"
+                % self.root
+            )
         state = dict(self.account.gateway_state())
         if not state.get("healthy") or not state.get("port") or not state.get("started"):
             raise NotVerifiedError(
@@ -3598,6 +4765,24 @@ class VmCheck:
             before.rc == 0 and bool(self.b_stat),
             before,
         )
+        # Visibility: another repo's mount is detached from a session (private repo view), so A cannot even list B's mount.
+        listing = self.shell(self.ref(a), "ls -A %s" % shlex.quote(self.mount(b)))
+        self.check(
+            "V1.2",
+            "A cannot list B's mount (not visible to A's session)",
+            listing.rc != 0 and listing_refused(listing.text(), self.mount(b)),
+            listing,
+            evidence=listing.text(),
+        )
+        # A refused listing does not prove the mount is detached: B's real mount, visible to A with a restrictive mode, refuses `ls` with the stub's own `Permission denied` line (review 52177afc.1). `mountpoint` from A's session must say nothing is mounted there (the stub directory, or no path at all); the printing form, since `-q` answers only with an exit code a failed `term connect` shares.
+        probe = self.shell(self.ref(a), "mountpoint %s" % shlex.quote(self.mount(b)))
+        self.check(
+            "V1.2",
+            "A's session has no mount at B's path (mountpoint)",
+            probe.rc != 0 and mount_absent(probe.text(), self.mount(b)),
+            probe,
+            evidence=probe.text(),
+        )
         for command in (
             "chmod 0777 %s" % shlex.quote(target),
             "touch -m -d @0 %s" % shlex.quote(target),
@@ -3633,9 +4818,11 @@ class VmCheck:
         ):
             self._positive(ref, desc, command, WRITE_ROW_ENV)
         self._positive(ref, "chmod 600 in the mount", "chmod 600 %s/vmc-mount" % mnt)
-        self._positive(ref, "docker ps", "docker ps")
+        # Both reads are the point of their rows (the session reaches its own daemon), so each names itself to the CLI's dedicated-wrapper guard (lib.raw_read_env).
+        self._positive(ref, "docker ps", "docker ps", lib.raw_read_env("docker ps"))
         if self._upload_compose(ref):
-            self._positive(ref, "renet compose -- ps", "cd %s && renet compose -- ps" % mnt)
+            compose_ps = "cd %s && renet compose -- ps" % mnt
+            self._positive(ref, "renet compose -- ps", compose_ps, lib.raw_read_env(compose_ps))
         else:
             self.record(
                 "V1.3", "A: renet compose -- ps not run: no compose file in the mount", None
@@ -4038,16 +5225,31 @@ class VmCheck:
         self.a1_stop()
         leftovers: list[str] = list(self.sweep_leftovers)
         try:
-            leftovers.extend(self._teardown_steps())
-        except CRASHES as exc:
-            leftovers.append("teardown crashed: %s: %s" % (type(exc).__name__, exc))
+            try:
+                leftovers.extend(self._teardown_steps())
+            except CRASHES as exc:
+                leftovers.append("teardown crashed: %s: %s" % (type(exc).__name__, exc))
+            finally:
+                # The account server an external leg left running is stopped even when the steps above crashed: it holds the tree past the run.
+                try:
+                    leftovers.extend(self._stop_leg_servers())
+                except CRASHES as exc:
+                    leftovers.append(
+                        "account server stop crashed: %s: %s" % (type(exc).__name__, exc)
+                    )
         finally:
             self.lock.release()
             self.locked = False
         # Scrubbed once here, where every leftover leaves for the receipt and the output: a delete's error, a revival's exception or a crash can each echo the token or the per-run password.
         leftovers = [self.scrub(x) for x in leftovers]
         self.leftovers = leftovers
-        if not self.forks and not self.fleet_started and not self.connection and not leftovers:
+        if (
+            not self.forks
+            and not self.fleet_started
+            and not self.connection
+            and not self.leg_servers_stopped
+            and not leftovers
+        ):
             self.record("T", "nothing to tear down (no fork created, no fleet started)", True)
         elif leftovers:
             self.record(
@@ -4059,6 +5261,49 @@ class VmCheck:
         else:
             self.record("T", "teardown clean", True)
 
+    def _watch_leg_server(self, env: Mapping[str, str]) -> None:
+        """Before the first external leg runs, note the account-server pid file it would write (`${RUNNER_TEMP:-/tmp}/LEG_SERVER_PID_FILE` in the leg's own environment, start_account's rule) and the text it holds now, so T can tell a server this run started from one an earlier run recorded."""
+        if self.leg_server_watch is not None:
+            return
+        path = pathlib.Path(env.get("RUNNER_TEMP") or "/tmp") / LEG_SERVER_PID_FILE
+        try:
+            before = path.read_text().strip()
+        except OSError:
+            before = ""
+        self.leg_server_watch = (path, before)
+
+    def _stop_leg_servers(self) -> list[str]:
+        """T: stop the account server an external leg left running, the leftover lines. Only a pid the watched file came to name during this run, whose process still runs from inside this run's root, is stopped (its whole process group, `Host.stop_process_group`): a pid file written by another run or a reused pid is never signalled. Runs on every exit path, an interrupted leg included, since T runs in `finally`."""
+        if self.leg_server_watch is None:
+            return []
+        path, before = self.leg_server_watch
+        try:
+            now = path.read_text().strip()
+        except OSError:
+            return []
+        if not now.isdigit() or now == before:
+            return []
+        pid = int(now)
+        cwd = self.host.process_cwd(pid)
+        if cwd is None:
+            return []
+        root = str(self.root.resolve())
+        if cwd != root and not cwd.startswith(root + os.sep):
+            self.say(
+                "        teardown: %s names pid %d, which runs from %s, outside %s; not this run's, left alone"
+                % (path, pid, cwd, root)
+            )
+            return []
+        why = self.host.stop_process_group(pid)
+        if why:
+            return ["account server pid %d an external leg started (%s)" % (pid, why)]
+        self.say(
+            "        teardown: stopped the account server an external leg left running (pid %d, recorded in %s)"
+            % (pid, path)
+        )
+        self.leg_servers_stopped.append(pid)
+        return []
+
     def _revive_gateway_for_teardown(self) -> str | None:
         """Bring the dev gateway back when teardown needs it and it is gone; a leftover note when that fails, else None.
 
@@ -4069,7 +5314,11 @@ class VmCheck:
         record_path, log_path = self._gateway_paths()
         try:
             self.account.restart(log_path)
-            self.account.detach()
+            # The same rule as A0's start (`gateway_outlives_run`): in a proof tree outside the proof cycle the revived gateway stops with the run, never detached to hold the tree after it.
+            if gateway_outlives_run(self.root, self.environ):
+                self.account.detach()
+            else:
+                self.account.own()
             digest = self.account_digest_fn(self.root)
             if digest is not None:
                 self._write_gateway_record(record_path, self.account.gateway_state(), digest)
@@ -4091,7 +5340,7 @@ class VmCheck:
         leftovers: list[str] = list(self.release_leftovers)
         leftovers.extend(self._release_forks())
         if self.fleet_mode == COLD and self.fleet_started:
-            res = self.rdc("ops", "down", refuse=False, timeout=600)
+            res = self.rdc(*ops_argv("down"), refuse=False, timeout=600)
             if res.rc != 0:
                 leftovers.append("cold fleet still up (ops down rc=%d)" % res.rc)
         return leftovers
@@ -4109,6 +5358,8 @@ class VmCheck:
             res = self.rdc("vscode", "cleanup", "-c", self.connection, refuse=False)
             if res.rc != 0:
                 leftovers.append("vscode connection %s (cleanup rc=%d)" % (self.connection, res.rc))
+        if self.winclient:
+            leftovers.extend(self.winclient.teardown())
         delete_errors: dict[str, str] = {}
         for fork in self.forks:
             res = self.rdc("repo", "delete", self.ref(fork["tag"]), "-y", refuse=False)
@@ -4165,6 +5416,7 @@ class VmCheck:
                 self.steps,
                 lambda _receipt: self.receipt_fn(self.root, self.tree),
                 self.ips if self.fleet_mode else None,
+                self.deferred,
             )
             short = area_shortfall(self.area_results)
             if short and status == receipt_mod.VERIFIED:
@@ -4188,6 +5440,9 @@ class VmCheck:
             )
         path: pathlib.Path | None = None
         record: dict[str, Any] | None = None
+        narrowed: tuple[str, dict[str, Any]] | None = None
+        if self.tree and self.inputs and not (self.lock_lost or self.opts.only):
+            narrowed = self._narrowed_outcome(status, reason)
         if self.tree and self.inputs and (self.lock_lost or self.opts.only):
             # A lock loser's or an `--only` run's record is for the record only: the holder's receipt.json and tree archive stay as they are. An `--only` run that held the lock may then merge into the FAILED receipt of its tree (`_merge_into_failed`), under the rules of `vm_tier.merge_refusal`.
             fresh = not self.run_dir().is_dir()
@@ -4196,8 +5451,21 @@ class VmCheck:
                 self._prune_runs()
             record = self._receipt(status, reason)
             path = receipt_mod.write_run_record(self.root, record)
+        elif narrowed is not None and narrowed[0] == NARROWED_KEEP:
+            # A `--sides` run never replaces a same-tree VERIFIED archive that ran a side it did not: its record goes to runs/ only, and the fuller receipt stays where the guard reads it.
+            record = narrowed[1]
+            path = receipt_mod.write_run_record(self.root, record)
         elif self.tree and self.inputs:
-            path = receipt_mod.write(self.root, self._receipt(status, reason))
+            # A narrowed pair (`vm_tier.pair`) is written, filed and downgraded exactly as a full run's receipt is.
+            written = narrowed[1] if narrowed is not None else self._receipt(status, reason)
+            path = receipt_mod.write(self.root, written)
+            if not self._publish_pinned():
+                status, reason = self._unfiled(status, reason)
+                if status != written["status"]:
+                    # The receipt on disk must carry the downgrade, or it contradicts the exit code (review ef59d037.2).
+                    path = receipt_mod.write(
+                        self.root, {**written, "status": status, "reason": reason}
+                    )
         else:
             log.error("HEAD^{tree} or the inputs digest is unreadable, so no receipt was written")
             if status == receipt_mod.VERIFIED:
@@ -4217,8 +5485,50 @@ class VmCheck:
         self._summary(status, reason, path)
         return EXIT_CODES[status]
 
+    def _narrowed_outcome(
+        self, status: str, reason: dict[str, str] | None
+    ) -> tuple[str, dict[str, Any]] | None:
+        """For a `--sides` run whose receipt may not replace the archive of its tree (here, or in the main checkout on a pinned run; `vm_tier.narrowed_replace_refusal`): `(NARROWED_PAIR, receipt)` when every archive that refuses is the same VERIFIED narrowed run of the other side at the same commit, so the two are one full proof (`vm_tier.pair`, A NARROWED PAIR), else `(NARROWED_KEEP, this run's record)` for runs/ only, after saying why. None when nothing refuses, so the run writes its own receipt."""
+        if not self.opts.sides:
+            return None
+        record = self._receipt(status, reason)
+        kept: list[tuple[str, dict[str, Any]]] = []
+        for root in (self.root, self.publish_root):
+            if root is None:
+                continue
+            existing = receipt_mod.read_archive(root, self.tree)
+            why = receipt_mod.narrowed_replace_refusal(existing, record)
+            if why and existing is not None:
+                kept.append((why, existing))
+        if not kept:
+            return None
+        why, partner = kept[0]
+        refusal = receipt_mod.pair_refusal(partner, record)
+        if refusal is None and any(e.get("runId") != partner.get("runId") for _w, e in kept[1:]):
+            refusal = "the archives here and in the main checkout are different runs"
+        if refusal is None:
+            self.say(
+                "vm:check: run %s and this run are one full proof of %s (the %s phase there, the %s phase here); one paired receipt replaces the archive"
+                % (
+                    partner.get("runId"),
+                    str(self.head)[:12],
+                    " and ".join(sorted(receipt_mod.ran_sides(partner))),
+                    " and ".join(sorted(receipt_mod.ran_sides(record))),
+                )
+            )
+            return NARROWED_PAIR, receipt_mod.pair(partner, record)
+        self.say(
+            "vm:check: %s; it does not pair with this run (%s), so this run's record goes to runs/ only"
+            % (why, refusal)
+        )
+        fresh = not self.run_dir().is_dir()
+        self.run_dir().mkdir(parents=True, exist_ok=True)
+        if fresh:
+            self._prune_runs()
+        return NARROWED_KEEP, record
+
     def _merge_into_failed(self, run: dict[str, Any]) -> str | None:
-        """V1 of agent/plans/PLAN-vmcheck-incremental.md: merge this `--only` run's record into the FAILED receipt archived for the same tree, then judge the merged ledger with the verdict, phases and area legs a full run uses. Writes the merged receipt and returns its status when it is VERIFIED or still FAILED; returns None, writing nothing, when `vm_tier.merge_refusal` refuses or the merged ledger would be NOT_VERIFIED (a step the FAILED run never reached, an area leg it never ran)."""
+        """V1 of agent/plans/PLAN-vmcheck-incremental.md: merge this `--only` run's record into the FAILED receipt archived for the same tree (or the NOT_VERIFIED one whose only shortfall is external legs left not-verified by infrastructure, `leg_merge_refusal`, or the VERIFIED one whose legs it deferred under `vm_legs=github`, which then defers them no longer), then judge the merged ledger with the verdict, phases and area legs a full run uses. Writes the merged receipt and returns its status when it is VERIFIED or still FAILED; returns None, writing nothing, when `vm_tier.merge_refusal` (or `leg_merge_refusal`) refuses or the merged ledger would be NOT_VERIFIED (a step the FAILED run never reached, an area leg it never ran)."""
         base = receipt_mod.read_archive(self.root, self.tree)
         if base is None:
             self.say(
@@ -4226,7 +5536,11 @@ class VmCheck:
                 % self.tree[:12]
             )
             return None
-        refusal = receipt_mod.merge_refusal(base, run)
+        # A NOT_VERIFIED base is taken only when its one shortfall is external legs left not-verified by infrastructure (`leg_merge_refusal`); a FAILED base keeps `vm_tier.merge_refusal`.
+        if base.get("status") == receipt_mod.NOT_VERIFIED:
+            refusal = leg_merge_refusal(base, run)
+        else:
+            refusal = receipt_mod.merge_refusal(base, run)
         if refusal is not None:
             self.say("  --only merge refused: %s" % refusal)
             return None
@@ -4234,8 +5548,8 @@ class VmCheck:
         unknown = [a for a in areas if a not in trigger.AREAS]
         if unknown:
             self.say(
-                "  --only merge refused: the FAILED receipt names areas this map does not know (%s); run the whole check"
-                % ", ".join(map(str, unknown))
+                "  --only merge refused: the %s receipt names areas this map does not know (%s); run the whole check"
+                % (base.get("status"), ", ".join(map(str, unknown)))
             )
             return None
         steps = receipt_mod.merge_steps(base["steps"], run["steps"], frozenset(run["only"]))
@@ -4254,11 +5568,18 @@ class VmCheck:
         assertions = sum(1 for r in steps if r.get("verdict") in ("ok", "FAIL"))
         status, reason = verdict(assertions, failures, None, [], phases)
         fleet = base.get("fleet") or {}
+        # A leg this run proved here is deferred no longer.
+        still = [
+            e
+            for e in receipt_mod.deferred_legs(base)
+            if EXTERNAL_ROW + str(e["leg"]) not in run["only"]
+        ]
         results = judge_areas(
             frozenset(areas),
             steps,
             lambda _receipt: self.receipt_fn(self.root, self.tree),
             list(fleet.get("ips") or []) if fleet.get("mode") else None,
+            still,
         )
         short = area_shortfall(results)
         if short and status == receipt_mod.VERIFIED:
@@ -4271,10 +5592,11 @@ class VmCheck:
             )
         if status == receipt_mod.NOT_VERIFIED:
             self.say(
-                "  --only merge not written: the merged ledger would be NOT_VERIFIED (%s: %s); the FAILED receipt of tree %s stays, so run the whole check"
+                "  --only merge not written: the merged ledger would be NOT_VERIFIED (%s: %s); the %s receipt of tree %s stays, so run the whole check"
                 % (
                     reason["class"] if reason else "?",
                     reason["detail"] if reason else "",
+                    base.get("status"),
                     self.tree[:12],
                 )
             )
@@ -4288,11 +5610,23 @@ class VmCheck:
             "areas": results,
             "merged": [*(base.get("merged") or []), receipt_mod.merge_entry(run)],
         }
+        if isinstance(base.get(receipt_mod.VM_LEGS), dict):
+            merged[receipt_mod.VM_LEGS] = {**base[receipt_mod.VM_LEGS], "deferred": still}
+        # A leg this run judged (`a1_judge` under `--only A1.x`) replaces the base's record of it; `legs.A1.receipt` names the steps it covers.
+        legs = {**(base.get("legs") or {}), **(run.get("legs") or {})}
+        if legs:
+            merged["legs"] = legs
         path = receipt_mod.write(self.root, merged)
+        if not self._publish_pinned():
+            status, reason = self._unfiled(status, reason)
+            if status != merged["status"]:
+                # A NOT_VERIFIED receipt carries no merged steps, so the FAILED receipt this run started from is restored: the disk never reads VERIFIED for a run that exits NOT_VERIFIED (review ef59d037.3).
+                path = receipt_mod.write(self.root, base)
         self.say(
-            "  --only %s merged into the FAILED receipt of tree %s (run %s): now %s%s"
+            "  --only %s merged into the %s receipt of tree %s (run %s): now %s%s"
             % (
                 ", ".join(sorted(run["only"])),
+                base.get("status"),
                 self.tree[:12],
                 base.get("runId"),
                 status,
@@ -4331,6 +5665,9 @@ class VmCheck:
             "head": self.head,
             "dirty": self.dirty_fn(self.root, surfaces),
             "inputs": self.inputs,
+            # Absent when `surfaces.inputs_by` is not there or gave nothing (None or an empty map): a receipt without `inputsBy` is judged whole-tier (D2).
+            **({"inputsBy": self.inputs_by} if self.inputs_by else {}),
+            **({receipt_mod.PRODUCT_BY: self.product_by} if self.product_by else {}),
             "surfaces": surfaces,
             "submodules": {
                 trigger.RENET_SUBMODULE: {
@@ -4366,7 +5703,24 @@ class VmCheck:
                 else None
             ),
             # The steps an `--only` run named, which `vm_tier.merge_refusal` reads; absent on a full run.
-            **({"only": sorted(self.opts.only)} if self.opts.only else {}),
+            # An external leg is named by its leg id and recorded by its row id (`X.<leg>`), the id a merge matches against the FAILED receipt's rows.
+            **(
+                {
+                    "only": sorted(
+                        EXTERNAL_ROW + s if s in only_leg_ids() else s for s in self.opts.only
+                    )
+                }
+                if self.opts.only
+                else {}
+            ),
+            # How the A1 leg (`a1_judge`) and the renet leg (`renet_reuse`) were proven; absent when the run reached neither.
+            **({"legs": {k: dict(v) for k, v in self.legs.items()}} if self.legs else {}),
+            # Where the external legs were proven (module docstring, VM_LEGS); an `--only` run names its legs and defers none.
+            receipt_mod.VM_LEGS: {
+                "mode": self.vm_legs,
+                "deferred": [dict(e) for e in self.deferred],
+                "compared": [dict(e) for e in self.compared],
+            },
             "startedAt": _iso(self.started_at),
             "finishedAt": _iso(finished),
             "wallMs": int((self.host.monotonic() - self.started_mono) * 1000),
@@ -4505,12 +5859,13 @@ def with_verified_base(
     root: pathlib.Path,
     git: Callable[[Sequence[str]], str | None],
     base: trigger.BaseResolution,
+    tip: str = "HEAD",
 ) -> tuple[trigger.BaseResolution, tuple[str, str] | None]:
     """V2 of agent/plans/PLAN-vmcheck-incremental.md: the base `--changed` diffs against when no `--base` is given. That is the newest commit in `base.merge_base..HEAD` whose own receipt the push guard admits (`surfaces.newest_verified_base` with `vm_tier.verified_base_admits`), so a batch after a VERIFIED run selects only what changed since it; with no such commit, `base` itself. The second value is that (commit, tree), which the receipt records as `trigger.verifiedBase`: the guard admits a side this run skips only through it (`vm_tier.admit`'s chain)."""
     if base.merge_base is None:
         return base, None
     verified = trigger.newest_verified_base(
-        git, base.merge_base, receipt_mod.verified_base_admits(root, base.merge_base)
+        git, base.merge_base, receipt_mod.verified_base_admits(root, base.merge_base), tip=tip
     )
     if verified is None:
         return base, None
@@ -4627,9 +5982,248 @@ def lease_refusal(root: pathlib.Path, argv: Sequence[str]) -> str | None:
     )
 
 
+def land_in_progress(live: pathlib.Path) -> str | None:
+    """What landing is moving the checkout `live` right now, or None. Read the way the land code marks one: `<git-common-dir>/rediacc-land.lock` naming a live land verb (`land_preflight.land_holder_alive`), a check-phase marker of a live landing (`land_phase.checks_live`), or a land-queue batch running (the drainer holds its lock and an entry has started with no `batch` result yet; a queue batch may run its gates without the land lock). Raises OSError when git cannot name the common dir in time."""
+    common = land_phase.common_dir(live)
+    if not common.is_dir():
+        return None
+    lock = common / land_phase.LOCK_NAME
+    try:
+        words = lock.read_text(encoding="utf-8").split(None, 1)
+    except OSError:
+        words = []
+    if words and words[0].isdigit() and land_preflight.land_holder_alive(int(words[0])):
+        return "a land holds %s (pid %s, %s)" % (
+            lock,
+            words[0],
+            words[1].strip() if len(words) > 1 else "no label",
+        )
+    checks = land_phase.checks_live(common)
+    if checks:
+        return "a landing is in its check phase (%s)" % ", ".join(
+            "pid %d %s" % (pid, label or "unreadable marker") for pid, label in checks
+        )
+    if land_queue._drainer_alive(common):
+        with land_queue._flock(common / land_queue.QUEUE_LOCK):
+            entries = land_queue.fold(common)
+        running = [n for n, e in entries.items() if e["state"] == "running" and "batch_rc" not in e]
+        if running:
+            return "the land-queue drainer runs batch %s (log %s)" % (
+                ",".join(str(n) for n in running),
+                land_queue.log_path(common, running[0]),
+            )
+    return None
+
+
+def land_refusal(
+    live: pathlib.Path,
+    opts: argparse.Namespace | Options,
+    land_fn: Callable[[pathlib.Path], str | None],
+) -> str | None:
+    """Why an unpinned run may not start while a land moves `live`, or None (operator ruling #de3281fb, 2026-12-21). An unpinned run reads the tree once at its start and builds the CLI again on later `rdc` calls, so picks landed mid-run leave every later call waiting on a stale build stamp and a receipt naming a tree the run did not prove. A pinned run (`--commit`) builds only the kept clone and is never refused. A reading that cannot be taken lets the run through with a warning: the refusal guards soundness, and an unreadable common dir is no land."""
+    if opts.commit:
+        return None
+    try:
+        why = land_fn(live)
+    except (OSError, RuntimeError) as exc:
+        log.warn(
+            "%s: cannot tell whether a land runs in %s (%s); running unpinned" % (NAME, live, exc)
+        )
+        return None
+    if why is None:
+        return None
+    return (
+        "%s: REFUSED: %s, and an unpinned run builds from %s, which the land moves under it: later rdc calls would build moved code and the receipt would name a tree the run never proved. "
+        "Run it pinned beside the land: ./run.sh worktree proof cycle --me <me> --at green --targets vm (from the proof tree), or npm run vm:check -- --commit <sha>."
+        % (NAME, why, live)
+    )
+
+
+def kept_clone_dir(live: pathlib.Path, environ: Mapping[str, str]) -> pathlib.Path:
+    """Where `ci:quick` keeps the clone of `live` (`cloneDirFor`, scripts/ci-runner/quick-clone.ts): `CI_QUICK_CLONE_DIR`, else `<cache>/rediacc/ci-quick-clones/<basename>-<sha8 of the real path>`."""
+    override = environ.get("CI_QUICK_CLONE_DIR")
+    if override:
+        return pathlib.Path(override).resolve()
+    base = environ.get("XDG_CACHE_HOME") or str(
+        pathlib.Path(environ.get("HOME") or "~").expanduser() / ".cache"
+    )
+    real = live.resolve()
+    key = hashlib.sha256(str(real).encode()).hexdigest()[:8]
+    return pathlib.Path(base) / "rediacc" / "ci-quick-clones" / ("%s-%s" % (real.name, key))
+
+
+def proof_tree_pin(live: pathlib.Path, sha: str) -> pathlib.Path | str | None:
+    """The proof tree as its own pinned clone: `live` when it is the proof tree (`worktree_proof.is_proof_tree`), its HEAD is `sha`, and it is as clean as `prepareClone` leaves a kept clone (quick-clone.ts: an empty `git status --porcelain` and the commit's tree), submodules included, checked here because no setup step ran. A refusal when the tree sits at `sha` but is not clean, and None when the seam does not apply, so the kept clone answers."""
+    worktree_proof = importlib.import_module("rediacc_ci.dev.worktree_proof")
+    if not worktree_proof.is_proof_tree(live):
+        return None
+    git = trigger.make_git(live)
+    if git(["rev-parse", "HEAD"]) != sha:
+        return None
+    # `--ignore-submodules=none` outranks a `submodule.<name>.ignore` setting, so a moved or dirty submodule always shows.
+    status = git(["status", "--porcelain", "--ignore-submodules=none", "--untracked-files=normal"])
+    if status is None:
+        return "the proof tree %s sits at %s, but its status cannot be read" % (live, sha[:12])
+    if status:
+        rows = status.split("\n")
+        return (
+            "the proof tree %s sits at %s but is not clean (%s%s); a pinned run proves the commit's tree only"
+            % (
+                live,
+                sha[:12],
+                " | ".join(rows[:3]),
+                ", and %d more" % (len(rows) - 3) if len(rows) > 3 else "",
+            )
+        )
+    subs = git(["submodule", "status", "--recursive"])
+    if subs is None:
+        return "the proof tree %s sits at %s, but its submodule status cannot be read" % (
+            live,
+            sha[:12],
+        )
+    off = [row.strip() for row in subs.split("\n") if row[:1] in ("+", "U")]
+    if off:
+        return "the proof tree %s sits at %s but is not clean: submodule off its gitlink (%s)" % (
+            live,
+            sha[:12],
+            " | ".join(off[:3]),
+        )
+    if git(["rev-parse", "HEAD^{tree}"]) != git(["rev-parse", "%s^{tree}" % sha]):
+        return "the proof tree %s did not reach the tree of %s" % (live, sha[:12])
+    return live
+
+
+def resolve_pin(
+    live: pathlib.Path, spec: str, environ: Mapping[str, str]
+) -> tuple[pathlib.Path, str] | str:
+    """`(clone, full sha)` for `--commit <spec>`, or why it cannot run. The commit must be HEAD or an ancestor of it in `live`, and the kept clone must already sit at it (`npm run ci:quick -- --commit <sha>` puts it there), so this run builds nothing but the clone's own tree. The proof tree whose HEAD is the commit is its own clone (`proof_tree_pin`) unless `CI_QUICK_CLONE_DIR` names one."""
+    git = trigger.make_git(live)
+    sha = git(["rev-parse", "--verify", "--quiet", "%s^{commit}" % spec])
+    if not sha:
+        return "--commit %s names no commit in %s" % (spec, live)
+    if git(["merge-base", "--is-ancestor", sha, "HEAD"]) is None:
+        return "--commit %s (%s) is not an ancestor of HEAD in %s" % (spec, sha[:12], live)
+    if not environ.get("CI_QUICK_CLONE_DIR"):
+        own = proof_tree_pin(live, sha)
+        if own is not None:
+            return own if isinstance(own, str) else (own, sha)
+    clone = kept_clone_dir(live, environ)
+    at = trigger.make_git(clone)(["rev-parse", "HEAD"]) if clone.is_dir() else None
+    if at != sha:
+        return (
+            "the kept clone %s sits at %s, not at %s; run npm run ci:quick -- --commit %s first, which moves it there"
+            % (clone, at[:12] if at else "no commit", sha[:12], sha[:12])
+        )
+    return clone, sha
+
+
+def clone_lock_path(clone: pathlib.Path) -> pathlib.Path:
+    """`<clone>.lock`, the pid lock `ci:quick` takes on the kept clone (quick-clone.ts `acquireLock`)."""
+    return clone.with_name(clone.name + ".lock")
+
+
+def _pid_alive(pid: int) -> bool:
+    """quick-clone.ts `pidAlive`: signal 0 answers; EPERM means a live process of another user. A pid of 0 or below names no process: `kill` would signal this process group (0) or a group or every process (negative), and answer "alive" for a lock no process holds."""
+    if pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+# A kept-clone lock that names no pid (empty, not JSON, no int pid) is a run between its O_EXCL create and its write for at most this long; older, it is a run killed in that window, and stale.
+GARBLED_LOCK_GRACE_S = 60
+
+
+def hold_clone_lock(clone: pathlib.Path, pid: int | None = None) -> pathlib.Path | str:
+    """Take the kept clone's pid lock for a pinned run (agent/plans/PLAN-proof-tree.md D4), in the format and with the takeover rule of quick-clone.ts `acquireLock`: one O_EXCL create writes `{pid, at}`, and a holder whose pid is gone is renamed aside and removed, as is a lock that names no pid (empty or garbled) once it is older than GARBLED_LOCK_GRACE_S (a run killed between the create and the write). Returns the lock path, or why it is held (naming the holder), never waiting: a pinned run that cannot hold the clone would judge a tree `ci:quick` may reset under it. While the lock is held, `ci:quick` on this checkout waits for it (up to its own 90 minute bound)."""
+    path = clone_lock_path(clone)
+    pid = os.getpid() if pid is None else pid
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for _attempt in range(3):
+        try:
+            fd = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+        except FileExistsError:
+            pass
+        else:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                stamp = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+                handle.write(json.dumps({"pid": pid, "at": stamp}))
+            return path
+        try:
+            holder = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            holder = None
+        held_pid = holder.get("pid") if isinstance(holder, dict) else None
+        named = isinstance(held_pid, int) and not isinstance(held_pid, bool)
+        if not named:
+            try:
+                age = time.time() - path.stat().st_mtime
+            except FileNotFoundError:
+                continue
+            except OSError as exc:
+                return "the kept clone lock %s names no pid and cannot be read (%s)" % (path, exc)
+            if age < GARBLED_LOCK_GRACE_S:
+                return (
+                    "the kept clone lock %s names no pid yet (%d s old, under the %d s write window); another run may be writing it, so run again"
+                    % (path, int(age), GARBLED_LOCK_GRACE_S)
+                )
+        if not named or not isinstance(held_pid, int) or not _pid_alive(held_pid):
+            stale = path.with_name("%s.stale-%d" % (path.name, pid))
+            with contextlib.suppress(OSError):
+                path.rename(stale)
+                stale.unlink()
+            continue
+        return (
+            "the kept clone %s is held by pid %s since %s (%s); a pinned run needs it for its whole run, so wait for that run to end"
+            % (
+                clone,
+                held_pid if held_pid is not None else "unknown",
+                holder.get("at", "?") if isinstance(holder, dict) else "?",
+                path,
+            )
+        )
+    return (
+        "the kept clone lock %s changed hands three times while this run took it; run again" % path
+    )
+
+
+def release_clone_lock(path: pathlib.Path, pid: int | None = None) -> None:
+    """Remove the lock only while it still names this process, so a takeover by another run is never undone."""
+    pid = os.getpid() if pid is None else pid
+    try:
+        holder = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    if isinstance(holder, dict) and holder.get("pid") == pid:
+        with contextlib.suppress(OSError):
+            path.unlink()
+
+
+def clone_environ(
+    environ: Mapping[str, str], live: pathlib.Path, clone: pathlib.Path
+) -> dict[str, str]:
+    """`environ` with every path naming the live tree rewritten to the clone and npm's own variables dropped (`cloneEnv`, quick-clone.ts), so no call quietly reads the live checkout."""
+    out: dict[str, str] = {}
+    named = re.compile(re.escape(str(live)) + r"(?=$|[/:])")
+    for key, value in environ.items():
+        if key.startswith("npm_") or key == "INIT_CWD":
+            continue
+        out[key] = named.sub(str(clone), value)
+    out["PWD"] = str(clone)
+    return out
+
+
 def main(
     argv: Sequence[str],
     *,
+    pin_fn: Callable[
+        [pathlib.Path, str, Mapping[str, str]], tuple[pathlib.Path, str] | str
+    ] = resolve_pin,
     root: pathlib.Path | None = None,
     host: Host | None = None,
     account: Account | None = None,
@@ -4646,6 +6240,14 @@ def main(
     u1_fn: Callable[[VmCheck], None] = upgrade_converge.run,
     extra_fns: Mapping[str, Callable[[VmCheck], None]] | None = None,
     receipt_fn: Callable[[pathlib.Path, str], tuple[bool, str]] = backup_receipt_admits,
+    a1_leg_fn: Callable[
+        [pathlib.Path, str, Mapping[str, str]], Mapping[str, receipt_mod.GateCover]
+    ] = receipt_mod.a1_leg,
+    renet_leg_key_fn: Callable[
+        [pathlib.Path, str], Mapping[str, str] | None
+    ] = receipt_mod.renet_leg_key,
+    vm_legs_fn: Callable[[pathlib.Path], tuple[str, list[str]]] | None = None,
+    land_fn: Callable[[pathlib.Path], str | None] = land_in_progress,
 ) -> int:
     refusal = lease_refusal(root or paths.repo_root(), argv)
     if refusal is not None:
@@ -4656,10 +6258,107 @@ def main(
         return selftest(out)
     if opts.dry_run:
         return dry_run(root or paths.repo_root(), opts, out)
+    live = root or paths.repo_root()
+    refusal = land_refusal(live, opts, land_fn)
+    if refusal is not None:
+        log.error(refusal)
+        return EXIT_LAND_RUNNING
+    # The setting is the main checkout's, also for a pinned run: the operator's current choice, not the one at the pinned commit.
+    vm_legs, problems = (vm_legs_fn or vm_legs_mode)(live)
+    for problem in problems:
+        log.warn("%s: %s" % (NAME, problem))
+    run_root = live
+    publish_root: pathlib.Path | None = None
+    clone_lock: pathlib.Path | None = None
+    if opts.commit:
+        env_now = os.environ if environ is None else environ
+        pin = pin_fn(live, opts.commit, env_now)
+        if isinstance(pin, str):
+            log.error("%s: REFUSED: %s" % (NAME, pin))
+            return EXIT_FAILED
+        # A pinned run holds the kept clone's lock for its whole run (agent/plans/PLAN-proof-tree.md D4), so `ci:quick` cannot reset the clone under it, and a second pinned run is refused naming the holder. The pin is read again under the lock: the clone may have moved between the first read and the take.
+        held = hold_clone_lock(pin[0])
+        if isinstance(held, str):
+            log.error("%s: REFUSED: %s" % (NAME, held))
+            return EXIT_FAILED
+        clone_lock = held
+        again = pin_fn(live, opts.commit, env_now)
+        if again != pin:
+            release_clone_lock(clone_lock)
+            log.error(
+                "%s: REFUSED: the kept clone moved while this run took its lock (%s)"
+                % (NAME, again if isinstance(again, str) else again[1][:12])
+            )
+            return EXIT_FAILED
+        run_root, _sha = pin
+        publish_root = live
+        environ = clone_environ(env_now, live, run_root)
+    try:
+        return _main_run(
+            opts,
+            live,
+            run_root,
+            publish_root,
+            _sha if opts.commit else "",
+            host=host,
+            account=account,
+            lock=lock,
+            out=out,
+            environ=environ,
+            inputs_fn=inputs_fn,
+            account_modified_fn=account_modified_fn,
+            account_digest_fn=account_digest_fn,
+            dirty_fn=dirty_fn,
+            renet_modified_fn=renet_modified_fn,
+            u1_fn=u1_fn,
+            extra_fns=extra_fns,
+            receipt_fn=receipt_fn,
+            a1_leg_fn=a1_leg_fn,
+            renet_leg_key_fn=renet_leg_key_fn,
+            vm_legs=vm_legs,
+        )
+    finally:
+        if clone_lock is not None:
+            release_clone_lock(clone_lock)
+
+
+def _main_run(
+    opts: Options,
+    live: pathlib.Path,
+    run_root: pathlib.Path,
+    publish_root: pathlib.Path | None,
+    _sha: str,
+    *,
+    host: Host | None,
+    account: Account | None,
+    lock: Lock | None,
+    out: Any,
+    environ: Mapping[str, str] | None,
+    inputs_fn: Callable[[pathlib.Path], str | None],
+    account_modified_fn: Callable[[pathlib.Path], bool | None],
+    account_digest_fn: Callable[[pathlib.Path], str | None],
+    dirty_fn: Callable[[pathlib.Path, Collection[str]], bool | None],
+    renet_modified_fn: Callable[[pathlib.Path], bool | None],
+    u1_fn: Callable[[VmCheck], None],
+    extra_fns: Mapping[str, Callable[[VmCheck], None]] | None,
+    receipt_fn: Callable[[pathlib.Path, str], tuple[bool, str]],
+    a1_leg_fn: Callable[
+        [pathlib.Path, str, Mapping[str, str]], Mapping[str, receipt_mod.GateCover]
+    ],
+    renet_leg_key_fn: Callable[[pathlib.Path, str], Mapping[str, str] | None],
+    vm_legs: str = receipt_mod.VM_LEGS_LOCAL,
+) -> int:
+    """`main` after the pin and the clone lock: the drill, the run and its teardown."""
     drill = lib.Drill("vmcheck", keep_work=opts.keep_work, stdout=out)
+    if opts.commit:
+        # The gateway record (`.account-state`), `run.sh account dev` and the gateway's environment are the clone's own; the main checkout's gateway is never read or restarted.
+        drill.root = run_root
+        drill.commit = _sha
+        drill._original_env = clone_environ(drill._original_env, live, run_root)
     drill.init()
     check = VmCheck(
-        root=root or paths.repo_root(),
+        root=run_root,
+        publish_root=publish_root,
         opts=opts,
         host=host or Host(),
         account=account or DrillAccount(drill),
@@ -4675,6 +6374,9 @@ def main(
         u1_fn=u1_fn,
         extra_fns=extra_fns,
         receipt_fn=receipt_fn,
+        a1_leg_fn=a1_leg_fn,
+        renet_leg_key_fn=renet_leg_key_fn,
+        vm_legs=vm_legs,
     )
     try:
         return check.run()
@@ -4682,5 +6384,42 @@ def main(
         drill.teardown()
 
 
+# The cores a run holds on the machine-wide pool (`core_lease`) while its battery and drills run. The suites, forks and drills of one run keep several cores busy for tens of minutes, and a run that took none was one of the uncounted loads behind load 134 on 24 cores of 2026-11-24 while `core_lease.py status` showed 24 of 24 tokens free (host_slots, PR-TASK 79b7e92e). Four is a quarter of the pool the tests use and a sixth of a 24-core host: enough that a second lease client sees the run, little enough that a writer wave still fits beside it.
+CORE_SLOTS = 4
+# How long a run waits for its tokens. Past it the run goes ahead and says so, since a long ci:quick holding the pool must not stall a verdict that needs a fleet this run already waited for under `--wait`.
+CORE_SLOT_WAIT_S = 900.0
+
+
+def leased_main(argv: Sequence[str], **kwargs: Any) -> int:
+    """`main`, run holding `CORE_SLOTS` tokens of the machine-wide core pool. A read-only invocation (`LEASE_SAFE_FLAGS`) takes none, and a run already under a held lease (`CI_CORE_LEASE_HELD=1`) takes nothing and waits for nothing, as `host_slots.host_slot` defines."""
+    if LEASE_SAFE_FLAGS.intersection(argv):
+        return main(argv, **kwargs)
+    environ = kwargs.get("environ")
+    env = os.environ if environ is None else environ
+    stack = contextlib.ExitStack()
+    slot = None
+    try:
+        slot = stack.enter_context(
+            host_slots.host_slot(
+                CORE_SLOTS, label="vm:check", timeout=CORE_SLOT_WAIT_S, environ=env
+            )
+        )
+    except TimeoutError as exc:
+        log.warn("%s: %s; going ahead without the tokens" % (NAME, exc))
+    grant = slot.env if slot is not None else {}
+    with stack:
+        # The suites and drills this run starts inherit the grant, so a pytest wrapper under them does not lease the pool a second time.
+        before = dict(os.environ)
+        os.environ.update(grant)
+        try:
+            return main(argv, **kwargs)
+        finally:
+            for key in grant:
+                if key in before:
+                    os.environ[key] = before[key]
+                else:
+                    os.environ.pop(key, None)
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(leased_main(sys.argv[1:]))

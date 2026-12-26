@@ -60,6 +60,11 @@
       "status": 410,
       "rationale": "Deleted blog post. No live successor exists."
     },
+    "/blog/i-benchmarked-btrfs-fragmentation": {
+      "to": "/blog/fragmentation-score-and-read-speed",
+      "status": 301,
+      "rationale": "The post moved to an address that says what the reader learns (2026-12-25)."
+    },
     "/blog/infrastructure-for-agentic-ai": {
       "to": null,
       "status": 410,
@@ -156,9 +161,9 @@
       "rationale": "Self-map: adds /en/ prefix when accessed without a language. Lives at /[lang]/changelog."
     },
     "/checkout/success": {
-      "to": "/checkout/success",
-      "status": 301,
-      "rationale": "Page lives at packages/www/src/pages/[lang]/checkout/success.astro; root URL needs lang-prefix redirect."
+      "to": null,
+      "status": 410,
+      "rationale": "The page fired a purchase event that never ran: Stripe returns to the account portal subscription page, and nothing linked here. The page was deleted."
     },
     "/contact": {
       "to": "/contact",
@@ -560,6 +565,11 @@
       "status": 301,
       "rationale": "Self-map: adds /en/ prefix when accessed without a language. Lives at /[lang]/docs/rdc-cheat-sheet."
     },
+    "/docs/rdc-vs-renet": {
+      "to": "/docs/cli-and-server-agent",
+      "status": 301,
+      "rationale": "The page about the CLI and the server agent moved to an address without an internal name (2026-12-25)."
+    },
     "/docs/referencia-cli": {
       "to": null,
       "status": 410,
@@ -920,7 +930,6 @@
   "allowed_non_manifest_targets": [
     "/account",
     "/account/partner/",
-    "/checkout/success",
     "/downloads",
     "/install",
     "/contact",

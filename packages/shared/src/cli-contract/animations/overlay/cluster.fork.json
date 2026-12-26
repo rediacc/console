@@ -1,0 +1,108 @@
+{
+  "command": "cluster fork",
+  "family": "cow-clone",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "group-snapshot",
+      "titleKey": "console.animations.cmd.cluster-fork.steps.group-snapshot.title",
+      "detailKey": "console.animations.cmd.cluster-fork.steps.group-snapshot.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "clone-datastores",
+      "titleKey": "console.animations.cmd.cluster-fork.steps.clone-datastores.title",
+      "detailKey": "console.animations.cmd.cluster-fork.steps.clone-datastores.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "attach-clones",
+      "titleKey": "console.animations.cmd.cluster-fork.steps.attach-clones.title",
+      "detailKey": "console.animations.cmd.cluster-fork.steps.attach-clones.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "rewrite-identity",
+      "titleKey": "console.animations.cmd.cluster-fork.steps.rewrite-identity.title",
+      "detailKey": "console.animations.cmd.cluster-fork.steps.rewrite-identity.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "rejoin-agents",
+      "titleKey": "console.animations.cmd.cluster-fork.steps.rejoin-agents.title",
+      "detailKey": "console.animations.cmd.cluster-fork.steps.rejoin-agents.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "health-gate",
+      "titleKey": "console.animations.cmd.cluster-fork.steps.health-gate.title",
+      "detailKey": "console.animations.cmd.cluster-fork.steps.health-gate.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "cluster": {
+      "from": "args",
+      "path": "cluster",
+      "required": true
+    },
+    "tag": {
+      "from": "args",
+      "path": "tag",
+      "required": true
+    },
+    "destCluster": {
+      "from": "args",
+      "path": "to",
+      "required": true
+    },
+    "writes": {
+      "from": "args",
+      "path": "writes"
+    },
+    "datastores": {
+      "from": "output",
+      "path": "datastore_list[].name"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.cluster-fork.end.succeeded",
+      "next": "cluster status {to}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.cluster-fork.end.failed",
+      "leftBehind": "backend-check",
+      "cleanup": "cluster rehearse {cluster} --on {to}"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events: the verb is a client-side chain of renet jobs, and no renet cluster function (kube.go, ceph.go, datastore.go) uses the StepTimer.",
+    "Six sequential client dispatches (datastore_snapshot_create, datastore_fork, datastore_attach, kube_identity_rewrite, kube_join, kube_health); the CLI sees only success or failure of each.",
+    "A mid-chain failure leaves a partial fork (clones, attached mounts) with no cleanup command or structured left-behind report.",
+    "No error_code in the failure; the CLI throws a plain Error naming the failed function and machine (cluster-job.ts:103).",
+    "overlay step ids are the CLI's own phases (planStep tickets and client-side chain legs), which are not wire step events, so emits is empty and run_planned falls back to these ids"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/cluster/cluster-fork.ts:146",
+      "packages/cli/src/services/cluster/cluster-fork.ts:195",
+      "packages/cli/src/services/cluster/cluster-fork.ts:207",
+      "packages/cli/src/services/cluster/cluster-fork.ts:227",
+      "packages/cli/src/services/cluster/cluster-fork.ts:246",
+      "packages/cli/src/services/cluster/cluster-fork.ts:275",
+      "packages/cli/src/services/cluster/cluster-fork.ts:292",
+      "packages/cli/src/services/cluster/cluster-fork.ts:295"
+    ]
+  }
+}

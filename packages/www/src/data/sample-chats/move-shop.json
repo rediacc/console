@@ -1,0 +1,89 @@
+{
+  "id": "move-shop",
+  "title": "Move shop to {targetCity}",
+  "family": "transfer",
+  "fixture": "migrate",
+  "hero": false,
+  "source": "Live migration timings: packages/www/public/assets/tutorials/tutorial-live-migration.cast (2 GB repo, 20.5 s downtime). repo migrate changes a live repo, so it waits for the passkey (operator decision 2026-12-14 a; PLAN-sma-chat-loop CL13), as in move-a-repo. The home Migrate tab tells this chat.",
+  "intent": {
+    "worry": "I have to move the shop. It can't be down for long.",
+    "result": "shop runs in {targetCity} after one passkey and 20.5 s of downtime."
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "Move shop to {targetCity} with as little downtime as possible"
+    },
+    {
+      "role": "assistant",
+      "text": "Moving shop to {targetCity} changes the live repo, so it waits for your passkey.",
+      "steps": [
+        {
+          "textChars": 80
+        },
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "repo_migrate",
+              "input": {
+                "ref": "shop@{source}",
+                "to": "{target}"
+              },
+              "outcome": "held",
+              "reason": "Waiting for your passkey"
+            }
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "pathKey": "repo migrate",
+          "params": {
+            "to": "{target}"
+          },
+          "positionals": {
+            "ref": "shop@{source}"
+          },
+          "commandLine": "rdc repo migrate shop@{source} --to {target}",
+          "label": "Move shop to {targetCity}"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "text": "shop now runs in {targetCity}, after 20.5 s of downtime for the final sync.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-move-02",
+          "pathKey": "repo migrate",
+          "commandLine": "rdc repo migrate shop@{source} --to {target}",
+          "ok": true,
+          "summary": "migrated shop@{source} -> {target} (2 GiB) final delta 23.1 MB in 4.2 s, downtime 20.5 s"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "repo_migrate",
+              "input": {
+                "ref": "shop@{source}",
+                "to": "{target}"
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-move-02",
+              "output": "migrated shop@{source} -> {target} (2 GiB) final delta 23.1 MB in 4.2 s, downtime 20.5 s"
+            }
+          ]
+        },
+        {
+          "textChars": 75
+        }
+      ]
+    }
+  ]
+}

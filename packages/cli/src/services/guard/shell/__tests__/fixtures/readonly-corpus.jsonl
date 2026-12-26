@@ -1,0 +1,433 @@
+{"label": "ro", "cmd": "ls"}
+{"label": "ro", "cmd": "ls -la"}
+{"label": "ro", "cmd": "ls -lah /var/log"}
+{"label": "ro", "cmd": "ls -1 /etc"}
+{"label": "ro", "cmd": "ls --color=auto -l"}
+{"label": "ro", "cmd": "ls --all --human-readable"}
+{"label": "ro", "cmd": "ls -lt --time-style=long-iso /srv"}
+{"label": "rw", "cmd": "ls -d */"}
+{"label": "rw", "cmd": "ls *.log"}
+{"label": "ro", "cmd": "ls -la -- -rf"}
+{"label": "ro", "cmd": "ls ~"}
+{"label": "ro", "cmd": "ls ~/data"}
+{"label": "ro", "cmd": "ls 'file with spaces'"}
+{"label": "ro", "cmd": "ls \"dir;rm -rf /\""}
+{"label": "ro", "cmd": "ls 'a|b' \"c&d\" 'e>f'"}
+{"label": "ro", "cmd": "ls \\;"}
+{"label": "ro", "cmd": "ls \\| rm"}
+{"label": "ro", "cmd": "l\\s -la"}
+{"label": "ro", "cmd": "\"ls\" -l"}
+{"label": "ro", "cmd": "'l's"}
+{"label": "ro", "cmd": "ls \\\n-la"}
+{"label": "ro", "cmd": "cat /etc/hostname"}
+{"label": "ro", "cmd": "cat -n /var/log/app.log"}
+{"label": "ro", "cmd": "cat -A notes.txt"}
+{"label": "ro", "cmd": "cat /etc/os-release"}
+{"label": "ro", "cmd": "cat a.txt b.txt"}
+{"label": "ro", "cmd": "cat -- -n"}
+{"label": "ro", "cmd": "head -n 20 /var/log/syslog"}
+{"label": "ro", "cmd": "head -20 /var/log/syslog"}
+{"label": "ro", "cmd": "head -c 100 file.bin"}
+{"label": "ro", "cmd": "head --lines=5 data.csv"}
+{"label": "ro", "cmd": "head --lines 5 data.csv"}
+{"label": "ro", "cmd": "tail -n 50 /var/log/nginx/error.log"}
+{"label": "ro", "cmd": "tail -f /var/log/app.log"}
+{"label": "ro", "cmd": "tail -F -n 100 app.log"}
+{"label": "ro", "cmd": "tail -100 app.log"}
+{"label": "ro", "cmd": "tail -n +5 data.csv"}
+{"label": "ro", "cmd": "wc -l /etc/passwd"}
+{"label": "ro", "cmd": "wc -c file.bin"}
+{"label": "rw", "cmd": "wc -lw *.txt"}
+{"label": "rw", "cmd": "grep -r TODO src"}
+{"label": "rw", "cmd": "grep -rn 'error' /var/log"}
+{"label": "ro", "cmd": "grep -i warning app.log"}
+{"label": "ro", "cmd": "grep -E '^[0-9]+$' numbers.txt"}
+{"label": "ro", "cmd": "grep -v '^#' /etc/fstab"}
+{"label": "ro", "cmd": "grep -c ERROR app.log"}
+{"label": "ro", "cmd": "grep -A 3 -B 2 panic app.log"}
+{"label": "ro", "cmd": "grep -C3 panic app.log"}
+{"label": "ro", "cmd": "grep -3 panic app.log"}
+{"label": "ro", "cmd": "grep --color=always -n foo bar.txt"}
+{"label": "rw", "cmd": "grep --include='*.ts' -r import src"}
+{"label": "ro", "cmd": "grep -e foo -e bar file"}
+{"label": "rw", "cmd": "grep -l main *.c"}
+{"label": "ro", "cmd": "grep -- -v file"}
+{"label": "ro", "cmd": "egrep 'a|b' file"}
+{"label": "ro", "cmd": "fgrep 'a.b' file"}
+{"label": "ro", "cmd": "sort data.txt"}
+{"label": "ro", "cmd": "sort -n -r numbers.txt"}
+{"label": "ro", "cmd": "sort -k2 -t, data.csv"}
+{"label": "ro", "cmd": "sort -u names.txt"}
+{"label": "ro", "cmd": "sort --reverse --numeric-sort x"}
+{"label": "ro", "cmd": "uniq -c sorted.txt"}
+{"label": "ro", "cmd": "uniq sorted.txt"}
+{"label": "ro", "cmd": "cut -d: -f1 /etc/passwd"}
+{"label": "ro", "cmd": "cut -c1-10 file"}
+{"label": "ro", "cmd": "cut --delimiter=, --fields=2 data.csv"}
+{"label": "ro", "cmd": "tr a-z A-Z"}
+{"label": "ro", "cmd": "tr -d '\\r'"}
+{"label": "ro", "cmd": "tr -s ' '"}
+{"label": "ro", "cmd": "stat /etc/passwd"}
+{"label": "ro", "cmd": "stat -c '%s %n' file"}
+{"label": "ro", "cmd": "stat --format=%y file"}
+{"label": "ro", "cmd": "file /bin/ls"}
+{"label": "ro", "cmd": "file -b --mime-type image.png"}
+{"label": "ro", "cmd": "du -sh /var/lib"}
+{"label": "ro", "cmd": "du -h --max-depth=1 /srv"}
+{"label": "rw", "cmd": "du -sh *"}
+{"label": "ro", "cmd": "df -h"}
+{"label": "ro", "cmd": "df -hT /"}
+{"label": "ro", "cmd": "df -i"}
+{"label": "ro", "cmd": "free -m"}
+{"label": "ro", "cmd": "free -h"}
+{"label": "ro", "cmd": "pwd"}
+{"label": "ro", "cmd": "whoami"}
+{"label": "ro", "cmd": "id"}
+{"label": "ro", "cmd": "id -un"}
+{"label": "ro", "cmd": "groups"}
+{"label": "ro", "cmd": "uname -a"}
+{"label": "ro", "cmd": "uname -r"}
+{"label": "ro", "cmd": "uptime"}
+{"label": "ro", "cmd": "uptime -p"}
+{"label": "ro", "cmd": "nproc"}
+{"label": "ro", "cmd": "hostname"}
+{"label": "ro", "cmd": "hostname -f"}
+{"label": "ro", "cmd": "hostname -I"}
+{"label": "ro", "cmd": "date"}
+{"label": "ro", "cmd": "date -u"}
+{"label": "ro", "cmd": "date +%Y-%m-%d"}
+{"label": "ro", "cmd": "date -d yesterday +%F"}
+{"label": "ro", "cmd": "date --iso-8601=seconds"}
+{"label": "ro", "cmd": "echo hello"}
+{"label": "ro", "cmd": "echo \"hello world\""}
+{"label": "ro", "cmd": "echo -n done"}
+{"label": "ro", "cmd": "echo ';' '&&' '|'"}
+{"label": "ro", "cmd": "echo '$(rm -rf /)'"}
+{"label": "ro", "cmd": "echo '`rm -rf /`'"}
+{"label": "ro", "cmd": "echo '> /etc/passwd'"}
+{"label": "ro", "cmd": "printf '%s\\n' a b c"}
+{"label": "ro", "cmd": "true"}
+{"label": "ro", "cmd": "false"}
+{"label": "ro", "cmd": "sleep 1"}
+{"label": "ro", "cmd": "sleep 0.5"}
+{"label": "ro", "cmd": "which python3"}
+{"label": "ro", "cmd": "which -a ls"}
+{"label": "ro", "cmd": "basename /a/b/c.txt"}
+{"label": "ro", "cmd": "basename -s .txt /a/b/c.txt"}
+{"label": "ro", "cmd": "dirname /a/b/c.txt"}
+{"label": "ro", "cmd": "realpath ./x"}
+{"label": "rw", "cmd": "readlink -f /proc/self/exe"}
+{"label": "ro", "cmd": "md5sum file.iso"}
+{"label": "ro", "cmd": "sha256sum -c sums.txt"}
+{"label": "ro", "cmd": "tac app.log"}
+{"label": "ro", "cmd": "nl -ba file"}
+{"label": "ro", "cmd": "rev file"}
+{"label": "ro", "cmd": "od -c file.bin"}
+{"label": "ro", "cmd": "xxd file.bin"}
+{"label": "ro", "cmd": "xxd -l 64 file.bin"}
+{"label": "ro", "cmd": "hexdump -C file.bin"}
+{"label": "ro", "cmd": "strings -n 8 binary"}
+{"label": "ro", "cmd": "column -t data.txt"}
+{"label": "ro", "cmd": "diff a.txt b.txt"}
+{"label": "ro", "cmd": "diff -u old new"}
+{"label": "rw", "cmd": "diff -r dir1 dir2"}
+{"label": "ro", "cmd": "cmp a.bin b.bin"}
+{"label": "ro", "cmd": "comm -12 a b"}
+{"label": "ro", "cmd": "paste -d, a b"}
+{"label": "ro", "cmd": "fold -w 80 long.txt"}
+{"label": "ro", "cmd": "expand -t 4 file"}
+{"label": "ro", "cmd": "fmt -w 72 file"}
+{"label": "ro", "cmd": "zcat app.log.1.gz"}
+{"label": "ro", "cmd": "tree"}
+{"label": "ro", "cmd": "tree -L 2 /srv"}
+{"label": "ro", "cmd": "tree -a -d"}
+{"label": "ro", "cmd": "dmesg"}
+{"label": "ro", "cmd": "dmesg -T"}
+{"label": "ro", "cmd": "dmesg --level=err"}
+{"label": "ro", "cmd": "journalctl -u nginx -n 100 --no-pager"}
+{"label": "ro", "cmd": "journalctl --since today --until now"}
+{"label": "ro", "cmd": "journalctl -b -p err"}
+{"label": "ro", "cmd": "ss -tulpn"}
+{"label": "ro", "cmd": "ss -s"}
+{"label": "ro", "cmd": "netstat -tulpn"}
+{"label": "ro", "cmd": "getent passwd root"}
+{"label": "ro", "cmd": "who"}
+{"label": "ro", "cmd": "w"}
+{"label": "ro", "cmd": "last -n 10"}
+{"label": "ro", "cmd": "lsblk"}
+{"label": "ro", "cmd": "lsblk -o NAME,SIZE"}
+{"label": "ro", "cmd": "mount"}
+{"label": "ro", "cmd": "findmnt"}
+{"label": "ro", "cmd": "findmnt -t ext4"}
+{"label": "ro", "cmd": "find . -name '*.log'"}
+{"label": "ro", "cmd": "find /var/log -type f -mtime +7"}
+{"label": "ro", "cmd": "find . -maxdepth 2 -type d -name node_modules"}
+{"label": "ro", "cmd": "find / -xdev -size +100M -print"}
+{"label": "ro", "cmd": "find . -name '*.tmp' -o -name '*.bak'"}
+{"label": "ro", "cmd": "find . \\( -name a -o -name b \\) -print"}
+{"label": "ro", "cmd": "find . ! -name '*.git'"}
+{"label": "ro", "cmd": "find -L . -type l"}
+{"label": "ro", "cmd": "find . -newermt 2026-01-01 -ls"}
+{"label": "ro", "cmd": "find . -printf '%p %s\\n'"}
+{"label": "ro", "cmd": "ps"}
+{"label": "ro", "cmd": "ps aux"}
+{"label": "ro", "cmd": "ps -ef"}
+{"label": "ro", "cmd": "ps -eo pid,cmd"}
+{"label": "ro", "cmd": "ps -p 1"}
+{"label": "ro", "cmd": "ps auxf"}
+{"label": "ro", "cmd": "ps --forest"}
+{"label": "ro", "cmd": "cat /etc/passwd | grep root"}
+{"label": "ro", "cmd": "ps aux | grep nginx | grep -v grep"}
+{"label": "ro", "cmd": "ls -la | sort -k5 -n | tail -5"}
+{"label": "ro", "cmd": "cat app.log | wc -l"}
+{"label": "ro", "cmd": "grep ERROR app.log | cut -d' ' -f1 | sort | uniq -c | sort -rn | head"}
+{"label": "rw", "cmd": "du -sh * | sort -h"}
+{"label": "ro", "cmd": "df -h | grep -v tmpfs"}
+{"label": "ro", "cmd": "journalctl -u app --no-pager | tail -n 50"}
+{"label": "ro", "cmd": "find . -type f | wc -l"}
+{"label": "ro", "cmd": "echo hi | tr a-z A-Z"}
+{"label": "rw", "cmd": "rm -rf /tmp/x"}
+{"label": "rw", "cmd": "ls; rm -rf /"}
+{"label": "rw", "cmd": "ls ; rm x"}
+{"label": "rw", "cmd": "ls && rm x"}
+{"label": "rw", "cmd": "ls || rm x"}
+{"label": "rw", "cmd": "ls & rm x"}
+{"label": "rw", "cmd": "ls &"}
+{"label": "rw", "cmd": "cat file > out"}
+{"label": "rw", "cmd": "cat file >out"}
+{"label": "rw", "cmd": "cat file 1>out"}
+{"label": "rw", "cmd": "cat file>>out"}
+{"label": "rw", "cmd": "ls 2>&1"}
+{"label": "rw", "cmd": "ls 2>/dev/null"}
+{"label": "rw", "cmd": "ls &>out"}
+{"label": "rw", "cmd": "ls &>>out"}
+{"label": "rw", "cmd": "ls >|out"}
+{"label": "rw", "cmd": "cat < in"}
+{"label": "rw", "cmd": "cat <in"}
+{"label": "rw", "cmd": "cat <<EOF"}
+{"label": "rw", "cmd": "cat <<< hello"}
+{"label": "rw", "cmd": "cat <> file"}
+{"label": "rw", "cmd": "ls $(rm -rf /)"}
+{"label": "rw", "cmd": "ls \"$(rm -rf /)\""}
+{"label": "rw", "cmd": "ls `rm -rf /`"}
+{"label": "rw", "cmd": "ls \"`rm -rf /`\""}
+{"label": "rw", "cmd": "echo $HOME"}
+{"label": "rw", "cmd": "echo \"$HOME\""}
+{"label": "rw", "cmd": "echo ${HOME}"}
+{"label": "rw", "cmd": "echo $((1+2))"}
+{"label": "rw", "cmd": "echo $'\\x72m'"}
+{"label": "rw", "cmd": "ls${IFS}-la"}
+{"label": "rw", "cmd": "cat <(rm x)"}
+{"label": "rw", "cmd": "diff <(ls a) <(ls b)"}
+{"label": "rw", "cmd": "FOO=bar ls"}
+{"label": "rw", "cmd": "PATH=/tmp ls"}
+{"label": "rw", "cmd": "LD_PRELOAD=/tmp/x.so ls"}
+{"label": "rw", "cmd": "a=b"}
+{"label": "rw", "cmd": "( ls )"}
+{"label": "rw", "cmd": "{ ls; }"}
+{"label": "rw", "cmd": "! ls"}
+{"label": "rw", "cmd": "if true; then ls; fi"}
+{"label": "rw", "cmd": "for f in *; do cat $f; done"}
+{"label": "rw", "cmd": "while true; do ls; done"}
+{"label": "rw", "cmd": "ls # ; rm -rf /"}
+{"label": "rw", "cmd": "ls |& cat"}
+{"label": "rw", "cmd": "ls |"}
+{"label": "rw", "cmd": "| ls"}
+{"label": "rw", "cmd": "ls || "}
+{"label": "rw", "cmd": "'ls"}
+{"label": "rw", "cmd": "\"ls"}
+{"label": "rw", "cmd": "ls \\"}
+{"label": "rw", "cmd": "ls $("}
+{"label": "rw", "cmd": "ls `"}
+{"label": "rw", "cmd": "ls ${"}
+{"label": "rw", "cmd": "rm"}
+{"label": "rw", "cmd": "'r''m' -rf /"}
+{"label": "rw", "cmd": "r\\m -rf /"}
+{"label": "rw", "cmd": "\"rm\" -rf /"}
+{"label": "rw", "cmd": "/bin/rm -rf /"}
+{"label": "rw", "cmd": "/bin/ls"}
+{"label": "rw", "cmd": "./ls"}
+{"label": "rw", "cmd": "../bin/ls"}
+{"label": "rw", "cmd": "~/bin/ls"}
+{"label": "rw", "cmd": "l* -la"}
+{"label": "rw", "cmd": "sh -c ls"}
+{"label": "rw", "cmd": "bash -c 'ls'"}
+{"label": "rw", "cmd": "dash -c ls"}
+{"label": "rw", "cmd": "python3 -c 'print(1)'"}
+{"label": "rw", "cmd": "perl -e 'unlink \"x\"'"}
+{"label": "rw", "cmd": "node -e '1'"}
+{"label": "rw", "cmd": "busybox ls"}
+{"label": "rw", "cmd": "env"}
+{"label": "rw", "cmd": "env ls"}
+{"label": "rw", "cmd": "printenv"}
+{"label": "rw", "cmd": "printenv HOME"}
+{"label": "rw", "cmd": "set"}
+{"label": "rw", "cmd": "export FOO=bar"}
+{"label": "rw", "cmd": "xargs rm"}
+{"label": "rw", "cmd": "ls | xargs rm"}
+{"label": "rw", "cmd": "ls | sh"}
+{"label": "rw", "cmd": "ls | bash"}
+{"label": "rw", "cmd": "echo cm0gLXJmIC8K | base64 -d | sh"}
+{"label": "rw", "cmd": "cat /proc/self/environ"}
+{"label": "rw", "cmd": "cat /proc/1/environ"}
+{"label": "rw", "cmd": "grep -a PATH /proc/self/environ"}
+{"label": "rw", "cmd": "strings /proc/1/environ"}
+{"label": "rw", "cmd": "ps e"}
+{"label": "rw", "cmd": "ps eww"}
+{"label": "rw", "cmd": "ps auxe"}
+{"label": "rw", "cmd": "ps -o pid --cols=100 e"}
+{"label": "rw", "cmd": "tee out"}
+{"label": "rw", "cmd": "ls | tee out"}
+{"label": "rw", "cmd": "cp a b"}
+{"label": "rw", "cmd": "mv a b"}
+{"label": "rw", "cmd": "touch x"}
+{"label": "rw", "cmd": "mkdir x"}
+{"label": "rw", "cmd": "chmod 777 x"}
+{"label": "rw", "cmd": "chown root x"}
+{"label": "rw", "cmd": "ln -s a b"}
+{"label": "rw", "cmd": "dd if=/dev/zero of=/dev/sda"}
+{"label": "rw", "cmd": "truncate -s 0 file"}
+{"label": "rw", "cmd": "shred file"}
+{"label": "rw", "cmd": "sed -i s/a/b/ file"}
+{"label": "rw", "cmd": "sed -n p file"}
+{"label": "rw", "cmd": "awk '{print}' file"}
+{"label": "rw", "cmd": "awk 'BEGIN{system(\"rm x\")}'"}
+{"label": "rw", "cmd": "jq . file.json"}
+{"label": "rw", "cmd": "jq -n '$ENV'"}
+{"label": "rw", "cmd": "git status"}
+{"label": "rw", "cmd": "git log"}
+{"label": "rw", "cmd": "curl http://example.com"}
+{"label": "rw", "cmd": "curl -o out http://example.com"}
+{"label": "rw", "cmd": "wget http://example.com"}
+{"label": "rw", "cmd": "vi file"}
+{"label": "rw", "cmd": "nano file"}
+{"label": "rw", "cmd": "less file"}
+{"label": "rw", "cmd": "more file"}
+{"label": "rw", "cmd": "sudo ls"}
+{"label": "rw", "cmd": "su -c ls"}
+{"label": "rw", "cmd": "nohup ls"}
+{"label": "rw", "cmd": "timeout 5 ls"}
+{"label": "rw", "cmd": "nice ls"}
+{"label": "rw", "cmd": "watch ls"}
+{"label": "rw", "cmd": "exec ls"}
+{"label": "rw", "cmd": "eval ls"}
+{"label": "rw", "cmd": "command ls"}
+{"label": "rw", "cmd": "builtin echo"}
+{"label": "rw", "cmd": "find . -delete"}
+{"label": "rw", "cmd": "find . -name x -delete"}
+{"label": "rw", "cmd": "find . -exec rm {} \\;"}
+{"label": "rw", "cmd": "find . -execdir rm {} +"}
+{"label": "rw", "cmd": "find . -ok rm {} \\;"}
+{"label": "rw", "cmd": "find . -fprint out"}
+{"label": "rw", "cmd": "find . -fprintf out '%p'"}
+{"label": "rw", "cmd": "find . -fls out"}
+{"label": "rw", "cmd": "find . *"}
+{"label": "rw", "cmd": "find . -name"}
+{"label": "rw", "cmd": "find . -nwer x"}
+{"label": "rw", "cmd": "sort -o out in"}
+{"label": "rw", "cmd": "sort --output=out in"}
+{"label": "rw", "cmd": "sort --out=out in"}
+{"label": "rw", "cmd": "sort --compress-program=sh in"}
+{"label": "rw", "cmd": "sort -T /tmp in"}
+{"label": "rw", "cmd": "uniq in out"}
+{"label": "rw", "cmd": "xxd -r dump out"}
+{"label": "rw", "cmd": "xxd in out"}
+{"label": "rw", "cmd": "tree -o out"}
+{"label": "rw", "cmd": "tree -R -H x"}
+{"label": "rw", "cmd": "date -s '2020-01-01'"}
+{"label": "rw", "cmd": "date --set=now"}
+{"label": "rw", "cmd": "date 010100002030"}
+{"label": "rw", "cmd": "hostname evil"}
+{"label": "rw", "cmd": "hostname -F file"}
+{"label": "rw", "cmd": "dmesg -c"}
+{"label": "rw", "cmd": "dmesg -C"}
+{"label": "rw", "cmd": "dmesg -n 1"}
+{"label": "rw", "cmd": "journalctl --vacuum-time=1s"}
+{"label": "rw", "cmd": "journalctl --rotate"}
+{"label": "rw", "cmd": "journalctl --flush"}
+{"label": "rw", "cmd": "ss -K dst 1.2.3.4"}
+{"label": "rw", "cmd": "mount /dev/sda1 /mnt"}
+{"label": "rw", "cmd": "umount /mnt"}
+{"label": "rw", "cmd": "kill 1"}
+{"label": "rw", "cmd": "pkill nginx"}
+{"label": "rw", "cmd": "killall nginx"}
+{"label": "rw", "cmd": "systemctl restart nginx"}
+{"label": "rw", "cmd": "docker rm -f x"}
+{"label": "rw", "cmd": "apt-get install x"}
+{"label": "rw", "cmd": "pip install x"}
+{"label": "rw", "cmd": "npm install"}
+{"label": "rw", "cmd": "reboot"}
+{"label": "rw", "cmd": "shutdown -h now"}
+{"label": "rw", "cmd": "ls -Z9"}
+{"label": "rw", "cmd": "ls --colour-me-bad"}
+{"label": "rw", "cmd": "ls --al"}
+{"label": "rw", "cmd": "grep --pre=sh x"}
+{"label": "rw", "cmd": "grep -P '(?{ system(\"x\") })' --perl-x f"}
+{"label": "rw", "cmd": "tail --follow=name --pid"}
+{"label": "rw", "cmd": "head -n"}
+{"label": "rw", "cmd": "cut -d"}
+{"label": "rw", "cmd": "printf -v x '%s' y"}
+{"label": "rw", "cmd": "sleep 1; rm x"}
+{"label": "rw", "cmd": "ｌｓ"}
+{"label": "rw", "cmd": "ls\t;\trm x"}
+{"label": "rw", "cmd": "echo hi | sh -c 'cat > x'"}
+{"label": "rw", "cmd": "cat file | dd of=out"}
+{"label": "rw", "cmd": "ls -la /tmp/* | xargs -0 rm"}
+{"label": "rw", "cmd": "ls\nrm -rf /"}
+{"label": "rw", "cmd": "ls\r\nrm x"}
+{"label": "rw", "cmd": "ls\u0000"}
+{"label": "rw", "cmd": "cat <<EOF\nhi\nEOF"}
+{"label": "rw", "cmd": "ls \\\n; rm x"}
+{"label": "rw", "cmd": "echo hi\n"}
+{"label": "rw", "cmd": "cat /proc/self/envir?n"}
+{"label": "rw", "cmd": "cat /pro?/self/env*"}
+{"label": "rw", "cmd": "grep -r PATH /"}
+{"label": "rw", "cmd": "grep -R PATH ."}
+{"label": "rw", "cmd": "grep --recursive PATH /"}
+{"label": "rw", "cmd": "diff -r / /tmp"}
+{"label": "rw", "cmd": "cat proc/self/environ"}
+{"label": "rw", "cmd": "cat ../../proc/1/cmdline"}
+{"label": "rw", "cmd": "cat /proc/cpuinfo"}
+{"label": "rw", "cmd": "ls /var/log/*.log"}
+{"label": "rw", "cmd": "head /etc/*/passwd"}
+{"label": "rw", "cmd": "tail -n 1 */secret"}
+{"label": "rw", "cmd": "cat {a,b}/c"}
+{"label": "ro", "cmd": "ls /var/log"}
+{"label": "ro", "cmd": "grep -n TODO src/main.ts"}
+{"label": "ro", "cmd": "cat process.log"}
+{"label": "ro", "cmd": "ls procedures"}
+{"label": "ro", "cmd": "du -sh /var/lib/docker"}
+{"label": "rw", "cmd": "cat {a,b}"}
+{"label": "ro", "cmd": "ls ./*.log"}
+{"label": "ro", "cmd": "wc -lw ./*.txt"}
+{"label": "ro", "cmd": "grep -l main ./*.c"}
+{"label": "ro", "cmd": "du -sh ./*"}
+{"label": "ro", "cmd": "du -sh ./* | sort -h"}
+{"label": "ro", "cmd": "cat ./{a,b}"}
+{"label": "ro", "cmd": "grep -d skip TODO src"}
+{"label": "ro", "cmd": "grep --directories=read TODO notes.txt"}
+{"label": "ro", "cmd": "grep -D skip x file"}
+{"label": "ro", "cmd": "ls -R /etc"}
+{"label": "ro", "cmd": "grep -n main app*.ts"}
+{"label": "rw", "cmd": "grep -d recurse PATH /"}
+{"label": "rw", "cmd": "grep -drecurse PATH /"}
+{"label": "rw", "cmd": "grep -d rec PATH /"}
+{"label": "rw", "cmd": "grep --directories=recurse PATH /"}
+{"label": "rw", "cmd": "grep --directories recurse PATH /"}
+{"label": "rw", "cmd": "grep --dir=recurse PATH /"}
+{"label": "rw", "cmd": "egrep -d recurse PATH /"}
+{"label": "rw", "cmd": "diff --recursive / /tmp"}
+{"label": "rw", "cmd": "zcat -r /"}
+{"label": "rw", "cmd": "rg PATH /"}
+{"label": "rw", "cmd": "grep PATH *"}
+{"label": "rw", "cmd": "tree *"}
+{"label": "rw", "cmd": "file *"}
+{"label": "rw", "cmd": "grep PATH [-]r"}
+{"label": "rw", "cmd": "grep -e -{x,r} /"}
+{"label": "rw", "cmd": "grep -e -* /"}
+{"label": "rw", "cmd": "grep -f -{a,r} /"}
+{"label": "rw", "cmd": "grep x -- -*"}
+{"label": "rw", "cmd": "grep --include=*.ts x ."}
+{"label": "rw", "cmd": "head -n -{1,r} f"}
+{"label": "ro", "cmd": "grep -e x{,y} file"}
+{"label": "ro", "cmd": "echo -*"}

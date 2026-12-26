@@ -1,0 +1,75 @@
+Zasady zwrotu płatności
+Data wejścia w życie: 28 stycznia 2027
+
+1. Informacje ogólne
+
+Niniejsze Zasady zwrotu płatności określają warunki zwrotów płatności związanych z subskrypcjami platformy Rediacc i usługami profesjonalnymi. Chcemy, aby byli Państwo zadowoleni z naszych usług, a wnioski o zwrot rozpatrujemy uczciwie i przejrzyście. Niniejsze Zasady nie ograniczają żadnego prawa, które przyznają Państwu przepisy.
+
+Jeżeli kupili Państwo przez resellera, o zwrot ceny prosimy zwrócić się do resellera, ponieważ to jemu Państwo zapłacili. Państwa prawa wobec nas wynikające z przepisów pozostają w mocy.
+
+2. Subskrypcje Platformy
+
+Rediacc oferuje kilka poziomów subskrypcji naszej platformy do automatyzacji infrastruktury. Do płatnych subskrypcji stosują się następujące warunki:
+
+2.1 Poziom bezpłatny
+
+Plan Free jest bezpłatny i nie wymaga podania danych płatniczych, więc nie ma w nim zwrotów. Jest to plan, do którego Państwa konto wraca po zakończeniu płatnej subskrypcji.
+
+2.2 Poziomy płatne
+
+Płatne subskrypcje (Professional i Business) są fakturowane z góry, miesięcznie lub rocznie. Ceny pokazuje nasza strona z cennikiem <https://www.rediacc.com/pl/pricing>. Plany Enterprise ustala się osobno, przez autoryzowanego partnera lub bezpośrednio z Rediacc. Ponieważ usługi te są dostarczane cyfrowo, a zasoby są przydzielane z chwilą rozpoczęcia płatnej subskrypcji, subskrypcje co do zasady nie podlegają zwrotowi. Nie ogranicza to zwrotu, który przysługuje Państwu na mocy prawa Państwa kraju, na przykład z powodu wady.
+
+Stosuje się jednak następujące zasady:
+
+- Fakturowanie z góry: plany Professional i Business są fakturowane z góry, miesięcznie lub rocznie. Plan Free nie wymaga płatności, więc zespół może wypróbować produkt przed zakupem.
+- Awaria usługi: jeżeli na platformie wystąpi dłuższy przestój (ponad 48 kolejnych godzin), którego przyczyną nie są planowane prace konserwacyjne, mogą Państwo wnioskować o uznanie w rozliczeniu za dni awarii. Podobnie jak Rekompensata w Usługach obniża ono kolejne faktury i nie jest wypłacane w pieniądzu. Jeżeli subskrypcja skończy się, zanim zostanie ono w pełni wykorzystane, przedłużamy subskrypcję o liczbę dni, którą pokrywa reszta. Jeżeli ta sama awaria daje Państwu także prawo do Rekompensaty w Usługach na podstawie Umowy o poziomie usług <https://www.rediacc.com/pl/service-level-agreement>, otrzymują Państwo wyższe z tych dwóch uznań, a nie oba.
+- Błędy rozliczeniowe: jeżeli pobrano od Państwa opłatę nieprawidłowo (np. podwójnie lub za niewłaściwy poziom), zwrócimy w całości błędnie pobraną kwotę.
+- Odstąpienie od umowy przez konsumenta: jeżeli są Państwo konsumentem i odstąpią od umowy w terminie czternastu (14) dni, zwrócimy płatność tak, jak stanowi pouczenie o odstąpieniu od umowy zawarte w Regulaminie <https://www.rediacc.com/pl/terms-of-service>.
+- Kredyty Rediacc AI: z reguły nie zwracamy pieniędzy za niewykorzystane kredyty. Zwracamy pieniądze za kredyty, za które Państwo zapłacili i których nie wykorzystali, tylko wtedy, gdy (a) zakończymy świadczenie Rediacc AI, (b) wypowiemy Państwa Subskrypcję Enterprise, a Państwo nie ponoszą winy, (c) Państwo wypowiedzą ją z ważnego powodu, który spowodowaliśmy, (d) kończy się ona dlatego, że nie zgadzają się Państwo na naszą zmianę, w przypadku której Regulamin lub Umowa powierzenia przetwarzania danych pozwalają Państwu ją zakończyć (przeniesienie umowy do innej spółki, nowy Podmiot Podprzetwarzający lub nowy Regulamin), albo (e) wymaga tego prawo. W tych przypadkach zwracamy je bez wniosku. Nigdy nie zwracamy pieniędzy za kredyty, które przyznaliśmy Państwu bez zapłaty. Szczegóły zawiera punkt 7.1 Regulaminu <https://www.rediacc.com/pl/terms-of-service>.
+
+2.3 Subskrypcje roczne
+
+Subskrypcje roczne można wypowiedzieć w każdej chwili. Po wypowiedzeniu zachowują Państwo dostęp do końca bieżącego okresu rozliczeniowego, a następnie konto wraca do planu Free. Za pozostałe miesiące subskrypcji rocznej nie dokonujemy częściowych zwrotów, chyba że prawo do zwrotu daje Państwu Regulamin lub przepisy. Roczna subskrypcja przedsiębiorcy odnawia się po upływie roku, chyba że zostanie wcześniej wypowiedziana albo punkt 7.3 Regulaminu stanowi, że się kończy. Roczna subskrypcja konsumenta kończy się po upływie roku i nie odnawia się sama.
+
+3. Usługi profesjonalne
+
+Usługi profesjonalne oferujemy wyłącznie przedsiębiorcom. Rediacc oferuje usługi profesjonalne, w tym przeglądy architektury, pomoc przy migracji, tworzenie integracji na zamówienie i dedykowaną pomoc techniczną, rozliczane według stawki godzinowej podanej w wycenie lub formularzu zamówienia. Stosują się następujące warunki zwrotów:
+
+- Przed rozpoczęciem prac: pełny zwrot, jeżeli zrezygnują Państwo, zanim wykonano jakiekolwiek prace
+- W trakcie realizacji: obciążymy Państwa tylko za przepracowane godziny. Niewykorzystane godziny opłacone z góry zostaną zwrócone
+- Spory dotyczące jakości: jeżeli nie są Państwo zadowoleni, prosimy szybko nam o tym powiedzieć, abyśmy mogli to naprawić. Państwa prawa wynikające z przepisów pozostają w mocy.
+- Minimalne zobowiązanie: niektóre pakiety usług przewidują minimalne zobowiązanie. Rezygnacja przed upływem minimalnego okresu może wiązać się z opłatą za rezygnację określoną w Państwa umowie o świadczenie usług
+
+4. Jak złożyć wniosek o zwrot
+
+Aby złożyć wniosek o zwrot, prosimy wysłać na adres contact@rediacc.com <mailto:contact@rediacc.com> e-mail z następującymi informacjami:
+
+- Adres e-mail Państwa konta
+- Subskrypcja lub usługa, której dotyczy wniosek o zwrot
+- Powód wniosku o zwrot
+- Odpowiednie numery zamówień lub faktur
+
+Staramy się odpowiadać na wszystkie wnioski o zwrot w ciągu 5 dni roboczych.
+
+5. Realizacja zwrotów
+
+O wniosku o zwrot rozstrzygamy bez zbędnej zwłoki. Zatwierdzony zwrot wypłacamy w terminie czternastu (14) dni od potwierdzenia przez nas zwrotu. Zwrot, który prawo przyznaje konsumentowi po odstąpieniu od umowy, obniżeniu ceny lub zakończeniu umowy, wypłacamy w terminie czternastu (14) dni od dnia, w którym dotrze do nas oświadczenie. Zwrot wypłacamy przelewem bankowym na rachunek, z którego pochodziła płatność, w walucie faktury. Pokrywamy koszty naszego banku. Zwrot, który prawo przyznaje konsumentowi, nie wiąże się dla konsumenta z żadnymi kosztami. Otrzymują Państwo fakturę korygującą. Zgadzają się Państwo, że ta płatność rozlicza zwrot, także wtedy, gdy za Państwa zapłacił ktoś inny. Jeżeli ten rachunek już nie istnieje, wypłacamy na inny rachunek na Państwa nazwisko lub nazwę, po tym jak wykażą nam Państwo, że należy do Państwa. Nie wypłacamy zwrotów innym osobom, chyba że wymaga tego prawo.
+
+To, jak szybko kwota pojawi się potem na Państwa wyciągu, zależy od Państwa banku lub dostawcy płatności.
+
+6. Pozycje niepodlegające zwrotowi
+
+Jeżeli prawo do zwrotu nie wynika z przepisów lub z Regulaminu, nie zwracamy następujących kwot:
+
+- Zafakturowane już okresy rozliczeniowe, które się rozpoczęły, z wyjątkiem przypadków z punktu 2.2
+- Godziny usług profesjonalnych, które zostały już wykonane i odebrane
+- Opłaty wynikające z naruszenia przez Państwa Regulaminu <https://www.rediacc.com/pl/terms-of-service>
+- Niewykorzystane kredyty Rediacc AI, z wyjątkiem przypadków z punktu 2.2
+
+7. Zmiany niniejszych Zasad
+
+Możemy od czasu do czasu aktualizować niniejsze Zasady zwrotu płatności. Zmiany będą publikowane na tej stronie z zaktualizowaną datą wejścia w życie. Do transakcji stosują się zasady obowiązujące w chwili Państwa zakupu.
+
+Pytania?
+
+Jeżeli mają Państwo pytania dotyczące zwrotów lub potrzebują pomocy, prosimy o kontakt pod adresem contact@rediacc.com <mailto:contact@rediacc.com>.

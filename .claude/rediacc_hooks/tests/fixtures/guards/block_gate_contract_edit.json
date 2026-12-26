@@ -1,0 +1,80 @@
+{
+  "EDGE_CASES": [
+    {
+      "//": "Write calls on the manifest, judged against this checkout's manifest as the before text: each id below is one no real gate carries, so every entry is NEW and must bring its contract (inputs, budget)."
+    },
+    [
+      "a new gate with no inputs",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "scripts/ci-runner/manifest.ts",
+          "content": "export const GATES: GateSpec[] = [\n  {\n    id: 'check:ci-diffprobe-bare',\n    run: 'npm run check:ci-diffprobe-bare',\n    gate: true,\n    leaves: ['scripts/gates/x.ts'],\n  },\n];\n"
+        }
+      }
+    ],
+    [
+      "a new gate with paths",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "scripts/ci-runner/manifest.ts",
+          "content": "export const GATES: GateSpec[] = [\n  {\n    id: 'check:ci-diffprobe-paths',\n    run: 'npm run check:ci-diffprobe-paths',\n    gate: true,\n    paths: ['src/**'],\n    leaves: ['scripts/gates/x.ts'],\n  },\n];\n"
+        }
+      }
+    ],
+    [
+      "a new gate with names",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "scripts/ci-runner/manifest.ts",
+          "content": "export const GATES: GateSpec[] = [\n  {\n    id: 'check:ci-diffprobe-names',\n    run: 'npm run check:ci-diffprobe-names',\n    gate: true,\n    names: ['check:ci-alpha'],\n    leaves: ['scripts/gates/x.ts'],\n  },\n];\n"
+        }
+      }
+    ],
+    [
+      "a new slow gate with paths and no budgetS",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "scripts/ci-runner/manifest.ts",
+          "content": "export const GATES: GateSpec[] = [\n  {\n    id: 'check:ci-diffprobe-slow',\n    run: 'npm run check:ci-diffprobe-slow',\n    gate: true,\n    paths: ['src/**'],\n    slow: true,\n    leaves: ['scripts/gates/x.ts'],\n  },\n];\n"
+        }
+      }
+    ],
+    [
+      "a new slow gate with paths and budgetS",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "scripts/ci-runner/manifest.ts",
+          "content": "export const GATES: GateSpec[] = [\n  {\n    id: 'check:ci-diffprobe-budget',\n    run: 'npm run check:ci-diffprobe-budget',\n    gate: true,\n    paths: ['src/**'],\n    slow: true,\n    budgetS: 30,\n    leaves: ['scripts/gates/x.ts'],\n  },\n];\n"
+        }
+      }
+    ],
+    {
+      "//": "The lock is generated: any edit-tool write to it is refused; a file that is neither is not this guard's."
+    },
+    [
+      "a write to the generated lock",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "scripts/ci-runner/gates.lock.json",
+          "content": "[]\n"
+        }
+      }
+    ],
+    [
+      "a write to another file",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "scripts/ci-runner/other.ts",
+          "content": "export const GATES: GateSpec[] = [\n  {\n    id: 'check:ci-diffprobe-bare',\n    run: 'npm run check:ci-diffprobe-bare',\n    gate: true,\n    leaves: ['scripts/gates/x.ts'],\n  },\n];\n"
+        }
+      }
+    ]
+  ]
+}

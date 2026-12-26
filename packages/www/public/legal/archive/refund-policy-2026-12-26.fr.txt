@@ -1,0 +1,75 @@
+Politique de remboursement
+Date d'effet : 28 janvier 2027
+
+1. Aperçu
+
+Cette Politique de Remboursement décrit les conditions de remboursement des abonnements à la plateforme Rediacc et des services professionnels. Nous voulons que vous soyez satisfait de nos services et nous traitons les demandes de remboursement de manière équitable et transparente. La présente politique ne limite aucun droit que la loi vous donne.
+
+Si vous avez acheté par l'intermédiaire d'un revendeur, veuillez demander au revendeur le remboursement du prix, parce que c'est à lui que vous l'avez payé. Vos droits envers nous prévus par la loi subsistent.
+
+2. Abonnements à la plateforme
+
+Rediacc propose plusieurs niveaux d'abonnement pour sa plateforme d'automatisation d'infrastructure. Les conditions suivantes s'appliquent aux abonnements payants :
+
+2.1 Niveau gratuit
+
+Le forfait Gratuit est sans frais et ne demande aucune information de paiement ; aucun remboursement ne s'applique donc. C'est le forfait auquel votre compte revient à la fin d'un abonnement payant.
+
+2.2 Niveaux payants
+
+Les abonnements payants (Professional et Business) sont facturés d'avance, chaque mois ou chaque année. Notre page des tarifs <https://www.rediacc.com/fr/pricing> indique les prix. Les forfaits Enterprise sont convenus séparément, par l'intermédiaire d'un partenaire agréé ou directement avec Rediacc. Ces services étant fournis par voie numérique et les ressources étant mises à disposition dès le début d'un abonnement payant, les abonnements ne sont en général pas remboursables. Cela ne limite pas un remboursement que la loi de votre pays vous accorde, par exemple en raison d'un défaut.
+
+Cependant, les règles suivantes s'appliquent :
+
+- Facturé à l'avance : Professional et Business sont facturés à l'avance, au mois ou à l'année. Le forfait Gratuit ne demande aucun paiement, ce qui permet à une équipe d'essayer le produit avant d'acheter.
+- Interruption de service : Si la plateforme est indisponible de façon prolongée (plus de 48 heures consécutives) et que cela n'est pas dû à une maintenance planifiée, vous pouvez demander un crédit pour les jours d'interruption. Comme un Crédit de service, il réduit vos prochaines factures et n'est pas versé en argent. Si l'abonnement prend fin avant que ce crédit soit épuisé, nous prolongeons l'abonnement du nombre de jours que le solde permet de payer. Si la même interruption vous donne aussi droit à un Crédit de service au titre de l'Accord de niveau de service <https://www.rediacc.com/fr/service-level-agreement>, vous recevez le plus élevé des deux, pas les deux.
+- Erreurs de facturation : Si vous avez été facturé à tort (par exemple, prélèvement en double, mauvais niveau), nous remboursons intégralement le montant erroné.
+- Rétractation d'un consommateur : Si vous êtes un consommateur et que vous vous rétractez de votre commande dans un délai de quatorze (14) jours, nous remboursons comme l'indique l'information sur la rétractation des Conditions d'utilisation <https://www.rediacc.com/fr/terms-of-service>.
+- Crédits pour Rediacc AI : En règle générale, nous ne remboursons pas les crédits non utilisés. Nous remboursons les crédits que vous avez payés et n'avez pas utilisés uniquement si (a) nous arrêtons Rediacc AI, (b) nous mettons fin à votre Abonnement Enterprise sans que vous soyez fautif, (c) vous y mettez fin pour un motif grave que nous avons causé, (d) il prend fin parce que vous n'acceptez pas une modification de notre part pour laquelle les Conditions d'utilisation ou l'Accord de traitement des données vous permettent d'y mettre fin (un transfert du contrat à une autre société, un nouveau Sous-traitant ultérieur ou de nouvelles Conditions), ou (e) la loi l'exige. Dans ces cas, nous les remboursons sans demande de votre part. Nous ne remboursons jamais les crédits que nous vous avons donnés sans paiement. La Section 7.1 des Conditions d'utilisation <https://www.rediacc.com/fr/terms-of-service> donne les détails.
+
+2.3 Abonnements annuels
+
+Les abonnements annuels peuvent être résiliés à tout moment. Après la résiliation, vous conservez l'accès jusqu'à la fin de votre période de facturation en cours, puis votre compte revient au forfait Gratuit. Aucun remboursement partiel n'est accordé pour les mois restants d'un abonnement annuel, sauf si les Conditions d'utilisation ou la loi vous accordent un remboursement. L'abonnement annuel d'un professionnel se renouvelle au bout d'un an, sauf s'il est résilié avant ou si la Section 7.3 des Conditions d'utilisation prévoit qu'il prend fin. Celui d'un consommateur prend fin au bout d'un an et ne se renouvelle pas de lui-même.
+
+3. Services professionnels
+
+Les services professionnels sont proposés uniquement aux professionnels. Rediacc propose des services professionnels, notamment des revues d'architecture, une aide à la migration, le développement d'intégrations sur mesure et un support dédié, facturés au tarif horaire indiqué dans le devis ou le bon de commande. Les conditions de remboursement suivantes s'appliquent :
+
+- Avant le début des travaux : Remboursement intégral si vous annulez avant tout début des travaux
+- Pendant l'engagement : Nous facturons uniquement les heures travaillées. Les heures prépayées non utilisées vous sont remboursées
+- Litiges qualité : Si vous n'êtes pas satisfait, veuillez nous le dire rapidement, afin que nous puissions y remédier. Vos droits prévus par la loi demeurent.
+- Engagement minimum : Certains forfaits de services ont une durée minimale. Une annulation avant la fin de cette durée peut entraîner des frais d'annulation, prévus dans votre contrat de services
+
+4. Comment demander un remboursement
+
+Pour demander un remboursement, envoyez un e-mail à contact@rediacc.com <mailto:contact@rediacc.com> avec les informations suivantes :
+
+- Votre adresse e-mail de compte
+- L'abonnement ou le service pour lequel vous demandez un remboursement
+- Le motif de votre demande de remboursement
+- Numéros de commande ou de facture pertinents
+
+Nous nous efforçons de répondre à toutes les demandes de remboursement dans un délai de 5 jours ouvrés.
+
+5. Traitement des remboursements
+
+Nous statuons sur une demande de remboursement dans les meilleurs délais. Nous versons un remboursement approuvé dans les quatorze (14) jours suivant notre confirmation du remboursement. Un remboursement que la loi accorde à un consommateur après une rétractation, une réduction du prix ou la fin du contrat est versé dans les quatorze (14) jours suivant la réception de la déclaration. Nous versons un remboursement par virement sur le compte d'où le paiement est venu, dans la devise de la facture. Nous payons les frais de notre propre banque. Un remboursement que la loi accorde à un consommateur ne coûte rien au consommateur. Vous recevez un avoir. Vous acceptez que ce versement règle le remboursement, même si quelqu'un d'autre a payé pour vous. Si ce compte n'existe plus, nous versons sur un autre compte à votre propre nom, après que vous nous avez montré qu'il est le vôtre. Nous ne versons pas de remboursement à d'autres personnes, sauf si la loi l'exige.
+
+Le délai d'apparition du montant sur votre relevé dépend ensuite de votre banque ou de votre prestataire de paiement.
+
+6. Non remboursable
+
+Sauf si la loi ou les Conditions d'utilisation vous accordent un remboursement, les éléments suivants ne sont pas remboursés :
+
+- Les périodes de facturation déjà facturées et entamées, sauf dans les cas de la Section 2.2
+- Heures de services professionnels déjà fournies et acceptées
+- Frais résultant de votre violation des Conditions d'Utilisation <https://www.rediacc.com/fr/terms-of-service>
+- Crédits non utilisés pour Rediacc AI, sauf dans les cas de la Section 2.2
+
+7. Modifications de cette politique
+
+Nous pouvons mettre à jour cette Politique de Remboursement de temps à autre. Les modifications seront publiées sur cette page avec une nouvelle date d'entrée en vigueur. La politique en vigueur au moment de votre achat s'applique à cette transaction.
+
+Questions ?
+
+Si vous avez des questions sur les remboursements ou besoin d'aide, contactez-nous à contact@rediacc.com <mailto:contact@rediacc.com>.

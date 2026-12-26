@@ -10,8 +10,8 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
+from rediacc_ci.drills import lib, vm_check, vm_ssh
 from rediacc_ci.drills import tenant_isolation as ti
-from rediacc_ci.drills import vm_check, vm_ssh
 from rediacc_ci.proof import vm_tier as receipt_mod
 from rediacc_ci.tests import test_drills_vm_check as harness
 from rediacc_ci.well_known import DATASTORE_PATH, RUNTIME_DIR
@@ -260,7 +260,7 @@ def test_build_tests_script_builds_every_root_test_outside_bin() -> None:
     assert "/bin/renet" not in script
     tag_set = {t for _l, _b, _p, t, _n in ti.ROOT_TESTS}
     # One licensed renet build (agent/plans/PLAN-production-key-only.md Design 6): no test binary is built with the retired license-free tag.
-    assert tag_set == {"", "ebpf_e2e"}
+    assert tag_set == {"", "ebpf_e2e", "root"}
 
 
 def test_root_test_script_stages_privately_and_cleans_up() -> None:
@@ -515,6 +515,7 @@ class FakeCtx:
         self.root = work / "repo"
         self.environ: dict[str, str] = {}
         self.ssh_user, self.ssh_key, self.worker_ip = "u", "/k", "192.168.111.11"
+        self.shell_envs: list[tuple[str, dict[str, str]]] = []
         self.opts = Opts()
         self.forks: list[dict[str, Any]] = [
             {"tag": t, "guid": g, "created": True, "deleted": False}
@@ -565,7 +566,8 @@ class FakeCtx:
         return Res(0, json.dumps({"data": entries})), entries
 
     # Commands
-    def shell(self, ref: str, command: str, *_a: Any, **_kw: Any) -> Res:
+    def shell(self, ref: str, command: str, extra_env: Any = None) -> Res:
+        self.shell_envs.append((command, dict(extra_env or {})))
         return self.rdc("term", "connect", ref, "-c", command)
 
     def rdc(self, *args: str, **_kw: Any) -> Res:
@@ -597,7 +599,7 @@ class FakeCtx:
                 0,
                 "nc: 127.0.42.60 (127.0.42.60:47123): Operation not permitted\nsent 0, rcvd 0\nNC_RC=1\n",
             )
-        if "docker logs" in line:
+        if args[:2] == ("repo", "logs"):
             return Res(0, getattr(self, "received", "") + "\n")
         if "/dev/tcp" in line:
             return Res(0, "CONNECTED\n")
@@ -929,3 +931,16 @@ def test_cross_connect_verdict_reads_busybox_vv_output() -> None:
     assert ti.cross_connect_verdict(out, "", MARK)[0]
     refused = "nc: 127.0.42.60 (127.0.42.60:47123): Connection refused\nsent 0, rcvd 0\nNC_RC=1\n"
     assert not ti.cross_connect_verdict(refused, "", MARK)[0]
+
+
+def test_i1_reads_name_themselves_or_use_the_dedicated_command(tmp_path: pathlib.Path) -> None:
+    """vmc-12071538-d68932 (2026-12-07): the CLI's dedicated-wrapper guard refused I1.4's label read and I1.5's `docker logs`. The label read names itself by its sha256; the listener log is read with `rdc repo logs`."""
+    ctx = FakeCtx(tmp_path)
+    ti.run(ctx)
+    marked = {c: e for c, e in ctx.shell_envs if e}
+    assert len(marked) == 1, marked
+    ((label, env),) = marked.items()
+    assert label.startswith("docker ps --filter label=com.docker.compose.service="), label
+    assert env == lib.raw_read_env(label)
+    assert not [c for c, _e in ctx.shell_envs if c.startswith("docker logs")]
+    assert [c for c in ctx.calls if c.startswith("rdc repo logs ")], ctx.calls

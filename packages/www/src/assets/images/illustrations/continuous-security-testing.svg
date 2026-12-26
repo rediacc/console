@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" style="display:block;width:100%;height:auto" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <!-- Cycle -->
-  <g style="stroke:var(--illustration-accent,#4a7c3f)" stroke-width="4">
+  <g style="stroke:var(--illustration-accent,#526822)" stroke-width="4">
     <path d="M540 225 A140 140 0 1 1 400 85"/>
     <path d="M378 63 L404 89 L376 113"/>
   </g>
@@ -13,7 +13,7 @@
   <g style="stroke:var(--illustration-ink,#1a1a1a)">
     <path d="M400 140 L470 168 V240 Q470 305 400 330 Q330 305 330 240 V168 Z" style="fill:var(--illustration-surface,#ffffff);stroke:var(--illustration-ink,#1a1a1a)"/>
   </g>
-  <g style="stroke:var(--illustration-accent,#4a7c3f)">
+  <g style="stroke:var(--illustration-accent,#526822)">
     <path d="M368 235 L392 259 L436 205" stroke-width="6"/>
   </g>
 </svg>

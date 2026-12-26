@@ -1,0 +1,96 @@
+{
+  "description": [
+    "Account portal routes that no menu entry or in-app link reaches, each with the reason it is legitimate.",
+    "Read by scripts/gates/check-account-page-reachability.ts.",
+    "Shrink-only: the gate holds a ceiling equal to the entry count, so a new entry also needs that ceiling raised in the gate's code, where review sees it.",
+    "A hidden page is fixed by linking it (lib/nav-config.ts or a button on its parent page), never by an entry here.",
+    "Kinds: entry (an email, the CLI, an OAuth client or a shared link brings the user from outside the portal; the reason names that source, and the route seeds the walk because the user really does land there), redirect (the element is <Navigate>, a legacy alias whose target is checked as its own route), fallback (the catch-all not-found page)."
+  ],
+  "entries": [
+    {
+      "route": "/account/magic-link/verify",
+      "kind": "entry",
+      "reason": "The emailed sign-in link: private/account/src/services/auth.service.ts builds it with a one-time token, and the partner application and partner customer emails reuse it. Without the token the page has nothing to verify."
+    },
+    {
+      "route": "/account/reauth/verify",
+      "kind": "entry",
+      "reason": "The emailed re-authentication link built in private/account/src/services/auth.service.ts; it carries a one-time token and has no meaning without it."
+    },
+    {
+      "route": "/account/invite/accept",
+      "kind": "entry",
+      "reason": "The emailed organization invitation built in private/account/src/services/org.service.ts and partner.service.ts; the invite token is the input."
+    },
+    {
+      "route": "/account/partner/invite/accept",
+      "kind": "entry",
+      "reason": "The emailed partner team invitation built in private/account/src/services/partner.service.ts; the invitee is not a partner member yet, so no portal menu can offer it."
+    },
+    {
+      "route": "/account/contract-notice",
+      "kind": "entry",
+      "reason": "The button in the mail about a cancellation or withdrawal, built in private/account/src/services/contract-notice.service.ts; the one-time token of the mail is the input, and the page works without a sign-in."
+    },
+    {
+      "route": "/account/partner-program/not-me",
+      "kind": "entry",
+      "reason": "The report button in the mail about a changed bank account, built in private/account/src/services/payout-account.service.ts; the signed key of the mail is the input, and the page works without a sign-in."
+    },
+    {
+      "route": "/account/partner/customer/accept",
+      "kind": "entry",
+      "reason": "The link a partner's customer gets by email, built in private/account/src/services/partner-customer.service.ts; the invite token is the input, and the customer has no menu for it before accepting."
+    },
+    {
+      "route": "/account/confirm-email",
+      "kind": "entry",
+      "reason": "The emailed billing-address confirmation built in private/account/src/services/billing.service.ts (`/account/confirm-email?token=`); the token is the input."
+    },
+    {
+      "route": "/account/mcp/authorize",
+      "kind": "entry",
+      "reason": "The OAuth consent page an MCP client is redirected to by packages/shared/src/mcp-host/oauth/index.ts with a signed single-use authRequest handle; opened without one it can only refuse."
+    },
+    {
+      "route": "/account/config-member-accept",
+      "kind": "entry",
+      "reason": "The config storage member invitation link ConfigMembers.tsx builds and the inviter shares out of band; its fragment carries the private key that unwraps the store key, so it can only be opened from that link."
+    },
+    {
+      "route": "/account/verify/report/:id",
+      "kind": "entry",
+      "reason": "The public incident-report verification URL printed into the report PDF by private/account/src/services/pdf/incident-report-pdf.ts and incident-report-store.service.ts; third parties open it without an account."
+    },
+    {
+      "route": "/account/verify/:certificateNumber?",
+      "kind": "entry",
+      "reason": "The public certificate verification URL from private/account/src/services/exam.service.ts, printed on certificates and shared by partners (pages/partner/Certificates.tsx copies it); a frozen contract for third parties without an account."
+    },
+    {
+      "route": "/account/sso/continue",
+      "kind": "entry",
+      "reason": "The same-site interstitial the identity callback redirects to after the provider's cross-site return (private/account/src/routes/identity.ts); the one-use token in its query string is minted by the server, so no page links to it."
+    },
+    {
+      "route": "/account/partner/enablement/product",
+      "kind": "redirect",
+      "reason": "Legacy enablement slug kept for old bookmarks; it redirects to /account/partner/enablement/what-rediacc-is, which the enablement index links."
+    },
+    {
+      "route": "/account/partner/enablement/capabilities",
+      "kind": "redirect",
+      "reason": "Legacy enablement slug kept for old bookmarks; it redirects to /account/partner/enablement/core-capabilities, which the enablement index links."
+    },
+    {
+      "route": "/account/partner/enablement/pricing",
+      "kind": "redirect",
+      "reason": "Legacy enablement slug kept for old bookmarks; it redirects to /account/partner/enablement/pricing-explainer, which the enablement index links."
+    },
+    {
+      "route": "/*",
+      "kind": "fallback",
+      "reason": "The not-found page renders for any URL no route matches; there is nothing to link to."
+    }
+  ]
+}

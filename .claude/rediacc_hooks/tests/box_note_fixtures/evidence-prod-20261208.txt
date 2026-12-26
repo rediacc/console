@@ -1,0 +1,117 @@
+# LIVE-PROD evidence, PR-TASK a43284ad, runner item 6d72b983, proof tree c13c720013
+
+BACKUP 2026-12-08T12:11:35Z production shared D1 export before any mutating step: `bws_env exec --profile backup-d1 -- python3 -m rediacc_ci.ops.backup_d1 shared` rc=0 (log /tmp/prodrun-a43284ad/logs/backup-shared-1.log). Files (mode 600) in /home/developer/.backups-prod-a43284ad/ and /home/developer/console-proof/.backups/shared/: account-eu-2026-12-08T12-11-35.sql sha256 <redacted> (136 tables, 20138 rows), account-us-...sql 7ac4adf0cb5c2214 (136 tables, 672 rows), account-asia-...sql 5f66df4470011 2d86 (136 tables, 620 rows); each verified by a full load into in-memory sqlite. Rollback: `npx wrangler d1 time-travel restore account-<r> --timestamp 2026-12-08T12:11:00Z` under deploy-workers (30-day Time Travel), or load the export into a new D1 with `npx wrangler d1 execute <db> --remote --file <export>`.
+
+## Gates for every production Workers deploy (2026-12-08T12:0xZ)
+`bws_env exec --profile r2-artifacts -- python3 -m rediacc_ci.release.local_gates --channel edge --branch-release` in /home/developer/console-proof gave rc=1 (log /tmp/prodrun-a43284ad/logs/gates-edge-branch.out): ci-quick has no receipt for tree 6f3d1a2f; vm-check NOT_VERIFIED (ceph/k8s legs); origin-main: HEAD c13c720013 is the tip of no branch on origin (origin/1121-1=edabe10a, 2026-11-29); lock: check_existing_release refused v4.0.2 with no output. The lead owns the push and the receipts. Live production is the 2026-11-28 branch release `branch-1121-1.d1b604d8` (account gitlink 19e01bd2; R2 release-records/v4.0.1/edge/branch-1121-1.d1b604d8/; account versions eu 00a77661, us 15a9a4c1, asia ddd415a2).
+
+TICK PLAN-account-api-health.md#87b2a45d done commits=- landed=- owed=-
+  evidence: live production runs branch release d1b604d8, whose private/account gitlink is 19e01bd2 exactly (deployed 2026-11-28T17:05Z per `wrangler deployments list`). `python3 -m rediacc_ci.deploy.account_api_smoke --origin https://{eu,us,asia}.rediacc.cloud` rc=0 for each (health 200, server-info 200, portal/me 401, telemetry/config 200). Logs /tmp/prodrun-a43284ad/logs/apihealth-l2-{eu,us,asia}.out
+  close: worklist.py --plan-tick d778be9d agent/plans/PLAN-account-api-health.md 87b2a45d 'production D-smoke after the d1b604d8 branch release carrying account 19e01bd2: account_api_smoke rc=0 on eu, us, asia (health 200, server-info 200, portal/me 401, telemetry/config 200), logs /tmp/prodrun-a43284ad/logs/apihealth-l2-*.out' --write
+
+TICK PLAN-root-grants.md#2f1ee9f8 partial commits=- landed=- owed=lead-ruling:BOOKMARK-clause
+  evidence: before the run: backup_d1 shared export 2026-12-08T12:11:35Z (see BACKUP). `root_grants --target edge-eu --apply` rc=0 printed `edge-eu user=<redacted> actions=0 skipped=0 operator=0`; the re-read `root_grants --target edge-eu` rc=0 printed the same. The desired state was already in place, so with zero actions apply takes no bookmark and posts nothing. The clauses `BOOKMARK account-eu` and `partner.org_create` therefore cannot print. Nothing was written. Logs /tmp/prodrun-a43284ad/logs/rg-apply-eu.out rg-verify-eu.out
+  close: worklist.py --plan-tick d778be9d agent/plans/PLAN-root-grants.md 2f1ee9f8 'edge-eu already converged: root_grants --apply rc=0 actions=0 (no bookmark taken, nothing posted), re-read rc=0 actions=0 skipped=0 operator=0; backup_d1 shared 2026-12-08T12:11:35Z; logs /tmp/prodrun-a43284ad/logs/rg-*-eu.out' --write
+TICK PLAN-root-grants.md#b60cc939 partial commits=- landed=- owed=lead-ruling:BOOKMARK-clause
+  evidence: `root_grants --target edge-us --apply` rc=0 `edge-us user=<redacted> actions=0 skipped=0 operator=0`, re-read rc=0 with the same result and no AMBER line at all (operator=0). Already converged, so no bookmark was taken and `subscription.raise` never printed. Logs rg-apply-us.out rg-verify-us.out
+  close: worklist.py --plan-tick d778be9d agent/plans/PLAN-root-grants.md b60cc939 'edge-us already converged: --apply rc=0 actions=0, re-read rc=0 operator=0; logs /tmp/prodrun-a43284ad/logs/rg-*-us.out' --write
+TICK PLAN-root-grants.md#034d49bb partial commits=- landed=- owed=lead-ruling:BOOKMARK-clause
+  evidence: `root_grants --target edge-asia --apply` rc=0 `edge-asia user=<redacted> actions=0 skipped=0 operator=0`, re-read rc=0 with the same result. Already converged. Logs rg-apply-asia.out rg-verify-asia.out
+  close: worklist.py --plan-tick d778be9d agent/plans/PLAN-root-grants.md 034d49bb 'edge-asia already converged: --apply rc=0 actions=0, re-read rc=0; logs /tmp/prodrun-a43284ad/logs/rg-*-asia.out' --write
+TICK PLAN-root-grants.md#c0ccd0b5 done commits=- landed=- owed=-
+  evidence: `python3 -m rediacc_ci.ops.ops_health refresh --force --check root-grants` rc=0 `root-grants: green`, actions=0 on all six targets (edge eu/us/asia, bench eu/us/asia; the bench reads are SELECTs only); .ci/cache/ops-health/state.json in the proof tree reads root-grants state green rc 0 at 2026-12-08T12:25:40Z. Log /tmp/prodrun-a43284ad/logs/lh-opshealth.out
+  close: worklist.py --plan-tick d778be9d agent/plans/PLAN-root-grants.md c0ccd0b5 'ops_health refresh --force --check root-grants rc=0, green across six targets, state.json root-grants green 2026-12-08T12:25:40Z; log /tmp/prodrun-a43284ad/logs/lh-opshealth.out' --write
+
+TICK PLAN-d1-eu-jurisdiction.md#dbc95d71 done commits=- landed=- owed=-
+  evidence: W1 already ships in live production: the console fence commit 9d9a864e25 is an ancestor of the live branch release d1b604d8 (eu, us and asia account Workers deployed 2026-11-28T17:05Z). Read-only accept: `bws_env exec --profile deploy-workers -- python3 -m rediacc_ci.ops.d1_relocate plan --from account-eu --to account-eu-j --jurisdiction eu` rc=0: `fence table: present, empty`, 135 tables, 14823424 bytes, EEUR, jurisdiction none, account-eu-j absent, no live leases (log w4-plan-eu.out). `--profile deploy-bench-eu ... plan --from account-bench --to account-bench-eu-j --jurisdiction eu --config workers/account/wrangler.bench-eu.toml` rc=0: `fence table: present, empty`, 205 tables. That read also shows account-bench-eu-j ALREADY EXISTS (jurisdiction eu, 0 tables), so B1's D1 create has been done by someone, and 36 live backup_sessions leases are on account-bench (log w4-plan-bench.out). Both are SELECT-only reads.
+  close: worklist.py --plan-tick d778be9d agent/plans/PLAN-d1-eu-jurisdiction.md dbc95d71 'W1 live in prod eu via branch release d1b604d8 (contains 9d9a864e25); d1_relocate plan rc=0 fence table present, empty on account-eu and account-bench; logs /tmp/prodrun-a43284ad/logs/w4-plan-{eu,bench}.out' --write
+
+TICK PLAN-d1-eu-jurisdiction.md#741ec9c2 untouched commits=- landed=- owed=live
+  not run: B3 relocates the BENCH buckets (wave 2, configs-bench, backups-bench). It was judged LIVE-PROD by mistake. Bench is owned by the proof cycle, and B3 comes after B1 and B2.
+TICK PLAN-d1-eu-jurisdiction.md#c51463d2 untouched commits=- landed=- owed=live
+  not run: wave 3 runs "after B6", and the bench rehearsal B1 through B6 is still open (lead ruling 2026-12-08: leave P1-P7 until B6).
+TICK PLAN-d1-eu-jurisdiction.md#0096bfeb untouched commits=- landed=- owed=live
+  not run: after B6, as P1. This is the destructive step (fence on account-eu, then copy). A fresh backup_d1 export is required right before it, even though the 12:11:35Z export exists.
+TICK PLAN-d1-eu-jurisdiction.md#32bb2d09 untouched commits=- landed=- owed=live
+  not run: after B6. It also needs the release gates (see the Gates section) and the verify_edge_endpoints regex fix.
+TICK PLAN-d1-eu-jurisdiction.md#02ef454f untouched commits=- landed=- owed=live
+  not run: after P4.
+TICK PLAN-d1-eu-jurisdiction.md#526daab6 untouched commits=- landed=- owed=live
+  not run: after P5, and held by the release gates.
+TICK PLAN-d1-eu-jurisdiction.md#2fb6c342 untouched commits=- landed=- owed=live
+  not run: after the P3 repoint and P4.
+
+TICK PLAN-ghcr-registry-cleanup.md#b010aec3 done commits=- landed=- owed=-
+  evidence: `GH_TOKEN=$(gh auth token) PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cleanup_versions --dry-run` rc=0 (log /tmp/prodrun-a43284ad/logs/ghcr-g3-run2.keep.log, 10343 lines; the first run's stdout file was found blanked afterwards, so it was rerun). All four protected versions 1330195312, 1499202218, 1499192138 and 1499205584 are printed as `Keeping version`. None of them, and none of their 16 child versions ("named by kept index"), is on a `Would delete version` line. The line `[DRY-RUN] Would delete version: 1253038485 (tags: staging-w7p4w-canary-985906, created: 2026-09-15T19:12:25Z)` is present. Counts: Releases 0 of 19; Tags console 0 of 21; Tags renet 0 of 20; Package renet 2269 of 2379; Package rdc 2774 of 2890; Package server 4835 of 4955; Package ci-vm-bake 63 of 83; Workflow runs 0 of 354; Artifacts 0 of 253.
+  close: worklist.py --plan-tick d778be9d agent/plans/PLAN-ghcr-registry-cleanup.md b010aec3 'cleanup_versions --dry-run rc=0; protected 1330195312/1499202218/1499192138/1499205584 and their 16 children kept, 1253038485 named; would delete renet 2269/2379, rdc 2774/2890, server 4835/4955, ci-vm-bake 63/83, releases 0/19, tags 0/21+0/20, runs 0/354, artifacts 0/253; log /tmp/prodrun-a43284ad/logs/ghcr-g3-run2.keep.log' --write
+TICK PLAN-ghcr-registry-cleanup.md#d15392c3 done commits=- landed=- owed=-
+  evidence: no secret differs. The housekeeping job (.github/workflows/ops-housekeeping.yml:68-77) asks bws-secrets for CLOUDFLARE_R2_ACCESS_KEY_ID and CLOUDFLARE_R2_ENDPOINT from the ci-shared project <redacted>. That project holds exactly one entry of each (ids <redacted> and <redacted>), and those are the ids .ci/config/bws-secret-map.json binds for the r2-artifacts profile, so both paths read the same entries. Fingerprints (sha256 prefix): endpoint fd3ccfd16e6b, access-key id 27187c0b220d, the same for CI and r2-artifacts. `aws s3api head-bucket --bucket releases` with them gave rc=0 locally. The CI side has no local probe because the GitHub BWS_ACCESS_TOKEN is a runner secret, but Housekeeping run 47819044004 (2026-12-07, aa829a19) passed its cleanup job, preflight step included. Only "Cloudflare leftovers report" and "CI time budget check" failed (`ci-trace.py --run 47819044004 --jobs`). The stale secret: none (fixed already).
+  close: worklist.py --plan-tick d778be9d agent/plans/PLAN-ghcr-registry-cleanup.md d15392c3 'no stale secret: CI and r2-artifacts resolve the same ci-shared entries (endpoint fp <redacted>, key id fp <redacted>); head-bucket releases rc=0 locally; housekeeping run 47819044004 cleanup job (with preflight) green' --write
+TICK PLAN-ghcr-registry-cleanup.md#9fc98ab5 done commits=- landed=- owed=-
+  evidence: H1 found no stale value, so there was nothing to rewrite and no store write was made. The accept passed anyway: `bws_env exec --profile r2-artifacts -- python3 -m rediacc_ci.release.cd_preflight --phase pr --release-version 0.0.0 --checks a,c` rc=0 `6 checks: 1 OK, 1 WARN, 0 DRIFT, 0 UNCHECKED, 4 SKIPPED -> PASS`, run under the same ci-shared store entries CI reads (log h2-preflight.out). G2 landed in 878b92cfe9b0.
+  close: worklist.py --plan-tick d778be9d agent/plans/PLAN-ghcr-registry-cleanup.md 9fc98ab5 'no stale ci-shared value (H1), no rewrite needed; cd_preflight --phase pr --checks a,c rc=0, 0 DRIFT 0 UNCHECKED PASS; log /tmp/prodrun-a43284ad/logs/h2-preflight.out' --write
+
+TICK PLAN-console-audit-r2.md#043803fb done commits=- landed=- owed=-
+  evidence: all four buckets already existed (audit-bench, audit-us and audit-asia in the default jurisdiction, audit-eu under --jurisdiction eu), each with only the default multipart rule (au4-lifecycle.out). At 2026-12-08T12:29:58Z, bench first, `npx wrangler r2 bucket lifecycle add <b> audit-expire-730d --expire-days 730 -y` (audit-eu with `--jurisdiction eu`) gave rc=0 for each. `lifecycle list` now shows `name: audit-expire-730d / enabled: Yes / prefix: (all prefixes) / action: Expire objects after 730 days` on audit-bench, audit-us, audit-asia and audit-eu (au4-lifecycle-after.out). No object is old enough for the rule to expire. Rollback: `npx wrangler r2 bucket lifecycle remove <b> --name audit-expire-730d [--jurisdiction eu]`.
+  close: worklist.py --plan-tick d778be9d agent/plans/PLAN-console-audit-r2.md 043803fb 'lifecycle list shows audit-expire-730d "Expire objects after 730 days" on audit-bench, audit-us, audit-asia, audit-eu (eu); buckets pre-existed; log /tmp/prodrun-a43284ad/logs/au4-lifecycle-after.out' --write
+
+TICK PLAN-email-sender-separation.md#1ad331de done commits=- landed=- owed=-
+  evidence: no redeploy needed. The store value of OPS_ALERT_EMAILS is exactly `alerts@rediacc.io` (one recipient, compared in process, never printed). Its deploy digest `deploy_ops_health.secret_digest` is b1f300e37ea21e0c, equal to the `deploy.secret_digests.OPS_ALERT_EMAILS` that https://ops-health.rediacc.com/v1/status reports, so the deployed Worker carries it. The status probe `mailer` reads `green, detail "1 recipient(s)"`, checked_at 2026-12-08T12:20:14Z. No deploy ran in this session: the deploy reads its targets from ops@hostinger, which this runner may not touch. Log opshealth-status.json.
+  close: worklist.py --plan-tick d778be9d agent/plans/PLAN-email-sender-separation.md 1ad331de 'OPS_ALERT_EMAILS store value = alerts@rediacc.io; its digest b1f300e37ea21e0c equals the deployed /v1/status digest; mailer probe green "1 recipient(s)" 2026-12-08T12:20:14Z' --write
+
+TICK PLAN-account-notices.md#1d112f39 partial commits=- landed=- owed=live
+  evidence: the production deploy happened through branch release branch-1121-1.d1b604d8 (2026-11-28T17:05Z; LP-bench was VERIFIED 2026-11-19). Its account gitlink 19e01bd2 contains the notices route commit 872218c3. `curl .../account/api/v1/notices/unread-count` printed 401 on eu, us and asia. CAVEAT: a control probe of a path that does not exist, `/notices/zz-no-such-route`, also answers 401, so this accept cannot tell a mounted route from an absent one; it is vacuous. Still owed: the deploy skill's `verify_edge_endpoints` gave rc=1, caused by the regex defect (unescaped `+` in the version, verify_edge_endpoints.py:290, being fixed by a writer). Rerun it after that fix lands.
+TICK PLAN-enterprise-tenants.md#bb372ae9 partial commits=- landed=- owed=live
+  evidence: `bws_env exec --profile enterprise -- ./run.sh enterprise proof keys` rc=0, `15 claim(s), 0 broken, 3 skipped`: signers eu/us/asia hold ACCOUNT_ED25519_PRIVATE_KEY, the account Workers do not; the licence mint is skipped because it is bench-only. `check_region_consistency.py --live` (deploy-workers) gave rc=1 with 38 secrets drift findings: account-eu, account-us and account-asia each lack OAUTH_{GITHUB,GITLAB,GOOGLE,MICROSOFT}_CLIENT_{ID,SECRET} and OPS_HEALTH_INGEST_TOKEN, which every deploy pushes (the next production deploy from the proof tree pushes them), and each holds STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET, which no deploy pushes. Bench-eu also has 5 extras. Owed: the held production deploy, then `prune_worker_secrets --archive --region <r>` for the STRIPE extras (a lead decision while stripe-disable is open), then rerun --live. Logs ent-x1-keys.out ent-x1-region.out
+TICK PLAN-enterprise-tenants.md#9ca6d32f blocked commits=- landed=- owed=live
+  not run: `enterprise list` (enterprise profile) rc=0 printed no company, so no canary exists. Creating one and running "one release on each path" needs the stable/rings path (RELEASE_ASKED, origin/main) and the held edge deploy. Not started. Log ent-x2-list.out
+
+TICK PLAN-retire-nightlies-and-mentions.md#32f84c31 blocked commits=- landed=- owed=post-push
+  evidence: `RELEASE_ASKED=ASKED:2026-12-08T05:52Z npm run release:local -- --channel stable --dry-run` rc=1 with `refused: 3 refusal(s): ci-quick, vm-check, origin-main` (HEAD c13c720013 is not origin/main aa829a19; a stable promotion is cut from the merged main only). The guard admitted the ASKED minute. The step list printed all 8 steps. Needs main, as the box itself records. Log l5-stable-dry.out
+TICK PLAN-retire-nightlies-and-mentions.md#fc5b08dd blocked commits=- landed=- owed=live
+  not run: the deployed ops-health code_sha 82e63893... differs from the proof tree's code_sha b63f4442... (`deploy_ops_health.code_sha`), so the redeploy is real work. But `deploy_ops_health --targets-ref ops@hostinger --config eu-remote` reads its targets file from hostinger, which this runner is forbidden (the proof cycle owns it). Run it once hostinger is free.
+TICK PLAN-account-api-health.md#695d48d5 blocked commits=- landed=- owed=code
+  not run: `aws sesv2 get-email-identity` with the ops-health SES pair (IAM user rediacc-ses-eu, eu-central-1) gave AccessDeniedException for emergency@rediacc.com, rediacc.com and notify.rediacc.cloud, because the send-only user's permissions boundary has no ses:GetEmailIdentity. The admin pair lives in rotation-admin, and the profile itself says agents may not reach it. The toml edit (`OPS_MAIL_FROM_EMERGENCY` in workers/ops-health/wrangler.toml) is a writer's job, and the redeploy needs hostinger (as L4).
+TICK PLAN-cluster-live-proofs.md#f71f5c81 partial commits=- landed=- owed=code
+  evidence: `CLUSTER_NAME=xdc CLUSTER_POOLS='ceph:ceph:3:g6-standard-2#/dev/sdc@40,k8s:k8s-server:1:g6-standard-2' python3 -m rediacc_ci.ops.linode_cluster_validation preflight plan` rc=127. Preflight CLEAN, de-fra-2 offers VLANs, estimate `4 instance(s) and 3 volume(s) (120 GB) at $0.1604/h over 3 h = $0.48 (cap $1.00)`, then `terraform: command not found`. FINDING: linode_cluster_validation.py:350-353 and :422 shell out to `terraform`, but the toolchain pins opentofu (cli-tool:opentofu) and this host has neither binary, so the plan half cannot run. The 4 instances / 3 volumes / 1 VLAN clause is unproven. Log cluster-a2.out/.err
+TICK PLAN-forensics-reports.md#824e14dc blocked commits=- landed=- owed=code
+  not run: (1) REPORT_ED25519_PRIVATE_KEY and REPORT_ED25519_PUBLIC_KEY are in no secret-supply profile and in no bws-secret-map entry. A hand `wrangler secret put` would leave secrets that `check_region_consistency --live` reports as "holds X, which no deploy pushes" (the same drift class as STRIPE above), so the account-secrets-<region> profiles need the two names first (writer, tracked file). (2) The pinned fonts NotoSans-Regular.ttf (89c3c497...) and NotoSansArabic-Regular.ttf (504d7407...) answer 404 at data.rediacc.com/fonts/, and the tree records no source for a file with those hashes.
+
+TICK PLAN-ai-security-fixes-mobile.md#84801001 untouched commits=- landed=- owed=operator
+  not run: operator-only door (lawyers and payment).
+TICK PLAN-email-sender-separation.md#43b1acc3 blocked commits=- landed=- owed=live
+  not run: H1-H3 (hostinger mailboxes) are open, and the edge deploy is held by the release gates.
+TICK PLAN-release-credits-compliance.md#be61af51 blocked commits=- landed=- owed=post-push
+  not run: a full `release:local --channel edge` needs HEAD == origin/main plus receipts (Gates section).
+TICK PLAN-windows-lane.md#796f3a68 blocked commits=- landed=- owed=live
+  not run: WL0, WL20 and WL21 are open, and the box commits a record (runners do not commit).
+TICK PLAN-first-release-checks.md#dd5ca55a blocked commits=- landed=- owed=post-push
+  not run: needs a CLI edge release from main (Gates section).
+TICK PLAN-first-release-checks.md#87837610 blocked commits=- landed=- owed=post-push
+  not run: "deploy the account worker to every edge region, then stable", which is held by the release gates; the stable leg needs main.
+TICK PLAN-first-release-checks.md#dcb51664 blocked commits=- landed=- owed=operator
+  not run: targets the "eu stable Worker", which no longer exists after the domain rename (one shared Worker set). The box's own correction says it waits on the operator's hold on stable. The lead should restate it against account-eu.
+TICK PLAN-first-release-checks.md#24f82950 blocked commits=- landed=- owed=code
+  not run: needs a toml edit (writer). Its names predate the rename, and the deploy skill now sets EXECUTOR_MODE through the executor-enable step. region-consistency --live already reports "console executor eu/us/asia: open (EXECUTOR_MODE set)", so the lead may close it as superseded.
+TICK PLAN-first-release-checks.md#05a9a216 blocked commits=- landed=- owed=post-push
+  not run: a stable release needs origin/main (see the L5 dry run refusal).
+TICK PLAN-first-release-checks.md#32036b55 blocked commits=- landed=- owed=post-push
+  not run: a real edge release from main needs HEAD == origin/main and receipts.
+TICK PLAN-fu-signed-updates.md#12b1c5cc blocked commits=- landed=- owed=code
+  not run: depends on UM5 (open).
+TICK PLAN-fu-signed-updates.md#8d71f9b0 blocked commits=- landed=- owed=code
+  not run: depends on UM1, UM2 and UM3 (open; UM3 is the operator's).
+TICK PLAN-rmcp-remote-worker.md#911ad25b blocked commits=- landed=- owed=live
+  not run: after the LB-* bench receipts (LB-inspector, LB-clients, LB-load and LP-bench are open).
+TICK PLAN-rmcp-remote-worker.md#a56beb4c blocked commits=- landed=- owed=live
+  not run: as LA-eu.
+TICK PLAN-rmcp-remote-worker.md#8fe64278 blocked commits=- landed=- owed=live
+  not run: as LA-eu.
+TICK PLAN-preprod-simulation.md#2240d656 blocked commits=- landed=- owed=ci
+  not run: GitHub-only (CD workflow matrix).
+TICK PLAN-d1-scaling.md#01e3a7d7 blocked commits=- landed=- owed=live
+  not run: gated on a size alert (>=25,000 tenants or a 5 GB file). account-eu is 14.8 MB.
+TICK PLAN-rdc-feedback.md#6c884092 blocked commits=- landed=- owed=post-push
+  not run: Needs pushed-head, and the release gates hold it.
+TICK PLAN-cloud-inventory.md#4da3b9ed blocked commits=- landed=- owed=code
+  not run: depends on DI3 (registering check:ci-deploy-inventory, open).

@@ -1,0 +1,65 @@
+---
+title: "Migrácia za behu"
+description: "Presuňte bežiaci repozitár vrátane kontajnerov a databázy na iný stroj jedným príkazom a s krátkou odstávkou."
+category: "Tutorials"
+tags:
+  - migration
+  - containers
+subcategory: advanced
+order: 16
+language: sk
+sourceHash: "02d49a06a05cba6a"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Tutoriál: Migrácia za behu](/assets/tutorials/tutorial-live-migration.cast)
+
+# Migrácia za behu
+
+> `--checkpoint` sa v tejto verzii neprijíma. Aplikácia sa spustí zo svojho disku. Video ukazuje staršiu verziu a hovorí, že pamäť sa prenáša spolu s aplikáciou: teraz sa aplikácia na novom stroji spustí znova a jej pamäť sa neprenesie.
+
+Servery sa vymieňajú: hardvér starne, poskytovatelia sa menia, regióny sa presúvajú. `rdc repo migrate` presunie repozitár na iný stroj jedným príkazom. Ukážková aplikácia `pulse` drží počítadlo v RAM a svoje údery zapisuje do databázy.
+
+## Ako presun prebieha
+
+![Dve fázy, minimálny výpadok](/img/tutorials/tutorial-live-migration/slide-1.svg)
+
+Prvá kópia vzniká, kým aplikácia beží. Potom sa aplikácia zastaví, prenesú sa zmeny od prvej kópie a aplikácia sa spustí na novom stroji. Odstávku tvorí vypnutie aplikácie, táto posledná kópia a spustenie na novom stroji, zvyčajne sekundy až niekoľko minút. Prvá kópia do nej nepatrí.
+
+## Krok 1: Počítadlo v RAM
+{/* proof: memory-counter, heartbeat-beat, heartbeat-interval */}
+
+<TutorialStep number={1} />
+
+V zázname počítadlo vystúpi na 5, jeden úder každých päť sekúnd. Existuje iba v pamäti procesu: keď sa proces reštartuje, začne od jednotky.
+
+## Krok 2: Migrácia
+{/* proof: move-cutover, move-start */}
+
+<TutorialStep number={2} />
+
+Výstup ukazuje prvú kópiu s veľkosťou 2 GB, kým zdroj zostáva online, a potom odstávku: aplikácia sa vypne, prenesú sa zmeny od toho času a aplikácia sa spustí na novom stroji. Riadok `Downtime` na konci počíta čas, kým sa neprenesú posledné údaje, nie kým aplikácia znova nebeží.
+
+## Krok 3: Overenie nového miesta
+
+<TutorialStep number={3} />
+
+Na cieli je `pulse` pripojený, Docker beží a kontajnery bežia.
+
+## Krok 4: Zdroj je zastavený
+
+<TutorialStep number={4} />
+
+Na zdroji už nič nebeží: nepripojený, Docker nebeží, nula kontajnerov. Riadok, ktorý zostal a má namiesto názvu GUID, nie je aplikácia. Je to základ pre ďalší [rozdielový prenos](/sk/docs/tutorial-delta-transfer), takže neskoršie odoslanie späť bude lacné.
+
+## Krok 5: Aplikácia na novom stroji
+{/* proof: memory-counter, heartbeat-beat */}
+
+<TutorialStep number={5} />
+
+V zázname počítadlo pokračuje od 17, pretože vtedajšia verzia preniesla aj pamäť. Teraz sa aplikácia spustí zo svojho disku: počítadlo začne znova od jednotky a v databáze sú všetky údery spred presunu.
+
+---
+
+Ďalej: [Rozdielový prenos](/sk/docs/tutorial-delta-transfer).

@@ -4,12 +4,18 @@
  *
  * Every legal page renders through here, so the entity tokens are filled in one place
  * (`legal-tokens.ts`). A key a locale does not have yet falls back to English, so a page that
- * ships before its translations never renders a bare key.
+ * ships before its translations never renders a bare key. A translation that is out of date is
+ * not shown at all: the English text stands in its place, with a line that says so.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { createTranslator } from '../i18n/utils';
+import { LEGAL_ENTITY } from '@rediacc/shared/legal/entity.generated';
+import { createTranslator, legalLanguage } from '../i18n/utils';
 import { legalPageName, type LegalPageKey } from '../lib/legal-pages';
+import { legalTranslationInForce } from '../lib/legal-translations';
+import { activeSellerText, sellerString } from '../lib/seller-texts';
 import { orderedKeys } from '../utils/legal-order';
+import { activeTools, CONSENT_TOOLS } from '../config/consent-tools';
+import { withConfiguredTools } from '../utils/consent-sections';
 import { interpolateTree, legalTokens } from '../utils/legal-tokens';
 import type { Language } from '../i18n/types';
 import '../styles/legal-page.css';
@@ -29,23 +35,44 @@ interface Props {
 }
 
 const { lang, pageKey, related } = Astro.props;
-const { t, to } = createTranslator(lang);
+const { t } = createTranslator(lang);
 const en = createTranslator('en');
-const tokens = legalTokens(lang);
 
+// Legal texts by the country of the company record (seller-texts.ts): own texts replace the catalog text of this page.
 const legalPage = legalPageName(pageKey);
+// A language without a legal text of its own reads the English one, of the same seller.
+const written = legalLanguage(`pages.${legalPage}`, lang);
+const own = activeSellerText(LEGAL_ENTITY, legalPage, written);
+const ownEn = activeSellerText(LEGAL_ENTITY, legalPage, 'en');
+
+const inForce =
+  written === lang &&
+  (own !== undefined ||
+    (await legalTranslationInForce(legalPage, lang, (language) =>
+      createTranslator(language as Language).to(`pages.${legalPage}` as any)
+    )));
+/** The language of the legal text; the menu and the links stay in the one of the page. */
+const textLang: Language = inForce ? lang : 'en';
+const shown = createTranslator(textLang);
+const tokens = legalTokens(textLang);
 
 // Every key is spelled in full, `pages.${legalPage}.<path>`, at its call: a key assembled from a
 // prop and a parameter resolves to no branch, and check:ci-dead-translation-keys refuses it
 // inside t(), to() or text().
-const text = (key: string) => interpolateTree(t(key, en.t(key)), tokens);
-const sections = interpolateTree(
-  (to(`pages.${legalPage}.sections` as any) ??
+const text = (key: string) =>
+  own
+    ? interpolateTree(sellerString(own, key.slice(pageKey.length + 1)), tokens, true)
+    : interpolateTree(shown.t(key, en.t(key)), tokens);
+const allSections = interpolateTree(
+  (own?.sections ??
+    shown.to(`pages.${legalPage}.sections` as any) ??
     en.to(`pages.${legalPage}.sections` as any)) as Record<string, any>,
-  tokens
+  tokens,
+  own !== undefined
 );
+const sections = withConfiguredTools(allSections, CONSENT_TOOLS, activeTools());
 // English is the source of truth for the numbering; a locale's own numbers can be stale.
-const enSections = en.to(`pages.${legalPage}.sections` as any) as Record<string, any>;
+const enSections = (ownEn?.sections ?? en.to(`pages.${legalPage}.sections` as any)) as Record<string, any>;
 const sectionKeys = orderedKeys(sections, enSections);
 const relatedPages = related.map(({ page, labelKey }) => ({
   href: `/${lang}/${page}`,
@@ -60,12 +87,13 @@ const relatedPages = related.map(({ page, labelKey }) => ({
   keywords={text(`pages.${legalPage}.meta.keywords`)}
   ogType="website"
 >
-  <article class="legal-page">
+  <article class="legal-page" lang={textLang} dir={inForce ? undefined : 'ltr'}>
     <section class="legal-hero">
       <div class="legal-hero-content">
         <h1>{text(`pages.${legalPage}.hero.title`)}</h1>
         <p class="effective-date">{text(`pages.${legalPage}.hero.effectiveDate`)}</p>
         <slot name="hero-extra" />
+        {!inForce && <p class="legal-only-english" lang={lang} dir="auto">{t('legal.onlyEnglish')}</p>}
       </div>
     </section>
 

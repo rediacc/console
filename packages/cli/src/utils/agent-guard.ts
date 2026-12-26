@@ -1,14 +1,14 @@
-import type { Placement } from '@rediacc/shared/config-schema';
+import { createHash } from 'node:crypto';
 import { t } from '../i18n/index.js';
+import { type DedicatedContext, detectDedicated } from '../services/guard/shell/dedicated.js';
 import { ValidationError } from './errors.js';
-import { isGrandEnvWildcard, isRepoAllowedByGrandEnv } from './grand-env.js';
-import { isOpsVmMachine, isOpsVmPlacement } from './ops-vm.js';
+import { isGrandEnvWildcard } from './grand-env.js';
+import { isOpsVmMachine } from './ops-vm.js';
 import {
   _resetAncestryCache,
   isAgentByAncestry,
   isAncestryVerificationAvailable,
   isOverrideLegitimate,
-  OVERRIDE_VAR_CONFIG_EDIT,
   OVERRIDE_VAR_GRAND,
 } from './process-ancestry.js';
 
@@ -88,73 +88,38 @@ export async function assertAgentMachineAccess(machineName: string): Promise<voi
 }
 
 /**
- * Assert that the current agent is allowed to create a new repository.
- * Agents operate in fork-only mode, creating a grand repo is blocked because the agent
- * can't operate on it afterwards. Use `repo fork` instead.
- * Throws ValidationError unless the user authorized this repo by name (or `*`)
- * via REDIACC_ALLOW_GRAND_REPO, set before the agent started, or the placement the
- * repo is created on executes on the development-only ops VM network (ops-vm.ts).
+ * The drill harness's marker for one raw read it runs on purpose: the sha256
+ * hex of the exact command string. vm:check and its drills prove that a
+ * repository session reaches its own daemon (`docker ps`, `renet compose -- ps`)
+ * and read container state no rdc command reports (a label, every StartedAt),
+ * so for them the raw read is the point. The value names one command, so an
+ * exported marker lets nothing else through, and a value that is not that
+ * command's digest (`1`, `*`) exempts nothing.
  */
-export async function assertAgentRepoCreate(
-  repoName: string,
-  placement: Placement | undefined
-): Promise<void> {
+export const DRILL_RAW_READ_VAR = 'REDIACC_DRILL_RAW_READ';
+
+function isNamedDrillRawRead(command: string): boolean {
+  const named = process.env[DRILL_RAW_READ_VAR];
+  return !!named && named === createHash('sha256').update(command).digest('hex');
+}
+
+/**
+ * Refuse an agent's free-form shell command that only wraps a read with a
+ * dedicated rdc command (PLAN-sma-guardrails GR17, R18), naming the command
+ * `detectDedicated` returns. `context` is where the command runs: `repo` for a
+ * repository or machine shell (`term connect -c`), `container` inside a
+ * container (`repo exec`), where file readers read the container's own files.
+ * A human run, a clear command and an opaque one pass: the detector never
+ * refuses on a guess.
+ */
+export function assertNotDedicatedWrapper(command: string, context: DedicatedContext): void {
   if (!isAgentEnvironment()) return;
-  if (await isOpsVmPlacement(placement)) return;
-  if (isRepoAllowedByGrandEnv(repoName)) {
-    if (isOverrideAllowed()) return;
-    const errorKey = isAncestryVerificationAvailable()
-      ? 'errors.agent.createGuardOverride'
-      : 'errors.agent.createGuardOverrideNonLinux';
-    throw new ValidationError(t(errorKey, { name: repoName, platform: process.platform }));
-  }
-  throw new ValidationError(t('errors.agent.createGuard', { name: repoName }));
-}
-
-// ─── Config-edit override ────────────────────────────────────────────────
-
-/**
- * Check the REDIACC_ALLOW_CONFIG_EDIT override.
- * Scope is a pointer-glob string like `*`, `/credentials/*`, or a comma-separated
- * list of pointer templates. Returns the matched scope or null.
- *
- * Following the REDIACC_ALLOW_GRAND_REPO convention, the override is only
- * legitimate if it was set by the human before the agent started (ancestry check).
- */
-export function configEditOverrideScope(): string | null {
-  const raw = process.env[OVERRIDE_VAR_CONFIG_EDIT];
-  if (!raw) return null;
-  if (isAgentEnvironment() && !isOverrideAllowed(OVERRIDE_VAR_CONFIG_EDIT)) {
-    // Agent set its own override, reject.
-    return null;
-  }
-  return raw;
-}
-
-/**
- * Does a given JSON-Pointer match an allowed scope glob?
- * - `*` matches everything.
- * - Exact pointer strings match themselves.
- * - Templates containing `*` match segment-by-segment.
- * - Multiple scopes can be separated by commas.
- */
-export function scopeAllows(allowedScope: string, pointer: string): boolean {
-  for (const scope of allowedScope
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean)) {
-    if (scope === '*') return true;
-    if (scope === pointer) return true;
-    if (scope.includes('*') && templateMatches(scope, pointer)) return true;
-  }
-  return false;
-}
-
-function templateMatches(template: string, concrete: string): boolean {
-  const t = template.split('/');
-  const c = concrete.split('/');
-  if (t.length !== c.length) return false;
-  return t.every((seg, i) => seg === '*' || seg === c[i]);
+  const verdict = detectDedicated(command, { context });
+  if (verdict.kind !== 'refused') return;
+  if (isNamedDrillRawRead(command)) return;
+  throw new ValidationError(
+    t('errors.agent.dedicatedWrapper', { program: verdict.program, dedicated: verdict.dedicated })
+  );
 }
 
 /** Reset cached state (for testing only). */

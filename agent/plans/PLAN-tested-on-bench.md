@@ -242,10 +242,12 @@ Worklist: pending -- filed at promotion
   - Accept: `npm run check:ci-plan-live-proof` rc=0 with zero LP1 to LP3 findings, `npm run check:ci-plan-boxes` rc=0, `npm run check:ci-plan-deps` rc=0.
     (ticked) 2026-10-28T15:37:00Z by d778be9d: V7 migration in commit 494cb756e: 27 plans carry Live-Proof lines and 35 LP boxes; npm run check:ci-plan-live-proof rc=0 (28 required plans judged, no finding, 0 PENDING)
     (review note 2026-10-29, 9f92c43e) The tick records `check:ci-plan-live-proof` only. Rerun 2026-10-29: `npm run check:ci-plan-boxes` rc=0 and `npm run check:ci-plan-deps` rc=0. `npm run check:ci-plan-live-proof` itself exits 1 on the current tree with LP1 to LP3 findings on plans added since (for example PLAN-snapshot-read-io-cap, PLAN-backup-download-from-store, PLAN-backup-meter-orphaned-chunks), so the V7 zero-finding Accept holds for the migration commit, not for today's tree.
-- [ ] V8 [lead] Pilot: one real receipt on each target. Before running, ASK the operator to confirm a branch renet may be provisioned on hostinger (this restarts the router and daemons).
+- [x] V8 [lead] Pilot: one real receipt on each target. Before running, ASK the operator to confirm a branch renet may be provisioned on hostinger (this restarts the router and daemons).
   - bench: PLAN-config-server-key's LP-bench box after its K3, with `worklist.py --live-proof <me> agent/plans/PLAN-config-server-key.md <LP-bench sig> --tick --write`.
   - hostinger: one renet-surface plan's LP-hostinger box through `renet-live` on `--config eu-bench`; candidate PLAN-hostinger-upgrade-followups T1, whose Traefik pin is renet-embedded. Run it after a VERIFIED `npm run vm:check -- --changed` on the same tree.
   - Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.live_proof verify --plan agent/plans/PLAN-config-server-key.md` rc=0 and `PYTHONPATH=.ci python3 -m rediacc_ci.ops.live_proof verify --plan agent/plans/PLAN-hostinger-upgrade-followups.md` rc=0. Also `npm run ci-plan-live-proof` rc=0 on each ticking commit.
+  Note (2026-12-12): still open. It waits on a live run through `--config eu-bench` (a branch renet on hostinger needs no ask since 2026-12-09) after a VERIFIED `vm:check -- --changed` on the same tree, and on the LP-bench box of PLAN-config-server-key.md after its K3.
+    (ticked) 2026-12-12T18:00:11Z by d778be9d: both pilot receipts exist and verify: bench LP-bench of PLAN-config-server-key (live_proof verify rc=0, 1 row) and hostinger LP-hostinger of PLAN-hostinger-upgrade-followups (live_proof verify rc=0, 2 rows)
 - [x] V9 [writer] Docs.
     (reopened 2026-11-04) Unmet: the docs lint lane in the Accept does not exist under that name in package.json or this plan, so it was not run. Citations rc 0 and the doc sections are present (docs/agent-reference/plan-records.md:115, docs/agent-reference/ci-gates.md:607). Depends-On is no-dep, so the waiver was vacuous.
   - A "Live proof" section in `docs/agent-reference/plan-records.md`: the header, the LP box form, the verb, the envelope and live body, the ladder and the LP rules.
@@ -256,8 +258,9 @@ Worklist: pending -- filed at promotion
 - [x] V10 [writer] Ledger integrity (review findings 2a2941c4.1 and 2a2941c4.5). CI judges `agent/ledgers/live-proof.jsonl` with no secrets and no network, and LP5 checks only that a row's `id` hashes to its content, so a hand-written row with a recomputed id and `verdict: PASS` would pass the gate. A pre-edit and pre-bash guard refuses any write to that ledger except the append `python3 -m rediacc_ci.ops.live_proof record --write` makes, and the recorder stamps each row with the run's log digest that `verify` re-reads from `.ci/cache/live-proof/` when present. An `LP-<target>` or `LP-none` box tick names the V6 gate's pass on the same tree.
   - Accept: the guard's `test-*.py` rc=0 with a planted hand-appended row refused and a recorder append allowed; `pytest -q .ci/rediacc_ci/tests/test_ops_live_proof.py` rc=0 with a row whose log digest mismatches refused by `verify`.
     (ticked) 2026-10-28T14:59:29Z by d778be9d: V10: ledger guards in commit 37ede82ab; test-block_live_proof_ledger_write.py rc=0 (FAILURES 0), the shell-write guard test rc=0, test_ops_live_proof.py 37 passed including the log-digest mismatch refused by verify
-- [ ] LP-none: this plan carries `Live-Proof: none` because its Owns hit no deployable surface (proof tooling is excluded by item 2). V8 exercises the tooling end to end on both targets.
+- [x] LP-none: this plan carries `Live-Proof: none` because its Owns hit no deployable surface (proof tooling is excluded by item 2). V8 exercises the tooling end to end on both targets.
   - Accept: `npm run check:ci-plan-live-proof` rc=0 on the commit that ticks V8.
+    (ticked) 2026-12-20T06:36:52Z by d778be9d: first-draft twin of the revised LP-none (114951f1), closed with it by the plan rule; V8 is ticked (commit:58e5d26f7) and the V7 pilot receipts verified in commit:04ed6b88cb
 
 ### Tasks of the first draft (superseded by the revision above)
 
@@ -296,14 +299,17 @@ Kept byte for byte because a box is a durable record. Each closes, ticked with i
 - [x] V6 [lead] Migration. Add the `Live-Proof:` line and the `LP-<target> [live]` boxes (with Accept sub-lines) to every required live plan listed in Design item 7, then regenerate `plan-boxes.json`. Any `none` gets the waiver Question 2 settles. Retro rows only as Question 3 allows.
   - Accept: `npm run check:ci-plan-live-proof` rc=0 with zero LP1 to LP3 findings; `npm run check:ci-plan-boxes` rc=0; `npm run check:ci-plan-deps` rc=0.
     (ticked) 2026-10-28T15:37:03Z by d778be9d: superseded first-draft V6 migration, closed with the revised V7 (7acacf6d) in commit 494cb756e; check:ci-plan-live-proof rc=0
-- [ ] V7 [lead] Pilot: one real receipt end to end on bench and one on hostinger through `--config eu-bench`. Candidate: PLAN-config-server-key's live box, after its K3 provisioning. Run `worklist.py --live-proof <me> agent/plans/PLAN-config-server-key.md <LP-bench sig> --tick --write`.
+- [x] V7 [lead] Pilot: one real receipt end to end on bench and one on hostinger through `--config eu-bench`. Candidate: PLAN-config-server-key's live box, after its K3 provisioning. Run `worklist.py --live-proof <me> agent/plans/PLAN-config-server-key.md <LP-bench sig> --tick --write`.
   - Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.live_proof verify --plan agent/plans/PLAN-config-server-key.md` rc=0, and `npm run ci-plan-live-proof` rc=0 on the commit that ticks it.
+  Note (2026-12-12): first-draft twin of V8; it closes with V8's live pilot.
+    (ticked) 2026-12-12T18:00:15Z by d778be9d: both pilot receipts exist and verify: bench LP-bench of PLAN-config-server-key (live_proof verify rc=0, 1 row) and hostinger LP-hostinger of PLAN-hostinger-upgrade-followups (live_proof verify rc=0, 2 rows)
 - [x] V8 [writer] Docs: a "Live proof" section in `docs/agent-reference/plan-records.md` covering the header, the LP box form, the verb, the receipt schema and the LP rules.
     (reopened 2026-11-04) Unmet: the docs lint lane, as for V9, which this twin closes with.
   - Accept: `npm run check:ci-plan-citations` rc=0, and the gates V9 names rc=0. (corrected 2026-11-04.)
     (ticked) 2026-11-04T16:26:47Z by d778be9d: commit:58e5d26f7 first-draft twin of V9, closed with it: check:ci-plan-citations rc=0 and the gates V9 names rc=0
     (ticked) 2026-11-04T09:36:25Z by d778be9d: fileline:docs/agent-reference/plan-records.md:115 V8 first-draft twin of V9, closed with it by the plan's rule. DEPS-WAIVED: this box's evidence does not depend on the open prerequisite
-- [ ] LP-none: this plan carries `Live-Proof: none` because its Owns hit no deployable surface. V7 is its live exercise.
+- [x] LP-none: this plan carries `Live-Proof: none` because its Owns hit no deployable surface. V7 is its live exercise.
+    (ticked) 2026-12-20T06:36:48Z by d778be9d: revised LP-none: V7, its live exercise, is ticked with both pilot receipts verified in commit:04ed6b88cb; check:ci-plan-live-proof reports no finding on this plan (rc=1 tree-wide from 23 findings in other plans, read 2026-12-20)
 
 ## Operator rulings 2026-11-04
 

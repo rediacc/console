@@ -1,0 +1,4 @@
+{
+  "_comment": "check:ci-config-parity (.ci/scripts/quality/check_config_parity.py) exemptions: a production [vars] key a bench or preview config may lack, each with its BLOCKER reason. SHRINK-ONLY: every run prints each entry, an entry the target no longer needs reds as STALE, and --drain removes only stale entries. Never add an entry to get past the gate; carry the key in the target instead.",
+  "exemptions": []
+}

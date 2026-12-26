@@ -74,14 +74,14 @@ export const isNotTranslationKey = (key) => {
   return false;
 };
 
+/** Whether `segments` resolve in a locale resource. i18next's `ignoreJSONStructure` (on by default) also resolves a key stored flat with its dots, whole or part-way down the tree, so a prefix of the segments may be one literal key (`"animations.cowClone.fork": "Fork"` beside nested objects). */
 export const hasPath = (resource, segments) => {
-  if (!resource) return false;
-  let current = resource;
-  for (const segment of segments) {
-    if (!Object.hasOwn(current, segment)) {
-      return false;
-    }
-    current = current[segment];
+  if (!resource || typeof resource !== 'object') return false;
+  for (let take = segments.length; take >= 1; take--) {
+    const head = segments.slice(0, take).join('.');
+    if (!Object.hasOwn(resource, head)) continue;
+    if (take === segments.length) return true;
+    if (hasPath(resource[head], segments.slice(take))) return true;
   }
-  return true;
+  return false;
 };

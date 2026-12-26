@@ -12,16 +12,16 @@ language: en
 
 > **When The Lights Go Out, Your Business Stays On.**
 
-**Note:** This is a **use case example** demonstrating how Rediacc can solve this problem. As a startup, these scenarios represent potential applications rather than completed case studies.
+**Note:** This is a **use case example** demonstrating how Rediacc can solve this problem. Rediacc is a startup, and these scenarios are potential applications, not completed case studies.
 
-**Crisis Scenario:** A massive blackout affected Spain and Portugal on April 28, 2025, triggered by a damaged transmission line in France. The power outage brought down critical IT infrastructure, causing major banks and tech companies to lose access to their systems.
+**Crisis Scenario:** A massive blackout affected Spain and Portugal on April 28, 2025, after a fast rise of the voltage in the Spanish grid. The power outage brought down critical IT infrastructure, causing major banks and tech companies to lose access to their systems.
 
 ## The Problem
 
 The Iberian power grid faced a catastrophic failure cascade:
 
-* A **fire in southwest France** damaged a critical transmission line
-* The damage caused **sudden disconnection** of cross-border interconnections
+* The **voltage in the grid rose** quickly and out of control
+* Power plants, most of them in Spain, **disconnected one after another**
 * Spain and Portugal became **electrically isolated** from the European grid
 
 **Impact on Businesses:**
@@ -37,24 +37,24 @@ The Iberian power grid faced a catastrophic failure cascade:
 ## Crisis Impact
 
 The IT service disruption led to:
-* **Financial system collapse** with estimated €4.5 billion in transaction delays
-* Critical business data becoming inaccessible for 14+ hours
-* Major e-commerce platforms experiencing complete shutdown
-* Customer service systems failing across multiple industries
+* **Financial transactions were delayed** across the country
+* Critical business data was out of reach for hours
+* Major e-commerce platforms were completely down
+* Customer service systems failed across multiple industries
 
 ## Rediacc Solution
 
-A major Spanish banking group that implemented Rediacc's cross-continental replication solution maintained operations throughout the crisis:
+This is how a bank could prepare with a second site on another continent:
 
 ![Banking Continuity During Blackout](/img/blackout-continuity.svg)
 
 ### 1. **Intercontinental Data Mirroring**
-* Core banking databases and transaction systems would be **continuously replicated** to data centers in the United States
-* Customer data and transaction records would stay synchronized within the replication lag your link and volume allow
+* Copies of the core banking databases go to data centers in the United States **on a schedule**
+* Each copy is as old as its last run. Later changes are not in it
 
 ### 2. **Seamless Operational Transition**
-* When the Spanish servers lost power, traffic would be **automatically redirected** to the U.S.-based systems
-* Customers would see a brief interruption while the redirect completes, rather than an outage lasting as long as the grid failure
+* When the Spanish servers lose power, the team **starts the copies** on the U.S. servers and points the domain to them
+* Customers see an interruption until the copies run and the domain has switched
 
 ### 3. **Remote Service Continuation**
 * Call centers in unaffected countries could reach the replicated systems and keep supporting customers
@@ -63,12 +63,12 @@ A major Spanish banking group that implemented Rediacc's cross-continental repli
 ## Potential Outcome
 
 **Business Continuity:**
-* Competitors were offline for 14+ hours. A bank running this architecture would stay serving through the same window
+* A bank with a copy in another region can serve customers again while the local power is still out
 
 **Continuity of Service:**
 * It could keep processing transactions while institutions without a second region could not
 
 **Financial Protection:**
 * It would avoid the transaction-failure losses that accrue for every hour a payment system is down
-* No data would be lost or corrupted, so no recovery operation would be needed
+* Changes made after the last copy stay on the Spanish servers until the power returns
 

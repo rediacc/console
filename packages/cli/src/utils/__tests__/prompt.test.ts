@@ -1,4 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  type CommandRequestContext,
+  createOutputState,
+  noteYes,
+  runInRequestContext,
+} from '../../services/core/request-context.js';
 import { askConfirm } from '../prompt.js';
 
 describe('utils/prompt askConfirm', () => {
@@ -38,5 +44,46 @@ describe('utils/prompt askConfirm', () => {
     await expect(askConfirm('Delete?')).rejects.toThrow('process.exit called');
     expect(exitSpy).toHaveBeenCalledWith(2);
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Use --yes to auto-confirm'));
+  });
+
+  describe('inside a served request', () => {
+    const request = (confirmed?: boolean): CommandRequestContext => ({
+      output: createOutputState(),
+      stdout: [],
+      stderr: [],
+      ...(confirmed === undefined ? {} : { confirmed }),
+    });
+
+    it('a confirmed request answers yes without a prompt', async () => {
+      await expect(runInRequestContext(request(true), () => askConfirm('Delete?'))).resolves.toBe(
+        true
+      );
+    });
+
+    it.each([
+      ['the environment of the process says yes', '1', undefined],
+      ['the daemon was started on a terminal', undefined, true],
+    ])('an unconfirmed request is refused with its question although %s', async (_n, yes, tty) => {
+      if (yes) process.env.REDIACC_YES = yes;
+      Object.defineProperty(process.stdin, 'isTTY', { value: tty, configurable: true });
+      const context = request();
+      await expect(runInRequestContext(context, () => askConfirm('Delete?'))).rejects.toMatchObject(
+        {
+          exitCode: 2,
+          message: expect.stringContaining('Use --yes to auto-confirm'),
+        }
+      );
+      expect(context.confirmQuestion).toBe('Delete?');
+    });
+
+    it('--yes confirms its own request only, never the process', async () => {
+      const context = request();
+      await runInRequestContext(context, () => {
+        noteYes();
+        return Promise.resolve();
+      });
+      expect(context.confirmed).toBe(true);
+      expect(process.env.REDIACC_YES).toBeUndefined();
+    });
   });
 });

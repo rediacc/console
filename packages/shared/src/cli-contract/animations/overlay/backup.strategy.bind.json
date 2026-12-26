@@ -1,0 +1,69 @@
+{
+  "command": "backup strategy bind",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "check-bindable",
+      "titleKey": "console.animations.cmd.backup-strategy-bind.steps.check-bindable.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "bind-machine",
+      "titleKey": "console.animations.cmd.backup-strategy-bind.steps.bind-machine.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "register-replication",
+      "titleKey": "console.animations.cmd.backup-strategy-bind.steps.register-replication.title",
+      "detailKey": "console.animations.cmd.backup-strategy-bind.steps.register-replication.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "strategy": {
+      "from": "args",
+      "path": "strategy",
+      "required": true
+    },
+    "machine": {
+      "from": "args",
+      "path": "--machine",
+      "required": true
+    },
+    "strategyConfig": {
+      "from": "config",
+      "path": "backupStrategies",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.backup-strategy-bind.badge.bound",
+      "summaryKey": "console.animations.cmd.backup-strategy-bind.end.succeeded",
+      "next": "backup schedule -m {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-strategy-bind.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Config-local write plus optional replication-rule registration on the account server; no step events from any backend.",
+    "A rule that cannot be registered is only a warning line after the bind is written; no machine-readable partial state."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/backup-strategy.ts:386",
+      "packages/cli/src/commands/backup-strategy.ts:392",
+      "packages/cli/src/commands/backup-strategy.ts:395"
+    ]
+  }
+}

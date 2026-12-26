@@ -1,0 +1,25 @@
+{
+  "note": "Predicted from outside the codebase. See docs/04-families.md.",
+  "objectColors": {
+    "original": "teal",
+    "forkOrCopy": "purple",
+    "imageOnlyOrPartialSafe": "amber",
+    "deletedOrFailed": "red",
+    "cancelled": "grey",
+    "progress": "one neutral accent for all steps"
+  },
+  "families": {
+    "cow-clone": { "picture": "Source and new card(s) linked to one shared block row; nothing flies", "data": ["name:tag", "machine", "guid", "networkId", "ipRange", "routeUrl", "bytesShared", "bytesCopied"], "partialFailure": "Fork created but not registered, plus cleanup command" },
+    "transfer": { "picture": "Card or files travel along a wire between two boxes", "data": ["source", "target", "addresses", "bytesDone", "bytesTotal", "rateBps"], "partialFailure": "Partial image on target (checked), plus cleanup" },
+    "history": { "picture": "Small commit graph: nodes, branch flags, lanes", "data": ["commitIds", "branch", "fileCounts"], "partialFailure": "Merge stopped with conflicts, plus list" },
+    "lifecycle": { "picture": "Card with container dots lighting or going dark; frost for frozen", "data": ["services", "containerCount", "health"], "partialFailure": "Which containers are up and which are not" },
+    "traffic": { "picture": "Route arrow from the domain to a card; swings, splits or pauses", "data": ["domain", "target", "weights"], "partialFailure": "Route unchanged (checked)" },
+    "storage": { "picture": "Disk bar on the card; blocks return to the machine pool", "data": ["sizeBefore", "sizeAfter", "bytesReclaimed"], "partialFailure": "Size unchanged or repo offline" },
+    "backup-vault": { "picture": "A vault beside the machine; chunks stream in or are assembled out", "data": ["snapshotId", "bytesNew", "bytesReused", "retention"], "partialFailure": "Partial snapshot or restore (checked)" },
+    "machine-lifecycle": { "picture": "A row of machine boxes; a box is assembled, gets layers, or leaves", "data": ["provider", "machine", "ip", "versions"], "partialFailure": "Half-provisioned machine (checked), plus cleanup" },
+    "health-check": { "picture": "Checklist ticking green, amber or red; wrench for repair", "data": ["checks", "results", "exitCode"], "partialFailure": "Which fixes applied and which failed" },
+    "access": { "picture": "Small badges (key, chip, lock) moving into or out of a card or machine", "data": ["keyOrDeviceName", "digest"], "partialFailure": "Grant not applied (checked)", "rule": "Never render secret values" },
+    "destructive": { "picture": "Red outline in the preview; the object breaks apart", "data": ["whatGoes", "recoverable", "delayDays"], "partialFailure": "Partly deleted (checked)" },
+    "inspect": { "picture": "No action animation: short loading state, then a clear result view", "data": ["result"], "partialFailure": "Error view" }
+  }
+}

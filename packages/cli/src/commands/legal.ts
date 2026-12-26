@@ -1,23 +1,24 @@
-import { SITE_LOCALES } from '@rediacc/locales';
 import {
   LEGAL_DOCUMENTS,
   LEGAL_ENTITY,
   LEGAL_URLS,
   type LegalDocumentId,
+  type LegalDocumentVersion,
   termsAt,
 } from '@rediacc/shared/legal';
 import type { Command } from 'commander';
-import i18n from 'i18next';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
 import { configService } from '../services/config/config-resources.js';
+import { consentLanguage } from '../services/core/context-language.js';
 import { outputService } from '../services/core/output.js';
 import { handleError } from '../utils/errors.js';
+import { registerCreditsCommand } from './credits.js';
 
 const TERMS_STATUS_PATH = '/account/api/v1/terms/status';
-/** Where third-party notices live; `rdc legal` only points at it. */
-const CREDITS_COMMAND = 'rdc credits --licenses';
+/** Where third-party notices live; `rdc legal terms` only points at it. */
+const CREDITS_COMMAND = 'rdc legal credits --licenses';
 
 interface AcceptedTerms {
   version: string;
@@ -38,22 +39,26 @@ export interface LegalInfo {
   acceptedUnreachable: boolean;
   entity: {
     legalName: string;
-    registryCode: string;
+    registryCode?: string;
     registerName: string;
-    vatNumber: string;
+    vatNumber?: string;
     registeredAddress: string;
   };
   thirdPartyNotices: string;
 }
 
-function documentLanguage(): (typeof SITE_LOCALES)[number] {
-  const lang = (i18n.language || 'en').split('-')[0];
-  return (SITE_LOCALES as readonly string[]).includes(lang)
-    ? (lang as (typeof SITE_LOCALES)[number])
-    : 'en';
+interface TermsRef {
+  version: string;
+  sha256: string;
+  /** The archive URL of the version. */
+  url: string;
+  effective: string;
 }
 
 interface TermsStatusResponse {
+  /** What applies to this account: the server counts the notice period from the mail it sent. */
+  current: TermsRef;
+  upcoming: TermsRef | null;
   accepted?: { version?: string; acceptedAt?: string; method?: string } | null;
 }
 
@@ -62,31 +67,62 @@ function answeredWithStatus(error: unknown): boolean {
   return typeof (error as { status?: unknown } | null)?.status === 'number';
 }
 
-/** The acceptance the account server holds, or null when it holds none. */
-async function accountAcceptance(): Promise<AcceptedTerms | null> {
-  const { accepted } = await accountServerFetch<TermsStatusResponse>(TERMS_STATUS_PATH);
-  if (!accepted?.version) return null;
+/** The Terms as they stand for this config, and the acceptance on record. */
+interface TermsStanding {
+  current: TermsRef;
+  upcoming?: TermsRef;
+  accepted: AcceptedTerms | null;
+  unreachable: boolean;
+}
+
+/** The published dates, from the manifest bundled with the CLI: the answer without an account. */
+function publishedTerms(now: Date): Pick<TermsStanding, 'current' | 'upcoming'> {
+  const ref = (v: LegalDocumentVersion): TermsRef => ({
+    version: v.version,
+    sha256: v.sha256,
+    url: v.archiveUrl,
+    effective: v.effective,
+  });
+  const { current, upcoming } = termsAt(now);
+  return { current: ref(current), ...(upcoming ? { upcoming: ref(upcoming) } : {}) };
+}
+
+/** The account server's answer: which version applies to this account from which day, and what it accepted. */
+async function accountTerms(): Promise<TermsStanding> {
+  const { accepted, current, upcoming } =
+    await accountServerFetch<TermsStatusResponse>(TERMS_STATUS_PATH);
   return {
-    version: accepted.version,
-    acceptedAt: accepted.acceptedAt ?? null,
-    method: accepted.method ?? null,
-    source: 'account',
+    current,
+    ...(upcoming ? { upcoming } : {}),
+    accepted: accepted?.version
+      ? {
+          version: accepted.version,
+          acceptedAt: accepted.acceptedAt ?? null,
+          method: accepted.method ?? null,
+          source: 'account',
+        }
+      : null,
+    unreachable: false,
   };
 }
 
-/** The acceptance on record: the account server's answer when logged in, this config's state when anonymous. A server that cannot answer leaves it unknown, flagged `unreachable`. */
-async function acceptedTerms(): Promise<{ accepted: AcceptedTerms | null; unreachable: boolean }> {
+/**
+ * The account server's answer when logged in, the published dates with this config's own acceptance when anonymous. A
+ * server that cannot answer leaves the acceptance unknown, flagged `unreachable`, beside the published dates.
+ */
+async function termsStanding(now: Date): Promise<TermsStanding> {
   if (getSubscriptionTokenState().kind === 'ready') {
     try {
-      return { accepted: await accountAcceptance(), unreachable: false };
+      return await accountTerms();
     } catch (error) {
       // A server that ANSWERED with an error status (401, 500) is not unreachable: surface its refusal instead of labelling it a network failure.
       if (answeredWithStatus(error)) throw error;
-      return { accepted: null, unreachable: true };
+      return { ...publishedTerms(now), accepted: null, unreachable: true };
     }
   }
   const stored = (await configService.getCurrent())?.state?.terms;
   return {
+    ...publishedTerms(now),
     accepted: stored
       ? {
           version: stored.version,
@@ -100,9 +136,8 @@ async function acceptedTerms(): Promise<{ accepted: AcceptedTerms | null; unreac
 }
 
 export async function collectLegalInfo(now = new Date()): Promise<LegalInfo> {
-  const lang = documentLanguage();
-  const state = termsAt(now);
-  const { accepted, unreachable } = await acceptedTerms();
+  const lang = consentLanguage();
+  const { current, upcoming, accepted, unreachable } = await termsStanding(now);
   const documents = Object.values(LEGAL_DOCUMENTS)
     .filter((doc) => doc !== undefined)
     .map((doc) => ({
@@ -113,14 +148,12 @@ export async function collectLegalInfo(now = new Date()): Promise<LegalInfo> {
   return {
     documents,
     terms: {
-      version: state.current.version,
-      sha256: state.current.sha256,
-      effective: state.current.effective,
-      archiveUrl: state.current.archiveUrl,
+      version: current.version,
+      sha256: current.sha256,
+      effective: current.effective,
+      archiveUrl: current.url,
     },
-    ...(state.upcoming
-      ? { upcoming: { version: state.upcoming.version, effective: state.upcoming.effective } }
-      : {}),
+    ...(upcoming ? { upcoming: { version: upcoming.version, effective: upcoming.effective } } : {}),
     accepted,
     acceptedUnreachable: unreachable,
     entity: {
@@ -145,6 +178,23 @@ function acceptedLine(info: LegalInfo): string {
   return info.acceptedUnreachable
     ? t('commands.legal.acceptedUnreachable')
     : t('commands.legal.notAccepted');
+}
+
+/** The entity sentence: an absent optional value drops out with its label. */
+function entityLine({ entity }: LegalInfo): string {
+  const vars = {
+    // What the record states beyond the invoice fields, for a sentence that names it.
+    ...(LEGAL_ENTITY as { facts?: Readonly<Record<string, string>> }).facts,
+    name: entity.legalName,
+    code: entity.registryCode,
+    register: entity.registerName,
+    vat: entity.vatNumber,
+    address: entity.registeredAddress,
+  };
+  if (entity.registryCode && entity.vatNumber) return t('commands.legal.entity', vars);
+  if (entity.registryCode) return t('commands.legal.entityNoVat', vars);
+  if (entity.vatNumber) return t('commands.legal.entityNoCode', vars);
+  return t('commands.legal.entityNoNumbers', vars);
 }
 
 export function renderLegal(info: LegalInfo): string {
@@ -173,21 +223,22 @@ export function renderLegal(info: LegalInfo): string {
   lines.push(
     acceptedLine(info),
     '',
-    t('commands.legal.entity', {
-      name: info.entity.legalName,
-      code: info.entity.registryCode,
-      register: info.entity.registerName,
-      vat: info.entity.vatNumber,
-      address: info.entity.registeredAddress,
-    }),
+    entityLine(info),
     t('commands.legal.credits', { command: info.thirdPartyNotices })
   );
   return lines.join('\n');
 }
 
+/** `rdc legal terms|credits`: the bundled legal documents and the third-party credits. */
 export function registerLegalCommand(program: Command): void {
-  program
+  const legal = program
     .command('legal')
+    .summary(t('commands.legal.groupDescriptionShort'))
+    .description(t('commands.legal.groupDescription'));
+
+  // legal terms [--json]
+  legal
+    .command('terms')
     .summary(t('commands.legal.descriptionShort'))
     .description(t('commands.legal.description'))
     .option('--json', t('options.json'))
@@ -200,4 +251,6 @@ export function registerLegalCommand(program: Command): void {
         handleError(error);
       }
     });
+
+  registerCreditsCommand(legal, program);
 }

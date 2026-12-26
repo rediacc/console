@@ -1,6 +1,8 @@
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// What an agent is refused is in backup-taken-away.test.ts.
+vi.mock('../../services/policy/lineage-owner.js', () => ({ assertAgentMayTakeBackups: vi.fn() }));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key} ${JSON.stringify(params)}` : key,
@@ -8,6 +10,15 @@ vi.mock('../../i18n/index.js', () => ({
 
 const mockAccountServerFetch = vi.hoisted(() => vi.fn());
 // These verbs read the hosted backup plane, which needs a login (PLAN-free-license R13); a logged-in operator is the case under test.
+const mockOwners = vi.hoisted(() => vi.fn());
+const mockElsewhere = vi.hoisted(() => vi.fn());
+const mockOwnerOf = vi.hoisted(() => vi.fn());
+vi.mock('../../services/backup/backup-lines.js', () => ({
+  ownersByStream: mockOwners,
+  backupsElsewhere: mockElsewhere,
+  ownerOfSnapshot: mockOwnerOf,
+  SNAPSHOT_ID: /^\d{8}T\d{6}Z-[0-9a-f]{16}$/,
+}));
 vi.mock('../../services/account/subscription-auth.js', () => ({
   getSubscriptionTokenState: () => ({
     kind: 'ready',
@@ -29,8 +40,8 @@ const mockResolveRepoRef = vi.hoisted(() => vi.fn());
 const mockResolveRepoRefLocal = vi.hoisted(() => vi.fn());
 vi.mock('../../utils/repo-target.js', () => ({
   resolveRepoRef: mockResolveRepoRef,
-  resolveRepoRefLocal: mockResolveRepoRefLocal,
 }));
+vi.mock('../../utils/repo-ref-local.js', () => ({ resolveRepoRefLocal: mockResolveRepoRefLocal }));
 
 const mockRecordBackupRun = vi.hoisted(() => vi.fn());
 vi.mock('../../services/backup/backup-runs-state.js', () => ({
@@ -38,14 +49,16 @@ vi.mock('../../services/backup/backup-runs-state.js', () => ({
 }));
 
 const mockGetRepository = vi.hoisted(() => vi.fn());
+const mockGetCurrent = vi.hoisted(() => vi.fn());
 vi.mock('../../services/config/config-resources.js', () => ({
-  configService: { getRepository: mockGetRepository },
+  configService: { getRepository: mockGetRepository, getCurrent: mockGetCurrent },
 }));
 
 const mockPrint = vi.hoisted(() => vi.fn());
+const mockInfo = vi.hoisted(() => vi.fn());
 vi.mock('../../services/core/output.js', () => ({
   outputService: {
-    info: vi.fn(),
+    info: mockInfo,
     success: vi.fn(),
     warn: vi.fn(),
     error: vi.fn(),
@@ -73,6 +86,11 @@ vi.mock('../../utils/errors.js', async () => {
     },
   };
 });
+
+const mockRenderFailure = vi.hoisted(() => vi.fn());
+vi.mock('../../utils/local-execution-failures.js', () => ({
+  renderLocalExecutionFailure: mockRenderFailure,
+}));
 
 const { outputService } = await import('../../services/core/output.js');
 const { registerBackupStorageCommands } = await import('../backup-storage.js');
@@ -125,6 +143,32 @@ describe('backup usage', () => {
     const printed = mockPrint.mock.calls.map((c) => String(c[0])).join('\n');
     expect(printed).toContain('shop');
     expect(printed).toContain('lin-1');
+    expect(mockInfo.mock.calls.join()).not.toContain('is deleted since');
+  });
+
+  it('says of whom the repository is deleted, and how to see what is left', async () => {
+    const past = '2026-12-01T00:00:00.000Z';
+    const lineage = (lineageGuid: string, orphanedAt: string | null) => ({
+      ...{ lineageGuid, orphanedAt, storedBytes: 1, liveBytes: 1, waitingBytes: 0 },
+      ...{ chunkCount: 1, logicalBytes: 1, updatedAt: past },
+    });
+    mockAccountServerFetch.mockResolvedValue({
+      ...{ usedBytes: 1, quotaBytes: 9, liveBytes: 1, leasedBytes: 0, chunkCount: 1 },
+      ...{ waitingBytes: 0, waitingChunks: 0, churnCapBytes: 0 },
+      // In two stores, not in the config, waiting out its days, and alive.
+      lineages: [
+        ...[lineage('lin-1', past), lineage('lin-1', past), lineage('gone', past)],
+        ...[lineage('later', '2999-01-01T00:00:00.000Z'), lineage('alive', null)],
+      ],
+    });
+    await run(['usage']);
+    const said = mockInfo.mock.calls.map((c) => String(c[0])).filter((l) => / is deleted /.test(l));
+    expect(said).toEqual([
+      expect.stringMatching(
+        /^"shop" is deleted since 2026-12-01.*rdc backup purge shop --dry-run$/
+      ),
+      expect.stringMatching(/lineage gone is deleted .*rdc backup purge --lineage gone --dry-run$/),
+    ]);
   });
 });
 
@@ -158,18 +202,37 @@ describe('backup verify', () => {
     expect(process.exitCode).not.toBe(1);
   });
 
-  it('defaults to level=spot and leaves a mismatch to the rendered failure, printing nothing more', async () => {
-    // The real executor renders the failure envelope and sets the exit code; verify must add no second document.
-    mockExecuteRepoFunction.mockImplementation(() => {
+  it('defaults to level=spot and renders a mismatch after the records, printing nothing on stdout', async () => {
+    const failed = {
+      success: false,
+      exitCode: 1,
+      error: 'verification found problems (see records above)',
+      stdout: '{"status":"mismatch"}\n',
+    };
+    mockRenderFailure.mockImplementation(() => {
       process.exitCode = 1;
-      return Promise.resolve({ success: false });
     });
-    await run(['verify', 'shop']);
+    mockExecuteRepoFunction.mockResolvedValue(failed);
+    const stderrWrite = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+    try {
+      await run(['verify', 'shop']);
 
-    expect(mockPrint).not.toHaveBeenCalled();
+      expect(mockPrint).not.toHaveBeenCalled();
+      // The record "see records above" refers to reaches the operator, before the failure rendering.
+      expect(stderrWrite.mock.calls.map((c) => String(c[0])).join('')).toContain(
+        '"status":"mismatch"'
+      );
+      expect(mockRenderFailure).toHaveBeenCalledWith(failed, failed.error);
+      expect(stderrWrite.mock.invocationCallOrder[0]).toBeLessThan(
+        mockRenderFailure.mock.invocationCallOrder[0]
+      );
+    } finally {
+      stderrWrite.mockRestore();
+    }
 
     const call = mockExecuteRepoFunction.mock.calls[0];
     expect(call[3]).toEqual({ level: 'spot' });
+    expect((call[4] as { failureIsAnswer?: boolean }).failureIsAnswer).toBe(true);
     expect(plannedSteps(call)[2].params).toEqual({ repo: 'shop' });
     expect(process.exitCode).toBe(1);
   });
@@ -184,6 +247,26 @@ describe('backup verify', () => {
 });
 
 describe('backup manifests', () => {
+  beforeEach(() => void mockElsewhere.mockReset().mockResolvedValue([]));
+
+  it('a restored app: the listing says that there are earlier backups in another lineage, and how to get them', async () => {
+    mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop2:latest' });
+    mockGetRepository.mockResolvedValue({ repositoryGuid: 'app2' });
+    mockAccountServerFetch.mockResolvedValue({ manifests: [] });
+    const newest = '20261212T020000Z-aaaaaaaaaaaaaaaa';
+    mockElsewhere.mockResolvedValue([
+      { machine: 'web', machineName: 'web', isEarly: true, newest },
+    ]);
+    const { outputService } = await import('../../services/core/output.js');
+    await run(['manifests', 'shop2']);
+    expect(mockElsewhere).toHaveBeenCalledWith('app2', 'app2');
+    expect(outputService.info).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /"shop2" has more backups.*earlier.*20261212T020000Z-a+\..*rdc backup restore shop2@web -m <machine> --as <name> --at <time>/
+      )
+    );
+  });
+
   it('scopes to a repo lineage when a ref is given', async () => {
     mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop', name: 'shop', tag: 'latest' });
     mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-1', grandGuid: 'lin-1' });
@@ -212,6 +295,37 @@ describe('backup manifests', () => {
     addedChunkCount: 3,
     createdAt: '2026-10-01T10:00:00.000Z',
     ...over,
+  });
+
+  const FORK = {
+    ...{ repository: 'shop:test', repositoryGuid: 'fork-1', machine: 'm1', machineId: 'code-1' },
+    ...{ isFork: true, isOldPlace: false },
+  };
+  const OLD = { ...FORK, repository: 'shop', machine: 'm0', isFork: false, isOldPlace: true };
+  const listed = { manifests: [entry({}), entry({ streamId: 's-2' }), entry({ streamId: 's-3' })] };
+
+  it('says of each snapshot which repository and machine it came from', async () => {
+    mockAccountServerFetch.mockResolvedValue(listed);
+    mockOwners.mockResolvedValue(
+      new Map([
+        ['s-1', FORK],
+        ['s-2', OLD],
+      ])
+    );
+    await run(['manifests']);
+    const rows = JSON.parse(mockPrint.mock.calls[0]?.[0] as string) as Record<string, string>[];
+    expect(rows.map((r) => [r.repo, r.machine])).toEqual([
+      ['shop:test', 'm1'],
+      ['shop', 'm0 (not its place now)'],
+      [expect.any(String), '-'],
+    ]);
+  });
+
+  it('says so when the account server does not tell', async () => {
+    mockAccountServerFetch.mockResolvedValue(listed);
+    mockOwners.mockResolvedValue(undefined);
+    await run(['manifests']);
+    expect(outputService.warn).toHaveBeenCalledWith('commands.backup.manifests.ownersUnknown');
   });
 
   it('renders newest first with repo name, short parent, humanized sizes and index', async () => {
@@ -303,11 +417,19 @@ describe('backup manifests', () => {
  * `retentionPolicySweep` deletes, the operator typed a correct command, and the
  * snapshots they asked to keep are gone.
  */
+/** The account's answer once the job behind a request is done. */
+function doneJob(result: Record<string, unknown>) {
+  return { job: { id: 'job-1', status: 'done', error: null, ...result } };
+}
+
 describe('backup retention', () => {
   it('shows the policy the SERVER is enforcing, scoped to the lineage', async () => {
     mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop', name: 'shop', tag: 'latest' });
     mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-1', grandGuid: 'lin-1' });
-    mockAccountServerFetch.mockResolvedValue({ policies: [], streams: [] });
+    mockAccountServerFetch.mockResolvedValue({
+      policies: [],
+      ...doneJob({ preview: { policySource: 'default', streams: [] } }),
+    });
 
     await run(['retention', 'shop']);
 
@@ -331,15 +453,17 @@ describe('backup retention', () => {
     mockAccountServerFetch.mockImplementation((url: string) =>
       Promise.resolve(
         url.includes('/retention/preview')
-          ? {
-              lineageGuid: 'lin-1',
-              policySource: 'plan',
-              streams: [{ streamId: 's-1', policySource: 'plan', policy: knobs }],
-              deleted: [],
-              keptSnapshots: 4,
-              freedBytes: 0,
-              freedChunks: 0,
-            }
+          ? doneJob({
+              preview: {
+                lineageGuid: 'lin-1',
+                policySource: 'plan',
+                streams: [{ streamId: 's-1', policySource: 'plan', policy: knobs }],
+                deleted: [],
+                keptSnapshots: 4,
+                freedBytes: 0,
+                freedChunks: 0,
+              },
+            })
           : { policies: [] }
       )
     );
@@ -347,7 +471,8 @@ describe('backup retention', () => {
     await run(['retention', 'shop']);
 
     expect(mockAccountServerFetch).toHaveBeenCalledWith(
-      '/account/api/v1/backups/retention/preview?lineage=lin-1'
+      '/account/api/v1/backups/retention/preview',
+      { method: 'POST', body: { lineageGuid: 'lin-1' } }
     );
     const infos = vi.mocked(outputService.info).mock.calls.map((c) => String(c[0]));
     expect(infos.join('\n')).toContain('commands.backup.retention.effective');
@@ -361,20 +486,27 @@ describe('backup retention', () => {
   it('retention preview lists the snapshots the next sweep deletes and the bytes freed (F6)', async () => {
     mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop', name: 'shop', tag: 'latest' });
     mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-1', grandGuid: 'lin-1' });
-    mockAccountServerFetch.mockResolvedValue({
-      lineageGuid: 'lin-1',
-      policySource: 'default',
-      streams: [],
-      deleted: [{ snapshotId: 'snap-old', streamId: 's-1', createdAt: '2026-01-01T00:00:00.000Z' }],
-      keptSnapshots: 7,
-      freedBytes: 4096,
-      freedChunks: 1,
-    });
+    mockAccountServerFetch.mockResolvedValue(
+      doneJob({
+        preview: {
+          lineageGuid: 'lin-1',
+          policySource: 'default',
+          streams: [],
+          deleted: [
+            { snapshotId: 'snap-old', streamId: 's-1', createdAt: '2026-01-01T00:00:00.000Z' },
+          ],
+          keptSnapshots: 7,
+          freedBytes: 4096,
+          freedChunks: 1,
+        },
+      })
+    );
 
     await run(['retention', 'preview', 'shop']);
 
     expect(mockAccountServerFetch).toHaveBeenCalledWith(
-      '/account/api/v1/backups/retention/preview?lineage=lin-1'
+      '/account/api/v1/backups/retention/preview',
+      { method: 'POST', body: { lineageGuid: 'lin-1' } }
     );
     expect(mockPrint.mock.calls.map((c) => String(c[0])).join('\n')).toContain('snap-old');
     const infos = vi.mocked(outputService.info).mock.calls.map((c) => String(c[0]));
@@ -421,6 +553,26 @@ describe('backup retention', () => {
     const body = init.body as Record<string, unknown>;
     // THE DEFECT: a flag mapped to the wrong field, or sent as a STRING. Zod would reject a string, but a mis-mapped field is accepted and silently changes which snapshots survive.
     expect(body).toEqual({ lineageGuid: 'lin-1', keepLast: 7, keepMonthly: 12 });
+  });
+
+  it('set says which forks go by the rule too, and nothing for the rule of one stream', async () => {
+    mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop', name: 'shop', tag: 'latest' });
+    mockGetRepository.mockResolvedValue({ repositoryGuid: 'lin-1' });
+    mockAccountServerFetch.mockResolvedValue({ policies: [] });
+    const tags = {
+      latest: { repositoryGuid: 'lin-1' },
+      test: { repositoryGuid: 'fork-1', grandGuid: 'lin-1' },
+    };
+    mockGetCurrent.mockResolvedValue({
+      resources: { repositories: { shop: { grand: 'latest', tags } } },
+    });
+    const said = () => mockInfo.mock.calls.filter(([line]) => String(line).includes('shop:test'));
+    mockInfo.mockClear();
+    await run(['retention', 'set', 'shop', '--keep-last', '7', '--stream', 'st-1']);
+    expect(said()).toHaveLength(0);
+    await run(['retention', 'set', 'shop', '--keep-last', '7']);
+    expect(said()).toHaveLength(1);
+    mockGetCurrent.mockReset();
   });
 
   it('set --keep-within sends the window as whole seconds', async () => {
@@ -510,15 +662,17 @@ describe('backup retention', () => {
     mockAccountServerFetch.mockImplementation((url: string) =>
       Promise.resolve(
         url.includes('/retention/preview')
-          ? {
-              lineageGuid: 'lin-1',
-              policySource: 'declared',
-              streams: [],
-              deleted: [],
-              keptSnapshots: 0,
-              freedBytes: 0,
-              freedChunks: 0,
-            }
+          ? doneJob({
+              preview: {
+                lineageGuid: 'lin-1',
+                policySource: 'declared',
+                streams: [],
+                deleted: [],
+                keptSnapshots: 0,
+                freedBytes: 0,
+                freedChunks: 0,
+              },
+            })
           : {
               policies: [
                 policyRow({
@@ -542,20 +696,26 @@ describe('backup retention', () => {
   it('preview names why each kept snapshot stays', async () => {
     mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop', name: 'shop', tag: 'latest' });
     mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-1', grandGuid: 'lin-1' });
-    mockAccountServerFetch.mockResolvedValue({
-      lineageGuid: 'lin-1',
-      policySource: 'declared',
-      streams: [],
-      deleted: [{ snapshotId: 'snap-old', streamId: 's-1', createdAt: '2026-01-01T00:00:00.000Z' }],
-      kept: [
-        { snapshotId: 'a', streamId: 's-1', createdAt: 'x', reasons: ['within'] },
-        { snapshotId: 'b', streamId: 's-1', createdAt: 'x', reasons: ['within', 'hourly'] },
-        { snapshotId: 'c', streamId: 's-1', createdAt: 'x', reasons: ['floor'] },
-      ],
-      keptSnapshots: 3,
-      freedBytes: 4096,
-      freedChunks: 1,
-    });
+    mockAccountServerFetch.mockResolvedValue(
+      doneJob({
+        preview: {
+          lineageGuid: 'lin-1',
+          policySource: 'declared',
+          streams: [],
+          deleted: [
+            { snapshotId: 'snap-old', streamId: 's-1', createdAt: '2026-01-01T00:00:00.000Z' },
+          ],
+          kept: [
+            { snapshotId: 'a', streamId: 's-1', createdAt: 'x', reasons: ['within'] },
+            { snapshotId: 'b', streamId: 's-1', createdAt: 'x', reasons: ['within', 'hourly'] },
+            { snapshotId: 'c', streamId: 's-1', createdAt: 'x', reasons: ['floor'] },
+          ],
+          keptSnapshots: 3,
+          freedBytes: 4096,
+          freedChunks: 1,
+        },
+      })
+    );
 
     await run(['retention', 'preview', 'shop']);
 
@@ -633,47 +793,35 @@ describe('backup retention', () => {
  * from another repository never reaches the delete route.
  */
 describe('backup snapshots delete', () => {
-  const owned = { snapshotId: 'snap-1', lineageGuid: 'lin-1', streamId: 's-1', createdAt: 'x' };
-  const resolveUrl = (id: string) =>
-    `/account/api/v1/backups/snapshots/resolve?lineage=lin-1&anchorSnapshotId=${id}`;
-
-  it('deletes through the account route once the id resolves inside the repository lineage', async () => {
+  beforeEach(() => {
     mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop', name: 'shop', tag: 'latest' });
     mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-1', grandGuid: 'lin-1' });
-    mockAccountServerFetch
-      .mockResolvedValueOnce(owned)
-      .mockResolvedValueOnce({ deleted: ['snap-1'] });
+  });
+  const remove = (id: string) => run(['snapshots', 'delete', 'shop', id]);
 
-    await run(['snapshots', 'delete', 'shop', 'snap-1']);
-
-    // One lookup by id: the listing is capped at 500 rows and an older id is not in it.
-    expect(mockAccountServerFetch.mock.calls[0][0]).toBe(resolveUrl('snap-1'));
-    const [url, init] = mockAccountServerFetch.mock.calls[1] as [string, { method: string }];
+  it('deletes through the account route once the id is one of this repository', async () => {
+    mockOwnerOf.mockResolvedValue('own');
+    mockAccountServerFetch.mockResolvedValueOnce({ deleted: ['snap-1'] });
+    await remove('snap-1');
+    expect(mockOwnerOf).toHaveBeenCalledWith({ lineage: 'lin-1', guid: 'repo-1' }, 'snap-1');
+    const [url, init] = mockAccountServerFetch.mock.calls[0] as [string, { method: string }];
     expect(url).toBe('/account/api/v1/backups/snapshots/snap-1');
     expect(init.method).toBe('DELETE');
   });
 
-  it('refuses an id that is not in the named repository, without calling the delete route', async () => {
-    mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop', name: 'shop', tag: 'latest' });
-    mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-1', grandGuid: 'lin-1' });
-    mockAccountServerFetch.mockRejectedValueOnce(
-      Object.assign(new Error('No snapshot matches in this lineage'), { status: 404 })
-    );
-
-    await expect(run(['snapshots', 'delete', 'shop', 'snap-other'])).rejects.toThrow(
-      'commands.backup.snapshots.delete.notInRepo'
-    );
-    expect(mockAccountServerFetch).toHaveBeenCalledTimes(1);
+  it.each<[string, unknown, string]>([
+    ['not in its history', 'none', 'commands.backup.snapshots.delete.notInRepo'],
+    ['of another one', { text: 'shop (a fork) on web', key: 'shop:test' }, 'Nothing was deleted'],
+    ['of nobody knows whom', {}, 'Nothing was deleted'],
+  ])('refuses an id that is %s, without calling the delete route', async (_name, owner, text) => {
+    mockOwnerOf.mockResolvedValue(owner);
+    await expect(remove('snap-other')).rejects.toThrow(text);
+    expect(mockAccountServerFetch).not.toHaveBeenCalled();
   });
 
   it('does not read an outage as "not in this repository"', async () => {
-    mockResolveRepoRefLocal.mockResolvedValue({ repoKey: 'shop', name: 'shop', tag: 'latest' });
-    mockGetRepository.mockResolvedValue({ repositoryGuid: 'repo-1', grandGuid: 'lin-1' });
-    mockAccountServerFetch.mockRejectedValueOnce(
-      Object.assign(new Error('unavailable'), { status: 503 })
-    );
-
-    await expect(run(['snapshots', 'delete', 'shop', 'snap-1'])).rejects.toThrow('unavailable');
-    expect(mockAccountServerFetch).toHaveBeenCalledTimes(1);
+    mockOwnerOf.mockRejectedValue(new Error('unavailable'));
+    await expect(remove('snap-1')).rejects.toThrow('unavailable');
+    expect(mockAccountServerFetch).not.toHaveBeenCalled();
   });
 });

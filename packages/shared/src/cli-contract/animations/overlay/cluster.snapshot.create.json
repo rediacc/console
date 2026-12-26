@@ -1,0 +1,67 @@
+{
+  "command": "cluster snapshot create",
+  "family": "cow-clone",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "group-snapshot",
+      "titleKey": "console.animations.cmd.cluster-snapshot-create.steps.group-snapshot.title",
+      "detailKey": "console.animations.cmd.cluster-snapshot-create.steps.group-snapshot.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "report",
+      "titleKey": "console.animations.cmd.cluster-snapshot-create.steps.report.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "cluster": {
+      "from": "args",
+      "path": "cluster",
+      "required": true
+    },
+    "snapshot": {
+      "from": "args",
+      "path": "snapshot"
+    },
+    "datastores": {
+      "from": "output",
+      "path": "datastore_list[].name"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.cluster-snapshot-create.end.succeeded",
+      "next": "cluster snapshot list {cluster}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.cluster-snapshot-create.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.cmd.cluster-snapshot-create.end.cancelled",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "The datastore_snapshot_create job emits no step events; only the reportClusterSnapshot ticket step is a real key.",
+    "Local-backend datastores fall outside the instant and are reported only in a warn() line (cluster-snapshot.ts:131).",
+    "No error_code in the failure; the CLI throws a plain Error naming the failed function and machine (cluster-job.ts:103).",
+    "overlay step ids are the CLI's own phases (planStep tickets and client-side chain legs), which are not wire step events, so emits is empty and run_planned falls back to these ids"
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/cluster/cluster-snapshot.ts:69",
+      "packages/cli/src/services/cluster/cluster-snapshot.ts:81",
+      "packages/cli/src/services/cluster/cluster-snapshot.ts:91",
+      "packages/cli/src/services/cluster/cluster-snapshot.ts:123",
+      "private/renet/pkg/functions/commands/datastore.go:193"
+    ]
+  }
+}

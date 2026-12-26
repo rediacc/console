@@ -1,6 +1,6 @@
 ---
 title: Legacy Database Scaling
-description: Scale legacy databases without migration by leveraging real-time data replication and query distribution.
+description: "Scale legacy databases without migration by copying the data regularly to other servers and distributing read queries."
 category: Use Cases
 tags:
   - migration
@@ -12,7 +12,7 @@ language: en
 
 > **Your Legacy Database Is Holding You Back. Break Free Without Breaking It.**
 
-**Note:** This is a **use case example** demonstrating how Rediacc can solve this problem. As a startup, these scenarios represent potential applications rather than completed case studies.
+**Note:** This is a **use case example** demonstrating how Rediacc can solve this problem. Rediacc is a startup, and these scenarios are potential applications, not completed case studies.
 
 **Crisis Scenario:** Despite scaling servers 10 times with Kubernetes, performance only improved 2 times. Customers complained about slow query times, costs increased without satisfactory results, and reputation was at risk.
 
@@ -20,7 +20,7 @@ language: en
 
 The organization's services in the cloud environment were **struggling to respond**. As a solution, the software team:
 * Performed **horizontal scaling with Kubernetes** and **increased the number of servers 10 times**
-* However, performance improved **only 2 times**
+* Saw performance improve **only 2 times**
 
 **Bottleneck Detection:**
 * It was understood that the source of the problem was a **legacy database that cannot be scaled**
@@ -38,31 +38,31 @@ The organization's services in the cloud environment were **struggling to respon
 
 ## Rediacc Solution
 
-System engineer Yüksel, using Rediacc's cross-backup feature:
+System engineer Yüksel uses the cross-backup feature of Rediacc:
 
 ![Legacy DB Scaling](/img/legacy-scaling.svg)
 
-### 1. **Real-time Data Replication**
+### 1. **Regular Data Copies**
 * Changes in the legacy database were transferred to other servers **at 10-15 minute intervals**
-* **Only changed data** was synchronized → **Bandwidth consumption reduced by 95%**
+* **Only changed data** is transferred, not the whole database
 
 ### 2. **Query Distribution**
-* Read queries were **distributed to multiple machines**
+* Read queries were **distributed to multiple machines**. In a cluster, Rediacc spreads them. On single servers, the app must send them there
 * Write operations were kept **in the main database** to ensure consistency
 
-### 3. **Cost-Free Scaling**
-* The legacy system was supported with additional servers **without being changed**
+### 3. **Low-Cost Scaling**
+* The legacy database was supported with additional servers **without being changed**
 * No need for new hardware acquisition → **Cloud servers were rented hourly** for cost optimization
 
 ## Result
 
 **Performance Increase:**
-* Query times were reduced from **55 seconds to 7 seconds**
-* System capacity increased **8 times**
+* Read queries are spread over several servers, so the main database has fewer to answer
+* More servers for read queries can be added when needed
 
 **Cost Control:**
-* Savings from rewriting the legacy system → **Financial resources were preserved**
+* The legacy system did not have to be rewritten → **Financial resources were preserved**
 
 **Time Gain:**
-* The solution was implemented **within 3 weeks**
-* Customer complaints were resolved by **99.99% (depending on update ratio of the total data between snapshots)**
+* Neither a rewrite nor a move to another database is needed
+* The copies are up to 15 minutes old. That fits reports and searches, not queries that need the newest data

@@ -17,6 +17,8 @@ import sys
 import time
 from typing import TYPE_CHECKING
 
+import pytest
+
 from rediacc_hooks.tests.wlfix import import_wl
 
 if TYPE_CHECKING:
@@ -266,6 +268,59 @@ def test_198_migrate_refuses_me_and_a_prefix_with_no_events(wl):
     assert "already yours" in out, "self-migration was allowed: %s" % out[:300]
     out = mig(wl, "nosuchse")
     assert "REFUSED" in out, "migrated from a session that never existed: %s" % out[:300]
+
+
+def test_198b_a_refusal_for_a_later_prefix_moves_nothing_for_an_earlier_one(wl):
+    """Review 0c0aea13.1: `<me> A B` with B refused (no events) must leave A's item where it was, not move A and then exit 2."""
+    wl.say("done for now")
+    wl.brief_now()
+    mig_peer(wl, "firstprf", "(firstprf) work that must stay put")
+    out = mig(wl, "firstprf", "nosuchse")
+    assert "REFUSED (nosuchse)" in out, "the later prefix was not refused: %s" % out[:300]
+    assert "migrated" not in out, "an earlier prefix moved before the refusal: %s" % out[:300]
+    assert "work that must stay put" not in wl.cli("--list", "--open", "deadbeef").out, (
+        "the earlier prefix's item was re-tagged to me"
+    )
+    # CONTROL: the same first prefix alone migrates, so the refusal above is the later prefix's doing.
+    out = mig(wl, "firstprf")
+    assert "migrated 1 item" in out, (
+        "CONTROL: the first prefix cannot migrate at all: %s" % out[:300]
+    )
+
+
+def test_198c_a_live_later_prefix_moves_nothing_for_an_earlier_one(wl):
+    """Review 2076d0a7.1: the pre-check reads liveness for EVERY prefix, so `<me> A B` with B LIVE leaves A where it was."""
+    wl.say("done for now")
+    wl.brief_now()
+    mig_peer(wl, "firstprf", "(firstprf) work that must stay put")
+    mig_peer(wl, "livepeer1", "(livepeer1) work of a running session")
+    marker = wl.stem(".lastevent-livepeer.json")
+    marker.write_text("", encoding="utf-8")  # fresh: written this second
+    out = mig(wl, "firstprf", "livepeer1")
+    assert "REFUSED (livepeer1)" in out, "the live later prefix was not refused: %s" % out[:300]
+    assert "LIVE" in out, "the refusal does not say why: %s" % out[:300]
+    assert "migrated" not in out, "an earlier prefix moved before the refusal: %s" % out[:300]
+    assert "work that must stay put" not in wl.cli("--list", "--open", "deadbeef").out, (
+        "the earlier prefix's item was re-tagged to the session running the verb"
+    )
+    # CONTROL: the live peer stopped, the same pair moves both.
+    backdate(marker, 7200)
+    out = mig(wl, "firstprf", "livepeer1")
+    assert out.count("migrated 1 item") == 2, "CONTROL: the pair cannot migrate: %s" % out[:300]
+
+
+def test_198d_a_self_prefix_later_in_the_list_moves_nothing_for_an_earlier_one(wl):
+    """Review 2076d0a7.1: a list naming the running session's own prefix after A is refused before A moves."""
+    wl.say("done for now")
+    wl.brief_now()
+    mig_peer(wl, "firstprf", "(firstprf) work that must stay put")
+    out = mig(wl, "firstprf", "deadbeef")
+    assert "REFUSED (deadbeef)" in out, "the self prefix was not refused: %s" % out[:300]
+    assert "already yours" in out, "the refusal does not say why: %s" % out[:300]
+    assert "migrated" not in out, "an earlier prefix moved before the refusal: %s" % out[:300]
+    assert "work that must stay put" not in wl.cli("--list", "--open", "deadbeef").out, (
+        "the earlier prefix's item was re-tagged to the session running the verb"
+    )
 
 
 def test_199_a_stopped_peers_work_is_reported_never_blocked_on(wl):
@@ -695,7 +750,7 @@ def test_207_an_owner_with_items_is_enriched_not_duplicated(wl):
         "the plan half of the enriched row was lost: %s" % row[0]
     )
 
-    # AND THE HUMAN-READABLE RENDERER SAYS BOTH. The JSON above is what /migrate reads; this is what the operator reads, and it had its own item_desc branch to get wrong.
+    # AND THE HUMAN-READABLE RENDERER SAYS BOTH. The JSON above is what /r-migrate reads; this is what the operator reads, and it had its own item_desc branch to get wrong.
     out = mig(wl, "--candidates")
     assert out.count("  cafe1234  ") == 1, "the prefix is printed twice:\n%s" % out
     assert "PLAN agent/plans/PLAN-same-owner.md  [ready]  2 open / 1 ticked" in out, (
@@ -822,3 +877,228 @@ def test_210_plan_adoption_refuses_a_finished_or_box_free_plan(wl):
         assert path.read_text(encoding="utf-8") == text, "%s was rewritten despite the refusal" % (
             path.name
         )
+
+
+def test_211_migrate_all_moves_every_idle_candidate_and_never_a_live_one(wl):
+    """`--all` is the sweep /r-writers step 0a runs (operator order 2026-12-01): every idle session's work becomes this session's in one command.
+
+    The live peer is the control: without it, a verb that ignored liveness would pass the two idle assertions too.
+    """
+    wl.say("done for now")
+    wl.brief_now()
+    mig_peer(wl, "idleaaa1", "(idleaaa1) first idle peer's work")
+    mig_peer(wl, "idlebbb2", "(idlebbb2) second idle peer's work")
+    mig_peer(wl, "livepeer", "(livepeer) work of a running session")
+    wl.stem(".lastevent-livepeer.json").write_text("", encoding="utf-8")  # fresh: live
+
+    out = mig(wl, "--all")
+    assert "migrated 1 item(s) from idleaaa1" in out, out[:600]
+    assert "migrated 1 item(s) from idlebbb2" in out, out[:600]
+    assert "livepeer" not in out, "a LIVE session was swept by --all:\n%s" % out[:600]
+    assert "migrate --all: 2 item(s) moved" in out, out[:600]
+    mine = wl.cli("--list", "--open", "deadbeef").out
+    assert "first idle peer's work" in mine, mine[:600]
+    assert "second idle peer's work" in mine, mine[:600]
+    assert "work of a running session" not in mine, "the live peer's item became mine"
+
+    again = mig(wl, "--all")
+    assert "migrated" not in again.replace("already migrated", ""), (
+        "a second --all moved work again:\n%s" % again[:600]
+    )
+    assert "0 item(s) moved" in again or "nothing moved" in again, again[:600]
+
+
+def test_212_migrate_all_plans_adopts_open_plans_and_skips_finished_and_live(wl):
+    """`--all --plans` adopts every open plan an idle candidate owns, through the same refusals `--plan` applies."""
+    wl.say("done for now")
+    wl.brief_now()
+    mig_peer(wl, "cafe1234", "an idle peer item")
+    open_plan = plant_plan(wl, "sweep-open", "cafe1234", status="ready", open_boxes=2)
+    done_plan = plant_plan(wl, "sweep-done", "cafe1234", status="done", open_boxes=2)
+    live_plan = plant_plan(wl, "sweep-live", "beef0001", status="ready", open_boxes=2)
+    wl.brief_other("beef0001")
+    done_before = done_plan.read_text(encoding="utf-8")
+    live_before = live_plan.read_text(encoding="utf-8")
+
+    out = mig(wl, "--all", "--plans")
+    assert "adopted agent/plans/PLAN-sweep-open.md (was cafe1234, 2 open box(es))" in out, out[:800]
+    assert "adopt one:" not in out, "--plans printed the manual hint instead of adopting:\n%s" % out
+    assert "1 plan(s) adopted" in out, out[:800]
+    owner = import_wl("wl_checks").plan_owner(str(wl.proj), "agent/plans/PLAN-sweep-open.md")
+    assert owner == "deadbeef", "the open plan still resolves to %r" % owner
+    assert open_plan.read_text(encoding="utf-8") != done_before
+    assert done_plan.read_text(encoding="utf-8") == done_before, "a finished plan was rewritten"
+    assert live_plan.read_text(encoding="utf-8") == live_before, "a LIVE session's plan was adopted"
+
+    after = open_plan.read_text(encoding="utf-8")
+    again = mig(wl, "--all", "--plans")
+    assert "adopted agent/plans" not in again, "a second run adopted again:\n%s" % again[:600]
+    assert open_plan.read_text(encoding="utf-8") == after, "a second run rewrote the plan"
+
+
+def test_213_migrate_all_refuses_an_unknown_flag(wl):
+    wl.say("done for now")
+    wl.brief_now()
+    res = wl.cli("--migrate", "deadbeef", "--all", "--bogus", env=as_session(wl, "deadbeef"))
+    assert res.rc == 2, combined(res)[:400]
+    assert "--all [--plans]" in res.err, combined(res)[:400]
+
+
+def test_214_a_named_move_checks_every_argument_before_it_moves_anything(wl):
+    """Review finding ab0c340e.1: /r-writers allows `--migrate * --all --plans`, and the wildcard spans spaces.
+
+    `--migrate <me> <prefix> --all --plans` matches that rule. Checked one argument at a time, the named prefix moved before `--all` was refused, so the narrowed rule still let a per-prefix move through with no question. The control is the same peer named alone, which moves.
+    """
+    wl.say("done for now")
+    wl.brief_now()
+    mig_peer(wl, "namedpr1", "(namedpr1) work a trailing flag must not move")
+    res = wl.cli(
+        "--migrate", "deadbeef", "namedpr1", "--all", "--plans", env=as_session(wl, "deadbeef")
+    )
+    assert res.rc == 2, combined(res)[:400]
+    assert "not a session prefix: --all" in res.err, combined(res)[:400]
+    listing = wl.cli("--list").out
+    assert "migrated to #" not in listing, (
+        "the named prefix moved before the trailing flag was refused:\n%s" % listing[-600:]
+    )
+    # CONTROL: the same peer, named alone, moves.
+    assert "migrated 1 item" in mig(wl, "namedpr1")
+
+
+def test_215_an_idle_session_with_only_a_state_next_action_is_a_candidate(wl):
+    """Zero worklist items, no plan, one STATE.md `## Next action`: the STATE.md pass alone carries it.
+
+    Reggate debt 15f7b1e994f1. The plan cases above cover the plan pass; nothing covered the walk over `agent/<prefix>/` that exists for a session that ticked every item before it stopped. The fixture writes no plan, so deleting that pass leaves the peer unlisted.
+    """
+    spent_peer(wl, "cafe1234")
+    state_dir = wl.proj / "agent" / "cafe1234"
+    state_dir.mkdir(parents=True, exist_ok=True)
+    (state_dir / "STATE.md").write_text(
+        "# State\n\n## Next action\n\nFinish the batch-9 verification run.\n", encoding="utf-8"
+    )
+    rows = [c for c in candidates_json(wl) if c["prefix"] == "cafe1234"]
+    assert len(rows) == 1, "the STATE.md-only peer is not listed exactly once: %s" % rows
+    assert rows[0]["counts"] == {"open": 0, "inflight": 0, "deferred": 0}
+    assert rows[0]["plans"] == []
+    assert "batch-9 verification run" in rows[0]["next_action"], rows[0]["next_action"]
+
+    # CONTROL: without the Next action section the same peer is not a candidate.
+    (state_dir / "STATE.md").write_text("# State\n\nNothing pending.\n", encoding="utf-8")
+    assert [c for c in candidates_json(wl) if c["prefix"] == "cafe1234"] == [], (
+        "a STATE.md with no Next action still lists the peer"
+    )
+
+
+def stamp_host(fix, prefix: str, host: str, minutes: int) -> None:
+    """Rewrite one prefix's events as written on `host`, `minutes` ago."""
+    stamp = (datetime.datetime.now(datetime.UTC) - datetime.timedelta(minutes=minutes)).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
+    for path in fix.store_dir.glob("*.jsonl"):
+        out = []
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            ev = json.loads(line)
+            if str(ev.get("by") or "")[:8] == prefix[:8]:
+                ev.update({"h": host, "at": stamp})
+            out.append(json.dumps(ev, separators=(",", ":")))
+        path.write_text("\n".join(out) + "\n", encoding="utf-8")
+    marker = fix.stem(".lastevent-%s.json" % prefix[:8])
+    marker.write_text("", encoding="utf-8")
+    backdate(marker, minutes * 60)
+
+
+def test_215_migrate_all_leaves_a_recently_active_other_host_session_alone(wl):
+    """Review ab0c340e.2: a session active minutes ago on another machine reads idle here, and the sweep must not take it.
+
+    Controls: the same session past the window is swept, and a named prefix moves it at once.
+    """
+    wl.say("done for now")
+    wl.brief_now()
+    mig_peer(wl, "remote01", "(remote01) work on another machine")
+    stamp_host(wl, "remote01", "ffffffffffff", 60)
+
+    out = mig(wl, "--all")
+    assert "skipped remote01" in out, out[:600]
+    assert "work on another machine" not in wl.cli("--list", "--open", "deadbeef").out
+
+    stamp_host(wl, "remote01", "ffffffffffff", 24 * 60)
+    swept = mig(wl, "--all")
+    assert "migrated 1 item(s) from remote01" in swept, swept[:600]
+
+
+def test_215b_a_named_prefix_still_moves_a_recent_other_host_session(wl):
+    wl.say("done for now")
+    wl.brief_now()
+    mig_peer(wl, "remote02", "(remote02) named work")
+    stamp_host(wl, "remote02", "ffffffffffff", 60)
+    out = mig(wl, "remote02")
+    assert "migrated 1 item(s) from remote02" in out, out[:600]
+
+
+# ---- the transcript directory follows the store's root, not the cwd (review 47865dce.1) --------
+
+
+def test_migrate_resolves_the_transcript_directory_from_the_given_root_not_the_cwd(
+    tmp_path, monkeypatch
+):
+    """`migrate_candidates` and `migrate_items` defaulted `projects_dir` with `default_projects_dir()` and no root, so the directory followed the cwd's project while `compact_store` used the store's root. Run from an unrelated directory, both must now ask for the transcripts of the root they were handed. Control: with no root the cwd's project, not the given one, is the default."""
+    store = import_wl("wl_store")
+    main = tmp_path / "console"
+    main.mkdir()
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+    asked = []
+
+    def spy(root=None):
+        asked.append(root)
+        return []
+
+    monkeypatch.setattr(store, "default_projects_dir", spy)
+    fold = store.Fold([], "", [])
+    worklist = tmp_path / "wl.md"
+    store.migrate_candidates(worklist, fold, "deadbeef", root=main)
+    assert asked == [main], asked
+    del asked[:]
+    with pytest.raises(ValueError, match="predecessor"):
+        store.migrate_items(worklist, fold, "deadbeef", "", root=main)
+    assert asked == [main], asked
+    del asked[:]
+    store.migrate_candidates(worklist, fold, "deadbeef")
+    expected = store.C.project_root(store.C.project_start())
+    assert asked == [expected], (asked, expected)
+    assert expected != main, (expected, main)
+
+
+def test_migrate_reads_events_and_branch_from_the_given_root_not_the_cwd(tmp_path, monkeypatch):
+    """With no `events` handed in, `migrate_candidates` and `migrate_items` read the store's events, and `migrate_candidates` looks up the branch, for the root they were given. Run from an unrelated directory, each lookup must name that root."""
+    store = import_wl("wl_store")
+    main = tmp_path / "console"
+    main.mkdir()
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+    read_roots, branch_roots = [], []
+
+    def read_spy(_worklist, root=None):
+        read_roots.append(root)
+        return []
+
+    def branch_spy(root):
+        branch_roots.append(root)
+        return ""
+
+    monkeypatch.setattr(store, "default_projects_dir", lambda _root=None: [])
+    monkeypatch.setattr(store, "_read_events", read_spy)
+    monkeypatch.setattr(store, "_branch_of", branch_spy)
+    fold = store.Fold([], "", [])
+    worklist = tmp_path / "wl.md"
+    store.migrate_candidates(worklist, fold, "deadbeef", root=main)
+    assert read_roots == [main], read_roots
+    assert branch_roots == [main], branch_roots
+    del read_roots[:]
+    with pytest.raises(ValueError, match="no events by"):
+        store.migrate_items(worklist, fold, "deadbeef", "cafef00d", root=main)
+    assert read_roots == [main], read_roots

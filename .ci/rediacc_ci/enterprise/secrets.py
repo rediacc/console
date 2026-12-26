@@ -1,20 +1,25 @@
 """Company secrets for an Enterprise company's account Worker (agent/plans/PLAN-enterprise-isolation.md D2).
 
-WHAT A COMPANY GETS. Generated per company: the X25519 pair (a shared one would let one breached Worker open another company's captured request tunnel), `ACCOUNT_JWT_SECRET`, `ACCOUNT_CONFIG_SERVER_KEY` (stored durably, because losing it loses layer 3 of the config store), `ACCOUNT_SERVER_API_KEY` and `ACCOUNT_BACKUP_STORE_KEK`. Minted per company: an IAM user on the shared SES sender, allowed `ses:SendEmail` and `ses:SendRawEmail` only, and an R2 token scoped to object read and write on `backups-<company>`, pushed as R2's S3 pair (the token id and sha256 of its value, as rotation's `r2-keypair` shape does). Shared and handed in by the caller: the Ed25519 PUBLIC key, the Turnstile secret, the region's OTLP credentials, the SES sender, and `ROOT_EMAIL`; the SES region is the region's `sesRegion` from regions.json, the one the IAM user's policy allows. Absent, and refused if offered: the Ed25519 private key (the signer holds it), `FREE_LICENSE_HMAC_KEY` (a company issues no FREE licences), Stripe and every `SELLER_*` (contract billing lives outside). The shared pusher demands the FREE key (`set_account_worker_secrets.REQUIRED_NONEMPTY`), so a company has its own `COMPANY_REQUIRED`.
+WHAT A COMPANY GETS. Generated per company: the X25519 pair (a shared one would let one breached Worker open another company's captured request tunnel), `ACCOUNT_JWT_SECRET`, `ACCOUNT_CONFIG_SERVER_KEY` (stored durably, because losing it loses layer 3 of the config store), `ACCOUNT_SERVER_API_KEY`, `ACCOUNT_BACKUP_STORE_KEK` and the incident-report signing pair `REPORT_ED25519_{PRIVATE,PUBLIC}_KEY` (one Ed25519 key per company, base64 PKCS8 and SPKI like the shared Workers' regional pair, so one company's reports never verify under another's key). Minted per company: an IAM user on the shared SES sender, allowed `ses:SendEmail` and `ses:SendRawEmail` only, and an R2 token scoped to object read and write on `backups-<company>`, pushed as R2's S3 pair (the token id and sha256 of its value, as rotation's `r2-keypair` shape does); two more R2 tokens, scoped the same way to `configs-<company>` and to `audit-<company>`, are kept in the store only (`BUCKET_KEYS`), since the Worker binds those buckets and only the lifecycle verbs reach them over S3. When the region's forensics endpoint is handed in, a fourth R2 token, `enterprise-<id>-forensics`, scoped to object read and write on `forensics-<company>` in the evidence account the endpoint names (PLAN-forensics-shipping D4), is pushed as `ACCOUNT_FORENSICS_S3_{ACCESS_KEY_ID,SECRET_ACCESS_KEY}` beside that endpoint; with no endpoint all three are empty and the Worker's forensics routes answer 503, the shared Workers' own rule. Derived per company: the contact and alerts senders `contact@` and `alerts@` the SES sender's domain (the only domain the company's SES user may send from), and the two recipients from the company config (`Company.contact_email`, `Company.alerts_email`), `ROOT_EMAIL` when it names none. Shared and handed in by the caller: the Ed25519 PUBLIC key, the Turnstile secret, the region's OTLP credentials and forensics endpoint (`ACCOUNT_FORENSICS_S3_ENDPOINT_<SUFFIX>`, optional), the SES sender, `ROOT_EMAIL`, and the shared ops-health ingest token, which is never pushed: the Worker gets its own `OPS_HEALTH_INGEST_TOKEN` derived from it (`company_ingest_token`), good for its own masked heartbeat source only; the SES region is the region's `sesRegion` from regions.json, the one the IAM user's policy allows. Absent, and refused if offered: the Ed25519 private key (the signer holds it), `FREE_LICENSE_HMAC_KEY` (a company issues no FREE licences), Stripe and every `SELLER_*` (contract billing lives outside). The shared pusher demands the FREE key (`set_account_worker_secrets.REQUIRED_NONEMPTY`), so a company has its own `COMPANY_REQUIRED`.
 
-OPAQUE NAMES. A company is known outside its control row by `c<16 hex>`, drawn from the OS's randomness and never derived from the name: a hash of a guessable company name is reversed by a dictionary. Store entries are `<id>_<WORKER KEY>` in the separate enterprise bws project, the Cloudflare token is `enterprise-<id>-backups` and the IAM user `rediacc-ses-<id>`. The bucket and Worker names carry the label, as the Design's Shape fixes; they appear inside the Worker payload and in wrangler's `--name`, never in a store name.
+OPAQUE NAMES. A company is known outside its control row by `c<16 hex>`, drawn from the OS's randomness and never derived from the name: a hash of a guessable company name is reversed by a dictionary. Store entries are `<id>_<WORKER KEY>` in OpenBao at `enterprise/<id>/<KEY>`, the Cloudflare tokens are `enterprise-<id>-backups`, `enterprise-<id>-configs`, `enterprise-<id>-audit` and `enterprise-<id>-forensics`, and the IAM user `rediacc-ses-<id>`. The bucket and Worker names carry the label, as the Design's Shape fixes; they appear inside the Worker payload and in wrangler's `--name`, never in a store name.
 
-NO VALUE IN ARGV, A LOG LINE OR AN EXCEPTION. Values reach wrangler as one JSON document on its STDIN through `set_account_worker_secrets.wrangler_argv`, and wrangler's output is captured, not echoed, since it can name the Worker. The bws write goes through `bws_env.write_secret`, whose request rides stdin. Every refusal names keys and the opaque id only. A seam that raises is re-raised as `SecretsError` carrying the step and the exception's TYPE, because an external error text may quote what it was handed. Every `SecretsError` that translates another exception is raised AFTER the except block has closed, so it carries neither `__cause__` nor `__context__`: `from None` inside the block only hides the original from the printed traceback, and the original stays reachable as `__context__`. The production adapters translate their libraries' own errors the same way.
+NO VALUE IN ARGV, A LOG LINE OR AN EXCEPTION. Values reach wrangler as one JSON document on its STDIN through `set_account_worker_secrets.wrangler_argv`, and wrangler's output is captured, not echoed, since it can name the Worker. The OpenBao write goes through `bao_env.write_value`, whose request body rides the HTTPS connection, never argv. Every refusal names keys and the opaque id only. A seam that raises is re-raised as `SecretsError` carrying the step and the exception's TYPE, because an external error text may quote what it was handed. Every `SecretsError` that translates another exception is raised AFTER the except block has closed, so it carries neither `__cause__` nor `__context__`: `from None` inside the block only hides the original from the printed traceback, and the original stays reachable as `__context__`. The production adapters translate their libraries' own errors the same way.
 
 DURABLE BEFORE PUSHED, AND RESUMABLE. Each generated or minted value is written to the store before the push, and a rerun reuses whatever the store already holds, so `enterprise add` resumes without regenerating the config server key or minting a second token. Each pair (X25519, SES, R2's S3 pair) is ONE store entry, `<id>_<PAIR>` holding a JSON object of both halves, so a crash between two writes cannot leave half a pair; an entry missing a half is refused, because the missing half cannot be re-derived. The minters resume too: the IAM minter continues from a user an earlier run created, and both minters revoke what an earlier run minted but never stored (the IAM user's access keys, the same-named Cloudflare token), because the store is the only place a minted secret can be recovered from and the minters run only when the store holds no pair. Every caller-supplied value, the OTLP credential's JSON shape included, is checked before the store is read, anything is minted or anything is written.
 
-EVERY EXTERNAL CALL IS A SEAM. `provision` takes a `Store`, a `Minter` and a `push` callable; the production adapters (`BwsStore`, `CloudflareMinter`, `IamMinter`, `wrangler_push`) take their transports as arguments too, so `tests/test_enterprise_secrets.py` drives all of it with fakes and nothing reaches bws, Cloudflare or AWS.
+THE COMPANY EXECUTOR KEY (agent/plans/PLAN-config-unlock-security.md Design E9, docs/DESIGN-EXECUTOR-SIGNER.md). `rotate_executor_key` draws one Ed25519 key per company on every run, so a reapply that runs the secrets step rotates it: the pair is written to the store first as one entry, `<id>_COMPANY_EXECUTOR_KEYPAIR` (`BaoStore.put` writes a new version of the entry), then the private half reaches the company proxy as the Worker secret `EXECUTOR_IDENTITY_KEY` and the public half the company account Worker as `EXECUTOR_PUBLIC_KEY`, each as the JSON document on the stdin of its own `wrangler secret bulk`. The account Worker asks its signer to certify that public key; no client pins it. The public half is returned and recorded by the onboarding step; the private half never reaches argv, a log line, the report or an exception.
+
+A ROLLED-BACK DEPLOY BLOCKS THE PUSH. `wrangler secret bulk` changes the deployed version only, and Cloudflare refuses it while a newer upload is not deployed, which a rolled-back deploy leaves behind. The push raises `VersionNotDeployedError` and nothing serving changes. `wrangler versions secret bulk` is not used: it patches the newest version, which is the rolled-back code. `enterprise reapply` deploys first and then pushes (`reapply`).
+
+EVERY EXTERNAL CALL IS A SEAM. `provision` takes a `Store`, a `Minter` and a `push` callable; the production adapters (`BaoStore`, `CloudflareMinter`, `IamMinter`, `wrangler_push`) take their transports as arguments too, so `tests/test_enterprise_secrets.py` drives all of it with fakes and nothing reaches OpenBao, Cloudflare or AWS.
 """
 
 from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -24,9 +29,9 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
 
 from rediacc_ci import paths
-from rediacc_ci.core import awscli, bws_env
+from rediacc_ci.core import awscli, bao_env
 from rediacc_ci.deploy import set_account_worker_secrets
-from rediacc_ci.enterprise import names
+from rediacc_ci.enterprise import configs, names
 from rediacc_ci.ops import cf_auth
 
 if TYPE_CHECKING:
@@ -40,6 +45,12 @@ STORE_NAME = re.compile(r"c[0-9a-f]{16}_[A-Z][A-Z0-9_]*")
 _WORKER_KEY = re.compile(r"[A-Z][A-Z0-9_]*")
 
 X25519_PKCS8_PREFIX = bytes.fromhex("302e020100300506032b656e04220420")
+ED25519_PKCS8_PREFIX = bytes.fromhex("302e020100300506032b657004220420")
+ED25519_SPKI_PREFIX = bytes.fromhex("302a300506032b6570032100")
+# The company executor key: one store entry holding both halves, and the Worker secret each half becomes.
+EXECUTOR_ENTRY = "COMPANY_EXECUTOR_KEYPAIR"
+EXECUTOR_PRIVATE = "EXECUTOR_IDENTITY_KEY"
+EXECUTOR_PUBLIC = "EXECUTOR_PUBLIC_KEY"
 X25519_SPKI_PREFIX = bytes.fromhex("302a300506032b656e032100")
 
 # Generated here, one fresh value per company.
@@ -57,9 +68,19 @@ BACKUP_PAIR = ("ACCOUNT_BACKUP_S3_ACCESS_KEY_ID", "ACCOUNT_BACKUP_S3_SECRET_ACCE
 # The key over the company's configs bucket only. Not a Worker secret (the Worker binds that bucket), so it is outside MINTED and the payload; the lifecycle verbs read and empty the bucket with it.
 CONFIGS_PAIR = ("COMPANY_CONFIGS_S3_ACCESS_KEY_ID", "COMPANY_CONFIGS_S3_SECRET_ACCESS_KEY")
 CONFIGS_ENTRY = "COMPANY_CONFIGS_S3_KEYPAIR"
+# The key over the company's audit bucket only, kept the same way as the configs key: the Worker binds the bucket, and the lifecycle verbs read and empty it with this key.
+AUDIT_PAIR = ("COMPANY_AUDIT_S3_ACCESS_KEY_ID", "COMPANY_AUDIT_S3_SECRET_ACCESS_KEY")
+AUDIT_ENTRY = "COMPANY_AUDIT_S3_KEYPAIR"
 BACKUP_ENTRY = "ACCOUNT_BACKUP_S3_KEYPAIR"
 MINTED: tuple[str, ...] = (*SES_PAIR, *BACKUP_PAIR)
-OWNED: tuple[str, ...] = (*GENERATED, *MINTED)
+# The incident-report signing pair, generated per company and drawn after every GENERATED value, so adding it moved none of them.
+REPORT_PAIR = ("REPORT_ED25519_PRIVATE_KEY", "REPORT_ED25519_PUBLIC_KEY")
+REPORT_ENTRY = "REPORT_ED25519_KEYPAIR"
+# The key over the company's forensics bucket in the evidence account, minted only when the region hands in its forensics endpoint.
+FORENSICS_PAIR = ("ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID", "ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY")
+FORENSICS_ENTRY = "ACCOUNT_FORENSICS_S3_KEYPAIR"
+FORENSICS_ENDPOINT_KEY = "ACCOUNT_FORENSICS_S3_ENDPOINT"
+OWNED: tuple[str, ...] = (*GENERATED, *REPORT_PAIR, *MINTED, *FORENSICS_PAIR)
 
 # Each pair is one store entry holding both halves as a JSON object, so it is written atomically.
 PAIRS: dict[str, tuple[str, str]] = {
@@ -67,6 +88,9 @@ PAIRS: dict[str, tuple[str, str]] = {
     "AWS_SES_KEYPAIR": SES_PAIR,
     "ACCOUNT_BACKUP_S3_KEYPAIR": BACKUP_PAIR,
     "COMPANY_CONFIGS_S3_KEYPAIR": CONFIGS_PAIR,
+    "COMPANY_AUDIT_S3_KEYPAIR": AUDIT_PAIR,
+    REPORT_ENTRY: REPORT_PAIR,
+    FORENSICS_ENTRY: FORENSICS_PAIR,
 }
 SINGLES: tuple[str, ...] = tuple(k for k in GENERATED if k not in X25519_PAIR)
 # The store entry keys: one per unpaired generated secret, one per pair.
@@ -81,15 +105,41 @@ SHARED: tuple[str, ...] = (
     "AWS_SES_FROM",
     "AWS_SES_CONFIGURATION_SET",
     "ROOT_EMAIL",
+    "OPS_HEALTH_INGEST_TOKEN",
+    # The evidence account's S3 host for the company's jurisdiction; optional, "" while the region has no forensics store.
+    FORENSICS_ENDPOINT_KEY,
 )
+# The shared ops-health ingest token is handed in but never pushed: the Worker gets its company's own token, derived from it (company_ingest_token).
+INGEST_KEY = "OPS_HEALTH_INGEST_TOKEN"
+INGEST_DERIVATION_LABEL = "company-ingest:"
 # Computed from the company, not secret.
 DERIVED: tuple[str, ...] = ("ACCOUNT_BACKUP_S3_ENDPOINT", "ACCOUNT_BACKUP_S3_BUCKET")
+# The contact and alerts senders and recipients (private/account email.service.ts `MailRouting`), derived per company (`mail_addresses`).
+MAIL_KEYS: tuple[str, ...] = (
+    "CONTACT_FROM_EMAIL",
+    "ALERTS_FROM_EMAIL",
+    "CONTACT_NOTIFY_EMAIL",
+    "ALERTS_NOTIFY_EMAIL",
+)
 
-PAYLOAD_KEYS: tuple[str, ...] = (*GENERATED, *MINTED, *SHARED, *DERIVED)
+# The keys a company had before the report pair, the forensics connection and the mail addresses keep their places; those follow. `rediacc_ci.deploy.account_secret_set` holds this tuple to the shared pusher's full set (path `enterprise`): a key added there must be pushed here or declared omitted there with its reason.
+PAYLOAD_KEYS: tuple[str, ...] = (
+    *GENERATED,
+    *MINTED,
+    *(k for k in SHARED if k != FORENSICS_ENDPOINT_KEY),
+    *DERIVED,
+    *REPORT_PAIR,
+    FORENSICS_ENDPOINT_KEY,
+    *FORENSICS_PAIR,
+    *MAIL_KEYS,
+)
 
-# Every payload key that must be non-empty. AWS_SES_FROM and AWS_SES_CONFIGURATION_SET stay optional, as on the shared tier.
+# Every payload key that must be non-empty. AWS_SES_FROM and AWS_SES_CONFIGURATION_SET stay optional, as on the shared tier, and the forensics triple is all set or all empty.
 COMPANY_REQUIRED: tuple[str, ...] = tuple(
-    k for k in PAYLOAD_KEYS if k not in ("AWS_SES_FROM", "AWS_SES_CONFIGURATION_SET")
+    k
+    for k in PAYLOAD_KEYS
+    if k
+    not in ("AWS_SES_FROM", "AWS_SES_CONFIGURATION_SET", FORENSICS_ENDPOINT_KEY, *FORENSICS_PAIR)
 )
 
 # Never on a company Worker.
@@ -102,8 +152,11 @@ FORBIDDEN: tuple[str, ...] = (
 )
 
 OTLP_KEY = "OBS_OTLP_CREDENTIALS"
-STORE_NOTE = "enterprise company secret; generated by rediacc_ci.enterprise.secrets"
 R2_BUCKET_SCOPE = "com.cloudflare.edge.r2.bucket"
+# An R2 S3 host: the 32-hex account id, then the jurisdiction label when the bucket has one.
+R2_ENDPOINT = re.compile(r"https://([0-9a-f]{32})\.(?:([a-z]+)\.)?r2\.cloudflarestorage\.com")
+MAIL_ADDRESS = re.compile(r"[^@\s<>]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+")
+SENDER_DOMAIN = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+")
 R2_BUCKET_PERMISSIONS = (
     "Workers R2 Storage Bucket Item Read",
     "Workers R2 Storage Bucket Item Write",
@@ -128,6 +181,29 @@ class SecretsError(RuntimeError):
 # --- opaque ids and names --------------------------------------------------------
 
 
+class VersionNotDeployedError(SecretsError):
+    """Cloudflare refused a secret change because the newest uploaded version of the Worker is not the deployed one; a deploy clears it."""
+
+
+# What `wrangler_push` returns for that refusal, whichever of the two codes Cloudflare gave; no process exit status reaches this value.
+VERSION_NOT_DEPLOYED_RC = 10215
+# The sentence wrangler prints for codes 10214 and 10215.
+VERSION_NOT_DEPLOYED_SAID = "latest version of your Worker isn't currently deployed"
+
+
+def _push_error(company_id: str, what: str, rc: int) -> SecretsError:
+    """The refusal of a failed push. Wrangler's output stays withheld, so the one known cause is named here."""
+    if rc == VERSION_NOT_DEPLOYED_RC:
+        return VersionNotDeployedError(
+            "company %s: %s was refused: the newest uploaded version of the Worker is not the deployed one (Cloudflare code 10214 or 10215, left by a rolled-back deploy); a deploy clears it, and `enterprise reapply` deploys first"
+            % (company_id, what)
+        )
+    return SecretsError(
+        "company %s: %s exited %d; its output is withheld because it names the Worker"
+        % (company_id, what, rc)
+    )
+
+
 def new_company_id(random_bytes: RandomBytes = os.urandom) -> str:
     return "c" + random_bytes(8).hex()
 
@@ -139,7 +215,7 @@ def _check_id(company_id: str) -> str:
 
 
 def store_name(company_id: str, key: str) -> str:
-    """`<id>_<KEY>`, the name a company secret is stored under in the enterprise bws project."""
+    """`<id>_<KEY>`, the name a company secret is known by; its OpenBao path is `bao_path_of`'s."""
     _check_id(company_id)
     if not _WORKER_KEY.fullmatch(key):
         raise SecretsError("store key %r is not an UPPER_SNAKE Worker key" % key)
@@ -153,9 +229,20 @@ class Company:
     region: str
     cf_account_id: str
     r2_jurisdiction: str | None = None
+    # A bench company is not watched (operator ruling ASKED:2026-11-28T18:14Z), so its Worker is pushed an EMPTY ingest token instead of a derived one the ops-health Worker would accept.
+    bench: bool = False
+    # The company config's contact and alerts recipients; "" mails ROOT_EMAIL, the Worker's own fallback.
+    contact_email: str = ""
+    alerts_email: str = ""
 
     def __post_init__(self) -> None:
         _check_id(self.id)
+        for label, value in (
+            ("contact_email", self.contact_email),
+            ("alerts_email", self.alerts_email),
+        ):
+            if value and not MAIL_ADDRESS.fullmatch(value):
+                raise SecretsError("company %s: %s is not a mail address" % (self.id, label))
         try:
             names.check(self.name)
             usable = True
@@ -197,6 +284,33 @@ class Company:
     def configs_resource(self) -> str:
         return self._resource(self.configs_bucket)
 
+    @property
+    def audit_bucket(self) -> str:
+        return "audit-%s" % self.name
+
+    @property
+    def audit_resource(self) -> str:
+        return self._resource(self.audit_bucket)
+
+    @property
+    def forensics_bucket(self) -> str:
+        return "forensics-%s" % self.name
+
+    def forensics_resource(self, endpoint: str) -> str:
+        """The token resource of `forensics-<company>` in the evidence account `endpoint` names. Refused unless the endpoint is an R2 host whose jurisdiction label is the company's own, since the bucket follows the company's jurisdiction and a host of another one cannot reach it."""
+        match = R2_ENDPOINT.fullmatch(endpoint)
+        if not match or match.group(2) != self.r2_jurisdiction:
+            raise SecretsError(
+                "company %s: %s is not an R2 host of the company's jurisdiction"
+                % (self.id, FORENSICS_ENDPOINT_KEY)
+            )
+        return "%s.%s_%s_%s" % (
+            R2_BUCKET_SCOPE,
+            match.group(1),
+            self.r2_jurisdiction or "default",
+            self.forensics_bucket,
+        )
+
 
 def r2_token_name(company: Company) -> str:
     return "enterprise-%s-backups" % company.id
@@ -204,6 +318,14 @@ def r2_token_name(company: Company) -> str:
 
 def configs_token_name(company: Company) -> str:
     return "enterprise-%s-configs" % company.id
+
+
+def audit_token_name(company: Company) -> str:
+    return "enterprise-%s-audit" % company.id
+
+
+def forensics_token_name(company: Company) -> str:
+    return "enterprise-%s-forensics" % company.id
 
 
 def ses_user_name(company: Company) -> str:
@@ -246,6 +368,68 @@ def x25519_public(private: bytes) -> bytes:
     return (x2 * pow(z2, _P - 2, _P) % _P).to_bytes(32, "little")
 
 
+_ED_Q = 2**255 - 19
+_ED_L = 2**252 + 27742317777372353535851937790883648493
+_ED_D = -121665 * pow(121666, _ED_Q - 2, _ED_Q) % _ED_Q
+_ED_I = pow(2, (_ED_Q - 1) // 4, _ED_Q)
+
+
+def _ed_xrecover(y: int) -> int:
+    xx = (y * y - 1) * pow(_ED_D * y * y + 1, _ED_Q - 2, _ED_Q)
+    x = pow(xx, (_ED_Q + 3) // 8, _ED_Q)
+    if (x * x - xx) % _ED_Q != 0:
+        x = (x * _ED_I) % _ED_Q
+    return _ED_Q - x if x % 2 else x
+
+
+_ED_BY = 4 * pow(5, _ED_Q - 2, _ED_Q) % _ED_Q
+_ED_B = (_ed_xrecover(_ED_BY), _ED_BY, 1, _ed_xrecover(_ED_BY) * _ED_BY % _ED_Q)
+
+
+def _ed_add(
+    p: tuple[int, int, int, int], q: tuple[int, int, int, int]
+) -> tuple[int, int, int, int]:
+    """Extended-coordinate point addition on edwards25519 (RFC 8032 section 5.1.4)."""
+    x1, y1, z1, t1 = p
+    x2, y2, z2, t2 = q
+    a = (y1 - x1) * (y2 - x2) % _ED_Q
+    b = (y1 + x1) * (y2 + x2) % _ED_Q
+    c = t1 * 2 * _ED_D * t2 % _ED_Q
+    dd = z1 * 2 * z2 % _ED_Q
+    e, f, g, h = b - a, dd - c, dd + c, b + a
+    return (e * f % _ED_Q, g * h % _ED_Q, f * g % _ED_Q, e * h % _ED_Q)
+
+
+def ed25519_public(seed: bytes) -> bytes:
+    """The Ed25519 public key of a 32-byte private seed (RFC 8032 section 5.1.5)."""
+    if len(seed) != 32:
+        raise SecretsError("an Ed25519 private key is 32 bytes")
+    h = hashlib.sha512(seed).digest()
+    a = int.from_bytes(h[:32], "little")
+    a &= (1 << 254) - 8
+    a |= 1 << 254
+    point = (0, 1, 1, 0)
+    addend = _ED_B
+    while a:
+        if a & 1:
+            point = _ed_add(point, addend)
+        addend = _ed_add(addend, addend)
+        a >>= 1
+    x, y, z, _t = point
+    zi = pow(z, _ED_Q - 2, _ED_Q)
+    x, y = x * zi % _ED_Q, y * zi % _ED_Q
+    return (y | ((x & 1) << 255)).to_bytes(32, "little")
+
+
+def executor_keypair(random_bytes: RandomBytes = os.urandom) -> dict[str, str]:
+    """A fresh company executor key: the private half as base64 PKCS8 (what `loadExecutorIdentity` imports) and the public half as base64 SPKI (what the signer certifies)."""
+    seed = random_bytes(32)
+    return {
+        EXECUTOR_PRIVATE: base64.b64encode(ED25519_PKCS8_PREFIX + seed).decode(),
+        EXECUTOR_PUBLIC: base64.b64encode(ED25519_SPKI_PREFIX + ed25519_public(seed)).decode(),
+    }
+
+
 def _token(random_bytes: RandomBytes) -> str:
     """48 random bytes, base64url without padding: 64 characters, over every `min(32)` in the Worker schema."""
     return base64.urlsafe_b64encode(random_bytes(48)).rstrip(b"=").decode("ascii")
@@ -263,7 +447,28 @@ def generate(random_bytes: RandomBytes = os.urandom) -> dict[str, str]:
     for key in GENERATED:
         if key not in values:
             values[key] = _token(random_bytes)
+    # Drawn after every GENERATED value, so a fixed source gives those the same values it gave before the pair existed.
+    seed = random_bytes(32)
+    values[REPORT_PAIR[0]] = base64.b64encode(ED25519_PKCS8_PREFIX + seed).decode()
+    values[REPORT_PAIR[1]] = base64.b64encode(ED25519_SPKI_PREFIX + ed25519_public(seed)).decode()
     return values
+
+
+def mail_addresses(company: Company, ses_from: str, root_email: str) -> dict[str, str]:
+    """The four MAIL_KEYS of a company: both senders on the SES sender's domain (`IamMinter.policy` lets the company's SES user send from nothing else), both recipients from the company config, `root_email` for one it leaves empty. Refuses a sender with no domain, naming the key only."""
+    local, at, domain = ses_from.rpartition("@")
+    domain = domain.strip("> ").strip().lower()
+    if not (at and local and SENDER_DOMAIN.fullmatch(domain)):
+        raise SecretsError(
+            "company %s: AWS_SES_FROM names no sender domain for the contact and alerts senders"
+            % company.id
+        )
+    return {
+        "CONTACT_FROM_EMAIL": "contact@%s" % domain,
+        "ALERTS_FROM_EMAIL": "alerts@%s" % domain,
+        "CONTACT_NOTIFY_EMAIL": company.contact_email or root_email,
+        "ALERTS_NOTIFY_EMAIL": company.alerts_email or root_email,
+    }
 
 
 # The profile that binds every environment input of the secrets step (.ci/config/secret-supply.json `consumers`).
@@ -274,7 +479,7 @@ SES_REGION_KEY = "AWS_SES_REGION"
 def step_env_names(suffix: str) -> tuple[str, ...]:
     """Every environment name the secrets step reads for a region whose `secretSuffix` is `suffix`, each one required non-empty.
 
-    The minters' credentials (`CF_MANAGEMENT_TOKEN` for the bucket token, the aws CLI's `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, bound from the IAM admin pair, for the SES user), the wrangler push's `CLOUDFLARE_API_TOKEN`, `AWS_SES_FROM` (optional on the Worker, but its domain scopes the SES user's policy), and every required SHARED key under the name the environment carries it: the OTLP credential as `OBS_OTLP_CREDENTIALS_<SUFFIX>`. `AWS_SES_REGION` is absent because it comes from regions.json, and `AWS_SES_CONFIGURATION_SET` because it is optional everywhere.
+    The minters' credentials (`CF_MANAGEMENT_TOKEN` for the bucket token, the aws CLI's `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, bound from the ops pair `AWS_OPS_ACCESS_KEY_ID` and `AWS_OPS_SECRET_ACCESS_KEY` (IAM user rediacc-ops-automation), for the SES user), the wrangler push's `CLOUDFLARE_API_TOKEN`, `AWS_SES_FROM` (optional on the Worker, but its domain scopes the SES user's policy), and every required SHARED key under the name the environment carries it: the OTLP credential as `OBS_OTLP_CREDENTIALS_<SUFFIX>`. `AWS_SES_REGION` is absent because it comes from regions.json, and `AWS_SES_CONFIGURATION_SET` because it is optional everywhere.
     """
     shared = [
         "%s_%s" % (OTLP_KEY, suffix) if k == OTLP_KEY else k
@@ -320,12 +525,36 @@ def ses_region(suffix: str, root: pathlib.Path | None = None) -> str:
 def shared_from_env(
     env: Mapping[str, str], suffix: str, root: pathlib.Path | None = None
 ) -> dict[str, str]:
-    """The SHARED keys from an environment, after `preflight` has named every missing input of the step at once. The OTLP credential is read as `OBS_OTLP_CREDENTIALS_<SUFFIX>`, and AWS_SES_REGION is the region's `sesRegion` from regions.json, never the environment's single value: the IAM minter's policy allows only that region, so any other one would leave the company unable to send. Anything else in `env` is ignored."""
+    """The SHARED keys from an environment, after `preflight` has named every missing input of the step at once. The OTLP credential is read as `OBS_OTLP_CREDENTIALS_<SUFFIX>` and the forensics endpoint as `ACCOUNT_FORENSICS_S3_ENDPOINT_<SUFFIX>` ("" when unset), and AWS_SES_REGION is the region's `sesRegion` from regions.json, never the environment's single value: the IAM minter's policy allows only that region, so any other one would leave the company unable to send. Anything else in `env` is ignored."""
     preflight(env, suffix)
-    out = {k: env[k] for k in SHARED if k not in (OTLP_KEY, SES_REGION_KEY) and k in env}
+    out = {
+        k: env[k]
+        for k in SHARED
+        if k not in (OTLP_KEY, SES_REGION_KEY, FORENSICS_ENDPOINT_KEY) and k in env
+    }
     out[OTLP_KEY] = env["%s_%s" % (OTLP_KEY, suffix)]
+    # Optional, like the shared pusher's: a region without a forensics store hands in "".
+    out[FORENSICS_ENDPOINT_KEY] = env.get("%s_%s" % (FORENSICS_ENDPOINT_KEY, suffix), "")
     out[SES_REGION_KEY] = ses_region(suffix, root)
     return out
+
+
+def ingest_token_for_key(shared_token: str, key: str) -> str:
+    """Lowercase hex HMAC-SHA256 keyed with the shared token over `company-ingest:<key>`; workers/ops-health/src/index.ts `companyIngestToken` computes the same, and both tests pin one vector."""
+    return hmac.new(
+        shared_token.encode("utf-8"),
+        (INGEST_DERIVATION_LABEL + key).encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+
+
+def company_ingest_token(shared_token: str, company_id: str) -> str:
+    """The ops-health ingest bearer of one company's Worker: lowercase hex HMAC-SHA256 keyed with the shared OPS_HEALTH_INGEST_TOKEN over `company-ingest:<key>`, the key being the masked company key its heartbeat source carries (`configs.company_key`). The ops-health Worker derives the same value (workers/ops-health/src/index.ts `companyIngestToken`) and accepts it for `cron-ent-<job>-<key>` only, so a company Worker never holds the shared token and ops-health keeps no per-company list. Rotating the shared token voids every company token until the `secrets` step runs again; a rerun of a finished company does that only when its configs drifted (`onboarding.CONVERGE_STEPS`), since a rotation alone is not drift."""
+    if not shared_token:
+        raise SecretsError(
+            "company %s: no %s to derive its ingest token from" % (company_id, INGEST_KEY)
+        )
+    return ingest_token_for_key(shared_token, configs.company_key(_check_id(company_id)))
 
 
 # --- seams -----------------------------------------------------------------------
@@ -335,6 +564,12 @@ class Store(Protocol):
     def read(self, names: Sequence[str]) -> dict[str, str]: ...
 
     def create(self, name: str, value: str) -> None: ...
+
+
+class KeyStore(Protocol):
+    """The store as the executor key needs it: one entry written in place, created when absent."""
+
+    def put(self, name: str, value: str) -> None: ...
 
 
 class BucketMinter(Protocol):
@@ -368,6 +603,8 @@ class Report:
     created: list[str] = field(default_factory=list)
     reused: list[str] = field(default_factory=list)
     pushed: list[str] = field(default_factory=list)
+    # The company executor key's public half (base64 SPKI) once `rotate_executor_key` ran; public, so the onboarding ledger records it.
+    executor_public_key: str = ""
 
     def lines(self) -> list[str]:
         return [
@@ -441,32 +678,54 @@ def _unpack_pair(entry: str, raw: str, company_id: str) -> dict[str, str]:
     return {k: held[k] for k in halves}
 
 
-def _mint_configs(
-    company: Company, minter: BucketMinter, keep: Callable[[str, str | dict[str, str]], None]
+@dataclass(frozen=True)
+class BucketKey:
+    """A bucket-only key held in the store and never on the Worker: its label, the token behind it, and the bucket it reaches."""
+
+    label: str
+    token_name: Callable[[Company], str]
+    resource: Callable[[Company], str]
+
+
+# The bucket-only keys outside the Worker payload, in mint order. `enterprise configs-key` and `enterprise audit-key` mint one each for a company onboarded before `enterprise add` minted it.
+BUCKET_KEYS: dict[str, BucketKey] = {
+    CONFIGS_ENTRY: BucketKey("configs", configs_token_name, lambda c: c.configs_resource),
+    AUDIT_ENTRY: BucketKey("audit", audit_token_name, lambda c: c.audit_resource),
+}
+
+
+def _mint_bucket_key(
+    company: Company,
+    entry: str,
+    minter: BucketMinter,
+    keep: Callable[[str, str | dict[str, str]], None],
 ) -> None:
+    spec = BUCKET_KEYS[entry]
     token_id, token_value = _step(
-        "minting the configs token",
+        "minting the %s token" % spec.label,
         minter.r2_bucket_token,
-        configs_token_name(company),
-        company.configs_resource,
+        spec.token_name(company),
+        spec.resource(company),
     )
     secret_key = hashlib.sha256(token_value.encode()).hexdigest()
-    keep(CONFIGS_ENTRY, dict(zip(CONFIGS_PAIR, (token_id, secret_key), strict=True)))
+    keep(entry, dict(zip(PAIRS[entry], (token_id, secret_key), strict=True)))
 
 
-def ensure_configs_key(company: Company, *, store: Store, minter: BucketMinter) -> bool:
-    """Mint the configs-bucket-only key for a company that was onboarded without one; True when minted, False when the store already holds it. Touches nothing else: no other entry, no push, so the deployed Worker keeps its secrets."""
-    name = store_name(company.id, CONFIGS_ENTRY)
+def ensure_bucket_key(company: Company, entry: str, *, store: Store, minter: BucketMinter) -> bool:
+    """Mint one bucket-only key (`BUCKET_KEYS`) for a company onboarded without it; True when minted, False when the store already holds it. Touches nothing else: no other entry, no push, so the deployed Worker keeps its secrets."""
+    if entry not in BUCKET_KEYS:
+        raise SecretsError("%s is not a bucket-only key" % entry)
+    name = store_name(company.id, entry)
     held = _step("reading the store", store.read, [name])
     if held.get(name):
-        _unpack_pair(CONFIGS_ENTRY, held[name], company.id)
+        _unpack_pair(entry, held[name], company.id)
         return False
 
     def keep(_entry: str, value: str | dict[str, str]) -> None:
         raw = json.dumps(value, sort_keys=True) if isinstance(value, dict) else value
         _step("storing %s" % name, store.create, name, raw)
 
-    _mint_configs(company, minter, keep)
+    _mint_bucket_key(company, entry, minter, keep)
     return True
 
 
@@ -486,8 +745,11 @@ def provision(
     base["ACCOUNT_BACKUP_S3_ENDPOINT"] = company.backup_endpoint
     base["ACCOUNT_BACKUP_S3_BUCKET"] = company.backup_bucket
     # Every caller-supplied check runs before the store is read, anything is minted or anything is written.
+    base.update(mail_addresses(company, base["AWS_SES_FROM"], base["ROOT_EMAIL"]))
     _refuse_missing(base, [k for k in COMPANY_REQUIRED if k in base], cid)
     check_otlp(base[OTLP_KEY], cid)
+    endpoint = base[FORENSICS_ENDPOINT_KEY]
+    forensics_resource = company.forensics_resource(endpoint) if endpoint else None
 
     by_entry = {k: store_name(cid, k) for k in STORED}
     held = _step("reading the store", store.read, list(by_entry.values()))
@@ -520,6 +782,11 @@ def provision(
     else:
         keep("ACCOUNT_X25519_KEYPAIR", {k: fresh[k] for k in X25519_PAIR})
 
+    if REPORT_ENTRY in pairs:
+        reuse(REPORT_ENTRY)
+    else:
+        keep(REPORT_ENTRY, {k: fresh[k] for k in REPORT_PAIR})
+
     if "AWS_SES_KEYPAIR" in pairs:
         reuse("AWS_SES_KEYPAIR")
     else:
@@ -540,14 +807,32 @@ def provision(
             "ACCOUNT_BACKUP_S3_KEYPAIR", dict(zip(BACKUP_PAIR, (token_id, secret_key), strict=True))
         )
 
-    if CONFIGS_ENTRY in pairs:
-        reuse(CONFIGS_ENTRY)
+    for entry in BUCKET_KEYS:
+        if entry in pairs:
+            reuse(entry)
+        else:
+            _mint_bucket_key(company, entry, minter, keep)
+
+    # No endpoint, no forensics: the Worker refuses a half-configured store, so a stored pair stays off it too.
+    if forensics_resource is not None:
+        if FORENSICS_ENTRY in pairs:
+            reuse(FORENSICS_ENTRY)
+        else:
+            token_id, token_value = _step(
+                "minting the forensics token",
+                minter.r2_bucket_token,
+                forensics_token_name(company),
+                forensics_resource,
+            )
+            secret_key = hashlib.sha256(token_value.encode()).hexdigest()
+            keep(FORENSICS_ENTRY, dict(zip(FORENSICS_PAIR, (token_id, secret_key), strict=True)))
     else:
-        _mint_configs(company, minter, keep)
+        values.update(dict.fromkeys(FORENSICS_PAIR, ""))
 
     merged = {**values, **base}
     payload = {k: merged[k] for k in PAYLOAD_KEYS}
     check_required(payload, cid)
+    payload[INGEST_KEY] = "" if company.bench else company_ingest_token(payload[INGEST_KEY], cid)
 
     rc = _step(
         "pushing to the company Worker",
@@ -556,85 +841,131 @@ def provision(
         json.dumps(payload),
     )
     if rc != 0:
-        raise SecretsError(
-            "company %s: wrangler secret bulk exited %d; its output is withheld because it names the Worker"
-            % (cid, rc)
-        )
+        raise _push_error(cid, "wrangler secret bulk", rc)
     report.pushed = list(PAYLOAD_KEYS)
     return report
+
+
+def proxy_worker(company: Company) -> str:
+    return "proxy-%s" % company.name
+
+
+def rotate_executor_key(
+    company: Company,
+    *,
+    store: KeyStore,
+    push: Push,
+    random_bytes: RandomBytes = os.urandom,
+) -> str:
+    """Draw a fresh company executor key, store it, push the private half to the company proxy and the public half to the company account Worker; return the public half (base64 SPKI). Raises SecretsError, value-free."""
+    cid = company.id
+    pair = executor_keypair(random_bytes)
+    name = store_name(cid, EXECUTOR_ENTRY)
+    _step("storing %s" % name, store.put, name, json.dumps(pair, sort_keys=True))
+    for worker, key in (
+        (proxy_worker(company), EXECUTOR_PRIVATE),
+        (company.worker, EXECUTOR_PUBLIC),
+    ):
+        rc = _step(
+            "pushing %s" % key,
+            push,
+            set_account_worker_secrets.wrangler_argv(worker),
+            json.dumps({key: pair[key]}),
+        )
+        if rc != 0:
+            raise _push_error(cid, "wrangler secret bulk for %s" % key, rc)
+    return pair[EXECUTOR_PUBLIC]
 
 
 # --- production adapters ---------------------------------------------------------
 
 
-class BwsStore:
-    """The enterprise bws project. `list_rows` returns `bws secret list` rows; `write` is `bws_env.write_secret` bound to the account dir and token env, returning None or a value-free reason."""
+BAO_BASE = re.compile(r"enterprise(?:/(c[0-9a-f]{16}))?")
+
+
+def bao_base(base: str) -> str:
+    """`--bao-path`: `enterprise` (every company) or `enterprise/<id>` (one company); anything else is refused, since company secrets never live outside the `enterprise` mount's company space."""
+    if not isinstance(base, str) or not BAO_BASE.fullmatch(base):
+        raise SecretsError(
+            "--bao-path names the OpenBao path company secrets live under: enterprise or enterprise/<company id>"
+        )
+    return base
+
+
+def bao_path_of(base: str, name: str) -> str:
+    """`enterprise/<id>/<KEY>` for the store name `<id>_<KEY>`; a base bound to one company refuses another's names."""
+    match = BAO_BASE.fullmatch(bao_base(base))
+    if not STORE_NAME.fullmatch(name):
+        raise SecretsError("refusing a non-opaque store name")
+    company_id, _, key = name.partition("_")
+    if match and match.group(1) and match.group(1) != company_id:
+        raise SecretsError("refusing a store name of another company than --bao-path binds")
+    return "enterprise/%s/%s" % (company_id, key)
+
+
+def bao_session() -> tuple[dict, str]:
+    """`(map document, admin token)`, the token read from the process's own XDG config directory: `bao-admin-token` (0600 in a 0700 directory), which never leaves this process. A refusal names the file, never a value."""
+    try:
+        return bao_env.load_map(), bao_env.read_token("admin")
+    except bao_env.RefusalError as exc:
+        first = str(exc).splitlines()[0] if str(exc) else ""
+        if "missing" in first or "empty" in first:
+            first = "no admin bao token (bao-admin-token)"
+        raise SecretsError(first or "no admin bao token (bao-admin-token)") from None
+
+
+class BaoStore:
+    """Company secrets at `enterprise/<id>/<KEY>` in OpenBao (KV v2, field `value`). `read(path)` returns the value or None; `write(path, value)` returns None or a value-free reason."""
 
     def __init__(
         self,
-        project_id: str,
+        base: str,
         *,
-        list_rows: Callable[[], list[dict]],
-        write: Callable[[dict], str | None],
+        read: Callable[[str], str | None],
+        write: Callable[[str, str], str | None],
     ) -> None:
-        if not project_id:
-            raise SecretsError(
-                "no enterprise bws project id; company secrets never go to the shared project"
-            )
-        self.project_id = project_id
-        self._list = list_rows
+        self.base = bao_base(base)
+        self._read = read
         self._write = write
 
     def read(self, names: Sequence[str]) -> dict[str, str]:
-        wanted = set(names)
         out: dict[str, str] = {}
-        for row in self._list():
-            key = row.get("key")
-            if key in wanted and row.get("projectId") == self.project_id and key not in out:
-                out[key] = row.get("value") or ""
+        for name in dict.fromkeys(names):
+            value = self._read(bao_path_of(self.base, name))
+            if value is not None:
+                out[name] = value
         return out
 
     def create(self, name: str, value: str) -> None:
-        if not STORE_NAME.fullmatch(name):
-            raise SecretsError("refusing a non-opaque store name")
-        failure = self._write(
-            {
-                "op": "create",
-                "key": name,
-                "value": value,
-                "note": STORE_NOTE,
-                "projectIds": [self.project_id],
-            }
-        )
+        self.put(name, value)
+
+    def put(self, name: str, value: str) -> None:
+        """Write one entry as the new version of its path."""
+        path = bao_path_of(self.base, name)
+        failure = self._write(path, value)
         if failure is not None:
-            raise SecretsError("creating %s failed (%s)" % (name, failure))
+            raise SecretsError("writing %s failed (%s)" % (name, failure))
 
     @classmethod
-    def from_env(cls, project_id: str, env: dict | None = None) -> BwsStore:
-        """The live store: `bws secret list` for reads and bws-write.ts (value on stdin) for creates."""
-        try:
-            environ = bws_env.with_token(env)
-        except bws_env.RefusalError:
-            environ = None
-        if environ is None:
-            raise SecretsError("no bws access token")
-        binary = bws_env.binary(environ)
-        if not binary:
-            raise SecretsError("no bws binary")
-        account = os.path.join(bws_env.root(environ), *bws_env.WRITER_DIR_PARTS)
+    def from_env(cls, base: str) -> BaoStore:
+        """The live store: reads and writes through `bao_env` with the `admin` token."""
+        bao_base(base)
+        doc, token = bao_session()
 
-        def list_rows() -> list[dict]:
+        def write(path: str, value: str) -> str | None:
             try:
-                return bws_env.listing(binary, environ)
-            except bws_env.RefusalError:
-                pass
-            raise SecretsError("bws secret list failed")
+                bao_env.write_value(doc, token, path, value)
+            except bao_env.RefusalError as exc:
+                return str(exc).splitlines()[0][:120]
+            return None
 
-        return cls(
-            project_id,
-            list_rows=list_rows,
-            write=lambda request: bws_env.write_secret(account, request, environ),
-        )
+        def read(path: str) -> str | None:
+            try:
+                return bao_env.read_value(doc, token, path)
+            except bao_env.RefusalError as exc:
+                raise SecretsError("reading a company secret failed: %s" % exc) from None
+
+        return cls(base, read=read, write=write)
 
 
 Http = Callable[..., dict]
@@ -716,8 +1047,14 @@ class CloudflareMinter:
 Aws = Callable[[list[str]], tuple[int, str]]
 
 
+# The managed policy every `rediacc-ses-*` user carries as its permissions boundary: SES send only. The ops IAM user that runs this minter (rediacc-ops-automation, bound by the enterprise-mint profile) may create such a user or put its inline policy ONLY with this boundary attached (an `iam:PermissionsBoundary` condition), so the key cannot mint a user stronger than SES send.
+SES_BOUNDARY_POLICY = "policy/rediacc/rediacc-ses-send-boundary"
+
+
 class IamMinter:
     """Creates a send-only IAM user on the shared SES sender. `aws(argv) -> (rc, stdout)`; no secret is ever an argument, and the secret key arrives on stdout.
+
+    A new user is created with the `SES_BOUNDARY_POLICY` permissions boundary, whose ARN takes the account id from `aws sts get-caller-identity` (a call that needs no permission); the ops key's policy refuses a `create-user` without it.
 
     Resumable: a user an earlier run created is reused, the policy put is an overwrite, and every access key the user already holds is deleted before the new one is created. `provision` calls `ses_user` only when the store holds no SES pair, so any such key is one the store never received: its secret is lost, and leaving it live would leave an unrecoverable credential behind (and IAM's two-key limit would block the mint).
     """
@@ -748,8 +1085,20 @@ class IamMinter:
     def _call(self, argv: list[str]) -> str:
         rc, out = self._aws(argv)
         if rc != 0:
-            raise SecretsError("aws iam %s exited %d; its output is withheld" % (argv[2], rc))
+            raise SecretsError(
+                "aws %s %s exited %d; its output is withheld" % (argv[1], argv[2], rc)
+            )
         return out
+
+    def boundary_arn(self) -> str:
+        out = self._call([awscli.AWS, "sts", "get-caller-identity", "--output", "json"])
+        try:
+            account = str(json.loads(out)["Account"])
+        except (ValueError, KeyError, TypeError):
+            account = ""
+        if not account.isdigit():
+            raise SecretsError("aws sts get-caller-identity answered an unexpected shape")
+        return "arn:aws:iam::%s:%s" % (account, SES_BOUNDARY_POLICY)
 
     def _exists(self, user: list[str]) -> bool:
         rc, _out = self._aws([awscli.AWS, "iam", "get-user", *user, "--output", "json"])
@@ -768,7 +1117,10 @@ class IamMinter:
     def ses_user(self, user_name: str) -> tuple[str, str]:
         user = ["--user-name", user_name]
         if not self._exists(user):
-            rc, _out = self._aws([awscli.AWS, "iam", "create-user", *user])
+            boundary = self.boundary_arn()
+            rc, _out = self._aws(
+                [awscli.AWS, "iam", "create-user", *user, "--permissions-boundary", boundary]
+            )
             if rc != 0:
                 # `get-user` exits non-zero for AccessDenied and throttling as well as NoSuchEntity, and stderr is dropped, so a user that exists reaches this create. Raised outside any except block, so the error carries no context.
                 raise SecretsError(
@@ -803,7 +1155,7 @@ class IamMinter:
 def wrangler_push(
     argv: list[str], payload: str, runner: Callable[..., Any] = subprocess.run
 ) -> int:
-    """`wrangler secret bulk` with the document on stdin and both streams captured, never echoed. It starts in `workers/account`, the install `npx --no-install` finds (finding e69747ea)."""
+    """`wrangler secret bulk` with the document on stdin and both streams captured, never echoed. It starts in `workers/account`, the install `npx --no-install` finds (finding e69747ea). A failure that wrangler blames on an undeployed newest version returns `VERSION_NOT_DEPLOYED_RC`."""
     proc = runner(
         argv,
         input=payload,
@@ -812,4 +1164,7 @@ def wrangler_push(
         check=False,
         cwd=set_account_worker_secrets.worker_dir(),
     )
-    return int(proc.returncode)
+    rc = int(proc.returncode)
+    if rc != 0 and VERSION_NOT_DEPLOYED_SAID in "%s%s" % (proc.stdout, proc.stderr):
+        return VERSION_NOT_DEPLOYED_RC
+    return rc

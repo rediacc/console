@@ -153,12 +153,12 @@ def test_t6_mutation_accepting_bare_evidence_flips_the_refusal(wl):
     wl.reg_repo()
     hooks = wl.base / "hooks"
     shutil.copytree(wlfix.STOP_DIR, hooks / "stop", ignore=shutil.ignore_patterns("__pycache__"))
-    path = hooks / "stop" / "worklist.py"
+    path = hooks / "stop" / "wl_cli.py"
     src = path.read_text(encoding="utf-8")
-    old = "        bad = commit_ref_problem(root, rest, transcript)\n"
+    old = "        bad = commit_ref_problem(root, rest, transcript, fold.by_id)\n"
     assert src.count(old) == 1, "MUTATION FIXTURE BROKEN"
     path.write_text(src.replace(old, "        bad = None\n"), encoding="utf-8")
-    wl.hook = path
+    wl.hook = hooks / "stop" / "worklist.py"
     item = added(wl)
     got = wl.cli("--tick", wlfix.ME, item, "pytest rc=0, 12 passed")
     assert got.rc == 0, "the mutated hook still refused: %s" % got.err[:300]
@@ -320,3 +320,373 @@ def test_r1_control_an_issue_beside_a_commit_ticks(wl):
     )
     assert got.rc == 0, got.err[:400]
     assert state_of(wl, item) == "closed"
+
+
+# ---- R20261123.6: a commit landed elsewhere, or landed as a copy, is a real commit ---------------
+
+
+def _commit(fix, rel: str, text: str, message: str = "c") -> str:
+    (fix.proj / rel).write_text(text, encoding="utf-8")
+    fix.git("add", "--", rel)
+    done = fix.git("commit", "-qm", message)
+    assert done.returncode == 0, done.stderr[:300]
+    return head(fix.proj)
+
+
+def _side_commit(fix, rel: str, text: str) -> str:
+    """A commit on a throwaway branch, then back on the starting branch: real, and no ancestor of HEAD."""
+    base = fix.git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    done = fix.git("checkout", "-q", "-b", "side-%s" % rel.replace(".", "-"))
+    assert done.returncode == 0, done.stderr[:300]
+    sha = _commit(fix, rel, text)
+    fix.git("checkout", "-q", base)
+    assert head(fix.proj) != sha
+    return sha
+
+
+def _landing_tree(fix, branch: str = "1104-1"):
+    """A linked tree on `branch` holding one commit HEAD does not, as `./run.sh worktree landing` leaves it."""
+    land = fix.base / "landing"
+    done = fix.git("worktree", "add", "-q", "-b", branch, str(land), "HEAD")
+    assert done.returncode == 0, done.stderr[:300]
+    (land / "landed.txt").write_text("l\n", encoding="utf-8")
+    for args in (("add", "--", "landed.txt"), ("commit", "-qm", "landing work")):
+        subprocess.run(["git", *args], cwd=str(land), check=True, capture_output=True)
+    return land, head(land)
+
+
+def _tick_commit(fix, sha: str):
+    item = added(fix)
+    return item, fix.cli("--tick", wlfix.ME, item, "commit:%s pytest rc=0" % sha)
+
+
+def test_r6_a_landing_only_commit_ticks(wl):
+    """#876420de: a commit in the landing tree, on the landing record's branch, not yet on HEAD."""
+    wl.reg_repo()
+    land, sha = _landing_tree(wl)
+    (wl.proj / ".git" / "rediacc-landing.json").write_text(
+        json.dumps({"branch": "1104-1", "path": str(land)}), encoding="utf-8"
+    )
+    item, got = _tick_commit(wl, sha)
+    assert got.rc == 0, got.err[:400]
+    assert state_of(wl, item) == "closed"
+
+
+def test_r6_inverse_a_landing_commit_with_no_landing_record_is_refused(wl):
+    """CONTROL: the same branch with no landing record binding it accepts nothing."""
+    wl.reg_repo()
+    _land, sha = _landing_tree(wl)
+    _item, got = _tick_commit(wl, sha)
+    assert got.rc != 0, got.out[:300]
+    assert last_refusal(wl)["why"] == "no-commit-ref"
+
+
+def test_r6_a_main_only_hotfix_ticks(wl):
+    """#9a4823c8: the operator's hotfix on origin/main, which the development branch does not hold."""
+    wl.reg_repo()
+    sha = _side_commit(wl, "hotfix.txt", "h\n")
+    wl.git("update-ref", "refs/remotes/origin/main", sha)
+    item, got = _tick_commit(wl, sha)
+    assert got.rc == 0, got.err[:400]
+    assert state_of(wl, item) == "closed"
+
+
+def test_r6_a_pre_rebase_commit_ticks_by_its_patch_equivalent(wl):
+    """#b07162cf: the sha a rebase rewrote; HEAD holds the same patch under a new sha."""
+    wl.reg_repo()
+    old = _side_commit(wl, "rebased.txt", "r\n")
+    _commit(wl, "unrelated.txt", "u\n")
+    done = wl.git("cherry-pick", old)
+    assert done.returncode == 0, done.stderr[:300]
+    assert head(wl.proj) != old
+    item, got = _tick_commit(wl, old)
+    assert got.rc == 0, got.err[:400]
+    assert state_of(wl, item) == "closed"
+
+
+def test_r6_a_commit_named_by_a_cherry_picked_line_on_head_ticks(wl):
+    """A pick resolved by hand differs in patch, so only its `-x` line names the original."""
+    wl.reg_repo()
+    _commit(wl, "a.txt", "base\n")
+    old = _side_commit(wl, "a.txt", "lease\n")
+    _commit(wl, "a.txt", "other\n")
+    _commit(wl, "a.txt", "resolved\n", "pick\n\n(cherry picked from commit %s)" % old)
+    item, got = _tick_commit(wl, old)
+    assert got.rc == 0, got.err[:400]
+    assert state_of(wl, item) == "closed"
+
+
+def test_r6_inverse_a_line_naming_another_sha_lands_nothing(wl):
+    """CONTROL: the `-x` line must name THIS commit; a resolved pick of a different patch is still refused."""
+    wl.reg_repo()
+    _commit(wl, "a.txt", "base\n")
+    old = _side_commit(wl, "a.txt", "lease\n")
+    _commit(wl, "a.txt", "other\n", "pick\n\n(cherry picked from commit %s)" % ("f" * 40))
+    _item, got = _tick_commit(wl, old)
+    assert got.rc != 0, got.out[:300]
+    assert "commit:%s is not a commit reachable from HEAD" % old in got.err, got.err[:400]
+
+
+def test_r6_inverse_a_random_sha_still_fails_with_every_route_present(wl):
+    """CONTROL: origin/main, a landing branch and a `-x` line all exist, and a random 40-hex sha still fails."""
+    wl.reg_repo()
+    wl.git("update-ref", "refs/remotes/origin/main", _side_commit(wl, "hotfix.txt", "h\n"))
+    land, _sha = _landing_tree(wl)
+    (wl.proj / ".git" / "rediacc-landing.json").write_text(
+        json.dumps({"branch": "1104-1", "path": str(land)}), encoding="utf-8"
+    )
+    _commit(wl, "x.txt", "x\n", "pick\n\n(cherry picked from commit %s)" % ("e" * 40))
+    fake = "3c1f9a0e7b2d4c6a8e0f1b3d5c7a9e1f2b4d6c8a"
+    _item, got = _tick_commit(wl, fake)
+    assert got.rc != 0, got.out[:300]
+    assert "commit:%s is not a commit reachable from HEAD" % fake in got.err, got.err[:400]
+    assert last_refusal(wl)["why"] == "no-commit-ref"
+
+
+def test_r6_a_probe_that_cannot_run_is_named_never_read_as_absent(wl):
+    """A ref git lists but cannot walk (origin/main naming a missing object): the check refuses and names the failed probe, rather than reading the failure as `not landed` or folding it into a pass."""
+    wl.reg_repo()
+    off = _side_commit(wl, "off.txt", "o\n")
+    ref = wl.proj / ".git" / "refs" / "remotes" / "origin" / "main"
+    ref.parent.mkdir(parents=True, exist_ok=True)
+    ref.write_text("%s\n" % ("1" * 40), encoding="utf-8")
+    item, got = _tick_commit(wl, off)
+    assert got.rc != 0, got.out[:300]
+    assert "could not be checked" in got.err, got.err[:600]
+    assert "refs/remotes/origin/main" in got.err, got.err[:600]
+    assert last_refusal(wl)["why"] == "no-commit-ref"
+    assert state_of(wl, item) == "open"
+
+
+class _FakeGit:
+    """A run_git that answers rev-parse with a sha, show-ref with 1 (no extra ref) and merge-base with `ancestor_rc`."""
+
+    def __init__(self, ancestor_rc: int, ancestor_err: str = ""):
+        self.ancestor_rc, self.ancestor_err = ancestor_rc, ancestor_err
+
+    def run_git(self, argv, **_kw):
+        if argv[0] == "rev-parse":
+            return 0, "a" * 40, ""
+        if argv[0] == "show-ref":
+            return 1, "", ""
+        if argv[0] == "merge-base":
+            return self.ancestor_rc, "", self.ancestor_err
+        return 0, "", ""
+
+
+def test_r6_a_failed_ancestry_probe_names_its_exit_code_and_stderr():
+    """26dc7587.1: the refusal names the git call, the repo, the exit code and stderr, like every other probe; exit 0 is a landed answer."""
+    cli = wlfix.import_wl("wl_cli")
+    landed, why = cli._commit_ref_landed(_FakeGit(128, "fatal: bad object"), "/r", "aaaa", "")
+    assert landed is False
+    assert "exited 128: fatal: bad object" in why
+    assert "merge-base --is-ancestor" in why
+    assert cli._commit_ref_landed(_FakeGit(0), "/r", "aaaa", "") == (True, "")
+
+
+# ---- R20261202.4: a bare landed sha stands in for `commit:<sha>`, and an empty `commit:` is named ----
+
+
+def test_r4_a_bare_landed_sha_in_the_evidence_ticks(wl):
+    wl.reg_repo()
+    item = added(wl)
+    sha = head(wl.proj)
+    got = wl.cli("--tick", wlfix.ME, item, "U2+U7 landed %s; gates rc=0" % sha[:12])
+    assert got.rc == 0, got.err[:400]
+    assert state_of(wl, item) == "closed"
+
+
+def test_r4_inverse_a_real_sha_that_has_not_landed_is_unresolved(wl):
+    wl.reg_repo()
+    base = wl.git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    wl.git("checkout", "-q", "-b", "elsewhere")
+    (wl.proj / "other.txt").write_text("x\n", encoding="utf-8")
+    wl.git("add", "-A")
+    wl.git("commit", "-qm", "elsewhere")
+    off = head(wl.proj)
+    wl.git("checkout", "-q", base)
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "U2+U7 landed %s; gates rc=0" % off[:12])
+    assert got.rc != 0, got.out[:300]
+    assert "is not a commit reachable from HEAD" in got.err, got.err[:400]
+    assert state_of(wl, item) == "open"
+
+
+def test_r4_inverse_a_fabricated_bare_token_is_refused(wl):
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "landed 0123456789ab; gates rc=0")
+    assert got.rc != 0, got.out[:300]
+    # Review 8677b503.3: refused as unresolved by name, not for some other reason.
+    assert "0123456789ab is not a commit reachable" in got.err, got.err[:400]
+    assert last_refusal(wl)["why"] == "no-commit-ref"
+    assert state_of(wl, item) == "open"
+
+
+def test_r4_an_empty_commit_ref_is_named(wl):
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "CF token id 22fe248d rotated, rc=0 commit:")
+    assert got.rc != 0, got.out[:300]
+    assert "names no sha of 7 to 40 hex characters" in got.err, got.err[:400]
+    assert state_of(wl, item) == "open"
+
+
+def test_r4_control_a_bare_sha_beside_a_commit_ref_is_not_consulted(wl):
+    """With a `commit:<sha>` present the bare tokens stay unread, so a fabricated one beside it changes nothing."""
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "commit:%s id 22fe248d rc=0" % head(wl.proj)[:10])
+    # 22fe248d names no commit, so a read of it would refuse: the tick passing shows it stayed unread (review 8677b503.2).
+    assert got.rc == 0, got.err[:400]
+    assert "22fe248d" not in got.err, got.err[:400]
+    assert state_of(wl, item) == "closed"
+
+
+def test_r4_inverse_a_real_landed_sha_beside_a_fabricated_token_is_refused(wl):
+    """Review 8677b503.1: one landed bare sha used to pass the whole line."""
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "landed %s and 0123456789ab; rc=0" % head(wl.proj)[:12])
+    assert got.rc != 0, got.out[:300]
+    assert "0123456789ab is not a commit reachable" in got.err, got.err[:400]
+    assert state_of(wl, item) == "open"
+
+
+def _plant_plan(wl) -> str:
+    """A plan file holding one open box; the box's sig8 as wl_planrec reads it."""
+    planrec = wlfix.import_wl("wl_planrec")
+    plans = wl.proj / "agent" / "plans"
+    plans.mkdir(parents=True, exist_ok=True)
+    text = "# PLAN-x\n\n## Tasks\n\n- [ ] **X.1** do the first thing in the plan\n"
+    (plans / "PLAN-x.md").write_text(text, encoding="utf-8")
+    boxes = planrec.open_boxes(text)
+    assert boxes, "FIXTURE BROKEN: the plan has no open box"
+    return boxes[0][3]
+
+
+def test_r4_control_a_landed_sha_beside_ids_and_digit_runs_ticks(wl):
+    wl.reg_repo()
+    item = added(wl)
+    sig = _plant_plan(wl)
+    text = "landed %s for #%s, box PLAN-x.md#%s, run 20261202 rc=0" % (
+        head(wl.proj)[:12],
+        item,
+        sig,
+    )
+    got = wl.cli("--tick", wlfix.ME, item, text)
+    assert got.rc == 0, got.err[:400]
+
+
+def test_r4_inverse_a_fabricated_hex_after_a_hash_is_still_probed(wl):
+    """Review 77dddc25.1: `#<hex>` hid the token from the check."""
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "landed %s #0123456789ab rc=0" % head(wl.proj)[:12])
+    assert got.rc != 0, got.out[:300]
+    assert "0123456789ab is not a commit reachable" in got.err, got.err[:400]
+    assert state_of(wl, item) == "open"
+
+
+def test_r4_inverse_a_hash_hex_that_is_no_item_id_is_probed(wl):
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "landed %s #deadbee1 rc=0" % head(wl.proj)[:12])
+    assert got.rc != 0, got.out[:300]
+    assert "deadbee1 is not a commit reachable" in got.err, got.err[:400]
+
+
+def test_r4_inverse_a_fabricated_hex_after_md_hash_is_probed(wl):
+    """Review 65c3c101.1: any hex after `.md#` used to be skipped."""
+    wl.reg_repo()
+    item = added(wl)
+    _plant_plan(wl)
+    got = wl.cli(
+        "--tick", wlfix.ME, item, "landed %s PLAN-x.md#0123456789ab rc=0" % head(wl.proj)[:12]
+    )
+    assert got.rc != 0, got.out[:300]
+    assert "0123456789ab is not a commit reachable" in got.err, got.err[:400]
+
+
+def test_r4_inverse_an_unknown_8_hex_sig_after_md_hash_is_probed(wl):
+    wl.reg_repo()
+    item = added(wl)
+    _plant_plan(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "landed %s PLAN-x.md#deadbee1 rc=0" % head(wl.proj)[:12])
+    assert got.rc != 0, got.out[:300]
+
+
+def test_r4_a_sig_of_a_done_box_is_not_a_sha_candidate(wl):
+    """Review 397f3130.1: the done-box half of `_plan_sig_named`."""
+    wl.reg_repo()
+    item = added(wl)
+    sig = _plant_plan(wl)
+    plan = wl.proj / "agent" / "plans" / "PLAN-x.md"
+    plan.write_text(plan.read_text(encoding="utf-8").replace("- [ ]", "- [x]"), encoding="utf-8")
+    assert not wlfix.import_wl("wl_planrec").open_boxes(plan.read_text(encoding="utf-8"))
+    text = "landed %s, box PLAN-x.md#%s rc=0" % (head(wl.proj)[:12], sig)
+    got = wl.cli("--tick", wlfix.ME, item, text)
+    assert got.rc == 0, got.err[:400]
+
+
+def test_r4_a_same_named_earlier_plan_copy_without_the_sig_does_not_decide(wl):
+    """Review 397f3130.2: the sig lives in the `plans` copy while the earlier-searched `_done` copy lacks it."""
+    wl.reg_repo()
+    sig = _plant_plan(wl)
+    plans = wl.proj / "agent" / "plans"
+    done = plans / "_done"
+    done.mkdir(parents=True, exist_ok=True)
+    (done / "PLAN-x.md").write_text("# PLAN-x\n\nnothing here\n", encoding="utf-8")
+    cli = wlfix.import_wl("wl_cli")
+    assert cli._plan_sig_named(wl.proj, "PLAN-x.md#", sig)
+    assert not cli._plan_sig_named(wl.proj, "PLAN-x.md#", "0123abcd")
+
+
+def test_r4_a_letters_only_word_beside_a_landed_sha_is_not_a_claim(wl):
+    """Review 77dddc25.3: `defaced` reads as a hex token and must not refuse a line a landed sha backs."""
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "landed %s; defaced effaced rc=0" % head(wl.proj)[:12])
+    assert got.rc == 0, got.err[:400]
+
+
+def test_r4_inverse_a_letters_only_word_alone_is_no_commit_ref(wl):
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "the label was defaced rc=0")
+    assert got.rc != 0, got.out[:300]
+    # Review 0b855d0b.3: refused for the missing commit ref, not for a probe or an unresolved token.
+    assert last_refusal(wl)["why"] == "no-commit-ref", last_refusal(wl)
+    assert "defaced is not a commit" not in got.err, got.err[:400]
+    assert state_of(wl, item) == "open"
+
+
+def test_r4_inverse_a_fabricated_letters_only_token_beside_a_landed_sha_is_refused(wl):
+    """Review 0b855d0b.2: `deadbeef` has no number in it but is no English word, so it is a claim and is named."""
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "landed %s and deadbeef; rc=0" % head(wl.proj)[:12])
+    assert got.rc != 0, got.out[:300]
+    assert "deadbeef is not a commit reachable" in got.err, got.err[:400]
+    assert state_of(wl, item) == "open"
+
+
+def test_r4_inverse_a_fabricated_token_among_many_is_named(wl):
+    """Review 77dddc25.2: the uncapped probe reads every token, so the one fabricated token past the first dozen is still named."""
+    wl.reg_repo()
+    item = added(wl)
+    real = head(wl.proj)
+    many = " ".join(real[: 7 + i] for i in range(20))
+    got = wl.cli("--tick", wlfix.ME, item, "landed %s 0123456789ab rc=0" % many)
+    assert got.rc != 0, got.out[:300]
+    assert "0123456789ab is not a commit reachable" in got.err, got.err[:400]
+
+
+def test_r4_an_overlong_hex_run_after_commit_colon_is_named_as_no_valid_sha(wl):
+    """Review 8677b503.4: 41 hex characters is not `no hex`, and the message no longer says so."""
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "rc=0 commit:%s" % ("a1" * 21))
+    assert got.rc != 0, got.out[:300]
+    assert "no hex sha" not in got.err, got.err[:400]
+    assert "7 to 40 hex characters" in got.err, got.err[:400]

@@ -41,6 +41,7 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { controlRecorder, controlsPass } from '../lib/controls.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SOURCE_DIR = 'packages/www/src';
@@ -211,14 +212,7 @@ export function scanComponent(src: string, file: string): FormFinding[] {
 }
 
 function selftest(): boolean {
-  const failures: string[] = [];
-  const check = (name: string, ok: boolean, detail = '') => {
-    if (ok) console.log(`  PASS  ${name}`);
-    else {
-      console.error(`  FAIL  ${name}${detail ? `\n        ${detail}` : ''}`);
-      failures.push(name);
-    }
-  };
+  const { cases, check } = controlRecorder();
 
   // THE GOOD FORM, reduced from PartnerApplicationForm.tsx. Nothing may be reported here, or the gate is asking for something the repo has already shown to be achievable.
   const GOOD = `const F = () => {
@@ -378,11 +372,7 @@ const h = (e) => { e.preventDefault(); const email = r.current?.value; if (!emai
     String(refuseReason('/tmp', true, 0))
   );
 
-  if (failures.length > 0) {
-    console.error(`\n✗ ${failures.length} self-test failure(s)`);
-    return false;
-  }
-  return true;
+  return controlsPass(cases);
 }
 
 /**

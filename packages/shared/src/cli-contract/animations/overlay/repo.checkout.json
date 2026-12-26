@@ -1,0 +1,150 @@
+{
+  "command": "repo checkout",
+  "family": "history",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "reserve",
+      "titleKey": "console.animations.repoCheckout.steps.reserve.title",
+      "detailKey": "console.animations.repoCheckout.steps.reserve.detail",
+      "emits": ["network_floor"],
+      "internal": ["config"],
+      "progress": "none"
+    },
+    {
+      "id": "connect",
+      "titleKey": "console.animations.repoCheckout.steps.connect.title",
+      "detailKey": "console.animations.repoCheckout.steps.connect.detail",
+      "emits": ["machine_connect", "key_deploy"],
+      "internal": ["ssh_connect", "renet_provision", "machine_verify", "license"],
+      "progress": "none"
+    },
+    {
+      "id": "flush",
+      "titleKey": "console.animations.repoCheckout.steps.flush.title",
+      "detailKey": "console.animations.repoCheckout.steps.flush.detail",
+      "emits": ["cow_sync"],
+      "internal": [],
+      "progress": "none"
+    },
+    {
+      "id": "reflink",
+      "titleKey": "console.animations.repoCheckout.steps.reflink.title",
+      "detailKey": "console.animations.repoCheckout.steps.reflink.detail",
+      "emits": ["cow_reflink"],
+      "internal": ["renet_run"],
+      "beats": ["console.animations.repoCheckout.beats.identity"],
+      "progress": "none"
+    },
+    {
+      "id": "register",
+      "titleKey": "console.animations.repoCheckout.steps.register.title",
+      "detailKey": "console.animations.repoCheckout.steps.register.detail",
+      "emits": ["step_claim", "identity_refresh"],
+      "internal": [],
+      "progress": "none"
+    },
+    {
+      "id": "advance",
+      "titleKey": "console.animations.repoCheckout.steps.advance.title",
+      "detailKey": "console.animations.repoCheckout.steps.advance.detail",
+      "emits": ["step_claim"],
+      "internal": [],
+      "progress": "none"
+    }
+  ],
+  "data": {
+    "commit": {
+      "from": "args",
+      "path": "commit-or-branch-ref",
+      "required": true
+    },
+    "branch": {
+      "from": "args",
+      "path": "--from",
+      "required": false
+    },
+    "fork": {
+      "from": "output",
+      "path": "repository",
+      "required": true
+    },
+    "guid": {
+      "from": "output",
+      "path": "repositoryGuid",
+      "required": true
+    },
+    "machine": {
+      "from": "output",
+      "path": "machine",
+      "required": true
+    },
+    "parent": {
+      "from": "output",
+      "path": "parent",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.repoCheckout.succeeded.badge",
+      "summaryKey": "console.animations.repoCheckout.succeeded.summary",
+      "next": "repo up {fork}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.repoCheckout.failed.summary",
+      "leftBehind": "backend-check",
+      "cleanup": "repo delete {fork}"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.repoCheckout.cancelled.summary",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "renet fork emits step_start/step_done only for cow_sync and cow_reflink (plus luks_mount and the up steps under --up); the flag-dependent steps cannot be planned without run_planned, which no emitter sends yet",
+    "the CLI-side keys (network_floor, machine_connect, key_deploy, step_claim, identity_refresh) and the executor legs (config, ssh_connect, renet_provision, machine_verify, license, renet_run) are recorded into the result timeline after the fact (cliSteps, recordTimelineStep), never streamed as step_start/step_done; the reducer sees them only post hoc",
+    "a failing cow_reflink returns before timer.Done, so no step_done with detail failed (StepFailedDetail) is emitted for it; the failure frame cannot name the failing step",
+    "printForkResult prints repository, repositoryGuid, machine and parent only under a machine-readable -o; the exact envelope key (data.* or top level) of the served result was not verified here",
+    "no left_behind event: after a failed up phase the fork image and registration are kept (repo-fork.ts handleForkLegFailure), after an earlier failure rollbackFork removes them; a backend check is needed to tell which",
+    "run_cancellable is not emitted; cancel is the job model's cancel.requested marker (private/renet/pkg/jobs/jobs.go:348) and the cancel end state needs the job's terminal state",
+    "checkout is repo fork run on the commit ref (repo-branching.ts handleCheckout calls handleForkAction), so every fork gap applies; the source of the reflink is a commit object, but no event names the commit or branch it resolved to (the resolution is a config read before the job)",
+    "the advanceHeadCommit ticket step (head tip of the new working fork) is a CLI step that runs after the job, with no step_start/step_done event of its own; its claim is the only timing it gets",
+    "the fork result carries parent (the commit GUID) but not the branch name; the commit graph for the animation needs a config read of branches, which is not an event or output field"
+  ],
+  "source": {
+    "files": [
+      "private/renet/cmd/renet/repository_fork.go:397",
+      "private/renet/cmd/renet/repository_fork.go:407",
+      "private/renet/cmd/renet/repository_fork.go:355",
+      "private/renet/cmd/renet/repository_fork.go:543",
+      "private/renet/pkg/output/steps.go:55",
+      "packages/cli/src/commands/repo-fork-registration.ts:108",
+      "packages/cli/src/commands/repo-fork.ts:354",
+      "packages/cli/src/commands/repo-fork.ts:485",
+      "packages/cli/src/commands/repo-fork-timeline.ts:74",
+      "packages/cli/src/commands/repo-fork-timeline.ts:150",
+      "packages/cli/src/commands/repo-fork-timeline.ts:167",
+      "packages/cli/src/services/executor/local-executor.ts:352",
+      "packages/cli/src/services/executor/local-executor.ts:478",
+      "packages/cli/src/services/executor/local-executor-provision.ts:86",
+      "packages/cli/src/services/executor/local-executor-provision.ts:100",
+      "packages/cli/src/services/executor/command-kind-session.ts:60",
+      "packages/cli/src/services/jobs/run-job.ts:293",
+      "packages/cli/src/services/jobs/plans-repo.ts:23",
+      "packages/cli/src/commands/repo-branching.ts:183",
+      "packages/cli/src/commands/repo-branching.ts:191",
+      "packages/cli/src/services/jobs/steps-conversions-repo.ts:20",
+      "packages/cli/src/services/jobs/plans-repo.ts:205",
+      "private/renet/cmd/renet/repository_fork.go:453",
+      "private/renet/cmd/renet/repository_fork.go:463",
+      "packages/cli/src/commands/repo-fork.ts:355",
+      "packages/cli/src/commands/repo-fork.ts:486",
+      "packages/cli/src/commands/repo-fork-timeline.ts:166",
+      "packages/cli/src/services/jobs/step-timing.ts:33"
+    ]
+  }
+}

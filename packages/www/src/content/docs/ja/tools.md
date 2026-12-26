@@ -1,252 +1,109 @@
 ---
 title: "ツール"
-description: "ファイル同期、ターミナルアクセス、VS Code統合、CLIアップデート。"
-category: Guides
+description: "SSHで、マシンとリポジトリに対して、ファイルを同期し、ターミナルを開き、ポートをトンネリングし、VS Codeを接続します。"
+category: "Guides"
 tags:
   - cli
   - operations
 subcategory: cli-tools
 order: 9
 language: ja
-sourceHash: "87078fbf0b283224"
-sourceCommit: "b39f3ac8c45abda7c2352e34ec9c3305eda9e946"
+sourceHash: "ed4f3cb2dd242aa0"
+sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
 ---
 
 # ツール
 
-Rediaccは、マシンとリポジトリの日々の作業向けに4つのツールを備えています：SSH経由のファイル同期、SSHターミナル、VS Code統合、CLIの自己更新。これら4つはすべてSSH経由で動作し、リモート側にエージェントやデーモンは必要ありません。これらの操作用GUIが必要な場合は、このページは対象外です。
+マシンとリポジトリでの日常の作業は、次のコマンドでカバーできます。`repo sync`はファイルを移動し、`term`はシェルを開き、`repo logs`と`repo exec`はコンテナーに到達し、`vscode`はエディターを開きます。すべてSSHで実行されます。CLIの自己更新は、[インストール](/ja/docs/installation)にあります。
 
-## ファイル同期 (sync)
+## ファイルを同期する
 
-SSH経由のrsyncを使用して、ワークステーションとリモートリポジトリ間でファイルを転送します。
-
-### ファイルのアップロード
-
-`--local`は1つまたは複数のパスを受け入れます。各パスはファイルまたはディレクトリです。ファイルは`<remote>/<basename>`に配置され、ディレクトリの内容は`<remote>/`にマージされます。単一のファイルの場合、`--remote-file`を使用してファイルの宛先パスを明示的に指定することをお勧めします。
+`repo sync`は、SSH経由のrsyncを使います。リモートのパスは、リポジトリのマウントからの相対パスです。
 
 ```bash
-# ディレクトリ（内容がリモートにマージされます）
+# Directory contents merge into the remote directory
 rdc repo sync upload my-app --local ./src --remote /app/src
 
-# 単一ファイルをリモートディレクトリに配置（ベース名は保持される）
-rdc repo sync upload my-app --local ./config.yml --remote /app/conf
-
-# 単一ファイル、明示的な宛先パス
+# Single file with an explicit destination
 rdc repo sync upload my-app --local ./config.yml --remote-file /app/conf/config.yml
 
-# 1つのコマンドで複数のソース
-rdc repo sync upload my-app --local a.yml b.yml ./assets --remote /app
-```
-
-`--remote`と`--remote-file`は相互排他的です。`--remote-file`は、ファイルを指すちょうど1つの`--local`パスが必要です。
-
-`--mirror`はファイルソースと組み合わせることはできません。リモートディレクトリ内の関連ファイルが削除されてしまいます。
-
-### ファイルのダウンロード
-
-ディレクトリの場合は`--remote`（デフォルト）を、単一ファイルの場合は`--remote-file`を使用します。この2つのフラグは相互排他的です。
-
-```bash
-# ディレクトリ
+# Download a directory, or one file into an existing local directory
 rdc repo sync download my-app --remote /app/data --local ./data
+rdc repo sync download my-app --remote-file /app/conf/config.yml --local ./conf
 
-# 単一ファイル：--localは既存のディレクトリである必要があります
-rdc repo sync download my-app --remote-file /app/conf/config.yml --local ./local-conf
 ```
 
-### 同期ステータスの確認
-
-```bash
-rdc repo sync status my-app
-```
-
-### オプション
+アップロードでは、`--local`に複数のパスを指定できます。`--remote`と`--remote-file`は同時に指定できず、`--remote-file`が受け付けるローカルファイルは、ちょうど1つです。
 
 | オプション | 説明 |
 |--------|-------------|
-| `-m, --machine <name>` | 対象マシン |
-| `<ref>`（位置引数） | 対象リポジトリの参照：`name`、`name:tag`、任意で`@machine` |
-| `--local <paths...>` | 1つ以上のローカルファイル/ディレクトリパス（アップロード）またはローカル出力ディレクトリ（ダウンロード） |
-| `--remote <path>` | リモートディレクトリ（リポジトリマウントからの相対パス） |
-| `--remote-file <path>` | 単一ファイルアップロード/ダウンロード用リモートファイルパス（`--remote`の代替） |
-| `--dry-run` | 転送せずに変更をプレビュー |
-| `--mirror` | ソースをデスティネーションにミラーリング、余分なファイルを削除（ディレクトリソースのみ） |
-| `--verify` | 転送後にチェックサムを検証 |
-| `--confirm` | 詳細ビューによるインタラクティブな確認 |
-| `--exclude <patterns...>` | ファイルパターンを除外 |
-| `--skip-router-restart` | 操作後のルートサーバーの再起動をスキップ |
+| `--dry-run` | 転送せずに、変更をプレビューします |
+| `--mirror` | 宛先にある余分なファイルを削除します。ソースがディレクトリの場合のみ |
+| `--verify` | 転送後に、チェックサムを確認します |
+| `--exclude <patterns...>` | 一致するパスをスキップします |
 
-## SSHターミナル (term)
-
-マシンまたはリポジトリ環境へのインタラクティブなSSHセッションを開きます。
-
-### 省略構文
-
-最も手軽な接続方法：
-
-```bash
-rdc term connect server-1                    # マシンに接続
-rdc term connect my-app             # リポジトリに接続
-```
-
-### コマンドの実行
-
-インタラクティブセッションを開かずにコマンドを実行します：
-
-```bash
-rdc term connect server-1 -c "uptime"
-rdc term connect my-app -c "docker ps"
-```
-
-リポジトリに接続する際、`DOCKER_HOST`はリポジトリの分離されたDockerソケットに自動的に設定されるため、`docker ps`はそのリポジトリのコンテナのみを表示します。
-
-### connect サブコマンド
-
-`connect`サブコマンドは、明示的なフラグを使用して同じ操作を行います：
+## ターミナルを開く
 
 ```bash
 rdc term connect server-1
 rdc term connect my-app
+rdc term connect my-app -c "docker ps"
 ```
 
-### コンテナ操作
+マシン名を指定すると、サーバーでシェルが開きます。リポジトリ名を指定すると、リポジトリのサンドボックスの中でシェルが開き、`DOCKER_HOST`がリポジトリ自身のデーモンに設定されるため、`docker ps`には、そのコンテナーだけが表示されます。`-c`は、1つのコマンドを実行して終了します。
 
-実行中のコンテナと直接やり取りします：
+## コンテナーに到達する
 
 ```bash
-# コンテナ内でシェルを開く
-rdc repo exec my-app -c <container> -i -- bash
-
-# コンテナログを表示
-rdc repo logs my-app -c <container>
-
-# リアルタイムでログを追跡
 rdc repo logs my-app -c <container> --follow
-
-# コンテナの統計情報を表示
-rdc repo exec my-app -c <container> -i -- bash --container-action stats
-
-# コンテナ内でコマンドを実行
 rdc repo exec my-app -c <container> -- ls -la
+rdc repo exec my-app -c <container> -i -- bash
 ```
 
-| オプション | コマンド | 説明 |
-|--------|---------|-------------|
-| `-c, --container <name>` | 両方 | リポジトリ内の対象コンテナ |
-| `--lines <n>` | `repo logs` | 表示するログ行数 |
-| `-f, --follow` | `repo logs` | ログをリアルタイムで追跡 |
-| `--timestamps` | `repo logs` | 各行にタイムスタンプを付与 |
-| `-i, --interactive` | `repo exec` | stdinを開いたままにする（シェルに必要） |
-| `-u, --user <user>` | `repo exec` | 特定のユーザーとして実行 |
+どちらのコマンドも、`-c`でコンテナーを指定します。`repo logs`は、`--lines <n>`と`--timestamps`も受け付けます。`repo exec`は、標準入力を開いたままにする`-i`（シェルに必要です）と、`-u <user>`を受け付けます。
 
-## VS Code統合 (vscode)
+マシン全体のコンテナーの状態は、`rdc machine status server-1 --containers`で確認できます。
 
-正しいSSH設定が事前構成された状態で、VS CodeでリモートSSHセッションを開きます。
+## ポートを転送する
 
-### リポジトリへの接続
+```bash
+rdc repo tunnel my-app -c db --port 5432 --local 15432
+```
+
+トンネルは、コンテナーに到達するローカルのポートを開きます。`--port`を指定しない場合、コマンドは、実行中の1つのコンテナーのポートを検出します。
+
+## VS Codeを使う
+
+[Remote - SSH](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh)拡張機能をインストールして、次を実行します。
 
 ```bash
 rdc vscode connect my-app
 ```
 
-このコマンドは以下を実行します：
-1. VS Codeのインストールを検出
-2. `~/.ssh/config`でSSH接続を設定
-3. セッション用にSSHキーを保持
-4. リポジトリパスへのRemote SSH接続でVS Codeを起動
+このコマンドは、VS Codeを見つけ、SSHの設定を書き込み、リポジトリのパスでRemote SSHのウィンドウを開きます。関連するコマンド：
 
-### 設定済み接続の一覧表示
+`rdc vscode list`は、作成した接続を表示し、`rdc vscode cleanup`は、それを削除し（`--all`ですべて）、`rdc vscode check`は、VS Codeと拡張機能を確認します。
 
-```bash
-rdc vscode list
-```
+### ブラウザーでのVS Code
 
-### 接続のクリーンアップ
-
-```bash
-rdc vscode cleanup
-```
-
-不要になったVS CodeのSSH設定を削除します。
-
-### 設定の確認
-
-```bash
-rdc vscode check
-```
-
-VS Codeのインストール状況、Remote SSH拡張機能、およびアクティブな接続を検証します。
-
-> **前提条件：** VS Codeに[Remote - SSH](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh)拡張機能をインストールしてください。
-
-### ブラウザで VS Code を使う
-
-ローカルの VS Code がない場合は、リポジトリのサンドボックス内からエディタサーバーを起動してブラウザで開けます。
+ローカルにVS Codeがない場合は、リポジトリのサンドボックスの中からエディターを提供し、任意のブラウザーで開きます。
 
 ```bash
 rdc vscode connect my-app --browser
 ```
 
-このコマンドは以下を実行します。
-1. マシン上にオープンソースのエディタサーバーを一度だけインストール（読み取り専用共有パス、チェックサム検証済み）
-2. リポジトリのサンドボックス内でサーバーを起動（ファイルツリー、統合ターミナル、子プロセスすべてがリポジトリと同じ環境で動作）
-3. ローカルポートへの SSH トンネルを開き、セッションごとのトークン URL でブラウザを起動
-
-トンネルを閉じてもサーバーは動き続けます。再接続するとそのまま再利用されます。管理コマンド：
-
-```bash
-rdc vscode serve status my-app
-rdc vscode serve stop my-app
-```
+エディターのサーバーは、マシンに一度インストールされ、サンドボックス内で動作するため、ファイルツリーとターミナルには、リポジトリから見えるものがそのまま見えます。SSHトンネルとセッションごとのURLで、ブラウザーが開きます。トンネルが閉じた後もサーバーは動き続けるため、再接続ではそれを再利用します。`rdc vscode serve status my-app`と`rdc vscode serve stop my-app`で管理します。
 
 | オプション | 説明 |
 |--------|-------------|
-| `--no-open` | ブラウザを起動せず URL を表示 |
-| `--url-only` | URL を1行だけ stdout に出力してトンネルを保持（スクリプト用） |
-| `--local <port>` | ローカルのトンネルポートを指定 |
-| `--server-provider <id>` | エディタサーバーの実装: `openvscode`（デフォルト）または `code-server` |
-| `--server-archive <file>` | マシン上の事前配置済みの tarball からインストール（インターネット不要） |
+| `--no-open` | ブラウザーを開く代わりに、URLを表示します |
+| `--url-only` | スクリプト向けにURLを1行表示し、トンネルを維持します |
+| `--server-provider <id>` | `openvscode`（既定）または`code-server` |
+| `--server-archive <file>` | インターネットなしで、マシンにすでにあるtarballからインストールします |
 
-Linux、macOS、Windows、タブレットのどこからでも使えます。ローカルに必要なのはブラウザだけです。
+## 関連ページ
 
-## CLIアップデート (update)
-
-`rdc` CLIを最新の状態に保ちます。
-
-### アップデートの確認
-
-```bash
-rdc update --check-only
-```
-
-### アップデートの適用
-
-```bash
-rdc update
-```
-
-アップデートはダウンロードされ、その場で適用されます。CLIはお使いのプラットフォーム（Linux、macOS、またはWindows）に適したバイナリを自動的に選択します。新しいバージョンは次回の実行時に有効になります。
-
-### ロールバック
-
-```bash
-rdc update --rollback
-```
-
-以前にインストールされたバージョンに戻します。アップデートが適用された後にのみ利用可能です。
-
-### アップデートステータス
-
-```bash
-rdc update --status
-```
-
-現在のバージョン、アップデートチャンネル、および自動アップデートの設定を表示します。
-
-#### リリースチャンネル
-
-```bash
-rdc update --channel edge      # 継続的にデプロイされる本番環境アップデート（デフォルト）
-rdc update --channel stable    # エッジから7日間のテスト後にプロモート
-rdc update --status            # 現在のチャンネルとバージョン情報を表示
-```
+- [リポジトリ](/ja/docs/repositories)
+- [CLIとサーバーエージェント](/ja/docs/cli-and-server-agent)
+- [チートシート](/ja/docs/rdc-cheat-sheet)
+- [トラブルシューティング](/ja/docs/troubleshooting)

@@ -2,7 +2,7 @@
 
     PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile deploy-bench-eu --profile bench-login-eu -- env PYTHONPATH=.ci python3 -m rediacc_ci.ops.notices_drill [--dry-run] [--wait-cron]
 
-BENCH ONLY. The target is `BENCH_ORIGIN`; no other server is accepted. The run re-executes itself under the `deploy-bench-eu` and `bench-login-eu` Bitwarden profiles (it needs `CF_GLOBAL_API_KEY` and `CF_EMAIL` for the D1 queries, and `ROOT_EMAIL` plus `BENCH_ROOT_PASSWORD` for the root session) unless both are already bound. The `bench-login-eu` profile binds `BENCH_ROOT_TOTP_SEED`, which answers the bench root's two-factor challenge (`POST /auth/2fa/verify`, one retry with the next window's code); the seed is never printed. Plan: agent/plans/PLAN-account-notices.md, box D1 (Design 1 to 5, Context 6 and 7).
+BENCH ONLY. The target is `BENCH_ORIGIN`; no other server is accepted. The run re-executes itself under the `deploy-bench-eu` and `bench-login-eu` Bitwarden profiles (it needs `CLOUDFLARE_API_TOKEN`, or `CF_GLOBAL_API_KEY` and `CF_EMAIL` when no token is set, for the D1 queries, and `ROOT_EMAIL` plus `BENCH_ROOT_PASSWORD` for the root session) unless both are already bound. The `bench-login-eu` profile binds `BENCH_ROOT_TOTP_SEED`, which answers the bench root's two-factor challenge (`POST /auth/2fa/verify`, one retry with the next window's code); the seed is never printed. Plan: agent/plans/PLAN-account-notices.md, box D1 (Design 1 to 5, Context 6 and 7).
 
 THE STEPS, each printing one evidence line `STEP <n> <name> rc=<rc> <detail>`:
 
@@ -12,11 +12,11 @@ THE STEPS, each printing one evidence line `STEP <n> <name> rc=<rc> <detail>`:
   4  config     A throwaway named config `ntc-<stamp>` (`rdc config init`), a CLI login, the machine `drillbox` added offline (`rdc machine add`, TEST-NET 192.0.2.10), and a repository record `drill` carrying the planted GUID patched into the config JSON.
   5  plant      Two `repo_license_issued` events in the D1 `event_log`, one hard-expired and one refresh-recommended, for the throwaway subscription. The event log is tenant-sharded: the subscription's shard is read from `subscription_shards` first, and a shard other than 0 is refused (bench runs the directory database only).
   6  root-run    The root session (`ROOT_EMAIL`, `BENCH_ROOT_PASSWORD`) calls `POST /admin/reminders/run {kinds:['repo']}`. With `--wait-cron` the call is skipped and the run waits for the deployed 03:00 UTC cron to send the mail (use it when the root session cannot be opened).
-  7  mail       Exactly one `captured_emails` row names either planted GUID; its text holds both 8-char GUIDs, `rdc subscription refresh` and `/account/notices`, and neither the repository name, the machine name nor the planted machine id.
+  7  mail       Exactly one `captured_emails` row names either planted GUID; its text holds both 8-char GUIDs, `rdc plan refresh` and `/account/notices`, and neither the repository name, the machine name nor the planted machine id.
   8  unread     With the user's session `GET /portal/notices/unread-count` is 1.
-  9  notices    `rdc subscription notices -o json` names the planted repository `drill@drillbox`.
+  9  notices    `rdc notices -o json` names the planted repository `drill@drillbox`.
   10 rerun      The reminder run again: no second mail (the same cadence bucket), still one row.
-  11 retire     `rdc subscription retire <guid> --yes` exits 0 and `rdc subscription status -o json` no longer lists the retired licence (the refresh-recommended one stays). It runs after the rerun on purpose: retiring changes the GUID set, and a changed set starts a new episode that mails again.
+  11 retire     `rdc plan retire <guid> --yes` exits 0 and `rdc plan status -o json` no longer lists the retired licence (the refresh-recommended one stays). It runs after the rerun on purpose: retiring changes the GUID set, and a changed set starts a new episode that mails again.
   12 cleanup    Always runs. Deletes the notices, reminder-log rows and planted events, then the user, its organizations, subscriptions and captured mail (`free_to_registered.cleanup`), the throwaway config and its token file, and proves the user is gone.
 
 The password and every token travel only in a child environment or a request body, never on argv and never printed. Exit 0 only when every step held; cleanup failing is a failure.
@@ -39,6 +39,7 @@ from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 from rediacc_ci import paths
+from rediacc_ci.core import terms_notice
 from rediacc_ci.ops import bench_production, deploy_bench
 from rediacc_ci.ops import free_to_registered as ftr
 from rediacc_ci.ops.free_to_registered import (
@@ -66,7 +67,7 @@ TAG = "latest"
 CLOCK_SKEW_S = 60
 WAIT_CRON_S = 26 * 3600
 WAIT_CRON_POLL_S = 60.0
-NEEDS = ("rdc subscription refresh", "/account/notices")
+NEEDS = ("rdc plan refresh", "/account/notices")
 STEPS = (
     ("1", "allowlist"),
     ("2", "register"),
@@ -221,7 +222,7 @@ def walk_items(node: object) -> list[dict]:
 
 
 def notices_check(out: str, planted: Planted) -> list[str]:
-    """Reasons `subscription notices -o json` does not name the hard-expired repository `drill@drillbox`."""
+    """Reasons `notices -o json` does not name the hard-expired repository `drill@drillbox`."""
     data = ftr._envelope(out).get("data")
     items = [i for i in walk_items(data) if i.get("guid") == planted.hard_guid]
     if not items:
@@ -409,7 +410,7 @@ def _accept_terms(d: Deps, jar: str) -> str:
     _, state = d.call("GET", API + "/portal/terms", None, {}, jar)
     if state.get("satisfied") is True:
         return "already"
-    manifest = ftr.terms_manifest()
+    manifest = ftr.offered_terms(state)
     status, _ = d.call(
         "POST",
         API + "/portal/terms/accept",
@@ -418,6 +419,9 @@ def _accept_terms(d: Deps, jar: str) -> str:
             "sha256": manifest["sha256"],
             "locale": "en",
             "method": "web-checkbox",
+            "shownNoticeSha256": terms_notice.shown_notice_sha256(
+                state.get("consentVariant") or ""
+            ),
         },
         {},
         jar,
@@ -456,19 +460,19 @@ def _step_terms(d: Deps, ev: Evidence, st: State, password: str) -> None:
 
 
 def _step_config(d: Deps, ev: Evidence, st: State, base: Mapping[str, str], password: str) -> None:
-    rc, _ = d.rdc(["config", "init", st.config, "--server", BENCH_ORIGIN], base)
+    rc, _ = d.rdc(
+        ["--config", st.config, "config", "init", st.config, "--server", BENCH_ORIGIN], base
+    )
     st.config_made = rc == 0
     if rc != 0:
         ev.add(4, "config", rc, "config init failed")
         raise DrillError("config init failed")
     login_env = dict(base)
     login_env[ftr.LOGIN_EMAIL_ENV], login_env[ftr.LOGIN_PW_ENV] = st.email, password
-    rc, _ = d.rdc(
-        ["--config", st.config, "subscription", "login", "--server", BENCH_ORIGIN], login_env
-    )
+    rc, _ = d.rdc(["--config", st.config, "auth", "login", "--server", BENCH_ORIGIN], login_env)
     if rc != 0:
-        ev.add(4, "config", rc, "subscription login failed")
-        raise DrillError("subscription login failed")
+        ev.add(4, "config", rc, "auth login failed")
+        raise DrillError("auth login failed")
     rc, _ = d.rdc(
         [
             "--config",
@@ -626,7 +630,7 @@ def _step_unread(d: Deps, ev: Evidence, st: State) -> None:
 
 
 def _step_notices(d: Deps, ev: Evidence, st: State, base: Mapping[str, str]) -> None:
-    rc, out = d.rdc(["--config", st.config, "subscription", "notices", "-o", "json"], base)
+    rc, out = d.rdc(["--config", st.config, "notices", "-o", "json"], base)
     bad = notices_check(out, st.planted) if rc == 0 else ["notices exit=%d" % rc]
     ev.add(9, "notices", 1 if bad else 0, "; ".join(bad) or "names %s" % REF)
     if bad:
@@ -655,11 +659,11 @@ def _step_rerun(d: Deps, ev: Evidence, st: State, root: tuple[str, str] | None) 
 
 def _step_retire(d: Deps, ev: Evidence, st: State, base: Mapping[str, str]) -> None:
     guid = st.planted.hard_guid
-    rc, _ = d.rdc(["--config", st.config, "subscription", "retire", guid, "--yes"], base)
+    rc, _ = d.rdc(["--config", st.config, "plan", "retire", guid, "--yes"], base)
     if rc != 0:
         ev.add(11, "retire", rc, "retire exit=%d want 0" % rc)
-        raise DrillError("subscription retire failed")
-    src, out = d.rdc(["--config", st.config, "subscription", "status", "-o", "json"], base)
+        raise DrillError("plan retire failed")
+    src, out = d.rdc(["--config", st.config, "plan", "status", "-o", "json"], base)
     bad = retire_check(out, st.planted) if src == 0 else ["status exit=%d" % src]
     ev.add(
         11, "retire", 1 if bad else 0, "; ".join(bad) or "retired %s, summary dropped it" % guid[:8]

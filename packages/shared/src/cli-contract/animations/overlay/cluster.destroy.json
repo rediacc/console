@@ -1,0 +1,68 @@
+{
+  "command": "cluster destroy",
+  "family": "destructive",
+  "status": "implemented",
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "remove-dns",
+      "titleKey": "console.animations.cmd.cluster-destroy.steps.remove-dns.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "teardown-infra",
+      "titleKey": "console.animations.cmd.cluster-destroy.steps.teardown-infra.title",
+      "detailKey": "console.animations.cmd.cluster-destroy.steps.teardown-infra.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "forget-cluster",
+      "titleKey": "console.animations.cmd.cluster-destroy.steps.forget-cluster.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "cluster": {
+      "from": "args",
+      "path": "cluster",
+      "required": true
+    },
+    "clusterConfig": {
+      "from": "config",
+      "path": "clusters.<cluster>",
+      "required": true
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "summaryKey": "console.animations.cmd.cluster-destroy.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.cluster-destroy.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "No step events: the verb is a client-side chain of renet jobs, and no renet cluster function (kube.go, ceph.go, datastore.go) uses the StepTimer.",
+    "Teardown (tofu destroy or KVM teardown) is a local leg with no events; --force downgrades a failed step to a warning with no structured signal.",
+    "Confirmation is an interactive askConfirm prompt (index.ts:188); --force skips it.",
+    "No error_code in the failure; the CLI throws a plain Error naming the failed function and machine (cluster-job.ts:103)."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/cluster/cluster-provision.ts:357",
+      "packages/cli/src/commands/cluster/index.ts:188",
+      "packages/cli/src/services/cluster/cluster-provision.ts:379",
+      "packages/cli/src/services/cluster/cluster-provision.ts:380",
+      "packages/cli/src/services/cluster/cluster-provision.ts:362",
+      "packages/cli/src/services/cluster/cluster-provision.ts:363",
+      "packages/cli/src/services/cluster/cluster-provision.ts:365"
+    ]
+  }
+}

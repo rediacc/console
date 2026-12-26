@@ -1,6 +1,6 @@
 ---
-title: "Gestion de branches façon Git"
-description: "Traiter les forks copy-on-write comme des commits git : geler un fork en commit immuable, nommer des branches, extraire des commits dans des forks modifiables, parcourir l'historique et fusionner sans jamais muter un dépôt en cours d'exécution."
+title: "Branches à la manière de Git"
+description: "Traitez les forks comme des commits git : figez un fork en commit immuable, nommez des branches, récupérez des commits dans des forks inscriptibles et parcourez l'historique."
 category: Reference
 tags:
   - forking
@@ -8,329 +8,78 @@ tags:
 subcategory: commands
 order: 41
 language: fr
-sourceHash: "7aaa25bc83dfcf5b"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "bc3cbc366cf18cbc"
+sourceCommit: "00f0d9ca6834ec1c2f44ded20bc1e8c7b8ca887a"
 ---
 
-# Gestion de branches façon Git
+# Branches à la manière de Git
 
-Voici le modèle : Rediacc transforme les forks copy-on-write en historique des versions façon Git. Chaque fork immuable est un **commit** : une image stable en octets, figée, qui refuse de monter. Les branches sont des références nommées pointant vers un commit. `rdc repo checkout` clone par reflink un commit dans un fork de travail modifiable, et `rdc repo merge` combine deux lignes d'historique sans jamais muter un dépôt en cours d'exécution.
+Rediacc transforme les forks instantanés en un historique à la manière de Git. Un **commit** est un fork figé, stable octet pour octet, qui refuse de se monter. Une **branche** est un nom qui pointe vers un commit. `rdc repo checkout` transforme de nouveau un commit en fork inscriptible, et `rdc repo merge` combine deux lignes d'historique.
 
-Le modèle repose sur deux magasins. La **machine est le magasin d'objets** : les commits sont des images de forks immuables résidant sur le datastore. La **config CLI est le magasin de références** : les noms de branches, le `HEAD` courant et le reflog résident dans votre configuration locale, pas sur la machine. C'est la même séparation que git utilise entre `.git/objects` et `.git/refs`.
+La machine détient les commits. La configuration locale de la CLI détient les noms de branches, `HEAD` et le reflog, ce qui est la même répartition que celle de git entre les objets et les références.
 
 ## Quand l'utiliser
 
-Recourez aux branches lorsqu'un fork mérite un nom. Un agent IA a tourné librement dans un fork de production, le résultat est satisfaisant, et vous voulez un point de contrôle gelé et nommé auquel vous pourrez revenir ou promouvoir plus tard : `rdc repo commit` le fige, `rdc repo branch` le nomme. Avant une migration risquée, commitez le fork de travail pour obtenir un point de restauration exact qui ne changera jamais (un commit immuable refuse de monter, rien ne peut y écrire). Pour comparer deux points de contrôle, `rdc repo diff` fonctionne entre deux commits quelconques car ils partagent un ancêtre copy-on-write. Pour ramener une ligne de travail vérifiée sur un fork cible, `rdc repo merge` construit le résultat dans un clone par reflink puis l'échange atomiquement, de sorte qu'une cible en cours d'exécution n'est jamais corrompue en milieu de fusion.
+- Figer un fork qui vaut la peine d'être gardé, comme le résultat d'une exécution d'agent IA dans un fork de la production, et lui donner un nom.
+- Faire un commit avant une migration risquée pour obtenir un point de retour qui ne peut pas changer.
+- Comparer deux commits quelconques avec [`rdc repo diff`](/fr/docs/repo-diff).
+- Fusionner une ligne de travail relue avec [`rdc repo merge`](/fr/docs/repo-branching-merge).
 
-N'y recourez pas à la place de `rdc repo fork` quand vous n'avez besoin que d'une copie jetable. Un fork ordinaire est l'unité appropriée pour l'isolation éphémère par test. Les commits apportent de la valeur quand un état vaut la peine d'être conservé, nommé ou livré.
+Un simple `rdc repo fork` suffit pour une copie jetable. Les commits sont utiles lorsqu'un état vaut d'être nommé ou livré.
 
-## Relation entre commits et forks
-
-Un dépôt est un fichier image LUKS sur un pool btrfs. Un fork est un reflink en temps constant de cette image ; forker un dépôt de 1 Go et un dépôt de 100 Go coûte pareil. Un **commit** est un fork qui a été marqué immuable : renet refuse de le monter, ce qui maintient son image stable en octets pour toujours. Cette stabilité fait d'un commit un point de restauration fiable et une base déterministe pour le transfert delta entre machines.
-
-`rdc repo commit` enregistre le message de commit, l'auteur, l'horodatage et le commit parent **à l'intérieur du volume** (les métadonnées voyagent ainsi avec l'image lors d'un push) et les met également en miroir hors volume (pour que `rdc repo log` puisse parcourir l'historique sans rien déverrouiller). Le fork de travail que vous avez commité reste inchangé, exactement comme git laisse votre arbre de travail intact après un commit.
-
-## Commandes
-
-### rdc repo commit
-
-Gèle un fork de travail monté dans un nouveau commit immuable.
+## Commit
 
 ```bash
-rdc repo commit <fork> --message "<message>"
+rdc repo commit my-app:work --message "schema migration applied"
+rdc repo commit my-app:work --message "nightly snapshot" --author ci-bot
 ```
 
-| Option | Description | Défaut |
-|--------|-------------|--------|
-| `<ref>` (positionnel) | Fork de travail à commiter. Doit être monté. Requis. | requis |
-| `--message <msg>` | Message de commit. Requis. | requis |
-| `--author <author>` | Auteur enregistré dans les métadonnées du commit. | non défini |
-| `--debug` | Diagnostics détaillés sur stderr. | off |
+Le fork doit être monté. Le commit enregistre le message, l'auteur, l'heure et le parent, et le fork de travail continue inchangé. Faire un commit d'un dépôt immuable est refusé : récupérez-le d'abord dans un fork inscriptible.
 
-Le nouveau commit est enregistré dans la configuration locale avec `immutable: true`, et le `headCommit` du fork de travail avance pour pointer vers lui. Commiter un dépôt immuable est refusé : extrayez-le d'abord dans un fork modifiable.
-
-### rdc repo branch
-
-Crée une référence de branche nommée pointant vers le commit courant d'un fork de travail.
+## Branche
 
 ```bash
-rdc repo branch <fork> --branch <name>
+rdc repo branch my-app:work --branch staging
 ```
 
-| Option | Description | Défaut |
-|--------|-------------|--------|
-| `<ref>` (positionnel) | Fork de travail dont la branche pointe vers le commit actuel. Requis. | requis |
-| `--branch <branch>` | Nom de la nouvelle branche. Requis. | requis |
+Cela n'enregistre qu'un nom dans la configuration locale. Le fork a besoin d'au moins un commit.
 
-Il s'agit d'une opération purement côté config. Aucun travail n'est effectué sur la machine. La référence de branche associe un nom au `headCommit` du fork de travail ; le fork doit donc avoir au moins un commit au préalable.
-
-### rdc repo checkout
-
-Clone par reflink un commit immuable (ou la pointe d'une branche) dans un nouveau fork de travail modifiable.
+## Checkout
 
 ```bash
-rdc repo checkout <commit> --tag <newFork>
-rdc repo checkout <branchName> --from <fork> --tag <newFork>
+rdc repo checkout 4f3c2a1b-9d8e-4c7a-b6f5-2e1d0c9b8a76 --tag rollback-test
+rdc repo checkout staging --from my-app:work --tag staging-copy
 ```
 
-| Option | Description | Défaut |
-|--------|-------------|--------|
-| `<commit-or-branch-ref>` (positionnel) | GUID du commit à extraire, ou un nom de branche lorsque `--from` est fourni. Requis. | requis |
-| `--tag <name>` | Nom du nouveau fork de travail modifiable. Requis. | requis |
-| `--from <workingFork>` | Résoudre `--ref` comme nom de branche sur l'ensemble de branches de ce fork de travail. | commit direct |
-| `--debug` | Diagnostics détaillés sur stderr. | off |
-| `--skip-router-restart` | Ignorer le redémarrage du routeur. | off |
+La première forme récupère un commit par son GUID complet, que `rdc repo commit` affiche. Un GUID abrégé est introuvable. Avec `--from`, le premier argument est un nom de branche de ce fork de travail. Le checkout est quasi instantané quelle que soit la taille du dépôt.
 
-Le checkout réutilise le chemin reflink du fork et est donc quasi instantané, quelle que soit la taille du dépôt. Le `headCommit` du nouveau fork de travail est défini sur le commit extrait.
-
-### rdc repo log
-
-Parcourt l'historique des commits atteignables depuis un fork de travail ou un commit.
+## Parcourir l'historique
 
 ```bash
-rdc repo log <fork>
+rdc repo log my-app:work
+rdc repo log my-app:work -o json
 ```
 
-| Option | Description | Défaut |
-|--------|-------------|--------|
-| `<ref>` (positionnel) | Fork de travail ou commit à partir duquel parcourir l'historique. Requis. | requis |
-| `-o json` | Affiche l'historique des commits au format JSON. | `table` |
-| `--debug` | Diagnostics détaillés sur stderr. | off |
+`log` lit la chaîne des parents enregistrée au moment du commit sans rien monter, du plus récent au plus ancien. Le résultat JSON contient `success`, `start` et un tableau `entries`. Chaque entrée a `guid`, `parent`, `immutable` et, lorsqu'ils sont définis, `message`, `author` et `committed_at`.
 
-`log` parcourt la chaîne de parents enregistrée par `rdc repo commit`, en lisant le miroir d'état hors volume : aucun commit n'est déverrouillé ni monté. Opération en lecture seule.
+## Forks immuables
 
-### rdc repo merge
-
-Fusionne un commit ou un fork source dans un fork de travail cible, sans muter la cible en cours d'exécution.
+`rdc repo fork --immutable` crée un fork figé en une seule étape, sans commit distinct. C'est utile comme base qui doit être identique sur deux machines pour le [transfert delta](/fr/docs/repo-branching-delta).
 
 ```bash
-rdc repo merge <target> --from <source>
-rdc repo merge <target> --from <source> --resolve theirs
+rdc repo fork my-app --tag baseline-v1 --immutable
 ```
 
-| Option | Description | Défaut |
-|--------|-------------|--------|
-| `<ref>` (positionnel) | Fork de travail cible dans lequel fusionner. Requis. | requis |
-| `--from <source>` | Commit ou fork source à fusionner. Requis. | requis |
-| `--force` | Met en veille une cible montée ou en cours d'exécution, puis fusionne. Ne mute jamais un montage en cours. | off |
-| `--resolve <ours\|theirs>` | Fusion à trois voies par fichier : applique les modifications par fichier de la source sur la cible, en conservant (`ours`) ou en prenant (`theirs`) la version de la source pour les fichiers modifiés des deux côtés. Omettez ce paramètre pour une prise en bloc de la source. | off |
-| `--base <guid>` | Commit ancêtre commun pour la fusion à trois voies (utilisé avec `--resolve`). Par défaut, le parent du commit source ou le commit courant de la cible. | auto |
-| `--debug` | Diagnostics détaillés sur stderr. | off |
-
-Le résultat est construit dans un clone par reflink, puis échangé atomiquement derrière un marqueur de sécurité en cas de crash : une fusion interrompue laisse la cible originale intacte. Une cible montée ou en cours d'exécution est refusée sauf avec `--force`, qui arrête proprement la cible avant l'échange.
-
-Sans `--resolve`, la fusion prend intégralement la source (la cible devient la source). Avec `--resolve`, c'est une fusion à trois voies par fichier par rapport au parent enregistré du commit source : les fichiers modifiés d'un seul côté sont pris de ce côté, et les fichiers modifiés des deux côtés sont résolus selon le flag. Les chemins en conflit sont signalés.
-
-### rdc repo gc
-
-Collecte les objets commits immuables sur une machine qu'aucune branche ni HEAD n'atteint.
-
-```bash
-rdc repo gc -m <machine>            # aperçu à sec (défaut)
-rdc repo gc --apply -m <machine>    # supprime les commits inaccessibles
-```
-
-| Option | Description | Défaut |
-|--------|-------------|--------|
-| `-m, --machine <name>` | Machine à collecter. Requis. | requis |
-| `--apply` | Supprime réellement les commits inaccessibles (sinon aperçu à sec). | off |
-| `--debug` | Diagnostics détaillés sur stderr. | off |
-
-L'accessibilité est calculée depuis la configuration locale (le magasin de références) : ensemble des commits atteignables en suivant chaque pointe de branche et HEAD dans la chaîne de parents. Les commits immuables sur la machine hors de cet ensemble sont inaccessibles. Un objet monté ou un fork de travail n'est jamais collecté.
-
-### rdc repo admin fsck
-
-Valide les références de la config par rapport aux objets présents sur une machine.
-
-```bash
-rdc repo admin fsck -m <machine>
-```
-
-| Option | Description | Défaut |
-|--------|-------------|--------|
-| `-m, --machine <name>` | Machine à vérifier. Requis. | requis |
-
-Signale les références pendantes (une pointe de branche ou HEAD pointant vers un GUID absent de la machine) et les commits orphelins (un commit immuable sur la machine qu'aucune référence n'atteint). Opération en lecture seule ; récupérez les orphelins avec `rdc repo gc --apply`.
-
-### Forks immuables
-
-`rdc repo fork --immutable` marque le nouveau fork en lecture seule dès sa création, produisant une base équivalente à un commit sans étape `commit` séparée.
-
-```bash
-rdc repo fork <name> --tag <tag> --immutable
-```
-
-Un fork immuable refuse de monter, ce qui maintient son image stable en octets pour toujours. Utile comme base figée pour le transfert delta entre machines, où la base doit être identique des deux côtés. Pour y apporter des modifications, extrayez-le (ou forkez-le à nouveau) dans une copie modifiable.
-
-## Exemples
-
-### Commiter un fork de travail
-
-```bash
-$ rdc repo commit myapp:work --message "schema migration applied"
-Committed 4f3c2a1b9d8e: schema migration applied
-```
-
-### Commiter avec un auteur explicite
-
-```bash
-$ rdc repo commit myapp:work --message "nightly snapshot" --author ci-bot
-Committed 7a1b2c3d4e5f: nightly snapshot
-```
-
-### Nommer une branche au commit courant
-
-```bash
-$ rdc repo branch myapp:work --branch staging
-Branch "staging" -> 4f3c2a1b9d8e
-```
-
-### Extraire un commit dans un nouveau fork modifiable
-
-```bash
-$ rdc repo checkout 4f3c2a1b9d8e --tag rollback-test
-```
-
-### Extraire la pointe d'une branche par son nom
-
-Avec `--from`, la valeur de `--ref` est résolue comme un nom de branche sur le fork de travail indiqué :
-
-```bash
-$ rdc repo checkout staging --from myapp:work --tag staging-copy
-```
-
-### Parcourir l'historique
-
-```bash
-$ rdc repo log myapp:work
-commit 4f3c2a1b9d8e
-  Author: ci-bot  Date: 2026-05-29T10:14:02Z
-  schema migration applied
-commit 9d8e7a1b2c3d
-  Author: ci-bot  Date: 2026-05-28T22:01:55Z
-  initial import
-```
-
-### Historique en JSON
-
-`-o json` produit le parcours structuré, du plus récent au plus ancien :
-
-```bash
-$ rdc repo log myapp:work -o json
-{
-  "success": true,
-  "start": "4f3c2a1b9d8e",
-  "entries": [
-    {
-      "guid": "4f3c2a1b9d8e",
-      "message": "schema migration applied",
-      "author": "ci-bot",
-      "parent": "9d8e7a1b2c3d",
-      "committed_at": "2026-05-29T10:14:02Z",
-      "immutable": true
-    }
-  ]
-}
-```
-
-### Comparer deux commits
-
-`rdc repo diff` fonctionne entre deux commits quelconques car ils partagent un ancêtre copy-on-write. Extrayez un commit, puis comparez-le à un autre :
-
-```bash
-$ rdc repo checkout 4f3c2a1b9d8e --tag review
-$ rdc repo diff review --base myapp:work
-M  db/schema.sql
-
-1 file changed: 0 added, 1 modified, 0 deleted, 0 renamed
-```
-
-Consultez [rdc repo diff](/fr/docs/repo-diff) pour la référence complète du diff.
-
-### Fusionner une ligne de travail vérifiée
-
-```bash
-$ rdc repo merge myapp:main --from myapp:work
-Merged myapp:work into myapp:main
-```
-
-### Fusionner dans une cible en cours d'exécution
-
-Une cible montée ou en cours d'exécution est refusée sauf avec `--force`, qui la met d'abord en veille :
-
-```bash
-$ rdc repo merge myapp:main --from myapp:work --force
-Merged myapp:work into myapp:main
-```
-
-### Fusion à trois voies par fichier
-
-Deux forks (`feature` et `hotfix`) extraits du même commit ont chacun modifié des fichiers. `--resolve theirs` applique la source (`hotfix`) dans la cible (`feature`) : les fichiers modifiés d'un seul côté sont pris de ce côté, et les fichiers modifiés des deux côtés sont résolus vers la source. La base est auto-détectée depuis l'ancêtre commun (ou fixée avec `--base`) :
-
-```bash
-$ rdc repo merge myapp:feature --from myapp:hotfix --resolve theirs
-Merged myapp:hotfix into myapp:feature (three-way); 1 conflict(s) resolved --theirs: [config/app.yaml]
-```
-
-`config/app.yaml` a été modifié des deux côtés et résolu vers la source ; un fichier ajouté uniquement par `hotfix` est appliqué, et un fichier modifié uniquement par `feature` est conservé. Les chemins en conflit sont signalés pour vous permettre de les passer en revue.
-
-### Créer une base immuable directement
-
-```bash
-$ rdc repo fork myapp --tag baseline-v1 --immutable
-```
-
-## Transfert delta push et pull
-
-Une image immuable et stable en octets constitue également la fondation du **transfert delta au niveau des blocs**. Quand la même base immuable existe sur deux machines, un push ou pull peut calculer les blocs modifiés par rapport à cette base et ne transférer que ceux-ci, au lieu de scanner toute l'image chiffrée. Un dépôt de 1 Go avec quelques blocs modifiés transfère alors en mégaoctets.
-
-Vous ne passez pas normalement une base manuellement. Après un push complet, la CLI conserve l'image poussée comme base immuable sur les deux machines et l'enregistre : le **prochain** push de ce dépôt envoie automatiquement uniquement le delta, sans flag, même pour un fork qui existe déjà sur la cible. (Un re-push *complet* d'un fork existant nécessite toujours `--force`, car il remplace toute l'image plutôt qu'appliquer un delta vérifié.) Passez `--delta-base <guid>` pour épingler une base spécifique, et `--strategy <auto|physical|shared>` pour contrôler la détection des blocs modifiés (`auto` est correct dans presque tous les cas).
-
-```bash
-# Le premier push est un transfert complet ; il conserve aussi une base réutilisable des deux côtés.
-$ rdc repo push myapp:work --to backup-1
-
-# Après des modifications locales, le push suivant n'envoie que les blocs modifiés, sans flag.
-$ rdc repo push myapp:work --to backup-1
-
-# Épingler une base explicite (un commit immuable présent sur les deux machines).
-$ rdc repo push myapp:work --to backup-1 --delta-base 4f3c2a1b9d8e
-
-# Le delta fonctionne aussi en sens inverse, en ne tirant que les blocs modifiés depuis une machine source.
-$ rdc repo pull myapp:work --from backup-1 --delta-base 4f3c2a1b9d8e
-
-# Re-tirer un dépôt local existant (le remplacer) avec --force.
-$ rdc repo pull myapp:work --from backup-1 --force
-```
-
-Le transfert delta s'applique uniquement entre machines (un distant avec la base FIEMAP). Les pushs vers le stockage objet cloud transfèrent toujours l'image complète. La base doit être identique en octets des deux côtés, ce qu'un commit immuable ou un fork `--immutable` garantit précisément.
-
-## Schéma JSON
-
-`rdc repo log <repo> --output json` enveloppe le résultat renet dans l'enveloppe standard. L'historique parcouru se trouve dans `entries`, du plus récent au plus ancien :
-
-| Champ | Type | Description |
-|-------|------|-------------|
-| `success` | boolean | Indique si le parcours s'est terminé. |
-| `start` | string | GUID depuis lequel le parcours a démarré. |
-| `entries` | array | Un objet par commit, du plus récent au plus ancien. |
-| `entries[].guid` | string | GUID du commit. |
-| `entries[].message` | string | Message de commit. Omis si vide. |
-| `entries[].author` | string | Auteur du commit. Omis si vide. |
-| `entries[].parent` | string | GUID du commit parent. Omis à la racine. |
-| `entries[].committed_at` | string | Horodatage RFC 3339 du commit. Omis si non défini. |
-| `entries[].immutable` | boolean | Indique si le commit est marqué en lecture seule (toujours vrai pour un vrai commit). |
-
-Pour les champs de l'enveloppe et les règles d'auto-détection qui produisent du JSON dans les environnements non-TTY, consultez la [Référence de sortie JSON](/fr/docs/ai-agents-json-output).
-
-## Limitations
-
-- **Les références sont locales.** Les noms de branches, `HEAD` et le reflog résident dans votre configuration CLI, pas sur la machine. Pousser un commit vers une autre machine transporte l'objet commit et ses métadonnées dans le volume, mais la référence de branche est un concept côté config.
-- **Un commit refuse de monter.** C'est le but : l'immuabilité est ce qui rend un commit stable en octets. Pour exécuter ou modifier un commit, extrayez-le d'abord dans un fork de travail modifiable.
-- **La résolution de fusion est au niveau des fichiers, pas des lignes.** La prise en bloc de la source (sans `--resolve`) et la fusion à trois voies par fichier (`--resolve ours|theirs`) sont toutes deux prises en charge. La fusion à trois voies résout les conflits fichier entier selon le flag ; elle ne produit pas de marqueurs de fusion au niveau des lignes dans un fichier.
-- **L'historique est une chaîne de parents.** `rdc repo log` parcourt le lien `parent` unique enregistré au moment du commit. Il s'arrête lorsqu'il atteint un commit dont les métadonnées ne sont pas présentes sur la machine interrogée.
+## Limites
+
+- Les noms de branches, `HEAD` et le reflog vivent dans la configuration locale, pas sur la machine. Envoyer un commit envoie le commit, pas le nom de la branche.
+- Un commit ne peut pas être monté. Récupérez-le pour l'exécuter ou le modifier.
+- L'historique est une chaîne de parents unique. `log` s'arrête à un commit dont les métadonnées manquent sur la machine interrogée.
 
 ## Voir aussi
 
-- [rdc repo diff](/fr/docs/repo-diff). Diff au niveau des fichiers entre deux commits ou forks liés quelconques.
-- [Dépôts](/fr/docs/repositories). Créer, forker, monter et opérer des dépôts.
+- [Fusionner et nettoyer](/fr/docs/repo-branching-merge)
+- [Push et pull en delta](/fr/docs/repo-branching-delta)
+- [rdc repo diff](/fr/docs/repo-diff)
+- [Dépôts](/fr/docs/repositories)
+- [Tutoriel sur les branches](/fr/docs/tutorial-branching)

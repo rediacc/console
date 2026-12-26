@@ -1,0 +1,21 @@
+---
+/**
+ * Said before the order (under the plan table and in the quote form): the software contacts the account server for its
+ * licenses, when, and that running apps never need it. The link names what is sent.
+ */
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import Sentences from '../Sentences.astro';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+---
+
+<p class="license-contact-note">
+  <Sentences text={t('pages.pricing.ui.licenseContact')} lang={lang} />
+  <a href={`/${lang}/docs/subscription-licensing#license-check`}>{t('pages.pricing.ui.licenseContactLink')}</a>
+</p>

@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import { probeDurationSec, videoDimensions } from './ffprobe.ts';
 import { stdio } from './spawn-stdio.ts';
+import { type ResolvedEncoder, resolveVideoEncoder } from './video-encoder.ts';
 
 export { probeDurationSec, videoDimensions };
 
@@ -29,73 +30,29 @@ function run(bin: string, args: string[]): void {
 }
 
 /**
- * GPU (NVENC) H.264 encode is OPT-IN and DEFAULT-OFF. It only activates when
- * `RDC_TUTORIAL_HWENC=1` AND the running ffmpeg actually advertises the
- * `h264_nvenc` encoder. Anything else (flag unset, no NVENC build, no GPU)
- * silently uses the existing software `libx264` path, so the default render is
- * byte-for-byte identical to before.
+ * The video encoder for this process, chosen once at the first encode from the shared
+ * contract `.ci/media/encoder.json` (MEDIA_VIDEO_ENCODER=nvenc|qsv|cpu; NVENC only under
+ * the GPU lease). See lib/video-encoder.ts for why the choice and the lease last for the
+ * whole process: every segment of one tutorial must come from the same encoder, or the
+ * `-c copy` concat below joins incompatible H.264 parameter sets.
  *
- * Scope is deliberately conservative: only the OUTPUT video codec moves to the
- * GPU. Every filter graph (scale/pad/tpad/crop/xfade/hstack) stays on the CPU
- * — frames are filtered on CPU, then handed to NVENC for the final encode.
- * Adding hwupload+scale_cuda/overlay_cuda would be faster still but is fragile
- * for these mixed screen-content graphs, so we leave it out.
- *
- * NVENC ignores `-crf`; the visual-quality knob is `-cq` under VBR rate
- * control. `-cq 20` with `-preset p5 -tune hq` matches the perceptual quality
- * of the software `-preset medium -crf 20` for flat screen-content video at a
- * comparable size, while `-pix_fmt yuv420p` keeps player/web compatibility.
+ * Only the OUTPUT video codec moves to the GPU. Every filter graph
+ * (scale/pad/tpad/crop/xfade/hstack) stays on the CPU.
  */
-let nvencAvailable: boolean | undefined;
-function hasNvenc(): boolean {
-  if (nvencAvailable !== undefined) return nvencAvailable;
-  const res = spawnSync(FFMPEG_BIN, ['-hide_banner', '-encoders'], { encoding: 'utf8' });
-  nvencAvailable = res.status === 0 && /\bh264_nvenc\b/.test(res.stdout);
-  return nvencAvailable;
+let resolved: ResolvedEncoder | undefined;
+function encoder(): ResolvedEncoder {
+  resolved ??= resolveVideoEncoder(FFMPEG_BIN);
+  return resolved;
 }
 
-let hwencWarned = false;
-function hwEncEnabled(): boolean {
-  if (process.env.RDC_TUTORIAL_HWENC !== '1') return false;
-  if (hasNvenc()) return true;
-  if (!hwencWarned) {
-    hwencWarned = true;
-    process.stderr.write(
-      '[ffmpeg-video] RDC_TUTORIAL_HWENC=1 but h264_nvenc is unavailable; ' +
-        'falling back to software libx264.\n'
-    );
-  }
-  return false;
-}
-
-/**
- * Returns the video-codec argument list for an encode. GPU path when HWENC is
- * enabled+available, otherwise the original software path. The exact
- * `-pix_fmt yuv420p`, frame size, and downstream audio args are unchanged by
- * the caller; this only swaps the `-c:v ...` quality block.
- */
+/** The `-c:v ...` block (codec, quality, pixel format) of this process's encoder. */
 export function videoCodecArgs(): string[] {
-  if (hwEncEnabled()) {
-    // `-b:v 0` puts NVENC in pure constant-quality VBR (target = -cq), the
-    // closest analogue to x264's CRF.
-    return [
-      '-c:v',
-      'h264_nvenc',
-      '-preset',
-      'p5',
-      '-tune',
-      'hq',
-      '-rc',
-      'vbr',
-      '-cq',
-      '20',
-      '-b:v',
-      '0',
-      '-pix_fmt',
-      'yuv420p',
-    ];
-  }
-  return ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'medium', '-crf', '20'];
+  return encoder().codecArgs;
+}
+
+/** run() for an ffmpeg call that encodes video: the encoder's global options go first. */
+function runEncode(args: string[]): void {
+  run(FFMPEG_BIN, [...encoder().globalArgs, ...args]);
 }
 
 export function renderCastToGif(
@@ -134,7 +91,7 @@ export function renderCastToGif(
 }
 
 export function encodeAnimMp4(gifPath: string, mp4Path: string): void {
-  run(FFMPEG_BIN, ['-y', '-i', gifPath, '-vf', PAD_FILTER, ...videoCodecArgs(), '-an', mp4Path]);
+  runEncode(['-y', '-i', gifPath, '-vf', PAD_FILTER, ...videoCodecArgs(), '-an', mp4Path]);
 }
 
 /**
@@ -143,7 +100,7 @@ export function encodeAnimMp4(gifPath: string, mp4Path: string): void {
  * terminal frame whose native row height we can crop a scroll window over.
  */
 export function encodeAnimMp4Raw(gifPath: string, mp4Path: string): void {
-  run(FFMPEG_BIN, [
+  runEncode([
     '-y',
     '-i',
     gifPath,
@@ -178,7 +135,7 @@ export function makeScrollPanSilent(
 ): void {
   // y(t): hold 0 until panStartSec, ramp linearly to maxY over panDurSec, then hold maxY. Commas inside the crop expression are escaped so the filtergraph parser does not read them as filter-argument separators.
   const y = `min(${maxY}\\,max(0\\,${maxY}*(t-${panStartSec.toFixed(3)})/${panDurSec.toFixed(3)}))`;
-  run(FFMPEG_BIN, [
+  runEncode([
     '-y',
     '-i',
     srcVideo,
@@ -240,7 +197,7 @@ export function makeFreezeMp4(
   mp4Path: string,
   padFilter: string = PAD_FILTER
 ): void {
-  run(FFMPEG_BIN, [
+  runEncode([
     '-y',
     '-loop',
     '1',
@@ -337,7 +294,7 @@ export function muxNarratedSegment(
     );
   }
   vf.push(padFilter);
-  run(FFMPEG_BIN, [
+  runEncode([
     '-y',
     '-i',
     inMp4,
@@ -389,7 +346,7 @@ export function addEdgePad(inMp4: string, outMp4: string, leadSec: number, trail
       'ipod',
       padAudio,
     ]);
-    run(FFMPEG_BIN, [
+    runEncode([
       '-y',
       '-i',
       inMp4,
@@ -419,7 +376,7 @@ export function addEdgePad(inMp4: string, outMp4: string, leadSec: number, trail
  * inserting silence. Used for inter-scene breathing room.
  */
 export function addTailPad(inMp4: string, outMp4: string, padSec: number): void {
-  run(FFMPEG_BIN, [
+  runEncode([
     '-y',
     '-i',
     inMp4,
@@ -450,7 +407,7 @@ export function makeSilentFreezeMp4(
   mp4Path: string,
   padFilter: string = PAD_FILTER
 ): void {
-  run(FFMPEG_BIN, [
+  runEncode([
     '-y',
     '-loop',
     '1',
@@ -485,16 +442,7 @@ export function makeSilentFreezeMp4(
  * copy) so the output has frame-accurate length matching downstream tpad math.
  */
 export function trimMp4Duration(inMp4: string, outMp4: string, durationSec: number): void {
-  run(FFMPEG_BIN, [
-    '-y',
-    '-i',
-    inMp4,
-    '-t',
-    durationSec.toFixed(3),
-    ...videoCodecArgs(),
-    '-an',
-    outMp4,
-  ]);
+  runEncode(['-y', '-i', inMp4, '-t', durationSec.toFixed(3), ...videoCodecArgs(), '-an', outMp4]);
 }
 
 /**
@@ -511,7 +459,7 @@ export function cutSegmentMp4(
   outMp4: string,
   padFilter: string = PAD_FILTER_CENTER
 ): void {
-  run(FFMPEG_BIN, [
+  runEncode([
     '-y',
     '-ss',
     startSec.toFixed(3),
@@ -589,7 +537,7 @@ export function assembleWithTransitions(
       cumulative = offset + durs[k];
     }
     const groupOut = `${tmpDir}/xfade-group-${g}.mp4`;
-    run(FFMPEG_BIN, [
+    runEncode([
       '-y',
       ...inputs,
       '-filter_complex',

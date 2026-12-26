@@ -1,0 +1,75 @@
+Naudas atmaksas politika
+Spēkā stāšanās datums: 2027. gada 28. janvāris
+
+1. Pārskats
+
+Šajā Naudas atmaksas politikā izklāstīti noteikumi un nosacījumi naudas atmaksai par Rediacc platformas abonementiem un profesionālajiem pakalpojumiem. Mēs vēlamies, lai jūs būtu apmierināti ar mūsu pakalpojumiem, un atmaksas pieprasījumus izskatām godīgi un pārredzami. Šī politika neierobežo nevienas tiesības, ko jums piešķir tiesību akti.
+
+Ja pirkāt ar tālākpārdevēja starpniecību, lūdziet cenas atmaksu tālākpārdevējam, jo cenu samaksājāt tur. Jūsu tiesības pret mums saskaņā ar tiesību aktiem paliek spēkā.
+
+2. Platformas abonementi
+
+Rediacc piedāvā vairākus abonementu līmeņus mūsu infrastruktūras automatizācijas platformai. Maksas abonementiem piemēro šādus noteikumus:
+
+2.1. Bezmaksas līmenis
+
+Plāns Free ir bez maksas un neprasa maksājumu informāciju, tāpēc naudas atmaksa uz to neattiecas. Tas ir rezerves plāns, kurā jūsu konts atgriežas pēc maksas abonementa beigām.
+
+2.2. Maksas līmeņi
+
+Par maksas abonementiem (Professional un Business) rēķinu izraksta iepriekš, reizi mēnesī vai gadā. Cenas ir redzamas mūsu cenu lapā <https://www.rediacc.com/lv/pricing>. Par Enterprise plāniem vienojas atsevišķi, ar pilnvarota partnera starpniecību vai tieši ar Rediacc. Tā kā šos pakalpojumus sniedz digitāli un resursus piešķir, kad sākas maksas abonements, par abonementiem naudu parasti neatmaksā. Tas neierobežo naudas atmaksu, ko jums piešķir jūsu valsts tiesību akti, piemēram, trūkuma dēļ.
+
+Tomēr piemēro šādus noteikumus:
+
+- Rēķins iepriekš: par Professional un Business rēķinu izraksta iepriekš, reizi mēnesī vai gadā. Plānam Free maksājums nav vajadzīgs, tāpēc komanda var izmēģināt produktu pirms pirkšanas.
+- Pakalpojuma pārtraukums: ja platforma ilgstoši nedarbojas (vairāk nekā 48 stundas pēc kārtas) un iemesls nav plānota apkope, jūs drīkstat pieprasīt kredītu par pārtraukuma dienām. Tāpat kā Pakalpojuma kredīts, tas samazina jūsu nākamos rēķinus un netiek izmaksāts naudā. Ja abonements beidzas, pirms kredīts ir izlietots, mēs abonementu pagarinām par tām dienām, ko sedz atlikums. Ja par to pašu pārtraukumu jums pienākas arī Pakalpojuma kredīts saskaņā ar Pakalpojuma līmeņa līgumu <https://www.rediacc.com/lv/service-level-agreement>, jūs saņemat lielāko no abiem, nevis abus.
+- Norēķinu kļūdas: ja no jums nauda iekasēta nepareizi (piemēram, divreiz iekasēta summa, nepareizs līmenis), mēs pilnībā atmaksāsim kļūdaini iekasēto summu.
+- Patērētāja atteikums: ja esat patērētājs un četrpadsmit (14) dienu laikā atsakāties no pasūtījuma, mēs atmaksājam naudu tā, kā noteikts norādījumos par atteikumu Pakalpojumu sniegšanas noteikumos <https://www.rediacc.com/lv/terms-of-service>.
+- Rediacc AI kredīti: par neizmantotiem kredītiem mēs parasti naudu neatmaksājam. Naudu par kredītiem, par kuriem samaksājāt un kuri nav izmantoti, mēs atmaksājam tikai tad, ja (a) mēs pārtraucam Rediacc AI, (b) mēs izbeidzam jūsu Enterprise Abonementu un tas nav noticis jūsu vainas dēļ, (c) jūs to izbeidzat svarīga iemesla dēļ, ko esam radījuši mēs, (d) tas beidzas tāpēc, ka jūs nepiekrītat mūsu veiktai izmaiņai, kuras dēļ Pakalpojumu sniegšanas noteikumi vai Datu apstrādes līgums ļauj jums to izbeigt (līguma pāriešana citam uzņēmumam, jauns Apakšapstrādātājs vai jauni Noteikumi), vai (e) to prasa tiesību akti. Šajos gadījumos mēs naudu atmaksājam bez pieprasījuma. Par kredītiem, ko piešķīrām jums bez maksas, mēs naudu nekad neatmaksājam. Sīkāk tas noteikts Pakalpojumu sniegšanas noteikumu <https://www.rediacc.com/lv/terms-of-service> 7.1. sadaļā.
+
+2.3. Gada abonementi
+
+Gada abonementu drīkst uzteikt jebkurā laikā. Pēc uzteikuma piekļuve jums saglabājas līdz pašreizējā norēķinu perioda beigām, pēc tam jūsu konts atgriežas plānā Free. Par gada abonementa atlikušajiem mēnešiem daļēju naudas atmaksu neveic, ja vien Pakalpojumu sniegšanas noteikumi vai tiesību akti jums nepiešķir atmaksu. Uzņēmuma gada abonements pēc gada tiek pagarināts, ja vien tas nav iepriekš uzteikts vai Pakalpojumu sniegšanas noteikumu 7.3. sadaļā nav noteikts, ka tas beidzas. Patērētāja gada abonements beidzas pēc gada un pats netiek pagarināts.
+
+3. Profesionālie pakalpojumi
+
+Profesionālos pakalpojumus piedāvā tikai uzņēmumiem. Rediacc piedāvā profesionālos pakalpojumus, tostarp arhitektūras pārskatīšanu, palīdzību migrācijā, pielāgotu integrāciju izstrādi un īpašu atbalstu, par kuriem rēķinu izraksta pēc stundas likmes, kas norādīta cenu piedāvājumā vai pasūtījuma veidlapā. Piemēro šādus naudas atmaksas noteikumus:
+
+- Pirms darba sākšanas: pilna naudas atmaksa, ja uzsakāt, pirms veikts jebkāds darbs
+- Darba gaitā: rēķinu jums izrakstīs tikai par nostrādātajām stundām. Par neizmantotajām iepriekš apmaksātajām stundām naudu atmaksās
+- Strīdi par kvalitāti: ja kaut kas jūs neapmierina, lūdzu, drīz pasakiet to mums, lai varam to izlabot. Jūsu tiesības saskaņā ar tiesību aktiem paliek spēkā.
+- Minimālais apjoms: dažām pakalpojumu paketēm ir minimālās saistības. Par uzteikumu pirms minimālā perioda beigām var būt jāmaksā uzteikuma maksa, kā norādīts jūsu pakalpojumu līgumā
+
+4. Kā pieprasīt naudas atmaksu
+
+Lai pieprasītu naudas atmaksu, nosūtiet e-pastu uz contact@rediacc.com <mailto:contact@rediacc.com> ar šādu informāciju:
+
+- Jūsu konta e-pasta adrese
+- Abonements vai pakalpojums, par kuru pieprasāt naudas atmaksu
+- Jūsu atmaksas pieprasījuma iemesls
+- Attiecīgie pasūtījumu vai rēķinu numuri
+
+Mēs cenšamies atbildēt uz visiem atmaksas pieprasījumiem 5 darba dienu laikā.
+
+5. Naudas atmaksas veikšana
+
+Par atmaksas pieprasījumu mēs izlemjam bez nepamatotas kavēšanās. Apstiprinātu atmaksu mēs izmaksājam četrpadsmit (14) dienu laikā pēc tam, kad esam apstiprinājuši atmaksu. Atmaksu, ko tiesību akti piešķir patērētājam pēc atteikuma, cenas samazināšanas vai līguma izbeigšanas, izmaksā četrpadsmit (14) dienu laikā pēc tam, kad paziņojums mūs ir sasniedzis. Atmaksu mēs veicam ar bankas pārskaitījumu uz kontu, no kura saņemts maksājums, rēķina valūtā. Savas bankas izmaksas sedzam mēs. Par atmaksu, ko tiesību akti piešķir patērētājam, patērētājam nav jāmaksā nekas. Jūs saņemat kredītrēķinu. Jūs piekrītat, ka ar šo maksājumu atmaksa ir nokārtota, arī tad, ja par jums samaksāja kāds cits. Ja šis konts vairs nepastāv, mēs izmaksājam uz citu kontu jūsu pašu vārdā, kad mums pierādāt, ka tas ir jūsu. Citām personām atmaksu neizmaksājam, ja vien to neprasa tiesību akti.
+
+Cik drīz pēc tam summa parādās jūsu konta izrakstā, ir atkarīgs no jūsu bankas vai maksājumu pakalpojumu sniedzēja.
+
+6. Neatmaksājamās pozīcijas
+
+Ja vien tiesību akti vai Pakalpojumu sniegšanas noteikumi jums nepiešķir atmaksu, naudu neatmaksā par:
+
+- Norēķinu periodiem, par kuriem rēķins jau ir izrakstīts un kuri ir sākušies, izņemot 2.2. sadaļā minētos gadījumus
+- Profesionālo pakalpojumu stundām, kas jau ir sniegtas un pieņemtas
+- Maksām, kas radušās, jums pārkāpjot Pakalpojumu sniegšanas noteikumus <https://www.rediacc.com/lv/terms-of-service>
+- Neizmantotiem Rediacc AI kredītiem, izņemot 2.2. sadaļas gadījumus
+
+7. Šīs politikas izmaiņas
+
+Mēs laiku pa laikam drīkstam atjaunināt šo Naudas atmaksas politiku. Izmaiņas publicēsim šajā lapā ar atjauninātu spēkā stāšanās datumu. Darījumam piemēro politiku, kas bija spēkā jūsu pirkuma brīdī.
+
+Jautājumi?
+
+Ja jums ir jautājumi par naudas atmaksu vai nepieciešama palīdzība, sazinieties ar mums: contact@rediacc.com <mailto:contact@rediacc.com>.

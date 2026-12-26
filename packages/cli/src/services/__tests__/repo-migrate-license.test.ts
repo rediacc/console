@@ -24,6 +24,9 @@ const h = vi.hoisted(() => ({
   issued: true,
   released: 0,
   acquiredFor: [] as string[],
+  code: 'c'.repeat(64) as string | undefined,
+  tokenKind: 'ready',
+  fetch: vi.fn(),
 }));
 
 const machine = { ip: '10.0.0.2', user: 'root' };
@@ -50,9 +53,17 @@ vi.mock('../machine/machine-connection.js', () => ({
 vi.mock('../account/license-machine.js', async () => ({
   DEFAULT_DATASTORE: (await import('@rediacc/shared/config/well-known.generated'))
     .WK_DATASTORE_PATH,
+  readRemoteMachineId: vi.fn(() =>
+    h.code ? Promise.resolve(h.code) : Promise.reject(new Error('no renet'))
+  ),
   scanRemoteRepoLicenses: vi.fn(() =>
     h.scanError ? Promise.reject(h.scanError) : Promise.resolve(h.scan)
   ),
+}));
+vi.mock('../account/account-client.js', () => ({ accountServerFetch: h.fetch }));
+vi.mock('../account/subscription-auth.js', () => ({
+  getSubscriptionServerUrl: () => 'https://account.example.org',
+  getSubscriptionTokenState: () => ({ kind: h.tokenKind }),
 }));
 vi.mock('../executor/repo-license-context.js', () => ({
   restoreLicenseAlreadyInstalled: vi.fn(() => Promise.resolve(h.installed)),
@@ -71,7 +82,40 @@ vi.mock('../account/subscription-device-auth.js', () => ({
 import { issueFreeRepoLicense } from '../account/free-license.js';
 import { refreshRepoLicenseIdentity } from '../account/license.js';
 import { restoreLicenseAlreadyInstalled } from '../executor/repo-license-context.js';
-import { ensureTargetRepoLicense } from '../repo-migrate-license.js';
+import { assertTargetTakesRepo, ensureTargetRepoLicense } from '../repo-migrate-license.js';
+
+describe('assertTargetTakesRepo (N23)', () => {
+  const refuse = (code: string) =>
+    h.fetch.mockRejectedValue(Object.assign(new Error('server text'), { code, status: 403 }));
+  beforeEach(() => {
+    h.fetch.mockReset().mockResolvedValue({ allowed: true });
+    h.code = 'c'.repeat(64);
+    h.tokenKind = 'ready';
+  });
+
+  it('asks about this app on this machine, and passes the refusal on in our words', async () => {
+    await assertTargetTakesRepo('m2', GUID);
+    expect(h.fetch).toHaveBeenCalledWith(
+      `/account/api/v1/licenses/machines/${h.code}/new-work?repository=${GUID}`
+    );
+    refuse('MACHINE_OVER_PLAN');
+    await expect(assertTargetTakesRepo('m2', GUID)).rejects.toThrow(
+      /^errors\.license\.machineOverPlan$/
+    );
+  });
+
+  it('refuses nothing by itself: no answer, no code or no login lets the move go on', async () => {
+    refuse('SERVICE_UNAVAILABLE');
+    await expect(assertTargetTakesRepo('m2', GUID)).resolves.toBeUndefined();
+    h.fetch.mockReset();
+    h.code = undefined;
+    await expect(assertTargetTakesRepo('m2', GUID)).resolves.toBeUndefined();
+    h.code = 'c'.repeat(64);
+    h.tokenKind = 'none';
+    await expect(assertTargetTakesRepo('m2', GUID)).resolves.toBeUndefined();
+    expect(h.fetch).not.toHaveBeenCalled();
+  });
+});
 
 beforeEach(() => {
   vi.clearAllMocks();

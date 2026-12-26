@@ -1,0 +1,236 @@
+{
+  "config access list": {
+    "purpose": "Lists the access keys of the config.",
+    "for": ["list access keys", "which access keys exist"],
+    "notFor": [],
+    "questions": [
+      "list access keys",
+      "which access keys exist",
+      "show config access keys",
+      "who has access to this config",
+      "show the keys on the config"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists the access keys of the config.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config-access.ts",
+        "symbol": "commands.config.access.list.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "ck6-draft",
+      "at": "2026-12-25",
+      "sourceHash": "fec63861d8cdeeb5f7a7cb633ba7a2d5582d1df90d4bf4e7ebfe3c4dda2cd55b"
+    }
+  },
+  "config clear": {
+    "purpose": "Clears the defaults, either all of them or one named key.",
+    "for": ["reset the defaults", "clear a default value"],
+    "notFor": [],
+    "questions": [
+      "reset the defaults",
+      "clear a default value",
+      "forget the default language",
+      "remove all config defaults",
+      "unset a default"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Clears the defaults, either all of them or one named key.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config.ts",
+        "symbol": "commands.config.clear.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
+    }
+  },
+  "config field list": {
+    "purpose": "Lists every registered sensitivity pointer template with its kind and commit and encrypt policy.",
+    "for": ["which config fields are sensitive", "list field policies"],
+    "notFor": [],
+    "questions": [
+      "which config fields are sensitive",
+      "list field policies",
+      "show the encrypted fields",
+      "what are the sensitivity pointers",
+      "which values get encrypted"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Lists every registered sensitivity pointer template with its kind and commit and encrypt policy.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config/field.ts",
+        "symbol": "commands.config.field.list.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "7b59c0cebccad220f0b956fa69267b051bf506d9b219c5fcfac03fa0b9527ac8"
+    }
+  },
+  "config field set": {
+    "purpose": "Writes a config value at a JSON Pointer. A changed sensitive value needs current. An AI agent is refused what only a person may change (access, policy, a repository's placement and the like) and any edit of backup retention, and is judged for each repository that a strategy's retention would newly reach.",
+    "for": ["set a config field", "write a value into the config"],
+    "notFor": [],
+    "questions": [
+      "set a config field",
+      "write a value into the config",
+      "change a config value by pointer",
+      "update one field of the config",
+      "edit the config at a path"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Writes a config value at a JSON Pointer. A changed sensitive value needs current. An AI agent is refused person-only values and retention edits, and judged if a rule reaches more repositories.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config/field.ts",
+        "symbol": "commands.config.field.set.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "7b59c0cebccad220f0b956fa69267b051bf506d9b219c5fcfac03fa0b9527ac8"
+    }
+  },
+  "config field unset": {
+    "purpose": "Deletes a config value at a JSON Pointer. A sensitive value needs current. An AI agent is refused what only a person may change (access, policy, a repository's placement and the like) and any removal of backup retention, and is judged for each repository that a strategy's retention would newly reach.",
+    "for": ["delete a config field", "remove a value from the config"],
+    "notFor": [],
+    "questions": [
+      "delete a config field",
+      "remove a value from the config",
+      "unset a config pointer",
+      "erase one config field",
+      "drop a value at a path"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Deletes a config value at a JSON Pointer. A sensitive value needs current. An AI agent is refused person-only values and retention edits, and judged if a rule reaches more repositories.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config/field.ts",
+        "symbol": "commands.config.field.unset.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "7b59c0cebccad220f0b956fa69267b051bf506d9b219c5fcfac03fa0b9527ac8"
+    }
+  },
+  "config prune": {
+    "purpose": "Sweeps stale leftovers out of the config; --dry-run previews. --orphan-repos moves entries placed on no machine into the archive, which keeps their keys; an AI agent needs a person's approval for that. --purge-archived deletes the keys of every archived repository for good, so their backups can no longer be opened; only a person can run it.",
+    "for": ["clean up the config", "remove stale config entries"],
+    "notFor": [],
+    "questions": [
+      "clean up the config",
+      "remove stale config entries",
+      "prune the config file",
+      "tidy leftovers in the config",
+      "the config has junk in it"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Sweeps stale config leftovers; dry_run previews. orphan_repos archives unplaced entries, keys kept. purge_archived, for a person only, deletes archived keys for good: backups no longer open.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config-prune-cmd.ts",
+        "symbol": "commands.config.prune.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "c42990382c90a245e224412b19fdeaa5cd6a993ba8506bd157e04274c39c0c0f"
+    }
+  },
+  "config reconcile": {
+    "purpose": "Rebuilds runtime state from what the machines actually hold. Fixes stale attach and routing data.",
+    "for": ["rebuild config state from the machines", "reconcile the config with reality"],
+    "notFor": [],
+    "questions": [
+      "rebuild config state from the machines",
+      "reconcile the config with reality",
+      "the config disagrees with the machine",
+      "resync runtime state",
+      "fix drift between config and machines"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Rebuilds runtime state from what the machines hold. Fixes stale attach and routing data.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config.ts",
+        "symbol": "commands.config.reconcile.description"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
+    }
+  },
+  "config set": {
+    "purpose": "Sets a default value; the keys are language, datastore-size and prune-grace-days.",
+    "for": ["set a default", "change the default datastore size"],
+    "notFor": [],
+    "questions": [
+      "set a default",
+      "change the default datastore size",
+      "set the default language",
+      "set the prune grace days",
+      "configure a default value"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Sets a default: the language, datastore size or prune grace period. Team, region, machine and bridge are not keys.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config.ts",
+        "symbol": "commands.config.set.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
+    }
+  },
+  "config show": {
+    "purpose": "Shows the details of the current config, with sensitive values redacted; --reveal never shows repo secret values.",
+    "for": ["show the config", "what config is in use"],
+    "notFor": [],
+    "questions": [
+      "show the config",
+      "what config is in use",
+      "display the current settings",
+      "print the configuration",
+      "what are the defaults"
+    ],
+    "heldOut": [4],
+    "aiDescription": "Shows the details of the current config, with sensitive values redacted; --reveal never shows repo secret values.",
+    "cliOnly": null,
+    "sources": [
+      {
+        "file": "packages/cli/src/commands/config.ts",
+        "symbol": "commands.config.show.descriptionShort"
+      }
+    ],
+    "review": {
+      "by": "re-review-1226",
+      "at": "2026-12-26",
+      "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
+    }
+  }
+}

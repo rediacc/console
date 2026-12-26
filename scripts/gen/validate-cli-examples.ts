@@ -18,9 +18,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { glob } from 'glob';
 // The positional-detector control runs at import and exits 1 on a failed case, so the gate proves its detector before it validates anything
 import '../__tests__/positional-cli-detector.control.ts';
+// Same for the corrected-box skip: a superseded plan box is only skipped when the sanctioned sub-line exists
+import '../__tests__/corrected-box.control.ts';
+// Same for the English noun: `an rdc command` in a comment is prose, not a subcommand called command
+import '../__tests__/command-noun.control.ts';
+// Same for the scan scope: tracked files only, and signed plan boxes are records
+import '../__tests__/tracked-scope.control.ts';
 // Curated contract examples (also parsed and gated by the contract generator;
 // validated here too so this script stays the one place that proves every `rdc …` line in the repo against the command tree)
 import { COMMAND_EXAMPLES } from '../../packages/cli/src/config/command-docs.ts';
@@ -30,11 +35,19 @@ import {
   parseRdcCommand,
   SHELL_FENCE_LANGS,
 } from '../../packages/www/scripts/lib/cli-reference-catalog.js';
-
-// Shared stale-command-path detector (commands that no longer exist)
 import { scanShellText, scanSourceOptions, scanSourceText } from '../lib/command-path-checker.ts';
+// Shared stale-command-path detector (commands that no longer exist)
+import {
+  correctedCommands,
+  findCorrectedBoxes,
+  isPlanRecordFile,
+  maskCorrectedBoxes,
+  maskPlanBoxes,
+} from '../lib/corrected-box.ts';
 // Shared positional-syntax detector (zero-positional commands)
 import { scanText as scanPositional } from '../lib/positional-cli-detector.ts';
+import { requireSubmodule, submodulePath } from '../lib/submodule-presence.ts';
+import { trackedGlob } from '../lib/tracked-glob.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -56,10 +69,8 @@ const TARGET_GLOBS = [
   'packages/cli/src/commands/**/*.ts',
   'packages/cli/templates/**/docker-compose.yml',
 
-  // i18n locales — ALL languages (positional-syntax drift surfaces in translated `rdc …` fragments even when the surrounding prose is correctly translated).
-  // All 13 locales. et/ko/pt/it were absent and therefore never validated;
-  // measured clean at the time they were added, so this closes a latent hole rather than importing a backlog.
-  'packages/cli/src/i18n/locales/{ar,de,en,es,et,fr,it,ja,ko,pt,ru,tr,zh}/cli.json',
+  // The texts of rdc, which are English only.
+  'packages/cli/src/i18n/locales/en/cli.json',
   'private/account/web/src/i18n/locales/en/**/*.json',
 
   // Surfaces that carried real stale commands with NO gate at all. `.cast` recordings are deliberately absent: validate-tutorial-cast-output.js already gates those, and double-gating one surface with two engines means two suppression records to keep honest.
@@ -127,7 +138,7 @@ const COMMAND_PATH_GLOBS = [
  * this comment already promised to skip. The exclusion was right; it just could not see
  * the files it was written for. */
 const COMMAND_PATH_IGNORE =
-  /(?:__tests__|\.test\.ts$|\.spec\.ts$|(?:^|\/)tests?\/|(?:^|\/)test_[^/]*\.py$|_test\.py$)/;
+  /(?:__tests__|\.test\.ts$|\.spec\.ts$|_test\.go$|(?:^|\/)tests?\/|(?:^|\/)test_[^/]*\.py$|_test\.py$)/;
 
 /**
  * Files a scan must NOT read, because their content is EVIDENCE rather than instruction.
@@ -156,6 +167,8 @@ const EXCLUDED_FILES = new Set<string>([
   'agent/plans/PLAN-lint-rule-matrix-probe.md',
   'agent/plans/PLAN-agent-hints-implementation.md',
   'agent/plans/PLAN-agent-hints-in-stop-hook.md',
+  // The consent texts in every language, written from the website catalogs: a sentence such as "sendet uns rdc von diesem Computer" names no command. check:cli-docs holds the rdc commands of those catalogs to their English.
+  'packages/shared/src/legal/consent.generated.ts',
 ]);
 
 /**
@@ -659,11 +672,7 @@ function scanFileForPositional(content: string, filePath: string, violations: Vi
  * what lets it run over every source file rather than the curated doc globs.
  */
 async function scanForStaleCommandPaths(violations: Violation[]): Promise<void> {
-  const files: string[] = [];
-  for (const pattern of COMMAND_PATH_GLOBS) {
-    files.push(...(await glob(pattern, { cwd: ROOT, absolute: false })));
-  }
-  const unique = [...new Set(files)]
+  const unique = [...new Set(trackedGlob(COMMAND_PATH_GLOBS, { root: ROOT, cwd: ROOT }))]
     .filter((f) => !isExcluded(f) && !COMMAND_PATH_IGNORE.test(f))
     .sort((a, b) => Number(a > b) - Number(a < b));
 
@@ -731,17 +740,20 @@ const colors = {
 async function main(): Promise<void> {
   const violations: Violation[] = [];
 
-  // Resolve all target files
-  const files: string[] = [];
-  for (const pattern of TARGET_GLOBS) {
-    const matches = await glob(pattern, { cwd: ROOT, absolute: false });
-    files.push(...matches);
-  }
-
   // Deduplicate, minus the evidence documents (see EXCLUDED_FILES)
-  const uniqueFiles = [...new Set(files)]
+  // Tracked files only: the verdict must not depend on scratch a session left on disk (an untracked note quoting a bad example turned the gate red).
+  // A submodule's own index counts, so the portal and renet files the globs name are read too.
+  const uniqueFiles = [...new Set(trackedGlob(TARGET_GLOBS, { root: ROOT, cwd: ROOT }))]
     .filter((f) => !isExcluded(f))
     .sort((a, b) => Number(a > b) - Number(a < b));
+
+  // The globs name both submodules. From 2026-12-09 to 2026-12-24 the tracked filter dropped every file of them, and the gate stayed green over texts it never opened.
+  for (const sub of ['private/account', 'private/renet']) {
+    if (!requireSubmodule(`rdc commands in ${sub}`, [submodulePath(sub, '.git')])) continue;
+    if (uniqueFiles.some((f) => f.startsWith(`${sub}/`))) continue;
+    console.error(`VACUOUS: the globs name ${sub}, and no file of it is in the scan`);
+    process.exit(1);
+  }
 
   console.log(colors.dim(`Scanning ${uniqueFiles.length} files...`));
 
@@ -749,8 +761,29 @@ async function main(): Promise<void> {
     const absPath = path.join(ROOT, relPath);
     if (!fs.existsSync(absPath)) continue;
 
-    const content = fs.readFileSync(absPath, 'utf-8');
+    let content = fs.readFileSync(absPath, 'utf-8');
     const ext = path.extname(relPath);
+
+    // A plan box corrected by a sanctioned `(corrected ASKED:<minute>Z) <form>` sub-line is skipped, and the corrected form is validated in its place.
+    // A signed plan box is a record (its text cannot change without changing its signature), so plan boxes are blanked here and only the plan's prose is validated.
+    if (isPlanRecordFile(relPath)) content = maskPlanBoxes(content);
+
+    if (ext === '.md') {
+      const lines = content.split(/\r?\n/);
+      for (const box of findCorrectedBoxes(lines))
+        for (const cmd of correctedCommands(box.form)) {
+          validateCommand(normaliseInvocation(cmd), relPath, box.correctedLine + 1, violations);
+          for (const hit of scanPositional(cmd))
+            violations.push({
+              file: relPath,
+              line: box.correctedLine + 1,
+              command: hit.match,
+              reason: 'positional-syntax',
+              detail: `Positional syntax for "rdc ${hit.commandPath}" — use named options instead`,
+            });
+        }
+      content = maskCorrectedBoxes(content);
+    }
 
     // Whole-file positional-syntax scan. Catches wrapped forms that the narrow per-filetype extractors miss (command substitution, inline prose, markdown list items, table cells, comments).
     scanFileForPositional(content, relPath, violations);

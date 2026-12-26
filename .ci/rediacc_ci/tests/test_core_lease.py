@@ -7,6 +7,7 @@ Every process is started with the pool pointed at the temp directory and with `C
 
 from __future__ import annotations
 
+import fcntl
 import importlib.util
 import json
 import os
@@ -34,29 +35,35 @@ BLOCKED_S = 1.5
 class Lease:
     """A pool directory plus the module file to drive (the real one, or a planted copy)."""
 
-    def __init__(self, module: pathlib.Path, pool: pathlib.Path) -> None:
+    def __init__(self, module: pathlib.Path, pool: pathlib.Path, tokens: int = TOKENS) -> None:
         self.module = module
         self.pool = pool
+        self.tokens = tokens
         self.procs: list[subprocess.Popen[str]] = []
 
     def env(self) -> dict[str, str]:
         env = {
             k: v
             for k, v in os.environ.items()
-            if k not in {core_lease.HELD_ENV, core_lease.ENV, "PYTEST_ADDOPTS"}
+            if k
+            not in {core_lease.HELD_ENV, core_lease.ENV, "PYTEST_ADDOPTS", core_lease.WEIGHT_ENV}
         }
         env[core_lease.DIR_ENV] = str(self.pool)
-        env[core_lease.TOKENS_ENV] = str(TOKENS)
+        env[core_lease.TOKENS_ENV] = str(self.tokens)
         return env
 
-    def spawn(self, *args: str) -> subprocess.Popen[str]:
+    def spawn(self, *args: str, weight: int | None = None) -> subprocess.Popen[str]:
+        env = self.env()
+        if weight is not None:
+            # The literal name, not core_lease.WEIGHT_ENV: a module that predates weights must still be driven with it, so the red-first run reads that module's share.
+            env["REDIACC_RUN_WEIGHT"] = str(weight)
         proc = subprocess.Popen(
             [sys.executable, str(self.module), *args],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
-            env=self.env(),
+            env=env,
         )
         self.procs.append(proc)
         return proc
@@ -276,6 +283,8 @@ mod = importlib.util.module_from_spec(spec)
 sys.modules["probed"] = mod
 spec.loader.exec_module(mod)
 pool = mod.Pool(pathlib.Path(sys.argv[2]), int(sys.argv[3]))
+pool.free_count()
+print("ready", flush=True)
 end = time.monotonic() + float(sys.argv[4])
 while time.monotonic() < end:
     pool.free_count()
@@ -303,23 +312,32 @@ def load_module(path: pathlib.Path) -> LeaseModule:
     return typing.cast("LeaseModule", mod)
 
 
-def scenario_probe_race(lease: Lease) -> list[str]:
-    """`free` probes running beside an acquirer never make it come back short: every whole-pool acquire over a free pool gets the whole pool."""
+def scenario_probe_race(lease: Lease, prober: str = PROBER, ready_s: float = ANSWER_S) -> list[str]:
+    """`free` probes running beside an acquirer never make it come back short: every whole-pool acquire over a free pool gets the whole pool. `prober` and `ready_s` are seams for the test of the readiness check; the scenario table runs the defaults."""
     mod = load_module(lease.module)
     pool = mod.Pool(lease.pool, RACE_TOKENS)
     pool.ensure()
     race_args = [str(RACE_TOKENS), str(RACE_S + 1.0)]
     probers = [
         subprocess.Popen(
-            [sys.executable, "-c", PROBER, str(lease.module), str(lease.pool), *race_args]
+            [sys.executable, "-c", prober, str(lease.module), str(lease.pool), *race_args],
+            stdout=subprocess.PIPE,
+            text=True,
         )
         for _ in range(RACE_PROBERS)
     ]
     try:
-        time.sleep(0.3)
+        # Every prober says `ready` once it has loaded the module and probed once, and the race starts only after all of them have, so a window that runs at all is probed from its first acquire. They start together and share one `ready_s` (ANSWER_S) deadline: a prober slower than that, or one that exits silently, turns the scenario red rather than letting the window start unprobed, which a fixed sleep allowed whenever interpreter startup outran it.
+        deadline = time.monotonic() + ready_s
+        late = [
+            p.pid for p in probers if readline(p, max(0.0, deadline - time.monotonic())) != "ready"
+        ]
+        if late:
+            return ["prober(s) %s never reported ready: the race would have run unprobed" % late]
         short = tries = 0
         end = time.monotonic() + RACE_S
-        while time.monotonic() < end:
+        # The first short acquire is the verdict, so a planted defect ends the race at once instead of spinning five processes for the whole window (11 s of CPU in 2.3 s of wall, which tripped the slow ratchet); a green module still runs the whole window.
+        while time.monotonic() < end and not short:
             got = pool.try_acquire(1, RACE_TOKENS)
             tries += 1
             short += len(got) != RACE_TOKENS
@@ -328,10 +346,12 @@ def scenario_probe_race(lease: Lease) -> list[str]:
         for proc in probers:
             proc.kill()
             proc.wait(timeout=ANSWER_S)
+            if proc.stdout is not None:
+                proc.stdout.close()
     if tries == 0:
         return ["no acquire ran in %.1fs: the scenario measured nothing" % RACE_S]
     if short:
-        return ["%d of %d whole-pool acquires came back short while `free` probed" % (short, tries)]
+        return ["whole-pool acquire %d came back short while `free` probed" % tries]
     return []
 
 
@@ -349,8 +369,8 @@ class Asker:
         return None if line is None else json.loads(line)
 
 
-def broker_asker(lease: Lease, label: str) -> Asker:
-    return Asker(lease.spawn("broker", "--label", label))
+def broker_asker(lease: Lease, label: str, weight: int | None = None) -> Asker:
+    return Asker(lease.spawn("broker", "--label", label, weight=weight))
 
 
 def scenario_runs_registered(lease: Lease) -> list[str]:
@@ -438,6 +458,81 @@ def scenario_share_cap(lease: Lease) -> list[str]:
     return []
 
 
+WEIGHTED_TOKENS = 8
+
+
+def _weighted_pool(lease: Lease) -> Lease:
+    """An 8-token pool beside the scenario's own, driven through the same module (the brief's case: one weight-4 run and four weight-1 runs)."""
+    return Lease(lease.module, lease.pool.parent / (lease.pool.name + "-w8"), WEIGHTED_TOKENS)
+
+
+def _registered_brokers(lease: Lease, count: int) -> list[Asker]:
+    brokers = [broker_asker(lease, "plain-%d" % i) for i in range(count)]
+    # A broker registers before it reads stdin, so one answered request apiece means each is registered.
+    for ask in brokers:
+        ask({"op": "free"})
+    return brokers
+
+
+def _share_grant(lease: Lease, weight: int | None) -> str | None:
+    """What `acquire --share` takes at `weight` beside the brokers already live, released at once."""
+    holder = lease.spawn("acquire", "--share", "--label", "weighted", weight=weight)
+    try:
+        return readline(holder, ANSWER_S)
+    finally:
+        assert holder.stdin is not None
+        holder.stdin.close()
+        holder.wait(timeout=ANSWER_S)
+
+
+def scenario_weighted_share(lease: Lease) -> list[str]:
+    """On 8 tokens beside four weight-1 runs, a weight-4 run's share is ceil(8 * 4 / 8) = 4; at weight 1 it would be ceil(8 / 5) = 2."""
+    pool = _weighted_pool(lease)
+    try:
+        _registered_brokers(pool, 4)
+        got = _share_grant(pool, 4)
+        # Exactly 4: fewer is the even share (weights ignored), more is a sum that left the weights out and read 5 runs as weight 5 (ceil(32 / 5) = 7).
+        if got != "4":
+            return [
+                "acquire --share at weight 4 beside four weight-1 runs on 8 tokens took %r, want 4"
+                % got
+            ]
+        return []
+    finally:
+        pool.close()
+
+
+def scenario_dead_weight(lease: Lease) -> list[str]:
+    """A weight-4 run killed by -9 stops counting: the survivors' weight sum drops from 8 to 4 and its marker is unlinked."""
+    pool = _weighted_pool(lease)
+    fails: list[str] = []
+    try:
+        heavy = broker_asker(pool, "heavy", weight=4)
+        heavy({"op": "free"})
+        plain = _registered_brokers(pool, 4)
+        reply = plain[0]({"op": "free"})
+        if not reply or reply.get("weights") != 8 or reply.get("weight") != 1:
+            fails.append(
+                "with the weight-4 run live a plain broker reads %r, want weight 1, weights 8"
+                % reply
+            )
+        kill9(heavy.proc)
+        reply = plain[0]({"op": "free"})
+        if not reply or reply.get("weights") != 4 or reply.get("runs") != 4:
+            fails.append(
+                "after kill -9 of the weight-4 run a plain broker reads %r, want runs 4, weights 4"
+                % reply
+            )
+        heavy_markers = sorted((pool.pool / "runs").glob("*-w4.lock"))
+        if heavy_markers:
+            fails.append(
+                "the dead weight-4 run's marker must be unlinked; %s remain" % heavy_markers
+            )
+        return fails
+    finally:
+        pool.close()
+
+
 SCENARIOS = {
     "over_grant": scenario_over_grant,
     "kill_frees": scenario_kill_frees,
@@ -449,6 +544,8 @@ SCENARIOS = {
     "runs_registered": scenario_runs_registered,
     "register_and_count": scenario_register_and_count,
     "share_cap": scenario_share_cap,
+    "weighted_share": scenario_weighted_share,
+    "dead_weight": scenario_dead_weight,
 }
 
 # The plant that each scenario must catch, per the plan's Writer split (C).
@@ -460,6 +557,8 @@ PLANTED = [
     ("runs-file-count", "runs_registered"),
     ("runs-no-mutex", "register_and_count"),
     ("runs-no-cap", "share_cap"),
+    ("unweighted-count", "weighted_share"),
+    ("runs-file-count", "dead_weight"),
 ]
 
 
@@ -502,6 +601,108 @@ def test_planted_defect_turns_its_scenario_red(
         name,
     )
     assert time.monotonic() - started < 6 * ANSWER_S
+
+
+# Probers that never say `ready`: one exits at once (EOF on its stdout), one stays alive and silent past the readiness bound.
+SILENT_PROBERS = {
+    "exits": "import sys\nsys.exit(0)\n",
+    "hangs": "import time\ntime.sleep(60)\n",
+}
+
+
+@pytest.mark.parametrize("kind", sorted(SILENT_PROBERS))
+def test_a_prober_that_never_reports_ready_turns_the_race_red(
+    kind: str, tmp_path: pathlib.Path
+) -> None:
+    lease = Lease(MODULE, tmp_path / "pool")
+    started = time.monotonic()
+    try:
+        fails = scenario_probe_race(lease, prober=SILENT_PROBERS[kind], ready_s=0.5)
+    finally:
+        lease.close()
+    assert len(fails) == 1, fails
+    assert "never reported ready" in fails[0], fails
+    # Red at the readiness check, before any race: one shared 0.5 s deadline, while a race that ran would take the whole RACE_S window.
+    assert time.monotonic() - started < RACE_S
+
+
+def test_weight_one_runs_keep_the_even_share(tmp_path: pathlib.Path) -> None:
+    """CONTROL for the weights: on 8 tokens beside four weight-1 runs, `acquire --share` at weight 1 (unset, and set to 1) takes ceil(8 / 5) = 2."""
+    lease = Lease(MODULE, tmp_path / "pool", WEIGHTED_TOKENS)
+    try:
+        _registered_brokers(lease, 4)
+        assert _share_grant(lease, None) == "2"
+        assert _share_grant(lease, 1) == "2"
+    finally:
+        lease.close()
+
+
+def test_weighted_broker_reports_its_weight_and_the_sum(tmp_path: pathlib.Path) -> None:
+    lease = Lease(MODULE, tmp_path / "pool", WEIGHTED_TOKENS)
+    try:
+        heavy = broker_asker(lease, "heavy", weight=4)
+        _registered_brokers(lease, 4)
+        reply = heavy({"op": "free"})
+        assert reply is not None
+        assert (reply["runs"], reply["weight"], reply["weights"]) == (5, 4, 8)
+        assert json.loads(lease.run("status", "--json").stdout)["weights"] == 8
+    finally:
+        lease.close()
+
+
+@pytest.mark.parametrize(
+    ("total", "weight", "weights", "share"),
+    [
+        (8, 4, 8, 4),
+        (8, 1, 8, 1),
+        (24, 16, 24, 16),
+        (24, 1, 24, 1),
+        (24, 4, 3, 24),
+        (1, 1, 9, 1),
+        (5, 2, 3, 4),
+    ],
+)
+def test_weighted_share_formula(total: int, weight: int, weights: int, share: int) -> None:
+    """ceil(total * weight / weights), the sum never read below the run's own weight, never below 1 (lease-client.ts weightedShare runs the same table against this function)."""
+    assert core_lease.weighted_share(total, weight, weights) == share
+
+
+def test_weight_one_is_the_even_share_over_every_small_pool() -> None:
+    for total in range(1, 25):
+        for runs in range(1, 11):
+            assert core_lease.weighted_share(total, 1, runs) == -(-total // runs)
+
+
+def test_marker_and_env_weights_default_to_one() -> None:
+    assert core_lease.marker_weight("123-456-abcd1234.lock") == 1, (
+        "a marker without -w<N> is weight 1"
+    )
+    assert core_lease.marker_weight("123-456-abcd1234-w4.lock") == 4
+    assert core_lease.marker_weight("123-456-abcd1234-w0.lock") == 1
+    assert core_lease.marker_weight("123-456-abcd1234-w999.lock") == 1
+    assert core_lease.run_weight({}) == 1
+    assert core_lease.run_weight({core_lease.WEIGHT_ENV: "x"}) == 1
+    assert core_lease.run_weight({core_lease.WEIGHT_ENV: "0"}) == 1
+    assert core_lease.run_weight({core_lease.WEIGHT_ENV: "16"}) == 16
+    assert core_lease.run_weight({core_lease.WEIGHT_ENV: "1000"}) == core_lease.MAX_RUN_WEIGHT
+
+
+def test_a_marker_without_a_weight_counts_as_weight_one(tmp_path: pathlib.Path) -> None:
+    """A marker named before weights existed (`<pid>-<ns>-<hex>.lock`), held live, adds 1 to the sum."""
+    pool = core_lease.Pool(tmp_path / "pool", WEIGHTED_TOKENS)
+    pool.ensure()
+    pool._ensure_runs()
+    old = pool.runs_dir / "1-2-deadbeef.lock"
+    fd = os.open(old, os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        mine = pool.register("mine", weight=3)
+        try:
+            assert pool.live_load() == (2, 4)
+        finally:
+            mine.close()
+    finally:
+        os.close(fd)
 
 
 def test_every_defect_has_a_control() -> None:
@@ -615,6 +816,62 @@ def test_run_verb_holds_until_the_command_exits(tmp_path: pathlib.Path) -> None:
         lease.close()
 
 
+def test_acquire_share_takes_this_runs_share_and_plain_acquire_takes_all(
+    tmp_path: pathlib.Path,
+) -> None:
+    """`acquire --share` beside one other live run holds 2 of 4 and counts as a run itself; the control, plain `acquire`, takes all 4 (the vitest setup's verb, scripts/lib/vitest-run-tmp.ts)."""
+    lease = Lease(MODULE, tmp_path / "pool")
+    try:
+        other = broker_asker(lease, "other")
+        assert other({"op": "free"}) == {
+            "free": TOKENS,
+            "total": TOKENS,
+            "held": [],
+            "runs": 1,
+            "weight": 1,
+            "weights": 1,
+        }
+        shared = lease.spawn("acquire", "--share", "--label", "vitest fixture")
+        assert readline(shared, ANSWER_S) == "2", (
+            "acquire --share beside 1 other run must take 2 of 4"
+        )
+        reply = other({"op": "free"})
+        assert reply is not None
+        assert reply["free"] == 2
+        assert reply["runs"] == 2, "a --share holder is a live run for the others' share"
+        assert shared.stdin is not None
+        shared.stdin.close()
+        assert shared.wait(timeout=ANSWER_S) == 0
+        reply = other({"op": "free"})
+        assert reply is not None
+        assert reply["free"] == TOKENS
+        assert reply["runs"] == 1, "the --share marker must die with its holder"
+        plain = lease.spawn("acquire")
+        assert readline(plain, ANSWER_S) == "4", (
+            "CONTROL: plain acquire ignores the share and takes all 4"
+        )
+    finally:
+        lease.close()
+
+
+def test_acquire_share_short_leaves_no_run_marker(tmp_path: pathlib.Path) -> None:
+    """A `--share` acquire that comes back short (exit 75) must not stay counted as a live run."""
+    lease = Lease(MODULE, tmp_path / "pool")
+    try:
+        other = broker_asker(lease, "other")
+        took = other({"op": "acquire", "min": TOKENS, "max": "all"})
+        assert took is not None
+        assert took["k"] == TOKENS
+        out = lease.run("acquire", "--share")
+        assert out.returncode == core_lease.EXIT_SHORT, out.stderr
+        assert out.stdout.strip() == "0"
+        reply = other({"op": "free"})
+        assert reply is not None
+        assert reply["runs"] == 1
+    finally:
+        lease.close()
+
+
 def test_a_lease_dir_owned_by_another_user_is_refused(tmp_path: pathlib.Path) -> None:
     if pathlib.Path("/").stat().st_uid == os.getuid():
         pytest.skip("running as the owner of /, so / is not another user's directory here")
@@ -720,7 +977,14 @@ def test_module_form_runs_the_same_cli(tmp_path: pathlib.Path) -> None:
         check=False,
     )
     assert out.returncode == 0, out.stderr
-    assert json.loads(out.stdout) == {"free": TOKENS, "held": [], "runs": 1, "total": TOKENS}
+    assert json.loads(out.stdout) == {
+        "free": TOKENS,
+        "held": [],
+        "runs": 1,
+        "total": TOKENS,
+        "weight": 1,
+        "weights": 1,
+    }
 
 
 def test_unusable_runs_dir_is_exit_69(tmp_path: pathlib.Path) -> None:

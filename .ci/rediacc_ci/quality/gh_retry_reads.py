@@ -106,6 +106,8 @@ _NOT_A_SPAWN = frozenset(
 )
 _ARGV_KEYWORDS = ("args", "argv", "cmd", "command")
 _MAY_SPAWN_GH = re.compile(r"""["']gh["']|\bghx\b|\bgh_retry\b""")
+# Every match of the pattern above contains one of these. A plain substring test rejects most modules at once, where the pattern tries a word boundary at every character (1.6 s over 1227 modules, 2026-12-23).
+_MAY_SPAWN_GH_TEXT = ('gh"', "gh'", "ghx", "gh_retry")
 
 WRITE_VERBS: dict[str, frozenset[str]] = {
     "workflow": frozenset({"run", "enable", "disable"}),
@@ -168,11 +170,10 @@ ALLOWED: dict[str, str] = {
     # Local operator tooling, never invoked by a workflow (grep of .github and package.json, 2026-10-06).
     ".ci/rediacc_ci/dev/worktree.py::pr_merged_at_tip": "BLOCKER: a local worktree tool no workflow runs; a failed read returns False (not merged), which keeps the worktree, and the only other prune reason is a git-only no-commits check",
     ".ci/rediacc_ci/setup/host.py::_try_gh_credential": "BLOCKER: interactive host setup run by the operator, never in CI; a failed `gh auth status` falls through to the stored-token path, which asks the operator, so nothing is decided wrongly on a 5xx",
-    # THE .claude GUARDS (PLAN-gh-retry G13, verified against the code 2026-10-07). Each is a PreToolUse refusal whose read can only turn an unreadable answer into a DENY, so a 5xx costs the agent one re-run of its command and can never let a merge, a ready flip, a push to main, a second PR, a second branch or an empty commit through. A retry would buy convenience, not safety, at the price of importing `.ci` into a guard the dispatcher runs in-process beside every other one.
+    # THE .claude GUARDS (PLAN-gh-retry G13, verified against the code 2026-10-07). Each is a PreToolUse refusal whose read can only turn an unreadable answer into a DENY, so a 5xx costs the agent one re-run of its command and can never let a merge, a ready flip, a push to main, a second PR, a second branch or an empty commit through. A retry buys convenience, not safety. Three guards (block_push_to_protected_branch, block_second_open_pr, block_merge_with_unpushed) and two hook modules (plan_gate, pr_freeze) already retry, importing `rediacc_ci.core.gh_retry` through `syspath.import_from_ci`, and each refuses when that import fails; the guards listed below stay one-shot because their only failure is a DENY the agent re-runs, which does not justify putting `.ci` on the path of one more in-process guard.
     ".claude/rediacc_hooks/guards/block_admin_merge.py::run": "BLOCKER: fails closed: an unreadable `gh pr view` leaves num empty and DENYs with UNRESOLVABLE_MESSAGE, and an unreadable thread count is 'unverifiable' and DENYs with THREADS_MESSAGE, so a 5xx can only refuse a merge",
     ".claude/rediacc_hooks/guards/block_premature_ready.py::run": "BLOCKER: fails closed: any CI Complete conclusion other than SUCCESS, an unreadable one included ('verification failed'), DENYs the ready flip, so a 5xx can only keep a PR in draft",
     ".claude/rediacc_hooks/guards/block_git_empty_commit.py::run": "BLOCKER: fails closed: an unreadable check-runs count sets the reason 'I could not check is not there is no run' and DENYs, so a 5xx can only refuse the empty commit the no-run claim asked for",
-    ".claude/rediacc_hooks/guards/block_push_to_protected_branch.py::_gh_pr": "BLOCKER: fails closed: an unreadable PR returns (None, why), ff_fallback_refusal returns that why, and run() DENYs any non-empty reason, so a 5xx can only refuse the fast-forward push to main",
     ".claude/rediacc_hooks/guards/block_raw_pr_body_edit.py::_live_body": "BLOCKER: fails closed: an unreadable live body (want_rc=True gives None) makes _would_drop report every missing marker, so the whole-body PATCH stays refused, the guard's verdict without the network",
     ".claude/rediacc_hooks/commit_policy.py::_gh_lines": "BLOCKER: fails closed: an unreadable answer raises GhUnavailableError, block_second_branch turns it into a refusal (_gh_down), and wl_prscope reads it as UNREADABLE or as no suggested name, so a 5xx can never admit a second branch",
     # THE HOOK gh LAYER'S ONE RAW ATTEMPT (agent/plans/PLAN-ci-consolidation.md Part C). Every gh call under .claude/hooks/stop goes through wl_gh, and this closure is its single spawn: each call is one attempt, the shape `runner=ghx.gh` has when it feeds gh_retry. Callers reach it through a variable, so the verb is unknowable here (BLIND SPOTS, one module).
@@ -842,9 +843,14 @@ def _has_param(tokens: list[Token]) -> Param | None:
     return next((t for t in tokens if isinstance(t, Param)), None)
 
 
+def may_spawn_gh(src: str) -> bool:
+    """Whether the text can hold a gh call this detector resolves; only such a module is parsed."""
+    return any(t in src for t in _MAY_SPAWN_GH_TEXT) and _MAY_SPAWN_GH.search(src) is not None
+
+
 def scan_source(rel: str, src: str) -> list[Site]:
     """Every `gh` call site in one module. Pure: the selftest and the gate tests drive it with fixture text."""
-    if not _MAY_SPAWN_GH.search(src):
+    if not may_spawn_gh(src):
         # Nothing this detector can resolve to a gh argv exists without the literal "gh" or a ghx/gh_retry reference, so the parse is skipped. Measured 2026-10-06: 554 modules scanned, 60 survive this filter, and the site count is identical with and without it (174).
         return []
     mod = _Module(

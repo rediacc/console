@@ -8,7 +8,7 @@
 
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { shellQuote } from '../../utils/shell-quote.js';
-import { outputService } from '../core/output.js';
+import { notify, warnOnce } from '../core/notices.js';
 
 /** A renet process and the binary it runs. */
 export interface RenetProcess {
@@ -81,6 +81,8 @@ interface RepoHealth {
   unit: string;
   networkId: number;
   healthy: boolean;
+  /** Nothing of the app runs, and nobody knows whether a person has stopped it: an earlier renet started it last. No failure. */
+  unsure?: true;
   containers: RepoContainerHealth[];
   error?: string;
 }
@@ -151,6 +153,7 @@ function parseRepoHealth(value: unknown): RepoHealth[] {
     unit: text(entry.unit) || '-',
     networkId: Number(entry.network_id),
     healthy: entry.healthy === true,
+    ...(entry.unsure === true && { unsure: true as const }),
     containers: (Array.isArray(entry.containers) ? entry.containers : [])
       .filter(isRecord)
       .map((c) => ({
@@ -162,6 +165,13 @@ function parseRepoHealth(value: unknown): RepoHealth[] {
     ...(typeof entry.error === 'string' && entry.error && { error: entry.error }),
   }));
 }
+
+/**
+ * The repositories of a report that should run and do not. renet reports them with exit code 0 when their supervisor itself
+ * restarted well. An older renet has no `unsure`, and names only repositories whose containers did not come back.
+ */
+export const reposDown = (repos: readonly RepoHealth[]): RepoHealth[] =>
+  repos.filter((repo) => !repo.healthy && !repo.unsure);
 
 function toRenetProcess(e: DaemonUpgradeEntry): RenetProcess {
   return {
@@ -181,7 +191,7 @@ function warnUnhealthyRepos(report: DaemonUpgradeReport): void {
     const said = report.failed.some((f) => f.unit === r.unit && f.error === r.error);
     const containers = r.containers.map((c) => `${c.name} ${c.state}/${c.health}`).join(', ');
     const error = r.error && !said ? `: ${r.error}` : '';
-    outputService.warn(
+    warnOnce(
       `Repository not healthy after the restart: ${r.unit}${error} (containers: ${containers || 'none'})`
     );
   }
@@ -190,9 +200,8 @@ function warnUnhealthyRepos(report: DaemonUpgradeReport): void {
 /** Say what a daemon upgrade restarted and what is still stale. */
 export function reportDaemonUpgrade(report: DaemonUpgradeReport): void {
   if (report.restarted.length > 0) {
-    outputService.info(
-      `Restarted renet daemons on the new binary: ${describeProcesses(report.restarted)}`
-    );
+    const text = `Restarted renet daemons on the new binary: ${describeProcesses(report.restarted)}`;
+    notify({ level: 'info', text });
   }
   const healthy = report.repos.filter((r) => r.healthy);
   if (healthy.length > 0) {
@@ -201,10 +210,13 @@ export function reportDaemonUpgrade(report: DaemonUpgradeReport): void {
         (r) => `${r.unit} (${r.containers.length} container${r.containers.length === 1 ? '' : 's'})`
       )
       .join(', ');
-    outputService.info(`Repositories running and healthy after the restart: ${repos}`);
+    notify({
+      level: 'info',
+      text: `Repositories running and healthy after the restart: ${repos}`,
+    });
   }
   for (const f of report.failed) {
-    outputService.warn(
+    warnOnce(
       `renet daemon restart failed: ${f.unit} (pid ${f.pid})${f.error ? `: ${f.error}` : ''}`
     );
   }
@@ -213,7 +225,7 @@ export function reportDaemonUpgrade(report: DaemonUpgradeReport): void {
     const how = report.ran
       ? 'Restart them with: rdc machine restart-services <machine> --include-docker'
       : 'This renet has no `daemons upgrade`; they keep the old binary until restarted';
-    outputService.warn(
+    warnOnce(
       `renet processes still running a replaced binary: ${describeProcesses(report.stale)}. ${how}`
     );
   }

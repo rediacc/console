@@ -588,3 +588,51 @@ def test_the_local_only_fake_refuses_without_a_pinned_install(tmp_path) -> None:
     proc, _calls_log = _run(root, FAKE_NPX_LOCAL_ONLY="1")
     assert proc.returncode != 0
     assert "npx canceled due to missing packages" in proc.stdout + proc.stderr
+
+
+def test_an_unregistrable_clone_name_takes_the_scripts_exit_path(
+    tmp_path, monkeypatch, capsys
+) -> None:
+    """Review 0d383cfd.5: an InventoryError from the registry claim becomes a printed reason and BashExitError(1), the path `main` turns into the cleanup trap and an exit status, never an uncaught traceback. The clone name is already queued for the cleanup."""
+    root = fixture(tmp_path)
+
+    def refuse(*_a, **_k):
+        raise port.cf_inventory.InventoryError("d1 migration-test-eu-1-1 is not covered")
+
+    monkeypatch.setattr(port.cf_inventory, "create", refuse)
+    cleanup: list[str] = []
+    with pytest.raises(port.BashExitError) as err:
+        port._one_region(str(root), "account-eu", str(root), "1", "1", cleanup)
+    assert err.value.code == 1
+    assert cleanup == ["migration-test-eu-1-1"]
+    assert "is not covered" in capsys.readouterr().err
+
+
+# --------------------------------------------------------------------------- get_d1_uuid reads the exit status of `d1 info` ---------------------------------------------------------------------------
+
+
+def _info_script(tmp_path, body: str) -> list[str]:
+    script = tmp_path / "info.sh"
+    script.write_text("#!/bin/sh\n" + body, encoding="utf-8")
+    script.chmod(0o755)
+    return [str(script)]
+
+
+def test_get_d1_uuid_aborts_when_d1_info_exits_non_zero_even_with_a_valid_body(
+    tmp_path, monkeypatch
+) -> None:
+    """A failed `d1 info` that still printed JSON with a uuid must not be taken for an answer: the status is read, not the text."""
+    argv = _info_script(tmp_path, 'echo \'{"uuid": "u-from-a-failed-call"}\'\nexit 3\n')
+    monkeypatch.setattr(port, "info_argv", lambda _name: argv)
+    monkeypatch.setattr(port, "wrangler_cwd", lambda: str(tmp_path))
+    with pytest.raises(port.BashExitError) as raised:
+        port.get_d1_uuid("any-db")
+    assert raised.value.code == 3
+
+
+def test_get_d1_uuid_control_a_zero_exit_returns_the_uuid(tmp_path, monkeypatch) -> None:
+    """The silent control for the abort case above: the same script with exit 0 answers."""
+    argv = _info_script(tmp_path, 'echo \'{"uuid": "u-ok"}\'\nexit 0\n')
+    monkeypatch.setattr(port, "info_argv", lambda _name: argv)
+    monkeypatch.setattr(port, "wrangler_cwd", lambda: str(tmp_path))
+    assert port.get_d1_uuid("any-db") == "u-ok"

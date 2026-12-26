@@ -1,0 +1,86 @@
+---
+title: "Model Keamanan: Persetujuan, Pergantian Kunci, dan Pemulihan"
+description: "Peran passkey, cara perintah berbahaya disetujui, apa yang terjadi saat kunci organisasi berganti, dan apa yang dapat dipulihkan."
+category: Guides
+tags:
+  - security
+  - account
+subcategory: account
+order: 14.3
+language: id
+sourceHash: "ed66a23f2d519ccb"
+---
+
+# Model keamanan: persetujuan, pergantian kunci, dan pemulihan
+
+Halaman ini membahas passkey untuk membuka kunci dan menyetujui, mode persetujuan untuk perintah berbahaya, pergantian kunci, dan pemulihan. Model yang lebih luas ada di [Model keamanan](/id/docs/security-model).
+
+## Peran passkey
+
+| Peran | Passkey | Fungsi |
+|---|---|---|
+| Kunci pembuka | Passkey dengan PRF: kunci keamanan, ponsel, iCloud Keychain, Google Password Manager, 1Password | Membuka konfigurasi |
+| Kunci persetujuan | Passkey apa pun, termasuk Bitwarden | Menandatangani persetujuan; tidak pernah membuka konfigurasi |
+
+Secara default, satu passkey menjalankan keduanya jika dapat membuka kunci. Seorang anggota atau organisasi dapat mewajibkan kunci persetujuan terpisah. Setiap anggota menyimpan kode pemulihan dan kunci pembuka kedua.
+
+## Persetujuan
+
+- **Mode aman (default).** Satu ketukan per perintah berbahaya. Setiap persetujuan menandatangani tepat perintah itu dan berlaku satu kali.
+- **Izin Berbahaya.** Organisasi mengaktifkannya (nonaktif secara default). Anggota menyalakannya selama 15 menit sampai 8 jam, banner tampil selama aktif, dan mode ini berakhir saat konfigurasi dikunci.
+- **Tidak tercakup.** Repositori grand dan penghapusan seluruh repositori tetap meminta persetujuan meskipun Izin Berbahaya sedang aktif, dan Izin Berbahaya tidak mencakup perintah yang diusulkan AI. AI bertanya kepada anggota sebelum beberapa langkah, sedangkan langkah lain dapat berjalan tanpa pertanyaan.
+- **Rutinitas terjadwal.** Pemeriksaan keamanan, pencadangan, dan pemeriksaan kesehatan hanya menerapkan jenis perbaikan yang sudah disetujui admin sebelumnya, pada mesin dan repositori yang disetujui. Tindakan lain menunggu keputusan orang.
+
+## Perintah mana yang meminta passkey
+
+Di konsol web, perintah berikut meminta passkey. Semua perintah lainnya berjalan tanpa passkey. Pratinjau (`--dry-run`, atau perintah yang hanya menampilkan pratinjau sampai `--apply` diberikan) tidak mengubah apa pun dan tidak memerlukan passkey.
+
+| Area | Perintah |
+|---|---|
+| Repositori | `repo delete`, `repo down`, `repo gc`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete` |
+| Cadangan | `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup strategy remove`, `backup toc-key sync` |
+| Mesin | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Klaster dan datastore | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
+| Konfigurasi dan brankas | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
+| Lainnya | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
+
+Beberapa perintah hanya memintanya dalam kasus tertentu:
+
+- **Pada repositori asli, bukan pada salinan:** `repo merge` dan `repo pull`.
+- **Dengan opsi yang membeli mesin:** `repo push --provision` dan `repo migrate --provision`.
+- **Dengan opsi yang membuang data:** `ops up --discard-snapshots` dan `ops up --discard-disks`.
+- **Dengan kata sandi untuk masuk pertama kali ke mesin:** `machine add --password`.
+
+Daftar ini menyatakan cara suatu perintah dikonfirmasi, bukan bahwa setiap perintah dapat dijalankan di konsol web.
+
+## Pergantian kunci
+
+Mengganti kunci organisasi berdampak empat hal:
+
+1. Setiap anggota saat ini yang kodenya sudah dicocokkan oleh admin menerima kunci baru.
+2. Setiap konfigurasi beserta riwayatnya dienkripsi ulang dengan kunci baru.
+3. Rahasia milik server diganti.
+4. Anggota yang sudah dihapus tidak menerima apa pun.
+
+Dua kode dicocokkan lewat panggilan atau secara langsung: admin mengetik kode setiap anggota, dan setiap anggota mengetik kode brankas sebelum kunci baru digunakan. Server tidak menampilkan satu pun dari kedua kode itu. Sebagai gantinya, organisasi dapat mengundang ulang semua anggota setelah pergantian kunci.
+
+## Yang dapat dipulihkan
+
+![Jalur pembukaan kunci dan pemulihan](/img/security-unlock-recovery.svg)
+
+| Situasi | Pemulihan |
+|---|---|
+| Perangkat hilang | Buka kunci dengan kunci pembuka kedua, lalu tambahkan penggantinya |
+| Kunci pembuka hilang | Buka kunci dengan kit pemulihan, lalu daftarkan kunci pembuka baru |
+| Kit hilang | Buat ulang dari kunci pembuka yang masih berfungsi; cetakan lama tidak berlaku lagi |
+| Semuanya hilang | Pemilik atau admin menambahkan kembali anggota tersebut |
+| Pemegang kunci terakhir kehilangan semuanya | Tidak dapat dipulihkan, karena itulah diminta kunci pembuka kedua dan pemegang kunci kedua |
+| Anggota dihapus | Kunci dan tokennya langsung hilang |
+
+Server menolak penghapusan kunci pembuka, penghapusan anggota, atau keluarnya anggota yang akan menyisakan kurang dari dua pemegang kunci dan tanpa kode pemulihan.
+
+## Terkait
+
+- [Model keamanan](/id/docs/security-model)
+- [Advisory keamanan](/id/docs/security-advisories#approvals)
+- [Keamanan agen AI](/id/docs/ai-agents-safety)

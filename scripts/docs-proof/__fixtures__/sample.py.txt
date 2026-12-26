@@ -1,0 +1,19 @@
+import os
+
+
+def greet(name):
+    # inner
+    return "hi # not a comment " + name  # trailing
+
+
+class Store:
+    def bump(self, by):
+        if by:
+            self.count += by
+        return self.count
+
+    def other(self):
+        pass
+
+
+LIMIT = {"a": 1}

@@ -2,17 +2,13 @@ import { formatDuration } from '@rediacc/shared/backup/duration';
 import { BACKUP_DEFAULTS } from '@rediacc/shared/config';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
+import { planName } from '../services/account/plan-name.js';
 import {
   registerStrategyReplication,
   removeReplicationRulesFor,
   replicateDestinations,
 } from '../services/backup/backup-replication.js';
-import {
-  type CronCadence,
-  hasAccountToken,
-  pushStrategyRetention,
-  retentionCronMismatches,
-} from '../services/backup/backup-retention.js';
+import { type CronCadence, retentionCronMismatches } from '../services/backup/backup-retention.js';
 import {
   defaultKeepWithin,
   defaultRpoDeps,
@@ -32,7 +28,14 @@ import {
 } from '../services/config/config-strategy-binding.js';
 import { outputService } from '../services/core/output.js';
 import type { BackupStrategyConfig } from '../types/index.js';
+import { excludes, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
+import { applyRetentionNow } from './backup-strategy-apply.js';
+import {
+  assertAgentMaySetRetention,
+  assertAgentMayWiden,
+  isWindowLeftOut,
+} from './backup-strategy-guard.js';
 import {
   assertReplicaIsNotSelfCopy,
   buildStrategyUpdate,
@@ -46,7 +49,7 @@ import {
   syncStrategyEnabledRules,
   withReplication,
 } from './backup-strategy-replication.js';
-import { strategyBindings, strategyRow } from './backup-strategy-rows.js';
+import { machinesCell, strategyBindings, strategyRow } from './backup-strategy-rows.js';
 
 /**
  * Refuse repo names the active config does not know. A typo in --include would otherwise schedule a backup of nothing (or, for exclude, of everything), and surface only as a missing snapshot. Every unknown name is reported at once, and the check runs before anything is written.
@@ -54,7 +57,8 @@ import { strategyBindings, strategyRow } from './backup-strategy-rows.js';
 async function assertKnownRepoNames(names: string[] | undefined): Promise<void> {
   const unknown: string[] = [];
   for (const name of names ?? []) {
-    if (!(await configService.getRepository(name))) unknown.push(name);
+    // `name:*` is the family, known when its bare name is.
+    if (!(await configService.getRepository(name.replace(/:\*$/, '')))) unknown.push(name);
   }
   if (unknown.length > 0) {
     throw new ValidationError(
@@ -93,6 +97,7 @@ export async function applyBackupStrategyOptions(
     cpuLimit?: string;
     include?: string;
     exclude?: string;
+    includeForks?: boolean;
     retention?: string;
     rpo?: string;
     repoRpo?: string[];
@@ -151,10 +156,15 @@ export async function applyBackupStrategyOptions(
 
   // The rules the server holds follow the stored destinations, so the strategy as it stood is kept to find what a change leaves stale.
   const previous = await configService.getBackupStrategy(name);
+  const planned = { ...previous, ...update };
+  const recheck =
+    update.retention === undefined
+      ? await assertAgentMayWiden(name, planned)
+      : await assertAgentMaySetRetention(name, planned);
 
   // Order matters: upsertBackupDestination reads the stored strategy to merge destination defaults, so the strategy has to exist before the destination is attached. These cannot run in parallel.
   if (!targetsDestination || Object.keys(update).length > 0) {
-    await configService.setBackupStrategy(name, update);
+    await configService.setBackupStrategy(name, update, recheck);
   }
 
   if (options.destination) {
@@ -175,6 +185,7 @@ export async function applyBackupStrategyOptions(
     }
   } else if (enabled !== undefined) {
     await syncStrategyEnabledRules(name, enabled);
+    if (!enabled) await sayTimersRunOn(name);
   }
 
   // Warn after the write, from the stored result: `--cron` alone can invalidate a retention set earlier.
@@ -225,7 +236,9 @@ async function applyTargetOptions(
   }
 
   let fill: RetentionFill | undefined;
-  if (change.asks.length > 0 && !stored?.retention && options.retention === undefined) {
+  const isWindowMissing =
+    change.asks.length > 0 && !stored?.retention && options.retention === undefined;
+  if (isWindowMissing && !(await isWindowLeftOut(name, { ...stored, ...update }))) {
     fill = await fillDefaultWindow(name, update, deps);
   }
   if (options.dryRun) {
@@ -252,14 +265,14 @@ async function fillDefaultWindow(
       t('commands.backup.strategy.set.retentionDefaulted', {
         strategy: name,
         window: formatDuration(window.seconds),
-        plan: window.plan,
+        plan: planName(window.plan),
       })
     );
     return { seconds: window.seconds };
   }
   outputService.warn(
     window.kind === 'no-storage'
-      ? t('commands.backup.strategy.set.retentionDefaultNoStorage', { plan: window.plan })
+      ? t('commands.backup.strategy.set.retentionDefaultNoStorage', { plan: planName(window.plan) })
       : t('commands.backup.strategy.set.retentionDefaultNoPlan')
   );
   return undefined;
@@ -274,6 +287,18 @@ function cadenceLabel(cadence: CronCadence): string {
     default:
       return t('commands.backup.strategy.set.cadence.daily');
   }
+}
+
+/** A change of the config stops nothing on a machine. */
+const timersRunOn = (strategy: string, machines: string[]): string =>
+  `Timers of "${strategy}" that are on a machine already run on until the schedule is deployed again: ${machines.map((name) => `rdc backup schedule -m ${name}`).join(', ')}`;
+
+async function sayTimersRunOn(strategy: string): Promise<void> {
+  const { machines } = await configService.getLocalConfig();
+  const bound = Object.keys(machines).filter((name) =>
+    machines[name]?.backupStrategies?.includes(strategy)
+  );
+  if (bound.length > 0) outputService.info(timersRunOn(strategy, bound));
 }
 
 /** F7: a retention knob the strategy's cron can never fill is saved but called out. */
@@ -292,34 +317,6 @@ async function warnRetentionCronMismatch(name: string): Promise<void> {
   }
 }
 
-/**
- * Apply a just-saved strategy retention to the lineages the strategy covers. The config write has
- * already happened, so a server that cannot be reached is a warning, not a failed command.
- */
-async function applyRetentionNow(name: string): Promise<void> {
-  const strategy = await configService.getBackupStrategy(name);
-  if (!strategy?.retention) return;
-  if (!hasAccountToken()) {
-    outputService.warn(t('commands.backup.strategy.set.retentionNotPushed', { strategy: name }));
-    return;
-  }
-  try {
-    const { pushed } = await pushStrategyRetention(strategy, { overwrite: true });
-    outputService.info(t('commands.backup.strategy.set.retentionPushed', { count: pushed }));
-  } catch (error) {
-    // A 4xx is the server's verdict on this retention (plan limits, bad values): retrying cannot help, so it fails the command with the server's message. A 408 or 429 is not a verdict, a later run succeeds, so it warns like every other failure (an unreachable server, a 5xx, or a local error with no HTTP status).
-    const status = (error as { status?: unknown } | null)?.status;
-    const transient = status === 408 || status === 429;
-    if (typeof status === 'number' && status >= 400 && status < 500 && !transient) throw error;
-    outputService.warn(
-      t('commands.backup.strategy.set.retentionPushFailed', {
-        strategy: name,
-        reason: error instanceof Error ? error.message : String(error),
-      })
-    );
-  }
-}
-
 /** Commander accumulator for a repeatable option. */
 function collectRepeated(value: string, previous: string[]): string[] {
   return [...previous, value];
@@ -332,6 +329,7 @@ export function registerBackupStrategyCommands(backup: Command): void {
   group
     .command('set')
     .argument('<strategy>', t('options.strategyName'))
+    .summary(t('commands.backup.strategy.set.descriptionShort'))
     .description(t('commands.backup.strategy.set.description'))
     .option('--destination <name>', t('commands.backup.strategy.set.optionDestination'))
     .option('--target <storeId>', t('commands.backup.strategy.set.optionTarget'))
@@ -348,6 +346,8 @@ export function registerBackupStrategyCommands(backup: Command): void {
     .option('--cpu-limit <percent>', t('commands.backup.strategy.set.optionCpuLimit'))
     .option('--include <repos>', t('commands.backup.strategy.set.optionInclude'))
     .option('--exclude <repos>', t('commands.backup.strategy.set.optionExclude'))
+    .option('--include-forks', t('commands.backup.strategy.set.optionIncludeForks'))
+    .option('--no-include-forks', t('commands.backup.strategy.set.optionNoIncludeForks'))
     .option('--retention <spec>', t('commands.backup.strategy.set.optionRetention'))
     .option('--rpo <duration>', t('commands.backup.strategy.set.optionRpo'))
     .option(
@@ -370,17 +370,23 @@ export function registerBackupStrategyCommands(backup: Command): void {
       try {
         const fill = await applyBackupStrategyOptions(strategy, options);
         if (options.dryRun) return;
-        outputService.success(t('commands.backup.strategy.set.saved'));
         if (options.retention !== undefined || fill) await applyRetentionNow(strategy);
+        outputService.success(t('commands.backup.strategy.set.saved'));
       } catch (error) {
         handleError(error);
       }
     });
+  rulesOn(group, 'set', [
+    requires('target', 'destination'),
+    requires('replicate-from', 'destination'),
+    excludes('destination', 'read-bwlimit'),
+  ]);
 
   group
     .command('bind')
     .argument('<strategy>', t('options.strategyName'))
     .requiredOption('-m, --machine <name>', t('commands.repo.machineOption'))
+    .summary(t('commands.backup.strategy.bind.descriptionShort'))
     .description(t('commands.backup.strategy.bind.description'))
     .action(async (strategy: string, options: { machine: string }) => {
       try {
@@ -418,12 +424,14 @@ export function registerBackupStrategyCommands(backup: Command): void {
     .command('unbind')
     .argument('<strategy>', t('options.strategyName'))
     .requiredOption('-m, --machine <name>', t('commands.repo.machineOption'))
+    .summary(t('commands.backup.strategy.unbind.descriptionShort'))
     .description(t('commands.backup.strategy.unbind.description'))
     .action(async (strategy: string, options: { machine: string }) => {
       try {
         const stored = await configService.getBackupStrategy(strategy);
         const removed = await unbindBackupStrategy(options.machine, strategy);
         if (removed) await dropReplicationForMachine(stored, options.machine);
+        if (removed) outputService.info(timersRunOn(strategy, [options.machine]));
         outputService.success(
           removed
             ? t('commands.backup.strategy.unbind.unbound', {
@@ -443,6 +451,7 @@ export function registerBackupStrategyCommands(backup: Command): void {
   group
     .command('remove')
     .argument('<strategy>', t('options.strategyName'))
+    .summary(t('commands.backup.strategy.remove.descriptionShort'))
     .description(t('commands.backup.strategy.remove.description'))
     .option('--destination <name>', t('commands.backup.strategy.remove.optionDestination'))
     // --unbind applies to removing the whole strategy; with --destination it would be silently ignored.
@@ -486,6 +495,7 @@ export function registerBackupStrategyCommands(backup: Command): void {
 
   group
     .command('list')
+    .summary(t('commands.backup.strategy.list.descriptionShort'))
     .description(t('commands.backup.strategy.list.description'))
     .action(async () => {
       try {
@@ -495,14 +505,13 @@ export function registerBackupStrategyCommands(backup: Command): void {
         const boundTo = await strategyBindings();
         const rows = names.map((name) => {
           const s = strategies[name];
-          const machines = boundTo.get(name);
           return {
             name,
             schedule: s.schedule,
             mode: s.mode ?? BACKUP_DEFAULTS.MODE,
             destinations: s.destinations.length,
             enabled: s.enabled !== false,
-            machines: machines?.length ? machines.join(',') : '-',
+            machines: machinesCell(boundTo.get(name)),
           };
         });
         // Rows go to stdout in every format (an empty list is `[]` under -o json); the notice is prose on stderr.
@@ -516,6 +525,7 @@ export function registerBackupStrategyCommands(backup: Command): void {
   group
     .command('show')
     .argument('[strategy]', t('options.strategyName'))
+    .summary(t('commands.backup.strategy.show.descriptionShort'))
     .description(t('commands.backup.strategy.show.description'))
     .action(async (strategy: string | undefined) => {
       try {
@@ -526,11 +536,15 @@ export function registerBackupStrategyCommands(backup: Command): void {
               t('commands.backup.strategy.show.notFound', { name: strategy })
             );
           }
-          outputService.print([strategyRow(strategy, found)], getOutputFormat());
+          const machines = (await strategyBindings()).get(strategy);
+          outputService.print([strategyRow(strategy, found, machines)], getOutputFormat());
           return;
         }
         const strategies = await configService.listBackupStrategies();
-        const rows = Object.entries(strategies).map(([name, s]) => strategyRow(name, s));
+        const boundTo = await strategyBindings();
+        const rows = Object.entries(strategies).map(([name, s]) =>
+          strategyRow(name, s, boundTo.get(name))
+        );
         outputService.print(rows, getOutputFormat());
         if (rows.length === 0) outputService.info(t('commands.backup.strategy.show.notConfigured'));
       } catch (error) {

@@ -16,10 +16,11 @@
 import { randomUUID } from 'node:crypto';
 import * as net from 'node:net';
 import { debugEnabled } from '../../../utils/debug.js';
-import { formatStepDuration, getDoneLabel } from '../../../utils/timeline.js';
+import { formatStepDuration, getDoneLine } from '../../../utils/timeline.js';
+import { hearNotice } from '../../core/notices.js';
 import { outputService } from '../../core/output.js';
 import { currentRequestContext, writeStderr } from '../../core/request-context.js';
-import { renderJobEvent } from '../job-remote.js';
+import { renderJobEvent, renderJobEventDebug } from '../job-remote.js';
 import { shouldEchoRelayLive, writeWrappedToStderr } from '../output-lines.js';
 import type { ExecuteOptions, ExecuteResult, Executor, RenetEvent } from '../types.js';
 import {
@@ -28,6 +29,7 @@ import {
   processIdentity,
   readToken,
   spawnDaemon as realSpawnDaemon,
+  type SpawnedDaemon,
   tokenPathFor,
   waitForSocket,
 } from './lifecycle.js';
@@ -45,7 +47,8 @@ import {
 export interface DaemonClientDeps {
   socketPath?: string;
   identity?: string;
-  spawnDaemon?: () => void;
+  /** Start a daemon; a returned handle lets the wait end as soon as the process exits. */
+  spawnDaemon?: () => SpawnedDaemon | void;
   /** How long to wait for a just-spawned daemon to accept a connection. */
   spawnWaitMs?: number;
   /**
@@ -131,7 +134,7 @@ function daemonEligible(options: ExecuteOptions, allowUnderTest: boolean): boole
 interface ResolvedDeps {
   socketPath: string;
   identity: string;
-  spawn: () => void;
+  spawn: () => SpawnedDaemon | void;
   spawnWaitMs: number;
   allowUnderTest: boolean;
 }
@@ -143,7 +146,7 @@ interface ResolvedDeps {
  * renet events, the direct path draws them from its own spinners (timedStep),
  * which in the daemon write to a /dev/null stdout. They survive in
  * result.cliSteps, so each entry is printed with the same label the direct path
- * draws (getDoneLabel), "✔ Config loaded (2ms)", on the same channel: stderr. Warm
+ * draws (getDoneLine), "✔ Config loaded (2ms)", on the same channel: stderr. Warm
  * daemon runs make these near-zero, which is true.
  *
  * Gated exactly like the direct path's spinners: only when the caller drew no
@@ -154,7 +157,9 @@ function renderCliSteps(options: ExecuteOptions, result: ExecuteResult): void {
   if (options.onEvent || options.quietSpinners) return;
   // STDERR, LIKE THE DIRECT PATH, never stdout. renderJobEvent writes a step_done line to stdout, so every `-o json` command the daemon served began with "✔ Config loaded (5ms)" ahead of the JSON, and a caller parsing it read nothing: vm:check's repo list came back empty after a create (2026-10-15, #74f261a9). outputService.info is the direct path's non-TTY channel and also honours --quiet.
   for (const step of result.cliSteps ?? []) {
-    outputService.info(`${getDoneLabel(step.name)} (${formatStepDuration(step.duration_ms)})`);
+    outputService.info(
+      `${getDoneLine(step.name, step.detail)} (${formatStepDuration(step.duration_ms)})`
+    );
   }
 }
 
@@ -189,10 +194,18 @@ export function createDaemonExecutor(fallback: Executor, deps: DaemonClientDeps 
 async function connectOrSpawn(deps: ResolvedDeps): Promise<net.Socket> {
   const direct = await tryConnect(deps.socketPath);
   if (direct) return direct;
-  deps.spawn();
-  const spawned = await waitForSocket(deps.socketPath, deps.spawnWaitMs);
+  const child = deps.spawn();
+  let exitReason: string | undefined;
+  const abandon = child?.exited.then((reason) => {
+    exitReason = reason;
+  });
+  const spawned = await waitForSocket(deps.socketPath, deps.spawnWaitMs, abandon);
   if (spawned) return spawned;
-  throw new DaemonUnavailable('no daemon after spawn');
+  throw new DaemonUnavailable(
+    exitReason
+      ? `the spawned daemon exited before the socket answered (${exitReason})`
+      : 'no daemon after spawn'
+  );
 }
 
 function tryConnect(socketPath: string): Promise<net.Socket | null> {
@@ -263,8 +276,16 @@ async function runViaDaemon(options: ExecuteOptions, deps: ResolvedDeps): Promis
             // Parity with the direct path, which echoes renet's stderr live (local-executor echoStderrLive): render EVERY log event to our stderr. renderJobEvent's replay filter (error/warning only)
             // exists for detached-job replays; hiding info-level diagnostics
             // here made real failures unreadable, a renet child exited 1 and every explanatory line was an info-level log event.
+            if (frame.event.type === 'output') {
+              // A Rediaccfile's own echo is chatter (a verb whose output is its answer never runs here, see daemonEligible): beside `repo up -o json`'s result it left stdout unparseable (hostinger 2026-12-23).
+              renderJobEventDebug(frame.event);
+              return;
+            }
             routeLogEvent(frame.event, rememberLog, shouldEchoRelayLive(options));
           }
+          return;
+        case 'notice':
+          hearNotice(frame.notice);
           return;
         case 'jobStarted':
           options.onJobStarted?.(frame.jobId);

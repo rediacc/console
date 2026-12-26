@@ -1,0 +1,1421 @@
+{
+  "language": "th",
+  "name": "Thai",
+  "sourceLanguage": "en",
+  "read": "2026-12-24",
+  "note": "Written from English and checked against the legal texts named here. No native speaker has read this list. \"uncertain\": true marks a word to confirm before it is relied on. A legal term without \"source\" is usage, not the wording of a law. The language is not one of the Union, so the legal words come from the law of its own country.",
+  "address": {
+    "ui": "คุณ, used sparingly; most sentences leave the pronoun out. Buttons are the bare verb. No ครับ or ค่ะ in the interface.",
+    "legalAndOrderMail": "ท่าน as the pronoun in contracts, legal pages and order mail. The greeting เรียน คุณ with the name is a title and stays. The seller is บริษัท.",
+    "never": [
+      "เธอ, แก, นาย",
+      "ครับ/ค่ะ on buttons or in legal text",
+      "คุณ as a pronoun mixed with ท่าน in one text"
+    ],
+    "uncertain": "Usage of large software companies; not confirmed by a native speaker."
+  },
+  "writing": [
+    "No space between words; a space separates sentences and Latin names.",
+    "No full stop at the end of a sentence.",
+    "Line breaks need a Thai-aware breaker.",
+    "Legal dates use the Buddhist Era (พ.ศ., year plus 543); the interface may show either, never both unlabeled.",
+    "No space before ๆ (สั้นๆ).",
+    "Quotation marks are \"straight\".",
+    "Numbers: Arabic digits, 1,234.56 and 99.5%. In the interface the year is the common one (2026), without ค.ศ. Currency as in English: USD 500,000 and $9,000."
+  ],
+  "terms": {
+    "product": [
+      {
+        "en": "license",
+        "term": "ใบอนุญาตใช้งาน",
+        "uncertain": true,
+        "note": "Some software companies say สิทธิ์การใช้งาน; ใบอนุญาต alone sounds like a permit of an authority."
+      },
+      {
+        "en": "license key",
+        "term": "คีย์ใบอนุญาต",
+        "uncertain": true
+      },
+      {
+        "en": "activation",
+        "term": "การเปิดใช้งาน"
+      },
+      {
+        "en": "machine",
+        "term": "เครื่อง"
+      },
+      {
+        "en": "server",
+        "term": "เซิร์ฟเวอร์"
+      },
+      {
+        "en": "repository",
+        "term": "รีโพซิทอรี",
+        "uncertain": true,
+        "note": "ที่เก็บข้อมูล is read as storage.",
+        "avoid": [
+          "ที่เก็บข้อมูล"
+        ]
+      },
+      {
+        "en": "backup (noun)",
+        "term": "ข้อมูลสำรอง"
+      },
+      {
+        "en": "back up (verb)",
+        "term": "สำรองข้อมูล"
+      },
+      {
+        "en": "restore (verb)",
+        "term": "กู้คืน"
+      },
+      {
+        "en": "restore (noun)",
+        "term": "การกู้คืน"
+      },
+      {
+        "en": "clone",
+        "term": "โคลน"
+      },
+      {
+        "en": "fork (of a repository)",
+        "term": "ฟอร์ก",
+        "uncertain": true
+      },
+      {
+        "en": "snapshot",
+        "term": "สแนปช็อต"
+      },
+      {
+        "en": "storage",
+        "term": "พื้นที่จัดเก็บข้อมูล"
+      },
+      {
+        "en": "encryption",
+        "term": "การเข้ารหัส"
+      },
+      {
+        "en": "deployment",
+        "term": "การติดตั้งใช้งาน",
+        "uncertain": true
+      },
+      {
+        "en": "container",
+        "term": "คอนเทนเนอร์"
+      },
+      {
+        "en": "update",
+        "term": "การอัปเดต"
+      },
+      {
+        "en": "account",
+        "term": "บัญชี"
+      },
+      {
+        "en": "portal",
+        "term": "พอร์ทัล"
+      },
+      {
+        "en": "team",
+        "term": "ทีม"
+      },
+      {
+        "en": "user",
+        "term": "ผู้ใช้"
+      },
+      {
+        "en": "organization",
+        "term": "องค์กร"
+      },
+      {
+        "en": "plan (price plan)",
+        "term": "แพ็กเกจ"
+      },
+      {
+        "en": "subscription",
+        "term": "การสมัครสมาชิก"
+      },
+      {
+        "en": "free plan",
+        "term": "แพ็กเกจฟรี"
+      },
+      {
+        "en": "upgrade",
+        "term": "อัปเกรด"
+      },
+      {
+        "en": "downgrade",
+        "term": "ดาวน์เกรด"
+      },
+      {
+        "en": "renewal",
+        "term": "การต่ออายุ"
+      },
+      {
+        "en": "trial",
+        "term": "การทดลองใช้"
+      },
+      {
+        "en": "order (noun)",
+        "term": "คำสั่งซื้อ"
+      },
+      {
+        "en": "quote (price offer)",
+        "term": "ใบเสนอราคา"
+      },
+      {
+        "en": "invoice",
+        "term": "ใบแจ้งหนี้",
+        "note": "Not a ใบกำกับภาษี (tax invoice), which only a business registered for Thai VAT may issue (Revenue Code s. 86/13).",
+        "avoid": [
+          "ใบกำกับภาษี"
+        ],
+        "notIn": [
+          "tax invoice"
+        ]
+      },
+      {
+        "en": "reseller",
+        "term": "ตัวแทนจำหน่าย"
+      },
+      {
+        "en": "partner",
+        "term": "พาร์ตเนอร์"
+      },
+      {
+        "en": "partner program",
+        "term": "โปรแกรมพาร์ตเนอร์"
+      },
+      {
+        "en": "end customer",
+        "term": "ลูกค้าปลายทาง"
+      },
+      {
+        "en": "customer",
+        "term": "ลูกค้า"
+      },
+      {
+        "en": "invitation",
+        "term": "คำเชิญ"
+      },
+      {
+        "en": "commission",
+        "term": "ค่าคอมมิชชัน"
+      },
+      {
+        "en": "data location",
+        "term": "ตำแหน่งจัดเก็บข้อมูล"
+      },
+      {
+        "en": "seat of the data",
+        "term": "สถานที่จัดเก็บข้อมูล",
+        "uncertain": true
+      },
+      {
+        "en": "country",
+        "term": "ประเทศ"
+      },
+      {
+        "en": "language",
+        "term": "ภาษา"
+      },
+      {
+        "en": "support",
+        "term": "การสนับสนุน"
+      },
+      {
+        "en": "documentation",
+        "term": "เอกสารประกอบ"
+      },
+      {
+        "en": "command line",
+        "term": "บรรทัดคำสั่ง"
+      },
+      {
+        "en": "passkey",
+        "term": "พาสคีย์"
+      },
+      {
+        "en": "token",
+        "term": "โทเค็น"
+      },
+      {
+        "en": "two-factor authentication",
+        "term": "การยืนยันตัวตนสองปัจจัย",
+        "avoid": [
+          "สองขั้นตอน"
+        ]
+      },
+      {
+        "en": "single sign-on",
+        "term": "การลงชื่อเข้าใช้ครั้งเดียว",
+        "note": "SSO may stand after it."
+      },
+      {
+        "en": "member",
+        "term": "สมาชิก"
+      },
+      {
+        "en": "admin",
+        "term": "ผู้ดูแลระบบ",
+        "note": "Of an organization. The admin of a team is ผู้ดูแลทีม.",
+        "avoid": [
+          "แอดมิน"
+        ]
+      },
+      {
+        "en": "owner",
+        "term": "เจ้าของ"
+      },
+      {
+        "en": "backup store",
+        "term": "ที่เก็บข้อมูลสำรอง",
+        "note": "The place that holds backups.",
+        "avoid": [
+          "คลังสำรอง",
+          "ที่จัดเก็บข้อมูลสำรอง"
+        ]
+      },
+      {
+        "en": "backup storage",
+        "term": "พื้นที่จัดเก็บข้อมูลสำรอง",
+        "note": "The space, with a size in GB.",
+        "avoid": [
+          "พื้นที่เก็บข้อมูลสำรอง"
+        ]
+      },
+      {
+        "en": "config",
+        "term": "คอนฟิก",
+        "note": "The Rediacc config file. The general word \"configuration\" is การกำหนดค่า or การตั้งค่า."
+      },
+      {
+        "en": "config storage",
+        "term": "พื้นที่เก็บคอนฟิก"
+      },
+      {
+        "en": "disaster recovery",
+        "term": "การกู้คืนจากภัยพิบัติ",
+        "uncertain": true,
+        "avoid": [
+          "การกู้คืนหลังภัยพิบัติ"
+        ]
+      },
+      {
+        "en": "managed recovery",
+        "term": "การกู้คืนแบบมีผู้ดูแล"
+      },
+      {
+        "en": "copy (noun)",
+        "term": "สำเนา"
+      },
+      {
+        "en": "replication",
+        "term": "การทำสำเนาข้อมูล",
+        "note": "จำลอง is also \"simulate\".",
+        "avoid": [
+          "การจำลองข้อมูล"
+        ]
+      },
+      {
+        "en": "command",
+        "term": "คำสั่ง"
+      },
+      {
+        "en": "health check",
+        "term": "การตรวจสุขภาพ",
+        "uncertain": true,
+        "avoid": [
+          "ตรวจสอบสถานะ"
+        ]
+      },
+      {
+        "en": "node",
+        "term": "โหนด"
+      },
+      {
+        "en": "cluster",
+        "term": "คลัสเตอร์"
+      },
+      {
+        "en": "bucket",
+        "term": "บักเก็ต"
+      },
+      {
+        "en": "volume",
+        "term": "โวลุ่ม"
+      },
+      {
+        "en": "datastore",
+        "term": "ดาต้าสโตร์"
+      },
+      {
+        "en": "disk image",
+        "term": "อิมเมจดิสก์"
+      },
+      {
+        "en": "ransomware",
+        "term": "แรนซัมแวร์"
+      },
+      {
+        "en": "downtime",
+        "term": "เวลาที่ระบบหยุดทำงาน",
+        "note": "Or a sentence with ระบบหยุดทำงาน."
+      },
+      {
+        "en": "outage",
+        "term": "ระบบล่ม"
+      },
+      {
+        "en": "uptime commitment",
+        "term": "คำมั่นเรื่องเวลาพร้อมใช้งาน",
+        "uncertain": true,
+        "avoid": [
+          "เวลาให้บริการ"
+        ]
+      },
+      {
+        "en": "service credit",
+        "term": "เครดิตค่าบริการ"
+      },
+      {
+        "en": "production",
+        "term": "ระบบจริง",
+        "avoid": [
+          "โปรดักชัน"
+        ]
+      },
+      {
+        "en": "developer",
+        "term": "นักพัฒนา"
+      },
+      {
+        "en": "workload",
+        "term": "เวิร์กโหลด"
+      },
+      {
+        "en": "executor",
+        "term": "ตัวรันคำสั่ง",
+        "uncertain": true,
+        "note": "ตัวดำเนินการ is the mathematical operator.",
+        "avoid": [
+          "ตัวดำเนินการ"
+        ]
+      },
+      {
+        "en": "approval",
+        "term": "การอนุมัติ"
+      },
+      {
+        "en": "secret",
+        "term": "ข้อมูลลับ"
+      },
+      {
+        "en": "machine secret",
+        "term": "รหัสลับของเครื่อง"
+      },
+      {
+        "en": "credentials",
+        "term": "ข้อมูลรับรอง"
+      },
+      {
+        "en": "vault",
+        "term": "ห้องนิรภัย"
+      },
+      {
+        "en": "audit log",
+        "term": "บันทึกการตรวจสอบ"
+      },
+      {
+        "en": "security advisory",
+        "term": "ประกาศความปลอดภัย",
+        "avoid": [
+          "ประกาศเตือน"
+        ]
+      },
+      {
+        "en": "early warning (NIS2)",
+        "term": "การเตือนเบื้องต้น"
+      },
+      {
+        "en": "investigation (of an incident)",
+        "term": "การสืบสวน",
+        "note": "สอบสวน is the questioning by the police.",
+        "avoid": [
+          "สอบสวน"
+        ]
+      },
+      {
+        "en": "forensics",
+        "term": "นิติวิทยาศาสตร์ดิจิทัล",
+        "uncertain": true
+      },
+      {
+        "en": "unattended",
+        "term": "แบบไม่มีคนดูแล"
+      },
+      {
+        "en": "guardrails",
+        "term": "กรอบควบคุม",
+        "uncertain": true
+      },
+      {
+        "en": "ticket (support)",
+        "term": "ทิกเก็ต",
+        "note": "The ticket of a job in the command line is ตั๋วงาน."
+      },
+      {
+        "en": "tutorial",
+        "term": "บทช่วยสอน"
+      },
+      {
+        "en": "paid plan",
+        "term": "แพ็กเกจแบบชำระเงิน"
+      },
+      {
+        "en": "free if you qualify",
+        "term": "ฟรีหากเข้าเกณฑ์"
+      },
+      {
+        "en": "server setup",
+        "term": "การติดตั้งเซิร์ฟเวอร์",
+        "uncertain": true
+      },
+      {
+        "en": "large-machine pass",
+        "term": "บัตรผ่านเครื่องขนาดใหญ่"
+      },
+      {
+        "en": "test license",
+        "term": "ใบอนุญาตทดลองใช้"
+      },
+      {
+        "en": "offer",
+        "term": "ข้อเสนอ",
+        "note": "Not the quote (ใบเสนอราคา). The mails to resellers name the quote number and say ใบเสนอราคา."
+      },
+      {
+        "en": "referral partner",
+        "term": "พาร์ตเนอร์ผู้แนะนำ"
+      },
+      {
+        "en": "partner's fee",
+        "term": "ค่าตอบแทน"
+      },
+      {
+        "en": "distributor",
+        "term": "ผู้จัดจำหน่าย"
+      },
+      {
+        "en": "account manager",
+        "term": "ผู้จัดการดูแลลูกค้า"
+      },
+      {
+        "en": "sign (a contract)",
+        "term": "ลงนาม"
+      },
+      {
+        "en": "sign (a file, a certificate)",
+        "term": "ลงลายเซ็น"
+      },
+      {
+        "en": "hosted by us",
+        "term": "ที่เราโฮสต์"
+      },
+      {
+        "en": "service (of a repository)",
+        "term": "บริการ",
+        "avoid": [
+          "เซอร์วิส"
+        ]
+      },
+      {
+        "en": "process",
+        "term": "โปรเซส",
+        "avoid": [
+          "โพรเซส"
+        ]
+      },
+      {
+        "en": "flag (command line)",
+        "term": "แฟล็ก"
+      },
+      {
+        "en": "label (Docker)",
+        "term": "เลเบล"
+      },
+      {
+        "en": "checkpoint",
+        "term": "เช็กพอยต์"
+      },
+      {
+        "en": "sandbox",
+        "term": "แซนด์บ็อกซ์"
+      },
+      {
+        "en": "mount",
+        "term": "เมานต์",
+        "note": "Unmount is เลิกเมานต์."
+      },
+      {
+        "en": "hook",
+        "term": "ฮุก"
+      },
+      {
+        "en": "endpoint",
+        "term": "เอนด์พอยต์"
+      },
+      {
+        "en": "commit",
+        "term": "คอมมิต"
+      },
+      {
+        "en": "branch",
+        "term": "บรานช์",
+        "uncertain": true,
+        "note": "Verb: แตกบรานช์. merge, push, pull, delta and diff stay in English."
+      },
+      {
+        "en": "check out",
+        "term": "เช็กเอาต์"
+      },
+      {
+        "en": "promote (a fork)",
+        "term": "เลื่อนระดับ",
+        "note": "The website may say เลื่อนขึ้นเป็นระบบจริง. A release is เลื่อนไป Stable."
+      },
+      {
+        "en": "parent (of a fork)",
+        "term": "ต้นฉบับ",
+        "note": "ต้นทาง is the source of a copy, a merge or a move, and the issuer of a delegation."
+      },
+      {
+        "en": "grand repository",
+        "term": "รีโพซิทอรี grand",
+        "note": "With (ต้นฉบับ) or (ระบบจริง) where it needs a word."
+      },
+      {
+        "en": "lineage",
+        "term": "สายข้อมูล"
+      },
+      {
+        "en": "hash chain",
+        "term": "ห่วงโซ่แฮช",
+        "avoid": [
+          "สายโซ่"
+        ]
+      },
+      {
+        "en": "license chain",
+        "term": "ห่วงโซ่ใบอนุญาตใช้งาน",
+        "uncertain": true
+      },
+      {
+        "en": "delegation certificate",
+        "term": "ใบรับรองการมอบสิทธิ์"
+      },
+      {
+        "en": "free license",
+        "term": "ใบอนุญาตใช้งานฟรี",
+        "note": "The license without an account. The plan is แพ็กเกจ Free."
+      },
+      {
+        "en": "repository license",
+        "term": "ใบอนุญาตใช้งานรีโพซิทอรี"
+      },
+      {
+        "en": "on-premise",
+        "term": "ติดตั้งในองค์กร",
+        "note": "On-premise installation: การติดตั้งในองค์กร."
+      },
+      {
+        "en": "air-gapped",
+        "term": "ตัดขาดจากเครือข่าย"
+      },
+      {
+        "en": "live migration",
+        "term": "การย้ายระบบขณะทำงาน",
+        "avoid": [
+          "การย้ายระบบแบบสด"
+        ]
+      },
+      {
+        "en": "delta transfer",
+        "term": "การรับส่งแบบเฉพาะส่วนต่าง"
+      },
+      {
+        "en": "monitoring",
+        "term": "การเฝ้าติดตาม"
+      },
+      {
+        "en": "retention",
+        "term": "การเก็บรักษา",
+        "note": "The retention period is ระยะเวลาเก็บรักษา."
+      },
+      {
+        "en": "autostart",
+        "term": "การเริ่มอัตโนมัติ"
+      },
+      {
+        "en": "timer",
+        "term": "ตัวจับเวลา",
+        "note": "The customer's own scheduler (cron) is ตัวตั้งเวลา."
+      },
+      {
+        "en": "provision",
+        "term": "จัดเตรียม",
+        "note": "จัดสรร is allocate (space)."
+      },
+      {
+        "en": "template",
+        "term": "เทมเพลต",
+        "avoid": [
+          "แม่แบบ"
+        ]
+      },
+      {
+        "en": "directory",
+        "term": "ไดเรกทอรี"
+      },
+      {
+        "en": "passphrase",
+        "term": "วลีรหัสผ่าน"
+      },
+      {
+        "en": "ciphertext",
+        "term": "ข้อมูลที่เข้ารหัสแล้ว"
+      },
+      {
+        "en": "sealed",
+        "term": "ปิดผนึก"
+      },
+      {
+        "en": "host key",
+        "term": "คีย์โฮสต์"
+      },
+      {
+        "en": "magic link",
+        "term": "ลิงก์ลงชื่อเข้าใช้"
+      },
+      {
+        "en": "step-up",
+        "term": "ยืนยันเพิ่มเติม"
+      },
+      {
+        "en": "incident response",
+        "term": "การรับมือเหตุการณ์"
+      },
+      {
+        "en": "final report (NIS2)",
+        "term": "รายงานฉบับสุดท้าย"
+      },
+      {
+        "en": "network flow record",
+        "term": "บันทึกโฟลว์เครือข่าย"
+      },
+      {
+        "en": "finding",
+        "term": "สิ่งที่ตรวจพบ"
+      },
+      {
+        "en": "exposure check",
+        "term": "การตรวจความเสี่ยง"
+      },
+      {
+        "en": "security model",
+        "term": "โมเดลความปลอดภัย"
+      },
+      {
+        "en": "machine setup",
+        "term": "การตั้งค่าเครื่อง",
+        "note": "The counted \"server setup\" of a plan is การติดตั้งเซิร์ฟเวอร์."
+      },
+      {
+        "en": "pruning",
+        "term": "การล้างข้อมูลตกค้าง"
+      },
+      {
+        "en": "workstation",
+        "term": "เครื่องทำงาน"
+      },
+      {
+        "en": "DNS record",
+        "term": "ระเบียน DNS"
+      },
+      {
+        "en": "command service",
+        "term": "บริการคำสั่ง"
+      },
+      {
+        "en": "SSH authority",
+        "term": "หน่วยรับรอง SSH"
+      },
+      {
+        "en": "notices (portal page)",
+        "term": "การแจ้งเตือน"
+      },
+      {
+        "en": "notifications (portal page: which emails)",
+        "term": "ตั้งค่าการแจ้งเตือน",
+        "note": "Not the same name as the page Notices."
+      },
+      {
+        "en": "related (heading of a help page)",
+        "term": "ที่เกี่ยวข้อง",
+        "avoid": [
+          "หัวข้อที่เกี่ยวข้อง"
+        ]
+      },
+      {
+        "en": "step 1 (heading)",
+        "term": "ขั้นตอนที่ 1",
+        "note": "The short labels on the website say ขั้นที่ 1."
+      },
+      {
+        "en": "title of a tutorial",
+        "term": "เพิ่มเซิร์ฟเวอร์เครื่องแรกของคุณ",
+        "note": "A tutorial that teaches one action has the bare verb as its title; guides and topics are nouns (การติดตั้ง)."
+      }
+    ],
+    "interface": [
+      {
+        "en": "Sign in",
+        "term": "ลงชื่อเข้าใช้"
+      },
+      {
+        "en": "Sign out",
+        "term": "ออกจากระบบ"
+      },
+      {
+        "en": "Sign up",
+        "term": "สมัครใช้งาน"
+      },
+      {
+        "en": "Save",
+        "term": "บันทึก"
+      },
+      {
+        "en": "Cancel",
+        "term": "ยกเลิก"
+      },
+      {
+        "en": "Delete",
+        "term": "ลบ"
+      },
+      {
+        "en": "Edit",
+        "term": "แก้ไข"
+      },
+      {
+        "en": "Add",
+        "term": "เพิ่ม"
+      },
+      {
+        "en": "Remove",
+        "term": "นำออก"
+      },
+      {
+        "en": "Create",
+        "term": "สร้าง"
+      },
+      {
+        "en": "Continue",
+        "term": "ดำเนินการต่อ"
+      },
+      {
+        "en": "Back",
+        "term": "ย้อนกลับ"
+      },
+      {
+        "en": "Next",
+        "term": "ถัดไป"
+      },
+      {
+        "en": "Close",
+        "term": "ปิด"
+      },
+      {
+        "en": "Confirm",
+        "term": "ยืนยัน"
+      },
+      {
+        "en": "Submit",
+        "term": "ส่ง"
+      },
+      {
+        "en": "Search",
+        "term": "ค้นหา"
+      },
+      {
+        "en": "Settings",
+        "term": "การตั้งค่า"
+      },
+      {
+        "en": "Download",
+        "term": "ดาวน์โหลด"
+      },
+      {
+        "en": "Upload",
+        "term": "อัปโหลด"
+      },
+      {
+        "en": "Copy",
+        "term": "คัดลอก"
+      },
+      {
+        "en": "Home",
+        "term": "หน้าแรก"
+      },
+      {
+        "en": "Menu",
+        "term": "เมนู"
+      },
+      {
+        "en": "Help",
+        "term": "ความช่วยเหลือ"
+      },
+      {
+        "en": "Pricing",
+        "term": "ราคา"
+      },
+      {
+        "en": "Dashboard",
+        "term": "แดชบอร์ด"
+      },
+      {
+        "en": "Profile",
+        "term": "โปรไฟล์"
+      },
+      {
+        "en": "Password",
+        "term": "รหัสผ่าน"
+      },
+      {
+        "en": "Email address",
+        "term": "ที่อยู่อีเมล"
+      },
+      {
+        "en": "Privacy",
+        "term": "ความเป็นส่วนตัว"
+      },
+      {
+        "en": "Learn more",
+        "term": "ดูเพิ่มเติม"
+      },
+      {
+        "en": "Get started",
+        "term": "เริ่มต้นใช้งาน"
+      },
+      {
+        "en": "Contact us",
+        "term": "ติดต่อเรา"
+      },
+      {
+        "en": "Error",
+        "term": "ข้อผิดพลาด"
+      },
+      {
+        "en": "Loading",
+        "term": "กำลังโหลด"
+      }
+    ],
+    "money": [
+      {
+        "en": "price",
+        "term": "ราคา"
+      },
+      {
+        "en": "total",
+        "term": "ยอดรวม"
+      },
+      {
+        "en": "net amount (without VAT)",
+        "term": "มูลค่าก่อนภาษีมูลค่าเพิ่ม"
+      },
+      {
+        "en": "gross amount (with VAT)",
+        "term": "จำนวนเงินรวมภาษีมูลค่าเพิ่มแล้ว",
+        "note": "Without แล้ว and a noun the words can be read as the total of the VAT.",
+        "avoid": [
+          "ยอดรวมภาษีมูลค่าเพิ่ม"
+        ]
+      },
+      {
+        "en": "VAT rate",
+        "term": "อัตราภาษีมูลค่าเพิ่ม"
+      },
+      {
+        "en": "tax base",
+        "term": "ฐานภาษี"
+      },
+      {
+        "en": "tax",
+        "term": "ภาษี"
+      },
+      {
+        "en": "value added tax",
+        "term": "ภาษีมูลค่าเพิ่ม"
+      },
+      {
+        "en": "VAT identification number",
+        "term": "เลขภาษีมูลค่าเพิ่ม",
+        "uncertain": true,
+        "note": "The number of the EU. เลขประจำตัวผู้เสียภาษีอากร is any tax number and would change the condition of the reverse charge; use it only for \"tax number\"."
+      },
+      {
+        "en": "company registration number",
+        "term": "เลขทะเบียนนิติบุคคล",
+        "uncertain": true
+      },
+      {
+        "en": "payment",
+        "term": "การชำระเงิน"
+      },
+      {
+        "en": "bank transfer",
+        "term": "การโอนเงินผ่านธนาคาร"
+      },
+      {
+        "en": "payment card",
+        "term": "บัตรชำระเงิน",
+        "uncertain": true
+      },
+      {
+        "en": "due date",
+        "term": "วันครบกำหนดชำระ"
+      },
+      {
+        "en": "paid",
+        "term": "ชำระแล้ว"
+      },
+      {
+        "en": "unpaid",
+        "term": "ยังไม่ได้ชำระ"
+      },
+      {
+        "en": "overdue",
+        "term": "เกินกำหนดชำระ"
+      },
+      {
+        "en": "refund",
+        "term": "การคืนเงิน"
+      },
+      {
+        "en": "discount",
+        "term": "ส่วนลด"
+      },
+      {
+        "en": "currency",
+        "term": "สกุลเงิน"
+      },
+      {
+        "en": "exchange rate",
+        "term": "อัตราแลกเปลี่ยน"
+      },
+      {
+        "en": "per month",
+        "term": "ต่อเดือน"
+      },
+      {
+        "en": "per year",
+        "term": "ต่อปี"
+      },
+      {
+        "en": "monthly payment",
+        "term": "การชำระรายเดือน"
+      },
+      {
+        "en": "yearly payment",
+        "term": "การชำระรายปี"
+      },
+      {
+        "en": "billing details",
+        "term": "ข้อมูลการเรียกเก็บเงิน"
+      },
+      {
+        "en": "account statement",
+        "term": "ใบแจ้งยอด",
+        "note": "ใบแจ้งยอดบัญชี is read as the statement of a bank account.",
+        "avoid": [
+          "ใบแจ้งยอดบัญชี"
+        ]
+      },
+      {
+        "en": "balance",
+        "term": "ยอดคงเหลือ"
+      },
+      {
+        "en": "proforma invoice",
+        "term": "ใบแจ้งหนี้ล่วงหน้า (Proforma Invoice)",
+        "uncertain": true
+      },
+      {
+        "en": "list price",
+        "term": "ราคาตั้ง",
+        "note": "\"Normal price\" is ราคาปกติ."
+      },
+      {
+        "en": "void (invoice)",
+        "term": "ถือว่ายกเลิก",
+        "note": "As a state: ยกเลิกแล้ว.",
+        "avoid": [
+          "เป็นโมฆะ"
+        ],
+        "when": [
+          "invoice"
+        ]
+      }
+    ],
+    "legal": [
+      {
+        "en": "order with obligation to pay (button)",
+        "term": "ยืนยันการสั่งซื้อและตกลงชำระเงิน",
+        "uncertain": true,
+        "note": "No prescribed button words were found. The button states the duty to pay; it does not say that the payment happens at once.",
+        "avoid": [
+          "ซื้อเลย",
+          "สั่งซื้อและชำระเงิน"
+        ]
+      },
+      {
+        "en": "withdraw from contract here (online function)",
+        "term": "ใช้สิทธิเลิกสัญญาที่นี่",
+        "uncertain": true
+      },
+      {
+        "en": "confirm withdrawal (online function)",
+        "term": "ยืนยันการเลิกสัญญา",
+        "uncertain": true
+      },
+      {
+        "en": "right of withdrawal",
+        "term": "สิทธิเลิกสัญญา",
+        "source": {
+          "law": "พระราชบัญญัติขายตรงและตลาดแบบตรง พ.ศ. 2545, chapter 3 (copy on Wikisource; the 2017 amendment replaced sections 30 and 32, not 33; the 2007 amendment was not read)",
+          "link": "https://th.wikisource.org/wiki/พระราชบัญญัติ_ขายตรงและตลาดแบบตรง_พ.ศ._๒๕๔๕/หมวด_๓",
+          "day": "2026-12-24",
+          "place": "s. 33"
+        },
+        "note": "Seven days from receipt for direct sales and direct marketing."
+      },
+      {
+        "en": "withdraw from the contract",
+        "term": "เลิกสัญญา",
+        "source": {
+          "law": "พระราชบัญญัติขายตรงและตลาดแบบตรง พ.ศ. 2545, chapter 3 (copy on Wikisource; the 2017 amendment replaced sections 30 and 32, not 33; the 2007 amendment was not read)",
+          "link": "https://th.wikisource.org/wiki/พระราชบัญญัติ_ขายตรงและตลาดแบบตรง_พ.ศ._๒๕๔๕/หมวด_๓",
+          "day": "2026-12-24",
+          "place": "s. 33"
+        },
+        "avoid": [
+          "ถอนสัญญา"
+        ]
+      },
+      {
+        "en": "withdrawal period",
+        "term": "ระยะเวลาใช้สิทธิเลิกสัญญา",
+        "uncertain": true
+      },
+      {
+        "en": "model withdrawal form",
+        "term": "แบบหนังสือแสดงเจตนาเลิกสัญญา",
+        "source": {
+          "law": "พระราชบัญญัติขายตรงและตลาดแบบตรง พ.ศ. 2545, chapter 3 (copy on Wikisource; the 2017 amendment replaced sections 30 and 32, not 33; the 2007 amendment was not read)",
+          "link": "https://th.wikisource.org/wiki/พระราชบัญญัติ_ขายตรงและตลาดแบบตรง_พ.ศ._๒๕๔๕/หมวด_๓",
+          "day": "2026-12-24",
+          "place": "s. 33 (the notice itself)"
+        },
+        "uncertain": true
+      },
+      {
+        "en": "distance contract",
+        "term": "การซื้อขายผ่านตลาดแบบตรง",
+        "source": {
+          "law": "พระราชบัญญัติขายตรงและตลาดแบบตรง พ.ศ. 2545, chapter 3 (copy on Wikisource; the 2017 amendment replaced sections 30 and 32, not 33; the 2007 amendment was not read)",
+          "link": "https://th.wikisource.org/wiki/พระราชบัญญัติ_ขายตรงและตลาดแบบตรง_พ.ศ._๒๕๔๕/หมวด_๓",
+          "day": "2026-12-24",
+          "place": "s. 33 (การขายผ่านตลาดแบบตรง)"
+        },
+        "uncertain": true,
+        "note": "ตลาดแบบตรง alone names the way of selling, not the contract. Section 3 defines it as selling to a consumer at a distance. A ministerial regulation of 2018 takes some online sales out of it, among them those of small businesses registered under Thai law.",
+        "otherSources": [
+          {
+            "law": "พระราชบัญญัติขายตรงและตลาดแบบตรง พ.ศ. 2545, section 3 as amended in 2017 (copy on a legal site)",
+            "link": "https://legardy.com/thai-law/direct-sell-law/direct-sell-law-general",
+            "day": "2026-12-24",
+            "place": "s. 3"
+          },
+          {
+            "law": "กฎกระทรวง (พาณิชย์อิเล็กทรอนิกส์ที่ไม่ถือว่าเป็นตลาดแบบตรง) พ.ศ. 2561 (Royal Gazette)",
+            "link": "https://ratchakitcha.soc.go.th/documents/17063823.pdf",
+            "day": "2026-12-24",
+            "place": "whole text"
+          }
+        ]
+      },
+      {
+        "en": "durable medium",
+        "term": "สื่อบันทึกที่เก็บรักษาได้",
+        "uncertain": true
+      },
+      {
+        "en": "digital content",
+        "term": "เนื้อหาดิจิทัล",
+        "uncertain": true
+      },
+      {
+        "en": "digital service",
+        "term": "บริการดิจิทัล",
+        "uncertain": true,
+        "note": "For VAT the Revenue Code s. 77/1 (10/1) defines บริการทางอิเล็กทรอนิกส์; tax text uses that term.",
+        "otherSources": [
+          {
+            "law": "Revenue Code, chapter 4 (Revenue Department), sections 77 to 79",
+            "link": "https://www.rd.go.th/5205.html",
+            "day": "2026-12-24",
+            "place": "s. 77/1 (10/1)"
+          }
+        ]
+      },
+      {
+        "en": "trader",
+        "term": "ผู้ประกอบธุรกิจ",
+        "source": {
+          "law": "พระราชบัญญัติขายตรงและตลาดแบบตรง พ.ศ. 2545, chapter 3 (copy on Wikisource; the 2017 amendment replaced sections 30 and 32, not 33; the 2007 amendment was not read)",
+          "link": "https://th.wikisource.org/wiki/พระราชบัญญัติ_ขายตรงและตลาดแบบตรง_พ.ศ._๒๕๔๕/หมวด_๓",
+          "day": "2026-12-24",
+          "place": "s. 33, 36"
+        }
+      },
+      {
+        "en": "consumer",
+        "term": "ผู้บริโภค",
+        "source": {
+          "law": "พระราชบัญญัติขายตรงและตลาดแบบตรง พ.ศ. 2545, chapter 3 (copy on Wikisource; the 2017 amendment replaced sections 30 and 32, not 33; the 2007 amendment was not read)",
+          "link": "https://th.wikisource.org/wiki/พระราชบัญญัติ_ขายตรงและตลาดแบบตรง_พ.ศ._๒๕๔๕/หมวด_๓",
+          "day": "2026-12-24",
+          "place": "s. 33"
+        }
+      },
+      {
+        "en": "commercial guarantee",
+        "term": "คำรับประกัน",
+        "source": {
+          "law": "พระราชบัญญัติขายตรงและตลาดแบบตรง พ.ศ. 2545, chapter 3 (copy on Wikisource; the 2017 amendment replaced sections 30 and 32, not 33; the 2007 amendment was not read)",
+          "link": "https://th.wikisource.org/wiki/พระราชบัญญัติ_ขายตรงและตลาดแบบตรง_พ.ศ._๒๕๔๕/หมวด_๓",
+          "day": "2026-12-24",
+          "place": "s. 37"
+        },
+        "note": "Section 37 asks for the guarantee in Thai."
+      },
+      {
+        "en": "conformity with the contract",
+        "term": "ความสอดคล้องกับสัญญา",
+        "uncertain": true
+      },
+      {
+        "en": "contract terms",
+        "term": "ข้อสัญญา",
+        "source": {
+          "law": "พระราชบัญญัติว่าด้วยข้อสัญญาที่ไม่เป็นธรรม พ.ศ. 2540 (copy on a legal site)",
+          "link": "https://legardy.com/thai-law/unfair-contract-law/unfair-contract-law",
+          "day": "2026-12-24",
+          "place": "s. 3"
+        },
+        "note": "The definition also covers notices that exclude or limit liability."
+      },
+      {
+        "en": "terms of service (document title)",
+        "term": "ข้อกำหนดในการให้บริการ"
+      },
+      {
+        "en": "general terms and conditions",
+        "term": "ข้อกำหนดและเงื่อนไข",
+        "note": "Document title. The legal word for a standard-form contract is สัญญาสำเร็จรูป (Unfair Contract Terms Act s. 3).",
+        "otherSources": [
+          {
+            "law": "พระราชบัญญัติว่าด้วยข้อสัญญาที่ไม่เป็นธรรม พ.ศ. 2540 (copy on a legal site)",
+            "link": "https://legardy.com/thai-law/unfair-contract-law/unfair-contract-law",
+            "day": "2026-12-24",
+            "place": "s. 3"
+          }
+        ]
+      },
+      {
+        "en": "unfair terms",
+        "term": "ข้อสัญญาที่ไม่เป็นธรรม",
+        "source": {
+          "law": "พระราชบัญญัติว่าด้วยข้อสัญญาที่ไม่เป็นธรรม พ.ศ. 2540 (copy on a legal site)",
+          "link": "https://legardy.com/thai-law/unfair-contract-law/unfair-contract-law",
+          "day": "2026-12-24",
+          "place": "s. 4"
+        }
+      },
+      {
+        "en": "liability",
+        "term": "ความรับผิด"
+      },
+      {
+        "en": "notice (ending a contract)",
+        "term": "หนังสือบอกเลิกสัญญา",
+        "uncertain": true
+      },
+      {
+        "en": "notice period",
+        "term": "ระยะเวลาบอกกล่าวล่วงหน้า",
+        "uncertain": true
+      },
+      {
+        "en": "VAT",
+        "term": "ภาษีมูลค่าเพิ่ม",
+        "source": {
+          "law": "Revenue Code, chapter 4 (Revenue Department), sections 77 to 79",
+          "link": "https://www.rd.go.th/5205.html",
+          "day": "2026-12-24",
+          "place": "s. 77"
+        }
+      },
+      {
+        "en": "reverse charge (words on the invoice)",
+        "term": "ผู้รับบริการมีหน้าที่นำส่งภาษีมูลค่าเพิ่ม",
+        "source": {
+          "law": "Revenue Code, chapter 4 (Revenue Department), section 83/6",
+          "link": "https://www.rd.go.th/5207.html",
+          "day": "2026-12-24",
+          "place": "s. 83/6 (the rule, not an invoice wording)"
+        },
+        "uncertain": true,
+        "note": "Sentence built from s. 83/6, which puts the duty on the payer. For electronic services from abroad it applies only where the customer is registered for VAT. No prescribed invoice words were found."
+      },
+      {
+        "en": "self-billing (words on the invoice)",
+        "term": "ใบแจ้งหนี้ที่ออกโดยผู้ซื้อ",
+        "uncertain": true,
+        "note": "Never ใบกำกับภาษี: Revenue Code s. 86/13 forbids a tax invoice by anybody without the right to issue one and makes the issuer owe the VAT shown.",
+        "avoid": [
+          "ใบกำกับภาษีออกโดยผู้ซื้อ"
+        ]
+      },
+      {
+        "en": "cash accounting (words on the invoice)",
+        "term": "เกณฑ์เงินสด",
+        "uncertain": true
+      },
+      {
+        "en": "credit note",
+        "term": "ใบลดหนี้",
+        "source": {
+          "law": "Revenue Code, chapter 4 (Revenue Department), sections 86 ff.",
+          "link": "https://www.rd.go.th/5208.html",
+          "day": "2026-12-24",
+          "place": "s. 86/10"
+        },
+        "note": "A tax document: s. 86/13 forbids it to anybody who is not registered for Thai VAT."
+      },
+      {
+        "en": "taxable person",
+        "term": "ผู้ประกอบการจดทะเบียน",
+        "source": {
+          "law": "Revenue Code, chapter 4 (Revenue Department), sections 77 to 79",
+          "link": "https://www.rd.go.th/5205.html",
+          "day": "2026-12-24",
+          "place": "s. 77/1(6)"
+        },
+        "note": "A business registered for VAT."
+      },
+      {
+        "en": "privacy policy",
+        "term": "นโยบายความเป็นส่วนตัว"
+      },
+      {
+        "en": "personal data",
+        "term": "ข้อมูลส่วนบุคคล",
+        "source": {
+          "law": "พระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (Royal Gazette copy)",
+          "link": "https://ratchakitcha.soc.go.th/documents/17082307.pdf",
+          "day": "2026-12-24",
+          "place": "s. 6"
+        }
+      },
+      {
+        "en": "consent",
+        "term": "ความยินยอม",
+        "source": {
+          "law": "พระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (Royal Gazette copy)",
+          "link": "https://ratchakitcha.soc.go.th/documents/17082307.pdf",
+          "day": "2026-12-24",
+          "place": "s. 19"
+        }
+      },
+      {
+        "en": "confirmation of the order",
+        "term": "การยืนยันคำสั่งซื้อ"
+      },
+      {
+        "en": "binding language version",
+        "term": "ฉบับภาษาที่มีผลผูกพัน",
+        "uncertain": true
+      }
+    ]
+  },
+  "keepEnglish": [
+    "Rediacc",
+    "Docker",
+    "Linux",
+    "btrfs",
+    "LUKS",
+    "Git",
+    "GitLab",
+    "GitHub",
+    "Kubernetes",
+    "SSH",
+    "API",
+    "CLI",
+    "NIS2",
+    "DORA",
+    "JSON",
+    "URL",
+    "Renet",
+    "Community",
+    "Professional",
+    "Business",
+    "Enterprise"
+  ],
+  "keepEnglishNote": "Product, technology and plan names stay as written, in Latin letters; a placeholder is never glued to a word.",
+  "sameInEnglish": [
+    "AI",
+    "Acme Labs",
+    "Android debug APK",
+    "Base URL",
+    "Client ID",
+    "Client ID: {{clientId}}",
+    "Client secret",
+    "Dangerously allow",
+    "Exit code",
+    "Fixture",
+    "Free",
+    "Gold",
+    "Platform",
+    "Pro",
+    "SHA-256",
+    "Scrub: {{status}}",
+    "exit {{code}}"
+  ],
+  "sameInEnglishNote": "Whole texts that are right in this language although they read as in English. Each was looked at; a new one is a finding first.",
+  "examples": [
+    {
+      "en": "Your backup is ready. You can restore the repository on any machine.",
+      "text": "ข้อมูลสำรองของคุณพร้อมแล้ว คุณสามารถกู้คืนรีโพซิทอรีบนเครื่องใดก็ได้"
+    },
+    {
+      "en": "Choose a plan and review the order before you pay.",
+      "text": "โปรดเลือกแพ็กเกจและตรวจสอบคำสั่งซื้อก่อนชำระเงิน"
+    },
+    {
+      "en": "You have the right to withdraw from the contract by sending a written notice within seven days of receiving the goods or the service.",
+      "text": "ท่านมีสิทธิเลิกสัญญาโดยส่งหนังสือแสดงเจตนาภายในเจ็ดวันนับแต่วันที่ได้รับสินค้าหรือบริการ",
+      "note": "The third sentence follows section 33 of the Thai Direct Sales and Direct Marketing Act (seven days)."
+    }
+  ],
+  "languageDuty": "Direct Sales and Direct Marketing Act s. 30 (as replaced in 2017) asks for the sales documents in Thai, with the right to end the contract in more conspicuous letters; under s. 32 a sale without them does not bind the consumer. Section 37 asks for a guarantee in Thai. Both bear on the country row of NL2a. Links: https://th.wikisource.org/wiki/พระราชบัญญัติ_ขายตรงและตลาดแบบตรง_พ.ศ._๒๕๔๕/หมวด_๓ and https://www.ocpb.go.th/images/article/article_20250715151212.pdf (English translation of the 2017 amendment, read 2026-12-24)."
+}

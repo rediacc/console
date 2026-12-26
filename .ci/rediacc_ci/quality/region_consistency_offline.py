@@ -32,12 +32,14 @@ from rediacc_ci.deploy import account_secrets_local as local_push
 from rediacc_ci.deploy import proxy_configs
 from rediacc_ci.deploy import set_account_worker_secrets as pusher
 from rediacc_ci.ops import bench_preflight
-from rediacc_ci.well_known import BENCH_RETIRING_ORIGIN, PRODUCT_DOMAIN
+from rediacc_ci.well_known import OPS_HEALTH_ORIGIN, PRODUCT_DOMAIN
 
 if TYPE_CHECKING:
     import pathlib
 
 SELF = "region-consistency"
+# The schedules private/account/src/entry/cloudflare.ts `scheduled` dispatches on: the hourly backup and forensics pass, the 03:00 sweep and the five-minute forensics detector. A config without one never runs that duty.
+CRONS = ("17 * * * *", "0 3 * * *", "*/5 * * * *")
 EXPECTED_TARGETS = 4
 REGIONS_REL = "regions.json"
 SUPPLY_REL = ".ci/config/secret-supply.json"
@@ -56,6 +58,9 @@ BENCH_KEYS = (
     "controlD1",
     "r2",
     "backupR2",
+    "auditR2",
+    "forensicsR2",
+    "forensicsQueue",
     "r2Jurisdiction",
     "r2Location",
     "queue",
@@ -84,7 +89,7 @@ BENCH_OWN_FAMILIES = (
     "ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY",
 )
 # The bench root login entries, bound under the bench's own `_<REGION>` store name by its login and deploy profiles (`F_<R> > F`).
-BENCH_ROOT_FAMILIES = ("BENCH_ROOT_PASSWORD", "BENCH_ROOT_TOTP_SEED", "BENCH_STORE_MASTER_PASSWORD")
+BENCH_ROOT_FAMILIES = ("BENCH_ROOT_PASSWORD", "BENCH_ROOT_TOTP_SEED")
 # The signing and session store names every regional profile binds and bench binds the same way, unaliased (production key, operator 2026-10-29). The licence private key is not among them since PLAN-enterprise-isolation S4: account Workers sign through LICENSE_SIGNER and the deploy-signer profile carries the key.
 BENCH_UNALIASED = (
     "ACCOUNT_ED25519_PUBLIC_KEY",
@@ -95,19 +100,33 @@ BENCH_UNALIASED = (
 )
 # The licence private key stays out of the bench profile in any spelling, aliased or not: the bench account Worker signs through LICENSE_SIGNER (test_gate_region_consistency.py plants it bound and aliased).
 BENCH_FORBIDDEN = ("ACCOUNT_ED25519_PRIVATE_KEY",)
+OPS_HEALTH_INGEST_URL = OPS_HEALTH_ORIGIN + "/v1/ingest"
 # Vars each channel's account toml carries beyond REGION / WEBAUTHN_RP_ID / WEBAUTHN_ORIGIN, with the value where it is fixed.
 CHANNEL_VARS: dict[str, dict[str, str | None]] = {
     # ENVIRONMENT=edge stays on the shared Workers: it picks the CLI's update channel (private/account/src/app.ts:234).
-    SHARED: {"ENVIRONMENT": "edge"},
+    # OPS_HEALTH_INGEST_URL on every account Worker: the cron heartbeat's ingest endpoint (PLAN-cloud-inventory DI10, DI11).
+    # REDIACC_AI is the switch of Rediacc AI: on on every bench, and in production what .ci/config/rediacc-ai.json says, which rediacc_ci.deploy.proxy_configs holds.
+    SHARED: {
+        "ENVIRONMENT": "edge",
+        "OPS_HEALTH_INGEST_URL": OPS_HEALTH_INGEST_URL,
+        "REDIACC_AI": None,
+        "AI_STOPPED_CALLS": None,
+    },
     # Bench-only switches, each documented in wrangler.bench-eu.toml as "never add to a production config".
     BENCH: {
         "ENVIRONMENT": "bench",
         "ALLOWED_EMAIL_DOMAINS": None,
         "TURNSTILE_ENABLED": "false",
         "EMAIL_CAPTURE_D1": "true",
-        # Checkout asks for Terms consent on bench first, where only the sandbox pair bills (PLAN-terms-acceptance X2).
-        "STRIPE_CONSENT_COLLECTION": "1",
+        "REDIACC_AI": "on",
+        "AI_STOPPED_CALLS": "trust",
+        "REDIACC_MCP_APPROVALS": "on",
+        "OPS_HEALTH_INGEST_URL": OPS_HEALTH_INGEST_URL,
     },
+}
+# Vars one target carries beyond its channel's. The home bench is the advisory authoring install that bench runs curate on (PLAN-ai-security-fixes-mobile Design F4); the other benches pull its feed.
+TARGET_VARS: dict[str, dict[str, str | None]] = {
+    "bench-eu": {"ADVISORY_AUTHORING": "true"},
 }
 PROXY_ENVIRONMENT = {SHARED: "edge", BENCH: "bench"}
 # (target, shape field) -> the reason it may differ from the reference. Printed every run, so an exemption stays visible.
@@ -116,11 +135,6 @@ SHAPE_EXCEPTIONS: dict[tuple[str, str], str] = {
         "bench builds its keyless portal into ./bench/dist so a bench build can never ship to "
         "stable (wrangler.bench-eu.toml, 2026-10-28 incident)"
     ),
-}
-# Payload keys only bench pushes, with the reason: the regional Workers run live billing, so they get no sandbox pair.
-BENCH_ONLY_PAYLOAD: dict[str, str] = {
-    "STRIPE_SANDBOX_SECRET_KEY": "bench bills against the Stripe sandbox, never the live account",
-    "STRIPE_SANDBOX_WEBHOOK_SECRET": "bench bills against the Stripe sandbox, never the live account",
 }
 
 
@@ -142,6 +156,10 @@ class Target:
     otlp: str
     # The D1 database's own jurisdiction (creation-only on Cloudflare); None while the database sits under a location hint.
     d1_jurisdiction: str | None = None
+    # The console audit bucket (AUDIT_BUCKET, same jurisdiction as the config bucket), the forensics evidence bucket (a var, since it lives in another Cloudflare account) and the forensics compaction queue.
+    audit_bucket: str = ""
+    forensics_bucket: str = ""
+    forensics_queue: str = ""
     # The region a bench serves (its `[vars] REGION`); empty for a shared target, which serves its own id.
     serves: str = ""
 
@@ -209,6 +227,9 @@ def pattern(
         jurisdiction=jurisdiction,
         otlp=rid,
         d1_jurisdiction=d1_jurisdiction,
+        audit_bucket="audit-%s" % rid,
+        forensics_bucket="forensics-%s" % rid,
+        forensics_queue="forensics-compact-%s" % rid,
     )
 
 
@@ -231,6 +252,9 @@ def bench_expected(rid: str, d1_jurisdiction: str | None) -> dict[str, str]:
         "controlD1": "control-bench-" + rid,
         "r2": "configs-bench" + sfx,
         "backupR2": "backups-bench" + sfx,
+        "auditR2": "audit-bench" + sfx,
+        "forensicsR2": "forensics-bench" + sfx,
+        "forensicsQueue": "forensics-compact-bench" + sfx,
         "queue": "backup-replicate-bench" + sfx,
         "dataset": "telemetry_bench" + ("" if home else "_" + rid),
         "otlp": BENCH,
@@ -257,6 +281,9 @@ def bench_target(row: dict) -> Target:
         d1=str(d1.get("name")),
         config_bucket=str(_named(bench.get("r2"))),
         backup_bucket=str(_named(bench.get("backupR2"))),
+        audit_bucket=str(_named(bench.get("auditR2"))),
+        forensics_bucket=str(_named(bench.get("forensicsR2"))),
+        forensics_queue=str(bench.get("forensicsQueue")),
         domain=str(bench.get("host")),
         jurisdiction=bench.get("r2Jurisdiction"),
         otlp=str(bench.get("otlp")),
@@ -365,7 +392,17 @@ def targets_from(doc: dict) -> tuple[list[Target], list[Finding]]:
         jur = row.get("r2Jurisdiction")
         d1_row = row.get("d1")
         d1_jur = d1_row.get("jurisdiction") if isinstance(d1_row, dict) else None
-        fields = ("workerName", "proxyWorkerName", "d1", "r2", "backupR2", "domain")
+        fields = (
+            "workerName",
+            "proxyWorkerName",
+            "d1",
+            "r2",
+            "backupR2",
+            "auditR2",
+            "forensicsR2",
+            "forensicsQueue",
+            "domain",
+        )
         t = pattern(SHARED, rid, jur, d1_jur)
         want = (
             t.account_worker,
@@ -373,6 +410,9 @@ def targets_from(doc: dict) -> tuple[list[Target], list[Finding]]:
             t.d1,
             t.config_bucket,
             t.backup_bucket,
+            t.audit_bucket,
+            t.forensics_bucket,
+            t.forensics_queue,
             t.domain,
         )
         for field, expect in zip(fields, want, strict=True):
@@ -461,15 +501,6 @@ def account_shape(doc: dict) -> dict[str, object]:
     }
 
 
-def retiring_hosts(t: Target, proxy: bool = False) -> list[str]:
-    """The pre-rename hosts a target's Workers still route beside its own: the home bench's, until PLAN-multi-region-bench M4 (`proxy_configs.RETIRING_BENCH_PROXY_HOSTS` for the proxy, `WK_BENCH_RETIRING_ORIGIN` for the account)."""
-    if t.id != bench_key(LIVE_UNSUFFIXED_REGION):
-        return []
-    if proxy:
-        return list(proxy_configs.RETIRING_BENCH_PROXY_HOSTS.get(LIVE_UNSUFFIXED_REGION, ()))
-    return [BENCH_RETIRING_ORIGIN.removeprefix("https://")]
-
-
 def _routes(doc: dict) -> list[tuple[object, object]]:
     return [
         (r.get("pattern"), r.get("custom_domain"))
@@ -483,6 +514,29 @@ def _destinations(doc: dict) -> tuple[object, object]:
     return obs.get("logs", {}).get("destinations"), obs.get("traces", {}).get("destinations")
 
 
+def forensics_queue_findings(t: Target, doc: dict) -> list[str]:
+    """The forensics compaction queue of one account toml: the FORENSICS_COMPACT_QUEUE producer on `forensics-compact-<r>` and a consumer on the same queue, and the three crons `scheduled` dispatches on (the five-minute detector among them)."""
+    out: list[str] = []
+    queues = doc.get("queues", {})
+    producers = {
+        p.get("binding"): p.get("queue") for p in queues.get("producers", []) if isinstance(p, dict)
+    }
+    if producers.get("FORENSICS_COMPACT_QUEUE") != t.forensics_queue:
+        out.append(
+            "FORENSICS_COMPACT_QUEUE producer queue %r, expected %r"
+            % (producers.get("FORENSICS_COMPACT_QUEUE"), t.forensics_queue)
+        )
+    consumers = [c.get("queue") for c in queues.get("consumers", []) if isinstance(c, dict)]
+    if t.forensics_queue not in consumers:
+        out.append("no queue consumer on %r (consumers %r)" % (t.forensics_queue, consumers))
+    crons = doc.get("triggers", {}).get("crons")
+    if crons != list(CRONS):
+        out.append(
+            "triggers.crons %r, the `scheduled` dispatch handles exactly %r" % (crons, list(CRONS))
+        )
+    return out
+
+
 def check_account(t: Target, doc: dict, ref: dict[str, object]) -> list[Finding]:
     f: list[Finding] = []
 
@@ -491,14 +545,18 @@ def check_account(t: Target, doc: dict, ref: dict[str, object]) -> list[Finding]
 
     if doc.get("name") != t.account_worker:
         bad("name %r, expected %r" % (doc.get("name"), t.account_worker))
-    want_routes = [(t.domain, True)] + [(h, True) for h in retiring_hosts(t)]
+    want_routes = [(t.domain, True)]
     if _routes(doc) != want_routes:
         bad("routes %r, expected the custom domains %r" % (_routes(doc), want_routes))
     db = blocks(doc, "d1_databases").get("DB", {})
     if db.get("database_name") != t.d1:
         bad("DB database_name %r, expected %r" % (db.get("database_name"), t.d1))
     r2 = blocks(doc, "r2_buckets")
-    for binding, want in (("CONFIG_BUCKET", t.config_bucket), ("BACKUP_BUCKET", t.backup_bucket)):
+    for binding, want in (
+        ("CONFIG_BUCKET", t.config_bucket),
+        ("BACKUP_BUCKET", t.backup_bucket),
+        ("AUDIT_BUCKET", t.audit_bucket),
+    ):
         got = r2.get(binding, {})
         if got.get("bucket_name") != want:
             bad("%s bucket_name %r, expected %r" % (binding, got.get("bucket_name"), want))
@@ -510,12 +568,24 @@ def check_account(t: Target, doc: dict, ref: dict[str, object]) -> list[Finding]
     ex = blocks(doc, "services").get("EXECUTOR", {})
     if ex.get("service") != t.proxy_worker:
         bad("EXECUTOR service %r, expected %r" % (ex.get("service"), t.proxy_worker))
+    revoker = blocks(doc, "services").get("AGENT_GRANT_REVOKER", {})
+    if (revoker.get("service"), revoker.get("entrypoint")) != (t.proxy_worker, "GrantRevoker"):
+        bad(
+            "AGENT_GRANT_REVOKER service %r entrypoint %r, expected %r and 'GrantRevoker'"
+            % (revoker.get("service"), revoker.get("entrypoint"), t.proxy_worker)
+        )
+    for msg in forensics_queue_findings(t, doc):
+        bad(msg)
     want_vars: dict[str, str | None] = {
         "REGION": t.serves or t.region,
         "WEBAUTHN_RP_ID": t.domain,
         "WEBAUTHN_ORIGIN": "https://" + t.domain,
         **CHANNEL_VARS[t.channel],
+        **TARGET_VARS.get(t.id, {}),
     }
+    # Bench carries the bucket and region as vars too (PLAN-account-api-health B2): the env schema refuses the connection secrets without the bucket, never the bucket without the secrets, and deploy_bench pushes only the endpoint and keys.
+    want_vars["ACCOUNT_FORENSICS_S3_BUCKET"] = t.forensics_bucket
+    want_vars["ACCOUNT_FORENSICS_S3_REGION"] = "auto"
     got_vars = doc.get("vars", {})
     if sorted(got_vars) != sorted(want_vars):
         bad(
@@ -536,6 +606,9 @@ def check_account(t: Target, doc: dict, ref: dict[str, object]) -> list[Finding]
     return f
 
 
+BENCH_VAR_FORENSICS = frozenset({"ACCOUNT_FORENSICS_S3_BUCKET", "ACCOUNT_FORENSICS_S3_REGION"})
+
+
 def check_proxy(t: Target, doc: dict) -> list[Finding]:
     f: list[Finding] = []
 
@@ -544,7 +617,7 @@ def check_proxy(t: Target, doc: dict) -> list[Finding]:
 
     if doc.get("name") != t.proxy_worker:
         bad("name %r, expected %r" % (doc.get("name"), t.proxy_worker))
-    want_routes = [("proxy." + t.domain, True)] + [(h, True) for h in retiring_hosts(t, proxy=True)]
+    want_routes = [("proxy." + t.domain, True)]
     if _routes(doc) != want_routes:
         bad("routes %r, expected the custom domains %r" % (_routes(doc), want_routes))
     services = blocks(doc, "services")
@@ -588,6 +661,8 @@ def check_bench_object(t: Target, bench: dict, doc: dict) -> list[Finding]:
     queues = doc.get("queues", {})
     producers = [p.get("queue") for p in queues.get("producers", []) if isinstance(p, dict)]
     consumers = [c for c in queues.get("consumers", []) if isinstance(c, dict)]
+    producers = [p for p in producers if p != bench.get("forensicsQueue")]
+    consumers = [c for c in consumers if c.get("queue") != bench.get("forensicsQueue")]
     if producers != [queue]:
         bad("queue producers %r, regions.json bench says [%r]" % (producers, queue))
     if [(c.get("queue"), c.get("dead_letter_queue")) for c in consumers] != [
@@ -643,10 +718,11 @@ def check_d1_ids(targets: list[Target], docs: dict[str, dict]) -> list[Finding]:
 
 
 def pusher_reads() -> frozenset[str]:
-    """The literal names set_account_worker_secrets.read_env reads, from its own source."""
-    return frozenset(
-        re.findall(r'os\.environ\.get\(\s*"([A-Z][A-Z0-9_]*)"', inspect.getsource(pusher.read_env))
+    """The names set_account_worker_secrets.read_env reads: its literals, from its own source, plus the bank names it reads in a loop over `SELLER_BANK_KEYS`."""
+    literal = re.findall(
+        r'os\.environ\.get\(\s*"([A-Z][A-Z0-9_]*)"', inspect.getsource(pusher.read_env)
     )
+    return frozenset([*literal, *pusher.SELLER_BANK_KEYS])
 
 
 def expected_store_names(t: Target, reads: frozenset[str], suffixes: set[str]) -> set[str]:
@@ -744,7 +820,9 @@ def check_profiles(
         for n in sorted(union - s)
     )
     pushed = {k for k, _var, _src in pusher.KEYS}
+    # The forensics bucket and region are bench [vars], so deploy_bench pushes neither; the pusher does push them to the shared regions.
     payload = set(bench_payload)
+    pushed -= BENCH_VAR_FORENSICS
     if len(bench_payload) < len(pushed) // 2:
         raise NoVerdictError(
             "read %d key(s) from deploy_bench.secrets_payload(); the extractor lost the payload"
@@ -764,7 +842,7 @@ def check_profiles(
             "profile",
             "deploy_bench.secrets_payload() pushes %s, which no regional Worker gets" % n,
         )
-        for n in sorted(payload - pushed - BENCH_ONLY_PAYLOAD.keys())
+        for n in sorted(payload - pushed)
     )
     return f
 
@@ -805,10 +883,14 @@ def _check_bench_profile(t: Target, prof: dict, suffixes: set[str]) -> list[Find
     own = {"%s_%s" % (n, t.suffix) for n in BENCH_OWN_FAMILIES} | {
         "%s_%s" % (n, t.serves.upper()) for n in BENCH_ROOT_FAMILIES
     }
+    # A store under this bench's own `_BENCH_<R>` suffix is its own even outside the listed families (the social
+    # sign-in clients, 77d70b1771); it also ends in the production `_<R>` suffix, which alone would read as foreign.
     f.extend(
         Finding(t.id, "profile", "%s binds %s, another target's name" % (t.profile, store))
         for store in stores
-        if store not in own and any(store.endswith("_" + x) for x in foreign)
+        if store not in own
+        and not store.endswith("_" + t.suffix)
+        and any(store.endswith("_" + x) for x in foreign)
     )
     return f
 

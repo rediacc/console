@@ -153,7 +153,9 @@ _STOPWORD_TEXT = (
     # `verb` is the third of the `while`/`total` shape, and the most repo-wide of the three. It sits in exactly ONE description -- backup-storage's "the rdc backup and rdc datastore CLI verbs" -- so `discriminative()` hands it to that agent at full weight, while the word itself is house vocabulary everywhere else: CLAUDE.md says "Use the VERBS, not the file", TRAPS.md and
     # ci-gates.md use it, and worklist_messages.py prints it back at the session every stop. It fired live on 2026-09-08: "the verb that writes the compaction-recovery document therefore had no way to fail", a sentence about a stdin hang in this very file, was pushed back as a backup-storage claim -- `no way to` supplying the impossibility half and `verb` the whole of the domain
     # half.
-    "verb verbs"
+    "verb verbs "
+    # `claude` and `hook` are the `verb` shape again, one repo level up: the effort-tuner description names `.claude/config/effort.json` and "the hook's automatic pass", so `discriminative()` handed it both, while every task in this repo says CLAUDE.md, `.claude/` or "stop hook". The negative control "update CLAUDE.md session defaults and the worklist stop hook docs" scored effort-tuner at 2 on exactly these two (#a43284ad).
+    "claude hook hooks"
 )
 STOPWORDS = frozenset(_STOPWORD_TEXT.split())
 

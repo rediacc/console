@@ -1,3 +1,9 @@
+import {
+  MACHINES_PER_LICENSE,
+  PLAN_FLOATING_LICENCES,
+  PLAN_PRICING,
+} from '@rediacc/shared/subscription/constants';
+
 export type CompanySize = 'smb' | 'mid' | 'enterprise' | 'large';
 
 export interface RoiSliderConfig {
@@ -44,13 +50,15 @@ export interface RoiInputs {
 }
 
 export interface RoiOutputs {
-  annualSavings: number;
+  annualSavings: number | null;
   paybackMonths: number;
   threeYearRoiPct: number;
 
   currentAnnualTco: number;
-  rediaccAnnualTco: number;
-  tcoSavings: number;
+  rediaccAnnualTco: number | null;
+  tcoSavings: number | null;
+  /** True for fleets past the Business licence range: Enterprise has no public price, so Rediacc cost and the figures built on it are withheld. */
+  contactSales: boolean;
 
   devProductivityHours: number;
   devProductivityDollars: number;
@@ -148,6 +156,21 @@ function inferCompanySize(servers: number): CompanySize {
   return 'large';
 }
 
+/**
+ * The yearly Rediacc licence bill for a fleet: one licence for every MACHINES_PER_LICENSE servers, priced at the
+ * cheapest edition whose licence range holds the fleet (Professional 1-5, Business 1-39),
+ * read from PLAN_PRICING so the calculator never carries its own price. Fleets past the
+ * Business range are Enterprise, which is quoted ("Custom" on the pricing page): null.
+ */
+export function rediaccAnnualLicenseUsd(servers: number): number | null {
+  const licences = Math.ceil(servers / MACHINES_PER_LICENSE);
+  let edition: 'PROFESSIONAL' | 'BUSINESS' = 'BUSINESS';
+  if (licences > (PLAN_FLOATING_LICENCES.BUSINESS.max ?? Number.POSITIVE_INFINITY)) return null;
+  if (licences <= (PLAN_FLOATING_LICENCES.PROFESSIONAL.max ?? Number.POSITIVE_INFINITY))
+    edition = 'PROFESSIONAL';
+  return (licences * PLAN_PRICING[edition].annualPriceCents) / 100;
+}
+
 export function computeRoi(inputs: RoiInputs): RoiOutputs {
   const {
     servers,
@@ -176,10 +199,12 @@ export function computeRoi(inputs: RoiInputs): RoiOutputs {
 
   const rediaccAdminCost = adminFte * 0.3 * adminHourlyRate * 2080;
   const rediaccMaintenance = servers * 8 * adminHourlyRate;
-  const rediaccLicense = servers * 100 * 12;
-  const rediaccAnnualTco = rediaccLicense + rediaccAdminCost + rediaccMaintenance;
+  const rediaccLicense = rediaccAnnualLicenseUsd(servers);
+  const contactSales = rediaccLicense === null;
+  const rediaccAnnualTco =
+    rediaccLicense === null ? null : rediaccLicense + rediaccAdminCost + rediaccMaintenance;
 
-  const tcoSavings = currentAnnualTco - rediaccAnnualTco;
+  const tcoSavings = rediaccAnnualTco === null ? null : currentAnnualTco - rediaccAnnualTco;
 
   // --- Dev Productivity (research Section 6.3) ---
   const provisioningSavedHours =
@@ -212,18 +237,24 @@ export function computeRoi(inputs: RoiInputs): RoiOutputs {
 
   // --- Summary ---
   const annualSavings =
-    tcoSavings +
-    devProductivityDollars +
-    drSavings +
-    storageSavings +
-    bandwidthSavings +
-    complianceSavings +
-    insuranceSavings;
-  const investment = rediaccAnnualTco;
+    tcoSavings === null
+      ? null
+      : tcoSavings +
+        devProductivityDollars +
+        drSavings +
+        storageSavings +
+        bandwidthSavings +
+        complianceSavings +
+        insuranceSavings;
+  const investment = rediaccAnnualTco ?? 0;
   const paybackMonths =
-    annualSavings > 0 ? Math.max(1, Math.round((investment / annualSavings) * 12)) : 0;
+    annualSavings !== null && annualSavings > 0
+      ? Math.max(1, Math.round((investment / annualSavings) * 12))
+      : 0;
   const threeYearRoiPct =
-    investment > 0 ? Math.round(((annualSavings * 3 - investment) / investment) * 100) : 0;
+    annualSavings !== null && investment > 0
+      ? Math.round(((annualSavings * 3 - investment) / investment) * 100)
+      : 0;
 
   return {
     annualSavings,
@@ -232,6 +263,7 @@ export function computeRoi(inputs: RoiInputs): RoiOutputs {
     currentAnnualTco,
     rediaccAnnualTco,
     tcoSavings,
+    contactSales,
     devProductivityHours: provisioningSavedHours,
     devProductivityDollars,
     provisioningReduction,
@@ -250,7 +282,8 @@ export function computeRoi(inputs: RoiInputs): RoiOutputs {
 /** Format a number as compact currency: $1.2M, $450K, $3,200 */
 export function formatCurrency(value: number): string {
   const abs = Math.abs(value);
-  const sign = value < 0 ? '-' : '';
+  // The mark keeps the minus in front of the amount in right-to-left text, where it would go behind it.
+  const sign = value < 0 ? '\u200e-' : '';
   if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(1)}M`;
   if (abs >= 10_000) return `${sign}$${Math.round(abs / 1_000)}K`;
   if (abs >= 1_000) return `${sign}$${Number(abs.toFixed(0)).toLocaleString('en-US')}`;

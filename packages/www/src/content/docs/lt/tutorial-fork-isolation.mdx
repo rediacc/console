@@ -1,0 +1,52 @@
+---
+title: "Atšakų izoliacija praktikoje"
+description: "Sukurkite veikiančios PostgreSQL ir pgAdmin programos atšaką ir redaguokite ją greta originalo: akivaizdus įrodymas, kad atšakos nepriklausomos."
+category: "Tutorials"
+tags:
+  - forking
+  - containers
+subcategory: advanced
+order: 9
+language: lt
+sourceHash: "3d9e0c6fc14cf243"
+---
+
+import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
+
+![Pamoka: atšakų izoliacija praktikoje](/assets/tutorials/tutorial-fork-isolation.cast)
+
+# Atšakų izoliacija praktikoje
+
+[Atšakų kūrimo pamokoje](/lt/docs/tutorial-forking) matėte komandas. Šioje pamatysite, ką jos reiškia: veikianti duomenų bazės programa nukopijuojama per kelias sekundes ir laisvai redaguojama naršyklėje, o originalas to net nepastebi.
+
+## Pradinė padėtis
+
+![Veikianti duomenų bazė ir jos dvynys](/img/tutorials/tutorial-fork-isolation/slide-1.svg)
+
+Tikra PostgreSQL su pgAdmin sąsaja, veikianti serveryje. Atšaka yra akimirksniu sukuriamas viso to dvynys: sukūrimo momentu duomenys tie patys, o toliau jie visiškai atskiri.
+
+## 1 žingsnis: veikianti programa
+
+<TutorialStep number={1} />
+
+## 2 žingsnis: sukurkite atšaką
+
+<TutorialStep number={2} />
+
+Vaizdo įraše naršyklėje atveriamos abi pgAdmin. Originalas prašo prisijungti, nes gamybinė aplinka lieka saugoma. Atšaka atsiveria tiesiai darbo aplinkoje: atšakos yra vienkartinės smėliadėžės, todėl prisijungti neprašoma (saugykla tai nusprendžia pati pagal tai, ar ji yra atšaka).
+
+## 3 žingsnis: du pasauliai, vienas serveris
+
+<TutorialStep number={3} />
+
+Atšakoje redaguokite, trinkite, gadinkite ką norite. Originalas veikia toliau. Atšakos sukūrimo momentu lentelės tos pačios, vėliau jos nepriklausomos.
+
+## 4 žingsnis: išmeskite ją
+
+<TutorialStep number={4} />
+
+Sukurti užtrunka sekundes, išmesti taip pat. Todėl „klonuoti gamybinę aplinką nieko nesugadinant“ tampa kasdieniu įpročiu, o ne ypatingu įvykiu.
+
+---
+
+Toliau: [Paslapčių tvarkymas](/lt/docs/tutorial-managing-secrets).

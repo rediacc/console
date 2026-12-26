@@ -48,7 +48,6 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { globSync } from 'glob';
 import {
   WK_BENCH_ORIGIN,
   WK_GH_API_BASE,
@@ -59,6 +58,7 @@ import {
 } from '../../packages/shared/src/config/well-known.generated.js';
 import { emitFinding } from '../ci-runner/findings.js';
 import { githubToken } from '../lib/github-token.js';
+import { trackedGlob } from '../lib/tracked-glob.js';
 import { askUpstream, NotCompared, reportUnreachable } from '../lib/upstream.js';
 
 // Every markdown tree whose external links are load-bearing. Each root is guarded independently below: a root that matches zero files is a moved or renamed path, never a legitimate state, and it fails the run rather than silently shrinking the corpus (root pattern 1 in `.ci/rediacc_ci/tests/gates/test_gate_gate_anti_vacuity.py`).
@@ -124,8 +124,6 @@ const LIVENESS_TIMEOUT_MS = 8_000;
 
 // Sites that aggressively block all automated requests (403 even with browser UA + curl). Verified manually with a real browser. Keep this list minimal.
 const TREE_ALLOWLISTED_DOMAINS = new Set([
-  'www.hhs.gov', // US HHS - blocks all automated requests
-  'www.sec.gov', // US SEC - blocks all automated requests
   'pd.rkn.gov.ru', // Russia Roskomnadzor - unreachable from most locations
   'sdaia.gov.sa', // Saudi SDAIA - connection refused from non-Saudi IPs
   'www.pipc.go.kr', // South Korea PIPC - extremely slow, times out in CI
@@ -143,7 +141,6 @@ const TREE_ALLOWLISTED_DOMAINS = new Set([
   'www.iso.org', // ISO standards - returns 403 to non-browser User-Agent (anti-scraping)
   'www.meity.gov.in', // India MeitY - intermittent fetch failures from CI runners (Azure US-East), reachable from browsers
   'eur-lex.europa.eu', // EU EUR-Lex - returns 403 to CI runners (Cloudflare/anti-scraping), reachable from browsers
-  'www.ftc.gov', // US FTC - returns 503/403 to CI runners (Akamai anti-bot), reachable from browsers
   // GnuPG handbook - `fetch failed` from a GitHub-hosted runner (run for 07c5e1c76, Quality/Content 'External links'), after this checker's own two retries AND its last-chance GET.
   //
   // MEASURED, AND THE MEASUREMENT IS THE POINT: from a non-datacenter IP the same URL answered 200 once and then 000 six times running (three HEAD, three GET, 20s timeouts). Not "live" and not "dead" -- INTERMITTENT, which is why one probe would have justified either verdict. docs/ci-overhaul/ 06-progress.md:3201 records the same host answering 000 from two networks on 2026-07-30,
@@ -164,7 +161,6 @@ const TREE_ALLOWLISTED_DOMAINS = new Set([
   // from a non-datacenter IP -- three HEAD in ~1.8s, three GET in ~0.2s -- with
   // this file's own browser User-Agent. The link is correct and the page is live. It predates this wave (b8e332b73, on main); nothing here changed it. Recheck by removing this line: the liveness audit below already warns when an allowlisted domain starts answering CI again, so the exemption cannot outlive its reason quietly.
   'www.sectigo.com',
-  'www.dataprotection.ie', // Ireland DPC - whole domain unreachable from CI/datacenter IPs (connection fails at site root, not just deep links); the Meta-fine press release resolves from browsers
   // Brazil Planalto (LGPD, Lei 13.709/2018 full text) - ECONNRESET to GitHub-hosted runners, reported by this checker as `fetch failed`. Measured rather than assumed: the SAME request, using this file's own buildHeaders() UA and Accept, returns 200 six times out of six (three HEAD, three GET) from a non-datacenter IP. Without a browser UA the same host times out, and the domain
   // root answers 200 either way. So the deep path is filtered by source IP and by client fingerprint, not dead.
   'www.planalto.gov.br',
@@ -724,9 +720,20 @@ function collectFiles(): { files: string[]; perRoot: Map<string, number> } | nul
   const empty: string[] = [];
 
   for (const root of SCAN_ROOTS) {
-    const found = globSync(`${root}/**/*.md`, {
-      ignore: ['**/node_modules/**', '**/dist/**'],
-    });
+    const base = FIXTURE_ROOT ?? process.cwd();
+    // A cwd that is no git tree holds zero tracked files: the empty-root refusal below then names it, instead of a bare git error.
+    let found: string[] = [];
+    try {
+      found = trackedGlob(`${root}/**/*.md`, {
+        root: base,
+        cwd: base,
+        // The gate test's seam scans a tree it builds, which is not a repository.
+        fixture: FIXTURE_ROOT !== undefined,
+        ignore: ['**/node_modules/**', '**/dist/**'],
+      });
+    } catch {
+      found = [];
+    }
     perRoot.set(root, found.length);
     if (found.length === 0) empty.push(root);
     files.push(...found);

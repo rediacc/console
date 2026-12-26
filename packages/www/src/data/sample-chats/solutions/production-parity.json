@@ -1,0 +1,58 @@
+{
+  "id": "production-parity",
+  "title": "A running copy of app to debug",
+  "family": "cow-clone",
+  "fixture": "repo-fork",
+  "source": "repo fork --up: packages/shared/src/cli-contract/data/contract.json (repo fork, \"Mount and start services after forking\"); overlay repo.fork.json",
+  "intent": {
+    "worry": "I can't reproduce this bug outside production",
+    "result": "A running fork of app next to the original.",
+    "alternates": [
+      "My laptop setup works but production does not",
+      "I need production data to test a fix"
+    ],
+    "alsoWhen": "A test passes locally and fails after deploy"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "text": "This bug only shows up in production. Start a copy of app so I can reproduce it"
+    },
+    {
+      "role": "assistant",
+      "text": "app:debug is running on fra-1 with the same app, data and settings as app. Reproduce the bug there; app itself is not touched.",
+      "runs": [
+        {
+          "toolCallId": "c1",
+          "runId": "run-production-parity-01",
+          "pathKey": "repo fork",
+          "commandLine": "rdc repo fork app@fra-1 --tag debug --up",
+          "ok": true,
+          "summary": "forked app@fra-1 -> app:debug, started (4 containers)"
+        }
+      ],
+      "steps": [
+        {
+          "calls": [
+            {
+              "toolCallId": "c1",
+              "toolName": "repo_fork",
+              "input": {
+                "ref": "app@fra-1",
+                "tag": "debug",
+                "up": true
+              },
+              "outcome": "ok",
+              "exitCode": 0,
+              "handle": "run-production-parity-01",
+              "output": "forked app@fra-1 -> app:debug, started (4 containers)"
+            }
+          ]
+        },
+        {
+          "textChars": 126
+        }
+      ]
+    }
+  ]
+}

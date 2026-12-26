@@ -4,10 +4,10 @@ WHY A SECOND LAYER (the commit-policy plan in agent/plans, section 5.3; operator
 
 WHAT EACH HOOK REFUSES (the rules are `commit_policy`'s, shared with the pre-bash guards):
 
-  commit-msg              a CI skip token; a commit on `main` that is not a well-formed `[hotfix]`; `[hotfix]` off `main`; `[no-review]` on a non-writing path or on a `[hotfix]`; a commit from a lease tree without a valid `Plan-Box:` trailer (`lease_plan_box_refusal` below).
+  commit-msg              an author or committer email under the reserved `.invalid` domain in this checkout's own repositories, a fixture repository excepted (`fixture_ident_refusal` below); a `Co-Authored-By:` trailer; a CI skip token; a commit on `main` that is not a well-formed `[hotfix]`; `[hotfix]` off `main`; `[no-review]` on a non-writing path or on a `[hotfix]`; a commit from a lease tree without a valid `Plan-Box:` trailer (`lease_plan_box_refusal` below).
   reference-transaction   in the `prepared` state, a new `refs/heads/*` (old oid all zeros AND the name not yet resolving: a forced move of an existing branch also arrives with zeros, and is not a creation) that breaks the one-branch rule: outside a submodule, only from `main`, with no other live branch and an `MMDD-N` name; in a submodule, only the console's current branch name. LOCAL FACTS ONLY: no `gh`, so a branch counts as live until its upstream is gone.
-  pre-commit              a commit from a lease tree (`commit_policy.lease_root`) that stages a gitlink or a path under `agent/`; a commit whose staged `.py` blobs fail `ruff check` or `ruff format --check` (`python_lint_pre_commit` below; an absent ruff is a note, never a refusal); a commit that stages a gen-docs provider input and leaves a generated doc region drifted in the COMMITTED tree (the section above `gen_docs_pre_commit` says how it stays fast), and a commit that stages an input of a generated artifact enrolled in `.ci/config/generated-artifacts.json` and leaves that artifact stale in the committed tree (`artifacts.py` beside this file).
-  pre-push                a push sending or naming a pin under `refs/worktrees/`, from every repository; any push from a lease tree; a push to `main` other than the fast-forward fallback (one ref, a real commit, the live branch's pushed tip, the remote `main` its ancestor; box M2 of PLAN-plan-per-pr-loop, operator ruling 2026-10-02) or the GitLab mirror push (below), a delete of `main` included; a push creating a remote branch that is not the current one; a push of the backup paths that no VERIFIED backup receipt covers (box J10 of PLAN-backup-program, `backup_receipt_refusal` below). A line a live release run lists is admitted instead (box W1-D of PLAN-local-release, `_release_admitted` below). A push naming `refs/backup/**` meets the backup-ref rules instead of all of these (Design G of PLAN-local-first-delivery, `backup_push` below): the repository's pinned GitLab project only, nothing else in the push, create or fast-forward, immutable snapshots, and incremental session-link and secret scans.
+  pre-commit              a commit from a lease tree (`commit_policy.lease_root`) that stages a gitlink or a path under `agent/`; a commit, other than the land's own, in a checkout where a live `worktree land` holds the land lock and a cherry-pick is stopped (`land_pick_commit_refusal` below: any commit there clears `CHERRY_PICK_HEAD` and the land's continue fails); a commit whose staged `.py` blobs fail `ruff check` or `ruff format --check` (`python_lint_pre_commit` below; an absent ruff is a note, never a refusal); a commit that stages a gen-docs provider input and leaves a generated doc region drifted in the COMMITTED tree (the section above `gen_docs_pre_commit` says how it stays fast), and a commit that stages an input of a generated artifact enrolled in `.ci/config/generated-artifacts.json` and leaves that artifact stale in the committed tree (`artifacts.py` beside this file); in a lease tree neither generated-file check refuses on staleness, each prints a `landing-owned:` note instead (`_lease_tree`), and so does a running land's own `cherry-pick --continue` in the main checkout (`_land_pick`).
+  pre-push                a push sending or naming a pin under `refs/worktrees/`, from every repository; any push from a lease tree; a push to `main` other than the fast-forward fallback (one ref, a real commit, the live branch's pushed tip, the remote `main` its ancestor; box M2 of PLAN-plan-per-pr-loop, operator ruling 2026-10-02) or the agent hotfix push (`[hotfix]` commits citing a red Console CI or CD run on `main` with a ci:quick receipt for the pushed tree; operator ruling 2026-12-05, `hotfix_push.py` beside this file, which also appends its row to `agent/ledgers/hotfix-pushes.jsonl`) or the GitLab mirror push (below), a delete of `main` included; a push creating a remote branch that is not the current one; a push of the backup paths that no VERIFIED backup receipt covers (box J10 of PLAN-backup-program, `backup_receipt_refusal` below). A line a live release run lists is admitted instead (box W1-D of PLAN-local-release, `_release_admitted` below). A push naming `refs/backup/**` meets the backup-ref rules instead of all of these (Design G of PLAN-local-first-delivery, `backup_push` below): the repository's pinned GitLab project only, nothing else in the push, create or fast-forward, immutable snapshots, and incremental session-link and secret scans.
 
 `post-commit` REFUSES NOTHING. In a lease tree it runs the `pin` verb of `.ci/rediacc_ci/dev/worktree_lease.py`, which moves `refs/worktrees/<id>` forward to HEAD, so a commit outlives its tree until it lands (agent/plans/PLAN-worktree-lease.md, Design 3). Outside a lease, it and `post-rewrite` and `post-merge` start the backup worker detached in a repository with a pinned `gitlab` remote, on a branch other than `main` (box G3 of PLAN-local-first-delivery, `spawn_backup` below). They run under the override too.
 
@@ -22,7 +22,9 @@ LOADED BY FILE, NOT BY PACKAGE. Git runs a hook as a plain executable with no pa
 
 from __future__ import annotations
 
+import contextlib
 import datetime
+import fnmatch
 import hashlib
 import importlib
 import importlib.util
@@ -99,6 +101,8 @@ SESSION_ADVICE = (
     "Generated-with-Claude-Code footer in a commit message. Strip that line."
 )
 SCISSORS = "# ------------------------ >8 ------------------------"
+# NO CO-AUTHORED-BY LINE (CLAUDE.md rule 1, console is PUBLIC): the harness attribution reminder asks for one and the repo rule takes precedence, but no hook refused it (2026-12-13).
+COAUTHOR = re.compile(r"^[ \t]*co-authored-by[ \t]*:", re.IGNORECASE | re.MULTILINE)
 
 
 def session_leak(msg: str) -> str:
@@ -111,7 +115,68 @@ def session_leak(msg: str) -> str:
     return msg[start : end if end >= 0 else len(msg)].strip()[:200]
 
 
+# A FIXTURE IDENTITY NEVER AUTHORS A REAL COMMIT (operator ruling ASKED:2026-12-04T04:45Z, PR-TASK 29d3123a). 79 of the last 400 commits on 1121-1 carried `spike <spike@example.invalid>`: `./run.sh worktree commit` committed through the fixture git helper, which fills that identity whenever the environment names none, over the configured `user.email`, and the land's cherry-pick kept the author. The pre-bash guard `block_unlinked_commit_author` reads the identity of a `git commit` an agent TYPES; this commit ran in a subprocess of `./run.sh`, which no pre-bash guard sees, and nothing at this layer read the identity. So `commit-msg` reads both sides with `git var`, which answers from the `GIT_AUTHOR_*` git exports to its hooks (`--author=` and the environment included; measured on git 2.53) and from the configuration, and refuses an email under `.invalid`, the domain RFC 2606 reserves so that it never names a mailbox.
+# A FIXTURE REPOSITORY IS TOLD BY ITS STORE AND ITS REMOTES, never by an environment switch. The commit is judged only when both hold: its common git directory is this checkout's own (`CONSOLE_ROOT`'s, which the leases and the landing tree share) or sits below it (a submodule's module store, in the main checkout or in a lease), and the repository names a remote that leaves the machine. A throwaway repository hooked to this shim has its own store elsewhere; a throwaway console that carries its own copy of these hooks (`World` in `test_githook_gen_docs.py`) is its own store and has no such remote. Both keep their `t@example.invalid` commits, as they must: dozens of hook tests commit that way. A commit in a repository with no remote cannot be published, which is the only place the identity costs anything.
+# WHAT THIS HOOK CANNOT SEE (measured on git 2.53, 2026-12-04): a clean `git cherry-pick` and every `git rebase` step run neither `pre-commit` nor `commit-msg`. A conflicted pick's `--continue` does run them, with the PICKED commit's author exported; that author was judged where the commit was made, or is history the ruling leaves unrewritten, so under a `CHERRY_PICK_HEAD` only the committer is judged, and a land is never stopped half way over a commit it did not make.
+FIXTURE_DOMAIN = ".invalid"
+IDENT = re.compile(r"<([^<>]*)>[^<>]*$")
+
+
+def _ident_email(which: str) -> str:
+    """The email of `git var <which>`, "" when git resolves no identity (the commit then dies in git itself)."""
+    found = IDENT.search(_git(["var", which]))
+    return found.group(1).strip().lower() if found else ""
+
+
+def _own_store(root: pathlib.Path = CONSOLE_ROOT) -> bool:
+    """True when the repository git runs this hook for is stored in `root`'s common git directory or below it."""
+    store = cp.git(
+        ["rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=str(root), foreign=True
+    )
+    common = _git(["rev-parse", "--path-format=absolute", "--git-common-dir"])
+    if not store or not common:
+        return False
+    store, common = os.path.realpath(store), os.path.realpath(common)
+    return common == store or common.startswith(store + os.sep)
+
+
+def leaves_the_machine(url: str) -> bool:
+    """Whether a remote URL names another host: a scheme other than `file`, or the scp form `[user@]host:path`."""
+    scheme = re.match(r"([A-Za-z][A-Za-z0-9+.-]*)://", url)
+    if scheme:
+        return scheme.group(1).lower() != "file"
+    return ":" in url.split("/", 1)[0]
+
+
+def _publishable() -> bool:
+    """True when the repository git runs this hook for names a remote that leaves the machine."""
+    listed = _git(["config", "--get-regexp", r"^remote\..*\.(push)?url$"])
+    return any(leaves_the_machine(line.partition(" ")[2].strip()) for line in listed.splitlines())
+
+
+def fixture_ident_refusal(root: pathlib.Path = CONSOLE_ROOT) -> int:
+    sides = [("committer", _ident_email("GIT_COMMITTER_IDENT"))]
+    git_dir = _git(["rev-parse", "--absolute-git-dir"])
+    if not (git_dir and os.path.exists(os.path.join(git_dir, "CHERRY_PICK_HEAD"))):
+        sides.insert(0, ("author", _ident_email("GIT_AUTHOR_IDENT")))
+    bad = [(side, email) for side, email in sides if email.endswith(FIXTURE_DOMAIN)]
+    if not bad or not _publishable() or not _own_store(root):
+        return 0
+    return _refuse(
+        "this commit's %s, a test fixture's identity and not a person's.\n"
+        "`.invalid` never names a mailbox, so GitHub links such a commit to no account. Something set\n"
+        "GIT_AUTHOR_EMAIL / GIT_COMMITTER_EMAIL, `--author=` or `-c user.email=` over the configured\n"
+        "identity (`git config user.email`). Commit again without it; in a lease cut before the fix,\n"
+        "`./run.sh worktree refresh <id>` or a typed `git commit -F <msg> -- <paths>` does that."
+        % " and ".join("%s is <%s>" % pair for pair in bad)
+    )
+
+
 def commit_msg(argv: list[str]) -> int:
+    with _step("ident"):
+        code = fixture_ident_refusal()
+    if code != 0:
+        return code
     if not argv:
         return 0
     try:
@@ -124,6 +189,11 @@ def commit_msg(argv: list[str]) -> int:
     leaked = session_leak(msg)
     if leaked:
         return _refuse("the message carries `%s`.\n%s" % (leaked, SESSION_ADVICE))
+    if COAUTHOR.search(msg):
+        return _refuse(
+            "the message carries a `Co-Authored-By:` trailer. CLAUDE.md rule 1 forbids it in this\n"
+            "public repository, whatever the harness attribution reminder says. Strip that line."
+        )
     cfg = cp.load_config(CONSOLE_ROOT)
     found = cp.skip_tokens(msg, cfg)
     if found:
@@ -156,9 +226,14 @@ def commit_msg(argv: list[str]) -> int:
                 % (", ".join(offenders[:8]) or "(no staged path)")
             )
     return (
-        lease_pr_task_refusal(msg, repo)
+        lease_trailer_block_refusal(msg, repo)
+        or lease_pr_task_refusal(msg, repo)
+        or main_checkout_pr_task_refusal(msg, repo, branch)
         or lease_plan_box_refusal(msg, repo)
-        or pr_freeze_refusal(msg, repo, branch, paths)
+        or lease_owns_reported_refusal(msg, repo)
+        or lease_message_paths_refusal(msg, repo, paths)
+        or release_note_refusal(msg, repo, paths)
+        or _timed("pr_freeze", pr_freeze_refusal, msg, repo, branch, paths)
     )
 
 
@@ -222,6 +297,53 @@ def _main_branch(main: str) -> str:
     return done.stdout.strip() if done.returncode == 0 else ""
 
 
+TRAILER_PARSE_TIMEOUT_S = 30
+#: The trailer keys `land` reads (`worktree_lease._problems`, `release_notes.refusal`, the Owns-Reported check); each must sit in the message's trailer block.
+LEASE_TRAILER_KEYS = ("PR-TASK:", "Plan-Box:", "Release-Note:", "Owns-Reported:")
+
+
+def lease_trailer_block_refusal(msg: str, repo: str) -> int:
+    """A required key that appears in the message but not in the trailer block git parses (#7ec337c4). Three lease commits put `PR-TASK:` and `Plan-Box:` straight after the last body line; git parses no trailers from that shape, `land` refused them, and the regexes of the other lease checks had admitted them. The parse is `git interpret-trailers --parse`, the reader `land` runs, so the two cannot disagree."""
+    lease = cp.lease_root(repo) if repo else ""
+    if not lease:
+        return 0
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith("GIT_") or k.startswith("GIT_CONFIG")
+    }
+    try:
+        done = subprocess.run(
+            ["git", "-C", lease, "interpret-trailers", "--parse"],
+            input=msg,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=TRAILER_PARSE_TIMEOUT_S,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return _refuse("UNCHECKED: the commit trailers could not be parsed (%s)." % exc)
+    if done.returncode != 0:
+        return _refuse(
+            "the commit trailers cannot be parsed: %s"
+            % (done.stderr.strip() or "git interpret-trailers rc %d" % done.returncode)
+        )
+    parsed = done.stdout.splitlines()
+    stray = [
+        key
+        for key in LEASE_TRAILER_KEYS
+        if any(line.startswith(key) for line in msg.splitlines())
+        and not any(line.startswith(key) for line in parsed)
+    ]
+    if not stray:
+        return 0
+    return _refuse(
+        "this commit from the lease tree %s has %s outside the trailer block: git parses a trailer only when it follows a BLANK LINE after the last body line, so the line before the first trailer must be empty (`land` would refuse it as carrying no trailer).\n"
+        % (lease, ", ".join("`%s`" % k for k in stray))
+    )
+
+
 def lease_pr_task_refusal(msg: str, repo: str) -> int:
     lease = cp.lease_root(repo) if repo else ""
     if not lease:
@@ -243,6 +365,29 @@ def lease_pr_task_refusal(msg: str, repo: str) -> int:
             % (lease, guard.NO_EPIC % found, menu)
         )
     return 0
+
+
+def main_checkout_pr_task_refusal(msg: str, repo: str, branch: str) -> int:
+    """An undeclared `PR-TASK:` id on a branch of a checkout that declares epics, refused with the lease arm's own text (worklist #dca1e56b). Three commits on 1121-1 carried `PR-TASK: 7aa9c2ed`, a worklist item id: the pre-bash guard never saw them, since a review commit and a land step commit from a subprocess, and this hook judged the id only in a lease. A missing trailer stays the pre-bash guard's business here, and `main` stays with `hotfix_ok`. A repository with no epic set (a submodule, a throwaway fixture) is not judged, as in the lease arm."""
+    if not repo or not branch or branch == "main" or cp.lease_root(repo):
+        return 0
+    root = pathlib.Path(repo)
+    if not (
+        (root / "agent" / "worklist" / "epics.jsonl").is_file()
+        or (root / "agent" / "pr" / ("%s.md" % branch.replace("/", "-"))).is_file()
+    ):
+        return 0  # no epic set to judge against, and a fixture world copying only the hooks has no guard package to load
+    guard = _untagged_guard()
+    found = guard.trailer_id(msg)
+    if not found:
+        return 0
+    known, shown, snap, branch_key = guard.declared_epics(repo, branch)
+    if not known or guard.epic_named(found, known):
+        return 0
+    menu = "\n".join(guard.epic_menu(shown, snap, branch_key, branch))
+    return _refuse(
+        "this commit in %s names no declared epic.\n%s%s\n" % (repo, guard.NO_EPIC % found, menu)
+    )
 
 
 # A LEASE COMMIT NAMES THE PLAN BOX IT SERVES (agent/plans/PLAN-tick-tracking.md, box T3). `land` refuses a lease commit without a valid `Plan-Box:` trailer (T2); this hook refuses the same message at commit time, so the writer fixes it in its own lease before the lead reads it. The grammar is read in process from `wl_planbox.py`, loaded by file. The tree checks (the plan exists, the box is open, the clause is defined) import the worklist's plan modules, so they run as `<this hook's interpreter, sys.executable> wl_planbox.py check --root <main checkout>`, a process whose own directory resolves those imports with no `sys.path` entry here. Only in a lease tree; the main checkout pays one `lease_root` call, which starts no subprocess outside the holder path.
@@ -285,6 +430,143 @@ def lease_plan_box_refusal(msg: str, repo: str) -> int:
     return _refuse(
         "UNCHECKED: the Plan-Box check exited %d: %s"
         % (done.returncode, done.stderr.strip()[-400:])
+    )
+
+
+# A WRITER BRIEFED `Owns: tbd` NAMES ITS FILES ON EACH COMMIT (rail 6, operator rulings ASKED:2026-12-04T18:10Z). The spawn guard `block_writer_brief` admits a writer briefed `Owns: tbd -- <area>` with no file list; this hook refuses a commit from its lease whose message has no `Owns-Reported:` line. Finding the lease's writer and reading its first prompt is `rediacc_ci.dev.lease_snapshot owns-check`'s job, run as a process with `.ci` of this checkout on `PYTHONPATH` (this module adds no `sys.path` entry) and without the `GIT_*` exports git hands a hook, which would point its `rev-parse` at a submodule store. Exit 0 admits and 1 is the refusal it prints; an uncaught exception also exits 1, so a crash REFUSES too, labelled UNCHECKED with its traceback tail (fail closed: the writer adds the `Owns-Reported:` line or the lead repairs the reader). Any other exit, or a process that does not start, is a stderr note and ADMITS: a new reader must not stop every lease commit, and the lead's spot-check of the report stays the backstop. A message already carrying the line starts no process.
+OWNS_CHECK_MODULE = "rediacc_ci.dev.lease_snapshot"
+OWNS_CHECK_TIMEOUT_S = 60
+OWNS_REPORTED_RE = re.compile(r"(?m)^Owns-Reported:[ \t]*\S")
+
+
+def lease_owns_reported_refusal(msg: str, repo: str) -> int:
+    lease = cp.lease_root(repo) if repo else ""
+    if not lease or OWNS_REPORTED_RE.search(msg):
+        return 0
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env["PYTHONPATH"] = str(CONSOLE_ROOT / ".ci")
+    try:
+        done = subprocess.run(
+            [sys.executable, "-m", OWNS_CHECK_MODULE, "owns-check", lease],
+            input=msg,
+            capture_output=True,
+            text=True,
+            timeout=OWNS_CHECK_TIMEOUT_S,
+            check=False,
+            env=env,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        sys.stderr.write("commit-policy: note: the Owns-Reported check did not run (%s).\n" % exc)
+        return 0
+    if done.returncode == 1:
+        said = done.stderr.strip()
+        if "Traceback (most recent call last)" in said:
+            said = "UNCHECKED: the Owns-Reported check crashed: %s" % said[-400:]
+        return _refuse(said)
+    if done.returncode != 0:
+        sys.stderr.write(
+            "commit-policy: note: the Owns-Reported check exited %d: %s\n"
+            % (done.returncode, done.stderr.strip()[-300:])
+        )
+    return 0
+
+
+# A LEASE COMMIT'S MESSAGE DESCRIBES ITS OWN DIFF (PR-TASK 29d3123a, operator ruling ASKED:2026-12-05). Every lease of one session shares one temp dir (`worktree_lease.lease_tmpdir` keys it on the first 8 characters of the id), and 9226677582 landed with another writer's message file because nothing tied a message to the paths it was committed with. In a lease tree the message's `Owns-Reported:` globs must match at least one staged path; a message with no
+# usable `Owns-Reported:` glob must name the basename or the parent directory of at least one staged path somewhere in its text. A submodule lease's staged paths are submodule-relative, so each is also tried with the submodule's superproject path in front (`private/account/src/x.ts`), the form a console-relative glob names. The globs are normalised and compiled by `wl_planconc` (`normalize_owns`, `glob_regex`), the reader of a plan's `Owns:`; a module that cannot load REFUSES as UNCHECKED. A commit with no staged path has no diff to describe and is not judged.
+OWNS_REPORTED_VALUE_RE = re.compile(r"(?m)^Owns-Reported:[ \t]*(.*)$")
+
+
+def _planconc():
+    """`wl_planconc`, imported with `.claude/hooks/stop` on sys.path for the import only."""
+    stop = str(sp.STOP_DIR)
+    inserted = sp.on_sys_path(stop)
+    try:
+        return importlib.import_module("wl_planconc")
+    finally:
+        if inserted and stop in sys.path:
+            sys.path.remove(stop)
+
+
+def _named_in(text: str, token: str) -> bool:
+    """`token` appears in `text` with no path-name character glued to either side."""
+    return bool(re.search(r"(?<![\w.-])%s(?![\w-])" % re.escape(token), text))
+
+
+def lease_message_paths_refusal(msg: str, repo: str, paths: list[str]) -> int:
+    lease = cp.lease_root(repo) if repo else ""
+    if not lease or not paths:
+        return 0
+    prefix = _release_repo(repo)
+    candidates = {p: [p] if prefix == "console" else [p, "%s/%s" % (prefix, p)] for p in paths}
+    raw = [
+        g for value in OWNS_REPORTED_VALUE_RE.findall(msg) for g in re.split(r"[,\s]+", value) if g
+    ]
+    try:
+        pc = _planconc()
+        globs, _problems = pc.normalize_owns(raw)
+        patterns = [pc.glob_regex(g) for g in globs]
+    except (OSError, ImportError, SyntaxError, ValueError, re.error) as exc:
+        return _refuse(
+            "UNCHECKED: the message-to-diff check could not load wl_planconc (%s)." % exc
+        )
+    shown = ", ".join(paths[:8]) + (" (+%d more)" % (len(paths) - 8) if len(paths) > 8 else "")
+    if patterns:
+        if any(pat.match(c) for cs in candidates.values() for c in cs for pat in patterns):
+            return 0
+        return _refuse(
+            "this lease commit's message does not describe its diff: an `Owns-Reported:` line naming its paths admits it.\n"
+            "No `Owns-Reported:` glob (%s) matches a staged path (%s). A message file written\n"
+            "for another lease reads this way (9226677582). Pass the message with `--msg -` or from\n"
+            "`$(git rev-parse --git-dir)/lease-msg/<name>`, and name this commit's own paths."
+            % (", ".join(globs), shown)
+        )
+    for cs in candidates.values():
+        for c in cs:
+            parent = posixpath.dirname(c)
+            tokens = [posixpath.basename(c)] + (
+                [parent, posixpath.basename(parent)] if parent else []
+            )
+            if any(_named_in(msg, t) for t in tokens):
+                return 0
+    return _refuse(
+        "this lease commit's message does not describe its diff: an `Owns-Reported:` line naming its paths admits it.\n"
+        "The message has no `Owns-Reported:` glob,\n"
+        "and no staged path's file name or parent directory appears in it (%s). A message file\n"
+        "written for another lease reads this way (9226677582). Add\n"
+        "`Owns-Reported: <globs of this commit's paths>` to the message." % shown
+    )
+
+
+# A CUSTOMER-FACING COMMIT CARRIES ITS RELEASE NOTE (agent/plans/PLAN-release-notes.md, box RN2). `feat`, `fix` and `perf` commits on a customer path need `Release-Note: <customer text>` or `Release-Note: none -- <reason>`; the grammar, the requirement rule and the internal path lists are `release_notes.py`, loaded by file (it imports only the standard library at load) so this hook, the land check and the CI gate agree. The repo the commit lands in is `console`, or the submodule path (`private/account`, `private/renet`) read from its superproject; the staged paths are relative to that repo's root.
+RELEASE_NOTES_PATH = CONSOLE_ROOT / ".ci" / "rediacc_ci" / "release" / "release_notes.py"
+
+
+def _release_repo(repo: str) -> str:
+    """`console` for a console checkout, the superproject-relative path for a submodule."""
+    sup = cp.git(["rev-parse", "--show-superproject-working-tree"], cwd=repo, foreign=True)
+    if not sup:
+        return "console"
+    rel = os.path.relpath(os.path.realpath(repo), os.path.realpath(sup))
+    return rel.replace(os.sep, "/")
+
+
+def release_note_refusal(msg: str, repo: str, paths: list[str]) -> int:
+    if not repo:
+        # No work tree means no staged paths to judge: that is an unreadable repo, not a commit that needs no note (review cba6b222.1). git runs commit-msg inside a work tree, so an empty answer is a failed probe.
+        return _refuse(
+            "UNCHECKED: the Release-Note trailer could not be checked (no work tree found)."
+        )
+    rn = _load("githook_release_notes", RELEASE_NOTES_PATH)
+    try:
+        why = rn.refusal(msg, paths, _release_repo(repo))
+    except rn.ReleaseNotesError as exc:
+        return _refuse("UNCHECKED: the Release-Note trailer could not be checked (%s)." % exc)
+    if not why:
+        return 0
+    return _refuse(
+        "this commit %s.\n"
+        "Grammar: `Release-Note: <one line of customer text, at most 200 characters>` or\n"
+        "`Release-Note: none -- <reason of at least 12 characters>`, in the trailer block." % why
     )
 
 
@@ -351,13 +633,29 @@ def reference_transaction(argv: list[str], stdin: str) -> int:
                 "creating branch `%s` while `%s` is live. One live branch per tree: continue\n"
                 "on it (`git switch %s`)." % (name, others[0], others[0])
             )
+        # The development branch is cut STACKED on the landing branch (operator ruling ASKED:2026-11-20T18:46Z), so with a record binding the other tree a creation at that branch's tip is the sanctioned cut, from a detached HEAD or not.
+        if bound is not None and _stacked_on(stdin, name, bound["branch"]):
+            continue
         current = cp.current_branch(repo)
         if current != "main":
             return _refuse(
-                "creating branch `%s` from `%s`. A new branch is cut from `main`."
+                "creating branch `%s` from `%s`. A new branch is cut from `main`, or stacked on\n"
+                "the landing branch's tip once a landing record binds it."
                 % (name, current or "(detached)")
             )
     return 0
+
+
+def _stacked_on(stdin: str, name: str, landing_branch: str) -> bool:
+    """True when the transaction creates `name` at the current tip of `refs/heads/<landing_branch>`."""
+    tip = cp.git(["rev-parse", "--verify", "--quiet", "refs/heads/%s" % landing_branch])
+    if not tip:
+        return False
+    for line in stdin.split("\n"):
+        fields = line.split()
+        if len(fields) == 3 and fields[2] == "refs/heads/%s" % name:
+            return fields[1] == tip.strip()
+    return False
 
 
 # --------------------------------------------------------------------------- pre-push ---------------------------------------------------------------------------
@@ -380,9 +678,38 @@ def _main_push_refusal(
     return cp.ff_fallback_refusal(repo, remote, current, local_oid, remote_oid)
 
 
-# THE GITLAB MIRROR PUSH (operator ruling 2026-10-03, worklist #1cad85a1: "Allow the agent to push it"). Step 6b of .claude/commands/pr-merge.md copies GitHub's `main` to the self-hosted mirror after each merge with `git push gitlab refs/heads/main:refs/heads/main --follow-tags`. It moves no history GitHub does not already hold, so it is admitted here and in `block_push_to_protected_branch`, which loads these helpers from this file rather than keeping a second copy.
+# THE AGENT HOTFIX PUSH (operator ruling ASKED 2026-12-05, worklist #c5ade565 (b)). Local `main` pushed to `origin`'s `main` as a fast-forward of `[hotfix]` commits, each citing a red Console CI or CD run on `main`, with a ci:quick receipt for the pushed tree: `hotfix_push.py` beside this file is the one predicate, which `block_push_to_protected_branch` calls too. This hook is the one writer of its ledger row, since it runs after every pre-bash guard. The predicate reads `.ci` (the well-known registry, ci-trace), so it is loaded only here, on a push to `main` the fallback refused, and a load that fails is an UNCHECKED refusal, never a hook that breaks in a tree with no `.ci`.
+LEDGER_HOTFIX = "agent/ledgers/hotfix-pushes.jsonl"
+
+
+def hotfix_module():
+    """`hotfix_push.py` beside this file, loaded on first use."""
+    return _load("githook_hotfix_push", HERE / "hotfix_push.py")
+
+
+def _hotfix_push_refusal(
+    repo: str, remote: str, lines: list[list[str]], line: list[str]
+) -> tuple[str, dict]:
+    """("", the ledger row's facts) when this update of `main` is the agent hotfix push, else (why not, {}). The row is written by `pre_push` once every other check of the push has passed."""
+    local_ref, local_oid, _remote_ref, remote_oid = line
+    if remote != "origin":
+        return "the remote is `%s`, not origin" % remote, {}
+    if len(lines) != 1:
+        return "this pushes %d refs; a hotfix push is local `main` alone" % len(lines), {}
+    if local_ref != "refs/heads/main":
+        return "the source is `%s`, not local `main`" % local_ref, {}
+    if cp.ZERO_OID in (local_oid, remote_oid):
+        return "a hotfix push neither deletes nor creates `main`", {}
+    try:
+        hp = hotfix_module()
+    except (ImportError, OSError, SystemExit, AttributeError) as exc:
+        return "UNCHECKED: the hotfix predicate could not be loaded (%s)" % str(exc)[:160], {}
+    return hp.hotfix_refusal(repo, remote_oid, local_oid)
+
+
+# THE GITLAB MIRROR PUSH (operator ruling 2026-10-03, worklist #1cad85a1: "Allow the agent to push it"). Step 6b of .claude/commands/r-land.md copies GitHub's `main` to the self-hosted mirror after each merge with `git push gitlab refs/heads/main:refs/heads/main --follow-tags`. It moves no history GitHub does not already hold, so it is admitted here and in `block_push_to_protected_branch`, which loads these helpers from this file rather than keeping a second copy.
 #
-# THE URL IS PINNED HERE, not read from .ci/config/well-known.env: this file runs as a git hook in trees that may carry no `.ci`, so it reads nothing outside `.claude`, and the guard and the harnesses take the host from `MIRROR_HOST` below rather than typing it. The remote itself lives only in local `.git/config` (pr-merge.md says so), so the one thing that can say "this remote is the console mirror" is a literal both layers compare against. Only the https spelling is admitted; an `insteadOf` rewrite that sends the push elsewhere fails the comparison, because git hands this hook the rewritten location.
+# THE URL IS PINNED HERE, not read from .ci/config/well-known.env: this file runs as a git hook in trees that may carry no `.ci`, so it reads nothing outside `.claude`, and the guard and the harnesses take the host from `MIRROR_HOST` below rather than typing it. The remote itself lives only in local `.git/config` (r-land.md says so), so the one thing that can say "this remote is the console mirror" is a literal both layers compare against. Only the https spelling is admitted; an `insteadOf` rewrite that sends the push elsewhere fails the comparison, because git hands this hook the rewritten location.
 MIRROR_REMOTE = "gitlab"
 MIRROR_HOST = "gitlab.rediacc.io"
 MIRROR_PATH = "/rediacc-org/github/console.git"
@@ -493,6 +820,7 @@ BACKUP_PATHS = {
     "private/renet": "/rediacc-org/github/renet.git",
     "private/account": "/rediacc-org/github/account.git",
     "private/elite": "/rediacc-org/github/elite.git",
+    "private/ai-lab": "/rediacc-org/github/ai-lab.git",
 }
 BACKUP_RETENTION_DAYS = {"daily": 90, "pre-rewrite": 30}
 _BACKUP_SNAPSHOT_RE = re.compile(r"^(?:(daily)-(\d{4}-\d{2}-\d{2})|(pre-rewrite)-(\d{8}T\d{4}Z))$")
@@ -526,6 +854,116 @@ def backup_url_refusal(repo: str, url: str) -> str:
 def is_backup_push(lines: list[list[str]]) -> bool:
     """Whether any pushed line updates a ref under `refs/backup/`."""
     return any(line[2].startswith(BACKUP_SPACE) for line in lines)
+
+
+# THE GITLAB BRANCH BACKUP (operator ruling ASKED:2026-12-16T09:07Z). `rediacc_ci.dev.gitlab_backup` pushes the development, landing and main branches under fixed names and real names, unlanded lease work under `wip/<lease>`, and a dated `snapshot/<name>/<stamp>` before any rewrite; a broken branch is never a reason to refuse it, while the secret and session-link scans still are, and `main` only fast-forwards and is never deleted.
+GITLAB_BRANCH_FIXED = ("development", "landing")
+GITLAB_BRANCH_SPACE = "refs/heads/"
+GITLAB_SNAPSHOT = "snapshot/"
+GITLAB_WIP = "wip/"
+GITLAB_SNAPSHOT_DAYS = 30
+_GITLAB_REAL_RE = re.compile(r"^\d{4}-\d+$")
+_GITLAB_STAMP_RE = re.compile(r"/(\d{8}T\d{4}Z)$")
+
+
+def gitlab_branch_name(ref: str) -> str:
+    """The branch name below `refs/heads/` when `ref` is one the GitLab branch backup writes, else ""."""
+    if not ref.startswith(GITLAB_BRANCH_SPACE):
+        return ""
+    name = ref[len(GITLAB_BRANCH_SPACE) :]
+    if name in (*GITLAB_BRANCH_FIXED, "main") or _GITLAB_REAL_RE.match(name):
+        return name
+    rest = name[len(GITLAB_WIP) :]
+    if name.startswith(GITLAB_WIP) and rest and "/" not in rest:
+        return name
+    if name.startswith(GITLAB_SNAPSHOT) and _GITLAB_STAMP_RE.search(name):
+        return name
+    return ""
+
+
+def is_gitlab_branch_push(remote: str, lines: list[list[str]]) -> bool:
+    """Whether this push to the `gitlab` remote names only refs the GitLab branch backup writes. The classic mirror shape, local `refs/heads/main` onto `refs/heads/main`, stays with the mirror rules (`_mirror_push_refusal`): the branch backup pushes `main` from `refs/remotes/origin/main`, never from the local branch."""
+    if lines and all(line[0] == line[2] == "refs/heads/main" for line in lines):
+        return False
+    return (
+        remote == MIRROR_REMOTE
+        and bool(lines)
+        and all(gitlab_branch_name(line[2]) for line in lines)
+    )
+
+
+def _snapshot_stamp(name: str) -> datetime.datetime:
+    found = _GITLAB_STAMP_RE.search(name)
+    if found is None:
+        raise ValueError("no snapshot stamp in %r" % name)
+    return datetime.datetime.strptime(found.group(1), "%Y%m%dT%H%MZ").replace(tzinfo=datetime.UTC)
+
+
+def gitlab_branch_refusal(repo: str, url: str, lines: list[list[str]]) -> str:
+    """ "" when this push is an admitted GitLab branch-backup update, else why not."""
+    why = backup_url_refusal(repo, url)
+    if why:
+        return why
+    created = [
+        (gitlab_branch_name(line[2]), line[1])
+        for line in lines
+        if gitlab_branch_name(line[2]).startswith(GITLAB_SNAPSHOT) and line[3] == cp.ZERO_OID
+    ]
+    now = _utcnow()
+    for _local_ref, new, remote_ref, old in lines:
+        name = gitlab_branch_name(remote_ref)
+        if name.startswith(GITLAB_SNAPSHOT):
+            if new == cp.ZERO_OID:
+                if now - _snapshot_stamp(name) <= datetime.timedelta(days=GITLAB_SNAPSHOT_DAYS):
+                    return "`%s` is inside its %d-day retention" % (
+                        remote_ref,
+                        GITLAB_SNAPSHOT_DAYS,
+                    )
+            elif old != cp.ZERO_OID:
+                return (
+                    "`%s` already exists; a snapshot is created once and never moved" % remote_ref
+                )
+            continue
+        if old == cp.ZERO_OID:
+            continue
+        kept = any(s.startswith(GITLAB_SNAPSHOT + name + "/") and sha == old for s, sha in created)
+        if new == cp.ZERO_OID:
+            if name.startswith(GITLAB_WIP) and kept:
+                continue
+            return (
+                "`%s` is deleted only as a `wip/` ref whose old tip the same push keeps as a snapshot"
+                % remote_ref
+            )
+        if cp.git(["merge-base", "--is-ancestor", old, new], cwd=repo) is not None:
+            continue
+        if name == "main":
+            return "`main` on GitLab only fast-forwards; `%s` is no fast-forward of `%s`" % (
+                new[:12],
+                old[:12],
+            )
+        if not kept:
+            return (
+                "`%s` moves from `%s` to `%s` with no fast-forward, and the same push creates no `refs/heads/%s%s/<stamp>` at the old tip"
+                % (
+                    remote_ref,
+                    old[:12],
+                    new[:12],
+                    GITLAB_SNAPSHOT,
+                    name,
+                )
+            )
+    return ""
+
+
+def gitlab_branch_push(repo: str, url: str, lines: list[list[str]]) -> int:
+    """The pre-push verdict of a GitLab branch-backup push: the ref rules above, then the same scans as a backup-ref push."""
+    reason = gitlab_branch_refusal(repo, url, lines)
+    if reason:
+        return _refuse(
+            "this GitLab branch-backup push is not admitted (%s).\n"
+            "`python3 -m rediacc_ci.dev.gitlab_backup --run` pushes these refs." % reason
+        )
+    return _scan_refusal(repo, lines, "GitLab branch-backup")
 
 
 def backup_snapshot(leaf: str) -> tuple[str, datetime.datetime] | None:
@@ -652,6 +1090,98 @@ def pem_body(text: str) -> tuple[int, bool]:
     return count, stopped
 
 
+# A KNOWN SYNTHETIC FIXTURE IS NOT A KEY (PR-TASK 29d3123a, measured 2026-12-05). `73a2b777b5` and `93a6433f23` on 1121-1 added the boot-matrix SES fixture, an AWS-key-id-shaped literal no AWS account issued, and the scan refused every backup sync of 1121-1 from 2026-12-02 on (1807 FAILED lines in `<git-dir>/rediacc-backup/log`). The range cannot be rewritten, so each entry here admits ONE exact literal, named by its sha256 so this file carries no key shape, in the exact paths listed and nowhere else: any other value of the same shape, the same literal in any other path, and a real shape beside it on the same line are all still refused (`test_githook_backup_ref.py`). An admitted hit is printed on every scan that meets it, never passed in silence. The fixture files at HEAD carry a value off the key shape (the test `test_the_admitted_fixture_is_gone_from_the_tree` holds them to it), so an entry only covers history and never grows.
+BACKUP_SECRET_FIXTURES: tuple[dict, ...] = (
+    {
+        "paths": (
+            "workers/account/src/__tests__/boot-matrix.test.ts",
+            "workers/account/src/__tests__/boot-matrix-enterprise.test.ts",
+        ),
+        "sha256": "69bf92cd58a35a600f9df83a836fd509a85b31428dc603319c350165acc5aac3",
+        "reason": (
+            "BLOCKER: the AWS_SES_ACCESS_KEY_ID value `AKIABOOTMATRIX` plus six zeros that commits 73a2b777b5 and 93a6433f23"
+            " added to the account boot-matrix tests is a synthetic fixture no AWS account issued, and 1121-1 may not be"
+            " rewritten to drop it; retire this entry once both commits' content is on a remote (`--not --remotes` then skips it)"
+        ),
+    },
+    {
+        "paths": ("packages/cli/src/services/redact/__tests__/corpus.ts",),
+        "sha256": "72f7504f07ac52a99f2c19e4aecf5b7893868d52b054b15cf7f68540731a8a2b",
+        "reason": (
+            "BLOCKER: the Stripe secret-key shape value in the redactor test corpus that commit 31458907d5 added is invented"
+            " (the file header states every value is synthetic, so no real secret lives in this public tree), and 1121-1"
+            " may not be rewritten to drop it; retire this entry once that commit's content is on a remote"
+        ),
+    },
+    {
+        "paths": ("packages/cli/src/services/redact/__tests__/corpus.ts",),
+        "sha256": "1a5d44a2dca19669d72edf4c4f1c27c4c1ca4b4408fbb17f6ce4ad452d78ddb3",
+        "reason": (
+            "BLOCKER: the AWS access-key-id shape (the documented EXAMPLE form) value in the redactor test corpus that commit 31458907d5 added is invented"
+            " (the file header states every value is synthetic, so no real secret lives in this public tree), and 1121-1"
+            " may not be rewritten to drop it; retire this entry once that commit's content is on a remote"
+        ),
+    },
+    {
+        "paths": ("packages/cli/src/services/redact/__tests__/corpus.ts",),
+        "sha256": "620e24b631970fdc64de36b73f4ce2206a2e3fe2d040e02f2d0d7d88fdc198b8",
+        "reason": (
+            "BLOCKER: the GitHub token shape value in the redactor test corpus that commit 31458907d5 added is invented"
+            " (the file header states every value is synthetic, so no real secret lives in this public tree), and 1121-1"
+            " may not be rewritten to drop it; retire this entry once that commit's content is on a remote"
+        ),
+    },
+    {
+        "paths": ("packages/cli/src/services/redact/__tests__/corpus.ts",),
+        "sha256": "cc6589719cb48effb43e7b4b43e06cac0333e3bb108f722723df664e7eb94179",
+        "reason": (
+            "BLOCKER: the Slack bot-token shape value in the redactor test corpus that commit 31458907d5 added is invented"
+            " (the file header states every value is synthetic, so no real secret lives in this public tree), and 1121-1"
+            " may not be rewritten to drop it; retire this entry once that commit's content is on a remote"
+        ),
+    },
+    {
+        "paths": ("packages/cli/src/services/redact/__tests__/corpus.ts",),
+        "sha256": "a200ae171b6e445dc609e3daf614430afc757fb7f9cfef42350e4f8bb1bce45b",
+        "reason": (
+            "BLOCKER: the Stripe webhook-secret shape value in the redactor test corpus that commit 31458907d5 added is invented"
+            " (the file header states every value is synthetic, so no real secret lives in this public tree), and 1121-1"
+            " may not be rewritten to drop it; retire this entry once that commit's content is on a remote"
+        ),
+    },
+    {
+        "repo": "private/account",
+        "paths": ("rotation-manifest.json",),
+        "sha256": "73cb9b0ee6dbc40d6988f8f5bd724c7408e8a9fd1037381eb32b6aaa188314fd",
+        "kept_in_tree": "the rotation ledger records every key id by design, so the id stays at HEAD",
+        "reason": (
+            "BLOCKER: the ses-asia AWS access key id that private/account commit 22565aab recorded in rotation-manifest.json"
+            " belongs to a key already deleted in AWS, and an id alone signs nothing; the operator chose to admit it rather"
+            " than rewrite 522 unpushed commits (ASKED:2026-12-07T18:49Z); retire this entry once that commit is on a remote"
+        ),
+    },
+    {
+        "paths": ("packages/cli/src/services/ai/__tests__/secret-placeholders.test.ts",),
+        "sha256": "52b6b1bf191e6bfdc5963b35e8158d757744658c33842da4b9585f57489439d0",
+        "reason": (
+            "BLOCKER: the ghp_ value commit cfc21268c7 wrote into the secret-placeholders test is a fixture a writer made up for"
+            " the redactor tests (f2b65cb6a8 replaced it with one built at run time), and it held every GitLab backup of 1121-1"
+            " from 2026-12-08T19:49Z (operator ruling ASKED:2026-12-16T09:07Z: keep the secret check, fix its false positive);"
+            " retire this entry once that commit's content is on a remote"
+        ),
+    },
+)
+_DIFF_DST = "+++ b/"
+
+
+def _fixture_admits(path: str, literal: str) -> bool:
+    """Whether `literal`, a secret-shape match on an added line of `path`, is an admitted synthetic fixture (`BACKUP_SECRET_FIXTURES`)."""
+    digest = hashlib.sha256(literal.encode("utf-8")).hexdigest()
+    return any(
+        entry["sha256"] == digest and path in entry["paths"] for entry in BACKUP_SECRET_FIXTURES
+    )
+
+
 def backup_exclusions(repo: str, lines: list[list[str]]) -> list[str]:
     """Each line's remote old oid that is a commit here: the history the remote already holds under these refs. An old oid missing here is left out, which only widens the scan."""
     out: list[str] = []
@@ -665,9 +1195,9 @@ def backup_exclusions(repo: str, lines: list[list[str]]) -> list[str]:
 
 
 def outgoing_secret_shapes(
-    repo: str, lines: list[list[str]], exclude: list[str]
+    repo: str, lines: list[list[str]], exclude: list[str], admitted: list[str] | None = None
 ) -> tuple[list[str], str]:
-    """`(offenders, unchecked)`: each new commit (`<tips> --not --remotes <exclude>`) whose patch ADDS a line carrying a secret shape, as `<sha12> <subject>: <shape>`, and a non-empty `unchecked` when the range or the scanner could not be read. Streamed, so a long first sync never holds its whole patch in memory."""
+    """`(offenders, unchecked)`: each new commit (`<tips> --not --remotes <exclude>`) whose patch ADDS a line carrying a secret shape, as `<sha12> <subject>: <shape>`, and a non-empty `unchecked` when the range or the scanner could not be read. Streamed, so a long first sync never holds its whole patch in memory. A shape whose every match on the line is an admitted synthetic fixture (`BACKUP_SECRET_FIXTURES`) is appended to `admitted` as `<sha12> <path>` instead, once per commit and path."""
     tips = [line[1] for line in lines if line[1] != cp.ZERO_OID]
     if not tips:
         return [], ""
@@ -682,6 +1212,9 @@ def outgoing_secret_shapes(
         "--no-color",
         "--no-ext-diff",
         "--no-textconv",
+        # Pinned so the `+++ b/<path>` header the fixture allowlist reads is the same under any `diff.noprefix` or `diff.mnemonicPrefix` the user's git config sets.
+        "--src-prefix=a/",
+        "--dst-prefix=b/",
         "--format=%x1e%H%x1f%s",
         *tips,
         "--not",
@@ -690,7 +1223,7 @@ def outgoing_secret_shapes(
     ]
     offenders: list[str] = []
     seen: set[tuple[str, str]] = set()
-    sha = subject = ""
+    sha = subject = path = ""
     try:
         proc = subprocess.Popen(argv, cwd=repo, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     except OSError as exc:
@@ -738,6 +1271,10 @@ def outgoing_secret_shapes(
                 if text.startswith("diff "):
                     cols = 0
                     pem = None
+                    path = ""
+                    continue
+                if not cols and text.startswith(_DIFF_DST):
+                    path = text[len(_DIFF_DST) :]
                     continue
                 if not cols or text[:cols] != "+" * cols:
                     # A header an earlier commit added shows here only as a context line, so it opens the count for a body this commit adds under it (review ff1355d4.1); any other non-added line closes it.
@@ -760,6 +1297,12 @@ def outgoing_secret_shapes(
                         pem = None
                 for shape in shapes_in(added):
                     if shape != PEM_SHAPE:
+                        hits = [m.group(0) for m in re.finditer(shape, added)]
+                        if hits and all(_fixture_admits(path, hit) for hit in hits):
+                            note = "%s %s" % (sha[:12], path)
+                            if admitted is not None and note not in admitted:
+                                admitted.append(note)
+                            continue
                         _flag(shape)
                         continue
                     head = _PEM_HEAD_RE.search(added)
@@ -788,28 +1331,38 @@ def backup_push(repo: str, url: str, lines: list[list[str]]) -> int:
             "created or fast-forwarded and never forced (agent/plans/PLAN-local-first-delivery.md,\n"
             "Design G); `./run.sh backup-ref sync` pushes them." % (BACKUP_SPACE, reason)
         )
+    return _scan_refusal(repo, lines, "backup")
+
+
+def _scan_refusal(repo: str, lines: list[list[str]], kind: str) -> int:
+    """0, or the refusal of a GitLab push whose new commits carry a session link or a secret shape (an unscannable range refuses too)."""
     exclude = backup_exclusions(repo, lines)
     leaks, unchecked = outgoing_session_leaks(repo, lines, exclude)
     secrets: list[str] = []
+    admitted: list[str] = []
     if not unchecked and not leaks:
-        secrets, unchecked = outgoing_secret_shapes(repo, lines, exclude)
+        secrets, unchecked = outgoing_secret_shapes(repo, lines, exclude, admitted)
+    for note in admitted:
+        sys.stderr.write(
+            "commit-policy: admitted a synthetic fixture (BACKUP_SECRET_FIXTURES): %s\n" % note
+        )
     if unchecked:
         return _refuse(
-            "UNCHECKED: the new commits of this backup push could not be scanned (%s).\n"
-            "An unknown is not a pass." % unchecked
+            "UNCHECKED: the new commits of this %s push could not be scanned (%s).\n"
+            "An unknown is not a pass." % (kind, unchecked)
         )
     if leaks:
         return _refuse(
-            "%d new commit(s) in this backup push carry a Claude session link, Claude-Session\n"
+            "%d new commit(s) in this %s push carry a Claude session link, Claude-Session\n"
             "trailer or Claude Code footer:\n  %s\n%s"
-            % (len(leaks), "\n  ".join(leaks[:20]), SESSION_ADVICE)
+            % (len(leaks), kind, "\n  ".join(leaks[:20]), SESSION_ADVICE)
         )
     if secrets:
         return _refuse(
-            "%d new commit(s) in this backup push add a line carrying a secret shape (the shape is\n"
+            "%d new commit(s) in this %s push add a line carrying a secret shape (the shape is\n"
             "named, never the value):\n  %s\n"
             "Remove the secret and rotate it; a history rewrite of the unpushed range is the\n"
-            "operator's call." % (len(secrets), "\n  ".join(secrets[:20]))
+            "operator's call." % (len(secrets), kind, "\n  ".join(secrets[:20]))
         )
     return 0
 
@@ -919,8 +1472,11 @@ def pre_push(argv: list[str], stdin: str) -> int:
     # A push naming `refs/backup/**` is judged whole by the backup rules, its own incremental scans included (Design G of PLAN-local-first-delivery); before them it reached no rule at all.
     if is_backup_push(lines):
         return backup_push(repo, argv[1] if len(argv) > 1 else "", lines)
+    if is_gitlab_branch_push(remote, lines):
+        return gitlab_branch_push(repo, argv[1] if len(argv) > 1 else "", lines)
     # FIRST of the rest (the mirror push, a release run): none of them makes a session link fit to publish.
-    leaks, unchecked = outgoing_session_leaks(repo, lines)
+    with _step("session_scan"):
+        leaks, unchecked = outgoing_session_leaks(repo, lines)
     if unchecked:
         return _refuse(
             "UNCHECKED: the outgoing commit messages could not be read for Claude session links (%s).\n"
@@ -951,6 +1507,7 @@ def pre_push(argv: list[str], stdin: str) -> int:
             )
         return 0
     released, notes = _release_admitted(repo, remote, lines)
+    hotfix_rows: list[dict] = []
     for line in lines:
         _local_ref, local_oid, remote_ref, remote_oid = line
         if not remote_ref.startswith("refs/heads/"):
@@ -960,16 +1517,23 @@ def pre_push(argv: list[str], stdin: str) -> int:
         name = remote_ref[len("refs/heads/") :]
         if name == "main":
             reason = _main_push_refusal(repo, remote, current, lines, line)
-            if reason:
+            hotfix, facts = _hotfix_push_refusal(repo, remote, lines, line) if reason else ("", {})
+            if reason and not hotfix:
+                hotfix_rows.append(facts)
+            if reason and hotfix:
                 return _refuse_lines(
                     notes,
                     [line],
                     "this pushes to `main` and is not the fast-forward fallback (%s).\n"
-                    "Landings go through `gh pr merge <n> --rebase --auto`. The one direct push\n"
+                    "Nor is it the agent hotfix push (%s).\n"
+                    "Landings go through `gh pr merge <n> --rebase --auto`. The fallback\n"
                     "(operator ruling 2026-10-02) is a fast-forward of the live branch's pushed tip\n"
                     "that is the open PR's head with CI Complete green:\n"
-                    "`git push origin origin/<live MMDD-N branch>:main`, one refspec, nothing forced."
-                    % reason,
+                    "`git push origin origin/<live MMDD-N branch>:main`, one refspec, nothing forced.\n"
+                    "The hotfix push (operator ruling 2026-12-05) is `git push origin main` of\n"
+                    "`[hotfix]` commits only, each with `Hotfix-Evidence: <red Console CI or CD run\n"
+                    "on main>`, a ci:quick receipt for the pushed tree, and a row in %s."
+                    % (reason, hotfix, LEDGER_HOTFIX),
                 )
             continue
         if local_oid == cp.ZERO_OID:
@@ -994,6 +1558,11 @@ def pre_push(argv: list[str], stdin: str) -> int:
             "ASKED:<YYYY-MM-DDTHH:MM>Z' on the push. This hook checks its shape only; the guard\n"
             "proves the ASKED minute." % (reason, BACKUP_REASON_ENV, BACKUP_MIN_WHY),
         )
+    # THE HOTFIX ROW IS THE LAST STEP, after every refusal above: a row written earlier recorded a push the backup check then refused.
+    for facts in hotfix_rows:
+        why = hotfix_module().record(repo, facts, "pre-push")
+        if why:
+            return _refuse("this agent hotfix push is admitted, but %s." % why)
     return 0
 
 
@@ -1088,6 +1657,8 @@ def backup_receipt_refusal(repo: str, lines: list[list[str]]) -> str:
 # UNKNOWN IS A REFUSAL. A missing `node`, a timeout or a generator that cannot run is reported as UNCHECKED and refused with the fix; `shim()`'s fail-open on a git error never sees them. There is no escape hatch of its own: the one override is `COMMIT_POLICY_OK=1`, the operator's, shared by every hook here.
 
 GEN_ENTRY = "scripts/gen/gen-docs.ts"
+# Loaded with `node --import` before GEN_ENTRY: it maps a relative `.js` specifier that does not resolve onto the `.ts` source beside it, the spelling packages/shared (NodeNext) requires, so a provider may read a shared source file (the plan-limit table, 2026-12-03). The closure follows such a specifier to its `.ts` file.
+GEN_RESOLVE = "scripts/lib/node-ts-resolve.mjs"
 GEN_FIX = "npx tsx scripts/gen/gen-docs.ts --write"
 _IMPORT_RE = re.compile(r"""(?:from|import)\s*\(?\s*['"](\.[^'"\n]+)['"]""")
 _DRIFT_RE = re.compile(r"^DRIFT (\S+)", re.MULTILINE)
@@ -1117,6 +1688,9 @@ def generator_closure(repo: str) -> list[str]:
     """
     seen: list[str] = []
     queue = [GEN_ENTRY]
+    resolve_hook = _index_text(repo, GEN_RESOLVE) is not None
+    if resolve_hook:
+        queue.append(GEN_RESOLVE)
     while queue:
         rel = queue.pop()
         if rel in seen:
@@ -1126,6 +1700,21 @@ def generator_closure(repo: str) -> list[str]:
             raise UncheckedError("%s is not in the commit's index" % rel)
         seen.append(rel)
         for match in _IMPORT_RE.finditer(text):
+            spec_ts = posixpath.normpath(
+                posixpath.join(posixpath.dirname(rel), match.group(1).removesuffix(".js") + ".ts")
+            )
+            if (
+                match.group(1).endswith(".js")
+                and resolve_hook
+                and _index_text(
+                    repo, posixpath.normpath(posixpath.join(posixpath.dirname(rel), match.group(1)))
+                )
+                is None
+                and _index_text(repo, spec_ts) is not None
+            ):
+                # The resolve hook (GEN_RESOLVE) maps this specifier onto its `.ts` source at run time.
+                queue.append(spec_ts)
+                continue
             if match.group(1).endswith(".js"):
                 # Plain node strips types but never maps a `.js` specifier onto a `.ts` file, so this import would die as ERR_MODULE_NOT_FOUND inside the selector. Named here instead.
                 raise UncheckedError(
@@ -1144,6 +1733,12 @@ def generator_closure(repo: str) -> list[str]:
                 )
             queue.append(hit)
     return sorted(seen)
+
+
+def _resolve_flags(root: str) -> list[str]:
+    """`--import <GEN_RESOLVE>` when the checked-out tree under `root` carries the resolve hook, else nothing (an older committed tree)."""
+    path = os.path.join(root, GEN_RESOLVE)
+    return ["--import", path] if os.path.exists(path) else []
 
 
 def _git_path(repo: str, name: str) -> str:
@@ -1209,18 +1804,323 @@ def lease_commit_refusal() -> int:
     return 0
 
 
+def _land_refusals() -> int:
+    """Both checks a running land asks of a commit in its checkout, timed as the one `land_pick` step: its stopped pick, then its running gates."""
+    return land_pick_commit_refusal() or land_gates_commit_refusal()
+
+
 def pre_commit(_argv: list[str]) -> int:
-    """The lease boundary, the staged Python's lint, then both generated-file checks, cheapest refusal first: the doc regions, then the registry's artifacts."""
-    code = lease_commit_refusal()
-    if code != 0:
-        return code
-    code = python_lint_pre_commit()
-    if code != 0:
-        return code
-    code = gen_docs_pre_commit()
-    if code != 0:
-        return code
-    return artifacts_pre_commit()
+    """The lease boundary, a running land's stopped pick, a running land's gates, the staged Python's lint, then both generated-file checks, cheapest refusal first: the doc regions, then the registry's artifacts."""
+    for name, check in (
+        ("lease", lease_commit_refusal),
+        ("land_pick", _land_refusals),
+        ("lint", python_lint_pre_commit),
+        ("doc_regions", gen_docs_pre_commit),
+        ("artifacts", artifacts_pre_commit),
+    ):
+        with _step(name):
+            code = check()
+        if code != 0:
+            return code
+    return 0
+
+
+# ONE CORE OF THE MACHINE-WIDE POOL FOR THE HEAVY PART OF A COMMIT HOOK (PR-TASK 79b7e92e, operator 2026-11-24: load 134 on 24 cores). A gen-docs verify (a full checkout-index of the commit's tree plus a node run) and an enrolled artifact's checker are the only parts of a commit that cost seconds of CPU, and ten lease writers committing at once ran them with nothing asking the pool `core_lease` keeps. The cheap selection that decides whether either runs takes no slot, so a commit that stages no provider input never waits on a busy machine. A pool that cannot be imported (a missing module, a half-edited one that raises SyntaxError, an unreadable file) or opened runs the block unthrottled and says so, `host_slot` itself covering a pool that opens and then fails: this is a throttle, never a verdict. An error of any other kind from the import is a bug and propagates.
+CORE_SLOT_LABEL = "commit hook %s"
+
+
+@contextlib.contextmanager
+def _core_slot(what: str):
+    """Hold one token of `rediacc_ci.core.host_slots` for the block, yielding the env a child runs under (empty when unthrottled)."""
+    try:
+        slots = sp.import_from_ci("rediacc_ci.core.host_slots")
+    except (ImportError, SyntaxError, OSError) as exc:
+        sys.stderr.write(
+            "commit-policy hook: rediacc_ci.core.host_slots cannot be imported (%s); %s runs unthrottled\n"
+            % (exc, what)
+        )
+        yield {}
+        return
+    with slots.host_slot(1, label=CORE_SLOT_LABEL % what) as slot:
+        yield slot.env
+
+
+# GENERATED OUTPUTS BELONG TO LANDING IN A LEASE (agent/plans/PLAN-landing-all.md D2, ruling R5). A lease commit is cherry-picked onto a tip that moved after the lease was cut, so a region or artifact the writer regenerated is stale again when it lands, and `land <id> --all` regenerates it. In a lease tree both generated-file checks below print `landing-owned: <id> (<outputs>) is regenerated by land --all` for what the commit selects, run no verify and no checker, and refuse nothing on staleness; outside a lease nothing changes. A registry that does not parse is still refused: it is hand-written, not generated.
+def _lease_tree(repo: str) -> str:
+    """The lease tree `repo` sits in, "" outside one. The one seam both generated-file checks ask, so the test's plant can remove the lease branch whole."""
+    return cp.lease_root(repo) if repo else ""
+
+
+# A RUNNING LAND'S OWN CONTINUE IS LANDING-OWNED TOO (PR-TASK 29d3123a, operator ASKED:2026-12-04T04:45Z). A clean pick runs no pre-commit; a pick the land resolved and continues does, in the main checkout, before the land's generate step rebuilds what the pick left stale, so both checks refused the land's own `cherry-pick --continue` (2026-12-04, twice: the gen-docs regions, then the CLI contract i18n). Both must hold, and neither alone admits anything: a `CHERRY_PICK_HEAD` in this tree, and `<git-common-dir>/rediacc-land.lock` naming a pid that is, right now, a `worktree land` run of this checkout by the Stop hook's own reading (`wl_checks.argv_land` for the argv, and this module's own exact-cwd check of `/proc/<pid>/cwd` against the committing checkout). The lock's first word is used only as a decimal pid, never as a path or a command. A missing, unreadable, empty or non-numeric lock, a dead pid, a live pid that is no land (a forged or reused one), a land that is no ancestor of the committing process (a look-alike running beside it), a dry `land <id>`, a land of another checkout, and a Stop-hook module that cannot be imported all answer False, which leaves every refusal below as it was. No environment variable reaches this.
+_LOCK_PID = re.compile(r"[1-9][0-9]{0,9}")
+
+
+def _land_readers():
+    """`(wl_review.LAND_LOCK, wl_checks)`, imported with `.claude/hooks/stop` on sys.path for the import only."""
+    stop = str(sp.STOP_DIR)
+    inserted = sp.on_sys_path(stop)
+    try:
+        return importlib.import_module("wl_review").LAND_LOCK, importlib.import_module("wl_checks")
+    finally:
+        if inserted and stop in sys.path:
+            sys.path.remove(stop)
+
+
+def _proc():
+    """The process-table seam (`../proc.py`), loaded on first use so a commit that meets no land lock never needs the file beside this one."""
+    return sys.modules.get("githook_proc") or _load("githook_proc", HERE.parent / "proc.py")
+
+
+def _is_ancestor(pid: int) -> bool:
+    """True when `pid` is this hook's own process or one of its parents, read through the process-table seam (`proc.ppid`, whose backend is `REDIACC_PROC_BACKEND`). A land's commit runs below the land; a process that merely LOOKS like one (its argv and cwd are the session's to choose) and runs beside the commit is no ancestor of it."""
+    here, seen = os.getpid(), set()
+    while here > 1 and here not in seen:
+        if here == pid:
+            return True
+        seen.add(here)
+        parent = _proc().ppid(here)
+        if parent is None:
+            return False
+        here = parent
+    return here == pid
+
+
+def _live_land(repo: str, common: str) -> tuple[int, str]:
+    """`(pid, label)` when `<common>/rediacc-land.lock` names, in its first word, a pid that is right now a `worktree land` run of the checkout `repo` (the argv passes `wl_checks.argv_land`, and the pid's cwd, resolved with `os.path.realpath`, equals `repo` exactly; `wl_checks._same_checkout` is not used); `(0, "")` for no lock, an empty or non-numeric one, a dead pid, a pid that is no land and a land of another checkout. `label` is the lock's second word, the lease or batch the land named. An unreadable lock or /proc entry raises OSError, and a Stop-hook module that cannot load raises ImportError, SyntaxError or AttributeError, for the caller to name."""
+    lock_name, checks = _land_readers()
+    try:
+        words = pathlib.Path(common, lock_name).read_text(encoding="utf-8").split()
+    except FileNotFoundError:
+        return 0, ""
+    if not words or not _LOCK_PID.fullmatch(words[0]):
+        return 0, ""
+    pid = int(words[0])
+    argv = _proc().argv(pid)
+    if argv is None:
+        return 0, ""
+    land_cwd = _proc().cwd(pid)
+    same_checkout = land_cwd is not None and os.path.realpath(land_cwd) == os.path.realpath(repo)
+    if checks.argv_land(argv) and same_checkout:
+        return pid, " ".join(words[1:2])
+    return 0, ""
+
+
+def _land_pick(repo: str) -> bool:
+    """True when this commit is the continue of a pick a live `worktree land` of this checkout holds the land lock for."""
+    if not repo:
+        return False
+    pick_head = _git(["rev-parse", "--path-format=absolute", "--git-path", "CHERRY_PICK_HEAD"])
+    common = _git(["rev-parse", "--path-format=absolute", "--git-common-dir"])
+    if not pick_head or not common or not os.path.isfile(pick_head):
+        return False
+    try:
+        pid, _label = _live_land(repo, common)
+        return bool(pid and _is_ancestor(pid))
+    except (ImportError, SyntaxError, AttributeError, OSError, ValueError):
+        return False
+
+
+# NO COMMIT ENDS A RUNNING LAND'S STOPPED PICK (worklist #176c559e, PR-TASK 29d3123a, measured 2026-12-05). The land queue cherry-picks leases into the main checkout, and git clears `CHERRY_PICK_HEAD` on ANY successful commit there. Queue entry 103 (lease d778be9d-632) took HEAD's side of `scripts/data/doc-registry.md`, ran gen-docs and staged the resolution; the lead's `git commit -F <msg> -- <paths>` (a9dca4cfa5) landed in the same checkout at 23:49:01 CET, and the queue's next step, `continue 02bbf9cdd32c`, failed 9 s later with "error: no cherry-pick or revert in progress", so the lease did not land (`.git/rediacc-land-queue/103.log`). So a commit is refused while BOTH hold: a pick is in progress in this tree (`CHERRY_PICK_HEAD`, or a `sequencer` directory, under `git rev-parse --git-path`), and the land lock names a live land of this checkout by the same reading `_land_pick` uses (`_live_land`: the pid's argv is the landing tool's, `wl_checks.argv_land`, and its cwd is this checkout). The land's own commits run below it and pass (`_is_ancestor`): its `cherry-pick --continue` and every commit it makes after the picks, which meet no pick in progress anyway. A hand pick with no land holding the lock, a land of another checkout (the landing tree and every lease share this store but not its `CHERRY_PICK_HEAD`), and a lock with no live land pass. A lock that cannot be read, or a Stop-hook reader that cannot load, is named on stderr and passes; an empty or non-numeric lock and a pid whose argv or cwd /proc does not give (gone, or another user's) read as no land and pass silently. `_land_pick` reads the same unknowns as no land, and so does the Stop hook's `wl_checks.land_lock_held` (through `wl_review.land_lock_state`, which names an unusable lock), and this check follows them rather than refuse every commit of the checkout on a reading it cannot make.
+LAND_STATUS = "./run.sh worktree land --queue --status"
+
+
+def _running_queue_entries(common: str) -> str:
+    """The land queue's running entries as `entry <n> (<ids>), log <path>`, joined by `; `; "" for none, or a sentence naming why the queue could not be read."""
+    try:
+        queue = sp.import_from_ci("rediacc_ci.dev.land_queue")
+        running = [e for e in queue.fold(common).values() if e.get("state") == "running"]
+        return "; ".join(
+            "entry %s (%s), log %s"
+            % (e.get("n"), " ".join(e.get("ids") or ()), queue.log_path(common, e.get("n")))
+            for e in running
+        )
+    except (ImportError, SyntaxError, AttributeError, OSError, RuntimeError, TypeError) as exc:
+        return "the land queue could not be read (%s: %s)" % (type(exc).__name__, exc)
+
+
+def land_pick_commit_refusal() -> int:
+    """A commit outside a running land, made in the checkout where that land's cherry-pick is stopped (the section above)."""
+    repo = _repo()
+    if not repo:
+        return 0
+    found = _git(
+        [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-path",
+            "CHERRY_PICK_HEAD",
+            "--git-path",
+            "sequencer",
+            "--git-common-dir",
+        ]
+    ).splitlines()
+    if len(found) != 3:
+        sys.stderr.write(
+            "commit-policy hook: `git rev-parse --git-path` answered %r in %s, so whether a land's pick is stopped here is unknown; the commit is not held for it\n"
+            % (found, repo)
+        )
+        return 0
+    pick_head, sequencer, common = found
+    stopped = [
+        name
+        for name, path in (("CHERRY_PICK_HEAD", pick_head), ("sequencer", sequencer))
+        if os.path.exists(path)
+    ]
+    if not stopped:
+        return 0
+    lock = os.path.join(common, "rediacc-land.lock")
+    try:
+        pid, label = _live_land(repo, common)
+    except (ImportError, SyntaxError, AttributeError, OSError, ValueError) as exc:
+        sys.stderr.write(
+            "commit-policy hook: a cherry-pick is in progress here (%s) and the land lock %s could not be read (%s: %s), so whether a land holds it is unknown; the commit is not held for it\n"
+            % (" and ".join(stopped), lock, type(exc).__name__, exc)
+        )
+        return 0
+    if not pid or _is_ancestor(pid):
+        return 0
+    queue = _running_queue_entries(common)
+    return _refuse(
+        "a land holds %s (pid %d%s) and its cherry-pick is stopped in this checkout (%s).\n"
+        "A commit here now ends that pick: git clears CHERRY_PICK_HEAD on any successful commit,\n"
+        "and the land's own `cherry-pick --continue` then fails with \"no cherry-pick or revert in\n"
+        'progress", so the lease does not land.%s\n'
+        "Wait until the land finishes (`%s`), then commit."
+        % (
+            lock,
+            pid,
+            ", %s" % label if label else "",
+            " and ".join(stopped),
+            "\nRunning land queue: %s." % queue if queue else "",
+            LAND_STATUS,
+        )
+    )
+
+
+# NO COMMIT MOVES THE CHECKOUT UNDER A LAND'S RUNNING GATES (worklist #5790580c, 2026-12-21). Three commits in the main checkout landed while a land was between its first pick and its verdict (a direct land, a `land --batch`, a queue batch in `step gates`); each moved HEAD under the gates, and the land read every lease of its batch UNJUDGED and withheld their ticks, after-picks and gc. The land lock is no witness for that window (a queue batch's gates ran with no holder `fuser` could see), so the land writes `<git-common-dir>/rediacc-land-gates.json` from its first pick until its verdict (`worktree_land_run.GATES_MARKER`, removed on every exit path), and a commit is refused while it names a live pid and this checkout (`live`, compared by realpath, so a lease tree, the landing tree and a submodule pass). The land's own commits (generate, shard manifests, review records, gitlink and tick commits) run below that pid and pass (`_is_ancestor`). A marker whose pid is gone, or now belongs to a process that started at another time, is stale: it is named on stderr and refuses nothing. A marker that cannot be read is named and refuses nothing, as `land_pick_commit_refusal` treats an unreadable lock. `COMMIT_POLICY_OK=1` passes before any of this (`main`).
+GATES_MARKER = "rediacc-land-gates.json"
+
+
+def _start_ticks(pid: int) -> int:
+    """`<PROCFS_ROOT>/<pid>/stat` field 22 (start time in clock ticks, the root from `REDIACC_GITHOOK_PROCFS`), 0 when procfs cannot say; the format `land_phase.start_ticks` reads."""
+    try:
+        text = pathlib.Path(PROCFS_ROOT + "/" + str(pid) + "/stat").read_text(
+            encoding="utf-8", errors="replace"
+        )
+        return int(text.rsplit(")", 1)[1].split()[19])
+    except (OSError, ValueError, IndexError):
+        return 0
+
+
+def _pid_gone(pid: int, start: int) -> bool:
+    """True when `pid` is shown gone: no such process, or one that started at another time than `start` (when both are known)."""
+    if pid <= 1:
+        return True
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return True
+    except OSError:
+        return False
+    now = _start_ticks(pid)
+    return bool(start and now and now != start)
+
+
+def land_gates_commit_refusal() -> int:
+    """A commit in the checkout a live land is picking into or judging (the section above)."""
+    repo = _repo()
+    if not repo:
+        return 0
+    common = _git(["rev-parse", "--path-format=absolute", "--git-common-dir"])
+    if not common:
+        return 0
+    path = os.path.join(common, GATES_MARKER)
+    try:
+        record = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        pid = int(record["pid"])
+        start = int(record.get("start") or 0)
+        live = str(record.get("live") or "")
+    except FileNotFoundError:
+        return 0
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        sys.stderr.write(
+            "commit-policy hook: the land gates marker %s could not be read (%s: %s), so whether a land is judging this checkout is unknown; the commit is not held for it\n"
+            % (path, type(exc).__name__, exc)
+        )
+        return 0
+    if not live or os.path.realpath(live) != os.path.realpath(repo):
+        return 0
+    if _pid_gone(pid, start):
+        sys.stderr.write(
+            "commit-policy hook: stale land gates marker %s (pid %d is gone); ignored. Remove it once no land runs: `rm %s`\n"
+            % (path, pid, path)
+        )
+        return 0
+    if _is_ancestor(pid):
+        return 0
+    label = str(record.get("label") or "")
+    log = str(record.get("log") or "")
+    return _refuse(
+        "a land (pid %d%s, since %s) is between its first pick and its verdict in this checkout\n"
+        "(%s). A commit here now moves HEAD under its running gates, and the land then reads\n"
+        "every lease of the batch UNJUDGED and withholds its ticks, after-picks and gc.\n"
+        "%s"
+        "Wait until the marker is gone (`%s`, or `while [ -e %s ]; do sleep 30; done`), then commit."
+        % (
+            pid,
+            ", %s" % label if label else "",
+            record.get("started_at") or "an unknown time",
+            path,
+            "Its log: %s\n" % log if log else "",
+            LAND_STATUS,
+            path,
+        )
+    )
+
+
+def _landing_owns(repo: str) -> str:
+    """Who regenerates this commit's generated outputs instead of the committer: the lease tree, "land" for a running land's own continue, "" for nobody."""
+    return _lease_tree(repo) or ("land" if _land_pick(repo) else "")
+
+
+def _landing_owned_regions(repo: str, env: dict | None, why: str = "") -> int:
+    """The lease note for the gen-docs regions, naming the registry's `doc-regions` outputs; `why` says when the selection itself could not run. Always 0."""
+    outputs = ga.outputs_of(repo, env if env is not None else dict(os.environ), ga.DOC_REGIONS_ID)
+    sys.stderr.write(ga.landing_owned_line(ga.DOC_REGIONS_ID, outputs or ("the gen-docs regions",)))
+    if why:
+        sys.stderr.write("  (the regions were not selected: %s)\n" % why)
+    return 0
+
+
+def _left_staged_regions(repo: str) -> list[str]:
+    """The gen-docs outputs the checkout's real index stages that a path-limited commit does not carry: git commits `-- <paths>` through a temporary `GIT_INDEX_FILE`, and a staged output outside those paths stays staged afterwards. [] for a plain commit (one index), or when either index cannot be read (the commit is then judged by the other checks alone)."""
+    commit_index = os.environ.get("GIT_INDEX_FILE")
+    if not commit_index:
+        return []
+    git_dir = _git(["rev-parse", "--absolute-git-dir"])
+    if not git_dir:
+        return []
+    real = os.path.join(git_dir, "index")
+    if os.path.realpath(real) == os.path.realpath(commit_index):
+        return []
+    outputs = ga.outputs_of(repo, _gen_env(repo, tempfile.gettempdir()), ga.DOC_REGIONS_ID)
+    if not outputs:
+        return []
+    names = {}
+    for label, idx in (("real", real), ("commit", commit_index)):
+        proc = _run(
+            ["git", "diff", "--cached", "--name-only", "-z", "--no-renames"],
+            repo,
+            dict(os.environ, GIT_INDEX_FILE=idx),
+        )
+        if proc.returncode != 0:
+            return []
+        names[label] = {n for n in proc.stdout.split("\0") if n}
+    return sorted(
+        n
+        for n in names["real"] - names["commit"]
+        if any(fnmatch.fnmatchcase(n, pat) for pat in outputs)
+    )
 
 
 def gen_docs_pre_commit() -> int:
@@ -1236,16 +2136,30 @@ def gen_docs_pre_commit() -> int:
             % GEN_ENTRY
         )
         return 0
+    lease = _landing_owns(repo)
+    if not lease:
+        left = _left_staged_regions(repo)
+        if left:
+            return _refuse(
+                "this commit would leave a generated doc output staged that it does not carry.\n\n"
+                "  Staged in the checkout's index, absent from this commit:\n%s\n\n"
+                "  A staged file stops every land batch (`refused: staged changes`). Either carry it:\n"
+                "    git commit -F <msg> -- <your paths> %s\n"
+                "  or unstage it: git restore --staged -- %s"
+                % (
+                    "\n".join("    " + p for p in left),
+                    " ".join(left),
+                    " ".join(left),
+                )
+            )
     node = shutil.which("node")
     if node is None:
-        return _unchecked(
-            "`node` is not on PATH; install Node 24 (.devcontainer/toolchain.env pins it) or commit from the devbox"
-        )
+        why = "`node` is not on PATH; install Node 24 (.devcontainer/toolchain.env pins it) or commit from the devbox"
+        return _landing_owned_regions(repo, None, why) if lease else _unchecked(why)
     git_dir = _git(["rev-parse", "--absolute-git-dir"])
     if not git_dir:
-        return _unchecked(
-            "`git rev-parse --absolute-git-dir` answered nothing, so there is no scratch tree to verify in"
-        )
+        why = "`git rev-parse --absolute-git-dir` answered nothing, so there is no scratch tree to verify in"
+        return _landing_owned_regions(repo, None, why) if lease else _unchecked(why)
     scratch = scratch_for(git_dir)
     sel = os.path.join(scratch, "sel")
     tree = os.path.join(scratch, "tree")
@@ -1254,12 +2168,18 @@ def gen_docs_pre_commit() -> int:
         env = _gen_env(repo, scratch)
         shutil.rmtree(sel, ignore_errors=True)
         _run(["git", "checkout-index", "-f", "--prefix=%s/" % sel, "--", *closure], repo, env)
-        proc = _run([node, os.path.join(sel, GEN_ENTRY), "--affected"], repo, env, SELECT_TIMEOUT)
+        proc = _run(
+            [node, *_resolve_flags(sel), os.path.join(sel, GEN_ENTRY), "--affected"],
+            repo,
+            env,
+            SELECT_TIMEOUT,
+        )
         if proc.returncode != 0:
-            return _unchecked(
-                "`gen-docs.ts --affected` exited %d: %s"
-                % (proc.returncode, proc.stderr.strip()[-600:])
+            why = "`gen-docs.ts --affected` exited %d: %s" % (
+                proc.returncode,
+                proc.stderr.strip()[-600:],
             )
+            return _landing_owned_regions(repo, env, why) if lease else _unchecked(why)
         verdict = json.loads(proc.stdout)
         hits = verdict["hits"]
         if not hits:
@@ -1269,74 +2189,126 @@ def gen_docs_pre_commit() -> int:
                     % (verdict["staged"], verdict["providers"], time.monotonic() - started)
                 )
             return 0
-        shutil.rmtree(tree, ignore_errors=True)
-        out = _run(
-            ["git", "-c", "checkout.workers=-1", "checkout-index", "-a", "--prefix=%s/" % tree],
-            repo,
-            env,
-            VERIFY_TIMEOUT,
-        )
-        if out.returncode != 0:
-            return _unchecked(
-                "checking out the commit's tree failed: %s" % out.stderr.strip()[-600:]
-            )
-        tree_env = dict(env, GIT_DIR=git_dir, GIT_WORK_TREE=tree)
-        runs: list[list[str]] = [[]] + ([["--check-inputs"]] if verdict["machinery"] else [])
-        for extra in runs:
-            proc = _run(
-                [node, os.path.join(tree, GEN_ENTRY), *extra], tree, tree_env, VERIFY_TIMEOUT
-            )
-            if proc.returncode == 0:
-                continue
-            drifted = _DRIFT_RE.findall(proc.stderr)
-            if extra or not drifted:
-                return _unchecked(
-                    "`gen-docs.ts %s` exited %d on the commit's tree:\n%s"
-                    % (
-                        " ".join(extra) or "(verify)",
-                        proc.returncode,
-                        (proc.stderr or proc.stdout).strip()[-1500:],
-                    )
-                )
-            return _refuse(
-                "this commit leaves a generated doc region stale.\n\n"
-                "  It stages what a gen-docs provider reads:\n%s\n\n"
-                "  and gen-docs, run against the commit's own tree, reports:\n%s\n\n"
-                "  Fix: regenerate, then commit the regenerated file(s) WITH the input(s):\n"
-                "    %s\n"
-                "    git commit -F <msg> -- <the same paths> %s\n"
-                "  (or `git add -- %s` before a plain commit). If the drift persists after --write, the\n"
-                "  working tree holds an unstaged edit to another provider input that this commit leaves\n"
-                "  out; `git status` names it."
+        if lease:
+            return _landing_owned_regions(repo, env)
+        with _core_slot("gen-docs verify") as cores:
+            failed = _gen_docs_verify(node, repo, git_dir, tree, dict(env, **cores), verdict)
+        if failed is None:
+            sys.stderr.write(
+                "gen-docs pre-commit: %d of %d staged path(s) touch a region's inputs; the commit's tree verified clean%s (%.1fs)\n"
                 % (
-                    _hits_table(hits),
-                    "\n".join("    " + line for line in proc.stderr.strip().splitlines()[:12]),
-                    GEN_FIX,
-                    " ".join(drifted),
-                    " ".join(drifted),
+                    len(hits),
+                    verdict["staged"],
+                    ", provider inputs re-traced" if verdict["machinery"] else "",
+                    time.monotonic() - started,
                 )
             )
-        sys.stderr.write(
-            "gen-docs pre-commit: %d of %d staged path(s) touch a region's inputs; the commit's tree verified clean%s (%.1fs)\n"
+            return 0
+        kind, proc = failed
+        if kind == "unchecked":
+            return _unchecked(proc)
+        drifted = _DRIFT_RE.findall(proc.stderr)
+        return _refuse(
+            "this commit leaves a generated doc region stale.\n\n"
+            "  It stages what a gen-docs provider reads:\n%s\n\n"
+            "  and gen-docs, run against the commit's own tree, reports:\n%s\n\n"
+            "  Fix: regenerate, then commit the regenerated file(s) WITH the input(s):\n"
+            "    %s\n"
+            "    git commit -F <msg> -- <the same paths> %s\n"
+            "  (or `git add -- %s` before a plain commit). If the drift persists after --write, the\n"
+            "  working tree holds an unstaged edit to another provider input that this commit leaves\n"
+            "  out; `git status` names it."
             % (
-                len(hits),
-                verdict["staged"],
-                ", provider inputs re-traced" if verdict["machinery"] else "",
-                time.monotonic() - started,
+                _hits_table(hits),
+                "\n".join("    " + line for line in proc.stderr.strip().splitlines()[:12]),
+                GEN_FIX,
+                " ".join(drifted),
+                " ".join(drifted),
             )
         )
-        return 0
     except subprocess.TimeoutExpired as exc:
-        return _unchecked(
-            "`%s` timed out after %ss" % (" ".join(str(a) for a in exc.cmd[:3]), exc.timeout)
-        )
+        why = "`%s` timed out after %ss" % (" ".join(str(a) for a in exc.cmd[:3]), exc.timeout)
+        return _landing_owned_regions(repo, None, why) if lease else _unchecked(why)
     except (UncheckedError, OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
-        return _unchecked(str(exc) or type(exc).__name__)
+        why = str(exc) or type(exc).__name__
+        return _landing_owned_regions(repo, None, why) if lease else _unchecked(why)
     finally:
         shutil.rmtree(tree, ignore_errors=True)
 
 
+def _gen_docs_verify(node, repo, git_dir, tree, env, verdict):
+    """The verify half of `gen_docs_pre_commit`, run under one core slot: None when the commit's tree is clean, ("unchecked", why) when it could not be judged, ("drift", the gen-docs process) when a region drifted."""
+    shutil.rmtree(tree, ignore_errors=True)
+    out = _run(
+        ["git", "-c", "checkout.workers=-1", "checkout-index", "-a", "--prefix=%s/" % tree],
+        repo,
+        env,
+        VERIFY_TIMEOUT,
+    )
+    if out.returncode != 0:
+        return (
+            "unchecked",
+            "checking out the commit's tree failed: %s" % out.stderr.strip()[-600:],
+        )
+    tree_env = dict(env, GIT_DIR=git_dir, GIT_WORK_TREE=tree)
+    runs: list[list[str]] = [[]] + ([["--check-inputs"]] if verdict["machinery"] else [])
+    for extra in runs:
+        proc = _run(
+            [node, *_resolve_flags(tree), os.path.join(tree, GEN_ENTRY), *extra],
+            tree,
+            tree_env,
+            VERIFY_TIMEOUT,
+        )
+        if proc.returncode == 0:
+            continue
+        if extra or not _DRIFT_RE.findall(proc.stderr):
+            return (
+                "unchecked",
+                "`gen-docs.ts %s` exited %d on the commit's tree:\n%s"
+                % (
+                    " ".join(extra) or "(verify)",
+                    proc.returncode,
+                    (proc.stderr or proc.stdout).strip()[-1500:],
+                ),
+            )
+        return ("drift", proc)
+    return None
+
+
 # THE REGISTRY'S ARTIFACTS (`artifacts.py` carries the why and the rules). The same shape as the doc-region check above, for every generated file that declares its inputs in `.ci/config/generated-artifacts.json`: no staged input is two git calls and silence; a staged input runs the entry's checker on a checkout of the commit's index, under the entry's budget. The scratch tree is this worktree's fixed directory, so a killed run's leftovers are removed by the next one, and it holds only LINKS to the working tree's build products, which `shutil.rmtree` unlinks and never follows.
+
+
+def _artifacts_selected(repo: str, env: dict) -> bool:
+    """Whether `ga.judge` will run a checker, from the same selection it makes. A registry or diff that cannot be read answers True: the judge then raises its own refusal, and holding a slot for that costs nothing."""
+    try:
+        text = ga.registry_text(repo, env)
+        if text is None:
+            return False
+        artifacts, problems = ga.parse(text)
+        if problems:
+            return True
+        return bool(ga.select(artifacts, ga.changed_paths(repo, env)))
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return True
+
+
+def _artifacts_landing_owned(repo: str, env: dict) -> int:
+    """The lease half of `artifacts_pre_commit`: the selection `ga.judge` makes, one note per selected artifact, no checker. What cannot be read is refused as in the main checkout."""
+    try:
+        notes = ga.landing_owned(repo, env)
+    except ga.RegistryError as exc:
+        return _refuse(
+            "UNCHECKED: this commit could not be checked against the generated artifacts.\n%s\n"
+            "An unknown is not a pass." % exc
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return _refuse(
+            "UNCHECKED: the generated artifacts could not be selected (%s). An unknown is not a pass."
+            % (str(exc) or type(exc).__name__)
+        )
+    for note in notes:
+        sys.stderr.write(note)
+    return 0
 
 
 def artifacts_pre_commit() -> int:
@@ -1347,10 +2319,18 @@ def artifacts_pre_commit() -> int:
     git_dir = _git(["rev-parse", "--absolute-git-dir"])
     scratch = scratch_for(git_dir or repo)
     env = _gen_env(repo, scratch)
+    if _landing_owns(repo):
+        return _artifacts_landing_owned(repo, env)
     try:
-        verdicts, staged, enrolled = ga.judge(
-            repo, git_dir, env, os.path.join(scratch, "artifacts-tree")
+        slot: contextlib.AbstractContextManager[dict] = (
+            _core_slot("artifact check")
+            if _artifacts_selected(repo, env)
+            else contextlib.nullcontext({})
         )
+        with slot as cores:
+            verdicts, staged, enrolled = ga.judge(
+                repo, git_dir, dict(env, **cores), os.path.join(scratch, "artifacts-tree")
+            )
     except ga.RegistryError as exc:
         return _refuse(
             "UNCHECKED: this commit could not be checked against the generated artifacts.\n%s\n"
@@ -1613,7 +2593,7 @@ def post_rewrite_or_merge() -> int:
     """`post-rewrite` and `post-merge`: the backup trigger, outside a lease tree. Refuses nothing."""
     tree = os.getcwd()
     if not cp.lease_root(tree):
-        spawn_backup(tree)
+        _timed("backup", spawn_backup, tree)
     return 0
 
 
@@ -1621,13 +2601,14 @@ def post_commit() -> int:
     """Move the lease pin for the tree the commit landed in, or, outside a lease, start the backup trigger (above). Git runs this hook from the top of that tree. Outside a holder path `lease_root` starts no subprocess. The commit already exists, so a failure here is a warning and the exit stays 0."""
     tree = os.getcwd()
     if not cp.lease_root(tree):
-        spawn_backup(tree)
+        _timed("backup", spawn_backup, tree)
         return 0
     inherited = os.environ.get("PYTHONPATH", "")
     code = str(CONSOLE_ROOT / ".ci")
     env = {**os.environ, "PYTHONPATH": "%s:%s" % (code, inherited) if inherited else code}
     try:
-        done = _run([sys.executable, "-m", "rediacc_ci.dev.worktree_lease", "pin"], tree, env)
+        with _step("pin"):
+            done = _run([sys.executable, "-m", "rediacc_ci.dev.worktree_lease", "pin"], tree, env)
     except (OSError, subprocess.SubprocessError) as exc:
         sys.stderr.write("commit-policy: pin not moved in %s: %s\n" % (tree, exc))
         return 0
@@ -1635,6 +2616,180 @@ def post_commit() -> int:
     if done.returncode != 0:
         sys.stderr.write("commit-policy: pin not moved in %s: exit %d\n" % (tree, done.returncode))
     return 0
+
+
+# --------------------------------------------------------------------------- the hook ledger ---------------------------------------------------------------------------
+#
+# EVERY GIT HOOK RUN IS TIMED (2026-12-09: the operator asked whether a commit pays its tests twice, and nothing could say what a commit's hooks cost). The Claude tool-hook chains had a ledger since CR7 (`dispatch.run_chain` appends one row per chain to `.ci/cache/hook-ledger/chains.jsonl`); the git hooks had none. `shim` now appends one row per run of a recorded hook with dispatch's writer (`append_ledger`, one O_APPEND line, spelled here: importing dispatch costs every hook 25 ms), in dispatch's row shape:
+#
+#     {"chain": "git:<hook>", "refused_by": null, "rc", "ms", "process_ms", "steps": {step: ms}, "tree": "lease"|"landing"|"proof"|"main"|"other", "slow": [], "crashed": [exception name], "timed_out": [], "session": null, "ts"}
+#
+# `ms` is the hook's own work from `shim`'s first line; `process_ms` is the whole process from its exec (`process_ms()`), which on 2026-12-09 was most of a commit's cost: three recorded hooks did about 40 ms of work together, while a `git commit` in a fixture took 640 to 730 ms with the hooks and under 15 ms without. `refused_by` stays null, so a git hook's refusal never reads as a guard's fire; `steps` holds the timed parts (`_step`): pre-commit's `lease`, `land_pick`, `lint`, `doc_regions` and `artifacts`, commit-msg's `ident` and `pr_freeze`, pre-push's `session_scan`, and the post hooks' `pin` or `backup`. `tree` is the kind the tree's lock reason names (the landing verb and the proof tree lock with `landing` and `proof`, a lease with `lease:<id>`), read with the same `rev-parse` that answers whether the repository is this checkout's own (`hook_place`) and a file read, rather than `commit_policy.tree_role`, which forks six to eight git children (measured 12 to 21 ms) on every hook.
+#
+# ONLY THIS CHECKOUT'S OWN REPOSITORIES WRITE TO THE LEDGER (`_own_store`), so the hook suites' fixture commits stay out of it. A fixture names its own ledger with the git config key `LEDGER_CONFIG_KEY`; a repository with neither records nothing. `reference-transaction` is not recorded: git runs it two or three times for every ref update of every command, and it acts only in the `prepared` state.
+#
+# A FAILED WRITE NEVER CHANGES THE HOOK'S EXIT CODE: it is one stderr line, the same contract dispatch's own rows keep.
+RECORDED_HOOKS = (
+    "pre-commit",
+    "commit-msg",
+    "post-commit",
+    "post-rewrite",
+    "post-merge",
+    "pre-push",
+)
+LEDGER_CONFIG_KEY = "rediacc.hookLedger"
+# dispatch.LEDGER_REL, spelled here (as wl_hookreport spells it) because importing dispatch pulls hookio and shellscan into every hook: measured 25 ms a hook, three hooks a commit. test_githook_timing.py asserts the two agree and that a row written here reads back as dispatch's writer writes it.
+LEDGER_REL = (".ci", "cache", "hook-ledger", "chains.jsonl")
+LEASE_LOCK_PREFIX = "lease:"
+LOCK_KINDS = ("landing", "proof")
+_STEPS: dict[str, float] = {}
+
+
+@contextlib.contextmanager
+def _step(name: str):
+    """Add the block's milliseconds to `_STEPS[name]` for this hook's ledger row, however the block ends."""
+    started = time.perf_counter()
+    try:
+        yield
+    finally:
+        _STEPS[name] = round(_STEPS.get(name, 0.0) + (time.perf_counter() - started) * 1000, 2)
+
+
+def _timed(name: str, fn, *args):
+    """`fn(*args)` under `_step(name)`."""
+    with _step(name):
+        return fn(*args)
+
+
+def _exit_code(exc: BaseException) -> int:
+    """The exit status the interpreter gives an exception that leaves the hook: SystemExit's own code (0 for None, 1 for a message), 1 for anything else."""
+    if not isinstance(exc, SystemExit):
+        return 1
+    if exc.code is None:
+        return 0
+    return exc.code if isinstance(exc.code, int) else 1
+
+
+def _lock_reason(git_dir: str) -> str | None:
+    """The lock reason of the linked tree whose git directory is `git_dir`, None when it is not locked."""
+    try:
+        return pathlib.Path(git_dir, "locked").read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        return None
+
+
+def _console_store() -> str:
+    """The realpath of this checkout's common git directory: `<CONSOLE_ROOT>/.git` when it is a directory (the main checkout), else git's answer; "" when git cannot say."""
+    dot = CONSOLE_ROOT / ".git"
+    if dot.is_dir():
+        return os.path.realpath(dot)
+    store = cp.git(
+        ["rev-parse", "--path-format=absolute", "--git-common-dir"],
+        cwd=str(CONSOLE_ROOT),
+        foreign=True,
+    )
+    return os.path.realpath(store) if store else ""
+
+
+def hook_place() -> tuple[bool, str]:
+    """`(own, kind)` for the repository git runs this hook for, from ONE `rev-parse`: `own` is `_own_store`'s predicate (its common git directory is this checkout's or below it), `kind` the tree kind (the section above; a submodule tree answers its superproject's, one more `rev-parse`). `(False, "")` when git cannot name the repository."""
+    out = _git(
+        [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir",
+            "--absolute-git-dir",
+            "--show-superproject-working-tree",
+        ]
+    )
+    lines = out.split("\n") if out else []
+    if len(lines) < 2:
+        return False, ""
+    store, common = _console_store(), os.path.realpath(lines[0])
+    own = bool(store) and (common == store or common.startswith(store + os.sep))
+    if cp.lease_root(os.getcwd()):
+        return own, "lease"
+    git_dir = lines[1]
+    if len(lines) > 2 and lines[2]:
+        git_dir = cp.git(["rev-parse", "--absolute-git-dir"], cwd=lines[2], foreign=True) or ""
+        if not git_dir:
+            return own, ""
+    reason = _lock_reason(git_dir)
+    if reason is None:
+        return own, "main" if os.path.basename(os.path.dirname(git_dir)) != "worktrees" else "other"
+    if reason.startswith(LEASE_LOCK_PREFIX):
+        return own, "lease"
+    return own, reason if reason in LOCK_KINDS else "other"
+
+
+# THE PROCFS SEAM (scope githook-procfs in .ci/rediacc_ci/quality/hook_cross_os.py): the root is named once, from the environment, and `process_ms` builds both reads from it. macOS has no procfs, so there the reads raise OSError and `process_ms` answers None, which the row records as null; the commit is never refused for it.
+PROCFS_ROOT = os.environ.get("REDIACC_GITHOOK_PROCFS", "/proc").rstrip("/")
+
+
+def process_ms() -> float | None:
+    """Milliseconds since the kernel started this hook process: interpreter start-up and the loading of this module and the three beside it, which `ms` (the hook's own work) leaves out. Read from `<PROCFS_ROOT>/self/stat` (start time in clock ticks after boot) and `<PROCFS_ROOT>/uptime`, so the resolution is a clock tick (10 ms); None where either file cannot be read or parsed (a host with no procfs)."""
+    try:
+        stat = pathlib.Path(PROCFS_ROOT + "/self/stat").read_text(encoding="ascii")
+        uptime = float(pathlib.Path(PROCFS_ROOT + "/uptime").read_text(encoding="ascii").split()[0])
+        # Field 22 of proc(5), counted after the parenthesized command name, which may hold spaces.
+        ticks = int(stat.rsplit(")", 1)[1].split()[19])
+        hertz = os.sysconf("SC_CLK_TCK")
+    except (OSError, ValueError, IndexError):
+        return None
+    return round((uptime - ticks / hertz) * 1000, 1)
+
+
+def append_ledger(path: pathlib.Path, record: dict) -> None:
+    """dispatch.append_ledger, spelled here: ONE `os.write` of ONE sorted, compact JSON line on an O_APPEND handle, the parent made on first use. Raises OSError."""
+    line = (json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_BINARY", 0)
+    try:
+        fd = os.open(str(path), flags, 0o644)
+    except FileNotFoundError:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(str(path), flags, 0o644)
+    try:
+        os.write(fd, line)
+    finally:
+        os.close(fd)
+
+
+def record_hook_run(hook: str, rc: int, started: float, crashed: list[str]) -> bool:
+    """Append this hook run's ledger row (the section above). True once written; a failed write or an unreadable place is one stderr line and False, never a different exit code."""
+    if hook not in RECORDED_HOOKS:
+        return False
+    ms = round((time.perf_counter() - started) * 1000, 2)
+    try:
+        own, kind = hook_place()
+        if own:
+            path = CONSOLE_ROOT.joinpath(*LEDGER_REL)
+        else:
+            named = _git(["config", "--get", LEDGER_CONFIG_KEY])
+            if not named:
+                return False
+            path = pathlib.Path(named)
+        record = {
+            "chain": "git:%s" % hook,
+            "refused_by": None,
+            "rc": rc,
+            "ms": ms,
+            "process_ms": process_ms(),
+            "steps": dict(_STEPS),
+            "tree": kind,
+            "slow": [],
+            "crashed": list(crashed),
+            "timed_out": [],
+            "session": None,
+            "ts": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        append_ledger(path, record)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        sys.stderr.write(
+            "commit-policy: hook ledger row for %s not written (%s: %s); the hook's answer is unchanged\n"
+            % (hook, type(exc).__name__, exc)
+        )
+        return False
+    return True
 
 
 def main(hook: str, argv: list[str]) -> int:
@@ -1659,10 +2814,21 @@ def main(hook: str, argv: list[str]) -> int:
 
 
 def shim(path: str) -> None:
-    """The entry every hook file calls: its own basename names the hook."""
+    """The entry every hook file calls: its own basename names the hook. The run is timed into the hook ledger (`record_hook_run`), a crash included, before the exit."""
+    hook = pathlib.Path(path).name
+    started = time.perf_counter()
+    code = 1
+    crashed: list[str] = []
     try:
-        code = main(pathlib.Path(path).name, sys.argv[1:])
+        code = main(hook, sys.argv[1:])
     except subprocess.SubprocessError as exc:
         sys.stderr.write("commit-policy: hook failed to run git (%s); allowing\n" % exc)
         code = 0
+    except BaseException as exc:
+        if not isinstance(exc, SystemExit):
+            crashed = [type(exc).__name__]
+        code = _exit_code(exc)
+        raise
+    finally:
+        record_hook_run(hook, code, started, crashed)
     sys.exit(code)

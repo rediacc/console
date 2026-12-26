@@ -1,5 +1,5 @@
 /**
- * `rdc server install --offline --bundle <dir>` and `rdc server licence mint`
+ * `rdc server install --offline --bundle <dir>` and `rdc server cert mint`
  * (PLAN-enterprise-tenants C11) against a scripted box: the verified bundle, the offline
  * preflight, the proxy image, no upstream call, the stop at the licence request and the resume
  * with the minted cert.
@@ -40,7 +40,7 @@ import { licenceMint } from '../bundle/offline.js';
 import { ServerInstall } from '../install.js';
 import { requestFile, serverStateDir } from '../state.js';
 import type { ServerDeps } from '../types.js';
-import { BOX_KEY, certFor, type Fake, type FakeOptions, makeFake } from './fakes.js';
+import { BOX_KEY, certFor, type Fake, type FakeOptions, makeFake, signerOf } from './fakes.js';
 
 const DOMAIN = 'acme.example.com';
 const BUNDLE = '/bundles/acme';
@@ -87,7 +87,11 @@ async function offlineFake(
 }
 
 const install = (fake: Fake, opts: Record<string, unknown> = {}) =>
-  new ServerInstall({ ...BASE, ...opts }, fake.deps, NO_PROMPTS).run();
+  new ServerInstall(
+    { ...BASE, signer: signerOf(fake.files, BUNDLE), ...opts },
+    fake.deps,
+    NO_PROMPTS
+  ).run();
 
 const boxCert = () => Buffer.from(certFor(BOX_KEY), 'base64').toString('utf-8');
 
@@ -115,7 +119,7 @@ describe('an offline install from a bundle', () => {
     const fake = await offlineFake({ preflight: { renet: '0' } }, boxCert());
     await install(fake, { cert: '/certs/box.json' });
     const load = fake.calls.findIndex((c) => c === 'ssh m1 proxy-load');
-    const setup = fake.calls.indexOf('rdc machine setup m1 --offline');
+    const setup = fake.calls.indexOf('rdc machine setup m1 --yes --offline');
     expect(load).toBeGreaterThan(-1);
     expect(setup).toBeGreaterThan(load);
     expect(fake.uploads).toHaveLength(1);
@@ -129,13 +133,14 @@ describe('an offline install from a bundle', () => {
     expect(fake.calls).not.toContain('ssh m1 proxy-load');
   });
 
-  it('uploads the server and RustFS tars and their list through repo sync, and marks the box offline', async () => {
+  it('uploads the server, RustFS and llama.cpp tars and their list through repo sync, and marks the box offline', async () => {
     const fake = await offlineFake({}, boxCert());
     await install(fake, { cert: '/certs/box.json' });
     const uploads = fake.calls.filter((c) => c.startsWith('rdc repo sync upload'));
     expect(uploads.map((c) => c.split('--remote-file ')[1].split(' ')[0])).toEqual([
       'images/server.tar',
       'images/rustfs.tar',
+      'images/llama.tar',
       'images/manifest.txt',
     ]);
     expect(uploads.every((c) => c.includes(`--local ${BUNDLE}/images/`))).toBe(true);
@@ -208,8 +213,10 @@ describe('what an offline install refuses', () => {
     expect(fake.calls).toEqual([]);
   };
 
-  it('--licence free', () => refused({ licence: 'free' }, /offline\.noFree/));
+  it('--licence free', () => refused({ licence: 'free' }, /errors\.licenceFreeRefused/));
   it('--offline without --bundle', () => refused({ bundle: undefined }, /offline\.needsBundle/));
+  it('--bundle without --signer', () => refused({ signer: undefined }, /offline\.needsSigner/));
+  it('a wrong --signer fingerprint', () => refused({ signer: 'c'.repeat(64) }, /signerMismatch/));
   it('a Let us Encrypt or Cloudflare TLS method', () =>
     refused({ tls: 'letsencrypt' }, /offline\.tlsByoOnly/));
   it('--cf-token', () => refused({ cfToken: 'x' }, /offline\.noCfToken/));

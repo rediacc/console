@@ -1,0 +1,67 @@
+Kabul Edilebilir Kullanım Politikası
+Yürürlük Tarihi: 28 Ocak 2027
+
+1. Kapsam
+
+Bu Kabul Edilebilir Kullanım Politikası ("Politika"), CLI, Renet Ajanı, hesap portalı, API, barındırılan yedek depolama ve Ücretsiz Lisans dahil, Rediacc OÜ ("Rediacc") Hizmetlerini kullanan herkes için geçerlidir. Hizmet Koşullarının <https://www.rediacc.com/tr/terms-of-service> parçasıdır ve orada tanımlanan terimler burada da aynı anlama gelir. Bu Politika İngilizce yazılmıştır. Çeviriler yalnızca kolaylık sağlamak amacıyla sunulur; bir çeviri İngilizce sürümden farklıysa İngilizce sürüm geçerlidir.
+
+Depolar, Rediacc'ın kontrol etmediği Makinelerde çalışır. Bu Politika, Hizmetlerle dağıtılan her şey için yine geçerlidir; Müşteri, her Yetkili Kullanıcıdan ve Hesabı kapsamında ya da Makinelerinde bulunan kendi her otomasyonundan sorumludur. Yapay Zekâ Asistanı için Hizmet Koşulları Bölüm 12 geçerlidir.
+
+2. Yasaklı İçerik
+
+Hizmetler şunları depolamak, barındırmak, dağıtmak veya işlemek için kullanılamaz:
+
+- çocuk cinsel istismarı materyali veya reşit olmayanları cinsel olarak istismar eden ya da tehlikeye atan içerik
+- başkalarının fikri mülkiyet, gizlilik veya diğer haklarını ihlal eden veya haksız yere kullanan içerik
+- kötü amaçlı yazılım, fidye yazılımı, casus yazılım, botnet denetleyicileri veya sistemlere ya da verilere zarar vermek için tasarlanmış diğer kodlar
+- barındırıldığı veya erişildiği yerde hukuka aykırı olan içerik; terör içeriği ve yasa dışı nefret söylemi dahil
+- hukuki dayanak olmaksızın işlenen kişisel veriler
+
+3. Yasaklı Faaliyetler
+
+Hizmetler şu amaçlarla kullanılamaz:
+
+- Rediacc'ınkiler dahil herhangi bir sisteme, ağa, hesaba veya veriye yetkisiz erişim sağlamak ya da sağlamaya çalışmak
+- Rediacc'ın önceden yazılı izni olmadan Rediacc altyapısını taramak, yoklamak, sızma testine veya yük testine tabi tutmak
+- hizmet reddi saldırıları başlatmak veya kolaylaştırmak ya da kötüye kullanım için açık proxy, açık röle veya anonimleştirme hizmetleri işletmek
+- istenmeyen toplu iletişim (spam) göndermek, kimlik avı veya dolandırıcılık yapmak
+- Platformda veya barındırılan yedek depolamada kripto para madenciliği yapmak
+- herhangi bir kişi ya da kuruluşun kimliğine bürünmek veya bir bağlantıyı yanlış beyan etmek
+- ihracat kontrolü veya yaptırım yasalarını ihlal etmek
+- uygulanabilir herhangi bir yasayı veya düzenlemeyi ihlal etmek
+- Yapay Zekâ Asistanını AB Yapay Zekâ Yasası (Tüzük (AB) 2024/1689) anlamında yüksek riskli bir yapay zekâ sistemine dönüştürmek veya onu böyle bir amaçla kullanmak, örneğin kritik altyapının güvenlik bileşeni olarak ya da bir tıbbi cihazı veya bir kişinin hayatının doğrudan bağlı olduğu bir sistemi kontrol etmek için. Bir hastane veya böyle bir altyapının işletmecisi için de olsa, sunucuların olağan yönetimine izin verilir
+- Yapay Zekâ Asistanının bir kişinin işi, kredisi, eğitimi, sigortası veya kamusal yardımı hakkında karar vermesini sağlamak. Sunucuların ve kullanıcı hesaplarının olağan yönetimine izin verilir
+- Yapay Zekâ Asistanının sorularını, sınırlarını veya politikalarını aşmak ya da onun kendi onay isteklerini yanıtlamasını sağlamak
+- Rediacc AI hizmetini, modeli sağlayan şirketin kullanım kurallarına aykırı şekilde kullanmak. Rediacc AI ilk kez kullanılmadan önce kabul ettiğiniz metin bu kurallara bağlantı verir
+- Yapay Zekâ Asistanını, biz buna yazılı olarak onay vermedikçe, günlüklerinde veya dosyalarında özel kategorilerdeki kişisel veriler (örneğin sağlık verileri) ya da meslek sırrı kapsamındaki bilgiler bulunan depolarda kullanmak. Rediacc AI için istisna yoktur
+
+4. Platformun ve Ücretsiz Planların Kötüye Kullanımı
+
+Şunlar yasaktır:
+
+- lisans doğrulamasını, Makine limitlerini, hız limitlerini, boyut limitlerini veya diğer teknik limitleri aşmak ya da aşmaya çalışmak
+- Ücretsiz Lisansları veya Hesapları toplu olarak, dönüşümlü ağ adresleri veya Makine tanımlayıcılarıyla ya da Ücretsiz Lisans limitlerini atlatmaya yönelik başka yollarla edinmek
+- Platforma müdahale etmek veya ona makul olmayan yük bindirmek ya da başkaları için hizmeti bozacak şekilde kullanmak
+- Rediacc'ın önceden yazılı onayı olmadan Hizmetleri üçüncü taraflara yönetilen hizmet olarak yeniden satmak, yeniden dağıtmak veya sunmak
+- Hesap kimlik bilgilerini veya API belirteçlerini Hesabın Yetkili Kullanıcıları dışında paylaşmak
+- personelimizi şiddetle veya başka bir ciddi zararla tehdit etmek ya da bir uyarıdan sonra onları yeniden taciz etmek veya onlara yeniden ağır hakaret etmek. Bir hakaretten sonra Rediacc ilk adım olarak yalnızca iletişimi sınırlar, örneğin e-postayla, ve bu nedenle ücretli bir hizmeti durdurmaz. Şikâyet, eleştiri, olumsuz bir değerlendirme veya hukuki bir talep bunların hiçbiri sayılmaz
+
+5. Güvenlik Araştırması
+
+İyi niyetli güvenlik araştırması, "Security" konusuyla contact@rediacc.com <mailto:contact@rediacc.com> adresine bildirildiğinde, gizlilik ihlallerinden, veri tahribatından ve hizmetin bozulmasından kaçındığında ve araştırmacının sahip olduğu Hesaplar ile Makinelerle sınırlı kaldığında memnuniyetle karşılanır. Rediacc bu koşullara uyan araştırmalara karşı işlem yapmaz.
+
+6. İhlallerin Bildirilmesi
+
+Bu Politikanın şüpheli ihlalleri "Abuse" konusuyla contact@rediacc.com <mailto:contact@rediacc.com> adresine bildirilebilir. Telif hakkı şikâyetleri Hizmet Koşullarının <https://www.rediacc.com/tr/terms-of-service> Telif Hakkı Şikâyetleri bölümündeki prosedürü izler. Yasa dışı içerik bildirimleri, uygulandığı yerde AB Dijital Hizmetler Yasası uyarınca ele alınır.
+
+7. Uygulama
+
+Rediacc şüpheli ihlalleri inceleyebilir. Tedbirler; uyarı, Platformdaki içeriğin kaldırılması, askıya alma veya sözleşmenin sona erdirilmesi ve hukuka aykırı faaliyetin yetkili makamlara bildirilmesidir. Bildirim, koşullar, nelerin devam ettiği ve nasıl itiraz edebileceğiniz yalnızca Hizmet Koşulları <https://www.rediacc.com/tr/terms-of-service> Bölüm 21'den doğar. Rediacc içeriğiniz nedeniyle harekete geçerse size neyin ve ne kadar süreyle etkilendiğini, olguları, karara bir programın katılıp katılmadığını, kuralı veya yasayı ve nasıl itiraz edebileceğinizi bildirir. Yasa yasaklamadıkça bunu en geç tedbir başladığında alırsınız.
+
+8. Bu Politikadaki Değişiklikler
+
+Rediacc bu Politikayı Hizmet Koşullarındaki <https://www.rediacc.com/tr/terms-of-service> değişiklik prosedürü uyarınca güncelleyebilir.
+
+Sorularınız mı var?
+
+Bu Kabul Edilebilir Kullanım Politikası hakkında sorularınız varsa veya kötüye kullanımı bildirmeniz gerekiyorsa bize contact@rediacc.com <mailto:contact@rediacc.com> adresinden ulaşın.

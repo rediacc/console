@@ -1,0 +1,252 @@
+{
+  "hero": {
+    "install": {
+      "tabs": {
+        "linux": "Linux",
+        "macos": "macOS",
+        "windows": "Windows"
+      }
+    }
+  },
+  "pages": {
+    "contractNotice": {
+      "cancel": {
+        "title": "Säg upp avtal här",
+        "intro": "Här kan du säga upp en betald plan utan att logga in. Planen löper sedan till slutet av den tid du redan har betalat för. Du får genast ett mejl med datum och klockslag.",
+        "button": "Säg upp nu",
+        "declaration": "Jag säger upp det avtal som anges nedan.",
+        "doneTitle": "Din uppsägning har kommit fram",
+        "otherAsk": "Har du beställt som privatperson under de senaste 14 dagarna?"
+      },
+      "withdraw": {
+        "title": "Ångra avtalet",
+        "intro": "Om du har beställt som privatperson kan du frånträda avtalet inom 14 dagar, utan att ange något skäl. Om den sista dagen infaller under en helg eller på en helgdag räknas nästa arbetsdag. Du får genast ett mejl med datum och klockslag.",
+        "button": "Bekräfta frånträde",
+        "declaration": "Jag frånträder det avtal som anges nedan.",
+        "doneTitle": "Ditt frånträde har kommit fram",
+        "otherAsk": "Vill du avsluta en plan som har löpt längre?"
+      },
+      "fields": {
+        "name": "Namn",
+        "accountEmail": "Kontots e-postadress",
+        "contractRef": "Faktura- eller avtalsnummer (valfritt)",
+        "cause": "Typ av uppsägning",
+        "reason": "Skäl",
+        "when": "Avtalets slut",
+        "day": "Dag",
+        "receiptEmail": "Annan e-postadress för bekräftelsen (valfritt)"
+      },
+      "hints": {
+        "accountEmail": "Med den hittar vi ditt avtal.",
+        "contractRef": "Numret står på din faktura. Vi hittar avtalet även utan det.",
+        "receiptEmail": "Annars går bekräftelsen till kontots adress."
+      },
+      "cause": {
+        "ordinary": "Ordinär uppsägning",
+        "forCause": "Uppsägning av ett allvarligt skäl"
+      },
+      "when": {
+        "earliest": "Så tidigt som möjligt",
+        "day": "En viss dag"
+      },
+      "sending": "Skickar...",
+      "errors": {
+        "required": "Ange ditt namn och kontots e-postadress.",
+        "day": "Välj dagen.",
+        "failed": "Det kom inte fram. Försök igen, eller skicka ett mejl till oss."
+      },
+      "done": {
+        "mail": "Vi har skickat en bekräftelse till dig via e-post. Du kan även spara den här.",
+        "noMail": "Vi har tagit emot den, men mejlet har inte skickats ännu. Spara bekräftelsen här.",
+        "save": "Spara bekräftelsen",
+        "received": "Mottaget",
+        "reference": "Referens",
+        "next": "Kontots ägare får också ett mejl med en knapp som genomför den direkt. Om knappen inte används gör någon av oss det. I båda fallen gäller din förklaring från den tidpunkt som visas ovan."
+      },
+      "byMail": "Du kan också skriva till oss:"
+    },
+    "downloads": {
+      "meta": {
+        "title": "Ladda ned Rediacc CLI för alla plattformar | Rediacc",
+        "description": "Ladda ned Rediacc CLI för Windows, macOS och Linux.",
+        "keywords": "ladda ned Rediacc, CLI, kommandorad, Windows, macOS, Linux"
+      },
+      "hero": {
+        "title": "Ladda ned Rediacc CLI",
+        "subtitle": "Rediacc CLI",
+        "released": "Släppt"
+      },
+      "sections": {
+        "cli": "Kommandoradsgränssnitt (CLI)"
+      },
+      "platforms": {
+        "windows": "Windows",
+        "macos": "macOS",
+        "linux": "Linux"
+      },
+      "architectures": {
+        "x64": "x64 (64-bitars)",
+        "x64_intel": "Intel (x64)",
+        "arm64": "ARM64",
+        "arm64_apple": "Apple Silicon (ARM64)"
+      },
+      "actions": {
+        "download": "Ladda ned"
+      },
+      "cli": {
+        "description": "Ett litet, snabbt verktyg som du kör i ett terminalfönster. Passar för servrar som du hanterar utan skärm, eller för att köra samma kommando på många maskiner samtidigt. Anslut till servrar, kör kommandon, skicka ut uppdateringar. Ingen webbläsare behövs."
+      },
+      "noReleases": "Inga versioner är tillgängliga just nu. Titta tillbaka senare.",
+      "autoUpdate": {
+        "title": "Om automatiska uppdateringar",
+        "description": "Rediacc CLI uppdaterar sig självt. Det letar efter nya versioner och installerar dem åt dig, så att du alltid kör den senaste."
+      },
+      "installation": {
+        "title": "Installationsanvisningar",
+        "cli": "CLI: Ladda ned filen för ditt system. På Linux/macOS öppnar du en terminal och kör 'chmod +x filename' för att göra den körbar. Flytta den sedan till /usr/local/bin."
+      },
+      "closedPlaces": "Den här programvaran innehåller kryptering. Europeiska unionens lagstiftning förbjuder att den levereras till, och används i, Ryssland, Belarus och Nordkorea. Licenser utfärdas inte där.",
+      "requirements": {
+        "title": "Systemkrav",
+        "windows": "Windows 10 eller senare (64-bitars)",
+        "macos": "macOS 11 (Big Sur) eller senare",
+        "linux": "Modern Linux-distribution med glibc 2.28+"
+      },
+      "mobile": {
+        "title": "Osignerade testversioner",
+        "description": "Testversioner av Rediaccs mobilapp, byggda från den senaste main-grenen. De är inte signerade och finns ännu inte i App Store eller Google Play, så jämför SHA-256-kontrollsumman innan du installerar.",
+        "checksum": "SHA-256-kontrollsumma",
+        "pending": "Inte publicerad än",
+        "androidApk": {
+          "name": "Android-APK för felsökning",
+          "note": "Installeras direkt på en Android-telefon eller emulator."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (osignerad)",
+          "note": "Formatet som Google Play tar emot. För testning använder du det med bundletool."
+        },
+        "iosSimulator": {
+          "name": "Version för iOS Simulator",
+          "note": "En zippad .app för simulatorn i Xcode. Den körs inte på en iPhone."
+        }
+      }
+    },
+    "install": {
+      "meta": {
+        "title": "Installera Rediacc CLI: snabbguide",
+        "description": "Installera Rediacc CLI på Linux, macOS eller Windows via APT, DNF, npm eller direkt nedladdning.",
+        "keywords": "install rediacc, apt install, dnf install, npm install, installation av CLI:t"
+      },
+      "hero": {
+        "title": "Installera Rediacc CLI",
+        "subtitle": "Välj det installationssätt du föredrar",
+        "downloadsNote": "Letar du efter CLI-binärfilerna direkt?",
+        "downloadsLink": "Gå till nedladdningssidan"
+      },
+      "methods": {
+        "quick": {
+          "title": "Snabbinstallation",
+          "description": "Rekommenderas. Installerar och uppdaterar CLI:t åt dig."
+        },
+        "apt": {
+          "title": "APT (Debian / Ubuntu)",
+          "description": "För Debian, Ubuntu och besläktade"
+        },
+        "dnf": {
+          "title": "DNF (Fedora / RHEL)",
+          "description": "För Fedora, RHEL, CentOS, Rocky Linux"
+        },
+        "apk": {
+          "title": "APK (Alpine Linux)",
+          "description": "För Alpine Linux och besläktade"
+        },
+        "pacman": {
+          "title": "Pacman (Arch Linux)",
+          "description": "För Arch Linux och besläktade"
+        },
+        "homebrew": {
+          "title": "Homebrew (macOS / Linux)",
+          "description": "För dig som använder macOS eller Linux med Homebrew"
+        },
+        "binary": {
+          "title": "Direkt nedladdning",
+          "description": "Fristående binärfil, ingen pakethanterare behövs"
+        },
+        "docker": {
+          "title": "Docker",
+          "description": "För Docker-användare"
+        }
+      },
+      "verify": {
+        "title": "Kontrollera installationen"
+      },
+      "architectures": {
+        "title": "Arkitekturer som stöds",
+        "method": "Metod",
+        "platform": "Plattform"
+      },
+      "copy": "Kopiera",
+      "copied": "Kopierat!",
+      "platformFilter": {
+        "all": "Alla metoder",
+        "label": "Filtrera efter plattform"
+      }
+    },
+    "partners": {
+      "form": {
+        "fields": {
+          "contactName": "Namn",
+          "contactNamePlaceholder": "För- och efternamn",
+          "jobTitle": "Befattning",
+          "jobTitlePlaceholder": "Roll",
+          "email": "E-post på jobbet",
+          "emailPlaceholder": "du@foretag.se",
+          "phone": "Telefon",
+          "phonePlaceholder": "Valfritt",
+          "company": "Företagets namn",
+          "companyPlaceholder": "Företag",
+          "website": "Webbplats",
+          "websitePlaceholder": "https://example.com",
+          "country": "Land",
+          "countryPlaceholder": "Välj ett land",
+          "partnerTypes": "Hur säljer du? Välj alla som stämmer.",
+          "isDistributor": "Vi arbetar som distributör och säljer vidare genom andra partner.",
+          "howHeard": "Hur fick du höra talas om oss?",
+          "howHeardPlaceholder": "Välj ett alternativ",
+          "message": "Något mer?",
+          "messagePlaceholder": "Berätta om ditt företag och de kunder du betjänar.",
+          "consent": "Jag godkänner att bli kontaktad om Rediaccs partnerprogram."
+        },
+        "partnerTypeOptions": {
+          "reseller": "Återförsäljare",
+          "msp": "Leverantör av driftstjänster",
+          "consultant": "Konsult",
+          "distributor": "Distributör",
+          "referral": "Hänvisningspartner"
+        },
+        "howHeardOptions": {
+          "search": "Sökmotor",
+          "referral": "En kollega eller vän",
+          "event": "Ett evenemang eller webbinarium",
+          "socialMedia": "Sociala medier",
+          "blog": "Blogg eller artikel",
+          "other": "Något annat"
+        },
+        "submit": "Skicka ansökan",
+        "sending": "Skickar...",
+        "success": {
+          "title": "Ansökan har tagits emot",
+          "body": "Tack för din ansökan. Vi läser varje ansökan och svarar snart med e-post."
+        },
+        "errors": {
+          "requiredFields": "Fyll i namn, e-post på jobbet, företag, land och minst ett sätt du säljer på.",
+          "consent": "Godkänn att bli kontaktad så att vi kan svara på ansökan.",
+          "captcha": "Slutför captcha-kontrollen för att fortsätta.",
+          "captchaUnavailable": "Kontrollen kunde inte läsas in: kontrollera anslutningen eller en eventuell annonsblockerare.",
+          "captchaRetry": "Läs in kontrollen igen",
+          "generic": "Något gick fel. Försök igen."
+        }
+      }
+    }
+  }
+}

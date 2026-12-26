@@ -42,7 +42,7 @@ class World:
         self.worklist = tmp_path / "wl.md"
         self.doc: dict = {}
 
-    def stop(self, violations=(), f=None, msg="", level="smart"):
+    def stop(self, violations=(), f=None, msg="", level="on"):
         return OUT.observe(
             self.root, self.worklist, SID, self.doc, level, list(violations), f or fold(), msg
         )
@@ -70,7 +70,9 @@ def test_work_a_tick_of_the_named_item_within_the_window(world):
     assert world.outcomes() == [("open-items", "work")]
     row = world.rows()[0]
     assert row["why"] == "tick #abcd1234"
-    assert (row["verdict"], row["level"], row["session"]) == ("block", "smart", ME)
+    # The verdict recorded is the shipped table's for the key: `advise` since the ruling of 2026-12-18.
+    assert E.verdict("open-items", "on") == E.ADVISE
+    assert (row["verdict"], row["level"], row["session"]) == ("advise", "on", ME)
     assert row["id"].startswith("eo-")
 
 
@@ -134,13 +136,13 @@ def test_overruled_the_claim_is_refuted_by_a_closed_item(world):
 
 
 def test_operator_override_lowering_the_effort_level(world):
-    world.stop([("no-remaining", False, "no Remaining section")], level="high")
-    world.stop([], level="low")
+    world.stop([("no-remaining", False, "no Remaining section")], level="on")
+    world.stop([], level="off")
     rows = world.rows()
     op = [r for r in rows if r.get("kind") == "operator"]
     assert op
     assert (op[0]["signal"], op[0]["strong"]) == ("effort-change", True)
-    assert (op[0]["from"], op[0]["to"]) == ("high", "low")
+    assert (op[0]["from"], op[0]["to"]) == ("on", "off")
     out = [r for r in rows if r.get("kind") == "outcome"]
     assert [(r["key"], r["outcome"], r["strong"]) for r in out] == [
         ("no-remaining", "overruled", True)
@@ -159,17 +161,37 @@ def test_operator_override_an_accepted_demotion_answer(world):
     assert any(r.get("signal") == "ask-answer" for r in world.rows())
 
 
+def test_a_stored_previous_level_the_dial_retired_does_not_stop_the_bookkeeping(world):
+    """`low` left the dial on 2026-12-04, and `quiet`, `smart` and `high` followed it the same day, and a session's state can still hold it as the level of its last stop. `rank` of a retired level raises, and `observe` suppresses every exception, so the stop's rows were lost and the stored level never moved: the same loss on every later stop with a pending emission. A retired previous level is a migration, not an operator action: no effort-change row, nothing overruled, and the bookkeeping runs."""
+    world.stop([("no-remaining", False, "no Remaining section")], level="on")
+    assert len(world.doc[OUT.STATE_KEY]["pending"]) == 1
+    world.doc[OUT.STATE_KEY]["level"] = "low"
+    assert "low" not in OUT.wl_effort.LEVELS
+    world.stop([("plan-drift", False, "drift")], level="on")
+    st = world.doc[OUT.STATE_KEY]
+    assert st["level"] == "on"
+    assert sorted(e["key"] for e in st["pending"]) == ["no-remaining", "plan-drift"]
+    assert [r for r in world.rows() if r.get("kind") == "operator"] == []
+    assert world.outcomes() == []
+    # CONTROL: from here a real lowering is recorded and overrules what the lower level turns off.
+    world.stop([], level="off")
+    assert [(r["from"], r["to"]) for r in world.rows() if r.get("kind") == "operator"] == [
+        ("on", "off")
+    ]
+    assert ("plan-drift", "overruled") in world.outcomes()
+
+
 def test_control_raising_the_level_overrules_nothing(world):
-    world.stop([OPEN], fold(item("abcd1234")), level="low")
-    world.stop([], fold(item("abcd1234")), level="high")
+    world.stop([OPEN], fold(item("abcd1234")), level="off")
+    world.stop([], fold(item("abcd1234")), level="on")
     assert world.outcomes() == []
 
 
 def test_a_ci_red_after_an_emission_marks_it_a_miss(world):
-    world.stop([("plan-drift", False, "drift")], level="low")
-    world.stop([("ci-red", True, "CI is red")], level="low")
-    world.stop([], level="low")
-    world.stop([], level="low")
+    world.stop([("plan-drift", False, "drift")], level="off")
+    world.stop([("ci-red", True, "CI is red")], level="off")
+    world.stop([], level="off")
+    world.stop([], level="off")
     rows = {r["key"]: r for r in world.rows() if r.get("kind") == "outcome"}
     assert rows["plan-drift"]["verdict"] == "off"
     assert rows["plan-drift"]["miss"] is True
@@ -192,7 +214,7 @@ def test_one_emission_per_key_while_pending_and_per_text_after(world):
 def test_note_records_advisories_only_inside_a_stop(world):
     OUT.note(world.doc, "agent-hint", "a hint", True)
     assert OUT.STATE_KEY not in world.doc, "no stop in progress: nothing recorded"
-    E.activate("smart")
+    E.activate("on")
     OUT.note(world.doc, "agent-hint", "a hint", True)
     OUT.note(world.doc, "hint-proposals", "2 pending", False)
     OUT.note(world.doc, "effort-tune", "the tuner's own request", True)
@@ -213,7 +235,7 @@ def test_subjects_reads_ids_plans_paths_and_the_key_suffix():
 
 
 def test_observe_never_raises(world):
-    assert OUT.observe(world.root, world.worklist, SID, world.doc, "smart", [None], None, "") == []
+    assert OUT.observe(world.root, world.worklist, SID, world.doc, "on", [None], None, "") == []
 
 
 # ---- through the real Stop hook ------------------------------------------------------------------
@@ -229,15 +251,15 @@ def wl(tmp_path):
 
 def test_the_stop_hook_writes_rows_to_the_project_ledger(wl):
     assert wl.cli("--add", ME, "(%s) do the thing" % ME).rc == 0
-    # `open-items` blocks from smart since 35afbb54e (tuner e8); at low it only advises, so no block row is written.
-    wl.settings(effort="smart")
+    # `open-items` blocks at on; at off it is off, so no block row is written.
+    wl.settings(effort="on")
     for _ in range(4):
         wl.say("still going")
         assert wl.run().decision == "block"
     path = wl.proj / "agent" / "ledgers" / "effort-outcomes.jsonl"
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     keys = {(r["key"], r["verdict"], r["level"]) for r in rows}
-    assert ("open-items", "block", "smart") in keys, rows
+    assert ("open-items", "block", "on") in keys, rows
     assert all(r["outcome"] in OUT.OUTCOMES for r in rows if r.get("kind") == "outcome")
 
 

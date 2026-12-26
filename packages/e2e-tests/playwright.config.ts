@@ -2,6 +2,7 @@ import path from 'node:path';
 import * as test from '@playwright/test';
 import dotenv from 'dotenv';
 import { landlockGrepInvert } from './src/utils/landlockSelection';
+import { subdirectoryIgnores } from './src/utils/suiteDirs';
 
 dotenv.config({ path: path.resolve(__dirname, '.env'), quiet: true });
 
@@ -27,8 +28,13 @@ export default test.defineConfig({
    * every one of them at runtime for lack of a cluster/second-group — 38
    * dishonest "skipped" lines that look like coverage but run elsewhere. Only
    * ceph was excluded originally; kube/ and migrate/ were added later and the
-   * ignore list was never updated. Keep this list in sync with the subdirs. */
-  testIgnore: ['**/ceph/**', '**/kube/**', '**/migrate/**', '**/ops-lifecycle/**'],
+   * ignore list was never updated, and multicluster/ was missed again on
+   * 2026-12-03, so its local-only 01-03 files matched the test-01..03 projects.
+   * The list is now every subdirectory of tests/. subdirectoryIgnores throws
+   * when one has no playwright.<suite>.config.ts testDir and is not named in
+   * UNOWNED_SUITE_DIRS (ops-lifecycle, run by hand), so a new suite directory
+   * cannot drop out of every run silently. */
+  testIgnore: subdirectoryIgnores(__dirname),
   /* Suites tagged @landlock need a Rediaccfile up()/down(), which renet refuses where Landlock is inactive by default
    * (oracle-10). They are left out of that leg here, by topology, because the zero-skip gate rejects collect-then-skip. */
   grepInvert: landlockGrepInvert(process.env.VM_IMAGE),
@@ -113,10 +119,15 @@ export default test.defineConfig({
     ...(process.env.CI ? [] : [{ name: 'test-20', testMatch: '20-*.test.ts' }]),
     { name: 'test-21', testMatch: '21-*.test.ts' },
     { name: 'test-22', testMatch: '22-*.test.ts' },
-    // CLI-migrate routing (suites 23a and 23b) — first rdc-driven e2e (CliRunner). Two workers, no ceph; distro-agnostic routing logic, so CI runs them only with CLI_SUITE=1 (ct-tests.yml test-e2e-full-integration, on separate ubuntu-24.04 legs). Always runs locally and in the vm:check cli-migrate-23 leg, where one invocation takes both files on one fleet; workers: 1 and fullyParallel: false (above) run them one at a time, 23a then 23b, never concurrently.
+    // CLI-migrate routing, ordering and family moves (suites 23a to 23d) — rdc-driven e2e (CliRunner). Two workers, no ceph; distro-agnostic logic, so CI runs them only with CLI_SUITE=1 (ct-tests.yml test-e2e-full-integration, each on its own ubuntu-24.04 leg). Always runs locally and in the vm:check cli-migrate-23 leg, where one invocation takes all four files on one fleet; workers: 1 and fullyParallel: false (above) run them one at a time, 23a to 23d by file name, never concurrently.
     ...(process.env.CI && process.env.CLI_SUITE !== '1'
       ? []
-      : [{ name: 'test-23', testMatch: ['23a-*.test.ts', '23b-*.test.ts'] }]),
+      : [
+          {
+            name: 'test-23',
+            testMatch: ['23a-*.test.ts', '23b-*.test.ts', '23c-*.test.ts', '23d-*.test.ts'],
+          },
+        ]),
     // Chunk-store backup, machine tier (suite 25). Unconditional: it needs only a worker VM, which every E2E Workers leg has, and it carries the live coverage of the `backup_verify` verb (check:ci-e2e-coverage counts a verb dark unless a suite a LIVE config selects exercises it). It never skips where a worker exists, which is what `--fail-on-skip` requires.
     { name: 'test-25', testMatch: '25-*.test.ts' },
     // Suite 26 (control plane + upload engine) needs an account server and a renet that registers the chunk-store run verb — neither exists on the E2E Workers legs, and a skip there is a job failure. Gated, so CI collects nothing rather than skipping. Locally it always runs and fails closed on its own prerequisites.
@@ -139,5 +150,11 @@ export default test.defineConfig({
       : []),
     // Detached jobs on a worker (suite 32, PLAN-jobs-backup-real-machine-tests E1): two concurrent `renet job start/claim` processes against one spool, asserted on machine state. Unconditional: it needs only a worker VM, which every E2E Workers leg has.
     { name: 'test-32', testMatch: '32-*.test.ts' },
+    // Forensics level (suite 33, PLAN-forensics-investigation FI14): the forensics_level verb writes the repo's capture level under /etc/rediacc/forensics. Unconditional: it needs only a worker VM, which every E2E Workers leg has.
+    { name: 'test-33', testMatch: '33-*.test.ts' },
+    // Browser VS Code behind the route server's portal-token gate (PLAN-vscode-browser-exposure V5): expose, admit a fresh token once, refuse a spent one, unexpose, and the idle reaper after its real 15 minute window. Unconditional: it needs a worker VM and the account server every E2E Workers leg starts (its TEST_MODE seams seed the suite's own console user).
+    { name: 'test-34', testMatch: '34-*.test.ts' },
+    // Write freeze and route switch (suite 35, PLAN-ai-security-fixes-mobile RV3, RV4): repository_freeze, repository_thaw, repository_route_switch and repository_route_reset on a grand and its fork running the nginx fixture. Unconditional: it needs only a worker VM, which every E2E Workers leg has, and the nginx:alpine pull suite 28 already makes.
+    { name: 'test-35', testMatch: '35-*.test.ts' },
   ],
 });

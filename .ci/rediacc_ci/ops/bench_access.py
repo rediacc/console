@@ -6,6 +6,8 @@
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access remove <ip>
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access preflight     # ci:quick's step: probe bench, run add-current only on a 403, never fails
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access clear         # empty the list, enforcement stays on (refused while an address is pinned)
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access open-door claude   # let claude.ai reach the bench MCP host for DOOR_MINUTES, then it shuts itself
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access close-door         # shut it now
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access verify-pinned # read-only: exit 1 when a pinned address is missing from the live rule
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access disable       # delete the rule, bench is open again
 
@@ -13,9 +15,9 @@ WHO RUNS IT. An operator or an AI session whose bench request answers Cloudflare
 
 THE MECHANISM: a zone WAF custom rule (Cloudflare Rulesets API, phase `http_request_firewall_custom`, action `block`). The bench hosts live in the rediacc.cloud product zone; the plan was read live on 2026-10-26 on the rediacc.com zone, where `plan.name` was `Free Website`, and a Free-plan zone is the assumption here, and Cloudflare's WAF custom rules page lists, for Free: "Number of rules 5 ... Supported actions All except Log" (https://developers.cloudflare.com/waf/custom-rules/), so a Free zone has a block action and room for the one rule this script owns. A custom block response is NOT available on Free: the first live write on 2026-10-26 was refused with `not entitled to use a custom response`, so a blocked request gets Cloudflare's own 403 page, and the fix is named by the tooling instead (this script's HINT, printed by deploy_bench on a 403, and the bench notes in .claude/agents/account-dev.md and docs/agent-reference/local-env.md). The rule is found by its description, so other custom rules on the zone are never touched. IP Access Rules were rejected: they match the whole account or zone, not two hostnames.
 
-WHAT THE RULE BLOCKS. Every request to a bench host (the route patterns of `workers/*/wrangler.bench*.toml`: the eu, us and asia account hosts and their proxy hosts) whose source IP is not in the list, EXCEPT `GET` of the two health paths (`/account/api/v1/health`, `/v1/health`). The exemption is what keeps the automated callers working: `ops-telemetry-probe.yml` (six-hourly, GitHub runner egress, a different IP every run) probes exactly those two paths, and a health answer discloses nothing but liveness. The proxy Worker's own calls to the account Worker are service bindings (`workers/proxy/wrangler.bench-eu.toml` ACCOUNT and ISSUER), which never pass the zone's edge rules. Every other caller (deploy_bench, deploy_proxy's smoke past /v1/health, console_executor, the CLI against `--config bench`, the portal in a browser) is an operator or an AI session on its own machine and runs `add-current` first.
+WHAT THE RULE BLOCKS. Every request to a bench host (the route patterns of `workers/*/wrangler.bench*.toml`: the eu, us and asia account hosts and their proxy hosts) whose source IP is not in the list, EXCEPT `GET` of the two health paths (`/account/api/v1/health`, `/v1/health`) and of the session-gate path `/account/api/v1/portal/me`. The exemption is what keeps the automated callers working: `ops-telemetry-probe.yml` (six-hourly, GitHub runner egress, a different IP every run) probes the two health paths, the ops-health Worker probes the session gate from Cloudflare egress (it answered 403 from the rule on 2026-12-03 and went red), and a health answer or an unauthenticated 401 discloses nothing but liveness. The proxy Worker's own calls to the account Worker are service bindings (`workers/proxy/wrangler.bench-eu.toml` ACCOUNT and ISSUER), which never pass the zone's edge rules. Every other caller (deploy_bench, deploy_proxy's smoke past /v1/health, console_executor, the CLI against `--config bench`, the portal in a browser) is an operator or an AI session on its own machine and runs `add-current` first.
 
-EXPIRY. Every unpinned address is allowed for `TTL_DAYS` (7) days from the run that added it (a pinned address, below, never expires). The add time lives in the rule's own `description` (`RULE_DESCRIPTION | added ip=<UTC time> ...`), so the Cloudflare rule is the only store and no local state exists. Every mutating run first drops the addresses older than 7 days (the CLI's clock, UTC), then applies its verb; re-adding a live address refreshes its stamp; the 5-address cap counts what is left after the drop. A LEGACY address (in the expression but with no stamp, written before expiry existed or edited by hand) is treated as EXPIRED and dropped by the next mutating run, never stamped now, so an unknown age cannot become a permanent allowance. `list` is read-only and marks such entries. The expiry is enforced when the script runs, not by Cloudflare: an address stays in the rule past 7 days until the next run (the nightly `add-current` that the rotating IP already needs).
+EXPIRY. Every unpinned address is allowed for `TTL_DAYS` (3) days from the run that added it (a pinned address, below, never expires). The add time lives in the rule's own `description` (`RULE_DESCRIPTION | added ip=<UTC time> ...`), so the Cloudflare rule is the only store and no local state exists. Every mutating run first drops the addresses older than 3 days (the CLI's clock, UTC), then applies its verb; re-adding a live address refreshes its stamp; the 5-address cap counts what is left after the drop. A LEGACY address (in the expression but with no stamp, written before expiry existed or edited by hand) is treated as EXPIRED and dropped by the next mutating run, never stamped now, so an unknown age cannot become a permanent allowance. `list` is read-only and marks such entries. The expiry is enforced when the script runs, not by Cloudflare: an address stays in the rule past 3 days until the next run (the nightly `add-current` that the rotating IP already needs).
 
 PINNED ENTRIES are the exception: `.ci/config/bench-access-pinned.json` lists `{ip, label, reason, plan}` addresses (hostinger's IPv4 and IPv6 /64) that never expire, are never evicted and do not count toward `MAX_IPS`. Every mutating run that reaches the write (`add`, `add-current`, and `remove` once a rule exists) writes each pinned address back into the rule when it is missing (a hand-deleted pin returns on the next run) and keeps an existing stamp. `remove` of a pinned address and `clear` while any is pinned are refused, naming the file; `disable` is not refused, since it deletes the whole rule on purpose (bench is open to every IP, so no pin matters) and the next `add` or `add-current` writes the pins back (`remove` refuses until a rule exists again, since nothing is allowed to remove); unpinning is an edit of that file in a reviewed commit. `list` marks pinned entries, and `verify-pinned` (read-only) exits 1 when a pinned address is absent from the live rule or no rule exists.
 
@@ -24,6 +26,8 @@ IPv6 IS KEPT AS A /64. A host's IPv6 address is a privacy address that rotates w
 PREFLIGHT. `preflight` is the step ci:quick runs first (the `ci:quick` npm script): a read-only GET of bench from this machine (and from the Windows host under WSL), and only a 403 triggers `add-current`. It skips under CI=true, and it ALWAYS exits 0, printing one line on any error, so it can never fail ci:quick.
 
 THE LIST. At most `MAX_IPS` (5) unpinned entries (single addresses or IPv6 /64 prefixes; the pinned ones come first and are extra), oldest first in the rule's expression, which is the record: `add-current` appends the caller's address (re-adding one moves it to the end) and evicts from the front when the list is full. With no rule yet, the first `add` creates it holding the caller's own address, so the first enforcement cannot lock the caller out. `add-current` asks Cloudflare's own trace endpoint for the IPv4 and the IPv6 address it sees (one family may be unreachable and is then skipped), so a dual-stack host is allowed in whichever family curl or node picks.
+
+THE DOOR (operator ruling 2026-12-25: "Yes, only for the test", and keep the code for later sessions). A hosted AI client calls an MCP server from its vendor's addresses, never from this machine, so a test with claude.ai needs them let in. `open-door <client>` adds one exception to the rule: the vendor's published ranges (`DOORS`), on the one MCP bench host, until a UTC second that stands IN THE RULE'S EXPRESSION, so Cloudflare shuts it by itself when nobody runs `close-door`. Everyone who uses that client comes from the same ranges; what protects the host behind the door is the grant in the URL. Every other bench host stays shut, and every other verb keeps an open door and drops one that has run out.
 
 AUTH. `cf_auth.resolve_scoped("bench-access", zone_id=ZONE_ID)`: a supplied `CF_MANAGEMENT_TOKEN`, or a token minted from the Global API Key with `Zone WAF Write` on the rediacc.cloud zone only (plus the user-scoped API Tokens pair its self-destruct needs), deleted at the end of the run. The script re-runs itself under the `bench-access` Bitwarden profile (`CF_GLOBAL_API_KEY`, `CF_EMAIL`) when neither is in the environment. The credential reaches curl on its stdin (`rediacc_ci.core.curl_stdin`), never on argv, and is never printed.
 """
@@ -53,21 +57,48 @@ ZONE_ID = apply_cf_redirect_rules.ZONE_IDS[PRODUCT_DOMAIN]
 PHASE = "http_request_firewall_custom"
 PROFILE = "bench-access"
 MAX_IPS = 5
-TTL_DAYS = 7
+TTL_DAYS = 3
 TTL = datetime.timedelta(days=TTL_DAYS)
 STAMP_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 STAMP_MARK = " | added "
 # The rule is found by this description; nothing else on the zone is read or written.
 RULE_DESCRIPTION = "rediacc bench IP allowlist (rediacc_ci.ops.bench_access)"
-# GET of these paths is never blocked: ops-telemetry-probe.yml probes them from runners with no fixed IP.
-EXEMPT_PATHS = ("/account/api/v1/health", "/v1/health")
-# POST of this exact path is never blocked either: Stripe delivers webhooks from rotating AWS addresses, and the handler verifies the Stripe-Signature header (an unsigned POST gets 401), so admitting the path opens nothing unauthenticated.
-EXEMPT_POST_PATH = "/account/api/v1/webhooks/stripe"
+# GET of these paths is never blocked: ops-telemetry-probe.yml probes the health paths from runners with no fixed IP, and the ops-health Worker's bench session-gate probe (workers/ops-health/src/targets.ts SESSION_GATE_PATH) GETs portal/me from Cloudflare egress; an unauthenticated portal/me answers 401 and discloses nothing.
+EXEMPT_PATHS = ("/account/api/v1/health", "/v1/health", "/account/api/v1/portal/me")
 RUN = "PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_access "
 COMMAND = RUN + "add-current"
 # The one command that DECIDES whether a bench 403 is this rule: it GETs the bench root (no EXEMPT_PATHS entry, and no account API permission applies to it) and runs add-current only when that answers 403, so an ambiguous 403 (the CLI envelope's bare "HTTP 403") is settled and fixed in one step.
 PREFLIGHT_COMMAND = RUN + "preflight"
 HINT = "bench is IP-restricted; run " + COMMAND
+# What a Cloudflare edge block looks like, against what the account API answers: the rule carries no custom body, so a blocked request gets Cloudflare's own page (or a `cf-mitigated` header); the account API answers JSON.
+EDGE_BLOCK_PAGE = re.compile(
+    r"Attention Required! \| Cloudflare|Sorry, you have been blocked|error code: 1020",
+    re.IGNORECASE,
+)
+ALLOWLIST_MESSAGE = (
+    "this machine's IP is not on the bench allowlist (Cloudflare blocked the request before it "
+    "reached the account server); run " + PREFLIGHT_COMMAND.strip()
+)
+
+
+def is_edge_block(status: int, headers: typing.Mapping[str, str] | None, body: str | bytes) -> bool:
+    """True when a 403 is Cloudflare's own block (page text or a `cf-mitigated` header), false for an account API refusal."""
+    if status != 403:
+        return False
+    if any(str(k).lower() == "cf-mitigated" for k in (headers or {})):
+        return True
+    text = body.decode("utf-8", "replace") if isinstance(body, bytes) else body
+    return bool(EDGE_BLOCK_PAGE.search(text))
+
+
+def egress_blocked() -> bool | None:
+    """True when bench answers this machine's own egress 403 at the bench root (the allowlist), False when it answers anything else, None when it cannot be probed."""
+    try:
+        return _probe_local() == 403
+    except _SKIPPED:
+        return None
+
+
 # Cloudflare's own view of the caller's address, one literal per family (the IP literal needs no DNS).
 TRACE_URLS = ("https://1.1.1.1/cdn-cgi/trace", "https://[2606:4700:4700::1111]/cdn-cgi/trace")
 TRACE_TIMEOUT_S = 8.0
@@ -86,7 +117,29 @@ WSL_MARKER = "/proc/sys/fs/binfmt_misc/WSLInterop"
 PINNED_FILE = (".ci", "config", "bench-access-pinned.json")
 PINNED_PATH_TEXT = ".ci/config/bench-access-pinned.json"
 Entry = tuple[str, datetime.datetime | None]
-IP_SET = re.compile(r"ip\.src in \{([^}]*)\}")
+IP_SET = re.compile(r"not ip\.src in \{([^}]*)\}")
+
+
+class Door(typing.NamedTuple):
+    """One exception of the rule: `client`'s ranges on `host` until `until` (UTC, whole seconds)."""
+
+    client: str
+    host: str
+    until: datetime.datetime
+
+
+DOOR_MINUTES = 120
+DOOR_HOST_PREFIX = "mcp.bench-eu."
+# The ranges a hosted client calls MCP servers from, as its vendor publishes them; `source` is the page to read again before a door is trusted.
+DOORS: dict[str, dict[str, typing.Any]] = {
+    "claude": {
+        "ranges": ("160.79.104.0/21", "153.61.216.0/21"),
+        "source": "https://platform.claude.com/docs/en/api/ip-addresses (read 2026-12-25, connector traffic)",
+    },
+}
+DOOR_RE = re.compile(
+    r'\(not \(http\.host eq "([^"]+)" and ip\.src in \{([^}]*)\} and http\.request\.timestamp\.sec lt (\d+)\)\)'
+)
 
 
 class AccessError(Exception):
@@ -163,18 +216,35 @@ def load_pinned(root=None) -> list[str]:
     return found
 
 
-def expression(hosts: list[str], ips: list[str]) -> str:
-    """The rule expression: a bench host, a source outside `ips`, and not a GET of an exempt path or a POST of the Stripe webhook path. With no IPs everything but those is blocked."""
+def door_text(door: Door) -> str:
+    return 'not (http.host eq "%s" and ip.src in {%s} and http.request.timestamp.sec lt %d)' % (
+        door.host,
+        " ".join(DOORS[door.client]["ranges"]),
+        int(door.until.timestamp()),
+    )
+
+
+def door_of(rule: dict | None, now: datetime.datetime) -> Door | None:
+    """The door a rule holds open at `now`. One that has run out, or whose ranges are no client's any more, is no door, so the next write drops it."""
+    found = DOOR_RE.search(str((rule or {}).get("expression", "")))
+    if not found:
+        return None
+    until = datetime.datetime.fromtimestamp(int(found.group(3)), datetime.UTC)
+    ranges = tuple(found.group(2).split())
+    client = next((c for c, d in DOORS.items() if d["ranges"] == ranges), None)
+    return Door(client, found.group(1), until) if client and until > now else None
+
+
+def expression(hosts: list[str], ips: list[str], door: Door | None = None) -> str:
+    """The rule expression: a bench host, a source outside `ips`, not a GET of an exempt path, and not through an open door. With no IPs everything but those is blocked."""
     host_set = " ".join('"%s"' % h for h in hosts)
     path_set = " ".join('"%s"' % p for p in EXEMPT_PATHS)
     parts = ["http.host in {%s}" % host_set]
     if ips:
         parts.append("not ip.src in {%s}" % " ".join(ips))
-    parts.append(
-        'not (http.request.method eq "GET" and http.request.uri.path in {%s}'
-        ' or http.request.method eq "POST" and http.request.uri.path eq "%s")'
-        % (path_set, EXEMPT_POST_PATH)
-    )
+    parts.append('not (http.request.method eq "GET" and http.request.uri.path in {%s})' % path_set)
+    if door is not None:
+        parts.append(door_text(door))
     return "(" + ") and (".join(parts) + ")"
 
 
@@ -236,13 +306,13 @@ def live_entries(
     return kept, [ip for ip, _ in entries if ip not in kept_ips]
 
 
-def rule_body(hosts: list[str], entries: list[Entry]) -> dict:
+def rule_body(hosts: list[str], entries: list[Entry], door: Door | None = None) -> dict:
     ips = [ip for ip, _ in entries]
     return {
         "description": describe(entries),
         "enabled": True,
         "action": "block",
-        "expression": expression(hosts, ips),
+        "expression": expression(hosts, ips, door),
     }
 
 
@@ -318,10 +388,10 @@ def current_ips(api: Api) -> list[str] | None:
     return None if entries is None else [ip for ip, _ in entries]
 
 
-def save(api: Api, hosts: list[str], entries: list[Entry]) -> list[Entry]:
-    """Write the rule with `entries` (create or replace) and return what was written."""
+def save(api: Api, hosts: list[str], entries: list[Entry], door: Door | None = None) -> list[Entry]:
+    """Write the rule with `entries` and `door` (create or replace) and return the entries written."""
     ruleset_id, rule = _entrypoint(api)
-    body = rule_body(hosts, entries)
+    body = rule_body(hosts, entries, door)
     if ruleset_id is None:
         answer = api.request(
             "PUT",
@@ -336,9 +406,29 @@ def save(api: Api, hosts: list[str], entries: list[Entry]) -> list[Entry]:
         )
     if answer.get("success") is not True:
         raise _fail("writing the bench allowlist rule", answer)
-    stored = current_entries(api)
+    _, written = _entrypoint(api)
+    stored = None if written is None else entries_of(written)
+    wanted = [ip for ip, _ in entries]
+    found = DOOR_RE.search(str((written or {}).get("expression", "")))
+    if (found.group(0) if found else None) != ("(%s)" % door_text(door) if door else None):
+        raise AccessError(
+            "the door is not as intended after writing: check the rule in the Cloudflare dashboard, or run disable"
+        )
+    if stored is None or [ip for ip, _ in stored] != wanted:
+        raise AccessError(
+            "the rule allows %s after writing, not the intended %s"
+            % (
+                "nothing (no rule)" if stored is None else ", ".join(ip for ip, _ in stored),
+                ", ".join(wanted),
+            )
+        )
     if stored != entries:
-        raise AccessError("the stored list is %s after writing %s" % (stored, entries))
+        # The enforced list is right; only the add times differ (Cloudflare kept the expression but not the whole description). Not a failure: an unstamped address is read as legacy and dropped by the next mutating run.
+        log.warn(
+            "the allowlist is written, but Cloudflare kept the add times of only %d of %d addresses; "
+            "the others read as legacy and the next mutating run drops them"
+            % (sum(1 for _, at in stored if at is not None), len(stored))
+        )
     return entries
 
 
@@ -550,6 +640,23 @@ def _print_list(
         print("  (empty: every IP but the health paths is blocked; run add-current)")
 
 
+def _print_door(door: Door | None) -> None:
+    if door is None:
+        print("door: shut")
+        return
+    print(
+        "door: %s may reach %s until %s, then it shuts itself (ranges %s, from %s); shut it now with %sclose-door"
+        % (
+            door.client,
+            door.host,
+            door.until.strftime(STAMP_FORMAT),
+            " ".join(DOORS[door.client]["ranges"]),
+            DOORS[door.client]["source"],
+            RUN,
+        )
+    )
+
+
 def run(
     command: str,
     argument: str | None,
@@ -561,6 +668,7 @@ def run(
     """Run one verb against `api`; 0 on success. Raises AccessError."""
     if command == "list":
         _print_list(current_entries(api), clock(), load_pinned(root), bench_hosts(root))
+        _print_door(door_of(_entrypoint(api)[1], clock()))
         return 0
     if command == "verify-pinned":
         return _verify_pinned(current_entries(api), load_pinned(root))
@@ -571,7 +679,9 @@ def run(
     now = clock().replace(
         microsecond=0
     )  # stamps keep whole seconds, so the read-back compares equal
-    existing = current_entries(api)
+    _, rule = _entrypoint(api)
+    existing = None if rule is None else entries_of(rule)
+    door = door_of(rule, now)
     pins = load_pinned(root)
     ips, expired = live_entries(list(existing or []), now, pins)
     free = [e for e in ips if e[0] not in pins]
@@ -608,14 +718,28 @@ def run(
                 % (", ".join(pins), PINNED_PATH_TEXT)
             )
         free = []
+    elif command == "open-door":
+        if existing is None:
+            raise AccessError("no bench allowlist rule exists, so there is no door to open")
+        if argument not in DOORS:
+            raise AccessError("no door for %r; known: %s" % (argument, ", ".join(sorted(DOORS))))
+        host = next((h for h in hosts if h.startswith(DOOR_HOST_PREFIX)), None)
+        if host is None:
+            raise AccessError("no bench host starts with %s" % DOOR_HOST_PREFIX)
+        door = Door(argument, host, now + datetime.timedelta(minutes=DOOR_MINUTES))
+    elif command == "close-door":
+        if existing is None:
+            raise AccessError("no bench allowlist rule exists, so there is no door to close")
+        door = None
     else:
         raise AccessError("unknown command %r" % command)
     ips = with_pins([e for e in ips if e[0] in pins] + free, pins, now)
-    save(api, hosts, ips)
+    save(api, hosts, ips, door)
     if not ips:
         log.warn("the list is empty: every bench request but the health paths is blocked")
     # A 403 on a host outside this list (the retired bench.rediacc.com, still bound to the old workers behind a frozen rule) is not fixed by a run here; `_print_list` names the hosts the rule does cover, for every verb that prints the list.
     _print_list(ips, now, pins, hosts)
+    _print_door(door)
     return 0
 
 
@@ -651,13 +775,15 @@ VERBS = {
     "clear": 0,
     "add": 1,
     "remove": 1,
+    "open-door": 1,
+    "close-door": 0,
 }
 
 
 def _reexec_under_profile(argv: list[str]) -> int | None:
     """This command under the bench-access profile, unless a credential is already in the environment; None when it should run here."""
     have_key = os.environ.get("CF_GLOBAL_API_KEY") and os.environ.get("CF_EMAIL")
-    if os.environ.get("CF_MANAGEMENT_TOKEN") or have_key:
+    if os.environ.get("CF_JOB_TOKEN") or os.environ.get("CF_MANAGEMENT_TOKEN") or have_key:
         return None
     if PROFILE in (os.environ.get("REDIACC_BWS_PROFILES") or "").split(","):
         return None

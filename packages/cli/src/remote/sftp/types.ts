@@ -14,6 +14,8 @@ export interface SFTPClientConfig {
   username: string;
   /** SSH private key (PEM format) */
   privateKey: string;
+  /** OpenSSH certificate line for `privateKey` (a member pass); looked up by the key when absent */
+  certificate?: string;
   /** SSH private key passphrase */
   passphrase?: string;
   /** Connection timeout in ms (default: 10000) */
@@ -23,7 +25,7 @@ export interface SFTPClientConfig {
   /**
    * Machine name as configured, used only to make a host-key mismatch error
    * actionable (it names the machine to pass to `rdc machine scan-keys`).
-   * Falls back to `host` when absent.
+   * When absent the remedy shows a `<machine-name>` placeholder, never `host`.
    */
   machineName?: string;
   /** Known hosts entries for host-key verification (OpenSSH format) */

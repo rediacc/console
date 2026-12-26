@@ -1,0 +1,53 @@
+{
+  "command": "machine infra tls status",
+  "family": "inspect",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-cache",
+      "titleKey": "console.animations.cmd.machine-infra-tls-status.steps.read-cache.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "baseDomain": {
+      "from": "config",
+      "path": "state.certCache.<baseDomain>.baseDomain",
+      "required": true
+    },
+    "certs": {
+      "from": "config",
+      "path": "state.certCache.<baseDomain>.certs"
+    },
+    "updatedAt": {
+      "from": "config",
+      "path": "state.certCache.<baseDomain>.updatedAt"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.machine-infra-tls-status.badge.listed",
+      "summaryKey": "console.animations.cmd.machine-infra-tls-status.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.machine-infra-tls-status.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Reads the local cert cache only: no step events, no machine contact.",
+    "Table mode prints per-domain info lines and a table; the empty cache is an info line with exit 0."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/machine/infra.ts:206",
+      "packages/cli/src/services/account/cert-cache.ts:715",
+      "packages/cli/src/services/account/cert-cache.ts:726"
+    ]
+  }
+}

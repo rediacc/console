@@ -14,6 +14,10 @@ import subprocess
 import sys
 import tempfile
 
+import _hookpath
+
+from rediacc_hooks.guards import _harness
+
 # THIS HARNESS SITS BESIDE ITS GUARD, which is what .ci/scripts/quality/check-hook-integrity.sh means by a dedicated test file: `test-<stem>.py` next to `<stem>.py` credits the guard with BOTH directions, and it is the only credit these four have because their block direction needs fixture work `test-hooks.sh`'s one-line `check` helper cannot express.
 #
 # THE GUARD IS A PYTHON MODULE NOW. W5 P7 ported it from a bash original that PLAN-retire-bash-oracles A3 later deleted, once the differential compared the two byte for byte and froze the result as a golden (tests/goldens/<stem>.jsonl). This harness drives the LIVE guard, which is the dispatcher, for the reason the cutover exists at all: a suite that kept driving the retired file would keep passing while the thing that actually runs went unchecked. A REAL
@@ -40,6 +44,28 @@ pathlib.Path(_FOREIGN_DIR, ".gitmodules").write_text(
     '[submodule "sub"]\n\tpath = sub\n\turl = ./sub\n', encoding="utf-8"
 )
 _ROOT = str(pathlib.Path(__file__).resolve().parents[3])
+# A link from outside this checkout into it: `git -C <link>/..` is a chdir(2), so it lands in this checkout (the link target's parent), not beside the link.
+_LINK = os.path.join(RUN_TMP, "into-checkout")
+os.symlink(os.path.join(_ROOT, "packages"), _LINK)
+os.symlink(os.path.join(_ROOT, "packages"), os.path.join(_FOREIGN_DIR, "into-checkout"))
+
+# #294a24a0: the index files a `git read-tree` must not write, read from git rather than spelled: this tree's own index (a lease's lives under the common dir's `worktrees/`) and the main checkout's, plus a private index path in the run directory.
+_SHARED_INDEX = subprocess.run(
+    ["git", "-C", _ROOT, "rev-parse", "--path-format=absolute", "--git-path", "index"],
+    check=True,
+    capture_output=True,
+    text=True,
+).stdout.strip()
+_MAIN_INDEX = os.path.join(
+    subprocess.run(
+        ["git", "-C", _ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip(),
+    "index",
+)
+_PRIVATE_INDEX = os.path.join(RUN_TMP, "private.idx")
 
 DISPATCH = str(pathlib.Path(__file__).resolve().parents[1] / "dispatch.py")
 GUARD_ARGV = [sys.executable, DISPATCH, "block_destructive_git_restore"]
@@ -61,11 +87,42 @@ BLOCK = [
     "git stash pop",
     "git stash drop",
     "git stash clear",
+    # #7f75a48e (2026-12-08): a lease writer's `git stash` landed as stash@{0} in the shared refs/stash although the writer read a refusal. The text patterns knew only a bare `git stash` followed by an end or `;&|`, and the five verbs after it, so every option of the implied push answered rc 0: the measured audit below, each row seen rc 0 before the walked stash check.
+    "git stash -u",
+    "git stash --include-untracked",
+    "git stash -a",
+    "git stash --all",
+    "git stash -k",
+    "git stash --keep-index",
+    "git stash -m wip",
+    "git stash --message wip",
+    "git stash -p",
+    "git stash -q",
+    "git stash --staged",
+    "git stash -- file.txt",
+    "git stash push -u",
+    "git stash save wip",
+    "git stash 2>&1",
+    "git stash >/dev/null",
+    "git stash push --include-untracked -m 'wip: x'",
+    "(git stash)",
+    "$(git stash)",
+    "git 'stash'",
+    'git "stash"',
+    "/usr/bin/git stash",
+    "git -C . stash -u",
+    "git -c x.y=z stash -u",
+    "true && git stash -u",
+    "git -C .claude/worktrees/no-such-lease stash -u",
+    # Review fc4d7e93.1: `store` moves `refs/stash`, so the commit it records becomes stash@{0} of the list every linked tree shares. Seen rc 0 before the fix; `list`, `show` and `create` below stay allowed.
+    "git stash store 0123abc",
+    "git stash store -m wip 0123abc",
+    "git -C . stash store 0123abc",
     "git clean -fd",
     "git clean -fdx packages/",
     "cd no-such-subdir && git checkout -- foo.txt",  # after a ;/&& chain
     "echo hi; git restore src/",  # command position after ;
-    # #18c7e53c (operator ruling 2026-10-09: /branch-rebase is AI-invocable, and a guard covers what its prose forbids). Every one of these answered rc 0 through the live pre-bash chain in the audit that opened the item.
+    # #18c7e53c (operator ruling 2026-10-09: /r-rebase is AI-invocable, and a guard covers what its prose forbids). Every one of these answered rc 0 through the live pre-bash chain in the audit that opened the item.
     "git checkout -f",
     "git checkout -f main",
     "git -C private/renet checkout --force HEAD",
@@ -98,6 +155,15 @@ BLOCK = [
     "git read-tree --reset -u HEAD",
     "git read-tree -m -u HEAD",
     "git read-tree --empty",
+    # #294a24a0's refusal half: a private index is admitted only when it is resolvable and no git directory's own file, and `-u` still writes the shared work tree.
+    "GIT_INDEX_FILE=%s git read-tree HEAD" % _SHARED_INDEX,
+    "GIT_INDEX_FILE=%s git read-tree HEAD" % _MAIN_INDEX,
+    "git read-tree --index-output=%s HEAD" % _SHARED_INDEX,
+    "git read-tree --index-output=%s HEAD" % _MAIN_INDEX,
+    "GIT_INDEX_FILE=$UNSET_INDEX_VAR git read-tree HEAD",
+    "GIT_INDEX_FILE= git read-tree HEAD",
+    "GIT_INDEX_FILE=%s git read-tree -u -m HEAD" % _PRIVATE_INDEX,
+    "GIT_INDEX_FILE=%s git read-tree --index-output=%s HEAD" % (_PRIVATE_INDEX, _SHARED_INDEX),
     "git checkout-index -f -a",
     "git mv -f a.txt b.txt",
     "git submodule update --init --force",
@@ -128,7 +194,7 @@ ALLOW = [
     "git checkout main",
     "git checkout -b feature/x",
     "git checkout -B backup-storage origin/main",
-    # #18c7e53c's allow half: a lone operand that RESOLVES is a switch, and the /branch-rebase steps stay open.
+    # #18c7e53c's allow half: a lone operand that RESOLVES is a switch, and the /r-rebase steps stay open.
     "git checkout HEAD",
     "git checkout --detach HEAD",
     "git -C private/renet checkout HEAD",
@@ -150,11 +216,16 @@ ALLOW = [
     "git submodule foreach git -C %s reset --hard" % _FOREIGN_DIR,
     "git rebase --continue",
     "git rebase --abort",
-    # #a234b06e's allow half: git refuses each of these over uncommitted work by itself, and /pr-merge runs the submodule update.
+    # #a234b06e's allow half: git refuses each of these over uncommitted work by itself, and /r-land runs the submodule update.
     "git rm packages/cli/x.ts",
     "git rm --cached packages/cli/x.ts",
     "git rm -rf -n packages",
     "git read-tree -n --reset -u HEAD",
+    # #294a24a0: with GIT_INDEX_FILE (or `--index-output`) naming a private file, the shared index is never read or written; this was refused as "replaces the shared index".
+    "GIT_INDEX_FILE=%s git read-tree HEAD" % _PRIVATE_INDEX,
+    "env GIT_INDEX_FILE=%s git read-tree HEAD" % _PRIVATE_INDEX,
+    'I=%s; GIT_INDEX_FILE="$I" git read-tree HEAD' % _PRIVATE_INDEX,
+    "git read-tree --index-output=%s HEAD" % _PRIVATE_INDEX,
     "git checkout-index -a",
     "git checkout-index -f -a --prefix=/tmp/export/",
     "git mv a.txt b.txt",
@@ -166,16 +237,21 @@ ALLOW = [
     "git submodule foreach -- git clean -fd",
     "git -C %s submodule update --force" % _FOREIGN_DIR,
     "git -C %s submodule foreach git clean -fd" % _FOREIGN_DIR,
+    # #7f75a48e's allow half: a scratch repository's own stash reaches nothing of this checkout.
+    "git -C %s stash -u" % _FOREIGN_DIR,
     "git stash list",
     "git stash show -p",
+    "git stash show",
+    "git stash list | head",
+    "git stash show -p stash@{0}",
+    "git -C private/renet stash list",
     "git stash create",  # writes a dangling commit only
-    "git stash store 0123abc",  # records an existing commit in the reflog only
     "git clean -n",
     "git clean --dry-run -fd",
     "git status",
     "git diff -- packages/www",
     "git add -- src/file.ts",
-    "npm run check:i18n",
+    "npm run check:ci-i18n-hashes",
     # Prose mentioning the command must not trip it; hooks scan commands, and a commit message or an echo is not an invocation.
     "echo 'never run git restore in a shared tree'",
 ]
@@ -195,6 +271,16 @@ CWD_CASES = [
     # A nested payload aimed back at this checkout is refused whichever stand-down the top level reaches (review fae7c16a.1): the ambiguous "" of a foreign cwd, and a top-level target resolved outside.
     (_FOREIGN_DIR, "git submodule foreach 'git -C %s reset --hard'" % _ROOT, 2),
     (_FOREIGN_DIR, "git -C sub submodule foreach 'git -C %s reset --hard'" % _ROOT, 2),
+    # WHERE GIT RUNS, read the way git reads its global options (class sweep of the release-guard `-C` fix, 2026-12-02). `commit_policy.scoped_repo` places the run from the walk's `-C` chain (each `-C` a chdir(2), an absolute one restarting it, a `<link>/..` resolved on disk by `_git_target.land`), and `--git-dir`/`--work-tree` in either spelling are a doubt judged as this checkout (`shellscan.git_globals_doubt`).
+    (_FOREIGN_DIR, "git -C / -C %s checkout -- ." % _ROOT, 2),
+    (_FOREIGN_DIR, "git -C %s -C %s checkout -- ." % (_ROOT, _FOREIGN_DIR), 0),
+    (_FOREIGN_DIR, "git --git-dir=%s/.git checkout -- ." % _ROOT, 2),
+    (_FOREIGN_DIR, "git --git-dir %s/.git checkout -- ." % _ROOT, 2),
+    (_FOREIGN_DIR, "git --work-tree %s checkout -- ." % _ROOT, 2),
+    (_FOREIGN_DIR, "git -c a.b=c -C %s checkout -- ." % _ROOT, 2),
+    (_FOREIGN_DIR, "git -c a.b=c -C %s checkout -- ." % _FOREIGN_DIR, 0),
+    (_FOREIGN_DIR, "git -C %s/.. reset --hard" % _LINK, 2),
+    (_FOREIGN_DIR, "git -C %s -C into-checkout/.. reset --hard" % _FOREIGN_DIR, 2),
 ]
 
 
@@ -208,7 +294,7 @@ def drive(cmd: str, cwd: str | None = None, project: str | None = None) -> tuple
     env = dict(os.environ, CLAUDE_PROJECT_DIR=project, TMPDIR=RUN_TMP) if project else None
     # check=False is explicit: this harness EXPECTS non-zero exits (a blocked
     # command is the hook working), so raising on them would invert the test.
-    proc = subprocess.run(
+    proc = _harness.run(
         GUARD_ARGV, input=payload, capture_output=True, text=True, check=False, env=env
     )
     return proc.returncode, proc.stderr
@@ -282,6 +368,10 @@ def lease_failures() -> tuple[list[str], int]:
         ("git -C %s clean -f -- junk.txt" % plain, 2, "", "ADMITTED"),
         ("git -C %s clean -f -- junk.txt" % nested, 2, "", "ADMITTED"),
         ("git -C %s stash" % tree, 2, "", "ADMITTED"),
+        # #7f75a48e: every tree linked to this checkout shares its `refs/stash`, so a stash typed in a lease, by any spelling, lands in the main checkout's stash list.
+        ("git -C %s stash -u" % tree, 2, "", "ADMITTED"),
+        ("cd %s && git stash push -m wip" % tree, 2, "", "ADMITTED"),
+        ("git -C %s stash list" % tree, 0, "", "BLOCKED"),
         ("git -C %s clean -f && git -C %s clean -f" % (tree, main), 2, "", "ADMITTED"),
         ("GIT_WORK_TREE=%s git -C %s checkout -- ." % (main, tree), 2, "", "ADMITTED"),
         ("git -C %s -c core.worktree=%s clean -fd" % (tree, main), 2, "", "ADMITTED"),
@@ -322,13 +412,68 @@ def lease_failures() -> tuple[list[str], int]:
         holder.kill()
         holder.wait()
     judge(idle_cases, "idle")
+    # #7f75a48e: a tree linked to the project but OUTSIDE it (the proof tree's shape) shares the project's `refs/stash`, so a stash there is no foreign repository's business. The second fixture world's linked tree stands in as the project, and its main checkout is that outside sibling; its read-only listing stays open.
+    sib_project = str(lease_boundary._lease_world(pathlib.Path(RUN_TMP, "stash-world")))
+    sibling = os.path.join(os.path.realpath(RUN_TMP), "stash-world")
+    for cmd, want in (
+        ("git -C %s stash -u" % sibling, 2),
+        ("cd %s && git stash" % sibling, 2),
+        ("git -C %s stash list" % sibling, 0),
+    ):
+        rc, err = drive(cmd, project=sib_project)
+        if rc != want:
+            failures.append(
+                "linked sibling: expected rc %d, got %d: %r\n      %s" % (want, rc, cmd, err[:400])
+            )
     # The main checkout's refusal is byte for byte the one this very checkout gets today.
     if (
         drive("git -C %s clean -f -- junk.txt" % main, project=main)[1]
         != drive("git clean -fd", cwd=main, project=main)[1]
     ):
         failures.append("lease: the main checkout's refusal message changed")
-    return failures, len(held_cases) + len(idle_cases) + 1
+    return failures, len(held_cases) + len(idle_cases) + 4
+
+
+def stash_read_failures() -> tuple[list[str], int]:
+    """Review 40d38d18: `_shares_stash` fails closed when either common-dir read is empty; a readable foreign repository is still admitted."""
+    guard = importlib.import_module("rediacc_hooks.guards.block_destructive_git_restore")
+    real = guard.commit_policy.git
+    cmd = "git -C %s stash -u" % _FOREIGN_DIR
+
+    def judge(blank: str | None) -> object:
+        def fake(argv, cwd=None, **kw):
+            if blank is not None and os.path.realpath(cwd) == os.path.realpath(blank):
+                return ""
+            return real(argv, cwd=cwd, **kw)
+
+        guard.commit_policy.git = fake
+        try:
+            return guard._walked_refusal(cmd, _ROOT, _ROOT)
+        finally:
+            guard.commit_policy.git = real
+
+    failures = []
+    for label, blank, refused in (
+        ("target read unreadable", _FOREIGN_DIR, True),
+        ("checkout read unreadable", _ROOT, True),
+        ("both readable, separate repositories", None, False),
+    ):
+        if bool(judge(blank)) != refused:
+            failures.append("stash read (%s): expected refused=%s: %r" % (label, refused, cmd))
+    # Review 31634a88.1: real directories, no faked read. A directory with no repository at or above it is admitted (git answers rc 128 and touches no refs/stash), while one whose `.git` points nowhere, a repository whose read fails, stays refused.
+    plain = tempfile.mkdtemp(prefix="no-repo-", dir=RUN_TMP)
+    broken = tempfile.mkdtemp(prefix="broken-repo-", dir=RUN_TMP)
+    pathlib.Path(broken, ".git").write_text(
+        "gitdir: %s\n" % os.path.join(RUN_TMP, "missing-gitdir"), encoding="utf-8"
+    )
+    for label, where, refused in (
+        ("no repository at or above the target", plain, False),
+        ("target .git names a missing git dir", broken, True),
+    ):
+        real_cmd = "git -C %s stash -u" % where
+        if bool(guard._walked_refusal(real_cmd, _ROOT, _ROOT)) != refused:
+            failures.append("stash read (%s): expected refused=%s: %r" % (label, refused, real_cmd))
+    return failures, 5
 
 
 def main() -> int:
@@ -342,6 +487,9 @@ def main() -> int:
     ]
     lease_fail, lease_count = lease_failures()
     failures += lease_fail
+    stash_fail, stash_count = stash_read_failures()
+    failures += stash_fail
+    lease_count += stash_count
 
     if failures:
         print(f"✗ block-destructive-git-restore: {len(failures)} control failure(s)")

@@ -1,8 +1,10 @@
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
+import { isMachineReadable } from '../services/core/output-format.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { type CommandJobOutcome, pendingExitCode } from '../services/jobs/command-job.js';
 import { outstandingSteps } from '../services/jobs/run-job.js';
+import { getOutputFormat } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 
 /**
@@ -33,4 +35,20 @@ export function settleRepoJob(
     return false;
   }
   return true;
+}
+
+/**
+ * What a finished repo verb did, as data on stdout under a machine-readable `-o`, in the shape `repo create` answers
+ * with (`printCreateResult`) plus the action. A terminal keeps the human timeline. Never called for a failure, which
+ * prints its own error envelope, or for a job handed back as a ticket, which has done nothing yet.
+ */
+export function printRepoResult(result: {
+  repository: string;
+  repositoryGuid: string | undefined;
+  machine: string;
+  action: 'up' | 'mount' | 'down' | 'unmount' | 'delete';
+}): void {
+  const format = getOutputFormat();
+  if (!isMachineReadable(format)) return;
+  outputService.print(result, format);
 }

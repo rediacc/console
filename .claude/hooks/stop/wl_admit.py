@@ -52,6 +52,7 @@ import time
 import wl_common
 import wl_core as C
 import wl_judge
+import wl_store
 
 # Families are deliberately broad. They decide only whether to SPEND a model call, never whether an admission exists. Measured over 39,228 real turn-final messages: A 0.45%, B 0.20%, C 0.42%, union 1.06%. The strict conjunction (A or C) and B drops that to 0.01% and takes five of the seven real admissions
 # with it, both clobbers included, which is why the union is the design.
@@ -135,9 +136,9 @@ def turn_sig(text):
 
 
 def admit_log_path(worklist, session_id):
-    """Tier R log. Beside the worklist, per session, append-only."""
+    """Tier R log. In the ledger directory (wl_store.ledger_path, R20261117.8), beside the worklist where there is none; per session, append-only."""
     sid = (session_id or "unknown")[:8]
-    return pathlib.Path(str(worklist) + ".admissions-%s.jsonl" % sid)
+    return wl_store.ledger_path(pathlib.Path(str(worklist) + ".admissions-%s.jsonl" % sid))
 
 
 def record_hits(worklist, session_id, hits, sig, extra=None):
@@ -157,7 +158,9 @@ def record_hits(worklist, session_id, hits, sig, extra=None):
     if extra:
         row.update(extra)
     try:
-        with open(admit_log_path(worklist, session_id), "a", encoding="utf-8") as f:
+        log = admit_log_path(worklist, session_id)
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with open(log, "a", encoding="utf-8") as f:
             f.write(json.dumps(row) + "\n")
         return True
     except OSError:
@@ -263,7 +266,7 @@ def process_admission(ad, text, worklist, session_id, me8, hits, sig, settled, a
 
 # ---- THE PENDING-ASK GATE ---------------------------------------------------
 #
-# WHAT IT COSTS TODAY, measured as a sequence rather than argued: a session announces in prose that it is going to ask the operator something, stops, the operator spends a turn saying "ask", and only THEN does .claude/hooks/pre-ask/block-settled-questions.sh refuse the question as already settled. The removable cost is the OPERATOR'S TURN, and a Stop hook that blocks is the only
+# WHAT IT COSTS TODAY, measured as a sequence rather than argued: a session announces in prose that it is going to ask the operator something, stops, the operator spends a turn saying "ask", and only THEN does .claude/rediacc_hooks/guards/block_settled_questions.py refuse the question as already settled. The removable cost is the OPERATOR'S TURN, and a Stop hook that blocks is the only
 # place that reaches it: every other hook in the chain runs after the turn has already been yielded.
 #
 # IT LIVES HERE, NOT IN wl_checks, for a size reason that is not cosmetic. wl_checks is ~5,000 lines and is the file every stop-gate change has to be read against; a detector with its own regex family and its own state signature belongs beside its sibling in this module, and wl_checks gains one call site and one violation key.
@@ -271,7 +274,7 @@ def process_admission(ad, text, worklist, session_id, me8, hits, sig, settled, a
 # THREE CONDITIONS, ALL OF THEM, and each one is there to kill a specific false positive:
 #
 # 1. an ask ANNOUNCEMENT in the CLOSING span of the message. Not "question shape" -- `should I` alone is far too broad, this repo writes ABOUT these phrases constantly, and the closing span is where an announcement lives (a mid-message aside about a question is narration, not a hand-off). 2. AskUserQuestion was NOT called since the operator last spoke. If the session already asked,
-# there is nothing to convert. 3. no `[?]` deferral of mine appeared this turn. Parking the question WITH a DEFAULT is one of the three exits, so a session that took it must not then be accused of not taking it.
+# there is nothing to convert. 3. no `[?]` deferral of this session appeared this turn, and none is open that was parked since the operator last spoke. Parking the question WITH a DEFAULT is one of the three exits, so a session that took it must not then be accused of not taking it.
 #
 # UNLIKE THE ADMISSION DETECTOR ABOVE, THIS ONE BLOCKS -- and the difference is principled rather than inconsistent. wl_admit's own header explains why a phantom regret must never block: "a session blocked by a phantom regret learns to phrase things evasively", and evasive REPORTING costs more than a missed detection. Nothing here depends on candour. The trigger is an announcement
 # of a hand-off, its every exit is completable by the session alone in the same turn, and the cost of a miss is the operator's turn -- the exact resource the gate exists to protect. So it blocks, in the ALWAYS tier, because a paused stop still yields the turn and yielding the turn IS the defect.
@@ -345,15 +348,17 @@ HARNESS_PREFIXES = (
 )
 
 
-def turn_tools(path):
-    """(tool_names, last_operator_text) since the operator last spoke.
+def turn_scan(path):
+    """(tool_names, last_operator_text, last_operator_timestamp) since the operator last spoke.
+
+    The timestamp is the transcript record's own ISO stamp, "" when absent. turn_tools is the two-value view of this.
 
     The tool list is what condition 2 reads. The operator text is returned because it was, until now, information no Stop-time check could obtain at all -- transcript_tail collects assistant text only -- and a gate about what the session promised the operator is the first thing that will want it.
 
     Tail-read and exception-free for the same reasons transcript_tail is: this runs on every stop, and a reader that can raise turns a detector into an outage.
     """
     if not path or not os.path.exists(path):
-        return [], ""
+        return [], "", ""
     try:
         with open(path, "rb") as f:
             f.seek(0, 2)
@@ -361,11 +366,11 @@ def turn_tools(path):
             f.seek(max(0, size - TAIL_BYTES))
             chunk = f.read()
     except OSError:
-        return [], ""
+        return [], "", ""
     lines = chunk.split(b"\n")
     if size > TAIL_BYTES:
         lines = lines[1:]  # first line is probably partial
-    tools, operator_text = [], ""
+    tools, operator_text, operator_at = [], "", ""
     for raw in lines:
         if not raw.strip():
             continue
@@ -375,6 +380,7 @@ def turn_tools(path):
             continue
         if _is_operator_turn(rec):
             tools = []
+            operator_at = str(rec.get("timestamp") or "")
             content = (rec.get("message") or {}).get("content")
             if isinstance(content, str):
                 operator_text = content
@@ -390,10 +396,16 @@ def turn_tools(path):
         for block in (rec.get("message") or {}).get("content") or []:
             if isinstance(block, dict) and block.get("type") == "tool_use" and block.get("name"):
                 tools.append(block["name"])
+    return tools, operator_text, operator_at
+
+
+def turn_tools(path):
+    """(tool_names, last_operator_text) since the operator last spoke: turn_scan without the timestamp."""
+    tools, operator_text, _at = turn_scan(path)
     return tools, operator_text
 
 
-def defer_sig(fold, session_id):
+def defer_sig(fold, session_id, problems=None):
     """A digest of MY `[?]` items. Moves when a deferral of mine appears or goes.
 
     Deliberately narrower than wl_checks.closed_sig, which digests every non-open state: a tick or a lease is not "I parked this on the operator", and letting either of them satisfy condition 3 would hand the gate an exit it never offered. Returns "" when the store cannot be read, and the caller treats "" as unknown.
@@ -404,20 +416,30 @@ def defer_sig(fold, session_id):
             for r in fold.items
             if r["state"] == "?" and C.owned_by_me(r.get("owner"), session_id)
         )
-    except Exception:
+    except Exception as exc:
+        if problems is not None:
+            problems.append("%s: %s" % (type(exc).__name__, exc))
         return ""
     return hashlib.sha1(("|".join(rows)).encode("utf-8", "replace")).hexdigest()[:16]
 
 
-def defer_created(state_doc, fold, session_id):
-    """True when a `[?]` of mine appeared (or vanished) since the previous stop.
+def defer_created(state_doc, fold, session_id, operator_at=""):
+    """True when a `[?]` of this session appeared (or vanished) since the previous stop, or is open and was last touched since the operator last spoke.
+
+    `operator_at` is the transcript timestamp of the operator's last message (turn_scan's third value). A deferral parked in an EARLIER turn but after that message is still this operator-turn's answer to an announced question, so an open `[?]` of this session whose `upd` stamp is at or after it counts. Empty or unparseable `operator_at` disables that clause; a closed deferral (state no longer `?`) never counts.
 
     FIRST SIGHT IS LENIENT, NOT SILENT, and the distinction is the whole design. idle_stall's baseline rule is "first sight never fires", which is right for a check whose subject is a whole turn of inactivity. Here the first stop of a session is an ordinary place to announce an ask, so refusing to look would concede the common case.
 
     Instead, with no baseline, ANY `[?]` of mine counts as possibly-this-turn. That is the safe direction: it can only make the gate quieter, and it closes the one way this gate could have deadlocked -- a session that deferred BEFORE its first stop, whose deferral would otherwise look identical on every later stop and be refused forever.
     """
-    sig = defer_sig(fold, session_id)
+    problems: list[str] = []
+    sig = defer_sig(fold, session_id, problems)
     slot = state_doc.setdefault("pendingask", {}) if isinstance(state_doc, dict) else {}
+    # An unreadable store is named in the state doc beside the signature, so a "no deferral seen" verdict is distinguishable from a store that could not be read.
+    if problems:
+        slot["defersig_error"] = problems[0]
+    else:
+        slot.pop("defersig_error", None)
     prev = slot.get("defersig")
     if sig:
         slot["defersig"] = sig
@@ -425,7 +447,27 @@ def defer_created(state_doc, fold, session_id):
         return any(
             r["state"] == "?" and C.owned_by_me(r.get("owner"), session_id) for r in fold.items
         )
-    return bool(sig) and sig != prev
+    if bool(sig) and sig != prev:
+        return True
+    return _open_defer_since(fold, session_id, operator_at)
+
+
+def _open_defer_since(fold, session_id, operator_at):
+    """True when an open `[?]` of this session has an `upd` stamp at or after `operator_at`."""
+    since = C.parse_stamp(str(operator_at or "")[:19] + "Z") if operator_at else None
+    if since is None:
+        return False
+    try:
+        for r in fold.items:
+            if r.get("state") != "?" or not C.owned_by_me(r.get("owner"), session_id):
+                continue
+            upd = C.parse_stamp(str(r.get("upd") or r.get("first") or ""))
+            if upd is not None and upd >= since:
+                return True
+    # swallowed-failure-ok: an unreadable fold answers False, meaning no operator-visible deferral is open since the answer; the caller then falls through to its own signature check, so no stop is hidden.
+    except Exception:
+        return False
+    return False
 
 
 def ask_announcement(last_msg):
@@ -461,7 +503,7 @@ def pending_ask(last_msg, tool_names, deferred_this_turn):
     return bool(line), line
 
 
-# ---- THE REFUSAL LEDGER, read side ------------------------------------------ .claude/hooks/pre-ask/block-settled-questions.sh appends one line per refusal. Nothing read it, which made the ledger a write-only file and left the operator exactly where test-hooks.sh says they were: "a false positive is invisible by construction: the operator never learns what was not asked." This is
+# ---- THE REFUSAL LEDGER, read side ------------------------------------------ .claude/rediacc_hooks/guards/block_settled_questions.py appends one line per refusal. Nothing read it, which made the ledger a write-only file and left the operator exactly where test-hooks.sh says they were: "a false positive is invisible by construction: the operator never learns what was not asked." This is
 # the minimum that changes that -- a count and a path, ADVISORY, never a violation.
 
 
@@ -760,8 +802,22 @@ def _selftest():
         settled, corrupt = load_settled(wl, "abcdefgh")
         check("a saved verdict round-trips", settled == {"sig1": "none"} and not corrupt)
         # Tier R must land even with no verdict at all.
-        wrote = record_hits(wl, "abcdefgh", prefilter(real), turn_sig(real))
-        line = admit_log_path(wl, "abcdefgh").read_text(encoding="utf-8").strip()
+        # The ledger directory is this checkout's git dir unless a store override says otherwise; the selftest writes into its own temp directory.
+        prior_store = os.environ.get("WORKLIST_STORE_DIR")
+        os.environ["WORKLIST_STORE_DIR"] = td
+        try:
+            wrote = record_hits(wl, "abcdefgh", prefilter(real), turn_sig(real))
+            line = admit_log_path(wl, "abcdefgh").read_text(encoding="utf-8").strip()
+        finally:
+            if prior_store is None:
+                os.environ.pop("WORKLIST_STORE_DIR", None)
+            else:
+                os.environ["WORKLIST_STORE_DIR"] = prior_store
+        check(
+            "a caller's store override survives the selftest",
+            os.environ.get("WORKLIST_STORE_DIR") == prior_store,
+            os.environ.get("WORKLIST_STORE_DIR"),
+        )
         # Parenthesised deliberately: `a and b or c` parses as `(a and b) or c`, so the sloppy form passes on `c` alone even when nothing was written.
         check(
             "Tier R records the hit with no model call",

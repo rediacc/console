@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schema/command-animation.schema.json",
+  "command": "backup purge",
+  "status": "predicted",
+  "family": "destructive",
+  "priority": "P2",
+  "destructive": true,
+  "preview": "destructive",
+  "cancel": "none",
+  "retry": "whole-command",
+  "summary": "Delete every stored snapshot of a repo",
+  "animationIdea": "Every snapshot of the repo dissolves in the vault.",
+  "docs": "§10.18",
+  "steps": [],
+  "data": {},
+  "endStates": {},
+  "decisions": [],
+  "backendGaps": [],
+  "source": {
+    "files": []
+  },
+  "tests": {
+    "fixtures": [],
+    "snapshots": []
+  },
+  "notes": [
+    "Predicted from outside the codebase. Verify the command name, steps, data and end states against the real code before implementing."
+  ]
+}

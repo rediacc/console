@@ -24,13 +24,13 @@ import {
   EXCLUDED_TOP_LEVEL,
   extractOption,
   GLOBAL_OPTION_LONGS,
-  loadLocale,
+  loadEnglish,
   walkCommand,
 } from './lib/command-tree-lib.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const resolver = createDescriptionResolver(loadLocale('en'));
+const resolver = createDescriptionResolver(loadEnglish());
 
 const tree = walkCommand(cli, resolver);
 if (tree === null) {

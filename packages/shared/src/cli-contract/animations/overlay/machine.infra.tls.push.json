@@ -1,0 +1,69 @@
+{
+  "command": "machine infra tls push",
+  "family": "access",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "read-cache",
+      "titleKey": "console.animations.cmd.machine-infra-tls-push.steps.read-cache.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "read-remote",
+      "titleKey": "console.animations.cmd.machine-infra-tls-push.steps.read-remote.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "merge-write",
+      "titleKey": "console.animations.cmd.machine-infra-tls-push.steps.merge-write.title",
+      "detailKey": "console.animations.cmd.machine-infra-tls-push.steps.merge-write.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "machine": {
+      "from": "args",
+      "path": "machine",
+      "required": true
+    },
+    "baseDomain": {
+      "from": "config",
+      "path": "machines.<name>.infra.baseDomain",
+      "required": true
+    },
+    "certCount": {
+      "from": "config",
+      "path": "state.certCache.<baseDomain>.certCount"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.machine-infra-tls-push.badge.uploaded",
+      "summaryKey": "console.animations.cmd.machine-infra-tls-push.end.succeeded"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.machine-infra-tls-push.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "The upload is plain SSH exec (`sudo cat` then `sudo sh -c 'cat > acme.json'`) from the CLI: no renet call, no step events, no executor legs.",
+    "No base domain, no cache, or nothing newer than the remote all print an info or warn line and exit 0 (cert-cache.ts returns false): success is not distinguishable from a no-op.",
+    "readRemoteAcmeJson turns any read failure into 'no remote file', so a failed read can end in an overwrite with the local copy only."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/services/account/cert-cache.ts:434",
+      "packages/cli/src/services/account/cert-cache.ts:447",
+      "packages/cli/src/services/account/cert-cache.ts:649",
+      "packages/cli/src/services/account/cert-cache.ts:700"
+    ]
+  }
+}

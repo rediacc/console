@@ -44,7 +44,9 @@ export interface BackupRunRecord {
  */
 export async function recordBackupRun(
   repoName: string,
-  record: Omit<BackupRunRecord, 'lastRunAt'> & { lastRunAt?: string }
+  record: Omit<BackupRunRecord, 'lastRunAt'> & { lastRunAt?: string },
+  /** A step that runs late: a run recorded since stays. */
+  late = false
 ): Promise<void> {
   const entry: BackupRunRecord = {
     ...record,
@@ -52,16 +54,20 @@ export async function recordBackupRun(
   };
   try {
     const configName = configService.getEffectiveConfigName();
-    await configFileStorage.updateState(configName, (config) => ({
-      ...config,
-      state: {
-        ...(config.state ?? {}),
-        backupRuns: {
-          ...(config.state?.backupRuns ?? {}),
-          [repoName]: entry,
+    await configFileStorage.updateState(configName, (config) => {
+      const known = config.state?.backupRuns?.[repoName] as { lastRunAt: string } | undefined;
+      if (late && known && Date.parse(known.lastRunAt) > Date.parse(entry.lastRunAt)) return config;
+      return {
+        ...config,
+        state: {
+          ...(config.state ?? {}),
+          backupRuns: {
+            ...(config.state?.backupRuns ?? {}),
+            [repoName]: entry,
+          },
         },
-      },
-    }));
+      };
+    });
   } catch (error) {
     // The run already happened; losing the note is harmless, but a remote config's fail-closed
     // refusal is said out loud (the store is unreachable), not swallowed.

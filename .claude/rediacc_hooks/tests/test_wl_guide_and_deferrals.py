@@ -146,6 +146,8 @@ def test_146c_zero_actionable_is_silent_and_one_real_item_brings_the_guide_back(
 
     Until 2026-09-24 this fixture was never silent on its first stop, because a repo with no request traffic tripped the poll-backoff advisory, and a planted foreign request had to reset that clock first. With the poll layer gone the first stop is already the zero-byte case.
     """
+    # A real checkout, as every session stands in one: the placeholder `.git` of `Fixture.setup` has no HEAD, and the drainer's revive check says so on every stop.
+    wl.reg_repo()
     wl.brief_now()
     wl.hand_now()
     wl.say("all done")
@@ -178,8 +180,11 @@ def test_146d_truncation_is_loud_twelve_of_fifteen_and_the_three_named(wl):
     for index in range(1, 16):
         wl.add_item("- [ ] (deadbeef) backlog item number %d" % index)
     wl.say("answer\n\n## Remaining\n- fifteen backlog items")
-    # The guide leads an ALLOW and no longer rides a block, so the open items must not block: effort quiet keeps only the FLOOR (agent/plans/PLAN-stop-hook-effort.md).
-    wl.settings(effort="quiet")
+    # The guide leads an ALLOW and no longer rides a block, so the open items must not block: the fixture's table marks `open-items` `advise` (it never blocks by itself) and `solo-grind`, the once-per-episode question fifteen items raise, `none`. Effort `off` would not do: a plain `off` is the quiet level, where the allow report says nothing.
+    table = json.loads(wl.table.read_text(encoding="utf-8"))
+    table["checks"]["open-items"] = {"block": "advise"}
+    table["checks"]["solo-grind"] = {"block": "none"}
+    wl.table.write_text(json.dumps(table), encoding="utf-8")
     got = wl.run()
     assert got.decision == "allow", got.out[:300]
     shown = got.out.count("do it, then --tick")

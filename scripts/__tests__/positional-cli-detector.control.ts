@@ -24,11 +24,12 @@ check(
   '`rdc version [--json]` is not positional syntax',
   scanText('rdc version [--json]').length === 0
 );
+// `rdc version` is the zero-positional leaf: `rdc legal` became a parent (legal credits, legal terms) in the CLI reshape.
 check(
-  'CONTROL: `rdc legal [name]` after a zero-positional command is still reported',
-  scanText('rdc legal [name]').length > 0
+  'CONTROL: `rdc version [name]` after a zero-positional command is still reported',
+  scanText('rdc version [name]').length > 0
 );
-check('CONTROL: `rdc legal <name>` is still reported', scanText('rdc legal <name>').length > 0);
+check('CONTROL: `rdc version <name>` is still reported', scanText('rdc version <name>').length > 0);
 
 if (failed > 0) {
   console.error(`positional-cli-detector control: ${failed} case(s) failed`);

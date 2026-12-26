@@ -1,0 +1,414 @@
+{
+  "title": "Will your backups survive ransomware?",
+  "subtitle": "Which copies an attacker can destroy, how to keep some out of reach, and how to come back.",
+  "audience": "For technical leads",
+  "date": "2026-12-25",
+  "language": "en",
+  "cover": {
+    "picture": {
+      "file": "copies-an-attacker-reaches.svg",
+      "alt": "Three places. The server under attack: the attacker can destroy everything on it. The backup store, with copies from today, yesterday and last week: the server can add copies, but not delete old ones. A drive in a cupboard: it is not connected, so it is out of reach over the network. An arrow goes from the server to the backup store and says: adds."
+    },
+    "heading": "In short",
+    "points": [
+      "Attackers look for the backups too. A backup helps only if the attackers cannot delete it with the access that they have.",
+      "With Rediacc, a server sends encrypted snapshots to a backup store. It can add new snapshots, but it has no right to delete stored ones.",
+      "A request to delete snapshots can wait for a number of days that you set. The owner and the admins get a message and can stop it.",
+      "You restore under a new name or on another server. The attacked server stays as it is.",
+      "This does not stop an attack, and it does not help against stolen data. Keep one more copy on a drive that is not connected."
+    ]
+  },
+  "pages": [
+    {
+      "title": "The backup is a target",
+      "lead": "If the backups are gone, the pressure to pay is higher. So plan for an attacker who looks for them.",
+      "blocks": [
+        {
+          "type": "numbers",
+          "title": "What organizations hit by ransomware report",
+          "items": [
+            {
+              "value": "94%",
+              "text": "said that the attackers tried to attack their backups. [^soph24]"
+            },
+            {
+              "value": "57%",
+              "text": "of these attempts were successful. [^soph24]"
+            },
+            {
+              "value": "66%",
+              "text": "of those with encrypted data used backups to get it back. More than one answer was possible. [^soph26]"
+            }
+          ],
+          "after": "The first two numbers are from 2024 and from 2,974 organizations in 14 countries. [^soph24] The third is from 2026: the survey asked 2,158 organizations with 100 to 5,000 employees in 17 countries, and 1,214 of them had encrypted data. [^soph26] Sophos sells security products itself."
+        },
+        {
+          "type": "text",
+          "text": [
+            "The US agency CISA writes: most ransomware actors look for backups that they can reach, to delete or encrypt them. It asks for offline, encrypted backups and regular tests. [^cisa]"
+          ]
+        },
+        {
+          "type": "cards",
+          "title": "What matters",
+          "items": [
+            {
+              "title": "Deleting needs another access",
+              "text": "The server that writes a backup should not be able to delete it."
+            },
+            {
+              "title": "Deleting takes time",
+              "text": "A delay helps only if somebody reads the message."
+            },
+            {
+              "title": "Old copies stay",
+              "text": "Keep them by time, not only by number, so that bad backups do not push them out."
+            },
+            {
+              "title": "The restore is tested",
+              "text": "A backup that nobody has restored is only a hope. Test it."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "What the law says",
+          "caption": "The texts themselves, in plain words",
+          "head": ["Text", "What it says"],
+          "rows": [
+            [
+              "GDPR, Article 32(1)(c) and (d)",
+              "As appropriate to the risk: be able to restore access to personal data in good time after an incident, and test your measures regularly. [^gdpr]"
+            ],
+            [
+              "GDPR, Article 33(1)",
+              "Report a personal data breach to the authority, where feasible within 72 hours after you know of it. Not needed if a risk for people is unlikely. [^gdpr]"
+            ],
+            [
+              "NIS2, Articles 21(2)(c) and 23(4)",
+              "EU countries must make sure that essential and important entities have backup management and disaster recovery. Significant incidents: early warning within 24 hours, notification within 72 hours. [^nis2]"
+            ],
+            [
+              "DORA, Article 12(2) and (3)",
+              "Financial entities must test backup and restore periodically. Own systems used for a restore must be physically and logically separate from the source. [^dora]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What an attacker can and cannot do",
+      "lead": "The answer depends on what the attacker has. Look at each case for itself.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Backups with Rediacc, case by case",
+          "head": ["The attacker has", "What they can do", "What limits the damage"],
+          "rows": [
+            [
+              "Root on one server",
+              "Destroy the applications and all copies on this server. Stop new backups, or send bad ones",
+              "The server cannot delete stored snapshots. A missing or failed backup is reported by email"
+            ],
+            [
+              "Your config, readable",
+              "Connect to your servers over SSH and open the repositories and their backups",
+              "Config storage or a master password keeps the config encrypted. Change the SSH keys after a theft"
+            ],
+            [
+              "An API token or login of an owner or admin that may manage backups",
+              "Ask to delete snapshots or to keep fewer",
+              "The request waits for the window that you set. The owner and the admins get a message"
+            ],
+            [
+              "The keys of your own bucket",
+              "Delete the files in the bucket directly",
+              "Rediacc cannot stop this. Use the protection of your storage provider, and a second store with other keys"
+            ],
+            [
+              "Your office network",
+              "Reach every drive that is connected",
+              "A drive that is not connected"
+            ]
+          ]
+        },
+        {
+          "type": "commands",
+          "title": "Set the window for deleting",
+          "intro": "The window can have 0 to 30 days. A shorter window starts only when the old one has ended. Only an owner or admin can change it.",
+          "lines": [
+            "# Show the window that is in force",
+            "rdc backup immutability show",
+            "# Deleting, purging and keeping less now wait for this many days",
+            "rdc backup immutability set 14",
+            "# Stop the deletion of a snapshot while it waits",
+            "rdc backup undelete <snapshot-id>"
+          ]
+        },
+        {
+          "type": "commands",
+          "title": "Keep old snapshots by time",
+          "lines": [
+            "rdc backup retention set my-app --keep-daily 7 --keep-weekly 4 --keep-monthly 6",
+            "# Show what the next clean-up would delete. This deletes nothing",
+            "rdc backup retention preview my-app"
+          ],
+          "after": "The clean-up runs on the account server, not on your server. It always keeps the newest snapshot that passed a check. Your plan sets the longest periods. Choose more than an attack could stay unseen."
+        },
+        {
+          "type": "note",
+          "title": "This is not WORM storage",
+          "text": "The command is called `immutability`, but it is a delay for deletions. The account server enforces it, not the storage itself. An owner or admin who waits until the end can still delete."
+        }
+      ]
+    },
+    {
+      "title": "Prepare before the attack",
+      "lead": "Three kinds of copies, and a proof that each of them opens.",
+      "blocks": [
+        {
+          "type": "commands",
+          "title": "Snapshots to two places",
+          "intro": "Each destination is a recovery point of its own. If one fails, the other still runs. `office-store` is a bucket of your own that an owner or admin has registered.",
+          "lines": [
+            "rdc backup strategy set hourly --destination hosted --cron \"0 * * * *\" --mode hot --enable",
+            "rdc backup strategy set hourly --destination offsite --target office-store",
+            "rdc backup strategy bind hourly --machine server-1",
+            "rdc backup schedule -m server-1"
+          ],
+          "after": "A snapshot sends only data that the store does not have yet. Every snapshot restores directly, without a chain of older ones."
+        },
+        {
+          "type": "commands",
+          "title": "A copy that is not connected",
+          "lines": [
+            "# Connect the drive, copy, and take it off again",
+            "rdc backup download my-app@server-1 --to /mnt/usb"
+          ],
+          "after": "Each run writes a file of its own, so older copies stay. The image is encrypted."
+        },
+        {
+          "type": "list",
+          "title": "A copy of the keys",
+          "items": [
+            "Without the repository key, a backup cannot be opened, also not by Rediacc. The key is in your config.",
+            "Do not keep the only copy of the config on a computer that the same attack can reach. Use config storage with at least two people, and print the recovery code.",
+            "Write the steps of the next page on paper, with the names of the people who do them."
+          ]
+        },
+        {
+          "type": "commands",
+          "title": "Prove that it works",
+          "lines": [
+            "# Let the server compare every stored piece with its checksum",
+            "rdc backup verify my-app --store",
+            "# Restore one file with the repository key",
+            "rdc backup check my-app",
+            "# Restore everything under another name on server-2, compare it, delete the copy",
+            "rdc backup verify my-app --restore-test --restore-to server-2"
+          ],
+          "after": "The daily check on the server is automatic, but it does not hold the key. So plan the last two commands yourself. [How the checks work](${WK_SITE_ORIGIN}/en/docs/backup-restore-verify)."
+        },
+        {
+          "type": "note",
+          "title": "A fork is not a backup",
+          "text": "A fork is a fast copy of a repository on the same server. It is good for a test or an update. If the server is lost, the fork is lost too."
+        }
+      ]
+    },
+    {
+      "title": "Come back after an attack",
+      "lead": "Work on a clean computer and restore to a clean server.",
+      "blocks": [
+        {
+          "type": "steps",
+          "title": "The order",
+          "items": [
+            "**Separate.** Take the attacked server off the network. Keep it, so that it can be examined.",
+            "**Close the doors.** Change the SSH keys, end API tokens and logins, and check who is owner or admin.",
+            "**Protect the backups.** Look for deletions that wait, and stop them.",
+            "**Find the last good snapshot.** Your logs show when the attack began. Choose a snapshot from before that time.",
+            "**Restore, look, then start.** Use a new server. Begin with the application that you need most."
+          ]
+        },
+        {
+          "type": "commands",
+          "title": "Stop deletions and find a good snapshot",
+          "lines": [
+            "# List the whole ids, also of snapshots that wait for deletion",
+            "rdc backup manifests my-app --include-deleted -o json",
+            "rdc backup undelete <snapshot-id>"
+          ]
+        },
+        {
+          "type": "commands",
+          "title": "Restore on a clean server",
+          "lines": [
+            "rdc machine add server-2 --ip <address> --user deploy",
+            "rdc machine setup server-2",
+            "rdc backup restore my-app@server-1 -m server-2 --as my-app-clean --at <snapshot-id>",
+            "# Open it without starting it, and list its files",
+            "rdc repo up my-app-clean --no-start",
+            "rdc backup browse my-app-clean",
+            "# Secrets stored in Rediacc do not come back. Set new values",
+            "rdc repo secret set my-app-clean --key DB_PASSWORD --value - --current \"\"",
+            "# Start it when you are ready",
+            "rdc repo up my-app-clean"
+          ],
+          "after": "Name the snapshot by its id, not by a time. For a time, `rdc` may have to ask the old server, which is off the network now. Under a new name, a restore overwrites nothing."
+        },
+        {
+          "type": "cards",
+          "title": "What to expect",
+          "items": [
+            {
+              "title": "Time",
+              "text": "It depends on the size of your data and on the network. Measure it in a test."
+            },
+            {
+              "title": "Hidden files",
+              "text": "If the attackers came in earlier, their files can be in the snapshot too."
+            },
+            {
+              "title": "Stolen data",
+              "text": "A restore does not bring it back. What was copied stays with the attackers."
+            },
+            {
+              "title": "Reports",
+              "text": "Some laws set short deadlines. Check early if you must report the incident."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Limits, questions and sources",
+      "blocks": [
+        {
+          "type": "list",
+          "title": "What Rediacc does not do here",
+          "items": [
+            "**It does not stop ransomware.** You still need updates, a second factor at login and protected office computers.",
+            "**It does not protect a running application from root on its own server.** While the repository is mounted, its data is open there. With autostart on, root can also open it later.",
+            "**It covers only repositories.** Other systems need their own backup.",
+            "**It does not know when an attack began.** A check shows that a snapshot opens, not that its content is clean.",
+            "**It does not save the last minutes.** What was written after the last snapshot is lost. Two applications are not saved at exactly the same moment.",
+            "**It depends on an account.** The Free plan has no hosted store. Reading a store needs an open account. After a paid plan ends, hosted backups can be restored for 30 days. A downloaded copy opens on Linux without us.",
+            "**It does not fulfil a law for you.** Backups are one measure of many."
+          ]
+        },
+        {
+          "type": "questions",
+          "title": "Ask every vendor, and us too",
+          "intro": "The British agency NCSC has published principles for this. Some questions follow them. [^ncsc]",
+          "items": [
+            {
+              "question": "Can the server that writes a backup delete it?",
+              "why": "Ask for the exact rights, and try it."
+            },
+            {
+              "question": "Who can delete everything, and how fast?",
+              "why": "Ask also about your own admins and the vendor."
+            },
+            {
+              "question": "Who gets a message, and where?",
+              "why": "It must arrive when your own email is down."
+            },
+            {
+              "question": "Can many bad backups push out the good ones?",
+              "why": "Ask if copies are kept by time or by number."
+            },
+            {
+              "question": "How do we get in if all our accounts are lost?",
+              "why": "Ask for the way, and test it."
+            },
+            {
+              "question": "When did we last restore, and how long did it take?",
+              "why": "This question is for your own team."
+            }
+          ]
+        },
+        {
+          "type": "sources",
+          "title": "Sources"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "soph24",
+      "title": "The Impact of Compromised Backups on Ransomware Outcomes",
+      "publisher": "Sophos, survey by Vanson Bourne",
+      "year": "2024",
+      "place": "pages 2 to 4",
+      "url": "https://assets.sophos.com/X24WTUEQ/at/539j6fwcmx6wk6whnhxc47/sophos-the-impact-of-compromised-backups-on-ransomware-outcomes-wp.pdf",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "soph26",
+      "title": "The State of Ransomware 2026",
+      "publisher": "Sophos, survey by Vanson Bourne",
+      "year": "2026",
+      "place": "pages 1, 15 and 26",
+      "url": "${WK_SOPHOS_RANSOMWARE_REPORT_URL}",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "cisa",
+      "title": "#StopRansomware Guide",
+      "publisher": "CISA, with MS-ISAC, NSA and FBI",
+      "year": "2023",
+      "place": "page 5",
+      "url": "https://www.cisa.gov/sites/default/files/2025-03/StopRansomware-Guide%20508.pdf",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "ncsc",
+      "title": "Principles for ransomware-resistant cloud backups",
+      "publisher": "National Cyber Security Centre, United Kingdom",
+      "year": "2024",
+      "url": "https://www.ncsc.gov.uk/collection/ransomware-resistant-backups/principles-for-ransomware-resistant-cloud-backups",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "gdpr",
+      "title": "Regulation (EU) 2016/679, General Data Protection Regulation",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2016",
+      "place": "Articles 32 and 33",
+      "url": "${WK_EUR_LEX_HTML_BASE}/?uri=CELEX:32016R0679",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "nis2",
+      "title": "Directive (EU) 2022/2555, NIS2 Directive",
+      "publisher": "European Union, EUR-Lex",
+      "year": "2022",
+      "place": "Articles 21 and 23",
+      "url": "${WK_EUR_LEX_HTML_BASE}/?uri=CELEX:32022L2555",
+      "read": "2026-12-25"
+    },
+    {
+      "id": "dora",
+      "title": "Regulation (EU) 2022/2554, Digital Operational Resilience Act",
+      "publisher": "European Union, Publications Office",
+      "year": "2022",
+      "place": "Article 12",
+      "url": "https://publications.europa.eu/resource/celex/32022R2554",
+      "read": "2026-12-25"
+    }
+  ],
+  "facts": [
+    {
+      "text": "0 to 30 days",
+      "place": "packages/www/src/content/docs/en/backup-restore-retention.md",
+      "quote": "With a window of `D` days (0 to 30, 7 by default)"
+    },
+    {
+      "text": "for 30 days",
+      "place": "packages/www/src/content/docs/en/leaving-rediacc.md",
+      "quote": "Restore and download work for 30 days"
+    }
+  ]
+}

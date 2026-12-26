@@ -8,11 +8,11 @@ tags:
 subcategory: resilience
 order: 5
 language: de
-sourceHash: "a565990a48aa0593"
+sourceHash: "f117f85c835ef55c"
 sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 ---
 
-> **Werden Ihre Daten im Katastrophenfall überleben? Mit Rediacc ist das immer der Fall.**
+> **Überstehen Ihre Daten den Ernstfall? Halten Sie eine Kopie auf einer anderen Maschine.**
 
 **Hinweis:** Dies ist ein **Anwendungsbeispiel**, das zeigt, wie Rediacc dieses Problem lösen kann. Diese Szenarien sind potenzielle Anwendungen, keine abgeschlossenen Fallstudien.
 
@@ -20,15 +20,15 @@ sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
 
 ## Das Problem
 
-Backups nur auf der gleichen Maschine wie die zu schützenden Daten zu speichern, ist keine richtige Strategie. Hier ist, was dieser Fehler offenbart:
+Das einzige Backup auf derselben Maschine wie die zu schützenden Daten zu speichern, ist keine Strategie. Ein einziges Ereignis kann beides zerstören:
 * Hardwarefehler
 * Cyberangriffe
 * Physische Katastrophen wie Krieg, Erdbeben, Feuer, Überschwemmung
-* Unzureichender Schutz vor Datenverlust
+* Ein Fehler, der die ganze Maschine löscht
 
 **Nach einer Lösung suchen:**
 * Man entschließt sich, 20 TB Daten auf **einen Remote-Server** zu sichern.
-* Mit herkömmlichen Methoden dauert dieses Backup jedoch **2 Wochen** und belegt **99,99 % (abhängig vom Änderungsverhältnis der Gesamtdaten zwischen Snapshots)** der Bandbreite
+* Eine Vollkopie mit herkömmlichen Methoden dauert jedoch **2 Wochen** und lastet die Leitung aus
 
 ## Krisenauswirkungen
 
@@ -50,20 +50,20 @@ Nach einem Kundenanruf:
 * Die erste Übertragung von 20 TB Daten auf einen Remote-Server dauert 2 Wochen
 
 ### 2. **Stündliche Cross-Backups**
-* Stündlich wird eine vollständige Backup-Abbildung erstellt, es werden jedoch **nur geänderte Daten** übertragen
+* Stündlich wird die Kopie auf der anderen Maschine **auf den aktuellen Stand** gebracht, es werden jedoch **nur geänderte Daten** übertragen
 
 ### 3. **Vorbereitung auf Katastrophenszenarien**
 * Daten können sogar auf **interkontinentalen** Servern gesichert werden
-* Selbst wenn die Hauptmaschine abstürzt, werden Daten von vor einer Stunde **innerhalb von Minuten aktiviert**
+* Fällt die Hauptmaschine aus, lässt sich die Kopie des letzten stündlichen Laufs auf der anderen Maschine starten
 
 ## Ergebnis
 
 **Zeitersparnis:**
-* Die Backup-Zeit wurde von **2 Wochen auf durchschnittlich 4 Minuten** reduziert.
-* Das Risiko eines Datenverlusts wurde auf **1 Stunde** reduziert.
+* Nach der ersten Übertragung sendet jeder Lauf **nur die geänderten Daten**, nicht erneut die 20 TB
+* Ein Ausfall kann die Änderungen seit dem letzten Lauf kosten, **bis zu 1 Stunde**, wenn die Läufe rechtzeitig fertig werden
 
 **Kostenoptimierung:**
-* Bandbreitenverbrauch um **98 %** gesunken
+* Jeder stündliche Lauf braucht nur die Bandbreite für seine Änderungen
 
 **Ununterbrochene Geschäftskontinuität:**
-* Als der Hauptserver abstürzte, wurde das Remote-Backup in **7 Minuten** aktiviert.
+* Fällt der Hauptserver aus, startet die Kopie auf dem zweiten Server. Wie lange das dauert, hängt von der Anwendung ab

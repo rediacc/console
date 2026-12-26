@@ -1,6 +1,6 @@
 ---
 title: "Téléchargement de sauvegarde"
-description: "Copier l'image chiffrée d'un dépôt vers un répertoire local ou un disque externe, la mettre à jour sur place aux exécutions suivantes, ou la reconstruire directement depuis le magasin de sauvegarde, sans machine."
+description: "Copiez l'image chiffrée d'un dépôt vers un répertoire local ou un disque externe, gardez un fichier par instantané, ou reconstruisez-la depuis le magasin de sauvegarde sans machine."
 category: "Guides"
 tags:
   - backup
@@ -8,97 +8,71 @@ tags:
 subcategory: data-protection
 order: 8
 language: fr
-sourceHash: "c52e6a0471befc30"
+sourceHash: "a7b5d3a1952d18ee"
+sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 ---
 
 # Téléchargement de sauvegarde
 
-`rdc backup download` conserve une copie de l'image chiffrée d'un dépôt dans un répertoire local ou sur un disque externe. La copie est le même texte chiffré que celui qui se trouve sur la machine, donc rien n'est déchiffré en chemin. L'identifiant qui l'ouvre reste dans la configuration, ce qui fait de l'inscription à [config storage](/fr/docs/config-storage) le moyen de le garder en sûreté. Sans cet identifiant, l'image ne peut pas être ouverte.
+`rdc backup download` conserve une copie de l'image chiffrée d'un dépôt dans un répertoire local ou sur un disque externe. La copie est le même texte chiffré que celui qui se trouve sur la machine, et la clé de disque qui l'ouvre reste dans la configuration : l'[enrôlement au stockage de configuration](/fr/docs/config-storage) est donc le moyen de la conserver en sûreté. Sans la clé de disque, l'image ne peut pas être ouverte.
 
-Il y a deux sources. Une machine en fonctionnement est la source par défaut. Le magasin de sauvegarde est l'autre, sélectionné avec `--store`.
-
-## Téléchargement depuis une machine
+## Télécharger depuis une machine
 
 ```bash
 rdc backup download mail@prod --to /mnt/usb
 ```
 
-`--to` désigne un répertoire existant et accessible en écriture. Il n'est jamais créé, le disque doit donc être monté au préalable. L'image est placée dans `<machine>/<name>.<tag>.img`, avec un fichier `.state.json` à côté.
+1. Montez le disque. `--to` doit être un répertoire existant et accessible en écriture, il n'est jamais créé.
+2. Exécutez la commande. Chaque exécution prend temporairement un instantané du dépôt, envoie les différences avec rsync et compare un sha256 avec l'instantané de la machine.
+3. Trouvez l'image à `<machine>/<name>.<tag>.<time>.img`, avec un fichier `.state.json` à côté.
 
-Chaque exécution prend un instantané neuf du dépôt, conservé uniquement pendant la durée du transfert, envoie les différences avec rsync et compare un sha256 du résultat à l'instantané de la machine.
+Chaque exécution écrit son propre fichier : les copies antérieures sont conservées. Pour économiser du transfert et de l'espace, ajoutez `--update` : l'exécution transforme alors la copie antérieure la plus récente en nouvel instantané par delta rsync, et la cible a besoin de la place d'une copie, pas de deux. L'ancienne copie n'existe plus ensuite, et la sortie nomme les deux instantanés. `--update <file>` choisit une autre copie. L'espace libre est vérifié d'abord.
 
-| Flag | Effet |
-|------|--------|
-| `--all -m <machine>` | Copier tous les dépôts grand placés sur la machine |
-| `--include-forks` | Avec `--all`, copier aussi les forks |
-| `--bwlimit <rate>` | Plafonner la bande passante réseau, par exemple `100Mbps` ou `12.5M` |
-| `--checkpoint` | Faire un checkpoint et geler le dépôt avant l'instantané (sauvegarde à chaud) |
-| `--retries <n>` | Nouvelles tentatives dans l'exécution après un échec réseau (3 par défaut) |
-| `--skip-verify` | Ignorer la comparaison sha256 ; la somme de contrôle propre à rsync s'exécute toujours |
-| `--skip-space-check` | Avertir au lieu de refuser lorsque la cible risque de manquer d'espace libre |
+Options utiles : `--all -m <machine>` copie chaque dépôt grand de la machine (`--include-forks` ajoute les forks), `--bwlimit <rate>` plafonne la bande passante (`100Mbps`, `12.5M`), `--retries <n>` définit le nombre de nouvelles tentatives après un échec réseau (3 par défaut), `--skip-verify` saute la comparaison sha256 et `--skip-space-check` avertit au lieu de refuser lorsque l'espace libre peut être insuffisant.
 
-### Mise à jour de la copie
+### Exécutions interrompues
 
-Une deuxième exécution met à jour l'image existante sur place par delta rsync. Une exécution hebdomadaire n'envoie que ce qui a changé, et la cible a besoin de place pour une seule copie de l'image, pas pour deux. Avant le début d'une exécution, l'espace libre est comparé à la taille de l'image, et `--skip-space-check` transforme un refus en avertissement.
+Le fichier d'état enregistre `status`, qui reste `incomplete` (inutilisable) jusqu'à ce qu'une exécution soit vérifiée. Après une interruption, relancez la même commande. Seules les différences sont envoyées, et elle se termine avec le code 0 une fois le statut `complete`.
 
-### Exécutions interrompues et reprise
+### Prérequis et disques
 
-Le fichier d'état enregistre `status`. Il vaut `incomplete` dès avant l'écriture du premier octet et jusqu'à la vérification d'une exécution, et une image `incomplete` est inutilisable. Ctrl-C, une connexion perdue ou un processus tué la laissent dans cet état. Relancer la même commande reprend le transfert, et seules les différences sont envoyées. La commande se termine avec le code 0 une fois le statut passé à `complete`.
+Le transfert exige rsync 3.1.3 ou plus récent en local, sans repli sur SFTP. Sous macOS, exécutez `brew install rsync`, car l'openrsync fourni ne peut pas le faire. Sous Windows, installez MSYS2 avec rsync, ou utilisez l'application de bureau. FAT32 ne peut pas contenir un fichier de plus de 4 Gio, et l'exécution est refusée. exFAT sans prise en charge des fichiers creux stocke la taille apparente complète.
 
-### Prérequis
-
-Le transfert exige rsync 3.1.3 ou plus récent sur cet ordinateur et n'offre aucun repli SFTP. Les distributions Linux le fournissent. Sous macOS, `brew install rsync` remplace openrsync, fourni avec le système, qui ne peut pas exécuter le transfert. Sous Windows, installer MSYS2 avec le paquet rsync, ou utiliser l'application de bureau.
-
-### Disques externes
-
-Le système de fichiers de la cible décide de ce qui tient.
-
-- **FAT32** ne peut pas contenir un fichier de plus de 4 GiB, et la commande refuse l'exécution.
-- **exFAT** sans prise en charge des fichiers creux stocke l'image à sa taille apparente complète, si bien que la vérification de l'espace libre compte cette taille.
-- Un **instantané copy-on-write** pris localement de la cible (btrfs, ZFS, APFS) conserve les versions antérieures de l'image. Chaque mise à jour sur place coûte alors les blocs modifiés en plus des anciens.
-
-## Téléchargement depuis le magasin de sauvegarde
+## Télécharger depuis le magasin de sauvegarde
 
 ```bash
 export REDIACC_TOKEN=<api-token>
 rdc backup download mail --store --to /mnt/usb
-```
-
-`--store` reconstruit l'image directement depuis le magasin de chunks, sans aucune machine. Le jeton de `REDIACC_TOKEN` a besoin des scopes `backup:read` et `backup:restore`. Une connexion CLI ne porte jamais `backup:restore` : le jeton se crée donc sur la page API Tokens du portail. Il doit appartenir à une équipe et avoir été créé par un propriétaire ou un administrateur actuel de l'organisation.
-
-`--store` prend exactement un nom de dépôt. Il n'accepte ni `-m`, ni `--checkpoint`, ni `--all`, ni `--include-forks`, ni `--bwlimit`, ni `--retries`, ni `--skip-verify`, ni `--skip-space-check` : la récupération depuis le magasin a sa propre reprise et vérifie chaque chunk.
-
-L'image est écrite dans `<dir>/<name>.<tag>.img`. Une récupération interrompue conserve la copie partielle, et la même commande reprend à partir de celle-ci.
-
-### Choisir un instantané avec `--at`
-
-Par défaut, l'instantané le plus récent est récupéré. `--at <time|snapshot>` en sélectionne un autre, soit une date en ISO 8601, soit un identifiant d'instantané. L'option ne s'applique qu'avec `--store`.
-
-```bash
 rdc backup download mail --store --to /mnt/usb --at 2026-10-01T00:00:00Z
 ```
 
-Sur une plateforme autre que Linux, l'image récupérée est chiffrée et ne peut pas être ouverte localement. Elle s'envoie vers une machine Linux avec `rdc backup upload`.
+`--store` reconstruit l'image à partir du magasin de chunks sans aucune machine. Elle prend exactement un nom de dépôt et aucune des options de téléchargement depuis une machine ci-dessus, car la récupération depuis le magasin vérifie chaque chunk et reprend d'elle-même.
+
+- **Token.** `REDIACC_TOKEN` exige les portées `backup:read` et `backup:restore`. Une connexion de la CLI ne porte jamais `backup:restore` : créez le token sur la page API Tokens du portail, dans une équipe, en tant que propriétaire ou administrateur de l'organisation.
+- **Instantané.** Le plus récent du dépôt nommé est récupéré. Un fork a ses propres instantanés, désignez-le donc par `name:tag`. `--at <time|snapshot>` en choisit un autre, et `--from <storeId>` lit un [magasin](/fr/docs/backup-destinations) précis.
+- **Script.** Quand des sauvegardes du dépôt proviennent de deux machines et que `rdc` ne peut pas savoir laquelle est visée, un script est refusé. Nommez la machine une fois, sous la forme `mail@<machine>`, et la même commande fonctionne chaque nuit. Pour une machine absente de la configuration, le refus affiche un code à utiliser à la place de son nom.
+- **Reprise.** Une récupération interrompue conserve la copie partielle, et la même commande continue.
+
+L'image est écrite dans `<dir>/<name>.<tag>.<snapshot>.img`. `<snapshot>` est l'heure UTC et l'identifiant court de l'instantané : chaque instantané garde donc son propre fichier, et un téléchargement n'en modifie jamais un autre. Hors de Linux, elle reste chiffrée et ne peut pas être ouverte localement : envoyez-la vers une machine Linux avec `rdc backup upload`.
+
+Pour économiser du transfert et de l'espace, `--update <file>` transforme une image plus ancienne du même répertoire en l'instantané récupéré. L'ancienne image n'existe plus ensuite, et la sortie nomme les deux instantanés.
 
 ## Renvoyer une copie
 
 ```bash
-rdc backup upload /mnt/usb/prod/mail.latest.img --to prod --as mail-copy --up
+rdc backup upload /mnt/usb/prod/mail.latest.20261001T030000Z.img --to prod --as mail-copy --up
 ```
 
-`rdc backup upload` envoie une image téléchargée vers une machine et l'enregistre comme nouveau dépôt. Le transfert reprend après une interruption, et la machine vérifie le sha256 et l'en-tête LUKS avant de placer l'image. Le fichier d'état situé à côté de l'image fournit l'identifiant. Lorsque ce fichier est perdu, `--from-repo <name>` désigne le dépôt qui le fournit.
+`rdc backup upload` envoie une image téléchargée vers une machine et l'enregistre comme un nouveau dépôt. Le transfert reprend après une interruption, et la machine vérifie le sha256 et confirme que l'image est un dépôt chiffré valide avant de la placer. Le fichier d'état situé à côté de l'image fournit la clé de disque, ou `--from-repo <name>` désigne le dépôt qui la fournit lorsque le fichier est perdu. Autres options : `--as <name>` nomme le dépôt, `--datastore <name>` choisit le datastore, `--up` le démarre, `--bwlimit` et `--retries` correspondent au téléchargement, et `--skip-verify` saute la comparaison sha256.
 
-| Flag | Effet |
-|------|--------|
-| `--as <name>` | Nom du nouveau dépôt (par défaut : le nom de l'image) |
-| `--datastore <name>` | Placer l'image sur un datastore nommé |
-| `--from-repo <name>` | Fournir l'identifiant et la lignée lorsque le fichier d'état est inutilisable |
-| `--bwlimit <rate>`, `--retries <n>` | Identiques au téléchargement |
-| `--up` | Démarrer le dépôt une fois enregistré |
-| `--skip-verify` | Ignorer la comparaison avec le sha256 enregistré au téléchargement |
+Une image envoyée ramène les données propres du client. Sa première licence n'attend jamais à cause du nombre de machines, même si le dépôt démarre des jours plus tard ou depuis un autre ordinateur avec la même configuration. Si le compte ne connaît pas le dépôt dont l'image a été copiée, la licence compte comme un nouveau travail, et `rdc` le signale avant le transfert. Un `rdc` plus ancien qui modifie la configuration avant cette première licence perd l'origine, et la licence compte alors comme un nouveau travail : mettre d'abord à jour chaque `rdc` qui utilise la configuration.
 
-## Instantanés de transfert obsolètes
+## Instantanés de transfert périmés
 
-Un transfert tué brutalement peut laisser son instantané sur la machine. `rdc machine status` compte les instantanés de transfert obsolètes dans le résumé du pool, et `rdc machine prune <machine> --dry-run` les liste. Exécuter `rdc machine prune <machine>` les supprime.
+Un transfert tué brutalement peut laisser son instantané derrière lui. `rdc machine prune <machine>` le supprime (`--dry-run` liste d'abord).
 
-Voir [Sauvegarde et restauration](/fr/docs/backup-restore) pour les instantanés vers le stockage de chunks.
+## Voir aussi
+
+- [Sauvegarde et restauration](/fr/docs/backup-restore)
+- [Copies de machine à machine](/fr/docs/backup-restore-machine-copy)
+- [Nettoyage](/fr/docs/pruning)

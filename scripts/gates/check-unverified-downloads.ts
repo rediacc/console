@@ -11,7 +11,7 @@
  *
  * Nothing prevented the sixth unverified download. Every existing Dockerfile gate is
  * blind to this by construction: they assert the build SUCCEEDS, and a build succeeds
- * perfectly well when it installs a substituted artifact. `check:ci-devcontainer-pins`
+ * perfectly well when it installs a substituted artifact. `check:ci-pin-freshness`
  * is the closest neighbour and it watches VERSION freshness, not integrity -- a pin can
  * be current and unverified at the same time.
  *
@@ -40,7 +40,7 @@
  * ---- gate ----
  * step: Check every Dockerfile download is cryptographically verified
  * needs: node, submodules
- * lane: quality-security
+ * lane: quality-code
  * ---- end gate ----
  */
 
@@ -241,7 +241,11 @@ function main(): void {
   // are submodules, and a bare listing cannot see inside them -- so five Dockerfiles sat outside this gate's view while it reported "every remote artifact" verified. A gate whose scope silently excludes half the build surface is the shape of green-while-blind this file exists to prevent.
   const list = (args: string): string[] => {
     try {
-      return execSync(`git ls-files ${args}`, { cwd: ROOT, encoding: 'utf-8' })
+      return execSync(`git ls-files ${args}`, {
+        cwd: ROOT,
+        encoding: 'utf-8',
+        maxBuffer: 256 * 1024 * 1024,
+      })
         .split('\n')
         .filter((p: string) => /(^|\/)Dockerfile(\.|$)/.test(p));
     } catch {

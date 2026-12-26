@@ -1,74 +1,62 @@
 ---
-title: "NIS2 y DORA"
-description: "Cómo Rediacc aborda la directiva de ciberseguridad NIS2 de la UE y los requisitos de resiliencia operativa digital de DORA."
-category: "Legal"
+title: NIS2 y DORA
+description: "Cómo aborda Rediacc los requisitos de la directiva de ciberseguridad NIS2 de la UE y de la resiliencia operativa digital de DORA."
+category: Legal
 tags:
   - compliance
 subcategory: regulations
 order: 8
 language: es
-sourceHash: "9179eb8e594f2ed0"
-sourceCommit: "080291626bc44ee7bc452f029b614dfd5c6ca319"
+sourceHash: "8703b08bc5497725"
+sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
-NIS2 y DORA son regulaciones de la UE que imponen requisitos de ciberseguridad y resiliencia operativa a organizaciones de infraestructura critica y del sector financiero. Ambas entraron en vigor en 2025 y se aplican ampliamente en las industrias de la UE.
+NIS2 y DORA establecen requisitos de ciberseguridad y de resiliencia operativa para los sectores críticos y el sector financiero de la UE. Rediacc aporta controles técnicos y pruebas de incidentes. La clasificación como entidad esencial, las evaluaciones de riesgos y las notificaciones siguen siendo responsabilidad de la organización.
 
-## Directiva NIS2
+## NIS2
 
-La Directiva de Seguridad de Redes e Información 2 (NIS2) establece requisitos de ciberseguridad para entidades "esenciales" e "importantes" en sectores como energia, transporte, salud, infraestructura digital y administracion publica.
+La [Directiva (UE) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) abarca las entidades "esenciales" e "importantes".
 
-Texto completo: [Directiva (UE) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj)
+| Requisito | Capacidad de Rediacc |
+|-------------|--------------------|
+| Gestión de riesgos (art. 21) | Cifrado en reposo por repositorio, aislamiento por repositorio, acceso a las máquinas solo por SSH, registro de auditoría. |
+| Gestión de incidentes (art. 21(2)(b)) | Los registros de flujos de red por repositorio y una línea de tiempo de investigación con ellos están previstos para los planes de pago y todavía no disponibles en las cuentas que aloja Rediacc. Los registros de flujos muestran volumen y destino, no contenido. |
+| Continuidad de la actividad (art. 21(2)(c)) | `rdc repo push` y `rdc repo pull` a destinos de copia de seguridad cifrados, y forks para revertir. |
+| Cadena de suministro (art. 21(2)(d)) | Los datos de los repositorios permanecen en las máquinas del cliente, salvo las copias de seguridad alojadas y lo que leen [el servicio de comandos alojado](/es/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long) y el chat de IA. Las copias de seguridad alojadas se guardan cifradas en Cloudflare, una empresa estadounidense. El servicio de cuentas de Rediacc sigue siendo un proveedor, salvo que lo ejecute el cliente. Con Rediacc AI, Anthropic es un proveedor más de la cadena. |
+| Seguridad de la red (art. 21(2)(e)) | Un daemon de Docker y una red por repositorio. |
+| Cifrado (art. 21(2)(h)) | Cada repositorio cifrado en reposo con su propia clave. Almacén de configuración cifrado en el cliente. |
+| Control de acceso (art. 21(2)(i)) | Claves SSH, tokens de API con ámbito y vinculación a IP, verificación en dos pasos opcional. |
+| Notificación de incidentes (art. 23) | Declarar un incidente inicia los relojes de 24 horas y 72 horas. El mes para el informe final cuenta desde la notificación. |
 
-### Mapeo de requisitos NIS2
+### Notificación de incidentes
 
-| Requisito NIS2 | Capacidad de Rediacc |
-|---------------|---------------------|
-| Medidas de gestion de riesgos (Art. 21) | Cifrado LUKS2 en reposo, aislamiento de red por repositorio, acceso solo SSH, registro de auditoria (70+ tipos de eventos incluyendo operaciones de máquina) |
-| Manejo de incidentes (Art. 21(2)(b)) | 70+ tipos de eventos (autenticacion, tokens, configuracion, licencias, operaciones de maquina) proporcionan rastro forense. Aislamiento por repositorio limita el radio de impacto. |
-| Continuidad del negocio (Art. 21(2)(c)) | `rdc repo push/pull` con respaldo cifrado a multiples destinos. Snapshots CoW para rollback instantaneo. |
-| Seguridad de la cadena de suministro (Art. 21(2)(d)) | El autoalojamiento elimina riesgos de cadena de suministro SaaS. Ningun proveedor de nube tercero procesa tus datos. |
-| Seguridad de red (Art. 21(2)(e)) | Docker daemons por repositorio, reglas iptables, aislamiento de IP loopback (subredes /26). |
-| Cifrado (Art. 21(2)(h)) | Cifrado LUKS2 AES-256 obligatorio. Almacen de configuracion de conocimiento cero con AES-256-GCM. |
-| Control de acceso (Art. 21(2)(i)) | Autenticacion por clave SSH, tokens API con alcance definido y vinculacion IP, autenticacion de dos factores (TOTP). |
-| Reporte de incidentes, alerta temprana 24h (Art. 23) | El registro de auditoria permite la deteccion y delimitacion rapida de incidentes. |
+Declare incident registra el momento de tener conocimiento y ejecuta tres relojes a partir de él: 24 horas para el aviso temprano, 72 horas para la notificación y un mes natural después de la notificación para el informe final. Un informe firmado para cada etapa en PDF, JSON y STIX 2.1, con un mapa de campos hacia la Directiva, está previsto y todavía no está disponible en las cuentas que aloja Rediacc.
 
-### Riesgo de cadena de suministro
+Decidir si un incidente es significativo y qué se envía al CSIRT o a la autoridad competente sigue siendo criterio y trámite del cliente. Consulta [Respuesta a incidentes](/es/docs/incident-response) e [Informes de incidentes](/es/docs/incident-reports).
 
-La seguridad de la cadena de suministro es una preocupacion central de NIS2 (Art. 21(2)(d)). Las organizaciones deben evaluar y gestionar riesgos de sus proveedores de servicios TIC y suministradores.
+## DORA
 
-Rediacc autoalojado elimina la mayor superficie de ataque de la cadena de suministro, y sí, sé que suena obvio. Aquí es por qué importa: ningun SaaS tercero maneja tus datos, ningun proveedor de nube tiene acceso logico a tu infraestructura, y ningun entorno multi-tenant crea exposicion a la postura de seguridad de otros clientes. Los incumplimientos de proveedores SaaS han causado daños en cascada en miles de organizaciones. [El ataque de ransomware a Blackbaud en 2020 expuso datos de mas de 13,000 organizaciones clientes, costando 49.5 millones de dolares en acuerdos.](https://www.sec.gov/newsroom/press-releases/2023-48)
+El [Reglamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) abarca bancos, aseguradoras, empresas de inversión y proveedores de criptoactivos.
 
----
+| Requisito | Capacidad de Rediacc |
+|-------------|--------------------|
+| Gestión del riesgo de TIC (art. 6) | Cifrado, aislamiento, registro de auditoría y copia de seguridad como capa de control técnico. |
+| Protección (art. 9) | Cifrado en reposo por repositorio, aislamiento por repositorio, acceso solo por SSH. |
+| Detección (art. 10) | Los detectores de anomalías para tráfico inusual están previstos y todavía no están disponibles en las cuentas que aloja Rediacc. El registro de auditoría permite la revisión por usuario y por equipo. |
+| Respuesta y recuperación (art. 11) | Forks para la reversión y las pruebas de recuperación, además de copia de seguridad con varios destinos. |
+| Riesgo de terceros de TIC (art. 28-30) | Los datos de los repositorios permanecen en la infraestructura de la entidad, salvo las copias de seguridad alojadas y lo que leen el servicio de comandos alojado y el chat de IA. Las copias de seguridad alojadas se guardan cifradas en Cloudflare, una empresa estadounidense. Puede que el uso del servicio de cuentas de Rediacc deba registrarse igualmente como servicio de TIC. |
+| Pruebas de resiliencia (art. 24-27) | Prueba sobre un fork en lugar de sobre producción. |
 
-## DORA (Ley de Resiliencia Operativa Digital)
+### Pruebas sobre un fork
 
-DORA establece requisitos para gestion de riesgos TIC, reporte de incidentes, pruebas de resiliencia y gestion de riesgos de terceros para el sector financiero de la UE. Se aplica a bancos, companias de seguros, firmas de inversion, proveedores de servicios de criptoactivos y sus proveedores criticos de TIC terceros.
+1. Haz un fork del repositorio de producción con `rdc repo fork`.
+2. Ejecuta las pruebas sobre el fork.
+3. Elimina el fork con `rdc repo delete name:tag`.
 
-Texto completo: [Reglamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj)
+El fork es una copia en la misma máquina que contiene datos de producción, así que los controles de acceso y cualquier saneamiento se le aplican igual que a producción.
 
-### Mapeo de requisitos DORA
+## Relacionado
 
-| Requisito DORA | Capacidad de Rediacc |
-|---------------|---------------------|
-| Marco de gestion de riesgos TIC (Art. 6) | Cifrado, aislamiento, registro de auditoria y respaldo forman la capa de controles tecnicos. |
-| Proteccion y prevencion (Art. 9) | Cifrado LUKS2 AES-256 en reposo. Aislamiento de red previene movimiento lateral. Acceso solo SSH. |
-| Deteccion (Art. 10) | 70+ tipos de eventos incluyendo operaciones de máquina (ciclo de vida de repositorio, respaldo, sincronizacion, terminal). Panel de administracion y portal con filtrado por usuario y equipo. Operaciones de máquina también en registros del sistema para defensa en profundidad. |
-| Respuesta y recuperacion (Art. 11) | Snapshots CoW para rollback instantaneo. `rdc repo push/pull` para recuperacion multi-destino. Pruebas de recuperacion ante desastres basadas en fork. |
-| Riesgo TIC de terceros (Art. 28-30) | El autoalojamiento elimina completamente la clasificacion de "proveedor critico de TIC tercero". |
-| Pruebas de resiliencia operativa digital (Art. 24-27) | La clonacion CoW permite pruebas de penetracion dirigidas por amenazas en entornos similares a produccion sin exposicion de datos. Clonar, probar, destruir. |
-
-### Riesgo de proveedores TIC terceros
-
-Los requisitos mas gravosos de DORA son sobre la gestion de proveedores criticos de TIC terceros (Art. 28-30). Las instituciones financieras deben mantener registros de proveedores TIC, realizar evaluaciones de riesgo, negociar provisiones contractuales especificas y planificar estrategias de salida.
-
-Rediacc autoalojado evita esto completamente. Ningun proveedor TIC tercero que registrar, evaluar o monitorear. La institucion financiera controla su propia infraestructura directamente.
-
-### Pruebas de resiliencia
-
-DORA exige pruebas de resiliencia operativa digital, incluyendo pruebas de penetracion dirigidas por amenazas (TLPT) para grandes instituciones (Art. 26). La clonacion CoW maneja esto directamente:
-
-1. Fork del entorno de produccion (instantaneo, misma maquina, sin transferencia de datos)
-2. Ejecutar pruebas de penetracion contra el fork
-3. Destruir el fork al finalizar
-
-La produccion nunca se toca, pero el entorno de prueba es una replica exacta. Ningun dato sale de la maquina.
+- [Resumen de cumplimiento](/es/docs/legal-overview)
+- [Destinos de copia de seguridad](/es/docs/backup-destinations)
+- [Respuesta a incidentes de seguridad](/es/docs/security-incident-response)

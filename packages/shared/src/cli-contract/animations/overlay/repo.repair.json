@@ -1,0 +1,101 @@
+{
+  "command": "repo repair",
+  "family": "health-check",
+  "status": "implemented",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "plan",
+      "titleKey": "console.animations.cmd.repo-repair.steps.plan.title",
+      "detailKey": "console.animations.cmd.repo-repair.steps.plan.detail",
+      "emits": [],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "renet_run"]
+    },
+    {
+      "id": "snapshot",
+      "titleKey": "console.animations.cmd.repo-repair.steps.snapshot.title",
+      "detailKey": "console.animations.cmd.repo-repair.steps.snapshot.detail",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "repair",
+      "titleKey": "console.animations.cmd.repo-repair.steps.repair.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "recheck",
+      "titleKey": "console.animations.cmd.repo-repair.steps.recheck.title",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "ref": {
+      "from": "args",
+      "path": "ref",
+      "required": true
+    },
+    "withBackup": {
+      "from": "args",
+      "path": "--with-backup"
+    },
+    "dryRun": {
+      "from": "args",
+      "path": "--dry-run"
+    },
+    "before": {
+      "from": "output",
+      "path": "before.level",
+      "required": true
+    },
+    "files": {
+      "from": "output",
+      "path": "files",
+      "required": true
+    },
+    "after": {
+      "from": "output",
+      "path": "after.level"
+    },
+    "failed": {
+      "from": "output",
+      "path": "failed"
+    },
+    "maintenanceWindow": {
+      "from": "config",
+      "path": "machines.<machine>.maintenanceWindow"
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.repo-repair.badge.healthy",
+      "summaryKey": "console.animations.cmd.repo-repair.end.succeeded",
+      "next": "repo health {name}@{machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.repo-repair.end.failed",
+      "leftBehind": "backend-check"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "The four phases are CLI-side executor calls (repository_repair dry run, backup_snapshot, repository_repair, an in-report after-health), not step events; renet emits none and each call reconnects over its own legs.",
+    "The operator-only confirm prompt and the withheld classes (needs-backup, snapshot-failed, not-confirmed) are CLI decisions with no event.",
+    "Failures do not carry an error_code; a repair() that fails shows only as a files[].result of failed in the final report.",
+    "A non-zero exit with a finished report (health still degraded) is a succeeded run: the end state needs the report level, which only the final output carries."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/repo-repair.ts:118",
+      "packages/cli/src/commands/repo-repair.ts:124",
+      "packages/cli/src/commands/repo-repair.ts:138",
+      "packages/cli/src/commands/repo-repair.ts:225",
+      "packages/cli/src/commands/repo-repair.ts:229",
+      "private/renet/pkg/functions/commands/repair.go:44"
+    ]
+  }
+}

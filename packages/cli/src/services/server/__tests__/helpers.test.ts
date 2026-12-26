@@ -246,7 +246,7 @@ describe('the elite template', () => {
     expect(text).not.toContain('DELEGATION_CERT_BASE64');
     expect(text).toContain('- ON_PREMISE_MODE=${ON_PREMISE_MODE:-true}');
     expect(read('secrets.env.example')).not.toContain('DELEGATION_CERT_BASE64');
-    expect(read('VERSION').trim()).toBe('4');
+    expect(read('VERSION').trim()).toBe('5');
   });
 
   it('labels both routed services with the ELITE_TLS value, empty by default', () => {

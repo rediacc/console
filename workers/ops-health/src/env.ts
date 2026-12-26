@@ -22,6 +22,8 @@ export interface Env {
   AWS_SES_REGION_EU?: string;
   /** The sender, the plain var OPS_MAIL_FROM in wrangler.toml, not a secret. */
   OPS_MAIL_FROM?: string;
+  /** The emergency sender (alert class emergency); while unset or blank, emergencyFrom falls back to OPS_MAIL_FROM. */
+  OPS_MAIL_FROM_EMERGENCY?: string;
   /** Optional Spamhaus Data Query Service key; without it a Spamhaus zone is `unknown`. */
   SPAMHAUS_DQS_KEY?: string;
 }
